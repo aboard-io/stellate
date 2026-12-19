@@ -95,6 +95,7 @@ const Def* defOf(int opType);
 // the operator's state for its kind: the model the note started as, and its sample function this block
 struct State {
     alignas(16) unsigned char st[stateBytes];
+    int opType = -1;
     int model = -1;
     Tick tick = nullptr;
     int nu = 1; // the copies sounding (57.2): one in st, or two to eight in the operator's memory, a state each

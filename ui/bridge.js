@@ -461,7 +461,10 @@ function onStatus(raw) {
   M.mts = st.mts || '';
   M.vidMod = Array.isArray(st.vidMod) ? st.vidMod : null; // (VIDEO's destinations: what the routes move on the picture, the channels' offsets)
   M.masterLR[0] = st.masterLR ? st.masterLR[0] : M.masterMeter; M.masterLR[1] = st.masterLR ? st.masterLR[1] : M.masterMeter;
-  st.activity.forEach((a, t) => M.activity[t].set(a));
+  st.activity.forEach((a, t) => {
+    if (!M.activity[t] || M.activity[t].length !== a.length) M.activity[t] = new Float32Array(a.length);
+    M.activity[t].set(a);
+  });
   M.pool.fill(0);
   st.pool.forEach((v, t) => { M.pool[t] = v; });
   Object.assign(T, st.transport);

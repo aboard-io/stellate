@@ -174,9 +174,9 @@ struct Engine::Voice {
     int nsegs = 0, hold = -1;
     // each VOICE operator a section of the choir (spec 21): its own singers, under its own controls (COARSE, ENGINE,
     // the voice type...), choirs[k] the operator k's; choirOp the first VOICE operator (the screen's singer, the word)
-    Choir choirs[numOps];
+    Choir* choirs[numOps] = {}; // lazily owned by Engine::choirOwned (saves ~389 MB & keeps Voice trivially copyable!)
     int choirOp = -1;
-    Choir& choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
+    Choir* choir() { return choirs[choirOp < 0 ? 0 : choirOp]; }
     double res[24] = {};
     int stack[16] = {};
     int nstack = 0;

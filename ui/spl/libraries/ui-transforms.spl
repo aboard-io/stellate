@@ -139,42 +139,79 @@ def _render_tf_card_svg(track_idx, is_drums, n_bars, locked, view)
   return ui_svg_root("tf-card-svg", w, h, kids)
 end
 
-# render one drawable automation lane SVG curve purely in SPL
-def render_lane_svg(lane, n_bars, cyc, locked, vals)
-  let lv = lane_render_view(lane, vals, n_bars)
-  let y0 = 100 - (6 + lv.ident_f * 88)
+# render one drawable variable-grid automation lane SVG curve + unstretched cell labels + note-onset ticks in SPL
+def render_lane_svg_rich(lane, n_bars, cyc, locked, vals, div, note_ts)
+  let d_div = 1
+  if div != none and div > 0
+    d_div = clamp(div, 0.25, 32)
+    if d_div > 1
+      d_div = round(d_div)
+    end
+  end
+  let total_cells = max(1, ceil(n_bars * d_div))
+  let total_w = n_bars * 100
+  let cell_w = total_w / total_cells
+  let is_trip = d_div == 3 or d_div == 6 or d_div == 12 or d_div == 24
+  let lv = lane_render_view(lane, vals, total_cells)
+  let y0 = 100 - (14 + lv.ident_f * 76)
   let kids = [
     ui_svg_el("line", {
-      x1: "0", x2: str(n_bars * 100), y1: ui_f1(y0), y2: ui_f1(y0),
-      stroke: "rgba(255,255,255,0.20)", "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke"
+      x1: "0", x2: str(total_w), y1: ui_f1(y0), y2: ui_f1(y0),
+      stroke: "rgba(255,255,255,0.24)", "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke"
     }, [])
   ]
+  # Bar lines & quarter-beat guide ticks so metric position is always crystal clear
+  for b in range(n_bars)
+    if b > 0
+      push(kids, ui_svg_el("line", {
+        x1: str(b * 100), x2: str(b * 100), y1: "0", y2: "100",
+        stroke: "rgba(255,255,255,0.28)", "stroke-width": "1.2", "vector-effect": "non-scaling-stroke"
+      }, []))
+    end
+    for q in [25, 50, 75]
+      push(kids, ui_svg_el("line", {
+        x1: str(b * 100 + q), x2: str(b * 100 + q), y1: "0", y2: "86",
+        stroke: "rgba(255,255,255,0.05)", "vector-effect": "non-scaling-stroke"
+      }, []))
+    end
+  end
   let d = ""
   let any_act = false
   let min_v = 999999
   let max_v = -999999
   let min_l = ""
   let max_l = ""
-  for pt in lv.points as b
-    let y = 100 - (6 + pt.f * 88)
-    if b > 0
-      let scol = "rgba(255,255,255,0.12)"
-      if cyc > 0 and (b % cyc) == 0
+  let cyc_cells = max(0, round(cyc * d_div))
+  let labels = []
+  let run_s = -1
+  let run_lbl = ""
+  let run_y = 50
+  for pt in lv.points as c
+    let y = 100 - (14 + pt.f * 76)
+    let x0 = c * cell_w
+    let x1 = (c + 1) * cell_w
+    let b_idx = floor((x0 + 0.01) / 100)
+    if c > 0
+      let scol = "rgba(255,255,255,0.09)"
+      if is_trip
+        scol = "rgba(240,168,70,0.22)"
+      end
+      if cyc_cells > 0 and (c % cyc_cells) == 0
         scol = "#f0a846"
       end
       push(kids, ui_svg_el("line", {
-        x1: str(b * 100), x2: str(b * 100), y1: "0", y2: "100",
+        x1: ui_f1(x0), x2: ui_f1(x0), y1: "0", y2: "88",
         stroke: scol, "vector-effect": "non-scaling-stroke"
       }, []))
     end
-    if cyc > 0 and b >= cyc
+    if cyc_cells > 0 and c >= cyc_cells
       push(kids, ui_svg_el("rect", {
-        x: str(b * 100), y: "0", width: "100", height: "100", fill: "rgba(240,168,70,0.06)"
+        x: ui_f1(x0), y: "0", width: ui_f1(cell_w), height: "88", fill: "rgba(240,168,70,0.07)"
       }, []))
     end
-    if has(locked, b)
+    if has(locked, b_idx)
       push(kids, ui_svg_el("rect", {
-        x: str(b * 100), y: "0", width: "100", height: "100", fill: "rgba(0,0,0,0.48)"
+        x: ui_f1(x0), y: "0", width: ui_f1(cell_w), height: "100", fill: "rgba(0,0,0,0.48)"
       }, []))
     end
     if pt.active == true
@@ -187,20 +224,60 @@ def render_lane_svg(lane, n_bars, cyc, locked, vals)
         max_v = pt.v
         max_l = pt.label
       end
+      let pad = min(2.4, cell_w * 0.07)
+      let fcol = "rgba(76,184,196,0.42)"
+      if is_trip
+        fcol = "rgba(240,168,70,0.38)"
+      end
       push(kids, ui_svg_el("rect", {
-        x: str(b * 100 + 3), y: ui_f1(min(y, y0)), width: "94", height: ui_f1(abs(y - y0)),
-        fill: "rgba(76,184,196,0.34)"
+        x: ui_f1(x0 + pad), y: ui_f1(min(y, y0)), width: ui_f1(max(1.2, cell_w - pad * 2)), height: ui_f1(max(3, abs(y - y0))),
+        fill: fcol
       }, []))
-    end
-    if b == 0
-      d = "M0," + ui_f1(y) + "H100"
+      if run_s >= 0 and pt.label == run_lbl
+        # extend identical value run
+      else
+        if run_s >= 0
+          push(labels, {left: (run_s / total_cells) * 100, width: ((c - run_s) / total_cells) * 100, text: run_lbl, top: run_y})
+        end
+        run_s = c
+        run_lbl = pt.label
+        run_y = clamp(y, 18, 66)
+      end
     else
-      d = d + "V" + ui_f1(y) + "H" + str((b + 1) * 100)
+      if run_s >= 0
+        push(labels, {left: (run_s / total_cells) * 100, width: ((c - run_s) / total_cells) * 100, text: run_lbl, top: run_y})
+        run_s = -1
+      end
+    end
+    if c == 0
+      d = "M0," + ui_f1(y) + "H" + ui_f1(x1)
+    else
+      d = d + "V" + ui_f1(y) + "H" + ui_f1(x1)
+    end
+  end
+  if run_s >= 0
+    push(labels, {left: (run_s / total_cells) * 100, width: ((total_cells - run_s) / total_cells) * 100, text: run_lbl, top: run_y})
+  end
+  # Bottom rail + actual pattern note-onset ticks so the grid <-> note relationship is unmistakable
+  push(kids, ui_svg_el("rect", {
+    x: "0", y: "87", width: str(total_w), height: "13", fill: "rgba(0,0,0,0.34)"
+  }, []))
+  if type(note_ts) == "list" and len(note_ts) > 0
+    let max_st = max(16, n_bars * 16)
+    for nt_s in note_ts
+      let nx = clamp((nt_s / max_st) * total_w, 0.5, total_w - 1.5)
+      push(kids, ui_svg_el("rect", {
+        x: ui_f1(nx), y: "89", width: ui_f1(max(2.2, total_w / (max_st * 1.4))), height: "8",
+        fill: "#ffdd66", opacity: "0.78"
+      }, []))
     end
   end
   let pcol = "rgba(255,255,255,0.35)"
   if any_act
-    pcol = "#4cb8c4"
+    pcol = "#55d8e8"
+    if is_trip
+      pcol = "#ffbb44"
+    end
   end
   push(kids, ui_svg_el("path", {
     d: d, fill: "none", stroke: pcol, "stroke-width": "2.4", "stroke-linejoin": "round",
@@ -211,10 +288,20 @@ def render_lane_svg(lane, n_bars, cyc, locked, vals)
     if min_v == max_v
       sum_txt = min_l
     else
-      sum_txt = min_l + " … " + max_l
+      sum_txt = min_l + " → " + max_l
     end
   end
-  return {svg: ui_svg_root("", n_bars * 100, 100, kids), summary: sum_txt, points: lv.points}
+  return {svg: ui_svg_root("", total_w, 100, kids), summary: sum_txt, points: lv.points, labels: labels}
+end
+
+# 6-arg backward-compatible wrapper
+def render_lane_svg_grid(lane, n_bars, cyc, locked, vals, div)
+  return render_lane_svg_rich(lane, n_bars, cyc, locked, vals, div, [])
+end
+
+# backward-compatible 5-arg wrapper (defaults to 1 cell per measure)
+def render_lane_svg(lane, n_bars, cyc, locked, vals)
+  return render_lane_svg_grid(lane, n_bars, cyc, locked, vals, 1)
 end
 
 def render_transforms_modal(song_d, st, ctx)

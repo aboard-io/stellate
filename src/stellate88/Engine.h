@@ -33,6 +33,7 @@
 namespace s88 {
 namespace kind { struct Lfo; }
 struct VoiceBlock;
+class Choir;
 struct LiveRt;
 
 struct Snapshot {
@@ -249,10 +250,12 @@ public:
     // settings (any thread)
     std::atomic<bool> follow { true }, syncToHost { true };
     std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the machine's)
-    // the pool: the song's machine has the EXPANDED card in (song.machine.expanded, section 22) or not
+    // the pool: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
     int poolSize() const {
         const int o = poolOverride.load(std::memory_order_relaxed);
-        return o > 0 ? o : cur != nullptr && cur->song.expanded ? poolExpanded : poolPeriod;
+        if (o > 0) return o;
+        if (cur == nullptr) return poolPeriod;
+        return cur->song.expanded >= 2 ? poolUltra : (cur->song.expanded == 1 ? poolExpanded : poolPeriod);
     }
     std::atomic<int> selected { 0 };
     // the last key down (section 59, KEY ZONES' LEARN): its count << 12 | its source (0 the screen, 1..16 a MIDI channel) << 7 | the key
@@ -519,6 +522,7 @@ private:
 
     // runtime
     std::vector<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt)
+    std::vector<std::unique_ptr<Choir>> choirOwned; // lazily allocated Choir objects owned here (Voice keeps raw Choir*)
     static constexpr int numGhosts = 2; // per track: stolen voices fading out
     std::vector<Voice> ghosts;
     std::vector<std::unique_ptr<mc::Machine>> liveM; // (52, LIVE) a machine for each voice slot (voices, index for index), made here
@@ -591,6 +595,7 @@ private:
     StripEq groupEqs[numGroups];
     TrackStrip groupStrips[numGroups];
     std::vector<float> groupBuf;               // numGroups * 2 * maxBlock
+    std::vector<float> subTapBuf;              // numGroups * maxBlock: post-EQ mono audio tap feeding Neural9 busIn
     InsertProc padIns[numTracks][8];           // (no CHOPPER: no ring)
     StripEq padEqs[numTracks][8];
     TrackStrip padStrips[numTracks][8];

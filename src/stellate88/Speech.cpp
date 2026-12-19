@@ -1611,21 +1611,30 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
             // Choir::parallel supplies crisp stop/sibilant bursts; keep 8-band bed a velvety breath cushion
             dp.nBandDb[b] = clampf(y[16 + b], -66.f, -20.f);
         }
-        // Speaker-scaled cascaded vocal tract overlay preserves exact ARPAbet vowels & voice type
-        dp.f[0] = clampf(F.f[0], 180.f, 1200.f);
-        dp.f[1] = clampf(F.f[1], 550.f, 3000.f);
+        // Speaker-scaled cascaded vocal tract overlay + pitch-adaptive soprano formant tuning
+        const float f1Tuned = std::max(F.f[0], float(s.hz) * 1.18f);
+        dp.f[0] = clampf(f1Tuned, 180.f, 1250.f);
+        dp.f[1] = clampf(F.f[1], 550.f, 3050.f);
         dp.f[2] = clampf(F.f[2], 1600.f, 4200.f);
-        dp.bw[0] = clampf(F.bw[0] * (1.25f - 0.35f * enun), 55.f, 260.f);
-        dp.bw[1] = clampf(F.bw[1] * (1.25f - 0.35f * enun), 75.f, 320.f);
-        dp.bw[2] = clampf(F.bw[2] * (1.25f - 0.35f * enun), 110.f, 420.f);
-        dp.formantOverlay = 0.28f + 0.36f * enun;
+        dp.bw[0] = clampf(F.bw[0] * (1.22f - 0.34f * enun), 55.f, 250.f);
+        dp.bw[1] = clampf(F.bw[1] * (1.22f - 0.34f * enun), 75.f, 310.f);
+        dp.bw[2] = clampf(F.bw[2] * (1.22f - 0.34f * enun), 110.f, 410.f);
+        dp.formantOverlay = 0.30f + 0.38f * enun;
         dp.oddEven = 0.52f;
+        const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
+        const float growlAmt = clampf((c.growl + c.fry * 0.5f) / 100.f, 0.f, 1.f);
+        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
+        dp.singerRing = clampf(0.14f + 0.68f * ringAmt + 0.20f * eff, 0.f, 1.f);
+        dp.brassiness = clampf(growlAmt * 0.58f + std::max(0.f, eff - 0.52f) * 0.45f, 0.f, 0.72f);
+        dp.unison = clampf((c.spread / 100.f) * 0.35f + 0.14f * (1.f - enun), 0.f, 0.55f);
+        dp.unisonCents = 4.2f;
         dp.amp = clampf(y[24], 0.1f, 1.3f) * std::max(F.av, 0.34f * (1.f - enun) * (s.done ? 0.f : 1.f)) * s.avK;
-        dp.aperiodicity = clampf(y[25] * 0.72f + s.aspE * 0.35f + (1.f - eff) * 0.06f, 0.08f, 0.65f);
-        dp.brightTrimDb = (eff - 0.5f) * 5.f - (1.f - enun) * 2.0f;
-        dp.noiseAmp = clampf(0.38f + 0.42f * enun + s.aspE * 0.95f, 0.18f, 1.8f);
-        dp.noisePulse = isCons ? 0.25f : 0.72f;
-        dp.bodyMix = 0.26f;
+        dp.aperiodicity = clampf(y[25] * 0.70f + s.aspE * 0.35f + breathAmt * 0.25f + (1.f - eff) * 0.06f, 0.07f, 0.65f);
+        dp.brightTrimDb = (eff - 0.5f) * 5.5f + ringAmt * 2.2f - (1.f - enun) * 1.8f;
+        dp.noiseAmp = clampf(0.36f + 0.42f * enun + s.aspE * 0.95f + breathAmt * 0.55f, 0.18f, 1.9f);
+        dp.noisePulse = isCons ? 0.25f : 0.76f;
+        dp.bodyMix = 0.30f;
+        dp.bodyDamp = 0.36f;
         s.pnetMicroSt = clampf(y[26], -0.65f, 0.65f);
     } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 11) {
         // Legacy 11-output VOX-ML card fallback

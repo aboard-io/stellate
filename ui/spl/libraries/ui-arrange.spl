@@ -390,29 +390,192 @@ def render_arrange(song_d, st, ctx)
       do: "mix_track_level", track: ti, quiet: true
     }, {col: col, def: 80, cls: "row-lvl-isl", tip: tr_name + " Level: " + str(tr_lvl) + " — drag to adjust"})
 
+    let art_id = "synthesizer"
+    if tr.mode == 3
+      art_id = "drum"
+    else
+      let un = upper(tr_name)
+      if index(un, "PIANO") >= 0 or index(un, "KEY") >= 0 or index(un, "ORGAN") >= 0 or index(un, "EP") >= 0
+        art_id = "piano-keys"
+      else
+        if index(un, "BASS") >= 0 or index(un, "GUITAR") >= 0
+          art_id = "electric-guitar"
+        else
+          if index(un, "BRASS") >= 0 or index(un, "TRUMP") >= 0 or index(un, "HORN") >= 0 or index(un, "SAX") >= 0
+            art_id = "trumpet"
+          else
+            if index(un, "VOX") >= 0 or index(un, "VOICE") >= 0 or index(un, "CHOIR") >= 0 or index(un, "SING") >= 0
+              art_id = "microphone"
+            else
+              if index(un, "TEXT") >= 0 or index(un, "PAD") >= 0 or index(un, "BELL") >= 0
+                art_id = "star"
+              end
+            end
+          end
+        end
+      end
+    end
+
+    let t_sd = none
+    if rv == "sound" and type(ctx.track_sound_data) == "list" and ti < len(ctx.track_sound_data)
+      t_sd = ctx.track_sound_data[ti]
+    end
+    let is_n9 = rv == "sound" and t_sd != none and t_sd.universal_ml != none
+    let is_phys = rv == "sound" and t_sd != none and t_sd.phys_ui != none
+    let n9_chip_nodes = []
+    if is_n9 or is_phys
+      let flw_opts = [{v: "OFF", label: "Flw: OFF"}, {v: "SCALE", label: "SCALE"}, {v: "CHORD", label: "CHORD"}, {v: "ROOT", label: "ROOT"}]
+      let flw = "OFF"
+      if tr.follow != none and tr.follow != ""
+        flw = tr.follow
+      end
+      if is_n9
+        let n9_tags = ["ACU", "VA", "FM6", "W/P", "GRN", "WG", "MOD", "VOX", "WC"]
+        let n9_ca = 0
+        if t_sd.universal_ml.core_a != none
+          n9_ca = clamp(round(t_sd.universal_ml.core_a), 0, 8)
+        end
+        let n9_cb = n9_ca
+        if t_sd.universal_ml.core_b != none
+          n9_cb = clamp(round(t_sd.universal_ml.core_b), 0, 8)
+        end
+        let n9_pa = 0
+        if t_sd.universal_ml.prog != none
+          n9_pa = round(t_sd.universal_ml.prog)
+        end
+        let n9_pb = 0
+        if t_sd.universal_ml.target != none
+          n9_pb = round(t_sd.universal_ml.target)
+        end
+        let n9_ta = n9_tags[n9_ca]
+        if n9_ca == 0 and n9_pa >= 147
+          n9_ta = "DRUM"
+        else
+          if n9_ca == 0 and n9_pa >= 128
+            if n9_pa <= 131
+              n9_ta = "PIANO"
+            else
+              if n9_pa <= 137
+                n9_ta = "GUITAR"
+              else
+                if n9_pa <= 142
+                  n9_ta = "BRASS"
+                else
+                  n9_ta = "SAX"
+                end
+              end
+            end
+          end
+        end
+        let n9_tb = n9_tags[n9_cb]
+        if n9_cb == 0 and n9_pb >= 147
+          n9_tb = "DRUM"
+        else
+          if n9_cb == 0 and n9_pb >= 128
+            if n9_pb <= 131
+              n9_tb = "PIANO"
+            else
+              if n9_pb <= 137
+                n9_tb = "GUITAR"
+              else
+                if n9_pb <= 142
+                  n9_tb = "BRASS"
+                else
+                  n9_tb = "SAX"
+                end
+              end
+            end
+          end
+        end
+        let n9_lbl = "N9 · " + n9_ta + " ↔ " + n9_tb
+        if tr.mode == 3
+          n9_lbl = "N9 ×8 · DRUM KIT"
+        else
+          let acnt = 1
+          if t_sd.universal_ml.active_count != none
+            acnt = round(t_sd.universal_ml.active_count)
+          end
+          if acnt > 1
+            n9_lbl = "N9 ×" + str(acnt) + " · " + n9_ta
+            if n9_ca != n9_cb
+              n9_lbl = "N9 ×" + str(acnt) + " · " + n9_ta + "↔" + n9_tb
+            end
+          else
+            if n9_ca == n9_cb and (n9_ca != 0 or n9_pa == n9_pb)
+              if n9_ca == 0 and n9_pa >= 147
+                n9_lbl = "N9 · DRUM CIRCUIT"
+              else
+                if n9_ca == 0 and n9_pa >= 128
+                  n9_lbl = "N9 · " + n9_ta + " PHYSICS"
+                else
+                  if n9_ca == 7
+                    n9_lbl = "N9 · LYRIC VOX"
+                  else
+                    n9_lbl = "N9 · PURE " + n9_ta
+                  end
+                end
+              end
+            end
+          end
+        end
+        push(n9_chip_nodes, ui_txt("div", "track-n9-chip", n9_lbl))
+        if tr.mode != 3
+          push(n9_chip_nodes, {
+            t: "div",
+            c: "track-n9-tools",
+            on: {click: {do: "noop", stop: true}},
+            ch: [
+              ui_sel("sig-sel n9-flw-sel", flw_opts, flw, {title: "Chord Follow mode for " + tr_name}, {do: "se_set_follow", track: ti})
+            ]
+          })
+        end
+      else
+        push(n9_chip_nodes, ui_txt("div", "track-phys-chip", "MODEL · " + t_sd.phys_ui.kind))
+        push(n9_chip_nodes, {
+          t: "div",
+          c: "track-n9-tools",
+          on: {click: {do: "noop", stop: true}},
+          ch: [
+            ui_sel("sig-sel n9-flw-sel", flw_opts, flw, {title: "Chord Follow mode for " + tr_name}, {do: "se_set_follow", track: ti}),
+            ui_btn_a("btn xs n9-vox-btn", "N9", {title: "Switch back to Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti, stop: true}),
+            ui_btn_a("btn xs n9-vox-btn", "Sing", {title: "Switch to VOX-ML singing voice with lyrics"}, {do: "vox_enable_track", track: ti, stop: true})
+          ]
+        })
+      end
+    end
+
+    let head_inner_kids = [
+      ui_el("div", "track-head-top", [
+        {t: "canvas", c: "track-art-icon", a: {width: "16", height: "16", "data-art-icon": art_id, title: tr_name}},
+        name_btn,
+        ui_el("div", "track-ms", [
+          lvl_isl,
+          ui_btn_a(m_cls, "M", {title: m_tip, "aria-pressed": m_press}, {do: "toggle_mute", track: ti, stop: true}),
+          ui_btn_a(s_cls, "S", {title: s_tip, "aria-pressed": s_press}, {do: "toggle_solo", track: ti, stop: true})
+        ])
+      ]),
+      ui_el("div", "track-vu-bar", [
+        ui_el_a("div", "track-vu-fill", {"data-vu-track": str(ti)}, [])
+      ]),
+      ui_el("div", "track-mode-pills", [
+        ui_btn_a(arr_pcls, "ARR", {title: "Show Arrange patterns for " + tr_name}, {do: "set_row_view", track: ti, view: "arrange", stop: true}),
+        ui_btn_a(lne_pcls, "LNE", {title: "Show Point Automation Lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "lanes", stop: true}),
+        ui_btn_a(ops_pcls, "OPS", {title: "Show live Ops / Transform lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "ops", stop: true}),
+        ui_btn_a(snd_pcls, "SND", {title: "Show horizontal Sound signal path for " + tr_name}, {do: "set_row_view", track: ti, view: "sound", stop: true}),
+        ui_btn_a(mix_pcls, "MIX", {title: "Show horizontal Mix strip for " + tr_name}, {do: "set_row_view", track: ti, view: "mix", stop: true})
+      ])
+    ]
+    for nc in n9_chip_nodes
+      push(head_inner_kids, nc)
+    end
+
     let head = {
       t: "div",
       c: head_cls,
       on: {click: {do: "select_active_track", track: ti}},
       ch: [
         ui_el_s("div", "track-stripe", {background: col}, []),
-        ui_el("div", "track-head-inner", [
-          ui_el("div", "track-head-top", [
-            name_btn,
-            ui_el("div", "track-ms", [
-              lvl_isl,
-              ui_btn_a(m_cls, "M", {title: m_tip, "aria-pressed": m_press}, {do: "toggle_mute", track: ti, stop: true}),
-              ui_btn_a(s_cls, "S", {title: s_tip, "aria-pressed": s_press}, {do: "toggle_solo", track: ti, stop: true})
-            ])
-          ]),
-          ui_el("div", "track-mode-pills", [
-            ui_btn_a(arr_pcls, "ARR", {title: "Show Arrange patterns for " + tr_name}, {do: "set_row_view", track: ti, view: "arrange", stop: true}),
-            ui_btn_a(lne_pcls, "LNE", {title: "Show Point Automation Lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "lanes", stop: true}),
-            ui_btn_a(ops_pcls, "OPS", {title: "Show live Ops / Transform lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "ops", stop: true}),
-            ui_btn_a(snd_pcls, "SND", {title: "Show horizontal Sound signal path for " + tr_name}, {do: "set_row_view", track: ti, view: "sound", stop: true}),
-            ui_btn_a(mix_pcls, "MIX", {title: "Show horizontal Mix strip for " + tr_name}, {do: "set_row_view", track: ti, view: "mix", stop: true})
-          ])
-        ])
+        ui_el("div", "track-head-inner", head_inner_kids)
       ]
     }
 
@@ -453,10 +616,14 @@ def render_arrange(song_d, st, ctx)
             if pat.name != none and pat.name != ""
               p_lbl = pat.name
             end
-            push(cell_kids, ui_el_s("div", "clip-box", {"border-color": col + "66"}, [
+            let clip_kids = [
               ui_txt("div", "clip-label", p_lbl),
               ui_clip_notes_svg(pat, tr.mode == 3, bars, col)
-            ]))
+            ]
+            if type(pat.subs) == "list" and len(pat.subs) > 0
+              push(clip_kids, ui_txt("div", "clip-sub-badge", "▤" + str(len(pat.subs))))
+            end
+            push(cell_kids, ui_el_s("div", "clip-box", {"border-color": col + "66"}, clip_kids))
           else
             push(cell_kids, ui_txt("div", "cell-empty", "+ Pick pattern"))
           end
@@ -464,8 +631,8 @@ def render_arrange(song_d, st, ctx)
             t: "div",
             c: cell_cls,
             s: {width: str(bars * bar_w) + "px"},
-            a: {"data-sec": str(k), "data-track": str(ti), title: "Click to choose, create, or edit pattern"},
-            on: {click: {do: "open_cell_picker", sec: k, track: ti, stop: true}},
+            a: {"data-sec": str(k), "data-track": str(ti), title: "Click to open Note Editor (or switch pattern inside)"},
+            on: {click: {do: "open_cell_editor", sec: k, track: ti, stop: true}},
             ch: cell_kids
           })
         end
@@ -474,27 +641,40 @@ def render_arrange(song_d, st, ctx)
     end
 
     let row_cls = "lane-row row-track mode-" + rv
+    if is_n9 or is_phys
+      row_cls = row_cls + " has-n9"
+    end
     if _is_silenced(song_d, tr)
       row_cls = row_cls + " silenced"
     end
-    push(rows, ui_el_a("div", row_cls, {"data-track": str(ti), "data-row-view": rv}, [
-      head,
-      body_node
-    ]))
+    let sec_rows = [
+      ui_el_a("div", row_cls, {"data-track": str(ti), "data-row-view": rv}, [
+        head,
+        body_node
+      ])
+    ]
     if rv == "lanes"
       let al_rows = render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, display_bars)
       for alr in al_rows
-        push(rows, alr)
+        push(sec_rows, alr)
       end
     end
     if rv == "ops"
       let op_rows = render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
       for opr in op_rows
-        push(rows, opr)
+        push(sec_rows, opr)
       end
     end
+    push(rows, {
+      t: "div",
+      c: "track-section mode-" + rv,
+      s: {"--tr-col": col},
+      a: {"data-track-section": str(ti)},
+      ch: sec_rows
+    })
   end
 
+  push(rows, render_submix_row(song_d, st, ctx))
   push(rows, render_master_mix_row(song_d, st, ctx))
   push(rows, ui_el_a("div", "playhead", {id: "playhead"}, []))
   return ui_el("div", "arrange-wrap", [ui_el("div", "timeline", rows)])

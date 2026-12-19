@@ -4,12 +4,45 @@
 #include "EngineRt.h"
 #include "Audio.h"
 #include "Dests.h"
+#include "SynthParts.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include "Maths.h"
 
 namespace s88 {
+// Thread-local audio-block context for Neural9 PcmBridge & BusTapBridge (zero alloc, sample-accurate)
+namespace {
+thread_local const Bank* g_pcmBank = nullptr;
+thread_local const float* g_subTap = nullptr;
+thread_local int g_subTapStride = 0;
+thread_local int g_blockSample = 0;
+port::PcmView pcmBridgeGet(int idx) {
+    port::PcmView v;
+    if (!g_pcmBank || idx < 0 || size_t(idx) >= g_pcmBank->samples.size()) return v;
+    const Sample& sp = g_pcmBank->samples[size_t(idx)];
+    if (!sp.data || sp.data->empty()) return v;
+    v.data = sp.data->data();
+    v.len = int(sp.data->size());
+    v.rate = sp.rate > 1000 ? double(sp.rate) : 32000.0;
+    v.root = sp.root;
+    v.loop = sp.loop;
+    v.loopEnd = sp.loopEnd;
+    return v;
+}
+const float* busTapPtr(int busIdx) {
+    if (!g_subTap || busIdx < 0 || busIdx >= numGroups || g_subTapStride <= 0) return nullptr;
+    return g_subTap + size_t(busIdx * g_subTapStride);
+}
+int busTapPos() { return g_blockSample; }
+void ensureAudioBridges() {
+    auto& pb = port::pcmBridge();
+    if (!pb.get) pb.get = pcmBridgeGet;
+    auto& bb = port::busTapBridge();
+    if (!bb.busPtr) { bb.busPtr = busTapPtr; bb.samplePos = busTapPos; }
+}
+} // namespace
+void s88SetBlockSampleIdx(int idx) { g_blockSample = idx; }
 
 int Engine::screenNote(int t, int n) const {
     if (cur == nullptr || t < 0 || t >= cur->song.nTracks) return n;
@@ -387,6 +420,11 @@ double Engine::keyPitch(int t, double n) const {
 
 void Engine::renderSpan(int i0, int i1) {
     if (i1 <= i0 || notesOnly) return;
+    ensureAudioBridges();
+    g_pcmBank = cur ? &cur->bank : nullptr;
+    g_subTap = subTapBuf.empty() ? nullptr : subTapBuf.data();
+    g_subTapStride = maxBlock;
+    g_blockSample = i0;
     // CHIP (63.1): with tracks on the CONSOLE bus, every track's voices first, then the bus's one mixer, then each
     // track's DC blocker and converter (without, each track whole in turn, as ever)
     bool bus = false;
@@ -730,9 +768,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         peaks[t] = strips[t].peak;
     }
     { const double t1 = profNowMs(); prof.acc.strips += t1 - tp; tp = t1; }
-    // ---- the GROUP buses (section 35): what their tracks sent them, through their inserts, EQ and strip to the master
+    // ---- the SUBMIX chips (4 Submix Chips + dedicated DSP-88 cards, acyclic cascade, audio tap back to Neural9)
     for (int g = 0; g < numGroups; ++g) {
-        if (g >= S.nGroups) { groupStrips[g].reset(); st.mix.groupGr[g] = 0; continue; }
+        if (g >= S.nGroups) {
+            groupStrips[g].reset();
+            st.mix.groupGr[g] = 0;
+            if (!subTapBuf.empty()) std::fill_n(&subTapBuf[size_t(g * maxBlock)], n, 0.f);
+            continue;
+        }
         const GroupBus& G = S.groups[size_t(g)];
         float* gL = &groupBuf[size_t(g * 2 * maxBlock)];
         float* gR = gL + maxBlock;
@@ -742,15 +785,24 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (G.inserts[size_t(k)].on && !(groupHush && G.inserts[size_t(k)].type == INS_USER)) {
                 const int kd = late;
                 late += pdc.comp ? insertLatency(G.inserts[size_t(k)], S, sr) : 0;
-                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd)); // (the song's key and chord for the pack; no one track's note)
+                groupIns[g][k].process(G.inserts[size_t(k)], gL, gR, n, clk, hash32(S.seed, uint32_t(100 + g), 0x1A5u + uint32_t(k)), &songCtx, keyOf(G.inserts[size_t(k)], gL, gR, &pdcKey[numTracks + g][k], kd));
                 gr = std::max(gr, groupIns[g][k].reduction());
             }
         st.mix.groupGr[g] = gr;
         groupEqs[g].process(G.eq, gL, gR, n);
+        // Tap post-EQ / pre-mute mono audio for Neural9 BUS IN coupling on next block (1-block latency, zero deadlock!)
+        if (!subTapBuf.empty()) {
+            float* tap = &subTapBuf[size_t(g * maxBlock)];
+            for (int i = 0; i < n; ++i) tap[i] = 0.5f * (gL[i] + gR[i]);
+        }
         if (pdc.on) if (PdcLine* l = pdcGroup[g].get()) l->run(gL, gR, n, pdc.groupComp[g]);
         float gs[numFx];
         for (int k = 0; k < numFx; ++k) gs[k] = clampf(G.sends[k], 0, 100) / 100;
-        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, mainL, mainR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre);
+        // Acyclic Submix-to-Submix cascade: if G.out points to a higher submix chip, sum into it before MASTER
+        const bool cascade = G.out > g + 1 && G.out <= S.nGroups;
+        float* destL = cascade ? &groupBuf[size_t((G.out - 1) * 2 * maxBlock)] : mainL;
+        float* destR = cascade ? (destL + maxBlock) : mainR;
+        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre);
         groupPeaks[g] = std::max(groupPeaks[g], groupStrips[g].peak);
     }
     if (pdc.on) // (PDC: a GROUP's tracks' sends, as late as the GROUP's strip, into the sends)

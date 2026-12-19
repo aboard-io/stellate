@@ -1304,13 +1304,20 @@ int insertCost(const Song& s, const InsertSlot& is) {
 
 int dspLoad(const Song& s, bool (*fits)[maxInserts], int* bypassed) {
     int load = 0, off = 0;
+    const int cap = dspCapacity * (1 + std::max(0, s.nGroups)); // 1 master DSP-88 + 1 dedicated DSP-88 card per Submix Chip
     for (int k = 0; k < numFx; ++k) load += FX_COST[std::clamp(s.fx[size_t(k)].type, 0, FX_COUNT - 1)];
+    for (int g = 0; g < s.nGroups && g < numGroups; ++g) {
+        const GroupBus& G = s.groups[size_t(g)];
+        for (int k = 0; k < G.nInserts; ++k) {
+            if (G.inserts[size_t(k)].on && G.inserts[size_t(k)].type != INS_OFF) load += insertCost(s, G.inserts[size_t(k)]);
+        }
+    }
     for (int t = 0; t < numTracks; ++t)
         for (int k = 0; k < maxInserts; ++k) {
             const Track& tr = s.tracks[size_t(t)];
             const bool on = t < s.nTracks && k < tr.nInserts && tr.inserts[size_t(k)].on && tr.inserts[size_t(k)].type != INS_OFF;
             const int c = on ? insertCost(s, tr.inserts[size_t(k)]) : 0;
-            const bool ok = load + c <= dspCapacity;
+            const bool ok = load + c <= cap;
             if (on && !ok) ++off;
             if (ok) load += c;
             if (fits) fits[t][k] = ok;
@@ -1748,7 +1755,7 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    s.expanded = j["machine"]["expanded"].integer(0) ? 1 : 0; // (song.machine, the machine's settings: section 22)
+    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     s.nGroups = 0;
     for (const auto& gj : j["groups"].items()) {
@@ -1760,6 +1767,7 @@ Song songFromJson(const Json& j0) {
         g.name = gj["name"].str(nm);
         g.level = clampf(num(gj, "level", 80), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.out = std::clamp(inum(gj, "out", 0), 0, numGroups);
         for (int k = 0; k < numFx; ++k) { g.sends[k] = clampf(float(gj["sends"][size_t(k)].num(0)), 0, 100); if (gj["sendPre"][size_t(k)].integer(0)) g.sendPre |= 1 << k; }
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;

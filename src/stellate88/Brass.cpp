@@ -65,6 +65,7 @@ const Line BORE { 0, 2047 };
 constexpr double STOP_S = 0.025; // (the tongue's travel as it stops a note, seconds)
 constexpr int NSEC = 2;         // the sections
 const Line NL[NSEC] = { { 2048, 127 }, { 2176, 127 } };
+const Line HALL { 2304, 1023 }; // 1024-sample acoustic bell-hall early reflection field (free tail of m.buf[0..4095])
 constexpr int NLD = 32;         // each section's own delay (samples), its pressure's push taken about it
 constexpr double MAXD = 1990;   // the longest bore read
 
@@ -144,6 +145,9 @@ struct Brass {
     float mG = 1;
     int mute = -1, quiet = 0;
     float sr = 48000, airK = 0.015f;
+    // Acoustic bell-cavity warmth + early-reflection hall chamber + organic breath/vibrato phrasing
+    Biquad bodyPk;
+    float hallLp = 0, vibPh = 0, driftPh = 0, dynNl = 1;
     Rng rng;
     Biquad airBp;
 };
@@ -483,6 +487,12 @@ void control(Mem m, const Ctl& c, bool first, int model) {
       S.dB0 = float(n0 / d0); S.dB1 = float(n1 / d0); S.dA1 = float(d1 / d0); }
     S.airBp.bandpass(1800, 0.8, 1, fsR);
     S.leakBp.bandpass(2500, 0.6, 1, fsR); // (the leak's hiss: broad, about 2.5 kHz)
+    // Per-horn acoustic bell-cavity resonance warmth (gives Trumpet/Flugel/Trombone/Horn/Tuba rich bronze body)
+    static constexpr double BODY_HZ[5] = { 1120.0, 680.0, 520.0, 420.0, 215.0 };
+    static constexpr double BODY_Q[5]  = { 1.10,   0.95,  1.00,  0.90,  0.90  };
+    static constexpr double BODY_DB[5] = { 2.8,    3.2,   3.4,   3.5,   3.2   };
+    pk(S.bodyPk, BODY_HZ[model], BODY_Q[model], BODY_DB[model]);
+    S.dynNl = float(1.0 + 0.26 * double(vel));
     S.radS = float(fRadS);
     S.rA = float(s88m::exp(-2 * PI * H.fBell * fHp / fs)); // (the one-poles at the bell's corner)
     // the level: the model's own falls 6 to 10 dB an octave down the range (the low slots take less of the breath); a
@@ -527,12 +537,20 @@ float core(Brass& S, float* b, float pmod) {
     // ---- the tongue: behind the lips at a struck note, away once the breath is built
     if (!S.stopped && S.t > S.tHold) S.tauT = 0;
     if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
-    // ---- the lips' constants (their resonance moves under a slur)
+    // ---- the lips' constants (their resonance moves under a slur + subtle organic human embouchure life)
     S.kick -= S.kick * S.kickK;
-    const float om = 2 * float(PI) * S.lipHz * (1 + S.kick) * dt;
+    S.vibPh += 5.15f * dt;
+    if (S.vibPh >= 1.f) S.vibPh -= 1.f;
+    S.driftPh += 0.68f * dt;
+    if (S.driftPh >= 1.f) S.driftPh -= 1.f;
+    const float vibEnv = S.tn > 0.22 ? float(std::min(1.0, (S.tn - 0.22) * 2.2)) : 0.f;
+    const float lipLife = 1.f + 0.0018f * s88m::sin(2 * float(PI) * S.driftPh)
+                        + 0.0042f * vibEnv * s88m::sin(2 * float(PI) * S.vibPh);
+    const float om = 2 * float(PI) * S.lipHz * lipLife * (1 + S.kick) * dt;
     const float om2 = om * om, qh = om / (2 * S.lipQ);
-    // ---- the mouth: the breath, an accent on a struck note, the flutter (the tongue rolling at 25 Hz)
-    float pm = S.pm * S.env * (1 + S.accent * float(s88m::exp(-S.t / 0.05)));
+    // ---- the mouth: organic breath bloom + accent on a struck note + flutter (tongue rolling at 25 Hz)
+    const float bloom = 1.f - 0.14f * float(s88m::exp(-S.t / 0.036));
+    float pm = S.pm * S.env * bloom * (1 + S.accent * float(s88m::exp(-S.t / 0.05)));
     float open = (1 - S.tau) * (1 - S.tau);
     if (S.fl > 0.001f) {
         S.flPh += 25.0 * double(dt);
@@ -609,10 +627,12 @@ float core(Brass& S, float* b, float pmod) {
     // (a valve part way: the air squeezes past the half-open port, and hisses there, in the bore: its noise follows
     // the flow and is most at half way)
     if (S.hv > 0.001f) pp += HVN * S.hv * (1 - S.hv) * 4 * (utN > 0 ? utN : -utN) * air;
+    // Dynamic brassiness steepening: gentle at mf, thrilling shockwave flare on forte swells & accents
+    const float nlEff = S.nlK * (0.86f + 0.28f * S.env * S.dynNl);
     for (int i = 0; i < NSEC; ++i) {
         wr(b, NL[i], S.w, snap0(pp));
         const float est = rd(b, NL[i], S.w, NLD);
-        float d = float(NLD) - S.nlK * est;
+        float d = float(NLD) - nlEff * est;
         if (d > S.nlD[i] + 0.95f) d = S.nlD[i] + 0.95f; // (the read point never runs back: a shock, not a fold)
         d = clip(d, 2.f, float(2 * NLD - 2));
         S.nlD[i] = d;
@@ -634,6 +654,21 @@ float core(Brass& S, float* b, float pmod) {
     // the mouth's pressure), so its share of a soft note is larger than of a loud one, whose tone grows about 15 dB a
     // doubling of the pressure (Fletcher and Tarnopolsky 1999)
     if (S.leakK > 0) out += S.leakK * std::sqrt(pm > 0 ? pm : 0) * S.leakBp.run(S.rng.bi());
+    // Warm bell-cavity presence + subtle 3-tap acoustic brass-hall early reflection field (in free m.buf[2304..3327])
+    out = S.bodyPk.run(out);
+    {
+        const double sc = S.fs / 48000.0;
+        const int t0 = std::max(19, std::min(1000, int(149.0 * sc)));
+        const int t1 = std::max(37, std::min(1000, int(317.0 * sc)));
+        const int t2 = std::max(71, std::min(1000, int(619.0 * sc)));
+        const float r0 = rd(b, HALL, S.w, t0);
+        const float r1 = rd(b, HALL, S.w, t1);
+        const float r2 = rd(b, HALL, S.w, t2);
+        const float refl = 0.42f * r0 - 0.31f * r1 + 0.24f * r2;
+        S.hallLp += (refl - S.hallLp) * 0.34f; // warm wood/hall damping
+        wr(b, HALL, S.w, snap0(out + S.hallLp * 0.24f));
+        out = out * 0.88f + S.hallLp * 0.26f;
+    }
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);

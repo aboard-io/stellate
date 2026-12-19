@@ -1146,13 +1146,15 @@ void Studio::addCubes(Song& s, const std::set<int>& out) {
 Json Studio::budgetJson() const {
     Json r = Json::object();
     const Status s = eng->status();
-    const bool ex = doc["machine"]["expanded"].integer(0) != 0;
-    r.set("expanded", ex);
+    const int exTier = std::clamp(int(doc["machine"]["expanded"].integer(0)), 0, 2);
+    const bool ex = exTier != 0;
+    r.set("expanded", exTier);
     // (the pool of the machine the song asks for, as "expanded" is: the engine's own takes it at its next block)
     const int ov = eng->poolOverride.load(std::memory_order_relaxed);
-    r.set("pool", ov > 0 ? ov : ex ? poolExpanded : poolPeriod);
+    r.set("pool", ov > 0 ? ov : (exTier >= 2 ? poolUltra : (exTier == 1 ? poolExpanded : poolPeriod)));
     r.set("poolPeriod", poolPeriod);
     r.set("poolExpanded", poolExpanded);
+    r.set("poolUltra", poolUltra);
     r.set("slots", s.slots);
     Json c = Json::object();
     for (int k = 0; k < OP_TYPE_COUNT; ++k) c.set(OP_TYPE_NAMES[k], OP_COST[k]);

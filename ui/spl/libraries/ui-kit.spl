@@ -68,21 +68,73 @@ def ui_btn_a(cls, text_val, attrs, act)
   return node
 end
 
-# select dropdown: OPTS is a list of {v, label} maps
+# custom Stellate picker trigger (replaces native browser <select> with horizontal hierarchical browser or compact sheet)
+# OPTS is a list of {v, label} maps, optionally enriched with {cat, icon, sub, badge}.
 def ui_sel(cls, opts, cur_val, attrs, act)
-  let ch = []
   let cur_s = str(cur_val)
+  let disp_lbl = ""
+  let disp_icon = ""
+  let norm_opts = []
   for o in opts
     let ov = str(o.v)
-    let oa = {value: ov}
-    if ov == cur_s
-      oa.selected = true
+    let ol = str(o.label)
+    let item = {v: ov, label: ol}
+    if o.cat != none and o.cat != ""
+      item.cat = str(o.cat)
     end
-    push(ch, {t: "option", a: oa, txt: str(o.label)})
+    if o.icon != none and o.icon != ""
+      item.icon = str(o.icon)
+    end
+    if o.sub != none and o.sub != ""
+      item.sub = str(o.sub)
+    end
+    if o.badge != none and o.badge != ""
+      item.badge = str(o.badge)
+    end
+    push(norm_opts, item)
+    if ov == cur_s
+      disp_lbl = ol
+      if item.icon != none
+        disp_icon = item.icon
+      end
+    end
   end
-  let node = {t: "select", c: cls, a: attrs, v: cur_s, ch: ch}
+  if disp_lbl == "" and len(norm_opts) > 0
+    disp_lbl = norm_opts[0].label
+    if norm_opts[0].icon != none
+      disp_icon = norm_opts[0].icon
+    end
+  end
+  let a = copy(attrs)
+  a.type = "button"
+  a["data-pick-val"] = cur_s
+  let p_title = ""
+  if has(attrs, "title") and attrs.title != none
+    p_title = str(attrs.title)
+  else
+    if has(attrs, "aria-label") and attrs["aria-label"] != none
+      p_title = str(attrs["aria-label"])
+    end
+  end
+  let kids = []
+  if disp_icon != ""
+    push(kids, ui_txt("span", "pick-btn-ico", disp_icon))
+  end
+  push(kids, ui_txt("span", "pick-btn-lbl", disp_lbl))
+  push(kids, ui_txt("span", "pick-btn-caret", "▾"))
+  let node = {
+    t: "button",
+    c: "pick-btn " + cls,
+    a: a,
+    ch: kids
+  }
   if act != none
-    node.on = {change: act}
+    node.picker = {
+      opts: norm_opts,
+      cur: cur_s,
+      title: p_title,
+      act: act
+    }
   end
   return node
 end
@@ -264,8 +316,21 @@ def ui_clip_notes_svg(pat, is_drums, scene_bars, color)
           if nt.l != none and nt.l > 0
             nl = nt.l
           end
+          let noff = 0
+          if nt.o != none
+            noff = clamp(nt.o, -50, 50) / 100
+          end
+          let nvel = 100
+          if nt.v != none
+            nvel = clamp(nt.v, 10, 127)
+          end
+          let nrat = 1
+          if nt.r != none and nt.r > 1
+            nrat = clamp(round(nt.r), 1, 8)
+          end
+          let s_vis = clamp(s0 + noff, 0, total_steps - 0.1)
           let dur = min(nl, total_steps - s0)
-          let x = (s0 / total_steps) * w
+          let x = (s_vis / total_steps) * w
           let rw = max(2.2, (dur / total_steps) * w - 0.8)
           let y = 0
           let rh = 3
@@ -276,15 +341,31 @@ def ui_clip_notes_svg(pat, is_drums, scene_bars, color)
             y = 3 + (1 - (nt.n - lo) / span) * (h - 8)
             rh = 3.2
           end
-          push(rects, ui_svg_el("rect", {
-            x: ui_f1(x),
-            y: ui_f1(y),
-            width: ui_f1(rw),
-            height: ui_f1(rh),
-            rx: "1",
-            fill: color,
-            opacity: "0.92"
-          }, []))
+          let op_v = clamp(0.32 + (nvel / 127) * 0.68, 0.32, 1.0)
+          if nrat > 1
+            let sub_w = max(1.2, rw / nrat)
+            for rk in range(nrat)
+              push(rects, ui_svg_el("rect", {
+                x: ui_f1(x + rk * sub_w),
+                y: ui_f1(y),
+                width: ui_f1(max(1.0, sub_w - 0.7)),
+                height: ui_f1(rh),
+                rx: "0.8",
+                fill: color,
+                opacity: ui_f1(op_v)
+              }, []))
+            end
+          else
+            push(rects, ui_svg_el("rect", {
+              x: ui_f1(x),
+              y: ui_f1(y),
+              width: ui_f1(rw),
+              height: ui_f1(rh),
+              rx: "1",
+              fill: color,
+              opacity: ui_f1(op_v)
+            }, []))
+          end
         end
       end
     end

@@ -3,16 +3,145 @@
 #define S88_BUILT_LIB_TEXT
 #include "Built.h"
 #include "BuiltLib.h"
+#include "Drums.h"
 #include "Instrument.h"
 #include "Kinds.h"
 #include "Model.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <map>
 #include <mutex>
 
 namespace s88 {
 namespace built {
+
+// ---------------------------------------------------------------- Physical & drum models embedded inside Neural9
+namespace {
+struct DrumWrap {
+    DrumState st;
+    DrumParams dp;
+};
+static_assert(sizeof(DrumWrap) <= 2048, "DrumWrap fits in PhysSlot::st");
+
+void fillDrumParams(const port::PhysParams& pp, DrumParams& dp) {
+    dp.model = pp.id - 19;
+    dp.sr = pp.sr > 1000.0 ? pp.sr : 48000.0;
+    dp.tune = float(std::clamp(pp.hz / 261.6255653, 0.25, 4.0)); // C4 = 1.0x native pitch
+    dp.tone = std::clamp(pp.p1, 0.f, 1.f);
+    dp.snap = std::clamp(pp.p2, 0.f, 1.f);
+    dp.decay = 0.2f + 2.3f * std::clamp(pp.p3, 0.f, 1.f);
+    dp.accent = std::clamp(pp.vel * 0.65f + pp.p4 * 0.55f, 0.f, 1.f);
+}
+
+const kind::Model* physModelOf(int id) {
+    static const kind::Model* const MODELS[19] = {
+        &kind::GRAND, &kind::UNA_CORDA, &kind::GRAND_2, &kind::GRAND_3,
+        &kind::GUITAR_NYLON, &kind::GUITAR_STEEL, &kind::GUITAR_ELECTRIC,
+        &kind::GUITAR_BASS, &kind::GUITAR_PICKED, &kind::GUITAR_UPRIGHT,
+        &kind::BRASS_TRUMPET, &kind::BRASS_FLUGEL, &kind::BRASS_TROMBONE,
+        &kind::BRASS_HORN, &kind::BRASS_TUBA,
+        &kind::SAX_SOPRANO, &kind::SAX_ALTO, &kind::SAX_TENOR, &kind::SAX_BARITONE,
+    };
+    return (id >= 0 && id < 19) ? MODELS[id] : nullptr;
+}
+void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
+    const int note = std::clamp(int(std::lround(69.0 + 12.0 * std::log2(std::max(pp.hz, 20.0) / 440.0))), 21, 108);
+    op = Op {};
+    c = kind::Ctl {};
+    c.op = &op;
+    c.hz = pp.hz;
+    c.sr = pp.sr > 1000.0 ? pp.sr : 48000.0;
+    c.bpm = 120.0;
+    c.n = n;
+    c.note = note;
+    c.vel = std::clamp(pp.vel, 0.05f, 1.0f);
+    c.held = pp.held;
+    c.seed = uint32_t(note) * 2654435761u | 1u;
+    if (pp.id >= 0 && pp.id <= 3) {
+        op.type = OP_PIANO; op.wave = pp.id; op.vel = 0; op.dens = 50; op.detune = 12;
+        c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+        op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.sub = (1.f - pp.p6) * 100.f;
+    } else if (pp.id >= 4 && pp.id <= 9) {
+        op.type = OP_GUITAR; op.wave = pp.id - 4; op.vel = 0; op.dens = 50;
+        c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+        op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.p6 * 100.f;
+    } else if (pp.id >= 10 && pp.id <= 14) {
+        op.type = OP_BRASS; op.wave = pp.id - 10;
+        c.pos = 0.44f + 0.56f * pp.p1; c.posY = pp.p2; c.posZ = 0.5f;
+        op.damp = pp.p3 * 100.f; op.cons = pp.p4 * 100.f; op.snap = pp.p5 * 100.f; op.breath = pp.p6 * 100.f;
+    } else {
+        op.type = OP_WIND; op.wave = pp.id - 15;
+        c.pos = 0.44f + 0.54f * pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+        op.damp = pp.p3 * 100.f; op.cons = pp.p4 * 100.f; op.breath = pp.p6 * 45.f; op.snap = pp.p6 * 25.f;
+    }
+    c.wave = op.wave;
+}
+void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
+    if (pp.id >= 19 && pp.id <= 30) {
+        std::memset(slot.st, 0, sizeof slot.st);
+        DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
+        *w = DrumWrap {};
+        fillDrumParams(pp, w->dp);
+        const uint32_t seed = uint32_t(pp.id * 7919 + int(pp.hz) * 131) | 1u;
+        w->st.start(seed);
+        slot.activeId = pp.id;
+        slot.alive = true;
+        return;
+    }
+    const kind::Model* m = physModelOf(pp.id);
+    if (!m) { slot.alive = false; slot.activeId = -1; return; }
+    std::memset(slot.buf, 0, sizeof slot.buf);
+    std::memset(slot.st, 0, sizeof slot.st);
+    Op op; kind::Ctl c;
+    fillPhysCtl(pp, op, c, 0);
+    m->start({ slot.buf, slot.st }, c);
+    slot.activeId = pp.id;
+    slot.alive = true;
+}
+void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
+    if (!slot.alive || slot.activeId != pp.id) return;
+    if (slot.activeId >= 19 && slot.activeId <= 30) {
+        DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
+        fillDrumParams(pp, w->dp);
+        return;
+    }
+    const kind::Model* m = physModelOf(slot.activeId);
+    if (!m || !m->block) return;
+    Op op; kind::Ctl c;
+    fillPhysCtl(pp, op, c, n);
+    m->block({ slot.buf, slot.st }, c);
+}
+float physTick(port::PhysSlot& slot) {
+    if (!slot.alive) return 0.f;
+    if (slot.activeId >= 19 && slot.activeId <= 30) {
+        DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
+        const float y = drumSample(w->st, w->dp, 0.f);
+        return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f;
+    }
+    const kind::Model* m = physModelOf(slot.activeId);
+    if (!m || !m->tick) return 0.f;
+    const float y = m->tick({ slot.buf, slot.st }, 0.f);
+    return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f;
+}
+bool physDone(port::PhysSlot& slot) {
+    if (!slot.alive) return true;
+    if (slot.activeId >= 19 && slot.activeId <= 30) {
+        const DrumWrap* w = reinterpret_cast<const DrumWrap*>(slot.st);
+        return w->st.done;
+    }
+    const kind::Model* m = physModelOf(slot.activeId);
+    if (!m) return true;
+    return m->done ? m->done({ slot.buf, slot.st }) : false;
+}
+void registerPhysBridge() {
+    port::PhysBridge& b = port::physBridge();
+    b.start = physStart;
+    b.block = physBlock;
+    b.tick = physTick;
+    b.done = physDone;
+}
+} // namespace
 
 double estimateNs(const inst::Instrument& I) { return inst::estimateNs(I); }
 
@@ -92,6 +221,7 @@ int voicesWanted(const Song& s, const std::string& key) {
 } // namespace
 
 void Registry::provision(Song& s, double sr) {
+    registerPhysBridge();
     std::vector<Pool*> wanted;
     auto each = [&](auto&& fn) {
         for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
@@ -105,10 +235,18 @@ void Registry::provision(Song& s, double sr) {
     };
     each([&](Op& o) {
         o.built.reset();
+        o.builtVoxMask = 0;
         const std::string& key = descOf(o.inst, o.wave);
         const Checked& c = check(key);
         o.builtSlots = c.slots > 0 ? c.slots : OP_COST[OP_BUILT];
         if (!c.inst) return; // (refused: it plays nothing; design.instrument said why)
+        for (const auto& pt : c.inst->parts) {
+            if (pt.kind != "ddsp") continue;
+            for (const auto& kv : pt.set) {
+                if (kv.first == "coreA" && int(std::lround(kv.second)) == 7) o.builtVoxMask |= 1;
+                if (kv.first == "coreB" && int(std::lround(kv.second)) == 7) o.builtVoxMask |= 2;
+            }
+        }
         std::shared_ptr<Pool> pool;
         for (auto& p : pools) if (p->sr == sr && p->key == key) { pool = p; break; }
         if (!pool) {
@@ -169,6 +307,19 @@ void fields(const Ctl& c, const inst::Instrument& I, float* v) {
     const double raw[inst::maxControls] = { c.pos, c.posY, c.posZ, o.damp / 100, o.snap / 100, o.cons / 100, o.breath / 100 };
     for (size_t k = 0; k < I.controls.size() && k < inst::maxControls; ++k) v[k] = around(raw[k], k < 3 ? 64.0 / 127 : 0.5, I.controls[k].def);
 }
+void applyEnv(inst::Voice* v, const Ctl& c) {
+    if (!v || !c.op) return;
+    const Env& e = c.op->env;
+    v->setEnvelope(
+        clip(double(e.a) / 1000.0, 0.001, 5.0),
+        clip(double(e.d) / 1000.0, 0.005, 10.0),
+        clip(double(e.s) / 100.0, 0.0, 1.0),
+        clip(double(e.r) / 1000.0, 0.005, 10.0));
+    // Independent Core B Sculpt parameters carried on Op::pw (MATTER B) and Op::fb (DRIVE B)
+    v->setCoreB(
+        clip(double(c.op->pw) / 100.0, 0.0, 1.0),
+        clip(double(c.op->fb) / 100.0, 0.0, 1.0));
+}
 inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen == S.gen ? S.slot->v : nullptr; }
 
 void begin(St& S, const Ctl& c, bool fresh) {
@@ -184,6 +335,7 @@ void begin(St& S, const Ctl& c, bool fresh) {
     const double key = std::round(69 + 12 * std::log2(S.hz0 / 440)), at = 440 * std::pow(2.0, (key - 69) / 12);
     if (std::fabs(1200 * std::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
+    applyEnv(v, c);
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
 }
 
@@ -202,6 +354,10 @@ void start(Mem m, const Ctl& c) {
 
 void block(Mem m, const Ctl& c) {
     St& S = state<St>(m);
+    if (c.op == nullptr || c.op->built.get() != S.pool) {
+        S.dead = true; S.slot = nullptr; S.pool = nullptr;
+        return;
+    }
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) return;
     S.slot->used = c.now;
@@ -213,6 +369,7 @@ void block(Mem m, const Ctl& c) {
     float now[inst::maxControls];
     fields(c, v->I, now);
     for (int k = 0; k < S.nctl; ++k) if (std::fabs(now[k] - S.ctl[k]) > 1e-4f) { S.ctl[k] = now[k]; v->setControl(size_t(k), now[k]); }
+    applyEnv(v, c);
     // the pitch: bends, glides and vibrato by the voice's own rate (it is run faster or slower and read between its
     // samples); a new note far from the one it was tuned to (a slur on a MONO track) tunes it again
     const double r = c.hz / S.hz0;
@@ -224,17 +381,22 @@ float tick(Mem m, float) {
     St& S = state<St>(m);
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) { S.quiet = 1 << 30; return 0; }
-    S.ph += S.ratio;
-    while (S.ph >= 1) {
-        S.ph -= 1;
-        S.o0 = S.o1;
-        const double o = v->tick();
-        // a nonlinear join pushed past what it can hold (an odd value, a runaway): that voice is silenced and made
-        // ready again; the next note plays
-        if (!std::isfinite(o) || std::fabs(o) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
-        S.o1 = float(o);
+    float o = 0.f;
+    if (std::fabs(S.ratio - 1.0) < 1e-6) {
+        const double raw = v->tick();
+        if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
+        o = S.o1 = float(raw);
+    } else {
+        S.ph += S.ratio;
+        while (S.ph >= 1) {
+            S.ph -= 1;
+            S.o0 = S.o1;
+            const double raw = v->tick();
+            if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
+            S.o1 = float(raw);
+        }
+        o = S.o0 + (S.o1 - S.o0) * float(S.ph);
     }
-    float o = S.o0 + (S.o1 - S.o0) * float(S.ph);
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
     // done: the key up and nothing to hear for 50 ms (or a held tail past 30 s)
     const float ao = o < 0 ? -o : o;

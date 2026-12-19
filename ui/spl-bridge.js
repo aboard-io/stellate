@@ -57,6 +57,12 @@ const meta = {
   proArcs: [],
   gmNames: [],
   gmFamilies: [],
+  n9Cores: [],
+  n9Recipes: [],
+  physPresets: [],
+  drumCircuits: [],
+  n9DrumKit: [],
+  n9CoreVoices: [],
 };
 
 async function fetchLib(name, bypassCache = false) {
@@ -106,6 +112,12 @@ async function bootSession() {
     'let __pro_arcs = pro_arc_presets()',
     'let __gm_names = universal_gm_names()',
     'let __gm_fams = universal_gm_families()',
+    'let __n9_cores = neural9_cores()',
+    'let __n9_recipes = neural9_recipes()',
+    'let __phys_presets = physical_model_presets()',
+    'let __drum_circuits = drum_circuit_presets()',
+    'let __n9_drum_kit = neural9_drum_kit_defaults()',
+    'let __n9_core_voices = [neural9_core_voices(0), neural9_core_voices(1), neural9_core_voices(2), neural9_core_voices(3), neural9_core_voices(4), neural9_core_voices(5), neural9_core_voices(6), neural9_core_voices(7), neural9_core_voices(8)]',
   ].join('\n');
   const r = await P.run(bootSrc, makeHost({}), nextSess);
   if (!r.ok) {
@@ -125,6 +137,12 @@ async function bootSession() {
   meta.proArcs = session.vars.get('__pro_arcs') || [];
   meta.gmNames = session.vars.get('__gm_names') || [];
   meta.gmFamilies = session.vars.get('__gm_fams') || [];
+  meta.n9Cores = session.vars.get('__n9_cores') || [];
+  meta.n9Recipes = session.vars.get('__n9_recipes') || [];
+  meta.physPresets = session.vars.get('__phys_presets') || [];
+  meta.drumCircuits = session.vars.get('__drum_circuits') || [];
+  meta.n9DrumKit = session.vars.get('__n9_drum_kit') || [];
+  meta.n9CoreVoices = session.vars.get('__n9_core_voices') || [];
   ready = true;
   return { ok: true, steps: r.steps };
 }
@@ -262,6 +280,8 @@ async function applyLanesToPattern(song, secIdx, trackIdx, baseNotes, baseLen, n
   const barChords = barChordObjs.map(ch => chordInfoFor(song, ch));
   const splState = {
     lanes: state.lanes || {},
+    grids: state.grids || {},
+    layers: Array.isArray(state.layers) ? state.layers : [],
     locked: Array.isArray(state.locked) ? state.locked : [],
     fit_on: state.fitOn !== false,
     ops: Array.isArray(state.ops) ? state.ops : [],
@@ -359,8 +379,8 @@ const API = {
   renderHome: (songSnap, uiState, hostCtx) => call('render_home', songSnap, uiState, hostCtx),
   cofCellFromPoint: (keyPc, scaleSteps, keyNames, sx, sy) =>
     call('cof_cell_from_point', keyPc, scaleSteps, keyNames, sx, sy),
-  renderLaneSvg: (lane, nBars, cyc, locked, vals) =>
-    call('render_lane_svg', lane, nBars, cyc, locked, vals),
+  renderLaneSvg: (lane, nBars, cyc, locked, vals, div = 1, noteTs = []) =>
+    call('render_lane_svg_rich', lane, nBars, cyc, locked, vals, div, noteTs || []),
   chordInfoFor,
   chordsForBars,
   expandPatternBars: (notes, patLen, numBars, barSteps = 16) =>
@@ -383,6 +403,9 @@ const API = {
   proStarterMotif: (role, keyPc, scaleName, styleId) =>
     call('pro_starter_motif', role, keyPc, scaleName, styleId),
   universalGmInstrument: prog => call('universal_gm_instrument', prog),
+  universalGmContinuum: (progA, progB) => call('universal_gm_continuum', progA, progB),
+  universalGmChip: (progA, progB, chipMode = 0) => call('universal_gm_chip', progA, progB, chipMode),
+  neural9Instrument: (coreA, coreB, progA, progB) => call('neural9_instrument', coreA, coreB, progA, progB),
   formatLaneScript,
   getLibrarySource,
 };

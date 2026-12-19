@@ -252,7 +252,8 @@ def motif_at_midi(nt, q, ctx)
   return motif_nn(nt, {st: m.st, acc: m.acc})
 end
 
-# expand a Stellate pattern's notes into NUM_BARS bar buckets (each BAR_STEPS long)
+# expand a Stellate pattern's notes into NUM_BARS bar buckets (each BAR_STEPS long),
+# preserving all native NoteEv expression fields (p, r, o, a, g, rv).
 def motif_expand_bars(notes, pat_len, num_bars, bar_steps)
   let span = max(bar_steps, pat_len)
   let total = num_bars * bar_steps
@@ -276,8 +277,27 @@ def motif_expand_bars(notes, pat_len, num_bars, bar_steps)
           if nt.v != none
             nv = nt.v
           end
-          let dur = max(0.25, min(nl, bar_steps - local_t))
-          push(bars[b], {s: local_t, n: nt.n, l: dur, v: nv})
+          let dur = max(0.25, min(nl, bar_steps * 2))
+          let item = {s: local_t, n: nt.n, l: dur, v: nv}
+          if nt.p != none
+            item.p = nt.p
+          end
+          if nt.r != none
+            item.r = nt.r
+          end
+          if nt.o != none
+            item.o = nt.o
+          end
+          if nt.a != none
+            item.a = nt.a
+          end
+          if nt.g != none
+            item.g = nt.g
+          end
+          if nt.rv != none
+            item.rv = nt.rv
+          end
+          push(bars[b], item)
         end
       end
     end
@@ -286,7 +306,7 @@ def motif_expand_bars(notes, pat_len, num_bars, bar_steps)
   return bars
 end
 
-# convert Stellate bar notes ({s, n, l, v}) into motif notes ({t, d, st, acc, vel})
+# convert Stellate bar notes ({s, n, l, v, ...}) into motif notes ({t, d, st, acc, vel, p, r, o, a, g, rv})
 def motif_from_stellate(bar_notes, ctx)
   let cur = []
   for nt in bar_notes
@@ -298,24 +318,48 @@ def motif_from_stellate(bar_notes, ctx)
     if nt.v != none
       nv = nt.v
     end
+    let np = 100
+    if nt.p != none
+      np = nt.p
+    end
+    let nr = 1
+    if nt.r != none
+      nr = nt.r
+    end
+    let no = 0
+    if nt.o != none
+      no = nt.o
+    end
+    let na = 0
+    if nt.a != none
+      na = nt.a
+    end
+    let ng = 0
+    if nt.g != none
+      ng = nt.g
+    end
+    let nrv = 64
+    if nt.rv != none
+      nrv = nt.rv
+    end
     let d = max(0.25, nl)
     if ctx.drums
-      push(cur, {t: nt.s, d: d, st: nt.n, acc: 0, vel: nv / 127})
+      push(cur, {t: nt.s, d: d, st: nt.n, acc: 0, vel: nv / 127, p: np, r: nr, o: no, a: na, g: ng, rv: nrv})
     else
       let m = motif_from_midi(nt.n, ctx)
-      push(cur, {t: nt.s, d: d, st: m.st, acc: m.acc, vel: nv / 127})
+      push(cur, {t: nt.s, d: d, st: m.st, acc: m.acc, vel: nv / 127, p: np, r: nr, o: no, a: na, g: ng, rv: nrv})
     end
   end
   return cur
 end
 
-# convert motif notes back into deduplicated, sorted Stellate MIDI notes ({s, n, l, v})
+# convert motif notes back into deduplicated, sorted Stellate MIDI notes ({s, n, l, v, ...})
 def motif_to_stellate(cur, ctx)
   let seen = {}
   let out = []
   for nt in cur
     let s = clamp(round(nt.t), 0, ctx.L - 1)
-    let l = max(0.25, min(ctx.L - s, round(nt.d * 4) / 4))
+    let l = max(0.25, min(ctx.L * 2, round(nt.d * 4) / 4))
     let p = 60
     if ctx.drums
       p = clamp(round(nt.st), 0, 7)
@@ -330,11 +374,30 @@ def motif_to_stellate(cur, ctx)
     if nt.vel != none
       vel_f = nt.vel
     end
-    let v = clamp(round(vel_f * 127), 20, 127)
+    let v = clamp(round(vel_f * 127), 1, 127)
     let k = str(s) + ":" + str(p)
     if not has(seen, k)
       seen[k] = 1
-      push(out, {s: s, n: p, l: l, v: v})
+      let ev = {s: s, n: p, l: l, v: v}
+      if nt.p != none and round(nt.p) != 100
+        ev.p = clamp(round(nt.p), 0, 100)
+      end
+      if nt.r != none and round(nt.r) > 1
+        ev.r = clamp(round(nt.r), 1, 16)
+      end
+      if nt.o != none and abs(nt.o) > 0.1
+        ev.o = clamp(round(nt.o * 10) / 10, -50, 50)
+      end
+      if nt.a != none and nt.a != 0 and nt.a != false
+        ev.a = 1
+      end
+      if nt.g != none and nt.g != 0 and nt.g != false
+        ev.g = 1
+      end
+      if nt.rv != none and round(nt.rv) != 64
+        ev.rv = clamp(round(nt.rv), 0, 127)
+      end
+      push(out, ev)
     end
   end
   # insertion-sort by s then n

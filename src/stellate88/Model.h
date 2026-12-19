@@ -29,7 +29,7 @@ namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
 constexpr double PI = 3.14159265358979323846;
 
-constexpr int numTracks = 8, numVoices = 8, numOps = 4; // numTracks: track slots (a song uses 1..8; docs/STELLATE88.md 22)
+constexpr int numTracks = 8, numVoices = 32, numOps = 4; // 8 tracks x 32 voices = 256 simultaneous main voices!
 constexpr int numFx = 3;
 
 // the ISD-88's operator types (spec section 1), by their names in the song
@@ -158,7 +158,7 @@ extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 // A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
 // shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED is the memory card.
 extern const int OP_COST[OP_TYPE_COUNT];
-constexpr int poolPeriod = 256, poolExpanded = 512;                          // operator slots
+constexpr int poolPeriod = 256, poolExpanded = 512, poolUltra = 2048;             // operator slots (0=Period, 1=Expanded, 2=Ultra)
 constexpr long romBytes = 16L << 20;                                          // the sample and wavetable ROM: 16 MB
 constexpr long ramPeriod = 2L << 20, ramExpanded = 8L << 20;                  // user samples and drawn tables
 constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (period: none)
@@ -337,7 +337,9 @@ struct Op {
     std::string inst;
     std::shared_ptr<built::Pool> built;
     int builtSlots = 0;
+    int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
 };
+inline bool isSingingOp(const Op& o) { return o.type == OP_VOICE || (o.type == OP_BUILT && o.builtVoxMask != 0); }
 // what a new operator of a type starts with, over Op's defaults (pos, wave and so on)
 void applyTypeDefaults(Op& o, int type);
 
@@ -822,10 +824,11 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // ---- the MXA-88 desk (section 35): two GROUP buses (for the voices, the guitars: a drum track is its own kit's bus). A track whose out is n sums into group n (after its
 // fader and pan) instead of the master; the group has a strip's inserts, EQ, level, pan, sends (pre or post), mute
 // and solo, and goes to the master. song.groups: the groups the song has (missing: none, as every song before them).
-constexpr int numGroups = 2;
+constexpr int numGroups = 4;
 struct GroupBus {
     std::string name;
     float level = 80, pan = 0;
+    int out = 0; // 0 = MASTER, 1..numGroups = cascade to higher Submix Chip (acyclic: out > g+1)
     float sends[numFx] = {};
     int sendPre = 0, mute = 0, solo = 0;
     std::array<InsertSlot, maxInserts> inserts;
@@ -896,7 +899,7 @@ struct Song {
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
-    int expanded = 0;            // song.machine.expanded: the EXPANDED card (section 22): the larger pool, RAM and a disk
+    int expanded = 0;            // song.machine.expanded: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
     MachineSettings machine;     // the converter (section 20)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)

@@ -10,6 +10,7 @@ use "ui-cof"
 use "ui-guide"
 use "ui-pro"
 use "ui-transforms"
+use "ui-viz"
 
 # ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
 def render_topbar(song_d, st, ctx)
@@ -149,7 +150,12 @@ def render_topbar(song_d, st, ctx)
   let undo_btn = ui_btn_a("btn sm", "Undo", {disabled: ctx.can_undo != true}, {do: "undo"})
   let redo_btn = ui_btn_a("btn sm", "Redo", {disabled: ctx.can_redo != true}, {do: "redo"})
 
+  let viz_cls = "btn sm viz-toggle-btn"
+  if st.viz_open == true
+    viz_cls = "btn sm viz-toggle-btn active"
+  end
   push(row1_kids, key_group)
+  push(row1_kids, ui_btn_a(viz_cls, "✦ Visuals", {title: "Toggle VSE-88 Live Visual Synth, Backdrops, Photos & Scope"}, {do: "toggle_viz"}))
   push(row1_kids, ui_el("div", "topbar-spacer", []))
   push(row1_kids, undo_btn)
   push(row1_kids, redo_btn)
@@ -223,6 +229,259 @@ def render_home_spl_modal(st, ctx)
   ])
 end
 
+# Compact dual CPU strip: Real Host CPU + Stellate 88 Virtual Silicon (clickable to open full monitor)
+def render_cpu_strip(song_d, st, ctx)
+  let pool_max = 256
+  if song_d.machine != none and song_d.machine.expanded != none
+    if song_d.machine.expanded >= 2
+      pool_max = 2048
+    else
+      if song_d.machine.expanded == 1
+        pool_max = 512
+      end
+    end
+  end
+  let btn_cls = "cpu-strip-btn"
+  if st.cpu_open == true
+    btn_cls = "cpu-strip-btn active"
+  end
+  let host_mini = ui_el("span", "cpu-mini host", [
+    ui_txt("span", "cpu-mini-lbl", "HOST"),
+    ui_el_a("span", "cpu-mini-val", {"data-cpu": "host-val"}, [{t: "text", txt: "IDLE"}]),
+    ui_el("span", "cpu-mini-track", [
+      ui_el_a("span", "cpu-mini-fill heat-ok", {"data-cpu": "host-bar"}, []),
+      ui_el_a("span", "cpu-mini-peak", {"data-cpu": "host-peak"}, [])
+    ]),
+    ui_el_a("span", "cpu-mini-late", {"data-cpu": "host-late", title: "Late audio blocks"}, [])
+  ])
+  let chip_leds = ui_el("span", "cpu-chip-leds", [
+    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "n9", title: "Neural9 9-Core CoProcessor"}, [{t: "text", txt: "N9"}]),
+    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "isd", title: "ISD-88 Sound Generator"}, [{t: "text", txt: "ISD"}]),
+    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "dsp", title: "DSP-88 Effects Processor"}, [{t: "text", txt: "DSP"}]),
+    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "mxa", title: "MXA-88 Mix Console"}, [{t: "text", txt: "MXA"}])
+  ])
+  let chip_mini = ui_el("span", "cpu-mini chips", [
+    ui_txt("span", "cpu-mini-lbl", "CHIPS"),
+    ui_el_a("span", "cpu-mini-val chip-val", {"data-cpu": "chip-val"}, [{t: "text", txt: "0/" + str(pool_max)}]),
+    ui_el("span", "cpu-mini-track", [
+      ui_el_a("span", "cpu-mini-fill chip", {"data-cpu": "chip-bar"}, [])
+    ]),
+    chip_leds
+  ])
+  return {
+    t: "button",
+    c: btn_cls,
+    a: {
+      type: "button",
+      title: "Real Host CPU & Stellate 88 Silicon Monitor — click to inspect",
+      "aria-label": "Open CPU and Silicon Monitor"
+    },
+    on: {click: {do: "toggle_cpu"}},
+    ch: [host_mini, ui_el("span", "cpu-strip-sep", []), chip_mini]
+  }
+end
+
+# Full Dual CPU & Silicon Monitor modal: Real Host CPU (left) vs Fake Stellate 88 Hardware Chips (right)
+def render_cpu_modal(song_d, st, ctx)
+  if st.cpu_open != true
+    return none
+  end
+  let ex_tier = 0
+  if song_d.machine != none and song_d.machine.expanded != none
+    ex_tier = song_d.machine.expanded
+  end
+  let pool_max = 256
+  let card_lbl = "PERIOD · 256"
+  let card_cls = "btn sm cpu-card-btn"
+  if ex_tier >= 2
+    pool_max = 2048
+    card_lbl = "ULTRA · 2048"
+    card_cls = "btn sm cpu-card-btn active ultra"
+  else
+    if ex_tier == 1
+      pool_max = 512
+      card_lbl = "EXPANDED · 512"
+      card_cls = "btn sm cpu-card-btn active"
+    end
+  end
+
+  let head = ui_el("div", "cof-head", [
+    ui_el("div", "cof-head-left", [
+      ui_txt("span", "cof-title", "CPU & SILICON MONITOR"),
+      ui_el_a("span", "spl-badge cpu-eng-badge", {"data-cpu-m": "engine-badge"}, [{t: "text", txt: "WASM · AudioWorklet"}]),
+      ui_el_a("span", "cpu-verdict-pill", {"data-cpu-m": "verdict"}, [{t: "text", txt: "MEASURING"}])
+    ]),
+    ui_el("div", "cof-head-right", [
+      ui_btn_a("btn sm", "Reset Peaks", {title: "Reset peak hold, late block counter, and history graph"}, {do: "cpu_reset"}),
+      ui_btn_a(card_cls, card_lbl, {title: "Cycle slot pool tier: PERIOD 256 → EXPANDED 512 → ULTRA 2048 (up to 256 simultaneous voices)"}, {do: "toggle_machine_expanded"}),
+      ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_cpu"})
+    ])
+  ])
+
+  # ---- LEFT COLUMN: REAL HOST CPU
+  let stage_names = [
+    "Voices (C++ DSP)",
+    "Inserts & Desk",
+    "Send FX",
+    "Master & Limiter",
+    "Sequencer & Routes",
+    "Worklet Copy & JS"
+  ]
+  let stage_rows = []
+  for sn in stage_names as si
+    push(stage_rows, ui_el("div", "cpu-stage-row", [
+      ui_txt("span", "cpu-stage-name", sn),
+      ui_el("div", "cpu-bar-track", [
+        ui_el_a("div", "cpu-bar-fill heat-ok", {"data-cpu-stage-bar": str(si)}, [])
+      ]),
+      ui_el_a("span", "cpu-stage-val", {"data-cpu-stage-val": str(si)}, [{t: "text", txt: "0.0%"}])
+    ]))
+  end
+
+  let host_panel = ui_el("section", "cpu-panel cpu-panel-host", [
+    ui_el("div", "cpu-panel-head", [
+      ui_txt("span", "cpu-panel-title", "REAL HOST CPU"),
+      ui_txt("span", "cpu-panel-sub", "Actual Audio Thread · WASM/C++ · Browser Host")
+    ]),
+    ui_el("div", "cpu-hero", [
+      ui_el("div", "cpu-hero-main", [
+        ui_el_a("span", "cpu-hero-num", {"data-cpu-m": "host-load"}, [{t: "text", txt: "IDLE"}]),
+        ui_txt("span", "cpu-hero-lbl", "AUDIO THREAD")
+      ]),
+      ui_el("div", "cpu-hero-kpis", [
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "PEAK"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "host-peak"}, [{t: "text", txt: "—"}])
+        ]),
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "LATE"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "host-late"}, [{t: "text", txt: "0"}])
+        ]),
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "UI FPS"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "ui-fps"}, [{t: "text", txt: "—"}])
+        ])
+      ]),
+      ui_el("div", "cpu-bar-track lg", [
+        ui_el_a("div", "cpu-bar-fill heat-ok", {"data-cpu-m": "host-bar"}, []),
+        ui_el_a("div", "cpu-peak-mark", {"data-cpu-m": "host-peak-mark"}, [])
+      ])
+    ]),
+    ui_el("div", "cpu-hist-wrap", [
+      {t: "canvas", c: "cpu-hist-cvs", a: {id: "cpu-hist-cvs", width: "390", height: "78"}},
+      ui_el("div", "cpu-hist-legend", [
+        ui_el("span", "cpu-leg-item", [ui_el("span", "cpu-leg-dot host", []), {t: "text", txt: "Host Load"}]),
+        ui_el("span", "cpu-leg-item", [ui_el("span", "cpu-leg-dot peak", []), {t: "text", txt: "Host Peak"}]),
+        ui_el("span", "cpu-leg-item", [ui_el("span", "cpu-leg-dot chip", []), {t: "text", txt: "Chip Slots %"}]),
+        ui_txt("span", "cpu-leg-hint", "60s")
+      ])
+    ]),
+    ui_txt("div", "cpu-subhead", "AUDIO THREAD BREAKDOWN"),
+    ui_el("div", "cpu-stage-list", stage_rows),
+    ui_txt("div", "cpu-subhead", "TRACK REAL CPU"),
+    ui_el_a("div", "cpu-track-list", {id: "cpu-host-tracks"}, []),
+    ui_txt("div", "cpu-subhead", "HOST RUNTIME"),
+    ui_el_a("div", "cpu-specs-grid", {id: "cpu-host-specs"}, [])
+  ])
+
+  # ---- RIGHT COLUMN: FAKE STELLATE 88 HARDWARE CHIPS
+  let n9_labels = ["AN", "FM", "WT", "GR", "MO", "PH", "AD", "VX", "DR"]
+  let n9_cells = []
+  for nl in n9_labels as ci
+    push(n9_cells, ui_el_a("span", "cpu-n9-cell", {"data-cpu-n9-core": str(ci), title: "Neural9 Core " + str(ci) + ": " + nl}, [{t: "text", txt: nl}]))
+  end
+
+  let n9_card = ui_el("div", "cpu-chip-card n9", [
+    ui_el("div", "cpu-chip-top", [
+      ui_txt("span", "cpu-chip-name", "NEURAL9 · 9-Core CoProcessor"),
+      ui_el_a("span", "cpu-chip-val", {"data-cpu-chip-val": "n9"}, [{t: "text", txt: "0%"}])
+    ]),
+    ui_el("div", "cpu-bar-track", [
+      ui_el_a("div", "cpu-bar-fill n9", {"data-cpu-chip-bar": "n9"}, [])
+    ]),
+    ui_el("div", "cpu-n9-die", n9_cells),
+    ui_el_a("div", "cpu-chip-sub", {"data-cpu-chip-sub": "n9"}, [{t: "text", txt: "0 instances"}])
+  ])
+
+  let chip_defs = [
+    {id: "isd", name: "ISD-88 · Sound Generator"},
+    {id: "dsp", name: "DSP-88 · Effects Processor"},
+    {id: "mxa", name: "MXA-88 · Mix Console"},
+    {id: "vse", name: "VSE-88 · Video Chip"}
+  ]
+  let chip_cards = [n9_card]
+  for cd in chip_defs
+    push(chip_cards, ui_el("div", "cpu-chip-card", [
+      ui_el("div", "cpu-chip-top", [
+        ui_txt("span", "cpu-chip-name", cd.name),
+        ui_el_a("span", "cpu-chip-val", {"data-cpu-chip-val": cd.id}, [{t: "text", txt: "0%"}])
+      ]),
+      ui_el("div", "cpu-bar-track", [
+        ui_el_a("div", "cpu-bar-fill chip", {"data-cpu-chip-bar": cd.id}, [])
+      ]),
+      ui_el_a("div", "cpu-chip-sub", {"data-cpu-chip-sub": cd.id}, [{t: "text", txt: "—"}])
+    ]))
+  end
+
+  let mem_defs = [
+    {id: "rom", name: "ROM"},
+    {id: "ram", name: "RAM"},
+    {id: "disk", name: "DISK"}
+  ]
+  let mem_rows = []
+  for md in mem_defs
+    push(mem_rows, ui_el("div", "cpu-stage-row mem", [
+      ui_txt("span", "cpu-stage-name", md.name),
+      ui_el("div", "cpu-bar-track", [
+        ui_el_a("div", "cpu-bar-fill chip", {"data-cpu-mem-bar": md.id}, [])
+      ]),
+      ui_el_a("span", "cpu-stage-val wide", {"data-cpu-mem-val": md.id}, [{t: "text", txt: "—"}])
+    ]))
+  end
+
+  let chips_panel = ui_el("section", "cpu-panel cpu-panel-chips", [
+    ui_el("div", "cpu-panel-head", [
+      ui_txt("span", "cpu-panel-title", "STELLATE 88 SILICON"),
+      ui_txt("span", "cpu-panel-sub", "Virtual 1988–94 Workstation Chipset & Neural9")
+    ]),
+    ui_el("div", "cpu-hero", [
+      ui_el("div", "cpu-hero-main", [
+        ui_el_a("span", "cpu-hero-num chip", {"data-cpu-m": "isd-slots"}, [{t: "text", txt: "0 / " + str(pool_max)}]),
+        ui_txt("span", "cpu-hero-lbl", "ISD-88 VOICE SLOTS")
+      ]),
+      ui_el("div", "cpu-hero-kpis", [
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "PEAK"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "isd-peak"}, [{t: "text", txt: "0"}])
+        ]),
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "STOLEN"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "isd-stolen"}, [{t: "text", txt: "0"}])
+        ]),
+        ui_el("div", "cpu-kpi", [
+          ui_txt("span", "cpu-kpi-lbl", "VOICES"),
+          ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "isd-voices"}, [{t: "text", txt: "0"}])
+        ])
+      ]),
+      ui_el("div", "cpu-bar-track lg", [
+        ui_el_a("div", "cpu-bar-fill chip", {"data-cpu-m": "isd-bar"}, [])
+      ])
+    ]),
+    ui_txt("div", "cpu-subhead", "CHIPSET LOAD"),
+    ui_el("div", "cpu-chip-list", chip_cards),
+    ui_txt("div", "cpu-subhead", "MEMORY BANKS"),
+    ui_el("div", "cpu-stage-list", mem_rows),
+    ui_txt("div", "cpu-subhead", "TRACK CHIP SLOTS"),
+    ui_el_a("div", "cpu-track-list", {id: "cpu-chip-tracks"}, [])
+  ])
+
+  return ui_modal("cpu-modal", "CPU & Silicon Monitor", {do: "close_cpu"}, [
+    head,
+    ui_el("div", "cpu-body", [ui_el("div", "cpu-grid", [host_panel, chips_panel])]),
+    ui_txt("div", "cof-foot", "Real Host CPU measures actual AudioWorklet / C++ block time against the 128-sample deadline. Stellate 88 Silicon tracks the virtual ISD-88 slot pool, Neural9 coprocessor, DSP-88 FX, MXA-88 desk, VSE-88 video chip, and ROM/RAM banks.")
+  ])
+end
+
 # Screen Bottom bar: permanent hardware floor with song status, Master Volume, Look switch & SPL Home
 def render_bottom_bar(song_d, st, ctx)
   let total_bars = 0
@@ -266,14 +525,29 @@ def render_bottom_bar(song_d, st, ctx)
   let left = ui_el("div", "bottom-left", [
     ui_txt("span", "bottom-brand", "STELLATE 88"),
     ui_txt("span", "bottom-stat", str(bpm) + " BPM"),
-    ui_txt("span", "bottom-stat", str(len(song_d.sections)) + " scenes · " + str(total_bars) + " bars"),
+    ui_txt("span", "bottom-stat", str(len(song_d.sections)) + "sc · " + str(total_bars) + "b"),
     ui_txt("span", "bottom-saved-pill", save_lbl),
     ui_btn_a("btn sm", "Save", {title: "Export song as JSON file"}, {do: "export_song_json"}),
     ui_btn_a("btn sm", "Load", {title: "Load a saved song JSON file"}, {do: "import_song_json"}),
     ui_btn_a("btn sm", "Demo", {title: "Reset back to the factory Demo song (undoable)"}, {do: "reset_demo_song"})
   ])
 
+  let scope_btn = {
+    t: "button",
+    c: "mini-scope-btn",
+    a: {type: "button", title: "Live Audio Scope & Master VU — click to open VSE-88 Visuals & Imagery Stage"},
+    on: {click: {do: "toggle_viz"}},
+    ch: [
+      {t: "canvas", c: "mini-scope-cvs", a: {id: "mini-scope-cvs", width: "58", height: "22"}},
+      ui_el("div", "master-vu-pair", [
+        ui_el("div", "master-vu-track", [ui_el_a("div", "master-vu-fill", {"data-vu-master": "L"}, [])]),
+        ui_el("div", "master-vu-track", [ui_el_a("div", "master-vu-fill", {"data-vu-master": "R"}, [])])
+      ])
+    ]
+  }
   let right = ui_el("div", "bottom-right", [
+    render_cpu_strip(song_d, st, ctx),
+    scope_btn,
     vol_group,
     ui_btn_a(look_cls, look_lbl, {title: "Switch between Stellate 88 Pixel hardware look and Smooth look"}, {do: "toggle_look"}),
     ui_btn_a("btn sm spl-home-btn", "SPL Home", {title: "Inspect or edit the live SPL source generating this home page"}, {do: "open_home_spl"})
@@ -365,9 +639,16 @@ def render_bottom_keyboard(song_d, st, ctx)
       if pc == 0
         lbl = "C" + str(floor(midi / 12) - 1)
       end
-      push(k_nodes, ui_btn_a(kcls, lbl, {title: tr_name + " · MIDI " + str(midi)}, {
-        do: "preview_note", track: ti, pitch: midi, ms: 380
-      }))
+      push(k_nodes, {
+        t: "button",
+        c: kcls,
+        a: {type: "button", title: tr_name + " · MIDI " + str(midi) + " (hold to sustain)"},
+        on: {
+          mousedown: {do: "kbd_note_down", track: ti, pitch: midi, prevent: true},
+          touchstart: {do: "kbd_note_down", track: ti, pitch: midi, prevent: true}
+        },
+        txt: lbl
+      })
     end
     keys_area = ui_el("div", "bkbd-keys", k_nodes)
   end
@@ -380,10 +661,14 @@ def render_home(song_d, st, ctx)
   let main_view = render_arrange(song_d, st, ctx)
   let kbd = render_bottom_keyboard(song_d, st, ctx)
 
+  let viz_st = render_viz_stage(song_d, st, ctx)
   let kids = [
-    render_topbar(song_d, st, ctx),
-    main_view
+    render_topbar(song_d, st, ctx)
   ]
+  if viz_st != none
+    push(kids, viz_st)
+  end
+  push(kids, main_view)
   if kbd != none
     push(kids, kbd)
   end
@@ -423,6 +708,10 @@ def render_home(song_d, st, ctx)
   let hs = render_home_spl_modal(st, ctx)
   if hs != none
     push(kids, hs)
+  end
+  let cm = render_cpu_modal(song_d, st, ctx)
+  if cm != none
+    push(kids, cm)
   end
   return {t: "frag", ch: kids}
 end

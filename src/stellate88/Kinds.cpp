@@ -226,7 +226,7 @@ bool ownsEnvelope(int opType) {
 }
 bool finished(State& s, float* buf, int opType) {
     const Def* d = defOf(opType);
-    if (d == nullptr || s.tick == nullptr || s.model < 0 || s.model >= d->nModels || d->models[s.model].done == nullptr) return true;
+    if (d == nullptr || s.opType != opType || s.tick == nullptr || s.model < 0 || s.model >= d->nModels || d->models[s.model].done == nullptr) return true;
     return d->models[s.model].done({ buf, s.st });
 }
 
@@ -245,9 +245,11 @@ Ctl copyCtl(const Ctl& c, int u) {
 void noteOn(State& s, float* buf, const Ctl& c) {
     const Def* d = defOf(c.op->type);
     s.tick = nullptr;
+    s.opType = -1;
     s.model = -1;
     s.nu = 1;
     if (d == nullptr) return;
+    s.opType = c.op->type;
     s.model = c.wave < 0 ? 0 : c.wave >= d->nModels ? d->nModels - 1 : c.wave;
     std::memset(buf, 0, sizeof(float) * memLen);
     std::memset(s.st, 0, sizeof s.st);
@@ -260,10 +262,10 @@ void noteOn(State& s, float* buf, const Ctl& c) {
 
 void control(State& s, float* buf, const Ctl& c) {
     const Def* d = defOf(c.op->type);
-    if (d == nullptr) { s.tick = nullptr; return; }
+    if (d == nullptr) { s.opType = -1; s.model = -1; s.tick = nullptr; return; }
     const int want = c.wave < 0 ? 0 : c.wave >= d->nModels ? d->nModels - 1 : c.wave;
-    // (the model, or its unison, changed under the note: it starts again)
-    if (want != s.model || s.tick == nullptr || copiesOf(d->models[want], c) != s.nu) noteOn(s, buf, c);
+    // (the kind, model, or its unison changed under the note: it starts again)
+    if (c.op->type != s.opType || want != s.model || s.tick != d->models[want].tick || copiesOf(d->models[want], c) != s.nu) noteOn(s, buf, c);
     const Model& m = d->models[s.model];
     if (s.nu == 1) m.block({ buf, s.st }, c);
     else for (int u = 0; u < s.nu; ++u) m.block(copyMem(s, buf, u), copyCtl(c, u));

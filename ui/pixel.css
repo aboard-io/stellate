@@ -860,15 +860,16 @@ body.pixel .bottom-stat {
   color: var(--px-well-hi);
   border: 2px solid var(--px-ink);
   box-shadow: inset 1px 1px 0 #000000;
-  padding: 2px 7px;
+  padding: 2px 5px;
   font-family: var(--px-mono);
+  white-space: nowrap;
 }
 
 body.pixel .master-vol-group {
   background: var(--px-face-dk);
   border: 2px solid var(--px-ink);
   box-shadow: inset 2px 2px 0 #222233, inset -1px -1px 0 var(--px-face-hi);
-  padding: 2px 7px;
+  padding: 2px 4px;
 }
 
 body.pixel .master-vol-range {
@@ -1191,12 +1192,25 @@ body.pixel .vox-lyric-input {
 }
 
 /* ======================================================================= PIXEL CHROME: UNIFIED ROWS & INFOSLIDERS */
+body.pixel .track-section {
+  margin-top: 9px;
+  border-top: 3px solid var(--tr-col, var(--px-ink));
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: 0 3px 0 #0b0c14;
+}
 body.pixel .row-track {
-  height: 100px;
-  min-height: 100px;
+  height: 102px;
+  min-height: 102px;
 }
 body.pixel .track-head {
-  padding: 5px 7px;
+  padding: 6px 8px 6px 6px;
+}
+body.pixel .track-name-btn {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+  color: #0e101a;
 }
 body.pixel .row-transitions {
   background: #141022;
@@ -1390,6 +1404,105 @@ body.pixel .row-op-add {
 body.pixel .op-add-body {
   background: #140e28;
 }
+
+/* Pixel Hardware Chrome: Custom Picker Triggers, Browser & Compact Sheets */
+body.pixel .pick-btn {
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #000000;
+  font-family: var(--px-sans);
+  font-weight: 700;
+}
+body.pixel .pick-btn:hover:not(:disabled) {
+  background: #182a38;
+  border-color: var(--px-amber);
+}
+body.pixel .s88-picker {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 #000000, inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+body.pixel .pk-compact-head {
+  color: var(--px-ink);
+  font-weight: 800;
+}
+body.pixel .pk-compact-item {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-compact-item:hover {
+  background: #d0d0e4;
+}
+body.pixel .pk-compact-item.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #113377;
+}
+body.pixel .pk-head {
+  background: var(--px-face-dk);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .pk-search {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-well);
+  color: var(--px-well-hi);
+}
+body.pixel .pk-tabs {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .pk-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-tab.active {
+  background: var(--px-sel);
+  color: #ffffff;
+}
+body.pixel .pk-tab.fav-tab.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .pk-hscroll {
+  background: var(--px-well);
+}
+body.pixel .pk-card {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-2);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .pk-card:hover {
+  background: #d2d2e6;
+}
+body.pixel .pk-card.active {
+  background: var(--px-sel);
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #113377;
+}
+body.pixel .pk-card-ico {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 1px solid var(--px-ink);
+  border-radius: 0;
+}
+body.pixel .pk-card-nm { color: var(--px-ink); }
+body.pixel .pk-card-sub { color: var(--px-muted); }
+body.pixel .pk-card.active .pk-card-nm,
+body.pixel .pk-card.active .pk-card-sub { color: #ffffff; }
+body.pixel .pk-star { color: #55586c; }
+body.pixel .pk-star.on { color: #cc7700; }
+body.pixel .pk-card.active .pk-star.on { color: #ffe066; }
 body.pixel .row-track.mode-sound .lane-body-sig {
   background: #211505;
 }
@@ -1428,6 +1541,9 @@ body.pixel .sig-block {
 }
 body.pixel .sig-title {
   color: var(--px-ink);
+}
+body.pixel .viz-stage .sig-title {
+  color: #88ddff;
 }
 body.pixel .sig-arrow {
   color: var(--px-yellow);
@@ -1515,4 +1631,489 @@ body.pixel .isl-txt {
 body.pixel .isl.dragging .isl-txt {
   color: var(--px-yellow);
   font-family: var(--px-mono);
+}
+
+/* Pixel Mode: Neural9 CoProcessor 3-Module Hardware Rack */
+body.pixel .row-track.mode-sound.has-n9 {
+  height: 184px;
+  min-height: 184px;
+}
+body.pixel .track-n9-chip {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #081c2b;
+  color: #7eeeff;
+  box-shadow: inset 1px 1px 0 #1c4d6e;
+}
+body.pixel .track-n9-tools .n9-flw-sel {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #e8f4ff;
+}
+body.pixel .track-n9-tools .n9-vox-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .track-n9-tools .n9-vox-btn:hover {
+  background: var(--px-amber);
+}
+body.pixel .n9-slot-btn,
+body.pixel .n9-mini-btn,
+body.pixel .n9-snap-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .n9-slot-btn.slot-a.active {
+  background: #0d4b66;
+  color: #d6f8ff;
+  box-shadow: inset 1px 1px 0 #55ddff, inset -1px -1px 0 #052636;
+}
+body.pixel .n9-slot-btn.slot-b.active {
+  background: #cc8800;
+  color: #140d00;
+  box-shadow: inset 1px 1px 0 #ffe488, inset -1px -1px 0 #664200;
+}
+body.pixel .n9-mini-btn.play {
+  background: #1a6646;
+  color: #d8ffec;
+  box-shadow: inset 1px 1px 0 #66e6ad, inset -1px -1px 0 #0c3322;
+}
+body.pixel .n9-mini-btn.play.held {
+  background: #33aa77;
+  color: #062114;
+}
+body.pixel .bkbd-key.white.held,
+body.pixel .bkbd-key.black.held {
+  background: var(--px-amber);
+  color: #0e101a;
+}
+
+/* Pixel Mode: Note Editor Rebuild & SUBs Dock */
+body.pixel .clip-sub-badge {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .ne-toolbar {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .ne-tool-btn {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .ne-tool-btn.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #88aaff, inset -1px -1px 0 #182b66;
+}
+body.pixel .ne-tool-btn.sub.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #fff0b8, inset -1px -1px 0 #8f6400;
+}
+body.pixel .ne-hint {
+  color: var(--px-ink);
+}
+body.pixel .ne-add-sub-btn {
+  border-radius: 0;
+  background: #3d2c08;
+  color: #ffe066;
+}
+body.pixel .ne-subs-dock {
+  background: #2b210b;
+  border-top: 2px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .ne-sub-chip,
+body.pixel .ne-var-card,
+body.pixel .ne-sub-tag {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .ne-sub-chip.active,
+body.pixel .ne-var-card.shown,
+body.pixel .ne-sub-tag {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .ne-note.selected {
+  box-shadow: inset 0 0 0 2px var(--px-yellow), 0 0 0 2px var(--px-ink);
+}
+
+/* Pixel Mode: Dual A/B Sculpt Tabs & Physical Model Rack */
+body.pixel .n9-sculpt-tab {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face-hi);
+  color: var(--px-ink);
+}
+body.pixel .n9-sculpt-tab.slot-a.active {
+  background: #0e4a63;
+  color: #d6f8ff;
+}
+body.pixel .n9-sculpt-tab.slot-b.active {
+  background: #cc8800;
+  color: #140d00;
+}
+body.pixel .track-phys-chip {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #3d2a06;
+  color: #ffe28a;
+}
+body.pixel .phys-title {
+  color: #3d2800;
+}
+body.pixel .isl.phys-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 #263650;
+}
+body.pixel .n9-snap-btn.active {
+  background: var(--px-amber);
+  color: var(--px-ink);
+  box-shadow: inset 1px 1px 0 #fff0b8, inset -1px -1px 0 #8f6400;
+}
+body.pixel .n9-tile {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #0b1826;
+  color: #c8def0;
+  box-shadow: inset 1px 1px 0 #1c3a57, inset -1px -1px 0 #040912;
+}
+body.pixel .n9-tile:hover {
+  background: #152d45;
+  border-color: var(--px-yellow);
+  color: #ffffff;
+}
+body.pixel .n9-tile.is-a {
+  background: #0e4a63;
+  border-color: #55ddff;
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 #88eeff, inset -1px -1px 0 #052433;
+}
+body.pixel .n9-tile.is-b {
+  background: #5c4008;
+  border-color: #ffbb22;
+  color: #fff6d6;
+  box-shadow: inset 1px 1px 0 #ffdf77, inset -1px -1px 0 #2e1e02;
+}
+body.pixel .n9-tile.is-pure {
+  background: #144d33;
+  border-color: #99ff66;
+  color: #f0ffea;
+  box-shadow: inset 1px 1px 0 #c2ff99, inset -1px -1px 0 #082417;
+}
+body.pixel .n9-tile-sub {
+  color: #92b2cc;
+}
+body.pixel .n9-tile.is-a .n9-tile-sub { color: #bbf4ff; }
+body.pixel .n9-tile.is-b .n9-tile-sub { color: #ffe7a8; }
+body.pixel .n9-tile.is-pure .n9-tile-sub { color: #d0ffba; }
+body.pixel .n9-badge-a,
+body.pixel .n9-badge-b,
+body.pixel .n9-core-pill,
+body.pixel .n9-ctx-pill {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+}
+body.pixel .n9-badge-a {
+  background: #0e4a63;
+  color: #e6faff;
+}
+body.pixel .n9-badge-b {
+  background: #cc8800;
+  color: #140d00;
+}
+body.pixel .n9-core-pill.slot-a {
+  background: #081824;
+  color: #7eeeff;
+}
+body.pixel .n9-core-pill.slot-b {
+  background: #241907;
+  color: #ffd875;
+}
+body.pixel .n9-ctx-pill {
+  background: #08241b;
+  color: #99ffbb;
+}
+body.pixel .n9-ctx-pill.frozen {
+  background: #0e4a63;
+  color: #e6fbff;
+}
+body.pixel .n9-rom-sel,
+body.pixel .n9-recipe-sel {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #e8f4ff;
+}
+body.pixel .isl.n9-morph-isl,
+body.pixel .isl.n9-sculpt-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 #263650;
+}
+body.pixel .isl.n9-morph-isl .isl-txt,
+body.pixel .isl.n9-sculpt-isl .isl-txt {
+  font-size: 11px;
+  color: #ffffff;
+}
+body.pixel .isl.n9-morph-isl.dragging .isl-txt,
+body.pixel .isl.n9-sculpt-isl.dragging .isl-txt {
+  color: var(--px-yellow);
+}
+
+/* Pixel Mode: Neural9 Multi-Instance Strip & Crisp Picker Subtitles */
+body.pixel .n9-inst-row {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #0b1826;
+}
+body.pixel .n9-inst-row.on {
+  border-color: var(--px-ink);
+  background: #102438;
+}
+body.pixel .n9-inst-row.sel {
+  background: #0e4a63;
+  box-shadow: inset 1px 1px 0 #88eeff, inset -1px -1px 0 #052433;
+}
+body.pixel .isl.n9-mini-isl {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+}
+body.pixel .s88-picker .pk-item-sub {
+  color: #1e2f52;
+  font-weight: 600;
+}
+body.pixel .s88-picker .pk-compact-item.active .pk-item-sub,
+body.pixel .s88-picker .pk-item.active .pk-item-sub {
+  color: #dbe9ff;
+}
+body.pixel .s88-picker .pk-compact-item:hover:not(.active) .pk-item-sub {
+  color: #102040;
+}
+body.pixel .vox-lyric-input.n9-lyric-inp {
+  border-radius: 0;
+  border: 2px solid var(--px-ink);
+  background: #08101c;
+  color: #f4f8ff;
+}
+
+/* ======================================================================= DUAL CPU & SILICON MONITOR (PIXEL MODE) */
+body.pixel .cpu-strip-btn {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 1px 1px 0 #000000;
+  height: 24px;
+}
+body.pixel .cpu-strip-btn:hover {
+  border-color: var(--px-yellow);
+}
+body.pixel .cpu-strip-btn.active {
+  background: #102a3d;
+  border-color: #66ddff;
+}
+body.pixel .cpu-mini-lbl {
+  color: #b8c2df;
+}
+body.pixel .cpu-mini-val {
+  color: #f4f8ff;
+}
+body.pixel .cpu-mini-val.chip-val {
+  color: #66ddff;
+}
+body.pixel .cpu-mini-track {
+  border-radius: 0;
+  background: #080b14;
+  border: 1px solid #444d6b;
+}
+body.pixel .cpu-mini-fill,
+body.pixel .cpu-bar-fill {
+  border-radius: 0;
+}
+body.pixel .cpu-strip-sep {
+  background: #444d6b;
+}
+body.pixel .cpu-chip-led {
+  border-radius: 0;
+  background: #0e1320;
+  border: 1px solid #353d58;
+  color: #6b7699;
+}
+body.pixel .cpu-chip-led.on {
+  background: #113850;
+  border-color: #55ccff;
+  color: #c8f1ff;
+}
+body.pixel .cpu-chip-led[data-cpu-led="n9"].on {
+  background: #2f1f58;
+  border-color: #aa88ff;
+  color: #ebe2ff;
+}
+body.pixel .cpu-chip-led.hot {
+  background: #0088cc;
+  border-color: #ccf2ff;
+  color: #ffffff;
+}
+body.pixel .cpu-chip-led[data-cpu-led="n9"].hot {
+  background: #7733ee;
+  border-color: #e6d6ff;
+  color: #ffffff;
+}
+body.pixel .cpu-modal {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 3px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo), 8px 8px 0 rgba(0, 0, 0, 0.55);
+}
+body.pixel .cpu-panel {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #000000;
+}
+body.pixel .cpu-panel-host { border-top: 3px solid #34d399; }
+body.pixel .cpu-panel-chips { border-top: 3px solid #55ccff; }
+body.pixel .cpu-panel-title,
+body.pixel .cpu-stage-name,
+body.pixel .cpu-stage-val,
+body.pixel .cpu-tr-name,
+body.pixel .cpu-chip-name,
+body.pixel .cpu-chip-val,
+body.pixel .cpu-kpi-val,
+body.pixel .cpu-spec-v {
+  color: #eef2ff;
+}
+body.pixel .cpu-panel-sub,
+body.pixel .cpu-hero-lbl,
+body.pixel .cpu-kpi-lbl,
+body.pixel .cpu-subhead,
+body.pixel .cpu-chip-sub,
+body.pixel .cpu-tr-val,
+body.pixel .cpu-spec-k,
+body.pixel .cpu-hist-legend {
+  color: #aab4d4;
+}
+body.pixel .cpu-hero,
+body.pixel .cpu-chip-card,
+body.pixel .cpu-spec {
+  background: #141826;
+  border: 1px solid #38405c;
+  border-radius: 0;
+}
+body.pixel .cpu-chip-card.n9 {
+  border-color: #7b61c9;
+}
+body.pixel .cpu-bar-track {
+  background: #080b14;
+  border: 1px solid #3b4461;
+  border-radius: 0;
+}
+body.pixel .cpu-hist-cvs {
+  border: 2px solid #000000;
+  border-radius: 0;
+}
+body.pixel .cpu-n9-cell {
+  border-radius: 0;
+  background: #0c101c;
+  border: 1px solid #38405c;
+  color: #6e7898;
+}
+body.pixel .cpu-n9-cell.configured {
+  background: #2f1f58;
+  border-color: #9e7ef5;
+  color: #ece3ff;
+}
+body.pixel .cpu-n9-cell.firing {
+  background: #7c3aed;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+body.pixel .cpu-subhead {
+  border-bottom-color: #353d58;
+}
+body.pixel .cpu-verdict-pill {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: #1b2033;
+  color: #d8e0f8;
+}
+body.pixel .cpu-verdict-pill.heat-ok { background: #124a38; color: #a7f3d0; }
+body.pixel .cpu-verdict-pill.heat-warn { background: #5c4009; color: #fef08a; }
+body.pixel .cpu-verdict-pill.heat-hot { background: #5e1717; color: #fecaca; }
+body.pixel .cpu-card-btn.active {
+  background: #0e4a63;
+  border-color: var(--px-ink);
+  color: #d8f6ff;
+}
+body.pixel .cpu-card-btn.ultra {
+  background: #46238a;
+  border-color: #c4b5fd;
+  color: #f5f3ff;
+}
+body.pixel .n9-couple-btn {
+  border-radius: 0;
+  border: 1px solid var(--px-ink);
+  background: #0c1220;
+  color: #9fb0d4;
+}
+body.pixel .n9-couple-btn.active {
+  background: #5b2fc9;
+  border-color: #dfd4ff;
+  color: #ffffff;
+}
+body.pixel .row-submix-chips {
+  background: #171d2c;
+  border-top: 2px solid var(--px-ink);
+}
+body.pixel .submix-head .master-mix-title {
+  color: #0d1626;
+}
+body.pixel .submix-head .sig-meta {
+  color: #273247;
+}
+body.pixel .sig-submix-card .sig-title {
+  color: #88eeff;
+}
+body.pixel .submix-head .btn.xs.primary {
+  background: #55ccff;
+  border-color: var(--px-ink);
+  color: var(--px-ink);
+  box-shadow: inset 2px 2px 0 #bbf2ff, inset -2px -2px 0 #1f86b8;
+}
+body.pixel .sig-submix-card {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  border-top: 3px solid #55ccff;
+  border-radius: 0;
+}
+body.pixel .submix-vu-track {
+  border-radius: 0;
+  background: #080b14;
+  border: 1px solid #353e58;
+}
+body.pixel .n9-mini-btn.n9-bfx-btn.active {
+  background: #0e4a63;
+  border-color: #88eeff;
+  color: #ffffff;
 }

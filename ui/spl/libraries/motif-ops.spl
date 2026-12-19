@@ -47,6 +47,7 @@ end
 def motif_op_is_pitch(name)
   let pitch_ops = [
     "trans", "chroma", "oct", "invert", "widen", "snap", "penta", "pedal",
+    "harm", "glide", "fold",
     "revp", "rotp", "sortup", "sortdn", "shuffle", "dedupe",
     "seqs", "passing", "neighbor", "trill", "arp"
   ]
@@ -62,7 +63,19 @@ def motif_def_args(name)
     swing: {v: 0.33},
     warp: {v: 1.6},
     quant: {v: 2},
-    stacc: {v: 0.4},
+    stacc: {v: 0.5},
+    slice: {v: 2},
+    gate: {v: 1},
+    vel: {v: 1},
+    velRamp: {v: 1},
+    prob: {v: 75},
+    ratchet: {v: 2},
+    accent: {v: 1},
+    glide: {v: 1},
+    human: {v: 0.45},
+    harm: {v: 3},
+    echo: {v: 2, delay: 3},
+    strum: {v: 1},
     stutter: {v: 2},
     dense: {v: 0},
     trans: {v: 1},
@@ -145,7 +158,66 @@ def motif_op_label(spec)
     return "legato"
   end
   if nm == "stacc"
-    return "length " + str(round(o.v * 100)) + "%"
+    if o.v <= 0.01
+      return "stretch 1/64"
+    end
+    if o.v >= 0.99
+      return "stretch overlap"
+    end
+    return "stretch " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "slice"
+    return "slice ×" + str(round(o.v))
+  end
+  if nm == "gate"
+    if o.v < 0.5
+      return "mute"
+    end
+    return "gate on"
+  end
+  if nm == "vel"
+    return "vel " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "velRamp"
+    if o.v < 0
+      return "decrescendo"
+    end
+    return "crescendo"
+  end
+  if nm == "prob"
+    return "chance " + str(round(o.v)) + "%"
+  end
+  if nm == "ratchet"
+    return "ratchet ×" + str(round(o.v))
+  end
+  if nm == "accent"
+    return "accent"
+  end
+  if nm == "glide"
+    return "glide"
+  end
+  if nm == "human"
+    return "humanize " + str(round(o.v * 100)) + "%"
+  end
+  if nm == "harm"
+    let h_labs = {"-2": "−3rd", "-1": "−8ve", "1": "+8ve", "2": "+5th", "3": "+3rd", "4": "triad", "5": "7th"}
+    let hk = str(round(o.v))
+    if has(h_labs, hk)
+      return "harm " + h_labs[hk]
+    end
+    return "harmonize"
+  end
+  if nm == "echo"
+    return "midi echo ×" + str(round(o.v))
+  end
+  if nm == "strum"
+    if o.v < 0
+      return "strum down"
+    end
+    return "strum up"
+  end
+  if nm == "fold"
+    return "fold 1 oct"
   end
   if nm == "stutter"
     return "stutter ×" + str(o.v)
@@ -319,7 +391,46 @@ def motif_apply_op(ns, spec, ctx)
     return op_legato(ns, ctx)
   end
   if nm == "stacc"
-    return op_stacc(ns, o.v)
+    return op_stacc(ns, o.v, ctx)
+  end
+  if nm == "slice"
+    return op_slice(ns, o.v, ctx)
+  end
+  if nm == "gate"
+    return op_gate(ns, o.v)
+  end
+  if nm == "vel"
+    return op_vel(ns, o.v)
+  end
+  if nm == "velRamp"
+    return op_vel_ramp(ns, o.v, ctx)
+  end
+  if nm == "prob"
+    return op_prob(ns, o.v)
+  end
+  if nm == "ratchet"
+    return op_ratchet(ns, o.v)
+  end
+  if nm == "accent"
+    return op_accent(ns, o.v)
+  end
+  if nm == "glide"
+    return op_glide(ns, o.v)
+  end
+  if nm == "human"
+    return op_human(ns, o.v, ctx)
+  end
+  if nm == "harm"
+    return op_harm(ns, o.v, ctx)
+  end
+  if nm == "echo"
+    return op_echo(ns, o.v, o.delay, ctx)
+  end
+  if nm == "strum"
+    return op_strum(ns, o.v, ctx)
+  end
+  if nm == "fold"
+    return op_fold(ns, ctx)
   end
   if nm == "stutter"
     return op_stutter(ns, o.v, ctx)
@@ -430,4 +541,47 @@ def motif_run_ops(bar_notes, ops, ctx)
     cur = motif_apply_op(cur, spec, ctx)
   end
   return motif_to_stellate(cur, ctx)
+end
+
+# compute human labels for a list of op specs in one SPL call
+def motif_op_labels(ops)
+  let out = []
+  for spec in ops
+    push(out, motif_op_label(spec))
+  end
+  return out
+end
+
+# curated musical surprise recipes for melodic or drum tracks
+def lane_surprise_recipes(is_drums)
+  if is_drums
+    return [
+      [{op: "slice", v: 2}],
+      [{op: "shift", v: 2}],
+      [{op: "stretch", v: 2}],
+      [{op: "dense", v: -1}],
+      [{op: "dense", v: 1}],
+      [{op: "ratchet", v: 2}, {op: "prob", v: 85}],
+      [{op: "frag", part: "head"}],
+      [{op: "swing", v: 0.35}],
+      [{op: "human", v: 0.45}],
+      [{op: "liquid"}]
+    ]
+  end
+  return [
+    [{op: "slice", v: 2}, {op: "snap", who: "strong beats"}],
+    [{op: "harm", v: 3}, {op: "strum", v: 1}],
+    [{op: "echo", v: 2, delay: 3}],
+    [{op: "shift", v: 2}, {op: "snap", who: "strong beats"}],
+    [{op: "invert", axis: "first note"}, {op: "snap", who: "strong beats"}],
+    [{op: "passing"}],
+    [{op: "arp"}],
+    [{op: "seqs", v: -1}, {op: "snap", who: "strong beats"}],
+    [{op: "frag", part: "head"}, {op: "trans", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "canon", delay: 3, v: 2}],
+    [{op: "dot"}],
+    [{op: "rotp", v: 1}, {op: "snap", who: "strong beats"}],
+    [{op: "neighbor", v: 1}],
+    [{op: "penta"}, {op: "stacc", v: 0.95}]
+  ]
 end

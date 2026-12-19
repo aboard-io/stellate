@@ -60,19 +60,32 @@ const ui = {
   pro: null,           // { loading, genre, search, seed, step, max_step, prog_pick, note_dur, scale_only, arc_id, sel_sec, suspended }
   tf: null,            // { sec, track, tab, flash, spl_lib, spl_out, spl_err }
   home_spl: null,      // { lib, err, msg }
+  cpu_open: false,     // Dual Real Host CPU + Stellate 88 Silicon Monitor modal
+  viz_open: false,
+  viz_mode: 'vse',     // 'vse' | 'photo' | 'scope'
+  viz_gen: 'GLOBE',
+  viz_backdrop: '01-the-news.json',
+  viz_photo: 'city-at-night.png',
+  viz_scan: true,
+  viz_scope_ov: true,
 };
 
 const AUTO_PARAMS = [
-  { id: 'cutoff', label: 'Cutoff', lo: 0, hi: 127, paramKey: 'cutoff' },
-  { id: 'res', label: 'Resonance', lo: 0, hi: 127, paramKey: 'res' },
-  { id: 'level', label: 'Level', lo: 0, hi: 100, paramKey: 'level' },
-  { id: 'pan', label: 'Pan', lo: -100, hi: 100, paramKey: 'pan' },
-  { id: 'width', label: 'Width', lo: 0, hi: 100, paramKey: 'width' },
-  { id: 'drive', label: 'Drive', lo: 0, hi: 100, paramKey: 'drive' },
-  { id: 'grit', label: 'Grit', lo: 0, hi: 100, paramKey: 'grit' },
-  { id: 'sendA', label: 'Send A', lo: 0, hi: 100, paramKey: 'send0' },
-  { id: 'sendB', label: 'Send B', lo: 0, hi: 100, paramKey: 'send1' },
-  { id: 'sendC', label: 'Send C', lo: 0, hi: 100, paramKey: 'send2' },
+  { id: 'cutoff', label: 'Cutoff', lo: 0, hi: 127, paramKey: 'cutoff', cat: 'Filter', icon: '🎛', cc: 'CC 74', padPath: ['filter', 'cutoff'] },
+  { id: 'res', label: 'Resonance', lo: 0, hi: 127, paramKey: 'res', cat: 'Filter', icon: '〜', cc: 'CC 71', padPath: ['filter', 'res'] },
+  { id: 'drive', label: 'Drive', lo: 0, hi: 100, paramKey: 'drive', cat: 'Filter', icon: '🔥', cc: 'CC 18', padPath: ['drive'] },
+  { id: 'grit', label: 'Grit', lo: 0, hi: 100, paramKey: 'grit', cat: 'Filter', icon: '▒', cc: 'CC 19', padPath: ['grit'] },
+  { id: 'level', label: 'Level', lo: 0, hi: 100, paramKey: 'level', cat: 'Mix', icon: '🎚', cc: 'CC 7', padPath: ['gain'] },
+  { id: 'pan', label: 'Pan', lo: -100, hi: 100, paramKey: 'pan', cat: 'Mix', icon: '↔', cc: 'CC 10', padPath: ['pan'] },
+  { id: 'width', label: 'Width', lo: 0, hi: 100, paramKey: 'width', cat: 'Mix', icon: '⇔', cc: 'CC 93', padPath: ['width'] },
+  { id: 'decay', label: 'Decay', lo: 0, hi: 127, paramKey: 'decay', cat: 'Tone', icon: '📉', cc: 'CC 75', padPath: ['env', 'd'] },
+  { id: 'pitch', label: 'Tune / Pitch', lo: -24, hi: 24, paramKey: 'pitch', cat: 'Tone', icon: '♪', cc: 'CC 24', padPath: ['tune'] },
+  { id: 'eqLow', label: 'EQ Low', lo: 0, hi: 127, paramKey: 'eqLow', cat: 'Tone', icon: '▁', cc: 'CC 20' },
+  { id: 'eqMid', label: 'EQ Mid', lo: 0, hi: 127, paramKey: 'eqMid', cat: 'Tone', icon: '▄', cc: 'CC 21' },
+  { id: 'eqHigh', label: 'EQ High', lo: 0, hi: 127, paramKey: 'eqHigh', cat: 'Tone', icon: '█', cc: 'CC 22' },
+  { id: 'sendA', label: 'Send A (Rev)', lo: 0, hi: 100, paramKey: 'send0', cat: 'FX Sends', icon: '⚡', cc: 'CC 91' },
+  { id: 'sendB', label: 'Send B (Dly)', lo: 0, hi: 100, paramKey: 'send1', cat: 'FX Sends', icon: '◎', cc: 'CC 92' },
+  { id: 'sendC', label: 'Send C (Aux)', lo: 0, hi: 100, paramKey: 'send2', cat: 'FX Sends', icon: '✦', cc: 'CC 94' },
 ];
 
 let lastSceneClick = { sec: -1, time: 0 };
@@ -85,7 +98,7 @@ const lastAutoApplied = {};
 function getTrackSoundState(ti) {
   const k = String(ti);
   if (!ui.track_sound[k]) {
-    ui.track_sound[k] = { pad: 0, op: 0, env: 0, cat: 'ALL', gm_fam: 'ALL' };
+    ui.track_sound[k] = { pad: 0, op: 0, env: 0, cat: 'ALL', gm_fam: 'ALL', n9_slot: 'A' };
   }
   return ui.track_sound[k];
 }
@@ -97,12 +110,20 @@ function effectiveRowView(ti) {
   return (ui.tab === 'lanes' || ui.tab === 'ops' || ui.tab === 'sound' || ui.tab === 'mix') ? ui.tab : 'arrange';
 }
 
+function uniqueLayerKey(layers, op) {
+  const used = new Set((layers || []).map(l => l && l.key));
+  if (!used.has(op)) return op;
+  let n = 2;
+  while (used.has(op + '#' + n)) n++;
+  return op + '#' + n;
+}
+
 function getTrackOpsState(s, ti) {
   const k = String(ti);
   const secs = (s && s.sections) || [];
   const tr = s && s.tracks && s.tracks[ti];
   const isDrums = !!(tr && tr.mode === 3);
-  const defaultLanes = isDrums ? ['dense', 'shift'] : ['trans', 'dense'];
+  const defaultOps = isDrums ? ['slice', 'dense'] : ['trans', 'stacc'];
   if (!ui.track_ops[k]) {
     let pick = clamp(ui.selected_sec || 0, 0, Math.max(0, secs.length - 1));
     const hasPatAt = idx => {
@@ -114,12 +135,21 @@ function getTrackOpsState(s, ti) {
         if (hasPatAt(i)) { pick = i; break; }
       }
     }
-    ui.track_ops[k] = { sec: pick, active_lanes: defaultLanes.slice() };
+    ui.track_ops[k] = {
+      sec: pick,
+      comb_voice: -1,
+      active_layers: defaultOps.map(op => ({ key: op, op, voice: -1 })),
+    };
   }
   const st = ui.track_ops[k];
-  if (!Array.isArray(st.active_lanes) || !st.active_lanes.length) {
-    st.active_lanes = defaultLanes.slice();
+  if (!Array.isArray(st.active_layers) || !st.active_layers.length) {
+    if (Array.isArray(st.active_lanes) && st.active_lanes.length) {
+      st.active_layers = st.active_lanes.map(op => ({ key: op, op, voice: -1 }));
+    } else {
+      st.active_layers = defaultOps.map(op => ({ key: op, op, voice: -1 }));
+    }
   }
+  if (st.comb_voice == null) st.comb_voice = -1;
   if (secs.length) st.sec = clamp(st.sec || 0, 0, secs.length - 1);
   else st.sec = 0;
   return st;
@@ -128,16 +158,76 @@ function getTrackOpsState(s, ti) {
 function flatDeckOps(isDrums) {
   const deck = SPL.meta.deck || {};
   const cats = isDrums ? ['time', 'order', 'shape'] : ['time', 'pitch', 'order', 'shape'];
+  const catNames = { time: 'Time', pitch: 'Pitch', order: 'Order', shape: 'Shape' };
   const out = [];
   for (const cat of cats) {
     const arr = deck[cat] || [];
     for (const item of arr) {
       if (item && item.op) {
-        out.push({ label: cat.toUpperCase() + ': ' + (item.l || item.op), op: item.op, val: item.v });
+        out.push({
+          label: item.title || item.l || item.op,
+          cat: catNames[cat] || cat,
+          sub: item.op,
+          op: item.op,
+          args: item.args ? Object.assign({}, item.args) : {},
+        });
       }
     }
   }
   return out;
+}
+
+function clampGridDiv(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 1;
+  if (n <= 0.35) return 0.25;
+  if (n <= 0.75) return 0.5;
+  return clamp(Math.round(n), 1, 32);
+}
+
+function gridDesc(div) {
+  const d = clampGridDiv(div);
+  if (d <= 0.26) return '4 bars/step';
+  if (d <= 0.51) return '2 bars/step';
+  if (d <= 1.01) return '1 bar/step';
+  if (d === 2) return '1/2 note';
+  if (d === 3) return '1/2T triplet';
+  if (d === 4) return '1/4 beat';
+  if (d === 6) return '1/4T triplet';
+  if (d === 8) return '1/8 note';
+  if (d === 12) return '1/8T triplet';
+  if (d === 16) return '1/16 step';
+  if (d === 24) return '1/16T triplet';
+  if (d >= 32) return '1/32 step';
+  return d + '/bar';
+}
+
+function noteOnsetsForSection(baseNotes, baseLen, nBars) {
+  const span = Math.max(16, baseLen || 16);
+  const total = Math.max(16, nBars * 16);
+  const seen = new Set();
+  const out = [];
+  for (let off = 0; off < total; off += span) {
+    for (const nt of (baseNotes || [])) {
+      if (!nt || nt.s >= span) continue;
+      const absS = off + nt.s;
+      if (absS >= total) continue;
+      const k = Math.round(absS * 4);
+      if (!seen.has(k)) { seen.add(k); out.push(absS); }
+    }
+  }
+  return out;
+}
+
+function resampleLaneCurve(oldArr, oldDiv, newDiv, nBars, ident) {
+  const oDiv = clampGridDiv(oldDiv || 1);
+  const nDiv = clampGridDiv(newDiv || 1);
+  const total = Math.max(1, Math.ceil(nBars * nDiv));
+  const src = Array.isArray(oldArr) && oldArr.length ? oldArr : [ident];
+  return Array.from({ length: total }, (_, i) => {
+    const srcIdx = Math.min(src.length - 1, Math.floor((i * oDiv) / nDiv));
+    return src[srcIdx] != null ? src[srcIdx] : ident;
+  });
 }
 
 // Host-side caches (kept out of SPL snapshots until needed)
@@ -213,10 +303,16 @@ async function idbGetDraft(key) {
 
 function saveUiStateSync() {
   try {
+    const tfLayers = {};
+    for (const [k, v] of tfMemory.entries()) {
+      if (v) tfLayers[k] = v;
+    }
     localStorage.setItem(LS_UI_KEY, JSON.stringify({
       tab: ui.tab,
       row_views: ui.row_views,
       track_sound: ui.track_sound,
+      track_ops: ui.track_ops,
+      tf_layers: tfLayers,
       active_track: ui.active_track,
       kbd_oct: ui.kbd_oct,
       kbd_open: ui.kbd_open,
@@ -224,6 +320,13 @@ function saveUiStateSync() {
       selected_sec: ui.selected_sec,
       sound_tab: ui.sound_tab,
       mix_tab: ui.mix_tab,
+      viz_open: !!ui.viz_open,
+      viz_mode: ui.viz_mode,
+      viz_gen: ui.viz_gen,
+      viz_backdrop: ui.viz_backdrop,
+      viz_photo: ui.viz_photo,
+      viz_scan: ui.viz_scan !== false,
+      viz_scope_ov: ui.viz_scope_ov !== false,
     }));
   } catch (e) {}
 }
@@ -286,6 +389,17 @@ function restoreUiState(s) {
     if (saved.track_sound && typeof saved.track_sound === 'object') {
       ui.track_sound = Object.assign({}, saved.track_sound);
     }
+    if (saved.track_ops && typeof saved.track_ops === 'object') {
+      ui.track_ops = Object.assign({}, saved.track_ops);
+    }
+    if (saved.tf_layers && typeof saved.tf_layers === 'object') {
+      for (const [k, v] of Object.entries(saved.tf_layers)) {
+        if (v && typeof v === 'object' && Array.isArray(v.baseNotes)) {
+          if (!v.grids || typeof v.grids !== 'object') v.grids = {};
+          tfMemory.set(k, v);
+        }
+      }
+    }
     if (typeof saved.active_track === 'number') ui.active_track = clamp(saved.active_track, 0, Math.max(0, (s.tracks || []).length - 1));
     if (typeof saved.kbd_oct === 'number') ui.kbd_oct = clamp(saved.kbd_oct, 1, 3);
     if (typeof saved.kbd_open === 'boolean') ui.kbd_open = saved.kbd_open;
@@ -299,6 +413,13 @@ function restoreUiState(s) {
       ui.mix_tab = Object.assign(ui.mix_tab, saved.mix_tab);
       ui.mix_tab.track = clamp(ui.mix_tab.track || 0, 0, Math.max(0, (s.tracks || []).length - 1));
     }
+    if (typeof saved.viz_open === 'boolean') ui.viz_open = saved.viz_open;
+    if (saved.viz_mode === 'vse' || saved.viz_mode === 'photo' || saved.viz_mode === 'scope') ui.viz_mode = saved.viz_mode;
+    if (typeof saved.viz_gen === 'string' && saved.viz_gen) ui.viz_gen = saved.viz_gen;
+    if (typeof saved.viz_backdrop === 'string') ui.viz_backdrop = saved.viz_backdrop;
+    if (typeof saved.viz_photo === 'string' && saved.viz_photo) ui.viz_photo = saved.viz_photo;
+    if (typeof saved.viz_scan === 'boolean') ui.viz_scan = saved.viz_scan;
+    if (typeof saved.viz_scope_ov === 'boolean') ui.viz_scope_ov = saved.viz_scope_ov;
   } catch (e) {}
 }
 
@@ -433,22 +554,28 @@ function findEngineParamIdx(track, paramId) {
 }
 
 function applyAutomationAtBar(s, bar) {
-  if (!s || !Array.isArray(s.automation) || !s.automation.length || !M.ramp) return;
+  if (!s || !Array.isArray(s.automation) || !s.automation.length) return;
   for (const lane of s.automation) {
     if (!lane || lane.on === 0 || lane.on === false || !lane.target) continue;
     const norm = evalAutoLane(lane, bar);
     if (norm == null) continue;
     const ti = lane.target.track | 0;
+    const tr = s.tracks && s.tracks[ti];
     const pid = lane.target.param || 'cutoff';
+    const pad = (tr && tr.mode === 3 && lane.target.pad != null) ? (lane.target.pad | 0) : -1;
     const pDef = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 };
     const lo = lane.target.lo != null ? lane.target.lo : pDef.lo;
     const hi = lane.target.hi != null ? lane.target.hi : pDef.hi;
     const scaled = Math.round(lo + norm * (hi - lo));
-    const key = lane.id + ':' + ti + ':' + pid;
+    const key = lane.id + ':' + ti + ':' + pad + ':' + pid;
     if (lastAutoApplied[key] === scaled) continue;
     lastAutoApplied[key] = scaled;
-    const eIdx = findEngineParamIdx(ti, pid);
-    if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
+    if (tr && tr.mode === 3 && pad >= 0 && pad < 8 && Array.isArray(pDef.padPath)) {
+      setPatchField(ti, pad, pDef.padPath, scaled, 'AUTO PAD', 'auto:' + lane.id, true);
+    } else if (M.ramp) {
+      const eIdx = findEngineParamIdx(ti, pid);
+      if (eIdx >= 0) M.ramp(eIdx, scaled, 'SMOOTH');
+    }
   }
 }
 
@@ -544,12 +671,403 @@ function toggleChordLoop(progIdx) {
 }
 
 // ======================================================================= PRESETS & BAND LOADING
+function neural9SpecForTrack(tr, ti) {
+  const nameRaw = [
+    tr && tr.name,
+    tr && tr.patch && tr.patch.name,
+    tr && tr.role,
+  ].filter(Boolean).join(' ').toUpperCase();
+  const isMono = !!(tr && tr.mode === 1);
+  const mk = (ca, cb, pa, pb, morph, matter, drive, uni, strike, bright, space) => ({
+    ca, cb, pa, pb, morph, matter, drive, uni, strike, bright, space,
+  });
+
+  if (/\b(GRAND|PIANO|PNO)\b/.test(nameRaw)) return mk(0, 2, 0, 2, 16, 36, 48, 38, 68, 62, 42);
+  if (/\b(RHODES|WURLI|WURLITZER|TINE|EP|E\.?PIANO|ELECTRIC PIANO)\b/.test(nameRaw)) return mk(2, 0, 4, 5, 24, 10, 64, 42, 70, 62, 45);
+  if (/\b(CLAV|CLAVINET|HARPSI|HARPSICHORD)\b/.test(nameRaw)) return mk(2, 5, 7, 6, 28, 102, 66, 24, 78, 72, 30);
+  if (/\b(ORGAN|HAMMOND|B3|TONEWHEEL|DRAWBAR)\b/.test(nameRaw)) return mk(2, 0, 16, 18, 26, 127, 58, 55, 42, 66, 44);
+
+  if (/\b(ACOUSTIC BASS|UPRIGHT|FINGER|PICK BASS|SLAP BASS|FRETLESS)\b/.test(nameRaw)) {
+    let pa = 33;
+    if (/UPRIGHT|ACOUSTIC/.test(nameRaw)) pa = 32;
+    else if (/PICK/.test(nameRaw)) pa = 34;
+    else if (/SLAP/.test(nameRaw)) pa = 36;
+    return mk(0, 5, pa, pa === 32 ? 33 : 34, 22, 34, 48, 20, 68, 54, 24);
+  }
+  if (/\b(FM BASS|SYNTH BASS|SUB|ACID|REESE|BASS|808)\b/.test(nameRaw)) {
+    return mk(1, 2, 38, 39, 30, 32, 70, 36, 64, 56, 22);
+  }
+
+  if (/\b(OVERDRIV|DIST|ELECTRIC GUITAR|E\.?GUITAR|ROCK GUITAR|SHRED|CRUNCH)\b/.test(nameRaw)) {
+    const pa = /DIST/.test(nameRaw) ? 30 : (/OVERDRIV|CRUNCH/.test(nameRaw) ? 29 : 27);
+    return mk(5, 8, pa, 81, 36, 46, 74, 38, 72, 68, 40);
+  }
+  if (/\b(NYLON|STEEL|HARP|SITAR|KOTO|BANJO|PLUCK|GUITAR|GTR|ACOUSTIC)\b/.test(nameRaw)) {
+    let pa = 24;
+    if (/STEEL/.test(nameRaw)) pa = 25;
+    else if (/HARP/.test(nameRaw)) pa = 46;
+    else if (/SITAR|KOTO|BANJO/.test(nameRaw)) pa = 104;
+    return mk(5, 0, pa, pa === 104 ? 107 : pa, 28, 40, 28, 34, 76, 64, 44);
+  }
+
+  if (/\b(STRING|STRINGS|VIOLIN|CELLO|VIOLA|BOWED|FIDDLE|ENSEMBLE)\b/.test(nameRaw)) {
+    let pa = 48;
+    if (/VIOLIN|FIDDLE/.test(nameRaw)) pa = 40;
+    else if (/CELLO|VIOLA/.test(nameRaw)) pa = 42;
+    return mk(5, 0, pa, 48, 42, 48, 70, 66, 32, 58, 58);
+  }
+  if (/\b(BRASS|HORN|TRUMPET|TROMBONE|SAX|REED|FLUTE|PIPE|OBOE|CLARINET|TUBA)\b/.test(nameRaw)) {
+    let pa = 60;
+    if (/TRUMPET/.test(nameRaw)) pa = 56;
+    else if (/BRASS|TROMBONE/.test(nameRaw)) pa = 61;
+    else if (/SAX|REED|OBOE|CLARINET/.test(nameRaw)) pa = 65;
+    else if (/FLUTE|PIPE/.test(nameRaw)) pa = 73;
+    return mk(0, 2, pa, pa === 73 ? 75 : 62, 28, 26, 72, 48, 46, 64, 42);
+  }
+  if (/\b(CHOIR|VOX|VOICE|AAH|OOH|VOCAL|SING)\b/.test(nameRaw)) return mk(7, 4, 52, 53, 28, 54, 48, 74, 34, 58, 66);
+  if (/\b(BELL|VIBE|VIBRAPHONE|MARIMBA|XYLO|CELESTA|KALIMBA|GONG|METAL|CHIME|GLOCK)\b/.test(nameRaw)) {
+    let pa = 14;
+    if (/VIBE|VIBRAPHONE/.test(nameRaw)) pa = 11;
+    else if (/MARIMBA|XYLO/.test(nameRaw)) pa = 12;
+    else if (/KALIMBA/.test(nameRaw)) pa = 108;
+    return mk(6, 2, pa, pa, 32, 52, 64, 44, 74, 68, 56);
+  }
+  if (/\b(PAD|SWELL|GLASS|TEXTURE|AMBIENT|SHIMMER|CLOUD|HALO|DRONE|ATMOS)\b/.test(nameRaw)) {
+    return mk(4, 1, 88, 98, 42, 66, 56, 78, 34, 58, 72);
+  }
+  if (/\b(LEAD|BEND|SYNTH|ARP|SQUARE|SAW|POLY)\b/.test(nameRaw)) {
+    return mk(1, 3, 80, 81, 36, 52, 70, 62, 58, 66, 44);
+  }
+  return isMono ? mk(1, 0, 38, 39, 24, 40, 64, 30, 56, 56, 26) : mk(1, 0, 90, 81, 24, 44, 58, 52, 48, 60, 42);
+}
+
+function neural9DefaultEnv(ca, cb, pa, cat, drive) {
+  const cStr = String(cat || '');
+  const isPad = /Pad|Granular|FX|Drone|Atmos/i.test(cStr) || ca === 4 || (pa >= 88 && pa <= 95);
+  const isBowed = /Strings|Bowed/i.test(cStr) || (ca === 5 && (drive || 0) >= 49) || (pa >= 40 && pa <= 44) || (pa >= 48 && pa <= 51);
+  const isChoir = /Vocal|Choir/i.test(cStr) || ca === 7 || (pa >= 52 && pa <= 55);
+  const isOrgan = /Organ/i.test(cStr) || (pa >= 16 && pa <= 23);
+  const isBass = /Bass/i.test(cStr) || (pa >= 32 && pa <= 39);
+  const isLeadOrWind = /Lead|Brass|Winds|Synth/i.test(cStr) || ca === 1 || ca === 3 || ca === 8 || (pa >= 56 && pa <= 87);
+  const isPluck = /Bell|Modal|Guitar|Pluck|Piano/i.test(cStr) || ca === 6 || (ca === 5 && (drive || 0) < 49) || (pa >= 0 && pa <= 15) || (pa >= 24 && pa <= 31) || (pa >= 45 && pa <= 47);
+
+  if (isPad) return { a: 140, d: 900, s: 92, r: 850 };
+  if (isBowed) return { a: 75, d: 600, s: 92, r: 520 };
+  if (isChoir) return { a: 90, d: 600, s: 92, r: 620 };
+  if (isOrgan) return { a: 12, d: 200, s: 96, r: 160 };
+  if (isBass && !isPluck) return { a: 3, d: 420, s: 78, r: 180 };
+  if (isLeadOrWind && !isPluck) return { a: 6, d: 500, s: 88, r: 320 };
+  if (isPluck) return { a: 2, d: 1600, s: 22, r: 450 };
+  if (ca === 2) return { a: 6, d: 500, s: 88, r: 320 };
+  return { a: 4, d: 520, s: 86, r: 300 };
+}
+
+function applyPhysModelPreset(trackIdx, phys) {
+  const s = song();
+  const tr = s && s.tracks && s.tracks[trackIdx];
+  if (!tr || !phys) return;
+  const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: phys.name, algo: 11, filter: 0, ops: [] }));
+  nextPatch.name = String(phys.name || phys.kind).slice(0, 24);
+  nextPatch.algo = 11;
+  nextPatch.filter = 0;
+  if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
+  while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+  nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
+    type: phys.kind,
+    wave: phys.wave != null ? phys.wave : 0,
+    ratio: 3,
+    fixed: 0,
+    fine: 0,
+    keytrack: 1,
+    unison: 1,
+    detune: phys.detune != null ? phys.detune : 12,
+    pan: 0,
+    level: 100,
+    vel: (phys.kind === 'PIANO' || phys.kind === 'GUITAR') ? 0 : 50,
+    pos: phys.pos != null ? phys.pos : 64,
+    posY: phys.posY != null ? phys.posY : 64,
+    posZ: phys.posZ != null ? phys.posZ : 64,
+    damp: phys.damp != null ? phys.damp : 50,
+    snap: phys.snap != null ? phys.snap : 50,
+    cons: phys.cons != null ? phys.cons : 60,
+    breath: phys.breath != null ? phys.breath : 0,
+    dens: 50,
+    sub: phys.sub_p != null ? phys.sub_p : 0,
+    env: phys.env ? clone(phys.env) : { a: 2, d: 400, s: 80, r: 300 },
+  });
+  for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
+  Doc.dispatch([O.set(['tracks', trackIdx, 'patch'], nextPatch)], { label: 'LOAD ' + nextPatch.name });
+  previewNote(trackIdx, 60, 650);
+}
+
+function buildPhysOp0FromSpec(phys) {
+  return {
+    type: phys.kind,
+    wave: phys.wave != null ? phys.wave : 0,
+    ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1,
+    detune: phys.detune != null ? phys.detune : 12,
+    pan: 0, level: 100,
+    vel: (phys.kind === 'PIANO' || phys.kind === 'GUITAR') ? 0 : 50,
+    pos: phys.pos != null ? phys.pos : 64,
+    posY: phys.posY != null ? phys.posY : 64,
+    posZ: phys.posZ != null ? phys.posZ : 64,
+    damp: phys.damp != null ? phys.damp : 50,
+    snap: phys.snap != null ? phys.snap : 50,
+    cons: phys.cons != null ? phys.cons : 60,
+    breath: phys.breath != null ? phys.breath : 0,
+    dens: 50,
+    sub: phys.sub_p != null ? phys.sub_p : 0,
+    env: phys.env ? clone(phys.env) : { a: 2, d: 400, s: 80, r: 300 },
+  };
+}
+
+async function portSongToNeural9(songObj) {
+  if (!songObj || !Array.isArray(songObj.tracks)) return songObj;
+  const physList = SPL.meta.physPresets || [];
+  const drumKitDefs = SPL.meta.n9DrumKit || [];
+  const physIdxOf = (kind, wave) => {
+    const i = physList.findIndex(p => p && p.kind === kind && Number(p.wave) === Number(wave || 0));
+    return i >= 0 ? i : -1;
+  };
+  let changed = false;
+  for (let ti = 0; ti < songObj.tracks.length; ++ti) {
+    const tr = songObj.tracks[ti];
+    if (!tr) continue;
+    // Port DRUMS tracks (tr.mode === 3) into 8 independent Neural9 pad instances!
+    if (tr.mode === 3) {
+      if (!Array.isArray(tr.kit)) tr.kit = [];
+      for (let pi = 0; pi < 8; ++pi) {
+        const kp = tr.kit[pi] || (M.defaultPatch ? clone(M.defaultPatch()) : { name: 'PAD ' + (pi + 1), note: 60, algo: 11, filter: 0, ops: [] });
+        const kop0 = kp.ops && kp.ops[0];
+        const alreadyDdsp = !!(kop0 && kop0.type === 'BUILT' && kop0.inst && Array.isArray(kop0.inst.parts)
+          && kop0.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
+        if (alreadyDdsp) {
+          if (kop0.pw == null) { kop0.pw = 50; changed = true; }
+          if (kop0.fb == null) { kop0.fb = 50; changed = true; }
+          continue;
+        }
+        const def = drumKitDefs[pi] || { name: 'PAD ' + (pi + 1), ca: 0, cb: 0, pa: 147, pb: 147, morph: 0, matter: 64, drive: 64, matter_b: 50, drive_b: 50, uni: 50, strike: 72, bright: 50, space: 14 };
+        const instObj = await SPL.neural9Instrument(def.ca, def.cb, def.pa, def.pb);
+        if (!instObj) continue;
+        kp.name = kp.name || def.name;
+        kp.note = 60;
+        kp.algo = 11;
+        kp.filter = 0;
+        if (!Array.isArray(kp.ops)) kp.ops = [];
+        while (kp.ops.length < 4) kp.ops.push({ type: 'OFF', level: 0 });
+        kp.ops[0] = Object.assign({}, kp.ops[0], {
+          type: 'BUILT', inst: instObj, level: 100, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+          pw: def.matter_b != null ? def.matter_b : 50,
+          fb: def.drive_b != null ? def.drive_b : 50,
+          env: { a: 2, d: 1200, s: 90, r: 400 },
+          pos: def.morph != null ? def.morph : 0,
+          posY: def.matter != null ? def.matter : 64,
+          posZ: def.drive != null ? def.drive : 64,
+          damp: def.uni != null ? def.uni : 50,
+          snap: def.strike != null ? def.strike : 72,
+          cons: def.bright != null ? def.bright : 50,
+          breath: def.space != null ? def.space : 14,
+        });
+        for (let oi = 1; oi < 4; ++oi) kp.ops[oi] = Object.assign({}, kp.ops[oi], { type: 'OFF' });
+        tr.kit[pi] = kp;
+        changed = true;
+      }
+      continue;
+    }
+    const ops = tr.patch && Array.isArray(tr.patch.ops) ? tr.patch.ops : [];
+    const op0 = ops[0];
+    // Port legacy OP_VOICE singing tracks directly INTO Neural9 VOX (coreA=7, coreB=7), preserving all singer fields & lyrics!
+    const vOpIdx = ops.findIndex(op => op && op.type === 'VOICE');
+    if (vOpIdx >= 0) {
+      const vo = ops[vOpIdx];
+      const instObj = await SPL.neural9Instrument(7, 7, 52, 52);
+      if (instObj) {
+        const nextPatch = Object.assign(
+          M.defaultPatch ? clone(M.defaultPatch()) : { name: tr.name || 'N9 LYRIC VOX', algo: 11, filter: 0, ops: [] },
+          tr.patch ? clone(tr.patch) : {}
+        );
+        nextPatch.algo = 11;
+        nextPatch.filter = 0;
+        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
+        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+        nextPatch.ops[0] = Object.assign({}, clone(vo), {
+          type: 'BUILT',
+          inst: instObj,
+          level: vo.level != null ? vo.level : 100,
+          ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+          pw: 50, fb: 50,
+          pos: 0, posY: 44, posZ: 52, damp: 50, snap: 0, cons: 58, breath: 28,
+          engine: vo.engine != null ? vo.engine : 3,
+          voiceType: vo.voiceType != null ? vo.voiceType : 2,
+          style: vo.style != null ? vo.style : 1,
+          choir: vo.choir != null ? vo.choir : 1,
+          harmony: vo.harmony != null ? vo.harmony : 0,
+          effort: vo.effort != null ? vo.effort : 60,
+          diction: vo.diction != null ? vo.diction : 72,
+          singRing: vo.singRing != null ? vo.singRing : 28,
+          growl: vo.growl != null ? vo.growl : 0,
+          legato: vo.legato != null ? vo.legato : 50,
+          vowel: vo.vowel != null ? vo.vowel : 0,
+          vibRate: vo.vibRate != null ? vo.vibRate : 5.5,
+          env: vo.env ? clone(vo.env) : { a: 8, d: 600, s: 90, r: 350 },
+        });
+        for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
+        tr.patch = nextPatch;
+        changed = true;
+        continue;
+      }
+    }
+
+    // Port legacy standalone OP_PIANO / OP_GUITAR / OP_BRASS / OP_WIND tracks INTO Neural9 (prog 128..146)!
+    const isPhys = !!(op0 && (op0.type === 'PIANO' || op0.type === 'GUITAR' || op0.type === 'BRASS' || op0.type === 'WIND'));
+    const nmUpper = String((tr.name || '') + ' ' + ((tr.patch && tr.patch.name) || '')).toUpperCase();
+    let targetPhysIdx = -1;
+    if (isPhys) {
+      targetPhysIdx = physIdxOf(op0.type, op0.wave);
+    } else {
+      const hasDdspAlready = !!(op0 && op0.type === 'BUILT' && op0.inst && Array.isArray(op0.inst.parts)
+        && op0.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
+      if (!hasDdspAlready) {
+        if (/\b(GRAND|MODEL GRAND|GRAND PIANO)\b/.test(nmUpper)) targetPhysIdx = 0;
+        else if (/\b(UNA CORDA)\b/.test(nmUpper)) targetPhysIdx = 1;
+        else if (/\b(NYLON GUITAR|CLASSICAL GUITAR)\b/.test(nmUpper)) targetPhysIdx = 4;
+        else if (/\b(STEEL GUITAR|ACOUSTIC GUITAR)\b/.test(nmUpper)) targetPhysIdx = 5;
+        else if (/\b(ELECTRIC GUITAR)\b/.test(nmUpper)) targetPhysIdx = 6;
+        else if (/\b(UPRIGHT BASS|DOUBLE BASS)\b/.test(nmUpper)) targetPhysIdx = 9;
+        else if (/\b(TRUMPET)\b/.test(nmUpper)) targetPhysIdx = 10;
+        else if (/\b(FLUGELHORN)\b/.test(nmUpper)) targetPhysIdx = 11;
+        else if (/\b(TROMBONE)\b/.test(nmUpper)) targetPhysIdx = 12;
+        else if (/\b(FRENCH HORN|HORN)\b/.test(nmUpper)) targetPhysIdx = 13;
+        else if (/\b(TUBA)\b/.test(nmUpper)) targetPhysIdx = 14;
+        else if (/\b(SOPRANO SAX)\b/.test(nmUpper)) targetPhysIdx = 15;
+        else if (/\b(ALTO SAX)\b/.test(nmUpper)) targetPhysIdx = 16;
+        else if (/\b(TENOR SAX|SAXOPHONE|SAX)\b/.test(nmUpper)) targetPhysIdx = 17;
+        else if (/\b(BARITONE SAX)\b/.test(nmUpper)) targetPhysIdx = 18;
+      }
+    }
+
+    if (targetPhysIdx >= 0 && physList[targetPhysIdx]) {
+      const phys = physList[targetPhysIdx];
+      const progPhys = 128 + targetPhysIdx;
+      const instObj = await SPL.neural9Instrument(0, 0, progPhys, progPhys);
+      if (instObj) {
+        const nextPatch = Object.assign(
+          M.defaultPatch ? clone(M.defaultPatch()) : { name: phys.name, algo: 11, filter: 0, ops: [] },
+          tr.patch ? clone(tr.patch) : {}
+        );
+        nextPatch.name = String(phys.name || nextPatch.name).slice(0, 24);
+        nextPatch.algo = 11;
+        nextPatch.filter = 0;
+        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
+        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+        const lidOpen = phys.kind === 'PIANO' ? clamp(100 - (phys.sub_p || 0), 0, 100) : clamp(phys.cons != null ? phys.cons : 50, 0, 100);
+        nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
+          type: 'BUILT',
+          inst: instObj,
+          level: 100,
+          ratio: 3,
+          fixed: 0,
+          fine: 0,
+          keytrack: 1,
+          unison: 1,
+          detune: 0,
+          pan: 0,
+          vel: 50,
+          pw: 50,
+          fb: 50,
+          env: { a: 3, d: 1200, s: 90, r: 450 },
+          pos: 0,
+          posY: phys.pos != null ? phys.pos : 64,
+          posZ: phys.posY != null ? phys.posY : 64,
+          damp: phys.damp != null ? phys.damp : 50,
+          snap: phys.snap != null ? phys.snap : 50,
+          cons: phys.posZ != null ? phys.posZ : 50,
+          breath: phys.kind === 'PIANO' ? lidOpen : clamp(phys.breath != null ? phys.breath : 0, 0, 100),
+        });
+        for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
+        tr.patch = nextPatch;
+        changed = true;
+        continue;
+      }
+    }
+
+    const hasDdsp = !!(op0 && op0.type === 'BUILT' && op0.inst && Array.isArray(op0.inst.parts)
+      && op0.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
+    if (hasDdsp) {
+      const ddPart = op0.inst.parts.find(pt => pt && pt.kind === 'ddsp');
+      const ddP = (ddPart && (ddPart.set || ddPart.params)) || {};
+      const ca = clamp(Math.round(ddP.coreA != null ? ddP.coreA : 0), 0, 8);
+      const cb = clamp(Math.round(ddP.coreB != null ? ddP.coreB : ca), 0, 8);
+      const pa = clamp(Math.round(ddP.program != null ? ddP.program : 0), 0, 158);
+      const shouldSustain = /\b(PAD|SWELL|ORGAN|B3|STRING|VIOLIN|CELLO|CHOIR|VOX|LEAD|BASS|GLASS|SHIMMER|HALO|DRONE|SYNTH)\b/.test(nmUpper)
+        || ca === 1 || ca === 2 || ca === 3 || ca === 4 || ca === 7 || ca === 8;
+      // Preserve ALL active Neural9 instances ops[0..3]!
+      for (let oi = 0; oi < ops.length && oi < 4; ++oi) {
+        const oiOp = ops[oi];
+        if (!oiOp || oiOp.type !== 'BUILT') continue;
+        if (oiOp.pw == null) { oiOp.pw = 50; changed = true; }
+        if (oiOp.fb == null) { oiOp.fb = 50; changed = true; }
+        if (oiOp.fixed || oiOp.unison > 1 || oiOp.detune || !oiOp.keytrack) {
+          oiOp.fixed = 0; oiOp.keytrack = 1; oiOp.unison = 1; oiOp.detune = 0;
+          changed = true;
+        }
+        if (oi === 0 && (!oiOp.env || (shouldSustain && (oiOp.env.s == null || oiOp.env.s <= 20)))) {
+          oiOp.env = neural9DefaultEnv(ca, cb, pa, nmUpper, oiOp.posZ);
+          changed = true;
+        }
+      }
+      continue;
+    }
+
+    const spec = neural9SpecForTrack(tr, ti);
+    const instObj = await SPL.neural9Instrument(spec.ca, spec.cb, spec.pa, spec.pb);
+    if (!instObj) continue;
+    const nextPatch = Object.assign(
+      M.defaultPatch ? clone(M.defaultPatch()) : { name: tr.name || 'NEURAL9', algo: 11, filter: 0, ops: [] },
+      tr.patch ? clone(tr.patch) : {}
+    );
+    nextPatch.algo = 11;
+    if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
+    while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+    nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
+      type: 'BUILT',
+      inst: instObj,
+      level: 100,
+      ratio: 3,
+      fixed: 0,
+      fine: 0,
+      keytrack: 1,
+      unison: 1,
+      detune: 0,
+      pan: 0,
+      vel: 50,
+      pw: 50,
+      fb: 50,
+      env: neural9DefaultEnv(spec.ca, spec.cb, spec.pa, nmUpper, spec.drive),
+      pos: spec.morph,
+      posY: spec.matter,
+      posZ: spec.drive,
+      damp: spec.uni,
+      snap: (spec.ca === 6 || (spec.ca === 5 && spec.drive < 49)) ? spec.strike : 0,
+      cons: spec.bright,
+      breath: spec.space,
+    });
+    for (let oi = 1; oi < 4; ++oi) {
+      nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
+    }
+    tr.patch = nextPatch;
+    changed = true;
+  }
+  return changed ? songObj : songObj;
+}
+
 function loadPresetsFor(isDrums) {
-  const key = isDrums ? 'kits' : 'patches';
-  const loadKey = isDrums ? 'loadingKits' : 'loadingPatches';
+  if (!isDrums) return; // Legacy melodic patches.json retired in favor of Neural9 CoProcessor presets
+  const key = 'kits';
+  const loadKey = 'loadingKits';
   if (presetCache[key] || presetCache[loadKey]) return;
   presetCache[loadKey] = true;
-  fetch(isDrums ? 'presets/kits.json' : 'presets/patches.json')
+  fetch('presets/kits.json')
     .then(r => r.json())
     .then(data => {
       presetCache[key] = Array.isArray(data) ? data : (data.kits || data.patches || []);
@@ -836,7 +1354,7 @@ function openCellEditor(secIdx, trackIdx, forceNew = false, explicitPatIdx = nul
     if (cand != null && cand >= 0 && tr.patterns[cand]) patIdx = cand;
   }
   ui.selected_sec = secIdx;
-  ui.editor = { sec: secIdx, track: trackIdx, pat: patIdx, draft_len: 16 };
+  ui.editor = { sec: secIdx, track: trackIdx, pat: patIdx, draft_len: 16, tool: 'draw', adj_mode: 'v', sel: [], sel_sub: 0, just_opened: true };
   scheduleRender();
 }
 
@@ -972,6 +1490,7 @@ async function buildGuideCandidates() {
     if (item.kind === 'build') {
       let built;
       try { built = B.build(null, { genre: item.genre, seed: item.seed }); } catch (e) { continue; }
+      await portSongToNeural9(built);
       const keyName = (H.rootNames ? H.rootNames(built) : H.ROOTS)[built.key || 0] || 'C';
       const fSec = await SPL.featuredSectionIndex(built.sections, built.scenes);
       const startBar = await SPL.sectionStartBar(built.sections, fSec);
@@ -990,6 +1509,7 @@ async function buildGuideCandidates() {
     } else if (item.kind === 'member' && base && baseTrackIdx >= 0) {
       try {
         const memSong = B.addMember(clone(base), { role: item.role, genre: item.genre, track: baseTrackIdx, seed: item.seed });
+        await portSongToNeural9(memSong);
         const startBar = await SPL.sectionStartBar(memSong.sections, baseFSec);
         const preview = await buildSongPreviewData(memSong, baseFSec, baseTrackIdx, true);
         cands.push({ label: item.label, sub: item.sub, badge: item.badge, song: memSong, secIdx: baseFSec, startBar, focusTrack: baseTrackIdx, preview });
@@ -1132,6 +1652,7 @@ async function initProGenre(genreName, preserveMotifs = false) {
   if (!ui.pro || !proRuntime || !bandState.ready) return;
   const B = M.band;
   const built = B.build(null, { genre: genreName, seed: ui.pro.seed });
+  await portSongToNeural9(built);
   proRuntime.genreSong = built;
   proRuntime.roleTracks = await resolveProRoleTracks(built);
   const seqs = B.genreSequences ? (B.genreSequences(genreName, built) || []) : [];
@@ -1335,14 +1856,29 @@ function getOrCreateTfState(s, secIdx, trackIdx) {
       patIdx: pIdx,
       baseNotes: pat ? clone(pat.notes || []) : [],
       baseLen: pat ? (pat.len || 16) : 16,
-      lanes: {}, cycle: {}, locked: [], fitOn: true, ops: [],
+      lanes: {}, grids: {}, cycle: {}, locked: [], fitOn: true, ops: [],
     };
     tfMemory.set(key, st);
   }
+  if (!st.grids || typeof st.grids !== 'object') st.grids = {};
+  const opsSt = getTrackOpsState(s, trackIdx);
+  st.layers = opsSt.active_layers.map(ly => ({ key: ly.key, op: ly.op, voice: ly.voice != null ? ly.voice : -1 }));
   (SPL.meta.lanes || []).forEach(l => {
+    const div = clamp(Math.round(Number(st.grids[l.op]) || 1), 1, 16);
+    st.grids[l.op] = div;
+    const needLen = nBars * div;
     const cur = st.lanes[l.op] || [];
-    st.lanes[l.op] = Array.from({ length: nBars }, (_, i) => (cur[i] != null ? cur[i] : l.ident));
+    st.lanes[l.op] = Array.from({ length: needLen }, (_, i) => (cur[i] != null ? cur[i] : l.ident));
   });
+  for (const ly of st.layers) {
+    const lDef = (SPL.meta.lanes || []).find(l => l.op === ly.op);
+    if (!lDef) continue;
+    const div = clamp(Math.round(Number(st.grids[ly.key] || st.grids[ly.op]) || 1), 1, 16);
+    st.grids[ly.key] = div;
+    const needLen = nBars * div;
+    const cur = st.lanes[ly.key] || st.lanes[ly.op] || [];
+    st.lanes[ly.key] = Array.from({ length: needLen }, (_, i) => (cur[i] != null ? cur[i] : lDef.ident));
+  }
   st.nBars = nBars;
   return st;
 }
@@ -1441,6 +1977,7 @@ function buildSongSnapshot(s) {
     scale: s.scale || 'MAJOR',
     bpm: s.bpm || 120,
     master: s.master != null ? s.master : 85,
+    machine: { expanded: clamp(Math.round((s.machine && s.machine.expanded) || 0), 0, 2) },
     mix: {
       gain: rawMix.gain != null ? rawMix.gain : 0,
       monoBass: !!rawMix.monoBass,
@@ -1470,9 +2007,26 @@ function buildSongSnapshot(s) {
         type: f.type || 'OFF',
         ret: f.ret != null ? f.ret : 70,
         feed: f.feed != null ? f.feed : 0,
+        sync: !!(f.sync),
+        div: f.div != null ? f.div : 3,
         p: Array.isArray(f.p) ? f.p.slice(0, 4) : [50, 50, 50, 50],
       };
     }),
+    groups: (Array.isArray(s.groups) ? s.groups.slice(0, 4) : []).map((g, gi) => ({
+      name: (g && g.name) || ('SUB ' + (gi + 1)),
+      level: g && g.level != null ? g.level : 80,
+      pan: g && g.pan != null ? g.pan : 0,
+      out: g && g.out != null ? clamp(Math.round(g.out), 0, 4) : 0,
+      mute: !!(g && g.mute),
+      solo: !!(g && g.solo),
+      sends: g && Array.isArray(g.sends) ? [g.sends[0] || 0, g.sends[1] || 0, g.sends[2] || 0] : [0, 0, 0],
+      inserts: g && Array.isArray(g.inserts) ? g.inserts.slice(0, 3).map(ins => ({
+        type: (ins && ins.type) || 'OFF',
+        on: ins ? (ins.on !== 0 && ins.on !== false) : true,
+        mix: ins && ins.mix != null ? ins.mix : 100,
+        p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 4) : [50, 50, 50, 50],
+      })) : [],
+    })),
     sections: (s.sections || []).map(sec => ({
       scene: sec.scene,
       bars: sec.bars || 4,
@@ -1526,6 +2080,7 @@ function buildSongSnapshot(s) {
         pan: tr.pan != null ? tr.pan : 0,
         width: tr.width != null ? tr.width : 100,
         phase: !!tr.phase,
+        out: tr.out != null ? clamp(Math.round(tr.out), 0, 4) : 0,
         sends: Array.isArray(tr.sends) ? [tr.sends[0] || 0, tr.sends[1] || 0, tr.sends[2] || 0] : [0, 0, 0],
         eq: {
           on: teq.on !== 0 && teq.on !== false,
@@ -1542,6 +2097,7 @@ function buildSongSnapshot(s) {
           type: (ins && ins.type) || 'OFF',
           on: ins ? (ins.on !== 0 && ins.on !== false) : true,
           mix: ins && ins.mix != null ? ins.mix : 100,
+          mode: ins && ins.mode != null ? ins.mode : 0,
           p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 4) : [50, 50, 50, 50],
         })),
         follow: tr.follow || 'DEGREE',
@@ -1559,6 +2115,17 @@ function buildSongSnapshot(s) {
             rv: n.rv != null ? n.rv : 64,
             a: n.a ? 1 : 0,
             g: n.g ? 1 : 0,
+          })) : [],
+          subs: Array.isArray(p && p.subs) ? p.subs.map(u => ({
+            s: u.s | 0,
+            len: Math.max(1, u.len | 0),
+            lo: u.lo | 0,
+            hi: u.hi | 0,
+            sel: u.sel | 0,
+            vars: Array.isArray(u.vars) ? u.vars.map(v => ({
+              rep: Math.max(1, v && v.rep != null ? v.rep : 1),
+              count: Array.isArray(v && v.notes) ? v.notes.length : 0,
+            })) : [{ rep: 1, count: 0 }],
           })) : [],
         })),
       };
@@ -1587,17 +2154,45 @@ function buildHostContext(s) {
     spl_last_steps: splSt.lastRenderSteps || splSt.lastSteps,
     save_status: saveStatus,
     next_pat_name: 'A',
+    ne_playing_vars: (() => {
+      const ed = ui.editor;
+      if (!ed || !isPlaying() || ed.pat < 0) return [];
+      const tr = s.tracks && s.tracks[ed.track];
+      const pat = tr && tr.patterns && tr.patterns[ed.pat];
+      if (!pat || !Array.isArray(pat.subs) || !pat.subs.length) return [];
+      const ts = (M.trackState && M.trackState[ed.track]) || null;
+      const pass = ts && ts.pass != null ? ts.pass : 0;
+      return pat.subs.map(u => (E.variantAt ? E.variantAt(u, pass) : 0));
+    })(),
     drum_pad_names: [],
     sound_patch: null,
     voice_ui: null,
     voice_types: M.VOICE_TYPES || ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER'],
     universal_ml: null,
     gm_families: SPL.meta.gmFamilies || [],
-    gm_programs: (SPL.meta.gmNames || []).map((nm, p) => ({
-      p,
-      fam: Math.floor(p / 8),
-      label: String(p + 1).padStart(3, '0') + ' · ' + nm,
-    })),
+    n9_cores: SPL.meta.n9Cores || [],
+    n9_recipes: SPL.meta.n9Recipes || [],
+    n9_core_voices: SPL.meta.n9CoreVoices || [],
+    phys_presets: SPL.meta.physPresets || [],
+    drum_circuits: SPL.meta.drumCircuits || [],
+    pcm_samples: Array.isArray(M.samples)
+      ? M.samples.slice(0, 64).map((sp, idx) => ({
+          idx,
+          name: ((sp && sp.name) || ('SMP ' + idx)).slice(0, 16),
+          cat: (sp && sp.cat) || 'PCM',
+        }))
+      : [],
+    gm_programs: (SPL.meta.gmNames || []).map((nm, p) => {
+      const fam = Math.floor(p / 8);
+      const fams = SPL.meta.gmFamilies || [];
+      return {
+        p,
+        fam,
+        label: nm,
+        cat: fams[fam] || ('Family ' + (fam + 1)),
+        sub: 'GM ' + String(p + 1).padStart(3, '0'),
+      };
+    }),
     presets_loaded: false,
     preset_cats: ['ALL'],
     preset_items: [],
@@ -1609,9 +2204,30 @@ function buildHostContext(s) {
     lfo_divs: M.LFO_DIVS || ['FREE', '1/16', '1/8', '1/4', '1/2', '1 BAR'],
     fx_types: M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'],
     fx_params: M.FX_PARAMS || {},
+    fx_sync: M.FX_SYNC || {},
+    echo_sync: M.ECHO_SYNC || ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'],
+    rate_sync: M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'],
+    fx_param_defs: Object.fromEntries(
+      Object.entries(M.FX_PARAM_DEFS || {}).map(([k, arr]) => [
+        k,
+        (arr || []).slice(0, 4).map(p => ({
+          label: p.label || p.id || 'P',
+          min: p.min != null ? p.min : 0,
+          max: p.max != null ? p.max : 100,
+          list: Array.isArray(p.list) ? p.list.slice() : null,
+        }))
+      ])
+    ),
     remix_modes: (M.REMIX_MODES && M.REMIX_MODES.length) ? M.REMIX_MODES : ['STUTTER', 'ROLL', 'TAPE STOP', 'WASH', 'FILTER SWEEP', 'HALF TIME', 'REVERSE'],
     remix_lengths: (M.REMIX_LENGTHS && M.REMIX_LENGTHS.length) ? M.REMIX_LENGTHS : ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS'],
-    auto_params: AUTO_PARAMS.map(p => ({ id: p.id, label: p.label })),
+    auto_params: AUTO_PARAMS.map(p => ({ id: p.id, label: p.label, cat: p.cat, icon: p.icon, sub: p.cc })),
+    track_drum_pads: (s.tracks || []).map(tr => {
+      if (!tr || tr.mode !== 3) return [];
+      const fallback = ['KICK', 'SNARE', 'HAT', 'OHAT', 'CLAP', 'TOM', 'PERC', 'CYM'];
+      return Array.isArray(tr.kit) && tr.kit.length
+        ? tr.kit.slice(0, 8).map((k, i) => (k && k.name) || fallback[i])
+        : fallback;
+    }),
     active_drum_pads: (() => {
       const tr = s.tracks && s.tracks[clamp(ui.active_track || 0, 0, Math.max(0, (s.tracks || []).length - 1))];
       if (tr && tr.mode === 3 && Array.isArray(tr.kit)) {
@@ -1644,10 +2260,18 @@ function buildHostContext(s) {
       return Array.from(new Set(badges)).slice(0, 4);
     })),
     insert_types: (M.INSERT_TYPES || []).filter(x => x && x.name && x.name !== 'OFF' && x.name !== 'USER').map(x => x.name),
+    insert_modes: Object.fromEntries(
+      (M.INSERT_TYPES || []).filter(x => x && x.name && Array.isArray(x.modes)).map(x => [x.name, x.modes.slice()])
+    ),
     insert_param_defs: Object.fromEntries(
       (M.INSERT_TYPES || []).filter(x => x && x.name).map(x => [
         x.name,
-        (x.params || []).slice(0, 4).map(p => ({ label: p.label || p.id || 'P', min: p.min != null ? p.min : 0, max: p.max != null ? p.max : 100 }))
+        (x.params || []).slice(0, 4).map(p => ({
+          label: p.label || p.id || 'P',
+          min: p.min != null ? p.min : 0,
+          max: p.max != null ? p.max : 100,
+          list: Array.isArray(p.list) ? p.list.slice() : null,
+        }))
       ])
     ),
     cof_places: [],
@@ -1673,6 +2297,8 @@ function buildHostContext(s) {
     tf_view: null,
     tf_spl_text: '',
     home_spl_text: '',
+    viz_backdrops: VIZ_BACKDROPS,
+    viz_photos: vizRuntime.photos,
   };
 
   if (ui.editor && s.tracks[ui.editor.track]) {
@@ -1732,21 +2358,140 @@ function buildHostContext(s) {
       }
     }
     let umlUi = null;
-    if (!isDrums && patch && Array.isArray(patch.ops) && patch.ops[0]) {
-      const op0 = patch.ops[0];
-      const hasDdsp = op0.type === 'BUILT' && op0.inst && Array.isArray(op0.inst.parts)
-        && op0.inst.parts.some(pt => pt && pt.kind === 'ddsp');
-      if (hasDdsp) {
-        const prog = clamp(Math.round(op0.pos != null ? op0.pos : 0), 0, 127);
-        umlUi = {
-          prog,
-          prog_name: String(prog + 1).padStart(3, '0') + ' ' + (gmNames[prog] || ('GM ' + (prog + 1))),
-          bright: Math.round(op0.posY != null ? op0.posY : 64),
-          breath_in: Math.round(op0.posZ != null ? op0.posZ : 64),
-          warmth: Math.round(op0.damp != null ? op0.damp : 50),
-          vib: Math.round(op0.snap != null ? op0.snap : 50),
-          filt: Math.round(op0.cons != null ? op0.cons : 50),
-          space: Math.round(op0.breath != null ? op0.breath : 50),
+    let physUi = null;
+    let n9Instances = [];
+    const physList = SPL.meta.physPresets || [];
+    const drumList = SPL.meta.drumCircuits || [];
+    const n9Tags = ['ACU', 'VA', 'FM6', 'W/P', 'GRN', 'WG', 'MOD', 'VOX', 'WC'];
+    const labelForProg = p => {
+      if (p >= 147 && drumList[p - 147]) return drumList[p - 147].name;
+      if (p >= 128 && physList[p - 128]) return physList[p - 128].name;
+      return gmNames[p] || ('GM ' + (p + 1));
+    };
+    const shortTagForOp = o => {
+      if (!o || o.type !== 'BUILT' || !o.inst || !Array.isArray(o.inst.parts)) return 'OFF';
+      const dp = o.inst.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (!dp) return 'OFF';
+      const s = dp.set || dp.params || {};
+      const ca = clamp(Math.round(s.coreA != null ? s.coreA : 0), 0, 8);
+      const pa = clamp(Math.round(s.program != null ? s.program : 0), 0, 158);
+      if (ca === 0 && pa >= 147) return 'DRUM';
+      if (ca === 0 && pa >= 128) {
+        if (pa <= 131) return 'PIANO';
+        if (pa <= 137) return 'GTR';
+        if (pa <= 142) return 'BRASS';
+        return 'SAX';
+      }
+      return n9Tags[ca] || 'N9';
+    };
+    const targetOpIdx = isDrums ? 0 : clamp(tSt.op || 0, 0, 3);
+    const activeOp = (patch && Array.isArray(patch.ops) && patch.ops[targetOpIdx]) || null;
+    if (!isDrums && patch && Array.isArray(patch.ops)) {
+      for (let oi = 0; oi < 4; ++oi) {
+        const io = patch.ops[oi];
+        const ddP0 = io && io.type === 'BUILT' && io.inst && Array.isArray(io.inst.parts)
+          ? io.inst.parts.find(pt => pt && pt.kind === 'ddsp')
+          : null;
+        const on = !!ddP0;
+        const ps = ddP0 ? (ddP0.set || ddP0.params || {}) : {};
+        const pa0 = clamp(Math.round(ps.program != null ? ps.program : 0), 0, 158);
+        const ca0 = clamp(Math.round(ps.coreA != null ? ps.coreA : 0), 0, 8);
+        n9Instances.push({
+          idx: oi,
+          on,
+          tag: shortTagForOp(io),
+          label: on ? (ca0 === 0 && pa0 >= 128 ? labelForProg(pa0).replace(/^Model\s+/i, '') : shortTagForOp(io)) : '+ ADD',
+          level: Math.round(io && io.level != null ? io.level : 85),
+          pan: Math.round(io && io.pan != null ? io.pan : 0),
+          ratio: Math.round(io && io.ratio != null ? io.ratio : 3),
+          fine: Math.round(io && io.fine != null ? io.fine : 0),
+        });
+      }
+    }
+    if (!isDrums && activeOp && (activeOp.type === 'PIANO' || activeOp.type === 'GUITAR' || activeOp.type === 'BRASS' || activeOp.type === 'WIND')) {
+      physUi = {
+        kind: activeOp.type,
+        wave: Math.round(activeOp.wave != null ? activeOp.wave : 0),
+        pos: Math.round(activeOp.pos != null ? activeOp.pos : 64),
+        posY: Math.round(activeOp.posY != null ? activeOp.posY : 64),
+        posZ: Math.round(activeOp.posZ != null ? activeOp.posZ : 64),
+        damp: Math.round(activeOp.damp != null ? activeOp.damp : 50),
+        snap: Math.round(activeOp.snap != null ? activeOp.snap : 50),
+        cons: Math.round(activeOp.cons != null ? activeOp.cons : 60),
+        breath: Math.round(activeOp.breath != null ? activeOp.breath : 0),
+        detune: Math.round(activeOp.detune != null ? activeOp.detune : 12),
+        sub: Math.round(activeOp.sub != null ? activeOp.sub : 0),
+      };
+    }
+    // Resolve active Neural9 instance (melodic ops[opIdx] OR drum pad kit[padIdx].ops[0])
+    const umlOp = (activeOp && activeOp.type === 'BUILT' && activeOp.inst && Array.isArray(activeOp.inst.parts)
+      && activeOp.inst.parts.some(pt => pt && pt.kind === 'ddsp'))
+      ? activeOp
+      : ((!isDrums && patch && Array.isArray(patch.ops)) ? patch.ops.find(io => io && io.type === 'BUILT' && io.inst && Array.isArray(io.inst.parts) && io.inst.parts.some(pt => pt && pt.kind === 'ddsp')) : null);
+    if (umlOp) {
+      const ddPart = umlOp.inst.parts.find(pt => pt && pt.kind === 'ddsp');
+      const ddP = ddPart.set || ddPart.params || {};
+      const prog = clamp(Math.round(ddP.program != null ? ddP.program : 0), 0, 158);
+      const target = clamp(Math.round(ddP.morphTarget != null ? ddP.morphTarget : 56), 0, 158);
+      const coreA = clamp(Math.round(ddP.coreA != null ? ddP.coreA : (ddP.chipMode != null ? ddP.chipMode : 0)), 0, 8);
+      const coreB = clamp(Math.round(ddP.coreB != null ? ddP.coreB : coreA), 0, 8);
+      const actualOpIdx = (patch && Array.isArray(patch.ops)) ? Math.max(0, patch.ops.indexOf(umlOp)) : 0;
+      umlUi = {
+        op_idx: isDrums ? 0 : actualOpIdx,
+        level: Math.round(umlOp.level != null ? umlOp.level : 100),
+        pan: Math.round(umlOp.pan != null ? umlOp.pan : 0),
+        ratio: Math.round(umlOp.ratio != null ? umlOp.ratio : 3),
+        fine: Math.round(umlOp.fine != null ? umlOp.fine : 0),
+        prog,
+        target,
+        core_a: coreA,
+        core_b: coreB,
+        couple: clamp(Math.round(ddP.couple != null ? ddP.couple : 0), 0, 4),
+        pcm_a: ddP.pcmA != null ? Math.round(ddP.pcmA) : -1,
+        pcm_b: ddP.pcmB != null ? Math.round(ddP.pcmB) : -1,
+        bus_in: ddP.busIn != null ? clamp(Math.round(ddP.busIn), 0, 4) : 0,
+        bus_fx: ddP.busFx != null ? (ddP.busFx >= 0.5 ? 1 : 0) : 0,
+        prog_name: labelForProg(prog),
+        target_name: labelForProg(target),
+        morph: Math.round(umlOp.pos != null ? umlOp.pos : 0),
+        matter: Math.round(umlOp.posY != null ? umlOp.posY : 0),
+        brass: Math.round(umlOp.posZ != null ? umlOp.posZ : 64),
+        matter_b: Math.round(umlOp.pw != null ? umlOp.pw : 50),
+        drive_b: Math.round(umlOp.fb != null ? umlOp.fb : 50),
+        unison: Math.round(umlOp.damp != null ? umlOp.damp : 50),
+        strike: Math.round(umlOp.snap != null ? umlOp.snap : 0),
+        bright: Math.round(umlOp.cons != null ? umlOp.cons : 58),
+        space: Math.round(umlOp.breath != null ? umlOp.breath : 45),
+        active_count: isDrums ? 8 : n9Instances.filter(x => x.on).length,
+      };
+      // Populate voice_ui whenever Neural9 VOX (core 7) is active on Core A or Core B!
+      if (!isDrums && (coreA === 7 || coreB === 7)) {
+        const pIdxV = clamp(tr.cur || 0, 0, Math.max(0, (tr.patterns || []).length - 1));
+        const patV = tr.patterns && tr.patterns[pIdxV];
+        const notesV = (patV && patV.notes) || [];
+        if (voxLyricDrafts[ti] == null) {
+          const fromNotes = notesV.filter(n => n && n.w).map(n => n.w).join(' ');
+          voxLyricDrafts[ti] = tr.lyric || fromNotes || '';
+        }
+        voiceUi = {
+          op_idx: actualOpIdx,
+          op_letter: 'ABCD'[actualOpIdx] || 'A',
+          engine: umlOp.engine != null ? umlOp.engine : 3,
+          voice_type: umlOp.voiceType != null ? umlOp.voiceType : 2,
+          style: umlOp.style != null ? Math.round(umlOp.style) : 1,
+          choir: umlOp.choir != null ? Math.round(umlOp.choir) : 1,
+          harmony: umlOp.harmony != null ? Math.round(umlOp.harmony) : 0,
+          lang: tr.lang || 'EN',
+          effort: Math.round(umlOp.effort != null ? umlOp.effort : 60),
+          diction: Math.round(umlOp.diction != null ? umlOp.diction : 72),
+          breath: Math.round(umlOp.breath != null ? umlOp.breath : 28),
+          vowel: Math.round(umlOp.vowel != null ? umlOp.vowel : 0),
+          ring: Math.round(umlOp.singRing != null ? umlOp.singRing : 28),
+          growl: Math.round(umlOp.growl != null ? umlOp.growl : 0),
+          vib_rate: Math.round((umlOp.vibRate != null ? umlOp.vibRate : 5.5) * 10) / 10,
+          legato: Math.round(umlOp.legato != null ? umlOp.legato : 50),
+          lyric_draft: voxLyricDrafts[ti],
+          note_count: notesV.length,
         };
       }
     }
@@ -1766,14 +2511,17 @@ function buildHostContext(s) {
     }
     ctx.track_sound_data.push({
       pad: padIdx,
-      op: clamp(tSt.op || 0, 0, 3),
-      env: clamp(tSt.env || 0, 0, 4),
+      op: isDrums ? 0 : (umlUi ? umlUi.op_idx : clamp(tSt.op || 0, 0, 3)),
+      env: isDrums ? 0 : clamp(tSt.env || 0, 0, 4),
       cat: tSt.cat || 'ALL',
       gm_fam: tSt.gm_fam || 'ALL',
+      n9_slot: tSt.n9_slot === 'B' ? 'B' : 'A',
       patch,
       drum_pads: drumPads,
+      n9_instances: n9Instances,
       voice_ui: voiceUi,
       universal_ml: umlUi,
+      phys_ui: physUi,
       presets_loaded: !!list,
       preset_cats: cats,
       preset_items: items,
@@ -1800,15 +2548,23 @@ function buildHostContext(s) {
         has_pat: true,
         n_bars: tfSt.nBars,
         lanes: tfSt.lanes,
+        grids: tfSt.grids || {},
         cycle: tfSt.cycle,
         locked: tfSt.locked,
         fit_on: tfSt.fitOn,
         ops: tfSt.ops,
+        note_ts: noteOnsetsForSection(tfSt.baseNotes, tfSt.baseLen, tfSt.nBars),
       };
     });
+    const fallbackPads = ['KICK', 'SNARE', 'HAT', 'OHAT', 'CLAP', 'TOM', 'PERC', 'CYM'];
+    const drumPads = (tr && tr.mode === 3 && Array.isArray(tr.kit) && tr.kit.length)
+      ? tr.kit.slice(0, 8).map((k, i) => (k && k.name) || fallbackPads[i])
+      : fallbackPads;
     ctx.track_ops_data.push({
       sec: opsSt.sec,
-      active_lanes: opsSt.active_lanes.slice(),
+      comb_voice: opsSt.comb_voice != null ? opsSt.comb_voice : -1,
+      drum_pads: drumPads,
+      active_layers: opsSt.active_layers.map(ly => ({ key: ly.key, op: ly.op, voice: ly.voice != null ? ly.voice : -1 })),
       by_sec: bySec,
       deck_ops: flatDeckOps(!!(tr && tr.mode === 3)),
     });
@@ -1963,13 +2719,373 @@ function mountNode(node, parentSvg = false) {
       const opts = evName === 'wheel' ? { passive: false } : undefined;
       el.addEventListener(evName, ev => {
         if (act.stop) ev.stopPropagation();
-        if (evName === 'wheel') ev.preventDefault();
+        if (act.prevent || evName === 'wheel' || evName === 'contextmenu') ev.preventDefault();
         if (act.do && act.do !== 'noop') dispatchAction(act, ev, el);
       }, opts);
     }
   }
   if (node.drag) attachDrag(el, node.drag);
+  if (node.picker) attachPicker(el, node.picker);
   return el;
+}
+
+// ======================================================================= CUSTOM HORIZONTAL HIERARCHICAL PICKER & COMPACT SHEETS
+const LS_PICKER_FAVS = 's88.picker.favs.v1';
+let activePicker = null; // { rootEl, close }
+
+function loadPickerFavs() {
+  try {
+    const raw = localStorage.getItem(LS_PICKER_FAVS);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return (parsed && typeof parsed === 'object') ? parsed : {};
+  } catch (e) { return {}; }
+}
+
+function savePickerFavs(map) {
+  try { localStorage.setItem(LS_PICKER_FAVS, JSON.stringify(map)); } catch (e) {}
+}
+
+function pickerCatIcon(cat) {
+  const c = String(cat || '').toLowerCase();
+  if (c.includes('fav')) return '★';
+  if (c.includes('time') || c.includes('rhythm')) return '⏱';
+  if (c.includes('pitch') || c.includes('harm') || c.includes('scale') || c.includes('key')) return '🎵';
+  if (c.includes('chop') || c.includes('slice') || c.includes('gate')) return '✂';
+  if (c.includes('order') || c.includes('seq')) return '⇄';
+  if (c.includes('shape') || c.includes('dyn') || c.includes('expr')) return '✦';
+  if (c.includes('filter')) return '🎛';
+  if (c.includes('mix') || c.includes('send') || c.includes('fx')) return '⚡';
+  if (c.includes('tone') || c.includes('eq')) return '🎚';
+  if (c.includes('drum') || c.includes('kit') || c.includes('perc')) return '🥁';
+  if (c.includes('bass')) return '🎸';
+  if (c.includes('lead') || c.includes('synth')) return '⚡';
+  if (c.includes('pad') || c.includes('atm') || c.includes('string')) return '🌊';
+  if (c.includes('piano') || c.includes('key') || c.includes('organ')) return '🎹';
+  if (c.includes('brass') || c.includes('wind') || c.includes('reed')) return '🎺';
+  if (c.includes('vox') || c.includes('voice')) return '🎤';
+  return '◆';
+}
+
+function closeStellatePicker() {
+  if (!activePicker) return;
+  const cur = activePicker;
+  activePicker = null;
+  if (cur.rootEl && cur.rootEl.parentNode) cur.rootEl.parentNode.removeChild(cur.rootEl);
+}
+
+function normalizePickerItems(spec) {
+  const raw = Array.isArray(spec.opts) ? spec.opts : [];
+  const actDo = (spec.act && spec.act.do) || 'generic';
+  const out = [];
+  for (const o of raw) {
+    if (!o) continue;
+    const v = String(o.v != null ? o.v : '');
+    let label = String(o.label != null ? o.label : v);
+    if (v === '' && (/^[+]|^load\b/i.test(label.trim()) || label.includes('…'))) continue;
+    let cat = o.cat ? String(o.cat) : '';
+    let sub = o.sub ? String(o.sub) : '';
+    let icon = o.icon ? String(o.icon) : '';
+    // Parse "CAT: Title" prefixes cleanly into hierarchy categories
+    const colon = label.indexOf(': ');
+    if (!cat && colon > 0 && colon <= 14 && label.slice(0, colon) === label.slice(0, colon).toUpperCase()) {
+      cat = label.slice(0, colon).charAt(0) + label.slice(1, colon).toLowerCase();
+      label = label.slice(colon + 2);
+    }
+    // Parse "Name [Category]" suffix
+    const br = !cat ? label.match(/^(.+?)\s+\[([^\]]+)\]$/) : null;
+    if (br) {
+      label = br[1];
+      cat = br[2];
+    }
+    if (!cat) {
+      if (actDo === 'modulate_scale' || actDo === 'pro_set_scale') {
+        const up = label.toUpperCase();
+        if (up.includes('MAJOR') || up.includes('LYDIAN') || up.includes('MIXOLYDIAN') || up.includes('IONIAN')) cat = 'Major / Bright';
+        else if (up.includes('MINOR') || up.includes('DORIAN') || up.includes('PHRYGIAN') || up.includes('AEOLIAN') || up.includes('LOCRIAN')) cat = 'Minor / Dark';
+        else if (up.includes('PENTA') || up.includes('BLUES')) cat = 'Penta / Blues';
+        else cat = 'Exotic / Modal';
+      } else if (actDo === 'mix_ins_type' || actDo === 'mix_fx_type') {
+        const up = label.toUpperCase();
+        if (up.includes('REV') || up.includes('ROOM') || up.includes('HALL') || up.includes('PLATE') || up.includes('SPRING') || up.includes('SHIM')) cat = 'Reverb';
+        else if (up.includes('DEL') || up.includes('ECHO') || up.includes('TAPE') || up.includes('PING') || up.includes('DUB')) cat = 'Delay';
+        else if (up.includes('CHOR') || up.includes('FLANG') || up.includes('PHAS') || up.includes('TREM') || up.includes('VIB')) cat = 'Modulation';
+        else if (up.includes('COMP') || up.includes('LIM') || up.includes('EQ') || up.includes('FILT') || up.includes('GATE')) cat = 'Dynamics / EQ';
+        else cat = 'Drive / FX';
+      } else if (actDo === 'set_section_trans') {
+        cat = 'Transitions';
+      }
+    }
+    if (!icon) icon = pickerCatIcon(cat || label);
+    out.push({ v, label, cat, icon, sub });
+  }
+  return out;
+}
+
+function openStellatePicker(ev, triggerEl, spec) {
+  closeStellatePicker();
+  if (!spec || !spec.act) return;
+  const items = normalizePickerItems(spec);
+  if (!items.length) return;
+  const actDo = spec.act.do || 'pick';
+  const ns = actDo.replace(/_sel$/, '');
+  const cats = [];
+  for (const it of items) {
+    if (it.cat && !cats.includes(it.cat)) cats.push(it.cat);
+  }
+  const isBrowser = items.length > 9 || cats.length > 1;
+  const favMap = loadPickerFavs();
+  const favSet = new Set(Array.isArray(favMap[ns]) ? favMap[ns] : []);
+
+  const root = document.createElement('div');
+  root.id = 's88-picker-root';
+  root.className = 's88-picker-root';
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 's88-picker-backdrop';
+  backdrop.addEventListener('mousedown', e => { e.stopPropagation(); closeStellatePicker(); });
+  root.appendChild(backdrop);
+
+  const panel = document.createElement('section');
+  panel.className = 's88-picker ' + (isBrowser ? 'browser' : 'compact');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', spec.title || 'Select option');
+  panel.addEventListener('mousedown', e => e.stopPropagation());
+  panel.addEventListener('click', e => e.stopPropagation());
+
+  const choose = item => {
+    closeStellatePicker();
+    const fakeEl = {
+      value: String(item.v),
+      closest: sel => (triggerEl && triggerEl.closest ? triggerEl.closest(sel) : null),
+    };
+    dispatchAction(spec.act, { stopPropagation() {}, preventDefault() {}, target: fakeEl }, fakeEl);
+  };
+
+  if (!isBrowser) {
+    // Sleek, simple compact option sheet directly under the mouse
+    if (spec.title) {
+      const hdr = document.createElement('div');
+      hdr.className = 'pk-compact-head';
+      hdr.textContent = spec.title;
+      panel.appendChild(hdr);
+    }
+    const row = document.createElement('div');
+    row.className = 'pk-compact-grid';
+    for (const it of items) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pk-compact-item' + (String(it.v) === String(spec.cur) ? ' active' : '');
+      btn.setAttribute('data-pick-opt', String(it.v));
+      const ico = document.createElement('span');
+      ico.className = 'pk-item-ico';
+      ico.textContent = it.icon;
+      const lbl = document.createElement('span');
+      lbl.className = 'pk-item-lbl';
+      lbl.textContent = it.label;
+      btn.appendChild(ico);
+      btn.appendChild(lbl);
+      if (it.sub) {
+        const sb = document.createElement('span');
+        sb.className = 'pk-item-sub';
+        sb.textContent = it.sub;
+        btn.appendChild(sb);
+      }
+      btn.addEventListener('click', () => choose(it));
+      row.appendChild(btn);
+    }
+    panel.appendChild(row);
+  } else {
+    // Rich horizontal scrollable hierarchical browser with search + favorites
+    let activeCat = 'ALL';
+    let query = '';
+
+    const top = document.createElement('div');
+    top.className = 'pk-head';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'pk-title';
+    titleEl.textContent = spec.title || 'Browse';
+    const countEl = document.createElement('span');
+    countEl.className = 'pk-count';
+    const searchEl = document.createElement('input');
+    searchEl.type = 'search';
+    searchEl.className = 'pk-search';
+    searchEl.placeholder = 'Search…';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'btn xs';
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', closeStellatePicker);
+    top.appendChild(titleEl);
+    top.appendChild(countEl);
+    top.appendChild(searchEl);
+    top.appendChild(closeBtn);
+    panel.appendChild(top);
+
+    const tabBar = document.createElement('div');
+    tabBar.className = 'pk-tabs';
+    panel.appendChild(tabBar);
+
+    const scroller = document.createElement('div');
+    scroller.className = 'pk-hscroll';
+    scroller.addEventListener('wheel', we => {
+      if (Math.abs(we.deltaY) > Math.abs(we.deltaX)) {
+        we.preventDefault();
+        scroller.scrollLeft += we.deltaY;
+      }
+    }, { passive: false });
+    panel.appendChild(scroller);
+
+    const renderTabs = () => {
+      tabBar.innerHTML = '';
+      const defs = [
+        { id: 'FAVS', label: 'Favorites (' + favSet.size + ')', icon: '★' },
+        { id: 'ALL', label: 'All (' + items.length + ')', icon: '◈' },
+      ];
+      for (const c of cats) defs.push({ id: c, label: c, icon: pickerCatIcon(c) });
+      for (const d of defs) {
+        const tb = document.createElement('button');
+        tb.type = 'button';
+        tb.className = 'pk-tab' + (activeCat === d.id ? ' active' : '') + (d.id === 'FAVS' ? ' fav-tab' : '');
+        tb.setAttribute('data-pk-cat', d.id);
+        tb.textContent = d.icon + ' ' + d.label;
+        tb.addEventListener('click', () => {
+          activeCat = d.id;
+          renderTabs();
+          renderCards();
+        });
+        tabBar.appendChild(tb);
+      }
+    };
+
+    const getFiltered = () => {
+      const q = query.trim().toLowerCase();
+      return items.filter(it => {
+        if (activeCat === 'FAVS' && !favSet.has(it.v)) return false;
+        if (activeCat !== 'ALL' && activeCat !== 'FAVS' && it.cat !== activeCat) return false;
+        if (q) {
+          const hay = (it.label + ' ' + it.cat + ' ' + it.sub + ' ' + it.v).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    };
+
+    const renderCards = () => {
+      const list = getFiltered();
+      countEl.textContent = String(list.length);
+      scroller.innerHTML = '';
+      if (!list.length) {
+        const emp = document.createElement('div');
+        emp.className = 'pk-empty';
+        emp.textContent = activeCat === 'FAVS' ? 'Star ★ any item to pin it to Favorites' : 'No matching options';
+        scroller.appendChild(emp);
+        return;
+      }
+      const grid = document.createElement('div');
+      grid.className = 'pk-hgrid';
+      const rows = list.length <= 6 ? Math.min(2, list.length) : (list.length <= 15 ? 3 : 4);
+      grid.style.gridTemplateRows = 'repeat(' + rows + ', minmax(40px, auto))';
+      for (const it of list) {
+        const card = document.createElement('div');
+        card.className = 'pk-card' + (String(it.v) === String(spec.cur) ? ' active' : '');
+        card.setAttribute('data-pick-opt', String(it.v));
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+
+        const ico = document.createElement('span');
+        ico.className = 'pk-card-ico';
+        ico.textContent = it.icon;
+
+        const txt = document.createElement('div');
+        txt.className = 'pk-card-txt';
+        const nm = document.createElement('div');
+        nm.className = 'pk-card-nm';
+        nm.textContent = it.label;
+        txt.appendChild(nm);
+        if (it.sub || it.cat) {
+          const sb = document.createElement('div');
+          sb.className = 'pk-card-sub';
+          sb.textContent = it.sub || it.cat;
+          txt.appendChild(sb);
+        }
+
+        const star = document.createElement('button');
+        star.type = 'button';
+        const isFav = favSet.has(it.v);
+        star.className = 'pk-star' + (isFav ? ' on' : '');
+        star.title = isFav ? 'Remove from Favorites' : 'Add to Favorites';
+        star.textContent = isFav ? '★' : '☆';
+        star.addEventListener('click', se => {
+          se.stopPropagation();
+          if (favSet.has(it.v)) favSet.delete(it.v);
+          else favSet.add(it.v);
+          const allFavs = loadPickerFavs();
+          allFavs[ns] = Array.from(favSet);
+          savePickerFavs(allFavs);
+          renderTabs();
+          renderCards();
+        });
+
+        card.appendChild(ico);
+        card.appendChild(txt);
+        card.appendChild(star);
+        card.addEventListener('click', () => choose(it));
+        card.addEventListener('keydown', ke => {
+          if (ke.key === 'Enter' || ke.key === ' ') { ke.preventDefault(); choose(it); }
+        });
+        grid.appendChild(card);
+      }
+      scroller.appendChild(grid);
+    };
+
+    searchEl.addEventListener('input', () => {
+      query = searchEl.value;
+      renderCards();
+    });
+    searchEl.addEventListener('keydown', ke => {
+      if (ke.key === 'Escape') { ke.stopPropagation(); closeStellatePicker(); }
+      else if (ke.key === 'Enter') {
+        const list = getFiltered();
+        if (list.length) choose(list[0]);
+      }
+    });
+
+    renderTabs();
+    renderCards();
+    setTimeout(() => { try { searchEl.focus(); } catch (e) {} }, 0);
+  }
+
+  root.appendChild(panel);
+  document.body.appendChild(root);
+
+  // Position cleanly right under the mouse pointer (and strictly above #screen-bottom!)
+  const rect = panel.getBoundingClientRect();
+  const botEl = document.getElementById('screen-bottom');
+  const maxBottom = botEl ? botEl.getBoundingClientRect().top - 8 : window.innerHeight - 44;
+  const px = (ev && typeof ev.clientX === 'number' && ev.clientX > 0)
+    ? ev.clientX - 16
+    : (triggerEl ? triggerEl.getBoundingClientRect().left : 40);
+  const py = (ev && typeof ev.clientY === 'number' && ev.clientY > 0)
+    ? ev.clientY + 8
+    : (triggerEl ? triggerEl.getBoundingClientRect().bottom + 4 : 80);
+  const clampedX = clamp(Math.round(px), 10, Math.max(10, window.innerWidth - rect.width - 10));
+  let clampedY = Math.round(py);
+  if (clampedY + rect.height > maxBottom) {
+    clampedY = Math.max(8, Math.round((ev && ev.clientY ? ev.clientY - rect.height - 8 : maxBottom - rect.height)));
+  }
+  clampedY = clamp(clampedY, 8, Math.max(8, maxBottom - rect.height));
+  panel.style.left = clampedX + 'px';
+  panel.style.top = clampedY + 'px';
+
+  activePicker = { rootEl: root, close: closeStellatePicker };
+}
+
+function attachPicker(el, spec) {
+  el.addEventListener('click', ev => {
+    ev.stopPropagation();
+    if (el.disabled) return;
+    openStellatePicker(ev, el, spec);
+  });
 }
 
 // ======================================================================= GENERIC POINTER DRAG BINDINGS
@@ -1989,6 +3105,17 @@ function formatInfoSliderVal(v, fmt, unit) {
   if (fmt === 'eq_db') {
     const db = Math.round(((v >= 64 ? (v - 64) / 63 : (v - 64) / 64) * 15) * 10) / 10;
     return (db > 0 ? '+' : '') + db + 'dB';
+  }
+  if (fmt === 'pct127') {
+    return Math.round(clamp(v, 0, 127) / 127 * 100) + '%';
+  }
+  if (fmt === 'dx7alg') {
+    const algs = ['ALG 5 E.PNO', 'ALG 1 BRASS', 'ALG 16 BELL', 'ALG 18 LEAD', 'ALG 22 CLAV', 'ALG 32 ORGAN'];
+    return algs[clamp(Math.round((clamp(v, 0, 127) / 127) * 5), 0, 5)];
+  }
+  if (fmt === 'dx7alg100') {
+    const algs = ['ALG 5 E.PNO', 'ALG 1 BRASS', 'ALG 16 BELL', 'ALG 18 LEAD', 'ALG 22 CLAV', 'ALG 32 ORGAN'];
+    return algs[clamp(Math.round((clamp(v, 0, 100) / 100) * 5), 0, 5)];
   }
   const clean = Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : String(Math.round(v * 10) / 10);
   return clean + (unit || '');
@@ -2411,6 +3538,288 @@ function attachDrag(el, spec) {
       return;
     }
 
+    if (spec.kind === 'note_move') {
+      if (e.button !== 0 || spec.pat < 0) return;
+      if (e.target && e.target.closest && e.target.closest('.ne-note-resize')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ed = ui.editor;
+      if (!ed) return;
+      const idx = spec.note_idx;
+      let sel = Array.isArray(ed.sel) ? ed.sel.slice() : [];
+      if (e.shiftKey) {
+        if (sel.includes(idx)) sel = sel.filter(x => x !== idx);
+        else sel.push(idx);
+        ed.sel = sel;
+        scheduleRender();
+        return;
+      }
+      if (!sel.includes(idx)) {
+        sel = [idx];
+        ed.sel = sel;
+      }
+      const s0 = song();
+      const tr0 = s0 && s0.tracks && s0.tracks[spec.track];
+      const pat0 = tr0 && tr0.patterns && tr0.patterns[spec.pat];
+      if (!pat0 || !Array.isArray(pat0.notes)) return;
+
+      const movingIdxs = sel.filter(i => i >= 0 && i < pat0.notes.length && pat0.notes[i]);
+      if (!movingIdxs.length) return;
+      const startNotes = movingIdxs.map(i => ({ idx: i, s: pat0.notes[i].s | 0, n: pat0.notes[i].n | 0 }));
+      const stepW = spec.step_w || 34;
+      const rowH = spec.row_h || (spec.is_drums ? 36 : 22);
+      const minPitch = spec.is_drums ? 0 : 36;
+      const maxPitch = spec.is_drums ? 7 : 84;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+      let curDS = 0;
+      let curDP = 0;
+      let lastAudPitch = spec.pitch0;
+
+      const noteEls = movingIdxs.map(i => document.querySelector('.ne-note[data-note-idx="' + i + '"]')).filter(Boolean);
+
+      const onMove = mv => {
+        const dx = mv.clientX - startX;
+        const dy = mv.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) < 4) return;
+        moved = true;
+        let dStep = Math.round(dx / stepW);
+        let dRow = Math.round(dy / rowH);
+        let dPitch = spec.is_drums ? dRow : -dRow;
+        for (const sn of startNotes) {
+          dStep = clamp(dStep, -sn.s, Math.max(0, (spec.steps || 16) - 1 - sn.s));
+          dPitch = clamp(dPitch, minPitch - sn.n, maxPitch - sn.n);
+        }
+        curDS = dStep;
+        curDP = dPitch;
+        const drawDR = spec.is_drums ? dPitch : -dPitch;
+        noteEls.forEach(ne => {
+          ne.classList.add('dragging');
+          ne.style.transform = 'translate(' + (dStep * stepW) + 'px,' + (drawDR * rowH) + 'px)';
+        });
+        const newAud = spec.pitch0 + dPitch;
+        if (newAud !== lastAudPitch) {
+          lastAudPitch = newAud;
+          previewNote(spec.track, newAud, 160);
+        }
+      };
+
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        noteEls.forEach(ne => {
+          ne.classList.remove('dragging');
+          ne.style.transform = '';
+        });
+        if (moved && (curDS !== 0 || curDP !== 0)) {
+          const ops = E.setNotes(song(), spec.track, spec.pat, movingIdxs, nt => ({
+            s: clamp((nt.s | 0) + curDS, 0, Math.max(0, (spec.steps || 16) - 1)),
+            n: clamp((nt.n | 0) + curDP, minPitch, maxPitch),
+          }));
+          if (ops.length) {
+            Doc.dispatch(ops, { label: 'MOVE NOTES' });
+            if (M.flush) M.flush();
+          }
+          ed.sel = movingIdxs.slice();
+        }
+        scheduleRender();
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      return;
+    }
+
+    if (spec.kind === 'ne_grid') {
+      if (e.button !== 0) return;
+      if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-note, .ne-sub-tag')) return;
+      const ed = ui.editor;
+      if (!ed) return;
+      e.preventDefault();
+      const keyW = 78;
+      const headH = 24;
+      const stepW = spec.step_w || 34;
+      const rowH = spec.row_h || (spec.is_drums ? 36 : 22);
+      const numRows = spec.is_drums ? 8 : (84 - 36 + 1);
+      const steps = spec.steps || 16;
+      const tool = spec.tool || ed.tool || 'draw';
+      const rect = el.getBoundingClientRect();
+
+      const coordsAt = (cx, cy) => {
+        const sIdx = clamp(Math.floor((cx - rect.left - keyW) / stepW), 0, Math.max(0, steps - 1));
+        const rIdx = clamp(Math.floor((cy - rect.top - headH) / rowH), 0, numRows - 1);
+        const pitch = spec.is_drums ? rIdx : (84 - rIdx);
+        return { sIdx, rIdx, pitch };
+      };
+      const startPt = coordsAt(e.clientX, e.clientY);
+      if (e.clientX - rect.left < keyW || e.clientY - rect.top < headH) return;
+
+      const ensurePatForEdit = () => {
+        if (ed.pat >= 0) return ed.pat;
+        const s0 = song();
+        const tr0 = s0.tracks[ed.track];
+        if (!tr0 || tr0.patterns.length >= E.PATTERNS_MAX) return -1;
+        const newPat = { name: E.nextPatternName(tr0), len: ed.draft_len || 16, notes: [], mangles: [], lanes: [] };
+        const newIdx = tr0.patterns.length;
+        const addOp = O.insert(['tracks', ed.track, 'patterns'], newIdx, newPat);
+        const s1 = O.applyAll(s0, [addOp]);
+        const ops = [addOp].concat(E.setCell(s1, ed.sec, ed.track, newIdx, false));
+        if (Doc.dispatch(ops, { label: 'NEW PATTERN' })) {
+          ed.pat = newIdx;
+          return newIdx;
+        }
+        return -1;
+      };
+
+      if (tool === 'draw') {
+        const pIdx = ensurePatForEdit();
+        if (pIdx < 0) return;
+        const defDur = spec.is_drums ? 1 : (spec.def_dur || 2);
+        const sNow = song();
+        const patNow = sNow.tracks[ed.track].patterns[pIdx];
+        const newNote = { s: startPt.sIdx, n: startPt.pitch, l: defDur, v: 100 };
+        const existingHit = patNow.notes.findIndex(n => n.n === startPt.pitch && startPt.sIdx >= n.s && startPt.sIdx < n.s + (n.l || 1));
+        if (existingHit >= 0 && !spec.is_drums) {
+          ed.sel = [existingHit];
+          scheduleRender();
+          return;
+        }
+        const newNoteIdx = patNow.notes.length;
+        const painted = new Set([startPt.sIdx + ':' + startPt.pitch]);
+        let curDur = defDur;
+        if (existingHit < 0) {
+          Doc.dispatch(E.addNotes(sNow, ed.track, pIdx, [newNote]), { label: 'ADD NOTE' });
+          ed.sel = [newNoteIdx];
+          previewNote(ed.track, startPt.pitch, 200);
+        }
+        const rubber = document.getElementById('ne-rubber');
+        const onMove = mv => {
+          const pt = coordsAt(mv.clientX, mv.clientY);
+          if (spec.is_drums) {
+            const k = pt.sIdx + ':' + pt.pitch;
+            if (painted.has(k)) return;
+            painted.add(k);
+            const ps = song().tracks[ed.track].patterns[pIdx];
+            if (!ps.notes.some(n => n.n === pt.pitch && n.s === pt.sIdx)) {
+              dispatchQuiet(E.addNotes(song(), ed.track, pIdx, [{ s: pt.sIdx, n: pt.pitch, l: 1, v: 100 }]), { label: 'DRAW DRUM' });
+              previewNote(ed.track, pt.pitch, 120);
+            }
+          } else {
+            const nextDur = clamp(pt.sIdx - startPt.sIdx + 1, 1, steps - startPt.sIdx);
+            if (nextDur !== curDur) {
+              curDur = nextDur;
+              if (rubber) {
+                rubber.className = 'ne-rubber on draw';
+                rubber.style.left = (keyW + startPt.sIdx * stepW + 1) + 'px';
+                rubber.style.top = (headH + startPt.rIdx * rowH + 2) + 'px';
+                rubber.style.width = (curDur * stepW - 2) + 'px';
+                rubber.style.height = (rowH - 4) + 'px';
+              }
+            }
+          }
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          if (rubber) rubber.className = 'ne-rubber';
+          if (!spec.is_drums && curDur !== defDur && existingHit < 0) {
+            const ps = song().tracks[ed.track].patterns[pIdx];
+            if (ps && ps.notes[newNoteIdx]) {
+              Doc.dispatch(E.setNote(song(), ed.track, pIdx, newNoteIdx, { l: curDur }), { label: 'RESIZE NOTE' });
+            }
+          }
+          if (M.flush) M.flush();
+          scheduleRender();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        return;
+      }
+
+      if (tool === 'select' || tool === 'sub') {
+        const rubber = document.getElementById('ne-rubber');
+        let dragged = false;
+        let lastRect = { s: startPt.sIdx, len: 1, r0: startPt.rIdx, r1: startPt.rIdx, lo: startPt.pitch, hi: startPt.pitch };
+        const updateBox = (mv) => {
+          const pt = coordsAt(mv.clientX, mv.clientY);
+          const sMin = Math.min(startPt.sIdx, pt.sIdx);
+          const sMax = Math.max(startPt.sIdx, pt.sIdx);
+          const rMin = Math.min(startPt.rIdx, pt.rIdx);
+          const rMax = Math.max(startPt.rIdx, pt.rIdx);
+          const lo = spec.is_drums ? rMin : (84 - rMax);
+          const hi = spec.is_drums ? rMax : (84 - rMin);
+          lastRect = { s: sMin, len: sMax - sMin + 1, r0: rMin, r1: rMax, lo, hi };
+          if (rubber) {
+            let cls = 'ne-rubber on ' + (tool === 'sub' ? 'sub' : 'sel');
+            if (tool === 'sub' && ed.pat >= 0) {
+              const patChk = song().tracks[ed.track].patterns[ed.pat];
+              if (patChk && E.subFits && !E.subFits(patChk, lastRect)) cls += ' invalid';
+            }
+            rubber.className = cls;
+            rubber.style.left = (keyW + sMin * stepW) + 'px';
+            rubber.style.top = (headH + rMin * rowH) + 'px';
+            rubber.style.width = ((sMax - sMin + 1) * stepW) + 'px';
+            rubber.style.height = ((rMax - rMin + 1) * rowH) + 'px';
+          }
+        };
+        const onMove = mv => {
+          if (!dragged && Math.hypot(mv.clientX - e.clientX, mv.clientY - e.clientY) < 4) return;
+          dragged = true;
+          updateBox(mv);
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          if (rubber) rubber.className = 'ne-rubber';
+          if (tool === 'select') {
+            if (!dragged || ed.pat < 0) {
+              ed.sel = [];
+            } else {
+              const pat = song().tracks[ed.track].patterns[ed.pat];
+              const picked = [];
+              (pat.notes || []).forEach((nt, ni) => {
+                const ns = nt.s | 0;
+                const ne = ns + (nt.l || 1);
+                if (ne > lastRect.s && ns < lastRect.s + lastRect.len && nt.n >= lastRect.lo && nt.n <= lastRect.hi) {
+                  picked.push(ni);
+                }
+              });
+              ed.sel = picked;
+            }
+            scheduleRender();
+            return;
+          }
+          // SUB tool
+          if (!dragged) {
+            if (ed.pat >= 0) {
+              const pat = song().tracks[ed.track].patterns[ed.pat];
+              const hitSub = (pat.subs || []).findIndex(u =>
+                startPt.sIdx >= u.s && startPt.sIdx < u.s + u.len && startPt.pitch >= u.lo && startPt.pitch <= u.hi
+              );
+              if (hitSub >= 0) ed.sel_sub = hitSub;
+            }
+            scheduleRender();
+            return;
+          }
+          const pIdx = ensurePatForEdit();
+          if (pIdx < 0) return;
+          const sNow = song();
+          const patNow = sNow.tracks[ed.track].patterns[pIdx];
+          const subRect = { s: lastRect.s, len: lastRect.len, lo: lastRect.lo, hi: lastRect.hi };
+          if (E.subFits && E.subFits(patNow, subRect)) {
+            const ops = E.addSub(sNow, ed.track, pIdx, subRect);
+            if (ops.length && Doc.dispatch(ops, { label: 'ADD SUB' })) {
+              ed.sel_sub = (patNow.subs ? patNow.subs.length : 0);
+            }
+          }
+          scheduleRender();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        return;
+      }
+    }
+
     if (spec.kind === 'inline_ops_lane') {
       e.preventDefault();
       e.stopPropagation();
@@ -2419,21 +3828,27 @@ function attachDrag(el, spec) {
       const st = getOrCreateTfState(s, spec.sec, spec.track);
       const lane = (SPL.meta.lanes || []).find(l => l.op === spec.op);
       if (!lane) return;
+      const layerKey = spec.key || lane.op;
+      const div = clampGridDiv((st.grids && st.grids[layerKey]) || 1);
+      const totalCells = Math.max(1, Math.ceil(st.nBars * div));
+      const noteTs = noteOnsetsForSection(st.baseNotes, st.baseLen, st.nBars);
       const now = Date.now();
-      const tapKey = spec.track + ':' + spec.sec + ':' + lane.op;
+      const tapKey = spec.track + ':' + spec.sec + ':' + layerKey;
       if (lastLaneTap.op === tapKey && now - lastLaneTap.time < 320) {
         lastLaneTap = { op: '', time: 0 };
-        st.lanes[lane.op] = Array(st.nBars).fill(lane.ident);
+        st.lanes[layerKey] = Array(totalCells).fill(lane.ident);
         commitTransforms(spec.sec, spec.track, st, null, 'CLEAR ' + lane.name.toUpperCase()).then(() => {
           if (M.flush) M.flush();
+          saveUiStateSync();
           scheduleRender();
         });
         return;
       }
       lastLaneTap = { op: tapKey, time: now };
-      const dragId = 'iops:' + spec.track + ':' + spec.sec + ':' + lane.op + ':' + now;
+      const dragId = 'iops:' + spec.track + ':' + spec.sec + ':' + layerKey + ':' + now;
       const locked = new Set(st.locked || []);
-      const cyc = st.cycle[lane.op] || 0;
+      const cyc = st.cycle[layerKey] || 0;
+      const cycCells = Math.max(0, Math.round(cyc * div));
       let last = null;
       let dragTick = 0;
 
@@ -2450,7 +3865,7 @@ function attachDrag(el, spec) {
         const svgTree = await SPL.call('ui_clip_notes_svg', {
           name: patNow.name || 'A',
           len: patNow.len || 16,
-          notes: (patNow.notes || []).map(n => ({ s: n.s, n: n.n, l: n.l || 1 })),
+          notes: (patNow.notes || []).map(n => ({ s: n.s, n: n.n, l: n.l || 1, v: n.v != null ? n.v : 100, o: n.o || 0, r: n.r || 1 })),
         }, trNow.mode === 3, bars, col);
         const cell = document.querySelector('.track-cell[data-sec="' + spec.sec + '"][data-track="' + spec.track + '"] .clip-box');
         if (cell && svgTree) {
@@ -2463,8 +3878,8 @@ function attachDrag(el, spec) {
       const paintAt = async ev => {
         const tickId = ++dragTick;
         const r = el.getBoundingClientRect();
-        const k = clamp(Math.floor(((ev.clientX - r.left) / Math.max(1, r.width)) * st.nBars), 0, st.nBars - 1);
-        const f = clamp(1 - ((ev.clientY - r.top) / Math.max(1, r.height) - 0.06) / 0.88, 0, 1);
+        const k = clamp(Math.floor(((ev.clientX - r.left) / Math.max(1, r.width)) * totalCells), 0, totalCells - 1);
+        const f = clamp(1 - ((ev.clientY - r.top) / Math.max(1, r.height) - 0.10) / 0.76, 0, 1);
         const targets = [];
         if (last && last.k !== k) {
           const dir = k > last.k ? 1 : -1;
@@ -2473,25 +3888,41 @@ function attachDrag(el, spec) {
           }
         } else targets.push([k, f]);
         last = { k, f };
-        for (const [barK, fracVal] of targets) {
+        for (const [cellK, fracVal] of targets) {
           const v = await SPL.laneF2V(lane, fracVal);
-          for (let j = 0; j < st.nBars; ++j) {
-            if (locked.has(j)) continue;
-            if (cyc ? (j % cyc !== barK % cyc) : j !== barK) continue;
-            st.lanes[lane.op][j] = v;
+          for (let j = 0; j < totalCells; ++j) {
+            if (locked.has(Math.floor(j / Math.max(0.25, div)))) continue;
+            if (cycCells ? (j % cycCells !== cellK % cycCells) : j !== cellK) continue;
+            st.lanes[layerKey][j] = v;
           }
         }
         if (tickId !== dragTick) return;
         await commitTransforms(spec.sec, spec.track, st, dragId, 'DRAW ' + lane.name.toUpperCase());
         if (M.flush) M.flush();
         if (tickId !== dragTick) return;
-        const rendered = await SPL.renderLaneSvg(lane, st.nBars, cyc, st.locked, st.lanes[lane.op]);
+        const rendered = await SPL.renderLaneSvg(lane, st.nBars, cyc, st.locked, st.lanes[layerKey], div, noteTs);
         if (tickId !== dragTick) return;
         el.innerHTML = '';
         el.appendChild(mountNode(rendered.svg, true));
+        if (Array.isArray(rendered.labels) && rendered.labels.length) {
+          const segW = Math.max(1, r.width);
+          const wrap = document.createElement('div');
+          wrap.className = 'op-cell-labels';
+          for (const lb of rendered.labels) {
+            if ((lb.width / 100) * segW < 26) continue;
+            const sp = document.createElement('span');
+            sp.className = 'op-cell-lbl';
+            sp.style.left = lb.left.toFixed(1) + '%';
+            sp.style.width = lb.width.toFixed(1) + '%';
+            sp.style.top = lb.top.toFixed(1) + '%';
+            sp.textContent = lb.text;
+            wrap.appendChild(sp);
+          }
+          el.appendChild(wrap);
+        }
         const rowEl = el.closest('.row-op-lane');
-        const valEl = rowEl && rowEl.querySelector('.op-lane-sum');
-        if (valEl) valEl.textContent = rendered.summary;
+        const valEl = rowEl && rowEl.querySelector('.op-lane-readout, .op-lane-sum');
+        if (valEl) valEl.textContent = gridDesc(div) + ' · ' + (rendered.summary || lane.sub || 'drag cells');
         await updateClipPreviewLive();
       };
 
@@ -2500,6 +3931,7 @@ function attachDrag(el, spec) {
       const onUp = () => {
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
+        saveUiStateSync();
         scheduleRender();
       };
       window.addEventListener('mousemove', onMove);
@@ -2793,9 +4225,12 @@ async function dispatchAction(act, ev, el) {
       const isDrums = !!(tr && tr.mode === 3);
       const opsSt = getTrackOpsState(s, act.track);
       const allL = (SPL.meta.lanes || []).filter(l => !(isDrums && l.pitch));
-      const next = allL.find(l => !opsSt.active_lanes.includes(l.op)) || allL[0];
-      if (next && !opsSt.active_lanes.includes(next.op)) {
-        opsSt.active_lanes.push(next.op);
+      const existingOps = new Set(opsSt.active_layers.map(ly => ly.op));
+      const next = allL.find(l => !existingOps.has(l.op)) || allL[0];
+      if (next) {
+        const key = uniqueLayerKey(opsSt.active_layers, next.op);
+        opsSt.active_layers.push({ key, op: next.op, voice: isDrums ? (opsSt.comb_voice != null ? opsSt.comb_voice : -1) : -1 });
+        saveUiStateSync();
         scheduleRender();
       }
       return;
@@ -2803,45 +4238,117 @@ async function dispatchAction(act, ev, el) {
     case 'iops_add_lane_sel': {
       const val = String(el.value || '');
       if (!val) return;
+      const tr = s.tracks[act.track];
+      const isDrums = !!(tr && tr.mode === 3);
       const opsSt = getTrackOpsState(s, act.track);
-      if (!opsSt.active_lanes.includes(val)) {
-        opsSt.active_lanes.push(val);
-        scheduleRender();
-      }
+      const key = uniqueLayerKey(opsSt.active_layers, val);
+      opsSt.active_layers.push({ key, op: val, voice: isDrums ? (opsSt.comb_voice != null ? opsSt.comb_voice : -1) : -1 });
+      saveUiStateSync();
+      scheduleRender();
       return;
     }
     case 'iops_change_lane': {
       const val = String(el.value || '');
       if (!val) return;
       const opsSt = getTrackOpsState(s, act.track);
-      if (act.idx >= 0 && act.idx < opsSt.active_lanes.length) {
-        opsSt.active_lanes[act.idx] = val;
+      if (act.idx >= 0 && act.idx < opsSt.active_layers.length) {
+        const old = opsSt.active_layers[act.idx];
+        const nextKey = uniqueLayerKey(opsSt.active_layers.filter((_, i) => i !== act.idx), val);
+        opsSt.active_layers[act.idx] = { key: nextKey, op: val, voice: old.voice != null ? old.voice : -1 };
+        saveUiStateSync();
         scheduleRender();
       }
       return;
     }
     case 'iops_remove_lane': {
       const opsSt = getTrackOpsState(s, act.track);
-      if (act.idx >= 0 && act.idx < opsSt.active_lanes.length) {
-        opsSt.active_lanes.splice(act.idx, 1);
-        if (!opsSt.active_lanes.length) {
+      if (act.idx >= 0 && act.idx < opsSt.active_layers.length) {
+        const removed = opsSt.active_layers.splice(act.idx, 1)[0];
+        if (!opsSt.active_layers.length) {
           if (ui.tab !== 'arrange') ui.row_views[String(act.track)] = 'arrange';
           else delete ui.row_views[String(act.track)];
         }
+        const tr = s.tracks[act.track];
+        for (let k = 0; k < (s.sections || []).length; ++k) {
+          const sc = E.sceneOf(s, k);
+          const pIdx = sc && sc.pats ? sc.pats[act.track] : -1;
+          if (pIdx == null || pIdx < 0 || !tr || !tr.patterns[pIdx]) continue;
+          const st = getOrCreateTfState(s, k, act.track);
+          if (removed && st.lanes[removed.key]) delete st.lanes[removed.key];
+          await commitTransforms(k, act.track, st, null, 'REMOVE OP LANE');
+        }
+        if (M.flush) M.flush();
+        saveUiStateSync();
         scheduleRender();
       }
+      return;
+    }
+    case 'iops_set_voice': {
+      const nextVoice = Math.round(Number(el.value));
+      const opsSt = getTrackOpsState(s, act.track);
+      if (act.idx >= 0 && act.idx < opsSt.active_layers.length) {
+        opsSt.active_layers[act.idx].voice = Number.isFinite(nextVoice) ? nextVoice : -1;
+        const tr = s.tracks[act.track];
+        for (let k = 0; k < (s.sections || []).length; ++k) {
+          const sc = E.sceneOf(s, k);
+          const pIdx = sc && sc.pats ? sc.pats[act.track] : -1;
+          if (pIdx == null || pIdx < 0 || !tr || !tr.patterns[pIdx]) continue;
+          const st = getOrCreateTfState(s, k, act.track);
+          await commitTransforms(k, act.track, st, null, 'DRUM VOICE SCOPE');
+        }
+        if (M.flush) M.flush();
+        saveUiStateSync();
+        scheduleRender();
+      }
+      return;
+    }
+    case 'iops_set_comb_voice': {
+      const nextVoice = Math.round(Number(el.value));
+      const opsSt = getTrackOpsState(s, act.track);
+      opsSt.comb_voice = Number.isFinite(nextVoice) ? nextVoice : -1;
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'iops_set_grid': {
+      const newDiv = clampGridDiv(el.value);
+      const lane = (SPL.meta.lanes || []).find(l => l.op === act.op);
+      const layerKey = act.key || act.op;
+      if (!lane) return;
+      const tr = s.tracks[act.track];
+      for (let k = 0; k < (s.sections || []).length; ++k) {
+        const sc = E.sceneOf(s, k);
+        const pIdx = sc && sc.pats ? sc.pats[act.track] : -1;
+        if (pIdx == null || pIdx < 0 || !tr || !tr.patterns[pIdx]) continue;
+        const st = getOrCreateTfState(s, k, act.track);
+        const oldDiv = clampGridDiv((st.grids && st.grids[layerKey]) || 1);
+        st.grids[layerKey] = newDiv;
+        st.lanes[layerKey] = resampleLaneCurve(st.lanes[layerKey], oldDiv, newDiv, st.nBars, lane.ident);
+        const anyActive = st.lanes[layerKey].some(v => Math.abs(v - lane.ident) > 1e-6);
+        if (anyActive) {
+          await commitTransforms(k, act.track, st, null, 'OP GRID ' + gridDesc(newDiv));
+        }
+      }
+      if (M.flush) M.flush();
+      saveUiStateSync();
+      scheduleRender();
       return;
     }
     case 'iops_apply_op_sel': {
       if (el.value === '') return;
       const tr = s.tracks[act.track];
-      const list = flatDeckOps(!!(tr && tr.mode === 3));
+      const isDrums = !!(tr && tr.mode === 3);
+      const list = flatDeckOps(isDrums);
       const chosen = list[Number(el.value)];
       if (!chosen || !s.sections[act.sec] || !tr) return;
+      const opsSt = getTrackOpsState(s, act.track);
       const st = getOrCreateTfState(s, act.sec, act.track);
-      st.ops = (st.ops || []).concat([{ op: chosen.op, val: chosen.val }]);
+      const spec = Object.assign({ op: chosen.op }, chosen.args || {});
+      if (isDrums && opsSt.comb_voice != null && opsSt.comb_voice >= 0) spec.voice = opsSt.comb_voice;
+      st.ops = (st.ops || []).concat([spec]);
       await commitTransforms(act.sec, act.track, st, null, 'ADD OP ' + String(chosen.op || '').toUpperCase());
       if (M.flush) M.flush();
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -2866,9 +4373,11 @@ async function dispatchAction(act, ev, el) {
     case 'iops_apply_op': {
       if (!s.sections[act.sec] || !s.tracks[act.track]) return;
       const st = getOrCreateTfState(s, act.sec, act.track);
-      st.ops = (st.ops || []).concat([{ op: act.op, val: act.val }]);
+      const spec = Object.assign({ op: act.op }, act.args || (act.val != null ? { v: act.val } : {}));
+      st.ops = (st.ops || []).concat([spec]);
       await commitTransforms(act.sec, act.track, st, null, 'ADD OP ' + String(act.op || '').toUpperCase());
       if (M.flush) M.flush();
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -2879,6 +4388,7 @@ async function dispatchAction(act, ev, el) {
         st.ops.splice(act.idx, 1);
         await commitTransforms(act.sec, act.track, st, null, 'REMOVE OP');
         if (M.flush) M.flush();
+        saveUiStateSync();
         scheduleRender();
       }
       return;
@@ -2886,15 +4396,20 @@ async function dispatchAction(act, ev, el) {
     case 'iops_cycle': {
       if (!s.sections[act.sec] || !s.tracks[act.track]) return;
       const st = getOrCreateTfState(s, act.sec, act.track);
-      const cur = st.cycle[act.op] || 0;
+      const layerKey = act.key || act.op;
+      const cur = st.cycle[layerKey] || 0;
       const nextCyc = cur === 0 ? 1 : (cur === 1 ? 2 : (cur === 2 ? 4 : 0));
-      st.cycle[act.op] = nextCyc;
-      if (nextCyc > 0 && Array.isArray(st.lanes[act.op])) {
-        const arr = st.lanes[act.op];
-        for (let j = nextCyc; j < st.nBars; ++j) arr[j] = arr[j % nextCyc];
+      st.cycle[layerKey] = nextCyc;
+      const div = clampGridDiv((st.grids && st.grids[layerKey]) || 1);
+      const cycCells = Math.max(0, Math.round(nextCyc * div));
+      const totalCells = Math.max(1, Math.ceil(st.nBars * div));
+      if (cycCells > 0 && Array.isArray(st.lanes[layerKey])) {
+        const arr = st.lanes[layerKey];
+        for (let j = cycCells; j < totalCells; ++j) arr[j] = arr[j % cycCells];
       }
       await commitTransforms(act.sec, act.track, st, null, 'CYCLE LANE');
       if (M.flush) M.flush();
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -2904,6 +4419,7 @@ async function dispatchAction(act, ev, el) {
       st.fitOn = !st.fitOn;
       await commitTransforms(act.sec, act.track, st, null, 'FIT SCALE');
       if (M.flush) M.flush();
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -2914,13 +4430,10 @@ async function dispatchAction(act, ev, el) {
       const pool = (tr.mode === 3 ? SPL.meta.surpriseDrums : SPL.meta.surpriseMelodic) || [];
       if (pool.length) {
         const pick = pool[Math.floor(Math.random() * pool.length)];
-        (SPL.meta.lanes || []).forEach(l => {
-          const src = pick.lanes && pick.lanes[l.op];
-          st.lanes[l.op] = Array.from({ length: st.nBars }, (_, i) => (src && src.length ? src[i % src.length] : l.ident));
-        });
-        st.ops = Array.isArray(pick.ops) ? clone(pick.ops) : [];
+        st.ops = Array.isArray(pick) ? clone(pick) : (Array.isArray(pick.ops) ? clone(pick.ops) : []);
         await commitTransforms(act.sec, act.track, st, null, 'SURPRISE OPS');
         if (M.flush) M.flush();
+        saveUiStateSync();
         scheduleRender();
       }
       return;
@@ -2928,11 +4441,21 @@ async function dispatchAction(act, ev, el) {
     case 'iops_clear': {
       if (!s.sections[act.sec] || !s.tracks[act.track]) return;
       const st = getOrCreateTfState(s, act.sec, act.track);
-      (SPL.meta.lanes || []).forEach(l => { st.lanes[l.op] = Array(st.nBars).fill(l.ident); });
+      (SPL.meta.lanes || []).forEach(l => {
+        const div = clampGridDiv((st.grids && st.grids[l.op]) || 1);
+        st.lanes[l.op] = Array(Math.max(1, Math.ceil(st.nBars * div))).fill(l.ident);
+      });
+      for (const ly of (st.layers || [])) {
+        const lDef = (SPL.meta.lanes || []).find(l => l.op === ly.op);
+        if (!lDef) continue;
+        const div = clampGridDiv((st.grids && st.grids[ly.key]) || 1);
+        st.lanes[ly.key] = Array(Math.max(1, Math.ceil(st.nBars * div))).fill(lDef.ident);
+      }
       st.ops = [];
       st.cycle = {};
       await commitTransforms(act.sec, act.track, st, null, 'CLEAR OPS');
       if (M.flush) M.flush();
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -3104,6 +4627,15 @@ async function dispatchAction(act, ev, el) {
       Doc.dispatch([O.set(['automation'], cur)], { label: 'AUTOMATION PARAM' });
       return;
     }
+    case 'set_auto_pad': {
+      const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
+      const ln = cur.find(l => l && l.id === act.lane_id);
+      if (!ln) return;
+      const padVal = Math.round(Number(el.value));
+      ln.target = Object.assign({}, ln.target || { track: 0 }, { pad: Number.isFinite(padVal) ? padVal : -1 });
+      Doc.dispatch([O.set(['automation'], cur)], { label: 'DRUM VOICE SCOPE' });
+      return;
+    }
     case 'toggle_auto_lane': {
       const cur = Array.isArray(s.automation) ? clone(s.automation) : [];
       const ln = cur.find(l => l && l.id === act.lane_id);
@@ -3162,6 +4694,7 @@ async function dispatchAction(act, ev, el) {
           const parsed = JSON.parse(txt);
           if (!parsed || !Array.isArray(parsed.tracks) || !parsed.tracks.length) return;
           const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(parsed) : parsed;
+          await portSongToNeural9(clean);
           stopPlayback();
           for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
           Doc.load(clean, { undoable: true, label: 'LOAD SONG' });
@@ -3309,6 +4842,276 @@ async function dispatchAction(act, ev, el) {
       ui.editor = null;
       if (ui.guide && ui.guide.suspended) await resumeGuideFromSubEditor();
       else scheduleRender();
+      return;
+    }
+    case 'ne_apply_pattern': {
+      if (!ui.editor) return;
+      const val = String(el.value);
+      if (val === '__new__') {
+        ui.editor.pat = -1;
+        ui.editor.sel = [];
+        ui.editor.sel_sub = 0;
+        scheduleRender();
+        return;
+      }
+      if (val === '__clear_slot__') {
+        const ops = E.setCell(s, ui.editor.sec, ui.editor.track, -1, false);
+        if (ops.length) Doc.dispatch(ops, { label: 'CLEAR SLOT' });
+        ui.editor.pat = -1;
+        ui.editor.sel = [];
+        ui.editor.sel_sub = 0;
+        scheduleRender();
+        return;
+      }
+      const pi = Number(val);
+      if (Number.isFinite(pi) && pi >= 0) {
+        const ops = E.setCell(s, ui.editor.sec, ui.editor.track, pi, false);
+        if (ops.length) Doc.dispatch(ops, { label: 'SET PATTERN' });
+        ui.editor.pat = pi;
+        ui.editor.sel = [];
+        ui.editor.sel_sub = 0;
+        ui.editor.just_opened = true;
+        scheduleRender();
+      }
+      return;
+    }
+    case 'ne_dup_pattern': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.copyCell(s, ui.editor.sec, ui.editor.track);
+      if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE PATTERN' })) {
+        const sc2 = E.sceneOf(song(), ui.editor.sec);
+        ui.editor.pat = sc2 ? sc2.pats[ui.editor.track] : ui.editor.pat;
+        ui.editor.sel = [];
+        scheduleRender();
+      }
+      return;
+    }
+    case 'ne_set_tool': {
+      if (ui.editor) {
+        ui.editor.tool = act.tool || 'draw';
+        scheduleRender();
+      }
+      return;
+    }
+    case 'ne_del_note_idx': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const idx = Number(act.idx);
+      const ops = E.removeNotes(s, ui.editor.track, ui.editor.pat, [idx]);
+      if (ops.length) Doc.dispatch(ops, { label: 'REMOVE NOTE' });
+      ui.editor.sel = (ui.editor.sel || []).filter(i => i !== idx).map(i => (i > idx ? i - 1 : i));
+      scheduleRender();
+      return;
+    }
+    case 'ne_del_selected': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const sel = (ui.editor.sel || []).slice();
+      if (!sel.length) return;
+      const ops = E.removeNotes(s, ui.editor.track, ui.editor.pat, sel);
+      if (ops.length) Doc.dispatch(ops, { label: 'DELETE NOTES' });
+      ui.editor.sel = [];
+      scheduleRender();
+      return;
+    }
+    case 'ne_transpose': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes.length) return;
+      const isDrums = tr.mode === 3;
+      const minP = isDrums ? 0 : 24;
+      const maxP = isDrums ? 7 : 108;
+      const target = (ui.editor.sel && ui.editor.sel.length)
+        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
+        : pat.notes.map((_, i) => i);
+      const semi = Number(act.semi || 0);
+      const ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+        n: clamp((nt.n | 0) + semi, minP, maxP),
+      }));
+      if (ops.length) Doc.dispatch(ops, { label: 'TRANSPOSE NOTES' });
+      return;
+    }
+    case 'ne_nudge': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes.length) return;
+      const steps = Math.max(16, pat.len || 16);
+      const target = (ui.editor.sel && ui.editor.sel.length)
+        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
+        : pat.notes.map((_, i) => i);
+      const delta = Number(act.delta || 0);
+      const ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+        s: mod((nt.s | 0) + delta, steps),
+      }));
+      if (ops.length) Doc.dispatch(ops, { label: 'NUDGE NOTES' });
+      return;
+    }
+    case 'ne_split': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes.length) return;
+      const target = (ui.editor.sel && ui.editor.sel.length)
+        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
+        : pat.notes.map((_, i) => i);
+      const ops = E.splitNotes(s, ui.editor.track, ui.editor.pat, target, 2);
+      if (ops.length) Doc.dispatch(ops, { label: 'SPLIT NOTES' });
+      return;
+    }
+    case 'ne_join': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes.length) return;
+      const target = (ui.editor.sel && ui.editor.sel.length)
+        ? ui.editor.sel.filter(i => i >= 0 && i < pat.notes.length)
+        : pat.notes.map((_, i) => i);
+      const ops = E.joinNotes(s, ui.editor.track, ui.editor.pat, target);
+      if (ops.length) {
+        Doc.dispatch(ops, { label: 'JOIN NOTES' });
+        ui.editor.sel = [];
+      }
+      return;
+    }
+    case 'ne_dup_notes': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes.length) return;
+      const steps = Math.max(16, pat.len || 16);
+      const sel = (ui.editor.sel || []).filter(i => i >= 0 && i < pat.notes.length);
+      if (sel.length) {
+        const minS = Math.min(...sel.map(i => pat.notes[i].s | 0));
+        const maxEnd = Math.max(...sel.map(i => (pat.notes[i].s | 0) + (pat.notes[i].l || 1)));
+        const span = Math.max(1, maxEnd - minS);
+        const shift = (maxEnd + span <= steps) ? span : 1;
+        const copies = sel.map(i => {
+          const c = clone(pat.notes[i]);
+          c.s = clamp((c.s | 0) + shift, 0, Math.max(0, steps - 1));
+          return c;
+        });
+        const baseLen = pat.notes.length;
+        const ops = E.addNotes(s, ui.editor.track, ui.editor.pat, copies);
+        if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE NOTES' })) {
+          ui.editor.sel = copies.map((_, k) => baseLen + k);
+        }
+      } else if (steps <= 32) {
+        const newLen = steps * 2;
+        const copies = pat.notes.map(nt => Object.assign(clone(nt), { s: (nt.s | 0) + steps }));
+        const ops = E.setPatternLength(s, ui.editor.track, ui.editor.pat, newLen)
+          .concat(E.addNotes(O.applyAll(s, E.setPatternLength(s, ui.editor.track, ui.editor.pat, newLen)), ui.editor.track, ui.editor.pat, copies));
+        if (ops.length) Doc.dispatch(ops, { label: 'DOUBLE PATTERN' });
+      }
+      return;
+    }
+    case 'ne_clear_pattern': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.clearPattern(s, ui.editor.track, ui.editor.pat);
+      if (ops.length) Doc.dispatch(ops, { label: 'CLEAR PATTERN' });
+      ui.editor.sel = [];
+      ui.editor.sel_sub = 0;
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_pick': {
+      if (ui.editor) {
+        ui.editor.sel_sub = Math.max(0, Number(act.sub_idx || 0));
+        scheduleRender();
+      }
+      return;
+    }
+    case 'ne_sub_show': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.showVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx);
+      if (ops.length) Doc.dispatch(ops, { label: 'SHOW SUB VARIANT' });
+      ui.editor.sel = [];
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_add_var': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.addVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, !!act.dup);
+      if (ops.length) Doc.dispatch(ops, { label: act.dup ? 'DUPLICATE SUB VARIANT' : 'ADD SUB VARIANT' });
+      ui.editor.sel = [];
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_del_var': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.removeVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx);
+      if (ops.length) Doc.dispatch(ops, { label: 'DELETE SUB VARIANT' });
+      ui.editor.sel = [];
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_move_var': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.moveVariant(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.from, act.to);
+      if (ops.length) Doc.dispatch(ops, { label: 'REORDER SUB VARIANT' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_rep': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const v = clamp(Math.round(Number(el.value)), 1, 16);
+      const ops = E.setRepeat(s, ui.editor.track, ui.editor.pat, act.sub_idx, act.var_idx, v);
+      if (ops.length) {
+        if (act.quiet) dispatchQuiet(ops, { label: 'SUB REPEATS', merge: 'subrep:' + act.sub_idx + ':' + act.var_idx });
+        else Doc.dispatch(ops, { label: 'SUB REPEATS', merge: 'subrep:' + act.sub_idx + ':' + act.var_idx });
+      }
+      return;
+    }
+    case 'ne_sub_dissolve': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const ops = E.dissolveSub(s, ui.editor.track, ui.editor.pat, act.sub_idx);
+      if (ops.length) Doc.dispatch(ops, { label: 'DISSOLVE SUB' });
+      ui.editor.sel_sub = Math.max(0, (ui.editor.sel_sub || 0) - 1);
+      scheduleRender();
+      return;
+    }
+    case 'ne_sub_from_sel': {
+      if (!ui.editor) return;
+      if (ui.editor.pat < 0) {
+        const tr0 = s.tracks[ui.editor.track];
+        if (!tr0 || tr0.patterns.length >= E.PATTERNS_MAX) return;
+        const newPat = { name: E.nextPatternName(tr0), len: ui.editor.draft_len || 16, notes: [], mangles: [], lanes: [] };
+        const newIdx = tr0.patterns.length;
+        const addOp = O.insert(['tracks', ui.editor.track, 'patterns'], newIdx, newPat);
+        const s1 = O.applyAll(s, [addOp]);
+        if (Doc.dispatch([addOp].concat(E.setCell(s1, ui.editor.sec, ui.editor.track, newIdx, false)), { label: 'NEW PATTERN' })) {
+          ui.editor.pat = newIdx;
+        } else return;
+      }
+      const sNow = song();
+      const tr = sNow.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat) return;
+      const isDrums = tr.mode === 3;
+      const steps = Math.max(16, pat.len || 16);
+      const sel = (ui.editor.sel || []).filter(i => i >= 0 && i < pat.notes.length);
+      let rect;
+      if (sel.length) {
+        const sMin = Math.min(...sel.map(i => pat.notes[i].s | 0));
+        const sMax = Math.max(...sel.map(i => (pat.notes[i].s | 0) + (pat.notes[i].l || 1) - 1));
+        const nMin = Math.min(...sel.map(i => pat.notes[i].n | 0));
+        const nMax = Math.max(...sel.map(i => pat.notes[i].n | 0));
+        rect = { s: sMin, len: clamp(sMax - sMin + 1, 1, steps - sMin), lo: nMin, hi: nMax };
+      } else {
+        const existingSubs = pat.subs || [];
+        let startS = 0;
+        if (existingSubs.length && steps > 16) startS = 16;
+        const lo = isDrums ? 0 : 48;
+        const hi = isDrums ? 7 : 72;
+        rect = { s: startS, len: Math.min(16, steps - startS), lo, hi };
+      }
+      if (E.subFits && E.subFits(pat, rect)) {
+        const ops = E.addSub(sNow, ui.editor.track, ui.editor.pat, rect);
+        if (ops.length && Doc.dispatch(ops, { label: 'ADD SUB' })) {
+          ui.editor.sel_sub = (pat.subs ? pat.subs.length : 0);
+          ui.editor.tool = 'sub';
+        }
+      }
+      scheduleRender();
       return;
     }
     case 'toggle_note': toggleNote(act.step, act.pitch, act.dur || 2); return;
@@ -3471,29 +5274,28 @@ async function dispatchAction(act, ev, el) {
     }
     case 'vox_enable_track':
     case 'snd_load_voice_ml': {
+      // Switch active Neural9 instance into Lyric VOX (coreA=7, coreB=7)
       const tr = s.tracks[act.track];
       if (!tr || tr.mode === 3) return;
-      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'VOX-ML SINGER', algo: 11, filter: 0, ops: [] }));
-      nextPatch.name = 'VOX-ML SINGER';
+      const tSt = getTrackSoundState(act.track != null ? act.track : 0);
+      const opIdx = clamp(tSt.op || 0, 0, 3);
+      const instObj = await SPL.neural9Instrument(7, 7, 52, 52);
+      if (!instObj) return;
+      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'N9 LYRIC VOX', algo: 11, filter: 0, ops: [] }));
+      if (opIdx === 0) nextPatch.name = 'N9 LYRIC VOX';
       nextPatch.algo = 11;
       nextPatch.filter = 0;
       if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-      nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
-        type: 'VOICE',
-        engine: 4, // VOX-ML neural GRU
-        voiceType: 2, // ALTO
-        style: 1, // POP
-        choir: 1,
-        harmony: 0,
-        effort: 62,
-        diction: 72,
-        breath: 14,
-        level: 100,
+      nextPatch.ops[opIdx] = Object.assign({}, nextPatch.ops[opIdx], {
+        type: 'BUILT', inst: instObj, level: 100, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+        pw: 50, fb: 50, pos: 0, posY: 44, posZ: 52, damp: 50, snap: 0, cons: 58, breath: 28,
+        engine: 3, voiceType: 2, style: 1, choir: 1, harmony: 0,
+        effort: 60, diction: 72, singRing: 28, growl: 0, legato: 50, vowel: 0, vibRate: 5.5,
+        env: { a: 8, d: 600, s: 90, r: 350 },
       });
-      for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
       delete voxLyricDrafts[act.track];
-      Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'LOAD VOX-ML SINGER' });
+      Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'LOAD NEURAL9 VOX' });
       previewNote(act.track, 60, 520);
       return;
     }
@@ -3566,42 +5368,545 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'snd_load_universal_ml':
-    case 'snd_uml_set_prog': {
-      const tr = s.tracks[act.track];
+    case 'snd_n9_set_slot': {
+      const tSt = getTrackSoundState(act.track != null ? act.track : 0);
+      tSt.n9_slot = act.slot === 'B' ? 'B' : 'A';
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'kbd_note_down': {
+      if (act.track == null || act.pitch == null) return;
+      const track = act.track;
+      const pitch = act.pitch;
+      try {
+        if (M.noteOn) M.noteOn(track, pitch, 104);
+      } catch (e) {}
+      if (el && el.classList) el.classList.add('held');
+      let released = false;
+      const release = () => {
+        if (released) return;
+        released = true;
+        window.removeEventListener('mouseup', release);
+        window.removeEventListener('touchend', release);
+        window.removeEventListener('touchcancel', release);
+        if (el && el.removeEventListener) el.removeEventListener('mouseleave', release);
+        if (el && el.classList) el.classList.remove('held');
+        try { if (M.noteOff) M.noteOff(track, pitch); } catch (e) {}
+      };
+      window.addEventListener('mouseup', release);
+      window.addEventListener('touchend', release);
+      window.addEventListener('touchcancel', release);
+      if (el && el.addEventListener) el.addEventListener('mouseleave', release);
+      return;
+    }
+    case 'snd_n9_audition_down': {
+      if (act.track == null) return;
+      const track = act.track;
+      const trAud = s.tracks && s.tracks[track];
+      const tStAud = getTrackSoundState(track);
+      const audNote = (trAud && trAud.mode === 3) ? clamp(tStAud.pad || 0, 0, 7) : 60;
+      const startedAt = performance.now();
+      try { if (M.noteOn) M.noteOn(track, audNote, 108); } catch (e) {}
+      if (el && el.classList) el.classList.add('held');
+      let released = false;
+      const doOff = () => {
+        if (el && el.classList) el.classList.remove('held');
+        try { if (M.noteOff) M.noteOff(track, audNote); } catch (e) {}
+      };
+      const release = () => {
+        if (released) return;
+        released = true;
+        window.removeEventListener('mouseup', release);
+        window.removeEventListener('touchend', release);
+        window.removeEventListener('touchcancel', release);
+        const heldMs = performance.now() - startedAt;
+        const minMs = (trAud && trAud.mode === 3) ? 350 : 900;
+        if (heldMs >= minMs) doOff();
+        else setTimeout(doOff, Math.max(0, minMs - heldMs));
+      };
+      window.addEventListener('mouseup', release);
+      window.addEventListener('touchend', release);
+      window.addEventListener('touchcancel', release);
+      return;
+    }
+    case 'snd_n9_audition': {
+      const trAud = s.tracks && s.tracks[act.track];
+      const tStAud = getTrackSoundState(act.track);
+      previewNote(act.track, (trAud && trAud.mode === 3) ? clamp(tStAud.pad || 0, 0, 7) : 60, 700);
+      return;
+    }
+    case 'snd_n9_snap_morph': {
+      const trM = s.tracks && s.tracks[act.track];
+      const tStM = getTrackSoundState(act.track);
+      const isDrM = !!(trM && trM.mode === 3);
+      const padM = isDrM ? clamp(tStM.pad || 0, 0, 7) : 0;
+      const opM = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
+      const v = clamp(Math.round(Number(act.val)), 0, 127);
+      setPatchField(act.track, padM, ['ops', opM, 'pos'], v, 'NEURAL9 MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + opM, false);
+      scheduleRender();
+      previewNote(act.track, isDrM ? padM : 60, 420);
+      return;
+    }
+    case 'snd_n9_select_inst': {
+      const tr = s.tracks && s.tracks[act.track];
       if (!tr || tr.mode === 3) return;
-      const curOp0 = tr.patch && tr.patch.ops && tr.patch.ops[0];
-      const prog = act.do === 'snd_uml_set_prog'
-        ? clamp(Math.round(Number(el.value)), 0, 127)
-        : (curOp0 && curOp0.type === 'BUILT' && curOp0.pos != null ? clamp(Math.round(curOp0.pos), 0, 127) : 0);
-      const instObj = await SPL.universalGmInstrument(prog);
+      const idx = clamp(Math.round(Number(act.idx)), 0, 3);
+      const tSt = getTrackSoundState(act.track);
+      tSt.op = idx;
+      tSt.env = idx;
+      const ops = tr.patch && Array.isArray(tr.patch.ops) ? tr.patch.ops : [];
+      const targetOp = ops[idx];
+      const isActive = !!(targetOp && targetOp.type === 'BUILT' && targetOp.inst && Array.isArray(targetOp.inst.parts)
+        && targetOp.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
+      if (!isActive) {
+        const defaults = [
+          { ca: 0, cb: 0, pa: 128, pb: 128, morph: 0, my: 64, dz: 64, damp: 50, snap: 50, cons: 50, br: 100, lv: 90 },
+          { ca: 4, cb: 4, pa: 98,  pb: 98,  morph: 0, my: 72, dz: 58, damp: 80, snap: 0,  cons: 66, br: 78,  lv: 68 },
+          { ca: 1, cb: 1, pa: 38,  pb: 38,  morph: 0, my: 96, dz: 74, damp: 30, snap: 0,  cons: 46, br: 14,  lv: 72 },
+          { ca: 7, cb: 7, pa: 52,  pb: 52,  morph: 0, my: 16, dz: 48, damp: 80, snap: 0,  cons: 58, br: 68,  lv: 64 },
+        ][idx];
+        const instObj = await SPL.neural9Instrument(defaults.ca, defaults.cb, defaults.pa, defaults.pb);
+        if (!instObj) return;
+        const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+        nextPatch.algo = 11;
+        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
+        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+        nextPatch.ops[idx] = Object.assign({}, nextPatch.ops[idx], {
+          type: 'BUILT', inst: instObj, level: defaults.lv, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+          pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 },
+          pos: defaults.morph, posY: defaults.my, posZ: defaults.dz, damp: defaults.damp, snap: defaults.snap, cons: defaults.cons, breath: defaults.br,
+        });
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        previewNote(act.track, 60, 480);
+      } else {
+        scheduleRender();
+      }
+      return;
+    }
+    case 'snd_n9_toggle_inst': {
+      const tr = s.tracks && s.tracks[act.track];
+      if (!tr || tr.mode === 3) return;
+      const idx = clamp(Math.round(Number(act.idx)), 0, 3);
+      const tSt = getTrackSoundState(act.track);
+      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
+      while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
+      const curOp = nextPatch.ops[idx];
+      const isOn = !!(curOp && curOp.type === 'BUILT');
+      const onCount = nextPatch.ops.slice(0, 4).filter(o => o && o.type === 'BUILT').length;
+      if (isOn && onCount <= 1) return; // keep at least 1 active instance
+      if (isOn) {
+        nextPatch.ops[idx] = Object.assign({}, curOp, { type: 'OFF' });
+        if ((tSt.op || 0) === idx) {
+          const firstOn = nextPatch.ops.slice(0, 4).findIndex(o => o && o.type === 'BUILT');
+          tSt.op = firstOn >= 0 ? firstOn : 0;
+          tSt.env = tSt.op;
+        }
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' OFF' });
+      } else {
+        const instObj = await SPL.neural9Instrument(idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 4 : idx === 2 ? 1 : idx === 3 ? 7 : 0, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128, idx === 1 ? 98 : idx === 2 ? 38 : idx === 3 ? 52 : 128);
+        if (!instObj) return;
+        nextPatch.algo = 11;
+        nextPatch.ops[idx] = Object.assign({}, curOp, {
+          type: 'BUILT', inst: instObj, level: curOp && curOp.level ? curOp.level : 70, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
+          pw: 50, fb: 50, env: { a: 6, d: 650, s: 88, r: 380 }, pos: 0, posY: 64, posZ: 64, damp: 50, snap: 0, cons: 58, breath: 45,
+        });
+        tSt.op = idx;
+        tSt.env = idx;
+        Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'NEURAL9 INST ' + (idx + 1) + ' ON' });
+        previewNote(act.track, 60, 420);
+      }
+      return;
+    }
+    case 'snd_n9_inst_oct': {
+      const val = Number(el.value);
+      setPatchField(act.track, act.pad || 0, ['ops', act.op || 0, 'ratio'], val, 'NEURAL9 OCT', 'n9:oct:' + act.track + ':' + (act.op || 0), false);
+      return;
+    }
+    case 'snd_load_phys_model': {
+      const physList = SPL.meta.physPresets || [];
+      let phys = null;
+      if (act.id) phys = physList.find(p => p && p.id === act.id);
+      else if (act.idx != null) phys = physList[Number(act.idx)];
+      else if (act.kind) phys = physList.find(p => p && p.kind === act.kind && (act.wave == null || p.wave === Number(act.wave)));
+      if (phys) applyPhysModelPreset(act.track, phys);
+      return;
+    }
+    case 'snd_load_universal_ml':
+    case 'snd_uml_set_prog':
+    case 'snd_uml_set_target':
+    case 'snd_n9_set_core_a':
+    case 'snd_n9_set_core_b':
+    case 'snd_n9_click_core':
+    case 'snd_n9_core_voice':
+    case 'snd_n9_swap':
+    case 'snd_n9_pure':
+    case 'snd_n9_recipe': {
+      const tr = s.tracks[act.track];
+      if (!tr) return;
+      const isDrums = tr.mode === 3;
+      const tSt = getTrackSoundState(act.track != null ? act.track : 0);
+      const padIdx = isDrums ? clamp(tSt.pad || 0, 0, 7) : 0;
+      const opIdx = isDrums ? 0 : clamp(tSt.op || 0, 0, 3);
+      const curPatch = isDrums ? (tr.kit && tr.kit[padIdx]) : tr.patch;
+      const curOp0 = curPatch && curPatch.ops && curPatch.ops[opIdx];
+      const curDd = curOp0 && curOp0.type === 'BUILT' && curOp0.inst && Array.isArray(curOp0.inst.parts)
+        ? curOp0.inst.parts.find(pt => pt && pt.kind === 'ddsp')
+        : null;
+      const curDdP = curDd ? (curDd.set || curDd.params || {}) : {};
+      const curA = curDdP.program != null ? clamp(Math.round(curDdP.program), 0, 158) : (isDrums ? 148 : 0);
+      const curB = curDdP.morphTarget != null ? clamp(Math.round(curDdP.morphTarget), 0, 158) : (isDrums ? 148 : 56);
+      const curCA = curDdP.coreA != null ? clamp(Math.round(curDdP.coreA), 0, 8) : 0;
+      const curCB = curDdP.coreB != null ? clamp(Math.round(curDdP.coreB), 0, 8) : curCA;
+      const curMorph = (curDd && curOp0 && curOp0.pos != null) ? clamp(Math.round(curOp0.pos), 0, 127) : 0;
+      const curMY = (curDd && curOp0 && curOp0.posY != null) ? clamp(Math.round(curOp0.posY), 0, 127) : 45;
+      const curDZ = (curDd && curOp0 && curOp0.posZ != null) ? clamp(Math.round(curOp0.posZ), 0, 127) : 64;
+      const curPW = (curDd && curOp0 && curOp0.pw != null) ? clamp(Math.round(curOp0.pw), 0, 100) : 50;
+      const curFB = (curDd && curOp0 && curOp0.fb != null) ? clamp(Math.round(curOp0.fb), 0, 100) : 50;
+      let coreA = curCA, coreB = curCB, progA = curA, progB = curB;
+      let nextMorph = curMorph;
+      let nextMY = curMY, nextDZ = curDZ, nextPW = curPW, nextFB = curFB;
+      let rec = null;
+      let voxPreset = null;
+      if (act.do === 'snd_n9_recipe') {
+        if (el.value === '') return;
+        rec = (SPL.meta.n9Recipes || [])[Number(el.value)] || null;
+        if (!rec) return;
+        if (rec.vt != null) voxPreset = rec;
+        coreA = clamp(Math.round(rec.ca), 0, 8);
+        coreB = clamp(Math.round(rec.cb), 0, 8);
+        progA = clamp(Math.round(rec.pa), 0, 158);
+        progB = clamp(Math.round(rec.pb), 0, 158);
+        nextMorph = clamp(Math.round(rec.morph), 0, 127);
+        nextMY = clamp(Math.round(rec.matter), 0, 127);
+        nextDZ = clamp(Math.round(rec.drive), 0, 127);
+        nextPW = rec.matter_b != null ? clamp(Math.round(rec.matter_b), 0, 100) : clamp(Math.round(rec.matter * 100 / 127), 0, 100);
+        nextFB = rec.drive_b != null ? clamp(Math.round(rec.drive_b), 0, 100) : clamp(Math.round(rec.drive * 100 / 127), 0, 100);
+      } else if (act.do === 'snd_n9_core_voice') {
+        const slot = act.slot === 'B' ? 'B' : 'A';
+        const slotCore = slot === 'B' ? curCB : curCA;
+        const vList = (SPL.meta.n9CoreVoices || [])[slotCore] || [];
+        const v = vList[Number(el.value)];
+        if (!v) return;
+        if (slotCore === 7 && v.vt != null) voxPreset = v;
+        if (slot === 'B') {
+          progB = clamp(Math.round(v.prog != null ? v.prog : curB), 0, 127);
+          nextPW = clamp(Math.round((v.matter != null ? v.matter : 64) * 100 / 127), 0, 100);
+          nextFB = clamp(Math.round((v.drive != null ? v.drive : 64) * 100 / 127), 0, 100);
+          nextMorph = curMorph > 5 ? curMorph : 64;
+        } else {
+          progA = clamp(Math.round(v.prog != null ? v.prog : curA), 0, 127);
+          nextMY = clamp(Math.round(v.matter != null ? v.matter : 64), 0, 127);
+          nextDZ = clamp(Math.round(v.drive != null ? v.drive : 64), 0, 127);
+        }
+      } else if (act.do === 'snd_n9_click_core') {
+        const clickedCore = clamp(Math.round(Number(act.core)), 0, 8);
+        const targetSlot = (act.force_slot === 'B' || (ev && ev.shiftKey))
+          ? 'B'
+          : (tSt.n9_slot === 'B' ? 'B' : 'A');
+        if (targetSlot === 'B') {
+          coreB = clickedCore;
+          if (coreB !== coreA && curMorph <= 5) nextMorph = 64;
+        } else {
+          coreA = clickedCore;
+        }
+      } else if (act.do === 'snd_n9_swap') {
+        coreA = curCB;
+        coreB = curCA;
+        progA = curB;
+        progB = curA;
+        nextMorph = clamp(127 - curMorph, 0, 127);
+        nextMY = clamp(Math.round(curPW * 127 / 100), 0, 127);
+        nextDZ = clamp(Math.round(curFB * 127 / 100), 0, 127);
+        nextPW = clamp(Math.round(curMY * 100 / 127), 0, 100);
+        nextFB = clamp(Math.round(curDZ * 100 / 127), 0, 100);
+      } else if (act.do === 'snd_n9_pure') {
+        coreB = coreA;
+        progB = progA;
+        nextMorph = 0;
+        nextPW = clamp(Math.round(curMY * 100 / 127), 0, 100);
+        nextFB = clamp(Math.round(curDZ * 100 / 127), 0, 100);
+      } else {
+        if (act.do === 'snd_n9_set_core_a') coreA = clamp(Math.round(Number(el.value)), 0, 8);
+        if (act.do === 'snd_n9_set_core_b') coreB = clamp(Math.round(Number(el.value)), 0, 8);
+        if (act.do === 'snd_uml_set_prog') progA = clamp(Math.round(Number(el.value)), 0, 158);
+        if (act.do === 'snd_uml_set_target') progB = clamp(Math.round(Number(el.value)), 0, 158);
+        if (act.do === 'snd_uml_set_target' || act.do === 'snd_n9_set_core_b') {
+          nextMorph = curMorph > 5 ? curMorph : 64;
+        }
+        if (act.do === 'snd_uml_set_prog' && progA >= 128 && curA < 128) {
+          nextMY = 64; nextDZ = 64;
+        }
+        if (act.do === 'snd_uml_set_target' && progB >= 128 && curB < 128) {
+          nextPW = 50; nextFB = 50;
+        }
+      }
+      const instObj = await SPL.neural9Instrument(coreA, coreB, progA, progB);
       if (!instObj) return;
-      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: 'UNIVERSAL ML', algo: 11, filter: 0, ops: [] }));
-      nextPatch.name = instObj.instrument || ('ML GM ' + (prog + 1));
+      const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
+      if (!isDrums && opIdx === 0) {
+        nextPatch.name = (rec && rec.name ? rec.name.slice(0, 24) : null) || instObj.instrument || 'NEURAL9';
+      } else if (isDrums && !nextPatch.name) {
+        nextPatch.name = (rec && rec.name ? rec.name.slice(0, 10) : null) || ('PAD ' + (padIdx + 1));
+      }
+      if (isDrums) nextPatch.note = 60;
       nextPatch.algo = 11;
       nextPatch.filter = 0;
       if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-      nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
+      const curEnv = (curOp0 && curOp0.env) ? clone(curOp0.env) : { a: 4, d: 500, s: 86, r: 320 };
+      let nextEnv = curEnv;
+      if (rec) {
+        nextEnv = neural9DefaultEnv(coreA, coreB, progA, rec.cat, rec.drive);
+      } else if (act.do === 'snd_n9_click_core') {
+        const clickedCore = clamp(Math.round(Number(act.core)), 0, 8);
+        if ([1, 2, 3, 4, 7, 8].includes(clickedCore) && (curEnv.s == null || curEnv.s < 45)) {
+          nextEnv = Object.assign({}, curEnv, { s: 86, r: Math.max(curEnv.r || 250, 320) });
+        }
+      }
+      nextPatch.ops[opIdx] = Object.assign({}, nextPatch.ops[opIdx], {
         type: 'BUILT',
         inst: instObj,
-        level: 100,
-        pos: prog,
-        posY: 64,
-        posZ: 64,
-        damp: 50,
-        snap: 50,
-        cons: 50,
-        breath: 50,
+        level: (curOp0 && curOp0.level != null && curOp0.level > 0) ? curOp0.level : 100,
+        ratio: (curOp0 && curOp0.ratio != null) ? curOp0.ratio : 3,
+        fixed: 0,
+        fine: (curOp0 && curOp0.fine != null) ? curOp0.fine : 0,
+        keytrack: 1,
+        unison: 1,
+        detune: 0,
+        pan: (curOp0 && curOp0.pan != null) ? curOp0.pan : 0,
+        vel: 50,
+        pw: nextPW,
+        fb: nextFB,
+        env: nextEnv,
+        pos: nextMorph,
+        posY: nextMY,
+        posZ: nextDZ,
+        damp: rec ? clamp(Math.round(rec.uni), 0, 100) : (curDd && curOp0 && curOp0.damp != null ? curOp0.damp : 50),
+        snap: rec ? clamp(Math.round(rec.strike), 0, 100) : (curDd && curOp0 && curOp0.snap != null ? curOp0.snap : 0),
+        cons: (rec && rec.bright != null) ? clamp(Math.round(rec.bright), 0, 100) : (curDd && curOp0 && curOp0.cons != null ? curOp0.cons : 58),
+        breath: (rec && rec.space != null) ? clamp(Math.round(rec.space), 0, 100) : (curDd && curOp0 && curOp0.breath != null ? curOp0.breath : 45),
+        voiceType: voxPreset ? voxPreset.vt : ((curOp0 && curOp0.voiceType != null) ? curOp0.voiceType : 2),
+        style: voxPreset && voxPreset.style != null ? voxPreset.style : ((curOp0 && curOp0.style != null) ? curOp0.style : 1),
+        choir: voxPreset && voxPreset.choir != null ? voxPreset.choir : ((curOp0 && curOp0.choir != null) ? curOp0.choir : 1),
+        harmony: voxPreset && voxPreset.harmony != null ? voxPreset.harmony : ((curOp0 && curOp0.harmony != null) ? curOp0.harmony : 0),
+        effort: voxPreset && voxPreset.effort != null ? voxPreset.effort : ((curOp0 && curOp0.effort != null) ? curOp0.effort : 60),
+        diction: (curOp0 && curOp0.diction != null) ? curOp0.diction : 72,
+        singRing: voxPreset && voxPreset.ring != null ? voxPreset.ring : ((curOp0 && curOp0.singRing != null) ? curOp0.singRing : 28),
+        growl: voxPreset && voxPreset.growl != null ? voxPreset.growl : ((curOp0 && curOp0.growl != null) ? curOp0.growl : 0),
+        legato: (curOp0 && curOp0.legato != null) ? curOp0.legato : 50,
+        vowel: (curOp0 && curOp0.vowel != null) ? curOp0.vowel : 0,
+        vibRate: (curOp0 && curOp0.vibRate != null) ? curOp0.vibRate : 5.5,
+        engine: (curOp0 && curOp0.engine != null) ? curOp0.engine : 3,
       });
-      for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-      Doc.dispatch([O.set(['tracks', act.track, 'patch'], nextPatch)], { label: 'UNIVERSAL ML ' + nextPatch.name });
-      previewNote(act.track, 60, 420);
+      // Only clear other ops when converting a non-Neural9 legacy melodic track or drum pad
+      if (isDrums || act.do === 'snd_load_universal_ml') {
+        for (let oi = 0; oi < 4; ++oi) {
+          if (oi !== opIdx && (!nextPatch.ops[oi] || nextPatch.ops[oi].type !== 'BUILT')) {
+            nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
+          }
+        }
+      }
+      const patchPath = isDrums ? ['tracks', act.track, 'kit', padIdx] : ['tracks', act.track, 'patch'];
+      Doc.dispatch([O.set(patchPath, nextPatch)], { label: 'NEURAL9 ' + (nextPatch.name || '') });
+      previewNote(act.track, isDrums ? padIdx : 60, 480);
+      return;
+    }
+    case 'snd_n9_couple': {
+      const trC = s.tracks && s.tracks[act.track];
+      const tStC = getTrackSoundState(act.track);
+      const isDrC = !!(trC && trC.mode === 3);
+      const padC = isDrC ? clamp(tStC.pad || 0, 0, 7) : 0;
+      const opC = isDrC ? 0 : clamp(tStC.op || 0, 0, 3);
+      const patchC = activePatchFor(trC, padC);
+      const curOp = patchC && Array.isArray(patchC.ops) ? patchC.ops[opC] : null;
+      if (!curOp || curOp.type !== 'BUILT' || !curOp.inst || !Array.isArray(curOp.inst.parts)) return;
+      const nextInst = clone(curOp.inst);
+      const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (!ddP) return;
+      ddP.set = Object.assign({}, ddP.set || ddP.params || {}, { couple: clamp(Math.round(act.val || 0), 0, 4) });
+      const labels = ['XFADE', 'EXCITE', 'FM·PM', 'RING', 'FOLLOW'];
+      setPatchField(act.track, padC, ['ops', opC, 'inst'], nextInst, 'COUPLE ' + (labels[ddP.set.couple] || 'XFADE'));
+      previewNote(act.track, isDrC ? padC : 60, 480);
+      return;
+    }
+    case 'snd_n9_bus_in': {
+      const trB = s.tracks && s.tracks[act.track];
+      const tStB = getTrackSoundState(act.track);
+      const isDrB = !!(trB && trB.mode === 3);
+      const padB = isDrB ? clamp(tStB.pad || 0, 0, 7) : 0;
+      const opB = isDrB ? 0 : clamp(tStB.op || 0, 0, 3);
+      const patchB = activePatchFor(trB, padB);
+      const curOp = patchB && Array.isArray(patchB.ops) ? patchB.ops[opB] : null;
+      if (!curOp || curOp.type !== 'BUILT' || !curOp.inst || !Array.isArray(curOp.inst.parts)) return;
+      const nextInst = clone(curOp.inst);
+      const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (!ddP) return;
+      const v = clamp(Math.round(Number(el.value) || 0), 0, 4);
+      ddP.set = Object.assign({}, ddP.set || ddP.params || {}, { busIn: v });
+      setPatchField(act.track, padB, ['ops', opB, 'inst'], nextInst, v > 0 ? ('BUS IN SUB ' + v) : 'BUS IN OFF');
+      return;
+    }
+    case 'snd_n9_bus_fx': {
+      const trF = s.tracks && s.tracks[act.track];
+      const tStF = getTrackSoundState(act.track);
+      const isDrF = !!(trF && trF.mode === 3);
+      const padF = isDrF ? clamp(tStF.pad || 0, 0, 7) : 0;
+      const opF = isDrF ? 0 : clamp(tStF.op || 0, 0, 3);
+      const patchF = activePatchFor(trF, padF);
+      const curOp = patchF && Array.isArray(patchF.ops) ? patchF.ops[opF] : null;
+      if (!curOp || curOp.type !== 'BUILT' || !curOp.inst || !Array.isArray(curOp.inst.parts)) return;
+      const nextInst = clone(curOp.inst);
+      const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
+      if (!ddP) return;
+      const curB = (ddP.set && ddP.set.busFx >= 0.5) ? 1 : 0;
+      const nxtB = curB ? 0 : 1;
+      ddP.set = Object.assign({}, ddP.set || ddP.params || {}, { busFx: nxtB });
+      setPatchField(act.track, padF, ['ops', opF, 'inst'], nextInst, nxtB ? 'SHARED BUS FX' : 'PER-VOICE FX');
+      return;
+    }
+    case 'snd_n9_pcm': {
+      const trP = s.tracks && s.tracks[act.track];
+      const tStP = getTrackSoundState(act.track);
+      const isDrP = !!(trP && trP.mode === 3);
+      const padP = isDrP ? clamp(tStP.pad || 0, 0, 7) : 0;
+      const opP = isDrP ? 0 : clamp(tStP.op || 0, 0, 3);
+      const key = act.slot === 'B' ? 'pcmB' : 'pcmA';
+      const val = Math.round(Number(el.value));
+      const applyIdx = si => {
+        const pNow = activePatchFor(song().tracks[act.track], padP);
+        const curOp = pNow && Array.isArray(pNow.ops) ? pNow.ops[opP] : null;
+        if (!curOp || curOp.type !== 'BUILT' || !curOp.inst || !Array.isArray(curOp.inst.parts)) return;
+        const nextInst = clone(curOp.inst);
+        const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
+        if (!ddP) return;
+        ddP.set = Object.assign({}, ddP.set || ddP.params || {}, { [key]: si });
+        setPatchField(act.track, padP, ['ops', opP, 'inst'], nextInst, si >= 0 ? ('PCM #' + si) : 'SYNTH');
+        previewNote(act.track, isDrP ? padP : 60, 480);
+      };
+      if (val === -999 && typeof M.importSample === 'function') {
+        const inp = document.createElement('input');
+        inp.type = 'file';
+        inp.accept = 'audio/*,.wav,.aiff,.mp3,.ogg,.flac';
+        inp.onchange = async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          try {
+            const ab = await f.arrayBuffer();
+            const si = await M.importSample(ab, f.name.replace(/\.[^.]+$/, '').slice(0, 14));
+            if (typeof si === 'number' && si >= 0) applyIdx(si);
+          } catch (e) { console.error('PCM import failed:', e); }
+        };
+        inp.click();
+        return;
+      }
+      applyIdx(val);
+      return;
+    }
+    case 'mix_track_out': {
+      const v = clamp(Math.round(Number(el.value) || 0), 0, 4);
+      const ops = [O.set(['tracks', act.track, 'out'], v)];
+      // Auto-create needed Submix Chips up to v so routing immediately works
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      if (v > curG.length && M.GROUP_DEFAULTS) {
+        while (curG.length < v && curG.length < 4) curG.push(M.GROUP_DEFAULTS(curG.length));
+        ops.push(O.set(['groups'], curG));
+      }
+      Doc.dispatch(ops, { label: v > 0 ? ('ROUTE TO SUB ' + v) : 'ROUTE TO MASTER' });
+      scheduleRender();
+      return;
+    }
+    case 'sub_add': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      if (curG.length >= 4) return;
+      const g = M.GROUP_DEFAULTS ? M.GROUP_DEFAULTS(curG.length) : { name: 'SUB ' + (curG.length + 1), level: 80, pan: 0, out: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], mute: 0, solo: 0, inserts: [] };
+      curG.push(g);
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'ADD ' + g.name });
+      scheduleRender();
+      return;
+    }
+    case 'sub_remove': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (idx < 0 || idx >= curG.length) return;
+      curG.splice(idx, 1);
+      const ops = [O.set(['groups'], curG)];
+      (s.tracks || []).forEach((tr, ti) => {
+        if (tr.out === idx + 1) ops.push(O.set(['tracks', ti, 'out'], 0));
+        else if (tr.out > idx + 1) ops.push(O.set(['tracks', ti, 'out'], tr.out - 1));
+      });
+      Doc.dispatch(ops, { label: 'REMOVE SUB ' + (idx + 1) });
+      scheduleRender();
+      return;
+    }
+    case 'sub_toggle': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx]) return;
+      curG[idx][act.field] = curG[idx][act.field] ? 0 : 1;
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + act.field.toUpperCase() });
+      scheduleRender();
+      return;
+    }
+    case 'sub_out': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx]) return;
+      const v = clamp(Math.round(Number(el.value) || 0), 0, 4);
+      curG[idx].out = (v === 0 || v > idx + 1) ? v : 0;
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' CASCADE' });
+      scheduleRender();
+      return;
+    }
+    case 'sub_field': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx]) return;
+      curG[idx][act.field] = Number(el.value);
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' ' + act.field.toUpperCase(), merge: 'sub:' + idx + ':' + act.field });
+      return;
+    }
+    case 'sub_send': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx]) return;
+      if (!Array.isArray(curG[idx].sends)) curG[idx].sends = [0, 0, 0];
+      curG[idx].sends[act.sidx | 0] = clamp(Number(el.value) || 0, 0, 100);
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' SEND', merge: 'sub:' + idx + ':s' + act.sidx });
+      return;
+    }
+    case 'sub_ins_type': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx]) return;
+      const tp = String(el.value || 'OFF');
+      if (tp === 'OFF') curG[idx].inserts = [];
+      else {
+        const cur0 = (Array.isArray(curG[idx].inserts) && curG[idx].inserts[0]) || { type: tp, on: 1, mix: 100, mode: 0, p: [50, 50, 50, 50] };
+        cur0.type = tp; cur0.on = 1;
+        curG[idx].inserts = [cur0];
+      }
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' DSP-88 ' + tp });
+      scheduleRender();
+      return;
+    }
+    case 'sub_ins_mix': {
+      const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
+      const idx = act.idx | 0;
+      if (!curG[idx] || !Array.isArray(curG[idx].inserts) || !curG[idx].inserts[0]) return;
+      curG[idx].inserts[0].mix = clamp(Math.round(Number(el.value) || 0), 0, 100);
+      Doc.dispatch([O.set(['groups'], curG)], { label: 'SUB ' + (idx + 1) + ' FX MIX', merge: 'sub:' + idx + ':mix' });
       return;
     }
     case 'snd_uml_morph': {
+      const trM = s.tracks && s.tracks[act.track];
+      const tStM = getTrackSoundState(act.track);
+      const isDrM = !!(trM && trM.mode === 3);
+      const padM = isDrM ? clamp(tStM.pad || 0, 0, 7) : 0;
+      const opM = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
       const v = clamp(Math.round(Number(el.value)), 0, 127);
-      setPatchField(act.track, 0, ['ops', 0, 'pos'], v, 'UNIVERSAL MORPH', 'uml:morph:' + act.track, !!act.quiet);
+      setPatchField(act.track, padM, ['ops', opM, 'pos'], v, 'UNIVERSAL MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + opM, !!act.quiet);
       return;
     }
     case 'snd_apply_preset': {
@@ -3792,8 +6097,44 @@ async function dispatchAction(act, ev, el) {
       else Doc.dispatch(ops, { label: 'INSERT PARAM', merge: 'mix:ip:' + act.track + ':' + act.slot + ':' + act.idx });
       return;
     }
+    case 'mix_ins_mode': {
+      const tr = s.tracks[act.track];
+      if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[act.slot]) return;
+      const list = clone(tr.inserts);
+      list[act.slot].mode = Math.max(0, Math.round(Number(el.value) || 0));
+      Doc.dispatch([O.set(['tracks', act.track, 'inserts'], list)], { label: 'INSERT MODE' });
+      return;
+    }
     case 'mix_fx_type': {
-      Doc.dispatch([O.set(['fx', act.idx, 'type'], el.value)], { label: 'SEND FX TYPE' });
+      const nextType = String(el.value || 'OFF');
+      const syncKind = M.FX_SYNC && M.FX_SYNC[nextType];
+      const ops = [O.set(['fx', act.idx, 'type'], nextType)];
+      if (syncKind === 'ECHO') {
+        ops.push(O.set(['fx', act.idx, 'sync'], 1));
+        ops.push(O.set(['fx', act.idx, 'div'], 3)); // 1/8 DOT default
+      } else if (syncKind === 'RATE') {
+        ops.push(O.set(['fx', act.idx, 'sync'], 1));
+        ops.push(O.set(['fx', act.idx, 'div'], 2)); // 1 BAR default
+      } else {
+        ops.push(O.set(['fx', act.idx, 'sync'], 0));
+      }
+      Doc.dispatch(ops, { label: 'SEND FX TYPE' });
+      return;
+    }
+    case 'mix_fx_toggle_sync': {
+      const curFx = (s.fx && s.fx[act.idx]) || {};
+      const nextSync = curFx.sync ? 0 : 1;
+      const ops = [O.set(['fx', act.idx, 'sync'], nextSync)];
+      if (nextSync && curFx.div == null) ops.push(O.set(['fx', act.idx, 'div'], 3));
+      Doc.dispatch(ops, { label: nextSync ? 'SEND FX SYNC ON' : 'SEND FX FREE' });
+      return;
+    }
+    case 'mix_fx_div': {
+      const v = Math.max(0, Math.round(Number(el.value) || 0));
+      Doc.dispatch([
+        O.set(['fx', act.idx, 'sync'], 1),
+        O.set(['fx', act.idx, 'div'], v),
+      ], { label: 'SEND FX SYNC DIV' });
       return;
     }
     case 'mix_fx_field': {
@@ -4463,7 +6804,7 @@ async function dispatchAction(act, ev, el) {
 
     // Home SPL Inspector (live hot-reload any home page .spl library!)
     case 'open_home_spl': {
-      ui.cell_pop = null; ui.editor = null; ui.chord_pop = null; ui.sound_editor = null; ui.tf = null;
+      ui.cell_pop = null; ui.editor = null; ui.chord_pop = null; ui.sound_editor = null; ui.tf = null; ui.cpu_open = false;
       stopChordLoop(false);
       homeSplDraft = SPL.getLibrarySource('ui-home');
       ui.home_spl = { lib: 'ui-home', err: '', msg: '' };
@@ -4494,6 +6835,104 @@ async function dispatchAction(act, ev, el) {
       const res = await SPL.restoreLibrary(ui.home_spl.lib);
       if (!res.ok) { ui.home_spl.err = res.error; ui.home_spl.msg = ''; }
       else { homeSplDraft = res.text; ui.home_spl.err = ''; ui.home_spl.msg = `Restored ${ui.home_spl.lib}.spl from disk`; }
+      scheduleRender();
+      return;
+    }
+    case 'toggle_cpu': {
+      ui.cpu_open = !ui.cpu_open;
+      if (ui.cpu_open) {
+        pollCpuAndBudget(performance.now(), true);
+        scheduleRender();
+        requestAnimationFrame(() => updateCpuMonitorDom(performance.now(), true));
+      } else {
+        scheduleRender();
+      }
+      return;
+    }
+    case 'close_cpu': ui.cpu_open = false; scheduleRender(); return;
+    case 'cpu_reset': {
+      cpuMon.lateAll = 0;
+      cpuMon.lateAt = 0;
+      cpuMon.peakHold = 0;
+      cpuMon.hist = [];
+      updateCpuMonitorDom(performance.now(), true);
+      return;
+    }
+    case 'toggle_machine_expanded': {
+      const sNow = song();
+      if (!sNow) return;
+      const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
+      const nextTier = (curTier + 1) % 3;
+      const tierNames = ['PERIOD 256', 'EXPANDED 512', 'ULTRA 2048'];
+      const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
+      Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
+      cpuMon.budgetAt = 0;
+      pollCpuAndBudget(performance.now(), true);
+      scheduleRender();
+      requestAnimationFrame(() => updateCpuMonitorDom(performance.now(), true));
+      return;
+    }
+    case 'toggle_viz': {
+      ui.viz_open = !ui.viz_open;
+      if (ui.viz_open) {
+        ensureVizLoaded();
+        ensureVseStarted();
+      }
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_set_mode': {
+      ui.viz_mode = act.mode === 'photo' ? 'photo' : (act.mode === 'scope' ? 'scope' : 'vse');
+      if (ui.viz_mode !== 'scope') ensureVseStarted();
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_set_gen': {
+      ui.viz_gen = String(el.value || 'GLOBE');
+      ui.viz_backdrop = '';
+      applyVseSettings();
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_set_backdrop': {
+      const f = String(el.value || '');
+      ui.viz_backdrop = f;
+      if (f) {
+        const bd = VIZ_BACKDROPS.find(x => x.file === f);
+        if (bd) ui.viz_gen = bd.gen;
+        fetch('backdrops/' + f).then(r => r.ok ? r.json() : null).then(j => {
+          if (j) {
+            vizRuntime.backdropData = j;
+            if (j.gen) ui.viz_gen = j.gen;
+            applyVseSettings();
+            scheduleRender();
+          }
+        }).catch(() => {});
+      }
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_set_photo': {
+      ui.viz_photo = String(act.file || 'city-at-night.png');
+      ui.viz_mode = 'photo';
+      loadVizPhoto(ui.viz_photo);
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_toggle_scan': {
+      ui.viz_scan = !ui.viz_scan;
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'viz_toggle_scope': {
+      ui.viz_scope_ov = !ui.viz_scope_ov;
+      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -4604,10 +7043,871 @@ async function renderNow() {
       syncing = false;
     }, { passive: true });
   }
+  // Auto-scroll Note Editor vertically to center the pattern's notes (or C4) when freshly opened
+  if (neBody && ui.editor && ui.editor.just_opened) {
+    ui.editor.just_opened = false;
+    const sCur = song();
+    const trCur = sCur && sCur.tracks && sCur.tracks[ui.editor.track];
+    if (trCur && trCur.mode !== 3) {
+      const patCur = ui.editor.pat >= 0 && trCur.patterns && trCur.patterns[ui.editor.pat];
+      let targetMidi = 60;
+      if (patCur && Array.isArray(patCur.notes) && patCur.notes.length) {
+        const pitches = patCur.notes.map(n => n.n | 0).sort((a, b) => a - b);
+        targetMidi = pitches[Math.floor(pitches.length / 2)];
+      }
+      const rowY = 24 + (84 - clamp(targetMidi, 36, 84)) * 22;
+      neBody.scrollTop = Math.max(0, Math.round(rowY - neBody.clientHeight * 0.45));
+    }
+  }
+  // Stamp 16x16 authentic Stellate 88 pixel-art clipart icons onto track headers
+  stampClipartIcons();
+  if (ui.viz_open) {
+    ensureVizLoaded();
+    ensureVseStarted();
+  }
+}
+
+// ======================================================================= VSE-88 VISUALS, IMAGERY, CLIPART & METERS
+const VSE_GENS = ['BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS', 'NOISE', 'CUBE', 'WORDS', 'CLIP', 'GRID', 'SWOOP', 'GLOBE', 'FLARE', 'LASER', 'USER'];
+const VIZ_BACKDROPS = [
+  { file: '01-the-news.json', name: '01 THE NEWS', gen: 'GLOBE' },
+  { file: '02-sunrise.json', name: '02 SUNRISE', gen: 'PLASMA' },
+  { file: '03-snowfall.json', name: '03 SNOWFALL', gen: 'STARS' },
+  { file: '04-sunset-drive.json', name: '04 SUNSET DRIVE', gen: 'GRID' },
+  { file: '05-waves.json', name: '05 WAVES', gen: 'PLASMA' },
+  { file: '06-lava-lamp.json', name: '06 LAVA LAMP', gen: 'CYCLE' },
+  { file: '07-test-card.json', name: '07 TEST CARD', gen: 'BARS' },
+  { file: '08-worn-tape.json', name: '08 WORN TAPE', gen: 'NOISE' },
+  { file: '09-hypno-spiral.json', name: '09 HYPNO SPIRAL', gen: 'TUNNEL' },
+  { file: '10-diamond.json', name: '10 DIAMOND', gen: 'CUBE' },
+  { file: '11-flower.json', name: '11 FLOWER', gen: 'FLARE' },
+  { file: '12-stadium.json', name: '12 STADIUM', gen: 'LASER' },
+  { file: '13-night-orbit.json', name: '13 NIGHT ORBIT', gen: 'GLOBE' },
+];
+
+const PAINT_PAL = (() => {
+  const HUES = [[15, 0, 0], [15, 5, 0], [15, 9, 0], [15, 13, 0], [12, 15, 0], [5, 15, 0], [0, 15, 4], [0, 15, 11], [0, 12, 15], [0, 6, 15], [3, 0, 15], [9, 0, 15], [15, 0, 15], [15, 0, 8]];
+  const p = [0x000, 0xFFF, 0xF00, 0x0F0, 0x00F, 0xFF0, 0x0FF, 0xF0F, 0xF80, 0x8F0, 0x08F, 0xF08, 0x80F, 0x0F8, 0x964, 0x888];
+  for (let k = 0; k < 16; ++k) p.push(k * 0x111);
+  for (const h of HUES) for (let k = 0; k < 16; ++k) {
+    const g = h.map(v => k < 10 ? Math.round(v * (k + 1) / 10) : Math.round(v + (15 - v) * (k - 9) / 8));
+    p.push((g[0] << 8) | (g[1] << 4) | g[2]);
+  }
+  return p;
+})();
+
+const vizRuntime = {
+  icons: new Map(),
+  iconsLoaded: false,
+  iconsLoading: false,
+  photos: [],
+  photosLoaded: false,
+  photosLoading: false,
+  photoImgCache: new Map(),
+  vseStarted: false,
+  vseLoading: false,
+  vseImg: null,
+  vseOff: null,
+  lastVseTickMs: 0,
+  backdropData: null,
+  phase: 0,
+};
+
+function ensureClipartLoaded() {
+  if (vizRuntime.iconsLoaded || vizRuntime.iconsLoading) return;
+  vizRuntime.iconsLoading = true;
+  fetch('clipart/icons.json').then(r => r.ok ? r.json() : null).then(data => {
+    if (data && Array.isArray(data.icons)) {
+      for (const ic of data.icons) {
+        if (!ic || !ic.id || !ic.px) continue;
+        try {
+          const bin = atob(ic.px);
+          const rgba = new Uint8ClampedArray(16 * 16 * 4);
+          for (let i = 0; i < Math.min(256, bin.length); ++i) {
+            const idx = bin.charCodeAt(i);
+            if (idx === 0) continue;
+            const c = PAINT_PAL[idx] || 0;
+            rgba[i * 4] = ((c >> 8) & 15) * 17;
+            rgba[i * 4 + 1] = ((c >> 4) & 15) * 17;
+            rgba[i * 4 + 2] = (c & 15) * 17;
+            rgba[i * 4 + 3] = 255;
+          }
+          vizRuntime.icons.set(ic.id, new ImageData(rgba, 16, 16));
+        } catch (e) {}
+      }
+      vizRuntime.iconsLoaded = true;
+      stampClipartIcons();
+    }
+  }).catch(() => {});
+}
+
+function stampClipartIcons() {
+  if (!vizRuntime.iconsLoaded) { ensureClipartLoaded(); return; }
+  document.querySelectorAll('canvas.track-art-icon[data-art-icon]').forEach(cvs => {
+    const id = cvs.getAttribute('data-art-icon');
+    const img = vizRuntime.icons.get(id) || vizRuntime.icons.get('synthesizer');
+    if (!img) return;
+    const g = cvs.getContext('2d');
+    if (g) { g.clearRect(0, 0, 16, 16); g.putImageData(img, 0, 0); }
+  });
+}
+
+function loadVizPhoto(file) {
+  if (!file || vizRuntime.photoImgCache.has(file)) return;
+  const img = new Image();
+  img.src = 'photos/' + file;
+  vizRuntime.photoImgCache.set(file, img);
+}
+
+function ensureVizLoaded() {
+  ensureClipartLoaded();
+  if (!vizRuntime.photosLoaded && !vizRuntime.photosLoading) {
+    vizRuntime.photosLoading = true;
+    fetch('photos/index.json').then(r => r.ok ? r.json() : null).then(arr => {
+      if (Array.isArray(arr)) {
+        vizRuntime.photos = arr.map(x => ({ id: x.id, name: x.name, cat: x.cat || 'PHOTO', file: x.file }));
+        vizRuntime.photosLoaded = true;
+        loadVizPhoto(ui.viz_photo || 'city-at-night.png');
+        scheduleRender();
+      }
+    }).catch(() => {});
+  }
+  loadVizPhoto(ui.viz_photo || 'city-at-night.png');
+}
+
+function applyVseSettings() {
+  const X = window.S88Vse;
+  if (!X || !X.ready() || !vizRuntime.vseStarted) return;
+  const P = X.P, MS = X.MS;
+  const genIdx = Math.max(0, VSE_GENS.indexOf(ui.viz_gen || 'GLOBE'));
+  const bd = vizRuntime.backdropData;
+  const spd = bd && bd.speed != null ? bd.speed : 52;
+  X.set(0, P.GEN, genIdx);
+  X.set(0, P.FADER, 255);
+  X.set(0, P.SPEED, spd);
+  X.set(0, P.BLEND, 0);
+  X.set(0, P.SEED, 7);
+  if (bd && Array.isArray(bd.knobs)) {
+    for (let k = 0; k < Math.min(8, bd.knobs.length); ++k) X.set(0, P.K0 + k, bd.knobs[k] | 0);
+  }
+  X.set(1, P.GEN, 4);
+  X.set(1, P.FADER, genIdx === 4 ? 0 : 96);
+  X.set(1, P.SPEED, 36);
+  X.set(1, P.BLEND, 0);
+  X.set(2, P.FADER, 0);
+  X.set(3, P.FADER, 0);
+  X.master(MS.SCAN, ui.viz_scan ? 1 : 0);
+  X.master(MS.TRAILS, 64);
+  X.master(MS.PULSE, 3);
+  const s = song();
+  X.master(MS.TEMPO, Math.round(((s && s.bpm) || 120) * 100));
+}
+
+function ensureVseStarted() {
+  const X = window.S88Vse;
+  if (!X || vizRuntime.vseStarted || vizRuntime.vseLoading) return;
+  vizRuntime.vseLoading = true;
+  X.load().then(() => {
+    vizRuntime.vseLoading = false;
+    if (!X.ready()) return;
+    X.start(30, false);
+    vizRuntime.vseStarted = true;
+    applyVseSettings();
+  }).catch(() => { vizRuntime.vseLoading = false; });
+}
+
+function drawMiniScope(samples) {
+  const cvs = document.getElementById('mini-scope-cvs');
+  if (!cvs) return;
+  const g = cvs.getContext('2d');
+  if (!g) return;
+  const w = cvs.width, h = cvs.height;
+  g.fillStyle = '#04121c';
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(76, 184, 196, 0.22)';
+  g.lineWidth = 1;
+  g.beginPath();
+  g.moveTo(0, h * 0.5);
+  g.lineTo(w, h * 0.5);
+  g.stroke();
+  g.strokeStyle = '#99ff66';
+  g.lineWidth = 1.4;
+  g.beginPath();
+  if (samples && samples.length) {
+    const step = Math.max(1, Math.floor(samples.length / w));
+    for (let x = 0; x < w; ++x) {
+      const v = clamp(samples[x * step] || 0, -1, 1);
+      const y = h * 0.5 - v * (h * 0.44);
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+  } else {
+    g.moveTo(0, h * 0.5);
+    g.lineTo(w, h * 0.5);
+  }
+  g.stroke();
+}
+
+function drawVizStage(nowMs, samples, bins) {
+  const cvs = document.getElementById('vse-stage-cvs');
+  if (!cvs) return;
+  const g = cvs.getContext('2d');
+  if (!g) return;
+  const w = cvs.width, h = cvs.height;
+  const masterLvl = Math.min(1, Number(M.masterMeter || 0));
+  vizRuntime.phase += 0.04 + masterLvl * 0.14;
+
+  if (ui.viz_mode === 'scope') {
+    g.fillStyle = '#031018';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(60, 140, 180, 0.14)';
+    g.lineWidth = 1;
+    for (let gx = 40; gx < w; gx += 40) { g.beginPath(); g.moveTo(gx, 0); g.lineTo(gx, h); g.stroke(); }
+    for (let gy = 40; gy < h; gy += 40) { g.beginPath(); g.moveTo(0, gy); g.lineTo(w, gy); g.stroke(); }
+  } else {
+    let drewPhoto = false;
+    if (ui.viz_mode === 'photo') {
+      const img = vizRuntime.photoImgCache.get(ui.viz_photo);
+      if (img && img.complete && img.naturalWidth > 0) {
+        const zoom = 1.0 + masterLvl * 0.08;
+        const dw = w * zoom, dh = h * zoom;
+        g.drawImage(img, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        drewPhoto = true;
+      }
+    }
+    const X = window.S88Vse;
+    if (X && X.ready() && vizRuntime.vseStarted) {
+      if (nowMs - vizRuntime.lastVseTickMs >= 32) {
+        vizRuntime.lastVseTickMs = nowMs;
+        const s = song();
+        X.master(X.MS.TEMPO, Math.round(((s && s.bpm) || 120) * 100));
+        X.set(0, X.P.LEVEL, Math.round(clamp(masterLvl * 255, 0, 255)));
+        if (masterLvl > 0.12) X.noteOn(0, 48 + Math.round(masterLvl * 24), Math.round(masterLvl * 127));
+        X.tick();
+      }
+      const rgba = X.rgba(false);
+      if (rgba && rgba.length >= w * h * 4) {
+        if (!vizRuntime.vseOff) {
+          vizRuntime.vseOff = document.createElement('canvas');
+          vizRuntime.vseOff.width = w;
+          vizRuntime.vseOff.height = h;
+          vizRuntime.vseImg = vizRuntime.vseOff.getContext('2d').createImageData(w, h);
+        }
+        vizRuntime.vseImg.data.set(rgba.subarray(0, w * h * 4));
+        vizRuntime.vseOff.getContext('2d').putImageData(vizRuntime.vseImg, 0, 0);
+        if (drewPhoto) {
+          g.save();
+          g.globalCompositeOperation = 'screen';
+          g.globalAlpha = 0.55;
+          g.drawImage(vizRuntime.vseOff, 0, 0);
+          g.restore();
+        } else {
+          g.drawImage(vizRuntime.vseOff, 0, 0);
+        }
+      }
+    } else if (!drewPhoto) {
+      const grad = g.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, '#07142b');
+      grad.addColorStop(0.5, '#19103c');
+      grad.addColorStop(1, '#082633');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, w, h);
+    }
+  }
+
+  if (ui.viz_mode === 'scope' || ui.viz_scope_ov) {
+    if (bins && bins.length) {
+      const bars = 32;
+      const bw = w / bars;
+      for (let i = 0; i < bars; ++i) {
+        const v = (bins[i * 4] || 0) / 255;
+        const bh = v * (ui.viz_mode === 'scope' ? h * 0.72 : h * 0.34);
+        g.fillStyle = i % 2 === 0 ? 'rgba(85, 221, 255, 0.58)' : 'rgba(255, 187, 51, 0.52)';
+        g.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+      }
+    }
+    if (samples && samples.length) {
+      g.strokeStyle = '#99ff66';
+      g.lineWidth = ui.viz_mode === 'scope' ? 2.0 : 1.5;
+      g.beginPath();
+      const step = Math.max(1, Math.floor(samples.length / w));
+      const amp = ui.viz_mode === 'scope' ? h * 0.42 : h * 0.26;
+      for (let x = 0; x < w; ++x) {
+        const v = clamp(samples[x * step] || 0, -1, 1);
+        const y = h * 0.5 - v * amp;
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+
+  if (ui.viz_scan) {
+    g.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    for (let y = 0; y < h; y += 2) g.fillRect(0, y, w, 1);
+  }
+}
+
+// ======================================================================= DUAL CPU & SILICON MONITOR
+const N9_CORE_NAMES = ['AN', 'FM', 'WT', 'GR', 'MO', 'PH', 'AD', 'VX', 'DR'];
+const cpuMon = {
+  lastCpu: null,
+  lastBudget: null,
+  hist: [],
+  lateAll: 0,
+  lateAt: 0,
+  peakHold: 0,
+  pollAt: 0,
+  budgetAt: 0,
+  waitingCpu: false,
+  waitingBudget: false,
+  domAt: 0,
+  stolenPrev: [],
+  stolenAt: [],
+  uiPerf: { frames: 0, secAt: 0, fps: 0, workMs: 0, avgMs: 0, busyPct: 0 },
+};
+
+const cpuSum = arr => Array.isArray(arr) ? arr.reduce((a, b) => a + (Number(b) || 0), 0) : 0;
+const cpuWinMs = r => Math.max(1e-6, (Number(r && r.seconds) || 1) * 1000);
+const cpuPct = (r, ms) => (100 * (Number(ms) || 0)) / cpuWinMs(r);
+const cpuHostLoad = r => (r && r.worklet && r.worklet.blocks)
+  ? (100 * Number(r.worklet.ms || 0)) / Math.max(1e-6, r.worklet.blocks * (Number(r.blockMs) || 2.667))
+  : cpuPct(r, r && r.total);
+const cpuHostPeak = r => (100 * Math.max(Number(r && r.peak) || 0, (r && r.worklet ? Number(r.worklet.peak) || 0 : 0))) / Math.max(1e-6, Number(r && r.blockMs) || 2.667);
+const cpuHostLate = r => (r && r.worklet && r.worklet.blocks) ? (Number(r.worklet.late) || 0) : (Number(r && r.late) || 0);
+const cpuHeatClass = v => (v < 50 ? 'heat-ok' : (v < 80 ? 'heat-warn' : 'heat-hot'));
+const cpuFmtPct = v => {
+  const n = Math.max(0, Number(v) || 0);
+  return (n < 10 ? n.toFixed(1) : String(Math.round(n))) + '%';
+};
+const cpuFmtBytes = b => (M.bytesText ? M.bytesText(b || 0) : ((Number(b) || 0) / 1048576).toFixed(1) + ' MB');
+
+function pollCpuAndBudget(nowMs, force) {
+  if (!M.call) return;
+  if (!cpuMon.waitingCpu && (force || nowMs - cpuMon.pollAt >= 1000)) {
+    cpuMon.pollAt = nowMs;
+    cpuMon.waitingCpu = true;
+    Promise.resolve(M.call('cpu')).then(r => {
+      cpuMon.waitingCpu = false;
+      if (!r || typeof r !== 'object') return;
+      cpuMon.lastCpu = r;
+      if (r.ready) {
+        const lVal = cpuHostLoad(r);
+        const pVal = cpuHostPeak(r);
+        const lateN = cpuHostLate(r);
+        cpuMon.lateAll += lateN;
+        if (lateN > 0) cpuMon.lateAt = performance.now();
+        if (pVal > cpuMon.peakHold) cpuMon.peakHold = pVal;
+        const sNow = song();
+        const exTier = clamp(Math.round((sNow && sNow.machine && sNow.machine.expanded) || 0), 0, 2);
+        const poolMax = Number((M.status && M.status.slotsMax) || r.pool || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+        const slotsNow = Number((M.status && M.status.slots != null) ? M.status.slots : (r.slots || 0)) || 0;
+        const chipPct = clamp((100 * slotsNow) / Math.max(1, poolMax), 0, 100);
+        cpuMon.hist.push({ load: lVal, peak: pVal, chip: chipPct });
+        if (cpuMon.hist.length > 60) cpuMon.hist.shift();
+      }
+    }, () => { cpuMon.waitingCpu = false; });
+  }
+  if (!cpuMon.waitingBudget && (force || (ui.cpu_open && nowMs - cpuMon.budgetAt >= 2500) || (!cpuMon.lastBudget && nowMs - cpuMon.budgetAt >= 2500))) {
+    cpuMon.budgetAt = nowMs;
+    cpuMon.waitingBudget = true;
+    Promise.resolve(M.call('budget')).then(b => {
+      cpuMon.waitingBudget = false;
+      if (b && typeof b === 'object') cpuMon.lastBudget = b;
+    }, () => { cpuMon.waitingBudget = false; });
+  }
+}
+
+function computeChipStats(s) {
+  const st = M.status || {};
+  const r = cpuMon.lastCpu && cpuMon.lastCpu.ready ? cpuMon.lastCpu : null;
+  const exTier = clamp(Math.round((s && s.machine && s.machine.expanded) || 0), 0, 2);
+  const ex = exTier > 0;
+  const tierLabel = exTier >= 2 ? 'ULTRA' : (exTier === 1 ? 'EXPANDED' : 'PERIOD');
+  const pool = Number(st.slotsMax || (cpuMon.lastBudget && cpuMon.lastBudget.pool) || (r && r.pool) || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+  const slots = Number(st.slots != null ? st.slots : (r ? r.slots : 0)) || 0;
+  const slotsPeak = Number(r ? r.slotsPeak : slots) || slots;
+  const isdPct = clamp((100 * slots) / Math.max(1, pool), 0, 100);
+  const stolenArr = Array.isArray(st.stolen) ? st.stolen : [];
+  const stolenTotal = stolenArr.reduce((a, b) => a + (Number(b) || 0), 0);
+
+  let activeVoices = 0;
+  if (Array.isArray(M.activity)) {
+    for (let t = 0; t < M.activity.length; t++) {
+      const a = M.activity[t];
+      if (!a) continue;
+      for (let v = 0; v < a.length; v++) {
+        if ((Number(a[v]) || 0) > 0.005) activeVoices++;
+      }
+    }
+  }
+
+  // Neural9 coprocessor: scan tracks/ops/kits for active cores & instances
+  const tracks = (s && Array.isArray(s.tracks)) ? s.tracks : [];
+  const coreCfg = new Array(9).fill(0);
+  const coreFire = new Array(9).fill(0);
+  let n9Instances = 0;
+  let n9ActiveTracks = 0;
+  let n9SoundingSlots = 0;
+  let dspInserts = 0;
+  let dspActiveTracks = 0;
+  let mxaUnmuted = 0;
+  let mxaEqOn = 0;
+  let mxaDynActive = 0;
+  const mixDyn = (st.mix && Array.isArray(st.mix.dyn)) ? st.mix.dyn : [];
+
+  const markCore = (c, isFiring) => {
+    const ci = Number(c);
+    if (ci >= 0 && ci <= 8) {
+      coreCfg[ci] = 1;
+      if (isFiring) coreFire[ci] = 1;
+    }
+  };
+  const coreFromOp = op => {
+    if (!op || op.type !== 'BUILT' || !op.inst || !Array.isArray(op.inst.parts)) return null;
+    const dp = op.inst.parts.find(pt => pt && pt.kind === 'ddsp');
+    if (!dp) return null;
+    const p = dp.set || dp.params || {};
+    const prog = Number(p.program != null ? p.program : -1);
+    const ca = clamp(Math.round(p.coreA != null ? p.coreA : 0), 0, 8);
+    const cb = clamp(Math.round(p.coreB != null ? p.coreB : 0), 0, 8);
+    const morph = Number(p.morph != null ? p.morph : 0);
+    const res = [];
+    if (ca === 0 && prog >= 147 && prog <= 158) res.push(8);
+    else res.push(ca);
+    if (morph > 2 && cb !== ca) res.push(cb);
+    return res;
+  };
+
+  for (let ti = 0; ti < tracks.length; ti++) {
+    const tr = tracks[ti];
+    if (!tr) continue;
+    const meter = Number((M.meters && M.meters[ti]) || 0);
+    const tSlots = Number((M.pool && M.pool[ti]) || 0);
+    const isFiring = meter > 0.008 || tSlots > 0;
+    let trHasN9 = false;
+    if (tr.mode === 3 && Array.isArray(tr.kit)) {
+      for (let pi = 0; pi < Math.min(8, tr.kit.length); pi++) {
+        const kp = tr.kit[pi];
+        if (!kp) continue;
+        const ops = Array.isArray(kp.ops) ? kp.ops : [];
+        let padN9 = false;
+        for (const op of ops) {
+          const cs = coreFromOp(op);
+          if (cs) {
+            padN9 = true;
+            for (const c of cs) markCore(c, isFiring);
+          }
+        }
+        if (padN9) { n9Instances++; trHasN9 = true; }
+      }
+    } else if (tr.patch && Array.isArray(tr.patch.ops)) {
+      for (let oi = 0; oi < Math.min(4, tr.patch.ops.length); oi++) {
+        const cs = coreFromOp(tr.patch.ops[oi]);
+        if (cs) {
+          n9Instances++;
+          trHasN9 = true;
+          for (const c of cs) markCore(c, isFiring);
+        }
+      }
+    }
+    if (trHasN9) {
+      n9ActiveTracks++;
+      if (isFiring) n9SoundingSlots += Math.max(1, tSlots);
+    }
+    if (Array.isArray(tr.inserts)) {
+      let trIns = 0;
+      for (const ins of tr.inserts) {
+        if (ins && ins.on !== false && ins.type && ins.type !== 'OFF') trIns++;
+      }
+      if (trIns > 0) {
+        dspInserts += trIns;
+        if (isFiring) dspActiveTracks++;
+      }
+    }
+    if (!tr.mute) mxaUnmuted++;
+    if (tr.eq && tr.eq.on !== false) mxaEqOn++;
+    if (Math.abs(Number(mixDyn[ti]) || 0) > 0.1) mxaDynActive++;
+  }
+
+  let dspSends = 0;
+  const fxList = (s && Array.isArray(s.fx)) ? s.fx : ((s && Array.isArray(s.sends)) ? s.sends : []);
+  for (const sd of fxList) {
+    if (sd && sd.type && sd.type !== 'OFF') dspSends++;
+  }
+  const n9Pct = clamp(Math.round(n9Instances * 1.8 + n9SoundingSlots * 2.2), 0, 100);
+  const dspRealPct = r ? cpuPct(r, (r.sends || 0) + cpuSum(r.inserts)) : 0;
+  const dspPct = clamp(Math.round(Math.max(dspRealPct * 2.2, (dspInserts * 4 + dspSends * 9) * (isPlaying() ? 1 : 0.45) + dspActiveTracks * 4)), 0, 100);
+  const limDb = (st.mix && st.mix.limiter != null) ? Number(st.mix.limiter) : 0;
+  const lufsM = (st.mix && st.mix.lufsM != null) ? Number(st.mix.lufsM) : -100;
+  const mxaPct = clamp(Math.round(mxaUnmuted * 4 + mxaEqOn * 2 + mxaDynActive * 6 + Math.min(25, Math.abs(limDb) * 4) + (isPlaying() ? 10 : 3)), 0, 100);
+
+  let vse = { active: false, pct: 0, text: 'STANDBY' };
+  const X = window.S88Vse;
+  if (ui.viz_open && X && typeof X.ready === 'function' && X.ready() && vizRuntime.vseStarted && typeof X.stats === 'function') {
+    const vst = X.stats();
+    const budget = Math.max(1, Number(vst.budget) || 1);
+    const pct = clamp(Math.round((100 * (Number(vst.cost) || 0)) / budget), 0, 100);
+    vse = { active: true, pct, text: `frame ${vst.frame || 0} · ${vst.cost || 0}/${budget} cyc · VRAM ${cpuFmtBytes(vst.vram || 0)}` };
+  }
+
+  return {
+    pool, ex, tierLabel, slots, slotsPeak, isdPct, stolenTotal, activeVoices,
+    coreCfg, coreFire, n9Instances, n9ActiveTracks, n9Pct,
+    dspInserts, dspSends, dspPct,
+    mxaUnmuted, mxaEqOn, mxaPct, limDb, lufsM,
+    vse,
+  };
+}
+
+function drawCpuHistory(cvs) {
+  if (!cvs) return;
+  const g = cvs.getContext('2d');
+  if (!g) return;
+  const w = cvs.width, h = cvs.height;
+  const isPx = document.body && document.body.classList.contains('pixel');
+  g.clearRect(0, 0, w, h);
+  g.fillStyle = isPx ? '#161622' : '#090b10';
+  g.fillRect(0, 0, w, h);
+
+  // Horizontal guide grid (25 / 50 / 75 / 100%)
+  g.strokeStyle = isPx ? 'rgba(130, 145, 190, 0.22)' : 'rgba(148, 163, 184, 0.16)';
+  g.lineWidth = 1;
+  for (let p = 25; p <= 75; p += 25) {
+    const y = Math.round(h - (p / 100) * (h - 6) - 3) + 0.5;
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(w, y);
+    g.stroke();
+  }
+
+  const hist = cpuMon.hist;
+  if (!hist.length) {
+    g.fillStyle = isPx ? '#8b93ad' : '#64748b';
+    g.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+    g.textAlign = 'center';
+    g.fillText('Press Play to record live Audio Thread CPU history', w / 2, h / 2 + 4);
+    g.textAlign = 'left';
+    return;
+  }
+
+  const nMax = 60;
+  const xFor = i => (w - 4) * ((nMax - hist.length + i) / Math.max(1, nMax - 1)) + 2;
+  const yFor = v => h - 3 - (clamp(v, 0, 100) / 100) * (h - 8);
+
+  // Chip slots % curve (cyan dashed/thin)
+  g.strokeStyle = '#38bdf8';
+  g.lineWidth = 1.4;
+  g.beginPath();
+  for (let i = 0; i < hist.length; i++) {
+    const x = xFor(i), y = yFor(hist[i].chip || 0);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+
+  // Host load filled area
+  const lastLoad = hist[hist.length - 1].load || 0;
+  const loadCol = lastLoad < 50 ? '#34d399' : (lastLoad < 80 ? '#fbbf24' : '#f87171');
+  const fillCol = lastLoad < 50 ? 'rgba(52, 211, 153, 0.22)' : (lastLoad < 80 ? 'rgba(251, 191, 36, 0.22)' : 'rgba(248, 113, 113, 0.26)');
+  g.beginPath();
+  g.moveTo(xFor(0), h - 2);
+  for (let i = 0; i < hist.length; i++) g.lineTo(xFor(i), yFor(hist[i].load || 0));
+  g.lineTo(xFor(hist.length - 1), h - 2);
+  g.closePath();
+  g.fillStyle = fillCol;
+  g.fill();
+
+  g.strokeStyle = loadCol;
+  g.lineWidth = 1.8;
+  g.beginPath();
+  for (let i = 0; i < hist.length; i++) {
+    const x = xFor(i), y = yFor(hist[i].load || 0);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+
+  // Peak line (amber)
+  g.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+  g.lineWidth = 1.1;
+  g.beginPath();
+  for (let i = 0; i < hist.length; i++) {
+    const x = xFor(i), y = yFor(hist[i].peak || 0);
+    if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.stroke();
+
+  // Right-edge scale hint
+  g.fillStyle = 'rgba(226, 232, 240, 0.55)';
+  g.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
+  g.fillText('100%', 4, 10);
+  g.fillText('50%', 4, Math.round(h / 2) + 2);
+}
+
+function setHeatBar(el, pctVal, baseCls) {
+  if (!el) return;
+  el.style.width = clamp(pctVal, 0, 100).toFixed(1) + '%';
+  el.className = baseCls + ' ' + cpuHeatClass(pctVal);
+}
+
+function updateCpuMonitorDom(nowMs, force) {
+  if (!force && nowMs - cpuMon.domAt < 150) return;
+  cpuMon.domAt = nowMs;
+  pollCpuAndBudget(nowMs, false);
+
+  const s = song();
+  const r = (cpuMon.lastCpu && cpuMon.lastCpu.ready) ? cpuMon.lastCpu : null;
+  const load = r ? cpuHostLoad(r) : 0;
+  const peak = r ? cpuHostPeak(r) : 0;
+  const ch = computeChipStats(s);
+
+  // ---- Compact bottom bar strip
+  const hv = document.querySelector('[data-cpu="host-val"]');
+  if (hv) hv.textContent = r ? cpuFmtPct(load) : 'IDLE';
+  const hb = document.querySelector('[data-cpu="host-bar"]');
+  setHeatBar(hb, r ? load : 0, 'cpu-mini-fill');
+  const hp = document.querySelector('[data-cpu="host-peak"]');
+  if (hp) {
+    hp.style.left = clamp(r ? Math.max(peak, cpuMon.peakHold) : 0, 0, 100).toFixed(1) + '%';
+    hp.style.opacity = r ? '1' : '0';
+  }
+  const hl = document.querySelector('[data-cpu="host-late"]');
+  if (hl) {
+    hl.classList.toggle('on', cpuMon.lateAll > 0);
+    hl.title = cpuMon.lateAll > 0 ? `${cpuMon.lateAll} late audio block(s) since page load` : 'Zero late audio blocks';
+  }
+  const cv = document.querySelector('[data-cpu="chip-val"]');
+  if (cv) cv.textContent = `${ch.slots}/${ch.pool}`;
+  const cb = document.querySelector('[data-cpu="chip-bar"]');
+  if (cb) cb.style.width = clamp(ch.isdPct, 0, 100).toFixed(1) + '%';
+
+  const setLed = (id, on, hot) => {
+    const el = document.querySelector(`[data-cpu-led="${id}"]`);
+    if (!el) return;
+    el.classList.toggle('on', !!on);
+    el.classList.toggle('hot', !!hot);
+  };
+  setLed('n9', ch.n9Instances > 0, ch.coreFire.some(Boolean));
+  setLed('isd', ch.slots > 0, ch.isdPct >= 75);
+  setLed('dsp', ch.dspInserts > 0 || ch.dspSends > 0, ch.dspPct >= 55 && isPlaying());
+  setLed('mxa', ch.mxaUnmuted > 0, Math.abs(ch.limDb) > 0.5);
+
+  if (!ui.cpu_open) return;
+
+  // ---- Modal Header
+  const eb = document.querySelector('[data-cpu-m="engine-badge"]');
+  if (eb) eb.textContent = M.backend === 'web' ? 'WASM · AudioWorklet' : 'Native C++ · Audio Thread';
+  const vd = document.querySelector('[data-cpu-m="verdict"]');
+  if (vd) {
+    if (!r) { vd.textContent = 'IDLE · START PLAY'; vd.className = 'cpu-verdict-pill'; }
+    else if (cpuMon.lateAll > 0 && performance.now() - cpuMon.lateAt < 10000) {
+      vd.textContent = `XRUN · ${cpuMon.lateAll} LATE`; vd.className = 'cpu-verdict-pill heat-hot';
+    } else if (load < 35 && peak < 65) {
+      vd.textContent = 'HEALTHY HEADROOM'; vd.className = 'cpu-verdict-pill heat-ok';
+    } else if (load < 65 && peak < 90) {
+      vd.textContent = 'MODERATE LOAD'; vd.className = 'cpu-verdict-pill heat-warn';
+    } else {
+      vd.textContent = 'HIGH CPU LOAD'; vd.className = 'cpu-verdict-pill heat-hot';
+    }
+  }
+
+  // ---- Left Column: Real Host CPU
+  const hlNum = document.querySelector('[data-cpu-m="host-load"]');
+  if (hlNum) {
+    hlNum.textContent = r ? cpuFmtPct(load) : 'IDLE';
+    hlNum.className = 'cpu-hero-num ' + (r ? cpuHeatClass(load) : '');
+  }
+  const hpkNum = document.querySelector('[data-cpu-m="host-peak"]');
+  if (hpkNum) hpkNum.textContent = r ? `${cpuFmtPct(peak)} / ${cpuFmtPct(cpuMon.peakHold)}` : '—';
+  const hltNum = document.querySelector('[data-cpu-m="host-late"]');
+  if (hltNum) {
+    hltNum.textContent = String(cpuMon.lateAll);
+    hltNum.className = 'cpu-kpi-val' + (cpuMon.lateAll > 0 ? ' heat-hot' : '');
+  }
+  const ufps = document.querySelector('[data-cpu-m="ui-fps"]');
+  if (ufps) ufps.textContent = cpuMon.uiPerf.fps > 0 ? `${Math.round(cpuMon.uiPerf.fps)} · ${cpuMon.uiPerf.avgMs.toFixed(1)}ms` : '—';
+
+  setHeatBar(document.querySelector('[data-cpu-m="host-bar"]'), r ? load : 0, 'cpu-bar-fill');
+  const hpm = document.querySelector('[data-cpu-m="host-peak-mark"]');
+  if (hpm) {
+    hpm.style.left = clamp(r ? cpuMon.peakHold : 0, 0, 100).toFixed(1) + '%';
+    hpm.style.opacity = r ? '1' : '0';
+  }
+
+  drawCpuHistory(document.getElementById('cpu-hist-cvs'));
+
+  const voicesMs = r ? cpuSum(r.voices) : 0;
+  const deskMs = r ? (cpuSum(r.inserts) + (Number(r.strips) || 0) + (Number(r.groups) || 0)) : 0;
+  const sendsMs = r ? (Number(r.sends) || 0) : 0;
+  const masterMs = r ? (Number(r.master) || 0) : 0;
+  const seqMs = r ? Math.max(0, (Number(r.total) || 0) - (voicesMs + deskMs + sendsMs + masterMs)) : 0;
+  const workletMs = (r && r.worklet && r.worklet.blocks)
+    ? Math.max(0, Number(r.worklet.ms || 0) - (Number(r.total) || 0) * r.worklet.blocks / Math.max(1, r.blocks))
+    : 0;
+  const stageMs = [voicesMs, deskMs, sendsMs, masterMs, seqMs, workletMs];
+  const stageWin = r ? cpuWinMs(r) : 1000;
+  for (let i = 0; i < 6; i++) {
+    const sp = r ? (i === 5 && r.worklet && r.worklet.blocks
+      ? (100 * stageMs[i]) / Math.max(1e-6, r.worklet.blocks * (Number(r.blockMs) || 2.667))
+      : (100 * stageMs[i]) / stageWin) : 0;
+    setHeatBar(document.querySelector(`[data-cpu-stage-bar="${i}"]`), sp, 'cpu-bar-fill');
+    const sv = document.querySelector(`[data-cpu-stage-val="${i}"]`);
+    if (sv) sv.textContent = r ? cpuFmtPct(sp) : '—';
+  }
+
+  // Track real CPU list
+  const hostTrEl = document.getElementById('cpu-host-tracks');
+  if (hostTrEl && s && Array.isArray(s.tracks)) {
+    const rows = s.tracks.map((tr, ti) => {
+      const ms = r ? ((Number(r.voices && r.voices[ti]) || 0) + (Number(r.inserts && r.inserts[ti]) || 0)) : 0;
+      const p = r ? cpuPct(r, ms) : 0;
+      return { ti, name: (tr && tr.name) || `Track ${ti + 1}`, p };
+    }).sort((a, b) => b.p - a.p);
+    hostTrEl.innerHTML = rows.map(row => {
+      const col = trackCol(row.ti);
+      const cls = cpuHeatClass(row.p);
+      return `<div class="cpu-tr-row"><span class="cpu-tr-dot" style="background:${col}"></span><span class="cpu-tr-name">${escHtml(row.name)}</span><span class="cpu-bar-track"><span class="cpu-bar-fill ${cls}" style="width:${clamp(row.p * 2, 0, 100).toFixed(1)}%"></span></span><span class="cpu-tr-val">${r ? cpuFmtPct(row.p) : '—'}</span></div>`;
+    }).join('');
+  }
+
+  // Host runtime specs
+  const specsEl = document.getElementById('cpu-host-specs');
+  if (specsEl) {
+    const nav = (typeof navigator !== 'undefined') ? navigator : {};
+    const ac = (window.S88Web && typeof window.S88Web.context === 'function') ? window.S88Web.context() : null;
+    const lat = (ac && ac.baseLatency != null) ? `${Math.round(1000 * (ac.baseLatency + (ac.outputLatency || 0)))} ms` : 'Host';
+    const sr = (r && r.sampleRate) || (M.sampleRate ? M.sampleRate() : 48000);
+    const blk = (r && r.block) || 128;
+    const blkMs = r && r.blockMs ? `${Number(r.blockMs).toFixed(2)} ms` : `${(blk * 1000 / sr).toFixed(2)} ms`;
+    const slowCmd = (r && r.worklet && r.worklet.slow) ? `${r.worklet.slow.cmd} (${r.worklet.slow.ms} ms)` : 'None';
+    const specs = [
+      ['Sample Rate', `${sr} Hz · ${blk} smp (${blkMs})`],
+      ['Output Latency', lat],
+      ['WASM Heap', r && r.heap ? cpuFmtBytes(r.heap) : 'Native'],
+      ['Clock', (r && r.clock) || 'steady_clock'],
+      ['Slowest Call', slowCmd],
+      ['Host Cores', `${nav.hardwareConcurrency || '?'}${nav.deviceMemory ? ` · ${nav.deviceMemory} GB` : ''} · ${window.devicePixelRatio || 1}×`],
+    ];
+    specsEl.innerHTML = specs.map(([k, v]) => `<div class="cpu-spec"><span class="cpu-spec-k">${escHtml(k)}</span><span class="cpu-spec-v">${escHtml(v)}</span></div>`).join('');
+  }
+
+  // ---- Right Column: Fake Stellate 88 Hardware Chips
+  const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
+  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} / ${ch.pool}`;
+  const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
+  if (isdPkEl) isdPkEl.textContent = String(ch.slotsPeak);
+  const isdStEl = document.querySelector('[data-cpu-m="isd-stolen"]');
+  if (isdStEl) {
+    isdStEl.textContent = String(ch.stolenTotal);
+    isdStEl.className = 'cpu-kpi-val' + (ch.stolenTotal > 0 ? ' heat-warn' : '');
+  }
+  const isdVxEl = document.querySelector('[data-cpu-m="isd-voices"]');
+  if (isdVxEl) isdVxEl.textContent = String(ch.activeVoices);
+  const isdBar = document.querySelector('[data-cpu-m="isd-bar"]');
+  if (isdBar) {
+    isdBar.style.width = clamp(ch.isdPct, 0, 100).toFixed(1) + '%';
+    isdBar.className = 'cpu-bar-fill ' + (ch.isdPct >= 85 ? 'heat-hot' : (ch.isdPct >= 60 ? 'heat-warn' : 'chip'));
+  }
+
+  const updateChipCard = (id, pctVal, subTxt, barCls) => {
+    const ve = document.querySelector(`[data-cpu-chip-val="${id}"]`);
+    if (ve) ve.textContent = `${Math.round(pctVal)}%`;
+    const be = document.querySelector(`[data-cpu-chip-bar="${id}"]`);
+    if (be) { be.style.width = clamp(pctVal, 0, 100).toFixed(1) + '%'; be.className = 'cpu-bar-fill ' + barCls; }
+    const se = document.querySelector(`[data-cpu-chip-sub="${id}"]`);
+    if (se) se.textContent = subTxt;
+  };
+  const cfgCount = ch.coreCfg.reduce((a, b) => a + b, 0);
+  const fireNames = N9_CORE_NAMES.filter((_, i) => ch.coreFire[i]);
+  updateChipCard('n9', ch.n9Pct,
+    `${ch.n9Instances} inst · ${ch.n9ActiveTracks} tracks · ${cfgCount}/9 cores${fireNames.length ? ' · firing ' + fireNames.join(' ') : ''}`, 'n9');
+  for (let ci = 0; ci < 9; ci++) {
+    const ce = document.querySelector(`[data-cpu-n9-core="${ci}"]`);
+    if (!ce) continue;
+    ce.classList.toggle('configured', !!ch.coreCfg[ci]);
+    ce.classList.toggle('firing', !!ch.coreFire[ci]);
+  }
+  updateChipCard('isd', ch.isdPct,
+    `${ch.slots} of ${ch.pool} slots (${ch.tierLabel}) · ${ch.activeVoices} active voices`,
+    ch.isdPct >= 85 ? 'heat-hot' : (ch.isdPct >= 60 ? 'heat-warn' : 'chip'));
+  const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
+  const dspCards = 1 + nSub;
+  updateChipCard('dsp', ch.dspPct,
+    `${dspCards} DSP-88 card(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
+  updateChipCard('mxa', ch.mxaPct,
+    `${ch.mxaUnmuted} strips · ${ch.mxaEqOn} EQ · LIM ${ch.limDb.toFixed(1)} dB${ch.lufsM > -90 ? ` · ${ch.lufsM.toFixed(1)} LUFS` : ''}`, 'chip');
+  updateChipCard('vse', ch.vse.pct, ch.vse.text, ch.vse.active ? 'n9' : 'chip');
+
+  // ROM / RAM / DISK banks
+  const bud = cpuMon.lastBudget || {};
+  const setMem = (id, used, cap) => {
+    const ve = document.querySelector(`[data-cpu-mem-val="${id}"]`);
+    const be = document.querySelector(`[data-cpu-mem-bar="${id}"]`);
+    if (!cap) {
+      if (ve) ve.textContent = id === 'disk' ? 'NO CARD' : '—';
+      if (be) be.style.width = '0%';
+      return;
+    }
+    const p = clamp((100 * (used || 0)) / Math.max(1, cap), 0, 100);
+    if (ve) ve.textContent = `${cpuFmtBytes(used)} / ${cpuFmtBytes(cap)}`;
+    const barCls = id === 'rom' ? 'chip' : (p >= 85 ? 'heat-hot' : (p >= 65 ? 'heat-warn' : 'chip'));
+    if (be) { be.style.width = p.toFixed(1) + '%'; be.className = 'cpu-bar-fill ' + barCls; }
+  };
+  setMem('rom', bud.romUsed || 0, bud.rom || (16 << 20));
+  setMem('ram', bud.ramUsed || 0, bud.ram || (ch.ex ? (8 << 20) : (2 << 20)));
+  setMem('disk', bud.diskUsed || 0, bud.disk || 0);
+
+  // Per-track ISD-88 slots
+  const chipTrEl = document.getElementById('cpu-chip-tracks');
+  if (chipTrEl && s && Array.isArray(s.tracks)) {
+    const tNow = performance.now();
+    chipTrEl.innerHTML = s.tracks.map((tr, ti) => {
+      const col = trackCol(ti);
+      const nm = (tr && tr.name) || `Track ${ti + 1}`;
+      const sl = Number((M.pool && M.pool[ti]) || 0);
+      const stolenFlash = (tNow - (cpuMon.stolenAt[ti] || -1e9)) < 450;
+      const pctW = clamp((100 * sl) / Math.max(1, ch.pool / 4), 0, 100);
+      return `<div class="cpu-tr-row${stolenFlash ? ' stolen' : ''}"><span class="cpu-tr-dot" style="background:${col}"></span><span class="cpu-tr-name">${escHtml(nm)}</span><span class="cpu-bar-track"><span class="cpu-bar-fill ${stolenFlash ? 'heat-hot' : 'chip'}" style="width:${pctW.toFixed(1)}%"></span></span><span class="cpu-tr-val">${sl} sl${stolenFlash ? '!' : ''}</span></div>`;
+    }).join('');
+  }
+}
+
+const TRACK_COLS = ['#ff6633', '#ffbb22', '#99dd44', '#33ccbb', '#55aaff', '#8877ff', '#cc66ee', '#ff77bb'];
+function trackCol(ti) { return TRACK_COLS[((ti | 0) % 8 + 8) % 8]; }
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function updateLiveMetersAndVisuals(nowMs) {
+  if (M.meters) {
+    document.querySelectorAll('.track-vu-fill[data-vu-track]').forEach(el => {
+      const ti = Number(el.getAttribute('data-vu-track'));
+      const v = clamp(Number(M.meters[ti] || 0) * 140, 0, 100);
+      el.style.width = v.toFixed(1) + '%';
+    });
+  }
+  if (M.status && M.status.mix && Array.isArray(M.status.mix.groups)) {
+    document.querySelectorAll('.group-vu-fill[data-vu-group]').forEach(el => {
+      const gi = Number(el.getAttribute('data-vu-group'));
+      const gp = M.status.mix.groups[gi];
+      const v = clamp(Number((gp && gp.peak) || 0) * 140, 0, 100);
+      el.style.width = v.toFixed(1) + '%';
+    });
+  }
+  if (M.masterLR) {
+    const lEl = document.querySelector('.master-vu-fill[data-vu-master="L"]');
+    const rEl = document.querySelector('.master-vu-fill[data-vu-master="R"]');
+    if (lEl) lEl.style.width = clamp(Number(M.masterLR[0] || 0) * 140, 0, 100).toFixed(1) + '%';
+    if (rEl) rEl.style.width = clamp(Number(M.masterLR[1] || 0) * 140, 0, 100).toFixed(1) + '%';
+  }
+  const web = window.S88Web;
+  const samples = web && typeof web.masterScope === 'function' ? web.masterScope() : null;
+  const bins = ui.viz_open && web && typeof web.masterSpectrum === 'function' ? web.masterSpectrum() : null;
+  drawMiniScope(samples);
+  if (ui.viz_open) drawVizStage(nowMs, samples, bins);
+  updateCpuMonitorDom(nowMs, false);
 }
 
 // ======================================================================= PLAYHEAD & KEYBOARD SHORTCUTS
-function tick() {
+function tick(nowMs) {
+  const tTick0 = performance.now();
   const s = song();
   const ph = document.getElementById('playhead');
   if (ph && s && M.transport) {
@@ -4634,6 +7934,38 @@ function tick() {
       ph.classList.remove('on');
     }
   }
+  updateLiveMetersAndVisuals(nowMs || performance.now());
+  // Live Note Editor playhead
+  const nePh = document.getElementById('ne-playhead');
+  if (nePh && ui.editor && ui.editor.pat >= 0 && s && isPlaying()) {
+    const tr = s.tracks && s.tracks[ui.editor.track];
+    const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+    const patLen = Math.max(16, (pat && pat.len) || 16);
+    let steps = typeof M.heardSteps === 'function' ? M.heardSteps() : ((M.transport && M.transport.posSteps) || 0);
+    if (statusClock.valid) {
+      const dtSec = clamp((performance.now() - statusClock.atMs) / 1000, 0, 0.08);
+      steps = statusClock.steps + dtSec * ((statusClock.bpm / 60) * 4);
+    }
+    const localStep = mod(steps, patLen);
+    nePh.style.left = (78 + localStep * 34) + 'px';
+    nePh.classList.add('on');
+  } else if (nePh) {
+    nePh.classList.remove('on');
+  }
+  const tTickEnd = performance.now();
+  const up = cpuMon.uiPerf;
+  up.frames++;
+  up.workMs += Math.max(0, tTickEnd - tTick0);
+  if (!up.secAt) up.secAt = tTickEnd;
+  if (tTickEnd - up.secAt >= 1000) {
+    const dt = Math.max(1, tTickEnd - up.secAt);
+    up.fps = (up.frames * 1000) / dt;
+    up.avgMs = up.workMs / Math.max(1, up.frames);
+    up.busyPct = clamp((100 * up.workMs) / dt, 0, 100);
+    up.frames = 0;
+    up.workMs = 0;
+    up.secAt = tTickEnd;
+  }
   requestAnimationFrame(tick);
 }
 
@@ -4641,7 +7973,65 @@ window.addEventListener('keydown', e => {
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
-  else if (!ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4' || e.key === '5')) {
+  else if (ui.editor && !activePicker) {
+    const kl = e.key.toLowerCase();
+    const modK = e.metaKey || e.ctrlKey;
+    if (modK && kl === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
+      else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
+    } else if (modK && kl === 'a' && ui.editor.pat >= 0) {
+      e.preventDefault();
+      const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
+      ui.editor.sel = pat && pat.notes ? pat.notes.map((_, i) => i) : [];
+      scheduleRender();
+    } else if (modK && kl === 'c' && ui.editor.pat >= 0) {
+      const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
+      const sel = (ui.editor.sel || []).filter(i => pat && pat.notes[i]);
+      if (sel.length) {
+        e.preventDefault();
+        ui.editor.clip = sel.map(i => clone(pat.notes[i]));
+      }
+    } else if (modK && kl === 'v' && ui.editor.pat >= 0 && Array.isArray(ui.editor.clip) && ui.editor.clip.length) {
+      e.preventDefault();
+      const pat = song().tracks[ui.editor.track].patterns[ui.editor.pat];
+      const steps = Math.max(16, pat.len || 16);
+      const baseLen = pat.notes.length;
+      const copies = ui.editor.clip.map(nt => Object.assign(clone(nt), { s: mod((nt.s | 0) + 1, steps) }));
+      if (Doc.dispatch(E.addNotes(song(), ui.editor.track, ui.editor.pat, copies), { label: 'PASTE NOTES' })) {
+        ui.editor.sel = copies.map((_, k) => baseLen + k);
+        scheduleRender();
+      }
+    } else if (modK && kl === 'd') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_dup_notes' }, e, document.body);
+    } else if (!modK && kl === 'd') {
+      ui.editor.tool = 'draw'; scheduleRender();
+    } else if (!modK && kl === 's') {
+      ui.editor.tool = 'select'; scheduleRender();
+    } else if (!modK && kl === 'b') {
+      ui.editor.tool = 'sub'; scheduleRender();
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_del_selected' }, e, document.body);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_transpose', semi: e.shiftKey ? 12 : 1 }, e, document.body);
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_transpose', semi: e.shiftKey ? -12 : -1 }, e, document.body);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_nudge', delta: -1 }, e, document.body);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      dispatchAction({ do: 'ne_nudge', delta: 1 }, e, document.body);
+    } else if (e.key === 'Escape') {
+      if (ui.editor.sel && ui.editor.sel.length) { ui.editor.sel = []; scheduleRender(); }
+      else { ui.editor = null; if (ui.guide && ui.guide.suspended) resumeGuideFromSubEditor(); else scheduleRender(); }
+    }
+  }
+  else if (!ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4' || e.key === '5')) {
     const nextTab = e.key === '1' ? 'arrange' : (e.key === '2' ? 'lanes' : (e.key === '3' ? 'ops' : (e.key === '4' ? 'sound' : 'mix')));
     ui.tab = nextTab;
     ui.row_views = {};
@@ -4653,10 +8043,12 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
     else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
-  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl) {
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open) {
     if (song() && song().sections && song().sections.length) { e.preventDefault(); removeScene(ui.selected_sec); }
   } else if (e.key === 'Escape') {
-    if (ui.home_spl) { ui.home_spl = null; scheduleRender(); }
+    if (activePicker) { closeStellatePicker(); return; }
+    if (ui.cpu_open) { ui.cpu_open = false; scheduleRender(); }
+    else if (ui.home_spl) { ui.home_spl = null; scheduleRender(); }
     else if (ui.trans_pop) { ui.trans_pop = null; scheduleRender(); }
     else if (ui.tf) { ui.tf = null; scheduleRender(); }
     else if (ui.cell_pop) { ui.cell_pop = null; scheduleRender(); }
@@ -4676,6 +8068,7 @@ async function boot() {
     await Promise.all([M.ready, SPL.ensureReady()]);
     if (!M.song && M.newSong) M.song = M.newSong();
     Doc.ensure();
+    await portSongToNeural9(M.song);
     initialDemoSong = clone(M.song);
 
     // Restore saved user song & workspace state instead of resetting to the demo song!
@@ -4690,8 +8083,11 @@ async function boot() {
           }
         }
       }
+      await portSongToNeural9(savedSong);
       Doc.load(savedSong, { keepHistory: false });
       if (M.flush) M.flush();
+    } else if (M.flush) {
+      M.flush();
     }
     restoreUiState(M.song);
     if (ui.tab === 'sound' && M.song && M.song.tracks.length) {
@@ -4703,6 +8099,14 @@ async function boot() {
     const prevOnStatus = M.onStatus;
     M.onStatus = st => {
       if (typeof prevOnStatus === 'function') prevOnStatus(st);
+      if (st && Array.isArray(st.stolen)) {
+        const tNowSt = performance.now();
+        for (let si = 0; si < st.stolen.length; si++) {
+          const val = Number(st.stolen[si]) || 0;
+          if (cpuMon.stolenPrev[si] != null && val > cpuMon.stolenPrev[si]) cpuMon.stolenAt[si] = tNowSt;
+          cpuMon.stolenPrev[si] = val;
+        }
+      }
       const nowPlaying = !!(st && st.transport && st.transport.playing);
       if (nowPlaying !== lastStatusPlaying) {
         lastStatusPlaying = nowPlaying;

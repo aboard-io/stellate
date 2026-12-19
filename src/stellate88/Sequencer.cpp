@@ -444,7 +444,7 @@ void Engine::scheduleStep(int t, long k) {
     const int snd = soundAt(t, k);
     const Patch& sp = tr.sound(snd >= 0 ? snd : rt.snd);
     bool singing = false; // a track that sings (a VOICE operator)
-    if (!drum) for (const auto& o : sp.ops) singing = singing || o.type == OP_VOICE;
+    if (!drum) for (const auto& o : sp.ops) singing = singing || isSingingOp(o);
     const int from = tr.wordsFrom >= 0 && tr.wordsFrom < S.nTracks && tr.wordsFrom != t ? tr.wordsFrom : -1;
     for (int i = 0; i < rt.bar.n; ++i) {
         const MNote& x = rt.bar.e[i];
@@ -460,7 +460,8 @@ void Engine::scheduleStep(int t, long k) {
         LayerRt& R = rt.lay[q];
         const auto& Ls = tr.layersOf(rt.laySound);
         if (q >= int(Ls.size())) break;
-        const bool lsings = Ls[size_t(q)].type == OP_VOICE;
+        const auto& Lq = Ls[size_t(q)];
+        const bool lsings = Lq.type == OP_VOICE || (Lq.op >= 0 && Lq.op < numOps && isSingingOp(Lq.patch.ops[size_t(Lq.op)]));
         for (int i = 0; i < R.bar.n; ++i) {
             const MNote& x = R.bar.e[i];
             const int s = int(std::floor(x.t + 1e-4f));
@@ -489,7 +490,7 @@ void Engine::scheduleNote(int t, int lay, const NoteList& bar, int i, long k0, i
     bool ownBreath = true; // (BREATH SYNC set; else the style's, left out where the note cannot start early enough)
     { const auto& Ls = tr.layersOf(rt.laySound); // (a MANGLE operator's layer sings from its own patch)
       const Patch& ip = lay >= 0 && lay < int(Ls.size()) ? Ls[size_t(lay)].patch : sp;
-      if (singing) for (const auto& o : ip.ops) if (o.type == OP_VOICE) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
+      if (singing) for (const auto& o : ip.ops) if (isSingingOp(o)) { ownBreath = o.inhale > 0; inhale = ownBreath ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); break; } } // (0: the style's own breath)
     {
         const long ks = k0 + std::clamp(long(std::lround(x.t)), 0L, long(K)) ;
         double at = stepPos(t, ks) + (double(x.t) - double(ks - k0)) * D;
@@ -664,7 +665,7 @@ void Engine::sequenceTo(double p1, double limit) {
         const double D = DIV_STEPS[tr.div];
         rt.ahead = 0; // a singer that breathes before its phrases is scheduled as far ahead as the breath
         if (tr.mode != MODE_DRUMS && !tr.words.empty())
-            for (const auto& o : tr.patch.ops) if (o.type == OP_VOICE) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * bpm / 15; break; }
+            for (const auto& o : tr.patch.ops) if (isSingingOp(o)) { const float inh = o.inhale > 0 ? o.inhale : styleInhale(o.vstyle, voiceOf(o).buzz || voiceOf(o).unvoiced ? -1 : o.voiceType); if (inh > 0) rt.ahead = (180 + inh * 2.2 + 160) / 1000 * bpm / 15; break; }
         for (int guard = 0; guard < 4096; ++guard) {
             const double nominal = rt.origin + double(rt.k) * D;
             if (limit >= 0 && nominal >= limit - 1e-9) break;

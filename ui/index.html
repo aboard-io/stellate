@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="simple.css?v=11">
-<link rel="stylesheet" href="pixel.css?v=11">
+<link rel="stylesheet" href="simple.css?v=37">
+<link rel="stylesheet" href="pixel.css?v=37">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -20,22 +20,23 @@
     document.body.appendChild(s);
   });
   const CORE = [
-    'model.js',
+    'model.js?v=37',
     'midi-io.js',
-    'web-backend.js?v=16fam',
-    'bridge.js',
+    'web-backend.js?v=37',
+    'bridge.js?v=37',
     'os/host/host.js',
     'os/music/theory.js',
     'os/doc/ops.js',
     'os/doc/names.js',
     'os/doc/fold.js',
-    'os/doc/schema.js',
+    'os/doc/schema.js?v=37',
     'os/doc/edits.js',
     'os/doc/store.js',
     'os/core/spl.js',
+    'os/video/vse.js',
     'stellate.js',
-    'spl-bridge.js?v=12',
-    'spl-ui.js?v=12',
+    'spl-bridge.js?v=37',
+    'spl-ui.js?v=37',
   ];
   (async () => {
     const inPlugin = !!window.__JUCE__;

@@ -1,6 +1,7 @@
 # UI-VOICE: horizontal signal-path Singing Voice, Lyrics & Universal ML blocks in SPL.
 # Renders inside a single instrument row with tactile square infosliders (zero range sliders).
 use "ui-kit"
+use "ui-viz"
 
 def _v_isl(lbl, lo, hi, stp, val, fmt_v, ti, op_idx, fld, unit, col, def_v)
   let act = {do: "se_patch_field", track: ti, pad: 0, path: ["ops", op_idx, fld], label: lbl, merge: "vox:" + str(ti) + ":" + fld, quiet: true, num: true}
@@ -57,18 +58,21 @@ def render_voice_blocks(ti, vui, col, ctx)
       ui_sel("sig-sel sm", choir_opts, vui.choir, {title: "Choir count"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "choir"], label: "CHOIR", num: true}),
       ui_sel("sig-sel sm", harm_opts, vui.harmony, {title: "Harmony"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", oi, "harmony"], label: "HARMONY", num: true})
     ]),
-    ui_el("div", "sig-isl-stack", [
-      ui_el("div", "sig-isl-row", [
-        _v_isl("EFFORT", 0, 100, 1, vui.effort, str(vui.effort) + "%", ti, oi, "effort", "%", col, 50),
-        _v_isl("DICTION", 0, 100, 1, vui.diction, str(vui.diction) + "%", ti, oi, "diction", "%", col, 50),
-        _v_isl("BREATH", 0, 100, 1, vui.breath, str(vui.breath) + "%", ti, oi, "breath", "%", col, 10),
-        _v_isl("VOWEL", -100, 100, 1, vui.vowel, str(vui.vowel), ti, oi, "vowel", "", col, 0)
-      ]),
-      ui_el("div", "sig-isl-row", [
-        _v_isl("RING", 0, 100, 1, vui.ring, str(vui.ring) + "%", ti, oi, "singRing", "%", col, 15),
-        _v_isl("GROWL", 0, 100, 1, vui.growl, str(vui.growl) + "%", ti, oi, "growl", "%", col, 0),
-        _v_isl("VIB HZ", 3, 9, 0.2, vui.vib_rate, str(vui.vib_rate) + "Hz", ti, oi, "vibRate", "Hz", col, 5.5),
-        _v_isl("LEGATO", 0, 100, 1, vui.legato, str(vui.legato) + "%", ti, oi, "legato", "%", col, 50)
+    ui_el("div", "sig-row-viz", [
+      ui_el("div", "sig-viz-mini", [viz_vocal_svg(vui.effort, vui.vowel, vui.ring, vui.growl, vui.breath, col)]),
+      ui_el("div", "sig-isl-stack", [
+        ui_el("div", "sig-isl-row", [
+          _v_isl("EFFORT", 0, 100, 1, vui.effort, str(vui.effort) + "%", ti, oi, "effort", "%", col, 50),
+          _v_isl("DICTION", 0, 100, 1, vui.diction, str(vui.diction) + "%", ti, oi, "diction", "%", col, 50),
+          _v_isl("BREATH", 0, 100, 1, vui.breath, str(vui.breath) + "%", ti, oi, "breath", "%", col, 10),
+          _v_isl("VOWEL", -100, 100, 1, vui.vowel, str(vui.vowel), ti, oi, "vowel", "", col, 0)
+        ]),
+        ui_el("div", "sig-isl-row", [
+          _v_isl("RING", 0, 100, 1, vui.ring, str(vui.ring) + "%", ti, oi, "singRing", "%", col, 15),
+          _v_isl("GROWL", 0, 100, 1, vui.growl, str(vui.growl) + "%", ti, oi, "growl", "%", col, 0),
+          _v_isl("VIB HZ", 3, 9, 0.2, vui.vib_rate, str(vui.vib_rate) + "Hz", ti, oi, "vibRate", "Hz", col, 5.5),
+          _v_isl("LEGATO", 0, 100, 1, vui.legato, str(vui.legato) + "%", ti, oi, "legato", "%", col, 50)
+        ])
       ])
     ])
   ])
@@ -95,59 +99,864 @@ def render_voice_blocks(ti, vui, col, ctx)
   return [v_block, l_block]
 end
 
-# Universal Trained Instrument (16-Family / 128-GM Neural-DDSP) horizontal block
-def render_uml_blocks(ti, uml, t_st, col, ctx)
+# Context-aware Neural9 CoProcessor macro names & status badges per silicon core (including real C++ physical models 128..146)
+def _n9_core_meta(cid, prog_v, matter_v, drive_v)
+  let dx_algs = ["ALG 5 E.PNO", "ALG 1 BRASS", "ALG 16 BELL", "ALG 18 LEAD", "ALG 22 CLAV", "ALG 32 ORGAN"]
+  let m = {
+    tag: "ACU", short: "Acoustic", badge: "128-GM ROM", frozen: false,
+    matter: "STIFFNESS", drive: "PRESSURE", uni: "SYMPATH",
+    strike: "HAMMER", bright: "BRIGHT", space: "CHAMBER",
+    matter_fmt: "pct127",
+    tip_matter: "String stiffness & partial dispersion",
+    tip_drive: "Nonlinear air/pressure wave steepening",
+    tip_uni: "Coupled sympathetic twin-string unison",
+    tip_strike: "Physical hammer / exciter onset energy",
+    tip_bright: "Spectral tilt + resonant SVF cutoff",
+    tip_space: "Breath/rosin + Hadamard acoustic chamber"
+  }
+  if cid == 0 and prog_v >= 147
+    return {
+      tag: "ACU", short: "Drum Circ", badge: "DRUM CIRCUIT", frozen: false,
+      matter: "TONE", drive: "SNAP", uni: "DECAY",
+      strike: "ACCENT", bright: "BRIGHT", space: "ROOM",
+      matter_fmt: "pct127",
+      tip_matter: "Analog drum circuit pitch / filter tone",
+      tip_drive: "Transient snap, click & noise bite",
+      tip_uni: "Circuit decay length (20% to 250%)",
+      tip_strike: "Hit accent & saturation punch",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Drum room & stereo spread"
+    }
+  end
+  if cid == 0 and prog_v >= 128
+    if prog_v <= 131
+      return {
+        tag: "ACU", short: "Piano Phys", badge: "PIANO PHYSICS", frozen: false,
+        matter: "HAMMER", drive: "STRIKE", uni: "DECAY",
+        strike: "BODY", bright: "STIFF", space: "LID OPEN",
+        matter_fmt: "pct127",
+        tip_matter: "Hammer felt hardness (soft warm felt to bright hard felt)",
+        tip_drive: "Hammer strike point along the string",
+        tip_uni: "String decay & damping time",
+        tip_strike: "Soundboard ring & case knock",
+        tip_bright: "String stiffness & inharmonicity",
+        tip_space: "Grand piano lid opening (0% shut, 100% open)"
+      }
+    end
+    if prog_v <= 137
+      return {
+        tag: "ACU", short: "Guitar Phys", badge: "GUITAR PHYSICS", frozen: false,
+        matter: "PICK", drive: "PLUCK POS", uni: "DECAY",
+        strike: "BODY / PU", bright: "NECK POS", space: "SYMPATHY",
+        matter_fmt: "pct127",
+        tip_matter: "Pluck material: flesh, nail, or hard pick",
+        tip_drive: "Where plucked: bridge to neck",
+        tip_uni: "String ring & palm mute decay",
+        tip_strike: "Body resonance or magnetic pickup position",
+        tip_bright: "Hand position up the neck",
+        tip_space: "Sympathetic resonance of open strings"
+      }
+    end
+    if prog_v <= 142
+      return {
+        tag: "ACU", short: "Brass Phys", badge: "BRASS PHYSICS", frozen: false,
+        matter: "BREATH", drive: "LIP TENS", uni: "BLARE",
+        strike: "TONGUE", bright: "MUTE/HAND", space: "FLUTTER",
+        matter_fmt: "pct127",
+        tip_matter: "Air breath pressure driving the lips",
+        tip_drive: "Lip tension & partial slot bias",
+        tip_uni: "Nonlinear shockwave brassiness when blown loud",
+        tip_strike: "Tongue articulation hardness",
+        tip_bright: "Mute (straight/cup/harmon) or French horn hand",
+        tip_space: "Flutter-tongue modulation"
+      }
+    end
+    return {
+      tag: "ACU", short: "Sax Phys", badge: "SAX PHYSICS", frozen: false,
+      matter: "BREATH", drive: "LIP / EMB", uni: "REED",
+      strike: "TONGUE", bright: "THROAT", space: "AIR/GROWL",
+      matter_fmt: "pct127",
+      tip_matter: "Breath pressure into the mouthpiece",
+      tip_drive: "Embouchure lip tightness",
+      tip_uni: "Reed stiffness (soft to hard)",
+      tip_strike: "Tongue attack crispness",
+      tip_bright: "Vocal tract tuning & altissimo voicing",
+      tip_space: "Breath air noise & vocal growl"
+    }
+  end
+  if cid == 1
+    m = {
+      tag: "VA", short: "Analog VA", badge: "POLYBLEP VA", frozen: false,
+      matter: "PWM / SUB", drive: "SATURATE", uni: "SUPERSAW",
+      strike: "PUNCH", bright: "BRIGHT", space: "CHORUS",
+      matter_fmt: "pct127",
+      tip_matter: "Pulse width modulation & sub-oscillator blend",
+      tip_drive: "Analog wave saturation & harmonic drive",
+      tip_uni: "Detuned dual-saw / supersaw spread",
+      tip_strike: "Attack transient punch & snap",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Ensemble chorus & stereo chamber"
+    }
+  end
+  if cid == 2
+    let ai = clamp(round((matter_v / 127) * 5), 0, 5)
+    m = {
+      tag: "FM6", short: "DX7 6-Op", badge: dx_algs[ai], frozen: false,
+      matter: "DX7 ALG", drive: "FM INDEX", uni: "OP DETUNE",
+      strike: "TINE ATK", bright: "BRIGHT", space: "CHORUS",
+      matter_fmt: "dx7alg",
+      tip_matter: "Select authentic 6-Op DX7 algorithm archetype (Alg 5/1/16/18/22/32)",
+      tip_drive: "DX7 operator modulation index & 2-sample feedback depth",
+      tip_uni: "Subtle 6-operator pitch detune spread",
+      tip_strike: "Percussive tine / FM transient attack",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Stereo chorus & acoustic space"
+    }
+  end
+  if cid == 3
+    m = {
+      tag: "W/P", short: "Wave / PD", badge: "CZ WAVE / PD", frozen: false,
+      matter: "WT / CZ", drive: "PD DEPTH", uni: "DETUNE",
+      strike: "TRANSIENT", bright: "BRIGHT", space: "SPACE",
+      matter_fmt: "pct127",
+      tip_matter: "Morph between saw phase distortion & resonant CZ window",
+      tip_drive: "Casio CZ phase distortion depth & wavetable blend",
+      tip_uni: "Stereo unison detune spread",
+      tip_strike: "Initial wave transient snap",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Hadamard room & stereo ensemble"
+    }
+  end
+  if cid == 4
+    let is_frz = drive_v >= 112
+    let g_badge = "6-GRAIN · LIVE"
+    if is_frz
+      g_badge = "6-GRAIN · ❄ FROZEN"
+    end
+    m = {
+      tag: "GRN", short: "Granular", badge: g_badge, frozen: is_frz,
+      matter: "GRAIN SZ", drive: "SPRAY/FRZ", uni: "SHIMMER",
+      strike: "SEED ATK", bright: "BRIGHT", space: "CLOUD",
+      matter_fmt: "pct127",
+      tip_matter: "Hann-window grain length (14ms–76ms)",
+      tip_drive: "Grain scatter spray & reverse micro-grains (88%+ freezes buffer)",
+      tip_uni: "Pitch constellation: +octave, +fifth & -octave shimmer",
+      tip_strike: "Transient seed energy fed into grain ring",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Granular cloud ambience & ensemble"
+    }
+  end
+  if cid == 5
+    let w_badge = "PLUCKED WG"
+    if drive_v >= 49
+      w_badge = "BOWED BORE"
+    end
+    m = {
+      tag: "WG", short: "Karplus", badge: w_badge, frozen: false,
+      matter: "DAMP/STIF", drive: "BOW / LIP", uni: "TWIN STR",
+      strike: "PLUCK", bright: "BRIGHT", space: "BODY",
+      matter_fmt: "pct127",
+      tip_matter: "Waveguide damping & allpass string stiffness dispersion",
+      tip_drive: "Continuous bow stick-slip / lip excitation above 38%",
+      tip_uni: "Sympathetic coupled twin string",
+      tip_strike: "Plectrum pluck & strike exciter burst",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Instrument body resonance & chamber"
+    }
+  end
+  if cid == 6
+    m = {
+      tag: "MOD", short: "Modal Bell", badge: "8-MODE RESON", frozen: false,
+      matter: "INHARMON", drive: "EXCITE", uni: "RING DET",
+      strike: "MALLET", bright: "BRIGHT", space: "HALL",
+      matter_fmt: "pct127",
+      tip_matter: "8-mode partial dispersion (bar/wire/bell/gong)",
+      tip_drive: "Resonator excitation drive",
+      tip_uni: "Metallic ring detune beating",
+      tip_strike: "Mallet hardness & strike energy",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Acoustic hall tail & stereo width"
+    }
+  end
+  if cid == 7
+    m = {
+      tag: "VOX", short: "Vocal", badge: "FORMANT VOX", frozen: false,
+      matter: "VOWEL", drive: "RING/GRWL", uni: "CHOIR",
+      strike: "CONSONANT", bright: "BRIGHT", space: "AIR / ROOM",
+      matter_fmt: "pct127",
+      tip_matter: "Sweep A–E–I–O–U vocal tract formants",
+      tip_drive: "Singer's formant ring & vocal grit",
+      tip_uni: "Choir ensemble spread & shimmer",
+      tip_strike: "Consonant onset articulation",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Breath air & vocal room"
+    }
+  end
+  if cid == 8
+    m = {
+      tag: "WC", short: "Buchla WC", badge: "BUCHLA LPG", frozen: false,
+      matter: "RING / SYM", drive: "WAVEFOLD", uni: "DETUNE",
+      strike: "LPG PING", bright: "BRIGHT", space: "SPACE",
+      matter_fmt: "pct127",
+      tip_matter: "Ring-mod ratio, tri/sine mix & fold symmetry",
+      tip_drive: "5-stage Buchla wavefolder gain & LPG brightness",
+      tip_uni: "Stereo unison detune",
+      tip_strike: "Vactrol Low-Pass Gate ping decay",
+      tip_bright: "Spectral tilt + resonant SVF cutoff",
+      tip_space: "Stereo chamber & ensemble"
+    }
+  end
+  return m
+end
+
+# Helper: build core-specific voice dropdown options for a Neural9 slot (A or B)
+def _n9_slot_voice_ui(cid, prog_v, m127, d127, ctx)
+  if cid == 0
+    let opts = []
+    if type(ctx.phys_presets) == "list"
+      for pp in ctx.phys_presets as ppi
+        push(opts, {v: 128 + ppi, label: pp.name, cat: "★ Physical Models (Real C++)", sub: pp.sub})
+      end
+    end
+    if type(ctx.drum_circuits) == "list"
+      for dc in ctx.drum_circuits as dci
+        push(opts, {v: 147 + dci, label: dc.name, cat: "★ Drum Circuits (Real C++)", sub: dc.sub})
+      end
+    end
+    for gp in ctx.gm_programs
+      push(opts, {v: gp.p, label: gp.label, cat: gp.cat, sub: gp.sub})
+    end
+    return {opts: opts, val: prog_v, action: "prog", tip: "Real C++ physical models (128–146), analog drum circuits (147–158) & 128-GM ROM"}
+  end
+  let vlist = []
+  if type(ctx.n9_core_voices) == "list" and cid < len(ctx.n9_core_voices)
+    vlist = ctx.n9_core_voices[cid]
+  end
+  let opts = []
+  let best_i = 0
+  let best_d = 99999
+  for vc in vlist as vi
+    push(opts, {v: vi, label: vc.name, cat: "Core Voice", sub: vc.sub})
+    let dist = abs(m127 - vc.matter) + abs(d127 - vc.drive)
+    if dist < best_d
+      best_d = dist
+      best_i = vi
+    end
+  end
+  return {opts: opts, val: best_i, action: "voice", tip: "Core-specific voice archetypes"}
+end
+
+# Neural9 CoProcessor: dedicated horizontal hardware modules in the Sound signal path
+# Melodic: [INST 1-4] -> [3x3 Die] -> [Voice & Morph] -> [Sculpt]
+# Drums:   [DRUM KIT 8-Pad] -> [3x3 Die] -> [Voice & Morph] -> [Sculpt]
+def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
   if uml == none
     return []
   end
-  let f_opts = [{v: "ALL", label: "All 16 Families"}]
-  for fnm in ctx.gm_families as fi
-    push(f_opts, {v: str(fi), label: str(fi + 1) + " · " + fnm})
+  let pad_idx = 0
+  let op_idx = 0
+  if is_drums and t_st != none and t_st.pad != none
+    pad_idx = clamp(round(t_st.pad), 0, 7)
   end
-  let cf = "ALL"
-  if t_st != none and t_st.gm_fam != none
-    cf = str(t_st.gm_fam)
+  if not is_drums and uml.op_idx != none
+    op_idx = clamp(round(uml.op_idx), 0, 3)
   end
-  let p_opts = []
-  for gp in ctx.gm_programs
-    if cf == "ALL" or str(gp.fam) == cf
-      push(p_opts, {v: gp.p, label: gp.label})
+  let tags = ["ACU", "VA", "FM6", "W/P", "GRN", "WG", "MOD", "VOX", "WC"]
+  let shorts = ["Phys / ACU", "Analog VA", "DX7 6-Op", "Wave / PD", "Granular", "Karplus", "Modal Bell", "Vocal", "Buchla WC"]
+  let rec_opts = [{v: "", label: "✦ Presets…"}]
+  let cur_rec = ""
+  let cur_pname = ""
+  if t_st != none and t_st.patch != none and t_st.patch.name != none
+    cur_pname = str(t_st.patch.name)
+  end
+  if type(ctx.n9_recipes) == "list"
+    for rc in ctx.n9_recipes as ri
+      push(rec_opts, {v: ri, label: rc.name, cat: rc.cat, sub: rc.sub})
+      if cur_rec == "" and cur_pname != "" and cur_pname == rc.name
+        cur_rec = str(ri)
+      end
     end
   end
-  let r1 = [
-    ui_infoslider("MORPH", 0, 127, 1, uml.prog, str(uml.prog + 1), {do: "snd_uml_morph", track: ti, quiet: true}, {col: "#ffbb22", def: 0, tip: uml.prog_name})
-  ]
-  let r2 = []
-  let u_defs = [
-    ["BRIGHT", 127, uml.bright, "posY", "", 64, 1],
-    ["BREATH", 127, uml.breath_in, "posZ", "", 64, 1],
-    ["WARMTH", 100, uml.warmth, "damp", "%", 50, 1],
-    ["VIBRATO", 100, uml.vib, "snap", "%", 50, 2],
-    ["FILTER", 100, uml.filt, "cons", "%", 50, 2],
-    ["SPACE", 100, uml.space, "breath", "%", 50, 2]
-  ]
-  for ud in u_defs
-    let act = {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, ud[3]], label: ud[0], merge: "uml:" + str(ti) + ":" + ud[3], quiet: true, num: true}
-    if ud[4] != ""
-      act.unit = ud[4]
-    end
-    let node = ui_infoslider(ud[0], 0, ud[1], 1, ud[2], str(ud[2]) + ud[4], act, {col: col, unit: ud[4], def: ud[5]})
-    if ud[6] == 1
-      push(r1, node)
+
+  let cur_ca = 0
+  if uml.core_a != none
+    cur_ca = clamp(round(uml.core_a), 0, 8)
+  end
+  let cur_cb = cur_ca
+  if uml.core_b != none
+    cur_cb = clamp(round(uml.core_b), 0, 8)
+  end
+  let cur_slot = "A"
+  if t_st != none and t_st.n9_slot == "B"
+    cur_slot = "B"
+  end
+
+  let morph_v = clamp(round(uml.morph), 0, 127)
+  let morph_pct = round((morph_v / 127) * 100)
+  let matter_v = clamp(round(uml.matter), 0, 127)
+  let drive_v = clamp(round(uml.brass), 0, 127)
+  let matter_bv = 50
+  if uml.matter_b != none
+    matter_bv = clamp(round(uml.matter_b), 0, 100)
+  end
+  let drive_bv = 50
+  if uml.drive_b != none
+    drive_bv = clamp(round(uml.drive_b), 0, 100)
+  end
+  let uni_v = clamp(round(uml.unison), 0, 100)
+  let strike_v = clamp(round(uml.strike), 0, 100)
+  let bright_v = clamp(round(uml.bright), 0, 100)
+  let space_v = clamp(round(uml.space), 0, 100)
+
+  let tag_a = tags[cur_ca]
+  let tag_b = tags[cur_cb]
+  let edit_b = cur_slot == "B"
+  let dom_c = cur_ca
+  let active_prog = uml.prog
+  let active_m127 = matter_v
+  let active_d127 = drive_v
+  if edit_b
+    dom_c = cur_cb
+    active_prog = uml.target
+    active_m127 = round((matter_bv / 100) * 127)
+    active_d127 = round((drive_bv / 100) * 127)
+  end
+  let dm = _n9_core_meta(dom_c, active_prog, active_m127, active_d127)
+  let slot_a_ui = _n9_slot_voice_ui(cur_ca, uml.prog, matter_v, drive_v, ctx)
+  let slot_b_ui = _n9_slot_voice_ui(cur_cb, uml.target, round((matter_bv / 100) * 127), round((drive_bv / 100) * 127), ctx)
+  let slot_a_act = {do: "snd_uml_set_prog", track: ti}
+  if slot_a_ui.action == "voice"
+    slot_a_act = {do: "snd_n9_core_voice", track: ti, slot: "A"}
+  end
+  let slot_b_act = {do: "snd_uml_set_target", track: ti}
+  if slot_b_ui.action == "voice"
+    slot_b_act = {do: "snd_n9_core_voice", track: ti, slot: "B"}
+  end
+
+  # --- MODULE 1: Interactive 3x3 Clickable Silicon Core Matrix ---
+  let slot_a_cls = "n9-slot-btn slot-a"
+  let slot_b_cls = "n9-slot-btn slot-b"
+  if cur_slot == "B"
+    slot_b_cls = slot_b_cls + " active"
+  else
+    slot_a_cls = slot_a_cls + " active"
+  end
+  let die_tiles = []
+  for idx in range(9)
+    let is_a = idx == cur_ca
+    let is_b = idx == cur_cb
+    let tcls = "n9-tile"
+    let led_txt = ""
+    if is_a and is_b
+      tcls = tcls + " is-pure"
+      led_txt = "A·B"
     else
-      push(r2, node)
+      if is_a
+        tcls = tcls + " is-a"
+        led_txt = "A"
+      else
+        if is_b
+          tcls = tcls + " is-b"
+          led_txt = "B"
+        end
+      end
+    end
+    let core_sub_tip = shorts[idx]
+    if type(ctx.n9_cores) == "list" and idx < len(ctx.n9_cores)
+      core_sub_tip = ctx.n9_cores[idx].name + " — " + ctx.n9_cores[idx].sub
+    end
+    let tip = tags[idx] + " · " + core_sub_tip + " (Click to assign to " + cur_slot + " · Shift-click or right-click for Core B)"
+    push(die_tiles, {
+      t: "button",
+      c: tcls,
+      a: {type: "button", title: tip, "aria-label": tags[idx] + " " + shorts[idx]},
+      on: {
+        click: {do: "snd_n9_click_core", track: ti, core: idx},
+        contextmenu: {do: "snd_n9_click_core", track: ti, core: idx, force_slot: "B", prevent: true}
+      },
+      ch: [
+        ui_el("span", "n9-tile-top", [
+          ui_txt("span", "n9-tile-tag", tags[idx]),
+          ui_txt("span", "n9-tile-led", led_txt)
+        ]),
+        ui_txt("span", "n9-tile-sub", shorts[idx])
+      ]
+    })
+  end
+  let bus_in_v = 0
+  if uml.bus_in != none
+    bus_in_v = clamp(round(uml.bus_in), 0, 4)
+  end
+  let bus_fx_on = uml.bus_fx == true or uml.bus_fx == 1
+  let bus_in_opts = [
+    {v: 0, label: "IN:INT"},
+    {v: 1, label: "IN:S1"},
+    {v: 2, label: "IN:S2"},
+    {v: 3, label: "IN:S3"},
+    {v: 4, label: "IN:S4"}
+  ]
+  let bfx_cls = "n9-mini-btn n9-bfx-btn"
+  if bus_fx_on
+    bfx_cls = "n9-mini-btn n9-bfx-btn active"
+  end
+  let mod_die = ui_el("div", "sig-block sig-n9-die", [
+    ui_el("div", "sig-head n9-head", [
+      ui_txt("span", "sig-title", "NEURAL9"),
+      ui_el("div", "n9-slot-grp", [
+        ui_btn_a(slot_a_cls, "A", {title: "Click any silicon core to assign Core A"}, {do: "snd_n9_set_slot", track: ti, slot: "A"}),
+        ui_btn_a(slot_b_cls, "B", {title: "Click any silicon core to assign Core B"}, {do: "snd_n9_set_slot", track: ti, slot: "B"}),
+        ui_btn_a("n9-mini-btn", "⇄", {title: "Swap Core A/ROM A with Core B/ROM B"}, {do: "snd_n9_swap", track: ti}),
+        ui_btn_a("n9-mini-btn", "=", {title: "Pure single core (set Core B = Core A, Morph = 0%)"}, {do: "snd_n9_pure", track: ti})
+      ])
+    ]),
+    ui_el("div", "n9-die-busbar", [
+      ui_txt("span", "n9-bus-lbl", "BUS"),
+      ui_sel("sig-sel sm n9-bus-sel", bus_in_opts, bus_in_v, {title: "Feed Submix Chip audio tap (SUB 1–4) into this Neural9 voice for EXCITE / FM·PM / RING / FOLLOW"}, {do: "snd_n9_bus_in", track: ti}),
+      ui_btn_a(bfx_cls, "BFX", {title: "Shared Bus FX: bypass per-voice SVF & Chorus for higher polyphony (256 voices)"}, {do: "snd_n9_bus_fx", track: ti})
+    ]),
+    ui_el("div", "n9-die-grid", die_tiles)
+  ])
+
+  # --- MODULE 2: Morph Bridge + Full-Width Voice Pickers + Presets ---
+  let morph_lbl = "MORPH · " + tag_a + " ↔ " + tag_b + " " + str(morph_pct) + "%"
+  if cur_ca == cur_cb and morph_v == 0
+    morph_lbl = "MORPH · " + tag_a + " A↔B 0%"
+  end
+  let snap_a_cls = "n9-snap-btn"
+  let snap_m_cls = "n9-snap-btn"
+  let snap_b_cls = "n9-snap-btn"
+  if morph_v <= 24
+    snap_a_cls = snap_a_cls + " active"
+  else
+    if morph_v >= 103
+      snap_b_cls = snap_b_cls + " active"
+    else
+      snap_m_cls = snap_m_cls + " active"
     end
   end
-  return [ui_el("div", "sig-block sig-uml", [
-    ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "UNIVERSAL ML"),
-      ui_txt("span", "spl-badge sm", "128 GM"),
-      ui_sel("sig-sel", f_opts, cf, {title: "GM Family"}, {do: "snd_uml_set_fam", track: ti}),
-      ui_sel("sig-sel wide", p_opts, uml.prog, {title: "Trained GM Program"}, {do: "snd_uml_set_prog", track: ti})
+  let cur_couple = 0
+  if uml.couple != none
+    cur_couple = clamp(round(uml.couple), 0, 4)
+  end
+  let couple_defs = [
+    {v: 0, lbl: "XFADE", tip: "Parallel crossfade blend between Core A and Core B"},
+    {v: 1, lbl: "EXCITE", tip: "Core A physically strikes, drives, granulates, or folds Core B"},
+    {v: 2, lbl: "FM·PM", tip: "Core A phase-modulates Core B for dynamic metallic/glassy timbres"},
+    {v: 3, lbl: "RING", tip: "Bipolar ring modulation (A × B) sweeping through the morph midpoint"},
+    {v: 4, lbl: "FOLLOW", tip: "Core A's amplitude envelope & transients dynamically sculpt Core B"}
+  ]
+  let couple_btns = []
+  for cd in couple_defs
+    let ccls = "n9-couple-btn"
+    if cur_couple == cd.v
+      ccls = ccls + " active"
+    end
+    push(couple_btns, ui_btn_a(ccls, cd.lbl, {title: cd.tip}, {do: "snd_n9_couple", track: ti, val: cd.v}))
+  end
+  let pcm_a_v = -1
+  if uml.pcm_a != none
+    pcm_a_v = round(uml.pcm_a)
+  end
+  let pcm_b_v = -1
+  if uml.pcm_b != none
+    pcm_b_v = round(uml.pcm_b)
+  end
+  let pcm_opts = [{v: -1, label: "SYNTH"}]
+  if type(ctx.pcm_samples) == "list"
+    for ps in ctx.pcm_samples
+      push(pcm_opts, {v: ps.idx, label: ps.name})
+    end
+  end
+  push(pcm_opts, {v: -999, label: "+ WAV..."})
+  let pill_a_txt = tag_a
+  if pcm_a_v >= 0
+    pill_a_txt = "PCM"
+  end
+  let pill_b_txt = tag_b
+  if pcm_b_v >= 0
+    pill_b_txt = "PCM"
+  end
+  let mod_morph = ui_el("div", "sig-block sig-n9-morph", [
+    ui_el("div", "sig-head n9-head", [
+      ui_txt("span", "sig-title", "VOICE & MORPH"),
+      ui_sel("sig-sel n9-recipe-sel", rec_opts, cur_rec, {title: "Browse Neural9 CoProcessor Presets (including 13 Real C++ Physical Models)"}, {do: "snd_n9_recipe", track: ti})
     ]),
-    ui_el("div", "sig-isl-stack", [
-      ui_el("div", "sig-isl-row", r1),
-      ui_el("div", "sig-isl-row", r2)
+    ui_el("div", "n9-morph-body", [
+      ui_el("div", "n9-slot-row slot-a", [
+        ui_txt("span", "n9-badge-a", "A"),
+        ui_txt("span", "n9-core-pill slot-a", pill_a_txt),
+        ui_sel("sig-sel n9-rom-sel", slot_a_ui.opts, slot_a_ui.val, {title: "Core A · " + slot_a_ui.tip}, slot_a_act),
+        ui_sel("sig-sel sm n9-pcm-sel", pcm_opts, pcm_a_v, {title: "PCM Sample override for Slot A (or + WAV to import)"}, {do: "snd_n9_pcm", track: ti, slot: "A"})
+      ]),
+      ui_el("div", "n9-morph-row", [
+        ui_infoslider(morph_lbl, 0, 127, 1, morph_v, str(morph_pct) + "%", {
+          do: "snd_uml_morph", track: ti, quiet: true
+        }, {col: "#ffbb22", fmt: "pct127", def: 0, cls: "n9-morph-isl", tip: "Morph Core A & Voice A ↔ Core B & Voice B (drag to blend)"}),
+        ui_el("div", "n9-snap-grp", [
+          ui_btn_a(snap_a_cls, "A", {title: "Snap Morph to 0% (Pure A)"}, {do: "snd_n9_snap_morph", track: ti, val: 0}),
+          ui_btn_a(snap_m_cls, "50", {title: "Snap Morph to 50% (Blend)"}, {do: "snd_n9_snap_morph", track: ti, val: 64}),
+          ui_btn_a(snap_b_cls, "B", {title: "Snap Morph to 100% (Pure B)"}, {do: "snd_n9_snap_morph", track: ti, val: 127})
+        ])
+      ]),
+      ui_el("div", "n9-couple-bar", couple_btns),
+      ui_el("div", "n9-slot-row slot-b", [
+        ui_txt("span", "n9-badge-b", "B"),
+        ui_txt("span", "n9-core-pill slot-b", pill_b_txt),
+        ui_sel("sig-sel n9-rom-sel", slot_b_ui.opts, slot_b_ui.val, {title: "Core B · " + slot_b_ui.tip}, slot_b_act),
+        ui_sel("sig-sel sm n9-pcm-sel", pcm_opts, pcm_b_v, {title: "PCM Sample override for Slot B (or + WAV to import)"}, {do: "snd_n9_pcm", track: ti, slot: "B"})
+      ])
     ])
+  ])
+
+  # --- MODULE 3: Independent Core A / Core B Sculpt Macros + Live Core Status ---
+  let pill_cls = "n9-ctx-pill"
+  if dm.frozen
+    pill_cls = pill_cls + " frozen"
+  end
+  let m_ctrl = none
+  let d_ctrl = none
+  if edit_b
+    let mb_fmt = "num"
+    let mb_disp = str(matter_bv) + "%"
+    let mb_unit = "%"
+    if dom_c == 2
+      mb_fmt = "dx7alg100"
+      mb_disp = dm.badge
+      mb_unit = ""
+    end
+    m_ctrl = ui_infoslider(dm.matter, 0, 100, 1, matter_bv, mb_disp, {
+      do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "pw"], label: dm.matter + " (B)", merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":pw", quiet: true, num: true
+    }, {col: "#ffbb22", fmt: mb_fmt, unit: mb_unit, def: 50, cls: "n9-sculpt-isl", tip: "Core B · " + dm.tip_matter})
+    d_ctrl = ui_infoslider(dm.drive, 0, 100, 1, drive_bv, str(drive_bv) + "%", {
+      do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "fb"], label: dm.drive + " (B)", merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":fb", quiet: true, num: true, unit: "%"
+    }, {col: "#ff7744", unit: "%", def: 50, cls: "n9-sculpt-isl", tip: "Core B · " + dm.tip_drive})
+  else
+    let matter_disp = str(round((matter_v / 127) * 100)) + "%"
+    if dom_c == 2
+      matter_disp = dm.badge
+    end
+    m_ctrl = ui_infoslider(dm.matter, 0, 127, 1, matter_v, matter_disp, {
+      do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "posY"], label: dm.matter, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":posY", quiet: true, num: true
+    }, {col: "#55ddff", fmt: dm.matter_fmt, def: 45, cls: "n9-sculpt-isl", tip: "Core A · " + dm.tip_matter})
+    d_ctrl = ui_infoslider(dm.drive, 0, 127, 1, drive_v, str(round((drive_v / 127) * 100)) + "%", {
+      do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "posZ"], label: dm.drive, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":posZ", quiet: true, num: true
+    }, {col: "#ff7744", fmt: "pct127", def: 64, cls: "n9-sculpt-isl", tip: "Core A · " + dm.tip_drive})
+  end
+
+  let sculpt_head_kids = [ui_txt("span", "sig-title", "SCULPT")]
+  let ta_cls = "n9-sculpt-tab slot-a"
+  let tb_cls = "n9-sculpt-tab slot-b"
+  if edit_b
+    tb_cls = tb_cls + " active"
+  else
+    ta_cls = ta_cls + " active"
+  end
+  push(sculpt_head_kids, ui_el("div", "n9-sculpt-tabs", [
+    ui_btn_a(ta_cls, "A·" + tag_a, {title: "Sculpt Slot A (" + tag_a + ") parameters independently"}, {do: "snd_n9_set_slot", track: ti, slot: "A"}),
+    ui_btn_a(tb_cls, "B·" + tag_b, {title: "Sculpt Slot B (" + tag_b + ") parameters independently"}, {do: "snd_n9_set_slot", track: ti, slot: "B"})
+  ]))
+  let vox_active = (cur_ca == 7 or cur_cb == 7) and t_st != none and t_st.voice_ui != none
+  let vox_ui = none
+  if vox_active
+    vox_ui = t_st.voice_ui
+  end
+  let vox_sculpt_on = dom_c == 7 and vox_ui != none
+  let sculpt_grid_kids = []
+  if vox_sculpt_on
+    let v_badge = "LYRIC VOX"
+    if vox_ui.choir > 1
+      v_badge = "CHOIR ×" + str(vox_ui.choir)
+    end
+    dm.badge = v_badge
+    sculpt_grid_kids = [
+      ui_infoslider("EFFORT", 0, 100, 1, vox_ui.effort, str(vox_ui.effort) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "effort"], label: "EFFORT", merge: "vox:" + str(ti) + ":ef", quiet: true, num: true, unit: "%"
+      }, {col: "#55ddff", unit: "%", def: 60, cls: "n9-sculpt-isl", tip: "Vocal effort & chest projection"}),
+      ui_infoslider("DICTION", 0, 100, 1, vox_ui.diction, str(vox_ui.diction) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "diction"], label: "DICTION", merge: "vox:" + str(ti) + ":di", quiet: true, num: true, unit: "%"
+      }, {col: "#ff7744", unit: "%", def: 72, cls: "n9-sculpt-isl", tip: "Consonant crispness & lyric clarity"}),
+      ui_infoslider("RING", 0, 100, 1, vox_ui.ring, str(vox_ui.ring) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "singRing"], label: "RING", merge: "vox:" + str(ti) + ":rg", quiet: true, num: true, unit: "%"
+      }, {col: "#cc88ff", unit: "%", def: 28, cls: "n9-sculpt-isl", tip: "Singer's Formant ring (~3 kHz cut)"}),
+      ui_infoslider("GROWL", 0, 100, 1, vox_ui.growl, str(vox_ui.growl) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "growl"], label: "GROWL", merge: "vox:" + str(ti) + ":gr", quiet: true, num: true, unit: "%"
+      }, {col: "#ffbb22", unit: "%", def: 0, cls: "n9-sculpt-isl", tip: "False-fold vocal growl & grit"}),
+      ui_infoslider("LEGATO", 0, 100, 1, vox_ui.legato, str(vox_ui.legato) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "legato"], label: "LEGATO", merge: "vox:" + str(ti) + ":lg", quiet: true, num: true, unit: "%"
+      }, {col: "#99ff66", unit: "%", def: 50, cls: "n9-sculpt-isl", tip: "Smooth pitch & phoneme gliding between notes"}),
+      ui_infoslider("VOWEL", -64, 64, 1, vox_ui.vowel, str(vox_ui.vowel), {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "vowel"], label: "VOWEL", merge: "vox:" + str(ti) + ":vw", quiet: true, num: true
+      }, {col: "#44ccbb", def: 0, cls: "n9-sculpt-isl", tip: "Shift vocal tract vowel open/closed"})
+    ]
+  else
+    sculpt_grid_kids = [
+      m_ctrl,
+      d_ctrl,
+      ui_infoslider(dm.uni, 0, 100, 1, uni_v, str(uni_v) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "damp"], label: dm.uni, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":damp", quiet: true, num: true, unit: "%"
+      }, {col: "#cc88ff", unit: "%", def: 50, cls: "n9-sculpt-isl", tip: dm.tip_uni}),
+      ui_infoslider(dm.strike, 0, 100, 1, strike_v, str(strike_v) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "snap"], label: dm.strike, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":snap", quiet: true, num: true, unit: "%"
+      }, {col: "#ffbb22", unit: "%", def: 0, cls: "n9-sculpt-isl", tip: dm.tip_strike}),
+      ui_infoslider(dm.bright, 0, 100, 1, bright_v, str(bright_v) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "cons"], label: dm.bright, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":cons", quiet: true, num: true, unit: "%"
+      }, {col: "#99ff66", unit: "%", def: 58, cls: "n9-sculpt-isl", tip: dm.tip_bright}),
+      ui_infoslider(dm.space, 0, 100, 1, space_v, str(space_v) + "%", {
+        do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "breath"], label: dm.space, merge: "uml:" + str(ti) + ":" + str(pad_idx) + ":" + str(op_idx) + ":breath", quiet: true, num: true, unit: "%"
+      }, {col: "#44ccbb", unit: "%", def: 45, cls: "n9-sculpt-isl", tip: dm.tip_space})
+    ]
+  end
+
+  push(sculpt_head_kids, ui_txt("span", pill_cls, dm.badge))
+  push(sculpt_head_kids, {
+    t: "button",
+    c: "n9-mini-btn play",
+    a: {type: "button", title: "Hold to sustain C4 (or hit selected drum pad)"},
+    on: {mousedown: {do: "snd_n9_audition_down", track: ti, prevent: true}},
+    txt: "▶"
+  })
+
+  let mod_sculpt = ui_el("div", "sig-block sig-n9-sculpt", [
+    ui_el("div", "sig-head n9-head", sculpt_head_kids),
+    ui_el("div", "n9-sculpt-grid", sculpt_grid_kids)
+  ])
+
+  let mod_lyrics = none
+  if vox_active
+    let vt_opts = []
+    for vt in ctx.voice_types as vi
+      push(vt_opts, {v: vi, label: vt})
+    end
+    let ch_opts = [{v: 1, label: "1x"}, {v: 2, label: "2x"}, {v: 3, label: "3x"}, {v: 4, label: "4x"}]
+    let hm_names = ["UNI", "OCT", "5TH", "TRI", "SPR"]
+    let hm_opts = []
+    for hn in hm_names as hi
+      push(hm_opts, {v: hi, label: hn})
+    end
+    let st_names = ["CLASSICAL", "POP", "INTIMATE", "BELT", "SOUL", "ROCK", "TUNED", "COUNTRY", "FLAT", "SPOKEN"]
+    let st_opts = []
+    for sn in st_names as si
+      push(st_opts, {v: si, label: sn})
+    end
+    let lg_opts = [{v: "EN", label: "EN"}, {v: "LA", label: "LA"}, {v: "JA", label: "JA"}]
+    let lyr_inp = {
+      t: "input",
+      c: "vox-lyric-input n9-lyric-inp",
+      a: {type: "text", placeholder: "Lyrics (e.g. star-light ri-sing)…", "aria-label": "Track Lyrics"},
+      v: str(vox_ui.lyric_draft),
+      on: {input: {do: "vox_lyric_edit", track: ti}, change: {do: "vox_apply_lyrics", track: ti}}
+    }
+    mod_lyrics = ui_el("div", "sig-block sig-n9-lyrics", [
+      ui_el("div", "sig-head n9-head", [
+        ui_txt("span", "sig-title", "LYRICS & SINGER"),
+        ui_sel("sig-sel sm", lg_opts, vox_ui.lang, {title: "Language"}, {do: "vox_set_lang", track: ti}),
+        ui_btn("btn xs primary", "Apply", {do: "vox_apply_lyrics", track: ti}),
+        ui_btn("btn xs", "▶ Sing", {do: "vox_audition_phrase", track: ti})
+      ]),
+      ui_el("div", "n9-lyrics-body", [
+        ui_el("div", "n9-lyrics-sels", [
+          ui_sel("sig-sel sm", vt_opts, vox_ui.voice_type, {title: "Singer character"}, {do: "vox_set_singer", track: ti, op_idx: op_idx}),
+          ui_sel("sig-sel sm", ch_opts, vox_ui.choir, {title: "Choir voices"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "choir"], label: "CHOIR", num: true}),
+          ui_sel("sig-sel sm", hm_opts, vox_ui.harmony, {title: "Choir harmony"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "harmony"], label: "HARMONY", num: true}),
+          ui_sel("sig-sel sm", st_opts, vox_ui.style, {title: "Singing style"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "style"], label: "SING STYLE", num: true})
+        ]),
+        lyr_inp,
+        ui_txt("span", "sig-meta", str(vox_ui.note_count) + " notes synced to Choir engine")
+      ])
+    ])
+  end
+
+  if is_drums
+    return [mod_die, mod_morph, mod_sculpt]
+  end
+
+  # --- MODULE 0 (Melodic): Up to 4 Stackable Neural9 Instances per Track ---
+  let inst_rows = []
+  let inst_list = []
+  if t_st != none and type(t_st.n9_instances) == "list"
+    inst_list = t_st.n9_instances
+  end
+  for ins in inst_list
+    let r_cls = "n9-inst-row"
+    if ins.idx == op_idx
+      r_cls = r_cls + " sel"
+    end
+    if ins.on
+      r_cls = r_cls + " on"
+    end
+    let pwr_cls = "n9-inst-pwr"
+    if ins.on
+      pwr_cls = pwr_cls + " on"
+    end
+    let btn_lbl = str(ins.idx + 1) + " · " + ins.label
+    push(inst_rows, ui_el("div", r_cls, [
+      ui_btn_a(pwr_cls, "●", {title: "Toggle Neural9 instance " + str(ins.idx + 1) + " ON/OFF"}, {do: "snd_n9_toggle_inst", track: ti, idx: ins.idx, stop: true}),
+      ui_btn_a("n9-inst-btn", btn_lbl, {title: "Edit Neural9 instance " + str(ins.idx + 1) + " (auto-adds if empty)"}, {do: "snd_n9_select_inst", track: ti, idx: ins.idx})
+    ]))
+  end
+  let cur_lvl = 100
+  if uml.level != none
+    cur_lvl = clamp(round(uml.level), 0, 100)
+  end
+  let cur_pan = 0
+  if uml.pan != none
+    cur_pan = clamp(round(uml.pan), -64, 64)
+  end
+  let oct_opts = [
+    {v: 0, label: "-2"},
+    {v: 1, label: "-1"},
+    {v: 3, label: "0"},
+    {v: 5, label: "+1"},
+    {v: 9, label: "+2"}
+  ]
+  let cur_oct = 3
+  if uml.ratio != none
+    cur_oct = round(uml.ratio)
+  end
+  let mod_insts = ui_el("div", "sig-block sig-n9-insts", [
+    ui_el("div", "sig-head n9-head", [
+      ui_txt("span", "sig-title", "INST 1–4"),
+      ui_sel("sig-sel n9-oct-sel", oct_opts, cur_oct, {title: "Octave shift for Instance " + str(op_idx + 1)}, {do: "snd_n9_inst_oct", track: ti, pad: 0, op: op_idx})
+    ]),
+    ui_el("div", "n9-inst-list", inst_rows),
+    ui_el("div", "n9-inst-mix", [
+      ui_infoslider("LVL", 0, 100, 1, cur_lvl, str(cur_lvl) + "%", {
+        do: "se_patch_field", track: ti, pad: 0, path: ["ops", op_idx, "level"], label: "INST " + str(op_idx + 1) + " LVL", merge: "n9:lvl:" + str(ti) + ":" + str(op_idx), quiet: true, num: true, unit: "%"
+      }, {col: col, unit: "%", def: 100, cls: "n9-mini-isl"}),
+      ui_infoslider("PAN", -64, 64, 1, cur_pan, str(cur_pan), {
+        do: "se_patch_field", track: ti, pad: 0, path: ["ops", op_idx, "pan"], label: "INST " + str(op_idx + 1) + " PAN", merge: "n9:pan:" + str(ti) + ":" + str(op_idx), quiet: true, num: true
+      }, {col: "#55ddff", def: 0, cls: "n9-mini-isl"})
+    ])
+  ])
+
+  if mod_lyrics != none
+    return [mod_insts, mod_die, mod_morph, mod_sculpt, mod_lyrics]
+  end
+  return [mod_insts, mod_die, mod_morph, mod_sculpt]
+end
+
+# Real C++ Physical Models (PIANO, GUITAR, BRASS, WIND) horizontal hardware rack block
+def render_phys_model_blocks(ti, pui, t_st, col, ctx)
+  if pui == none
+    return []
+  end
+  let kind = pui.kind
+  let title = "MODEL " + kind
+  let var_opts = []
+  let sliders = []
+
+  if kind == "PIANO"
+    title = "MODEL GRAND PIANO"
+    var_opts = [
+      {v: 0, label: "GRAND"},
+      {v: 1, label: "UNA CORDA"},
+      {v: 2, label: "GRAND 2"},
+      {v: 3, label: "GRAND 3"}
+    ]
+    sliders = [
+      ui_infoslider("HAMMER", 0, 127, 1, pui.pos, str(pui.pos), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "pos"], label: "HAMMER", merge: "pm:" + str(ti) + ":pos", quiet: true, num: true}, {col: "#ffbb22", def: 64, cls: "phys-isl", tip: "Hammer felt hardness (soft to bright)"}),
+      ui_infoslider("STRIKE", 0, 127, 1, pui.posY, str(pui.posY), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posY"], label: "STRIKE", merge: "pm:" + str(ti) + ":posY", quiet: true, num: true}, {col: "#55ddff", def: 64, cls: "phys-isl", tip: "Where hammer strikes the string"}),
+      ui_infoslider("STIFF", 0, 127, 1, pui.posZ, str(pui.posZ), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posZ"], label: "STIFF", merge: "pm:" + str(ti) + ":posZ", quiet: true, num: true}, {col: "#ff7744", def: 64, cls: "phys-isl", tip: "String wire stiffness / inharmonicity"}),
+      ui_infoslider("DETUNE", 0, 100, 1, pui.detune, str(pui.detune), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "detune"], label: "DETUNE", merge: "pm:" + str(ti) + ":det", quiet: true, num: true}, {col: "#cc88ff", def: 12, cls: "phys-isl", tip: "Unison string detune (12 = concert grand)"}),
+      ui_infoslider("DECAY", 0, 100, 1, pui.damp, str(pui.damp), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "damp"], label: "DECAY", merge: "pm:" + str(ti) + ":damp", quiet: true, num: true}, {col: "#99ff66", def: 50, cls: "phys-isl", tip: "How long the strings ring"}),
+      ui_infoslider("BODY", 0, 100, 1, pui.snap, str(pui.snap), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "snap"], label: "BODY", merge: "pm:" + str(ti) + ":snap", quiet: true, num: true}, {col: "#44ccbb", def: 50, cls: "phys-isl", tip: "Soundboard resonance & case knock"}),
+      ui_infoslider("LID", 0, 100, 1, pui.sub, str(pui.sub), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "sub"], label: "LID", merge: "pm:" + str(ti) + ":sub", quiet: true, num: true}, {col: col, def: 0, cls: "phys-isl", tip: "Lid opening (0 = open, 100 = shut)"})
+    ]
+  end
+  if kind == "GUITAR"
+    title = "MODEL GUITAR"
+    var_opts = [
+      {v: 0, label: "NYLON"},
+      {v: 1, label: "STEEL"},
+      {v: 2, label: "ELECTRIC"},
+      {v: 3, label: "BASS"},
+      {v: 4, label: "PICKED BASS"},
+      {v: 5, label: "UPRIGHT"}
+    ]
+    let b_lbl = "BODY"
+    if pui.wave == 2 or pui.wave == 3 or pui.wave == 4
+      b_lbl = "PICKUP"
+    end
+    sliders = [
+      ui_infoslider("PICK", 0, 127, 1, pui.pos, str(pui.pos), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "pos"], label: "PICK", merge: "pm:" + str(ti) + ":pos", quiet: true, num: true}, {col: "#ffbb22", def: 64, cls: "phys-isl", tip: "Flesh to nail to hard pick"}),
+      ui_infoslider("PLUCK", 0, 127, 1, pui.posY, str(pui.posY), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posY"], label: "PLUCK", merge: "pm:" + str(ti) + ":posY", quiet: true, num: true}, {col: "#55ddff", def: 64, cls: "phys-isl", tip: "Pluck position (bridge to neck)"}),
+      ui_infoslider("NECK", 0, 127, 1, pui.posZ, str(pui.posZ), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posZ"], label: "NECK", merge: "pm:" + str(ti) + ":posZ", quiet: true, num: true}, {col: "#ff7744", def: 0, cls: "phys-isl", tip: "Hand position up the neck"}),
+      ui_infoslider("DECAY", 0, 100, 1, pui.damp, str(pui.damp), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "damp"], label: "DECAY", merge: "pm:" + str(ti) + ":damp", quiet: true, num: true}, {col: "#99ff66", def: 50, cls: "phys-isl", tip: "String ring / palm muting"}),
+      ui_infoslider(b_lbl, 0, 100, 1, pui.snap, str(pui.snap), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "snap"], label: b_lbl, merge: "pm:" + str(ti) + ":snap", quiet: true, num: true}, {col: "#44ccbb", def: 50, cls: "phys-isl", tip: "Acoustic body or pickup placement"}),
+      ui_infoslider("SYMPATHY", 0, 100, 1, pui.cons, str(pui.cons), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "cons"], label: "SYMPATHY", merge: "pm:" + str(ti) + ":cons", quiet: true, num: true}, {col: "#cc88ff", def: 50, cls: "phys-isl", tip: "Open strings ringing along"})
+    ]
+  end
+  if kind == "BRASS"
+    title = "MODEL BRASS"
+    var_opts = [
+      {v: 0, label: "TRUMPET"},
+      {v: 1, label: "FLUGEL"},
+      {v: 2, label: "TROMBONE"},
+      {v: 3, label: "HORN"},
+      {v: 4, label: "TUBA"}
+    ]
+    let m_lbl = "MUTE"
+    if pui.wave == 3
+      m_lbl = "HAND"
+    end
+    let v_lbl = "VALVE"
+    if pui.wave == 2
+      v_lbl = "SLIDE"
+    end
+    sliders = [
+      ui_infoslider("BREATH", 0, 127, 1, pui.pos, str(pui.pos), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "pos"], label: "BREATH", merge: "pm:" + str(ti) + ":pos", quiet: true, num: true}, {col: "#ffbb22", def: 90, cls: "phys-isl", tip: "Air pressure into mouthpiece"}),
+      ui_infoslider("LIP", 0, 127, 1, pui.posY, str(pui.posY), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posY"], label: "LIP", merge: "pm:" + str(ti) + ":posY", quiet: true, num: true}, {col: "#55ddff", def: 64, cls: "phys-isl", tip: "Lip tension & partial slot"}),
+      ui_infoslider(v_lbl, 0, 127, 1, pui.posZ, str(pui.posZ), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posZ"], label: v_lbl, merge: "pm:" + str(ti) + ":posZ", quiet: true, num: true}, {col: "#ff7744", def: 0, cls: "phys-isl", tip: "Half-valve choke or slide speed"}),
+      ui_infoslider("BLARE", 0, 100, 1, pui.damp, str(pui.damp), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "damp"], label: "BLARE", merge: "pm:" + str(ti) + ":damp", quiet: true, num: true}, {col: "#99ff66", def: 50, cls: "phys-isl", tip: "Nonlinear brass flare"}),
+      ui_infoslider(m_lbl, 0, 100, 1, pui.snap, str(pui.snap), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "snap"], label: m_lbl, merge: "pm:" + str(ti) + ":snap", quiet: true, num: true}, {col: "#44ccbb", def: 0, cls: "phys-isl", tip: "Open/straight/cup/harmon mute or hand"}),
+      ui_infoslider("TONGUE", 0, 100, 1, pui.cons, str(pui.cons), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "cons"], label: "TONGUE", merge: "pm:" + str(ti) + ":cons", quiet: true, num: true}, {col: "#cc88ff", def: 60, cls: "phys-isl", tip: "Tongue articulation hardness"}),
+      ui_infoslider("FLUTTER", 0, 100, 1, pui.breath, str(pui.breath), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "breath"], label: "FLUTTER", merge: "pm:" + str(ti) + ":br", quiet: true, num: true}, {col: col, def: 0, cls: "phys-isl", tip: "Flutter tongue modulation"})
+    ]
+  end
+  if kind == "WIND"
+    title = "MODEL SAX / WIND"
+    var_opts = [
+      {v: 0, label: "SOPRANO"},
+      {v: 1, label: "ALTO"},
+      {v: 2, label: "TENOR"},
+      {v: 3, label: "BARITONE"}
+    ]
+    sliders = [
+      ui_infoslider("BREATH", 0, 127, 1, pui.pos, str(pui.pos), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "pos"], label: "BREATH", merge: "pm:" + str(ti) + ":pos", quiet: true, num: true}, {col: "#ffbb22", def: 104, cls: "phys-isl", tip: "Blowing pressure"}),
+      ui_infoslider("LIP", 0, 127, 1, pui.posY, str(pui.posY), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posY"], label: "LIP", merge: "pm:" + str(ti) + ":posY", quiet: true, num: true}, {col: "#55ddff", def: 40, cls: "phys-isl", tip: "Embouchure tightness"}),
+      ui_infoslider("THROAT", 0, 127, 1, pui.posZ, str(pui.posZ), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posZ"], label: "THROAT", merge: "pm:" + str(ti) + ":posZ", quiet: true, num: true}, {col: "#ff7744", def: 40, cls: "phys-isl", tip: "Vocal tract tuning"}),
+      ui_infoslider("REED", 0, 100, 1, pui.damp, str(pui.damp), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "damp"], label: "REED", merge: "pm:" + str(ti) + ":damp", quiet: true, num: true}, {col: "#99ff66", def: 50, cls: "phys-isl", tip: "Reed stiffness"}),
+      ui_infoslider("TONGUE", 0, 100, 1, pui.cons, str(pui.cons), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "cons"], label: "TONGUE", merge: "pm:" + str(ti) + ":cons", quiet: true, num: true}, {col: "#cc88ff", def: 60, cls: "phys-isl", tip: "Note onset tongue attack"}),
+      ui_infoslider("NOISE", 0, 100, 1, pui.breath, str(pui.breath), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "breath"], label: "NOISE", merge: "pm:" + str(ti) + ":br", quiet: true, num: true}, {col: "#44ccbb", def: 8, cls: "phys-isl", tip: "Breath air noise"}),
+      ui_infoslider("GROWL", 0, 100, 1, pui.snap, str(pui.snap), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "snap"], label: "GROWL", merge: "pm:" + str(ti) + ":snap", quiet: true, num: true}, {col: col, def: 0, cls: "phys-isl", tip: "Humming growl into horn"})
+    ]
+  end
+
+  let rec_opts = [{v: "", label: "✦ Presets…"}]
+  if type(ctx.phys_presets) == "list"
+    for pp in ctx.phys_presets as ppi
+      push(rec_opts, {v: "phys:" + str(ppi), label: pp.name, cat: pp.cat, sub: pp.sub})
+    end
+  end
+  if type(ctx.n9_recipes) == "list"
+    for rc in ctx.n9_recipes as ri
+      push(rec_opts, {v: ri, label: rc.name, cat: rc.cat, sub: rc.sub})
+    end
+  end
+
+  return [ui_el("div", "sig-block sig-phys-model", [
+    ui_el("div", "sig-head n9-head", [
+      ui_txt("span", "sig-title phys-title", title),
+      ui_sel("sig-sel", var_opts, pui.wave, {title: "Physical model variant"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "wave"], label: "MODEL VARIANT", num: true}),
+      ui_sel("sig-sel n9-recipe-sel", rec_opts, "", {title: "Browse Physical Models & Neural9 Presets"}, {do: "snd_n9_recipe", track: ti}),
+      {
+        t: "button",
+        c: "n9-mini-btn play",
+        a: {type: "button", title: "Hold to sustain C4 (click for 0.9s audition)"},
+        on: {mousedown: {do: "snd_n9_audition_down", track: ti, prevent: true}},
+        txt: "▶"
+      }
+    ]),
+    ui_el("div", "phys-grid", sliders)
   ])]
 end

@@ -31,27 +31,26 @@ def _sig_arrow()
   return ui_txt("div", "sig-arrow", "▸")
 end
 
-# 1. Source / Preset / Drum Kit block
+def _sig_sep()
+  return ui_el("div", "sig-sep", [])
+end
+
+# Patch / Engine / Drum Kit selector block (sits before the signal path, not fed as an audio source into FM)
 def _snd_source_block(tr, ti, t_sd, col, ctx)
   let is_drums = tr.mode == 3
   let pad_idx = t_sd.pad
-  let cat_opts = []
-  for cn in t_sd.preset_cats
-    push(cat_opts, {v: cn, label: cn})
-  end
   let preset_opts = [{v: "", label: "Load preset…"}]
   if t_sd.presets_loaded == true
     for pr in t_sd.preset_items as pi
-      let pl = pr.name
-      if pr.cat != ""
-        pl = pr.name + " [" + pr.cat + "]"
+      let pcat = "General"
+      if pr.cat != none and pr.cat != ""
+        pcat = pr.cat
       end
-      push(preset_opts, {v: pi, label: pl})
+      push(preset_opts, {v: pi, label: pr.name, cat: pcat, sub: pcat})
     end
   end
 
-  let cat_sel = ui_sel("sig-sel sm", cat_opts, t_sd.cat, {title: "Preset category"}, {do: "snd_set_cat", track: ti})
-  let pr_sel = ui_sel("sig-sel wide", preset_opts, "", {title: "Load preset"}, {do: "snd_apply_preset", track: ti})
+  let pr_sel = ui_sel("sig-sel wide", preset_opts, "", {title: "Browse Presets"}, {do: "snd_apply_preset", track: ti})
 
   if is_drums
     let pad_btns = []
@@ -60,18 +59,43 @@ def _snd_source_block(tr, ti, t_sd, col, ctx)
       if pi == pad_idx
         pcls = "sig-pad-btn active"
       end
-      push(pad_btns, ui_btn_a(pcls, str(pi + 1) + " " + pnm, {title: "Select & hit " + pnm}, {
+      push(pad_btns, ui_btn_a(pcls, str(pi + 1) + " " + pnm, {title: "Select & hit " + pnm + " (Neural9 instance " + str(pi + 1) + " of 8)"}, {
         do: "snd_select_pad", track: ti, pad: pi
       }))
     end
-    return ui_el("div", "sig-block sig-kit", [
+    let kit_kids = [
       ui_el("div", "sig-head", [
-        ui_txt("span", "sig-title", "DRUM KIT"),
-        cat_sel,
+        ui_txt("span", "sig-title", "DRUM KIT · 8 INST"),
         pr_sel
       ]),
       ui_el("div", "sig-pad-grid", pad_btns)
-    ])
+    ]
+    if t_sd.universal_ml != none
+      let p_lvl = 100
+      if t_sd.universal_ml.level != none
+        p_lvl = clamp(round(t_sd.universal_ml.level), 0, 100)
+      end
+      let p_pan = 0
+      if t_sd.universal_ml.pan != none
+        p_pan = clamp(round(t_sd.universal_ml.pan), -64, 64)
+      end
+      let p_tune = 0
+      if t_sd.universal_ml.fine != none
+        p_tune = clamp(round(t_sd.universal_ml.fine), -1200, 1200)
+      end
+      push(kit_kids, ui_el("div", "n9-pad-mix", [
+        ui_infoslider("LVL", 0, 100, 1, p_lvl, str(p_lvl) + "%", {
+          do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "level"], label: "PAD " + str(pad_idx + 1) + " LVL", merge: "n9p:lvl:" + str(ti) + ":" + str(pad_idx), quiet: true, num: true, unit: "%"
+        }, {col: col, unit: "%", def: 100, cls: "n9-mini-isl"}),
+        ui_infoslider("PAN", -64, 64, 1, p_pan, str(p_pan), {
+          do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "pan"], label: "PAD " + str(pad_idx + 1) + " PAN", merge: "n9p:pan:" + str(ti) + ":" + str(pad_idx), quiet: true, num: true
+        }, {col: "#55ddff", def: 0, cls: "n9-mini-isl"}),
+        ui_infoslider("TUNE", -1200, 1200, 10, p_tune, str(p_tune) + "¢", {
+          do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "fine"], label: "PAD " + str(pad_idx + 1) + " TUNE", merge: "n9p:t:" + str(ti) + ":" + str(pad_idx), quiet: true, num: true, unit: "¢"
+        }, {col: "#ffbb22", unit: "¢", def: 0, cls: "n9-mini-isl"})
+      ]))
+    end
+    return ui_el("div", "sig-block sig-kit sig-patch-sel", kit_kids)
   end
 
   let flw_opts = [{v: "OFF", label: "Flw: OFF"}, {v: "SCALE", label: "SCALE"}, {v: "CHORD", label: "CHORD"}, {v: "ROOT", label: "ROOT"}]
@@ -87,17 +111,16 @@ def _snd_source_block(tr, ti, t_sd, col, ctx)
   if t_sd.universal_ml != none
     uml_cls = "btn xs uml-btn active"
   end
-  return ui_el("div", "sig-block sig-src", [
+  return ui_el("div", "sig-block sig-src sig-patch-sel", [
     ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "SOURCE"),
-      cat_sel
+      ui_txt("span", "sig-title", "PATCH"),
+      ui_sel("sig-sel sm", flw_opts, flw, {title: "Chord Follow"}, {do: "se_set_follow", track: ti})
     ]),
     ui_el("div", "sig-src-body", [
       pr_sel,
       ui_el("div", "sig-src-row", [
-        ui_sel("sig-sel sm", flw_opts, flw, {title: "Chord follow"}, {do: "se_set_follow", track: ti}),
-        ui_btn_a(vox_cls, "Voice", {title: "Load VOX-ML singing voice"}, {do: "vox_enable_track", track: ti}),
-        ui_btn_a(uml_cls, "Univ ML", {title: "Load 16-Family Neural-DDSP GM instrument"}, {do: "snd_load_universal_ml", track: ti})
+        ui_btn_a(vox_cls, "Voice", {title: "Load VOX-ML singing voice with lyrics"}, {do: "vox_enable_track", track: ti}),
+        ui_btn_a(uml_cls, "Neural9", {title: "Load Neural9 CoProcessor (9 unified synthesis cores + 128-GM ROM morph)"}, {do: "snd_load_universal_ml", track: ti})
       ])
     ])
   ])
@@ -200,7 +223,7 @@ def _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx)
 
   return ui_el("div", "sig-block sig-ops", [
     ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "OPS"),
+      ui_txt("span", "sig-title", "SYNTH / 4-OP"),
       ui_sel("sig-sel", algo_opts, algo_idx, {title: "Routing Algorithm"}, {
         do: "se_patch_field", track: ti, pad: pad_idx, path: ["algo"], label: "ALGORITHM", num: true
       }),
@@ -333,22 +356,49 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx)
   let l0_sh = 0
   let l0_rt = 50
   let l0_dp = 100
+  let l0_div = 0
   if l0 != none
     l0_sh = _snd_num(l0.shape, 0)
     l0_rt = clamp(_snd_num(l0.rate, 50), 0, 100)
     l0_dp = clamp(_snd_num(l0.depth, 100), 0, 100)
+    if l0.div != none
+      l0_div = clamp(_snd_num(l0.div, 0), 0, max(0, len(ctx.lfo_divs) - 1))
+    end
   end
   let sh_opts = []
   for sn in ctx.lfo_shapes as si
     push(sh_opts, {v: si, label: sn})
   end
+  let div_opts = []
+  for dn in ctx.lfo_divs as di
+    let dl = "SYNC: " + str(dn)
+    if di == 0
+      dl = "FREE"
+    end
+    push(div_opts, {v: di, label: dl})
+  end
+  let lfo_rate_ctrl = ui_infoslider("LFO RATE", 0, 100, 1, l0_rt, str(l0_rt), {
+    do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "rate", num: true, quiet: true, merge: "lfo:r:" + str(ti)
+  }, {col: col, def: 50})
+  if l0_div > 0
+    lfo_rate_ctrl = ui_sel("sig-sel sig-param-sel sync-on", div_opts, l0_div, {title: "LFO 1 Beat-Synced Division"}, {
+      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "div", num: true
+    })
+  end
+  let head_kids = [
+    ui_txt("span", "sig-title", "CHAR & LFO"),
+    ui_sel("sig-sel sm", sh_opts, l0_sh, {title: "LFO 1 Shape"}, {
+      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "shape", num: true
+    }),
+    ui_sel("sig-sel sm", div_opts, l0_div, {title: "LFO 1 Tempo Sync (FREE or Beat Division)"}, {
+      do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "div", num: true
+    })
+  ]
+  if l0_div > 0
+    push(head_kids, ui_txt("span", "sync-badge", "SYNC"))
+  end
   return ui_el("div", "sig-block sig-mod", [
-    ui_el("div", "sig-head", [
-      ui_txt("span", "sig-title", "CHAR & LFO"),
-      ui_sel("sig-sel sm", sh_opts, l0_sh, {title: "LFO 1 Shape"}, {
-        do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "shape", num: true
-      })
-    ]),
+    ui_el("div", "sig-head", head_kids),
     ui_el("div", "sig-isl-stack", [
       ui_el("div", "sig-isl-row", [
         _snd_isl("WIDTH", 0, 100, 1, w_v, str(w_v) + "%", ti, pad_idx, ["width"], "WIDTH", "vc:w:" + str(ti), "%", col, 50),
@@ -357,13 +407,29 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, col, ctx)
       ]),
       ui_el("div", "sig-isl-row", [
         _snd_isl("AGE", 0, 100, 1, age_v, str(age_v), ti, pad_idx, ["age"], "AGE", "vc:age:" + str(ti), "", col, 0),
-        ui_infoslider("LFO RATE", 0, 100, 1, l0_rt, str(l0_rt), {
-          do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "rate", num: true, quiet: true, merge: "lfo:r:" + str(ti)
-        }, {col: col, def: 50}),
+        lfo_rate_ctrl,
         ui_infoslider("LFO DEP", 0, 100, 1, l0_dp, str(l0_dp) + "%", {
           do: "snd_lfo_field", track: ti, pad: pad_idx, idx: 0, field: "depth", num: true, quiet: true, unit: "%", merge: "lfo:d:" + str(ti)
         }, {col: col, unit: "%", def: 100})
       ])
+    ])
+  ])
+end
+
+# Compact voice switcher block (for tracks explicitly switched to VOX-ML Singing Voice)
+def _snd_voice_switch_block(tr, ti)
+  let flw_opts = [{v: "OFF", label: "Flw: OFF"}, {v: "SCALE", label: "SCALE"}, {v: "CHORD", label: "CHORD"}, {v: "ROOT", label: "ROOT"}]
+  let flw = "OFF"
+  if tr.follow != none and tr.follow != ""
+    flw = tr.follow
+  end
+  return ui_el("div", "sig-block sig-src sig-patch-sel", [
+    ui_el("div", "sig-head", [
+      ui_txt("span", "sig-title", "VOICE"),
+      ui_sel("sig-sel sm", flw_opts, flw, {title: "Chord Follow"}, {do: "se_set_follow", track: ti})
+    ]),
+    ui_el("div", "sig-src-body", [
+      ui_btn_a("btn xs uml-btn", "← Neural9", {title: "Switch track back to Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti})
     ])
   ])
 end
@@ -383,24 +449,53 @@ def render_sound_row(song_d, tr, ti, st, ctx)
   let op_sel = t_sd.op
   let env_sel = t_sd.env
 
-  let chain = [_snd_source_block(tr, ti, t_sd, col, ctx), _sig_arrow()]
-
-  if t_sd.voice_ui != none
-    let vblocks = render_voice_blocks(ti, t_sd.voice_ui, col, ctx)
-    for vb in vblocks as vbi
-      push(chain, vb)
-      push(chain, _sig_arrow())
-    end
-  else
+  let chain = []
+  if tr.mode == 3
+    push(chain, _snd_source_block(tr, ti, t_sd, col, ctx))
+    push(chain, _sig_sep())
     if t_sd.universal_ml != none
-      let ublocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx)
-      for ub in ublocks
-        push(chain, ub)
+      let dblocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx, true)
+      for db in dblocks
+        push(chain, db)
         push(chain, _sig_arrow())
       end
     else
       push(chain, _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx))
       push(chain, _sig_arrow())
+    end
+  else
+    if t_sd.universal_ml != none
+      let ublocks = render_uml_blocks(ti, t_sd.universal_ml, t_sd, col, ctx, false)
+      for ub in ublocks
+        push(chain, ub)
+        push(chain, _sig_arrow())
+      end
+    else
+      if t_sd.voice_ui != none
+        push(chain, _snd_voice_switch_block(tr, ti))
+        push(chain, _sig_sep())
+        let vblocks = render_voice_blocks(ti, t_sd.voice_ui, col, ctx)
+        for vb in vblocks as vbi
+          push(chain, vb)
+          push(chain, _sig_arrow())
+        end
+      else
+        if t_sd.phys_ui != none
+          let pblocks = render_phys_model_blocks(ti, t_sd.phys_ui, t_sd, col, ctx)
+          for pb in pblocks
+            push(chain, pb)
+            push(chain, _sig_arrow())
+          end
+        else
+          push(chain, ui_el("div", "sig-block sig-src", [
+            ui_el("div", "sig-head", [ui_txt("span", "sig-title", "NEURAL9")]),
+            ui_el("div", "sig-src-body", [
+              ui_btn_a("btn xs uml-btn active", "Port to Neural9", {title: "Port this instrument to the Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti})
+            ])
+          ]))
+          push(chain, _sig_arrow())
+        end
+      end
     end
   end
 
