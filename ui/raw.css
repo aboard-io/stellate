@@ -1984,7 +1984,7 @@ button, input, textarea, select {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 14px 4px 20px;
+  padding: 4px 14px 4px 28px;
   border-right: var(--b2);
   color: var(--surf);
   font-family: var(--mono);
@@ -2312,4 +2312,130 @@ button, input, textarea, select {
   padding: 6px;
   max-height: 75vh;
   overflow: auto;
+}
+
+/* ============================================================
+ * RESTORED MINIMAL ROOMS & OVERLAYS (Score, Learn, Hub, Samples, Keys)
+ * ============================================================ */
+.raw-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.raw-part-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.raw-score-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.raw-score-paper {
+  border: var(--b3);
+  background: var(--surf);
+  padding: 12px;
+  overflow-x: auto;
+  min-height: 220px;
+}
+
+.raw-abc-ta {
+  min-height: 160px;
+  resize: vertical;
+}
+
+.raw-learn-frame {
+  width: 100%;
+  height: calc(100vh - 150px);
+  border: var(--b3);
+  background: var(--surf);
+}
+
+.raw-kbd-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 1px;
+  padding: 6px;
+  background: var(--rec);
+  border-top: var(--b3);
+  overflow-x: auto;
+  flex: 0 0 auto;
+  height: 76px;
+}
+
+.raw-k-wht {
+  flex: 1 0 38px;
+  background: var(--surf);
+  color: var(--ink);
+  border: var(--b2);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 900;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  cursor: pointer;
+}
+
+.raw-k-wht:active {
+  background: var(--amber);
+}
+
+.raw-k-blk {
+  flex: 0 0 22px;
+  height: 62%;
+  margin: 0 -11px;
+  z-index: 2;
+  background: var(--ink);
+  border: var(--b2);
+  cursor: pointer;
+}
+
+.raw-k-blk:active {
+  background: var(--blue);
+}
+
+.raw-hub-doc {
+  margin-top: 10px;
+}
+
+.raw-doc-pre {
+  margin: 0;
+  padding: 8px;
+  background: var(--rec);
+  border: var(--b2);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.raw-sample-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.raw-vid-obj-row {
+  flex-wrap: wrap;
+}
+
+.raw-drawer-body .raw-cluster,
+.raw-card .raw-cluster,
+.ne-toolbar .raw-cluster {
+  flex-wrap: wrap;
+  flex: 1 1 auto;
+  min-width: 0;
 }

@@ -173,10 +173,13 @@ def render_raw_topbar(song_d, st, ctx)
   ])
 
   let right = p_el("div", "raw-cluster", [
-    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Toggle engraved notation on ARR tracks (default: Note Grid)", {do: "toggle_arr_notation"}),
-    p_btn("plus", "SCENE", false, "amber", "Insert 4-bar scene", {do: "add_scene"}),
+    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Toggle engraved notation on ARR tracks", {do: "toggle_arr_notation"}),
+    p_btn("score", "SCORE", cur_drawer == "score", "blue", "Full Score & ABC editor", {do: "raw_open_drawer", drawer: cur_drawer == "score" ? "" : "score"}),
+    p_btn("fx", "HUB", st.hub_open == true, "amber", "Songs, 90s Samples, Archive.org, Studios, Micro-FX, Genres, Aging & Docs", {do: "open_hub", tab: "songs"}),
+    p_btn("", "LEARN", cur_drawer == "learn", "cyan", "Lessons, ear training & theory labs", {do: "raw_open_drawer", drawer: cur_drawer == "learn" ? "" : "learn"}),
     p_btn("repl", "REPL", cur_drawer == "repl", "green", "Compositional REPL", {do: "raw_open_drawer", drawer: cur_drawer == "repl" ? "" : "repl"}),
-    p_btn("browser", "SYS", cur_drawer == "browser", "amber", "Smalltalk 4-Pane System Browser", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
+    p_btn("browser", "SYS", cur_drawer == "browser", "amber", "System Browser & Workbench", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
+    p_btn("keys", "", st.raw_kbd_open == true, "", "Toggle playable keyboard", {do: "raw_toggle_kbd"}),
     p_btn("cpu", "", st.cpu_open == true, "", "CPU & Silicon monitor", {do: "toggle_cpu"})
   ])
 
@@ -495,6 +498,38 @@ def render_raw_timeline(song_d, st, ctx)
   if v_open
     let scrub_v = round((st.vid_scrub ?? 0) * 100)
     let sync_on = st.vid_sync_playhead != false
+    let cur_vsc = (v_sel >= 0 and v_sel < len(vscenes)) ? vscenes[v_sel] : none
+    let cur_vobj = st.vid_sel_obj ?? ""
+    let v_layer_chips = []
+    if cur_vsc != none and type(cur_vsc.layers) == "list"
+      for vl in cur_vsc.layers as vli
+        let lm = vl.mute == true
+        push(v_layer_chips, p_btn("", "L" + str(vli + 1) + (lm ? " OFF" : ""), not lm, lm ? "red" : "cyan", "Toggle video layer " + str(vli + 1), {do: "vid_layer_toggle", layer: vli, field: "mute"}))
+      end
+    end
+    let v_obj_chips = []
+    if cur_vsc != none and type(cur_vsc.objects) == "list"
+      for vo in cur_vsc.objects
+        let oid = str(vo.id ?? "")
+        push(v_obj_chips, p_btn("", str(vo.name ?? vo.k ?? "OBJ"), oid == cur_vobj, "violet", "Select visual object", {do: "vid_obj_select", obj: oid}))
+      end
+    end
+    let v_tools = [
+      p_el("div", "raw-cluster", [
+        p_btn("plus", "OBJ", false, "violet", "Add visual object to scene", {do: "vid_obj_add"}),
+        p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
+        p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
+        p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
+      ]),
+      p_slider("SCRUB", 0, 100, 1, scrub_v, str(scrub_v) + "%", {do: "vid_scrub", quiet: true}, {col: "#7B2CBF", def: 0}),
+      p_menu("fx", "SCENE TRANSITION", "vid_trans", {sec: v_sel}, false, "cyan", "Choose wipe / fade / iris transition")
+    ]
+    if len(v_layer_chips) > 0
+      push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", v_layer_chips))
+    end
+    if len(v_obj_chips) > 0
+      push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", v_obj_chips))
+    end
     push(rows, p_el("div", "lane-row raw-vid-stage-row", [
       p_el("div", "lane-head raw-sys-head", [
         p_txt("span", "raw-sys-title", "VIDEO STAGE"),
@@ -505,16 +540,7 @@ def render_raw_timeline(song_d, st, ctx)
       ]),
       p_el("div", "raw-inline-body raw-vid-stage-body", [
         p_wave("raw-vid-canvas-box", [{t: "canvas", c: "raw-vid-stage-cvs", a: {id: "vid-stage-cvs", width: "384", height: "216"}}], {title: "Live HD Video Stage"}),
-        p_el("div", "raw-vid-tools", [
-          p_el("div", "raw-cluster", [
-            p_btn("plus", "OBJ", false, "violet", "Add visual object to scene", {do: "vid_obj_add"}),
-            p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
-            p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
-            p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
-          ]),
-          p_slider("SCRUB", 0, 100, 1, scrub_v, str(scrub_v) + "%", {do: "vid_scrub", quiet: true}, {col: "#7B2CBF", def: 0}),
-          p_menu("fx", "SCENE TRANSITION", "vid_trans", {sec: v_sel}, false, "cyan", "Choose wipe / fade / iris transition")
-        ])
+        p_el("div", "raw-vid-tools", v_tools)
       ])
     ]))
   end
@@ -1118,6 +1144,379 @@ def render_raw_cof(song_d, st, ctx)
   ])
 end
 
+# ---- 9. RESTORED MINIMAL ROOMS & MODALS (Score, Learn, Hub/Samples, Perform, Patchbay, Pro, TF, Keys)
+def render_raw_score(song_d, st, ctx)
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let parts = []
+  for tr in song_d.tracks as i
+    push(parts, p_el("div", "raw-part-row", [
+      p_btn(_raw_mode_icon(tr.mode), tr.name != "" ? tr.name : ("T" + str(i + 1)), i == ti, "blue", "Select part", {do: "select_active_track", track: i}),
+      p_btn("", "M", tr.mute == true, "red", "Mute", {do: "toggle_mute", track: i}),
+      p_btn("", "S", tr.solo == true, "amber", "Solo", {do: "toggle_solo", track: i})
+    ]))
+  end
+  let cur_clef = st.score_clef ?? "auto"
+  let abc_open = st.score_abc_open == true
+  let stage = [
+    p_el("div", "raw-cluster", [
+      p_btn("", st.score_full == true ? "FULL SCORE" : "SINGLE PART", st.score_full == true, "blue", "Toggle full multi-part score", {do: "score_toggle_full"}),
+      p_btn("", "AUTO", cur_clef == "auto", "cyan", "Auto clef", {do: "score_set_clef", clef: "auto"}),
+      p_btn("", "TREBLE", cur_clef == "treble", "cyan", "Treble clef", {do: "score_set_clef", clef: "treble"}),
+      p_btn("", "BASS", cur_clef == "bass", "cyan", "Bass clef", {do: "score_set_clef", clef: "bass"}),
+      p_btn("", "ABC", abc_open, "amber", "Toggle ABC 2.2 editor", {do: "score_toggle_abc"}),
+      p_btn("export", "SVG", false, "green", "Export SVG", {do: "ne_export_svg"})
+    ]),
+    p_el_a("div", "raw-score-paper", {id: "score-staff-paper"}, [p_txt("div", "raw-grp-lbl", "Rendering score...")])
+  ]
+  if abc_open
+    push(stage, p_el("div", "raw-card", [
+      p_field("score-abc-ta", st.score_abc_draft ?? "", "X:1\nK:C\n...", {do: "score_abc_input"}, none, true, "raw-abc-ta"),
+      p_el("div", "raw-cluster", [
+        p_btn("", "APPLY ABC", true, "blue", "Import ABC to active pattern", {do: "score_apply_abc"}),
+        p_btn("", "COPY ABC", false, "", "Copy ABC text", {do: "score_copy_abc"})
+      ])
+    ]))
+  end
+  return p_el("div", "raw-score-grid", [
+    p_el("aside", "raw-card", [p_txt("div", "raw-card-title", "PARTS"), p_el("div", "raw-col", parts)]),
+    p_el("section", "raw-col", stage)
+  ])
+end
+
+def render_raw_learn(st, ctx)
+  let cur_id = st.learn_id ?? "genres"
+  let topics = [
+    ["GENRES", "genres"], ["GENRE EARS", "genre-ears"], ["CHORDS", "chords"],
+    ["SCALES", "scales"], ["RHYTHM", "rhythm"], ["SYNTH", "synth"], ["MIXING", "mix"]
+  ]
+  let btns = []
+  for tp in topics
+    push(btns, p_btn("", tp[0], cur_id == tp[1], "cyan", "Open " + tp[0], {do: "learn_select", kind: "room", id: tp[1]}))
+  end
+  let src = (ctx.learn_src != none and ctx.learn_src != "") ? ctx.learn_src : ("learn.html?room=" + cur_id)
+  return p_el("div", "raw-col", [
+    p_el("div", "raw-cluster", btns),
+    {t: "iframe", c: "raw-learn-frame", a: {src: src, title: "Stellate 88 Lessons"}}
+  ])
+end
+
+def render_raw_hub(song_d, st, ctx)
+  if st.hub_open != true
+    return none
+  end
+  let tab = st.hub_tab ?? "songs"
+  let idx = ctx.lib_index ?? {}
+  let tab_btns = []
+  for tb in [["SONGS", "songs"], ["SAMPLES", "samples"], ["MICRO FX", "micro"], ["STUDIOS", "studios"], ["GENRES", "genres"], ["AGING", "aging"], ["DOCS", "guide"]]
+    push(tab_btns, p_btn("", tb[0], tab == tb[1], "amber", tb[0], {do: "hub_set_tab", tab: tb[1]}))
+  end
+  let body = []
+  if tab == "songs"
+    let songs = type(idx.songs) == "list" ? idx.songs : []
+    for sg in songs
+      let lbl = str(sg.name ?? "Song") + " · " + str(sg.bpm ?? 120) + " BPM · " + str(sg.bars ?? 0) + "b"
+      push(body, p_btn("", lbl, false, "", str(sg.about ?? "Load song"), {do: "hub_load_song", file: sg.file, name: sg.name}))
+    end
+    if len(body) == 0
+      push(body, p_txt("div", "raw-grp-lbl", "Loading songs library..."))
+    end
+  elif tab == "samples"
+    let cds = type(ctx.local_sample_cds) == "list" ? ctx.local_sample_cds : []
+    let files = type(ctx.local_sample_files) == "list" ? ctx.local_sample_files : []
+    let arch_on = (song_d.machine != none and song_d.machine.archive == true)
+    push(body, p_el("div", "raw-cluster", [
+      p_txt("span", "raw-badge", ctx.local_samples_enabled == true ? ("90S CDS: " + str(len(cds))) : "90S SAMPLES: OFF"),
+      p_btn("", arch_on ? "ARCHIVE.ORG ON" : "ENABLE ARCHIVE.ORG", arch_on, "blue", "Toggle Archive.org samples", {do: "hub_toggle_archive"}),
+      p_btn("", "OPEN SAMPLER", false, "violet", "Enable Archive.org & switch active track to SND", {do: "hub_enable_archive_and_sound"})
+    ]))
+    let arch_cats = type(idx.archive_cats) == "list" ? idx.archive_cats : []
+    if len(arch_cats) > 0
+      let ac_btns = []
+      for ac in arch_cats
+        push(ac_btns, p_txt("span", "raw-badge", str(ac.cat ?? "CAT") + ": " + str(ac.sub ?? "")))
+      end
+      push(body, p_el("div", "raw-cluster", ac_btns))
+    end
+    let cd_btns = [p_btn("", "ALL CDS", (st.local_sample_cd ?? "") == "", "amber", "Show all CDs", {do: "local_sample_cd", cd: ""})]
+    for cd in cds
+      let cn = (type(cd) == "map") ? str(cd.name ?? cd.id ?? cd.dir ?? "CD") : str(cd)
+      push(cd_btns, p_btn("", cn, (st.local_sample_cd ?? "") == cn, "amber", "Browse CD " + cn, {do: "local_sample_cd", cd: cn}))
+    end
+    push(body, p_el("div", "raw-cluster", cd_btns))
+    push(body, p_el("div", "raw-cluster", [
+      p_field("local-sample-q", st.local_sample_q ?? "", "Search 90s sample files...", {do: "local_sample_q_input"}, {do: "local_sample_q_key"}, false, "raw-search-inp"),
+      p_btn("", "SEARCH", true, "blue", "Search samples", {do: "local_sample_search"})
+    ]))
+    let f_rows = []
+    let f_i = 0
+    for f in files
+      if f_i < 60
+        let fn = (type(f) == "map") ? str(f.name ?? f.path ?? "wav") : str(f)
+        let fp = (type(f) == "map") ? str(f.path ?? fn) : str(f)
+        push(f_rows, p_el("div", "raw-sample-row", [
+          p_btn("play", "", false, "green", "Audition " + fn, {do: "local_sample_audition", path: fp}),
+          p_btn("", "LOAD", false, "blue", "Load into active track sampler", {do: "local_sample_load", path: fp, name: fn}),
+          p_txt("span", "raw-note-txt", fn)
+        ]))
+      end
+      f_i = f_i + 1
+    end
+    if len(f_rows) > 0
+      push(body, p_el("div", "raw-col", f_rows))
+    else
+      push(body, p_txt("div", "raw-grp-lbl", ctx.local_samples_enabled == true ? "No matching samples." : "Start serve_ui.py with --samples-dir to browse local 90s Sample CDs."))
+    end
+  elif tab == "micro"
+    let mfx = type(idx.micro) == "list" ? idx.micro : []
+    for fx in mfx
+      push(body, p_btn("fx", str(fx.name ?? fx.id), false, "cyan", str(fx.about ?? "Install Micro-FX"), {do: "hub_install_micro", file: fx.file, id: fx.id}))
+    end
+    if len(body) == 0
+      push(body, p_txt("div", "raw-grp-lbl", "Loading Custom Micro-FX..."))
+    end
+  elif tab == "studios"
+    let studs = type(idx.studios) == "list" ? idx.studios : []
+    let racks = type(idx.racks) == "list" ? idx.racks : []
+    let rep = type(idx.repertoire) == "list" ? idx.repertoire : []
+    let pics = type(idx.pictures) == "list" ? idx.pictures : []
+    let s_btns = []
+    for sd in studs
+      push(s_btns, p_btn("", str(sd.name ?? sd.id), false, "blue", str(sd.about ?? "Inspect studio"), {do: "hub_inspect_file", path: sd.path, title: sd.name}))
+    end
+    let r_btns = []
+    for rk in racks
+      push(r_btns, p_btn("", str(rk.name ?? rk.id), false, "amber", str(rk.about ?? "Inspect rack"), {do: "hub_inspect_file", path: rk.path, title: rk.name}))
+    end
+    let rp_btns = []
+    for rp in rep
+      push(rp_btns, p_btn("", str(rp.name ?? rp.id), false, "green", str(rp.about ?? "Inspect piece"), {do: "hub_inspect_file", path: rp.path, title: rp.name}))
+    end
+    let p_btns = []
+    for pc in pics
+      push(p_btns, p_btn("plus", str(pc.name ?? pc.id), false, "violet", "Add picture scene to Video track", {do: "hub_add_picture_scene", id: pc.id, name: pc.name}))
+    end
+    push(body, p_el("div", "raw-col", [
+      p_txt("div", "raw-card-title", "STUDIOS (" + str(len(s_btns)) + ")"),
+      p_el("div", "raw-cluster", s_btns),
+      p_txt("div", "raw-card-title", "RACKS (" + str(len(r_btns)) + ")"),
+      p_el("div", "raw-cluster", r_btns),
+      p_txt("div", "raw-card-title", "REPERTOIRE (" + str(len(rp_btns)) + ")"),
+      p_el("div", "raw-cluster", rp_btns),
+      p_txt("div", "raw-card-title", "VIDEO PICTURES (" + str(len(p_btns)) + ")"),
+      p_el("div", "raw-cluster", p_btns)
+    ]))
+  elif tab == "genres"
+    let cgs = type(ctx.custom_genres) == "list" ? ctx.custom_genres : []
+    push(body, p_el("div", "raw-cluster", [
+      p_field("hub-genre-name", st.hub_genre_name ?? "", "Custom genre name...", {do: "hub_genre_input", field: "name"}, none, false, "raw-search-inp"),
+      p_btn("plus", "SAVE GENRE", true, "blue", "Save custom genre", {do: "hub_save_custom_genre"})
+    ]))
+    let g_btns = []
+    for cg in cgs
+      push(g_btns, p_btn("", str(cg.name) + " · " + str(cg.bpm ?? 120), false, "amber", "Use custom genre", {do: "hub_use_custom_genre", name: cg.name}))
+    end
+    push(body, p_el("div", "raw-cluster", g_btns))
+  elif tab == "aging"
+    let losses = type(idx.loss) == "list" ? idx.loss : []
+    let l_btns = []
+    for ls in losses
+      push(l_btns, p_btn("", str(ls.title ?? ls.id), false, "red", str(ls.about ?? "Apply aging chain"), {do: "hub_apply_loss", id: ls.id}))
+    end
+    if len(l_btns) == 0
+      for pair in [["TAPE", "tape"], ["FILM", "film"], ["DISC", "disc"], ["DIGITAL", "digital"], ["MACHINES", "machines"], ["MOTION", "motion"], ["ROOM", "room"]]
+        push(l_btns, p_btn("", pair[0], false, "red", "Apply " + pair[0] + " aging", {do: "hub_apply_loss", id: pair[1]}))
+      end
+    end
+    push(body, p_el("div", "raw-cluster", l_btns))
+  else
+    let man = type(idx.manual) == "list" ? idx.manual : []
+    let tut = type(idx.tutorials) == "list" ? idx.tutorials : []
+    let d_btns = []
+    for dc in man
+      push(d_btns, p_btn("", str(dc.title ?? dc.id), false, "", "Read " + str(dc.title ?? dc.id), {do: "hub_inspect_file", path: "manual/" + str(dc.file ?? (str(dc.id) + ".json")), title: dc.title ?? dc.id}))
+    end
+    let t_btns = []
+    for tc in tut
+      push(t_btns, p_btn("", str(tc.title ?? tc.id), false, "cyan", str(tc.about ?? "Tutorial"), {do: "hub_inspect_file", path: "tutorials/" + str(tc.file ?? (str(tc.id) + ".json")), title: tc.title ?? tc.id}))
+    end
+    push(body, p_el("div", "raw-col", [
+      p_txt("div", "raw-card-title", "MANUAL (" + str(len(d_btns)) + ")"),
+      p_el("div", "raw-cluster", d_btns),
+      p_txt("div", "raw-card-title", "TUTORIALS (" + str(len(t_btns)) + ")"),
+      p_el("div", "raw-cluster", t_btns)
+    ]))
+  end
+  let doc_panel = []
+  if (st.hub_doc_title ?? "") != ""
+    push(doc_panel, p_el("div", "raw-card raw-hub-doc", [
+      p_el("div", "ne-head", [
+        p_txt("span", "raw-card-title", str(st.hub_doc_title)),
+        p_btn("close", "CLOSE DOC", false, "", "Close preview", {do: "hub_close_doc"})
+      ]),
+      p_txt("pre", "raw-doc-pre", str(st.hub_doc_text ?? ""))
+    ]))
+  end
+  let hub_inner = [p_el("div", "raw-cluster", body)]
+  for dp in doc_panel
+    push(hub_inner, dp)
+  end
+  return p_modal("hub-modal", "Studio Hub", {do: "close_hub"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "STUDIO HUB · " + upper(tab)),
+      p_btn("close", "CLOSE", true, "blue", "Close Hub", {do: "close_hub"})
+    ]),
+    p_el("div", "ne-toolbar", tab_btns),
+    p_el("div", "raw-drawer-body", hub_inner)
+  ])
+end
+
+def render_raw_perform(song_d, st, ctx)
+  if st.perf_open != true
+    return none
+  end
+  let tab = st.perf_tab ?? "looper"
+  let body = []
+  if tab == "looper"
+    body = [
+      p_el("div", "raw-cluster", [
+        p_btn("", "REC", false, "red", "Record loop", {do: "perf_loop_cmd", cmd: "rec"}),
+        p_btn("play", "PLAY", false, "green", "Play loop", {do: "perf_loop_cmd", cmd: "play"}),
+        p_btn("stop", "STOP", false, "", "Stop loop", {do: "perf_loop_cmd", cmd: "stop"}),
+        p_btn("undo", "UNDO", false, "", "Undo overdub", {do: "perf_loop_cmd", cmd: "undo"}),
+        p_btn("trash", "CLEAR", false, "red", "Clear loop", {do: "perf_loop_cmd", cmd: "clear"}),
+        p_btn("voice", ctx.mic_on == true ? "MIC ON" : "MIC OFF", ctx.mic_on == true, "amber", "Toggle live mic", {do: "perf_toggle_mic"})
+      ])
+    ]
+  elif tab == "dj"
+    let xf = (ctx.dj != none and ctx.dj.xf != none) ? round(ctx.dj.xf) : 50
+    body = [
+      p_grid("cpu-grid", [
+        p_el("div", "raw-card", [
+          p_txt("div", "raw-card-title", "DECK A"),
+          p_el("div", "raw-cluster", [
+            p_btn("", "LOAD", false, "", "Load song into Deck A", {do: "perf_dj_load", deck: "a"}),
+            p_btn("play", "PLAY", false, "green", "Play/pause Deck A", {do: "perf_dj_play", deck: "a"}),
+            p_btn("", "CUE", false, "amber", "Cue Deck A", {do: "perf_dj_cue", deck: "a"}),
+            p_btn("", "SYNC", false, "blue", "Sync Deck A", {do: "perf_dj_sync", deck: "a"})
+          ])
+        ]),
+        p_el("div", "raw-card", [
+          p_txt("div", "raw-card-title", "DECK B"),
+          p_el("div", "raw-cluster", [
+            p_btn("", "LOAD", false, "", "Load song into Deck B", {do: "perf_dj_load", deck: "b"}),
+            p_btn("play", "PLAY", false, "green", "Play/pause Deck B", {do: "perf_dj_play", deck: "b"}),
+            p_btn("", "CUE", false, "amber", "Cue Deck B", {do: "perf_dj_cue", deck: "b"}),
+            p_btn("", "SYNC", false, "blue", "Sync Deck B", {do: "perf_dj_sync", deck: "b"})
+          ])
+        ])
+      ], none),
+      p_slider("CROSSFADER", 0, 100, 1, xf, str(xf), {do: "perf_dj_param", param: "xf", quiet: true}, {col: "#1D5BFF", def: 50})
+    ]
+  else
+    body = [p_btn("plus", "ADD MIDI ZONE", true, "blue", "Add keyboard split zone", {do: "perf_zone_add"})]
+  end
+  return p_modal("perf-modal", "Perform", {do: "close_perform"}, [
+    p_el("div", "ne-head", [p_txt("span", "ne-title", "PERFORM"), p_btn("close", "CLOSE", true, "blue", "Close Perform", {do: "close_perform"})]),
+    p_el("div", "ne-toolbar", [
+      p_btn("", "LOOPER", tab == "looper", "red", "Live Looper", {do: "perf_set_tab", tab: "looper"}),
+      p_btn("", "DJ MIXER", tab == "dj", "blue", "DJ Mixer", {do: "perf_set_tab", tab: "dj"}),
+      p_btn("", "KEY ZONES", tab == "zones", "amber", "MIDI Key Zones", {do: "perf_set_tab", tab: "zones"})
+    ]),
+    p_el("div", "raw-drawer-body", [p_el("div", "raw-col", body)])
+  ])
+end
+
+def render_raw_patchbay(song_d, st, ctx)
+  if st.patchbay_open != true
+    return none
+  end
+  let rows = []
+  for tr in song_d.tracks as ti
+    let out_v = tr.out ?? 0
+    let out_lbl = out_v > 0 ? ("SUB " + str(out_v)) : "MASTER"
+    push(rows, p_el("div", "raw-part-row", [
+      p_txt("span", "raw-strip-name", tr.name != "" ? tr.name : ("T" + str(ti + 1))),
+      p_menu("fx", "OUT: " + out_lbl, "track_fx", {track: ti}, out_v > 0, "cyan", "Route track output & inserts")
+    ]))
+  end
+  return p_modal("pb-modal", "Patchbay", {do: "close_patchbay"}, [
+    p_el("div", "ne-head", [p_txt("span", "ne-title", "SILICON PATCHBAY"), p_btn("close", "CLOSE", true, "blue", "Close Patchbay", {do: "close_patchbay"})]),
+    p_el("div", "raw-drawer-body", [p_el("div", "raw-col", rows)])
+  ])
+end
+
+def render_raw_pro(song_d, st, ctx)
+  let p = st.pro
+  if p == none or p.suspended == true
+    return none
+  end
+  let g_opts = type(ctx.genre_options) == "list" ? ctx.genre_options : []
+  let g_btns = []
+  let gi = 0
+  for go in g_opts
+    if gi < 18
+      let gn = (type(go) == "map") ? str(go.label ?? go.name ?? go.v) : str(go)
+      push(g_btns, p_btn("", gn, false, "", "Pick genre", {do: "pro_pick_genre", genre: (type(go) == "map" ? (go.v ?? go.id ?? gn) : gn)}))
+    end
+    gi = gi + 1
+  end
+  return p_modal("pro-modal", "Pro Composer", {do: "pro_close", keep: true}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "PRO COMPOSER · " + str(p.genre ?? "GENRE")),
+      p_el("div", "raw-cluster", [
+        p_btn("", "BACK", false, "", "Previous step", {do: "pro_back"}),
+        p_btn("", "NEXT", true, "blue", "Next step", {do: "pro_next"}),
+        p_btn("close", "", false, "", "Close", {do: "pro_close", keep: true})
+      ])
+    ]),
+    p_el("div", "raw-drawer-body", [
+      p_field("pro-search", p.search ?? "", "Search genres...", {do: "pro_search"}, none, false, ""),
+      p_el("div", "raw-cluster", g_btns)
+    ])
+  ])
+end
+
+def render_raw_tf(song_d, st, ctx)
+  let tf = st.tf
+  if tf == none
+    return none
+  end
+  return p_modal("tf-modal", "Transform Lanes", {do: "tf_close"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "TRANSFORM LANES · TRACK " + str((tf.track ?? 0) + 1)),
+      p_el("div", "raw-cluster", [
+        p_btn("", "SURPRISE", false, "amber", "Randomize transform chain", {do: "tf_surprise"}),
+        p_btn("", "BAKE", false, "green", "Bake transforms to notes", {do: "tf_bake"}),
+        p_btn("", "RESET", false, "red", "Reset transforms", {do: "tf_reset"}),
+        p_btn("close", "DONE", true, "blue", "Close", {do: "tf_close"})
+      ])
+    ]),
+    p_el("div", "raw-drawer-body", [
+      p_btn("keys", "EDIT NOTES", false, "blue", "Open Note Editor", {do: "tf_edit_notes"})
+    ])
+  ])
+end
+
+def render_raw_keyboard(song_d, st, ctx)
+  if st.raw_kbd_open != true
+    return none
+  end
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let keys = []
+  for midi in range(48, 73)
+    let pc = midi % 12
+    let is_blk = (pc == 1 or pc == 3 or pc == 6 or pc == 8 or pc == 10)
+    push(keys, {
+      t: "button",
+      c: is_blk ? "raw-k-blk" : "raw-k-wht",
+      a: {type: "button", title: _raw_note_name(midi)},
+      on: {pointerdown: {do: "preview_note", track: ti, pitch: midi, ms: 320}},
+      ch: [p_txt("span", "", is_blk ? "" : _raw_note_name(midi))]
+    })
+  end
+  return p_el("div", "raw-kbd-strip", keys)
+end
+
 def render_raw_guide(song_d, st, ctx)
   let g = st.guide
   if g == none or g.suspended == true
@@ -1144,13 +1543,31 @@ def render_home(song_d, st, ctx)
   let main_view = none
   if drawer == "repl"
     main_view = p_el("main", "raw-drawer", [
-      p_el("div", "raw-drawer-bar", [p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}), p_txt("span", "raw-drawer-title", "REPL")]),
+      p_el("div", "raw-drawer-bar", [
+        p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}),
+        p_txt("span", "raw-drawer-title", "REPL"),
+        p_btn("browser", "SYS", false, "amber", "Switch to System Browser", {do: "raw_open_drawer", drawer: "browser"})
+      ]),
       p_el("div", "raw-drawer-body", [render_raw_repl(st, ctx)])
     ])
   elif drawer == "browser"
     main_view = p_el("main", "raw-drawer", [
-      p_el("div", "raw-drawer-bar", [p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}), p_txt("span", "raw-drawer-title", "SYSTEM BROWSER")]),
+      p_el("div", "raw-drawer-bar", [
+        p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}),
+        p_txt("span", "raw-drawer-title", "SYSTEM BROWSER"),
+        p_btn("repl", "REPL", false, "green", "Switch to REPL", {do: "raw_open_drawer", drawer: "repl"})
+      ]),
       p_el("div", "raw-drawer-body", [render_raw_browser(st, ctx)])
+    ])
+  elif drawer == "score"
+    main_view = p_el("main", "raw-drawer", [
+      p_el("div", "raw-drawer-bar", [p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}), p_txt("span", "raw-drawer-title", "SCORE")]),
+      p_el("div", "raw-drawer-body", [render_raw_score(song_d, st, ctx)])
+    ])
+  elif drawer == "learn"
+    main_view = p_el("main", "raw-drawer", [
+      p_el("div", "raw-drawer-bar", [p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}), p_txt("span", "raw-drawer-title", "LEARN")]),
+      p_el("div", "raw-drawer-body", [render_raw_learn(st, ctx)])
     ])
   else
     main_view = render_raw_timeline(song_d, st, ctx)
@@ -1158,6 +1575,10 @@ def render_home(song_d, st, ctx)
   main_view.infoSlider = p_slider("", 0, 127, 1, 0, "", none, {col: "#1D5BFF"})
 
   let kids = [render_raw_topbar(song_d, st, ctx), main_view]
+  let kbd = render_raw_keyboard(song_d, st, ctx)
+  if kbd != none
+    push(kids, kbd)
+  end
   let ne = render_raw_editor(song_d, st, ctx)
   if ne != none
     push(kids, ne)
@@ -1173,6 +1594,26 @@ def render_home(song_d, st, ctx)
   let cof_m = render_raw_cof(song_d, st, ctx)
   if cof_m != none
     push(kids, cof_m)
+  end
+  let hub_m = render_raw_hub(song_d, st, ctx)
+  if hub_m != none
+    push(kids, hub_m)
+  end
+  let perf_m = render_raw_perform(song_d, st, ctx)
+  if perf_m != none
+    push(kids, perf_m)
+  end
+  let pb_m = render_raw_patchbay(song_d, st, ctx)
+  if pb_m != none
+    push(kids, pb_m)
+  end
+  let pro_m = render_raw_pro(song_d, st, ctx)
+  if pro_m != none
+    push(kids, pro_m)
+  end
+  let tf_m = render_raw_tf(song_d, st, ctx)
+  if tf_m != none
+    push(kids, tf_m)
   end
   let gm = render_raw_guide(song_d, st, ctx)
   if gm != none

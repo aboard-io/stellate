@@ -135,6 +135,7 @@ const ui = {
   raw_drawer: '',
   raw_sound_mode: 'n9',
   arr_notation: false,
+  raw_kbd_open: false,
 };
 
 const AUTO_PARAMS = [
@@ -1221,7 +1222,7 @@ function hydrateArrangeNotation() {
 }
 
 function hydrateScoreRoom() {
-  if (ui.tab !== 'score') return;
+  if (ui.tab !== 'score' && ui.raw_drawer !== 'score') return;
   const s = song();
   if (!s || !s.tracks || !s.tracks.length) return;
   const ti = clamp(ui.active_track || 0, 0, s.tracks.length - 1);
@@ -6234,10 +6235,16 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'raw_toggle_kbd': {
+      ui.raw_kbd_open = !ui.raw_kbd_open;
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
     case 'raw_open_drawer': {
       closeRawDeepMenu();
       const d = act.drawer || '';
-      ui.raw_drawer = (d === 'repl' || d === 'browser') ? d : '';
+      ui.raw_drawer = (d === 'repl' || d === 'browser' || d === 'score' || d === 'learn') ? d : '';
       if (act.track != null) ui.active_track = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
       if (d === 'sound' && act.track != null) {
         ui.row_views[String(ui.active_track)] = 'sound';
@@ -6249,6 +6256,11 @@ async function dispatchAction(act, ev, el) {
       } else if (d === 'browser') {
         ui.wb_tab = 'browser';
         ensureUnifiedLibIndex();
+      } else if (d === 'score') {
+        ui.tab = 'score';
+      } else if (d === 'learn' && !ui.learn_id) {
+        ui.learn_kind = 'room';
+        ui.learn_id = 'genres';
       }
       saveUiStateSync();
       scheduleRender();
@@ -9246,6 +9258,7 @@ async function dispatchAction(act, ev, el) {
       else if (ui.hub_tab === 'studios') ui.hub_filter = 'studios';
       else if (ui.hub_tab === 'guide') ui.hub_filter = 'tutorials';
       ensureUnifiedLibIndex();
+      if (ui.hub_tab === 'samples') probeLocalSamples();
       scheduleRender();
       return;
     }
@@ -9266,6 +9279,7 @@ async function dispatchAction(act, ev, el) {
       else if (ui.hub_tab === 'guide') ui.hub_filter = 'tutorials';
       else ui.hub_filter = 'all';
       ensureUnifiedLibIndex();
+      if (ui.hub_tab === 'samples') probeLocalSamples();
       scheduleRender();
       return;
     }
@@ -9829,7 +9843,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'local_sample_cd': {
-      ui.local_sample_cd = el ? String(el.value || '') : '';
+      ui.local_sample_cd = act.cd !== undefined ? String(act.cd || '') : (el ? String(el.value || '') : '');
       searchLocalSamples();
       return;
     }
@@ -15936,8 +15950,10 @@ function buildRawMenuTree(act) {
         { label: 'Duplicate Selected Scene', onSelect: () => duplicateScene(selSec) },
         { label: 'Erase Selected Scene', onSelect: () => removeScene(selSec) },
       ] },
-      { label: 'Library & 90s Samples', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
-      { label: 'Perform (Looper / DJ / MIDI)', onSelect: () => dispatchAction({ do: 'open_perform', tab: 'looper' }) },
+      { label: 'Transform Lanes', onSelect: () => openTransforms(selSec, ti) },
+      { label: 'Library, Samples & Studios (Hub)', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
+      { label: '90s Sample CDs & Archive.org', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'samples' }) },
+      { label: 'Perform (Looper / DJ / MIDI Zones)', onSelect: () => dispatchAction({ do: 'open_perform', tab: 'looper' }) },
       { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
       { label: 'Optical Floppy (Save / Load PNG)', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
       { label: 'Home SPL Source', onSelect: () => dispatchAction({ do: 'open_home_spl' }) },
