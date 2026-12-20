@@ -112,6 +112,20 @@ def _raw_clip_roll_svg(pat, is_drums, bars, col)
   let w = bars * 112
   let h = 68
   let rects = []
+  # Faint quarter-beat and bar grid lines for crisp Note Grid alignment
+  for bi in range(bars)
+    if bi > 0
+      let bx = bi * 112
+      push(rects, p_svg_el("line", {x1: str(bx), y1: "0", x2: str(bx), y2: str(h), stroke: "#111111", "stroke-width": "1.2", opacity: "0.35"}, []))
+    end
+    for q in [1, 2, 3]
+      let qx = bi * 112 + q * 28
+      push(rects, p_svg_el("line", {x1: str(qx), y1: "0", x2: str(qx), y2: str(h), stroke: "#E0DDD3", "stroke-width": "1"}, []))
+    end
+  end
+  for hi in [17, 34, 51]
+    push(rects, p_svg_el("line", {x1: "0", y1: str(hi), x2: str(w), y2: str(hi), stroke: "#EEECE4", "stroke-width": "1"}, []))
+  end
   if type(pat.notes) == "list"
     let rep = 0
     while rep < total_steps
@@ -120,9 +134,9 @@ def _raw_clip_roll_svg(pat, is_drums, bars, col)
         if ns >= 0 and ns < total_steps
           let nl = max(1, nt.l ?? 1)
           let x = (ns / total_steps) * w
-          let rw = max(3, (nl / total_steps) * w - 1)
-          let y = is_drums ? (6 + (clamp(nt.n ?? 0, 0, 7) / 8) * (h - 14)) : (h - 8 - (clamp(((nt.n ?? 60) - 30) / 54, 0, 1) * (h - 16)))
-          push(rects, p_svg_el("rect", {x: p_f1(x), y: p_f1(y), width: p_f1(rw), height: "5", fill: col}, []))
+          let rw = max(4, (nl / total_steps) * w - 1)
+          let y = is_drums ? (6 + (clamp(nt.n ?? 0, 0, 7) / 8) * (h - 14)) : (h - 9 - (clamp(((nt.n ?? 60) - 30) / 54, 0, 1) * (h - 18)))
+          push(rects, p_svg_el("rect", {x: p_f1(x), y: p_f1(y), width: p_f1(rw), height: "6", fill: col, stroke: "#111111", "stroke-width": "0.8"}, []))
         end
       end
       rep = rep + plen
@@ -159,7 +173,7 @@ def render_raw_topbar(song_d, st, ctx)
   ])
 
   let right = p_el("div", "raw-cluster", [
-    p_btn("score", "STAFF", st.arr_notation != false, "cyan", "Toggle engraved notation on ARR tracks", {do: "toggle_arr_notation"}),
+    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Toggle engraved notation on ARR tracks (default: Note Grid)", {do: "toggle_arr_notation"}),
     p_btn("plus", "SCENE", false, "amber", "Insert 4-bar scene", {do: "add_scene"}),
     p_btn("repl", "REPL", cur_drawer == "repl", "green", "Compositional REPL", {do: "raw_open_drawer", drawer: cur_drawer == "repl" ? "" : "repl"}),
     p_btn("browser", "SYS", cur_drawer == "browser", "amber", "Smalltalk 4-Pane System Browser", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
@@ -353,7 +367,7 @@ def render_raw_timeline(song_d, st, ctx)
     total_bars = total_bars + (sec.bars ?? 4) * (sec.repeat ?? 1)
   end
   let display_bars = max(total_bars, 8)
-  let show_staff = st.arr_notation != false
+  let show_staff = st.arr_notation == true
 
   # Row 1: Bar Ruler + ALL track-mode switcher in sticky left corner
   let all_btns = []
@@ -373,8 +387,8 @@ def render_raw_timeline(song_d, st, ctx)
     p_el("div", "lane-body ruler-bars", ruler_bars)
   ])]
 
-  # Row 2: Scenes
-  let scene_kids = []
+  # Row 2: Sections / Scenes (insert seams, resize, duplicate, remove, loop)
+  let scene_kids = [p_btn("plus", "", false, "", "Insert section at start", {do: "insert_scene", at: 0})]
   let sc_bar = 0
   for sec in song_d.sections as k
     let sc = _raw_scene_of(song_d, k)
@@ -393,14 +407,22 @@ def render_raw_timeline(song_d, st, ctx)
           p_btn("", "−", false, "", "Shorten scene", {do: "resize_scene_delta", sec: k, delta: -1, stop: true}),
           p_txt("span", "scene-bars-txt", str(bars) + "b"),
           p_btn("", "+", false, "", "Lengthen scene", {do: "resize_scene_delta", sec: k, delta: 1, stop: true}),
+          p_btn("", "DUP", false, "", "Duplicate section", {do: "dup_scene", sec: k, stop: true}),
           p_btn("close", "", false, "red", "Remove scene", {do: "remove_scene", sec: k, stop: true})
         ])
       ]
     })
+    push(scene_kids, p_btn("plus", "", false, "", "Insert section after " + sc_name, {do: "insert_scene", at: k + 1}))
   end
-  push(rows, p_el("div", "lane-row row-scenes", [p_txt("div", "lane-head label", "SCENES"), p_el("div", "lane-body", scene_kids)]))
+  push(rows, p_el("div", "lane-row row-scenes", [
+    p_el("div", "lane-head label raw-all-corner", [
+      p_txt("span", "", "SECTIONS"),
+      p_btn("plus", "ADD", false, "amber", "Add section", {do: "add_scene"})
+    ]),
+    p_el("div", "lane-body raw-scene-body", scene_kids)
+  ]))
 
-  # Row 3: Chords
+  # Row 3: Chords (click any chord or + to edit progression / Circle of Fifths)
   let chord_secs = []
   for sec in song_d.sections as k
     let sc = _raw_scene_of(song_d, k)
@@ -408,13 +430,94 @@ def render_raw_timeline(song_d, st, ctx)
     let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
     let chips = []
     if pr != none and type(pr.chords) == "list"
-      for ch in pr.chords
-        push(chips, p_txt("span", "chord-chip", ch.label ?? ch.deg ?? "I"))
+      for ch in pr.chords as ci
+        push(chips, p_btn("", ch.label ?? ch.deg ?? "I", false, "", "Edit chord progression", {do: "open_cof", sec: k, chord: ci, stop: true}))
       end
     end
+    push(chips, p_btn("plus", "", false, "", "Add / edit chords", {do: "open_cof", sec: k, chord: -1, stop: true}))
     push(chord_secs, p_el_s("div", "chord-sec", {width: str(bars * bar_w) + "px"}, chips))
   end
   push(rows, p_el("div", "lane-row row-chords", [p_txt("div", "lane-head label", "CHORDS"), p_el("div", "lane-body", chord_secs)]))
+
+  # Row 4: Transitions Lane (click to pick mode & length per section boundary)
+  let trans_secs = []
+  for sec in song_d.sections as k
+    let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    let tr_obj = sec.transition
+    let tr_lbl = "+ Trans"
+    let tr_has = false
+    if tr_obj != none and tr_obj.mode != none and tr_obj.mode != ""
+      tr_lbl = str(tr_obj.mode) + " · " + str(tr_obj.length ?? "1 BAR")
+      tr_has = true
+    end
+    push(trans_secs, p_el_s("div", "raw-trans-sec", {width: str(bars * bar_w) + "px"}, [
+      p_menu("", tr_lbl, "sec_trans", {sec: k}, tr_has, tr_has ? "amber" : "", "Set section transition mode & length")
+    ]))
+  end
+  push(rows, p_el("div", "lane-row row-trans", [p_txt("div", "lane-head label", "TRANSITIONS"), p_el("div", "lane-body", trans_secs)]))
+
+  # Row 5: Collapsible Multi-Layer Video Track (always right above audio tracks)
+  let vproj = ctx.video_proj
+  let vscenes = (vproj != none and type(vproj.scenes) == "list") ? vproj.scenes : []
+  let v_open = st.viz_open == true
+  let v_sel = clamp(st.vid_sel_scene ?? 0, 0, max(0, len(vscenes) - 1))
+  let v_blocks = []
+  for vsc in vscenes as vsi
+    let vbars = max(1, vsc.bars ?? 4)
+    let vmode = (vsc.trans != none and vsc.trans.mode != none) ? str(vsc.trans.mode) : "CUT"
+    let vobjs = type(vsc.objects) == "list" ? len(vsc.objects) : 0
+    let vb_cls = vsi == v_sel ? "raw-vid-block active" : "raw-vid-block"
+    push(v_blocks, p_el_s("div", vb_cls, {width: str(vbars * bar_w) + "px"}, [
+      p_el("div", "raw-vid-top", [
+        p_btn("", str(vsi + 1) + " " + str(vsc.name ?? "SCENE"), vsi == v_sel, "violet", "Select video scene", {do: "vid_scene_select", scene: vsi}),
+        p_txt("span", "raw-grp-lbl", str(vbars) + "b · " + str(vobjs) + " obj")
+      ]),
+      p_menu("", "TX: " + vmode, "vid_trans", {sec: vsi}, vmode != "CUT", "cyan", "Video transition into scene")
+    ]))
+  end
+  if len(v_blocks) == 0
+    push(v_blocks, p_btn("plus", "VIDEO SCENE", false, "violet", "Add video scene", {do: "vid_scene_add"}))
+  end
+  push(rows, p_el("div", "lane-row row-video", [
+    p_el("div", "lane-head raw-vid-head", [
+      p_el("div", "raw-vid-mini-wrap", [{t: "canvas", c: "raw-vid-mini-cvs", a: {id: "vid-mini-cvs", width: "84", height: "48"}}]),
+      p_el("div", "raw-vid-meta", [
+        p_txt("span", "raw-sys-title", "VIDEO"),
+        p_el("div", "raw-cluster", [
+          p_btn("", v_open ? "HIDE" : "STAGE", v_open, "violet", "Expand / collapse Video Stage", {do: "toggle_viz"}),
+          p_btn("", "FULL", false, "", "Fullscreen Video", {do: "video_full"}),
+          p_btn("plus", "", false, "blue", "Add video scene", {do: "vid_scene_add"})
+        ])
+      ])
+    ]),
+    p_el("div", "lane-body raw-vid-body", v_blocks)
+  ]))
+  if v_open
+    let scrub_v = round((st.vid_scrub ?? 0) * 100)
+    let sync_on = st.vid_sync_playhead != false
+    push(rows, p_el("div", "lane-row raw-vid-stage-row", [
+      p_el("div", "lane-head raw-sys-head", [
+        p_txt("span", "raw-sys-title", "VIDEO STAGE"),
+        p_el("div", "raw-cluster", [
+          p_el_a("span", "raw-badge", {id: "vid-gpu-badge"}, [{t: "text", txt: "GPU"}]),
+          p_el_a("span", "raw-grp-lbl", {id: "vid-stage-badge"}, [{t: "text", txt: "SCENE"}])
+        ])
+      ]),
+      p_el("div", "raw-inline-body raw-vid-stage-body", [
+        p_wave("raw-vid-canvas-box", [{t: "canvas", c: "raw-vid-stage-cvs", a: {id: "vid-stage-cvs", width: "384", height: "216"}}], {title: "Live HD Video Stage"}),
+        p_el("div", "raw-vid-tools", [
+          p_el("div", "raw-cluster", [
+            p_btn("plus", "OBJ", false, "violet", "Add visual object to scene", {do: "vid_obj_add"}),
+            p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
+            p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
+            p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
+          ]),
+          p_slider("SCRUB", 0, 100, 1, scrub_v, str(scrub_v) + "%", {do: "vid_scrub", quiet: true}, {col: "#7B2CBF", def: 0}),
+          p_menu("fx", "SCENE TRANSITION", "vid_trans", {sec: v_sel}, false, "cyan", "Choose wipe / fade / iris transition")
+        ])
+      ])
+    ]))
+  end
 
   # Track Rows (each switches inline between ARR | OPS | LNE | SND | MIX!)
   for tr in song_d.tracks as ti
@@ -973,6 +1076,48 @@ def render_raw_floppy(song_d, st, ctx)
   ])
 end
 
+def render_raw_cof(song_d, st, ctx)
+  let cp = st.chord_pop
+  if cp == none
+    return none
+  end
+  let sec_i = clamp(cp.sec ?? 0, 0, max(0, len(song_d.sections) - 1))
+  let sc = _raw_scene_of(song_d, sec_i)
+  let pr = _raw_prog_of(song_d, sc)
+  let p_idx = cp.prog_idx ?? 0
+  let cur_chords = (pr != none and type(pr.chords) == "list") ? pr.chords : []
+  let chips = []
+  for ch in cur_chords as ci
+    push(chips, p_el("div", "raw-cluster", [
+      p_btn("", str(ch.label ?? ch.deg ?? "I"), ci == cp.sel, "blue", "Select chord", {do: "cof_select_chord", idx: ci}),
+      p_btn("close", "", false, "red", "Remove chord", {do: "cof_remove_chord", prog_idx: p_idx, idx: ci})
+    ]))
+  end
+  let add_btns = []
+  for dg in ["I", "ii", "iii", "IV", "V", "vi", "vii°"]
+    push(add_btns, p_btn("", dg, false, "amber", "Add " + dg, {do: "cof_add_wedge", prog_idx: p_idx, deg: dg}))
+  end
+  return p_modal("cof-modal", "Chord Progression", {do: "close_cof"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "CHORDS · SECTION " + str(sec_i + 1)),
+      p_btn("close", "DONE", true, "blue", "Close chords", {do: "close_cof"})
+    ]),
+    p_el("div", "raw-drawer-body", [
+      p_el("div", "raw-card", [
+        p_txt("div", "raw-card-title", "CURRENT PROGRESSION"),
+        p_el("div", "raw-cluster", chips),
+        p_txt("div", "raw-card-title", "ADD DIATONIC CHORD"),
+        p_el("div", "raw-cluster", add_btns),
+        p_el("div", "raw-cluster", [
+          p_btn("", "MODULATE −5", false, "", "Down a fifth", {do: "frame_move", dir: "DOWN"}),
+          p_btn("", "MODULATE +5", false, "", "Up a fifth", {do: "frame_move", dir: "UP"}),
+          p_btn("trash", "CLEAR", false, "red", "Clear progression", {do: "cof_clear", prog_idx: p_idx})
+        ])
+      ])
+    ])
+  ])
+end
+
 def render_raw_guide(song_d, st, ctx)
   let g = st.guide
   if g == none or g.suspended == true
@@ -1024,6 +1169,10 @@ def render_home(song_d, st, ctx)
   let flm = render_raw_floppy(song_d, st, ctx)
   if flm != none
     push(kids, flm)
+  end
+  let cof_m = render_raw_cof(song_d, st, ctx)
+  if cof_m != none
+    push(kids, cof_m)
   end
   let gm = render_raw_guide(song_d, st, ctx)
   if gm != none

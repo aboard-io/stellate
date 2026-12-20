@@ -134,7 +134,7 @@ const ui = {
   wb_solar_on: false,
   raw_drawer: '',
   raw_sound_mode: 'n9',
-  arr_notation: true,
+  arr_notation: false,
 };
 
 const AUTO_PARAMS = [
@@ -15942,6 +15942,42 @@ function buildRawMenuTree(act) {
       { label: 'Optical Floppy (Save / Load PNG)', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
       { label: 'Home SPL Source', onSelect: () => dispatchAction({ do: 'open_home_spl' }) },
     ];
+  }
+
+  if (menu === 'sec_trans') {
+    const si = clamp(Number(act.sec) || 0, 0, Math.max(0, s.sections.length - 1));
+    const sec = s.sections[si];
+    const cur = (sec && sec.transition) || {};
+    const modes = (M.TRANSITION_MODES && M.TRANSITION_MODES.length)
+      ? M.TRANSITION_MODES
+      : ['STUTTER', 'FILTER SWEEP', 'TAPE STOP', 'ECHO OUT', 'RISER', 'CROSSFADE', 'HALF-TIME', 'REVERB WASH', 'GATE CUT'];
+    const lens = ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'];
+    return [
+      { label: 'Mode (' + (cur.mode || 'NONE') + ')', children: modes.map(md => ({
+        label: md,
+        active: cur.mode === md,
+        onSelect: () => dispatchAction({ do: 'set_section_trans', sec: si, field: 'mode' }, null, { value: md }),
+      })) },
+      { label: 'Length (' + (cur.length || '1 BAR') + ')', children: lens.map(ln => ({
+        label: ln,
+        active: cur.length === ln,
+        onSelect: () => dispatchAction({ do: 'set_section_trans', sec: si, field: 'length' }, null, { value: ln }),
+      })) },
+      { label: 'Clear Transition', onSelect: () => dispatchAction({ do: 'clear_section_trans', sec: si }) },
+    ];
+  }
+
+  if (menu === 'vid_trans') {
+    const si = clamp(Number(act.sec) || 0, 0, Math.max(0, ((ensureVideoProject() && ensureVideoProject().scenes) || []).length - 1));
+    const modes = (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || ['CUT', 'FADE', 'WIPE_L', 'WIPE_R', 'WIPE_U', 'WIPE_D', 'IRIS', 'ZOOM'];
+    return modes.map(md => ({
+      label: typeof md === 'string' ? md : (md.label || md.id || String(md)),
+      onSelect: () => {
+        const val = typeof md === 'string' ? md : (md.id || String(md));
+        dispatchAction({ do: 'vid_scene_select', scene: si });
+        dispatchAction({ do: 'vid_trans_mode' }, null, { value: val });
+      },
+    }));
   }
 
   if (menu === 'send_fx_pick') {

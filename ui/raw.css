@@ -1553,6 +1553,150 @@ button, input, textarea, select {
   height: 58px;
 }
 
+/* Sections seams, Transitions lane & Video track/stage */
+.raw-scene-body {
+  align-items: stretch;
+  gap: 0;
+  position: relative;
+}
+
+.raw-scene-body > .p-btn.ico-only {
+  width: 20px;
+  min-width: 20px;
+  min-height: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: -10px;
+  margin-right: -10px;
+  align-self: center;
+  position: relative;
+  z-index: 6;
+  background: var(--surf);
+  border: var(--b2);
+}
+
+.raw-scene-body > .p-btn.ico-only:first-child {
+  margin-left: 2px;
+  margin-right: -22px;
+}
+
+.raw-trans-sec {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 3px 6px;
+  border-right: var(--b2);
+  background: var(--bg);
+  flex: 0 0 auto;
+}
+
+.raw-trans-sec .p-menu {
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.row-video .lane-head.raw-vid-head {
+  gap: 6px;
+  align-items: center;
+  padding: 4px 6px;
+  background: var(--rec);
+}
+
+.raw-vid-mini-wrap {
+  width: 84px;
+  height: 48px;
+  flex: 0 0 84px;
+  border: var(--b2);
+  background: #111111;
+}
+
+.raw-vid-mini-cvs {
+  display: block;
+  width: 80px;
+  height: 44px;
+}
+
+.raw-vid-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.raw-vid-meta .p-btn {
+  min-height: 22px;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.raw-vid-body {
+  align-items: stretch;
+}
+
+.raw-vid-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 6px;
+  border-right: var(--b2);
+  background: var(--surf);
+  flex: 0 0 auto;
+}
+
+.raw-vid-block.active {
+  background: #F3E8FF;
+  outline: 2px solid var(--violet);
+  outline-offset: -2px;
+}
+
+.raw-vid-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.raw-vid-top .p-btn {
+  min-height: 22px;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.raw-vid-block .p-menu {
+  min-height: 22px;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.raw-vid-stage-body {
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--bg);
+}
+
+.raw-vid-canvas-box {
+  padding: 0;
+  border: var(--b3);
+  background: #111111;
+  flex: 0 0 auto;
+}
+
+.raw-vid-stage-cvs {
+  display: block;
+  width: 384px;
+  height: 216px;
+}
+
+.raw-vid-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+  max-width: 300px;
+}
+
 /* Horizontal BUSES, SEND FX & FINAL MIX system rows */
 .raw-sys-row {
   background: var(--bg);
@@ -1840,7 +1984,7 @@ button, input, textarea, select {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 4px 14px 4px 20px;
   border-right: var(--b2);
   color: var(--surf);
   font-family: var(--mono);
