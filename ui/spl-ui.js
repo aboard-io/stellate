@@ -134,6 +134,7 @@ const ui = {
   wb_solar_on: false,
   raw_drawer: '',
   raw_sound_mode: 'n9',
+  arr_notation: true,
 };
 
 const AUTO_PARAMS = [
@@ -1161,6 +1162,69 @@ function buildFullScoreAbc(s) {
   return vn ? lines.join('\n') : '';
 }
 
+let arrNoteEls = [];
+let arrLitNotes = new Set();
+let arrLocatedStep = null;
+
+function trackPreferredClef(tr) {
+  if (!tr || tr.mode === 3) return 'perc';
+  const pitches = [];
+  for (const p of (tr.patterns || [])) {
+    for (const nt of (p && p.notes) || []) {
+      if (nt && Number.isFinite(Number(nt.n))) pitches.push(Number(nt.n));
+    }
+  }
+  if (!pitches.length) return 'treble';
+  pitches.sort((a, b) => a - b);
+  return pitches[Math.floor(pitches.length / 2)] < 57 ? 'bass' : 'treble';
+}
+
+function hydrateArrangeNotation() {
+  arrNoteEls = [];
+  arrLitNotes = new Set();
+  const wrap = appEl.querySelector('.arrange-wrap');
+  if (!wrap || ui.arr_notation === false || !window.S88Abc || !window.S88Abc.engraveTimelineStrip) return;
+  const s = song();
+  if (!s || !Array.isArray(s.tracks)) return;
+  const minor = /MIN/i.test(String(s.scale || ''));
+  const clefs = s.tracks.map(trackPreferredClef);
+  wrap.querySelectorAll('.arr-clef-gutter[data-arr-clef-track]').forEach(el => {
+    const ti = Number(el.getAttribute('data-arr-clef-track'));
+    const tr = s.tracks[ti];
+    if (!tr || !window.S88Abc.engraveTimelineGutter) return;
+    const g = window.S88Abc.engraveTimelineGutter({
+      width: 52, height: 78, space: 7.5,
+      clef: clefs[ti], isDrums: tr.mode === 3,
+      key: s.key || 0, minor,
+    });
+    if (g && g.svg) el.innerHTML = g.svg;
+  });
+  wrap.querySelectorAll('.arr-staff-mount[data-arr-staff]').forEach(el => {
+    const parts = (el.getAttribute('data-arr-staff') || '').split(':').map(Number);
+    const [ti, , startBar, bars, patIdx] = parts;
+    const tr = s.tracks[ti];
+    const pat = tr && tr.patterns && tr.patterns[patIdx];
+    if (!tr || !pat) return;
+    const r = window.S88Abc.engraveTimelineStrip(pat, {
+      bars: Math.max(1, bars || 4),
+      barWidth: BAR_W,
+      height: 78,
+      space: 7.5,
+      startBar: Math.max(0, startBar || 0),
+      key: s.key || 0,
+      minor,
+      clef: clefs[ti],
+      isDrums: tr.mode === 3,
+    });
+    if (r && r.svg) el.innerHTML = r.svg;
+  });
+  wrap.querySelectorAll('.arr-note-g[data-abs-s0]').forEach(el => {
+    const s0 = Number(el.getAttribute('data-abs-s0'));
+    const s1 = Number(el.getAttribute('data-abs-s1'));
+    if (Number.isFinite(s0) && Number.isFinite(s1)) arrNoteEls.push({ el, s0, s1 });
+  });
+}
+
 function hydrateScoreRoom() {
   if (ui.tab !== 'score') return;
   const s = song();
@@ -1833,11 +1897,17 @@ function playFromBar(bar) {
 }
 
 function locateBar(bar) {
+  const b = Math.max(0, Math.floor(bar || 0));
+  arrLocatedStep = b * 16;
   try {
     if (M.start) M.start();
     if (M.flush) M.flush();
-    if (M.transport) M.transport.mode = 'SONG';
-    if (M.locate) M.locate({ bar: Math.max(0, Math.floor(bar || 0)) });
+    if (M.transport) {
+      M.transport.mode = 'SONG';
+      M.transport.posSteps = b * 16;
+    }
+    statusClock.valid = false;
+    if (M.locate) M.locate({ bar: b });
   } catch (e) {}
 }
 
@@ -6154,6 +6224,12 @@ async function dispatchAction(act, ev, el) {
       ui.sound_rows = !ui.sound_rows;
       scheduleRender();
       return;
+    case 'toggle_arr_notation': {
+      ui.arr_notation = ui.arr_notation === false;
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
     case 'raw_open_drawer': {
       closeRawDeepMenu();
       const d = act.drawer || '';
@@ -12432,6 +12508,7 @@ async function renderNow() {
   stampClipartIcons();
   hydrateScoreRoom();
   hydrateNoteEditorStaff();
+  hydrateArrangeNotation();
   hydrateWorkbenchWidgets();
   if (ui.viz_open) {
     ensureVizLoaded();
@@ -15306,10 +15383,15 @@ function tick(nowMs) {
     const totalBars = (s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0);
     if (totalBars > 0) {
       let steps = playing && typeof M.heardSteps === 'function' ? M.heardSteps() : (M.transport.posSteps || 0);
-      if (playing && statusClock.valid) {
-        const dtSec = clamp((performance.now() - statusClock.atMs) / 1000, 0, 0.08);
-        const stepRate = (statusClock.bpm / 60) * 4;
-        steps = statusClock.steps + dtSec * stepRate;
+      if (playing) {
+        arrLocatedStep = null;
+        if (statusClock.valid) {
+          const dtSec = clamp((performance.now() - statusClock.atMs) / 1000, 0, 0.08);
+          const stepRate = (statusClock.bpm / 60) * 4;
+          steps = statusClock.steps + dtSec * stepRate;
+        }
+      } else if (arrLocatedStep != null) {
+        steps = arrLocatedStep;
       }
       let bar = mod(steps / 16, totalBars);
       if (ui.loop) {
@@ -15328,12 +15410,40 @@ function tick(nowMs) {
           location.style.width=(beat*25/totalBars)+'%';
         }
       }
-      if(playing && ph){
-        const headEl=document.querySelector('.timeline .lane-head');
-        ph.style.left=((headEl?.offsetWidth||222)+bar*BAR_W)+'px';
+      if (ph) {
+        const headEl = document.querySelector('.timeline .lane-head');
+        const headW = (headEl && headEl.offsetWidth) || 220;
+        const leftPx = headW + bar * BAR_W;
+        ph.style.left = leftPx + 'px';
+        ph.classList.toggle('on', playing && totalBars > 0);
+        ph.classList.toggle('located', !playing && totalBars > 0);
+        if (playing) {
+          const scroller = ph.closest('.arrange-wrap');
+          if (scroller && scroller.clientWidth > headW + 80) {
+            if (leftPx > scroller.scrollLeft + scroller.clientWidth - 72 || leftPx < scroller.scrollLeft + headW) {
+              scroller.scrollLeft = Math.max(0, leftPx - headW - 120);
+            }
+          }
+        }
       }
+      if (arrNoteEls.length) {
+        const curStep = bar * 16;
+        const nextLit = new Set();
+        for (let i = 0; i < arrNoteEls.length; i++) {
+          const item = arrNoteEls[i];
+          if (curStep >= item.s0 && curStep < item.s1) {
+            nextLit.add(item.el);
+            if (!arrLitNotes.has(item.el)) item.el.classList.add('is-playing');
+          }
+        }
+        arrLitNotes.forEach(node => {
+          if (!nextLit.has(node)) node.classList.remove('is-playing');
+        });
+        arrLitNotes = nextLit;
+      }
+    } else {
+      ph?.classList.remove('on', 'located');
     }
-    ph?.classList.toggle('on',playing && totalBars>0);
   }
   updateLiveMetersAndVisuals(nowMs || performance.now());
   // Live Note Editor playhead

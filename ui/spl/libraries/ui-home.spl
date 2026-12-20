@@ -347,6 +347,9 @@ def render_raw_drawer(song_d, st, ctx)
       ])
     end
   elif d == "arrange"
+    push(bar_kids, ui_el("div", "raw-spacer", []))
+    push(bar_kids, p_btn("score", "STAFF", st.arr_notation != false, "cyan", "Toggle engraved notation in Arrange view", {do: "toggle_arr_notation"}))
+    push(bar_kids, p_btn("plus", "SCENE", false, "amber", "Insert 4-bar scene", {do: "add_scene"}))
     body = render_arrange(song_d, st, ctx)
   elif d == "score"
     body = render_score_room(song_d, st, ctx)

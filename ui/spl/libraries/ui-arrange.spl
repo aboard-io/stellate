@@ -670,15 +670,20 @@ def render_arrange(song_d, st, ctx)
       push(head_inner_kids, nc)
     end
 
+    let show_staff = st.arr_notation != false
+    let head_children = [
+      ui_el_s("div", "track-stripe", {background: col}, []),
+      ui_el("div", "track-head-inner", head_inner_kids)
+    ]
+    if show_staff and rv != "sound" and rv != "mix"
+      push(head_children, ui_el_a("div", "arr-clef-gutter", {"data-arr-clef-track": str(ti)}, []))
+    end
     let head = {
       t: "div",
       c: head_cls + " ds-track",
       s: {"--ds-track": col},
       on: {click: {do: "select_active_track", track: ti}},
-      ch: [
-        ui_el_s("div", "track-stripe", {background: col}, []),
-        ui_el("div", "track-head-inner", head_inner_kids)
-      ]
+      ch: head_children
     }
 
     let body_node = none
@@ -689,6 +694,7 @@ def render_arrange(song_d, st, ctx)
         body_node = ui_el_a("div", "lane-body lane-body-sig", {"data-sig-track": str(ti)}, [render_mix_row(song_d, tr, ti, st, ctx)])
       else
         let cells = []
+        let sec_start_bar = 0
         for sec in song_d.sections as k
           let sc = _scene_of(song_d, k)
           let base_bars = 4
@@ -700,6 +706,8 @@ def render_arrange(song_d, st, ctx)
             rep = sec.repeat
           end
           let bars = base_bars * rep
+          let cur_start = sec_start_bar
+          sec_start_bar = sec_start_bar + bars
           let pat_idx = -1
           if sc != none and type(sc.pats) == "list" and ti < len(sc.pats) and sc.pats[ti] != none
             pat_idx = sc.pats[ti]
@@ -718,14 +726,21 @@ def render_arrange(song_d, st, ctx)
             if pat.name != none and pat.name != ""
               p_lbl = pat.name
             end
+            let preview_node = none
+            if show_staff
+              preview_node = ui_el_a("div", "arr-staff-mount", {"data-arr-staff": str(ti) + ":" + str(k) + ":" + str(cur_start) + ":" + str(bars) + ":" + str(pat_idx)}, [])
+            else
+              preview_node = ui_clip_notes_svg(pat, tr.mode == 3, bars, col)
+            end
             let clip_kids = [
               ui_txt("div", "clip-label", p_lbl),
-              ui_clip_notes_svg(pat, tr.mode == 3, bars, col)
+              preview_node
             ]
             if type(pat.subs) == "list" and len(pat.subs) > 0
               push(clip_kids, ui_txt("div", "clip-sub-badge", "▤" + str(len(pat.subs))))
             end
-            push(cell_kids, ui_el_s("div", "clip-box", {"border-color": col + "66"}, clip_kids))
+            let clip_cls = show_staff ? "clip-box is-staff" : "clip-box"
+            push(cell_kids, ui_el_s("div", clip_cls, {"border-top": "3px solid " + col}, clip_kids))
           else
             push(cell_kids, ui_txt("div", "cell-empty", "+ Pick pattern"))
           end

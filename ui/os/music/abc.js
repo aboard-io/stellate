@@ -785,6 +785,229 @@ function engraveImage(abcText, opts = {}) {
   return entry;
 }
 
-const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, loadAbc2Svg, engraveImage, keyNameOf, keySigMap };
+function engraveTimelineGutter(opts = {}) {
+  const W = Math.max(36, Math.round(opts.width || 52));
+  const H = Math.max(54, Math.round(opts.height || 78));
+  const sp = Math.max(6, Math.min(9.5, Number(opts.space) || 7.5));
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const clef = isDrums ? 'perc' : (opts.clef === 'bass' ? 'bass' : 'treble');
+  const fg = opts.fg || '#111111';
+  const muted = opts.muted || '#9A968A';
+  const topY = Math.round((H - 4 * sp) / 2);
+  const botY = topY + 4 * sp;
+  const parts = [];
+  for (let li = 0; li < 5; li++) {
+    const y = topY + li * sp;
+    parts.push(`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
+  }
+  parts.push(`<line x1="1.5" y1="${topY.toFixed(1)}" x2="1.5" y2="${botY.toFixed(1)}" stroke="${fg}" stroke-width="2.5"/>`);
+  if (clef === 'perc') {
+    const y0 = topY + sp;
+    const y1 = topY + 3 * sp;
+    parts.push(`<line x1="16" y1="${y0.toFixed(1)}" x2="16" y2="${y1.toFixed(1)}" stroke="${fg}" stroke-width="3"/>`);
+    parts.push(`<line x1="23" y1="${y0.toFixed(1)}" x2="23" y2="${y1.toFixed(1)}" stroke="${fg}" stroke-width="3"/>`);
+  } else if (clef === 'bass') {
+    const cx = 14;
+    parts.push(`<path d="${bassClefPath(cx, topY, sp)}" stroke="${fg}" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`);
+    parts.push(`<ellipse cx="${(cx - 5.2 * (sp / 8)).toFixed(1)}" cy="${(topY + sp).toFixed(1)}" rx="2" ry="2" fill="${fg}"/>`);
+    parts.push(`<ellipse cx="${(cx + 10.5 * (sp / 8)).toFixed(1)}" cy="${(topY + sp * 0.5).toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
+    parts.push(`<ellipse cx="${(cx + 10.5 * (sp / 8)).toFixed(1)}" cy="${(topY + sp * 1.5).toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
+  } else {
+    parts.push(`<path d="${trebleClefPath(15, topY, sp)}" stroke="${fg}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
+  if (clef !== 'perc') {
+    const keyStr = typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor);
+    const ks = keySigMap(keyStr);
+    const sigCount = Math.min(4, Math.abs(ks.count));
+    const sharpD = clef === 'bass' ? [-4, -7, -3, -6] : [10, 7, 11, 8];
+    const flatD = clef === 'bass' ? [-8, -5, -9, -6] : [6, 9, 5, 8];
+    let sx = clef === 'bass' ? 30 : 28;
+    const stepX = sigCount > 2 ? 5.2 : 6.5;
+    for (let k = 0; k < sigCount && sx < W - 4; k++) {
+      const d = ks.count > 0 ? sharpD[k] : flatD[k];
+      const y = staffStepY(d, clef, topY, sp);
+      parts.push(`<text x="${sx.toFixed(1)}" y="${(y + sp * 0.4).toFixed(1)}" fill="${fg}" font-family="serif" font-size="${Math.round(sp * 1.45)}" font-weight="600" text-anchor="middle">${ks.count > 0 ? '♯' : '♭'}</text>`);
+      sx += stepX;
+    }
+  }
+  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join('')}</svg>`, width: W, height: H, clef };
+}
+
+function engraveTimelineStrip(pat, opts = {}) {
+  const barWidth = Math.max(48, Math.round(opts.barWidth || 112));
+  const bars = Math.max(1, Math.round(opts.bars || 4));
+  const W = bars * barWidth;
+  const H = Math.max(54, Math.round(opts.height || 78));
+  const sp = Math.max(6, Math.min(9.5, Number(opts.space) || 7.5));
+  const startBar = Math.max(0, Math.round(opts.startBar || 0));
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const fg = opts.fg || '#111111';
+  const muted = opts.muted || '#B8B4A8';
+  const beatCol = '#E8E6DE';
+  const topY = Math.round((H - 4 * sp) / 2);
+  const botY = topY + 4 * sp;
+  const barSteps = 16;
+  const totalSteps = bars * barSteps;
+  const patLen = Math.max(4, (pat && pat.len) || 16);
+  const rawNotes = (pat && Array.isArray(pat.notes)) ? pat.notes : [];
+
+  const parts = [];
+  // Subtle quarter-beat vertical guides for bar/beat alignment
+  for (let b = 0; b < bars; b++) {
+    for (let q = 1; q < 4; q++) {
+      const bx = b * barWidth + (q / 4) * barWidth;
+      parts.push(`<line x1="${bx.toFixed(1)}" y1="${topY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${botY.toFixed(1)}" stroke="${beatCol}" stroke-width="1"/>`);
+    }
+  }
+  // 5 horizontal staff lines
+  for (let li = 0; li < 5; li++) {
+    const y = topY + li * sp;
+    parts.push(`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
+  }
+  // Crisp barlines locked to barWidth
+  for (let b = 1; b <= bars; b++) {
+    const bx = b * barWidth;
+    const isEnd = b === bars;
+    parts.push(`<line x1="${(bx - (isEnd ? 1 : 0)).toFixed(1)}" y1="${(topY - 2).toFixed(1)}" x2="${(bx - (isEnd ? 1 : 0)).toFixed(1)}" y2="${(botY + 2).toFixed(1)}" stroke="${fg}" stroke-width="${isEnd ? 2 : 1.3}"/>`);
+  }
+
+  // Tile pattern notes across totalSteps
+  const keyStr = typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor);
+  const ks = keySigMap(keyStr);
+  const preferFlat = ks.count < 0;
+  let clef = isDrums ? 'perc' : (opts.clef || '');
+  if (!clef) {
+    if (rawNotes.length) {
+      const sorted = rawNotes.map(x => x.n | 0).sort((a, b) => a - b);
+      clef = sorted[Math.floor(sorted.length / 2)] < 57 ? 'bass' : 'treble';
+    } else clef = 'treble';
+  }
+
+  const tiled = [];
+  for (let repOff = 0; repOff < totalSteps; repOff += patLen) {
+    for (let i = 0; i < rawNotes.length; i++) {
+      const nt = rawNotes[i];
+      const ns = (nt.s | 0) + repOff;
+      if (ns < 0 || ns >= totalSteps) continue;
+      const nl = Math.max(1, Math.min(nt.l | 0 || 1, totalSteps - ns));
+      tiled.push({ s: ns, n: nt.n | 0, l: nl, w: nt.w || '' });
+    }
+  }
+  const byStep = new Map();
+  for (const nt of tiled) {
+    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
+    byStep.get(nt.s).push(nt);
+  }
+  const onsets = Array.from(byStep.keys()).sort((a, b) => a - b);
+  const stepX = st => ((st + 0.5) / barSteps) * barWidth;
+  const rx = sp * 0.54;
+  const ry = sp * 0.39;
+
+  // Percussion pad -> staff Y offset (in half-spaces from topY; 0=top line, 8=bottom line)
+  const drumRowY = pad => {
+    const map = [7, 3, -1, -1, -1, 5, 3, 0];
+    const hs = map[((pad | 0) % 8 + 8) % 8];
+    return topY + hs * (sp * 0.5);
+  };
+
+  let lastBar = -1;
+  let barAcc = Object.create(null);
+
+  for (const s of onsets) {
+    const bar = Math.floor(s / barSteps);
+    if (bar !== lastBar) { barAcc = Object.create(null); lastBar = bar; }
+    const chord = byStep.get(s);
+    const x = stepX(s);
+    const dur = Math.max(1, chord[0].l);
+    const absS0 = startBar * barSteps + s;
+    const absS1 = absS0 + dur;
+    const g = [`<g class="arr-note-g" data-abs-s0="${absS0}" data-abs-s1="${absS1}">`];
+
+    if (isDrums) {
+      let minY = Infinity, maxY = -Infinity;
+      for (const nt of chord) {
+        const pad = ((nt.n | 0) % 8 + 8) % 8;
+        const y = drumRowY(pad);
+        minY = Math.min(minY, y);
+        maxY = Math.max(maxY, y);
+        if (pad === 2 || pad === 3 || pad === 4 || pad === 6 || pad === 7) {
+          const d = sp * 0.42;
+          g.push(`<line x1="${(x - d).toFixed(1)}" y1="${(y - d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y + d).toFixed(1)}" stroke="${fg}" stroke-width="1.5"/>`);
+          g.push(`<line x1="${(x - d).toFixed(1)}" y1="${(y + d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y - d).toFixed(1)}" stroke="${fg}" stroke-width="1.5"/>`);
+          if (pad === 4) g.push(`<ellipse cx="${x.toFixed(1)}" cy="${(y - sp * 0.85).toFixed(1)}" rx="2.2" ry="2.2" stroke="${fg}" fill="none" stroke-width="1.1"/>`);
+        } else {
+          g.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(-18 ${x.toFixed(1)} ${y.toFixed(1)})" stroke="${fg}" fill="${fg}" stroke-width="1.1"/>`);
+        }
+      }
+      const stemX = x + rx * 0.85;
+      const tipY = Math.min(minY, topY) - sp * 1.4;
+      g.push(`<line x1="${stemX.toFixed(1)}" y1="${maxY.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="${fg}" stroke-width="1.1"/>`);
+    } else {
+      const isWhole = dur >= 14;
+      const isHalf = !isWhole && dur >= 7;
+      const isDotted = dur === 3 || dur === 6 || dur === 12;
+      const mapped = chord.map(nt => {
+        const dia = midiToDiatonic(nt.n, preferFlat);
+        return { nt, dia, y: staffStepY(dia.d, clef, topY, sp) };
+      });
+      const midD = clef === 'bass' ? -6 : 6;
+      const avgD = mapped.reduce((a, b) => a + b.dia.d, 0) / mapped.length;
+      const dir = avgD >= midD ? 1 : -1;
+      let minY = Infinity, maxY = -Infinity;
+      const topD = clef === 'bass' ? -2 : 10;
+      const botD = topD - 8;
+
+      for (const m of mapped) {
+        minY = Math.min(minY, m.y);
+        maxY = Math.max(maxY, m.y);
+        if (m.dia.d > topD) {
+          for (let ld = topD + 2; ld <= m.dia.d; ld += 2) {
+            const ly = staffStepY(ld, clef, topY, sp);
+            g.push(`<line x1="${(x - rx - 2).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(x + rx + 2).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
+          }
+        } else if (m.dia.d < botD) {
+          for (let ld = botD - 2; ld >= m.dia.d; ld -= 2) {
+            const ly = staffStepY(ld, clef, topY, sp);
+            g.push(`<line x1="${(x - rx - 2).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(x + rx + 2).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
+          }
+        }
+        const sk = m.dia.letter + m.dia.oct;
+        const active = barAcc[sk] !== undefined ? barAcc[sk] : ks.map[m.dia.letter];
+        if (m.dia.acc !== active) {
+          const sym = m.dia.acc === 1 ? '♯' : m.dia.acc === -1 ? '♭' : '♮';
+          g.push(`<text x="${(x - rx - 4.5).toFixed(1)}" y="${(m.y + sp * 0.35).toFixed(1)}" fill="${fg}" font-family="serif" font-size="${Math.round(sp * 1.3)}" font-weight="600" text-anchor="middle">${sym}</text>`);
+          barAcc[sk] = m.dia.acc;
+        }
+        g.push(`<ellipse cx="${x.toFixed(1)}" cy="${m.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(-18 ${x.toFixed(1)} ${m.y.toFixed(1)})" stroke="${fg}" fill="${(isWhole || isHalf) ? '#FFFFFF' : fg}" stroke-width="${isWhole ? 1.7 : 1.3}"/>`);
+        if (isDotted) g.push(`<ellipse cx="${(x + rx + 3).toFixed(1)}" cy="${m.y.toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
+      }
+      if (!isWhole) {
+        const stemX = dir < 0 ? x + rx - 0.6 : x - rx + 0.6;
+        const stemStart = dir < 0 ? maxY : minY;
+        const stemTip = dir < 0 ? minY - sp * 2.5 : maxY + sp * 2.5;
+        g.push(`<line x1="${stemX.toFixed(1)}" y1="${stemStart.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${stemTip.toFixed(1)}" stroke="${fg}" stroke-width="1.2"/>`);
+        if (dur <= 2) {
+          const fy = dir < 0 ? 1 : -1;
+          g.push(`<path d="M ${stemX.toFixed(1)},${stemTip.toFixed(1)} Q ${(stemX + 5).toFixed(1)},${(stemTip + 4 * fy).toFixed(1)} ${(stemX + 3.5).toFixed(1)},${(stemTip + 8.5 * fy).toFixed(1)}" stroke="${fg}" fill="none" stroke-width="1.4"/>`);
+        }
+      }
+      const lyric = chord.find(c => c.w && c.w.trim())?.w?.trim();
+      if (lyric) {
+        g.push(`<text x="${x.toFixed(1)}" y="${Math.min(H - 3, botY + sp * 1.9).toFixed(1)}" fill="${fg}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" text-anchor="middle">${escapeXml(lyric)}</text>`);
+      }
+    }
+    g.push('</g>');
+    parts.push(g.join(''));
+  }
+
+  return {
+    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join('')}</svg>`,
+    width: W,
+    height: H,
+    clef,
+  };
+}
+
+const api = { patternToAbc, abcToPattern, engrave, engraveTimelineGutter, engraveTimelineStrip, renderAbc2Svg, loadAbc2Svg, engraveImage, keyNameOf, keySigMap };
 window.S88Abc = api;
 })();

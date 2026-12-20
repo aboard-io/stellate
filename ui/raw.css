@@ -1372,35 +1372,204 @@ button, input, textarea, select {
   max-height: 280px;
 }
 
-/* Arrange / Learn */
-.arrange-wrap, .learn-room {
+/* Arrange Timeline + Bar-Locked Engraved Notation + Playhead */
+.arrange-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background: var(--surf);
+  border: var(--b3);
+  padding: 0;
+}
+
+.learn-room {
   background: var(--surf);
   border: var(--b3);
   padding: 8px;
   overflow: auto;
 }
 
-.arr-row, .track-row, .lane-body {
+.timeline {
+  position: relative;
   display: flex;
-  align-items: stretch;
-  border-bottom: 1px solid #D4D1C7;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
 }
 
-.track-head {
-  width: 210px;
-  flex: 0 0 210px;
-  border-right: var(--b2);
-  padding: 6px;
+.track-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.lane-row, .arr-row, .track-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: var(--b2);
+}
+
+.lane-head, .track-head {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  width: 220px;
+  min-width: 220px;
+  flex: 0 0 220px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
   background: var(--rec);
+  border-right: var(--b3);
+  padding: 4px 6px;
+}
+
+.lane-head.label {
+  align-items: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 6px 10px;
+}
+
+.track-stripe {
+  width: 6px;
+  flex: 0 0 6px;
+  margin: -4px 6px -4px -6px;
+}
+
+.track-head-inner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.track-head-top, .track-ms, .track-n9-tools, .scene-meta, .scene-len-group {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+
+.track-name-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.arr-clef-gutter {
+  flex: 0 0 52px;
+  width: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surf);
+  border-left: var(--b2);
+  margin: -4px -6px -4px 4px;
+}
+
+.arr-clef-gutter svg {
+  display: block;
+  width: 52px;
+  height: 78px;
+  flex: 0 0 78px;
+  align-self: center;
+}
+
+.lane-body {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
+
+.ruler-bar {
+  width: 112px;
+  min-width: 112px;
+  flex: 0 0 112px;
+  padding: 5px 8px;
+  border-right: var(--b2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  background: var(--surf);
+  cursor: pointer;
+}
+
+.ruler-bar:hover {
+  background: var(--rec);
+}
+
+.ruler-bar.looping {
+  background: var(--amber);
+}
+
+.scene-block {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  border-right: var(--b2);
+  color: var(--surf);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  flex: 0 0 auto;
+}
+
+.scene-block.selected {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.scene-step-btn, .scene-x {
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 4px;
+  border: var(--b2);
+  background: var(--surf);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.scene-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+}
+
+.scene-add-tail {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
 }
 
 .chord-sec {
   display: flex;
   align-items: center;
   gap: 4px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding: 4px;
-  border-right: 1px solid #D4D1C7;
+  border-right: var(--b2);
+  flex: 0 0 auto;
 }
 
 .chord-chip {
@@ -1412,6 +1581,134 @@ button, input, textarea, select {
   font-family: var(--mono);
   font-size: 11px;
   font-weight: 800;
+  cursor: pointer;
+}
+
+.track-cell {
+  flex: 0 0 auto;
+  border-right: var(--b2);
+  background: var(--surf);
+  cursor: pointer;
+  position: relative;
+  min-height: 82px;
+  display: flex;
+  align-items: stretch;
+}
+
+.track-cell.editing {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.clip-box {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--surf);
+}
+
+.clip-box.is-staff {
+  min-height: 81px;
+}
+
+.clip-label {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  z-index: 2;
+  padding: 1px 4px;
+  background: var(--rec);
+  border: 1px solid #111111;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.clip-sub-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  z-index: 2;
+  padding: 1px 4px;
+  background: var(--amber);
+  border: 1px solid #111111;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.cell-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--mut);
+  background: var(--rec);
+}
+
+.arr-staff-mount {
+  width: 100%;
+  height: 78px;
+  display: block;
+}
+
+.arr-staff-mount svg {
+  display: block;
+}
+
+.arr-note-g.is-playing ellipse,
+.arr-note-g.is-playing line,
+.arr-note-g.is-playing path {
+  stroke: var(--blue);
+  fill: var(--blue);
+}
+
+.arr-note-g.is-playing text {
+  fill: var(--blue);
+  font-weight: 900;
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--red);
+  pointer-events: none;
+  z-index: 25;
+  display: none;
+}
+
+.playhead.located {
+  display: block;
+  background: var(--blue);
+}
+
+.playhead.on {
+  display: block;
+  background: var(--red);
+}
+
+.playhead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 11px;
+  height: 11px;
+  background: inherit;
+  border: var(--b2);
+}
+
+.lane-row.silenced .track-cell {
+  opacity: 0.45;
 }
 
 /* Generic hide helper for legacy decorative noise */
