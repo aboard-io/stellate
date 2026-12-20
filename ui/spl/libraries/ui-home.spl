@@ -1,22 +1,6 @@
-# UI-HOME: Minimal first-principles Mixer-First workstation for Stellate 88.
-# Branch: minimal-design — strictly 7 primitives (ui-prim.spl), thick lines,
-# icons over labels, flat colors, zero truncation, everything accessible in the Mixer.
+# UI-HOME: Pure first-principles Stellate 88 workstation (minimal-design branch).
+# Depends ONLY on ui-prim.spl — ZERO legacy UI SPL imports, ZERO emojis, strictly 7 primitives.
 use "ui-prim"
-use "ui-arrange"
-use "ui-sound"
-use "ui-mix"
-use "ui-editors"
-use "ui-cof"
-use "ui-guide"
-use "ui-pro"
-use "ui-transforms"
-use "ui-viz"
-use "ui-patchbay"
-use "ui-hub"
-use "ui-workbench"
-use "ui-score"
-use "ui-learn"
-use "ui-video"
 
 def _raw_pan_str(p)
   let v = round(p ?? 0)
@@ -39,17 +23,7 @@ def _raw_mode_icon(mode)
   return "wave"
 end
 
-def _raw_mode_label(mode)
-  if mode == 3
-    return "DRUMS"
-  end
-  if mode == 4
-    return "VOICE"
-  end
-  return "SYNTH"
-end
-
-def _raw_track_preset_label(tr)
+def _raw_preset_lbl(tr)
   if tr.patch_name != none and tr.patch_name != ""
     return str(tr.patch_name)
   end
@@ -62,7 +36,7 @@ def _raw_track_preset_label(tr)
   return "Init Patch"
 end
 
-def _raw_fx_summary(tr)
+def _raw_fx_lbl(tr)
   let n = 0
   if type(tr.inserts) == "list"
     for ins in tr.inserts
@@ -71,13 +45,87 @@ def _raw_fx_summary(tr)
       end
     end
   end
-  if n == 0
-    return "FX"
-  end
-  return "FX " + str(n)
+  return n == 0 ? "FX" : ("FX " + str(n))
 end
 
-# ---- TOP BAR: Thick flat icon rail + BPM + Key/Scale & Song deep menus
+def _raw_scene_of(song_d, k)
+  if k < 0 or k >= len(song_d.sections)
+    return none
+  end
+  let sid = song_d.sections[k].scene
+  if type(song_d.scenes) == "list"
+    for sc in song_d.scenes
+      if sc.id == sid
+        return sc
+      end
+    end
+  end
+  return none
+end
+
+def _raw_prog_of(song_d, sc)
+  if type(song_d.progs) != "list" or len(song_d.progs) == 0
+    return none
+  end
+  if sc != none and sc.prog != none
+    for pr in song_d.progs
+      if pr.id == sc.prog
+        return pr
+      end
+    end
+  end
+  return song_d.progs[0]
+end
+
+def _raw_note_name(midi)
+  let names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+  let m = clamp(round(midi), 0, 127)
+  let oct = floor(m / 12) - 1
+  return names[m % 12] + str(oct)
+end
+
+def _raw_drum_name(pad)
+  let nm = ["KICK", "SNARE", "CRASH", "HAT", "OPEN HAT", "TOM", "RIM", "RIDE"]
+  return nm[clamp(round(pad), 0, 7)]
+end
+
+def _raw_clip_roll_svg(pat, is_drums, bars, col)
+  let total_steps = max(16, bars * 16)
+  let plen = max(16, pat.len ?? 16)
+  let w = bars * 112
+  let h = 68
+  let rects = []
+  if type(pat.notes) == "list"
+    let rep = 0
+    while rep < total_steps
+      for nt in pat.notes
+        let ns = (nt.s ?? 0) + rep
+        if ns >= 0 and ns < total_steps
+          let nl = max(1, nt.l ?? 1)
+          let x = (ns / total_steps) * w
+          let rw = max(3, (nl / total_steps) * w - 1)
+          let y = 34
+          if is_drums
+            y = 6 + (clamp(nt.n ?? 0, 0, 7) / 8) * (h - 14)
+          else
+            y = h - 8 - (clamp(((nt.n ?? 60) - 30) / 54, 0, 1) * (h - 16))
+          end
+          push(rects, p_svg_el("rect", {x: p_f1(x), y: p_f1(y), width: p_f1(rw), height: "5", fill: col}, []))
+        end
+      end
+      rep = rep + plen
+    end
+  end
+  return {
+    t: "svg",
+    svg: true,
+    c: "raw-clip-roll-svg",
+    a: {viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none"},
+    ch: rects
+  }
+end
+
+# ---- 1. TOP COMMAND RAIL
 def render_raw_topbar(song_d, st, ctx)
   let playing = ctx.playing == true
   let cur_drawer = st.raw_drawer ?? ""
@@ -85,46 +133,44 @@ def render_raw_topbar(song_d, st, ctx)
   let key_nm = (type(ctx.key_names) == "list" and cur_key < len(ctx.key_names)) ? ctx.key_names[cur_key] : "C"
   let scale_nm = song_d.scale != none ? song_d.scale : "MAJOR"
 
-  let transport = ui_el("div", "raw-cluster", [
+  let transport = p_el("div", "raw-cluster", [
     p_btn("rewind", "", false, "", "Return to start", {do: "locate_bar", bar: 0}),
     p_btn(playing ? "stop" : "play", playing ? "STOP" : "PLAY", playing, playing ? "green" : "blue", "Play or stop (Space)", {do: "toggle_play"}),
     p_btn("undo", "", false, "", "Undo (Cmd/Ctrl+Z)", {do: "undo"}),
     p_btn("redo", "", false, "", "Redo (Cmd/Ctrl+Shift+Z)", {do: "redo"})
   ])
   if st.loop != none
-    let l_lbl = st.loop.label != none and st.loop.label != "" ? str(st.loop.label) : "LOOP"
+    let l_lbl = (st.loop.label != none and st.loop.label != "") ? str(st.loop.label) : "LOOP"
     push(transport.ch, p_btn("loop", l_lbl, true, "amber", "Clear loop (Esc)", {do: "clear_loop"}))
   end
 
   let tempo = p_slider("BPM", 20, 300, 1, round(song_d.bpm ?? 120), str(round(song_d.bpm ?? 120)), {do: "set_tempo"}, {col: "#FFB800", def: 120, cls: "raw-bpm-isl"})
 
-  let menus = ui_el("div", "raw-cluster", [
-    p_menu("", key_nm + " " + scale_nm, "key_scale", {}, false, "", "Key, scale, modulation & Circle of Fifths"),
-    p_menu("compose", "SONG", "song_menu", {}, false, "amber", "Compose (516 genres), Add Track, Scenes, Library, Perform, Save/Floppy")
+  let menus = p_el("div", "raw-cluster", [
+    p_menu("", key_nm + " " + scale_nm, "key_scale", {}, false, "", "Key, scale & modulation"),
+    p_menu("compose", "SONG", "song_menu", {}, false, "amber", "Compose, Add Track, Scenes & Optical Floppy")
   ])
 
-  let rooms = ui_el("div", "raw-cluster raw-rooms", [
+  let rooms = p_el("div", "raw-cluster raw-rooms", [
     p_btn("mix", "MIX", cur_drawer == "", "blue", "Mixer Console (home)", {do: "raw_close_drawer"}),
-    p_btn("arrange", "ARR", cur_drawer == "arrange", "blue", "Arrange timeline", {do: "raw_open_drawer", drawer: "arrange"}),
-    p_btn("score", "SCORE", cur_drawer == "score", "cyan", "Engraved notation & piano roll", {do: "raw_open_drawer", drawer: "score"}),
-    p_btn("video", "VID", cur_drawer == "video", "violet", "Video scenes & layers", {do: "raw_open_drawer", drawer: "video"}),
+    p_btn("arrange", "ARR", cur_drawer == "arrange", "blue", "Arrange timeline + engraved notation", {do: "raw_open_drawer", drawer: "arrange"}),
+    p_btn("cube", "SOUND", cur_drawer == "sound", "violet", "Sound, Wavecube, Envelopes, LFOs & Voice", {do: "raw_open_drawer", drawer: "sound"}),
     p_btn("repl", "REPL", cur_drawer == "repl", "green", "Compositional REPL console", {do: "raw_open_drawer", drawer: "repl"}),
     p_btn("browser", "SYS", cur_drawer == "browser", "amber", "Smalltalk 4-Pane System Browser", {do: "raw_open_drawer", drawer: "browser"}),
-    p_btn("learn", "LEARN", cur_drawer == "learn", "", "Lessons & ear training", {do: "raw_open_drawer", drawer: "learn"}),
     p_btn("cpu", "", st.cpu_open == true, "", "CPU & Silicon monitor", {do: "toggle_cpu"})
   ])
 
-  return ui_el("header", "raw-top", [
-    ui_txt("div", "raw-brand", "S88"),
+  return p_el("header", "raw-top", [
+    p_txt("div", "raw-brand", "S88"),
     transport,
     tempo,
     menus,
-    ui_el("div", "raw-spacer", []),
+    p_el("div", "raw-spacer", []),
     rooms
   ])
 end
 
-# ---- MIXER CHANNEL STRIP: Everything for a track accessible right here!
+# ---- 2. MIXER-FIRST HOME CONSOLE
 def render_raw_strip(song_d, tr, ti, st, ctx)
   let col = raw_track_color(ti)
   let is_drums = tr.mode == 3
@@ -132,31 +178,28 @@ def render_raw_strip(song_d, tr, ti, st, ctx)
   let is_sel = (st.active_track ?? 0) == ti
   let sel_sec = clamp(st.selected_sec ?? 0, 0, max(0, len(song_d.sections) - 1))
 
-  # 1. Header bar (track color stripe + full name + actions menu)
-  let head = ui_el_s("div", "raw-strip-head", {"border-top": "8px solid " + col}, [
-    ui_el("div", "raw-strip-id", [
+  let head = p_el_s("div", "raw-strip-head", {"border-top": "8px solid " + col}, [
+    p_el("div", "raw-strip-id", [
       p_icon(_raw_mode_icon(tr.mode), 16),
-      ui_txt("span", "raw-strip-name", tr.name != "" ? tr.name : ("Track " + str(ti + 1)))
+      p_txt("span", "raw-strip-name", tr.name != "" ? tr.name : ("Track " + str(ti + 1)))
     ]),
-    p_menu("", "", "track_more", {track: ti}, false, "", "Track actions (audition, duplicate, delete)")
+    p_menu("", "", "track_more", {track: ti}, false, "", "Track actions")
   ])
 
-  # 2. Instrument / Model / Voice / Kit Deep Menu (full name, zero truncation!)
   let inst_menu = p_menu(
     is_drums ? "drums" : (is_voice ? "voice" : "wave"),
-    _raw_track_preset_label(tr),
+    _raw_preset_lbl(tr),
     "track_inst",
     {track: ti},
     false,
     is_voice ? "violet" : (is_drums ? "amber" : ""),
-    "Pick instrument, acoustic model, voice preset, Neural9 core, or drum kit"
+    "Pick instrument, acoustic model, voice preset, or drum kit"
   )
 
-  # 3. Section Clips Grid (click any cell to open Note/Drum Editor with Resizable SUBs)
   let clip_cells = []
   for sec in song_d.sections as si
-    let sc_obj = _scene_of(song_d, si)
-    let sc_lbl = sc_obj != none and sc_obj.name != "" ? str(sc_obj.name) : ("S" + str(si + 1))
+    let sc_obj = _raw_scene_of(song_d, si)
+    let sc_lbl = (sc_obj != none and sc_obj.name != "") ? str(sc_obj.name) : ("S" + str(si + 1))
     let pat_idx = -1
     if sc_obj != none and type(sc_obj.pats) == "list" and ti < len(sc_obj.pats) and sc_obj.pats[ti] != none
       pat_idx = sc_obj.pats[ti]
@@ -172,12 +215,9 @@ def render_raw_strip(song_d, tr, ti, st, ctx)
       t: "button",
       c: cell_cls,
       s: cell_style,
-      a: {type: "button", title: "Open Note/Drum Editor for " + sc_lbl + " (" + pat_tag + ")"},
+      a: {type: "button", title: "Open editor for " + sc_lbl + " (" + pat_tag + ")"},
       on: {click: {do: "open_cell_editor", sec: si, track: ti, stop: true}},
-      ch: [
-        ui_txt("span", "raw-clip-sc", sc_lbl),
-        ui_txt("span", "raw-clip-pt", pat_tag)
-      ]
+      ch: [p_txt("span", "raw-clip-sc", sc_lbl), p_txt("span", "raw-clip-pt", pat_tag)]
     })
   end
   if len(clip_cells) == 0
@@ -185,47 +225,43 @@ def render_raw_strip(song_d, tr, ti, st, ctx)
   end
   let clip_grid = p_grid("raw-clip-grid", clip_cells, {role: "group", "aria-label": "Section clips"})
 
-  # 4. Inline Sound & Voice Bay: mini interactive Cube + core Infosliders
   let cut_v = (tr.patch != none and tr.patch.cutoff != none) ? round(tr.patch.cutoff) : 100
   let res_v = (tr.patch != none and tr.patch.res != none) ? round(tr.patch.res) : 20
   let wid_v = tr.width != none ? round(tr.width) : 100
-  let snd_sliders = ui_el("div", "raw-snd-col", [
-    p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cutoff"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 100}),
-    p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 20}),
-    p_slider("WID", 0, 200, 1, wid_v, str(wid_v) + "%", {do: "mix_track_width", track: ti, quiet: true}, {col: "#0099CC", unit: "%", def: 100})
-  ])
-  let snd_bay = ui_el("div", "raw-snd-bay", [
-    p_cube(ti, 0, col, 78, 78, "Drag to sweep Wavecube X/Y (Shift: Z). Double-click to expand.", {do: "raw_open_drawer", drawer: "sound", track: ti}),
-    snd_sliders
+  let snd_bay = p_el("div", "raw-snd-bay", [
+    p_cube(ti, 0, col, 78, 78, "Drag to sweep Wavecube X/Y (Shift: Z)", {do: "raw_open_drawer", drawer: "sound", track: ti}),
+    p_el("div", "raw-snd-col", [
+      p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cutoff"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 100}),
+      p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 20}),
+      p_slider("WID", 0, 200, 1, wid_v, str(wid_v) + "%", {do: "mix_track_width", track: ti, quiet: true}, {col: "#0099CC", unit: "%", def: 100})
+    ])
   ])
 
-  # 5. Inline Edit, Sound, Ops & FX triggers + Send Infosliders
   let action_row = p_grid("raw-act-grid", [
-    p_btn(is_drums ? "drums" : "keys", is_drums ? "DRUMS" : "NOTES", false, "", "Open Note / Drum Editor with Resizable SUBs", {do: "open_cell_editor", sec: sel_sec, track: ti, stop: true}),
-    p_btn(is_voice ? "voice" : "cube", is_voice ? "VOICE" : "SOUND", false, is_voice ? "violet" : "", "Expand Neural9, Wavecube, Envelopes, LFOs & Voice/Lyrics", {do: "raw_open_drawer", drawer: "sound", track: ti}),
-    p_menu("ops", "OPS", "track_ops", {track: ti}, false, "", "Musical transforms, automation lanes & chord follow"),
-    p_menu("fx", _raw_fx_summary(tr), "track_fx", {track: ti}, false, "cyan", "Track EQ, Insert FX & Submix bus routing")
+    p_btn(is_drums ? "drums" : "keys", is_drums ? "DRUMS" : "NOTES", false, "", "Open Note / Drum Editor", {do: "open_cell_editor", sec: sel_sec, track: ti, stop: true}),
+    p_btn(is_voice ? "voice" : "cube", is_voice ? "VOICE" : "SOUND", false, is_voice ? "violet" : "", "Open Sound, Cube, Envelopes, LFOs & Voice", {do: "raw_open_drawer", drawer: "sound", track: ti}),
+    p_menu("ops", "OPS", "track_ops", {track: ti}, false, "", "Musical transforms & chord follow"),
+    p_menu("fx", _raw_fx_lbl(tr), "track_fx", {track: ti}, false, "cyan", "EQ, Insert FX & routing")
   ], none)
 
   let sa = (type(tr.sends) == "list" and len(tr.sends) > 0) ? round(tr.sends[0] ?? 0) : 0
   let sb = (type(tr.sends) == "list" and len(tr.sends) > 1) ? round(tr.sends[1] ?? 0) : 0
-  let send_row = ui_el("div", "raw-pair", [
+  let send_row = p_el("div", "raw-pair", [
     p_slider("SND A", 0, 100, 1, sa, str(sa), {do: "mix_track_send", track: ti, send: 0, quiet: true}, {col: "#0099CC", def: 0}),
     p_slider("SND B", 0, 100, 1, sb, str(sb), {do: "mix_track_send", track: ti, send: 1, quiet: true}, {col: "#FFB800", def: 0})
   ])
 
-  # 6. Mix Fader Footer: PAN, M/S/MONO/Ø toggles, tall vertical Volume Infoslider + live VU Meter
   let pan_v = round(tr.pan ?? 0)
   let lvl_v = round(tr.level ?? 80)
   let is_mono = (tr.width != none and tr.width <= 0)
   let toggle_row = p_grid("raw-tog-grid", [
     p_btn("", "M", tr.mute == true, "red", "Mute track", {do: "toggle_mute", track: ti, stop: true}),
     p_btn("", "S", tr.solo == true, "amber", "Solo track", {do: "toggle_solo", track: ti, stop: true}),
-    p_btn("mono", "", is_mono, "blue", "Toggle Stereo / Mono", {do: "mix_toggle_mono", track: ti, stop: true}),
-    p_btn("phase", "", tr.phase == true, "violet", "Invert phase polarity", {do: "mix_toggle_phase", track: ti, stop: true})
+    p_btn("mono", "", is_mono, "blue", "Stereo / Mono", {do: "mix_toggle_mono", track: ti, stop: true}),
+    p_btn("phase", "", tr.phase == true, "violet", "Phase invert", {do: "mix_toggle_phase", track: ti, stop: true})
   ], none)
 
-  let fader_row = ui_el("div", "raw-fader-bay", [
+  let fader_row = p_el("div", "raw-fader-bay", [
     p_slider("VOL", 0, 100, 1, lvl_v, str(lvl_v), {do: "mix_track_level", track: ti, quiet: true}, {vert: true, col: col, def: 80, cls: "raw-vol-vert"}),
     p_vu_track(ti, col)
   ])
@@ -234,20 +270,13 @@ def render_raw_strip(song_d, tr, ti, st, ctx)
   if tr.mute == true
     strip_cls = strip_cls + " muted"
   end
-  return ui_el_a("section", strip_cls, {"data-raw-track": str(ti)}, [
-    head,
-    inst_menu,
-    clip_grid,
-    snd_bay,
-    action_row,
-    send_row,
+  return p_el_a("section", strip_cls, {"data-raw-track": str(ti)}, [
+    head, inst_menu, clip_grid, snd_bay, action_row, send_row,
     p_slider("PAN", -100, 100, 1, pan_v, _raw_pan_str(pan_v), {do: "mix_track_pan", track: ti, quiet: true}, {col: "#111111", fmt: "pan", def: 0}),
-    toggle_row,
-    fader_row
+    toggle_row, fader_row
   ])
 end
 
-# ---- PINNED MASTER STRIP (right edge of Mixer)
 def render_raw_master(song_d, st, ctx)
   let mx = song_d.mix ?? {}
   let mvol = round(song_d.master ?? 85)
@@ -256,303 +285,701 @@ def render_raw_master(song_d, st, ctx)
   let gain_v = mx.gain != none ? mx.gain : 0
   let ceil_v = mx.ceiling != none ? mx.ceiling : -1
 
-  let scope = p_wave("raw-scope-wrap", [
-    {t: "canvas", c: "raw-scope-cvs", a: {id: "mini-scope-cvs", width: "212", height: "62"}}
-  ], {title: "Live master oscilloscope"})
-
-  let proc_sliders = ui_el("div", "raw-snd-col", [
-    p_slider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#FFB800", def: 30}),
-    p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20}),
-    p_slider("GAIN", -12, 12, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#1D5BFF", def: 0}),
-    p_slider("CEIL", -6, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1})
-  ])
-
-  let toggles = p_grid("raw-tog-grid two", [
-    p_btn("", "COMP", mx.comp == true, "amber", "Toggle Master Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
-    p_btn("", "LIMIT", mx.limiter == true, "red", "Toggle Master Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"}),
-    p_btn("eq", "A-EQ", false, "cyan", "Auto-EQ all tracks", {do: "mix_smart_eq"}),
-    p_btn("mix", "A-MIX", false, "green", "Auto-balance mix to -14 LUFS", {do: "mix_smart_mix"})
-  ], none)
-
-  let fader_row = ui_el("div", "raw-fader-bay", [
-    p_slider("MASTER", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {vert: true, col: "#00A859", def: 85, cls: "raw-vol-vert master-vol-isl"}),
-    p_vu_master("L", "#00A859"),
-    p_vu_master("R", "#00A859")
-  ])
-
-  return ui_el("aside", "raw-master-strip", [
-    ui_el("div", "raw-strip-head master", [
-      ui_txt("span", "raw-strip-name", "MASTER"),
-      p_menu("export", "OUT", "master_menu", {}, false, "green", "Send FX, Submix Buses, Auto Mix, Save, Floppy & Patchbay")
+  return p_el("aside", "raw-master-strip", [
+    p_el("div", "raw-strip-head master", [
+      p_txt("span", "raw-strip-name", "MASTER"),
+      p_menu("export", "OUT", "master_menu", {}, false, "green", "Send FX, Auto Mix & Floppy Export")
     ]),
-    scope,
-    proc_sliders,
-    toggles,
-    fader_row
+    p_wave("raw-scope-wrap", [{t: "canvas", c: "raw-scope-cvs", a: {id: "mini-scope-cvs", width: "212", height: "62"}}], {title: "Live master scope"}),
+    p_el("div", "raw-snd-col", [
+      p_slider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#FFB800", def: 30}),
+      p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20}),
+      p_slider("GAIN", -12, 12, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#1D5BFF", def: 0}),
+      p_slider("CEIL", -6, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1})
+    ]),
+    p_grid("raw-tog-grid two", [
+      p_btn("", "COMP", mx.comp == true, "amber", "Master Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
+      p_btn("", "LIMIT", mx.limiter == true, "red", "Master Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"}),
+      p_btn("eq", "A-EQ", false, "cyan", "Auto-EQ all tracks", {do: "mix_smart_eq"}),
+      p_btn("mix", "A-MIX", false, "green", "Auto-balance mix", {do: "mix_smart_mix"})
+    ], none),
+    p_el("div", "raw-fader-bay", [
+      p_slider("MASTER", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {vert: true, col: "#00A859", def: 85, cls: "raw-vol-vert master-vol-isl"}),
+      p_vu_master("L", "#00A859"),
+      p_vu_master("R", "#00A859")
+    ])
   ])
 end
 
-# ---- MAIN MIXER CONSOLE (default home workspace)
 def render_raw_mixer(song_d, st, ctx)
   let strips = []
   for tr in song_d.tracks as ti
     push(strips, render_raw_strip(song_d, tr, ti, st, ctx))
   end
-  push(strips, ui_el("div", "raw-add-col", [
-    p_menu("plus", "ADD TRACK", "add_track", {}, false, "blue", "Add Synth, Acoustic Model, Voice, or Drum track")
+  push(strips, p_el("div", "raw-add-col", [
+    p_menu("plus", "ADD TRACK", "add_track", {}, false, "blue", "Add track")
   ]))
-  return ui_el("main", "raw-mixer", [
-    ui_el("div", "raw-mixer-rack", strips),
+  return p_el("main", "raw-mixer", [
+    p_el("div", "raw-mixer-rack", strips),
     render_raw_master(song_d, st, ctx)
   ])
 end
 
-# ---- DOCKED DRAWER (Sound/Voice, Arrange, Score, Video, REPL, Smalltalk Browser, Learn)
-def render_raw_drawer(song_d, st, ctx)
-  let d = st.raw_drawer ?? ""
-  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
-  let tr = len(song_d.tracks) > 0 ? song_d.tracks[ti] : none
-  let title = upper(d)
-  let bar_kids = [
-    p_btn("back", "MIXER", false, "", "Return to Mixer Console", {do: "raw_close_drawer"}),
-    ui_txt("span", "raw-drawer-title", title)
-  ]
-  let body = none
+# ---- 3. PURE ARRANGE VIEW WITH BAR-LOCKED ENGRAVED NOTATION + LIVE PLAYHEAD
+def render_raw_arrange(song_d, st, ctx)
+  let bar_w = 112
+  let total_bars = 0
+  for sec in song_d.sections
+    total_bars = total_bars + (sec.bars ?? 4) * (sec.repeat ?? 1)
+  end
+  let display_bars = max(total_bars, 8)
+  let show_staff = st.arr_notation != false
 
-  if d == "sound"
-    let smode = st.raw_sound_mode ?? "n9"
-    let t_btns = []
-    for t_i in song_d.tracks as idx
-      let t_nm = t_i.name != "" ? t_i.name : ("T" + str(idx + 1))
-      push(t_btns, p_btn(_raw_mode_icon(t_i.mode), t_nm, idx == ti, "blue", "Select track " + t_nm, {do: "raw_open_drawer", drawer: "sound", track: idx}))
+  # Bar Ruler
+  let ruler_bars = []
+  for b in range(display_bars)
+    let r_cls = "ruler-bar"
+    if st.loop != none and b >= st.loop.start_bar and b < st.loop.end_bar
+      r_cls = "ruler-bar looping"
     end
-    push(bar_kids, ui_el("div", "raw-cluster", t_btns))
-    push(bar_kids, ui_el("div", "raw-spacer", []))
-    push(bar_kids, p_btn("cube", "NEURAL9", smode != "rows", "violet", "Neural9 / Wavecube / Envelopes / LFOs", {do: "raw_sound_mode", mode: "n9"}))
-    push(bar_kids, p_btn("voice", "ROWS / VOICE", smode == "rows", "amber", "Track Row / Voice & Lyrics / Acoustic Models", {do: "raw_sound_mode", mode: "rows"}))
-    if smode == "rows" and tr != none
-      body = ui_el("div", "raw-drawer-scroll", [render_sound_row(song_d, tr, ti, st, ctx)])
-    else
-      body = ui_el("div", "n9-editor", [
-        ui_el("nav", "n9-tracks", []),
-        ui_el("div", "n9-toolbar", []),
-        ui_el("div", "n9-pads", []),
-        ui_el("div", "n9-grid", [
-          ui_el("section", "n9-sources", []),
-          ui_el("section", "n9-links", []),
-          ui_el("section", "n9-envelope", []),
-          ui_el("section", "n9-filter", []),
-          ui_el("section", "n9-motion", [])
+    let r_el = p_txt("div", r_cls, str(b + 1))
+    r_el.a = {"data-bar": str(b), title: "Click to locate · Double-click to loop bar " + str(b + 1)}
+    r_el.on = {click: {do: "locate_bar", bar: b}, dblclick: {do: "loop_bar", bar: b, stop: true}}
+    push(ruler_bars, r_el)
+  end
+  let rows = [p_el("div", "lane-row row-ruler", [p_txt("div", "lane-head label", "BARS"), p_el("div", "lane-body ruler-bars", ruler_bars)])]
+
+  # Scenes Row
+  let scene_kids = []
+  let sc_bar = 0
+  for sec in song_d.sections as k
+    let sc = _raw_scene_of(song_d, k)
+    let sc_name = (sc != none and sc.name != "") ? str(sc.name) : ("SCENE " + str(k + 1))
+    let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    let start_b = sc_bar
+    sc_bar = sc_bar + bars
+    let sc_col = raw_track_color(k)
+    let cls = (k == st.selected_sec) ? "scene-block selected" : "scene-block"
+    push(scene_kids, {
+      t: "div",
+      c: cls,
+      s: {width: str(bars * bar_w) + "px", background: sc_col},
+      a: {"data-sec": str(k), title: "Double-click to loop scene"},
+      on: {dblclick: {do: "loop_scene", sec: k, start_bar: start_b, bars: bars, label: sc_name, stop: true}},
+      ch: [
+        p_txt("span", "scene-title", str(k + 1) + " " + sc_name),
+        p_el("span", "scene-meta", [
+          p_btn("", "−", false, "", "Shorten scene", {do: "resize_scene_delta", sec: k, delta: -1, stop: true}),
+          p_txt("span", "scene-bars-txt", str(bars) + "b"),
+          p_btn("", "+", false, "", "Lengthen scene", {do: "resize_scene_delta", sec: k, delta: 1, stop: true}),
+          p_btn("close", "", false, "red", "Remove scene", {do: "remove_scene", sec: k, stop: true})
+        ])
+      ]
+    })
+  end
+  push(rows, p_el("div", "lane-row row-scenes", [p_txt("div", "lane-head label", "SCENES"), p_el("div", "lane-body", scene_kids)]))
+
+  # Chords Row
+  let chord_secs = []
+  for sec in song_d.sections as k
+    let sc = _raw_scene_of(song_d, k)
+    let pr = _raw_prog_of(song_d, sc)
+    let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    let chips = []
+    if pr != none and type(pr.chords) == "list"
+      for ch in pr.chords
+        push(chips, p_txt("span", "chord-chip", ch.label ?? ch.deg ?? "I"))
+      end
+    end
+    push(chord_secs, p_el_s("div", "chord-sec", {width: str(bars * bar_w) + "px"}, chips))
+  end
+  push(rows, p_el("div", "lane-row row-chords", [p_txt("div", "lane-head label", "CHORDS"), p_el("div", "lane-body", chord_secs)]))
+
+  # Track Rows with Sticky Clef Gutter & Bar-Locked Engraved Notation
+  for tr in song_d.tracks as ti
+    let col = raw_track_color(ti)
+    let head_ch = [
+      p_el_s("div", "track-stripe", {background: col}, []),
+      p_el("div", "track-head-inner", [
+        p_el("div", "track-head-top", [
+          p_icon(_raw_mode_icon(tr.mode), 14),
+          p_txt("span", "track-name-btn", tr.name != "" ? tr.name : ("T" + str(ti + 1)))
+        ]),
+        p_el("div", "track-ms", [
+          p_btn("", "M", tr.mute == true, "red", "Mute", {do: "toggle_mute", track: ti, stop: true}),
+          p_btn("", "S", tr.solo == true, "amber", "Solo", {do: "toggle_solo", track: ti, stop: true})
         ])
       ])
+    ]
+    if show_staff
+      push(head_ch, p_el_a("div", "arr-clef-gutter", {"data-arr-clef-track": str(ti)}, []))
     end
-  elif d == "arrange"
-    push(bar_kids, ui_el("div", "raw-spacer", []))
-    push(bar_kids, p_btn("score", "STAFF", st.arr_notation != false, "cyan", "Toggle engraved notation in Arrange view", {do: "toggle_arr_notation"}))
-    push(bar_kids, p_btn("plus", "SCENE", false, "amber", "Insert 4-bar scene", {do: "add_scene"}))
-    body = render_arrange(song_d, st, ctx)
-  elif d == "score"
-    body = render_score_room(song_d, st, ctx)
-  elif d == "video"
-    let disp_bars = 0
-    for sc in song_d.sections
-      disp_bars = disp_bars + (sc.bars ?? 4)
+
+    let cells = []
+    let cur_bar = 0
+    for sec in song_d.sections as k
+      let sc = _raw_scene_of(song_d, k)
+      let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+      let start_b = cur_bar
+      cur_bar = cur_bar + bars
+      let pat_idx = -1
+      if sc != none and type(sc.pats) == "list" and ti < len(sc.pats) and sc.pats[ti] != none
+        pat_idx = sc.pats[ti]
+      end
+      let pat = (type(pat_idx) == "number" and pat_idx >= 0 and pat_idx < len(tr.patterns)) ? tr.patterns[pat_idx] : none
+      let cell_ch = []
+      if pat != none
+        let p_lbl = (pat.name != none and pat.name != "") ? pat.name : ("P" + str(pat_idx + 1))
+        let preview = none
+        if show_staff
+          preview = p_el_a("div", "arr-staff-mount", {"data-arr-staff": str(ti) + ":" + str(k) + ":" + str(start_b) + ":" + str(bars) + ":" + str(pat_idx)}, [])
+        else
+          preview = _raw_clip_roll_svg(pat, tr.mode == 3, bars, col)
+        end
+        let clip_ch = [p_txt("div", "clip-label", p_lbl), preview]
+        if type(pat.subs) == "list" and len(pat.subs) > 0
+          push(clip_ch, p_txt("div", "clip-sub-badge", "SUB " + str(len(pat.subs))))
+        end
+        push(cell_ch, p_el_s("div", show_staff ? "clip-box is-staff" : "clip-box", {"border-top": "3px solid " + col}, clip_ch))
+      else
+        push(cell_ch, p_txt("div", "cell-empty", "+ Clip"))
+      end
+      push(cells, {
+        t: "div",
+        c: "track-cell",
+        s: {width: str(bars * bar_w) + "px"},
+        a: {"data-sec": str(k), "data-track": str(ti), title: "Click to open Note/Drum Editor"},
+        on: {click: {do: "open_cell_editor", sec: k, track: ti, stop: true}},
+        ch: cell_ch
+      })
     end
-    let v_node = render_video_track_rows(song_d, st, ctx, 48, max(8, disp_bars))
-    body = ui_el("div", "raw-drawer-scroll", [v_node != none ? v_node : ui_txt("div", "raw-empty", "No video project loaded.")])
-  elif d == "repl" or d == "browser"
-    body = render_repl_room(song_d, st, ctx)
-  elif d == "learn"
-    body = render_learn_room(song_d, st, ctx)
-  else
-    body = render_raw_mixer(song_d, st, ctx)
+    let row_cls = tr.mute == true ? "lane-row row-track silenced" : "lane-row row-track"
+    push(rows, p_el_a("div", row_cls, {"data-track": str(ti)}, [p_el("div", "lane-head", head_ch), p_el("div", "lane-body", cells)]))
   end
 
-  return ui_el("main", "raw-drawer", [
-    ui_el("div", "raw-drawer-bar", bar_kids),
-    ui_el("div", "raw-drawer-body", [body])
+  push(rows, p_el_a("div", "playhead", {id: "playhead"}, []))
+  return p_el("div", "arrange-wrap", [p_el("div", "timeline", rows)])
+end
+
+# ---- 4. PURE 7-PRIMITIVE SOUND, WAVECUBE, ENVELOPE, LFO & VOICE LAB
+def render_raw_sound(song_d, st, ctx)
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let col = raw_track_color(ti)
+  let pch = tr.patch ?? {}
+  let cut_v = round(pch.cutoff ?? 100)
+  let res_v = round(pch.res ?? 20)
+  let drv_v = round(pch.drive ?? 0)
+  let grt_v = round(pch.grit ?? 0)
+  let wid_v = round(tr.width ?? 100)
+  let atk_v = round((pch.env != none and pch.env.a != none) ? pch.env.a : 10)
+  let dec_v = round((pch.env != none and pch.env.d != none) ? pch.env.d : 220)
+  let sus_v = round((pch.env != none and pch.env.s != none) ? pch.env.s : 80)
+  let rel_v = round((pch.env != none and pch.env.r != none) ? pch.env.r : 240)
+  let is_mono = (tr.mode == 1)
+  let sa = (type(tr.sends) == "list" and len(tr.sends) > 0) ? round(tr.sends[0] ?? 0) : 0
+  let sb = (type(tr.sends) == "list" and len(tr.sends) > 1) ? round(tr.sends[1] ?? 0) : 0
+
+  let card_src = p_el("section", "raw-card", [
+    p_txt("div", "raw-card-title", "SOURCE & TONE"),
+    p_menu(_raw_mode_icon(tr.mode), _raw_preset_lbl(tr), "track_inst", {track: ti}, false, "", "Pick preset, acoustic model, voice, or drum kit"),
+    p_el("div", "raw-pair", [
+      p_btn("play", "AUDITION", false, "green", "Preview note", {do: "preview_note", track: ti, pitch: tr.mode == 3 ? 0 : 60, ms: 500}),
+      p_btn("", is_mono ? "MONO" : "POLY", is_mono, "amber", "Toggle Poly / Mono", {do: "snd_toggle_poly_mono", track: ti})
+    ]),
+    p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cutoff"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 100}),
+    p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 20}),
+    p_slider("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0}),
+    p_slider("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", def: 0}),
+    p_slider("WIDTH", 0, 200, 1, wid_v, str(wid_v) + "%", {do: "mix_track_width", track: ti, quiet: true}, {col: "#0099CC", def: 100})
+  ])
+
+  let card_cube = p_el("section", "raw-card", [
+    p_txt("div", "raw-card-title", "WAVECUBE"),
+    p_cube(ti, 0, col, 240, 170, "Drag to sweep X/Y (Shift: Z)", none),
+    p_slider("SND A", 0, 100, 1, sa, str(sa), {do: "mix_track_send", track: ti, send: 0, quiet: true}, {col: "#0099CC", def: 0}),
+    p_slider("SND B", 0, 100, 1, sb, str(sb), {do: "mix_track_send", track: ti, send: 1, quiet: true}, {col: "#FFB800", def: 0}),
+    p_slider("PAN", -100, 100, 1, round(tr.pan ?? 0), _raw_pan_str(tr.pan ?? 0), {do: "mix_track_pan", track: ti, quiet: true}, {col: "#111111", fmt: "pan", def: 0}),
+    p_slider("VOL", 0, 100, 1, round(tr.level ?? 80), str(round(tr.level ?? 80)), {do: "mix_track_level", track: ti, quiet: true}, {col: col, def: 80})
+  ])
+
+  let card_env = p_el("section", "raw-card", [
+    p_txt("div", "raw-card-title", "ENVELOPE & LFOS"),
+    p_el("div", "raw-pair", [
+      p_slider("ATK", 0, 5000, 5, atk_v, str(atk_v) + "ms", {do: "se_patch_field", track: ti, pad: 0, path: ["env", "a"], label: "ATTACK", num: true, quiet: true}, {col: col, fmt: "time", def: 10}),
+      p_slider("DEC", 0, 5000, 5, dec_v, str(dec_v) + "ms", {do: "se_patch_field", track: ti, pad: 0, path: ["env", "d"], label: "DECAY", num: true, quiet: true}, {col: col, fmt: "time", def: 220})
+    ]),
+    p_el("div", "raw-pair", [
+      p_slider("SUS", 0, 100, 1, sus_v, str(sus_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["env", "s"], label: "SUSTAIN", num: true, quiet: true}, {col: col, def: 80}),
+      p_slider("REL", 0, 8000, 10, rel_v, str(rel_v) + "ms", {do: "se_patch_field", track: ti, pad: 0, path: ["env", "r"], label: "RELEASE", num: true, quiet: true}, {col: col, fmt: "time", def: 240})
+    ]),
+    p_lfo_wave(ti, 0, 240, 44),
+    p_lfo_wave(ti, 1, 240, 44),
+    p_lfo_wave(ti, 2, 240, 44)
+  ])
+
+  let card_vox = p_el("section", "raw-card", [
+    p_txt("div", "raw-card-title", "VOICE & LYRICS"),
+    p_el("div", "raw-cluster", [
+      p_btn("voice", "SUNG", false, "violet", "Load Sung Voice engine", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "engine"], value: 0, num: true}),
+      p_btn("voice", "KLATT", false, "blue", "Load Klatt speech/sing engine", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "engine"], value: 1, num: true}),
+      p_btn("voice", "FORMANT", false, "cyan", "Load Formant engine", {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "engine"], value: 2, num: true})
+    ]),
+    p_txt("div", "raw-note-txt", "Assign per-note lyrics in the Note Editor Lyrics lane, or enter track lyrics below:"),
+    p_field("raw-lyr-field", tr.lyric ?? "", "Type words for voice track...", {do: "se_patch_field", track: ti, pad: 0, path: ["lyric"]}, none, true, "raw-lyr-box")
+  ])
+
+  return p_grid("raw-sound-grid", [card_src, card_cube, card_env, card_vox], none)
+end
+
+# ---- 5. PURE 7-PRIMITIVE NOTE & DRUM EDITOR WITH RESIZABLE SUBS
+def render_raw_editor(song_d, st, ctx)
+  let ed = st.editor
+  if ed == none
+    return none
+  end
+  let ti = clamp(ed.track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let is_drums = tr.mode == 3
+  let pi = ed.pat ?? -1
+  let pat = (pi >= 0 and pi < len(tr.patterns)) ? tr.patterns[pi] : {name: "EMPTY", len: 16, notes: [], subs: [], padSteps: []}
+  let plen = max(16, pat.len ?? 16)
+  let col = raw_track_color(ti)
+  let tool = ed.tool ?? "draw"
+  let step_w = clamp(ed.step_w ?? 34, 18, 64)
+  let row_h = clamp(ed.row_h ?? (is_drums ? 34 : 20), 16, 48)
+  let adj_mode = ed.adj_mode ?? "vel"
+  let is_staff = ed.view == "staff"
+
+  let head = p_el("div", "ne-head", [
+    p_el("div", "raw-cluster", [
+      p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Play / Stop", {do: "toggle_play"}),
+      p_txt("span", "ne-title", (tr.name ?? "TRACK") + " / " + (pat.name ?? "P1")),
+      p_btn("plus", "DUP", false, "", "Duplicate pattern", {do: "ne_dup_pattern"})
+    ]),
+    p_el("div", "raw-cluster", [
+      p_btn("close", "DONE", true, "blue", "Close editor (Esc)", {do: "close_editor"})
+    ])
+  ])
+
+  let toolbar = p_el("div", "ne-toolbar", [
+    p_btn("", "DRAW", tool == "draw", "blue", "Draw notes", {do: "ne_set_tool", tool: "draw"}),
+    p_btn("", "SEL", tool == "sel", "blue", "Select notes", {do: "ne_set_tool", tool: "sel"}),
+    p_btn("", "CUT", tool == "cut", "blue", "Slice notes", {do: "ne_set_tool", tool: "cut"}),
+    p_btn("", "ERASE", tool == "erase", "red", "Erase notes", {do: "ne_set_tool", tool: "erase"}),
+    p_btn("", "SUB", tool == "sub", "amber", "Draw resizable SUB box", {do: "ne_set_tool", tool: "sub"}),
+    p_btn("score", "STAFF", is_staff, "cyan", "Toggle engraved staff view", {do: "ne_set_tool", tool: is_staff ? "draw" : "staff"}),
+    p_btn("", "−W", false, "", "Zoom out X", {do: "ne_zoom_step", delta: -6}),
+    p_btn("", "+W", false, "", "Zoom in X", {do: "ne_zoom_step", delta: 6}),
+    p_btn("", "FOLD", ed.fold == true, "amber", "Fold to scale", {do: "ne_toggle_fold"}),
+    p_btn("plus", "SUB", false, "amber", "Create SUB from selection", {do: "ne_sub_from_sel"}),
+    p_btn("trash", "CLEAR", false, "red", "Clear pattern", {do: "ne_clear_pattern"})
+  ])
+
+  let body_ch = []
+  if is_staff
+    push(body_ch, p_el_a("div", "ne-staff-wrap", {id: "ne-staff-paper"}, [p_txt("div", "raw-empty", "Rendering notation...")]))
+  else
+    let key_w = is_drums ? 248 : 68
+    let step_nums = []
+    for si in range(plen)
+      push(step_nums, p_el_s("div", "ne-step-num", {width: str(step_w) + "px", flex: "0 0 " + str(step_w) + "px"}, [p_txt("span", "", (si % 4 == 0) ? str(floor(si / 4) + 1) : ".")]))
+    end
+    let grid_rows = [p_el("div", "ne-step-head", [p_el_s("div", "ne-key-spacer", {width: str(key_w) + "px"}, []), p_el("div", "ne-cells", step_nums)])]
+
+    let lo_p = is_drums ? 0 : 48
+    let hi_p = is_drums ? 7 : 72
+    if not is_drums and type(pat.notes) == "list" and len(pat.notes) > 0
+      let min_n = 127
+      let max_n = 0
+      for nt in pat.notes
+        let nn = round(nt.n ?? 60)
+        if nn < min_n
+          min_n = nn
+        end
+        if nn > max_n
+          max_n = nn
+        end
+      end
+      lo_p = clamp(min_n - 2, 24, 84)
+      hi_p = clamp(max(max_n + 2, lo_p + 16), 36, 96)
+    end
+    let p_count = hi_p - lo_p + 1
+    let pad_steps = (type(pat.padSteps) == "list") ? pat.padSteps : []
+
+    for ri in range(p_count)
+      let pitch = is_drums ? ri : (hi_p - ri)
+      let key_ch = []
+      if is_drums
+        let p_len = (pitch < len(pad_steps) and pad_steps[pitch] > 0) ? pad_steps[pitch] : plen
+        key_ch = [
+          {t: "button", c: "ne-drum-pad-btn", a: {type: "button"}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_drum_name(pitch))]},
+          p_el("div", "ne-drum-pad-ctrl", [
+            p_btn("", "M", false, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
+            p_btn("", "S", false, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
+            p_btn("", str(p_len), p_len != plen, "blue", "Cycle polymetric length", {do: "ne_drum_pad_len", pad: pitch, delta: 4}),
+            p_btn("", "E", false, "", "Euclidean fill", {do: "ne_drum_pad_euclid", pad: pitch}),
+            p_btn("", "F", false, "", "Fill pad", {do: "ne_drum_pad_fill", pad: pitch}),
+            p_btn("", "×", false, "red", "Clear pad", {do: "ne_drum_pad_clear", pad: pitch})
+          ])
+        ]
+      else
+        key_ch = [p_txt("span", "", _raw_note_name(pitch))]
+      end
+
+      let cells = []
+      for si in range(plen)
+        let c_cls = (si % 4 == 0) ? "ne-cell beat" : "ne-cell"
+        if is_drums and pitch < len(pad_steps) and pad_steps[pitch] > 0 and si >= pad_steps[pitch]
+          c_cls = c_cls + " out-of-loop"
+        end
+        push(cells, p_el_s("div", c_cls, {width: str(step_w) + "px", flex: "0 0 " + str(step_w) + "px"}, []))
+      end
+
+      let note_els = []
+      if type(pat.notes) == "list"
+        for nt in pat.notes as ni
+          if (nt.n ?? 0) == pitch
+            let x = (nt.s ?? 0) * step_w
+            let nw = max(10, (nt.l ?? 1) * step_w - 2)
+            let vel = clamp(nt.v ?? 100, 1, 127)
+            let bh = max(20, round((vel / 127) * 100))
+            let n_style = {left: str(x) + "px", width: str(nw) + "px", background: col, top: "2px", bottom: "2px"}
+            if is_drums
+              n_style.top = str(100 - bh) + "%"
+            end
+            push(note_els, p_el_a("div", is_drums ? "ne-note ne-drum-hit-bar" : "ne-note", {"data-note-idx": str(ni), style: "left:" + str(x) + "px;width:" + str(nw) + "px;background:" + col}, []))
+          end
+        end
+      end
+
+      let r_cls = is_drums ? "ne-row drum" : "ne-row"
+      push(grid_rows, p_el_s("div", r_cls, {height: str(row_h) + "px"}, [
+        p_el_s("div", "ne-key", {width: str(key_w) + "px"}, key_ch),
+        p_el("div", "ne-cells", cells),
+        p_el("div", "ne-notes-layer", note_els)
+      ]))
+    end
+
+    # Resizable SUB overlays
+    let sub_boxes = []
+    if type(pat.subs) == "list"
+      for sb in pat.subs as sbi
+        let sx = key_w + (sb.s ?? 0) * step_w
+        let sw = max(step_w, (sb.len ?? 4) * step_w)
+        let s_top = 24 + (is_drums ? (sb.lo ?? 0) : max(0, hi_p - (sb.hi ?? hi_p))) * row_h
+        let s_h = max(row_h, ((sb.hi ?? lo_p) - (sb.lo ?? lo_p) + 1) * row_h)
+        push(sub_boxes, {
+          t: "div",
+          c: "ne-sub-box",
+          s: {left: str(sx) + "px", top: str(s_top) + "px", width: str(sw) + "px", height: str(s_h) + "px"},
+          a: {"data-sub-idx": str(sbi)},
+          ch: [
+            p_txt("div", "ne-sub-tag", "SUB " + str(sbi + 1) + " · " + str(sb.len ?? 4) + "st"),
+            p_el_a("div", "ne-sub-edge l", {"data-sub-edge": "l", "data-sub-idx": str(sbi)}, []),
+            p_el_a("div", "ne-sub-edge r", {"data-sub-edge": "r", "data-sub-idx": str(sbi)}, []),
+            p_el_a("div", "ne-sub-edge t", {"data-sub-edge": "t", "data-sub-idx": str(sbi)}, []),
+            p_el_a("div", "ne-sub-edge b", {"data-sub-edge": "b", "data-sub-idx": str(sbi)}, [])
+          ]
+        })
+      end
+    end
+
+    let grid_wrap = {
+      t: "div",
+      c: "ne-grid",
+      drag: {kind: "ne_grid", sec: ed.sec, track: ti, pat: pi, step_w: step_w, row_h: row_h, key_w: key_w, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums},
+      ch: [
+        p_el("div", "ne-rows-wrap", grid_rows),
+        p_el("div", "ne-subs-layer", sub_boxes),
+        p_el_a("div", "ne-rubber", {id: "ne-rubber"}, []),
+        p_el_a("div", "ne-playhead", {id: "ne-playhead"}, [])
+      ]
+    }
+    push(body_ch, grid_wrap)
+  end
+
+  # SUB Dock
+  let sub_dock = none
+  if type(pat.subs) == "list" and len(pat.subs) > 0
+    let cur_si = clamp(ed.sub_idx ?? 0, 0, len(pat.subs) - 1)
+    let cur_sb = pat.subs[cur_si]
+    let chips = []
+    for sb in pat.subs as sbi
+      push(chips, p_btn("", "SUB " + str(sbi + 1), sbi == cur_si, "amber", "Select SUB", {do: "ne_sub_pick", idx: sbi}))
+    end
+    let rmode = ed.sub_resize_mode ?? "crop"
+    sub_dock = p_el("div", "ne-subs-dock", [
+      p_el("div", "ne-sub-chips", chips),
+      p_el("div", "ne-sub-geom", [
+        p_slider("START", 0, max(0, plen - 1), 1, cur_sb.s ?? 0, str(cur_sb.s ?? 0), {do: "ne_sub_geom", idx: cur_si, field: "s", quiet: false}, {col: "#FFB800"}),
+        p_slider("LEN", 1, plen, 1, cur_sb.len ?? 4, str(cur_sb.len ?? 4), {do: "ne_sub_geom", idx: cur_si, field: "len", quiet: false}, {col: "#FFB800"}),
+        p_btn("", "½×", false, "", "Halve SUB", {do: "ne_sub_geom", idx: cur_si, op: "half"}),
+        p_btn("", "2×", false, "", "Double SUB", {do: "ne_sub_geom", idx: cur_si, op: "double"}),
+        p_btn("", "CROP", rmode == "crop", "blue", "Crop notes on resize", {do: "ne_sub_resize_mode", mode: "crop"}),
+        p_btn("", "TILE", rmode == "tile", "blue", "Tile notes on resize", {do: "ne_sub_resize_mode", mode: "tile"}),
+        p_btn("", "STRETCH", rmode == "stretch", "blue", "Stretch notes on resize", {do: "ne_sub_resize_mode", mode: "stretch"}),
+        p_btn("", "MUTATE", false, "violet", "Mutate SUB variation", {do: "ne_sub_mutate", idx: cur_si}),
+        p_btn("", "+VAR", false, "", "Add variation", {do: "ne_sub_add_var", idx: cur_si})
+      ])
+    ])
+  end
+
+  # Velocity / Lane Dock
+  let stems = []
+  if type(pat.notes) == "list"
+    for nt in pat.notes as ni
+      let v = clamp(nt.v ?? 100, 1, 127)
+      let pct = round((v / 127) * 100)
+      push(stems, p_el_a("div", "ne-adj-col ne-adj-stem", {"data-note-idx": str(ni)}, [
+        p_txt("span", "ne-adj-val", str(v)),
+        p_el_s("div", "ne-adj-bar", {height: str(pct) + "%", background: col}, [])
+      ]))
+    end
+  end
+  let adj_dock = p_el("div", "ne-adj-dock", [
+    p_el("div", "ne-adj-tools", [
+      p_btn("", "VELOCITY", adj_mode == "vel", "blue", "Edit note velocity", {do: "ne_set_adj_mode", mode: "vel"}),
+      p_btn("", "PROB", adj_mode == "prob", "blue", "Edit probability", {do: "ne_set_adj_mode", mode: "prob"}),
+      p_btn("", "TIMING", adj_mode == "off", "blue", "Edit timing offset", {do: "ne_set_adj_mode", mode: "off"}),
+      p_btn("", "RATCHET", adj_mode == "rat", "blue", "Edit ratchets", {do: "ne_set_adj_mode", mode: "rat"}),
+      p_txt("span", "ne-adj-readout", str(len(pat.notes ?? [])) + " notes")
+    ]),
+    p_el("div", "ne-adj-lane-row", [
+      p_el("div", "ne-adj-axis", [p_txt("span", "", "127"), p_txt("span", "", "64"), p_txt("span", "", "1")]),
+      p_el("div", "ne-adj-scroll", [p_el("div", "ne-adj-canvas", stems)])
+    ])
+  ])
+
+  let modal_ch = [head, toolbar, p_el("div", "ne-body", body_ch)]
+  if sub_dock != none
+    push(modal_ch, sub_dock)
+  end
+  push(modal_ch, adj_dock)
+  return p_modal("ne-modal", "Note Editor", {do: "close_editor"}, modal_ch)
+end
+
+# ---- 6. PURE 7-PRIMITIVE REPL & SMALLTALK 4-PANE SYSTEM BROWSER
+def render_raw_repl(st, ctx)
+  let log_nodes = []
+  if type(ctx.repl_log) == "list"
+    for entry in ctx.repl_log
+      push(log_nodes, p_txt("div", "wb-repl-line " + (entry.cls ?? ""), entry.txt ?? ""))
+    end
+  end
+  let quick = ["help", "ls", "show", "= c4 e g b", "hear", "up 2", "clear"]
+  let q_btns = []
+  for q in quick
+    push(q_btns, p_btn("", q, false, "", "Run " + q, {do: "wb_repl_quick", cmd: q}))
+  end
+  return p_el("div", "raw-repl", [
+    p_el("div", "wb-quick-strip", q_btns),
+    p_el_a("div", "wb-repl-log", {id: "wb-repl-log"}, log_nodes),
+    p_el_a("div", "wb-repl-assist", {id: "wb-repl-assist"}, []),
+    p_el("div", "raw-cluster raw-repl-row", [
+      p_txt("span", "raw-badge", ctx.repl_prompt ?? "S88 >"),
+      p_field("wb-repl-inp", st.wb_repl_inp ?? "", "= c4 e g c5  |  bpm 128  |  Tab completes", {do: "wb_repl_input"}, {do: "wb_repl_keydown"}, false, "wb-repl-inp"),
+      p_btn("repl", "RUN", true, "green", "Execute command", {do: "wb_repl_run"})
+    ])
   ])
 end
 
-# ---- PRESERVED MODALS (CPU, Floppy, Home SPL Inspector)
-def render_home_spl_modal(st, ctx)
-  let insp = st.home_spl
-  if insp == none
-    return none
+def render_raw_browser(st, ctx)
+  let pkgs = []
+  if type(ctx.wb_packages) == "list"
+    for pk in ctx.wb_packages
+      let act_cls = (st.wb_cat == pk.id) ? "wb-st-row active" : "wb-st-row"
+      push(pkgs, {t: "button", c: act_cls, a: {type: "button"}, on: {click: {do: "wb_set_cat", cat: pk.id}}, ch: [p_txt("span", "", pk.label), p_txt("span", "", str(pk.count ?? 0))]})
+    end
   end
-  let lib_opts = [
-    {v: "ui-prim", label: "ui-prim.spl (7 Minimal Primitives)"},
-    {v: "ui-home", label: "ui-home.spl (Mixer-First Workstation)"},
-    {v: "ui-editors", label: "ui-editors.spl (Note/Drum Editor & SUBs)"},
-    {v: "ui-sound", label: "ui-sound.spl (Sound & Envelopes)"},
-    {v: "ui-voice", label: "ui-voice.spl (Voice & Lyrics)"},
-    {v: "ui-mix", label: "ui-mix.spl (Console & DSP-88)"},
-    {v: "ui-workbench", label: "ui-workbench.spl (REPL & Smalltalk Browser)"}
-  ]
-  let head = ds_modal_head("Home SPL Source", str(ctx.spl_lib_count) + " LIBS", str(ctx.spl_runs) + " runs", [
-    ui_btn_a("btn sm", "×", {title: "Close (Esc)"}, {do: "close_home_spl"})
-  ], none)
-  let body_kids = [
-    ui_el("div", "tf-spl-bar", [
-      ui_sel("cof-select", lib_opts, insp.lib, {}, {do: "home_spl_select"}),
-      ui_btn("btn sm primary", "Apply SPL Live", {do: "home_spl_apply"}),
-      ui_btn("btn sm", "Restore Disk File", {do: "home_spl_reset"})
+  let mods = []
+  if type(ctx.wb_items) == "list"
+    for it in ctx.wb_items
+      let act_cls = (st.wb_sel_id == it.id) ? "wb-st-row active" : "wb-st-row"
+      push(mods, {t: "button", c: act_cls, a: {type: "button"}, on: {click: {do: "wb_select_item", id: it.id, name: it.name}}, ch: [p_txt("span", "", it.name)]})
+    end
+  end
+  let protos = []
+  if type(ctx.wb_protocols) == "list"
+    for pr in ctx.wb_protocols
+      let pname = (type(pr) == "map") ? (pr.name ?? pr.id) : str(pr)
+      let act_cls = (st.wb_proto == pname) ? "wb-st-row active" : "wb-st-row"
+      push(protos, {t: "button", c: act_cls, a: {type: "button"}, on: {click: {do: "wb_set_proto", proto: pname}}, ch: [p_txt("span", "", pname)]})
+    end
+  end
+  if len(protos) == 0
+    push(protos, {t: "button", c: "wb-st-row active", a: {type: "button"}, on: {click: {do: "wb_set_proto", proto: "-- all --"}}, ch: [p_txt("span", "", "-- all --")]})
+  end
+  let meths = [{t: "button", c: (st.wb_method == "") ? "wb-st-row active" : "wb-st-row", a: {type: "button"}, on: {click: {do: "wb_select_method", id: ""}}, ch: [p_txt("span", "", "-- full module --"), p_txt("span", "", str(ctx.wb_full_lines ?? 0) + "L")]}]
+  if type(ctx.wb_methods) == "list"
+    for m in ctx.wb_methods
+      let act_cls = (st.wb_method == m.id) ? "wb-st-row active" : "wb-st-row"
+      push(meths, {t: "button", c: act_cls, a: {type: "button"}, on: {click: {do: "wb_select_method", id: m.id}}, ch: [p_txt("span", "", m.name), p_txt("span", "", str(m.lineCount ?? 0) + "L")]})
+    end
+  end
+
+  return p_el("div", "wb-st-browser", [
+    p_el("div", "wb-st-head", [
+      p_txt("span", "raw-badge", "SYSTEM / " + str(st.wb_cat ?? "ui") + (st.wb_sel_name != "" ? (" / " + st.wb_sel_name) : "")),
+      p_field("wb-search-inp", st.wb_query ?? "", "Filter modules & methods...", {do: "wb_search"}, none, false, "raw-search-inp")
     ]),
-    p_field("", ctx.home_spl_text, "", {do: "home_spl_edit"}, none, true, "tf-spl-code home-spl-code")
-  ]
-  if insp.err != none and insp.err != ""
-    push(body_kids, ui_txt("div", "tf-spl-err", insp.err))
-  elif insp.msg != none and insp.msg != ""
-    push(body_kids, ui_txt("div", "tf-spl-out", insp.msg))
-  end
-  return ui_modal("tf-modal", "Home SPL Source", {do: "close_home_spl"}, [head, ui_el("div", "tf-body", body_kids)])
+    p_grid("wb-st-panes", [
+      p_el("div", "wb-st-pane", [p_el("div", "wb-st-pane-hdr", [p_txt("span", "", "PACKAGES"), p_txt("span", "", str(len(pkgs)))]), p_el("div", "wb-st-list", pkgs)]),
+      p_el("div", "wb-st-pane", [p_el("div", "wb-st-pane-hdr", [p_txt("span", "", "MODULES"), p_txt("span", "", str(len(mods)))]), p_el("div", "wb-st-list", mods)]),
+      p_el("div", "wb-st-pane", [p_el("div", "wb-st-pane-hdr", [p_txt("span", "", "PROTOCOLS"), p_txt("span", "", str(max(0, len(protos) - 1)))]), p_el("div", "wb-st-list", protos)]),
+      p_el("div", "wb-st-pane", [p_el("div", "wb-st-pane-hdr", [p_txt("span", "", "METHODS"), p_txt("span", "", str(max(0, len(meths) - 1)))]), p_el("div", "wb-st-list", meths)])
+    ], none),
+    p_el("div", "wb-st-toolbar", [
+      p_el("div", "wb-st-tb-left", [
+        p_btn("", "METHOD", st.wb_view_mode == "method", "blue", "Method view", {do: "wb_set_view_mode", mode: "method"}),
+        p_btn("", "FULL FILE", st.wb_view_mode != "method", "blue", "Full file view", {do: "wb_set_view_mode", mode: "file"})
+      ]),
+      p_el("div", "wb-st-tb-right", [
+        p_btn("", "ACCEPT", true, "blue", "Apply live reload (Cmd/Ctrl+S)", {do: "wb_accept"}),
+        p_btn("", "REVERT", false, "", "Revert from disk", {do: "wb_revert"}),
+        p_btn("", "SENDERS", false, "", "Find senders", {do: "wb_xref", kind: "senders"}),
+        p_btn("", "IMPLEMENTORS", false, "", "Find implementors", {do: "wb_xref", kind: "implementors"}),
+        p_btn("", "COPY", false, "", "Copy code", {do: "wb_copy_code"})
+      ])
+    ]),
+    p_field("wb-code-area", ctx.wb_code ?? "", "Select a module to inspect or edit...", {do: "wb_code_input"}, {do: "wb_code_keydown"}, true, "wb-code-area")
+  ])
 end
 
-def render_cpu_modal(song_d, st, ctx)
+# ---- 7. PURE OVERLAYS (CPU, Floppy, Guide)
+def render_raw_cpu(song_d, st, ctx)
   if st.cpu_open != true
     return none
   end
   let ex_tier = (song_d.machine != none and song_d.machine.expanded != none) ? song_d.machine.expanded : 0
   let pool_max = ex_tier >= 2 ? 2048 : (ex_tier == 1 ? 512 : 256)
-  let card_lbl = ex_tier >= 2 ? "ULTRA 2048" : (ex_tier == 1 ? "EXP 512" : "STD 256")
-  let head = ds_modal_head("CPU & SILICON MONITOR", "", "", [
-    p_btn("", "Reset", false, "", "Reset peak hold & history", {do: "cpu_reset"}),
-    p_btn("cpu", card_lbl, ex_tier > 0, "amber", "Cycle slot pool tier", {do: "toggle_machine_expanded"}),
-    p_btn("close", "", false, "", "Close (Esc)", {do: "close_cpu"})
-  ], [
-    ui_el_a("span", "ds-badge t-cyan", {"data-cpu-m": "engine-badge"}, [{t: "text", txt: "WASM"}]),
-    ui_el_a("span", "cpu-verdict-pill", {"data-cpu-m": "verdict"}, [{t: "text", txt: "MEASURING"}])
-  ])
-  let stage_names = ["Voices (C++ DSP)", "Inserts & Desk", "Send FX", "Master & Limiter", "Sequencer", "Worklet JS"]
-  let stage_rows = []
-  for sn in stage_names as si
-    push(stage_rows, ui_el("div", "cpu-stage-row", [
-      ui_txt("span", "cpu-stage-name", sn),
-      ui_el("div", "cpu-bar-track", [ui_el_a("div", "cpu-bar-fill heat-ok", {"data-cpu-stage-bar": str(si)}, [])]),
-      ui_el_a("span", "cpu-stage-val", {"data-cpu-stage-val": str(si)}, [{t: "text", txt: "0.0%"}])
-    ]))
-  end
-  let host_panel = ui_el("section", "cpu-panel", [
-    ui_txt("div", "cpu-panel-title", "REAL HOST CPU"),
-    ui_el("div", "cpu-hero", [
-      ui_el_a("span", "cpu-hero-num", {"data-cpu-m": "host-load"}, [{t: "text", txt: "IDLE"}]),
-      ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "host-peak"}, [{t: "text", txt: "—"}]),
-      ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "host-late"}, [{t: "text", txt: "0"}]),
-      ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "ui-fps"}, [{t: "text", txt: "—"}])
+  return p_modal("cpu-modal", "CPU Monitor", {do: "close_cpu"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "CPU & SILICON MONITOR"),
+      p_el("div", "raw-cluster", [
+        p_btn("", "RESET", false, "", "Reset peaks", {do: "cpu_reset"}),
+        p_btn("cpu", ex_tier >= 2 ? "ULTRA 2048" : (ex_tier == 1 ? "EXP 512" : "STD 256"), ex_tier > 0, "amber", "Cycle slot pool", {do: "toggle_machine_expanded"}),
+        p_btn("close", "", false, "", "Close", {do: "close_cpu"})
+      ])
     ]),
-    ui_el("div", "cpu-bar-track lg", [ui_el_a("div", "cpu-bar-fill heat-ok", {"data-cpu-m": "host-bar"}, [])]),
-    ui_el("div", "cpu-stage-list", stage_rows),
-    ui_el_a("div", "cpu-track-list", {id: "cpu-host-tracks"}, []),
-    ui_el_a("div", "cpu-specs-grid", {id: "cpu-host-specs"}, [])
-  ])
-  let chips_panel = ui_el("section", "cpu-panel", [
-    ui_txt("div", "cpu-panel-title", "STELLATE 88 SILICON"),
-    ui_el("div", "cpu-hero", [
-      ui_el_a("span", "cpu-hero-num", {"data-cpu-m": "isd-slots"}, [{t: "text", txt: "0 / " + str(pool_max)}]),
-      ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "isd-peak"}, [{t: "text", txt: "0"}]),
-      ui_el_a("span", "cpu-kpi-val", {"data-cpu-m": "isd-voices"}, [{t: "text", txt: "0"}])
-    ]),
-    ui_el("div", "cpu-bar-track lg", [ui_el_a("div", "cpu-bar-fill chip", {"data-cpu-m": "isd-bar"}, [])]),
-    ui_el_a("div", "cpu-track-list", {id: "cpu-chip-tracks"}, []),
-    p_btn("fx", "Silicon Patchbay", false, "blue", "Open interactive Motherboard Patchbay", {do: "open_patchbay"})
-  ])
-  return ui_modal("cpu-modal", "CPU & Silicon Monitor", {do: "close_cpu"}, [
-    head,
-    ui_el("div", "cpu-body", [ui_el("div", "cpu-grid", [host_panel, chips_panel])])
+    p_grid("cpu-grid", [
+      p_el("section", "raw-card", [
+        p_txt("div", "raw-card-title", "REAL HOST CPU"),
+        p_el_a("span", "cpu-hero-num", {"data-cpu-m": "host-load"}, [{t: "text", txt: "IDLE"}]),
+        p_el("div", "cpu-bar-track", [p_el_a("div", "cpu-bar-fill", {"data-cpu-m": "host-bar"}, [])]),
+        p_el_a("div", "cpu-track-list", {id: "cpu-host-tracks"}, [])
+      ]),
+      p_el("section", "raw-card", [
+        p_txt("div", "raw-card-title", "STELLATE 88 SILICON"),
+        p_el_a("span", "cpu-hero-num", {"data-cpu-m": "isd-slots"}, [{t: "text", txt: "0 / " + str(pool_max)}]),
+        p_el("div", "cpu-bar-track", [p_el_a("div", "cpu-bar-fill", {"data-cpu-m": "isd-bar"}, [])]),
+        p_el_a("div", "cpu-track-list", {id: "cpu-chip-tracks"}, [])
+      ])
+    ], none)
   ])
 end
 
-def render_floppy_modal(song_d, st, ctx)
+def render_raw_floppy(song_d, st, ctx)
   if st.floppy_open != true
     return none
   end
-  let dens = (st.floppy_density != none and st.floppy_density != "") ? st.floppy_density : "AUTO"
-  let dens_opts = [{v: "AUTO", label: "Auto"}, {v: "BW", label: "4×4 B&W"}, {v: "G4-4", label: "4×4 4-Grey"}, {v: "G4-3", label: "3×3 4-Grey"}]
   let meta = st.floppy_meta
-  let stat_line = "Encoding optical Softstrip…"
-  if st.floppy_err != none and st.floppy_err != ""
-    stat_line = "Error: " + st.floppy_err
-  elif meta != none
-    stat_line = str(meta.rawBytes) + " B · " + str(meta.cellPx) + "×" + str(meta.cellPx) + " " + str(meta.mode) + " · RS " + str(meta.fecPct) + "% · " + str(meta.fillPct) + "% full"
-  end
-  let head = ds_modal_head("OPTICAL FLOPPY", "S88B1", "", [p_btn("close", "", false, "", "Close (Esc)", {do: "close_floppy"})], [])
-  let body = ui_el("div", "floppy-body", [
-    ui_el("div", "floppy-preview-wrap", [{t: "canvas", c: "floppy-cvs", a: {id: "floppy-preview-cvs", width: "1024", height: "1024"}}]),
-    ui_el("div", "floppy-side", [
-      ui_txt("div", "floppy-stat", stat_line),
-      ui_sel("sig-sel", dens_opts, dens, {title: "Softstrip density"}, {do: "floppy_set_density"}),
-      ui_el("div", "floppy-btn-row", [
-        p_btn("export", "Download PNG", true, "blue", "Save optical floppy PNG", {do: "floppy_download"}),
-        p_btn("floppy", "Load Floppy", false, "", "Decode PNG/JPG/WebP floppy", {do: "floppy_pick_file"})
+  let stat_line = meta != none ? (str(meta.rawBytes) + " B · RS " + str(meta.fecPct) + "% · " + str(meta.fillPct) + "% full") : "Encoding optical Softstrip..."
+  return p_modal("floppy-modal", "Optical Floppy", {do: "close_floppy"}, [
+    p_el("div", "ne-head", [p_txt("span", "ne-title", "OPTICAL FLOPPY · S88B1"), p_btn("close", "", false, "", "Close", {do: "close_floppy"})]),
+    p_el("div", "floppy-body", [
+      p_el("div", "floppy-preview-wrap", [{t: "canvas", c: "floppy-cvs", a: {id: "floppy-preview-cvs", width: "1024", height: "1024"}}]),
+      p_el("div", "raw-card", [
+        p_txt("div", "floppy-stat", stat_line),
+        p_btn("export", "DOWNLOAD PNG", true, "blue", "Save optical floppy PNG", {do: "floppy_download"}),
+        p_btn("floppy", "LOAD FLOPPY", false, "", "Decode PNG/JPG/WebP floppy", {do: "floppy_pick_file"})
       ])
     ])
   ])
-  return ui_modal("floppy-modal", "Optical Floppy", {do: "close_floppy"}, [head, body])
 end
 
-# ---- ROOT ENTRY POINT
+def render_raw_guide(song_d, st, ctx)
+  let g = st.guide
+  if g == none or g.suspended == true
+    return none
+  end
+  let cands = []
+  if type(ctx.guide_cands) == "list"
+    for c in ctx.guide_cands as ci
+      push(cands, p_btn("", str(c.label ?? c.title ?? ("Option " + str(ci + 1))), ci == g.sel, "amber", "Select option", {do: "guide_select_cand", idx: ci}))
+    end
+  end
+  return p_modal("guide-modal", "Compose Guide", {do: "guide_close", keep: true}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "COMPOSE · " + str(g.genre ?? "GENRE")),
+      p_el("div", "raw-cluster", [
+        p_btn("", "ROLL", false, "", "More variations", {do: "guide_more"}),
+        p_btn("", "NEXT", true, "blue", "Next step", {do: "guide_next"}),
+        p_btn("close", "", false, "", "Close", {do: "guide_close", keep: true})
+      ])
+    ]),
+    p_el("div", "raw-drawer-body", [
+      p_field("guide-search", g.search ?? "", "Search 516 genres...", {do: "guide_search"}, none, false, ""),
+      p_el("div", "raw-cluster", cands)
+    ])
+  ])
+end
+
+# ---- 8. DOCKED DRAWER ROUTER & ROOT ENTRY POINT
+def render_raw_drawer(song_d, st, ctx)
+  let d = st.raw_drawer ?? ""
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let bar_kids = [p_btn("back", "MIXER", false, "", "Return to Mixer Console", {do: "raw_close_drawer"}), p_txt("span", "raw-drawer-title", upper(d))]
+  let body = none
+
+  if d == "sound"
+    let t_btns = []
+    for t_i in song_d.tracks as idx
+      let t_nm = t_i.name != "" ? t_i.name : ("T" + str(idx + 1))
+      push(t_btns, p_btn(_raw_mode_icon(t_i.mode), t_nm, idx == ti, "blue", "Select " + t_nm, {do: "raw_open_drawer", drawer: "sound", track: idx}))
+    end
+    push(bar_kids, p_el("div", "raw-cluster", t_btns))
+    body = render_raw_sound(song_d, st, ctx)
+  elif d == "arrange"
+    push(bar_kids, p_el("div", "raw-spacer", []))
+    push(bar_kids, p_btn("score", "STAFF", st.arr_notation != false, "cyan", "Toggle engraved notation in Arrange", {do: "toggle_arr_notation"}))
+    push(bar_kids, p_btn("plus", "SCENE", false, "amber", "Insert 4-bar scene", {do: "add_scene"}))
+    body = render_raw_arrange(song_d, st, ctx)
+  elif d == "repl"
+    body = render_raw_repl(st, ctx)
+  elif d == "browser"
+    body = render_raw_browser(st, ctx)
+  else
+    body = render_raw_mixer(song_d, st, ctx)
+  end
+
+  return p_el("main", "raw-drawer", [
+    p_el("div", "raw-drawer-bar", bar_kids),
+    p_el("div", "raw-drawer-body", [body])
+  ])
+end
+
 def render_home(song_d, st, ctx)
   let drawer = st.raw_drawer ?? ""
   let main_view = (drawer != "") ? render_raw_drawer(song_d, st, ctx) : render_raw_mixer(song_d, st, ctx)
-  main_view.infoSlider = ui_infoslider("", 0, 127, 1, 0, "", none, {col: "#1D5BFF"})
+  main_view.infoSlider = p_slider("", 0, 127, 1, 0, "", none, {col: "#1D5BFF"})
 
   let kids = [render_raw_topbar(song_d, st, ctx), main_view]
-
-  let tp = render_transition_popover(song_d, st, ctx)
-  if tp != none
-    push(kids, tp)
-  end
-  let cp = render_cell_picker(song_d, st)
-  if cp != none
-    push(kids, cp)
-  end
-  let ne = render_note_editor(song_d, st, ctx)
+  let ne = render_raw_editor(song_d, st, ctx)
   if ne != none
     push(kids, ne)
   end
-  let cof = render_cof_modal(song_d, st, ctx)
-  if cof != none
-    push(kids, cof)
-  end
-  let tf_m = render_transforms_modal(song_d, st, ctx)
-  if tf_m != none
-    push(kids, tf_m)
-  end
-  let gm = render_guide_modal(song_d, st, ctx)
-  if gm != none
-    push(kids, gm)
-  end
-  let pm = render_pro_modal(song_d, st, ctx)
-  if pm != none
-    push(kids, pm)
-  end
-  let hs = render_home_spl_modal(st, ctx)
-  if hs != none
-    push(kids, hs)
-  end
-  let cm = render_cpu_modal(song_d, st, ctx)
+  let cm = render_raw_cpu(song_d, st, ctx)
   if cm != none
     push(kids, cm)
   end
-  let pbm = render_patchbay_modal(song_d, st, ctx)
-  if pbm != none
-    push(kids, pbm)
-  end
-  let flm = render_floppy_modal(song_d, st, ctx)
+  let flm = render_raw_floppy(song_d, st, ctx)
   if flm != none
     push(kids, flm)
   end
-  let hub_m = render_hub_modal(song_d, st, ctx)
-  if hub_m != none
-    push(kids, hub_m)
-  end
-  let perf_m = render_perform_modal(song_d, st, ctx)
-  if perf_m != none
-    push(kids, perf_m)
-  end
-  let wb_m = render_workbench_modal(song_d, st, ctx)
-  if wb_m != none
-    push(kids, wb_m)
+  let gm = render_raw_guide(song_d, st, ctx)
+  if gm != none
+    push(kids, gm)
   end
   return {t: "frag", ch: kids}
 end

@@ -693,7 +693,7 @@ button, input, textarea, select {
   z-index: 8000;
 }
 
-.ds-modal, .ne-modal, .cof-modal, .tf-modal, .cpu-modal, .floppy-modal, .hub-modal, .wb-modal, .pb-modal {
+.ds-modal, .raw-modal, .ne-modal, .cof-modal, .tf-modal, .cpu-modal, .floppy-modal, .hub-modal, .wb-modal, .pb-modal {
   position: fixed;
   inset: 28px;
   z-index: 8100;
@@ -1709,6 +1709,130 @@ button, input, textarea, select {
 
 .lane-row.silenced .track-cell {
   opacity: 0.45;
+}
+
+/* Pure 7-primitive Sound Lab, Cards, Badges, REPL & Editor Layers */
+.raw-sound-grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.raw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surf);
+  border: var(--b3);
+}
+
+.raw-card-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+  border-bottom: var(--b2);
+  padding-bottom: 4px;
+}
+
+.raw-note-txt {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--mut);
+}
+
+.raw-lyr-box {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.raw-lfo-wrap {
+  padding: 2px;
+  background: var(--surf);
+}
+
+.raw-lfo-cvs {
+  display: block;
+  width: 100%;
+  height: 44px;
+}
+
+.raw-repl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.raw-repl-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.raw-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  background: var(--ink);
+  color: var(--surf);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.raw-search-inp {
+  width: 240px;
+}
+
+.ne-notes-layer {
+  position: absolute;
+  left: 68px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.ne-row.drum .ne-notes-layer {
+  left: 248px;
+}
+
+.ne-notes-layer .ne-note {
+  pointer-events: auto;
+}
+
+.ne-subs-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ne-subs-layer .ne-sub-box {
+  pointer-events: auto;
+}
+
+.ne-staff-wrap {
+  padding: 12px;
+  background: var(--surf);
+  border: var(--b2);
+  overflow-x: auto;
+}
+
+.raw-clip-roll-svg {
+  display: block;
+  width: 100%;
+  height: 78px;
+}
+
+.wb-repl-line {
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+}
+
+.wb-repl-line.err {
+  color: var(--red);
+  font-weight: 800;
 }
 
 /* Generic hide helper for legacy decorative noise */

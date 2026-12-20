@@ -234,12 +234,7 @@ function saveCustomGenres(list) {
 // ============================================================================
 // UNIFIED STUDIO WORKBENCH RUNTIME (REPL, System Browser, Macros, Paint/DVE, Driver, Play Labs)
 // ============================================================================
-const WB_UI_LIBS = [
-  'ui-studio', 'ui-kit', 'ui-prim', 'ui-viz', 'ui-voice', 'ui-transforms', 'ui-ops', 'ui-lanes',
-  'ui-video', 'ui-patchbay', 'ui-hub', 'ui-workbench', 'ui-score', 'ui-learn',
-  'ui-arrange', 'ui-sound', 'ui-mix', 'ui-editors', 'ui-cof-wheel', 'ui-cof',
-  'ui-guide', 'ui-pro', 'ui-home',
-];
+const WB_UI_LIBS = ['ui-prim', 'ui-home'];
 const WB_MUSIC_LIBS = [
   'intervals', 'pitch', 'theory-tables', 'theory', 'motif-scale', 'motif-time',
   'motif-pitch', 'motif-ops', 'transform-lanes', 'step-compose', 'pro-compose',
@@ -3584,10 +3579,19 @@ function buildSongSnapshot(s) {
           p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 4) : [50, 50, 50, 50],
         })),
         follow: tr.follow || 'DEGREE',
+        lyric: tr.lyric || '',
         patch_name: (tr.patch && tr.patch.name) || '',
         patch: tr.patch ? {
           cutoff: tr.patch.cutoff != null ? tr.patch.cutoff : 100,
           res: tr.patch.res != null ? tr.patch.res : 20,
+          drive: tr.patch.drive != null ? tr.patch.drive : 0,
+          grit: tr.patch.grit != null ? tr.patch.grit : 0,
+          env: (tr.patch.env && typeof tr.patch.env === 'object') ? {
+            a: tr.patch.env.a != null ? tr.patch.env.a : 10,
+            d: tr.patch.env.d != null ? tr.patch.env.d : 220,
+            s: tr.patch.env.s != null ? tr.patch.env.s : 80,
+            r: tr.patch.env.r != null ? tr.patch.env.r : 240,
+          } : { a: 10, d: 220, s: 80, r: 240 },
           mod: Array.isArray(tr.patch.mod)
             ? tr.patch.mod.filter(r => r && r.amt && r.dst && r.dst !== 'OFF').map(r => ({ src: r.src || 0, dst: r.dst, amt: r.amt }))
             : [],
