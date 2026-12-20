@@ -1,0 +1,187 @@
+// A track has one pair of hands, one breath and one wind chest. Event-time
+// integration keeps the result independent of render order and callback size.
+#pragma once
+#include "Maths.h"
+#include "GestureFit.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+
+namespace s88 {
+// Normalized onset measurement. Fade the correction back to the native
+// sustain, without extrapolating an isolated attack over a long phrase.
+inline float onsetProfile(int family,float velocity,float seconds) {
+    const float ms=1000*seconds;
+    if(ms>=450) return 1;
+    const auto& row=gestureFit[family];
+    const float mix=std::clamp((velocity-.32f)*2,0.f,1.f);
+    auto at=[&](int i){return row[0][i]+mix*(row[1][i]-row[0][i]);};
+    int i=0;
+    while(i<7 && ms>gestureMs[i+1]) ++i;
+    const float end=i==7?450:gestureMs[i+1];
+    return at(i)+((i==7?1.f:at(i+1))-at(i))*(ms-gestureMs[i])/(end-gestureMs[i]);
+}
+
+// A fretted hand has four fingers. The index can barre several courses,
+// provided there is no open or lower fret inside the barre.
+struct Grip {
+    int fret[6]={-1,-1,-1,-1,-1,-1};
+    bool reaches(int string,int next) const {
+        int lo=128, hi=0, fingers=0, a=6,b=-1;
+        for(int s=0;s<6;++s){
+            const int f=s==string?next:fret[s];
+            if(f<=0)continue;
+            if(f<lo){lo=f;a=b=s;}
+            else if(f==lo)b=s;
+            hi=std::max(hi,f);
+            ++fingers;
+        }
+        if(hi-lo>(lo>=7?5:4))return false;
+        int saved=0;
+        for(int s=a;s<=b;++s){
+            const int f=s==string?next:fret[s];
+            if(f>=0 && f<lo)return fingers<=4;
+            if(s>a && f==lo)++saved;
+        }
+        return fingers-saved<=4;
+    }
+};
+struct Gesture {
+    int hand=-1, finger=-1;
+    float phrase=0, reach=0;
+    float bowPath(float time) const {return travel+time*speed;}
+    float bowPosition(float time) const {
+        const float x=bowPath(time);
+        const float pos=(int(x)%2)?1-(x-int(x)):x-int(x);
+        return stroke>0?pos:1-pos;
+    }
+    uint64_t start = 0;
+    int slot = -1, previous = -1;
+    float connection = 0, stroke = 1, travel = 0, touch = 0, neck = -1, speed = 0;
+};
+struct Performer {
+    struct Hand {
+        uint64_t when=0;
+        int last=-1;
+        float center=0;
+    } hands[2];
+    struct Key {int key=-1,hand=-1,finger=-1;} down[32];
+    float intensity=0, pace=0, accent=0;
+    // Causal two-hand assignment. Held fingers cannot cross. A negative
+    // finger marks an unplayable extension, keeping the requested note.
+    void keyboard(Gesture& g,int key,uint64_t now,double sr) {
+        float best=1e6f;
+        for(int h=0;h<2;++h){
+            const Hand& hand=hands[h];
+            const bool active=hand.last>=0 && now-hand.when<1.2*sr;
+            const float center=active?hand.center:(h?67.f:49.f);
+            int lo=key,hi=key,count=0;
+            for(auto& k:down)if(k.hand==h && k.finger>=0){
+                lo=std::min(lo,k.key);hi=std::max(hi,k.key);
+                ++count;
+            }
+            const bool outside=count>=5 || hi-lo>12;
+            float cost=std::abs(key-center)+.25f*(hi-lo)+(outside?1000.f:0.f);
+            if(active)cost+=.18f*std::abs(hand.last-key);
+            if(cost>=best)continue;
+            best=cost;g.hand=h;g.finger=outside?-1:2;
+            g.previous=active?hand.last:-1;
+            g.connection=active?std::max(0.f,1-float((now-hand.when)/sr)/.65f):0;
+            g.reach=std::min(1.f,float(hi-lo)/12);
+        }
+        auto& hand=hands[g.hand];
+        down[g.slot]={key,g.hand,g.finger};
+        if(g.finger<0)return;
+        // Re-evaluate the grip when a finger lands. Never retrigger the
+        // hammers already struck. Reserve fingers for the remaining keys.
+        int order[5],n=0;
+        for(int i=0;i<32;++i)if(down[i].hand==g.hand && down[i].finger>=0){
+            int j=n++;
+            while(j && down[order[j-1]].key>down[i].key){order[j]=order[j-1];--j;}
+            order[j]=i;
+        }
+        const int low=down[order[0]].key, high=down[order[n-1]].key;
+        if(n>1)hand.center=.5f*(low+high);
+        else if(hand.last<0 || now-hand.when>=sr*1.2)hand.center=key;
+        else hand.center=std::clamp(hand.center,float(key-5),float(key+5));
+        int next=0;
+        for(int i=0;i<n;++i){
+            auto& k=down[order[i]];
+            const int finger=std::clamp(int(2.5f+(k.key-hand.center)/2.6f),next,5-n+i);
+            next=finger+1;
+            k.finger=g.hand?finger:4-finger;
+        }
+        g.finger=down[g.slot].finger;
+        hand.last=key;hand.when=now;
+    }
+    int sound = -1, last = -1;
+    uint64_t changed = 0, attack = 0;
+    unsigned held = 0, count = 0;
+    float spent = 0, drop = 0, effort = 0, stroke = 1, travel = 0;
+    float speed() const { return .29f+.22f*effort; }
+
+    float seconds(uint64_t now, double sr) const {
+        return now > changed ? float((now-changed)/sr) : 0.f;
+    }
+    float air(float dt) const {
+        return held ? std::min(1.f,spent+dt*(.07f+.09f*effort)) : std::max(0.f,spent-1.8f*dt);
+    }
+    float chest(float dt) const {
+        unsigned keys = 0;
+        for (unsigned m=held;m;m &= m-1) ++keys;
+        const float target = .018f*std::min(keys,6u);
+        const float x = dt / (held ? .065f : .13f);
+        return target+(drop-target)/(1+x*(1+.5f*x));
+    }
+    void advance(uint64_t now,double sr) {
+        const float dt=seconds(now,sr);
+        spent=air(dt); drop=chest(dt);
+        if (held) travel+=dt*speed();
+        changed=now;
+    }
+    Gesture press(uint64_t now,double sr,int pg,int slot,int key,float vel,bool slur,bool piano=false) {
+        if (pg!=sound || now<changed) { *this={}; sound=pg; }
+        const float gap=held ? 0.f : seconds(now,sr);
+        advance(now,sr);
+        const bool fresh=last<0 || gap>.55f;
+        const bool chord=!fresh && !slur && now-attack<.03*sr;
+        if (fresh) { stroke=1; travel=0; count=0; }
+        else if (!chord && !slur) {
+            if (int(travel)%2==0) stroke=-stroke;
+            travel=0;
+        }
+        Gesture g;
+        g.start=now; g.slot=slot; g.stroke=stroke; g.travel=travel;
+        if (!fresh && !chord) {
+            g.previous=last;
+            g.connection=std::max(0.f,1-gap/.36f);
+        }
+        // A small, repeatable change of touch. No jitter in MIDI or event times.
+        if (!chord) ++count;
+        const uint32_t h=(count*2654435761u+unsigned(key)*2246822519u);
+        g.touch=float(h>>24)/127.5f-1;
+        if (!chord) {
+            if(fresh){intensity=vel;pace=0;}
+            const float rate=std::max(0.f,1-float((now-attack)/sr)/.5f);
+            // Follow accents and changes in pace without changing event times.
+            accent=fresh?0.f:std::clamp(1.6f*(vel-intensity)+.35f*(rate-pace),-1.f,1.f);
+            intensity+=.26f*(vel-intensity);
+            pace+=.3f*(rate-pace);
+            attack=now; effort=vel;
+        }
+        g.phrase=accent;
+        down[slot]={};
+        if(piano)keyboard(g,key,now,sr);
+        g.speed=speed();
+        last=key;
+        held|=1u<<slot;
+        return g;
+    }
+    void lift(uint64_t now,double sr,int pg,int slot) {
+        if (slot<0 || pg!=sound || !(held&(1u<<slot))) return;
+        advance(now,sr);
+        down[slot]={};
+        held &= ~(1u<<slot);
+    }
+};
+}

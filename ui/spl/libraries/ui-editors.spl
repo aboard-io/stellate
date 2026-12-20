@@ -524,6 +524,7 @@ def render_note_editor(song_d, st, ctx)
     push(grid_rows, {
       t: "div",
       c: bcls,
+      a: {"data-start-row": str(r_top), "data-row-count": str(r_bot - r_top + 1)},
       s: {left: str(bx) + "px", top: str(by) + "px", width: str(bw) + "px", height: str(bh) + "px"},
       ch: [
         {

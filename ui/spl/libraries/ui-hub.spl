@@ -274,15 +274,33 @@ def _hub_genres_tab(st, ctx)
     {v: "AMBIENT", label: "Ambient / Film"},
     {v: "WORLD", label: "Folk / Global"}
   ]
+  let base_opts = [{v: "", label: "Use family style"}]
+  for item in ctx.genre_options
+    push(base_opts, {v: item.name, label: item.label, cat: item.cat, sub: item.sub})
+  end
+  let cast_opts = [{v: "genre", label: "Style instruments"}, {v: "current", label: "Current instruments"}]
+  if st.hub_genre_cast == "saved"
+    push(cast_opts, {v: "saved", label: "Saved instruments"})
+  end
   let builder = ds_module("hub-genre-builder", "amber", "CREATE CUSTOM GENRE", {led: true, led_on: true, tag: "GENRE LAB", tone: "amber"}, [
     ui_el("div", "hub-form-row", [
       {t: "input", c: "ds-search", a: {type: "text", placeholder: "Genre name (e.g. Midnight Acid Dub)…", "aria-label": "Custom genre name"}, v: g_name, on: {input: {do: "hub_genre_input", field: "name"}}},
       ui_sel("sig-sel", fam_opts, g_fam, {title: "Genre family"}, {do: "hub_genre_input", field: "fam"}),
+      ui_sel("sig-sel genre-base", base_opts, st.hub_genre_base, {title: "Base style"}, {do: "hub_genre_input", field: "base"}),
       ui_sel("sig-sel", sc_opts, g_scale, {title: "Default scale"}, {do: "hub_genre_input", field: "scale"}),
-      ui_infoslider("BPM", 55, 200, 1, g_bpm, str(g_bpm), {do: "hub_genre_bpm", quiet: true}, {col: "#ffba33", def: 124, cls: "compact hub-bpm-isl"}),
-      ui_btn_a("btn sm primary", "+ Save Genre", {title: "Save custom genre into your local Composer library"}, {do: "hub_save_custom_genre"})
+      ui_sel("sig-sel genre-cast", cast_opts, st.hub_genre_cast, {title: "Instruments for Energy"}, {do: "hub_genre_input", field: "cast"})
     ]),
-    ui_txt("div", "hub-subnote", "Saves your current track instruments, tempo, and scale as a reusable genre template stored locally in your browser.")
+    ui_el("div", "genre-energy-controls", [
+      ui_infoslider("Tempo", 55, 200, 1, g_bpm, str(g_bpm), {do: "hub_genre_control", field: "bpm"}, {col: "#40a6ad", def: 124, unit: " BPM"}),
+      ui_infoslider("Keys enter", 0, 100, 1, st.hub_genre_keys, str(st.hub_genre_keys), {do: "hub_genre_control", field: "keys"}, {col: "#e9af43", def: 45, unit: "%"}),
+      ui_infoslider("Drums enter", 0, 100, 1, st.hub_genre_drums, str(st.hub_genre_drums), {do: "hub_genre_control", field: "drums"}, {col: "#dc784c", def: 65, unit: "%"}),
+      ui_infoslider("Transitions", 0, 100, 1, st.hub_genre_transitions, str(st.hub_genre_transitions), {do: "hub_genre_control", field: "transitions"}, {col: "#9984dc", def: 50, unit: "%"})
+    ]),
+    ui_txt("div", "hub-subnote", "Set the energy where keys and drums join. Lower values bring them in sooner. Set transitions to zero to skip builds and echoes. Energy keeps the score’s scale."),
+    ui_el("div", "hub-form-row", [
+      ui_btn("btn sm", "Save genre", {do: "hub_save_custom_genre"}),
+      ui_btn("btn sm primary", "Save & draw energy", {do: "hub_save_custom_genre", energy: true})
+    ])
   ])
   let rows = []
   for cg in custom as ci
@@ -291,7 +309,9 @@ def _hub_genres_tab(st, ctx)
       str(cg.bpm) + " BPM · " + str(cg.scale) + " · " + str(cg.family),
       ds_badge("CUSTOM", "amber"),
       [
-        ui_btn_a("btn xs primary", "Compose", {title: "Open Composer seeded with this genre"}, {do: "hub_use_custom_genre", idx: ci}),
+        ui_btn("btn xs", "Edit", {do: "hub_edit_genre", idx: ci}),
+        ui_btn("btn xs primary", "Energy", {do: "hub_energy_genre", idx: ci}),
+        ui_btn_a("btn xs", "Apply", {title: "Apply tempo and scale to this project"}, {do: "hub_use_custom_genre", idx: ci}),
         ui_btn_a("btn xs danger", "×", {title: "Delete custom genre"}, {do: "hub_del_custom_genre", idx: ci})
       ],
       false,
@@ -391,7 +411,9 @@ def render_hub_modal(song_d, st, ctx)
   ])
 
   let body_kids = []
-  if ctx.lib_index == none
+  if cur_tab == "genres"
+    body_kids = _hub_genres_tab(st, ctx)
+  elif ctx.lib_index == none
     push(body_kids, ds_empty("Loading unified library…", "Indexing built-in songs, effects, samples, studios, and manual chapters.", none))
   elif cur_tab == "songs"
     body_kids = _hub_songs_tab(idx, q, st)
@@ -403,8 +425,6 @@ def render_hub_modal(song_d, st, ctx)
     body_kids = _hub_aging_tab(song_d, idx, q, st)
   elif cur_tab == "studios"
     body_kids = _hub_studios_tab(idx, q, st)
-  elif cur_tab == "genres"
-    body_kids = _hub_genres_tab(st, ctx)
   else
     body_kids = _hub_guide_tab(idx, q, st)
   end

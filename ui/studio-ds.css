@@ -1,19 +1,33 @@
-/* ============================================================================
-   STELLATE 88 — STUDIO HARDWARE DESIGN SYSTEM (ui/studio-ds.css)
-   Brushed dark anodized aluminum, recessed glass OLED displays, machined keycaps,
-   hairline module rails, and luminous status LEDs with anodized bezels, recessed OLEDs, and machined hardware controls.
-   Active by default via <body class="studio">. Switch to 1989 Pixel anytime
-   via the Studio / 1989 Pixel toggle in the bottom bar.
-   ============================================================================ */
-
+/* Studio component tokens. Shared by SPL controls and DOM instruments. */
+:root {
+  --ds-canvas:#10151e;
+  --ds-surface:#19222e;
+  --ds-control:#202b38;
+  --ds-control-hover:#293849;
+  --ds-stroke:#394757;
+  --ds-edge:#303b49;
+  --ds-well:#101720;
+  --ds-ink:#eff5fb;
+  --ds-secondary:#a4b1c1;
+  --ds-action:#6cdac1;
+  --ds-radius:6px;
+  --ds-gap:6px;
+  --ds-height:32px;
+  --ds-small:26px;
+  --ds-tiny:22px;
+  --ds-type:system-ui,-apple-system,sans-serif;
+}
+.ds-icon {width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ds-action {display:inline-flex;align-items:center;justify-content:center;gap:var(--ds-gap);white-space:nowrap}
+.ds-hint {font:12px var(--ds-type);color:var(--ds-secondary)}
 body.studio {
   /* ---- Core Surface Tokens ---- */
-  --ds-bed: #080b11;
-  --ds-panel: #11151e;
+  --ds-bed: var(--ds-canvas);
+  --ds-panel: var(--ds-surface);
   --ds-panel-hi: #181f2c;
-  --ds-panel-2: #1c2434;
-  --ds-panel-3: #252f44;
-  --ds-oled: #040810;
+  --ds-panel-2: var(--ds-control);
+  --ds-panel-3: var(--ds-control-hover);
+  --ds-oled: var(--ds-well);
   --ds-oled-2: #070d18;
 
   /* ---- Machined Hairline Borders ---- */
@@ -24,8 +38,8 @@ body.studio {
   /* ---- Typography & Ink ---- */
   --ds-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
   --ds-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --ds-txt: #edf2fb;
-  --ds-txt-mid: #a6b4cc;
+  --ds-txt: var(--ds-ink);
+  --ds-txt-mid: var(--ds-secondary);
   --ds-txt-dim: #6b7a96;
 
   /* ---- Signature Hardware Accents ---- */
@@ -40,7 +54,7 @@ body.studio {
 
   /* ---- Radii & Elevation ---- */
   --ds-r-xs: 3px;
-  --ds-r-sm: 5px;
+  --ds-r-sm: var(--ds-radius);
   --ds-r-md: 7px;
   --ds-r-lg: 10px;
   --ds-shadow-mod: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px rgba(0, 0, 0, 0.42);
@@ -77,7 +91,7 @@ body.studio ::-webkit-scrollbar {
   height: 9px;
 }
 body.studio ::-webkit-scrollbar-track {
-  background: #070a10;
+  background:var(--ds-canvas);
 }
 body.studio ::-webkit-scrollbar-thumb {
   background: #273248;
@@ -225,62 +239,24 @@ body.studio .ds-cluster {
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
-/* Machined Anodized Button Keycaps */
+/* Shared actions. Color carries selection, playback or destructive intent. */
 body.studio .ds-btn {
-  background: linear-gradient(180deg, #252f42 0%, #19202e 100%);
-  color: var(--ds-txt);
-  border: 1px solid rgba(154, 180, 218, 0.24);
-  border-radius: var(--ds-r-sm);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.4);
-  font-weight: 600;
-  transition: background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease, transform 0.06s ease;
+  background:var(--ds-control);color:var(--ds-txt);border:1px solid var(--ds-stroke);
+  border-radius:var(--ds-radius);box-shadow:none;font:600 12px/1.2 var(--ds-type);
+  transition:background .1s,border-color .1s;
 }
-body.studio .ds-btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #2f3b54 0%, #212a3c 100%);
-  border-color: rgba(154, 180, 218, 0.45);
+body.studio .ds-btn.xs {font-size:11px}
+body.studio .ds-btn:hover:not(:disabled) {background:var(--ds-control-hover);border-color:var(--ds-secondary)}
+body.studio .ds-btn.primary,body.studio .ds-btn.playing {
+  color:#092b27;background:var(--ds-action);border-color:transparent;font-weight:700;
 }
-body.studio .ds-btn:active:not(:disabled) {
-  transform: translateY(0.5px);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
-}
-body.studio .ds-btn.primary {
-  background: linear-gradient(180deg, #4ce0ff 0%, #1aa6d4 100%);
-  color: #03121a;
-  border-color: #7ee8ff;
-  font-weight: 800;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 10px rgba(56, 217, 255, 0.25);
-}
-body.studio .ds-btn.playing {
-  background: linear-gradient(180deg, #52f0ad 0%, #1eb878 100%);
-  color: #04170f;
-  border-color: #9bf7cd;
-  font-weight: 800;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 0 12px rgba(52, 211, 153, 0.35);
-}
-body.studio .ds-btn.accent-outline {
-  background: linear-gradient(180deg, rgba(255, 186, 51, 0.22) 0%, rgba(196, 120, 12, 0.16) 100%);
-  border-color: rgba(255, 186, 51, 0.58);
-  color: #ffd782;
-  font-weight: 700;
-}
-body.studio .ds-btn.pro-outline {
-  background: linear-gradient(180deg, rgba(167, 139, 250, 0.22) 0%, rgba(109, 76, 214, 0.16) 100%);
-  border-color: rgba(167, 139, 250, 0.58);
-  color: #dcd0ff;
-  font-weight: 700;
-}
-body.studio .ds-btn.danger {
-  background: linear-gradient(180deg, rgba(251, 113, 133, 0.16) 0%, rgba(145, 34, 58, 0.18) 100%);
-  border-color: rgba(251, 113, 133, 0.45);
-  color: #ff9eb0;
-}
-body.studio .ds-btn.active,
-body.studio .ds-btn.state-toggle.active {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ds-cyan) 32%, #1e283b) 0%, #152236 100%);
-  border-color: var(--ds-cyan);
-  color: #e6fbff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 8px rgba(56, 217, 255, 0.24);
-}
+body.studio .ds-btn.primary:hover:not(:disabled),body.studio .ds-btn.playing:hover:not(:disabled) {background:color-mix(in srgb,var(--ds-action),white 20%)}
+body.studio .ds-btn.playing {--ds-action:var(--ds-amber)}
+body.studio .ds-btn.danger {color:#ffa5ae}
+body.studio .ds-btn.danger:hover:not(:disabled) {border-color:var(--ds-coral)}
+body.studio .ds-btn:disabled {opacity:.45;cursor:default}
+body.studio :is(.ds-btn,.ds-select,.ds-isl):focus-visible {outline:2px solid var(--ds-action);outline-offset:-2px}
+body.studio .ds-btn.active {color:var(--ds-action);border-color:currentColor;background:color-mix(in srgb,var(--ds-action) 12%,var(--ds-well))}
 
 /* Precision Anodized Infoslider */
 body.studio .isl.ds-isl {
@@ -367,23 +343,31 @@ body.studio .ds-modal-foot {
    2. WHOLE-SYSTEM STUDIO SURFACE POLISH (TOP, HEADERS, TIMELINE, RACKS, KEYS)
    ============================================================================ */
 
-/* Top Command Strip */
-body.studio .topbar {
-  background: linear-gradient(180deg, #1b2230 0%, #121721 100%);
-  border-bottom: 1px solid rgba(154, 180, 218, 0.18);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  padding: 7px 12px;
+/* Command groups, with the same view switch at both densities. */
+body.studio .ds-toolbar {
+  background:var(--ds-surface);border-bottom:1px solid var(--ds-edge);box-shadow:none;
+  padding:var(--ds-gap) 12px;gap:var(--ds-gap);
 }
-body.studio .topbar-scale-notes {
-  color: var(--ds-amber);
-  background: rgba(255, 186, 51, 0.12);
-  border-color: rgba(255, 186, 51, 0.35);
+body.studio .ds-toolbar > .ds-btn {height:var(--ds-height);padding-inline:10px;flex:none}
+body.studio .ds-toolbar > .ds-btn.sm {height:var(--ds-small)}
+body.studio .ds-views {background:var(--ds-well);box-shadow:none;padding:2px;gap:2px;flex-shrink:0}
+body.studio .ds-views > .ds-seg-btn {
+  font:650 12px var(--ds-type);height:var(--ds-small);letter-spacing:.025em;
+  color:var(--ds-secondary);background:transparent;border:1px solid transparent;box-shadow:none;
 }
-body.studio .nav-tabs.ds-seg .nav-tab-btn.active.mode-arr { border-color: #60a5fa; color: #dbeafe; --ds-accent: #60a5fa; }
-body.studio .nav-tabs.ds-seg .nav-tab-btn.active.mode-lne { border-color: #34d399; color: #d1fae5; --ds-accent: #34d399; }
-body.studio .nav-tabs.ds-seg .nav-tab-btn.active.mode-ops { border-color: #a78bfa; color: #ede9fe; --ds-accent: #a78bfa; }
-body.studio .nav-tabs.ds-seg .nav-tab-btn.active.mode-snd { border-color: #ffba33; color: #fef3c7; --ds-accent: #ffba33; }
-body.studio .nav-tabs.ds-seg .nav-tab-btn.active.mode-mix { border-color: #38d9ff; color: #e0f7ff; --ds-accent: #38d9ff; }
+body.studio .ds-dense > .ds-seg-btn {height:20px;font-size:10px;padding:0}
+body.studio .ds-views > .ds-seg-btn.active {
+  background:color-mix(in srgb,var(--ds-action) 14%,var(--ds-well));
+  color:var(--ds-action);border-color:color-mix(in srgb,var(--ds-action) 50%,transparent);box-shadow:none
+}
+body.studio .ds-lane-header {display:flex;align-items:center;gap:var(--ds-gap);background:var(--ds-well)}
+body.studio .ds-lane-header .ds-action {height:var(--ds-small);flex:none}
+body.studio .ds-lane-header > :nth-child(2) {flex:1;min-width:0}
+@media(max-width:820px){
+  body.studio .ds-toolbar {flex-wrap:nowrap;overflow:auto;padding-inline:6px;scrollbar-width:thin}
+  body.studio .ds-toolbar > * {flex-shrink:0}
+  body.studio .ds-toolbar .ds-seg-btn {min-width:40px;padding-inline:6px}
+}
 
 /* Arrange Timeline Bed & Ruler */
 body.studio .arrange-wrap {
@@ -405,58 +389,38 @@ body.studio .lane-head {
   border-right: 1px solid rgba(154, 180, 218, 0.18);
   color: var(--ds-txt-mid);
 }
-body.studio .lane-head.track-head {
-  background: linear-gradient(180deg, #171e2b 0%, #101520 100%);
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.03), 3px 0 12px rgba(0, 0, 0, 0.35);
+/* Track headers fit the same four rows in every view. */
+body.studio .ds-track.track-head {
+  background:var(--ds-surface);padding:5px 8px;gap:7px;box-shadow:none;
 }
-body.studio .lane-head.track-head.kbd-target {
-  background: linear-gradient(180deg, #1c2638 0%, #131a28 100%);
-  box-shadow: inset 0 0 0 1px rgba(56, 217, 255, 0.35), 3px 0 14px rgba(0, 0, 0, 0.45);
+body.studio .ds-track.kbd-target {
+  background:color-mix(in srgb,var(--ds-track) 9%,var(--ds-surface));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ds-track) 48%,transparent);
 }
-body.studio .track-name-btn {
-  color: #f4f7fc;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+body.studio .ds-track .track-head-inner {gap:4px}
+body.studio .ds-track .track-name-btn {
+  background:transparent;border:0;font:700 13px var(--ds-type);text-shadow:none;
+  margin:0;padding:2px;letter-spacing:.01em;min-width:0;
 }
-body.studio .track-vu-bar.ds-oled {
-  padding: 1px;
-  border-radius: 3px;
-}
-body.studio .th-lfo-strip.ds-oled {
-  padding: 2px;
-  gap: 2px;
-}
-body.studio .ms-btn.mute {
-  background: linear-gradient(180deg, #222938 0%, #171c27 100%);
-  border: 1px solid rgba(154, 180, 218, 0.22);
-  color: var(--ds-txt-mid);
-}
-body.studio .ms-btn.mute.on {
-  background: linear-gradient(180deg, #fb7185 0%, #be2e4c 100%);
-  border-color: #fda4af;
-  color: #fff;
-  box-shadow: 0 0 8px rgba(251, 113, 133, 0.45);
-}
-body.studio .ms-btn.solo {
-  background: linear-gradient(180deg, #222938 0%, #171c27 100%);
-  border: 1px solid rgba(154, 180, 218, 0.22);
-  color: var(--ds-txt-mid);
-}
-body.studio .ms-btn.solo.on {
-  background: linear-gradient(180deg, #ffba33 0%, #b8740a 100%);
-  border-color: #fde68a;
-  color: #1c1000;
-  box-shadow: 0 0 8px rgba(255, 186, 51, 0.45);
-}
+body.studio .ds-track.kbd-target .track-name-btn {color:var(--ds-track)}
+body.studio .ds-track .track-vu-bar {height:4px;flex:none;border:0;padding:0;box-shadow:none}
+body.studio .ds-track .th-lfo-strip {padding:0;margin:0;gap:4px;border:0;background:transparent;box-shadow:none}
+body.studio .ds-track .th-lfo-tile {height:20px}
+body.studio .ds-track .ms-btn {font:650 10px var(--ds-type);padding:0;height:var(--ds-tiny);border-radius:4px}
+body.studio .ds-track .ms-btn.on {background:var(--ds-amber);border-color:transparent;color:#111923}
+body.studio .ds-track .mute.on {background:var(--ds-coral)}
+body.studio .is-compact .ds-track .th-lfo-strip {display:none}
+body.studio .is-compact .ds-track .track-head-inner {gap:2px}
+body.studio .is-compact .ds-track {padding-block:2px}
 
 /* Flush Sound & Mix Racks share the machined .ds-mod grammar */
 body.studio .lane-body-sig {
-  background: #070a10;
+  background:var(--ds-canvas);
 }
 body.studio .sig-block.ds-mod {
-  border-radius: 0;
-  min-height: 224px;
+  border-radius:var(--ds-radius);
+  background:var(--ds-surface);border:1px solid var(--ds-stroke);box-shadow:none;
+  min-height:224px;
 }
 body.studio .sig-block.sig-n9-rack { --ds-accent: var(--ds-amber); }
 body.studio .sig-block.sig-n9-voice { --ds-accent: var(--ds-cyan); }
@@ -466,13 +430,8 @@ body.studio .sig-block.sig-flt-pro { --ds-accent: var(--ds-emerald); }
 body.studio .sig-block.sig-env-pro { --ds-accent: var(--ds-amber); }
 body.studio .sig-block.sig-mod-pro { --ds-accent: var(--ds-cyan); }
 body.studio .sig-block.sig-ops { --ds-accent: var(--ds-sapphire); }
-body.studio .sig-head .sig-title {
-  font-family: var(--ds-mono);
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.09em;
-  color: var(--ds-txt-mid);
-}
+body.studio .ds-mod .ds-mod-rail {background:var(--ds-surface);box-shadow:none;border-bottom:1px solid var(--ds-edge)}
+body.studio .ds-mod-rail .sig-title {font:650 11px var(--ds-type);letter-spacing:.025em;color:var(--ds-txt)}
 body.studio .row-submix,
 body.studio .row-submix-chips {
   border-top: 2px solid #233044;
@@ -1826,3 +1785,99 @@ body.studio .cof-side.ds-mod .cof-scales.ds-cluster {
   border-radius: var(--ds-r-xs);
 }
 .wb-staff-empty { color: #555; font-family: var(--ds-mono); font-size: 12px; padding: 24px; text-align: center; }
+
+/* Frame map, interpolated trace and depth control */
+.ds-wavecube {contain:size;display:flex;flex-direction:column;flex:1;position:relative;min-height:104px;min-width:0;background:var(--ds-well);border:1px solid var(--ds-stroke);border-radius:var(--ds-radius);overflow:hidden}
+.ds-wavecube canvas {display:block;contain:size;min-height:0;flex:1;height:0;width:100%;cursor:crosshair;touch-action:none}
+.ds-wavecube canvas:focus-visible {outline:2px solid var(--ink,var(--ds-action));outline-offset:-2px}
+.isl {touch-action:none}
+.ds-wavecube .isl {flex:none;width:auto;margin:3px 6px 6px}
+.ds-wavecube output {position:absolute;right:5px;top:5px;pointer-events:none;background:var(--ds-control);color:var(--ds-ink);padding:3px 6px;font:600 11px var(--ds-type)}
+.ds-wavecube output:empty {display:none}
+
+.ds-choice-row {display:flex;gap:var(--ds-gap);min-width:0}
+.ds-choice-row select:first-child {flex:1}
+.ds-choice-row select:last-child {max-width:34%}
+
+/* An instrument is described by the same three stages in every family. */
+.ds-model-path {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ds-model-path > div {display:grid;gap:4px;align-content:start;padding:9px;border-radius:var(--ds-radius);background:var(--ds-well)}
+.ds-model-path strong {font:600 13px var(--ds-type);color:var(--ds-ink)}
+.ds-model-path > div:first-child strong {color:var(--ds-action)}
+.ds-parameters {flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;align-items:center}
+.ds-parameters label {white-space:nowrap}
+@media(max-width:820px){
+ .ds-parameters {gap:4px 10px}
+ .ds-model-path > div {padding:6px}
+ .ds-model-path strong {font-size:11px}
+}
+
+.ds-material {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:1}
+.ds-material > div {display:grid;gap:8px;align-items:center}
+.ds-material strong {font:600 13px var(--ds-type);color:var(--ink)}
+.ds-material .isl {min-width:0;width:100%;height:28px}
+body.studio .ds-material .isl.ds-isl .isl-txt {font-size:11px}
+@media(max-width:650px) {
+  .ds-material {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.ds-wavecube output.ds-position {top:auto;bottom:36px;right:50%;transform:translateX(50%);white-space:nowrap}
+
+.n9-editor dialog.ds-fit {
+  background:var(--ds-surface);color:var(--ds-ink);border:1px solid var(--ds-stroke);
+  padding:18px;width:min(580px,94vw);height:min(470px,90dvh);border-radius:12px;
+  box-sizing:border-box;font:14px/1.5 var(--ds-type);
+}
+.ds-fit[open] {display:flex;flex-direction:column;gap:12px}
+.ds-fit::backdrop {background:#070a10bc}
+.ds-fit header,.ds-fit footer {display:flex;gap:8px;justify-content:space-between;align-items:center}
+.ds-fit h3 {margin:0}
+.ds-fit-stage {min-height:0;overflow:auto;flex:1}
+.ds-fit-stage progress {width:100%;accent-color:var(--ds-action)}
+.ds-fit-status,.ds-fit-stage p {color:var(--ds-secondary);margin:5px 0 12px}
+.ds-fit-row {display:grid;grid-template-columns:minmax(0,1fr) 80px 94px 90px;align-items:center;gap:9px;padding:6px 0}
+.ds-fit-row strong {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.ds-fit-row .isl {width:100%;height:28px}
+.ds-fit-name {padding:4px 8px;margin:3px 0;background:var(--ds-well);border-radius:4px}
+.n9-editor .ds-fit button[hidden] {visibility:hidden}
+@media(max-width:520px){
+  .ds-fit-row {grid-template-columns:1fr 1fr 1fr}
+  .ds-fit-row strong {grid-column:1/-1}
+}
+.ds-fit-family,.ds-fit-preview {display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.ds-fit-family select,.ds-fit-preview select {flex:1}
+.ds-fit-preview button {flex:none}
+.n9-editor .ds-fit .ds-fit-name {display:inline-block;margin:3px 4px 3px 0}
+@media(max-width:520px){
+  .ds-fit-preview {flex-wrap:wrap}
+  .ds-fit-preview select {flex-basis:100%}
+}
+
+.ds-articulation:empty {display:none}
+.ds-articulation {position:sticky;left:0;width:min(100%,calc(100vw - 110px));box-sizing:border-box;padding:5px 10px;background:var(--ds-surface);color:var(--ds-ink);font:13px system-ui}
+.ds-articulation :is(header,div) {display:flex;align-items:center;gap:6px;padding:3px 0}
+.ds-articulation header {flex-wrap:wrap}
+.ds-articulation :is(strong,button:first-child) {width:140px;text-align:left}
+.ds-articulation small {color:var(--ds-secondary)}
+.ds-articulation :is(button,select) {background:var(--ds-control);border:1px solid var(--ds-stroke);border-radius:6px;color:inherit;font:inherit;min-height:30px;padding:4px 8px;cursor:pointer}
+.ds-articulation button:hover {background:var(--ds-control-hover)}
+.ds-articulation svg {width:16px;height:16px;vertical-align:middle}
+.ds-articulation canvas {flex:1;min-width:0;height:48px;background:var(--ds-well);cursor:crosshair;touch-action:none;border-radius:5px}
+.ds-articulation .inactive :is(canvas,button:first-child) {opacity:.48}
+.ds-material-mode {display:flex;gap:10px;align-items:center;color:var(--ds-secondary);font:12px/1.35 system-ui}
+.ds-material-mode select {flex:none;color:var(--ds-action)}
+.ds-material-mode span {min-width:0}
+
+.ds-string-rack {display:grid;grid-template-columns:minmax(140px,1.7fr) repeat(5,minmax(0,1fr));gap:8px;align-items:center}
+.ds-string-rack canvas {cursor:ew-resize;touch-action:none;width:100%;height:48px;background:#eaf1ef;border-radius:4px;box-shadow:inset 0 1px 3px #36535e40}
+.ds-string-rack .isl {width:100%;min-width:0;height:36px}
+.ds-string-button {white-space:nowrap}
+@media(max-width:820px){
+  .ds-string-rack {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ds-string-rack canvas {grid-column:span 3;height:52px}
+  .n9-body:has(.ds-string-rack) .ds-material>div {gap:5px}
+  .n9-editor .n9-grid .n9-body:has(.ds-string-rack) {overflow-y:auto;gap:8px}
+  .ds-string-rack .isl:last-child {grid-column:span 2}
+}
+.n9-editor .n9-body header.ds-contact-header {height:auto;flex:none;align-items:center;gap:6px}
+.ds-contact-header strong {font-size:12px;line-height:1.3}

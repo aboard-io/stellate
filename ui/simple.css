@@ -6829,7 +6829,7 @@ body.isl-dragging * {
 }
 .cpu-n9-die {
   display: grid;
-  grid-template-columns: repeat(9, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 3px;
   margin-top: 2px;
 }
@@ -8763,7 +8763,7 @@ body.is-lfo-dragging .n9-mod-drop {
 /* Sticky left-column LFO mini waveform tiles */
 .th-lfo-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
   margin-top: 3px;
 }

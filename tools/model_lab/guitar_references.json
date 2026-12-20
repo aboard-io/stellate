@@ -1,0 +1,74 @@
+[
+  {
+    "artist": "Mark Bodino",
+    "item": "pandacd-5135-classical-guitar-works",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "file": "02 - Mark Bodino - Tarleton_s Resurrection (solo guitar).flac",
+    "sha1": "d240f7e0f3efd32473bea45849607243e33a4c27",
+    "split": "fit"
+  },
+  {
+    "artist": "Mark Bodino",
+    "item": "pandacd-5135-classical-guitar-works",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "file": "06 - Mark Bodino - Romance (solo guitar).flac",
+    "sha1": "cb3bd2388cfc1f300acfdd7df4e1c3c4dfe83071",
+    "split": "fit"
+  },
+  {
+    "artist": "Mark Bodino",
+    "item": "pandacd-5135-classical-guitar-works",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "file": "09 - Mark Bodino - Lagrima (solo guitar).flac",
+    "sha1": "cc14e4e1ee7bbe335d1d5f30149687ea12768153",
+    "split": "fit"
+  },
+  {
+    "artist": "Mark Bodino",
+    "item": "pandacd-5135-classical-guitar-works",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "file": "11 - Mark Bodino - Guardame Las Vacas (solo guitar).flac",
+    "sha1": "f3c43ea8b947dd5d423962e97c01085dbb23bab1",
+    "split": "fit"
+  },
+  {
+    "artist": "Mark Bodino",
+    "item": "pandacd-5135-classical-guitar-works",
+    "license": "https://creativecommons.org/licenses/by/3.0/",
+    "file": "14 - Mark Bodino - Canarios (solo guitar).flac",
+    "sha1": "9493b1a6a62d43a452c4ce1c85c668071098c409",
+    "split": "test"
+  },
+  {
+    "artist": "Johannes Henkel",
+    "item": "FernandoSorVariationsOnAThemeByMozartOp.9",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "01_introduction.wav",
+    "sha1": "11d3dad2fc9aafb48d24c11454f51a877ad213b0",
+    "split": "fit"
+  },
+  {
+    "artist": "Johannes Henkel",
+    "item": "FernandoSorVariationsOnAThemeByMozartOp.9",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "02_theme.wav",
+    "sha1": "ad502a090ceba540ac813fcb75a3b50479dea6fa",
+    "split": "fit"
+  },
+  {
+    "artist": "Johannes Henkel",
+    "item": "FernandoSorVariationsOnAThemeByMozartOp.9",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "03_variation_ii.wav",
+    "sha1": "b5c67f0120dc9436c0113e1918570dd0feba1353",
+    "split": "fit"
+  },
+  {
+    "artist": "Johannes Henkel",
+    "item": "FernandoSorVariationsOnAThemeByMozartOp.9",
+    "license": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "file": "05_finale.wav",
+    "sha1": "4a66b4500a095c0d10df5c6ebaad7c0d7023c197",
+    "split": "test"
+  }
+]

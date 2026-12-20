@@ -75,6 +75,7 @@ struct Exciter {
     virtual void prepare(double sr) = 0;
     virtual void tune(double hz) = 0;               // (the lips' tension, the jet's length follow the note)
     virtual void on(double drive) = 0;              // a note: 0 soft .. 1 loud
+    virtual void supply(double) {} // relative reservoir pressure, leaves the gate alone
     virtual void off() = 0;
     virtual double solve(const Drive& d) = 0;       // its law against the line: the effort, its state advanced
     virtual double energy() const = 0;             // energy it stores (a hammer's), J
@@ -549,13 +550,14 @@ struct Valve : Exciter {
     }
     void prepare(double s) override { sr = s; dt = 1 / s; y = y1 = H0; q = u = Pm = src = 0; env.set(att, rel, sr); env.v = env.target = 0; }
     void tune(double hz) override { if (ratio > 0) fr = ratio * hz; }
-    double level = 0;
-    void on(double drive) override { level = (Pmin + (Pmax - Pmin) * drive) * PM; env.target = 1; }
+    double level = 0, supplyRatio = 1;
+    void supply(double x) override { supplyRatio=x; }
+    void on(double drive) override { supplyRatio=1; level = (Pmin + (Pmax - Pmin) * drive) * PM; env.target = 1; }
     void off() override { env.target = 0; }
     double energy() const override { return 0; }
     double sourceWork() const override { return src; }
     double solve(const Drive& d) override {
-        Pm = env.pressure() * level;
+        Pm = env.pressure() * level * supplyRatio;
         const double W = w * std::max(y, 0.0) * std::sqrt(2 / RHO);
         double p;
         if (W <= 0) { u = 0; p = -d.f0 / d.Y; q = Pm - p; }
@@ -663,7 +665,9 @@ struct Jet : Exciter {
         l = tauR * std::pow(hz / 261.63, -tilt) / hz * 0.4 * std::sqrt(2 * Pnom / RHO);
         lpK = 1 - std::exp(-2 * PI * lpR * hz / sr);
     }
-    void on(double drive) override { level = Pnom * (0.5 + 1.0 * drive); env.target = 1; }
+    double supplyRatio = 1;
+    void supply(double x) override { supplyRatio=x; }
+    void on(double drive) override { supplyRatio=1; level = Pnom * (0.5 + 1.0 * drive); env.target = 1; }
     void off() override { env.target = 0; }
     double energy() const override { return 0; }
     double sourceWork() const override { return src; }
@@ -678,7 +682,7 @@ struct Jet : Exciter {
     bool explicitEffort() const override { return true; }
     // its effort this sample (from the past alone: the history, the jet's state), its state advanced
     double effortNow() override {
-        const double Pm = env.pressure() * level;
+        const double Pm = env.pressure() * level * supplyRatio;
         U = std::sqrt(2 * Pm / RHO);
         double Q = 0;
         if (U > 1e-3) {

@@ -514,10 +514,10 @@ def viz_eq_svg(eq_d, col, mini)
     for gx in [52, 130, 208]
       push(kids, ui_svg_el("line", {x1: str(gx), y1: "0", x2: str(gx), y2: str(h), stroke: "#0c2233", "stroke-width": "1"}, []))
     end
-    push(kids, ui_svg_txt(52, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "100"))
-    push(kids, ui_svg_txt(130, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "1k"))
-    push(kids, ui_svg_txt(208, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "10k"))
-    push(kids, ui_svg_txt(6, mid_y - 3, "", {fill: "#4e7a96", "font-size": "7", "text-anchor": "start"}, "0dB"))
+    push(kids, ui_svg_txt(52, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "LOW"))
+    push(kids, ui_svg_txt(130, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "MID"))
+    push(kids, ui_svg_txt(208, h - 4, "", {fill: "#4e7a96", "font-size": "8", "text-anchor": "middle"}, "HIGH"))
+    push(kids, ui_svg_el("line", {x1:"0",x2:"8",y1:ui_f1(mid_y),y2:ui_f1(mid_y),stroke:"#7496a9"}, []))
   end
 
   let is_on = true
@@ -1008,7 +1008,8 @@ def viz_fx_svg(fx_type, p_arr, mix_v, is_on, is_sync, div_lbl, accent_col)
   end
 
   if is_on
-    push(kids, ui_svg_txt(6, 10, "", {fill: col, "font-size": "7", "font-weight": "700", opacity: "0.9"}, "MIX " + str(round(mix_v)) + "%"))
+    push(kids,ui_svg_el("rect",{x:"5",y:"4",width:"40",height:"3",fill:"#405464"},[]))
+    push(kids,ui_svg_el("rect",{x:"5",y:"4",width:ui_f1(clamp(mix_v,0,100)*0.4),height:"3",fill:col},[]))
   else
     push(kids, ui_svg_txt(6, 10, "", {fill: "#5b7387", "font-size": "7", "font-weight": "700"}, "BYPASS"))
   end

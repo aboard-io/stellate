@@ -142,6 +142,14 @@ turn("depth", 31)
 
 In a standalone script import `use "effects"` first. Names ignore case. The value is a whole number from 0 to 100. If two effects on a track both have DEPTH, choose a specific instance with `turn_on(2, 0, "depth", 31)`. This addresses the first insert on the third track. Changes use the same undoable command as the slider. Editing a program's source can change all instances of that design.
 
+## Neural9
+
+Every instrument, layer and kit pad compiles its four slots into [Neural9 programs](../src/stellate88/Neural9.h). The [renderer](../src/stellate88/Neural9.cpp) keeps each synthesis algorithm intact. Independent compatible voices can run in SIMD. Routing switches to scalar processing. The twelve selectable A/B models are choices within a graph program.
+
+The Interaction panel connects voices before the patch filter. Each `n9Mat` row holds source slot, destination slot, mode and amount. Earlier slots supply the current sample and later slots supply the preceding sample. Phase and Excite feed the generator. Ring, Subtract, Fold and Follow shape its output.
+
+Each destination can also take one `n9Input` row with a track index in place of the source slot. It reads the previous audio block’s mono signal after track inserts and before the fader. The engine bounds this input and treats missing frames as silence. Reciprocal connections therefore have a delay in each direction. Follow uses a 4 ms envelope, with negative amounts for ducking. Both tracks need active audio for ducking to be audible.
+
 ## Factory voices
 
 [Voice sources](../ui/spl/voices) build the Voice factory. `npm run spl:index` first indexes the text collection, then runs [the voice builder](../tools/spl_voices.mjs). The builder uses a headless song with only graph construction commands enabled. It verifies each compiled program and emits a [graph table](../ui/os/core/micro-voices.js) loaded immediately after the DSP core. The menu opens a copy of the graph. A song keeps that copy when the factory changes.

@@ -657,7 +657,7 @@ struct Voice {
             damped = true;
         }
         if (sinceOff >= 0) ++sinceOff;
-        net.step();
+        net.step(extExc);
         double o = 0;
         for (size_t i = 0; i < parts.size(); ++i) {
             if (parts[i]) {

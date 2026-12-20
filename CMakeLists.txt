@@ -21,12 +21,12 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(S88_ENGINE_SOURCES
   src/stellate88/Json.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Studio.cpp
-  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp
+  src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Glottis.cpp src/stellate88/Drums.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Mangles.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
   src/stellate88/Live.cpp src/stellate88/MidiOut.cpp src/stellate88/Perform.cpp src/stellate88/Process.cpp src/stellate88/Commands.cpp
   src/stellate88/Song3.cpp src/stellate88/Audio.cpp src/stellate88/Looper.cpp src/stellate88/Fold.cpp src/stellate88/Chords.cpp src/stellate88/Files.cpp src/stellate88/Filter.cpp src/stellate88/FilterLib.cpp src/stellate88/Bbd.cpp src/stellate88/Spatial.cpp src/stellate88/Antialias.cpp src/stellate88/Converter.cpp src/stellate88/VoiceSimd.cpp src/stellate88/OscLib.cpp
   src/stellate88/Prof.cpp src/stellate88/Mix.cpp src/stellate88/Master.cpp src/stellate88/Reverb.cpp src/stellate88/Remix.cpp src/stellate88/Eq.cpp src/stellate88/Dests.cpp src/stellate88/SmartMix.cpp src/stellate88/SmartEq.cpp src/stellate88/Micro.cpp src/stellate88/MicroFrame.cpp
-  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
+  src/stellate88/Kinds.cpp src/stellate88/KindVoice.cpp src/stellate88/Wind.cpp src/stellate88/Bowed.cpp src/stellate88/FreeReed.cpp src/stellate88/HandPercussion.cpp src/stellate88/MaterialVoice.cpp src/stellate88/Modal.cpp src/stellate88/Scanned.cpp src/stellate88/Additive.cpp src/stellate88/Spectral.cpp src/stellate88/Granular.cpp src/stellate88/Vector.cpp src/stellate88/Splice.cpp src/stellate88/Shaper.cpp src/stellate88/Fof.cpp src/stellate88/Vosim.cpp src/stellate88/Lpc.cpp src/stellate88/Chaos.cpp src/stellate88/FmVoice.cpp src/stellate88/Fm6.cpp src/stellate88/Fm4.cpp
   src/stellate88/Reed.cpp # (WIND: docs/WIND.md)
   src/stellate88/Brass.cpp # (BRASS: docs/WIND.md 9)
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
@@ -778,9 +778,9 @@ target_compile_options(instrumenttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-
 target_link_libraries(instrumenttest PRIVATE s88_musl_math)
 add_test(NAME instrument COMMAND instrumenttest ui/spl/instruments WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 # THE TUNING PASS (docs/INSTRUMENT.md 11.3): a description's keys measured and its table kept (node tools/instrument_build.mjs runs it)
-add_executable(s88instrumenttune tools/instrument_tune.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
+add_executable(s88instrumenttune tools/instrument_tune.cpp)
 target_compile_options(s88instrumenttune PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
-target_link_libraries(s88instrumenttune PRIVATE s88_musl_math)
+target_link_libraries(s88instrumenttune PRIVATE s88_engine)
 # renders any description or exciter-resonator pairing to a WAV (build/s88portrender: its usage)
 add_executable(s88portrender tools/port_render.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
 target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)

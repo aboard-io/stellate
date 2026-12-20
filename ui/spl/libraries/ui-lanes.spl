@@ -240,13 +240,12 @@ def render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, total_bars)
   let lane_h = 68
 
   if len(my_lanes) == 0
-    let emp_head = ui_el("div", "lane-head auto-head ds-mod ds-fam-cyan", [
-      ui_el_s("div", "track-stripe dim", {background: col}, []),
+    let emp_head = ds_lane_header("auto-head", col, [
       ui_txt("span", "ops-head-lbl", "POINT LANES"),
-      ui_btn("btn xs primary", "+ Point Lane", {do: "add_auto_lane", track: ti, param: "cutoff"})
+      ds_action("plus", "btn xs", "Point Lane", {}, {do: "add_auto_lane", track: ti, param: "cutoff"})
     ])
     let emp_body = ui_el("div", "lane-body auto-empty-body", [
-      ui_btn("btn xs", "+ Add Cutoff Point Curve", {do: "add_auto_lane", track: ti, param: "cutoff"})
+      ui_txt("span", "ds-hint", "Draw a point lane or drop an LFO here to shape pan.")
     ])
     push(out_rows, ui_el_a("div", "lane-row row-auto-lane", {"data-auto-track": str(ti)}, [emp_head, emp_body]))
     return out_rows

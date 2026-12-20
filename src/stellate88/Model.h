@@ -2,6 +2,7 @@
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
 #include "Chip.h"
+#include "Material.h"
 #include "TapeCopy.h"
 #include "RoomCopy.h"
 #include "SurfaceCopy.h"
@@ -350,11 +351,11 @@ void applyTypeDefaults(Op& o, int type);
 // curve, table 16)
 struct Lfo {
     int shape = 0; float rate = 50; int sync = 0; float delay = 0; int retrig = 1, uni = 0;
-    // CUBE (docs/CUBE.md): the shape is read from a wave set's frames, at pos along X and posY along Y (0..127); LFO n
+    // CUBE (docs/CUBE.md): the shape is read from a wave set's frames, at pos, posY and posZ (0..127); LFO n
     // SHAPE's routes move pos, so a shape can turn into another. tab: resolveTables()
     std::string table = "LFO SHAPES";
     const WaveSet* tab = nullptr;
-    float pos = 0, posY = 0;
+    float pos = 0, posY = 0, posZ = 0;
     float depth = 100, glide = 0;
     int nSteps = 0;
     std::array<float, 32> steps {};
@@ -457,6 +458,7 @@ enum N9PatchMode { N9P_OFF = 0, N9P_FM = 1, N9P_RING = 2, N9P_SUB = 3, N9P_EXCIT
 struct N9Patch { uint8_t mode = 0; float amt = 0; };
 
 struct Patch {
+    material::Settings body;
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
     float cut = 110, res = 10, drive = 0;
@@ -467,6 +469,8 @@ struct Patch {
     float glide = 0;    // ms
     int glideMode = GM_ALWAYS;
     float accent = 50;  // what an accented note does, 0..100
+    int micPair=0, micPattern=1;
+    float micLX=27, micLY=62, micRX=73, micRY=62, micHeight=32;
     float board = 0, sympathy = 0, hammerNoise = 0; // shared body and open strings, percent
     int panMode = 0;
     float width = 30;
@@ -475,6 +479,8 @@ struct Patch {
     float crush = 0, age = 0, level = 90;
     float gain = 0;          // ---- MXA-88: dB, -24..24, the preset's loudness trim (the leveller's), applied per track by the trim (Mix.h)
     int note = 60, choke = 0;
+    float handling = 50; // player contact texture, percent
+    float player = 0; // phrase response, percent. Zero keeps literal input.
     float slop = 15;    // rev B: how far the voice cards' tolerances go, 0 (exact) .. 100 (VoiceCard.h)
     Speech speech;
     std::array<Op, numOps> ops;
@@ -489,6 +495,8 @@ struct Patch {
     std::array<Path, numPaths> paths; // (docs/CUBE.md part two) its paths: npaths of them (JSON "paths")
     int npaths = 0;
     std::array<std::array<N9Patch, numOps>, numOps> n9Mat {}; // Neural9 12-point cross-patch matrix [src][dst]
+    struct TrackInput { int track = -1; N9Patch route {}; };
+    std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
@@ -585,7 +593,13 @@ struct OpLayer { int op = -1, type = OP_OFF; std::vector<MangleDef> mangles; boo
 // dst: a perform parameter of the track, a voice modulation, the notes' velocity, or a parameter of one of the pattern's
 // mangles (mangle, mparam). By name in the song: LANE_DST_NAMES, or "m<i>.<param id>", or {mangle: i, param: id}.
 enum LaneDst { LD_NONE, LD_LEVEL, LD_PAN, LD_CUTOFF, LD_RES, LD_DRIVE, LD_ENV, LD_DECAY, LD_AGE, LD_SENDA, LD_SENDB, LD_SENDC,
-               LD_TABLEX, LD_TABLEY, LD_TABLEZ, LD_FM, LD_BEND, LD_VOWEL, LD_EQLO, LD_EQMID, LD_EQMIDF, LD_EQHI, LD_VELOCITY, LD_MANGLE, LD_DEST, LD_COUNT }; // LD_DEST: any other destination (Dests.h)
+               LD_TABLEX, LD_TABLEY, LD_TABLEZ, LD_FM, LD_BEND, LD_VOWEL, LD_EQLO, LD_EQMID, LD_EQMIDF, LD_EQHI, LD_VELOCITY, LD_MANGLE, LD_DEST,
+               LD_BREATH, LD_LIP, LD_TONGUE, LD_SLIDE, LD_GROWL, LD_FLUTTER, LD_MUTE_BRASS, LD_VIBRATO,
+               LD_SUSTAIN, LD_SOSTENUTO, LD_SOFT, LD_BOW_FORCE, LD_BOW_SPEED, LD_CONTACT, LD_DAMPING,
+               LD_BANK, LD_GAP, LD_STRIKE, LD_PRESS, LD_ROLL, LD_SHAKE, LD_HAMMER, LD_PLUCK, LD_HARDNESS, LD_PICKUP, LD_COUNT }; // LD_DEST: any other destination (Dests.h)
+constexpr bool performanceLane(int d) {
+    return (d > LD_NONE && d < LD_VELOCITY) || (d >= LD_BREATH && d < LD_COUNT);
+}
 extern const char* const LANE_DST_NAMES[LD_COUNT];
 enum LanePlay { LP_LOOP, LP_ONCE, LP_PINGPONG };
 // how a lane moves between its steps (section 14.1 of the roadmap; spec "Lane shapes"): STEP a level per step (as
@@ -808,6 +822,8 @@ struct MixSettings {
     int monoBass = 1;        // mono below monoHz on the master
     float monoHz = 120;
     int comp = 1;            // drive and resonance gain compensation per track
+    float consoleDrive = 0;   // 0..100, zero preserves the clean summing path
+    int consoleOn = 1;
     float glue = 30;         // 0..100: the three-band glue
     float tape = 20;         // 0..100: tape saturation on the bus
     int limiter = 1;         // the true-peak limiter

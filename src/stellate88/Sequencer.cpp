@@ -253,6 +253,7 @@ void Engine::stop() {
     allOffSoft();
     numPending = 0;
     for (auto& rt : trk) {
+        rt.laneSost = rt.laneSustain = false;
         rt.laneNow = -1; rt.playStep = -1; rt.nShp = 0; rt.firstShp = -1;
         rt.silent = false; // (stopped: every track on its current pattern again)
         for (float& l : rt.lane) l = -1;
@@ -573,7 +574,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
             bool firstSeen = false;
             for (const LaneDef& l : P.lanes) {
                 if (!l.on) continue;
-                const bool perf = l.dst > LD_NONE && l.dst < LD_VELOCITY;
+                const bool perf = performanceLane(l.dst);
                 const bool dest = l.dst == LD_DEST && l.dest > 0 && size_t(l.dest) < rt.glane.size() && !(l.dest >= padMuteDest(0) && l.dest <= padMuteDest(7));
                 const bool isFirst = perf && !firstSeen;
                 if (perf) firstSeen = true;
@@ -615,7 +616,7 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
     if (pat >= 0 && pat < int(tr.patterns.size())) {
         const Pattern& P = tr.patterns[size_t(pat)];
         for (const LaneDef& l : P.lanes) {
-            if (!l.on || l.dst <= LD_NONE || l.dst >= LD_VELOCITY) continue;
+            if (!l.on || !performanceLane(l.dst)) continue;
             const int v = laneValue(l, local, pass, P.len);
             next[l.dst] = v >= 0 ? float(v) : rt.lane[l.dst];
             if (first < 0) first = int(next[l.dst]);
@@ -624,7 +625,24 @@ void Engine::applyLanes(int t, int pat, int local, int pass, double at, double l
     std::copy(next, next + LD_COUNT, rt.lane);
     rt.laneNow = first;
     if (rt.nShp > 0) shapeLanes(t, at); // (its value at the step's start: RISE's starts low)
+    else lanePedals(t);
     applyLaneDecay(t);
+}
+
+// Capture voices, not key numbers. A restrike under sostenuto is a new string attack.
+void Engine::lanePedals(int t) {
+    TrackRt& rt = trk[size_t(t)];
+    const bool down = rt.lane[LD_SUSTAIN] >= 64;
+    const bool catchNow = rt.lane[LD_SOSTENUTO] >= (rt.laneSost ? 48 : 64);
+    if (down == rt.laneSustain && catchNow == rt.laneSost) return;
+    for (int i = 0; i < numVoices; ++i) {
+        Voice& v = voices[size_t(t * numVoices + i)];
+        if (!v.on) continue;
+        if (catchNow != rt.laneSost) v.laneCaught = catchNow && v.held && !v.pedalWaiting;
+        if (v.pedalWaiting && !down && !v.laneCaught) release(v,false);
+    }
+    rt.laneSustain = down;
+    rt.laneSost = catchNow;
 }
 
 void Engine::shapeLanes(int t, double at16) {
@@ -638,6 +656,7 @@ void Engine::shapeLanes(int t, double at16) {
         else { rt.lane[s.dst] = v; decay = decay || s.dst == LD_DECAY; }
         if (i == rt.firstShp) rt.laneNow = int(v + 0.5f); // NOLINT(bugprone-incorrect-roundings): a lane's value, never negative
     }
+    lanePedals(t);
     if (decay) applyLaneDecay(t);
 }
 

@@ -110,48 +110,44 @@ def neural9_cores()
   ]
 end
 
-# All 19 real C++ physical models in Stellate 88 (PIANO, GUITAR, BRASS, WIND)
+# Explicit program IDs keep the non-piano voices stable. Programs 128–130 are legacy grand aliases.
 def physical_model_presets()
   return [
-    # Piano (4)
-    {id: "piano_grand",    name: "Model Grand Piano",    cat: "★ Physical Models", sub: "Real hammer, strings & soundboard model", kind: "PIANO", wave: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 100, breath: 0, detune: 12, sub_p: 0,  env: {a: 2,  d: 400, s: 80,  r: 300}},
-    {id: "piano_unacorda", name: "Model Una Corda",      cat: "★ Physical Models", sub: "Soft-pedal shifted grand piano action",   kind: "PIANO", wave: 1, pos: 48, posY: 64, posZ: 64, damp: 52, snap: 52, cons: 100, breath: 0, detune: 12, sub_p: 15, env: {a: 2,  d: 400, s: 80,  r: 320}},
-    {id: "piano_grand2",   name: "Model Grand 2",        cat: "★ Physical Models", sub: "Concert grand profile 2",                 kind: "PIANO", wave: 2, pos: 70, posY: 62, posZ: 66, damp: 52, snap: 50, cons: 100, breath: 0, detune: 12, sub_p: 0,  env: {a: 2,  d: 400, s: 80,  r: 300}},
-    {id: "piano_grand3",   name: "Model Grand 3",        cat: "★ Physical Models", sub: "Concert grand profile 3",                 kind: "PIANO", wave: 3, pos: 58, posY: 66, posZ: 60, damp: 54, snap: 54, cons: 100, breath: 0, detune: 12, sub_p: 0,  env: {a: 2,  d: 400, s: 80,  r: 300}},
+    {prog: 131, id: "piano_grand3",   name: "Model Grand Piano 3",        cat: "★ Physical Models", sub: "Hammer, strings and soundboard",                 kind: "PIANO", wave: 0, pos: 58, posY: 66, posZ: 60, damp: 54, snap: 54, cons: 100, breath: 0, detune: 12, sub_p: 0,  env: {a: 2,  d: 400, s: 80,  r: 300}},
     # Guitar & Bass (6)
-    {id: "gtr_nylon",      name: "Model Nylon Guitar",   cat: "★ Physical Models", sub: "Plucked classical nylon strings + body",  kind: "GUITAR", wave: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {id: "gtr_steel",      name: "Model Steel Guitar",   cat: "★ Physical Models", sub: "Plucked acoustic steel strings + body",   kind: "GUITAR", wave: 1, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {id: "gtr_elec",       name: "Model Electric Guitar",cat: "★ Physical Models", sub: "Plucked electric strings + pickup model", kind: "GUITAR", wave: 2, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {id: "gtr_ebass",      name: "Model Electric Bass",  cat: "★ Physical Models", sub: "Fingered electric bass + magnetic pickup",kind: "GUITAR", wave: 3, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {id: "gtr_pbass",      name: "Model Picked Bass",    cat: "★ Physical Models", sub: "Picked electric bass + bridge bite",      kind: "GUITAR", wave: 4, pos: 72, posY: 54, posZ: 0, damp: 50, snap: 42, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
-    {id: "gtr_upright",    name: "Model Upright Bass",   cat: "★ Physical Models", sub: "Plucked acoustic double bass + box",      kind: "GUITAR", wave: 5, pos: 58, posY: 64, posZ: 0, damp: 48, snap: 56, cons: 40, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 132, id: "gtr_nylon",      name: "Model Nylon Guitar",   cat: "★ Physical Models", sub: "Plucked classical nylon strings + body",  kind: "GUITAR", wave: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 133, id: "gtr_steel",      name: "Model Steel Guitar",   cat: "★ Physical Models", sub: "Plucked acoustic steel strings + body",   kind: "GUITAR", wave: 1, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 134, id: "gtr_elec",       name: "Model Electric Guitar",cat: "★ Physical Models", sub: "Plucked electric strings + pickup model", kind: "GUITAR", wave: 2, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 135, id: "gtr_ebass",      name: "Model Electric Bass",  cat: "★ Physical Models", sub: "Fingered electric bass + magnetic pickup",kind: "GUITAR", wave: 3, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 136, id: "gtr_pbass",      name: "Model Picked Bass",    cat: "★ Physical Models", sub: "Picked electric bass + bridge bite",      kind: "GUITAR", wave: 4, pos: 72, posY: 54, posZ: 0, damp: 50, snap: 42, cons: 30, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
+    {prog: 137, id: "gtr_upright",    name: "Model Upright Bass",   cat: "★ Physical Models", sub: "Plucked acoustic double bass + box",      kind: "GUITAR", wave: 5, pos: 58, posY: 64, posZ: 0, damp: 48, snap: 56, cons: 40, breath: 0, detune: 12, sub_p: 0, env: {a: 2, d: 400, s: 80, r: 300}},
     # Brass (5)
-    {id: "brs_trumpet",    name: "Model Trumpet",        cat: "★ Physical Models", sub: "Lips, mouthpiece, bore & brass bell",     kind: "BRASS", wave: 0, pos: 90, posY: 64, posZ: 0, damp: 50, snap: 0,  cons: 70, breath: 0, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
-    {id: "brs_flugel",     name: "Model Flugelhorn",     cat: "★ Physical Models", sub: "Warm conical-bore flugelhorn",            kind: "BRASS", wave: 1, pos: 84, posY: 64, posZ: 0, damp: 44, snap: 0,  cons: 58, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
-    {id: "brs_trombone",   name: "Model Trombone",       cat: "★ Physical Models", sub: "Slide brass bore + rich warm flare",      kind: "BRASS", wave: 2, pos: 88, posY: 64, posZ: 28, damp: 52, snap: 0, cons: 62, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 160}},
-    {id: "brs_horn",       name: "Model French Horn",    cat: "★ Physical Models", sub: "Hand-in-bell horn physical model",        kind: "BRASS", wave: 3, pos: 86, posY: 64, posZ: 0, damp: 47, snap: 30, cons: 55, breath: 0, detune: 12, sub_p: 0, env: {a: 45, d: 400, s: 100, r: 200}},
-    {id: "brs_tuba",       name: "Model Tuba",           cat: "★ Physical Models", sub: "Deep conical bass brass bore",            kind: "BRASS", wave: 4, pos: 86, posY: 64, posZ: 0, damp: 48, snap: 0,  cons: 54, breath: 0, detune: 12, sub_p: 0, env: {a: 50, d: 400, s: 100, r: 200}},
+    {prog: 138, id: "brs_trumpet",    name: "Model Trumpet",        cat: "★ Physical Models", sub: "Lips, mouthpiece, bore & brass bell",     kind: "BRASS", wave: 0, pos: 80, posY: 64, posZ: 0, damp: 25, snap: 0,  cons: 70, breath: 0, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
+    {prog: 139, id: "brs_flugel",     name: "Model Flugelhorn",     cat: "★ Physical Models", sub: "Warm conical-bore flugelhorn",            kind: "BRASS", wave: 1, pos: 84, posY: 64, posZ: 0, damp: 44, snap: 0,  cons: 58, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
+    {prog: 140, id: "brs_trombone",   name: "Model Trombone",       cat: "★ Physical Models", sub: "Slide brass bore + rich warm flare",      kind: "BRASS", wave: 2, pos: 88, posY: 64, posZ: 28, damp: 52, snap: 0, cons: 62, breath: 0, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 160}},
+    {prog: 141, id: "brs_horn",       name: "Model French Horn",    cat: "★ Physical Models", sub: "Hand-in-bell horn physical model",        kind: "BRASS", wave: 3, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 30, cons: 55, breath: 0, detune: 12, sub_p: 0, env: {a: 45, d: 400, s: 100, r: 200}},
+    {prog: 142, id: "brs_tuba",       name: "Model Tuba",           cat: "★ Physical Models", sub: "Deep conical bass brass bore",            kind: "BRASS", wave: 4, pos: 76, posY: 64, posZ: 0, damp: 25, snap: 0,  cons: 54, breath: 0, detune: 12, sub_p: 0, env: {a: 50, d: 400, s: 100, r: 200}},
     # Woodwind / Sax (4)
-    {id: "wnd_soprano",    name: "Model Soprano Sax",    cat: "★ Physical Models", sub: "Reed, conical bore & tone holes",         kind: "WIND", wave: 0, pos: 102, posY: 44, posZ: 42, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 25, d: 400, s: 100, r: 120}},
-    {id: "wnd_alto",       name: "Model Alto Sax",       cat: "★ Physical Models", sub: "Simulated alto saxophone",                kind: "WIND", wave: 1, pos: 104, posY: 42, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 28, d: 400, s: 100, r: 120}},
-    {id: "wnd_tenor",      name: "Model Tenor Sax",      cat: "★ Physical Models", sub: "Simulated tenor saxophone",               kind: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
-    {id: "wnd_bari",       name: "Model Baritone Sax",   cat: "★ Physical Models", sub: "Deep beating-reed baritone sax",          kind: "WIND", wave: 3, pos: 106, posY: 38, posZ: 36, damp: 48, snap: 0, cons: 56, breath: 10, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
+    {prog: 143, id: "wnd_soprano",    name: "Model Soprano Sax",    cat: "★ Physical Models", sub: "Reed, conical bore & tone holes",         kind: "WIND", wave: 0, pos: 102, posY: 44, posZ: 42, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 25, d: 400, s: 100, r: 120}},
+    {prog: 144, id: "wnd_alto",       name: "Model Alto Sax",       cat: "★ Physical Models", sub: "Simulated alto saxophone",                kind: "WIND", wave: 1, pos: 104, posY: 42, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 28, d: 400, s: 100, r: 120}},
+    {prog: 145, id: "wnd_tenor",      name: "Model Tenor Sax",      cat: "★ Physical Models", sub: "Simulated tenor saxophone",               kind: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, snap: 0, cons: 60, breath: 8, detune: 12, sub_p: 0, env: {a: 30, d: 400, s: 100, r: 120}},
+    {prog: 146, id: "wnd_bari",       name: "Model Baritone Sax",   cat: "★ Physical Models", sub: "Deep beating-reed baritone sax",          kind: "WIND", wave: 3, pos: 106, posY: 38, posZ: 36, damp: 48, snap: 0, cons: 56, breath: 10, detune: 12, sub_p: 0, env: {a: 35, d: 400, s: 100, r: 140}},
     # Fitted Physical Electric Pianos (3: prog 171..173)
-    {id: "ep_rhodes",      name: "Model Rhodes MkI",     cat: "★ Fitted Models",   sub: "Tine bell + magnetic pickup bark",        kind: "ACU", wave: 171, pos: 56, posY: 56, posZ: 52, damp: 56, snap: 52, cons: 64, breath: 28, detune: 0, sub_p: 0, env: {a: 2, d: 900, s: 40, r: 300}},
-    {id: "ep_wurli",       name: "Model Wurlitzer 200A", cat: "★ Fitted Models",   sub: "Steel reed + electrostatic bark",         kind: "ACU", wave: 172, pos: 52, posY: 62, posZ: 68, damp: 52, snap: 60, cons: 60, breath: 26, detune: 0, sub_p: 0, env: {a: 2, d: 800, s: 36, r: 260}},
-    {id: "ep_clav",        name: "Model Clavinet D6",    cat: "★ Fitted Models",   sub: "Tangent-struck string + pickup comb",     kind: "ACU", wave: 173, pos: 64, posY: 68, posZ: 62, damp: 42, snap: 78, cons: 74, breath: 10, detune: 0, sub_p: 0, env: {a: 1, d: 450, s: 25, r: 140}},
+    {prog: 171, id: "ep_rhodes",      name: "Model Rhodes MkI",     cat: "★ Fitted Models",   sub: "Tine bell + magnetic pickup bark",        kind: "ACU", wave: 171, pos: 56, posY: 56, posZ: 52, damp: 56, snap: 52, cons: 64, breath: 28, detune: 0, sub_p: 0, env: {a: 2, d: 900, s: 40, r: 300}},
+    {prog: 172, id: "ep_wurli",       name: "Model Wurlitzer 200A", cat: "★ Fitted Models",   sub: "Steel reed + electrostatic bark",         kind: "ACU", wave: 172, pos: 52, posY: 62, posZ: 68, damp: 52, snap: 60, cons: 60, breath: 26, detune: 0, sub_p: 0, env: {a: 2, d: 800, s: 36, r: 260}},
+    {prog: 173, id: "ep_clav",        name: "Model Clavinet D6",    cat: "★ Fitted Models",   sub: "Tangent-struck string + pickup comb",     kind: "ACU", wave: 173, pos: 64, posY: 68, posZ: 62, damp: 42, snap: 78, cons: 74, breath: 10, detune: 0, sub_p: 0, env: {a: 1, d: 450, s: 25, r: 140}},
     # Fitted Organs (3: prog 174..176)
-    {id: "org_pipe",       name: "Cathedral Pipe Organ", cat: "★ Fitted Models",   sub: "10-rank church pipes + chiff + swell",    kind: "ACU", wave: 174, pos: 72, posY: 78, posZ: 48, damp: 52, snap: 56, cons: 72, breath: 58, detune: 0, sub_p: 0, env: {a: 28, d: 400, s: 98, r: 280}},
-    {id: "org_b3",         name: "Hammond B3 Tonewheel", cat: "★ Fitted Models",   sub: "9 drawbars + percussion + Leslie rotary", kind: "ACU", wave: 175, pos: 56, posY: 42, posZ: 54, damp: 60, snap: 62, cons: 68, breath: 48, detune: 0, sub_p: 0, env: {a: 4, d: 300, s: 96, r: 90}},
-    {id: "org_combo",      name: "Baroque Positive",     cat: "★ Fitted Models",   sub: "Crisp chamber reed organ + chiff",        kind: "ACU", wave: 176, pos: 64, posY: 68, posZ: 44, damp: 54, snap: 66, cons: 74, breath: 32, detune: 0, sub_p: 0, env: {a: 12, d: 350, s: 95, r: 140}},
+    {prog: 174, id: "org_pipe",       name: "Cathedral Pipe Organ", cat: "★ Fitted Models",   sub: "10-rank church pipes + chiff + swell",    kind: "ACU", wave: 174, pos: 72, posY: 78, posZ: 48, damp: 52, snap: 56, cons: 72, breath: 58, detune: 0, sub_p: 0, env: {a: 28, d: 400, s: 98, r: 280}},
+    {prog: 175, id: "org_b3",         name: "Hammond B3 Tonewheel", cat: "★ Fitted Models",   sub: "9 drawbars + percussion + Leslie rotary", kind: "ACU", wave: 175, pos: 56, posY: 42, posZ: 54, damp: 60, snap: 62, cons: 68, breath: 48, detune: 0, sub_p: 0, env: {a: 4, d: 300, s: 96, r: 90}},
+    {prog: 176, id: "org_combo",      name: "Baroque Positive",     cat: "★ Fitted Models",   sub: "Crisp chamber reed organ + chiff",        kind: "ACU", wave: 176, pos: 64, posY: 68, posZ: 44, damp: 54, snap: 66, cons: 74, breath: 32, detune: 0, sub_p: 0, env: {a: 12, d: 350, s: 95, r: 140}},
     # Fitted Bowed Strings (3: prog 177..179)
-    {id: "str_violin",     name: "Model Solo Violin",    cat: "★ Fitted Models",   sub: "Helmholtz bow + A0/B1/Bridge-Hill body",  kind: "ACU", wave: 177, pos: 46, posY: 52, posZ: 60, damp: 48, snap: 50, cons: 64, breath: 22, detune: 0, sub_p: 0, env: {a: 55, d: 400, s: 94, r: 240}},
-    {id: "str_cello",      name: "Model Solo Cello",     cat: "★ Fitted Models",   sub: "Warm resonant wood cello + rosin",        kind: "ACU", wave: 178, pos: 42, posY: 48, posZ: 62, damp: 46, snap: 44, cons: 56, breath: 24, detune: 0, sub_p: 0, env: {a: 72, d: 450, s: 94, r: 280}},
-    {id: "str_chamber",    name: "Model Chamber Str",    cat: "★ Fitted Models",   sub: "4-voice bowed ensemble + wood formants",  kind: "ACU", wave: 179, pos: 54, posY: 52, posZ: 54, damp: 56, snap: 38, cons: 58, breath: 62, detune: 0, sub_p: 0, env: {a: 130, d: 500, s: 92, r: 480}},
+    {prog: 177, id: "str_violin",     name: "Model Solo Violin",    cat: "★ Fitted Models",   sub: "Helmholtz bow + A0/B1/Bridge-Hill body",  kind: "ACU", wave: 177, pos: 46, posY: 52, posZ: 60, damp: 48, snap: 50, cons: 64, breath: 22, detune: 0, sub_p: 0, env: {a: 55, d: 400, s: 94, r: 240}},
+    {prog: 178, id: "str_cello",      name: "Model Solo Cello",     cat: "★ Fitted Models",   sub: "Warm resonant wood cello + rosin",        kind: "ACU", wave: 178, pos: 112, posY: 48, posZ: 62, damp: 46, snap: 44, cons: 56, breath: 24, detune: 0, sub_p: 0, env: {a: 72, d: 450, s: 94, r: 280}},
+    {prog: 179, id: "str_chamber",    name: "Model Chamber Str",    cat: "★ Fitted Models",   sub: "4-voice bowed ensemble + wood formants",  kind: "ACU", wave: 179, pos: 54, posY: 52, posZ: 54, damp: 56, snap: 38, cons: 58, breath: 62, detune: 0, sub_p: 0, env: {a: 130, d: 500, s: 92, r: 480}},
     # Fitted Concert Flute & Mallets (3: prog 180..182)
-    {id: "wnd_flute",      name: "Model Concert Flute",  cat: "★ Fitted Models",   sub: "Air-jet edge tone + chiff + overblow",    kind: "ACU", wave: 180, pos: 54, posY: 50, posZ: 56, damp: 44, snap: 54, cons: 66, breath: 30, detune: 0, sub_p: 0, env: {a: 24, d: 350, s: 92, r: 160}},
-    {id: "mal_marimba",    name: "Model Marimba",        cat: "★ Fitted Models",   sub: "Arch-tuned rosewood bars + yarn mallet",  kind: "ACU", wave: 181, pos: 50, posY: 48, posZ: 40, damp: 52, snap: 64, cons: 58, breath: 22, detune: 0, sub_p: 0, env: {a: 2, d: 560, s: 0, r: 180}},
-    {id: "mal_vibes",      name: "Model Vibraphone",     cat: "★ Fitted Models",   sub: "Aluminum bars + motor fan tremolo",       kind: "ACU", wave: 182, pos: 48, posY: 46, posZ: 36, damp: 68, snap: 52, cons: 64, breath: 48, detune: 0, sub_p: 0, env: {a: 2, d: 1800, s: 0, r: 520}}
+    {prog: 180, id: "wnd_flute",      name: "Model Concert Flute",  cat: "★ Fitted Models",   sub: "Air-jet edge tone + chiff + overblow",    kind: "ACU", wave: 180, pos: 54, posY: 50, posZ: 56, damp: 44, snap: 54, cons: 66, breath: 30, detune: 0, sub_p: 0, env: {a: 24, d: 350, s: 92, r: 160}},
+    {prog: 181, id: "mal_marimba",    name: "Model Marimba",        cat: "★ Fitted Models",   sub: "Arch-tuned rosewood bars + yarn mallet",  kind: "ACU", wave: 181, pos: 50, posY: 48, posZ: 40, damp: 52, snap: 64, cons: 58, breath: 22, detune: 0, sub_p: 0, env: {a: 2, d: 560, s: 0, r: 180}},
+    {prog: 182, id: "mal_vibes",      name: "Model Vibraphone",     cat: "★ Fitted Models",   sub: "Aluminum bars + motor fan tremolo",       kind: "ACU", wave: 182, pos: 48, posY: 46, posZ: 36, damp: 68, snap: 52, cons: 64, breath: 48, detune: 0, sub_p: 0, env: {a: 2, d: 1800, s: 0, r: 520}}
   ]
 end
 
@@ -166,8 +162,8 @@ def acoustic_drum_presets()
     {id: "ad_jtom",   name: "Jazz Tom (Modeled)",      cat: "★ Acoustic Drums", sub: "High-tuned singing bop rack tom",              prog: 164, matter: 44, drive: 8,  uni: 56, strike: 48, bright: 52, space: 32},
     {id: "ad_ftom",   name: "Floor Tom (Modeled)",     cat: "★ Acoustic Drums", sub: "Deep resonant 16-inch floor tom",              prog: 165, matter: 40, drive: 10, uni: 64, strike: 52, bright: 46, space: 36},
     {id: "ad_rim",    name: "Side Stick (Modeled)",    cat: "★ Acoustic Drums", sub: "Woody cross-stick rim knock",                  prog: 166, matter: 68, drive: 0,  uni: 32, strike: 86, bright: 62, space: 22},
-    {id: "ad_jhat",   name: "Jazz Closed Hat",         cat: "★ Acoustic Drums", sub: "12-mode B20 bronze closed chick",              prog: 167, matter: 36, drive: 30, uni: 24, strike: 62, bright: 64, space: 24},
-    {id: "ad_johat",  name: "Jazz Open Hat",           cat: "★ Acoustic Drums", sub: "12-mode B20 bronze sizzling open hat",         prog: 168, matter: 46, drive: 48, uni: 68, strike: 54, bright: 66, space: 38},
+    {id: "ad_jhat",   name: "Jazz Closed Hat",         cat: "★ Acoustic Drums", sub: "Short, damped bronze plate contact",              prog: 167, matter: 36, drive: 30, uni: 24, strike: 62, bright: 64, space: 24},
+    {id: "ad_johat",  name: "Jazz Open Hat",           cat: "★ Acoustic Drums", sub: "Overlapping bronze resonances and open sizzle",         prog: 168, matter: 46, drive: 48, uni: 68, strike: 54, bright: 66, space: 38},
     {id: "ad_jride",  name: "Jazz Ride (Modeled)",     cat: "★ Acoustic Drums", sub: "Woody tip ping + dark hand-hammered wash",     prog: 169, matter: 48, drive: 52, uni: 78, strike: 72, bright: 60, space: 44},
     {id: "ad_crash",  name: "Acoustic Crash",          cat: "★ Acoustic Drums", sub: "B20 bronze explosive shimmer crash",           prog: 170, matter: 62, drive: 72, uni: 86, strike: 64, bright: 68, space: 52}
   ]
@@ -191,18 +187,19 @@ def drum_circuit_presets()
   ]
 end
 
-# 8 curated default Neural9 drum pad instances (pads 0..7)
+# The kit and the recipe menu refer to the same twelve circuit programs.
+def _n9_circuit(d)
+  return {name: d.name, cat: d.cat, sub: d.sub, ca: 0, cb: 0, pa: d.prog, pb: d.prog, morph: 0, matter: d.matter, drive: d.drive, uni: d.uni, strike: d.strike, bright: d.bright, space: d.space}
+end
+
 def neural9_drum_kit_defaults()
-  return [
-    {name: "KICK",   ca: 0, cb: 0, pa: 148, pb: 148, morph: 0, matter: 70, drive: 74, matter_b: 50, drive_b: 50, uni: 48, strike: 80, bright: 50, space: 10},
-    {name: "SNARE",  ca: 0, cb: 0, pa: 150, pb: 150, morph: 0, matter: 68, drive: 78, matter_b: 50, drive_b: 50, uni: 42, strike: 82, bright: 50, space: 18},
-    {name: "HAT",    ca: 0, cb: 0, pa: 155, pb: 155, morph: 0, matter: 68, drive: 68, matter_b: 50, drive_b: 50, uni: 22, strike: 70, bright: 50, space: 12},
-    {name: "OPEN",   ca: 0, cb: 0, pa: 156, pb: 156, morph: 0, matter: 68, drive: 64, matter_b: 50, drive_b: 50, uni: 58, strike: 72, bright: 50, space: 20},
-    {name: "CONGA",  ca: 0, cb: 0, pa: 152, pb: 152, morph: 0, matter: 72, drive: 44, matter_b: 50, drive_b: 50, uni: 46, strike: 66, bright: 50, space: 16},
-    {name: "TOM",    ca: 0, cb: 0, pa: 151, pb: 151, morph: 0, matter: 62, drive: 48, matter_b: 50, drive_b: 50, uni: 30, strike: 68, bright: 50, space: 14},
-    {name: "RIM",    ca: 0, cb: 0, pa: 153, pb: 153, morph: 0, matter: 64, drive: 74, matter_b: 50, drive_b: 50, uni: 26, strike: 76, bright: 50, space: 10},
-    {name: "CYMBAL", ca: 0, cb: 0, pa: 157, pb: 157, morph: 0, matter: 66, drive: 62, matter_b: 50, drive_b: 50, uni: 58, strike: 74, bright: 50, space: 20}
-  ]
+  let circuits = drum_circuit_presets()
+  let kit = []
+  for pad in [{name: "KICK", prog: 148}, {name: "SNARE", prog: 150}, {name: "HAT", prog: 155}, {name: "OPEN", prog: 156}, {name: "CONGA", prog: 152}, {name: "TOM", prog: 151, uni: 30}, {name: "RIM", prog: 153}, {name: "CYMBAL", prog: 157, uni: 58, space: 20}]
+    let d = circuits[pad.prog - 147]
+    push(kit, {name: pad.name, ca: 0, cb: 0, pa: d.prog, pb: d.prog, morph: 0, matter: d.matter, drive: d.drive, matter_b: 50, drive_b: 50, uni: pad.uni ?? d.uni, strike: d.strike, bright: d.bright, space: pad.space ?? d.space})
+  end
+  return kit
 end
 
 # Core-specific voice archetypes for Neural9 cores 1..11 (Core 0 ACU uses physical_model_presets + drum_circuit_presets + acoustic_drum_presets + 128 GM ROM)
@@ -303,39 +300,47 @@ def neural9_core_voices(core_idx)
   return []
 end
 
+def physical_program(models, prog)
+  if prog >= 128 and prog <= 131
+    return models[0]
+  end
+  for m in models
+    if m.prog == prog
+      return m
+    end
+  end
+  return models[0]
+end
+
 def neural9_recipes()
-  return [
-    # ★ Modeled Physics (Real C++ engines inside Neural9!) (13)
-    {name: "Model Grand Piano",       cat: "★ Modeled Physics", sub: "Real hammer felt, strings & soundboard",       ca: 0, cb: 0, pa: 128, pb: 128, morph: 0,  matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 50, space: 100},
-    {name: "Model Una Corda",         cat: "★ Modeled Physics", sub: "Soft-pedal shifted grand piano action",        ca: 0, cb: 0, pa: 129, pb: 129, morph: 0,  matter: 48,  drive: 64,  uni: 52, strike: 52, bright: 50, space: 85},
-    {name: "Model Grand 2",           cat: "★ Modeled Physics", sub: "Concert grand physical profile 2",             ca: 0, cb: 0, pa: 130, pb: 130, morph: 0,  matter: 70,  drive: 62,  uni: 52, strike: 50, bright: 52, space: 100},
-    {name: "Model Nylon Guitar",      cat: "★ Modeled Physics", sub: "Real plucked classical nylon strings + body",  ca: 0, cb: 0, pa: 132, pb: 132, morph: 0,  matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 0,  space: 50},
-    {name: "Model Steel Guitar",      cat: "★ Modeled Physics", sub: "Real plucked acoustic steel strings + body",   ca: 0, cb: 0, pa: 133, pb: 133, morph: 0,  matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 0,  space: 50},
-    {name: "Model Electric Guitar",   cat: "★ Modeled Physics", sub: "Real electric strings + magnetic pickup",      ca: 0, cb: 0, pa: 134, pb: 134, morph: 0,  matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 0,  space: 50},
-    {name: "Model Electric Bass",     cat: "★ Modeled Physics", sub: "Real fingered electric bass + pickup",         ca: 0, cb: 0, pa: 135, pb: 135, morph: 0,  matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 0,  space: 30},
-    {name: "Model Upright Bass",      cat: "★ Modeled Physics", sub: "Real plucked double bass + wood box",          ca: 0, cb: 0, pa: 137, pb: 137, morph: 0,  matter: 58,  drive: 64,  uni: 48, strike: 56, bright: 0,  space: 40},
-    {name: "Model Trumpet",           cat: "★ Modeled Physics", sub: "Real lip-reed trumpet bore & bell",            ca: 0, cb: 0, pa: 138, pb: 138, morph: 0,  matter: 82,  drive: 64,  uni: 50, strike: 70, bright: 0,  space: 0},
-    {name: "Model Trombone",          cat: "★ Modeled Physics", sub: "Real slide brass bore + warm flare",           ca: 0, cb: 0, pa: 140, pb: 140, morph: 0,  matter: 80,  drive: 64,  uni: 52, strike: 62, bright: 0,  space: 0},
-    {name: "Model French Horn",       cat: "★ Modeled Physics", sub: "Real hand-in-bell horn physical model",        ca: 0, cb: 0, pa: 141, pb: 141, morph: 0,  matter: 78,  drive: 64,  uni: 47, strike: 55, bright: 30, space: 0},
-    {name: "Model Alto Sax",          cat: "★ Modeled Physics", sub: "Real beating-reed alto saxophone",             ca: 0, cb: 0, pa: 144, pb: 144, morph: 0,  matter: 95,  drive: 42,  uni: 50, strike: 60, bright: 40, space: 18},
-    {name: "Model Tenor Sax",         cat: "★ Modeled Physics", sub: "Real beating-reed tenor saxophone",            ca: 0, cb: 0, pa: 145, pb: 145, morph: 0,  matter: 95,  drive: 40,  uni: 50, strike: 60, bright: 40, space: 18},
-    # ★ Drum Circuits (Real C++ analog circuits inside Neural9!) (12 + 2 hybrids)
-    {name: "808 Kick",                cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click",    ca: 0, cb: 0, pa: 147, pb: 147, morph: 0,  matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
-    {name: "909 Kick",                cat: "★ Drum Circuits", sub: "Punchy swept saturated club kick",              ca: 0, cb: 0, pa: 148, pb: 148, morph: 0,  matter: 70, drive: 74, uni: 48, strike: 80, bright: 50, space: 10},
-    {name: "808 Snare",               cat: "★ Drum Circuits", sub: "Twin bridged-T shells + snappy HP noise",       ca: 0, cb: 0, pa: 149, pb: 149, morph: 0,  matter: 64, drive: 72, uni: 44, strike: 74, bright: 50, space: 16},
-    {name: "909 Snare",               cat: "★ Drum Circuits", sub: "Dual swept oscillators + crisp filtered snap",  ca: 0, cb: 0, pa: 150, pb: 150, morph: 0,  matter: 68, drive: 78, uni: 42, strike: 82, bright: 50, space: 18},
-    {name: "Analog Tom",              cat: "★ Drum Circuits", sub: "Resonant bridged-T tom with pitch bend",        ca: 0, cb: 0, pa: 151, pb: 151, morph: 0,  matter: 62, drive: 48, uni: 54, strike: 68, bright: 50, space: 14},
-    {name: "Analog Conga",            cat: "★ Drum Circuits", sub: "Warm tuned hand-drum membrane",                 ca: 0, cb: 0, pa: 152, pb: 152, morph: 0,  matter: 72, drive: 44, uni: 46, strike: 66, bright: 50, space: 16},
-    {name: "Rimshot",                 cat: "★ Drum Circuits", sub: "Crisp 455/1667 Hz woodblock rim knock",         ca: 0, cb: 0, pa: 153, pb: 153, morph: 0,  matter: 64, drive: 74, uni: 26, strike: 76, bright: 50, space: 10},
-    {name: "Hand Clap",               cat: "★ Drum Circuits", sub: "Four-burst BP noise hand clap + tail",          ca: 0, cb: 0, pa: 154, pb: 154, morph: 0,  matter: 66, drive: 70, uni: 44, strike: 76, bright: 50, space: 22},
-    {name: "Closed Hat",              cat: "★ Drum Circuits", sub: "6-oscillator metallic closed hi-hat",           ca: 0, cb: 0, pa: 155, pb: 155, morph: 0,  matter: 68, drive: 68, uni: 22, strike: 70, bright: 50, space: 12},
-    {name: "Open Hat",                cat: "★ Drum Circuits", sub: "6-oscillator shimmering open hi-hat",           ca: 0, cb: 0, pa: 156, pb: 156, morph: 0,  matter: 68, drive: 64, uni: 58, strike: 72, bright: 50, space: 20},
-    {name: "Crash Cymbal",            cat: "★ Drum Circuits", sub: "3-band metallic crash cymbal tail",             ca: 0, cb: 0, pa: 157, pb: 157, morph: 0,  matter: 66, drive: 62, uni: 76, strike: 74, bright: 50, space: 28},
-    {name: "Cowbell",                 cat: "★ Drum Circuits", sub: "Classic 540/800 Hz square-pair cowbell",        ca: 0, cb: 0, pa: 158, pb: 158, morph: 0,  matter: 64, drive: 64, uni: 38, strike: 74, bright: 50, space: 12},
+  let recipes = []
+  let models = physical_model_presets()
+  # Only the controls that differ from the source model are stored here.
+  let variants = [
+    {prog: 131, bright: 47},
+    {prog: 132},
+    {prog: 133},
+    {prog: 134},
+    {prog: 135},
+    {prog: 137},
+    {prog: 138, matter: 82, strike: 70, space: 0},
+    {prog: 140, matter: 80, strike: 62, bright: 0, space: 0},
+    {prog: 141, matter: 78, strike: 55, bright: 30, space: 0},
+    {prog: 144, matter: 95, strike: 60, space: 18},
+    {prog: 145, matter: 95, strike: 60, space: 18}
+  ]
+  for v in variants
+    let p = physical_program(models, v.prog)
+    push(recipes, {name: p.name, cat: "★ Modeled Physics", sub: p.sub, ca: 0, cb: 0, pa: v.prog, pb: v.prog, morph: 0, matter: v.matter ?? p.pos, drive: p.posY, uni: p.damp, strike: v.strike ?? p.snap, bright: v.bright ?? p.posZ, space: v.space ?? p.cons})
+  end
+  for d in drum_circuit_presets()
+    push(recipes, _n9_circuit(d))
+  end
+  let blends = [
     {name: "808 Kick ↔ Buchla Fold",  cat: "★ Drum Circuits", sub: "Real 808 sub kick morphing into wavefolder",    ca: 0, cb: 8, pa: 147, pb: 81,  morph: 38, matter: 64, drive: 58, matter_b: 48, drive_b: 92, uni: 56, strike: 78, bright: 54, space: 16},
     {name: "Crash ↔ Bronze Bell",     cat: "★ Drum Circuits", sub: "Real crash cymbal morphing into modal bell",    ca: 0, cb: 6, pa: 157, pb: 14,  morph: 46, matter: 66, drive: 62, matter_b: 76, drive_b: 72, uni: 78, strike: 74, bright: 56, space: 52},
     # Piano & Keys (6)
-    {name: "Concert Grand Piano",     cat: "Piano & Keys",     sub: "Real Model Grand + warm DX7 resonance",          ca: 0, cb: 2, pa: 128,pb: 2,  morph: 12, matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 50, space: 95},
+    {name: "Concert Grand Piano",     cat: "Piano & Keys",     sub: "Real Model Grand + warm DX7 resonance",          ca: 0, cb: 2, pa: 131,pb: 2,  morph: 12, matter: 64,  drive: 64,  uni: 50, strike: 50, bright: 50, space: 95},
     {name: "DX7 Rhodes E.Piano",      cat: "Piano & Keys",     sub: "Alg-5 6-op tine sparkle + acoustic felt",        ca: 2, cb: 0, pa: 4,  pb: 5,  morph: 24, matter: 10,  drive: 64,  uni: 42, strike: 70, bright: 62, space: 45},
     {name: "Wurlitzer Bark EP",       cat: "Piano & Keys",     sub: "Reed EP tine + subtle West Coast bark",          ca: 2, cb: 8, pa: 5,  pb: 4,  morph: 28, matter: 16,  drive: 72,  uni: 36, strike: 74, bright: 64, space: 38},
     {name: "Funk Clavinet",           cat: "Piano & Keys",     sub: "Alg-22 punchy FM clav + plucked wire snap",      ca: 2, cb: 5, pa: 7,  pb: 6,  morph: 28, matter: 102, drive: 66,  uni: 24, strike: 78, bright: 72, space: 30},
@@ -398,13 +403,17 @@ def neural9_recipes()
     {name: "Reverse Grain Atmos",     cat: "West Coast & FX",  sub: "Reverse granular cloud + Buchla LPG ripples",    ca: 4, cb: 8, pa: 99, pb: 103,morph: 40, matter: 78,  drive: 82,  uni: 80, strike: 0,  bright: 64, space: 84},
     {name: "Sci-Fi Spectral Drone",   cat: "West Coast & FX",  sub: "Slow wavetable scan + shimmering grain bed",     ca: 3, cb: 4, pa: 103,pb: 96, morph: 50, matter: 70,  drive: 76,  uni: 84, strike: 0,  bright: 62, space: 86},
     # Cross-Synthesis Hybrids (6)
-    {name: "Model Grand Piano ↔ Grains",   cat: "Cross-Synthesis Hybrids", sub: "Real Modeled Grand morphing into shimmer grains", ca: 0, cb: 4, pa: 128, pb: 98, morph: 42, matter: 64, drive: 64, matter_b: 72, drive_b: 62, uni: 54, strike: 50, bright: 52, space: 92},
+    {name: "Model Grand Piano ↔ Grains",   cat: "Cross-Synthesis Hybrids", sub: "Real Modeled Grand morphing into shimmer grains", ca: 0, cb: 4, pa: 131, pb: 98, morph: 42, matter: 64, drive: 64, matter_b: 72, drive_b: 62, uni: 54, strike: 50, bright: 52, space: 92},
     {name: "Model Nylon Guitar ↔ Buchla",  cat: "Cross-Synthesis Hybrids", sub: "Real Nylon Guitar morphing into West Coast LPG", ca: 0, cb: 8, pa: 132, pb: 81, morph: 46, matter: 64, drive: 64, matter_b: 48, drive_b: 88, uni: 50, strike: 50, bright: 12, space: 50},
     {name: "Supersaw VA ↔ Model Horn",     cat: "Cross-Synthesis Hybrids", sub: "Detuned analog poly ↔ real French Horn model",   ca: 1, cb: 0, pa: 81,  pb: 141,morph: 48, matter: 28, drive: 72, matter_b: 78, drive_b: 64, uni: 72, strike: 24, bright: 50, space: 36},
     {name: "DX7 Tine ↔ Shimmer Grains",    cat: "Cross-Synthesis Hybrids", sub: "Alg-5 6-op E.Piano sparkling into reverse grains", ca: 2, cb: 4, pa: 4,  pb: 98, morph: 50, matter: 12, drive: 66, uni: 68, strike: 58, bright: 66, space: 62},
     {name: "Vocal Choir ↔ Shimmer Grains", cat: "Cross-Synthesis Hybrids", sub: "Singing formant tract scattered into 6-grain halo",ca: 7, cb: 4, pa: 52, pb: 52, morph: 54, matter: 62, drive: 52, uni: 82, strike: 0,  bright: 60, space: 76},
     {name: "Karplus Guitar ↔ Grain Cloud", cat: "Cross-Synthesis Hybrids", sub: "Plucked waveguide dissolving into shimmer grains", ca: 5, cb: 4, pa: 24, pb: 46, morph: 58, matter: 54, drive: 58, uni: 72, strike: 74, bright: 66, space: 64}
   ]
+  for blend in blends
+    push(recipes, blend)
+  end
+  return recipes
 end
 
 # Build ONE Neural9 CoProcessor instrument morphing continuously between CORE_A/PROG_A and CORE_B/PROG_B.
@@ -424,7 +433,7 @@ def neural9_instrument(core_a, core_b, prog_a, prog_b)
   let nm = "N9 " + cores[ca].tag + "-" + cores[cb].tag
   if ca == cb
     if ca == 0 and pa >= 128 and pa <= 146
-      nm = "N9 " + phys_list[pa - 128].name
+      nm = "N9 " + physical_program(phys_list, pa).name
     else
       if ca == 0 and pa >= 147 and pa <= 158
         nm = "N9 " + drum_list[pa - 147].name
@@ -433,7 +442,7 @@ def neural9_instrument(core_a, core_b, prog_a, prog_b)
           nm = "N9 " + adrum_list[pa - 159].name
         else
           if ca == 0 and pa >= 171 and pa <= 182
-            nm = "N9 " + phys_list[19 + (pa - 171)].name
+            nm = "N9 " + physical_program(phys_list, pa).name
           else
             let names = universal_gm_names()
             if ca == 0
@@ -526,7 +535,7 @@ def neural9_instrument(core_a, core_b, prog_a, prog_b)
 end
 
 def universal_gm_chip(prog_a, prog_b, chip_mode)
-  let m = clamp(round(chip_mode), 0, 8)
+  let m = clamp(round(chip_mode), 0, 11)
   return neural9_instrument(m, m, prog_a, prog_b)
 end
 
@@ -556,16 +565,6 @@ def neural9_sound_presets()
      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 80, d: 600, s: 85, r: 620}, n9_mat: [],
      voices: [
        {on: 1, core: 7, prog: 52, level: 100, pan: 0, semi: 0, fine: 0, matter: 52, drive: 50, uni: 80, strike: 0, bright: 58, space: 36, vt: 2, style: 0, choir: 4, harmony: 2, effort: 58, ring: 38, growl: 0, env: {a: 90, d: 600, s: 92, r: 620}}
-     ]},
-    {name: "Model Grand Piano", cat: "★ Acoustic & Physical", sub: "Full hammer-felt grand piano + subtle body sympathetic layer",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 400, s: 0, r: 220}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 128, level: 100, pan: 0, semi: 0, fine: 0, matter: 64, drive: 64, uni: 50, strike: 50, bright: 50, space: 100, env: {a: 2, d: 1800, s: 10, r: 420}}
-     ]},
-    {name: "Una Corda Felt", cat: "★ Acoustic & Physical", sub: "Intimate soft-pedal felt grand piano",
-     vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 1, cut: 102, res: 8, fenv: 12, drive: 0, menv: {a: 4, d: 520, s: 0, r: 260}, n9_mat: [],
-     voices: [
-       {on: 1, core: 0, prog: 129, level: 100, pan: 0, semi: 0, fine: 0, matter: 42, drive: 56, uni: 52, strike: 40, bright: 42, space: 85, env: {a: 4, d: 1900, s: 8, r: 520}}
      ]},
     {name: "Concert Nylon Guitar", cat: "★ Acoustic & Physical", sub: "Real plucked nylon strings + warm acoustic body",
      vec_on: 0, vec_x: 0, vec_y: 0, vec_orbit: 0, filter: 0, cut: 127, res: 0, fenv: 0, drive: 0, menv: {a: 2, d: 350, s: 0, r: 180}, n9_mat: [],

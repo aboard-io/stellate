@@ -63,6 +63,13 @@ function fromB64u(str) {
   return new Uint8Array(Buffer.from(clean + pad, 'base64'));
 }
 
+// Fixed-width voices cannot represent all expression and Wavecube controls.
+function needsFullVoice(op) {
+  const part = ddspPartOf(op);
+  const d = part?.set || part?.params;
+  return d && (d.program >= 128 || d.programB >= 128 || d.coreA === 11 || d.coreB === 11);
+}
+
 function ddspPartOf(op) {
   if (!op || !op.inst || !Array.isArray(op.inst.parts)) return null;
   return op.inst.parts.find(p => p && p.kind === 'ddsp') || null;
@@ -98,6 +105,7 @@ function buildN9Inst(d, svf, cho, name) {
           driveB: d.driveB,
           unison: d.unison,
           strike: d.strike,
+          cubeIdx: d.cubeIdx,
           coreA: d.coreA,
           coreB: d.coreB,
           couple: d.couple,
@@ -154,8 +162,8 @@ function encodeOpVoice(op) {
     (pcmA >= 0 ? 8 : 0) |
     (pcmB >= 0 ? 16 : 0);
 
-  const coreA = clamp(Math.round(ds.coreA || 0), 0, 8);
-  const coreB = clamp(Math.round(ds.coreB != null ? ds.coreB : coreA), 0, 8);
+  const coreA = clamp(Math.round(ds.coreA || 0), 0, 11);
+  const coreB = clamp(Math.round(ds.coreB != null ? ds.coreB : coreA), 0, 11);
   const couple = clamp(Math.round(ds.couple || 0), 0, 4);
   const busIn = clamp(Math.round(ds.busIn || 0), 0, 12);
 
@@ -163,8 +171,8 @@ function encodeOpVoice(op) {
   b[i++] = flags;
   b[i++] = (coreA << 4) | coreB;
   b[i++] = (couple << 5) | busIn;
-  b[i++] = clamp(Math.round(ds.program || 0), 0, 158);
-  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 158);
+  b[i++] = clamp(Math.round(ds.program || 0), 0, 182);
+  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 182);
   b[i++] = encLin8(op.pos != null ? op.pos : (ds.morph != null ? ds.morph * 127 : 0), 0, 127);
 
   // 10 Neural9 sculpt macros (preserving exact UI knob state)
@@ -222,7 +230,7 @@ function encodeOpVoice(op) {
   b[i++] = encLin8(cho.mix != null ? cho.mix : 0.3, 0, 1);
 
   // Pad to VOICE_BYTES (44 B)
-  b[i++] = 0; // reserved (e.g. voice-level micro flag)
+  b[i++] = clamp(Math.round(ds.cubeIdx || 0), 0, 255);
   return b;
 }
 
@@ -306,7 +314,7 @@ function decodeOpVoice(b, offset, opName) {
         driveB: Number((fb / 100).toFixed(3)),
         unison: Number((damp / 100).toFixed(3)),
         strike: Number((snap / 100).toFixed(3)),
-        coreA, coreB, couple, pcmA, pcmB, pcmStart, pcmLoop, pcmRev, busIn, busFx,
+        cubeIdx: b[i], coreA, coreB, couple, pcmA, pcmB, pcmStart, pcmLoop, pcmRev, busIn, busFx,
         level, attack, decay, sustain, release, velSens,
       },
       { mode: svfMode, cutoff, res, drive },
@@ -334,18 +342,39 @@ function encodePreset(track) {
   const activeLfos = lfos.map((l, idx) => ({ idx, l: l || {} })).filter(({ l }) => l.rate != null || l.shape || l.depth != null);
   const routes = Array.isArray(P.mod) ? P.mod.filter(r => r && r.src && r.dst && Math.abs(r.amt || 0) > 0).slice(0, 32) : [];
 
+  // Optional trailing data keeps older N9P1 readers aligned while preserving
+  // native slots, cables and editor controls without a fixed-width encoding.
+  const extra = {};
+  const native = opsAll.slice(0, 4).map((o,k) => o && o.type !== 'OFF' &&
+    (needsFullVoice(o) || !activeOps.some(a => a.slot === k)) ? o : null);
+  const micDefaults={'micPair': 0, 'micLX': 27, 'micLY': 62, 'micRX': 73, 'micRY': 62, 'micHeight': 32, 'micPattern': 1};
+  for(const [key,initial] of Object.entries(micDefaults))
+    if(Number.isFinite(P[key]) && P[key]!==initial)extra[key]=P[key];
+  if(Number.isFinite(P.handling) && P.handling!==50)extra.handling=P.handling;
+  for(const key of ['player','sympathy','board','hammerNoise'])
+    if(Number.isFinite(P[key]) && P[key]!==0)extra[key]=P[key];
+  if(P.material?.length){
+    extra.materialMode=P.materialMode??0;
+    extra.slop=P.slop;
+  }
+  if (native.some(Boolean)) extra.native = native;
+  for (const key of ['material','materialCorners','materialMix','materialOrigin','n9Mat','n9Input']) if (P[key]?.length) extra[key] = P[key];
+  if (lfos.some(l => l && (l.shape === 13 || l.div || l.steps?.length || l.rate > 100))) extra.lfo = lfos;
+  if (routes.some(r => typeof r.dst === 'string')) extra.mod = routes;
+  if (P.menv?.pts || P.menv?.s || P.menv?.r != null) extra.menv = P.menv;
+  const extension = Object.keys(extra).length ? new TextEncoder().encode(JSON.stringify(extra)) : null;
   const nOps = activeOps.length;
   const nLfos = activeLfos.length;
   const nRoutes = routes.length;
   const hdrLen = 4 + 2 + 12 + 14 + 3 + 3; // 38 B
-  const totalLen = hdrLen + nOps * (1 + VOICE_BYTES) + nLfos * (1 + 8) + nRoutes * 4 + (hasVox ? 16 : 0) + 1;
+  const totalLen = hdrLen + nOps * (1 + VOICE_BYTES) + nLfos * (1 + 8) + nRoutes * 4 + (hasVox ? 16 : 0) + (extension?.length || 0) + 1;
   const out = new Uint8Array(totalLen);
   let i = 0;
 
   // Magic + version + flags
   for (let m = 0; m < 4; m++) out[i++] = MAGIC[m];
   out[i++] = 1; // version 1
-  out[i++] = (tr.vecOn ? 1 : 0) | (hasVox ? 2 : 0) | ((tr.mode === 3 ? 1 : 0) << 2);
+  out[i++] = (tr.vecOn ? 1 : 0) | (hasVox ? 2 : 0) | ((tr.mode === 3 ? 1 : 0) << 2) | (extension ? 8 : 0);
 
   // 12-char ASCII patch name
   const nm = String(P.name || tr.name || 'NEURAL9').slice(0, 12);
@@ -433,6 +462,7 @@ function encodePreset(track) {
     out[i++] = 0; out[i++] = 0;
   }
 
+  if (extension) { out.set(extension, i); i += extension.length; }
   out[i] = crc8(out, i);
   return out;
 }
@@ -529,11 +559,33 @@ function decodePreset(bytes) {
     for (const o of ops) if (o && o.type === 'BUILT') Object.assign(o, voxMeta);
   }
 
+  const restored = {};
+  if (flags & 8) {
+    let extra;
+    try { extra = JSON.parse(new TextDecoder().decode(bytes.subarray(i, bytes.length - 1))); }
+    catch { return null; }
+    if (!extra || typeof extra !== 'object') return null;
+    for(const key of ['handling','player','sympathy','board','hammerNoise'])
+      if(Number.isFinite(extra[key]))restored[key]=Math.max(0,Math.min(100,extra[key]));
+    for(const key of ['micPair','micLX','micLY','micRX','micRY','micHeight','micPattern']){
+      const limit=key==='micPair'?1:key==='micPattern'?2:100;
+      if(Number.isFinite(extra[key]))restored[key]=Math.max(0,Math.min(limit,Math.round(extra[key])));
+    }
+    if(Number.isFinite(extra.slop))restored.slop=extra.slop;
+    if(Number.isInteger(extra.materialMode))restored.materialMode=extra.materialMode;
+    if (Array.isArray(extra.native)) extra.native.slice(0, 4).forEach((o,k) => {
+      if (o && typeof o.type === 'string') ops[k] = o;
+    });
+    for (const key of ['material','materialCorners','materialMix','materialOrigin','n9Mat','n9Input','mod','lfo']) {
+      if (Array.isArray(extra[key])) restored[key] = extra[key];
+    }
+    if (extra.menv && typeof extra.menv === 'object') restored.menv = extra.menv;
+  }
   return {
     name,
     byteLen: bytes.length,
     vecOn, vecX, vecY, vecOrbit,
-    patch: { name, algo, filter, cut, res, drive, fenv, fshape, keytrack, glide, width, bits, rate, level, menv: { a: ma, d: md, s: 0, r: 300 }, ops, lfo, mod },
+    patch: { name, algo, filter, cut, res, drive, fenv, fshape, keytrack, glide, width, bits, rate, level, menv: { a: ma, d: md, s: 0, r: 300 }, ops, lfo, mod, ...restored },
   };
 }
 
@@ -613,7 +665,7 @@ function packSongForUrl(song) {
     if (!p || !Array.isArray(p.ops)) return;
     for (let k = 0; k < p.ops.length; k++) {
       const o = p.ops[k];
-      if (o && o.type === 'BUILT' && ddspPartOf(o)) {
+      if (o && o.type === 'BUILT' && ddspPartOf(o) && !needsFullVoice(o)) {
         p.ops[k] = { __n9: toB64u(encodeOpVoice(o)) };
       }
     }

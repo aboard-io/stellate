@@ -1,0 +1,124 @@
+/* Focused instrument view. Track accents identify tracks, slot colors identify cables. */
+.n9-editor {
+  --ink:var(--ds-action); --edge:var(--ds-edge); --dim:var(--ds-secondary); --well:var(--ds-well);
+  flex:1; min-height:0; padding:12px clamp(12px,2vw,32px) 18px; overflow:auto;
+  background:var(--ds-canvas); color:var(--ds-ink); font:14px/1.3 var(--ds-type); color-scheme:dark;
+}
+.n9-editor :is(button,select) {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px; cursor:pointer;
+  padding:0 10px; height:var(--ds-height); min-width:0; max-width:100%; font:550 13px/1.3 var(--ds-type);
+  color:#dbe4ef; background:var(--ds-control); border:1px solid var(--ds-stroke); border-radius:var(--ds-radius);
+  letter-spacing:0; white-space:nowrap; text-overflow:ellipsis; overflow:hidden;
+}
+.n9-editor select {display:block; padding-right:5px;}
+.n9-editor :is(button,select):hover {border-color:var(--ink); color:white}
+.n9-editor button.chosen {color:var(--ink);border-color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,var(--well))}
+.n9-editor :focus-visible { outline:2px solid white;outline-offset:2px }
+.n9-editor :is(nav,.n9-toolbar,.n9-pads,.n9-foot,header,h3) {display:flex;align-items:center;gap:8px}
+.n9-editor :is(nav,.n9-toolbar,.n9-pads,.n9-grid) {max-width:1580px;margin:auto}
+.n9-editor :is(nav,.n9-pads) {overflow:auto;scrollbar-width:thin}
+.n9-editor :is(nav,.n9-pads) button {flex:1 0 auto;min-width:80px;height:36px}
+.n9-editor nav button:before {content:"";height:8px;width:8px;border-radius:50%;background:var(--ink)}
+.n9-editor .n9-toolbar {padding:15px 0;gap:14px}
+.n9-toolbar strong {letter-spacing:-.7px;font-size:21px}
+.n9-toolbar h2 {font-size:16px;font-weight:500;letter-spacing:.01em;color:var(--dim);margin:0 auto 0 0;padding-left:14px;border-left:1px solid var(--edge);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.n9-toolbar select {width:220px}
+.n9-editor .n9-toolbar button.chosen {background:var(--ink);color:#092b27}
+.n9-pads:not(:empty) {padding-bottom:12px}
+.n9-editor .n9-grid {
+  display:grid; grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;
+  grid-template-rows: minmax(254px,1fr) minmax(282px,1fr);min-height:calc(100% - 106px);
+}
+.n9-editor:has(.n9-pads:not(:empty)) .n9-grid {min-height:calc(100% - 154px)}
+.n9-grid section {display:flex;flex-direction:column;min-width:0;gap:12px;padding:16px;background:var(--ds-surface);border:1px solid var(--edge);border-radius:12px;grid-column:span 2}
+.n9-grid :is(.n9-sources,.n9-links) {grid-column:span 3}
+.n9-grid h3 {font-size:15px;font-weight:620;letter-spacing:0;margin:0 auto 0 0;white-space:nowrap}
+.n9-grid h3 svg {color:var(--ink)}
+.n9-grid header {min-height:30px;gap:5px}
+.n9-grid header button {padding:0 8px;height:28px}
+.n9-grid header select {max-width:52%}
+.n9-editor .n9-source {display:grid;grid-template-columns:34px minmax(90px,1.4fr) 1fr 1fr;align-items:center;gap:14px;flex:1}
+.n9-editor .n9-source button {color:var(--ink);font-weight:750}
+.n9-editor .n9-source small {grid-column:span 2}
+.n9-editor :is(.n9-foot,small) {color:var(--dim);font-size:12px}
+.n9-editor :is(.ds-parameters,.n9-source,.n9-foot) > .isl {flex:1;min-width:0;width:100%}
+.n9-editor output {pointer-events:none;background:#edf4ff;color:#16202b;border-radius:4px;padding:4px 7px;font:600 12px system-ui;position:absolute;top:6px;right:6px;z-index:1}
+.n9-editor output:empty {display:none}
+.n9-editor .n9-foot {justify-content:space-between;gap:14px;min-height:var(--ds-height)}
+.n9-editor .n9-scope {width:34%;height:28px}
+.n9-editor :is(.n9-plot,.n9-stage) {flex:1;min-height:96px;border:1px solid #2b3947;position:relative;border-radius:8px;background:var(--well);overflow:hidden}
+.n9-editor :is(.n9-plot,.n9-stage) canvas {position:absolute;width:100%;height:100%;inset:0;touch-action:none;cursor:crosshair}
+.n9-editor .n9-stage {background:radial-gradient(#344052 1px,transparent 1px) center / 16px 16px,var(--well)}
+.n9-editor .n9-stage button {position:absolute;transform:translate(-50%,-50%);touch-action:none;width:32%;border-color:var(--ink);color:var(--ink);height:36px;cursor:grab}
+.n9-editor .n9-stage .n9-thumbnail {position:static;width:32%;height:24px;pointer-events:none}
+.n9-editor .n9-stage .empty {border:1px dashed #465360;background:#151d28;color:#9ba7b9;cursor:pointer}
+.n9-editor .n9-links select:first-child {max-width:35%}
+.n9-editor .n9-filter {--ink:#ffba75}
+.n9-editor .n9-motion {--ink:#b6a3ff}
+.n9-editor .n9-motion .n9-foot select {max-width:36%}
+.n9-editor .n9-motion .n9-foot {gap:8px}
+.n9-top {flex-wrap:nowrap;overflow:auto}
+body .cmp-modal {height:min(84dvh,760px);max-height:90dvh}
+body .cmp-modal .cmp-body {flex:1;min-height:0;overflow-y:auto}
+@media(max-width:1100px) {
+ .n9-editor .n9-grid {grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:260px}
+ .n9-editor .n9-grid section {grid-column:span 1;padding:12px}
+ .n9-editor .n9-grid .n9-motion {grid-column:span 2;min-height:270px}
+ .n9-editor .n9-source {gap:7px}
+}
+@media(max-width:820px) {
+ .n9-editor .n9-grid {display:flex;flex-direction:column}
+ .n9-editor .n9-grid section {min-height:260px}
+ .n9-editor .n9-toolbar {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+ .n9-editor .n9-toolbar h2 {width:auto;grid-column:span 2}
+ .n9-editor .n9-toolbar select {grid-column:span 2;width:100%}
+ .n9-top .topbar-spacer {display:none}
+ .n9-top {gap:4px;padding-inline:6px}
+ .n9-top button {white-space:nowrap}
+ .n9-editor .n9-links:has(.ds-wavecube) header {flex-wrap:wrap}
+ .n9-editor .n9-links:has(.ds-wavecube) header select {width:100%;max-width:100%}
+ .n9-editor .n9-stage button {padding:0 4px;font-size:11px;gap:3px}
+ .n9-editor .n9-source {grid-template-columns:30px minmax(90px,1.3fr) 1fr 1fr}
+ .n9-editor .n9-links .n9-foot {gap:6px;flex-wrap:wrap}
+ .n9-editor .n9-links .isl {min-width:105px}
+}
+
+.n9-grid h3 {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.n9-grid header button {flex:none}
+.n9-editor .ds-parameters .isl {font-size:11px}
+.n9-grid .n9-body {grid-column:1/-1}
+.n9-grid .n9-body header select {flex:1}
+.n9-grid .n9-links.material .ds-wavecube {min-height:160px}
+.n9-grid .n9-links.material .isl {height:26px}
+.n9-grid .n9-links.material header {flex-wrap:wrap}
+@media(max-width:1100px) {
+  .n9-editor .n9-grid .n9-body {grid-column:1/-1}
+}
+
+.n9-editor .n9-playing-tip {display:none}
+.n9-editor .n9-toolbar > .isl {min-width:112px}
+@media(max-width:720px){
+  .n9-editor .n9-toolbar:has(> .isl) {grid-template-columns:minmax(0,1fr) 30% auto}
+  .n9-editor .n9-toolbar:has(> .isl) select {grid-column:auto;min-width:0}
+  .n9-editor .n9-toolbar > .isl {width:100%;min-width:0;min-height:32px}
+  body.studio .n9-editor .ds-parameters:has([data-name="Player"],[data-name="Wind chest"]) {
+    gap:8px 12px;align-content:center;grid-auto-rows:minmax(38px,1fr)
+  }
+  body.studio .n9-editor .ds-parameters .isl.ds-isl {min-height:38px}
+  .n9-editor .n9-playing-tip {display:block;font:13px/1.4 system-ui;padding:8px 2px;color:var(--ds-ink)}
+}
+.n9-editor .n9-player-view {display:block;flex:none;width:100%;min-width:0;height:44px;background:var(--ds-well);border-radius:var(--ds-radius)}
+.n9-capture {padding:22px;background:var(--ds-well);border-radius:var(--ds-radius);flex:1;display:grid;align-items:center}
+.n9-mic-map {position:relative;width:100%;height:100%;min-height:145px;max-height:280px}
+.n9-mic-map canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+body .n9-editor .n9-grid .n9-links .n9-mic-map .n9-mic {position:absolute;transform:translate(-50%,-50%);border:2px solid white;
+  width:37px;height:37px;border-radius:50%;color:white;background:#006963;touch-action:none;cursor:grab;
+  box-shadow:0 2px 5px #30260965,0 0 0 var(--reach) #00988940}
+body .n9-editor .n9-grid .n9-links .n9-mic-map .n9-mic:last-child {background:#6548a1;box-shadow:0 2px 5px #30260965,0 0 0 var(--reach) #7058bf40}
+body .n9-editor .n9-grid .n9-links .n9-mic-map .n9-mic:focus {z-index:2;outline:2px solid var(--ds-ink);outline-offset:2px}
+.n9-capture + .n9-foot {display:flex;flex-wrap:wrap;gap:6px}
+.n9-capture + .n9-foot .isl {min-width:114px}
+@media(max-width:540px){
+ .n9-editor .n9-capture + .n9-foot {display:grid;grid-template-columns:1fr auto auto}
+ .n9-editor .n9-capture + .n9-foot .isl {grid-column:1/-1}
+}

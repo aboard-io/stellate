@@ -11,6 +11,7 @@
 #include <cstdint>
 
 namespace s88 {
+namespace material { struct Settings; }
 struct Op;
 struct Resynth;
 struct Sample;
@@ -19,7 +20,15 @@ namespace kind {
 
 constexpr int memLen = 4096;     // floats of memory an operator has (the PLUCK's string, EngineImpl.h pluckLen), zeroed at a note's start
 constexpr int stateBytes = 2048; // and its model's own state
-struct Mem { float* buf; void* st; };
+struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr; };
+// The bridge returns energy to the first few free modes. Limit the injection
+// by each pole's loss so a held key cannot accumulate unbounded resonance.
+template<class T> inline void bridgeReturn(T& n, float reaction) {
+    for (int j=0; j<n.nM && j<6; ++j) {
+        const float loss = 1.f - (n.pr[j]*n.pr[j]+n.pi[j]*n.pi[j]);
+        if (loss>0 && loss<.1f) n.zr[j] += reaction*loss/(j+1);
+    }
+}
 template <class T> inline T& state(Mem m) { return *static_cast<T*>(m.st); }
 
 // one LFO for the instrument (section 70.1: FM6 and FM4's, as the originals had one, not one a voice): a track's place
@@ -53,6 +62,8 @@ struct Lfo {
 
 // what a model is told: at the note's start (n 0) and once a control block (n its samples)
 struct Ctl {
+    const material::Settings* material = nullptr;
+    const float* lanes = nullptr;
     const Op* op = nullptr;
     const Sample* smp = nullptr; // the operator's sample (a kind that takes one), or null
     const WaveSet* tab = nullptr; // its wavetable set (VECTOR)
@@ -62,6 +73,12 @@ struct Ctl {
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
     bool held = true;                  // the key is down
     bool drum = false;                 // one-shot drum pad voice (MODE_DRUMS): decays to 0 and frees slot when quiet
+    float damping = 0, motion = -1;
+    float handling = 0;
+    float attackTime=0, attackDepth=0;
+    float player = 0, connection = 0, shift = 0, air = 1, supply = 1, bowMotion = 1;
+    int previous = -1;
+    float tongue = -1, growl = -1, flutter = -1, brassMute = -1;
     float soft = 0;                    // the track's soft pedal (CC67), 0..1: a kind with an action reads it (PIANO)
     uint32_t seed = 1;
     // its unison (57.2): the copies of the model wanted (a model that takes none plays one) and each one's pitch over hz;
@@ -136,6 +153,9 @@ void analyseResynth(const Sample& s, Resynth& out);
 void vowelAt(float x, float size, float* f, float* a, float* b);
 
 // the models, each in its own file
+extern const Model MATERIAL_VOICE;
+extern const Model ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
 extern const Model STRETCH, FREEZE, SMEAR;                                   // Spectral.cpp
@@ -148,7 +168,11 @@ extern const Model FOF, VOSIM, LPC, LPC_SAMPLE;                              // 
 extern const Model BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG;                         // Chaos.cpp
 extern const Model FM6_CLEAN, FM6_VINTAGE;                                   // Fm6.cpp (section 70)
 extern const Model FM4_CLEAN, FM4_VINTAGE;                                   // Fm4.cpp
-extern const Model GRAND, UNA_CORDA, GRAND_2, GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
+#ifdef PIANO_FIT
+extern const Model GRAND, GRAND_2;
+#endif
+extern const Model GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
+extern const Model OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON;
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT; // Guitar.cpp (GUITAR, docs/GUITAR.md)

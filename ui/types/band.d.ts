@@ -386,6 +386,7 @@ interface BandSubOf { sub: BandSub & { sel: number }; bar: BandNote[] }
 type BandMembersWanted = (number | string | boolean | null)[] | null | undefined;
 /** build's choices */
 interface BandBuildOpts {
+  curve?: string | number[];
   genre?: string; themes?: (string | null | undefined)[] | null; members?: BandMembersWanted; seed?: number;
   bars?: number; whole?: boolean; lyric?: string; name?: string; literal?: boolean; rules?: BandRules | null;
 }
@@ -431,13 +432,13 @@ interface BandApi {
   /** a theme's text: one bar, or up to THEME_BARS (bar: its steps a bar, 12 or 16) */
   parseTheme(text: string | null | undefined, bar?: number): BandTheme;
   THEME_BARS: number;
-  VAR_KINDS: string[]; DRUM_KINDS: string[]; CURVES: string[];
+  VAR_KINDS: string[]; DRUM_KINDS: string[]; CURVES: string[]; curveAt(cv:number,p:number,i:number):number; sectionLevels(line:number[], sections:{bars:number}[]):number[];
   varDrums(text: string, v: BandVar, N: number): string;
   lanesOf(text: string): Record<string, string>;
   varText(text: string, v: BandVar, N: number): string;
   varName(v: BandVar): string;
   bpmOf(g: BandGenre, seed: number): number;
-  formOf(g: BandGenre | string, seed: number, rules?: BandRules | null): BandFormShown | null;
+  formOf(g: BandGenre | string, seed: number, rules?: BandRules | null, curve?: string | number[]): BandFormShown | null;
   genreParts(g: Partial<BandGenre>): BandGenreParts; sectionParts(g: Partial<BandGenre>, sec: Partial<BandGenreSection> | null | undefined, P?: BandGenreParts): BandSectionParts;
   progBars(p: BandGenreProg, meter?: string): { degs: number[]; r2: (number | null)[] | null; q: string[][] | null };
   barBeats(meter?: string): number; PROG_NAMES: string[]; QUALITIES: string[]; PART_DEFAULT: number; PART_ANY: number;

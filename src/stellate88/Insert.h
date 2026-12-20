@@ -208,7 +208,8 @@ class TrackStrip { // level, pan and mute into the main mix (or a GROUP, a pad's
 public:
     // pre (section 35): bit k, send k is taken before the fader and the pan (still cut by the mute)
     void process(const float* L, const float* R, float level, float pan, bool muted, const float* sends,
-                 float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre = 0);
+                 float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre = 0,
+                 const float* drive = nullptr, bool source = true);
     float peak = 0;
     void reset() { gl = gr = gm = -1; for (auto& g : gs) g = -1; }
     // WIDTH (section 3.1), before the level and pan: the side (L-R)/2 times width/100 up to 100; past it, the side above

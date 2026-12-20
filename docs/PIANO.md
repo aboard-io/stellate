@@ -1,5 +1,7 @@
 # The grand piano: theory, measurements and targets
 
+**Current runtime** — Grand Piano 3 is the only physical grand. The player, Material, the resonant field and the BUILT program slots use this profile. Soft pedal remains an action on this instrument, including the saved fixed-pedal operator. Historical profiles are available to offline fitting builds only. Older measurements below document the original profiles. Sampled pianos and wavetable hybrids are separate sounds.
+
 2026-12-15. The ground for a modelled grand (a hammer, stiff strings, coupled unisons, a soundboard, dampers),
 the way Modartt's Pianoteq is built: no samples for the tone. This page has the physics with its sources, what the
 recordings in the repo measure, what the present CONCERT GRAND measures, a table of targets for the model, and
@@ -2929,3 +2931,56 @@ Marked as at the top: [read], [abstract], [memory].
 - Zambon, S., Lehtonen, H.-M. and Bank, B. "Simulation of piano sustain-pedal effect by parallel second-order
   filters", DAFx (2008). [read] Zambon, S., Bank, B. and others, "Expressive physical modeling of keyboard
   instruments: from theory to implementation", AES 134th Convention e-Brief (2013). [memory: title only]
+
+## Grand 3 treble voicing · December 2026
+
+The live Grand 3 model interpolates six corrections every three semitones above A4. Hammer hardness, strike position, soundboard coupling and decay change the physical settings. Two more gains adjust the second and third partials at the bridge throughout contact and free vibration. The existing pitch and unison tables stay in place. The same settings apply to Grand 3 with Player off. Other profiles use the original path.
+
+The Bach targets come from Kimiko Ishizaka's [Open Well-Tempered Clavier](https://archive.org/details/bach-well-tempered-clavier-book-1), BWV 846, 848, 850 and 860. A spectral flux detector identified 381 candidate attacks after screening. For each pitch group, compare the second and third partial energies relative to the fundamental, subtracting the preceding spectrum and giving each piece a separate median. Room sound, neighboring notes and unknown velocity limit this comparison. A first attempt favored the preludes too strongly and performed worse on [Open Goldberg](https://archive.org/details/cassetteur-open-goldberg-v1) Variation 5. The revision gives repeated pitches less influence and penalizes large changes to the existing sound. BWV 866 served as a fresh check.
+
+Alexander Holm's [Salamander Grand Piano V3](https://archive.org/details/SalamanderGrandPianoV3) Yamaha C5 recordings are [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The analysis uses the original 44.1 kHz WAVs, velocity layers 6, 9 and 12, C5 to C8 in minor thirds. The fit compares normalized spectral energy in the first 40 ms and the fundamental 300 ms later. From C6 upward only Yamaha notes provide targets. The engine contains fitted coefficients. No recording is embedded.
+
+Mean absolute differences in dB, measured again through the rebuilt WASM engine, are below. The Bach numbers compare smoothed pitch groups. The Yamaha numbers compare individual keys and velocities. These are feature errors, not ratings of perceived realism.
+
+| Comparison | Before | Fitted |
+|---|---:|---:|
+| Four Bach preludes | 5.625 | 4.488 |
+| Goldberg Variation 5, development check | 2.009 | 2.119 |
+| BWV 866, separate check | 3.773 | 3.739 |
+| Yamaha C6–C8 second partial | 12.008 | 7.065 |
+| Yamaha C6–C8 third partial where measurable | 13.239 | 7.316 |
+| Yamaha C6–C8 low attack energy | 4.828 | 3.503 |
+| Yamaha C6–C8 fundamental decay | 9.491 | 7.294 |
+
+To reproduce, use Python with NumPy, SciPy and SoundFile. Put the original FLACs listed in tools/model_lab/piano_references.json under ~/Library/Caches/Stellate/Bach and the unretuned Yamaha WAVs directly under ~/Library/Caches/Stellate/Yamaha. The saved grand3_baseline.npz contains only measured features from the pre-fit engine and its eight parameter perturbations. To establish a new baseline run the probe against an uncorrected build with sweep as its second argument, then pass the resulting directory in place of baseline. Each strike gets a fresh engine.
+
+```sh
+mkdir -p /tmp/grand3-check
+node tools/model_lab/grand3_probe.mjs /tmp/grand3-check
+python tools/model_lab/fit_grand3.py baseline /tmp/grand3-check
+python tools/model_lab/fit_grand3.py baseline
+```
+
+### Capture in Neural9
+
+In Sound, load Grand Piano 3 and open Capture. Direct keeps the existing
+bench view. Stereo enables a downward-facing pair. Drag either letter or
+use its arrow keys (Shift for larger steps). Moving a control enables
+the pair. Swap exchanges the two positions. Height and pickup pattern
+are shared. Coincident positions give the same pickup in both channels.
+
+The patch stores micPair (0 direct, 1 stereo), micLX, micLY, micRX, micRY,
+micHeight (0–100), and micPattern (0 omni, 1 cardioid, 2 figure eight).
+X runs from bass to treble. Y runs from tail to keyboard. Height spans
+12 cm to 1.02 m. The near-field model uses two effective sources per key,
+a direct action tap and a dispersed body, over a 1.38 by 1.65 m area.
+Moving a mic changes path delay, attenuation and pickup angle. The
+delay line caps each path at 254 samples. The common sympathetic bank
+is driven before pickup, then captured along with pedal noise. The fixed
+bench reflections are bypassed in this view. The mic pair does not feed
+the Neural9 modulation matrix. With matrix processing or ring modulation
+the key uses the processed body alone to keep the dry action from leaking.
+
+Other single-copy physical operators approximate contact and body with
+two frequency bands over a smaller surface. This is a near-field
+approximation. It does not simulate walls or a full room impulse response.

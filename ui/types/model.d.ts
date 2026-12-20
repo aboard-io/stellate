@@ -59,9 +59,14 @@ interface Lfo {
 interface Route { src: number; dst: string; amt: number; via: number; [k: string]: any }
 /** a patch (M.patch): the voice, its four operators, LFOs and routes */
 interface Patch {
+  material?: number[];
+  materialMode?: number;
+  materialOrigin?: number[];
+  materialMix?: number[];
+  materialCorners?: number[][];
   name: string; algo: number; filter: number; cut: number; res: number; drive: number; grit: number; keytrack: number; fenv: number;
   menv: Env; glide: number; glideMode: number; accent: number; panMode: number; width: number; bits: number; rate: number; law: number;
-  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; board?: number; sympathy?: number; hammerNoise?: number; fshape: number;
+  crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; player?: number; handling?: number; board?: number; sympathy?: number; hammerNoise?: number; fshape: number;
   speech: { rate: number; size: number; vib: number; glide: number };
   ops: Operator[]; lfo: Lfo[]; mod: Route[]; drv?: any;
   /** its paths (docs/CUBE.md part two): sources PATH n X Y Z */
@@ -200,7 +205,7 @@ interface S88Model {
   genWidth(y: number): number;
   genWave(name: string, x: number, y: number, p: number, z?: number): number;
   cubeOps<P extends Partial<Patch> | null | undefined>(p: P): P;
-  cubeAt(name: string, pos: number, posY: number, p?: number): number;
+  cubeAt(name: string, pos: number, posY: number, p?: number, posZ?: number): number;
   cubePos: ((number[] | null)[] | null)[];
   pathPos: ((number[] | null)[] | null)[];
   lfoPos: ((number[] | null)[] | null)[];
@@ -226,6 +231,7 @@ interface S88Model {
   MOD_GROUPS: ModGroup[];
   modGroupOf(dst: string | number): number;
   destShort(id: string): string;
+  ARTICULATIONS: { id: string; label: string; family: string; field?: string }[];
   LANES: { id: string; perform?: string }[]; LANE_PLAY: string[]; LANE_FROM_V2: (string | null)[];
   laneIndex(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
   laneValue(lane: { vals: number[]; play?: string }, local: number, pass: number, len: number): number;
@@ -267,7 +273,7 @@ interface S88Model {
   REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_BARS: number[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };
   ROLES: string[];
-  MIX_DEFAULTS(): { gain: number; monoBass: number; monoHz: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };
+  MIX_DEFAULTS(): { consoleDrive: number; consoleOn: number; gain: number; monoBass: number; monoHz: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };
 
   // the host's parameters
   TRACK_PARAMS: StripParam[]; PARAMS: HostParam[];

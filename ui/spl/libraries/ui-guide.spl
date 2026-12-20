@@ -77,7 +77,8 @@ def render_guide_modal(song_d, st, ctx)
     end
     let g_sel = ui_sel("cof-select cmp-genre-select", g_opts, g.genre, {"aria-label": "Choose Genre"}, {do: "guide_set_genre"})
     let rand_btn = ui_btn("btn sm", "🎲 Any Genre", {do: "guide_random_genre"})
-    push(body_kids, ui_el("div", "cmp-genre-bar", [search_in, g_sel, rand_btn]))
+    let seed = {t: "input", c: "cmp-seed", a: {type: "number", min: "1", max: "9000", "aria-label": "Genre seed"}, v: str(g.seed), on: {change: {do: "guide_seed"}}}
+    push(body_kids, ui_el("div", "cmp-genre-bar", [search_in, g_sel, rand_btn, ui_el("label", "seed-label", [ui_txt("span", "", "Seed"), seed]), ui_btn("btn sm", "New seed", {do: "guide_new_seed"})]))
 
     let chip_kids = []
     for nm in quick_genres()

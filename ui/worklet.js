@@ -28,6 +28,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.m = null;
     /** @type {any[]} */
     this.waiting = [];
+    this.disposed = false;
     this.frames = 0;
     this.ticks = 0;
     /** @type {WorkletTiming} */
@@ -37,8 +38,13 @@ class S88Processor extends AudioWorkletProcessor {
     this.clockOn = false;
     /** @type {number[][]} */
     this.clockQ = [];
-    this.port.onmessage = e => (this.m ? this.handle(e.data) : this.waiting.push(e.data));
+    this.port.onmessage = e => {
+      if(e.data.type==='dispose'){this.disposed=true;this.waiting=[];this.m=null;this.port.close();return;}
+      if(this.m)this.handle(e.data);
+      else this.waiting.push(e.data);
+    };
     globalThis.S88Engine({ wasmBinary: options.processorOptions.wasm, print() {}, printErr() {} }).then(m => {
+      if(this.disposed)return;
       this.m = m;
       m._s88_init(sampleRate, 128);
       this.port.postMessage({ type: 'ready', sampleRate });
@@ -106,6 +112,7 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** @param {Float32Array[][]} inputs @param {Float32Array[][]} outputs */
   process(inputs, outputs) {
+    if(this.disposed)return false;
     const m = this.m, out = outputs[0];
     if (!m || !out || !out[0]) return true;
     const n = out[0].length, t0 = globalThis.__s88now();

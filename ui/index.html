@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="simple.css?v=68">
+<link rel="stylesheet" href="simple.css?v=69">
 <link rel="stylesheet" href="pixel.css?v=62">
-<link rel="stylesheet" href="studio-ds.css?v=7">
+<link rel="stylesheet" href="studio-ds.css?v=10">
+<link rel="stylesheet" href="neural9-editor.css?v=3">
+<link rel="stylesheet" href="studio-day.css?v=3">
+<link rel="stylesheet" href="console.css?v=2">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -21,9 +24,9 @@
     document.body.appendChild(s);
   });
   const CORE = [
-    'model.js?v=44',
+    'model.js?v=46',
     'midi-io.js',
-    'web-backend.js?v=54',
+    'web-backend.js?v=58',
     'bridge.js?v=48',
     'os/host/host.js',
     'os/music/theory.js',
@@ -32,7 +35,7 @@
     'os/doc/ops.js',
     'os/doc/names.js',
     'os/doc/fold.js',
-    'os/doc/schema.js?v=43',
+    'os/doc/schema.js?v=46',
     'os/doc/edits.js',
     'os/doc/store.js',
     'os/core/spl.js?v=3',
@@ -42,9 +45,21 @@
     'video-gpu.js?v=46',
     'os/app/solid-lib.js?v=1',
     'video-engine.js?v=48',
-    'n9-pack.js?v=47',
+    'n9-pack.js?v=50',
     's88-floppy.js?v=48',
-    'spl-ui.js?v=74',
+    'os/core/defs.js',
+    'studio-components.js?v=2',
+    'studio-control.js',
+    'articulation-lanes.js',
+    'infoslider.js?v=2',
+    'console.js',
+    'wavecube.js?v=2',
+    'model-tuning.js',
+    'model-kit.js?v=4',
+    'material.js?v=2',
+    'material-fit.js?v=2',
+    'neural9-editor.js?v=4',
+    'spl-ui.js?v=79',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
   window.S88Solid = window.S88Solid || {};

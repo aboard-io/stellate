@@ -351,44 +351,6 @@ def render_arrange(song_d, st, ctx)
       title: "Click to show/hide Sound signal path for " + tr_name
     }, {do: "toggle_row_sound", track: ti, stop: true})
 
-    let m_cls = "ms-btn mute"
-    let m_tip = "Mute " + tr_name
-    let m_press = "false"
-    if tr.mute == true
-      m_cls = "ms-btn mute on"
-      m_tip = "Unmute " + tr_name
-      m_press = "true"
-    end
-    let s_cls = "ms-btn solo"
-    let s_tip = "Solo " + tr_name
-    let s_press = "false"
-    if tr.solo == true
-      s_cls = "ms-btn solo on"
-      s_tip = "Unsolo " + tr_name
-      s_press = "true"
-    end
-
-    let arr_pcls = "row-view-pill pill-arr"
-    let lne_pcls = "row-view-pill pill-lne"
-    let ops_pcls = "row-view-pill pill-ops"
-    let snd_pcls = "row-view-pill pill-snd"
-    let mix_pcls = "row-view-pill pill-mix"
-    if rv == "arrange"
-      arr_pcls = arr_pcls + " active"
-    end
-    if rv == "lanes"
-      lne_pcls = lne_pcls + " active"
-    end
-    if rv == "ops"
-      ops_pcls = ops_pcls + " active"
-    end
-    if rv == "sound"
-      snd_pcls = snd_pcls + " active"
-    end
-    if rv == "mix"
-      mix_pcls = mix_pcls + " active"
-    end
-
     let head_cls = "lane-head track-head"
     if st.active_track == ti
       head_cls = head_cls + " kbd-target"
@@ -624,12 +586,12 @@ def render_arrange(song_d, st, ctx)
     # Sticky left-column live-animated LFO mini-tiles (click to edit popover, drag onto any control to modulate!)
     let th_lfo_node = none
     if tr.mode != 3 and tr.mode != 4
-      let lfo_srcs = [2, 3, 12]
-      let lfo_cnts = [0, 0, 0]
+      let lfo_srcs = [2, 3, 12, 13]
+      let lfo_cnts = [0, 0, 0, 0]
       if tr.patch != none and type(tr.patch.mod) == "list"
         for mr in tr.patch.mod
           if mr != none and mr.amt != none and mr.amt != 0
-            for li_c in range(3)
+            for li_c in range(4)
               if mr.src == lfo_srcs[li_c]
                 lfo_cnts[li_c] = lfo_cnts[li_c] + 1
               end
@@ -638,7 +600,7 @@ def render_arrange(song_d, st, ctx)
         end
       end
       let lfo_tiles = []
-      for li in range(3)
+      for li in range(4)
         let t_cls = "th-lfo-tile n9-lfo-drag"
         if lfo_cnts[li] > 0
           t_cls = t_cls + " has-routes"
@@ -665,7 +627,7 @@ def render_arrange(song_d, st, ctx)
             "data-lfo-track": str(ti),
             "data-mod-drop": "LFO " + str(li + 1) + " RATE",
             "data-mod-track": str(ti),
-            title: "LFO " + str(li + 1) + ": Click to edit · Drag onto CUTOFF, XY, PITCH, PAN or another LFO to modulate"
+            title: "LFO " + str(li + 1) + ": Click to edit · Drag to a control to modulate or onto a point lane or op grid to draw its shape"
           },
           on: {click: {do: "snd_open_lfo_pop", track: ti, idx: li, stop: true}},
           ch: t_kids
@@ -684,8 +646,8 @@ def render_arrange(song_d, st, ctx)
     end
     let ms_kids = [
       lvl_isl,
-      ui_btn_a(m_cls, "M", {title: m_tip, "aria-pressed": m_press}, {do: "toggle_mute", track: ti, stop: true}),
-      ui_btn_a(s_cls, "S", {title: s_tip, "aria-pressed": s_press}, {do: "toggle_solo", track: ti, stop: true})
+      ds_track_toggle("mute", "M", tr_name, ti, tr.mute == true),
+      ds_track_toggle("solo", "S", tr_name, ti, tr.solo == true)
     ]
     if rv != "sound"
       push(ms_kids, ui_btn_a("ms-btn row-cmp-btn", cmp_ico, {title: "Collapse / expand row"}, {do: "toggle_row_compact", track: ti, stop: true}))
@@ -699,13 +661,7 @@ def render_arrange(song_d, st, ctx)
       ui_el("div", "track-vu-bar ds-oled", [
         ui_el_a("div", "track-vu-fill", {"data-vu-track": str(ti)}, [])
       ]),
-      ui_el("div", "track-mode-pills ds-seg", [
-        ui_btn_a(arr_pcls, "ARR", {title: "Show Arrange patterns for " + tr_name}, {do: "set_row_view", track: ti, view: "arrange", stop: true}),
-        ui_btn_a(lne_pcls, "LNE", {title: "Show Point Automation Lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "lanes", stop: true}),
-        ui_btn_a(ops_pcls, "OPS", {title: "Show live Ops / Transform lanes for " + tr_name}, {do: "set_row_view", track: ti, view: "ops", stop: true}),
-        ui_btn_a(snd_pcls, "SND", {title: "Show horizontal Sound signal path for " + tr_name}, {do: "set_row_view", track: ti, view: "sound", stop: true}),
-        ui_btn_a(mix_pcls, "MIX", {title: "Show horizontal Mix strip for " + tr_name}, {do: "set_row_view", track: ti, view: "mix", stop: true})
-      ])
+      ds_views(rv, ti, tr_name)
     ]
     if th_lfo_node != none
       push(head_inner_kids, th_lfo_node)
@@ -716,7 +672,8 @@ def render_arrange(song_d, st, ctx)
 
     let head = {
       t: "div",
-      c: head_cls,
+      c: head_cls + " ds-track",
+      s: {"--ds-track": col},
       on: {click: {do: "select_active_track", track: ti}},
       ch: [
         ui_el_s("div", "track-stripe", {background: col}, []),
@@ -802,6 +759,7 @@ def render_arrange(song_d, st, ctx)
       ])
     ]
     if rv == "lanes"
+      push(sec_rows, ui_el_a("div", "ds-articulation", {"data-art-track": str(ti)}, []))
       let al_rows = render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, display_bars)
       for alr in al_rows
         push(sec_rows, alr)
@@ -827,4 +785,65 @@ def render_arrange(song_d, st, ctx)
   push(rows, render_master_mix_row(song_d, st, ctx))
   push(rows, ui_el_a("div", "playhead", {id: "playhead"}, []))
   return ui_el("div", "arrange-wrap", [ui_el("div", "timeline", rows)])
+end
+
+# On a phone one scene fills the screen. Its clips open the same cell editor.
+def render_pocket(song_d,st)
+  let k = clamp(st.selected_sec,0,len(song_d.sections)-1)
+  let scenes = []
+  let start_bar = 0
+  let cursor = 0
+  for sec in song_d.sections as i
+    let sc = _scene_of(song_d,i)
+    let title = "Scene"
+    if sc != none and sc.name != none
+      title = sc.name
+    end
+    let cls = "pocket-scene"
+    if k == i
+      cls = cls + " current"
+      start_bar = cursor
+    end
+    let b = ui_btn_a(cls,title,{title:title,"aria-label":str(i+1)+" "+title},{do:"phone_scene",sec:i})
+    b.s = {"--accent-track": ui_scene_color(sc,i)}
+    push(scenes,b)
+    cursor = cursor + sec.bars*sec.repeat
+  end
+  let scene = _scene_of(song_d,k)
+  let section = song_d.sections[k]
+  let bars = section.bars*section.repeat
+  let rows = []
+  for tr in song_d.tracks as ti
+    let col = ui_track_color(ti)
+    let pat = none
+    if scene != none and ti<len(scene.pats)
+      let pi = scene.pats[ti]
+      if pi != none and pi>=0 and pi<len(tr.patterns)
+        pat = tr.patterns[pi]
+      end
+    end
+    let clip = [ui_txt("span","pocket-empty","+")]
+    if pat != none
+      clip = [ui_txt("span","clip-label",pat.name),ui_clip_notes_svg(pat,tr.mode==3,bars,col)]
+    end
+    let cls = "pocket-row"
+    if ti==st.active_track
+      cls = cls+" selected"
+    end
+    push(rows,ui_el_s("div",cls,{"--tr-col":col},[
+      ui_btn_a("pocket-track",tr.name,{title:"Select "+tr.name},{do:"select_active_track",track:ti}),
+      {t:"button",c:"pocket-clip",a:{"aria-label":"Edit "+tr.name},on:{click:{do:"open_cell_editor",track:ti,sec:k}},ch:clip},
+      ds_track_toggle("mute","M",tr.name,ti,tr.mute==true),
+      ds_track_toggle("solo","S",tr.name,ti,tr.solo==true)
+    ]))
+  end
+  return ui_el("main","pocket-arrange",[
+    ui_el("nav","pocket-scenes",scenes),
+    ui_el("div","pocket-tools",[
+      ds_action("rewind","btn","Locate",{title:"Go to bar "+str(start_bar+1)},{do:"locate_bar",bar:start_bar}),
+      ds_action("loop","btn","Loop",{title:"Loop "+str(bars)+" bars"},{do:"loop_scene",sec:k,start_bar:start_bar,bars:bars,label:"Scene "+str(k+1)}),
+      ui_btn("btn","+ Scene",{do:"add_scene"})
+    ]),
+    ui_el("div","pocket-list",rows)
+  ])
 end

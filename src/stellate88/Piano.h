@@ -14,6 +14,7 @@
 
 namespace s88 {
 namespace piano {
+float actionTap(float* buf);
 
 // What the player sets (the operator's fields; Kinds.cpp PIANO_FIELDS says which field is which). Each 0..1, 0.5 the
 // table's value, unless said
@@ -31,7 +32,7 @@ struct Settings {
     // The hammer leaves its grooves for less packed felt (softer, its compression less given back) within the first
     // half of the travel, and its edge leaves the last string of a unison over the whole of it
     double shift = 0;
-    int profile = 0;      // (PROFILES, docs/PIANO.md 9.14) which grand's tables: 0 the reference grand, 1 SECOND, 2 THIRD
+    int profile = 0;      // (PROFILES, docs/PIANO.md 9.14) runtime slot 0 is Grand 3. Historical slots exist only in PIANO_FIT
 };
 
 // A key as built
@@ -82,7 +83,7 @@ struct Key {
 };
 
 // the tables (key: 21..108)
-// (PROFILES, docs/PIANO.md 9.14: each takes the profile, 0 the reference grand)
+// (PROFILES, docs/PIANO.md 9.14: the sole runtime profile is Grand 3)
 double inharmonicity(double key, int profile = 0);                // B, fitted to the repo's recordings (docs/PIANO.md 3.1)
 double stretchCents(double key, double bScale, int profile = 0);  // the stretch a tuner would set from B (Railsback 1938)
 double hammerSpeed(double vel, double key, int profile = 0);      // the hammer's speed, m/s, from a velocity 0..1 at a key

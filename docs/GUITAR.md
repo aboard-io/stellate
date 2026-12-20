@@ -358,3 +358,29 @@ UPRIGHT, C1's fundamental is 24 dB under its loudest partial (the recordings: 33
   body modes.
 - R. C. Paiva, J. Pakarinen and V. Välimäki, "Acoustics and modeling of pickups", J. Audio Eng. Soc. 60 (2012)
   768-782. The pickup's comb and its coil.
+
+## Nylon guitar performance fit · December 2026
+
+The additional nylon voicing in Guitar.cpp is estimated from nine Archive.org recordings. Mark Bodino's [Classical Guitar Works](https://archive.org/details/pandacd-5135-classical-guitar-works) carries [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Johannes Henkel's [Sor, Variations on a Theme by Mozart, Op. 9](https://archive.org/details/FernandoSorVariationsOnAThemeByMozartOp.9) carries [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The local files were decoded for analysis. Only aggregate parameters and measurements of the synthesized model are stored in the engine and fit tools.
+
+Seven performances yielded 653 candidate plucks. Bodino's Canarios and Henkel's finale contributed 157 more for testing. A detector measures new spectral energy at each attack, rejects strong competing harmonics and estimates the fundamental. Each pitch neighborhood pools track medians with equal weight. The 64 ms measurement windows start 104 ms apart. The fit constrains pluck position, hardness, body coupling, free string loss and the relative amplitudes of three groups of string modes. It interpolates across notes and respects explicit contact and hardness lanes.
+
+Held-out mean absolute differences in dB across the pitch neighborhoods were as follows.
+
+| Measurement relative to the initial fundamental | Previous | Fitted |
+|---|---:|---:|
+| Second partial | 9.103 | 4.880 |
+| Third partial | 10.670 | 9.595 |
+| Partials four through eight | 5.822 | 4.132 |
+| Fundamental after 104 ms | 2.165 | 1.932 |
+
+These recordings include microphone response, room sound and overlapping notes. Some detected peaks may be overtones. The two test tracks share performers with the fitting set. The results measure agreement with those sessions and do not establish perceptual realism or identify a particular string or finger.
+
+Place the files named by tools/model_lab/guitar_references.json in ~/Library/Caches/Stellate/Guitar. Use NumPy, SciPy and SoundFile. The baseline file holds isolated WASM measurements for the previous model and eight control perturbations. To collect a new baseline, pass sweep as the second argument to the probe with the desired starting engine, then substitute its directory for baseline.
+
+```sh
+mkdir -p /tmp/nylon-check
+node tools/model_lab/nylon_probe.mjs /tmp/nylon-check
+python tools/model_lab/fit_nylon.py baseline /tmp/nylon-check
+python tools/model_lab/fit_nylon.py baseline
+```

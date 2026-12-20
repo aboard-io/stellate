@@ -60,7 +60,7 @@ def ds_seg(items, cur_val, extra_cls)
   let cur_s = str(cur_val)
   let kids = []
   for it in items
-    let bcls = "ds-seg-btn"
+    let bcls = "ds-btn ds-seg-btn"
     if it.cls != none and it.cls != ""
       bcls = bcls + " " + it.cls
     end
@@ -333,4 +333,59 @@ def ds_param_grid(specs, extra_cls)
     ))
   end
   return {t: "div", c: extra_cls ? "ds-param-grid " + extra_cls : "ds-param-grid", ch: kids}
+end
+
+# Named icons share a single path catalog with the JS controls.
+def ds_action(glyph, cls, label, attrs, act)
+  let b = ds_btn(cls + " ds-action", label, attrs, act)
+  b.icon = glyph
+  return b
+end
+
+# One view order, label, keyboard hint and selection model for both scopes.
+def ds_views(current, track, name)
+  let defs = [
+    {v: "arrange", key: "arr", title: "Arrange"},
+    {v: "lanes", key: "lne", title: "Automation lanes"},
+    {v: "ops", key: "ops", title: "Transform lanes"},
+    {v: "sound", key: "snd", title: "Sound"},
+    {v: "mix", key: "mix", title: "Mix"}
+  ]
+  let items = []
+  let cls = "nav-tabs ds-views"
+  if track != none
+    cls = "track-mode-pills ds-views ds-dense"
+  end
+  for item in defs as i
+    let opt = {v: item.v, label: ["ARR", "LNE", "OPS", "SND", "MIX"][i], cls: "nav-tab-btn mode-" + item.key, tip: item.title + " for all tracks (" + str(i+1) + ")", act: {do: "set_tab", tab: item.v}}
+    if track != none
+      opt.cls = "row-view-pill pill-" + item.key
+      opt.tip = item.title + " for " + name
+      opt.act = {do: "set_row_view", track: track, view: item.v, stop: true}
+    end
+    push(items, opt)
+  end
+  let group = ds_seg(items, current, cls)
+  group.a = {role: "group", "aria-label": "View for " + name}
+  return group
+end
+
+def ds_track_toggle(kind, label, name, ti, enabled)
+  let tip = kind + " " + name
+  let cls = "ms-btn " + kind
+  let pressed = "false"
+  if enabled
+    tip = "un" + tip
+    cls = cls + " on"
+    pressed = "true"
+  end
+  return ds_btn(cls, label, {title: tip, "aria-label": kind + " " + name, "aria-pressed": pressed}, {do: "toggle_" + kind, track: ti, stop: true})
+end
+
+def ds_lane_header(cls, color, controls)
+  let kids = [{t: "div", c: "track-stripe dim", s: {background: color}}]
+  for control in controls
+    push(kids, control)
+  end
+  return {t: "div", c: "lane-head ds-lane-header " + cls, ch: kids}
 end

@@ -16,6 +16,7 @@
 // The bank runs at a third of 48 kHz (BodyField.h ModalBank) and only on the modes that are live
 #pragma once
 #include "BodyField.h"
+#include "Capture.h"
 #include "Piano.h"
 
 namespace s88 {
@@ -52,6 +53,7 @@ class PianoField {
     float fir[MAXD * FIR_N] = {}, hist[2][FIR_N] = {};
     int hAt = 0;
     float hpA = 0, hs[2][4] = {};
+    eng::Capture fieldPair;
     field::NearField near;
     float lidNow = -1;
     int remaining = 0, tail = 0, liveList[MAXM] = {};
@@ -170,6 +172,7 @@ public:
         acc = 0; for (auto& h : hist) for (float& v : h) v = 0; hAt = 0;
         phase = 0;
         whoosh = whooshOut = landing = nlp1 = nlp2 = nlp3 = nlpR = ty1 = ty2 = 0;
+        fieldPair.ready=false;
         near.reset();
         remaining = 0;
         lidNow = -1;
@@ -181,14 +184,21 @@ public:
     // a block in place. input: the voices sounded in it; pedal 0..1 (the sustain's value); held: keys down; voiced: keys
     // whose voice sounds; pitch(key): its pitch as a fractional note; strings: SYMPATHY 0..1 (0.3 as built); lid 0..1
     template <class Pitch>
-    bool process(float* left, float* right, int n, bool input, float pedal, const bool* held, const bool* voiced, Pitch pitch, float strings, float lid) {
+    bool process(float* left, float* right, int n, bool input, float pedal, const bool* held, const bool* voiced, Pitch pitch, float strings, float lid,
+                 const Patch* pair=nullptr, const float* bridge=nullptr) {
         if (input) remaining = tail;
         const bool pedalMoved = (pedal >= 0.5f) != (pedalWas >= 0.5f);
         if (!remaining && !bank.nLive && !pedalMoved && whoosh < 1e-4f && landing < 1e-4f) {
             pedalWas = pedal;
             seed = 0x2545F491u; whoosh = landing = 0; phase = 0; acc = 0; // (quiet: the next sound starts as from silence, the same every time)
-            return near.process(left, right, n);
+            if(pair){fieldPair.ready=false;return false;}
+            return near.process(left,right,n);
         }
+        // The fixed bench perspective and movable microphones are alternate listeners.
+        if (pair) {
+            if(!fieldPair.ready)near.reset();
+            fieldPair.prepare(*pair,OP_PIANO,60,float(rate));
+        } else fieldPair.ready=false;
         // the lid
         if (lid != lidNow) {
             lidNow = lid;
@@ -240,7 +250,7 @@ public:
             const float th = tG * rumble + tA1 * ty1 + tA2 * ty2; // (THE PEDALS: no click in the recording, a rumble)
             ty2 = ty1; ty1 = th;
             if (std::fabs(ty1) + std::fabs(ty2) < 1e-11f) ty1 = ty2 = 0; // (no float limit cycle)
-            acc += 0.5f * (left[i] + right[i]) + ex;
+            acc += (pair && bridge ? bridge[i] : 0.5f*(left[i]+right[i])) + ex;
             if (++phase >= D) {
                 phase = 0;
                 float l = 0, r = 0;
@@ -261,6 +271,12 @@ public:
                 const float* h = fir + phase * FIR_N;
                 for (int j = 0, q = hAt; j < FIR_N; ++j, q = q + 1 == FIR_N ? 0 : q + 1) { sl += h[j] * hist[0][q]; sr += h[j] * hist[1][q]; }
             }
+            if(pair) {
+                float a,b;
+                fieldPair.tick(.5f*(sl+sr)*gain,(direct*.7f+ty1*.5f)*side,true,a,b);
+                left[i]+=a;right[i]+=b;
+                continue;
+            }
             left[i] += sl * gain + (direct * 0.7f + ty1 * 0.4f) * side; // (the pedal a little right of the bench's middle)
             right[i] += sr * gain + (direct * 0.7f + ty1 * 0.6f) * side;
         }
@@ -278,7 +294,7 @@ public:
                 seed = 0x2545F491u; whoosh = landing = 0;
             }
         }
-        near.process(left, right, n);
+        if (!pair) near.process(left,right,n);
         return true;
     }
 };

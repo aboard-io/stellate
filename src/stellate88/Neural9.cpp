@@ -1,0 +1,381 @@
+// Neural9 scalar renderer. The vector backend in VoiceSimd.cpp consumes
+// the same compiled programs. Both write only after the voice mix.
+#include "Neural9Pcm.h"
+#include "Maths.h"
+#include "Piano.h"
+
+namespace s88 {
+using namespace eng;
+void s88SetBlockSampleIdx(int idx);
+
+// LAW COMPAND: the word holds mu-law (mu 255, as the telephone's and the 8-bit samplers' words): fine steps
+// near zero, coarse ones near full scale, so a quiet tail keeps its detail at 8 bits and a loud one wears the grit
+static float compand(float x, float steps) {
+    constexpr float MU = 255, LN = 5.5451774f; // ln(1 + mu)
+    const float a = std::min(std::fabs(x), 1.f);
+    const float c = std::round(s88m::log1p(MU * a) / LN * steps) / steps;
+    const float y = s88m::expm1(c * LN) / MU + (std::fabs(x) - a); // (beyond full scale: as it was)
+    return x < 0 ? -y : y;
+}
+
+// a control block's samples, one voice at a time (the reference; VoiceSimd.cpp runs four voices at once)
+float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
+    using K = n9::Kernel;
+    const int n = blk.n;
+    const Patch& P = engine.patchOf(v);
+    const Algo A = algoOf(P);
+    float* outL = engine.voiceOut != nullptr ? engine.voiceOut : &engine.trackBuf[size_t(v.t * 2 * engine.maxBlock)]; // (a split pad: its own strip, section 35)
+    float* outR = outL + engine.maxBlock;
+    float* outv = v.outv;
+    const float* opLv = blk.opLv;
+    const float* opPan = blk.opPan;
+    const int* nus = blk.nus;
+    const float* fbScale = blk.fbScale;
+    const int* plD = blk.plD;
+    const float *plC = blk.plC, *plG = blk.plG, *plS = blk.plS, *plBow = blk.plBow;
+    const DrumParams* dp = blk.dp;
+    const float fm = blk.fm, drive = blk.drive, vlev = blk.vlev, bits = blk.bits, hr = blk.hr;
+    const double dacInc = blk.dacInc;
+    const int crush = blk.crush, filt = blk.filt;
+    if (filt) v.flt.set(filt, blk.fc, blk.rr, engine.sr, blk.grit, blk.ramp, blk.shape);
+    if (crush) v.crushLp.set(engine.sr / (2.0 * (crush + 1)), engine.sr); // the crush's anti-alias filter, at its Nyquist
+    float peak = 0;
+    const bool tricks = blk.tricks;
+    bool wrapped[4] = {}; // the chip tricks: which operators' phase came round (this sample, or the last for a later one)
+    // ---- CHIP (section 63): the operators played as chip voices, and whether they are summed through the console's mixer
+    bool chipOp[4] = {};
+    const bool cOn = v.chip.on && P.chip.on;
+    for (int k = 0; k < numOps; ++k) chipOp[k] = blk.program[k] == K::Chip;
+    const bool console = cOn && P.chip.mix == CM_CONSOLE && (chipOp[0] || chipOp[1] || chipOp[2] || chipOp[3]);
+    const bool onBus = console && engine.voiceOut == nullptr && engine.cur->song.tracks[size_t(v.t)].console; // (63.1: the CONSOLE bus)
+    material::Body body;
+    if (P.body.on) body.prepare(P.body, blk.baseHz, engine.sr);
+    auto& plate=engine.trk[size_t(v.t)].stringBody;
+    float notch[4]={};
+    int stringKind[4]={};
+    if(plate.family)for(int k=0;k<4;k++){
+        stringKind[k]=strings::Body::profile(P,P.ops[k]);
+        if(stringKind[k])notch[k]=strings::Body::notch(stringKind[k],v.note);
+    }
+    const bool n9MatAny = P.n9MatAny;
+    const float n9EnvK = float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr)));
+    for (int k=0;k<4;++k) {
+        auto& mic=v.ops[k].capture;
+        const auto type=P.ops[k].type;
+        if ((P.micPair || mic.ready) && Capture::supports(type))
+            mic.prepare(P,type,v.note,float(engine.sr));
+    }
+    for (int j = 0; j < n; ++j) {
+        s88SetBlockSampleIdx(i + j);
+        float L = 0, R = 0;
+        float curRaw[4] = {}, contact[4] = {};
+        for (int k = 0; k < 4; ++k) {
+            const Op& o = P.ops[size_t(k)];
+            OpState& s = v.ops[k];
+            const K kernel = blk.program[k];
+            wrapped[k] = false;
+            if (kernel == K::Silent || (opLv[k] == 0 && s.done)) { outv[k] = 0; curRaw[k] = 0; continue; }
+            const int wv = blk.wave[k];
+            float rsign = 1;
+            if (tricks) { // (section 24) the test bit holds it at zero; hard sync restarts it; STELLATE 84 ring flips its sign
+                if (blk.test[k]) {
+                    for (int u = 0; u < 8; ++u) s.ph[u] = s.prev[u] = 0;
+                    s.lfsr = 0x7FFFF;
+                    s.nph = 0;
+                    s.o2 = s.o1;
+                    s.o1 = 0;
+                    outv[k] = 0;
+                    curRaw[k] = 0;
+                    continue;
+                }
+                if (blk.syncSrc[k] >= 0 && wrapped[blk.syncSrc[k]]) for (int u = 0; u < 8; ++u) s.ph[u] = 0;
+                if (blk.ringSrc[k] >= 0) rsign = v.ops[blk.ringSrc[k]].ph[0] < 0.5 ? 1.f : -1.f;
+            }
+            float pm = 0, n9Pm = 0, n9Exc = 0;
+            for (int m = 0; m < A.numMods[k]; ++m) pm += outv[A.mods[k][m]];
+            pm *= fm;
+            // Track feeds use the completed mix, so reciprocal routes never depend on render order.
+            const auto& input = P.n9Input[size_t(k)];
+            const int sources = numOps + (input.track >= 0);
+            float feed = 0.f;
+            if (input.track >= 0 && i + j < engine.tapFrames) {
+                const auto offset = (numGroups + input.track) * engine.maxBlock + i + j;
+                const float x = engine.subTapBuf[size_t(offset)];
+                if (std::isfinite(x)) feed = clampf(x, -1.f, 1.f);
+            }
+            if (n9MatAny) {
+                for (int src = 0; src < sources; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = src == numOps ? input.route : P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode == N9P_OFF) continue;
+                    const float d = np.amt * 0.01f;
+                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.n9Prev[src];
+                    if (np.mode == N9P_FM) n9Pm += ss * d * 7.5f;
+                    else if (np.mode == N9P_EXCITE) n9Exc += ss * d * 2.4f;
+                }
+                n9Pm = clampf(n9Pm, -18.f, 18.f);
+                n9Exc = clampf(n9Exc, -4.f, 4.f);
+            }
+            // Native single-core programs and A/B graphs share the same patch
+            // matrix. Graphs take excitation at the exciter, strings at the
+            // delay line, other native sources at their pre-envelope output.
+            const bool graph = kernel == K::Graph || kernel == K::VocalGraph;
+            const float reaction = P.body.on ? v.body.reaction[k] : 0.f;
+            if (graph || kernel == K::String)
+                n9Exc = clampf(n9Exc + reaction, -4.f, 4.f);
+            // Wind and bowed models already interpret their modulation
+            // input as pressure or force. Keep it separate from ring gain.
+            const bool acoustic = (o.type == OP_PHYS && o.wave >= 9 && o.wave <= material::ModelIndex)
+                || (o.type == OP_WIND && o.wave >= 4);
+            const float pressure = acoustic ? clampf(reaction + n9Exc, -4.f, 4.f)
+                : (o.type == OP_WIND || o.type == OP_BRASS || (o.type == OP_PHYS && o.wave <= 2)) ? reaction : 0.f;
+            // The excitation already enters the physical solver. Do not mix
+            // the source into the output again as a dry signal.
+            if (acoustic) n9Exc = 0;
+            const bool ring = A.ring[k];
+            const float ringIn = pm / 2.2f;
+            if (ring) pm = 0;
+            if (!graph) pm += n9Pm;
+            const float fbk = o.fb != 0 && kernel != K::FM ? (s.o1 + s.o2) * 0.5f * fbScale[k] : 0;
+            const int nu = nus[k];
+            float sumL = 0, sumR = 0, mono = 0;
+            if (kernel == K::Choir || kernel == K::VocalGraph) {
+                float choirL = 0, choirR = 0;
+                if (v.choirs[k]) v.choirs[k]->run((graph ? pm + n9Pm * 0.25f : pm) + reaction, choirL, choirR);
+                sumL = choirL;
+                sumR = choirR;
+                if (graph && o.builtVoxMask != 3) {
+                    const float mix = clampf(o.pos / 127.f, 0.f, 1.f);
+                    const float weight = o.builtVoxMask == 1 ? 1.f - mix : mix;
+                    const float other = weight < 0.995f && s.kind.tick
+                        ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign
+                        : 0.f;
+                    sumL = choirL * weight + other * (1.f - weight);
+                    sumR = choirR * weight + other * (1.f - weight);
+                }
+                mono = (sumL + sumR) * 0.5f;
+            } else if (kernel == K::String) {
+                PluckState& pl = s.pl;
+                const int D = plD[k];
+                const float x = pl.buf[(pl.w - D) & (pluckLen - 1)];
+                const float lp = (1 - plS[k]) * x + plS[k] * pl.x1; // the loop's low-pass
+                pl.x1 = x;
+                const float ap = plC[k] * (lp - pl.apY) + pl.apX; // the fractional delay (first-order allpass)
+                pl.apX = lp;
+                pl.apY = ap;
+                float in = pm * 0.25f + n9Exc;
+                if (plBow[k] > 0 && s.st && s.st < 4) in += engine.srand(v.t) * plBow[k] * (0.4f + 0.6f * s.env);
+                const float y = ap * plG[k] + in;
+                pl.buf[pl.w & (pluckLen - 1)] = std::fabs(y) < 1e-20f ? 0.f : y; // no denormals in the string
+                pl.w = (pl.w + 1) & (pluckLen - 1);
+                // a DC blocker on the way out
+                const float dc = y - pl.dc + 0.995f * pl.dcY;
+                pl.dc = y;
+                pl.dcY = dc;
+                mono = dc;
+            } else if (kernel == K::LiveTable) {
+                // (52, LIVE) the design run on this sample: IN its phase (phase modulation and feedback added, as an
+                // oscillator's), its rate the samples a cycle (an LFO at 3 Hz the third harmonic at any pitch), KNOB 1
+                // SHAPE (the table's X), 2 to 4 its settings; as loud as its print, its average let go (a 5 Hz high-pass)
+                const double inc = blk.inc[k][0];
+                double ph = s.ph[0] += inc;
+                if (ph >= 1) { ph -= std::floor(ph); s.ph[0] = ph; wrapped[k] = true; }
+                const float x = float(wrap(ph + pm + fbk));
+                const auto& ks = engine.cur->song.waveSet[size_t(o.liveProg)];
+                const float kn[mc::NKNOB] = { s.liveShape * 100, ks[0], ks[1], ks[2], 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 };
+                s.live->setRate(inc > 1e-9 ? 1 / inc : 1e9);
+                float l = 0, r = 0;
+                s.live->run(&x, &x, &l, &r, 1, kn, 120, 0, 0);
+                const float y = std::isfinite(l) ? clampf(l * engine.cur->song.waveGain[size_t(o.liveProg)], -4, 4) : 0.f;
+                const float hp = y - s.liveX + s.liveY * float(1 - 2 * PI * 5 / engine.sr);
+                s.liveX = y; s.liveY = std::fabs(hp) < 1e-20f ? 0.f : hp;
+                mono = s.liveY;
+            } else if (chipOp[k]) { // (section 63: a chip voice)
+                mono = chipSample(v.chip, P.chip, k);
+                if (ring) mono *= ringIn;
+            } else if (kernel == K::Drum) {
+                mono = drumSample(s.dr, dp[k], pm);
+            } else if (kernel == K::Graph && nu == 1) {
+                mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
+            } else if (kernel == K::Model && nu == 1) { // (section 57: a kind's model, a sample at a time)
+                kind::Mem mem{s.pl.buf,s.kind.st,reaction};
+                float incident=0;
+                if(stringKind[k]){
+                    auto& f=plate.frame(i+j);
+                    mem.returning=f.centre+notch[k]*f.rock;
+                    mem.incident=&incident;
+                }
+                mono = s.kind.tick ? s.kind.tick(mem,(ring ? 0.f : pm + fbk) + pressure) * (ring ? ringIn : 1.f) * rsign : 0.f;
+                if(mem.incident && opLv[k]>0 && std::isfinite(incident)){
+                    auto& f=plate.frame(i+j);
+                    const float force=clampf(incident,-2,2);
+                    f.sum+=force; f.torque+=notch[k]*force; f.weight+=1;
+                }
+            } else for (int u = 0; u < nu; ++u) {
+                float w = 0;
+                if (kernel == K::PCM) {
+                    w = n9::pcm(s, o, blk, k, u, pm);
+                } else if (kernel == K::Model || kernel == K::Graph) w = s.kind.tick != nullptr ? kind::tickCopy(s.kind, s.pl.buf, u, ring ? 0.f : pm + fbk) : 0.f; // (57.2: a kind's unison, a copy of its model a voice)
+                else w = opWave(s, o, wv, k, u, blk, pm, fbk, j, wrapped[k]); // (VoiceDsp.h: the lanes' too)
+                if (ring) w *= ringIn;
+                if (tricks) w *= rsign;
+                mono += w;
+                if (nu > 1) {
+                    const float pp = clampf(opPan[k] + (2.f * float(u) / float(nu - 1) - 1) * P.width / 100, -1, 1);
+                    sumL += w * (1 - pp);
+                    sumR += w * (1 + pp);
+                }
+            }
+            if (ring && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= ringIn;
+            if (tricks && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= rsign;
+            if (!graph && kernel != K::String && n9Exc != 0) {
+                mono += n9Exc * float(nu);
+                if (nu > 1 || kernel == K::Choir) { sumL += n9Exc * float(nu); sumR += n9Exc * float(nu); }
+            }
+            // Apply raw pre-patch sample into Neural9 matrix memory before post-operators (avoid runaway feedback)
+            const float rawNow = std::isfinite(mono) ? clampf(mono, -2.5f, 2.5f) : 0.f;
+            if (n9MatAny) {
+                for (int src = 0; src < sources; ++src) {
+                    if (src == k) continue;
+                    const N9Patch& np = src == numOps ? input.route : P.n9Mat[size_t(src)][size_t(k)];
+                    if (np.mode <= N9P_FM || np.mode == N9P_EXCITE) continue;
+                    const float d = std::fabs(np.amt) * 0.01f;
+                    const float ss = src == numOps ? feed : src < k ? curRaw[src] : v.n9Prev[src];
+                    if (src == numOps) v.n9InEnv[k] += (std::fabs(feed) - v.n9InEnv[k]) * n9EnvK;
+                    auto applyPost = [&](float x) -> float {
+                        if (np.mode == N9P_RING) return x * (1.f - d) + (x * ss * 2.6f) * d;
+                        if (np.mode == N9P_SUB)  return x * (1.f - 0.55f * d * std::fabs(ss)) - ss * d * 0.85f;
+                        if (np.mode == N9P_FOLD) return x * (1.f - d) + s88m::sin((x * (1.f + 2.2f * d) + ss * 2.8f * d) * 1.5707963f) * d;
+                        if (np.mode == N9P_MASK) {
+                            const float ev = src == numOps ? v.n9InEnv[k] : v.n9Env[src];
+                            return np.amt >= 0.f
+                                ? x * ((1.f - d) + d * std::min(1.8f, ev * 3.5f))
+                                : x * std::max(0.f, 1.f - d * std::min(1.f, ev * 3.2f));
+                        }
+                        return x;
+                    };
+                    mono = applyPost(mono);
+                    // The console consumes the unipolar DAC input separately.
+                    if (console && chipOp[k]) v.chip.uni[k] = clampf(applyPost(v.chip.uni[k]), 0.f, 1.f);
+                    if (isSingingOp(o) || nu > 1) { sumL = applyPost(sumL); sumR = applyPost(sumR); }
+                }
+                curRaw[k] = rawNow;
+                v.n9Env[k] += (std::fabs(rawNow) - v.n9Env[k]) * n9EnvK;
+            }
+            const float lv2 = opLv[k], outm = mono / float(nu) * lv2;
+            s.o2 = s.o1;
+            s.o1 = mono / float(nu);
+            outv[k] = outm * 2.2f;
+            if (A.out[k] && !(console && chipOp[k])) {
+                float ol = 0.f, or_ = 0.f;
+                if (isSingingOp(o)) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
+                else if (nu > 1) { ol = sumL / float(nu) * lv2; or_ = sumR / float(nu) * lv2; }
+                else if (s.capture.ready && Capture::supports(o.type)) {
+                    const bool grand=o.type==OP_PIANO;
+                    const float action=grand && s.kind.tick && !ring && !n9MatAny
+                        ? piano::actionTap(s.pl.buf)*rsign : 0.f;
+                    if (grand && P.micPair && !o.out && !engine.voiceOut)
+                        engine.bridgeBuf[size_t(v.t*engine.maxBlock+i+j)] += outm*vlev*.3f*(v.fadeStep>0?v.fade:1.f);
+                    s.capture.tick(mono,action,grand,ol,or_);
+                    ol*=lv2*(1-opPan[k]); or_*=lv2*(1+opPan[k]);
+                }
+                else { const float pp = opPan[k]; ol = outm * (1 - pp); or_ = outm * (1 + pp); }
+                // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
+                if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && !engine.groupBuf.empty()) {
+                    const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);
+                    float* gL = &engine.groupBuf[size_t((o.out - 1) * 2 * engine.maxBlock)];
+                    const int gix = i + j;
+                    gL[gix] += ol * sg;
+                    gL[gix + engine.maxBlock] += or_ * sg;
+                } else {
+                    if (P.body.on) contact[k] = .5f*(ol+or_);
+                    L += ol;
+                    R += or_;
+                }
+            }
+        }
+        if (n9MatAny) { for (int q = 0; q < 4; ++q) v.n9Prev[q] = curRaw[q]; }
+        if (onBus) { // (63.1: on the CONSOLE bus, its DACs' inputs there, at the voice's level; Engine::consoleBus mixes them)
+            float pu, tr, nz;
+            chipConsoleIn(v.chip, P.chip, opLv, chipOp, pu, tr, nz);
+            const float g = vlev * (v.fadeStep > 0 ? v.fade : 1.f);
+            const size_t q = size_t(v.t * engine.maxBlock + i + j);
+            engine.busP[q] += pu * g;
+            engine.busT[q] += (tr / 8227.f + nz / 12241.f) * g;
+        } else if (console) { const float m = chipConsole(v.chip, P.chip, opLv, chipOp, engine.sr); L += m; R += m; } // (section 63: the console's mixer)
+        if (P.body.on) body.tick(v.body,contact,L,R);
+        // the DAC
+        // the voice's word clock (RATE): a hold at its own rate, the voice's samples taken at its ticks (no
+        // anti-alias filter, as a sampler's pitched-down sample) and its steps band-limited (polyBLEP, a sample
+        // late): the images are a real hold's, not the engine's sample grid's. The chip's filter does not follow
+        // the rate (Converter.h): the images above the word's Nyquist stay, as on the 12-bit drum samplers
+        if (dacInc > 0) {
+            float oL = v.dacY[0], oR = v.dacY[1], nL = v.dacL, nR = v.dacR;
+            v.dacPh += dacInc;
+            if (v.dacPh >= 1) {
+                v.dacPh -= std::floor(v.dacPh);
+                const float a = std::min(1.f, float(v.dacPh / dacInc)), b1 = 1 - a; // the tick was a samples ago
+                const float hL = L - a * (L - v.dacX[0]), hR = R - a * (R - v.dacX[1]);
+                const float dL = hL - v.dacL, dR = hR - v.dacR;
+                oL += dL * 0.5f * a * a; oR += dR * 0.5f * a * a;
+                nL = hL - dL * 0.5f * b1 * b1; nR = hR - dR * 0.5f * b1 * b1;
+                v.dacL = hL; v.dacR = hR;
+            }
+            v.dacX[0] = L; v.dacX[1] = R;
+            v.dacY[0] = nL; v.dacY[1] = nR;
+            L = oL;
+            R = oR;
+        }
+        if (bits > 0) {
+            if (blk.law) { L = compand(L, bits); R = compand(R, bits); } // COMPAND: mu-law words, expanded
+            else { L = std::round(L * bits) / bits; R = std::round(R * bits) / bits; }
+        }
+        // a voice in the middle (left = right, so far this note) runs the crush, drive and filter once;
+        // the first sample that differs hands the left channel's state to the right
+        if (!v.stereo && L != R) {
+            v.stereo = true;
+            v.crushLp.s[1][0] = v.crushLp.s[0][0];
+            v.crushLp.s[1][1] = v.crushLp.s[0][1];
+            v.sat[1] = v.sat[0];
+            v.flt.split();
+        }
+        if (crush) { // rev B: an anti-alias filter before the sample-and-hold
+            L = v.crushLp.run(0, L);
+            R = v.stereo ? v.crushLp.run(1, R) : L;
+            if (v.crushN-- <= 0) { v.crushN = crush; v.crushL = L; v.crushR = R; }
+            L = v.crushL;
+            R = v.crushR;
+        }
+        // the drive (tanh, anti-aliased by its antiderivative), into the filter
+        if (filt) {
+            const float gk = (hr > 1 ? 1.f : 1.4f) / std::sqrt(drive) * hr, di = drive / hr; // (a singer's sum in the straight part wants no lift)
+            if (v.stereo) {
+                L = v.sat[0].run(L * di) * gk;
+                R = v.sat[1].run(R * di) * gk;
+                v.flt.tick(L, R);
+            } else L = R = v.flt.tickMono(v.sat[0].run(L * di) * gk);
+        } else if (P.drive > 0) {
+            const float gk = 1 / std::sqrt(drive) * hr, di = drive / hr;
+            L = v.sat[0].run(L * di) * gk;
+            R = v.stereo ? v.sat[1].run(R * di) * gk : L;
+        }
+        float gain = vlev * 0.3f;
+        if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)
+            v.fade -= v.fadeStep;
+            if (v.fade <= 0) { v.fade = 0; v.on = false; }
+            gain *= v.fade;
+        }
+        L *= gain;
+        R *= gain;
+        const int ix = i + j;
+        if (std::fabs(L) < 1e-20f) L = 0;
+        if (std::fabs(R) < 1e-20f) R = 0;
+        outL[ix] += L;
+        outR[ix] += R;
+        const float a = std::fabs(L) + std::fabs(R);
+        if (a > peak) peak = a;
+    }
+    return peak;
+}
+
+} // namespace s88

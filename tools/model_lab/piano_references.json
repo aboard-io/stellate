@@ -1,0 +1,56 @@
+[
+  {
+    "work": "BWV 846",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "Kimiko Ishizaka - Bach- Well-Tempered Clavier, Book 1 - 01 Prelude No. 1 in C major, BWV 846.flac",
+    "sha1": "4db4dcfe783e689748be4cd477132569ae38c767",
+    "split": "reference"
+  },
+  {
+    "work": "BWV 848",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "Kimiko Ishizaka - Bach- Well-Tempered Clavier, Book 1 - 05 Prelude No. 3 in C-sharp major, BWV 848.flac",
+    "sha1": "be55138657f4352d237dbb4a0ccde5c84846c94e",
+    "split": "reference"
+  },
+  {
+    "work": "BWV 850",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "Kimiko Ishizaka - Bach- Well-Tempered Clavier, Book 1 - 09 Prelude No. 5 in D major, BWV 850.flac",
+    "sha1": "c77b4dc63f3832f0efdfe5cebfbd2db75b3610a5",
+    "split": "reference"
+  },
+  {
+    "work": "BWV 860",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "Kimiko Ishizaka - Bach- Well-Tempered Clavier, Book 1 - 29 Prelude No. 15 in G major, BWV 860.flac",
+    "sha1": "aee28289af7cfd35dff1525d212f008d4ca62b27",
+    "split": "reference"
+  },
+  {
+    "work": "BWV 988 Variation 5",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/cassetteur-open-goldberg-v1",
+    "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "file": "06.flac",
+    "sha1": "a0fd485e195c488550b58bcf0b75161a2cee62a7",
+    "split": "validation"
+  },
+  {
+    "work": "BWV 866",
+    "pianist": "Kimiko Ishizaka",
+    "source": "https://archive.org/details/bach-well-tempered-clavier-book-1",
+    "license": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "file": "Kimiko Ishizaka - Bach- Well-Tempered Clavier, Book 1 - 41 Prelude No. 21 in B-flat major, BWV 866.flac",
+    "sha1": "d825f78626cb2c16c36b653162f216f9a5d3ab0d",
+    "split": "test"
+  }
+]

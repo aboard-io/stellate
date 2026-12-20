@@ -275,7 +275,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
     const bool wasHeld = S.held;
     S.held = c.held;
-    const float TG = clip(o.cons / 100, 0, 1);
+    const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
+    tongueGesture(S, c.tongue, first, fsR);
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it closes the lips' opening over its travel, 25 ms, not at
     // once, so the flow falls and the bore rings down; shut in 4 ms, as it was, the flow's step clicked: docs/WIND.md 10.0)
@@ -392,7 +393,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     if (brassFitUp > 0) upLo = brassFitUp;
 #endif
     S.pmT = float((H.pm * fPm * 1.4 * B * B) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
-    S.flT = clip(o.breath / 100, 0, 1);
+    S.flT = c.flutter >= 0 ? c.flutter : clip(o.breath / 100, 0, 1);
     S.hv = first ? S.hvT : S.hv;
     // the lips' rest opening and give: tighter (less) for the higher slots
     S.x0 = float(0.08 * std::sqrt(fRef / target));
@@ -448,7 +449,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         if (H.slide && SL < 0.6f) { S.tau = 0.6f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
     // ---- the mute (MUTE: open, straight, cup, harmon) or the hand (the horn: out, in, stopped)
-    const float MU = clip(o.snap / 100, 0, 1);
+    const float MU = c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);
     const auto hp = [fsR](Biquad& q, double f, double Q) { const double wv = 2 * PI * f / fsR, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);
         q.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); };
     const auto pk = [fsR](Biquad& q, double f, double Q, double db) { const double A = s88m::pow(10.0, db / 40), wv = 2 * PI * f / fsR, cw = s88m::cos(wv), a = s88m::sin(wv) / (2 * Q);

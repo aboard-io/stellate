@@ -939,6 +939,30 @@ const CURVES = ['AUTO', 'RISE', 'FALL', 'ARC', 'WAVE', 'FLAT'];
 B.CURVES = CURVES;
 /** @param {number} cv @param {number} p @param {number} i */
 const curveAt = (cv, p, i) => Math.round(cv === 1 ? 30 + 70 * p : cv === 2 ? 100 - 70 * p : cv === 3 ? 30 + 70 * Math.sin(Math.PI * p) : cv === 4 ? (i % 2 ? 90 : 40) : 70);
+B.curveAt = curveAt;
+// Integrate the manual control between section boundaries on a normalized timeline.
+// Linear segments give the same level at any drawing resolution.
+/** @param {number[]} line @param {{bars:number}[]} sections */
+B.sectionLevels = (line,sections) => {
+  if(line.length<2 || !line.every(Number.isFinite))return [];
+  const total=sections.reduce((n,s)=>n+s.bars,0);
+  const last=line.length-1;
+  let bar=0;
+  return sections.map(s=>{
+    const start=bar*last/total, end=(bar+=s.bars)*last/total;
+    let area=0;
+    for(let i=Math.floor(start);i<Math.ceil(end);i++){
+      const a=Math.max(i,start)-i,b=Math.min(i+1,end)-i;
+      area+=(b-a)*(line[i]+(line[i+1]-line[i])*(a+b)/2);
+    }
+    return Math.round(100*clamp(area/(end-start),0,1));
+  });
+};
+/** @param {BandForm} form @param {string|number[]|undefined} curve */
+function setSectionLevels(form,curve){
+  if(!Array.isArray(curve))return;
+  B.sectionLevels(curve,form.secs).forEach((level,i)=>{form.secs[i].level=level;});
+}
 // the theme (or drums) a member plays in a bar of a section: what the rules wrote for that bar, else its variation, else the theme
 /** @param {BandSection} s @param {number} m @param {number} inn */
 const seqAt = (s, m, inn) => {
@@ -2729,7 +2753,7 @@ B.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE
 B.POOL = 256;
 // a kind's models that take unison (spec 57.2), one flag a model: the engine's table (Kinds.cpp; tests/s88kinds holds the
 // line to it, tests/ui/kinds.js to M.KINDS)
-B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0, 0, 0, 0], WIND: [0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0] };
+B.KIND_UNI = { PHYS: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], ADD: [0, 0], SPECTRA: [0, 0, 0, 0], VECTOR: [0, 1, 1], SPLICE: [1, 1, 1, 1, 1], SHAPER: [1, 1, 1], FORMANT: [1, 1, 0, 0], CHAOS: [0, 0, 0, 0], FM6: [0, 0], FM4: [0, 0], PIANO: [0, 0, 0, 0], WIND: [0, 0, 0, 0, 0, 0, 0, 0], BRASS: [0, 0, 0, 0, 0], BUILT: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], GUITAR: [0, 0, 0, 0, 0, 0] };
 // the voices an operator sounds (Model.cpp unisonOf, M.unisonOf): its unison, doubled by CHORUS; 1 for those without
 /** @param {Operator} o */
 B.unisonOf = o => {
@@ -3031,12 +3055,14 @@ function chantCompose(K, gx, seed) {
 B.bpmOf = (g, seed) => { const lo = Number(g.bpmLo) | 0, hi = Number(g.bpmHi) | 0; return lo >= 20 && hi > lo ? lo + hash(seed >>> 0, 9, 31) % (hi - lo + 1) : g.bpm; };
 // a song's form for the genre at the seed, without its notes (GENRE DESIGN's SONG shows it): each section's role,
 // bars, and the variation each theme plays (0 the theme)
-B.formOf = (g0, seed, rules) => {
+B.formOf = (g0, seed, rules, curve) => {
   const g = typeof g0 === 'string' ? B.genre(g0) : g0 ? deepen(Object.assign(clone(g0), B.isFactoryGenre(g0.name) && !g0.own ? {} : { own: 1 })) : null; if (!g) return null;   // (as B.build will have it: one not the factory's, yours)
   const K = songCtx(g.meter, g.key), gx = genreCtx(g, null, K.BN), sd = (seed == null ? 1 : seed) >>> 0;
   if (gx.chant) return null;
+  if(typeof curve==='string' && CURVES.includes(curve))g.curve=curve;
   gx.rules = rules || null;
   const form = shapeForm(sectionsOf(gx, sd, undefined), sd, g.meter !== '44'), lift = liftOf(gx, form, sd);
+  setSectionLevels(form,curve);
   return { bpm: B.bpmOf(g, sd), total: form.total, lift, secs: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, level: s.level, roots: s.roots, parts: s.parts, gi: s.gi, prog: s.cyc, pt: s.gx.pt ? s.gx.pt.slice() : [0, 0, 0, 0], vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], vb: s.vb ? s.vb.map(l => l.slice()) : null })) };
 };
 // A score game lives inside a genre. Select complete bars for both hands
@@ -3134,6 +3160,125 @@ B.playStudy = (study, seed, staff) => {
   B.chainFx(song);
   return song;
 };
+// Curve boundaries are shared with the visual and spoken previews.
+const energyBases={ELECTRONIC:'SYNTHWAVE',DANCE:'HOUSE',ROCK:'ROCK',JAZZ:'JAZZ',AMBIENT:'AMBIENT',WORLD:'WORLD FOLK'};
+B.energyBase = profile => BY.has(profile?.base) ? profile.base : energyBases[profile?.family] || 'SYNTHWAVE';
+B.studyDynamics = (study, genre, seed, profile, entries) => {
+  const g=B.genre(profile ? B.energyBase(profile) : genre);
+  const hasBass=Object.values(study.parts).some(p=>p.notes.some(n=>n[3]===1));
+  const voices=hasBass ? [3,1,2] : [3,2];
+  const entry=.57+rng(hash(seed,study.year))()*.12;
+  const threshold=clamp((entries?.keys??profile?.keys??entry*100)/100,0,1);
+  const drumEntry=clamp((entries?.drums??profile?.drums??entry*100)/100,0,1);
+  const transitions=clamp((profile?.transitions??50)/50,0,2);
+  const kit=Object.keys(g.drums||{}).length && !g.flags?.includes('NOKIT') ? B.kitFor(g) : null;
+  const drums=profile?.cast?.[0]?.kit || (kit && PRESETS.kits.some(p=>p.name===kit));
+  if(drums)voices.push(0);
+  const sounds=voices.map(m=>profile?.cast?.[m]?.name || B.soundFor(g,m));
+  return {base:g.name,voices,threshold,drumEntry,transitions,sounds,drums:!!drums};
+};
+B.studyTransition = (a,b,{threshold,drums,drumEntry,transitions},seed) => {
+  const crosses = x => (a<x)!==(b<x);
+  const crossing = crosses(threshold) || (drums && crosses(drumEntry));
+  const delta = Math.abs(b-a);
+  if(transitions>0 && (delta>.16 || (crossing && delta>.04)))
+    return {mode:b>a?'BUILD':'ECHO OUT',length:'1 BAR',mix:clamp(Math.round(transitions*(25+40*delta)),1,100),seed};
+};
+// Arrange a printed score from the bundled historical repertoire. Each visit
+// gets a pattern of its own so a return can have a different orchestration.
+B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
+  if(profile)genre=B.energyBase(profile);
+  const study = B.studies.find(s => s.name === name && s.year <= 1899);
+  const g = B.genre(genre);
+  if (!study || !g || !Array.isArray(contour) || !contour.length || !contour.every(Number.isFinite)) throw Error('Choose a score and genre');
+  const gx = genreCtx(g, null, B.pulse(g.meter).steps);
+  const song = B.playStudy(study, seed);
+  const left = B.playStudy(study, seed, 1).tracks[0].patterns;
+  const right = B.playStudy(study, seed, 0).tracks[0].patterns;
+  const dynamics=B.studyDynamics(study,genre,seed,profile,entries);
+  const {voices,threshold,drumEntry}=dynamics;
+  const total = song.band.bars;
+  function energy(bar) {
+    const x = clamp(bar/total,0,1)*(contour.length-1), i = Math.floor(x);
+    return clamp(contour[i]+((contour[i+1]??contour[i])-contour[i])*(x-i),0,1);
+  }
+  song.band.genre = genre;
+  song.band.energy = contour.slice();
+  if(profile) song.band.energyProfile=clone(profile);
+  if(entries) song.band.energyEntries={keys:entries.keys,drums:entries.drums};
+  song.band.members = [0,1,2,3].map(m=>voices.indexOf(m));
+  song.bpm = clamp(Math.round(song.bpm*.55 + (g.bpm||song.bpm)*.45),30,240);
+  if(profile?.bpm)song.bpm=clamp(Math.round(profile.bpm),55,200);
+  song.swing = gx.feel?.swing ?? clamp(50+Math.round(gx.swing/4),50,75);
+  song.swingDiv = gx.feel?.div || (gx.walk?8:16);
+  song.fx = fxFor(g);
+  const pulse = B.pulse(study.meter);
+  const sustained = /AMBIENT|DREAM|CHORALE|STRINGS/.test(kindName(g));
+  const units = song.band.units;
+  song.scenes = units.map((u,i)=>{
+    const a = energy(u.start), b = energy(u.start+u.bars);
+    const section = song.sections[i];
+    section.scene = 's'+(i+1);
+    const transition = i+1<units.length && B.studyTransition(a,b,dynamics,seed);
+    if(transition)section.transition=transition;
+    const part = study.order[i];
+    u.si = i;
+    return {id:section.scene,name:part,color:b>threshold?'ORANGE':'SKY',pats:voices.map(()=>i)};
+  });
+  const names = Object.keys(study.parts);
+  for (const [t,m] of voices.entries()) {
+    if(t) newTrack(song,{patch:clone(song.tracks[0].patch)});
+    const tr = song.tracks[t];
+    tr.patterns = units.map((u,i)=>{
+      const partIndex=names.indexOf(study.order[i]);
+      const base = (m===1?left:right)[partIndex];
+      const pat = clone(base);
+      if(m===0){
+        // Orchestrate attacks already printed in the score. One strike per
+        // onset per staff, regardless of the number of notes in a chord.
+        pat.notes=[];
+        for(const [staff,part] of [left[partIndex],right[partIndex]].entries()){
+          const seen=new Set();
+          for(const note of part.notes){
+            const e=energy(u.start+note.s/pulse.steps);
+            if(e<drumEntry || seen.has(note.s))continue;
+            seen.add(note.s);
+            const strong=pulse.starts.includes(note.s%pulse.steps);
+            const pad=staff===0?0:strong?1:3;
+            pat.notes.push({...note,n:pad,l:1,v:clamp(Math.round(note.v*Math.max(.25,e-.35)),1,95)});
+          }
+        }
+        pat.notes.sort((a,b)=>a.s-b.s);
+        return pat;
+      }
+      pat.notes = pat.notes.filter(note=>{
+        const e = energy(u.start+note.s/pulse.steps);
+        // Thin the printed bass at low energy. Bring the keys in as a
+        // doubling of the printed treble, keeping its pitches and onsets.
+        if(m===1 && e<.3 && note.s%pulse.steps!==0)return false;
+        if(m===2 && e<threshold)return false;
+        note.v = clamp(Math.round(note.v*(.56+e*.66)*(m===2 ? .64 : 1)),1,127);
+        if(!sustained)note.l = Math.max(1,Math.round(note.l*(1-.32*e)));
+        return true;
+      });
+      return pat;
+    });
+    dress(song,t,m,g,gx,{});
+    const instrument=profile?.cast?.[m];
+    if(instrument){
+      if(m===0 && instrument.kit)tr.kit=clone(instrument.kit);
+      if(m!==0 && instrument.patch)tr.patch=clone(instrument.patch);
+      tr.sound=instrument.name;
+      tr.name=instrument.name.slice(0,12);
+    }
+    tr.mode=m===0?3:0;
+    tr.follow='OFF';
+    tr.midiCh=t+1;
+  }
+  finishV3(song);
+  B.chainFx(song);
+  return song;
+};
 function classifyGenreArchetype(g) {
   const txt = `${g.name || ''} ${g.family || ''} ${g.tradition || ''} ${(g.flags || []).join(' ')}`.toUpperCase();
   if (/EXPERIMENTAL|IDM|GLITCH|NOISE|AVANT|CONCRETE|MODULAR|HYPERPOP|DECONSTRUCT|INDUSTRIAL/.test(txt) && !/ROCK|METAL/.test(txt)) return 'EXPERIMENTAL_IDM';
@@ -3196,6 +3341,7 @@ B.build = (song, o) => {
   const baseG = B.genre(o.genre);
   if (!baseG) throw new Error('no genre ' + o.genre);
   const g = Object.assign({}, baseG);
+  if (typeof o.curve==="string" && CURVES.includes(o.curve)) g.curve = o.curve;
   const arch = classifyGenreArchetype(g);
   const palette = o.palette || 'classic';
   if (o.key != null && Number.isFinite(Number(o.key))) g.key = ((Math.round(Number(o.key)) % 12) + 12) % 12;
@@ -3216,6 +3362,7 @@ B.build = (song, o) => {
   gx.rules = o.rules || null;   // (what a genre's code chose for this seed: its sections, variations and bars, GENRE DESIGN's CODE)
   const ch = gx.chant ? chantCompose(K, gx, seed) : null;   // (chant is not a band: its own composer, above)
   const form = ch ? ch.form : shapeForm(sectionsOf(gx, seed, o.whole === false ? 'LOOP' : o.bars), seed, g.meter !== '44');
+  if(!ch)setSectionLevels(form,o.curve);
   const H = ch ? ch.H : harmonise(K, form, seed);
   const want = membersWanted(o.members);   // (COMPOSE's members: who plays)
   const res = ch ? ch.res : composer(K, form, H, seed)(want);

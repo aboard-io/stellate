@@ -38,6 +38,7 @@ float tick(Mem m, float pm) {
         s.at = 0;
         for (int i = 0; i < N; ++i) s.was[i] = s.x[i];
         for (int i = 1; i < N - 1; ++i) s.v[i] = (s.v[i] + s.k * (s.was[i - 1] + s.was[i + 1] - 2 * s.was[i]) - 0.002f * s.was[i]) * (1 - s.d);
+        s.v[N/3] += m.reaction * .02f;
         for (int i = 1; i < N - 1; ++i) s.x[i] = snap0(s.was[i] + s.v[i]);
     }
     s.ph += s.inc;

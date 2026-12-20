@@ -106,7 +106,7 @@ function build(M) {
   // DRAWN), steps DRAWN's drawn table (16 or 32, -100..100; none: the old curve)
   // table, pos, posY: a CUBE LFO's set and where it stands in it (docs/CUBE.md)
   const lfo = obj({ shape: int(0, 13, 0), rate: num(0, 127, 50), div: int(0, 20, 0), delay: num(0, 10000, 0), retrig: bit(1), uni: bit(0),
-    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0) });
+    depth: num(0, 100, 100), glide: num(0, 100, 0), steps: arr(num(-100, 100, 0), 0, 32), table: str(32, 'LFO SHAPES'), pos: num(0, 127, 0), posY: num(0, 127, 0), posZ: num(0, 127, 0) });
   // a route: a source (M.MOD_SRCS: 12 LFO 3, 13 LFO 4, 14 RELEASE VEL, 15 PRESSURE), a destination by name (M.DESTS; an older song's number reads as
   // the name it always was: M.destId), an amount
   const route = obj({ src: int(0, (M.MOD_SRCS || []).length - 1 || 15, 0), dst: either(oneOf(M.DESTS ? M.DESTS.map((/** @type {any} */ x) => x.id) : ['OFF'], 'OFF'), int(0, 24, 0)), amt: num(-100, 100, 0),
@@ -139,7 +139,8 @@ function build(M) {
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
     width: num(0, 100, 30), bits: int(8, 16, 16), rate: int(0, 3, 0), law: int(0, 1, 0), crush: num(0, 100, 0), age: num(0, 127, 0), level: num(0, 127, 90), note: int(0, 127, 60), choke: int(0, 16, 0), slop: num(0, 100, 15),
-    board: num(0, 100, 0), sympathy: num(0, 100, 0), hammerNoise: num(0, 100, 0),
+    micPair: int(0, 1, 0), micLX: int(0, 100, 27), micLY: int(0, 100, 62), micRX: int(0, 100, 73), micRY: int(0, 100, 62), micHeight: int(0, 100, 32), micPattern: int(0, 2, 1),
+    player: num(0, 100, 0), handling: num(0, 100, 50), board: num(0, 100, 0), sympathy: num(0, 100, 0), hammerNoise: num(0, 100, 0),
     gain: num(-24, 24, 0), // MXA-88: the preset's loudness trim in dB (the leveller's), applied per track
     speech: obj({ rate: num(10, 400, 100), size: num(10, 400, 100), vib: num(0, 100, 30), glide: num(0, 100, 35) }),
     ops: arr(S.op, 1, 4), lfo: arr(lfo, 0, 4), mod: arr(route, 0, 32),
@@ -147,6 +148,12 @@ function build(M) {
     chip: nul(S.chip), // ---- CHIP (section 63): none, or its macros and voices
     paths: arr(S.path, 0, 4), // (docs/CUBE.md part two) its paths, sources PATH n X Y Z
     strip: nul(S.padStrip), // ---- the MXA-88 desk: a kit pad's strip (section 35)
+    materialMode: int(0,5,0),
+    materialOrigin: arr(num(0,100,0),0,16),
+    materialMix: arr(num(0,1,0),0,16),
+    materialCorners: arr(arr(num(0,100,0),19,19),0,4),
+    material: arr(num(0, 100, 0), 0, 22), // Neural9 instrument Wavecube and shared resonator
+    n9Input: arr(arr(num(-100, 100, 0), 4, 4), 0, 4), // [source track, destination voice, mode, amount]
     n9Mat: arr(arr(num(-100, 100, 0), 4, 4), 0, 12), // Neural9 12-point inter-voice patch matrix: [src, dst, mode, amt]
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
@@ -307,7 +314,7 @@ function build(M) {
     fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
-    mix: obj({ gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
+    mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
       tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
     video: nul(S.video), // the VSE-88 (section 43)

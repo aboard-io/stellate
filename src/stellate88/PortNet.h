@@ -1164,10 +1164,13 @@ struct Net {
         return dx;
     }
 
-    double step() {
+    double step(double external = 0) {
+        // External effort at a single driven port. Include the effort in
+        // the line presented to the exciter before solving contact.
+        const double drive = external / (1.0 + std::abs(external));
         std::fill(need.begin(), need.end(), 0);
         for (auto& e : ex) {
-            if (e.x->detached()) continue;
+            if (e.x->detached() && !(drive != 0 && e.part >= 0)) continue;
             if (e.part >= 0) need[size_t(e.part)] = 1;
             else for (auto& pq : juncs[size_t(e.junc)].ports) need[size_t(pq.first)] = 1;
         }
@@ -1182,16 +1185,22 @@ struct Net {
         for (size_t ei = 0; ei < ex.size(); ++ei) {
             Ex& e = ex[ei];
             if (inShared[ei]) continue;
-            if (e.x->detached()) { e.was = true; continue; }
+            const double extra = drive != 0 && e.part >= 0 ?
+                drive * (parts[size_t(e.part)]->domain(e.port) == Domain::Acoustic ? 12.0 : .05) : 0;
+            if (e.x->detached()) {
+                if (extra != 0) put(e.part,e.port,extra);
+                e.was = true; continue;
+            }
             if (e.part >= 0) {
                 Part* p = parts[size_t(e.part)];
                 if (e.was) { e.was = false; e.x->reattach(p->portDisp(e.port)); }
-                const Drive d = p->line(e.port);
+                Drive d = p->line(e.port);
+                if (extra != 0) d.f0 += extra*d.Y;
                 Drive dx = d;
                 if (e.kind == 1) { dx.f0 = d.f0 * e.S; dx.Y = d.Y * e.S * e.S; }
                 else if (e.kind == 2) { dx.f0 = d.f0 / e.S; dx.Y = d.Y / (e.S * e.S); }
                 const double xe = e.x->solve(dx);
-                put(e.part, e.port, e.kind == 1 ? xe * e.S : e.kind == 2 ? xe / e.S : xe);
+                put(e.part, e.port, toRes(e,xe) + extra);
             } else {
                 Junc& j = juncs[size_t(e.junc)];
                 const Drive L = juncLine(j);
@@ -1225,10 +1234,11 @@ struct Net {
             juncPut(juncs[k], L, juncs[k].common ? -L.f0 / L.Y : 0);
         }
         for (auto& t : two) {
-            const Drive up = parts[size_t(t.upP)]->line(t.upQ), dn = parts[size_t(t.dnP)]->line(t.dnQ);
+            Drive up = parts[size_t(t.upP)]->line(t.upQ), dn = parts[size_t(t.dnP)]->line(t.dnQ);
+            if (drive != 0) dn.f0 += dn.Y * (12.0*drive);
             t.t.solve(up, dn);
             put(t.upP, t.upQ, t.t.pUp);
-            put(t.dnP, t.dnQ, t.t.pDn);
+            put(t.dnP, t.dnQ, t.t.pDn + 12.0*drive);
         }
         for (auto& t : ties) {
             const Drive a = parts[size_t(t.pa)]->line(t.qa), b = parts[size_t(t.pb)]->line(t.qb);

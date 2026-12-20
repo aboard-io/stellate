@@ -105,10 +105,23 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         if (p0 == "swing") return make(MIX_SWING);
         return false;
     }
+    if (p0 == "mix" && n == 2) {
+        const auto key = path[size_t(1)].str("");
+        if (key == "consoleDrive") return make(MIX_CONSOLE_DRIVE);
+        if (key == "consoleOn") return make(MIX_CONSOLE_ON);
+    }
     if (p0 == "tracks" && n >= 3 && path[size_t(1)].isNumber()) {
         const int t = path[size_t(1)].integer(-1);
         if (t < 0 || t >= numTracks) return false;
         const std::string p2 = path[size_t(2)].str("");
+        if (n == 5 && p2 == "patch" && path[size_t(3)].str("") == "materialMix") {
+            const int k=path[size_t(4)].integer(-1);
+            return k>=0 && k<material::MixCount && make(MIX_MATERIAL,t,material::Count+k);
+        }
+        if (n == 5 && p2 == "patch" && path[size_t(3)].str("") == "material") {
+            const int k = path[size_t(4)].integer(-1);
+            return k >= 0 && k < material::Count && make(MIX_MATERIAL,t,k);
+        }
         if (n == 3) {
             if (p2 == "level") return make(MIX_TRK_LEVEL, t);
             if (p2 == "pan") return make(MIX_TRK_PAN, t);
@@ -1508,11 +1521,28 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.cubeOn[t][k]) { o += "null"; continue; } o += '['; num(s.cubePos[t][k][0]); o += ','; num(s.cubePos[t][k][1]); o += ','; num(s.cubePos[t][k][2]); o += ']'; }
         o += ']';
     }
+    o += "],\"performance\":[";
+    for(int t=0;t<nt;++t){
+        if(t)o+=',';
+        const auto& p=s.performance[t];
+        if(!p.count){o+="null";continue;}
+        o+="{\"bow\":";num(p.bow);
+        o+=",\"air\":";num(p.air);
+        o+=",\"pressure\":";num(p.pressure);
+        o+=",\"phrase\":";num(p.phrase);
+        o+=",\"contacts\":[";
+        for(int i=0;i<p.count;++i){
+            const auto& c=p.contacts[i];
+            if(i)o+=',';
+            o+='[';num(c.key);o+=',';num(c.hand);o+=',';num(c.finger);o+=',';num(c.course);o+=',';num(c.fret);o+=']';
+        }
+        o+="]}";
+    }
     o += "],\"lfoPos\":[";
     for (int t = 0; t < nt; ++t) { // (docs/CUBE.md, the LFO cube) [t][k]: [x, y] where LFO k reads its set now, or null
         if (t) o += ',';
         o += '[';
-        for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.lfoOn[t][k]) { o += "null"; continue; } o += '['; num(s.lfoPos[t][k][0]); o += ','; num(s.lfoPos[t][k][1]); o += ']'; }
+        for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.lfoOn[t][k]) { o += "null"; continue; } o += '['; num(s.lfoPos[t][k][0]); o += ','; num(s.lfoPos[t][k][1]); o += ','; num(s.lfoPos[t][k][2]); o += ']'; }
         o += ']';
     }
     o += "],\"filtPos\":[";

@@ -15,6 +15,7 @@
 // allocation, a bounded loop a sample.
 #include "Guitar.h"
 #include "Kinds.h"
+#include "StringContact.h"
 #include "Maths.h"
 #include "Model.h"
 #include <algorithm>
@@ -153,7 +154,39 @@ void kick(Note& n, float eString, float eBody) {
     for (int j = n.bodyAt; j < n.bodyAt + n.nBodyM; ++j) n.zi[j] -= eBody * n.amp0 * (0.6f + 0.4f * dice(n));
 }
 
+// Aggregate solo-performance fit, tools/model_lab/fit_nylon.py. Each
+// row adjusts finger hardness, pluck position, body and decay, followed
+// by bridge radiation in dB for partials 2, 3 and the upper band.
+constexpr double nylonVoicing[][7]={
+    {0.00150, 0.09449, 0.07989, -0.02357, -4.00000, -2.75519, -5.00000}, // 40
+    {-0.00182, 0.08701, 0.06861, -0.02795, -3.87630, -0.77413, -3.68010}, // 42
+    {-0.00661, 0.09246, 0.05523, -0.03192, -4.00000, 1.03179, -2.57003}, // 44
+    {-0.00578, 0.09449, 0.03946, -0.03409, -4.00000, 0.71827, -3.84779}, // 46
+    {-0.00072, 0.08775, 0.04857, -0.03539, -4.00000, 2.37844, -5.00000}, // 48
+    {-0.00230, 0.08894, 0.04052, -0.03849, -4.00000, 2.29119, -5.00000}, // 50
+    {0.00090, 0.04195, 0.04229, -0.04366, -3.23520, 3.81315, -4.16212}, // 52
+    {0.00250, 0.02411, 0.04615, -0.04852, -0.96551, 4.00000, 0.75020}, // 54
+    {0.00434, 0.00461, 0.04963, -0.05263, 0.79293, 3.58451, 2.57488}, // 56
+    {0.00341, -0.00216, 0.04737, -0.05192, 1.22742, 3.51716, 3.03176}, // 58
+    {-0.00110, 0.02750, 0.03744, -0.04429, -0.15843, 1.61559, 1.97478}, // 60
+    {-0.00235, 0.03019, 0.02760, -0.03289, -1.85016, 1.35500, 1.57812}, // 62
+    {0.00053, 0.04212, 0.02410, -0.02849, -1.92057, 0.91694, 2.67756}, // 64
+    {0.00418, 0.02088, 0.02187, -0.02418, -1.28677, 1.70493, 3.17913}, // 66
+    {-0.00214, 0.03587, 0.02342, -0.02617, -2.36152, 2.20987, 2.51890}, // 68
+    {-0.01083, 0.06142, 0.02740, -0.03200, -2.67879, 0.96103, 1.88716}, // 70
+    {-0.01613, 0.02769, 0.03618, -0.04281, -2.18002, -1.52567, 3.14744}, // 72
+    {-0.02355, -0.03802, 0.05224, -0.06481, 0.16676, -3.24307, 3.41533}, // 74
+    {-0.02829, -0.09275, 0.07221, -0.08898, 3.32697, -4.00000, 3.97795}, // 76
+    {-0.02717, -0.07243, 0.08566, -0.10000, 4.00000, -3.64662, 3.70573}, // 78
+    {-0.00864, -0.06319, 0.09509, -0.10000, 4.00000, -1.58201, 5.00000}, // 80
+};
+
 void startNote(kind::Mem m, const kind::Ctl& c, int model) {
+    if (m.st) {
+        auto& port=kind::state<strings::Modal>(m);
+        port={};
+        port.prepare(c);
+    }
     Note& n = noteOf(m);
     std::memset(&n, 0, sizeof n);
     const Prof& P = profOf(model);
@@ -162,12 +195,23 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     Rng rng { (c.seed ? c.seed : 1u) * 2654435761u | 1u };
     for (int i = 0; i < 3; ++i) rng.uni();
     // the player's settings (each 0..1, 0.5 as the recordings were played)
-    const double pick = c.pos, place = c.posY, neck = c.posZ;
-    const double decay = std::clamp(op.damp / 100.0, 0.0, 1.0), snapK = std::clamp(op.snap / 100.0, 0.0, 1.0);
+    const double at=std::clamp((c.note-40)*.5,0.,20.);
+    const int row=std::min(19,int(at));
+    const auto correction=[&](int i){
+        if(model!=0)return 0.;
+        return nylonVoicing[row][i]+(at-row)*(nylonVoicing[row+1][i]-nylonVoicing[row][i]);
+    };
+    const auto controlled=[&](int lane){return c.lanes && c.lanes[lane]>=0;};
+    const double pick=std::clamp(c.pos+(controlled(LD_HARDNESS)?0.:correction(0)),0.,1.);
+    const double place=std::clamp(c.posY+(controlled(LD_CONTACT)?0.:correction(1)),0.,1.);
+    const double neck=c.posZ;
+    double radiation[3]={1,1,1};
+    if(model==0)for(int i=0;i<3;++i)radiation[i]=s88m::pow(10.,correction(4+i)/20);
+    const double decay = std::clamp(op.damp / 100.0 + .18*c.player*std::clamp((op.damp-25.)/25.,0.,1.), 0.0, 1.0), snapK = std::clamp(op.snap / 100.0, 0.0, 1.0);
     // BODY (an acoustic): how much the body rings and takes; PICKUP (an electric): where the pickup sits, a third to three
     // times the fitted distance from the bridge
     const bool electric = P.pickupM > 0;
-    const double body = electric ? 0.5 : snapK;
+    const double body = electric ? 0.5 : std::min(1., snapK+.13*c.player+correction(2)*std::min(1.,2*snapK));
     const double pickM = electric ? P.pickupM * s88m::pow(8.0, snapK - 0.5) : 0;
     const double symKnob = std::clamp(op.cons / 100.0, 0.0, 1.0) * (1 - std::clamp((0.5 - std::clamp(op.damp / 100.0, 0.0, 1.0)) / 0.5, 0.0, 1.0)); // (the palm mutes the other strings too)
     // the place: string and fret, the string's length there
@@ -190,7 +234,8 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // bridge: every loss up to twice, and a loss of its own rising with frequency, palm^2 (3 + 0.02 f) a second (the
     // highs gone in a few ms, the fundamental in about a second: palm muting), and the other strings muted with it
     const double palm = std::max(0.0, (0.5 - decay) / 0.5);
-    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay) * 4) : s88m::pow(2.0, palm);
+    // Calibrate free string loss without engaging the palm mute.
+    const double lossScale = decay >= 0.5 ? s88m::pow(2.0, (0.5 - decay - correction(3)) * 4) : s88m::pow(2.0, palm - correction(3)*4*(1-palm));
     const auto palmLoss = [&](double f) { return palm * palm * (3 + 0.02 * f); };
     const double amp = s88m::pow(10.0, levDb / 20);
     const double polSign = rng.uni() < 0.5 ? -1 : 1, polC = P.polCents * (0.7 + 0.6 * rng.uni()) * polSign;
@@ -212,6 +257,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * std::max(std::fabs(sn), 0.02); // (a finger is not a point: no comb notch is bottomless)
         double a = amp * comb / k / std::sqrt(1 + (f / fc) * (f / fc)) * s88m::pow(10.0, grid(P.H, f) / 20);
+        if(model==0 && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 1.0)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
         const double gB = grid(P.G, f) * P.w[s] * fretW * (0.5 + body);
         const double sv = (sigmaStr(s, f) + gB) * lossScale + palmLoss(f), sh = (sigmaStr(s, f) + P.hG * gB) * lossScale + palmLoss(f);
@@ -296,7 +342,10 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
       n.hold = y0; n.holdMul = float(s88m::exp(-2 * PI * std::clamp(0.5 * f1, 20.0, 80.0) / c.sr)); }
     n.dcA = float(s88m::exp(-2 * PI * 10 / c.sr));
     n.landLen = std::max(1, int(P.relMs * 1e-3 * c.sr));
-    n.landAt = int(0.004 * c.sr);
+    // A free course can ring behind the next finger. A muted pluck still
+    // stops immediately, as does a re-strike of the same string (inherit).
+    const double ring=std::max(0.,decay-.5);
+    n.landAt = int((.004+c.player*ring*(pl.fret==0?.46:.13))*c.sr);
     n.prune = 256;
     // an electric's coil: a two-pole low-pass at pickHz with its Q (the pickup's inductance against the cable's capacitance)
     n.pickup = P.pickupM > 0 && P.pickHz > 0;
@@ -331,10 +380,20 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     n.scr = 0; n.scrMul = 0; n.sS1 = n.sS2 = 0;
     n.scrG = float(amp * 0.05 * (model == 0 ? 1.0 : model == 2 ? 0.6 : model == 5 ? 0.7 : 1.5));
     setScrape(n, 2500);
+    if (c.previous>=0 && c.connection>0 && pl.fret>0) {
+        const auto prev=placeOf(P,c.previous,neck);
+        const int span=std::abs(prev.fret-pl.fret);
+        if (prev.fret>0 && span>=2) {
+            const bool wound=std::min(pl.string,prev.string)<3;
+            setScrape(n,(wound?1150.:1900.)+80*std::min(7,span));
+            scrape(n,c.connection*(c.handling/c.player)*(wound?.38f:.13f),10+3*std::min(8,span));
+        }
+    }
     n.at = n.nOut = 0;
 }
 
-void render(Note& n) {
+void render(Note& n, strings::Modal* port) {
+    static_assert(CHUNK==16);
     float* out = n.out;
     const int M = n.nM;
     float acc[CHUNK][8] = {};
@@ -353,6 +412,7 @@ void render(Note& n) {
         const float* a = acc[t];
         float y = ((a[0] + a[1]) + (a[2] + a[3])) + ((a[4] + a[5]) + (a[6] + a[7]));
         y -= n.hold; n.hold = kind::snap0(n.hold * n.holdMul);
+        if(port)port->bridgeDrive[t]=y;
         if (n.burst) {
             n.nz ^= n.nz << 13; n.nz ^= n.nz >> 17; n.nz ^= n.nz << 5;
             const float w = float(int32_t(n.nz)) * (1.f / 2147483648.f) * 1.7320508f; // (uniform, unit variance)
@@ -403,14 +463,16 @@ void render(Note& n) {
     if (n.prune <= 0) {
         n.prune = 256;
         const float floor = n.level0 * 1e-5f; // (-100 dB under the start)
-        int k = 0;
+        int k = 0, stringsLeft = 0;
         for (int j = 0; j < n.nM; ++j) {
             if (std::fabs(n.zr[j]) + std::fabs(n.zi[j]) < floor || !std::isfinite(n.zr[j])) continue;
+            if (j < n.nStr) ++stringsLeft;
             n.zr[k] = n.zr[j]; n.zi[k] = n.zi[j]; n.pr[k] = n.pr[j]; n.pi[k] = n.pi[j]; n.dmp[k] = n.dmp[j];
             ++k;
         }
         const int k8 = (k + 7) & ~7;
         for (int j = k; j < std::max(k8, n.nM); ++j) { n.zr[j] = n.zi[j] = n.pr[j] = n.pi[j] = n.dmp[j] = 0; }
+        n.nStr = stringsLeft;
         n.nM = k8;
         if (k == 0 && quiet) n.phase = 2;
     }
@@ -427,6 +489,11 @@ void startUpright(kind::Mem m, const kind::Ctl& c) { startNote(m, c, 5); }
 // a control block: the key, and the pitch bend (every mode turned faster or slower, its loss kept)
 void block(kind::Mem m, const kind::Ctl& c) {
     Note& n = noteOf(m);
+    if (m.st) kind::state<strings::Modal>(m).prepare(c);
+    if (n.held && !c.held && c.player>0 && n.fretted && n.fret>0) {
+        setScrape(n,1750);
+        scrape(n,.11f*c.handling,7);
+    }
     n.held = c.held;
     // a slur (Engine.cpp noteOn: a hammer-on, a pull-off or a slide on the string sounding): the key moves under the
     // note. No new pluck: a hammer-on's finger takes a little of the string's energy (1.5 dB), a pull-off's plucks it
@@ -485,7 +552,16 @@ void block(kind::Mem m, const kind::Ctl& c) {
 float tick(kind::Mem m, float) {
     Note& n = noteOf(m);
     if (n.phase == 2) return 0;
-    if (n.at >= n.nOut) render(n);
+    if (m.reaction != 0 && n.phase == 1) kind::bridgeReturn(n, m.reaction*1.f);
+    if (n.at >= n.nOut) {
+        if (m.st && n.phase == 1)
+            kind::state<strings::Modal>(m).drive(n,std::min(n.nStr,n.nM),CHUNK);
+        render(n,static_cast<strings::Modal*>(m.st));
+    }
+    if(m.incident && m.st){
+        *m.incident=kind::state<strings::Modal>(m).bridgeDrive[n.at];
+        if(n.phase==1)kind::bridgeReturn(n,m.returning*.35f);
+    }
     return n.out[n.at++];
 }
 bool done(kind::Mem m) { return noteOf(m).phase == 2; }

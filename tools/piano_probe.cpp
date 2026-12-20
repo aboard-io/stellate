@@ -47,13 +47,13 @@ double play(Voice& v, const kind::Ctl& c0, double seconds, std::vector<float>* o
     std::memset(v.buf, 0, sizeof v.buf);
     std::memset(v.st, 0, sizeof v.st);
     kind::Mem m { v.buf, v.st };
-    kind::GRAND.start(m, c0);
+    kind::GRAND_3.start(m, c0);
     kind::Ctl c = c0;
     const int n = int(seconds * c.sr);
     double peak = 0;
     for (int i = 0; i < n; ++i) {
-        if (i % 128 == 0) { c.held = releaseAt < 0 || i < releaseAt * c.sr; kind::GRAND.block(m, c); }
-        const float y = kind::GRAND.tick(m, 0);
+        if (i % 128 == 0) { c.held = releaseAt < 0 || i < releaseAt * c.sr; kind::GRAND_3.block(m, c); }
+        const float y = kind::GRAND_3.tick(m, 0);
         if (!std::isfinite(y)) { std::printf("NOT FINITE at %d\n", i); return -1; }
         peak = std::max(peak, double(std::fabs(y)));
         if (out) out->push_back(y);

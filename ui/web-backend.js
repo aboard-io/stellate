@@ -83,11 +83,11 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!document.body?.dataset?.studio;
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=35', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=35')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=40', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=40')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
-  await ctx.audioWorklet.addModule('worklet.js?8'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
+  await ctx.audioWorklet.addModule('worklet.js?9'); // (?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
   wasmBytes = wasm;
   const ready = plug();
   const IO = /** @type {any} */ (window).S88MidiIO, ac0 = ctx;
@@ -424,10 +424,10 @@ async function call(cmd, ...args) {
 let offRoms = null;
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=40'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=35'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=40'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
@@ -448,6 +448,35 @@ async function offline(/** @type {number} */ rate) {
 /** @type {{source:AudioWorkletNode, meter:AnalyserNode, samples:Float32Array}|null} */
 let scope=null;
 window.S88Web = {
+  // Keep preview transport, patch state and automation out of the project.
+  /** @param {string} json @param {(steps:number)=>void} position @param {()=>void} ended */
+  previewSong(json,position,ended){
+    if(!ctx||!wasmBytes)throw new Error('Audio is still starting');
+    const n=new AudioWorkletNode(ctx,'s88',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{wasm:wasmBytes}});
+    let playing=false;
+    n.onprocessorerror=ended;
+    n.port.onmessage=({data})=>{
+      if(data.type==='error')return ended();
+      if(data.type==='result'){
+        const result=JSON.parse(data.json);
+        if(result===false||result?.error)return ended();
+      }
+      if(data.type==='status'){
+        const t=JSON.parse(data.json).transport;
+        if(t.playing){playing=true;position(t.posSteps);}
+        else if(playing)ended();
+      }
+    };
+    n.connect(ctx.destination);
+    for(const [cmd,...args] of [['setSong',json],['transport',{mode:'SONG'}],['play']])
+      n.port.postMessage({type:'call',cmd,args,id:cmd});
+    return ()=>{
+      n.onprocessorerror=n.port.onmessage=null;
+      n.port.postMessage({type:'dispose'});
+      n.disconnect();
+      n.port.close();
+    };
+  },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
     if (scope?.source!==node) {

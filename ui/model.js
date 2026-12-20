@@ -188,7 +188,7 @@ M.OP_COST = { OFF: 0, OSC: 1, FM: 1, TABLE: 3, PD: 1, PLUCK: 2, SAMPLE: 2, VOICE
 // unison (bit m; spec 57.2). The screens build a kind's editor from this table (M.kindFields: the fields of the model the
 // operator is on)
 M.KINDS = {
-  PHYS: { tip: 'Blown, bowed and struck: physical models', cost: 4, models: ['REED', 'JET', 'BOWED', 'BELL', 'BAR', 'MALLET', 'DISC', 'TUBE', 'SCANNED'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown', 3], ['pos', 'BOW', 'How hard the bow presses', 4], ['pos', 'HARD', 'The mallet, soft felt to hard wood', 504], ['posY', 'REED', 'The reed, soft to stiff. JET: the lip, far to near', 3], ['posY', 'PLACE', 'Where the bow sits, from the bridge up the string', 4], ['posY', 'PLACE', 'Where it is struck, the edge to the middle', 504], ['posZ', 'SPEED', 'How fast the string moves under the scan', 256], ['damp', 'DAMP', 'How quickly it dies away', 0], ['snap', 'NOISE', 'Breath in the tone', 3]] },
+  PHYS: { tip: 'Blown, bowed and struck: physical models', cost: 4, models: ['REED', 'JET', 'BOWED', 'BELL', 'BAR', 'MALLET', 'DISC', 'TUBE', 'SCANNED', 'VIOLIN', 'VIOLA', 'CELLO', 'ARCO BASS', 'ACCORDION', 'HARMONICA', 'REED ORGAN', 'CONGA', 'BONGO', 'DAYAN', 'BAYAN', 'DJEMBE', 'FRAME DRUM', 'SHAKER', 'TAMBOURINE', 'MATERIAL'], uni: 0, fields: [['pos', 'PRESSURE', 'Air pressure on the tongues', 57344], ['posY', 'GAP', 'Tongue clearance and bend', 57344], ['posZ', 'BANK', 'Air direction between the two banks', 57344], ['pos', 'STRIKE', 'Contact hardness and force', 16711680], ['posY', 'PLACE', 'From the rim to the center', 4128768], ['posZ', 'PRESS', 'Hand tension on the skin', 4128768], ['snap', 'ROLL', 'Repeated strokes on a held note', 4128768], ['snap', 'SHAKE', 'Keep collisions going on a held note', 12582912], ['posZ', 'SPEED', 'Bow direction and speed, still in the middle', 7680], ['pos', 'BREATH', 'How hard it is blown', 3], ['pos', 'BOW', 'How hard the bow presses', 7684], ['pos', 'HARD', 'The mallet, soft felt to hard wood', 504], ['posY', 'REED', 'The reed, soft to stiff. JET: the lip, far to near', 3], ['posY', 'PLACE', 'Where the bow sits, from the bridge up the string', 7684], ['posY', 'PLACE', 'Where it is struck, the edge to the middle', 504], ['posZ', 'SPEED', 'How fast the string moves under the scan', 256], ['damp', 'DAMP', 'How quickly it dies away', 0], ['snap', 'NOISE', 'Breath in the tone', 3]] },
   ADD: { tip: 'Additive: partials with their own envelopes', cost: 6, models: ['DRAWN', 'RESYNTH'], uni: 0, fields: [['partials', 'PARTIALS', 'The sixteen partials, drawn', 0], ['pos', 'TILT', 'Partial envelopes: left the highs swell late, right they die first', 0], ['posY', 'STRETCH', 'The partials pulled apart, as a stiff string or a bell has them', 0], ['posZ', 'MORPH', 'From the drawn partials to the ones found in the sample', 2], ['sample', 'SAMPLE', 'The sample analysed into partials', 2], ['dens', 'SPEED', 'How fast it moves through the sample. 0 holds one moment', 2]] },
   SPECTRA: { tip: 'Phase vocoder and grains: stretch, freeze, scatter', cost: 12, models: ['STRETCH', 'FREEZE', 'SMEAR', 'GRAINS'], uni: 0, fields: [['sample', 'SAMPLE', 'The sample the vocoder reads', 0], ['pos', 'PLACE', 'Where in the sample. Move it to scrub', 0], ['posY', 'SPEED', 'Time through the sample, pitch apart: 0 still, the middle as recorded', 5], ['posZ', 'BLUR', 'Each band slow to change: the sound smeared in time', 7], ['posY', 'SIZE', 'How long each grain is, 5 ms to 400 ms', 8], ['dens', 'DENSITY', 'Grains begun a second, 2 to 200', 8], ['posZ', 'SPRAY', 'The place and start of each grain, thrown by chance', 8], ['detune', 'SPRD', 'The pitch of each grain, thrown up to this many cents', 8], ['pw', 'WINDOW', 'The shape of each grain: square, smooth, or struck', 8]] },
   VECTOR: { tip: 'Four waves by joystick, or in sequence', cost: 4, models: ['JOYSTICK', 'SEQUENCE', 'SHUFFLE'], uni: 6, fields: [['table', 'SET', 'The wavetable set: its frames are the sources', 0], ['pos', 'X', 'The joystick, left to right', 1], ['posY', 'Y', 'The joystick, down to up', 1], ['detune', 'SPRD', 'The four sources tuned apart', 1], ['dens', 'STEP', 'How long each wave lasts, by the tempo: short to long', 6], ['damp', 'BLEND', 'Steps cut hard, or each wave blending into the next', 6]] },
@@ -198,8 +198,8 @@ M.KINDS = {
   CHAOS: { tip: 'Chaotic oscillators and maps', cost: 2, models: ['BUTTERFLY', 'SPIRAL', 'LOGISTIC', 'BOOMERANG'], uni: 0, fields: [['pos', 'CHAOS', 'From a steady orbit to chaos', 0], ['posY', 'SMOOTH', 'The steps of the map glided', 12]] },
   FM6: { tip: 'Six-operator FM: 32 algorithms, its banks read', cost: 4, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The six operators: algorithm, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
   FM4: { tip: 'Four-operator FM: eight waves, its banks read', cost: 3, models: ['CLEAN', 'VINTAGE'], uni: 0, fields: [['fm', 'VOICE', 'The four operators: waves, envelopes, ratios, levels', 0], ['pos', 'BRIGHT', 'The modulators louder or softer: brighter or darker', 0], ['posY', 'TIME', 'Every envelope slower or faster', 0]] },
-  PIANO: { tip: 'A grand piano, modelled: hammer, strings, board', cost: 6, models: ['GRAND', 'UNA CORDA', 'GRAND 2', 'GRAND 3'], uni: 0, fields: [['pos', 'HAMMER', 'The felt, soft to hard. Harder is brighter', 0], ['posY', 'STRIKE', 'Where the hammer meets the string, near the end or further in', 0], ['posZ', 'STIFF', 'How stiff the strings are: their partials pulled sharp', 0], ['detune', 'DETUNE', 'The strings of a key tuned apart. 12 is as the grand was tuned', 0], ['damp', 'DECAY', 'How long the strings ring', 0], ['snap', 'BODY', 'The ring of the soundboard and the knock of the case', 0], ['sub', 'LID', 'The lid, open at 0, shut at 100', 0]] },
-  WIND: { tip: 'Wind simulated: a reed, a cone, a player', cost: 3, models: ['SOPRANO', 'ALTO', 'TENOR', 'BARITONE'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown. Too little and only air comes', 0], ['posY', 'LIP', 'The embouchure: loose and dark to tight and thin, then bitten shut', 0], ['damp', 'REED', 'The reed, soft to hard', 0], ['cons', 'TONGUE', 'How each note starts, breath alone to a hard tongue', 0], ['breath', 'NOISE', 'Air in the tone', 0], ['snap', 'GROWL', 'The player hums into the horn', 0], ['posZ', 'THROAT', 'The vocal tract: open, or tuned to the note for altissimo', 0]] },
+  PIANO: { tip: 'A grand piano, modelled: hammer, strings, board', cost: 6, models: ['GRAND 3'], uni: 0, fields: [['pos', 'HAMMER', 'The felt, soft to hard. Harder is brighter', 0], ['posY', 'STRIKE', 'Where the hammer meets the string, near the end or further in', 0], ['posZ', 'STIFF', 'How stiff the strings are: their partials pulled sharp', 0], ['detune', 'DETUNE', 'The strings of a key tuned apart. 12 is as the grand was tuned', 0], ['damp', 'DECAY', 'How long the strings ring', 0], ['snap', 'BODY', 'The ring of the soundboard and the knock of the case', 0], ['sub', 'LID', 'The lid, open at 0, shut at 100', 0]] },
+  WIND: { tip: 'Wind simulated: a reed, a cone, a player', cost: 3, models: ['SOPRANO', 'ALTO', 'TENOR', 'BARITONE', 'OBOE', 'ENGLISH HORN', 'BASSOON', 'CONTRABASSOON'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown. Too little and only air comes', 0], ['posY', 'LIP', 'The embouchure: loose and dark to tight and thin, then bitten shut', 0], ['damp', 'REED', 'The reed, soft to hard', 0], ['cons', 'TONGUE', 'How each note starts, breath alone to a hard tongue', 0], ['breath', 'NOISE', 'Air in the tone', 0], ['snap', 'GROWL', 'The player hums into the horn', 0], ['posZ', 'THROAT', 'The vocal tract: open, or tuned to the note for altissimo', 0]] },
   BRASS: { tip: 'Brass simulated: lips, a mouthpiece, a bore, a bell', cost: 3, models: ['TRUMPET', 'FLUGEL', 'TROMBONE', 'HORN', 'TUBA'], uni: 0, fields: [['pos', 'BREATH', 'How hard it is blown. Too little and the lips only buzz', 0], ['posY', 'LIP', 'Lip tension: on the note at the middle, a slot down or up at the ends', 0], ['posZ', 'VALVE', 'Valves part way down: a choked, nasal tone', 27], ['posZ', 'SLIDE', 'How the slide moves between notes: quick, or a smear', 4], ['damp', 'BRASS', 'How readily it blares when loud: none at 0, as built at the middle', 0], ['snap', 'MUTE', 'Open, then straight, cup and harmon mutes', 23], ['snap', 'HAND', 'The hand in the bell: out, in, then stopped', 8], ['cons', 'TONGUE', 'How each note starts, breath alone to a hard tongue', 0], ['breath', 'FLUTTER', 'The tongue rolls: a flutter in the tone', 0]] },
   BUILT: { tip: 'Instruments built of parts: a struck string, a saxoflute', cost: 8, models: ['STRUCK', 'PLUCKED', 'CLAVI', 'BOWED BAR', 'REED PIPE', 'FLUTEPIANO', 'HAMMER VOX', 'TROMBORGAN', 'SAXOFLUTE', 'KETTLE', 'PICKUP'], uni: 0, fields: [['pos', 'HAMMER', 'The felt, soft to hard. Harder is brighter', 1], ['pos', 'QUILL', 'The plectrum, soft leather to hard quill', 2], ['pos', 'TANGENT', 'How hard the tangent is, soft leather to brass', 4], ['pos', 'BOW', 'How hard the bow presses', 8], ['pos', 'BITE', 'The lip on the reed: open and loud to pinched and thin', 16], ['pos', 'AIR', 'How far the jet travels before it meets the edge', 32], ['pos', 'VOWEL', 'The vowel the string sings through: A, I, U, E, then O', 64], ['pos', 'LIP', 'Lip tension: loose and dark to tight and bright', 128], ['pos', 'REED', 'The reed, soft to stiff', 256], ['pos', 'MALLET', 'The mallet, soft felt to hard wood', 512], ['pos', 'HAMMER', 'The hammer, soft to hard', 1024], ['posY', 'STRIKE', 'Where the hammer meets the strings, near the end or further in', 1], ['posY', 'PLACE', 'Where it is plucked, near the bridge or toward the middle', 2], ['posY', 'PRESS', 'How far the key presses the tangent into the string', 4], ['posY', 'SPEED', 'How fast the bow moves', 8], ['posY', 'REED', 'The reed, soft to stiff', 16], ['posY', 'RING', 'How long the strings ring on after the breath', 32], ['posY', 'HAMMER', 'The hammer, soft to hard', 64], ['posY', 'BUZZ', 'How hard the lips close: smooth to brassy', 128], ['posY', 'JET', 'How hard the jet drives the bore beside the reed', 256], ['posY', 'STRIKE', 'Where the mallet meets the head, the middle or near the rim', 512], ['posY', 'PLACE', 'Where it is struck, near the bridge or toward the middle', 1024], ['posZ', 'DETUNE', 'The three strings of a key tuned apart', 1], ['posZ', 'DECAY', 'How long the string rings', 66], ['posZ', 'DAMP', 'The yarn on the strings: how quickly a note dies', 4], ['posZ', 'PLACE', 'Where the bow meets the bar, the end or further in', 8], ['posZ', 'MOUTH', 'The mouth of the player, small to large', 16], ['posZ', 'EDGE', 'Where the jet meets the edge: breathy to hollow', 32], ['posZ', 'BITE', 'The lip on the reed: open and loud to pinched and thin', 256], ['posZ', 'KETTLE', 'The air in the kettle, a little to a lot', 512], ['posZ', 'STIFF', 'How stiff the string is: its partials pulled sharp', 1024], ['damp', 'DECAY', 'How long the strings ring', 1], ['damp', 'BRIGHT', 'How much of the top the bridge lets through', 6], ['damp', 'RING', 'How long the bar rings after the bow lifts', 8], ['damp', 'BORE', 'The bore, narrow and reedy to wide and dark', 16], ['damp', 'GLIDE', 'How fast the tract moves between vowels', 64], ['damp', 'EDGE', 'How far the jet travels before it meets the edge', 256], ['damp', 'DECAY', 'How long the head rings', 512], ['damp', 'DECAY', 'How long the string rings', 1024], ['snap', 'BRIDGE', 'How much the bridge gives: the strings pass their ring between them', 1]] },
   GUITAR: { tip: 'Guitars modelled: strings, a pluck, a body or a pickup', cost: 4, models: ['NYLON', 'STEEL', 'ELECTRIC', 'BASS', 'PICKED BASS', 'UPRIGHT'], uni: 0, fields: [['pos', 'PICK', 'What plucks: flesh, a nail, then a hard pick', 0], ['posY', 'PLUCK', 'Where it is plucked: near the bridge, or over the neck', 0], ['posZ', 'NECK', 'Where the hand plays: first position, or up the neck', 0], ['damp', 'DECAY', 'How long the strings ring. Low is muted', 0], ['snap', 'BODY', 'How much the body rings, knocks and takes from the strings', 35], ['snap', 'PICKUP', 'Where the pickup sits: by the bridge, thin, to the neck, full', 28], ['cons', 'SYMPATHY', 'The other open strings ringing along', 0]] },
@@ -425,12 +425,27 @@ M.destShort = id => { const d = M.destOf(id); return d && d.group && id.startsWi
 // schema names them, S.LANE.DSTS), or a mangle's parameter: 'MANGLE <index> <param id>' ('MANGLE 0 hits'). A perform parameter's lane writes the value (0..127 over
 // its range; a perform move shifts it from there); TABLE X/Y/Z, FM, BEND and VOWEL move the voice about its own; VELOCITY
 // sets the velocity of the notes on its steps (before the mangles); a mangle's parameter takes the value where the bar starts.
+M.ARTICULATIONS = [
+  ['HAMMER STRIKE','Hammer','strings'], ['STRING PLUCK','Pluck','strings'],
+  ['CONTACT HARDNESS','Hardness','strings'], ['PICKUP POSITION','Pickup position','pickup'],
+  ['BOW PRESSURE','Bow pressure','arco','pos'], ['BOW SPEED','Bow speed','arco','posZ'],
+  ['CONTACT POINT','Contact point','contact','posY'], ['CONTACT DAMPING','Damping','damped','damp'],
+  ['REED BANK','Air direction','free','posZ'], ['REED GAP','Reed gap','free','posY'],
+  ['HAND STRIKE','Strike','hand','pos'], ['HEAD PRESSURE','Head pressure','skin','posZ'],
+  ['HAND ROLL','Roll','skin','snap'], ['SHAKE ENERGY','Shake','loose','snap'],
+  ['WIND BREATH','Breath','both','pos'], ['EMBOUCHURE','Embouchure','both','posY'],
+  ['WIND TONGUE','Tongue','both','cons'], ['VIBRATO','Vibrato','both'],
+  ['WIND GROWL','Growl','WIND','snap'], ['SLIDE','Slide','trombone'],
+  ['FLUTTER','Flutter','BRASS','breath'], ['BRASS MUTE','Mute','BRASS','snap'],
+  ['SUSTAIN PEDAL','Sustain','PIANO'], ['SOSTENUTO','Sostenuto','PIANO'], ['SOFT PEDAL','Soft pedal','PIANO']
+].map(([id,label,family,field])=>({id,label,family,field}));
 M.LANES = [
   { id: 'VELOCITY' }, { id: 'LEVEL', perform: 'LEVEL' }, { id: 'PAN', perform: 'PAN' }, { id: 'CUTOFF', perform: 'CUTOFF' },
   { id: 'RESONANCE', perform: 'RES' }, { id: 'DRIVE', perform: 'DRIVE' }, { id: 'ENV', perform: 'ENV' }, { id: 'DECAY', perform: 'DECAY' },
   { id: 'AGE', perform: 'AGE' }, { id: 'SEND A', perform: 'SENDA' }, { id: 'SEND B', perform: 'SENDB' }, { id: 'SEND C', perform: 'SENDC' },
   { id: 'TABLE X' }, { id: 'TABLE Y' }, { id: 'TABLE Z' }, { id: 'FM AMOUNT' }, { id: 'BEND' }, { id: 'VOWEL' },
   { id: 'EQ LOW', perform: 'EQLO' }, { id: 'EQ MID', perform: 'EQMID' }, { id: 'EQ MID FREQ', perform: 'EQMIDF' }, { id: 'EQ HIGH', perform: 'EQHI' },
+  ...M.ARTICULATIONS,
 ];
 M.LANE_PLAY = ['LOOP', 'ONCE', 'PINGPONG']; // every pass; the first pass after launch, then its last value; forward, then back
 // v2's single lane as v3's lanes (the engine's migration, src/stellate88/Song3.cpp, and the screen's schema)
@@ -834,7 +849,7 @@ M.REMIX_EDITS = ['RANDOM', 'SWAP 2+4', 'KICK PUSH', 'LAST BEAT', 'HALF REVERSE',
 M.REMIX_DEFAULTS = () => ({ mode: 'STUTTER', length: '1 BAR', quant: 'END', mix: 100, target: -1, seed: 1, slice: 'SHRINK', curve: 'EXP' });
 // MXA-88, the track trim and the master section (src/stellate88/Mix.h, Master.h): song.mix, all on at gentle settings
 M.ROLES = ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER']; // track.role (AUTO: from the mode, name and notes)
-M.MIX_DEFAULTS = () => ({ gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
+M.MIX_DEFAULTS = () => ({ consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 });
 // Host parameters (what the host automates), by index: per track slot (8 x 11), then the master's; after them the
 // perform-only targets (each slot's MUTE). key: where it lives in the song (track / patch / sends / song / perform).
 M.TRACK_PARAMS = [
@@ -961,7 +976,7 @@ M.pathStep = (r, path, released, ms, bpm = 120) => {
 // what a new operator of a type starts with, over the defaults (the screen applies them when the type changes)
 M.OP_TYPE_DEFAULTS = { PD: { pos: 64 }, PLUCK: { pos: 90 }, DRUM: { pos: 64 },
   PHYS: { pos: 64, posY: 40 }, ADD: { pos: 64 }, SPECTRA: { posY: 64 }, VECTOR: { pos: 64, posY: 64 }, SPLICE: { pos: 40, posY: 90 }, SHAPER: { pos: 100 }, FORMANT: { posY: 64, posZ: 64 }, CHAOS: { pos: 30 },
-  PIANO: { pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50 },
+  PIANO: { pos: 58, posY: 66, posZ: 60, damp: 54, snap: 54 },
   WIND: { wave: 2, pos: 80, posY: 50, posZ: 40, damp: 50, breath: 20, snap: 0, cons: 60 },
   BRASS: { pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 70 },
   BUILT: { pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 50, breath: 50 },
@@ -1008,7 +1023,7 @@ M.cubeOps = p => {
 };
 M.patch = o => {
   const p = /** @type {Patch} */ (Object.assign({ name: 'INIT', algo: 11, filter: 1, cut: 110, res: 10, drive: 0, grit: 0, keytrack: 30, fenv: 0,
-    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
+    menv: env(5, 300, 0, 300), glide: 0, glideMode: 0, accent: 50, panMode: 0, width: 30, bits: 16, rate: 0, law: 0, crush: 0, age: 0, level: 90, gain: 0, note: 60, choke: 0, slop: 15, player: 0, handling: 50, micPair: 0, micLX: 27, micLY: 62, micRX: 73, micRY: 62, micHeight: 32, micPattern: 1, fshape: 64, board: 0, sympathy: 0, hammerNoise: 0,
     speech: { rate: 100, size: 100, vib: 30, glide: 35 } }, o));
   p.ops = (o && o.ops || []).map(M.op); while (p.ops.length < 4) p.ops.push(M.op({}));
   M.cubeOps(p); // (docs/CUBE.md: an OSC's plain and combined waves, and a PD operator, are shapes of the one oscillator)
@@ -1021,11 +1036,11 @@ M.patch = o => {
 // steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve)
 /** @param {Init} [o] @returns {Lfo} */
 function lfo(o) {
-  const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0 }, o)); // (table, pos, posY: a CUBE LFO's set and where it stands, docs/CUBE.md)
+  const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0, posZ: 0 }, o)); // (table, pos, posY: a CUBE LFO's set and where it stands, docs/CUBE.md)
   if (o && o.div == null && o.sync != null) l.div = M.lfoDivOfSync(o.sync);
   delete l.sync;
   l.steps = Array.isArray(l.steps) ? l.steps.slice(0, 32) : [];
-  const pl = M.lfoPlace(l.shape); if (pl >= 0) Object.assign(l, { table: 'LFO SHAPES', pos: M.lfoPlacePos(pl), posY: 0 }); // (a closed form stands at its place in LFO SHAPES)
+  const pl = M.lfoPlace(l.shape); if (pl >= 0) Object.assign(l, { table: 'LFO SHAPES', pos: M.lfoPlacePos(pl), posY: 0, posZ: 0 }); // (a closed form stands at its place in LFO SHAPES)
   return l;
 }
 /** @param {Init} [o] @returns {Route} */
@@ -1203,13 +1218,15 @@ M.genWave = (name, x, y, p, z = 0) => { // one shape of a generated set at phase
     p => Math.sin(2 * Math.PI * p), p => p < 0.5 ? 4 * p - 1 : 3 - 4 * p, p => 2 * p - 1, p => 1 - 2 * p, p => p < 0.5 ? 1 : -1, p => p < 51 / 256 ? 1 : -1,
     p => st[Math.min(7, Math.floor(p * 8))], p => Math.abs(Math.sin(Math.PI * p)) * 2 - 1, p => (Math.exp(p * 4) - 1) / (Math.exp(4) - 1) * 2 - 1])).map(fn => Float32Array.from({ length: 256 }, (_, i) => fn(i / 256))) });
   M.GEN_SETS.forEach(g => M.TABLE_ROM.push(g)); }
-// a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X and Y 0..127, phase 0..1
-M.cubeAt = (name, pos, posY, p = 0) => {
+// a set by name (the ROM's; a song's own are found by the caller first) read as stored at a point: X, Y and Z 0..127, phase 0..1
+M.cubeAt = (name, pos, posY, p = 0, posZ = 0) => {
   const set = M.TABLE_ROM.find(t => t.name === name) || M.TABLE_ROM[0]; if (!set || !set.frames.length) return 0;
   const d = set.dims || [set.frames.length, 1, 1], fx = Math.max(0, Math.min(1, pos / 127)) * (d[0] - 1), fy = Math.max(0, Math.min(1, posY / 127)) * (d[1] - 1);
   const x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0, q = (p % 1 + 1) % 1 * 256, i = Math.floor(q) & 255, f = q - Math.floor(q);
-  const rd = (/** @type {number} */ x, /** @type {number} */ y) => { const fr = set.frames[Math.min(d[0] - 1, x) + d[0] * Math.min(d[1] - 1, y)]; if (!fr) return 0; const dv = fr[(i + 1) & 255] - fr[i]; return Math.abs(dv) > 0.25 ? fr[i] : fr[i] + dv * f; }; // (a jump is held, not ramped: as the engine, Synth.cpp lfoValue)
-  return (rd(x0, y0) * (1 - ax) + rd(x0 + 1, y0) * ax) * (1 - ay) + (rd(x0, y0 + 1) * (1 - ax) + rd(x0 + 1, y0 + 1) * ax) * ay;
+  const fz = Math.max(0, Math.min(1, posZ / 127)) * (d[2] - 1), z0 = Math.floor(fz), az = fz - z0;
+  const rd = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => { const fr = set.frames[Math.min(d[0] - 1, x) + d[0] * (Math.min(d[1] - 1, y) + d[1] * z)]; if (!fr) return 0; const dv = fr[(i + 1) & 255] - fr[i]; return Math.abs(dv) > 0.25 ? fr[i] : fr[i] + dv * f; }; // (a jump is held, not ramped: as the engine, Synth.cpp lfoValue)
+  const plane = (/** @type {number} */ z) => (rd(x0, y0, z) * (1 - ax) + rd(x0 + 1, y0, z) * ax) * (1 - ay) + (rd(x0, y0 + 1, z) * (1 - ax) + rd(x0 + 1, y0 + 1, z) * ax) * ay;
+  return az ? plane(z0) * (1 - az) + plane(z0 + 1) * az : plane(z0);
 };
 // The web backend also needs the ROM for worklet recovery. Only retain
 // the shared browser copy. Native and alternate libraries load independently.
@@ -1537,7 +1554,7 @@ function lfoValue(L, rateAdd, v, k, dt, bpm) {
       const x = p * n, i = Math.min(n - 1, Math.floor(x)), f = x - i, g = (L.glide || 0) / 100, cur = st[i] / 100, prev = st[(i + n - 1) % n] / 100;
       y = g > 0 && f < g ? prev + (cur - prev) * (f / g) : cur; break; }
     case 12: { const g = (L.glide || 0) / 100, a = v.lfoHold[k + 2], b = v.lfoHold[k]; y = g > 0 && p < g ? a + (b - a) * (p / g) : b; break; }
-    case 13: y = M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p); break; // CUBE: its set's frames, where it stands
+    case 13: y = M.cubeAt(L.table || 'LFO SHAPES', L.pos || 0, L.posY || 0, p, L.posZ || 0); break; // CUBE: its set's frames, where it stands
   }
   // (a shape past 12 leaves y undefined, and the value NaN, as it always has)
   if (L.uni) y = (/** @type {number} */ (y) + 1) / 2;

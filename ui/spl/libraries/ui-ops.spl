@@ -303,10 +303,9 @@ def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
     fit_cls = "btn xs active"
   end
 
-  let add_head = ui_el("div", "lane-head op-add-head ds-mod", [
-    ui_el_s("div", "track-stripe dim", {background: col}, []),
+  let add_head = ds_lane_header("op-add-head", col, [
     ui_sel("sig-sel", add_opts, "", {title: "Add Op Lane"}, {do: "iops_add_lane_sel", track: ti}),
-    ui_btn_a("btn xs primary", "+ Lane", {title: "Add next op lane"}, {do: "iops_add_lane", track: ti})
+    ds_action("plus", "btn xs", "Lane", {title: "Add next op lane"}, {do: "iops_add_lane", track: ti})
   ])
 
   let deck_opts = [{v: "", label: "+ Combined Op…"}]
@@ -329,7 +328,7 @@ def render_inline_ops_rows(song_d, tr, ti, st, ctx, bar_w)
   push(bar_kids, ui_sel("sig-sel", deck_opts, "", {disabled: not has_cur_pat, title: "Combined MIDI Ops"}, {
     do: "iops_apply_op_sel", track: ti, sec: sec_idx
   }))
-  push(bar_kids, ui_btn_a("btn xs primary", "✨ Surprise", {disabled: not has_cur_pat, title: "Apply a surprise transform recipe"}, {
+  push(bar_kids, ds_action("shuffle", "btn xs", "Surprise", {disabled: not has_cur_pat, title: "Apply a surprise transform recipe"}, {
     do: "iops_surprise", track: ti, sec: sec_idx
   }))
   push(bar_kids, ui_btn_a(fit_cls, "Fit", {disabled: not has_cur_pat, title: "Keep transformed notes in song key & scale"}, {

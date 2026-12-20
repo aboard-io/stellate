@@ -452,6 +452,9 @@ Op opFrom(const Json& j) {
     applyTypeDefaults(o, type);
     const int waves = type == OP_OSC ? W_COUNT : type == OP_PD ? PD_COUNT : type == OP_PLUCK ? PL_COUNT : type == OP_DRUM ? DR_COUNT : kind::defOf(type) != nullptr ? kind::defOf(type)->nModels : 1;
     o.wave = type == OP_OSC ? oscWave(wave) : std::clamp(wave, 0, waves - 1);
+    // The saved SOFT PEDAL operator uses 1 as a fixed pedal position.
+    // It still dispatches to the sole Grand 3 voice in Kinds.
+    if (type == OP_PIANO && wave == 1) o.wave = 1;
     o.pos = num(j, "pos", o.pos);
     o.posY = clampf(num(j, "posY", o.posY), 0, 127);
     o.posZ = clampf(num(j, "posZ", o.posZ), 0, 127);
@@ -605,6 +608,7 @@ Lfo lfoFrom(const Json& j, int k) {
     if (j["table"].isString() && !j["table"].str().empty()) l.table = j["table"].str();
     l.pos = clampf(num(j, "pos", 0), 0, 127);
     l.posY = clampf(num(j, "posY", 0), 0, 127);
+    l.posZ = clampf(num(j, "posZ", 0), 0, 127);
     l.delay = num(j, "delay", 0);
     l.retrig = inum(j, "retrig", 1);
     l.uni = inum(j, "uni", 0);
@@ -660,6 +664,7 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     auto squash = [](const std::string& x) { std::string o; for (char c : x) if (c != ' ' && c != '_') o += char(std::toupper((unsigned char)c)); return o; };
     const std::string q = squash(n);
     for (int k = 1; k < LD_MANGLE; ++k) if (q == squash(LANE_DST_NAMES[k])) { l.dst = k; return true; }
+    for (int k = LD_BREATH; k < LD_COUNT; ++k) if (q == squash(LANE_DST_NAMES[k])) { l.dst = k; return true; }
     if (q == "RES") { l.dst = LD_RES; return true; }
     if (q == "FM") { l.dst = LD_FM; return true; }
     // any other destination (Dests.h): the lane writes its value across the range
@@ -1075,7 +1080,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_CHAOS: o.pos = 30; break;
     case OP_FM6: o.pos = 64; o.posY = 64; std::copy(fmv::INIT6, fmv::INIT6 + fmv::LEN6, o.fm.begin()); o.fmLen = fmv::LEN6; break; // (section 70)
     case OP_FM4: o.pos = 64; o.posY = 64; std::copy(fmv::INIT4, fmv::INIT4 + fmv::LEN4, o.fm.begin()); o.fmLen = fmv::LEN4; break;
-    case OP_PIANO: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
+    case OP_PIANO: o.pos = 58; o.posY = 66; o.posZ = 60; o.damp = 54; o.snap = 54; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break; // (GUITAR: Guitar.cpp; each as the recordings were played, first position)
     case OP_BUILT: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 50; o.breath = 50; break; // (BUILT: each knob at its middle, which is the control at its description's value)
@@ -1110,10 +1115,40 @@ Patch patchFromJson(const Json& j) {
         p.board = clampf(num(j, "board", 0), 0, 100);
         p.sympathy = clampf(num(j, "sympathy", 0), 0, 100);
         p.hammerNoise = clampf(num(j, "hammerNoise", 0), 0, 100);
+        p.micPair = std::clamp(inum(j, "micPair", 0), 0, 1);
+        p.micLX = clampf(num(j, "micLX", 27), 0, 100);
+        p.micLY = clampf(num(j, "micLY", 62), 0, 100);
+        p.micRX = clampf(num(j, "micRX", 73), 0, 100);
+        p.micRY = clampf(num(j, "micRY", 62), 0, 100);
+        p.micHeight = clampf(num(j, "micHeight", 32), 0, 100);
+        p.micPattern = std::clamp(inum(j, "micPattern", 1), 0, 2);
+        p.handling = clampf(num(j, "handling", 50), 0, 100);
+        p.player = clampf(num(j, "player", 0), 0, 100);
         p.slop = clampf(num(j, "slop", 15), 0, 100);
         const Json& sp = j["speech"];
         if (sp.isObject()) p.speech = { num(sp, "rate", 100), num(sp, "size", 100), num(sp, "vib", 30), num(sp, "glide", 35) };
-        for (int k = 0; k < numOps; ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)]);
+        const auto& mix=j["materialMix"];
+        const bool cube=j["material"].isArray() && j["material"].size()==material::Count && mix.isArray() && (mix.size()==material::MixCount || mix.size()==13);
+        const int operation=cube ? inum(j,"materialMode",1) : 0;
+        const bool physical=operation==5;
+        p.body.anchored=operation>0 && operation<5;
+        p.body.mix[material::PickupPoint]=.25f;
+        if(cube) for(size_t k=0;k<mix.size();++k)p.body.mix[k]=clampf(float(mix[k].num(0)),0,1);
+        if(p.body.anchored){
+            p.algo=ALGO_LAYER;
+            for(size_t k=0;k<16;++k)p.body.origin[k]=float(j["materialOrigin"][k].num(j["material"][k+3].num(0)));
+        }
+        // The source descriptions remain in the document for editing. A
+        // physical point compiles to just one operator, with no corner DSP.
+        if (physical) {
+            auto& op=p.ops[0];
+            op.type=OP_PHYS;
+            op.wave=material::ModelIndex;
+            op.env=Env(1,100,100,270);
+            op.vel=20;
+            p.algo=ALGO_LAYER;
+            p.body.physical=true;
+        } else for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)]);
         for (int k = 0; k < 4; ++k) p.lfo[size_t(k)] = lfoFrom(j["lfo"][size_t(k)], k);
         for (int k = 0; k < int(p.mod.size()); ++k) {
             const Json& r = j["mod"][size_t(k)];
@@ -1131,7 +1166,7 @@ Patch patchFromJson(const Json& j) {
                 for (int s : { r.src, r.via }) if (s == MS_LFO3 || s == MS_LFO4) p.lfoUsed[s - MS_LFO3 + 2] = true;
         p.drv = drvFrom(j["drv"]); // ---- the music driver (section 24)
         padStripFrom(j["strip"], p.strip); // ---- the MXA-88 desk: a pad's strip (section 35)
-        p.chip = chipFrom(j["chip"]); // ---- CHIP (section 63)
+        if (!physical && !p.body.anchored) p.chip = chipFrom(j["chip"]); // ---- CHIP (section 63)
         for (const auto& pj : j["paths"].items()) { // (docs/CUBE.md part two) its paths: {places: [{x, y, z, time, sync, smooth}], loop, rel}
             if (p.npaths >= numPaths) break;
             Path& q = p.paths[size_t(p.npaths++)];
@@ -1148,17 +1183,29 @@ Patch patchFromJson(const Json& j) {
             q.rel = std::clamp(inum(pj, "rel", -1), -1, q.n - 1);
             q.free = inum(pj, "free", 0) ? 1 : 0;
         }
+        const auto& body = j["material"];
+        if (body.isArray() && body.size() == material::Count) {
+            p.body.on = !physical;
+            for (size_t k=0;k<body.size();++k)
+                p.body.values[k] = clampf(float(body[k].num(0)),0.f,100.f);
+        }
         p.n9Mat = {};
         p.n9MatAny = false;
-        if (j["n9Mat"].isArray()) {
-            for (const auto& entry : j["n9Mat"].items()) {
+        p.n9Input = {};
+        for (bool external : {false, true}) {
+            if ((physical || p.body.anchored) && !external) continue;
+            const auto& rows = j[external ? "n9Input" : "n9Mat"];
+            if (!rows.isArray()) continue;
+            for (const auto& entry : rows.items()) {
                 if (!entry.isArray() || entry.items().size() < 4) continue;
-                const int src = std::clamp(int(entry[0].integer(-1)), 0, numOps - 1);
-                const int dst = std::clamp(int(entry[1].integer(-1)), 0, numOps - 1);
+                const int src = int(entry[0].integer(-1)), dst = int(entry[1].integer(-1));
+                if (src < 0 || src >= (external ? numTracks : numOps) || dst < 0 || dst >= numOps) continue;
                 const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
-                if (src == dst || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
-                p.n9Mat[size_t(src)][size_t(dst)] = { uint8_t(mode), amt };
+                if ((!external && src == dst) || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
+                const N9Patch route { uint8_t(mode), amt };
+                if (external) p.n9Input[size_t(dst)] = {src, route};
+                else p.n9Mat[size_t(src)][size_t(dst)] = route;
                 p.n9MatAny = true;
             }
         }
@@ -1834,6 +1881,8 @@ Song songFromJson(const Json& j0) {
         m.monoHz = clampf(num(mx, "monoHz", m.monoHz), 40, 300);
         m.comp = inum(mx, "comp", m.comp) ? 1 : 0;
         m.glue = clampf(num(mx, "glue", m.glue), 0, 100);
+        m.consoleDrive = clampf(num(mx, "consoleDrive", 0), 0, 100);
+        m.consoleOn = num(mx, "consoleOn", 1) != 0;
         m.tape = clampf(num(mx, "tape", m.tape), 0, 100);
         m.limiter = inum(mx, "limiter", m.limiter) ? 1 : 0;
         m.ceiling = clampf(num(mx, "ceiling", m.ceiling), -12, 0);

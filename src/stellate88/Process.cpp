@@ -27,6 +27,8 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         }
     };
     switch (field) {
+    case MIX_CONSOLE_DRIVE: S.mix.consoleDrive = clampf(x, 0.f, 100.f); break;
+    case MIX_CONSOLE_ON: S.mix.consoleOn = x != 0.f; break;
     case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
     case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
     case MIX_SWING: S.swing = clampf(x, 0.f, 100.f); break;
@@ -50,6 +52,12 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
         break;
     case MIX_TRK_SEND:
         if (b >= 0 && b < numTracks && c >= 0 && c < numFx) S.tracks[size_t(b)].sends[c] = clampf(x, 0.f, 100.f);
+        break;
+    case MIX_MATERIAL:
+        if (b >= 0 && b < numTracks && c >= 0 && c < material::Count)
+            S.tracks[size_t(b)].patch.body.values[size_t(c)] = clampf(x,0.f,100.f);
+        else if (b>=0 && b<numTracks && c>=material::Count && c<material::Count+material::MixCount)
+            S.tracks[size_t(b)].patch.body.mix[size_t(c-material::Count)]=clampf(x,0.f,1.f);
         break;
     case MIX_TRK_VEC_ON:
         if (b >= 0 && b < numTracks) S.tracks[size_t(b)].vecOn = x != 0.f ? 1 : 0;
@@ -622,6 +630,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     clk.bpm = bpm;
     clk.sr = sr;
     clk.running = playing;
+    const float* color = consoleRamp.render(consoleControl.data(), n, S.mix.consoleOn ? S.mix.consoleDrive : 0.f, sr);
     std::fill_n(mainL, n, 0.f);
     std::fill_n(mainR, n, 0.f);
     float* sl[numFx];
@@ -933,7 +942,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (!oL) oL = tap;
             if (!oR) oR = tap + maxBlock;
         }
-        strips[t].process(L, R, level, pan, muted, sends, toL, og > 0 ? toL + maxBlock : mainR, viaGroup ? gsl : sl, viaGroup ? gsr : sr2, oL, oR, n, sr, tr.sendPre);
+        strips[t].process(L, R, level, pan, muted, sends, toL, og > 0 ? toL + maxBlock : mainR, viaGroup ? gsl : sl, viaGroup ? gsr : sr2, oL, oR, n, sr, tr.sendPre, color);
         if (S.lossActive) for (int k = 0; k < numLoops; ++k) {
             const float gain = tr.lossSends[k];
             if (!S.loss[k].on || !(gain > 0)) continue;
@@ -957,6 +966,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const GroupBus& G = S.groups[size_t(g)];
         float* gL = &groupBuf[size_t(g * 2 * maxBlock)];
         float* gR = gL + maxBlock;
+        consoleColor::receive(gL, gR, color, n);
         float gr = 0;
         int late = pdc.comp ? pdc.groupIn[g] : 0;
         for (int k = 0; k < G.nInserts; ++k)
@@ -996,7 +1006,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const bool cascade = G.out > g + 1 && G.out <= S.nGroups;
         float* destL = cascade ? &groupBuf[size_t((G.out - 1) * 2 * maxBlock)] : mainL;
         float* destR = cascade ? (destL + maxBlock) : mainR;
-        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre);
+        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre, color, false);
         groupPeaks[g] = std::max(groupPeaks[g], groupStrips[g].peak);
     }
     if (pdc.on) // (PDC: a GROUP's tracks' sends, as late as the GROUP's strip, into the sends)
@@ -1054,8 +1064,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const float* fr = fl + maxBlock;
         const float g = slot.ret / 100 * float(RETURN_GAIN), g0 = retPrev[k] < 0 ? g : retPrev[k], dg = (g - g0) / float(n);
         retPrev[k] = g;
-        for (int i = 0; i < n; ++i) { const float gi = g0 + dg * float(i + 1); mainL[i] += fl[i] * gi; mainR[i] += fr[i] * gi; }
+        for (int i = 0; i < n; ++i) {
+            const float gi = g0 + dg * float(i + 1);
+            const float l = fl[i] * gi, r = fr[i] * gi;
+            mainL[i] += color ? consoleColor::encode(l, color[i]) : l;
+            mainR[i] += color ? consoleColor::encode(r, color[i]) : r;
+        }
     }
+    consoleColor::receive(mainL, mainR, color, n);
     // the metronome: each click the PDC's delay after its beat, in time with the tracks (section 69); one that runs past
     // the block's end goes on in the next
     if (click) {
@@ -1312,6 +1328,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (songAt >= 0 && (!playing || follow_)) songAt = -1; // (the host's clock leads: no locate of ours)
     if (songAt >= 0 && pos16 >= songAt - 1e-9) songHandover();
 
+    std::fill_n(bridgeBuf.data(), S.nTracks * maxBlock, 0.f);
     for (int t = 0; t < S.nTracks; ++t) std::fill_n(&trackBuf[size_t(t * 2 * maxBlock)], 2 * maxBlock, 0.f);
     deskMasks(); // ---- the MXA-88 desk (section 35): the split pads and the keys, their buffers clean
     for (int t = 0; t < S.nTracks; ++t)
@@ -1425,6 +1442,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     else free16 += n / sps;
     expectedPos = p1;
 
+    tapFrames = notesOnly ? 0 : n;
     if (!notesOnly) mix(mainL, mainR, trackOuts, n);
     else {
         std::fill_n(mainL, n, 0.f);

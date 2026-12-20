@@ -2,6 +2,7 @@
 // four voices at a time): a control block's constants, and the waveform helpers both use. Internal to the engine.
 #pragma once
 #include "EngineImpl.h"
+#include "Neural9.h"
 #include "Tables.h"
 #include "OscLib.h"
 #include "Maths.h"
@@ -10,6 +11,7 @@ namespace s88 {
 
 // what a voice's control block (16 samples) works out for its samples
 struct VoiceBlock {
+    n9::Kernel program[numOps] {};
     int n = 0;
     int filt = 0, ramp = 0, crush = 0, law = 0;
     bool grit = false;
@@ -258,8 +260,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     const int* mip = b.mip;
     const Corners* tc = b.tc;
     float w = 0;
-    if (o.type == OP_OSC && isNoiseWave(wv)) return noiseWave(s, wv, inc[k][u], nk[k], b.dens[k], b.sr); // (section 31)
-    if (o.type == OP_OSC && (wv == W_NOISE || wv == W_METAL)) {
+    if (b.program[k] == n9::Kernel::Analog && isNoiseWave(wv)) return noiseWave(s, wv, inc[k][u], nk[k], b.dens[k], b.sr); // (section 31)
+    if (b.program[k] == n9::Kernel::Analog && (wv == W_NOISE || wv == W_METAL)) {
         const bool white = wv == W_NOISE;
         s.nph += inc[k][u] * 8;
         while (s.nph >= 1) {
@@ -275,7 +277,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     double ph = s.ph[u] += inc[k][u];
     if (ph >= 1) { ph -= std::floor(ph); s.ph[u] = ph; if (u == 0) wrapped = true; s.sflip[u] ^= 1; }
     const double fbv = fbk;
-    if (o.type == OP_FM && o.fb != 0) {
+    if (b.program[k] == n9::Kernel::FM && o.fb != 0) {
         // DX feedback: the mean of the outputs one and two samples back; pos bends it towards a square. Rev B runs
         // the loop at twice the rate (the half step, then this one) and brings it down through a half-band
         // (Antialias.h); the feedback still comes from one and two whole samples back (two and four half steps), so
@@ -302,11 +304,11 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
     if (dtp > 0.5 || dtp < 1e-7) dtp = inc[k][u];
     dtp = std::min(dtp, 0.25);
     s.prev[u] = p;
-    if (wp[k] > 0 && o.type != OP_FM) { const double bb = (128 - wp[k]) / 256; p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
-    switch (o.type) {
-    case OP_FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
-    case OP_PD: w = pdWave(wv, p, pdAmt[k]); break;
-    case OP_TABLE: {
+    if (wp[k] > 0 && b.program[k] != n9::Kernel::FM) { const double bb = (128 - wp[k]) / 256; p = p < bb ? p * 0.5 / bb : 0.5 + (p - bb) * 0.5 / (1 - bb); }
+    switch (b.program[k]) {
+    case n9::Kernel::FM: w = fsin(p); s.fy2[u] = s.fy1[u]; s.fy1[u] = w; break;
+    case n9::Kernel::PhaseDistortion: w = pdWave(wv, p, pdAmt[k]); break;
+    case n9::Kernel::Table: {
         const WaveSet* ws = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
         const Corners& c = tc[k];
         const VoiceBlock::TableMix& tm = b.tmx[k];
@@ -359,7 +361,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         else { w = 0; for (int q = 0; q < c.n; ++q) w += ws->at(c.frame[q], mip[k], p) * c.w[q]; }
         break;
     }
-    default:
+    default: return 0;
+    case n9::Kernel::Analog:
         switch (wv) {
         case W_SINE: w = fsin(p); break;
         case W_TRIANGLE: w = float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p); break;

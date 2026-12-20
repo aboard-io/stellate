@@ -50,27 +50,14 @@ def render_topbar(song_d, st, ctx)
     end
   end
 
-  let tab_defs = [
-    {id: "arrange", label: "ARR", cls: "mode-arr", tip: "Switch all instrument rows to Arrange (1)"},
-    {id: "lanes", label: "LNE", cls: "mode-lne", tip: "Switch all instrument rows to Point Automation Lanes (2)"},
-    {id: "ops", label: "OPS", cls: "mode-ops", tip: "Switch all instrument rows to live Ops transform lanes (3)"},
-    {id: "sound", label: "SND", cls: "mode-snd", tip: "Switch all instrument rows to Sound signal path (4)"},
-    {id: "mix", label: "MIX", cls: "mode-mix", tip: "Switch all instrument rows to Mix console (5)"}
-  ]
-  let tab_btns = []
-  for td in tab_defs
-    let tcls = "nav-tab-btn " + td.cls
-    let sel_a = "false"
-    if all_same and first_m == td.id
-      tcls = tcls + " active"
-      sel_a = "true"
-    end
-    push(tab_btns, ui_btn_a(tcls, td.label, {
-      title: td.tip,
-      "aria-pressed": sel_a
-    }, {do: "set_tab", tab: td.id}))
+  if not all_same
+    first_m = ""
   end
-  let nav_tabs = ui_el_a("div", "nav-tabs ds-seg", {"aria-label": "Switch All Instrument Rows"}, tab_btns)
+  let nav_tabs = ds_views(first_m, none, "all tracks")
+  let transport = ds_action("play", play_cls, play_txt, {title: "Play or stop"}, {do: "toggle_play"})
+  if playing
+    transport.icon = "stop"
+  end
 
   let loop_pill = none
   if st.loop != none
@@ -84,33 +71,42 @@ def render_topbar(song_d, st, ctx)
   end
 
   let cmp_cls = "btn sm compact-all-btn"
-  let cmp_lbl = "⊟ Compact"
+  let cmp_lbl = "Compact"
   if st.compact_all == true
     cmp_cls = "btn sm compact-all-btn active"
-    cmp_lbl = "⊞ Expand"
+    cmp_lbl = "Expand"
   end
-  let row1_kids = [
-    ui_btn(play_cls, play_txt, {do: "toggle_play"}),
-    nav_tabs,
-    ui_btn_a(cmp_cls, cmp_lbl, {title: "Toggle minimal compact view across all instrument rows"}, {do: "toggle_compact_all"})
-  ]
+  let tempo = ui_infoslider("Tempo", 20, 300, 1, round(song_d.bpm), str(song_d.bpm), {do: "set_tempo"}, {cls: "ds-tempo", unit: " BPM", def: 120})
+  let clock = ui_el("div", "ds-clock", [
+    ui_el("div", "ds-counter", [
+      ui_el("div","ds-progress",[ui_el("span","ds-location",[])]),
+      ui_el("div","ds-pulse",[ui_el("i","",[]),ui_el("i","",[]),ui_el("i","",[]),ui_el("i","",[])])
+    ]), tempo
+  ])
+  let deck = ui_el("div", "ds-transport", [
+    ds_action("rewind", "btn", "", {title: "Return to start", "aria-label": "Return to start"}, {do: "locate_bar", bar: 0}),
+    transport, clock
+  ])
+  let row1_kids = [ui_txt("strong", "ds-wordmark", "STELLATE"), deck, nav_tabs]
+  let compact = ds_action("compact", cmp_cls, cmp_lbl, {title: "Toggle minimal compact view across all instrument rows"}, {do: "toggle_compact_all"})
+  let tools = [compact]
   if loop_pill != none
     push(row1_kids, loop_pill)
   end
-  push(row1_kids, ui_btn_a("btn accent-outline", "Step by Step ✨", {
+  push(row1_kids, ds_action("steps", "btn accent-outline", "Step by Step", {
     title: "Compose a song step-by-step in any of Stellate's 516 genres"
   }, {do: "open_guide"}))
-  push(row1_kids, ui_btn_a("btn pro-outline", "Pro Composer ✎", {
+  push(row1_kids, ds_action("edit", "btn pro-outline", "Pro Composer", {
     title: "Compose motifs note by note and develop them into a full song with SPL transforms"
   }, {do: "open_pro"}))
-  push(row1_kids, ui_btn_a("btn", "+ Insert Scene", {
+  push(tools, ds_action("plus", "btn", "Insert Scene", {
     title: "Insert a new 4-bar scene after the selected scene"
   }, {do: "add_scene"}))
-  push(row1_kids, ui_btn_a("btn", "Duplicate", {
+  push(tools, ds_action("copy", "btn", "Duplicate", {
     title: "Duplicate the selected scene",
     disabled: not has_secs
   }, {do: "dup_scene", sec: st.selected_sec}))
-  push(row1_kids, ui_btn_a("btn danger", "Erase Scene", {
+  push(tools, ds_action("trash", "btn danger", "Erase Scene", {
     title: "Erase the selected scene (Delete / Backspace)",
     disabled: not has_secs
   }, {do: "remove_scene", sec: st.selected_sec}))
@@ -157,22 +153,48 @@ def render_topbar(song_d, st, ctx)
     notes_pill
   ])
 
-  let undo_btn = ui_btn_a("btn sm", "Undo", {disabled: ctx.can_undo != true}, {do: "undo"})
-  let redo_btn = ui_btn_a("btn sm", "Redo", {disabled: ctx.can_redo != true}, {do: "redo"})
+  let undo_btn = ds_action("undo", "btn sm", "Undo", {disabled: ctx.can_undo != true}, {do: "undo"})
+  let redo_btn = ds_action("redo", "btn sm", "Redo", {disabled: ctx.can_redo != true}, {do: "redo"})
 
   let viz_cls = "btn sm viz-toggle-btn"
   if st.viz_open == true
     viz_cls = "btn sm viz-toggle-btn active"
   end
-  push(row1_kids, key_group)
-  push(row1_kids, ui_btn_a(viz_cls, "✦ Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
-  push(row1_kids, ui_btn_a("btn sm hub-open-btn", "Library", {title: "Open unified Library & Studio Hub: Songs, Custom FX, Samples, Aging, Studios, Genre Lab & Guide"}, {do: "open_hub", tab: "songs"}))
-  push(row1_kids, ui_btn_a("btn sm perf-open-btn", "Perform", {title: "Open Performance Suite: 4-Track Live Looper, Dual-Deck DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
-  push(row1_kids, ui_btn_a("btn sm wb-open-btn", "Workbench", {title: "Open Studio Workbench: SPL REPL, System Browser, Macros, Paint/DVE, Driver/Racks & Play Labs"}, {do: "open_workbench", tab: "repl"}))
+  push(tools, key_group)
+  push(row1_kids, ds_action("learn", "btn learn-open", "Learn", {title: "Lessons and courses"}, {do: "learn_open"}))
+  push(row1_kids, ds_action("energy", "btn energy-open", "Energy", {title: "Draw an energy curve across scenes"}, {do: "energy_open"}))
   push(row1_kids, ui_el("div", "topbar-spacer", []))
-  push(row1_kids, undo_btn)
-  push(row1_kids, redo_btn)
-  return ui_el("header", "topbar", row1_kids)
+  push(tools, ds_action("video", viz_cls, "Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
+  push(tools, ui_btn_a("btn video-full", "⛶", {title: "Full screen video", "aria-label": "Full screen video"}, {do: "video_full"}))
+  push(row1_kids, ds_action("library", "btn sm hub-open-btn", "Library", {title: "Open unified Library & Studio Hub: Songs, Custom FX, Samples, Aging, Studios, Genre Lab & Guide"}, {do: "open_hub", tab: "songs"}))
+  push(row1_kids, ds_action("perform", "btn sm perf-open-btn", "Perform", {title: "Open Performance Suite: 4-Track Live Looper, Dual-Deck DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
+  push(row1_kids, ds_action("tools", "btn sm wb-open-btn", "Workbench", {title: "Open Studio Workbench: SPL REPL, System Browser, Macros, Paint/DVE, Driver/Racks & Play Labs"}, {do: "open_workbench", tab: "repl"}))
+  push(tools, ui_el("div", "topbar-spacer", []))
+  push(tools, undo_btn)
+  push(tools, redo_btn)
+  if cur_tab == "mix" and st.look != "pixel"
+    let label = "Track rows"
+    if st.mix_rows == true
+      label = "Console"
+    end
+    push(row1_kids, ui_btn_a("btn sm", label, {title: "Switch mixer layout"}, {do:"mix_layout"}))
+    if st.mix_rows != true
+      push(row1_kids, undo_btn)
+      push(row1_kids, redo_btn)
+      return ui_el("header", "topbar ds-toolbar n9-top", [ui_el("div", "ds-console", row1_kids)])
+    end
+  end
+  if cur_tab == "sound"
+    let switch_label = "Track rows"
+    if st.sound_rows == true
+      switch_label = "Neural9"
+    end
+    push(row1_kids, ui_btn_a("btn sm", switch_label, {title: "Switch sound layout"}, {do: "sound_layout"}))
+    push(row1_kids, undo_btn)
+    push(row1_kids, redo_btn)
+    return ui_el("header", "topbar ds-toolbar n9-top", [ui_el("div", "ds-console", row1_kids)])
+  end
+  return ui_el("header", "topbar ds-toolbar", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", tools)])
 end
 
 # Home SPL Inspector modal: browse and live-reload any of the SPL libraries generating this page
@@ -264,7 +286,7 @@ def render_cpu_strip(song_d, st, ctx)
     ui_el_a("span", "cpu-mini-late", {"data-cpu": "host-late", title: "Late audio blocks"}, [])
   ])
   let chip_leds = ui_el("span", "cpu-chip-leds", [
-    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "n9", title: "Neural9 9-Core CoProcessor"}, [{t: "text", txt: "N9"}]),
+    ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "n9", title: "Neural9 12-Core CoProcessor"}, [{t: "text", txt: "N9"}]),
     ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "isd", title: "ISD-88 Sound Generator"}, [{t: "text", txt: "ISD"}]),
     ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "dsp", title: "DSP-88 Effects Processor"}, [{t: "text", txt: "DSP"}]),
     ui_el_a("span", "cpu-chip-led", {"data-cpu-led": "mxa", title: "MXA-88 Mix Console"}, [{t: "text", txt: "MXA"}])
@@ -396,15 +418,15 @@ def render_cpu_modal(song_d, st, ctx)
   ])
 
   # ---- RIGHT COLUMN: FAKE STELLATE 88 HARDWARE CHIPS
-  let n9_labels = ["AN", "FM", "WT", "GR", "MO", "PH", "AD", "VX", "DR"]
   let n9_cells = []
-  for nl in n9_labels as ci
+  for core in ctx.n9_cores as ci
+    let nl = core.tag
     push(n9_cells, ui_el_a("span", "cpu-n9-cell", {"data-cpu-n9-core": str(ci), title: "Neural9 Core " + str(ci) + ": " + nl}, [{t: "text", txt: nl}]))
   end
 
   let n9_card = ui_el("div", "cpu-chip-card n9", [
     ui_el("div", "cpu-chip-top", [
-      ui_txt("span", "cpu-chip-name", "NEURAL9 · 9-Core CoProcessor"),
+      ui_txt("span", "cpu-chip-name", "NEURAL9 · 12-Core CoProcessor"),
       ui_el_a("span", "cpu-chip-val", {"data-cpu-chip-val": "n9"}, [{t: "text", txt: "0%"}])
     ]),
     ui_el("div", "cpu-bar-track", [
@@ -679,7 +701,32 @@ end
 
 # root entry point called by the thin SPL-UI host renderer (ui/spl-ui.js)
 def render_home(song_d, st, ctx)
-  let main_view = render_arrange(song_d, st, ctx)
+  let main_view = none
+  if st.tab == "sound" and st.sound_rows != true and len(song_d.tracks) > 0
+    main_view = ui_el("main", "n9-editor", [
+      ui_el("nav", "n9-tracks", []),
+      ui_el("div", "n9-toolbar", []),
+      ui_el("div", "n9-pads", []),
+      ui_el("div", "n9-grid", [
+        ui_el("section", "n9-sources", []),
+        ui_el("section", "n9-links", []),
+        ui_el("section", "n9-envelope", []),
+        ui_el("section", "n9-filter", []),
+        ui_el("section", "n9-motion", [])
+      ])
+    ])
+  else
+    if st.tab == "mix" and st.look != "pixel" and st.mix_rows != true and len(song_d.tracks) > 0
+      main_view = render_console(song_d, st, ctx)
+    else
+      if ctx.phone == true and st.tab == "arrange" and st.phone_timeline != true and len(song_d.sections)>0 and st.viz_open != true
+        main_view = render_pocket(song_d,st)
+      else
+        main_view = render_arrange(song_d, st, ctx)
+      end
+    end
+  end
+  main_view.infoSlider = ui_infoslider("", 0, 127, 1, 0, "", none, {col: "var(--ink)"})
   let kbd = render_bottom_keyboard(song_d, st, ctx)
 
   let kids = [

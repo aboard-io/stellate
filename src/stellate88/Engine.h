@@ -6,6 +6,7 @@
 // back for deletion (collectGarbage()). Commands go the same way through a lock-free FIFO.
 // process() never allocates, locks or frees.
 #pragma once
+#include "ConsoleColor.h"
 #include "Audio.h"
 #include "Looper.h"
 #include "LossReturn.h"
@@ -139,6 +140,8 @@ enum MixField : int {
     MIX_FX_RET,
     MIX_FX_FEED,
     MIX_FX_P,
+    MIX_MATERIAL,
+    MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
 };
 
 void applyMixField(Song& S, int field, int b, int c, int d, float x);
@@ -202,7 +205,13 @@ struct Status {
     bool cubeOn[numTracks][4] = {};     //   (set for a TABLE operator a voice is playing)
     // (docs/CUBE.md, the LFO cube) each LFO's place in its set on the newest voice, X and Y 0..127, its SHAPE routes
     // added: a CUBE LFO's, or a closed-form shape's in LFO SHAPES; lfoOn false for a generator (S&H, DRAWN ...)
-    float lfoPos[numTracks][4][2] = {};
+    struct Performance {
+        struct Contact {int8_t hand, finger, course, fret; uint8_t key;};
+        Contact contacts[numVoices];
+        int count=0;
+        float bow=0, air=0, pressure=0, phrase=0;
+    } performance[numTracks] = {};
+    float lfoPos[numTracks][4][3] = {};
     // (the filter cube) where the newest voice's filter is: CUT and RES with their routes and lanes, ENV, in the patch's
     // units; filtOn false with no voice or no filter
     float filtPos[numTracks][3] = {};
@@ -414,6 +423,7 @@ private:
     int soundAt(int t, long k) const; // the sound track t's step k plays (section 22; -1: the one it is on)
     void sceneArrives();
     void applyLanes(int t, int pat, int local, int pass, double at = 0, double len = 1);
+    void lanePedals(int t);
     void shapeLanes(int t, double pos16); // a track's shaped lanes (not STEP) where its step is now
     void applyLaneDecay(int t);
     // Live.cpp
@@ -487,7 +497,7 @@ private:
     void keyDown(int src, int key, int vel, int fallback = -1);
     void keyUp(int src, int key, int rvel, int fallback = -1);
     // glideFrom: the pitch to glide from (a fractional note, tuned: Track::tuned), or < 0 for none
-    void start(int t, int vi, int note, int vel, const Patch& P, bool drum, bool sayAll = false, int flags = 0, double glideFrom = -1);
+    void start(int t, int vi, int note, int vel, const Patch& P, bool drum, bool sayAll = false, int flags = 0, double glideFrom = -1, float neck = -1);
     const Patch& primeVoice(Voice& v, const Patch& base, int t); // (Dests.h: a voice's moved copy as its note starts)
     void retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide); // a legato note or a slide on a sounding voice
     void release(Voice& v, bool fast);
@@ -500,13 +510,16 @@ private:
     float renderVoice(Voice& v, int i0, int i1);
     bool voiceControl(Voice& v, int i, VoiceBlock& b);       // Synth.cpp: a control block (false: the voice ended)
     void hardRestart(int t, int lay = -1); // (lay: a MANGLE operator's layer's voices, docs 30)                                // a driver's hard restart: the track's held notes let go fast (section 24)
-    float voiceSamples(Voice& v, const VoiceBlock& b, int i); // its samples, one voice
+    struct Neural9 {
+        Engine& engine;
+        float render(Voice& v, const VoiceBlock& b, int i);
+        float renderGroup(Voice* const* vs, int nv, int i0, int i1);
+    };
     void voiceFlush(Voice& v);
     void kindStart(struct OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now); // KindVoice.cpp (section 57): a kind's note and control block
     void kindBlock(struct OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now);
     kind::Lfo* kindLfo(const struct OpState& s, const Op& o, const Voice& v); // (70.1: the instrument's one LFO, FM6 and FM4)
     VoiceBlock& blockScratch() { return *vblocks.back(); }
-    float renderGroup(Voice* const* vs, int nv, int i0, int i1); // VoiceSimd.cpp: up to four voices of one patch at once
     bool laneable(const Voice& v) const; // VoiceSimd.cpp: this voice can run in a lane now
     bool simdOn = true; // rev B: the SIMD voice engine (off: the scalar reference, for tests)
     void sequence(double p1);
@@ -602,6 +615,7 @@ private:
     Due due[maxPending];
 
     // buffers
+    std::vector<float> bridgeBuf; // dry excitation for the grand under movable mics
     std::vector<float> trackBuf;  // numTracks * 2 * maxBlock
     std::vector<float> sendBuf;   // numFx * 2 * maxBlock
     std::vector<float> fxOut;     // numFx * 2 * maxBlock: each slot's output (it returns to the mix and feeds the next)
@@ -621,6 +635,8 @@ private:
     isd::Ladder ladders8[numTracks];   // and as an ISD-86 (8-BIT)
     int convMode[numTracks] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // each track's converter last block (a change wakes it clean)
     isd::Converter convs[numTracks];   // after the voices (and their DC blocker), before the inserts
+    consoleColor::Ramp consoleRamp;
+    std::vector<float> consoleControl;
     TrackStrip strips[numTracks];
     Spatial places[numTracks]; // PLACE (section 67): each track's place around the listener
     LedFilter led;             // the output's LED low-pass (section 68)
@@ -632,6 +648,7 @@ private:
     StripEq groupEqs[numGroups];
     TrackStrip groupStrips[numGroups];
     std::vector<float> groupBuf;               // numGroups * 2 * maxBlock
+    int tapFrames = 0; // Valid extent of the previous mix block
     std::vector<float> subTapBuf;              // (numGroups + numTracks) * maxBlock: post-EQ mono audio tap feeding Neural9 busIn
     float subFbDc[numGroups][2] = {};          // 1-pole DC blocker state per submix feedback loop (x1, y1)
     std::vector<float> busChBuf;               // numTracks * 2048: shared track-bus stereo EnsembleChorus ring for BFX tracks

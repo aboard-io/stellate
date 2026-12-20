@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "ConsoleColor.h"
 #include "Mangles.h"
 #include "Ring.h"
 #include <algorithm>
@@ -724,7 +725,7 @@ void TrackStrip::width(float* L, float* R, float width, int n, double sr) {
 }
 
 void TrackStrip::process(const float* L, const float* R, float level, float pan, bool muted, const float* sends,
-                         float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre) {
+                         float* mainL, float* mainR, float* const* sendL, float* const* sendR, float* outL, float* outR, int n, double sr, int pre, const float* drive, bool source) {
     const float p = clampf(pan / 100, -1, 1), lv = muted ? 0.f : clampf(level, 0, 200) / 100;
     const float tl = lv * std::min(1.f, 1 - p), tr = lv * std::min(1.f, 1 + p);
     const float k = float(1 - s88m::exp(-1 / (0.004 * sr)));
@@ -750,8 +751,8 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
         gl += (tl0 + dl * fi - gl) * k;
         gr += (tr0 + dr * fi - gr) * k;
         const float l = L[i] * gl, r = R[i] * gr;
-        mainL[i] += l;
-        mainR[i] += r;
+        mainL[i] += drive ? consoleColor::encode(l, drive[i], source) : l;
+        mainR[i] += drive ? consoleColor::encode(r, drive[i], source) : r;
         if (outL) outL[i] = l;
         if (outR) outR[i] = r;
         pk = std::max(pk, std::fabs(l) + std::fabs(r));

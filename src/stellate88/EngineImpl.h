@@ -2,6 +2,8 @@
 // ISD-88 voices). Internal: nothing outside the engine includes this.
 #pragma once
 #include "Antialias.h"
+#include "Capture.h"
+#include "StringBody.h"
 #include "ChipVoice.h"
 #include "Drums.h"
 #include "Engine.h"
@@ -10,6 +12,7 @@
 #include "Micro.h"
 #include "Speech.h"
 #include "VoiceCard.h"
+#include "Performer.h"
 #include "Soundboard.h"
 #include "PianoField.h"
 #include "Path.h"
@@ -108,6 +111,7 @@ struct OpState {
     float vsign = 1;
     double sph[8][6] = {};
     uint8_t sflip[8] = {};
+    eng::Capture capture;
     kind::State kind; // (section 57) the kinds past DRUM: the model's own state; its memory is pl.buf
 };
 
@@ -135,6 +139,7 @@ struct DrvState {
 inline float glideTime(const Patch& P, int flags) { return P.glide > 0 ? P.glide : (flags & Engine::NOTE_SLIDE) ? 60.f : P.drv.porta > 0 ? 1.f : 0.f; }
 
 struct Engine::Voice {
+    Gesture gesture;
     bool on = false;
     OpState ops[numOps];
     int note = 60;
@@ -157,6 +162,7 @@ struct Engine::Voice {
     double pitch = 60, pitchTarget = 60; // in semitones (MIDI note numbers); glides in pitch, acid style
     float glideMs = 0;
     bool held = false, fresh = false;
+    bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false;
     float accAmt = 0;  // the accent's sweep, built up by accents in a row
@@ -167,7 +173,9 @@ struct Engine::Voice {
     float dacL = 0, dacR = 0;          // the word clock's held sample (RATE)
     float dacX[2] = {}, dacY[2] = {};  // the last input, and the last output waiting for its step's correction
     float outv[4] = {};      // operator outputs, kept between samples (FEEDBACK LOOP reads D's last)
+    float n9InEnv[numOps] = {};
     float n9Prev[4] = {}, n9Env[4] = {}; // Neural9 12-point cross-patch 1-sample memory & fast 4ms envelope
+    material::State body;
     float vecXCur = 0.5f, vecYCur = 0.5f; // Neural9 equal-power XY morph slew state
     float lad[2][4] = {};    // the 24 dB ladder, per channel
     // speech
@@ -229,7 +237,9 @@ struct LayerRt {
 };
 
 struct Engine::TrackRt : LiveRt {
+    Performer performer;
     Soundboard board;
+    strings::Body stringBody;
     PianoField piano; // (a PIANO patch's other strings, its pedal's sound and its near field: docs/PIANO.md 9.9)
     int cur = 0, songCur = -1, queued = -1;
     int snd = 0;     // the sound a note without one plays (live, MIDI): the last a scheduled note or a scene set
@@ -245,6 +255,7 @@ struct Engine::TrackRt : LiveRt {
     bool silent = false;          // the scene rests this track (until a pattern is launched on it)
     // the pattern's lanes where it is now: a value 0..127 per destination (< 0: none); laneNow: the first lane's (the LANE source)
     float lane[LD_COUNT] = {};
+    bool laneSost = false, laneSustain = false;
     // everything modulatable: a lane's value per destination (Dests.h; < 0 none), and the track destinations' routes:
     // their sum from the most recent voice (newestAge) and glided
     std::vector<float> glane, tx, txM, txN;

@@ -12,9 +12,20 @@ namespace {
 
 // ---- PHYS: physical models past the pluck. A waveguide pipe (a reed, a jet), a bowed string, a modal bank (a bell,
 // a bar, a mallet's tuned bar, a disc, a tube), a string scanned as a wave
-const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED };
-constexpr unsigned WIND = 0x3, BOW = 0x4, MODAL = 0xF8, SCAN = 0x100;
+const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO_BASS,
+    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE };
+constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
+constexpr unsigned FREE_REEDS = 0xe000, SKIN = 0x3f0000, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
+    { "pos", "PRESSURE", "Air pressure on the tongues", FREE_REEDS },
+    { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
+    { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS },
+    { "pos", "STRIKE", "Contact hardness and force", SKIN | LOOSE },
+    { "posY", "PLACE", "From the rim to the center", SKIN },
+    { "posZ", "PRESS", "Hand tension on the skin", SKIN },
+    { "snap", "ROLL", "Repeated strokes on a held note", SKIN },
+    { "snap", "SHAKE", "Keep collisions going on a held note", LOOSE },
+    { "posZ", "SPEED", "Bow direction and speed, still in the middle", 0x1e00 },
     { "pos", "BREATH", "How hard it is blown", WIND },
     { "pos", "BOW", "How hard the bow presses", BOW },
     { "pos", "HARD", "The mallet, soft felt to hard wood", MODAL | SCAN },
@@ -119,10 +130,8 @@ const Field FM4_FIELDS[] = {
     { "posY", "TIME", "Every envelope slower or faster", 0 },
 };
 
-// ---- PIANO (docs/PIANO.md, Piano.h): a grand by physical model. The model is the action: GRAND, or UNA CORDA (the
-// soft pedal down: the hammer shifted to miss a string); or another grand fitted the same way (GRAND 2, GRAND 3: the
-// profiles, docs/PIANO.md 9.14)
-const Model PIANO_MODELS[] = { GRAND, UNA_CORDA, GRAND_2, GRAND_3 };
+// Grand 3 is the sole grand. Una corda uses the soft pedal.
+const Model PIANO_MODELS[] = { GRAND_3 };
 // (the stretch is the patch's dens, 50 as a tuner sets it: not on the card, which holds seven)
 const Field PIANO_FIELDS[] = {
     { "pos", "HAMMER", "The felt, soft to hard. Harder is brighter", 0 },
@@ -137,7 +146,7 @@ const Field PIANO_FIELDS[] = {
 // ---- WIND (docs/WIND.md): a wind instrument simulated, not sampled. A saxophone: a reed beating on a conical bore,
 // its tone holes and bell, and the player's breath, lip, tongue, throat and voice (Reed.cpp, the bore's parts in
 // Bore.h). The model is the size: one simulation, four horns
-const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE };
+const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE, OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON };
 const Field WIND_FIELDS[] = {
     { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
     { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", 0 },

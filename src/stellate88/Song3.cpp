@@ -16,7 +16,10 @@ namespace s88 {
 // as the screen's schema names them (ui/os/doc/schema.js S.LANE.DSTS); a mangle's parameter is 'MANGLE <index> <param id>'
 const char* const LANE_DST_NAMES[LD_COUNT] = { "", "LEVEL", "PAN", "CUTOFF", "RESONANCE", "DRIVE", "ENV", "DECAY", "AGE", "SEND A", "SEND B",
                                                "SEND C", "TABLE X", "TABLE Y", "TABLE Z", "FM AMOUNT", "BEND", "VOWEL", "EQ LOW", "EQ MID", "EQ MID FREQ", "EQ HIGH",
-                                               "VELOCITY", "MANGLE" };
+                                               "VELOCITY", "MANGLE", "DEST", "WIND BREATH", "EMBOUCHURE", "WIND TONGUE", "SLIDE", "WIND GROWL",
+                                               "FLUTTER", "BRASS MUTE", "VIBRATO", "SUSTAIN PEDAL", "SOSTENUTO", "SOFT PEDAL", "BOW PRESSURE", "BOW SPEED",
+                                               "CONTACT POINT", "CONTACT DAMPING", "REED BANK", "REED GAP", "HAND STRIKE", "HEAD PRESSURE",
+                                               "HAND ROLL", "SHAKE ENERGY", "HAMMER STRIKE", "STRING PLUCK", "CONTACT HARDNESS", "PICKUP POSITION" };
 
 const char* const LANE_SHAPE_NAMES[LS_COUNT] = { "STEP", "GLIDE", "CURVE", "RISE", "FALL" };
 

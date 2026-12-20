@@ -544,6 +544,7 @@ def _render_video_dock(proj, song_d, st, ctx)
     ]),
     ui_el("div", "vid-stage-bar", [
       ui_btn_a("btn xs primary", "▶ Wipe", {title: "Preview incoming fade/wipe transition"}, {do: "vid_preview_trans", scene: si}),
+      ui_btn("btn xs video-full", "⛶ Full screen", {do: "video_full"}),
       ui_btn_a(sync_cls, "SYNC", {title: "Follow song playhead during playback"}, {do: "vid_toggle_sync"}),
       ui_btn_a(ly_cls, "LYRC", {title: "Auto-show song lyrics on screen when present"}, {do: "vid_master_toggle", field: "showLyrics"}),
       ui_btn_a(crt_cls, "CRT", {title: "Toggle CRT scanlines"}, {do: "vid_master_toggle", field: "scan"}),

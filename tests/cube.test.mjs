@@ -125,6 +125,11 @@ for (const [name, osc, cube] of [
   const sine = await render(lfoSong({ shape: 0 })), cube0 = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }));
   const d0 = diff(sine, cube0);
   check(fine(cube0) && d0.level > 0.003 && d0.max < 0.05, `a CUBE LFO on the SINE frame moves the filter as the SINE LFO does (apart ${d0.max.toExponential(1)})`);
+  const cubeFace = { shape: 13, table: 'DIGITAL CUBE', pos: 53, posY: 78 };
+  const front = await render(lfoSong(cubeFace), 1);
+  let depth;
+  const back = await render(lfoSong({...cubeFace, posZ:127}), 1, st => { depth = st.lfoPos?.[1]?.[0]?.[2] ?? depth; });
+  check(depth === 127 && fine(back) && diff(front,back).max > 0.001, 'Wavecube LFO depth selects another slice and reports Z');
   const cube8 = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 127 }));
   check(fine(cube8) && diff(cube8, cube0).max > 0.02, 'on the last frame (EXPO RISE): another shape');
   const moved = await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: 0 }, [{ src: 3, dst: 'LFO 1 SHAPE', amt: 100, via: 0 }]));
@@ -141,7 +146,7 @@ for (const [name, osc, cube] of [
   for (const [i, sh, nm] of [[0, 0, 'SINE'], [1, 1, 'TRIANGLE'], [3, 3, 'SAW DOWN'], [4, 4, 'SQUARE'], [5, 5, 'PULSE'], [6, 8, 'STEPS'], [7, 9, 'BOUNCE'], [8, 10, 'EXPO RISE']]) {
     const d = diff(await render(lfoSong({ shape: sh })), await render(lfoSong({ shape: 13, table: 'LFO SHAPES', pos: i * 127 / 8 })));
     check(d.level > 0.003 && d.max < 0.05, `${nm} is the frame at its place, ${i} of 8 (apart ${d.max.toExponential(1)})`); }
-  // the status says where each LFO stands now, its SHAPE routes added: lfoPos[t][k] = [x, y] (null for a generator)
+  // the status says where each LFO stands now, its SHAPE routes added: lfoPos[t][k] = [x, y, z] (null for a generator)
   let seen = null, moving = new Set(); const withGen = lfoSong({ shape: 0 }, bend); withGen.tracks[1].patch.lfo[2] = Object.assign({}, withGen.tracks[1].patch.lfo[2], { shape: 6 });
   await render(withGen, 1, st => { const q = st.lfoPos && st.lfoPos[1]; if (q) { seen = q; if (q[0]) moving.add(Math.round(q[0][0])); } });
   check(!!seen && Array.isArray(seen[0]) && Math.abs(seen[1][0] - 127 / 8) < 0.01 && seen[2] === null, 'lfoPos: LFO 1 (SINE) a place, LFO 2 (TRIANGLE) at its place, LFO 3 (S&H, a generator) none: ' + JSON.stringify(seen));

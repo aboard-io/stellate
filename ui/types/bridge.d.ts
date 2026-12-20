@@ -16,6 +16,7 @@ interface SpeechNow { f1: number; f2: number; k: string; t: number; word: string
 
 /** the engine's status, about 30 times a second (Studio::status) */
 interface EngineStatus {
+  performance?: ({bow:number; air:number; pressure:number; phrase:number; contacts:[number,number,number,number,number][]}|null)[];
   mix?: { userLevels?: [track: number, slot: number, program: number, input: number, output: number][]; [k: string]: any };
   /** VIDEO's destinations moved by the routes and lanes: 4 channels x FADER ZOOM X Y ROT X ROT Y ROT Z SPEED (absent when nothing moves them) */
   vidMod?: number[];
@@ -86,7 +87,7 @@ interface S88Model {
   keyFocus: ((on: boolean) => any) | null;
 
   // the song to the engine
-  songForEngine(): string;
+  songForEngine(source?: Song): string;
   replaceAtBar: boolean;
   replaceSoon(): void;
   /** the whole song sent again, as to an engine that has nothing (after a revive) */

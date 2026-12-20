@@ -1,12 +1,12 @@
 # Stellate 88 Physical Modeling Report
 
-Updated: **2026-12-19T06:21:04.011Z** · Models fitted: **24** · Avg Fit Score: **55.1/100** · Total NaNs: **0**
+Updated: **2026-12-19T13:51:36.794Z** · Models in catalog: **24** · Last run: **percussion** · Catalog Avg Fit Score: **57.4/100** · Total NaNs: **0**
 
 ## Family Summary
 | Family | Avg Fit Score |
 |---|---|
-| DRUMS | **52.7** / 100 |
-| CYMBALS | **65.7** / 100 |
+| DRUMS | **60** / 100 |
+| CYMBALS | **64.8** / 100 |
 | EP | **58** / 100 |
 | ORGAN | **40.1** / 100 |
 | STRINGS | **58.5** / 100 |
@@ -16,18 +16,18 @@ Updated: **2026-12-19T06:21:04.011Z** · Models fitted: **24** · Avg Fit Score:
 ## Individual Fitted Models (`physId 31..54`, Neural9 `prog 159..182`)
 | ID | Prog | Model | Family | Ref Sample | Before | After | Δ | RMS dB | NaNs |
 |---|---|---|---|---|---|---|---|---|---|
-| 31 | 159 | **Jazz Kick** | DRUMS | `JAZZ KICK` | 33.6 | **51.8** | +18.2 | -27.4 dB | 0 |
-| 32 | 160 | **Room Kick** | DRUMS | `ROOM KICK` | 33.4 | **45.4** | +12 | -25.6 dB | 0 |
-| 33 | 161 | **Jazz Snare** | DRUMS | `JAZZ SNARE` | 37.8 | **51.5** | +13.7 | -29.4 dB | 0 |
-| 34 | 162 | **Room Snare** | DRUMS | `ROOM SNARE` | 34 | **49.1** | +15.1 | -28.5 dB | 0 |
-| 35 | 163 | **Brush Snare** | DRUMS | `BRUSH SNARE` | 39.4 | **50.4** | +11 | -28.4 dB | 0 |
-| 36 | 164 | **Jazz Tom** | DRUMS | `JAZZ TOM MID` | 44.7 | **61.8** | +17.1 | -28.8 dB | 0 |
-| 37 | 165 | **Floor Tom** | DRUMS | `JAZZ TOM LO` | 42.3 | **53.2** | +10.9 | -24.2 dB | 0 |
-| 38 | 166 | **Side Stick** | DRUMS | `JAZZ RIM` | 41 | **58.6** | +17.6 | -29.2 dB | 0 |
-| 39 | 167 | **Jazz Closed Hat** | CYMBALS | `JAZZ HAT` | 71.7 | **73.7** | +2 | -52.8 dB | 0 |
-| 40 | 168 | **Jazz Open Hat** | CYMBALS | `JAZZ OPEN HAT` | 52.5 | **66.1** | +13.6 | -45.4 dB | 0 |
-| 41 | 169 | **Jazz Ride** | CYMBALS | `JAZZ RIDE` | 54.6 | **61.4** | +6.8 | -39.9 dB | 0 |
-| 42 | 170 | **Acoustic Crash** | CYMBALS | `JAZZ CRASH` | 49.1 | **61.6** | +12.5 | -38.7 dB | 0 |
+| 31 | 159 | **Jazz Kick** | DRUMS | `JAZZ KICK` | 59.8 | **63.9** | +4.1 | -27.7 dB | 0 |
+| 32 | 160 | **Room Kick** | DRUMS | `ROOM KICK` | 58.3 | **66.8** | +8.5 | -26.9 dB | 0 |
+| 33 | 161 | **Jazz Snare** | DRUMS | `JAZZ SNARE` | 54.6 | **56.5** | +1.9 | -29.5 dB | 0 |
+| 34 | 162 | **Room Snare** | DRUMS | `ROOM SNARE` | 60.8 | **64** | +3.2 | -28.7 dB | 0 |
+| 35 | 163 | **Brush Snare** | DRUMS | `BRUSH SNARE` | 52 | **55** | +3 | -28.6 dB | 0 |
+| 36 | 164 | **Jazz Tom** | DRUMS | `JAZZ TOM MID` | 46.6 | **57.5** | +10.9 | -22.6 dB | 0 |
+| 37 | 165 | **Floor Tom** | DRUMS | `JAZZ TOM LO` | 55.6 | **58.1** | +2.5 | -24.1 dB | 0 |
+| 38 | 166 | **Side Stick** | DRUMS | `JAZZ RIM` | 55 | **58.4** | +3.4 | -28.1 dB | 0 |
+| 39 | 167 | **Jazz Closed Hat** | CYMBALS | `JAZZ HAT` | 55.1 | **60.1** | +5 | -43.7 dB | 0 |
+| 40 | 168 | **Jazz Open Hat** | CYMBALS | `JAZZ OPEN HAT` | 43.3 | **68.8** | +25.5 | -30.2 dB | 0 |
+| 41 | 169 | **Jazz Ride** | CYMBALS | `JAZZ RIDE` | 66.8 | **68** | +1.2 | -31.1 dB | 0 |
+| 42 | 170 | **Acoustic Crash** | CYMBALS | `JAZZ CRASH` | 59.1 | **62.1** | +3 | -30.1 dB | 0 |
 | 43 | 171 | **Rhodes MkI** | EP | `TINE EP` | 40.8 | **53.4** | +12.6 | -16.5 dB | 0 |
 | 44 | 172 | **Wurlitzer 200A** | EP | `FM EP` | 38 | **52.1** | +14.1 | -16 dB | 0 |
 | 45 | 173 | **Clavinet D6** | EP | `CLAV` | 64.1 | **68.6** | +4.5 | -17 dB | 0 |

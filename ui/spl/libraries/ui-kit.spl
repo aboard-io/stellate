@@ -51,22 +51,11 @@ end
 
 # button with click action
 def ui_btn(cls, text_val, act)
-  let node = {t: "button", c: "ds-btn " + cls, a: {type: "button"}, txt: str(text_val)}
-  if act != none
-    node.on = {click: act}
-  end
-  return node
+  return ds_btn(cls, text_val, none, act)
 end
 
-# button with extra attributes (title, disabled, aria-label, etc.) and click action
 def ui_btn_a(cls, text_val, attrs, act)
-  let a = copy(attrs)
-  a.type = "button"
-  let node = {t: "button", c: "ds-btn " + cls, a: a, txt: str(text_val)}
-  if act != none
-    node.on = {click: act}
-  end
-  return node
+  return ds_btn(cls, text_val, attrs, act)
 end
 
 # custom Stellate picker trigger (replaces native browser <select> with horizontal hierarchical browser or compact sheet)
@@ -218,6 +207,9 @@ def ui_mod_info(patch, dst)
             if src_v == 12
               res.lbl = "L3"
               res.lfo_idx = 2
+            elif src_v == 13
+              res.lbl = "L4"
+              res.lfo_idx = 3
             else
               if res.lbl == ""
                 res.lbl = "MOD"
@@ -303,7 +295,7 @@ def ui_infoslider(lbl, lo, hi, step_sz, val, fmt_val, act, opts)
   end
   if has_m
     cls = cls + " has-mod"
-    if mod_lfo_idx >= 0 and mod_lfo_idx <= 2
+    if mod_lfo_idx >= 0 and mod_lfo_idx <= 3
       cls = cls + " has-mod-l" + str(mod_lfo_idx + 1)
     end
   end
@@ -337,7 +329,7 @@ def ui_infoslider(lbl, lo, hi, step_sz, val, fmt_val, act, opts)
   push(isl_ch, ui_txt("div", "isl-txt", lbl))
   if has_m and mod_lfo != "" and mod_drop != "" and mod_track >= 0
     let b_cls = "isl-mod-badge"
-    if mod_lfo_idx >= 0 and mod_lfo_idx <= 2
+    if mod_lfo_idx >= 0 and mod_lfo_idx <= 3
       b_cls = b_cls + " lfo-" + str(mod_lfo_idx + 1)
     end
     let amt_s = str(mod_amt) + "%"

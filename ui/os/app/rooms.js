@@ -712,13 +712,14 @@ function beginDo() { stepBefore = JSON.stringify(M.song); stepAfter = ''; Object
 
 // ---- opening and leaving
 /** @param {string} id */
-/** @param {string} id @param {boolean} [fresh] build the room anew, not from your last take */
-async function open(id, fresh = false) {
+/** @param {string} id @param {boolean} [fresh] build the room anew, not from your last take @param {string} [initialGenre] */
+async function open(id, fresh = false, initialGenre = "") {
   const tile = A.roomTiles().find(t => t.id === id); if (!tile) return;
   if (tile.kind === 'loop') { const src = await L.fetchText('spl/studios/' + id + '.spl'); if (src && Host.openStudio) { const s = await A.readStudio(src); Host.openStudio(s.title, src); } return; }
   if (tile.kind === 'editor') { A.openEditorStudio?.(id); return; }
   if (tile.kind === 'page') { C.exec('go.' + tile.page); return; }
   const src = await roomSource(id); if (!src) { Host.say('NO STUDIO ' + id.toUpperCase()); return; }
+  if(initialGenre) picked=initialGenre;
   const genre = (genreOf(pickedGenre()) || { name: '' }).name;
   let room = await A.readRoom(src, genre);
   const prev = U.room.id ? U.room.prev : JSON.stringify(M.song);
@@ -786,10 +787,10 @@ function leave(keep = false) {
 }
 
 C.defs('studios', [
-  { id: 'room.open', args: { name: 'str' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
+  { id: 'room.open', args: { name: 'str', genre: 'str?' }, label: (c, a) => String(a.name || 'A STUDIO').toUpperCase(), icon: 'studioEast',
     tip: (c, a) => { const t = A.roomTiles().find(x => x.id === a.name); return t && t.about ? t.about : 'Open a studio'; },
     when: (c, a) => A.roomTiles().some(t => t.id === a.name), whyNot: (c, a) => 'No studio called ' + String(a.name || ''), gen: () => ({ name: (A.splRooms || [])[0] || 'east-coast' }),
-    run: async (c, a) => { await open(String(a.name)); return null; } },
+    run: async (c, a) => { await open(String(a.name),false,String(a.genre || "")); return null; } },
   { id: 'room.leave', args: {}, label: 'LEAVE', icon: 'left', tip: 'Leave the studio and get your song back, the studio keeps what you made', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),
     run: () => { leave(false); } },
   { id: 'room.edit', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this song and open it in the full machine', when: () => !!U.room.id, whyNot: () => 'No studio open', gen: () => ({}),

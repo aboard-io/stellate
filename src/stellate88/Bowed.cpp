@@ -2,13 +2,69 @@
 // friction: it grips the string while their speeds are close and lets it slip when they part (the stick and slip
 // that makes the tone). The bow moves while the operator's envelope holds, so the note sustains.
 #include "Kinds.h"
+#include "AcousticMode.h"
+#include "StringContact.h"
 #include "Model.h"
 
 namespace s88 {
 namespace kind {
 namespace {
 
+// Air, two plate modes and bridge hill. Approximate centers in Hz.
+struct Body {
+    int low;
+    double centers[4];
+    float loss;
+    double decay[4] = {.009,.009,.009,.00045};
+    float gain[4] = {.7f,.6f,.6f,1.8f};
+    float level = 1.6f;
+};
+constexpr Body bodies[] = {
+    // Philharmonia sustained arco fits. See tools/model_lab/fit_bowed.py.
+    {55,{286.47,481.63,592.87,2776.21},.002f,
+     {.017982,.010468,.003544,.00012},{.7592f,4.098f,2.0745f,1.0799f},1.966f},
+    {48,{263.76,347.01,426.29,2808.93},.004f,
+     {.014982,.015089,.01018,.00012},{5.f,2.7539f,3.149f,1.041f},1.1732f},
+    // Cello refined on Bach suite spectra. See tools/model_lab/fit_cello.py.
+    {36,{75,191.854,470,1376.676},.006f,
+     {.009497,.008,.00123,.0001},{.6318f,2.7958f,3.2723f,2.051f},.91f},
+    {28,{79,105.67,295,608.08},.009f,
+     {.00282,.005575,.002072,.000193},{5.f,5.f,3.6967f,.2558f},1.0145f}
+};
+#include "CelloRadiation.inc"
+// Radiation measured relative to the uncorrected body, sampled around
+// each harmonic. These are driven filters, separate from bridge feedback.
+struct Radiation {
+    float a, b, g, x, y;
+    void set(double hz,double width,double sr,float gain) {
+        const double phase=6.283185307179586*hz/sr;
+        const double alpha=s88m::sin(phase)*width/hz;
+        if(hz>=.45*sr){a=b=g=0;return;}
+        a=float(2*s88m::cos(phase)/(1+alpha));
+        b=float((alpha-1)/(1+alpha));
+        g=float(gain*alpha/(1+alpha));
+        x=y=0;
+    }
+    float tick(float change) {
+        const float z=a*x+b*y+g*change;
+        y=x; x=snap0(z);
+        return x;
+    }
+};
 struct String {
+    Radiation radiators[12];
+    float previous, older;
+    strings::Contact touch;
+    Rng rosin;
+    float roughness, lastGrain;
+    AcousticMode body[4];
+    AcousticMode plate, bridgeHill;
+    float grainBand, roll, rollRate, warmth, hand, wander, jitter;
+    const Body* profile;
+    bool orchestral, cello, caught;
+    float connected, catchRate, hair, wood, treble, bite;
+    float heat, autoForce, bridgeLoad, bridgeRate;
+    float speed, contact, target, smoothing, pressure, force;
     double neck, bridge; // the two parts' delays, in samples
     int w;
     float vel, envT, envS, slope, pole, gain, lp, dcX, dcY;
@@ -26,6 +82,27 @@ void set(Mem m, const Ctl& c) {
     double base = c.sr / (c.hz > 1 ? c.hz : 1) - 3.0;
     base = base < 8 ? 8 : base > HALF - 8 ? HALF - 8 : base;
     const double beta = 0.03 + 0.22 * double(c.posY); // the bow's place, from the bridge
+    if (s.orchestral) {
+        const Body& body = bodies[c.wave-9];
+        // A higher string has less winding loss. The contact taps move together
+        // so that moving the bow does not change the string length.
+        const int spacing = c.wave == 12 ? 5 : 7;
+        const float course = clip(float((c.note-body.low)/spacing),0,3);
+        s.touch.prepare(c,.5f,c.posY);
+        s.target = float(beta);
+        // A player's bow needs less load farther from the bridge.
+        // Drawn force remains absolute, including a full lift.
+        s.autoForce = (!c.lanes || c.lanes[LD_BOW_FORCE]<0) ? clip(2*c.player,0,1) : 0;
+        s.force = c.pos;
+        s.speed = ((127*c.posZ-64)/64) * (.10f+.20f*c.vel)*c.bowMotion;
+        s.roughness=.013f*c.handling;
+        s.gain = .998f - body.loss*(1-.18f*course) - .08f*c.damping;
+        s.pole = .52f + .045f*float(c.wave-9) - .035f*course;
+        base += 1 - s.pole/(1-s.pole);
+        s.neck = base;
+        s.envT = c.held ? 1.f : 0.f;
+        return;
+    }
     s.bridge = base * beta;
     s.neck = base * (1 - beta);
     if (s.bridge < 1) { s.neck -= 1 - s.bridge; s.bridge = 1; }
@@ -35,34 +112,167 @@ void set(Mem m, const Ctl& c) {
     s.pole = 0.75f - 0.2f * float(22050 / c.sr);
     s.gain = 0.995f - 0.08f * clip(c.op->damp / 100, 0, 1);
 }
-void start(Mem m, const Ctl& c) { set(m, c); }
+void start(Mem m, const Ctl& c) {
+    String& s = state<String>(m);
+    s.cello = c.wave==11;
+    if (s.cello) {
+        // The lower courses lose more energy in the windings. The measured
+        // plate band near 310 Hz is stronger than the broad upper bridge.
+        s.warmth = clip((60-c.note)/12.f,0,1);
+        s.previous=s.older=0;
+        // Adjacent fingerings share a plate. Smooth single-note peaks in
+        // the isolated fits so crossing a semitone keeps the same body.
+        const int k=std::clamp(c.note-36,0,40);
+        for(int j=0;j<12;j++){
+            const float neighbors=celloRadiation[std::max(k-1,0)][j]+celloRadiation[std::min(k+1,40)][j];
+            const float gain=.68f*celloRadiation[k][j]+.16f*neighbors;
+            s.radiators[j].set(c.hz*(j+1),c.hz*(.075+.004*j),c.sr,gain);
+        }
+        s.plate.tune(310,c.sr,.0021);
+        s.bridgeHill.tune(1650,c.sr,.00033);
+        s.rollRate = float(1-s88m::exp(-6.28318530718*(1460-370*s.warmth)/c.sr));
+        s.grainBand=s.roll=s.wander=s.jitter=0;
+        s.hand = (c.note==36 || c.note==43 || c.note==50 || c.note==57) ? 0 : c.player;
+        s.connected=clip(2*c.connection,0,1);
+        s.catchRate = float(1/(.003*c.sr));
+        s.treble = float(1-s88m::exp(-6.28318530718*650/c.sr));
+        s.hair = s.wood = s.bite = 0; s.caught=false;
+    }
+    s.orchestral = c.wave >= 9 && c.wave <= 12;
+    if (s.orchestral) {
+        s.heat=s.bridgeLoad=0;
+        s.bridgeRate=float(1-s88m::exp(-6.28318530718*950/c.sr));
+        s.rosin.s=c.seed|1u; s.lastGrain=0;
+        s.smoothing = float(1/(.004*c.sr));
+        s.profile = &bodies[c.wave-9];
+        for (int i=0;i<4;++i) s.body[i].tune(s.profile->centers[i],c.sr,s.profile->decay[i]);
+    }
+    set(m,c);
+    s.contact = s.target;
+    s.pressure = s.cello ? (.28f+.64f*s.connected)*s.force : s.force;
+}
 
 float tick(Mem m, float pm) {
     String& s = state<String>(m);
     float* neck = m.buf;
     float* bridge = m.buf + HALF;
-    s.envS += (s.envT - s.envS) * 0.001f;
+    s.envS += (s.envT - s.envS) * (s.cello && s.envT>0 ? s.catchRate : 0.001f);
+    double neckDelay = s.neck;
+    if (s.orchestral) {
+        s.contact += (s.target-s.contact)*s.smoothing;
+        const float offBridge=clip((s.contact-.115f)/.032f,0,1);
+        // A released bow lifts away instead of braking the old string
+        // as subsequent lane events reverse the next stroke.
+        const float load=s.cello && !s.envT ? 0.f : s.force*(1-.43f*s.autoForce*offBridge);
+        const float rise=s.cello && load>s.pressure ? .17f : 1.f;
+        s.pressure += (load-s.pressure)*s.smoothing*rise;
+        s.vel += (s.speed-s.vel)*s.smoothing;
+        s.bridge = s.contact*s.neck;
+        if (s.bridge<1) s.bridge=1;
+        neckDelay -= s.bridge;
+        if(s.cello) {
+            // Smooth finger motion changes speaking length on stopped notes.
+            s.jitter += s.smoothing*(s.rosin.bi()-s.jitter);
+            s.wander += .13f*s.smoothing*(s.jitter-s.wander);
+            neckDelay *= 1+s.hand*(.23f*s.wander-.012f*s.bite);
+        }
+
+    }
+    // Initialize a fraction of the travelling Helmholtz corner on first
+    // contact. The two paths differ by one bridge delay, so the velocity
+    // difference along the ramp equals the hair speed during sticking.
+    if (s.cello && !s.caught && s.envT>0 && s.force>0 && std::abs(s.speed)>.0001f) {
+        s.caught = true;
+        // Between connected notes the bow is already under load. Start
+        // nearer the running velocity without a second hard scrape.
+        s.bite = 1-.9f*s.connected;
+        const float startSpeed=.35f+.48f*s.connected;
+        const float height = startSpeed*s.speed*clip(5*s.force,0,1)/s.contact;
+        for (int i=0;i<=int(s.bridge);++i)
+            bridge[(s.w-1-i)&(HALF-1)] += height*float(.5-i/s.neck);
+        for (int i=0;i<=int(neckDelay);++i)
+            neck[(s.w-1-i)&(HALF-1)] += height*float((i+s.bridge)/s.neck-.5);
+        s.vel = s.speed;
+        s.envS = startSpeed;
+    }
     const float bow = s.envS * s.vel;
     const float br = tap(bridge, s.w - 1, s.bridge);
     s.lp = (1 - s.pole) * br + s.pole * s.lp;       // the bridge: the top of the string lost
-    const float bridgeRefl = -s.gain * s.lp;
-    const float nutRefl = -tap(neck, s.w - 1, s.neck);
+    // At a fixed end velocity reverses. At a mobile end part of the
+    // reflected wave follows the common bridge instead. Keep this separate
+    // from external excitation so that a lifted bow can still resonate.
+    float bridgeRefl = -s.gain * s.lp;
+    if(s.orchestral && m.incident){
+        *m.incident=s.lp;
+        s.bridgeLoad+=s.bridgeRate*(m.returning-s.bridgeLoad);
+        bridgeRefl+=.012f*s.gain*(s.lp+s.bridgeLoad);
+    }
+    const float nutRefl = -tap(neck, s.w - 1, neckDelay);
     const float d = bow - (bridgeRefl + nutRefl);    // the bow's speed against the string's
-    float x = (d + 0.001f) * s.slope;
-    x = (x < 0 ? -x : x) + 0.75f;
-    x = x * x;
-    const float grip = clip(1 / (x * x), 0.01f, 0.98f);
-    const float v = d * grip + pm * 0.05f;
+    float v = pm * .05f;
+    if (s.orchestral) {
+        float slip=d;
+        if (s.cello) {
+            // Short, correlated disturbances of the contact as the hairs catch.
+            s.hair += s.treble*(s.rosin.bi()-s.hair);
+            slip += bow*s.hair*(.028f+5*s.roughness)*(1.45f-s.pressure);
+        } else if (s.roughness>0) {
+            const float grain=s.rosin.bi();
+            slip+=s.roughness*bow*(grain-s.lastGrain);
+            s.lastGrain=grain;
+        }
+        // A slip warms the rosin, lowering grip until contact cools.
+        // Estimate dissipated work from relative velocity and traction.
+        const float grip=s.pressure*(1-.09f*s.heat);
+        const float traction=strings::Contact::friction(slip,grip);
+        const float work=clip(70*std::abs((slip-traction)*traction),0,1);
+        s.heat+=(work-s.heat)*s.smoothing*(work>s.heat ? 1.6f : .19f);
+        v += traction;
+        v += s.touch.impact(bridgeRefl+nutRefl,s.touch.dt);
+    } else {
+        const float x = std::abs((d+.001f)*s.slope)+.75f;
+        v += d*clip(1/((x*x)*(x*x)),.01f,.98f);
+    }
     neck[s.w & (HALF - 1)] = snap0(bridgeRefl + v);
     bridge[s.w & (HALF - 1)] = snap0(nutRefl + v);
     s.w = (s.w + 1) & (HALF - 1);
     const float dc = br - s.dcX + 0.995f * s.dcY;
     s.dcX = br;
     s.dcY = snap0(dc);
+    if (s.orchestral) {
+        float drive = dc + .32f*s.bridgeLoad;
+        if (s.cello) {
+            // The bridge also carries hair noise during the initial scrape.
+            s.bite -= s.bite*s.smoothing*.095f;
+            s.grainBand += s.rollRate*(s.rosin.bi()-s.grainBand);
+            drive += (s.grainBand-s.hair)*bow*s.pressure*(.12f+19*s.roughness)*(1+6*s.bite);
+        }
+        float out = drive;
+        for (int i=0;i<4;++i) out += s.profile->gain[i]*s.body[i].driven(drive);
+        if (s.cello) {
+            s.wood += s.treble*(out-s.wood);
+            // The plate radiates less efficiently below its main modes.
+            const float plate=s.plate.driven(out);
+            const float upper=s.bridgeHill.driven(out);
+            const float radiated=out-.52f*s.wood+.33f*plate-.48f*upper;
+            s.roll+=s.rollRate*(radiated-s.roll);
+            const float change=s.roll-s.older;
+            s.older=s.previous;
+            s.previous=s.roll;
+            float corr=0;
+            for(auto& mode:s.radiators)corr+=mode.tick(change);
+            out = .86f*(s.roll+.95f*corr);
+        }
+        return s.profile->level*out;
+    }
     return dc * 4.f;
 }
 
 } // namespace
+const Model VIOLIN = { "VIOLIN", start, set, tick };
+const Model VIOLA = { "VIOLA", start, set, tick };
+const Model CELLO = { "CELLO", start, set, tick };
+const Model ARCO_BASS = { "ARCO BASS", start, set, tick };
 const Model BOWED = { "BOWED", start, set, tick };
 } // namespace kind
 } // namespace s88

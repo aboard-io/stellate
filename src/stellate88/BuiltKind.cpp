@@ -2,6 +2,7 @@
 // priced, the library, the pools, and the kind's three functions over a pooled voice.
 #define S88_BUILT_LIB_TEXT
 #include "Built.h"
+#include "Performer.h"
 #include "BuiltLib.h"
 #include "AcousticModels.h"
 #include "Drums.h"
@@ -37,7 +38,7 @@ void fillDrumParams(const port::PhysParams& pp, DrumParams& dp) {
 
 const kind::Model* physModelOf(int id) {
     static const kind::Model* const MODELS[19] = {
-        &kind::GRAND, &kind::UNA_CORDA, &kind::GRAND_2, &kind::GRAND_3,
+        &kind::GRAND_3, &kind::GRAND_3, &kind::GRAND_3, &kind::GRAND_3,
         &kind::GUITAR_NYLON, &kind::GUITAR_STEEL, &kind::GUITAR_ELECTRIC,
         &kind::GUITAR_BASS, &kind::GUITAR_PICKED, &kind::GUITAR_UPRIGHT,
         &kind::BRASS_TRUMPET, &kind::BRASS_FLUGEL, &kind::BRASS_TROMBONE,
@@ -60,7 +61,7 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     c.held = pp.held;
     c.seed = uint32_t(note) * 2654435761u | 1u;
     if (pp.id >= 0 && pp.id <= 3) {
-        op.type = OP_PIANO; op.wave = pp.id; op.vel = 0; op.dens = 50; op.detune = 12;
+        op.type = OP_PIANO; op.wave = 0; c.soft = pp.id == 1 ? 1.f : 0.f; op.vel = 0; op.dens = 50; op.detune = 12;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.sub = (1.f - pp.p6) * 100.f;
     } else if (pp.id >= 4 && pp.id <= 9) {
@@ -340,6 +341,7 @@ struct St {
     uint32_t gen;
     double sr, hz0, ratio, ph;
     float o0, o1, peak, level;
+    bool airDriven, fixedSupply, flute;
     float ctl[inst::maxControls];
     int nctl, quiet, samples;
     bool held, dead, drum;
@@ -392,6 +394,13 @@ void begin(St& S, const Ctl& c, bool fresh) {
     if (std::fabs(1200 * std::log2(S.hz0 / at)) < 20) S.hz0 = at;
     S.ratio = c.hz / S.hz0; S.ph = 0; S.o0 = S.o1 = 0;
     applyEnv(v, c);
+    // More jet pressure alone can reduce output near the register break.
+    // Keep fixed-pressure organ pipes independent of key velocity.
+    const bool jet = !v->I.parts.empty() && v->I.parts.front().kind == "jet.flute";
+    S.flute=jet;
+    S.airDriven=jet || (!v->I.parts.empty() && v->I.parts.front().kind=="reed");
+    S.fixedSupply=jet && v->I.soft==v->I.loud;
+    S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
 }
 
@@ -431,6 +440,16 @@ void block(Mem m, const Ctl& c) {
     const double r = c.hz / S.hz0;
     if (r > 1.19 || r < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
     else S.ratio = r;
+    if (S.airDriven) {
+        float pressure=S.fixedSupply ? c.supply : c.air;
+        if (!S.fixedSupply && c.attackDepth>0)
+            pressure*=1+.09f*c.attackDepth*(onsetProfile(S.flute?7:8,c.vel,c.attackTime)-1);
+        if (!S.fixedSupply && c.lanes) {
+            if (c.lanes[LD_BREATH]>=0) pressure=c.lanes[LD_BREATH]/127.f;
+            if (c.lanes[LD_TONGUE]>0) pressure*=1-.9f*c.lanes[LD_TONGUE]/127.f;
+        }
+        for (int id:v->I.players) v->exciters[size_t(id)]->supply(pressure);
+    }
 }
 
 float tickImpl(Mem m, float pm, float exc) {
@@ -453,6 +472,7 @@ float tickImpl(Mem m, float pm, float exc) {
         }
         o = S.o0 + (S.o1 - S.o0) * float(S.ph);
     }
+    o *= S.level;
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
     // done: the key up (or drum one-shot past attack) and nothing to hear for 50 ms (30 ms for drums)
     ++S.samples;

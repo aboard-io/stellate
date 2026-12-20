@@ -20,6 +20,18 @@ constexpr double C_AIR = 345.0; // the speed of sound, m/s (docs/WIND.md 3.1)
 // 10.0): shut at once, or pressing the reed onto its lay, it clicked
 constexpr float STOP_TG = 0.5f;
 
+// Crossing the midpoint on a held wind note briefly closes the air path.
+// Release the tongue again without resetting the bore or the breath envelope.
+template<class Player>
+inline void tongueGesture(Player& s, float lane, bool first, double sampleRate) {
+    if (!first && s.held && lane >= STOP_TG && s.tongue < STOP_TG) {
+        s.tauT = 1;
+        s.tHold = s.t + .004 + .014*lane;
+        s.tauK = float(1-s88m::exp(-1/(sampleRate*.002)));
+    }
+    if (lane >= 0) s.tongue = lane;
+}
+
 // a ring of floats in the operator's memory: [base, base + mask], mask + 1 a power of two
 struct Line { int base = 0, mask = 0; };
 inline float rd(const float* b, Line l, int w, int d) { return b[l.base + ((w - d) & l.mask)]; }

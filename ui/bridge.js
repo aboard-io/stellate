@@ -154,7 +154,7 @@
 //     cubePos: [n][4] (each cube operator's place on the newest voice, [x, y, z] 0..127, or null),
 //     pathPos: [n][4] (each path of the sound on the newest voice: [x, y, z (0..127), the place it left, the place it heads
 //       for, 0..1 along the leg], or null: docs/CUBE.md part two),
-//     lfoPos: [n][4] (each LFO's place in its cube on the newest voice, [x, y] 0..127 with its SHAPE routes added: a CUBE
+//     lfoPos: [n][4] (each LFO's place in its cube on the newest voice, [x, y, z] 0..127 with its SHAPE routes added: a CUBE
 //       LFO's, a closed-form shape's in LFO SHAPES; null for a generator: docs/CUBE.md, the LFO cube),
 //     filtPos: [n] (where the newest voice's filter is: [cut, res, env] in the patch's units, CUT and RES with their routes
 //       and lanes; null with no voice or no filter),
@@ -298,7 +298,7 @@ const withGrooves = (k, v) => {
   return v;
 };
 // the song as the engine reads it (version 3)
-M.songForEngine = () => JSON.stringify(M.song, withGrooves);
+M.songForEngine = (source=M.song) => JSON.stringify(source, withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
 // audio thread, and a whole song every 50 ms of a drag was heard as glitches. The video's values (section 43) go so too:
@@ -312,6 +312,7 @@ const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
 const isMixPath = path => {
   const n = path.length;
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
+  if (n === 2 && path[0] === 'mix') return path[1] === 'consoleDrive' || path[1] === 'consoleOn';
   if (path[0] === 'tracks' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_TRK_SCALAR.has(k);
@@ -430,7 +431,7 @@ M.stutterOn = false;
 M.tablePos = Array.from({ length: MAXT }, () => null);
 M.cubePos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md) [t][k]: [x, y, z] 0..127, where operator k of track t reads its cube now, or null
 M.pathPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md part two) [t][n]: [x, y, z, from, to, f] where path n of track t's newest voice is, or null
-M.lfoPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md, the LFO cube) [t][k]: [x, y] where LFO k of track t reads its set now, or null
+M.lfoPos = Array.from({ length: MAXT }, () => null); // (docs/CUBE.md, the LFO cube) [t][k]: [x, y, z] where LFO k of track t reads its set now, or null
 M.filtPos = Array.from({ length: MAXT }, () => null); // (the filter cube) [t]: [cut, res, env] where track t's newest voice's filter is, or null
 M.eqNow = Array.from({ length: MAXT }, () => null);
 M.playPos = Array.from({ length: MAXT }, () => null);

@@ -428,10 +428,9 @@ def _n9_slot_voice_ui(cid, prog_v, m127, d127, ctx)
     let opts = []
     if type(ctx.phys_presets) == "list"
       for pp in ctx.phys_presets as ppi
-        let pv = 128 + ppi
+        let pv = pp.prog
         let pcat = "★ Physical Models (Real C++)"
-        if ppi >= 19
-          pv = 171 + (ppi - 19)
+        if pv >= 171
           pcat = "★ Fitted Models"
         end
         push(opts, {v: pv, label: pp.name, cat: pcat, sub: pp.sub})
@@ -1175,13 +1174,7 @@ def render_phys_model_blocks(ti, pui, t_st, col, ctx)
   let sliders = []
 
   if kind == "PIANO"
-    title = "MODEL GRAND PIANO"
-    var_opts = [
-      {v: 0, label: "GRAND"},
-      {v: 1, label: "UNA CORDA"},
-      {v: 2, label: "GRAND 2"},
-      {v: 3, label: "GRAND 3"}
-    ]
+    title = "GRAND PIANO 3"
     sliders = [
       ui_infoslider("HAMMER", 0, 127, 1, pui.pos, str(pui.pos), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "pos"], label: "HAMMER", merge: "pm:" + str(ti) + ":pos", quiet: true, num: true}, {col: "#ffbb22", def: 64, cls: "phys-isl", tip: "Hammer felt hardness (soft to bright)"}),
       ui_infoslider("STRIKE", 0, 127, 1, pui.posY, str(pui.posY), {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "posY"], label: "STRIKE", merge: "pm:" + str(ti) + ":posY", quiet: true, num: true}, {col: "#55ddff", def: 64, cls: "phys-isl", tip: "Where hammer strikes the string"}),
@@ -1269,14 +1262,20 @@ def render_phys_model_blocks(ti, pui, t_st, col, ctx)
   end
   if type(ctx.n9_recipes) == "list"
     for rc in ctx.n9_recipes as ri
-      push(rec_opts, {v: ri, label: rc.name, cat: rc.cat, sub: rc.sub})
+      if rc.cat != "★ Modeled Physics"
+        push(rec_opts, {v: ri, label: rc.name, cat: rc.cat, sub: rc.sub})
+      end
     end
   end
 
+  let model_variant = ui_txt("span", "sig-tip", "Soft pedal · CC67")
+  if kind != "PIANO"
+    model_variant = ui_sel("sig-sel", var_opts, pui.wave, {title: "Physical model variant"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "wave"], label: "MODEL VARIANT", num: true})
+  end
   return [ui_el("div", "sig-block sig-phys-model", [
     ui_el("div", "sig-head n9-head", [
       ui_txt("span", "sig-title phys-title", title),
-      ui_sel("sig-sel", var_opts, pui.wave, {title: "Physical model variant"}, {do: "se_patch_field", track: ti, pad: 0, path: ["ops", 0, "wave"], label: "MODEL VARIANT", num: true}),
+      model_variant,
       ui_sel("sig-sel n9-recipe-sel", rec_opts, "", {title: "Browse Physical Models & Neural9 Presets"}, {do: "snd_n9_recipe", track: ti}),
       {
         t: "button",

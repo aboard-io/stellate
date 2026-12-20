@@ -126,7 +126,7 @@ def _snd_source_block(tr, ti, t_sd, col, ctx)
       pr_sel,
       ui_el("div", "sig-src-row", [
         ui_btn_a(vox_cls, "Voice", {title: "Load VOX-ML singing voice with lyrics"}, {do: "vox_enable_track", track: ti}),
-        ui_btn_a(uml_cls, "Neural9", {title: "Load Neural9 CoProcessor (9 unified synthesis cores + 128-GM ROM morph)"}, {do: "snd_load_universal_ml", track: ti})
+        ui_btn_a(uml_cls, "Neural9", {title: "Load Neural9 CoProcessor (12 synthesis cores + 128-GM ROM morph)"}, {do: "snd_load_universal_ml", track: ti})
       ])
     ])
   ])
@@ -276,7 +276,7 @@ def _snd_isl_mod(lbl, lo, hi, step_sz, val, fmt_v, ti, pad_idx, path, lbl_u, mke
     opts.mod_lfo = mi.lbl
     opts.mod_lfo_idx = mi.lfo_idx
     opts.mod_amt = mi.amt
-    opts.tip = lbl_u + ": " + str(fmt_v) + " — drag to adjust · drag L1–L3 here to modulate"
+    opts.tip = lbl_u + ": " + str(fmt_v) + " — drag to adjust · drag L1–L4 here to modulate"
   end
   return ui_infoslider(lbl, lo, hi, step_sz, val, fmt_v, act, opts)
 end
@@ -515,7 +515,7 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, tr_mode, tr_width, lfo_sel, col, ct
   if type(patch.lfo) == "list"
     lfos = patch.lfo
   end
-  let l_idx = clamp(_snd_num(lfo_sel, 0), 0, 2)
+  let l_idx = clamp(_snd_num(lfo_sel, 0), 0, 3)
   let l0 = none
   if l_idx < len(lfos)
     l0 = lfos[l_idx]
@@ -545,7 +545,7 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, tr_mode, tr_width, lfo_sel, col, ct
     push(div_opts, {v: di, label: dl})
   end
   let lfo_pills = []
-  for li in range(3)
+  for li in range(4)
     let pcls = "n9-lfo-drag"
     if li == l_idx
       pcls = pcls + " active"
@@ -564,7 +564,7 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, tr_mode, tr_width, lfo_sel, col, ct
   let lfo_tw_mi = ui_mod_info(patch, "TRACK WIDTH")
   let lfo_rate_ctrl = ui_infoslider("RATE", 0, 127, 1, l0_rt, str(l0_rt), {
     do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "rate", num: true, quiet: true, merge: "lfo:r:" + str(ti) + ":" + str(l_idx)
-  }, {col: col, def: 50, mod_drop: lfo_rt_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_rt_mi.has, mod_lfo: lfo_rt_mi.lbl, mod_lfo_idx: lfo_rt_mi.lfo_idx, mod_amt: lfo_rt_mi.amt, tip: "LFO Rate — drag L1–L3 here to modulate"})
+  }, {col: col, def: 50, mod_drop: lfo_rt_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_rt_mi.has, mod_lfo: lfo_rt_mi.lbl, mod_lfo_idx: lfo_rt_mi.lfo_idx, mod_amt: lfo_rt_mi.amt, tip: "LFO Rate — drag L1–L4 here to modulate"})
   if l0_div > 0
     lfo_rate_ctrl = ui_sel("sig-sel sig-param-sel sync-on", div_opts, l0_div, {title: "LFO Beat-Synced Division"}, {
       do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "div", num: true
@@ -593,8 +593,8 @@ def _snd_voice_lfo_block(patch, ti, pad_idx, tr_mode, tr_width, lfo_sel, col, ct
       lfo_rate_ctrl,
       ui_infoslider("DEPTH", 0, 100, 1, l0_dp, str(l0_dp) + "%", {
         do: "snd_lfo_field", track: ti, pad: pad_idx, idx: l_idx, field: "depth", num: true, quiet: true, unit: "%", merge: "lfo:d:" + str(ti) + ":" + str(l_idx)
-      }, {col: col, unit: "%", def: 100, mod_drop: lfo_dp_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_dp_mi.has, mod_lfo: lfo_dp_mi.lbl, mod_lfo_idx: lfo_dp_mi.lfo_idx, mod_amt: lfo_dp_mi.amt, tip: "LFO Depth — drag L1–L3 here to modulate"}),
-      ui_infoslider("WIDTH", 0, 200, 1, tw, tw_txt, {do: "mix_track_width", track: ti, quiet: true}, {col: "#55ddff", unit: "%", def: 100, mod_drop: "TRACK WIDTH", mod_track: ti, mod_pad: pad_idx, has_mod: lfo_tw_mi.has, mod_lfo: lfo_tw_mi.lbl, mod_lfo_idx: lfo_tw_mi.lfo_idx, mod_amt: lfo_tw_mi.amt, tip: "Track Stereo Width — drag L1–L3 here to modulate"}),
+      }, {col: col, unit: "%", def: 100, mod_drop: lfo_dp_dst, mod_track: ti, mod_pad: pad_idx, has_mod: lfo_dp_mi.has, mod_lfo: lfo_dp_mi.lbl, mod_lfo_idx: lfo_dp_mi.lfo_idx, mod_amt: lfo_dp_mi.amt, tip: "LFO Depth — drag L1–L4 here to modulate"}),
+      ui_infoslider("WIDTH", 0, 200, 1, tw, tw_txt, {do: "mix_track_width", track: ti, quiet: true}, {col: "#55ddff", unit: "%", def: 100, mod_drop: "TRACK WIDTH", mod_track: ti, mod_pad: pad_idx, has_mod: lfo_tw_mi.has, mod_lfo: lfo_tw_mi.lbl, mod_lfo_idx: lfo_tw_mi.lfo_idx, mod_amt: lfo_tw_mi.amt, tip: "Track Stereo Width — drag L1–L4 here to modulate"}),
       _snd_isl_mod("GLIDE", 0, 500, 5, g_v, str(g_v) + "ms", ti, pad_idx, ["glide"], "GLIDE", "vc:g:" + str(ti), "ms", col, 0, "", "GLIDE", patch),
       _snd_isl_mod("BITS", 4, 16, 1, b_v, str(b_v) + "b", ti, pad_idx, ["bits"], "BITS", "vc:b:" + str(ti), "b", "#ffbb33", 16, "", "BITS", patch),
       _snd_isl_mod("AGE", 0, 100, 1, age_v, str(age_v), ti, pad_idx, ["age"], "AGE", "vc:age:" + str(ti), "", "#cc88ff", 0, "", "AGE", patch)
@@ -639,7 +639,7 @@ def _snd_sample_pad_block(ti, pad_idx, smp_ui, col, ctx)
       ui_btn_a(rev_cls, rev_txt, {title: "Toggle Forward / Reverse Sample"}, {
         do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", 0, "rev"], value: rev_next, label: "SAMPLE REV", num: true
       }),
-      ui_btn_a("btn xs", "→ Neural9", {title: "Convert this pad to a Neural9 analog drum circuit"}, {
+      ui_btn_a("btn xs", "Analog drum", {title: "Convert this pad to a Neural9 analog drum circuit"}, {
         do: "snd_drum_pad_to_n9", track: ti, pad: pad_idx
       })
     ]),
@@ -669,7 +669,7 @@ def _snd_voice_switch_block(tr, ti)
       ui_sel("sig-sel sm", flw_opts, flw, {title: "Chord Follow"}, {do: "se_set_follow", track: ti})
     ]),
     ui_el("div", "sig-src-body", [
-      ui_btn_a("btn xs uml-btn", "← Neural9", {title: "Switch track back to Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti})
+      ui_btn_a("btn xs uml-btn", "A/B synth", {title: "Load a Neural9 A/B synth"}, {do: "snd_load_universal_ml", track: ti})
     ])
   ])
 end
@@ -728,10 +728,11 @@ def render_sound_row(song_d, tr, ti, st, ctx)
             push(chain, pb)
           end
         else
+          push(chain, _snd_ops_block(patch, ti, pad_idx, op_sel, col, ctx))
           push(chain, ui_el("div", "sig-block sig-src", [
             ui_el("div", "sig-head", [ui_txt("span", "sig-title", "NEURAL9")]),
             ui_el("div", "sig-src-body", [
-              ui_btn_a("btn xs uml-btn active", "Port to Neural9", {title: "Port this instrument to the Neural9 CoProcessor"}, {do: "snd_load_universal_ml", track: ti})
+              ui_btn_a("btn xs uml-btn active", "A/B synth", {title: "Load a Neural9 A/B synth"}, {do: "snd_load_universal_ml", track: ti})
             ])
           ]))
         end

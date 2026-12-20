@@ -9,8 +9,7 @@
 // Every expression mirrors the reference's (Simd.h), so the result is the reference's, bit for bit; s88golden
 // holds it to that. S88_SIMD 0 (no clang vector extensions) runs the reference.
 #include "Simd.h"
-#include "VoiceDsp.h"
-#include "Vintage.h"
+#include "Neural9Pcm.h"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -22,6 +21,7 @@ using namespace eng;
 // can a patch's voices run in lanes: the operator types whose samples never change their control (a sample ends,
 // a drum dies, a string is bowed with the dice, a choir sings), and a filter mode the lanes know
 bool groupable(const Patch& P) {
+    if (P.n9MatAny || P.body.on) return false; // sample feedback requires the scalar Neural9 matrix
     if (P.filter >= isd::FILTER_ACID) return false; // (ACID 24 and the library's types: the reference)
     if (P.drv.on) return false; // (section 24: a driver's voices tick on their own, and run the reference)
     if (P.chip.on) return false; // (section 63: so do a chip's)
@@ -29,10 +29,7 @@ bool groupable(const Patch& P) {
         if (o.sync || o.ring) return false; // (the chip tricks read another operator's phase sample by sample)
         if (o.liveProg >= 0) return false;  // (52, LIVE: a design run per voice, sample by sample)
         if (o.type == OP_TABLE && genOf(o.table) != GEN_NONE) return false; // (docs/CUBE.md: a generated set in motion, worked out by the reference)
-        switch (o.type) {
-        case OP_OFF: case OP_OSC: case OP_FM: case OP_TABLE: case OP_PD: case OP_SAMPLE: break;
-        default: return false;
-        }
+        if (o.out || !n9::vectorizable(n9::program(o.type))) return false;
     }
     return true;
 }
@@ -56,9 +53,9 @@ bool Engine::laneable(const Voice& v) const {
 }
 
 #if !S88_SIMD
-float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
+float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
     float peak = 0;
-    for (int l = 0; l < nv; ++l) peak = std::max(peak, renderVoice(*vs[l], i0, i1));
+    for (int l = 0; l < nv; ++l) peak = std::max(peak, engine.renderVoice(*vs[l], i0, i1));
     return peak;
 }
 #else
@@ -155,44 +152,31 @@ inline f4 clamp4(f4 v, float a, float b) { return sel(v < a, f4(a), sel(v > b, f
 
 // one lane's operator sample for the types the lanes do not share: a looping SAMPLE here (the reference's, less what laneable rules out), the rest the shared opWave (VoiceDsp.h)
 static inline float laneWave(OpState& s, const Op& o, int k, int u, const VoiceBlock& b, float pm, float fbk, int j) {
-    if (o.type == OP_SAMPLE) { // (a looping sample, forwards: Engine::laneable)
-        const Sample* sm = b.smp[k];
-        const double (&srate)[4][8] = b.srate;
-        const float* d = sm->data->data();
-        const double end = std::min(s.end, double(sm->length()));
-        double p = s.sp[u];
-        const double rate = srate[k][u];
-        const bool loops = sm->loop >= 0 && o.slice == -1 && sm->loop < int(end) - 1;
-        if (p >= end) p = sm->loop + std::fmod(p - end, std::max(1.0, end - sm->loop)); // the loop is [loop, end) (Synth.cpp)
-        if (p < 0) p = 0; // FM can push the read point backwards
-        const float w = o.interp == vin::INTERP_CUBIC ? hermite(d, p, size_t(end), loops ? sm->loop : -1) : vin::read(o.interp, d, p, size_t(end), loops ? sm->loop : -1); // (INTERP, section 62)
-        s.sp[u] = p + rate * (1 + pm * 0.04);
-        return w;
-    }
+    if (b.program[k] == n9::Kernel::PCM) return n9::pcm(s, o, b, k, u, pm);
     bool wrapped = false; // (no chip tricks in the lanes: groupable)
     return opWave(s, o, o.wave, k, u, b, pm, fbk, j, wrapped); // (o.wave: no driver in the lanes)
 }
 
-float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
-    if (nv < 2) return nv == 1 ? renderVoice(*vs[0], i0, i1) : 0.f;
+float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
+    if (nv < 2) return nv == 1 ? engine.renderVoice(*vs[0], i0, i1) : 0.f;
     // every voice's control blocks, a voice at a time (the reference's order: its dice)
-    const int stride = maxBlock / CTL + 2;
+    const int stride = engine.maxBlock / CTL + 2;
     int nblk[4] = {};
     for (int l = 0; l < nv; ++l) {
         Voice& v = *vs[l];
-        if (v.graceAt > 0 && sampleClock + uint64_t(i0) >= v.graceAt) release(v, false);
+        if (v.graceAt > 0 && engine.sampleClock + uint64_t(i0) >= v.graceAt) engine.release(v, false);
         int bi = 0;
         for (int i = i0; i < i1; i += CTL, ++bi) {
-            VoiceBlock& b = *vblocks[size_t(l * stride + bi)];
+            VoiceBlock& b = *engine.vblocks[size_t(l * stride + bi)];
             b.n = std::min(CTL, i1 - i);
-            if (!voiceControl(v, i, b)) break;
+            if (!engine.voiceControl(v, i, b)) break;
         }
         nblk[l] = bi;
     }
-    const Patch& P = patchOf(*vs[0]);
+    const Patch& P = engine.patchOf(*vs[0]);
     const Algo A = algoOf(P);
-    float* outL = &trackBuf[size_t(vs[0]->t * 2 * maxBlock)];
-    float* outR = outL + maxBlock;
+    float* outL = &engine.trackBuf[size_t(vs[0]->t * 2 * engine.maxBlock)];
+    float* outR = outL + engine.maxBlock;
     float peak = 0;
     int bi = 0;
     for (int i = i0; i < i1; i += CTL, ++bi) {
@@ -202,14 +186,14 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         if (na == 0) break;
         // the lanes take a block of plain voices; the DAC's grit and a lone voice go the reference's way
         bool lanes = na >= 2;
-        const VoiceBlock& b0 = *vblocks[size_t(first * stride + bi)];
+        const VoiceBlock& b0 = *engine.vblocks[size_t(first * stride + bi)];
         for (int l = 0; l < nv && lanes; ++l) {
             if (!act[l]) continue;
-            const VoiceBlock& b = *vblocks[size_t(l * stride + bi)];
+            const VoiceBlock& b = *engine.vblocks[size_t(l * stride + bi)];
             if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID) lanes = false;
         }
         if (!lanes) {
-            for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, voiceSamples(*vs[l], *vblocks[size_t(l * stride + bi)], i));
+            for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, render(*vs[l], *engine.vblocks[size_t(l * stride + bi)], i));
             continue;
         }
         Voice* V[4];
@@ -217,14 +201,14 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         for (int l = 0; l < 4; ++l) {
             const int src = l < nv && act[l] ? l : first;
             V[l] = vs[src];
-            B[l] = vblocks[size_t(src * stride + bi)].get();
+            B[l] = engine.vblocks[size_t(src * stride + bi)].get();
         }
         const int n = b0.n, filt = b0.filt;
         i4 live = { act[0] ? -1 : 0, act[1] && nv > 1 ? -1 : 0, act[2] && nv > 2 ? -1 : 0, act[3] && nv > 3 ? -1 : 0 };
         // the filter and the crush's coefficients for the block, as the reference sets them
         for (int l = 0; l < 4; ++l) {
             if (!live[l]) continue;
-            if (filt) V[l]->flt.set(filt, B[l]->fc, B[l]->rr, sr, B[l]->grit, B[l]->ramp);
+            if (filt) V[l]->flt.set(filt, B[l]->fc, B[l]->rr, engine.sr, B[l]->grit, B[l]->ramp);
         }
         // the lanes' constants and state
         f4 fm4, drive4, vlev4, opLv[4], opPan[4], fbScale[4], pwv[4], wp[4];
@@ -241,8 +225,8 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         bool opMajor = true;
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
-            if (o.type == OP_OFF) continue;
-            if (o.fb != 0 && o.type != OP_FM) opMajor = false;
+            if (b0.program[k] == n9::Kernel::Silent) continue;
+            if (o.fb != 0 && b0.program[k] != n9::Kernel::FM) opMajor = false;
             for (int m = 0; m < A.numMods[k]; ++m) if (A.mods[k][m] >= k) opMajor = false;
         }
         // which operators run in lanes (the rest a lane at a time), and which lanes an operator is quiet in; a table
@@ -252,10 +236,10 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         int nus[4];
         for (int k = 0; k < 4; ++k) {
             const Op& o = P.ops[size_t(k)];
-            vec[k] = (o.type == OP_OSC && o.sub <= 0 && (o.wave == W_SINE || o.wave == W_TRIANGLE || o.wave == W_SAW || o.wave == W_PULSE)) ||
-                     (o.type == OP_FM && o.fb == 0);
+            vec[k] = (b0.program[k] == n9::Kernel::Analog && o.sub <= 0 && (o.wave == W_SINE || o.wave == W_TRIANGLE || o.wave == W_SAW || o.wave == W_PULSE)) ||
+                     (b0.program[k] == n9::Kernel::FM && o.fb == 0);
             nus[k] = b0.nus[k];
-            tab[k] = opMajor && o.type == OP_TABLE && b0.tc[k].n >= 1 && b0.tc[k].n <= 8;
+            tab[k] = opMajor && b0.program[k] == n9::Kernel::Table && b0.tc[k].n >= 1 && b0.tc[k].n <= 8;
             // (still: every lane blends as many frames; moving: every lane moving, the shorter mixes padded with nothing)
             for (int l = 0; l < 4 && tab[k]; ++l)
                 if (B[l]->tmx[k].still != b0.tmx[k].still || (b0.tmx[k].still && B[l]->tc[k].n != b0.tc[k].n)) tab[k] = false;
@@ -306,7 +290,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             for (int j = 0; j < n; ++j) Lb[j] = Rb[j] = 0;
             for (int k = 0; k < 4; ++k) {
                 const Op& o = P.ops[size_t(k)];
-                if (o.type == OP_OFF || !simd::any(opLive[k])) { for (int j = 0; j < n; ++j) ob[k][j] = 0; outv[k] = 0; continue; }
+                if (b0.program[k] == n9::Kernel::Silent || !simd::any(opLive[k])) { for (int j = 0; j < n; ++j) ob[k][j] = 0; outv[k] = 0; continue; }
                 const i4 on = opLive[k];
                 const bool ring = A.ring[k];
                 f4 pmj[CTL], ringJ[CTL], mono[CTL], sumL[CTL], sumR[CTL];
@@ -358,7 +342,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 if (vec[k] || table) {
                     const m4 onw = wide(on);
                     const d4 fbv = simd::tod(fbk);
-                    const bool fmOp = o.type == OP_FM, bendable = o.type != OP_FM && simd::any(wp[k] > 0);
+                    const bool fmOp = b0.program[k] == n9::Kernel::FM, bendable = b0.program[k] != n9::Kernel::FM && simd::any(wp[k] > 0);
                     const m4 bend = wide(wp[k] > 0);
                     const d4 bb = simd::tod((128 - wp[k]) / 256);
                     const d4 pw = simd::tod(pwv[k]);
@@ -467,7 +451,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             f4 L = 0, R = 0;
             if (opMajor) { L = Lb[j]; R = Rb[j]; } else for (int k = 0; k < 4; ++k) {
                 const Op& o = P.ops[size_t(k)];
-                if (o.type == OP_OFF || !simd::any(opLive[k])) { outv[k] = 0; continue; }
+                if (b0.program[k] == n9::Kernel::Silent || !simd::any(opLive[k])) { outv[k] = 0; continue; }
                 const i4 on = opLive[k];
                 f4 pm = 0;
                 for (int m = 0; m < A.numMods[k]; ++m) pm += outv[A.mods[k][m]];
@@ -475,7 +459,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                 const bool ring = A.ring[k];
                 const f4 ringIn = pm / 2.2f;
                 if (ring) pm = 0;
-                const f4 fbk = o.fb != 0 && o.type != OP_FM ? (o1[k] + o2[k]) * 0.5f * fbScale[k] : f4(0);
+                const f4 fbk = o.fb != 0 && b0.program[k] != n9::Kernel::FM ? (o1[k] + o2[k]) * 0.5f * fbScale[k] : f4(0);
                 const int nu = nus[k];
                 f4 sumL = 0, sumR = 0, mono = 0;
                 for (int u = 0; u < nu; ++u) {
@@ -493,7 +477,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         dtp = sel(dtp > 0.5 | dtp < 1e-7, inc[k][u], dtp);
                         dtp = sel(0.25 < dtp, d4(0.25), dtp);
                         prv[k][u] = sel(onw, p, prv[k][u]);
-                        if (o.type != OP_FM) {
+                        if (b0.program[k] != n9::Kernel::FM) {
                             const m4 bend = wide(wp[k] > 0);
                             if (simd::any(bend)) {
                                 const d4 bb = simd::tod((128 - wp[k]) / 256);
@@ -501,7 +485,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                                 p = sel(bend, q, p);
                             }
                         }
-                        if (o.type == OP_FM) {
+                        if (b0.program[k] == n9::Kernel::FM) {
                             w = fsin4(p);
                             fy2[k][u] = sel(on, fy1[k][u], fy2[k][u]);
                             fy1[k][u] = sel(on, w, fy1[k][u]);
@@ -689,7 +673,7 @@ float Engine::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             }
         }
     }
-    for (int l = 0; l < nv; ++l) voiceFlush(*vs[l]);
+    for (int l = 0; l < nv; ++l) engine.voiceFlush(*vs[l]);
     return peak;
 }
 #endif

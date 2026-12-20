@@ -6,11 +6,14 @@
 // Usage:
 //   node tools/model_lab/fit_models.mjs             # dry-run report
 //   node tools/model_lab/fit_models.mjs --apply     # writes AcousticFitTables.h, MODEL_REGISTRY.json, MODELING_REPORT.md
+import {seeds} from './membrane.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { MODELS } from './catalog.mjs';
 
+const drumsOnly = process.argv.includes('--drums');
+const metal = process.argv.find(a=>a.startsWith('--metal='))?.slice(8);
 const APPLY = process.argv.includes('--apply');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const SAMPLE_RATE = 48000;
@@ -47,7 +50,7 @@ function loadRomSamples() {
       if (d < bestDist) { bestDist = d; best = s; }
     }
     const srcRate = best.rate || 32000;
-    const pitchRatio = Math.pow(2, (targetMidi - (best.root || targetMidi)) / 12);
+    const pitchRatio = targetMidi == null ? 1 : Math.pow(2, (targetMidi - (best.root || targetMidi)) / 12);
     const step = (srcRate / SAMPLE_RATE) * Math.max(0.5, Math.min(2.0, pitchRatio));
     const nOut = Math.floor(durSec * SAMPLE_RATE);
     const out = new Float32Array(nOut);
@@ -198,7 +201,7 @@ function makeInst(prog) {
 }
 
 function renderModel(wasm, mdl, vec) {
-  wasm.call('setModelFit', [mdl.id, vec]);
+  if (!wasm.call('setModelFit', [mdl.id, vec]).ok) throw Error('Fit rejected '+mdl.id);
   const op = {
     type: 'BUILT', inst: makeInst(mdl.prog), level: 100, ratio: 3, keytrack: 1, vel: 60, pw: 50, fb: 50,
     env: { a: 1, d: mdl.isDrum ? 600 : 1200, s: mdl.isDrum ? 0 : 90, r: 220 },
@@ -215,9 +218,10 @@ function renderModel(wasm, mdl, vec) {
     sections: [{ scene: 0, bars: 2, repeat: 1 }],
     tracks: [tr]
   };
-  wasm.call('setSong', [JSON.stringify(song)]);
-  wasm.call('stop', []);
-  wasm.call('play', []);
+  wasm.call('allOff');
+  if(!wasm.call('setSong', [JSON.stringify(song)]))throw Error('Song rejected');
+  for(let i=0;i<16;i++)wasm.m._s88_process(BLOCK);
+  wasm.call('noteOn', [0, mdl.isDrum ? 0 : mdl.midi, mdl.vel]);
   const nTotal = Math.floor(mdl.dur * SAMPLE_RATE);
   const out = new Float32Array(nTotal);
   let pos = 0, nans = 0;
@@ -271,22 +275,31 @@ ${rows.join('\n')}
 const rom = loadRomSamples();
 const wasm = await bootWasm();
 const results = [];
-
-console.log(`Stellate Model Lab: fitting ${MODELS.length} C++ acoustic models live in WASM...`);
+const prior = JSON.parse(fs.readFileSync(path.join(ROOT,'tools/model_lab/fitted_models.json'))).models;
+const reference = m => {
+  // Drum root is a key mapping. A drum hit must retain its recorded pitch.
+  const data = rom.extract(m.sample,m.isDrum ? null : m.midi,m.dur);
+  if (!data || !data.some(x=>Math.abs(x)>1e-5)) throw Error('Missing reference '+m.sample);
+  return data;
+};
+const proposals = metal ? seeds(metal,MODELS.filter(m=>m.family==='DRUMS'),reference) : new Map();
 for (const mdl of MODELS) {
-  const refWav = rom.extract(mdl.sample, mdl.isDrum ? 60 : mdl.midi, mdl.dur);
-  if (!refWav) {
-    console.warn(`  [SKIP] ${mdl.name}: reference sample '${mdl.sample}' not found`);
-    results.push({ ...mdl, bestVec: mdl.defaults.slice(), baseScore: 0, bestScore: 0, nans: 0 });
-    continue;
-  }
+  const current=prior.find(m=>m.id===mdl.id);
+  if(drumsOnly&&!mdl.isDrum){results.push(current);continue;}
+  const refWav=reference(mdl);
   const refF = extractFeatures(refWav);
-  let bestVec = mdl.defaults.slice();
+  let bestVec = (current?.bestVec || mdl.defaults).slice();
   const baseRender = renderModel(wasm, mdl, bestVec);
   const baseLoss = fitLoss(refF, extractFeatures(baseRender.out));
   let bestLoss = baseLoss;
   let totalNans = baseRender.nans;
 
+  for(const candidate of [mdl.defaults,...(proposals.get(mdl.id)||[])]){
+    const r=renderModel(wasm,mdl,candidate);
+    totalNans+=r.nans;
+    const loss=fitLoss(refF,extractFeatures(r.out));
+    if(!r.nans&&loss<bestLoss){bestLoss=loss;bestVec=candidate.slice();}
+  }
   // Fast multi-pass coordinate descent with adaptive step shrinking (perceptual Bark + envelope loss)
   for (const frac of [0.22, 0.10, 0.04]) {
     for (let d = 0; d < bestVec.length; d++) {
@@ -311,12 +324,13 @@ for (const mdl of MODELS) {
   let sum2 = 0;
   for (let i = 0; i < fin.out.length; i++) sum2 += fin.out[i] * fin.out[i];
   const rmsDb = 20 * Math.log10(Math.max(1e-9, Math.sqrt(sum2 / Math.max(1, fin.out.length))));
+  if (totalNans || !Number.isFinite(bestLoss) || rmsDb < -90) throw Error('Invalid render '+mdl.name);
   const baseScore = scoreFromLoss(baseLoss);
   const bestScore = scoreFromLoss(bestLoss);
   console.log(`  [${mdl.id}] ${mdl.name.padEnd(20)} ref=${mdl.sample.padEnd(14)} score: ${String(baseScore).padStart(5)} -> ${String(bestScore).padStart(5)}  RMS=${rmsDb.toFixed(1)}dB  NaN=${totalNans}`);
   results.push({
     id: mdl.id, prog: mdl.prog, name: mdl.name, family: mdl.family, sample: mdl.sample,
-    params: mdl.params, baseVec: mdl.defaults, bestVec: bestVec.map(v => Number(v.toFixed(4))),
+    params: mdl.params, baseVec: current?.bestVec || mdl.defaults, bestVec: bestVec.map(v => Number(v.toFixed(4))),
     baseScore, bestScore, delta: Number((bestScore - baseScore).toFixed(1)),
     rmsDb: Number(rmsDb.toFixed(1)), nans: totalNans
   });
@@ -332,6 +346,8 @@ if (APPLY) {
   const runEntry = {
     timestamp: new Date().toISOString(),
     modelCount: results.length,
+    refitCount: drumsOnly ? results.filter(r=>r.id<=42).length : results.length,
+    scope: drumsOnly ? "percussion" : "all", backend: metal ? "Metal seeds + WASM" : "WASM",
     avgScore,
     totalNans: results.reduce((a, r) => a + r.nans, 0),
     byFamily: Object.fromEntries([...new Set(results.map(r => r.family))].map(fam => {
@@ -347,7 +363,7 @@ if (APPLY) {
   const md = [
     '# Stellate 88 Physical Modeling Report',
     '',
-    `Updated: **${runEntry.timestamp}** · Models fitted: **${results.length}** · Avg Fit Score: **${avgScore}/100** · Total NaNs: **${runEntry.totalNans}**`,
+    `Updated: **${runEntry.timestamp}** · Models in catalog: **${results.length}** · Last run: **${runEntry.scope}** · Catalog Avg Fit Score: **${avgScore}/100** · Total NaNs: **${runEntry.totalNans}**`,
     '',
     '## Family Summary',
     '| Family | Avg Fit Score |',

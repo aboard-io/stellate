@@ -59,6 +59,7 @@ void Engine::prepare(double rate, int block) {
     for (auto& rt : trk) { rt.board.prepare(sr); rt.piano.prepare(sr); }
     sing::pulseTables(); // the singing voice's glottal tables, built here rather than on the audio thread
     maxBlock = std::max(16, block);
+    bridgeBuf.assign(size_t(numTracks * maxBlock), 0.f);
     trackBuf.assign(size_t(numTracks * 2 * maxBlock), 0.f);
     vblocks.clear(); // four voices' control blocks for a whole block, and the reference's one
     for (int k = 0; k < 4 * (maxBlock / CTL + 2) + 1; ++k) vblocks.push_back(std::make_unique<VoiceBlock>());
@@ -73,7 +74,10 @@ void Engine::prepare(double rate, int block) {
     for (int t = 0; t < numTracks; ++t) { convs[t].prepare(sr, &ladders[t], t); convMode[t] = -1; }
     remixer.prepare(sr);
     // ---- the MXA-88 desk (section 35)
+    consoleControl.resize(size_t(maxBlock));
+    consoleRamp = {};
     groupBuf.assign(size_t(numGroups * 2 * maxBlock), 0.f);
+    tapFrames = 0;
     subTapBuf.assign(size_t((numGroups + numTracks) * maxBlock), 0.f);
     for (auto& d : subFbDc) d[0] = d[1] = 0.f;
     busChBuf.assign(size_t(numTracks * 2048), 0.f);
@@ -487,15 +491,43 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     // or a pull-off: the string re-stopped, no new pluck), or a slide (the pattern's slide, or a glide: the hand moves
     // along the string). Notes on other strings ring on over each other
     int carryFrom = -1, carryOp = -1;
+    float neck = -1;
     if (tr.mode == MODE_POLY && !paraOn(tr)) {
         const int gk = soloPlucked(P);
         carryOp = gk;
         if (gk >= 0) {
             const Op& go = P.ops[size_t(gk)];
-            const guitar::Place pl = guitar::placeOf(guitar::profOf(go.wave), note, double(go.posZ) / 127);
+            const auto& profile=guitar::profOf(go.wave);
+            auto pl=guitar::placeOf(profile,note,double(go.posZ)/127);
             const TrackRt& rt0 = trk[size_t(t)];
             const uint64_t now0 = sampleClock + uint64_t(std::max(0, blockPos));
             const bool apart0 = now0 - rt0.lastStartAt > uint64_t(0.03 * sr);
+            // For a chord, find a reachable free course before damping a
+            // finger already down. Keep normal hammer-ons and slides intact.
+            if (P.player>0 && !apart0 && !slide && profile.frets>0) {
+                Grip grip;
+                for (int i=0;i<numVoices;++i) {
+                    const Voice& w=vs[i];
+                    if (!w.on || !w.held || w.snd!=pg || w.pad>=0 || w.note==note || w.ops[gk].done) continue;
+                    int string=-1,fret=0;
+                    guitar::lastPlace(w.ops[gk].pl.buf,string,fret);
+                    if (string>=0 && string<profile.strings) grip.fret[string]=fret;
+                }
+                // Prefer the dialled hand position. If the grip is impossible
+                // keep the normal voice policy and preserve the written pitch.
+                if (grip.fret[pl.string]>=0 || !grip.reaches(pl.string,pl.fret)) {
+                    const double hand=profile.frets*go.posZ/127.;
+                    double best=1e6;
+                    for (int s=0;s<profile.strings;++s) {
+                        const int fret=note-int(profile.open[s]);
+                        const double distance=std::abs(hand-fret);
+                        if (grip.fret[s]>=0 || fret<0 || fret>profile.frets || distance>=best || !grip.reaches(s,fret)) continue;
+                        best=distance;
+                        neck=float(fret)/profile.frets;
+                        pl={s,fret};
+                    }
+                }
+            }
             for (int i = 0; i < numVoices; ++i) {
                 Voice& w = vs[i];
                 if (!w.on || w.fadeStep > 0 || w.snd != pg || w.pad >= 0 || w.ops[gk].done) continue;
@@ -541,7 +573,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     const bool lineHeld = lv != nullptr && lv->on && lv->held && lv->note == int(rt.lastPitch) && othersHeld == 0; // one line, played legato
     const bool glides = P.glide > 0 || P.drv.porta > 0; // (a driver's portamento glides as a glide time does)
     const bool glide = rt.lastPitch >= 0 && apart && (P.glideMode == GM_ALWAYS ? glides : P.glideMode == GM_SLIDE ? slide : lineHeld && glides);
-    start(t, vi, note, vel, P, false, false, flags, glide ? keyPitch(t, rt.lastPitch) : -1); // (the last key, at its tuned pitch)
+    start(t, vi, note, vel, P, false, false, flags, glide ? keyPitch(t, rt.lastPitch) : -1, neck); // (the last key, at its tuned pitch)
     // a string plucked while it sounds: the pluck laid on what it, the other strings and the box were doing
     if (carryFrom >= 0 && carryOp >= 0)
         guitar::inherit(vs[vi].ops[carryOp].pl.buf, guitarWas, carryFrom != vi ? vs[carryFrom].ops[carryOp].pl.buf : nullptr);
@@ -568,6 +600,8 @@ float Engine::audibility(const Voice& v) const {
 // afresh, so a steal is a crossfade and not a click; the voice's filter starts clean (the ghost keeps the ring)
 void Engine::steal(Voice& v) {
     if (!v.on) return;
+    if (v.gesture.slot>=0)
+        trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
     v.on = false;
     if (audibility(v) < 1e-4f) return;
     Voice* gs = &ghosts[size_t(v.t * numGhosts)];
@@ -622,6 +656,8 @@ void Engine::makeRoom(int t, int need, int keep) {
         // rev B: it fades out where it is, over 4 ms (its slots leave the pool's count now)
         v.fade = 1;
         v.fadeStep = float(1 / (0.004 * sr));
+        if (v.gesture.slot>=0)
+            trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
         v.held = false;
         ++trk[size_t(v.t)].stolen;
     }
@@ -634,7 +670,7 @@ void Engine::noteOff(int t, int note, int rvel) {
     if (tr.mode == MODE_DRUMS) return;
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voices[size_t(t * numVoices + i)];
-        if (!v.on || !v.held) continue;
+        if (!v.on || !v.held || v.pedalWaiting) continue;
         if ((tr.mode != MODE_POLY || soloBlown(patchOf(v))) && v.nstack > 1) { // back to the note still held, as a mono synth does
             int w = 0;
             bool gone = false; // one key at a time: the same note struck twice in a row is two entries
@@ -643,6 +679,8 @@ void Engine::noteOff(int t, int note, int rvel) {
                 v.nstack = w;
                 if (note == v.note) {
                     v.note = v.stack[v.nstack - 1];
+                    if (v.gesture.slot>=0)
+                        v.gesture=trk[size_t(t)].performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,i,v.note,v.vel,true,v.gesture.hand>=0);
                     v.pitchTarget = keyPitch(v.t, v.note);
                     if (patchOf(v).glideMode == GM_SLIDE) v.pitch = v.pitchTarget;
                 }
@@ -659,6 +697,11 @@ void Engine::noteOff(int t, int note, int rvel) {
         // engine.js releases a MONO voice on any note-off; that cuts a held note when an earlier one ends
         if (v.note != note) continue;
         v.relVel = float(std::clamp(rvel, 0, 127)) / 127.f; // (RELEASE VEL, section 57.3)
+        if ((trk[size_t(t)].laneSustain || v.laneCaught) && tr.mode == MODE_POLY &&
+            std::any_of(patchOf(v).ops.begin(), patchOf(v).ops.end(), [](const Op& o) { return o.type == OP_PIANO; })) {
+            v.pedalWaiting = true;
+            continue;
+        }
         // a sung word on a MONO track waits up to 60 ms for the next note: one that comes is sung legato
         if (tr.mode != MODE_POLY && v.spOn && !v.spDone && !v.released) {
             v.graceAt = sampleClock + uint64_t(blockPos) + uint64_t(0.06 * sr);
@@ -739,7 +782,7 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
-    for (auto& rt : trk) { rt.board.silence(); rt.piano.silence(); }
+    for (auto& rt : trk) { rt.board.silence(); rt.piano.silence(); rt.stringBody={}; rt.performer={}; }
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
@@ -843,56 +886,72 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         for (int vi = 0; vi < numVoices; ++vi) { const Voice& v = voices[size_t(t * numVoices + vi)]; pa.held += v.on && v.held; }
         if (pa.held == 0) { pa.amp.release(); pa.men.release(); }
     }
-    const bool lanes = simdOn && tr.mode == MODE_POLY && !para;
-    Voice* group[4];
-    int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
-    for (int vi = 0; vi < numVoices; ++vi) {
-        Voice& v = voices[size_t(t * numVoices + vi)];
-        if (!v.on) continue;
-        any = true;
-        if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, i0, i1)); continue; }
-        if (lanes && groupable(tr.sound(v.snd)) && laneable(v)) {
-            if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; }
-            gsnd = v.snd;
-            group[ng++] = &v;
-            if (ng == 4) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; }
-            continue;
+    auto& plate=trk[size_t(t)].stringBody;
+    int family=0;
+    if(tr.mode!=MODE_DRUMS) {
+        const auto& patch=tr.sound(tr.soundOk(trk[size_t(t)].snd));
+        for(const auto& op:patch.ops)if(op.level>0 && (family=strings::Body::profile(patch,op)))break;
+    }
+    plate.prepare(family,sr);
+    const auto renderSpan=[&](int begin,int end) {
+        const bool lanes = simdOn && tr.mode == MODE_POLY && !para;
+        Voice* group[4];
+        int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
+        for (int vi = 0; vi < numVoices; ++vi) {
+            Voice& v = voices[size_t(t * numVoices + vi)];
+            if (!v.on) continue;
+            any = true;
+            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
+            if (lanes && groupable(tr.sound(v.snd)) && laneable(v)) {
+                if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                gsnd = v.snd;
+                group[ng++] = &v;
+                if (ng == 4) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                continue;
+            }
+            if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; } // (the voices' order)
+            const float pk = renderVoice(v, begin, end);
+            if (pk > peaks[t]) peaks[t] = pk;
         }
-        if (ng > 0) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; } // (the voices' order)
-        const float pk = renderVoice(v, i0, i1);
-        if (pk > peaks[t]) peaks[t] = pk;
-    }
-    if (ng > 0) peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1));
-    if (para) { // the keys' ghosts (a steal's 4 ms) go through it too; then the one filter and the one VCA
-        for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; renderVoice(v, i0, i1); } }
-        paraShared(t, i0, i1);
-    }
-    // the MANGLE operators' layers: their voices, four at a time when they can (a group: one layer of one sound)
-    ng = 0;
-    int glayer = -1;
-    for (int vi = numVoices; vi < 2 * numVoices; ++vi) {
-        Voice& v = voiceAt(t, vi);
-        if (!v.on) continue;
-        any = true;
-        if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, i0, i1)); continue; } // (a layer's pad: its strip too)
-        if (simdOn && groupable(patchOf(v)) && laneable(v)) {
-            if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; }
-            gsnd = v.snd;
-            glayer = v.layer;
-            group[ng++] = &v;
-            if (ng == 4) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; }
-            continue;
+        if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
+        if (para) { // the keys' ghosts (a steal's 4 ms) go through it too; then the one filter and the one VCA
+            for (int g = 0; g < numGhosts; ++g) { Voice& v = ghosts[size_t(t * numGhosts + g)]; if (v.on && v.layer < 0) { any = true; renderVoice(v, begin, end); } }
+            paraShared(t, begin, end);
         }
-        if (ng > 0) { peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1)); ng = 0; }
-        peaks[t] = std::max(peaks[t], renderVoice(v, i0, i1));
-    }
-    if (ng > 0) peaks[t] = std::max(peaks[t], renderGroup(group, ng, i0, i1));
-    for (int g = 0; g < numGhosts; ++g) {
-        Voice& v = ghosts[size_t(t * numGhosts + g)];
-        if (!v.on || (para && v.layer < 0)) continue;
-        any = true;
-        if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, i0, i1); }
-        else renderVoice(v, i0, i1);
+        // the MANGLE operators' layers: their voices, four at a time when they can (a group: one layer of one sound)
+        ng = 0;
+        int glayer = -1;
+        for (int vi = numVoices; vi < 2 * numVoices; ++vi) {
+            Voice& v = voiceAt(t, vi);
+            if (!v.on) continue;
+            any = true;
+            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; } // (a layer's pad: its strip too)
+            if (simdOn && groupable(patchOf(v)) && laneable(v)) {
+                if (ng > 0 && (v.snd != gsnd || v.layer != glayer)) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                gsnd = v.snd;
+                glayer = v.layer;
+                group[ng++] = &v;
+                if (ng == 4) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+                continue;
+            }
+            if (ng > 0) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
+            peaks[t] = std::max(peaks[t], renderVoice(v, begin, end));
+        }
+        if (ng > 0) peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end));
+        for (int g = 0; g < numGhosts; ++g) {
+            Voice& v = ghosts[size_t(t * numGhosts + g)];
+            if (!v.on || (para && v.layer < 0)) continue;
+            any = true;
+            if (padRoute && v.pad >= 0 && v.pad < 8 && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; renderPadVoice(v, t, begin, end); }
+            else renderVoice(v, begin, end);
+        }
+    };
+    if(!family)renderSpan(i0,i1);
+    else for(int begin=i0;begin<i1;begin+=strings::Body::span) {
+        const int end=std::min(i1,begin+strings::Body::span);
+        plate.start=begin;
+        renderSpan(begin,end);
+        plate.finish(end-begin);
     }
     // a split pad's own DC blocker and converter (its individual output), as the track's below
     for (int p = 0; padSplit[t] && p < 8; ++p) {
@@ -928,10 +987,11 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
         }
         for (int k = 0; k < 88; ++k) held[k] = held[k] || rt.sostCaught[k + 21]; // (THE PEDALS: the sostenuto holds its dampers up)
         float* left = &trackBuf[size_t(t * 2 * maxBlock + i0)];
-        const float pedal = rt.sustain ? std::max(rt.pedal, 0.75f) : std::min(rt.pedal, 0.49f);
+        const float pedal = std::max(rt.lane[LD_SUSTAIN]/127.f, rt.sustain ? std::max(rt.pedal, 0.75f) : std::min(rt.pedal, 0.49f));
         rt.piano.setProfile(piano::profileOfModel(pianoOp->wave)); // (PROFILES, docs/PIANO.md 9.14: the track's grand)
         any |= rt.piano.process(left, left + maxBlock, i1 - i0, any, pedal, held, voiced, [&](int k) { return keyPitch(t, k); },
-            instrument.sympathy / 100, std::clamp(pianoOp->sub / 100, 0.f, 1.f));
+            instrument.sympathy / 100, std::clamp(pianoOp->sub / 100, 0.f, 1.f),
+            instrument.micPair ? &instrument : nullptr, bridgeBuf.data()+t*maxBlock+i0);
         rt.board.silence();
     } else if (tr.mode != MODE_DRUMS && (instrument.board > 0 || instrument.sympathy > 0)) {
         bool open[88] = {};
@@ -1061,12 +1121,36 @@ void Engine::voiceStatus(int t, float decay) {
         }
     }
     // the TABLE operator's place: on the most recent voice, else where the patch puts it
+    auto& display=st.performance[t];
+    display.count=0;
     st.tableOn[t] = false;
     if (cur == nullptr || t >= cur->song.nTracks) return;
     int vi = -1;
     uint64_t best = 0;
     for (int i = 0; i < numVoices; ++i) { const Voice& v = voices[size_t(t * numVoices + i)]; if (v.age > best) { best = v.age; vi = i; } }
     const Patch& P = vi >= 0 ? patchOf(voices[size_t(t * numVoices + vi)]) : cur->song.tracks[size_t(t)].sound(trk[size_t(t)].snd);
+    if(P.player>0){
+        const Performer& player=trk[size_t(t)].performer;
+        const float dt=player.seconds(sampleClock,sr);
+        display.air=1-player.air(dt);
+        display.pressure=1-player.chest(dt);
+        const int guitarOp=soloPlucked(P);
+        uint64_t newest=0;
+        for(int i=0;i<numVoices;++i){
+            const Voice& v=voices[size_t(t*numVoices+i)];
+            const auto& g=v.gesture;
+            if(!v.on || !v.held || v.fadeStep>0 || g.slot<0 || v.snd!=player.sound) continue;
+            int course=-1,fret=-1;
+            if(guitarOp>=0 && !v.ops[guitarOp].done)
+                guitar::lastPlace(v.ops[guitarOp].pl.buf,course,fret);
+            display.contacts[display.count++]={int8_t(g.hand),int8_t(player.down[i].finger),int8_t(course),int8_t(fret),uint8_t(v.note)};
+            if(v.age>=newest){
+                newest=v.age;
+                display.bow=g.bowPosition(sampleClock>g.start?float((sampleClock-g.start)/sr):0.f);
+                display.phrase=g.phrase;
+            }
+        }
+    }
     // the play positions: the four most recent sounding voices
     {
         int order[numVoices], n = 0;
@@ -1122,6 +1206,7 @@ void Engine::voiceStatus(int t, float decay) {
         const float add = voices[size_t(t * numVoices + vi)].lfoPosAdd[k];
         st.lfoPos[t][k][0] = clampf((L.shape == LFO_CUBE ? L.pos : float(place) * 127.f / 8.f) + add, 0, 127);
         st.lfoPos[t][k][1] = L.shape == LFO_CUBE ? L.posY : 0.f;
+        st.lfoPos[t][k][2] = L.shape == LFO_CUBE ? L.posZ : 0.f;
     }
     for (int k = 0; k < numOps && k < 4; ++k) { // (every cube operator's place, for SOUND's cards)
         st.cubeOn[t][k] = vi >= 0 && P.ops[size_t(k)].type == OP_TABLE;
@@ -1138,6 +1223,7 @@ void Engine::voiceStatus(int t, float decay) {
 }
 
 void Engine::releaseTrack(int t, bool hard) {
+    if (hard) trk[size_t(t)].performer={};
     for (int vi = 0; vi < 2 * numVoices; ++vi) { // (and its layers')
         Voice& v = voiceAt(t, vi);
         if (!v.on) continue;

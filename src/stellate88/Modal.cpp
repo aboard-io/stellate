@@ -63,7 +63,7 @@ void startTube(Mem m, const Ctl& c) { strike(m, c, 4); }
 
 float tick(Mem m, float pm) {
     Bank& b = state<Bank>(m);
-    float x = pm * 0.05f;
+    float x = pm * 0.05f + m.reaction * 0.001f;
     if (b.left > 0) { // a raised cosine, its area one whatever its length
         const float t = float(b.len - b.left) / float(b.len);
         x += b.amp * 2 * t * (1 - t) * 3 / float(b.len) * 8;

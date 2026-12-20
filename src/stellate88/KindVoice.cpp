@@ -37,10 +37,158 @@ kind::Lfo* Engine::kindLfo(const OpState& s, const Op& o, const Voice& v) {
     return k >= 0 && k < numOps ? &trk[size_t(v.t)].fmLfo[k] : nullptr;
 }
 
+// Transfer differences from the unedited A profile, preserving its tuning,
+// player and native defaults. Per-note gestures are applied afterwards.
+static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
+    using namespace material;
+    if(!p.anchored)return;
+    c.material=&p;
+    auto move=[](float& v,float d){v=kind::clip(v+d,0,1);};
+    if(o.type==OP_PIANO || o.type==OP_GUITAR){
+        move(c.pos,p.delta(Hardness));
+        move(c.posY,.67f*p.delta(Position));
+        move(c.posZ,.72f*p.delta(Stiffness));
+        move(c.vel,.4f*p.delta(Force));
+    }else if(o.type==OP_WIND || o.type==OP_BRASS){
+        move(c.pos,.38f*p.delta(Force));
+        move(c.posY,.23f*p.delta(Stiffness));
+        move(c.posZ,.45f*p.delta(Shape));
+    }else if(o.type==OP_PHYS || o.type==OP_BUILT){
+        move(c.pos,.7f*p.delta(Force));
+        move(c.posY,.65f*p.delta(Position));
+        move(c.posZ,.4f*p.delta(Hardness));
+    }
+}
+// A voice owns the onset. Only shared reservoirs read current track state.
+// Apply before articulate() so a drawn lane always owns its physical dimension.
+static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g,
+                    const Patch& patch,const float* lanes) {
+    if (o.type==OP_BUILT) c.lanes=lanes;
+    if (patch.player<=0 || g.slot<0 || c.drum) return;
+    const float amount=patch.player*.01f;
+    c.handling=amount*patch.handling*.02f;
+    const float time=c.now>g.start ? float((c.now-g.start)/c.sr) : 0;
+    c.player=amount;
+    c.previous=g.previous;
+    c.connection=amount*g.connection;
+    const float dt=p.seconds(c.now,c.sr);
+    const float movement=g.previous<0 ? 0.f : kind::clip(std::abs(c.note-g.previous)/9.f,0,1);
+    c.shift=movement*c.connection;
+    const float touch=amount*(g.touch+.65f*g.phrase);
+    const float attack=amount*(1-.8f*g.connection)*(1-.25f*g.phrase);
+    const auto fittedOnset=[&](int model){
+        return attack*(onsetProfile(model,c.vel,time)-1);
+    };
+    if (o.type==OP_PIANO) {
+        const float high=kind::clip((c.note-60)/24.f,0,1);
+        c.pos=kind::clip(c.pos+.035f*touch-.105f*amount*high+.066f*c.handling*high*(.4f+.6f*c.vel),0,1);
+        c.posY=kind::clip(c.posY+.018f*touch,0,1);
+        const float leverage=(g.finger<0?0.f:.016f*(2-g.finger))-.038f*g.reach;
+        c.vel=kind::clip(c.vel*(1+amount*leverage+.042f*touch-.054f*c.connection*(1-movement)),0,1);
+    } else if (o.type==OP_GUITAR) {
+        if (g.neck>=0) c.posZ=g.neck;
+        c.pos=kind::clip(c.pos+.045f*fittedOnset(9)+.048f*touch-.032f*c.connection,0,1);
+        c.posY=kind::clip(c.posY+.044f*touch+.041f*amount,0,1);
+    } else if (o.type==OP_PHYS && o.wave>=9 && o.wave<=12) {
+        c.posY=kind::clip(c.posY+.026f*touch,0,1);
+        c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(o.wave-9)+.035f*touch-.075f*c.shift),0,1);
+    }
+    if (o.type==OP_PHYS && lanes[LD_BOW_SPEED]<0) {
+        // Reverse over the last fraction of each stroke. A slur consumes
+        // the remaining bow instead of re-starting from the frog.
+        const float path=g.bowPath(time);
+        const int pass=int(path);
+        const float edge=std::min(path-pass,1-(path-pass));
+        c.bowMotion=g.stroke*(pass%2 ? -1.f:1.f)*
+            (1-amount*(1-kind::clip(edge*45,0,1)));
+    }
+    if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
+        const float onset=std::max(0.f,1-time*22);
+        const float air=p.air(dt);
+        // Paired reeds are especially sensitive to the pressure ramp at
+        // register breaks. Let the fitted attack establish the bore first.
+        const bool paired=o.type==OP_WIND && o.wave>=4;
+        const float fatigue=std::max(0.f,air-.12f);
+        const float low=kind::clip((air-.78f)/.22f,0,1);
+        c.air=1-amount*kind::clip(.14f*fatigue*fatigue+.90f*low*low
+            +(paired?0.f:.035f*onset*(1-g.connection)),0,1);
+        if(!paired)c.air*=1+.024f*amount*g.phrase;
+        c.supply=1-amount*p.chest(dt);
+        c.attackTime=time;
+        c.attackDepth=attack;
+        if(o.type==OP_WIND || o.type==OP_BRASS){
+            // Keep the fitted paired reed attack intact through register lock.
+            const float depth=paired?.035f*kind::clip((time-.12f)*8,0,1):.042f;
+            c.air*=1+depth*fittedOnset(o.type==OP_BRASS?6:paired?5:4);
+        }
+        if(o.type==OP_PHYS && o.wave==material::ModelIndex){
+            c.air*=1+.08f*fittedOnset(7);
+            if(lanes[LD_BOW_SPEED]<0)c.bowMotion*=1+.18f*fittedOnset(2);
+            c.vel=kind::clip(c.vel*(1+.045f*touch),0,1);
+        }
+        if (o.type==OP_WIND || o.type==OP_BRASS) {
+            c.pos*=c.air;
+            if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
+            if (!paired || g.connection>0)
+                c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch),0,1);
+        } else if (o.type==OP_PHYS && o.wave>=13 && o.wave<=15) c.pos*=o.wave==14?c.air:c.supply;
+    }
+}
+static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
+    if (o.type == OP_PIANO || o.type == OP_GUITAR || (o.type==OP_PHYS && o.wave>=9 && o.wave<=12))
+        c.lanes=lanes;
+    if (o.type == OP_PIANO || o.type == OP_GUITAR) {
+        if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
+        if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
+        if (lanes[LD_VIBRATO]>0 && c.n)
+            c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
+    }
+    if (o.type == OP_PIANO) c.soft = std::max(c.soft, lanes[LD_SOFT]/127.f);
+    if (o.type == OP_PHYS && o.wave >= 9 && o.wave <= 23) {
+        const auto read = [&](int dst, float fallback) {
+            return lanes[dst] >= 0 ? lanes[dst]/127.f : fallback;
+        };
+        c.damping = read(LD_DAMPING, kind::clip(o.damp/100,0,1));
+        if (o.wave <= 12) {
+            c.pos = read(LD_BOW_FORCE,c.pos);
+            c.posY = read(LD_CONTACT,c.posY);
+            c.posZ = read(LD_BOW_SPEED,c.posZ);
+            if (lanes[LD_VIBRATO]>0)
+                c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
+        } else if (o.wave <= 15) {
+            c.pos = read(LD_BREATH,c.pos);
+            c.posY = read(LD_GAP,c.posY);
+            c.posZ = read(LD_BANK,c.posZ);
+        } else {
+            c.pos = read(LD_STRIKE,c.pos);
+            c.posY = read(LD_CONTACT,c.posY);
+            c.posZ = read(LD_PRESS,c.posZ);
+            c.motion = read(o.wave<22 ? LD_ROLL : LD_SHAKE,-1);
+        }
+        return;
+    }
+    if (o.type != OP_WIND && o.type != OP_BRASS) return;
+    if (lanes[LD_BREATH] >= 0) c.pos = lanes[LD_BREATH]/127.f;
+    if (lanes[LD_LIP] >= 0) c.posY = lanes[LD_LIP]/127.f;
+    if (lanes[LD_TONGUE]>=0) c.tongue = lanes[LD_TONGUE]/127.f;
+    c.growl = lanes[LD_GROWL]/127.f;
+    c.flutter = lanes[LD_FLUTTER]/127.f;
+    c.brassMute = lanes[LD_MUTE_BRASS]/127.f;
+    // The key determines the partial. Only the moving slide changes the bore.
+    if (o.type == OP_BRASS && o.wave == 2 && lanes[LD_SLIDE] >= 0 && c.n)
+        c.hz *= s88m::exp2((lanes[LD_SLIDE]-64.0)/128.0);
+    if (lanes[LD_VIBRATO] > 0)
+        c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*double(c.now)/c.sr)),0,1);
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
     c.now = now;
+    if (o.type==OP_PHYS && o.wave==material::ModelIndex) {
+        c.material=&patchOf(v).body;
+        if (v.t>=0 && v.t<numTracks) c.lanes=trk[size_t(v.t)].lane;
+    }
     lend(c, o, cur->bank, note);
     c.hz = o.fixed ? double(o.hz) : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
@@ -53,6 +201,12 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
+    if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
+    if (v.t >= 0 && v.t < numTracks) {
+        const auto& rt=trk[size_t(v.t)];
+        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        articulate(c,o,rt.lane);
+    }
     spread(c, o, unisonOf(o), 0);
     kind::noteOn(s.kind, s.pl.buf, c);
 }
@@ -61,6 +215,10 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
     c.now = now;
+    if (o.type==OP_PHYS && o.wave==material::ModelIndex) {
+        c.material=&patchOf(v).body;
+        if (v.t>=0 && v.t<numTracks) c.lanes=trk[size_t(v.t)].lane;
+    }
     lend(c, o, cur->bank, v.note);
     c.hz = hz;
     c.sr = sr;
@@ -75,6 +233,12 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.env = s.env;
     c.held = s.st == 1 || s.st == 2;
     c.drum = (v.pad >= 0);
+    if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
+    if (v.t >= 0 && v.t < numTracks) {
+        const auto& rt=trk[size_t(v.t)];
+        perform(c,o,rt.performer,v.gesture,patchOf(v),rt.lane);
+        articulate(c,o,rt.lane);
+    }
     spread(c, o, nu, det);
     kind::control(s.kind, s.pl.buf, c);
 }

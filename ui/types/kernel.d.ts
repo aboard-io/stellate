@@ -55,7 +55,7 @@ interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?:
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
-  gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
+  consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; [k: string]: unknown;
 }
 /** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */

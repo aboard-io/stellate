@@ -93,6 +93,11 @@ const ui = {
   hub_doc_text: '',
   hub_genre_name: '',
   hub_genre_bpm: 124,
+  hub_genre_base: '',
+  hub_genre_keys: 45,
+  hub_genre_drums: 65,
+  hub_genre_transitions: 50,
+  hub_genre_cast: 'genre',
   hub_genre_scale: 'MINOR',
   hub_genre_fam: 'ELECTRONIC',
   perf_open: false,
@@ -189,18 +194,21 @@ function ensureUnifiedLibIndex() {
     .catch(() => { unifiedLibRuntime.loading = false; });
 }
 
+let energyDraft=null;
+let editingGenreId=null;
 function loadCustomGenres() {
   try {
     const raw = localStorage.getItem('s88_custom_genres');
     const arr = raw ? JSON.parse(raw) : [];
-    return Array.isArray(arr) ? arr : [];
+    return Array.isArray(arr) ? arr.filter(g=>g?.name).map((g,i)=>({...g,id:g.id||'legacy-'+i+'-'+g.name})) : [];
   } catch (e) {
     return [];
   }
 }
 
 function saveCustomGenres(list) {
-  try { localStorage.setItem('s88_custom_genres', JSON.stringify(list || [])); } catch (e) {}
+  try { localStorage.setItem('s88_custom_genres', JSON.stringify(list)); return true; }
+  catch { showS88Toast('Could not save the genre. Check browser storage.'); return false; }
 }
 
 // ============================================================================
@@ -1000,6 +1008,10 @@ function clearLoop() {
   scheduleRender();
 }
 
+function projectBars(s) {
+  return Math.max(1,s.sections.reduce((sum,sec)=>sum+(sec.bars||4)*(sec.repeat||1),0));
+}
+
 function totalSongBars(s) {
   return Math.max(8, (s && s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0));
 }
@@ -1046,6 +1058,7 @@ function findEngineParamIdx(track, paramId) {
     if (want === 'send0' && at[0] === 'sends' && at[1] === 0) return i;
     if (want === 'send1' && at[0] === 'sends' && at[1] === 1) return i;
     if (want === 'send2' && at[0] === 'sends' && at[1] === 2) return i;
+    if (p.id === 't'+(track+1)+'_'+paramId) return i;
     if (last === want || p.id === want) return i;
   }
   return -1;
@@ -1177,86 +1190,6 @@ function toggleChordLoop(progIdx) {
 }
 
 // ======================================================================= PRESETS & BAND LOADING
-function neural9SpecForTrack(tr, ti) {
-  const nameRaw = [
-    tr && tr.name,
-    tr && tr.patch && tr.patch.name,
-    tr && tr.role,
-  ].filter(Boolean).join(' ').toUpperCase();
-  const isMono = !!(tr && tr.mode === 1);
-  const mk = (ca, cb, pa, pb, morph, matter, drive, uni, strike, bright, space) => ({
-    ca, cb, pa, pb, morph, matter, drive, uni, strike, bright, space,
-  });
-
-  // Match vocal/choir BEFORE bass/strings/pad so e.g. "BASS SINGERS" or "CHOIR PAD" never become VA!
-  if (/\b(CHOIR|CHORAL|VOX|VOICE|AAH|AAHS|OOH|OOHS|VOCAL|SING|SINGER|SINGERS|SOPRANO|ALTO|TENOR)\b/.test(nameRaw)) {
-    return mk(7, 7, 52, 52, 0, 44, 52, 74, 0, 58, 42);
-  }
-  if (/\b(GRAND|PIANO|PNO)\b/.test(nameRaw)) return mk(0, 0, 128, 128, 0, 64, 64, 50, 50, 50, 100);
-  if (/\b(RHODES|TINE|EP|E\.?PIANO|ELECTRIC PIANO)\b/.test(nameRaw)) return mk(0, 0, 171, 171, 0, 56, 52, 56, 52, 64, 28);
-  if (/\b(WURLI|WURLITZER)\b/.test(nameRaw)) return mk(0, 0, 172, 172, 0, 62, 68, 52, 60, 60, 26);
-  if (/\b(CLAV|CLAVINET)\b/.test(nameRaw)) return mk(0, 0, 173, 173, 0, 68, 62, 42, 78, 74, 10);
-  if (/\b(HARPSI|HARPSICHORD)\b/.test(nameRaw)) return mk(2, 5, 6, 6, 28, 102, 66, 24, 78, 72, 30);
-  if (/\b(CHURCH|PIPE|CATHEDRAL)\b/.test(nameRaw) && /\b(ORGAN|PIPE|CATHEDRAL)\b/.test(nameRaw)) return mk(0, 0, 174, 174, 0, 78, 48, 52, 56, 72, 58);
-  if (/\b(ORGAN|HAMMOND|B3|TONEWHEEL|DRAWBAR)\b/.test(nameRaw)) return mk(0, 0, 175, 175, 0, 42, 54, 60, 62, 68, 48);
-
-  if (/\b(ACOUSTIC BASS|UPRIGHT|FINGER|PICK BASS|SLAP BASS|FRETLESS)\b/.test(nameRaw)) {
-    let pa = 33;
-    if (/UPRIGHT|ACOUSTIC/.test(nameRaw)) pa = 32;
-    else if (/PICK/.test(nameRaw)) pa = 34;
-    else if (/SLAP/.test(nameRaw)) pa = 36;
-    return mk(0, 5, pa, pa === 32 ? 33 : 34, 22, 34, 48, 20, 68, 54, 24);
-  }
-  if (/\b(ACID|303)\b/.test(nameRaw)) {
-    // Pure PolyBLEP VA saw/square feeding the song's C++ FILTER_ACID squelch ladder
-    return mk(1, 1, 38, 38, 0, 18, 76, 12, 58, 72, 16);
-  }
-  if (/\b(FM BASS|SYNTH BASS|SUB|REESE|BASS|808)\b/.test(nameRaw)) {
-    return mk(1, 2, 38, 39, 30, 32, 70, 36, 64, 56, 22);
-  }
-
-  if (/\b(OVERDRIV|DIST|ELECTRIC GUITAR|E\.?GUITAR|ROCK GUITAR|SHRED|CRUNCH)\b/.test(nameRaw)) {
-    const pa = /DIST/.test(nameRaw) ? 30 : (/OVERDRIV|CRUNCH/.test(nameRaw) ? 29 : 27);
-    return mk(5, 8, pa, 81, 36, 46, 74, 38, 72, 68, 40);
-  }
-  if (/\b(NYLON|STEEL|HARP|SITAR|KOTO|BANJO|PLUCK|GUITAR|GTR|ACOUSTIC)\b/.test(nameRaw)) {
-    let pa = 24;
-    if (/STEEL/.test(nameRaw)) pa = 25;
-    else if (/HARP/.test(nameRaw)) pa = 46;
-    else if (/SITAR|KOTO|BANJO/.test(nameRaw)) pa = 104;
-    return mk(5, 0, pa, pa === 104 ? 107 : pa, 28, 40, 28, 34, 76, 64, 44);
-  }
-
-  if (/\b(VIOLIN|FIDDLE)\b/.test(nameRaw)) return mk(0, 0, 177, 177, 0, 52, 60, 48, 50, 64, 22);
-  if (/\b(CELLO|VIOLA)\b/.test(nameRaw)) return mk(0, 0, 178, 178, 0, 48, 62, 46, 44, 56, 24);
-  if (/\b(STRING|STRINGS|BOWED|ENSEMBLE)\b/.test(nameRaw)) return mk(0, 0, 179, 179, 0, 52, 54, 56, 38, 58, 62);
-  if (/\b(FLUTE)\b/.test(nameRaw)) return mk(0, 0, 180, 180, 0, 50, 56, 44, 54, 66, 30);
-  if (/\b(BRASS|HORN|TRUMPET|TROMBONE|SAX|REED|PIPE|OBOE|CLARINET|TUBA)\b/.test(nameRaw)) {
-    let pa = 60;
-    if (/TRUMPET/.test(nameRaw)) pa = 56;
-    else if (/BRASS|TROMBONE/.test(nameRaw)) pa = 61;
-    else if (/SAX|REED|OBOE|CLARINET/.test(nameRaw)) pa = 65;
-    else if (/FLUTE|PIPE/.test(nameRaw)) pa = 73;
-    return mk(0, 2, pa, pa === 73 ? 75 : 62, 28, 26, 72, 48, 46, 64, 42);
-  }
-  if (/\b(MARIMBA|XYLO)\b/.test(nameRaw)) return mk(0, 0, 181, 181, 0, 48, 40, 52, 64, 58, 22);
-  if (/\b(VIBE|VIBRAPHONE)\b/.test(nameRaw)) return mk(0, 0, 182, 182, 0, 46, 36, 68, 52, 64, 48);
-  if (/\b(BELL|CELESTA|KALIMBA|GONG|METAL|CHIME|GLOCK)\b/.test(nameRaw)) {
-    let pa = 14;
-    if (/VIBE|VIBRAPHONE/.test(nameRaw)) pa = 11;
-    else if (/MARIMBA|XYLO/.test(nameRaw)) pa = 12;
-    else if (/KALIMBA/.test(nameRaw)) pa = 108;
-    return mk(6, 2, pa, pa, 32, 52, 64, 44, 74, 68, 56);
-  }
-  if (/\b(PAD|SWELL|GLASS|TEXTURE|AMBIENT|SHIMMER|CLOUD|HALO|DRONE|ATMOS)\b/.test(nameRaw)) {
-    return mk(4, 1, 88, 98, 42, 66, 56, 78, 34, 58, 72);
-  }
-  if (/\b(LEAD|BEND|SYNTH|ARP|SQUARE|SAW|POLY)\b/.test(nameRaw)) {
-    return mk(1, 3, 80, 81, 36, 52, 70, 62, 58, 66, 44);
-  }
-  return isMono ? mk(1, 0, 38, 39, 24, 40, 64, 30, 56, 56, 26) : mk(1, 0, 90, 81, 24, 44, 58, 52, 48, 60, 42);
-}
-
 function neural9DefaultEnv(ca, cb, pa, cat, drive) {
   const cStr = String(cat || '');
   const isPad = /Pad|Granular|FX|Drone|Atmos/i.test(cStr) || ca === 4 || (pa >= 88 && pa <= 95);
@@ -1278,489 +1211,54 @@ function neural9DefaultEnv(ca, cb, pa, cat, drive) {
   return { a: 4, d: 520, s: 86, r: 300 };
 }
 
-function applyPhysModelPreset(trackIdx, phys) {
+async function applyPhysModelPreset(trackIdx, phys) {
   const s = song();
   const tr = s && s.tracks && s.tracks[trackIdx];
   if (!tr || !phys) return;
+  if (phys.kind === 'ACU') {
+    const kit = window.S88ModelKit.build(SPL.meta, SPL.neural9Instrument);
+    applyPresetToTrack(trackIdx,await kit.preset(phys.id));
+    return;
+  }
   const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: phys.name, algo: 11, filter: 0, ops: [] }));
   nextPatch.name = String(phys.name || phys.kind).slice(0, 24);
   nextPatch.algo = 11;
   nextPatch.filter = 0;
   if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{}, {}, {}, {}];
   while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-  nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
-    type: phys.kind,
-    wave: phys.wave != null ? phys.wave : 0,
-    ratio: 3,
-    fixed: 0,
-    fine: 0,
-    keytrack: 1,
-    unison: 1,
-    detune: phys.detune != null ? phys.detune : 12,
-    pan: 0,
-    level: 100,
-    vel: (phys.kind === 'PIANO' || phys.kind === 'GUITAR') ? 0 : 50,
-    pos: phys.pos != null ? phys.pos : 64,
-    posY: phys.posY != null ? phys.posY : 64,
-    posZ: phys.posZ != null ? phys.posZ : 64,
-    damp: phys.damp != null ? phys.damp : 50,
-    snap: phys.snap != null ? phys.snap : 50,
-    cons: phys.cons != null ? phys.cons : 60,
-    breath: phys.breath != null ? phys.breath : 0,
-    dens: 50,
-    sub: phys.sub_p != null ? phys.sub_p : 0,
-    env: phys.env ? clone(phys.env) : { a: 2, d: 400, s: 80, r: 300 },
-  });
+  nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], buildPhysOp0FromSpec(phys));
   for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
   Doc.dispatch([O.set(['tracks', trackIdx, 'patch'], nextPatch)], { label: 'LOAD ' + nextPatch.name });
   previewNote(trackIdx, 60, 650);
 }
 
 function buildPhysOp0FromSpec(phys) {
-  return {
-    type: phys.kind,
-    wave: phys.wave != null ? phys.wave : 0,
-    ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1,
-    detune: phys.detune != null ? phys.detune : 12,
-    pan: 0, level: 100,
-    vel: (phys.kind === 'PIANO' || phys.kind === 'GUITAR') ? 0 : 50,
-    pos: phys.pos != null ? phys.pos : 64,
-    posY: phys.posY != null ? phys.posY : 64,
-    posZ: phys.posZ != null ? phys.posZ : 64,
-    damp: phys.damp != null ? phys.damp : 50,
-    snap: phys.snap != null ? phys.snap : 50,
-    cons: phys.cons != null ? phys.cons : 60,
-    breath: phys.breath != null ? phys.breath : 0,
-    dens: 50,
-    sub: phys.sub_p != null ? phys.sub_p : 0,
-    env: phys.env ? clone(phys.env) : { a: 2, d: 400, s: 80, r: 300 },
-  };
+  return window.S88ModelKit.native(phys);
 }
 
-function matchDrumDefByName(name, pi, drumKitDefs) {
+// An explicit change from a sampled pad to a circuit. Kit slots retain
+// their own decay and space overrides. Sound parameters live in SPL.
+function matchDrumDefByName(name, pi, kit) {
   const u = String(name || '').toUpperCase();
   const is808 = u.includes('808');
-  if (/\b(KICK|BD)\b|BASS\s*DRUM/.test(u)) {
-    const p = is808 ? 147 : 148;
-    return { name: is808 ? '808 KICK' : 'KICK', ca: 0, cb: 0, pa: p, pb: p, morph: 0, matter: is808 ? 64 : 70, drive: is808 ? 56 : 74, matter_b: 50, drive_b: 50, uni: is808 ? 62 : 48, strike: is808 ? 72 : 80, bright: 50, space: 10 };
-  }
-  if (/\b(SNARE|SD)\b/.test(u)) {
-    const p = is808 ? 149 : 150;
-    return { name: is808 ? '808 SNARE' : 'SNARE', ca: 0, cb: 0, pa: p, pb: p, morph: 0, matter: is808 ? 64 : 68, drive: is808 ? 72 : 78, matter_b: 50, drive_b: 50, uni: is808 ? 44 : 42, strike: is808 ? 74 : 82, bright: 50, space: is808 ? 16 : 18 };
-  }
-  if (/\b(CLAP|CP)\b/.test(u)) {
-    return { name: 'CLAP', ca: 0, cb: 0, pa: 154, pb: 154, morph: 0, matter: 66, drive: 70, matter_b: 50, drive_b: 50, uni: 44, strike: 76, bright: 50, space: 22 };
-  }
-  if (/\b(OPEN|OH)\b/.test(u)) {
-    return { name: 'OPEN HAT', ca: 0, cb: 0, pa: 156, pb: 156, morph: 0, matter: 68, drive: 64, matter_b: 50, drive_b: 50, uni: 58, strike: 72, bright: 50, space: 20 };
-  }
-  if (/\b(HAT|CH|HH|SHAKER|MARACA)\b/.test(u)) {
-    return { name: 'HAT', ca: 0, cb: 0, pa: 155, pb: 155, morph: 0, matter: 68, drive: 68, matter_b: 50, drive_b: 50, uni: 22, strike: 70, bright: 50, space: 12 };
-  }
-  if (/TOM/.test(u)) {
-    return { name: 'TOM', ca: 0, cb: 0, pa: 151, pb: 151, morph: 0, matter: 62, drive: 48, matter_b: 50, drive_b: 50, uni: 30, strike: 68, bright: 50, space: 14 };
-  }
-  if (/\b(CONGA|BONGO)\b/.test(u)) {
-    return { name: 'CONGA', ca: 0, cb: 0, pa: 152, pb: 152, morph: 0, matter: 72, drive: 44, matter_b: 50, drive_b: 50, uni: 46, strike: 66, bright: 50, space: 16 };
-  }
-  if (/\b(RIM|RS|SIDESTICK|STICK|WOOD|CLAVE)\b/.test(u)) {
-    return { name: 'RIM', ca: 0, cb: 0, pa: 153, pb: 153, morph: 0, matter: 64, drive: 74, matter_b: 50, drive_b: 50, uni: 26, strike: 76, bright: 50, space: 10 };
-  }
-  if (/COWBELL|\b(CB|BELL)\b/.test(u)) {
-    return { name: 'COWBELL', ca: 0, cb: 0, pa: 158, pb: 158, morph: 0, matter: 64, drive: 64, matter_b: 50, drive_b: 50, uni: 38, strike: 74, bright: 50, space: 12 };
-  }
-  if (/\b(CYMBAL|CRASH|RIDE|GONG)\b/.test(u)) {
-    return { name: 'CYMBAL', ca: 0, cb: 0, pa: 157, pb: 157, morph: 0, matter: 66, drive: 62, matter_b: 50, drive_b: 50, uni: 58, strike: 74, bright: 50, space: 20 };
-  }
-  return drumKitDefs[pi] || { name: 'PAD ' + (pi + 1), ca: 0, cb: 0, pa: 147, pb: 147, morph: 0, matter: 64, drive: 64, matter_b: 50, drive_b: 50, uni: 50, strike: 72, bright: 50, space: 14 };
+  const choices = [
+    [/\b(KICK|BD)\b|BASS\s*DRUM/, is808 ? 147 : 148],
+    [/\b(SNARE|SD)\b/, is808 ? 149 : 150],
+    [/\b(CLAP|CP)\b/, 154], [/\b(OPEN|OH)\b/, 156],
+    [/\b(HAT|CH|HH|SHAKER|MARACA)\b/, 155], [/TOM/, 151],
+    [/\b(CONGA|BONGO)\b/, 152], [/\b(RIM|RS|SIDESTICK|STICK|WOOD|CLAVE)\b/, 153],
+    [/COWBELL|\b(CB|BELL)\b/, 158], [/\b(CYMBAL|CRASH|RIDE|GONG)\b/, 157],
+  ];
+  const match = choices.find(([pattern]) => pattern.test(u));
+  if (!match) return kit[pi];
+  const prog = match[1];
+  return kit.find(d => d.pa === prog) ||
+    SPL.meta.n9Recipes.find(r => r.ca === 0 && r.cb === 0 && r.pa === prog && r.pb === prog);
 }
 
-async function portSongToNeural9(songObj) {
-  if (!songObj || !Array.isArray(songObj.tracks)) return songObj;
-  const physList = SPL.meta.physPresets || [];
-  const drumKitDefs = SPL.meta.n9DrumKit || [];
-  const physIdxOf = (kind, wave) => {
-    const i = physList.findIndex(p => p && p.kind === kind && Number(p.wave) === Number(wave || 0));
-    return i >= 0 ? i : -1;
-  };
-  const cleanLegacyPortedMods = (patch, isPhys) => {
-    if (!patch || !Array.isArray(patch.mod)) return false;
-    let touched = false;
-    const next = [];
-    for (const r of patch.mod) {
-      if (!r) continue;
-      // Drop legacy MENV -> PITCH fine-offset hacks (e.g. ALTO/TENOR SAX PLAYED had fine:-60 + menv->PITCH +2.5)
-      if (r.src === 1 && (r.dst === 'PITCH' || r.dst === 1)) {
-        touched = true;
-        continue;
-      }
-      if (isPhys && typeof r.dst === 'string' && /^OP [B-D]\b/.test(r.dst)) {
-        touched = true;
-        continue;
-      }
-      if (isPhys && [2, 3, 12, 13].includes(r.src) && (r.dst === 'PITCH' || r.dst === 1) && Math.abs(Number(r.amt) || 0) > 0.45) {
-        next.push(Object.assign({}, r, { amt: clamp(Number(r.amt) || 0, -0.45, 0.45) }));
-        touched = true;
-        continue;
-      }
-      next.push(r);
-    }
-    if (touched) patch.mod = next;
-    return touched;
-  };
-  let changed = false;
-  for (let ti = 0; ti < songObj.tracks.length; ++ti) {
-    const tr = songObj.tracks[ti];
-    if (!tr) continue;
-    // Port DRUMS tracks (tr.mode === 3) into 8 independent Neural9 pad instances!
-    if (tr.mode === 3) {
-      if (!Array.isArray(tr.kit)) tr.kit = [];
-      for (let pi = 0; pi < 8; ++pi) {
-        const kp = tr.kit[pi] || (M.defaultPatch ? clone(M.defaultPatch()) : { name: 'PAD ' + (pi + 1), note: 60, algo: 11, filter: 0, ops: [] });
-        const kop0 = kp.ops && kp.ops[0];
-        const ddspPart = kop0 && kop0.type === 'BUILT' && kop0.inst && Array.isArray(kop0.inst.parts)
-          ? kop0.inst.parts.find(pt => pt && pt.kind === 'ddsp')
-          : null;
-        if (ddspPart) {
-          const dd = ddspPart.set || {};
-          const cA = Math.round(Number(dd.coreA || 0));
-          const pA = Math.round(Number(dd.program || 0));
-          const nmU = String(kp.name || '').trim().toUpperCase();
-          // Auto-repair cached sampled drum kits that were previously overwritten with simulated 808/909 circuits.
-          const isClobberedSampledName = /^(JAZZ|ROOM|BRUSH|12-BIT|STD|POWER|ORCH)\b/.test(nmU)
-            || /^(CONGA|BONGO|SHAKER|GONG|DARBUKA|CLAVES|CABASA|TAMB)$/.test(nmU);
-          if (cA === 0 && pA >= 147 && pA <= 158 && isClobberedSampledName) {
-            const smpMap = [
-              [/^JAZZ KICK/, 'JAZZ KICK'], [/^JAZZ SNARE/, 'JAZZ SNARE'], [/^JAZZ CLAP/, 'JAZZ CLAP'],
-              [/^JAZZ OPEN/, 'JAZZ OPEN HAT'], [/^JAZZ HAT/, 'JAZZ HAT'], [/^JAZZ TOM/, 'JAZZ TOM MID'],
-              [/^JAZZ RIM/, 'JAZZ RIM'], [/^JAZZ RIDE/, 'JAZZ RIDE'], [/^JAZZ CRASH/, 'JAZZ CRASH'],
-              [/^ROOM KICK/, 'ROOM KICK'], [/^ROOM SNARE/, 'ROOM SNARE'], [/^ROOM CLAP/, 'ROOM CLAP'],
-              [/^ROOM OPEN/, 'ROOM OPEN HAT'], [/^ROOM HAT/, 'ROOM HAT'], [/^ROOM TOM/, 'ROOM TOM MID'],
-              [/^ROOM RIM/, 'ROOM RIM'], [/^ROOM RIDE/, 'ROOM RIDE'], [/^ROOM CRASH/, 'ROOM CRASH'],
-              [/^BRUSH KICK/, 'BRUSH KICK'], [/^BRUSH SNARE/, 'BRUSH SNARE'], [/^BRUSH CLAP/, 'BRUSH CLAP'],
-              [/^BRUSH OPEN/, 'BRUSH OPEN HAT'], [/^BRUSH HAT/, 'BRUSH HAT'], [/^BRUSH TOM/, 'BRUSH TOM MID'],
-              [/^BRUSH RIM/, 'BRUSH RIM'], [/^BRUSH RIDE/, 'BRUSH RIDE'],
-              [/^12-BIT KICK/, 'ELEC KICK'], [/^12-BIT SNARE/, 'ROOM SNARE'], [/^12-BIT CLAP/, 'STD CLAP'],
-              [/^12-BIT OPEN/, 'STD OPEN HAT'], [/^12-BIT HAT/, 'STD HAT'], [/^12-BIT TOM/, 'ELEC TOM MID'],
-              [/^12-BIT RIM/, 'STD RIM'], [/^12-BIT COWBELL/, 'STD COWBELL'],
-              [/^STD KICK/, 'STD KICK'], [/^STD SNARE/, 'STD SNARE'], [/^STD CLAP/, 'STD CLAP'],
-              [/^STD OPEN/, 'STD OPEN HAT'], [/^STD HAT/, 'STD HAT'], [/^STD TOM/, 'STD TOM MID'],
-              [/^STD RIM/, 'STD RIM'], [/^STD RIDE/, 'STD RIDE'],
-              [/^POWER KICK/, 'POWER KICK'], [/^POWER SNARE/, 'POWER SNARE'], [/^POWER CLAP/, 'POWER CLAP'],
-              [/^POWER OPEN/, 'POWER OPEN HAT'], [/^POWER HAT/, 'POWER HAT'], [/^POWER TOM/, 'POWER TOM MID'],
-              [/^POWER RIM/, 'POWER RIM'], [/^POWER RIDE/, 'POWER RIDE'],
-              [/^ORCH KICK/, 'ORCH KICK'], [/^ORCH SNARE/, 'ORCH SNARE'],
-              [/^CONGA$/, 'CONGA'], [/^BONGO$/, 'BONGO'], [/^SHAKER$/, 'SHAKER'],
-              [/^GONG$/, 'GONG'], [/^DARBUKA$/, 'DARBUKA'], [/^CLAVES$/, 'CLAVES'],
-              [/^CABASA$/, 'CABASA'], [/^TAMB$/, 'TAMB'],
-            ];
-            let matchedSmp = null;
-            for (const [rx, target] of smpMap) {
-              if (rx.test(nmU)) { matchedSmp = target; break; }
-            }
-            if (matchedSmp) {
-              const keepLvl = (kop0.level != null && Number(kop0.level) > 0) ? clamp(Math.round(Number(kop0.level)), 10, 100) : 100;
-              kp.ops = [{
-                type: 'SAMPLE', sample: matchedSmp, level: keepLvl,
-                pan: kop0.pan || 0, coarse: 0, fine: 0, start: 0, end: 100, slice: -1, rev: 0,
-                ratio: 3, keytrack: 0, vel: 80, env: { a: 0, d: 350, s: 0, r: 80 }
-              }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }];
-              kp.algo = 11;
-              tr.kit[pi] = kp;
-              changed = true;
-              continue;
-            }
-          }
-          if (kop0.pw == null) { kop0.pw = 50; changed = true; }
-          if (kop0.fb == null) { kop0.fb = 50; changed = true; }
-          const legacyDrumEnv = !!(kop0.env && Number(kop0.env.s) >= 80 && Number(kop0.env.d) >= 1000);
-          if (legacyDrumEnv) {
-            kop0.env = { a: 1, d: 280, s: 0, r: 120 };
-            changed = true;
-            const cB = Math.round(Number(dd.coreB || 0));
-            const pB = Math.round(Number(dd.morphTarget || 0));
-            const def = matchDrumDefByName(kp.name, pi, drumKitDefs);
-            const oldBongo = (cA === 8 && cB === 6 && pA === 117 && pB === 115);
-            const oldRimGong = (cA === 0 && cB === 6 && ((pA === 153 && pB === 108) || (pA === 157 && pB === 14)));
-            const oldBlindIdx = (cA === 0 && cB === 0 && pA !== def.pa && [148, 150, 152, 155, 156].includes(pA));
-            if (oldBongo || oldRimGong || oldBlindIdx) {
-              const instObj = await SPL.neural9Instrument(def.ca, def.cb, def.pa, def.pb);
-              if (instObj) {
-                kop0.inst = instObj;
-                kop0.pw = def.matter_b != null ? def.matter_b : 50;
-                kop0.fb = def.drive_b != null ? def.drive_b : 50;
-                kop0.pos = def.morph != null ? def.morph : 0;
-                kop0.posY = def.matter != null ? def.matter : 64;
-                kop0.posZ = def.drive != null ? def.drive : 64;
-                kop0.damp = def.uni != null ? def.uni : 50;
-                kop0.snap = def.strike != null ? def.strike : 72;
-                kop0.cons = def.bright != null ? def.bright : 50;
-                kop0.breath = def.space != null ? def.space : 14;
-                changed = true;
-              }
-            }
-          }
-          continue;
-        }
-        // Preserve real SAMPLED drum pads (e.g. Madchester ROOM kit, Jazz, River, 12-Bit, Brush, World Perc)
-        // and chip drum pads (OSC / FM / TABLE) 100% untouched!
-        if (kop0 && (kop0.type === 'SAMPLE' || kop0.type === 'OSC' || kop0.type === 'FM' || kop0.type === 'TABLE')) {
-          continue;
-        }
-        // Only port legacy OP_DRUM simulated analog 808/909 pads into their matching Neural9 analog drum circuit.
-        if (!kop0 || kop0.type !== 'DRUM') {
-          continue;
-        }
-        const wave = clamp(Math.round(kop0.wave != null ? kop0.wave : 0), 0, 11);
-        const prog = 147 + wave;
-        const origPadLvl = (kop0.level != null && Number(kop0.level) > 0) ? clamp(Math.round(Number(kop0.level)), 10, 100) : 100;
-        const origPan = kop0.pan != null ? Math.round(Number(kop0.pan)) : 0;
-        const origFine = kop0.fine != null ? Math.round(Number(kop0.fine)) : 0;
-        const origTone = kop0.pos != null ? Math.round(Number(kop0.pos)) : (kop0.tone != null ? Math.round(Number(kop0.tone)) : 64);
-        const origSnap = kop0.snap != null ? Math.round(Number(kop0.snap)) : 72;
-        const origDecay = kop0.damp != null ? Math.round(Number(kop0.damp)) : (kop0.decay != null ? Math.round(Number(kop0.decay)) : 50);
-        const instObj = await SPL.neural9Instrument(0, 0, prog, prog);
-        if (!instObj) continue;
-        const def = matchDrumDefByName(kp.name, pi, drumKitDefs);
-        kp.name = kp.name || def.name;
-        kp.note = 60;
-        kp.algo = 11;
-        kp.filter = kp.filter != null ? kp.filter : 0;
-        if (!Array.isArray(kp.ops)) kp.ops = [];
-        while (kp.ops.length < 4) kp.ops.push({ type: 'OFF', level: 0 });
-        kp.ops[0] = Object.assign({}, kp.ops[0], {
-          type: 'BUILT', inst: instObj, level: origPadLvl, ratio: 3, fixed: 0, fine: origFine, keytrack: 1, unison: 1, detune: 0, pan: origPan, vel: 50,
-          pw: 50,
-          fb: 50,
-          env: { a: 1, d: 280, s: 0, r: 120 },
-          pos: 0,
-          posY: origTone,
-          posZ: def.drive != null ? def.drive : 64,
-          damp: origDecay,
-          snap: origSnap,
-          cons: 50,
-          breath: def.space != null ? def.space : 14,
-        });
-        for (let oi = 1; oi < 4; ++oi) kp.ops[oi] = Object.assign({}, kp.ops[oi], { type: 'OFF' });
-        tr.kit[pi] = kp;
-        changed = true;
-      }
-      continue;
-    }
-    const ops = tr.patch && Array.isArray(tr.patch.ops) ? tr.patch.ops : [];
-    const op0 = ops[0];
-    // Port legacy OP_VOICE singing tracks directly INTO Neural9 VOX (coreA=7, coreB=7), preserving all singer fields & lyrics!
-    const vOpIdx = ops.findIndex(op => op && op.type === 'VOICE');
-    if (vOpIdx >= 0) {
-      const vo = ops[vOpIdx];
-      const instObj = await SPL.neural9Instrument(7, 7, 52, 52);
-      if (instObj) {
-        const nextPatch = Object.assign(
-          M.defaultPatch ? clone(M.defaultPatch()) : { name: tr.name || 'N9 LYRIC VOX', algo: 11, filter: 0, ops: [] },
-          tr.patch ? clone(tr.patch) : {}
-        );
-        nextPatch.algo = 11;
-        nextPatch.filter = 0;
-        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-        nextPatch.ops[0] = Object.assign({}, clone(vo), {
-          type: 'BUILT',
-          inst: instObj,
-          level: vo.level != null ? vo.level : 100,
-          ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
-          pw: 50, fb: 50,
-          pos: 0, posY: 44, posZ: 52, damp: 50, snap: 0, cons: 58, breath: 28,
-          engine: vo.engine != null ? vo.engine : 3,
-          voiceType: vo.voiceType != null ? vo.voiceType : 2,
-          style: vo.style != null ? vo.style : 1,
-          choir: vo.choir != null ? vo.choir : 1,
-          harmony: vo.harmony != null ? vo.harmony : 0,
-          effort: vo.effort != null ? vo.effort : 60,
-          diction: vo.diction != null ? vo.diction : 72,
-          singRing: vo.singRing != null ? vo.singRing : 28,
-          growl: vo.growl != null ? vo.growl : 0,
-          legato: vo.legato != null ? vo.legato : 50,
-          vowel: vo.vowel != null ? vo.vowel : 0,
-          vibRate: vo.vibRate != null ? vo.vibRate : 5.5,
-          env: vo.env ? clone(vo.env) : { a: 8, d: 600, s: 90, r: 350 },
-        });
-        for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-        cleanLegacyPortedMods(nextPatch, false);
-        tr.patch = nextPatch;
-        changed = true;
-        continue;
-      }
-    }
-
-    // Port legacy standalone OP_PIANO / OP_GUITAR / OP_BRASS / OP_WIND tracks INTO Neural9 (prog 128..146)!
-    const isPhys = !!(op0 && (op0.type === 'PIANO' || op0.type === 'GUITAR' || op0.type === 'BRASS' || op0.type === 'WIND'));
-    const nmUpper = String((tr.name || '') + ' ' + ((tr.patch && tr.patch.name) || '')).toUpperCase();
-    let targetPhysIdx = -1;
-    if (isPhys) {
-      targetPhysIdx = physIdxOf(op0.type, op0.wave);
-    } else {
-      const hasDdspAlready = !!(op0 && op0.type === 'BUILT' && op0.inst && Array.isArray(op0.inst.parts)
-        && op0.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
-      if (!hasDdspAlready) {
-        if (/\b(GRAND|MODEL GRAND|GRAND PIANO)\b/.test(nmUpper)) targetPhysIdx = 0;
-        else if (/\b(UNA CORDA)\b/.test(nmUpper)) targetPhysIdx = 1;
-        else if (/\b(NYLON GUITAR|CLASSICAL GUITAR)\b/.test(nmUpper)) targetPhysIdx = 4;
-        else if (/\b(STEEL GUITAR|ACOUSTIC GUITAR)\b/.test(nmUpper)) targetPhysIdx = 5;
-        else if (/\b(ELECTRIC GUITAR)\b/.test(nmUpper)) targetPhysIdx = 6;
-        else if (/\b(UPRIGHT BASS|DOUBLE BASS)\b/.test(nmUpper)) targetPhysIdx = 9;
-        else if (/\b(TRUMPET)\b/.test(nmUpper)) targetPhysIdx = 10;
-        else if (/\b(FLUGELHORN)\b/.test(nmUpper)) targetPhysIdx = 11;
-        else if (/\b(TROMBONE)\b/.test(nmUpper)) targetPhysIdx = 12;
-        else if (/\b(FRENCH HORN|HORN)\b/.test(nmUpper)) targetPhysIdx = 13;
-        else if (/\b(TUBA)\b/.test(nmUpper)) targetPhysIdx = 14;
-        else if (/\b(SOPRANO SAX)\b/.test(nmUpper)) targetPhysIdx = 15;
-        else if (/\b(ALTO SAX)\b/.test(nmUpper)) targetPhysIdx = 16;
-        else if (/\b(TENOR SAX|SAXOPHONE|SAX)\b/.test(nmUpper)) targetPhysIdx = 17;
-        else if (/\b(BARITONE SAX)\b/.test(nmUpper)) targetPhysIdx = 18;
-      }
-    }
-
-    if (targetPhysIdx >= 0 && physList[targetPhysIdx]) {
-      const phys = physList[targetPhysIdx];
-      const progPhys = 128 + targetPhysIdx;
-      const instObj = await SPL.neural9Instrument(0, 0, progPhys, progPhys);
-      if (instObj) {
-        const nextPatch = Object.assign(
-          M.defaultPatch ? clone(M.defaultPatch()) : { name: phys.name, algo: 11, filter: 0, ops: [] },
-          tr.patch ? clone(tr.patch) : {}
-        );
-        nextPatch.name = String(phys.name || nextPatch.name).slice(0, 24);
-        nextPatch.algo = 11;
-        nextPatch.filter = 0;
-        if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-        while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-        const lidOpen = phys.kind === 'PIANO' ? clamp(100 - (phys.sub_p || 0), 0, 100) : clamp(phys.cons != null ? phys.cons : 50, 0, 100);
-        nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
-          type: 'BUILT',
-          inst: instObj,
-          level: 100,
-          ratio: 3,
-          fixed: 0,
-          fine: 0,
-          keytrack: 1,
-          unison: 1,
-          detune: 0,
-          pan: 0,
-          vel: 50,
-          pw: 50,
-          fb: 50,
-          env: { a: 3, d: 1200, s: 90, r: 450 },
-          pos: 0,
-          posY: phys.pos != null ? phys.pos : 64,
-          posZ: phys.posY != null ? phys.posY : 64,
-          damp: phys.damp != null ? phys.damp : 50,
-          snap: phys.snap != null ? phys.snap : 50,
-          cons: phys.posZ != null ? phys.posZ : 50,
-          breath: phys.kind === 'PIANO' ? lidOpen : clamp(phys.breath != null ? phys.breath : 0, 0, 100),
-        });
-        for (let oi = 1; oi < 4; ++oi) nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-        cleanLegacyPortedMods(nextPatch, true);
-        tr.patch = nextPatch;
-        changed = true;
-        continue;
-      }
-    }
-
-    const hasDdsp = !!(op0 && op0.type === 'BUILT' && op0.inst && Array.isArray(op0.inst.parts)
-      && op0.inst.parts.some(pt => pt && pt.kind === 'ddsp'));
-    if (hasDdsp) {
-      const ddPart = op0.inst.parts.find(pt => pt && pt.kind === 'ddsp');
-      const ddP = (ddPart && (ddPart.set || ddPart.params)) || {};
-      const ca = clamp(Math.round(ddP.coreA != null ? ddP.coreA : 0), 0, 11);
-      const cb = clamp(Math.round(ddP.coreB != null ? ddP.coreB : ca), 0, 11);
-      const pa = clamp(Math.round(ddP.program != null ? ddP.program : 0), 0, 182);
-      const shouldSustain = /\b(PAD|SWELL|ORGAN|B3|STRING|VIOLIN|CELLO|CHOIR|VOX|LEAD|BASS|GLASS|SHIMMER|HALO|DRONE|SYNTH)\b/.test(nmUpper)
-        || ca === 1 || ca === 2 || ca === 3 || ca === 4 || ca === 7 || ca === 8;
-      // Preserve ALL active Neural9 instances ops[0..3]!
-      for (let oi = 0; oi < ops.length && oi < 4; ++oi) {
-        const oiOp = ops[oi];
-        if (!oiOp || oiOp.type !== 'BUILT') continue;
-        if (oiOp.pw == null) { oiOp.pw = 50; changed = true; }
-        if (oiOp.fb == null) { oiOp.fb = 50; changed = true; }
-        if (oiOp.fixed || oiOp.unison > 1 || oiOp.detune || !oiOp.keytrack) {
-          oiOp.fixed = 0; oiOp.keytrack = 1; oiOp.unison = 1; oiOp.detune = 0;
-          changed = true;
-        }
-        if (oi === 0 && (!oiOp.env || (shouldSustain && (oiOp.env.s == null || oiOp.env.s <= 20)))) {
-          oiOp.env = neural9DefaultEnv(ca, cb, pa, nmUpper, oiOp.posZ);
-          changed = true;
-        }
-      }
-      // Auto-repair already-saved/cached songs with legacy sax MENV->PITCH +60c hack
-      if (Math.abs(op0.fine || 0) < 15 && Array.isArray(tr.patch.mod)
-        && tr.patch.mod.some(r => r && r.src === 1 && (r.dst === 'PITCH' || r.dst === 1) && Math.abs(Number(r.amt) || 0) >= 1.5)) {
-        tr.patch.mod = tr.patch.mod.filter(r => !(r && r.src === 1 && (r.dst === 'PITCH' || r.dst === 1) && Math.abs(Number(r.amt) || 0) >= 1.5));
-        changed = true;
-      }
-      // Auto-repair cached Balearic AIRY vocals with runaway legato/overshoot
-      if (ca === 7 && op0.voiceType === 3 && op0.style === 2 && (op0.legato || 0) >= 80) {
-        op0.legato = 35;
-        op0.overshoot = 12;
-        if ((op0.scoop || 0) > 8) op0.scoop = 8;
-        changed = true;
-      }
-      // Auto-repair saved/cached choir tracks mistakenly set to Virtual Analog (coreA=1) with GM Choir Aahs (prog=52)
-      if (/\b(CHOIR|CHORAL|AAH|AAHS|SINGER|SINGERS)\b/.test(nmUpper) && ca === 1 && pa >= 52 && pa <= 54) {
-        const voxInst = await SPL.neural9Instrument(7, 7, 52, 52);
-        if (voxInst) {
-          op0.inst = voxInst;
-          op0.pos = 0;
-          op0.voiceType = op0.voiceType != null ? op0.voiceType : 2;
-          op0.style = op0.style != null ? op0.style : 0;
-          op0.choir = op0.choir != null && op0.choir > 1 ? op0.choir : 4;
-          changed = true;
-        }
-      }
-      continue;
-    }
-
-    const spec = neural9SpecForTrack(tr, ti);
-    const instObj = await SPL.neural9Instrument(spec.ca, spec.cb, spec.pa, spec.pb);
-    if (!instObj) continue;
-    const nextPatch = Object.assign(
-      M.defaultPatch ? clone(M.defaultPatch()) : { name: tr.name || 'NEURAL9', algo: 11, filter: 0, ops: [] },
-      tr.patch ? clone(tr.patch) : {}
-    );
-    nextPatch.algo = 11;
-    if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
-    while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
-    nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], {
-      type: 'BUILT',
-      inst: instObj,
-      level: 100,
-      ratio: 3,
-      fixed: 0,
-      fine: 0,
-      keytrack: 1,
-      unison: 1,
-      detune: 0,
-      pan: 0,
-      vel: 50,
-      pw: 50,
-      fb: 50,
-      env: neural9DefaultEnv(spec.ca, spec.cb, spec.pa, nmUpper, spec.drive),
-      pos: spec.morph,
-      posY: spec.matter,
-      posZ: spec.drive,
-      damp: spec.uni,
-      snap: (spec.ca === 6 || (spec.ca === 5 && spec.drive < 49)) ? spec.strike : 0,
-      cons: spec.bright,
-      breath: spec.space,
-    });
-    for (let oi = 1; oi < 4; ++oi) {
-      nextPatch.ops[oi] = Object.assign({}, nextPatch.ops[oi], { type: 'OFF' });
-    }
-    cleanLegacyPortedMods(nextPatch, false);
-    tr.patch = nextPatch;
-    changed = true;
-  }
-
-  // ---- Archetype-aware upgrades: fitted acoustic drum kits, experimental 2-voice Wavecube XY morphs, and LNE Expression lanes
+// Only new band arrangements get palette and automation defaults. The engine
+// compiles every instrument directly, including mixed patches and kit pads.
+async function applyBandPalette(songObj, onlyTrack = -1) {
   const arch = genreArchetypeFor(songObj);
   const palette = (songObj.band && songObj.band.palette) || 'classic';
   const useModeledDrums = palette === 'reharm'
@@ -1769,6 +1267,7 @@ async function portSongToNeural9(songObj) {
     || ['AMBIENT_DREAM', 'EXPERIMENTAL_IDM', 'TECHNO_RAVE', 'BREAKS_DNB', 'SYNTH_POP_WAVE'].includes(arch);
 
   for (let ti = 0; ti < songObj.tracks.length; ++ti) {
+    if (onlyTrack >= 0 && ti !== onlyTrack) continue;
     const tr = songObj.tracks[ti];
     if (!tr) continue;
     const nmUpper = String((tr.name || '') + ' ' + ((tr.patch && tr.patch.name) || '')).toUpperCase();
@@ -1776,7 +1275,6 @@ async function portSongToNeural9(songObj) {
       const mKit = await buildModeledAcousticKit(arch === 'JAZZ_BOSSA' || /JAZZ|BRUSH/.test(nmUpper));
       if (mKit && mKit.length === 8) {
         tr.kit = mKit;
-        changed = true;
       }
       continue;
     }
@@ -1784,8 +1282,7 @@ async function portSongToNeural9(songObj) {
       const isVox = /\b(CHOIR|CHORAL|VOX|VOICE|VOCAL|SING|SINGER)\b/.test(nmUpper);
       const isAcousticLead = palette !== 'experimental' && /\b(PIANO|GRAND|VIOLIN|CELLO|FLUTE|SAX|TRUMPET|GUITAR)\b/.test(nmUpper);
       if (!isVox && !isAcousticLead) {
-        const applied = await applyExperimentalMorphLayer(tr, arch, palette, ti, nmUpper);
-        if (applied) changed = true;
+        await applyExperimentalMorphLayer(tr, arch, palette, ti, nmUpper);
       }
     }
   }
@@ -1795,10 +1292,8 @@ async function portSongToNeural9(songObj) {
     const seeded = seedGenreAutomationLanes(songObj, arch, palette);
     if (seeded.length) {
       songObj.automation = seeded;
-      changed = true;
     }
   }
-  return changed ? songObj : songObj;
 }
 
 function genreArchetypeFor(songObj) {
@@ -2007,12 +1502,11 @@ function seedGenreOpsLanes(songObj) {
 }
 
 function loadPresetsFor(isDrums) {
-  if (!isDrums) return; // Legacy melodic patches.json retired in favor of Neural9 CoProcessor presets
-  const key = 'kits';
-  const loadKey = 'loadingKits';
+  const key = isDrums ? 'kits' : 'patches';
+  const loadKey = isDrums ? 'loadingKits' : 'loadingPatches';
   if (presetCache[key] || presetCache[loadKey]) return;
   presetCache[loadKey] = true;
-  fetch('presets/kits.json')
+  fetch('presets/' + key + '.json')
     .then(r => r.json())
     .then(data => {
       presetCache[key] = Array.isArray(data) ? data : (data.kits || data.patches || []);
@@ -2402,7 +1896,11 @@ async function buildGuideCandidates() {
   const gName = ui.guide.genre;
   const steps = SPL.meta.steps;
   const stepId = steps[ui.guide.step].id;
-  const baseSeed = ((ui.guide.seed + ui.guide.roll * 137) % 9000) + 1;
+  if (ui.guide.seedGenre !== gName) {
+    ui.guide.seedGenre = gName;
+    ui.guide.seed = guideSeed(gName);
+  }
+  const baseSeed = ((ui.guide.seed - 1 + ui.guide.roll * 137) % 9000) + 1;
 
   const gObj = B.genre(gName);
   const allSlim = B.genres().map(x => ({ name: x.name, family: x.family || '', bpm: x.bpm || 120 }));
@@ -2435,7 +1933,7 @@ async function buildGuideCandidates() {
     if (item.kind === 'build') {
       let built;
       const gBase = B.genre(item.genre);
-      const buildOpts = { genre: item.genre, seed: item.seed, palette: item.palette || 'classic' };
+      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic' };
       if (gBase) {
         if (item.keyShift) buildOpts.key = ((gBase.key || 0) + item.keyShift + 12) % 12;
         if (item.bpmScale && item.bpmScale !== 1) buildOpts.bpm = clamp(Math.round((gBase.bpm || 120) * item.bpmScale), 48, 210);
@@ -2455,7 +1953,7 @@ async function buildGuideCandidates() {
           if (built.band) built.band.palette = 'fusion';
         } catch (e) {}
       }
-      await portSongToNeural9(built);
+      await applyBandPalette(built);
       const keyName = (H.rootNames ? H.rootNames(built) : H.ROOTS)[built.key || 0] || 'C';
       const fSec = await SPL.featuredSectionIndex(built.sections, built.scenes);
       const startBar = await SPL.sectionStartBar(built.sections, fSec);
@@ -2505,7 +2003,7 @@ async function buildGuideCandidates() {
     } else if (item.kind === 'member' && base && baseTrackIdx >= 0) {
       try {
         const memSong = B.addMember(clone(base), { role: item.role, genre: item.genre, track: baseTrackIdx, seed: item.seed });
-        await portSongToNeural9(memSong);
+        await applyBandPalette(memSong, baseTrackIdx);
         const startBar = await SPL.sectionStartBar(memSong.sections, baseFSec);
         const preview = await buildSongPreviewData(memSong, baseFSec, baseTrackIdx, true);
         cands.push({ label: item.label, sub: item.sub, badge: item.badge, song: memSong, secIdx: baseFSec, startBar, focusTrack: baseTrackIdx, preview });
@@ -2570,6 +2068,23 @@ function selectGuideCandidate(idx, shouldPlay = true) {
   scheduleRender();
 }
 
+const studioHost=window.S88Control.createHost({
+  read:()=>song(),band:M.band,
+  storage:{getItem:key=>localStorage.getItem(key),setItem:(key,v)=>localStorage.setItem(key,v)},
+  replace:(next,label)=>{
+    stopPlayback();
+    clearLoop();
+    Doc.load(next,{undoable:true,label});
+    ui.active_track=0;
+    ui.selected_sec=0;
+    ui.row_views={};
+    ui.tab='arrange';
+    scheduleRender();
+  },
+  set:(path,value,label)=>Doc.dispatch([O.set(path,value)],{label})
+});
+const {guideSeed}=studioHost;
+
 async function openGuide(initialGenre) {
   ui.cell_pop = null; ui.editor = null; ui.sound_editor = null; ui.chord_pop = null; ui.tf = null; ui.home_spl = null;
   stopChordLoop(false);
@@ -2577,7 +2092,7 @@ async function openGuide(initialGenre) {
   ui.guide = {
     loading: !bandState.ready,
     building: false,
-    genre: initialGenre || (song() && song().band && song().band.genre) || 'SYNTHWAVE',
+    genre: initialGenre || studioHost.composerGenre() || (song() && song().band && song().band.genre) || 'SYNTHWAVE',
     search: '',
     seed: Math.floor(Math.random() * 8900) + 100,
     step: 0,
@@ -2646,11 +2161,17 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
 
+async function composerSong(genre,curve,seed){
+  const built=M.band.build(null,{genre,curve,seed});
+  await applyBandPalette(built);
+  return built;
+}
+
 async function initProGenre(genreName, preserveMotifs = false) {
   if (!ui.pro || !proRuntime || !bandState.ready) return;
   const B = M.band;
-  const built = B.build(null, { genre: genreName, seed: ui.pro.seed });
-  await portSongToNeural9(built);
+  const curve=studioHost.composerCurve(genreName);
+  const built=await composerSong(genreName,curve,Array.isArray(curve)?guideSeed(genreName):ui.pro.seed);
   proRuntime.genreSong = built;
   proRuntime.roleTracks = await resolveProRoleTracks(built);
   const seqs = B.genreSequences ? (B.genreSequences(genreName, built) || []) : [];
@@ -2787,7 +2308,7 @@ async function openPro(initialGenre) {
   };
   ui.pro = {
     loading: !bandState.ready,
-    genre: initialGenre || (song() && song().band && song().band.genre) || 'SYNTHWAVE',
+    genre: initialGenre || studioHost.composerGenre() || (song() && song().band && song().band.genre) || 'SYNTHWAVE',
     search: '',
     seed: Math.floor(Math.random() * 8900) + 100,
     step: 0,
@@ -3352,7 +2873,8 @@ function buildHostContext(s) {
     host_cores: (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 1,
     sab_ready: !!(typeof window !== 'undefined' && window.crossOriginIsolated && typeof SharedArrayBuffer !== 'undefined'),
     lib_index: unifiedLibRuntime.index,
-    custom_genres: loadCustomGenres(),
+    custom_genres: ui.hub_open && ui.hub_tab==='genres'
+      ? loadCustomGenres().map(({name,family,bpm,scale})=>({name,family,bpm,scale})) : [],
     tuning_names: BUILT_IN_TUNINGS.map(t => t.name),
     looper: M.looper || null,
     mic_on: unifiedLibRuntime.micOn,
@@ -3478,12 +3000,12 @@ function buildHostContext(s) {
     const physList = SPL.meta.physPresets || [];
     const drumList = SPL.meta.drumCircuits || [];
     const adrumList = SPL.meta.acousticDrums || [];
-    const n9Tags = ['ACU', 'VA', 'FM6', 'W/P', 'GRN', 'WG', 'MOD', 'VOX', 'WC', 'PCM', 'ADD', 'CUBE'];
+    const n9Tags = SPL.meta.n9Cores.map(c => c.tag);
     const labelForProg = p => {
-      if (p >= 171 && physList[19 + (p - 171)]) return physList[19 + (p - 171)].name;
+      const physical = physList.find(m => m.prog === (p >= 128 && p <= 130 ? 131 : p));
+      if (physical) return physical.name;
       if (p >= 159 && adrumList[p - 159]) return adrumList[p - 159].name;
       if (p >= 147 && drumList[p - 147]) return drumList[p - 147].name;
-      if (p >= 128 && physList[p - 128]) return physList[p - 128].name;
       return gmNames[p] || ('GM ' + (p + 1));
     };
     const shortTagForOp = o => {
@@ -3726,7 +3248,7 @@ function buildHostContext(s) {
         }
       }
     }
-    const lfoIdxFromSrc = src => (src === 2 ? 0 : src === 3 ? 1 : src === 12 ? 2 : 0);
+    const lfoIdxFromSrc = src => Math.max(0,N9_LFO_SRCS.indexOf(src));
     const findVecMod = dstName => {
       if (!patch || !Array.isArray(patch.mod)) return { lfo: 0, amt: 0 };
       const r = patch.mod.find(x => x && x.dst === dstName && Math.abs(Number(x.amt) || 0) > 0);
@@ -3736,7 +3258,7 @@ function buildHostContext(s) {
       pad: padIdx,
       op: isDrums ? 0 : (umlUi ? umlUi.op_idx : clamp(tSt.op || 0, 0, 3)),
       env: isDrums ? 0 : clamp(tSt.env != null ? tSt.env : (umlUi ? umlUi.op_idx : 0), 0, 4),
-      lfo_sel: clamp(tSt.lfo_sel || 0, 0, 2),
+      lfo_sel: clamp(tSt.lfo_sel || 0, 0, 3),
       cat: tSt.cat || 'ALL',
       gm_fam: tSt.gm_fam || 'ALL',
       n9_slot: tSt.n9_slot === 'B' ? 'B' : 'A',
@@ -3816,6 +3338,7 @@ function buildHostContext(s) {
     }
   }
 
+  if(ui.hub_open && ui.hub_tab==='genres' && M.band)ctx.genre_options=buildGenrePickerOptions(M.band.genres(),'');
   if (ui.guide && bandState.ready && M.band) {
     const allG = M.band.genres();
     ctx.genre_count = allG.length;
@@ -3881,6 +3404,49 @@ function buildHostContext(s) {
 }
 
 // ======================================================================= GENERIC SPL-NODE -> DOM/SVG MOUNTER
+// Reuse the SPL renderer for just the active strip. Leave the pointer target
+// mounted and coalesce moves while a previous frame is in flight.
+let pendingStrip=null,paintingStrip=false;
+function previewRow(el){
+  const row=el.closest('.row-track,.desk-detail>.lane-body-sig');
+  if(!row?.querySelector('svg:not(.ds-icon)'))return;
+  pendingStrip=row;
+  if(paintingStrip)return;
+  paintingStrip=true;
+  requestAnimationFrame(async ()=>{
+    const root=pendingStrip;
+    pendingStrip=null;
+    try{
+      if(!root.isConnected)return;
+      const s=song(),snap=buildSongSnapshot(s),ctx=buildHostContext(s);
+      const id=root.dataset.track??root.dataset.sigTrack,ti=Number(id);
+      const fn=({submix:'render_submix_row',fxrack:'render_fx_rack_row',master:'render_master_mix_row'})[id];
+      const channel=root.matches('.desk-detail>.lane-body-sig');
+      const body=fn||channel?root:root.querySelector('.lane-body-sig');
+      if(!body)return;
+      const tree=fn?await SPL.call(fn,snap,ui,ctx):
+        await SPL.call(root.dataset.rowView==='sound'?'render_sound_row':'render_mix_row',snap,snap.tracks[ti],ti,channel?{...ui,compact_all:false,compact_rows:{}}:ui,ctx);
+      if(!body.isConnected)return;
+      const previews=[];
+      function visit(node){
+        if(node?.t==='svg' && !node.c?.includes('ds-icon'))previews.push(node);
+        else node?.ch?.forEach(visit);
+      }
+      visit(tree);
+      const old=body.querySelectorAll('svg:not(.ds-icon)');
+      if(old.length===previews.length)old.forEach((svg,i)=>svg.replaceWith(mountNode(previews[i],true)));
+      if(channel){
+        const eq=body.querySelector('.eq-oled-wrap svg');
+        const mini=appEl.querySelector('.desk-strip.selected .desk-eq');
+        if(eq && mini)mini.replaceChildren(eq.cloneNode(true));
+      }
+    }finally{
+      paintingStrip=false;
+      if(pendingStrip)previewRow(pendingStrip);
+    }
+  });
+}
+
 function mountNode(node, parentSvg = false) {
   if (node == null) return null;
   if (node.t === 'frag') {
@@ -3919,6 +3485,8 @@ function mountNode(node, parentSvg = false) {
     }
   }
   if (node.txt != null) el.textContent = String(node.txt);
+  if (node.infoSlider) window.S88Studio.infoSlider = window.S88Studio.infoSliderFactory(node.infoSlider,mountNode);
+  if (node.icon) window.S88Studio.icon(el, node.icon);
 
   if (Array.isArray(node.ch)) {
     for (const child of node.ch) {
@@ -4387,138 +3955,10 @@ function formatInfoSliderVal(v, fmt, unit) {
   return clean + (unit || '');
 }
 
-function quantizeInfoSlider(raw, lo, hi, step) {
-  const st = step > 0 ? step : 1;
-  const snapped = Math.round((raw - lo) / st) * st + lo;
-  const fixed = st < 1 ? Math.round(snapped * 100) / 100 : Math.round(snapped);
-  return clamp(fixed, lo, hi);
-}
-
 function attachDrag(el, spec) {
   if (spec.kind === 'infoslider') {
-    let curVal = Number(spec.val);
-    if (!Number.isFinite(curVal)) curVal = Number(spec.lo) || 0;
-    const lo = Number(spec.lo);
-    const hi = Number(spec.hi);
-    const step = Number(spec.step) > 0 ? Number(spec.step) : 1;
-    const span = Math.max(0.0001, hi - lo);
-    const nameText = String(spec.lbl || el.getAttribute('data-name') || el.getAttribute('aria-label') || '');
-    let restoreTimer = null;
-
-    const isTime = spec.fmt === 'time';
-    const valToU = v => {
-      const lin = clamp((v - lo) / span, 0, 1);
-      return isTime ? Math.pow(lin, 0.36) : lin;
-    };
-    const uToVal = u => {
-      const uc = clamp(u, 0, 1);
-      const lin = isTime ? Math.pow(uc, 1 / 0.36) : uc;
-      return lo + lin * span;
-    };
-    const paintIsl = (v, showNumber) => {
-      curVal = v;
-      const fmtStr = formatInfoSliderVal(v, spec.fmt, spec.unit);
-      const pctNum = valToU(v) * 100;
-      const pctStr = pctNum.toFixed(1) + '%';
-      el.setAttribute('aria-valuenow', String(v));
-      if (el.hasAttribute('data-isl-pct')) el.setAttribute('data-isl-pct', pctNum.toFixed(1));
-      el.setAttribute('title', nameText + ': ' + fmtStr + ' — drag to adjust (Shift: fine, dbl-click: reset)');
-      const txtNode = el.querySelector('.isl-txt');
-      if (txtNode) txtNode.textContent = showNumber ? fmtStr : nameText;
-      const fillNode = el.querySelector('.isl-fill');
-      if (fillNode) fillNode.style.width = pctStr;
-      const barFill = el.querySelector('.isl-bar-fill');
-      if (barFill) barFill.style.width = pctStr;
-    };
-
-    const flashThenRestore = (v, ev) => {
-      if (restoreTimer) clearTimeout(restoreTimer);
-      el.classList.add('dragging');
-      paintIsl(v, true);
-      emitVal(v, false, ev);
-      restoreTimer = setTimeout(() => {
-        restoreTimer = null;
-        el.classList.remove('dragging');
-        paintIsl(curVal, false);
-        scheduleRender();
-      }, 420);
-    };
-
-    const emitVal = (v, quiet, ev) => {
-      if (!spec.act || !spec.act.do) return;
-      const fakeEl = {
-        value: String(v),
-        nextElementSibling: null,
-        closest: sel => (el && el.closest ? el.closest(sel) : null),
-      };
-      dispatchAction(Object.assign({}, spec.act, { quiet: !!quiet }), ev, fakeEl);
-    };
-
-    el.addEventListener('mousedown', e => {
-      if (e.button !== 0) return;
-      if (e.target && e.target.closest && e.target.closest('.isl-mod-badge')) return;
-      e.preventDefault();
-      e.stopPropagation();
-      if (restoreTimer) { clearTimeout(restoreTimer); restoreTimer = null; }
-      el.focus();
-      const startX = e.clientX;
-      const startY = e.clientY;
-      const startVal = curVal;
-      let changed = false;
-      el.classList.add('dragging');
-      document.body.classList.add('isl-dragging');
-      paintIsl(curVal, true);
-
-      const startU = valToU(startVal);
-      const onMove = mv => {
-        const deltaPx = (startY - mv.clientY) + (mv.clientX - startX);
-        const sweepPx = mv.shiftKey ? 420 : 140;
-        const nextV = quantizeInfoSlider(uToVal(startU + deltaPx / sweepPx), lo, hi, step);
-        if (nextV !== curVal) {
-          changed = true;
-          paintIsl(nextV, true);
-          emitVal(nextV, true, mv);
-        }
-      };
-      const onUp = upEv => {
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        el.classList.remove('dragging');
-        document.body.classList.remove('isl-dragging');
-        paintIsl(curVal, false);
-        if (changed) {
-          emitVal(curVal, false, upEv);
-          scheduleRender();
-        }
-      };
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    });
-
-    el.addEventListener('dblclick', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (spec.def == null) return;
-      const nextV = quantizeInfoSlider(Number(spec.def), lo, hi, step);
-      flashThenRestore(nextV, e);
-    });
-
-    el.addEventListener('keydown', e => {
-      let dir = 0;
-      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') dir = 1;
-      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') dir = -1;
-      else if (e.key === 'Home') { e.preventDefault(); flashThenRestore(lo, e); return; }
-      else if (e.key === 'End') { e.preventDefault(); flashThenRestore(hi, e); return; }
-      if (!dir) return;
-      e.preventDefault();
-      e.stopPropagation();
-      const mult = e.shiftKey ? 10 : 1;
-      const nextV = quantizeInfoSlider(curVal + dir * step * mult, lo, hi, step);
-      if (nextV !== curVal) flashThenRestore(nextV, e);
-    });
-    return;
+    return window.S88Studio.attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRender,preview:previewRow});
   }
-
   el.addEventListener('mousedown', e => {
     if (e.button !== 0) return;
     if (spec.kind === 'auto_point') {
@@ -4847,7 +4287,7 @@ function attachDrag(el, spec) {
       if (!movingIdxs.length) return;
       const startNotes = movingIdxs.map(i => ({ idx: i, s: pat0.notes[i].s | 0, n: pat0.notes[i].n | 0 }));
       const stepW = spec.step_w || 34;
-      const rowH = spec.row_h || (spec.is_drums ? 36 : 22);
+      const rowH = el.closest('.ne-row')?.getBoundingClientRect().height || spec.row_h || 22;
       const minPitch = spec.is_drums ? 0 : 36;
       const maxPitch = spec.is_drums ? 7 : 84;
       const startX = e.clientX;
@@ -4919,7 +4359,7 @@ function attachDrag(el, spec) {
       const keyW = 78;
       const headH = 24;
       const stepW = spec.step_w || 34;
-      const rowH = spec.row_h || (spec.is_drums ? 36 : 22);
+      const rowH = el.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 22;
       const numRows = spec.is_drums ? 8 : (84 - 36 + 1);
       const steps = spec.steps || 16;
       const tool = spec.tool || ed.tool || 'draw';
@@ -5447,9 +4887,25 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'phone_scene':
+      ui.selected_sec=act.sec;
+      saveUiStateSync();scheduleRender();return;
+    case 'mix_layout':
+      ui.mix_rows=!ui.mix_rows;
+      scheduleRender();
+      return;
+    case 'sound_layout':
+      ui.sound_rows = !ui.sound_rows;
+      scheduleRender();
+      return;
     case 'set_tab': {
       const nextTab = (act.tab === 'lanes' || act.tab === 'ops' || act.tab === 'sound' || act.tab === 'mix') ? act.tab : 'arrange';
       ui.tab = nextTab;
+      ui.phone_timeline=false;
+      ui.phone_all=false;
+      ui.mix_rows=false;
+      ui.mix_detail='';
+      ui.sound_rows = false;
       ui.row_views = {};
       ui.cell_pop = null;
       if (nextTab === 'sound' && s.tracks.length) {
@@ -6072,7 +5528,6 @@ async function dispatchAction(act, ev, el) {
           const parsed = JSON.parse(txt);
           if (!parsed || !Array.isArray(parsed.tracks) || !parsed.tracks.length) return;
           const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(parsed) : parsed;
-          await portSongToNeural9(clean);
           stopPlayback();
           for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
           Doc.load(clean, { undoable: true, label: 'LOAD SONG' });
@@ -6109,6 +5564,22 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'toggle_play': togglePlay(); return;
+    case 'set_tempo': {
+      const ops=[O.set(['bpm'],clamp(Math.round(Number(el.value)),20,300))];
+      const edit={label:'TEMPO',merge:'transport:bpm'};
+      if(act.quiet)dispatchQuiet(ops,edit);
+      else Doc.dispatch(ops,edit);
+      return;
+    }
+    case 'console_color': {
+      const ops=[];
+      if(act.enable!=null)ops.push(O.set(['mix','consoleOn'],act.enable?1:0));
+      if(act.amount!=null)ops.push(O.set(['mix','consoleDrive'],clamp(act.amount,0,100)));
+      const edit={label:'CONSOLE COLOR',merge:act.amount!=null?'mix:color':'mix:color-bypass'};
+      if(act.quiet)dispatchQuiet(ops,edit);
+      else {Doc.dispatch(ops,edit);scheduleRender();}
+      return;
+    }
     case 'set_master_vol': {
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       document.querySelectorAll('.master-vol-isl').forEach(node => {
@@ -7173,10 +6644,10 @@ async function dispatchAction(act, ev, el) {
         ? curOp0.inst.parts.find(pt => pt && pt.kind === 'ddsp')
         : null;
       const curDdP = curDd ? (curDd.set || curDd.params || {}) : {};
-      const curA = curDdP.program != null ? clamp(Math.round(curDdP.program), 0, 158) : (isDrums ? 148 : 0);
-      const curB = curDdP.morphTarget != null ? clamp(Math.round(curDdP.morphTarget), 0, 158) : (isDrums ? 148 : 56);
-      const curCA = curDdP.coreA != null ? clamp(Math.round(curDdP.coreA), 0, 8) : 0;
-      const curCB = curDdP.coreB != null ? clamp(Math.round(curDdP.coreB), 0, 8) : curCA;
+      const curA = curDdP.program != null ? clamp(Math.round(curDdP.program), 0, 182) : (isDrums ? 148 : 0);
+      const curB = curDdP.morphTarget != null ? clamp(Math.round(curDdP.morphTarget), 0, 182) : (isDrums ? 148 : 56);
+      const curCA = curDdP.coreA != null ? clamp(Math.round(curDdP.coreA), 0, 11) : 0;
+      const curCB = curDdP.coreB != null ? clamp(Math.round(curDdP.coreB), 0, 11) : curCA;
       const curMorph = (curDd && curOp0 && curOp0.pos != null) ? clamp(Math.round(curOp0.pos), 0, 127) : 0;
       const curMY = (curDd && curOp0 && curOp0.posY != null) ? clamp(Math.round(curOp0.posY), 0, 127) : 45;
       const curDZ = (curDd && curOp0 && curOp0.posZ != null) ? clamp(Math.round(curOp0.posZ), 0, 127) : 64;
@@ -7190,14 +6661,21 @@ async function dispatchAction(act, ev, el) {
       let pickedName = null;
       if (act.do === 'snd_n9_recipe') {
         if (el.value === '') return;
-        rec = (SPL.meta.n9Recipes || [])[Number(el.value)] || null;
+        if (el.value.startsWith('phys:')) {
+          const phys = SPL.meta.physPresets[Number(el.value.slice(5))];
+          if (!phys) return;
+          if (phys.kind !== 'ACU') return applyPhysModelPreset(act.track, phys);
+          rec = { name: phys.name, ca: 0, cb: 0, pa: phys.wave, pb: phys.wave, morph: 0,
+            matter: phys.pos, drive: phys.posY, uni: phys.damp, strike: phys.snap,
+            bright: phys.posZ, space: phys.cons, env: phys.env };
+        } else rec = (SPL.meta.n9Recipes || [])[Number(el.value)] || null;
         if (!rec) return;
         if (rec.vt != null) voxPreset = rec;
         pickedName = rec.name;
-        coreA = clamp(Math.round(rec.ca), 0, 8);
-        coreB = clamp(Math.round(rec.cb), 0, 8);
-        progA = clamp(Math.round(rec.pa), 0, 158);
-        progB = clamp(Math.round(rec.pb), 0, 158);
+        coreA = clamp(Math.round(rec.ca), 0, 11);
+        coreB = clamp(Math.round(rec.cb), 0, 11);
+        progA = clamp(Math.round(rec.pa), 0, 182);
+        progB = clamp(Math.round(rec.pb), 0, 182);
         nextMorph = clamp(Math.round(rec.morph), 0, 127);
         nextMY = clamp(Math.round(rec.matter), 0, 127);
         nextDZ = clamp(Math.round(rec.drive), 0, 127);
@@ -7222,7 +6700,7 @@ async function dispatchAction(act, ev, el) {
           nextDZ = clamp(Math.round(v.drive != null ? v.drive : 64), 0, 127);
         }
       } else if (act.do === 'snd_n9_click_core') {
-        const clickedCore = clamp(Math.round(Number(act.core)), 0, 8);
+        const clickedCore = clamp(Math.round(Number(act.core)), 0, 11);
         const targetSlot = (act.force_slot === 'B' || (ev && ev.shiftKey))
           ? 'B'
           : (tSt.n9_slot === 'B' ? 'B' : 'A');
@@ -7257,10 +6735,9 @@ async function dispatchAction(act, ev, el) {
           const drmL = SPL.meta.drumCircuits || [];
           const adrmL = SPL.meta.acousticDrums || [];
           const gmN = SPL.meta.gmNames || [];
-          pickedName = progA >= 171 && physL[19 + (progA - 171)] ? physL[19 + (progA - 171)].name
-            : (progA >= 159 && adrmL[progA - 159] ? adrmL[progA - 159].name
+          pickedName = physL.find(m => m.prog === progA)?.name ?? ((progA >= 159 && adrmL[progA - 159] ? adrmL[progA - 159].name
             : (progA >= 147 && drmL[progA - 147] ? drmL[progA - 147].name
-            : (progA >= 128 && physL[progA - 128] ? physL[progA - 128].name : (gmN[progA] || null))));
+            : (gmN[progA] || null))));
         }
         if (act.do === 'snd_uml_set_target') progB = clamp(Math.round(Number(el.value)), 0, 182);
         if (act.do === 'snd_uml_set_target' || act.do === 'snd_n9_set_core_b') {
@@ -7289,9 +6766,9 @@ async function dispatchAction(act, ev, el) {
       const curEnv = (curOp0 && curOp0.env) ? clone(curOp0.env) : { a: 4, d: 500, s: 86, r: 320 };
       let nextEnv = curEnv;
       if (rec) {
-        nextEnv = neural9DefaultEnv(coreA, coreB, progA, rec.cat, rec.drive);
+        nextEnv = rec.env || neural9DefaultEnv(coreA, coreB, progA, rec.cat, rec.drive);
       } else if (act.do === 'snd_n9_click_core') {
-        const clickedCore = clamp(Math.round(Number(act.core)), 0, 8);
+        const clickedCore = clamp(Math.round(Number(act.core)), 0, 11);
         if ([1, 2, 3, 4, 7, 8].includes(clickedCore) && (curEnv.s == null || curEnv.s < 45)) {
           nextEnv = Object.assign({}, curEnv, { s: 86, r: Math.max(curEnv.r || 250, 320) });
         }
@@ -7426,13 +6903,13 @@ async function dispatchAction(act, ev, el) {
     }
     case 'snd_select_lfo': {
       const tSt = getTrackSoundState(act.track);
-      tSt.lfo_sel = clamp(Math.round(Number(act.idx) || 0), 0, 2);
+      tSt.lfo_sel = clamp(Math.round(Number(act.idx) || 0), 0, 3);
       saveUiStateSync();
       scheduleRender();
       return;
     }
     case 'snd_open_lfo_pop': {
-      const li = clamp(Math.round(Number(act.idx) || 0), 0, 2);
+      const li = clamp(Math.round(Number(act.idx) || 0), 0, 3);
       const tSt = getTrackSoundState(act.track);
       tSt.lfo_sel = li;
       openN9LfoPopup(act.track, li, el);
@@ -7715,7 +7192,7 @@ async function dispatchAction(act, ev, el) {
       const dst = act.axis === 'Y' ? 'VEC Y' : 'VEC X';
       const curR = Array.isArray(trVm.patch.mod) ? trVm.patch.mod.find(x => x && x.dst === dst) : null;
       const curAmt = curR ? Math.round(Number(curR.amt) || 0) : 0;
-      const lfoIdx = curR ? (curR.src === 2 ? 0 : curR.src === 3 ? 1 : curR.src === 12 ? 2 : 0) : (act.axis === 'Y' ? 1 : 0);
+      const lfoIdx = curR ? Math.max(0,N9_LFO_SRCS.indexOf(curR.src)) : (act.axis === 'Y' ? 1 : 0);
       const cycle = [0, 35, 70, 100, -50, -100];
       const ci = cycle.findIndex(v => Math.abs(v - curAmt) <= 10);
       const nxtAmt = cycle[(ci + 1) % cycle.length];
@@ -7731,7 +7208,7 @@ async function dispatchAction(act, ev, el) {
       const isDrC = trC.mode === 3;
       const tStC = getTrackSoundState(act.track);
       const padC = isDrC ? clamp(act.pad != null ? act.pad : (tStC.pad || 0), 0, 7) : 0;
-      const opC = isDrC ? 0 : clamp(act.op != null ? act.op : (tStC.op || 0), 0, 3);
+      const opC = clamp(act.op != null ? act.op : (isDrC ? 0 : tStC.op || 0), 0, 3);
       if (!isDrC) { tStC.op = opC; tStC.env = opC; }
       const selCore = clamp(Math.round(Number(el.value) || 0), 0, 11);
       const curPatch = activePatchFor(trC, padC);
@@ -7764,7 +7241,7 @@ async function dispatchAction(act, ev, el) {
         });
       }
       const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
-      nextPatch.algo = 11;
+      if (nextPatch.algo == null) nextPatch.algo = 11;
       if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       const curEnv = (curOp && curOp.env) ? clone(curOp.env) : { a: 4, d: 500, s: 86, r: 320 };
@@ -7790,7 +7267,7 @@ async function dispatchAction(act, ev, el) {
       }
       nextPatch.ops[opC] = Object.assign({}, nextPatch.ops[opC], opUpdate);
       if (!isDrC && opC === 0) {
-        const coreTag = isPcm ? 'PCM Sample' : (v0 ? v0.name : (nextProg >= 128 ? ((SPL.meta.physPresets || [])[nextProg - 128] || {}).name : ((SPL.meta.gmNames || [])[nextProg] || 'NEURAL9')));
+        const coreTag = coreA === 11 ? M.TABLE_ROM[ddNew?.set?.cubeIdx]?.name : isPcm ? 'PCM Sample' : (v0 ? v0.name : (nextProg >= 128 ? SPL.meta.physPresets.find(m => m.prog === nextProg)?.name : ((SPL.meta.gmNames || [])[nextProg] || 'NEURAL9')));
         if (coreTag) nextPatch.name = String(coreTag).slice(0, 24);
       }
       const patchPath = isDrC ? ['tracks', act.track, 'kit', padC] : ['tracks', act.track, 'patch'];
@@ -7811,13 +7288,13 @@ async function dispatchAction(act, ev, el) {
         ? curOp.inst.parts.find(pt => pt && pt.kind === 'ddsp')
         : null;
       const curSet = curDd ? (curDd.set || curDd.params || {}) : {};
-      const coreA = clamp(Math.round(curSet.coreA != null ? curSet.coreA : 1), 0, 8);
+      const coreA = clamp(Math.round(curSet.coreA != null ? curSet.coreA : 1), 0, 11);
       const v0 = (coreA >= 1 && coreA <= 8) ? ((SPL.meta.n9CoreVoices || [])[coreA] || [])[0] : null;
       const nextProg = isDrR ? (curSet.program != null ? Math.round(curSet.program) : 148) : (v0 ? v0.prog : (coreA === 0 ? 128 : 81));
       const instObj = await SPL.neural9Instrument(coreA, coreA, nextProg, nextProg);
       if (!instObj) return;
       const nextPatch = clone(curPatch || (M.defaultPatch ? M.defaultPatch() : { name: 'NEURAL9', algo: 11, filter: 0, ops: [] }));
-      nextPatch.algo = 11;
+      if (nextPatch.algo == null) nextPatch.algo = 11;
       if (!Array.isArray(nextPatch.ops)) nextPatch.ops = [];
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       const defEnv = isDrR ? { a: 1, d: 280, s: 0, r: 120 } : neural9DefaultEnv(coreA, coreA, nextProg, '', 50);
@@ -7856,6 +7333,7 @@ async function dispatchAction(act, ev, el) {
       nextPatch.fenv = 0;
       nextPatch.drive = 0;
       nextPatch.menv = { a: 4, d: 350, s: 0, r: 220 };
+      nextPatch.n9Input = [];
       nextPatch.n9Mat = [];
       nextPatch.mod = [];
       nextPatch.ops = [
@@ -7898,6 +7376,7 @@ async function dispatchAction(act, ev, el) {
       nextPatch.fenv = preset.fenv != null ? preset.fenv : 0;
       nextPatch.drive = preset.drive != null ? preset.drive : 0;
       if (preset.menv) nextPatch.menv = clone(preset.menv);
+      nextPatch.n9Input = [];
       nextPatch.n9Mat = Array.isArray(preset.n9_mat) ? clone(preset.n9_mat) : [];
       nextPatch.mod = Array.isArray(preset.mod) ? clone(preset.mod) : [];
       if (Array.isArray(preset.lfo) && preset.lfo.length > 0) {
@@ -8012,6 +7491,8 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'open_hub': {
+      if(act.tab==='genres')await ensureBandReady();
+      else energyDraft=null;
       ui.hub_open = true;
       ui.perf_open = false;
       if (act.tab) ui.hub_tab = String(act.tab);
@@ -8025,10 +7506,13 @@ async function dispatchAction(act, ev, el) {
     }
     case 'close_hub': {
       ui.hub_open = false;
+      if(energyDraft)return dispatchAction({do:'energy_open'});
       scheduleRender();
       return;
     }
     case 'hub_set_tab': {
+      if(act.tab==='genres')await ensureBandReady();
+      if(act.tab!=='genres')energyDraft=null;
       ui.hub_tab = String(act.tab || 'songs');
       ui.hub_doc_title = '';
       ui.hub_doc_text = '';
@@ -8201,30 +7685,55 @@ async function dispatchAction(act, ev, el) {
     case 'hub_genre_input': {
       const val = el ? String(el.value || '') : '';
       if (act.field === 'name') ui.hub_genre_name = val;
-      else if (act.field === 'fam') ui.hub_genre_fam = val;
+      else if (act.field === 'fam') {ui.hub_genre_fam=val;ui.hub_genre_base='';}
+      else if (act.field === 'base') ui.hub_genre_base=val;
+      else if (act.field === 'cast') ui.hub_genre_cast=val;
       else if (act.field === 'scale') ui.hub_genre_scale = val;
       if (act.field !== 'name') scheduleRender();
       return;
     }
-    case 'hub_genre_bpm': {
-      ui.hub_genre_bpm = clamp(Math.round(Number(act.val) || 124), 55, 200);
+    case 'hub_genre_control': {
+      const bpm=act.field==='bpm';
+      ui['hub_genre_'+act.field]=clamp(Math.round(Number(el.value)),bpm?55:0,bpm?200:100);
+      if(!act.quiet)scheduleRender();
+      return;
+    }
+    case 'hub_edit_genre': {
+      const g=loadCustomGenres()[act.idx];
+      if(!g)return;
+      editingGenreId=g.id;
+      Object.assign(ui,{hub_genre_name:g.name,hub_genre_fam:g.family,hub_genre_bpm:g.bpm,
+        hub_genre_scale:g.scale,hub_genre_base:g.base||'',hub_genre_keys:g.keys??45,
+        hub_genre_drums:g.drums??65,hub_genre_transitions:g.transitions??50,
+        hub_genre_cast:g.cast?'saved':'genre'});
       scheduleRender();
       return;
     }
     case 'hub_save_custom_genre': {
-      const nm = String(ui.hub_genre_name || '').trim();
-      if (!nm) return;
-      const list = loadCustomGenres();
-      list.unshift({
-        name: nm.toUpperCase(),
-        family: ui.hub_genre_fam || 'ELECTRONIC',
-        scale: ui.hub_genre_scale || 'MINOR',
-        bpm: ui.hub_genre_bpm || Math.round(s.bpm || 124),
-        tracks: (s.tracks || []).slice(0, 8).map(t => ({ name: t.name, mode: t.mode })),
-      });
-      saveCustomGenres(list.slice(0, 40));
-      ui.hub_genre_name = '';
+      const name=String(ui.hub_genre_name||'').trim().toUpperCase();
+      if(!name){showS88Toast('Name your genre first');return;}
+      const list=loadCustomGenres();
+      const previous=list.find(g=>g.name===name);
+      if(previous && previous.id!==editingGenreId){
+        showS88Toast('That genre exists. Choose Edit or use a different name.');return;
+      }
+      if(!previous && list.length>=40){showS88Toast('Genre Lab is full. Remove a genre to make space.');return;}
+      const cast=ui.hub_genre_cast==='current'?window.S88Control.captureCast(s):
+        ui.hub_genre_cast==='saved'?(list.find(g=>g.id===editingGenreId)?.cast??energyDraft?.profile?.cast):undefined;
+      const profile={id:previous?.id||crypto.randomUUID?.()||String(Date.now()),name,family:ui.hub_genre_fam,
+        base:ui.hub_genre_base,scale:ui.hub_genre_scale,bpm:ui.hub_genre_bpm,cast,
+        keys:ui.hub_genre_keys,drums:ui.hub_genre_drums,transitions:ui.hub_genre_transitions};
+      if(!saveCustomGenres([profile,...list.filter(g=>g.id!==profile.id)].slice(0,40)))return;
+      ui.hub_genre_name='';
+      ui.hub_genre_cast='genre';
+      editingGenreId=null;
+      if(act.energy)return dispatchAction({do:'energy_open',profile:profile.id});
       scheduleRender();
+      return;
+    }
+    case 'hub_energy_genre': {
+      const profile=loadCustomGenres()[act.idx];
+      if(profile)return dispatchAction({do:'energy_open',profile:profile.id});
       return;
     }
     case 'hub_use_custom_genre': {
@@ -8914,6 +8423,7 @@ async function dispatchAction(act, ev, el) {
       const pi = clamp(act.pad | 0, 0, 7);
       const kp = clone(tr.kit[pi] || { name: 'PAD ' + (pi + 1), note: 60, algo: 11, filter: 0, ops: [] });
       const def = matchDrumDefByName(kp.name, pi, SPL.meta.n9DrumKit || []);
+      if (!def) return;
       const instObj = await SPL.neural9Instrument(def.ca, def.cb, def.pa, def.pb);
       if (!instObj) return;
       const oldOp = kp.ops && kp.ops[0] ? kp.ops[0] : {};
@@ -9476,6 +8986,17 @@ async function dispatchAction(act, ev, el) {
       }
       return;
     }
+    case 'guide_seed':
+    case 'guide_new_seed': {
+      const g = ui.guide;
+      if (!g) return;
+      const v = act.do === 'guide_seed' ? clamp(Math.round(Number(el.value)), 1, 9000)
+        : 1 + ((g.seed + Math.floor(Math.random()*8999)) % 9000);
+      g.seed = guideSeed(g.genre, v);
+      g.roll = g.max_step = 0;
+      await buildGuideCandidates();
+      return;
+    }
     case 'guide_set_genre': {
       if (!ui.guide || !el.value) return;
       ui.guide.genre = el.value; ui.guide.roll = 0; ui.guide.max_step = 0;
@@ -9954,6 +9475,63 @@ async function dispatchAction(act, ev, el) {
       requestAnimationFrame(() => updateCpuMonitorDom(performance.now(), true));
       return;
     }
+    case 'learn_open':
+      window.S88Studio.learn({genre:studioHost.composerGenre()||s.band?.genre,stop:stopPlayback});
+      return;
+    case 'energy_open': {
+      const ready=await ensureBandReady();
+      const B=M.band;
+      if(ui.hub_open){ui.hub_open=false;scheduleRender();}
+      const draft=energyDraft;
+      energyDraft=null;
+      window.S88Studio.energy({
+        profiles:loadCustomGenres(),selectedProfile:act.profile,draft,
+        composerGenre:studioHost.composerGenre(),composerCurve:studioHost.composerCurve,
+        curves:B.CURVES,formOf:B.formOf,sectionLevels:B.sectionLevels,genreDefault:name=>B.genre(name)?.curve,
+        coach:genre=>window.S88Studio.learn({room:'genres',genre,stop:stopPlayback}),
+        audition:async(genre,curve,signal,position,ended)=>{
+          M.start();
+          const preview=await composerSong(genre,curve,guideSeed(genre));
+          if(signal.aborted)return;
+          stopPlayback();
+          const stop=window.S88Web.previewSong(M.songForEngine(preview),position,ended);
+          signal.addEventListener('abort',stop,{once:true});
+        },
+        creator:settings=>{
+          energyDraft=settings;
+          if(settings.profile)settings.base=B.energyBase(settings.profile);
+          const idx=loadCustomGenres().findIndex(g=>'custom/'+g.id===settings.genre);
+          if(idx>=0)dispatchAction({do:'hub_edit_genre',idx});
+          else {
+            editingGenreId=null;
+            Object.assign(ui,{hub_genre_base:settings.base,hub_genre_name:'',hub_genre_cast:'genre',
+              hub_genre_bpm:clamp(B.genre(settings.base)?.bpm||124,55,200),
+              hub_genre_keys:45,hub_genre_drums:65,hub_genre_transitions:50});
+          }
+          if(settings.profile && idx<0){
+            const g=settings.profile;
+            Object.assign(ui,{hub_genre_name:g.name,hub_genre_fam:g.family,hub_genre_scale:g.scale,
+              hub_genre_bpm:g.bpm,hub_genre_transitions:g.transitions,hub_genre_cast:g.cast?'saved':'genre'});
+          }
+          ui.hub_genre_keys=settings.keys;
+          ui.hub_genre_drums=settings.drums;
+          dispatchAction({do:'open_hub',tab:'genres'});
+        },
+        song:s, track:-1, bars:Math.ceil(projectBars(s)), guideSeed,
+        genres:ready?B.genres():[], studies:ready?B.studies:[],
+        arrange:studioHost.arrange,plan:studioHost.plan,dynamics:B.studyDynamics,transition:B.studyTransition,
+        apply:plan=>{
+          const count=studioHost.apply(plan);
+          showS88Toast('Updated '+count+' lanes · Open LNE to edit');
+          scheduleRender();
+        }
+      });
+      return;
+    }
+    case 'video_full':
+      window.S88Studio.fullVideo();
+      renderVideoFrameNow(performance.now());
+      return;
     case 'toggle_viz': {
       ui.viz_open = !ui.viz_open;
       if (ui.viz_open) {
@@ -10605,6 +10183,8 @@ async function resumeProFromCof() {
 }
 
 // ======================================================================= ASYNC SPL RENDER LOOP
+const phoneWidth=matchMedia('(max-width:720px)');
+phoneWidth.addEventListener('change',()=>scheduleRender());
 function scheduleRender() {
   if (renderScheduled || ui.suppressRender) return;
   renderScheduled = true;
@@ -10627,6 +10207,7 @@ async function renderNow() {
 
   const songSnap = buildSongSnapshot(s);
   const hostCtx = buildHostContext(s);
+  hostCtx.phone=phoneWidth.matches && ui.look!=='pixel';
 
   let tree;
   try {
@@ -10639,7 +10220,7 @@ async function renderNow() {
 
   // Capture scroll positions before mounting the fresh SPL tree
   const scrolls = {};
-  for (const sel of ['.arrange-wrap', '.ne-body', '.ne-adj-scroll', '.cof-table', '.cof-scales', '.se-body', '.tf-body', '.cmp-body', '.pro-grid-wrap']) {
+  for (const sel of ['.pocket-scenes','.pocket-list','.desk-bank','.desk-detail','.ds-console','.ds-edit-strip','.n9-editor', '.n9-tracks', '.n9-pads', '.arrange-wrap', '.ne-body', '.ne-adj-scroll', '.cof-table', '.cof-scales', '.se-body', '.tf-body', '.cmp-body', '.pro-grid-wrap']) {
     const node = appEl.querySelector(sel);
     if (node) scrolls[sel] = { l: node.scrollLeft, t: node.scrollTop };
   }
@@ -10651,7 +10232,53 @@ async function renderNow() {
   const dom = mountNode(tree, false);
   appEl.innerHTML = '';
   if (dom) appEl.appendChild(dom);
+  const hubTabs=appEl.querySelector('.hub-main-tabs');
+  const activeTab=hubTabs?.querySelector('.active');
+  if(activeTab && hubTabs.scrollWidth>hubTabs.clientWidth){
+    hubTabs.scrollLeft=activeTab.getBoundingClientRect().left-hubTabs.getBoundingClientRect().left
+      -(hubTabs.clientWidth-activeTab.offsetWidth)/2;
+  }
+  appEl.querySelectorAll('[data-art-track]').forEach(root => {
+    const ti = Number(root.dataset.artTrack);
+    window.S88Studio.articulations(root, s.tracks[ti], (pi, lanes, label) => {
+      Doc.dispatch([O.set(['tracks', ti, 'patterns', pi, 'lanes'], lanes)], {label});
+      scheduleRender();
+    });
+  });
+  const desk=appEl.querySelector('.mix-desk');
+  if(desk)window.S88Studio.console(desk,s,{
+    active:ui.active_track,detail:ui.mix_detail,color:trackCol,
+    select:(index,detail)=>{
+      ui.active_track=index;
+      ui.mix_detail=detail;
+      saveUiStateSync();scheduleRender();
+    },
+    control:(act,value,quiet=false)=>dispatchAction({...act,quiet},null,{value})
+  });
+  const editor = appEl.querySelector('.n9-editor');
+  if (editor) {
+    const ti = clamp(ui.active_track || 0, 0, s.tracks.length - 1);
+    const state = getTrackSoundState(ti);
+    const tr = s.tracks[ti];
+    const pad = tr.mode === 3 ? state.pad : 0;
+    const base = tr.mode === 3 ? ['tracks', ti, 'kit', pad] : ['tracks', ti, 'patch'];
+    window.S88Neural9.mount(editor, {
+      song: s, ti, state, pad, trackCol, presets: presetCache,
+      select: i => { ui.active_track = i; saveUiStateSync(); scheduleRender(); },
+      audition: () => previewNote(ti, tr.mode === 3 ? pad : 60, 680),
+      preset: p => applyPresetToTrack(ti, p),
+      action: (name, value, opts) => dispatchAction({ do: name, track: ti, pad, op: state.op, ...opts }, null, { value: String(value) }),
+      refresh: scheduleRender,
+      edit: (fields, label, quiet) => {
+        const ops = fields.map(([key, value]) => O.set(base.concat(key), value));
+        const opts = {label, merge: ['n9', ti, pad, state.op, label].join(':')};
+        if (quiet) dispatchQuiet(ops, opts);
+        else { Doc.dispatch(ops, opts); scheduleRender(); }
+      },
+    });
+  }
 
+  if(hostCtx.phone)window.S88Studio.phone(appEl,ui,s.tracks,trackCol,scheduleRender);
   for (const [sel, pos] of Object.entries(scrolls)) {
     const node = appEl.querySelector(sel);
     if (node) { node.scrollLeft = pos.l; node.scrollTop = pos.t; }
@@ -10663,6 +10290,13 @@ async function renderNow() {
 
   // Keep Note Editor piano roll and per-note adjustment lane horizontally scroll-synced
   const neBody = appEl.querySelector('.ne-body');
+  const drumGrid = neBody?.querySelector('.ne-grid:has(.ne-row.drum)');
+  if(drumGrid && ui.look==='studio'){
+    for(const box of drumGrid.querySelectorAll('.ne-sub-box')){
+      box.style.top='calc(24px + '+Number(box.dataset.startRow)+' * var(--drum-height))';
+      box.style.height='calc('+Number(box.dataset.rowCount)+' * var(--drum-height))';
+    }
+  }
   const neAdjScroll = appEl.querySelector('.ne-adj-scroll');
   if (neBody && neAdjScroll) {
     let syncing = false;
@@ -10764,7 +10398,6 @@ async function importFloppyImageFile(file) {
       return;
     }
     const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(res.song) : res.song;
-    await portSongToNeural9(clean);
     stopPlayback();
     for (const k of Object.keys(voxLyricDrafts)) delete voxLyricDrafts[k];
     Doc.load(clean, { undoable: true, label: 'LOAD FLOPPY SONG' });
@@ -10949,7 +10582,8 @@ function renderVideoFrameNow(nowMs, samples, bins) {
   const VE = window.S88VideoEngine;
   const vp = ensureVideoProject();
   if (!VE || !vp) return;
-  const stageCvs = document.getElementById('vid-stage-cvs');
+  const full = document.getElementById('video-full-output');
+  const stageCvs = full || document.getElementById('vid-stage-cvs');
   const miniCvs = document.getElementById('vid-mini-cvs');
   if (!stageCvs && !miniCvs) return;
 
@@ -10979,7 +10613,7 @@ function renderVideoFrameNow(nowMs, samples, bins) {
   const info = VE.renderFrame(vp, {
     nowMs,
     selScene: clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1),
-    selObjId: ui.vid_sel_obj || '',
+    selObjId: full ? '' : ui.vid_sel_obj || '',
     scrubFrac: clamp(Number(ui.vid_scrub || 0), 0, 1),
     syncPlayhead: ui.vid_sync_playhead !== false,
     playing,
@@ -11371,7 +11005,7 @@ function drawVizStage(nowMs, samples, bins) {
 }
 
 // ======================================================================= DUAL CPU & SILICON MONITOR
-const N9_CORE_NAMES = ['AN', 'FM', 'WT', 'GR', 'MO', 'PH', 'AD', 'VX', 'DR'];
+
 const cpuMon = {
   lastCpu: null,
   lastBudget: null,
@@ -11466,8 +11100,8 @@ function computeChipStats(s) {
 
   // Neural9 coprocessor: scan tracks/ops/kits for active cores & instances
   const tracks = (s && Array.isArray(s.tracks)) ? s.tracks : [];
-  const coreCfg = new Array(9).fill(0);
-  const coreFire = new Array(9).fill(0);
+  const coreCfg = new Array(SPL.meta.n9Cores.length).fill(0);
+  const coreFire = new Array(SPL.meta.n9Cores.length).fill(0);
   let n9Instances = 0;
   let n9ActiveTracks = 0;
   let n9SoundingSlots = 0;
@@ -11480,25 +11114,24 @@ function computeChipStats(s) {
 
   const markCore = (c, isFiring) => {
     const ci = Number(c);
-    if (ci >= 0 && ci <= 8) {
+    if (ci >= 0 && ci < coreCfg.length) {
       coreCfg[ci] = 1;
       if (isFiring) coreFire[ci] = 1;
     }
   };
   const coreFromOp = op => {
-    if (!op || op.type !== 'BUILT' || !op.inst || !Array.isArray(op.inst.parts)) return null;
-    const dp = op.inst.parts.find(pt => pt && pt.kind === 'ddsp');
-    if (!dp) return null;
-    const p = dp.set || dp.params || {};
-    const prog = Number(p.program != null ? p.program : -1);
-    const ca = clamp(Math.round(p.coreA != null ? p.coreA : 0), 0, 8);
-    const cb = clamp(Math.round(p.coreB != null ? p.coreB : 0), 0, 8);
-    const morph = Number(p.morph != null ? p.morph : 0);
-    const res = [];
-    if (ca === 0 && prog >= 147 && prog <= 158) res.push(8);
-    else res.push(ca);
-    if (morph > 2 && cb !== ca) res.push(cb);
-    return res;
+    if (!op || !op.type || op.type === 'OFF' || op.type === 'MANGLE') return null;
+    // Native programs and custom graphs count as instances too. Only A/B
+    // programs have selectable core ids. Never guess one from a patch name.
+    const cores = [];
+    if (op.type !== 'BUILT' || !Array.isArray(op.inst?.parts)) return cores;
+    for (const part of op.inst.parts) {
+      if (part.kind !== 'ddsp') continue;
+      const p = part.set || part.params || {};
+      cores.push(p.pcmA >= 0 ? 9 : Math.round(p.coreA || 0));
+      if ((op.pos ?? p.morph ?? 0) > 0) cores.push(p.pcmB >= 0 ? 9 : Math.round(p.coreB || 0));
+    }
+    return cores;
   };
 
   for (let ti = 0; ti < tracks.length; ti++) {
@@ -11846,10 +11479,10 @@ function updateCpuMonitorDom(nowMs, force) {
     if (se) se.textContent = subTxt;
   };
   const cfgCount = ch.coreCfg.reduce((a, b) => a + b, 0);
-  const fireNames = N9_CORE_NAMES.filter((_, i) => ch.coreFire[i]);
+  const fireNames = SPL.meta.n9Cores.map(c => c.tag).filter((_, i) => ch.coreFire[i]);
   updateChipCard('n9', ch.n9Pct,
-    `${ch.n9Instances} inst · ${ch.n9ActiveTracks} tracks · ${cfgCount}/9 cores${fireNames.length ? ' · firing ' + fireNames.join(' ') : ''}`, 'n9');
-  for (let ci = 0; ci < 9; ci++) {
+    `${ch.n9Instances} inst · ${ch.n9ActiveTracks} tracks · ${cfgCount}/${ch.coreCfg.length} cores${fireNames.length ? ' · firing ' + fireNames.join(' ') : ''}`, 'n9');
+  for (let ci = 0; ci < ch.coreCfg.length; ci++) {
     const ce = document.querySelector(`[data-cpu-n9-core="${ci}"]`);
     if (!ce) continue;
     ce.classList.toggle('configured', !!ch.coreCfg[ci]);
@@ -11907,7 +11540,7 @@ function escHtml(s) {
 }
 
 const prevTrackWidth = {};
-const N9_LFO_SRCS = [2, 3, 12]; // LFO1, LFO2, LFO3 in Synth.cpp src[]
+const N9_LFO_SRCS = [2, 3, 12, 13]; // Synth.cpp src[]
 const N9_MAT_MODES = [
   { v: 0, tag: 'OFF', name: 'Off' },
   { v: 1, tag: 'FM',  name: 'Phase FM' },
@@ -11946,7 +11579,7 @@ function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false,
     console.warn('Ignored unknown modulation destination:', dstName);
     return false;
   }
-  const li = clamp(Math.round(lfoIdx), 0, 2);
+  const li = clamp(Math.round(lfoIdx), 0, 3);
   const src = N9_LFO_SRCS[li];
   const a = clamp(Math.round(amt), -100, 100);
   const cur = Array.isArray(patch.mod) ? clone(patch.mod) : [];
@@ -11958,7 +11591,9 @@ function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false,
     cur[idx].src = src;
     cur[idx].amt = a;
   } else {
-    cur.push({ src, dst: validDst, amt: a, via: 0 });
+    const slot=cur.findIndex(r=>!r?.src||r.dst==='OFF');
+    if(slot<0 && cur.length>=M.MAX_ROUTES)return false;
+    cur[slot<0?cur.length:slot]={src,dst:validDst,amt:a,via:0};
   }
   const base = tr.mode === 3 ? ['tracks', trackIdx, 'kit', pIdx] : ['tracks', trackIdx, 'patch'];
   const ops = [O.set(base.concat(['mod']), cur.slice(0, 32))];
@@ -11970,7 +11605,7 @@ function setPatchModRoute(trackIdx, padIdx, lfoIdx, dstName, amt, quiet = false,
     let lfoDirty = !Array.isArray(patch.lfo) || patch.lfo.length <= li;
     if (fromTrackIdx != null && fromTrackIdx !== trackIdx && lfoWasUnused) {
       const srcTr = s.tracks && s.tracks[fromTrackIdx];
-      const srcPatch = activePatchFor(srcTr, srcTr && srcTr.mode === 3 ? 0 : 0);
+      const srcPatch = activePatchFor(srcTr, srcTr?.mode === 3 ? getTrackSoundState(fromTrackIdx).pad||0 : 0);
       const srcLfo = srcPatch && Array.isArray(srcPatch.lfo) && srcPatch.lfo[li];
       if (srcLfo) {
         lfos[li] = clone(srcLfo);
@@ -12147,58 +11782,26 @@ const MSEG_PRESETS = {
   stair:  { pts: [[15, 100, -85], [320, 70, -85], [320, 42, -85], [320, 18, -85], [450, 0, 0]], sus: -1, ls: -1, le: -1, loop: 'NONE', r: 380 },
 };
 
-const LFO_DIV_BEATS = [0, 0.25, 0.375, 0.5, 0.75, 1, 1.5, 2, 3, 4, 6, 8, 12, 16, 0.125, 0.1667, 0.3333, 0.6667, 1.3333, 2.6667, 32];
-const LFO_SHAPE_TAGS = ['SIN', 'TRI', 'SAW↑', 'SAW↓', 'SQR', 'S&H', 'SMTH', 'EXP↑', 'EXP↓', 'STEP', 'SIN²', 'PLS', 'GLD'];
-
-function evalLfoShape(shape, p, uni, seed) {
-  const ph = ((p % 1) + 1) % 1;
-  const s = shape | 0;
-  let y = 0;
-  if (s === 0) y = Math.sin(ph * Math.PI * 2);
-  else if (s === 1) y = 1 - 4 * Math.abs(ph - 0.5);
-  else if (s === 2) y = ph * 2 - 1;
-  else if (s === 3) y = 1 - ph * 2;
-  else if (s === 4) y = ph < 0.5 ? 1 : -1;
-  else if (s === 5) {
-    const k = Math.floor(ph * 4) + (seed || 0) * 17;
-    y = Math.sin(k * 127.1 + 311.7) * 43758.5453;
-    y = (y - Math.floor(y)) * 2 - 1;
-  } else if (s === 6) {
-    const q = ph * 4;
-    const i0 = Math.floor(q) + (seed || 0) * 17;
-    const f = q - Math.floor(q);
-    const sm = f * f * (3 - 2 * f);
-    const h0 = Math.sin(i0 * 127.1 + 311.7) * 43758.5453;
-    const h1 = Math.sin((i0 + 1) * 127.1 + 311.7) * 43758.5453;
-    y = ((h0 - Math.floor(h0)) * (1 - sm) + (h1 - Math.floor(h1)) * sm) * 2 - 1;
-  } else if (s === 7) y = Math.pow(ph, 2.5) * 2 - 1;
-  else if (s === 8) y = Math.pow(1 - ph, 2.5) * 2 - 1;
-  else if (s === 9) y = Math.floor(ph * 4) / 3 * 2 - 1;
-  else if (s === 10) { const sn = Math.sin(ph * Math.PI * 2); y = sn * Math.abs(sn); }
-  else if (s === 11) y = ph < 0.25 ? 1 : -1;
-  else {
-    const q = ph * 4;
-    const i0 = Math.floor(q) + (seed || 0) * 17;
-    const f = Math.min(1, (q - Math.floor(q)) * 2.5);
-    const h0 = Math.sin(i0 * 127.1 + 311.7) * 43758.5453;
-    const h1 = Math.sin((i0 + 1) * 127.1 + 311.7) * 43758.5453;
-    y = ((h0 - Math.floor(h0)) * (1 - f) + (h1 - Math.floor(h1)) * f) * 2 - 1;
-  }
-  return uni ? (y + 1) * 0.5 : y;
+const LFO_SHAPE_TAGS = M.LFO_SHAPES;
+function lfoFreqHz(lfo,bpm) {
+  const beats=M._internal.LFO_DIV_BEATS[lfo.div];
+  return beats ? (bpm||120)/(60*beats) : .02*2**(12*(lfo.rate??50)/127);
 }
 
-function lfoFreqHz(lfo, bpm) {
-  if (!lfo) return 1.0;
-  const div = lfo.div | 0;
-  if (div > 0 && div < LFO_DIV_BEATS.length) {
-    const beats = LFO_DIV_BEATS[div];
-    if (beats > 0) return clamp((bpm || 120) / (60 * beats), 0.05, 16);
+// Sample the same shape used by the editor, including custom and cube shapes.
+// Document edits replace the LFO object, invalidating only its own table.
+const lfoPictures = new WeakMap();
+function previewLfo(lfo,phase) {
+  let values=lfoPictures.get(lfo);
+  if(!values){
+    values=M.lfoPicture(lfo,[6,7,12].includes(lfo.shape)?4:1,256);
+    lfoPictures.set(lfo,values);
   }
-  const r = clamp(Number(lfo.rate != null ? lfo.rate : 50), 0, 127) / 127;
-  return 0.08 * Math.pow(180, r);
+  const value=values[Math.floor((phase-Math.floor(phase))*256)];
+  return lfo.uni?(value+1)*.5:value;
 }
 
-const LFO_COLORS = ['#38d9ff', '#ffba33', '#cc66ee'];
+const LFO_COLORS = ['#38d9ff', '#ffba33', '#cc66ee', '#62dbc2'];
 
 // Real 8-corner trilinear Wavecube sampler from decoded M.TABLE_ROM[cubeIdx].frames
 const _wcBufA = new Float32Array(128);
@@ -12278,12 +11881,12 @@ function drawAllWavecubeCanvases(nowMs) {
       let sum = 0;
       for (const r of patch.mod) {
         if (!r || r.dst !== dst || !r.amt) continue;
-        const li = r.src === 2 ? 0 : r.src === 3 ? 1 : r.src === 12 ? 2 : -1;
+        const li = N9_LFO_SRCS.indexOf(r.src);
         if (li < 0) continue;
         const lfo = Array.isArray(patch.lfo) && patch.lfo[li] ? patch.lfo[li] : { shape: 0, rate: 20, depth: 100, uni: 0, div: 0 };
         const hz = lfoFreqHz(lfo, bpm);
         const ph = (((tSec + dtSec) * hz + li * 0.23 + ti * 0.11) % 1 + 1) % 1;
-        const val = evalLfoShape(lfo.shape | 0, ph, !!lfo.uni, li + ti * 3);
+        const val = previewLfo(lfo, ph);
         const dep = clamp(Number(lfo.depth != null ? lfo.depth : 100), 0, 100) / 100;
         sum += val * (Number(r.amt) / 100) * dep * 0.45;
       }
@@ -12500,6 +12103,7 @@ function bindWavecubePointer() {
   });
 }
 
+const defaultPreviewLfo = M.lfo();
 function drawAllLfoCanvases(nowMs) {
   const nodes = document.querySelectorAll('canvas[data-lfo-cvs]');
   if (!nodes.length) return;
@@ -12511,18 +12115,22 @@ function drawAllLfoCanvases(nowMs) {
     const key = cvs.getAttribute('data-lfo-cvs') || '';
     const parts = key.split(':');
     const ti = Number(parts[0]);
-    const li = clamp(Number(parts[1]) || 0, 0, 2);
+    const li = clamp(Number(parts[1]) || 0, 0, 3);
     const tr = s.tracks[ti];
     if (!tr) return;
     const tSt = getTrackSoundState(ti);
     const patch = activePatchFor(tr, tr.mode === 3 ? (tSt.pad || 0) : 0);
-    const lfo = patch && Array.isArray(patch.lfo) && patch.lfo[li] ? patch.lfo[li] : { shape: 0, rate: 50, depth: 100, uni: 0, div: 0 };
+    const lfo = patch?.lfo?.[li] || defaultPreviewLfo;
+    const moving = window.S88Studio.lfoActive(patch,li);
+    if(!cvs.getClientRects().length)return;
+    const keyframe = moving ? null : lfo;
+    if (!moving && cvs.staticFrame === keyframe) return;
+    cvs.staticFrame = keyframe;
     const ctx = cvs.getContext && cvs.getContext('2d');
     if (!ctx) return;
     const w = cvs.width || 54;
     const h = cvs.height || 22;
     const col = LFO_COLORS[li] || '#38d9ff';
-    const sh = lfo.shape | 0;
     const uni = !!lfo.uni;
     const depth = clamp(Number(lfo.depth != null ? lfo.depth : 100), 0, 100) / 100;
     const hz = lfoFreqHz(lfo, bpm);
@@ -12551,7 +12159,7 @@ function drawAllLfoCanvases(nowMs) {
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const x = u * w;
-      const y = mapY(evalLfoShape(sh, u * cycles, uni, li + ti * 3));
+      const y = mapY(previewLfo(lfo, u * cycles));
       if (i === 0) ctx.moveTo(x, midY);
       ctx.lineTo(x, y);
     }
@@ -12565,7 +12173,7 @@ function drawAllLfoCanvases(nowMs) {
     for (let i = 0; i <= steps; i++) {
       const u = i / steps;
       const x = u * w;
-      const y = mapY(evalLfoShape(sh, u * cycles, uni, li + ti * 3));
+      const y = mapY(previewLfo(lfo, u * cycles));
       if (i === 0) ctx.moveTo(x, y);
       else ctx.lineTo(x, y);
     }
@@ -12573,9 +12181,11 @@ function drawAllLfoCanvases(nowMs) {
     ctx.lineWidth = w >= 120 ? 1.8 : 1.4;
     ctx.stroke();
 
+    if (!moving) return;
+    ctx.globalAlpha = .55;
     // Moving phase cursor + dot riding waveform
     const cx = phNow * w;
-    const cy = mapY(evalLfoShape(sh, phNow * cycles, uni, li + ti * 3));
+    const cy = mapY(previewLfo(lfo, phNow * cycles));
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -12584,8 +12194,9 @@ function drawAllLfoCanvases(nowMs) {
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(cx, cy, w >= 120 ? 3 : 2.1, 0, Math.PI * 2);
+    ctx.arc(cx, cy, w >= 120 ? 2 : 1.5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
   });
 }
 
@@ -12597,51 +12208,6 @@ function closeN9LfoPopup() {
   n9LfoPopState = null;
 }
 
-function makeN9DragBar(lblText, lo, hi, initVal, fmtFn, onChange) {
-  const row = document.createElement('div');
-  row.className = 'n9-mat-pop-amt';
-  const lbl = document.createElement('span');
-  lbl.textContent = lblText;
-  const bar = document.createElement('div');
-  bar.className = 'n9-mat-dragbar';
-  const fill = document.createElement('div');
-  fill.className = 'n9-mat-dragfill';
-  const readout = document.createElement('span');
-  readout.className = 'n9-mat-dragval';
-  bar.appendChild(fill);
-  bar.appendChild(readout);
-  let curV = clamp(Number(initVal) || 0, lo, hi);
-  const sync = v => {
-    curV = clamp(Math.round(v), lo, hi);
-    const pct = ((curV - lo) / Math.max(1, hi - lo)) * 100;
-    fill.style.width = pct.toFixed(1) + '%';
-    readout.textContent = fmtFn ? fmtFn(curV) : String(curV);
-  };
-  sync(curV);
-  bar.onpointerdown = ev => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    const upd = (e, quiet) => {
-      const r = bar.getBoundingClientRect();
-      const val = Math.round(lo + clamp((e.clientX - r.left) / Math.max(1, r.width), 0, 1) * (hi - lo));
-      sync(val);
-      onChange(val, quiet);
-    };
-    upd(ev, true);
-    const mv = e => upd(e, true);
-    const up = e => {
-      window.removeEventListener('pointermove', mv);
-      window.removeEventListener('pointerup', up);
-      upd(e, false);
-    };
-    window.addEventListener('pointermove', mv);
-    window.addEventListener('pointerup', up);
-  };
-  row.appendChild(lbl);
-  row.appendChild(bar);
-  return row;
-}
-
 function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
   closeN9MatrixPopup();
   closeN9LfoPopup();
@@ -12651,21 +12217,21 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
   const padIdx = tr.mode === 3 ? clamp((getTrackSoundState(trackIdx).pad) || 0, 0, 7) : 0;
   const patch = activePatchFor(tr, padIdx);
   if (!patch) return;
-  const li = clamp(Math.round(lfoIdx) || 0, 0, 2);
+  const li = clamp(Math.round(lfoIdx) || 0, 0, 3);
   const lfos = Array.isArray(patch.lfo) ? patch.lfo : [];
-  const lfo = Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 }, lfos[li] || {});
+  const lfo = M.lfo(lfos[li]);
   const srcCode = N9_LFO_SRCS[li];
 
   const pop = document.createElement('div');
   pop.id = 'n9-lfo-pop';
   pop.className = 'n9-mat-pop n9-lfo-pop';
 
-  // Header with L1/L2/L3 tabs
+  // One tab per LFO
   const hdr = document.createElement('div');
   hdr.className = 'n9-mat-pop-hdr';
   const tabs = document.createElement('div');
   tabs.className = 'n9-lfo-pop-tabs';
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < N9_LFO_SRCS.length; i++) {
     const tb = document.createElement('button');
     tb.type = 'button';
     tb.className = 'n9-lfo-pop-tab' + (i === li ? ' active' : '');
@@ -12697,31 +12263,53 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
   cvs.setAttribute('data-lfo-cvs', trackIdx + ':' + li);
   pop.appendChild(cvs);
 
+  let repaintCube;
   const writeLfoField = (field, val, quiet) => {
     const curTr = song() && song().tracks && song().tracks[trackIdx];
     const curP = activePatchFor(curTr, padIdx);
     const curArr = (curP && Array.isArray(curP.lfo)) ? clone(curP.lfo) : [{}, {}, {}];
     while (curArr.length <= li) curArr.push({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 0, uni: 0, depth: 100 });
     curArr[li][field] = val;
+    lfo[field] = val;
+    if(field==='depth'||field==='uni')repaintCube?.();
     setPatchField(trackIdx, padIdx, ['lfo'], curArr, 'LFO ' + (li + 1) + ' ' + field.toUpperCase(), 'lfopop:' + trackIdx + ':' + li + ':' + field, !!quiet);
   };
 
-  // Shape pills
-  const shGrid = document.createElement('div');
-  shGrid.className = 'n9-lfo-sh-grid';
-  const refreshSh = () => {
-    shGrid.querySelectorAll('button').forEach((b, bi) => b.classList.toggle('active', bi === (lfo.shape | 0)));
+  const chooser=document.createElement('select');
+  chooser.setAttribute('aria-label','LFO shape or wavecube');
+  const cubes=M.TABLE_ROM.filter(set=>set.frames?.length);
+  LFO_SHAPE_TAGS.slice(0,13).forEach((tag,i)=>chooser.add(new Option(tag,'shape/'+i)));
+  cubes.forEach(set=>chooser.add(new Option(set.name,'cube/'+set.name)));
+  chooser.value=lfo.shape===13?'cube/'+lfo.table:'shape/'+lfo.shape;
+  pop.appendChild(chooser);
+  const map=document.createElement('div');
+  pop.appendChild(map);
+  function changeShape(fields,quiet){
+    Object.assign(lfo,M.lfo({...lfo,...fields}));
+    const current=activePatchFor(song().tracks[trackIdx],padIdx);
+    const bank=Array.from({length:M.NUM_LFOS},(_,i)=>M.lfo(i===li?lfo:current.lfo?.[i]));
+    setPatchField(trackIdx,padIdx,['lfo'],bank,'LFO '+(li+1)+' SHAPE','lfo-shape:'+trackIdx+':'+padIdx+':'+li,quiet);
+  }
+  function refreshCube(){
+    repaintCube=null;
+    map.replaceChildren();
+    const set=cubes.find(c=>c.name===lfo.table);
+    if(!set || (lfo.shape!==13 && M.lfoPlace(lfo.shape)<0))return;
+    repaintCube=window.S88Studio.wavecube(map,{
+      set,modulation:lfo,point:[lfo.pos,lfo.posY,lfo.posZ],preview:()=>M.lfoPicture(lfo,1,192),
+      onMove:([pos,posY,posZ])=>{
+        chooser.value='cube/'+set.name;
+        changeShape({shape:13,pos,posY,posZ},true);
+      },
+      onCommit:scheduleRender
+    });
+  }
+  chooser.onchange=()=>{
+    changeShape(chooser.value.startsWith('shape/')?{shape:+chooser.value.slice(6)}:
+      {shape:13,table:chooser.value.slice(5),pos:0,posY:0,posZ:0},false);
+    refreshCube();
   };
-  LFO_SHAPE_TAGS.slice(0, 12).forEach((tag, si) => {
-    const sb = document.createElement('button');
-    sb.type = 'button';
-    sb.className = 'n9-lfo-sh-btn';
-    sb.textContent = tag;
-    sb.onclick = () => { lfo.shape = si; refreshSh(); writeLfoField('shape', si, false); };
-    shGrid.appendChild(sb);
-  });
-  refreshSh();
-  pop.appendChild(shGrid);
+  refreshCube();
 
   // Sync + Retrig + Uni row
   const optRow = document.createElement('div');
@@ -12752,13 +12340,15 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
   optRow.appendChild(uniBtn);
   pop.appendChild(optRow);
 
-  // Tactile dragbars (zero range sliders!)
-  pop.appendChild(makeN9DragBar('RATE', 0, 127, lfo.rate, v => {
-    const hz = lfoFreqHz({ rate: v, div: 0 }, s.bpm || 120);
-    return hz < 1 ? hz.toFixed(2) + 'Hz' : hz.toFixed(1) + 'Hz';
-  }, (v, q) => { lfo.rate = v; writeLfoField('rate', v, q); }));
-  pop.appendChild(makeN9DragBar('DEPTH', 0, 100, lfo.depth, v => v + '%', (v, q) => { lfo.depth = v; writeLfoField('depth', v, q); }));
-  pop.appendChild(makeN9DragBar('DELAY', 0, 5000, lfo.delay || 0, v => fmtMs(v), (v, q) => { lfo.delay = v; writeLfoField('delay', v, q); }));
+  const slider=window.S88Studio.infoSlider;
+  const rate=slider(pop,'Rate',lfo.rate,0,127,(v,q)=>writeLfoField('rate',v,q),v=>{
+    const hz=lfoFreqHz({rate:v,div:0},s.bpm||120);
+    return hz.toFixed(hz<1?2:1)+' Hz';
+  },50);
+  rate.hidden=!!lfo.div;
+  divSel.addEventListener('change',()=>{rate.hidden=!!lfo.div;});
+  slider(pop,'Depth',lfo.depth,0,100,(v,q)=>writeLfoField('depth',v,q),v=>v+'%',100);
+  slider(pop,'Delay',lfo.delay||0,0,5000,(v,q)=>writeLfoField('delay',v,q),fmtMs,0);
 
   // Active routes for this LFO
   const rtWrap = document.createElement('div');
@@ -12768,13 +12358,13 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
     curMods.forEach(r => {
       const rr = document.createElement('div');
       rr.className = 'n9-lfo-rt-row';
-      rr.appendChild(makeN9DragBar(r.dst, -100, 100, r.amt, v => (v > 0 ? '+' : '') + v + '%', (v, q) => {
-        setPatchModRoute(trackIdx, padIdx, li, r.dst, v, q);
-      }));
+      slider(rr,r.dst,r.amt,-100,100,(v,q)=>setPatchModRoute(trackIdx,padIdx,li,r.dst,v,q),
+        v=>(v>0?'+':'')+v+'%',0);
       const del = document.createElement('button');
       del.type = 'button';
       del.className = 'n9-mat-pop-x';
       del.textContent = '×';
+      del.setAttribute('aria-label','Remove '+r.dst+' route');
       del.onclick = () => {
         setPatchModRoute(trackIdx, padIdx, li, r.dst, 0, false);
         openN9LfoPopup(trackIdx, li, anchorEl);
@@ -12827,6 +12417,48 @@ function openN9LfoPopup(trackIdx, lfoIdx, anchorEl) {
 }
 
 
+// A drop prints one cycle of the selected shape into the visible lane.
+// It stays editable with the same grid, lock, cycle and undo semantics as drawing.
+async function stampLfo(payload,tgt){
+  const s=song(),source=s.tracks[payload.ti];
+  const patch=activePatchFor(source,getTrackSoundState(payload.ti).pad||0);
+  const lfo=M.lfo(patch?.lfo?.[payload.lfo]);
+  const shape=count=>M.lfoPicture(lfo,[6,7,12].includes(lfo.shape)?4:1,count)
+    .map(v=>clamp(.5+.5*v*(lfo.depth??100)/100,0,1));
+  if(tgt.hasAttribute('data-auto-track')){
+    const lanes=clone(s.automation||[]);
+    const ti=Number(tgt.dataset.autoTrack);
+    let lane=lanes.find(l=>l.id===tgt.dataset.laneId);
+    if(!lane){
+      lane={id:'lfo-'+Date.now(),name:s.tracks[ti].name+' PAN',
+        target:{track:ti,param:'pan',label:'Pan',lo:-100,hi:100},mode:'override',on:1};
+      lanes.push(lane);
+    }
+    const bars=projectBars(s),count=Math.min(255,Math.ceil(bars*4));
+    lane.points=cleanAutoPoints(shape(count).map((val,i)=>({bar:i*bars/count,val})));
+    Doc.dispatch([O.set(['automation'],lanes)],{label:'DRAW LFO CURVE'});
+  }else{
+    const ti=Number(tgt.dataset.track),sec=Number(tgt.dataset.sec),key=tgt.dataset.laneKey;
+    const lane=SPL.meta.lanes.find(l=>l.op===tgt.dataset.laneOp);
+    if(!lane)return;
+    const st=getOrCreateTfState(s,sec,ti);
+    const div=clampGridDiv(st.grids?.[key]||1),n=Math.max(1,Math.ceil(st.nBars*div));
+    const period=Math.min(n,Math.round((st.cycle[key]||0)*div)||n);
+    const values=shape(period),next=st.lanes[key].slice();
+    for(let i=0;i<period;i++){
+      const value=await SPL.laneF2V(lane,values[i]);
+      for(let j=i;j<n;j+=period)if(!st.locked?.includes(Math.floor(j/div)))next[j]=value;
+    }
+    if(song()!==s||!tgt.isConnected)return;
+    st.lanes[key]=next;
+    await commitTransforms(sec,ti,st,null,'DRAW LFO '+lane.name);
+    M.flush?.();
+    saveUiStateSync();
+  }
+  scheduleRender();
+  showS88Toast('LFO '+(payload.lfo+1)+' shape drawn · Undo to restore');
+}
+
 function bindVecPadPointer() {
   if (videoRuntime.vecBound) return;
   videoRuntime.vecBound = true;
@@ -12837,6 +12469,7 @@ function bindVecPadPointer() {
   let dragFlt = null;
   let dragMat = null;
   let lfoDrag = null;
+  const dropTarget=ev=>lfoDrag && ev.target.closest?.('[data-mod-drop][data-mod-track],.row-auto-lane[data-auto-track],.op-lane-seg[data-lane-key]');
   const f1 = v => Number(v).toFixed(1);
   const svgViewSize = svg => {
     const vb = (svg.getAttribute('viewBox') || '0 0 216 88').trim().split(/\s+/).map(Number);
@@ -13227,7 +12860,7 @@ function bindVecPadPointer() {
     const pill = ev.target && ev.target.closest ? ev.target.closest('[data-lfo-drag]') : null;
     if (!pill) return;
     const ti = Number(pill.getAttribute('data-lfo-track'));
-    const lfo = clamp(Number(pill.getAttribute('data-lfo-drag')) || 0, 0, 2);
+    const lfo = clamp(Number(pill.getAttribute('data-lfo-drag')) || 0, 0, 3);
     lfoDrag = { ti, lfo };
     try { ev.dataTransfer.setData('text/plain', JSON.stringify(lfoDrag)); ev.dataTransfer.effectAllowed = 'link'; } catch (_) {}
     document.body.classList.add('is-lfo-dragging');
@@ -13238,7 +12871,7 @@ function bindVecPadPointer() {
     document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
   });
   document.addEventListener('dragover', ev => {
-    const tgt = ev.target && ev.target.closest ? ev.target.closest('[data-mod-drop][data-mod-track]') : null;
+    const tgt = dropTarget(ev);
     if (!tgt) return;
     ev.preventDefault();
     try { ev.dataTransfer.dropEffect = 'link'; } catch (_) {}
@@ -13246,11 +12879,11 @@ function bindVecPadPointer() {
     tgt.classList.add('drop-hover');
   });
   document.addEventListener('dragleave', ev => {
-    const tgt = ev.target && ev.target.closest ? ev.target.closest('[data-mod-drop][data-mod-track]') : null;
+    const tgt = dropTarget(ev);
     if (tgt && (!ev.relatedTarget || !tgt.contains(ev.relatedTarget))) tgt.classList.remove('drop-hover');
   });
   document.addEventListener('drop', ev => {
-    const tgt = ev.target && ev.target.closest ? ev.target.closest('[data-mod-drop][data-mod-track]') : null;
+    const tgt = dropTarget(ev);
     if (!tgt) return;
     ev.preventDefault();
     document.querySelectorAll('.drop-hover').forEach(el => el.classList.remove('drop-hover'));
@@ -13261,10 +12894,14 @@ function bindVecPadPointer() {
     lfoDrag = null;
     document.body.classList.remove('is-lfo-dragging');
     if (!payload) return;
+    if (!tgt.hasAttribute('data-mod-drop')){
+      stampLfo(payload,tgt).catch(err=>{console.error(err);showS88Toast('Unable to draw LFO');});
+      return;
+    }
     const ti = Number(tgt.getAttribute('data-mod-track'));
     const pad = Number(tgt.getAttribute('data-mod-pad') || 0);
     const dst = tgt.getAttribute('data-mod-drop') || 'VEC X';
-    const lfoIdx = clamp(Number(payload.lfo) || 0, 0, 2);
+    const lfoIdx = clamp(Number(payload.lfo) || 0, 0, 3);
     const fromTi = Number.isFinite(Number(payload.ti)) ? Number(payload.ti) : null;
     const ok = setPatchModRoute(ti, pad, lfoIdx, dst, 65, false, fromTi);
     if (!ok) {
@@ -13287,7 +12924,7 @@ function bindVecPadPointer() {
     ev.preventDefault();
     ev.stopPropagation();
     const ti = Number(badge.getAttribute('data-mod-badge-track'));
-    const lfoIdx = clamp(Number(badge.getAttribute('data-mod-badge-lfo')) || 0, 0, 2);
+    const lfoIdx = clamp(Number(badge.getAttribute('data-mod-badge-lfo')) || 0, 0, 3);
     if (typeof openN9LfoPopup === 'function') openN9LfoPopup(ti, lfoIdx, badge);
   }, true);
   document.addEventListener('contextmenu', ev => {
@@ -13298,7 +12935,7 @@ function bindVecPadPointer() {
     const ti = Number(badge.getAttribute('data-mod-badge-track'));
     const pad = Number(badge.getAttribute('data-mod-badge-pad') || 0);
     const dst = badge.getAttribute('data-mod-badge-dst') || '';
-    const lfoIdx = clamp(Number(badge.getAttribute('data-mod-badge-lfo')) || 0, 0, 2);
+    const lfoIdx = clamp(Number(badge.getAttribute('data-mod-badge-lfo')) || 0, 0, 3);
     setPatchModRoute(ti, pad, lfoIdx, dst, 0, false);
     showS88Toast('Cleared modulation on ' + dst);
     scheduleRender();
@@ -13400,14 +13037,14 @@ function evalTrackModDelta(patch, ti, dst, bpm, tSec) {
   let hasRoute = false;
   for (const r of patch.mod) {
     if (!r || r.dst !== dst || !r.amt) continue;
-    const li = r.src === 2 ? 0 : r.src === 3 ? 1 : r.src === 12 ? 2 : -1;
+    const li = N9_LFO_SRCS.indexOf(r.src);
     if (li < 0) continue;
     hasRoute = true;
     if (mainLfo < 0) mainLfo = li;
     const lfo = Array.isArray(patch.lfo) && patch.lfo[li] ? patch.lfo[li] : { shape: 0, rate: 50, depth: 100, uni: 0, div: 0 };
     const hz = lfoFreqHz(lfo, bpm);
     const ph = ((tSec * hz + li * 0.23 + ti * 0.11) % 1 + 1) % 1;
-    const val = evalLfoShape(lfo.shape | 0, ph, !!lfo.uni, li + ti * 3);
+    const val = previewLfo(lfo, ph);
     const dep = clamp(Number(lfo.depth != null ? lfo.depth : 100), 0, 100) / 100;
     sum += val * (Number(r.amt) / 100) * dep * 0.5;
   }
@@ -13431,7 +13068,7 @@ function drawAllModulatedInfosliders(nowMs) {
     const patch = activePatchFor(tr, pad);
     const rng = el.querySelector('.isl-mod-range');
     const ndl = el.querySelector('.isl-mod-needle');
-    const barFill = el.querySelector('.isl-bar-fill');
+    // Keep the fill anchored at the user's setting.
     const res = evalTrackModDelta(patch, ti, dst, bpm, tSec);
     if (!res.hasRoute) {
       if (rng) rng.style.opacity = '0';
@@ -13445,7 +13082,7 @@ function drawAllModulatedInfosliders(nowMs) {
       rng.style.left = Math.min(basePct, livePct).toFixed(1) + '%';
       rng.style.width = Math.max(1.5, Math.abs(livePct - basePct)).toFixed(1) + '%';
       rng.style.background = col;
-      rng.style.opacity = '0.52';
+      rng.style.opacity = '0.18';
     }
     if (ndl) {
       ndl.style.left = livePct.toFixed(1) + '%';
@@ -13453,10 +13090,7 @@ function drawAllModulatedInfosliders(nowMs) {
       ndl.style.color = col;
       ndl.style.opacity = '1';
     }
-    if (barFill) {
-      barFill.style.width = livePct.toFixed(1) + '%';
-      barFill.style.background = col;
-    }
+
   });
 
   // 2. Live-animated Vector XY pad puck from LFO → VEC X / VEC Y routes
@@ -13516,6 +13150,8 @@ function drawAllModulatedInfosliders(nowMs) {
 }
 
 function updateLiveMetersAndVisuals(nowMs) {
+  const bank=document.querySelector('.desk-bank');
+
   if (M.meters) {
     document.querySelectorAll('.track-vu-fill[data-vu-track]').forEach(el => {
       const ti = Number(el.getAttribute('data-vu-track'));
@@ -13541,6 +13177,7 @@ function updateLiveMetersAndVisuals(nowMs) {
   const samples = web && typeof web.masterScope === 'function' ? web.masterScope() : null;
   const bins = web && typeof web.masterSpectrum === 'function' ? web.masterSpectrum() : null;
   drawMiniScope(samples);
+  if(bank)bank.meter?.(M.meters,M.masterLR,samples);
   bindVideoStagePointer();
   bindVecPadPointer();
   drawAllLfoCanvases(nowMs);
@@ -13557,12 +13194,13 @@ function tick(nowMs) {
   const tTick0 = performance.now();
   const s = song();
   const ph = document.getElementById('playhead');
-  if (ph && s && M.transport) {
+  const location=document.querySelector('.ds-location');
+  if ((ph||location) && s && M.transport) {
     const playing = isPlaying();
     const totalBars = (s.sections || []).reduce((a, sec) => a + (sec.bars || 4) * (sec.repeat || 1), 0);
-    if (playing && totalBars > 0) {
-      let steps = typeof M.heardSteps === 'function' ? M.heardSteps() : (M.transport.posSteps || 0);
-      if (statusClock.valid) {
+    if (totalBars > 0) {
+      let steps = playing && typeof M.heardSteps === 'function' ? M.heardSteps() : (M.transport.posSteps || 0);
+      if (playing && statusClock.valid) {
         const dtSec = clamp((performance.now() - statusClock.atMs) / 1000, 0, 0.08);
         const stepRate = (statusClock.bpm / 60) * 4;
         steps = statusClock.steps + dtSec * stepRate;
@@ -13573,13 +13211,23 @@ function tick(nowMs) {
         const le = Math.max(ls + 1, Math.ceil(ui.loop.end_bar));
         if (bar >= le && bar < le + 0.15) bar = ls + (bar - le);
       }
-      const headEl = document.querySelector('.timeline .lane-head');
-      const headW = headEl ? headEl.offsetWidth : 222;
-      ph.style.left = (headW + bar * BAR_W) + 'px';
-      ph.classList.add('on');
-    } else {
-      ph.classList.remove('on');
+      if(location){
+        const beat=Math.floor(bar*4);
+        if(location.beat!==beat){
+          location.beat=beat;
+          const counter=location.closest('.ds-counter');
+          counter.dataset.beat=String(beat%4);
+          counter.setAttribute('role','img');
+          counter.setAttribute('aria-label','Bar '+(Math.floor(bar)+1)+', beat '+(beat%4+1));
+          location.style.width=(beat*25/totalBars)+'%';
+        }
+      }
+      if(playing && ph){
+        const headEl=document.querySelector('.timeline .lane-head');
+        ph.style.left=((headEl?.offsetWidth||222)+bar*BAR_W)+'px';
+      }
     }
+    ph?.classList.toggle('on',playing && totalBars>0);
   }
   updateLiveMetersAndVisuals(nowMs || performance.now());
   // Live Note Editor playhead
@@ -13617,6 +13265,14 @@ function tick(nowMs) {
 }
 
 window.addEventListener('keydown', e => {
+  if (e.target.closest?.('.studio-dialog')) return;
+  if(ui.hub_open){
+    if(e.key==='Escape'&&!activePicker){
+      e.preventDefault();
+      dispatchAction({do:'close_hub'});
+    }
+    return;
+  }
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
@@ -13716,7 +13372,6 @@ async function boot() {
     await Promise.all([M.ready, SPL.ensureReady()]);
     if (!M.song && M.newSong) M.song = M.newSong();
     Doc.ensure();
-    await portSongToNeural9(M.song);
     initialDemoSong = clone(M.song);
 
     // Restore saved user song & workspace state instead of resetting to the demo song!
@@ -13731,7 +13386,6 @@ async function boot() {
           }
         }
       }
-      await portSongToNeural9(savedSong);
       Doc.load(savedSong, { keepHistory: false });
       if (M.flush) M.flush();
     } else if (M.flush) {

@@ -90,6 +90,59 @@ struct AcousticDrumVoice {
     float mDecay[12] = {};
     float mRatio[12] = {};
     MiniSvf shellF, wireF, brightF;
+    // Overlapping groups of short-lived plate resonances. Their shared
+    // energy can decay slowly without leaving one sinusoid ringing.
+    MiniSvf bands[12];
+    float tipEnv=0, tipDecay=0, rise=0, riseDecay=0, scatter=0;
+    double bandTune=0;
+    float bandOpen=-1;
+    void tuneWash(const ModelFitRow& f) {
+        const bool crash=id==42;
+        const float spread=std::clamp(f.p[1],.85f,1.35f);
+        const float tau=std::max(.012f,f.p[2]*.001f)*
+            (id==39 ? .29f+.48f*openAmt : crash ? .32f+.49f*openAmt : .24f+.55f*openAmt);
+        for(int i=0;i<12;++i){
+            const float u=float(i)/11;
+            if(bandTune!=tuneRatio){
+                const double center=f.p[0]*(crash?4.6:5.2)*std::pow(tuneRatio,.48)
+                    *std::pow(crash?10.5:6.1,double(u*spread))*mRatio[i];
+                bands[i].set(center,3.0+2.1*u,sr);
+            }
+            // High bands fade earlier. Keep a floor under the hiss until
+            // the remaining bands have also fallen below audibility.
+            mDecay[i]=std::exp(-float(dt)*(1+.84f*u*u)/tau);
+        }
+        bandTune=tuneRatio;
+        bandOpen=openAmt;
+    }
+    float wash(const ModelFitRow& f) {
+        const bool crash=id==42;
+        const float shimmer=std::clamp(f.p[3]*(.5f+.85f*vel),0.f,1.5f);
+        const float shared=nextNoise(rng);
+        scatter+=.035f*(shared-scatter);
+        float plate=0;
+        for(int i=0;i<12;++i){
+            const float u=float(i)/11;
+            const float weight=.62f+u*(.22f+.62f*strikePos)+(1-u)*f.p[4]*.55f;
+            const float drive=.32f*shared+.86f*nextNoise(rng);
+            float lp,bp,hp;
+            bands[i].step(drive,lp,bp,hp);
+            plate+=bp*mAmp[i]*weight;
+            mAmp[i]*=mDecay[i];
+        }
+        const float bloom=1-(crash?.68f:.18f)*rise;
+        const float air=shared*mAmp[4]*(.24f+.24f*shimmer);
+        const float stick=nextNoise(rng)*tipEnv*(.25f+.85f*stickHard)*f.p[6]*vel;
+        const float metal=plate*(.43f+.15f*shimmer)*(1+shimmer*scatter);
+        tipEnv*=tipDecay;
+        rise*=riseDecay;
+        float lp,bp,hp;
+        brightF.step(bloom*(metal+air)+stick,lp,bp,hp);
+        if(mAmp[0]<1e-4f && tipEnv<1e-5f)done=true;
+        // Match the kit balance after replacing the sparse plate partials.
+        const float level=crash ? .36f : id==39 ? .42f : .49f;
+        return level*(hp*(.78f+.28f*bright)+bp*(crash ? .65f : .36f))*(.44f+.2f*roomAmt);
+    }
     uint32_t rng = 0x9E3779B9u;
     float tailEnv = 0.f;
     bool isCymbal = false;
@@ -108,6 +161,7 @@ struct AcousticDrumVoice {
         roomAmt = std::clamp(pp.p6, 0.f, 1.f);
         const ModelFitRow& f = fitOf(id);
         if (isCymbal) {
+            if(id!=41 && bandTune>0 && (bandTune!=tuneRatio || bandOpen!=openAmt))tuneWash(f);
             brightF.set(double(f.p[5]) * (0.55 + 0.9 * bright), 0.72, sr);
         } else {
             shellF.set(double(f.p[5]) * tuneRatio, id == 38 ? 3.8 : 2.1, sr);
@@ -129,7 +183,18 @@ struct AcousticDrumVoice {
         tailEnv = 1.f;
 
         if (isCymbal) {
-            // 12 inharmonic B20 bronze plate modes
+            if(id!=41){
+                for(int i=0;i<12;++i){
+                    mRatio[i]=1+.043f*nextNoise(rng);
+                    mAmp[i]=vel*(1+.28f*(vel-.5f)*float(i)/11);
+                }
+                tipEnv=rise=1;
+                tipDecay=std::exp(-float(dt)/.0028f);
+                riseDecay=std::exp(-float(dt)/(id==42?.019f:.002f));
+                tuneWash(f);
+                return;
+            }
+            // The ride keeps its distinct tuned tip ping.
             static constexpr float CYM_RATIOS[12] = {
                 1.000f, 1.483f, 2.091f, 2.714f, 3.382f, 4.117f,
                 4.926f, 5.839f, 6.912f, 8.145f, 9.573f, 11.24f
@@ -182,7 +247,7 @@ struct AcousticDrumVoice {
         float energy = 0.f;
 
         if (isCymbal) {
-            const float dampMul = (id == 39) ? (0.85f + 0.15f * openAmt) : 1.f;
+            if(id!=41)return wash(f);
             float sum = 0.f;
             for (int m = 0; m < 12; ++m) {
                 const double freq = double(f.p[0]) * tuneRatio * double(mRatio[m]);
@@ -190,7 +255,7 @@ struct AcousticDrumVoice {
                 ph[m] += freq * dt;
                 if (ph[m] >= 1.0) ph[m] -= 1.0;
                 sum += std::sin(float(TAU_2PI * ph[m])) * mAmp[m];
-                mAmp[m] *= mDecay[m] * dampMul;
+                mAmp[m] *= mDecay[m];
                 energy += mAmp[m];
             }
             // Nonlinear B20 shimmer bloom + stick tip transient

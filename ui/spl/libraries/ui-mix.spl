@@ -1010,3 +1010,29 @@ def render_master_mix_row(song_d, st, ctx)
     ui_el("div", "lane-body lane-body-sig", [ui_el("div", "sig-chain sig-master-chain", chain)])
   ])
 end
+
+# Vertical console. The inspector reuses the complete row editor.
+def render_console(song_d, st, ctx)
+  let ti = clamp(st.active_track, 0, len(song_d.tracks)-1)
+  let previews = []
+  for tr in song_d.tracks as i
+    push(previews, ui_el("div", "desk-eq", [viz_eq_svg(tr.eq, ui_track_color(i), true)]))
+  end
+  let detail = []
+  if st.mix_detail == "channel"
+    let view = copy(st)
+    view.compact_all = false
+    view.compact_rows = {}
+    push(detail, ui_el_a("div", "lane-body-sig", {"data-sig-track": str(ti)}, [render_mix_row(song_d,song_d.tracks[ti],ti,view,ctx)]))
+  end
+  if st.mix_detail == "buses"
+    push(detail, render_submix_row(song_d,st,ctx))
+    push(detail, render_fx_rack_row(song_d,st,ctx))
+    push(detail, render_master_mix_row(song_d,st,ctx))
+  end
+  return ui_el("main","mix-desk",[
+    ui_el("div","desk-bar",[]),
+    ui_el("div","desk-bank",previews),
+    ui_el("div","desk-detail",detail)
+  ])
+end

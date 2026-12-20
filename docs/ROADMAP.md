@@ -1,5 +1,23 @@
 # Stellate 88 roadmap
 
+## December 19 · Studio and string models
+
+**Start here.** Open Learn in the Studio toolbar for Fux, guided practice and the four courses. Energy opens the genre coach with the selected style. Closing a lesson returns to the same curve. Play in Energy runs a separate preview transport. The lesson workspace loads the existing machine from `ui/os/packages.json` in `ui/learn.html`.
+
+### Next work, in order
+
+1. **Cello transitions and timbre.** The latest Bach BWV 1007 Prelude excerpt has less bow hiss, but the upper line still sounds nasal. On A3 and B3 the fundamental dominates where the Philharmonia references have a stronger second harmonic. Compare matched bow strokes at the same loudness before changing the overall spectral balance again. Measure onset, sustain and release separately. Carry the travelling wave through same-string slurs and test open-string crossings separately. See [bow motion and bridge measurements](BOWED-STRINGS.md).
+2. **Piano repeatability.** Reproduce the intermittent sample mismatch at MIDI key 100 in the direct Grand Piano path after changing keys. Compare a fresh engine with a silent gap and a hard reset. Check tails, voice reuse and capture history before changing tolerances.
+3. **Shared body.** Check coupling on unison copies and mixed-family Material patches. The current track takes its body profile from the first enabled string operator. Validate independent damping and energy transfer with simultaneous notes.
+4. **Learn and Energy.** Verify audible preview, lesson switching, saving progress and audio teardown on phones. The focused browser checks used silent fixtures for the band. The lessons still use the original canvas interface. Adapt the lesson controls and grid to the shared Studio components, especially in portrait.
+5. **Studio accessibility.** Extend the picker contrast check to disabled controls, keyboard focus and other skins. Check toolbar reachability at narrow widths.
+
+Focused checks for this checkpoint include `tests/studio-learn.mjs`, `tests/studio-energy.mjs` and `tests/studio-preset-contrast.mjs` with a local Studio URL, plus the articulation, Material, string-contact, capture and performer tests. The native bridge test is in `tests/string-body.cpp`. The full gate was not run.
+
+## December 19 · Instrument performance
+
+The [live player](PLAYER.md) tracks two hands, checks guitar grips and applies measured onset curves. Sound displays finger positions and Material displays inferred gestures. Next, validate transitions against aligned multi-note performances, measure rank-specific wind demand and compare hand assignments against annotated fingerings.
+
 ## Current checkpoint · December 16, 2026
 
 `main` includes the full multi-phase evolution ([Next-Generation Master Plan](NEXT-PLAN.md), Phases 1–6), rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
@@ -67,6 +85,8 @@ All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.jso
 [Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Play, Mix, Arrange, Keys, Acid and Pulse. [Touch checks](../tests/ui/lores.js) follow a pad between Notes, Sound and Mix and check that choosing a drum leaves a group insert open. [Studio preview tests](../tests/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
 
 ## Compose in studios
+
+[Studio controls and host sketches](STUDIO_HOSTS.md) document the Energy editor, the seven score sources, the shared control interface and the screen review. Check how easily a first-time player can predict the gold entry region and recover a previous arrangement with Undo.
 
 - [ ] Play through each room's lesson with someone who has not seen it. Measure where they hesitate (the recap keeps
   touches and seconds per step) and rewrite those steps.
