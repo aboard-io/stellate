@@ -15944,6 +15944,32 @@ function buildRawMenuTree(act) {
     ];
   }
 
+  if (menu === 'send_fx_pick') {
+    const fi = clamp(Number(act.idx) || 0, 0, 2);
+    const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
+    const cur = (s.fx && s.fx[fi] && s.fx[fi].type) || 'OFF';
+    return fxTypes.map(ft => ({
+      label: ft,
+      active: cur === ft,
+      onSelect: () => {
+        Doc.dispatch([O.set(['fx', fi, 'type'], ft)], { label: 'SEND ' + ['A', 'B', 'C'][fi] + ' ' + ft });
+        scheduleRender();
+      },
+    }));
+  }
+
+  if (menu === 'sub_fx_pick') {
+    const bi = clamp(Number(act.idx) || 0, 0, 3);
+    const fxTypes = M.FX_TYPES || ['OFF', 'COMPRESSOR', 'DRIVE', 'ENSEMBLE', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'CHORUS'];
+    const g = Array.isArray(s.groups) && s.groups[bi];
+    const cur = (g && Array.isArray(g.inserts) && g.inserts[0] && g.inserts[0].type) || 'OFF';
+    return fxTypes.map(ft => ({
+      label: ft,
+      active: cur === ft,
+      onSelect: () => dispatchAction({ do: 'sub_ins_type', idx: bi }, null, { value: ft }),
+    }));
+  }
+
   if (menu === 'master_menu') {
     const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
     const makeSendMenu = idx => ({

@@ -500,42 +500,147 @@ def render_raw_timeline(song_d, st, ctx)
     push(rows, p_el_a("div", row_cls, {"data-track": str(ti)}, [p_el("div", "lane-head", head_ch), body_node]))
   end
 
+  push(rows, render_raw_buses_row(song_d, st, ctx))
+  push(rows, render_raw_sends_row(song_d, st, ctx))
+  push(rows, render_raw_final_mix_row(song_d, st, ctx))
   push(rows, p_el_a("div", "playhead", {id: "playhead"}, []))
   return p_el("main", "arrange-wrap raw-home-timeline", [p_el("div", "timeline", rows)])
 end
 
-# ---- 4. PINNED MASTER FOOTER BAR (replaces standalone Mix page!)
-def render_raw_master_bar(song_d, st, ctx)
+# ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS (live right beneath tracks!)
+def render_raw_buses_row(song_d, st, ctx)
+  let groups = type(song_d.groups) == "list" ? song_d.groups : []
+  let cards = []
+  for gp in groups as gi
+    let col = raw_track_color(gi + 4)
+    let ins_lbl = "NO FX"
+    if type(gp.inserts) == "list" and len(gp.inserts) > 0 and gp.inserts[0] != none and gp.inserts[0].type != "OFF"
+      ins_lbl = str(gp.inserts[0].type)
+    end
+    let out_v = gp.out ?? 0
+    let out_lbl = out_v > 0 ? ("SUB " + str(out_v)) : "MST"
+    let sa = (type(gp.sends) == "list" and len(gp.sends) > 0) ? round(gp.sends[0] ?? 0) : 0
+    push(cards, p_el_s("div", "raw-bus-card", {"border-top": "5px solid " + col}, [
+      p_el("div", "raw-bus-top", [
+        p_txt("span", "raw-bus-name", gp.name != "" ? gp.name : ("SUB " + str(gi + 1))),
+        p_el("div", "raw-cluster", [
+          p_txt("span", "raw-bus-route", "-> " + out_lbl),
+          p_btn("", "M", gp.mute == true, "red", "Mute bus", {do: "sub_toggle", idx: gi, field: "mute"}),
+          p_btn("", "S", gp.solo == true, "amber", "Solo bus", {do: "sub_toggle", idx: gi, field: "solo"}),
+          p_btn("close", "", false, "red", "Remove bus", {do: "sub_remove", idx: gi})
+        ])
+      ]),
+      p_wave("raw-vu-horiz", [p_el_a("div", "group-vu-fill", {"data-vu-group": str(gi), style: "background:" + col}, [])], {title: "Bus meter"}),
+      p_el("div", "raw-pair", [
+        p_slider("LVL", 0, 100, 1, round(gp.level ?? 80), str(round(gp.level ?? 80)), {do: "sub_field", idx: gi, field: "level", quiet: true}, {col: col, def: 80}),
+        p_slider("PAN", -100, 100, 1, round(gp.pan ?? 0), _raw_pan_str(gp.pan ?? 0), {do: "sub_field", idx: gi, field: "pan", quiet: true}, {col: "#111111", fmt: "pan", def: 0})
+      ]),
+      p_el("div", "raw-pair", [
+        p_slider("SND A", 0, 100, 1, sa, str(sa), {do: "sub_send", idx: gi, sidx: 0, quiet: true}, {col: "#0099CC", def: 0}),
+        p_slider("FB", 0, 100, 1, round(gp.fbLoop ?? 0), str(round(gp.fbLoop ?? 0)), {do: "sub_fb_loop", idx: gi, quiet: true}, {col: "#FFB800", def: 0})
+      ]),
+      p_menu("fx", ins_lbl, "sub_fx_pick", {idx: gi}, false, "cyan", "Bus DSP-88 insert effect")
+    ]))
+  end
+  if len(cards) == 0
+    push(cards, p_txt("span", "raw-grp-lbl", "No submix buses yet — click + BUS or AUTO 3 to create DRUMS / BASS / MUSIC buses."))
+  end
+  let head_btns = [p_btn("plus", "BUS", false, "blue", "Add submix bus (up to 4)", {do: "sub_add"})]
+  if len(groups) == 0
+    push(head_btns, p_btn("mix", "AUTO 3", false, "amber", "Create DRUMS, BASS & MUSIC buses and route tracks", {do: "sub_add_studio_buses"}))
+  end
+  return p_el("div", "lane-row raw-sys-row", [
+    p_el("div", "lane-head raw-sys-head", [
+      p_txt("span", "raw-sys-title", "BUSES"),
+      p_el("div", "raw-cluster", head_btns)
+    ]),
+    p_el("div", "raw-inline-body raw-bus-body", cards)
+  ])
+end
+
+def render_raw_sends_row(song_d, st, ctx)
+  let fx_list = type(song_d.fx) == "list" ? song_d.fx : []
+  let letters = ["A", "B", "C"]
+  let cols = ["#0099CC", "#FFB800", "#7B2CBF"]
+  let cards = []
+  for fi in range(3)
+    let f = fi < len(fx_list) ? fx_list[fi] : {type: "OFF", ret: 70, feed: 0, sync: false}
+    let ft = (f.type != none and f.type != "") ? str(f.type) : "OFF"
+    push(cards, p_el_s("div", "raw-fx-card", {"border-top": "5px solid " + cols[fi]}, [
+      p_el("div", "raw-bus-top", [
+        p_txt("span", "raw-bus-name", "SEND " + letters[fi]),
+        p_btn("", f.sync == true ? "SYNC" : "FREE", f.sync == true, "amber", "Toggle BPM beat sync", {do: "mix_fx_toggle_sync", idx: fi})
+      ]),
+      p_menu("fx", ft, "send_fx_pick", {idx: fi}, ft != "OFF", "cyan", "Choose Send " + letters[fi] + " FX"),
+      p_el("div", "raw-pair", [
+        p_slider("RET", 0, 100, 1, round(f.ret ?? 70), str(round(f.ret ?? 70)) + "%", {do: "mix_fx_field", idx: fi, field: "ret", quiet: true, unit: "%"}, {col: cols[fi], def: 70}),
+        p_slider("FEED", 0, 100, 1, round(f.feed ?? 0), str(round(f.feed ?? 0)) + "%", {do: "mix_fx_field", idx: fi, field: "feed", quiet: true, unit: "%"}, {col: "#E52521", def: 0})
+      ])
+    ]))
+  end
+  return p_el("div", "lane-row raw-sys-row", [
+    p_el("div", "lane-head raw-sys-head", [
+      p_txt("span", "raw-sys-title", "SEND FX"),
+      p_txt("span", "raw-grp-lbl", "DSP-88")
+    ]),
+    p_el("div", "raw-inline-body raw-sends-body", cards)
+  ])
+end
+
+def render_raw_final_mix_row(song_d, st, ctx)
   let mx = song_d.mix ?? {}
+  let meq = mx.eq ?? {}
+  let meq_on = meq.on != false
   let mvol = round(song_d.master ?? 85)
   let glue_v = round(mx.glue ?? 30)
   let tape_v = round(mx.tape ?? 20)
   let gain_v = mx.gain != none ? mx.gain : 0
   let ceil_v = mx.ceiling != none ? mx.ceiling : -1
 
-  return p_el("footer", "raw-master-bar", [
-    p_el("div", "raw-cluster", [
-      p_txt("span", "raw-badge", "MASTER"),
-      p_menu("export", "OUT", "master_menu", {}, false, "green", "Send FX A/B/C, Auto Mix, Floppy & Patchbay")
+  return p_el("div", "lane-row raw-sys-row raw-final-row", [
+    p_el_s("div", "lane-head raw-sys-head", {"border-left": "6px solid #00A859"}, [
+      p_txt("span", "raw-sys-title", "FINAL MIX"),
+      p_el("div", "raw-cluster", [
+        p_menu("export", "OUT", "master_menu", {}, false, "green", "Export, Optical Floppy & Patchbay"),
+        p_btn("eq", "A-EQ", false, "cyan", "Auto EQ all tracks", {do: "mix_smart_eq"}),
+        p_btn("mix", "A-MIX", false, "green", "Auto Mix (-14 LUFS)", {do: "mix_smart_mix"})
+      ])
     ]),
-    p_wave("raw-scope-mini", [{t: "canvas", c: "raw-scope-mini-cvs", a: {id: "mini-scope-cvs", width: "160", height: "38"}}], {title: "Live master scope"}),
-    p_el("div", "raw-vu-pair", [
-      p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),
-      p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
-    ]),
-    p_el("div", "raw-master-sliders", [
-      p_slider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#FFB800", def: 30}),
-      p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20}),
-      p_slider("GAIN", -12, 12, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#1D5BFF", def: 0}),
-      p_slider("CEIL", -6, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1})
-    ]),
-    p_el("div", "raw-cluster", [
-      p_btn("", "COMP", mx.comp == true, "amber", "Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
-      p_btn("", "LIM", mx.limiter == true, "red", "Limiter", {do: "mix_toggle_bus", field: "limiter"}),
-      p_btn("eq", "A-EQ", false, "cyan", "Auto EQ", {do: "mix_smart_eq"}),
-      p_btn("mix", "A-MIX", false, "green", "Auto Mix", {do: "mix_smart_mix"})
-    ]),
-    p_slider("OUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-master-vol master-vol-isl"})
+    p_el("div", "raw-inline-body raw-final-body", [
+      p_wave("raw-scope-final", [{t: "canvas", c: "raw-scope-final-cvs", a: {id: "mini-scope-cvs", width: "184", height: "54"}}], {title: "Live master scope"}),
+      p_el("div", "raw-vu-pair final", [
+        p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),
+        p_wave("raw-vu-horiz sm", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
+      ]),
+      p_el("div", "raw-final-group", [
+        p_el("div", "raw-cluster", [
+          p_txt("span", "raw-grp-lbl", "MASTER EQ"),
+          p_btn("", meq_on ? "ON" : "OFF", meq_on, "cyan", "Toggle Master EQ", {do: "mix_master_eq_toggle"}),
+          p_btn("", "FLAT", false, "", "Reset Master EQ flat", {do: "mix_master_eq_flat"})
+        ]),
+        p_el("div", "raw-pair-4", [
+          p_slider("LOW", 0, 127, 1, round(meq.low ?? 64), _raw_eq_db(meq.low) + "dB", {do: "mix_master_eq_field", field: "low", quiet: true}, {col: "#FFB800", def: 64}),
+          p_slider("MID", 0, 127, 1, round(meq.mid ?? 64), _raw_eq_db(meq.mid) + "dB", {do: "mix_master_eq_field", field: "mid", quiet: true}, {col: "#00A859", def: 64}),
+          p_slider("HIGH", 0, 127, 1, round(meq.high ?? 64), _raw_eq_db(meq.high) + "dB", {do: "mix_master_eq_field", field: "high", quiet: true}, {col: "#0099CC", def: 64}),
+          p_slider("HPF", 0, 127, 1, round(meq.cut ?? 0), str(round(meq.cut ?? 0)), {do: "mix_master_eq_field", field: "cut", quiet: true}, {col: "#E52521", def: 0})
+        ])
+      ]),
+      p_el("div", "raw-final-group", [
+        p_el("div", "raw-cluster", [
+          p_btn("", "COMP", mx.comp == true, "amber", "Glue Compressor", {do: "mix_toggle_bus", field: "comp"}),
+          p_btn("", "MONO", mx.monoBass == true, "blue", "Mono Bass Crossover", {do: "mix_toggle_bus", field: "monoBass"}),
+          p_btn("", "DITH", mx.dither == true, "violet", "16-bit Dither", {do: "mix_toggle_bus", field: "dither"}),
+          p_btn("", "LIMIT", mx.limiter == true, "red", "Brickwall Limiter", {do: "mix_toggle_bus", field: "limiter"})
+        ]),
+        p_el("div", "raw-pair-4", [
+          p_slider("GLUE", 0, 100, 1, glue_v, str(glue_v) + "%", {do: "mix_bus_field", field: "glue", quiet: true, unit: "%"}, {col: "#FFB800", def: 30}),
+          p_slider("TAPE", 0, 100, 1, tape_v, str(tape_v) + "%", {do: "mix_bus_field", field: "tape", quiet: true, unit: "%"}, {col: "#F07C00", def: 20}),
+          p_slider("GAIN", -12, 12, 0.5, gain_v, str(gain_v) + "dB", {do: "mix_bus_field", field: "gain", quiet: true, unit: "dB"}, {col: "#1D5BFF", def: 0}),
+          p_slider("CEIL", -6, 0, 0.5, ceil_v, str(ceil_v) + "dB", {do: "mix_bus_field", field: "ceiling", quiet: true, unit: "dB"}, {col: "#E52521", def: -1})
+        ])
+      ]),
+      p_slider("OUTPUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-final-out master-vol-isl"})
+    ])
   ])
 end
 
@@ -907,7 +1012,7 @@ def render_home(song_d, st, ctx)
   end
   main_view.infoSlider = p_slider("", 0, 127, 1, 0, "", none, {col: "#1D5BFF"})
 
-  let kids = [render_raw_topbar(song_d, st, ctx), main_view, render_raw_master_bar(song_d, st, ctx)]
+  let kids = [render_raw_topbar(song_d, st, ctx), main_view]
   let ne = render_raw_editor(song_d, st, ctx)
   if ne != none
     push(kids, ne)

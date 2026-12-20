@@ -1553,7 +1553,123 @@ button, input, textarea, select {
   height: 58px;
 }
 
-/* Horizontal live VU meters (inline MIX + Master footer) */
+/* Horizontal BUSES, SEND FX & FINAL MIX system rows */
+.raw-sys-row {
+  background: var(--bg);
+}
+
+.raw-sys-head {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: var(--rec);
+}
+
+.raw-sys-title {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.raw-bus-body, .raw-sends-body, .raw-final-body {
+  background: var(--bg);
+  gap: 8px;
+  align-items: stretch;
+}
+
+.raw-bus-card, .raw-fx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 224px;
+  flex: 1 1 224px;
+  max-width: 310px;
+  padding: 8px;
+  background: var(--surf);
+  border: var(--b2);
+}
+
+.raw-bus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.raw-bus-name {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.raw-bus-route {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--mut);
+}
+
+.raw-bus-top .p-btn {
+  min-height: 22px;
+  min-width: 22px;
+  padding: 1px 4px;
+  font-size: 10px;
+}
+
+.raw-final-row {
+  border-top: var(--b3);
+}
+
+.raw-scope-final {
+  padding: 0;
+  width: 168px;
+  height: 58px;
+  flex: 0 0 168px;
+  align-self: center;
+}
+
+.raw-scope-final-cvs {
+  display: block;
+  width: 164px;
+  height: 54px;
+}
+
+.raw-vu-pair.final {
+  justify-content: center;
+}
+
+.raw-final-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--surf);
+  border: var(--b2);
+  flex: 0 0 auto;
+}
+
+.raw-final-group .p-btn {
+  min-height: 24px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.raw-pair-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 86px);
+  gap: 4px;
+}
+
+.raw-final-out {
+  min-width: 112px;
+  flex: 1 1 112px;
+  max-width: 160px;
+  align-self: stretch;
+}
+
+/* Horizontal live VU meters (inline MIX + Buses + Final Mix) */
 .raw-vu-horiz {
   position: relative;
   width: 100%;

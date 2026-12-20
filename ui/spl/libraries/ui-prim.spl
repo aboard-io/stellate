@@ -286,6 +286,9 @@ def p_menu(ico, lbl, menu_id, meta, active, tone, tip)
     if meta.sec != none
       act.sec = meta.sec
     end
+    if meta.idx != none
+      act.idx = meta.idx
+    end
   end
   let a = {type: "button", "data-raw-menu": menu_id}
   if tip != none and tip != ""
