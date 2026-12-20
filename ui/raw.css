@@ -1413,15 +1413,219 @@ button, input, textarea, select {
   position: sticky;
   left: 0;
   z-index: 20;
-  width: 220px;
-  min-width: 220px;
-  flex: 0 0 220px;
+  width: 268px;
+  min-width: 268px;
+  flex: 0 0 268px;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   background: var(--rec);
   border-right: var(--b3);
   padding: 4px 6px;
+}
+
+.raw-all-corner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.raw-all-seg, .raw-mode-seg {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.raw-all-seg .p-btn, .raw-mode-seg .p-btn {
+  min-height: 22px;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+/* Inline horizontal track modes (OPS | LNE | SND | MIX) */
+.raw-inline-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.raw-inline-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--surf);
+  width: calc(100vw - 274px);
+  max-width: calc(100vw - 274px);
+  min-height: 82px;
+  flex-wrap: wrap;
+  position: sticky;
+  left: 268px;
+}
+
+.raw-inline-lanes {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  position: relative;
+  left: 0;
+  width: auto;
+  max-width: none;
+  flex-wrap: nowrap;
+  padding: 6px 0;
+}
+
+.raw-inline-grp, .raw-inline-cell, .raw-inline-strip-box, .raw-inline-sends {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.raw-grp-lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 900;
+  color: var(--mut);
+}
+
+.raw-inline-sliders {
+  display: grid;
+  grid-template-columns: 112px 112px;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.raw-inline-sliders.eq {
+  grid-template-columns: repeat(4, 108px);
+}
+
+.raw-inline-lfos {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 132px;
+  flex: 0 0 132px;
+}
+
+.raw-inline-lfos .raw-lfo-cvs {
+  height: 24px;
+}
+
+.raw-inline-vox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 180px;
+  flex: 0 0 190px;
+}
+
+.raw-lyr-inline {
+  min-height: 28px;
+  padding: 3px 6px;
+}
+
+.raw-lane-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.raw-lane-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  position: sticky;
+  left: 274px;
+  width: max-content;
+}
+
+.raw-lane-cvs-wrap {
+  border-top: var(--b2);
+  border-bottom: var(--b2);
+  background: var(--bg);
+}
+
+.raw-auto-svg {
+  display: block;
+  width: 100%;
+  height: 58px;
+}
+
+/* Horizontal live VU meters (inline MIX + Master footer) */
+.raw-vu-horiz {
+  position: relative;
+  width: 100%;
+  min-width: 110px;
+  height: 12px;
+  background: var(--rec);
+  border: var(--b2);
+}
+
+.raw-vu-horiz.sm {
+  width: 68px;
+  min-width: 68px;
+  height: 11px;
+}
+
+.track-vu-fill:not(.vert), .master-vu-fill:not(.vert) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0%;
+  height: 100%;
+  background: var(--green);
+}
+
+.raw-vu-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+/* Pinned Bottom Master Footer Bar */
+.raw-master-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--surf);
+  border-top: var(--b3);
+  flex: 0 0 auto;
+  overflow-x: auto;
+}
+
+.raw-scope-mini {
+  padding: 0;
+  width: 124px;
+  height: 40px;
+  flex: 0 0 124px;
+}
+
+.raw-scope-mini-cvs {
+  display: block;
+  width: 120px;
+  height: 36px;
+}
+
+.raw-master-sliders {
+  display: grid;
+  grid-template-columns: repeat(4, 92px);
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.raw-master-vol {
+  width: 108px;
+  flex: 0 0 108px;
+}
+
+.raw-home-timeline {
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .lane-head.label {

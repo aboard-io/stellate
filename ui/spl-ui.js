@@ -6237,9 +6237,10 @@ async function dispatchAction(act, ev, el) {
     case 'raw_open_drawer': {
       closeRawDeepMenu();
       const d = act.drawer || '';
-      ui.raw_drawer = d;
+      ui.raw_drawer = (d === 'repl' || d === 'browser') ? d : '';
       if (act.track != null) ui.active_track = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
-      if (d === 'sound') {
+      if (d === 'sound' && act.track != null) {
+        ui.row_views[String(ui.active_track)] = 'sound';
         loadPresetsFor(false);
         loadPresetsFor(true);
       } else if (d === 'repl') {
@@ -6248,11 +6249,6 @@ async function dispatchAction(act, ev, el) {
       } else if (d === 'browser') {
         ui.wb_tab = 'browser';
         ensureUnifiedLibIndex();
-      } else if (d === 'video') {
-        ui.viz_open = true;
-        ensureVseStarted();
-      } else if (d === 'score' || d === 'arrange' || d === 'learn') {
-        ui.tab = d;
       }
       saveUiStateSync();
       scheduleRender();
@@ -6295,11 +6291,75 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'set_all_row_views': {
+      const nextView = (act.view === 'lanes' || act.view === 'ops' || act.view === 'sound' || act.view === 'mix') ? act.view : 'arrange';
+      ui.row_views = {};
+      if (nextView !== 'arrange') {
+        for (let i = 0; i < (s.tracks || []).length; i++) {
+          ui.row_views[String(i)] = nextView;
+          if (nextView === 'lanes') {
+            const cur = Array.isArray(s.automation) ? s.automation : [];
+            if (!cur.some(l => l && l.target && (l.target.track | 0) === i)) {
+              const bars = totalSongBars(s);
+              const nextList = clone(cur);
+              nextList.push({
+                id: 'a' + (nextList.length + 1) + '_' + Math.floor(Math.random() * 999),
+                name: ((s.tracks[i] && s.tracks[i].name) || ('T' + (i + 1))) + ' CUTOFF',
+                target: { track: i, param: 'cutoff', label: 'Cutoff', lo: 0, hi: 127 },
+                mode: 'override', on: 1,
+                points: cleanAutoPoints([{ bar: 0, val: 0.35, curve: 'linear' }, { bar: Math.min(4, bars), val: 0.85, curve: 'linear' }, { bar: Math.min(8, bars), val: 0.55, curve: 'linear' }]),
+              });
+              Doc.dispatch([O.set(['automation'], nextList)], { label: 'ADD POINT LANE' });
+            }
+          }
+        }
+      }
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'raw_track_op': {
+      const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
+      const tr = s.tracks[ti];
+      if (!tr) return;
+      if (act.follow) {
+        Doc.dispatch([O.set(['tracks', ti, 'follow'], String(act.follow))], { label: 'CHORD FOLLOW ' + act.follow });
+        scheduleRender();
+        return;
+      }
+      const sec = s.sections[clamp(ui.selected_sec || 0, 0, Math.max(0, s.sections.length - 1))];
+      const sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
+      const pi = (sc && Array.isArray(sc.pats) && sc.pats[ti] >= 0) ? sc.pats[ti] : 0;
+      const pat = tr.patterns && tr.patterns[pi];
+      if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) return;
+      const plen = Math.max(16, pat.len || 16);
+      const isDrums = tr.mode === 3;
+      const op = String(act.op || '');
+      let nextNotes = clone(pat.notes);
+      if (op === 'up12' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) + 12, 24, 108); });
+      else if (op === 'dn12' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) - 12, 24, 108); });
+      else if (op === 'up1' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) + 1, 24, 108); });
+      else if (op === 'dn1' && !isDrums) nextNotes.forEach(n => { n.n = clamp((n.n | 0) - 1, 24, 108); });
+      else if (op === 'rev') nextNotes.forEach(n => { n.s = Math.max(0, plen - (n.s | 0) - Math.max(1, n.l | 0)); });
+      else if (op === 'inv' && !isDrums) {
+        const avg = Math.round(nextNotes.reduce((a, b) => a + (b.n | 0), 0) / nextNotes.length);
+        nextNotes.forEach(n => { n.n = clamp(2 * avg - (n.n | 0), 24, 108); });
+      } else if (op === 'quantize') nextNotes.forEach(n => { n.o = 0; });
+      else if (op === 'humanize') nextNotes.forEach((n, idx) => {
+        n.v = clamp(Math.round((n.v || 100) + (((idx * 37) % 19) - 9)), 24, 127);
+        n.o = clamp(Math.round(((idx * 53) % 17) - 8), -50, 50);
+      });
+      else if (op === 'half') nextNotes.forEach(n => { n.s = Math.floor((n.s | 0) / 2); n.l = Math.max(1, Math.floor((n.l | 0) / 2)); });
+      else if (op === 'double') nextNotes.forEach(n => { n.s = ((n.s | 0) * 2) % plen; n.l = Math.max(1, Math.min(plen, (n.l | 0) * 2)); });
+      Doc.dispatch([O.set(['tracks', ti, 'patterns', pi, 'notes'], nextNotes)], { label: 'OP ' + op.toUpperCase() });
+      scheduleRender();
+      return;
+    }
     case 'set_row_view': {
       const ti = clamp(act.track != null ? act.track : 0, 0, Math.max(0, s.tracks.length - 1));
       const nextView = (act.view === 'lanes' || act.view === 'ops' || act.view === 'sound' || act.view === 'mix') ? act.view : 'arrange';
       ui.active_track = ti;
-      if (nextView === ui.tab) delete ui.row_views[String(ti)];
+      if (nextView === 'arrange') delete ui.row_views[String(ti)];
       else ui.row_views[String(ti)] = nextView;
       ui.cell_pop = null;
       if (nextView === 'sound' && s.tracks[ti]) loadPresetsFor(s.tracks[ti].mode === 3);
