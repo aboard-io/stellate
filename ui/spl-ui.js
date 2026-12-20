@@ -1243,7 +1243,8 @@ function buildFullScoreAbc(s) {
   let vn = 0;
   for (let ti = 0; ti < (s.tracks || []).length; ti++) {
     const tr = s.tracks[ti];
-    if (!tr || tr.mode === 3) continue;
+    if (!tr) continue;
+    const isDrums = tr.mode === 3;
     const { pat } = getScoreActivePat(s, ti);
     if (!pat) continue;
     vn++;
@@ -1251,12 +1252,17 @@ function buildFullScoreAbc(s) {
       key: s.key || 0,
       minor,
       bpm: s.bpm || 120,
-      clef: ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined,
+      isDrums,
+      dynamics: true,
+      clef: isDrums ? 'perc' : (ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined),
     });
-    const kLine = raw.split('\n').find(l => l.startsWith('K:')) || ('K:' + kName);
+    const rawLines = raw.split('\n');
+    const kLine = rawLines.find(l => l.startsWith('K:')) || ('K:' + kName);
     const clefMatch = kLine.match(/clef=\w+/);
-    const body = raw.split('\n').filter(l => !/^[XTMQLK]:/.test(l) && l.trim()).join('\n') || 'z16|';
+    const mapLines = rawLines.filter(l => l.startsWith('%%map ') || l.startsWith('%%voicemap '));
+    const body = rawLines.filter(l => !/^[XTMQLK]:/.test(l) && !l.startsWith('%%') && l.trim()).join('\n') || 'z16|';
     lines.push('V:' + vn + ' name="' + String(tr.name || ('Part ' + vn)).replace(/"/g, '') + '"' + (clefMatch ? ' ' + clefMatch[0] : ''));
+    for (const ml of mapLines) lines.push(ml);
     lines.push(body);
   }
   return vn ? lines.join('\n') : '';
@@ -1340,12 +1346,15 @@ function hydrateScoreRoom() {
     if (ui.score_full) {
       abc = buildFullScoreAbc(s);
     } else if (pat) {
+      const isDrums = tr.mode === 3;
       abc = window.S88Abc.patternToAbc(pat, {
         title: (tr.name || 'Part') + ' · ' + (pat.name || 'A'),
         key: s.key || 0,
         minor: /MIN/i.test(String(s.scale || '')),
         bpm: s.bpm || 120,
-        clef: ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined,
+        isDrums,
+        dynamics: true,
+        clef: isDrums ? 'perc' : (ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined),
       });
     }
     wbRuntime.lastAbc = abc;
@@ -1359,7 +1368,7 @@ function hydrateScoreRoom() {
           if (r && r.svg) svg = r.svg;
         }
         if (!svg && !ui.score_full && pat && window.S88Abc.engrave) {
-          const eng = window.S88Abc.engrave(pat, { width: targetW, key: s.key || 0, bpm: s.bpm || 120 });
+          const eng = window.S88Abc.engrave(pat, { width: targetW, key: s.key || 0, bpm: s.bpm || 120, isDrums: tr.mode === 3, clef: tr.mode === 3 ? 'perc' : undefined, dynamics: true });
           if (eng && eng.svg) svg = eng.svg;
         }
       } catch (e) {
