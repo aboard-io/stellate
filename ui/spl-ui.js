@@ -132,6 +132,8 @@ const ui = {
   wb_dve_ry: 0,
   wb_dve_rz: 0,
   wb_solar_on: false,
+  raw_drawer: '',
+  raw_sound_mode: 'n9',
 };
 
 const AUTO_PARAMS = [
@@ -232,7 +234,7 @@ function saveCustomGenres(list) {
 // UNIFIED STUDIO WORKBENCH RUNTIME (REPL, System Browser, Macros, Paint/DVE, Driver, Play Labs)
 // ============================================================================
 const WB_UI_LIBS = [
-  'ui-studio', 'ui-kit', 'ui-viz', 'ui-voice', 'ui-transforms', 'ui-ops', 'ui-lanes',
+  'ui-studio', 'ui-kit', 'ui-prim', 'ui-viz', 'ui-voice', 'ui-transforms', 'ui-ops', 'ui-lanes',
   'ui-video', 'ui-patchbay', 'ui-hub', 'ui-workbench', 'ui-score', 'ui-learn',
   'ui-arrange', 'ui-sound', 'ui-mix', 'ui-editors', 'ui-cof-wheel', 'ui-cof',
   'ui-guide', 'ui-pro', 'ui-home',
@@ -3514,6 +3516,8 @@ function buildSongSnapshot(s) {
         follow: tr.follow || 'DEGREE',
         patch_name: (tr.patch && tr.patch.name) || '',
         patch: tr.patch ? {
+          cutoff: tr.patch.cutoff != null ? tr.patch.cutoff : 100,
+          res: tr.patch.res != null ? tr.patch.res : 20,
           mod: Array.isArray(tr.patch.mod)
             ? tr.patch.mod.filter(r => r && r.amt && r.dst && r.dst !== 'OFF').map(r => ({ src: r.src || 0, dst: r.dst, amt: r.amt }))
             : [],
@@ -6150,6 +6154,47 @@ async function dispatchAction(act, ev, el) {
       ui.sound_rows = !ui.sound_rows;
       scheduleRender();
       return;
+    case 'raw_open_drawer': {
+      closeRawDeepMenu();
+      const d = act.drawer || '';
+      ui.raw_drawer = d;
+      if (act.track != null) ui.active_track = clamp(Number(act.track) || 0, 0, Math.max(0, s.tracks.length - 1));
+      if (d === 'sound') {
+        loadPresetsFor(false);
+        loadPresetsFor(true);
+      } else if (d === 'repl') {
+        ui.wb_tab = 'repl';
+        ensureUnifiedLibIndex();
+      } else if (d === 'browser') {
+        ui.wb_tab = 'browser';
+        ensureUnifiedLibIndex();
+      } else if (d === 'video') {
+        ui.viz_open = true;
+        ensureVseStarted();
+      } else if (d === 'score' || d === 'arrange' || d === 'learn') {
+        ui.tab = d;
+      }
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'raw_close_drawer': {
+      closeRawDeepMenu();
+      ui.raw_drawer = '';
+      ui.wb_open = false;
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'raw_sound_mode': {
+      ui.raw_sound_mode = act.mode === 'rows' ? 'rows' : 'n9';
+      scheduleRender();
+      return;
+    }
+    case 'raw_open_menu': {
+      rawOpenDeepMenu(act, el);
+      return;
+    }
     case 'set_tab': {
       const allowed = new Set(['score', 'arrange', 'lanes', 'ops', 'sound', 'mix', 'learn', 'repl']);
       const nextTab = allowed.has(act.tab) ? act.tab : 'score';
@@ -6838,13 +6883,22 @@ async function dispatchAction(act, ev, el) {
       const v = clamp(Math.round(Number(el.value)), 0, 100);
       document.querySelectorAll('.master-vol-isl').forEach(node => {
         node.setAttribute('aria-valuenow', String(v));
+        const isVert = node.getAttribute('aria-orientation') === 'vertical';
         const fillEl = node.querySelector('.isl-fill');
-        if (fillEl) fillEl.style.width = v + '%';
+        if (fillEl) {
+          if (isVert) { fillEl.style.height = v + '%'; fillEl.style.width = '100%'; }
+          else fillEl.style.width = v + '%';
+        }
         const barFill = node.querySelector('.isl-bar-fill');
-        if (barFill) barFill.style.width = v + '%';
+        if (barFill) {
+          if (isVert) barFill.style.height = v + '%';
+          else barFill.style.width = v + '%';
+        }
+        const valEl = node.querySelector('.isl-val');
+        if (valEl) valEl.textContent = v + '%';
         if (node.classList.contains('dragging')) {
           const txtEl = node.querySelector('.isl-txt');
-          if (txtEl) txtEl.textContent = v + '%';
+          if (txtEl && !valEl) txtEl.textContent = v + '%';
         }
       });
       const ops = [O.set(['master'], v)];
@@ -12238,7 +12292,7 @@ async function renderNow() {
 
   // Capture scroll positions before mounting the fresh SPL tree
   const scrolls = {};
-  for (const sel of ['.pocket-scenes','.pocket-list','.desk-bank','.desk-detail','.ds-console','.ds-edit-strip','.n9-editor', '.n9-tracks', '.n9-pads', '.arrange-wrap', '.ne-body', '.ne-adj-scroll', '.cof-table', '.cof-scales', '.se-body', '.tf-body', '.cmp-body', '.pro-grid-wrap']) {
+  for (const sel of ['.raw-mixer-rack','.pocket-scenes','.pocket-list','.desk-bank','.desk-detail','.ds-console','.ds-edit-strip','.n9-editor', '.n9-tracks', '.n9-pads', '.arrange-wrap', '.ne-body', '.ne-adj-scroll', '.cof-table', '.cof-scales', '.se-body', '.tf-body', '.cmp-body', '.pro-grid-wrap']) {
     const node = appEl.querySelector(sel);
     if (node) scrolls[sel] = { l: node.scrollLeft, t: node.scrollTop };
   }
@@ -12926,22 +12980,22 @@ function drawMiniScope(samples) {
   const g = cvs.getContext('2d');
   if (!g) return;
   const w = cvs.width, h = cvs.height;
-  g.fillStyle = '#04121c';
+  g.fillStyle = '#FFFFFF';
   g.fillRect(0, 0, w, h);
-  g.strokeStyle = 'rgba(76, 184, 196, 0.22)';
+  g.strokeStyle = '#D4D1C7';
   g.lineWidth = 1;
   g.beginPath();
   g.moveTo(0, h * 0.5);
   g.lineTo(w, h * 0.5);
   g.stroke();
-  g.strokeStyle = '#99ff66';
-  g.lineWidth = 1.4;
+  g.strokeStyle = '#111111';
+  g.lineWidth = 2.5;
   g.beginPath();
   if (samples && samples.length) {
     const step = Math.max(1, Math.floor(samples.length / w));
     for (let x = 0; x < w; ++x) {
       const v = clamp(samples[x * step] || 0, -1, 1);
-      const y = h * 0.5 - v * (h * 0.44);
+      const y = h * 0.5 - v * (h * 0.42);
       if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
   } else {
@@ -15202,7 +15256,8 @@ function updateLiveMetersAndVisuals(nowMs) {
     document.querySelectorAll('.track-vu-fill[data-vu-track]').forEach(el => {
       const ti = Number(el.getAttribute('data-vu-track'));
       const v = clamp(Number(M.meters[ti] || 0) * 140, 0, 100);
-      el.style.width = v.toFixed(1) + '%';
+      if (el.classList.contains('vert')) el.style.height = v.toFixed(1) + '%';
+      else el.style.width = v.toFixed(1) + '%';
     });
   }
   if (M.status && M.status.mix && Array.isArray(M.status.mix.groups)) {
@@ -15210,14 +15265,19 @@ function updateLiveMetersAndVisuals(nowMs) {
       const gi = Number(el.getAttribute('data-vu-group'));
       const gp = M.status.mix.groups[gi];
       const v = clamp(Number((gp && gp.peak) || 0) * 140, 0, 100);
-      el.style.width = v.toFixed(1) + '%';
+      if (el.classList.contains('vert')) el.style.height = v.toFixed(1) + '%';
+      else el.style.width = v.toFixed(1) + '%';
     });
   }
   if (M.masterLR) {
     const lPct = clamp(Number(M.masterLR[0] || 0) * 140, 0, 100).toFixed(1) + '%';
     const rPct = clamp(Number(M.masterLR[1] || 0) * 140, 0, 100).toFixed(1) + '%';
-    document.querySelectorAll('.master-vu-fill[data-vu-master="L"]').forEach(el => { el.style.width = lPct; });
-    document.querySelectorAll('.master-vu-fill[data-vu-master="R"]').forEach(el => { el.style.width = rPct; });
+    document.querySelectorAll('.master-vu-fill[data-vu-master="L"]').forEach(el => {
+      if (el.classList.contains('vert')) el.style.height = lPct; else el.style.width = lPct;
+    });
+    document.querySelectorAll('.master-vu-fill[data-vu-master="R"]').forEach(el => {
+      if (el.classList.contains('vert')) el.style.height = rPct; else el.style.width = rPct;
+    });
   }
   const web = window.S88Web;
   const samples = web && typeof web.masterScope === 'function' ? web.masterScope() : null;
@@ -15601,6 +15661,375 @@ async function tryImportFromHash(hash) {
   }
   return false;
 }
+
+// ============================================================================
+// MINIMAL-DESIGN CASCADING DEEP MENU CONTROLLER (#raw-deep-menu)
+// ============================================================================
+let rawDeepMenuEl = null;
+let rawDeepMenuBound = false;
+let rawDeepMenuAct = null;
+let rawDeepMenuAnchor = null;
+
+function closeRawDeepMenu() {
+  if (rawDeepMenuEl && rawDeepMenuEl.parentNode) rawDeepMenuEl.parentNode.removeChild(rawDeepMenuEl);
+  rawDeepMenuEl = null;
+  rawDeepMenuAct = null;
+  rawDeepMenuAnchor = null;
+}
+
+function bindRawDeepMenuGlobal() {
+  if (rawDeepMenuBound) return;
+  rawDeepMenuBound = true;
+  document.addEventListener('pointerdown', ev => {
+    if (!rawDeepMenuEl) return;
+    if (rawDeepMenuEl.contains(ev.target)) return;
+    if (rawDeepMenuAnchor && rawDeepMenuAnchor.contains && rawDeepMenuAnchor.contains(ev.target)) return;
+    closeRawDeepMenu();
+  }, true);
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && rawDeepMenuEl) {
+      ev.stopPropagation();
+      closeRawDeepMenu();
+    }
+  }, true);
+}
+
+function rawAddTrackKind(kind) {
+  const s = song();
+  if (!M.newTrack || !Array.isArray(s.tracks)) return;
+  const idx = s.tracks.length;
+  let tr;
+  if (kind === 'drums') {
+    const baseKit = (s.tracks.find(t => t && t.mode === 3 && t.kit) || {}).kit;
+    const kit = baseKit ? JSON.parse(JSON.stringify(baseKit)) : null;
+    tr = M.newTrack(idx, { name: 'DRUMS ' + (idx + 1), mode: 3, kit, level: 90 });
+  } else if (kind === 'voice') {
+    const vPatch = M.patch ? M.patch({ name: 'CHOIR BOT', ops: [M.op({ type: 'VOICE', choir: 2, detune: 12 })], filter: 0, width: 70 }) : null;
+    tr = M.newTrack(idx, { name: 'VOICE ' + (idx + 1), mode: 4, patch: vPatch, level: 82 });
+  } else {
+    const mPatch = M.patch ? M.patch({ name: 'GRAND PIANO', algo: 0 }) : null;
+    tr = M.newTrack(idx, { name: 'TRACK ' + (idx + 1), mode: 0, patch: mPatch, level: 80 });
+  }
+  const nextTracks = s.tracks.concat([tr]);
+  const nextScenes = (s.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).concat([-1]) }));
+  Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'ADD ' + kind.toUpperCase() + ' TRACK' });
+  ui.active_track = idx;
+  scheduleRender();
+}
+
+function buildRawMenuTree(act) {
+  const s = song();
+  const menu = act.menu || '';
+  const ti = clamp(Number(act.track ?? ui.active_track ?? 0), 0, Math.max(0, s.tracks.length - 1));
+  const tr = s.tracks[ti];
+  const selSec = clamp(ui.selected_sec || 0, 0, Math.max(0, s.sections.length - 1));
+
+  if (menu === 'add_track') {
+    return [
+      { label: 'Melodic / Acoustic Model', onSelect: () => rawAddTrackKind('melodic') },
+      { label: 'Voice & Choir', onSelect: () => rawAddTrackKind('voice') },
+      { label: 'Drums & Percussion', onSelect: () => rawAddTrackKind('drums') },
+    ];
+  }
+
+  if (menu === 'key_scale') {
+    const kNames = (H && H.KEYS) || ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const sNames = (H && H.SCALES) ? Object.keys(H.SCALES) : ['MAJOR', 'MINOR', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'PENTATONIC', 'BLUES'];
+    return [
+      { label: 'Key (' + (kNames[s.key || 0] || 'C') + ')', children: kNames.map((kn, ki) => ({ label: kn, active: (s.key || 0) === ki, onSelect: () => modulateSong(ki, s.scale || 'MAJOR') })) },
+      { label: 'Scale (' + (s.scale || 'MAJOR') + ')', children: sNames.map(sn => ({ label: sn, active: (s.scale || 'MAJOR') === sn, onSelect: () => modulateSong(s.key || 0, sn) })) },
+      { label: 'Modulate -5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'DOWN' }) },
+      { label: 'Modulate +5th', onSelect: () => dispatchAction({ do: 'frame_move', dir: 'UP' }) },
+      { label: 'Circle of Fifths', onSelect: () => dispatchAction({ do: 'open_cof', sec: selSec, chord: -1 }) },
+    ];
+  }
+
+  if (menu === 'song_menu') {
+    const qg = (SPL.meta && SPL.meta.quickGenres) || [];
+    const composeChildren = [
+      { label: 'Step-by-Step (516 Genres)', onSelect: () => openGuide() },
+      { label: 'Pro Motif Composer', onSelect: () => openPro() },
+      { label: 'Energy Curve', onSelect: () => dispatchAction({ do: 'energy_open' }) },
+    ];
+    if (qg.length) {
+      composeChildren.push({ label: 'Quick Genre', children: qg.slice(0, 24).map(g => ({ label: typeof g === 'string' ? g : (g.label || g.name || g.id), onSelect: () => openGuide(typeof g === 'string' ? g : (g.id || g.name)) })) });
+    }
+    return [
+      { label: 'Compose', children: composeChildren },
+      { label: 'Add Track', children: buildRawMenuTree({ menu: 'add_track' }) },
+      { label: 'Sections', children: [
+        { label: '+ Insert 4-Bar Scene', onSelect: () => insertSceneAt(s.sections.length ? selSec + 1 : 0) },
+        { label: 'Duplicate Selected Scene', onSelect: () => duplicateScene(selSec) },
+        { label: 'Erase Selected Scene', onSelect: () => removeScene(selSec) },
+      ] },
+      { label: 'Library & 90s Samples', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
+      { label: 'Perform (Looper / DJ / MIDI)', onSelect: () => dispatchAction({ do: 'open_perform', tab: 'looper' }) },
+      { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
+      { label: 'Optical Floppy (Save / Load PNG)', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
+      { label: 'Home SPL Source', onSelect: () => dispatchAction({ do: 'open_home_spl' }) },
+    ];
+  }
+
+  if (menu === 'master_menu') {
+    const fxTypes = M.FX_TYPES || ['OFF', 'HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'ENSEMBLE'];
+    const makeSendMenu = idx => ({
+      label: 'Send FX ' + ['A', 'B', 'C'][idx] + ' (' + ((s.fx && s.fx[idx] && s.fx[idx].type) || 'OFF') + ')',
+      children: fxTypes.map(ft => ({
+        label: ft,
+        active: s.fx && s.fx[idx] && s.fx[idx].type === ft,
+        onSelect: () => {
+          Doc.dispatch([O.set(['fx', idx, 'type'], ft)], { label: 'SEND ' + ['A', 'B', 'C'][idx] + ' ' + ft });
+          scheduleRender();
+        },
+      })),
+    });
+    return [
+      makeSendMenu(0),
+      makeSendMenu(1),
+      makeSendMenu(2),
+      { label: 'Auto EQ All Tracks', onSelect: () => dispatchAction({ do: 'mix_smart_eq' }) },
+      { label: 'Auto Mix (-14 LUFS)', onSelect: () => dispatchAction({ do: 'mix_smart_mix' }) },
+      { label: 'Toggle Mono Bass', onSelect: () => dispatchAction({ do: 'mix_toggle_bus', field: 'monoBass' }) },
+      { label: 'Toggle Dither', onSelect: () => dispatchAction({ do: 'mix_toggle_bus', field: 'dither' }) },
+      { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
+      { label: 'Optical Floppy Export', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
+      { label: 'Songs & Samples Hub', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
+    ];
+  }
+
+  if (!tr) return [];
+
+  if (menu === 'track_more') {
+    return [
+      { label: 'Audition Note', onSelect: () => previewNote(ti, tr.mode === 3 ? 0 : 60, 420) },
+      { label: 'Open Sound / Voice / Cube', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }) },
+      { label: tr.mode === 3 ? 'Open Drum Editor' : 'Open Note Editor', onSelect: () => openCellEditor(selSec, ti, false, null) },
+      { label: 'Duplicate Track', onSelect: () => {
+        const copy = JSON.parse(JSON.stringify(tr));
+        copy.name = (tr.name || 'TRACK') + ' 2';
+        const nextTracks = s.tracks.slice();
+        nextTracks.splice(ti + 1, 0, copy);
+        const nextScenes = (s.scenes || []).map(sc => {
+          const pats = (sc.pats || []).slice();
+          pats.splice(ti + 1, 0, pats[ti] != null ? pats[ti] : -1);
+          return Object.assign({}, sc, { pats });
+        });
+        Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'DUP TRACK' });
+        scheduleRender();
+      } },
+      { label: 'Remove Track', onSelect: () => {
+        if (s.tracks.length <= 1) return;
+        const nextTracks = s.tracks.filter((_, idx) => idx !== ti);
+        const nextScenes = (s.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).filter((_, idx) => idx !== ti) }));
+        Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'REMOVE TRACK' });
+        ui.active_track = clamp(ui.active_track, 0, nextTracks.length - 1);
+        scheduleRender();
+      } },
+    ];
+  }
+
+  if (menu === 'track_ops') {
+    const deck = (SPL.meta && SPL.meta.deck) || {};
+    const follows = ['DEGREE', 'CHORD', 'ROOT', 'SCALE', 'OFF'];
+    const items = [
+      { label: 'Open Transform Lanes', onSelect: () => openTransforms(selSec, ti) },
+      { label: tr.mode === 3 ? 'Open Drum Editor' : 'Open Note Editor', onSelect: () => openCellEditor(selSec, ti, false, null) },
+      { label: 'Chord Follow (' + (tr.follow || 'DEGREE') + ')', children: follows.map(fl => ({
+        label: fl,
+        active: (tr.follow || 'DEGREE') === fl,
+        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'follow'], fl)], { label: 'FOLLOW ' + fl }); scheduleRender(); },
+      })) },
+    ];
+    for (const grp of ['time', 'pitch', 'order', 'shape']) {
+      const list = Array.isArray(deck[grp]) ? deck[grp] : [];
+      if (list.length) {
+        items.push({ label: 'Transform: ' + grp.toUpperCase(), children: list.map(op => ({
+          label: typeof op === 'string' ? op : (op.label || op.name || op.id),
+          onSelect: () => dispatchAction({ do: 'tf_apply_op', sec: selSec, track: ti, op: typeof op === 'string' ? op : (op.id || op.name) }),
+        })) });
+      }
+    }
+    return items;
+  }
+
+  if (menu === 'track_fx') {
+    const fxTypes = (M.FX_TYPES || ['HALL', 'PLATE', 'ROOM', 'ECHO', 'PING-PONG', 'CHORUS', 'DRIVE', 'COMP']).filter(x => x !== 'OFF');
+    const curIns = Array.isArray(tr.inserts) ? tr.inserts : [];
+    const outOpts = ['MASTER', 'SUB 1', 'SUB 2', 'SUB 3', 'SUB 4'];
+    const items = [
+      { label: 'Track EQ', children: [
+        { label: (tr.eq && tr.eq.on === false) ? 'Enable Track EQ' : 'Bypass Track EQ', onSelect: () => dispatchAction({ do: 'mix_eq_toggle', track: ti }) },
+        { label: 'Reset EQ Flat', onSelect: () => dispatchAction({ do: 'mix_eq_flat', track: ti }) },
+      ] },
+      { label: 'Add Insert FX', children: fxTypes.map(ft => ({
+        label: ft,
+        onSelect: () => {
+          const next = curIns.slice(0, 2).concat([{ type: ft, on: true, mix: 60, mode: 0, p: [50, 50, 50, 50] }]);
+          Doc.dispatch([O.set(['tracks', ti, 'inserts'], next)], { label: 'ADD FX ' + ft });
+          scheduleRender();
+        },
+      })) },
+      { label: 'Route Output (' + (outOpts[tr.out || 0] || 'MASTER') + ')', children: outOpts.map((nm, oi) => ({
+        label: nm,
+        active: (tr.out || 0) === oi,
+        onSelect: () => { Doc.dispatch([O.set(['tracks', ti, 'out'], oi)], { label: 'ROUTE ' + nm }); scheduleRender(); },
+      })) },
+    ];
+    if (curIns.length) {
+      items.push({ label: 'Active Inserts (' + curIns.length + ')', children: curIns.map((ins, si) => ({
+        label: (ins.on === false ? '[OFF] ' : '[ON] ') + (ins.type || 'FX'),
+        children: [
+          { label: ins.on === false ? 'Enable' : 'Bypass', onSelect: () => dispatchAction({ do: 'mix_ins_toggle', track: ti, slot: si }) },
+          { label: 'Remove', onSelect: () => dispatchAction({ do: 'mix_ins_remove', track: ti, slot: si }) },
+        ],
+      })) });
+    }
+    return items;
+  }
+
+  if (menu === 'track_inst') {
+    const isDrums = tr.mode === 3;
+    if (isDrums) {
+      loadPresetsFor(true);
+      const kits = presetCache.kits || [];
+      const acoustic = (SPL.meta && SPL.meta.acousticDrums) || [];
+      const items = [];
+      if (kits.length) {
+        const byCat = new Map();
+        for (const k of kits) {
+          const cat = k.cat || k.category || k.group || 'Kits';
+          if (!byCat.has(cat)) byCat.set(cat, []);
+          byCat.get(cat).push(k);
+        }
+        for (const [cat, list] of byCat.entries()) {
+          items.push({ label: cat, children: list.map(p => ({ label: p.name || 'Kit', onSelect: () => { applyPresetToTrack(ti, p); previewNote(ti, 0, 220); } })) });
+        }
+      } else {
+        items.push({ label: 'Loading drum kits…', onSelect: () => {} });
+      }
+      if (acoustic.length) {
+        items.push({ label: 'Acoustic Drums', children: acoustic.map(a => ({ label: a.name || a.label || String(a), onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }) })) });
+      }
+      items.push({ label: 'Open Drum / Sound Editor', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }) });
+      return items;
+    }
+
+    loadPresetsFor(false);
+    const patches = presetCache.patches || [];
+    const n9Presets = (SPL.meta && SPL.meta.n9SoundPresets) || [];
+    const items = [];
+    if (n9Presets.length) {
+      items.push({ label: 'Neural9 & Models', children: n9Presets.map((np, idx) => ({
+        label: np.name || np.label || ('Preset ' + (idx + 1)),
+        onSelect: () => {
+          dispatchAction({ do: 'snd_apply_n9_preset', track: ti }, null, { value: String(idx) });
+          previewNote(ti, 60, 420);
+        },
+      })) });
+    }
+    const voxList = patches.filter(p => /vox|voice|choir|sing|talk|speech|soprano|alto|tenor|bass/i.test((p.cat || '') + ' ' + (p.name || '')));
+    items.push({ label: 'Voice & Choir', children: [
+      { label: 'Open Voice & Lyrics Panel', onSelect: () => { ui.raw_sound_mode = 'rows'; dispatchAction({ do: 'raw_open_drawer', drawer: 'sound', track: ti }); } },
+      ...voxList.slice(0, 40).map(p => ({ label: p.name || 'Voice', onSelect: () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); } })),
+    ] });
+    if (patches.length) {
+      const byCat = new Map();
+      for (const p of patches) {
+        const cat = p.cat || p.category || p.group || 'Presets';
+        if (!byCat.has(cat)) byCat.set(cat, []);
+        byCat.get(cat).push(p);
+      }
+      for (const [cat, list] of byCat.entries()) {
+        items.push({ label: cat, children: list.map(p => ({ label: p.name || 'Patch', onSelect: () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); } })) });
+      }
+    } else {
+      items.push({ label: 'Loading presets…', onSelect: () => {} });
+    }
+    return items;
+  }
+
+  return [];
+}
+
+function renderRawDeepMenuCols(items, anchorRect) {
+  closeRawDeepMenu();
+  const root = document.createElement('div');
+  root.id = 'raw-deep-menu';
+  root.className = 'raw-deep-menu';
+  root.setAttribute('role', 'menu');
+  document.body.appendChild(root);
+  rawDeepMenuEl = root;
+
+  const openCols = [];
+  function showCol(colItems, depth, leftPx, topPx) {
+    while (openCols.length > depth) {
+      const old = openCols.pop();
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+    }
+    const col = document.createElement('div');
+    col.className = 'raw-menu-col';
+    col.style.position = 'fixed';
+    col.style.maxHeight = Math.max(220, window.innerHeight - 24) + 'px';
+    col.style.overflowY = 'auto';
+    for (const it of colItems) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'raw-menu-item' + (it.active ? ' active' : '') + (it.children ? ' branch' : '');
+      const lbl = document.createElement('span');
+      lbl.className = 'raw-menu-lbl';
+      lbl.textContent = it.label || '';
+      btn.appendChild(lbl);
+      if (it.children) {
+        const car = document.createElement('span');
+        car.className = 'raw-menu-caret';
+        car.textContent = '▸';
+        btn.appendChild(car);
+        const openChild = () => {
+          col.querySelectorAll('.raw-menu-item.open').forEach(x => x.classList.remove('open'));
+          btn.classList.add('open');
+          const br = btn.getBoundingClientRect();
+          showCol(it.children, depth + 1, br.right - 2, br.top);
+        };
+        btn.addEventListener('pointerenter', openChild);
+        btn.addEventListener('click', ev => { ev.stopPropagation(); openChild(); });
+      } else {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          closeRawDeepMenu();
+          if (typeof it.onSelect === 'function') it.onSelect();
+        });
+      }
+      col.appendChild(btn);
+    }
+    root.appendChild(col);
+    const w = col.offsetWidth || 240;
+    const h = col.offsetHeight || 160;
+    let x = leftPx;
+    if (x + w > window.innerWidth - 8) x = Math.max(8, (depth === 0 ? window.innerWidth - w - 8 : leftPx - w - 220));
+    let y = Math.min(Math.max(8, topPx), Math.max(8, window.innerHeight - h - 8));
+    col.style.left = x + 'px';
+    col.style.top = y + 'px';
+    openCols.push(col);
+  }
+
+  showCol(items, 0, anchorRect.left, anchorRect.bottom + 2);
+}
+
+function rawOpenDeepMenu(act, anchorEl) {
+  bindRawDeepMenuGlobal();
+  if (rawDeepMenuEl && rawDeepMenuAnchor === anchorEl) {
+    closeRawDeepMenu();
+    return;
+  }
+  rawDeepMenuAct = act;
+  rawDeepMenuAnchor = anchorEl;
+  const items = buildRawMenuTree(act);
+  const rect = anchorEl && anchorEl.getBoundingClientRect ? anchorEl.getBoundingClientRect() : { left: 40, bottom: 56 };
+  renderRawDeepMenuCols(items, rect);
+}
+
+// Preload presets & kits so Instrument Deep Menus are instant on first click
+setTimeout(() => { loadPresetsFor(false); loadPresetsFor(true); }, 300);
 
 window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms };
 boot();

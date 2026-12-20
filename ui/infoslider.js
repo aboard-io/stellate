@@ -54,10 +54,19 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
     el.setAttribute('title', (visual?nameText:nameText+': '+fmtStr)+' — drag to adjust (Shift: fine, dbl-click: reset)');
     const txtNode = el.querySelector('.isl-txt');
     if (txtNode) txtNode.textContent = showNumber && !visual ? fmtStr : nameText;
+    const valNode = el.querySelector('.isl-val');
+    if (valNode) valNode.textContent = fmtStr;
+    const isVert = el.getAttribute('aria-orientation') === 'vertical';
     const fillNode = el.querySelector('.isl-fill');
-    if (fillNode) fillNode.style.width = pctStr;
+    if (fillNode) {
+      if (isVert) { fillNode.style.height = pctStr; fillNode.style.width = '100%'; }
+      else fillNode.style.width = pctStr;
+    }
     const barFill = el.querySelector('.isl-bar-fill');
-    if (barFill) barFill.style.width = pctStr;
+    if (barFill) {
+      if (isVert) barFill.style.height = pctStr;
+      else barFill.style.width = pctStr;
+    }
   };
 
   if (spec.update) {
