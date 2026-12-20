@@ -1,0 +1,198 @@
+# UI-SCORE: First-class engraved Score Room in SPL.
+# Musician & teacher front door: live crisp ABC 2.2 vector staff notation (abc2svg)
+# paired with a synchronized interactive piano roll / drum grid on the same pattern,
+# chord progression strip, lyrics, inline ABC source editor, and SVG export.
+use "ui-kit"
+
+def _score_active_pat(song_d, st, ti)
+  if ti < 0 or ti >= len(song_d.tracks)
+    return {idx: -1, pat: none}
+  end
+  let tr = song_d.tracks[ti]
+  if tr.patterns == none or len(tr.patterns) == 0
+    return {idx: -1, pat: none}
+  end
+  let sec_i = clamp(st.selected_sec ?? 0, 0, max(0, len(song_d.sections) - 1))
+  let pidx = 0
+  if len(song_d.sections) > 0
+    let sid = song_d.sections[sec_i].scene
+    let sc = none
+    for s in song_d.scenes
+      if s.id == sid
+        sc = s
+      end
+    end
+    if sc != none and sc.pats != none and ti < len(sc.pats) and sc.pats[ti] != none and sc.pats[ti] >= 0
+      pidx = sc.pats[ti]
+    end
+  end
+  if st.score_pat != none and st.score_pat >= 0 and st.score_pat < len(tr.patterns)
+    pidx = st.score_pat
+  end
+  pidx = clamp(pidx, 0, len(tr.patterns) - 1)
+  return {idx: pidx, pat: tr.patterns[pidx]}
+end
+
+def _score_track_rail(song_d, st, ti)
+  let rows = []
+  for tr in song_d.tracks as i
+    let is_act = i == ti
+    let col = ui_track_color(i)
+    let cls = is_act ? "score-tr-item active" : "score-tr-item"
+    let nm = tr.name != none and tr.name != "" ? tr.name : ("Track " + str(i + 1))
+    let tag = tr.mode == 3 ? "DRM" : "MEL"
+    let ms = ui_el("div", "score-tr-ms", [
+      ds_track_toggle("mute", "M", nm, i, tr.mute == true),
+      ds_track_toggle("solo", "S", nm, i, tr.solo == true)
+    ])
+    let row = ui_el_a("div", cls, {title: "Focus score on " + nm}, [
+      ui_el_s("span", "score-tr-stripe", {background: col}, []),
+      ui_el("div", "score-tr-info", [
+        ui_txt("span", "score-tr-name", nm),
+        ui_txt("span", "score-tr-kind", tag)
+      ]),
+      ms
+    ])
+    row.on = {click: {do: "score_select_track", track: i}}
+    push(rows, row)
+  end
+  return ui_el("aside", "score-rail", [
+    ui_el("div", "score-rail-head", [
+      ui_txt("span", "score-rail-title", "PARTS"),
+      ds_badge(str(len(song_d.tracks)), "dim")
+    ]),
+    ui_el("div", "score-tr-list", rows)
+  ])
+end
+
+def _score_chord_strip(song_d, st)
+  let sec_i = clamp(st.selected_sec ?? 0, 0, max(0, len(song_d.sections) - 1))
+  let sc = none
+  if len(song_d.sections) > 0
+    let sid = song_d.sections[sec_i].scene
+    for s in song_d.scenes
+      if s.id == sid
+        sc = s
+      end
+    end
+  end
+  let ch_list = []
+  if sc != none and sc.prog != none and type(song_d.progs) == "list"
+    for p in song_d.progs
+      if p.id == sc.prog and type(p.chords) == "list"
+        ch_list = p.chords
+      end
+    end
+  end
+  let sc_name = sc != none and sc.name != none ? sc.name : ("Scene " + str(sec_i + 1))
+  let pills = [ui_txt("span", "score-chord-sec", sc_name)]
+  if len(ch_list) == 0
+    push(pills, ui_txt("span", "score-chord-none", "No chord symbols"))
+  else
+    for ch in ch_list as ci
+      let sym = ch.sym ?? ch.label ?? ch.name ?? "?"
+      push(pills, ui_btn_a("score-chord-pill", sym, {title: "Edit progression in Circle of Fifths"}, {do: "open_cof", sec: sec_i, idx: ci}))
+    end
+  end
+  return ui_el("div", "score-chord-strip", pills)
+end
+
+def _score_roll(song_d, st, ctx, ti, pat_info)
+  let tr = song_d.tracks[ti]
+  let pat = pat_info.pat
+  if pat == none
+    return ui_el("div", "score-roll-empty", [
+      ui_txt("span", "", "No pattern in this part yet."),
+      ui_btn_a("btn sm primary", "Open Full Note Editor", {}, {do: "score_open_full_editor"})
+    ])
+  end
+  let plen = max(16, pat.len ?? 16)
+  let is_drum = tr.mode == 3
+  let step_len = st.score_dur ?? 4
+  let dur_items = [
+    {v: 1, label: "1/16", act: {do: "score_set_dur", dur: 1}},
+    {v: 2, label: "1/8", act: {do: "score_set_dur", dur: 2}},
+    {v: 4, label: "1/4", act: {do: "score_set_dur", dur: 4}},
+    {v: 8, label: "1/2", act: {do: "score_set_dur", dur: 8}},
+    {v: 16, label: "1", act: {do: "score_set_dur", dur: 16}}
+  ]
+  let head = ui_el("div", "score-roll-head", [
+    ui_txt("span", "score-roll-title", is_drum ? "DRUM GRID" : "PIANO ROLL"),
+    ds_seg(dur_items, step_len, "score-dur-seg"),
+    ui_btn_a("btn xs", "Full Note Editor", {title: "Open expanded Note Editor with Subs, Lanes & Articulations"}, {do: "score_open_full_editor"}),
+    ui_btn_a("btn xs danger", "Clear", {title: "Clear all notes in this pattern"}, {do: "score_clear_pat"})
+  ])
+  # Render canvas/grid container hydrated by hydrateScoreRoll() for ultra-fast crisp editing
+  return ui_el("div", "score-roll-wrap", [
+    head,
+    ui_el_a("div", "score-roll-stage", {
+      id: "score-roll-stage",
+      "data-track": str(ti),
+      "data-pat": str(pat_info.idx),
+      "data-len": str(plen),
+      "data-drum": is_drum ? "1" : "0"
+    }, [])
+  ])
+end
+
+def render_score_room(song_d, st, ctx)
+  if len(song_d.tracks) == 0
+    return ui_el("main", "score-room", [
+      ds_empty("Empty Song", "Add a track or choose a genre in Step by Step to start scoring.", ui_btn_a("btn primary", "Step by Step", {}, {do: "open_guide"}))
+    ])
+  end
+  let ti = clamp(st.active_track ?? 0, 0, len(song_d.tracks) - 1)
+  let pat_info = _score_active_pat(song_d, st, ti)
+  let mode = st.score_mode ?? "split"
+  let abc_open = st.score_abc_open == true
+  let full_score = st.score_full == true
+  let tr = song_d.tracks[ti]
+  let tr_name = tr.name != none and tr.name != "" ? tr.name : ("Track " + str(ti + 1))
+  let pat_name = pat_info.pat != none and pat_info.pat.name != none ? pat_info.pat.name : "A"
+  let show_staff = mode == "split" or mode == "staff"
+  let show_roll = mode == "split" or mode == "roll"
+
+  let main_kids = [_score_chord_strip(song_d, st)]
+  if show_staff
+    let paper_cls = full_score ? "score-paper full" : "score-paper"
+    let staff_title = full_score ? "FULL SCORE · ALL MELODIC PARTS" : (tr_name + " · " + pat_name)
+    let staff_bar = ui_el("div", "score-paper-bar", [
+      ui_txt("span", "score-paper-title", staff_title),
+      ds_badge(str(song_d.bpm ?? 120) + " BPM", "dim"),
+      ui_el("div", "score-paper-actions", [
+        ui_btn_a(full_score ? "btn xs active" : "btn xs", full_score ? "✓ Full Score" : "Full Score", {title: "Engrave all melodic tracks together"}, {do: "score_toggle_full"}),
+        ui_btn_a(abc_open ? "btn xs active" : "btn xs", "ABC", {title: "Toggle editable ABC 2.2 source"}, {do: "score_toggle_abc"}),
+        ui_btn_a("btn xs", "Copy ABC", {title: "Copy ABC 2.2 source text"}, {do: "score_copy_abc"}),
+        ui_btn_a("btn xs primary", "Export SVG", {title: "Download engraved vector sheet music SVG"}, {do: "ne_export_svg"})
+      ])
+    ])
+    let staff_well = ui_el("div", "score-paper-wrap", [
+      staff_bar,
+      ui_el_a("div", paper_cls, {id: "score-staff-paper"}, [])
+    ])
+    if abc_open
+      push(staff_well.ch, ui_el("div", "score-abc-drawer", [
+        {
+          t: "textarea",
+          c: "score-abc-ta",
+          a: {id: "score-abc-ta", spellcheck: "false", "aria-label": "ABC 2.2 notation source"},
+          v: st.score_abc_draft ?? "",
+          on: {input: {do: "score_abc_input"}}
+        },
+        ui_el("div", "score-abc-btns", [
+          ui_btn_a("btn xs primary", "Apply ABC → Notes", {title: "Parse ABC 2.2 notation into the active pattern"}, {do: "score_apply_abc"}),
+          ui_btn_a("btn xs", "Refresh from Notes", {}, {do: "score_refresh_abc"})
+        ])
+      ]))
+    end
+    push(main_kids, staff_well)
+  end
+  if show_roll
+    push(main_kids, _score_roll(song_d, st, ctx, ti, pat_info))
+  end
+
+  return ui_el("main", "score-room mode-" + mode, [
+    _score_track_rail(song_d, st, ti),
+    ui_el("section", "score-stage", main_kids)
+  ])
+end

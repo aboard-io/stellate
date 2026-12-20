@@ -42,6 +42,7 @@ float styleInhale(int style, int voiceType);
 struct ChoirFrame {
     float f[5] = { 500, 1500, 2500, 3300, 3850 }, bw[5] = { 70, 100, 150, 250, 200 };
     float av = 0, ah = 0, af = 0, ab = 0, nasal = 0;
+    float nzf = 450, nzb = 140; // place-specific nasal antiformant (Hz, bw)
     float fp1 = 5000, bp1 = 800, ap1 = 0, fp2 = 0, bp2 = 0, ap2 = 0;
     // the tube's: the vowel (Story's q1, q2), the consonant's constriction (where along the tract 0 glottis .. 1 lips,
     // its area in cm2, its weight 0..1), a second constriction (R's, L's), the lips' rounding, the velum's opening (cm2)
@@ -83,6 +84,7 @@ struct Singer {
     float jit = 1, shim = 1;
     uint32_t rng = 1;
     float asp = 0, burst = 0, burstK = 0, click = 0;
+    int burstPlace = 1; float burstHz = 2300.f; // 0 labial, 1 alveolar, 2 velar; contextual burst center Hz
     // KLATT
     Reso r[5], npole, nzero;
     Bp p1, p2;
@@ -136,6 +138,7 @@ struct Singer {
     float ringG = 0;
     float aspE = 0;  // the breath this block (its engine's)
     float consC = 0; // a voiced consonant's pitch dip now (semitones)
+    float spkPert = 0; // consonant-intrinsic F0 perturbation after stop release (Hombert 1978, semitones)
     // STYLE's per-note gestures (docs/VOICE-POP.md 4.4): the vibrato this note (on at all, when, how fast it grows, its
     // envelope now), a scoop into a legato note (semitones, decaying), a fall at the release, a bend in a long note, a
     // fry at the onset and at the release (the creak's rate, ms left), a flip (ms into it, its height), the corrector's

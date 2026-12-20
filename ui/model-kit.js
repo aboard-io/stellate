@@ -49,10 +49,10 @@ function membrane(name,pitched){
   return result;
 }
 const graphs={
-  clarinet:reed('Clarinet',.0075,1500,2800),
-  bassClarinet:reed('Bass clarinet',.0075,950,2300),
-  flute:flue('Transverse flute',.0095,4000,400,.15),
-  piccolo:flue('Piccolo',.0065,6200,460,.12),
+  clarinet:reed('Clarinet',.0075,860,2200),
+  bassClarinet:reed('Bass clarinet',.0075,580,1850),
+  flute:flue('Transverse flute',.0095,5200,460,.15),
+  piccolo:flue('Piccolo',.0065,6800,500,.12),
   timpani:membrane('Timpani',true),
   bassDrum:membrane('Concert bass drum',false),
   bourdon:flue("Subbass 16′",.01,2800,400,.15,1.3),

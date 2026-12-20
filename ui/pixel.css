@@ -2320,3 +2320,1512 @@ body.pixel .n9-cube-oled {
   background: #050a12;
   border-color: #4dc8e8;
 }
+
+
+/* =======================================================================
+   UNIFIED 1-SCREEN PIXEL WORKSTATION SHELL (6 Rooms + Global Polish)
+   Single cohesive 12-bit hardware language across Score, Arrange, Sound,
+   Mix, Learn, REPL, Quick Command Bar, and local 90s Sample CD Browser.
+   ======================================================================= */
+
+/* 1. Strict 1-screen viewport constraint */
+html:has(body.pixel),
+body.pixel,
+body.pixel #app {
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+/* 2. Global fix: never wrap select carets onto a second line */
+.pick-btn,
+body.pixel .pick-btn,
+body.pixel .ds-select,
+.n9-editor .pick-btn {
+  display: inline-flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  min-width: 0;
+}
+.pick-btn .pick-btn-lbl,
+body.pixel .pick-btn .pick-btn-lbl {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pick-btn .pick-btn-caret,
+body.pixel .pick-btn .pick-btn-caret {
+  flex: 0 0 auto !important;
+  line-height: 1 !important;
+  margin-left: 2px;
+}
+
+/* 3. Crisp vector engraving & curves inside recessed pixel bezels */
+body.pixel .score-paper svg,
+body.pixel .ne-staff-paper svg,
+body.pixel .n9-plot svg,
+body.pixel .ds-wavecube svg,
+body.pixel .desk-eq svg,
+body.pixel .cof-svg {
+  shape-rendering: geometricPrecision;
+}
+
+/* 4. Quiet, non-clipping 6-Room Top Bar & Slim Context Rail */
+body.pixel .topbar.ds-toolbar {
+  flex: none;
+  padding: 4px 8px;
+  gap: 4px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-face-hi), inset 0 -2px 0 var(--px-face-lo);
+}
+body.pixel .topbar .ds-console {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+}
+body.pixel .topbar .ds-wordmark {
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--px-ink);
+  white-space: nowrap;
+  flex: none;
+  margin-right: 2px;
+}
+body.pixel .topbar .ds-transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+body.pixel .topbar .ds-clock {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--px-lcd);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #071000;
+  padding: 1px 5px;
+  height: 26px;
+}
+body.pixel .topbar .ds-counter {
+  width: 58px;
+  color: var(--px-lcd-txt);
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+}
+body.pixel .topbar .ds-tempo.isl {
+  width: 64px;
+  height: 20px;
+  background: #0b1800;
+  border: 1px solid var(--px-lcd-dim);
+}
+body.pixel .topbar .ds-tempo .isl-txt {
+  color: var(--px-lcd-txt);
+  font-size: 10px;
+}
+body.pixel .topbar .room-switcher {
+  display: inline-flex;
+  background: var(--px-face-dk);
+  border: 2px solid var(--px-ink);
+  padding: 1px;
+  gap: 1px;
+  flex: none;
+}
+body.pixel .topbar .room-switcher .nav-tab-btn {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  white-space: nowrap;
+}
+body.pixel .topbar .room-switcher .nav-tab-btn.active {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 var(--px-well-bar);
+  border-color: var(--px-ink);
+}
+body.pixel .topbar .btn.sm {
+  height: 26px;
+  padding: 0 7px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  flex: none;
+}
+body.pixel .topbar .btn.icon-only {
+  width: 28px;
+  padding: 0;
+  font-size: 13px;
+}
+body.pixel .topbar .ds-edit-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 3px;
+  border-top: 1px solid var(--px-face-lo);
+  flex-wrap: nowrap;
+  overflow: hidden;
+  min-width: 0;
+}
+body.pixel .topbar-spacer {
+  flex: 1 1 auto;
+  min-width: 4px;
+}
+body.pixel .topbar .topbar-key-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  height: 28px;
+}
+body.pixel .topbar .topbar-key-group select,
+body.pixel .topbar .score-pat-sel,
+body.pixel .topbar .score-clef-sel {
+  height: 22px;
+  padding: 0 4px;
+  font-size: 10.5px;
+}
+body.pixel .topbar .topbar-key-group .btn.sm {
+  height: 22px;
+  padding: 0 5px;
+}
+body.pixel .topbar .ds-seg {
+  display: inline-flex;
+  background: var(--px-face-dk);
+  border: 2px solid var(--px-ink);
+  padding: 1px;
+  gap: 1px;
+}
+body.pixel .topbar .ds-seg .ds-seg-btn {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 10px;
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 1px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+}
+body.pixel .topbar .ds-seg .ds-seg-btn.active {
+  background: var(--px-sel);
+  color: #ffffff;
+  box-shadow: inset 1px 1px 0 var(--px-sel-hi), inset -1px -1px 0 #113366;
+}
+
+/* 5. SCORE ROOM: High-contrast engraved paper + recessed pixel roll */
+body.pixel .score-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  background: var(--px-desk);
+  overflow: hidden;
+}
+body.pixel .score-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+  box-shadow: inset -2px 0 0 var(--px-face-lo), inset 2px 0 0 var(--px-face-hi);
+}
+body.pixel .score-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--px-face-dk);
+  color: #ffffff;
+  font-family: "S88Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .score-tr-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+body.pixel .score-tr-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  background: var(--px-face-2);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  cursor: pointer;
+}
+body.pixel .score-tr-item.active {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 var(--px-well-bar);
+}
+body.pixel .score-tr-stripe {
+  width: 6px;
+  align-self: stretch;
+  border: 1px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .score-tr-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+body.pixel .score-tr-name {
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.pixel .score-tr-kind {
+  font-size: 9px;
+  opacity: 0.7;
+}
+body.pixel .score-tr-ms {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+body.pixel .score-tr-ms .ms-btn {
+  width: 19px;
+  height: 19px;
+  font-size: 9px;
+  padding: 0;
+}
+body.pixel .score-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--px-well);
+}
+body.pixel .score-chord-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+  overflow-x: auto;
+}
+body.pixel .score-chord-sec {
+  font-family: "S88Mono", monospace;
+  font-size: 10.5px;
+  color: var(--px-ink);
+  font-weight: 700;
+  padding-right: 6px;
+  border-right: 1px solid var(--px-face-lo);
+}
+body.pixel .score-chord-pill {
+  height: 22px;
+  padding: 0 8px;
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+body.pixel .score-chord-none {
+  font-size: 10.5px;
+  color: var(--px-muted);
+}
+body.pixel .score-paper-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 52%;
+  margin: 6px 8px 4px;
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000;
+  background: #f8f7f0;
+  overflow: hidden;
+}
+body.pixel .score-room.mode-staff .score-paper-wrap {
+  flex: 1 1 100%;
+  margin-bottom: 6px;
+}
+body.pixel .score-paper-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .score-paper-title {
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  color: var(--px-ink);
+  font-weight: 700;
+  margin-right: auto;
+}
+body.pixel .score-paper-actions {
+  display: flex;
+  gap: 4px;
+}
+body.pixel .score-paper {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 14px;
+  background: #f8f7f0;
+  color: #111111;
+  cursor: pointer;
+}
+body.pixel .score-paper svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+body.pixel .score-abc-drawer {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--px-well);
+  border-top: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .score-abc-ta {
+  flex: 1;
+  height: 76px;
+  background: var(--px-lcd);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-lcd-dim);
+  font-family: var(--px-mono);
+  font-size: 11.5px;
+  padding: 6px;
+  resize: none;
+}
+body.pixel .score-abc-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+body.pixel .score-roll-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 48%;
+  margin: 4px 8px 6px;
+  border: 2px solid var(--px-ink);
+  background: var(--px-well);
+  overflow: hidden;
+}
+body.pixel .score-room.mode-roll .score-roll-wrap {
+  flex: 1 1 100%;
+  margin-top: 6px;
+}
+body.pixel .score-roll-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .score-roll-title {
+  font-family: "S88Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--px-ink);
+  margin-right: auto;
+}
+body.pixel .score-roll-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--px-well);
+}
+body.pixel .sr-grid {
+  display: grid;
+  min-width: max-content;
+}
+body.pixel .sr-corner,
+body.pixel .sr-step-hd {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "S88Mono", monospace;
+  font-size: 9.5px;
+  background: var(--px-face-dk);
+  color: var(--px-face-hi);
+  border-right: 1px solid var(--px-ink);
+  border-bottom: 2px solid var(--px-ink);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+body.pixel .sr-step-hd.bar {
+  border-left: 2px solid var(--px-amber);
+  color: var(--px-amber);
+}
+body.pixel .sr-row-lbl {
+  height: 18px;
+  padding: 0 5px;
+  font-family: "S88Mono", monospace;
+  font-size: 9.5px;
+  text-align: right;
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 0;
+  border-right: 2px solid var(--px-ink);
+  border-bottom: 1px solid var(--px-face-lo);
+  cursor: pointer;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+body.pixel .sr-row-lbl.dark {
+  background: var(--px-face-dk);
+  color: #ffffff;
+}
+body.pixel .sr-row-lbl.is-c {
+  background: #dde4ff;
+  font-weight: 700;
+}
+body.pixel .sr-cell {
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--px-well-line);
+  border-bottom: 1px solid var(--px-well-line);
+  background: var(--px-well);
+  cursor: pointer;
+}
+body.pixel .sr-cell.dark {
+  background: #000c18;
+}
+body.pixel .sr-cell.beat {
+  border-left: 1px solid var(--px-well-line2);
+}
+body.pixel .sr-cell.bar {
+  border-left: 2px solid var(--px-well-bar);
+}
+body.pixel .sr-cell:hover {
+  background: var(--px-well-line2);
+}
+body.pixel .sr-cell.on {
+  background: var(--note-col, var(--px-play));
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, 0.45), inset -1px -1px 0 rgba(0, 0, 0, 0.45);
+}
+body.pixel .sr-cell.on.tail {
+  opacity: 0.72;
+}
+
+/* 6. SOUND ROOM (Neural9 Editor in cohesive 12-bit Pixel Workstation chrome) */
+body.pixel .n9-editor {
+  background: var(--px-desk);
+  color: var(--px-ink);
+  font-family: var(--px-sans);
+  padding: 8px 10px 10px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+body.pixel .n9-editor .n9-tracks button,
+body.pixel .n9-editor .n9-pads button,
+body.pixel .n9-editor button,
+body.pixel .n9-editor select {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  height: 28px;
+}
+body.pixel .n9-editor button.chosen {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000, inset -1px -1px 0 var(--px-well-bar);
+}
+body.pixel .n9-editor select {
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000;
+  padding: 0 6px;
+}
+body.pixel .n9-editor .n9-toolbar {
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  padding: 6px 10px;
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+body.pixel .n9-editor .n9-toolbar h2 {
+  color: var(--px-ink);
+  border-left: 2px solid var(--px-face-lo);
+  font-family: "S88Mono", monospace;
+}
+body.pixel .n9-editor .n9-grid section {
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+  padding: 10px;
+  gap: 8px;
+}
+body.pixel .n9-editor .n9-grid h3 {
+  color: var(--px-ink);
+  font-family: "S88Mono", monospace;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+body.pixel .n9-editor .n9-plot,
+body.pixel .n9-editor .n9-stage,
+body.pixel .n9-editor .n9-capture {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000;
+}
+body.pixel .n9-editor .isl {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #000000;
+}
+body.pixel .n9-editor .isl .isl-txt {
+  color: var(--px-well-hi);
+  font-family: "S88Mono", monospace;
+}
+body.pixel .n9-editor .n9-foot,
+body.pixel .n9-editor small {
+  color: var(--px-muted);
+}
+
+/* 7. MIX ROOM (Console Desk in cohesive 12-bit Pixel Workstation chrome) */
+body.pixel .mix-desk {
+  background: var(--px-desk);
+  color: var(--px-ink);
+  font-family: "S88Mono", monospace;
+  flex: 1;
+  min-height: 0;
+}
+body.pixel .mix-desk .desk-bar {
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  box-shadow: inset 0 2px 0 var(--px-face-hi), inset 0 -2px 0 var(--px-face-lo);
+}
+body.pixel .mix-desk .desk-key {
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  font-family: "S88Mono", monospace;
+  font-size: 10px;
+}
+body.pixel .mix-desk .desk-key[aria-pressed=true] {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000;
+}
+body.pixel .mix-desk .desk-ms .mute[aria-pressed=true] {
+  background: var(--px-rec);
+  color: #ffffff;
+}
+body.pixel .mix-desk .desk-ms .solo[aria-pressed=true] {
+  background: var(--px-amber);
+  color: var(--px-ink);
+}
+body.pixel .mix-desk .desk-strip {
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+  box-shadow: inset 2px 0 0 var(--px-face-hi), inset -1px 0 0 var(--px-face-lo);
+  min-height: 0;
+}
+body.pixel .mix-desk .desk-strip.selected {
+  background: #c8c8dc;
+}
+body.pixel .mix-desk .desk-strip.main-out {
+  background: #8f8fa6;
+  border-left: 2px solid var(--px-ink);
+}
+body.pixel .mix-desk .desk-rack .desk-scope,
+body.pixel .mix-desk .desk-meter {
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #000000;
+}
+body.pixel .mix-desk .desk-detail:not(:empty) {
+  background: var(--px-face);
+  border-top: 2px solid var(--px-ink);
+}
+
+/* 8. LEARN ROOM (2-pane hardware sidebar + recessed lesson bezel) */
+body.pixel .learn-room {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  background: var(--px-desk);
+  overflow: hidden;
+}
+body.pixel .learn-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--px-face);
+  border-right: 2px solid var(--px-ink);
+}
+body.pixel .learn-rail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  background: var(--px-face-dk);
+  color: #ffffff;
+  font-family: "S88Mono", monospace;
+  font-size: 10.5px;
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .learn-rail-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+body.pixel .learn-cat-hdr {
+  font-family: "S88Mono", monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--px-muted);
+  padding: 6px 4px 2px;
+}
+body.pixel .learn-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 6px 8px;
+  background: var(--px-face-2);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
+  cursor: pointer;
+}
+body.pixel .learn-item.active {
+  background: var(--px-well-2);
+  color: var(--px-well-hi);
+  box-shadow: inset 2px 2px 0 #000000;
+}
+body.pixel .learn-item-name {
+  font-family: "S88Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+body.pixel .learn-item-sub {
+  font-size: 10px;
+  opacity: 0.78;
+}
+body.pixel .learn-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 8px;
+  background: var(--px-well);
+}
+body.pixel .learn-frame-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 2px solid var(--px-ink);
+  background: var(--px-face);
+}
+body.pixel .learn-frame-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+}
+body.pixel .learn-frame-title {
+  font-family: "S88Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--px-ink);
+}
+body.pixel .learn-bezel {
+  flex: 1;
+  min-height: 0;
+  background: #000000;
+}
+body.pixel .learn-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+body.pixel .learn-welcome {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--px-well-hi);
+}
+body.pixel .learn-welcome-title {
+  margin: 0;
+  font-family: "S88Display", "S88Mono", monospace;
+  font-size: 20px;
+  color: var(--px-amber);
+}
+body.pixel .learn-welcome-sub {
+  margin: 4px 0 0;
+  color: var(--px-well-txt);
+  max-width: 64ch;
+}
+body.pixel .learn-card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+body.pixel .learn-teacher-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 9. REPL ROOM + QUICK COMMAND BAR */
+body.pixel .repl-room {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--px-desk);
+  overflow: hidden;
+}
+body.pixel .repl-room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--px-face);
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .repl-room-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  overflow: hidden;
+}
+body.pixel .wb-repl-log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px 10px;
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #000000;
+  font-family: var(--px-mono);
+  font-size: 12px;
+  line-height: 1.5;
+}
+body.pixel .wb-repl-line.k-in { color: var(--px-amber); }
+body.pixel .wb-repl-line.k-out { color: var(--px-lcd-txt); }
+body.pixel .wb-repl-line.k-err { color: #ff7777; }
+body.pixel .wb-link-strip,
+body.pixel .wb-quick-strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: none;
+}
+body.pixel .wb-repl-bar,
+body.pixel .quick-repl-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  background: var(--px-lcd);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 #071000;
+  flex: none;
+}
+body.pixel .wb-repl-inp,
+body.pixel .quick-repl-inp {
+  flex: 1;
+  min-width: 120px;
+  height: 26px;
+  padding: 0 8px;
+  background: #081200;
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-lcd-dim);
+  font-family: var(--px-mono);
+  font-size: 12px;
+}
+body.pixel .quick-repl-last {
+  font-family: var(--px-mono);
+  font-size: 10.5px;
+  color: var(--px-well-txt);
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.pixel .quick-repl-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-width: 0;
+}
+body.pixel .repl-assist {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 4px 8px;
+  background: #0c1704;
+  border: 2px solid var(--px-ink);
+  border-bottom: 0;
+  font-family: var(--px-mono);
+  font-size: 11px;
+  color: var(--px-lcd-txt);
+  flex: none;
+}
+body.pixel .repl-assist:empty { display: none; }
+body.pixel .repl-assist.quick {
+  background: #0a1403;
+  font-size: 10.5px;
+}
+body.pixel .repl-help-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.3;
+}
+body.pixel .repl-help-cat {
+  background: var(--px-amber);
+  color: #161000;
+  font-weight: 700;
+  font-size: 9.5px;
+  padding: 1px 5px;
+  letter-spacing: 0.04em;
+  flex: none;
+}
+body.pixel .repl-help-syn {
+  color: #b7ff70;
+  font-weight: 700;
+  flex: none;
+}
+body.pixel .repl-help-desc {
+  color: var(--px-lcd-txt);
+  opacity: 0.9;
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.pixel .repl-help-live {
+  color: #6ee7ff;
+  font-size: 10px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+body.pixel .repl-sug-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 76px;
+  overflow-y: auto;
+  padding-top: 2px;
+}
+body.pixel .repl-sug-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  background: #132506;
+  color: var(--px-lcd-txt);
+  border: 1px solid var(--px-lcd-dim);
+  font-family: var(--px-mono);
+  font-size: 10.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 280px;
+}
+body.pixel .repl-sug-item:hover {
+  background: #203d0a;
+  border-color: var(--px-lcd-txt);
+}
+body.pixel .repl-sug-item.active {
+  background: var(--px-amber);
+  color: #140f00;
+  border-color: #fff3c4;
+  font-weight: 700;
+}
+body.pixel .repl-sug-cat {
+  font-size: 8.5px;
+  padding: 0 3px;
+  background: rgba(110, 231, 255, 0.16);
+  color: #8bf0ff;
+  letter-spacing: 0.03em;
+}
+body.pixel .repl-sug-item.active .repl-sug-cat {
+  background: rgba(0, 0, 0, 0.22);
+  color: #140f00;
+}
+body.pixel .repl-sug-lbl { font-weight: 700; }
+body.pixel .repl-sug-desc {
+  opacity: 0.72;
+  font-size: 9.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+body.pixel .repl-assist.quick .repl-sug-desc { display: none; }
+body.pixel .repl-assist.quick .repl-sug-list { max-height: 52px; }
+
+/* Smalltalk-80 Four-Pane System Browser */
+body.pixel .wb-st-browser {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+}
+body.pixel .wb-st-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  padding: 4px 6px;
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset -1px -1px 0 var(--px-sh), inset 1px 1px 0 var(--px-hi);
+}
+body.pixel .wb-st-crumb {
+  font-family: var(--px-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--px-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+body.pixel .wb-st-head-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+}
+body.pixel .wb-st-dirty {
+  display: none;
+  font-family: var(--px-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #ffba33;
+  color: #140f00;
+  border: 1px solid var(--px-ink);
+}
+body.pixel .wb-st-dirty.on { display: inline-flex; align-items: center; }
+body.pixel .wb-st-panes {
+  flex: 0 0 210px;
+  min-height: 150px;
+  max-height: 42%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+body.pixel .wb-st-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  background: #f4f1e6;
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 1px 1px 0 #ffffff;
+  overflow: hidden;
+}
+body.pixel .wb-st-pane-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  background: var(--px-ink);
+  color: #f4f1e6;
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .wb-st-pane-ttl {
+  font-family: var(--px-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+body.pixel .wb-st-pane-cnt {
+  font-family: var(--px-mono);
+  font-size: 9.5px;
+  color: var(--px-amber);
+}
+body.pixel .wb-st-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 2px;
+  gap: 0;
+  background: #f4f1e6;
+}
+body.pixel .wb-st-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #111111;
+  font-family: var(--px-mono);
+  font-size: 11px;
+  line-height: 1.32;
+  text-align: left;
+  cursor: pointer;
+}
+body.pixel .wb-st-row:hover {
+  background: #d8d3c3;
+}
+body.pixel .wb-st-row.active {
+  background: var(--px-ink);
+  color: var(--px-amber);
+  font-weight: 700;
+}
+body.pixel .wb-st-row-lbl {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.pixel .wb-st-row-meta {
+  flex: none;
+  font-size: 9.5px;
+  opacity: 0.72;
+}
+body.pixel .wb-st-row.active .wb-st-row-meta {
+  color: #ffffff;
+  opacity: 0.9;
+}
+body.pixel .wb-st-toolbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 4px 6px;
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset -1px -1px 0 var(--px-sh), inset 1px 1px 0 var(--px-hi);
+}
+body.pixel .wb-st-tb-left,
+body.pixel .wb-st-tb-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+body.pixel .wb-st-tb-left { flex: 1 1 240px; }
+body.pixel .wb-st-tb-right { flex: none; flex-wrap: wrap; }
+body.pixel .wb-st-seg {
+  display: inline-flex;
+  border: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .wb-st-seg-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 8px;
+  background: #e2dfd3;
+  color: #111111;
+  font-family: var(--px-mono);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.pixel .wb-st-seg-btn + .wb-st-seg-btn { border-left: 2px solid var(--px-ink); }
+body.pixel .wb-st-seg-btn.active {
+  background: var(--px-ink);
+  color: var(--px-amber);
+}
+body.pixel .wb-st-readout {
+  font-family: var(--px-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #111111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+body.pixel .wb-st-xref {
+  flex: 0 0 auto;
+  max-height: 118px;
+  display: flex;
+  flex-direction: column;
+  background: #fff9e6;
+  border: 2px solid var(--px-ink);
+  overflow: hidden;
+}
+body.pixel .wb-st-xref-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  background: var(--px-amber);
+  color: #111111;
+  border-bottom: 2px solid var(--px-ink);
+  flex: none;
+}
+body.pixel .wb-st-xref-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+body.pixel .wb-st-xref-row {
+  appearance: none;
+  display: grid;
+  grid-template-columns: 150px 140px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 2px 6px;
+  border: 0;
+  border-bottom: 1px solid #d9cfa8;
+  border-radius: 0;
+  background: transparent;
+  color: #111111;
+  font-family: var(--px-mono);
+  font-size: 10.5px;
+  text-align: left;
+  cursor: pointer;
+}
+body.pixel .wb-st-xref-row:hover {
+  background: var(--px-ink);
+  color: var(--px-amber);
+}
+body.pixel .wb-st-xref-loc { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.pixel .wb-st-xref-fn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.pixel .wb-st-xref-code { opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.pixel .wb-st-xref-empty { padding: 6px 8px; font-family: var(--px-mono); font-size: 10.5px; color: #333333; }
+body.pixel .wb-st-editor {
+  flex: 1 1 auto;
+  min-height: 160px;
+  display: flex;
+  flex-direction: column;
+}
+body.pixel .wb-st-code {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 160px;
+  padding: 8px 10px;
+  background: var(--px-well);
+  color: var(--px-lcd-txt);
+  border: 2px solid var(--px-ink);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #000000;
+  font-family: var(--px-mono);
+  font-size: 11.5px;
+  line-height: 1.48;
+  resize: none;
+  outline: none;
+  tab-size: 2;
+}
+/* Resizable SUBs + Note & Drum Editors (Pixel) */
+body.pixel .ne-sub-box { border: 2px dashed var(--px-amber); background: rgba(255, 186, 51, 0.10); }
+body.pixel .ne-sub-box.active { border-style: solid; }
+body.pixel .ne-sub-edge:hover { background: rgba(255, 186, 51, 0.55); }
+body.pixel .ne-dp-btn { border: 1px solid var(--px-ink); background: #d8d3c3; color: #111; border-radius: 0; }
+body.pixel .ne-dp-btn.m.active { background: #e52521; color: #fff; }
+body.pixel .ne-dp-btn.s.active { background: var(--px-amber); color: #111; }
+body.pixel .ne-dp-btn.len.active { background: var(--px-ink); color: var(--px-amber); }
+body.pixel .ne-sm-btn { border-radius: 0; background: #d8d3c3; color: #111; }
+body.pixel .ne-sm-btn.active { background: var(--px-ink); color: var(--px-amber); }
+body.pixel .ne-sub-mode-seg { border: 2px solid var(--px-ink); border-radius: 0; }
+body.pixel .ne-drum-hit-bar { background: var(--px-amber); }
+body.pixel .ne-note.drum-hit { border-color: var(--px-amber); border-radius: 0; }
+
+/* 10. Local 90s Sample CD Browser inside Library -> Samples */
+body.pixel .local-samples-mod {
+  margin-bottom: 10px;
+  padding: 8px;
+  background: var(--px-face);
+  border: 2px solid var(--px-ink);
+}
+body.pixel .local-sample-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+body.pixel .local-cd-sel {
+  max-width: 260px;
+  height: 26px;
+}
+body.pixel .local-sample-q {
+  flex: 1;
+  height: 26px;
+  background: var(--px-well);
+  color: var(--px-well-hi);
+  border: 2px solid var(--px-ink);
+  padding: 0 8px;
+}
+body.pixel .local-sample-list {
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--px-well);
+  border: 2px solid var(--px-ink);
+}
+
+/* 11. Keep Energy dialog & modals matching Pixel Workstation */
+body.pixel .studio-dialog {
+  background: var(--px-face);
+  color: var(--px-ink);
+  border: 2px solid var(--px-ink);
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
+}
+
+/* =======================================================================
+   AUDIT FIXES (8 bugs from 6-room live audit at 1280x800)
+   ======================================================================= */
+
+/* Bug 2: Top-bar Library / Perform / Undo / Redo high-contrast ink in Pixel mode */
+body.pixel .topbar .hub-open-btn,
+body.pixel .topbar .perf-open-btn,
+body.pixel .topbar .btn:not(.primary):not(.playing):not(.pro-outline):not(.active) {
+  color: var(--px-ink) !important;
+  border-color: var(--px-ink) !important;
+  background: var(--px-face-2) !important;
+}
+body.pixel .topbar .btn.accent-outline {
+  background: var(--px-amber) !important;
+  color: var(--px-ink) !important;
+}
+body.pixel .topbar .btn.pro-outline {
+  background: #6655dd !important;
+  color: #ffffff !important;
+}
+body.pixel .topbar .btn.primary {
+  background: var(--px-play) !important;
+  color: var(--px-ink) !important;
+}
+body.pixel .topbar .btn.playing {
+  background: var(--px-rec) !important;
+  color: #ffffff !important;
+}
+body.pixel .topbar .btn.icon-only {
+  font-family: var(--px-sans);
+  font-weight: 700;
+  color: var(--px-ink) !important;
+}
+body.pixel .topbar .btn:disabled {
+  color: var(--px-face-dk) !important;
+  opacity: 0.5;
+}
+
+/* Bug 5: Eliminate wrapping native select carets everywhere in Neural9 & Pixel */
+body.pixel .n9-editor select,
+body.pixel .topbar select,
+body.pixel .local-cd-sel {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: inline-block !important;
+  padding: 0 24px 0 8px !important;
+  line-height: 24px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23bbffff' d='M0 0h10L5 6z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 7px center !important;
+  background-size: 9px 5px !important;
+  background-color: var(--px-well) !important;
+  color: var(--px-well-hi) !important;
+  border: 2px solid var(--px-ink) !important;
+  box-shadow: inset 1px 1px 0 #000000 !important;
+}
+body.pixel .n9-editor select:hover,
+body.pixel .topbar select:hover {
+  border-color: var(--px-amber) !important;
+}
+
+/* Bug 6 & 7: Solid modal surfaces & proper z-index layering above #screen-bottom */
+body.pixel #screen-bottom {
+  position: relative;
+  z-index: 40 !important;
+}
+body.pixel .popover-backdrop {
+  z-index: 900 !important;
+  background: rgba(8, 12, 22, 0.72) !important;
+}
+body.pixel .hub-modal,
+body.pixel .perf-modal,
+body.pixel .wb-modal,
+body.pixel .ds-modal {
+  background: var(--px-face) !important;
+  color: var(--px-ink) !important;
+  border: 2px solid var(--px-ink) !important;
+  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo), 8px 8px 0 rgba(0, 0, 0, 0.72) !important;
+  z-index: 940 !important;
+}
+body.pixel .floppy-modal {
+  z-index: 960 !important;
+}
+body.pixel .hub-modal .hub-nav-bar,
+body.pixel .perf-modal .hub-nav-bar {
+  background: var(--px-face-dk) !important;
+  border-bottom: 2px solid var(--px-ink) !important;
+}
+body.pixel .hub-modal .hub-body,
+body.pixel .perf-modal .hub-body {
+  background: var(--px-well) !important;
+  color: var(--px-well-hi) !important;
+}
+body.pixel .hub-modal .hub-subnote {
+  color: var(--px-well-txt) !important;
+}
+body.pixel .hub-modal .ds-card,
+body.pixel .perf-modal .ds-card {
+  background: var(--px-well-2) !important;
+  color: var(--px-well-hi) !important;
+  border: 2px solid var(--px-well-bar) !important;
+  padding: 10px !important;
+}
+body.pixel .hub-modal .ds-card-head,
+body.pixel .perf-modal .ds-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+body.pixel .hub-modal .ds-card-sub,
+body.pixel .perf-modal .ds-card-sub {
+  color: var(--px-well-txt) !important;
+}
+
+/* Bug 8: Quick command bar badge contrast & Learn card spacing */
+body.pixel .quick-repl-bar .ds-badge,
+body.pixel .wb-repl-bar .ds-badge {
+  background: var(--px-well-2) !important;
+  color: var(--px-well-hi) !important;
+  border: 1px solid var(--px-well-bar) !important;
+  padding: 2px 7px !important;
+  font-family: "S88Mono", monospace;
+  font-size: 10.5px;
+  white-space: nowrap;
+  flex: none;
+}
+body.pixel .learn-card {
+  background: var(--px-well-2) !important;
+  border: 2px solid var(--px-well-bar) !important;
+  padding: 10px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body.pixel .learn-card .ds-card-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+body.pixel .learn-card .ds-card-title {
+  color: var(--px-well-hi);
+  font-family: "S88Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+body.pixel .learn-card .ds-card-sub {
+  color: var(--px-well-txt);
+  font-size: 11px;
+  line-height: 1.35;
+}
+body.pixel .learn-card .ds-card-foot {
+  margin-top: auto;
+}
+body.pixel .ds-badge.t-cyan {
+  background: #003344;
+  color: #88eeff;
+  border: 1px solid #338899;
+  padding: 1px 5px;
+  font-size: 9px;
+}
+body.pixel .ds-badge.t-amber {
+  background: #332200;
+  color: #ffcc55;
+  border: 1px solid #aa7711;
+  padding: 1px 5px;
+  font-size: 9px;
+}
+
+/* Library modal sub-filter chips & tab bar contrast */
+body.pixel .hub-modal .ds-tab-btn,
+body.pixel .hub-modal .hub-subbar .ds-seg-btn,
+body.pixel .hub-modal .ds-seg-btn,
+body.pixel .perf-modal .ds-seg-btn {
+  background: var(--px-face-2) !important;
+  color: var(--px-ink) !important;
+  border: 2px solid var(--px-ink) !important;
+  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo) !important;
+}
+body.pixel .hub-modal .ds-seg-btn.active,
+body.pixel .hub-modal .ds-tab-btn.active,
+body.pixel .perf-modal .ds-seg-btn.active {
+  background: var(--px-well-2) !important;
+  color: var(--px-well-hi) !important;
+  box-shadow: inset 2px 2px 0 #000000 !important;
+}
+body.pixel .hub-modal .ds-tab-cnt {
+  margin-left: 5px;
+  opacity: 0.78;
+}

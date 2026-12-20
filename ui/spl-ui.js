@@ -22,8 +22,8 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const appEl = document.getElementById('app');
 
 function storedLook() {
-  try { return localStorage.getItem('s88.look') === 'pixel' ? 'pixel' : 'studio'; }
-  catch (e) { return 'studio'; }
+  try { return localStorage.getItem('s88.look') === 'studio' ? 'studio' : 'pixel'; }
+  catch (e) { return 'pixel'; }
 }
 
 function applyLookClass(look) {
@@ -38,7 +38,21 @@ function applyLookClass(look) {
 const ui = {
   ready: false,
   look: storedLook(),
-  tab: 'arrange',      // global view: 'arrange' | 'sound' | 'mix' | 'ops'
+  tab: 'score',        // global room: 'score' | 'arrange' | 'lanes' | 'ops' | 'sound' | 'mix' | 'learn' | 'repl'
+  score_mode: 'split', // 'split' | 'staff' | 'roll'
+  score_full: false,
+  score_clef: 'auto',
+  score_pat: null,
+  score_dur: 4,
+  score_abc_open: false,
+  score_abc_draft: '',
+  learn_kind: '',
+  learn_id: '',
+  learn_name: '',
+  quick_repl: false,
+  quick_repl_inp: '',
+  local_sample_cd: '',
+  local_sample_q: '',
   row_views: {},       // per-track overrides: { "0": "sound", "1": "mix", "2": "ops", ... }
   compact_all: false,  // global minimal/compact row toggle
   compact_rows: {},    // per-track minimal/compact row toggle: { "0": true }
@@ -107,6 +121,9 @@ const ui = {
   wb_cat: 'ui',
   wb_sel_id: '',
   wb_sel_name: '',
+  wb_proto: '-- all --',
+  wb_method: '',
+  wb_view_mode: 'method',
   wb_query: '',
   wb_repl_inp: '',
   wb_paint_tool: 'draw',
@@ -216,13 +233,31 @@ function saveCustomGenres(list) {
 // ============================================================================
 const WB_UI_LIBS = [
   'ui-studio', 'ui-kit', 'ui-viz', 'ui-voice', 'ui-transforms', 'ui-ops', 'ui-lanes',
-  'ui-video', 'ui-patchbay', 'ui-hub', 'ui-workbench', 'ui-arrange', 'ui-sound',
-  'ui-mix', 'ui-editors', 'ui-cof-wheel', 'ui-cof', 'ui-guide', 'ui-pro', 'ui-home',
+  'ui-video', 'ui-patchbay', 'ui-hub', 'ui-workbench', 'ui-score', 'ui-learn',
+  'ui-arrange', 'ui-sound', 'ui-mix', 'ui-editors', 'ui-cof-wheel', 'ui-cof',
+  'ui-guide', 'ui-pro', 'ui-home',
 ];
 const WB_MUSIC_LIBS = [
   'intervals', 'pitch', 'theory-tables', 'theory', 'motif-scale', 'motif-time',
   'motif-pitch', 'motif-ops', 'transform-lanes', 'step-compose', 'pro-compose',
   'instrument', 'universal-gm',
+];
+const WB_SPL_LIBS = [
+  'music', 'notes', 'rhythm', 'euclid', 'grooves', 'genres', 'fm', 'presets',
+  'effects', 'mangles', 'lists', 'writing', 'controls', 'panels', 'sdk', 'room',
+  'studio', 'cube', 'palettes', 'faces', 'course', 'lesson', 'songs',
+];
+const WB_PATCH_BANKS = [
+  'bass', 'bell', 'brass', 'built', 'chip', 'four-op', 'fx', 'guitar', 'init',
+  'keys', 'lead', 'organ', 'pad', 'pluck', 's84', 'six-op', 'strings', 'texture', 'vox',
+];
+const WB_SPL_KEYWORDS = new Set([
+  'def', 'let', 'end', 'if', 'else', 'elif', 'for', 'in', 'while', 'repeat',
+  'return', 'true', 'false', 'none', 'and', 'or', 'not', 'use', 'as', 'break', 'continue',
+]);
+const WB_PROTO_ORDER = [
+  'header / uses', 'rendering', 'public defs', 'private helpers',
+  'effects / dsp', 'presets', 'with arguments', 'no arguments', 'sections',
 ];
 
 const wbRuntime = {
@@ -231,6 +266,12 @@ const wbRuntime = {
   replHistIdx: -1,
   replSession: null,
   code: '',
+  origCode: '',
+  editBuf: '',
+  dirty: false,
+  modifiedLibs: new Set(),
+  parsed: { protocols: [], methods: [] },
+  xref: null,
   symbols: [],
   msg: '',
   err: '',
@@ -246,18 +287,408 @@ const wbRuntime = {
   lastSvg: '',
 };
 
+function getWbCmdSpecs() {
+  return (window.S88Repl && Array.isArray(window.S88Repl.CMD_SPECS)) ? window.S88Repl.CMD_SPECS : [];
+}
+
+function getWbPackages() {
+  const idx = unifiedLibRuntime.index;
+  return [
+    { id: 'ui', label: 'UI Libraries', count: WB_UI_LIBS.length },
+    { id: 'music', label: 'Music & Theory', count: WB_MUSIC_LIBS.length },
+    { id: 'spllib', label: 'SPL Core Libs', count: WB_SPL_LIBS.length },
+    { id: 'patches', label: 'Patch Banks', count: WB_PATCH_BANKS.length },
+    { id: 'commands', label: 'Commands', count: getWbCmdSpecs().length },
+    { id: 'micro', label: 'Custom FX', count: idx?.micro?.length || 0 },
+    { id: 'studios', label: 'Studios', count: idx?.studios?.length || 0 },
+    { id: 'racks', label: 'Racks', count: idx?.racks?.length || 0 },
+    { id: 'pictures', label: 'Video Scenes', count: idx?.pictures?.length || 0 },
+    { id: 'wipes', label: 'Wipes', count: idx?.wipes?.length || 0 },
+    { id: 'manual', label: 'Manual', count: idx?.manual?.length || 0 },
+  ];
+}
+
 function getWbItems(cat) {
   const idx = unifiedLibRuntime.index;
-  if (cat === 'ui') return WB_UI_LIBS.map(n => ({ id: n, name: n + '.spl', sub: 'Live UI library', path: 'spl/libraries/' + n + '.spl', kind: 'ui' }));
-  if (cat === 'music') return WB_MUSIC_LIBS.map(n => ({ id: n, name: n + '.spl', sub: 'Music / Theory library', path: 'spl/libraries/' + n + '.spl', kind: 'music' }));
+  const mod = id => wbRuntime.modifiedLibs.has(id);
+  if (cat === 'ui') return WB_UI_LIBS.map(n => ({ id: n, name: n + '.spl', sub: 'Live UI library', path: 'spl/libraries/' + n + '.spl', kind: 'ui', modified: mod(n) }));
+  if (cat === 'music') return WB_MUSIC_LIBS.map(n => ({ id: n, name: n + '.spl', sub: 'Music / Theory library', path: 'spl/libraries/' + n + '.spl', kind: 'music', modified: mod(n) }));
+  if (cat === 'spllib') return WB_SPL_LIBS.map(n => ({ id: n, name: n + '.spl', sub: 'Core SPL library', path: 'spl/libraries/' + n + '.spl', kind: 'spllib', modified: mod(n) }));
+  if (cat === 'patches') return WB_PATCH_BANKS.map(n => ({ id: 'patch:' + n, name: n + '.spl', sub: 'Patch preset bank', path: 'spl/presets/patches/' + n + '.spl', kind: 'patches', modified: mod('patch:' + n) }));
+  if (cat === 'commands') {
+    const counts = new Map();
+    for (const s of getWbCmdSpecs()) {
+      const k = String(s.cat || 'SESSION');
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', path: '', kind: 'commands', modified: false }));
+  }
   if (!idx) return [];
-  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro' }));
-  if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio', path: x.path, kind: 'studios' }));
-  if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack', path: x.path, kind: 'racks' }));
-  if (cat === 'pictures') return (idx.pictures || []).map(x => ({ id: x.id, name: x.name, sub: 'VSE-88 Procedural Scene', path: x.path, kind: 'pictures' }));
-  if (cat === 'wipes') return (idx.wipes || []).map(x => ({ id: x.id, name: x.name, sub: x.family || 'WIPE', path: 'wipes/' + x.id + '.json', kind: 'wipes' }));
-  if (cat === 'manual') return (idx.manual || []).map(x => ({ id: x.id, name: x.title, sub: 'Reference Chapter', path: 'manual/' + x.file, kind: 'manual' }));
+  if (cat === 'micro') return (idx.micro || []).map(x => ({ id: x.id, name: x.name, sub: x.cost + ' cyc · DSP-88 FX', path: 'micro/' + x.file, kind: 'micro', modified: mod(x.id) }));
+  if (cat === 'studios') return (idx.studios || []).map(x => ({ id: x.id, name: x.name, sub: 'Interactive Studio', path: x.path, kind: 'studios', modified: mod(x.id) }));
+  if (cat === 'racks') return (idx.racks || []).map(x => ({ id: x.id, name: x.name, sub: 'Modular Rack', path: x.path, kind: 'racks', modified: mod(x.id) }));
+  if (cat === 'pictures') return (idx.pictures || []).map(x => ({ id: x.id, name: x.name, sub: 'VSE-88 Procedural Scene', path: x.path, kind: 'pictures', modified: mod(x.id) }));
+  if (cat === 'wipes') return (idx.wipes || []).map(x => ({ id: x.id, name: x.name, sub: x.family || 'WIPE', path: 'wipes/' + x.id + '.json', kind: 'wipes', modified: false }));
+  if (cat === 'manual') return (idx.manual || []).map(x => ({ id: x.id, name: x.title, sub: 'Reference Chapter', path: 'manual/' + x.file, kind: 'manual', modified: false }));
   return [];
+}
+
+function wbStripSplCode(line) {
+  let out = '';
+  let quote = '';
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quote) {
+      if (ch === '\\') { i++; continue; }
+      if (ch === quote) quote = '';
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; continue; }
+    if (ch === '#') break;
+    out += ch;
+  }
+  return out;
+}
+
+function wbBuildProtocols(methods) {
+  const counts = new Map();
+  for (const m of methods) counts.set(m.protocol, (counts.get(m.protocol) || 0) + 1);
+  const protos = [{ id: '-- all --', label: '-- all --', count: methods.length }];
+  for (const p of WB_PROTO_ORDER) {
+    if (counts.has(p)) protos.push({ id: p, label: p, count: counts.get(p) });
+  }
+  for (const [p, c] of counts.entries()) {
+    if (!WB_PROTO_ORDER.includes(p)) protos.push({ id: p, label: p, count: c });
+  }
+  return protos;
+}
+
+function wbParseModule(text, kind, modId) {
+  if (kind === 'commands') {
+    const specs = getWbCmdSpecs().filter(s => String(s.cat || 'SESSION') === String(modId));
+    const methods = specs.map(s => ({
+      id: 'cmd:' + s.cmd,
+      name: s.cmd,
+      sig: s.syntax || s.cmd,
+      protocol: s.takesArgs ? 'with arguments' : 'no arguments',
+      startLine: 0,
+      endLine: 0,
+      docStartLine: 0,
+      line: 1,
+      lineCount: 1,
+      kind: 'cmd',
+      example: s.example || s.cmd,
+      code: '# ' + s.cmd + ' — ' + s.cat + '\n# Syntax:  ' + s.syntax + '\n# Meaning: ' + s.desc + '\n\n# Example (click Run in REPL to try):\n' + (s.example || s.cmd) + '\n',
+    }));
+    return { protocols: wbBuildProtocols(methods), methods };
+  }
+
+  const lines = String(text || '').replace(/\r\n/g, '\n').split('\n');
+  const methods = [];
+
+  if (kind === 'manual') {
+    const headings = [];
+    for (let i = 0; i < lines.length; i++) {
+      const hm = /^(#{1,3})\s+(.+?)\s*$/.exec(lines[i]);
+      if (hm) headings.push({ level: hm[1].length, title: hm[2], line: i });
+    }
+    let curProto = 'sections';
+    for (let h = 0; h < headings.length; h++) {
+      const cur = headings[h];
+      if (cur.level === 1) curProto = cur.title.slice(0, 28);
+      let endLine = lines.length - 1;
+      for (let j = h + 1; j < headings.length; j++) {
+        if (headings[j].level <= cur.level) { endLine = headings[j].line - 1; break; }
+      }
+      while (endLine > cur.line && lines[endLine].trim() === '') endLine--;
+      methods.push({
+        id: 'sec:' + h + ':' + cur.line,
+        name: (cur.level > 1 ? '  ' : '') + cur.title,
+        sig: cur.title,
+        protocol: 'sections',
+        startLine: cur.line,
+        endLine,
+        docStartLine: cur.line,
+        line: cur.line + 1,
+        lineCount: Math.max(1, endLine - cur.line + 1),
+        kind: 'section',
+      });
+    }
+    return { protocols: wbBuildProtocols(methods), methods };
+  }
+
+  // SPL, micro, patches, studios, racks, pictures
+  let firstBodyLine = lines.length;
+  for (let i = 0; i < lines.length; i++) {
+    const raw = lines[i];
+    const dm = /^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]*)\)/.exec(raw);
+    if (dm) {
+      const name = dm[1];
+      const args = dm[2].trim();
+      let docStart = i;
+      for (let k = i - 1; k >= 0; k--) {
+        if (/^\s*#/.test(lines[k])) docStart = k;
+        else break;
+      }
+      if (docStart < firstBodyLine) firstBodyLine = docStart;
+      let depth = 0;
+      let endLine = lines.length - 1;
+      for (let k = i; k < lines.length; k++) {
+        const stripped = wbStripSplCode(lines[k]);
+        const opens = (stripped.match(/\b(?:def|if|for|while|repeat)\b/g) || []).length;
+        const closes = (stripped.match(/\bend\b/g) || []).length;
+        depth += opens - closes;
+        if (k >= i && depth <= 0) { endLine = k; break; }
+      }
+      let proto = 'public defs';
+      if (name.startsWith('render_') || name.startsWith('_render_')) proto = 'rendering';
+      else if (name.startsWith('_')) proto = 'private helpers';
+      methods.push({
+        id: 'def:' + name + ':' + i,
+        name,
+        args,
+        sig: 'def ' + name + '(' + args + ')',
+        protocol: proto,
+        startLine: i,
+        endLine,
+        docStartLine: docStart,
+        line: i + 1,
+        lineCount: Math.max(1, endLine - docStart + 1),
+        kind: 'def',
+      });
+      i = endLine;
+      continue;
+    }
+
+    const em = /^\s*effect\s+([A-Za-z0-9_-]+)/.exec(raw);
+    if (em) {
+      const name = em[1];
+      if (i < firstBodyLine) firstBodyLine = i;
+      let endLine = lines.length - 1;
+      for (let k = i + 1; k < lines.length; k++) {
+        if (/^\s*effect\s+[A-Za-z0-9_-]+/.test(lines[k])) { endLine = k - 1; break; }
+      }
+      while (endLine > i && lines[endLine].trim() === '') endLine--;
+      methods.push({
+        id: 'fx:' + name + ':' + i,
+        name,
+        sig: 'effect ' + name,
+        protocol: 'effects / dsp',
+        startLine: i,
+        endLine,
+        docStartLine: i,
+        line: i + 1,
+        lineCount: Math.max(1, endLine - i + 1),
+        kind: 'effect',
+      });
+      continue;
+    }
+
+    if (kind === 'patches' && /^\s*push\s*\(\s*(?:presets|kits)\b/.test(raw)) {
+      if (i < firstBodyLine) firstBodyLine = i;
+      let depth = 0;
+      let endLine = i;
+      let pName = '';
+      for (let k = i; k < lines.length; k++) {
+        const sLine = wbStripSplCode(lines[k]);
+        if (!pName) {
+          const nm = /\bname\s*:\s*"([^"]+)"/.exec(lines[k]);
+          if (nm) pName = nm[1];
+        }
+        depth += (sLine.match(/\(/g) || []).length - (sLine.match(/\)/g) || []).length;
+        if (depth <= 0 && k >= i) { endLine = k; break; }
+        endLine = k;
+      }
+      const label = pName || ('preset_' + (i + 1));
+      methods.push({
+        id: 'preset:' + label + ':' + i,
+        name: label,
+        sig: 'patch "' + label + '"',
+        protocol: 'presets',
+        startLine: i,
+        endLine,
+        docStartLine: i,
+        line: i + 1,
+        lineCount: Math.max(1, endLine - i + 1),
+        kind: 'preset',
+      });
+      i = endLine;
+    }
+  }
+
+  // Synthesize header / uses block if there is meaningful content above the first def/effect/preset
+  const hdrEnd = Math.min(firstBodyLine, lines.length) - 1;
+  if (hdrEnd >= 0 && methods.length > 0) {
+    let realEnd = hdrEnd;
+    while (realEnd >= 0 && lines[realEnd].trim() === '') realEnd--;
+    if (realEnd >= 0) {
+      methods.unshift({
+        id: '__header__',
+        name: 'header / uses',
+        sig: 'imports & module constants',
+        protocol: 'header / uses',
+        startLine: 0,
+        endLine: realEnd,
+        docStartLine: 0,
+        line: 1,
+        lineCount: realEnd + 1,
+        kind: 'header',
+      });
+    }
+  }
+
+  return { protocols: wbBuildProtocols(methods), methods };
+}
+
+function wbGetActiveMethod() {
+  const id = ui.wb_method || '';
+  if (!id) return null;
+  return (wbRuntime.parsed.methods || []).find(m => m.id === id) || null;
+}
+
+function wbExtractMethodSource(fullCode, method) {
+  if (!method) return String(fullCode || '');
+  if (method.kind === 'cmd') return method.code || '';
+  const lines = String(fullCode || '').replace(/\r\n/g, '\n').split('\n');
+  return lines.slice(method.docStartLine, method.endLine + 1).join('\n');
+}
+
+function wbSpliceMethod(fullCode, method, newMethodText) {
+  const lines = String(fullCode || '').replace(/\r\n/g, '\n').split('\n');
+  const nextLines = String(newMethodText || '').replace(/\r\n/g, '\n').split('\n');
+  const before = lines.slice(0, method.docStartLine);
+  const after = lines.slice(method.endLine + 1);
+  return before.concat(nextLines, after).join('\n');
+}
+
+function wbComputeEditBuf() {
+  if (ui.wb_view_mode === 'full') return wbRuntime.code || '';
+  const m = wbGetActiveMethod();
+  return m ? wbExtractMethodSource(wbRuntime.code || '', m) : (wbRuntime.code || '');
+}
+
+function wbSyncDirtyBadge() {
+  const el = document.getElementById('wb-dirty-badge');
+  if (!el) return;
+  if (wbRuntime.dirty) {
+    el.textContent = '● UNSAVED';
+    el.className = 'wb-st-dirty on';
+  } else {
+    el.textContent = '';
+    el.className = 'wb-st-dirty';
+  }
+}
+
+function wbScrollEditorToLine(line1) {
+  requestAnimationFrame(() => {
+    const ta = document.getElementById('wb-code-area');
+    if (!ta) return;
+    const text = ta.value || '';
+    const lines = text.split('\n');
+    const idx = clamp((line1 || 1) - 1, 0, Math.max(0, lines.length - 1));
+    let charPos = 0;
+    for (let i = 0; i < idx; i++) charPos += lines[i].length + 1;
+    const lh = parseFloat(getComputedStyle(ta).lineHeight) || 16.5;
+    ta.scrollTop = Math.max(0, (idx - 2) * lh);
+    try { ta.setSelectionRange(charPos, charPos); } catch (e) {}
+  });
+}
+
+function wbGetSymbolForXref() {
+  const ta = document.getElementById('wb-code-area');
+  if (ta) {
+    const val = ta.value || '';
+    let s = ta.selectionStart | 0;
+    let e = ta.selectionEnd | 0;
+    if (e > s && e - s <= 48) {
+      const sel = val.slice(s, e).trim();
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(sel) && !WB_SPL_KEYWORDS.has(sel)) return sel;
+    } else if (document.activeElement === ta && s >= 0 && s <= val.length) {
+      let lo = s, hi = s;
+      while (lo > 0 && /[A-Za-z0-9_]/.test(val[lo - 1])) lo--;
+      while (hi < val.length && /[A-Za-z0-9_]/.test(val[hi])) hi++;
+      const word = val.slice(lo, hi);
+      if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(word) && !WB_SPL_KEYWORDS.has(word)) return word;
+    }
+  }
+  const m = wbGetActiveMethod();
+  if (m && (m.kind === 'def' || m.kind === 'cmd' || m.kind === 'effect')) return m.name;
+  return '';
+}
+
+function wbFindXref(kind, sym) {
+  const esc = String(sym || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!esc) return { kind, sym: '', hits: [] };
+  const defRe = new RegExp('^\\s*def\\s+' + esc + '\\s*\\(');
+  const callRe = new RegExp('\\b' + esc + '\\s*\\(');
+  const sources = [];
+  const seen = new Set();
+  const libNames = (window.S88SplBridge && Array.isArray(window.S88SplBridge.LIB_NAMES)) ? window.S88SplBridge.LIB_NAMES : [];
+  for (const name of libNames) {
+    const src = window.S88SplBridge.getLibSource ? window.S88SplBridge.getLibSource(name) : null;
+    if (typeof src === 'string' && src.length) {
+      const cat = WB_UI_LIBS.includes(name) ? 'ui' : (WB_MUSIC_LIBS.includes(name) ? 'music' : 'spllib');
+      sources.push({ lib: name, cat, text: src });
+      seen.add(name);
+    }
+  }
+  if (ui.wb_sel_id && !seen.has(ui.wb_sel_id) && wbRuntime.code) {
+    sources.push({ lib: ui.wb_sel_id, cat: ui.wb_cat || 'ui', text: wbRuntime.code });
+  }
+  const hits = [];
+  for (const src of sources) {
+    const lines = src.text.replace(/\r\n/g, '\n').split('\n');
+    let curDef = '';
+    let curDefLine = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      const dm = /^\s*def\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(/.exec(ln);
+      if (dm) { curDef = dm[1]; curDefLine = i; }
+      const trimmed = ln.trim();
+      if (trimmed.startsWith('#')) continue;
+      const hit = kind === 'implementors' ? defRe.test(ln) : (callRe.test(ln) && !defRe.test(ln));
+      if (hit) {
+        hits.push({
+          lib: src.lib,
+          cat: src.cat,
+          line: i + 1,
+          methodId: curDef ? ('def:' + curDef + ':' + curDefLine) : '',
+          methodName: curDef || '(top-level)',
+          snippet: trimmed.slice(0, 72),
+        });
+        if (hits.length >= 80) return { kind, sym, hits };
+      }
+    }
+  }
+  return { kind, sym, hits };
+}
+
+function wbApplyLoadedSource(txt, kind, modId, opts) {
+  wbRuntime.code = String(txt || '').replace(/\r\n/g, '\n');
+  wbRuntime.origCode = wbRuntime.code;
+  wbRuntime.parsed = wbParseModule(wbRuntime.code, kind, modId);
+  wbRuntime.symbols = wbExtractSymbols(wbRuntime.code);
+  const keepMethod = opts && opts.methodId;
+  const targetLine = opts && opts.line;
+  ui.wb_proto = '-- all --';
+  if (keepMethod && wbRuntime.parsed.methods.some(m => m.id === keepMethod)) {
+    ui.wb_method = keepMethod;
+    ui.wb_view_mode = (opts && opts.viewMode) || 'method';
+  } else if (targetLine && wbRuntime.parsed.methods.length) {
+    const hitM = wbRuntime.parsed.methods.find(m => (m.docStartLine + 1) <= targetLine && (m.endLine + 1) >= targetLine);
+    if (hitM) { ui.wb_method = hitM.id; ui.wb_view_mode = 'method'; }
+    else { ui.wb_method = ''; ui.wb_view_mode = 'full'; }
+  } else {
+    const firstReal = wbRuntime.parsed.methods.find(m => m.id !== '__header__') || wbRuntime.parsed.methods[0];
+    if (firstReal) { ui.wb_method = firstReal.id; ui.wb_view_mode = 'method'; }
+    else { ui.wb_method = ''; ui.wb_view_mode = 'full'; }
+  }
+  wbRuntime.editBuf = wbComputeEditBuf();
+  wbRuntime.dirty = false;
+  wbRuntime.msg = (opts && opts.msg) || '';
+  wbRuntime.err = '';
+  scheduleRender();
+  if (ui.wb_view_mode === 'full' && targetLine) wbScrollEditorToLine(targetLine);
 }
 
 function wbPushLog(k, txt) {
@@ -294,85 +725,355 @@ function ensureReplSession() {
   return wbRuntime.replSession;
 }
 
-async function runReplLine(rawLine) {
+const localSamples = { probed: false, enabled: false, cds: [], files: [], loading: false };
+let replEngine = null;
+let localPreviewCtx = null;
+
+function ensureReplEngine() {
+  if (replEngine || !window.S88Repl) return replEngine;
+  replEngine = window.S88Repl.create({
+    song: () => song(),
+    activeTrack: () => ui.active_track || 0,
+    setActiveTrack: ti => { ui.active_track = clamp(ti, 0, Math.max(0, (song()?.tracks?.length || 1) - 1)); saveUiStateSync(); },
+    selectedSec: () => ui.selected_sec || 0,
+    setSelectedSec: k => { ui.selected_sec = k; },
+    activePat: ti => {
+      if (ui.score_pat != null && ui.score_pat >= 0) return ui.score_pat;
+      const tr = song()?.tracks?.[ti];
+      return tr && tr.patterns && tr.patterns.length ? 0 : -1;
+    },
+    setActivePat: pi => { ui.score_pat = pi; },
+    isPlaying: () => isPlaying(),
+    togglePlay: () => dispatchAction({ do: 'toggle_play' }, null, null),
+    undo: () => dispatchAction({ do: 'undo' }, null, null),
+    redo: () => dispatchAction({ do: 'redo' }, null, null),
+    setTab: v => { ui.tab = v; saveUiStateSync(); },
+    dispatch: (ops, label) => { Doc.dispatch(ops, { label }); },
+    clearLog: () => { wbRuntime.replLog = []; },
+    previewNote: (ti, midi, ms) => previewNote(ti, midi, ms),
+    hearNotes: (ti, notes) => {
+      const bpm = (song() && song().bpm) || 120;
+      const stepMs = (60000 / bpm) / 4;
+      (notes || []).slice(0, 16).forEach(nt => {
+        setTimeout(() => previewNote(ti, nt.n, Math.max(110, (nt.l || 2) * stepMs * 0.9)), Math.max(0, (nt.s || 0) * stepMs));
+      });
+    },
+    presets: () => {
+      const sCur = song();
+      const tr = sCur && sCur.tracks && sCur.tracks[ui.active_track || 0];
+      const isDrums = !!(tr && tr.mode === 3);
+      const list = isDrums ? presetCache.kits : presetCache.patches;
+      if (!Array.isArray(list)) {
+        try { loadPresetsFor(isDrums); } catch (e) {}
+        return [];
+      }
+      return list;
+    },
+    applyPreset: (ti, p) => applyPresetToTrack(ti, p),
+  });
+  return replEngine;
+}
+
+async function probeLocalSamples() {
+  if (localSamples.probed) return;
+  localSamples.probed = true;
+  try {
+    const res = await fetch('/api/local-samples/cds', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.enabled && Array.isArray(data.cds)) {
+      localSamples.enabled = true;
+      localSamples.cds = data.cds;
+      await searchLocalSamples();
+      scheduleRender();
+    }
+  } catch (e) {}
+}
+
+async function searchLocalSamples() {
+  if (!localSamples.enabled) return;
+  localSamples.loading = true;
+  try {
+    const params = new URLSearchParams();
+    if (ui.local_sample_cd) params.set('cd', ui.local_sample_cd);
+    if (ui.local_sample_q) params.set('q', ui.local_sample_q);
+    params.set('limit', '120');
+    const res = await fetch('/api/local-samples/files?' + params.toString(), { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      localSamples.files = Array.isArray(data.files) ? data.files : [];
+    }
+  } catch (e) {}
+  localSamples.loading = false;
+  scheduleRender();
+}
+
+async function auditionLocalSample(relPath) {
+  try {
+    const res = await fetch('/api/local-samples/audio?path=' + encodeURIComponent(relPath));
+    if (!res.ok) return;
+    const buf = await res.arrayBuffer();
+    if (!localPreviewCtx) localPreviewCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (localPreviewCtx.state === 'suspended') await localPreviewCtx.resume();
+    const audio = await localPreviewCtx.decodeAudioData(buf.slice(0));
+    const src = localPreviewCtx.createBufferSource();
+    src.buffer = audio;
+    const gain = localPreviewCtx.createGain();
+    gain.gain.value = 0.7;
+    src.connect(gain);
+    gain.connect(localPreviewCtx.destination);
+    src.start();
+  } catch (e) {
+    console.warn('Audition failed:', e);
+  }
+}
+
+async function loadLocalSampleToTrack(relPath, name) {
+  try {
+    const res = await fetch('/api/local-samples/audio?path=' + encodeURIComponent(relPath));
+    if (!res.ok) return;
+    const buf = await res.arrayBuffer();
+    const cleanName = String(name || 'SAMPLE').replace(/\.(wav|aiff?)$/i, '').slice(0, 24);
+    if (typeof M.importSample !== 'function') {
+      showS88Toast('Sample importer unavailable in this host.');
+      return;
+    }
+    const idx = await M.importSample(buf, cleanName);
+    if (idx < 0) { showS88Toast('Could not import ' + cleanName); return; }
+    const s = song();
+    const ti = clamp(ui.active_track || 0, 0, Math.max(0, (s?.tracks?.length || 1) - 1));
+    const tr = s && s.tracks[ti];
+    if (tr && tr.mode !== 3) {
+      const nextPatch = clone(tr.patch || (M.defaultPatch ? M.defaultPatch() : { name: cleanName, algo: 11, ops: [] }));
+      if (!Array.isArray(nextPatch.ops) || !nextPatch.ops.length) nextPatch.ops = [{ type: 'SAMPLE', level: 100 }];
+      nextPatch.ops[0] = Object.assign({}, nextPatch.ops[0], { type: 'SAMPLE', sample: idx, level: nextPatch.ops[0].level ?? 100 });
+      nextPatch.name = cleanName;
+      Doc.dispatch([O.set(['tracks', ti, 'patch'], nextPatch)], { label: 'LOAD SAMPLE ' + cleanName });
+    }
+    showS88Toast('Loaded ' + cleanName + ' (PCM #' + idx + ') → ' + (tr?.name || 'Track'));
+    previewNote(ti, 60, 480);
+    scheduleRender();
+  } catch (e) {
+    console.warn('Load sample failed:', e);
+    showS88Toast('Failed to load sample: ' + String(e && e.message || e));
+  }
+}
+
+let pendingFocusId = null;
+let pendingReplScroll = false;
+const replAssistState = {
+  wb: { open: false, dismissed: false, items: [], idx: -1, baseInput: '' },
+  quick: { open: false, dismissed: false, items: [], idx: -1, baseInput: '' },
+};
+
+function replCommonPrefix(list) {
+  if (!list || !list.length) return '';
+  let pref = String(list[0] || '');
+  for (let i = 1; i < list.length && pref; i++) {
+    const s = String(list[i] || '');
+    let k = 0;
+    const lim = Math.min(pref.length, s.length);
+    while (k < lim && pref[k].toLowerCase() === s[k].toLowerCase()) k++;
+    pref = pref.slice(0, k);
+  }
+  return pref;
+}
+
+function applyReplSuggestion(item, fromQuick) {
+  if (!item) return;
+  const key = fromQuick ? 'quick' : 'wb';
+  const st = replAssistState[key];
+  const inpId = fromQuick ? 'quick-repl-inp' : 'wb-repl-inp';
+  const val = String(item.insert != null ? item.insert : item.label || '');
+  if (fromQuick) ui.quick_repl_inp = val;
+  else ui.wb_repl_inp = val;
+  st.idx = -1;
+  st.baseInput = val;
+  const el = document.getElementById(inpId);
+  if (el) {
+    el.value = val;
+    try { el.focus({ preventScroll: true }); } catch (e) {}
+    try { el.setSelectionRange(val.length, val.length); } catch (e) {}
+  }
+  updateReplAssist(fromQuick, { open: true, keepIdx: false, raw: val });
+}
+
+function updateReplAssist(fromQuick, opts = {}) {
+  const key = fromQuick ? 'quick' : 'wb';
+  const boxId = fromQuick ? 'quick-repl-assist' : 'wb-repl-assist';
+  const inpId = fromQuick ? 'quick-repl-inp' : 'wb-repl-inp';
+  const box = document.getElementById(boxId);
+  if (!box) return;
+  const eng = ensureReplEngine();
+  if (!eng || typeof eng.suggest !== 'function') { box.innerHTML = ''; box.classList.remove('has-sugs'); return; }
+  const st = replAssistState[key];
+  const inpEl = document.getElementById(inpId);
+  const raw = opts.raw != null ? String(opts.raw) : String(inpEl ? inpEl.value : (fromQuick ? (ui.quick_repl_inp || '') : (ui.wb_repl_inp || '')));
+  const res = eng.suggest(raw);
+  const help = res && res.help ? res.help : null;
+  const items = opts.items || (res && Array.isArray(res.items) ? res.items : []);
+  if (!opts.keepItems) st.items = items;
+  if (!opts.keepIdx) st.idx = -1;
+  if (opts.open === true) { st.open = true; st.dismissed = false; }
+  else if (opts.open === false) { st.open = false; st.dismissed = true; }
+
+  const showSugs = !st.dismissed && (st.open || raw.trim().length > 0) && st.items.length > 0;
+  box.classList.toggle('has-sugs', showSugs);
+  box.innerHTML = '';
+
+  if (help) {
+    const hRow = document.createElement('div');
+    hRow.className = 'repl-help-row';
+    const badge = document.createElement('span');
+    badge.className = 'repl-help-cat';
+    badge.textContent = help.cat || 'HELP';
+    const syn = document.createElement('span');
+    syn.className = 'repl-help-syn';
+    syn.textContent = help.syntax || '';
+    const desc = document.createElement('span');
+    desc.className = 'repl-help-desc';
+    desc.textContent = help.desc || '';
+    hRow.appendChild(badge);
+    if (help.syntax) hRow.appendChild(syn);
+    if (help.desc) hRow.appendChild(desc);
+    if (help.live) {
+      const live = document.createElement('span');
+      live.className = 'repl-help-live';
+      live.textContent = help.live;
+      hRow.appendChild(live);
+    }
+    box.appendChild(hRow);
+  }
+
+  if (showSugs) {
+    const list = document.createElement('div');
+    list.className = 'repl-sug-list';
+    list.setAttribute('role', 'listbox');
+    st.items.forEach((it, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'repl-sug-item' + (idx === st.idx ? ' active' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', idx === st.idx ? 'true' : 'false');
+      if (it.desc) btn.title = it.desc;
+      const cat = document.createElement('span');
+      cat.className = 'repl-sug-cat';
+      cat.textContent = it.cat || 'CMD';
+      const lbl = document.createElement('span');
+      lbl.className = 'repl-sug-lbl';
+      lbl.textContent = it.label || it.insert || '';
+      btn.appendChild(cat);
+      btn.appendChild(lbl);
+      if (it.desc) {
+        const d = document.createElement('span');
+        d.className = 'repl-sug-desc';
+        d.textContent = it.desc;
+        btn.appendChild(d);
+      }
+      btn.addEventListener('mousedown', e => {
+        e.preventDefault();
+        applyReplSuggestion(it, fromQuick);
+      });
+      list.appendChild(btn);
+    });
+    box.appendChild(list);
+    const activeEl = list.querySelector('.repl-sug-item.active');
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      try { activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    }
+  }
+}
+
+function handleReplTab(el, fromQuick, shiftKey) {
+  const eng = ensureReplEngine();
+  if (!eng || typeof eng.suggest !== 'function') return;
+  const key = fromQuick ? 'quick' : 'wb';
+  const st = replAssistState[key];
+  const cur = String(el ? el.value : (fromQuick ? ui.quick_repl_inp : ui.wb_repl_inp) || '');
+
+  // If already cycling through an open suggestion list, step forward/backward
+  if (st.open && st.idx >= 0 && st.items.length > 1) {
+    st.idx = (st.idx + (shiftKey ? -1 : 1) + st.items.length) % st.items.length;
+    const chosen = st.items[st.idx];
+    const nextVal = String(chosen.insert != null ? chosen.insert : chosen.label || '');
+    if (fromQuick) ui.quick_repl_inp = nextVal;
+    else ui.wb_repl_inp = nextVal;
+    if (el) {
+      el.value = nextVal;
+      try { el.setSelectionRange(nextVal.length, nextVal.length); } catch (e) {}
+    }
+    updateReplAssist(fromQuick, { open: true, keepItems: true, keepIdx: true, raw: nextVal });
+    return;
+  }
+
+  const res = eng.suggest(cur);
+  const items = (res && Array.isArray(res.items)) ? res.items : [];
+  if (!items.length) {
+    updateReplAssist(fromQuick, { open: true, raw: cur });
+    return;
+  }
+  if (items.length === 1) {
+    applyReplSuggestion(items[0], fromQuick);
+    return;
+  }
+
+  // Multiple matches: expand common prefix first if strictly longer, else enter cycle mode
+  const lcp = replCommonPrefix(items.map(i => i.insert || i.label || ''));
+  if (!shiftKey && lcp.length > cur.length && lcp.toLowerCase().startsWith(cur.toLowerCase())) {
+    if (fromQuick) ui.quick_repl_inp = lcp;
+    else ui.wb_repl_inp = lcp;
+    st.baseInput = lcp;
+    st.items = items;
+    st.idx = -1;
+    st.open = true;
+    if (el) {
+      el.value = lcp;
+      try { el.setSelectionRange(lcp.length, lcp.length); } catch (e) {}
+    }
+    updateReplAssist(fromQuick, { open: true, raw: lcp });
+    return;
+  }
+
+  st.baseInput = cur;
+  st.items = items;
+  st.idx = shiftKey ? items.length - 1 : 0;
+  st.open = true;
+  const chosen = items[st.idx];
+  const nextVal = String(chosen.insert != null ? chosen.insert : chosen.label || '');
+  if (fromQuick) ui.quick_repl_inp = nextVal;
+  else ui.wb_repl_inp = nextVal;
+  if (el) {
+    el.value = nextVal;
+    try { el.setSelectionRange(nextVal.length, nextVal.length); } catch (e) {}
+  }
+  updateReplAssist(fromQuick, { open: true, keepItems: true, keepIdx: true, raw: nextVal });
+}
+
+async function runReplLine(rawLine, fromQuick = false) {
   const line = String(rawLine || '').trim();
   if (!line) return;
-  wbPushLog('in', line);
-  wbRuntime.replHist.push(line);
-  wbRuntime.replHistIdx = wbRuntime.replHist.length;
-  ui.wb_repl_inp = '';
-  const low = line.toLowerCase();
-  const s = song();
-  try {
-    if (low === 'clear') { wbRuntime.replLog = []; scheduleRender(); return; }
-    if (low === 'help' || low === '?') {
-      wbPushLog('out', 'Commands: help · ls · stats · play · stop · bpm <n> · key <C..B> · mute <1..n> · solo <1..n> · add <midi> · undo · redo · clear · or ANY SPL expression!');
-      scheduleRender(); return;
-    }
-    if (low === 'ls') {
-      const trs = (s && s.tracks || []).map((t, i) => (i + 1) + ':' + (t.name || 'T') + (t.mute ? '[M]' : '') + (t.solo ? '[S]' : '')).join('  ');
-      wbPushLog('out', (s ? s.bpm + ' BPM · ' + (s.sections || []).length + ' sc · ' : '') + trs);
-      scheduleRender(); return;
-    }
-    if (low === 'stats') {
-      const st = (window.S88SplBridge && window.S88SplBridge.getStats) ? window.S88SplBridge.getStats() : {};
-      wbPushLog('out', 'SPL lastRender=' + (st.lastRenderMs ?? '?') + 'ms · steps=' + (st.lastRenderSteps ?? '?') + ' · runs=' + (st.runs ?? 0));
-      scheduleRender(); return;
-    }
-    if (low === 'play') { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); wbPushLog('out', 'Playing.'); scheduleRender(); return; }
-    if (low === 'stop') { if (isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); wbPushLog('out', 'Stopped.'); scheduleRender(); return; }
-    if (low === 'undo') { dispatchAction({ do: 'undo' }, null, null); wbPushLog('out', 'Undid last change.'); scheduleRender(); return; }
-    if (low === 'redo') { dispatchAction({ do: 'redo' }, null, null); wbPushLog('out', 'Redid change.'); scheduleRender(); return; }
-    let m;
-    if ((m = low.match(/^bpm\s+(\d+(\.\d+)?)$/))) {
-      const b = clamp(Math.round(Number(m[1])), 40, 240);
-      Doc.dispatch([O.set(['bpm'], b)], { label: 'REPL BPM ' + b });
-      wbPushLog('out', 'Tempo set to ' + b + ' BPM'); scheduleRender(); return;
-    }
-    if ((m = low.match(/^key\s+([a-g]#?b?)$/i))) {
-      const names = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-      const flats = { DB:'C#', EB:'D#', GB:'F#', AB:'G#', BB:'A#' };
-      let k = m[1].toUpperCase();
-      if (flats[k]) k = flats[k];
-      const idx = names.indexOf(k);
-      if (idx >= 0) { Doc.dispatch([O.set(['key'], idx)], { label: 'REPL KEY ' + k }); wbPushLog('out', 'Key set to ' + k); }
-      else wbPushLog('err', 'Unknown key: ' + k);
-      scheduleRender(); return;
-    }
-    if ((m = low.match(/^mute\s+(\d+)$/))) {
-      const ti = Number(m[1]) - 1;
-      if (s && s.tracks[ti]) { Doc.dispatch([O.set(['tracks', ti, 'mute'], !s.tracks[ti].mute)], { label: 'REPL MUTE' }); wbPushLog('out', 'Toggled mute on T' + (ti + 1)); }
-      else wbPushLog('err', 'No track ' + (ti + 1));
-      scheduleRender(); return;
-    }
-    if ((m = low.match(/^solo\s+(\d+)$/))) {
-      const ti = Number(m[1]) - 1;
-      if (s && s.tracks[ti]) { Doc.dispatch([O.set(['tracks', ti, 'solo'], !s.tracks[ti].solo)], { label: 'REPL SOLO' }); wbPushLog('out', 'Toggled solo on T' + (ti + 1)); }
-      else wbPushLog('err', 'No track ' + (ti + 1));
-      scheduleRender(); return;
-    }
-    if ((m = low.match(/^add\s+(\d+)$/))) {
-      const midi = clamp(Number(m[1]), 0, 127);
-      const ti = clamp(ui.active_track || 0, 0, Math.max(0, (s && s.tracks.length || 1) - 1));
-      const tr = s && s.tracks[ti];
-      if (tr && tr.patterns && tr.patterns[0]) {
-        const notes = (tr.patterns[0].notes || []).slice();
-        notes.push({ s: notes.length % (tr.patterns[0].len || 16), n: midi, l: 2, v: 100 });
-        Doc.dispatch([O.set(['tracks', ti, 'patterns', 0, 'notes'], notes)], { label: 'REPL ADD ' + midi });
-        previewNote(ti, midi, 260);
-        wbPushLog('out', 'Added MIDI ' + midi + ' to ' + (tr.name || ('T' + (ti + 1))));
-      } else wbPushLog('err', 'No pattern on active track');
-      scheduleRender(); return;
-    }
-    const sess = ensureReplSession();
-    if (!sess) { wbPushLog('err', 'SPL runtime not ready'); scheduleRender(); return; }
-    const res = await sess.run(line);
-    if (!res.ok) wbPushLog('err', 'Line ' + res.line + ': ' + res.error);
-    else if (res.out && res.out.length) res.out.forEach(o => wbPushLog('out', o));
-    else wbPushLog('out', 'ok (' + res.steps + ' steps)');
-  } catch (err) {
-    wbPushLog('err', String(err && err.message || err));
+  const focusId = fromQuick ? 'quick-repl-inp' : 'wb-repl-inp';
+  const st = replAssistState[fromQuick ? 'quick' : 'wb'];
+  st.open = false; st.dismissed = false; st.idx = -1; st.items = []; st.baseInput = '';
+  if (fromQuick) ui.quick_repl_inp = '';
+  else ui.wb_repl_inp = '';
+  const eng = ensureReplEngine();
+  if (!eng) {
+    wbPushLog('err', 'REPL engine not loaded.');
+    pendingFocusId = focusId;
+    pendingReplScroll = true;
+    scheduleRender();
+    return;
   }
+  const res = await eng.run(line, wbPushLog);
+  if (res && res.prefill) {
+    if (fromQuick) ui.quick_repl_inp = res.prefill;
+    else ui.wb_repl_inp = res.prefill;
+  }
+  wbRuntime.replHist = eng.hist();
+  wbRuntime.replHistIdx = wbRuntime.replHist.length;
+  pendingFocusId = focusId;
+  pendingReplScroll = true;
   scheduleRender();
 }
 
@@ -409,8 +1110,196 @@ function hydrateNoteEditorStaff() {
   paper.innerHTML = svg || '<div class="wb-staff-empty">No renderable notation.</div>';
 }
 
+function getScoreActivePat(s, ti) {
+  const tr = s && s.tracks && s.tracks[ti];
+  if (!tr || !Array.isArray(tr.patterns) || !tr.patterns.length) return { idx: -1, pat: null };
+  let pidx = 0;
+  if (s.sections && s.sections.length) {
+    const sec = s.sections[clamp(ui.selected_sec || 0, 0, s.sections.length - 1)];
+    const sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
+    if (sc && Array.isArray(sc.pats) && sc.pats[ti] >= 0) pidx = sc.pats[ti];
+  }
+  if (ui.score_pat != null && ui.score_pat >= 0 && ui.score_pat < tr.patterns.length) pidx = ui.score_pat;
+  pidx = clamp(pidx, 0, tr.patterns.length - 1);
+  return { idx: pidx, pat: tr.patterns[pidx] };
+}
+
+function buildFullScoreAbc(s) {
+  const KEY_MAJ = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+  const KEY_MIN = ['Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m', 'Am', 'Bbm', 'Bm'];
+  const minor = /MIN/i.test(String(s.scale || ''));
+  const kName = (minor ? KEY_MIN : KEY_MAJ)[((s.key || 0) % 12 + 12) % 12];
+  const lines = [
+    'X:1',
+    'T:' + String(s.name || 'Stellate 88 Score'),
+    'M:4/4',
+    'L:1/16',
+    'Q:1/4=' + Math.round(s.bpm || 120),
+    'K:' + kName,
+  ];
+  let vn = 0;
+  for (let ti = 0; ti < (s.tracks || []).length; ti++) {
+    const tr = s.tracks[ti];
+    if (!tr || tr.mode === 3) continue;
+    const { pat } = getScoreActivePat(s, ti);
+    if (!pat) continue;
+    vn++;
+    const raw = window.S88Abc.patternToAbc(pat, {
+      key: s.key || 0,
+      minor,
+      bpm: s.bpm || 120,
+      clef: ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined,
+    });
+    const kLine = raw.split('\n').find(l => l.startsWith('K:')) || ('K:' + kName);
+    const clefMatch = kLine.match(/clef=\w+/);
+    const body = raw.split('\n').filter(l => !/^[XTMQLK]:/.test(l) && l.trim()).join('\n') || 'z16|';
+    lines.push('V:' + vn + ' name="' + String(tr.name || ('Part ' + vn)).replace(/"/g, '') + '"' + (clefMatch ? ' ' + clefMatch[0] : ''));
+    lines.push(body);
+  }
+  return vn ? lines.join('\n') : '';
+}
+
+function hydrateScoreRoom() {
+  if (ui.tab !== 'score') return;
+  const s = song();
+  if (!s || !s.tracks || !s.tracks.length) return;
+  const ti = clamp(ui.active_track || 0, 0, s.tracks.length - 1);
+  const tr = s.tracks[ti];
+  const { idx: pidx, pat } = getScoreActivePat(s, ti);
+
+  // 1. Engrave crisp ABC 2.2 vector sheet music
+  const paper = document.getElementById('score-staff-paper');
+  if (paper && window.S88Abc) {
+    let abc = '';
+    if (ui.score_full) {
+      abc = buildFullScoreAbc(s);
+    } else if (pat) {
+      abc = window.S88Abc.patternToAbc(pat, {
+        title: (tr.name || 'Part') + ' · ' + (pat.name || 'A'),
+        key: s.key || 0,
+        minor: /MIN/i.test(String(s.scale || '')),
+        bpm: s.bpm || 120,
+        clef: ui.score_clef && ui.score_clef !== 'auto' ? ui.score_clef : undefined,
+      });
+    }
+    wbRuntime.lastAbc = abc;
+    if (ui.score_abc_open && !ui.score_abc_draft) ui.score_abc_draft = abc;
+    let svg = '';
+    const targetW = Math.max(540, (paper.clientWidth || 900) - 28);
+    if (abc) {
+      try {
+        if (window.abc2svg && window.S88Abc.renderAbc2Svg) {
+          const r = window.S88Abc.renderAbc2Svg(abc, { width: targetW });
+          if (r && r.svg) svg = r.svg;
+        }
+        if (!svg && !ui.score_full && pat && window.S88Abc.engrave) {
+          const eng = window.S88Abc.engrave(pat, { width: targetW, key: s.key || 0, bpm: s.bpm || 120 });
+          if (eng && eng.svg) svg = eng.svg;
+        }
+      } catch (e) {
+        svg = '<div class="wb-staff-empty">Notation error: ' + String(e && e.message || e) + '</div>';
+      }
+    }
+    wbRuntime.lastSvg = svg;
+    paper.innerHTML = svg || '<div class="wb-staff-empty">No notes yet — click cells in the roll below or type <code>= c4 e g c5</code> in › CMD.</div>';
+    paper.onclick = () => {
+      if (pat && pat.notes && pat.notes.length) {
+        const bpm = s.bpm || 120;
+        const stepMs = (60000 / bpm) / 4;
+        pat.notes.slice(0, 12).forEach(nt => {
+          setTimeout(() => previewNote(ti, nt.n, Math.max(100, (nt.l || 2) * stepMs * 0.85)), Math.max(0, (nt.s || 0) * stepMs));
+        });
+      }
+    };
+  }
+
+  // 2. Render synced interactive Piano Roll / Drum Grid
+  const stage = document.getElementById('score-roll-stage');
+  if (!stage || !pat) return;
+  const isDrum = tr.mode === 3;
+  const plen = Math.max(16, Math.min(64, pat.len || 16));
+  const notes = Array.isArray(pat.notes) ? pat.notes : [];
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const DRUM_NAMES = ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'BELL'];
+  let rows = [];
+  if (isDrum) {
+    rows = DRUM_NAMES.map((label, idx) => ({ pitch: idx, label, dark: idx % 2 === 1 }));
+  } else {
+    let center = 64;
+    if (notes.length) {
+      const sorted = notes.map(n => n.n).sort((a, b) => a - b);
+      center = sorted[Math.floor(sorted.length / 2)];
+    }
+    const lo = clamp(Math.floor(center - 10), 24, 96);
+    const hi = lo + 20;
+    for (let p = hi; p >= lo; p--) {
+      const pc = p % 12;
+      const isBlk = pc === 1 || pc === 3 || pc === 6 || pc === 8 || pc === 10;
+      rows.push({ pitch: p, label: NOTE_NAMES[pc] + (Math.floor(p / 12) - 1), dark: isBlk, isC: pc === 0 });
+    }
+  }
+  const colStyle = `grid-template-columns: 54px repeat(${plen}, minmax(18px, 1fr))`;
+  const frag = document.createDocumentFragment();
+  const grid = document.createElement('div');
+  grid.className = 'sr-grid';
+  grid.style.cssText = colStyle;
+
+  // Step ruler
+  const corner = document.createElement('div');
+  corner.className = 'sr-corner';
+  corner.textContent = isDrum ? 'PAD' : 'NOTE';
+  grid.appendChild(corner);
+  for (let stp = 0; stp < plen; stp++) {
+    const hd = document.createElement('div');
+    hd.className = 'sr-step-hd' + (stp % 16 === 0 ? ' bar' : stp % 4 === 0 ? ' beat' : '');
+    hd.textContent = stp % 4 === 0 ? String(Math.floor(stp / 4) + 1) : '';
+    grid.appendChild(hd);
+  }
+
+  // Note rows
+  const trCol = trackCol(ti);
+  for (const row of rows) {
+    const lbl = document.createElement('button');
+    lbl.type = 'button';
+    lbl.className = 'sr-row-lbl' + (row.dark ? ' dark' : '') + (row.isC ? ' is-c' : '');
+    lbl.textContent = row.label;
+    lbl.onclick = () => previewNote(ti, row.pitch, 240);
+    grid.appendChild(lbl);
+    for (let stp = 0; stp < plen; stp++) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      const hitIdx = notes.findIndex(n => (n.n | 0) === row.pitch && stp >= (n.s | 0) && stp < (n.s | 0) + Math.max(1, n.l | 0));
+      const isHead = hitIdx >= 0 && (notes[hitIdx].s | 0) === stp;
+      let cls = 'sr-cell' + (row.dark ? ' dark' : '') + (stp % 16 === 0 ? ' bar' : stp % 4 === 0 ? ' beat' : '');
+      if (hitIdx >= 0) cls += isHead ? ' on head' : ' on tail';
+      cell.className = cls;
+      if (hitIdx >= 0) cell.style.setProperty('--note-col', trCol);
+      cell.setAttribute('aria-label', `${row.label} step ${stp + 1}`);
+      cell.onclick = () => {
+        const cur = (song().tracks[ti].patterns[pidx].notes || []).slice();
+        const existing = cur.findIndex(n => (n.n | 0) === row.pitch && stp >= (n.s | 0) && stp < (n.s | 0) + Math.max(1, n.l | 0));
+        if (existing >= 0) {
+          cur.splice(existing, 1);
+          Doc.dispatch([O.set(['tracks', ti, 'patterns', pidx, 'notes'], cur)], { label: 'REMOVE NOTE' });
+        } else {
+          const dur = isDrum ? 1 : clamp(ui.score_dur || 4, 1, 16);
+          cur.push({ s: stp, n: row.pitch, l: dur, v: 100 });
+          cur.sort((a, b) => a.s - b.s || a.n - b.n);
+          Doc.dispatch([O.set(['tracks', ti, 'patterns', pidx, 'notes'], cur)], { label: 'ADD NOTE' });
+          previewNote(ti, row.pitch, Math.max(160, dur * 70));
+        }
+        scheduleRender();
+      };
+      grid.appendChild(cell);
+    }
+  }
+  frag.appendChild(grid);
+  stage.innerHTML = '';
+  stage.appendChild(frag);
+}
+
 function hydrateWorkbenchWidgets() {
-  if (!ui.wb_open) return;
+  if (!ui.wb_open && ui.tab !== 'repl') return;
   if (ui.wb_tab === 'repl') {
     const log = document.getElementById('wb-repl-log');
     if (log) log.scrollTop = log.scrollHeight;
@@ -2633,6 +3522,7 @@ function buildSongSnapshot(s) {
         patterns: (tr.patterns || []).map(p => ({
           name: (p && p.name) || '',
           len: (p && p.len) || 16,
+          padSteps: Array.isArray(p && p.padSteps) ? p.padSteps.slice(0, 8).map(v => Math.max(0, v | 0)) : [],
           notes: (p && p.notes) ? p.notes.map(n => ({
             s: n.s, n: n.n, l: n.l || 1,
             v: n.v != null ? n.v : 100,
@@ -2696,6 +3586,27 @@ function buildHostContext(s) {
       return pat.subs.map(u => (E.variantAt ? E.variantAt(u, pass) : 0));
     })(),
     drum_pad_names: [],
+    drum_pad_mutes: [],
+    drum_pad_solos: [],
+    ghost_tracks: (s.tracks || []).map((t2, i2) => ({ v: i2, label: (t2 && t2.name) || ('Track ' + (i2 + 1)) })),
+    ghost_notes: (() => {
+      if (!ui.editor || ui.editor.ghost_track == null || ui.editor.ghost_track < 0) return [];
+      const gt = s.tracks && s.tracks[ui.editor.ghost_track];
+      if (!gt || ui.editor.ghost_track === ui.editor.track) return [];
+      const sc2 = E.sceneOf ? E.sceneOf(s, ui.editor.sec) : null;
+      const gpi = sc2 && sc2.pats ? sc2.pats[ui.editor.ghost_track] : 0;
+      const gp = gt.patterns && gt.patterns[gpi >= 0 ? gpi : 0];
+      if (!gp || !Array.isArray(gp.notes)) return [];
+      return gp.notes.map(n => ({ s: n.s | 0, n: n.n | 0, l: Math.max(1, n.l || 1) }));
+    })(),
+    chord_pcs: (() => {
+      const pr = s.progs && s.progs[0];
+      const ch = pr && pr.chords && pr.chords[0];
+      if (!ch || !M.chordPcs) return [];
+      const info = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR');
+      if (!info || !Array.isArray(info.tones)) return [];
+      return info.tones.map(t2 => mod((info.root || 0) + t2, 12));
+    })(),
     sound_patch: null,
     voice_ui: null,
     voice_types: M.VOICE_TYPES || ['BASS', 'TENOR', 'ALTO', 'SOPRANO', 'ROBOT', 'WHISPER'],
@@ -2884,8 +3795,39 @@ function buildHostContext(s) {
       xf: unifiedLibRuntime.dj.xf,
     },
     repl_log: wbRuntime.replLog,
+    repl_prompt: ensureReplEngine() ? ensureReplEngine().prompt() : 'STELLATE ›',
+    repl_links: ensureReplEngine() ? ensureReplEngine().links() : [],
+    repl_last: wbRuntime.replLog.length ? wbRuntime.replLog[wbRuntime.replLog.length - 1].txt : '',
+    learn_src: ui.learn_id ? ('learn.html?' + (ui.learn_kind || 'room') + '=' + encodeURIComponent(ui.learn_id) + (((ui.learn_id === 'genres' || ui.learn_id === 'genre-ears') && (studioHost.composerGenre() || s.band?.genre)) ? '&genre=' + encodeURIComponent(studioHost.composerGenre() || s.band?.genre) : '')) : '',
+    local_samples_enabled: localSamples.enabled,
+    local_sample_cds: localSamples.cds,
+    local_sample_files: localSamples.files,
+    wb_packages: getWbPackages(),
     wb_items: getWbItems(ui.wb_cat || 'ui'),
-    wb_code: wbRuntime.code,
+    wb_protocols: wbRuntime.parsed.protocols || [],
+    wb_methods: (() => {
+      const proto = ui.wb_proto || '-- all --';
+      const all = wbRuntime.parsed.methods || [];
+      return all.filter(m => proto === '-- all --' || m.protocol === proto).map(m => ({
+        id: m.id,
+        name: m.name,
+        sig: m.sig,
+        line: m.line,
+        lineCount: m.lineCount,
+        protocol: m.protocol,
+        kind: m.kind,
+      }));
+    })(),
+    wb_sel_method: (() => {
+      const m = wbGetActiveMethod();
+      if (!m) return null;
+      return { id: m.id, name: m.name, sig: m.sig, line: m.line, endLine: m.endLine + 1, docLine: m.docStartLine + 1, lineCount: m.lineCount, protocol: m.protocol, kind: m.kind, example: m.example || '' };
+    })(),
+    wb_code: wbRuntime.editBuf,
+    wb_dirty: !!wbRuntime.dirty,
+    wb_full_lines: (wbRuntime.code || '').split('\n').length,
+    wb_can_reload: ui.wb_cat === 'ui' || ui.wb_cat === 'music',
+    wb_xref: wbRuntime.xref,
     wb_symbols: wbRuntime.symbols,
     wb_msg: wbRuntime.msg,
     wb_err: wbRuntime.err,
@@ -2919,6 +3861,8 @@ function buildHostContext(s) {
     ctx.next_pat_name = E.nextPatternName(tr);
     if (tr.mode === 3 && Array.isArray(tr.kit)) {
       ctx.drum_pad_names = tr.kit.slice(0, 8).map((k, i) => (k && k.name) || ('PAD ' + (i + 1)));
+      ctx.drum_pad_mutes = tr.kit.slice(0, 8).map(k => (k && k.mute ? 1 : 0));
+      ctx.drum_pad_solos = tr.kit.slice(0, 8).map(k => (k && k.solo ? 1 : 0));
     }
   }
 
@@ -4115,6 +5059,33 @@ function attachDrag(el, spec) {
       return;
     }
 
+    if (spec.kind === 'drum_vel') {
+      if (e.button !== 0 || spec.pat < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const s0 = song();
+      const pat0 = s0 && s0.tracks[spec.track] && s0.tracks[spec.track].patterns[spec.pat];
+      const nt0 = pat0 && pat0.notes && pat0.notes[spec.note_idx];
+      if (!nt0) return;
+      const y0 = e.clientY;
+      const v0 = nt0.v != null ? nt0.v : 100;
+      const onMove = mv => {
+        const nv = clamp(Math.round(v0 + (y0 - mv.clientY) * 1.6), 12, 127);
+        dispatchQuiet(E.setNote(song(), spec.track, spec.pat, spec.note_idx, { v: nv }), { label: 'DRUM VEL', merge: 'dv:' + spec.note_idx });
+        const bar = el.parentElement && el.parentElement.querySelector('.ne-drum-hit-bar');
+        if (bar) bar.style.height = Math.round((nv / 127) * 100) + '%';
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        if (M.flush) M.flush();
+        scheduleRender();
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      return;
+    }
+
     if (spec.kind === 'note_adj') {
       if (spec.pat < 0) return;
       e.preventDefault();
@@ -4244,14 +5215,125 @@ function attachDrag(el, spec) {
       return;
     }
 
+    if (spec.kind === 'sub_move' || spec.kind === 'sub_resize') {
+      if (e.button !== 0 || spec.pat < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const ed = ui.editor;
+      if (!ed) return;
+      const grid = el.closest('.ne-grid');
+      if (!grid) return;
+      const keyW = spec.key_w || 78;
+      const headH = 24;
+      const stepW = spec.step_w || 34;
+      const rowH = grid.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 22;
+      const isDrums = !!spec.is_drums;
+      const topLim = isDrums ? 7 : 127;
+      const isMove = spec.kind === 'sub_move';
+      const edge = spec.edge || '';
+      const subIdx = Number(spec.sub_idx || 0);
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const s0 = song();
+      const pat0 = s0 && s0.tracks[spec.track] && s0.tracks[spec.track].patterns[spec.pat];
+      if (!pat0 || !pat0.subs || !pat0.subs[subIdx]) return;
+      const u0 = pat0.subs[subIdx];
+      let targetRect = { s: u0.s | 0, len: Math.max(1, u0.len | 0), lo: u0.lo | 0, hi: u0.hi | 0 };
+      const rubber = document.getElementById('ne-rubber');
+
+      const updateGhost = (mv) => {
+        const dS = Math.round((mv.clientX - startX) / stepW);
+        const dR = Math.round((mv.clientY - startY) / rowH);
+        const dP = isDrums ? dR : -dR;
+        let want = { s: u0.s | 0, len: Math.max(1, u0.len | 0), lo: u0.lo | 0, hi: u0.hi | 0 };
+        if (isMove) {
+          want.s = clamp(want.s + dS, 0, Math.max(0, (spec.steps || 16) - want.len));
+          const span = want.hi - want.lo;
+          want.lo = clamp(want.lo + dP, isDrums ? 0 : 36, (isDrums ? 7 : 84) - span);
+          want.hi = want.lo + span;
+        } else {
+          if (edge === 'l') {
+            const ns = clamp(u0.s + dS, 0, u0.s + u0.len - 1);
+            want.s = ns; want.len = (u0.s + u0.len) - ns;
+          } else if (edge === 'r') {
+            want.len = clamp(u0.len + dS, 1, Math.max(1, (spec.steps || 16) - u0.s));
+          } else if (edge === 't') {
+            if (isDrums) {
+              want.lo = clamp(u0.lo + dR, 0, u0.hi);
+            } else {
+              want.hi = clamp(u0.hi - dR, u0.lo, 84);
+            }
+          } else if (edge === 'b') {
+            if (isDrums) {
+              want.hi = clamp(u0.hi + dR, u0.lo, 7);
+            } else {
+              want.lo = clamp(u0.lo - dR, 36, u0.hi);
+            }
+          }
+        }
+        const reached = (E.subReach && E.subReach(pat0, subIdx, want, topLim, isMove)) || want;
+        targetRect = reached;
+        if (rubber) {
+          const rTop = isDrums ? clamp(reached.lo, 0, 7) : clamp(84 - reached.hi, 0, 48);
+          const rBot = isDrums ? clamp(reached.hi, 0, 7) : clamp(84 - reached.lo, 0, 48);
+          const drops = (!isMove && E.subDrops) ? E.subDrops(pat0, subIdx, reached) : 0;
+          rubber.className = 'ne-rubber on sub' + (drops > 0 ? ' warn' : '');
+          rubber.style.left = (keyW + reached.s * stepW) + 'px';
+          rubber.style.top = (headH + rTop * rowH) + 'px';
+          rubber.style.width = (reached.len * stepW) + 'px';
+          rubber.style.height = ((rBot - rTop + 1) * rowH) + 'px';
+          const info = 'S' + (reached.s + 1) + '–' + (reached.s + reached.len) + ' (' + reached.len + 'st)' + (drops > 0 ? ' · −' + drops + ' hidden' : '');
+          rubber.setAttribute('data-info', info);
+        }
+      };
+      const onMove = mv => updateGhost(mv);
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        if (rubber) { rubber.className = 'ne-rubber'; rubber.removeAttribute('data-info'); }
+        ed.sel_sub = subIdx;
+        if (isMove) {
+          const ops = E.moveSub(song(), spec.track, spec.pat, subIdx, { s: targetRect.s, lo: targetRect.lo }, topLim);
+          if (ops.length) Doc.dispatch(ops, { label: 'MOVE SUB' });
+        } else {
+          const mode = ed.sub_resize_mode || 'crop';
+          neApplySubResizeMode(song(), spec.track, spec.pat, subIdx, targetRect, mode, topLim);
+        }
+        if (M.flush) M.flush();
+        scheduleRender();
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      return;
+    }
+
     if (spec.kind === 'note_resize') {
       e.preventDefault();
       e.stopPropagation();
       const x0 = e.clientX;
-      const onMove = mv => resizeNote(spec.track, spec.pat, spec.note_idx, spec.len0 + Math.round((mv.clientX - x0) / STEP_W));
+      const stepW = spec.step_w || 34;
+      const edge = spec.edge || 'r';
+      const s0 = spec.step0 != null ? spec.step0 : 0;
+      const len0 = spec.len0 || 1;
+      const steps = spec.steps || 16;
+      const onMove = mv => {
+        const ds = Math.round((mv.clientX - x0) / stepW);
+        if (edge === 'l') {
+          const ns = clamp(s0 + ds, 0, s0 + len0 - 1);
+          const nl = (s0 + len0) - ns;
+          const ps = song().tracks[spec.track].patterns[spec.pat];
+          if (ps && ps.notes[spec.note_idx]) {
+            dispatchQuiet(E.setNote(song(), spec.track, spec.pat, spec.note_idx, { s: ns, l: nl }), { label: 'RESIZE NOTE', merge: 'nr:' + spec.note_idx });
+          }
+        } else {
+          resizeNote(spec.track, spec.pat, spec.note_idx, clamp(len0 + ds, 1, Math.max(1, steps - s0)));
+        }
+      };
       const onUp = () => {
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
+        if (M.flush) M.flush();
+        scheduleRender();
       };
       window.addEventListener('mousemove', onMove);
       window.addEventListener('mouseup', onUp);
@@ -4333,15 +5415,31 @@ function attachDrag(el, spec) {
           ne.style.transform = '';
         });
         if (moved && (curDS !== 0 || curDP !== 0)) {
-          const ops = E.setNotes(song(), spec.track, spec.pat, movingIdxs, nt => ({
-            s: clamp((nt.s | 0) + curDS, 0, Math.max(0, (spec.steps || 16) - 1)),
-            n: clamp((nt.n | 0) + curDP, minPitch, maxPitch),
-          }));
-          if (ops.length) {
-            Doc.dispatch(ops, { label: 'MOVE NOTES' });
-            if (M.flush) M.flush();
+          if (e.altKey) {
+            const sCur = song();
+            const patCur = sCur.tracks[spec.track].patterns[spec.pat];
+            const baseLen = patCur.notes.length;
+            const copies = movingIdxs.map(i => {
+              const c = clone(patCur.notes[i]);
+              c.s = clamp((c.s | 0) + curDS, 0, Math.max(0, (spec.steps || 16) - 1));
+              c.n = clamp((c.n | 0) + curDP, minPitch, maxPitch);
+              return c;
+            });
+            const ops = E.addNotes(sCur, spec.track, spec.pat, copies);
+            if (ops.length && Doc.dispatch(ops, { label: 'DUPLICATE NOTES' })) {
+              ed.sel = copies.map((_, k) => baseLen + k);
+            }
+          } else {
+            const ops = E.setNotes(song(), spec.track, spec.pat, movingIdxs, nt => ({
+              s: clamp((nt.s | 0) + curDS, 0, Math.max(0, (spec.steps || 16) - 1)),
+              n: clamp((nt.n | 0) + curDP, minPitch, maxPitch),
+            }));
+            if (ops.length) {
+              Doc.dispatch(ops, { label: 'MOVE NOTES' });
+              if (M.flush) M.flush();
+            }
+            ed.sel = movingIdxs.slice();
           }
-          ed.sel = movingIdxs.slice();
         }
         scheduleRender();
       };
@@ -4352,11 +5450,11 @@ function attachDrag(el, spec) {
 
     if (spec.kind === 'ne_grid') {
       if (e.button !== 0) return;
-      if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-note, .ne-sub-tag')) return;
+      if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-note, .ne-sub-tag, .ne-sub-edge')) return;
       const ed = ui.editor;
       if (!ed) return;
       e.preventDefault();
-      const keyW = 78;
+      const keyW = spec.key_w || (spec.is_drums ? 170 : 78);
       const headH = 24;
       const stepW = spec.step_w || 34;
       const rowH = el.querySelector('.ne-row')?.getBoundingClientRect().height || spec.row_h || 22;
@@ -4390,6 +5488,79 @@ function attachDrag(el, spec) {
         }
         return -1;
       };
+
+      if (tool === 'erase') {
+        if (ed.pat < 0) return;
+        const eraseAt = pt => {
+          const sCur = song();
+          const patCur = sCur.tracks[ed.track].patterns[ed.pat];
+          const hit = (patCur.notes || []).findIndex(n => n.n === pt.pitch && pt.sIdx >= n.s && pt.sIdx < n.s + (n.l || 1));
+          if (hit >= 0) dispatchQuiet(E.removeNotes(sCur, ed.track, ed.pat, [hit]), { label: 'ERASE NOTE' });
+        };
+        eraseAt(startPt);
+        const onMove = mv => eraseAt(coordsAt(mv.clientX, mv.clientY));
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          if (M.flush) M.flush();
+          scheduleRender();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+        return;
+      }
+
+      if (tool === 'slice') {
+        if (ed.pat < 0) return;
+        const sCur = song();
+        const patCur = sCur.tracks[ed.track].patterns[ed.pat];
+        const hit = (patCur.notes || []).findIndex(n => n.n === startPt.pitch && startPt.sIdx > n.s && startPt.sIdx < n.s + (n.l || 1));
+        if (hit >= 0) {
+          const nt = patCur.notes[hit];
+          const leftLen = startPt.sIdx - nt.s;
+          const rightLen = (nt.s + (nt.l || 1)) - startPt.sIdx;
+          const rightNote = Object.assign(clone(nt), { s: startPt.sIdx, l: rightLen });
+          const ops = E.setNote(sCur, ed.track, ed.pat, hit, { l: leftLen }).concat(E.addNotes(O.applyAll(sCur, E.setNote(sCur, ed.track, ed.pat, hit, { l: leftLen })), ed.track, ed.pat, [rightNote]));
+          if (ops.length) Doc.dispatch(ops, { label: 'SLICE NOTE' });
+          scheduleRender();
+        }
+        return;
+      }
+
+      if (tool === 'chord' && !spec.is_drums) {
+        const pIdx = ensurePatForEdit();
+        if (pIdx < 0) return;
+        const sNow = song();
+        const keyPc = sNow.key || 0;
+        const scSteps = (M.SCALES && M.SCALES[sNow.scale || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
+        const absScale = scSteps.map(iv => mod(keyPc + iv, 12));
+        const ctype = ed.chord_type || 'triad';
+        const stamp = [];
+        const addDeg = (semiOff, stepDeg) => {
+          if (stepDeg === 0) { stamp.push(startPt.pitch); return; }
+          if (semiOff != null) { stamp.push(clamp(startPt.pitch + semiOff, 36, 84)); return; }
+          const rel = mod(startPt.pitch - keyPc, 12);
+          let di = 0;
+          for (let i = 0; i < scSteps.length; i++) if (scSteps[i] <= rel) di = i;
+          const target = di + stepDeg;
+          const octAdd = Math.floor(target / scSteps.length);
+          const dMod = mod(target, scSteps.length);
+          const base = startPt.pitch - rel + octAdd * 12 + scSteps[dMod];
+          stamp.push(clamp(base, 36, 84));
+        };
+        if (ctype === 'power') { addDeg(0, 0); addDeg(7, 0); addDeg(12, 0); }
+        else if (ctype === 'sus2') { addDeg(0, 0); addDeg(2, 0); addDeg(7, 0); }
+        else if (ctype === '7th') { addDeg(0, 0); addDeg(null, 2); addDeg(null, 4); addDeg(null, 6); }
+        else { addDeg(0, 0); addDeg(null, 2); addDeg(null, 4); }
+        const uniq = [...new Set(stamp)];
+        const defDur = spec.def_dur || 4;
+        const notes = uniq.map(n => ({ s: startPt.sIdx, n, l: defDur, v: 96 }));
+        if (Doc.dispatch(E.addNotes(sNow, ed.track, pIdx, notes), { label: 'STAMP CHORD' })) {
+          previewNote(ed.track, startPt.pitch, 260);
+        }
+        scheduleRender();
+        return;
+      }
 
       if (tool === 'draw') {
         const pIdx = ensurePatForEdit();
@@ -4872,6 +6043,86 @@ function attachDrag(el, spec) {
 }
 
 // ======================================================================= SPL ACTION DISPATCHER
+// Resize a Sub box in 'crop' (default E.resizeSub), 'tile' (repeat variant contents), or 'stretch' (scale time) mode.
+function neApplySubResizeMode(s, ti, pi, subIdx, newRect, mode, topLim) {
+  const tr = s && s.tracks && s.tracks[ti];
+  const pat = tr && tr.patterns && tr.patterns[pi];
+  const u = pat && pat.subs && pat.subs[subIdx];
+  if (!u) return false;
+  const oldLen = Math.max(1, u.len | 0);
+  const newLen = Math.max(1, newRect.len | 0);
+  const ops = E.resizeSub(s, ti, pi, subIdx, newRect, topLim);
+  if (!ops.length) return false;
+  if (mode === 'crop' || oldLen === newLen) {
+    return Doc.dispatch(ops, { label: 'RESIZE SUB' });
+  }
+  const s1 = O.applyAll(s, ops);
+  const pat1 = s1.tracks[ti].patterns[pi];
+  const u1 = pat1.subs[subIdx];
+  const extraOps = [];
+  if (mode === 'tile' && newLen > oldLen) {
+    // Tile shown variant (live notes inside u1)
+    const shownBase = pat1.notes.filter(n => E.subInside(u1, n) && (n.s - u1.s) < oldLen);
+    const outside = pat1.notes.filter(n => !E.subInside(u1, n));
+    const tiledShown = [];
+    for (let rep = 0; rep * oldLen < newLen; rep++) {
+      const off = rep * oldLen;
+      for (const nt of shownBase) {
+        const ns = nt.s + off;
+        if (ns < u1.s + newLen) {
+          const c = clone(nt);
+          c.s = ns;
+          c.l = Math.min(c.l || 1, u1.s + newLen - ns);
+          tiledShown.push(c);
+        }
+      }
+    }
+    extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'notes'], outside.concat(tiledShown)));
+    // Tile hidden variants
+    u1.vars.forEach((v, vi) => {
+      if (vi === (u1.sel || 0)) return;
+      const base = (v.notes || []).filter(n => n.s < oldLen);
+      const outV = [];
+      for (let rep = 0; rep * oldLen < newLen; rep++) {
+        const off = rep * oldLen;
+        for (const nt of base) {
+          const ns = nt.s + off;
+          if (ns < newLen) {
+            const c = clone(nt);
+            c.s = ns;
+            c.l = Math.min(c.l || 1, newLen - ns);
+            outV.push(c);
+          }
+        }
+      }
+      extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'subs', subIdx, 'vars', vi, 'notes'], outV));
+    });
+  } else if (mode === 'stretch') {
+    const ratio = newLen / oldLen;
+    const shownBase = pat.notes.filter(n => E.subInside(u, n));
+    const outside = pat1.notes.filter(n => !E.subInside(u1, n));
+    const stretchedShown = shownBase.map(nt => {
+      const c = clone(nt);
+      const rel = Math.max(0, c.s - u.s);
+      c.s = clamp(u1.s + Math.round(rel * ratio), u1.s, u1.s + newLen - 1);
+      c.l = clamp(Math.max(1, Math.round((c.l || 1) * ratio)), 1, u1.s + newLen - c.s);
+      return c;
+    });
+    extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'notes'], outside.concat(stretchedShown)));
+    u.vars.forEach((v, vi) => {
+      if (vi === (u.sel || 0)) return;
+      const outV = (v.notes || []).map(nt => {
+        const c = clone(nt);
+        c.s = clamp(Math.round(c.s * ratio), 0, newLen - 1);
+        c.l = clamp(Math.max(1, Math.round((c.l || 1) * ratio)), 1, newLen - c.s);
+        return c;
+      }).filter(n => n.n >= 0 && n.n <= (u1.hi - u1.lo));
+      extraOps.push(O.set(['tracks', ti, 'patterns', pi, 'subs', subIdx, 'vars', vi, 'notes'], outV));
+    });
+  }
+  return Doc.dispatch(ops.concat(extraOps), { label: 'RESIZE SUB (' + mode.toUpperCase() + ')' });
+}
+
 async function dispatchAction(act, ev, el) {
   if (wbRuntime.macroRec && act && act.do && !String(act.do).startsWith('wb_macro')) {
     wbRuntime.macroSteps.push({ do: act.do, label: String(act.do), detail: act.val != null ? ('val=' + act.val) : (act.track != null ? ('track=' + act.track) : '') });
@@ -4884,6 +6135,7 @@ async function dispatchAction(act, ev, el) {
       ui.look = ui.look === 'pixel' ? 'studio' : 'pixel';
       try { localStorage.setItem('s88.look', ui.look); } catch (e) {}
       applyLookClass(ui.look);
+  probeLocalSamples();
       scheduleRender();
       return;
     }
@@ -4899,7 +6151,8 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     case 'set_tab': {
-      const nextTab = (act.tab === 'lanes' || act.tab === 'ops' || act.tab === 'sound' || act.tab === 'mix') ? act.tab : 'arrange';
+      const allowed = new Set(['score', 'arrange', 'lanes', 'ops', 'sound', 'mix', 'learn', 'repl']);
+      const nextTab = allowed.has(act.tab) ? act.tab : 'score';
       ui.tab = nextTab;
       ui.phone_timeline=false;
       ui.phone_all=false;
@@ -4912,6 +6165,7 @@ async function dispatchAction(act, ev, el) {
         loadPresetsFor(false);
         loadPresetsFor(true);
       }
+      if (nextTab === 'repl') ensureUnifiedLibIndex();
       saveUiStateSync();
       scheduleRender();
       return;
@@ -5918,6 +7172,277 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'ne_sub_resize_mode': {
+      if (ui.editor) {
+        ui.editor.sub_resize_mode = String(act.mode || 'crop');
+        scheduleRender();
+      }
+      return;
+    }
+    case 'ne_sub_geom': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      const si = Number(act.sub_idx || 0);
+      const u = pat && pat.subs && pat.subs[si];
+      if (!u) return;
+      const isDrums = tr.mode === 3;
+      const steps = Math.max(16, pat.len || 16);
+      const topLim = isDrums ? 7 : 127;
+      let next = { s: u.s | 0, len: Math.max(1, u.len | 0), lo: u.lo | 0, hi: u.hi | 0 };
+      if (act.field === 'start') {
+        const val = clamp(Math.round(Number(el ? el.value : act.val)) - 1, 0, Math.max(0, steps - next.len));
+        next.s = val;
+      } else if (act.field === 'len') {
+        const val = clamp(Math.round(Number(el ? el.value : act.val)), 1, Math.max(1, steps - next.s));
+        next.len = val;
+      } else if (act.field === 'delta_len') {
+        next.len = clamp(next.len + Number(act.delta || 0), 1, Math.max(1, steps - next.s));
+      } else if (act.field === 'mult_len') {
+        const mult = Number(act.mult || 1);
+        const wantLen = clamp(Math.round(next.len * mult), 1, Math.max(1, steps - next.s));
+        if (mult > 1 && next.s + wantLen > steps && steps * 2 <= 64) {
+          Doc.dispatch(E.setPatternLength(s, ui.editor.track, ui.editor.pat, steps * 2), { label: 'EXTEND PATTERN' });
+        }
+        next.len = clamp(Math.round(u.len * mult), 1, Math.max(1, (song().tracks[ui.editor.track].patterns[ui.editor.pat].len || steps) - next.s));
+      } else if (act.field === 'full_h') {
+        next.lo = isDrums ? 0 : 36;
+        next.hi = isDrums ? 7 : 84;
+      }
+      const mode = ui.editor.sub_resize_mode || 'crop';
+      const sNow = song();
+      const patNow = sNow.tracks[ui.editor.track].patterns[ui.editor.pat];
+      if (act.field === 'start') {
+        const reached = (E.subReach && E.subReach(patNow, si, next, topLim, true)) || next;
+        const ops = E.moveSub(sNow, ui.editor.track, ui.editor.pat, si, { s: reached.s, lo: reached.lo }, topLim);
+        if (ops.length) Doc.dispatch(ops, { label: 'MOVE SUB' });
+      } else {
+        const reached = (E.subReach && E.subReach(patNow, si, next, topLim, false)) || next;
+        neApplySubResizeMode(sNow, ui.editor.track, ui.editor.pat, si, reached, mode, topLim);
+      }
+      if (!act.quiet) scheduleRender();
+      return;
+    }
+    case 'ne_sub_mutate': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      const si = Number(act.sub_idx || 0);
+      const u = pat && pat.subs && pat.subs[si];
+      if (!u) return;
+      const isDrums = tr.mode === 3;
+      const scSteps = (M.SCALES && M.SCALES[s.scale || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
+      const keyPc = s.key || 0;
+      const seed = (Date.now() & 0xFFFF) ^ (si * 131);
+      const rnd = i => ((Math.sin(seed + i * 97.3) * 43758.5453) % 1 + 1) % 1;
+      const selNotes = (pat.notes || []).filter(n => E.subInside(u, n));
+      const mutNotes = selNotes.map((nt, i) => {
+        const c = clone(nt);
+        const r = rnd(i);
+        if (isDrums) {
+          c.v = clamp(Math.round((c.v || 100) + (r - 0.5) * 44), 35, 127);
+          if (r > 0.72) c.r = (c.r || 1) >= 2 ? 1 : 2;
+          else if (r < 0.18 && u.len >= 4) c.s = u.s + mod((c.s - u.s) + 1, u.len);
+        } else {
+          if (r < 0.35) {
+            const dir = r < 0.17 ? -1 : 1;
+            const np = clamp((c.n | 0) + dir * 2, u.lo, u.hi);
+            const rel = mod(np - keyPc, 12);
+            const snap = scSteps.reduce((best, iv) => Math.abs(iv - rel) < Math.abs(best - rel) ? iv : best, scSteps[0]);
+            c.n = clamp(np - rel + snap, u.lo, u.hi);
+          } else if (r > 0.75) {
+            c.v = clamp(Math.round((c.v || 100) + (r - 0.85) * 160), 48, 127);
+          }
+        }
+        return c;
+      });
+      if (isDrums && mutNotes.length < u.len) {
+        const extraS = u.s + Math.floor(rnd(99) * u.len);
+        mutNotes.push({ s: extraS, n: clamp(u.lo + (seed % Math.max(1, u.hi - u.lo + 1)), u.lo, u.hi), l: 1, v: 92, p: 80 });
+      }
+      const outside = (pat.notes || []).filter(n => !E.subInside(u, n));
+      const ops = [O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], outside.concat(mutNotes))];
+      Doc.dispatch(ops, { label: 'MUTATE SUB' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_zoom_step': {
+      if (!ui.editor) return;
+      const cur = ui.editor.step_w || 34;
+      ui.editor.step_w = clamp(cur + Number(act.delta || 0), 18, 52);
+      scheduleRender();
+      return;
+    }
+    case 'ne_zoom_row': {
+      if (!ui.editor) return;
+      const tr = s.tracks[ui.editor.track];
+      const def = (tr && tr.mode === 3) ? 38 : 22;
+      const cur = ui.editor.row_h || def;
+      ui.editor.row_h = clamp(cur + Number(act.delta || 0), tr && tr.mode === 3 ? 28 : 16, tr && tr.mode === 3 ? 52 : 32);
+      scheduleRender();
+      return;
+    }
+    case 'ne_toggle_fold': {
+      if (!ui.editor) return;
+      ui.editor.scale_fold = !ui.editor.scale_fold;
+      scheduleRender();
+      return;
+    }
+    case 'ne_set_ghost': {
+      if (!ui.editor) return;
+      ui.editor.ghost_track = el ? Number(el.value) : Number(act.track ?? -1);
+      scheduleRender();
+      return;
+    }
+    case 'ne_set_chord_type': {
+      if (!ui.editor) return;
+      ui.editor.chord_type = String(act.ctype || 'triad');
+      ui.editor.tool = 'chord';
+      scheduleRender();
+      return;
+    }
+    case 'ne_transform': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || !pat.notes || !pat.notes.length) return;
+      const steps = Math.max(16, pat.len || 16);
+      const isDrums = tr.mode === 3;
+      const sel = (ui.editor.sel || []).filter(i => i >= 0 && i < pat.notes.length);
+      const target = sel.length ? sel : pat.notes.map((_, i) => i);
+      const kind = String(act.kind || '');
+      let ops = [];
+      if (kind === 'quantize') {
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({ o: 0 }));
+      } else if (kind === 'humanize') {
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, (nt, idx) => ({
+          v: clamp(Math.round((nt.v || 100) + (((idx * 37) % 19) - 9)), 24, 127),
+          o: clamp(Math.round(((idx * 53) % 17) - 8), -50, 50),
+        }));
+      } else if (kind === 'legato' && !isDrums) {
+        const sorted = target.slice().sort((a, b) => (pat.notes[a].s - pat.notes[b].s) || (pat.notes[a].n - pat.notes[b].n));
+        ops = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const ni = sorted[i];
+          const nt = pat.notes[ni];
+          const next = sorted.slice(i + 1).map(j => pat.notes[j]).find(x => x.s > nt.s);
+          const newL = clamp(next ? (next.s - nt.s) : (steps - nt.s), 1, steps - nt.s);
+          if (newL !== (nt.l || 1)) ops = ops.concat(E.setNote(s, ui.editor.track, ui.editor.pat, ni, { l: newL }));
+        }
+      } else if (kind === 'reverse') {
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+          s: clamp(steps - (nt.s | 0) - Math.max(1, nt.l || 1), 0, steps - 1),
+        }));
+      } else if (kind === 'invert' && !isDrums) {
+        const ps = target.map(i => pat.notes[i].n | 0);
+        const mid = Math.round((Math.min(...ps) + Math.max(...ps)) / 2);
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+          n: clamp(mid * 2 - (nt.n | 0), 36, 84),
+        }));
+      } else if (kind === 'half') {
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+          s: clamp(Math.round((nt.s | 0) / 2), 0, steps - 1),
+          l: Math.max(1, Math.round((nt.l || 1) / 2)),
+        }));
+      } else if (kind === 'double') {
+        ops = E.setNotes(s, ui.editor.track, ui.editor.pat, target, nt => ({
+          s: clamp((nt.s | 0) * 2, 0, steps - 1),
+          l: clamp((nt.l || 1) * 2, 1, steps - Math.min(steps - 1, (nt.s | 0) * 2)),
+        }));
+      }
+      if (ops.length) Doc.dispatch(ops, { label: 'TRANSFORM ' + kind.toUpperCase() });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_pad_len': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || tr.mode !== 3) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const curArr = Array.isArray(pat.padSteps) ? pat.padSteps.slice(0, 8) : Array(8).fill(0);
+      while (curArr.length < 8) curArr.push(0);
+      const curLen = curArr[pad] > 0 ? curArr[pad] : Math.max(16, pat.len || 16);
+      const choices = [4, 6, 8, 12, 16, 24, 32];
+      let nextLen = act.val != null ? clamp(Number(act.val), 0, 64) : choices[(choices.indexOf(curLen) + 1) % choices.length];
+      curArr[pad] = nextLen === (pat.len || 16) ? 0 : nextLen;
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'padSteps'], curArr)], { label: 'PAD LOOP LEN' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_pad_euclid': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || tr.mode !== 3) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(16, pat.len || 16);
+      const curHits = (pat.notes || []).filter(n => n.n === pad).length;
+      const wantHits = act.hits != null ? Number(act.hits) : (curHits < 3 ? 3 : curHits < 4 ? 4 : curHits < 5 ? 5 : curHits < 7 ? 7 : 2);
+      const kept = (pat.notes || []).filter(n => n.n !== pad);
+      const add = [];
+      for (let i = 0; i < ps; i++) {
+        if (((i * wantHits) % ps) < wantHits) add.push({ s: i, n: pad, l: 1, v: (i % 4 === 0 ? 114 : 92) });
+      }
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept.concat(add))], { label: 'DRUM EUCLID' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_pad_fill': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || tr.mode !== 3) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const ps = (Array.isArray(pat.padSteps) && pat.padSteps[pad] > 0) ? pat.padSteps[pad] : Math.max(16, pat.len || 16);
+      const kept = (pat.notes || []).filter(n => n.n !== pad);
+      const add = [];
+      for (let i = 0; i < ps; i++) add.push({ s: i, n: pad, l: 1, v: (i % 4 === 0 ? 110 : (i % 2 === 0 ? 86 : 68)) });
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept.concat(add))], { label: 'DRUM FILL' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_pad_clear': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const tr = s.tracks[ui.editor.track];
+      const pat = tr && tr.patterns && tr.patterns[ui.editor.pat];
+      if (!pat || tr.mode !== 3) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      const kept = (pat.notes || []).filter(n => n.n !== pad);
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'notes'], kept)], { label: 'CLEAR PAD' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_mute': {
+      const tr = s.tracks[ui.editor ? ui.editor.track : 0];
+      if (!tr || tr.mode !== 3 || !tr.kit) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      if (!tr.kit[pad]) return;
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'kit', pad, 'mute'], tr.kit[pad].mute ? 0 : 1)], { label: 'PAD MUTE' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_solo': {
+      const tr = s.tracks[ui.editor ? ui.editor.track : 0];
+      if (!tr || tr.mode !== 3 || !tr.kit) return;
+      const pad = clamp(Number(act.pad || 0), 0, 7);
+      if (!tr.kit[pad]) return;
+      Doc.dispatch([O.set(['tracks', ui.editor.track, 'kit', pad, 'solo'], tr.kit[pad].solo ? 0 : 1)], { label: 'PAD SOLO' });
+      scheduleRender();
+      return;
+    }
+    case 'ne_drum_cycle_ratchet': {
+      if (!ui.editor || ui.editor.pat < 0) return;
+      const idx = Number(act.idx);
+      const pat = s.tracks[ui.editor.track].patterns[ui.editor.pat];
+      const nt = pat && pat.notes && pat.notes[idx];
+      if (!nt) return;
+      const curR = Math.max(1, nt.r || 1);
+      const nextR = curR >= 4 ? 1 : curR + 1;
+      Doc.dispatch(E.setNote(s, ui.editor.track, ui.editor.pat, idx, { r: nextR }), { label: 'DRUM RATCHET' });
+      scheduleRender();
+      return;
+    }
     case 'ne_sub_from_sel': {
       if (!ui.editor) return;
       if (ui.editor.pat < 0) {
@@ -6338,9 +7863,9 @@ async function dispatchAction(act, ev, el) {
       while (nextPatch.ops.length < 4) nextPatch.ops.push({ type: 'OFF', level: 0 });
       nextPatch.ops[opIdx] = Object.assign({}, nextPatch.ops[opIdx], {
         type: 'BUILT', inst: instObj, level: 100, ratio: 3, fixed: 0, fine: 0, keytrack: 1, unison: 1, detune: 0, pan: 0, vel: 50,
-        pw: 50, fb: 50, pos: 0, posY: 44, posZ: 52, damp: 50, snap: 0, cons: 58, breath: 28,
-        engine: 3, voiceType: 2, style: 1, choir: 1, harmony: 0,
-        effort: 60, diction: 72, singRing: 28, growl: 0, legato: 50, vowel: 0, vibRate: 5.5,
+        pw: 50, fb: 50, pos: 0, posY: 44, posZ: 52, damp: 50, snap: 0, cons: 80, breath: 25,
+        engine: 5, voiceType: 2, style: 1, choir: 1, harmony: 0,
+        effort: 60, diction: 78, singRing: 28, growl: 0, legato: 50, vowel: 0, vibRate: 5.5,
         env: { a: 8, d: 600, s: 90, r: 350 },
       });
       delete voxLyricDrafts[act.track];
@@ -6435,12 +7960,38 @@ async function dispatchAction(act, ev, el) {
     case 'vox_audition_phrase': {
       const trAud = s.tracks[act.track];
       const textAud = String(voxLyricDrafts[act.track] != null ? voxLyricDrafts[act.track] : (trAud && trAud.lyric) || '').trim();
-      const wordCnt = textAud ? textAud.split(/[\s-]+/).filter(Boolean).length : 4;
-      const nNotes = clamp(wordCnt, 4, 16);
-      const contour = [60, 62, 64, 67, 65, 64, 62, 60, 64, 67, 69, 67, 64, 62, 60, 60];
-      for (let idx = 0; idx < nNotes; idx++) {
-        const pitch = contour[idx % contour.length];
-        setTimeout(() => previewNote(act.track, pitch, 240), idx * 260);
+      const opsAud = (trAud && trAud.patch && Array.isArray(trAud.patch.ops)) ? trAud.patch.ops : [];
+      const vOp = opsAud.find(o => o && (o.type === 'VOICE' || (o.type === 'BUILT' && o.inst && o.inst.n9 && (o.inst.n9.coreA === 7 || o.inst.n9.coreB === 7)))) || opsAud[0] || {};
+      const stAud = Number(vOp.style || 0);
+      const vtAud = Number(vOp.voiceType != null ? vOp.voiceType : 1);
+      const isSpoken = stAud === 8 || stAud === 9 || vtAud === 4;
+      let sylCount = 0;
+      if (textAud) {
+        try {
+          if (M.call) {
+            const res = await M.call('lyricSplit', textAud, (trAud && trAud.lang) || 'EN');
+            if (Array.isArray(res) && res.length) sylCount = res.length;
+          }
+        } catch (e) {}
+        if (!sylCount) sylCount = textAud.split(/[\s-]+/).filter(Boolean).length;
+      }
+      const nNotes = clamp(sylCount || 4, 1, isSpoken ? 24 : 16);
+      if (trAud) {
+        try { Doc.dispatch([O.set(['tracks', act.track, 'word'], 0)], { label: 'AUDITION RESET', quiet: true }); } catch (e) {}
+      }
+      if (isSpoken) {
+        const spkKeys = { 0: 45, 1: 50, 2: 57, 3: 62, 4: 50, 5: 50 };
+        const info = M.VOICES && M.VOICES[vtAud];
+        const key = spkKeys[vtAud] != null ? spkKeys[vtAud] : (info ? clamp(Math.round((info.lo + info.hi) / 2), 45, 62) : 50);
+        for (let idx = 0; idx < nNotes; idx++) {
+          setTimeout(() => previewNote(act.track, key, 195), idx * 210);
+        }
+      } else {
+        const contour = [60, 62, 64, 67, 65, 64, 62, 60, 64, 67, 69, 67, 64, 62, 60, 60];
+        for (let idx = 0; idx < nNotes; idx++) {
+          const pitch = contour[idx % contour.length];
+          setTimeout(() => previewNote(act.track, pitch, 240), idx * 260);
+        }
       }
       return;
     }
@@ -7907,9 +9458,10 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'open_workbench': {
-      ui.wb_open = true;
+      ui.wb_open = false;
       ui.hub_open = false;
       ui.perf_open = false;
+      ui.tab = 'repl';
       if (act.tab) ui.wb_tab = String(act.tab);
       ensureUnifiedLibIndex();
       if (ui.wb_tab === 'browser' && !ui.wb_sel_id) {
@@ -7917,6 +9469,194 @@ async function dispatchAction(act, ev, el) {
         if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind }, null, null);
       }
       scheduleRender();
+      return;
+    }
+    case 'toggle_quick_repl': {
+      ui.quick_repl = !ui.quick_repl;
+      scheduleRender();
+      if (ui.quick_repl) setTimeout(() => document.getElementById('quick-repl-inp')?.focus(), 30);
+      return;
+    }
+    case 'quick_repl_focus': {
+      updateReplAssist(true);
+      return;
+    }
+    case 'quick_repl_input': {
+      ui.quick_repl_inp = el ? String(el.value || '') : '';
+      replAssistState.quick.idx = -1;
+      replAssistState.quick.dismissed = false;
+      replAssistState.quick.baseInput = ui.quick_repl_inp;
+      updateReplAssist(true, { raw: ui.quick_repl_inp });
+      return;
+    }
+    case 'quick_repl_keydown': {
+      if (!ev) return;
+      if (ev.key === 'Enter') { ev.preventDefault(); runReplLine(el ? el.value : ui.quick_repl_inp, true); }
+      else if (ev.key === 'Tab') { ev.preventDefault(); handleReplTab(el, true, !!ev.shiftKey); }
+      else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        const stq = replAssistState.quick;
+        if (!stq.dismissed && (stq.open || (el && el.value.trim()))) {
+          if (stq.idx >= 0 && el) {
+            ui.quick_repl_inp = stq.baseInput || '';
+            el.value = ui.quick_repl_inp;
+          }
+          stq.idx = -1;
+          updateReplAssist(true, { open: false, raw: ui.quick_repl_inp });
+        } else {
+          ui.quick_repl = false;
+          scheduleRender();
+        }
+      } else if (ev.key === 'ArrowUp' && ensureReplEngine()) {
+        ev.preventDefault();
+        ui.quick_repl_inp = ensureReplEngine().histUp();
+        if (el) el.value = ui.quick_repl_inp;
+        updateReplAssist(true, { raw: ui.quick_repl_inp });
+      } else if (ev.key === 'ArrowDown' && ensureReplEngine()) {
+        ev.preventDefault();
+        ui.quick_repl_inp = ensureReplEngine().histDown();
+        if (el) el.value = ui.quick_repl_inp;
+        updateReplAssist(true, { raw: ui.quick_repl_inp });
+      }
+      return;
+    }
+    case 'quick_repl_run': {
+      runReplLine(ui.quick_repl_inp, true);
+      return;
+    }
+    case 'score_select_track': {
+      ui.active_track = clamp(Number(act.track || 0), 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
+      ui.score_pat = null;
+      ui.score_abc_draft = '';
+      saveUiStateSync();
+      scheduleRender();
+      return;
+    }
+    case 'score_select_pat': {
+      ui.score_pat = Number(el ? el.value : act.pat || 0);
+      ui.score_abc_draft = '';
+      scheduleRender();
+      return;
+    }
+    case 'score_set_mode': {
+      ui.score_mode = String(act.mode || 'split');
+      scheduleRender();
+      return;
+    }
+    case 'score_set_clef': {
+      ui.score_clef = String(el ? el.value : act.clef || 'auto');
+      scheduleRender();
+      return;
+    }
+    case 'score_toggle_full': {
+      ui.score_full = !ui.score_full;
+      ui.score_abc_draft = '';
+      scheduleRender();
+      return;
+    }
+    case 'score_toggle_abc': {
+      ui.score_abc_open = !ui.score_abc_open;
+      if (ui.score_abc_open) ui.score_abc_draft = wbRuntime.lastAbc || '';
+      scheduleRender();
+      return;
+    }
+    case 'score_abc_input': {
+      ui.score_abc_draft = el ? String(el.value || '') : '';
+      return;
+    }
+    case 'score_refresh_abc': {
+      ui.score_abc_draft = wbRuntime.lastAbc || '';
+      scheduleRender();
+      return;
+    }
+    case 'score_copy_abc': {
+      if (wbRuntime.lastAbc && navigator.clipboard) {
+        navigator.clipboard.writeText(wbRuntime.lastAbc).catch(() => {});
+        showS88Toast('Copied ABC 2.2 notation.');
+      }
+      return;
+    }
+    case 'score_apply_abc': {
+      if (!window.S88Abc || !ui.score_abc_draft) return;
+      const parsed = window.S88Abc.abcToPattern(ui.score_abc_draft);
+      if (!parsed || !parsed.notes || !parsed.notes.length) {
+        showS88Toast('No parseable notes in ABC.');
+        return;
+      }
+      const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
+      const { idx: pidx } = getScoreActivePat(song(), ti);
+      if (pidx >= 0) {
+        Doc.dispatch([
+          O.set(['tracks', ti, 'patterns', pidx, 'notes'], parsed.notes),
+          O.set(['tracks', ti, 'patterns', pidx, 'len'], Math.max(16, parsed.len || 16)),
+        ], { label: 'APPLY ABC' });
+        showS88Toast('Applied ' + parsed.notes.length + ' notes from ABC.');
+        scheduleRender();
+      }
+      return;
+    }
+    case 'score_set_dur': {
+      ui.score_dur = clamp(Number(act.dur || 4), 1, 16);
+      scheduleRender();
+      return;
+    }
+    case 'score_clear_pat': {
+      const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
+      const { idx: pidx } = getScoreActivePat(song(), ti);
+      if (pidx >= 0) {
+        Doc.dispatch([O.set(['tracks', ti, 'patterns', pidx, 'notes'], [])], { label: 'CLEAR SCORE PATTERN' });
+        scheduleRender();
+      }
+      return;
+    }
+    case 'score_open_full_editor': {
+      const ti = clamp(ui.active_track || 0, 0, Math.max(0, (song()?.tracks?.length || 1) - 1));
+      const { idx: pidx } = getScoreActivePat(song(), ti);
+      ui.editor = { sec: ui.selected_sec || 0, track: ti, pat: pidx, draft_len: 16, view: 'draw', just_opened: true };
+      scheduleRender();
+      return;
+    }
+    case 'learn_select': {
+      stopPlayback();
+      ui.learn_kind = String(act.kind || 'room');
+      ui.learn_id = String(act.id || '');
+      ui.learn_name = String(act.name || act.id || '');
+      ui.tab = 'learn';
+      scheduleRender();
+      return;
+    }
+    case 'learn_leave': {
+      const fr = document.getElementById('learn-room-frame');
+      try { if (fr?.contentWindow?.S88State?.U?.room?.id) fr.contentWindow.S88C.exec('room.leave'); } catch (e) {}
+      ui.learn_id = '';
+      ui.learn_kind = '';
+      ui.learn_name = '';
+      scheduleRender();
+      return;
+    }
+    case 'local_sample_cd': {
+      ui.local_sample_cd = el ? String(el.value || '') : '';
+      searchLocalSamples();
+      return;
+    }
+    case 'local_sample_q_input': {
+      ui.local_sample_q = el ? String(el.value || '') : '';
+      return;
+    }
+    case 'local_sample_q_key': {
+      if (ev && ev.key === 'Enter') { ev.preventDefault(); searchLocalSamples(); }
+      return;
+    }
+    case 'local_sample_search': {
+      searchLocalSamples();
+      return;
+    }
+    case 'local_sample_audition': {
+      if (act.path) auditionLocalSample(act.path);
+      return;
+    }
+    case 'local_sample_load': {
+      if (act.path) loadLocalSampleToTrack(act.path, act.name);
       return;
     }
     case 'close_workbench': {
@@ -7935,23 +9675,44 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
+    case 'wb_repl_focus': {
+      updateReplAssist(false);
+      return;
+    }
     case 'wb_repl_input': {
       ui.wb_repl_inp = el ? String(el.value || '') : '';
+      replAssistState.wb.idx = -1;
+      replAssistState.wb.dismissed = false;
+      replAssistState.wb.baseInput = ui.wb_repl_inp;
+      updateReplAssist(false, { raw: ui.wb_repl_inp });
       return;
     }
     case 'wb_repl_keydown': {
       if (!ev) return;
-      if (ev.key === 'Enter') { ev.preventDefault(); runReplLine(el ? el.value : ui.wb_repl_inp); }
-      else if (ev.key === 'ArrowUp' && wbRuntime.replHist.length) {
+      const eng = ensureReplEngine();
+      if (ev.key === 'Enter') { ev.preventDefault(); runReplLine(el ? el.value : ui.wb_repl_inp, false); }
+      else if (ev.key === 'Tab') { ev.preventDefault(); handleReplTab(el, false, !!ev.shiftKey); }
+      else if (ev.key === 'Escape') {
+        const stw = replAssistState.wb;
+        if (!stw.dismissed && (stw.open || (el && el.value.trim()))) {
+          ev.preventDefault();
+          if (stw.idx >= 0 && el) {
+            ui.wb_repl_inp = stw.baseInput || '';
+            el.value = ui.wb_repl_inp;
+          }
+          stw.idx = -1;
+          updateReplAssist(false, { open: false, raw: ui.wb_repl_inp });
+        }
+      } else if (ev.key === 'ArrowUp' && eng) {
         ev.preventDefault();
-        wbRuntime.replHistIdx = Math.max(0, wbRuntime.replHistIdx - 1);
-        ui.wb_repl_inp = wbRuntime.replHist[wbRuntime.replHistIdx];
+        ui.wb_repl_inp = eng.histUp();
         if (el) el.value = ui.wb_repl_inp;
-      } else if (ev.key === 'ArrowDown' && wbRuntime.replHist.length) {
+        updateReplAssist(false, { raw: ui.wb_repl_inp });
+      } else if (ev.key === 'ArrowDown' && eng) {
         ev.preventDefault();
-        wbRuntime.replHistIdx = Math.min(wbRuntime.replHist.length, wbRuntime.replHistIdx + 1);
-        ui.wb_repl_inp = wbRuntime.replHist[wbRuntime.replHistIdx] || '';
+        ui.wb_repl_inp = eng.histDown();
         if (el) el.value = ui.wb_repl_inp;
+        updateReplAssist(false, { raw: ui.wb_repl_inp });
       }
       return;
     }
@@ -7971,11 +9732,14 @@ async function dispatchAction(act, ev, el) {
     case 'wb_set_cat': {
       ui.wb_cat = String(act.cat || 'ui');
       ui.wb_sel_id = '';
+      ui.wb_proto = '-- all --';
+      ui.wb_method = '';
       ui.wb_query = '';
+      wbRuntime.xref = null;
       wbRuntime.msg = ''; wbRuntime.err = '';
       const first = getWbItems(ui.wb_cat)[0];
       if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind }, null, null);
-      else scheduleRender();
+      else { wbRuntime.code = ''; wbRuntime.editBuf = ''; wbRuntime.parsed = { protocols: [], methods: [] }; scheduleRender(); }
       return;
     }
     case 'wb_search': {
@@ -7984,47 +9748,286 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'wb_select_item': {
-      ui.wb_sel_id = String(act.id || '');
-      ui.wb_sel_name = String(act.name || act.id || '');
-      wbRuntime.code = 'Loading ' + act.path + '…';
-      wbRuntime.symbols = [];
+      const id = String(act.id || '');
+      const kind = String(act.kind || ui.wb_cat || 'ui');
+      const path = String(act.path || '');
+      ui.wb_sel_id = id;
+      ui.wb_sel_name = String(act.name || id);
+      wbRuntime.xref = act.keepXref ? wbRuntime.xref : null;
       wbRuntime.msg = ''; wbRuntime.err = '';
+      const opts = { methodId: act.methodId || '', line: act.line || 0, viewMode: act.viewMode || '' };
+      if (kind === 'commands') {
+        const specs = getWbCmdSpecs().filter(s => String(s.cat || 'SESSION') === id);
+        const doc = specs.map(s => '# ' + s.cmd + '\n#   ' + s.syntax + '\n#   ' + s.desc + '\n' + (s.example || s.cmd)).join('\n\n');
+        wbApplyLoadedSource(doc, 'commands', id, opts);
+        return;
+      }
+      if ((kind === 'ui' || kind === 'music') && window.S88SplBridge && window.S88SplBridge.getLibSource) {
+        const live = window.S88SplBridge.getLibSource(id);
+        if (typeof live === 'string' && live.length) {
+          wbApplyLoadedSource(live, kind, id, opts);
+          return;
+        }
+      }
+      wbRuntime.editBuf = 'Loading ' + path + '…';
+      wbRuntime.parsed = { protocols: [], methods: [] };
       scheduleRender();
-      fetch(String(act.path || ''))
+      fetch(path)
         .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
         .then(txt => {
-          wbRuntime.code = txt;
-          wbRuntime.symbols = wbExtractSymbols(txt);
-          scheduleRender();
+          if (ui.wb_sel_id !== id) return;
+          wbApplyLoadedSource(txt, kind, id, opts);
         })
         .catch(e => { wbRuntime.err = String(e.message || e); scheduleRender(); });
+      return;
+    }
+    case 'wb_set_proto': {
+      ui.wb_proto = String(act.proto || '-- all --');
+      const all = wbRuntime.parsed.methods || [];
+      const matching = all.filter(m => ui.wb_proto === '-- all --' || m.protocol === ui.wb_proto);
+      if (!matching.some(m => m.id === ui.wb_method)) {
+        const next = matching.find(m => m.id !== '__header__') || matching[0];
+        ui.wb_method = next ? next.id : '';
+      }
+      wbRuntime.editBuf = wbComputeEditBuf();
+      wbRuntime.dirty = false;
+      scheduleRender();
+      return;
+    }
+    case 'wb_select_method': {
+      const mid = String(act.id || '');
+      if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
+        const prevM = wbGetActiveMethod();
+        if (prevM && prevM.kind !== 'cmd') {
+          wbRuntime.code = wbSpliceMethod(wbRuntime.code, prevM, wbRuntime.editBuf);
+          wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
+        }
+      }
+      ui.wb_method = mid;
+      if (!mid) ui.wb_view_mode = 'full';
+      wbRuntime.editBuf = wbComputeEditBuf();
+      wbRuntime.dirty = false;
+      wbRuntime.err = '';
+      scheduleRender();
+      if (ui.wb_view_mode === 'full' && mid) {
+        const m = wbGetActiveMethod();
+        if (m) wbScrollEditorToLine(m.line);
+      }
+      return;
+    }
+    case 'wb_set_view_mode': {
+      const nextMode = act.mode === 'full' ? 'full' : 'method';
+      if (nextMode === ui.wb_view_mode) return;
+      if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
+        const m = wbGetActiveMethod();
+        if (m && m.kind !== 'cmd') {
+          wbRuntime.code = wbSpliceMethod(wbRuntime.code, m, wbRuntime.editBuf);
+          wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
+        }
+      } else if (wbRuntime.dirty && ui.wb_view_mode === 'full') {
+        wbRuntime.code = wbRuntime.editBuf;
+        wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
+      }
+      ui.wb_view_mode = nextMode;
+      if (nextMode === 'method' && !ui.wb_method) {
+        const firstReal = (wbRuntime.parsed.methods || []).find(m => m.id !== '__header__') || wbRuntime.parsed.methods[0];
+        if (firstReal) ui.wb_method = firstReal.id;
+      }
+      wbRuntime.editBuf = wbComputeEditBuf();
+      wbRuntime.dirty = false;
+      scheduleRender();
+      if (nextMode === 'full') {
+        const m = wbGetActiveMethod();
+        if (m) wbScrollEditorToLine(m.line);
+      }
       return;
     }
     case 'wb_code_input': {
-      wbRuntime.code = el ? String(el.value || '') : '';
+      wbRuntime.editBuf = el ? String(el.value || '') : '';
+      wbRuntime.dirty = true;
+      wbSyncDirtyBadge();
       return;
     }
+    case 'wb_code_keydown': {
+      if (!ev) return;
+      if ((ev.metaKey || ev.ctrlKey) && String(ev.key || '').toLowerCase() === 's') {
+        ev.preventDefault();
+        dispatchAction({ do: 'wb_accept' }, null, null);
+        return;
+      }
+      if (ev.key === 'Tab' && el) {
+        ev.preventDefault();
+        const s = el.selectionStart | 0;
+        const e = el.selectionEnd | 0;
+        const v = el.value || '';
+        el.value = v.slice(0, s) + '  ' + v.slice(e);
+        el.selectionStart = el.selectionEnd = s + 2;
+        wbRuntime.editBuf = el.value;
+        wbRuntime.dirty = true;
+        wbSyncDirtyBadge();
+        return;
+      }
+      if (ev.key === 'Escape' && wbRuntime.xref) {
+        ev.preventDefault();
+        wbRuntime.xref = null;
+        scheduleRender();
+      }
+      return;
+    }
+    case 'wb_accept':
     case 'wb_reload_lib': {
+      const cat = ui.wb_cat || 'ui';
       const libName = ui.wb_sel_id;
-      if (!libName || !window.S88SplBridge || !window.S88SplBridge.reloadLibrary) return;
-      wbRuntime.msg = 'Reloading…'; wbRuntime.err = '';
-      window.S88SplBridge.reloadLibrary(libName, wbRuntime.code)
-        .then(res => {
-          if (res && res.ok) { wbRuntime.msg = 'Live reloaded ' + libName; wbRuntime.err = ''; }
-          else wbRuntime.err = (res && res.error) || 'Reload failed';
+      if (!libName) return;
+      if (cat === 'commands') {
+        wbRuntime.msg = 'Commands are read-only — click Run in REPL';
+        scheduleRender();
+        return;
+      }
+      let nextFull = wbRuntime.code;
+      const activeM = wbGetActiveMethod();
+      if (ui.wb_view_mode === 'method' && activeM && activeM.kind !== 'cmd') {
+        nextFull = wbSpliceMethod(wbRuntime.code, activeM, wbRuntime.editBuf);
+      } else {
+        nextFull = wbRuntime.editBuf;
+      }
+      if ((cat === 'ui' || cat === 'music') && window.S88SplBridge && window.S88SplBridge.reloadLibrary) {
+        wbRuntime.msg = 'Accepting…'; wbRuntime.err = '';
+        const prevMethodName = activeM ? activeM.name : '';
+        window.S88SplBridge.reloadLibrary(libName, nextFull)
+          .then(res => {
+            if (res && res.ok) {
+              wbRuntime.code = nextFull;
+              wbRuntime.parsed = wbParseModule(wbRuntime.code, cat, libName);
+              wbRuntime.symbols = wbExtractSymbols(wbRuntime.code);
+              if (prevMethodName && ui.wb_view_mode === 'method') {
+                const reM = wbRuntime.parsed.methods.find(m => m.name === prevMethodName);
+                if (reM) ui.wb_method = reM.id;
+              }
+              wbRuntime.editBuf = wbComputeEditBuf();
+              wbRuntime.modifiedLibs.add(libName);
+              wbRuntime.dirty = false;
+              wbRuntime.msg = 'Accepted & live-reloaded ' + libName;
+              wbRuntime.err = '';
+            } else {
+              wbRuntime.err = (res && res.error) || 'Reload failed';
+              wbRuntime.msg = '';
+            }
+            scheduleRender();
+          })
+          .catch(e => { wbRuntime.err = String(e.message || e); wbRuntime.msg = ''; scheduleRender(); });
+        return;
+      }
+      // Non-live SPL file: syntax-check if SPL
+      if ((cat === 'spllib' || cat === 'patches' || cat === 'studios' || cat === 'racks' || cat === 'pictures') && window.S88Spl && window.S88Spl.parse) {
+        const pr = window.S88Spl.parse(nextFull);
+        if (pr && !pr.ok) {
+          wbRuntime.err = 'Line ' + (pr.line || '?') + ': ' + (pr.error || 'Parse error');
+          wbRuntime.msg = '';
           scheduleRender();
-        })
-        .catch(e => { wbRuntime.err = String(e.message || e); scheduleRender(); });
+          return;
+        }
+      }
+      const prevMethodName = activeM ? activeM.name : '';
+      wbRuntime.code = nextFull;
+      wbRuntime.parsed = wbParseModule(wbRuntime.code, cat, libName);
+      if (prevMethodName && ui.wb_view_mode === 'method') {
+        const reM = wbRuntime.parsed.methods.find(m => m.name === prevMethodName);
+        if (reM) ui.wb_method = reM.id;
+      }
+      wbRuntime.editBuf = wbComputeEditBuf();
+      wbRuntime.dirty = false;
+      wbRuntime.err = '';
+      wbRuntime.msg = 'Accepted in buffer (syntax OK)';
+      scheduleRender();
+      return;
+    }
+    case 'wb_revert': {
+      const cat = ui.wb_cat || 'ui';
+      const libName = ui.wb_sel_id;
+      if (!libName) return;
+      if (wbRuntime.dirty) {
+        wbRuntime.editBuf = wbComputeEditBuf();
+        wbRuntime.dirty = false;
+        wbRuntime.err = '';
+        wbRuntime.msg = 'Reverted unsaved edits';
+        scheduleRender();
+        return;
+      }
+      if (wbRuntime.modifiedLibs.has(libName) && (cat === 'ui' || cat === 'music') && window.S88SplBridge && window.S88SplBridge.restoreLibrary) {
+        wbRuntime.msg = 'Restoring from disk…'; wbRuntime.err = '';
+        window.S88SplBridge.restoreLibrary(libName)
+          .then(res => {
+            if (res && res.ok) {
+              wbRuntime.modifiedLibs.delete(libName);
+              wbApplyLoadedSource(res.text || '', cat, libName, { msg: 'Restored ' + libName + ' from disk' });
+            } else {
+              wbRuntime.err = (res && res.error) || 'Restore failed';
+              wbRuntime.msg = '';
+              scheduleRender();
+            }
+          })
+          .catch(e => { wbRuntime.err = String(e.message || e); wbRuntime.msg = ''; scheduleRender(); });
+        return;
+      }
+      wbRuntime.editBuf = wbComputeEditBuf();
+      wbRuntime.dirty = false;
+      wbRuntime.msg = 'Already clean';
+      wbRuntime.err = '';
+      scheduleRender();
+      return;
+    }
+    case 'wb_xref': {
+      const kind = act.kind === 'implementors' ? 'implementors' : 'senders';
+      const sym = wbGetSymbolForXref();
+      if (!sym) {
+        wbRuntime.err = 'Select a method or place cursor on a symbol first';
+        wbRuntime.msg = '';
+        scheduleRender();
+        return;
+      }
+      wbRuntime.xref = wbFindXref(kind, sym);
+      wbRuntime.err = '';
+      wbRuntime.msg = wbRuntime.xref.hits.length + ' ' + kind + ' of ' + sym;
+      scheduleRender();
+      return;
+    }
+    case 'wb_xref_close': {
+      wbRuntime.xref = null;
+      scheduleRender();
+      return;
+    }
+    case 'wb_xref_jump': {
+      const cat = String(act.cat || 'ui');
+      const lib = String(act.lib || '');
+      if (!lib) return;
+      ui.wb_cat = cat;
+      const items = getWbItems(cat);
+      const hitItem = items.find(x => x.id === lib);
+      dispatchAction({
+        do: 'wb_select_item',
+        id: lib,
+        name: hitItem ? hitItem.name : (lib + '.spl'),
+        path: hitItem ? hitItem.path : ('spl/libraries/' + lib + '.spl'),
+        kind: cat,
+        methodId: act.methodId || '',
+        line: act.line || 0,
+        keepXref: true,
+      }, null, null);
       return;
     }
     case 'wb_send_to_repl': {
+      const m = wbGetActiveMethod();
       ui.wb_tab = 'repl';
-      ui.wb_repl_inp = 'say "' + ui.wb_sel_name + '"';
+      if (m && m.kind === 'cmd' && m.example) ui.wb_repl_inp = m.example;
+      else if (m && m.kind === 'def') ui.wb_repl_inp = 'say ' + m.name + '(' + (m.args || '') + ')';
+      else ui.wb_repl_inp = 'say "' + (ui.wb_sel_name || '') + '"';
+      pendingFocusId = 'wb-repl-inp';
       scheduleRender();
       return;
     }
     case 'wb_copy_code': {
-      try { navigator.clipboard.writeText(wbRuntime.code || ''); wbRuntime.msg = 'Copied'; } catch (e) { wbRuntime.err = 'Copy blocked'; }
+      try { navigator.clipboard.writeText(wbRuntime.editBuf || wbRuntime.code || ''); wbRuntime.msg = 'Copied'; } catch (e) { wbRuntime.err = 'Copy blocked'; }
       scheduleRender();
       return;
     }
@@ -9476,7 +11479,10 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'learn_open':
-      window.S88Studio.learn({genre:studioHost.composerGenre()||s.band?.genre,stop:stopPlayback});
+      ui.tab = 'learn';
+      ui.hub_open = false;
+      ui.perf_open = false;
+      scheduleRender();
       return;
     case 'energy_open': {
       const ready=await ensureBandReady();
@@ -10218,6 +12224,18 @@ async function renderNow() {
   }
   if (myGen !== renderGen) return;
 
+  // Capture focus + selection before replacing appEl's DOM
+  const prevActive = document.activeElement;
+  let prevFocusId = null, prevSelStart = null, prevSelEnd = null, prevVal = null;
+  if (prevActive && appEl.contains(prevActive) && prevActive.id) {
+    prevFocusId = prevActive.id;
+    try {
+      if (typeof prevActive.value === 'string') prevVal = prevActive.value;
+      if (typeof prevActive.selectionStart === 'number') prevSelStart = prevActive.selectionStart;
+      if (typeof prevActive.selectionEnd === 'number') prevSelEnd = prevActive.selectionEnd;
+    } catch (e) {}
+  }
+
   // Capture scroll positions before mounting the fresh SPL tree
   const scrolls = {};
   for (const sel of ['.pocket-scenes','.pocket-list','.desk-bank','.desk-detail','.ds-console','.ds-edit-strip','.n9-editor', '.n9-tracks', '.n9-pads', '.arrange-wrap', '.ne-body', '.ne-adj-scroll', '.cof-table', '.cof-scales', '.se-body', '.tf-body', '.cmp-body', '.pro-grid-wrap']) {
@@ -10288,6 +12306,33 @@ async function renderNow() {
     if (node) node.scrollLeft = sl;
   }
 
+  // Restore REPL / active element focus and scroll REPL log to bottom
+  const targetFocusId = pendingFocusId || prevFocusId;
+  pendingFocusId = null;
+  if (targetFocusId) {
+    const fEl = document.getElementById(targetFocusId);
+    if (fEl && typeof fEl.focus === 'function') {
+      try { fEl.focus({ preventScroll: true }); } catch (e) {}
+      if (typeof fEl.setSelectionRange === 'function') {
+        try {
+          if (fEl.id === prevFocusId && fEl.value === prevVal && prevSelStart != null) {
+            fEl.setSelectionRange(prevSelStart, prevSelEnd != null ? prevSelEnd : prevSelStart);
+          } else {
+            const endPos = String(fEl.value || '').length;
+            fEl.setSelectionRange(endPos, endPos);
+          }
+        } catch (e) {}
+      }
+    }
+  }
+  if (pendingReplScroll) {
+    pendingReplScroll = false;
+    const logEl = appEl.querySelector('.wb-repl-log');
+    if (logEl) logEl.scrollTop = logEl.scrollHeight;
+  }
+  if (document.getElementById('wb-repl-assist')) updateReplAssist(false);
+  if (document.getElementById('quick-repl-assist')) updateReplAssist(true);
+
   // Keep Note Editor piano roll and per-note adjustment lane horizontally scroll-synced
   const neBody = appEl.querySelector('.ne-body');
   const drumGrid = neBody?.querySelector('.ne-grid:has(.ne-row.drum)');
@@ -10331,6 +12376,7 @@ async function renderNow() {
   }
   // Stamp 16x16 authentic Stellate 88 pixel-art clipart icons onto track headers
   stampClipartIcons();
+  hydrateScoreRoom();
   hydrateNoteEditorStaff();
   hydrateWorkbenchWidgets();
   if (ui.viz_open) {
@@ -13275,6 +15321,19 @@ window.addEventListener('keydown', e => {
   }
   const tag = e.target && e.target.tagName;
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+  if ((e.key === '/' && (e.ctrlKey || e.metaKey)) || (e.key === '`' && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+    e.preventDefault();
+    dispatchAction({ do: 'toggle_quick_repl' });
+    return;
+  }
+  if (!e.metaKey && !e.ctrlKey && !e.altKey && !ui.editor && !ui.cof && !ui.guide && !ui.pro && !ui.hub_open && !ui.perf_open) {
+    const roomKeys = { '1': 'score', '2': 'arrange', '3': 'sound', '4': 'mix', '5': 'learn', '6': 'repl' };
+    if (roomKeys[e.key]) {
+      e.preventDefault();
+      dispatchAction({ do: 'set_tab', tab: roomKeys[e.key] });
+      return;
+    }
+  }
   if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
   else if (ui.editor && !activePicker) {
     const kl = e.key.toLowerCase();
@@ -13368,6 +15427,7 @@ window.addEventListener('keydown', e => {
 // ======================================================================= BOOT
 async function boot() {
   applyLookClass(ui.look);
+  probeLocalSamples();
   try {
     await Promise.all([M.ready, SPL.ensureReady()]);
     if (!M.song && M.newSong) M.song = M.newSong();

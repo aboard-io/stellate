@@ -27,11 +27,11 @@ def _wb_repl_tab(st, ctx)
   let quick = [
     {label: "help", cmd: "help"},
     {label: "ls", cmd: "ls"},
-    {label: "stats", cmd: "stats"},
-    {label: "play", cmd: "play"},
-    {label: "stop", cmd: "stop"},
-    {label: "bpm 124", cmd: "bpm 124"},
-    {label: "add 60", cmd: "add 60"},
+    {label: "show", cmd: "show"},
+    {label: "= c4 e g b", cmd: "= c4 e g b"},
+    {label: "hear", cmd: "hear"},
+    {label: "up 2", cmd: "up 2"},
+    {label: "abc", cmd: "abc"},
     {label: "map demo", cmd: "say map([1,2,3], str)"},
     {label: "clear", cmd: "clear"}
   ]
@@ -39,115 +39,268 @@ def _wb_repl_tab(st, ctx)
   for qc in quick
     push(q_btns, ui_btn_a("btn xs", qc.label, {title: "Run: " + qc.cmd}, {do: "wb_repl_quick", cmd: qc.cmd}))
   end
+  let r_links = ctx.repl_links ?? []
+  let link_btns = []
+  for lk in r_links as li
+    push(link_btns, ui_btn_a("btn xs primary", "[" + str(li + 1) + "] " + str(lk.label), {title: "Run: " + str(lk.line)}, {do: "wb_repl_quick", cmd: str(lk.line)}))
+  end
   let inp_val = st.wb_repl_inp ?? ""
-  return [
+  let p_txt = ctx.repl_prompt ?? "SPL ›"
+  let out = [
     ui_el("div", "hub-subbar", [
       ui_el("div", "wb-quick-strip", q_btns),
       ui_btn_a("btn xs", "Clear Log", {}, {do: "wb_repl_clear"})
     ]),
-    body_log,
-    ui_el("div", "wb-repl-bar ds-oled", [
-      ds_badge("SPL ›", "cyan"),
-      {
-        t: "input",
-        c: "wb-repl-inp",
-        a: {type: "text", id: "wb-repl-inp", placeholder: "Enter SPL code or console command (help, ls, play, bpm 132, add 64)…", "aria-label": "SPL REPL command input", spellcheck: "false"},
-        v: inp_val,
-        on: {input: {do: "wb_repl_input"}, keydown: {do: "wb_repl_keydown"}}
-      },
-      ui_btn_a("btn sm primary", "Run ↵", {title: "Execute line in persistent S88Spl.session"}, {do: "wb_repl_run"})
-    ])
+    body_log
   ]
+  if len(link_btns) > 0
+    push(out, ui_el("div", "wb-link-strip", link_btns))
+  end
+  push(out, ui_el_a("div", "repl-assist", {id: "wb-repl-assist", "aria-live": "polite"}, []))
+  push(out, ui_el("div", "wb-repl-bar ds-oled", [
+    ds_badge(p_txt, "cyan"),
+    {
+      t: "input",
+      c: "wb-repl-inp",
+      a: {type: "text", id: "wb-repl-inp", placeholder: "Type = c4 e g c5 | b4 g f d, help, ls, play, bpm 128, or any SPL code… (Tab completes)", "aria-label": "Compositional REPL input", spellcheck: "false", autocomplete: "off"},
+      v: inp_val,
+      on: {input: {do: "wb_repl_input"}, keydown: {do: "wb_repl_keydown"}, focus: {do: "wb_repl_focus"}}
+    },
+    ui_btn_a("btn sm primary", "Run ↵", {title: "Execute command or SPL code"}, {do: "wb_repl_run"})
+  ]))
+  return out
+end
+
+def _wb_st_row(label, meta, is_act, act, title_txt, modified)
+  let cls = is_act ? "wb-st-row active" : "wb-st-row"
+  let lbl = modified == true ? ("• " + str(label)) : str(label)
+  let kids = [{t: "span", c: "wb-st-row-lbl", txt: lbl}]
+  if meta != ""
+    push(kids, {t: "span", c: "wb-st-row-meta", txt: str(meta)})
+  end
+  return {
+    t: "button",
+    c: cls,
+    a: {type: "button", title: title_txt != "" ? title_txt : str(label)},
+    ch: kids,
+    on: {click: act}
+  }
 end
 
 def _wb_browser_tab(st, ctx)
   let cat = st.wb_cat ?? "ui"
-  let cats = [
-    {id: "ui", label: "UI Libraries", count: "20"},
-    {id: "music", label: "Music & Theory", count: "12"},
-    {id: "micro", label: "Custom FX", count: "41"},
-    {id: "studios", label: "Studios", count: "50"},
-    {id: "racks", label: "Racks", count: "24"},
-    {id: "pictures", label: "Video Scenes", count: "47"},
-    {id: "wipes", label: "Wipes", count: "63"},
-    {id: "manual", label: "Manual", count: "24"}
-  ]
-  let items = ctx.wb_items ?? []
   let sel_id = st.wb_sel_id ?? ""
+  let sel_proto = st.wb_proto ?? "-- all --"
+  let sel_method = st.wb_method ?? ""
+  let view_mode = st.wb_view_mode ?? "method"
   let q = lower(st.wb_query ?? "")
-  let list_rows = []
+
+  let pkgs = ctx.wb_packages ?? []
+  let pkg_label = cat
+  let pkg_rows = []
+  for pk in pkgs
+    let is_act = str(pk.id) == str(cat)
+    if is_act
+      pkg_label = str(pk.label ?? pk.id)
+    end
+    push(pkg_rows, _wb_st_row(
+      pk.label ?? pk.id,
+      str(pk.count ?? 0),
+      is_act,
+      {do: "wb_set_cat", cat: pk.id},
+      str(pk.label ?? pk.id),
+      false
+    ))
+  end
+
+  let items = ctx.wb_items ?? []
+  let mod_rows = []
   for it in items
     let hay = lower(str(it.name ?? "") + " " + str(it.id ?? ""))
     if q == "" or contains(hay, q)
       let is_act = str(it.id) == str(sel_id)
-      push(list_rows, ds_list_row(
+      push(mod_rows, _wb_st_row(
         it.name ?? it.id,
-        it.sub ?? "",
-        none,
-        [],
+        "",
         is_act,
-        {do: "wb_select_item", id: it.id, path: it.path, name: it.name ?? it.id, kind: it.kind ?? cat}
+        {do: "wb_select_item", id: it.id, path: it.path, name: it.name ?? it.id, kind: it.kind ?? cat},
+        str(it.sub ?? it.name ?? it.id),
+        it.modified == true
       ))
     end
   end
-  let syms = ctx.wb_symbols ?? []
-  let sym_nodes = []
-  for sm in syms
-    push(sym_nodes, ds_badge(str(sm), "dim"))
+
+  let protos = ctx.wb_protocols ?? []
+  let proto_rows = []
+  for pr in protos
+    let is_act = str(pr.id) == str(sel_proto)
+    push(proto_rows, _wb_st_row(
+      pr.label ?? pr.id,
+      str(pr.count ?? 0),
+      is_act,
+      {do: "wb_set_proto", proto: pr.id},
+      str(pr.label ?? pr.id),
+      false
+    ))
   end
-  let can_reload = cat == "ui" or cat == "music"
-  let code_val = ctx.wb_code ?? ""
+
+  let methods = ctx.wb_methods ?? []
+  let meth_rows = [
+    _wb_st_row(
+      "-- full module --",
+      str(ctx.wb_full_lines ?? 0) + "L",
+      sel_method == "" or view_mode == "full",
+      {do: "wb_select_method", id: ""},
+      "Inspect full module source",
+      false
+    )
+  ]
+  for mt in methods
+    let mhay = lower(str(mt.name ?? "") + " " + str(mt.sig ?? ""))
+    if q == "" or contains(mhay, q) or len(mod_rows) > 0
+      let is_act = str(mt.id) == str(sel_method) and view_mode != "full"
+      push(meth_rows, _wb_st_row(
+        mt.name ?? mt.id,
+        "L" + str(mt.line ?? 1),
+        is_act,
+        {do: "wb_select_method", id: mt.id},
+        str(mt.sig ?? mt.name ?? mt.id),
+        false
+      ))
+    end
+  end
+
+  let active_m = ctx.wb_sel_method
+  let readout = "Full module · " + str(ctx.wb_full_lines ?? 0) + "L"
+  if view_mode == "method" and active_m != none
+    if active_m.kind == "cmd"
+      readout = str(active_m.sig ?? active_m.name)
+    else
+      readout = str(active_m.sig ?? active_m.name) + " · L" + str(active_m.docLine ?? active_m.line ?? 1) + "–" + str(active_m.endLine ?? active_m.line ?? 1) + " (" + str(active_m.lineCount ?? 1) + "L)"
+    end
+  end
+
+  let crumb = "SYSTEM › " + pkg_label
+  if (st.wb_sel_name ?? "") != ""
+    crumb = crumb + " › " + str(st.wb_sel_name)
+  end
+  if sel_proto != "" and sel_proto != "-- all --"
+    crumb = crumb + " › " + sel_proto
+  end
+  if view_mode == "method" and active_m != none
+    crumb = crumb + " › " + str(active_m.name ?? "")
+  end
+
+  let can_reload = ctx.wb_can_reload == true
+  let is_dirty = ctx.wb_dirty == true
   let msg = ctx.wb_msg ?? ""
   let err = ctx.wb_err ?? ""
-  let status_bar = ds_badge(str(len(list_rows)) + " items", "cyan")
+  let status_bar = ds_badge(str(len(methods)) + " defs", "cyan")
   if err != ""
     status_bar = ds_badge("✕ " + err, "coral")
   elif msg != ""
     status_bar = ds_badge("✓ " + msg, "emerald")
   end
 
-  return [
-    ui_el("div", "wb-sys-grid", [
-      ui_el("div", "wb-sys-col ds-mod ds-fam-cyan", [
-        ui_txt("div", "wb-col-hdr", "SYSTEM"),
-        ui_el("div", "wb-cat-list", _wb_cat_btns(cats, cat))
-      ]),
-      ui_el("div", "wb-sys-col ds-mod", [
-        ui_el("div", "wb-col-hdr-row", [
-          ui_txt("span", "wb-col-hdr", "ITEMS"),
-          ds_search("Filter…", st.wb_query ?? "", "wb_search", "Filter system browser items")
+  let accept_title = can_reload ? "Accept edits & hot-reload live SPL library (Cmd/Ctrl+S)" : "Accept edits & syntax-check buffer (Cmd/Ctrl+S)"
+  let accept_lbl = can_reload ? "Accept (⌘S)" : "Accept"
+
+  let out = [
+    ui_el("div", "wb-st-head", [
+      ui_txt("div", "wb-st-crumb", crumb),
+      ui_el("div", "wb-st-head-right", [
+        {t: "span", c: is_dirty ? "wb-st-dirty on" : "wb-st-dirty", a: {id: "wb-dirty-badge"}, txt: is_dirty ? "● UNSAVED" : ""},
+        status_bar,
+        ds_search("Filter modules & methods…", st.wb_query ?? "", "wb_search", "Filter modules and methods")
+      ])
+    ]),
+    ui_el("div", "wb-st-panes", [
+      ui_el("div", "wb-st-pane", [
+        ui_el("div", "wb-st-pane-hdr", [
+          ui_txt("span", "wb-st-pane-ttl", "PACKAGES"),
+          ui_txt("span", "wb-st-pane-cnt", str(len(pkg_rows)))
         ]),
-        ui_el("div", "wb-item-list", list_rows)
+        ui_el("div", "wb-st-list", pkg_rows)
       ]),
-      ui_el("div", "wb-sys-editor ds-mod ds-fam-amber", [
-        ui_el("div", "wb-col-hdr-row", [
-          ui_txt("span", "wb-col-hdr", st.wb_sel_name ?? "SELECT AN ITEM"),
-          ui_el("div", "cof-pair", [
-            status_bar,
-            can_reload ? ui_btn_a("btn xs primary", "Live Reload", {title: "Hot-reload this SPL library into the running UI"}, {do: "wb_reload_lib"}) : ui_btn_a("btn xs", "Send to REPL", {title: "Run snippet or inspect in REPL"}, {do: "wb_send_to_repl"}),
-            ui_btn_a("btn xs", "Copy", {title: "Copy source to clipboard"}, {do: "wb_copy_code"})
-          ])
+      ui_el("div", "wb-st-pane", [
+        ui_el("div", "wb-st-pane-hdr", [
+          ui_txt("span", "wb-st-pane-ttl", "MODULES"),
+          ui_txt("span", "wb-st-pane-cnt", str(len(mod_rows)))
         ]),
-        len(sym_nodes) > 0 ? ui_el("div", "wb-sym-strip", sym_nodes) : none,
-        {
-          t: "textarea",
-          c: "wb-code-area ds-oled",
-          a: {id: "wb-code-area", spellcheck: "false", "aria-label": "System Browser source editor"},
-          v: code_val,
-          on: {input: {do: "wb_code_input"}}
-        }
+        ui_el("div", "wb-st-list", mod_rows)
+      ]),
+      ui_el("div", "wb-st-pane", [
+        ui_el("div", "wb-st-pane-hdr", [
+          ui_txt("span", "wb-st-pane-ttl", "PROTOCOLS"),
+          ui_txt("span", "wb-st-pane-cnt", str(len(proto_rows)))
+        ]),
+        ui_el("div", "wb-st-list", proto_rows)
+      ]),
+      ui_el("div", "wb-st-pane", [
+        ui_el("div", "wb-st-pane-hdr", [
+          ui_txt("span", "wb-st-pane-ttl", "METHODS"),
+          ui_txt("span", "wb-st-pane-cnt", str(len(methods)))
+        ]),
+        ui_el("div", "wb-st-list", meth_rows)
+      ])
+    ]),
+    ui_el("div", "wb-st-toolbar", [
+      ui_el("div", "wb-st-tb-left", [
+        ui_el("div", "wb-st-seg", [
+          ui_btn_a(view_mode == "method" ? "wb-st-seg-btn active" : "wb-st-seg-btn", "Method", {title: "Edit isolated method source"}, {do: "wb_set_view_mode", mode: "method"}),
+          ui_btn_a(view_mode == "full" ? "wb-st-seg-btn active" : "wb-st-seg-btn", "Full File", {title: "Edit complete module file"}, {do: "wb_set_view_mode", mode: "full"})
+        ]),
+        ui_txt("span", "wb-st-readout", readout)
+      ]),
+      ui_el("div", "wb-st-tb-right", [
+        ui_btn_a("btn xs primary", accept_lbl, {title: accept_title}, {do: "wb_accept"}),
+        ui_btn_a("btn xs", "Revert", {title: "Discard unsaved edits or restore live library from disk"}, {do: "wb_revert"}),
+        ui_btn_a("btn xs", "Senders", {title: "Find all callers of selected symbol across live SPL libraries"}, {do: "wb_xref", kind: "senders"}),
+        ui_btn_a("btn xs", "Implementors", {title: "Find all definitions of selected symbol across live SPL libraries"}, {do: "wb_xref", kind: "implementors"}),
+        ui_btn_a("btn xs", "Run in REPL", {title: "Send call template or example to Console REPL"}, {do: "wb_send_to_repl"}),
+        ui_btn_a("btn xs", "Copy", {title: "Copy editor source to clipboard"}, {do: "wb_copy_code"})
       ])
     ])
   ]
-end
 
-def _wb_cat_btns(cats, active_cat)
-  let out = []
-  for ct in cats
-    let is_act = str(ct.id) == str(active_cat)
-    push(out, ui_btn_a(is_act ? "wb-cat-btn active" : "wb-cat-btn", str(ct.label) + " (" + str(ct.count) + ")", {}, {do: "wb_set_cat", cat: ct.id}))
+  let xr = ctx.wb_xref
+  if xr != none
+    let xr_hits = xr.hits ?? []
+    let xr_rows = []
+    for h in xr_hits
+      push(xr_rows, {
+        t: "button",
+        c: "wb-st-xref-row",
+        a: {type: "button", title: "Jump to " + str(h.lib) + ".spl line " + str(h.line)},
+        ch: [
+          {t: "span", c: "wb-st-xref-loc", txt: str(h.lib) + ".spl:L" + str(h.line)},
+          {t: "span", c: "wb-st-xref-fn", txt: str(h.methodName ?? "")},
+          {t: "span", c: "wb-st-xref-code", txt: str(h.snippet ?? "")}
+        ],
+        on: {click: {do: "wb_xref_jump", cat: h.cat, lib: h.lib, methodId: h.methodId ?? "", line: h.line}}
+      })
+    end
+    let xr_title = (str(xr.kind ?? "senders") == "implementors" ? "IMPLEMENTORS" : "SENDERS") + " OF " + str(xr.sym ?? "") + " (" + str(len(xr_hits)) + ")"
+    push(out, ui_el("div", "wb-st-xref", [
+      ui_el("div", "wb-st-xref-hdr", [
+        ui_txt("span", "wb-st-pane-ttl", xr_title),
+        ui_btn_a("btn xs", "×", {title: "Close cross-reference drawer"}, {do: "wb_xref_close"})
+      ]),
+      len(xr_rows) > 0 ? ui_el("div", "wb-st-xref-list", xr_rows) : ui_txt("div", "wb-st-xref-empty", "No matches found in loaded SPL libraries.")
+    ]))
   end
-  return out
+
+  push(out, ui_el("div", "wb-st-editor", [
+    {
+      t: "textarea",
+      c: "wb-code-area wb-st-code ds-oled",
+      a: {id: "wb-code-area", spellcheck: "false", "aria-label": "System Browser source editor"},
+      v: ctx.wb_code ?? "",
+      on: {input: {do: "wb_code_input"}, keydown: {do: "wb_code_keydown"}}
+    }
+  ]))
+
+  return [ui_el("div", "wb-st-browser", out)]
 end
 
 def _wb_macros_tab(st, ctx)
@@ -342,5 +495,43 @@ def render_workbench_modal(song_d, st, ctx)
     head,
     nav,
     ui_el("div", "hub-body", body_kids)
+  ])
+end
+
+# Full-screen REPL & Workbench room (one of the 6 first-class workstation rooms)
+def render_repl_room(song_d, st, ctx)
+  let cur_tab = st.wb_tab ?? "repl"
+  let tabs = [
+    {id: "repl", label: "Console"},
+    {id: "browser", label: "System Browser"},
+    {id: "macros", label: "Macros"},
+    {id: "paint", label: "Paint & DVE"},
+    {id: "driver", label: "Driver & Racks"},
+    {id: "labs", label: "Play Labs"}
+  ]
+  let nav = ui_el("div", "repl-room-bar", [
+    ds_tab_bar(tabs, cur_tab, "wb_set_tab", "repl-room-tabs"),
+    ui_el("div", "cof-pair", [
+      ds_badge(ctx.repl_prompt ?? "STELLATE ›", "dim"),
+      ui_btn_a("btn xs", "Open Score", {title: "Jump to engraved Score room"}, {do: "set_tab", tab: "score"})
+    ])
+  ])
+  let body_kids = []
+  if cur_tab == "repl"
+    body_kids = _wb_repl_tab(st, ctx)
+  elif cur_tab == "browser"
+    body_kids = _wb_browser_tab(st, ctx)
+  elif cur_tab == "macros"
+    body_kids = _wb_macros_tab(st, ctx)
+  elif cur_tab == "paint"
+    body_kids = _wb_paint_tab(st, ctx)
+  elif cur_tab == "driver"
+    body_kids = _wb_driver_tab(song_d, st, ctx)
+  else
+    body_kids = _wb_playlabs_tab(song_d, st, ctx)
+  end
+  return ui_el("main", "repl-room", [
+    nav,
+    ui_el("div", "repl-room-body", body_kids)
   ])
 end

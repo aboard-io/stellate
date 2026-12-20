@@ -150,12 +150,26 @@ def render_note_editor(song_d, st, ctx)
   let is_drums = tr.mode == 3
   let steps = max(16, pat.len)
   let step_w = 34
-  let key_w = 78
-  let head_h = 24
-  let row_h = 22
-  if is_drums
-    row_h = 36
+  if ed.step_w != none and ed.step_w >= 18
+    step_w = clamp(round(ed.step_w), 18, 52)
   end
+  let key_w = is_drums ? 170 : 78
+  let head_h = 24
+  let row_h = is_drums ? 38 : 22
+  if ed.row_h != none and ed.row_h >= 16
+    row_h = clamp(round(ed.row_h), is_drums ? 28 : 16, is_drums ? 52 : 32)
+  end
+  let scale_fold = (not is_drums) and ed.scale_fold == true
+  let sub_mode = ed.sub_resize_mode ?? "crop"
+  let chord_type = ed.chord_type ?? "triad"
+  let pad_steps = []
+  if is_drums and not is_draft and type(pat.padSteps) == "list"
+    pad_steps = pat.padSteps
+  end
+  let pad_mutes = type(ctx.drum_pad_mutes) == "list" ? ctx.drum_pad_mutes : []
+  let pad_solos = type(ctx.drum_pad_solos) == "list" ? ctx.drum_pad_solos : []
+  let ghost_notes = type(ctx.ghost_notes) == "list" ? ctx.ghost_notes : []
+  let chord_pcs = type(ctx.chord_pcs) == "list" ? ctx.chord_pcs : []
   let col = ui_track_color(ed.track)
   let tr_name = "Track " + str(ed.track + 1)
   if tr.name != none and tr.name != ""
@@ -249,30 +263,26 @@ def render_note_editor(song_d, st, ctx)
   ])
 
   # ---- TOOL & EDIT TOOLBAR
-  let draw_cls = "ne-tool-btn"
-  let sel_cls = "ne-tool-btn"
-  let sub_cls = "ne-tool-btn sub"
-  if tool == "draw"
-    draw_cls = draw_cls + " active"
-  end
-  if tool == "select"
-    sel_cls = sel_cls + " active"
-  end
-  if tool == "sub"
-    sub_cls = sub_cls + " active"
-  end
+  let draw_cls = tool == "draw" ? "ne-tool-btn active" : "ne-tool-btn"
+  let sel_cls = tool == "select" ? "ne-tool-btn active" : "ne-tool-btn"
+  let slice_cls = tool == "slice" ? "ne-tool-btn active" : "ne-tool-btn"
+  let erase_cls = tool == "erase" ? "ne-tool-btn active" : "ne-tool-btn"
+  let chord_cls = tool == "chord" ? "ne-tool-btn active" : "ne-tool-btn"
+  let sub_cls = tool == "sub" ? "ne-tool-btn sub active" : "ne-tool-btn sub"
   let has_sel = len(sel_arr) > 0
-  let hint_txt = "Click empty to draw · drag note to move · right-click/dbl-click to delete"
+  let hint_txt = is_drums ? "Paint hits · drag bar vertically for vel · right-click deletes · M/S/Len/E on lane" : "Draw/drag · Alt-drag dup · L/R edge resize · right-click del"
   if has_sel
-    hint_txt = str(len(sel_arr)) + " selected · drag to move · arrows nudge/transpose · Del deletes"
-  else
-    if tool == "select"
-      hint_txt = "Drag a marquee box to select multiple notes · Shift-click adds"
-    else
-      if tool == "sub"
-        hint_txt = "Drag a rectangle over steps & rows to create a nested SUB variant box"
-      end
-    end
+    hint_txt = str(len(sel_arr)) + " selected · drag or Alt-drag dup · arrows nudge · Del"
+  elif tool == "select"
+    hint_txt = "Drag marquee box to select multiple notes"
+  elif tool == "slice"
+    hint_txt = "Click inside a note to split it at that step"
+  elif tool == "erase"
+    hint_txt = "Click or drag across notes to erase"
+  elif tool == "chord"
+    hint_txt = "Click grid to stamp diatonic " + chord_type + " chord"
+  elif tool == "sub"
+    hint_txt = "Drag rectangle for SUB · drag header to move · drag 4 edges to resize"
   end
   let edit_btns = []
   if not is_drums
@@ -280,44 +290,78 @@ def render_note_editor(song_d, st, ctx)
     push(edit_btns, ui_btn_a("btn xs", "−1", {disabled: is_draft, title: "Transpose down a semitone (↓)"}, {do: "ne_transpose", semi: -1}))
     push(edit_btns, ui_btn_a("btn xs", "+1", {disabled: is_draft, title: "Transpose up a semitone (↑)"}, {do: "ne_transpose", semi: 1}))
     push(edit_btns, ui_btn_a("btn xs", "+12", {disabled: is_draft, title: "Transpose up an octave (Shift+↑)"}, {do: "ne_transpose", semi: 12}))
+    push(edit_btns, ui_btn_a("btn xs", "Leg", {disabled: is_draft, title: "Legato: extend each note to next onset"}, {do: "ne_transform", kind: "legato"}))
+    push(edit_btns, ui_btn_a("btn xs", "Inv", {disabled: is_draft, title: "Invert melody around midpoint"}, {do: "ne_transform", kind: "invert"}))
   end
-  push(edit_btns, ui_btn_a("btn xs", "←", {disabled: is_draft, title: "Nudge left 1 step (←)"}, {do: "ne_nudge", delta: -1}))
-  push(edit_btns, ui_btn_a("btn xs", "→", {disabled: is_draft, title: "Nudge right 1 step (→)"}, {do: "ne_nudge", delta: 1}))
-  push(edit_btns, ui_btn_a("btn xs", "Split", {disabled: is_draft, title: "Split selected/all notes in half"}, {do: "ne_split"}))
-  push(edit_btns, ui_btn_a("btn xs", "Join", {disabled: is_draft, title: "Join touching notes of same pitch"}, {do: "ne_join"}))
-  push(edit_btns, ui_btn_a("btn xs", "Dup", {disabled: is_draft, title: "Duplicate selected notes (or double pattern length) (Ctrl/Cmd+D)"}, {do: "ne_dup_notes"}))
-  push(edit_btns, ui_btn_a("btn xs danger", "Del", {disabled: is_draft or not has_sel, title: "Delete selected notes (Delete/Backspace)"}, {do: "ne_del_selected"}))
-  push(edit_btns, ui_btn_a("btn xs", "Clear", {disabled: is_draft, title: "Clear all notes & SUBs from pattern"}, {do: "ne_clear_pattern"}))
-  push(edit_btns, ui_btn_a("btn xs ne-add-sub-btn", "+ SUB", {title: "Create a SUB box around selected notes (or bar 1)"}, {do: "ne_sub_from_sel"}))
+  push(edit_btns, ui_btn_a("btn xs", "←", {disabled: is_draft, title: "Nudge left 1 step"}, {do: "ne_nudge", delta: -1}))
+  push(edit_btns, ui_btn_a("btn xs", "→", {disabled: is_draft, title: "Nudge right 1 step"}, {do: "ne_nudge", delta: 1}))
+  push(edit_btns, ui_btn_a("btn xs", "Q", {disabled: is_draft, title: "Quantize micro-timing to 0"}, {do: "ne_transform", kind: "quantize"}))
+  push(edit_btns, ui_btn_a("btn xs", "Hum", {disabled: is_draft, title: "Humanize velocity & timing"}, {do: "ne_transform", kind: "humanize"}))
+  push(edit_btns, ui_btn_a("btn xs", "Rev", {disabled: is_draft, title: "Reverse pattern in time"}, {do: "ne_transform", kind: "reverse"}))
+  push(edit_btns, ui_btn_a("btn xs", "½×", {disabled: is_draft, title: "Double-time (compress steps by 2)"}, {do: "ne_transform", kind: "half"}))
+  push(edit_btns, ui_btn_a("btn xs", "2×", {disabled: is_draft, title: "Half-time (expand steps by 2)"}, {do: "ne_transform", kind: "double"}))
+  push(edit_btns, ui_btn_a("btn xs", "Dup", {disabled: is_draft, title: "Duplicate selected notes (or double pattern)"}, {do: "ne_dup_notes"}))
+  push(edit_btns, ui_btn_a("btn xs danger", "Del", {disabled: is_draft or not has_sel, title: "Delete selected notes"}, {do: "ne_del_selected"}))
+  push(edit_btns, ui_btn_a("btn xs", "Clear", {disabled: is_draft, title: "Clear pattern"}, {do: "ne_clear_pattern"}))
+  push(edit_btns, ui_btn_a("btn xs ne-add-sub-btn", "+ SUB", {title: "Create a resizable SUB box around selection"}, {do: "ne_sub_from_sel"}))
 
   let staff_on = ed.view == "staff"
   let staff_cls = staff_on ? "ne-tool-btn staff active" : "ne-tool-btn staff"
+  let tool_btns = [
+    ui_btn_a(draw_cls, "Draw", {title: "Draw tool (D)"}, {do: "ne_set_tool", tool: "draw"}),
+    ui_btn_a(sel_cls, "Sel", {title: "Select tool (S)"}, {do: "ne_set_tool", tool: "select"}),
+    ui_btn_a(slice_cls, "Cut", {title: "Slice note at clicked step"}, {do: "ne_set_tool", tool: "slice"}),
+    ui_btn_a(erase_cls, "Erase", {title: "Erase tool"}, {do: "ne_set_tool", tool: "erase"}),
+    ui_btn_a(sub_cls, "SUB", {title: "SUB tool (B): draw resizable loop-variant boxes"}, {do: "ne_set_tool", tool: "sub"})
+  ]
+  if not is_drums
+    push(tool_btns, ui_btn_a(chord_cls, "Chord", {title: "Chord stamp tool"}, {do: "ne_set_tool", tool: "chord"}))
+  end
+  push(tool_btns, ui_btn_a(staff_cls, "Staff", {title: "Toggle ABC 2.2 classical notation"}, {do: "ne_toggle_staff"}))
+
+  let view_btns = [
+    ui_btn_a("btn xs", "−W", {title: "Zoom out horizontally"}, {do: "ne_zoom_step", delta: -6}),
+    ui_btn_a("btn xs", "+W", {title: "Zoom in horizontally"}, {do: "ne_zoom_step", delta: 6}),
+    ui_btn_a("btn xs", "−H", {title: "Shorter rows"}, {do: "ne_zoom_row", delta: -4}),
+    ui_btn_a("btn xs", "+H", {title: "Taller rows"}, {do: "ne_zoom_row", delta: 4})
+  ]
+  if not is_drums
+    push(view_btns, ui_btn_a(scale_fold ? "btn xs primary" : "btn xs", "Fold", {title: "Hide out-of-scale rows"}, {do: "ne_toggle_fold"}))
+    let g_opts = [{v: -1, label: "Ghost: Off"}]
+    for gt in (ctx.ghost_tracks ?? [])
+      if gt.v != ed.track
+        push(g_opts, {v: gt.v, label: "Ghost: " + str(gt.label)})
+      end
+    end
+    push(view_btns, ui_sel("cof-select ne-ghost-sel", g_opts, ed.ghost_track ?? -1, {title: "Show another track dimmed behind roll"}, {do: "ne_set_ghost"}))
+  end
+  if tool == "chord" and not is_drums
+    push(view_btns, ui_btn_a(chord_type == "triad" ? "btn xs primary" : "btn xs", "Tri", {}, {do: "ne_set_chord_type", ctype: "triad"}))
+    push(view_btns, ui_btn_a(chord_type == "7th" ? "btn xs primary" : "btn xs", "7th", {}, {do: "ne_set_chord_type", ctype: "7th"}))
+    push(view_btns, ui_btn_a(chord_type == "sus2" ? "btn xs primary" : "btn xs", "Sus2", {}, {do: "ne_set_chord_type", ctype: "sus2"}))
+    push(view_btns, ui_btn_a(chord_type == "power" ? "btn xs primary" : "btn xs", "5th", {}, {do: "ne_set_chord_type", ctype: "power"}))
+  end
+
   let toolbar = ui_el("div", "ne-toolbar ds-mod-rail", [
-    ui_el("div", "ne-tool-grp ds-seg", [
-      ui_btn_a(draw_cls, "✏ Draw", {title: "Draw tool (D): click to add, drag to stretch, drag notes to move"}, {do: "ne_set_tool", tool: "draw"}),
-      ui_btn_a(sel_cls, "⬚ Select", {title: "Select tool (S): marquee-select & move multiple notes"}, {do: "ne_set_tool", tool: "select"}),
-      ui_btn_a(sub_cls, "▤ SUB", {title: "SUB tool (B): draw nested loop-variant boxes"}, {do: "ne_set_tool", tool: "sub"}),
-      ui_btn_a(staff_cls, "♪ Staff", {title: "Toggle ABC 2.2 classical engraved notation view & SVG export"}, {do: "ne_toggle_staff"})
-    ]),
+    ui_el("div", "ne-tool-grp ds-seg", tool_btns),
     ui_el("div", "ne-edit-grp ds-cluster", edit_btns),
+    ui_el("div", "ne-view-grp ds-cluster", view_btns),
     ui_txt("span", "ne-hint", staff_on ? "Engraved ABC 2.2 notation · click Export SVG for vector score" : hint_txt)
   ])
 
   # Step ruler header
-  let step_kids = [ui_el("div", "ne-key-spacer", [])]
+  let step_kids = [ui_el_s("div", "ne-key-spacer", {width: str(key_w) + "px"}, [])]
   for s_i in range(steps)
     let sc_cls = "ne-step-num"
     let s_txt = ""
     if (s_i % 16) == 0
       sc_cls = "ne-step-num bar"
       s_txt = str(floor(s_i / 16) + 1)
-    else
-      if (s_i % 4) == 0
-        sc_cls = "ne-step-num beat"
-        s_txt = "·"
-      end
+    elif (s_i % 4) == 0
+      sc_cls = "ne-step-num beat"
+      s_txt = "·"
     end
-    push(step_kids, ui_txt("div", sc_cls, s_txt))
+    push(step_kids, ui_el_s("div", sc_cls, {width: str(step_w) + "px"}, [{t: "span", txt: s_txt}]))
   end
 
   # Pitch / drum rows
@@ -347,13 +391,17 @@ def render_note_editor(song_d, st, ctx)
     while midi >= 36
       let p = midi % 12
       let nm = ctx.key_names[p] + str(floor(midi / 12) - 1)
-      push(row_defs, {
-        pitch: midi,
-        label: nm,
-        black: has(black_pcs, p),
-        is_c: p == 0,
-        in_scale: has(scale_pcs, p)
-      })
+      let p_in_sc = has(scale_pcs, p)
+      if not scale_fold or p_in_sc
+        push(row_defs, {
+          pitch: midi,
+          label: nm,
+          black: has(black_pcs, p),
+          is_c: p == 0,
+          in_scale: p_in_sc,
+          is_chord: has(chord_pcs, p)
+        })
+      end
       midi = midi - 1
     end
   end
@@ -363,7 +411,7 @@ def render_note_editor(song_d, st, ctx)
     def_dur = 1
   end
 
-  for r in row_defs
+  for r in row_defs as row_pos
     let r_cls = "ne-row"
     if is_drums
       r_cls = r_cls + " drum"
@@ -377,25 +425,67 @@ def render_note_editor(song_d, st, ctx)
     if not is_drums and r.in_scale
       r_cls = r_cls + " in-scale"
     end
+    if not is_drums and r.is_chord == true
+      r_cls = r_cls + " in-chord"
+    end
+
+    let pad_len = steps
+    if is_drums and r.pitch < len(pad_steps) and pad_steps[r.pitch] > 0
+      pad_len = pad_steps[r.pitch]
+    end
+    let is_pmute = is_drums and r.pitch < len(pad_mutes) and pad_mutes[r.pitch] == 1
+    let is_psolo = is_drums and r.pitch < len(pad_solos) and pad_solos[r.pitch] == 1
 
     let key_el = {
       t: "div",
       c: "ne-key",
+      s: {width: str(key_w) + "px"},
       txt: r.label,
       on: {mousedown: {do: "preview_note", track: ed.track, pitch: r.pitch, stop: true}}
     }
+    if is_drums
+      key_el = ui_el_s("div", "ne-key drum-lane-hdr", {width: str(key_w) + "px"}, [
+        {
+          t: "button",
+          c: "ne-drum-pad-btn",
+          a: {type: "button", title: "Audition " + r.label},
+          txt: r.label,
+          on: {mousedown: {do: "preview_note", track: ed.track, pitch: r.pitch, stop: true}}
+        },
+        ui_el("div", "ne-drum-pad-ctrl", [
+          ui_btn_a(is_pmute ? "ne-dp-btn m active" : "ne-dp-btn m", "M", {title: "Mute pad"}, {do: "ne_drum_mute", pad: r.pitch, stop: true}),
+          ui_btn_a(is_psolo ? "ne-dp-btn s active" : "ne-dp-btn s", "S", {title: "Solo pad"}, {do: "ne_drum_solo", pad: r.pitch, stop: true}),
+          ui_btn_a(pad_len != steps ? "ne-dp-btn len active" : "ne-dp-btn len", str(pad_len), {title: "Cycle polymetric pad loop length (4..32)"}, {do: "ne_drum_pad_len", pad: r.pitch, stop: true}),
+          ui_btn_a("ne-dp-btn", "E", {title: "Cycle Euclidean rhythm on this pad"}, {do: "ne_drum_pad_euclid", pad: r.pitch, stop: true}),
+          ui_btn_a("ne-dp-btn", "F", {title: "Fill every step on this pad"}, {do: "ne_drum_pad_fill", pad: r.pitch, stop: true}),
+          ui_btn_a("ne-dp-btn", "×", {title: "Clear this pad"}, {do: "ne_drum_pad_clear", pad: r.pitch, stop: true})
+        ])
+      ])
+    end
 
     let cell_kids = []
     for s_i in range(steps)
       let c_cls = "ne-cell"
       if (s_i % 16) == 0
         c_cls = "ne-cell bar"
-      else
-        if (s_i % 4) == 0
-          c_cls = "ne-cell beat"
-        end
+      elif (s_i % 4) == 0
+        c_cls = "ne-cell beat"
       end
-      push(cell_kids, ui_el_a("div", c_cls, {"data-step": str(s_i)}, []))
+      if is_drums and s_i >= pad_len
+        c_cls = c_cls + " out-of-loop"
+      end
+      if is_drums and s_i == pad_len - 1 and pad_len < steps
+        c_cls = c_cls + " loop-end"
+      end
+      push(cell_kids, ui_el_s("div", c_cls, {width: str(step_w) + "px"}, []))
+    end
+
+    # Dimmed ghost notes from selected ghost track
+    for gn in ghost_notes
+      if gn.n == r.pitch and gn.s < steps
+        let gdur = max(1, min(steps - gn.s, gn.l))
+        push(cell_kids, ui_el_s("div", "ne-ghost-note", {left: str(gn.s * step_w + 1) + "px", width: str(gdur * step_w - 2) + "px"}, []))
+      end
     end
 
     if not is_draft
@@ -407,19 +497,43 @@ def render_note_editor(song_d, st, ctx)
           end
           let dur = max(1, min(steps - nt.s, nl))
           let nvel = _ne_adj_val(nt, "v")
+          let v_pct = clamp(round((nvel / 127) * 100), 10, 100)
           let v_op = 0.48 + (nvel / 127) * 0.52
           let n_badges = _ne_note_badges(nt)
           let n_lyr = ""
           if nt.ph != none and nt.ph != ""
             n_lyr = "/" + str(nt.ph) + "/"
-          else
-            if nt.w != none and nt.w != ""
-              n_lyr = str(nt.w)
-            end
+          elif nt.w != none and nt.w != ""
+            n_lyr = str(nt.w)
           end
           let note_kids = []
-          if not is_drums and n_lyr != ""
-            push(note_kids, ui_txt("span", "ne-note-lyr", n_lyr))
+          if is_drums
+            push(note_kids, ui_el_s("div", "ne-drum-hit-bar", {height: str(v_pct) + "%"}, []))
+            push(note_kids, {
+              t: "div",
+              c: "ne-drum-vel-drag",
+              a: {title: "Drag vertically for velocity (" + str(nvel) + ")"},
+              on: {mousedown: {do: "noop", stop: true}, click: {do: "noop", stop: true}},
+              drag: {kind: "drum_vel", track: ed.track, pat: ed.pat, note_idx: ni}
+            })
+          else
+            if n_lyr != ""
+              push(note_kids, ui_txt("span", "ne-note-lyr", n_lyr))
+            end
+            push(note_kids, {
+              t: "div",
+              c: "ne-note-resize l",
+              a: {title: "Drag left edge to adjust start & length"},
+              on: {mousedown: {do: "noop", stop: true}, click: {do: "noop", stop: true}},
+              drag: {kind: "note_resize", edge: "l", track: ed.track, pat: ed.pat, note_idx: ni, step0: nt.s, len0: dur, step_w: step_w, steps: steps}
+            })
+            push(note_kids, {
+              t: "div",
+              c: "ne-note-resize r",
+              a: {title: "Drag right edge to resize duration"},
+              on: {mousedown: {do: "noop", stop: true}, click: {do: "noop", stop: true}},
+              drag: {kind: "note_resize", edge: "r", track: ed.track, pat: ed.pat, note_idx: ni, step0: nt.s, len0: dur, step_w: step_w, steps: steps}
+            })
           end
           if len(n_badges) > 0
             let b_str = ""
@@ -431,15 +545,7 @@ def render_note_editor(song_d, st, ctx)
             end
             push(note_kids, ui_txt("span", "ne-note-meta", b_str))
           end
-          if not is_drums
-            push(note_kids, {
-              t: "div",
-              c: "ne-note-resize",
-              on: {mousedown: {do: "noop", stop: true}, click: {do: "noop", stop: true}},
-              drag: {kind: "note_resize", track: ed.track, pat: ed.pat, note_idx: ni, len0: dur}
-            })
-          end
-          let ncls = "ne-note"
+          let ncls = is_drums ? "ne-note drum-hit" : "ne-note"
           if nt.a == true or nt.a == 1
             ncls = ncls + " accented"
           end
@@ -450,12 +556,13 @@ def render_note_editor(song_d, st, ctx)
           if n_lyr != ""
             n_title = n_title + " · \"" + n_lyr + "\""
           end
-          n_title = n_title + " (drag to move, Shift-click multi-select, right-click or dbl-click delete)"
           let n_on = {
             dblclick: {do: "ne_del_note_idx", idx: ni, stop: true},
             contextmenu: {do: "ne_del_note_idx", idx: ni, stop: true, prevent: true}
           }
-          if adj_mode == "w" and not is_drums
+          if is_drums
+            n_on.click = {do: "ne_drum_cycle_ratchet", idx: ni, stop: true}
+          elif adj_mode == "w"
             n_on.click = {do: "ne_focus_note_lyric", idx: ni, stop: true}
           end
           push(cell_kids, {
@@ -464,8 +571,9 @@ def render_note_editor(song_d, st, ctx)
             s: {
               left: str(nt.s * step_w + 1) + "px",
               width: str(dur * step_w - 2) + "px",
-              background: col,
-              opacity: ui_f2(v_op)
+              background: is_drums ? "transparent" : col,
+              borderColor: col,
+              opacity: is_drums ? "1" : ui_f2(v_op)
             },
             a: {"data-note-idx": str(ni), title: n_title},
             on: n_on,
@@ -489,7 +597,7 @@ def render_note_editor(song_d, st, ctx)
       end
     end
 
-    push(grid_rows, ui_el_a("div", r_cls, {"data-midi": str(r.pitch)}, [
+    push(grid_rows, ui_el_s("div", r_cls, {height: str(row_h) + "px"}, [
       key_el,
       ui_el("div", "ne-cells", cell_kids)
     ]))
@@ -530,10 +638,15 @@ def render_note_editor(song_d, st, ctx)
         {
           t: "button",
           c: "ne-sub-tag",
-          a: {type: "button", title: "Click to edit SUB " + str(si + 1) + " variants"},
-          on: {mousedown: {do: "noop", stop: true}, click: {do: "ne_sub_pick", sub_idx: si, stop: true}},
-          txt: "SUB " + str(si + 1) + " · " + u_let + " ×" + str(u_rep)
-        }
+          a: {type: "button", title: "Drag to move SUB " + str(si + 1) + " · click to select"},
+          drag: {kind: "sub_move", track: ed.track, pat: ed.pat, sub_idx: si, is_drums: is_drums, steps: steps, step_w: step_w, row_h: row_h, key_w: key_w},
+          on: {click: {do: "ne_sub_pick", sub_idx: si, stop: true}},
+          txt: "SUB " + str(si + 1) + " · " + u_let + " ×" + str(u_rep) + " (" + str(u.len) + "st)"
+        },
+        {t: "div", c: "ne-sub-edge l", a: {title: "Drag left edge to resize SUB"}, drag: {kind: "sub_resize", edge: "l", track: ed.track, pat: ed.pat, sub_idx: si, is_drums: is_drums, steps: steps, step_w: step_w, row_h: row_h, key_w: key_w}},
+        {t: "div", c: "ne-sub-edge r", a: {title: "Drag right edge to resize SUB"}, drag: {kind: "sub_resize", edge: "r", track: ed.track, pat: ed.pat, sub_idx: si, is_drums: is_drums, steps: steps, step_w: step_w, row_h: row_h, key_w: key_w}},
+        {t: "div", c: "ne-sub-edge t", a: {title: "Drag top edge to resize SUB"}, drag: {kind: "sub_resize", edge: "t", track: ed.track, pat: ed.pat, sub_idx: si, is_drums: is_drums, steps: steps, step_w: step_w, row_h: row_h, key_w: key_w}},
+        {t: "div", c: "ne-sub-edge b", a: {title: "Drag bottom edge to resize SUB"}, drag: {kind: "sub_resize", edge: "b", track: ed.track, pat: ed.pat, sub_idx: si, is_drums: is_drums, steps: steps, step_w: step_w, row_h: row_h, key_w: key_w}}
       ]
     })
   end
@@ -543,7 +656,7 @@ def render_note_editor(song_d, st, ctx)
 
   let grid_el = {
     t: "div",
-    c: "ne-grid tool-" + tool,
+    c: "ne-grid tool-" + tool + (is_drums ? " is-drums" : ""),
     drag: {
       kind: "ne_grid",
       track: ed.track,
@@ -553,6 +666,7 @@ def render_note_editor(song_d, st, ctx)
       steps: steps,
       step_w: step_w,
       row_h: row_h,
+      key_w: key_w,
       top_midi: 84,
       def_dur: def_dur
     },
@@ -601,11 +715,11 @@ def render_note_editor(song_d, st, ctx)
           t: "button",
           c: v_cls,
           s: {flex: str(v_rep) + " 1 " + str(max(44, 34 + v_rep * 6)) + "px"},
-          a: {type: "button", title: "Variant " + v_let + " (repeats " + str(v_rep) + "×) — click to edit"},
+          a: {type: "button", title: "Variant " + v_let + " (repeats " + str(v_rep) + "×, " + str(vv.count ?? 0) + " notes) — click to edit"},
           on: {click: {do: "ne_sub_show", sub_idx: sel_sub, var_idx: vi}},
           ch: [
             ui_txt("span", "ne-var-let", v_let),
-            ui_txt("span", "ne-var-rep", "×" + str(v_rep))
+            ui_txt("span", "ne-var-rep", "×" + str(v_rep) + " · " + str(vv.count ?? 0) + "n")
           ]
         })
       end
@@ -614,6 +728,21 @@ def render_note_editor(song_d, st, ctx)
         cur_rep = cur_u.vars[u_sel].rep
       end
       push(dock_kids, ui_el("div", "ne-var-chain", chain_cards))
+      push(dock_kids, ui_el("div", "ne-sub-geom", [
+        ui_infoslider("START", 1, max(1, steps - cur_u.len + 1), 1, cur_u.s + 1, "S" + str(cur_u.s + 1), {do: "ne_sub_geom", field: "start", sub_idx: sel_sub, quiet: true}, {col: "#38d9ff", def: 1, cls: "ne-rep-isl"}),
+        ui_infoslider("LEN", 1, max(1, steps - cur_u.s), 1, cur_u.len, str(cur_u.len) + "st", {do: "ne_sub_geom", field: "len", sub_idx: sel_sub, quiet: true}, {col: "#ffba33", def: 8, cls: "ne-rep-isl"}),
+        ui_btn_a("btn xs", "½×", {title: "Halve SUB length"}, {do: "ne_sub_geom", field: "mult_len", mult: 0.5, sub_idx: sel_sub}),
+        ui_btn_a("btn xs", "2×", {title: "Double SUB length (auto-extends pattern if needed)"}, {do: "ne_sub_geom", field: "mult_len", mult: 2, sub_idx: sel_sub}),
+        ui_btn_a("btn xs", "−1", {title: "Shrink SUB by 1 step"}, {do: "ne_sub_geom", field: "delta_len", delta: -1, sub_idx: sel_sub}),
+        ui_btn_a("btn xs", "+1", {title: "Grow SUB by 1 step"}, {do: "ne_sub_geom", field: "delta_len", delta: 1, sub_idx: sel_sub}),
+        ui_btn_a("btn xs", "+4", {title: "Grow SUB by 4 steps"}, {do: "ne_sub_geom", field: "delta_len", delta: 4, sub_idx: sel_sub}),
+        ui_btn_a("btn xs", "Full H", {title: "Expand SUB vertically to full pitch/pad height"}, {do: "ne_sub_geom", field: "full_h", sub_idx: sel_sub}),
+        ui_el("div", "ne-sub-mode-seg", [
+          ui_btn_a(sub_mode == "crop" ? "ne-sm-btn active" : "ne-sm-btn", "Crop", {title: "Crop mode: notes stay at step positions"}, {do: "ne_sub_resize_mode", mode: "crop"}),
+          ui_btn_a(sub_mode == "tile" ? "ne-sm-btn active" : "ne-sm-btn", "Tile", {title: "Tile mode: repeat contents when growing SUB length"}, {do: "ne_sub_resize_mode", mode: "tile"}),
+          ui_btn_a(sub_mode == "stretch" ? "ne-sm-btn active" : "ne-sm-btn", "Stretch", {title: "Stretch mode: scale note timing proportionally"}, {do: "ne_sub_resize_mode", mode: "stretch"})
+        ])
+      ]))
       push(dock_kids, ui_el("div", "ne-sub-actions", [
         ui_btn_a("btn xs", "◀", {disabled: u_sel <= 0, title: "Move variant earlier in loop chain"}, {do: "ne_sub_move_var", sub_idx: sel_sub, from: u_sel, to: u_sel - 1}),
         ui_btn_a("btn xs", "▶", {disabled: u_sel >= len(cur_u.vars) - 1, title: "Move variant later in loop chain"}, {do: "ne_sub_move_var", sub_idx: sel_sub, from: u_sel, to: u_sel + 1}),
@@ -622,6 +751,7 @@ def render_note_editor(song_d, st, ctx)
         }, {col: "#ffbb22", unit: "×", def: 1, cls: "ne-rep-isl", tip: "Loops before advancing to next variant (1–16)"}),
         ui_btn_a("btn xs", "+ Var", {disabled: len(cur_u.vars) >= 16, title: "Add blank variant after shown one"}, {do: "ne_sub_add_var", sub_idx: sel_sub, dup: false}),
         ui_btn_a("btn xs", "+ Dup", {disabled: len(cur_u.vars) >= 16, title: "Duplicate shown variant"}, {do: "ne_sub_add_var", sub_idx: sel_sub, dup: true}),
+        ui_btn_a("btn xs primary", "Mutate", {title: "Generate a musical variation of the shown SUB variant"}, {do: "ne_sub_mutate", sub_idx: sel_sub}),
         ui_btn_a("btn xs danger", "− Var", {disabled: len(cur_u.vars) <= 1, title: "Delete shown variant"}, {do: "ne_sub_del_var", sub_idx: sel_sub, var_idx: u_sel}),
         ui_btn_a("btn xs", "Plain Notes", {title: "Dissolve SUB box (keep shown variant as plain notes)"}, {do: "ne_sub_dissolve", sub_idx: sel_sub})
       ]))

@@ -1032,6 +1032,11 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
     for sn in st_names as si
       push(st_opts, {v: si, label: sn})
     end
+    let en_names = ["RESON", "TUBE", "FOF", "CUBE", "VOX-ML", "SUNG"]
+    let en_opts = []
+    for en in en_names as ei
+      push(en_opts, {v: ei, label: en})
+    end
     let lg_opts = [{v: "EN", label: "EN"}, {v: "LA", label: "LA"}, {v: "JA", label: "JA"}]
     let lyr_inp = {
       t: "textarea", c: "vox-lyric-input n9-lyric-inp",
@@ -1049,10 +1054,11 @@ def render_uml_blocks(ti, uml, t_st, col, ctx, is_drums)
       ]),
       ui_el("div", "n9-lyrics-body", [
         ui_el("div", "n9-lyrics-sels", [
+          ui_sel("sig-sel sm", en_opts, vox_ui.engine, {title: "Speech / Voice synthesis engine (SUNG or RESON for speech)"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "engine"], label: "VOICE ENGINE", num: true}),
           ui_sel("sig-sel sm", vt_opts, vox_ui.voice_type, {title: "Singer character"}, {do: "vox_set_singer", track: ti, op_idx: op_idx}),
           ui_sel("sig-sel sm", ch_opts, vox_ui.choir, {title: "Choir voices"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "choir"], label: "CHOIR", num: true}),
           ui_sel("sig-sel sm", hm_opts, vox_ui.harmony, {title: "Choir harmony"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "harmony"], label: "HARMONY", num: true}),
-          ui_sel("sig-sel sm", st_opts, vox_ui.style, {title: "Singing style"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "style"], label: "SING STYLE", num: true})
+          ui_sel("sig-sel sm", st_opts, vox_ui.style, {title: "Singing or speaking style (SPOKEN / FLAT for speech)"}, {do: "se_patch_field", track: ti, pad: pad_idx, path: ["ops", op_idx, "style"], label: "SING STYLE", num: true})
         ]),
         lyr_inp,
         ui_txt("span", "sig-meta", str(vox_ui.note_count) + " notes synced across track")

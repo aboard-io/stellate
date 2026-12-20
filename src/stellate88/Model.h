@@ -526,6 +526,7 @@ struct Seg {
     float fp1 = 0, bp1 = 0, ap1 = 0;      // the fricative's parallel resonances: Hz, bandwidth, amplitude
     float fp2 = 0, bp2 = 0, ap2 = 0;
     float nasal = 0;                      // 0..1: the nasal pole and zero apart (a murmur)
+    float nzf = 0, nzb = 140;             // place-specific nasal antiformant (Hz, bw; 0 = default)
     // TUBE's (spec 21.3): the vowel in Story's modes (from F1 and F2, or the next vowel's for a consonant), the
     // constriction (where, 0 glottis .. 1 lips; its area, cm2; its weight 0..1) and a second (R, L, W), the lips rounded
     // (0..1), the velum's opening (cm2), the glottis held apart (cm2: the voiceless sounds)

@@ -14,68 +14,21 @@ use "ui-viz"
 use "ui-patchbay"
 use "ui-hub"
 use "ui-workbench"
+use "ui-score"
+use "ui-learn"
 
-# ---- TOP BAR (shared across Arrange, Sound, and Mix tabs)
+# ---- TOP BAR (quiet primary row + slim room-specific context rail)
 def render_topbar(song_d, st, ctx)
   let playing = ctx.playing == true
   let has_secs = len(song_d.sections) > 0
-  let cur_tab = "arrange"
-  if st.tab != none and st.tab != ""
-    cur_tab = st.tab
-  end
+  let cur_tab = st.tab != none and st.tab != "" ? st.tab : "score"
+  let is_arr_room = cur_tab == "arrange" or cur_tab == "lanes" or cur_tab == "ops"
+  let active_room = is_arr_room ? "arrange" : cur_tab
 
-  let play_cls = "btn primary play-btn"
-  let play_txt = "Play"
-  if playing
-    play_cls = "btn playing play-btn"
-    play_txt = "Stop"
-  end
+  let play_cls = playing ? "btn playing play-btn" : "btn primary play-btn"
+  let play_txt = playing ? "Stop" : "Play"
+  let transport = ds_action(playing ? "stop" : "play", play_cls, play_txt, {title: "Play or stop (Space)"}, {do: "toggle_play"})
 
-  # Check whether all rows currently share one mode (top ARR/SND/MIX only switches rows)
-  let all_same = true
-  let first_m = cur_tab
-  if len(song_d.tracks) > 0
-    for tr_m in song_d.tracks as mi
-      let rm = cur_tab
-      if st.row_views != none and has(st.row_views, str(mi))
-        rm = st.row_views[str(mi)]
-      end
-      if mi == 0
-        first_m = rm
-      else
-        if rm != first_m
-          all_same = false
-        end
-      end
-    end
-  end
-
-  if not all_same
-    first_m = ""
-  end
-  let nav_tabs = ds_views(first_m, none, "all tracks")
-  let transport = ds_action("play", play_cls, play_txt, {title: "Play or stop"}, {do: "toggle_play"})
-  if playing
-    transport.icon = "stop"
-  end
-
-  let loop_pill = none
-  if st.loop != none
-    let l_lbl = "LOOP"
-    if st.loop.label != none and st.loop.label != ""
-      l_lbl = "LOOP: " + str(st.loop.label)
-    end
-    loop_pill = ui_btn_a("btn sm loop-pill", "🔁 " + l_lbl + " ×", {
-      title: "Click to stop looping (Esc)"
-    }, {do: "clear_loop"})
-  end
-
-  let cmp_cls = "btn sm compact-all-btn"
-  let cmp_lbl = "Compact"
-  if st.compact_all == true
-    cmp_cls = "btn sm compact-all-btn active"
-    cmp_lbl = "Expand"
-  end
   let tempo = ui_infoslider("Tempo", 20, 300, 1, round(song_d.bpm), str(song_d.bpm), {do: "set_tempo"}, {cls: "ds-tempo", unit: " BPM", def: 120})
   let clock = ui_el("div", "ds-clock", [
     ui_el("div", "ds-counter", [
@@ -87,114 +40,129 @@ def render_topbar(song_d, st, ctx)
     ds_action("rewind", "btn", "", {title: "Return to start", "aria-label": "Return to start"}, {do: "locate_bar", bar: 0}),
     transport, clock
   ])
-  let row1_kids = [ui_txt("strong", "ds-wordmark", "STELLATE"), deck, nav_tabs]
-  let compact = ds_action("compact", cmp_cls, cmp_lbl, {title: "Toggle minimal compact view across all instrument rows"}, {do: "toggle_compact_all"})
-  let tools = [compact]
-  if loop_pill != none
-    push(row1_kids, loop_pill)
-  end
-  push(row1_kids, ds_action("steps", "btn accent-outline", "Step by Step", {
-    title: "Compose a song step-by-step in any of Stellate's 516 genres"
-  }, {do: "open_guide"}))
-  push(row1_kids, ds_action("edit", "btn pro-outline", "Pro Composer", {
-    title: "Compose motifs note by note and develop them into a full song with SPL transforms"
-  }, {do: "open_pro"}))
-  push(tools, ds_action("plus", "btn", "Insert Scene", {
-    title: "Insert a new 4-bar scene after the selected scene"
-  }, {do: "add_scene"}))
-  push(tools, ds_action("copy", "btn", "Duplicate", {
-    title: "Duplicate the selected scene",
-    disabled: not has_secs
-  }, {do: "dup_scene", sec: st.selected_sec}))
-  push(tools, ds_action("trash", "btn danger", "Erase Scene", {
-    title: "Erase the selected scene (Delete / Backspace)",
-    disabled: not has_secs
-  }, {do: "remove_scene", sec: st.selected_sec}))
 
-  # Full Key & Scale group
+  let room_items = [
+    {v: "score", label: "SCORE", cls: "nav-tab-btn room-score", tip: "Engraved Score & Piano Roll (1)", act: {do: "set_tab", tab: "score"}},
+    {v: "arrange", label: "ARRANGE", cls: "nav-tab-btn room-arrange", tip: "Scenes, Chords & Timeline (2)", act: {do: "set_tab", tab: "arrange"}},
+    {v: "sound", label: "SOUND", cls: "nav-tab-btn room-sound", tip: "Neural9, Models & Sampler (3)", act: {do: "set_tab", tab: "sound"}},
+    {v: "mix", label: "MIX", cls: "nav-tab-btn room-mix", tip: "Console Desk & DSP-88 (4)", act: {do: "set_tab", tab: "mix"}},
+    {v: "learn", label: "LEARN", cls: "nav-tab-btn room-learn", tip: "Lessons, Ear Training & Labs (5)", act: {do: "set_tab", tab: "learn"}},
+    {v: "repl", label: "REPL", cls: "nav-tab-btn room-repl", tip: "Compositional Console & Browser (6)", act: {do: "set_tab", tab: "repl"}}
+  ]
+  let room_nav = ds_seg(room_items, active_room, "nav-tabs ds-views room-switcher")
+  room_nav.a = {role: "group", "aria-label": "Workstation rooms"}
+
+  let row1_kids = [ui_txt("strong", "ds-wordmark", "STELLATE 88"), deck, room_nav]
+  if st.loop != none
+    let l_lbl = st.loop.label != none and st.loop.label != "" ? ("LOOP: " + str(st.loop.label)) : "LOOP"
+    push(row1_kids, ui_btn_a("btn sm loop-pill", l_lbl + " ×", {title: "Click to stop looping (Esc)"}, {do: "clear_loop"}))
+  end
+  push(row1_kids, ui_el("div", "topbar-spacer", []))
+  push(row1_kids, ui_btn_a("btn sm accent-outline", "Compose", {title: "Step-by-Step 516-Genre Composer"}, {do: "open_guide"}))
+  push(row1_kids, ui_btn_a("btn sm pro-outline", "Pro", {title: "Pro Note-by-Note Motif Composer"}, {do: "open_pro"}))
+  push(row1_kids, ui_btn_a("btn sm energy-open", "Energy", {title: "Draw an energy curve across scenes"}, {do: "energy_open"}))
+  push(row1_kids, ui_btn_a("btn sm hub-open-btn", "Library", {title: "Songs, Custom FX, 90s Samples, Aging, Studios & Guide"}, {do: "open_hub", tab: "songs"}))
+  push(row1_kids, ui_btn_a("btn sm perf-open-btn", "Perform", {title: "Looper, DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
+  let undo_btn = ui_btn_a("btn sm icon-only", "↶", {title: "Undo (Cmd/Ctrl+Z)", "aria-label": "Undo", disabled: ctx.can_undo != true}, {do: "undo"})
+  let redo_btn = ui_btn_a("btn sm icon-only", "↷", {title: "Redo (Cmd/Ctrl+Shift+Z)", "aria-label": "Redo", disabled: ctx.can_redo != true}, {do: "redo"})
+  push(row1_kids, undo_btn)
+  push(row1_kids, redo_btn)
+
+  # Key & Scale LCD cluster shared by Score / Arrange / Sound / Mix context rails
   let key_opts = []
   for nm in ctx.key_names as ki
     push(key_opts, {v: ki, label: nm})
   end
-  let cur_key = 0
-  if song_d.key != none
-    cur_key = song_d.key
-  end
-  let cur_scale = "MAJOR"
-  if song_d.scale != none
-    cur_scale = song_d.scale
-  end
+  let cur_key = song_d.key != none ? song_d.key : 0
+  let cur_scale = song_d.scale != none ? song_d.scale : "MAJOR"
   let scale_opts = []
   for sn in ctx.scale_names
     push(scale_opts, {v: sn, label: sn})
   end
-  let key_sel = ui_sel("cof-select topbar-key-sel", key_opts, cur_key, {
-    "aria-label": "Song Key",
-    title: "Song key (moves all chords and notes)"
-  }, {do: "modulate_key"})
-  let fifth_dn = ui_btn_a("btn sm", "−5th", {title: "Modulate down a fifth"}, {do: "frame_move", dir: "DOWN"})
-  let fifth_up = ui_btn_a("btn sm", "+5th", {title: "Modulate up a fifth"}, {do: "frame_move", dir: "UP"})
-  let scale_sel = ui_sel("cof-select topbar-scale-sel", scale_opts, cur_scale, {
-    "aria-label": "Song Scale",
-    title: "Song scale/mode (moves all chords and notes)"
-  }, {do: "modulate_scale"})
-  let notes_pill = ui_el_a("span", "topbar-scale-notes", {
-    title: ctx.key_names[cur_key] + " " + cur_scale + ": " + ctx.scale_notes_str
-  }, [])
+  let key_sel = ui_sel("cof-select topbar-key-sel", key_opts, cur_key, {"aria-label": "Song Key", title: "Song key"}, {do: "modulate_key"})
+  let scale_sel = ui_sel("cof-select topbar-scale-sel", scale_opts, cur_scale, {"aria-label": "Song Scale", title: "Song scale/mode"}, {do: "modulate_scale"})
+  let notes_pill = ui_el_a("span", "topbar-scale-notes", {title: ctx.key_names[cur_key] + " " + cur_scale + ": " + ctx.scale_notes_str}, [])
   notes_pill.txt = ctx.scale_notes_str
-
   let key_group = ds_cluster("topbar-key-group", [
-    ui_txt("span", "topbar-lbl", "Key"),
+    ui_txt("span", "topbar-lbl", "KEY"),
     key_sel,
-    fifth_dn,
-    fifth_up,
-    ui_txt("span", "topbar-lbl", "Scale"),
+    ui_btn_a("btn sm", "−5", {title: "Modulate down a fifth"}, {do: "frame_move", dir: "DOWN"}),
+    ui_btn_a("btn sm", "+5", {title: "Modulate up a fifth"}, {do: "frame_move", dir: "UP"}),
     scale_sel,
     notes_pill
   ])
 
-  let undo_btn = ds_action("undo", "btn sm", "Undo", {disabled: ctx.can_undo != true}, {do: "undo"})
-  let redo_btn = ds_action("redo", "btn sm", "Redo", {disabled: ctx.can_redo != true}, {do: "redo"})
+  # Room-specific slim context rail (Row 2)
+  if cur_tab == "learn" or cur_tab == "repl"
+    return ui_el("header", "topbar ds-toolbar compact-top", [ui_el("div", "ds-console", row1_kids)])
+  end
 
-  let viz_cls = "btn sm viz-toggle-btn"
-  if st.viz_open == true
-    viz_cls = "btn sm viz-toggle-btn active"
-  end
-  push(tools, key_group)
-  push(row1_kids, ds_action("learn", "btn learn-open", "Learn", {title: "Lessons and courses"}, {do: "learn_open"}))
-  push(row1_kids, ds_action("energy", "btn energy-open", "Energy", {title: "Draw an energy curve across scenes"}, {do: "energy_open"}))
-  push(row1_kids, ui_el("div", "topbar-spacer", []))
-  push(tools, ds_action("video", viz_cls, "Video", {title: "Expand/collapse multi-layer Video Track Editor (VSE-88, shapes, 3D, photos, fades & wipes)"}, {do: "toggle_viz"}))
-  push(tools, ui_btn_a("btn video-full", "⛶", {title: "Full screen video", "aria-label": "Full screen video"}, {do: "video_full"}))
-  push(row1_kids, ds_action("library", "btn sm hub-open-btn", "Library", {title: "Open unified Library & Studio Hub: Songs, Custom FX, Samples, Aging, Studios, Genre Lab & Guide"}, {do: "open_hub", tab: "songs"}))
-  push(row1_kids, ds_action("perform", "btn sm perf-open-btn", "Perform", {title: "Open Performance Suite: 4-Track Live Looper, Dual-Deck DJ Mixer & MIDI Key Zones"}, {do: "open_perform", tab: "looper"}))
-  push(row1_kids, ds_action("tools", "btn sm wb-open-btn", "Workbench", {title: "Open Studio Workbench: SPL REPL, System Browser, Macros, Paint/DVE, Driver/Racks & Play Labs"}, {do: "open_workbench", tab: "repl"}))
-  push(tools, ui_el("div", "topbar-spacer", []))
-  push(tools, undo_btn)
-  push(tools, redo_btn)
-  if cur_tab == "mix" and st.look != "pixel"
-    let label = "Track rows"
-    if st.mix_rows == true
-      label = "Console"
+  if cur_tab == "score"
+    let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+    let pat_opts = []
+    if ti < len(song_d.tracks) and song_d.tracks[ti].patterns != none
+      for pt in song_d.tracks[ti].patterns as pi
+        push(pat_opts, {v: pi, label: pt.name != none and pt.name != "" ? pt.name : ("Pat " + str(pi + 1))})
+      end
     end
-    push(row1_kids, ui_btn_a("btn sm", label, {title: "Switch mixer layout"}, {do:"mix_layout"}))
-    if st.mix_rows != true
-      push(row1_kids, undo_btn)
-      push(row1_kids, redo_btn)
-      return ui_el("header", "topbar ds-toolbar n9-top", [ui_el("div", "ds-console", row1_kids)])
-    end
+    let cur_pat = st.score_pat != none ? st.score_pat : 0
+    let mode_items = [
+      {v: "split", label: "Split", act: {do: "score_set_mode", mode: "split"}},
+      {v: "staff", label: "Staff", act: {do: "score_set_mode", mode: "staff"}},
+      {v: "roll", label: "Roll", act: {do: "score_set_mode", mode: "roll"}}
+    ]
+    let clef_opts = [{v: "auto", label: "Auto Clef"}, {v: "treble", label: "Treble"}, {v: "bass", label: "Bass"}]
+    let score_tools = [
+      key_group,
+      ui_el("div", "topbar-spacer", []),
+      len(pat_opts) > 0 ? ui_sel("cof-select score-pat-sel", pat_opts, cur_pat, {"aria-label": "Pattern"}, {do: "score_select_pat"}) : none,
+      ds_seg(mode_items, st.score_mode ?? "split", "score-mode-seg"),
+      ui_sel("cof-select score-clef-sel", clef_opts, st.score_clef ?? "auto", {"aria-label": "Clef"}, {do: "score_set_clef"})
+    ]
+    return ui_el("header", "topbar ds-toolbar", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", score_tools)])
   end
+
   if cur_tab == "sound"
-    let switch_label = "Track rows"
-    if st.sound_rows == true
-      switch_label = "Neural9"
-    end
-    push(row1_kids, ui_btn_a("btn sm", switch_label, {title: "Switch sound layout"}, {do: "sound_layout"}))
-    push(row1_kids, undo_btn)
-    push(row1_kids, redo_btn)
-    return ui_el("header", "topbar ds-toolbar n9-top", [ui_el("div", "ds-console", row1_kids)])
+    let switch_label = st.sound_rows == true ? "Neural9 Panel" : "Track Rows"
+    let tools_snd = [
+      key_group,
+      ui_el("div", "topbar-spacer", []),
+      ui_btn_a("btn sm", switch_label, {title: "Switch sound layout"}, {do: "sound_layout"})
+    ]
+    return ui_el("header", "topbar ds-toolbar n9-top", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", tools_snd)])
   end
-  return ui_el("header", "topbar ds-toolbar", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", tools)])
+
+  if cur_tab == "mix"
+    let switch_label = st.mix_rows == true ? "Console Desk" : "Track Rows"
+    let tools_mix = [
+      key_group,
+      ui_el("div", "topbar-spacer", []),
+      ui_btn_a("btn sm", switch_label, {title: "Switch mixer layout"}, {do: "mix_layout"})
+    ]
+    return ui_el("header", "topbar ds-toolbar", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", tools_mix)])
+  end
+
+  # Arrange / Lanes / Ops context rail
+  let sub_items = [
+    {v: "arrange", label: "ARR", act: {do: "set_tab", tab: "arrange"}},
+    {v: "lanes", label: "LNE", act: {do: "set_tab", tab: "lanes"}},
+    {v: "ops", label: "OPS", act: {do: "set_tab", tab: "ops"}}
+  ]
+  let viz_cls = st.viz_open == true ? "btn sm viz-toggle-btn active" : "btn sm viz-toggle-btn"
+  let cmp_cls = st.compact_all == true ? "btn sm compact-all-btn active" : "btn sm compact-all-btn"
+  let cmp_lbl = st.compact_all == true ? "Expand" : "Compact"
+  let arr_tools = [
+    ds_seg(sub_items, cur_tab, "arr-sub-seg"),
+    ui_btn_a(cmp_cls, cmp_lbl, {title: "Toggle compact rows"}, {do: "toggle_compact_all"}),
+    ui_btn_a("btn sm", "+ Scene", {title: "Insert 4-bar scene"}, {do: "add_scene"}),
+    ui_btn_a("btn sm", "Dup", {title: "Duplicate selected scene", disabled: not has_secs}, {do: "dup_scene", sec: st.selected_sec}),
+    ui_btn_a("btn sm danger", "Erase", {title: "Erase selected scene", disabled: not has_secs}, {do: "remove_scene", sec: st.selected_sec}),
+    key_group,
+    ui_el("div", "topbar-spacer", []),
+    ui_btn_a(viz_cls, "Video", {title: "Toggle Video Track Editor"}, {do: "toggle_viz"}),
+    ui_btn_a("btn sm video-full", "⛶", {title: "Full screen video", "aria-label": "Full screen video"}, {do: "video_full"})
+  ]
+  return ui_el("header", "topbar ds-toolbar", [ui_el("div", "ds-console", row1_kids), ui_el("div", "ds-edit-strip", arr_tools)])
 end
 
 # Home SPL Inspector modal: browse and live-reload any of the SPL libraries generating this page
@@ -592,8 +560,8 @@ def render_bottom_bar(song_d, st, ctx)
     render_cpu_strip(song_d, st, ctx),
     scope_btn,
     vol_group,
-    ui_btn_a(look_cls, look_lbl, {title: "Switch between Studio Hardware look and 1989 Pixel Workstation look"}, {do: "toggle_look"}),
-    ui_btn_a("btn sm spl-home-btn", "REPL", {title: "Open interactive SPL Console & System Browser"}, {do: "open_workbench", tab: "repl"})
+    ui_btn_a(look_cls, look_lbl, {title: "Switch between 1989 Pixel Workstation look and Studio Daylight look"}, {do: "toggle_look"}),
+    ui_btn_a(st.quick_repl == true ? "btn sm spl-home-btn active" : "btn sm spl-home-btn", "› CMD", {title: "Toggle Quick Command Bar (Ctrl+/ or `)"}, {do: "toggle_quick_repl"})
   ])
 
   return ui_el_a("footer", "screen-bottom", {id: "screen-bottom", role: "contentinfo"}, [left, right])
@@ -699,10 +667,42 @@ def render_bottom_keyboard(song_d, st, ctx)
   return ui_el_a("section", "bottom-kbd", {id: "bottom-kbd", "aria-label": "Shared Keyboard"}, [left, keys_area])
 end
 
+# Slim toggleable Quick Command Bar docked above the bottom keyboard/floor
+def render_quick_repl_bar(st, ctx)
+  if st.quick_repl != true
+    return none
+  end
+  let p_txt = ctx.repl_prompt ?? "STELLATE ›"
+  let last_txt = ctx.repl_last ?? ""
+  return ui_el_a("div", "quick-repl-wrap", {id: "quick-repl-wrap"}, [
+    ui_el_a("div", "repl-assist quick", {id: "quick-repl-assist", "aria-live": "polite"}, []),
+    ui_el_a("div", "quick-repl-bar", {id: "quick-repl-bar"}, [
+      ds_badge(p_txt, "cyan"),
+      {
+        t: "input",
+        c: "quick-repl-inp",
+        a: {type: "text", id: "quick-repl-inp", placeholder: "= c4 e g c5 | b4 g f d   ·   bpm 128   ·   chord C Am F G   ·   Tab completes", "aria-label": "Quick compositional command bar", spellcheck: "false", autocomplete: "off"},
+        v: st.quick_repl_inp ?? "",
+        on: {input: {do: "quick_repl_input"}, keydown: {do: "quick_repl_keydown"}, focus: {do: "quick_repl_focus"}}
+      },
+      last_txt != "" ? ui_txt("span", "quick-repl-last", last_txt) : none,
+      ui_btn_a("btn xs primary", "Run ↵", {}, {do: "quick_repl_run"}),
+      ui_btn_a("btn xs", "Full", {title: "Open full REPL room"}, {do: "set_tab", tab: "repl"}),
+      ui_btn_a("btn xs", "×", {title: "Hide Quick Command Bar (Esc)"}, {do: "toggle_quick_repl"})
+    ])
+  ])
+end
+
 # root entry point called by the thin SPL-UI host renderer (ui/spl-ui.js)
 def render_home(song_d, st, ctx)
   let main_view = none
-  if st.tab == "sound" and st.sound_rows != true and len(song_d.tracks) > 0
+  if st.tab == "score"
+    main_view = render_score_room(song_d, st, ctx)
+  elif st.tab == "learn"
+    main_view = render_learn_room(song_d, st, ctx)
+  elif st.tab == "repl"
+    main_view = render_repl_room(song_d, st, ctx)
+  elif st.tab == "sound" and st.sound_rows != true and len(song_d.tracks) > 0
     main_view = ui_el("main", "n9-editor", [
       ui_el("nav", "n9-tracks", []),
       ui_el("div", "n9-toolbar", []),
@@ -715,24 +715,24 @@ def render_home(song_d, st, ctx)
         ui_el("section", "n9-motion", [])
       ])
     ])
+  elif st.tab == "mix" and st.mix_rows != true and len(song_d.tracks) > 0
+    main_view = render_console(song_d, st, ctx)
+  elif ctx.phone == true and st.tab == "arrange" and st.phone_timeline != true and len(song_d.sections)>0 and st.viz_open != true
+    main_view = render_pocket(song_d,st)
   else
-    if st.tab == "mix" and st.look != "pixel" and st.mix_rows != true and len(song_d.tracks) > 0
-      main_view = render_console(song_d, st, ctx)
-    else
-      if ctx.phone == true and st.tab == "arrange" and st.phone_timeline != true and len(song_d.sections)>0 and st.viz_open != true
-        main_view = render_pocket(song_d,st)
-      else
-        main_view = render_arrange(song_d, st, ctx)
-      end
-    end
+    main_view = render_arrange(song_d, st, ctx)
   end
   main_view.infoSlider = ui_infoslider("", 0, 127, 1, 0, "", none, {col: "var(--ink)"})
-  let kbd = render_bottom_keyboard(song_d, st, ctx)
+  let qbar = render_quick_repl_bar(st, ctx)
+  let kbd = (st.tab == "learn" or st.tab == "repl" or st.tab == "mix") ? none : render_bottom_keyboard(song_d, st, ctx)
 
   let kids = [
     render_topbar(song_d, st, ctx)
   ]
   push(kids, main_view)
+  if qbar != none
+    push(kids, qbar)
+  end
   if kbd != none
     push(kids, kbd)
   end

@@ -60,3 +60,20 @@ the original three training movements and a 1.6 weight on the Philharmonia
 median harmonic profile per key. BWV 1009 error fell from 4.96 to 4.55 dB,
 with higher errors of 4.87, 4.93 and 4.77 dB on the training movements.
 The compiled comparison in fit_cello.py measures the current engine.
+
+## Wound-string loop damping and local solo cello check
+
+A second phase-compensated lowpass pole (`lp2`, `pole2 = 0.24 * warmth`) inside
+the cello bridge reflection models thick lower-course winding loss and finite
+bow-ribbon corner rounding. Body mode 4 (`1376.676 Hz`) gain was lowered from
+`2.051` to `1.15`, passive bridge-load coupling rose from `0.012` to `0.018`,
+initial bow-catch scrape noise (`bite`) was softened from `6×` to `2.2×`, and
+`hillCut`/`rollRate` became course-weighted. High-register delay rounding
+brought MIDI 64–76 tuning from `+4.6c` worst error to `±2.6c`.
+
+Measured with `tools/model_lab/cello_sample_eval.py` against 81 local solo
+cello WAVs (25 keys):
+
+- Low register (`MIDI 36–52`) `1.3–1.8 kHz` energy share: `-23.90 dB` → `-25.57 dB` (real `-24.95 dB`)
+- Attack RMS ratio (`0–62.5 ms / 145–208 ms`): low `0.346` → `0.370` (real `0.423`); all `0.398` → `0.439` (real `0.491`)
+- MIDI 64–76 max pitch error: `4.6c` → `2.6c`

@@ -20,16 +20,16 @@ struct Body {
     float level = 1.6f;
 };
 constexpr Body bodies[] = {
-    // Philharmonia sustained arco fits. See tools/model_lab/fit_bowed.py.
+    // Philharmonia + solo strings calibration. See tools/model_lab/acoustic_calibration.md.
     {55,{286.47,481.63,592.87,2776.21},.002f,
-     {.017982,.010468,.003544,.00012},{.7592f,4.098f,2.0745f,1.0799f},1.966f},
+     {.017982,.010468,.003544,.00018},{.38f,2.75f,1.65f,2.95f},1.85f},
     {48,{263.76,347.01,426.29,2808.93},.004f,
-     {.014982,.015089,.01018,.00012},{5.f,2.7539f,3.149f,1.041f},1.1732f},
-    // Cello refined on Bach suite spectra. See tools/model_lab/fit_cello.py.
+     {.014982,.015089,.01018,.00018},{2.2f,2.15f,2.55f,2.25f},1.18f},
+    // Cello refined on Bach suite spectra and solo cello references. See tools/model_lab/fit_cello.py.
     {36,{75,191.854,470,1376.676},.006f,
-     {.009497,.008,.00123,.0001},{.6318f,2.7958f,3.2723f,2.051f},.91f},
-    {28,{79,105.67,295,608.08},.009f,
-     {.00282,.005575,.002072,.000193},{5.f,5.f,3.6967f,.2558f},1.0145f}
+     {.009497,.008,.00123,.0001},{.6318f,2.7958f,3.2723f,1.25f},.94f},
+    {28,{79,105.67,295,608.08},.011f,
+     {.00282,.005575,.002072,.000193},{5.f,4.6f,3.2f,.14f},1.05f}
 };
 #include "CelloRadiation.inc"
 // Radiation measured relative to the uncorrected body, sampled around
@@ -67,7 +67,7 @@ struct String {
     float speed, contact, target, smoothing, pressure, force;
     double neck, bridge; // the two parts' delays, in samples
     int w;
-    float vel, envT, envS, slope, pole, gain, lp, dcX, dcY;
+    float vel, envT, envS, slope, pole, pole2, gain, lp, lp2, dcX, dcY;
 };
 constexpr int HALF = memLen / 2;
 
@@ -98,7 +98,11 @@ void set(Mem m, const Ctl& c) {
         s.roughness=.013f*c.handling;
         s.gain = .998f - body.loss*(1-.18f*course) - .08f*c.damping;
         s.pole = .52f + .045f*float(c.wave-9) - .035f*course;
+        s.pole2 = s.cello ? (.24f * s.warmth) : (c.wave == 12 ? .42f : 0.f);
         base += 1 - s.pole/(1-s.pole);
+        if (s.pole2 > 0.f) base -= s.pole2 / (1.f - s.pole2);
+        // Subtle high-register delay rounding keeps upper cello keys within +-2.6 cents.
+        if (s.cello && c.note > 64) base += .018 * (c.note - 64);
         s.neck = base;
         s.envT = c.held ? 1.f : 0.f;
         return;
@@ -129,9 +133,9 @@ void start(Mem m, const Ctl& c) {
             s.radiators[j].set(c.hz*(j+1),c.hz*(.075+.004*j),c.sr,gain);
         }
         s.plate.tune(310,c.sr,.0021);
-        s.bridgeHill.tune(1650,c.sr,.00033);
-        s.rollRate = float(1-s88m::exp(-6.28318530718*(1460-370*s.warmth)/c.sr));
-        s.grainBand=s.roll=s.wander=s.jitter=0;
+        s.bridgeHill.tune(1580,c.sr,.00036);
+        s.rollRate = float(1-s88m::exp(-6.28318530718*(4400-3100*s.warmth)/c.sr));
+        s.grainBand=s.roll=s.wander=s.jitter=s.lp2=0;
         s.hand = (c.note==36 || c.note==43 || c.note==50 || c.note==57) ? 0 : c.player;
         s.connected=clip(2*c.connection,0,1);
         s.catchRate = float(1/(.003*c.sr));
@@ -186,7 +190,7 @@ float tick(Mem m, float pm) {
         // Between connected notes the bow is already under load. Start
         // nearer the running velocity without a second hard scrape.
         s.bite = 1-.9f*s.connected;
-        const float startSpeed=.35f+.48f*s.connected;
+        const float startSpeed=.38f+.44f*s.connected;
         const float height = startSpeed*s.speed*clip(5*s.force,0,1)/s.contact;
         for (int i=0;i<=int(s.bridge);++i)
             bridge[(s.w-1-i)&(HALF-1)] += height*float(.5-i/s.neck);
@@ -198,14 +202,21 @@ float tick(Mem m, float pm) {
     const float bow = s.envS * s.vel;
     const float br = tap(bridge, s.w - 1, s.bridge);
     s.lp = (1 - s.pole) * br + s.pole * s.lp;       // the bridge: the top of the string lost
+    // Wound C/G strings lose additional high-frequency energy per period and
+    // under the finite bow ribbon width (phase-compensated in set()).
+    float brF = s.lp;
+    if (s.pole2 > 0.f) {
+        s.lp2 = (1.f - s.pole2) * s.lp + s.pole2 * s.lp2;
+        brF = s.lp2;
+    }
     // At a fixed end velocity reverses. At a mobile end part of the
     // reflected wave follows the common bridge instead. Keep this separate
     // from external excitation so that a lifted bow can still resonate.
-    float bridgeRefl = -s.gain * s.lp;
+    float bridgeRefl = -s.gain * brF;
     if(s.orchestral && m.incident){
-        *m.incident=s.lp;
+        *m.incident=brF;
         s.bridgeLoad+=s.bridgeRate*(m.returning-s.bridgeLoad);
-        bridgeRefl+=.012f*s.gain*(s.lp+s.bridgeLoad);
+        bridgeRefl+=(s.cello ? .018f : .012f)*s.gain*(brF+s.bridgeLoad);
     }
     const float nutRefl = -tap(neck, s.w - 1, neckDelay);
     const float d = bow - (bridgeRefl + nutRefl);    // the bow's speed against the string's
@@ -242,26 +253,29 @@ float tick(Mem m, float pm) {
     if (s.orchestral) {
         float drive = dc + .32f*s.bridgeLoad;
         if (s.cello) {
-            // The bridge also carries hair noise during the initial scrape.
-            s.bite -= s.bite*s.smoothing*.095f;
+            // The bridge also carries softened hair noise during the initial catch.
+            s.bite -= s.bite*s.smoothing*.11f;
             s.grainBand += s.rollRate*(s.rosin.bi()-s.grainBand);
-            drive += (s.grainBand-s.hair)*bow*s.pressure*(.12f+19*s.roughness)*(1+6*s.bite);
+            drive += (s.grainBand-s.hair)*bow*s.pressure*(.09f+14*s.roughness)*(1+2.2f*s.bite);
         }
         float out = drive;
         for (int i=0;i<4;++i) out += s.profile->gain[i]*s.body[i].driven(drive);
         if (s.cello) {
             s.wood += s.treble*(out-s.wood);
-            // The plate radiates less efficiently below its main modes.
+            // The plate radiates less efficiently below its main modes, while
+            // thick lower courses tame the 1.3-1.8 kHz bridge glare without
+            // dulling mid/upper singing registers.
             const float plate=s.plate.driven(out);
             const float upper=s.bridgeHill.driven(out);
-            const float radiated=out-.52f*s.wood+.33f*plate-.48f*upper;
+            const float hillCut = .06f + .54f * s.warmth;
+            const float radiated=out-.40f*s.wood+.36f*plate-hillCut*upper;
             s.roll+=s.rollRate*(radiated-s.roll);
             const float change=s.roll-s.older;
             s.older=s.previous;
             s.previous=s.roll;
             float corr=0;
             for(auto& mode:s.radiators)corr+=mode.tick(change);
-            out = .86f*(s.roll+.95f*corr);
+            out = .88f*(s.roll+.92f*corr);
         }
         return s.profile->level*out;
     }

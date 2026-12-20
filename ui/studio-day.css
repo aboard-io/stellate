@@ -340,10 +340,10 @@ body.studio .ds-transport .play-btn .ds-icon{fill:currentColor}
 body.studio .ds-console>.topbar-spacer{min-width:0}
 body.studio .ds-console .hub-open-btn{margin-left:auto}
 body.studio .n9-top .ds-console :is(.hub-open-btn,.perf-open-btn,.wb-open-btn),
-body.studio .n9-top .ds-console>.ds-btn:disabled{font-size:0;gap:0;min-width:31px}
-body.studio .n9-top .ds-console>.ds-btn:has(.ds-icon):nth-last-child(-n+2){font-size:0;gap:0;min-width:31px}
+body.studio .n9-top .ds-console>.ds-btn:disabled{font-size:11px;gap:4px;min-width:auto}
+body.studio .n9-top .ds-console>.ds-btn:has(.ds-icon):nth-last-child(-n+2){font-size:11px;gap:4px;min-width:auto}
 @media(max-width:1300px){
- body.studio .ds-console :is(.hub-open-btn,.perf-open-btn,.wb-open-btn){font-size:0;gap:0;min-width:31px}
+ body.studio .ds-console :is(.hub-open-btn,.perf-open-btn,.wb-open-btn){font-size:11px;gap:4px;min-width:auto}
 }
 @media(max-width:720px){
  body.studio .ds-console .ds-transport{order:-2}
@@ -477,4 +477,37 @@ body.studio .learn-panel.in-lesson[open]{width:100vw;height:100dvh;max-height:10
  body.studio .ds-console>.topbar-spacer{display:none}
  body.studio .ds-toolbar .ds-console>:is(.accent-outline,.pro-outline){font-size:0;gap:0;min-width:34px}
  body.studio .ds-console .nav-tab-btn{min-width:34px;font-size:11px;padding-inline:4px}
+}
+
+/* Top-bar contrast & Score room contrast in Studio daylight mode */
+body.studio .topbar .hub-open-btn,
+body.studio .topbar .perf-open-btn,
+body.studio .topbar .btn.icon-only,
+body.studio .topbar .btn:not(.primary):not(.playing):not(.active) {
+  color: #16242c !important;
+}
+body.studio .score-roll-head,
+body.studio .score-paper-bar,
+body.studio .score-chord-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #e6ecf0;
+  color: #16242c;
+  border-bottom: 1px solid #a2afb9;
+}
+body.studio .sr-step-hd,
+body.studio .sr-corner,
+body.studio .sr-row-lbl {
+  background: #dfe6eb;
+  color: #16242c;
+  font: 600 10px ui-monospace, Menlo, monospace;
+  padding: 2px 4px;
+  border-right: 1px solid #b7c3cc;
+  border-bottom: 1px solid #b7c3cc;
+}
+body.studio .sr-row-lbl.dark {
+  background: #40525e;
+  color: #ffffff;
 }

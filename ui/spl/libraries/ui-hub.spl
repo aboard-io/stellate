@@ -106,7 +106,7 @@ def _hub_fx_tab(song_d, idx, q, st)
   return body
 end
 
-def _hub_samples_tab(song_d, idx, q)
+def _hub_samples_tab(song_d, idx, q, st, ctx)
   let arch_on = song_d.machine != none and song_d.machine.archive == true
   let cats = []
   if idx != none and type(idx.archive_cats) == "list"
@@ -145,6 +145,49 @@ def _hub_samples_tab(song_d, idx, q)
       status_btn
     ])
   ]
+  if ctx.local_samples_enabled == true
+    let cds = ctx.local_sample_cds ?? []
+    let cd_opts = [{v: "", label: "All CDs (" + str(len(cds)) + ")"}]
+    for cd in cds
+      push(cd_opts, {v: cd, label: cd})
+    end
+    let sel_cd = st.local_sample_cd ?? ""
+    let files = ctx.local_sample_files ?? []
+    let file_rows = []
+    for f in files
+      let fname = f.name ?? f.path
+      let fcd = f.cd ?? ""
+      push(file_rows, ds_list_row(
+        fname,
+        fcd,
+        ds_badge("WAV", "cyan"),
+        [
+          ui_btn_a("btn xs", "▶ Hear", {title: "Audition " + fname}, {do: "local_sample_audition", path: f.path, stop: true}),
+          ui_btn_a("btn xs primary", "Load → Track", {title: "Load into active track as Neural9 PCM sample"}, {do: "local_sample_load", path: f.path, name: fname, stop: true})
+        ],
+        false,
+        none
+      ))
+    end
+    let lq = st.local_sample_q ?? ""
+    push(body, ds_module("local-samples-mod", "amber", "90S SAMPLE CDS (LOCAL DRIVE)", {
+      led: true, led_on: true, tag: str(len(cds)) + " CDS", tone: "amber",
+      right: [ui_btn_a("btn xs", "Refresh", {title: "Rescan local sample CDs"}, {do: "local_sample_search"})]
+    }, [
+      ui_el("div", "local-sample-bar", [
+        ui_sel("sig-sel local-cd-sel", cd_opts, sel_cd, {title: "Choose a 90s sample CD"}, {do: "local_sample_cd"}),
+        {
+          t: "input",
+          c: "ds-search local-sample-q",
+          a: {type: "search", placeholder: "Search cello, snare, rhodes, break…", "aria-label": "Search local 90s samples", spellcheck: "false"},
+          v: lq,
+          on: {input: {do: "local_sample_q_input"}, keydown: {do: "local_sample_q_key"}}
+        },
+        ui_btn_a("btn xs primary", "Search", {}, {do: "local_sample_search"})
+      ]),
+      len(file_rows) > 0 ? ui_el("div", "local-sample-list ds-oled", file_rows) : ds_empty("No matching WAV/AIFF files", "Pick a CD above or search for an instrument name.", none)
+    ]))
+  end
   if len(cards) == 0
     push(body, ds_empty("No matching sample groups", "Search SPOKEN, DANCE, COUNT, or ANNOUNCER.", none))
   else
@@ -420,7 +463,7 @@ def render_hub_modal(song_d, st, ctx)
   elif cur_tab == "fx"
     body_kids = _hub_fx_tab(song_d, idx, q, st)
   elif cur_tab == "samples"
-    body_kids = _hub_samples_tab(song_d, idx, q)
+    body_kids = _hub_samples_tab(song_d, idx, q, st, ctx)
   elif cur_tab == "aging"
     body_kids = _hub_aging_tab(song_d, idx, q, st)
   elif cur_tab == "studios"

@@ -33,6 +33,8 @@ const LIB_NAMES = [
   'ui-patchbay',
   'ui-hub',
   'ui-workbench',
+  'ui-score',
+  'ui-learn',
   'ui-arrange',
   'ui-sound',
   'ui-mix',

@@ -720,3 +720,105 @@ G is misheard 59 to 69 % (as D, or lost), F as S 48 % (its noise centred at 5.5 
 30 to 40 %, EY dropped. The soprano is far behind (57 % and 71 %): its harmonics are too sparse for the formants to
 read. The next step wants per-place CV transitions (F2 loci and their timing, as Sussman's locus equations give them),
 G's burst, F's noise shaped lower, and for high voices the formants read from the harmonics they have.
+
+## 8. Pass six: speech modeling, classic speech synth & UI routing
+
+### 8.1 Two root causes
+
+1. **UI and preset routing.** Choir presets (`CHOIR 1..4`, `VOX LEAD`, `SOPRANO`) used `SE_SUNG` (`engine: 5`), while
+   `ROBOT CHOIR`, `ROBOT VOX`, `WHISPER`, and Neural9's `Voice` action (`vox_enable_track`) defaulted to `SE_CUBE`
+   (`engine: 3`), which ignored `spoken` mode and kept singing 5-vowel wavetable grains (`78.9 %` test / `81.8 %`
+   held-out WER). Neural9's `LYRICS` module had no engine selector, and `vox_audition_phrase` always sang a C4–A4
+   ascending scale split by words instead of syllables.
+2. **Phonetic/acoustic modeling.** Fixed static stop loci with midpoint truncation (`bin = (a + v) / 2`), hardcoded
+   `2300 Hz` velar bursts misclassified by an `fp` heuristic, a single `270 / 450 Hz` nasal pole/zero for all three
+   nasals (`M`, `N`, `NG`), `F/V` placed at `7500 Hz` (above `S`), unfiltered `air()` tract bypass inside `KLATT`,
+   double-glided diphthongs, and aggressive soprano F1 jaw-tracking + narrow-bandwidth sampling at sparse high-`f0`
+   harmonics.
+
+### 8.2 What changed
+
+- **Place-specific nasal antiformants (`Model.h`, `Speech.h`, `Phonemes.cpp`, `Sung.h`, `Speech.cpp`):** `M`
+  (`1000 Hz`), `N` (`1700 Hz`), `NG` (`2800 Hz`). In `Sung.h`, the localized notch (`+res(nzf, nzb) - res(nzf, 3.5*nzb)`)
+  sits on top of Klatt's mild `270/450` murmur tilt so `N`/`NG` keep their level without `-40 dB` rolloff. In `KLATT`,
+  `nzero` is bounded at `<= 1100 Hz` and wet-blended smoothly by `F.nasal`.
+- **Sussman (1991) locus equations & boundary-start CV/VC transitions (`Phonemes.cpp`, `Speech.cpp`):** vowel-contextual
+  `F2`/`F3` onset targets for bilabials (`P/B/M`: `0.75 * v.f2 + 100`), alveolars (`T/D/N`: `0.38 * v.f2 + 1120`),
+  bifurcated velars (`K/G/NG`: front palatalized pinch vs mid-low back locus `0.68 * v.f2 + 650`), labiodentals (`F/V`),
+  and dentals (`TH/DH`). Spoken vowel transitions start at `inMix = 0.28` (stops) / `0.35` (nasals, fricatives) and exit
+  at `outMix = 0.68` / `0.60`.
+- **Contextual velar bursts (`Speech.h`, `Speech.cpp`, `Sung.h`):** `Singer` passes exact `burstPlace` (`0/1/2`) and
+  `burstHz` to `SungVoice::setVelarBurst()` (`0.35 oct` compact peak) instead of inferring place from `fp1`. Spoken
+  burst decay lengthened from `0.6` to `0.9` of burst duration; `s.click` softened from `0.6` to `0.12` when spoken/buzz.
+- **Fricatives & liquids (`Phonemes.cpp`, `Speech.cpp`):** `F/V` moved down to diffuse `4200 / 2000 Hz` (`bw 3000 / 1500`),
+  `TH/DH` to `4500 / 2500 Hz`, `SPK_FRIC_F = 0.95`, `SPK_FRIC_SH = 1.75`. `R` (`F3 = 1320 Hz, bw 85`) and `L`
+  (`F3 = 3050 Hz, bw 180`) separated cleanly with `48 ms` spoken liquid transitions.
+- **Diphthongs (`Phonemes.cpp`, `Speech.cpp`):** `AY`/`EY` hold clear nuclei before gliding gently during the final
+  `38 %` (`dg = 0.45`), avoiding double-gliding with `shape()`.
+- **High-pitch readability (`Speech.cpp`, `Sung.h`):** singer F1 jaw-tracking gated out of `spoken` mode (gentle `25 %`
+  lift only above `1.35 * F1`), harmonic-adaptive bandwidth floor (`hypot(bw, max(0, (fc - 180) * 0.28))`), smooth
+  peak-preserving envelope sampling across `200..360 Hz` (fixing the `220 Hz` alto flicker), and subtle tract-filtered
+  aspiration floor above `240 Hz`.
+- **Clean `KLATT` speech synth & `SE_CUBE` spoken routing (`Speech.cpp`):** `spoken || buzz` removes unfiltered `air()`
+  tract bypass, uses clean lip-radiation differentiation (`0.75` spoken, `0.95` buzz/ROBOT), and routes `SE_CUBE` in
+  `FLAT`/`SPOKEN` mode to `SE_KLATT` (`buzz`) or `SE_SUNG`. Added Hombert (1978) consonant-intrinsic F0 perturbation
+  (`+0.7 st` voiceless, `-0.4 st` voiced).
+- **UI & presets (`ui/spl-ui.js`, `ui/spl/libraries/ui-voice.spl`, `ui/spl/presets/patches/vox.spl`, `lead.spl`):**
+  `vox_enable_track` defaults to `SE_SUNG` (`engine: 5`); Neural9 `LYRICS` now exposes the engine selector;
+  `vox_audition_phrase` splits by syllables and speaks at natural pitch/timing in `FLAT`/`SPOKEN`/`ROBOT`; `ROBOT CHOIR`,
+  `ROBOT VOX`, and `WHISPER` moved off `SE_CUBE`; added `SPEECH NARRATOR`, `SPEECH ALTO`, `SPEECH SYNTH 88`, and
+  `SPEECH ROBOT`.
+
+### 8.3 Results (`tools/model_lab/speech_bench.py`, offline `faster-whisper` `small`)
+
+Two new 20-sentence phonetically balanced sets (`tools/model_lab/test_sentences.txt`, `heldout_sentences.txt`, denser
+in `G`, `F`, `M/N/NG`, `R/L`, and diphthongs than pass five's set), `BPM=110`, exact apples-to-apples before/after:
+
+| Configuration | Test baseline -> final | Test delta | Held-out baseline -> final | Held-out delta |
+|---|---|---|---|---|
+| `SUNG SPOKEN 4v` | 49.7 % -> **37.4 %** | -12.3 pts | 50.0 % -> **33.6 %** | -16.4 pts |
+| — bass (A2) | 40.8 % -> **27.9 %** | -12.9 pts | 47.3 % -> **33.6 %** | -13.7 pts |
+| — tenor (D3) | 42.2 % -> **32.7 %** | -9.5 pts | 43.2 % -> **28.8 %** | -14.4 pts |
+| — alto (A3) | 44.9 % -> **40.1 %** | -4.8 pts | 41.8 % -> **24.7 %** | -17.1 pts |
+| — soprano (A4) | 70.7 % -> **49.0 %** | -21.7 pts | 67.8 % -> **47.3 %** | -20.5 pts |
+| `SUNG FLAT 2v` | 43.5 % -> **30.3 %** | -13.2 pts | 44.5 % -> **25.7 %** | -18.8 pts |
+| `KLATT SPOKEN 2v` | 51.0 % -> **35.0 %** | -16.0 pts | 43.8 % -> **29.5 %** | -14.3 pts |
+| `KLATT ROBOT FLAT 2v` | 55.4 % -> **37.8 %** | -17.6 pts | 46.2 % -> **33.2 %** | -13.0 pts |
+| `CUBE SPOKEN 2v` | 78.9 % -> **34.0 %** | -44.9 pts | 81.8 % -> **28.4 %** | -53.4 pts |
+
+Acoustic probe: `fa` fricative centroid fell from **7491 Hz** (above `sa` 6217 Hz) to **5383 Hz** (`SUNG`) and
+**4751 Hz** (`KLATT`), cleanly below `sa` (`6511–6559 Hz`) and above `sha` (`3633–3978 Hz`). Held-out `SUNG FLAT 2v`
+phoneme errors dropped sharply across the board (`B` 23->3 %, `D` 59->25 %, `R` 42->19 %, `L` 50->20 %, `NG` 69->38 %,
+`G` 73->41 %, `K` 53->26 %, `F` 45->30 %, `M` 37->29 %, `N` 46->30 %, `DH` 15->4 %, `EY` 56->41 %). Held-out
+`SUNG SPOKEN 4v` reached `TH` 0 %, `DH` 6 %.
+
+### 8.4 Verification
+
+- `build/s88voicedesign`: 0 failures (39/39 factory voices bit-for-bit unchanged in singing mode).
+- `build/s88voice`: all acoustic/formant/click/level checks pass (`KLATT` F1/F2 1.8 %, `TUBE` 2.4 %, `FOF` 1.5 %,
+  factory singers `20 SUNG, 7 non-SUNG`); pre-existing `OVERSHOOT` and `JUST` failures unchanged.
+- `build/s88words`: all dictionary/pronunciation/syllable/stream checks pass; 2 pre-existing legacy-lyric assertions unchanged.
+- `ui/s88engine.wasm` rebuilt cleanly (`3,695,080` bytes).
+- `node tests/voice-sung.test.mjs`: **20/20 passed** (`SUNG` 245 ns/sample/singer, 8 singers 9.4 % of a core).
+- `node tests/voice-style.test.mjs`, `node tests/neural9.test.mjs`, `node tests/spl.test.mjs`: all passed.
+- `node tools/presets.js --check`: 716 presets equal.
+
+## 9. Pass seven: acoustic-driven diphthong, fricative, nasal-release, and soprano polish
+
+Guided by Pass six's acoustic probes and per-phoneme confusion logs:
+
+- **Fricative & postalveolar separation (`Phonemes.cpp`, `Speech.cpp`):** lowered `SH`/`ZH` peaks from `2700/4100 Hz` to `2350/3200 Hz` (`sha` centroid `3633→2865 Hz` SUNG, `3978→2909 Hz` KLATT), lowered `F`/`V` broad diffuse centers to `3400/1700 Hz` (`fa` centroid `5383→4188 Hz` SUNG, `4751→4052 Hz` KLATT, cleanly below `sa` `6421–6578 Hz`), and set `SPK_FRIC_F = 1.08f`, `SPK_FRIC_S = 1.34f`.
+- **Diphthongs (`Phonemes.cpp`, `Speech.cpp`):** separated `AY` (open low `/a/` onset held to `0.60 * lenMs` before gliding) from `EY` (nucleus `{540, 1780}` gliding to `{370, 2060}` starting at `0.50 * lenMs`). `bay` F2-band delta rose from `+80 Hz → +192 Hz` (SUNG) and `+20 Hz → +42 Hz` (KLATT).
+- **Liquids, nasals & stops (`Phonemes.cpp`, `Speech.cpp`):** separated `R` (`F3 1240 Hz`) vs `L` (`F2 1180, F3 3100 Hz`); shortened spoken nasal→vowel velopharyngeal release ramp from `30 ms` to `12 ms` (`M/N/NG` murmur `av 0.54`); sharpened `G`/`K`/`D`/`T` bursts (`bp1 280–300 Hz`, `placeGain 0.28/0.42/0.50`, post-burst `inMix = 0.22`).
+- **Soprano speech & singing polish (`Sung.h`, `Speech.cpp`):** raised high-pitch adaptive bandwidth floor `(fc - 180) * 0.34f`, peak-preserving sampling (`0.68`, `±0.38 * hz`), and subtle tract-filtered aspiration cue (`0.20`). For singing: tamed bass breathy >2 kHz excess air (`BREATHY_BASS_NOISE` high bands), reduced legato join dip (`SUNG_DIP_K 0.55→0.35`), and smoothed post-release breath tail (`12→18 ms`).
+
+### 9.1 Results (`tools/model_lab/speech_bench.py`, offline `faster-whisper` `small`)
+
+| Configuration | Pass 6 -> Pass 7 | Delta |
+|---|---|---|
+| `TEST SUNG SPOKEN 4v` | `37.4 %` -> **`35.7 %`** (`bass 28.6%, tenor 28.6%, alto 33.3%, soprano 52.4%`) | `-1.7 pts` |
+| `TEST KLATT SPOKEN 2v` | `35.0 %` -> **`32.0 %`** (`bass 31.3%, alto 32.7%`) | `-3.0 pts` |
+| `HELD SUNG SPOKEN 4v` | `33.6 %` -> **`31.3 %`** (`bass 29.5%, tenor 28.1%, alto 24.0%, soprano 43.8%`) | `-2.3 pts` |
+| `HELD KLATT SPOKEN 2v` | `29.5 %` -> **`32.5 %`** | `+3.0 pts` |
+
+Acoustic checks: `sha` `2865–2909 Hz` < `fa` `4052–4188 Hz` < `sa` `6421–6578 Hz`; `bay` F2 delta `+192 Hz` (SUNG); `build/s88voicedesign` **39/39 bit-for-bit, 0 failures**; `node tests/voice-sung.test.mjs` **20/20 passed**; `node tests/voice-style.test.mjs` **all passed**.
