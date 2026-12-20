@@ -629,7 +629,10 @@ def render_raw_timeline(song_d, st, ctx)
     push(rows, p_el_a("div", row_cls, {"data-track": str(ti)}, [p_el("div", "lane-head", head_ch), body_node]))
   end
 
-  push(rows, render_raw_buses_row(song_d, st, ctx))
+  let bus_row = render_raw_buses_row(song_d, st, ctx)
+  if bus_row != none
+    push(rows, bus_row)
+  end
   push(rows, render_raw_sends_row(song_d, st, ctx))
   push(rows, render_raw_final_mix_row(song_d, st, ctx))
   push(rows, p_el_a("div", "playhead", {id: "playhead"}, []))
@@ -639,6 +642,12 @@ end
 # ---- 4. HORIZONTAL BUSES, SEND FX & FINAL MIX ROWS (live right beneath tracks!)
 def render_raw_buses_row(song_d, st, ctx)
   let groups = type(song_d.groups) == "list" ? song_d.groups : []
+  if len(groups) == 0
+    return none
+  end
+  if len(groups) == 3 and upper(str(groups[0].name ?? "")) == "DRUMS" and upper(str(groups[1].name ?? "")) == "BASS" and upper(str(groups[2].name ?? "")) == "MUSIC"
+    return none
+  end
   let cards = []
   for gp in groups as gi
     let col = raw_track_color(gi + 4)
@@ -671,13 +680,7 @@ def render_raw_buses_row(song_d, st, ctx)
       p_menu("fx", ins_lbl, "sub_fx_pick", {idx: gi}, false, "cyan", "Bus DSP-88 insert effect")
     ]))
   end
-  if len(cards) == 0
-    push(cards, p_txt("span", "raw-grp-lbl", "No submix buses yet — click + BUS or AUTO 3 to create DRUMS / BASS / MUSIC buses."))
-  end
   let head_btns = [p_btn("plus", "BUS", false, "blue", "Add submix bus (up to 4)", {do: "sub_add"})]
-  if len(groups) == 0
-    push(head_btns, p_btn("mix", "AUTO 3", false, "amber", "Create DRUMS, BASS & MUSIC buses and route tracks", {do: "sub_add_studio_buses"}))
-  end
   return p_el("div", "lane-row raw-sys-row", [
     p_el("div", "lane-head raw-sys-head", [
       p_txt("span", "raw-sys-title", "BUSES"),
