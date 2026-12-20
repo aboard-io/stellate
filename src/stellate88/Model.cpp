@@ -897,15 +897,19 @@ void prepareWords(Track& t, const Song& s) {
             t.words.push_back(wordFrom(out[0], texts[i]));
         }
     }
-    // SAY: the pattern's words in a row, a pause after each word
+    // SAY: continuous phrase from the pattern's words (or lyric fallback). Only pause on punctuation, not every word.
     Seg pause;
     phoneme("_", pause);
-    pause.dur = 60;
+    pause.dur = 55;
     const Pattern& P = t.patterns[size_t(std::clamp(t.cur, 0, int(t.patterns.size()) - 1))];
-    for (int16_t u : P.sung) {
+    const auto& srcWords = !P.sung.empty() ? P.sung : t.lyricSung;
+    for (int16_t u : srcWords) {
         const Word& wd = t.words[size_t(u)];
         for (const auto& g : wd.segs) t.allSegs.push_back(g);
-        if (wd.kind == 0 && (wd.word.empty() || wd.word.back() != '-')) t.allSegs.push_back(pause);
+        if (wd.kind == 0 && !wd.word.empty()) {
+            const char lc = wd.word.back();
+            if (lc == ',' || lc == '.' || lc == '!' || lc == '?' || lc == ';' || lc == ':') t.allSegs.push_back(pause);
+        }
     }
     if (t.allSegs.empty()) { Seg a; phoneme("AA", a); t.allSegs.push_back(a); }
 }

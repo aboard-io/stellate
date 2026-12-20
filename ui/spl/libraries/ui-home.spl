@@ -1540,6 +1540,45 @@ def render_raw_guide(song_d, st, ctx)
   ])
 end
 
+def render_raw_vcheck(st, ctx)
+  if st.vcheck_open != true
+    return none
+  end
+  let item = ctx.vcheck_item
+  let total = ctx.vcheck_total ?? 6
+  let cur_i = st.vcheck_idx ?? 0
+  if item == none
+    let rows = []
+    if type(st.vcheck_answers) == "list"
+      for a in st.vcheck_answers
+        push(rows, p_txt("div", "raw-vc-row", str(a.id) + ": " + str(a.answer)))
+      end
+    end
+    return p_modal("vcheck-modal", "Voice Check", {do: "close_vcheck"}, [
+      p_el("div", "raw-vc-meta", [p_txt("span", "", "SAVED"), p_btn("close", "", false, "", "Close", {do: "close_vcheck"})]),
+      p_txt("h2", "raw-vc-q", "All saved automatically."),
+      p_txt("div", "raw-vc-phrase", "Just say \"next\" in chat — no pasting needed."),
+      p_el("div", "raw-col", rows),
+      p_btn("", "RUN AGAIN", false, "", "Restart check", {do: "vcheck_restart"})
+    ])
+  end
+  return p_modal("vcheck-modal", "Voice Check", {do: "close_vcheck"}, [
+    p_el("div", "raw-vc-meta", [
+      p_txt("span", "", "ROUND " + str(cur_i + 1) + " / " + str(total)),
+      p_txt("span", "", str(item.engineName ?? "VOX-ML") + " · " + upper(str(item.mode ?? "say"))),
+      p_btn("close", "", false, "", "Close", {do: "close_vcheck"})
+    ]),
+    p_txt("h2", "raw-vc-q", str(item.question ?? "")),
+    p_txt("div", "raw-vc-phrase", "\"" + str(item.lyric ?? "") + "\""),
+    p_btn("play", "PLAY", true, "blue", "Play live through engine", {do: "vcheck_play"}),
+    p_el("div", "raw-vc-yn", [
+      p_btn("", "YES", true, "green", "Yes", {do: "vcheck_answer", answer: "YES"}),
+      p_btn("", "NO", true, "red", "No", {do: "vcheck_answer", answer: "NO"})
+    ]),
+    p_txt("div", "raw-vc-status", str(st.vcheck_status ?? ""))
+  ])
+end
+
 # ---- 8. ROOT ENTRY POINT (one screen: horizontal tracks + pinned master footer)
 def render_home(song_d, st, ctx)
   let drawer = st.raw_drawer ?? ""
@@ -1621,6 +1660,10 @@ def render_home(song_d, st, ctx)
   let gm = render_raw_guide(song_d, st, ctx)
   if gm != none
     push(kids, gm)
+  end
+  let vcm = render_raw_vcheck(st, ctx)
+  if vcm != none
+    push(kids, vcm)
   end
   return {t: "frag", ch: kids}
 end

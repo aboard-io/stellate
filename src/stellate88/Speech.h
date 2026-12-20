@@ -155,6 +155,7 @@ struct Singer {
     pnet::Runner pnetRunner;
     pnet::DdspVoice ddsp;
     float pnetMicroSt = 0;
+    bool pnetPrimed = false;
     // SUNG (Sung.h, docs/VOICE.md 2): the harmonics off the measured envelope and the pulsed breath
     SungVoice sung;
     bool sungKlattIdle = false; // (KLATT resting under a pure vowel)

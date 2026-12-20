@@ -125,6 +125,7 @@ class SampleLibraryIndex:
 
 class IsolatedHandler(SimpleHTTPRequestHandler):
     sample_index: SampleLibraryIndex = SampleLibraryIndex(None)
+    feedback_log: Path = Path("/tmp/s88_voice_lab_feedback.jsonl")
 
     def end_headers(self):
         self.send_header("Cross-Origin-Opener-Policy", "same-origin")
@@ -180,7 +181,47 @@ class IsolatedHandler(SimpleHTTPRequestHandler):
                 return
             self._send_json(404, {"error": "Unknown local samples endpoint"})
             return
+        if parsed.path == "/api/voice-lab/feedback":
+            entries = []
+            if self.feedback_log.exists():
+                for line in self.feedback_log.read_text(encoding="utf-8", errors="replace").splitlines():
+                    line = line.strip()
+                    if line:
+                        try:
+                            entries.append(json.loads(line))
+                        except json.JSONDecodeError:
+                            pass
+            self._send_json(200, {"entries": entries, "path": str(self.feedback_log)})
+            return
         super().do_GET()
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/voice-lab/feedback":
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+                raw = self.rfile.read(min(length, 1024 * 256)).decode("utf-8")
+                entry = json.loads(raw)
+                self.feedback_log.parent.mkdir(parents=True, exist_ok=True)
+                with self.feedback_log.open("a", encoding="utf-8") as fh:
+                    fh.write(json.dumps(entry) + "\n")
+                self._send_json(200, {"ok": True})
+            except Exception as exc:
+                self._send_json(400, {"error": str(exc)})
+            return
+        self._send_json(404, {"error": "Unknown POST endpoint"})
+
+    def do_DELETE(self):
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/voice-lab/feedback":
+            try:
+                if self.feedback_log.exists():
+                    self.feedback_log.unlink()
+                self._send_json(200, {"ok": True})
+            except OSError as exc:
+                self._send_json(500, {"error": str(exc)})
+            return
+        self._send_json(404, {"error": "Unknown DELETE endpoint"})
 
     def guess_type(self, path):
         if path.endswith(".wasm"):

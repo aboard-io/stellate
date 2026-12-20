@@ -2439,3 +2439,72 @@ button, input, textarea, select {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* Minimal in-app Yes/No Voice Check card */
+.vcheck-modal {
+  position: fixed;
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(500px, calc(100vw - 24px));
+  z-index: 9200;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surf);
+  border: var(--b3);
+}
+
+.raw-vc-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--mut);
+}
+
+.raw-vc-q {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.raw-vc-phrase {
+  padding: 8px 10px;
+  background: var(--rec);
+  border: var(--b2);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--mut);
+}
+
+.vcheck-modal > .p-btn {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+.raw-vc-yn {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.raw-vc-yn .p-btn {
+  min-height: 60px;
+  font-size: 18px;
+}
+
+.raw-vc-status, .raw-vc-row {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--mut);
+  text-align: center;
+}

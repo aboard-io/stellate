@@ -116,6 +116,10 @@ const ui = {
   hub_genre_fam: 'ELECTRONIC',
   perf_open: false,
   perf_tab: 'looper',
+  vcheck_open: false,
+  vcheck_idx: 0,
+  vcheck_status: '',
+  vcheck_answers: [],
   wb_open: false,
   wb_tab: 'repl',
   wb_cat: 'ui',
@@ -216,6 +220,106 @@ function ensureUnifiedLibIndex() {
 }
 
 let energyDraft=null;
+let vcheckSavedSong=null;
+let vcheckTimers=[];
+const VCHECK_QUEUE = [
+  {
+    id: 'r2-vowels-clearer', engine: 4, engineName: 'VOX-ML', style: 9, voiceType: 1, mode: 'say',
+    lyric: 'welcome to the stellate eighty eight synthesizer',
+    patWords: ['wel-','come','to','the','stel-','late','eigh-','ty','eight','syn-','the-','si-','zer'],
+    question: 'Round 2: Are the vowels clearer now?',
+    params: { rate: 100, diction: 85, cons: 95, breath: 0, glide: 0, vib: 0, attack: 8, release: 90 },
+  },
+  {
+    id: 'r2-stops', engine: 4, engineName: 'VOX-ML', style: 9, voiceType: 1, mode: 'say',
+    lyric: 'peter picked a pack of crisp black peppers',
+    patWords: ['pe-','ter','picked','a','pack','of','crisp','black','pep-','pers'],
+    question: 'Round 2: Can you clearly hear P, T, and K now?',
+    params: { rate: 100, diction: 90, cons: 100, breath: 0, glide: 0, vib: 0, attack: 6, release: 70 },
+  },
+  {
+    id: 'r2-sibilants', engine: 4, engineName: 'VOX-ML', style: 9, voiceType: 2, mode: 'say',
+    lyric: 'she sells fresh shining seashells softly',
+    patWords: ['she','sells','fresh','shi-','ning','sea-','shells','soft-','ly'],
+    question: 'Round 2: Are S and SH smoother (less hissy) now?',
+    params: { rate: 100, diction: 85, cons: 95, breath: 0, glide: 0, vib: 0, attack: 8, release: 80 },
+  },
+  {
+    id: 'r2-pitch', engine: 4, engineName: 'VOX-ML', style: 9, voiceType: 1, mode: 'say',
+    lyric: 'first, listen closely. then, tell me what changed.',
+    patWords: ['first,','lis-','ten','close-','ly.','then,','tell','me','what','changed.'],
+    question: 'Round 2: Does the intonation sound more natural now?',
+    params: { rate: 100, diction: 85, cons: 95, breath: 0, glide: 10, vib: 0, attack: 8, release: 90 },
+  },
+  {
+    id: 'r2-metallic', engine: 4, engineName: 'VOX-ML', style: 9, voiceType: 1, mode: 'say',
+    lyric: 'peter picked a pack of crisp black peppers',
+    patWords: ['pe-','ter','picked','a','pack','of','crisp','black','pep-','pers'],
+    question: 'Round 2: Does it sound too metallic or overly bright?',
+    params: { rate: 100, diction: 85, cons: 95, breath: 0, glide: 0, vib: 0, attack: 8, release: 90 },
+  },
+  {
+    id: 'r2-sing', engine: 4, engineName: 'VOX-ML', style: 1, voiceType: 1, mode: 'word',
+    lyric: 'dance dance lose your mind leave the world behind',
+    notes: [
+      { d: 0.45, k: 60 }, { d: 0.45, k: 62 }, { d: 0.35, k: 64 }, { d: 0.30, k: 62 },
+      { d: 0.55, k: 67 }, { d: 0.40, k: 64 }, { d: 0.25, k: 62 }, { d: 0.45, k: 60 },
+      { d: 0.32, k: 59 }, { d: 0.72, k: 60 },
+    ],
+    question: 'Round 2: Does the sung VOX-ML melody sound better now?',
+    params: { rate: 100, diction: 80, cons: 85, breath: 14, glide: 35, vib: 28, attack: 30, release: 240 },
+  },
+];
+function vcheckClearTimers() {
+  while (vcheckTimers.length) clearTimeout(vcheckTimers.pop());
+}
+function vcheckPlayCurrent() {
+  const q = VCHECK_QUEUE[ui.vcheck_idx];
+  if (!q || !M.call) return;
+  vcheckClearTimers();
+  if (!vcheckSavedSong) {
+    try { vcheckSavedSong = JSON.stringify(song()); } catch (e) {}
+  }
+  const trackObj = {
+    name: 'CHECK', mode: 0, level: 95, pan: 0, sends: [0, 0, 0], lyric: q.lyric, midiCh: 1,
+    patch: {
+      name: 'LAB', algo: 11, filter: 0, cut: 118, res: 6, drive: 0, grit: 0, width: 20, level: 100,
+      speech: { rate: q.params.rate, size: 100, vib: q.params.vib, glide: q.params.glide },
+      ops: [{
+        type: 'VOICE', level: 100, choir: 1, voiceType: q.voiceType, engine: q.engine, style: q.style,
+        diction: q.params.diction, vel: 52, cons: q.params.cons, breath: q.params.breath / 100,
+        harmony: 0, vowel: 0, env: { a: q.params.attack, d: 400, s: 98, r: q.params.release },
+      }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }],
+    },
+  };
+  if (q.mode === 'say') {
+    trackObj.cur = 0;
+    trackObj.patterns = [{ len: Math.max(16, q.patWords.length * 2), notes: q.patWords.map((w, i) => ({ s: i * 2, n: 57, l: 2, v: 95, w })) }];
+  }
+  try {
+    M.call('allOff');
+    M.call('setSong', JSON.stringify({
+      v: 4, bpm: 120, machine: { dac: 'CLEAN' },
+      fx: [{ type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }],
+      mix: { gain: 0, comp: 0, limiter: 0, monoBass: 0, dither: 0 },
+      tracks: [trackObj],
+    }));
+  } catch (e) {}
+  ui.vcheck_status = 'Playing...';
+  if (q.mode === 'say') {
+    vcheckTimers.push(setTimeout(() => { try { M.call('say', 0); } catch (e) {} }, 12));
+  } else {
+    let ms = 18;
+    for (const nt of q.notes || []) {
+      const dMs = nt.d * 1000;
+      const onAt = ms;
+      const offAt = ms + dMs * 0.9;
+      vcheckTimers.push(setTimeout(() => { try { if (M.noteOn) M.noteOn(0, nt.k, 94); } catch (e) {} }, onAt));
+      vcheckTimers.push(setTimeout(() => { try { if (M.noteOff) M.noteOff(0, nt.k); } catch (e) {} }, offAt));
+      ms += dMs;
+    }
+  }
+}
 let editingGenreId=null;
 function loadCustomGenres() {
   try {
@@ -3867,6 +3971,8 @@ function buildHostContext(s) {
       ? loadCustomGenres().map(({name,family,bpm,scale})=>({name,family,bpm,scale})) : [],
     tuning_names: BUILT_IN_TUNINGS.map(t => t.name),
     looper: M.looper || null,
+    vcheck_item: ui.vcheck_open && ui.vcheck_idx < VCHECK_QUEUE.length ? VCHECK_QUEUE[ui.vcheck_idx] : null,
+    vcheck_total: VCHECK_QUEUE.length,
     mic_on: unifiedLibRuntime.micOn,
     dj: {
       a: unifiedLibRuntime.dj.a,
@@ -9232,6 +9338,66 @@ async function dispatchAction(act, ev, el) {
     case 'open_patchbay': {
       ui.patchbay_open = true;
       ui.cpu_open = false;
+      scheduleRender();
+      return;
+    }
+    case 'open_vcheck': {
+      ui.vcheck_open = true;
+      ui.vcheck_idx = 0;
+      ui.vcheck_answers = [];
+      ui.vcheck_status = 'Tap PLAY to listen';
+      vcheckSavedSong = null;
+      scheduleRender();
+      return;
+    }
+    case 'close_vcheck': {
+      vcheckClearTimers();
+      ui.vcheck_open = false;
+      if (vcheckSavedSong && M.call) {
+        try { M.call('allOff'); M.call('setSong', vcheckSavedSong); } catch (e) {}
+      }
+      vcheckSavedSong = null;
+      scheduleRender();
+      return;
+    }
+    case 'vcheck_play': {
+      vcheckPlayCurrent();
+      scheduleRender();
+      return;
+    }
+    case 'vcheck_answer': {
+      const val = String(act.answer || 'NO');
+      const q = VCHECK_QUEUE[ui.vcheck_idx];
+      if (!q) return;
+      const entry = {
+        kind: 'yn', ts: new Date().toISOString(), id: q.id,
+        engineName: q.engineName, question: q.question, lyric: q.lyric, answer: val,
+      };
+      ui.vcheck_answers = [...(ui.vcheck_answers || []), entry];
+      fetch('/api/voice-lab/feedback', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry),
+      }).catch(() => {});
+      ui.vcheck_idx++;
+      if (ui.vcheck_idx < VCHECK_QUEUE.length) {
+        vcheckPlayCurrent();
+      } else {
+        vcheckClearTimers();
+        if (M.call) try { M.call('allOff'); } catch (e) {}
+        ui.vcheck_status = 'Done — saved to /api/voice-lab/feedback';
+      }
+      scheduleRender();
+      return;
+    }
+    case 'vcheck_copy': {
+      const txt = (ui.vcheck_answers || []).map(a => a.id + ': ' + a.answer).join('\n');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      else window.prompt('Voice Check answers:', txt);
+      return;
+    }
+    case 'vcheck_restart': {
+      ui.vcheck_idx = 0;
+      ui.vcheck_answers = [];
+      ui.vcheck_status = 'Tap PLAY to listen';
       scheduleRender();
       return;
     }
@@ -15954,6 +16120,7 @@ function buildRawMenuTree(act) {
       { label: 'Library, Samples & Studios (Hub)', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'songs' }) },
       { label: '90s Sample CDs & Archive.org', onSelect: () => dispatchAction({ do: 'open_hub', tab: 'samples' }) },
       { label: 'Perform (Looper / DJ / MIDI Zones)', onSelect: () => dispatchAction({ do: 'open_perform', tab: 'looper' }) },
+      { label: 'Voice Check (Yes / No)', onSelect: () => dispatchAction({ do: 'open_vcheck' }) },
       { label: 'Add Submix Bus', onSelect: () => dispatchAction({ do: 'sub_add' }) },
       { label: 'Silicon Patchbay', onSelect: () => dispatchAction({ do: 'open_patchbay' }) },
       { label: 'Optical Floppy (Save / Load PNG)', onSelect: () => dispatchAction({ do: 'open_floppy' }) },
