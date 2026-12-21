@@ -178,9 +178,9 @@ on({
     const padPm = trPm && trPm.mode === 3 ? clamp(act.pad || 0, 0, 7) : 0;
     const opPm = trPm && trPm.mode === 3 ? 0 : clamp(act.op || 0, 0, 3);
     const pPm = activePatchFor(trPm, padPm);
-    const oPm = pPm && Array.isArray(pPm.ops) ? pPm.ops[opPm] : null;
-    if (!oPm || oPm.type !== 'BUILT' || !oPm.inst || !Array.isArray(oPm.inst.parts)) return;
-    const nextInst = clone(oPm.inst);
+    const opPcm = pPm && Array.isArray(pPm.ops) ? pPm.ops[opPm] : null;
+    if (!opPcm || opPcm.type !== 'BUILT' || !opPcm.inst || !Array.isArray(opPcm.inst.parts)) return;
+    const nextInst = clone(opPcm.inst);
     const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
     if (!ddP) return;
     const curSet = Object.assign({}, ddP.set || ddP.params || {});

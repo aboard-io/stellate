@@ -79,7 +79,6 @@ body.pixel .cof-mini-btn,
 body.pixel .cof-scale-btn,
 body.pixel .tf-cyc-btn,
 body.pixel .tf-lock-btn,
-body.pixel .se-pad-btn,
 body.pixel .cof-row-btn {
   background: var(--px-face-2);
   color: var(--px-ink);
@@ -94,8 +93,7 @@ body.pixel .cof-row-btn {
 body.pixel .btn:hover:not(:disabled),
 body.pixel .cof-op-btn:hover:not(:disabled),
 body.pixel .cof-mini-btn:hover:not(:disabled),
-body.pixel .cof-scale-btn:hover:not(:disabled),
-body.pixel .se-pad-btn:hover:not(:disabled) {
+body.pixel .cof-scale-btn:hover:not(:disabled) {
   background: #cccce0;
   color: var(--px-ink);
   border-color: var(--px-ink);
@@ -198,8 +196,7 @@ body.pixel .topbar-scale-notes {
 /* Inputs & Selects: Recessed Sampler Glass */
 body.pixel .cof-select,
 body.pixel .cof-cell-select,
-body.pixel .cmp-search,
-body.pixel .se-name-input {
+body.pixel .cmp-search {
   background: var(--px-well);
   color: var(--px-well-hi);
   border: 2px solid var(--px-ink);
@@ -400,7 +397,6 @@ body.pixel .popover-backdrop {
   background: rgba(16, 16, 28, 0.68);
 }
 body.pixel .ne-modal,
-body.pixel .se-modal,
 body.pixel .cof-modal,
 body.pixel .cmp-modal,
 body.pixel .tf-modal,
@@ -429,8 +425,7 @@ body.pixel .cp-title {
   text-shadow: 1px 1px 0 #000000;
   letter-spacing: 0.04em;
 }
-body.pixel .cof-head .cof-meta,
-body.pixel .ne-sub {
+body.pixel .cof-head .cof-meta {
   color: #ddeeff;
   font-size: 11px;
 }
@@ -445,7 +440,6 @@ body.pixel .pro-sum-tags {
 }
 body.pixel .cof-sec-lbl,
 body.pixel .cp-sec-lbl,
-body.pixel .se-card-title,
 body.pixel .cmp-h2,
 body.pixel .cof-op-cap,
 body.pixel .tf-cyc-col {
@@ -505,8 +499,7 @@ body.pixel .cmp-step-pill.active,
 body.pixel .cmp-chip.active,
 body.pixel .tf-tab.active,
 body.pixel .pro-sec-tab.active,
-body.pixel .cof-scale-btn.active,
-body.pixel .se-pad-btn.active {
+body.pixel .cof-scale-btn.active {
   background: var(--px-amber);
   color: var(--px-ink);
   border-color: var(--px-ink);
@@ -554,7 +547,6 @@ body.pixel .cmp-cand-mini {
 
 /* Cards inside Modals (NeXT Faceplates) */
 body.pixel .cmp-cand,
-body.pixel .se-card,
 body.pixel .pro-role-card,
 body.pixel .pro-arc-btn,
 body.pixel .pro-chord-card,
@@ -587,8 +579,6 @@ body.pixel .cof-row.selected {
 body.pixel .cmp-cand-lbl,
 body.pixel .cp-item-name,
 body.pixel .cof-row-name,
-body.pixel .se-lbl,
-body.pixel .se-op-tag,
 body.pixel .tf-lane-lbl-col {
   color: var(--px-ink);
 }
@@ -712,20 +702,6 @@ body.pixel .se-val {
   padding: 1px 4px;
   text-align: center;
 }
-body.pixel .se-op-row {
-  background: var(--px-face);
-  border: 2px solid var(--px-ink);
-}
-body.pixel .se-key.white {
-  background: #eeeef2;
-  color: var(--px-ink);
-  border: 1px solid var(--px-ink);
-  box-shadow: inset -1px -2px 0 #bbbbcc;
-}
-body.pixel .se-key.black {
-  background: #222230;
-  border: 1px solid #000000;
-}
 
 /* Circle of Fifths Wheel inside Sampler Glass Well */
 body.pixel .cof-wedge {
@@ -804,7 +780,6 @@ body.pixel .cof-mini-btn,
 body.pixel .cof-scale-btn,
 body.pixel .tf-cyc-btn,
 body.pixel .tf-lock-btn,
-body.pixel .se-pad-btn,
 body.pixel .cof-row-btn,
 body.pixel .lane-head.label,
 body.pixel .scene-title,
@@ -815,7 +790,6 @@ body.pixel .ne-title,
 body.pixel .cp-title,
 body.pixel .cof-sec-lbl,
 body.pixel .cp-sec-lbl,
-body.pixel .se-card-title,
 body.pixel .cmp-h2,
 body.pixel .cof-op-cap,
 body.pixel .tf-cyc-col,
@@ -831,7 +805,6 @@ body.pixel .topbar-scale-notes,
 body.pixel .cof-select,
 body.pixel .cof-cell-select,
 body.pixel .cmp-search,
-body.pixel .se-name-input,
 body.pixel .ruler-bar,
 body.pixel .chord-chip,
 body.pixel .clip-label,
@@ -874,35 +847,12 @@ body.pixel .bottom-brand {
   font-weight: 800;
 }
 
-body.pixel .bottom-stat {
-  background: var(--px-well);
-  color: var(--px-well-hi);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 1px 1px 0 #000000;
-  padding: 2px 5px;
-  font-family: var(--px-mono);
-  white-space: nowrap;
-}
-
 body.pixel .master-vol-group {
   background: var(--px-face-dk);
   border: 2px solid var(--px-ink);
   box-shadow: inset 2px 2px 0 #222233, inset -1px -1px 0 var(--px-face-hi);
   padding: 2px 4px;
 }
-
-body.pixel .master-vol-range {
-  accent-color: var(--px-play);
-}
-
-body.pixel .master-vol-val {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 1px solid var(--px-ink);
-  padding: 2px 5px;
-  font-family: var(--px-mono);
-}
-
 
 /* ======================================================================= HARDWARE NAVIGATION TABS, SOUND TAB & MIX TAB (PIXEL MODE) */
 body.pixel .nav-tabs {
@@ -935,66 +885,7 @@ body.pixel .nav-tab-btn.active {
 }
 
 /* ---- Sound Workstation Tab (12-bit NeXT Hardware Chrome) */
-body.pixel .snd-wrap,
-body.pixel .mix-wrap {
-  background: var(--px-well);
-}
 
-body.pixel .snd-rail {
-  background: var(--px-face);
-  border-right: 2px solid var(--px-ink);
-  box-shadow: inset 2px 0 0 var(--px-face-hi);
-}
-body.pixel .snd-rail-head {
-  background: var(--px-face-dk);
-  color: #ffffff;
-  border-bottom: 2px solid var(--px-ink);
-  font-family: var(--px-sans);
-}
-body.pixel .snd-track-item {
-  background: var(--px-face-2);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
-}
-body.pixel .snd-track-item:hover {
-  background: #cccce0;
-}
-body.pixel .snd-track-item.active {
-  background: var(--px-sel);
-  border-color: var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-sel-hi), inset -2px -2px 0 #113377;
-}
-body.pixel .snd-track-name { color: var(--px-ink); }
-body.pixel .snd-track-sub { color: var(--px-muted); font-family: var(--px-mono); }
-body.pixel .snd-track-item.active .snd-track-name,
-body.pixel .snd-track-item.active .snd-track-sub { color: #ffffff; }
-
-body.pixel .snd-header,
-body.pixel .snd-card,
-body.pixel .mix-panel {
-  background: var(--px-face);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
-  color: var(--px-ink);
-}
-
-body.pixel .snd-card-head {
-  border-bottom: 2px solid var(--px-face-lo);
-}
-body.pixel .snd-card-title,
-body.pixel .mix-sub-title {
-  color: var(--px-ink);
-  font-family: var(--px-sans);
-  font-weight: 800;
-}
-body.pixel .snd-mode-pill {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 2px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-
-body.pixel .snd-algo-wrap,
 body.pixel .snd-viz-svg,
 body.pixel .mix-eq-svg,
 body.pixel .mix-eq-mini-svg {
@@ -1003,150 +894,15 @@ body.pixel .mix-eq-mini-svg {
   box-shadow: inset 2px 2px 0 #000000;
 }
 
-body.pixel .snd-op-card,
-body.pixel .snd-lfo-box,
-body.pixel .mix-ins-card,
-body.pixel .mix-fx-card {
-  background: var(--px-face-2);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
-  color: var(--px-ink);
-}
-body.pixel .snd-op-card.focused {
-  border-color: var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-amber-dk);
-}
-body.pixel .snd-op-badge {
-  background: var(--px-well-2);
-  color: var(--px-well-hi);
-  border: 2px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .snd-op-card.focused .snd-op-badge {
-  background: var(--px-amber);
-  color: var(--px-ink);
-}
-body.pixel .snd-op-info {
-  background: var(--px-well);
-  color: var(--px-well-txt);
-  border: 1px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .snd-env-tab.active {
-  background: var(--px-sel);
-  color: #ffffff;
-  border-color: var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-sel-hi), inset -2px -2px 0 #113377;
-}
-
 /* ---- Mix Console Tab (MXA-88 Hardware Desk) */
-body.pixel .mix-strip {
-  background: var(--px-face);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-face-hi), inset -2px -2px 0 var(--px-face-lo);
-  color: var(--px-ink);
-}
-body.pixel .mix-strip.selected {
-  background: var(--px-face-2);
-  box-shadow: inset 2px 2px 0 var(--px-yellow), inset -2px -2px 0 var(--px-amber-dk);
-}
-body.pixel .mix-strip.master-strip {
-  background: #9c9cb0;
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-face-dk);
-}
-body.pixel .mix-strip-name {
-  color: var(--px-ink);
-  font-family: var(--px-sans);
-  font-weight: 800;
-  text-transform: uppercase;
-}
-body.pixel .mix-snd-jump {
-  background: var(--px-face-2);
-  color: var(--px-ink);
-  border: 1px solid var(--px-ink);
-  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
-}
-body.pixel .mix-snd-jump:hover {
-  background: var(--px-amber);
-  color: var(--px-ink);
-}
-body.pixel .mix-bus-tag {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 1px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .mix-ins-pill {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 1px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .mix-ins-pill.empty {
-  background: var(--px-well);
-  color: var(--px-well-dim);
-  border: 1px solid var(--px-ink);
-}
-body.pixel .mix-strip-sends,
-body.pixel .mix-master-mini {
-  background: var(--px-face-dk);
-  border-top: 2px solid var(--px-ink);
-  border-bottom: 2px solid var(--px-ink);
-}
-body.pixel .mix-send-lbl {
-  color: #ddddee;
-  font-family: var(--px-mono);
-}
 body.pixel .mix-send-val {
   color: var(--px-lcd-txt);
   font-family: var(--px-mono);
-}
-body.pixel .mix-phase-btn {
-  background: var(--px-face-2);
-  color: var(--px-ink);
-  border: 1px solid var(--px-ink);
-}
-body.pixel .mix-phase-btn.on {
-  background: var(--px-rec);
-  color: #ffffff;
 }
 body.pixel .mix-pan-val {
   color: var(--px-ink);
   font-family: var(--px-mono);
   font-weight: 700;
-}
-body.pixel .mix-meter-track {
-  background: var(--px-well);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 1px 1px 0 #000000;
-}
-body.pixel .mix-lvl-lcd {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 2px solid var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .mix-bus-chip {
-  background: var(--px-face-2);
-  color: var(--px-ink);
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 1px 1px 0 var(--px-face-hi), inset -1px -1px 0 var(--px-face-lo);
-  font-family: var(--px-mono);
-}
-body.pixel .mix-bus-chip.on {
-  background: var(--px-play);
-  color: var(--px-ink);
-  box-shadow: inset 1px 1px 0 #aaffbb, inset -1px -1px 0 var(--px-play-dk);
-}
-body.pixel .mix-master-foot {
-  color: var(--px-ink);
-  font-family: var(--px-mono);
-}
-body.pixel .mix-ins-empty {
-  background: var(--px-well);
-  color: var(--px-well-txt);
-  border: 2px solid var(--px-ink);
 }
 
 /* Compact Topbar & Badge Polish for Single-Row Sound/Mix Header */
@@ -1172,22 +928,6 @@ body.pixel .topbar-scale-notes {
 body.pixel .topbar-scale-sel {
   min-width: 82px;
 }
-body.pixel .mix-fx-card .se-lbl {
-  font-size: 10px;
-}
-
-/* Universal Trained ML Instrument Card (Pixel Chrome) */
-body.pixel .snd-uml-card {
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-amber), inset -2px -2px 0 var(--px-amber-dk);
-}
-body.pixel .snd-uml-prog-lbl {
-  background: var(--px-lcd);
-  color: var(--px-lcd-txt);
-  border: 1px solid var(--px-ink);
-  padding: 2px 6px;
-  font-family: var(--px-mono);
-}
 
 /* Saved Pill & Singing Voice Panel (Pixel Chrome) */
 body.pixel .bottom-saved-pill {
@@ -1195,11 +935,6 @@ body.pixel .bottom-saved-pill {
   color: var(--px-lcd-txt);
   border: 2px solid var(--px-ink);
   font-family: var(--px-mono);
-}
-
-body.pixel .snd-vox-card {
-  border: 2px solid var(--px-ink);
-  box-shadow: inset 2px 2px 0 var(--px-play), inset -2px -2px 0 var(--px-play-dk);
 }
 
 body.pixel .vox-lyric-input {
@@ -1240,18 +975,9 @@ body.pixel .trans-pill {
   background: var(--px-amber);
   color: var(--px-ink);
 }
-body.pixel .row-voice-ops {
-  background: #080c1c;
-}
-body.pixel .ops-head,
+
 body.pixel .auto-head {
   background: var(--px-face);
-}
-body.pixel .vops-badge {
-  border-radius: 0;
-  border: 1px solid var(--px-ink);
-  background: #6f5ce6;
-  color: #ffffff;
 }
 body.pixel .row-auto-lane {
   background: #041020;
@@ -1561,13 +1287,6 @@ body.pixel .sig-block {
 body.pixel .sig-title {
   color: var(--px-ink);
 }
-body.pixel .viz-stage .sig-title {
-  color: #88ddff;
-}
-body.pixel .sig-arrow {
-  color: var(--px-yellow);
-  font-weight: 800;
-}
 body.pixel .sig-sel {
   border-radius: 0;
   border: 2px solid var(--px-ink);
@@ -1840,30 +1559,9 @@ body.pixel .n9-tile:hover {
   border-color: var(--px-yellow);
   color: #ffffff;
 }
-body.pixel .n9-tile.is-a {
-  background: #0e4a63;
-  border-color: #55ddff;
-  color: #ffffff;
-  box-shadow: inset 1px 1px 0 #88eeff, inset -1px -1px 0 #052433;
-}
-body.pixel .n9-tile.is-b {
-  background: #5c4008;
-  border-color: #ffbb22;
-  color: #fff6d6;
-  box-shadow: inset 1px 1px 0 #ffdf77, inset -1px -1px 0 #2e1e02;
-}
-body.pixel .n9-tile.is-pure {
-  background: #144d33;
-  border-color: #99ff66;
-  color: #f0ffea;
-  box-shadow: inset 1px 1px 0 #c2ff99, inset -1px -1px 0 #082417;
-}
 body.pixel .n9-tile-sub {
   color: #92b2cc;
 }
-body.pixel .n9-tile.is-a .n9-tile-sub { color: #bbf4ff; }
-body.pixel .n9-tile.is-b .n9-tile-sub { color: #ffe7a8; }
-body.pixel .n9-tile.is-pure .n9-tile-sub { color: #d0ffba; }
 body.pixel .n9-badge-a,
 body.pixel .n9-badge-b,
 body.pixel .n9-core-pill,
@@ -1942,8 +1640,7 @@ body.pixel .s88-picker .pk-item-sub {
   color: #1e2f52;
   font-weight: 600;
 }
-body.pixel .s88-picker .pk-compact-item.active .pk-item-sub,
-body.pixel .s88-picker .pk-item.active .pk-item-sub {
+body.pixel .s88-picker .pk-compact-item.active .pk-item-sub {
   color: #dbe9ff;
 }
 body.pixel .s88-picker .pk-compact-item:hover:not(.active) .pk-item-sub {

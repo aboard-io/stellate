@@ -94,15 +94,14 @@ body.studio :is(.master-mix-title,.master-row-name,.bottom-brand,.topbar-lbl,.vi
 body.studio .topbar-scale-notes {color:#724608;background:#ffefd2}
 body.studio .scene-block :is(.scene-title,.scene-bars-txt,.scene-step-btn,.scene-x){color:white;text-shadow:0 1px 2px #14253960}
 body.studio .ds-views>.ds-seg-btn.active{color:white;background:#006c65;border-color:#00554f}
-body.studio .ds-select.pick-btn,body.studio .cmp-step-pill,body.studio .s88-picker,
-body.studio .cmp-card,body.studio .cmp-modal.ds-modal,body.studio .ds-modal-head {
+body.studio .ds-select.pick-btn,body.studio .cmp-step-pill,body.studio .s88-picker,body.studio .cmp-modal.ds-modal,body.studio .ds-modal-head {
  color:var(--ds-ink);background:var(--raised);border-color:var(--ds-stroke);box-shadow:var(--ds-shadow-mod)
 }
 body.studio .ds-select.pick-btn:is(:hover,:focus-visible){color:#064e51;border-color:#047570}
 body.studio .pick-btn :is(.pick-btn-lbl,.pick-btn-caret){color:inherit;-webkit-text-fill-color:currentColor}
 body.studio .pick-btn .pick-btn-caret{opacity:1}
 body.studio .sig-head .pick-btn.wide{min-height:22px;padding-inline:7px;font-size:12px;font-weight:700}
-body.studio .cmp-step-pill.active,body.studio .cmp-card.active{color:#124940;background:#dcf4ec;border-color:#08756e}
+body.studio .cmp-step-pill.active{color:#124940;background:#dcf4ec;border-color:#08756e}
 body.studio .ds-track.kbd-target .track-name-btn{color:color-mix(in srgb,var(--ds-track) 62%,#182832)}
 body.studio .ds-track .ms-btn.on{color:white}
 body.studio .n9-links button:not(.chosen){background:var(--raised)}
@@ -332,7 +331,6 @@ body.studio .ds-track .row-view-pill:not(.active){background:#e8edee;border-radi
 body.studio .ds-track .row-view-pill.active{border-radius:1px}
 body.studio .track-head .track-vu-bar.ds-oled{background:repeating-linear-gradient(to right,#263d40 0 5px,#4a6063 5px 6px);height:5px}
 
-
 body.studio .ds-console .nav-tab-btn.active{color:#c4ffe8!important;opacity:1;background:#203335!important}
 body.studio .ds-console>.ds-btn{padding-inline:8px;font-size:12px}
 body.studio .ds-console .ds-icon{width:15px;height:15px}
@@ -389,7 +387,6 @@ body.studio .bkbd-pads .bkbd-pad{border-radius:3px;box-shadow:inset 0 2px #fff,i
 body.studio .sig-chain{gap:2px}
 body.studio .sig-chain .ds-mod{border-radius:2px;border-color:#99a7a9}
 body.studio .sig-chain .ds-mod .isl.ds-isl{min-height:23px}
-
 
 body.studio .energy-editor{padding:14px;border-radius:5px;border:1px solid #68767a;background:linear-gradient(#eef1f0,#d8dede);box-shadow:inset 0 1px white,0 8px 32px #20343555}
 body.studio .energy-editor header{margin:-14px -14px 0;padding:6px 12px;background:var(--ds-plate);border-bottom:1px solid var(--ds-seam);box-shadow:0 1px #fff}
@@ -451,7 +448,6 @@ body.studio .energy-editor [data-apply]{margin-left:auto}
  body.studio .bkbd-pads{grid-template-columns:repeat(4,minmax(0,1fr));padding:3px}
  body.studio .bkbd-pads .bkbd-pad{font-size:10px;padding-inline:1px}
 }
-
 
 /* Learn shares the console's buttons and opens the machine in an isolated frame. */
 body.studio .learn-panel{width:min(860px,96vw);max-width:100vw;max-height:96dvh;padding:0;overflow:auto}

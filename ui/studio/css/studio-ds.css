@@ -309,11 +309,9 @@ body.studio .cof-modal,
 body.studio .cmp-modal,
 body.studio .pro-modal,
 body.studio .ne-modal,
-body.studio .se-modal,
 body.studio .tf-modal,
 body.studio .cpu-modal,
 body.studio .pb-modal,
-body.studio .flp-modal,
 body.studio .n9-lfo-pop,
 body.studio .n9-mat-pop {
   background: linear-gradient(180deg, #161c28 0%, #0e131d 100%);
@@ -332,8 +330,7 @@ body.studio .ds-modal-head {
   background: linear-gradient(180deg, #1f2738 0%, #151b28 100%);
   border-bottom: 1px solid var(--ds-hair);
 }
-body.studio .cof-foot,
-body.studio .ds-modal-foot {
+body.studio .cof-foot {
   background: #0c1018;
   border-top: 1px solid var(--ds-hair);
   color: var(--ds-txt-mid);
@@ -375,8 +372,7 @@ body.studio .arrange-wrap {
 }
 body.studio .row-ruler,
 body.studio .row-scenes,
-body.studio .row-chords,
-body.studio .row-trans {
+body.studio .row-chords {
   background: #0d111a;
   border-bottom: 1px solid rgba(154, 180, 218, 0.10);
 }
@@ -424,7 +420,6 @@ body.studio .sig-block.ds-mod {
 }
 body.studio .sig-block.sig-n9-rack { --ds-accent: var(--ds-amber); }
 body.studio .sig-block.sig-n9-voice { --ds-accent: var(--ds-cyan); }
-body.studio .sig-block.sig-n9-cube { --ds-accent: var(--ds-magenta); }
 body.studio .sig-block.sig-n9-matrix { --ds-accent: var(--ds-violet); }
 body.studio .sig-block.sig-flt-pro { --ds-accent: var(--ds-emerald); }
 body.studio .sig-block.sig-env-pro { --ds-accent: var(--ds-amber); }
@@ -432,7 +427,7 @@ body.studio .sig-block.sig-mod-pro { --ds-accent: var(--ds-cyan); }
 body.studio .sig-block.sig-ops { --ds-accent: var(--ds-sapphire); }
 body.studio .ds-mod .ds-mod-rail {background:var(--ds-surface);box-shadow:none;border-bottom:1px solid var(--ds-edge)}
 body.studio .ds-mod-rail .sig-title {font:650 11px var(--ds-type);letter-spacing:.025em;color:var(--ds-txt)}
-body.studio .row-submix,
+
 body.studio .row-submix-chips {
   border-top: 2px solid #233044;
   background: #0b0f18;
@@ -441,7 +436,7 @@ body.studio .row-fx-rack {
   border-top: 2px solid #2b2740;
   background: #0b0f18;
 }
-body.studio .row-master,
+
 body.studio .row-master-mix {
   border-top: 2px solid #3c3420;
   background: #0a0d14;
@@ -503,20 +498,6 @@ body.studio .bottom-kbd {
   background: linear-gradient(180deg, #131824 0%, #0b0e15 100%);
   border-top: 1px solid rgba(154, 180, 218, 0.2);
 }
-body.studio .bkbd-keys .piano-key.white {
-  background: linear-gradient(180deg, #e7ecf4 0%, #ffffff 18%, #dfe6f0 94%, #c2ccd9 100%);
-  border-color: #18202c;
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
-}
-body.studio .bkbd-keys .piano-key.black {
-  background: linear-gradient(180deg, #2b3242 0%, #121620 65%, #07090e 100%);
-  border-color: #05070b;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 3px 5px rgba(0, 0, 0, 0.55);
-}
-body.studio .bkbd-keys .piano-key.active {
-  background: linear-gradient(180deg, var(--ds-cyan) 0%, #1499c4 100%) !important;
-  box-shadow: 0 0 10px rgba(56, 217, 255, 0.65);
-}
 
 /* Composer Step/Pro Cards */
 body.studio .cmp-step-pill,
@@ -531,15 +512,6 @@ body.studio .cmp-chip.active {
   background: linear-gradient(180deg, rgba(255, 186, 51, 0.28) 0%, rgba(196, 120, 12, 0.22) 100%);
   border-color: var(--ds-amber);
   color: #fff3d6;
-}
-body.studio .cmp-card {
-  background: linear-gradient(180deg, #171e2b 0%, #101520 100%);
-  border: 1px solid var(--ds-hair-hi);
-  border-radius: var(--ds-r-md);
-}
-body.studio .cmp-card.active {
-  border-color: var(--ds-cyan);
-  box-shadow: 0 0 0 1px var(--ds-cyan), 0 8px 24px rgba(56, 217, 255, 0.16);
 }
 
 /* ============================================================================
@@ -1301,25 +1273,6 @@ body.studio .ds-card-foot {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
-}
-body.studio .ds-stat {
-  display: inline-flex;
-  flex-direction: column;
-  padding: 5px 8px;
-  border-radius: var(--ds-r-xs);
-  gap: 1px;
-}
-body.studio .ds-stat-lbl {
-  font-family: var(--ds-mono);
-  font-size: 8.5px;
-  letter-spacing: 0.1em;
-  color: var(--ds-txt-dim);
-}
-body.studio .ds-stat-val {
-  font-family: var(--ds-mono);
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ds-txt-hi);
 }
 body.studio .ds-empty {
   padding: 28px 18px;

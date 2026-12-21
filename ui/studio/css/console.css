@@ -32,7 +32,7 @@ body.studio .desk-sends .isl-txt{white-space:nowrap;overflow:hidden;text-overflo
 .desk-route{text-transform:uppercase;background:#e9eeed;border-bottom:4px solid var(--channel)}
 .desk-strip.main-out{position:sticky;right:0;z-index:3;flex:0 0 116px;background:#adbabd;border-left:2px solid #697a7b;box-shadow:-3px 0 6px #2233}
 .main-out .desk-rack{text-align:center;gap:8px}
-.desk-stereo,.desk-lr,.main-out .desk-ms{font:800 10px system-ui;letter-spacing:.13em;text-align:center}
+.desk-lr,.main-out .desk-ms{font:800 10px system-ui;letter-spacing:.13em;text-align:center}
 .desk-lr{align-self:end}
 .desk-detail:not(:empty){flex:none;overflow:auto;max-height:40%;border-top:2px solid #718286;background:#dce4e5}
 .desk-detail .lane-body-sig{overflow:auto;height:202px}
@@ -54,7 +54,6 @@ body.studio:has(.mix-desk) .bottom-kbd{display:none}
  .desk-sends{padding-top:0;margin-top:0}
  body.studio .desk-sends .isl.ds-isl{height:21px}
 }
-
 
 /* Compact, touch-first host. The same SPL actions stay attached to the controls. */
 @media(max-width:720px){
@@ -147,7 +146,6 @@ body.studio .desk-detail>.lane-body-sig{position:static;width:100%;max-width:non
  .desk-strip .desk-meter{width:8px}
 }
 
-
 /* Console variants of the shared InfoSlider. */
 .desk-position{display:grid;gap:3px;grid-template-rows:1fr 1fr}
 body.studio .desk-position .isl.ds-isl{width:100%;min-width:0;height:100%}
@@ -191,7 +189,6 @@ body.studio .ds-clock .ds-tempo.ds-isl:after{content:"";display:block;width:80%;
 body.studio .ds-clock .ds-tempo.ds-isl{grid-template-columns:100%;touch-action:none}
 body.studio:has(.mix-desk) .bottom-left :is(.bottom-brand,.ds-badge:nth-child(2),.ds-badge:nth-child(3)){display:none}
 body.studio:has(.mix-desk) .cpu-strip-btn{display:none}
-
 
 @media(max-width:720px){
  body.studio .channel-pick .pocket-scene.current{color:#fff;background:#203b3e;border:1px solid #75898a;border-top:5px solid var(--accent-track)}
