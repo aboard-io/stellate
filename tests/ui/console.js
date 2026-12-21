@@ -784,12 +784,14 @@ module.exports = (H, assert) => {
       // the operator: its kind, then its wave; the selection heard when there is one
       await run('osc a'); assert(said().some(s => /OPERATOR A: \w+/.test(s)) && U.console.links.map(l => l.label).slice(0, 9).join(' ') === 'OFF OSC FM TABLE PD PLUCK SAMPLE VOICE DRUM', 'osc: what it is, the kinds it could be: ' + said().join('|'));
       const h2 = Doc.history.length; await run(String(1 + U.console.links.findIndex(l => l.label === 'PD')));
-      assert(tr().patch.ops[0].type === 'PD' && Doc.history.length === h2 + 1 && said().some(s => /IS NOW PD .*HEAR/.test(s)), 'a kind put on and heard: ' + said().join('|'));
-      await run(String(1 + U.console.links.findIndex(l => l.label === 'OSC'))); assert(tr().patch.ops[0].type === 'OSC', 'another number, another kind');
+      const op0 = () => tr().patch.ops[0]; // (OSC and PD are the one oscillator: a TABLE on BASICS or on PD, docs/CUBE.md)
+      assert(op0().type === 'TABLE' && op0().table === 'PD' && Doc.history.length === h2 + 1 && said().some(s => /IS NOW PD .*HEAR/.test(s)), 'a kind put on and heard: ' + said().join('|'));
+      await run(String(1 + U.console.links.findIndex(l => l.label === 'FM'))); assert(op0().type === 'FM', 'a number tries another');
+      await run(String(1 + U.console.links.findIndex(l => l.label === 'OSC'))); assert(op0().type === 'TABLE' && op0().table === 'BASICS', 'another number, another kind');
       await run('osc wave'); const waves = U.console.links.map(l => l.label); assert(waves.includes('SAW') && waves.includes('PULSE'), 'osc wave: the waves: ' + waves.join(' '));
       await run('= c2 c3 c2 eb'); await run('sel bar 1'); heard.length = 0; await run('osc wave pulse');
-      assert(M.WAVES[tr().patch.ops[0].wave] === 'PULSE' && heard.some(x => x.n === 4) && said().some(s => /HEAR THE SELECTION/.test(s)), 'a wave put on, the selection heard with it');
-      await run('undo'); assert(M.WAVES[tr().patch.ops[0].wave] !== 'PULSE', 'undo: the wave it had');
+      assert(op0().table === 'BASICS' && op0().pos === M.genPos('BASICS', 3) && heard.some(x => x.n === 4) && said().some(s => /HEAR THE SELECTION/.test(s)), 'a wave put on, the selection heard with it');
+      await run('undo'); assert(op0().pos !== M.genPos('BASICS', 3), 'undo: the wave it had');
       await run('osc b'); assert(U.op === 1 && said().some(s => /OPERATOR B:/.test(s)), 'osc b: the second operator');
       await run('osc nosuch'); assert(errs().some(s => /NO KIND OF OPERATOR/.test(s)), 'a kind there is not');
       // a drum track: its kits
@@ -802,8 +804,9 @@ module.exports = (H, assert) => {
     const errs = () => U.console.log.filter(e => e.k === 'err').map(e => e.s);
     try {
       // the lists are the folders
-      const filed = (/** @type {string} */ kind) => fs.readdirSync(path.join(dir, kind)).flatMap(f => fs.statSync(path.join(dir, kind, f)).isDirectory() ? fs.readdirSync(path.join(dir, kind, f)).filter(g => A.splPaths[kind + '/' + g.replace(/\.spl$/, '')] === kind + '/' + f + '/' + g.replace(/\.spl$/, '')) : [f]).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).sort(); // (one folder down too, effects/filter; not mangles/patched, the alternatives the catalog leaves out)
-      for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, filed(k.kind), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
+      const filed = (/** @type {string} */ kind) => fs.readdirSync(path.join(dir, kind)).flatMap(f => fs.statSync(path.join(dir, kind, f)).isDirectory() ? fs.readdirSync(path.join(dir, kind, f)).filter(g => A.splPaths[kind + '/' + g.replace(/\.spl$/, '')] === kind + '/' + f + '/' + g.replace(/\.spl$/, '')) : [f]).filter(f => f.endsWith('.spl')).map(f => f.replace(/\.spl$/, '')).filter(f => kind !== 'libraries' || !(f.startsWith('ui-') || f.startsWith('gm-bank') || f === 'universal-gm')).sort(); // (not the host's libraries, tools/spl_catalog.mjs; one folder down too, effects/filter; not mangles/patched, the alternatives the catalog leaves out)
+      const data = kind => fs.readdirSync(path.join(dir, '..', kind)).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).sort(); // (those that are data now, not scripts: ui/wipes, ui/tutorials ...)
+      for (const k of A.SPL_SHIPPED) assert.deepStrictEqual(k.files, fs.existsSync(path.join(dir, k.kind)) ? filed(k.kind) : data(k.kind), 'the ' + k.name + ' listed are ui/spl/' + k.kind + '\'s');
       await run('open'); assert(U.console.links.some(l => l.line === 'open songs') && U.console.links.some(l => l.line === 'open studios'), 'open: the kinds as links: ' + U.console.links.map(l => l.line).join('|'));
       await run('open studies'); assert(U.console.links.some(l => l.line === 'open studios/' + A.SPL_SHIPPED.find(k => k.kind === 'studios').files[0]), 'a kind: its scripts as links');
       const genres = JSON.parse(fs.readFileSync(path.join(dir, 'genres/index.json'), 'utf8')).genres;
@@ -872,7 +875,7 @@ module.exports = (H, assert) => {
       assert.strictEqual(tab('sound use acid bo').text, 'sound use acid box ', 'a sound by its name');
       assert(tab('osc p').list.includes('pd') && tab('osc p').list.includes('pluck'), 'osc: the kinds of operator: ' + tab('osc p').list.join(' '));
       assert(tab('osc ').list.includes('wave') && tab('osc ').list.includes('b'), 'osc: wave and the operators');
-      await A.consoleLine('osc a'); await A.consoleLine('osc osc'); // (an OSC, with its waves, whatever a test before left on the track)
+      await A.consoleLine('osc a'); await A.consoleLine('osc osc'); // (the oscillator, with its waves, whatever a test before left on the track)
       assert(tab('osc wave sa').text === 'osc wave saw ' || tab('osc wave sa').list.includes('saw'), 'osc wave: the waves: ' + JSON.stringify(tab('osc wave sa')));
       assert.strictEqual(tab('open songs/fif').text, 'open songs/fifty-hertz ', 'open: a kind\'s script');
       assert.strictEqual(tab('open tape-s').text, 'open tape-study ', 'open: a script by its name');

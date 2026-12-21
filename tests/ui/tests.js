@@ -59,7 +59,7 @@ module.exports = (H, assert) => {
         H.click(...H.center(h));
         assert(K.menu && K.menu.id === id, 'menu opens: ' + p.key + ' ' + id);
         H.frames(1);
-        const items = K.hits.filter(x => x.menuItem != null && x.menuItem !== before);
+        const items = K.hits.filter(x => x.menuItem != null && x.menuItem !== K.menu.cur); // (a place in the menu: its headings count)
         const it = items.find(x => !(K.menu.opts[x.menuItem] || {}).disabled && !(K.menu.opts[x.menuItem] || {}).sep);
         if (!it) { closeAll(); continue; }
         H.click(...H.center(it));
@@ -1324,7 +1324,8 @@ module.exports = (H, assert) => {
       H.clickId('op0.fixed'); H.frames(1); assert.strictEqual(op().fixed, 0, 'and back to a ratio');
       assert(H.hit('op0.ratio') && !H.hit('op0.hz'), 'RATIO again');
       // OSC: the waves, by family, from the menu; ADDITIVE's partials drawn
-      C.exec('op.kind', { k: 0, type: 'OSC' }); H.frames(1);
+      // (a wave of the library: the four plain ones are the cube's, docs/CUBE.md, and have no menu of waves)
+      Object.assign(op(), { type: 'OSC', wave: M.W.LIB0 }); H.frames(1);
       H.clickId('op0.wave'); H.frames(1); assert(K.menu, 'the wave menu opens');
       const items = K.menu.opts.filter(it => it.cmd === 'op.value'); assert.strictEqual(items.length, D.WAVE_VALS.length, 'every wave in the menu');
       assert(K.menu.opts.some(it => it.sep && it.label === 'NOISE'), 'grouped by family');

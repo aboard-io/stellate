@@ -345,8 +345,8 @@ module.exports = (H, assert) => {
       assert.strictEqual(M.song.scale, 'DORIAN', 'gardenWeather set scale');
       C.exec('studio.leave'); await settle();
       await C.exec('studio.open', { name: 'storyboard' }); await settle();
-      C.exec('play.storyMood', { k: 0, mood: 'BRIGHTER' }); C.exec('play.storyWrite'); H.frames(1);
-      assert(M.song.sections.length >= 4, 'storyWrite ensured 4 sections');
+      C.exec('play.storyMood', { k: 0, mood: 'BRIGHTER' }); C.exec('play.storyKeep'); H.frames(1);
+      assert(M.song.sections.length >= 4, 'storyKeep ensured 4 sections');
       C.exec('studio.leave'); await settle();
       await C.exec('studio.open', { name: 'pocket' }); await settle();
       C.exec('play.pocketMode', { mode: 'PADS' }); H.frames(1); lints('play:pocket:pads');

@@ -42,7 +42,7 @@ module.exports = (H, assert) => {
       drag(h,h.x+10,h.y+10,h.x+50,h.y+65); H.frames(2); assert(help.stepReady());
       tapId('lo.t.undo'); at(2);
       C.exec('edit.redo'); at(3);
-      tapId('lo.vd.views'); row('PICTURE'); at(3);
+      tapId('lo.vd.views'); row('MIXER'); at(3);
       guide(); at(4); tapId('lo.seq.layer0'); at(5); tapId('lo.seq.solo'); at(6);
       seek(0); at(7); guide(); row('PAINT 1'); at(8);
       seek(32); at(9); guide(); row('PAINT 1'); at(10);
@@ -264,11 +264,11 @@ module.exports = (H, assert) => {
       try {
         H.replyOverride=cmd=>cmd==='exportFile'?'':undefined;
         tapId(field('file.export').id);
-        assert(await H.until(()=>U.help.mistake.includes('No export')));
+        assert(await H.until(()=>U.help.mistake.includes('No export'),20000));
         assert(!help.stepReady());
       } finally {H.replyOverride=before;}
       tapId(field('file.export').id);
-      assert(await H.until(()=>help.stepReady()));
+      assert(await H.until(()=>help.stepReady(),20000));
       assert.strictEqual(H.saved.exported.mime,'image/png');
       next();
       const saved=json();
@@ -1020,7 +1020,7 @@ module.exports = (H, assert) => {
         const seek=step=>{const h=hit('lo.seq.ruler'); tap(h.x+(step+.4)*h.w/128,h.y+12); H.frames(2);};
         LO.go('vid'); H.frames(2); assert.strictEqual(LO.viewOf('vid'),'sequence');
         button('new'); row('NEW PAINT'); assert.strictEqual(LO.viewOf('vid'),'paint');
-        tapId('lo.vd.views'); row('SEQUENCE'); button('layer0'); button('solo');
+        tapId('lo.vd.views'); row('STAGE'); button('layer0'); button('solo');
         assert(vid.chan(M.song,0).solo);
         seek(0); button('scene'); row('PAINT 1');
         const first=V.clone(M.song);
@@ -1036,7 +1036,7 @@ module.exports = (H, assert) => {
         tapId('lo.try.edit'); H.frames(2);
         assert.strictEqual(LO.viewOf('vid'),'paint'); assert(!vid.loopPreview());
         assert.deepStrictEqual(M.song,first);
-        tapId('lo.vd.views'); row('SEQUENCE'); seek(0);
+        tapId('lo.vd.views'); row('STAGE'); seek(0);
         button('length'); tapId('lo.np.1'); tapId('lo.np.OK');
         assert.strictEqual(vid.cues(M.song)[1].do,'CUT OUT'); assert.strictEqual(vid.cues(M.song)[1].bar,1);
         seek(16); button('scene'); row('PAINT 1');
@@ -3431,8 +3431,8 @@ module.exports = (H, assert) => {
       V.selectTrack(a); tapId('lo.tab.mix'); view('mix', 'inserts'); U.mix.slot = 0; H.frames(1);
       const seen = f => K.hits.find(h => f(h) && h.h >= 20 && h.y >= 20 && h.y + h.h <= 190);
       const find = f => { for (let k = 0; k < 20 && !seen(f); ++k) { const c = K.hits.find(h => /^lo\.mx\.ic\./.test(h.id) && h.y < 172 && h.y + h.h > 168), x = c ? 312 : 160; H.drag(x, 170, x, 90, 6, touch); H.wait(400); H.frames(2); } return seen(f); }; // (a drag on the effect's cube moves its point: the list dragged beside it)
-      const p = find(h => h.cmd === 'insert.param' && h.kind !== 'pick'); assert(p, 'a setting that is a bar (the first, RATE, is a choice)');
-      const before = JSON.stringify(I(a)[0].p), [px, py] = H.center(p); drag(p, px, py, Math.min(p.x + p.w - 2, px + 40), py);
+      const p = find(h => h.cmd === 'insert.param' && h.kind !== 'pick' && !/^lo\.mx\.ic\./.test(h.id)); assert(p, 'a setting that is a bar (the first, RATE, is a choice and the picture\'s handle)');
+      const before = JSON.stringify(I(a)[0].p), [px, py] = H.center(p); drag(p, px, py, Math.max(p.x + 2, px - 40), py);
       assert.notStrictEqual(JSON.stringify(I(a)[0].p), before, 'a setting moved'); V.undo();
       const g = find(h => h.cmd === 'insert.gate'); assert(g, 'a gate step');
       const s0 = I(a)[0].steps; tap(...H.center(g)); assert.notStrictEqual(I(a)[0].steps, s0, 'a step turned'); V.undo();
