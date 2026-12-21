@@ -803,8 +803,5 @@ def render_floppy_modal(song_d, st, ctx)
   ])
 
   let body = ui_el("div", "floppy-body", [preview, side])
-  return {t: "frag", ch: [
-    ui_el_a("div", "popover-backdrop", {on_click: "close_floppy"}, []),
-    ui_el("section", "floppy-modal ds-modal", [head, body])
-  ]}
+  return ui_modal("floppy-modal", "Floppy Disk", {do: "close_floppy"}, [head, body])
 end

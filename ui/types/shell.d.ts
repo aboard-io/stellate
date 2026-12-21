@@ -102,6 +102,7 @@ interface S88BootScreenApi {
 interface S88WebApi {
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   masterScope?():Float32Array|null;
+  masterSpectrum?():Uint8Array|null;
   loadStudioBanks?():Promise<void>;
   call: EngineCall;
   addEventListener(name: string, fn: (json: string) => void): void;

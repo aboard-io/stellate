@@ -663,7 +663,7 @@
   /**
    * A body as a JavaScript function's source.
    * @param {any[]} body
-   * @param {{ top: boolean, ps: string[], lib: string | null, again: boolean, waits: (f: string) => boolean, async: boolean }} o
+   * @param {{ top: boolean, ps: string[], lib: string | null, again: boolean, waits: (f: string) => boolean, async: boolean, origins?: boolean }} o
    */
   function writeJs(body, o) {
     const names = new Set(o.ps), temps = /** @type {string[]} */ ([]), K = /** @type {any[]} */ ([]); let uid = 0;

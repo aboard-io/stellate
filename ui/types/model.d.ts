@@ -196,6 +196,8 @@ interface S88Model {
   BUILT_SLOTS: number[];
   builtSlots(o: Partial<Operator> | null | undefined): number;
   GEN: Record<string, string[]>;
+  needsBanks(p: { ops?: { type: string; table?: string }[] } | null | undefined): boolean;
+  SING_BREATH: number;
   GEN_Y: Record<string, string>;
   GEN_Z: Record<string, string>;
   NOISE_COLOURS: string[];

@@ -114,7 +114,7 @@ assert.equal(band.studyTransition(.53,.45,dynamics,99).mode,'ECHO OUT');
 assert.equal(band.studyTransition(.55,.63,dynamics,99),undefined);
 assert.equal(band.energyBase({family:'DANCE'}),'HOUSE');
 const window={matchMedia:()=>({matches:false})};
-for(const file of ['studio-components','model-kit'])runInNewContext(readFileSync(new URL('../ui/'+file+'.js',import.meta.url),'utf8'),{window});
+for(const file of ['studio-components','model-kit'])runInNewContext(readFileSync(new URL('../ui/studio/lib/'+file+'.js',import.meta.url),'utf8'),{window});
 const {lfoActive}=window.S88Studio;
 const patch={mod:[{src:13,dst:'CUTOFF',amt:50}]};
 assert.equal(lfoActive(patch,3),true);

@@ -3161,11 +3161,13 @@ B.playStudy = (study, seed, staff) => {
   return song;
 };
 // Curve boundaries are shared with the visual and spoken previews.
-const energyBases={ELECTRONIC:'SYNTHWAVE',DANCE:'HOUSE',ROCK:'ROCK',JAZZ:'JAZZ',AMBIENT:'AMBIENT',WORLD:'WORLD FOLK'};
-B.energyBase = profile => BY.has(profile?.base) ? profile.base : energyBases[profile?.family] || 'SYNTHWAVE';
+const energyBases=/** @type {Record<string, string>} */ ({ELECTRONIC:'SYNTHWAVE',DANCE:'HOUSE',ROCK:'ROCK',JAZZ:'JAZZ',AMBIENT:'AMBIENT',WORLD:'WORLD FOLK'});
+B.energyBase = profile => profile?.base && BY.has(profile.base) ? profile.base : energyBases[profile?.family || ''] || 'SYNTHWAVE';
 B.studyDynamics = (study, genre, seed, profile, entries) => {
   const g=B.genre(profile ? B.energyBase(profile) : genre);
+  if(!g) throw Error('no genre '+genre);
   const hasBass=Object.values(study.parts).some(p=>p.notes.some(n=>n[3]===1));
+  /** @type {BandMember[]} */
   const voices=hasBass ? [3,1,2] : [3,2];
   const entry=.57+rng(hash(seed,study.year))()*.12;
   const threshold=clamp((entries?.keys??profile?.keys??entry*100)/100,0,1);
@@ -3178,7 +3180,7 @@ B.studyDynamics = (study, genre, seed, profile, entries) => {
   return {base:g.name,voices,threshold,drumEntry,transitions,sounds,drums:!!drums};
 };
 B.studyTransition = (a,b,{threshold,drums,drumEntry,transitions},seed) => {
-  const crosses = x => (a<x)!==(b<x);
+  const crosses = (/** @type {number} */ x) => (a<x)!==(b<x);
   const crossing = crosses(threshold) || (drums && crosses(drumEntry));
   const delta = Math.abs(b-a);
   if(transitions>0 && (delta>.16 || (crossing && delta>.04)))
@@ -3197,16 +3199,18 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   const right = B.playStudy(study, seed, 0).tracks[0].patterns;
   const dynamics=B.studyDynamics(study,genre,seed,profile,entries);
   const {voices,threshold,drumEntry}=dynamics;
-  const total = song.band.bars;
-  function energy(bar) {
+  const record = song.band, units = record?.units;
+  if (!record || !units) throw Error('no record of '+study.name);
+  const total = record.bars || 1;
+  function energy(/** @type {number} */ bar) {
     const x = clamp(bar/total,0,1)*(contour.length-1), i = Math.floor(x);
     return clamp(contour[i]+((contour[i+1]??contour[i])-contour[i])*(x-i),0,1);
   }
-  song.band.genre = genre;
-  song.band.energy = contour.slice();
-  if(profile) song.band.energyProfile=clone(profile);
-  if(entries) song.band.energyEntries={keys:entries.keys,drums:entries.drums};
-  song.band.members = [0,1,2,3].map(m=>voices.indexOf(m));
+  record.genre = genre;
+  record.energy = contour.slice();
+  if(profile) record.energyProfile=clone(profile);
+  if(entries) record.energyEntries={keys:entries.keys,drums:entries.drums};
+  record.members = /** @type {BandMember[]} */ ([0,1,2,3]).map(m=>voices.indexOf(m));
   song.bpm = clamp(Math.round(song.bpm*.55 + (g.bpm||song.bpm)*.45),30,240);
   if(profile?.bpm)song.bpm=clamp(Math.round(profile.bpm),55,200);
   song.swing = gx.feel?.swing ?? clamp(50+Math.round(gx.swing/4),50,75);
@@ -3214,7 +3218,6 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   song.fx = fxFor(g);
   const pulse = B.pulse(study.meter);
   const sustained = /AMBIENT|DREAM|CHORALE|STRINGS/.test(kindName(g));
-  const units = song.band.units;
   song.scenes = units.map((u,i)=>{
     const a = energy(u.start), b = energy(u.start+u.bars);
     const section = song.sections[i];
@@ -3279,6 +3282,7 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   B.chainFx(song);
   return song;
 };
+/** @type {BandApi['classifyArchetype']} */
 function classifyGenreArchetype(g) {
   const txt = `${g.name || ''} ${g.family || ''} ${g.tradition || ''} ${(g.flags || []).join(' ')}`.toUpperCase();
   if (/EXPERIMENTAL|IDM|GLITCH|NOISE|AVANT|CONCRETE|MODULAR|HYPERPOP|DECONSTRUCT|INDUSTRIAL/.test(txt) && !/ROCK|METAL/.test(txt)) return 'EXPERIMENTAL_IDM';
@@ -3298,6 +3302,7 @@ function classifyGenreArchetype(g) {
 }
 B.classifyArchetype = classifyGenreArchetype;
 
+/** @param {BandSong} out @param {BandGenre} g @param {string} arch @param {number} seed */
 function addDrumTurnaroundSubs(out, g, arch, seed) {
   if (!out || !Array.isArray(out.tracks)) return;
   if (arch === 'AMBIENT_DREAM' || B.isChant(g.name)) return;

@@ -3,7 +3,9 @@
 // it changes when the file does. tools/cache-tags.json keeps each tagged file's tag and a hash of the file as it was at
 // that tag; this fails when the file has changed and its tag has not.
 //   node tools/cache_tags.mjs           the check
-//   node tools/cache_tags.mjs --write   record the tags and hashes as they are now (after bumping a tag)
+//   node tools/cache_tags.mjs --bump    count up the tag of every file that changed, wherever ui/ names it, and record it
+//   node tools/cache_tags.mjs --write   record the tags and hashes as they are now (after bumping a tag by hand)
+// The Studio's own files need none of this: its page asks for them by build (ui/index.html, tools/build_pwa.mjs).
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
@@ -31,24 +33,40 @@ for (const f of files) {
     if (have) have.where.push(where); else found.set(file, { tag: m[2], where: [where] });
   }
 }
-const hashOf = file => createHash('sha256').update(readFileSync(join(UI, file))).digest('hex').slice(0, 16);
+const hashOf = (/** @type {string} */ file) => createHash('sha256').update(readFileSync(join(UI, file))).digest('hex').slice(0, 16);
+const recorded = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {};
+if (process.argv.includes('--bump')) {
+  for (const [file, was] of Object.entries(recorded)) {
+    const cur = found.get(file); if (!cur || cur.tag !== was.tag || hashOf(file) === was.hash) continue;
+    const next = cur.tag.replace(/\d+$/, n => String(+n + 1));
+    if (next === cur.tag) { console.error('cache tags: ' + file + '?' + cur.tag + ' does not end in a number: bump it by hand'); process.exit(1); }
+    // (a worker reads its own tag too, so its file is among them)
+    for (const f of files) {
+      const text = readFileSync(f, 'utf8'), self = f === join(UI, file) ? text.replaceAll("'?" + cur.tag + "'", "'?" + next + "'") : text;
+      const out = self.replaceAll(file + '?' + cur.tag, file + '?' + next);
+      if (out !== text) writeFileSync(f, out);
+    }
+    console.log('cache tags: ' + file + '?' + cur.tag + ' -> ?' + next);
+    cur.tag = next;
+  }
+}
 const now = {};
 for (const [file, { tag }] of [...found].sort()) {
   if (!existsSync(join(UI, file))) { console.error('cache tags: ' + file + '?' + tag + ' names no file in ui/'); process.exitCode = 1; continue; }
   now[file] = { tag, hash: hashOf(file) };
 }
 
-if (process.argv.includes('--write')) {
+if (process.argv.includes('--write') || process.argv.includes('--bump')) {
   writeFileSync(LIST, JSON.stringify(now, null, 2) + '\n');
   console.log('cache tags: ' + Object.keys(now).length + ' recorded in tools/cache-tags.json');
 } else {
-  const was = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {};
+  const was = recorded;
   let bad = 0;
   for (const [file, cur] of Object.entries(now)) {
     const old = was[file], at = found.get(file).where.join(', ');
     if (!old) { console.error('cache tags: ' + file + '?' + cur.tag + ' (' + at + ') is not recorded: node tools/cache_tags.mjs --write'); bad++; }
     else if (old.tag !== cur.tag) { console.error('cache tags: ' + file + ' is ?' + cur.tag + ' now, recorded at ?' + old.tag + ': node tools/cache_tags.mjs --write'); bad++; }
-    else if (old.hash !== cur.hash) { console.error('cache tags: ui/' + file + ' changed but is still ?' + cur.tag + ': bump the tag (' + at + '), then node tools/cache_tags.mjs --write'); bad++; }
+    else if (old.hash !== cur.hash) { console.error('cache tags: ui/' + file + ' changed but is still ?' + cur.tag + ': node tools/cache_tags.mjs --bump (' + at + ')'); bad++; }
   }
   for (const file of Object.keys(was)) if (!now[file]) { console.error('cache tags: ' + file + ' is recorded but no longer tagged: node tools/cache_tags.mjs --write'); bad++; }
   if (bad) process.exitCode = 1;

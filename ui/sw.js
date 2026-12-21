@@ -50,7 +50,7 @@ self.addEventListener('activate', e => {
     await self.clients.claim();
     // A broken, previously cached player may fail before registering its
     // own update. Only a dedicated repair visit opts into this navigation.
-    if (new URL(self.location.href).search!=='?studio-9') for (const w of await windows()) {
+    if (new URL(self.location.href).search!=='?studio-10') for (const w of await windows()) {
       const u=new URL(w.url);
       if (w.frameType==='top-level' && u.searchParams.get('repair')==='1' && u.searchParams.get('studio')==='acid')
         void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href);

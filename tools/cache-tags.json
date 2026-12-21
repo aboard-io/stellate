@@ -4,11 +4,11 @@
     "hash": "5abab128fca41b53"
   },
   "sw.js": {
-    "tag": "studio-9",
-    "hash": "e1b9e47508faa691"
+    "tag": "studio-10",
+    "hash": "5ab44721f274aac7"
   },
   "worklet.js": {
-    "tag": "8",
-    "hash": "eccf783a8f51d25a"
+    "tag": "9",
+    "hash": "ba0f268e05d248b9"
   }
 }

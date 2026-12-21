@@ -305,11 +305,11 @@ M.songForEngine = (source=M.song) => JSON.stringify(source, withGrooves);
 // the engine keeps them in its copy and reads nothing else again (a VIDEO fader's drag chopped the music)
 /** @type {any} */
 let sent = null;
-/** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
+// a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
-const isMixPath = path => {
+const isMixPath = (/** @type {(string | number)[]} */ path) => {
   const n = path.length;
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
   if (n === 2 && path[0] === 'mix') return path[1] === 'consoleDrive' || path[1] === 'consoleOn';
@@ -333,6 +333,7 @@ const isMixPath = path => {
   }
   return false;
 };
+/** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b) => {
   if (!sent || !a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */

@@ -299,6 +299,9 @@ interface BandRecord extends Partial<BandKept> {
   sung?: { track: number; bank: string; lang: string; notes: number; rap: boolean };
   added?: { role: BandMemberRole; genre: string; track: number; seed: number }[];
   moreLike?: BandMoreLikeInfo;
+  palette?: string; archetype?: string;
+  /** the line a printed score was arranged by (B.arrangeStudy), and what it was arranged for */
+  energy?: number[]; energyProfile?: BandEnergyProfile; energyEntries?: BandEnergyEntries;
 }
 /** a song the band builds or changes */
 interface BandSong extends SongData {
@@ -387,6 +390,8 @@ type BandMembersWanted = (number | string | boolean | null)[] | null | undefined
 /** build's choices */
 interface BandBuildOpts {
   curve?: string | number[];
+  /** the genre's own settings, over the genre: what the Studio's composers let you change */
+  palette?: string; key?: number; mode?: BandModeName; chord?: BandGenre['chord']; plan?: BandGenre['plan']; swing?: number; cycleRot?: number; bpm?: number;
   genre?: string; themes?: (string | null | undefined)[] | null; members?: BandMembersWanted; seed?: number;
   bars?: number; whole?: boolean; lyric?: string; name?: string; literal?: boolean; rules?: BandRules | null;
 }
@@ -394,6 +399,15 @@ interface BandBuildOpts {
 interface BandAddOpts {
   role?: BandMemberRole | number | string; genre?: string; track?: number | 'new'; seed?: number; theme?: string; replace?: boolean; lyric?: string;
 }
+
+/** where the keys and the drums come in, 0..100 along the energy line */
+interface BandEnergyEntries { keys?: number; drums?: number }
+/** a genre made in the Studio's Genre Lab: a named base or a family, and the settings over it */
+interface BandEnergyProfile extends BandEnergyEntries {
+  base?: string; family?: string; bpm?: number; transitions?: number;
+  cast?: ({ name: string; kit?: Patch[]; patch?: Patch } | null | undefined)[];
+}
+interface BandStudyDynamics { base: string; voices: BandMember[]; threshold: number; drumEntry: number; transitions: number; sounds: (string | null)[]; drums: boolean }
 
 /** ui/stellate.js: window.S88.band */
 interface BandBarPrint {
@@ -418,6 +432,12 @@ interface BandApi {
   // the genres and the presets
   studies: BandStudy[];
   playStudy(study: BandStudy, seed: number, staff?: number): BandSong;
+  energyBase(profile: BandEnergyProfile | null | undefined): string;
+  studyDynamics(study: BandStudy, genre: string, seed: number, profile?: BandEnergyProfile | null, entries?: BandEnergyEntries | null): BandStudyDynamics;
+  studyTransition(a: number, b: number, dynamics: BandStudyDynamics, seed: number): { mode: string; length: string; mix: number; seed: number } | undefined;
+  arrangeStudy(name: string, genre: string, seed: number, contour: number[], profile?: BandEnergyProfile | null, entries?: BandEnergyEntries | null): BandSong;
+  /** a genre's family of arrangements ('HOUSE_ACID', 'JAZZ_BOSSA', ...), by the words of its name and tags */
+  classifyArchetype(g: Pick<BandGenre, 'name'> & Partial<BandGenre>): string;
   setGenres(doc: { genres?: BandGenre[]; studies?: BandStudy[] } | BandGenre[] | null | undefined): number;
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;

@@ -6,6 +6,7 @@
 interface WorkletPort {
   onmessage: ((e: { data: any }) => void) | null;
   postMessage(message: any): void;
+  close(): void;
 }
 declare class AudioWorkletProcessor {
   readonly port: WorkletPort;

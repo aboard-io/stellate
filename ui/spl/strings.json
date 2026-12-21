@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4212,
+ "count": 4179,
  "strings": [
   {
    "id": "001698d357",
@@ -134,7 +134,7 @@
    "id": "015ddfdcf1",
    "text": "Live LFO ",
    "at": [
-    "libraries/ui-sound:582 map:title"
+    "libraries/ui-sound:574 map:title"
    ]
   },
   {
@@ -349,14 +349,14 @@
    "id": "036423671d",
    "text": "Master output volume — drag to adjust",
    "at": [
-    "libraries/ui-home:559 map:tip"
+    "libraries/ui-home:496 map:tip"
    ]
   },
   {
    "id": "036e82fdf1",
    "text": " division",
    "at": [
-    "libraries/ui-mix:746 map:title"
+    "libraries/ui-mix:742 map:title"
    ]
   },
   {
@@ -687,7 +687,7 @@
    "id": "068d7aa2fa",
    "text": "Export / import full song as an optical 3.5-inch Reed-Solomon floppy PNG",
    "at": [
-    "libraries/ui-home:574 map:title"
+    "libraries/ui-home:511 map:title"
    ]
   },
   {
@@ -731,7 +731,7 @@
    "id": "0721529b7a",
    "text": "Expand row to edit 3-Band EQ & Low Cut",
    "at": [
-    "libraries/ui-mix:497 map:title"
+    "libraries/ui-mix:493 map:title"
    ]
   },
   {
@@ -774,7 +774,7 @@
    "id": "077a3b5930",
    "text": "Bar ",
    "at": [
-    "libraries/ui-lanes:348 map:title"
+    "libraries/ui-lanes:293 map:title"
    ]
   },
   {
@@ -801,8 +801,8 @@
     "libraries/ui-editors:778 map:left",
     "libraries/ui-editors:876 map:left",
     "libraries/ui-lanes:131 map:left",
-    "libraries/ui-lanes:345 map:left",
-    "libraries/ui-lanes:532 map:left",
+    "libraries/ui-lanes:290 map:left",
+    "libraries/ui-lanes:477 map:left",
     "libraries/ui-pro:146 map:left"
    ]
   },
@@ -958,7 +958,7 @@
    "id": "09104da8bd",
    "text": "Auto-equalize all tracks (HPF low-cut, kick/bass carve, unmasking, presence)",
    "at": [
-    "libraries/ui-mix:876 map:title"
+    "libraries/ui-mix:872 map:title"
    ]
   },
   {
@@ -1184,7 +1184,7 @@
    "id": "0b143f6ea2",
    "text": "Duplicate this pattern for this slot and edit",
    "at": [
-    "libraries/ui-lanes:445 map:title"
+    "libraries/ui-lanes:390 map:title"
    ]
   },
   {
@@ -1582,7 +1582,7 @@
    "id": "0e2395e0bf",
    "text": " · MIDI ",
    "at": [
-    "libraries/ui-home:688 map:title"
+    "libraries/ui-home:625 map:title"
    ]
   },
   {
@@ -1800,13 +1800,6 @@
    "max": 180
   },
   {
-   "id": "0f954e5780",
-   "text": "Home Page SPL Source",
-   "at": [
-    "libraries/ui-home:232 ds_modal_head(title)"
-   ]
-  },
-  {
    "id": "0f95caa5bc",
    "text": "A low-pass filter keeps the harmonics below its cutoff. Down is darker, up is brighter. Here the cutoff follows the key.",
    "at": [
@@ -1919,7 +1912,7 @@
    "id": "101d76bea0",
    "text": "Routing Algorithm",
    "at": [
-    "libraries/ui-sound:233 map:title"
+    "libraries/ui-sound:225 map:title"
    ]
   },
   {
@@ -2172,13 +2165,6 @@
    ]
   },
   {
-   "id": "1255c64770",
-   "text": "motif-scale.spl (Scale & Chord Coordinates)",
-   "at": [
-    "libraries/ui-home:230 map:label"
-   ]
-  },
-  {
    "id": "125bcb5854",
    "text": "West-Coast acid bite",
    "at": [
@@ -2375,7 +2361,7 @@
    "id": "144247b017",
    "text": "Remove lane",
    "at": [
-    "libraries/ui-lanes:273 map:title"
+    "libraries/ui-lanes:218 map:title"
    ]
   },
   {
@@ -2487,7 +2473,7 @@
    "id": "1566434ed2",
    "text": " — click to add or pick a pattern",
    "at": [
-    "libraries/ui-ops:232 map:title"
+    "libraries/ui-ops:219 map:title"
    ]
   },
   {
@@ -2619,7 +2605,7 @@
    "id": "1680e3e257",
    "text": "Remove ",
    "at": [
-    "libraries/ui-mix:623 map:title",
+    "libraries/ui-mix:619 map:title",
     "libraries/ui-patchbay:144 map:title"
    ]
   },
@@ -2721,7 +2707,7 @@
    "id": "1749a906ec",
    "text": "Pulse Loop",
    "at": [
-    "libraries/ui-sound:320 map:label"
+    "libraries/ui-sound:312 map:label"
    ]
   },
   {
@@ -2742,7 +2728,7 @@
    "id": "177250b088",
    "text": "Select & hit ",
    "at": [
-    "libraries/ui-sound:62 map:title"
+    "libraries/ui-sound:54 map:title"
    ]
   },
   {
@@ -2901,7 +2887,7 @@
    "id": "189b874da8",
    "text": "Apply a surprise transform recipe",
    "at": [
-    "libraries/ui-ops:331 map:title"
+    "libraries/ui-ops:318 map:title"
    ]
   },
   {
@@ -3209,7 +3195,7 @@
    "id": "1b3d2ec7c9",
    "text": "Octave up",
    "at": [
-    "libraries/ui-home:652 map:title"
+    "libraries/ui-home:589 map:title"
    ]
   },
   {
@@ -3266,7 +3252,7 @@
    "id": "1bc48e34be",
    "text": "Add MSEG point (up to 16)",
    "at": [
-    "libraries/ui-sound:329 map:title"
+    "libraries/ui-sound:321 map:title"
    ]
   },
   {
@@ -3510,7 +3496,7 @@
    "id": "1df7d952d5",
    "text": "Expand shared bottom keyboard",
    "at": [
-    "libraries/ui-home:637 map:title"
+    "libraries/ui-home:574 map:title"
    ]
   },
   {
@@ -3532,7 +3518,7 @@
    "id": "1e64a9a0ca",
    "text": "Automation lanes",
    "at": [
-    "libraries/ui-studio:349 map:title"
+    "libraries/ui-studio:324 map:title"
    ]
   },
   {
@@ -4008,7 +3994,7 @@
    "id": "22184efd7a",
    "text": "Step Grid Resolution (Multi-Bar, Straight & Triplet)",
    "at": [
-    "libraries/ui-ops:247 map:title"
+    "libraries/ui-ops:234 map:title"
    ]
   },
   {
@@ -4029,7 +4015,7 @@
    "id": "224245906e",
    "text": "MSEG Sustain Point",
    "at": [
-    "libraries/ui-sound:328 map:title"
+    "libraries/ui-sound:320 map:title"
    ]
   },
   {
@@ -4100,7 +4086,7 @@
    "id": "22fa5786b4",
    "text": "Master Glue Compressor",
    "at": [
-    "libraries/ui-mix:946 map:title"
+    "libraries/ui-mix:942 map:title"
    ]
   },
   {
@@ -4206,7 +4192,7 @@
    "id": "23936b76e8",
    "text": "Remove insert",
    "at": [
-    "libraries/ui-mix:443 map:title"
+    "libraries/ui-mix:439 map:title"
    ]
   },
   {
@@ -4337,7 +4323,7 @@
    "id": "24603353cc",
    "text": "Load MSEG curve preset",
    "at": [
-    "libraries/ui-sound:326 map:title"
+    "libraries/ui-sound:318 map:title"
    ]
   },
   {
@@ -4423,7 +4409,7 @@
    "id": "25058dab17",
    "text": "FX: OFF",
    "at": [
-    "libraries/ui-mix:534 map:label",
+    "libraries/ui-mix:530 map:label",
     "libraries/ui-patchbay:42 map:label"
    ]
   },
@@ -4762,7 +4748,7 @@
    "id": "27ff296964",
    "text": "LFO Tempo Sync",
    "at": [
-    "libraries/ui-sound:588 map:title"
+    "libraries/ui-sound:580 map:title"
    ]
   },
   {
@@ -4995,7 +4981,7 @@
    "id": "29e6a299fe",
    "text": "Mono Bass Crossover",
    "at": [
-    "libraries/ui-mix:967 map:title"
+    "libraries/ui-mix:963 map:title"
    ]
   },
   {
@@ -5025,7 +5011,7 @@
    "id": "29f511389b",
    "text": "Cycle slot pool tier: PERIOD 256 → EXPANDED 512 → ULTRA 2048 (up to 256 simultaneous voices)",
    "at": [
-    "libraries/ui-home:345 map:title"
+    "libraries/ui-home:282 map:title"
    ]
   },
   {
@@ -5110,7 +5096,7 @@
    "id": "2ab4d46c2e",
    "text": "Curve…",
    "at": [
-    "libraries/ui-sound:316 map:label"
+    "libraries/ui-sound:308 map:label"
    ]
   },
   {
@@ -5124,7 +5110,7 @@
    "id": "2abec78855",
    "text": "OP WAVE",
    "at": [
-    "libraries/ui-sound:207 map:label"
+    "libraries/ui-sound:199 map:label"
    ]
   },
   {
@@ -5175,7 +5161,7 @@
    "id": "2adb6c2bdd",
    "text": "Browse Presets",
    "at": [
-    "libraries/ui-sound:53 map:title"
+    "libraries/ui-sound:45 map:title"
    ]
   },
   {
@@ -5344,7 +5330,7 @@
    "id": "2c03b293a3",
    "text": "Real Host CPU & Stellate 88 Silicon Monitor — click to inspect",
    "at": [
-    "libraries/ui-home:307 map:title"
+    "libraries/ui-home:244 map:title"
    ]
   },
   {
@@ -5484,8 +5470,8 @@
    "text": "SCALE",
    "at": [
     "libraries/ui-arrange:408 map:label",
-    "libraries/ui-sound:107 map:label",
-    "libraries/ui-sound:661 map:label",
+    "libraries/ui-sound:99 map:label",
+    "libraries/ui-sound:653 map:label",
     "libraries/ui-video:158 map:label"
    ]
   },
@@ -5624,7 +5610,7 @@
    "id": "2e85d43425",
    "text": "Save 1024x1024 optical floppy PNG",
    "at": [
-    "libraries/ui-home:846 map:title"
+    "libraries/ui-home:775 map:title"
    ]
   },
   {
@@ -5652,7 +5638,7 @@
    "id": "2ebb208f31",
    "text": "FILTER TYPE",
    "at": [
-    "libraries/ui-sound:388 map:label"
+    "libraries/ui-sound:380 map:label"
    ]
   },
   {
@@ -5753,14 +5739,14 @@
    "at": [
     "libraries/ui-arrange:560 map:title",
     "libraries/ui-arrange:578 map:title",
-    "libraries/ui-sound:509 map:title"
+    "libraries/ui-sound:501 map:title"
    ]
   },
   {
    "id": "2fcb04fbbb",
    "text": " at output",
    "at": [
-    "libraries/ui-mix:620 map:title"
+    "libraries/ui-mix:616 map:title"
    ]
   },
   {
@@ -6109,7 +6095,7 @@
    "id": "329efdabf8",
    "text": "Collapse keyboard",
    "at": [
-    "libraries/ui-home:647 map:title"
+    "libraries/ui-home:584 map:title"
    ]
   },
   {
@@ -6167,7 +6153,7 @@
    "id": "3323d1c428",
    "text": "Edit Operator ",
    "at": [
-    "libraries/ui-sound:168 map:title"
+    "libraries/ui-sound:160 map:title"
    ]
   },
   {
@@ -6197,8 +6183,8 @@
    "text": "CHORD",
    "at": [
     "libraries/ui-arrange:408 map:label",
-    "libraries/ui-sound:107 map:label",
-    "libraries/ui-sound:661 map:label"
+    "libraries/ui-sound:99 map:label",
+    "libraries/ui-sound:653 map:label"
    ]
   },
   {
@@ -6462,7 +6448,7 @@
    "id": "3546a7b7ae",
    "text": "Insert ",
    "at": [
-    "libraries/ui-mix:426 map:title"
+    "libraries/ui-mix:422 map:title"
    ]
   },
   {
@@ -6511,7 +6497,7 @@
    "id": "357e357025",
    "text": "Hit drum pad ",
    "at": [
-    "libraries/ui-home:666 map:title"
+    "libraries/ui-home:603 map:title"
    ]
   },
   {
@@ -6596,13 +6582,6 @@
    ]
   },
   {
-   "id": "364a9722aa",
-   "text": "step-compose.spl (516-Genre Composer Engine)",
-   "at": [
-    "libraries/ui-home:225 map:label"
-   ]
-  },
-  {
    "id": "364ce43dbc",
    "text": "Step +1",
    "at": [
@@ -6681,7 +6660,7 @@
    "id": "36d003e2ed",
    "text": "PINGPONG",
    "at": [
-    "libraries/ui-sound:310 map:label"
+    "libraries/ui-sound:302 map:label"
    ]
   },
   {
@@ -6720,17 +6699,10 @@
    ]
   },
   {
-   "id": "3748508d59",
-   "text": "ui-viz.spl (Live SVG Algo, Filter, ADSR & EQ Curves)",
-   "at": [
-    "libraries/ui-home:215 map:label"
-   ]
-  },
-  {
    "id": "375087233f",
    "text": "Long Swell",
    "at": [
-    "libraries/ui-sound:318 map:label"
+    "libraries/ui-sound:310 map:label"
    ]
   },
   {
@@ -6753,13 +6725,6 @@
    "text": "Tone",
    "at": [
     "lessons/one:42 step(title)"
-   ]
-  },
-  {
-   "id": "377daca503",
-   "text": "Close Visuals stage",
-   "at": [
-    "libraries/ui-viz:818 map:title"
    ]
   },
   {
@@ -6832,9 +6797,9 @@
    "id": "381ec2734e",
    "text": "PAD ",
    "at": [
-    "libraries/ui-sound:94 map:label",
-    "libraries/ui-sound:97 map:label",
-    "libraries/ui-sound:100 map:label"
+    "libraries/ui-sound:86 map:label",
+    "libraries/ui-sound:89 map:label",
+    "libraries/ui-sound:92 map:label"
    ]
   },
   {
@@ -6936,7 +6901,7 @@
    "id": "38a9e8c432",
    "text": "Long-tail ADSR envelope (up to 30s)",
    "at": [
-    "libraries/ui-sound:478 map:title"
+    "libraries/ui-sound:470 map:title"
    ]
   },
   {
@@ -7166,13 +7131,6 @@
    ]
   },
   {
-   "id": "3a43d7535f",
-   "text": "ui-voice.spl (Singing Voice & Lyrics Panel)",
-   "at": [
-    "libraries/ui-home:212 map:label"
-   ]
-  },
-  {
    "id": "3a4c257bda",
    "text": "Keep walking at one note per beat. Aim for chord tones on one and three and connect them on two and four.",
    "at": [
@@ -7193,13 +7151,6 @@
     "effects/de-esser:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "3a83b04a03",
-   "text": "ui-patchbay.spl (Motherboard Silicon Patchbay Modal)",
-   "at": [
-    "libraries/ui-home:210 map:label"
-   ]
   },
   {
    "id": "3a9454f0b4",
@@ -7327,14 +7278,7 @@
    "id": "3b79abb08f",
    "text": " Effect Type",
    "at": [
-    "libraries/ui-mix:426 map:title"
-   ]
-  },
-  {
-   "id": "3b84a3a794",
-   "text": "ui-mix.spl (Redesigned Mix Console & DSP-88 Tab)",
-   "at": [
-    "libraries/ui-home:214 map:label"
+    "libraries/ui-mix:422 map:title"
    ]
   },
   {
@@ -7391,7 +7335,7 @@
    "id": "3c2c2536e7",
    "text": " TUNE",
    "at": [
-    "libraries/ui-sound:100 map:label"
+    "libraries/ui-sound:92 map:label"
    ]
   },
   {
@@ -7573,7 +7517,7 @@
    "id": "3d7ed842ea",
    "text": "30s Tail",
    "at": [
-    "libraries/ui-sound:319 map:label"
+    "libraries/ui-sound:311 map:label"
    ]
   },
   {
@@ -7653,7 +7597,7 @@
    "id": "3e2ca295a8",
    "text": "% (drag to move, dbl-click to remove)",
    "at": [
-    "libraries/ui-lanes:348 map:title"
+    "libraries/ui-lanes:293 map:title"
    ]
   },
   {
@@ -7717,7 +7661,7 @@
    "id": "3ef36708c4",
    "text": "ISD-88 Sound Generator",
    "at": [
-    "libraries/ui-home:290 map:title"
+    "libraries/ui-home:227 map:title"
    ]
   },
   {
@@ -7769,14 +7713,14 @@
    "id": "3f8be69f45",
    "text": "Pick ROM Drum / Percussion Sample",
    "at": [
-    "libraries/ui-sound:636 map:title"
+    "libraries/ui-sound:628 map:title"
    ]
   },
   {
    "id": "3f98fe5825",
    "text": "Click anywhere to add a point; drag points to shape curve; dbl-click a point to delete",
    "at": [
-    "libraries/ui-lanes:363 map:title"
+    "libraries/ui-lanes:308 map:title"
    ]
   },
   {
@@ -7805,14 +7749,14 @@
    "id": "3fbd9442a2",
    "text": "LNE",
    "at": [
-    "libraries/ui-studio:360 map:label"
+    "libraries/ui-studio:335 map:label"
    ]
   },
   {
    "id": "3fd3eade3b",
    "text": "CPU & SILICON MONITOR",
    "at": [
-    "libraries/ui-home:340 ds_modal_head(title)"
+    "libraries/ui-home:277 ds_modal_head(title)"
    ]
   },
   {
@@ -7848,7 +7792,7 @@
    "id": "401ba158f0",
    "text": "NO LOOP",
    "at": [
-    "libraries/ui-sound:310 map:label"
+    "libraries/ui-sound:302 map:label"
    ]
   },
   {
@@ -7920,13 +7864,6 @@
    "text": "A fill at the end of a phrase tells the dancers the top is coming.",
    "at": [
     "studios/drum-and-bass:152 step(recap)"
-   ]
-  },
-  {
-   "id": "40c0b96cf5",
-   "text": "transform-lanes.spl (Automation Lanes Engine)",
-   "at": [
-    "libraries/ui-home:226 map:label"
    ]
   },
   {
@@ -8066,7 +8003,7 @@
    "id": "42281c6cad",
    "text": "DC-blocked tanh feedback loop limiter",
    "at": [
-    "libraries/ui-mix:639 map:tip"
+    "libraries/ui-mix:635 map:tip"
    ]
   },
   {
@@ -8156,7 +8093,7 @@
    "id": "42c1d38b86",
    "text": "Automation Parameter / CC",
    "at": [
-    "libraries/ui-lanes:271 map:title"
+    "libraries/ui-lanes:216 map:title"
    ]
   },
   {
@@ -8209,7 +8146,7 @@
    "id": "431a13dc04",
    "text": "Instrument played by keyboard",
    "at": [
-    "libraries/ui-home:646 map:title"
+    "libraries/ui-home:583 map:title"
    ]
   },
   {
@@ -8266,7 +8203,7 @@
    "id": "43be151296",
    "text": "OUT: SUB 3",
    "at": [
-    "libraries/ui-mix:237 map:label"
+    "libraries/ui-mix:233 map:label"
    ]
   },
   {
@@ -8318,7 +8255,7 @@
    "id": "442a911e0c",
    "text": "Live Audio Scope & Master VU — click to open VSE-88 Visuals & Imagery Stage",
    "at": [
-    "libraries/ui-home:581 map:title"
+    "libraries/ui-home:518 map:title"
    ]
   },
   {
@@ -8406,13 +8343,6 @@
    "text": "The sub",
    "at": [
     "studios/drum-and-bass:158 step(goal)"
-   ]
-  },
-  {
-   "id": "44ba8a0e0f",
-   "text": ") — click to project on stage",
-   "at": [
-    "libraries/ui-viz:787 map:title"
    ]
   },
   {
@@ -8505,7 +8435,7 @@
    "id": "4558bd2f33",
    "text": "Switch between Studio Hardware look and 1989 Pixel Workstation look",
    "at": [
-    "libraries/ui-home:595 map:title"
+    "libraries/ui-home:532 map:title"
    ]
   },
   {
@@ -8672,7 +8602,7 @@
    "id": "46c91f0763",
    "text": "+ Combined Op…",
    "at": [
-    "libraries/ui-ops:311 map:label"
+    "libraries/ui-ops:298 map:label"
    ]
   },
   {
@@ -8759,7 +8689,7 @@
    "id": "47b9524e9c",
    "text": "Browse all 23 built-in songs, demos, showcases & band templates",
    "at": [
-    "libraries/ui-home:575 map:title"
+    "libraries/ui-home:512 map:title"
    ]
   },
   {
@@ -9034,7 +8964,7 @@
    "id": "4a75c4360d",
    "text": "Combined MIDI Ops",
    "at": [
-    "libraries/ui-ops:328 map:title"
+    "libraries/ui-ops:315 map:title"
    ]
   },
   {
@@ -9086,7 +9016,7 @@
    "id": "4b192d379e",
    "text": "DSP-88 Effects Processor",
    "at": [
-    "libraries/ui-home:291 map:title"
+    "libraries/ui-home:228 map:title"
    ]
   },
   {
@@ -9124,13 +9054,6 @@
    "text": "Push the tempo",
    "at": [
     "libraries/genre-ears:40 step(goal)"
-   ]
-  },
-  {
-   "id": "4b60fad337",
-   "text": "universal-gm.spl (Universal Trained ML GM-128 Instrument)",
-   "at": [
-    "libraries/ui-home:213 map:label"
    ]
   },
   {
@@ -9298,7 +9221,7 @@
    "id": "4cb5d726c0",
    "text": "Send ",
    "at": [
-    "libraries/ui-mix:795 map:title"
+    "libraries/ui-mix:791 map:title"
    ]
   },
   {
@@ -9378,7 +9301,7 @@
    "id": "4dc8b498dd",
    "text": "SND",
    "at": [
-    "libraries/ui-studio:360 map:label"
+    "libraries/ui-studio:335 map:label"
    ]
   },
   {
@@ -9392,7 +9315,7 @@
    "id": "4dca1801c0",
    "text": "OUT: SUB 4",
    "at": [
-    "libraries/ui-mix:238 map:label"
+    "libraries/ui-mix:234 map:label"
    ]
   },
   {
@@ -9414,7 +9337,7 @@
    "id": "4df4942a11",
    "text": "Envelope ",
    "at": [
-    "libraries/ui-sound:425 map:title"
+    "libraries/ui-sound:417 map:title"
    ]
   },
   {
@@ -9664,7 +9587,7 @@
    "id": "4ff1d4c6c3",
    "text": "Load Neural9 CoProcessor (12 synthesis cores + 128-GM ROM morph)",
    "at": [
-    "libraries/ui-sound:129 map:title"
+    "libraries/ui-sound:121 map:title"
    ]
   },
   {
@@ -9701,7 +9624,7 @@
    "id": "50367b1a47",
    "text": "Point Lane",
    "at": [
-    "libraries/ui-lanes:245 ds_action(label)"
+    "libraries/ui-lanes:190 ds_action(label)"
    ]
   },
   {
@@ -9717,13 +9640,6 @@
    "at": [
     "studios/west-200:28 step(goal)",
     "studios/west-coast:35 step(goal)"
-   ]
-  },
-  {
-   "id": "505d6606dc",
-   "text": "Load VSE-88 Backdrop Preset",
-   "at": [
-    "libraries/ui-viz:814 map:title"
    ]
   },
   {
@@ -10283,7 +10199,7 @@
    "id": "5577348882",
    "text": "Copy floppy image to clipboard",
    "at": [
-    "libraries/ui-home:847 map:title"
+    "libraries/ui-home:776 map:title"
    ]
   },
   {
@@ -10514,7 +10430,7 @@
    "id": "576e6af92a",
    "text": "Create a new pattern in the note editor",
    "at": [
-    "libraries/ui-lanes:438 map:title"
+    "libraries/ui-lanes:383 map:title"
    ]
   },
   {
@@ -10792,8 +10708,8 @@
    "id": "5a4673b60c",
    "text": "Toggle track between Stereo and Mono (WIDTH 0%)",
    "at": [
-    "libraries/ui-mix:249 map:title",
-    "libraries/ui-mix:494 map:title"
+    "libraries/ui-mix:245 map:title",
+    "libraries/ui-mix:490 map:title"
    ]
   },
   {
@@ -10801,13 +10717,6 @@
    "text": "Find both marks at once.",
    "at": [
     "tutorials/mirror:128 map:touch"
-   ]
-  },
-  {
-   "id": "5a56aac29d",
-   "text": "ui-home.spl (Root Home Page & Top/Bottom Chrome)",
-   "at": [
-    "libraries/ui-home:207 map:label"
    ]
   },
   {
@@ -10864,7 +10773,7 @@
    "id": "5ae60fb006",
    "text": "Invert phase polarity",
    "at": [
-    "libraries/ui-mix:250 map:title"
+    "libraries/ui-mix:246 map:title"
    ]
   },
   {
@@ -11197,7 +11106,7 @@
    "id": "5d6efe4f8b",
    "text": "Open live inline Ops lanes right under this track",
    "at": [
-    "libraries/ui-lanes:442 map:title"
+    "libraries/ui-lanes:387 map:title"
    ]
   },
   {
@@ -11403,7 +11312,7 @@
    "id": "5f248cbc06",
    "text": "Copy compact URL-shareable song link (#s=..., N9P1 binary voices + deflate)",
    "at": [
-    "libraries/ui-home:573 map:title"
+    "libraries/ui-home:510 map:title"
    ]
   },
   {
@@ -11809,7 +11718,7 @@
    "id": "62d4c02273",
    "text": "Route track to Master or Submix Chip SUB 1–4",
    "at": [
-    "libraries/ui-mix:264 map:title"
+    "libraries/ui-mix:260 map:title"
    ]
   },
   {
@@ -12309,7 +12218,7 @@
    "id": "664a418dbf",
    "text": "Auto-balance all track levels + 3-band EQ to -14 LUFS",
    "at": [
-    "libraries/ui-mix:877 map:title"
+    "libraries/ui-mix:873 map:title"
    ]
   },
   {
@@ -12376,13 +12285,6 @@
    "text": "MONO",
    "at": [
     "tutorials/acid:74 map:touch"
-   ]
-  },
-  {
-   "id": "66d99976ec",
-   "text": "ui-studio.spl (Studio Hardware Component Library)",
-   "at": [
-    "libraries/ui-home:222 map:label"
    ]
   },
   {
@@ -12558,7 +12460,7 @@
    "id": "68620d4ad4",
    "text": "REPEAT",
    "at": [
-    "libraries/ui-sound:310 map:label",
+    "libraries/ui-sound:302 map:label",
     "tutorials/minuet:124 map:touch",
     "tutorials/rock:114 map:touch"
    ]
@@ -12833,7 +12735,7 @@
    "id": "6aa7891482",
    "text": "Multi-Stage Envelope Generator (16 pts, curves & loops)",
    "at": [
-    "libraries/ui-sound:479 map:title"
+    "libraries/ui-sound:471 map:title"
    ]
   },
   {
@@ -12872,12 +12774,11 @@
    "text": "Close (Esc)",
    "at": [
     "libraries/ui-cof:94 map:title",
-    "libraries/ui-home:233 map:title",
-    "libraries/ui-home:346 map:title",
+    "libraries/ui-home:283 map:title",
     "libraries/ui-hub:404 map:title",
     "libraries/ui-hub:686 map:title",
     "libraries/ui-lanes:101 map:title",
-    "libraries/ui-lanes:427 map:title",
+    "libraries/ui-lanes:372 map:title",
     "libraries/ui-patchbay:198 map:title",
     "libraries/ui-workbench:321 map:title"
    ]
@@ -13242,7 +13143,7 @@
    "id": "6daf3b28ed",
    "text": "4×4 4-Grey",
    "at": [
-    "libraries/ui-home:815 map:label"
+    "libraries/ui-home:744 map:label"
    ]
   },
   {
@@ -13363,13 +13264,6 @@
    ]
   },
   {
-   "id": "6e5b0c8b34",
-   "text": "ui-sound.spl (Redesigned Sound Workstation Tab)",
-   "at": [
-    "libraries/ui-home:211 map:label"
-   ]
-  },
-  {
    "id": "6e7cd458c3",
    "text": "Press COPY 1-4 TO 5-8. Then change bar 4 so that it ends away from home.",
    "at": [
@@ -13380,7 +13274,7 @@
    "id": "6e7e97a9c2",
    "text": "Neural9 Core ",
    "at": [
-    "libraries/ui-home:424 map:title"
+    "libraries/ui-home:361 map:title"
    ]
   },
   {
@@ -13430,7 +13324,7 @@
    "id": "6ead6e41e9",
    "text": "Click to edit LFO ",
    "at": [
-    "libraries/ui-sound:555 map:title"
+    "libraries/ui-sound:547 map:title"
    ]
   },
   {
@@ -13473,7 +13367,7 @@
    "id": "6f2762a165",
    "text": "2 BAR",
    "at": [
-    "libraries/ui-ops:122 map:label"
+    "libraries/ui-ops:109 map:label"
    ]
   },
   {
@@ -13606,7 +13500,7 @@
    "id": "6fd9dc6326",
    "text": "Remove combined op",
    "at": [
-    "libraries/ui-ops:348 map:title"
+    "libraries/ui-ops:335 map:title"
    ]
   },
   {
@@ -13672,7 +13566,7 @@
    "id": "70a46c37c9",
    "text": "OP TYPE",
    "at": [
-    "libraries/ui-sound:238 map:label"
+    "libraries/ui-sound:230 map:label"
    ]
   },
   {
@@ -13789,7 +13683,7 @@
    "id": "717bb23ccc",
    "text": "→ MST",
    "at": [
-    "libraries/ui-mix:605 map:label",
+    "libraries/ui-mix:601 map:label",
     "libraries/ui-patchbay:134 map:label"
    ]
   },
@@ -13806,13 +13700,6 @@
    "text": "Listen to the whole patch go round. Press NEXT when you have heard enough.",
    "at": [
     "studios/cabinet:107 step(ask)"
-   ]
-  },
-  {
-   "id": "718e3668ab",
-   "text": "VSE-88 Generator",
-   "at": [
-    "libraries/ui-viz:815 map:title"
    ]
   },
   {
@@ -14224,13 +14111,6 @@
    ]
   },
   {
-   "id": "74db67e3ec",
-   "text": "ui-editors.spl (Note Editor & Sound Editor Modal)",
-   "at": [
-    "libraries/ui-home:218 map:label"
-   ]
-  },
-  {
    "id": "74db764666",
    "text": "Patch a cable from LFO TRI to OSC 1 PITCH, then another from LFO TRI to OSC 2 PITCH.",
    "at": [
@@ -14604,8 +14484,8 @@
    "text": "ROOT",
    "at": [
     "libraries/ui-arrange:408 map:label",
-    "libraries/ui-sound:107 map:label",
-    "libraries/ui-sound:661 map:label"
+    "libraries/ui-sound:99 map:label",
+    "libraries/ui-sound:653 map:label"
    ]
   },
   {
@@ -14620,7 +14500,7 @@
    "id": "780b12db07",
    "text": " FX Type",
    "at": [
-    "libraries/ui-mix:795 map:title"
+    "libraries/ui-mix:791 map:title"
    ]
   },
   {
@@ -14755,7 +14635,7 @@
    "id": "790187afe9",
    "text": "Octave down",
    "at": [
-    "libraries/ui-home:650 map:title"
+    "libraries/ui-home:587 map:title"
    ]
   },
   {
@@ -15320,7 +15200,7 @@
    "id": "7e420f3ece",
    "text": "MXA-88 Mix Console",
    "at": [
-    "libraries/ui-home:292 map:title"
+    "libraries/ui-home:229 map:title"
    ]
   },
   {
@@ -15362,7 +15242,7 @@
    "id": "7e69a9fe3e",
    "text": "1 BAR",
    "at": [
-    "libraries/ui-ops:123 map:label"
+    "libraries/ui-ops:110 map:label"
    ]
   },
   {
@@ -15629,13 +15509,6 @@
    "max": 180
   },
   {
-   "id": "80fb870f68",
-   "text": "ui-guide.spl (516-Genre Step-by-Step Composer Modal)",
-   "at": [
-    "libraries/ui-home:219 map:label"
-   ]
-  },
-  {
    "id": "8100278dfc",
    "text": "Keep your version.",
    "at": [
@@ -15685,13 +15558,6 @@
    ]
   },
   {
-   "id": "81ef970be7",
-   "text": "motif-time.spl (Time & Order Transforms)",
-   "at": [
-    "libraries/ui-home:228 map:label"
-   ]
-  },
-  {
    "id": "81f57d12af",
    "text": "Hear the chords",
    "at": [
@@ -15702,7 +15568,7 @@
    "id": "81f64d4bef",
    "text": "Remove this op lane",
    "at": [
-    "libraries/ui-ops:274 map:title"
+    "libraries/ui-ops:261 map:title"
    ]
   },
   {
@@ -15780,7 +15646,7 @@
    "id": "8230147654",
    "text": "Load a saved song JSON file",
    "at": [
-    "libraries/ui-home:572 map:title"
+    "libraries/ui-home:509 map:title"
    ]
   },
   {
@@ -15882,7 +15748,7 @@
    "id": "837dd52d63",
    "text": " LVL",
    "at": [
-    "libraries/ui-sound:94 map:label"
+    "libraries/ui-sound:86 map:label"
    ]
   },
   {
@@ -16014,8 +15880,8 @@
    "id": "848a246b67",
    "text": "Chord Follow",
    "at": [
-    "libraries/ui-sound:123 map:title",
-    "libraries/ui-sound:669 map:title"
+    "libraries/ui-sound:115 map:title",
+    "libraries/ui-sound:661 map:title"
    ]
   },
   {
@@ -16233,8 +16099,8 @@
    "id": "8638c65478",
    "text": "All Kit",
    "at": [
-    "libraries/ui-lanes:226 map:label",
-    "libraries/ui-ops:104 map:label"
+    "libraries/ui-lanes:171 map:label",
+    "libraries/ui-ops:91 map:label"
    ]
   },
   {
@@ -16396,13 +16262,6 @@
    ]
   },
   {
-   "id": "87b491ffe2",
-   "text": "Click to add or combine musical operations for Scene ",
-   "at": [
-    "libraries/ui-lanes:184 map:title"
-   ]
-  },
-  {
    "id": "87df473a96",
    "text": " — type word, syl-, - melisma, _ breath, or /AA1/ phonemes (Space/Tab: next note)",
    "at": [
@@ -16545,7 +16404,7 @@
    "id": "890ee41463",
    "text": "DRUM SAMPLE",
    "at": [
-    "libraries/ui-sound:637 map:label"
+    "libraries/ui-sound:629 map:label"
    ]
   },
   {
@@ -16713,15 +16572,15 @@
    "id": "8a62029cf6",
    "text": "Brickwall Master Limiter",
    "at": [
-    "libraries/ui-mix:987 map:title"
+    "libraries/ui-mix:983 map:title"
    ]
   },
   {
    "id": "8a65e6a851",
    "text": "Toggle Track EQ",
    "at": [
-    "libraries/ui-mix:305 map:title",
-    "libraries/ui-mix:496 map:title"
+    "libraries/ui-mix:301 map:title",
+    "libraries/ui-mix:492 map:title"
    ]
   },
   {
@@ -16742,14 +16601,14 @@
    "id": "8a8bc93fdb",
    "text": "Add an insert effect to ",
    "at": [
-    "libraries/ui-mix:454 map:title"
+    "libraries/ui-mix:450 map:title"
    ]
   },
   {
    "id": "8a92640907",
    "text": "ARR",
    "at": [
-    "libraries/ui-studio:360 map:label"
+    "libraries/ui-studio:335 map:label"
    ]
   },
   {
@@ -17079,7 +16938,7 @@
    "id": "8ccf7349a2",
    "text": "Lane",
    "at": [
-    "libraries/ui-ops:308 ds_action(label)"
+    "libraries/ui-ops:295 ds_action(label)"
    ]
   },
   {
@@ -17122,13 +16981,6 @@
    "text": "Hot-reload this SPL library into the running UI",
    "at": [
     "libraries/ui-workbench:127 map:title"
-   ]
-  },
-  {
-   "id": "8d33b3d7ad",
-   "text": "ui-arrange.spl (Arrange Timeline & Pattern Picker)",
-   "at": [
-    "libraries/ui-home:208 map:label"
    ]
   },
   {
@@ -17205,17 +17057,10 @@
    "max": 14
   },
   {
-   "id": "8d88cafd43",
-   "text": "Backdrop Preset…",
-   "at": [
-    "libraries/ui-viz:770 map:label"
-   ]
-  },
-  {
    "id": "8d92643340",
    "text": "Keep transformed notes in song key & scale",
    "at": [
-    "libraries/ui-ops:334 map:title"
+    "libraries/ui-ops:321 map:title"
    ]
   },
   {
@@ -17336,7 +17181,7 @@
    "id": "8e8688553a",
    "text": "Repeat lane pattern every 1, 2, or 4 bars",
    "at": [
-    "libraries/ui-ops:250 map:title"
+    "libraries/ui-ops:237 map:title"
    ]
   },
   {
@@ -17408,15 +17253,15 @@
    "text": "Flw: OFF",
    "at": [
     "libraries/ui-arrange:408 map:label",
-    "libraries/ui-sound:107 map:label",
-    "libraries/ui-sound:661 map:label"
+    "libraries/ui-sound:99 map:label",
+    "libraries/ui-sound:653 map:label"
    ]
   },
   {
    "id": "8f19655a0b",
    "text": " Mode",
    "at": [
-    "libraries/ui-mix:437 map:title"
+    "libraries/ui-mix:433 map:title"
    ]
   },
   {
@@ -17517,7 +17362,7 @@
    "id": "8fef1f0b7d",
    "text": "Close Floppy modal (Esc)",
    "at": [
-    "libraries/ui-home:832 map:title"
+    "libraries/ui-home:761 map:title"
    ]
   },
   {
@@ -17612,7 +17457,7 @@
    "id": "9084583496",
    "text": "OUT: MST",
    "at": [
-    "libraries/ui-mix:234 map:label"
+    "libraries/ui-mix:230 map:label"
    ]
   },
   {
@@ -17724,7 +17569,7 @@
    "id": "9191761eff",
    "text": "Transform lanes",
    "at": [
-    "libraries/ui-studio:350 map:title"
+    "libraries/ui-studio:325 map:title"
    ]
   },
   {
@@ -17874,13 +17719,6 @@
     "studios/breaks-resample:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "92d1fe6840",
-   "text": "motif-pitch.spl (Pitch & Shape Transforms)",
-   "at": [
-    "libraries/ui-home:229 map:label"
-   ]
   },
   {
    "id": "92f2fc6b5e",
@@ -18208,7 +18046,7 @@
    "id": "9521071ce9",
    "text": " dedicated DSP-88 Insert",
    "at": [
-    "libraries/ui-mix:637 map:title"
+    "libraries/ui-mix:633 map:title"
    ]
   },
   {
@@ -18459,7 +18297,7 @@
    "id": "96c3ff848a",
    "text": "Load preset…",
    "at": [
-    "libraries/ui-sound:42 map:label"
+    "libraries/ui-sound:34 map:label"
    ]
   },
   {
@@ -18776,7 +18614,7 @@
    "id": "99fa8e84ca",
    "text": "HOLD",
    "at": [
-    "libraries/ui-sound:310 map:label"
+    "libraries/ui-sound:302 map:label"
    ]
   },
   {
@@ -18856,7 +18694,7 @@
    "id": "9ac04bf11b",
    "text": "Mute ",
    "at": [
-    "libraries/ui-mix:620 map:title"
+    "libraries/ui-mix:616 map:title"
    ]
   },
   {
@@ -18928,7 +18766,7 @@
    "id": "9b8d2e9019",
    "text": "Add another point lane for this track",
    "at": [
-    "libraries/ui-lanes:282 map:title"
+    "libraries/ui-lanes:227 map:title"
    ]
   },
   {
@@ -18978,7 +18816,7 @@
    "id": "9bee1c5cc1",
    "text": "4 BAR",
    "at": [
-    "libraries/ui-ops:121 map:label"
+    "libraries/ui-ops:108 map:label"
    ]
   },
   {
@@ -19165,7 +19003,7 @@
    "id": "9d9affaedb",
    "text": "MIX",
    "at": [
-    "libraries/ui-studio:360 map:label",
+    "libraries/ui-studio:335 map:label",
     "studios/harmony-lab:39 tab(label)",
     "studios/mix:8 map:title",
     "tutorials/acid:137 map:touch"
@@ -19313,7 +19151,7 @@
    "id": "9ef8262aad",
    "text": "Solo ",
    "at": [
-    "libraries/ui-mix:621 map:title",
+    "libraries/ui-mix:617 map:title",
     "libraries/ui-video:795 map:title"
    ]
   },
@@ -19411,7 +19249,7 @@
    "id": "9f77db20f8",
    "text": "ALGORITHM",
    "at": [
-    "libraries/ui-sound:234 map:label"
+    "libraries/ui-sound:226 map:label"
    ]
   },
   {
@@ -19477,7 +19315,7 @@
    "id": "a01d1640bf",
    "text": "No pattern in Scene ",
    "at": [
-    "libraries/ui-ops:232 map:title"
+    "libraries/ui-ops:219 map:title"
    ]
   },
   {
@@ -19779,7 +19617,7 @@
    "id": "a24d601189",
    "text": "Wave",
    "at": [
-    "libraries/ui-sound:206 map:title",
+    "libraries/ui-sound:198 map:title",
     "wipes/24-wave:1 @title"
    ],
    "max": 40
@@ -19996,7 +19834,7 @@
    "id": "a3f82d4497",
    "text": "SAMPLE REV",
    "at": [
-    "libraries/ui-sound:640 map:label"
+    "libraries/ui-sound:632 map:label"
    ]
   },
   {
@@ -20010,15 +19848,15 @@
    "id": "a4264199f6",
    "text": "Drum Voice Scope",
    "at": [
-    "libraries/ui-lanes:277 map:title",
-    "libraries/ui-ops:253 map:title"
+    "libraries/ui-lanes:222 map:title",
+    "libraries/ui-ops:240 map:title"
    ]
   },
   {
    "id": "a42dacbfa5",
    "text": "16-bit TPDF Dither",
    "at": [
-    "libraries/ui-mix:968 map:title"
+    "libraries/ui-mix:964 map:title"
    ]
   },
   {
@@ -20105,7 +19943,7 @@
    "id": "a4ef0182b7",
    "text": "Cascade ",
    "at": [
-    "libraries/ui-mix:622 map:title"
+    "libraries/ui-mix:618 map:title"
    ]
   },
   {
@@ -20453,13 +20291,6 @@
    ]
   },
   {
-   "id": "a78c079ad8",
-   "text": "pro-compose.spl (Pro Motif -> Transform Song Engine)",
-   "at": [
-    "libraries/ui-home:224 map:label"
-   ]
-  },
-  {
    "id": "a79e8188b4",
    "text": "A variation is the same idea, changed. The ear knows it and is surprised a little.",
    "at": [
@@ -20550,7 +20381,7 @@
    "id": "a841340600",
    "text": "Operator Type",
    "at": [
-    "libraries/ui-sound:237 map:title"
+    "libraries/ui-sound:229 map:title"
    ]
   },
   {
@@ -20786,7 +20617,7 @@
    "id": "aafe5c066e",
    "text": " · Drag onto XY X, XY Y, CUTOFF, PITCH, PAN or LVL",
    "at": [
-    "libraries/ui-sound:555 map:title"
+    "libraries/ui-sound:547 map:title"
    ]
   },
   {
@@ -21346,7 +21177,7 @@
    "text": "Bounce",
    "at": [
     "clip-mangles/16-bounce:1 @title",
-    "libraries/ui-sound:321 map:label",
+    "libraries/ui-sound:313 map:label",
     "pictures/80-confetti:8 slider(label)"
    ],
    "max": 40
@@ -21434,14 +21265,14 @@
    "id": "b06b1c546c",
    "text": "Open Silicon Motherboard Patchbay",
    "at": [
-    "libraries/ui-mix:526 map:title"
+    "libraries/ui-mix:522 map:title"
    ]
   },
   {
    "id": "b087befca7",
    "text": "Pluck",
    "at": [
-    "libraries/ui-sound:317 map:label"
+    "libraries/ui-sound:309 map:label"
    ]
   },
   {
@@ -21519,7 +21350,7 @@
    "id": "b178821b50",
    "text": "+ Op Lane…",
    "at": [
-    "libraries/ui-ops:289 map:label"
+    "libraries/ui-ops:276 map:label"
    ]
   },
   {
@@ -21978,7 +21809,7 @@
    "id": "b4e3efeba1",
    "text": "Sound",
    "at": [
-    "libraries/ui-studio:351 map:title"
+    "libraries/ui-studio:326 map:title"
    ]
   },
   {
@@ -22169,7 +22000,7 @@
    "id": "b6aebec7e1",
    "text": "Decode a PNG, JPG, or WebP Stellate 88 floppy image",
    "at": [
-    "libraries/ui-home:848 map:title"
+    "libraries/ui-home:777 map:title"
    ]
   },
   {
@@ -22213,13 +22044,6 @@
    "text": "Fiddle bow bite",
    "at": [
     "libraries/gm-bank-ext:395 control(tip)"
-   ]
-  },
-  {
-   "id": "b6f095a3c2",
-   "text": "Overlay live audio oscilloscope & FFT",
-   "at": [
-    "libraries/ui-viz:817 map:title"
    ]
   },
   {
@@ -22326,7 +22150,7 @@
    "id": "b7fba7769f",
    "text": "OP PAN",
    "at": [
-    "libraries/ui-sound:252 map:label"
+    "libraries/ui-sound:244 map:label"
    ]
   },
   {
@@ -22475,7 +22299,7 @@
    "id": "b9207d549c",
    "text": "Leave this slot empty (rest)",
    "at": [
-    "libraries/ui-lanes:448 map:title"
+    "libraries/ui-lanes:393 map:title"
    ]
   },
   {
@@ -22678,7 +22502,7 @@
    "id": "bb16e2ecab",
    "text": "LFO Beat-Synced Division",
    "at": [
-    "libraries/ui-sound:569 map:title"
+    "libraries/ui-sound:561 map:title"
    ]
   },
   {
@@ -23167,7 +22991,7 @@
    "id": "bf67a69aa8",
    "text": "Op Lane Transform",
    "at": [
-    "libraries/ui-ops:273 map:title"
+    "libraries/ui-ops:260 map:title"
    ]
   },
   {
@@ -23499,7 +23323,7 @@
    "id": "c1faab7b8a",
    "text": " — drag across cells to transform notes under yellow ticks · dbl-click to clear",
    "at": [
-    "libraries/ui-ops:222 map:title"
+    "libraries/ui-ops:209 map:title"
    ]
   },
   {
@@ -23536,7 +23360,7 @@
    "text": "Surprise",
    "at": [
     "lessons/one:30 step(title)",
-    "libraries/ui-ops:331 ds_action(label)"
+    "libraries/ui-ops:318 ds_action(label)"
    ]
   },
   {
@@ -23818,7 +23642,7 @@
    "id": "c4d6c53ec8",
    "text": "3.5\" OPTICAL FLOPPY · S88B1 + REED-SOLOMON",
    "at": [
-    "libraries/ui-home:829 ds_modal_head(title)"
+    "libraries/ui-home:758 ds_modal_head(title)"
    ]
   },
   {
@@ -23882,7 +23706,7 @@
    "id": "c57b2081be",
    "text": "Convert this pad to a Neural9 analog drum circuit",
    "at": [
-    "libraries/ui-sound:642 map:title"
+    "libraries/ui-sound:634 map:title"
    ]
   },
   {
@@ -23904,13 +23728,6 @@
    "text": "Genre & Chords",
    "at": [
     "libraries/pro-compose:10 map:title"
-   ]
-  },
-  {
-   "id": "c5c416c065",
-   "text": "ui-video.spl (Collapsible Multi-Layer Video Track Editor)",
-   "at": [
-    "libraries/ui-home:209 map:label"
    ]
   },
   {
@@ -23945,14 +23762,14 @@
    "id": "c5f2c4813b",
    "text": "Add Op Lane",
    "at": [
-    "libraries/ui-ops:307 map:title"
+    "libraries/ui-ops:294 map:title"
    ]
   },
   {
    "id": "c614ba7c45",
    "text": "Auto",
    "at": [
-    "libraries/ui-home:813 map:label"
+    "libraries/ui-home:742 map:label"
    ]
   },
   {
@@ -23994,7 +23811,7 @@
    "id": "c658c9db25",
    "text": "Add a Submix Bus with dedicated DSP-88 FX",
    "at": [
-    "libraries/ui-mix:519 map:title"
+    "libraries/ui-mix:515 map:title"
    ]
   },
   {
@@ -24161,14 +23978,14 @@
    "id": "c8744641db",
    "text": "LFO Shape",
    "at": [
-    "libraries/ui-sound:585 map:title"
+    "libraries/ui-sound:577 map:title"
    ]
   },
   {
    "id": "c8744fce60",
    "text": "LFO Rate — drag L1–L4 here to modulate",
    "at": [
-    "libraries/ui-sound:567 map:tip"
+    "libraries/ui-sound:559 map:tip"
    ]
   },
   {
@@ -24389,7 +24206,7 @@
    "id": "ca362866b2",
    "text": "Toggle Forward / Reverse Sample",
    "at": [
-    "libraries/ui-sound:639 map:title"
+    "libraries/ui-sound:631 map:title"
    ]
   },
   {
@@ -24446,7 +24263,7 @@
    "id": "caaf1e9de7",
    "text": "3×3 4-Grey",
    "at": [
-    "libraries/ui-home:816 map:label"
+    "libraries/ui-home:745 map:label"
    ]
   },
   {
@@ -24460,8 +24277,8 @@
    "id": "cac639e0fc",
    "text": "Load a Neural9 A/B synth",
    "at": [
-    "libraries/ui-sound:672 map:title",
-    "libraries/ui-sound:735 map:title"
+    "libraries/ui-sound:664 map:title",
+    "libraries/ui-sound:727 map:title"
    ]
   },
   {
@@ -24476,13 +24293,6 @@
    "text": "Fold the carrier wave",
    "at": [
     "studios/build-instrument:17 step(goal)"
-   ]
-  },
-  {
-   "id": "cad949132e",
-   "text": "ui-transforms.spl (Transform Automation Lanes Modal)",
-   "at": [
-    "libraries/ui-home:221 map:label"
    ]
   },
   {
@@ -24600,7 +24410,7 @@
    "id": "cbb85cd19d",
    "text": "MSEG Loop Mode",
    "at": [
-    "libraries/ui-sound:327 map:title"
+    "libraries/ui-sound:319 map:title"
    ]
   },
   {
@@ -24722,7 +24532,7 @@
    "id": "cca5072692",
    "text": "SUS OFF",
    "at": [
-    "libraries/ui-sound:311 map:label"
+    "libraries/ui-sound:303 map:label"
    ]
   },
   {
@@ -24827,7 +24637,7 @@
    "id": "cd24591720",
    "text": "Filter Type",
    "at": [
-    "libraries/ui-sound:387 map:title"
+    "libraries/ui-sound:379 map:title"
    ]
   },
   {
@@ -24843,7 +24653,7 @@
    "id": "cd45dda3d0",
    "text": "Combined Op Drum Voice",
    "at": [
-    "libraries/ui-ops:324 map:title"
+    "libraries/ui-ops:311 map:title"
    ]
   },
   {
@@ -24924,7 +24734,7 @@
    "id": "cdf1263ca2",
    "text": "Late audio blocks",
    "at": [
-    "libraries/ui-home:286 map:title"
+    "libraries/ui-home:223 map:title"
    ]
   },
   {
@@ -25175,7 +24985,7 @@
    "at": [
     "libraries/pro-compose:15 map:title",
     "libraries/step-compose:13 map:title",
-    "libraries/ui-studio:348 map:title"
+    "libraries/ui-studio:323 map:title"
    ]
   },
   {
@@ -25306,7 +25116,7 @@
    "id": "d0f18556a9",
    "text": "OUT: SUB 2",
    "at": [
-    "libraries/ui-mix:236 map:label"
+    "libraries/ui-mix:232 map:label"
    ]
   },
   {
@@ -25546,7 +25356,7 @@
    "id": "d2c50d8d80",
    "text": "Toggle Master EQ",
    "at": [
-    "libraries/ui-mix:917 map:title"
+    "libraries/ui-mix:913 map:title"
    ]
   },
   {
@@ -25603,7 +25413,7 @@
    "id": "d311e28a92",
    "text": "Stair",
    "at": [
-    "libraries/ui-sound:322 map:label"
+    "libraries/ui-sound:314 map:label"
    ]
   },
   {
@@ -25751,7 +25561,7 @@
    "id": "d41dda3753",
    "text": " PAN",
    "at": [
-    "libraries/ui-sound:97 map:label"
+    "libraries/ui-sound:89 map:label"
    ]
   },
   {
@@ -25818,7 +25628,7 @@
    "id": "d452a7cb93",
    "text": "Toggle BPM beat sync for ",
    "at": [
-    "libraries/ui-mix:804 map:title"
+    "libraries/ui-mix:800 map:title"
    ]
   },
   {
@@ -25861,7 +25671,7 @@
    "id": "d4b2fca4bb",
    "text": "Load VOX-ML singing voice with lyrics",
    "at": [
-    "libraries/ui-sound:128 map:title"
+    "libraries/ui-sound:120 map:title"
    ]
   },
   {
@@ -26019,7 +25829,7 @@
    "id": "d5bc17f6c5",
    "text": "Open interactive SPL Console & System Browser",
    "at": [
-    "libraries/ui-home:596 map:title"
+    "libraries/ui-home:533 map:title"
    ]
   },
   {
@@ -26650,13 +26460,6 @@
    ]
   },
   {
-   "id": "db4c56b6f4",
-   "text": "ui-kit.spl (Declarative DOM/SVG UI Kit)",
-   "at": [
-    "libraries/ui-home:223 map:label"
-   ]
-  },
-  {
    "id": "db68d5b209",
    "text": "Switch from stripes around the wall to rings along its length.",
    "at": [
@@ -27116,13 +26919,6 @@
    ]
   },
   {
-   "id": "dea7bc5c2c",
-   "text": "ui-cof.spl (Circle of Fifths Modal & Sequence Table)",
-   "at": [
-    "libraries/ui-home:216 map:label"
-   ]
-  },
-  {
    "id": "dea946f331",
    "text": "Sides",
    "at": [
@@ -27135,7 +26931,7 @@
    "id": "deab0d0441",
    "text": "MSEG TAIL",
    "at": [
-    "libraries/ui-sound:336 map:label"
+    "libraries/ui-sound:328 map:label"
    ]
   },
   {
@@ -27228,7 +27024,7 @@
    "id": "df2d37b295",
    "text": "OUT: SUB 1",
    "at": [
-    "libraries/ui-mix:235 map:label"
+    "libraries/ui-mix:231 map:label"
    ]
   },
   {
@@ -27429,7 +27225,7 @@
    "id": "e13f5099eb",
    "text": "Filter ADSR (up to 30s)",
    "at": [
-    "libraries/ui-sound:391 map:title"
+    "libraries/ui-sound:383 map:title"
    ]
   },
   {
@@ -27547,14 +27343,14 @@
    "id": "e244da821f",
    "text": "Neural9 12-Core CoProcessor",
    "at": [
-    "libraries/ui-home:289 map:title"
+    "libraries/ui-home:226 map:title"
    ]
   },
   {
    "id": "e24742b0f1",
    "text": "Filter Multi-Stage Envelope Generator",
    "at": [
-    "libraries/ui-sound:392 map:title"
+    "libraries/ui-sound:384 map:title"
    ]
   },
   {
@@ -27641,8 +27437,7 @@
    "id": "e2d6fe9b87",
    "text": "Toggle CRT scanlines",
    "at": [
-    "libraries/ui-video:550 map:title",
-    "libraries/ui-viz:816 map:title"
+    "libraries/ui-video:550 map:title"
    ]
   },
   {
@@ -27785,7 +27580,7 @@
    "id": "e3ead8348c",
    "text": " for all tracks (",
    "at": [
-    "libraries/ui-studio:360 map:tip"
+    "libraries/ui-studio:335 map:tip"
    ]
   },
   {
@@ -27831,13 +27626,6 @@
    "text": "STRINGS",
    "at": [
     "tutorials/minuet:77 map:touch"
-   ]
-  },
-  {
-   "id": "e49181ed01",
-   "text": "motif-ops.spl (38 Musical Transforms Dispatcher)",
-   "at": [
-    "libraries/ui-home:227 map:label"
    ]
   },
   {
@@ -28016,7 +27804,7 @@
    "id": "e637980836",
    "text": "Reset all op lanes & combined ops",
    "at": [
-    "libraries/ui-ops:337 map:title"
+    "libraries/ui-ops:324 map:title"
    ]
   },
   {
@@ -28073,7 +27861,7 @@
    "id": "e6ac6745ad",
    "text": "Export song as JSON file",
    "at": [
-    "libraries/ui-home:571 map:title"
+    "libraries/ui-home:508 map:title"
    ]
   },
   {
@@ -28225,13 +28013,6 @@
    "text": "Bar two starts as a copy of bar one. Change three cells or more of it.",
    "at": [
     "studios/drum-and-bass:145 step(ask)"
-   ]
-  },
-  {
-   "id": "e828e15b9d",
-   "text": "Add or combine musical transform operations for this voice",
-   "at": [
-    "libraries/ui-lanes:152 map:title"
    ]
   },
   {
@@ -28432,7 +28213,7 @@
    "id": "ea8c2710f7",
    "text": "Open interactive Motherboard Patchbay for Neural9, Submix DSP-88 & BUS IN routing",
    "at": [
-    "libraries/ui-home:513 map:title"
+    "libraries/ui-home:450 map:title"
    ]
   },
   {
@@ -28718,7 +28499,7 @@
    "id": "ecd45a50a9",
    "text": " (hold to sustain)",
    "at": [
-    "libraries/ui-home:688 map:title"
+    "libraries/ui-home:625 map:title"
    ]
   },
   {
@@ -28768,7 +28549,7 @@
    "id": "ecf86bf1a3",
    "text": "OPS",
    "at": [
-    "libraries/ui-studio:360 map:label"
+    "libraries/ui-studio:335 map:label"
    ]
   },
   {
@@ -28831,7 +28612,7 @@
    "id": "ed846739a9",
    "text": "Create DRUMS / BASS / MUSIC buses and auto-route tracks",
    "at": [
-    "libraries/ui-mix:521 map:title"
+    "libraries/ui-mix:517 map:title"
    ]
   },
   {
@@ -29024,7 +28805,7 @@
    "id": "eed0a14944",
    "text": "Add next op lane",
    "at": [
-    "libraries/ui-ops:308 map:title"
+    "libraries/ui-ops:295 map:title"
    ]
   },
   {
@@ -29159,7 +28940,7 @@
    "id": "efdf988f38",
    "text": " waveform — click to open floating editor",
    "at": [
-    "libraries/ui-sound:582 map:title"
+    "libraries/ui-sound:574 map:title"
    ]
   },
   {
@@ -29613,7 +29394,7 @@
    "id": "f3ebc2879b",
    "text": "Beat-synced ",
    "at": [
-    "libraries/ui-mix:746 map:title"
+    "libraries/ui-mix:742 map:title"
    ]
   },
   {
@@ -29924,7 +29705,7 @@
    "id": "f6e8243767",
    "text": "Assign and edit notes",
    "at": [
-    "libraries/ui-lanes:521 map:title"
+    "libraries/ui-lanes:466 map:title"
    ]
   },
   {
@@ -30036,7 +29817,7 @@
    "id": "f7e9b2b202",
    "text": "LFO Depth — drag L1–L4 here to modulate",
    "at": [
-    "libraries/ui-sound:596 map:tip"
+    "libraries/ui-sound:588 map:tip"
    ]
   },
   {
@@ -30057,14 +29838,14 @@
    "id": "f8120a2864",
    "text": "Optical Softstrip cell density and greyscale levels",
    "at": [
-    "libraries/ui-home:842 map:title"
+    "libraries/ui-home:771 map:title"
    ]
   },
   {
    "id": "f81dda1296",
    "text": "Reset peak hold, late block counter, and history graph",
    "at": [
-    "libraries/ui-home:344 map:title"
+    "libraries/ui-home:281 map:title"
    ]
   },
   {
@@ -30442,13 +30223,6 @@
    ]
   },
   {
-   "id": "fb525936eb",
-   "text": "ui-pro.spl (Pro Note-by-Note Motif Composer Modal)",
-   "at": [
-    "libraries/ui-home:220 map:label"
-   ]
-  },
-  {
    "id": "fb791dc4d5",
    "text": "This section ends at step {end}. Tap a step from 1 to {end} so you can hear the hit.",
    "at": [
@@ -30477,7 +30251,7 @@
    "id": "fb863119de",
    "text": "Stereo width: STEREO / MONO (WIDTH 0%)",
    "at": [
-    "libraries/ui-sound:577 map:title"
+    "libraries/ui-sound:569 map:title"
    ]
   },
   {
@@ -30498,7 +30272,7 @@
    "id": "fb99840fc3",
    "text": "Track Stereo Width — drag L1–L4 here to modulate",
    "at": [
-    "libraries/ui-sound:597 map:tip"
+    "libraries/ui-sound:589 map:tip"
    ]
   },
   {
@@ -30602,13 +30376,6 @@
    "max": 180
   },
   {
-   "id": "fd0656f4e9",
-   "text": "ui-cof-wheel.spl (24-Triad Circle of Fifths SVG Wheel)",
-   "at": [
-    "libraries/ui-home:217 map:label"
-   ]
-  },
-  {
    "id": "fd1a41f547",
    "text": "DRAW IN KEYS",
    "at": [
@@ -30692,7 +30459,7 @@
    "id": "fd7391b672",
    "text": "Mix",
    "at": [
-    "libraries/ui-studio:352 map:title",
+    "libraries/ui-studio:327 map:title",
     "studios/mix:1 @title"
    ],
    "max": 40
