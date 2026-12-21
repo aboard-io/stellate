@@ -822,3 +822,33 @@ Guided by Pass six's acoustic probes and per-phoneme confusion logs:
 | `HELD KLATT SPOKEN 2v` | `29.5 %` -> **`32.5 %`** | `+3.0 pts` |
 
 Acoustic checks: `sha` `2865–2909 Hz` < `fa` `4052–4188 Hz` < `sa` `6421–6578 Hz`; `bay` F2 delta `+192 Hz` (SUNG); `build/s88voicedesign` **39/39 bit-for-bit, 0 failures**; `node tests/voice-sung.test.mjs` **20/20 passed**; `node tests/voice-style.test.mjs` **all passed**.
+
+## 10. VOX-ML v4, and its card mended
+
+VOX-ML (engine 4) speaks from a learned card, `ui/cards/vox-ml.bin` (1.27 MB; `tools/vox2_train/train_vox_v4.py`, five
+CMU Arctic speakers): four dilated convolutions over the phrase's phonemes, two GRUs of 256 at 100 Hz, and out of them
+36 bands of voice, 12 of noise, level, breath, pitch and voicing. Without the card it falls back to the small one.
+
+As first trained it was mostly noise: less voice than noise in its vowels (-1 to -3 dB; KLATT and SUNG 6 to 19).
+
+- **Breath** was learned as 1 less the raw autocorrelation peak of a 512-sample frame. A perfectly clean voice's peak
+  is only (512 - lag) / 512, so every speaker was learned 20 to 40 % noise. (Mended in the trainer, for the next one.)
+- **The engine's noise** is 6.5 dB hotter than the voice it is mixed with (`noiseOut *= 1.38f` in PlayerNet.h, against
+  the harmonics' 0.65 RMS). Still so: the card allows for it, and a card trained anew needs the engine mended first.
+- **The vowels were averaged**: AA, OW and UW lost their second formant.
+
+`tools/vox2_train/refit/run.sh` mends a trained card without its corpus: the breath, voicing and level outputs solved
+again on the engine's own frames, and the spectra sharpened. No engine change, no new size.
+
+A recogniser picking which of 76 sentences was said (`refit/pick.py`; 36 written after the first tuning, though the last
+choice between eight settings saw all 76):
+
+| | as trained | mended | KLATT | SUNG |
+|---|---|---|---|---|
+| sentences | 14 | 58 | 67 | 74 |
+| the check's sung line, voice over noise | 0 dB | 14 dB | 19 dB | 16 dB |
+
+What is left is the training. Real speech put through the same 48 bands and back is picked 38 times of 40, so the
+format is good for more than the network has learned. To do: train again on the mended breath, with a loss that does not
+average (an adversarial one, or the spectra's variance matched); begin each phrase with a pause in the engine, as the
+training's phrases do.

@@ -233,7 +233,8 @@ def estimate_f0_ac_spk(frame, fmin, fmax):
     denom = a0 - 2.0 * a1 + a2
     delta = 0.5 * (a0 - a2) / denom if abs(denom) > 1e-9 else 0.0
     lag_r = max(float(lo), min(float(hi), lag + max(-0.5, min(0.5, delta))))
-    return float(SR) / lag_r, max(0.0, min(1.0, pk))
+    # (the peak of a frame of N at a lag L is at most (N - L) / N, a clean voice's: taken out, or every voice is learned breathy)
+    return float(SR) / lag_r, max(0.0, min(1.0, pk * len(f) / max(1.0, len(f) - lag_r)))
 
 def interp_f0_st(f0_arr, f0_ref):
     n = len(f0_arr)

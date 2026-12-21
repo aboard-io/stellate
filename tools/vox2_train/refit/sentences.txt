@@ -1,0 +1,76 @@
+s01	a gentle breeze blew through the pines
+s02	pick up the paper bag by the door
+s03	the garden gate was painted dark green
+s04	four friendly friends walked past the farm
+s05	monday morning rain made the grass shine
+s06	pay the fare when you ride the subway
+s07	big black birds sang on the tall roof
+s08	move the heavy frame away from the fire
+s09	check the clock before the movie starts
+s10	the young girl gave him a golden ring
+s11	safe travel takes patience and careful eyes
+s12	remember to lock the front door tonight
+s13	play a sweet melody on the old piano
+s14	fog covered the bridge near the harbor
+s15	he drove fast along the winding coast
+s16	some soft snow fell during the night
+s17	bake two loaves of warm brown bread
+s18	we heard music floating from the hall
+s19	graceful swans swam across the calm lake
+s20	keep the fresh milk inside the fridge
+s21	the cat sat on the warm mat
+s22	please bring me a cup of hot tea
+s23	put the keys on the kitchen table
+s24	the baby is sleeping in her bed
+s25	can you open the window please
+s26	give the good dog a big green bag
+s27	find five fresh fish from the market
+s28	my mother made many warm meals
+s29	they wait late by the gray train gate
+s30	red leaves fell down the narrow road
+s31	she sells seven shiny silver shells
+s32	go get the gold glass from the shelf
+s33	frank fed four fat frogs in the fog
+s34	come home soon and sing a quiet song
+s35	take the blue coat before you leave
+s36	mark and nina met near the main gate
+s37	the bright kite flew high above the hill
+s38	we saw a brown boat glide on the bay
+s39	good games bring great joy to everyone
+s40	wash your hands with cold clean water
+h01	the birch canoe slid on the smooth planks
+h02	glue the sheet to the dark blue background
+h03	it is easy to tell the depth of a well
+h04	these days a chicken leg is a rare dish
+h05	rice is often served in round bowls
+h06	the juice of lemons makes fine punch
+h07	the box was thrown beside the parked truck
+h08	four hours of steady work faced us
+h09	a large size in stockings is hard to sell
+h10	the boy was there when the sun rose
+h11	a rod is used to catch pink salmon
+h12	the source of the huge river is the clear spring
+h13	kick the ball straight and follow through
+h14	help the woman get back to her feet
+h15	a pot of tea helps to pass the evening
+h16	smoky fires lack flame and heat
+h17	the soft cushion broke the man's fall
+h18	the salt breeze came across from the sea
+h19	the girl at the booth sold fifty bonds
+h20	the small pup gnawed a hole in the sock
+h21	the fish twisted and turned on the bent hook
+h22	press the pants and sew a button on the vest
+h23	the swan dive was far short of perfect
+h24	the beauty of the view stunned the young boy
+h25	two blue fish swam in the tank
+h26	her purse was full of useless trash
+h27	the colt reared and threw the tall rider
+h28	it snowed rained and hailed the same morning
+h29	read verse out loud for pleasure
+h30	hoist the load to your left shoulder
+h31	take the winding path to reach the lake
+h32	note closely the size of the gas tank
+h33	wipe the grease off his dirty face
+h34	mend the coat before you go out
+h35	the wrist was badly strained and hung limp
+h36	the stray cat gave birth to kittens
