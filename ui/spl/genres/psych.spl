@@ -28,4 +28,4 @@ colour(3, "FLANG", 40, 60, 0, 40, 45, "NONE", 0, "FREE", 14)
 rules(0, 0, 4, ["HUMAN"])
 
 began(1966, "", "common")
-placed(0.2354, 0.6803, "near PSYCH", [])
+placed(0.2354, 0.6803, "near PSYCH", ["ACID ROCK", "PSYCH ROCK", "ENGLISHPSYCH", "PSYCH POP", "ORCHPSYCH", "BRITPOP"])

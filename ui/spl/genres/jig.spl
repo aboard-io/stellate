@@ -28,4 +28,4 @@ colour(3, "OFF", 0, 0, 0, 10, 35, "VIB", 1, "FREE", 10)
 rules(1, 0, 4, ["HUMAN", "SQUARE"])
 
 began(1600, "", "common")
-placed(0.2222, 0.8632, "near JIG", [])
+placed(0.2222, 0.8632, "near JIG", ["WORLD FOLK", "HARDINGFELE", "BLUES", "ALT COUNTRY", "CHORO", "CATALAN"])

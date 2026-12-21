@@ -25,7 +25,8 @@
   "analog",
   "sampled",
   "chip",
-  "gm-set"
+  "gm-set",
+  "modeled"
  ],
  "fx": [
   "fx"

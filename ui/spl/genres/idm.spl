@@ -29,4 +29,4 @@ motion_insert(2, "FIR ECHO", 4, 17)
 rules(0, 0, 4, ["ROLLS"])
 
 began(1992, "Sheffield", "stellate")
-placed(0.7646, 0.6055, "map", [])
+placed(0.7646, 0.6055, "map", ["BREAKBEAT", "AMBIENT", "TECHNO", "DOWNTEMPO", "BLEEP TECHNO", "BERLINSCHOOL"])

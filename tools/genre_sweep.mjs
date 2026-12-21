@@ -64,7 +64,7 @@ export function classifyArchetype(g) {
 
 function isPureDroneOrChant(g) {
   if (g.practice === 'DRONE') return true;
-  return /CHANT|DRONE|RAGA|GAMELAN|TALA|GREGORIAN|ZEMA|DHRUPAD|KHYAL|CARNATIC|STICHERON|SEQUENCE|ANTIPHON/i.test(
+  return /CHANT|DRONE|RAGA|GAMELAN|TALA|GREGORIAN|ZEMA|DHRUPAD|KHYAL|CARNATIC|STICHERON|SEQUENCE|ANTIPHON|TAQSIM|DASTGAH|TASNIF|GUQIN/i.test(
     `${g.name || ''} ${g.tradition || ''} ${g.family || ''}`
   );
 }
@@ -346,6 +346,7 @@ if (APPLY) {
   fs.writeFileSync(GENRES_PATH, '{\n' + parts.join(',\n') + '\n}\n');
   fs.writeFileSync(REPORT_PATH, reportLines.join('\n'));
   console.log(`\nWrote ${GENRES_PATH} and ${REPORT_PATH}`);
+  console.log('ui/genres.json is made from ui/spl/genres (tools/genres.js): write these changes into the scripts too, or the next run of it drops them.');
 } else {
   console.log('\nDry-run only. Re-run with --apply to write changes.');
 }
