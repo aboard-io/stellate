@@ -25,20 +25,22 @@ import { availableParallelism } from 'node:os';
 import { analyse, readAudio, releaseClick, segmentNotes, writeWav } from '../wind_measure.mjs';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const BIN = join(root, 'build/s88fit');
+// (a build/ already configured is used as it is; without one, the engine alone in build/engine, as README.md builds it)
+const BUILD = join(root, existsSync(join(root, 'build/CMakeCache.txt')) ? 'build' : 'build/engine');
+const BIN = join(BUILD, 's88fit');
 const r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
 const median = a => { a = a.filter(Number.isFinite); if (!a.length) return NaN; const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length & 1 ? s[h] : (s[h - 1] + s[h]) / 2; };
 const say = (...a) => { if (!process.env.FIT_QUIET) console.error(...a); };
 
 // ---- the native engine ---------------------------------------------------------------------------------------------
 
-/** Builds build/s88fit (cmake, the target alone). */
+/** Builds s88fit (cmake, the target alone). */
 export function buildNative() {
-  if (!existsSync(join(root, 'build/CMakeCache.txt'))) execFileSync('cmake', ['-S', root, '-B', join(root, 'build'), '-DCMAKE_BUILD_TYPE=Release'], { stdio: 'ignore' });
-  const r = spawnSync('cmake', ['--build', join(root, 'build'), '--target', 's88fit', '-j', '8'], { encoding: 'utf8' });
+  if (!existsSync(join(BUILD, 'CMakeCache.txt'))) execFileSync('cmake', ['-S', root, '-B', BUILD, '-DS88_PLUGINS=OFF', '-DS88_NATIVE=OFF', '-DCMAKE_BUILD_TYPE=Release'], { stdio: 'ignore' });
+  const r = spawnSync('cmake', ['--build', BUILD, '--target', 's88fit', '-j', '8'], { encoding: 'utf8' });
   if (r.status !== 0) throw new Error('building s88fit failed:\n' + (r.stdout + r.stderr).split('\n').filter(l => /error/.test(l)).slice(0, 10).join('\n'));
 }
-/** Runs build/s88fit CMD on a job (written to a temporary file in the cache); its JSON answer. */
+/** Runs s88fit CMD on a job (written to a temporary file in the cache); its JSON answer. */
 export function native(cmd, job, extra = [], cacheDir = job.cache) {
   mkdirSync(cacheDir, { recursive: true });
   const path = join(cacheDir, `job-${process.pid}-${cmd}.json`);

@@ -11,6 +11,12 @@ Engine tests that fail and need a decision by ear, a fix and a rebuilt `s88engin
 - [ ] `microops`: one random program of the second batch gives a different last bit when it runs a sample at a time.
 - [ ] `guitar-model`: NYLON at key 45 clicks 8.8 dB on release.
 - [ ] `piano-model`: the repeatability item below.
+- [ ] `s88voice`: OVERSHOOT and JUST are too weak. `s88tune 4`: the vibrato ignores VIB DELAY and has half its extent. `s88voiceprint`: LIVE at rest does not match its print. `s88cast`: the death metal singer sings at 582 Hz.
+- [ ] `s88words`: an older lyric repeats its first words instead of going on.
+- [ ] `s88level`: six presets are more than 1.5 LU from -20 LUFS: MODEL NYLON GUITAR, MODEL TROMBONE, MODEL HORN, CHANT BASSES, MODELED JAZZ and MODELED ACOUSTIC.
+- [ ] `s88wasmvsnative`: `new-river`, `river` and `trance-gate` differ from the browser's engine by -61 dBFS or less.
+- [ ] `s88golden`: 50 presets and 9 songs changed since the recordings of December 16. Listen, then record them again.
+- [ ] `s88songs`: seven songs in `ui/songs` are older than their SPL. `s88idiom`: VIENNA and DOWNTEMPO each miss a check.
 
 Musical decisions left open:
 

@@ -1828,8 +1828,7 @@
         "_ne_adj_norm",
         "_ne_adj_val",
         "_ne_note_badges",
-        "render_note_editor",
-        "render_sound_editor"
+        "render_note_editor"
       ]
     },
     "ui-guide": {
@@ -1863,7 +1862,6 @@
         "render_cpu_strip",
         "render_floppy_modal",
         "render_home",
-        "render_home_spl_modal",
         "render_topbar"
       ]
     },
@@ -1906,7 +1904,6 @@
         "ui_modal",
         "ui_scene_color",
         "ui_sel",
-        "ui_slider_row",
         "ui_song_roll_svg",
         "ui_svg_el",
         "ui_svg_root",
@@ -1924,8 +1921,7 @@
         "render_cell_picker",
         "render_track_auto_lanes",
         "render_transition_popover",
-        "render_transitions_row",
-        "render_voice_ops_row"
+        "render_transitions_row"
       ]
     },
     "ui-mix": {
@@ -1935,7 +1931,6 @@
       ],
       "exports": [
         "_fx_family_info",
-        "_mix_arrow",
         "_mix_eq_cut_str",
         "_mix_eq_db_str",
         "_mix_eq_hz_str",
@@ -1963,7 +1958,6 @@
       "exports": [
         "_ops_grid_desc",
         "_ops_lane_def",
-        "_ops_scene_of",
         "render_inline_ops_rows"
       ]
     },
@@ -1993,8 +1987,6 @@
         "ui-voice"
       ],
       "exports": [
-        "_sig_arrow",
-        "_sig_sep",
         "_snd_env_block",
         "_snd_env_path",
         "_snd_filter_block",
@@ -2019,7 +2011,6 @@
         "ds_btn",
         "ds_card",
         "ds_cluster",
-        "ds_col",
         "ds_empty",
         "ds_lane_header",
         "ds_led",
@@ -2029,10 +2020,8 @@
         "ds_module",
         "ds_oled",
         "ds_param_grid",
-        "ds_row",
         "ds_search",
         "ds_seg",
-        "ds_stat",
         "ds_tab_bar",
         "ds_track_toggle",
         "ds_views"
@@ -2076,8 +2065,6 @@
       "exports": [
         "_fx_p",
         "_mseg_curve_fn",
-        "render_viz_stage",
-        "viz_acu_chip_svg",
         "viz_algo_svg",
         "viz_env_svg",
         "viz_eq_svg",
