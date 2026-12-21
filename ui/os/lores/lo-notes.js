@@ -686,7 +686,7 @@ function rhythmCube() {
   const pad = drum ? { pad: rw.row } : { n: rw.row }, want = RS.at.slice();
   const put = (/** @type {number} */ a) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { want[a] = v;
     C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {}); RS.key = keyOf(app.rhythmRow(C.ctx())); RS.at = want.slice(); };
-  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
+  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: Object.assign({ x: RS.at[0], y: RS.at[1], z: RS.at[2] }, pad), put: put(a) });
   const places = app.rhythmItems(c).filter(it => 'cmd' in it && it.cmd === 'rhythm.make').map(it => { const a = /** @type {any} */ (it).args; return { name: /** @type {any} */ (it).label, at: [a.x, a.y | 0, a.z | 0] }; });
   // (its path, HI-RES's: the row bar by bar, made by REC and a drag or WANDER, a density sweep; playing, the bar now)
   const rp = app.rhythmPath(c), ps = rp && V.playing() ? app.playStep(U.track) : null, lv = rp && ps != null ? rp.places[Math.floor(ps / rp.bar) % rp.bars] : null;

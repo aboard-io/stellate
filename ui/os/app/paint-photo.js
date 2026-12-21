@@ -278,7 +278,7 @@ C.defs('vid', [
     get: (c, a) => /** @type {any} */ (PP.get())[String(a.key)] | 0, opts: (c, a) => { const q = SET[String(a.key)]; return q && q.list ? q.list.slice() : []; },
     gen: (c, r) => { const q = PP.SETTINGS[rnd(r, PP.SETTINGS.length)]; return { key: q.key, value: q.min + rnd(r, q.max - q.min + 1) }; },
     run: (c, a) => { const q = SET[String(a.key)]; if (q) PP.put({ [q.key]: clamp(Math.round(+a.value || 0), q.min, q.max) }); } },
-  { id: 'paint.photo.keep', needs: held, args: {}, label: 'KEEP THE PHOTO', short: 'KEEP', icon: 'ok', tip: 'The photo as shown becomes this frame of the picture: one undo step',
+  { id: 'paint.photo.keep', needs: held, args: {}, label: 'KEEP THE PHOTO', short: 'KEEP', icon: 'check', tip: 'The photo as shown becomes this frame of the picture: one undo step',
     when: c => !!PP.src && can(c), whyNot: c => !PP.src ? NONE : 'The clip memory is full', gen: c => PP.src && can(c) ? {} : null,
     run: c => { const ops = PP.keepOps(c.s); PP.live = 0; return ops; } },
   { id: 'paint.photo.drop', needs: held, args: {}, label: 'PUT THE PHOTO AWAY', short: 'CANCEL', icon: 'del', tip: 'The photo let go, the picture left as it is', writes: [],

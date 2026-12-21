@@ -23,7 +23,7 @@ function draw(r) {
   if (/** @type {any} */ (V).toolStudio && /** @type {any} */ (V).toolStudio.on()) return /** @type {any} */ (V).toolStudio.draw(r); // (ACID, TAPE, LOSS ...: v-studio-tools.js)
   const c = V.header(r, 'STELLATE STUDIOS', 'studioEast', { actions: [
     { id: 'st.openDaw', cmd: 'studio.open', args: { name: 'daw' }, label: 'STELLATE 88 DAW', icon: 'pPattern', primary: true, tip: 'Power on the Stellate 88 8-track workstation studio' },
-    { id: 'st.builder', cmd: 'sdk.builder', label: 'STUDIO BUILDER', icon: 'pDesign', tip: 'Drag and drop typed musical widgets to build a custom studio' },
+    { id: 'st.builder', cmd: 'sdk.builder', label: 'STUDIO BUILDER', icon: 'pencil', tip: 'Drag and drop typed musical widgets to build a custom studio' },
     { id: 'st.buildSpl', cmd: 'go.design', label: 'BUILD IN SPL', icon: 'studyCode', tip: 'Open Design & SPL Script to build instruments, effects, and studios' },
   ] });
   G.fill(c.x, c.y - 6, c.w, c.h + 6, 'desk');
@@ -58,10 +58,10 @@ function draw(r) {
     if (t.id === 'daw') G.frame(x, y, tw, th, 'amber', 2);
     const hh = th < 90 ? 40 : 46;
     G.fill(x + 2, y + 2, tw - 4, hh, t.id === 'daw' ? (G.look === 'smooth' ? 'mPanelHi' : 'ink') : t.kind === 'room' ? (G.look === 'smooth' ? 'mCard' : 'ink') : 'desk2');
-    const ic = th < 90 ? 16 : 24;
-    G.icon(t.icon, x + 6, y + (th < 90 ? 6 : 8), 'white', 'amber', ic);
+    const ic = 24, ix = th < 90 ? 3 : 6; // (a short tile: nearer the edge, for the title's room)
+    G.icon(t.icon, x + ix, y + (th < 90 ? 6 : 8), 'white', 'amber', ic);
     if (th >= 90) G.icon(t.icon, x + tw - 24, y + 28, 'white', 'amber', 12);
-    const tx0 = x + ic + 10;
+    const tx0 = x + ix + ic + (th < 90 ? 3 : 4);
     K.label('st.title' + i, tx0, y + (th < 90 ? 14 : 18), tw - (tx0 - x) - 6, t.title, t.id === 'daw' ? 'amber' : 'white', G.tw(t.title, 'title') <= tw - (tx0 - x) - 6 && th >= 90 ? 'title' : 'ui');
     const tag = t.tag, tc = TAG_COL[tag] || 'g8', tgw = G.tw(tag, 'small') + 8;
     const tagY = y + (th < 90 ? 25 : 31);
@@ -92,13 +92,13 @@ function room(r) {
   const leave = { id: 'room.leave', cmd: 'room.leave', label: 'LEAVE', icon: 'left' };
   const c = V.header(r, spec.title, icon, { actions: sdk ? [
       { id: 'room.playBtn', cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', primary: !A.playing() },
-      { id: 'room.layoutBtn', cmd: 'sdk.builder', args: { fromRoom: 1 }, label: 'EDIT LAYOUT', icon: 'pDesign' },
+      { id: 'room.layoutBtn', cmd: 'sdk.builder', args: { fromRoom: 1 }, label: 'EDIT LAYOUT', icon: 'pencil' },
       Array.isArray(spec.lesson) && spec.lesson.length > 0 && { id: 'room.lesson', cmd: 'room.lesson', label: 'COACH', icon: 'mCOURSE' },
       { id: 'room.copyBtn', cmd: 'room.copy', label: 'MAKE YOUR OWN', icon: 'studyCode' },
       { id: 'room.edit', cmd: 'room.edit', label: 'OPEN IN EDITOR', icon: 'pencil' },
       leave,
       { id: 'sdk.shareBtn', cmd: 'sdk.shareUrl', label: 'COPY LINK', icon: 'link', more: 'Copy shareable Studio URL' },
-      { id: 'sdk.floppyBtn', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'floppy', more: 'Export Studio Floppy PNG' },
+      { id: 'sdk.floppyBtn', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'save', more: 'Export Studio Floppy PNG' },
       { id: 'sdk.specBtn', cmd: 'sdk.copySpec', label: 'LLM SPEC', icon: 'studyCode', more: 'Copy live LLM SDK Spec' },
     ] : own || ear ? [leave]
     : part ? [{ id: 'room.lesson', cmd: 'room.lesson', label: 'ALL TOOLS', tip: 'Every tool of NOTES, and the lesson put away' }, leave]

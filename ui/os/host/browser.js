@@ -23,7 +23,18 @@ if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
 /** @type {{ ctx: AudioContext, stream: MediaStream, an: AnalyserNode, buf: Float32Array } | null} */
 let mic = null;
 const micOff = () => { if (!mic) return; try { mic.stream.getTracks().forEach(t => t.stop()); mic.ctx.close(); } catch (e) { /* (already gone) */ } mic = null; };
+/** @type {Map<string, Promise<boolean>>} */
+const scripts = new Map();
+const script = (/** @type {string} */ src) => new Promise(resolve => {
+  try {
+    const s = document.createElement('script'); s.src = src; s.async = true;
+    s.onload = () => resolve(true); s.onerror = () => resolve(false);
+    document.head.appendChild(s);
+  } catch (e) { resolve(false); }
+});
 window.S88Host.use({
+  hidden: () => !!document.hidden,
+  script: (/** @type {string} */ src) => { let p = scripts.get(src); if (!p) scripts.set(src, p = script(src)); return p; },
   mic: async (/** @type {boolean} */ on) => {
     micOff(); if (!on) return false;
     try {

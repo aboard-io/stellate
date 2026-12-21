@@ -351,7 +351,7 @@ C.defs('studios', [
     tip: 'Disconnect from the current multiuser jam room',
     when: () => J.connected, whyNot: () => 'Not connected to a jam room', gen: () => ({}),
     run: () => { leave(); } },
-  { id: 'jam.sync', args: {}, label: 'SYNC SONG', icon: 'ok',
+  { id: 'jam.sync', args: {}, label: 'SYNC SONG', icon: 'check',
     tip: 'Send your current song snapshot to everyone in the jam room',
     when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
     run: () => { syncSong(); } },

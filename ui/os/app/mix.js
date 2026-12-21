@@ -647,7 +647,7 @@ A.fxAxes = (s, x, face, where) => {
  * @param {Song} s @param {Insert | null | undefined} x @param {S88EffectRead | null} [read] @returns {FxPicture | null} */
 /** @type {Record<string, MicroProg>} */
 const synthPicProgs = {};
-/** Build a tiny measured DSP-88 microcode twin for FILTER BP/HP modes or TRANCE GATE @param {string} key @param {string} spl @returns {MicroProg | undefined} */
+/** Build a tiny measured DSP-88 microcode twin for FILTER's band-pass and high-pass @param {string} key @param {string} spl @returns {MicroProg | undefined} */
 function synthPicProg(key, spl) {
   if (synthPicProgs[key]) return synthPicProgs[key];
   try {
@@ -665,9 +665,7 @@ A.fxPicture = (s, x, read) => {
   const mode = x.mode | 0;
   if (x.type === 'FILTER' && (mode === 1 || mode === 2)) {
     const fn = mode === 1 ? 'bandpass' : 'highpass';
-    prog = synthPicProg('FILTER:' + mode, `effect "FILTER_${mode}"\n  knob CUTOFF = 60\n  knob RES = 30\n  knob DEPTH = 0\n  knob RATE = 50\n  let hz = 40 * exp(CUTOFF / 100 * 5.96)\n  let q = 0.6 + RES / 100 * 7.5\n  left = ${fn}(left, hz, q)\n  right = ${fn}(right, hz, q)\nend`);
-  } else if (x.type === 'TRANCE GATE') {
-    prog = synthPicProg('TRANCE_GATE', `effect "TRANCE_GATE"\n  knob RATE = 50\n  knob DEPTH = 80\n  knob SMOOTH = 20\n  knob SWING = 0\n  let ph = phase(1 + RATE / 100 * 7)\n  let g = (ph < 0.5) ? 1 : (1 - DEPTH / 100)\n  left = left * g\n  right = right * g\nend`);
+    prog = synthPicProg('FILTER:' + mode, `effect "FILTER_${mode}"\n  knob CUTOFF = 60\n  knob RES = 30\n  knob DEPTH = 0\n  knob RATE = 50\n  let hz = 40 * exp(CUTOFF / 100 * 5.96)\n  let q = 0.6 + RES / 100 * 7.5\n  let l = ${fn}(left, hz, q)\n  let r = ${fn}(right, hz, q)\n  left = l\n  right = r\nend`);
   } else if (A.insModes(x.type).length && mode !== 0) return null;
   if (!spec || !prog) return null;
   const ps = D.insertParams(x, s), w = spec.trim().split(/\s+/), units = (M.FX_CUBE[x.type] || []).map(axisSpec);

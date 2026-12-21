@@ -141,6 +141,7 @@
       "cmds": [
         "go.dj",
         "dj.load",
+        "menu.djLoad",
         "dj.play",
         "dj.cue",
         "dj.seek",
@@ -215,7 +216,7 @@
         "play.storySelect",
         "play.storyMood",
         "play.storyCaption",
-        "play.storyWrite"
+        "play.storyKeep"
       ]
     },
     {

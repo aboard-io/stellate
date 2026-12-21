@@ -29,7 +29,7 @@ LO.trackHeader = (x, y, w, h, o = {}) => {
   const group=o.owner?.g, pad=o.owner?.pad, sub=group!=null || pad!=null;
   const owner=sub && o.owner ? V.insName(s,o.owner) : tr.name;
   const prefix=group!=null?'GROUP ':pad!=null?'PAD ':'';
-  const name=owner.startsWith(prefix)?owner:prefix+owner;
+  const name=owner.startsWith(prefix) || (group!=null && A.plainBus(owner,group))?owner:prefix+owner;
   const listen=o.title || sub?null:A.trackListen(s,tr), silent=listen?.silent;
   if (!o.title) G.icon(o.icon || D.MODE_ICON[tr.mode] || 'mPOLY', cx + 10, y + (o.owner?7:3), silent ? 'g7' : 'ink');
   // (the name large where the card is tall enough to hold it over the line: the upright screen's)

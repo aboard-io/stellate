@@ -414,7 +414,7 @@ C.defs('notes', [
     needs: (c, a) => c.drum ? ['track.select', { t: 1 }] : (a && a.v === 1 && !c.mono ? ['track.mode', { v: 1 }] : null),
     tip: (c, a) => ['The piano roll', 'The STEPS view: note, slide and accent per step', 'Staff notation: click a note to select it, drag up or down for pitch'][a.v],
     gen: (c, r) => ({ v: c.mono ? rnd(r, 3) : (r() < 0.5 ? 0 : 2) }), run: (c, a) => { U.roll.view = a.v; } },
-  { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'copy', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
+  { id: 'notes.abc', args: {}, label: 'COPY ABC', short: 'ABC', icon: 'dup', requires: ['!drum'], tip: 'Copy this pattern as standard ABC 2.2 music notation', gen: () => ({}),
     run: c => {
       const Abc = /** @type {any} */ (window).S88Abc;
       if (!Abc) return;

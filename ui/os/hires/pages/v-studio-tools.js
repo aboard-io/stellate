@@ -129,7 +129,7 @@ C.defs('studios', [
     when: () => !!S.id || U.page === 'dj', whyNot: () => 'No studio open', gen: () => ({}), run: () => { leave(false); } },
   { id: 'studio.keep', args: {}, label: 'OPEN IN EDITOR', icon: 'pencil', tip: 'Keep this studio\'s song and work on it with every tool',
     when: () => !!S.id, whyNot: () => 'No studio open', gen: () => ({}), run: () => { leave(true); } },
-  { id: 'studio.fresh', args: {}, label: 'START FRESH', icon: 'new', tip: 'Build the studio anew from its first pattern',
+  { id: 'studio.fresh', args: {}, label: 'START FRESH', icon: 'newdoc', tip: 'Build the studio anew from its first pattern',
     when: () => !!S.id && KIND[S.id] !== 'loss' && KIND[S.id] !== 'play' && !S.busy, whyNot: () => 'No studio with a song of its own open', gen: () => ({}),
     run: async () => { const id = S.id; delete takes[id]; S.id = ''; await open(id, true); return null; } }
 ]);
@@ -329,7 +329,7 @@ function outline(rec, x, y, w, h, t0, t1, gain, col) {
     if (a >= 0.5) G.fill(x + i, Math.round(mid - a), 1, Math.max(1, Math.round(2 * a)), col); }
 }
 /** the knob k of the tool shown, bound @param {number} t @param {number} slot @param {any} prog @param {number} k @param {string} label */
-const knob = (t, slot, prog, k, label) => { const face = AA.studioFace(prog), ctl = face && face.controls[k];
+const dial = (t, slot, prog, k, label) => { const face = AA.studioFace(prog), ctl = face && face.controls[k];
   return Object.assign(C.bind('insert.param', { t, slot, k }), { label, tip: label.charAt(0) + label.slice(1).toLowerCase(), min: 0, max: 100, step: 1, def: (prog.defaults || [])[k] ?? 50, fmt: (/** @type {number} */ v) => ctl && ctl.unit ? String(A.faceValue(ctl, v, 100)).toUpperCase() : v + '%' }); };
 
 /** the pictures, by tool: the two knobs the point moves (across, up) and what is drawn under it
@@ -420,7 +420,7 @@ function toolSurface(x, y, w, h) {
   const pic = pictureOf(prog);
   const values = (prog.knobs || []).map((/** @type {string} */ k, i) => (it.p && it.p[i] != null ? it.p[i] : (prog.defaults || [])[i] ?? 50));
   if (pic) {
-    const a = knob(t, slot, prog, pic.x, prog.knobs[pic.x]), b = knob(t, slot, prog, pic.y, prog.knobs[pic.y]);
+    const a = dial(t, slot, prog, pic.x, prog.knobs[pic.x]), b = dial(t, slot, prog, pic.y, prog.knobs[pic.y]);
     K.xy('stu.pic', r.x - 6, r.y, r.w + 6, r.h, a, b, { col: G.TRACK[t % 8], draw: (/** @type {number} */ px, /** @type {number} */ py, /** @type {number} */ pw, /** @type {number} */ ph) => pic.draw(t, prog, values, px, py, pw, ph) });
     return;
   }

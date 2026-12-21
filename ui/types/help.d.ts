@@ -74,7 +74,7 @@ interface IconEditor {
   install(name: string, n: number, px: string[] | null): void;
   load(): void;
   saved(d: IconDraft): string[];
-  stroke(d: IconDraft, pts: number[][], tool: string, ink: string): string[];
+  traced(d: IconDraft, pts: number[][], tool: string, ink: string): string[];
   open(name: string, size?: number): void;
 }
 interface S88AppApi { iconEditor: IconEditor }

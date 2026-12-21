@@ -44,7 +44,7 @@ const PALETTE = [
     make: () => ({ kind: 'panel', title: 'SYNTH · {track}', color: 'mO', body: { kind: 'synth_face', track: U.track | 0 } }) },
   { kind: 'chip_macros', label: 'CHIP MACROS', cat: 'CHIP', icon: 'pChip', color: 'amber', about: '1988 chip table ARP & DUTY macros',
     make: () => ({ kind: 'panel', title: 'CHIP MACROS', color: 'amber', body: { kind: 'chip_macros', track: U.track | 0 } }) },
-  { kind: 'rack', label: 'MODULAR RACK', cat: 'CHIP', icon: 'pDesign', color: 'mP', about: 'Modular synth rack with patch cables',
+  { kind: 'rack', label: 'MODULAR RACK', cat: 'CHIP', icon: 'T_BUILT', color: 'mP', about: 'Modular synth rack with patch cables',
     make: () => ({ kind: 'panel', title: 'MODULAR RACK', color: 'mP', body: { kind: 'rack', track: U.track | 0 } }) },
   { kind: 'knobs', label: 'MACRO KNOBS', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Typed track & synth parameter faders',
     make: () => ({ kind: 'panel', title: 'MACROS', color: 'mO', body: { kind: 'knobs', items: [
@@ -1561,7 +1561,7 @@ AA.sdkBuilder = {
 };
 
 C.defs('studios', [
-  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?', mode: 'str?' }, label: 'STUDIO BUILDER', icon: 'pDesign',
+  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?', mode: 'str?' }, label: 'STUDIO BUILDER', icon: 'pencil',
     tip: 'Open the typed drag-and-drop Studio UI Builder & Live SPL Playground',
     gen: () => ({}),
     run: (c, a) => {
@@ -1600,7 +1600,7 @@ C.defs('studios', [
   { id: 'sdk.builder.slot', args: { slot: 'int' }, label: 'PROTOTYPE SLOT', icon: 'dup', tip: 'Hot-swap between A / B / C live studio prototypes without stopping playback',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ slot: 1 }),
     run: (c, a) => { switchSlot(a.slot | 0); } },
-  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, label: 'LLM SETUP', icon: 'pSetup',
+  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, label: 'LLM SETUP', icon: 'gear',
     tip: 'Give a language model of your own. The setting stays in this browser',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: (c, a) => {
@@ -1644,7 +1644,7 @@ C.defs('studios', [
   { id: 'sdk.builder.paste', args: { src: 'str?' }, label: 'PASTE SPL', icon: 'open', tip: 'Paste SPL code from clipboard (or LLM reply) and live-compile it immediately',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
     run: async (c, a) => { await pasteCode(a.src != null ? String(a.src) : undefined); return null; } },
-  { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'new', tip: 'Load a starter Studio layout template',
+  { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'newdoc', tip: 'Load a starter Studio layout template',
     when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ name: 'CHIP' }),
     run: (c, a) => {
       const tpl = TEMPLATES[String(a.name || 'HARMONY').toUpperCase()];

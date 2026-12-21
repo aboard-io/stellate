@@ -354,7 +354,7 @@ function playStudioRows(id) {
         click: () => C.exec('play.solarChord', { dir: 1 }) });
     } });
     rows.push({ row: [btn('play.solarChord', { dir: -1 }, 'PREV CHORD', null), btn('play.solarChord', { dir: 1 }, 'NEXT CHORD', null)] });
-    rows.push(btn('play.solarCommit', {}, 'COMMIT TO SONG', 'ok', { primary: true }));
+    rows.push(btn('play.solarCommit', {}, 'COMMIT TO SONG', 'check', { primary: true }));
     for (const pl of ps.solar.planets) {
       const tr = M.song.tracks[pl.t]; if (!tr) continue;
       rows.push({ row: [
@@ -391,7 +391,7 @@ function playStudioRows(id) {
     } });
     rows.push({ row: ['STONE', 'REED', 'FIREFLY', 'ERASE'].map(t => btn('play.gardenTool', { tool: t }, t, null, { on: gd.tool === t, col: t === 'ERASE' ? 'rec' : 'mG' })) });
     rows.push({ row: api.WEATHERS.map((/** @type {{ id: string, label: string }} */ w) => btn('play.gardenWeather', { preset: w.id }, w.label, null, { on: gd.weather === w.id, col: 'amber', ink: 'ink' })) });
-    rows.push({ row: [btn('play.gardenCapture', {}, 'CAPTURE LOOP', 'rec', { col: 'rec' }), btn('play.gardenClear', {}, 'REPLANT', 'new')] });
+    rows.push({ row: [btn('play.gardenCapture', {}, 'CAPTURE LOOP', 'rec', { col: 'rec' }), btn('play.gardenClear', {}, 'REPLANT', 'newdoc')] });
     return rows;
   }
   if (id === 'storyboard') {
@@ -403,7 +403,7 @@ function playStudioRows(id) {
       rows.push({ text: cd.caption, col: 'g5' });
       rows.push({ row: ['BRIGHTER', 'DARKER', 'TWIST'].map(m => btn('play.storyMood', { k, mood: m }, m, null)) });
     });
-    rows.push({ row: [btn('play.storyCaption', { k: sb.sel }, 'EDIT CAPTION', 'pencil'), btn('play.storyWrite', {}, 'WRITE TO SONG', 'ok', { primary: true })] });
+    rows.push({ row: [btn('play.storyCaption', { k: sb.sel }, 'EDIT CAPTION', 'pencil'), btn('play.storyKeep', {}, 'WRITE TO SONG', 'check', { primary: true })] });
     return rows;
   }
   if (id === 'jam') {
@@ -415,7 +415,7 @@ function playStudioRows(id) {
       st.connected ? btn('jam.leave', {}, 'LEAVE JAM', 'stop', { col: 'rec' }) : btn('jam.join', {}, 'START JAM', 'pBand', { primary: true }),
       btn('jam.name', {}, 'SET NAME', 'pencil'),
     ] });
-    if (st.connected) rows.push({ row: [btn('jam.sync', {}, 'SYNC SONG', 'ok'), btn('jam.syncPlay', {}, A.playing() ? 'SYNC STOP' : 'SYNC PLAY', 'play', { col: 'amber', ink: 'ink' })] });
+    if (st.connected) rows.push({ row: [btn('jam.sync', {}, 'SYNC SONG', 'check'), btn('jam.syncPlay', {}, A.playing() ? 'SYNC STOP' : 'SYNC PLAY', 'play', { col: 'amber', ink: 'ink' })] });
     rows.push({ h: 48, draw: (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h) => {
       G.fill(x, y, w, h, 'ink');
       const cw = w / 8;
@@ -439,7 +439,7 @@ function playStudioRows(id) {
       const slice = sts.slice(i, i + 4).map((/** @type {{ id: number, ch: Chord }} */ s) => btn('play.subwayStop', { i: s.id }, H.name(s.ch, M.song), null, { on: swSt.route.includes(s.id), col: 'amber', ink: 'ink' }));
       rows.push({ row: slice });
     }
-    rows.push({ row: [btn('play.subwayCommit', {}, 'COMMIT ROUTE', 'ok', { primary: true }), btn('play.subwayClear', {}, 'CLEAR', 'del')] });
+    rows.push({ row: [btn('play.subwayCommit', {}, 'COMMIT ROUTE', 'check', { primary: true }), btn('play.subwayClear', {}, 'CLEAR', 'del')] });
     return rows;
   }
   if (id === 'duet') {
@@ -448,7 +448,7 @@ function playStudioRows(id) {
     rows.push({ row: [0, 1, 2, 3].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
     rows.push({ row: [4, 5, 6, 7].map(d => btn('play.duetNote', { deg: d }, H.noteName(api.scaleMidi(d, 4), M.song), null)) });
     rows.push({ row: api.DUET_STYLES.map((/** @type {string} */ s) => btn('play.duetStyle', { style: s }, s, null, { on: dt.style === s, col: 'plus', ink: 'black' })) });
-    rows.push({ row: [btn('play.duetAnswer', {}, 'ANSWER ME', 'play', { primary: true }), btn('play.duetKeep', {}, 'KEEP DUET', 'ok'), btn('play.duetClear', {}, 'NEW', 'new')] });
+    rows.push({ row: [btn('play.duetAnswer', {}, 'ANSWER ME', 'play', { primary: true }), btn('play.duetKeep', {}, 'KEEP DUET', 'check'), btn('play.duetClear', {}, 'NEW', 'newdoc')] });
     return rows;
   }
   // pocket
@@ -528,7 +528,7 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
       }
       brows.push({ row: [
         btn('sdk.builder.undo', {}, 'UNDO', 'left'),
-        btn('sdk.builder.template', { name: st.title.includes('TONNETZ') ? 'PENDULUM' : st.title.includes('PENDULUM') ? 'CHIP' : st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'TONNETZ' }, 'TEMPLATE', 'new'),
+        btn('sdk.builder.template', { name: st.title.includes('TONNETZ') ? 'PENDULUM' : st.title.includes('PENDULUM') ? 'CHIP' : st.title.includes('CHIP') ? 'STAGE' : st.title.includes('STAGE') ? 'HARMONY' : 'TONNETZ' }, 'TEMPLATE', 'newdoc'),
         btn('sdk.builder.openSpl', {}, 'VIEW SPL', 'studyCode'),
       ] });
       const leaves = B0.flattenLeaves();
@@ -588,7 +588,7 @@ LO.add({ key: 'studios', name: 'STUDIOS', icon: 'folder', tab: 'more', hi: 'stud
       rows.push(
         { row: [btn('studio.open', { name: 'daw' }, 'STELLATE 88 DAW', 'pPattern', { primary: true, tip: 'Boot the flagship 8-track workstation' }),
           btn('lo.view', { page: 'studios', v: 'play' }, 'PLAY STUDIOS', 'piano', { col: 'play', ink: 'ink', tip: 'Open all 8 playable composing studios' })] },
-        { row: [btn('sdk.builder', {}, 'STUDIO BUILDER', 'pDesign', { col: 'amber', ink: 'ink', tip: 'Build a custom studio visually from typed SDK widgets' }),
+        { row: [btn('sdk.builder', {}, 'STUDIO BUILDER', 'pencil', { col: 'amber', ink: 'ink', tip: 'Build a custom studio visually from typed SDK widgets' }),
           btn('lo.card', { card: 'design' }, 'BUILD IN SPL', 'studyCode', { tip: 'Build instruments, effects, and studios in SPL' })] },
         { row: [btn('lo.view', { page: 'studios', v: 'jam' }, 'JAM ROOM', 'pBand', { tip: 'Jam live with friends across devices' })] }
       );

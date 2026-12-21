@@ -43,7 +43,7 @@ function deck(k, x, y, w, h) {
   K.label('dj.name' + k, x + 36, y + 22, w - 46, d.name || 'NOTHING LOADED', 'white', 'title');
   if (ready) { K.elide('dj.bpm' + k, x + 10, y + 54, 80, d.tempo.toFixed(1), 'white', 'big'); K.label('dj.bpm.l' + k, x + 92, y + 58, 28, 'BPM', 'g10', 'small'); }
   if (ready) K.label('dj.where' + k, x + 124, y + 54, w - 134 - 84, 'BAR ' + Math.floor(d.beat / 4 + 1) + '.' + (Math.floor(d.beat) % 4 + 1), 'g10', 'ui');
-  K.menuButton('dj.load' + k, x + w - 84, y + 45, 74, K.H, { cmd: 'dj.load', args: { deck: k, genre: 'HOUSE' }, label: 'LOAD', font: 'small', menuW: 220,
+  K.menuButton('dj.load' + k, x + w - 84, y + 45, 74, K.H, { cmd: 'menu.djLoad', args: { deck: k }, label: 'LOAD', font: 'small', menuW: 220,
     items: () => [{ cmd: 'dj.load', args: { deck: k, genre: '' }, label: 'THE SONG YOU ARE WRITING' }, ...A.dj.genres().map(g => ({ cmd: 'dj.load', args: { deck: k, genre: g }, label: g }))] });
   // the whole song, small: where it is, the cue; a click moves there
   const oy = y + 76, oh = Math.max(36, Math.min(120, h - 76 - 120)), ow = w - 20;

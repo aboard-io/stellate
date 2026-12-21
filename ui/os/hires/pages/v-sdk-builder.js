@@ -819,20 +819,20 @@ function drawSdkBuilder(r) {
   const B = AA.sdkBuilder;
   if (!B || !B.state.active) return;
   const st = B.state;
-  const c = V.header(r, 'STUDIO BUILDER', 'pDesign', { actions: [
+  const c = V.header(r, 'STUDIO BUILDER', 'pencil', { actions: [
     { id: 'sb.code', cmd: 'sdk.builder.mode', args: { mode: st.mode === 'code' ? 'design' : 'code' }, label: st.mode === 'code' ? 'DESIGN' : 'CODE+LIVE', icon: 'studyCode', primary: st.mode === 'code' },
     { id: 'sb.mode', cmd: 'sdk.builder.mode', args: { mode: st.mode === 'live' ? 'design' : 'live' }, label: st.mode === 'live' ? 'DESIGN' : 'TEST LIVE', icon: st.mode === 'live' ? 'pencil' : 'play', primary: st.mode === 'live' },
     { id: 'sb.spl', cmd: 'sdk.builder.openSpl', label: 'VIEW SPL', icon: 'studyCode' },
     { id: 'sb.save', cmd: 'sdk.builder.save', label: 'SAVE & RUN', icon: 'check', primary: st.mode === 'design' },
     { id: 'sb.leave', cmd: 'sdk.builder.close', label: 'LEAVE', icon: 'left' },
     { id: 'sb.undo', cmd: 'sdk.builder.undo', label: 'UNDO', icon: 'left', more: 'Undo layout edit' },
-    { id: 'sb.llm', cmd: 'sdk.builder.llmConfig', label: 'LLM ENDPOINT', icon: 'pSetup', more: 'BYOK / Ollama LLM endpoint status' },
+    { id: 'sb.llm', cmd: 'sdk.builder.llmConfig', label: 'LLM ENDPOINT', icon: 'gear', more: 'BYOK / Ollama LLM endpoint status' },
     { id: 'sb.prompt', cmd: 'sdk.builder.prompt', label: 'LLM PROMPT', icon: 'studyCode', more: 'Copy full LLM Prototyping Prompt' },
     { id: 'sb.paste', cmd: 'sdk.builder.paste', label: 'PASTE SPL', icon: 'open', more: 'Paste SPL from LLM & Run Live' },
     { id: 'sb.autofix', cmd: 'sdk.builder.autofix', label: 'AUTO-FIX', icon: 'check', more: 'Auto-fix SDK validation issues' },
     { id: 'sb.spec', cmd: 'sdk.copySpec', label: 'LLM SPEC', icon: 'studyCode', more: 'Copy live LLM SDK Spec' },
     { id: 'sb.link', cmd: 'sdk.shareUrl', label: 'COPY LINK', icon: 'link', more: 'Copy shareable Studio URL' },
-    { id: 'sb.floppy', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'floppy', more: 'Export Studio Floppy PNG' },
+    { id: 'sb.floppy', cmd: 'sdk.exportFloppy', label: 'FLOPPY PNG', icon: 'save', more: 'Export Studio Floppy PNG' },
     { id: 'sb.valid', cmd: 'sdk.validate', label: 'VALIDATE', icon: 'check', more: 'Validate Studio SDK Tree' },
   ] });
   const body = { x: c.x + 6, y: c.y, w: c.w - 12, h: c.h - 4 };

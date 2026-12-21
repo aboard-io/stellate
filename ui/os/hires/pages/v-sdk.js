@@ -442,7 +442,7 @@ register('jam_bar', {
     return [
       { head: 'OST JAM · ' + (st.connected ? st.room : 'OFFLINE') },
       { row: st.connected
-        ? [{ btn: { cmd: 'jam.leave', args: {}, label: 'LEAVE', icon: 'stop', col: 'rec' } }, { btn: { cmd: 'jam.sync', args: {}, label: 'SYNC', icon: 'ok' } }, { btn: { cmd: 'jam.syncPlay', args: {}, label: 'PLAY', icon: 'play', col: 'amber', ink: 'ink' } }]
+        ? [{ btn: { cmd: 'jam.leave', args: {}, label: 'LEAVE', icon: 'stop', col: 'rec' } }, { btn: { cmd: 'jam.sync', args: {}, label: 'SYNC', icon: 'check' } }, { btn: { cmd: 'jam.syncPlay', args: {}, label: 'PLAY', icon: 'play', col: 'amber', ink: 'ink' } }]
         : [{ btn: { cmd: 'jam.join', args: {}, label: 'START JAM', icon: 'pBand', primary: true } }, { btn: { cmd: 'jam.offer', args: {}, label: 'P2P', icon: 'link' } }, { btn: { cmd: 'jam.join', args: { mode: 'relay' }, label: 'RELAY', icon: 'pBand' } }] },
     ];
   },

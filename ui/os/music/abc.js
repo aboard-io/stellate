@@ -707,29 +707,8 @@ function engrave(input, opts = {}) {
   return { abc, svg: svgStr, ops, width: W, height: H, systems, hits, stepToX, clef, keySig: keyStr };
 }
 
-/** @type {Promise<boolean> | null} */
-let abc2svgLoading = null;
-/** Lazy-load vendored ui/vendor/abc2svg-1.js on demand without slowing app boot. */
-function loadAbc2Svg() {
-  if (typeof window !== 'undefined' && /** @type {any} */ (window).abc2svg?.Abc) return Promise.resolve(true);
-  if (typeof document === 'undefined') return Promise.resolve(false);
-  if (!abc2svgLoading) {
-    abc2svgLoading = new Promise(resolve => {
-      const s = document.createElement('script');
-      s.src = 'vendor/abc2svg-1.js';
-      s.async = true;
-      s.onload = () => resolve(!!/** @type {any} */ (window).abc2svg?.Abc);
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
-    });
-  }
-  return abc2svgLoading;
-}
-
 /** @type {Map<string, { engine: string, svg: string }>} */
 const svgCache = new Map();
-/** @type {Map<string, { img: HTMLImageElement, ready: boolean, svg: string }>} */
-const imgCache = new Map();
 
 /**
  * Adapter for vendored abc2svg (ui/vendor/abc2svg-1.js on window.abc2svg).
@@ -766,25 +745,6 @@ function renderAbc2Svg(abcText, opts = {}) {
   return { engine: 'built-in', svg: res.svg, engrave: res };
 }
 
-/** Decode abc2svg output into a cached HTMLImageElement for 60 FPS Canvas blitting. */
-function engraveImage(abcText, opts = {}) {
-  if (typeof Image === 'undefined') return null;
-  const r = renderAbc2Svg(abcText, opts);
-  if (r.engine !== 'abc2svg') return null;
-  const m = /<svg[\s\S]*?<\/svg>/.exec(r.svg);
-  if (!m) return null;
-  const one = m[0];
-  const hit = imgCache.get(one);
-  if (hit) return hit;
-  const img = new Image();
-  const entry = { img, ready: false, svg: one };
-  img.onload = () => { entry.ready = true; };
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(one);
-  if (imgCache.size >= 12) imgCache.delete(imgCache.keys().next().value);
-  imgCache.set(one, entry);
-  return entry;
-}
-
-const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, loadAbc2Svg, engraveImage, keyNameOf, keySigMap };
+const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, keyNameOf, keySigMap };
 window.S88Abc = api;
 })();

@@ -567,7 +567,7 @@ C.defs('studios', [
       playNote(t, c.s.tracks[t].mode === 3 ? (pl.steps % 6) : clamp(notes[t % notes.length] + octShift, 30, 96), 96, 200);
       return [O.set(['tracks', t, 'sends', 0], sendVal)];
     } },
-  { id: 'play.solarCommit', args: {}, label: 'COMMIT TO SONG', icon: 'ok',
+  { id: 'play.solarCommit', args: {}, label: 'COMMIT TO SONG', icon: 'check',
     tip: 'Stamp the active planetary orbits as Euclidean patterns in the song',
     when: () => M.song.tracks.length > 0, gen: () => ({}),
     run: c => {
@@ -672,7 +672,7 @@ C.defs('studios', [
       Host.say('WEATHER: ' + w.label + ' (' + M.NOTE_NAMES[w.key] + ' ' + w.scale + ', ' + w.bpm + ' BPM)');
       return [O.set(['key'], w.key), O.set(['scale'], w.scale), O.set(['bpm'], w.bpm)];
     } },
-  { id: 'play.gardenClear', args: {}, label: 'REPLANT', icon: 'new',
+  { id: 'play.gardenClear', args: {}, label: 'REPLANT', icon: 'newdoc',
     tip: 'Clear the Sound Garden and grow a fresh balanced grove',
     when: () => true, gen: () => ({}),
     run: () => {
@@ -746,7 +746,7 @@ C.defs('studios', [
           val => { if (val != null && String(val).trim()) PS.story.cards[k].caption = String(val).trim().slice(0, 64); });
       }
     } },
-  { id: 'play.storyWrite', args: {}, label: 'WRITE TO SONG', icon: 'ok',
+  { id: 'play.storyKeep', args: {}, label: 'WRITE TO SONG', icon: 'check',
     tip: 'Write all four Storyboard chords and scene names into your song',
     when: () => true, gen: () => ({}),
     run: c => {
@@ -821,7 +821,7 @@ C.defs('studios', [
     tip: 'Clear the plotted Subway chord stops to start a fresh route',
     when: () => true, gen: () => ({}),
     run: () => { PS.subway.route = []; PS.subway.activeStop = 0; Host.say('Cleared Subway route'); } },
-  { id: 'play.subwayCommit', args: {}, label: 'COMMIT ROUTE', icon: 'ok',
+  { id: 'play.subwayCommit', args: {}, label: 'COMMIT ROUTE', icon: 'check',
     tip: 'Write the plotted Harmonic Subway stops into your song chord sequence',
     when: () => PS.subway.route.length > 0, gen: () => ({}),
     run: c => {
@@ -855,11 +855,11 @@ C.defs('studios', [
       ans.forEach((n, i) => setTimeout(() => playNote(U.track, n.midi, 94, Math.max(180, stepMs * 2)), i * stepMs * 2));
       Host.say('Stellate answered in ' + PS.duet.style + ' style (' + ans.length + ' notes)');
     } },
-  { id: 'play.duetClear', args: {}, label: 'NEW CALL', icon: 'new',
+  { id: 'play.duetClear', args: {}, label: 'NEW CALL', icon: 'newdoc',
     tip: 'Clear your Call phrase to play a fresh idea',
     when: () => true, gen: () => ({}),
     run: () => { PS.duet.call = []; PS.duet.answer = []; Host.say('Ready for a new Call phrase'); } },
-  { id: 'play.duetKeep', args: {}, label: 'KEEP DUET', icon: 'ok',
+  { id: 'play.duetKeep', args: {}, label: 'KEEP DUET', icon: 'check',
     tip: 'Stamp both your Call and Stellate\'s Answer into the active track pattern',
     when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; }, gen: () => ({}),
     run: c => {

@@ -210,6 +210,8 @@ interface S88GfxApi {
   pixmap(key: string, n: number, m: number, sc: number, cell: (i: number, j: number) => Colour | null, x: number, y: number): void;
   /** null where there is no canvas to make */
   rgbaCanvas(w: number, h: number): RgbaCanvas | null;
+  still(src: any, w: number, h: number, o?: { smooth?: boolean; card?: { title: string; text: string } | null }): HTMLCanvasElement | null;
+  copyTop(from: HTMLCanvasElement, to: HTMLCanvasElement, h: number): void;
   /** a picture as w x h RGBA bytes, cut to fill it */
   rgbaOf(src: PictureSource | null | undefined, w: number, h: number): Uint8ClampedArray | null;
   imageSoft(img: CanvasImageSource, x: number, y: number, w: number, h: number): void;

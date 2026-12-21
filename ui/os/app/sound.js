@@ -291,7 +291,7 @@ C.defs('sound', [
     run: (c, a) => { const s = D.tableSets(M.song)[a.value]; return s && opOf(c, a.k).table !== s.name ? [O.set(PP(c).concat('ops', a.k, 'table'), s.name)] : []; } },
   // a rack (or any voice design) played LIVE is an instrument like any other (Paul, 2026-12-12: "The rack synths should
   // be instruments like any?"): its knobs on the operator's card, and the rack itself a click away
-  { id: 'op.rack', args: { k: 'int' }, label: 'OPEN THE RACK', icon: 'pDesign', when: (c, a) => !!liveDesign(c, a.k), whyNot: 'A TABLE operator playing a voice design LIVE',
+  { id: 'op.rack', args: { k: 'int' }, label: 'OPEN THE RACK', icon: 'T_BUILT', when: (c, a) => !!liveDesign(c, a.k), whyNot: 'A TABLE operator playing a voice design LIVE',
     tip: (c, a) => { const d = liveDesign(c, a.k); return 'Open ' + (d ? d.name : 'its design') + ' on DESIGN: its modules, knobs and cables'; },
     gen: (c, r) => { const k = [0, 1, 2, 3].find(q => !!liveDesign(c, q)); return k != null ? { k } : null; },
     run: (c, a) => { const o = opOf(c, a.k), t = (c.s.tables || []).find(x => x && x.name === o.table); if (!t) return;

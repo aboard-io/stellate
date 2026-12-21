@@ -488,6 +488,19 @@ K.WORDS.sound = (/** @type {string[]} */ ws) => {
   offerList(hits.map(i => /** @type {[string, string]} */ ([up(i.name), 'sound use ' + i.name])), page, 'sound ' + q);
 };
 const OPN = ['A', 'B', 'C', 'D'];
+// an operator's waves, each with the number op.value takes for it: an OSC's as its picker has them, another kind's by
+// place. The one oscillator (docs/CUBE.md: a TABLE on a set the engine works out) has the waves its corners are
+const CUBE_WAVES = [0, 1, 2, 3, 4, 5, 11, 12]; // (BASICS' four, then COMBINED's)
+/** @param {any} op */
+const onCube = op => op.type === 'TABLE' && !!M.GEN[op.table] && op.table !== 'NOISE';
+/** @param {any} op @returns {{ n: string, v: number }[]} */
+const wavesOf = op => {
+  const vals = op.type === 'OSC' ? D.WAVE_VALS : onCube(op) && op.table !== 'PD' ? CUBE_WAVES : null;
+  const names = /** @type {string[]} */ (op.type === 'OSC' ? D.WAVES : vals ? vals.map(v => M.WAVES[v]) : (M.WAVE_NAMES || {})[onCube(op) ? 'PD' : op.type] || []);
+  return names.map((n, i) => ({ n: String(n || '').toUpperCase(), v: vals ? vals[i] : i })).filter(x => x.n);
+};
+/** the number of the wave it plays (on the cube, the corner it stands nearest) @param {any} op */
+const waveOn = op => { if (!onCube(op)) return op.wave; const x = M.genFrame(op.table, op.pos); return op.table === 'PD' ? x : CUBE_WAVES[x + (op.table === 'COMBINED' ? 4 : 0)]; };
 /** osc: what the operator in front is, and the kinds it could be; osc b: operator B; osc wave: its waves;
  * osc KIND, osc wave NAME: put on and heard */
 K.WORDS.osc = (/** @type {string[]} */ ws) => {
@@ -498,8 +511,7 @@ K.WORDS.osc = (/** @type {string[]} */ ws) => {
   if (!op) return K.err('NO OPERATOR HERE');
   const whose = f.tr.name + (f.drum ? ' PAD ' + ((U.pad | 0) + 1) : '') + ', OPERATOR ' + OPN[k];
   // an operator's waves: an OSC's as its picker has them (the number each is in the song), another kind's by place
-  const names = /** @type {string[]} */ (op.type === 'OSC' ? D.WAVES : ((M.WAVE_NAMES || {})[op.type] || [])), vals = op.type === 'OSC' ? D.WAVE_VALS : names.map((_, i) => i);
-  const waves = names.map((n, i) => ({ n: String(n || '').toUpperCase(), v: vals[i] })).filter(x => x.n), waveNow = (waves.find(x => x.v === op.wave) || { n: '' }).n;
+  const waves = wavesOf(op), waveNow = (waves.find(x => x.v === waveOn(op)) || { n: '' }).n;
   const put = (/** @type {string} */ label, /** @type {() => any} */ run, /** @type {string} */ now) => { const h0 = Doc.history.length; Doc.seal(); if (run() === false) return K.err('IT WILL NOT GO ON HERE'); Doc.seal(); Doc.collapse(h0, label.slice(0, 32));
     K.out(whose + ' IS NOW ' + now + ': HEAR ' + (audition(f.t) || 'IT') + '. ANOTHER NUMBER TRIES ANOTHER; undo STEPS BACK.'); again(); };
   if (w[0] === 'WAVE') {
@@ -598,7 +610,7 @@ K.COMPLETE.osc = w => {
     const k = w.length && OPN.includes(w[0].toUpperCase()) ? OPN.indexOf(w[0].toUpperCase()) : Math.max(0, Math.min(3, U.op | 0));
     const patch = /** @type {any} */ (tr.mode === 3 ? ((tr.kit || [])[U.pad | 0] || {}).patch || (tr.kit || [])[U.pad | 0] : tr.patch), op = patch && patch.ops ? patch.ops[k] : null;
     if (!op) return [];
-    return /** @type {string[]} */ (op.type === 'OSC' ? D.WAVES : ((M.WAVE_NAMES || {})[op.type] || [])).filter(Boolean).map(lc);
+    return wavesOf(op).map(x => lc(x.n));
   }
   return D.OPTYPES.map(lc).concat(w.length ? [] : OPN.map(lc), 'wave');
 };

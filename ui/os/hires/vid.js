@@ -777,46 +777,12 @@ vid.rgba = () => on() ? cachedFrame()?.slice() ?? chip().rgba(true) : null;
 /** @returns {boolean} */
 vid.snapshot = () => {
   const src = vid.canvas(), G = window.S88G;
-  if (!src || typeof document === 'undefined' || !document.createElement) {
-    Host.say('Start video preview in a browser to save a PNG snapshot');
-    return false;
-  }
   const ui = /** @type {any} */ (vid.ui()), soc = ui.social || 'OFF';
-  const dim = soc === '9:16' ? [720, 1280] : soc === '1:1' ? [1080, 1080] : soc === '16:9' ? [1280, 720] : [vid.W * 3, vid.H * 3];
-  const out = document.createElement('canvas');
-  out.width = dim[0]; out.height = dim[1];
-  const ctx = out.getContext('2d');
-  if (!ctx) return false;
-  const sw = src.width || vid.W, sh = src.height || vid.H;
-  const want = dim[0] / dim[1], have = sw / sh;
-  let sx = 0, sy = 0, cw = sw, ch = sh;
-  if (have > want) { cw = Math.max(1, Math.round(sh * want)); sx = Math.round((sw - cw) / 2); }
-  else if (have < want) { ch = Math.max(1, Math.round(sw / want)); sy = Math.round((sh - ch) / 2); }
-  ctx.imageSmoothingEnabled = vid.master(M.song).screen !== 'SHARP';
-  ctx.drawImage(src, sx, sy, cw, ch, 0, 0, dim[0], dim[1]);
-  if (ui.titleCard) {
-    const pal = (G && G.C) || {};
-    const pad = Math.round(dim[0] * 0.045), bh = Math.round(dim[1] * 0.13);
-    const bx = pad, by = dim[1] - bh - pad, bw = dim[0] - pad * 2;
-    ctx.save();
-    ctx.globalAlpha = 0.8;
-    ctx.fillStyle = pal.black || 'black';
-    ctx.fillRect(bx, by, bw, bh);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = pal.amber || 'orange';
-    ctx.lineWidth = Math.max(2, Math.round(dim[0] / 360));
-    ctx.strokeRect(bx, by, bw, bh);
-    const title = String(M.song.name || 'UNTITLED').toUpperCase();
-    const meta = M.NOTE_NAMES[(M.song.key || 0) | 0] + ' ' + String(M.song.scale || 'MAJOR') + ' · ' + (M.song.bpm || 120) + ' BPM';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = pal.white || 'white';
-    ctx.font = 'bold ' + Math.max(18, Math.round(bh * 0.36)) + 'px monospace';
-    ctx.fillText(title, bx + bw / 2, by + bh * 0.36, bw - 24);
-    ctx.fillStyle = pal.amber || 'orange';
-    ctx.font = Math.max(12, Math.round(bh * 0.22)) + 'px monospace';
-    ctx.fillText(meta, bx + bw / 2, by + bh * 0.72, bw - 24);
-    ctx.restore();
-  }
+  const [w, h] = soc === '9:16' ? [720, 1280] : soc === '1:1' ? [1080, 1080] : soc === '16:9' ? [1280, 720] : [vid.W * 3, vid.H * 3];
+  const card = ui.titleCard ? { title: String(M.song.name || 'UNTITLED').toUpperCase(),
+    text: M.NOTE_NAMES[(M.song.key || 0) | 0] + ' ' + String(M.song.scale || 'MAJOR') + ' · ' + (M.song.bpm || 120) + ' BPM' } : null;
+  const out = src && G ? G.still(src, w, h, { smooth: vid.master(M.song).screen !== 'SHARP', card }) : null;
+  if (!out) { Host.say('Start video preview in a browser to save a PNG snapshot'); return false; }
   const slug = String(M.song.name || 'stellate').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate';
   const tag = soc === 'OFF' ? 'full' : soc.replace(':', 'x');
   const file = slug + '-' + tag + '.png';

@@ -608,6 +608,34 @@ G.rgbaCanvas = (w, h) => {
   const img = cg.createImageData(w, h); if (!img || !img.data) return null;
   return { canvas: c, put: bytes => { img.data.set(bytes); cg.putImageData(img, 0, 0); } };
 };
+/** A picture as a w x h canvas of its own, cut to fill it (the middle kept), with a title card along the bottom if one is
+ * given; null where there is no canvas to make. @param {any} src @param {number} w @param {number} h
+ * @param {{ smooth?: boolean, card?: { title: string, text: string } | null }} [o] @returns {HTMLCanvasElement | null} */
+G.still = (src, w, h, o = {}) => {
+  if (typeof document === 'undefined' || !document.createElement) return null;
+  const out = document.createElement('canvas'); out.width = w; out.height = h;
+  const ctx = out.getContext('2d'); if (!ctx) return null;
+  const sw = src.width || w, sh = src.height || h, want = w / h, have = sw / sh;
+  const cw = have > want ? Math.max(1, Math.round(sh * want)) : sw, ch = have < want ? Math.max(1, Math.round(sw / want)) : sh;
+  ctx.imageSmoothingEnabled = !!o.smooth;
+  ctx.drawImage(src, Math.round((sw - cw) / 2), Math.round((sh - ch) / 2), cw, ch, 0, 0, w, h);
+  if (o.card) {
+    const pad = Math.round(w * 0.045), bh = Math.round(h * 0.13), by = h - bh - pad, bw = w - pad * 2;
+    ctx.globalAlpha = 0.8; ctx.fillStyle = G.C.black; ctx.fillRect(pad, by, bw, bh); ctx.globalAlpha = 1;
+    ctx.strokeStyle = ctx.fillStyle = G.C.amber; ctx.lineWidth = Math.max(2, Math.round(w / 360)); ctx.strokeRect(pad, by, bw, bh);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = Math.max(12, Math.round(bh * 0.22)) + 'px monospace'; ctx.fillText(o.card.text, w / 2, by + bh * 0.72, bw - 24);
+    ctx.fillStyle = G.C.white; ctx.font = 'bold ' + Math.max(18, Math.round(bh * 0.36)) + 'px monospace';
+    ctx.fillText(o.card.title, w / 2, by + bh * 0.36, bw - 24);
+  }
+  return out;
+};
+/** The top of one canvas copied to another as wide, made to fit (a studio's strip that stays put while the rest scrolls):
+ * its height in dots. @param {HTMLCanvasElement} from @param {HTMLCanvasElement} to @param {number} h */
+G.copyTop = (from, to, h) => {
+  if (to.width !== from.width || to.height !== h) { to.width = from.width; to.height = h; }
+  const x2 = to.getContext('2d'); if (x2) x2.drawImage(from, 0, 0, from.width, h, 0, 0, from.width, h);
+};
 // a picture (an image, a bitmap, a video's frame now) as w x h RGBA bytes, cut to fill it (the middle kept): an import's
 G.rgbaOf = (src, w, h) => {
   if (typeof document === 'undefined' || !document.createElement || !src) return null;

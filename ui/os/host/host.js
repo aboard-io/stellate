@@ -11,10 +11,12 @@
 //   confirm: {title, text, ok}, yes            ask before an action; yes() if they agree (nothing if not)
 //   prompt: {title, text, value, max, upper}, answer   ask for a line of text; answer(text) if they give one
 //   frame: -> any                              changes once a frame (a surface's redraw): what may be kept for one
+//   hidden: -> bool                             nobody can see it now (a browser's tab behind another): previews stop
 //   gesture: -> string|null                    the gesture going on (a drag), so its many edits undo as one
 //   go: page                                   the surface shows a page (MODULATE opens MOD); headless, it is kept (shown)
 //   pickFile: exts -> Promise<{name, bytes}|null>   a file the person picks (a browser's file picker, a phone's)
 //   download: name, bytes, mime -> bool        a file handed to the person (a browser's download, a share sheet)
+//   script: src -> Promise<bool>               a vendored script brought in when it is first wanted (once); headless: none
 //   mic: on -> Promise<bool>                   the microphone opened (true once it is listening) or closed; headless: none
 //   micRead: -> {buf, rate}|null               the newest window of what it hears (a Float32Array at rate), or null
 //   encoder: {w, h, fps, rate, scale} -> Promise<{why} | encoder>   a film's encoder (43.30; os/host/encoder.js is a
@@ -38,10 +40,12 @@ const headless = {
   confirm: () => {},
   prompt: () => {},
   frame: () => frameNo,
+  hidden: () => false,
   gesture: () => null,
   go: (/** @type {string} */ page) => { Host.shown = page; },
   pickFile: () => Promise.resolve(null),
   download: () => false,
+  script: () => Promise.resolve(false),
   mic: () => Promise.resolve(false),
   micRead: () => null,
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),

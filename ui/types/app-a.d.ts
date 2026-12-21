@@ -727,7 +727,7 @@ interface S88AppApi {
   hasKey(it: { type: string } | null | undefined): boolean;
   insList(s: Song, a: InsWhere): Insert[];
   insMax(a: InsWhere): number;
-  insName(s: Song, a: InsWhere): string;
+  insName(s: Song, a: InsWhere): string; plainBus(name: string, g: number): boolean;
   insOps(s: Song, a: InsWhere, fn: (list: Insert[]) => Insert[]): Op[];
   /** an insert type's modes as a pop-up's options (MULTIMODE's: the filter library's types, grouped) */
   effectOptions(types: string[], pad?: boolean): { label: string; group?: string; icon: string; tip: string; disabled: boolean }[];
