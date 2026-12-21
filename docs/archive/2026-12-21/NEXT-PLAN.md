@@ -22,7 +22,7 @@ flowchart LR
 1. **Keep the classic "fake" sounds—and add Neural-DDSP alongside them.** Every retro/synthetic voice (`OSC`, `FM`, `TABLE`, `PD`, `FM6`, `FM4`, `CHIP`, `KLATT`, `TUBE`, `FOF`, `CUBE`, drum synths) stays intact, proud, and first-class. Physical modeling (`BUILT`) and lightweight 100 Hz Neural-DDSP (`PlayerNet`) expand the palette wherever they add realism, expression, or surreal hybrid synthesis—never erasing the classic machine.
 2. **Stop reinventing commodity infrastructure (open platform).** Freely borrow best-in-class open libraries (`abc2svg` + SMuFL, ThorVG, Phosphor Duotone, Signalsmith Stretch, pffft, libebur128, eSpeak-NG) and spend engineering effort on what makes Stellate unique.
 3. **Clean, modular code & proper SPL language infrastructure.** Build real modular compiler infrastructure for SPL (Lexer → AST with spans → Type/Unit/Domain Checker → Compiler → Verifier) and clean module boundaries across C++, JS, and Python so both humans and LLMs can extend Stellate reliably.
-4. **Preserve the retro-workstation ethos & ear-first validation.** Fast startup, offline-first, deterministic, zero-latency live playability, ROM-card asset packs, Floppy PNG cartridges, and real listening checks ([FIRST-PLAY.md](../docs/FIRST-PLAY.md)).
+4. **Preserve the retro-workstation ethos & ear-first validation.** Fast startup, offline-first, deterministic, zero-latency live playability, ROM-card asset packs, Floppy PNG cartridges, and real listening checks ([FIRST-PLAY.md](../../../docs/FIRST-PLAY.md)).
 
 ---
 
@@ -31,21 +31,21 @@ flowchart LR
 **Goal:** Make both `PIXEL` and `SMOOTH` feel museum-grade, fix the demo-song drift, and close the UI gaps left by the Dec 15 physical-modeling merges.
 
 ### 1.1 Fix `LOOK = SMOOTH` (Icons, Color, Typography)
-- **Upgrade [`G.vec`](../ui/os/toolkit/gfx.js#L424-L435) beyond 2 colors:** Today [`iconsvg.js`](../ui/os/toolkit/iconsvg.js#L1-L7) only allows `ink` + 1 flat accent, stripping out the rich 3-tone shading (`G.MAT` highlight/face/shade) that makes the pixel icons charming. Extend `G.vec` to support full palette material slots (`ink`, `fill`, `hi`, `shade`, `acc1`, `acc2`) + clean layer fills.
+- **Upgrade [`G.vec`](../../../ui/os/toolkit/gfx.js#L424-L435) beyond 2 colors:** Today [`iconsvg.js`](../../../ui/os/toolkit/iconsvg.js#L1-L7) only allows `ink` + 1 flat accent, stripping out the rich 3-tone shading (`G.MAT` highlight/face/shade) that makes the pixel icons charming. Extend `G.vec` to support full palette material slots (`ink`, `fill`, `hi`, `shade`, `acc1`, `acc2`) + clean layer fills.
 - **Replace ~300 generic UI chrome icons with Phosphor Duotone (MIT):** Play/stop, folders, arrows, undo/redo, lock, sliders, zoom, copy, search, gear, etc. Map them cleanly into `tools/icons/` so optical weight and geometry are consistent across the whole OS.
 - **Curate ~80–100 bespoke music/synth/effect SVGs with full Stellate color:** Re-author the domain-specific icons (operators, effects, modular jacks, drums, studio emblems) using the upgraded multi-color `G.vec` material palette (brass, wood, phosphor green, cobalt, coral).
-- **Real condensed sans typography:** Bundle a clean condensed SIL OFL font (e.g., **Barlow Condensed** or **Inter Tight**) for `SMOOTH` and remove the horizontal-squish `g.fillText(..., maxWidth)` distortion in [`gfx.js`](../ui/os/toolkit/gfx.js#L377-L380).
+- **Real condensed sans typography:** Bundle a clean condensed SIL OFL font (e.g., **Barlow Condensed** or **Inter Tight**) for `SMOOTH` and remove the horizontal-squish `g.fillText(..., maxWidth)` distortion in [`gfx.js`](../../../ui/os/toolkit/gfx.js#L377-L380).
 
 ### 1.2 Elevate `LOOK = PIXEL` (Smart AA, Bitmap Type, Complete Icon Coverage)
 - **Selective intelligent antialiasing:** Keep chassis chrome, bevels, borders, icons, and pixel text 100% razor-sharp on the pixel grid, while permitting **antialiased / alpha-blended phosphor traces inside dark `well` displays** (waveforms, filter curves, scopes, effect pictures, 3D cubes).
-- **Crisp bitmap text on Web in `PIXEL` mode:** Eliminate the mismatch between 1-bit Bresenham lines and blurry fractional-scale browser font AA by rendering bitmap glyphs (matching [`Fonts88Data.inc`](../src/machine/Fonts88Data.inc)) or snapping `PIXEL` font scale cleanly; upgrade the cramped 8px `small` face (`cap: 5`) to a sharper 9–10px pixel face.
-- **Single icon manifest & completeness gate:** Unify `iconpack.js` and `ICONS` in [`icons.js`](../ui/os/toolkit/icons.js#L978-L1007) so missing sizes (`12`, `16`, `24`, `32`) fail the icon build rather than silently falling back to mismatched sizes or empty boxes.
+- **Crisp bitmap text on Web in `PIXEL` mode:** Eliminate the mismatch between 1-bit Bresenham lines and blurry fractional-scale browser font AA by rendering bitmap glyphs (matching [`Fonts88Data.inc`](../../../src/machine/Fonts88Data.inc)) or snapping `PIXEL` font scale cleanly; upgrade the cramped 8px `small` face (`cap: 5`) to a sharper 9–10px pixel face.
+- **Single icon manifest & completeness gate:** Unify `iconpack.js` and `ICONS` in [`icons.js`](../../../ui/os/toolkit/icons.js#L978-L1007) so missing sizes (`12`, `16`, `24`, `32`) fail the icon build rather than silently falling back to mismatched sizes or empty boxes.
 
 ### 1.3 Close Immediate Dec 15 UX Gaps & Demo Songs
 - **Resolve demo-song drift (`tools/make_songs.js` / `tools/check_songs.js`):** Reconcile the checked-in demo songs so `check_songs.js` and `s88songs` pass cleanly.
-- **Remove dead ADSR/VEL controls on `PIANO` cards:** [`Synth.cpp`](../src/stellate88/Synth.cpp#L919-L924) ignores `op.env` and `op.vel` for `OP_PIANO` (`ownsEnvelope`), yet [`v-sound.js`](../ui/os/hires/pages/v-sound.js#L516) still draws a draggable ADSR box. Replace it with an honest `PIANO` control view (e.g., `HAMMER × STRIKE` pad + pedal/damper state).
-- **Musical modulation labels for all `M.KINDS`:** Update [`A.destLabel`](../ui/os/app/mod.js#L203-L211) to resolve `TABLE X/Y/Z`, `DAMP`, `SNAP`, `CONS`, `BREATH`, `SUB` through `M.kindFields(op)` so `MOD` and `NOTES` lanes show `BREATH`, `LIP`, `SLIDE`, `MUTE`, `HAMMER`, `LID`, `GROWL` instead of raw table axes.
-- **Honest thumbnails & manual docs:** Give `PIANO`, `WIND`, `BRASS`, and `BUILT` real visuals in [`D.soundArt`](../ui/os/core/defs.js#L182-L189) and document them in [`ui/manual/sound.json`](../ui/manual/sound.json).
+- **Remove dead ADSR/VEL controls on `PIANO` cards:** [`Synth.cpp`](../../../src/stellate88/Synth.cpp#L919-L924) ignores `op.env` and `op.vel` for `OP_PIANO` (`ownsEnvelope`), yet [`v-sound.js`](../../../ui/os/hires/pages/v-sound.js#L516) still draws a draggable ADSR box. Replace it with an honest `PIANO` control view (e.g., `HAMMER × STRIKE` pad + pedal/damper state).
+- **Musical modulation labels for all `M.KINDS`:** Update [`A.destLabel`](../../../ui/os/app/mod.js#L203-L211) to resolve `TABLE X/Y/Z`, `DAMP`, `SNAP`, `CONS`, `BREATH`, `SUB` through `M.kindFields(op)` so `MOD` and `NOTES` lanes show `BREATH`, `LIP`, `SLIDE`, `MUTE`, `HAMMER`, `LID`, `GROWL` instead of raw table axes.
+- **Honest thumbnails & manual docs:** Give `PIANO`, `WIND`, `BRASS`, and `BUILT` real visuals in [`D.soundArt`](../../../ui/os/core/defs.js#L182-L189) and document them in [`ui/manual/sound.json`](../../../ui/manual/sound.json).
 - **Organize the 22-kind picker without hiding classic sounds:** Group operator kinds cleanly by family (`CLASSIC SYNTH`, `SAMPLER & GRANULAR`, `PHYSICAL & BUILT`, `VOICE & DRUMS`) so both classic "fake" synthesis and physical/neural models are one click away.
 - **Burn down the last HIG breaches:** Finish the remaining baseline breaches (`colour 31, text 63, height 22, font 5, offset 2`) and remaining effect pictures (sends A/B/C, `FILTER` band/high, `TRANCE GATE`).
 
@@ -62,7 +62,7 @@ flowchart LR
     - Maps clicks/drags on engraved SVG note elements (using `abc2svg`'s source-offset metadata) straight into Stellate's existing undoable commands (`note.add`, `note.remove`, `note.move`, `note.len`).
     - Syncs live playhead highlighting across bars without re-engraving per frame (re-engrave only on document edits, cache rendered SVG/surface).
 - **Render identically in native SDL3:**
-  - Because [`src/machine/main.cpp`](../src/machine/main.cpp) already runs QuickJS (`CpuA.cpp`), `abc2svg` executes identically in Browser, WebView, and native SDL3.
+  - Because [`src/machine/main.cpp`](../../../src/machine/main.cpp) already runs QuickJS (`CpuA.cpp`), `abc2svg` executes identically in Browser, WebView, and native SDL3.
   - Embed **ThorVG** (MIT, C++) in the native host to rasterize the `abc2svg` SVG cleanly into an SDL3 texture / `Vdp88` surface at full HiDPI resolution—zero duplicate engraving code.
 - **Unified Score views:** Wire a **Grid ↔ Staff** toggle into `NOTES`, `FUX`, `MELODY`, `CHORDS` (`VOICES`), and repertoire studies.
 
@@ -79,7 +79,7 @@ flowchart LR
 | Time-stretch & pitch-shift | **Signalsmith Stretch** | MIT | Replaces custom WSOLA (`SPECTRA`, `AUDIO`, `DJ` keylock) |
 | Fast SIMD FFT | **pffft** or **KissFFT** | BSD | Consolidates duplicate FFTs across `Tables`, `Chip`, `Glottis`, `Kinds` |
 | Loudness / true peak | **libebur128** | MIT | Broadcast-accurate master meter |
-| Multi-language G2P | **eSpeak-NG** data or tiny FST | GPL / MIT | Upgrades 1976 NRL rules in [`Words.cpp`](../src/stellate88/Words.cpp#L151) |
+| Multi-language G2P | **eSpeak-NG** data or tiny FST | GPL / MIT | Upgrades 1976 NRL rules in [`Words.cpp`](../../../src/stellate88/Words.cpp#L151) |
 
 ### 3.2 Platform & Code Architecture
 - **Thin 2D Display List:** Standardize rendering behind a minimal command list (`Rect`, `Path`, `Text`, `Image`, `Svg`, `Clip`, `Well`) executed by Canvas2D on Web/WebView and **SDL3 + ThorVG** natively.
@@ -96,7 +96,7 @@ flowchart LR
 
 ## Track 4: The Universal Instrument (`BUILT` v2) — All of General MIDI + Surreal Synthesis
 
-**Goal:** Expand [`BUILT`](../src/stellate88/Built.h) / [`Instrument.h`](../src/stellate88/Instrument.h) so **one composable graph engine** covers all 128 General MIDI instruments + the full GM Drum Kit *and* unlocks multi-oscillator and surreal electro-acoustic synthesis never heard before.
+**Goal:** Expand [`BUILT`](../../../src/stellate88/Built.h) / [`Instrument.h`](../../../src/stellate88/Instrument.h) so **one composable graph engine** covers all 128 General MIDI instruments + the full GM Drum Kit *and* unlocks multi-oscillator and surreal electro-acoustic synthesis never heard before.
 
 ### 4.1 Add Electronic Synthesis & Modulation Parts to `BUILT`
 Extend the `Port.h` / `PortNet.h` graph so physical Kirchhoff ports `(effort, flow)` coexist with active electronic signal ports and electromechanical transducers:
@@ -112,10 +112,10 @@ Extend the `Port.h` / `PortNet.h` graph so physical Kirchhoff ports `(effort, fl
    - `pickup` (resonator velocity/displacement → electrical signal, feeding wavefolders, FM modulators, ZDF filters, or feedback back into `driver`!).
    - `coupler` (arbitrary physical-to-electronic or resonator-to-resonator nonlinear coupling, e.g., snare buzz, sitar jawari, sympathetic harp bed).
 5. **Performance & Compilation (`PortFast` v2):**
-   - Compile `BUILT` graphs at voice-pool creation into a flat, block-processed SIMD execution plan (eliminating per-sample virtual dispatch overhead noted in [`Instrument.h:541`](../src/stellate88/Instrument.h#L541)) so 16-voice polyphonic synths and dense hybrids stay well inside real-time budgets.
+   - Compile `BUILT` graphs at voice-pool creation into a flat, block-processed SIMD execution plan (eliminating per-sample virtual dispatch overhead noted in [`Instrument.h:541`](../../../src/stellate88/Instrument.h#L541)) so 16-voice polyphonic synths and dense hybrids stay well inside real-time budgets.
 
 ### 4.2 Full General MIDI Coverage (128 Programs + Channel 10 Drum Kit)
-Build and fit a complete GM-128 + GM-Percussion library as clean SPL scripts in `ui/spl/instruments/gm/` backed by [`tools/fit/`](../tools/fit/fit.mjs):
+Build and fit a complete GM-128 + GM-Percussion library as clean SPL scripts in `ui/spl/instruments/gm/` backed by [`tools/fit/`](../../../tools/fit/fit.mjs):
 
 - **Piano & Chromatic Percussion (GM 1–16):** `MODEL GRAND` (acoustic/bright/honky-tonk), Electric Grand, Rhodes/Wurlitzer (struck tine/reed + magnetic pickup + bell), Harpsichord (plectrum), Clavinet (tangent + pickup), Celesta / Glockenspiel / Music Box / Vibraphone (motor tremolo) / Marimba / Xylophone / Tubular Bells / Dulcimer (modal bars + cavity resonators).
 - **Organ, Guitar & Bass (GM 17–40):** Drawbar/Percussive/Rock/Church/Reed Organs + Accordion/Harmonica (additive/reed bank + rotary/cabinet), Nylon/Steel/Jazz/Clean/Muted/Overdriven/Distortion Guitars (plectrum + string + pickup + diode/amp), Acoustic/Finger/Pick/Fretless/Slap/Synth Basses.
@@ -145,7 +145,7 @@ Ship a curated bank of flagship electro-acoustic & neural-driven hybrids impossi
 
 **Goal:** Build **one ~150-line pure-C++ 100 Hz neural controller (`PlayerNet`)** that fixes the vocal/DECtalk intelligibility regression, gives `WIND`/`BRASS`/`STRINGS`/`BUILT` human-like instrumental coarticulation (slurs, bowing, phrasing), and supplies a lightweight DDSP generator for the hardest General MIDI instruments—all in tiny `int8` ROM cards (< 0.5% CPU/voice in WASM, zero live latency).
 
-### 5.1 Immediate Triage on Existing [`Speech.cpp`](../src/stellate88/Speech.cpp)
+### 5.1 Immediate Triage on Existing [`Speech.cpp`](../../../src/stellate88/Speech.cpp)
 - Decouple **consonant articulation timing** from macro singing expression: stop 175 ms pitch scoops, wide vibrato, and 400 ms vowel onsets (`ONSET_MS`) from smearing stop bursts, VOT, and 30–60 ms CV transitions.
 - Add an automated **word-intelligibility listening & ASR/CTC test harness** (`tools/voice_words.mjs`) so future voice tuning can never silently regress lyric clarity again.
 
@@ -156,14 +156,14 @@ Ship a curated bank of flagship electro-acoustic & neural-driven hybrids impossi
 
 ### 5.3 Three Applications of the Same `PlayerNet` Engine
 1. **Melodic Singing & Speech (`VOX-88` ROM card, ~100–180 KB):**
-   - **Inputs (100 Hz):** Phoneme context `[prev2, prev1, curr, next1, next2]` (from [`Words.cpp`](../src/stellate88/Words.cpp) / CMUdict / upgraded G2P), position-in-phoneme, stress, syllable boundary, hard-conditioned melody `f0` (strictly locked to sequencer/MIDI/Scala), `effort/velocity`, `voice_type`, and continuous **`ENUNCIATION` (`0.0..1.0`)**.
+   - **Inputs (100 Hz):** Phoneme context `[prev2, prev1, curr, next1, next2]` (from [`Words.cpp`](../../../src/stellate88/Words.cpp) / CMUdict / upgraded G2P), position-in-phoneme, stress, syllable boundary, hard-conditioned melody `f0` (strictly locked to sequencer/MIDI/Scala), `effort/velocity`, `voice_type`, and continuous **`ENUNCIATION` (`0.0..1.0`)**.
    - **Outputs:**
      - **Phase A (Neural Klatt/FOF Controller):** `[F1..F5, B1..B5, nasal_pole/zero, glottal_Rd, voicing, aspiration, 8-band frication/bursts, gain]` driving Stellate's existing `Glottis` + `Klatt`/`FOF` DSP.
      - **Phase B (Neural Harmonic+Noise DDSP):** 32-band harmonic spectral envelope (sampled at exact `k * f0`) + 16-band filtered noise + voicing mix.
    - **`ENUNCIATION` control:** Smoothly scales consonant burst energy, formant contrast, and phoneme-embedding interpolation toward a neutral vowel latent—ranging from dreamy, ethereal melodic vowel-wash (`0.2`) to crisp lyrics clearer than DECtalk (`0.9`).
 2. **Instrumental Coarticulation ("Neural Player" ROM cards, ~30–60 KB/family):**
    - Trained offline on real solo recordings (**URMP**, **Maestro**, **NSynth**, **VocalSet**) to map note transitions (`[prev_note, curr_note, next_note]`, interval, legato/slur, velocity, tempo) into smooth 100 Hz physical controls:
-     - **Brass (`player("brass")`):** Coordinates `breath`, `lip`, `tongue`, and `slide` ahead of each transition so legato lip slurs stop hiccuping (closing the -22 dB slur gap in [WIND.md §9.3](../docs/WIND.md#L958-L963)).
+     - **Brass (`player("brass")`):** Coordinates `breath`, `lip`, `tongue`, and `slide` ahead of each transition so legato lip slurs stop hiccuping (closing the -22 dB slur gap in [WIND.md §9.3](../../../docs/WIND.md#L958-L963)).
      - **Woodwinds (`player("wind")`):** Coordinates `breath`, `embouchure`, and `throat` across register breaks and altissimo.
      - **Bowed Strings (`player("bow")`):** Coordinates `bow_speed`, `bow_force`, `bow_position`, and micro-intonation across string crossings and détaché/legato phrases.
 3. **Lightweight DDSP & Neural Body Residual for General MIDI (`ddsp-gm.bin`):**
@@ -224,10 +224,10 @@ node tools/spl_verify.mjs path/to/thing.spl [--audition out.wav] [--json]
   - **Work on My Song** (opens `MELODY`'s contour grid over *your* song's chords, `MIX` on *your* tracks, `CABINET`/`WEST 200`/`BUILT` on *your* selected track, `FUX` checking *your* two tracks—with **`KEEP ON MY SONG`** committing one undo step).
 
 ### 7.2 Curated Lobby & In-Room Upgrades
-- **Categorized, scrollable `STUDIOS` lobby:** Fix the 24-tile overflow in [`v-studios.js`](../ui/os/hires/pages/v-studios.js#L26-L31) with tabs (**Foundations**, **Instruments & Patching**, **Styles & Beats**, **Tools & Mine**), a **"Continue / Your Takes"** replay strip, and disambiguated `TAPE` room names.
+- **Categorized, scrollable `STUDIOS` lobby:** Fix the 24-tile overflow in [`v-studios.js`](../../../ui/os/hires/pages/v-studios.js#L26-L31) with tabs (**Foundations**, **Instruments & Patching**, **Styles & Beats**, **Tools & Mine**), a **"Continue / Your Takes"** replay strip, and disambiguated `TAPE` room names.
 - **Instant `BEFORE / AFTER` compare** right beside the 44px `NEXT` button on completed steps while playback loops continuously.
 - **Live pulsing signal flow on modular racks:** Highlight active modules for the current lesson step and animate signal activity along cables so learners *see* why a patch is silent or speaking.
-- **Step-focused `LO-RES` touch racks:** Show only the 2–3 modules relevant to the active step on phones instead of a long scrolling button list ([`lo-studios.js`](../ui/os/lores/lo-studios.js#L83-L109)).
+- **Step-focused `LO-RES` touch racks:** Show only the 2–3 modules relevant to the active step on phones instead of a long scrolling button list ([`lo-studios.js`](../../../ui/os/lores/lo-studios.js#L83-L109)).
 - **"Break It & Keep It" finale:** End every studio with a 2-minute creative remix challenge + export to song or Floppy PNG.
 
 ### 7.3 Five Flagship New Studios (Built Using the Track 6 LLM-SPL Contract)

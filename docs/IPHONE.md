@@ -552,7 +552,7 @@ contents of `build/pages` over HTTPS or localhost. The [startup check](ARCHITECT
 covers installation, offline launch and handoff to the editor. The
 [Pages workflow](../.github/workflows/pages.yml) also uses this build.
 
-- `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/index.html`: the web app.
+- `ui/manifest.webmanifest`, `ui/sw.js`, the tags at the top of `ui/machine.html`: the web app.
   `tools/build_pwa.mjs` makes the deployable folder (the service worker's file list and version);
   `.github/workflows/pages.yml` publishes it (by hand only).
 - `tools/make_app_icons.mjs` draws every icon (web, iOS) from `tools/icons/app.mjs` (the start-up screen's badge
@@ -561,7 +561,7 @@ covers installation, offline launch and handoff to the editor. The
   `src/stellate88/Plugin.cpp` has the few iOS differences: where the big audio files are (the app's folder; the
   AUv3 reads the app's), Documents instead of ~/Music, the document picker for IMPORT and EXPORT, no forced
   aspect ratio, and the status sent only once the page is up. `src/stellate88/IosWebView.mm` hands the page the
-  whole screen (no automatic safe-area insets; `ui/index.html` keeps clear of the notch itself), turns off
+  whole screen (no automatic safe-area insets; `ui/machine.html` keeps clear of the notch itself), turns off
   scrolling and zoom, and lets Safari's Web Inspector see a Debug build.
 - `ui/os/lores/lo-frame.js` `LO.startMode`: the plugin on an iPhone opens in LO-RES (an iPad in HI-RES).
 - The audio session (JUCE): Playback category, mixing with other apps (`-DS88_IOS_MIX_WITH_OTHERS=OFF` to take

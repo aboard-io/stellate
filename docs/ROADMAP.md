@@ -1,8 +1,27 @@
 # Stellate 88 roadmap
 
+## December 21 · One map, one list
+
+The Studio is modules in `ui/studio/`, the machine has its page back at `ui/machine.html`, and every loader reads `ui/os/packages.json`. The [map](ARCHITECTURE.md#the-two-surfaces) says where things are. No sound was changed.
+
+Engine tests that fail and need a decision by ear, a fix and a rebuilt `s88engine.wasm`:
+
+- [ ] `brass-model`: a tongued attack takes 80 ms and a breathed one 100. The test wants them further apart.
+- [ ] `cabinet-racks`: the pitch ratio is 1.29 and the test asks for 1.3.
+- [ ] `microops`: one random program of the second batch gives a different last bit when it runs a sample at a time.
+- [ ] `guitar-model`: NYLON at key 45 clicks 8.8 dB on release.
+- [ ] `piano-model`: the repeatability item below.
+
+Musical decisions left open:
+
+- [ ] RIVER ROAD, CHANNEL 88 and KARAOKE MALL ship as JSON with an older mix and singer. Making them again from source changes how they sound.
+- [ ] About 25 modal and drone genres, GAGAKU and DOINA among them, were given chord cycles by the sweep.
+- [ ] The copy lint counts real product names in presets, comments and tools. Rename them or allow them.
+- [ ] The Studio does not register for offline use or a home-screen icon. The machine does.
+
 ## December 19 · Studio and string models
 
-**Start here.** Open Learn in the Studio toolbar for Fux, guided practice and the four courses. Energy opens the genre coach with the selected style. Closing a lesson returns to the same curve. Play in Energy runs a separate preview transport. The lesson workspace loads the existing machine from `ui/os/packages.json` in `ui/learn.html`.
+Open Learn in the Studio toolbar for Fux, guided practice and the four courses. Energy opens the genre coach with the selected style. Closing a lesson returns to the same curve. Play in Energy runs a separate preview transport. The lesson workspace is the machine's own page, `ui/machine.html`, in a frame. [The two surfaces](ARCHITECTURE.md#the-two-surfaces) says which file belongs to which.
 
 ### Next work, in order
 
@@ -18,9 +37,9 @@ Focused checks for this checkpoint include `tests/browser/studio-learn.mjs`, `te
 
 The [live player](PLAYER.md) tracks two hands, checks guitar grips and applies measured onset curves. Sound displays finger positions and Material displays inferred gestures. Next, validate transitions against aligned multi-note performances, measure rank-specific wind demand and compare hand assignments against annotated fingerings.
 
-## Current checkpoint · December 16, 2026
+## Checkpoint · December 16
 
-`main` includes the full multi-phase evolution ([Next-Generation Master Plan](NEXT-PLAN.md), Phases 1–6), rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
+`main` includes the full multi-phase evolution ([Next-Generation Master Plan](archive/2026-12-21/NEXT-PLAN.md), Phases 1–6), rebuilt WebAssembly engine (`ui/s88engine.wasm`), and follow-up polish:
 
 - **Universal Instrument & Synthesis (`BUILT` v2 + `PlayerNet`):** 100 Hz `int8` GRU `PlayerNet` (`src/stellate88/PlayerNet.h`, 5 ROM cards in `ui/cards/*.bin`) trained with BPTT + Adam + STE QAT (`tools/playernet_train/train_cards.mjs`) plus optional WAV corpus extractor (`wav_features.mjs`); melodic `VOX-ML` vocal engine and CV onset intelligibility fix alongside all classic voices; `BUILT` v2 multi-osc synth (`PolyBLEP`, `Supersaw`, `FM`, `Noise`, `ZDF` filters, wavefolder, chorus, Neural-DDSP), full GM-128 (`gm-bank.spl`), 47-zone GM Drum Kit (`gm-drums.spl`), and 7 surreal hybrids wired directly into the `SOUND` preset picker and `SCRIPT` catalog.
 - **Notation & Visuals:** Bidirectional ABC 2.2 engine & SMuFL-proportioned vector `STAFF` view in `NOTES` (`ui/os/music/abc.js`), vendored `abc2svg` (`ui/vendor/abc2svg-1.js`, `abc2svg.ttf`) for publication-grade SVG engraving/export, native `Svg88` SDL3 rasterizer (`src/machine/Svg88.h`), `LOOK = PIXEL / SMOOTH` with multi-color `SMOOTH` icons, and updated 24 px drawings (`eraser`, `newnotes`, `stutter`, `studyLeave`, `budget`).

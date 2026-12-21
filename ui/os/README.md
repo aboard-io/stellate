@@ -64,9 +64,9 @@ at all.
 too.
 
 1. Every `.js` file under `ui/os` belongs to exactly one package in `packages.json`.
-2. `index.html` loads the packages in the manifest's order. Never edit its `const OS` list (or `OPTIONAL`, the files
-   a build may go without) by hand: run `node tools/os_packages.mjs --write`. The native machine and the tests read the
-   same list. The engine is `bootstrap`: the page loads it first, choosing its backend.
+2. The manifest is the one list of files and their order. `ui/machine.html`, the native machine (`CpuA.cpp`), the UI tests
+   and `tools/build_pwa.mjs` all read it, and an `optional` package is one a build may go without. `phone` names the few
+   files a phone studio opens with. The engine is `bootstrap`: the page loads it first, choosing its backend.
 3. A package uses only itself and the packages it names in `uses`, and those load before it. A package calls up to no
    package above it. Where a lower layer must reach a higher one, it offers a hook and the higher one fills it (see
    `S88Edits.keyRemap`, `S88Web.budgetRaw`, `S88Host`).
@@ -104,11 +104,11 @@ too.
   - its HI-RES drawing in `hires/pages/v-<page>.js` (`V.add`)
   - its LO-RES card in `lores/lo-<page>.js` (`LO.add`)
 
-  Add each file to `packages.json`, then run `--write`.
+  Add each file to `packages.json`.
 - **A package** needs:
   - a folder and a `README.md`
   - an entry in `packages.json`, in load order, with `exports` and `uses`
-  - a run of `--write`, then `--check`
+  - a run of `--check`
 - **A surface** needs:
   - a package above the core
   - its host put in (`S88Host.use`)

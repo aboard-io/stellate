@@ -1421,7 +1421,7 @@ on a Mac with SDL3); README "STELLATE 88.app" has the build.
 | device | file | as built |
 |---|---|---|
 | scheduler, `Device` | `src/machine/Scheduler.*` | machine time in ns; runs the device furthest behind, 1 ms slices; `serialize` and `saveState` are the shape, empty |
-| CPU A | `CpuA.*`, `js/host.js` | QuickJS-ng 0.10.1; loads `host.js`, then `model.js`, `bridge.js`, `stellate.js` and the `OS` list read from `ui/index.html`; interrupts: vblank (rAF), the status page, input |
+| CPU A | `CpuA.*`, `js/host.js` | QuickJS-ng 0.10.1; loads `host.js`, then `model.js`, `bridge.js`, then the packages of `ui/os/packages.json` in order (`stellate.js`, the composer, among them); interrupts: vblank (rAF), the status page, input |
 | CPU B (SEQ-88) | `Seq88.*` | the command port: `call(cmd, argsJson)`, FDC-88's commands first, then `Studio::call`; posts `statusJson` 30 times a second (and runs `Studio::idle`) |
 | VDP-88 | `Vdp88.*`, `Fonts88.*` | 1024x640 8 bpp, 256 x 12-bit palette (DMAOS loads `G.PALETTE` into it at boot) with a 4,096-entry inverse table; off-screen surfaces with a 1-bit mask; blitter: fill, rect runs, clip, pattern, copy (nearest), glyph runs, alpha through the palette, integer-walk lines, coverage, and the pixel rule (`pxLines`, `pxFillPoly`, `pxDisc`, `pxRing`: gfx.js's algorithms in C++, the same pixels) |
 | sound chips | `Snd88.*` | the engine; live: an SDL3 audio stream, 48 kHz, 256-frame blocks, MIDI from a lock-free ring; headless: exactly the samples machine time covers |
@@ -1776,7 +1776,7 @@ company's own voice (the story at the head of this file).
 | ENGINE | web-backend.js (the .wasm fetched, then compiled and instantiated in the worklet); bridge.js (the plugin's or the native engine answering) | WASM 901 KB, RUNNING; PLUGIN, VST3, ATTACHED; NATIVE, ATTACHED |
 | SAMPLE ROM, WAVETABLE ROM | model.js (the screen's copy) and web-backend.js (the engine's): a line begun twice is done when both are | the bytes and the count |
 | ISD-88 xN, DSP-88, MXA-88 | bridge.js, when the engine answers `settings` | the engine's own `maxTracks`; the effects and inserts |
-| DMAOS | index.html, file by file | N OF M FILES |
+| DMAOS | machine.html, file by file | N OF M FILES |
 | SONG LIBRARY, SONG | main.js (songs/index.json and the disk box; then the song opened) | DEMOS, SAVED; name, tracks, BPM |
 | SOUNDS, EFFECTS, GROOVES | main.js, the six preset files and the user's | counts |
 | STELLATE BAND | main.js, after stellate.js's genres | 516 GENRES |
@@ -7175,7 +7175,7 @@ one, a phone's native app) is a folder that reads the model and runs commands, a
 | a surface | draws and takes input: HI-RES (`os/views`), LO-RES (`os/lores`), and the ones to come | puts in a host (`S88Host.use`) |
 
 **The core runs alone.** `tests/core.test.mjs` loads it in a fresh JavaScript context with no toolkit, no canvas, no
-DOM and no page (the list it loads is the core's, in `index.html`'s order) and works pages by name: as a phone's app
+DOM and no page (the list it loads is the core's, in `packages.json`'s order) and works pages by name: as a phone's app
 would, embedding the same JS in JavaScriptCore, or the accessible surface in the browser. `tools/check.sh` runs it in
 both checks. It also fails if a core file names the toolkit (`S88K`), the drawing (`S88G`), the screen (`S88V`) or the
 DOM.
@@ -7241,14 +7241,14 @@ its whole public API) and what it uses; `ui/os/packages.json` is the map, `ui/os
 rules, how to add a command, a page, a package, a surface). In load order: engine (`ui/`, stays where the plugin and the
 native machine look), host, music (`theory.js`, was `os/chords.js`), doc, composer (`ui/stellate.js`, optional), core, app, video, toolkit, hires
 (`hires/pages/`, was `os/views/`), lores, shell. `tools/os_packages.mjs` keeps the map true: every file in one package;
-`index.html`'s `const OS` written from the manifest (`--write`; the native machine and the tests read that list); a
+every page, the native machine and the tests loading from the manifest; a
 package names only globals of its own or of the packages in its `uses`, which load before it; exports exactly what it
 defines; a README each. In `check.sh`'s both tiers and the UI tests. What the move turned round: the kernel called up to
 the desk (`S88V.remapKeys`; now the hook `S88Edits.keyRemap` the desk fills); the web engine called up to the screen's
 budget (now `S88Web.budgetRaw`, put in by the budget); the file picker and the download were the DOM's inside the core
 (now `S88Host.pickFile` and `download`, `host/browser.js` puts in a browser's); HI-RES's VID page added LO-RES's card
 (now `lores/lo-vid.js`). The composer named scenes with doc's `S88Names` but loaded before it; it now loads after doc, from the same list
-(`OPTIONAL` in `index.html`: a build without it still starts).
+(`optional` in the manifest: a build without it still starts).
 
 
 ## 49. The DSP-88's microcode, opened up: USER programs (2026-12-09, roadmap "DESIGN")
@@ -7370,7 +7370,7 @@ patches and 400 random programs; a rack voice LIVE), tests/s88micro.cpp (the tab
 - the engine owns the output: the USER insert takes a NaN or an infinity as silence and holds the level to +-4
   (+12 dBFS), whatever the program does; a register or a biquad gone to NaN starts over at 0.
 
-**ECHO** compiles from [Machine Echo](../ui/spl/effects/delay/machine-echo.spl.spl) into `ui/micro/echo.json`.
+**ECHO** compiles from [Machine Echo](../ui/spl/effects/delay/machine-echo.spl) into `ui/micro/echo.json`.
 The chip glides to the delay time, adds slow wow and two faster flutter waves, then reads both tape lines.
 A low-pass filter and cubic saturation shape the repeats. The feedback calculation rounds to single precision
 at each multiply and add. The 57 instructions cost 140 cycles per sample. The native send costs 56.
@@ -7864,7 +7864,7 @@ them, and prices each instruction by its lanes:
 The VOCODER's sixteen bands two deep are 320 cycles a bank; a vocoder's two banks, envelopes, product and stereo mix
 come to 673 of the 1536.
 
-*[CHAOS VOCODER](../ui/spl/effects/spectral/chaos-vocoder.spl.spl)* (889 cycles, 355 instructions at 16 bands). The VOCODER's
+*[CHAOS VOCODER](../ui/spl/effects/spectral/chaos-vocoder.spl)* (889 cycles, 355 instructions at 16 bands). The VOCODER's
 layout (16 bands 120 Hz to 7.2 kHz, Q 2.6 two deep, envelopes 1.5 ms up and 25 ms down, its gain 42, 30% of the
 modulator's highs over 5 kHz let through) the other way about: the track is the modulator, the KEY the carrier, and
 with no KEY two saws a few cents apart at the track's newest note (A2 until one plays) with a little noise. Each band
@@ -7873,7 +7873,7 @@ place in the stereo field (the odd bands' turned over, as the map leans to 1; as
 2, 4, 8, 16) the bands all come to the middle on the downbeat, eased in and out over SNAP of the cycle, and scatter
 again. MIX the vocoder against the track. On a KEY it is within a dB of the VOCODER's level.
 
-*[BAND SHUFFLE](../ui/spl/effects/spectral/band-shuffle.spl.spl)* (834 cycles at 16 bands). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
+*[BAND SHUFFLE](../ui/spl/effects/spectral/band-shuffle.spl)* (834 cycles at 16 bands). The same bank; every EVERY beats the track's band envelopes are handed round, turned by 1
 to 15 bands (the cycle's count times the golden ratio: a new turn each time, never none), the envelopes taken after the
 turn so a band moves in at its attack and out at its RELEASE (8 to 248 ms); on the KEY, or with none the track's own
 bands (its level held, so the shuffle is as loud as the track): its spectrum scrambled a bar at a time. SPREAD the bands
@@ -10347,11 +10347,11 @@ defaults):
 - STIFF STRING (121): a line tuned to the fraction of a sample by a first-order allpass, three more allpasses in the
   loop delaying the highs less than the lows (STIFF: the partials go sharp), the last two samples averaged (TONE),
   fed back (DECAY); the line's length is the period less the allpasses' delay at the bottom. PITCH, DECAY, STIFF, TONE.
-- [SMOOTHER](../ui/spl/effects/dynamics/smoother.spl.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
+- [SMOOTHER](../ui/spl/effects/dynamics/smoother.spl) (108) uses two one-pole filters. Their cutoff rises as their outputs
   diverge, so a slow change is smoothed and a jump followed. BASE, SENSE, MIX, LEVEL.
   DSP-88 dispatches consecutive KSUB, KMUL and KADD inside SAMPLE together when none requests float rounding.
   The three instructions retain their individual writes, costs and SPL source locations.
-- [LINE ENHANCER](../ui/spl/effects/filter/line-enhancer.spl.spl) (154) predicts the next mono sample from four previous
+- [LINE ENHANCER](../ui/spl/effects/filter/line-enhancer.spl) (154) predicts the next mono sample from four previous
   samples. MODE fades from the prediction to the error. The energy of those four samples bounds the update when
   the input rises faster than the running power estimate. SPEED, MODE, MIX, LEVEL.
   Inside SAMPLE, DSP-88 can dispatch KMUL and KADD together under the same rounding rules as SMOOTHER.

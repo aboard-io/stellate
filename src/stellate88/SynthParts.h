@@ -1,4 +1,4 @@
-// SYNTH & NEURAL-DDSP PARTS FOR BUILT v2 (docs/NEXT-PLAN.md Phase 4):
+// SYNTH & NEURAL-DDSP PARTS FOR BUILT v2 (docs/archive/2026-12-21/NEXT-PLAN.md Phase 4):
 // Electronic oscillators, analog filters, wavefolders, chorus, Neural-DDSP voices,
 // and shared 100 Hz PlayerNet exciters that plug directly into Instrument.h's
 // Port/Exciter/Radiator graph alongside every physical resonator (string, board,

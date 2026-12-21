@@ -12,7 +12,12 @@ Serve the bundled browser build from the repository root.
 python3 -m http.server 8088 --bind 127.0.0.1 --directory ui
 ```
 
-Open [Stellate](http://127.0.0.1:8088/), wait for the opening screen and press Space. Save any work you want to keep before starting a study. Each one begins a new song.
+There are two ways in, over the same engine and the same songs.
+
+- [The Studio](http://127.0.0.1:8088/) is the desktop workstation: a song on one page, with Energy, Mix, Sound and the rest in the toolbar. **Learn** opens the lessons.
+- [The machine](http://127.0.0.1:8088/machine.html) is the drawn 1988 workstation with its console and phone screens. The native app runs this one.
+
+The rest of this section uses the machine. Wait for the opening screen and press Space. Save any work you want to keep before starting a study. Each one begins a new song.
 
 Choose **Learn** at the bottom left, then **One Note**. You can also press the backtick key to open the console, type `lesson one` and press Return. Try changing the first pitch with `= g4 ~ ~ ~`. Choose **Next** to hear what grows from it. **Show** lets you edit the notes. **Back** undoes the current step and your edits since it began. **Stop** leaves the piece open.
 
@@ -47,7 +52,7 @@ To see how an effect works, enter `open effects/tremolo`, then `open show` for i
 
 ## Write a musical tool in SPL
 
-In **Notes**, select a few hi-hats and choose **SPL → Drifting rhythm**. Press **Hear the cycle**. The hats move one step later on each pass while the other drum hits stay put. Choose **Make a looping SUB** to keep the variations in your song. The source button beside **Repeats** opens the script.
+In the machine's **Notes**, select a few hi-hats and choose **SPL → Drifting rhythm**. Press **Hear the cycle**. The hats move one step later on each pass while the other drum hits stay put. Choose **Make a looping SUB** to keep the variations in your song. The source button beside **Repeats** opens the script.
 
 For a shorter experiment, select one snare hit and choose **SPL → Ripple**. Turn off the first switch to hear just the echoes. The others choose where the echoes land.
 
@@ -67,6 +72,14 @@ node tools/instructions.mjs
 node tests/spl.test.mjs
 node tools/test.mjs '/^console:/'
 ```
+
+`tools/test.mjs` drives the machine's screens. The Studio and everything else that needs a real page is tested in a browser with Playwright. Give it part of a file's name, or nothing to run them all.
+
+```sh
+node tests/browser/run.mjs studio
+```
+
+To find your way around the source, start with [the two surfaces and the repository map](docs/ARCHITECTURE.md#the-two-surfaces).
 
 Run a complete study without opening a window with `node tools/spl.js ui/spl/lessons/one.spl`. Use `npm ci` for the development type checker.
 

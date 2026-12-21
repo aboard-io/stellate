@@ -1,7 +1,7 @@
 # STELLATE 88: the ten-minute demo
 
 One pass through the machine, in the order that shows it best. Every click and every console line is given. The times
-are a guide. Run it at 1280x800 or larger, in a fresh tab, with the sound on. Open `ui/index.html?boot=off` to skip the
+are a guide. Run it at 1280x800 or larger, in a fresh tab, with the sound on. Open `ui/machine.html?boot=off` to skip the
 start-up screen, or let it run and click once to start.
 
 `` ` `` opens the console. ESC closes it: with the console's line focused, `` ` `` types a backquote.
@@ -67,7 +67,7 @@ start-up screen, or let it run and click once to start.
 
 ## 6. LO-RES (9:00 to 10:00)
 
-1. Open `ui/index.html` on a phone, or at 390x844 in the browser's device view. The same machine, on a portrait screen.
+1. Open `ui/machine.html` on a phone, or at 390x844 in the browser's device view. The same machine, on a portrait screen.
 2. PLAY, then SOUND (the kinds are the same, on a sheet), then MORE, then STUDIOS and COURSES.
 3. End on MIX with the song playing.
 

@@ -26,7 +26,7 @@ The engine rounds individual channel peaks and applies paired encoding and decod
 
 ## Assemble a host
 
-[studio-control.js](../ui/studio/lib/studio-control.js) has no document, timer or audio device dependency. It works in the browser and in Node. Supply a loaded band catalog, a read function, a document replacement function, and a path edit function. Storage is optional. Studio connects replacement to `Doc.load` and edits to `Doc.dispatch` in [spl-ui.js](../ui/spl-ui.js). The [focused test](../tests/studio-control.test.mjs) demonstrates an in-memory host.
+[studio-control.js](../ui/studio/lib/studio-control.js) has no document, timer or audio device dependency. It works in the browser and in Node. Supply a loaded band catalog, a read function, a document replacement function, and a path edit function. Storage is optional. Studio connects replacement to `Doc.load` and edits to `Doc.dispatch` in [host.js](../ui/studio/host.js). The [focused test](../tests/studio-control.test.mjs) demonstrates an in-memory host.
 
 ```js
 const host = createHost({read, replace, set, band, storage})

@@ -769,11 +769,11 @@ target_compile_options(porttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wa
 add_test(NAME port COMMAND porttest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 # THE JOIN, extended (docs/INSTRUMENT.md 9): the fast path, the vector port, two-sided and three-way joins, moving
 # resonators, the jet, more parts (PortNet.h, PortFast.h); the instrument graph (Instrument.h) and its renderer
-add_executable(portnettest tests/portnet.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
+add_executable(portnettest tests/portnet.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(portnettest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
 target_link_libraries(portnettest PRIVATE s88_musl_math)
 add_test(NAME portnet COMMAND portnettest WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
-add_executable(instrumenttest tests/instrument.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
+add_executable(instrumenttest tests/instrument.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(instrumenttest PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2 -Wall -Wextra -Wshadow>)
 target_link_libraries(instrumenttest PRIVATE s88_musl_math)
 add_test(NAME instrument COMMAND instrumenttest ui/spl/instruments WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
@@ -782,7 +782,7 @@ add_executable(s88instrumenttune tools/instrument_tune.cpp)
 target_compile_options(s88instrumenttune PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
 target_link_libraries(s88instrumenttune PRIVATE s88_engine)
 # renders any description or exciter-resonator pairing to a WAV (build/s88portrender: its usage)
-add_executable(s88portrender tools/port_render.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp)
+add_executable(s88portrender tools/port_render.cpp src/stellate88/Glottis.cpp src/stellate88/Json.cpp src/stellate88/FmVoice.cpp)
 target_compile_options(s88portrender PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
 target_link_libraries(s88portrender PRIVATE s88_musl_math)
 # THE FIT (docs/FIT.md): the modelled winds rendered and scored against recordings, their fitted constants searched

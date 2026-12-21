@@ -1,6 +1,7 @@
 # STELLATE 88: working notes
 
-The spec is docs/STELLATE88.md, the plan docs/ROADMAP.md.
+The spec is docs/STELLATE88.md, the plan docs/ROADMAP.md. docs/ARCHITECTURE.md has the map: the Studio
+(`ui/index.html`, `ui/studio/`) and the machine (`ui/machine.html`, `ui/os/`) are two surfaces over one engine.
 
 ## Testing: test less, move faster
 
@@ -11,6 +12,7 @@ have made, and nothing more.
 
     node tools/test.mjs "/^spl:/"      # the UI tests whose names match: the page or feature you touched
     node tests/spl.test.mjs            # a unit test file, when the change is in its code
+    node tests/browser/run.mjs studio  # the browser tests whose file names match: the Studio, or a real page
 
 - Choose the pattern from the change: the page's tests (`/^design:/`, `/^lo-res:/`), the feature's, the command's.
 - Don't run the whole UI suite to "be safe". Don't rerun tests that passed when nothing they cover has changed.

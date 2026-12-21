@@ -390,7 +390,7 @@ int main(int argc, char** argv) {
 
     // the parameters: 16 slots x 11 + MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, REMIX LEN, REMIX MIX, 16 slots x 4 EQ
     {
-        bool ok = numParams == 143; // (and the desk's, section 35: 2 GROUPs x 5, the master EQ's 4)
+        bool ok = numParams == 153; // (and the desk's, section 35: 4 GROUPs x 5, the master EQ's 4)
         Json j = parsed(song);
         char id[32], nm[32];
         for (int i = 0; i < numParams && ok; ++i) {
@@ -406,7 +406,7 @@ int main(int argc, char** argv) {
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);
-        check(ok, "143 host parameters round-trip through the song and its JSON by id");
+        check(ok, "153 host parameters round-trip through the song and its JSON by id");
     }
 
     // the chord track

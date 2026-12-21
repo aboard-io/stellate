@@ -636,7 +636,7 @@ def render_bottom_keyboard(song_d, st, ctx)
   return ui_el_a("section", "bottom-kbd", {id: "bottom-kbd", "aria-label": "Shared Keyboard"}, [left, keys_area])
 end
 
-# root entry point called by the thin SPL-UI host renderer (ui/spl-ui.js)
+# root entry point called by the thin SPL-UI host renderer (ui/studio/render.js)
 def render_home(song_d, st, ctx)
   let main_view = none
   if st.tab == "sound" and st.sound_rows != true and len(song_d.tracks) > 0

@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import {chromium, studio} from './site.mjs';
 const browser=await chromium.launch();
+let p;
 try{
-  const p=await browser.newPage({viewport:{width:1320,height:850}});
+  p=await browser.newPage({viewport:{width:1320,height:850}});
   p.setDefaultTimeout(15000);
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
@@ -40,6 +41,7 @@ try{
   await p.locator('[data-coach]').click();
   await frame.locator('canvas').waitFor();
   await frame.locator('output').waitFor({state:'detached'});
+  await p.frames().at(-1).waitForFunction(()=>window.S88State?.U?.room?.id==='genres',null,{timeout:60000});
   assert.deepEqual(await p.frames().at(-1).evaluate(()=>[S88State.U.room.id,S88State.U.room.genre]),['genres','HOUSE']);
   await panel.locator('[data-close]').click();
   await panel.waitFor({state:'detached'});
@@ -56,4 +58,4 @@ try{
     await panel.locator('[data-close]').click();
   }
   assert.deepEqual(errors,[]);
-}finally{await browser.close();}
+}finally{await p?.unrouteAll({behavior:"ignoreErrors"});await browser.close();}
