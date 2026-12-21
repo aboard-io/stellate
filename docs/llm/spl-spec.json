@@ -1160,6 +1160,117 @@
         "spectral296"
       ]
     },
+    "motif-ops": {
+      "uses": [
+        "motif-time",
+        "motif-pitch"
+      ],
+      "exports": [
+        "_with_defaults",
+        "lane_surprise_recipes",
+        "motif_apply_op",
+        "motif_def_args",
+        "motif_op_is_pitch",
+        "motif_op_label",
+        "motif_op_labels",
+        "motif_run_ops",
+        "op_dense"
+      ]
+    },
+    "motif-pitch": {
+      "uses": [
+        "motif-scale"
+      ],
+      "exports": [
+        "op_arp",
+        "op_canon",
+        "op_chroma",
+        "op_frag",
+        "op_invert",
+        "op_liquid",
+        "op_loop",
+        "op_neighbor",
+        "op_oct",
+        "op_passing",
+        "op_pedal",
+        "op_penta",
+        "op_seqs",
+        "op_simplify",
+        "op_snap",
+        "op_trans",
+        "op_trill",
+        "op_widen"
+      ]
+    },
+    "motif-scale": {
+      "uses": [
+        "theory"
+      ],
+      "exports": [
+        "motif_at_midi",
+        "motif_ct_above",
+        "motif_ct_below",
+        "motif_ctx",
+        "motif_expand_bars",
+        "motif_fit",
+        "motif_fmt_v",
+        "motif_frac",
+        "motif_from_midi",
+        "motif_from_stellate",
+        "motif_is_ct",
+        "motif_iv_name",
+        "motif_keep_rhythm",
+        "motif_near_ct",
+        "motif_nn",
+        "motif_note_midi",
+        "motif_root_below",
+        "motif_sort_t",
+        "motif_to_midi",
+        "motif_to_stellate"
+      ]
+    },
+    "motif-time": {
+      "uses": [
+        "motif-scale"
+      ],
+      "exports": [
+        "_sort_pitches",
+        "op_accent",
+        "op_dedupe",
+        "op_dot",
+        "op_dropevery",
+        "op_echo",
+        "op_fold",
+        "op_gate",
+        "op_glide",
+        "op_harm",
+        "op_human",
+        "op_keepevery",
+        "op_legato",
+        "op_palin",
+        "op_prob",
+        "op_quant",
+        "op_ratchet",
+        "op_rev",
+        "op_revp",
+        "op_rotp",
+        "op_shift",
+        "op_shuffle",
+        "op_slice",
+        "op_sortdn",
+        "op_sortup",
+        "op_stacc",
+        "op_stretch",
+        "op_stretch_end",
+        "op_strum",
+        "op_stutter",
+        "op_swing",
+        "op_tie",
+        "op_vel",
+        "op_vel_ramp",
+        "op_warp"
+      ]
+    },
     "music": {
       "uses": [
         "pitch",
@@ -1257,6 +1368,23 @@
         "route",
         "steps",
         "voice"
+      ]
+    },
+    "pro-compose": {
+      "uses": [
+        "transform-lanes",
+        "step-compose"
+      ],
+      "exports": [
+        "_adapt_bass_to_chords",
+        "_build_chord_base",
+        "_expand_recipe_lanes",
+        "pro_arc_presets",
+        "pro_build_section_notes",
+        "pro_find_recipe",
+        "pro_role_recipes",
+        "pro_starter_motif",
+        "pro_steps"
       ]
     },
     "rhythm": {
@@ -1396,6 +1524,100 @@
         "writestep"
       ]
     },
+    "sdk": {
+      "uses": [],
+      "exports": [
+        "act_all",
+        "act_chord",
+        "act_chord_move",
+        "act_chord_set",
+        "act_clear_pat",
+        "act_cmd",
+        "act_commit_grid",
+        "act_cycle",
+        "act_evolve_grid",
+        "act_note",
+        "act_param",
+        "act_scale",
+        "act_set",
+        "act_toggle",
+        "act_transpose",
+        "act_write_auto",
+        "act_write_chord",
+        "act_write_note",
+        "action_bar",
+        "action_btn",
+        "action_btn_args",
+        "audio_scope",
+        "auto_curve",
+        "auto_lane",
+        "auto_lanes",
+        "bounce_ball",
+        "call_response",
+        "canvas_view",
+        "chip_macros",
+        "chord_editor",
+        "chord_lane",
+        "chord_voices",
+        "drag_dot",
+        "draw_line",
+        "draw_ring",
+        "draw_text",
+        "effect_insert",
+        "effect_spl",
+        "euclid_poly",
+        "fifths",
+        "jam_bar",
+        "knob_strip",
+        "mixer_strip",
+        "note_editor",
+        "on_beat",
+        "on_beat_action",
+        "on_beat_chord",
+        "on_beat_cycle",
+        "on_beat_euclid",
+        "on_beat_note",
+        "on_cc",
+        "on_chord",
+        "on_key",
+        "on_note",
+        "on_section",
+        "orbit_dot",
+        "pad_circle",
+        "pad_rect",
+        "pad_toggle",
+        "pad_tri",
+        "panel",
+        "panel_col",
+        "pendulum_arm",
+        "play_keys",
+        "pocket_play",
+        "pt",
+        "rack_view",
+        "rhythm_garden",
+        "sdk_step",
+        "solar_orbits",
+        "song_form",
+        "song_knob",
+        "sound_stage",
+        "split_h",
+        "split_hw",
+        "split_v",
+        "split_vw",
+        "step_grid",
+        "storyboard",
+        "subway_map",
+        "synth_face",
+        "tab",
+        "tabs",
+        "text_block",
+        "track_knob",
+        "video_view",
+        "voice_patch",
+        "voice_spl",
+        "xy_pad"
+      ]
+    },
     "songs": {
       "uses": [
         "notes"
@@ -1431,6 +1653,24 @@
         "slide",
         "sub",
         "tracks"
+      ]
+    },
+    "step-compose": {
+      "uses": [
+        "transform-lanes"
+      ],
+      "exports": [
+        "_sort_by_bpm",
+        "chord_at_bar_index",
+        "compact_sections",
+        "featured_section_index",
+        "find_sibling_genres",
+        "guide_steps",
+        "quick_genres",
+        "rising_lift_curve",
+        "role_track_index",
+        "section_start_bar",
+        "step_variation_plan"
       ]
     },
     "studio": {
@@ -1471,24 +1711,42 @@
         "theory-tables"
       ],
       "exports": [
+        "_triad_info",
         "chord",
+        "chord_name",
         "chord_quality",
         "chord_symbol",
         "chord_tones",
         "degree",
+        "fifths_walk",
         "in_scale",
+        "invert",
+        "leading_tone",
+        "next_chord",
+        "next_fifth",
+        "next_scale_step",
+        "next_semitone",
         "note_number",
         "numeral",
         "numeral_root",
+        "parallel",
         "pc",
         "pitch_class",
+        "prev_fifth",
+        "prev_scale_step",
+        "prev_semitone",
+        "relative",
         "scale",
         "scale_names",
         "scale_notes",
         "scale_run",
         "seventh",
         "snap",
-        "triad"
+        "step_scale",
+        "transpose",
+        "triad",
+        "tritone_sub",
+        "voice_lead"
       ]
     },
     "theory-tables": {
@@ -1498,6 +1756,391 @@
         "chord_symbols",
         "chord_table",
         "scale_table"
+      ]
+    },
+    "transform-lanes": {
+      "uses": [
+        "motif-ops"
+      ],
+      "exports": [
+        "_apply_one_lane",
+        "_apply_subbar_lane",
+        "apply_lanes_pattern",
+        "deck_defs",
+        "lane_defs",
+        "lane_f2v",
+        "lane_fmt_val",
+        "lane_render_view",
+        "lane_repeat_cycle",
+        "lane_v2f",
+        "transform_pattern_notes"
+      ]
+    },
+    "ui-arrange": {
+      "uses": [
+        "ui-kit",
+        "step-compose",
+        "ui-sound",
+        "ui-mix",
+        "ui-lanes",
+        "ui-ops",
+        "ui-video"
+      ],
+      "exports": [
+        "_insert_seam",
+        "_is_silenced",
+        "_prog_idx_of",
+        "_row_view",
+        "_scene_of",
+        "render_arrange",
+        "render_pocket"
+      ]
+    },
+    "ui-cof": {
+      "uses": [
+        "ui-cof-wheel"
+      ],
+      "exports": [
+        "render_cof_modal"
+      ]
+    },
+    "ui-cof-wheel": {
+      "uses": [
+        "ui-kit",
+        "theory"
+      ],
+      "exports": [
+        "_cof_arrow_nodes",
+        "_cof_wedge_d",
+        "cof_arc_path",
+        "cof_cell_from_point",
+        "cof_geometry",
+        "render_cof_svg"
+      ]
+    },
+    "ui-editors": {
+      "uses": [
+        "ui-kit",
+        "theory"
+      ],
+      "exports": [
+        "_ne_adj_fmt",
+        "_ne_adj_norm",
+        "_ne_adj_val",
+        "_ne_note_badges",
+        "render_note_editor",
+        "render_sound_editor"
+      ]
+    },
+    "ui-guide": {
+      "uses": [
+        "ui-kit",
+        "step-compose"
+      ],
+      "exports": [
+        "render_guide_modal"
+      ]
+    },
+    "ui-home": {
+      "uses": [
+        "ui-arrange",
+        "ui-sound",
+        "ui-mix",
+        "ui-editors",
+        "ui-cof",
+        "ui-guide",
+        "ui-pro",
+        "ui-transforms",
+        "ui-viz",
+        "ui-patchbay",
+        "ui-hub",
+        "ui-workbench"
+      ],
+      "exports": [
+        "render_bottom_bar",
+        "render_bottom_keyboard",
+        "render_cpu_modal",
+        "render_cpu_strip",
+        "render_floppy_modal",
+        "render_home",
+        "render_home_spl_modal",
+        "render_topbar"
+      ]
+    },
+    "ui-hub": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_hub_aging_tab",
+        "_hub_fx_tab",
+        "_hub_genres_tab",
+        "_hub_guide_tab",
+        "_hub_match",
+        "_hub_samples_tab",
+        "_hub_songs_tab",
+        "_hub_studios_tab",
+        "_perf_dj_tab",
+        "_perf_looper_tab",
+        "_perf_zones_tab",
+        "render_hub_modal",
+        "render_perform_modal"
+      ]
+    },
+    "ui-kit": {
+      "uses": [
+        "ui-studio"
+      ],
+      "exports": [
+        "ui_btn",
+        "ui_btn_a",
+        "ui_clip_notes_svg",
+        "ui_el",
+        "ui_el_a",
+        "ui_el_s",
+        "ui_f1",
+        "ui_f2",
+        "ui_fmt_ms",
+        "ui_infoslider",
+        "ui_mod_info",
+        "ui_modal",
+        "ui_scene_color",
+        "ui_sel",
+        "ui_slider_row",
+        "ui_song_roll_svg",
+        "ui_svg_el",
+        "ui_svg_root",
+        "ui_svg_txt",
+        "ui_track_color",
+        "ui_txt"
+      ]
+    },
+    "ui-lanes": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_lane_scene_of",
+        "render_cell_picker",
+        "render_track_auto_lanes",
+        "render_transition_popover",
+        "render_transitions_row",
+        "render_voice_ops_row"
+      ]
+    },
+    "ui-mix": {
+      "uses": [
+        "ui-kit",
+        "ui-viz"
+      ],
+      "exports": [
+        "_fx_family_info",
+        "_mix_arrow",
+        "_mix_eq_cut_str",
+        "_mix_eq_db_str",
+        "_mix_eq_hz_str",
+        "_mix_eq_isl",
+        "_mix_eq_log",
+        "_mix_eq_q_str",
+        "_mix_meq_isl",
+        "_mix_mod_opts",
+        "_mix_num",
+        "_mix_pan_str",
+        "_mix_short_fx",
+        "render_console",
+        "render_fx_rack_row",
+        "render_master_mix_row",
+        "render_mix_row",
+        "render_submix_row"
+      ]
+    },
+    "ui-ops": {
+      "uses": [
+        "ui-kit",
+        "transform-lanes",
+        "ui-transforms"
+      ],
+      "exports": [
+        "_ops_grid_desc",
+        "_ops_lane_def",
+        "_ops_scene_of",
+        "render_inline_ops_rows"
+      ]
+    },
+    "ui-patchbay": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_pb_num",
+        "render_patchbay_modal"
+      ]
+    },
+    "ui-pro": {
+      "uses": [
+        "ui-kit",
+        "pro-compose"
+      ],
+      "exports": [
+        "_render_motif_grid",
+        "render_pro_modal"
+      ]
+    },
+    "ui-sound": {
+      "uses": [
+        "ui-kit",
+        "ui-viz",
+        "ui-voice"
+      ],
+      "exports": [
+        "_sig_arrow",
+        "_sig_sep",
+        "_snd_env_block",
+        "_snd_env_path",
+        "_snd_filter_block",
+        "_snd_isl",
+        "_snd_isl_mod",
+        "_snd_mseg_controls",
+        "_snd_mseg_total_ms",
+        "_snd_num",
+        "_snd_ops_block",
+        "_snd_sample_pad_block",
+        "_snd_source_block",
+        "_snd_voice_lfo_block",
+        "_snd_voice_switch_block",
+        "render_sound_row"
+      ]
+    },
+    "ui-studio": {
+      "uses": [],
+      "exports": [
+        "ds_action",
+        "ds_badge",
+        "ds_btn",
+        "ds_card",
+        "ds_cluster",
+        "ds_col",
+        "ds_empty",
+        "ds_lane_header",
+        "ds_led",
+        "ds_list_row",
+        "ds_mod_rail",
+        "ds_modal_head",
+        "ds_module",
+        "ds_oled",
+        "ds_param_grid",
+        "ds_row",
+        "ds_search",
+        "ds_seg",
+        "ds_stat",
+        "ds_tab_bar",
+        "ds_track_toggle",
+        "ds_views"
+      ]
+    },
+    "ui-transforms": {
+      "uses": [
+        "ui-kit",
+        "transform-lanes"
+      ],
+      "exports": [
+        "_render_tf_card_svg",
+        "render_lane_svg",
+        "render_lane_svg_grid",
+        "render_lane_svg_rich",
+        "render_transforms_modal"
+      ]
+    },
+    "ui-video": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_render_video_dock",
+        "_vid_find_obj",
+        "_vid_kind_icon",
+        "_vid_num",
+        "_vid_obj_inspector",
+        "_vid_pose_isl",
+        "_vid_scene_inspector",
+        "_vid_swatch_row",
+        "_vid_trans_icon",
+        "_vid_trans_inspector",
+        "render_video_track_rows"
+      ]
+    },
+    "ui-viz": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_fx_p",
+        "_mseg_curve_fn",
+        "render_viz_stage",
+        "viz_acu_chip_svg",
+        "viz_algo_svg",
+        "viz_env_svg",
+        "viz_eq_svg",
+        "viz_filter_svg",
+        "viz_fx_svg",
+        "viz_master_dyn_svg",
+        "viz_mono_bass_svg",
+        "viz_mseg_svg",
+        "viz_vocal_svg"
+      ]
+    },
+    "ui-voice": {
+      "uses": [
+        "ui-kit",
+        "ui-viz"
+      ],
+      "exports": [
+        "_n9_core_meta",
+        "_n9_slot_voice_ui",
+        "_n9_wavecube_module",
+        "_v_isl",
+        "render_phys_model_blocks",
+        "render_uml_blocks",
+        "render_voice_blocks"
+      ]
+    },
+    "ui-workbench": {
+      "uses": [
+        "ui-kit"
+      ],
+      "exports": [
+        "_wb_browser_tab",
+        "_wb_cat_btns",
+        "_wb_driver_tab",
+        "_wb_macros_tab",
+        "_wb_paint_tab",
+        "_wb_playlabs_tab",
+        "_wb_repl_tab",
+        "render_workbench_modal"
+      ]
+    },
+    "universal-gm": {
+      "uses": [
+        "instrument"
+      ],
+      "exports": [
+        "_n9_circuit",
+        "_ugm_profile",
+        "acoustic_drum_presets",
+        "drum_circuit_presets",
+        "neural9_core_voices",
+        "neural9_cores",
+        "neural9_drum_kit_defaults",
+        "neural9_instrument",
+        "neural9_recipes",
+        "neural9_sound_presets",
+        "physical_model_presets",
+        "physical_program",
+        "universal_gm_chip",
+        "universal_gm_continuum",
+        "universal_gm_families",
+        "universal_gm_instrument",
+        "universal_gm_names"
       ]
     },
     "writing": {
@@ -1651,6 +2294,61 @@
     ],
     "audio.value": [
       "key",
+      "value"
+    ],
+    "auto.add": [
+      "track",
+      "param",
+      "label",
+      "value"
+    ],
+    "auto.clear": [
+      "id",
+      "value"
+    ],
+    "auto.curve": [
+      "id",
+      "index",
+      "curve",
+      "value"
+    ],
+    "auto.mode": [
+      "id",
+      "mode",
+      "value"
+    ],
+    "auto.point": [
+      "id",
+      "bar",
+      "val",
+      "curve",
+      "index",
+      "value"
+    ],
+    "auto.pointDel": [
+      "id",
+      "index",
+      "value"
+    ],
+    "auto.preset": [
+      "id",
+      "kind",
+      "value"
+    ],
+    "auto.rec": [
+      "on",
+      "value"
+    ],
+    "auto.remove": [
+      "id",
+      "value"
+    ],
+    "auto.show": [
+      "on",
+      "value"
+    ],
+    "auto.toggle": [
+      "id",
       "value"
     ],
     "band.another": [
@@ -3378,6 +4076,7 @@
       "type",
       "pad",
       "g",
+      "loss",
       "value"
     ],
     "insert.bypass": [
@@ -3385,6 +4084,7 @@
       "t",
       "pad",
       "g",
+      "loss",
       "value"
     ],
     "insert.copy": [
@@ -3409,7 +4109,8 @@
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.gate": [
       "k",
@@ -3417,6 +4118,7 @@
       "t",
       "pad",
       "g",
+      "loss",
       "value"
     ],
     "insert.key": [
@@ -3444,14 +4146,16 @@
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.mode": [
       "slot",
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.move": [
       "slot",
@@ -3468,7 +4172,8 @@
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.path": [
       "t",
@@ -3481,13 +4186,15 @@
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.remove": [
       "slot",
       "t",
       "pad",
       "g",
+      "loss",
       "value"
     ],
     "insert.type": [
@@ -3495,12 +4202,38 @@
       "t",
       "value",
       "pad",
-      "g"
+      "g",
+      "loss"
     ],
     "insert.wander": [
       "t",
       "slot",
       "seed",
+      "value"
+    ],
+    "jam.accept": [
+      "code",
+      "value"
+    ],
+    "jam.join": [
+      "room",
+      "mode",
+      "url",
+      "value"
+    ],
+    "jam.leave": [
+      "value"
+    ],
+    "jam.name": [
+      "value"
+    ],
+    "jam.offer": [
+      "value"
+    ],
+    "jam.sync": [
+      "value"
+    ],
+    "jam.syncPlay": [
       "value"
     ],
     "keys.modwheel": [
@@ -3711,6 +4444,11 @@
       "name",
       "value"
     ],
+    "lo.jam.strip": [
+      "n",
+      "tap",
+      "value"
+    ],
     "lo.k.mod": [],
     "lo.kb.bg": [],
     "lo.len": [
@@ -3746,6 +4484,19 @@
       "d",
       "value"
     ],
+    "lo.ps.gdcv": [
+      "tool",
+      "value"
+    ],
+    "lo.ps.pkcv": [
+      "n",
+      "tap",
+      "value"
+    ],
+    "lo.ps.solcv": [
+      "dir",
+      "value"
+    ],
     "lo.pt.b.": [
       "value"
     ],
@@ -3763,6 +4514,11 @@
       "axis",
       "d",
       "to",
+      "value"
+    ],
+    "lo.sdk.kbr": [
+      "n",
+      "tap",
       "value"
     ],
     "lo.seq.full": [],
@@ -4086,6 +4842,11 @@
       "value"
     ],
     "menu.dest": [
+      "open",
+      "value"
+    ],
+    "menu.djLoad": [
+      "deck",
       "open",
       "value"
     ],
@@ -5316,6 +6077,111 @@
       "key",
       "value"
     ],
+    "play.duetAnswer": [
+      "value"
+    ],
+    "play.duetClear": [
+      "value"
+    ],
+    "play.duetKeep": [
+      "value"
+    ],
+    "play.duetNote": [
+      "deg",
+      "value"
+    ],
+    "play.duetStyle": [
+      "style",
+      "value"
+    ],
+    "play.gardenCapture": [
+      "value"
+    ],
+    "play.gardenClear": [
+      "value"
+    ],
+    "play.gardenTool": [
+      "tool",
+      "value"
+    ],
+    "play.gardenWeather": [
+      "preset",
+      "value"
+    ],
+    "play.pocketMode": [
+      "mode",
+      "value"
+    ],
+    "play.pocketOct": [
+      "d",
+      "value"
+    ],
+    "play.pocketVoice": [
+      "preset",
+      "value"
+    ],
+    "play.run": [
+      "on",
+      "value"
+    ],
+    "play.solarChord": [
+      "dir",
+      "value"
+    ],
+    "play.solarCommit": [
+      "value"
+    ],
+    "play.solarOrbit": [
+      "t",
+      "radius",
+      "steps",
+      "value"
+    ],
+    "play.stageCue": [
+      "cue",
+      "value"
+    ],
+    "play.stageEnergy": [
+      "t",
+      "value"
+    ],
+    "play.stagePos": [
+      "t",
+      "x",
+      "y",
+      "value"
+    ],
+    "play.storyCaption": [
+      "k",
+      "text",
+      "value"
+    ],
+    "play.storyKeep": [
+      "value"
+    ],
+    "play.storyMood": [
+      "k",
+      "mood",
+      "value"
+    ],
+    "play.storySelect": [
+      "k",
+      "value"
+    ],
+    "play.subwayClear": [
+      "value"
+    ],
+    "play.subwayCommit": [
+      "value"
+    ],
+    "play.subwayLine": [
+      "line",
+      "value"
+    ],
+    "play.subwayStop": [
+      "i",
+      "value"
+    ],
     "pop.away": [],
     "pop.bg": [],
     "pop.close": [
@@ -5477,6 +6343,59 @@
       "seed",
       "value"
     ],
+    "ps.bd.cue.": [
+      "cue",
+      "value"
+    ],
+    "ps.bd.stage": [
+      "t",
+      "value"
+    ],
+    "ps.dt.ans": [],
+    "ps.dt.strip": [
+      "deg",
+      "value"
+    ],
+    "ps.gd.cap": [],
+    "ps.gd.field": [
+      "tool",
+      "value"
+    ],
+    "ps.jam.join": [],
+    "ps.jam.leave": [],
+    "ps.jam.strip": [
+      "n",
+      "tap",
+      "value"
+    ],
+    "ps.pk.m.": [
+      "mode",
+      "value"
+    ],
+    "ps.pk.pad": [
+      "n",
+      "tap",
+      "value"
+    ],
+    "ps.pk.surf": [
+      "n",
+      "tap",
+      "value"
+    ],
+    "ps.sb.card": [
+      "value"
+    ],
+    "ps.sb.write": [],
+    "ps.sol.commit": [],
+    "ps.sol.space": [
+      "dir",
+      "value"
+    ],
+    "ps.sub.commit": [],
+    "ps.sub.map": [
+      "i",
+      "value"
+    ],
     "remix.amount": [
       "value"
     ],
@@ -5590,6 +6509,9 @@
     "room.back": [
       "value"
     ],
+    "room.backtrack": [
+      "value"
+    ],
     "room.block": [
       "name",
       "value"
@@ -5607,6 +6529,10 @@
       "value"
     ],
     "room.chords.play": [
+      "value"
+    ],
+    "room.coach": [
+      "mode",
       "value"
     ],
     "room.compare": [
@@ -5652,9 +6578,16 @@
       "name",
       "value"
     ],
+    "room.hearFix": [
+      "value"
+    ],
     "room.knob.": [
       "id",
       "name",
+      "value"
+    ],
+    "room.layoutBtn": [
+      "fromRoom",
       "value"
     ],
     "room.leave": [],
@@ -5714,6 +6647,7 @@
     ],
     "room.open": [
       "name",
+      "genre",
       "value"
     ],
     "room.pad.": [],
@@ -5726,6 +6660,10 @@
       "value"
     ],
     "room.play": [
+      "value"
+    ],
+    "room.playBtn": [
+      "fromRoom",
       "value"
     ],
     "room.roll": [
@@ -5825,6 +6763,39 @@
       "group",
       "value"
     ],
+    "sb.autofix": [],
+    "sb.box.": [
+      "value"
+    ],
+    "sb.code": [
+      "mode",
+      "value"
+    ],
+    "sb.floppy": [],
+    "sb.gut.": [
+      "value"
+    ],
+    "sb.ins.col": [
+      "value"
+    ],
+    "sb.leave": [],
+    "sb.link": [],
+    "sb.llm": [],
+    "sb.mode": [
+      "mode",
+      "value"
+    ],
+    "sb.paste": [],
+    "sb.pi.": [
+      "kind",
+      "value"
+    ],
+    "sb.prompt": [],
+    "sb.save": [],
+    "sb.spec": [],
+    "sb.spl": [],
+    "sb.undo": [],
+    "sb.valid": [],
     "scene.capture": [
       "value"
     ],
@@ -5851,6 +6822,110 @@
     ],
     "scene.rename": [
       "i",
+      "value"
+    ],
+    "sdk.builder": [
+      "fromRoom",
+      "fromPlay",
+      "template",
+      "mode",
+      "value"
+    ],
+    "sdk.builder.add": [
+      "kind",
+      "side",
+      "value"
+    ],
+    "sdk.builder.autofix": [
+      "value"
+    ],
+    "sdk.builder.close": [
+      "value"
+    ],
+    "sdk.builder.codeApply": [
+      "src",
+      "value"
+    ],
+    "sdk.builder.delete": [
+      "path",
+      "value"
+    ],
+    "sdk.builder.generate": [
+      "idea",
+      "value"
+    ],
+    "sdk.builder.llmConfig": [
+      "endpoint",
+      "apiKey",
+      "model",
+      "preset",
+      "open",
+      "value"
+    ],
+    "sdk.builder.mode": [
+      "mode",
+      "value"
+    ],
+    "sdk.builder.openSpl": [
+      "value"
+    ],
+    "sdk.builder.paste": [
+      "src",
+      "value"
+    ],
+    "sdk.builder.prompt": [
+      "value"
+    ],
+    "sdk.builder.redo": [
+      "value"
+    ],
+    "sdk.builder.refine": [
+      "idea",
+      "value"
+    ],
+    "sdk.builder.save": [
+      "value"
+    ],
+    "sdk.builder.slot": [
+      "slot",
+      "value"
+    ],
+    "sdk.builder.template": [
+      "name",
+      "value"
+    ],
+    "sdk.builder.undo": [
+      "value"
+    ],
+    "sdk.copySpec": [
+      "value"
+    ],
+    "sdk.exportFloppy": [
+      "value"
+    ],
+    "sdk.floppyBtn": [],
+    "sdk.les.again": [
+      "k",
+      "value"
+    ],
+    "sdk.les.back": [
+      "value"
+    ],
+    "sdk.les.hide": [
+      "value"
+    ],
+    "sdk.les.next": [
+      "value"
+    ],
+    "sdk.list": [
+      "value"
+    ],
+    "sdk.shareBtn": [],
+    "sdk.shareUrl": [
+      "value"
+    ],
+    "sdk.specBtn": [],
+    "sdk.validate": [
       "value"
     ],
     "section.add": [
@@ -5998,6 +7073,9 @@
     "sm.tapeg": [],
     "sm.wave": [],
     "snd.init": [],
+    "snd.kind": [
+      "value"
+    ],
     "snd.look": [],
     "snd.preset": [],
     "snd.save": [],
@@ -6055,6 +7133,10 @@
       "value"
     ],
     "song.add": [],
+    "song.auto": [
+      "d",
+      "value"
+    ],
     "song.bpm": [],
     "song.chords": [],
     "song.copy": [],
@@ -6292,9 +7374,15 @@
       "source",
       "hear"
     ],
+    "st.builder": [],
+    "st.buildSpl": [],
     "st.gridbg": [],
     "st.l": [],
     "st.notes": [],
+    "st.openDaw": [
+      "name",
+      "value"
+    ],
     "st.tile.": [
       "name",
       "value"
@@ -6321,6 +7409,10 @@
     ],
     "stu.part": [
       "t",
+      "value"
+    ],
+    "studio.builderBtn": [
+      "fromPlay",
       "value"
     ],
     "studio.fresh": [
@@ -7106,6 +8198,17 @@
       "ch",
       "value"
     ],
+    "vid.snapshot": [
+      "value"
+    ],
+    "vid.soc.": [
+      "format",
+      "value"
+    ],
+    "vid.social": [
+      "format",
+      "value"
+    ],
     "vid.source": [
       "ch",
       "value"
@@ -7134,6 +8237,9 @@
       "speed",
       "knobs",
       "seed",
+      "value"
+    ],
+    "vid.titleCard": [
       "value"
     ],
     "vid.tl.ch": [],
@@ -7371,7 +8477,7 @@
       "value"
     ]
   },
-  "iconsCount": 435,
+  "iconsCount": 436,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

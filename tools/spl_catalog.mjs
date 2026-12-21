@@ -105,6 +105,7 @@ ctx.window.S88Pix.loadPalettes(paletteRows);
 
 const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces','instruments'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
+/** @type {string[]} */ const hostLibraries = [];
 const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
 const faces = [], studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
@@ -187,9 +188,12 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     if (!/^[a-z][a-z0-9-]*$/.test(parts[1])) fail('Use lowercase letters, digits and hyphens for the folder');
     paths[kind+'/'+name] = parts.slice(0,2).join('/')+'/'+name;
   }
-  if (files[kind].includes(name)) fail('Another '+kind+' script is called '+name+'. Names are unique across subfolders.');
+  if (files[kind].includes(name) || (kind === 'libraries' && hostLibraries.includes(name))) fail('Another '+kind+' script is called '+name+'. Names are unique across subfolders.');
   if (!/^[a-z0-9][a-z0-9-]*\.spl$/.test(file)) fail('Use lowercase letters, digits and hyphens');
-  if (source.length > (kind === 'libraries' && name === 'gm-bank' ? 40000 : 20000)) fail('Script exceeds the editor limit of 20000 characters');
+  // The host's own libraries: the Studio's screens (ui-NAME) and the instrument banks. Scripts may use them, but they are
+  // not offered in the editor (it holds 20000 characters), so they may be longer than it.
+  const hosted = kind === 'libraries' && (name.startsWith('ui-') || name.startsWith('gm-bank') || name === 'universal-gm');
+  if (!hosted && source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
   // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
   // comment the module's description (libraries/modular/east.spl)
@@ -216,7 +220,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
     })),
     uses: parsed.uses
   };
-  files[kind].push(name);
+  (hosted ? hostLibraries : files[kind]).push(name);
   const info = ctx.window.S88Spl.metadata(source,fail);
   if (kind==='libraries' && name==='studios') {
     const expected=new Set([...app.STUDIOS.map(c=>c.id),'loss']);
@@ -432,7 +436,7 @@ if (!backdrops.length) errors.push('Include at least one video backdrop');
 for (const id of ['machines','motion','digital','tape','room','film','disc'])
   if (!lossPanels[id]) errors.push('Missing Loss Studio panel '+id);
 for (const { lib, fail } of imports) {
-  if (files.libraries.includes(lib)) continue;
+  if (files.libraries.includes(lib) || hostLibraries.includes(lib)) continue;
   if (/^fx-[a-z][a-z0-9]*$/.test(lib) && files.effects.includes(lib.slice(3))) continue;
   fail('Missing library "' + lib + '"');
 }

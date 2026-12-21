@@ -14,6 +14,7 @@ const FILES = () => {
   return out;
 };
 
+const CATALOG = path.join('ui', 'os', 'app', 'spl-catalog.js');
 const MARKETING = ['elevate', 'unleash', 'supercharge', 'seamless', 'seamlessly', 'intuitive', 'empower', 'empowers', 'unlock', 'unlocks',
   'transform', 'transforms', 'streamline', 'streamlined', 'effortless', 'effortlessly', 'magic', 'magical', 'delightful', 'powerful', 'robust',
   'cutting-edge', 'next-level', 'game-changing', 'revolutionary', 'world-class', 'beautifully'];
@@ -89,6 +90,7 @@ function scan() {
     const rel = path.relative(ROOT, f);
     for (const { s, line } of literals(fs.readFileSync(f, 'utf8'))) {
       if (!/[a-z]{2}/i.test(s)) continue;
+      if (rel === CATALOG && /^[\w./-]+$/.test(s)) continue; // (a file's name or a function's in the generated index: "transform-lanes" is not said to anyone)
       // (an SPL block kept as written, a mangle's or an effect's: its # lines are the script's comments, not eyebrows;
       // nor is a script's header tag, # @title or # @about, which spl.js metadata() reads)
       const script = (s.includes('\n') && /^\s*(mangle|effect)\s/m.test(s)) || /^\s*#\s*@(title|icon|about|author|pad|gallery|section|factory|insert|revision)\b/.test(s);
