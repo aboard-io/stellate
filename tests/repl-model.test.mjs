@@ -153,11 +153,11 @@ await test('track / vol / pan / mute / solo / key / scale / chord', async () => 
   await exec('pan -20');
   assert.equal(song.tracks[2].pan, -20);
   await exec('mute');
-  assert.equal(song.tracks[2].mute, true);
+  assert.equal(song.tracks[2].mute, 1);
   await exec('mute');
-  assert.equal(song.tracks[2].mute, false);
+  assert.equal(song.tracks[2].mute, 0);
   await exec('solo');
-  assert.equal(song.tracks[2].solo, true);
+  assert.equal(song.tracks[2].solo, 1);
 
   const rk = await exec('key D DORIAN');
   assert.equal(song.key, 2);
