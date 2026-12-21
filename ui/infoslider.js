@@ -22,16 +22,17 @@ function infoSliderFactory(template,mountNode) {
 }
 
 function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRender,preview}={}) {
-  let curVal = Number(spec.val);
-  if (!Number.isFinite(curVal)) curVal = Number(spec.lo) || 0;
-  const lo = Number(spec.lo);
-  const hi = Number(spec.hi);
-  const step = Number(spec.step) > 0 ? Number(spec.step) : 1;
-  const span = Math.max(0.0001, hi - lo);
-  const nameText = String(spec.lbl || el.getAttribute('data-name') || el.getAttribute('aria-label') || '');
+  let curSpec = spec;
+  let curVal = Number(curSpec.val);
+  if (!Number.isFinite(curVal)) curVal = Number(curSpec.lo) || 0;
+  let lo = Number(curSpec.lo);
+  let hi = Number(curSpec.hi);
+  let step = Number(curSpec.step) > 0 ? Number(curSpec.step) : 1;
+  let span = Math.max(0.0001, hi - lo);
+  let nameText = String(curSpec.lbl || el.getAttribute('data-name') || el.getAttribute('aria-label') || '');
   let restoreTimer = null;
 
-  const isTime = spec.fmt === 'time';
+  let isTime = curSpec.fmt === 'time';
   const valToU = v => {
     const lin = clamp((v - lo) / span, 0, 1);
     return isTime ? Math.pow(lin, 0.36) : lin;
@@ -43,7 +44,7 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
   };
   const paintIsl = (v, showNumber) => {
     curVal = v;
-    const fmtStr = spec.format ? spec.format(v) : formatInfoSliderVal(v, spec.fmt, spec.unit);
+    const fmtStr = curSpec.format ? curSpec.format(v) : formatInfoSliderVal(v, curSpec.fmt, curSpec.unit);
     el.setAttribute("aria-valuetext", fmtStr);
     const pctNum = valToU(v) * 100;
     const pctStr = pctNum.toFixed(1) + '%';
@@ -57,46 +58,67 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
     const valNode = el.querySelector('.isl-val');
     if (valNode) valNode.textContent = fmtStr;
     const isVert = el.getAttribute('aria-orientation') === 'vertical';
+    const isSpread = !isVert && (curSpec.mode === 'spread' || el.getAttribute('data-isl-mode') === 'spread' || el.classList.contains('spread'));
     const fillNode = el.querySelector('.isl-fill');
     if (fillNode) {
       if (isVert) { fillNode.style.height = pctStr; fillNode.style.width = '100%'; }
+      else if (isSpread) { fillNode.style.left = (50 - pctNum * 0.5).toFixed(1) + '%'; fillNode.style.width = pctStr; }
       else fillNode.style.width = pctStr;
     }
     const barFill = el.querySelector('.isl-bar-fill');
     if (barFill) {
       if (isVert) barFill.style.height = pctStr;
+      else if (isSpread) { barFill.style.left = (50 - pctNum * 0.5).toFixed(1) + '%'; barFill.style.width = pctStr; }
       else barFill.style.width = pctStr;
     }
   };
 
-  if (spec.update) {
-    el.setInfoValue = v => paintIsl(v, false);
-    el.setInfoDefault = v => { spec.def = v; };
+  el.setInfoValue = v => paintIsl(v, false);
+  el.setInfoDefault = v => { curSpec.def = v; };
+  el.updateInfoSpec = nextSpec => {
+    const prevLo = lo, prevHi = hi, prevStep = step, prevName = nameText, prevFmt = curSpec.fmt, prevUnit = curSpec.unit, prevMode = curSpec.mode, prevFormat = curSpec.format;
+    curSpec = nextSpec;
+    lo = Number(curSpec.lo);
+    hi = Number(curSpec.hi);
+    step = Number(curSpec.step) > 0 ? Number(curSpec.step) : 1;
+    span = Math.max(0.0001, hi - lo);
+    nameText = String(curSpec.lbl || el.getAttribute('data-name') || el.getAttribute('aria-label') || '');
+    isTime = curSpec.fmt === 'time';
+    if (!el.classList.contains('dragging')) {
+      let nextVal = Number(curSpec.val);
+      if (!Number.isFinite(nextVal)) nextVal = Number(curSpec.lo) || 0;
+      const unchanged = nextVal === curVal && lo === prevLo && hi === prevHi && step === prevStep &&
+        nameText === prevName && curSpec.fmt === prevFmt && curSpec.unit === prevUnit &&
+        curSpec.mode === prevMode && curSpec.format === prevFormat;
+      if (!unchanged) paintIsl(nextVal, false);
+    }
+  };
+  if (curSpec.update) {
     el.setInfoValue(curVal);
   }
   const flashThenRestore = (v, ev) => {
     if (restoreTimer) clearTimeout(restoreTimer);
     el.classList.add('dragging');
     paintIsl(v, true);
-    emitVal(v, !!spec.update, ev);
+    emitVal(v, !!curSpec.update, ev);
     restoreTimer = setTimeout(() => {
       restoreTimer = null;
       el.classList.remove('dragging');
       paintIsl(curVal, false);
-      if (!spec.update) scheduleRender();
-      else if (el.isConnected) spec.update(curVal, false);
+      if (!curSpec.update) scheduleRender();
+      else if (el.isConnected) curSpec.update(curVal, false);
     }, 420);
   };
 
   const emitVal = (v, quiet, ev) => {
-    if (spec.update) return spec.update(v, quiet);
-    if (!spec.act || !spec.act.do) return;
+    if (curSpec.update) return curSpec.update(v, quiet);
+    if (!curSpec.act || !curSpec.act.do) return;
     const fakeEl = {
       value: String(v),
       nextElementSibling: null,
       closest: sel => (el && el.closest ? el.closest(sel) : null),
     };
-    dispatchAction(Object.assign({}, spec.act, { quiet: !!quiet }), ev, fakeEl);
+    dispatchAction(Object.assign({}, curSpec.act, { quiet: !!quiet }), ev, fakeEl);
     if (quiet) preview?.(el);
   };
 
@@ -110,9 +132,11 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
     const startX = e.clientX;
     const startY = e.clientY;
     const startVal = curVal;
-    let changed = !!spec.update && el.classList.contains('dragging');
+    let changed = !!curSpec.update && el.classList.contains('dragging');
     el.classList.add('dragging');
     document.body.classList.add('isl-dragging');
+    const unlockDrag = window.S88DragLock ? window.S88DragLock.acquire({ el, pointerId: e.pointerId, pointerType: e.pointerType, tag: 'infoslider' }) : null;
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
     paintIsl(curVal, true);
 
     const startU = valToU(startVal);
@@ -133,12 +157,14 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (unlockDrag) unlockDrag();
       el.classList.remove('dragging');
       document.body.classList.remove('isl-dragging');
       paintIsl(curVal, false);
       if (changed) {
         emitVal(curVal, false, upEv);
-        if (!spec.update) scheduleRender();
+        if (!curSpec.update) scheduleRender();
       }
     };
     window.addEventListener('pointermove', onMove);
@@ -149,8 +175,8 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
   el.addEventListener('dblclick', e => {
     e.preventDefault();
     e.stopPropagation();
-    if (spec.def == null) return;
-    const nextV = quantizeInfoSlider(Number(spec.def), lo, hi, step);
+    if (curSpec.def == null) return;
+    const nextV = quantizeInfoSlider(Number(curSpec.def), lo, hi, step);
     flashThenRestore(nextV, e);
   });
 

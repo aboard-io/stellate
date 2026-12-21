@@ -900,7 +900,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const name=laneName(ctx,k);
     return {name,width:Math.min(120,Math.ceil(G.tw(name,'small'))+14),off:l.on===0};
   });
-  const space=tabsEnd-f.x-105-(j>=0?86:0);
+  const space=tabsEnd-f.x-105-(j>=0?99:0);
   if (lanes.reduce((n,l)=>n+l.width+3,0)<=space) {
     lanes.forEach(({name,width,off},k)=>K.button('lane.t'+k,f.take(width),y0,width,18,{
       cmd:'lane.tab',args:{j:k},label:G.fit(name,width-8,'small'),font:'small',face:off?'g9':null
@@ -912,7 +912,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
       opts,none:lanes.length+' LANES',tip:'Choose a lane',get:()=>j<0?-1:j,
       short:k=>G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
   }
-  if (j>=0) K.field('lane.length',f.take(83),y0,83,18,C.bind('lane.length',{j},{
+  if (j>=0) K.field('lane.length',f.take(96),y0,96,18,C.bind('lane.length',{j},{
     label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'PART'}));
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
   K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } });

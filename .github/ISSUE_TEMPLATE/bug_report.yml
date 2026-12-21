@@ -1,0 +1,27 @@
+name: Bug Report
+description: Report a UI, workflow, or general bug in Stellate 88
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: Browser or plugin host, OS, and commit/version.
+      placeholder: macOS 15, Chrome 131 / VST3 in Ableton Live 12

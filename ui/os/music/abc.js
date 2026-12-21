@@ -120,9 +120,115 @@ function velToDynamic(vel) {
 }
 const DYN_RANK = { pp: 0, p: 1, mp: 2, mf: 3, f: 4, ff: 5 };
 
+const barSvgCache = new Map();
+let abcSharedCssInstalled = false;
+
+function ensureAbc2SvgSharedCss(svgStr) {
+  if (abcSharedCssInstalled || typeof document === 'undefined' || !document.head) return;
+  if (document.getElementById('s88-abc2svg-shared-css')) { abcSharedCssInstalled = true; return; }
+  const m = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(svgStr || '');
+  if (!m) return;
+  const st = document.createElement('style');
+  st.id = 's88-abc2svg-shared-css';
+  st.textContent = m[1];
+  document.head.appendChild(st);
+  abcSharedCssInstalled = true;
+}
+
+function buildBarAbc(barNotes, opts) {
+  const barStart = opts.barStart | 0;
+  const barSteps = Math.max(4, opts.barSteps || 16);
+  const barEnd = barStart + barSteps;
+  const ks = opts.ks;
+  const preferFlat = !!opts.preferFlat;
+  const isDrums = !!opts.isDrums;
+  const showDyn = opts.showDyn !== false;
+  const barAcc = Object.create(null);
+  const byStep = new Map();
+  for (let i = 0; i < barNotes.length; i++) {
+    const nt = barNotes[i];
+    if (nt.s < barStart || nt.s >= barEnd) continue;
+    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
+    byStep.get(nt.s).push(nt);
+  }
+  const onsets = [];
+  for (let s = barStart; s < barEnd; s++) if (byStep.has(s)) onsets.push(s);
+  const pieces = [];
+  const noteSpans = [];
+  let charPos = 0;
+  let cur = barStart;
+  let lastDyn = opts.lastDyn || '';
+  let lastDynVel = opts.lastDynVel ?? 92;
+  let lastDynStep = opts.lastDynStep ?? -99;
+  const lyricWords = [];
+  let hasLyrics = false;
+
+  const pushTok = tok => { pieces.push(tok); charPos += tok.length; };
+
+  for (let oi = 0; oi < onsets.length; oi++) {
+    const s = onsets[oi];
+    if (s > cur) {
+      pushTok('z' + abcLenStr(s - cur));
+      cur = s;
+    }
+    const nextStop = oi + 1 < onsets.length ? onsets[oi + 1] : barEnd;
+    const chord = byStep.get(s);
+    const rawDur = Math.max(1, chord[0].l);
+    const dur = Math.min(rawDur, nextStop - s);
+    const tied = rawDur > (barEnd - s) && nextStop === barEnd;
+    const maxVel = Math.max(...chord.map(c => Number(c.v) || 100));
+    let deco = '';
+    if (showDyn) {
+      const dyn = velToDynamic(maxVel);
+      if (!lastDyn) {
+        deco += '!' + dyn + '!'; lastDyn = dyn; lastDynVel = maxVel; lastDynStep = s;
+      } else if (dyn !== lastDyn && s - lastDynStep >= 8) {
+        const nxt = oi + 1 < onsets.length ? byStep.get(onsets[oi + 1]) : null;
+        const nxtVel = nxt ? Math.max(...nxt.map(c => Number(c.v) || 100)) : lastDynVel;
+        if (maxVel >= lastDynVel + 22 && nxtVel < maxVel - 12) deco += '!>!';
+        else { deco += '!' + dyn + '!'; lastDyn = dyn; lastDynVel = maxVel; lastDynStep = s; }
+      } else if (maxVel >= lastDynVel + 24 || (maxVel >= 118 && lastDynVel < 104)) {
+        deco += '!>!';
+      }
+    }
+    let bodyTok = '';
+    if (isDrums) {
+      if (chord.some(c => drumInfoOf(c.n).open)) deco += '!open!';
+      const uniq = [];
+      const seen = new Set();
+      for (const c of chord) {
+        const d = drumInfoOf(c.n);
+        if (!seen.has(d.abc)) { seen.add(d.abc); uniq.push(d.abc); }
+      }
+      bodyTok = deco + (uniq.length === 1 ? uniq[0] : '[' + uniq.join('') + ']') + abcLenStr(dur);
+    } else if (chord.length === 1) {
+      bodyTok = deco + midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat) + abcLenStr(dur) + (tied ? '-' : '');
+    } else {
+      bodyTok = deco + '[' + chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat)).join('') + ']' + abcLenStr(dur) + (tied ? '-' : '');
+    }
+    const c0 = charPos;
+    pushTok(bodyTok);
+    noteSpans.push({ c0, c1: charPos, s0: s - barStart, s1: s - barStart + rawDur });
+    const w = !isDrums ? (chord.find(c => c.w && c.w.trim())?.w?.trim() || '') : '';
+    if (w) { hasLyrics = true; lyricWords.push(w); } else lyricWords.push('*');
+    cur = s + dur;
+    if (cur % 4 === 0 && cur < barEnd) pushTok(' ');
+  }
+  if (cur < barEnd) pushTok('z' + abcLenStr(barEnd - cur));
+  return {
+    abc: pieces.join(''),
+    noteSpans,
+    lyricWords,
+    hasLyrics,
+    lastDyn,
+    lastDynVel,
+    lastDynStep,
+  };
+}
+
 function patternToAbc(pat, opts = {}) {
   const len = Math.max(4, (pat && pat.len) || 16);
-  const barSteps = Math.max(4, opts.barSteps || 16); // default 16th-note grid, 4/4 = 16 steps/bar
+  const barSteps = Math.max(4, opts.barSteps || 16);
   const bpm = Math.round(opts.bpm || 120);
   const isDrums = !!opts.isDrums || opts.clef === 'perc';
   const showDyn = opts.dynamics !== false;
@@ -134,22 +240,12 @@ function patternToAbc(pat, opts = {}) {
     .filter(nt => nt.s < len)
     .sort((a, b) => a.s - b.s || a.n - b.n);
 
-  // Choose clef automatically from median pitch unless overridden
   let clef = isDrums ? 'perc' : (opts.clef || '');
   if (!clef) {
     if (notes.length) {
       const sortedP = notes.map(x => x.n).sort((a, b) => a - b);
-      const med = sortedP[Math.floor(sortedP.length / 2)];
-      clef = med < 57 ? 'bass' : 'treble';
+      clef = sortedP[Math.floor(sortedP.length / 2)] < 57 ? 'bass' : 'treble';
     } else clef = 'treble';
-  }
-
-  // Group notes by onset step
-  /** @type {Map<number, typeof notes>} */
-  const byStep = new Map();
-  for (const nt of notes) {
-    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
-    byStep.get(nt.s).push(nt);
   }
 
   const bars = [];
@@ -160,78 +256,13 @@ function patternToAbc(pat, opts = {}) {
   let lastDynStep = -99;
 
   for (let barStart = 0; barStart < len; barStart += barSteps) {
-    const barEnd = Math.min(len, barStart + barSteps);
-    /** @type {Record<string, number>} */
-    const barAcc = Object.create(null);
-    const tokens = [];
-    let cur = barStart;
-
-    // Collect onsets inside this bar
-    const onsets = [];
-    for (let s = barStart; s < barEnd; s++) if (byStep.has(s)) onsets.push(s);
-
-    for (let oi = 0; oi < onsets.length; oi++) {
-      const s = onsets[oi];
-      if (s > cur) {
-        tokens.push('z' + abcLenStr(s - cur));
-        cur = s;
-      }
-      const nextStop = oi + 1 < onsets.length ? onsets[oi + 1] : barEnd;
-      const chord = byStep.get(s);
-      const rawDur = Math.max(1, chord[0].l);
-      const dur = Math.min(rawDur, nextStop - s);
-      const tied = rawDur > (barEnd - s) && nextStop === barEnd;
-      const maxVel = Math.max(...chord.map(c => Number(c.v) || 100));
-      let deco = '';
-      if (showDyn) {
-        const dyn = velToDynamic(maxVel);
-        if (!lastDyn) {
-          deco += '!' + dyn + '!';
-          lastDyn = dyn;
-          lastDynVel = maxVel;
-          lastDynStep = s;
-        } else if (dyn !== lastDyn && s - lastDynStep >= 8) {
-          const nxt = oi + 1 < onsets.length ? byStep.get(onsets[oi + 1]) : null;
-          const nxtVel = nxt ? Math.max(...nxt.map(c => Number(c.v) || 100)) : lastDynVel;
-          if (maxVel >= lastDynVel + 22 && nxtVel < maxVel - 12) {
-            deco += '!>!';
-          } else {
-            deco += '!' + dyn + '!';
-            lastDyn = dyn;
-            lastDynVel = maxVel;
-            lastDynStep = s;
-          }
-        } else if (maxVel >= lastDynVel + 24 || (maxVel >= 118 && lastDynVel < 104)) {
-          deco += '!>!';
-        }
-      }
-      if (isDrums) {
-        const openHit = chord.some(c => drumInfoOf(c.n).open);
-        if (openHit) deco += '!open!';
-        const uniq = [];
-        const seen = new Set();
-        for (const c of chord) {
-          const d = drumInfoOf(c.n);
-          if (!seen.has(d.abc)) { seen.add(d.abc); uniq.push(d.abc); }
-        }
-        if (uniq.length === 1) tokens.push(deco + uniq[0] + abcLenStr(dur));
-        else tokens.push(deco + '[' + uniq.join('') + ']' + abcLenStr(dur));
-      } else if (chord.length === 1) {
-        const p = midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat);
-        tokens.push(deco + p + abcLenStr(dur) + (tied ? '-' : ''));
-      } else {
-        const ps = chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat)).join('');
-        tokens.push(deco + '[' + ps + ']' + abcLenStr(dur) + (tied ? '-' : ''));
-      }
-      const w = !isDrums ? (chord.find(c => c.w && c.w.trim())?.w?.trim() || '') : '';
-      if (w) { hasLyrics = true; lyricWords.push(w); }
-      else lyricWords.push('*');
-      cur = s + dur;
-      // Add beat spacing between quarter-note boundaries for clean beaming
-      if (cur % 4 === 0 && cur < barEnd) tokens.push(' ');
-    }
-    if (cur < barEnd) tokens.push('z' + abcLenStr(barEnd - cur));
-    bars.push(tokens.join('').replace(/\s+/g, ' ').trim());
+    const b = buildBarAbc(notes, { barStart, barSteps, ks, preferFlat, isDrums, showDyn, lastDyn, lastDynVel, lastDynStep });
+    bars.push(b.abc.replace(/\s+/g, ' ').trim());
+    if (b.hasLyrics) hasLyrics = true;
+    for (const w of b.lyricWords) lyricWords.push(w);
+    lastDyn = b.lastDyn;
+    lastDynVel = b.lastDynVel;
+    lastDynStep = b.lastDynStep;
   }
 
   const meter = opts.meter || (barSteps === 12 ? '3/4' : barSteps === 24 ? '6/8' : '4/4');
@@ -878,94 +909,127 @@ function engraveImage(abcText, opts = {}) {
   return entry;
 }
 
-function engraveTimelineGutter(opts = {}) {
-  const W = Math.max(36, Math.round(opts.width || 52));
-  const H = Math.max(54, Math.round(opts.height || 78));
-  const sp = Math.max(6, Math.min(9.5, Number(opts.space) || 7.5));
-  const isDrums = !!opts.isDrums || opts.clef === 'perc';
-  const clef = isDrums ? 'perc' : (opts.clef === 'bass' ? 'bass' : 'treble');
-  const fg = opts.fg || '#111111';
-  const muted = opts.muted || '#9A968A';
-  const topY = Math.round((H - 4 * sp) / 2);
-  const botY = topY + 4 * sp;
-  const parts = [];
-  for (let li = 0; li < 5; li++) {
-    const y = topY + li * sp;
-    parts.push(`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
-  }
-  parts.push(`<line x1="1.5" y1="${topY.toFixed(1)}" x2="1.5" y2="${botY.toFixed(1)}" stroke="${fg}" stroke-width="2.5"/>`);
-  if (clef === 'perc') {
-    const y0 = topY + sp;
-    const y1 = topY + 3 * sp;
-    parts.push(`<line x1="16" y1="${y0.toFixed(1)}" x2="16" y2="${y1.toFixed(1)}" stroke="${fg}" stroke-width="3"/>`);
-    parts.push(`<line x1="23" y1="${y0.toFixed(1)}" x2="23" y2="${y1.toFixed(1)}" stroke="${fg}" stroke-width="3"/>`);
-  } else if (clef === 'bass') {
-    const cx = 14;
-    parts.push(`<path d="${bassClefPath(cx, topY, sp)}" stroke="${fg}" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>`);
-    parts.push(`<ellipse cx="${(cx - 5.2 * (sp / 8)).toFixed(1)}" cy="${(topY + sp).toFixed(1)}" rx="2" ry="2" fill="${fg}"/>`);
-    parts.push(`<ellipse cx="${(cx + 10.5 * (sp / 8)).toFixed(1)}" cy="${(topY + sp * 0.5).toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
-    parts.push(`<ellipse cx="${(cx + 10.5 * (sp / 8)).toFixed(1)}" cy="${(topY + sp * 1.5).toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
-  } else {
-    parts.push(`<path d="${trebleClefPath(15, topY, sp)}" stroke="${fg}" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`);
-  }
-  if (clef !== 'perc') {
-    const keyStr = typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor);
-    const ks = keySigMap(keyStr);
-    const sigCount = Math.min(4, Math.abs(ks.count));
-    const sharpD = clef === 'bass' ? [-4, -7, -3, -6] : [10, 7, 11, 8];
-    const flatD = clef === 'bass' ? [-8, -5, -9, -6] : [6, 9, 5, 8];
-    let sx = clef === 'bass' ? 30 : 28;
-    const stepX = sigCount > 2 ? 5.2 : 6.5;
-    for (let k = 0; k < sigCount && sx < W - 4; k++) {
-      const d = ks.count > 0 ? sharpD[k] : flatD[k];
-      const y = staffStepY(d, clef, topY, sp);
-      parts.push(`<text x="${sx.toFixed(1)}" y="${(y + sp * 0.4).toFixed(1)}" fill="${fg}" font-family="serif" font-size="${Math.round(sp * 1.45)}" font-weight="600" text-anchor="middle">${ks.count > 0 ? '♯' : '♭'}</text>`);
-      sx += stepX;
+function renderAbcMeasureCore(abcBody, headerOpts) {
+  const lib = typeof window !== 'undefined' ? /** @type {any} */ (window).abc2svg : null;
+  if (!lib || typeof lib.Abc !== 'function') return null;
+  const keyStr = headerOpts.keyStr || 'C';
+  const clef = headerOpts.clef || 'treble';
+  const isDrums = !!headerOpts.isDrums;
+  const cacheKey = `${clef}|${keyStr}|${isDrums ? 1 : 0}|${abcBody}`;
+  const hit = barSvgCache.get(cacheKey);
+  if (hit) return hit;
+
+  const headerLines = [
+    '%%pagewidth 220px',
+    '%%leftmargin 0px',
+    '%%rightmargin 0px',
+    '%%topspace 0px',
+    '%%botmargin 0px',
+    '%%staffsep 0px',
+    '%%scale 0.65',
+    'X:1',
+    'M:none',
+    'L:1/16',
+    'K:' + keyStr + (clef && clef !== 'treble' ? ' clef=' + clef : ''),
+    ...(isDrums ? DRUM_ABC_MAP_LINES : []),
+  ];
+  const prefix = headerLines.join('\n') + '\n';
+  const fullAbc = prefix + abcBody + ' |\n';
+  const annos = [];
+  let rawSvg = '';
+  try {
+    const inst = new lib.Abc({
+      img_out: s => { rawSvg += s; },
+      errmsg: () => {},
+      read_file: () => '',
+      anno_stop: (t, s, e, x, y, w, h) => { annos.push({ t, s, e, x, y, w, h }); },
+    });
+    inst.tosvg('s88bar', fullAbc);
+  } catch (_) { return null; }
+  if (!rawSvg.includes('<svg')) return null;
+
+  ensureAbc2SvgSharedCss(rawSvg);
+
+  // Extract scale, staff bottom Y, and inline stdef path so SVGs have ZERO duplicate IDs
+  const scMatch = /<g class="g" transform="scale\(([\d.]+)\)">/.exec(rawSvg);
+  const sc = scMatch ? parseFloat(scMatch[1]) || 0.87 : 0.87;
+  const useMatch = /<use x="[\d.]+" y="([\d.]+)" xlink:href="#stdef"\/>/.exec(rawSvg);
+  const staffBotY = useMatch ? parseFloat(useMatch[1]) || 59 : 59;
+  const stdefMatch = /<path id="stdef" class="slW" d="([^"]+)"\/>/.exec(rawSvg);
+  const stdefD = stdefMatch ? stdefMatch[1] : 'm0 0h220m-220 -6h220m-220 -6h220m-220 -6h220m-220 -6h220';
+  const stWMatch = /h([\d.]+)/.exec(stdefD);
+  const staffW = stWMatch ? parseFloat(stWMatch[1]) || 220 : 220;
+
+  // Strip <style> and <defs>, inline the staff lines directly
+  const gOpen = rawSvg.indexOf('<g class="g"');
+  const gClose = rawSvg.lastIndexOf('</g>');
+  if (gOpen < 0 || gClose < 0) return null;
+  let innerG = rawSvg.slice(gOpen, gClose + 4);
+  innerG = innerG.replace(
+    /<use x="[\d.]+" y="[\d.]+" xlink:href="#stdef"\/>/,
+    `<path class="slW" transform="translate(0,${staffBotY.toFixed(1)})" d="${stdefD}"/>`
+  );
+
+  // Compute exact clef+key+meter right edge for seamless bar cropping
+  let cropX = 0;
+  for (const a of annos) {
+    if (a.t === 'clef' || a.t === 'key' || a.t === 'meter') {
+      const right = (Number(a.x) || 0) + (Number(a.w) || 0);
+      if (right > cropX) cropX = right;
     }
   }
-  return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join('')}</svg>`, width: W, height: H, clef };
+  if (cropX <= 0) cropX = isDrums ? 28 : 26;
+  const vbY = (staffBotY - 52) * sc;
+  const vbH = 84 * sc;
+  const res = {
+    innerG,
+    sc,
+    staffBotY,
+    staffW,
+    cropX,
+    vbY,
+    vbH,
+    prefixLen: prefix.length,
+    annos,
+  };
+  if (barSvgCache.size >= 256) barSvgCache.delete(barSvgCache.keys().next().value);
+  barSvgCache.set(cacheKey, res);
+  return res;
+}
+
+function engraveTimelineGutter(opts = {}) {
+  const W = Math.max(36, Math.round(opts.width || 54));
+  const H = Math.max(54, Math.round(opts.height || 78));
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const clef = isDrums ? 'perc' : (opts.clef === 'bass' ? 'bass' : 'treble');
+  const keyStr = isDrums ? 'C' : (typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor));
+
+  const core = renderAbcMeasureCore('z16', { keyStr, clef, isDrums });
+  if (core) {
+    const vbW = Math.max(24, (core.cropX + 2) * core.sc);
+    return {
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" class="f1 tune0" fill="currentColor" stroke-width=".7" viewBox="0 ${core.vbY.toFixed(1)} ${vbW.toFixed(1)} ${core.vbH.toFixed(1)}" width="${W}" height="${H}" preserveAspectRatio="none">${core.innerG}</svg>`,
+      width: W,
+      height: H,
+      clef,
+    };
+  }
+  // Headless fallback when abc2svg isn't loaded
+  const eng = engrave({ name: '', len: 16, notes: [] }, { width: Math.max(120, W * 2), height: H, key: keyStr, clef, isDrums });
+  return { svg: eng.svg, width: W, height: H, clef };
 }
 
 function engraveTimelineStrip(pat, opts = {}) {
   const barWidth = Math.max(48, Math.round(opts.barWidth || 112));
   const bars = Math.max(1, Math.round(opts.bars || 4));
-  const W = bars * barWidth;
   const H = Math.max(54, Math.round(opts.height || 78));
-  const sp = Math.max(6, Math.min(9.5, Number(opts.space) || 7.5));
   const startBar = Math.max(0, Math.round(opts.startBar || 0));
   const isDrums = !!opts.isDrums || opts.clef === 'perc';
-  const fg = opts.fg || '#111111';
-  const muted = opts.muted || '#B8B4A8';
-  const beatCol = '#E8E6DE';
-  const topY = Math.round((H - 4 * sp) / 2);
-  const botY = topY + 4 * sp;
   const barSteps = 16;
   const totalSteps = bars * barSteps;
   const patLen = Math.max(4, (pat && pat.len) || 16);
   const rawNotes = (pat && Array.isArray(pat.notes)) ? pat.notes : [];
-
-  const parts = [];
-  // Subtle quarter-beat vertical guides for bar/beat alignment
-  for (let b = 0; b < bars; b++) {
-    for (let q = 1; q < 4; q++) {
-      const bx = b * barWidth + (q / 4) * barWidth;
-      parts.push(`<line x1="${bx.toFixed(1)}" y1="${topY.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${botY.toFixed(1)}" stroke="${beatCol}" stroke-width="1"/>`);
-    }
-  }
-  // 5 horizontal staff lines
-  for (let li = 0; li < 5; li++) {
-    const y = topY + li * sp;
-    parts.push(`<line x1="0" y1="${y.toFixed(1)}" x2="${W}" y2="${y.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
-  }
-  // Crisp barlines locked to barWidth
-  for (let b = 1; b <= bars; b++) {
-    const bx = b * barWidth;
-    const isEnd = b === bars;
-    parts.push(`<line x1="${(bx - (isEnd ? 1 : 0)).toFixed(1)}" y1="${(topY - 2).toFixed(1)}" x2="${(bx - (isEnd ? 1 : 0)).toFixed(1)}" y2="${(botY + 2).toFixed(1)}" stroke="${fg}" stroke-width="${isEnd ? 2 : 1.3}"/>`);
-  }
-
-  // Tile pattern notes across totalSteps
-  const keyStr = typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor);
+  const keyStr = isDrums ? 'C' : (typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor));
   const ks = keySigMap(keyStr);
   const preferFlat = ks.count < 0;
   let clef = isDrums ? 'perc' : (opts.clef || '');
@@ -976,6 +1040,13 @@ function engraveTimelineStrip(pat, opts = {}) {
     } else clef = 'treble';
   }
 
+  const lib = typeof window !== 'undefined' ? /** @type {any} */ (window).abc2svg : null;
+  if (!lib || typeof lib.Abc !== 'function') {
+    const eng = engrave(pat, { width: bars * barWidth, height: H, key: keyStr, clef, isDrums, dynamics: opts.dynamics !== false });
+    return { svg: eng.svg, width: bars * barWidth, height: H, clef, engine: 'built-in' };
+  }
+
+  // Tile pattern notes across totalSteps
   const tiled = [];
   for (let repOff = 0; repOff < totalSteps; repOff += patLen) {
     for (let i = 0; i < rawNotes.length; i++) {
@@ -986,185 +1057,56 @@ function engraveTimelineStrip(pat, opts = {}) {
       tiled.push({ s: ns, n: nt.n | 0, l: nl, v: nt.v ?? 100, w: nt.w || '' });
     }
   }
-  const byStep = new Map();
-  for (const nt of tiled) {
-    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
-    byStep.get(nt.s).push(nt);
+  tiled.sort((a, b) => a.s - b.s || a.n - b.n);
+
+  const barSvgs = [];
+  let lastDyn = '';
+  let lastDynVel = 92;
+  let lastDynStep = -99;
+  for (let b = 0; b < bars; b++) {
+    const barStart = b * barSteps;
+    const built = buildBarAbc(tiled, {
+      barStart,
+      barSteps,
+      ks,
+      preferFlat,
+      isDrums,
+      showDyn: opts.dynamics !== false,
+      lastDyn, lastDynVel, lastDynStep,
+    });
+    lastDyn = built.lastDyn;
+    lastDynVel = built.lastDynVel;
+    lastDynStep = built.lastDynStep;
+    const core = renderAbcMeasureCore(built.abc, { keyStr, clef, isDrums });
+    if (!core) continue;
+
+    // Build playhead note highlight overlays aligned to anno_stop note boxes
+    const absBarStart = (startBar + b) * barSteps;
+    const rects = [];
+    for (const a of core.annos) {
+      if (a.t !== 'note') continue;
+      const relC = a.s - core.prefixLen;
+      const span = built.noteSpans.find(sp => relC >= sp.c0 - 1 && relC <= sp.c1);
+      if (!span) continue;
+      const rx = ((Number(a.x) || 0) - 2) * core.sc;
+      const ry = (core.staffBotY + (Number(a.y) || -20) - 6) * core.sc;
+      const rw = Math.max(8, ((Number(a.w) || 12) + 4) * core.sc);
+      const rh = Math.max(18, ((Number(a.h) || 26) + 8) * core.sc);
+      rects.push(`<rect class="arr-note-g" data-abs-s0="${absBarStart + span.s0}" data-abs-s1="${absBarStart + span.s1}" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}"/>`);
+    }
+
+    const vbX = (core.cropX + 1.5) * core.sc;
+    const vbW = Math.max(40, (core.staffW - core.cropX - 1.5) * core.sc);
+    barSvgs.push(
+      `<svg xmlns="http://www.w3.org/2000/svg" class="arr-bar-svg f1 tune0" fill="currentColor" stroke-width=".7" viewBox="${vbX.toFixed(1)} ${core.vbY.toFixed(1)} ${vbW.toFixed(1)} ${core.vbH.toFixed(1)}" width="${barWidth}" height="${H}" preserveAspectRatio="none">${core.innerG}${rects.join('')}</svg>`
+    );
   }
-  const onsets = Array.from(byStep.keys()).sort((a, b) => a - b);
-  const stepX = st => ((st + 0.5) / barSteps) * barWidth;
-  const rx = sp * 0.54;
-  const ry = sp * 0.39;
-
-  // Percussion pad -> staff Y offset aligned with DRUM_MAP (0=top line F5, 8=bottom line E4)
-  const drumRowY = pad => topY + drumInfoOf(pad).hs * (sp * 0.5);
-
-  // Build dynamic marks & hairpin spans across tiled onsets
-  const showDyn = opts.dynamics !== false;
-  const onsetVels = onsets.map(s => Math.max(...byStep.get(s).map(c => Number(c.v) || 100)));
-  const dynMarks = new Map();
-  const accentSteps = new Set();
-  const hairpins = [];
-  if (showDyn && onsets.length) {
-    let lastDyn = '';
-    let lastDynVel = onsetVels[0];
-    let lastDynStep = -99;
-    for (let oi = 0; oi < onsets.length; oi++) {
-      const s = onsets[oi];
-      const v = onsetVels[oi];
-      const d = velToDynamic(v);
-      if (!lastDyn) {
-        dynMarks.set(s, d);
-        lastDyn = d; lastDynVel = v; lastDynStep = s;
-      } else if (d !== lastDyn && s - lastDynStep >= 8) {
-        const nxtV = oi + 1 < onsets.length ? onsetVels[oi + 1] : lastDynVel;
-        if (v >= lastDynVel + 22 && nxtV < v - 12) accentSteps.add(s);
-        else { dynMarks.set(s, d); lastDyn = d; lastDynVel = v; lastDynStep = s; }
-      } else if (v >= lastDynVel + 24 || (v >= 118 && lastDynVel < 104)) {
-        accentSteps.add(s);
-      }
-    }
-    // Detect crescendo / decrescendo hairpins over >= 3 consecutive onsets inside a bar
-    let hi = 0;
-    while (hi + 2 < onsets.length) {
-      let hj = hi;
-      const dir = onsetVels[hi + 1] >= onsetVels[hi] ? 1 : -1;
-      while (hj + 1 < onsets.length && Math.floor(onsets[hj + 1] / barSteps) === Math.floor(onsets[hi] / barSteps)) {
-        const dv = onsetVels[hj + 1] - onsetVels[hj];
-        if ((dir > 0 && dv >= 4) || (dir < 0 && dv <= -4)) hj++;
-        else break;
-      }
-      if (hj - hi >= 2 && Math.abs(onsetVels[hj] - onsetVels[hi]) >= 22) {
-        hairpins.push({ s0: onsets[hi], s1: onsets[hj], cresc: dir > 0 });
-        hi = hj + 1;
-      } else hi++;
-    }
-  }
-
-  let lastBar = -1;
-  let barAcc = Object.create(null);
-
-  for (const s of onsets) {
-    const bar = Math.floor(s / barSteps);
-    if (bar !== lastBar) { barAcc = Object.create(null); lastBar = bar; }
-    const chord = byStep.get(s);
-    const x = stepX(s);
-    const dur = Math.max(1, chord[0].l);
-    const absS0 = startBar * barSteps + s;
-    const absS1 = absS0 + dur;
-    const g = [`<g class="arr-note-g" data-abs-s0="${absS0}" data-abs-s1="${absS1}">`];
-    let noteTopY = topY;
-    let hasLyricHere = false;
-
-    if (isDrums) {
-      let minY = Infinity, maxY = -Infinity;
-      for (const nt of chord) {
-        const di = drumInfoOf(nt.n);
-        const y = drumRowY(nt.n);
-        minY = Math.min(minY, y);
-        maxY = Math.max(maxY, y);
-        if (di.hs <= -2) {
-          const ly = topY - sp;
-          g.push(`<line x1="${(x - rx - 2).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(x + rx + 2).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
-        }
-        if (di.head === 'x') {
-          const d = sp * 0.42;
-          g.push(`<line x1="${(x - d).toFixed(1)}" y1="${(y - d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y + d).toFixed(1)}" stroke="${fg}" stroke-width="1.5"/>`);
-          g.push(`<line x1="${(x - d).toFixed(1)}" y1="${(y + d).toFixed(1)}" x2="${(x + d).toFixed(1)}" y2="${(y - d).toFixed(1)}" stroke="${fg}" stroke-width="1.5"/>`);
-          if (di.open) g.push(`<ellipse cx="${x.toFixed(1)}" cy="${(y - sp * 0.85).toFixed(1)}" rx="2.2" ry="2.2" stroke="${fg}" fill="none" stroke-width="1.1"/>`);
-        } else {
-          g.push(`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(-18 ${x.toFixed(1)} ${y.toFixed(1)})" stroke="${fg}" fill="${fg}" stroke-width="1.1"/>`);
-        }
-      }
-      const stemX = x + rx * 0.85;
-      const tipY = Math.min(minY, topY) - sp * 1.4;
-      noteTopY = Math.min(tipY, minY);
-      g.push(`<line x1="${stemX.toFixed(1)}" y1="${maxY.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${tipY.toFixed(1)}" stroke="${fg}" stroke-width="1.1"/>`);
-    } else {
-      const isWhole = dur >= 14;
-      const isHalf = !isWhole && dur >= 7;
-      const isDotted = dur === 3 || dur === 6 || dur === 12;
-      const mapped = chord.map(nt => {
-        const dia = midiToDiatonic(nt.n, preferFlat);
-        return { nt, dia, y: staffStepY(dia.d, clef, topY, sp) };
-      });
-      const midD = clef === 'bass' ? -6 : 6;
-      const avgD = mapped.reduce((a, b) => a + b.dia.d, 0) / mapped.length;
-      const dir = avgD >= midD ? 1 : -1;
-      let minY = Infinity, maxY = -Infinity;
-      const topD = clef === 'bass' ? -2 : 10;
-      const botD = topD - 8;
-
-      for (const m of mapped) {
-        minY = Math.min(minY, m.y);
-        maxY = Math.max(maxY, m.y);
-        if (m.dia.d > topD) {
-          for (let ld = topD + 2; ld <= m.dia.d; ld += 2) {
-            const ly = staffStepY(ld, clef, topY, sp);
-            g.push(`<line x1="${(x - rx - 2).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(x + rx + 2).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
-          }
-        } else if (m.dia.d < botD) {
-          for (let ld = botD - 2; ld >= m.dia.d; ld -= 2) {
-            const ly = staffStepY(ld, clef, topY, sp);
-            g.push(`<line x1="${(x - rx - 2).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${(x + rx + 2).toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${muted}" stroke-width="1"/>`);
-          }
-        }
-        const sk = m.dia.letter + m.dia.oct;
-        const active = barAcc[sk] !== undefined ? barAcc[sk] : ks.map[m.dia.letter];
-        if (m.dia.acc !== active) {
-          const sym = m.dia.acc === 1 ? '♯' : m.dia.acc === -1 ? '♭' : '♮';
-          g.push(`<text x="${(x - rx - 4.5).toFixed(1)}" y="${(m.y + sp * 0.35).toFixed(1)}" fill="${fg}" font-family="serif" font-size="${Math.round(sp * 1.3)}" font-weight="600" text-anchor="middle">${sym}</text>`);
-          barAcc[sk] = m.dia.acc;
-        }
-        g.push(`<ellipse cx="${x.toFixed(1)}" cy="${m.y.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" transform="rotate(-18 ${x.toFixed(1)} ${m.y.toFixed(1)})" stroke="${fg}" fill="${(isWhole || isHalf) ? '#FFFFFF' : fg}" stroke-width="${isWhole ? 1.7 : 1.3}"/>`);
-        if (isDotted) g.push(`<ellipse cx="${(x + rx + 3).toFixed(1)}" cy="${m.y.toFixed(1)}" rx="1.4" ry="1.4" fill="${fg}"/>`);
-      }
-      if (!isWhole) {
-        const stemX = dir < 0 ? x + rx - 0.6 : x - rx + 0.6;
-        const stemStart = dir < 0 ? maxY : minY;
-        const stemTip = dir < 0 ? minY - sp * 2.5 : maxY + sp * 2.5;
-        g.push(`<line x1="${stemX.toFixed(1)}" y1="${stemStart.toFixed(1)}" x2="${stemX.toFixed(1)}" y2="${stemTip.toFixed(1)}" stroke="${fg}" stroke-width="1.2"/>`);
-        if (dur <= 2) {
-          const fy = dir < 0 ? 1 : -1;
-          g.push(`<path d="M ${stemX.toFixed(1)},${stemTip.toFixed(1)} Q ${(stemX + 5).toFixed(1)},${(stemTip + 4 * fy).toFixed(1)} ${(stemX + 3.5).toFixed(1)},${(stemTip + 8.5 * fy).toFixed(1)}" stroke="${fg}" fill="none" stroke-width="1.4"/>`);
-        }
-      }
-      const lyric = chord.find(c => c.w && c.w.trim())?.w?.trim();
-      if (lyric) {
-        hasLyricHere = true;
-        g.push(`<text x="${x.toFixed(1)}" y="${Math.min(H - 11, botY + sp * 1.65).toFixed(1)}" fill="${fg}" font-family="ui-monospace, monospace" font-size="9" font-weight="700" text-anchor="middle">${escapeXml(lyric)}</text>`);
-      }
-      noteTopY = minY;
-    }
-    if (accentSteps.has(s)) {
-      const ay = Math.max(8, noteTopY - 4);
-      g.push(`<path d="M ${(x - 3.5).toFixed(1)},${(ay - 3).toFixed(1)} L ${(x + 3.5).toFixed(1)},${(ay - 1).toFixed(1)} L ${(x - 3.5).toFixed(1)},${(ay + 1).toFixed(1)}" fill="none" stroke="${fg}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`);
-    }
-    const dMark = dynMarks.get(s);
-    if (dMark) {
-      const dy = hasLyricHere ? (H - 2) : Math.min(H - 3, botY + sp * 2.1);
-      g.push(`<text x="${x.toFixed(1)}" y="${dy.toFixed(1)}" fill="${fg}" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="10.5" font-weight="700" text-anchor="middle">${dMark}</text>`);
-    }
-    g.push('</g>');
-    parts.push(g.join(''));
-  }
-
-  for (const hp of hairpins) {
-    const x0 = stepX(hp.s0);
-    const x1 = stepX(hp.s1);
-    const hy = Math.min(H - 5, botY + sp * 2.0);
-    if (hp.cresc) {
-      parts.push(`<path d="M ${x1.toFixed(1)},${(hy - 2.6).toFixed(1)} L ${x0.toFixed(1)},${hy.toFixed(1)} L ${x1.toFixed(1)},${(hy + 2.6).toFixed(1)}" fill="none" stroke="${fg}" stroke-width="1.1"/>`);
-    } else {
-      parts.push(`<path d="M ${x0.toFixed(1)},${(hy - 2.6).toFixed(1)} L ${x1.toFixed(1)},${hy.toFixed(1)} L ${x0.toFixed(1)},${(hy + 2.6).toFixed(1)}" fill="none" stroke="${fg}" stroke-width="1.1"/>`);
-    }
-  }
-
   return {
-    svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${parts.join('')}</svg>`,
-    width: W,
+    svg: barSvgs.join(''),
+    width: bars * barWidth,
     height: H,
     clef,
+    engine: 'abc2svg',
   };
 }
 

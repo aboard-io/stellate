@@ -9,6 +9,10 @@ let room = {
   setup: "racks/west-coast",
   track: 2,
   tempo: 84,
+  steps: true,
+  root: 57,
+  keys: [-2, 0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24],
+  parts: [voicepart(2, "WEST")],
   # Leave out the cables the lesson asks for: the oscillator runs, but nothing strikes the gate.
   start: [uncable("GATE IN"), uncable("GATE CV"), uncable("COMPLEX OSC INDEX"), uncable("COMPLEX OSC TIMBRE")],
   # the big knobs, each with the travel worth having: they read in per cent, and the lesson's checks sit inside them

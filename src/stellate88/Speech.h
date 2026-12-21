@@ -153,6 +153,10 @@ struct Singer {
     bool isDouble = false;
     // VOX-ML: 100 Hz PlayerNet coarticulation state & lightweight Neural-DDSP voice
     pnet::Runner pnetRunner;
+    pnet::Vox4Runner vox4Runner;
+    int vox4Idx = 0;
+    double vox4T = 0;
+    float vox4AmpSm = 0, vox4ApSm = 0.25f, vox4VuvSm = 0;
     pnet::DdspVoice ddsp;
     float pnetMicroSt = 0;
     bool pnetPrimed = false;
@@ -314,6 +318,16 @@ private:
     float tubeLpK = 1;
     float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {}, tRing[4] = {};
     Tube tube;
+    // VOX-ML v4 phrase encoder state (allocated once inside lazily-owned Choir; zero audio-thread heap alloc)
+    static constexpr int MAX_VOX4_PH = 256;
+    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false; };
+    Vox4Phone vox4Ph[MAX_VOX4_PH];
+    int vox4SegToPh[1024] = {};
+    int vox4Count = 0;
+    int vox4Spk = 0;
+    float vox4Proj[MAX_VOX4_PH * pnet::VOX4_PROJ_MAX] = {};
+    float vox4ScratchA[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
+    float vox4ScratchB[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
     Singer sg[maxSingers];
 };
 

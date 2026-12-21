@@ -32,7 +32,7 @@ const drawers = (/** @type {string} */ id, /** @type {string} */ cmd, /** @type 
   }
   return y + rows * 20;
 };
-const slotRow = (/** @type {Song} */ s, /** @type {number} */ x, /** @type {number} */ y) => K.pick('vid.libSlot', x, y, 104, 18, bind('vid.libSlot', {}, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
+const slotRow = (/** @type {Song} */ s, /** @type {number} */ x, /** @type {number} */ y) => K.pick('vid.libSlot', x, y, 104, 18, bind('vid.libSlot', {}, { label: null, opts: SLOTS.map(k => slotName(s, k)), short: (/** @type {number} */ k) => G.fit(slotName(s, SLOTS[k] ?? k), 82, 'small') }));
 
 /** @param {number} x @param {number} y @param {number} w @param {number} h @param {Song} s */
 function clipArt(x, y, w, h, s) {

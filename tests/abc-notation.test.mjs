@@ -134,4 +134,36 @@ test('renderAbc2Svg delegates to window.abc2svg when loaded and falls back clean
   delete ctx.abc2svg;
 });
 
+test('engraveTimelineGutter & engraveTimelineStrip render measure-by-measure abc2svg bars without duplicate id="stdef"', () => {
+  const vendorSrc = fs.readFileSync(path.join(ROOT, 'ui/vendor/abc2svg-1.js'), 'utf8');
+  vm.runInContext(vendorSrc, ctx);
+
+  const gutter = Abc.engraveTimelineGutter({ width: 54, height: 78, clef: 'treble', key: 'G' });
+  assert.ok(gutter.svg.includes('<svg') && !gutter.svg.includes('id="stdef"'));
+
+  const pat = {
+    name: 'Theme',
+    len: 32,
+    notes: [
+      { s: 0, n: 67, l: 4, v: 96 },
+      { s: 4, n: 71, l: 4, v: 96 },
+      { s: 8, n: 74, l: 4, v: 96 },
+      { s: 12, n: 79, l: 4, v: 96 },
+      { s: 16, n: 76, l: 8, v: 102 },
+      { s: 24, n: 74, l: 8, v: 90 },
+    ],
+  };
+  const strip = Abc.engraveTimelineStrip(pat, { bars: 2, barWidth: 112, height: 78, startBar: 0, key: 'G', clef: 'treble' });
+  assert.equal(strip.engine, 'abc2svg');
+  assert.equal((strip.svg.match(/class="arr-bar-svg/g) || []).length, 2, 'should emit 1 SVG per bar');
+  assert.ok(!strip.svg.includes('id="stdef"'), 'inlined staff lines must avoid duplicate id="stdef"');
+  assert.ok(strip.svg.includes('data-abs-s0="0"') && strip.svg.includes('data-abs-s0="16"'), 'should tag playhead note rects with absolute step offsets');
+
+  const drumStrip = Abc.engraveTimelineStrip({ len: 16, notes: [{ s: 0, n: 0, l: 2 }, { s: 4, n: 1, l: 2 }, { s: 8, n: 3, l: 2 }] }, { bars: 1, barWidth: 112, height: 78, isDrums: true });
+  assert.equal(drumStrip.engine, 'abc2svg');
+  assert.equal((drumStrip.svg.match(/class="arr-bar-svg/g) || []).length, 1);
+
+  delete ctx.abc2svg;
+});
+
 console.log(`${passed} passed`);

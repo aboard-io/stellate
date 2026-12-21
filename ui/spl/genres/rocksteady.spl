@@ -14,7 +14,7 @@ verse("I VI IV V")
 chorus("I VI IV V")
 bridge(cycle("UP45"))
 
-drums({K: "x...............", S: "........x.......", H: eighths(), R: backbeat()})
+drums({K: "........x.......", S: "........x.......", H: eighths(), R: backbeat()})
 themes(themes_ska())
 
 drummer("DRUM:DRUM KIT", "STD", 12, 0)

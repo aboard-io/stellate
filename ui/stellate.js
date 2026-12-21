@@ -1336,10 +1336,16 @@ function composer(K, form, H, seed) {
       const notes = /** @type {BandNote[]} */ ([]);
       for (let half = 0; half < 1 + (hm.split ? 1 : 0); ++half) {
         const pp = half ? hm.pc2 : hm.pc, nn = /** @type {number[]} */ ([]);
-        for (let i = 0; i < 3; ++i) {
-          const cur = pad[i] || 55 + 4 * i; let best = cur, bd = 99;
-          for (let k = cur - 6; k <= cur + 6; ++k) { const d = Math.abs(k - cur); if (!nn.some(q => mod(k - q, 12) === 0) && inChord(k, pp) && d < bd) { bd = d; best = k; } }
-          nn.push(best); pad[i] = best;
+        if (m === 2 && DRIVEN(gx.amp)) {               // a driven amp rings a power chord, never a muddy triad
+          let rt = pad[0] || 55; while (rt > 40 && pcOf(rt) !== pp[0]) rt--; while (rt < 40) rt += 12;
+          while (rt > 56) rt -= 12;
+          nn.push(rt, rt + 7); pad[0] = rt; pad[1] = rt + 7; pad[2] = rt + 12;
+        } else {
+          for (let i = 0; i < 3; ++i) {
+            const cur = pad[i] || 55 + 4 * i; let best = cur, bd = 99;
+            for (let k = cur - 6; k <= cur + 6; ++k) { const d = Math.abs(k - cur); if (!nn.some(q => mod(k - q, 12) === 0) && inChord(k, pp) && d < bd) { bd = d; best = k; } }
+            nn.push(best); pad[i] = best;
+          }
         }
         nn.forEach(n => notes.push({ s: half * BN / 2, n, l: hm.split ? BN / 2 : BN, v: clamp(60 + idiv(s.level, 3), 1, 126) }));
       }

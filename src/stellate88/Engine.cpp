@@ -782,7 +782,17 @@ void Engine::stutter(bool on, int len, float mix) {
 }
 
 void Engine::allOff() {
-    for (auto& rt : trk) { rt.board.silence(); rt.piano.silence(); rt.stringBody={}; rt.performer={}; }
+    for (auto& rt : trk) {
+        rt.board.silence();
+        rt.piano.reset();
+        rt.stringBody = {};
+        rt.performer = {};
+        rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
+        std::fill_n(rt.sostCaught, 128, false);
+        std::fill_n(rt.sustained, 128, false);
+        std::fill_n(rt.keyRel, 128, uint8_t(0));
+    }
+    master.reset();
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;

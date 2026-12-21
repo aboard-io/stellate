@@ -1,0 +1,61 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _render_drum_sound_bay(tr, ti, col, ctx)
+  if tr.mode == 3
+    let pad_i = (type(ctx.track_sound_pads) == "list" and ti < len(ctx.track_sound_pads)) ? clamp(ctx.track_sound_pads[ti] ?? 0, 0, 7) : 0
+    let kit_arr = type(tr.kit) == "list" ? tr.kit : []
+    let cur_p = (pad_i < len(kit_arr) and kit_arr[pad_i] != none) ? kit_arr[pad_i] : {}
+    let op0 = (type(cur_p.ops) == "list" and len(cur_p.ops) > 0) ? cur_p.ops[0] : {}
+    let pad_btns = []
+    for pi in range(8)
+      let kp = (pi < len(kit_arr) and kit_arr[pi] != none) ? kit_arr[pi] : none
+      let pnm = (kp != none and kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(pi)
+      push(pad_btns, p_btn("", pnm, pi == pad_i, "amber", "Select & audition " + pnm, {do: "snd_select_pad", track: ti, pad: pi}))
+    end
+    let tune_v = round(op0.coarse ?? 0)
+    let dec_v = round((cur_p.env != none and cur_p.env.d != none) ? cur_p.env.d : 220)
+    let cut_v = round(cur_p.cut ?? cur_p.cutoff ?? 110)
+    let res_v = round(cur_p.res ?? 15)
+    let drv_v = round(cur_p.drive ?? 0)
+    let lvl_v = round(cur_p.level ?? 100)
+    let d_menv = (type(cur_p.menv) == "map") ? cur_p.menv : {}
+    let d_fenv_mseg = (type(d_menv.pts) == "list" and len(d_menv.pts) >= 2)
+    let d_fa = round(d_menv.a ?? 5)
+    let d_fd = round(d_menv.d ?? 300)
+    let d_fs = round(d_menv.s ?? 0)
+    let d_fr = round(d_menv.r ?? 300)
+    let d_famt = round(cur_p.fenv ?? 0)
+    let d_famt_lbl = d_famt > 0 ? ("+" + str(d_famt)) : str(d_famt)
+    let d_key = round(cur_p.keytrack ?? 30)
+    let d_fenv_svg = d_fenv_mseg ? _raw_mseg_svg(ti, pad_i, d_menv, "#F07C00", cur_p, 4) : _raw_adsr_svg(ti, pad_i, {a: d_fa, d: d_fd, s: d_fs, r: d_fr}, "#F07C00", cur_p, 4)
+    let d_fenv_bay = p_el("div", "raw-env-bay raw-fenv-bay", [
+      p_el("div", "raw-cluster", [
+        p_txt("span", "raw-env-tag flt", "FLT"),
+        p_btn("", "ADSR", not d_fenv_mseg, "amber", "Pad filter ADSR envelope", {do: "snd_env_toggle_mseg", track: ti, pad: pad_i, env: 4, mode: "adsr"}),
+        p_btn("", "MSEG", d_fenv_mseg, "amber", "Switch pad filter envelope to MSEG", {do: "snd_env_toggle_mseg", track: ti, pad: pad_i, env: 4, mode: "mseg"})
+      ]),
+      d_fenv_svg,
+      p_el("div", "raw-pair", [
+        p_slider("AMT", -127, 127, 1, d_famt, d_famt_lbl, {do: "se_patch_field", track: ti, pad: pad_i, path: ["fenv"], label: "FLT ENV AMT", num: true, quiet: true}, {col: "#F07C00", def: 0, cls: "fenv-amt-isl"}),
+        p_slider("KEY", 0, 100, 1, d_key, str(d_key) + "%", {do: "se_patch_field", track: ti, pad: pad_i, path: ["keytrack"], label: "KEYTRACK", num: true, quiet: true}, {col: "#0099CC", def: 30})
+      ])
+    ])
+    return p_el_s("div", "raw-inline-body raw-inline-sound", {"border-top": "3px solid " + col}, [
+      p_el("div", "raw-inline-cell", [
+        p_menu("drums", _raw_preset_lbl(tr), "track_inst", {track: ti}, false, "amber", "Pick Drum Kit"),
+        p_btn("play", "HIT PAD", false, "green", "Audition selected pad", {do: "preview_note", track: ti, pitch: pad_i, ms: 260})
+      ]),
+      p_el("div", "raw-drum-pads", pad_btns),
+      p_el("div", "raw-inline-sliders drum-6", [
+        p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_patch_field", track: ti, pad: pad_i, path: ["ops", 0, "coarse"], label: "TUNE", num: true, quiet: true}, {col: col, def: 0}),
+        p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_patch_field", track: ti, pad: pad_i, path: ["env", "d"], label: "DECAY", num: true, quiet: true}, {col: col, fmt: "time", def: 220}),
+        p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pad_i, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 110, mod: {track: ti, pad: pad_i, dst: "CUTOFF"}}),
+        p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pad_i, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 15, mod: {track: ti, pad: pad_i, dst: "RESONANCE"}}),
+        p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pad_i, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0, mod: {track: ti, pad: pad_i, dst: "DRIVE"}}),
+        p_slider("LVL", 0, 100, 1, lvl_v, str(lvl_v) + "%", {do: "se_patch_field", track: ti, pad: pad_i, path: ["level"], label: "PAD LEVEL", num: true, quiet: true}, {col: "#00A859", def: 100})
+      ]),
+      d_fenv_bay
+    ])
+  end
+end

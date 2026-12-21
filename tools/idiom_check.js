@@ -60,8 +60,10 @@ const RULES = [
   ['flamenco', (st, n) => /FLAMENCO|RUMBA FLAMENCA|SEVILLANAS|BULERIA/.test(n), [
     ['Phrygian', f => ['PHRYGIAN', 'HIJAZ', 'HARMONIC MIN'].includes(f.s.scale)], ['the I major (the major third)', f => f.chords.some(c => c.deg === 'I' && ['MAJ', '7', 'MAJ7'].includes(c.q))],
     ['the Andalusian cadence (iv bIII bII I)', f => f.seq.some((c, i) => /^iv$/i.test(c.deg) && f.seq[i + 1] && /^III$/i.test(f.seq[i + 1].deg))]]],
-  ['reggae', (st, n) => st === 'reggae' && /REGGAE|ROOTS|ROCKSTEADY|LOVERS|SKA|ONE DROP/.test(n) && !/REGGAETON/.test(n), [
+  ['reggae', (st, n) => st === 'reggae' && /REGGAE|ROOTS|ROCKSTEADY|LOVERS|ONE DROP/.test(n) && !/REGGAETON/.test(n), [
     ['the offbeat skank', f => f.keysOff >= 0.55], ['the one drop', f => f.drumWords.has('ONEDROP') || f.groove.some(b => b.some(x => x.s === f.BN / 2 && x.n === 0) && !b.some(x => x.s === 0 && x.n === 0))]]],
+  ['ska', (st, n) => st === 'reggae' && /\bSKA\b/.test(n), [
+    ['the offbeat skank', f => f.keysOff >= 0.55]]],
   ['metal', (st, n) => st === 'metal' || st === 'extreme-metal', [
     ['power chords (no thirds)', f => !f.driven || f.power >= 0.95], ['a minor or Phrygian mode (glam: major)', f => MINORISH.includes(f.s.scale) || (/GLAM/.test(f.g.name) && ['MIXOLYDIAN', 'MAJOR'].includes(f.s.scale))]]],
   ['gospel', (st, n) => st === 'gospel', [['sevenths', f => f.sevenths >= 0.5], ['a passing diminished', f => f.chords.some(c => /DIM|M7B5/.test(c.q))]]],

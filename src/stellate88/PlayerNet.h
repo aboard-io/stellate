@@ -31,9 +31,19 @@
 namespace s88 {
 namespace pnet {
 
-constexpr int MAX_IN = 48;
-constexpr int MAX_HID = 64;
-constexpr int MAX_OUT = 32;
+constexpr int MAX_IN = 96;
+constexpr int MAX_HID = 256;
+constexpr int MAX_OUT = 64;
+constexpr int MAX_LAYERS = 2;
+
+constexpr int VOX4_MAX_PH = 512;
+constexpr int VOX4_PDIM_MAX = 32;
+constexpr int VOX4_ENC_MAX = 192;
+constexpr int VOX4_PROJ_MAX = 80;
+constexpr int VOX4_CONV_LAYERS = 4;
+constexpr int VOX4_H_MAX = 36;
+constexpr int VOX4_N_MAX = 12;
+constexpr int VOX4_MAX_SPK = 8;
 
 enum Role : uint16_t {
     ROLE_VOX = 0,
@@ -64,11 +74,14 @@ struct FastLut {
     static constexpr int HANN_N = 256;
     static constexpr double TWO_PI = 6.28318530717958647692;
     static constexpr double INV_TWO_PI = 0.15915494309189533577;
+    static constexpr int H_LUT_N = 72;
     float sinTab[SIN_N + 1];
     float hannTab[HANN_N + 1];
     float dctCos[13][16];
-    float cepSin[48][13];
-    float dispLog[48];
+    float cepSin[H_LUT_N][13];
+    float dispLog[H_LUT_N];
+    float glotCos[H_LUT_N];
+    float glotSin[H_LUT_N];
 
     FastLut() {
         for (int i = 0; i <= SIN_N; ++i)
@@ -79,11 +92,15 @@ struct FastLut {
             for (int m = 0; m < 16; ++m)
                 dctCos[n][m] = float(s88m::cos(3.14159265358979323846 * double(m * n) / 16.0));
         }
-        for (int k = 0; k < 48; ++k) {
-            const double u = double(k) / 48.0;
+        for (int k = 0; k < H_LUT_N; ++k) {
+            const double u = double(k) / double(H_LUT_N);
             for (int n = 0; n <= 12; ++n)
                 cepSin[k][n] = float(s88m::sin(3.14159265358979323846 * u * double(n)));
             dispLog[k] = float(k) * float(s88m::log(1.0 + 0.45 * double(k)));
+            // Fixed smooth LF-glottal phase dispersion: low crest factor, zero frame-to-frame phase jumps
+            const double phi = -0.38 * s88m::log(1.0 + double(k)) - 0.14 * double(k) / (1.0 + 0.08 * double(k));
+            glotCos[k] = float(s88m::cos(phi));
+            glotSin[k] = float(s88m::sin(phi));
         }
     }
 
@@ -135,13 +152,15 @@ struct QMat {
 struct Model {
     uint16_t version = 1;
     uint16_t role = ROLE_VOX;
+    uint16_t flags = 0; // bit 0: linear clamped readout (skip sigmoid)
+    int numLayers = 1;
     int inDim = 0, hidDim = 0, outDim = 0;
     int rateHz = 100;
     bool loaded = false;
 
-    // GRU gates: 0=update(z), 1=reset(r), 2=candidate(n)
-    QMat wih[3], whh[3];
-    std::vector<float> bh[3];
+    // GRU layers (1 or 2): gates 0=update(z), 1=reset(r), 2=candidate(n)
+    QMat wih[MAX_LAYERS][3], whh[MAX_LAYERS][3];
+    std::vector<float> bh[MAX_LAYERS][3];
 
     // Linear readout
     QMat wout;
@@ -182,20 +201,32 @@ struct Model {
     bool loadBinary(const uint8_t* data, size_t size) {
         loaded = false;
         if (!data || size < 20) return false;
-        if (std::memcmp(data, "S88PNET1", 8) != 0) return false;
+        const bool isV1 = (std::memcmp(data, "S88PNET1", 8) == 0);
+        const bool isV2 = (std::memcmp(data, "S88PNET2", 8) == 0);
+        if (!isV1 && !isV2) return false;
         const uint8_t* p = data + 8;
         const uint8_t* end = data + size;
-        uint16_t inD = 0, hidD = 0, outD = 0, rHz = 100;
+        uint16_t inD = 0, hidD = 0, outD = 0, rHz = 100, nLay = 1, fl = 0;
         if (!readU16(p, end, version) || !readU16(p, end, role) ||
             !readU16(p, end, inD) || !readU16(p, end, hidD) ||
             !readU16(p, end, outD) || !readU16(p, end, rHz)) return false;
-        if (version != 1 || inD < 1 || inD > MAX_IN || hidD < 1 || hidD > MAX_HID || outD < 1 || outD > MAX_OUT) return false;
-        inDim = int(inD); hidDim = int(hidD); outDim = int(outD); rateHz = std::max(10, int(rHz));
+        if (isV2) {
+            if (!readU16(p, end, nLay) || !readU16(p, end, fl)) return false;
+            if (version != 2 || nLay < 1 || nLay > MAX_LAYERS) return false;
+        } else {
+            if (version != 1) return false;
+        }
+        if (inD < 1 || inD > MAX_IN || hidD < 1 || hidD > MAX_HID || outD < 1 || outD > MAX_OUT) return false;
+        inDim = int(inD); hidDim = int(hidD); outDim = int(outD);
+        rateHz = std::max(10, int(rHz)); numLayers = int(nLay); flags = fl;
 
-        for (int g = 0; g < 3; ++g) {
-            if (!readQMat(p, end, hidDim, inDim, wih[g])) return false;
-            if (!readQMat(p, end, hidDim, hidDim, whh[g])) return false;
-            if (!readFVec(p, end, hidDim, bh[g])) return false;
+        for (int l = 0; l < numLayers; ++l) {
+            const int lIn = (l == 0) ? inDim : hidDim;
+            for (int g = 0; g < 3; ++g) {
+                if (!readQMat(p, end, hidDim, lIn, wih[l][g])) return false;
+                if (!readQMat(p, end, hidDim, hidDim, whh[l][g])) return false;
+                if (!readFVec(p, end, hidDim, bh[l][g])) return false;
+            }
         }
         if (!readQMat(p, end, outDim, hidDim, wout)) return false;
         if (!readFVec(p, end, outDim, bout)) return false;
@@ -208,52 +239,277 @@ struct Model {
 
 // Zero-allocation per-voice 100 Hz recurrent state runner
 struct Runner {
-    float h[MAX_HID] = {};
+    float h[MAX_LAYERS][MAX_HID] = {};
     float y[MAX_OUT] = {};
 
     void reset() {
-        std::fill(h, h + MAX_HID, 0.f);
+        for (int l = 0; l < MAX_LAYERS; ++l) std::fill(h[l], h[l] + MAX_HID, 0.f);
         std::fill(y, y + MAX_OUT, 0.f);
+    }
+
+    inline void stepLayer(const Model& m, int l, const float* xIn) {
+        const int H = m.hidDim;
+        float* hl = h[l];
+        float z[MAX_HID], r[MAX_HID], n[MAX_HID], rh[MAX_HID];
+        for (int i = 0; i < H; ++i) { z[i] = m.bh[l][0][size_t(i)]; r[i] = m.bh[l][1][size_t(i)]; }
+        m.wih[l][0].matvecAdd(xIn, z);
+        m.whh[l][0].matvecAdd(hl, z);
+        m.wih[l][1].matvecAdd(xIn, r);
+        m.whh[l][1].matvecAdd(hl, r);
+        for (int i = 0; i < H; ++i) {
+            z[i] = fastSigmoid(z[i]);
+            r[i] = fastSigmoid(r[i]);
+            rh[i] = r[i] * hl[i];
+            n[i] = m.bh[l][2][size_t(i)];
+        }
+        m.wih[l][2].matvecAdd(xIn, n);
+        m.whh[l][2].matvecAdd(rh, n);
+        for (int i = 0; i < H; ++i) {
+            const float cand = fastTanh(n[i]);
+            hl[i] = (1.f - z[i]) * cand + z[i] * hl[i];
+        }
     }
 
     void step(const Model& m, const float* x) {
         if (!m.loaded) return;
-        const int H = m.hidDim, O = m.outDim;
+        const int O = m.outDim;
+        stepLayer(m, 0, x);
+        const float* lastH = h[0];
+        if (m.numLayers >= 2) {
+            stepLayer(m, 1, h[0]);
+            lastH = h[1];
+        }
+        for (int i = 0; i < O; ++i) y[i] = m.bout[size_t(i)];
+        m.wout.matvecAdd(lastH, y);
+        if (m.flags & 1) {
+            for (int i = 0; i < O; ++i) y[i] = std::max(m.outMin[size_t(i)], std::min(m.outMax[size_t(i)], y[i]));
+        } else {
+            for (int i = 0; i < O; ++i) {
+                const float u = fastSigmoid(y[i]);
+                y[i] = m.outMin[size_t(i)] + u * (m.outMax[size_t(i)] - m.outMin[size_t(i)]);
+            }
+        }
+    }
+
+    // Linear readout clamped to [outMin, outMax] — matches real-speech VOX-ML training exactly.
+    void stepLinear(const Model& m, const float* x) {
+        if (!m.loaded) return;
+        const int O = m.outDim;
+        stepLayer(m, 0, x);
+        const float* lastH = h[0];
+        if (m.numLayers >= 2) {
+            stepLayer(m, 1, h[0]);
+            lastH = h[1];
+        }
+        for (int i = 0; i < O; ++i) y[i] = m.bout[size_t(i)];
+        m.wout.matvecAdd(lastH, y);
+        for (int i = 0; i < O; ++i) {
+            y[i] = std::max(m.outMin[size_t(i)], std::min(m.outMax[size_t(i)], y[i]));
+        }
+    }
+};
+
+// =========================================================================
+// S88VOX4: Studio Native Voice (multi-speaker dilated-Conv1D phrase encoder
+//          + learned phoneme duration head + 2-layer GRU frame decoder)
+// Binary format ("S88VOX4\0", little-endian):
+//   [0..7]  char[8]    magic = "S88VOX4\0"
+//   [8..39] uint16[16] version(4), role(0), pDim, encDim, projDim, nConv, kSize,
+//                      decIn, decHid, decLayers, outDim, nHBands, nNBands, nSpk, rateHz, flags
+//   Metadata float32:  hHz[nHBands], nHz[nNBands], spkF0[nSpk]
+//   Phrase Encoder:    For l = 0..nConv-1:
+//                        inC = (l == 0 ? pDim : encDim)
+//                        QMat convW[l] shape [encDim, kSize * inC] (stored [outC, k, inC]!)
+//                        float32 convB[l][encDim]
+//                      QMat projW [projDim, encDim], float32 projB[projDim]
+//                      QMat durW  [1, encDim],       float32 durB[1]
+//   Frame Decoder:     For l = 0..decLayers-1 (exact rh = r * h GRU equation):
+//                        wih[l][0..2], whh[l][0..2], bh[l][0..2]
+//                      QMat wout [outDim, decHid], float32 bout[outDim]
+//                      float32 outMin[outDim], float32 outMax[outDim]
+// =========================================================================
+struct Vox4Runner {
+    float h[MAX_LAYERS][MAX_HID] = {};
+    float y[MAX_OUT] = {};
+    void reset() {
+        for (int l = 0; l < MAX_LAYERS; ++l) std::fill(h[l], h[l] + MAX_HID, 0.f);
+        std::fill(y, y + MAX_OUT, 0.f);
+    }
+};
+
+struct Vox4Model {
+    uint16_t version = 4, role = ROLE_VOX, flags = 1;
+    int pDim = 0, encDim = 0, projDim = 0, nConv = 0, kSize = 0;
+    int decIn = 0, decHid = 0, decLayers = 0, outDim = 0;
+    int nHBands = 0, nNBands = 0, nSpk = 0, rateHz = 100;
+    bool loaded = false;
+
+    float hHz[VOX4_H_MAX] = {};
+    float nHz[VOX4_N_MAX] = {};
+    float spkF0[VOX4_MAX_SPK] = { 124.f };
+
+    QMat convW[VOX4_CONV_LAYERS];
+    std::vector<float> convB[VOX4_CONV_LAYERS];
+    QMat projW, durW;
+    std::vector<float> projB, durB;
+
+    QMat wih[MAX_LAYERS][3], whh[MAX_LAYERS][3];
+    std::vector<float> bh[MAX_LAYERS][3];
+    QMat wout;
+    std::vector<float> bout, outMin, outMax;
+
+    bool loadBinary(const uint8_t* data, size_t size) {
+        loaded = false;
+        if (!data || size < 40 || std::memcmp(data, "S88VOX4", 7) != 0) return false;
+        const uint8_t* p = data + 8;
+        const uint8_t* end = data + size;
+        uint16_t hdr[16] = {};
+        for (int i = 0; i < 16; ++i) if (!Model::readU16(p, end, hdr[i])) return false;
+        version = hdr[0]; role = hdr[1];
+        pDim = hdr[2]; encDim = hdr[3]; projDim = hdr[4]; nConv = hdr[5]; kSize = hdr[6];
+        decIn = hdr[7]; decHid = hdr[8]; decLayers = hdr[9]; outDim = hdr[10];
+        nHBands = hdr[11]; nNBands = hdr[12]; nSpk = hdr[13]; rateHz = std::max(10, int(hdr[14])); flags = hdr[15];
+        if (version != 4 || pDim < 1 || pDim > VOX4_PDIM_MAX || encDim < 1 || encDim > VOX4_ENC_MAX ||
+            projDim < 1 || projDim > VOX4_PROJ_MAX || nConv < 1 || nConv > VOX4_CONV_LAYERS ||
+            kSize < 1 || kSize > 9 || (kSize & 1) == 0 ||
+            decIn < projDim || decIn > MAX_IN || decHid < 1 || decHid > MAX_HID ||
+            decLayers < 1 || decLayers > MAX_LAYERS || outDim < 1 || outDim > MAX_OUT ||
+            nHBands < 2 || nHBands > VOX4_H_MAX || nNBands < 2 || nNBands > VOX4_N_MAX ||
+            nSpk < 1 || nSpk > VOX4_MAX_SPK) return false;
+
+        if (!Model::readBytes(p, end, hHz, size_t(nHBands) * 4)) return false;
+        if (!Model::readBytes(p, end, nHz, size_t(nNBands) * 4)) return false;
+        if (!Model::readBytes(p, end, spkF0, size_t(nSpk) * 4)) return false;
+
+        for (int l = 0; l < nConv; ++l) {
+            const int inC = (l == 0) ? pDim : encDim;
+            if (!Model::readQMat(p, end, encDim, kSize * inC, convW[l])) return false;
+            if (!Model::readFVec(p, end, encDim, convB[l])) return false;
+        }
+        if (!Model::readQMat(p, end, projDim, encDim, projW)) return false;
+        if (!Model::readFVec(p, end, projDim, projB)) return false;
+        if (!Model::readQMat(p, end, 1, encDim, durW)) return false;
+        if (!Model::readFVec(p, end, 1, durB)) return false;
+
+        for (int l = 0; l < decLayers; ++l) {
+            const int lIn = (l == 0) ? decIn : decHid;
+            for (int g = 0; g < 3; ++g) {
+                if (!Model::readQMat(p, end, decHid, lIn, wih[l][g])) return false;
+                if (!Model::readQMat(p, end, decHid, decHid, whh[l][g])) return false;
+                if (!Model::readFVec(p, end, decHid, bh[l][g])) return false;
+            }
+        }
+        if (!Model::readQMat(p, end, outDim, decHid, wout)) return false;
+        if (!Model::readFVec(p, end, outDim, bout)) return false;
+        if (!Model::readFVec(p, end, outDim, outMin)) return false;
+        if (!Model::readFVec(p, end, outDim, outMax)) return false;
+        loaded = true;
+        return true;
+    }
+
+    // Zero-allocation non-causal dilated Conv1D phrase encoder (caller supplies two ping-pong scratch
+    // buffers of size >= nPhones * encDim floats). Produces projOut[nPhones * projDim] and durMsOut[nPhones].
+    void encodePhrase(const float* pFeat, int nPhones, float* bufA, float* bufB, float* projOut, float* durMsOut) const {
+        if (!loaded || nPhones <= 0 || !bufA || !bufB || !projOut || !durMsOut) return;
+        const int E = encDim, K = kSize, halfK = K / 2;
+        const float* curIn = pFeat;
+        float* curOut = bufA;
+
+        for (int l = 0; l < nConv; ++l) {
+            const int inC = (l == 0) ? pDim : E;
+            const int dil = 1 << l;
+            const QMat& W = convW[l];
+            const float sc = W.scale;
+            const int8_t* wq = W.q.data();
+            const float* b = convB[l].data();
+            const int rowStride = K * inC;
+
+            for (int t = 0; t < nPhones; ++t) {
+                float* dst = curOut + size_t(t) * size_t(E);
+                const int8_t* wr = wq;
+                for (int o = 0; o < E; ++o) {
+                    float acc = 0.f;
+                    for (int ki = 0; ki < K; ++ki) {
+                        const int ti = t + (ki - halfK) * dil;
+                        if (ti < 0 || ti >= nPhones) continue;
+                        const float* xrow = curIn + size_t(ti) * size_t(inC);
+                        const int8_t* wk = wr + size_t(ki) * size_t(inC);
+                        for (int c = 0; c < inC; ++c) acc += float(wk[c]) * xrow[c];
+                    }
+                    const float v = fastTanh(acc * sc + b[o]);
+                    dst[o] = (l >= 1) ? (v + curIn[size_t(t) * size_t(E) + size_t(o)]) : v;
+                    wr += rowStride;
+                }
+            }
+            curIn = curOut;
+            curOut = (curOut == bufA) ? bufB : bufA;
+        }
+
+        // Per-phoneme projection (tanh) + learned duration head (exp(logDur) clamped 18..420 ms)
+        for (int t = 0; t < nPhones; ++t) {
+            const float* enc = curIn + size_t(t) * size_t(E);
+            float* pr = projOut + size_t(t) * size_t(projDim);
+            for (int i = 0; i < projDim; ++i) pr[i] = projB[size_t(i)];
+            projW.matvecAdd(enc, pr);
+            for (int i = 0; i < projDim; ++i) pr[i] = fastTanh(pr[i]);
+
+            float ld = durB[0];
+            durW.matvecAdd(enc, &ld);
+            const float dms = float(s88m::exp(double(std::max(2.8f, std::min(6.1f, ld)))));
+            durMsOut[t] = std::max(18.f, std::min(420.f, dms));
+        }
+    }
+
+    inline void stepLayer(Vox4Runner& rn, int l, const float* xIn) const {
+        const int H = decHid;
+        float* hl = rn.h[l];
         float z[MAX_HID], r[MAX_HID], n[MAX_HID], rh[MAX_HID];
-
-        for (int i = 0; i < H; ++i) { z[i] = m.bh[0][size_t(i)]; r[i] = m.bh[1][size_t(i)]; }
-        m.wih[0].matvecAdd(x, z);
-        m.whh[0].matvecAdd(h, z);
-        m.wih[1].matvecAdd(x, r);
-        m.whh[1].matvecAdd(h, r);
-
+        for (int i = 0; i < H; ++i) { z[i] = bh[l][0][size_t(i)]; r[i] = bh[l][1][size_t(i)]; }
+        wih[l][0].matvecAdd(xIn, z);
+        whh[l][0].matvecAdd(hl, z);
+        wih[l][1].matvecAdd(xIn, r);
+        whh[l][1].matvecAdd(hl, r);
         for (int i = 0; i < H; ++i) {
             z[i] = fastSigmoid(z[i]);
             r[i] = fastSigmoid(r[i]);
-            rh[i] = r[i] * h[i];
-            n[i] = m.bh[2][size_t(i)];
+            rh[i] = r[i] * hl[i];
+            n[i] = bh[l][2][size_t(i)];
         }
-        m.wih[2].matvecAdd(x, n);
-        m.whh[2].matvecAdd(rh, n);
+        wih[l][2].matvecAdd(xIn, n);
+        whh[l][2].matvecAdd(rh, n);
         for (int i = 0; i < H; ++i) {
             const float cand = fastTanh(n[i]);
-            h[i] = (1.f - z[i]) * cand + z[i] * h[i];
+            hl[i] = (1.f - z[i]) * cand + z[i] * hl[i];
         }
+    }
 
-        for (int i = 0; i < O; ++i) y[i] = m.bout[size_t(i)];
-        m.wout.matvecAdd(h, y);
-        for (int i = 0; i < O; ++i) {
-            const float u = fastSigmoid(y[i]);
-            y[i] = m.outMin[size_t(i)] + u * (m.outMax[size_t(i)] - m.outMin[size_t(i)]);
+    void stepFrame(Vox4Runner& rn, const float* x) const {
+        if (!loaded) return;
+        stepLayer(rn, 0, x);
+        const float* lastH = rn.h[0];
+        if (decLayers >= 2) {
+            stepLayer(rn, 1, rn.h[0]);
+            lastH = rn.h[1];
         }
+        for (int i = 0; i < outDim; ++i) rn.y[i] = bout[size_t(i)];
+        wout.matvecAdd(lastH, rn.y);
+        for (int i = 0; i < outDim; ++i)
+            rn.y[i] = std::max(outMin[size_t(i)], std::min(outMax[size_t(i)], rn.y[i]));
     }
 };
 
 // Shared card registry (loaded once off-audio-thread, read-only from voices)
 struct Registry {
     std::array<Model, ROLE_COUNT> models;
+    Vox4Model vox4;
 
     bool loadCard(const uint8_t* data, size_t size) {
+        if (size >= 40 && std::memcmp(data, "S88VOX4", 7) == 0) {
+            Vox4Model v;
+            if (!v.loadBinary(data, size)) return false;
+            vox4 = std::move(v);
+            return true;
+        }
         Model m;
         if (!m.loadBinary(data, size)) return false;
         if (m.role >= ROLE_COUNT) return false;
@@ -306,6 +562,14 @@ struct DdspParams {
 
     // Neural-DDSP v2 real-audio spectral fields
     bool useBands = false;     // true: use 16 Bark harmonic dB bands + 8 Bark noise dB bands
+    bool purePhase = false;    // true: continuous zero-phase additive harmonics (no 10 ms cepstrum phase jumps)
+    bool glottalPhase = false; // true: fixed LF-glottal phase table + organic HF aperiodicity crossover
+    const float* hiHBandDb = nullptr; // optional high-res ERB harmonic envelope (28 or 36 bands)
+    const float* hiHHz = nullptr;
+    int hiHBands = 0;
+    const float* hiNBandDb = nullptr; // optional calibrated 12-band 2-stage noise envelope
+    const float* hiNHz = nullptr;
+    int hiNBands = 0;
     float hBandDb[DDSP_H_BANDS] = {
         -6.f, -4.f, -2.f, 0.f, -2.f, -5.f, -8.f, -11.f,
         -14.f, -18.f, -22.f, -26.f, -31.f, -36.f, -42.f, -48.f
@@ -351,7 +615,7 @@ struct DdspParams {
 };
 
 struct DdspVoice {
-    static constexpr int MAX_HARMS = 48;
+    static constexpr int MAX_HARMS = 72;
     static constexpr int UNI_HARMS = 22;
     static constexpr int NUM_MODES = 8;
     static constexpr int BODY_MASK = 1023; // 1024-sample power-of-2 ring buffer (~21ms @ 48kHz)
@@ -426,6 +690,40 @@ struct DdspVoice {
     float nAmpTgt[DDSP_N_BANDS] = {};
     float noiseGateLp = 0.f;
 
+    // Calibrated 12-band 2-stage independent-PRNG noise filterbank (for S88VOX4 studio speech!)
+    // Exact Sung.h design: steep 4-pole skirt avoids inter-band leak, independent PRNG avoids comb buzz,
+    // and bandwidth power calibration keeps total RMS locked to dp.noiseAmp.
+    bool usingHiN = false;
+    int hiNCount = 0;
+    float hiNHzCur[VOX4_N_MAX] = {};
+    float hiNG[VOX4_N_MAX] = {}, hiNB[VOX4_N_MAX] = {}, hiNC[VOX4_N_MAX] = {}, hiNCal[VOX4_N_MAX] = {};
+    float hiNX1[VOX4_N_MAX] = {}, hiNX2[VOX4_N_MAX] = {}, hiNY1[VOX4_N_MAX] = {}, hiNY2[VOX4_N_MAX] = {};
+    float hiNU1[VOX4_N_MAX] = {}, hiNU2[VOX4_N_MAX] = {}, hiNZ1[VOX4_N_MAX] = {}, hiNZ2[VOX4_N_MAX] = {};
+    float hiNAmp[VOX4_N_MAX] = {}, hiNAmpTgt[VOX4_N_MAX] = {};
+    uint32_t hiNRng[VOX4_N_MAX] = {};
+
+    void setupHiNoise(const float* freqs, int nB) {
+        if (nB <= 0 || nB > VOX4_N_MAX || !freqs) return;
+        bool same = (nB == hiNCount);
+        for (int b = 0; same && b < nB; ++b) same = (std::fabs(freqs[b] - hiNHzCur[b]) < 1.f);
+        if (same) return;
+        hiNCount = nB;
+        for (int b = 0; b < nB; ++b) {
+            hiNHzCur[b] = freqs[b];
+            const float fc = std::min(float(sr * 0.43), freqs[b]);
+            const float lo = (b > 0) ? std::sqrt(freqs[b - 1] * freqs[b]) : freqs[0] * 0.65f;
+            const float hi = (b + 1 < nB) ? std::sqrt(freqs[b] * freqs[b + 1]) : std::min(float(sr * 0.46), freqs[nB - 1] * 1.18f);
+            const float bw = std::max(90.f, (hi - lo) * 1.45f);
+            const double r = s88m::exp(-3.14159265358979323846 * double(bw) / sr);
+            const double w0 = 2.0 * 3.14159265358979323846 * double(fc) / sr;
+            hiNB[b] = float(2.0 * r * s88m::cos(w0));
+            hiNC[b] = float(-r * r);
+            hiNG[b] = float((1.0 - r * r) * 0.5);
+            hiNCal[b] = float(std::sqrt(6.0 * sr / (3.14159265358979323846 * double(bw))));
+            hiNRng[b] = 0x12345678u + uint32_t(b) * 0x9E3779B9u;
+        }
+    }
+
     // Legacy single-band bandpass (used only if !useBands)
     bool usingBands = false;
     float noiseCur = 0.f, noiseTgt = 0.f;
@@ -443,15 +741,18 @@ struct DdspVoice {
         return float(s88m::exp(double(std::max(-72.f, std::min(12.f, db))) * 0.11512925464970229));
     }
 
-    static inline float sampleBarkDb(const float* bandDb, float hz) {
-        if (hz <= DDSP_H_HZ[0]) return bandDb[0];
-        if (hz >= DDSP_H_HZ[DDSP_H_BANDS - 1]) return bandDb[DDSP_H_BANDS - 1];
-        // Binary/linear scan on 16 sorted knots (log-frequency interpolation)
+    static inline float sampleBandsDb(const float* bandDb, const float* freqs, int nBands, float hz) {
+        if (hz <= freqs[0]) return bandDb[0];
+        if (hz >= freqs[nBands - 1]) return bandDb[nBands - 1];
         int lo = 0;
-        while (lo < DDSP_H_BANDS - 2 && hz > DDSP_H_HZ[lo + 1]) ++lo;
-        const float f0 = DDSP_H_HZ[lo], f1 = DDSP_H_HZ[lo + 1];
+        while (lo < nBands - 2 && hz > freqs[lo + 1]) ++lo;
+        const float f0 = freqs[lo], f1 = freqs[lo + 1];
         const float u = float(s88m::log(double(hz / f0)) / s88m::log(double(f1 / f0)));
         return bandDb[lo] + (bandDb[lo + 1] - bandDb[lo]) * std::max(0.f, std::min(1.f, u));
+    }
+
+    static inline float sampleBarkDb(const float* bandDb, float hz) {
+        return sampleBandsDb(bandDb, DDSP_H_HZ, DDSP_H_BANDS, hz);
     }
 
     void prepare(double sampleRate) {
@@ -494,6 +795,17 @@ struct DdspVoice {
         std::fill(nby2, nby2 + DDSP_N_BANDS, 0.f);
         std::fill(nAmp, nAmp + DDSP_N_BANDS, 0.f);
         std::fill(nAmpTgt, nAmpTgt + DDSP_N_BANDS, 0.f);
+        std::fill(hiNX1, hiNX1 + VOX4_N_MAX, 0.f);
+        std::fill(hiNX2, hiNX2 + VOX4_N_MAX, 0.f);
+        std::fill(hiNY1, hiNY1 + VOX4_N_MAX, 0.f);
+        std::fill(hiNY2, hiNY2 + VOX4_N_MAX, 0.f);
+        std::fill(hiNU1, hiNU1 + VOX4_N_MAX, 0.f);
+        std::fill(hiNU2, hiNU2 + VOX4_N_MAX, 0.f);
+        std::fill(hiNZ1, hiNZ1 + VOX4_N_MAX, 0.f);
+        std::fill(hiNZ2, hiNZ2 + VOX4_N_MAX, 0.f);
+        std::fill(hiNAmp, hiNAmp + VOX4_N_MAX, 0.f);
+        std::fill(hiNAmpTgt, hiNAmpTgt + VOX4_N_MAX, 0.f);
+        usingHiN = false;
         std::fill(mY1, mY1 + NUM_MODES, 0.f);
         std::fill(mY2, mY2 + NUM_MODES, 0.f);
         bx1 = bx2 = by1 = by2 = 0.f;
@@ -670,7 +982,9 @@ struct DdspVoice {
 
                 float w = 0.f;
                 if (p.useBands) {
-                    float db = sampleBarkDb(p.hBandDb, fh);
+                    float db = (p.hiHBandDb && p.hiHHz && p.hiHBands >= 2)
+                        ? sampleBandsDb(p.hiHBandDb, p.hiHHz, p.hiHBands, fh)
+                        : sampleBarkDb(p.hBandDb, fh);
                     if (std::fabs(p.brightTrimDb) > 0.05f) {
                         const float oct = float(s88m::log2(double(std::max(60.f, fh) / 1000.f)));
                         db += p.brightTrimDb * std::max(-2.f, std::min(2.5f, oct)) * 0.45f;
@@ -711,9 +1025,11 @@ struct DdspVoice {
                     w = base * ((1.f - fmix) + fmix * env);
                 }
 
-                if (aperiodCur > 0.02f && fh > 1400.f) {
-                    const float hf = std::min(1.f, (fh - 1400.f) / 5200.f);
-                    w *= (1.f - aperiodCur * 0.42f * hf * hf);
+                if (aperiodCur > 0.02f && fh > (p.glottalPhase ? 1600.f : 1400.f)) {
+                    const float hf = std::min(1.f, (fh - (p.glottalPhase ? 1600.f : 1400.f)) / 5000.f);
+                    w *= p.glottalPhase
+                        ? std::sqrt(std::max(0.08f, 1.f - aperiodCur * 0.78f * hf))
+                        : (1.f - aperiodCur * 0.42f * hf * hf);
                 }
                 mag[k] = w;
                 normSq += w * w;
@@ -723,32 +1039,46 @@ struct DdspVoice {
             const float inv = rms > 1e-6f ? (1.f / std::max(0.28f, rms)) : 0.f;
             for (int k = 0; k < activeHarms; ++k) mag[k] *= inv;
 
-            // True minimum-phase dispersion via precomputed 12-order real cepstrum DCT/IDCT tables
-            float Lv[17];
-            for (int m = 0; m <= 16; ++m) {
-                const int hi = std::min(activeHarms - 1, (m * (activeHarms - 1)) / 16);
-                Lv[m] = float(s88m::log(double(std::max(1e-3f, mag[hi]))));
-            }
-            float cep[13] = {};
-            for (int n = 1; n <= 12; ++n) {
-                float acc = 0.5f * Lv[0] + 0.5f * ((n & 1) ? -Lv[16] : Lv[16]);
-                for (int m = 1; m < 16; ++m) acc += Lv[m] * L.dctCos[n][m];
-                cep[n] = acc * (1.f / 8.f);
-            }
-
-            const float dispScale = 0.085f + 0.28f * std::max(0.f, std::min(1.f, p.inharm));
-            for (int k = 0; k < activeHarms; ++k) {
-                if (mag[k] <= 1e-6f) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; }
-                else {
-                    float phi = 0.f;
-                    for (int n = 1; n <= 12; ++n) phi -= cep[n] * L.cepSin[k][n];
-                    phi += dispScale * L.dispLog[k];
-                    float sp, cp;
-                    L.fastSinCos(double(phi), sp, cp);
-                    hCosTgt[k] = mag[k] * cp;
-                    hSinTgt[k] = mag[k] * sp;
+            if (p.glottalPhase) {
+                for (int k = 0; k < activeHarms; ++k) {
+                    hCosTgt[k] = mag[k] * L.glotCos[k];
+                    hSinTgt[k] = mag[k] * L.glotSin[k];
+                    if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
                 }
-                if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
+            } else if (p.purePhase) {
+                for (int k = 0; k < activeHarms; ++k) {
+                    hCosTgt[k] = 0.f;
+                    hSinTgt[k] = mag[k];
+                    if (snap) { hCos[k] = 0.f; hSin[k] = mag[k]; }
+                }
+            } else {
+                // True minimum-phase dispersion via precomputed 12-order real cepstrum DCT/IDCT tables
+                float Lv[17];
+                for (int m = 0; m <= 16; ++m) {
+                    const int hi = std::min(activeHarms - 1, (m * (activeHarms - 1)) / 16);
+                    Lv[m] = float(s88m::log(double(std::max(1e-3f, mag[hi]))));
+                }
+                float cep[13] = {};
+                for (int n = 1; n <= 12; ++n) {
+                    float acc = 0.5f * Lv[0] + 0.5f * ((n & 1) ? -Lv[16] : Lv[16]);
+                    for (int m = 1; m < 16; ++m) acc += Lv[m] * L.dctCos[n][m];
+                    cep[n] = acc * (1.f / 8.f);
+                }
+
+                const float dispScale = 0.085f + 0.28f * std::max(0.f, std::min(1.f, p.inharm));
+                for (int k = 0; k < activeHarms; ++k) {
+                    if (mag[k] <= 1e-6f) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; }
+                    else {
+                        float phi = 0.f;
+                        for (int n = 1; n <= 12; ++n) phi -= cep[n] * L.cepSin[k][n];
+                        phi += dispScale * L.dispLog[k];
+                        float sp, cp;
+                        L.fastSinCos(double(phi), sp, cp);
+                        hCosTgt[k] = mag[k] * cp;
+                        hSinTgt[k] = mag[k] * sp;
+                    }
+                    if (snap) { hCos[k] = hCosTgt[k]; hSin[k] = hSinTgt[k]; }
+                }
             }
             for (int k = activeHarms; k < MAX_HARMS; ++k) { hCosTgt[k] = 0.f; hSinTgt[k] = 0.f; if (snap) { hCos[k] = 0.f; hSin[k] = 0.f; } }
         } else {
@@ -759,7 +1089,28 @@ struct DdspVoice {
         // Update 8-band Bark stochastic noise targets (gated when pure synth cores are dry)
         const bool synthOnly = (coreACur != 0 && coreACur != 4 && coreACur != 7)
                             && (coreBCur != 0 && coreBCur != 4 && coreBCur != 7);
-        if (p.useBands) {
+        if (p.useBands && p.hiNBandDb && p.hiNHz && p.hiNBands >= 2 && p.hiNBands <= VOX4_N_MAX) {
+            usingHiN = true;
+            setupHiNoise(p.hiNHz, p.hiNBands);
+            const float nScale = std::max(0.f, std::min(2.4f, p.noiseAmp));
+            float eSum = 0.f;
+            float lin[VOX4_N_MAX] = {};
+            for (int b = 0; b < p.hiNBands; ++b) {
+                lin[b] = dbToLin(std::min(0.f, p.hiNBandDb[b]));
+                eSum += lin[b] * lin[b];
+            }
+            // Power-normalize 12-band envelope so total RMS matches dp.noiseAmp cleanly!
+            const float norm = (eSum > 1e-8f) ? (nScale / std::sqrt(eSum)) : 0.f;
+            bool anyN = false;
+            for (int b = 0; b < p.hiNBands; ++b) {
+                const float v = lin[b] * norm;
+                hiNAmpTgt[b] = v;
+                if (v > 2e-4f || hiNAmp[b] > 2e-4f) anyN = true;
+                if (snap) hiNAmp[b] = v;
+            }
+            hasNoise = anyN;
+        } else if (p.useBands) {
+            usingHiN = false;
             if (synthOnly && p.noiseAmp < 0.72f && coreMixCur < 0.01f && coupleModeCur == 0) {
                 hasNoise = false;
                 for (int b = 0; b < DDSP_N_BANDS; ++b) { nAmpTgt[b] = 0.f; if (snap) nAmp[b] = 0.f; }
@@ -768,7 +1119,8 @@ struct DdspVoice {
                 bool anyN = false;
                 for (int b = 0; b < DDSP_N_BANDS; ++b) {
                     const float apLift = (b >= 4) ? (1.f + aperiodCur * 0.22f * float(b - 3)) : 1.f;
-                    const float v = dbToLin(std::min(-12.f, p.nBandDb[b])) * nScale * apLift * 0.52f;
+                    const float dbCeil = p.purePhase ? -6.f : -12.f;
+                    const float v = dbToLin(std::min(dbCeil, p.nBandDb[b])) * nScale * apLift * (p.purePhase ? 0.95f : 0.52f);
                     nAmpTgt[b] = v;
                     if (v > 2e-4f || nAmp[b] > 2e-4f) anyN = true;
                     if (snap) nAmp[b] = v;
@@ -817,7 +1169,9 @@ struct DdspVoice {
                 }
             }
             if (hasNoise) {
-                if (usingBands) {
+                if (usingHiN) {
+                    for (int b = 0; b < hiNCount; ++b) hiNAmp[b] += (hiNAmpTgt[b] - hiNAmp[b]) * sm16;
+                } else if (usingBands) {
                     for (int b = 0; b < DDSP_N_BANDS; ++b) nAmp[b] += (nAmpTgt[b] - nAmp[b]) * sm16;
                 } else {
                     noiseCur += (noiseTgt - noiseCur) * sm16;
@@ -1180,7 +1534,23 @@ struct DdspVoice {
 
         float noiseOut = 0.f;
         if (hasNoise) {
-            if (usingBands) {
+            if (usingHiN) {
+                for (int b = 0; b < hiNCount; ++b) {
+                    const float na = hiNAmp[b];
+                    if (na < 1e-4f) continue;
+                    hiNRng[b] = hiNRng[b] * 1664525u + 1013904223u;
+                    const float wb = float(int32_t(hiNRng[b])) / 2147483648.f;
+                    const float y1 = hiNG[b] * (wb - hiNX2[b]) + hiNB[b] * hiNY1[b] + hiNC[b] * hiNY2[b];
+                    hiNX2[b] = hiNX1[b]; hiNX1[b] = wb;
+                    hiNY2[b] = hiNY1[b]; hiNY1[b] = y1;
+                    const float y2 = hiNG[b] * (y1 - hiNU2[b]) + hiNB[b] * hiNZ1[b] + hiNC[b] * hiNZ2[b];
+                    hiNU2[b] = hiNU1[b]; hiNU1[b] = y1;
+                    hiNZ2[b] = hiNZ1[b]; hiNZ1[b] = y2;
+                    noiseOut += y2 * hiNCal[b] * na;
+                }
+                // Match unit-RMS stochastic noise bank to harmonic bank (two-stage BW calibration = sqrt(2) * 0.5 ~ 1.0)
+                noiseOut *= 1.38f;
+            } else if (usingBands) {
                 for (int b = 0; b < DDSP_N_BANDS; ++b) {
                     const float na = nAmp[b];
                     if (na < 1e-4f) continue;

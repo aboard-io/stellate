@@ -87,3 +87,86 @@ const pickup={...saved,materialMix:[...saved.materialMix]};
 pickup.materialMix[9]=0;pickup.materialMix[12]=1;
 assert.ok(distance(await hit(pickup),await hit(pickup,[curve('PICKUP POSITION',32,110)]))>1e-5);
 console.log('String contacts, damping, pickup, independent Fuse and sharing passed');
+
+// Cello upper-line timbre (A3/B3 nasality) and transition continuity (same-string slur vs open-string crossing).
+{
+  const sr = 48000, blk = 128;
+  const cello = (await kit.preset('cello')).patch;
+  const mix = { monoBass: 0, glue: 0, comp: 0, tape: 0, limiter: 0, dither: 0 };
+  const db = x => 20 * Math.log10(Math.max(x, 1e-12));
+  const segRms = (x, a, b) => { let s = 0; for (let i = a; i < b; ++i) s += x[i] * x[i]; return Math.sqrt(s / Math.max(1, b - a)); };
+  const goertzel = (x, start, len, hz) => {
+    let re = 0, im = 0, ws = 0;
+    for (let i = 0; i < len; ++i) {
+      const w = 0.5 - 0.5 * Math.cos(2 * Math.PI * (i + 0.5) / len);
+      const p = 2 * Math.PI * hz * i / sr;
+      re += x[start + i] * w * Math.cos(p); im -= x[start + i] * w * Math.sin(p); ws += w;
+    }
+    return Math.hypot(re, im) * 2 / ws;
+  };
+  const harmonics = (x, start, len, note) => {
+    const f0 = 440 * 2 ** ((note - 69) / 12), hs = [];
+    for (let h = 1; h <= 12; ++h) {
+      let best = 0;
+      for (let d = -20; d <= 20; ++d) {
+        const f = h * f0 * (1 + d * 0.001);
+        if (f < sr * 0.45) best = Math.max(best, goertzel(x, start, len, f));
+      }
+      hs.push(best);
+    }
+    return hs;
+  };
+  const boot = async (mode, patch) => {
+    e = await engine({ wasmBinary }); e._s88_init(sr, blk);
+    call('setSong', JSON.stringify({ v: 4, bpm: 120, mix, tracks: [{ mode, patch, patterns: [{ name: 'A', len: 16, notes: [] }] }], machine: { dac: 'CLEAN' } }));
+    blocks(4);
+  };
+  for (const note of [55, 57, 59, 60, 62]) {
+    await boot(0, cello);
+    call('noteOn', 0, note, 96);
+    const held = blocks(Math.ceil(1.0 * sr / blk));
+    call('noteOff', 0, note);
+    const rel = blocks(Math.ceil(0.4 * sr / blk));
+    const onsetDb = db(segRms(held, 0, Math.round(0.08 * sr)));
+    const susDb = db(segRms(held, Math.round(0.35 * sr), Math.round(0.85 * sr)));
+    const relDb = db(segRms(rel, Math.round(0.05 * sr), Math.round(0.25 * sr)));
+    const hs = harmonics(held, Math.round(0.35 * sr), Math.round(0.5 * sr), note);
+    const h21 = db(hs[1] / hs[0]);
+    const upper = 10 * Math.log10(hs.slice(2, 10).reduce((s, h) => s + h * h, 0) / (hs[0] * hs[0] + hs[1] * hs[1]));
+    const cent = hs.reduce((s, h, i) => s + (i + 1) * h * h, 0) / hs.reduce((s, h) => s + h * h, 0);
+    console.log(`cello MIDI ${note}: onset=${onsetDb.toFixed(1)} sustain=${susDb.toFixed(1)} release=${relDb.toFixed(1)} dB | H2/H1=${h21.toFixed(1)} dB upper=${upper.toFixed(1)} dB cent=${cent.toFixed(2)}`);
+    assert.ok(onsetDb > -50 && susDb > -45 && relDb < susDb - 15, `cello envelope at ${note}`);
+    if (note === 57) assert.ok(h21 < 2.0 && h21 > -8.0 && upper < -6.0, `cello A3 H2/H1=${h21.toFixed(1)} upper=${upper.toFixed(1)}`);
+    if (note === 59) assert.ok(h21 < 4.5 && h21 > -6.0 && upper < -2.0, `cello B3 H2/H1=${h21.toFixed(1)} upper=${upper.toFixed(1)}`);
+    if (note === 55 || note === 60 || note === 62) assert.ok(h21 < 6.0 && h21 > -8.0, `cello neighbor ${note} H2/H1=${h21.toFixed(1)}`);
+  }
+  for (const [label, n1, n2, mode, maxJump] of [
+    ['A3->B3 slur (MONO)', 57, 59, 1, 0.03],
+    ['B3->A3 slur (MONO)', 59, 57, 1, 0.03],
+    ['D3->E3 slur (MONO)', 50, 52, 1, 0.03],
+    ['D3->A3 open crossing (MONO)', 50, 57, 1, 0.04],
+    ['G3->A3 open crossing (POLY)', 55, 57, 0, 0.04],
+  ]) {
+    await boot(mode, { ...cello, player: 80 });
+    call('noteOn', 0, n1, 96);
+    const s1 = blocks(Math.round(0.4 * sr / blk));
+    call('noteOn', 0, n2, 96);
+    const s2 = blocks(Math.round(0.4 * sr / blk));
+    call('noteOff', 0, n1);
+    const s3 = blocks(Math.round(0.1 * sr / blk));
+    call('noteOff', 0, n2);
+    const s4 = blocks(Math.round(0.3 * sr / blk));
+    const all = Float32Array.from([...s1, ...s2, ...s3, ...s4]);
+    const t = s1.length;
+    const preDb = db(segRms(all, t - 2400, t));
+    const edgeDb = db(segRms(all, t, t + 960));
+    const midDb = db(segRms(all, t + 4800, t + 14400));
+    const relDb = db(segRms(s4, 2400, 12000));
+    let maxStep = 0;
+    for (let i = t; i < t + 256; ++i) maxStep = Math.max(maxStep, Math.abs(all[i] - all[i - 1]));
+    console.log(`cello ${label}: pre=${preDb.toFixed(1)} edge=${edgeDb.toFixed(1)} mid=${midDb.toFixed(1)} rel=${relDb.toFixed(1)} dB step=${maxStep.toFixed(4)}`);
+    assert.ok(maxStep < maxJump, `${label} discontinuity ${maxStep}`);
+    assert.ok(Math.abs(edgeDb - preDb) < 6 && midDb > -45 && relDb < midDb - 15, `${label} transition envelope`);
+  }
+  console.log('Cello timbre and transitions passed');
+}

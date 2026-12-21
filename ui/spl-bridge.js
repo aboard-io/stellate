@@ -22,7 +22,31 @@ const LIB_NAMES = [
   'pro-compose',
   'instrument',
   'universal-gm',
+  'ui-icons',
   'ui-prim',
+  'ui-helpers-a',
+  'ui-helpers-b',
+  'ui-sound-drums',
+  'ui-sound-src',
+  'ui-track-sound',
+  'ui-track-mix',
+  'ui-tl-head',
+  'ui-tl-video',
+  'ui-tl-top',
+  'ui-timeline',
+  'ui-desk-strips',
+  'ui-desk-final',
+  'ui-desk',
+  'ui-editor-grid',
+  'ui-editor-docks',
+  'ui-editor',
+  'ui-browser',
+  'ui-modals-a',
+  'ui-modals-b',
+  'ui-modals-c',
+  'ui-modals-hub',
+  'ui-modals-d',
+  'ui-modals-e',
   'ui-home',
 ];
 
@@ -42,6 +66,7 @@ const meta = {
   surpriseDrums: [],
   proSteps: [],
   proArcs: [],
+  proRecipes: { lead: [], bass: [], keys: [], drums: [] },
   gmNames: [],
   gmFamilies: [],
   n9Cores: [],
@@ -57,7 +82,7 @@ const meta = {
 async function fetchLib(name, bypassCache = false) {
   if (!bypassCache && libCache.has(name)) return libCache.get(name);
   const url = 'spl/libraries/' + name + '.spl' + (bypassCache ? '?t=' + Date.now() : '');
-  const res = await fetch(url, { cache: 'no-store' });
+  const res = await fetch(url, { cache: bypassCache ? 'no-store' : 'default' });
   if (!res.ok) return null;
   const text = await res.text();
   libCache.set(name, text);
@@ -104,6 +129,7 @@ async function bootSession() {
     'let __surp_d = lane_surprise_recipes(true)',
     'let __pro_steps = pro_steps()',
     'let __pro_arcs = pro_arc_presets()',
+    'let __pro_recipes = {lead: pro_role_recipes("lead"), bass: pro_role_recipes("bass"), keys: pro_role_recipes("keys"), drums: pro_role_recipes("drums")}',
     'let __gm_names = universal_gm_names()',
     'let __gm_fams = universal_gm_families()',
     'let __n9_cores = neural9_cores()',
@@ -131,6 +157,7 @@ async function bootSession() {
   meta.surpriseDrums = session.vars.get('__surp_d') || [];
   meta.proSteps = session.vars.get('__pro_steps') || [];
   meta.proArcs = session.vars.get('__pro_arcs') || [];
+  meta.proRecipes = session.vars.get('__pro_recipes') || { lead: [], bass: [], keys: [], drums: [] };
   meta.gmNames = session.vars.get('__gm_names') || [];
   meta.gmFamilies = session.vars.get('__gm_fams') || [];
   meta.n9Cores = session.vars.get('__n9_cores') || [];

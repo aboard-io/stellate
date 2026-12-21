@@ -1271,7 +1271,7 @@ function library(x, y, w, h, s) {
   const max = (/** @type {string} */ key) => key === 'item' ? 24 : (vid.CLIP_FIELDS.find(q => q[0] === key) || [0, 0, 200])[2];
   ry = card4(x + 8, w - 16, ry, { k: sel }, { name: 'vid.libName', note: 'vid.libNote', title: 'vid.libTitle', year: 'vid.libYear', cat: 'vid.libCat', catKey: 'item', licence: 'vid.libLicence' }, max, K.isMore('vid.library')) + 2;
   const n = vid.libCount(s, into);
-  K.pick('vid.libSlot', x + 8, ry, 104, 18, bind('vid.libSlot', {}, { label: null, opts: SLOTS.map(k => slotName(s, k)) }));
+  K.pick('vid.libSlot', x + 8, ry, 104, 18, bind('vid.libSlot', {}, { label: null, opts: SLOTS.map(k => slotName(s, k)), short: (/** @type {number} */ k) => G.fit(slotName(s, SLOTS[k] ?? k), 82, 'small') }));
   K.pick('vid.libLen', x + 116, ry, 74, 18, bind('vid.libLen', {}, { label: null, opts: ['MOST'].concat(vid.LIB_FRAMES.map(k => k + ' FR')) }));
   // (no room: the button leads to CLIPS, where one can be emptied, not to a dead end)
   if (n) K.button('vid.libPut', x + 194, ry, w - 202, 18, { cmd: 'vid.libPut', label: (vid.clips(s)[into] ? 'REPLACE · ' : 'PUT IN · ') + n + ' FR', icon: 'import' });

@@ -159,7 +159,12 @@ function boot(opts = {}) {
     speechNow: { k: 'AA', word: 'river', f1: 700, f2: 1100, t: 6 }, resample: 0, samplesVersion: 0, songVersion: 0, params: null, tape: Array(256).fill(0.2), tapeSecs: 30 }, H.statusPatch || {}));
   // ---------------------------------------------------------------- load the screen as index.html does
   const html = fs.readFileSync(R + 'index.html', 'utf8');
-  const OS = JSON.parse('[' + /const OS = \[([\s\S]*?)\];/.exec(html)[1].replace(/'/g, '"') + ']');
+  const osMatch = /const OS = \[([\s\S]*?)\];/.exec(html);
+  const OS = osMatch
+    ? JSON.parse('[' + osMatch[1].replace(/'/g, '"') + ']')
+    : JSON.parse(fs.readFileSync(R + 'os/packages.json', 'utf8')).packages
+        .filter(p => !p.bootstrap)
+        .flatMap(p => p.files.map(f => path.posix.normalize('os/' + p.dir + '/' + f)));
   // every .js file of DMAOS, in every package (ui/os/packages.json), for the lints that read the source
   const osFiles = () => { const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + e.name + '/') : e.name.endsWith('.js') ? [d + e.name] : []); return walk(R + 'os/'); };
   const H = { osFiles, fonts, texts, errors, calls, saved, T, canvas, elements, handlers, winH, listeners, origErr, spy: f => { spy = f; } };

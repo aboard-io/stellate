@@ -1,0 +1,272 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_patchbay(song_d, st, ctx)
+  if st.patchbay_open != true
+    return none
+  end
+  # 1. Track -> Bus/Master matrix
+  let tr_rows = []
+  for tr in song_d.tracks as ti
+    let out_v = round(tr.out ?? 0)
+    let col = raw_track_color(ti)
+    let dst_btns = []
+    for di in range(5)
+      let dlbl = di == 0 ? "MST" : ("S" + str(di))
+      push(dst_btns, p_btn("", dlbl, out_v == di, di == 0 ? "green" : "cyan", "Route " + str(tr.name ?? ("T" + str(ti + 1))) + " to " + dlbl, {do: "pb_set_track_out", track: ti, out: di}))
+    end
+    push(tr_rows, p_el("div", "raw-pb-row", [
+      p_el("span", "raw-pb-name", [p_el_s("span", "raw-pb-dot", {background: col}, []), p_txt("span", "", tr.name != "" ? tr.name : ("T" + str(ti + 1)))]),
+      p_el("div", "raw-cluster", dst_btns)
+    ]))
+  end
+
+  # 2. Send FX Chain Order (song.fxOrder)
+  let fx_order = (type(song_d.fxOrder) == "list" and len(song_d.fxOrder) == 3) ? song_d.fxOrder : [0, 1, 2]
+  let fx_list = type(song_d.fx) == "list" ? song_d.fx : []
+  let letters = ["A", "B", "C"]
+  let fx_rows = []
+  for pos in range(3)
+    let slot = clamp(round(fx_order[pos] ?? pos), 0, 2)
+    let f = slot < len(fx_list) ? fx_list[slot] : {type: "OFF", feed: 0}
+    let swap_btns = []
+    if pos > 0
+      push(swap_btns, p_btn("", "UP", false, "amber", "Move earlier in DSP-88 chain", {do: "pb_swap_fx", a: pos - 1, b: pos}))
+    end
+    if pos < 2
+      push(swap_btns, p_btn("", "DN", false, "", "Move later in DSP-88 chain", {do: "pb_swap_fx", a: pos, b: pos + 1}))
+    end
+    push(fx_rows, p_el("div", "raw-pb-row", [
+      p_txt("span", "raw-pb-name", str(pos + 1) + ". SEND " + letters[slot] + " · " + str(f.type ?? "OFF") + " (FEED " + str(round(f.feed ?? 0)) + "%)"),
+      p_el("div", "raw-cluster", swap_btns)
+    ]))
+  end
+
+  # 3. Sidechain / Key Routing for Compressor, Noise Gate, Vocoder, User inserts
+  let sc_rows = []
+  for tr in song_d.tracks as ti
+    if type(tr.inserts) == "list"
+      for ins in tr.inserts as si
+        if ins != none and (ins.type == "COMPRESSOR" or ins.type == "NOISE GATE" or ins.type == "VOCODER" or ins.type == "USER")
+          let cur_k = ins.key ?? -1
+          let k_btns = [p_btn("", "NONE", cur_k < 0, "amber", "No sidechain key", {do: "pb_set_ins_key", track: ti, slot: si, key: -1})]
+          for kt in song_d.tracks as ki
+            if ki != ti
+              push(k_btns, p_btn("", "T" + str(ki + 1), cur_k == ki, "blue", "Key from " + str(kt.name ?? ("T" + str(ki + 1))), {do: "pb_set_ins_key", track: ti, slot: si, key: ki}))
+            end
+          end
+          push(sc_rows, p_el("div", "raw-pb-row", [
+            p_txt("span", "raw-pb-name", str(tr.name ?? ("T" + str(ti + 1))) + " · " + str(ins.type)),
+            p_el("div", "raw-cluster", k_btns)
+          ]))
+        end
+      end
+    end
+  end
+  if len(sc_rows) == 0
+    push(sc_rows, p_txt("div", "raw-note-txt", "Add a COMPRESSOR, NOISE GATE, or VOCODER insert in MIX to patch sidechain keys here."))
+  end
+
+  return p_modal("pb-modal", "Patchbay", {do: "close_patchbay"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "SILICON PATCHBAY · DSP-88 ROUTING"),
+      p_el("div", "raw-cluster", [
+        p_btn("plus", "ADD BUS", false, "blue", "Add submix bus", {do: "sub_add"}),
+        p_btn("close", "CLOSE", true, "blue", "Close Patchbay", {do: "close_patchbay"})
+      ])
+    ]),
+    p_el("div", "raw-drawer-body", [
+      p_el("div", "raw-pb-grid", [
+        p_el("div", "raw-card", [p_txt("div", "raw-card-title", "TRACK OUTPUT MATRIX"), p_el("div", "raw-col", tr_rows)]),
+        p_el("div", "raw-card", [p_txt("div", "raw-card-title", "SEND FX SERIAL CHAIN"), p_el("div", "raw-col", fx_rows)]),
+        p_el("div", "raw-card", [p_txt("div", "raw-card-title", "SIDECHAIN / KEY INPUTS"), p_el("div", "raw-col", sc_rows)])
+      ])
+    ])
+  ])
+end
+
+
+def render_raw_pro(song_d, st, ctx)
+  let p = st.pro
+  if p == none or p.suspended == true
+    return none
+  end
+  let step = round(p.step ?? 0)
+  let step_btns = []
+  for pair in [[0, "1 GENRE & CHORDS"], [1, "2 BASS MOTIF"], [2, "3 MELODY MOTIF"], [3, "4 DRUM GROOVE"], [4, "5 TRANSFORM SONG"], [5, "6 ARRANGE"]]
+    push(step_btns, p_btn("", pair[1], step == pair[0], "blue", "Jump to " + pair[1], {do: "pro_jump_step", step: pair[0]}))
+  end
+  let body = []
+  if step == 0
+    let g_opts = type(ctx.genre_options) == "list" ? ctx.genre_options : []
+    let g_btns = []
+    let gi = 0
+    for go in g_opts
+      if gi < 36
+        let gn = (type(go) == "map") ? str(go.label ?? go.name ?? go.v) : str(go)
+        let gv = (type(go) == "map") ? (go.v ?? go.id ?? gn) : gn
+        push(g_btns, p_btn("", gn, str(p.genre ?? "") == str(gv), "amber", "Pick genre " + gn, {do: "pro_pick_genre", genre: gv}))
+      end
+      gi = gi + 1
+    end
+    let k_names = type(ctx.key_names) == "list" ? ctx.key_names : ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+    let k_btns = []
+    for kn in k_names as ki
+      push(k_btns, p_btn("", kn, (song_d.key ?? 0) == ki, "blue", "Set key " + kn, {do: "pro_set_key", key: ki}))
+    end
+    let sc_btns = []
+    for sn in ["MAJOR", "MINOR", "DORIAN", "PHRYGIAN", "LYDIAN", "MIXOLYDIAN"]
+      push(sc_btns, p_btn("", sn, upper(str(song_d.scale ?? "MAJOR")) == sn, "cyan", "Set scale " + sn, {do: "pro_set_scale", scale: sn}))
+    end
+    let progs = type(ctx.pro_prog_options) == "list" ? ctx.pro_prog_options : []
+    let p_btns = []
+    for po in progs as pi
+      push(p_btns, p_btn("", str(po.label ?? ("Prog " + str(pi + 1))), pi == (p.prog_idx ?? 0), "amber", "Choose chord progression", {do: "pro_set_prog", idx: pi}))
+    end
+    body = [
+      p_el("div", "raw-cluster", [
+        p_field("pro-search", p.search ?? "", "Search 516 genres...", {do: "pro_search"}, none, false, "raw-search-inp"),
+        p_btn("", "RANDOM", false, "amber", "Random genre", {do: "pro_random_genre"}),
+        p_btn("", "EDIT IN HARMONY LAB", false, "violet", "Open Circle of Fifths & Tonnetz", {do: "pro_open_cof"})
+      ]),
+      p_el("div", "raw-card", [p_txt("div", "raw-card-title", "GENRE"), p_el("div", "raw-cluster", g_btns)]),
+      p_el("div", "raw-card", [p_txt("div", "raw-card-title", "KEY & SCALE"), p_el("div", "raw-cluster", k_btns), p_el("div", "raw-cluster", sc_btns)]),
+      p_el("div", "raw-card", [p_txt("div", "raw-card-title", "CHORD PROGRESSION · BAR 1: " + str(ctx.pro_bar1_chord_label ?? "I")), p_el("div", "raw-cluster", p_btns)])
+    ]
+  else
+    body = [p_el_a("div", "mb-stage", {id: "pro-motif-stage"}, [p_txt("div", "raw-note-txt", "Loading visual motif builder...")])]
+  end
+  return p_modal("pro-modal", "Pro Motif Composer", {do: "pro_close", keep: true}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "PRO MOTIF COMPOSER · " + str(p.genre ?? "GENRE")),
+      p_el("div", "raw-cluster", [
+        p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Audition", {do: "pro_toggle_play"}),
+        p_btn("", "BACK", false, "", "Previous step", {do: "pro_back"}),
+        p_btn("", step >= 5 ? "FINISH" : "NEXT", true, "blue", "Next step", {do: "pro_next"}),
+        p_btn("close", "", false, "", "Close", {do: "pro_close", keep: true})
+      ])
+    ]),
+    p_el("div", "ne-toolbar", step_btns),
+    p_el("div", "raw-drawer-body", [p_el("div", "raw-col", body)])
+  ])
+end
+
+
+def render_raw_tf(song_d, st, ctx)
+  let tf = st.tf
+  if tf == none
+    return none
+  end
+  let ti = clamp(tf.track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tfs = ctx.tf_state ?? {}
+  let n_bars = max(1, round(tfs.n_bars ?? 4))
+  let ops_arr = type(tfs.ops) == "list" ? tfs.ops : []
+  let locked = type(tfs.locked) == "list" ? tfs.locked : []
+  let lanes_map = type(tfs.lanes) == "map" ? tfs.lanes : {}
+  let cycle_map = type(tfs.cycle) == "map" ? tfs.cycle : {}
+  let tab = tf.tab ?? "time"
+
+  # Track switcher pills
+  let tr_btns = []
+  for tr in song_d.tracks as i
+    push(tr_btns, p_btn("", tr.name != "" ? tr.name : ("T" + str(i + 1)), i == ti, "blue", "Switch track", {do: "tf_set_track", track: i}))
+  end
+
+  # Active op chain
+  let op_chips = []
+  for op_item in ops_arr as oi
+    let olbl = upper(str(op_item.op ?? "OP"))
+    push(op_chips, p_btn("close", olbl, true, "violet", "Remove " + olbl, {do: "tf_remove_op", idx: oi}))
+  end
+  if len(op_chips) == 0
+    push(op_chips, p_txt("span", "raw-note-txt", "No active chain ops — click a transform tile below or press SURPRISE."))
+  end
+
+  # Deck tabs & tiles
+  let deck_tabs = []
+  for tb in [["TIME", "time"], ["PITCH", "pitch"], ["ORDER", "order"], ["SHAPE", "shape"]]
+    push(deck_tabs, p_btn("", tb[0], tab == tb[1], "amber", tb[0] + " transforms", {do: "tf_set_tab", tab: tb[1]}))
+  end
+  let deck_tiles = []
+  let deck_map = type(ctx.tf_deck) == "map" ? ctx.tf_deck : {}
+  let cur_deck = has(deck_map, tab) ? deck_map[tab] : []
+  for tl in cur_deck as tli
+    push(deck_tiles, p_btn("plus", str(tl.title ?? tl.op ?? "OP"), false, "", str(tl.about ?? "Add transform"), {do: "tf_add_tile", tab: tab, idx: tli}))
+  end
+
+  # Per-bar lock header + lane step grid
+  let lock_cells = [p_txt("div", "raw-tf-lbl", "BAR LOCKS")]
+  for b in range(n_bars)
+    let is_lk = has(locked, b)
+    push(lock_cells, {t: "button", c: is_lk ? "raw-tf-cell locked" : "raw-tf-cell", a: {type: "button", title: "Toggle lock bar " + str(b + 1)}, on: {click: {do: "tf_toggle_lock", bar: b}}, ch: [p_txt("span", "", is_lk ? ("L" + str(b + 1)) : ("B" + str(b + 1)))]})
+  end
+  let grid_rows = [p_el("div", "raw-tf-row", lock_cells)]
+  let lane_defs = type(ctx.tf_lanes) == "list" ? ctx.tf_lanes : []
+  let active_layers = type(ctx.tf_active_layers) == "list" ? ctx.tf_active_layers : []
+  let tf_quick = [
+    p_menu("plus", "LANE", "iops_add_pick", {track: ti}, false, "blue", "Add a transform lane"),
+    p_btn("plus", "STEP", false, "", "Add Step lane", {do: "iops_add_lane_sel", track: ti, op: "trans"}),
+    p_btn("plus", "OCTAVE", false, "", "Add Octave lane", {do: "iops_add_lane_sel", track: ti, op: "oct"}),
+    p_btn("plus", "DENSITY", false, "", "Add Density lane", {do: "iops_add_lane_sel", track: ti, op: "dense"}),
+    p_btn("plus", "TIME SPEED", false, "", "Add Time Speed lane", {do: "iops_add_lane_sel", track: ti, op: "stretch"})
+  ]
+  for ly in active_layers as li
+    let ld = _raw_find_lane_def(lane_defs, ly.op)
+    let lop = str(ly.op ?? ld.op ?? "")
+    let lkey = str(ly.key ?? lop)
+    let vals = has(lanes_map, lkey) ? lanes_map[lkey] : (has(lanes_map, lop) ? lanes_map[lop] : [])
+    let cyc = has(cycle_map, lkey) ? (cycle_map[lkey] ?? 0) : (has(cycle_map, lop) ? (cycle_map[lop] ?? 0) : 0)
+    let rnd = render_lane_svg_rich(ld, n_bars, cyc, locked, vals, 1, [])
+    let row_ch = [
+      p_el("div", "raw-tf-lbl", [
+        p_el("div", "raw-col", [
+          p_txt("span", "", upper(str(ld.name ?? lop))),
+          p_txt("span", "tf-lane-val", str(rnd.summary ?? ""))
+        ]),
+        p_el("div", "raw-cluster", [
+          p_btn("", cyc > 0 ? (str(cyc) + "b") : "ALL", cyc > 0, "cyan", "Cycle repeat period", {do: "tf_cycle_lane", op: lop}),
+          p_btn("close", "", false, "red", "Remove lane", {do: "iops_remove_lane", track: ti, idx: li})
+        ])
+      ]),
+      {
+        t: "div",
+        c: "tf-lane-canvas",
+        a: {title: "Drag bars to apply " + str(ld.name ?? lop) + " · Dbl-click to reset"},
+        drag: {kind: "lane_draw", op: lop},
+        ch: [rnd.svg, _raw_lbl_overlay(rnd.labels)]
+      }
+    ]
+    push(grid_rows, p_el("div", "raw-tf-row", row_ch))
+  end
+
+  return p_modal("tf-modal", "Transform Lanes", {do: "tf_close"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "TRANSFORM LANES · " + str(song_d.tracks[ti].name ?? ("T" + str(ti + 1)))),
+      p_el("div", "raw-cluster", [
+        p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Play / Stop", {do: "tf_toggle_play"}),
+        p_btn("", tfs.fit_on == true ? "CHORD SNAP ON" : "CHORD SNAP OFF", tfs.fit_on == true, "cyan", "Lock strong beats to chords", {do: "tf_toggle_fit"}),
+        p_btn("", "SURPRISE", false, "amber", "Randomize transform chain", {do: "tf_surprise"}),
+        p_btn("", "BAKE", false, "green", "Bake transforms to notes", {do: "tf_bake"}),
+        p_btn("", "RESET", false, "red", "Reset transforms", {do: "tf_reset"}),
+        p_btn("keys", "NOTES", false, "", "Open Note Editor", {do: "tf_edit_notes"}),
+        p_btn("close", "DONE", true, "blue", "Close", {do: "tf_close"})
+      ])
+    ]),
+    p_el("div", "ne-toolbar", tr_btns),
+    p_el("div", "raw-drawer-body", [
+      p_el("div", "raw-col", [
+        p_el("div", "raw-card", [
+          p_txt("div", "raw-card-title", "TRANSFORM LANES (" + str(n_bars) + " BARS) · ADD ONE AT A TIME · DRAG BARS · DBL-CLICK RESET"),
+          p_el("div", "raw-cluster", tf_quick),
+          p_el("div", "raw-tf-grid", grid_rows)
+        ]),
+        p_el("div", "raw-card", [
+          p_txt("div", "raw-card-title", "ACTIVE TRANSFORM CHAIN"),
+          p_el("div", "raw-cluster", op_chips),
+          p_el("div", "raw-cluster", deck_tabs),
+          p_el("div", "raw-cluster", deck_tiles)
+        ])
+      ])
+    ])
+  ])
+end

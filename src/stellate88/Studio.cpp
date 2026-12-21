@@ -109,6 +109,20 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) {
         const auto key = path[size_t(1)].str("");
         if (key == "consoleDrive") return make(MIX_CONSOLE_DRIVE);
         if (key == "consoleOn") return make(MIX_CONSOLE_ON);
+        if (key == "gain") return make(MIX_GAIN);
+        if (key == "monoBass") return make(MIX_MONO_BASS);
+        if (key == "monoHz") return make(MIX_MONO_HZ);
+        if (key == "comp") return make(MIX_COMP);
+        if (key == "glue") return make(MIX_GLUE);
+        if (key == "tape") return make(MIX_TAPE);
+        if (key == "limiter") return make(MIX_LIMITER);
+        if (key == "ceiling") return make(MIX_CEILING);
+        if (key == "bits") return make(MIX_BITS);
+        if (key == "dither") return make(MIX_DITHER);
+    }
+    if (p0 == "mix" && n == 3 && path[size_t(1)].str("") == "eq" && path[size_t(2)].isString()) {
+        const int ei = eqFieldIndex(path[size_t(2)].str(""));
+        if (ei >= 0) return make(MIX_MASTER_EQ, 0, ei);
     }
     if (p0 == "tracks" && n >= 3 && path[size_t(1)].isNumber()) {
         const int t = path[size_t(1)].integer(-1);

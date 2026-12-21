@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main, stellate88, minimal-design]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-quality:
+    name: Code Quality & Registry Audits
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tools/code_quality_check.mjs
+
+  engine-headless:
+    name: Headless Engine (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Ninja
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            sudo apt-get update && sudo apt-get install -y ninja-build
+          else
+            brew install ninja
+          fi
+      - name: Configure headless engine (-DS88_WERROR=ON)
+        run: >
+          cmake -S . -B build-ci -G Ninja
+          -DS88_PLUGINS=OFF -DS88_NATIVE=OFF -DS88_WERROR=ON -DCMAKE_BUILD_TYPE=Release
+      - name: Build DSP, RT, round-trip, and core engine tests
+        run: >
+          cmake --build build-ci --target
+          s88dspmatrix s88rtcontract s88stateroundtrip
+          s88filters s88fxlib s88fxpack s88eq s88dynamics s88test -j
+      - name: Run CTest suites
+        run: >
+          ctest --test-dir build-ci --output-on-failure -j
+          -R '^(s88dspmatrix|s88rtcontract|s88stateroundtrip|s88filters|s88fxlib|s88fxpack|s88eq|s88dynamics|s88test)$'
+
+  engine-sanitizers:
+    name: ASan + UBSan Fuzz Smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang & ninja
+        run: sudo apt-get update && sudo apt-get install -y clang ninja-build python3
+      - name: Configure sanitized fuzz build
+        run: >
+          cmake -S . -B build-fuzz -G Ninja -DS88_FUZZ=ON
+          -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+      - name: Build & run fuzz smoke tests
+        run: |
+          ninja -C build-fuzz
+          ctest --test-dir build-fuzz --output-on-failure -R '_smoke$'
+
+  daw-ui:
+    name: JS, SPL & Live DAW Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium
+      - run: node tests/spl.test.mjs
+      - run: node tests/genres.test.mjs
+      - run: node tests/presets.test.mjs
+      - run: npm run test:daw
+
+  plugin-validate:
+    name: Plugin Validator (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run pluginval helper
+        run: bash tools/validate_plugin.sh build

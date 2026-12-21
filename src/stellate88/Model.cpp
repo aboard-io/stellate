@@ -900,18 +900,46 @@ void prepareWords(Track& t, const Song& s) {
     // SAY: continuous phrase from the pattern's words (or lyric fallback). Only pause on punctuation, not every word.
     Seg pause;
     phoneme("_", pause);
+    std::snprintf(pause.ph, sizeof pause.ph, "%s", "_");
+    pause.evHead = 1;
     pause.dur = 55;
     const Pattern& P = t.patterns[size_t(std::clamp(t.cur, 0, int(t.patterns.size()) - 1))];
     const auto& srcWords = !P.sung.empty() ? P.sung : t.lyricSung;
+    bool prevHyphen = false;
     for (int16_t u : srcWords) {
         const Word& wd = t.words[size_t(u)];
-        for (const auto& g : wd.segs) t.allSegs.push_back(g);
+        const bool isHyphenEnd = (!wd.word.empty() && wd.word.back() == '-');
+        const bool isNewWord = !prevHyphen;
+        uint8_t pc = 0;
         if (wd.kind == 0 && !wd.word.empty()) {
             const char lc = wd.word.back();
-            if (lc == ',' || lc == '.' || lc == '!' || lc == '?' || lc == ';' || lc == ':') t.allSegs.push_back(pause);
+            if (lc == ',' || lc == ';' || lc == ':') pc = 1;
+            else if (lc == '.' || lc == '!') pc = 2;
+            else if (lc == '?') pc = 3;
         }
+        const size_t base = t.allSegs.size();
+        for (const auto& g : wd.segs) t.allSegs.push_back(g);
+        if (t.allSegs.size() > base) {
+            if (isNewWord) {
+                for (size_t k = base; k < t.allSegs.size(); ++k) {
+                    if (k == base || t.allSegs[k].evHead == 0) t.allSegs[k].pflags |= 4;
+                    else break;
+                }
+            }
+            if (!isHyphenEnd) {
+                // Mark wordEnd (bit 3) and trailing punctuation on the final logical phoneme group of this word
+                size_t head = t.allSegs.size() - 1;
+                while (head > base && t.allSegs[head].evHead == 0) --head;
+                for (size_t k = head; k < t.allSegs.size(); ++k) {
+                    t.allSegs[k].pflags |= 8;
+                    if (pc > 0) t.allSegs[k].punct = pc;
+                }
+            }
+        }
+        if (pc > 0) t.allSegs.push_back(pause);
+        prevHyphen = isHyphenEnd;
     }
-    if (t.allSegs.empty()) { Seg a; phoneme("AA", a); t.allSegs.push_back(a); }
+    if (t.allSegs.empty()) { Seg a; phoneme("AA", a); std::snprintf(a.ph, sizeof a.ph, "%s", "AA"); a.evHead = 1; t.allSegs.push_back(a); }
 }
 } // namespace
 

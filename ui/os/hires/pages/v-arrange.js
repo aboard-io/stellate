@@ -347,6 +347,7 @@ function draw(r) {
     if (songPlaying) G.fill(bx(pb), top, 2, guide - 4, 'play');
     G.unclip();
     K.region(gx, top, gw, guide - 4, { id: 'song.film', cmd: 'arrange.picture', cursor: 'finger', wheel: vwheel, hwheel,
+      tip: 'Video filmstrip — click to jump to frame',
       click: mx => C.exec('arrange.picture', { step: Math.floor((b0 + (mx - gx) / bw) * 16) }) });
   } else if (guide && ruler) {
     K.loopRuler('song.turns',c.x+6,c.y+c.h-guide,c.w-12,ruler);

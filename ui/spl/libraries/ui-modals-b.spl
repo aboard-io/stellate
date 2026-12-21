@@ -1,0 +1,267 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_cof(song_d, st, ctx)
+  let cp = st.chord_pop
+  if cp == none
+    return none
+  end
+  let sec_i = clamp(cp.sec ?? 0, 0, max(0, len(song_d.sections) - 1))
+  let sc = _raw_scene_of(song_d, sec_i)
+  let pr = _raw_prog_of(song_d, sc)
+  let p_idx = cp.prog_idx ?? 0
+  let cur_chords = (pr != none and type(pr.chords) == "list") ? pr.chords : []
+  let rows_d = type(ctx.cof_rows) == "list" ? ctx.cof_rows : []
+  let sel_i = clamp(cp.sel ?? max(0, len(cur_chords) - 1), -1, max(0, len(cur_chords) - 1))
+  let view = st.cof_view ?? "seq"
+  if view == "wheel"
+    view = "seq"
+  end
+  let k_names = type(ctx.key_names) == "list" ? ctx.key_names : ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+  let k_lbl = k_names[clamp(song_d.key ?? 0, 0, len(k_names) - 1)]
+  let sc_lbl = str(song_d.scale ?? "MAJOR")
+  let tot_bt = ctx.cof_total_beats ?? 0
+  let sec_b = ctx.cof_sec_bars ?? 4
+  let p_name = str(ctx.cof_prog_name ?? ("PROG " + str(p_idx + 1)))
+  let p_shared = ctx.cof_prog_shared ?? 1
+
+  # Scale / Mode chips strip
+  let scale_chips = [
+    p_btn("", "−5TH", false, "", "Modulate down a fifth", {do: "frame_move", dir: "DOWN"}),
+    p_btn("", "+5TH", false, "", "Modulate up a fifth", {do: "frame_move", dir: "UP"})
+  ]
+  let scales_list = type(ctx.cof_scales) == "list" ? ctx.cof_scales : ["MAJOR", "MINOR", "DORIAN", "PHRYGIAN", "LYDIAN", "MIXOLYDIAN"]
+  for sn in scales_list
+    let s_str = str(sn)
+    push(scale_chips, p_btn("", s_str, upper(sc_lbl) == upper(s_str), "amber", "Switch song scale/mode to " + s_str, {do: "cof_set_scale", scale: s_str}))
+  end
+
+  # Interactive Chord Table rows
+  let table_rows = []
+  for r in rows_d as ci
+    let is_sel = (ci == sel_i)
+    let is_play = (r.playing == true)
+    let row_cls = "cof-row"
+    if is_sel
+      row_cls = row_cls + " sel"
+    end
+    if is_play
+      row_cls = row_cls + " playing"
+    end
+    let inv_i = r.inv ?? 0
+    let inv_lbl = inv_i == 1 ? "1ST" : (inv_i == 2 ? "2ND" : (inv_i == 3 ? "3RD" : "ROOT"))
+    let bass_str = str(r.bass ?? "")
+    let bass_lbl = bass_str != "" ? ("/" + bass_str) : "BASS"
+    let ped_note = str(r.pedal_note ?? "")
+    let ped_span = r.pedal_span ?? 0
+    let ped_lbl = ped_note != "" ? ("P:" + ped_note + (ped_span > 1 ? ("×" + str(ped_span)) : "")) : "PED"
+    let add_b = (r.add_bass == true)
+    let c_bt = r.beats ?? 4
+    let grip = {
+      t: "span",
+      c: "cof-row-grip",
+      a: {title: "Drag to reorder chord"},
+      ch: [p_txt("span", "", "≡ " + str(ci + 1))]
+    }
+    let beat_box = {
+      t: "div",
+      c: "cof-row-beats",
+      on: {wheel: {do: "cof_wheel_beats", prog_idx: p_idx, idx: ci}},
+      ch: [
+        p_btn("", "−", false, "", "Shorten chord (Shift: -2 beats)", {do: "cof_beats_delta", prog_idx: p_idx, idx: ci, delta: -1}),
+        p_txt("span", "cof-bt-txt", str(c_bt) + "bt"),
+        p_btn("", "+", false, "", "Lengthen chord (Shift: +2 beats)", {do: "cof_beats_delta", prog_idx: p_idx, idx: ci, delta: 1})
+      ]
+    }
+    push(table_rows, {
+      t: "div",
+      c: row_cls,
+      a: {"data-idx": str(ci)},
+      ch: [
+        grip,
+        p_btn("", str(r.label ?? "I"), is_sel, is_play ? "green" : "blue", "Select & audition chord (" + str(r.notes_lbl ?? "") + ")", {do: "cof_select_chord", prog_idx: p_idx, idx: ci}),
+        p_menu("", str(r.q ?? "MAJ"), "cof_q_pick", {prog_idx: p_idx, idx: ci}, false, "amber", "Change chord quality"),
+        p_btn("", inv_lbl, inv_i > 0, "cyan", "Cycle inversion (Root / 1st / 2nd / 3rd)", {do: "cof_cycle_inv", prog_idx: p_idx, idx: ci}),
+        p_menu("", bass_lbl, "cof_bass_pick", {prog_idx: p_idx, idx: ci}, bass_str != "", "violet", "Set slash bass note"),
+        p_btn("", "+B", add_b, "violet", "Double chord root an octave lower", {do: "cof_toggle_add_bass", prog_idx: p_idx, idx: ci}),
+        p_menu("", ped_lbl, "cof_pedal_pick", {prog_idx: p_idx, idx: ci}, ped_note != "", "violet", "Hold bass pedal under following chords"),
+        beat_box,
+        p_el("div", "cof-row-tail", [
+          p_btn("", "DUP", false, "", "Duplicate chord", {do: "cof_dup_chord", prog_idx: p_idx, idx: ci}),
+          p_btn("close", "", false, "red", "Remove chord", {do: "cof_remove_chord", prog_idx: p_idx, idx: ci})
+        ])
+      ]
+    })
+  end
+  if len(table_rows) == 0
+    push(table_rows, p_txt("div", "cof-empty-msg", "No chords yet — click any triad on the Circle of Fifths or Tonnetz, or pick a preset from SETS."))
+  end
+
+  # Selected chord moves & Next suggestions
+  let move_row = []
+  if sel_i >= 0 and sel_i < len(cur_chords)
+    let sel_r = sel_i < len(rows_d) ? rows_d[sel_i] : none
+    push(move_row, p_txt("span", "raw-grp-lbl", "CHORD:"))
+    push(move_row, p_btn("", "−1", false, "", "Chord down semitone", {do: "cof_one_op", prog_idx: p_idx, idx: sel_i, op: "semi_dn"}))
+    push(move_row, p_btn("", "+1", false, "", "Chord up semitone", {do: "cof_one_op", prog_idx: p_idx, idx: sel_i, op: "semi_up"}))
+    push(move_row, p_btn("", "−5", false, "", "Chord down fifth", {do: "cof_one_op", prog_idx: p_idx, idx: sel_i, op: "fifth_dn"}))
+    push(move_row, p_btn("", "+5", false, "", "Chord up fifth", {do: "cof_one_op", prog_idx: p_idx, idx: sel_i, op: "fifth_up"}))
+    for mv in [["P", "Parallel (P)"], ["L", "Leading-tone (L)"], ["R", "Relative (R)"]]
+      push(move_row, p_btn("", mv[0], false, "violet", "Append Neo-Riemannian " + mv[1], {do: "cof_walk", prog_idx: p_idx, idx: sel_i, move: mv[0]}))
+    end
+    if sel_r != none and sel_r.mine == true
+      push(move_row, p_btn("", "AUTO", true, "amber", "Reset custom voicing back to automatic voice leading", {do: "cof_clear_voicing", prog_idx: p_idx, idx: sel_i}))
+    end
+  end
+  if type(ctx.cof_suggestions) == "list" and len(ctx.cof_suggestions) > 0 and sel_i >= 0
+    push(move_row, p_txt("span", "raw-grp-lbl", "NEXT:"))
+    for sg in ctx.cof_suggestions as sgi
+      push(move_row, p_btn("", str(sg.label ?? "I"), false, "cyan", "Append suggested chord", {do: "cof_add_suggestion", prog_idx: p_idx, idx: sel_i, sug: sgi}))
+    end
+  end
+
+  # Whole progression transforms
+  let op_btns = [
+    p_txt("span", "raw-grp-lbl", "ALL:"),
+    p_btn("", "−1", false, "", "Whole progression down semitone", {do: "cof_all_op", prog_idx: p_idx, op: "semi_dn"}),
+    p_btn("", "+1", false, "", "Whole progression up semitone", {do: "cof_all_op", prog_idx: p_idx, op: "semi_up"}),
+    p_btn("", "−5", false, "", "Whole progression down fifth", {do: "cof_all_op", prog_idx: p_idx, op: "fifth_dn"}),
+    p_btn("", "+5", false, "", "Whole progression up fifth", {do: "cof_all_op", prog_idx: p_idx, op: "fifth_up"}),
+    p_btn("", "REL", false, "", "Flip all chords to relative major/minor", {do: "cof_all_op", prog_idx: p_idx, op: "rel"}),
+    p_btn("", "PAR", false, "", "Flip all chords to parallel major/minor", {do: "cof_all_op", prog_idx: p_idx, op: "par"}),
+    p_btn("", "REV", false, "", "Reverse chord order", {do: "cof_all_op", prog_idx: p_idx, op: "rev"}),
+    p_btn("", "ROT", false, "", "Rotate progression left", {do: "cof_all_op", prog_idx: p_idx, op: "rot"}),
+    p_btn("", "½×", false, "", "Halve all chord lengths", {do: "cof_all_op", prog_idx: p_idx, op: "dbl"}),
+    p_btn("", "2×", false, "", "Double all chord lengths", {do: "cof_all_op", prog_idx: p_idx, op: "half"}),
+    p_btn("plus", "ADD", false, "green", "Append suggested chord", {do: "cof_add_default", prog_idx: p_idx}),
+    p_btn("trash", "CLEAR", false, "red", "Clear progression", {do: "cof_clear", prog_idx: p_idx})
+  ]
+
+  let table_card_ch = [
+    p_el("div", "cof-table-head", [
+      p_txt("span", "raw-card-title", p_name + " · " + str(len(cur_chords)) + " CHORDS · " + str(tot_bt) + "bt / " + str(sec_b * 4) + "bt (" + str(sec_b) + "b)")
+    ]),
+    p_el_a("div", "cof-table", {id: "cof-table-body"}, table_rows)
+  ]
+  if len(move_row) > 0
+    push(table_card_ch, p_el("div", "cof-ops-row", move_row))
+  end
+  push(table_card_ch, p_el("div", "cof-ops-row", op_btns))
+  let table_card = p_el("div", "raw-card cof-table-card", table_card_ch)
+
+  # Stage layout per view
+  let wheel_card = p_el("div", "cof-box", [
+    p_el("div", "raw-title-wrap raw-card-title", [p_icon("chords", 14), p_txt("span", "", "CIRCLE OF FIFTHS")]),
+    p_el_a("div", "cof-mount", {id: "cof-wheel-mount"}, [])
+  ])
+  let tz_card = p_el("div", "cof-box", [
+    p_el("div", "raw-title-wrap raw-card-title", [p_icon("cube", 14), p_txt("span", "", "TONNETZ LATTICE")]),
+    p_el_a("div", "cof-mount", {id: "cof-tonnetz-mount"}, [])
+  ])
+  let voices_card = p_el("div", "cof-box cof-voices-box", [
+    p_el("div", "raw-title-wrap raw-card-title", [p_icon("keys", 14), p_txt("span", "", "VOICES")]),
+    p_el_a("div", "cof-mount cof-voices-mount", {id: "cof-voices-mount"}, [])
+  ])
+
+  let body_kids = [p_el("div", "cof-mode-bar", scale_chips)]
+  if view == "seq"
+    push(body_kids, p_el("div", "cof-layout", [wheel_card, table_card]))
+  elif view == "tonnetz"
+    push(body_kids, p_el("div", "cof-layout is-tonnetz", [tz_card, table_card]))
+  elif view == "voices"
+    push(body_kids, voices_card)
+    push(body_kids, table_card)
+  else
+    push(body_kids, p_el("div", "cof-stage", [wheel_card, tz_card]))
+    push(body_kids, table_card)
+  end
+
+  return p_modal("cof-modal", "Chord Progression Editor", {do: "close_cof"}, [
+    p_el("div", "ne-head", [
+      p_el("span", "raw-title-wrap", [
+        p_icon("chords", 16),
+        p_txt("span", "ne-title", "CHORDS · SEC " + str(sec_i + 1) + " · " + k_lbl + " " + sc_lbl + (p_shared > 1 ? (" · SHARED×" + str(p_shared)) : ""))
+      ]),
+      p_el("div", "raw-cluster", [
+        p_btn("chords", "SEQUENCE", view == "seq", "blue", "Circle of Fifths + Chord Table", {do: "cof_set_view", view: "seq"}),
+        p_btn("cube", "TONNETZ", view == "tonnetz", "blue", "Tonnetz Lattice + Chord Table", {do: "cof_set_view", view: "tonnetz"}),
+        p_btn("sections", "BOTH", view == "both", "blue", "Circle of Fifths & Tonnetz", {do: "cof_set_view", view: "both"}),
+        p_btn("keys", "VOICES", view == "voices", "blue", "Voice-leading piano roll & pedal editor", {do: "cof_set_view", view: "voices"}),
+        p_btn(ctx.cof_loop_on == true ? "stop" : "play", ctx.cof_loop_on == true ? "STOP" : "LOOP", ctx.cof_loop_on == true, "green", "Loop voiced progression", {do: "cof_toggle_loop", prog_idx: p_idx}),
+        p_menu("ops", "PROG", "cof_prog_pick", {sec: sec_i, idx: p_idx}, false, "violet", "Switch, fork, or apply progression across scenes"),
+        p_btn("plus", "UNIQUE", false, "", "Fork unique progression copy for this scene", {do: "cof_fork_prog", sec: sec_i}),
+        p_menu("browser", "SETS", "cof_preset_pick", {idx: p_idx}, false, "amber", "Load chord progression preset"),
+        p_btn("close", "", false, "red", "Close Progression Editor", {do: "close_cof"})
+      ])
+    ]),
+    p_el("div", "raw-drawer-body", body_kids)
+  ])
+end
+
+# ---- 9. RESTORED MINIMAL ROOMS & MODALS (Score, Learn, Hub/Samples, Perform, Patchbay, Pro, TF, Keys)
+
+def render_raw_score(song_d, st, ctx)
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let parts = []
+  for tr in song_d.tracks as i
+    push(parts, p_el("div", "raw-part-row", [
+      p_btn(_raw_mode_icon(tr.mode), tr.name != "" ? tr.name : ("T" + str(i + 1)), i == ti, "blue", "Select part", {do: "select_active_track", track: i}),
+      p_btn("", "M", tr.mute == true, "red", "Mute", {do: "toggle_mute", track: i}),
+      p_btn("", "S", tr.solo == true, "amber", "Solo", {do: "toggle_solo", track: i})
+    ]))
+  end
+  let cur_clef = st.score_clef ?? "auto"
+  let abc_open = st.score_abc_open == true
+  let stage = [
+    p_el("div", "raw-cluster", [
+      p_btn("score", st.score_full == true ? "FULL SCORE" : "SINGLE PART", st.score_full == true, "blue", "Toggle full multi-part score", {do: "score_toggle_full"}),
+      p_btn("", "AUTO", cur_clef == "auto", "cyan", "Auto clef", {do: "score_set_clef", clef: "auto"}),
+      p_btn("", "TREBLE", cur_clef == "treble", "cyan", "Treble clef", {do: "score_set_clef", clef: "treble"}),
+      p_btn("", "BASS", cur_clef == "bass", "cyan", "Bass clef", {do: "score_set_clef", clef: "bass"}),
+      p_btn("repl", "ABC", abc_open, "amber", "Toggle ABC 2.2 editor", {do: "score_toggle_abc"}),
+      p_btn("export", "SVG", false, "green", "Export SVG", {do: "ne_export_svg"})
+    ]),
+    p_el_a("div", "raw-score-paper", {id: "score-staff-paper"}, [p_txt("div", "raw-grp-lbl", "Rendering score...")])
+  ]
+  if abc_open
+    push(stage, p_el("div", "raw-card", [
+      p_field("score-abc-ta", st.score_abc_draft ?? "", "X:1\nK:C\n...", {do: "score_abc_input"}, none, true, "raw-abc-ta"),
+      p_el("div", "raw-cluster", [
+        p_btn("play", "APPLY ABC", true, "blue", "Import ABC to active pattern", {do: "score_apply_abc"}),
+        p_btn("browser", "COPY ABC", false, "", "Copy ABC text", {do: "score_copy_abc"})
+      ])
+    ]))
+  end
+  return p_el("div", "raw-score-grid", [
+    p_el("aside", "raw-card", [p_el("div", "raw-title-wrap raw-card-title", [p_icon("sections", 13), p_txt("span", "", "PARTS")]), p_el("div", "raw-col", parts)]),
+    p_el("section", "raw-col", stage)
+  ])
+end
+
+
+def render_raw_studio(st, ctx)
+  let cur = st.studio_app ?? "gallery"
+  let rtitle = str(st.studio_room_title ?? "")
+  let btns = [
+    p_btn("", "ALL", cur == "gallery", "amber", "All Studios & Labs", {do: "studio_set_app", app: "gallery"})
+  ]
+  if cur == "room" and rtitle != ""
+    push(btns, p_btn("", upper(rtitle), true, "amber", "Active SPL studio", {do: "studio_set_app", app: "room"}))
+  end
+  push(btns, p_btn("", "DRONE LAB", cur == "drone", "amber", "4-voice spectral drone + 12-band Fixed Filter Bank", {do: "studio_set_app", app: "drone"}))
+  push(btns, p_btn("", "VISUAL LAB", cur == "visuals", "cyan", "10 generative shaders, Pixel Paint & SPL pictures", {do: "studio_set_app", app: "visuals"}))
+  push(btns, p_btn("", "SOLAR", cur == "solar", "blue", "Orbital Euclidean rhythm composer", {do: "studio_set_app", app: "solar"}))
+  push(btns, p_btn("", "LIFE", cur == "life", "green", "Conway Game of Life sequencer", {do: "studio_set_app", app: "life"}))
+  push(btns, p_btn("", "GRAVITY", cur == "gravity", "violet", "Gravity Arp & Pendulum Clock", {do: "studio_set_app", app: "gravity"}))
+  push(btns, p_btn("", "GARDEN", cur == "garden", "green", "Sound Garden & Pocket Harp", {do: "studio_set_app", app: "garden"}))
+  push(btns, p_btn("", "SUBWAY", cur == "subway", "amber", "Harmonic Subway chord map", {do: "studio_set_app", app: "subway"}))
+  push(btns, p_btn("", "BANDSTAND", cur == "bandstand", "blue", "2D Acoustic Stage pan/depth mixer", {do: "studio_set_app", app: "bandstand"}))
+  push(btns, p_btn("", "TAPE & RACKS", cur == "racks", "red", "Generation-loss lab & modular racks", {do: "studio_set_app", app: "racks"}))
+  let nav = p_el("div", "raw-cluster", btns)
+  return p_el("div", "raw-studio", [
+    nav,
+    p_el_a("div", "raw-studio-stage", {id: "studio-labs-stage"}, [
+      p_txt("div", "raw-note-txt", "Loading Studio...")
+    ])
+  ])
+end

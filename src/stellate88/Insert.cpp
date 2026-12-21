@@ -113,6 +113,14 @@ void InsertProc::provision(int t) {
 }
 
 void InsertProc::reset() {
+    type = INS_OFF;
+    wet = 0;
+    lat = 0;
+    w = 0;
+    for (float& x : lastP) x = 0;
+    for (float& x : uLast) x = 0;
+    std::fill(ring[0].begin(), ring[0].end(), int16_t(0));
+    std::fill(ring[1].begin(), ring[1].end(), int16_t(0));
     mmf.reset(); mmFresh = true;
     ic1[0] = ic1[1] = ic2[0] = ic2[1] = 0;
     cPk = cMs = cGr = 0;

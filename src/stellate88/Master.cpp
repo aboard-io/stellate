@@ -149,6 +149,7 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
             for (int b = 0; b < 3; ++b) {
                 const double x = ms[b] / (2.0 * cnt);
                 glueEnv[b] += (x - glueEnv[b]) * (x > glueEnv[b] ? glueAtt[b] : glueRel[b]);
+                if (x == 0.0 && glueEnv[b] < 1e-12) glueEnv[b] = 0.0;
                 const double db = glueEnv[b] > 1e-12 ? 10 * s88m::log10(glueEnv[b]) : -120;
                 const double over = db - (thrBase[b] - 8 * glue);
                 double gr = 0;
@@ -230,10 +231,15 @@ void Master::process(float* L, float* R, int n, const MixSettings& m, bool playi
         for (int c = 0; c < 2; ++c) {
             float* x = c ? R : L;
             for (int i = 0; i < n; ++i) {
-                const float u = x[i] * d + bias, u1 = tapeU1[c];
-                const float du = u - u1;
-                const float r = std::fabs(du) > 1e-5f ? (residF(u) - residF(u1)) / du : resid(0.5f * (u + u1));
-                tapeU1[c] = u;
+                const double s = S;
+                auto residFd = [s](double z) {
+                    const double v = std::fabs(z / s);
+                    return s * s * (v <= 1.0 ? v * v * 0.5 - v * v * v * v / 12.0 : (2.0 / 3.0) * v - 0.25) - z * z * 0.5;
+                };
+                const double u = double(x[i]) * d + bias, u1 = double(tapeU1[c]);
+                const double du = u - u1;
+                const float r = std::fabs(du) > 1e-6 ? float((residFd(u) - residFd(u1)) / du) : resid(float(0.5 * (u + u1)));
+                tapeU1[c] = float(u);
                 // (r0 takes the bias's own offset off; what DC the bias leaves with the signal is some 50 dB down: no
                 // high-pass after the limiter, which would lift its peaks)
                 eIn += double(x[i]) * x[i];

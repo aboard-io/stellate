@@ -7,6 +7,7 @@
 #include "Dests.h"
 #include <algorithm>
 #include <cstring>
+#include <new>
 #include "Maths.h"
 
 namespace s88 {
@@ -539,7 +540,11 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.spOn = false;
     v.graceAt = 0;
     v.choirOp = voiceOp;
-    for (int i = 0; i < numOps; ++i) if (isSingingOp(P.ops[size_t(i)]) && v.choirs[i]) *v.choirs[i] = Choir();
+    for (int i = 0; i < numOps; ++i)
+        if (isSingingOp(P.ops[size_t(i)]) && v.choirs[i]) {
+            v.choirs[i]->~Choir();
+            new (v.choirs[i]) Choir();
+        }
     if (voiceOp >= 0 && v.segs) {
         v.nsegs = 0;
         const char* word = "ah";

@@ -793,3 +793,32 @@ target_compile_definitions(s88fit PRIVATE S88_FIT)
 target_compile_options(s88fit PRIVATE $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
 find_package(Threads)
 target_link_libraries(s88fit PRIVATE s88_engine Threads::Threads)
+
+# =============================================================================
+# Open-Source Quality Suites (Surge XT / Shortcircuit XT / Airwindows patterns)
+# =============================================================================
+# Exhaustive DSP matrix: filters, send FX, inserts, waves & drums across SRs & edge block sizes
+add_executable(s88dspmatrix tests/s88_dsp_matrix.cpp)
+target_link_libraries(s88dspmatrix PRIVATE s88_engine)
+add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Real-time contract: zero audio-thread allocations (ScopedNoAlloc), lock-free stress, block-size invariance
+add_executable(s88rtcontract tests/s88_rt_contract.cpp)
+target_link_libraries(s88rtcontract PRIVATE s88_engine Threads::Threads)
+target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
+add_test(NAME s88rtcontract COMMAND s88rtcontract WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# State round-trip (bit-identical save/load across all factory songs) & adversarial JSON resilience
+add_executable(s88stateroundtrip tests/s88_state_roundtrip.cpp)
+target_link_libraries(s88stateroundtrip PRIVATE s88_engine)
+target_compile_definitions(s88stateroundtrip PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
+add_test(NAME s88stateroundtrip COMMAND s88stateroundtrip WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+
+# Unified code-quality pipeline target (Surge XT pattern)
+if(NODE_EXECUTABLE)
+  add_custom_target(code-quality-pipeline-checks
+    COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tools/code_quality_check.mjs
+    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+    COMMENT "Running Stellate 88 unified code quality pipeline checks"
+    VERBATIM)
+endif()

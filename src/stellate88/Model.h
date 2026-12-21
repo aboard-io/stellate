@@ -531,6 +531,12 @@ struct Seg {
     // constriction (where, 0 glottis .. 1 lips; its area, cm2; its weight 0..1) and a second (R, L, W), the lips rounded
     // (0..1), the velum's opening (cm2), the glottis held apart (cm2: the voiceless sounds)
     float q1 = 0, q2 = 0, cx = 0.9f, ca = 1, cw = 0, cx2 = 0.4f, ca2 = 1, cw2 = 0, lips = 0, velum = 0, abd = 0;
+    // VOX-ML v4 logical phoneme metadata (trivially copyable, zero heap)
+    char ph[4] = {};      // canonical logical phoneme code ("CH", "J", "AY", "P", "_", ...) preserved across sub-segments
+    uint8_t stress = 0;   // lexical stress (0 none, 1 primary, 2 secondary)
+    uint8_t pflags = 0;   // bit0=sylStart, bit1=sylEnd, bit2=wordStart, bit3=wordEnd
+    uint8_t punct = 0;    // trailing punctuation (0 none, 1 ", ; :", 2 ". !", 3 "?")
+    uint8_t evHead = 1;   // 1 on first Seg emitted for a logical phoneme, 0 on continuation sub-segments (B, A, G, CH[F])
 };
 std::vector<std::string> wordPhonemes(const std::string& word);
 std::vector<Seg> wordSegments(const std::string& word);

@@ -227,5 +227,93 @@ for (const clock of [true, false]) {
   check((await answer(5)) !== undefined, 'a call it cannot answer still answers');
 }
 
+// ---------------------------------------------------------------- all 6 voice/choir/speech engines sound (non-silent, finite)
+{
+  const e = await engine(sr);
+  const voxPath = join(root, 'ui', 'cards', 'vox-ml.bin');
+  const voxBytes = readFileSync(voxPath);
+  const nm = (() => { const n = e.m.lengthBytesUTF8('vox-ml') + 1, p = e.m._malloc(n); e.m.stringToUTF8('vox-ml', p, n); return p; })();
+  const ej = (() => { const n = e.m.lengthBytesUTF8('{}') + 1, p = e.m._malloc(n); e.m.stringToUTF8('{}', p, n); return p; })();
+  const pv = e.m._malloc(voxBytes.length);
+  e.m.HEAPU8.set(voxBytes, pv);
+  check(e.m._s88_load_card(nm, ej, pv, voxBytes.length) === 1, 'vox-ml neural card loads in WASM');
+  e.m._free(nm); e.m._free(ej); e.m._free(pv);
+
+  const base = JSON.parse(demo);
+  const cases = [
+    ['KLATT (0)', 0, 1, 0, 1],
+    ['TUBE (1)', 1, 1, 0, 1],
+    ['FOF (2)', 2, 2, 0, 2],
+    ['CUBE (3)', 3, 2, 0, 2],
+    ['VOX-ML SING (4)', 4, 1, 1, 1],
+    ['VOX-ML SPEECH (4)', 4, 1, 9, 1],
+    ['VOX-ML CHOIR (4, 4V)', 4, 2, 1, 4],
+    ['SUNG (5)', 5, 1, 1, 1],
+  ];
+  let allOk = true;
+  const summary = [];
+  for (const [label, eng, vt, style, choir] of cases) {
+    const s = structuredClone(base);
+    const p = structuredClone(base.tracks[7].patch);
+    p.filter = 0; p.cut = 127; p.algo = 11;
+    p.ops[0].engine = eng; p.ops[0].voiceType = vt; p.ops[0].style = style; p.ops[0].choir = choir;
+    p.ops[1].type = 'OFF';
+    s.tracks = [Object.assign({}, base.tracks[7], {
+      name: label, mode: 0, level: 90, mute: false, solo: false, lyric: 'hello world listen to the river',
+      patch: p,
+      patterns: [{ name: 'P1', len: 16, notes: [{ s: 0, n: 60, v: 110, d: 8, w: 'hel-' }, { s: 8, n: 64, v: 110, d: 8, w: 'lo' }] }]
+    })];
+    s.scenes = [{ name: 'S1', pats: [0] }];
+    s.sections = [{ scene: 0, bars: 2, repeat: 1 }];
+    e.call('setSong', JSON.stringify(s));
+    e.call('stop'); e.call('play');
+    const out = { L: [], R: [] };
+    e.render(sr, out);
+    e.call('stop');
+    let peak = 0, bad = 0;
+    for (const b of out.L.concat(out.R)) for (const x of b) { if (!Number.isFinite(x)) bad++; peak = Math.max(peak, Math.abs(x)); }
+    summary.push(`${label}:${peak.toFixed(2)}`);
+    if (bad > 0 || peak <= 0.1) allOk = false;
+  }
+  console.log('     voice engines peaks: ' + summary.join(' '));
+  check(allOk, 'all 6 voice/choir/speech engines (KLATT, TUBE, FOF, CUBE, VOX-ML, SUNG) render non-silent finite audio');
+}
+
+// ---------------------------------------------------------------- per-pad drum strip EQ & insert DSP effect
+{
+  const e = await engine(sr);
+  const base = JSON.parse(demo);
+  const drumIdx = base.tracks.findIndex(t => t.mode === 3);
+  const renderDrum = (modFn) => {
+    const s = structuredClone(base);
+    s.tracks.forEach((t, i) => { t.mute = (i !== drumIdx); t.solo = (i === drumIdx); });
+    if (modFn) modFn(s.tracks[drumIdx]);
+    e.call('setSong', JSON.stringify(s));
+    e.call('stop'); e.call('play');
+    const out = { L: [], R: [] };
+    e.render(sr, out);
+    e.call('stop');
+    let sum = 0, bad = 0;
+    const flat = [];
+    for (const b of out.L) for (const x of b) { if (!Number.isFinite(x)) bad++; sum += x * x; flat.push(x); }
+    return { rms: Math.sqrt(sum / flat.length), bad, flat };
+  };
+  const rDry = renderDrum(null);
+  const rEq = renderDrum(tr => {
+    tr.kit[0].strip = { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: null, eq: { on: 1, cut: 0, low: 127, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90 } };
+  });
+  const rIns = renderDrum(tr => {
+    tr.kit[0].strip = { level: 100, pan: 0, sends: [0, 0, 0], sendPre: [0, 0, 0], insert: { type: 'DRIVE', on: 1, mix: 100, mode: 0, p: [80, 60, 50, 50], steps: 0xFFFF }, eq: null };
+  });
+  let eqDiff = 0, insDiff = 0;
+  for (let i = 0; i < rDry.flat.length; i++) {
+    eqDiff = Math.max(eqDiff, Math.abs(rEq.flat[i] - rDry.flat[i]));
+    insDiff = Math.max(insDiff, Math.abs(rIns.flat[i] - rDry.flat[i]));
+  }
+  console.log(`     pad 0 strip DSP: dry rms=${rDry.rms.toFixed(4)} eqDiff=${eqDiff.toFixed(4)} insDiff=${insDiff.toFixed(4)}`);
+  check(rDry.bad === 0 && rEq.bad === 0 && rIns.bad === 0 && rDry.rms > 0.01 && eqDiff > 0.02 && insDiff > 0.02,
+    'drum pad strip EQ and insert FX audibly process audio in WASM');
+}
+
 console.log(failures ? 'WASM TEST FAILED' : 'WASM TEST PASSED');
 process.exit(failures ? 1 : 0);

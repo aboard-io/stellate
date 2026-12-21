@@ -1,6 +1,8 @@
 #include "Speech.h"
 #include "Glottis.h"
 #include "Tract.h"
+#include "VoxRealDurs.h"
+#include "VoxV3Bands.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -281,6 +283,66 @@ void Bp::set(double f, double bw, double sr) {
     g = float((1 - r * r) / 2);
 }
 
+namespace {
+// Exact 12-dim articulatory feature vector matching tools/vox2_train/extract_and_train.py ART_MAP:
+// [isVowel, vHeight, vBack, vRound, isStop, isFric, isNasal, isLiquid, isGlide, isVoiced, place, isPause]
+void fillArtCode(const char* k, char kind, float out[12]) {
+    static const float PAU[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5f, 1 };
+    if (!k || !k[0] || kind == 'P' || std::strcmp(k, "_") == 0) {
+        std::memcpy(out, PAU, sizeof(PAU)); return;
+    }
+    auto set = [&](float a, float b, float c, float d, float e, float f,
+                   float g, float h, float i, float j, float l, float m) {
+        out[0]=a; out[1]=b; out[2]=c; out[3]=d; out[4]=e; out[5]=f;
+        out[6]=g; out[7]=h; out[8]=i; out[9]=j; out[10]=l; out[11]=m;
+    };
+    if (std::strcmp(k, "IY") == 0) { set(1, 1.00f, 0.10f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "IH") == 0) { set(1, 0.80f, 0.20f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "EY") == 0) { set(1, 0.65f, 0.20f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "EH") == 0 || std::strcmp(k, "E") == 0) { set(1, 0.45f, 0.25f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AE") == 0) { set(1, 0.15f, 0.30f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AA") == 0) { set(1, 0.05f, 0.80f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AO") == 0) { set(1, 0.35f, 0.90f, 1, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "OH") == 0 || std::strcmp(k, "OW") == 0) { set(1, 0.55f, 0.90f, 1, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "UH") == 0) { set(1, 0.75f, 0.75f, 1, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "UW") == 0) { set(1, 0.95f, 0.95f, 1, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AH") == 0) { set(1, 0.35f, 0.60f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AX") == 0) { set(1, 0.50f, 0.50f, 0, 0, 0, 0, 0, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "ER") == 0) { set(1, 0.55f, 0.55f, 0.3f, 0, 0, 0, 1, 0, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AY") == 0) { set(1, 0.25f, 0.55f, 0, 0, 0, 0, 0, 1, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "AW") == 0) { set(1, 0.25f, 0.75f, 0.5f, 0, 0, 0, 0, 1, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "OY") == 0) { set(1, 0.45f, 0.65f, 0.5f, 0, 0, 0, 0, 1, 1, 0.5f, 0); return; }
+    if (std::strcmp(k, "P") == 0)  { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0.00f, 0); return; }
+    if (std::strcmp(k, "B") == 0)  { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0.00f, 0); return; }
+    if (std::strcmp(k, "T") == 0)  { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0.50f, 0); return; }
+    if (std::strcmp(k, "D") == 0 || std::strcmp(k, "DX") == 0) { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0.50f, 0); return; }
+    if (std::strcmp(k, "K") == 0)  { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1.00f, 0); return; }
+    if (std::strcmp(k, "G") == 0)  { set(0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1.00f, 0); return; }
+    if (std::strcmp(k, "CH") == 0) { set(0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0.65f, 0); return; }
+    if (std::strcmp(k, "J") == 0)  { set(0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0.65f, 0); return; }
+    if (std::strcmp(k, "F") == 0)  { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.10f, 0); return; }
+    if (std::strcmp(k, "V") == 0)  { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0.10f, 0); return; }
+    if (std::strcmp(k, "TH") == 0) { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.35f, 0); return; }
+    if (std::strcmp(k, "DH") == 0) { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0.35f, 0); return; }
+    if (std::strcmp(k, "S") == 0)  { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.50f, 0); return; }
+    if (std::strcmp(k, "Z") == 0)  { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0.50f, 0); return; }
+    if (std::strcmp(k, "SH") == 0) { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0.72f, 0); return; }
+    if (std::strcmp(k, "ZH") == 0) { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0.72f, 0); return; }
+    if (std::strcmp(k, "H") == 0)  { set(0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1.00f, 0); return; }
+    if (std::strcmp(k, "M") == 0)  { set(0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0.00f, 0); return; }
+    if (std::strcmp(k, "N") == 0)  { set(0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0.50f, 0); return; }
+    if (std::strcmp(k, "NG") == 0) { set(0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1.00f, 0); return; }
+    if (std::strcmp(k, "L") == 0)  { set(0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0.50f, 0); return; }
+    if (std::strcmp(k, "R") == 0)  { set(0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0.65f, 0); return; }
+    if (std::strcmp(k, "W") == 0)  { set(0, 0.80f, 0.90f, 1, 0, 0, 0, 0, 1, 1, 0.00f, 0); return; }
+    if (std::strcmp(k, "Y") == 0)  { set(0, 0.90f, 0.10f, 0, 0, 0, 0, 0, 1, 1, 0.70f, 0); return; }
+    std::memcpy(out, PAU, sizeof(PAU));
+}
+void fillArtFeat(const Seg& sg, float out[12]) {
+    fillArtCode(sg.k, sg.kind, out);
+}
+} // namespace
+
 void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSetup& su, double rate) {
     const bool legato = on && !fin; // a word sung straight on from the last: no gap, the filters keep ringing
     sing::pulseTables();               // (built already: Engine::prepare)
@@ -409,7 +471,64 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     const float baseLen = su.len >= 13 ? su.len : ti.len;
     // TUBE: the singers that sing through it (a legato word keeps each singer's engine)
     anyTube = false;
-    for (int i = 0; i < n; ++i) anyTube = anyTube || (legato ? sg[i].engine : std::clamp(su.engines[i], 0, SE_COUNT - 1)) == SE_TUBE;
+    bool anyVoxMl = false;
+    for (int i = 0; i < n; ++i) {
+        const int eng = legato ? sg[i].engine : std::clamp(su.engines[i], 0, SE_COUNT - 1);
+        anyTube = anyTube || eng == SE_TUBE;
+        anyVoxMl = anyVoxMl || eng == SE_VOX_ML;
+    }
+    // VOX-ML v4: encode the full logical phoneme sequence ONCE (non-causal dilated Conv1D + learned durations)
+    vox4Count = 0;
+    const pnet::Vox4Model& v4 = pnet::registry().vox4;
+    if (anyVoxMl && v4.loaded && nsegs > 0) {
+        // Map Stellate voice types -> 5 CMU Arctic speakers: 0(BASS)->2(rms), 1(TENOR)->0(bdl), 2(ALTO)->3(clb), 3(SOPRANO)->1(slt)
+        static const int TYPE_TO_SPK[4] = { 2, 0, 3, 1 };
+        vox4Spk = (type >= 0 && type < 4) ? std::min(TYPE_TO_SPK[type], std::max(0, v4.nSpk - 1)) : 0;
+        const int segCap = std::min(nsegs, 1024);
+        int pCount = 0;
+        for (int i = 0; i < segCap; ++i) {
+            const bool isHead = (i == 0) || (segs[i].evHead != 0);
+            if (isHead && pCount < MAX_VOX4_PH) {
+                Vox4Phone vp;
+                vp.segStart = i;
+                vp.segEnd = i;
+                vp.isPause = (segs[i].kind == 'P' || std::strcmp(segs[i].ph[0] ? segs[i].ph : segs[i].k, "_") == 0);
+                vox4Ph[pCount++] = vp;
+            }
+            const int curP = std::max(0, pCount - 1);
+            vox4Ph[curP].segEnd = i;
+            vox4SegToPh[i] = curP;
+        }
+        vox4Count = pCount;
+        if (vox4Count > 0) {
+            float pFeat[MAX_VOX4_PH * pnet::VOX4_PDIM_MAX] = {};
+            float durOut[MAX_VOX4_PH] = {};
+            const int PD = v4.pDim;
+            for (int p = 0; p < vox4Count; ++p) {
+                const Seg& head = segs[vox4Ph[p].segStart];
+                const char* code = head.ph[0] ? head.ph : head.k;
+                float* row = pFeat + size_t(p) * size_t(PD);
+                fillArtCode(code, head.kind, row);
+                vox4Ph[p].isPause = (row[11] > 0.5f);
+                vox4Ph[p].isVoiced = (row[9] > 0.5f);
+                if (PD >= 20) {
+                    row[12] = head.stress > 0 ? 1.f : 0.f;
+                    row[13] = (head.pflags & 4) ? 1.f : 0.f; // wordStart
+                    row[14] = (head.pflags & 8) ? 1.f : 0.f; // wordEnd
+                    row[15] = (head.pflags & 1) ? 1.f : 0.f; // sylStart
+                    row[16] = (head.pflags & 2) ? 1.f : 0.f; // sylEnd
+                    row[17] = (head.punct == 1) ? 1.f : 0.f;
+                    row[18] = (head.punct == 2) ? 1.f : 0.f;
+                    row[19] = (head.punct == 3) ? 1.f : 0.f;
+                }
+                if (20 + vox4Spk < PD) row[20 + vox4Spk] = 1.f;
+            }
+            v4.encodePhrase(pFeat, vox4Count, vox4ScratchA, vox4ScratchB, vox4Proj, durOut);
+            for (int p = 0; p < vox4Count; ++p) {
+                vox4Ph[p].durMs = vox4Ph[p].isPause ? std::clamp(durOut[p], 40.f, 220.f) : std::clamp(durOut[p], 22.f, 360.f);
+            }
+        }
+    }
     airA = float(1 - s88m::exp(-2 * PI * AIR_HZ / sr));
     if (anyTube && tubeRate != sr) { tube.prepare(sr); tubeRate = sr; tubeLpK = float(1 - s88m::exp(-2 * PI * 4000 / sr)); }
     for (int i = 0; i < maxSingers; ++i) {
@@ -436,6 +555,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
         if (spoken && g.engine == SE_CUBE) g.engine = ti.buzz ? SE_KLATT : SE_SUNG;
         g.ddsp.prepare(sr);
         g.pnetRunner.reset();
+        g.vox4Runner.reset();
+        g.vox4Idx = 0; g.vox4T = 0; g.vox4AmpSm = 0; g.vox4ApSm = 0.25f; g.vox4VuvSm = 0;
         if (g.engine == SE_SUNG && !legato) g.sung.prepare(sr, g.rng ^ 0x5D588B65u);
         g.wait = legato ? 0 : onset[i] + inhaleLen;
         g.rng = su.seed * 2654435761u + uint32_t(i) * 40503u + 1;
@@ -520,7 +641,8 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
             for (int k = 0; k < 5; ++k) g.fof[k] = keep.fof[k];
             for (int k = 0; k < 3; ++k) g.fn[k] = keep.fn[k];
             g.wh = keep.wh; g.engine = keep.engine;
-            g.pnetRunner = keep.pnetRunner; g.ddsp = keep.ddsp; g.pnetMicroSt = keep.pnetMicroSt; g.pnetPrimed = keep.pnetPrimed;
+            g.pnetRunner = keep.pnetRunner; g.vox4Runner = keep.vox4Runner; g.ddsp = keep.ddsp; g.pnetMicroSt = keep.pnetMicroSt; g.pnetPrimed = keep.pnetPrimed;
+            g.vox4AmpSm = keep.vox4AmpSm; g.vox4ApSm = keep.vox4ApSm; g.vox4VuvSm = keep.vox4VuvSm;
             g.sung = keep.sung; // (SUNG: the same breath, its harmonics gliding on)
             g.lastTarget = keep.lastTarget; g.haveTarget = keep.haveTarget; g.prepLeft = keep.prepLeft; g.prepBy = keep.prepBy;
             g.moveWn = keep.moveWn; g.dipT = keep.dipT;
@@ -702,6 +824,29 @@ void Choir::advance(Singer& s, double ms) {
     if (s.done) return;
     if (s.wait > 0) { s.wait -= ms; if (s.wait > 0) return; ms = -s.wait; s.wait = 0; }
     if (s.lagLeft > 0) return; // (a double, legato: its word a little behind the lead's)
+    // VOX-ML v4 SAY mode: advance as logical phonemes using the neural phrase encoder's learned durMs!
+    if (spoken && hold < 0 && s.engine == SE_VOX_ML && pnet::registry().vox4.loaded && vox4Count > 0) {
+        s.vox4T += ms;
+        while (s.vox4Idx < vox4Count) {
+            const float dms = std::max(18.f, vox4Ph[s.vox4Idx].durMs);
+            if (s.vox4T < double(dms)) {
+                s.idx = vox4Ph[s.vox4Idx].segStart;
+                return;
+            }
+            s.vox4T -= double(dms);
+            if (s.vox4Idx + 1 >= vox4Count) {
+                s.vox4Idx = vox4Count - 1;
+                s.idx = vox4Ph[s.vox4Idx].segEnd;
+                s.vox4T = double(dms);
+                s.done = true;
+                return;
+            }
+            s.vox4Idx++;
+            s.idx = vox4Ph[s.vox4Idx].segStart;
+            if (vox4Ph[s.vox4Idx].isPause) spkAge = 0;
+        }
+        return;
+    }
     // (in song, hold >= 0, consonants pace with diction: higher diction preserves clear stops/fricatives, lower diction melts into vowel melody)
     const char kd = segs[s.idx].kind;
     // (spoken too: at the rules' own pace the words were heard less well, 52 % of them wrong against 50, docs/VOICE.md 6.3)
@@ -710,7 +855,15 @@ void Choir::advance(Singer& s, double ms) {
     const float consPace = lerpf(1.32f, 0.95f, clampf(c.diction / 100.f, 0.f, 1.f)) * (spoken ? (1.28f * (lenMs > 0 ? clampf(SPK_SYL_MS / lenMs, 1.f, SPK_CONS_MAX) : 1.15f)) : 1.f);
     const float spkStopK = (spoken && kd == 'C') ? 1.4f : 1.f;
     const float spkSayVowK = (spoken && hold < 0 && vowelish(kd)) ? 1.18f : 1.f;
-    s.t += (hold >= 0 || spoken) && !vowelish(kd) && s.idx != hold ? ms * consPace * spkStopK : ms * spkSayVowK;
+    float stepAdv = (hold >= 0 || spoken) && !vowelish(kd) && s.idx != hold ? float(ms) * consPace * spkStopK : float(ms) * spkSayVowK;
+    // Align spoken VOX-ML phoneme pacing with measured CMU Arctic studio durations
+    if (spoken && hold < 0 && s.engine == SE_VOX_ML && kd != 'P' && s.idx != hold) {
+        const Seg& sgD = segs[s.idx];
+        const float targetMs = realPhoneDurMs(sgD.k, sgD.dur);
+        const float realK = clampf(sgD.dur / std::max(25.f, targetMs), 0.72f, 1.85f);
+        stepAdv = float(ms) * realK * (lenMs > 0 ? clampf(SPK_SYL_MS / lenMs, 1.f, 1.45f) : 1.f);
+    }
+    s.t += double(stepAdv);
     for (;;) {
         const Seg& g = segs[s.idx];
         if (s.idx == hold && !released) {
@@ -738,6 +891,9 @@ void Choir::advance(Singer& s, double ms) {
                 if (vless) s.spkPert = 0.7f;
                 else if (vcd) s.spkPert = -0.4f;
             }
+        }
+        if (ng.kind == 'P' && spoken) {
+            spkAge = 0; // reset declination gently at comma / sentence boundaries
         }
         if (ng.kind == 'B') { // the release of a stop: a click and a burst of shaped noise
             const float dk = 0.7f + 0.6f * c.diction / 100;
@@ -1213,14 +1369,20 @@ void Choir::control(int count, const ChoirCtl& ctl) {
         if (s.spkPert != 0.f) { s.spkPert *= float(s88m::exp(-dt * 1000.0 / 30.0)); if (std::fabs(s.spkPert) < 1e-3f) s.spkPert = 0.f; }
         if (style == SS_SPOKEN) { // (speech's tune over the note + consonant-intrinsic F0 perturbation)
             if (hold < 0) {
-                // Continuous SAY prosody: gentle declination + natural syllable pitch arch (instead of monotone cliff drop!)
+                // Continuous SAY prosody: phrase-reset declination + natural word-length stress (no periodic sine warble!)
                 const Seg& curS = segs[std::clamp(s.idx, 0, std::max(0, nsegs - 1))];
                 const bool isSchwa = std::strcmp(curS.k, "AX") == 0;
-                const float decl = 1.6f * std::min(spkAge / 1000.f, 2.5f);
-                const float phraseWave = 1.35f * s88m::sin(float(2.0 * PI) * spkAge / 920.f);
-                const float sylLift = vowelish(curS.kind) ? (isSchwa ? -0.9f : 1.55f * s88m::sin(float(PI) * clampf(float(s.t / std::max(1.0, double(curS.dur))), 0.f, 1.f))) : 0.f;
-                const float endFall = (s.idx + 3 >= nsegs) ? -2.2f * clampf(float(s.idx + 3 - nsegs) / 3.f, 0.f, 1.f) : 0.f;
-                target += 1.4f + phraseWave + sylLift - decl + endFall + s.spkPert;
+                const bool nextIsPause = (s.idx + 1 < nsegs && segs[s.idx + 1].kind == 'P') || (s.idx + 2 < nsegs && segs[s.idx + 2].kind == 'P');
+                const float decl = 1.15f * std::min(spkAge / 1000.f, 2.6f);
+                float stress = 0.f;
+                if (vowelish(curS.kind)) {
+                    const float u = clampf(float(s.t / std::max(1.0, double(curS.dur))), 0.f, 1.f);
+                    if (isSchwa) stress = -0.8f;
+                    else if (curS.dur >= 120.f) stress = 1.15f * s88m::sin(float(PI) * u);
+                }
+                const float contRise = (nextIsPause && s.idx + 3 < nsegs) ? 1.35f : 0.f;
+                const float endFall = (s.idx + 2 >= nsegs) ? -2.6f * clampf(float(s.idx + 2 - nsegs) / 2.f, 0.f, 1.f) : 0.f;
+                target += 0.9f + stress + contRise - decl + endFall + s.spkPert;
             } else {
                 const float u = clampf(float(noteMs) / (lenMs > 0 ? lenMs : 300.f), 0, 1);
                 target += spkAcc * s88m::sin(float(PI) * std::min(1.f, u * 1.5f)) - SPK_DECL * std::min(spkAge / 1000, SPK_DECL_S) + s.spkPert;
@@ -1673,7 +1835,9 @@ void Choir::run(float in, float& L, float& R) {
                         : s.engine == SE_SUNG ? sungRun(s, src, aspN, in, av, ah, af, ab, k)
                         : klatt(s, src, aspN, in, av, ah, af, ab, k);
         // (the ring: the voiced source through the epilarynx's resonance, at the tract's own level: its AGC, EFFORT's level)
-        const float o = s.ringG > 0 ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
+        // Skip extra sawtooth ring resonator on VOX-ML v2 real-speech model (it already models the speaker's 3 kHz resonance)
+        const bool skipRing = (s.engine == SE_VOX_ML && (pnet::registry().vox4.loaded || (pnet::registry().get(pnet::ROLE_VOX) && pnet::registry().get(pnet::ROLE_VOX)->inDim >= 42)));
+        const float o = (s.ringG > 0 && !skipRing) ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
         const float trim = ENGINE_TRIM[s.engine == SE_CUBE && c.cube == nullptr ? SE_KLATT : s.engine];
         each[i] = o * s.gainNow * trim * s.lvl;
         L += each[i] * s.panL;
@@ -1724,8 +1888,266 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const float midi = float(69.0 + 12.0 * s88m::log2(std::max(30.0, double(s.hz)) / 440.0));
 
     pnet::DdspParams dp;
+    const pnet::Vox4Model& v4 = pnet::registry().vox4;
+    if (v4.loaded && vox4Count > 0) {
+        int pIdx = 0;
+        float pProg = prog;
+        if (spoken && hold < 0) {
+            pIdx = std::clamp(s.vox4Idx, 0, vox4Count - 1);
+            pProg = clampf(float(s.vox4T / std::max(18.0, double(vox4Ph[pIdx].durMs))), 0.f, 1.f);
+        } else {
+            pIdx = std::clamp(vox4SegToPh[std::clamp(s.idx, 0, std::min(nsegs - 1, 1023))], 0, vox4Count - 1);
+            const Vox4Phone& vp = vox4Ph[pIdx];
+            float tot = 0, bef = 0;
+            for (int k = vp.segStart; k <= vp.segEnd && k < nsegs; ++k) {
+                if (k < s.idx) bef += segs[k].dur;
+                tot += segs[k].dur;
+            }
+            pProg = clampf((bef + float(s.t)) / std::max(1.f, tot), 0.f, 1.f);
+        }
+        const Vox4Phone& vp = vox4Ph[pIdx];
+        const int PD = v4.projDim;
+        float x[pnet::MAX_IN] = {};
+        std::memcpy(x, vox4Proj + size_t(pIdx) * size_t(PD), size_t(PD) * sizeof(float));
+        constexpr double PI_D = 3.14159265358979323846;
+        x[PD + 0] = pProg;
+        x[PD + 1] = float(s88m::sin(PI_D * double(pProg)));
+        x[PD + 2] = float(s88m::cos(PI_D * double(pProg)));
+        x[PD + 3] = float(s88m::log(double(std::max(18.f, vp.durMs) / 80.f)));
+        x[PD + 4] = vox4Count > 1 ? clampf(float(pIdx) / float(vox4Count - 1), 0.f, 1.f) : 0.5f;
+        x[PD + 5] = vp.isPause ? 1.f : 0.f;
+        x[PD + 6] = vp.isVoiced ? 1.f : 0.f;
+        x[PD + 7] = spoken ? 0.f : 1.f;
+
+        v4.stepFrame(s.vox4Runner, x);
+        const float* y = s.vox4Runner.y;
+        const int NH = v4.nHBands, NN = v4.nNBands;
+        const float rawAmp = clampf(y[NH + NN], 0.f, 1.2f);
+        const float rawAp = clampf(y[NH + NN + 1], 0.f, 1.f);
+        const float predF0St = clampf(y[NH + NN + 2], -9.f, 9.f);
+        const float rawVuv = clampf(y[NH + NN + 3], 0.f, 1.f);
+
+        // Gentle asymmetric 1-pole smoothing kills choppy phoneme-boundary dropouts while preserving sharp stops
+        if (snapNow) {
+            s.vox4AmpSm = rawAmp; s.vox4ApSm = rawAp; s.vox4VuvSm = rawVuv;
+        } else {
+            s.vox4AmpSm += (rawAmp - s.vox4AmpSm) * (rawAmp > s.vox4AmpSm ? 0.65f : 0.36f);
+            s.vox4ApSm += (rawAp - s.vox4ApSm) * 0.45f;
+            s.vox4VuvSm += (rawVuv - s.vox4VuvSm) * 0.48f;
+        }
+        const float predAmp = s.vox4AmpSm;
+        const float predAp = s.vox4ApSm;
+        const float vuvMix = spoken ? clampf(s.vox4VuvSm * 0.84f + (vp.isVoiced ? 0.16f : 0.f), 0.f, 1.f) : std::max(vp.isVoiced ? 1.f : 0.f, s.vox4VuvSm * 0.85f);
+        const float vuvGate = smoothstep((vuvMix - 0.14f) / 0.42f);
+
+        dp.useBands = true;
+        dp.glottalPhase = true;
+        dp.hiHBandDb = y;
+        dp.hiHHz = v4.hHz;
+        dp.hiHBands = NH;
+        dp.hiNBandDb = y + NH;
+        dp.hiNHz = v4.nHz;
+        dp.hiNBands = NN;
+        dp.formantOverlay = spoken ? 0.f : (0.10f + 0.12f * enun);
+        dp.oddEven = 0.50f;
+        const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
+        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
+        dp.singerRing = spoken ? 0.f : clampf(0.06f + 0.30f * ringAmt, 0.f, 0.48f);
+        dp.brassiness = 0.f;
+        dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.18f, 0.f, 0.28f);
+        dp.unisonCents = 3.0f;
+
+        if (s.done) {
+            dp.amp = 0.f;
+            dp.noiseAmp = 0.f;
+        } else {
+            const float velK = 0.72f + 0.28f * vel;
+            const float totalAmp = (vp.isPause ? predAmp * 0.15f : std::pow(std::max(0.f, predAmp), 0.90f)) * velK;
+            const float voShare = std::sqrt(std::max(0.f, 1.f - predAp * 0.72f)) * vuvGate;
+            const float noiseShare = std::sqrt(std::max(0.01f, std::max(predAp, 1.f - vuvGate)));
+            // Normalize harmonic+noise split power so total RMS stays matched to totalAmp (exact v4 Python match)
+            const float mixNorm = 1.f / std::sqrt(std::max(0.25f, voShare * voShare + noiseShare * noiseShare * 0.55f));
+            dp.amp = clampf(totalAmp * voShare * mixNorm, 0.f, 1.35f);
+            dp.noiseAmp = clampf(totalAmp * noiseShare * mixNorm * 0.78f + breathAmt * 0.28f, 0.01f, 1.45f);
+        }
+        dp.aperiodicity = clampf(predAp * 0.52f + breathAmt * 0.16f, 0.02f, 0.75f);
+        dp.brightTrimDb = spoken ? 1.8f : ((eff - 0.5f) * 2.4f + ringAmt * 0.8f);
+        dp.noisePulse = 0.f;
+        dp.bodyMix = 0.f;
+        dp.bodyDamp = 0.58f;
+        if (spoken && hold < 0) {
+            s.pnetMicroSt = clampf(predF0St, -8.5f, 8.5f);
+            const float baseF0 = v4.spkF0[std::clamp(vox4Spk, 0, std::max(0, v4.nSpk - 1))];
+            dp.f0 = float(double(baseF0) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        } else {
+            s.pnetMicroSt = clampf(predF0St * 0.04f, -0.16f, 0.16f);
+            dp.f0 = float(double(s.hz) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        }
+        s.f1 = F.f[0];
+        s.f2 = F.f[1];
+        s.ddsp.setFrame(dp, snapNow);
+        return;
+    }
+
     const pnet::Model* model = pnet::registry().get(pnet::ROLE_VOX);
-    if (model != nullptr && model->inDim >= 12 && model->outDim >= 28) {
+    if (model != nullptr && model->inDim >= 48 && model->outDim >= 40) {
+        // Real-speech-aligned VOX-ML v3 (S88PNET2 2x128 GRU, ZERO F0 leak, 28 sharp ERB bands + 8 clean noise bands)
+        float x[48] = {};
+        const Seg* pSeg = (s.idx > 0) ? &segs[s.idx - 1] : nullptr;
+        const Seg* nSeg = (s.idx + 1 < nsegs) ? &segs[s.idx + 1] : nullptr;
+        Seg pau; pau.kind = 'P';
+        fillArtFeat(pSeg ? *pSeg : pau, x);
+        fillArtFeat(sgN, x + 12);
+        fillArtFeat(nSeg ? *nSeg : pau, x + 24);
+
+        const float realDur = realPhoneDurMs(sgN.k, sgN.dur);
+        const float effDur = (spoken && hold < 0) ? std::max(15.f, realDur) : std::max(15.f, sgN.dur);
+        constexpr double PI_D = 3.14159265358979323846;
+        x[36] = prog;
+        x[37] = float(s88m::sin(PI_D * double(prog)));
+        x[38] = float(s88m::cos(PI_D * double(prog)));
+        x[39] = float(s88m::log(double(effDur / 80.f)));
+        x[40] = nsegs > 1 ? clampf(float(s.idx) / float(nsegs - 1), 0.f, 1.f) : 0.5f;
+        x[41] = x[11];      // prev is pause
+        x[42] = x[24 + 11]; // next is pause
+        x[43] = x[9];       // prev is voiced
+        x[44] = x[24 + 9];  // next is voiced
+        x[45] = x[12 + 4];  // cur is stop
+        x[46] = x[12 + 5];  // cur is fricative
+        x[47] = x[12 + 0];  // cur is vowel
+
+        s.pnetRunner.step(*model, x);
+        const float* y = s.pnetRunner.y;
+
+        dp.useBands = true;
+        dp.purePhase = true;
+        float h28[VOX_V3_H_BANDS];
+        for (int b = 0; b < VOX_V3_H_BANDS; ++b) h28[b] = clampf(y[b], -58.f, 0.f);
+        dp.hiHBandDb = h28;
+        dp.hiHHz = VOX_V3_H_HZ;
+        dp.hiHBands = VOX_V3_H_BANDS;
+        for (int b = 0; b < pnet::DDSP_N_BANDS; ++b) dp.nBandDb[b] = clampf(y[28 + b], -58.f, 0.f);
+
+        const bool isPause = (sgN.kind == 'P');
+        const float predAmp = clampf(y[36], 0.f, 1.2f);
+        const float predAp = clampf(y[37], 0.f, 1.f);
+        const float predF0St = clampf(y[38], -7.f, 7.f);
+        const float predVuv = clampf(y[39], 0.f, 1.f);
+        const float phVoiced = x[12 + 9];
+        const float vuvMix = spoken ? clampf(predVuv * 0.78f + phVoiced * 0.22f, 0.f, 1.f) : std::max(phVoiced, predVuv * 0.85f);
+        // Smoother transition knee avoids hard boundary silence dropouts while still killing unvoiced buzz!
+        const float vuvGate = smoothstep((vuvMix - 0.14f) / 0.40f);
+
+        dp.formantOverlay = spoken ? 0.f : (0.12f + 0.14f * enun);
+        dp.oddEven = 0.50f;
+        const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
+        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
+        dp.singerRing = spoken ? 0.f : clampf(0.08f + 0.34f * ringAmt, 0.f, 0.52f);
+        dp.brassiness = 0.f;
+        dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.20f, 0.f, 0.32f);
+        dp.unisonCents = 3.2f;
+
+        if (isPause || s.done) {
+            dp.amp = 0.f;
+            dp.noiseAmp = 0.f;
+        } else {
+            // Soft power curve lifts quiet vowel/nasal transitions cleanly (lowers dead silence & spiky crest!)
+            const float envShape = std::pow(std::max(0.f, predAmp), 0.88f);
+            const float voScale = std::sqrt(std::max(0.f, 1.f - predAp * 0.65f)) * vuvGate;
+            dp.amp = clampf(envShape * voScale, 0.f, 1.15f) * (0.68f + 0.32f * vel);
+            const float nMix = std::sqrt(std::max(0.015f, std::max(predAp * 0.75f, 1.f - vuvGate)));
+            dp.noiseAmp = clampf(envShape * nMix * 0.85f + breathAmt * 0.30f, 0.03f, 1.25f) * (0.68f + 0.32f * vel);
+        }
+        dp.aperiodicity = clampf(predAp * 0.42f + breathAmt * 0.16f, 0.02f, 0.60f);
+        dp.brightTrimDb = spoken ? 0.f : ((eff - 0.5f) * 2.5f + ringAmt * 0.9f);
+        dp.noisePulse = 0.f;
+        dp.bodyMix = 0.f;
+        dp.bodyDamp = 0.58f;
+        // Full honest learned prosody contour in SAY mode (no X[40] leak, no 164 Hz override!)
+        if (spoken && hold < 0) {
+            s.pnetMicroSt = clampf(predF0St, -6.5f, 6.5f);
+            dp.f0 = float(double(VOX_V3_MEDIAN_F0) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        } else {
+            s.pnetMicroSt = clampf(predF0St * 0.04f, -0.18f, 0.18f);
+            dp.f0 = float(double(s.hz) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        }
+        s.f1 = F.f[0];
+        s.f2 = F.f[1];
+        s.ddsp.setFrame(dp, snapNow);
+        return;
+    } else if (model != nullptr && model->inDim >= 42 && model->outDim >= 28) {
+        // Real-speech-aligned VOX-ML v2 (CMU Arctic bdl: 3-phoneme articulatory context window, 100 Hz linear readout)
+        float x[42] = {};
+        if (s.idx > 0) fillArtFeat(segs[s.idx - 1], x);
+        else { Seg pau; pau.kind = 'P'; fillArtFeat(pau, x); }
+        fillArtFeat(sgN, x + 12);
+        if (s.idx + 1 < nsegs) fillArtFeat(segs[s.idx + 1], x + 24);
+        else { Seg pau; pau.kind = 'P'; fillArtFeat(pau, x + 24); }
+
+        const float realDur = realPhoneDurMs(sgN.k, sgN.dur);
+        const float effDur = (spoken && hold < 0) ? std::max(15.f, realDur) : std::max(15.f, sgN.dur);
+        x[36] = prog;
+        x[37] = float(s88m::sin(3.14159265358979323846 * double(prog)));
+        x[38] = float(s88m::log(double(effDur / 80.f)));
+        x[39] = nsegs > 1 ? clampf(float(s.idx) / float(nsegs - 1), 0.f, 1.f) : 0.5f;
+        x[40] = (spoken && hold < 0) ? 0.f : clampf(float(s88m::log2(std::max(40.0, double(s.hz)) / double(VOX_REAL_MEDIAN_F0))), -1.5f, 1.5f);
+        x[41] = (x[12 + 9] > 0.5f) ? 1.f : 0.f;
+
+        s.pnetRunner.stepLinear(*model, x);
+        const float* y = s.pnetRunner.y;
+
+        dp.useBands = true;
+        dp.purePhase = true;
+        const bool isPause = (sgN.kind == 'P');
+        const float predAmp = clampf(y[24], 0.f, 1.2f);
+        const float predAp = clampf(y[25], 0.f, 1.f);
+        const float predVuv = clampf(y[27], 0.f, 1.f);
+        const float phVoiced = x[41];
+        const float vuvMix = spoken ? clampf(predVuv * 0.72f + phVoiced * 0.28f, 0.f, 1.f) : std::max(phVoiced, predVuv * 0.85f);
+        const float vuvGate = smoothstep((vuvMix - 0.16f) / 0.36f);
+
+        // Pass the real-speech Bark envelopes directly (no artificial HF rolloff or Klatt re-filtering!)
+        for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) dp.hBandDb[b] = clampf(y[b], -58.f, 0.f);
+        for (int b = 0; b < pnet::DDSP_N_BANDS; ++b) dp.nBandDb[b] = clampf(y[16 + b], -64.f, -6.f);
+
+        dp.formantOverlay = spoken ? 0.f : (0.14f + 0.16f * enun);
+        dp.oddEven = 0.50f;
+        const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
+        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
+        dp.singerRing = spoken ? 0.f : clampf(0.08f + 0.36f * ringAmt, 0.f, 0.55f);
+        dp.brassiness = 0.f;
+        dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.22f, 0.f, 0.34f);
+        dp.unisonCents = 3.2f;
+
+        if (isPause || s.done) {
+            dp.amp = 0.f;
+            dp.noiseAmp = 0.f;
+        } else {
+            // Hard-gated harmonic voicing eliminates pitched buzz on unvoiced S/SH/F/P/T/K!
+            const float voScale = std::sqrt(std::max(0.f, 1.f - predAp * 0.65f)) * vuvGate;
+            dp.amp = clampf(predAmp * voScale, 0.f, 1.25f) * (0.65f + 0.35f * vel);
+            // Match exact noise energy relative to harmonics (higher on breathy/unvoiced segments!)
+            const float nMix = std::sqrt(std::max(0.02f, std::max(predAp, 1.f - vuvGate)));
+            dp.noiseAmp = clampf(predAmp * nMix * 1.45f + breathAmt * 0.35f, 0.04f, 1.95f) * (0.65f + 0.35f * vel);
+        }
+        dp.aperiodicity = clampf(predAp * 0.45f + breathAmt * 0.18f, 0.02f, 0.65f);
+        dp.brightTrimDb = spoken ? 0.f : ((eff - 0.5f) * 2.8f + ringAmt * 1.0f);
+        dp.noisePulse = 0.f; // unpulsed stochastic Bark noise matches oracle DDSP cleanly
+        dp.bodyMix = 0.f;    // no comb-filter body smear on real speech
+        dp.bodyDamp = 0.58f;
+        // In SAY mode, speak in the real speaker's natural register (124 Hz bdl) with predicted prosody contour!
+        if (spoken && hold < 0) {
+            s.pnetMicroSt = clampf(y[26] * 0.85f, -5.0f, 5.0f);
+            dp.f0 = float(double(VOX_REAL_MEDIAN_F0) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        } else {
+            s.pnetMicroSt = clampf(y[26] * 0.04f, -0.18f, 0.18f);
+            dp.f0 = float(double(s.hz) * s88m::exp2(double(s.pnetMicroSt) / 12.0));
+        }
+        s.f1 = F.f[0];
+        s.f2 = F.f[1];
+        s.ddsp.setFrame(dp, snapNow);
+        return;
+    } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 28) {
         // Real-audio VocalSet-trained VOX-ML v2 (16 Bark harmonic bands + 8 Bark breath bands)
         const float x[12] = {
             F.f[0] / 1000.f, F.f[1] / 3000.f, F.f[2] / 4000.f,
@@ -1738,43 +2160,50 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         const bool isStopClose = (sgN.kind == 'C' && F.av < 0.12f);
         const bool isFric = (sgN.kind == 'F');
         for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
-            // Pull extreme muffled Bark dips up slightly while keeping natural vocal roll-off
-            dp.hBandDb[b] = clampf(y[b] * 0.72f - 1.5f, -44.f, 2.f);
+            if (spoken) {
+                // Keep warm vocal roll-off while lifting deep Bark dips so vowels stay clear, never thin/metallic
+                const float hfTame = b >= 11 ? -3.0f * float(b - 10) * 0.45f : 0.f;
+                dp.hBandDb[b] = clampf(y[b] * 0.78f - 1.0f + hfTame, -46.f, 1.5f);
+            } else {
+                // Sung: stay faithful to the VocalSet-trained harmonic envelope for warm, natural singing tone
+                const float hfTame = b >= 12 ? -1.8f * float(b - 11) : 0.f;
+                dp.hBandDb[b] = clampf(y[b] * 0.85f + hfTame, -48.f, 1.f);
+            }
         }
         for (int b = 0; b < pnet::DDSP_N_BANDS; ++b) {
-            // Tame high-band breath/hiss above 4 kHz so S/SH and vowels stay silky, never harsh
+            // Keep high-band noise above 4 kHz silky, never harsh or hissy
             const float hiCap = b >= 5 ? -36.f : (b >= 4 ? -30.f : -24.f);
-            const float vowAtt = isCons ? 0.f : -8.f;
+            const float vowAtt = isCons ? 0.f : -9.f;
             dp.nBandDb[b] = clampf(y[16 + b] + vowAtt, -68.f, hiCap);
         }
-        // Speaker-scaled vocal tract overlay: stronger formant shaping keeps vowels open & distinct (not muffled!)
-        const float f1Tuned = spoken ? F.f[0] : std::max(F.f[0], float(s.hz) * 1.16f);
+        // Speaker-scaled vocal tract overlay: warm human bandwidths (no narrow metallic ringing!)
+        const float f1Tuned = spoken ? F.f[0] : std::max(F.f[0], float(s.hz) * 1.14f);
         dp.f[0] = clampf(f1Tuned, 180.f, 1250.f);
         dp.f[1] = clampf(F.f[1], 550.f, 3050.f);
-        dp.f[2] = clampf(F.f[2], 1600.f, 4200.f);
-        dp.bw[0] = clampf(F.bw[0] * (0.92f - 0.24f * enun), 48.f, 200.f);
-        dp.bw[1] = clampf(F.bw[1] * (0.90f - 0.26f * enun), 65.f, 240.f);
-        dp.bw[2] = clampf(F.bw[2] * (0.92f - 0.24f * enun), 90.f, 320.f);
-        dp.formantOverlay = 0.62f + 0.36f * enun;
+        dp.f[2] = clampf(F.f[2], 1600.f, 3950.f);
+        dp.bw[0] = clampf(F.bw[0] * (1.06f - 0.14f * enun), 68.f, 220.f);
+        dp.bw[1] = clampf(F.bw[1] * (1.08f - 0.14f * enun), 88.f, 260.f);
+        dp.bw[2] = clampf(F.bw[2] * (1.12f - 0.14f * enun), 125.f, 360.f);
+        dp.formantOverlay = spoken ? (0.48f + 0.28f * enun) : (0.26f + 0.26f * enun);
         dp.oddEven = 0.50f;
         const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
         const float growlAmt = clampf((c.growl + c.fry * 0.5f) / 100.f, 0.f, 1.f);
         const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
-        dp.singerRing = clampf(0.18f + 0.62f * ringAmt + 0.16f * eff, 0.f, 1.f);
-        dp.brassiness = clampf(growlAmt * 0.45f + std::max(0.f, eff - 0.58f) * 0.32f, 0.f, 0.58f);
-        dp.unison = clampf((c.spread / 100.f) * 0.28f + 0.06f * (1.f - enun), 0.f, 0.42f);
-        dp.unisonCents = 3.6f;
-        const float ampBase = isStopClose ? 0.0f : std::max(F.av, 0.26f * (1.f - enun) * (s.done ? 0.f : 1.f));
-        dp.amp = clampf(y[24], 0.18f, 1.35f) * ampBase * s.avK;
-        dp.aperiodicity = clampf(y[25] * 0.42f + s.aspE * 0.22f + breathAmt * 0.22f, 0.04f, 0.40f);
-        dp.brightTrimDb = 2.6f + (eff - 0.5f) * 4.5f + ringAmt * 2.0f - (1.f - enun) * 1.4f;
-        dp.noiseAmp = isFric ? clampf(0.16f + 0.22f * enun, 0.10f, 0.42f)
-                    : isCons ? clampf(0.28f + 0.36f * enun + s.aspE * 0.55f, 0.15f, 1.15f)
-                             : clampf(0.08f + breathAmt * 0.38f + s.aspE * 0.25f, 0.04f, 0.72f);
-        dp.noisePulse = isCons ? 0.20f : 0.80f;
-        dp.bodyMix = 0.26f;
-        dp.bodyDamp = 0.42f;
-        s.pnetMicroSt = clampf(y[26], -0.45f, 0.45f);
+        dp.singerRing = spoken ? 0.04f : clampf(0.12f + 0.44f * ringAmt + 0.10f * eff, 0.f, 0.72f);
+        dp.brassiness = clampf(growlAmt * 0.36f + std::max(0.f, eff - 0.62f) * 0.22f, 0.f, 0.45f);
+        dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.26f + 0.12f * (1.f - enun), 0.f, 0.42f);
+        dp.unisonCents = 3.4f;
+        const float ampBase = isStopClose ? 0.0f : std::max(F.av, 0.28f * (1.f - enun) * (s.done ? 0.f : 1.f));
+        dp.amp = clampf(y[24], 0.20f, 1.35f) * ampBase * s.avK;
+        dp.aperiodicity = clampf(y[25] * (spoken ? 0.36f : 0.48f) + s.aspE * 0.18f + breathAmt * 0.22f, 0.04f, 0.34f);
+        dp.brightTrimDb = (spoken ? -1.4f : -0.9f) + (eff - 0.5f) * 3.8f + ringAmt * 1.4f - (1.f - enun) * 1.0f;
+        dp.noiseAmp = isFric ? clampf(0.16f + 0.20f * enun, 0.10f, 0.38f)
+                    : isCons ? clampf(0.26f + 0.32f * enun + s.aspE * 0.48f, 0.14f, 1.05f)
+                             : clampf(0.06f + breathAmt * 0.36f + s.aspE * 0.20f, 0.04f, 0.65f);
+        dp.noisePulse = isCons ? 0.20f : 0.82f;
+        dp.bodyMix = 0.38f;
+        dp.bodyDamp = 0.52f;
+        s.pnetMicroSt = clampf(y[26], -0.35f, 0.35f);
     } else if (model != nullptr && model->inDim >= 12 && model->outDim >= 11) {
         // Legacy 11-output VOX-ML card fallback
         const float x[12] = {
@@ -1832,6 +2261,24 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
 }
 
 float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av, float ah, float af, float ab, float k) {
+    if (pnet::registry().vox4.loaded) {
+        // voxMlRun runs before ~4x downstream gain attenuation, so keep normal speech linear up to 3.1!
+        float x = s.ddsp.tick(-1.f) * levelK * 1.25f;
+        const float ax = std::fabs(x);
+        if (ax > 3.1f) {
+            const float excess = ax - 3.1f;
+            const float lim = 3.1f + excess / (1.f + excess * 1.4f);
+            x = (x >= 0.f) ? lim : -lim;
+        }
+        return x;
+    }
+    const pnet::Model* voxMod = pnet::registry().get(pnet::ROLE_VOX);
+    const bool realSpeech = (voxMod != nullptr && voxMod->inDim >= 42 && voxMod->outDim >= 28);
+    if (realSpeech) {
+        // Real-speech VOX-ML v2 already models the full harmonic+noise envelope, plosives, fricatives & dynamics.
+        // Do NOT double-multiply s.amp, pump AGC, or layer synthetic Klatt bursts on top!
+        return s.ddsp.tick(-1.f) * levelK * 1.35f;
+    }
     // Drive DDSP v2 with Choir's real glottal opening flow (for authentic glottal-pulsed aspiration)
     // and Choir's real per-cycle shimmer/growl/effort amplitude (s.amp)
     float out = s.ddsp.tick(clampf(flow, 0.f, 1.f)) * clampf(s.amp, 0.08f, 1.8f);
@@ -1843,7 +2290,7 @@ float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av
     const Seg& sgR = segs[std::clamp(s.idx, 0, std::max(0, nsegs - 1))];
     if (af > 1e-4f || ab > 1e-4f || s.burst > 1e-4f || s.click > 1e-4f) {
         const bool isStopEvt = (sgR.kind == 'B' || s.burst > 0.02f || s.click > 0.02f);
-        const float consGain = isStopEvt ? 1.38f : (sgR.kind == 'F' ? 0.34f : 0.62f);
+        const float consGain = isStopEvt ? 1.18f : (sgR.kind == 'F' ? 0.34f : 0.58f);
         out += parallel(s, isStopEvt ? af : af * 0.55f, ab, k) * (0.35f + 0.65f * enun) * consGain;
     }
     if (av > 0.25f && !unvoiced) { s.pw += (out * out / (av * av) - s.pw) * agcPw; s.voiced = true; }

@@ -37,13 +37,16 @@ constexpr Body bodies[] = {
 struct Radiation {
     float a, b, g, x, y;
     void set(double hz,double width,double sr,float gain) {
+        retune(hz, width, sr, gain);
+        x=y=0;
+    }
+    void retune(double hz,double width,double sr,float gain) {
         const double phase=6.283185307179586*hz/sr;
         const double alpha=s88m::sin(phase)*width/hz;
         if(hz>=.45*sr){a=b=g=0;return;}
         a=float(2*s88m::cos(phase)/(1+alpha));
         b=float((alpha-1)/(1+alpha));
         g=float(gain*alpha/(1+alpha));
-        x=y=0;
     }
     float tick(float change) {
         const float z=a*x+b*y+g*change;
@@ -51,6 +54,8 @@ struct Radiation {
         return x;
     }
 };
+inline int celloCourse(int note) { return std::clamp((note - 36) / 7, 0, 3); }
+inline bool isOpenCello(int note) { return note == 36 || note == 43 || note == 50 || note == 57; }
 struct String {
     Radiation radiators[12];
     float previous, older;
@@ -61,14 +66,36 @@ struct String {
     AcousticMode plate, bridgeHill;
     float grainBand, roll, rollRate, warmth, hand, wander, jitter;
     const Body* profile;
-    bool orchestral, cello, caught;
+    bool orchestral, cello, caught, sameSlur;
+    int lastNote;
     float connected, catchRate, hair, wood, treble, bite;
     float heat, autoForce, bridgeLoad, bridgeRate;
     float speed, contact, target, smoothing, pressure, force;
-    double neck, bridge; // the two parts' delays, in samples
+    double neck, neckTarget, bridge; // the two parts' delays, in samples
     int w;
     float vel, envT, envS, slope, pole, pole2, gain, lp, lp2, dcX, dcY;
 };
+void tuneCelloRadiation(String& s, double hz, int note, double sr, bool reset) {
+    // Adjacent fingerings share a plate. Smooth single-note peaks in
+    // the isolated fits so crossing a semitone keeps the same body.
+    const int k = std::clamp(note - 36, 0, 40);
+    // Reduce upper-line nasality on A3 (MIDI 57) and B3 (MIDI 59) without
+    // shifting G3 (55) or C4 (60): the raw table attenuates H1 while leaving
+    // H2 and H3..H12 overly prominent over the 470 Hz body resonance.
+    const float d57 = float(note - 57) / 1.0f;
+    const float d59 = float(note - 59) / 1.0f;
+    const float w57 = float(s88m::exp(-0.5f * d57 * d57));
+    const float w59 = float(s88m::exp(-0.5f * d59 * d59));
+    for (int j = 0; j < 12; j++) {
+        const float neighbors = celloRadiation[std::max(k - 1, 0)][j] + celloRadiation[std::min(k + 1, 40)][j];
+        float gain = .68f * celloRadiation[k][j] + .16f * neighbors;
+        if (j == 0) gain += 0.28f * w57 + 0.62f * w59;
+        else if (j == 1) gain -= 0.22f * w57 + 0.26f * w59;
+        else if (gain > 0.f) gain *= std::max(0.25f, 1.f - 0.35f * w57 - 0.65f * w59);
+        if (reset) s.radiators[j].set(hz * (j + 1), hz * (.075 + .004 * j), sr, gain);
+        else s.radiators[j].retune(hz * (j + 1), hz * (.075 + .004 * j), sr, gain);
+    }
+}
 constexpr int HALF = memLen / 2;
 
 inline float tap(const float* b, int w, double d) {
@@ -98,18 +125,29 @@ void set(Mem m, const Ctl& c) {
         s.roughness=.013f*c.handling;
         s.gain = .998f - body.loss*(1-.18f*course) - .08f*c.damping;
         s.pole = .52f + .045f*float(c.wave-9) - .035f*course;
+        if (s.cello && c.note != s.lastNote) {
+            const bool sameString = celloCourse(s.lastNote) == celloCourse(c.note);
+            s.warmth = clip((60 - c.note) / 12.f, 0, 1);
+            s.rollRate = float(1 - s88m::exp(-6.28318530718 * (4400 - 3100 * s.warmth) / c.sr));
+            s.hand = isOpenCello(c.note) ? 0 : c.player;
+            tuneCelloRadiation(s, c.hz, c.note, c.sr, false);
+            s.sameSlur = s.envT > 0 && sameString && !isOpenCello(c.note);
+            s.lastNote = c.note;
+        }
         s.pole2 = s.cello ? (.24f * s.warmth) : (c.wave == 12 ? .42f : 0.f);
         base += 1 - s.pole/(1-s.pole);
         if (s.pole2 > 0.f) base -= s.pole2 / (1.f - s.pole2);
         // Subtle high-register delay rounding keeps upper cello keys within +-2.6 cents.
         if (s.cello && c.note > 64) base += .018 * (c.note - 64);
-        s.neck = base;
+        s.neckTarget = base;
+        if (!s.sameSlur) s.neck = base;
         s.envT = c.held ? 1.f : 0.f;
         return;
     }
     s.bridge = base * beta;
-    s.neck = base * (1 - beta);
-    if (s.bridge < 1) { s.neck -= 1 - s.bridge; s.bridge = 1; }
+    s.neckTarget = base * (1 - beta);
+    if (s.bridge < 1) { s.neckTarget -= 1 - s.bridge; s.bridge = 1; }
+    s.neck = s.neckTarget;
     s.vel = (0.03f + 0.2f * (0.3f + 0.7f * c.vel));
     s.envT = c.held ? (c.env > 0.02f ? 1.f : c.env * 50) : c.env * 0.5f;
     s.slope = 5 - 4 * c.pos;
@@ -124,20 +162,17 @@ void start(Mem m, const Ctl& c) {
         // plate band near 310 Hz is stronger than the broad upper bridge.
         s.warmth = clip((60-c.note)/12.f,0,1);
         s.previous=s.older=0;
-        // Adjacent fingerings share a plate. Smooth single-note peaks in
-        // the isolated fits so crossing a semitone keeps the same body.
-        const int k=std::clamp(c.note-36,0,40);
-        for(int j=0;j<12;j++){
-            const float neighbors=celloRadiation[std::max(k-1,0)][j]+celloRadiation[std::min(k+1,40)][j];
-            const float gain=.68f*celloRadiation[k][j]+.16f*neighbors;
-            s.radiators[j].set(c.hz*(j+1),c.hz*(.075+.004*j),c.sr,gain);
-        }
+        tuneCelloRadiation(s, c.hz, c.note, c.sr, true);
         s.plate.tune(310,c.sr,.0021);
         s.bridgeHill.tune(1580,c.sr,.00036);
         s.rollRate = float(1-s88m::exp(-6.28318530718*(4400-3100*s.warmth)/c.sr));
         s.grainBand=s.roll=s.wander=s.jitter=s.lp2=0;
-        s.hand = (c.note==36 || c.note==43 || c.note==50 || c.note==57) ? 0 : c.player;
-        s.connected=clip(2*c.connection,0,1);
+        s.hand = isOpenCello(c.note) ? 0 : c.player;
+        const bool crossString = c.previous >= 0 && celloCourse(c.previous) != celloCourse(c.note);
+        const bool openCross = isOpenCello(c.note) && crossString;
+        s.connected = clip(2*c.connection,0,1) * (openCross ? 0.25f : 1.f);
+        s.lastNote = c.note;
+        s.sameSlur = false;
         s.catchRate = float(1/(.003*c.sr));
         s.treble = float(1-s88m::exp(-6.28318530718*650/c.sr));
         s.hair = s.wood = s.bite = 0; s.caught=false;
@@ -152,6 +187,7 @@ void start(Mem m, const Ctl& c) {
         for (int i=0;i<4;++i) s.body[i].tune(s.profile->centers[i],c.sr,s.profile->decay[i]);
     }
     set(m,c);
+    s.neck = s.neckTarget;
     s.contact = s.target;
     s.pressure = s.cello ? (.28f+.64f*s.connected)*s.force : s.force;
 }
@@ -161,6 +197,7 @@ float tick(Mem m, float pm) {
     float* neck = m.buf;
     float* bridge = m.buf + HALF;
     s.envS += (s.envT - s.envS) * (s.cello && s.envT>0 ? s.catchRate : 0.001f);
+    if (s.cello && s.sameSlur) s.neck += (s.neckTarget - s.neck) * double(s.smoothing);
     double neckDelay = s.neck;
     if (s.orchestral) {
         s.contact += (s.target-s.contact)*s.smoothing;

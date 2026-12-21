@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="raw.css?v=14">
+<link rel="stylesheet" href="raw.css?v=100">
+<link rel="stylesheet" href="hw-controls.css?v=2">
+<link rel="stylesheet" href="eurorack.css?v=3">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -14,6 +16,7 @@
   const load = src => new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = src;
+    s.async = false;
     s.onload = res;
     s.onerror = () => rej(new Error(src));
     document.body.appendChild(s);
@@ -21,49 +24,63 @@
   const CORE = [
     'model.js?v=46',
     'midi-io.js',
-    'web-backend.js?v=58',
-    'bridge.js?v=48',
+    'web-backend.js?v=61',
+    'bridge.js?v=49',
     'os/host/host.js',
     'os/music/theory.js',
-    'os/music/abc.js?v=5',
+    'os/music/abc.js?v=7',
     'os/music/phrase.js?v=1',
+    'os/music/counterpoint.js',
+    'os/music/harmony.js',
+    'os/music/bassline.js',
+    'os/music/drums.js',
     'vendor/abc2svg-1.js?v=1',
     'os/doc/ops.js',
     'os/doc/names.js',
     'os/doc/fold.js',
-    'os/doc/schema.js?v=46',
+    'os/doc/schema.js?v=47',
     'os/doc/edits.js',
     'os/doc/store.js',
     'os/core/spl.js?v=3',
     'os/video/vse.js',
     'stellate.js',
-    'spl-bridge.js?v=63',
+    'spl-bridge.js?v=66',
     'video-gpu.js?v=46',
     'os/app/solid-lib.js?v=1',
     'video-engine.js?v=48',
     'n9-pack.js?v=50',
-    's88-floppy.js?v=48',
+    's88-floppy.js?v=49',
     'os/core/defs.js',
     'studio-components.js?v=2',
     'studio-control.js',
-    'articulation-lanes.js',
-    'infoslider.js?v=3',
-    'wavecube.js?v=2',
+    'drag-lock.js?v=1',
+    'infoslider.js?v=7',
     'model-tuning.js',
     'model-kit.js?v=4',
     'material.js?v=2',
     'material-fit.js?v=2',
-    'repl-engine.js?v=4',
-    'spl-ui.js?v=98',
+    'repl-engine.js?v=9',
+    'wb-ide.js?v=3',
+    'learn-engine.js?v=3',
+    'studio-runner.js?v=3',
+    'studio-labs.js?v=3',
+    'sys-previews.js?v=2',
+    'sys-modules.js?v=5',
+    'hw-controls.js?v=2',
+    'eurorack-dsp.js?v=2',
+    'eurorack-studio.js?v=4',
+    'motif-builder.js?v=2',
+    'genre-qualities.js?v=1',
+    'chord-editor.js?v=4',
+    'scope-engine.js?v=1',
+    'spl-ui.js?v=188',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
   window.S88Solid = window.S88Solid || {};
   (async () => {
     const inPlugin = !!window.__JUCE__;
-    for (const file of CORE) {
-      if (inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))) continue;
-      await load(file);
-    }
+    const toLoad = CORE.filter(file => !(inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))));
+    await Promise.all(toLoad.map(load));
   })().catch(e => {
     console.error(e);
     const app = document.getElementById('app');

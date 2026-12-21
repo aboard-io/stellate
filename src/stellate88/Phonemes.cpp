@@ -346,17 +346,36 @@ std::vector<Seg> eventSegs(const std::vector<SungEvent>& ev) {
     std::vector<Seg> out;
     for (const SungEvent& e : ev) {
         const size_t a = out.size();
-        expand(segCode(e), out);
+        const std::string code = segCode(e);
+        expand(code, out);
         const bool cons = !phoneVowel(e.ph) && e.ph != PH_NONE;
         // a stressed syllable's consonants come stronger and a little longer; an unstressed one's softer and shorter
         float kd = 1, ka = 1;
         if (cons && (e.flags & PF_ONSET)) { if (e.stress == 1) { kd = 1.15f; ka = 1.25f; } else if (e.stress == 0) { kd = 0.85f; ka = 0.8f; } }
         if (e.flags & PF_LONG) kd *= 1.6f;
+        uint8_t pf = 0;
+        if (e.flags & PF_SYLLABLE) pf |= 1;
+        if (e.flags & PF_WORD) pf |= 4;
         for (size_t k = a; k < out.size(); ++k) {
             Seg& g = out[k];
             g.dur *= kd;
             if (ka != 1) { g.af = std::min(1.f, g.af * ka); g.ab = std::min(1.f, g.ab * ka); g.ah = std::min(1.f, g.ah * ka); g.ap1 = std::min(1.f, g.ap1 * ka); g.ap2 = std::min(1.f, g.ap2 * ka); }
+            std::snprintf(g.ph, sizeof g.ph, "%s", code.c_str());
+            g.stress = e.stress;
+            g.pflags = pf;
+            g.evHead = (k == a) ? 1 : 0;
         }
+    }
+    // Walk logical phoneme groups and mark sylEnd (bit 1) and wordEnd (bit 3) cleanly.
+    std::vector<size_t> heads;
+    for (size_t i = 0; i < out.size(); ++i) if (out[i].evHead) heads.push_back(i);
+    for (size_t gi = 0; gi < heads.size(); ++gi) {
+        const size_t hs = heads[gi];
+        const size_t he = (gi + 1 < heads.size()) ? heads[gi + 1] : out.size();
+        const bool nextSyl = (gi + 1 == heads.size()) || ((out[heads[gi + 1]].pflags & 1) != 0);
+        const bool nextWord = (gi + 1 == heads.size()) || ((out[heads[gi + 1]].pflags & 4) != 0);
+        if (nextSyl) for (size_t k = hs; k < he; ++k) out[k].pflags |= 2;
+        if (nextWord) for (size_t k = hs; k < he; ++k) out[k].pflags |= 8;
     }
     finish(out);
     return out;
@@ -382,6 +401,10 @@ int noteSegments(const NotePhonemes& np, Seg* out, int max, int& hold) {
         const size_t at = segs.size();
         if (e.ph == PH_RR) { for (int k = 0; k < 3; ++k) expand("DX", segs); }
         else expand(code, segs);
+        for (size_t k = at; k < segs.size(); ++k) {
+            std::snprintf(segs[k].ph, sizeof segs[k].ph, "%s", code.c_str());
+            segs[k].evHead = (k == at) ? 1 : 0;
+        }
         if (e.ph == PH_Q || e.ph == PH_SIL) for (size_t k = at; k < segs.size(); ++k) segs[k].dur = e.ph == PH_Q ? 35.f : e.dur > 0 ? e.dur : 90.f;
         else if (e.dur > 0 && segs.size() > at) { // its own length: the segments it made scaled to it
             float tot = 0;

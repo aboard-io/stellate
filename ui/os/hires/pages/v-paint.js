@@ -243,8 +243,8 @@ V.paintPanel = (x, y, w, h) => {
   const swatch = (/** @type {number} */ k, /** @type {number} */ sx, /** @type {number} */ sy, /** @type {number} */ ww, /** @type {number} */ hh) => G.fill(sx, sy, ww, hh, V.hex12(pal[k] | 0));
   G.frame(x + 6, yy, 30, 30, 'black'); swatch(u.bg, x + 7, yy + 1, 28, 28); G.frame(x + 13, yy + 7, 16, 16, 'black'); swatch(u.fg, x + 14, yy + 8, 14, 14);
   K.region(x + 6, yy, 30, 30, { id: 'paint.fgbg', cursor: 'finger', cmd: 'paint.exchange', tip: C.tipOf('paint.exchange', {}), click: () => C.exec('paint.exchange') });
-  K.label('paint.fgL', x + 42, yy + 8, w - 236, 'COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), 'ink', 'small');
-  K.label('paint.bgL', x + 42, yy + 22, w - 236, 'BACKGROUND ' + u.bg + '  #' + hex(pal[u.bg]), 'g5', 'small');
+  K.label('paint.fgL', x + 42, yy + 8, w - 236, G.fit('COLOUR ' + u.fg + '  #' + hex(pal[u.fg]), w - 236, 'small'), 'ink', 'small');
+  K.label('paint.bgL', x + 42, yy + 22, w - 236, G.fit('BG ' + u.bg + '  #' + hex(pal[u.bg]), w - 236, 'small'), 'g5', 'small');
   // the stencil: PROTECT the drawing colour, INVERT, FREE ALL, three in a row over the palette they mark
   { const sc = K.cols(x + w - 190, 184, ['1fr', '1fr', '1fr'], 2);
     K.button('paint.protect', sc[0][0], yy + 6, sc[0][1], 18, { cmd: 'paint.protect', label: 'PROTECT', font: 'small' });

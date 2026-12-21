@@ -1,0 +1,205 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
+  # Row 1: Bar Ruler + ALL track-mode switcher in sticky left corner
+  let all_btns = []
+  for pair in [["arrange", "arrange", "All tracks: Arrange"], ["ops", "ops", "All tracks: Ops / Transforms"], ["lanes", "lanes", "All tracks: Automation Lanes"], ["sndmix", "sound", "All tracks: Sound & Mix"]]
+    push(all_btns, p_btn(pair[0], "", false, "", pair[2], {do: "set_all_row_views", view: pair[1]}))
+  end
+  let ruler_bars = []
+  for b in range(display_bars)
+    let r_cls = (st.loop != none and b >= st.loop.start_bar and b < st.loop.end_bar) ? "ruler-bar looping" : "ruler-bar"
+    let r_el = p_txt("div", r_cls, str(b + 1))
+    r_el.a = {"data-bar": str(b), title: "Click to locate · Double-click to loop bar " + str(b + 1)}
+    r_el.on = {click: {do: "locate_bar", bar: b}, dblclick: {do: "loop_bar", bar: b, stop: true}}
+    push(ruler_bars, r_el)
+  end
+  let rows = [p_el("div", "lane-row row-ruler", [
+    _raw_head_wrap("raw-row-head", [
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("ruler", 14), p_txt("span", "raw-sys-title", "BARS")]), p_el("div", "raw-all-seg", all_btns)]),
+      _raw_row_lfos(-8, gbanks, true)
+    ]),
+    p_el("div", "lane-body ruler-bars", ruler_bars)
+  ])]
+
+  # Row 2: Sections / Scenes (exact bar-locked widths — no in-flow seam buttons shifting offsets)
+  let scene_kids = []
+  let sc_bar = 0
+  for sec in song_d.sections as k
+    let sc = _raw_scene_of(song_d, k)
+    let sc_name = (sc != none and sc.name != "") ? str(sc.name) : ("SCENE " + str(k + 1))
+    let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    let start_b = sc_bar
+    sc_bar = sc_bar + bars
+    let cls = (k == st.selected_sec) ? "scene-block selected" : "scene-block"
+    let len_grp = p_el("span", "scene-len-grp", [
+      p_btn("", "-", false, "", "Decrease section length (-1 bar, Shift: -4)", {do: "resize_scene_delta", sec: k, delta: -1, stop: true}),
+      p_txt("span", "scene-bars-txt", str(bars) + "b"),
+      p_btn("", "+", false, "", "Increase section length (+1 bar, Shift: +4)", {do: "resize_scene_delta", sec: k, delta: 1, stop: true})
+    ])
+    push(scene_kids, {
+      t: "div", c: cls, s: {width: str(bars * bar_w) + "px", flex: "0 0 " + str(bars * bar_w) + "px", background: raw_track_color(k)},
+      a: {"data-sec": str(k), title: "Double-click to loop scene · Drag right edge to stretch"},
+      on: {dblclick: {do: "loop_scene", sec: k, start_bar: start_b, bars: bars, label: sc_name, stop: true}},
+      ch: [
+        p_txt("span", "scene-title", str(k + 1) + " " + sc_name),
+        p_el("span", "scene-meta", [
+          len_grp,
+          p_btn("", "DUP", false, "", "Duplicate section", {do: "dup_scene", sec: k, stop: true}),
+          p_btn("close", "", false, "red", "Remove scene", {do: "remove_scene", sec: k, stop: true})
+        ]),
+        p_el_a("div", "scene-resize", {"data-sec-resize": str(k), title: "Drag to stretch or shrink section length (bars)"}, [])
+      ]
+    })
+  end
+  let append_plus = p_btn("plus", "", false, "amber", "Add section at end", {do: "add_scene"})
+  append_plus.c = append_plus.c + " scene-append-btn"
+  push(scene_kids, append_plus)
+  push(rows, p_el("div", "lane-row row-scenes", [
+    _raw_head_wrap("raw-row-head", [
+      p_el("div", "raw-sys-head-top", [
+        p_el("span", "raw-sys-title-wrap", [p_icon("sections", 14), p_txt("span", "raw-sys-title", "SECTIONS")]),
+        p_btn("plus", "", false, "amber", "Add section", {do: "add_scene"})
+      ]),
+      _raw_row_lfos(-7, gbanks, true)
+    ]),
+    p_el("div", "lane-body raw-scene-body", scene_kids)
+  ]))
+
+  # Row 3: Tempo-Aligned Chords (exact bar-locked section widths + proportional flex blocks)
+  let chord_secs = []
+  let sec_blocks = type(ctx.sec_chord_blocks) == "list" ? ctx.sec_chord_blocks : []
+  for sec in song_d.sections as k
+    let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    let blocks = (k < len(sec_blocks) and type(sec_blocks[k]) == "list") ? sec_blocks[k] : []
+    let ch_nodes = []
+    if len(blocks) > 0
+      for blk in blocks
+        let b_cls = "chord-block"
+        if blk.barStart == true
+          b_cls = b_cls + " bar-start"
+        end
+        if blk.repeat == true
+          b_cls = b_cls + " repeat"
+        end
+        let b_beats = max(0.25, blk.beats ?? 4)
+        let blk_w = (blk.widthPx != none and blk.widthPx > 0) ? round(blk.widthPx) : max(8, round((b_beats / 4) * bar_w))
+        let b_lbl = str(blk.label ?? "I")
+        let b_tag = str(blk.beats ?? 4) + "bt"
+        push(ch_nodes, {
+          t: "button",
+          c: b_cls,
+          s: {width: str(blk_w) + "px", flex: "0 0 " + str(blk_w) + "px"},
+          a: {type: "button", title: "Edit chord " + b_lbl + " (" + b_tag + ") — opens Circle of Fifths & Tonnetz"},
+          on: {click: {do: "open_cof", sec: k, chord: blk.idx ?? 0, stop: true}},
+          ch: [p_txt("span", "", b_lbl), p_txt("span", "chord-beats", b_tag)]
+        })
+      end
+    else
+      push(ch_nodes, {
+        t: "button",
+        c: "chord-block empty",
+        s: {width: str(bars * bar_w) + "px", flex: "0 0 " + str(bars * bar_w) + "px"},
+        a: {type: "button", title: "Open Circle of Fifths & Tonnetz"},
+        on: {click: {do: "open_cof", sec: k, chord: -1, stop: true}},
+        ch: [p_txt("span", "", "+ CHORDS")]
+      })
+    end
+    push(chord_secs, p_el_s("div", "chord-sec", {width: str(bars * bar_w) + "px", flex: "0 0 " + str(bars * bar_w) + "px"}, ch_nodes))
+  end
+  push(rows, p_el("div", "lane-row row-chords", [
+    _raw_head_wrap("raw-row-head", [
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("chords", 14), p_txt("span", "raw-sys-title", "CHORDS")])]),
+      _raw_row_lfos(-6, gbanks, true)
+    ]),
+    p_el("div", "lane-body", chord_secs)
+  ]))
+
+  # Row 4: Bar-Aligned Transitions Lane
+  let trans_secs = []
+  for sec in song_d.sections as k
+    let bars = max(1, (sec.bars ?? 4) * (sec.repeat ?? 1))
+    let tr_obj = sec.transition
+    let tr_lbl = "+ Trans"
+    let tr_has = false
+    let tr_bars = 1
+    if tr_obj != none and tr_obj.mode != none and tr_obj.mode != ""
+      let tr_len_s = str(tr_obj.length ?? "1 BAR")
+      tr_lbl = str(tr_obj.mode) + " · " + tr_len_s
+      tr_has = true
+      if tr_len_s == "2 BARS"
+        tr_bars = 2
+      elif tr_len_s == "1/2 BAR"
+        tr_bars = 0.5
+      elif tr_len_s == "1/4 BAR"
+        tr_bars = 0.25
+      else
+        tr_bars = 1
+      end
+    end
+    tr_bars = min(bars, tr_bars)
+    let sec_w = bars * bar_w
+    let lead_bars = max(0, floor(bars - tr_bars))
+    let tr_kids = []
+    for li in range(lead_bars)
+      push(tr_kids, p_el_s("div", "raw-trans-bar", {width: str(bar_w) + "px", flex: "0 0 " + str(bar_w) + "px"}, []))
+    end
+    let rem_frac = (bars - lead_bars) - tr_bars
+    let frac_w = rem_frac > 0.01 ? round(rem_frac * bar_w) : 0
+    if frac_w > 0
+      push(tr_kids, p_el_s("div", "raw-trans-frac", {width: str(frac_w) + "px", flex: "0 0 " + str(frac_w) + "px"}, []))
+    end
+    let slot_w = max(16, sec_w - lead_bars * bar_w - frac_w)
+    push(tr_kids, p_el_s("div", tr_has ? "raw-trans-slot has-trans" : "raw-trans-slot", {width: str(slot_w) + "px", flex: "0 0 " + str(slot_w) + "px"}, [
+      p_menu("", tr_lbl, "sec_trans", {sec: k}, tr_has, tr_has ? "amber" : "", "Set section transition mode & length")
+    ]))
+    push(trans_secs, p_el_s("div", "raw-trans-sec", {width: str(sec_w) + "px", flex: "0 0 " + str(sec_w) + "px"}, tr_kids))
+  end
+  push(rows, p_el("div", "lane-row row-trans", [
+    _raw_head_wrap("raw-row-head", [
+      p_el("div", "raw-sys-head-top", [p_el("span", "raw-sys-title-wrap", [p_icon("trans", 14), p_txt("span", "raw-sys-title", "TRANS")])]),
+      _raw_row_lfos(-5, gbanks, true)
+    ]),
+    p_el("div", "lane-body", trans_secs)
+  ]))
+
+  # Row 4b: Multi-Curve Overlapping Genre Qualities Transform Lane
+  let gq = ctx.genre_qual ?? {}
+  let gq_quals = type(gq.qualities) == "list" ? gq.qualities : []
+  let gq_active = str(gq.active ?? "energy")
+  let gq_live = gq.live == true
+  let gq_chips = []
+  for q in gq_quals
+    let is_act = (str(q.id) == gq_active)
+    let c_style = is_act ? {"background": str(q.col), "color": (str(q.id) == "groove" ? "#111111" : "#FFFFFF")} : {"border-left": "4px solid " + str(q.col)}
+    push(gq_chips, {
+      t: "button",
+      c: is_act ? "raw-gq-chip active" : "raw-gq-chip",
+      s: c_style,
+      a: {type: "button", title: str(q.name) + ": " + str(q.desc), "aria-pressed": is_act ? "true" : "false"},
+      on: {click: {do: "gq_select", id: q.id, stop: true}},
+      ch: [p_txt("span", "", str(q.short))]
+    })
+  end
+  let gq_row = p_el("div", zr == "genre" ? "lane-row row-genre-qual is-zoomed" : "lane-row row-genre-qual", [
+    _raw_head_wrap("raw-row-head raw-gq-head", [
+      p_el("div", "raw-sys-head-top", [
+        p_el_a("span", "raw-gq-ico", {title: "Energy & Genre Qualities — overlapping multi-curve song transforms", "aria-label": "Energy & Genre Qualities"}, [p_icon("energy", 15)]),
+        p_el("div", "raw-gq-actions", [
+          p_btn("", "APPLY", false, "green", "Transform song by all 6 overlapping curves (1 undo step)", {do: "gq_apply"}),
+          p_btn("", "LIVE", gq_live, "amber", "Auto-apply on curve drag release", {do: "gq_toggle_live"}),
+          p_btn("", upper(str(gq.arc ?? "wave")), false, "cyan", "Cycle curve arc preset", {do: "gq_preset"}),
+          p_btn("", "RST", false, "", "Reset curves & restore baseline", {do: "gq_reset"}),
+          _raw_zoom_btn(st, "genre")
+        ])
+      ]),
+      p_el("div", "raw-gq-chips", gq_chips),
+      _raw_row_lfos(-10, gbanks, true)
+    ]),
+    p_el("div", "lane-body raw-gq-body", [_render_genre_qual_svg(gq, display_bars, bar_w, song_d.sections)])
+  ])
+  push(rows, gq_row)
+
+  return [rows, gq_row]
+end

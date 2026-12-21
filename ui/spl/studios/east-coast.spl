@@ -9,6 +9,10 @@ let room = {
   setup: "racks/east-coast",
   track: 1,
   tempo: 96,
+  steps: true,
+  root: 36,
+  keys: [-2, 0, 3, 5, 7, 10, 12, 15, 17, 19, 22, 24],
+  parts: [voicepart(1, "EAST")],
   # Leave out the cables the lesson asks for, so the cabinet starts half patched.
   start: [uncable("LADDER IN"), uncable("LADDER CV 1"), uncable("OSC 1 PITCH"), uncable("OSC 2 PITCH")],
   # the big knobs, each with the travel worth having: they read in per cent, and the lesson's checks sit inside them

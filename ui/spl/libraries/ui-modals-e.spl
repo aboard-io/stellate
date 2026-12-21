@@ -1,0 +1,272 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_keyboard(song_d, st, ctx)
+  if st.raw_kbd_open != true
+    return none
+  end
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let tr_col = raw_track_color(ti)
+  let tr_nm = upper(str(tr.name ?? ("TR " + str(ti + 1))))
+  let root_pc = (song_d.key ?? 0) % 12
+  let kbd_size = (st.kbd_size == 88) ? 88 : 61
+  let is_88 = kbd_size == 88
+  let oct = clamp(round(st.kbd_oct ?? 2), 1, 3)
+  let lo = is_88 ? 21 : ((oct + 1) * 12)
+  let hi = is_88 ? 109 : (lo + 61)
+  let n_whites = is_88 ? 52 : 36
+  let range_lbl = is_88 ? "A0-C8" : ("C" + str(oct) + "-C" + str(oct + 5))
+
+  let whites = []
+  let blacks = []
+  let w_idx = 0
+  let blk_w = round((62.0 / n_whites) * 1000) / 1000
+  for midi in range(lo, hi)
+    let pc = midi % 12
+    let is_blk = (pc == 1 or pc == 3 or pc == 6 or pc == 8 or pc == 10)
+    let is_root = pc == root_pc
+    let nm = _raw_note_name(midi)
+    if is_blk
+      let off = 0.0
+      if pc == 1
+        off = -0.04
+      elif pc == 3
+        off = 0.04
+      elif pc == 6
+        off = -0.05
+      elif pc == 10
+        off = 0.05
+      end
+      let left_pct = round(((w_idx - 0.31 + off) * 100.0 / n_whites) * 1000) / 1000
+      let b_cls = is_root ? "raw-k-blk is-root" : "raw-k-blk"
+      push(blacks, {
+        t: "button",
+        c: b_cls,
+        a: {type: "button", title: nm, "data-midi": str(midi), style: "left:" + str(left_pct) + "%;width:" + str(blk_w) + "%"},
+        on: {pointerdown: {do: "kbd_note_down", track: ti, pitch: midi}},
+        ch: []
+      })
+    else
+      let is_c = pc == 0
+      let is_mid_c = midi == 60
+      let w_cls = "raw-k-wht"
+      if is_mid_c
+        w_cls = w_cls + " mid-c"
+      elif is_c
+        w_cls = w_cls + " is-c"
+      end
+      if is_root
+        w_cls = w_cls + " is-root"
+      end
+      push(whites, {
+        t: "button",
+        c: w_cls,
+        a: {type: "button", title: nm, "data-midi": str(midi)},
+        on: {pointerdown: {do: "kbd_note_down", track: ti, pitch: midi}},
+        ch: is_c ? [p_txt("span", "raw-k-lbl", nm)] : []
+      })
+      w_idx = w_idx + 1
+    end
+  end
+
+  let rail_kids = [
+    p_el("div", "raw-kbd-top", [
+      p_txt("span", "raw-kbd-tr", tr_nm),
+      p_btn("close", "", false, "", "Hide keyboard", {do: "raw_toggle_kbd"})
+    ]),
+    p_el("div", "raw-kbd-seg", [
+      p_btn("", "61", not is_88, "blue", "5-octave 61-key range", {do: "raw_kbd_size", size: 61}),
+      p_btn("", "88", is_88, "blue", "Full 88-key piano (A0-C8)", {do: "raw_kbd_size", size: 88})
+    ])
+  ]
+  if is_88
+    push(rail_kids, p_txt("div", "raw-kbd-range", range_lbl))
+  else
+    push(rail_kids, p_el("div", "raw-kbd-oct", [
+      p_btn("", "-", false, "", "Shift octave down", {do: "kbd_oct_delta", delta: -1}),
+      p_txt("span", "raw-kbd-range", range_lbl),
+      p_btn("", "+", false, "", "Shift octave up", {do: "kbd_oct_delta", delta: 1})
+    ]))
+  end
+  let eff_tun = (tr.tuning != none) ? tr.tuning : song_d.tuning
+  if eff_tun != none and eff_tun.name != none and upper(str(eff_tun.name)) != "EQUAL"
+    push(rail_kids, {t: "button", c: "raw-kbd-tun-pill", a: {type: "button", title: "Open Tuning & Scala Lab"}, on: {click: {do: "open_tuning_lab", target: tr.tuning != none ? "track" : "song", track: ti}}, ch: [p_txt("span", "", upper(str(eff_tun.name)))]})
+  end
+
+  return p_el("div", "raw-kbd-dock", [
+    p_el_s("div", "raw-kbd-rail", {"border-left": "5px solid " + tr_col}, rail_kids),
+    p_el("div", "raw-kbd-bed-wrap", [
+      p_el_s("div", "raw-kbd-bed", {"--kbd-whites": str(n_whites)}, [
+        p_el("div", "raw-kbd-whites", whites),
+        p_el("div", "raw-kbd-blacks", blacks)
+      ])
+    ])
+  ])
+end
+
+
+def render_raw_guide(song_d, st, ctx)
+  let g = st.guide
+  if g == none or g.suspended == true
+    return none
+  end
+  let step = round(g.step ?? 0)
+  let steps_meta = [[0, "GENRE"], [1, "CHORDS"], [2, "DRUMS"], [3, "BASS"], [4, "KEYS"], [5, "LEAD"]]
+  let step_btns = []
+  for sm in steps_meta
+    push(step_btns, p_btn("", str(sm[0] + 1) + " " + sm[1], step == sm[0], "blue", "Jump to " + sm[1], {do: "guide_jump_step", step: sm[0]}))
+  end
+
+  let body = []
+  if step == 0
+    let g_opts = type(ctx.genre_options) == "list" ? ctx.genre_options : []
+    let g_btns = []
+    let gi = 0
+    for go in g_opts
+      if gi < 42
+        let gn = (type(go) == "map") ? str(go.label ?? go.name ?? go.v) : str(go)
+        let gv = (type(go) == "map") ? (go.v ?? go.id ?? gn) : gn
+        push(g_btns, p_btn("", gn, str(g.genre ?? "") == str(gv), "amber", "Select genre " + gn, {do: "guide_pick_genre", genre: gv}))
+      end
+      gi = gi + 1
+    end
+    body = [
+      p_el("div", "raw-cluster", [
+        p_field("guide-search", g.search ?? "", "Search 516 genres...", {do: "guide_search"}, none, false, "raw-search-inp"),
+        p_btn("", "RANDOM GENRE", false, "amber", "Pick a random genre", {do: "guide_random_genre"}),
+        p_btn("", "NEW SEED", false, "", "Re-roll song seed", {do: "guide_new_seed"})
+      ]),
+      p_el("div", "raw-cluster", g_btns)
+    ]
+  else
+    let cands = []
+    if type(ctx.guide_cands) == "list"
+      for c in ctx.guide_cands as ci
+        let c_ch = [
+          p_el_a("div", "raw-cand-preview", {"data-cand-idx": str(ci)}, []),
+          p_txt("span", "raw-cand-title", str(c.label ?? c.title ?? ("Option " + str(ci + 1))))
+        ]
+        if c.sub != none and c.sub != ""
+          push(c_ch, p_txt("span", "raw-cand-sub", str(c.sub)))
+        end
+        push(cands, {t: "button", c: ci == g.sel ? "raw-cand-btn active" : "raw-cand-btn", a: {type: "button"}, on: {click: {do: "guide_select_cand", idx: ci}}, ch: c_ch})
+      end
+    end
+    body = [
+      p_el("div", "raw-cluster", [
+        p_btn("", "ROLL VARIATIONS", false, "amber", "Generate fresh musical ideas", {do: "guide_more"}),
+        p_btn("", "EDIT CHORDS", false, "cyan", "Open Harmony Lab", {do: "guide_open_cof"}),
+        p_btn("keys", "EDIT NOTES", false, "", "Open Note Editor", {do: "guide_open_ne"})
+      ]),
+      p_el("div", "raw-cand-grid", cands)
+    ]
+  end
+
+  return p_modal("guide-modal", "Compose Guide", {do: "guide_close", keep: true}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "STEP-BY-STEP COMPOSE · " + str(g.genre ?? "GENRE")),
+      p_el("div", "raw-cluster", [
+        p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Audition draft", {do: "guide_toggle_play"}),
+        p_btn("", "BACK", false, "", "Previous step", {do: "guide_back"}),
+        p_btn("", "ROLL", false, "", "More variations", {do: "guide_more"}),
+        p_btn("", "NEXT", true, "blue", "Next step", {do: "guide_next"}),
+        p_btn("close", "", false, "", "Close", {do: "guide_close", keep: true})
+      ])
+    ]),
+    p_el("div", "ne-toolbar", step_btns),
+    p_el("div", "raw-drawer-body", [p_el("div", "raw-col", body)])
+  ])
+end
+
+
+def render_raw_vcheck(st, ctx)
+  if st.vcheck_open != true
+    return none
+  end
+  let item = ctx.vcheck_item
+  let total = ctx.vcheck_total ?? 6
+  let cur_i = st.vcheck_idx ?? 0
+  if item == none
+    let rows = []
+    if type(st.vcheck_answers) == "list"
+      for a in st.vcheck_answers
+        push(rows, p_txt("div", "raw-vc-row", str(a.id) + ": " + str(a.answer)))
+      end
+    end
+    return p_modal("vcheck-modal", "Voice Check", {do: "close_vcheck"}, [
+      p_el("div", "raw-vc-meta", [p_txt("span", "", "SAVED"), p_btn("close", "", false, "", "Close", {do: "close_vcheck"})]),
+      p_txt("h2", "raw-vc-q", "All saved automatically."),
+      p_txt("div", "raw-vc-phrase", "Just say \"next\" in chat — no pasting needed."),
+      p_el("div", "raw-col", rows),
+      p_btn("", "RUN AGAIN", false, "", "Restart check", {do: "vcheck_restart"})
+    ])
+  end
+  let vc_tabs = []
+  if type(ctx.vcheck_list) == "list"
+    for vc in ctx.vcheck_list
+      push(vc_tabs, p_btn("", str(vc.label), vc.idx == cur_i, "violet", "Jump to " + str(vc.label), {do: "vcheck_select", idx: vc.idx}))
+    end
+  end
+  return p_modal("vcheck-modal", "Voice Check", {do: "close_vcheck"}, [
+    p_el("div", "raw-vc-meta", [
+      p_txt("span", "", "ROUND " + str(cur_i + 1) + " / " + str(total)),
+      p_txt("span", "", str(item.engineName ?? "VOX-ML") + " · " + upper(str(item.mode ?? "say"))),
+      p_btn("close", "", false, "", "Close", {do: "close_vcheck"})
+    ]),
+    p_el("div", "raw-cluster", vc_tabs),
+    p_txt("h2", "raw-vc-q", str(item.question ?? "")),
+    p_txt("div", "raw-vc-phrase", "\"" + str(item.lyric ?? "") + "\""),
+    p_btn("play", "PLAY", true, "blue", "Play live through engine", {do: "vcheck_play"}),
+    p_el("div", "raw-vc-yn", [
+      p_btn("", "YES", true, "green", "Yes", {do: "vcheck_answer", answer: "YES"}),
+      p_btn("", "NO", true, "red", "No", {do: "vcheck_answer", answer: "NO"})
+    ]),
+    p_txt("div", "raw-vc-status", str(st.vcheck_status ?? ""))
+  ])
+end
+
+
+def render_raw_meter_modal(song_d, st, ctx)
+  if st.meter_open != true
+    return none
+  end
+  let cur_num = ctx.meter_num ?? 4
+  let cur_den = ctx.meter_den ?? 4
+  let meter_lbl = str(ctx.meter_label ?? (str(cur_num) + "/" + str(cur_den)))
+  let bar_steps = max(1, ctx.bar_steps ?? 16)
+  let preset_pairs = [[2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [5, 8], [6, 8], [7, 8], [9, 8], [11, 8], [12, 8], [13, 16], [15, 16]]
+  let preset_btns = []
+  for pr in preset_pairs
+    let p_n = pr[0]
+    let p_d = pr[1]
+    let is_act = (cur_num == p_n and cur_den == p_d)
+    push(preset_btns, p_btn("", str(p_n) + "/" + str(p_d), is_act, "blue", "Set time signature " + str(p_n) + "/" + str(p_d), {do: "set_song_meter", num: p_n, den: p_d}))
+  end
+  let den_btns = []
+  for dn in [1, 2, 4, 8, 16]
+    push(den_btns, p_btn("", str(dn), cur_den == dn, "amber", "Beat unit 1/" + str(dn), {do: "set_song_meter", den: dn}))
+  end
+  return p_modal("meter-modal", "Time Signature", {do: "close_meter_modal"}, [
+    p_el("div", "ne-head", [
+      p_txt("span", "ne-title", "TIME SIGNATURE · " + meter_lbl + " · " + str(bar_steps) + " STEPS / BAR"),
+      p_btn("close", "DONE", true, "blue", "Close Time Signature modal", {do: "close_meter_modal"})
+    ]),
+    p_el("div", "meter-modal-body", [
+      p_el("div", "meter-custom-row", [
+        p_txt("span", "raw-badge", "NUM"),
+        p_btn("", "−", false, "", "Decrease numerator", {do: "set_song_meter", delta_num: -1}),
+        {t: "input", c: "ne-len-inp", a: {type: "number", min: "1", max: "32", step: "1", value: str(cur_num), "aria-label": "Time signature numerator"}, on: {change: {do: "set_song_meter"}, keydown: {do: "meter_num_keydown"}}},
+        p_btn("", "+", false, "", "Increase numerator", {do: "set_song_meter", delta_num: 1}),
+        p_txt("span", "raw-badge", "DEN"),
+        p_el("div", "raw-cluster", den_btns)
+      ]),
+      p_el("div", "raw-cluster meter-presets", preset_btns),
+      p_el("div", "raw-cluster", [
+        p_btn("", "SNAP PATTERNS TO 1 BAR (" + str(bar_steps) + " st)", false, "cyan", "Resize active scene patterns to match 1 bar of " + meter_lbl, {do: "snap_patterns_to_meter"})
+      ])
+    ])
+  ])
+end
+
+# ---- 8. ROOT ENTRY POINT (one screen: horizontal tracks + pinned master footer)
