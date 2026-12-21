@@ -28,4 +28,4 @@ colour(3, "OFF", 0, 0, 20, 20, 45, "VIB", 1, "FREE", 10)
 rules(0, 0, 4, ["HUMAN", "LOCK", "LEAN", "SPLIT"])
 
 began(1995, "", "common")
-placed(0.5003, 0.504, "near NEO-SOUL", [])
+placed(0.5003, 0.504, "near NEO-SOUL", ["SOUL", "R&B", "LO-FI", "ACID JAZZ", "NU JAZZ", "GOSPEL"])

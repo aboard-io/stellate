@@ -94,7 +94,9 @@ T('every solid has a closed mesh that fits a ball of radius 1, and draws inside 
     const m = SO.mesh(MO.defShape(kind)); assert(m.v.length >= 4 && m.f.length >= 4 && m.tris >= m.f.length, kind + ': ' + m.v.length + ' corners');
     for (const p of m.v) assert(Math.hypot(p[0], p[1], p[2]) <= 1.0001, kind + ' fits');
     for (const f of m.f) for (const i of f) assert(i >= 0 && i < m.v.length);
-    const r = MO.render(solid(kind, {}, { rx: 20, ry: 30 }), 0), b = box(r.px); assert(r.pixels > 300 && r.tris > 0, kind + ' drew: ' + r.pixels);
+    // (a CHART's key is a strip of its own along the foot of the picture, MO.chartKey: the solid is what stands above it)
+    const sc = solid(kind, {}, { rx: 20, ry: 30 }), strip = (MO.chartKey(sc) || []).length; assert.strictEqual(strip > 0, kind === 'CHART', kind + ' has a key only if a chart');
+    const r = MO.render(sc, 0), b = box(r.px.subarray(0, r.px.length - strip)); assert(r.pixels > 300 && r.tris > 0, kind + ' drew: ' + r.pixels);
     assert(b[0] >= 160 - 75 && b[2] <= 160 + 75 && b[1] >= 100 - 75 && b[3] <= 100 + 75, kind + ' within its size: ' + b); assert(r.cost > r.tris * SO.COST.tri);
   }
   const cube = SO.mesh(MO.defShape('CUBE')); assert.deepStrictEqual([cube.v.length, cube.f.length, cube.e.length, cube.tris], [8, 6, 12, 12]);

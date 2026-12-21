@@ -11,7 +11,7 @@ track.select t=1
 let r = rack("EAST")
 style(r, "east")
 let pan = panel(r, ["SHAPE", "PULSE"], [0])
-design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above the bass."
+design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above it."
 design.control k=1 label="Pulse" group="Oscillator" low=50 high=96 unit="%" tip="Change the width of the first oscillator's pulse."
 let vco1 = vco(r, "VCO 1")
 let vco2 = vco_free(r, "VCO 2", 1.006)

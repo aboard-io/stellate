@@ -799,7 +799,7 @@ C.defs('studios', [
       leave(true); if (rack) { selectRack(); C.exec('go.design'); return; }
       if (band) { C.exec('go.arrange'); return; }
       C.exec('go.notes'); if (ns.length) U.roll.scroll = Math.max(0, Math.min(...ns) - 3); } }, // (a room with a sequencer made a line: on to its notes, in view)
-  { id: 'room.fresh', args: {}, label: 'START FRESH', icon: 'new', tip: 'Build the studio anew. Your take is kept: LEAVE and come back for it',
+  { id: 'room.fresh', args: {}, label: 'START FRESH', icon: 'newdoc', tip: 'Build the studio anew. Your take is kept: LEAVE and come back for it',
     when: () => !!U.room.id && !!spec && spec.surface === 'rack' && !U.room.busy, whyNot: () => 'No studio with a take open', gen: () => ({}),
     run: async () => { const id = U.room.id; keepTake(); const prev = U.room.prev; spec = null; U.room.id = ''; await open(id, true); U.room.prev = prev; return null; } },
   { id: 'room.counts', args: {}, label: 'HOW IT WENT', icon: 'check', on: () => !!U.room.counts, tip: 'Show or hide the touches and seconds each step took. Nobody else sees them.',
@@ -830,7 +830,7 @@ C.defs('studios', [
       beginDo(); return null; } },
   { id: 'room.ear.play', args: {}, label: 'PLAY IT', icon: 'play', tip: 'Hear the question (again)', when: () => !!(A.roomStep() && A.roomStep().choices) && !ear.busy, whyNot: () => 'Nothing to hear here', gen: () => ({}),
     run: async () => { if (U.room.phase === 'goal') C.exec('room.try'); await earAsk(); } },
-  { id: 'room.ear.pick', args: { i: 'int' }, label: 'THIS ONE', icon: 'ok', tip: 'What you heard', when: (c, a) => !!(A.roomStep() && A.roomStep().choices && A.roomStep().choices[a.i]) && !ear.busy && U.room.phase !== 'show' && U.room.phase !== 'recap', whyNot: () => 'Listen first', gen: () => ({ i: 0 }),
+  { id: 'room.ear.pick', args: { i: 'int' }, label: 'THIS ONE', icon: 'check', tip: 'What you heard', when: (c, a) => !!(A.roomStep() && A.roomStep().choices && A.roomStep().choices[a.i]) && !ear.busy && U.room.phase !== 'show' && U.room.phase !== 'recap', whyNot: () => 'Listen first', gen: () => ({ i: 0 }),
     run: async (c, a) => { await earPick(a.i | 0); } },
   { id: 'room.try', args: {}, label: 'MY TURN', icon: 'hand', tip: 'Skip the demonstration and try it yourself', when: () => !!A.roomStep() && !U.room.busy && U.room.phase !== 'do', whyNot: () => 'Already your turn', gen: () => ({}),
     run: () => { beginDo(); } },
@@ -906,7 +906,7 @@ C.defs('studios', [
     when: () => { const g = A.fuxGrid ? /** @type {any} */ (A.fuxGrid('task')) : null; return !!(g && !g.ok && (g.issue || (g.coach && (g.coach.best || g.coach.backtrack)))); },
     whyNot: () => 'Write a note first to compare with a clean resolution', gen: () => ({}),
     run: () => { if (/** @type {any} */ (A).fuxHearFix) /** @type {any} */ (A).fuxHearFix(); } },
-  { id: 'room.apply', args: {}, label: 'USE ON SONG', icon: 'ok',
+  { id: 'room.apply', args: {}, label: 'USE ON SONG', icon: 'check',
     tip: 'Bring this studio\'s sound and rack back onto your active track (one undo step)',
     when: () => !!spec && !!U.room.id && !!U.room.prev && !U.room.busy,
     whyNot: () => 'Open a studio from your song to apply its sound back', gen: () => ({}),
@@ -937,7 +937,7 @@ C.defs('studios', [
       Host.say('APPLIED ' + roomTitle + ' TO ' + (M.song.tracks[targetTrack].name || ('TRACK ' + (targetTrack + 1))));
       return ops;
     } },
-  { id: 'room.floppy', args: {}, label: 'FLOPPY', icon: 'floppy',
+  { id: 'room.floppy', args: {}, label: 'FLOPPY', icon: 'save',
     tip: 'Export this studio as a shareable Studio Floppy PNG cartridge',
     when: () => !!spec && !!U.room.id && !U.room.busy,
     whyNot: () => 'No studio open', gen: () => ({}),

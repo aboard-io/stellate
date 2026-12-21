@@ -141,7 +141,7 @@ function drawSolar(x, y, w, h, sx, sw) {
   });
 
   // right sidebar
-  const sh = songPanel(sx, y, sw, { own: true, extra: { id: 'ps.sol.commit', cmd: 'play.solarCommit', label: 'COMMIT TO SONG', icon: 'ok', primary: true } });
+  const sh = songPanel(sx, y, sw, { own: true, extra: { id: 'ps.sol.commit', cmd: 'play.solarCommit', label: 'COMMIT TO SONG', icon: 'check', primary: true } });
   const oy = y + sh + 8, oh = Math.max(120, h - sh - 8);
   const op = K.Panel(sx, oy, sw, oh, 'ORBITS & SUN', { own: 'amber', icon: 'noteOrbit' });
   let yy = op.y;
@@ -377,7 +377,7 @@ function drawGarden(x, y, w, h, sx, sw) {
     });
   });
   if (wp.y + 2 * K.ROW + K.H <= wp.y + wp.h) {
-    K.button('ps.gd.clr', wp.x, wp.y + 2 * K.ROW + 4, wp.w, K.H, { cmd: 'play.gardenClear', label: 'REPLANT GROVE', icon: 'new' });
+    K.button('ps.gd.clr', wp.x, wp.y + 2 * K.ROW + 4, wp.w, K.H, { cmd: 'play.gardenClear', label: 'REPLANT GROVE', icon: 'newdoc' });
   }
 }
 
@@ -458,7 +458,7 @@ function drawStoryboard(x, y, w, h, sx, sw) {
   });
 
   // right sidebar
-  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sb.write', cmd: 'play.storyWrite', label: 'WRITE TO SONG', icon: 'ok', primary: true } });
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sb.write', cmd: 'play.storyKeep', label: 'WRITE TO SONG', icon: 'check', primary: true } });
   const iy = y + sh + 8, ih = Math.max(120, h - sh - 8);
   const card = sb.cards[sb.sel] || sb.cards[0];
   const ip = K.Panel(sx, iy, sw, ih, 'SCENE ' + (sb.sel + 1) + ' NOTES', { own: cols[sb.sel], icon: 'vidInMix' });
@@ -661,7 +661,7 @@ function drawJam(x, y, w, h, sx, sw) {
   let yy = cp.y;
   K.button('ps.jam.name', cp.x, yy, cp.w, K.H, { cmd: 'jam.name', label: 'NAME: ' + st.name, icon: 'pencil', align: 'left' }); yy += K.ROW;
   if (st.connected) {
-    K.button('ps.jam.sync', cp.x, yy, cp.w, K.H, { cmd: 'jam.sync', label: 'SYNC SONG TO ROOM', icon: 'ok' }); yy += K.ROW;
+    K.button('ps.jam.sync', cp.x, yy, cp.w, K.H, { cmd: 'jam.sync', label: 'SYNC SONG TO ROOM', icon: 'check' }); yy += K.ROW;
     K.button('ps.jam.splay', cp.x, yy, cp.w, K.H, { cmd: 'jam.syncPlay', label: A.playing() ? 'SYNC STOP ROOM' : 'SYNC PLAY ROOM', icon: 'play', col: 'amber', ink: 'ink' }); yy += K.ROW;
   }
   K.button('ps.jam.offer', cp.x, yy, cp.w, K.H, { cmd: 'jam.offer', label: 'CREATE P2P INVITE', icon: 'link' }); yy += K.ROW;
@@ -734,7 +734,7 @@ function drawSubway(x, y, w, h, sx, sw) {
   });
 
   // right sidebar
-  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sub.commit', cmd: 'play.subwayCommit', label: 'COMMIT ROUTE', icon: 'ok', primary: true } });
+  const sh = songPanel(sx, y, sw, { extra: { id: 'ps.sub.commit', cmd: 'play.subwayCommit', label: 'COMMIT ROUTE', icon: 'check', primary: true } });
   const ly = y + sh + 8, lh = Math.max(120, h - sh - 8);
   const lp = K.Panel(sx, ly, sw, lh, 'TRANSIT LINES', { own: 'amber', icon: 'chord' });
   let yy = lp.y;
@@ -827,8 +827,8 @@ function drawDuet(x, y, w, h, sx, sw) {
     });
   });
   let yy = dp.y + 2 * K.ROW + 8;
-  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.keep', dp.x, yy, dp.w, K.H, { cmd: 'play.duetKeep', label: 'KEEP DUET IN SONG', icon: 'ok' }); yy += K.ROW; }
-  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.clr', dp.x, yy, dp.w, K.H, { cmd: 'play.duetClear', label: 'NEW CALL', icon: 'new' }); }
+  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.keep', dp.x, yy, dp.w, K.H, { cmd: 'play.duetKeep', label: 'KEEP DUET IN SONG', icon: 'check' }); yy += K.ROW; }
+  if (yy + K.H <= dp.y + dp.h) { K.button('ps.dt.clr', dp.x, yy, dp.w, K.H, { cmd: 'play.duetClear', label: 'NEW CALL', icon: 'newdoc' }); }
 }
 
 /** Main entry called from v-studio-tools.js when a Play Studio is open

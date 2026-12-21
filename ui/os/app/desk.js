@@ -52,6 +52,8 @@ A.insOps = (s, a, fn) => {
   if (a.pad != null) return padOps(s, t, a.pad, st => { st.insert = fn(A.insList(s, a).map(q => Object.assign({}, q)))[0] || null; });
   return A.insertOps(t, fn);
 };
+/** a group's name as it was made (none given): SUB n, or an older song's GROUP n @param {string} name @param {number} g */
+A.plainBus = (name, g) => name === 'SUB ' + (g + 1) || name === 'GROUP ' + (g + 1);
 A.insName = (s, a) => a.loss != null ? 'LOOP ' + (a.loss + 1) : a.g != null ? (groupOf(s, a.g) || {}).name || 'GROUP' : a.pad != null ? A.padName(s.tracks[/** @type {number} */ (a.t)], a.pad) : (s.tracks[/** @type {number} */ (a.t)] || {}).name || '';
 // the strip MIX's insert panel edits: the track selected, or a GROUP or a pad picked on its strip
 A.deskSel = () => { const x = U.mix.sel, s = M.song; if (x && x.g != null && groupOf(s, x.g)) return { g: x.g }; if (x && x.pad != null && x.t === U.track && isDrum(s.tracks[x.t])) return { t: x.t, pad: x.pad }; return { t: U.track }; };

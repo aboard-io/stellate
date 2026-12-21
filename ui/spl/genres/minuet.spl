@@ -28,4 +28,4 @@ colour(3, "OFF", 0, 0, 0, 0, 45, "VIB", 1, "FREE", 10)
 rules(0, 1, 2, ["LEAN", "SQUARE"])
 
 began(1650, "", "common")
-placed(0.4154, 0.6553, "near MINUET", [])
+placed(0.4154, 0.6553, "near MINUET", ["WALTZ", "BAL-MUSETTE", "POLKA", "CLASSICAL", "MARCH", "STRING QT"])

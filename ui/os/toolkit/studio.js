@@ -722,12 +722,8 @@ K.studio=(slug,title,invalidate,endGesture,stepLengths)=>{
     }
     top=y;
     const copyStrip=(target,height)=>{
-      const h=Math.round(height*G.S);
-      if (target.width!==canvas.width||target.height!==h) {
-        target.width=canvas.width; target.height=h;
-        target.style.aspectRatio=W+'/'+height;
-      }
-      target.getContext('2d').drawImage(canvas,0,0,canvas.width,h,0,0,canvas.width,h);
+      G.copyTop(canvas,target,Math.round(height*G.S));
+      target.style.aspectRatio=W+'/'+height;
     };
     root.style.setProperty('--head',top*scale+'px');
     copyStrip(strip,top);

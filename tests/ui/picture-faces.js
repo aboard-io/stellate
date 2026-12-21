@@ -164,8 +164,11 @@ module.exports = (H, assert) => {
       assert.strictEqual(width(pic(synced)), sync, 'TREMOLO at 1/4: its handle SYNC');
       const a = synced.slice(), b = synced.slice(); a[rate] = 20; b[rate] = 80; assert.strictEqual(per(a), per(b), 'TREMOLO at 1/4: RATE moves nothing');
       const c = synced.slice(), e = synced.slice(); c[sync] = 4; e[sync] = 6; assert.notStrictEqual(per(c), per(e), 'TREMOLO in time: SYNC moves its cycle'); }
-    assert(!A.fxPicture(M.song, M.insert({ type: 'FILTER', mode: 1 })),'a FILTER on another mode than its port\'s: the cube');
-    assert(!A.fxPicture(M.song, M.insert({ type: 'HALL' })) && !A.fxPicture(M.song, M.insert({ type: 'TRANCE GATE' })), 'no picture: the cube');
+    // (FILTER's BAND and HIGH have small programs of their own to measure; its other modes have none)
+    { const x = mode => M.insert({ type: 'FILTER', mode }), low = A.fxPicture(M.song, x(0)), at = pic => E.probe(pic.src, pic.knobs(x(0).p), 'response', { bpm: 120 });
+      for (const mode of [1, 2]) { const pic = A.fxPicture(M.song, x(mode)); assert(pic, 'FILTER mode ' + mode + ': a picture'); const d = at(pic); assert(d.ok, 'measured'); assert.notStrictEqual(JSON.stringify(d), JSON.stringify(at(low)), 'not the low-pass\'s'); }
+      assert(!A.fxPicture(M.song, x(3)), 'a FILTER on a mode with no program: the cube'); }
+    assert(!A.fxPicture(M.song, M.insert({ type: 'HALL' })), 'no picture: the cube');
   };
   T['picture faces: the SPL editor\'s preview shows the effect\'s picture beside its controls: a handle turns the knob, the code edited changes it, a parse error keeps the last good one'] = async () => {
     const start = V.clone(M.song);

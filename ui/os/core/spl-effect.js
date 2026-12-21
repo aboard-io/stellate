@@ -220,8 +220,8 @@
       }
       // Seeds need all 32 bits. A sample buffer would round the low bits.
       if (op==='KFN' && +c[4]>=8) return;
-      const byKnob=(op==='KMUL'||op==='KADD') && scalar(b);
-      const unary=byKnob||op==='KMOV'||op==='BK'||op==='KFN'||op==='KFLOOR'||op==='KMULI'||op==='KADDI';
+      const onKnobs=(op==='KMUL'||op==='KADD') && scalar(b);
+      const unary=onKnobs||op==='KMOV'||op==='BK'||op==='KFN'||op==='KFLOOR'||op==='KMULI'||op==='KADDI';
       const y=unary?0:read(b);
       if (y<0) return;
       for (const id of new Set(unary?[a]:[a,b])) {
@@ -254,7 +254,7 @@
         i+=2;
       } else {
         if (!['KMOV','KADD','KSUB','KMUL','KDIV','KMAX','KMIN','KFN','KFLOOR','KMULI','KADDI'].includes(String(op))) return;
-        const ins=['B'+String(op).slice(1)+(byKnob?'K':''),dest,x,byKnob?b:y];
+        const ins=['B'+String(op).slice(1)+(onKnobs?'K':''),dest,x,onKnobs?b:y];
         ins.push(...c.slice(4));
         push(ins);
         slots.set(d,dest);
@@ -697,7 +697,7 @@
     const reads=knobs.map(()=>/** @type {Set<number>} */ (new Set()));
     /** @type {Map<number,Val>} */ const scaled=new Map();
     /** @param {number} k @param {Val} knob */
-    const scaleKnob=(k,knob)=>{
+    const scaledValue=(k,knob)=>{
       reads[k].add(line);
       const prior=scaled.get(k);
       if (prior) return prior;
@@ -932,7 +932,7 @@
           if (e.f==='scaled') {
             const arg=e.args[0], entry=arg?.k==='var'?env.get(arg.n):null;
             if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,'Use scaled(NAME) with a knob from this panel.');
-            return scaleKnob(knobs.indexOf(arg.n),entry.v);
+            return scaledValue(knobs.indexOf(arg.n),entry.v);
           }
           if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) outside a branch or function.');
           if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
@@ -1381,7 +1381,7 @@
       // DLOOP handles delays shorter than a chunk, including preview rates.
       line=look.line;
       const knob=/** @type {Ent} */ (env.get(knobs[look.k]));
-      const ms=scaleKnob(look.k,knob.v);
+      const ms=scaledValue(look.k,knob.v);
       const samples=reg(floor(add(mul(mul(ms,{c:0.001}),{r:READS.sr,ch:true}),{c:0.5})));
       lookPeriod=samples.r;
       for (const channel of [0,1]) {

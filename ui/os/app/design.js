@@ -878,7 +878,7 @@ A.effectTargets = () => {
       if (item) add({t,pad}, [item], (t+1) + ' PAD ' + (pad+1) + ' ' + A.padName(tr,pad));
     });
   });
-  song.groups?.forEach((group,g) => add({g}, group.inserts || [], group.name === 'GROUP ' + (g+1) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
+  song.groups?.forEach((group,g) => add({g}, group.inserts || [], A.plainBus(group.name, g) ? group.name : 'BUS ' + (g+1) + ' ' + group.name));
   const picked = list.find(q => q.where.t === sel.t && q.where.pad === sel.pad &&
     q.where.g === sel.g && q.where.slot === U.mix.slot);
   const active = picked || list.find(q => q.where.t === U.track && q.where.pad == null);

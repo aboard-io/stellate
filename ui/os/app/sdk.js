@@ -1023,9 +1023,9 @@ function evalSdkCheck(check) {
     }
     return best >= Number(check.auto_range);
   }
-  if (check.chords != null) {
+  if (typeof check.chords === 'number') { // (a count; a room's list of numerals is the chords surface's to judge)
     const pr = s && s.progs && s.progs[0];
-    return !!pr && (pr.chords || []).length >= (check.chords | 0);
+    return !!pr && (pr.chords || []).length >= check.chords;
   }
   if (check.notes != null) {
     const ti = check.track != null ? clamp(check.track | 0, 0, Math.max(0, (s.tracks || []).length - 1)) : (U.track | 0);
@@ -1468,7 +1468,7 @@ C.defs('studios', [
       Host.say('COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
       return null;
     } },
-  { id: 'sdk.exportFloppy', args: {}, label: 'FLOPPY PNG', icon: 'floppy',
+  { id: 'sdk.exportFloppy', args: {}, label: 'FLOPPY PNG', icon: 'save',
     tip: 'Export this studio as a real drag-and-drop Studio Floppy PNG cartridge',
     when: hasActiveSdk,
     whyNot: () => 'No SDK studio or builder open', gen: () => ({}),

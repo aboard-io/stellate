@@ -28,4 +28,4 @@ colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
 rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
 
 began(1958, "Rio de Janeiro", "stellate")
-placed(0.3774, 0.4901, "parents", [])
+placed(0.3774, 0.4901, "parents", ["SAMBA", "JAZZ", "BOLERO", "JAZZ WALTZ", "MODINHA", "CHORO"])

@@ -75,7 +75,7 @@ V.groupStripDraw = (g, x, y, w, h) => {
   G.fill(x + 1, y + 1, w - 2, 16, col);
   // Keep the bus number visible when both groups share a narrow desk.
   const font=w>=70?'ui':'small', name=gr.name || 'GROUP '+(g+1);
-  const title=G.tw(name,font)<=w-22 ? name : /^GROUP [12]$/.test(name) ? 'BUS '+name.slice(-1) : (g+1)+' '+name;
+  const title=G.tw(name,font)<=w-22 ? name : window.S88App.plainBus(name,g) ? 'SUB '+(g+1) : (g+1)+' '+name;
   K.elide('mx.gn' + g, x + 4, y + 9, w - 22, title, 'ink', font);
   K.region(x, y, w - 16, 18, { id: 'mx.gsel' + g, cursor: 'finger', cmds: ['group.select', 'group.rename'], tip: gr.name + ', a group bus. Click to edit it, double-click to rename it', click: () => C.exec('group.select', A), dbl: () => C.exec('group.rename', A) });
   K.button('mx.grm' + g, x + w - 16, y + 2, 14, 14, { cmd: 'group.remove', args: A, label: '', icon: 'del', flat: true, face: col, iconSize: 12 });

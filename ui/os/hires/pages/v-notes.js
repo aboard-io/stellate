@@ -323,7 +323,7 @@ function staffView(tr, p, x, y, w, h) {
       G.fill(Math.round(ox + pos.x), Math.round(oy + pos.topY - 8), 2, Math.round(pos.botY - pos.topY + 16), 'amber');
     }
   }
-  if (Abc.loadAbc2Svg) Abc.loadAbc2Svg();
+  if (!/** @type {any} */ (window).abc2svg) window.S88Host.script('vendor/abc2svg-1.js'); // (the SVG button's engraver, brought in with the staff)
   G.scoreOps(ox, oy, eng.ops, { ink: 'ink', inkDim: 'inkDim', amber: 'amber' });
   // Header badge inside score card: key, clef & abc2svg classical SVG export
   K.label('staff.meta', x + w - 188, y + 13, 118, (eng.clef || 'treble').toUpperCase() + ' · KEY ' + (eng.keySig || 'C'), 'inkDim', 'small', 'right');
@@ -389,7 +389,7 @@ function rhythmPanel(x, y, w, h) {
   const put = (/** @type {number} */ a) => (/** @type {number} */ v, /** @type {string | undefined} */ mg) => { want[a] = v;
     C.exec('rhythm.make', Object.assign({ x: want[0], y: want[1], z: want[2] }, pad), mg ? { merge: mg } : {});
     const now = app.rhythmRow(C.ctx()); RS.key = now.row + ':' + now.n + ':' + now.hits.join(',') + ':' + U.track + ':' + c.p; RS.at = want.slice(); };
-  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: pad, put: put(a) });
+  const pb = (/** @type {number} */ a) => ({ get: () => RS.at[a], set: (/** @type {number} */ v) => put(a)(v, undefined), min: 0, max: 127, cmd: 'rhythm.make', args: Object.assign({ x: RS.at[0], y: RS.at[1], z: RS.at[2] }, pad), put: put(a) });
   // its path: the row bar by bar (A.rhythmPath), made by REC and a drag or WANDER (a density sweep); playing, the bar now
   const rp = app.rhythmPath(c), n0 = Math.max(1, rw.n), ps = rp && V.playing() ? app.playStep(U.track) : null, lv = rp && ps != null ? rp.places[Math.floor(ps / rp.bar) % rp.bars] : null;
   K.cube('pat.rc', r.x, r.y, r.w, ch, { dims: [5, 3, 4], wrap: [false, false, true], axes: ['HITS', 'SYNC', 'TURN'], view: 'frames', views: ['frames', 'wire', 'slices', 'ribbon'],

@@ -115,7 +115,7 @@ module.exports = (H, assert) => {
     const start = V.clone(M.song), s = spy(); Doc.history.splice(0, Math.max(0, Doc.history.length - 100));
     const touch = { pointerType: 'touch', pointerId: 2, isPrimary: true };
     const tap = h => { const [x, y] = H.center(h); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); };
-    const find = f => { let h = null; U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 30 && !h; ++k) { H.frames(1); h = H.K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr['lo.studios'].y += 20; } return h; };
+    const find = f => { let h = null; U.lo.scr['lo.studios'] = { y: 0, v: 0 }; for (let k = 0; k < 120 && !h; ++k) { H.frames(1); h = H.K.hits.find(q => f(q) && q.h >= 12); if (!h) U.lo.scr['lo.studios'].y += 20; } return h; };
     try {
       const t = M.song.tracks.findIndex(x => x.mode === 0); V.selectTrack(t); M.song.tracks[t].inserts = [];
       C.exec('view.lores', { on: 1 }); H.frames(2); C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'studios' }); H.frames(2);

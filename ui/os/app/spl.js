@@ -191,7 +191,7 @@ function startVoiceTest() {
     if (session!==id) return null;
     const v=test.voice;
     if (!v || (tool===SCRIPT && v!==source) || slot!==U.design.prog || tool!==U.design.tool || U.page!=='design' ||
-        U.lo?.on || (typeof document!=='undefined' && document.hidden) ||
+        U.lo?.on || Host.hidden() ||
         (!test.loop && age>=testRate)) {test.stop();return null;}
     if (prior!==v.program) {
       prior=v.program;
@@ -232,7 +232,7 @@ function startTest() {
     const d=test.draft;
     if (id!==session) return null;
     if (!d || d.design!==first.design ||
-        U.page!=='design' || U.lo?.on || (typeof document!=='undefined' && document.hidden) ||
+        U.page!=='design' || U.lo?.on || Host.hidden() ||
         (!test.loop && elapsed>=first.dry.length)) {test.stop();return null;}
     let prior=null;
     if (d.read!==read) {

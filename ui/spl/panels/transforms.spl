@@ -1,10 +1,10 @@
-# Reshape a phrase with time, pitch, order and shape transforms.
+# Reshape a phrase in time, pitch, order and shape.
 # @icon noteOrbit
 # @pitched
 use "panels"
 use "transform-lanes"
 
-let title = "Motif transforms"
+let title = "Motif shapes"
 let mode = choice("op", "Transform", [
   "None",
   "Invert contour",

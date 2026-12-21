@@ -42,7 +42,7 @@ LO.padCaption=(id,x,y,w,h,tr,k,ink,mark)=>{
   const {label,icon}=V.drumFace(tr,k), glyph=mark || icon;
   const mid=Math.floor(y+h/2);
   if (!glyph) return LO.name2(id,x+1,mid-6,w-2,label,ink);
-  const size=h>=44 && w>=32 ? 24 : 12;
+  const size=12; // (12 for one dot a pixel, 24 for two: no icon is drawn any larger)
   const top=mid-Math.floor((size+9)/2);
   K.elide(id,x+1,top+4,w-2,label,ink,'small','center');
   G.icon(glyph,x+Math.floor((w-size)/2),top+9,ink,null,size);

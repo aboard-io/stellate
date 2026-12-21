@@ -18,7 +18,7 @@ V.iconEditor = (r, small) => {
   const step = Math.floor(side/n), len = step*n;
   const x = c.x + Math.floor((side-len)/2) + (small ? 2 : 14), y = c.y + Math.floor((c.h-len)/2);
   const pos = (/** @type {number} */ v) => Math.max(0,Math.min(n-1,Math.floor(v/step)));
-  const px = drag && drag.d === d && E.tool !== 'PICK' ? E.stroke(d,drag.pts,E.tool,drag.erase ? '.' : E.ink) : d.pixels;
+  const px = drag && drag.d === d && E.tool !== 'PICK' ? E.traced(d,drag.pts,E.tool,drag.erase ? '.' : E.ink) : d.pixels;
   G.fill(x-1,y-1,len+2,len+2,'g7');
   px.forEach((value,i) => {
     const a = i%n, b = Math.floor(i/n), size = step - (step >= 6 ? 1 : 0);

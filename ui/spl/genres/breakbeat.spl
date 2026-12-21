@@ -9,6 +9,7 @@ genre("BREAKBEAT", "")
 tradition("BREAKS")
 tempo(136, 0)
 meter("4/4")
+motion_insert(3, "DIODE CLIP", 6, 18)
 key("A", "DOR", "DOR")
 harmony("SEVENS", "DEG")
 form("DANCE", 16)
@@ -44,4 +45,4 @@ colour(3, "FLANG", 30, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
 rules(1, 0, 6, ["LOCK"])                # the bass locked to the kick
 
 began(1990, "", "common")
-placed(0.2766, 0.5041, "near BREAKBEAT", [])
+placed(0.2766, 0.5041, "near BREAKBEAT", ["BIG BEAT", "AMENBREAK", "DRUM+BASS", "GRIME", "FUNK CARIOCA", "ELECTRO"])

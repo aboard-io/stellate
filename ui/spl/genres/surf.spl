@@ -28,4 +28,4 @@ colour(3, "SOFT", 35, 60, 0, 30, 110, "VIB", 1, "FREE", 10)
 rules(0, 0, 5, ["HUMAN", "TREM", "LEADGTR"])
 
 began(1961, "", "common")
-placed(0.5384, 0.7599, "near SURF", [])
+placed(0.5384, 0.7599, "near SURF", ["ROCKABILLY", "ROCK & ROLL", "MERSEYBEAT", "BEAT GROUP", "PUNK", "POP-PUNK"])

@@ -144,34 +144,35 @@ function draw(r) {
   else oc.forEach(([x, w], k) => opCard(tr, pt, k, x, y, w, oh, A, layers));
   voice(tr, pt, c.x + 6, c.y + c.h - voiceH, c.w - 12, voiceH, drum);
   // ---- the pop-overs, over everything
+  const KC = 5; // (the kinds, five across: they fit the page)
   for (let k = 0; k < 4; ++k) {
     const [x] = oc[k], op = pt.ops[k];
-    const racks = window.S88App.modularRacks ? window.S88App.modularRacks() : [], shown = D.OPTYPES.filter((/** @type {string} */ ty) => ty !== 'TABLE' && ty !== 'PD'), rows = Math.ceil((shown.length + (racks.length ? 3 : 2)) / 3); // (docs/CUBE.md: TABLE and PD are shapes of OSC)
-    V.popover('kind' + k, x, y + 44, 3 * 72 + 16, rows * 62 + 34, 'OPERATOR ' + OPN[k] + ' IS…', p => {
+    const racks = window.S88App.modularRacks ? window.S88App.modularRacks() : [], shown = D.OPTYPES.filter((/** @type {string} */ ty) => ty !== 'TABLE' && ty !== 'PD'), rows = Math.ceil((shown.length + (racks.length ? 3 : 2)) / KC); // (docs/CUBE.md: TABLE and PD are shapes of OSC)
+    V.popover('kind' + k, x, y + 44, KC * 72 + 16, rows * 62 + 34, 'OPERATOR ' + OPN[k] + ' IS…', p => {
       // MODULAR, after the kinds: a rack built and played on this operator LIVE (os/app/modular.js), chosen next
       if (racks.length) {
-        const i = shown.length + 2, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, h2 = K.isHover('op' + k + '.modular');
+        const i = shown.length + 2, tx = p.x + (i % KC) * 72, tyy = p.y + Math.floor(i / KC) * 62, h2 = K.isHover('op' + k + '.modular');
         K.bevel3(tx, tyy, 68, 58, false, h2 ? 'white' : 'g12');
         G.icon('studioEast', tx + 22, tyy + 9, 'ink', 'amber', 24);
         K.label('op' + k + '.modularl', tx + 2, tyy + 48, 64, 'MODULAR', 'ink', 'small', 'center');
         K.region(tx, tyy, 68, 58, { id: 'op' + k + '.modular', cursor: 'finger', tip: 'Oscillators, filters and envelopes as modules, patched with cables', click: () => { U.pop = 'modular' + k; } });
       }
       { // CHIP, a kind too: the operator as a channel of an old sound chip (os/app/chip.js)
-        const i = shown.length + 1, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = !!chipVoice(pt, k), h2 = K.isHover('op' + k + '.chipkind');
+        const i = shown.length + 1, tx = p.x + (i % KC) * 72, tyy = p.y + Math.floor(i / KC) * 62, on = !!chipVoice(pt, k), h2 = K.isHover('op' + k + '.chipkind');
         K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
         G.well(tx + 14, tyy + 8, 40, 28); G.waveArt(q => (q < 0.25 ? 1 : -1) * 0.8, tx + 16, tyy + 10, 36, 24, 'wellText');
         K.label('op' + k + '.chipkindl', tx + 2, tyy + 48, 64, 'CHIP', 'ink', 'small', 'center');
         K.region(tx, tyy, 68, 58, { id: 'op' + k + '.chipkind', cursor: 'finger', cmd: 'chip.op', tip: C.tipOf('chip.op', { k }), click: () => { C.exec('pop.close'); C.exec('chip.op', { k }); } });
       }
       { // NOISE, a kind: the OSC that plays a noise
-        const i = shown.length, tx = p.x + (i % 3) * 72, tyy = p.y + Math.floor(i / 3) * 62, on = isNoise(op), h2 = K.isHover('op' + k + '.noisekind');
+        const i = shown.length, tx = p.x + (i % KC) * 72, tyy = p.y + Math.floor(i / KC) * 62, on = isNoise(op), h2 = K.isHover('op' + k + '.noisekind');
         K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
         G.well(tx + 14, tyy + 8, 40, 28); G.waveArt(q => { const x = Math.sin((Math.floor(q * 41) + 1) * 12.9898) * 43758.5453; return ((x - Math.floor(x)) * 2 - 1) * 0.9; }, tx + 16, tyy + 10, 36, 24, 'wellText');
         K.label('op' + k + '.noisekindl', tx + 2, tyy + 48, 64, 'NOISE', 'ink', 'small', 'center');
         K.region(tx, tyy, 68, 58, { id: 'op' + k + '.noisekind', cursor: 'finger', cmd: 'op.kind', tip: C.tipOf('op.kind', { k, type: 'NOISE' }), click: () => C.exec('op.kind', { k, type: 'NOISE' }) });
       }
       shown.forEach((/** @type {string} */ ty, /** @type {number} */ j) => {
-        const i = D.OPTYPES.indexOf(ty), tx = p.x + (j % 3) * 72, tyy = p.y + Math.floor(j / 3) * 62, on = (ty === 'OSC' ? isOsc(op) : (op.type || 'OFF') === ty) && !chipVoice(pt, k), h2 = K.isHover('op' + k + '.type' + i);
+        const i = D.OPTYPES.indexOf(ty), tx = p.x + (j % KC) * 72, tyy = p.y + Math.floor(j / KC) * 62, on = (ty === 'OSC' ? isOsc(op) : (op.type || 'OFF') === ty) && !chipVoice(pt, k), h2 = K.isHover('op' + k + '.type' + i);
         K.bevel3(tx, tyy, 68, 58, false, on ? 'g13' : h2 ? 'white' : 'g12'); if (on) K.selFrame(tx, tyy, 68, 58);
         G.icon('T_' + ty, tx + 18, tyy + 5, 'ink', null, 32);
         K.label('op' + k + '.tyl' + i, tx + 2, tyy + 48, 64, ty, 'ink', 'small', 'center');

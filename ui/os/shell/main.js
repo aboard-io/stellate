@@ -514,7 +514,7 @@ function conDraw(co, A, y0, lh, fy) {
       ['show', 'SHOW', 'studyNotes', 'Edit the notes in the console'],
       ['next', last ? 'FINISH' : 'NEXT', 'studyNext', last ? 'Keep your piece and finish' : 'Play the next step'],
     ];
-    if (study.chip) actions.unshift(['chip', 'CHIP', 'pDesign', 'Edit ' + study.chip + ' in Design. Choose RESUME to return.']);
+    if (study.chip) actions.unshift(['chip', 'CHIP', 'pencil', 'Edit ' + study.chip + ' in Design. Choose RESUME to return.']);
     if (study.hasContext) actions.unshift(study.inContext
       ? ['prompt', 'STEP', 'studyNotes', 'Return to the listening question']
       : ['context', 'CONTEXT', 'mHELP', 'Read a listening note while the music plays']);

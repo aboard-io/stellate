@@ -5,7 +5,7 @@
 const C = window.S88C, Host = window.S88Host, R = window.S88Raster;
 const E = window.S88App.iconEditor = /** @type {IconEditor} */ ({
   names: [], current: null, ink: 'ink', tool: 'DRAW', sizes: () => [], source: () => [], install: () => {},
-  saved: d => installed.get(d.name + '/' + d.n) || d.base, open, stroke, load,
+  saved: d => installed.get(d.name + '/' + d.n) || d.base, open, traced, load,
 });
 const key = 's88.icons.v1';
 const store = (() => { try { return typeof localStorage === 'undefined' ? null : localStorage; } catch (_) { return null; } })();
@@ -43,7 +43,7 @@ function change(d, pixels) {
 // Paint's raster walks a continuous stroke. Flood uses a two-colour mask so
 // even packed icons with many shades keep every original pixel exactly.
 /** @param {IconDraft} d @param {number[][]} pts @param {string} tool @param {string} ink */
-function stroke(d, pts, tool, ink) {
+function traced(d, pts, tool, ink) {
   const p = d.pixels.slice(), n = d.n;
   if (!pts.length || !valid(ink)) return p;
   const [x, y] = pts[0];
@@ -82,7 +82,7 @@ C.defs('help', [
     run: (c,a) => {
       const d = E.current; if (!d || !a.pts.length || !a.pts.every((/** @type {unknown} */ p) => Array.isArray(p) && p.length === 2 && p.every(v => Number.isInteger(v) && v >= 0 && v < d.n))) return;
       if (E.tool === 'PICK') { const [x,y] = a.pts[0]; E.ink = d.pixels[y*d.n+x]; E.tool = 'DRAW'; return; }
-      change(d, E.stroke(d, a.pts, E.tool, a.erase ? '.' : E.ink));
+      change(d, E.traced(d, a.pts, E.tool, a.erase ? '.' : E.ink));
     } },
   { id: 'icon.action', args: { action: 'str' }, label: (c,a) => a.action || 'ICON EDIT', noIcon: 'an editor action', tip: (c,a) => tips[actions.indexOf(a.action)] || 'Edit this icon',
     needs, gen: () => ({ action: 'FLIP' }),

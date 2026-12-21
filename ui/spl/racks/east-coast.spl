@@ -11,7 +11,7 @@ track.select t=1
 let r = rack("EAST COAST")
 style(r, "east")
 let pan = panel(r, ["SHAPE"], [])
-design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above the bass."
+design.control k=0 label="Brightness" group="Filter" unit="%" tip="Hold a low note and open the filter. Listen for the buzz above it."
 let osc1 = oscillator(r, "OSC 1", 1)
 let osc2 = oscillator(r, "OSC 2", 1.004)
 let osc3 = oscillator(r, "OSC 3", 0.5)

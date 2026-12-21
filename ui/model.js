@@ -744,7 +744,7 @@ M.FX_PICTURE = {
   FORMANT: 'response size across res up', 'LO-FI': 'response tone across',
   DRIVE: 'transfer drive across bite up', CRUSHER: 'transfer drive across bits up', COMPRESSOR: 'transfer threshold across ratio up', TAPE: 'transfer drive across',
   TREMOLO: 'cycle depth up rate|sync width', AUTOPAN: 'cycle depth up rate width',
-  'TRANCE GATE': 'cycle depth up rate width',
+  'TRANCE GATE': 'cycle rate width depth up',
   ENSEMBLE: 'cycle depth up rate width', FLANGER: 'cycle depth up rate width',
   DOUBLER: 'field spread width', WIDER: 'field width up',
 };

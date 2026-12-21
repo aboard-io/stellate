@@ -553,8 +553,8 @@ module.exports = (H, assert) => {
       C.exec('vid.full'); assert(vid.ui().full, 'full screen');
       assert.strictEqual(C.forKey('esc', 'vid').id, 'vid.fullOff', 'Escape leaves'); assert.strictEqual(C.forKey('f', 'vid').id, 'vid.full', 'F on VID');
       assert.deepStrictEqual(C.collisions(), [], 'no keys in conflict');
-      H.page('vid'); assert(H.hit('vid.fullPic') && !H.hit('vid.view.0'), 'the picture alone');
-      C.exec('vid.fullOff'); H.page('vid'); assert(!vid.ui().full && H.hit('vid.view.0'), 'back');
+      H.page('vid'); assert(H.hit('vid.fullPic') && !H.hit('vid.view.11'), 'the picture alone');
+      C.exec('vid.fullOff'); H.page('vid'); assert(!vid.ui().full && H.hit('vid.view.11'), 'back');
     } finally { vid.ui().full = 0; M.status = st0 || { transport: { playing: false } }; vid.step(1); V.setSong(JSON.stringify(start), 'BACK'); H.frames(2); C.exec('vid.view', { value: 0 }); H.page('notes'); }
   };
   // BLOCKS (43.12; it was CABLE, which Paul found broken: one line, random text, the music starting and stopping). A
