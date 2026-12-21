@@ -129,7 +129,11 @@ const stamped = (page, name) => {
   if (shell === page) throw new Error('Missing build marker in ' + name);
   return shell;
 };
-fs.writeFileSync(path.join(OUT, 'index.html'), stamped(studioPage, 'index.html'));
+// The Studio's page asks for its scripts by build; its styles and its modules' imports are tagged here to match.
+const tagged = (text, re) => text.replace(re, (_, name, end) => name + '?v=' + version + end);
+fs.writeFileSync(path.join(OUT, 'index.html'), tagged(stamped(studioPage, 'index.html'), /(href="studio\/css\/[\w-]+\.css)(")/g));
+for (const rel of files.filter(f => /^studio\/[\w-]+\.js$/.test(f)))
+  fs.writeFileSync(path.join(OUT, rel), tagged(fs.readFileSync(path.join(OUT, rel), 'utf8'), /^((?:import|\} from) .*?'\.\/[\w-]+\.js)(';)$/gm));
 for (const file of ['machine.html', 'acid.html']) fs.writeFileSync(path.join(OUT, file), stamped(machine, 'machine.html'));
 const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => (!bundled.has(f) || studioPage.includes(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js'].includes(f)))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")

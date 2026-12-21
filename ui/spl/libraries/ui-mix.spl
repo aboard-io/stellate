@@ -58,10 +58,6 @@ def _mix_short_fx(fx_list, idx)
   return "SEND " + letters[idx]
 end
 
-def _mix_arrow()
-  return ui_txt("div", "sig-arrow", "▸")
-end
-
 def _mix_eq_log(v, lo, mid, hi, d)
   let x = clamp(v, 0, 127)
   if x <= d

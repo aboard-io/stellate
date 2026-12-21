@@ -373,21 +373,6 @@ def ui_infoslider(lbl, lo, hi, step_sz, val, fmt_val, act, opts)
   return node
 end
 
-# Legacy slider row helper -> now renders a crisp infoslider (zero range inputs)
-def ui_slider_row(lbl, lo, hi, step_sz, val, fmt_val, input_act, change_act)
-  let unit = ""
-  let fmt = "num"
-  if input_act != none
-    if input_act.unit != none
-      unit = input_act.unit
-    end
-    if input_act.eq_db == true
-      fmt = "eq_db"
-    end
-  end
-  return ui_infoslider(lbl, lo, hi, step_sz, val, fmt_val, input_act, {unit: unit, fmt: fmt})
-end
-
 # mini clip note preview SVG inside an Arrange slot or Pattern Picker item
 def ui_clip_notes_svg(pat, is_drums, scene_bars, color)
   let pat_len = 16

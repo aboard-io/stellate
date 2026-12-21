@@ -138,61 +138,6 @@ def render_transition_popover(song_d, st, ctx)
   ]}
 end
 
-# ---- 2. PER-VOICE OPERATIONS / TRANSFORMS ROW (click any cell to stack combined ops)
-def render_voice_ops_row(song_d, tr, ti, st, ctx, bar_w)
-  let col = ui_track_color(ti)
-  let ops_by_sec = []
-  if type(ctx.track_ops_summary) == "list" and ti < len(ctx.track_ops_summary) and type(ctx.track_ops_summary[ti]) == "list"
-    ops_by_sec = ctx.track_ops_summary[ti]
-  end
-
-  let head = ui_el("div", "lane-head ops-head", [
-    ui_el_s("div", "track-stripe dim", {background: col}, []),
-    ui_txt("span", "ops-head-lbl", "OPS / TRANSFORMS"),
-    ui_btn_a("btn xs", "+ Op", {title: "Add or combine musical transform operations for this voice"}, {
-      do: "open_transforms", sec: st.selected_sec, track: ti, stop: true
-    })
-  ])
-
-  let cells = []
-  for sec in song_d.sections as k
-    let base_bars = 4
-    if sec.bars != none
-      base_bars = sec.bars
-    end
-    let rep = 1
-    if sec.repeat != none
-      rep = sec.repeat
-    end
-    let bars = base_bars * rep
-    let badges = []
-    if k < len(ops_by_sec) and type(ops_by_sec[k]) == "list"
-      badges = ops_by_sec[k]
-    end
-    let cell_kids = []
-    if len(badges) > 0
-      for btxt in badges
-        push(cell_kids, ui_txt("span", "vops-badge", btxt))
-      end
-    else
-      push(cell_kids, ui_txt("span", "vops-empty", "+ Add ops"))
-    end
-    push(cells, {
-      t: "div",
-      c: "vops-cell",
-      s: {width: str(bars * bar_w) + "px"},
-      a: {"data-sec": str(k), "data-track": str(ti), title: "Click to add or combine musical operations for Scene " + str(k + 1)},
-      on: {click: {do: "open_transforms", sec: k, track: ti, stop: true}},
-      ch: cell_kids
-    })
-  end
-
-  return ui_el_a("div", "lane-row row-voice-ops", {"data-ops-track": str(ti)}, [
-    head,
-    ui_el("div", "lane-body", cells)
-  ])
-end
-
 # ---- 3. EXPANDABLE PER-TRACK POINT AUTOMATION LANES (song.automation)
 def render_track_auto_lanes(song_d, tr, ti, st, ctx, bar_w, total_bars)
   let col = ui_track_color(ti)

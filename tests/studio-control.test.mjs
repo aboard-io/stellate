@@ -4,7 +4,7 @@ import {createRequire} from 'node:module';
 import {runInNewContext} from 'node:vm';
 import {readFileSync} from 'node:fs';
 const require=createRequire(import.meta.url);
-const {stroke,createHost,captureCast}=require('../ui/studio-control.js');
+const {stroke,createHost,captureCast}=require('../ui/studio/lib/studio-control.js');
 const band=require('../ui/stellate.js');
 band.setGenres(require('../ui/genres.json'));
 band.usePresets({patches:require('../ui/presets/patches.json'),kits:require('../ui/presets/kits.json')});

@@ -228,22 +228,6 @@ def ds_card(fam, title, sub, badges, body_kids, foot_kids, extra_cls)
   return {t: "div", c: cls, ch: ch}
 end
 
-# Compact KPI readout tile
-def ds_stat(label, value, tone)
-  let vcls = "ds-stat-val"
-  if tone != none and tone != ""
-    vcls = vcls + " t-" + str(tone)
-  end
-  return {
-    t: "div",
-    c: "ds-stat ds-oled",
-    ch: [
-      {t: "span", c: "ds-stat-lbl", txt: str(label)},
-      {t: "span", c: vcls, txt: str(value)}
-    ]
-  }
-end
-
 # Recessed glass search input
 def ds_search(placeholder, cur_val, act_name, aria_lbl)
   let v = ""
@@ -302,15 +286,6 @@ def ds_list_row(title, sub, left_badge, right_kids, is_active, act)
     row.on = {click: act}
   end
   return row
-end
-
-# Compact layout shorthands (replaces repetitive ui_el("div", ...) nesting)
-def ds_row(extra_cls, ch)
-  return {t: "div", c: extra_cls ? "ds-row " + extra_cls : "ds-row", ch: ch ?? []}
-end
-
-def ds_col(extra_cls, ch)
-  return {t: "div", c: extra_cls ? "ds-col " + extra_cls : "ds-col", ch: ch ?? []}
 end
 
 # Data-driven infoslider parameter grid from compact spec maps:

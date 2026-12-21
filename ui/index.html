@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="simple.css?v=69">
-<link rel="stylesheet" href="pixel.css?v=62">
-<link rel="stylesheet" href="studio-ds.css?v=10">
-<link rel="stylesheet" href="neural9-editor.css?v=3">
-<link rel="stylesheet" href="studio-day.css?v=3">
-<link rel="stylesheet" href="console.css?v=2">
+<link rel="stylesheet" href="studio/css/simple.css">
+<link rel="stylesheet" href="studio/css/pixel.css">
+<link rel="stylesheet" href="studio/css/studio-ds.css">
+<link rel="stylesheet" href="studio/css/neural9-editor.css">
+<link rel="stylesheet" href="studio/css/studio-day.css">
+<link rel="stylesheet" href="studio/css/console.css">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -18,60 +18,60 @@
 {
   // The phone studios (?studio=acid) had this address before the Studio did: links to them still work.
   if (/[?&](studio=|refresh=acid)/.test(location.search)) location.replace('machine.html' + location.search);
+  // A deployed page asks for the files of its own build (tools/build_pwa.mjs), past a copy the browser keeps.
+  const build = document.documentElement.dataset.build, tag = build === 'dev' ? '' : '?v=' + build;
+  // The files download together and run in this order.
   const load = src => new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = src;
+    s.src = src + tag;
+    if (src === 'studio/main.js') s.type = 'module';
+    s.async = false;
     s.onload = res;
     s.onerror = () => rej(new Error(src));
     document.body.appendChild(s);
   });
-  const CORE = [
-    'model.js?v=46',
+  const FILES = [
+    'model.js',
     'midi-io.js',
-    'web-backend.js?v=58',
-    'bridge.js?v=48',
+    'web-backend.js',
+    'bridge.js',
     'os/host/host.js',
     'os/music/theory.js',
-    'os/music/abc.js?v=1',
-    'vendor/abc2svg-1.js?v=1',
+    'os/music/abc.js',
+    'vendor/abc2svg-1.js',
     'os/doc/ops.js',
     'os/doc/names.js',
     'os/doc/fold.js',
-    'os/doc/schema.js?v=46',
+    'os/doc/schema.js',
     'os/doc/edits.js',
     'os/doc/store.js',
-    'os/core/spl.js?v=3',
+    'os/core/spl.js',
     'os/video/vse.js',
     'stellate.js',
-    'spl-bridge.js?v=60',
-    'video-gpu.js?v=46',
-    'os/app/solid-lib.js?v=1',
-    'video-engine.js?v=48',
-    'n9-pack.js?v=50',
-    's88-floppy.js?v=48',
+    'studio/lib/spl-bridge.js',
+    'studio/lib/video-gpu.js',
+    'os/app/solid-lib.js',
+    'studio/lib/video-engine.js',
+    'studio/lib/n9-pack.js',
+    'studio/lib/s88-floppy.js',
     'os/core/defs.js',
-    'studio-components.js?v=2',
-    'studio-control.js',
-    'articulation-lanes.js',
-    'infoslider.js?v=2',
-    'console.js',
-    'wavecube.js?v=2',
-    'model-tuning.js',
-    'model-kit.js?v=4',
-    'material.js?v=2',
-    'material-fit.js?v=2',
-    'neural9-editor.js?v=4',
-    'spl-ui.js?v=79',
+    'studio/lib/studio-components.js',
+    'studio/lib/studio-control.js',
+    'studio/lib/articulation-lanes.js',
+    'studio/lib/infoslider.js',
+    'studio/lib/console.js',
+    'studio/lib/wavecube.js',
+    'studio/lib/model-tuning.js',
+    'studio/lib/model-kit.js',
+    'studio/lib/material.js',
+    'studio/lib/material-fit.js',
+    'studio/lib/neural9-editor.js',
+    'studio/main.js',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
   window.S88Solid = window.S88Solid || {};
-  (async () => {
-    const inPlugin = !!window.__JUCE__;
-    for (const file of CORE) {
-      if (inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))) continue;
-      await load(file);
-    }
-  })().catch(e => {
+  const inPlugin = !!window.__JUCE__; // (the plugin's host brings its own audio and MIDI)
+  Promise.all(FILES.filter(f => !inPlugin || f !== 'midi-io.js' && f !== 'web-backend.js').map(load)).catch(e => {
     console.error(e);
     const app = document.getElementById('app');
     if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';

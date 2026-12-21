@@ -6,19 +6,6 @@ use "ui-kit"
 use "transform-lanes"
 use "ui-transforms"
 
-def _ops_scene_of(song_d, k)
-  if k < 0 or k >= len(song_d.sections)
-    return none
-  end
-  let sid = song_d.sections[k].scene
-  for sc in song_d.scenes
-    if sc.id == sid
-      return sc
-    end
-  end
-  return none
-end
-
 def _ops_lane_def(all_lanes, op_id)
   for l in all_lanes
     if l.op == op_id

@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const read = path => readFileSync(new URL('../ui/' + path, import.meta.url));
 const window = {};
 const fetch = async path => ({ ok: true, text: async () => read(path).toString() });
-for (const file of ['os/core/spl.js', 'spl-bridge.js'])
+for (const file of ['os/core/spl.js', 'studio/lib/spl-bridge.js'])
   runInNewContext(read(file).toString(), { window, fetch, console, performance });
 const spl = window.S88SplBridge;
 await spl.ensureReady();
@@ -105,7 +105,7 @@ const followed = peak({type:'OSC'}, false, false, true, true);
 assert.ok(Number.isFinite(followed) && followed > 1e-4);
 console.log('Neural9 follows a pre-fader track feed');
 
-const codec = createRequire(import.meta.url)('../ui/n9-pack.js');
+const codec = createRequire(import.meta.url)('../ui/studio/lib/n9-pack.js');
 const patch = {
   ops: [{type:'BUILT',inst:graph},sample],
   n9Mat: [[0,1,2,25]], n9Input: [[3,0,6,-90]],
@@ -120,7 +120,7 @@ for (const loaded of [preset, shared]) {
 }
 console.log('Mixed Neural9 preset and song links retain routes and native samples');
 
-for (const file of ['model.js','model-tuning.js','model-kit.js'])
+for (const file of ['model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
   runInNewContext(read(file).toString(), {window, performance, console, structuredClone, TextEncoder, TextDecoder});
 const kit = window.S88ModelKit;
 const library = kit.build(spl.meta, spl.neural9Instrument);

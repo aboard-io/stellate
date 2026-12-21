@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const read=f=>readFileSync(new URL('../ui/'+f,import.meta.url));
 const window={};
 const fetch=async f=>({ok:true,text:async()=>read(f).toString()});
-for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js'])
+for(const f of ['os/core/spl.js','studio/lib/spl-bridge.js','model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
@@ -15,7 +15,7 @@ const kit=window.S88ModelKit.build(spl.meta,spl.neural9Instrument);
 const {patch}=await kit.preset('material');
 const physical=structuredClone(patch);
 patch.materialMix=[]; // Separate checks for the source feedback path.
-const codec=require('../ui/n9-pack.js');
+const codec=require('../ui/studio/lib/n9-pack.js');
 const restored=codec.decodePreset(codec.encodePreset({patch})).patch;
 assert.deepEqual(restored.material,[...patch.material]);
 assert.deepEqual(restored.materialCorners,structuredClone(patch.materialCorners));
@@ -142,7 +142,7 @@ for(const [i,id] of sourceIds.entries()){
 
 console.log('Return path verified for '+sourceIds.join(', '));
 window.S88Studio={};
-runInNewContext(read('material-fit.js').toString(),{window,performance,setTimeout});
+runInNewContext(read('studio/lib/material-fit.js').toString(),{window,performance,setTimeout});
 const {fitMaterial,referenceSettings}=window.S88Studio;
 assert.equal(referenceSettings('reed_Bb3_v64.wav').note,58);
 assert.equal(referenceSettings('F#4_vel90.wav').velocity,90);

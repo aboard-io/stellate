@@ -967,8 +967,3 @@ def render_note_editor(song_d, st, ctx)
   push(modal_kids, adj_dock)
   return ui_modal("ne-modal", "Note Editor", {do: "close_editor"}, modal_kids)
 end
-
-# Legacy Sound Editor modal stub (instrument names now open inline horizontal Sound strips)
-def render_sound_editor(song_d, st, ctx)
-  return none
-end

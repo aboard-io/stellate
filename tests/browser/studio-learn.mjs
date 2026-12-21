@@ -16,8 +16,8 @@ try{
   await panel.locator('[data-lesson="room-fux"]').click();
   const frame=panel.frameLocator('iframe');
   await frame.locator('canvas').waitFor();
+  await p.frames().at(-1).waitForFunction(()=>window.S88State?.U?.room?.id==='fux',null,{timeout:60000});
   await frame.locator('output').waitFor({state:'detached'});
-  assert.equal(await p.frames().at(-1).evaluate(()=>S88State.U.room.id),'fux');
   await panel.locator('[data-back]').click();
   await panel.locator('[data-close]').click();
   await panel.waitFor({state:'detached'});

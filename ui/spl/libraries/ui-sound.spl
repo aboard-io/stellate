@@ -27,14 +27,6 @@ def _snd_isl(lbl, lo, hi, step_sz, val, fmt_v, ti, pad_idx, path, lbl_u, mkey, u
   return ui_infoslider(lbl, lo, hi, step_sz, val, fmt_v, act, {col: col, unit: unit, def: def_v})
 end
 
-def _sig_arrow()
-  return ui_txt("div", "sig-arrow", "▸")
-end
-
-def _sig_sep()
-  return ui_el("div", "sig-sep", [])
-end
-
 # Patch / Engine / Drum Kit selector block (sits before the signal path, not fed as an audio source into FM)
 def _snd_source_block(tr, ti, t_sd, col, ctx)
   let is_drums = tr.mode == 3

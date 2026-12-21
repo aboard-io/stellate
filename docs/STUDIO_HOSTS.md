@@ -26,7 +26,7 @@ The engine rounds individual channel peaks and applies paired encoding and decod
 
 ## Assemble a host
 
-[studio-control.js](../ui/studio-control.js) has no document, timer or audio device dependency. It works in the browser and in Node. Supply a loaded band catalog, a read function, a document replacement function, and a path edit function. Storage is optional. Studio connects replacement to `Doc.load` and edits to `Doc.dispatch` in [spl-ui.js](../ui/spl-ui.js). The [focused test](../tests/studio-control.test.mjs) demonstrates an in-memory host.
+[studio-control.js](../ui/studio/lib/studio-control.js) has no document, timer or audio device dependency. It works in the browser and in Node. Supply a loaded band catalog, a read function, a document replacement function, and a path edit function. Storage is optional. Studio connects replacement to `Doc.load` and edits to `Doc.dispatch` in [spl-ui.js](../ui/spl-ui.js). The [focused test](../tests/studio-control.test.mjs) demonstrates an in-memory host.
 
 ```js
 const host = createHost({read, replace, set, band, storage})
@@ -64,4 +64,4 @@ Only the Web UI and the host functions above were implemented in this pass. The 
 | Notes | Alternate subtle pitch rows, reserve dark keys for accidentals and show velocity values during interaction. |
 | Energy | Display the cast and the entry threshold before applying. Allow the same edit with a pointer, touch or keyboard. |
 
-Daylight skin rules live in [studio-day.css](../ui/studio-day.css). Shared widgets live in [studio-components.js](../ui/studio-components.js), [infoslider.js](../ui/infoslider.js) and [wavecube.js](../ui/wavecube.js). The alternate pixel look remains independent.
+Daylight skin rules live in [studio-day.css](../ui/studio/css/studio-day.css). Shared widgets live in [studio-components.js](../ui/studio/lib/studio-components.js), [infoslider.js](../ui/studio/lib/infoslider.js) and [wavecube.js](../ui/studio/lib/wavecube.js). The alternate pixel look remains independent.
