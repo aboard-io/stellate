@@ -596,8 +596,8 @@ struct DdspParams {
     float singerRing = 0.f;       // 0..1: concert Singer's Formant (~3 kHz) + sub-glottal chest warmth
 
     // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
-    //   0: ACOUSTIC (128-GM Bark)   1: VA ANALOG (Saw/PWM/Sub)   2: FM6 DX7 (6-Op 32-Alg Subengine)
-    //   3: WT/PD (Wavetable + CZ)   4: GRAIN (6-Grain Cloud)     5: KARPLUS/BOW (Waveguide)
+    //   0: ACOUSTIC (128-GM Bark)   1: VA ANALOG (Saw/PWM/Sub)   2: FM6 (6-Op 32-Alg Subengine)
+    //   3: WT/PD (Wavetable + PD)   4: GRAIN (6-Grain Cloud)     5: PLUCK/BOW (Waveguide)
     //   6: MODAL/BELL (8-Mode)      7: VOCAL TRACT (Glottis+F)   8: WEST COAST (Wavefold+LPG)
     int coreA = 0;
     int coreB = 0;
@@ -646,15 +646,15 @@ struct DdspVoice {
     float vaMixCur = 0.f, vaShapeCur = 0.35f, fmIndexCur = 0.f, fmRatioCur = 2.0f;
     double fmPh = 0.0, fmPh2 = 0.0, subPh = 0.0, ringPh = 0.0;
     float fmEnv = 0.f, fmDecay = 0.9996f, fmFb = 0.f;
-    // True 6-Operator DX7 Subengine (Core 2: uses real fmv::ALGS6[32] routing & 2-sample feedback!)
+    // True 6-Operator FM Subengine (Core 2: uses real fmv::ALGS6[32] routing & 2-sample feedback!)
     double dxPh[6] = {};
     float dxEnv[6] = {};
     float dxFb0 = 0.f, dxFb1 = 0.f;
-    // Physical Karplus / Stiff-String & Bowed/Flared-Bore Waveguide (Core 5)
+    // Physical Pluck / Stiff-String & Bowed/Flared-Bore Waveguide (Core 5)
     float wgBuf[WG_MASK + 1] = {};
     int wgIdx = 0;
     float wgLp = 0.f, wgApX = 0.f, wgApY = 0.f, wgDcX = 0.f, wgDcY = 0.f;
-    // West Coast Buchla Vactrol Low-Pass Gate state (Core 8)
+    // West Coast Vactrol Low-Pass Gate state (Core 8)
     float lpgEnv = 0.f, lpgDecay = 0.9994f, lpgLp1 = 0.f, lpgLp2 = 0.f;
     // Live 6-Grain Granular Cloud engine (Core 4: freeze/scatter/reverse/shimmer micro-grains)
     float grnBuf[GRN_MASK + 1] = {};
@@ -839,7 +839,7 @@ struct DdspVoice {
         for (int i = 0; i < 6; ++i) dxEnv[i] = std::min(1.35f, 0.55f + 0.75f * vel);
         lpgEnv = std::min(1.35f, 0.4f + 0.9f * vel);
         strikeBrightCur = std::max(0.05f, std::min(0.98f, bright));
-        // Seed crisp pluck/hammer burst directly into Karplus/Waveguide delay RAM when Core 5 is active
+        // Seed crisp pluck/hammer burst directly into Pluck/Waveguide delay RAM when Core 5 is active
         if (coreACur == 5 || coreBCur == 5) {
             const int per = std::max(16, std::min(WG_MASK - 4, int(std::lround(sr / std::max(30.f, f0Cur)))));
             const int pickOff = std::max(2, int(float(per) * (0.12f + 0.36f * matterCur)));
@@ -852,7 +852,7 @@ struct DdspVoice {
                 const int idx = (wgIdx - i) & WG_MASK;
                 wgBuf[idx] = std::max(-1.5f, std::min(1.5f, wgBuf[idx] * 0.25f + lp * (0.55f + 0.65f * vel)));
             }
-            // Apply pick-position comb notch (authentic acoustic guitar / harp / clavinet pluck!)
+            // Apply pick-position comb notch (authentic acoustic guitar / harp / clav pluck!)
             for (int i = 0; i < per; ++i) {
                 const int idx = (wgIdx - i) & WG_MASK;
                 const int idx2 = (wgIdx - i - pickOff) & WG_MASK;
@@ -1312,7 +1312,7 @@ struct DdspVoice {
                 vaLp += (sat - vaLp) * lpK;
                 return vaLp * 0.94f;
             }
-            case 2: { // FM6 DX7 (True 6-Operator DX7 Subengine using FastLut + real fmv::ALGS6[32] routing)
+            case 2: { // FM6 (True 6-Operator FM Subengine using FastLut + real fmv::ALGS6[32] routing)
                 static constexpr int algTab[6] = { 4, 0, 15, 17, 21, 31 };
                 static constexpr double ratTab[6][6] = {
                     { 1.0, 1.0, 1.0, 14.0, 1.0, 1.0 },
@@ -1358,7 +1358,7 @@ struct DdspVoice {
                 }
                 return (nCar > 0 ? (carSum / std::sqrt(float(nCar))) : opOut[0]) * 0.92f;
             }
-            case 3: { // WT / PD (8-Frame Morphing Spectral Wavetable + Casio CZ Phase Distortion)
+            case 3: { // WT / PD (8-Frame Morphing Spectral Wavetable + Resonant Phase Distortion)
                 double tp0 = t01 + double(pmIn) * FastLut::INV_TWO_PI;
                 tp0 -= std::floor(tp0);
                 const double d = std::max(0.03, 0.5 - 0.46 * double(dVal));
@@ -1417,7 +1417,7 @@ struct DdspVoice {
                 }
                 return gSum * 0.78f;
             }
-            case 5: { // KARPLUS / BOW (Real Fractional-Delay Waveguide String & Bowed Bore)
+            case 5: { // PLUCK / BOW (Real Fractional-Delay Waveguide String & Bowed Bore)
                 const double delaySamps = std::max(4.0, std::min(double(WG_MASK - 4), sr / std::max(28.0, effF0) - 0.5));
                 const int dInt = int(delaySamps);
                 const float frac = float(delaySamps - double(dInt));
@@ -1435,7 +1435,7 @@ struct DdspVoice {
                     bowAmt = (dVal - 0.38f) * 1.61f;
                     const float diff = 0.35f * bowAmt - disp;
                     const float mu = diff / (1.f + 4.5f * diff * diff);
-                    // Chebyshev 2nd & 3rd harmonics from (s1, c1) — zero extra trig!
+                    // Polynomial 2nd & 3rd harmonics from (s1, c1) — zero extra trig!
                     const float s2 = 2.f * s1 * c1;
                     const float s3 = s1 * (4.f * c1 * c1 - 1.f);
                     const float bowWave = (s1 + 0.45f * s2 + 0.22f * s3) * 0.12f * bowAmt;
@@ -1449,7 +1449,7 @@ struct DdspVoice {
                 wgDcX = next; wgDcY = dc;
                 return dc * 1.35f;
             }
-            case 8: { // WEST COAST (Buchla/Serge 5-Stage Wavefolder + Ring Mod + Vactrol LPG via FastLut)
+            case 8: { // WEST COAST (5-Stage Wavefolder + Ring Mod + Vactrol LPG via FastLut)
                 ringPh += dph * (1.0 + 3.5 * double(mVal));
                 if (ringPh >= FastLut::TWO_PI) ringPh -= FastLut::TWO_PI;
                 const float tri = 1.f - 4.f * std::fabs(float(t01) - 0.5f);

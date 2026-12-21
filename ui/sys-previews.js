@@ -138,8 +138,8 @@ function skinForStudio(id) {
   const s = String(id || '').toLowerCase();
   if (/acid|303/.test(s)) return 'acid303';
   if (/808|drum|break/.test(s)) return 'tr808';
-  if (/west|buchla|sub|poly/.test(s)) return 'subh';
-  if (/east|moog|ladder|mono/.test(s)) return 'm32';
+  if (/west|sub|poly/.test(s)) return 'subh';
+  if (/east|ladder|mono/.test(s)) return 'm32';
   if (/dfam|perc|industrial|tool-/.test(s)) return 'dfam';
   return 'master';
 }

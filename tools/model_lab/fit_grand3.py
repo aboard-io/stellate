@@ -1,4 +1,4 @@
-"""Compare the Grand 3 WASM probe with isolated Yamaha notes and Bach attacks."""
+"""Compare the Grand 3 WASM probe with isolated concert grand notes and Bach attacks."""
 import json
 from pathlib import Path
 import sys
@@ -50,10 +50,11 @@ def probe(path):
                      for k,row in zip(KEYS,rows)])
 
 
-def yamaha():
+def grand_notes():
+    folder=next(ROOT.glob('*/C6v9.wav')).parent # (the grand's notes, one file a key and velocity, whatever the folder is called)
     def take(k,v):
         name=['C','D#','F#','A'][k%12//3]+str(k//12-1)+f'v{v}.wav'
-        x,sr=sf.read(ROOT/'Yamaha'/name,frames=33075,always_2d=True)
+        x,sr=sf.read(folder/name,frames=33075,always_2d=True)
         return measure_note(resample_poly(x.mean(axis=1),24000,sr),k)
     return np.array([[take(k,v) for v in [6,9,12]] for k in KEYS])
 
@@ -93,7 +94,7 @@ def bach_target(data,split=0):
 
 def fit(features,data):
     base,*sweep=features
-    target=yamaha()
+    target=grand_notes()
     # Estimate derivatives from paired perturbations in the live renderer.
     jac=np.stack([(p-m)*.5 for p,m in zip(sweep[::2],sweep[1::2])],axis=-1)
     jac=np.clip(jac,-4,4)
@@ -119,7 +120,7 @@ def report(model,ref,data):
     for val in (0,4,5):
         err=np.median(model[:4,:,:2],axis=1)-bach_target(data,val)
         print({4:'Goldberg',5:'BWV 866',0:'Preludes'}[val],np.abs(err).mean().round(3))
-    print('Yamaha C6-C8',np.nanmean(abs(model[4:]-ref[4:]),axis=(0,1)).round(3))
+    print('Grand C6-C8',np.nanmean(abs(model[4:]-ref[4:]),axis=(0,1)).round(3))
 
 
 if __name__=='__main__':
@@ -130,7 +131,7 @@ if __name__=='__main__':
         features=[probe(Path(sys.argv[1])/f'probe{i}.raw') for i in range(9)]
     data=bach()
     print('Strikes per track',np.bincount(data[:,0].astype(int)))
-    ref=yamaha()
+    ref=grand_notes()
     report(features[0],ref,data)
     if len(sys.argv)>2:
         report(probe(Path(sys.argv[2])/'probe0.raw'),ref,data)

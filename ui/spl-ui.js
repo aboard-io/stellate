@@ -190,7 +190,7 @@ const AUTO_PARAMS = [
   { id: 'n9_unison', label: 'Open / Vibrato / Cube Z',   lo: 0, hi: 100, paramKey: 'damp', cat: 'Expression', icon: '◎', cc: 'CC 26', opPath: ['ops', 0, 'damp'], padPath: ['ops', 0, 'damp'] },
   { id: 'n9_strike', label: 'Stick / Chiff / Attack',    lo: 0, hi: 100, paramKey: 'snap', cat: 'Expression', icon: '⚡', cc: 'CC 27', opPath: ['ops', 0, 'snap'], padPath: ['ops', 0, 'snap'] },
   { id: 'n9_bright', label: 'Swell / Brightness',        lo: 0, hi: 100, paramKey: 'cons', cat: 'Expression', icon: '☀', cc: 'CC 11', opPath: ['ops', 0, 'cons'], padPath: ['ops', 0, 'cons'] },
-  { id: 'n9_space',  label: 'Room / Hall / Leslie',      lo: 0, hi: 100, paramKey: 'breath', cat: 'Expression', icon: '∿', cc: 'CC 28', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
+  { id: 'n9_space',  label: 'Room / Hall / Rotary',      lo: 0, hi: 100, paramKey: 'breath', cat: 'Expression', icon: '∿', cc: 'CC 28', opPath: ['ops', 0, 'breath'], padPath: ['ops', 0, 'breath'] },
 ];
 
 let lastSceneClick = { sec: -1, time: 0 };
@@ -10412,9 +10412,9 @@ async function dispatchAction(act, ev, el) {
       const tStM = getTrackSoundState(act.track);
       const isDrM = !!(trM && trM.mode === 3);
       const padM = isDrM ? clamp(tStM.pad || 0, 0, 7) : 0;
-      const opM = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
+      const morphOp = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
       const v = clamp(Math.round(Number(act.val)), 0, 127);
-      setPatchField(act.track, padM, ['ops', opM, 'pos'], v, 'NEURAL9 MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + opM, false);
+      setPatchField(act.track, padM, ['ops', morphOp, 'pos'], v, 'NEURAL9 MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + morphOp, false);
       scheduleRender();
       previewNote(act.track, isDrM ? padM : 60, 420);
       return;
@@ -10947,9 +10947,9 @@ async function dispatchAction(act, ev, el) {
       const padPm = trPm && trPm.mode === 3 ? clamp(act.pad || 0, 0, 7) : 0;
       const opPm = trPm && trPm.mode === 3 ? 0 : clamp(act.op || 0, 0, 3);
       const pPm = activePatchFor(trPm, padPm);
-      const oPm = pPm && Array.isArray(pPm.ops) ? pPm.ops[opPm] : null;
-      if (!oPm || oPm.type !== 'BUILT' || !oPm.inst || !Array.isArray(oPm.inst.parts)) return;
-      const nextInst = clone(oPm.inst);
+      const motionOp = pPm && Array.isArray(pPm.ops) ? pPm.ops[opPm] : null;
+      if (!motionOp || motionOp.type !== 'BUILT' || !motionOp.inst || !Array.isArray(motionOp.inst.parts)) return;
+      const nextInst = clone(motionOp.inst);
       const ddP = nextInst.parts.find(pt => pt && pt.kind === 'ddsp');
       if (!ddP) return;
       const curSet = Object.assign({}, ddP.set || ddP.params || {});
@@ -13355,9 +13355,9 @@ async function dispatchAction(act, ev, el) {
       const tStM = getTrackSoundState(act.track);
       const isDrM = !!(trM && trM.mode === 3);
       const padM = isDrM ? clamp(tStM.pad || 0, 0, 7) : 0;
-      const opM = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
+      const morphOp = isDrM ? 0 : clamp(tStM.op || 0, 0, 3);
       const v = clamp(Math.round(Number(el.value)), 0, 127);
-      setPatchField(act.track, padM, ['ops', opM, 'pos'], v, 'UNIVERSAL MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + opM, !!act.quiet);
+      setPatchField(act.track, padM, ['ops', morphOp, 'pos'], v, 'UNIVERSAL MORPH', 'uml:morph:' + act.track + ':' + padM + ':' + morphOp, !!act.quiet);
       return;
     }
     case 'snd_apply_preset': {
@@ -21982,8 +21982,8 @@ function classifyInstrumentType(name, rawCat, op0Type, voiceFamily) {
 
   if (/3d wavecube|\bcube\b/i.test(nm) && /wavecube|3d/i.test(c + ' ' + nm)) return '3D Wavecubes';
   if (/\b(choir|vox|voice|vocal|sing)\b/i.test(nm)) return 'Voice & Choir';
-  if (/\b(organ|plenum|b3|hammond|drawbar|tonewheel|pipe organ)\b/i.test(nm)) return 'Organ';
-  if (/\b(ep|e\.?piano|piano|wurly|wurlitzer|rhodes|clav|clavinet|harpsi|keys|celeste|toy piano)\b/i.test(nm)) return 'Keys & Piano';
+  if (/\b(organ|plenum|b3|drawbar|tonewheel|pipe organ)\b/i.test(nm)) return 'Organ';
+  if (/\b(ep|e\.?piano|piano|wurly|tine|reed ep|clav|harpsi|keys|celeste|toy piano)\b/i.test(nm)) return 'Keys & Piano';
   if (/\b(guitar|gtr|nylon|pluck|harp|koto|sitar|banjo|kalimba)\b/i.test(nm)) return 'Guitar & Plucked';
   if (/\b(violin|viola|cello|string|strings|bow)\b/i.test(nm)) return 'Strings';
   if (/\b(flute|sax|clarinet|oboe|woodwind)\b/i.test(nm)) return 'Woodwind';
@@ -22005,7 +22005,7 @@ function classifyN9Preset(np) {
   if (core === 7 || /lyric choir/i.test(name)) return { family: 'Voice & Choir', type: 'Sung & Choir' };
   if (core === 11 || /3d wavecubes/i.test(cat)) return { family: 'Wavecube & Wavetable', type: '3D Wavecubes' };
   if (core === 10 || /additive church/i.test(name)) return { family: 'Wavecube & Wavetable', type: 'Organ' };
-  if (/classic analog|moog/i.test(cat)) return { family: 'Analog & Virtual Analog', type: classifyInstrumentType(name, '', '', 'Analog & Virtual Analog') };
+  if (/classic analog/i.test(cat)) return { family: 'Analog & Virtual Analog', type: classifyInstrumentType(name, '', '', 'Analog & Virtual Analog') };
   if (core === 4 || core === 9 || /granular|pcm hybrid/i.test(name)) return { family: 'Sampled & Spectral', type: classifyInstrumentType(name, '', '', 'Sampled & Spectral') };
   if (/fm|wc|cross-patch/i.test(cat)) return { family: 'FM & Cross-Mod', type: classifyInstrumentType(name, '', '', 'FM & Cross-Mod') };
   return { family: 'Acoustic & Physical', type: classifyInstrumentType(name, '', '', 'Acoustic & Physical') };
@@ -22216,7 +22216,7 @@ function buildRawMenuTree(act) {
       [2, 'FM · Phase Mod'],
       [3, 'PD · Phase Distortion'],
       [4, 'GRN · Granular Cloud'],
-      [5, 'PLK · Karplus Pluck'],
+      [5, 'PLK · Plucked String'],
       [6, 'MOD · Modal Resonator'],
       [7, 'VOX · Lyric Voice'],
       [8, 'WC · West Coast Fold'],

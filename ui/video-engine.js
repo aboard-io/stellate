@@ -27,18 +27,22 @@ const LOOK_MODES = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'];
 const CLIP_LOOKS = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
 const LYRIC_STYLES = ['KARAOKE', 'MTV', 'SUBTITLE', 'BIG', 'CRAWL'];
 
+// (two clips' files as older songs name them)
+// real-names: off
+const CLIP_WAS = { 'futurama.png': 'tomorrow.png', 'chevrolet.png': 'sedan.png' };
+// real-names: on
 const BUILTIN_CLIPS = [
   { id: 'cat', name: 'CAT', file: 'cat.png', fps: 12 },
   { id: 'bert', name: 'THE TURTLE', file: 'bert.png', fps: 12 },
   { id: 'devils', name: "EAT AT THE DEVIL'S", file: 'devils.png', fps: 12 },
-  { id: 'futurama', name: 'TOMORROW CITY', file: 'futurama.png', fps: 12 },
+  { id: 'tomorrow', name: 'TOMORROW CITY', file: 'tomorrow.png', fps: 12 },
   { id: 'tvad', name: 'TV COMMERCIAL', file: 'tvad.png', fps: 12 },
   { id: 'singalong', name: 'SING-ALONG', file: 'singalong.png', fps: 12 },
   { id: 'dancer', name: 'DANCER', file: 'dancer.png', fps: 12 },
   { id: 'gears', name: 'GEARS', file: 'gears.png', fps: 12 },
   { id: 'balance', name: 'BALANCE WHEEL', file: 'balance.png', fps: 12 },
   { id: 'phone', name: 'PUSH-BUTTON PHONE', file: 'phone.png', fps: 12 },
-  { id: 'chevrolet', name: 'SEDAN 1955', file: 'chevrolet.png', fps: 12 },
+  { id: 'sedan', name: 'SEDAN 1955', file: 'sedan.png', fps: 12 },
   { id: 'openroad', name: 'OPEN ROAD', file: 'openroad.png', fps: 12 },
   { id: 'splash', name: 'SPLASH', file: 'splash.png', fps: 12 },
   { id: 'marketst', name: 'MARKET STREET 1906', file: 'marketst.png', fps: 12 },
@@ -356,7 +360,7 @@ function createDefaultProject() {
     color: '#0f766e',
     trans: { mode: 'SPIRAL', beats: 3, soft: 30, border: 3, bcol: '#99ff66', angle: 25, rev: false },
     objects: [
-      makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'futurama.png', clipLook: 'DUOTONE', color: '#38bdf8', clipFps: 10, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
+      makeObject('CLIP', 3, { name: 'TOMORROW CITY', clip: 'tomorrow.png', clipLook: 'DUOTONE', color: '#38bdf8', clipFps: 10, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 88 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 116, opacity: 92 } }),
       makeObject('SOLID3D', 1, { name: 'PINEAPPLE', solid: 'FOOD/PINEAPPLE', color: '#99ff66', style: 'FILL', spin: -48, react: 'SCALE', start: { x: 50, y: 46, w: 38, h: 38, scale: 90, rx: 12, ry: 0, opacity: 100 }, end: { x: 50, y: 46, w: 38, h: 38, scale: 108, rx: 24, ry: -200, opacity: 100 } }),
       makeObject('WAVE', 2, { name: 'Live Scope', color: '#ffbb22', style: 'NEON', start: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 }, end: { x: 50, y: 74, w: 92, h: 24, scale: 100, opacity: 88 } }),
       makeObject('TEXT', 0, { name: 'Horizon Text', text: 'PLEASE STAND BY', font: 'ROUND', look: 'SOLID', color: '#55ddff', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 86, w: 80, h: 16, scale: 95, opacity: 100 }, end: { x: 50, y: 84, w: 80, h: 16, scale: 100, opacity: 100 } }),
@@ -439,7 +443,7 @@ function normalizeObject(o) {
   res.font = FONT_MODES.includes(res.font) ? res.font : 'WIDE';
   res.look = LOOK_MODES.includes(res.look) ? res.look : 'CHROME';
   res.gen = VSE_GENS.includes(res.gen) ? res.gen : 'GLOBE';
-  res.clip = typeof res.clip === 'string' && res.clip ? res.clip : 'cat.png';
+  res.clip = typeof res.clip === 'string' && res.clip ? (CLIP_WAS[res.clip] || res.clip) : 'cat.png';
   res.clipFps = clamp(Number(res.clipFps != null ? res.clipFps : 12), 2, 30);
   res.clipRev = !!res.clipRev;
   res.clipPing = !!res.clipPing;

@@ -429,7 +429,7 @@ struct DdspExciter : Exciter {
         switch (fam) {
         case 0: // Piano & Keyboard: felt hammer strike + stiff wire (no marimba resonator bank!)
             if (p == 6 || p == 7) return { 0.72f, 0.74f, 0.26f, 0.05f, 0.0f, 0.24f, 4.5f, 0.18f, 0.56f, 0.0f }; // Harpsichord/Clav
-            if (p == 4 || p == 5) return { 0.52f, 0.42f, 0.22f, 0.36f, 0.0f, 0.28f, 4.2f, 0.14f, 0.48f, 0.0f }; // Rhodes/EP tines
+            if (p == 4 || p == 5) return { 0.52f, 0.42f, 0.22f, 0.36f, 0.0f, 0.28f, 4.2f, 0.14f, 0.48f, 0.0f }; // EP tines
             return { 0.50f, 0.36f, 0.30f, 0.02f, 0.0f, 0.48f, 3.8f, 0.08f, 0.44f, 0.0f }; // Grand/Bright/Honky
         case 1: // Chromatic Percussion: wood bar (marimba/xylo) <-> bronze bell (vibes/glock/tubular)
             if (p == 12 || p == 13) return { 0.86f, 0.62f, 0.68f, 0.35f, 0.78f, 0.10f, 2.5f, 0.04f, 0.36f, 0.0f }; // Marimba/Xylo
@@ -507,14 +507,14 @@ struct DdspExciter : Exciter {
         }
         if (id >= 31 && id <= 38) return 0.95; // Fitted Acoustic Membrane Drums
         if (id >= 39 && id <= 42) return 2.40; // Fitted B20 Bronze Cymbals & Hats
-        if (id >= 43 && id <= 45) return 0.62; // Fitted Electric Pianos (Rhodes/Wurli/Clav)
+        if (id >= 43 && id <= 45) return 0.62; // Fitted Electric Pianos (tine, reed, clav)
         if (id >= 46 && id <= 48) return 0.64; // Fitted Organs (Pipe/B3/Combo)
         if (id >= 49 && id <= 51) return 0.78; // Fitted Bowed Strings (Violin/Cello/Chamber)
         if (id >= 52 && id <= 54) return 0.66; // Fitted Flute & Mallets
         return 1.20;                           // Wind / Sax
     }
 
-    // Core 10 (ADD): 32-harmonic additive + Cathedral Pipe Organ / Hammond B3 / Combo Organ
+    // Core 10 (ADD): 32-harmonic additive + Cathedral Pipe Organ / Tonewheel / Combo Organ
     double tickCoreAdd(double progVal, double mCtrl, double dCtrl, double uCtrl, double stCtrl, double brCtrl, double spCtrl, double extPm) {
         const int pr = std::clamp(int(std::lround(progVal)), 0, 9);
         const double invSr = 1.0 / std::max(8000.0, sr);
@@ -544,13 +544,13 @@ struct DdspExciter : Exciter {
             const double chiff = double(rnd()) * std::exp(-age / 0.030) * (0.12 + 0.42 * stCtrl);
             sum = sum * 0.26 + chiff * 0.28;
         } else if (pr <= 6) {
-            // Hammond B3 / Vox-Farfisa Combo Organ (9 drawbars + harmonic percussion + key click)
+            // Tonewheel / Transistor Combo Organ (9 drawbars + harmonic percussion + key click)
             static constexpr double DBR[9] = { 0.5, 1.5, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 8.0 };
             static constexpr double PRES[4][9] = {
                 { 1.0, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 }, // 3: Jazz 888000000
                 { 1.0, 1.0, 1.0, 1.0, 0.88, 1.0, 0.62, 0.75, 1.0 }, // 4: Gospel Full
                 { 0.75, 0.5, 1.0, 0.88, 0.62, 0.88, 0.38, 0.5, 0.75 }, // 5: Rock
-                { 0.0, 0.0, 1.0, 0.92, 0.0, 0.85, 0.0, 0.65, 0.82 }, // 6: Combo Farfisa
+                { 0.0, 0.0, 1.0, 0.92, 0.0, 0.85, 0.0, 0.65, 0.82 }, // 6: Transistor combo
             };
             const int pidx = pr - 3;
             for (int d = 0; d < 9; ++d) {
@@ -584,7 +584,7 @@ struct DdspExciter : Exciter {
             sum *= 0.42 * (0.65 + 0.45 * (1.0 + dCtrl * 0.5));
             if (dCtrl > 0.02) sum = std::tanh(sum * (1.0 + dCtrl * 1.8)) / std::tanh(1.0 + dCtrl * 1.8);
         }
-        // Rotary / Leslie / Chamber shimmer
+        // Rotary / Chamber shimmer
         addLfoPh += (pr <= 2 ? 0.8 : (1.1 + 5.2 * spCtrl)) * invSr;
         if (addLfoPh >= 1.0) addLfoPh -= 1.0;
         const double mod = 1.0 + spCtrl * 0.20 * std::sin(6.283185307179586 * addLfoPh);

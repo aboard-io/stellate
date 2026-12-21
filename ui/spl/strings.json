@@ -537,6 +537,13 @@
    ]
   },
   {
+   "id": "050ca2d2ad",
+   "text": "Scrollable Eurorack Studio (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)",
+   "at": [
+    "libraries/ui-home:44 p_btn(tip)"
+   ]
+  },
+  {
    "id": "052ba8e09c",
    "text": "Reverb",
    "at": [
@@ -11472,13 +11479,6 @@
    ]
   },
   {
-   "id": "6382cb1fbb",
-   "text": "Hammer/Pick/Breath, PWM, FM alg, CZ curve, grain size, vowel, fold",
-   "at": [
-    "libraries/universal-gm:528 control(tip)"
-   ]
-  },
-  {
    "id": "63a3b9ac7f",
    "text": "Hear how a single snare on beat three makes the pulse feel slower.",
    "at": [
@@ -18904,13 +18904,6 @@
    ]
   },
   {
-   "id": "a49b061626",
-   "text": "Scrollable Reason-style Eurorack Studio (DRUM-88, POLY-SUB 88, MONO-32, ACID-303P, TR-808P)",
-   "at": [
-    "libraries/ui-home:44 p_btn(tip)"
-   ]
-  },
-  {
    "id": "a4a66bbc7f",
    "text": "Wear is saturation, wow and flutter, and hiss. A little warms a sound. A lot makes it a memory of itself.",
    "at": [
@@ -19501,6 +19494,13 @@
    "text": "Raising harmonic energy mimics opening the mouth from a soft OO toward a bright AH.",
    "at": [
     "studios/sing-a-line:21 step(recap)"
+   ]
+  },
+  {
+   "id": "a9e83f4349",
+   "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
+   "at": [
+    "libraries/universal-gm:529 control(tip)"
    ]
   },
   {
@@ -20384,10 +20384,10 @@
    ]
   },
   {
-   "id": "b1ab227d3f",
-   "text": "Strike/Pluck/Lip, FM index, CZ res, bow, Buchla wavefold",
+   "id": "b1b8799624",
+   "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:529 control(tip)"
+    "libraries/universal-gm:528 control(tip)"
    ]
   },
   {

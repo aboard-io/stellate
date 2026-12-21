@@ -97,7 +97,7 @@ const SKINS = {
   },
   acid303: {
     id: 'acid303',
-    name: 'ACID-303P',
+    name: 'ACID BOX',
     subtitle: 'Stepped Silver · Slide Switch',
     knobStyle: 'acid',
     toggleStyle: 'slide',
@@ -118,7 +118,7 @@ const SKINS = {
   },
   tr808: {
     id: 'tr808',
-    name: 'TR-808P',
+    name: 'BOOM BOX',
     subtitle: 'Rhythm Dome · Rocker Switch',
     knobStyle: 'rhythm',
     toggleStyle: 'rocker',
@@ -229,7 +229,7 @@ function buildRotorSvg(skin, g) {
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.92).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1.1"/>`);
   } else {
-    // Rhythm dome (TR-808P): dark graphite skirt + crisp colored cap insert
+    // Rhythm dome (BOOM BOX): dark graphite skirt + crisp colored cap insert
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${rSkirt}" fill="${skin.skirt}" stroke="${skin.ring}" stroke-width="1.5"/>`);
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${rCap}" fill="${skin.cap}" stroke="${skin.ring}" stroke-width="1.4"/>`);
     parts.push(`<circle cx="${cx}" cy="${cy}" r="${(rInlay * 0.85).toFixed(1)}" fill="${skin.inlay}" stroke="${skin.ring}" stroke-width="1.1"/>`);

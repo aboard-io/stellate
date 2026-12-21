@@ -515,14 +515,14 @@ describe('Layer 3: Surface Contracts & Multi-Viewport Sweep', () => {
     await waitFrames(page, 2);
     expect(await page.locator('.er-mod-m32 .hw-spinner.hw-spin-leds[data-er-m32-flag$=":ratchet"] .hw-spin-opt.is-active .hw-spin-opt-txt').innerText()).toBe('×2');
 
-    // Add ACID-303P and TR-808P
+    // Add ACID BOX and BOOM BOX
     await page.locator('[data-er-add]').selectOption('acid303');
     await waitFrames(page, 3);
     await page.locator('[data-er-add]').selectOption('tr808');
     await waitFrames(page, 3);
     expect(await page.locator('.er-module').count()).toBe(6);
 
-    // Reorder last module (TR-808P) up
+    // Reorder last module (BOOM BOX) up
     await page.locator('.er-module').last().locator('[data-er-move*="-1"]').click();
     await waitFrames(page, 3);
     expect(await page.locator('.er-module').nth(4).getAttribute('data-er-mod-type')).toBe('tr808');

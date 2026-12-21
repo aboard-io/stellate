@@ -1,5 +1,5 @@
 // STELLATE 88 — Compact Binary Neural9 Preset Codec (N9P1) & URL-Shareable Song Encoder
-// DX7-inspired fixed/sparse binary packing for Neural9 voices, modulators (LFOs),
+// 6-op FM voice style fixed/sparse binary packing for Neural9 voices, modulators (LFOs),
 // mod matrix routes (including LFO->LFO), filter/menv, Vector XY, split routing, and VOX.
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
@@ -133,8 +133,8 @@ function buildN9Inst(d, svf, cho, name) {
     play: { exciters: ['dd'], dampers: [], soft: 0.28, loud: 1.0, release: 0.04 },
     controls: [
       { name: 'MORPH', tip: 'Morph Synthesis Core A <-> Core B and Voice A <-> Voice B', value: 0.5, moves: [{ part: 'dd', param: 'morph', lo: 0, hi: 1, curve: 'linear' }] },
-      { name: 'MATTER', tip: 'Hammer/Pick/Breath, PWM, FM alg, CZ curve, grain size, vowel, fold', value: 0.5, moves: [{ part: 'dd', param: 'inharm', lo: 0, hi: 1, curve: 'linear' }] },
-      { name: 'DRIVE', tip: 'Strike/Pluck/Lip, FM index, CZ res, bow, Buchla wavefold', value: 0.5, moves: [{ part: 'dd', param: 'brassiness', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'MATTER', tip: 'Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold', value: 0.5, moves: [{ part: 'dd', param: 'inharm', lo: 0, hi: 1, curve: 'linear' }] },
+      { name: 'DRIVE', tip: 'Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold', value: 0.5, moves: [{ part: 'dd', param: 'brassiness', lo: 0, hi: 1, curve: 'linear' }] },
       { name: 'UNISON', tip: 'Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir', value: 0.5, moves: [{ part: 'dd', param: 'unison', lo: 0, hi: 1, curve: 'linear' }] },
       { name: 'STRIKE', tip: 'Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping', value: 0.5, moves: [{ part: 'dd', param: 'strike', lo: 0, hi: 1, curve: 'linear' }] },
       { name: 'BRIGHT', tip: 'Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff', value: 0.5, moves: [{ part: 'dd', param: 'bright', lo: 0, hi: 1, curve: 'linear' }, { part: 'f', param: 'cutoff', lo: 2200, hi: 18000, curve: 'exp' }] },

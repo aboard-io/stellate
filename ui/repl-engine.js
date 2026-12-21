@@ -259,8 +259,8 @@ function create(host) {
       match: (t, nm) => /lead|mel|synth|arp/i.test(nm),
     },
     {
-      tokens: ['k', 'ky', 'key', 'keys', 'piano', 'ep', 'rhodes', 'organ', 'pad', 'chord', 'chords', 'str', 'strings'],
-      match: (t, nm) => /key|piano|ep|rhodes|organ|pad|chord|str/i.test(nm),
+      tokens: ['k', 'ky', 'key', 'keys', 'piano', 'ep', 'organ', 'pad', 'chord', 'chords', 'str', 'strings'],
+      match: (t, nm) => /key|piano|ep|organ|pad|chord|str/i.test(nm),
     },
   ];
 

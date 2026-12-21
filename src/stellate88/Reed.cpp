@@ -34,7 +34,7 @@ const Size SIZES[4] = {
 const Line STUB { 0, 511 }, AR { 512, 511 }, AL { 1024, 511 }, BORE { 2048, 2047 };
 constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 
-// Double-reed cone profiles refined against Roland LCDP04 Orchestral Winds solo WAVs.
+// Double-reed cone profiles refined against isolated orchestral wind solo WAVs.
 // See tools/model_lab/acoustic_calibration.md.
 constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},

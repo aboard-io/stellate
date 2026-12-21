@@ -2,8 +2,8 @@
 // Covers:
 //   31..38: Fitted Acoustic Membrane Drums (Jazz Kick, Room Kick, Jazz Snare, Room Snare, Brush Snare, Jazz Tom, Floor Tom, Side Stick)
 //   39..42: Fitted B20 Bronze Cymbals & Hats (Jazz Closed Hat, Jazz Open Hat, Jazz Ride, Acoustic Crash)
-//   43..45: Fitted Electric Pianos (Rhodes MkI, Wurlitzer 200A, Clavinet D6)
-//   46..48: Fitted Organs (Cathedral Church Pipe Organ, Hammond B3 Tonewheel, Baroque Positive Organ)
+//   43..45: Fitted Electric Pianos (Tine EP, Reed EP, Clav)
+//   46..48: Fitted Organs (Cathedral Church Pipe Organ, Tonewheel Organ, Baroque Positive Organ)
 //   49..51: Fitted Bowed Strings (Solo Violin, Solo Cello, Chamber Strings)
 //   52..54: Fitted Concert Flute & Mallets (Concert Flute, Concert Marimba, Motor Vibraphone)
 //
@@ -307,7 +307,7 @@ struct AcousticDrumVoice {
 };
 static_assert(sizeof(AcousticDrumVoice) <= 2048, "AcousticDrumVoice fits in PhysSlot::st");
 
-// ---------------------------------------------------------------- 2. Fitted Electric Pianos (physId 43..45: Rhodes, Wurli, Clavinet)
+// ---------------------------------------------------------------- 2. Fitted Electric Pianos (physId 43..45: tine, reed, clav)
 struct AcousticEpVoice {
     int id = 43;
     double sr = 48000, dt = 1.0 / 48000.0, hz = 261.63, age = 0, tremPh = 0;
@@ -381,7 +381,7 @@ struct AcousticEpVoice {
                   + std::sin(float(TAU_2PI * ph[4])) * env[4] * (id == 44 ? 0.34f : 0.12f)
                   + hammerClick * 0.22f;
         if (id == 45) {
-            // Clavinet pickup comb notch based on strike/pickup position p1
+            // Clav pickup comb notch based on strike/pickup position p1
             sig *= 0.85f + 0.25f * std::sin(float(TAU_2PI * ph[0] * (1.0 + 3.0 * p1)));
         }
         // Asymmetric magnetic / electrostatic pickup bark nonlinearity
@@ -400,7 +400,7 @@ struct AcousticEpVoice {
 };
 static_assert(sizeof(AcousticEpVoice) <= 2048, "AcousticEpVoice fits in PhysSlot::st");
 
-// ---------------------------------------------------------------- 3. Fitted Organs (physId 46..48: Cathedral Pipe, Hammond B3, Baroque Combo)
+// ---------------------------------------------------------------- 3. Fitted Organs (physId 46..48: Cathedral Pipe, Tonewheel, Baroque Combo)
 struct AcousticOrganVoice {
     int id = 46;
     double sr = 48000, dt = 1.0 / 48000.0, hz = 261.63, age = 0, lesliePh = 0;
@@ -484,7 +484,7 @@ struct AcousticOrganVoice {
             chiffF.step(chiff, clp, cbp, chp);
             sum = sum * 0.38f + cbp * 0.55f;
         } else {
-            // Hammond B3 Tonewheel / Baroque Combo: 9 drawbars + harmonic percussion + key click + rotary
+            // Tonewheel Organ / Baroque Combo: 9 drawbars + harmonic percussion + key click + rotary
             static constexpr float DB_RATIOS[9] = { 0.5f, 1.5f, 1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 8.0f };
             static constexpr float B3_REGS[4][9] = {
                 { 1.00f, 1.00f, 1.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f, 0.00f }, // Jazz 888000000
@@ -503,7 +503,7 @@ struct AcousticOrganVoice {
                 const float g = B3_REGS[i0][d] + (B3_REGS[i0 + 1][d] - B3_REGS[i0][d]) * fr;
                 sum += std::sin(float(TAU_2PI * ph[d])) * g;
             }
-            // Classic B3 2nd/3rd harmonic percussion decay + key click
+            // Classic 2nd/3rd harmonic percussion decay + key click
             const float perc = std::sin(float(TAU_2PI * ph[id == 48 ? 4 : 3])) * std::exp(-float(age) / 0.19f) * (0.25f + 0.75f * p3) * (id == 47 ? 0.58f : 0.38f);
             const float click = nextNoise(rng) * std::exp(-float(age) / 0.0022f) * f.p[0] * (0.3f + 1.2f * p4);
             sum = (sum * 0.28f + perc * 0.42f + click * 0.32f);
@@ -511,7 +511,7 @@ struct AcousticOrganVoice {
             sum = std::tanh(sum * drv) / std::tanh(drv);
         }
 
-        // Leslie horn/drum rotary modulation (B3/Combo) or gentle cathedral air shimmer
+        // Rotary horn and drum modulation (tonewheel, combo) or gentle cathedral air shimmer
         lesliePh += ((id == 46 ? 0.85 : (1.1 + 5.6 * p6))) * dt;
         if (lesliePh >= 1.0) lesliePh -= 1.0;
         const float mod = 1.f + f.p[6] * p6 * 0.22f * std::sin(float(TAU_2PI * lesliePh));

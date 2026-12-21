@@ -508,7 +508,7 @@
     {
       "id": 43,
       "prog": 171,
-      "name": "Rhodes MkI",
+      "name": "Tine EP",
       "family": "EP",
       "sample": "TINE EP",
       "params": [
@@ -550,7 +550,7 @@
     {
       "id": 44,
       "prog": 172,
-      "name": "Wurlitzer 200A",
+      "name": "Reed EP",
       "family": "EP",
       "sample": "FM EP",
       "params": [
@@ -592,7 +592,7 @@
     {
       "id": 45,
       "prog": 173,
-      "name": "Clavinet D6",
+      "name": "Clav",
       "family": "EP",
       "sample": "CLAV",
       "params": [
@@ -676,7 +676,7 @@
     {
       "id": 47,
       "prog": 175,
-      "name": "Hammond B3 Tonewheel",
+      "name": "Tonewheel Organ",
       "family": "ORGAN",
       "sample": "DRAWBAR ORGAN",
       "params": [

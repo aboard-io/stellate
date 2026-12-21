@@ -44,7 +44,7 @@ const DEFAULT_GENRES = [
     rules: {
       drums: 'Kicks on 1 and syncopated 2-and/3-and · heavy snare on 2 & 4',
       bass: 'Deep warm root-fifth bounce with ghost pickups',
-      chords: 'Chopped Rhodes/piano minor 9th hits',
+      chords: 'Chopped tine EP/piano minor 9th hits',
       lead: 'Short flute/brass phrase answering the snare',
     },
     kick: [0, 7, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14],

@@ -47,6 +47,7 @@ T('a factory sound saved under its old name loads under the new one: a track\'s,
   const names = new Set();
   for (const f of ['patches', 'kits']) for (const x of require('../ui/presets/' + f + '.json')) { names.add(x.name); for (const q of x.kit || []) names.add(q.name); }
   const lib = require('node:fs').readFileSync(new URL('../ui/os/core/lib.js', import.meta.url), 'utf8'); // (the core's own sounds)
+  for (const [, name] of require('node:fs').readFileSync(new URL('../ui/spl/libraries/universal-gm.spl', import.meta.url), 'utf8').matchAll(/name: "([^"]*)"/g)) names.add(name.slice(0, 24)); // (the Universal's and NEURAL9's banks, a name as long as a patch keeps)
   const has = x => names.has(x) || lib.includes("name: '" + x + "'");
   for (const [was, now] of Object.entries(S.RENAMED.patch)) { assert(has(now), now + ' is a preset (was ' + was + ')'); assert(!has(was), was + ' is gone'); }
 });
@@ -93,6 +94,12 @@ T('the default engine (2026-12-16): a singer saved without ENGINE loads as CUBE,
   assert.deepStrictEqual(S.validate(m), []);
   assert.strictEqual(M.op({}).engine, 5, 'a new operator: SUNG');
   assert.strictEqual(M.op({ type: 'VOICE' }).engine, 5, 'a new singer: SUNG');
+});
+
+T('a sound from the Universal banks saved under a real name loads under its new one', () => {
+  const m = S.migrate(song({ tracks: [{ name: 'T', mode: 0, patch: { name: 'Moog Sub Bass' }, patterns: [{ name: 'A', len: 16, notes: [] }] }] }));
+  assert.strictEqual(m.tracks[0].patch.name, 'Ladder Sub Bass');
+  assert.deepStrictEqual(S.validate(m), []);
 });
 
 console.log(n + ' ok');

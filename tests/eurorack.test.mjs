@@ -35,7 +35,7 @@ for (const pr of ER.PRESET_RIGS) {
   assert.equal(r.cables.length, pr.cables.length, pr.id + ' cables all valid');
 }
 
-// 4. Add, reorder, and remove ACID-303P & TR-808P (master pinned at index 0)
+// 4. Add, reorder, and remove ACID BOX & BOOM BOX (master pinned at index 0)
 const m303 = ER.addModule(rig, 'acid303');
 const m808 = ER.addModule(rig, 'tr808');
 assert.equal(rig.modules.at(-2).type, 'acid303');

@@ -1,6 +1,6 @@
 # Acoustic Model Calibration (Bowed Strings & Double Reeds)
 
-Calibrated quantitatively against **318 local solo instrument WAVs** from `/Volumes/MacStudioProExt/Samples/samples/90ssamplecds` (`Roland LCDP05 Solo Strings` and `Roland LCDP04 Orchestral Winds`). No copyrighted audio is copied or stored in the repository; only spectral statistics and compact radiation/physical parameters enter the engine.
+Calibrated quantitatively against **318 local solo instrument WAVs** from 1990s sample CDs (solo strings and orchestral winds). No copyrighted audio is copied or stored in the repository; only spectral statistics and compact radiation/physical parameters enter the engine.
 
 ## Re-run Commands
 
@@ -51,7 +51,7 @@ python3 tools/model_lab/acoustic_eval.py --fit-cello-rad /tmp/ac/cello.raw \
 
 ## Pass 2: Brass, Double Reeds, Saxophones, Clarinet, Flute & Plucked Strings
 
-Calibrated against local solo WAV references from `Roland LCDP12 Solo Brass`, `Roland LCDP04 Orchestral Winds`, `Roland LCDP07 Super Sax`, `Roland LCDP02 Guitar and Bass`, and `Larry Seyer - Upright Acoustic Bass`.
+Calibrated against local solo WAV references from sample CDs of solo brass, orchestral winds, saxophone, guitar and bass, and upright bass.
 
 | Instrument | Refs | Matched Keys | H1–H12 MAE (dB) | Key Spectral Change (eng − real, dB) | Max Pitch Err (c) |
 | --- | ---: | ---: | --- | --- | --- |

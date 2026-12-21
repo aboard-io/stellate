@@ -1,5 +1,5 @@
 // STELLATE 88 — STELLATE RACK (Eurorack / Semi-Modular DSP & Pure State Engine)
-// Defines module specs (S88-MASTER, DRUM-88, POLY-SUB 88, MONO-32, ACID-303P, TR-808P),
+// Defines module specs (S88-MASTER, DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX),
 // factory patch rigs, typed patchbay rules, polyrhythm/Just-Intonation math,
 // cross-module tick evaluation, and a real Web Audio synthesis engine.
 // Pure helpers are 100% unit-testable in Node without DOM or AudioContext.
@@ -226,7 +226,7 @@ const MODULE_SPECS = {
 
   acid303: {
     type: 'acid303',
-    title: 'ACID-303P',
+    title: 'ACID BOX',
     subtitle: 'PATCHABLE BASS LINE',
     tag: '303',
     removable: true,
@@ -258,7 +258,7 @@ const MODULE_SPECS = {
 
   tr808: {
     type: 'tr808',
-    title: 'TR-808P',
+    title: 'BOOM BOX',
     subtitle: 'PATCHABLE RHYTHM COMPOSER',
     tag: '808',
     removable: true,
@@ -590,7 +590,7 @@ const PRESET_RIGS = [
   {
     id: 'acid808',
     name: 'ACID + 808 RIG',
-    about: 'Patchable TR-808P driving an ACID-303P and MONO-32 duo.',
+    about: 'Patchable BOOM BOX driving an ACID BOX and MONO-32 duo.',
     bpm: 128,
     swing: 55,
     modules: [

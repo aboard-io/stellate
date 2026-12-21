@@ -2,9 +2,9 @@
 // Mounts into #sys-eurorack-stage inside SYS -> RACK.
 // Features:
 //   - Vertically scrollable rack with machined rails and distinct industrial colorways
-//   - Launch trilogy: DRUM-88 (DFAM), POLY-SUB 88 (Subharmonicon), MONO-32 (Mother-32) + S88-MASTER
-//   - Extensible + ADD MODULE: ACID-303P (patchable 303), TR-808P (patchable 808), or extra units
-//   - FLIP RACK (Tab): Reason-style front controls <-> oversized rear patchbay
+//   - Launch trilogy: DRUM-88, POLY-SUB 88, MONO-32 + S88-MASTER
+//   - Extensible + ADD MODULE: ACID BOX (patchable), BOOM BOX (patchable), or extra units
+//   - FLIP RACK (Tab): front controls <-> oversized rear patchbay
 //   - Live SVG catenary cable overlay pinned to .er-rack-inner so cables scroll smoothly
 //   - Pointer-drag flat Bauhaus infosliders (zero <input type="range">)
 //   - Click-to-patch & drag-to-patch between any OUT and IN jack, click cable to remove
@@ -658,11 +658,11 @@ function render(el) {
   const presetOpts = DSP().PRESET_RIGS.map(p => `<option value="${esc(p.id)}"${p.id === rig.presetId ? ' selected' : ''}>${esc(p.name)}</option>`).join('');
   const addOpts = [
     ['', '+ ADD MODULE'],
-    ['dfam', '+ DRUM-88 (DFAM)'],
+    ['dfam', '+ DRUM-88'],
     ['subh', '+ POLY-SUB 88'],
     ['m32', '+ MONO-32'],
-    ['acid303', '+ ACID-303P'],
-    ['tr808', '+ TR-808P'],
+    ['acid303', '+ ACID BOX'],
+    ['tr808', '+ BOOM BOX'],
   ].map(([k, lbl]) => `<option value="${k}">${lbl}</option>`).join('');
 
   el.innerHTML = `<div class="sys-eurorack-stage">
@@ -1027,7 +1027,7 @@ function bindEvents(el) {
     });
   });
 
-  // ACID-303P sequencer
+  // ACID BOX sequencer
   el.querySelectorAll('[data-er-303-step]').forEach(btn => {
     btn.addEventListener('click', () => {
       const [id, i] = btn.dataset.er303Step.split(':');
@@ -1050,7 +1050,7 @@ function bindEvents(el) {
     });
   });
 
-  // TR-808P sequencer
+  // BOOM BOX sequencer
   el.querySelectorAll('[data-er-808-v]').forEach(btn => {
     btn.addEventListener('click', () => {
       const [id, v] = btn.dataset.er808V.split(':');

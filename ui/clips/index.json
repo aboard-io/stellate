@@ -237,11 +237,11 @@
   "note": "A face from a reel of 1950s and 1960s TV commercials"
  },
  {
-  "id": "chevrolet",
+  "id": "sedan",
   "name": "SEDAN 1955",
   "frames": 64,
   "fps": 12,
-  "file": "chevrolet.png",
+  "file": "sedan.png",
   "title": "1955 Chevrolet Screen Ads",
   "year": 1955,
   "licence": "Public domain",
@@ -327,11 +327,11 @@
   "note": "A supermarket, a sign, and the Devil selling bread, from a bakery's sales film"
  },
  {
-  "id": "futurama",
+  "id": "tomorrow",
   "name": "TOMORROW CITY",
   "frames": 64,
   "fps": 12,
-  "file": "futurama.png",
+  "file": "tomorrow.png",
   "title": "To New Horizons",
   "year": 1940,
   "licence": "Public domain",
