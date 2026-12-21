@@ -8,6 +8,12 @@ Stellate 88 — VOX-ML v4 ("Studio Native Voice", S88VOX4) Extractor & Trainer
   - Frame Decoder:  2-layer GRU (hid=256, exact rh = r * h matching PlayerNet.h)
                     -> 36 sharp ERB harmonic bands + 12 clean ERB noise bands
                     + [amp, ap, f0St, vuv] = 52 outputs (ZERO F0 input leak!)
+  - The targets are the ENGINE's (docs/VOICE.md 10): the voice's envelope read at its harmonics, where the engine will
+    put them, and not in the valleys between; breath, voicing and level as PlayerNet.h mixes them; no pause before a
+    phrase. Recordings at 32 kHz (an orig/ folder beside wav/) teach the bands to 12 kHz; the engine reads the centres
+    from the card
+  - A discriminator on the bands (from --adv-from on) and each band's own variance matched: a plain regression averages
+    the vowels, and AA, OW and UW lose their second formant
   - Composite anti-over-smoothing loss (L1+MSE + spectral slope L1 + temporal delta L1 + voiced F0 + dur L1)
   - Exports quantized int8 S88VOX4 card (~1.27 MB) + checks held-out arctic_a0003 (bdl & slt).
 """
@@ -29,11 +35,7 @@ import torch.nn.functional as F
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_and_train import ART_MAP, ART_ZERO, read_wav, parse_lab
 
-SR = 16000
-HOP = 160          # 10 ms = 100 Hz frame clock
-WIN = 512          # 32 ms Hann window
-N_FFT = 512
-HANN = np.hanning(WIN).astype(np.float32)
+SR, HOP, WIN, N_FFT, HANN = 16000, 160, 512, 512, np.hanning(512).astype(np.float32)   # (10 ms frames, 32 ms windows; use_rate)
 
 SPEAKERS = [
     ('bdl', 'cmu_us_bdl_arctic', 65.0,  260.0),
@@ -69,6 +71,48 @@ N_H = len(VOX4_H_HZ)  # 36
 N_N = len(VOX4_N_HZ)  # 12
 OUT_DIM = N_H + N_N + 4  # 52: 36 h + 12 n + [amp, ap, f0St, vuv]
 N_SPK = len(SPEAKERS)    # 5
+
+VOX4_H_32K = np.array([
+    100, 160, 230, 300, 375, 450, 530, 610, 700, 800,
+    910, 1030, 1160, 1310, 1475, 1658, 1860, 2085, 2335, 2610,
+    2915, 3250, 3620, 4030, 4480, 4970, 5480, 6000, 6600, 7250,
+    7950, 8700, 9500, 10300, 11100, 12000,
+], dtype=np.float32)
+SONOR = set('iy ih ey eh ae aa ao ow uh uw ah ax er ay aw oy m n ng l r w y'.split())
+STOP = set('p t k b d g pau'.split())
+
+def use_rate(sr):
+    """Everything that depends on the recordings' rate."""
+    global SR, HOP, WIN, N_FFT, HANN, VOX4_H_HZ, VOX4_N_HZ, FB_H, FB_N
+    SR, HOP, WIN = sr, sr // 100, sr * 32 // 1000
+    N_FFT, HANN = WIN, np.hanning(WIN).astype(np.float32)
+    if sr >= 32000:
+        VOX4_H_HZ = VOX4_H_32K
+        VOX4_N_HZ = np.array([250, 600, 1100, 1750, 2500, 3400, 4500, 5800, 7300, 8900, 10700, 12800], dtype=np.float32)
+    FB_H = build_fb(VOX4_H_HZ, bw_frac=0.12, bw_min=42.0); FB_N = build_fb(VOX4_N_HZ, bw_frac=0.22, bw_min=65.0)
+
+def voice_env(spec, f0):
+    """The envelope at the band centres through the harmonics' own peaks, in dB of power: what PlayerNet.h's
+    sampleBandsDb reads back at k * f0."""
+    ks = np.arange(1, int(min(VOX4_H_HZ[-1] * 1.05, SR * 0.48) / f0) + 1)
+    if len(ks) < 3:
+        return None
+    hz = SR / N_FFT
+    lo = np.maximum(0, np.floor((ks - 0.35) * f0 / hz).astype(int)); hi = np.ceil((ks + 0.35) * f0 / hz).astype(int) + 1
+    pk = np.array([spec[a:b].max() for a, b in zip(lo, hi)])
+    return np.interp(np.log(VOX4_H_HZ), np.log(ks * f0), 10.0 * np.log10(pk + 1e-9))
+
+def engine_targets(Y, names, f0):
+    """Breath, voicing and level as the engine wants them. Its noise is 6.5 dB hotter than its voice (docs/VOICE.md 10)."""
+    son = np.array([n in SONOR for n in names]); stop = np.array([n in STOP for n in names])
+    amp, ap, vuv = Y[:, N_H + N_N].copy(), Y[:, N_H + N_N + 1], Y[:, N_H + N_N + 3]
+    nf = np.where(son, np.clip(ap - 0.10, 0, 1) * 0.35, ap)             # (a sonorant's: mostly pitch moving in the frame)
+    rho = nf / np.maximum(1 - nf, 0.02)
+    a = np.clip(rho * 0.423 / (1.158 + 0.3046 * rho), 0, 1)
+    Y[:, N_H + N_N + 1] = np.where(son, a, a * 0.5)
+    Y[:, N_H + N_N + 3] = np.where(son & (amp > 0.03), 1.0, vuv)
+    amp = np.where(son, amp, amp * 0.6)
+    Y[:, N_H + N_N] = np.where(stop, np.maximum(0, amp - 0.03), amp)
 
 def build_fb(centers, bw_frac=0.12, bw_min=42.0):
     freqs = np.linspace(0, SR / 2, N_FFT // 2 + 1, dtype=np.float32)
@@ -249,6 +293,33 @@ def interp_f0_st(f0_arr, f0_ref):
         vals = v_sm
     return np.interp(np.arange(n), idx, vals).astype(np.float32)
 
+def read_speech(sdir, base):
+    """The 32 kHz original where there is one (its second channel is the larynx's signal), else the 16 kHz."""
+    for folder in ('orig', 'wav'):
+        p = os.path.join(sdir, folder, base + '.wav')
+        if not os.path.exists(p):
+            continue
+        with wave.open(p, 'rb') as w:
+            sr, ch = w.getframerate(), w.getnchannels()
+            x = np.frombuffer(w.readframes(w.getnframes()), dtype='<i2').astype(np.float32).reshape(-1, ch) / 32768.0
+        if ch > 1:   # speech has the treble
+            hf = [np.square(np.diff(x[:, c])).sum() / (np.square(x[:, c]).sum() + 1e-9) for c in range(ch)]
+            x = x[:, int(np.argmax(hf))]
+        else:
+            x = x[:, 0]
+        return x, sr
+    return None, 0
+
+def corpus_rate(corpus_root):
+    rates = []
+    for _, dirname, _, _ in SPEAKERS:
+        labs = sorted(glob.glob(os.path.join(corpus_root, dirname, 'lab', '*.lab')))
+        if labs:
+            rates.append(read_speech(os.path.join(corpus_root, dirname), os.path.splitext(os.path.basename(labs[0]))[0])[1])
+    if not rates or not min(rates):
+        raise SystemExit(f'No CMU Arctic recordings under {corpus_root}: see tools/vox2_train/retrain.sh')
+    return min(rates)
+
 def extract_all(corpus_root, cache_path):
     if cache_path and os.path.exists(cache_path):
         print(f'Loading cached features from {cache_path}...')
@@ -267,16 +338,19 @@ def extract_all(corpus_root, cache_path):
 
         for lp in lab_files:
             base = os.path.splitext(os.path.basename(lp))[0]
-            wp = os.path.join(sdir, 'wav', base + '.wav')
             up = os.path.join(sdir, 'festival', 'utts', base + '.utt')
-            if not os.path.exists(wp):
+            x, sr = read_speech(sdir, base)
+            if x is None:
                 continue
-            x, sr = read_wav(wp)
+            if sr > SR and sr % SR == 0:   # (one speaker's originals finer than another's: a plain low-pass and every nth)
+                q = sr // SR; k = np.sinc(np.arange(-16 * q, 16 * q + 1) / q) * np.hanning(32 * q + 1); x, sr = np.convolve(x, k / k.sum(), 'same')[::q].astype(np.float32), SR
             if sr != SR or len(x) < WIN + HOP:
                 continue
             segs = parse_lab(lp)
-            if len(segs) < 3:
+            if len(segs) < 4:
                 continue
+            if segs[0][2] == 'pau':   # the engine begins on the first sound
+                x = x[int(segs[0][1] * SR):]; segs = [(a - segs[0][1], b - segs[0][1], p) for a, b, p in segs[1:]]
             utt_meta = parse_utt_ling(up)
             # Align lab segments to .utt linguistic metadata (exact name match walk)
             ph_meta = []
@@ -350,6 +424,9 @@ def extract_all(corpus_root, cache_path):
                 ne = np.dot(FB_N, spec)
                 h_db = 10.0 * np.log10(he + 1e-9)
                 n_db = 10.0 * np.log10(ne + 1e-9)
+                env = voice_env(spec, f0) if f0 > 0 and ac_pk > 0.45 else None
+                if env is not None:
+                    h_db = env
                 Y[fi, 0:N_H] = np.clip(h_db - float(h_db.max()), -58.0, 0.0)
                 Y[fi, N_H:N_H + N_N] = np.clip(n_db - float(n_db.max()), -58.0, 0.0)
                 Y[fi, N_H + N_N + 1] = float(np.clip(1.0 - ac_pk, 0.0, 1.0))
@@ -357,6 +434,7 @@ def extract_all(corpus_root, cache_path):
 
             p95 = float(np.percentile(rms_arr, 95)) + 1e-6
             Y[:, N_H + N_N] = np.clip(rms_arr / p95, 0.0, 1.2)
+            engine_targets(Y, [segs[i][2] for i in ph_idx], f0_arr)
             spk_recs.append((base, spk_id, P, np.log(dur_ms_arr).astype(np.float32), ph_idx, fr_extra, Y, f0_arr))
 
         f0_med = float(np.median(spk_f0s)) if spk_f0s else 124.0
@@ -446,6 +524,26 @@ class Vox4Net(nn.Module):
             out_seq = torch.stack(h_list, dim=1)
             cur_seq = self.drop(out_seq) if (self.training and l < DEC_LAYERS - 1) else out_seq
         return cur_seq @ self.wout.t() + self.bout, log_dur
+
+class Critic(nn.Module):
+    """Tells recorded bands from the model's: patches of time and frequency, given the phonemes' own code."""
+    def __init__(self):
+        super().__init__()
+        sn = nn.utils.parametrizations.spectral_norm
+        self.cond = nn.Linear(PROJ_DIM, N_H + N_N)
+        self.c = nn.ModuleList([sn(nn.Conv2d(2 if i == 0 else 32, 32, (5, 5), stride=(1 if i == 0 else 2, 2), padding=2)) for i in range(4)])
+        self.out = sn(nn.Conv2d(32, 1, 3, padding=1))
+    def forward(self, bands, code):
+        x = torch.stack([bands / 20.0 + 1.0, self.cond(code)], 1); feats = []
+        for c in self.c:
+            x = F.leaky_relu(c(x), 0.2); feats.append(x)
+        return self.out(x), feats
+
+def variance_loss(pred, gt, tm):
+    """Each band's own spread over the batch, as recorded: an averaged spectrum moves too little."""
+    m = tm.unsqueeze(-1); n = m.sum() + 1e-6; k = N_H + N_N
+    sd = lambda y: (((y - (y * m).sum((0, 1)) / n) ** 2 * m).sum((0, 1)) / n + 1e-3).sqrt()
+    return ((sd(pred[:, :, :k]) - sd(gt[:, :, :k])).abs() / 6.0).mean()
 
 def pack_qmat(buf, mat_np):
     max_abs = float(np.max(np.abs(mat_np)))
@@ -547,16 +645,20 @@ def compute_loss(pred, gt, pred_ld, gt_ld, tm, pm):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--corpus-root', default='/tmp/vox_corpus')
-    ap.add_argument('--cache', default='/tmp/vox_corpus/v4_cache.pt')
+    ap.add_argument('--cache', default='/tmp/vox_corpus/v5_cache.pt')
     ap.add_argument('--out-card', default='ui/cards/vox-ml-v4.bin')
     ap.add_argument('--epochs', type=int, default=45)
     ap.add_argument('--batch', type=int, default=32)
     ap.add_argument('--lr', type=float, default=2.5e-3)
     ap.add_argument('--eta-min', type=float, default=1.2e-4)
     ap.add_argument('--resume', default='')
+    ap.add_argument('--adv', type=float, default=0.12)
+    ap.add_argument('--adv-from', type=int, default=12)
+    ap.add_argument('--seconds', type=float, default=0, help='stop after this long, and keep the best so far')
     args = ap.parse_args()
 
     t0 = time.time()
+    use_rate(corpus_rate(args.corpus_root)); print(f'Recordings at {SR} Hz: bands to {VOX4_H_HZ[-1]:.0f} Hz', flush=True)
     data = extract_all(args.corpus_root, args.cache)
     records = data['records']
     spk_f0 = data['spk_f0']
@@ -589,6 +691,7 @@ def main():
     out_min = np.array([-58.0] * N_H + [-58.0] * N_N + [0.0, 0.0, -9.0, 0.0], dtype=np.float32)
     out_max = np.array([0.0] * N_H + [0.0] * N_N + [1.2, 1.0, 9.0, 1.0], dtype=np.float32)
 
+    critic = Critic().to(device); copt = torch.optim.AdamW(critic.parameters(), lr=2e-4, betas=(0.5, 0.9))
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=2e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs, eta_min=args.eta_min)
 
@@ -607,7 +710,19 @@ def main():
         for b_idx in batches:
             P, ld, pm, pi, fe, Y, tm = [x.to(device) for x in collate_batch([tr_recs[i] for i in b_idx])]
             pred, pred_ld = model(P, pi, fe)
-            loss = compute_loss(pred, Y, pred_ld, ld, tm, pm)
+            loss = compute_loss(pred, Y, pred_ld, ld, tm, pm) + 0.5 * variance_loss(pred, Y, tm)
+            if args.adv > 0 and ep >= args.adv_from:
+                k = N_H + N_N; m = tm.unsqueeze(-1)
+                with torch.no_grad():
+                    code = torch.gather(model.encode_phrase(P)[0], 1, pi.unsqueeze(-1).expand(-1, -1, PROJ_DIM))
+                real, fake = Y[:, :, :k] * m, pred[:, :, :k] * m
+                dr, _ = critic(real, code); df, _ = critic(fake.detach(), code)
+                dl = ((dr - 1) ** 2).mean() + (df ** 2).mean()
+                copt.zero_grad(); dl.backward(); copt.step()
+                dg, ff = critic(fake, code)
+                with torch.no_grad():
+                    fr = critic(real, code)[1]
+                loss = loss + args.adv * (((dg - 1) ** 2).mean() + 2.0 * sum((a - b).abs().mean() for a, b in zip(ff, fr)))
             if not torch.isfinite(loss):
                 print('ERROR: non-finite loss!', flush=True)
                 sys.exit(2)
@@ -617,8 +732,9 @@ def main():
             opt.step()
             tr_loss += float(loss.item()); steps += 1
         sched.step()
+        late = args.seconds and time.time() - t0 > args.seconds
 
-        if ep == 1 or ep % 5 == 0 or ep == args.epochs:
+        if ep == 1 or ep % 5 == 0 or ep == args.epochs or late:
             model.eval()
             vl_sum = 0.0; vb = 0
             se_h = se_n = se_a = se_f = ae_dur = v_ok = t_cnt = p_cnt = v_cnt = 0.0
@@ -640,7 +756,8 @@ def main():
                     t_cnt += float(tm.sum().item())
                     p_cnt += float(pm.sum().item())
             vl = vl_sum / max(1, vb)
-            if vl < best_vl:
+            # (the critic makes the bands livelier and the plain error a little larger: from there the last is the best)
+            if vl < best_vl or (args.adv > 0 and ep >= args.adv_from):
                 best_vl = vl
                 best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             h_r = math.sqrt(se_h / (t_cnt * N_H + 1e-6))
@@ -649,13 +766,15 @@ def main():
             f_r = math.sqrt(se_f / (v_cnt + 1e-6))
             d_mae = ae_dur / (p_cnt + 1e-6)
             print(f'ep {ep:2d}/{args.epochs}  tr={tr_loss/steps:.4f}  val={vl:.4f}  h_dB={h_r:.2f}  n_dB={n_r:.2f}  amp={a_r:.3f}  f0_st={f_r:.2f}  dur={d_mae:.1f}ms  vuv={100*v_ok/t_cnt:.1f}%  ({time.time()-t0:.1f}s)', flush=True)
+        if late:
+            break
 
     if best_state is not None:
         model.load_state_dict(best_state)
     export_s88vox4(model, spk_f0, out_min, out_max, args.out_card)
 
     # Also save float checkpoint for quick quantized parity & inspection
-    torch.save({'state': best_state, 'spk_f0': spk_f0}, '/tmp/vox_corpus/v4_best.pt')
+    torch.save({'state': best_state, 'spk_f0': spk_f0}, os.path.splitext(args.cache)[0] + '_best.pt')
     print(f'Best val={best_vl:.4f}  total={time.time()-t0:.1f}s', flush=True)
 
 if __name__ == '__main__':

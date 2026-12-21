@@ -5,7 +5,7 @@ voice cannot bring over (512 - lag) / 512: every voice was learned 20 to 40 % no
 hotter than its voice on top. The targets here take both out. The rows are then put on the card's 8-bit grid by the
 output's error, not the weight's: rounded one by one, they alone add noise."""
 import sys,numpy as np
-CARD,OUT,CUT,FRIC,NK=sys.argv[1],sys.argv[2],.05,1.,.5 # the closures' level taken off; the consonants' level; their noise
+CARD,OUT,CUT,FRIC,NK=sys.argv[1],sys.argv[2],.05,.6,.5 # the closures' level taken off; the consonants' level; their noise
 from card import read,write
 head,h,M,w0,wo=read(CARD);f0m=M[2][1]
 a=np.concatenate([np.fromfile(f,'<f4').reshape(-1,312) for f in sys.argv[3:]]).astype(float)

@@ -838,17 +838,18 @@ As first trained it was mostly noise: less voice than noise in its vowels (-1 to
 - **The vowels were averaged**: AA, OW and UW lost their second formant.
 
 `tools/vox2_train/refit/run.sh` mends a trained card without its corpus: the breath, voicing and level outputs solved
-again on the engine's own frames, and the spectra sharpened. No engine change, no new size.
+again on the engine's own frames, the spectra sharpened, and the top of the voice brought down 3 dB an octave above
+1 kHz (from the third pass: the second was harsh, 6 to 10 dB too bright at 3 to 6 kHz). No engine change, no new size.
 
-A recogniser picking which of 76 sentences was said (`refit/pick.py`; 36 written after the first tuning, though the last
-choice between eight settings saw all 76):
+A recogniser picking which of 76 sentences was said (`refit/pick.py`; the settings were chosen on the same sentences):
 
-| | as trained | mended | KLATT | SUNG |
-|---|---|---|---|---|
-| sentences | 14 | 58 | 67 | 74 |
-| the check's sung line, voice over noise | 0 dB | 14 dB | 19 dB | 16 dB |
+| | as trained | second pass | third pass, shipped | KLATT | SUNG |
+|---|---|---|---|---|---|
+| sentences | 14 | 58 | 55 | 67 | 74 |
 
-What is left is the training. Real speech put through the same 48 bands and back is picked 38 times of 40, so the
-format is good for more than the network has learned. To do: train again on the mended breath, with a loss that does not
-average (an adversarial one, or the spectra's variance matched); begin each phrase with a pause in the engine, as the
-training's phrases do.
+The third pass is a little less clear to the recogniser and nearer to speech's own balance. What is left is the
+training: real speech through the same 48 bands and back is picked 38 times of 40.
+
+`tools/vox2_train/retrain.sh` trains it again from the recordings, in one command. The trainer now reads the voice's
+envelope at its harmonics, learns breath and level as the engine mixes them, begins on the first sound as the engine
+does, matches each band's variance, and has a critic against averaged vowels. Tried only on a small made-up corpus.
