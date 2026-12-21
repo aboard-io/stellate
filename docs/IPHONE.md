@@ -8,6 +8,8 @@ the [native app and Audio Unit](#2-the-xcode-way-an-ios-app-and-an-audio-unit).
 
 ### Put it on the phone
 
+The icon opens the Studio, wherever it was added from. Acid and the other phone studios stay a link away and work offline too.
+
 1. Open [Stellate](https://3.stellate.app/) in Safari. Hold the phone upright.
 2. Choose **Share → Add to Home Screen**, then tap **Add**.
 3. Open the new icon. Let the first download finish before going offline.

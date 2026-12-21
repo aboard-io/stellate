@@ -43,6 +43,8 @@ button:disabled {
   flex-direction: column;
   height: 100vh;
   height: 100dvh;
+  /* (installed on a phone: clear of the notch; the bottom dock keeps its own clearance) */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 /* Top Bar */

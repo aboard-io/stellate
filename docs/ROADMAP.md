@@ -24,7 +24,6 @@ Musical decisions left open:
 - [ ] RIVER ROAD, CHANNEL 88 and KARAOKE MALL ship as JSON with an older mix and singer. Making them again from source changes how they sound.
 - [ ] About 25 modal and drone genres, GAGAKU and DOINA among them, were given chord cycles by the sweep.
 - [ ] The copy lint counts real product names in presets, comments and tools. Rename them or allow them.
-- [ ] The Studio does not register for offline use or a home-screen icon. The machine does.
 
 ## December 19 · Studio and string models
 

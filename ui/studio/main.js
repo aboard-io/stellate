@@ -28,6 +28,7 @@ import { loadPresetsFor } from './sound.js';
 import { renderNow, scheduleRender } from './render.js';
 import { cpuMon } from './cpu.js';
 import { tick } from './playhead.js';
+import { installOffline } from './offline.js';
 
 async function boot() {
   applyLookClass(ui.look);
@@ -139,6 +140,7 @@ async function boot() {
     });
     await renderNow();
     requestAnimationFrame(tick);
+    installOffline();
   } catch (e) {
     console.error('Stellate SPL Home boot error:', e);
     if (appEl) appEl.innerHTML = '<div class="loading">Could not start Stellate 88: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';
