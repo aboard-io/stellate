@@ -1,11 +1,11 @@
 // Opt-in integration comparison. Requires Playwright Chromium, ffmpeg and ffprobe.
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
+import {chromium} from './site.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { encoder } from '../tools/ffmpeg-encoder.mjs';
+import { encoder } from '../../tools/ffmpeg-encoder.mjs';
 
 // Same test card in both hosts. A flash and a single nonmusical impulse mark the sync point.
 async function card(o, host) {

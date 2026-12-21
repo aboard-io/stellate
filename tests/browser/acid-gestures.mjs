@@ -1,12 +1,12 @@
 // Use touch events so the browser decides which gesture belongs to scrolling.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(new URL('?studio=acid',process.argv[2]||'http://localhost:8088/').href);
+  await p.goto(machine('?studio=acid'));
   const finger=await p.context().newCDPSession(p);
   const graph=p.locator('#res');
   await graph.waitFor();

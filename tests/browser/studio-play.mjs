@@ -1,6 +1,6 @@
 // Play the source through an insert without entering a pattern or changing Undo.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
@@ -15,7 +15,7 @@ try {
     if(process.env.STUDIO_SHOTS) await p.screenshot({path:process.env.STUDIO_SHOTS+'/'+name+'.png'});
   };
   const open=async query=>{
-    await p.goto(new URL('?studio='+query,process.argv[2]||'http://localhost:8088/').href);
+    await p.goto(machine('?studio='+query));
     await p.waitForSelector('#toolAdd');
     await p.evaluate(()=>{
       window.notes=[];

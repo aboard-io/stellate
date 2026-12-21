@@ -1194,6 +1194,9 @@ M.TABLE_ROM = ['SAW', 'SQUARE', 'DRAWN'].map((name, k) => ({ name, cat: 'BASIC',
 // and LFO SHAPES, the row a CUBE LFO starts from. Tables.cpp's builtinTableRom makes the same
 // NOISE is a meta cube: a generator (noise) at one end, a wave at the other, and both between
 M.GEN = { BASICS: ['SINE', 'TRIANGLE', 'SAW', 'PULSE'], COMBINED: ['TRI&SAW', 'PULSE&SAW', 'PULSE&TRI', 'PULSE&TRI&SAW'], PD: M.PD_SHAPES, NOISE: ['NOISE', 'WAVE'] };
+// whether a sound plays from the sample or wavetable ROMs (38 MB): the generated sets (GEN: BASICS, which the old
+// oscillators became, and the rest) are the engine's own, so a phone studio using only those opens without a download
+M.needsBanks = (/** @type {{ops?: {type: string, table?: string}[]} | null | undefined} */ p) => !!(p && p.ops && p.ops.some(o => ['SAMPLE', 'GRAIN', 'VECTOR'].includes(o.type) || (o.type === 'TABLE' && !(String(o.table) in M.GEN))));
 M.GEN_Y = { BASICS: 'WIDTH', COMBINED: 'WIDTH', PD: 'DCW', NOISE: 'COLOUR' };
 M.GEN_Z = { NOISE: 'WAVE' }; // (a meta cube's third axis: which wave is at its far end)
 M.NOISE_COLOURS = ['BROWN', 'PINK', 'WHITE', 'VIOLET'];

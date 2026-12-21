@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {join,extname} from 'node:path';
-import {chromium} from 'playwright';
+import {chromium} from './site.mjs';
 
 const root=process.argv[2] || 'build/pages';
 const current=readFileSync(join(root,'index.html'),'utf8').match(/data-build="([a-f0-9]{16})"/)?.[1];
@@ -16,7 +16,7 @@ const server=createServer((req,res)=>{
   const file=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html';
   try {
     let data=readFileSync(join(root,file));
-    if (file==='index.html'||file==='sw.js') data=data.toString().replaceAll(current,version);
+    if (['index.html','machine.html','sw.js'].includes(file)) data=data.toString().replaceAll(current,version);
     res.writeHead(200,{'Content-Type':types[extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});
     res.end(data);
   } catch {res.writeHead(404);res.end();}

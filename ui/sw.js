@@ -36,7 +36,7 @@ self.addEventListener('install', e => {
       await c.put(file,response);
     }));
     const files=ASSETS.filter(file=>!banks.some(bank=>file===bank || file===bank+'.bin') && (!studio ||
-      /^(?:\.\/|index.html|manifest.webmanifest|os\/(?:app\/(?:looper|studios|desk)|core\/micro)\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
+      /^(?:\.\/|index.html|machine.html|manifest.webmanifest|os\/(?:app\/(?:looper|studios|desk)|core\/micro)\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
       /^(?:fonts|icons|studios|spl\/studios)\//.test(file)));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
@@ -53,14 +53,14 @@ self.addEventListener('activate', e => {
     if (new URL(self.location.href).search!=='?studio-9') for (const w of await windows()) {
       const u=new URL(w.url);
       if (w.frameType==='top-level' && u.searchParams.get('repair')==='1' && u.searchParams.get('studio')==='acid')
-        void w.navigate(new URL('?studio=acid',self.registration.scope).href);
+        void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href);
     }
     // Only the legacy registration (bare sw.js) needs a redirect.
     // A new studio can already be editing while Client.url still reports
     // the original recovery link, even after history.replaceState.
     if (new URL(self.location.href).search) return;
     for (const w of await windows()) {
-      if (recovery(w)) void w.navigate(new URL('?studio=acid',self.registration.scope).href).catch(()=>{});
+      if (recovery(w)) void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href).catch(()=>{});
     }
   })());
 });
@@ -74,8 +74,9 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== self.location.origin) return;
-  // the page itself, whatever its query (?lores=1) or hash: index.html
-  const key = r.mode === 'navigate' ? new URL('./', self.registration.scope).href : url.origin + url.pathname;
+  // a page, whatever its query or hash: the machine's (acid.html is its old address), or else the Studio's, index.html
+  const machine = /\/(?:machine|acid)\.html$/.test(url.pathname);
+  const key = r.mode === 'navigate' ? new URL(machine ? 'machine.html' : './', self.registration.scope).href : url.origin + url.pathname;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const fresh = async () => {
@@ -84,7 +85,7 @@ self.addEventListener('fetch', e => {
       return res;
     };
     if (DEV) { try { return await fresh(); } catch (x) { const hit = await c.match(key); if (hit) return hit; throw x; } }
-    const hit = await c.match(key) || (r.mode === 'navigate' ? await c.match(new URL('index.html', self.registration.scope).href) : null);
+    const hit = await c.match(key) || (r.mode === 'navigate' && !machine ? await c.match(new URL('index.html', self.registration.scope).href) : null);
     return hit || fresh();
   })());
 });

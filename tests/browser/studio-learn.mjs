@@ -1,13 +1,13 @@
 // Learn has its own document. Check the room, genre handoff and return path.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
-const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined});
+import {chromium, studio} from './site.mjs';
+const browser=await chromium.launch();
 try{
   const p=await browser.newPage({viewport:{width:1320,height:850}});
   p.setDefaultTimeout(15000);
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(process.argv[2]||'http://localhost:8088/');
+  await p.goto(studio());
   const learn=p.locator('.learn-open'),panel=p.locator('.learn-panel');
   const song=()=>p.evaluate(()=>JSON.stringify(S88.song));
   await learn.waitFor();

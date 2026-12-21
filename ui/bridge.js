@@ -582,7 +582,7 @@ M.loopSnapshot = async () => {
   await refreshTakes();
   return loops;
 };
-M.loop = (k, act) => call('loop', k, act);
+M.loop = (k, act) => { M.flush(); return call('loop', k, act); }; // (the edits first: a loop records by the sends, length and grid the song has)
 M.loopSet = (k, key, v) => call('loopSet', k, key, v);
 M.loopSelect = k => call('loopSelect', k);
 M.loopCc = cc => call('loopCc', cc);

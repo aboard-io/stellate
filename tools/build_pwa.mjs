@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { gzipSync } from 'node:zlib';
 import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { loadList, optional, phone } from './os_files.mjs';
 import { lite } from './minify_lite.mjs'; // (whole-line comments and indentation out: a sixth of the bundle; FULL=1 keeps them)
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -24,7 +25,7 @@ const SKIP = new Set(['sheet.html', 'sw.js', 'spl/strings.json']); // the icon s
 const OVER = process.env.S88_STRINGS ? fs.mkdtempSync(path.join(os.tmpdir(), 's88-lang-')) : '';
 if (OVER) execFileSync(process.execPath, [path.join(ROOT, 'tools/spl_strings.mjs'), '--build', process.env.S88_LANG || 'xx', path.resolve(process.env.S88_STRINGS), OVER], { stdio: 'inherit' });
 const from = (/** @type {string} */ rel) => OVER && fs.existsSync(path.join(OVER, rel)) ? path.join(OVER, rel) : path.join(UI, rel);
-const NEEDED = ['index.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
+const NEEDED = ['index.html', 'machine.html', 'manifest.webmanifest', 's88engine.wasm', 's88engine.js', 'worklet.js', 'web-backend.js', 'compute.js', 'samples.wav', 'tables.wav', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 const files = [];
 const walk = d => { for (const f of fs.readdirSync(path.join(UI, d)).sort()) { if (f.startsWith('.')) continue; const rel = d ? d + '/' + f : f; if (fs.statSync(path.join(UI, rel)).isDirectory()) walk(rel); else if (!SKIP.has(rel)) files.push(rel); } };
@@ -32,13 +33,12 @@ walk('');
 const missing = NEEDED.filter(f => !files.includes(f));
 if (missing.length) { console.error('build_pwa: ui/ is missing ' + missing.join(', ') + (missing.some(f => f.startsWith('s88engine')) ? ' (wasm/build.sh makes the engine)' : '')); process.exit(1); }
 
-// Keep the development loader's exact order. Optional scripts load from
-// their own URL (Band resolves assets relative to document.currentScript).
-const html = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
-const order = /const OS = (\[[\s\S]*?\]);/.exec(html);
-const optional = /const OPTIONAL = new Set\((\[[^\]]*\])\)/.exec(html);
-if (!order || !optional) throw new Error('Missing DMAOS script list in index.html');
-const separate = new Set(JSON.parse(optional[1].replaceAll("'", '"')));
+// The machine's page (machine.html) gets its scripts in a few bundles, in the packages' exact order. Optional ones
+// load from their own URL (Band resolves assets relative to document.currentScript). The Studio's page (index.html)
+// goes as it is, so the files it loads one by one stay in the offline list too.
+const html = fs.readFileSync(path.join(UI, 'machine.html'), 'utf8');
+const studioPage = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
+const separate = new Set(optional);
 const scripts = [], bundled = new Set(), generated = new Map();
 let group = [];
 function flush() {
@@ -51,20 +51,17 @@ function flush() {
   scripts.push(name);
   group = [];
 }
-for (const file of JSON.parse(order[1].replaceAll("'", '"'))) {
+for (const file of loadList) {
   if (separate.has(file)) { flush(); scripts.push(file); }
   else { group.push(file); bundled.add(file); }
 }
 flush();
 // Start the downloads together. The existing loader controls execution and error reporting.
 const bundles = [...generated.keys()];
-const studioList = /const STUDIO_FILES = (\[[\s\S]*?\]);/.exec(html);
-if (!studioList) throw Error('Missing studio boot list');
-const studioFiles=JSON.parse(studioList[1].replaceAll("'", '"'));
 // Ship the loop player with the toolkit and theory it calls. A cached
 // shell can no longer combine a new player with an old chord API.
 const loop=fs.readFileSync(path.join(UI,'studios/loop.js'),'utf8');
-const studioCode=studioFiles.map(file=>fs.readFileSync(from(file),'utf8')).join('\n;\n')+
+const studioCode=phone.map(file=>fs.readFileSync(from(file),'utf8')).join('\n;\n')+
   '\n;window.S88StartLoop=()=>{\n'+loop+'\n};\n';
 new Script(studioCode,{filename:'studio.js'});
 generated.set('studio.js',Buffer.from(studioCode));
@@ -88,9 +85,9 @@ const preload = `for (const file of studio?['studio.js']:${JSON.stringify(bundle
     const link=document.createElement('link');
     link.rel='preload'; link.as='script'; link.href=file; document.head.append(link);
   }`;
-generated.set('index.html',Buffer.from(html.replace(order[0], 'const OS = ' + JSON.stringify(scripts) + ';')
-  .replace(studioList[0], "const STUDIO_FILES = ['studio.js'];")
-  .replace('  const progress =',preload+'\n  const progress =')));
+const lists = JSON.stringify({ os: scripts, optional, phone: ['studio.js'] });
+const machine = html.replace('null; /* @FILES */', lists + ';').replace('  const progress =', preload + '\n  const progress =');
+if (!machine.includes(lists) || !machine.includes(preload)) throw new Error('The markers in ui/machine.html were not found');
 files.push(...bundles,'studio.js');
 
 const romHash = crypto.createHash('sha256');
@@ -116,7 +113,7 @@ const hash = crypto.createHash('sha256');
 fs.rmSync(OUT, { recursive: true, force: true });
 let bytes = 0;
 for (const rel of files) {
-  const data = generated.get(rel) ?? fs.readFileSync(from(rel));
+  const data = rel === 'machine.html' ? Buffer.from(machine) : generated.get(rel) ?? fs.readFileSync(from(rel));
   hash.update(rel + '\0' + data.length + '\0'); hash.update(data); bytes += data.length;
   fs.mkdirSync(path.dirname(path.join(OUT, rel)), { recursive: true });
   fs.writeFileSync(path.join(OUT, rel), data);
@@ -124,13 +121,17 @@ for (const rel of files) {
 const sw = fs.readFileSync(path.join(UI, 'sw.js'), 'utf8');
 hash.update(sw);
 const version = hash.digest('hex').slice(0, 16);
-// Stamp the page after hashing the template. The running studio can now
+// Stamp the pages after hashing the templates. The running studio can now
 // compare its own build with the one that took control in the background.
-const shell=generated.get('index.html').toString().replace('data-build="dev"', 'data-build="'+version+'"');
-if (!shell.includes('data-build="'+version+'"')) throw Error('Missing build marker in index.html');
-// A direct link must also reach Acid without a query or a worker.
-for (const file of ['index.html','acid.html']) fs.writeFileSync(path.join(OUT,file),shell);
-const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => (!bundled.has(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js'].includes(f)))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
+// acid.html is the machine's page at an address older links use.
+const stamped = (page, name) => {
+  const shell = page.replace('data-build="dev"', 'data-build="' + version + '"');
+  if (shell === page) throw new Error('Missing build marker in ' + name);
+  return shell;
+};
+fs.writeFileSync(path.join(OUT, 'index.html'), stamped(studioPage, 'index.html'));
+for (const file of ['machine.html', 'acid.html']) fs.writeFileSync(path.join(OUT, file), stamped(machine, 'machine.html'));
+const assets = ['./', ...files.filter(f => !f.startsWith('cards/')).filter(f => (!bundled.has(f) || studioPage.includes(f) || ['os/app/looper.js','os/app/desk.js','os/app/studios.js','os/core/micro.js'].includes(f)))]; // (a card, THE GM CARD's 9 MB, is fetched when it is put in, then kept: not installed with the rest)
 const out = sw.replace("const ROM = ''; /* @ROM */", "const ROM = '"+stamp+"';")
   .replace(/const VERSION = 'dev'; \/\* @VERSION \*\//, `const VERSION = '${version}'; /* @VERSION */`)
   .replace(/const ASSETS = \[\]; \/\* @ASSETS \*\//, `const ASSETS = ${JSON.stringify(assets)}; /* @ASSETS */`);

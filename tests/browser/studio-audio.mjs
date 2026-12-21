@@ -1,11 +1,11 @@
-// What the STUDIOS rooms sound like in the browser, through the real engine: node tests/studio-audio.mjs [url]
+// What the STUDIOS rooms sound like in the browser, through the real engine: node tests/browser/studio-audio.mjs [url]
 // (ui/ served at the url, default http://localhost:8088/). Everything the page sends to the speakers is recorded too.
 // GRAINS and TAPE play their study, whose lanes move a tool's knobs each step: no sample may jump far above its
 // neighbours (a knob that moved a tape head at once clicked on every step). LOSS: two loops aged in turn both sound.
 // LOSS INSERTS: the same tracks on two loops copied again and again, a low-pass on one: heard alone in turn, the one
 // through the insert grows duller pass by pass and the other stays as it was.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 
 // A recorder beside the speakers: whatever is connected to them is also summed here, a block at a time.
 const RECORD=()=>{
@@ -71,7 +71,7 @@ try {
   const p=await context.newPage(), errors=[];
   p.on('pageerror',e=>errors.push(e.message));
   p.setDefaultTimeout(120000);
-  await p.goto(new URL('index.html',process.argv[2]||'http://localhost:8088/').href);
+  await p.goto(machine(''));
   await p.waitForFunction(()=>window.S88App?.roomTiles && window.S88?.ready);
   await p.evaluate(async()=>{await window.S88.ready;await window.S88Web.banks();window.S88.start();});
   const listen=async secs=>{await p.evaluate(()=>window.takeStart());await p.waitForTimeout(secs*1000);return p.evaluate(()=>window.takeStop());};

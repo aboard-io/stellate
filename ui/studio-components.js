@@ -99,7 +99,7 @@ DS.learn=({room,genre,stop})=>{
     d.classList.add('in-lesson');
     frame=document.createElement('iframe');
     frame.title=name;
-    frame.src='learn.html?'+query;
+    frame.src='machine.html?'+query;
     d.append(frame);
   }
   const groups=[

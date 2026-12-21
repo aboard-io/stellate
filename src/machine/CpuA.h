@@ -25,7 +25,7 @@ class CpuA : public Device {
 public:
     CpuA(Vdp88& v, Seq88& s, Io88& io, std::string uiDir, std::string jsDir, std::string storeFile);
     ~CpuA() override;
-    bool boot(); // host.js, then the scripts ui/index.html loads, in its order
+    bool boot(); // host.js, then the scripts ui/machine.html loads (ui/os/packages.json), in order
     void runUntil(Time t) override;
 
     // interrupts

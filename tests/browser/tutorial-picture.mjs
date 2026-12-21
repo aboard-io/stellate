@@ -1,12 +1,12 @@
 // Check the Paint lesson with real canvas gestures and history.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:1120,height:760}});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(process.argv[2]||'http://localhost:8088/');
+  await p.goto(machine());
   await p.waitForFunction(()=>window.S88V?.ready,null,{timeout:75000});
   await p.evaluate(async()=>{
     await S88V.ready; S88BootScreen.input();

@@ -390,7 +390,7 @@ Each entry gives the listener two settings to try on the same knob.
 
 Use the exact tool and knob names. Each label selects the value at the
 same position in `values`. Run `npm run spl:index` to rebuild the catalog.
-With the app running on port 8088, run `node tests/studio-tools.mjs`
+With the app running on port 8088, run `node tests/browser/studio-tools.mjs`
 to check that every comparison points to a real knob.
 
 Tape Loop uses `units: {len: "ms", fb: "%", tone: "Hz", mix: "%"}`

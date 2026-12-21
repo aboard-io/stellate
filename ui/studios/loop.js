@@ -38,7 +38,7 @@ window.studioReady=(async () => {
   async function loadSounds(song) {
     const sounds=song ? tracks.flatMap(i=>i?[song.tracks[i].patch]:song.tracks[i].kit) :
       [...window.S88L.loadPresets('kits').find(k=>k.name===spec.kit).kit,voices.length && window.S88L.loadPresets('patches').find(p=>p.name===spec.voice).patch];
-    if (!sounds.some(p=>p?.ops?.some(o=>['SAMPLE','TABLE','GRAIN','VECTOR'].includes(o.type)))) return;
+    if (!sounds.some(M.needsBanks)) return;
     status.textContent='Loading waveforms';
     await (banks ??= window.S88Web.loadStudioBanks());
   }

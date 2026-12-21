@@ -1,6 +1,6 @@
 // Keep one running song while switching chip controls. No demo or bank is needed.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true});
@@ -14,7 +14,7 @@ try {
     await p.waitForTimeout(65);
   };
   const values=()=>p.evaluate(()=>S88App.inserts(S88.song.tracks[2]).map(x=>[S88.song.micro[x.prog].name,x.on,x.p[0]]));
-  await p.goto(new URL('?studio=acid',process.argv[2]||'http://localhost:8088/').href);
+  await p.goto(machine('?studio=acid'));
   await tap('part2');await tap('play');await tap('studios');
   assert(!paths.includes('/os/core/micro.js'));
   await p.evaluate(()=>{

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {join,extname} from 'node:path';
-import {chromium,webkit} from 'playwright';
+import {chromium, webkit} from './site.mjs';
 const root=process.argv[2]||'build/pages';
 const legacy=process.argv[3];
 const shell=`<button id="old">Bass / Drums / Song</button>
@@ -64,7 +64,7 @@ try {
   await recovery.addInitScript(()=>window.reportRoute(location.search));
   await recovery.goto(url+'acid.html?studio=acid',{waitUntil:'commit'});
   await recovery.waitForSelector('#acid #blank',{timeout:20000});
-  assert.equal(recovery.url(),url+'?studio=acid');
+  assert.equal(recovery.url(),url+'machine.html?studio=acid');
   assert.equal(routed[0],'?studio=acid');
   assert(!routed.some(q=>q!=='?studio=acid'));
   assert.equal(await original.locator(legacy?'#faster':'#old').count(),1);

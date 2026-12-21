@@ -1,10 +1,10 @@
-// Run against a local ui/ server with node tests/acid-phone.mjs [URL].
+// Run against a local ui/ server with node tests/browser/acid-phone.mjs [URL].
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 
 // The studio wires components to commands. Drawing and hit geometry stay in the toolkit.
-assert.doesNotMatch(readFileSync(new URL('../ui/studios/loop.js',import.meta.url),'utf8'),
+assert.doesNotMatch(readFileSync(new URL('../../ui/studios/loop.js',import.meta.url),'utf8'),
   /createElement|innerHTML|\.style\b|\.getContext\(|\bG\.|\b(?:confirm|alert|prompt)\(|\.onpointer/);
 const browser=await chromium.launch();
 try {
@@ -25,7 +25,7 @@ try {
     return [part.bars,...S88.song.tracks.slice(0,3).map((tr,t)=>tr.patterns[scene.pats[t]].notes.length)];
   }));
   const arrow=async id=>{await p.locator('#'+id).focus();await p.keyboard.press('ArrowRight');};
-  await p.goto(process.argv[2]||'http://localhost:8088/');
+  await p.goto(machine());
   await ready();
   assert.deepEqual(requests.filter(f=>/\.wav$|\/video\/|river\.json|dmaos-|vse88/.test(f)),[]);
   assert.deepEqual(await notes(),[]);

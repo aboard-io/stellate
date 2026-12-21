@@ -1,0 +1,39 @@
+// What the browser scripts share: Playwright, and the pages they open. A script run alone serves ui/ for itself; given
+// an address (node tests/browser/acid-phone.mjs http://localhost:8088/) it uses the site there. The service worker's
+// scripts (pwa-*.mjs) take a deployed copy, build/pages, which tools/build_pwa.mjs writes.
+import {createReadStream, existsSync, statSync} from 'node:fs';
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
+import {extname, join, normalize} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+// (require, not import: it finds a Playwright installed globally through NODE_PATH)
+export const {chromium, webkit, devices} = createRequire(import.meta.url)('playwright');
+export const root = fileURLToPath(new URL('../../', import.meta.url));
+
+const TYPES = {'.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json',
+  '.wasm':'application/wasm', '.webmanifest':'application/manifest+json', '.svg':'image/svg+xml', '.png':'image/png'};
+
+/** serve a folder on a free port; its address. The server never holds the script open. */
+export async function serve(dir) {
+  const server = createServer((req,res)=>{
+    const path = normalize(decodeURIComponent(new URL(req.url,'http://x').pathname));
+    let file = join(dir,path);
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file,'index.html');
+    if (!existsSync(file)) { res.writeHead(404).end(); return; }
+    res.writeHead(200,{'Content-Type':TYPES[extname(file)]||'application/octet-stream','Cache-Control':'no-cache',
+      'Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'});
+    createReadStream(file).pipe(res);
+  });
+  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
+  server.unref();
+  return 'http://127.0.0.1:'+server.address().port+'/';
+}
+
+const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
+/** the site the script tests: ui/ as it stands, or the deployed copy for a pwa-* script */
+export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'build/pages' : 'ui'));
+/** the Studio's page */
+export const studio = (query='') => new URL(query||'./',site).href;
+/** the original machine's page: a phone studio (?studio=acid), a lesson, or the whole workstation */
+export const machine = (query='') => new URL('machine.html'+query,site).href;

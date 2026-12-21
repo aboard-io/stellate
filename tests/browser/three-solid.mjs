@@ -1,5 +1,5 @@
 // Run against the local ui/ server. No change to the deployed browser bundle.
-import { chromium } from 'playwright';
+import {chromium, machine} from './site.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 
@@ -14,8 +14,9 @@ try {
     const name=new URL(r.request().url()).pathname.split('/').pop();
     return r.fulfill({contentType:'text/javascript',path:name==='preview.js'?'tools/three-solid.mjs':'node_modules/three/build/'+name});
   });
-  await page.goto(process.argv[2] || 'http://localhost:8088/');
+  await page.goto(machine());
   await page.addScriptTag({type:'importmap',content:JSON.stringify({imports:{three:'/trial/three.module.js'}})});
+  await page.waitForFunction(()=>window.S88V?.ready);
   await page.waitForFunction(()=>window.S88Boot?.lines?.length && S88Boot.lines.every(l=>l.state!=='busy'));
   for(let i=0;i<40 && await page.evaluate(()=>S88BootScreen.showing());i++) {
     await page.waitForTimeout(250);

@@ -1,7 +1,7 @@
 // An old cached toolkit and a new loop player must recover before opening a draft.
-import {chromium,webkit} from 'playwright';
+import {chromium, webkit, machine} from './site.mjs';
 import assert from 'node:assert/strict';
-const url=new URL('?studio=acid',process.argv[2]||'http://127.0.0.1:8196/').href;
+const url=machine('?studio=acid');
 const browser=await (process.env.WEBKIT?webkit:chromium).launch();
 try {
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});

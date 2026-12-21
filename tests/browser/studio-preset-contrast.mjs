@@ -1,11 +1,11 @@
 // Exercise the drum track's Load preset picker and the native sound menu.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
-const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined});
+import {chromium, studio} from './site.mjs';
+const browser=await chromium.launch();
 try{
   const page=await browser.newPage();
   page.setDefaultTimeout(10000);
-  await page.goto(process.argv[2]||'http://localhost:8088/');
+  await page.goto(studio());
   const check=async selector=>{
     const labels=page.locator(selector);
     await labels.first().waitFor({state:'attached'});

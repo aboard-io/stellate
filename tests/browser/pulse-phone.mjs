@@ -1,7 +1,7 @@
 // A drum-only SPL studio uses the same surface, song commands and disk as Acid.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
-const url=new URL('?studio=pulse',process.argv[2]||'http://localhost:8088/');
+import {chromium, machine} from './site.mjs';
+const url=new URL(machine('?studio=pulse'));
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});

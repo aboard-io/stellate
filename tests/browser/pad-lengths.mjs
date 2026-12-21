@@ -1,12 +1,12 @@
 // A single probe hit verifies the engine clock without listening to audio.
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch();
 try {
   const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(process.argv[2]||'http://localhost:8088/?studio=acid');
+  await p.goto(machine('?studio=acid'));
   const tap=async (...ids)=>{
     for(const id of ids) {
       await p.locator('#'+id).tap({timeout:6000});

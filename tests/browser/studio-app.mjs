@@ -1,7 +1,7 @@
 // Run with the same ui/ server as acid-phone.mjs.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import { chromium } from 'playwright';
+import {chromium, machine} from './site.mjs';
 
 const browser=await chromium.launch();
 try {
@@ -9,7 +9,7 @@ try {
   page.setDefaultTimeout(75000); // cold web startup includes the sample and wavetable libraries
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(process.argv[2] || 'http://localhost:8088/');
+  await page.goto(machine());
   await page.waitForFunction(()=>window.S88V?.ready);
   await page.evaluate(async()=>{await S88V.ready; S88BootScreen.input();});
   const song=()=>page.evaluate(()=>JSON.stringify(S88.song));
@@ -60,7 +60,7 @@ try {
     assert.equal(await page.evaluate(()=>S88State.U.spl.line),line);
     assert.equal(await page.locator('.studio-preview').count(),0);
   }
-  const manual=readFileSync(new URL('../ui/spl/studios/README.md',import.meta.url),'utf8');
+  const manual=readFileSync(new URL('../../ui/spl/studios/README.md',import.meta.url),'utf8');
   const guide=manual.match(/\n(guide: \{[\s\S]*?\n\},)\n/)[1];
   const trial=await run(src.replace('guide: variation(),',guide));
   assert(trial.ok,trial.error);

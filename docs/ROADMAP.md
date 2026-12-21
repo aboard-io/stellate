@@ -12,7 +12,7 @@
 4. **Learn and Energy.** Verify audible preview, lesson switching, saving progress and audio teardown on phones. The focused browser checks used silent fixtures for the band. The lessons still use the original canvas interface. Adapt the lesson controls and grid to the shared Studio components, especially in portrait.
 5. **Studio accessibility.** Extend the picker contrast check to disabled controls, keyboard focus and other skins. Check toolbar reachability at narrow widths.
 
-Focused checks for this checkpoint include `tests/studio-learn.mjs`, `tests/studio-energy.mjs` and `tests/studio-preset-contrast.mjs` with a local Studio URL, plus the articulation, Material, string-contact, capture and performer tests. The native bridge test is in `tests/string-body.cpp`. The full gate was not run.
+Focused checks for this checkpoint include `tests/browser/studio-learn.mjs`, `tests/browser/studio-energy.mjs` and `tests/browser/studio-preset-contrast.mjs` with a local Studio URL, plus the articulation, Material, string-contact, capture and performer tests. The native bridge test is in `tests/string-body.cpp`. The full gate was not run.
 
 ## December 19 · Instrument performance
 
@@ -61,15 +61,15 @@ The sections below retain detailed domain checklists and evidence for shipped mi
 - [ ] Record the result of a first-time player completing a piece without coaching. Revise the steps where they hesitate.
 - [ ] Rewrite the remaining tutorials and screen text around listening and composing. Connect techniques to music history and give the player a choice they can hear.
 
-[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
+[Make a variation](IPHONE.md#make-a-variation) in Acid and Pulse lets players try linked repeats and independent copies on their draft, then points out the first changed hit and waits for playback to reach it in both sections. The [phone walkthrough](../tests/browser/studio-guide.mjs) checks feedback through step 256, follows both playheads to the changed hit, compares both sections in song and loop playback and reverses the edits. A first-time player still needs to try it.
 
-[Listening steps](../ui/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
+[Listening steps](../ui/tutorials/README.md#follow-a-return-by-ear) in The Return, Minuet and Rock follow the song through section changes. The [browser clock check](../tests/browser/tutorial-listen.mjs) verifies that the spotlight follows a silent three-section song through a shared scene and waits for the ending before offering Next.
 
 All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.json) keeps both pitches of the guitar chord visible and lets the player hear the backbeat before adding guitar. Its [touch test](../tests/ui/lores.js) checks the guitar entrance and a cancelled export followed by a successful retry.
 
-[One Picture](../ui/tutorials/mirror.json) checks the painted frame before the mirror exercise. The [browser check](../tests/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
+[One Picture](../ui/tutorials/mirror.json) checks the painted frame before the mirror exercise. The [browser check](../tests/browser/tutorial-picture.mjs) draws on both halves, trims the shared edge and finds the earlier dissolve. The touch walkthrough covers the dotted grip and the compact LEN control.
 
-[Acid House](../ui/tutorials/acid.json) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
+[Acid House](../ui/tutorials/acid.json) follows the player's own bass notes across both touch pages. The [filter exercise](../tests/browser/tutorial-sweep.mjs) waits for a sweep in both directions during playback. The [touch walkthrough](../tests/ui/lores.js) changes an accent in a copied pattern, checks Undo, compares both sections and saves.
 
 [Minuet](../ui/tutorials/minuet.json) now runs on both displays. The [touch walkthrough](../tests/ui/lores.js) checks Setup, preset choices, drawing through a beat, counting pattern repeats and saving. [Save checks](../tests/ui/help.js) cover refused writes and stale replies.
 
@@ -82,7 +82,7 @@ All five SPL tutorials now run on both displays. [Rock](../ui/tutorials/rock.jso
 
 [Mixer artwork](../tools/icons/src/z-effects.mjs) covers all effect choices at 12, 16 and 24 pixels. An empty socket marks OFF. Bypassed inserts keep their own switch symbol. [Icon checks](../tests/ui/kernel.js) compare the rendered drawings at each size.
 
-[Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Play, Mix, Arrange, Keys, Acid and Pulse. [Touch checks](../tests/ui/lores.js) follow a pad between Notes, Sound and Mix and check that choosing a drum leaves a group insert open. [Studio preview tests](../tests/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
+[Drum pad artwork](../tools/icons/src/zg-drums.mjs) follows the kit in Notes, Play, Mix, Arrange, Keys, Acid and Pulse. [Touch checks](../tests/ui/lores.js) follow a pad between Notes, Sound and Mix and check that choosing a drum leaves a group insert open. [Studio preview tests](../tests/browser/studio-app.mjs) check SPL overrides and the return of the original drawing after unmuting.
 
 ## Compose in studios
 
@@ -120,25 +120,25 @@ The [SPL icon picker](../ui/spl/studios/README.md) groups the six studio drawing
 
 [Acid](../ui/spl/studios/acid.spl) runs from one SPL file on the phone and in the desktop web player. [Studio authoring](../ui/spl/studios/README.md) covers the first layout.
 
-[Studio gestures](../tests/acid-gestures.mjs) keep a drag on its original slider across rows and display the value away from the finger. The empty grid and envelope diagram scroll without changing the song.
+[Studio gestures](../tests/browser/acid-gestures.mjs) keep a drag on its original slider across rows and display the value away from the finger. The empty grid and envelope diagram scroll without changing the song.
 
-[Parameter sketches](../tests/acid-sketch.mjs) cover adding and dragging handles, separate loop lengths, section copies, recording, reset and undo. Each SPL `takebar` uses the same automation lane as Notes. [Gesture tests](../tests/acid-gestures.mjs) check scrolling, off-center drags and keyboard edits on a 64-step curve.
+[Parameter sketches](../tests/browser/acid-sketch.mjs) cover adding and dragging handles, separate loop lengths, section copies, recording, reset and undo. Each SPL `takebar` uses the same automation lane as Notes. [Gesture tests](../tests/browser/acid-gestures.mjs) check scrolling, off-center drags and keyboard edits on a 64-step curve.
 
-[Section settings](IPHONE.md#make-a-loop-in-acid) distinguish a part default from a curve shared by linked repeats. [Touch checks](../tests/acid-gestures.mjs) cover splitting a repeat with its current value, dragging the line and undoing the split.
+[Section settings](IPHONE.md#make-a-loop-in-acid) distinguish a part default from a curve shared by linked repeats. [Touch checks](../tests/browser/acid-gestures.mjs) cover splitting a repeat with its current value, dragging the line and undoing the split.
 
-[Acid controls](../tests/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
+[Acid controls](../tests/browser/acid-controls.mjs) cover pitch stripes, restoring rests, mute and solo, the filter and volume envelopes, and recording filter depth. [Chord checks](../tests/browser/acid-chords.mjs) exercise in-key triads, note spellings and the Quality menu. [Editor tests](../tests/ui/kernel.js) cover the same choices in the full editor. [Touch tests](../tests/ui/lores.js) check all twelve keys at 320 × 200 and verify the bass pitch in a flat key.
 
-[Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/pulse-phone.mjs) cover standalone editing and draft isolation.
+[Pulse](../ui/spl/studios/pulse.spl) uses the same player with a single drum part. Its SPL file declares the hit, accent, velocity and swing controls. [Studio tests](../tests/browser/studio-app.mjs) exercise menu launch and Script preview. [Phone tests](../tests/browser/pulse-phone.mjs) cover standalone editing and draft isolation.
 
-[Long patterns and repeats](../tests/studio-repeats.mjs) cover editing through step 256, linked returns, unlinking, independent copies, playback and saving. [Independent drum loops](../tests/pad-lengths.mjs) check the last hit in a 256-step row against a 16-step kit, including preview, playback positions and file recall. [Cache recovery](../tests/pwa-mixed.mjs) exercises an older studio missing its chord helpers.
+[Long patterns and repeats](../tests/browser/studio-repeats.mjs) cover editing through step 256, linked returns, unlinking, independent copies, playback and saving. [Independent drum loops](../tests/browser/pad-lengths.mjs) check the last hit in a 256-step row against a 16-step kit, including preview, playback positions and file recall. [Cache recovery](../tests/browser/pwa-mixed.mjs) exercises an older studio missing its chord helpers.
 
-[Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.
+[Section lengths](IPHONE.md#make-a-loop-in-acid) show how many times each part fits and where it stops. Acid and Pulse define the bar and step choices in SPL. [Length checks](../tests/browser/studio-lengths.mjs) cover partial loops, alignment, undo and returning to the selected instrument.
 
-The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
+The [studio picker](IPHONE.md#switch-studios) reads SPL metadata for Acid and Pulse and a [table of destinations](../ui/spl/libraries/studios.spl) for Tape, Oscillator, Grains and Loss. [Phone checks](../tests/browser/studio-picker.mjs) cover navigation, draft isolation and opening the selected track.
 
-[Track tools](IPHONE.md#shape-a-part-while-it-plays) load the DSP-88 compiler on demand for Tape, Oscillator and Grains. [Phone tests](../tests/studio-tools.mjs) cover live edits, bypass, undo and saving the chain.
+[Track tools](IPHONE.md#shape-a-part-while-it-plays) load the DSP-88 compiler on demand for Tape, Oscillator and Grains. [Phone tests](../tests/browser/studio-tools.mjs) cover live edits, bypass, undo and saving the chain.
 
-[Live keyboards and pads](../tests/studio-play.mjs) let you hold a note and shape it with a second finger. Tape, Oscillator and Grains open directly on an Acid or Pulse draft. Check the two-finger gesture on a real phone as part of the Acid review.
+[Live keyboards and pads](../tests/browser/studio-play.mjs) let you hold a note and shape it with a second finger. Tape, Oscillator and Grains open directly on an Acid or Pulse draft. Check the two-finger gesture on a real phone as part of the Acid review.
 
 [Chip readouts](../ui/spl/studios/README.md#set-a-knob-by-name) use the same range and curve in Script, Mix and the phone studios. [Graph checks](../tests/ui/studios.js) cover a changed range and a knob driven by a cable.
 
@@ -154,7 +154,7 @@ The ten tools share [listening comparisons](../ui/spl/studios/README.md) across 
 
 [Playback modulation](../ui/spl/README.md#move-a-loop-control) bends all five machines live. [Audio tests](../tests/s88loss.cpp) measure head motion on Freeze and Recopy at three playback rates and compare two block sizes. [Script checks](../tests/ui/spl.js) cover control completion, unit mistakes and undo. [Song volume](SCENES-AND-LOSS.md#how-much-of-the-original-do-you-want) blends the song under the returns without changing the recording feed.
 
-[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/loss/machines.json) gives a listening cue during Recopy. [Offline startup](../tests/pwa-startup.mjs) covers the extra looper code.
+[Loss](IPHONE.md#try-loss-studio) opens a private copy of an Acid or Pulse draft in a standalone player. The SPL panels share stepped bars and menus across the two displays and the phone. [Capture tests](../tests/browser/loss-phone.mjs) check timing before routing, starting the song from Capture, a single waveform request per take, all five machines, tape speed, solo and copy history. Each [machine](../ui/loss/machines.json) gives a listening cue during Recopy. [Offline startup](../tests/browser/pwa-startup.mjs) covers the extra looper code.
 
 - [ ] Test Acid with one thumb on a real phone, from a blank loop through saving and reopening. Keep the full editor available separately. Try [the inline song](IPHONE.md#make-a-loop-in-acid) with two saved loops. Record a filter sweep, copy a section and try a Mangle and a transition. Check whether players can hear and explain which edits affect one section and which affect the whole song. Leave desktop feature parity out of the phone workflow.
 

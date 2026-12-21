@@ -42,7 +42,7 @@ window.studioReady=(async()=>{
   let banks;
   async function install(song,label) {
     const sounds=song.tracks.flatMap(t=>t.mode===3?t.kit:[t.patch]);
-    if (sounds.some(p=>p?.ops?.some(o=>['SAMPLE','TABLE','GRAIN','VECTOR'].includes(o.type))))
+    if (sounds.some(window.S88.needsBanks))
       await (banks??=window.S88Web.loadStudioBanks());
     A.setSong(song,'LOSS');
     waves.length=0;

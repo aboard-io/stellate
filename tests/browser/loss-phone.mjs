@@ -1,7 +1,7 @@
 // Use a silent draft to check the engine clocks, capture and audio disk round trip.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
-const url=new URL('?studio=acid',process.argv[2]||'http://localhost:8088/');
+import {chromium, machine} from './site.mjs';
+const url=new URL(machine('?studio=acid'));
 const browser=await chromium.launch();
 try {
   const ctx=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true});

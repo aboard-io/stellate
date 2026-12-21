@@ -14,7 +14,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <regex>
 
 namespace s88m {
 
@@ -373,25 +372,23 @@ void CpuA::settle(int rounds) {
 
 bool CpuA::boot() {
     if (!load(jsDir + "/host.js", "host.js")) return false;
-    // the scripts in ui/index.html's order: model.js, (the backend: host.js), bridge.js, then its OS list (the packages
-    // of ui/os/packages.json in order; stellate.js, the composer, among them and optional, as OPTIONAL there says)
-    std::vector<uint8_t> html;
-    Fdc88::readFile(uiDir + "/index.html", html);
-    const std::string h(html.begin(), html.end());
-    std::smatch m;
-    std::vector<std::string> os;
-    if (std::regex_search(h, m, std::regex("const OS = \\[([\\s\\S]*?)\\];"))) {
-        const std::string list = m[1];
-        const std::regex item("'([^']+)'");
-        for (auto it = std::sregex_iterator(list.begin(), list.end(), item); it != std::sregex_iterator(); ++it) os.push_back((*it)[1]);
-    }
-    if (os.empty()) { report(2, "no OS list in ui/index.html"); return false; }
+    // the scripts ui/machine.html loads: model.js, (the backend: host.js), bridge.js, then the packages of
+    // ui/os/packages.json in order ("bootstrap", the engine's own, is those first ones; "optional" may be missing)
+    std::vector<uint8_t> text;
+    Fdc88::readFile(uiDir + "/os/packages.json", text);
+    const s88::Json manifest = s88::Json::parse(std::string(text.begin(), text.end()));
+    const s88::Json& packages = manifest["packages"];
+    if (packages.size() == 0) { report(2, "no packages in ui/os/packages.json"); return false; }
     bool ok = load(uiDir + "/model.js", "model.js") && load(uiDir + "/bridge.js", "bridge.js");
-    for (const auto& f : os) {
-        if (f == "stellate.js") { load(uiDir + "/" + f, f); continue; } // (optional, as in index.html)
-        ok = load(uiDir + "/" + f, f) && ok;
-        if (f == "os/toolkit/gfx.js") // DMAOS's palette into the VDP-88's palette registers
-            eval("__s88.palette(S88G.PALETTE.map(h => parseInt(h[1] + h[3] + h[5], 16)))");
+    for (const s88::Json& p : packages.items()) {
+        if (p["bootstrap"].num() != 0) continue;
+        const std::string dir = p["dir"].str() == ".." ? "" : "os/" + p["dir"].str() + "/";
+        for (const s88::Json& file : p["files"].items()) {
+            const std::string f = dir + file.str();
+            ok = (load(uiDir + "/" + f, f) || p["optional"].num() != 0) && ok;
+            if (f == "os/toolkit/gfx.js") // DMAOS's palette into the VDP-88's palette registers
+                eval("__s88.palette(S88G.PALETTE.map(h => parseInt(h[1] + h[3] + h[5], 16)))");
+        }
     }
     return ok;
 }

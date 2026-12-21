@@ -1,10 +1,9 @@
 // DMAOS's packages (ui/os/packages.json; docs/STELLATE88.md 48; ui/os/README.md): the map kept true.
 //   node tools/os_packages.mjs --check   every rule below; exit 1 on any
-//   node tools/os_packages.mjs --write   index.html's load list (const OS) from the manifest, then --check
 //   node tools/os_packages.mjs --graph   the packages and what each uses, as text
 // The rules:
 //   1. every .js under ui/os is in exactly one package, and every file a package lists is there
-//   2. index.html loads them in the manifest's order (the native machine and the tests read the same list)
+//   2. "phone", what a phone studio loads, is a part of the list in the same order
 //   3. a package uses only itself and the packages it names in "uses", and those come before it
 //   4. a package's "exports" are the window.S88* globals it defines, all of them, and no other package defines them
 //   5. every package has a README.md that names each of its exports
@@ -13,32 +12,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadList, packages, phone } from './os_files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
-const ENV = new Set(['S88BootMode', 'S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']); // (index.html, the native machine's host.js, the tests)
-const man = JSON.parse(fs.readFileSync(path.join(OS, 'packages.json'), 'utf8'));
-const pkgs = man.packages, byName = new Map(pkgs.map(p => [p.name, p]));
+const ENV = new Set(['S88BootMode', 'S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']); // (machine.html, the native machine's host.js, the tests)
+const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');
 // comments and strings out (one pass, so a quote in a comment or a // in a string cannot fool it)
 const strip = src => src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, m => m[0] === '/' ? '' : m[0] + m[0]);
 const errors = [];
-
-// the load list, as index.html should have it: the packages that live in ui/os, in order
-// ("bootstrap": the engine, loaded by the page itself before the list, its backend chosen by where it runs)
-const loadList = () => pkgs.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => rel(fileOf(p, f))));
-// the files a loader may go without ("optional": a build without them still starts)
-const optional = () => pkgs.filter(p => p.optional).flatMap(p => p.files.map(f => rel(fileOf(p, f))));
-const HTML = path.join(UI, 'index.html');
-const OS_RE = /const OS = \[[\s\S]*?\];/;
-const writeHtml = () => {
-  const html = fs.readFileSync(HTML, 'utf8'), list = loadList();
-  const lines = []; let line = '  const OS = [';
-  for (const f of list) { const item = "'" + f + "', "; if (line.length + item.length > 150) { lines.push(line.trimEnd()); line = '    '; } line += item; }
-  lines.push(line.replace(/, $/, '') + '];');
-  fs.writeFileSync(HTML, html.replace(/^ *const OS = \[[\s\S]*?\];/m, lines.join('\n')).replace(/const OPTIONAL = new Set\(\[[^\]]*\]\)/, 'const OPTIONAL = new Set([' + optional().map(f => "'" + f + "'").join(', ') + '])'));
-};
 
 const check = () => {
   // 1. every file in one package
@@ -51,13 +35,9 @@ const check = () => {
   }
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
   for (const f of walk(OS)) if (!listed.has(f)) errors.push(rel(f) + ' is in no package (ui/os/packages.json)');
-  // 2. index.html's order
-  const m = OS_RE.exec(fs.readFileSync(HTML, 'utf8'));
-  const inHtml = m ? JSON.parse('[' + m[0].replace(/^const OS = \[/, '').replace(/\];$/, '').replace(/'/g, '"') + ']') : [];
-  if (JSON.stringify(inHtml) !== JSON.stringify(loadList())) errors.push('index.html loads ' + inHtml.length + ' files not in the manifest\'s order: node tools/os_packages.mjs --write');
-  const opt = /const OPTIONAL = new Set\(\[([^\]]*)\]\)/.exec(fs.readFileSync(HTML, 'utf8'));
-  const optHtml = opt ? opt[1].split(',').map(x => x.trim().replace(/'/g, '')).filter(Boolean) : [];
-  if (JSON.stringify(optHtml) !== JSON.stringify(optional())) errors.push('index.html\'s OPTIONAL is not the manifest\'s optional files: node tools/os_packages.mjs --write');
+  // 2. the phone studios' part of the list
+  let at = -1;
+  for (const f of phone) { const i = loadList.indexOf(f); if (i <= at) errors.push('phone: ' + f + (i < 0 ? ' is in no package' : ' is out of the packages\' order')); at = i; }
   // 3 and 4. what each defines and uses
   const definer = new Map();
   for (const p of pkgs) for (const f of p.files) {
@@ -96,7 +76,6 @@ const check = () => {
 
 const arg = process.argv[2] || '--check';
 if (arg === '--graph') { for (const p of pkgs) console.log(p.name.padEnd(9) + ' ' + ((p.dir === '..' ? 'ui/' : 'ui/os/' + p.dir + '/') + (p.optional ? ' (optional)' : '')).padEnd(16) + ' exports ' + (p.exports.join(' ') || '-') + '\n          uses ' + (p.uses.join(' ') || 'nothing')); process.exit(0); }
-if (arg === '--write') writeHtml();
 check();
 if (errors.length) { console.log('os packages: ' + errors.length + ' problem' + (errors.length > 1 ? 's' : '') + '\n  ' + errors.join('\n  ')); process.exit(1); }
 console.log('os packages: ' + pkgs.length + ' packages, ' + pkgs.reduce((n, p) => n + p.files.length, 0) + ' files, every rule kept');

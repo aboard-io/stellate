@@ -26,13 +26,13 @@ receives a copy so transferring its buffer leaves the original readable for
 the display and audio recovery.
 
 Build with `node tools/build_pwa.mjs build/pages`, then serve that directory
-on localhost. Run `node tests/pwa-startup.mjs http://localhost:8107/` with
+on localhost. Run `node tests/browser/pwa-startup.mjs http://localhost:8107/` with
 the server's port. A fresh studio installation caches Acid and Pulse. The
 first handoff to the full editor needs a connection. The test checks both
 studios offline, then the shared wavetable download and both editor displays
 offline after handoff.
 
-Run `node tests/pwa-update.mjs build/pages` to serve two releases locally.
+Run `node tests/browser/pwa-update.mjs build/pages` to serve two releases locally.
 The page and worker share a build identifier. The studio compares its
 stamp with the active worker after a change of controller or a return from
 the background. An untouched launch can reload on activation within 45 seconds.
@@ -42,7 +42,7 @@ of the selected section.
 
 Early Acid builds registered bare `sw.js` and served the same cached shell for every navigation. They cannot react to a change of controller. On an explicit `acid.html?studio=acid` visit (or the older `?refresh=acid` link), the replacement worker installs the studio files and reopens only that recovery window. Navigation must start without awaiting its response inside activation, since the fetch waits for activation to finish. The current shell consumes the request immediately. The full editor registers separately with `?editor=1` so its offline installation still runs after recovery.
 
-Run `node tests/pwa-recovery.mjs build/pages` for the stale shell case. Pass an archived Acid release directory as a second argument to check an actual saved tempo across migration and offline reload. Set `WEBKIT=1` to repeat in WebKit.
+Run `node tests/browser/pwa-recovery.mjs build/pages` for the stale shell case. Pass an archived Acid release directory as a second argument to check an actual saved tempo across migration and offline reload. Set `WEBKIT=1` to repeat in WebKit.
 
 ## Reuse across hosts
 
@@ -168,7 +168,7 @@ Design previews draft control declarations from the parsed source without execut
 
 The browser uses WebCodecs. A Node host can import `encoder` from [ffmpeg-encoder.mjs](../tools/ffmpeg-encoder.mjs) and register it with `S88Host.use({encoder})`. This is an optional adapter for 48 kHz stereo at 25 or 30 fps. It encodes picture and sound independently, then combines the compressed streams without encoding again. Allow temporary disk space for both tracks and the final file. Call `close()` on cancellation. The browser and native app do not launch FFmpeg.
 
-Run `node tests/movie-export.mjs` with Playwright Chromium, FFmpeg and ffprobe. The test passes the same moving card to both encoders, decodes the result and checks a flash against an audio impulse. On this machine, one second at 960 × 600 produced these VP9 and Opus WebM files.
+Run `node tests/browser/movie-export.mjs` with Playwright Chromium, FFmpeg and ffprobe. The test passes the same moving card to both encoders, decodes the result and checks a flash against an audio impulse. On this machine, one second at 960 × 600 produced these VP9 and Opus WebM files.
 
 | Frames per second | Chromium bytes | FFmpeg bytes |
 | --- | ---: | ---: |
@@ -183,7 +183,7 @@ The adapter calls local executables. Stellate bundles no FFmpeg binaries. The te
 
 [Spinning Solid](../ui/spl/pictures/solid.spl) owns the light, tilt and turn controls. The [Three.js trial](../tools/three-solid.mjs) takes the same scene, meshes and poses as the chip. It draws the lettering with flat shading, the teapot with smooth Lambert lighting and the cage with line segments. A render target carries brightness and object identity back to the scene's 16-step colour ramps. This adapter handles this kit's static camera and lights. It omits animated cameras, chart expansion and note cues.
 
-Run `node tests/three-solid.mjs` with Playwright Chromium installed and the local `ui/` server on port 8088. The test checks both Script previews, changes SPL controls and saves comparisons in `build/review/three/`. Across 64 poses, at least 93.7% of the combined foreground area occupied matching palette rows. On matching teapot pixels, the largest per-frame mean brightness difference was 1.64 steps out of 15. The two renderers differ in edge coverage and light interpolation.
+Run `node tests/browser/three-solid.mjs` with Playwright Chromium installed and the local `ui/` server on port 8088. The test checks both Script previews, changes SPL controls and saves comparisons in `build/review/three/`. Across 64 poses, at least 93.7% of the combined foreground area occupied matching palette rows. On matching teapot pixels, the largest per-frame mean brightness difference was 1.64 steps out of 15. The two renderers differ in edge coverage and light interpolation.
 
 | Script display | Chip median / 95th percentile | Three.js median / 95th percentile |
 | --- | ---: | ---: |

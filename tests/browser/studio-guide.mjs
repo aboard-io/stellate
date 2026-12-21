@@ -1,6 +1,6 @@
 // Use the regular drum commands and let the worklet report both sections.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
+import {chromium, machine} from './site.mjs';
 const browser=await chromium.launch();
 try {
   for (const slug of ['acid','pulse']) {
@@ -19,7 +19,7 @@ try {
     const info=()=>p.locator('#'+slug).getAttribute('aria-description');
     const state=()=>p.evaluate(()=>JSON.stringify(S88.song));
     const hits=()=>p.evaluate(()=>S88.song.sections.map((_,i)=>S88.song.tracks[0].patterns[S88Edits.sceneOf(S88.song,i).pats[0]].notes.length));
-    await p.goto(new URL('?studio='+slug,process.argv[2]||'http://localhost:8088/').href);
+    await p.goto(machine('?studio='+slug));
     if (slug==='pulse') await tap('loop');
     await tap('song');
     const before=await state();

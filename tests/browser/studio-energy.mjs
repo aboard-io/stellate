@@ -1,13 +1,13 @@
 // Verify the freehand handoff and real preview transport with a silent fixture.
 import assert from 'node:assert/strict';
-import {chromium} from 'playwright';
-const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||undefined});
+import {chromium, studio} from './site.mjs';
+const browser=await chromium.launch();
 try {
   const page=await browser.newPage();
   page.setDefaultTimeout(10000);
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(process.argv[2]||'http://localhost:8088/');
+  await page.goto(studio());
   await page.locator('.energy-open').click();
   const d=page.locator('.energy-editor');
   await d.locator('[aria-label="Composer genre"]').selectOption('HOUSE');
