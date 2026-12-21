@@ -15,8 +15,8 @@ verse(cycle("ONE"))
 chorus(cycle("CLIMB"))
 bridge(cycle("BRIDGE"))
 
-drums(drums_blues())
-themes(themes_swing())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "x..xx.xxx...x..x", R: "...x............"})
+themes(["13....1....6....", "3..5........3...", "56........56...."])
 
 drummer("DRUM:DRUM KIT", "STD", -6, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)

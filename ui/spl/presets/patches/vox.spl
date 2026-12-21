@@ -122,9 +122,9 @@ push(presets, patch({
 push(presets, patch({
   name: "ROBOT CHOIR", cat: "VOX",
   patch: {
-    cut: 90, width: 70, bits: 10,
-    ops: [{type: "VOICE", engine: 3, vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, harmony: 3, voiceType: 4, cons: 80, breath: 10}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "SPEECH VIB", amt: 40}],
+    filter: 0, width: 70, bits: 10, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 0, vel: 40, env: {a: 10, s: 90, r: 200}, choir: 3, harmony: 3, voiceType: 4, style: 8, diction: 85, cons: 88, breath: 0}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 24}],
   },
   lyric: "we are the machine we are the sound",
 }))
@@ -132,8 +132,8 @@ push(presets, patch({
 push(presets, patch({
   name: "WHISPER", cat: "VOX",
   patch: {
-    cut: 104, width: 70,
-    ops: [{type: "VOICE", engine: 3, vel: 40, env: {a: 40, d: 500, r: 400}, choir: 2, voiceType: 5, cons: 80, breath: 90}],
+    filter: 0, width: 70, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 25, d: 500, r: 300}, choir: 1, voiceType: 5, style: 9, diction: 82, cons: 88, breath: 90}],
     mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "OP A BREATH", amt: 40}],
   },
   lyric: "come home in the night",
@@ -332,4 +332,44 @@ push(presets, patch({
     mod: [{src: 2, dst: "PITCH", amt: 0.5}, {src: 15, dst: "TABLE X", amt: 30}],
   },
   note: "three FOF singers a few cents apart, each its own grains",
+}))
+
+push(presets, patch({
+  name: "SPEECH NARRATOR", cat: "VOX",
+  patch: {
+    filter: 0, width: 30, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 10, d: 400, s: 95, r: 120}, voiceType: 0, style: 9, diction: 82, cons: 85, breath: 0}],
+  },
+  lyric: "the quick brown fox jumps over the lazy dog",
+  note: "spoken bass narrator using modeled cascade formant speech",
+}))
+
+push(presets, patch({
+  name: "SPEECH ALTO", cat: "VOX",
+  patch: {
+    filter: 0, width: 30, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 10, d: 400, s: 95, r: 120}, voiceType: 2, style: 9, diction: 82, cons: 85, breath: 0}],
+  },
+  lyric: "please bring me a cup of hot tea",
+  note: "spoken alto voice with crisp formant transitions",
+}))
+
+push(presets, patch({
+  name: "SPEECH SYNTH 88", cat: "VOX",
+  patch: {
+    filter: 0, width: 20, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 0, vel: 40, env: {a: 8, d: 400, s: 95, r: 100}, voiceType: 1, style: 9, diction: 85, cons: 90, breath: 0}],
+  },
+  lyric: "welcome to the stellate eighty eight synthesizer",
+  note: "classic cascade/parallel formant speech synthesizer",
+}))
+
+push(presets, patch({
+  name: "SPEECH ROBOT", cat: "VOX",
+  patch: {
+    filter: 0, width: 20, speech: {vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 0, vel: 40, env: {a: 5, d: 400, s: 95, r: 80}, voiceType: 4, style: 8, diction: 88, cons: 90, breath: 0}],
+  },
+  lyric: "we are the robots we are the sound",
+  note: "classic monotone formant speech synthesizer",
 }))

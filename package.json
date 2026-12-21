@@ -6,11 +6,23 @@
   "scripts": {
     "spl:index": "node tools/spl_intervals.mjs && node tools/spl_theory.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs && node tools/spl_strings.mjs && node tools/spl_schema.mjs",
     "spl:check": "node tools/spl_intervals.mjs --check && node tools/spl_theory.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check && node tools/spl_strings.mjs --check && node tools/spl_schema.mjs --check",
-    "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check && node tools/hig.mjs"
+    "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check && node tools/hig.mjs",
+    "dev": "vite",
+    "test:daw": "vitest run",
+    "test:daw:layout": "vitest run tests/daw/layout-invariants.test.mjs",
+    "test:daw:interact": "vitest run tests/daw/note-editor.test.mjs tests/daw/interactions.test.mjs",
+    "test:daw:surfaces": "vitest run tests/daw/surfaces-viewports.test.mjs",
+    "test:daw:audio": "vitest run tests/daw/audio-engine.test.mjs",
+    "test:daw:watch": "vitest",
+    "audit:dsp": "node tools/dsp_registry_audit.mjs",
+    "quality:check": "node tools/code_quality_check.mjs"
   },
   "devDependencies": {
     "@tonaljs/interval": "5.2.1",
+    "playwright-core": "^1.66.1",
     "three": "0.187.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }

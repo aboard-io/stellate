@@ -28,5 +28,5 @@ colour(2, "OFF", 0, 0, 30, 25, 40, "TREM", 18, "8", -12)
 colour(3, "OFF", 0, 0, 20, 35, 45, "NONE", 0, "FREE", 10)
 rules(1, 0, 4, ["LOCK"])
 
-began(1985, "", "common")
+began(1985, "Chicago", "common")
 placed(0.6356, 0.6971, "map", ["HOUSE", "ACID HOUSE", "NU JAZZ", "MADCHESTER", "BALEARIC", "UK GARAGE"])

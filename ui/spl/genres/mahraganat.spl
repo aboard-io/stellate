@@ -28,4 +28,4 @@ colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
 rules(1, 0, 6, ["ROLLS", "SQUARE"])
 
 began(2021, "Cairo", "stellate")
-placed(0.6109, 0.6512, "parents", ["TRAP"])
+placed(0.6109, 0.6512, "parents", ["TRAP", "AL JEEL", "SHAABI", "CRUNK", "WHISPER RAP", "CONSCIOUS"])

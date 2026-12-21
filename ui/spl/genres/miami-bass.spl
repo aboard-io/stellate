@@ -16,7 +16,7 @@ chorus(cycle("STORM"))
 bridge(cycle("DARK"))
 
 drums({K: "x..x..x..x..x...", S: backbeat(), C: backbeat(), H: sixteenths()})
-themes(themes_big_beat())
+themes(["1165.111........", "...6..6.........", "...365.....68..."])
 
 drummer("DRUM:TIGHT KIT", "80", 5, 1)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 6, 0)
@@ -29,4 +29,4 @@ colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
 rules(1, 0, 6, ["LOCK", "ACID"])
 
 began(1986, "Miami", "stellate")
-placed(0.8374, 0.6937, "map", ["BIG BEAT", "ELECTRO", "FUNK CARIOCA"])
+placed(0.8374, 0.6937, "map", ["BIG BEAT", "ELECTRO", "FUNK CARIOCA", "BLEEP TECHNO", "FOOTWORK", "AMENBREAK"])

@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>STELLATE 88</title>
-<!-- the installable web app (docs/IPHONE.md); studio/offline.js asks for the offline copy -->
+<!-- the installable web app (docs/IPHONE.md); studio-offline.js asks for the offline copy -->
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#222233">
+<meta name="theme-color" content="#111111">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -17,12 +17,9 @@
 <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="studio/css/simple.css">
-<link rel="stylesheet" href="studio/css/pixel.css">
-<link rel="stylesheet" href="studio/css/studio-ds.css">
-<link rel="stylesheet" href="studio/css/neural9-editor.css">
-<link rel="stylesheet" href="studio/css/studio-day.css">
-<link rel="stylesheet" href="studio/css/console.css">
+<link rel="stylesheet" href="raw.css?v=101">
+<link rel="stylesheet" href="hw-controls.css?v=2">
+<link rel="stylesheet" href="eurorack.css?v=3">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -30,60 +27,76 @@
 {
   // The phone studios (?studio=acid) had this address before the Studio did: links to them still work.
   if (/[?&](studio=|refresh=acid)/.test(location.search)) location.replace('machine.html' + location.search);
-  // A deployed page asks for the files of its own build (tools/build_pwa.mjs), past a copy the browser keeps.
-  const build = document.documentElement.dataset.build, tag = build === 'dev' ? '' : '?v=' + build;
-  // The files download together and run in this order.
   const load = src => new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = src + tag;
-    if (src === 'studio/main.js') s.type = 'module';
+    s.src = src;
     s.async = false;
     s.onload = res;
     s.onerror = () => rej(new Error(src));
     document.body.appendChild(s);
   });
-  const FILES = [
-    'model.js',
+  const CORE = [
+    'model.js?v=46',
     'midi-io.js',
-    'web-backend.js',
-    'bridge.js',
+    'web-backend.js?v=61',
+    'bridge.js?v=49',
     'os/host/host.js',
     'os/music/theory.js',
-    'os/music/abc.js',
-    'vendor/abc2svg-1.js',
+    'os/music/abc.js?v=7',
+    'os/music/phrase.js?v=1',
+    'os/music/counterpoint.js',
+    'os/music/harmony.js',
+    'os/music/bassline.js',
+    'os/music/drums.js',
+    'vendor/abc2svg-1.js?v=1',
     'os/doc/ops.js',
     'os/doc/names.js',
     'os/doc/fold.js',
-    'os/doc/schema.js',
+    'os/doc/schema.js?v=47',
     'os/doc/edits.js',
     'os/doc/store.js',
-    'os/core/spl.js',
+    'os/core/spl.js?v=3',
     'os/video/vse.js',
     'stellate.js',
-    'studio/lib/spl-bridge.js',
-    'studio/lib/video-gpu.js',
-    'os/app/solid-lib.js',
-    'studio/lib/video-engine.js',
-    'studio/lib/n9-pack.js',
-    'studio/lib/s88-floppy.js',
+    'spl-bridge.js?v=66',
+    'video-gpu.js?v=46',
+    'os/app/solid-lib.js?v=1',
+    'video-engine.js?v=48',
+    'n9-pack.js?v=50',
+    's88-floppy.js?v=49',
     'os/core/defs.js',
-    'studio/lib/studio-components.js',
-    'studio/lib/studio-control.js',
-    'studio/lib/articulation-lanes.js',
-    'studio/lib/infoslider.js',
-    'studio/lib/console.js',
-    'studio/lib/wavecube.js',
-    'studio/lib/model-tuning.js',
-    'studio/lib/model-kit.js',
-    'studio/lib/material.js',
-    'studio/lib/material-fit.js',
-    'studio/lib/neural9-editor.js',
-    'studio/main.js',
+    'studio-components.js?v=2',
+    'studio-control.js',
+    'drag-lock.js?v=1',
+    'infoslider.js?v=7',
+    'model-tuning.js',
+    'model-kit.js?v=4',
+    'material.js?v=2',
+    'material-fit.js?v=2',
+    'repl-engine.js?v=9',
+    'wb-ide.js?v=3',
+    'learn-engine.js?v=3',
+    'studio-runner.js?v=3',
+    'studio-labs.js?v=3',
+    'sys-previews.js?v=2',
+    'sys-modules.js?v=5',
+    'hw-controls.js?v=2',
+    'eurorack-dsp.js?v=2',
+    'eurorack-studio.js?v=4',
+    'motif-builder.js?v=2',
+    'genre-qualities.js?v=1',
+    'chord-editor.js?v=4',
+    'scope-engine.js?v=1',
+    'spl-ui.js?v=188',
+    'studio-offline.js',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };
   window.S88Solid = window.S88Solid || {};
-  const inPlugin = !!window.__JUCE__; // (the plugin's host brings its own audio and MIDI)
-  Promise.all(FILES.filter(f => !inPlugin || f !== 'midi-io.js' && f !== 'web-backend.js').map(load)).catch(e => {
+  (async () => {
+    const inPlugin = !!window.__JUCE__;
+    const toLoad = CORE.filter(file => !(inPlugin && (file === 'midi-io.js' || file.startsWith('web-backend.js'))));
+    await Promise.all(toLoad.map(load));
+  })().catch(e => {
     console.error(e);
     const app = document.getElementById('app');
     if (app) app.innerHTML = '<div class="loading">Could not load: ' + String(e && e.message || e).replace(/[<>&]/g, '') + '</div>';

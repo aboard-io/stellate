@@ -16,7 +16,7 @@ chorus("I I IV V I I V I")
 bridge(cycle("PUNK"))
 
 drums({})
-themes(themes_bluegrass())
+themes(["31357..2.....72.", "......3...5...3.", "1...1.5..3.113.8"])
 
 drummer("DRUM:PERC KIT", "PERC", -12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 15, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 14)
 rules(0, 0, 2, ["HUMAN", "SQUARE", "NOKIT", "LEADGTR"])
 
 began(1934, "Paris", "stellate")
-placed(0.2833, 0.7324, "parents", ["BLUEGRASS"])
+placed(0.2833, 0.7324, "parents", ["BLUEGRASS", "MODAL JAZZ", "LATIN JAZZ", "JAZZ", "JAZZ WALTZ", "NORDIC JAZZ"])

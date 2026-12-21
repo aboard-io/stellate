@@ -16,7 +16,7 @@ chorus("I I VI VII")
 bridge(cycle("ONE"))
 
 drums({K: "x.....x.x.....x.", C: backbeat(), H: "xxxxxxxxxxxxxx.x", O: "..............x.", R: "..x.......x....x"})
-themes(themes_big_beat())
+themes(["1.56..4..84..65.", "...5.......1....", "1.31.5-..64...56"])
 
 drummer("DRUM:TIGHT KIT", "80", 6, 0)
 bass("PATCH:SYNTH BASS", "SYNTH BASS", 0, 7, 0)
@@ -29,4 +29,4 @@ colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
 rules(1, 0, 6, ["LOCK", "ACID"])
 
 began(1982, "New York", "stellate")
-placed(0.9655, 0.728, "map", ["BIG BEAT", "FUNK CARIOCA", "MIAMI BASS"])
+placed(0.9655, 0.728, "map", ["BIG BEAT", "FUNK CARIOCA", "MIAMI BASS", "BLEEP TECHNO", "FOOTWORK", "AMENBREAK"])

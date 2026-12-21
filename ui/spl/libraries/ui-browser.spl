@@ -1,0 +1,194 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_repl(st, ctx)
+  let log_nodes = []
+  if type(ctx.repl_log) == "list"
+    for entry in ctx.repl_log
+      push(log_nodes, p_txt("div", "wb-repl-line " + (entry.cls ?? ""), entry.txt ?? ""))
+    end
+  end
+  let q_btns = []
+  for q in ["help", "ls", "show", "= c4 e g b", "hear", "up 2", "clear"]
+    push(q_btns, p_btn("", q, false, "", "Run " + q, {do: "wb_repl_quick", cmd: q}))
+  end
+  return p_el("div", "raw-repl", [
+    p_el("div", "wb-quick-strip", q_btns),
+    p_el_a("div", "wb-repl-log", {id: "wb-repl-log"}, log_nodes),
+    p_el_a("div", "wb-repl-assist", {id: "wb-repl-assist"}, []),
+    p_el("div", "raw-cluster raw-repl-row", [
+      p_txt("span", "raw-badge", ctx.repl_prompt ?? "S88 >"),
+      p_field("wb-repl-inp", st.wb_repl_inp ?? "", "= c4 e g c5  |  bpm 128  |  Tab completes", {do: "wb_repl_input"}, {do: "wb_repl_keydown"}, false, "wb-repl-inp"),
+      p_btn("repl", "RUN", true, "green", "Execute command", {do: "wb_repl_run"})
+    ])
+  ])
+end
+
+
+def _wb_outline_badge(kind)
+  let k = lower(str(kind ?? ""))
+  if k == "use"
+    return "USE"
+  elif k == "let"
+    return "LET"
+  elif k == "effect"
+    return "DSP"
+  elif k == "preset"
+    return "PST"
+  elif k == "cmd"
+    return "CMD"
+  elif k == "section"
+    return "SEC"
+  elif k == "header"
+    return "HDR"
+  end
+  return "DEF"
+end
+
+
+def _wb_outline_col(kind)
+  let k = lower(str(kind ?? ""))
+  if k == "use"
+    return "#1D5BFF"
+  elif k == "let"
+    return "#FFB800"
+  elif k == "effect"
+    return "#0099CC"
+  elif k == "cmd"
+    return "#00A859"
+  elif k == "preset"
+    return "#7B2CBF"
+  end
+  return "#111111"
+end
+
+
+def render_raw_browser(st, ctx)
+  let pane = st.wb_pane ?? 1
+  let pkgs = []
+  if type(ctx.wb_packages) == "list"
+    for pk in ctx.wb_packages
+      push(pkgs, {t: "button", c: (st.wb_cat == pk.id) ? "wb-st-row active" : "wb-st-row", a: {type: "button"}, on: {click: {do: "wb_set_cat", cat: pk.id}}, ch: [p_txt("span", "wb-row-lbl", pk.label), p_txt("span", "wb-row-cnt", str(pk.count ?? 0))]})
+    end
+  end
+  let mods = []
+  if type(ctx.wb_items) == "list"
+    for it in ctx.wb_items
+      let mod_lbl = (it.modified == true ? "* " : "") + str(it.name ?? it.id)
+      push(mods, {t: "button", c: (st.wb_sel_id == it.id) ? "wb-st-row active" : "wb-st-row", a: {type: "button", title: str(it.sub ?? it.path ?? "") + " · Double-click to open/run", "data-wb-run-id": str(it.id), "data-wb-run-cat": str(it.kind ?? st.wb_cat ?? "ui"), "data-wb-run-path": str(it.path ?? ""), "data-wb-run-name": str(it.name ?? it.id)}, on: {click: {do: "wb_select_item", id: it.id, name: it.name, path: it.path, kind: it.kind}}, ch: [p_txt("span", "wb-row-lbl", mod_lbl)]})
+    end
+  end
+  let max_l = max(1, ctx.wb_max_lines ?? 1)
+  let outline = [{t: "button", c: (st.wb_method == "") ? "wb-st-row active" : "wb-st-row", a: {type: "button"}, on: {click: {do: "wb_select_method", id: ""}}, ch: [p_txt("span", "sys-row-badge", "ALL"), p_txt("span", "wb-row-lbl", "Full file"), p_txt("span", "wb-row-cnt", str(ctx.wb_full_lines ?? 0) + "L")]}]
+  if type(ctx.wb_methods) == "list"
+    for m in ctx.wb_methods
+      let lc = max(1, m.lineCount ?? 1)
+      let pct = clamp(round(lc * 100 / max_l), 8, 100)
+      let pcol = _wb_outline_col(m.kind)
+      let bd = _wb_outline_badge(m.kind)
+      let row_attrs = {type: "button", title: str(m.sig ?? m.name)}
+      if m.useLib != none and str(m.useLib) != ""
+        row_attrs["data-wb-use"] = str(m.useLib)
+      end
+      push(outline, {t: "button", c: (st.wb_method == m.id) ? "wb-st-row active" : "wb-st-row", a: row_attrs, on: {click: {do: "wb_select_method", id: m.id}}, ch: [
+        p_txt("span", "sys-row-badge", bd),
+        p_txt("span", "wb-row-lbl", m.name),
+        p_el("span", "wb-len-bar", [p_el_s("span", "wb-len-fill", {width: str(pct) + "%", background: pcol}, [])]),
+        p_txt("span", "wb-row-cnt", str(lc) + "L")
+      ]})
+    end
+  end
+
+  let body_kids = [
+    p_el("div", "wb-st-head", [
+      p_el("div", "raw-cluster", [
+        p_txt("span", "raw-badge", "SPL / " + upper(str(st.wb_cat ?? "ui")) + (st.wb_sel_name != "" ? (" / " + st.wb_sel_name) : "")),
+        p_el_a("span", "wb-st-dirty", {id: "wb-dirty-badge"}, [])
+      ]),
+      p_field("wb-search-inp", st.wb_query ?? "", "Filter modules & outline (dbl-click to run)...", {do: "wb_search"}, {do: "wb_search_keydown"}, false, "raw-search-inp wb-search-inp")
+    ]),
+    p_grid("wb-st-panes is-spl", [
+      p_el_a("div", pane == 0 ? "wb-st-pane focused" : "wb-st-pane", {"data-pane": "0"}, [p_el("div", "wb-st-pane-hdr", [p_el("span", "raw-title-wrap", [p_icon("browser", 13), p_txt("span", "", "1 DOMAINS")]), p_txt("span", "", str(len(pkgs)))]), p_el("div", "wb-st-list", pkgs)]),
+      p_el_a("div", pane == 1 ? "wb-st-pane focused" : "wb-st-pane", {"data-pane": "1"}, [p_el("div", "wb-st-pane-hdr", [p_el("span", "raw-title-wrap", [p_icon("cube", 13), p_txt("span", "", "2 MODULES")]), p_txt("span", "", str(len(mods)))]), p_el("div", "wb-st-list", mods)]),
+      p_el_a("div", pane == 3 ? "wb-st-pane focused" : "wb-st-pane", {"data-pane": "3"}, [p_el("div", "wb-st-pane-hdr", [p_el("span", "raw-title-wrap", [p_icon("ops", 13), p_txt("span", "", "3 OUTLINE")]), p_txt("span", "", str(max(0, len(outline) - 1)))]), p_el("div", "wb-st-list", outline)])
+    ], none),
+    p_el("div", "wb-st-toolbar", [
+      p_el("div", "wb-st-tb-left", [
+        p_btn("play", "RUN / OPEN", true, "green", "Run studio, load song, install FX, or reload library (double-click module)", {do: "wb_run_current"}),
+        p_btn("energy", "EVAL", false, "cyan", "Evaluate selection or line (Cmd/Ctrl+Enter)", {do: "wb_do_it"}),
+        p_btn("filter", "DEF ONLY", st.wb_view_mode == "method", "blue", "Selected definition slice", {do: "wb_set_view_mode", mode: "method"}),
+        p_btn("score", "FULL FILE", st.wb_view_mode == "full", "blue", "Full module source", {do: "wb_set_view_mode", mode: "full"})
+      ]),
+      p_el("div", "wb-st-tb-right", [
+        p_btn("floppy", "APPLY LIVE", true, "blue", "Parse & live-reload (Cmd/Ctrl+S)", {do: "wb_accept"}),
+        p_btn("undo", "REVERT", false, "", "Revert edits", {do: "wb_revert"}),
+        p_btn("ops", "CALLERS", false, "", "Find callers across libraries (Cmd/Ctrl+Shift+N)", {do: "wb_xref", kind: "senders"}),
+        p_btn("sections", "DEFS", false, "", "Find definitions across libraries (Cmd/Ctrl+Shift+M)", {do: "wb_xref", kind: "implementors"}),
+        p_btn("browser", "COPY", false, "", "Copy code to clipboard", {do: "wb_copy_code"}),
+        p_btn("repl", "CONSOLE", st.wb_console_open != false, "green", "Toggle integrated SPL Console / REPL", {do: "wb_toggle_console"}),
+        p_btn("style", "HELP", st.wb_help_open != false, "amber", "Toggle SPL Inspector & Reference", {do: "wb_toggle_help"})
+      ])
+    ]),
+    p_el_a("div", "wb-parse-bar", {id: "wb-parse-bar"}, [])
+  ]
+
+  if ctx.wb_msg != none and ctx.wb_msg != ""
+    push(body_kids, p_txt("div", "wb-msg-bar ok", str(ctx.wb_msg)))
+  end
+  if ctx.wb_err != none and ctx.wb_err != ""
+    push(body_kids, p_txt("div", "wb-msg-bar err", str(ctx.wb_err)))
+  end
+  if ctx.wb_eval_out != none and ctx.wb_eval_out != ""
+    push(body_kids, p_txt("div", "wb-msg-bar eval", "=> " + str(ctx.wb_eval_out)))
+  end
+
+  if type(ctx.wb_xref) == "map" and type(ctx.wb_xref.hits) == "list"
+    let xhits = []
+    for h in ctx.wb_xref.hits
+      push(xhits, {t: "button", c: "wb-xref-hit", a: {type: "button"}, on: {click: {do: "wb_xref_jump", cat: h.cat, lib: h.itemId ?? h.lib, name: h.name ?? h.lib, path: h.path ?? "", methodId: h.methodId, line: h.line}}, ch: [
+        p_txt("span", "wb-xref-loc", str(h.label ?? (str(h.lib) + ".spl:" + str(h.line)))),
+        p_txt("span", "wb-xref-fn", str(h.methodName)),
+        p_txt("span", "wb-xref-snip", str(h.snippet))
+      ]})
+    end
+    if len(xhits) == 0
+      push(xhits, p_txt("span", "wb-xref-empty", "No matches found."))
+    end
+    push(body_kids, p_el("div", "wb-xref-bar", [
+      p_el("div", "wb-xref-hdr", [
+        p_txt("span", "", upper(str(ctx.wb_xref.kind ?? "xref")) + " OF " + str(ctx.wb_xref.sym ?? "") + " (" + str(len(ctx.wb_xref.hits)) + ")"),
+        p_btn("close", "", false, "", "Close references", {do: "wb_xref_close"})
+      ]),
+      p_el("div", "wb-xref-list", xhits)
+    ]))
+  end
+
+  let editor_shell = p_el("div", "wb-code-shell", [
+    p_el_a("div", "wb-code-gutter", {id: "wb-code-gutter", "aria-hidden": "true"}, []),
+    p_el("div", "wb-code-stage", [
+      p_el_a("pre", "wb-code-hl", {id: "wb-code-hl", "aria-hidden": "true"}, []),
+      p_field("wb-code-area", ctx.wb_code ?? "", "Select a module to inspect or edit...", {do: "wb_code_input"}, {do: "wb_code_keydown"}, true, "wb-code-area"),
+      p_el_a("div", "wb-ac-pop", {id: "wb-ac-pop"}, [])
+    ])
+  ])
+
+  let show_help = st.wb_help_open != false
+  let split_kids = [editor_shell]
+  if show_help
+    push(split_kids, p_el("aside", "wb-inspector", [
+      p_el("div", "wb-inspector-hdr", [p_el("span", "raw-title-wrap", [p_icon("style", 13), p_txt("span", "", "INSPECTOR")])]),
+      p_el_a("div", "wb-inspector-body", {id: "wb-inspector-body"}, [])
+    ]))
+  end
+  push(body_kids, p_el("div", show_help ? "wb-ide-split with-help" : "wb-ide-split", split_kids))
+  if st.wb_console_open != false
+    push(body_kids, p_el("div", "wb-console-dock", [
+      p_el("div", "wb-st-pane-hdr", [p_el("span", "raw-title-wrap", [p_icon("repl", 13), p_txt("span", "", "CONSOLE")]), p_btn("close", "", false, "", "Hide console", {do: "wb_toggle_console"})]),
+      render_raw_repl(st, ctx)
+    ]))
+  end
+
+  return p_el("div", "wb-st-browser", body_kids)
+end
+
+# ---- 7. OVERLAYS (CPU, Floppy, Guide)

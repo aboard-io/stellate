@@ -16,7 +16,7 @@ chorus("I V V I")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x.x.......", S: backbeat(), H: sixteenths(), R: offbeats()})
-themes(themes_cumbia())
+themes(["..35...441113..4", "..5...3...3.....", "354.5-..4......."])
 
 drummer("DRUM:DRUM KIT", "STD", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
@@ -29,4 +29,4 @@ colour(3, "CHOR", 50, 70, 0, 15, 30, "TREM", 18, "8", 10)
 rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
 
 began(1975, "Valledupar", "stellate")
-placed(0.2571, 0.6974, "parents", ["CUMBIA"])
+placed(0.2571, 0.6974, "parents", ["CUMBIA", "CUBAN RUMBA", "SCHLAGER", "SONGWRITER", "CONGORUMBA", "SAMBA"])

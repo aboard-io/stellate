@@ -1,0 +1,275 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_buses_row(song_d, st, ctx)
+  let groups = type(song_d.groups) == "list" ? song_d.groups : []
+  let tracks_l = type(song_d.tracks) == "list" ? song_d.tracks : []
+  let gbanks = (type(ctx.global_lfo_banks) == "map") ? ctx.global_lfo_banks : {}
+  let ins_specs = (type(ctx.insert_specs) == "map") ? ctx.insert_specs : {}
+  let cards = []
+  if len(groups) == 0
+    push(cards, p_el("div", "raw-bus-empty", [
+      p_txt("span", "raw-grp-lbl", "NO SUBMIX BUSES YET"),
+      p_el("div", "raw-cluster", [
+        p_btn("plus", "STUDIO BUSES (DRUMS · BASS · MUSIC)", false, "amber", "Create DRUMS, BASS & MUSIC buses with FX and route tracks", {do: "sub_add_studio_buses"}),
+        p_btn("plus", "ADD BUS", false, "blue", "Add an empty submix bus", {do: "sub_add"})
+      ])
+    ]))
+  else
+    for gp in groups as gi
+      let col = raw_track_color(gi + 4)
+      let trk_cnt = 0
+      for tr in tracks_l
+        if tr != none and (tr.out ?? 0) == (gi + 1)
+          trk_cnt = trk_cnt + 1
+        end
+      end
+      let out_v = gp.out ?? 0
+      let out_lbl = "MST"
+      if out_v > 0 and (out_v - 1) < len(groups) and groups[out_v - 1] != none and groups[out_v - 1].name != ""
+        out_lbl = str(groups[out_v - 1].name)
+      elif out_v > 0
+        out_lbl = "SUB " + str(out_v)
+      end
+      let s_list = type(gp.sends) == "list" ? gp.sends : []
+      let sa = len(s_list) > 0 ? round(s_list[0] ?? 0) : 0
+      let sb = len(s_list) > 1 ? round(s_list[1] ?? 0) : 0
+      let sc = len(s_list) > 2 ? round(s_list[2] ?? 0) : 0
+      let b_name = (gp.name != none and gp.name != "") ? str(gp.name) : ("SUB " + str(gi + 1))
+
+      let mix_section = p_el("div", "raw-bus-mix", [
+        p_wave("raw-vu-horiz", [p_el_a("div", "group-vu-fill", {"data-vu-group": str(gi), style: "background:" + col}, [])], {title: "Bus meter"}),
+        p_el("div", "raw-pair", [
+          p_slider("LVL", 0, 100, 1, round(gp.level ?? 80), str(round(gp.level ?? 80)), {do: "sub_field", idx: gi, field: "level", quiet: true}, {col: col, def: 80, cls: "m-sub-" + str(gi) + "-level", mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " LVL"}}),
+          p_slider("PAN", -100, 100, 1, round(gp.pan ?? 0), _raw_pan_str(gp.pan ?? 0), {do: "sub_field", idx: gi, field: "pan", quiet: true}, {col: "#111111", fmt: "pan", def: 0, cls: "m-sub-" + str(gi) + "-pan", mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " PAN"}})
+        ]),
+        p_el("div", "raw-pair", [
+          p_slider(_raw_send_lbl(song_d, 0), 0, 100, 1, sa, str(sa), {do: "sub_send", idx: gi, sidx: 0, quiet: true}, {col: "#0099CC", def: 0, cls: "m-subsnd-" + str(gi) + "-0", mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " SEND 1"}}),
+          p_slider(_raw_send_lbl(song_d, 1), 0, 100, 1, sb, str(sb), {do: "sub_send", idx: gi, sidx: 1, quiet: true}, {col: "#FFB800", def: 0, cls: "m-subsnd-" + str(gi) + "-1", mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " SEND 2"}})
+        ]),
+        p_el("div", "raw-pair", [
+          p_slider(_raw_send_lbl(song_d, 2), 0, 100, 1, sc, str(sc), {do: "sub_send", idx: gi, sidx: 2, quiet: true}, {col: "#7B2CBF", def: 0, cls: "m-subsnd-" + str(gi) + "-2", mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " SEND 3"}}),
+          p_slider("FB", 0, 100, 1, round(gp.fbLoop ?? 0), str(round(gp.fbLoop ?? 0)), {do: "sub_fb_loop", idx: gi, quiet: true}, {col: "#E52521", def: 0, cls: "m-subfb-" + str(gi), mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " FB"}})
+        ])
+      ])
+
+      let ins_list = type(gp.inserts) == "list" ? gp.inserts : []
+      let fx_stack = []
+      let active_count = 0
+      for ins in ins_list as si
+        if ins != none and ins.type != none and str(ins.type) != "OFF" and str(ins.type) != ""
+          active_count = active_count + 1
+          let ins_lbl = str(ins.type)
+          let ins_on = (ins.on != 0 and ins.on != false)
+          let bmeta = p_fx_meta(ins_lbl)
+          let imix = round(ins.mix ?? 100)
+          let spec = has(ins_specs, ins_lbl) ? ins_specs[ins_lbl] : none
+          let pdefs = (spec != none and type(spec.params) == "list") ? spec.params : []
+          let ip = type(ins.p) == "list" ? ins.p : [50, 50, 50, 50]
+          let p_sliders = []
+          for pd in pdefs as pi
+            if pi < 4
+              let pv = round((pi < len(ip) ? ip[pi] : pd.def) ?? 50)
+              let p_lbl = str(pd.label ?? ("P" + str(pi + 1)))
+              let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""
+              push(p_sliders, p_slider(p_lbl, pd.min ?? 0, pd.max ?? 100, 1, pv, _raw_fx_param_val_lbl(pd, pv), {do: "sub_ins_param", idx: gi, slot: si, param: pi, quiet: true}, {col: bmeta.col, def: pd.def ?? 50, mode: p_mode, mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " FX" + str(si + 1) + " P" + str(pi + 1)}}))
+            end
+          end
+          let bus_led = {
+            t: "button",
+            c: "p-btn p-fx-led-btn",
+            a: {type: "button", title: ins_on ? "Bypass bus insert" : "Enable bus insert", "aria-label": ins_on ? "Bypass bus insert" : "Enable bus insert", "aria-pressed": ins_on ? "true" : "false"},
+            on: {click: {do: "sub_ins_toggle", idx: gi, slot: si}},
+            ch: [p_el("span", ins_on ? "p-fx-led on" : "p-fx-led", [])]
+          }
+          let rem_btn = p_btn("close", "", false, "red", "Remove bus insert FX", {do: "sub_ins_remove", idx: gi, slot: si})
+          let bus_pick = p_menu("fx", ins_lbl, "sub_fx_pick", {idx: gi, slot: si}, false, "", "Change bus DSP-88 insert effect")
+          let bus_deck = [p_slider("FX MIX", 0, 100, 1, imix, str(imix) + "%", {do: "sub_ins_mix", idx: gi, slot: si, quiet: true}, {col: bmeta.col, def: 100, mod: {track: -3, pad: 0, dst: "BUS " + str(gi + 1) + " FX" + str(si + 1) + " MIX"}})]
+          if len(p_sliders) > 0
+            push(bus_deck, p_grid("raw-fx-params", p_sliders, none))
+          end
+          let bus_vis = p_fx_vis("bus:" + str(gi) + ":" + str(si), ins_lbl, bmeta.fam, bmeta.kind, ins_lbl)
+          push(fx_stack, p_fx_unit("bus", ins_lbl, "FX " + str(si + 1), ins_on, [bus_led], [rem_btn], bus_pick, bus_vis, bus_deck, ins_on ? "" : "BYPASSED"))
+        end
+      end
+      if active_count < 3
+        push(fx_stack, p_menu("plus", active_count == 0 ? "ADD BUS FX" : "+ FX", "sub_fx_add", {idx: gi}, false, "cyan", "Add DSP-88 insert effect to bus (up to 3)"))
+      end
+
+      let card_ch = [
+        p_el("div", "raw-bus-top", [
+          p_el("div", "raw-cluster", [
+            p_txt("span", "raw-bus-name", b_name),
+            p_txt("span", "raw-bus-trk-badge", str(trk_cnt) + " TRK")
+          ]),
+          p_el("div", "raw-cluster", [
+            p_menu("", "-> " + out_lbl, "sub_out_pick", {idx: gi}, out_v > 0, "cyan", "Route bus output to Master or higher bus"),
+            p_btn("", "M", gp.mute == true, "red", "Mute bus", {do: "sub_toggle", idx: gi, field: "mute"}),
+            p_btn("", "S", gp.solo == true, "amber", "Solo bus", {do: "sub_toggle", idx: gi, field: "solo"}),
+            p_btn("close", "", false, "red", "Remove bus", {do: "sub_remove", idx: gi})
+          ])
+        ]),
+        mix_section,
+        p_el("div", "raw-bus-fx-stack", fx_stack)
+      ]
+      push(cards, p_el_s("div", "raw-bus-card", {"border-top": "5px solid " + col}, card_ch))
+    end
+  end
+  let head_btns = []
+  if len(groups) == 0
+    push(head_btns, p_btn("plus", "STUDIO", false, "amber", "Create DRUMS, BASS & MUSIC buses with FX", {do: "sub_add_studio_buses"}))
+  end
+  if len(groups) < 4
+    push(head_btns, p_btn("plus", "BUS", false, "blue", "Add submix bus (up to 4)", {do: "sub_add"}))
+  end
+  let b_cls = (st.zoom_row == "buses") ? "lane-row raw-sys-row raw-buses-row is-zoomed" : "lane-row raw-sys-row raw-buses-row"
+  return p_el("div", b_cls, [
+    _raw_head_wrap("raw-sys-head", [
+      p_el("div", "raw-sys-head-top", [
+        p_el("span", "raw-sys-title-wrap", [p_icon("bus", 14), p_txt("span", "raw-sys-title", "BUSES")]),
+        _raw_zoom_btn(st, "buses")
+      ]),
+      p_el("div", "raw-cluster", head_btns),
+      _raw_row_lfos(-3, gbanks, false)
+    ]),
+    p_el("div", "raw-inline-body raw-bus-body", cards)
+  ])
+end
+
+
+def render_raw_sends_row(song_d, st, ctx)
+  let fx_list = type(song_d.fx) == "list" ? song_d.fx : []
+  let fx_params = type(ctx.fx_params) == "map" ? ctx.fx_params : {}
+  let fx_pdefs = type(ctx.fx_param_defs) == "map" ? ctx.fx_param_defs : {}
+  let fx_sync = type(ctx.fx_sync) == "map" ? ctx.fx_sync : {}
+  let echo_sync = type(ctx.echo_sync) == "list" ? ctx.echo_sync : ["1/16", "1/8 T", "1/8", "1/8 DOT", "1/4 T", "1/4", "1/4 DOT", "1/2", "1 BAR"]
+  let rate_sync = type(ctx.rate_sync) == "list" ? ctx.rate_sync : ["4 BARS", "2 BARS", "1 BAR", "1/2", "1/4", "1/8", "1/16", "1/32"]
+  let fx_bank = (type(ctx.fx_lfo_bank) == "map") ? ctx.fx_lfo_bank : none
+  let cards = []
+  for fi in range(3)
+    let f = fi < len(fx_list) ? fx_list[fi] : {type: "OFF", ret: 70, feed: 0, sync: false, p: [50, 50, 50, 50]}
+    let ft = (f.type != none and f.type != "") ? str(f.type) : "OFF"
+    let f_on = (ft != "OFF")
+    let fmeta = p_fx_meta(ft)
+    let led_el = p_el("span", f_on ? "p-fx-led on" : "p-fx-led", [])
+    let hdr_r = f_on ? [p_btn("", f.sync == true ? "SYNC" : "FREE", f.sync == true, "amber", "Toggle BPM beat sync", {do: "mix_fx_toggle_sync", idx: fi})] : []
+    let pick_node = p_menu("fx", ft, "send_fx_pick", {idx: fi}, false, "", "Choose effect " + str(fi + 1))
+    let vis_node = f_on ? p_fx_vis("send:" + str(fi), ft, fmeta.fam, fmeta.kind, ft) : none
+    let deck_nodes = [
+      p_el("div", "raw-pair", [
+        p_slider("RET", 0, 100, 1, round(f.ret ?? 70), str(round(f.ret ?? 70)) + "%", {do: "mix_fx_field", idx: fi, field: "ret", quiet: true, unit: "%"}, {col: fmeta.col, def: 70, cls: "m-fx-" + str(fi) + "-ret", mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " RET"}}),
+        p_slider("FEED", 0, 100, 1, round(f.feed ?? 0), str(round(f.feed ?? 0)) + "%", {do: "mix_fx_field", idx: fi, field: "feed", quiet: true, unit: "%"}, {col: "#E52521", def: 0, cls: "m-fx-" + str(fi) + "-feed", mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " FEED"}})
+      ])
+    ]
+    if f_on
+      let sync_kind = has(fx_sync, ft) ? fx_sync[ft] : none
+      if sync_kind != none and f.sync == true
+        let div_list = (sync_kind == "ECHO") ? echo_sync : rate_sync
+        let dv = clamp(round(f.div ?? (sync_kind == "ECHO" ? 3 : 2)), 0, max(0, len(div_list) - 1))
+        push(deck_nodes, p_slider("DIV", 0, max(0, len(div_list) - 1), 1, dv, str(div_list[dv]), {do: "mix_fx_div", idx: fi, quiet: true}, {col: "#FFB800", def: 3}))
+      end
+      let p_vals = type(f.p) == "list" ? f.p : [50, 50, 50, 50]
+      let pdefs = has(fx_pdefs, ft) ? fx_pdefs[ft] : []
+      let pnames = has(fx_params, ft) ? fx_params[ft] : []
+      let p_sliders = []
+      for pi in range(4)
+        let pd = (pi < len(pdefs)) ? pdefs[pi] : none
+        let p_lbl = (pd != none and pd.label != "") ? str(pd.label) : ((pi < len(pnames) and pnames[pi] != "") ? str(pnames[pi]) : "")
+        if p_lbl != ""
+          let pv = round((pi < len(p_vals) ? p_vals[pi] : 50) ?? 50)
+          let pmin = pd != none ? (pd.min ?? 0) : 0
+          let pmax = pd != none ? (pd.max ?? 100) : 100
+          let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""
+          push(p_sliders, p_slider(p_lbl, pmin, pmax, 1, pv, _raw_fx_param_val_lbl(pd, pv), {do: "mix_fx_param", idx: fi, param: pi, quiet: true}, {col: fmeta.col, def: 50, mode: p_mode, mod: {track: -1, pad: 0, dst: "FX " + str(fi + 1) + " P" + str(pi + 1)}}))
+        end
+      end
+      if len(p_sliders) > 0
+        push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
+      end
+    end
+    let foot_txt = f_on ? ("DRAG GRAPH · DBL-CLICK RESET") : "EMPTY SLOT"
+    push(cards, p_fx_unit("send", ft, "", f_on, [led_el], hdr_r, pick_node, vis_node, deck_nodes, foot_txt))
+  end
+  let fx_cls = (st.zoom_row == "fx") ? "lane-row raw-sys-row raw-fx-row is-zoomed" : "lane-row raw-sys-row raw-fx-row"
+  return p_el("div", fx_cls, [
+    _raw_head_wrap("raw-sys-head", [
+      p_el("div", "raw-sys-head-top", [
+        p_el("span", "raw-sys-title-wrap", [p_icon("fx", 14), p_txt("span", "raw-sys-title", "FX")]),
+        p_el("div", "raw-cluster", [
+          p_txt("span", "raw-grp-lbl", "DSP-88"),
+          _raw_zoom_btn(st, "fx")
+        ])
+      ]),
+      _raw_row_lfos(-1, type(ctx.global_lfo_banks) == "map" ? ctx.global_lfo_banks : {}, false)
+    ]),
+    p_el("div", "raw-inline-body raw-sends-body", cards)
+  ])
+end
+
+
+def render_raw_repl_row(song_d, st, ctx)
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let tr_nm = upper(str(tr.name ?? ("TR " + str(ti + 1))))
+  let col = raw_track_color(ti)
+  let bpm_v = round(song_d.bpm ?? 120)
+  let sw_v = round(song_d.swing ?? 50)
+  let mvol = round(song_d.master ?? 85)
+  let lvl_v = round(tr.level ?? 80)
+  let pan_v = round(tr.pan ?? 0)
+  let adj = type(ctx.repl_adjust) == "map" ? ctx.repl_adjust : {kind: "track"}
+  let ak = str(adj.kind ?? "track")
+
+  let log_nodes = []
+  if type(ctx.repl_log) == "list"
+    let n_log = len(ctx.repl_log)
+    let lo = max(0, n_log - 18)
+    for idx in range(lo, n_log)
+      let entry = ctx.repl_log[idx]
+      let ek = str(entry.k ?? "out")
+      if ek == "in"
+        push(log_nodes, {
+          t: "button",
+          c: "wb-repl-line cmd",
+          a: {type: "button", title: "Click to recall command"},
+          on: {click: {do: "wb_repl_recall", cmd: str(entry.txt ?? "")}},
+          ch: [p_txt("span", "", "> " + str(entry.txt ?? ""))]
+        })
+      else
+        push(log_nodes, p_txt("div", ek == "err" ? "wb-repl-line err" : "wb-repl-line", str(entry.txt ?? "")))
+      end
+    end
+  end
+
+  return p_el("div", "lane-row raw-sys-row raw-repl-sys-row", [
+    p_el("div", "lane-head", [p_el_s("div", "lane-head-card raw-sys-head", {"border-left": "6px solid #1D5BFF"}, [
+      p_el("div", "raw-sys-head-top", [
+        p_el("div", "raw-cluster", [
+          p_el("span", "raw-sys-title-wrap", [p_icon("repl", 14), p_txt("span", "raw-sys-title", "REPL")]),
+          p_txt("span", "raw-repl-ctx-pill", tr_nm)
+        ]),
+        _raw_zoom_btn(st, "repl")
+      ]),
+      p_el("div", "raw-cluster", [
+        p_btn("undo", "", false, "", "Undo last command", {do: "undo"}),
+        p_btn("trash", "", false, "", "Clear REPL log", {do: "wb_repl_clear"}),
+        p_btn("browser", "", false, "", "Open SYS Console", {do: "sys_open_console"})
+      ])
+    ])]),
+    p_el("div", "raw-inline-body raw-repl-inline-body", [
+      p_el("div", "raw-repl-console", [
+        p_el("div", "raw-repl-input-wrap", [
+          p_el("div", "raw-repl-input-row", [
+            p_txt("span", "raw-badge raw-repl-prompt", ctx.repl_prompt ?? "S88 >"),
+            p_field("wb-repl-inp", st.wb_repl_inp ?? "", "bpm 128 | euclid 5 16 | track bass ; vol 80 | 1 + 2 * 3  (Tab)", {do: "wb_repl_input"}, {do: "wb_repl_keydown"}, false, "wb-repl-inp inline"),
+            p_btn("repl", "RUN", true, "green", "Run command (Enter)", {do: "wb_repl_run"})
+          ]),
+          p_el_a("div", "wb-repl-assist inline", {id: "wb-repl-assist"}, [])
+        ]),
+        p_el_a("div", "wb-repl-log inline", {id: "wb-repl-log"}, log_nodes)
+      ])
+    ])
+  ])
+end
+
+# ---- 5. PURE 7-PRIMITIVE NOTE & DRUM EDITOR WITH RESIZABLE SUBS

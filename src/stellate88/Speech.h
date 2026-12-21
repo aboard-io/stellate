@@ -42,6 +42,7 @@ float styleInhale(int style, int voiceType);
 struct ChoirFrame {
     float f[5] = { 500, 1500, 2500, 3300, 3850 }, bw[5] = { 70, 100, 150, 250, 200 };
     float av = 0, ah = 0, af = 0, ab = 0, nasal = 0;
+    float nzf = 450, nzb = 140; // place-specific nasal antiformant (Hz, bw)
     float fp1 = 5000, bp1 = 800, ap1 = 0, fp2 = 0, bp2 = 0, ap2 = 0;
     // the tube's: the vowel (Story's q1, q2), the consonant's constriction (where along the tract 0 glottis .. 1 lips,
     // its area in cm2, its weight 0..1), a second constriction (R's, L's), the lips' rounding, the velum's opening (cm2)
@@ -83,6 +84,7 @@ struct Singer {
     float jit = 1, shim = 1;
     uint32_t rng = 1;
     float asp = 0, burst = 0, burstK = 0, click = 0;
+    int burstPlace = 1; float burstHz = 2300.f; // 0 labial, 1 alveolar, 2 velar; contextual burst center Hz
     // KLATT
     Reso r[5], npole, nzero;
     Bp p1, p2;
@@ -136,6 +138,7 @@ struct Singer {
     float ringG = 0;
     float aspE = 0;  // the breath this block (its engine's)
     float consC = 0; // a voiced consonant's pitch dip now (semitones)
+    float spkPert = 0; // consonant-intrinsic F0 perturbation after stop release (Hombert 1978, semitones)
     // STYLE's per-note gestures (docs/VOICE-POP.md 4.4): the vibrato this note (on at all, when, how fast it grows, its
     // envelope now), a scoop into a legato note (semitones, decaying), a fall at the release, a bend in a long note, a
     // fry at the onset and at the release (the creak's rate, ms left), a flip (ms into it, its height), the corrector's
@@ -150,8 +153,13 @@ struct Singer {
     bool isDouble = false;
     // VOX-ML: 100 Hz PlayerNet coarticulation state & lightweight Neural-DDSP voice
     pnet::Runner pnetRunner;
+    pnet::Vox4Runner vox4Runner;
+    int vox4Idx = 0;
+    double vox4T = 0;
+    float vox4AmpSm = 0, vox4ApSm = 0.25f, vox4VuvSm = 0;
     pnet::DdspVoice ddsp;
     float pnetMicroSt = 0;
+    bool pnetPrimed = false;
     // SUNG (Sung.h, docs/VOICE.md 2): the harmonics off the measured envelope and the pulsed breath
     SungVoice sung;
     bool sungKlattIdle = false; // (KLATT resting under a pure vowel)
@@ -310,6 +318,16 @@ private:
     float tubeLpK = 1;
     float tSrc[4] = {}, tFlow[4] = {}, tAsp[4] = {}, tFric[4] = {}, tNoise[4] = {}, tAv[4] = {}, tRing[4] = {};
     Tube tube;
+    // VOX-ML v4 phrase encoder state (allocated once inside lazily-owned Choir; zero audio-thread heap alloc)
+    static constexpr int MAX_VOX4_PH = 256;
+    struct Vox4Phone { int segStart = 0, segEnd = 0; float durMs = 70.f; bool isPause = false, isVoiced = false; };
+    Vox4Phone vox4Ph[MAX_VOX4_PH];
+    int vox4SegToPh[1024] = {};
+    int vox4Count = 0;
+    int vox4Spk = 0;
+    float vox4Proj[MAX_VOX4_PH * pnet::VOX4_PROJ_MAX] = {};
+    float vox4ScratchA[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
+    float vox4ScratchB[MAX_VOX4_PH * pnet::VOX4_ENC_MAX] = {};
     Singer sg[maxSingers];
 };
 

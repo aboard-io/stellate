@@ -15,8 +15,8 @@ verse("I IV VI V")
 chorus("I IV VI V")
 bridge(cycle("UP45"))
 
-drums(drums_nu_jazz())
-themes(themes_synthpop())
+drums({K: "x...x...x...x...", S: "....x.......x...", H: "..x...x...x.x.x.", O: "..........x....."})
+themes(["1-11111.1.111..1", "..3.............", "..5.452..3..21.."])
 
 drummer("DRUM:DRUM KIT", "10", 4, 0)
 bass("ANALOG:ACID", "ACID", 0, 4, 0)

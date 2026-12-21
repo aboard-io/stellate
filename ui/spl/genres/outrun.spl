@@ -15,7 +15,7 @@ chorus("I I IV IV V V I I")
 bridge(cycle("UP45"))
 
 drums(drums_west_swing())
-themes(themes_city_pop())
+themes(["6-463-46...8.885", "..3...1...3...1.", ".3535.33.3.36..2"])
 
 drummer("DRUM:DRUM KIT", "10", 4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)

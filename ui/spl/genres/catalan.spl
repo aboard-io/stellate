@@ -15,7 +15,7 @@ chorus("I V I V")
 bridge(cycle("UP45"))
 
 drums({C: backbeat(), H: eighths(), R: "x.xx.xx.x.xx.xx."})
-themes(themes_country())
+themes(["...6....5....63-", "..3...3...5...5.", ".33.2-231-2.1-21"])
 
 drummer("DRUM:DRUM KIT", "STD", -1, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 9, 0)

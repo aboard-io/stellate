@@ -16,7 +16,7 @@ chorus(cycle("FOUR"))
 bridge(cycle("UP45"))
 
 drums({})
-themes(themes_ragtime())
+themes(["....65...1.1-.1.", "..2...7...2...7.", "56.3....6-3.633."])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)

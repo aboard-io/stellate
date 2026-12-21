@@ -43,8 +43,11 @@ const ms = t => Math.ceil(t * rate / 1000 / block);
 function quiet() {
   for (let k = 0; k < 128; ++k) for (let t = 0; t < 2; ++t) call('noteOff', t, k);
   m._s88_midi(0, 176, 64, 0);
+  m._s88_midi(0, 176, 66, 0);
+  m._s88_midi(0, 176, 67, 0);
   let zero = 0, blocks = 0;
   while (zero < 40) { zero = run(1).peak === 0 ? zero + 1 : 0; assert(++blocks < ms(60000), 'falls silent'); }
+  call('allOff'); // reset master glue/tape/DC tail after natural decay to zeros
 }
 const db = x => 20 * Math.log10(x);
 
@@ -97,6 +100,78 @@ function render(key, vel, seconds, patch = GRAND, pedal = false) {
 }
 for (const [key, vel] of [[30, 40], [60, 96], [100, 127]]) assert.deepEqual(render(key, vel, 0.5), render(key, vel, 0.5), `deterministic at ${key}`);
 console.log('deterministic');
+
+// ---- key-100 repeatability against a fresh engine (silent gap vs hard reset) ------------------------------------
+{
+  const makeInst = async () => {
+    const inst = await engine({ wasmBinary });
+    inst._s88_init(rate, block);
+    const s = t => { const n = inst.lengthBytesUTF8(t) + 1, p = inst._malloc(n); inst.stringToUTF8(t, p, n); return p; };
+    const c = (cmd, ...args) => { const a = s(cmd), b = s(JSON.stringify(args)); inst._s88_call(a, b); inst._free(a); inst._free(b); };
+    const r = (blocks, out = null) => {
+      let pk = 0;
+      for (let i = 0; i < blocks; ++i) {
+        inst._s88_process(block);
+        const l = inst._s88_out_left() >> 2, rr = inst._s88_out_right() >> 2;
+        for (let j = 0; j < block; ++j) {
+          const x = 0.5 * (inst.HEAPF32[l + j] + inst.HEAPF32[rr + j]);
+          pk = Math.max(pk, Math.abs(x));
+          if (out) out[i * block + j] = x;
+        }
+      }
+      return pk;
+    };
+    const set = (patch = GRAND, mix = undefined) => c('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }], ...(mix ? { mix } : {}) }));
+    const dirty = (patch = GRAND) => {
+      inst._s88_midi(0, 176, 64, 127); inst._s88_midi(0, 176, 66, 127); inst._s88_midi(0, 176, 67, 127);
+      for (const k of [21, 30, 48, 60, 72, 84, 96, 100]) { c('noteOn', 0, k, 110); r(ms(25)); }
+      // rapid voice reuse/stealing + key changes + pitch bend
+      for (let i = 0; i < 16; ++i) { c('noteOn', 0, 24 + (i * 5) % 80, 115); r(ms(15)); }
+      inst._s88_midi(0, 0xE0, 0, 127); r(ms(20)); inst._s88_midi(0, 0xE0, 0, 64); r(ms(10));
+      const shut = { ...patch, ops: patch.ops.map(o => (o.type === 'PIANO' ? { ...o, sub: 100 } : o)) };
+      set(shut); r(2); c('noteOn', 0, 60, 96); r(ms(60));
+      for (let k = 0; k < 128; ++k) c('noteOff', 0, k);
+      inst._s88_midi(0, 176, 64, 0); inst._s88_midi(0, 176, 66, 0); inst._s88_midi(0, 176, 67, 0);
+      set(patch); r(2);
+    };
+    const strike100 = (patch = GRAND, mix = undefined) => {
+      set(patch, mix); r(2);
+      const n = ms(500), out = new Float64Array(n * block);
+      c('noteOn', 0, 100, 127); r(n, out);
+      return out;
+    };
+    const waitQuiet = (extra = 0) => {
+      let z = 0, b = 0;
+      while (z < 40) { z = r(1) === 0 ? z + 1 : 0; assert(++b < ms(60000), 'falls silent'); }
+      if (extra) r(extra);
+    };
+    return { inst, c, r, set, dirty, strike100, waitQuiet };
+  };
+  const maxDiff = (a, b) => { let mx = 0; for (let i = 0; i < a.length; ++i) mx = Math.max(mx, Math.abs(a[i] - b[i])); return mx; };
+
+  // 1) hard reset (allOff, zero wait) on default mix vs fresh engine
+  const freshDef = await makeInst(); freshDef.set(GRAND); freshDef.r(100);
+  const baseDef = freshDef.strike100(GRAND);
+  const hard = await makeInst(); hard.set(GRAND); hard.r(100); hard.dirty(GRAND);
+  hard.c('allOff');
+  const gotHard = hard.strike100(GRAND);
+  assert.equal(maxDiff(baseDef, gotHard), 0, 'key 100 after allOff matches fresh engine bit-for-bit');
+
+  // 2) silent gap (no allOff) on glue=0 mix vs fresh engine
+  const freshNoGlue = await makeInst(); freshNoGlue.set(GRAND, { glue: 0 }); freshNoGlue.r(100);
+  const baseNoGlue = freshNoGlue.strike100(GRAND, { glue: 0 });
+  const gapNoGlue = await makeInst(); gapNoGlue.set(GRAND, { glue: 0 }); gapNoGlue.r(100);
+  gapNoGlue.dirty(GRAND); gapNoGlue.set(GRAND, { glue: 0 }); gapNoGlue.waitQuiet(0);
+  const gotGapNoGlue = gapNoGlue.strike100(GRAND, { glue: 0 });
+  assert.equal(maxDiff(baseNoGlue, gotGapNoGlue), 0, 'key 100 after silent gap (glue=0) matches fresh engine bit-for-bit');
+
+  // 3) silent gap (no allOff) on default mix after glue release tail settles vs fresh engine
+  const gapDef = await makeInst(); gapDef.set(GRAND); gapDef.r(100); gapDef.dirty(GRAND);
+  gapDef.waitQuiet(ms(600));
+  const gotGapDef = gapDef.strike100(GRAND);
+  assert.equal(maxDiff(baseDef, gotGapDef), 0, 'key 100 after silent gap + glue tail matches fresh engine bit-for-bit');
+  console.log('key-100 repeatability: hard reset, silent gap (glue=0), and silent gap (default mix) match fresh engine bit-for-bit');
+}
 
 // ---- against the recorded concert grand (docs/PIANO.md 9; the numbers its survey reads, docs/piano-survey.json) ----
 // pp, mf and ff are velocities 33, 80 and 112, as tools/piano_fit.mjs fitted them: with the operator's VEL at 50, the

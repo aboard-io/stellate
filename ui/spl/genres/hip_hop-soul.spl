@@ -16,7 +16,7 @@ chorus("I IV I IV")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x...x.....", S: backbeat(), H: sixteenths()})
-themes(themes_gospel())
+themes(["1.3......64.5-..", "3.....3.......3.", ".21...11..1....."])
 
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)

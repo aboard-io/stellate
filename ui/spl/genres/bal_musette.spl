@@ -29,4 +29,4 @@ colour(3, "CHOR", 40, 60, 30, 0, 50, "VIB", 1, "FREE", 10)
 rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
 
 began(1880, "Paris", "stellate")
-placed(0.1727, 0.9376, "near WALTZ", ["WALTZ"])
+placed(0.1727, 0.9376, "near WALTZ", ["WALTZ", "MINUET", "POLKA", "CONCERT", "ESTAMPIE", "SYMPHONY"])

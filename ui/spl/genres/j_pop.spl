@@ -16,7 +16,7 @@ chorus("VI IV I V")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x...x.....", S: backbeat(), H: "x.xxx.x.xxx.x.x."})
-themes(themes_city_pop())
+themes(["6.46.466..4.38..", "..5...3...5...6.", "33......5.6..2.5"])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)

@@ -16,7 +16,7 @@ chorus(cycle("CLIMB"))
 bridge(cycle("BRIDGE"))
 
 drums({K: four(), S: "........x.......", C: backbeat(), H: offbeats(), R: "x.xx.xx.x.xx.xxx"})
-themes(themes_house())
+themes(["5.11.6....4...3.", "..3...1-........", "5.2.....5..1-1-."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 8, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)

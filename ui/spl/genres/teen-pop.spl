@@ -16,7 +16,7 @@ chorus("I VI III VII")
 bridge(cycle("UP45"))
 
 drums({K: "x...x.x.x..xx.x.", S: backbeat(), C: backbeat(), H: sixteenths(), R: "x.xxx.xxx.xxx.xx"})
-themes(themes_synthpop())
+themes(["15.1.51815...651", "1...5...3...5...", "5-....55....5..."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 24, 0)

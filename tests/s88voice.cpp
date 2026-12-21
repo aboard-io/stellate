@@ -808,7 +808,7 @@ int main() {
             const std::string n = p["name"].str("");
             if (n == "CHOIR 1" || n == "VOCODER") check(q.ops[0].engine == (n == "VOCODER" ? SE_CUBE : SE_SUNG), "default engine: the preset " + n);
         }
-        check(ok && moved == 17 && kept == 6, "default engine: the factory singers, 17 SUNG and 6 CUBE (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
+        check(ok && moved == 20 && kept == 7, "default engine: the factory singers, 20 SUNG and 7 non-SUNG (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
 #endif
     }
 

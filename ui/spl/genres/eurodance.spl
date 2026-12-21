@@ -15,7 +15,7 @@ verse(cycle("SYNTH"))
 chorus(cycle("SYNTH"))
 bridge(cycle("RELMIN"))
 
-drums(drums_bigroom())
+drums({K: "x...x...x...x...", C: "....x.......x...", O: "..xx..x...x.x.x."})
 themes(["..1-..8-..1-..8-", "3..3..3.3..3..3.", "5-5-6-5-3---1---"])
 
 drummer("DRUM:DRUM KIT", "10", 8, 0)

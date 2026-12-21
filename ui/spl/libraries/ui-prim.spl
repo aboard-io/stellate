@@ -1,0 +1,597 @@
+# UI-PRIM: Standalone first-principles component library for Stellate 88.
+# ZERO legacy dependencies. Strictly 7 primitives.
+use "ui-icons"
+
+def p_f1(x)
+  return str(round(x * 10) / 10)
+end
+
+def p_el(tag, cls, ch)
+  return {t: tag, c: cls, ch: ch}
+end
+
+def p_el_s(tag, cls, st, ch)
+  return {t: tag, c: cls, s: st, ch: ch}
+end
+
+def p_el_a(tag, cls, attrs, ch)
+  return {t: tag, c: cls, a: attrs, ch: ch}
+end
+
+def p_txt(tag, cls, text_val)
+  return {t: tag, c: cls, txt: str(text_val)}
+end
+
+def p_svg_el(tag, attrs, ch)
+  return {t: tag, svg: true, a: attrs, ch: ch}
+end
+
+def p_modal(cls, aria_label, close_act, body_nodes)
+  let backdrop = {t: "div", c: "popover-backdrop", on: {click: close_act}}
+  let dialog = {
+    t: "section",
+    c: "raw-modal " + cls,
+    a: {role: "dialog", "aria-label": aria_label},
+    on: {click: {do: "noop", stop: true}},
+    ch: body_nodes
+  }
+  return {t: "frag", ch: [backdrop, dialog]}
+end
+
+# 8 bold flat high-contrast track colors
+def raw_track_color(ti)
+  let cols = ["#E52521", "#F07C00", "#D4A000", "#00A859", "#0099CC", "#1D5BFF", "#7B2CBF", "#D91E85"]
+  return cols[ti % 8]
+end
+
+def p_btn(ico, lbl, active, tone, tip, act)
+  let cls = "p-btn"
+  if tone != none and tone != ""
+    cls = cls + " t-" + tone
+  end
+  if active == true
+    cls = cls + " active"
+  end
+  if ico != none and ico != "" and (lbl == none or lbl == "")
+    cls = cls + " ico-only"
+  end
+  let ch = []
+  if ico != none and ico != ""
+    push(ch, p_icon(ico, 16))
+  end
+  if lbl != none and lbl != ""
+    push(ch, p_txt("span", "p-lbl", lbl))
+  end
+  let a = {type: "button"}
+  if tip != none and tip != ""
+    a.title = tip
+    a["aria-label"] = tip
+  end
+  if active == true
+    a["aria-pressed"] = "true"
+  end
+  let node = {t: "button", c: cls, a: a, ch: ch}
+  if act != none
+    node.on = {click: act}
+  end
+  return node
+end
+
+# 2. INFOSLIDER (horizontal & vertical)
+def p_slider(lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+  let span = max(0.0001, hi - lo)
+  let norm_lin = clamp((val - lo) / span, 0, 1)
+  let pct = norm_lin * 100
+  let vert = false
+  let col = "#1D5BFF"
+  let unit = ""
+  let fmt = "num"
+  let def_v = val
+  let extra_cls = ""
+  let mode = ""
+  let tip = lbl + ": " + str(fmt_txt) + " — drag (Shift: fine, dbl-click: reset)"
+  if opts != none
+    if opts.vert == true
+      vert = true
+    end
+    if opts.col != none and opts.col != ""
+      col = opts.col
+    end
+    if opts.unit != none
+      unit = opts.unit
+    end
+    if opts.fmt != none
+      fmt = opts.fmt
+    end
+    if opts.def != none
+      def_v = opts.def
+    end
+    if opts.cls != none and opts.cls != ""
+      extra_cls = opts.cls
+    end
+    if opts.mode != none and opts.mode != ""
+      mode = str(opts.mode)
+    end
+    if opts.tip != none and opts.tip != ""
+      tip = opts.tip
+    end
+  end
+  if fmt == "time"
+    pct = pow(norm_lin, 0.36) * 100
+  end
+  let is_spread = (mode == "spread" and not vert)
+  let cls = vert ? "p-slider isl vert" : "p-slider isl"
+  if is_spread
+    cls = cls + " spread"
+  end
+  if extra_cls != ""
+    cls = cls + " " + extra_cls
+  end
+  let fill_style = vert ? {height: p_f1(pct) + "%", width: "100%", background: col} : {width: p_f1(pct) + "%", height: "100%", background: col}
+  if is_spread
+    fill_style = {left: p_f1(50 - pct * 0.5) + "%", width: p_f1(pct) + "%", height: "100%", background: col}
+  end
+  let attrs = {
+    role: "slider",
+    tabindex: "0",
+    "aria-label": lbl,
+    "aria-valuemin": str(lo),
+    "aria-valuemax": str(hi),
+    "aria-valuenow": str(val),
+    "aria-valuetext": str(fmt_txt),
+    "data-name": lbl,
+    title: tip
+  }
+  if vert
+    attrs["aria-orientation"] = "vertical"
+  end
+  if is_spread
+    attrs["data-isl-mode"] = "spread"
+  end
+  attrs["data-isl-pct"] = p_f1(pct)
+  let sl_ch = [
+    p_el_s("div", "isl-fill", fill_style, [])
+  ]
+  if is_spread
+    push(sl_ch, p_el("div", "isl-center-tick", []))
+  end
+  if opts != none and opts.mod != none
+    attrs["data-mod-drop"] = str(opts.mod.dst ?? "")
+    attrs["data-mod-track"] = str(opts.mod.track ?? 0)
+    attrs["data-mod-pad"] = str(opts.mod.pad ?? 0)
+    push(sl_ch, p_el("div", "isl-mod-range", []))
+    push(sl_ch, p_el("div", "isl-mod-needle", []))
+  end
+  push(sl_ch, p_el("div", "p-slider-meta", [
+    p_txt("span", "isl-txt", lbl),
+    p_txt("span", "isl-val", str(fmt_txt))
+  ]))
+  return {
+    t: "div",
+    c: cls,
+    a: attrs,
+    ch: sl_ch,
+    drag: {
+      kind: "infoslider",
+      lbl: lbl,
+      lo: lo,
+      hi: hi,
+      step: step_sz,
+      val: val,
+      def: def_v,
+      unit: unit,
+      fmt: fmt,
+      mode: mode,
+      act: act
+    }
+  }
+end
+
+# 3. DEEP MENU trigger (single-select cascading radio menu)
+def p_menu(ico, lbl, menu_id, meta, active, tone, tip)
+  let cls = "p-menu"
+  if tone != none and tone != ""
+    cls = cls + " t-" + tone
+  end
+  if active == true
+    cls = cls + " active"
+  end
+  let ch = []
+  if ico != none and ico != ""
+    push(ch, p_icon(ico, 14))
+  end
+  push(ch, p_txt("span", "p-menu-lbl", lbl))
+  push(ch, p_txt("span", "p-menu-caret", "▸"))
+  let act = {do: "raw_open_menu", menu: menu_id, stop: true}
+  if meta != none
+    if meta.track != none
+      act.track = meta.track
+    end
+    if meta.sec != none
+      act.sec = meta.sec
+    end
+    if meta.idx != none
+      act.idx = meta.idx
+    end
+    if meta.slot != none
+      act.slot = meta.slot
+    end
+    if meta.op != none
+      act.op = meta.op
+    end
+    if meta.pad != none
+      act.pad = meta.pad
+    end
+  end
+  let a = {type: "button", "data-raw-menu": menu_id, "aria-haspopup": "menu", "aria-expanded": "false"}
+  if tip != none and tip != ""
+    a.title = tip
+    a["aria-label"] = tip
+  end
+  return {t: "button", c: cls, a: a, ch: ch, on: {click: act}}
+end
+
+# 4. CUBE (live interactive flat thick-line 3D Wavecube + waveform)
+def p_cube(ti, pad, col, w, h, tip, dbl_act, cube_idx)
+  let cw = w != none ? w : 188
+  let ch_px = h != none ? h : 92
+  let ci = cube_idx != none ? cube_idx : 0
+  let wrap = {
+    t: "div",
+    c: "p-cube",
+    a: {
+      title: tip != none ? tip : "Wavecube",
+      "data-mod-drop": "CUBE_AUTO",
+      "data-mod-track": str(ti),
+      "data-mod-pad": str(pad)
+    },
+    ch: [{
+      t: "canvas",
+      c: "p-cube-cvs",
+      a: {
+        width: str(cw),
+        height: str(ch_px),
+        "data-cube-cvs": str(ti) + ":" + str(pad) + ":0",
+        "data-cube-idx": str(ci),
+        title: tip != none ? tip : "Drag to sweep Wavecube X/Y (Shift: Z, Wheel: Z, Dbl-click: center)"
+      }
+    }]
+  }
+  if dbl_act != none
+    wrap.on = {dblclick: dbl_act}
+  end
+  return wrap
+end
+
+# 5. WAVE (scope, vertical live meters, animated draggable LFO tiles)
+def p_wave(cls, ch, attrs)
+  let c = "p-wave"
+  if cls != none and cls != ""
+    c = c + " " + cls
+  end
+  if attrs != none
+    return p_el_a("div", c, attrs, ch)
+  end
+  return p_el("div", c, ch)
+end
+
+def p_vu_track(ti, col)
+  return p_wave("raw-vu-vert", [
+    p_el_a("div", "track-vu-fill vert", {"data-vu-track": str(ti), style: "background:" + (col ?? "#00A859")}, [])
+  ], {title: "Track level meter"})
+end
+
+def p_vu_master(ch_lbl, col)
+  return p_wave("raw-vu-vert master", [
+    p_el_a("div", "master-vu-fill vert", {"data-vu-master": ch_lbl, style: "background:" + (col ?? "#00A859")}, [])
+  ], {title: "Master " + ch_lbl + " meter"})
+end
+
+def p_lfo_wave(ti, li, w, h, mod_cnt, is_cube)
+  let n = mod_cnt != none ? mod_cnt : 0
+  let cube_on = (is_cube == true)
+  let t_cls = "raw-lfo-tile lfo-c" + str(li % 3)
+  if n > 0
+    t_cls = t_cls + " has-mod"
+  end
+  if cube_on
+    t_cls = t_cls + " is-cube"
+  end
+  let tip = "Drag waveform onto a slider or cube to modulate · Click to edit"
+  if cube_on
+    tip = "3D Wavecube LFO — drag waveform to modulate · Click to edit"
+  elif n > 0
+    tip = str(n) + " route(s) — drag waveform to modulate · Click to edit"
+  end
+  let cvs_node = {
+    t: "canvas",
+    c: "raw-lfo-cvs",
+    a: {width: str(w ?? 132), height: str(h ?? 22), "data-lfo-cvs": str(ti) + ":" + str(li)}
+  }
+  let tile_ch = [cvs_node]
+  if n > 0 or cube_on
+    push(tile_ch, p_el("span", cube_on ? "raw-lfo-pip is-cube" : "raw-lfo-pip", []))
+  end
+  return {
+    t: "div",
+    c: t_cls,
+    a: {
+      "data-lfo-drag": str(li),
+      "data-lfo-track": str(ti),
+      "data-lfo-mods": str(n),
+      title: tip,
+      "aria-label": tip
+    },
+    on: {click: {do: "snd_open_lfo_pop", track: ti, lfo: li, stop: true}},
+    ch: tile_ch
+  }
+end
+
+# 6. GRID
+def p_grid(cls, ch, attrs)
+  let c = "p-grid"
+  if cls != none and cls != ""
+    c = c + " " + cls
+  end
+  if attrs != none
+    return p_el_a("div", c, attrs, ch)
+  end
+  return p_el("div", c, ch)
+end
+
+# 7. FIELD
+def p_field(id, val, placeholder, act_in, act_key, multiline, cls)
+  let c = "p-field"
+  if cls != none and cls != ""
+    c = c + " " + cls
+  end
+  let a = {placeholder: placeholder ?? "", spellcheck: "false", autocomplete: "off"}
+  if id != none and id != ""
+    a.id = id
+  end
+  let evs = {}
+  if act_in != none
+    evs.input = act_in
+  end
+  if act_key != none
+    evs.keydown = act_key
+  end
+  if multiline == true
+    return {t: "textarea", c: c, a: a, v: str(val ?? ""), on: evs}
+  end
+  a.type = "text"
+  return {t: "input", c: c, a: a, v: str(val ?? ""), on: evs}
+end
+
+# 8. HARDWARE FX UNIT PRIMITIVE (unified across Send FX, Track Inserts, Bus Inserts)
+def _p_in_list(items, val)
+  for it in items
+    if it == val
+      return true
+    end
+  end
+  return false
+end
+
+def p_fx_meta(fx_type)
+  let ft = upper(str(fx_type ?? "OFF"))
+  if _p_in_list(["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO", "BBD"], ft)
+    return {fam: "delay", code: "DLY-88", kind: "taps", col: "#0099CC"}
+  elif _p_in_list(["HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "SPRING", "CONVOLVER", "HALL 16", "TANK", "SHOEBOX"], ft)
+    return {fam: "space", code: "REV-88", kind: "space", col: "#7B2CBF"}
+  elif _p_in_list(["ENSEMBLE", "FLANGER", "PHASER", "TREMOLO", "AUTOPAN", "ROTARY", "TRANCE GATE", "CHOPPER", "SPONSOR DUCK"], ft)
+    return {fam: "mod", code: "MOD-88", kind: "cycle", col: "#00A859"}
+  elif _p_in_list(["COMPRESSOR", "LIMITER", "NOISE GATE", "MULTIBAND", "DE-ESSER", "TRANSIENT"], ft)
+    return {fam: "dyn", code: "DYN-88", kind: "transfer", col: "#D99B00"}
+  elif _p_in_list(["FILTER", "MULTIMODE", "WAH", "FORMANT", "EXCITER", "LO-FI", "RESONATOR", "VOCODER"], ft)
+    return {fam: "filter", code: "FLT-88", kind: "response", col: "#1D5BFF"}
+  elif _p_in_list(["DRIVE", "FUZZ", "CRUSHER", "TAPE", "DIODE CLIP", "VHS", "VINYL"], ft)
+    return {fam: "drive", code: "DRV-88", kind: "transfer", col: "#E52521"}
+  end
+  return {fam: "util", code: "DSP-88", kind: "field", col: "#111111"}
+end
+
+def p_fx_vis(vis_id, fx_type, fam, kind, readout_txt)
+  let svg = {
+    t: "svg",
+    svg: true,
+    c: "p-fx-svg",
+    a: {
+      viewBox: "0 0 200 56",
+      preserveAspectRatio: "none",
+      "data-fx-vis": str(vis_id),
+      "data-fx-type": str(fx_type),
+      "data-fx-family": str(fam),
+      "data-fx-kind": str(kind),
+      title: str(fx_type) + " — drag graph to sculpt (dbl-click: reset)"
+    },
+    ch: []
+  }
+  let ro = (readout_txt != none and readout_txt != "") ? str(readout_txt) : str(fx_type)
+  return p_el("div", "p-fx-screen", [
+    svg,
+    p_txt("span", "p-fx-readout", ro)
+  ])
+end
+
+def p_fx_unit(variant, fx_type, slot_lbl, is_on, hdr_left, hdr_right, pick_node, vis_node, deck_nodes, foot_txt)
+  let ft = str(fx_type ?? "OFF")
+  let is_off = (ft == "OFF" or ft == "NO FX" or ft == "")
+  let meta = p_fx_meta(ft)
+  let cls = "p-fx-unit fx-fam-" + meta.fam + " is-" + str(variant ?? "insert")
+  if is_off
+    cls = cls + " is-off"
+  elif is_on == false
+    cls = cls + " is-bypass"
+  end
+  let hl = type(hdr_left) == "list" ? hdr_left : []
+  let hr = type(hdr_right) == "list" ? hdr_right : []
+  let has_slot = (slot_lbl != none and str(slot_lbl) != "")
+  let left_ch = []
+  for ln in hl
+    push(left_ch, ln)
+  end
+  let right_ch = []
+  let body_ch = []
+  if has_slot
+    let title_txt = is_off ? (str(slot_lbl) + " · EMPTY") : (str(slot_lbl) + " · " + meta.code)
+    push(left_ch, p_txt("span", "p-fx-code", title_txt))
+    if pick_node != none
+      push(body_ch, p_el("div", "p-fx-pick", [pick_node]))
+    end
+  else
+    if pick_node != none
+      push(left_ch, pick_node)
+    end
+    push(right_ch, p_txt("span", "p-fx-code", is_off ? "EMPTY" : meta.code))
+  end
+  for rn in hr
+    push(right_ch, rn)
+  end
+  if vis_node != none and not is_off
+    push(body_ch, vis_node)
+  end
+  if type(deck_nodes) == "list" and len(deck_nodes) > 0
+    push(body_ch, p_el("div", "p-fx-deck", deck_nodes))
+  end
+  if foot_txt != none and foot_txt != ""
+    push(body_ch, p_txt("div", "p-fx-foot", foot_txt))
+  end
+  return p_el("div", cls, [
+    p_el("div", "p-fx-hdr", [
+      p_el("div", "p-fx-hdr-l", left_ch),
+      p_el("div", "p-fx-hdr-r", right_ch)
+    ]),
+    p_el("div", "p-fx-body", body_ch)
+  ])
+end
+
+# 8. ADAPTIVE ROTARY KNOB (SVG dial + ticks + arc + rotatable pointer)
+def p_knob(lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+  let span = max(0.0001, hi - lo)
+  let norm = clamp((val - lo) / span, 0, 1)
+  let ang = -135 + norm * 270
+  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "m32"
+  let col = (opts != none and opts.col != none and opts.col != "") ? str(opts.col) : "#F07C00"
+  let def_v = (opts != none and opts.def != none) ? opts.def : val
+  let cap_col = (skin == "master" or skin == "acid303") ? "#23262E" : "#111215"
+  let ring_col = (skin == "master" or skin == "acid303") ? "#111111" : "#D8CFC2"
+  let svg_ch = [
+    p_svg_el("circle", {cx: "27", cy: "27", r: "22", fill: "none", stroke: "#6E7480", "stroke-width": "2.4"}, []),
+    p_svg_el("circle", {cx: "27", cy: "27", r: "16.5", fill: cap_col, stroke: "#000000", "stroke-width": "1.6"}, []),
+    p_svg_el("g", {class: "hw-knob-rotor", transform: "rotate(" + p_f1(ang) + " 27 27)"}, [
+      p_svg_el("line", {x1: "27", y1: "22", x2: "27", y2: "11.5", stroke: col, "stroke-width": "2.8", "stroke-linecap": "square"}, [])
+    ]),
+    p_svg_el("circle", {cx: "27", cy: "27", r: "24.5", fill: "none", stroke: ring_col, "stroke-width": "0.8", "stroke-dasharray": "1.5 6.2"}, [])
+  ]
+  let node = {
+    t: "div",
+    c: "hw-knob hw-sz-md hw-skin-" + skin,
+    a: {
+      role: "slider",
+      tabindex: "0",
+      "aria-label": lbl,
+      "aria-valuemin": str(lo),
+      "aria-valuemax": str(hi),
+      "aria-valuenow": str(val),
+      "data-hw-knob": "1",
+      "data-hw-skin": skin,
+      "data-hw-min": str(lo),
+      "data-hw-max": str(hi),
+      "data-hw-step": str(step_sz),
+      "data-hw-def": str(def_v),
+      title: lbl + ": " + str(fmt_txt)
+    },
+    ch: [
+      p_txt("span", "hw-knob-lbl", lbl),
+      {t: "svg", svg: true, c: "hw-knob-svg", a: {viewBox: "0 0 54 54", width: "54", height: "54", "aria-hidden": "true"}, ch: svg_ch},
+      p_txt("span", "hw-knob-val", str(fmt_txt))
+    ]
+  }
+  if act != none
+    node.on = {click: act}
+  end
+  return node
+end
+
+# 9. ADAPTIVE MECHANICAL TOGGLE (bat / slide / rocker)
+def p_toggle(lbl, is_on, off_lbl, on_lbl, act, opts)
+  let on_b = (is_on == true)
+  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "m32"
+  let col = (opts != none and opts.col != none and opts.col != "") ? str(opts.col) : "#FFB800"
+  let tip_y = on_b ? "5" : "27"
+  let sw_ch = [
+    p_svg_el("polygon", {points: "14,7 22,11.5 22,20.5 14,25 6,20.5 6,11.5", fill: "#8E949E", stroke: "#000000", "stroke-width": "1.6"}, []),
+    p_svg_el("line", {x1: "14", y1: "16", x2: "14", y2: tip_y, stroke: "#E5E9F0", "stroke-width": "5", "stroke-linecap": "square"}, []),
+    p_svg_el("rect", {x: "10.5", y: on_b ? "2.5" : "24.5", width: "7", height: "5", fill: on_b ? col : "#7D8594", stroke: "#000000", "stroke-width": "1.4"}, [])
+  ]
+  let node = {
+    t: "button",
+    c: on_b ? ("hw-toggle hw-tog-bat hw-skin-" + skin + " is-on") : ("hw-toggle hw-tog-bat hw-skin-" + skin),
+    a: {type: "button", "aria-pressed": on_b ? "true" : "false", title: lbl + ": " + (on_b ? on_lbl : off_lbl)},
+    ch: [
+      p_txt("span", "hw-tog-lbl", lbl),
+      p_el("span", "hw-tog-body", [
+        {t: "svg", svg: true, c: "hw-tog-svg", a: {viewBox: "0 0 28 32", width: "24", height: "28", "aria-hidden": "true"}, ch: sw_ch},
+        p_el_s("span", on_b ? "hw-led on" : "hw-led", on_b ? {background: col} : {}, [])
+      ]),
+      p_txt("span", "hw-tog-val", on_b ? on_lbl : off_lbl)
+    ]
+  }
+  if act != none
+    node.on = {click: act}
+  end
+  return node
+end
+
+# 10. ADAPTIVE HARDWARE SPINNER (<=4 lit LED options, >4 changing label readout)
+def p_spinner(lbl, options, idx, act, opts)
+  let n = len(options)
+  let cur = n > 0 ? (idx % n) : 0
+  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "m32"
+  let col = (opts != none and opts.col != none and opts.col != "") ? str(opts.col) : "#FFB800"
+  let use_leds = (n <= 4)
+  let cur_txt = n > 0 ? str(options[cur]) : ""
+  let body_ch = [p_txt("span", "hw-spin-lbl", lbl)]
+  if use_leds
+    let rows = []
+    for i in range(n)
+      let on = (i == cur)
+      let opt_st = on ? {borderColor: col} : {}
+      let led_st = on ? {background: col} : {}
+      push(rows, p_el_a("span", on ? "hw-spin-opt is-active" : "hw-spin-opt", {"data-hw-opt-idx": str(i)}, [
+        p_el_s("span", on ? "hw-led on" : "hw-led", led_st, []),
+        p_txt("span", "hw-spin-opt-txt", str(options[i]))
+      ]))
+      if on
+        rows[i].s = opt_st
+      end
+    end
+    push(body_ch, p_el("span", "hw-spin-opts", rows))
+  else
+    let scr = p_el_s("span", "hw-spin-screen", {background: "#1A1C20", borderColor: col}, [
+      p_txt("span", "hw-spin-val", cur_txt),
+      {t: "span", c: "hw-spin-idx", s: {color: col}, txt: str(cur + 1) + "/" + str(n)}
+    ])
+    push(body_ch, scr)
+  end
+  let cls = "hw-spinner " + (use_leds ? "hw-spin-leds" : "hw-spin-readout") + " hw-skin-" + skin
+  let node = {
+    t: "button",
+    c: cls,
+    a: {
+      type: "button",
+      "data-hw-spinner": "1",
+      "data-hw-spin-mode": use_leds ? "leds" : "readout",
+      "data-hw-spin-idx": str(cur),
+      "data-hw-skin": skin,
+      "aria-label": lbl + ": " + cur_txt,
+      title: lbl + ": " + cur_txt + " (click to cycle)"
+    },
+    ch: body_ch
+  }
+  if act != none
+    node.on = {click: act}
+  end
+  return node
+end

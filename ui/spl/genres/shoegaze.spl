@@ -15,7 +15,7 @@ chorus("I IV VI V")
 bridge(cycle("UP45"))
 
 drums(drums_jangle_pop())
-themes(themes_dream_pop())
+themes(["11..............", "1...............", ".2..3...32--..3-"])
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
@@ -29,4 +29,4 @@ motion_insert(2, "BBD", 12, 30)
 rules(1, 0, 4, ["HUMAN"])
 
 began(1991, "London", "stellate")
-placed(0.433, 0.6179, "parents", ["DREAM POP", "BALEARIC", "AMBIENT POP"])
+placed(0.433, 0.6179, "parents", ["DREAM POP", "BALEARIC", "AMBIENT POP", "DRAMASCORE", "EXOTICA", "YAYUE"])

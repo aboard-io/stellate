@@ -27,9 +27,9 @@ lane("H", offbeats())                   # ..x...x...x...x.
 
 # the themes
 #         1   2   3   4
-bassline("1-----3-5---4-3-")
-comp(    "..3...3...3...3.")
-tune(    "5-------4---3---")
+bassline(".44...3..1......")
+comp(    "..5...3-..5...1.")
+tune(    "..43....5...43..")
 
 # the band
 drummer("DRUM:DRUM KIT", "STD", 11, 0)
@@ -45,4 +45,4 @@ colour(3, "OFF", 0, 0, 0, 100, 70, "VIB", 1, "FREE", 14)        # the melodica a
 rules(0, 0, 4, ["HUMAN"])
 
 began(1973, "Kingston", "stellate")
-placed(0.5037, 0.6842, "map", ["VIENNA", "DOWNTEMPO"])
+placed(0.5037, 0.6842, "map", ["VIENNA", "DOWNTEMPO", "REGGAE", "DANCEHALL", "ROCKSTEADY", "SOUNDSYSTEM"])

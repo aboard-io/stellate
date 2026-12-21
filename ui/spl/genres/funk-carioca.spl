@@ -16,7 +16,7 @@ chorus(cycle("CLIMB"))
 bridge(cycle("DARK"))
 
 drums({K: "x.....x.x.....x.", S: "..x..x....x..x..", H: eighths(), R: "x..x..x...x....."})
-themes(themes_big_beat())
+themes(["1.1.....1..111.1", "...6.......6..3-", "..4...4-.541.1.."])
 
 drummer("DRUM:TIGHT KIT", "80", 3, 1)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 6, 0)
@@ -29,4 +29,4 @@ colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
 rules(1, 0, 6, ["LOCK", "ACID"])
 
 began(2022, "Rio de Janeiro", "stellate")
-placed(0.9427, 0.767, "near BIG BEAT", ["BIG BEAT", "ELECTRO", "MIAMI BASS"])
+placed(0.9427, 0.767, "near BIG BEAT", ["BIG BEAT", "ELECTRO", "MIAMI BASS", "BOSSA", "FORRO", "CHORO"])

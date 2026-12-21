@@ -50,7 +50,7 @@ self.addEventListener('activate', e => {
     await self.clients.claim();
     // A broken, previously cached player may fail before registering its
     // own update. Only a dedicated repair visit opts into this navigation.
-    if (new URL(self.location.href).search!=='?studio-10') for (const w of await windows()) {
+    if (new URL(self.location.href).search!=='?studio-11') for (const w of await windows()) {
       const u=new URL(w.url);
       if (w.frameType==='top-level' && u.searchParams.get('repair')==='1' && u.searchParams.get('studio')==='acid')
         void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href);
@@ -74,9 +74,9 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== self.location.origin) return;
-  // a page, whatever its query or hash: the machine's (acid.html is its old address), or else the Studio's, index.html
-  const machine = /\/(?:machine|acid)\.html$/.test(url.pathname);
-  const key = r.mode === 'navigate' ? new URL(machine ? 'machine.html' : './', self.registration.scope).href : url.origin + url.pathname;
+  // a page, whatever its query or hash: a file of its own name (acid.html is the machine's old address), or the Studio's
+  const page = /\/((?!index\.)[\w-]+\.html)$/.exec(url.pathname)?.[1].replace('acid.', 'machine.') || '';
+  const key = r.mode === 'navigate' ? new URL(page || './', self.registration.scope).href : url.origin + url.pathname;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const fresh = async () => {
@@ -85,7 +85,7 @@ self.addEventListener('fetch', e => {
       return res;
     };
     if (DEV) { try { return await fresh(); } catch (x) { const hit = await c.match(key); if (hit) return hit; throw x; } }
-    const hit = await c.match(key) || (r.mode === 'navigate' && !machine ? await c.match(new URL('index.html', self.registration.scope).href) : null);
+    const hit = await c.match(key) || (r.mode === 'navigate' && !page ? await c.match(new URL('index.html', self.registration.scope).href) : null);
     return hit || fresh();
   })());
 });

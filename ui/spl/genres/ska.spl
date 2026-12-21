@@ -16,7 +16,7 @@ chorus(cycle("FOUR"))
 bridge(cycle("UP45"))
 
 drums({K: "x.......x.......", R: backbeat(), H: offbeats()})
-themes(themes_ska())
+themes(["..4--6.5.1....6-", "..3.......1...5.", "6...5.6........."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 6, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 7, 0)
@@ -29,4 +29,4 @@ colour(3, "SOFT", 40, 60, 0, 20, 35, "NONE", 0, "FREE", 12)
 rules(1, 0, 5, ["HUMAN", "HARM"])
 
 began(1962, "Kingston", "stellate")
-placed(0.5743, 0.5682, "map", ["ROCKSTEADY"])
+placed(0.5743, 0.5682, "map", ["ROCKSTEADY", "REGGAE", "DUB", "SOUNDSYSTEM", "DANCEHALL", "MENTO"])

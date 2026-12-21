@@ -1,0 +1,312 @@
+/* ============================================================
+ * STELLATE 88 — Adaptive Hardware Controls (Knobs, Toggles, Jacks)
+ * Strict minimal-design invariants:
+ *   zero border-radius · zero box-shadow · zero gradients · zero ellipsis
+ * ============================================================ */
+
+.hw-knob {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  padding: 4px 3px;
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+  font-family: var(--mono);
+  min-width: 0;
+}
+
+.hw-knob:focus-visible {
+  outline: 2px solid #1D5BFF;
+  outline-offset: -2px;
+}
+
+.hw-knob.is-dragging .hw-knob-svg {
+  outline: 2px solid #FFB800;
+  outline-offset: 1px;
+}
+
+.hw-knob-svg {
+  display: block;
+  overflow: visible;
+}
+
+.hw-knob-lbl {
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 1.05;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hw-knob-val {
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.05;
+  white-space: nowrap;
+  opacity: 0.92;
+}
+
+.hw-sz-sm .hw-knob-lbl {
+  font-size: 7.5px;
+}
+
+.hw-sz-sm .hw-knob-val {
+  font-size: 8px;
+}
+
+.hw-sz-lg .hw-knob-lbl {
+  font-size: 9.5px;
+}
+
+.hw-sz-lg .hw-knob-val {
+  font-size: 10px;
+}
+
+/* ---- Mechanical Toggles (bat / slide / rocker) ---- */
+.hw-toggle {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 4px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  min-width: 52px;
+}
+
+.hw-toggle:hover {
+  border-color: currentColor;
+}
+
+.hw-toggle:focus-visible {
+  outline: 2px solid #1D5BFF;
+  outline-offset: -2px;
+}
+
+.hw-tog-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hw-tog-svg {
+  display: block;
+}
+
+.hw-tog-lbl {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hw-tog-val {
+  font-size: 8.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.hw-led {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  background: #2C3038;
+  border: 1px solid #000000;
+}
+
+.hw-led.on {
+  background: #FFB800;
+}
+
+/* ---- Multi-Option Hardware Spinners (LED Bank <=4 / Label Readout >4) ---- */
+.hw-spinner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 3px;
+  padding: 4px 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: var(--mono);
+  min-width: 0;
+  text-align: left;
+}
+
+.hw-spinner:hover {
+  border-color: currentColor;
+}
+
+.hw-spinner:focus-visible {
+  outline: 2px solid #1D5BFF;
+  outline-offset: -2px;
+}
+
+.hw-spin-lbl {
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.hw-spin-leds .hw-spin-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 58px;
+}
+
+.hw-spin-opt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border: 1px solid transparent;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  opacity: 0.56;
+}
+
+.hw-spin-opt.is-active {
+  opacity: 1;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.hw-skin-master .hw-spin-opt.is-active,
+.hw-skin-acid303 .hw-spin-opt.is-active {
+  background: rgba(0, 0, 0, 0.07);
+}
+
+.hw-spin-readout .hw-spin-screen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 86px;
+  padding: 4px 6px;
+  border: 1px solid currentColor;
+  font-size: 9px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.hw-spin-val {
+  color: #F4F1EA;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.hw-spin-idx {
+  font-size: 8px;
+  font-weight: 800;
+  opacity: 0.92;
+}
+
+.hw-spin-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+}
+
+.hw-spin-inline .hw-spin-opts {
+  flex-direction: row;
+  min-width: 0;
+  gap: 3px;
+}
+
+.hw-spin-inline .hw-spin-opt {
+  padding: 1px 3px;
+  font-size: 8px;
+}
+
+/* ---- Hex-Nut Patch Jack SVG ---- */
+.hw-jack-svg {
+  display: block;
+  flex: 0 0 14px;
+}
+
+/* ---- Component Library Section 14 Showcase ---- */
+.cl-hw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.cl-hw-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: var(--b3);
+  font-family: var(--mono);
+}
+
+.cl-hw-card-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 5px;
+}
+
+.cl-hw-title {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.cl-hw-sub {
+  font-size: 9px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.cl-hw-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cl-hw-jacks {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  border-top: 1px solid currentColor;
+  font-size: 8.5px;
+  font-weight: 900;
+}
+
+.cl-hw-jack-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cl-hw-spl-row {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: var(--rec);
+  border: var(--b2);
+}

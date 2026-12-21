@@ -1,0 +1,48 @@
+name: DSP / Audio Bug
+description: Report clicks, NaNs, silence dropouts, tuning drift, denormals, or CPU spikes
+labels: ["bug", "dsp"]
+body:
+  - type: textarea
+    id: symptoms
+    attributes:
+      label: Audio symptoms
+      description: Describe the issue (NaN/silence dropout, click/zipper noise, runaway feedback, tuning error, CPU spike).
+    validations:
+      required: true
+  - type: dropdown
+    id: sample_rate
+    attributes:
+      label: Sample rate
+      options:
+        - "44100 Hz"
+        - "48000 Hz"
+        - "88200 Hz"
+        - "96000 Hz"
+        - "192000 Hz"
+        - "Other"
+    validations:
+      required: true
+  - type: input
+    id: block_size
+    attributes:
+      label: Buffer / block size
+      placeholder: e.g. 64, 128, 256, 512, 1024 (or variable)
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Affected engine / effect / filter
+      placeholder: e.g. HALL 16, ACID 24, FM6, VOX-ML, Master Limiter
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal repro (song JSON, SPL snippet, or preset)
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Build / runtime
+      placeholder: Browser WASM / VST3 / AU / Standalone / Native app

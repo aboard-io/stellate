@@ -15,8 +15,8 @@ verse("I IV VI V")
 chorus("I IV VI V")
 bridge(cycle("UP45"))
 
-drums(drums_girl_group())
-themes(themes_synthpop())
+drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x.", R: ".......x........"})
+themes(["1..1.883648..83-", "1...1...6.......", "5...45.....4..32"])
 
 drummer("DRUM:TIGHT KIT", "80", 5, 0)
 bass("ANALOG:ACID", "ACID", 0, 4, 0)

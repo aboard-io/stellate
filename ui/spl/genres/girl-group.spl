@@ -15,8 +15,8 @@ verse("I VI IV V I VI IV V")
 chorus("I VI IV V I VI IV V")
 bridge(cycle("TWOFIVE"))
 
-drums(drums_girl_group())
-themes(themes_disco())
+drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.xxx.x.x.x.", O: "..x............."})
+themes(["14.3..88..8..88.", "..3.......1.....", "...4...4-..555.."])
 
 drummer("DRUM:DRUM KIT", "STD", 5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)

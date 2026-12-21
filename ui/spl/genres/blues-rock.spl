@@ -14,8 +14,8 @@ verse("IV I V IV I VII I IV")
 chorus("IV I V IV I VII I IV")
 bridge(cycle("TWELVE"))
 
-drums(drums_jangle_pop())
-themes(themes_blues())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "xxx.x.x.x.x.x.x."})
+themes(["1.11--4.6..111.8", "..1...1...5...1.", "55.4--..54--4323"])
 
 drummer("DRUM:DRUM KIT", "STD", 2, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 13, 0)

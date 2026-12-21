@@ -271,6 +271,8 @@ interface S88Model {
   mangle(type: string, o?: { p?: Record<string, any> } | null, drums?: boolean): { type: string; on: number; p: Record<string, any> } | null;
   SMOOTH: string[]; STUTTER_LENS: string[];
   TX_OPS: string[];
+  /** when each knob a global LFO drives was last set by the LFO: the host's echo of it is not the player's hand */
+  _globalLfoGuardUntil?: Map<string, number>;
   TRANSITIONS: {op?:string; name:string; icon:string; pad:string; colour:string; tip:string}[];
   REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_BARS: number[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };

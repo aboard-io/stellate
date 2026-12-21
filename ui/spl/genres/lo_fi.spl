@@ -14,7 +14,7 @@ verse(cycle("TWOFIVE"))
 chorus(cycle("BOOM"))
 bridge(cycle("FIFTIES"))
 
-drums(drums_chip())
+drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.xxx.xxx.", O: "..x............."})
 themes(["1-----..5-..3-..", "3---------5-----", "..5-.3--..2-1---"])
 
 drummer("DRUM:DEEP KIT", "80", 2, 0)

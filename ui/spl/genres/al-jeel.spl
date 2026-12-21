@@ -16,7 +16,7 @@ chorus(cycle("CADENCE"))
 bridge(named("BRIDGE", "IV I V VI"))
 
 drums({K: "x.....x.x.......", S: "..x.x.....x.x.x.", C: backbeat(), H: sixteenths()})
-themes(themes_disco())
+themes(["....1.1111.1..3.", "..1...1...1.....", "4..34..34.3....."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 16, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)

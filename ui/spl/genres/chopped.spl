@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 30, 35, "VIB", 3, "FREE", 10)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(1995, "Houston", "stellate")
-placed(0.6743, 0.4994, "parents", ["G-FUNK", "WITCH HOUSE"])
+placed(0.6743, 0.4994, "parents", ["G-FUNK", "WITCH HOUSE", "CRUNK", "STHN HIP-HOP", "TRAP", "INSTR HIP"])

@@ -29,4 +29,4 @@ motion_insert(2, "BBD", 9, 21)
 rules(1, 0, 4, ["HUMAN"])
 
 began(1984, "London", "stellate")
-placed(0.2917, 0.7424, "parents", ["SHOEGAZE", "AMBIENT POP", "BALEARIC"])
+placed(0.2917, 0.7424, "parents", ["SHOEGAZE", "AMBIENT POP", "BALEARIC", "DRAMASCORE", "YAYUE", "VAPORWAVE"])

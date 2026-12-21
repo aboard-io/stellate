@@ -1,4 +1,4 @@
-// Exercise the drum track's Load preset picker and the native sound menu.
+// The page's buttons and SYS's lists are readable (4.5 to 1) in each of the four themes.
 import assert from 'node:assert/strict';
 import {chromium, studio} from './site.mjs';
 const browser=await chromium.launch();
@@ -6,7 +6,8 @@ try{
   const page=await browser.newPage();
   page.setDefaultTimeout(10000);
   await page.goto(studio());
-  const check=async selector=>{
+  await page.waitForFunction(()=>window.S88SplHome?.ui.ready,null,{timeout:60000});
+  const check=async(selector,theme)=>{
     const labels=page.locator(selector);
     await labels.first().waitFor({state:'attached'});
     const failures=await labels.evaluateAll(elements=>{
@@ -14,7 +15,7 @@ try{
         const v=n/255;
         return y+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
       },0);
-      return elements.filter(el=>{
+      return elements.filter(el=>el.offsetWidth&&!el.disabled&&el.textContent.trim()).filter(el=>{
         let bg=el;
         while(bg.parentElement&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(bg).backgroundImage==='none')bg=bg.parentElement;
         const style=getComputedStyle(bg);
@@ -24,17 +25,14 @@ try{
           const paper=luminance(color);
           return (Math.max(ink,paper)+.05)/(Math.min(ink,paper)+.05)<4.5;
         });
-      }).map(el=>el.textContent.slice(0,40));
+      }).map(el=>el.className+': '+el.textContent.trim().slice(0,30)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,12);
     });
-    assert.deepEqual(failures,[],selector);
+    assert.deepEqual(failures,[],theme);
   };
-  await page.getByText('SND',{exact:true}).first().click();
-  await check('.n9-toolbar select,.n9-toolbar option');
-  await page.getByText('Track rows',{exact:true}).click();
-  const preset=page.locator('[title="Browse Presets"]').first();
-  await preset.hover();
-  await check('.pick-btn-lbl');
-  await preset.click();
-  await page.locator('.pk-card').first().hover();
-  await check('.pk-card-nm,.pk-card-sub,.pk-tab,.pk-search,.pk-title');
+  await page.locator('button[title^="Unified SPL IDE"]').click();
+  await page.locator('.sys-mod-row').first().waitFor();
+  for(const theme of ['paper','chalk','slate','obsidian']){
+    await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;},theme);
+    await check('.p-btn:not(.t-green),.wb-row-lbl,.sys-row-badge,.sys-insp-title,.sys-insp-about',theme);
+  }
 }finally{await browser.close();}

@@ -15,7 +15,7 @@ verse("IV I VI V")
 chorus("IV I VI V")
 bridge(cycle("UP45"))
 
-drums(drums_jangle_pop())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.xxx.x.x.x.x.x.", O: "..............x."})
 themes(themes_synthpop())
 
 drummer("DRUM:DRUM KIT", "STD", 2, 0)

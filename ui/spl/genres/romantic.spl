@@ -16,7 +16,7 @@ chorus("I VI IV V III VI II V")
 bridge(cycle("TANGO"))
 
 drums({})
-themes(themes_fado())
+themes(["1........1......", "1...1.......5...", "543-2.....1.5..1"])
 
 drummer("DRUM:PERC KIT", "PERC", -4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)

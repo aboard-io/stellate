@@ -1,0 +1,297 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _render_row_mix(song_d, tr, ti, col, ctx)
+  let eq = tr.eq ?? {}
+  let eq_on = eq.on != false
+  let lvl_v = round(tr.level ?? 80)
+  let pan_v = round(tr.pan ?? 0)
+  let wid_v = round(tr.width ?? 100)
+  let is_mono = (wid_v <= 0)
+  let sa = (type(tr.sends) == "list" and len(tr.sends) > 0) ? round(tr.sends[0] ?? 0) : 0
+  let sb = (type(tr.sends) == "list" and len(tr.sends) > 1) ? round(tr.sends[1] ?? 0) : 0
+  let sc = (type(tr.sends) == "list" and len(tr.sends) > 2) ? round(tr.sends[2] ?? 0) : 0
+  let ins_list = type(tr.inserts) == "list" ? tr.inserts : []
+  let gbanks = (type(ctx.global_lfo_banks) == "map") ? ctx.global_lfo_banks : {}
+  let ins_specs = (type(ctx.insert_specs) == "map") ? ctx.insert_specs : {}
+  let g_out = tr.out ?? 0
+  let out_lbl = "MST"
+  if g_out > 0
+    let groups_l = type(song_d.groups) == "list" ? song_d.groups : []
+    if (g_out - 1) < len(groups_l) and groups_l[g_out - 1] != none and groups_l[g_out - 1].name != ""
+      out_lbl = str(groups_l[g_out - 1].name)
+    else
+      out_lbl = "SUB " + str(g_out)
+    end
+  end
+
+  let ins_cards = []
+  for ins in ins_list as si
+    if ins != none
+      let itype = (ins.type != none and ins.type != "") ? str(ins.type) : "OFF"
+      let ion = ins.on != 0 and ins.on != false
+      let imix = round(ins.mix ?? 100)
+      let ip = type(ins.p) == "list" ? ins.p : [50, 50, 50, 50]
+      let spec = has(ins_specs, itype) ? ins_specs[itype] : none
+      let pdefs = (spec != none and type(spec.params) == "list") ? spec.params : []
+      let fmeta = p_fx_meta(itype)
+      let p_sliders = []
+      for pd in pdefs as pi
+        if pi < 4
+          let pv = round((pi < len(ip) ? ip[pi] : pd.def) ?? 50)
+          let pmin = pd.min ?? 0
+          let pmax = pd.max ?? 100
+          let plbl = _raw_fx_param_val_lbl(pd, pv)
+          let p_lbl = str(pd.label ?? ("P" + str(pi + 1)))
+          let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""
+          push(p_sliders, p_slider(p_lbl, pmin, pmax, 1, pv, plbl, {do: "mix_ins_param", track: ti, slot: si, idx: pi, quiet: true}, {col: fmeta.col, def: pd.def ?? 50, mode: p_mode}))
+        end
+      end
+      let led_btn = {
+        t: "button",
+        c: "p-btn p-fx-led-btn",
+        a: {type: "button", title: ion ? "Bypass insert FX" : "Enable insert FX", "aria-label": ion ? "Bypass insert FX" : "Enable insert FX", "aria-pressed": ion ? "true" : "false"},
+        on: {click: {do: "mix_ins_toggle", track: ti, slot: si}},
+        ch: [p_el("span", ion ? "p-fx-led on" : "p-fx-led", [])]
+      }
+      let hdr_r = []
+      if spec != none and type(spec.modes) == "list" and len(spec.modes) > 0
+        let mi = clamp(round(ins.mode ?? 0), 0, len(spec.modes) - 1)
+        let nm = (mi + 1) % len(spec.modes)
+        push(hdr_r, p_btn("", str(spec.modes[mi]), false, "amber", "Cycle mode", {do: "mix_ins_mode", track: ti, slot: si, value: nm}))
+      end
+      push(hdr_r, p_btn("close", "", false, "red", "Remove insert FX", {do: "mix_ins_remove", track: ti, slot: si}))
+      let pick_node = p_menu("fx", itype, "ins_slot_pick", {track: ti, slot: si}, false, "", "Change insert FX type")
+      let vis_node = p_fx_vis("ins:" + str(ti) + ":" + str(si), itype, fmeta.fam, fmeta.kind, itype)
+      let deck_nodes = [
+        p_slider("MIX", 0, 100, 1, imix, str(imix) + "%", {do: "mix_ins_mix", track: ti, slot: si, quiet: true}, {col: fmeta.col, def: 100, mod: {track: ti, pad: 0, dst: "INSERT " + str(si + 1) + " MIX"}})
+      ]
+      if len(p_sliders) > 0
+        push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
+      end
+      push(ins_cards, p_fx_unit("insert", itype, "INS " + str(si + 1), ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
+    end
+  end
+  if len(ins_list) < 3
+    push(ins_cards, p_menu("plus", "ADD FX · " + out_lbl, "track_fx", {track: ti}, false, "cyan", "Add insert FX & output routing"))
+  end
+
+  return p_el_s("div", "raw-inline-body raw-inline-mix", {"border-top": "3px solid " + col}, [
+    p_el("div", "raw-inline-strip-box", [
+      p_wave("raw-vu-horiz", [p_el_a("div", "track-vu-fill", {"data-vu-track": str(ti), style: "background:" + col}, [])], {title: "Track meter"}),
+      p_slider("PAN", -100, 100, 1, pan_v, _raw_pan_str(pan_v), {do: "mix_track_pan", track: ti, quiet: true}, {col: "#111111", fmt: "pan", def: 0, cls: "m-trpan-" + str(ti), mod: {track: ti, pad: 0, dst: "VOICE PAN"}}),
+      p_slider("WIDTH", 0, 200, 1, wid_v, str(wid_v) + "%", {do: "mix_track_width", track: ti, quiet: true}, {col: "#0099CC", def: 100, mode: "spread", cls: "m-trwid-" + str(ti), mod: {track: ti, pad: 0, dst: "TRACK WIDTH"}}),
+      p_el("div", "raw-cluster", [
+        p_btn("mono", is_mono ? "MONO" : "ST", is_mono, "blue", "Toggle Stereo / Mono", {do: "mix_toggle_mono", track: ti, stop: true}),
+        p_btn("phase", "", tr.phase == true, "violet", "Phase invert", {do: "mix_toggle_phase", track: ti, stop: true})
+      ])
+    ]),
+    p_el("div", "raw-eq-bay", [
+      p_el("div", "raw-cluster", [
+        p_btn("eq", eq_on ? "EQ ON" : "EQ OFF", eq_on, "cyan", "Toggle Track EQ", {do: "mix_eq_toggle", track: ti}),
+        p_btn("", "FLAT", false, "", "Reset EQ flat", {do: "mix_eq_flat", track: ti})
+      ]),
+      _raw_eq_svg("track:" + str(ti), eq, col, ti)
+    ]),
+    p_el("div", "raw-inline-sends", [
+      p_el("div", "raw-sends-hdr", [p_icon("send", 13), p_txt("span", "raw-grp-lbl", "SENDS")]),
+      p_slider(_raw_send_lbl(song_d, 0), 0, 100, 1, sa, str(sa), {do: "mix_track_send", track: ti, send: 0, quiet: true}, {col: "#0099CC", def: 0, cls: "m-trsnd-" + str(ti) + "-0", mod: {track: ti, pad: 0, dst: "SEND A"}}),
+      p_slider(_raw_send_lbl(song_d, 1), 0, 100, 1, sb, str(sb), {do: "mix_track_send", track: ti, send: 1, quiet: true}, {col: "#FFB800", def: 0, cls: "m-trsnd-" + str(ti) + "-1", mod: {track: ti, pad: 0, dst: "SEND B"}}),
+      p_slider(_raw_send_lbl(song_d, 2), 0, 100, 1, sc, str(sc), {do: "mix_track_send", track: ti, send: 2, quiet: true}, {col: "#7B2CBF", def: 0, cls: "m-trsnd-" + str(ti) + "-2", mod: {track: ti, pad: 0, dst: "SEND C"}})
+    ]),
+    p_el("div", "raw-ins-rack", ins_cards)
+  ])
+end
+
+
+def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
+  let kit_arr = type(tr.kit) == "list" ? tr.kit : []
+  let ins_specs = (type(ctx.insert_specs) == "map") ? ctx.insert_specs : {}
+  let pm_arr = type(tr.pad_mutes) == "list" ? tr.pad_mutes : []
+  let ps_arr = type(tr.pad_solos) == "list" ? tr.pad_solos : []
+  let flt_names = type(ctx.filter_names) == "list" ? ctx.filter_names : ["OFF", "LP"]
+  let groups_l = type(song_d.groups) == "list" ? song_d.groups : []
+  let g_out = tr.out ?? 0
+  let bus_lbl = "MST"
+  if g_out > 0 and (g_out - 1) < len(groups_l) and groups_l[g_out - 1] != none and groups_l[g_out - 1].name != ""
+    bus_lbl = str(groups_l[g_out - 1].name)
+  elif g_out > 0
+    bus_lbl = "SUB " + str(g_out)
+  end
+  let zr = (st != none and st.zoom_row != none) ? str(st.zoom_row) : ""
+  let out_rows = []
+  for pi in range(8)
+    let kp = (pi < len(kit_arr) and kit_arr[pi] != none) ? kit_arr[pi] : {}
+    let pnm = (kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(pi)
+    let pcol = raw_track_color((ti + pi) % 8)
+    let is_m = (pi < len(pm_arr) and pm_arr[pi] == true)
+    let is_s = (pi < len(ps_arr) and ps_arr[pi] == true)
+    let p_op0 = (type(kp.ops) == "list" and len(kp.ops) > 0 and kp.ops[0] != none) ? kp.ops[0] : {}
+    let tune_v = round(p_op0.coarse ?? 0)
+    let dec_v = round((kp.env != none and kp.env.d != none) ? kp.env.d : 220)
+    let cut_v = round(kp.cut ?? kp.cutoff ?? 110)
+    let res_v = round(kp.res ?? 15)
+    let drv_v = round(kp.drive ?? 0)
+    let src_lvl = round(kp.level ?? 100)
+    let flt_i = clamp(round(kp.filter ?? 1), 0, max(0, len(flt_names) - 1))
+    let flt_lbl = len(flt_names) > 0 ? str(flt_names[flt_i]) : "LP"
+    let menv_obj = type(kp.menv) == "map" ? kp.menv : {}
+    let fenv_mseg = (type(menv_obj.pts) == "list" and len(menv_obj.pts) >= 2)
+    let d_fa = round(menv_obj.a ?? 5)
+    let d_fd = round(menv_obj.d ?? 300)
+    let d_fs = round(menv_obj.s ?? 0)
+    let d_fr = round(menv_obj.r ?? 300)
+    let d_famt = round(kp.fenv ?? 0)
+    let d_famt_lbl = d_famt > 0 ? ("+" + str(d_famt)) : str(d_famt)
+    let d_key = round(kp.keytrack ?? 30)
+    let d_fenv_svg = fenv_mseg ? _raw_mseg_svg(ti, pi, menv_obj, "#F07C00", kp, 4) : _raw_adsr_svg(ti, pi, {a: d_fa, d: d_fd, s: d_fs, r: d_fr}, "#F07C00", kp, 4)
+    let d_fenv_bay = p_el("div", "raw-env-bay raw-fenv-bay", [
+      p_el("div", "raw-cluster", [
+        p_txt("span", "raw-env-tag flt", "FLT"),
+        p_menu("eq", flt_lbl, "filter_pick", {track: ti, pad: pi}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose pad filter model"),
+        p_btn("", "ADSR", not fenv_mseg, "amber", "Pad filter ADSR", {do: "snd_env_toggle_mseg", track: ti, pad: pi, env: 4, mode: "adsr"}),
+        p_btn("", "MSEG", fenv_mseg, "amber", "Pad filter MSEG", {do: "snd_env_toggle_mseg", track: ti, pad: pi, env: 4, mode: "mseg"})
+      ]),
+      d_fenv_svg,
+      p_el("div", "raw-pair", [
+        p_slider("AMT", -127, 127, 1, d_famt, d_famt_lbl, {do: "se_patch_field", track: ti, pad: pi, path: ["fenv"], label: "FLT ENV AMT", num: true, quiet: true}, {col: "#F07C00", def: 0, cls: "fenv-amt-isl"}),
+        p_slider("KEY", 0, 100, 1, d_key, str(d_key) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["keytrack"], label: "KEYTRACK", num: true, quiet: true}, {col: "#0099CC", def: 30})
+      ])
+    ])
+
+    let stp = type(kp.strip) == "map" ? kp.strip : {}
+    let stp_lvl = round(stp.level ?? 100)
+    let stp_pan = round(stp.pan ?? 0)
+    let stp_sends = type(stp.sends) == "list" ? stp.sends : [0, 0, 0]
+    let sa = len(stp_sends) > 0 ? round(stp_sends[0] ?? 0) : 0
+    let sb = len(stp_sends) > 1 ? round(stp_sends[1] ?? 0) : 0
+    let sc = len(stp_sends) > 2 ? round(stp_sends[2] ?? 0) : 0
+    let stp_eq = type(stp.eq) == "map" ? stp.eq : {}
+    let eq_on = (stp_eq.on != false and stp_eq.on != 0)
+    let stp_ins = stp.insert
+    let ins_rack_ch = []
+    if stp_ins != none and stp_ins.type != none and str(stp_ins.type) != "OFF" and str(stp_ins.type) != ""
+      let itype = str(stp_ins.type)
+      let ion = (stp_ins.on != 0 and stp_ins.on != false)
+      let imix = round(stp_ins.mix ?? 100)
+      let ip = type(stp_ins.p) == "list" ? stp_ins.p : [50, 50, 50, 50]
+      let spec = has(ins_specs, itype) ? ins_specs[itype] : none
+      let pdefs = (spec != none and type(spec.params) == "list") ? spec.params : []
+      let fmeta = p_fx_meta(itype)
+      let p_sliders = []
+      for pd in pdefs as ppi
+        if ppi < 4
+          let pv = round((ppi < len(ip) ? ip[ppi] : pd.def) ?? 50)
+          let p_lbl = str(pd.label ?? ("P" + str(ppi + 1)))
+          let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""
+          push(p_sliders, p_slider(p_lbl, pd.min ?? 0, pd.max ?? 100, 1, pv, _raw_fx_param_val_lbl(pd, pv), {do: "pad_ins_param", track: ti, pad: pi, idx: ppi, quiet: true}, {col: fmeta.col, def: pd.def ?? 50, mode: p_mode}))
+        end
+      end
+      let led_btn = {
+        t: "button",
+        c: "p-btn p-fx-led-btn",
+        a: {type: "button", title: ion ? "Bypass pad insert FX" : "Enable pad insert FX", "aria-label": ion ? "Bypass pad insert FX" : "Enable pad insert FX", "aria-pressed": ion ? "true" : "false"},
+        on: {click: {do: "pad_ins_toggle", track: ti, pad: pi}},
+        ch: [p_el("span", ion ? "p-fx-led on" : "p-fx-led", [])]
+      }
+      let hdr_r = []
+      if spec != none and type(spec.modes) == "list" and len(spec.modes) > 0
+        let mi = clamp(round(stp_ins.mode ?? 0), 0, len(spec.modes) - 1)
+        let nm = (mi + 1) % len(spec.modes)
+        push(hdr_r, p_btn("", str(spec.modes[mi]), false, "amber", "Cycle mode", {do: "pad_ins_mode", track: ti, pad: pi, value: nm}))
+      end
+      push(hdr_r, p_btn("close", "", false, "red", "Remove pad insert FX", {do: "pad_ins_remove", track: ti, pad: pi}))
+      let pick_node = p_menu("fx", itype, "pad_ins_pick", {track: ti, pad: pi}, false, "", "Change pad insert FX")
+      let vis_node = p_fx_vis("padins:" + str(ti) + ":" + str(pi), itype, fmeta.fam, fmeta.kind, itype)
+      let deck_nodes = [
+        p_slider("MIX", 0, 100, 1, imix, str(imix) + "%", {do: "pad_ins_mix", track: ti, pad: pi, quiet: true}, {col: fmeta.col, def: 100})
+      ]
+      if len(p_sliders) > 0
+        push(deck_nodes, p_grid("raw-fx-params", p_sliders, none))
+      end
+      push(ins_rack_ch, p_fx_unit("insert", itype, "PAD FX", ion, [led_btn], hdr_r, pick_node, vis_node, deck_nodes, ion ? "" : "BYPASSED"))
+    else
+      push(ins_rack_ch, p_menu("plus", "ADD PAD FX", "pad_ins_pick", {track: ti, pad: pi}, false, "cyan", "Add insert FX to " + pnm))
+    end
+
+    let p_id = "pad:" + str(ti) + ":" + str(pi)
+    let row_cls = "lane-row row-track row-drum-pad mode-sound"
+    if zr == p_id
+      row_cls = row_cls + " is-zoomed"
+    end
+    if is_m
+      row_cls = row_cls + " silenced"
+    end
+    let pad_head = _raw_head_wrap("", [
+      p_el_s("div", "track-stripe", {background: pcol}, []),
+      p_el("div", "track-head-inner", [
+        p_el("div", "track-head-top", [
+          p_txt("span", "raw-pad-badge", "P" + str(pi + 1)),
+          p_txt("span", "track-name-btn", pnm),
+          p_el("div", "track-ms", [
+            p_btn("play", "", false, "green", "Audition " + pnm, {do: "preview_note", track: ti, pitch: pi, ms: 260, stop: true}),
+            p_btn("", "M", is_m, "red", "Mute pad " + pnm, {do: "pad_toggle_mute", track: ti, pad: pi, stop: true}),
+            p_btn("", "S", is_s, "amber", "Solo pad " + pnm, {do: "pad_toggle_solo", track: ti, pad: pi, stop: true}),
+            _raw_zoom_btn(st, p_id)
+          ])
+        ]),
+        p_el("div", "raw-head-vol-row", [
+          p_slider("VOL", 0, 127, 1, stp_lvl, str(stp_lvl), {do: "pad_strip_field", track: ti, pad: pi, field: "level", quiet: true}, {col: pcol, def: 100, cls: "raw-head-vol"}),
+          p_el("div", "raw-head-vu", [p_el_a("div", "pad-vu-fill", {"data-vu-pad": str(ti) + ":" + str(pi), style: "background:" + pcol}, [])])
+        ]),
+        p_el("div", "raw-pad-bus-row", [
+          p_txt("span", "raw-pad-bus-pill", "-> " + bus_lbl)
+        ])
+      ])
+    ])
+    let pad_body = p_el("div", "lane-body raw-inline-row", [
+      p_el_s("div", "raw-inline-body raw-inline-sound raw-inline-mix raw-inline-sndmix raw-pad-sndmix", {"border-top": "3px solid " + pcol}, [
+        p_el("div", "raw-inline-sliders drum-6", [
+          p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_patch_field", track: ti, pad: pi, path: ["ops", 0, "coarse"], label: "TUNE", num: true, quiet: true}, {col: pcol, def: 0}),
+          p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_patch_field", track: ti, pad: pi, path: ["env", "d"], label: "DECAY", num: true, quiet: true}, {col: pcol, fmt: "time", def: 220}),
+          p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pi, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: pcol, def: 110}),
+          p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pi, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: pcol, def: 15}),
+          p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0}),
+          p_slider("GAIN", 0, 100, 1, src_lvl, str(src_lvl) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["level"], label: "PAD GAIN", num: true, quiet: true}, {col: "#00A859", def: 100})
+        ]),
+        d_fenv_bay,
+        p_el("div", "raw-sndmix-sep", [p_txt("span", "raw-sndmix-tag", "MIX")]),
+        p_el("div", "raw-inline-strip-box", [
+          p_wave("raw-vu-horiz", [p_el_a("div", "pad-vu-fill", {"data-vu-pad": str(ti) + ":" + str(pi), style: "background:" + pcol}, [])], {title: pnm + " meter"}),
+          p_slider("LEVEL", 0, 127, 1, stp_lvl, str(stp_lvl), {do: "pad_strip_field", track: ti, pad: pi, field: "level", quiet: true}, {col: pcol, def: 100}),
+          p_slider("PAN", -100, 100, 1, stp_pan, _raw_pan_str(stp_pan), {do: "pad_strip_field", track: ti, pad: pi, field: "pan", quiet: true}, {col: "#111111", fmt: "pan", def: 0})
+        ]),
+        p_el("div", "raw-eq-bay", [
+          p_el("div", "raw-cluster", [
+            p_btn("eq", eq_on ? "EQ ON" : "EQ OFF", eq_on, "cyan", "Toggle " + pnm + " EQ", {do: "pad_eq_toggle", track: ti, pad: pi}),
+            p_btn("", "FLAT", false, "", "Reset " + pnm + " EQ flat", {do: "pad_eq_flat", track: ti, pad: pi})
+          ]),
+          _raw_eq_svg(p_id, stp_eq, pcol, none)
+        ]),
+        p_el("div", "raw-inline-sends", [
+          p_slider(_raw_send_lbl(song_d, 0), 0, 100, 1, sa, str(sa), {do: "pad_strip_send", track: ti, pad: pi, send: 0, quiet: true}, {col: "#0099CC", def: 0}),
+          p_slider(_raw_send_lbl(song_d, 1), 0, 100, 1, sb, str(sb), {do: "pad_strip_send", track: ti, pad: pi, send: 1, quiet: true}, {col: "#FFB800", def: 0}),
+          p_slider(_raw_send_lbl(song_d, 2), 0, 100, 1, sc, str(sc), {do: "pad_strip_send", track: ti, pad: pi, send: 2, quiet: true}, {col: "#7B2CBF", def: 0})
+        ]),
+        p_el("div", "raw-ins-rack", ins_rack_ch)
+      ])
+    ])
+    push(out_rows, p_el_a("div", row_cls, {"data-track": str(ti), "data-drum-pad": str(pi)}, [pad_head, pad_body]))
+  end
+  return out_rows
+end
+
+
+def _render_row_sound_mix(song_d, tr, ti, col, ctx)
+  let snd_el = _render_row_sound(tr, ti, col, ctx)
+  let mix_el = _render_row_mix(song_d, tr, ti, col, ctx)
+  let kids = []
+  for node in snd_el.ch
+    push(kids, node)
+  end
+  push(kids, p_el("div", "raw-sndmix-sep", [p_txt("span", "raw-sndmix-tag", "MIX")]))
+  for node in mix_el.ch
+    push(kids, node)
+  end
+  return p_el_s("div", "raw-inline-body raw-inline-sound raw-inline-mix raw-inline-sndmix", {"border-top": "3px solid " + col}, kids)
+end

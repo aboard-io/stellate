@@ -1,0 +1,329 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _raw_head_wrap(card_cls, ch)
+  return p_el("div", "lane-head", [p_el("div", "lane-head-card " + card_cls, ch)])
+end
+
+
+def _raw_fx_param_val_lbl(pd, raw_v)
+  let rv = round(raw_v ?? 50)
+  if pd != none and type(pd.list) == "list" and len(pd.list) > 0
+    let li = clamp(rv, 0, len(pd.list) - 1)
+    return str(pd.list[li])
+  end
+  return str(rv)
+end
+
+
+def _raw_lfo_mod_cnt(pch, li)
+  let srcs = [2, 3, 12, 13]
+  let code = srcs[clamp(li, 0, 3)]
+  let n = 0
+  if pch != none and type(pch.mod) == "list"
+    for r in pch.mod
+      if r != none and r.src == code and (r.amt ?? 0) != 0
+        n = n + 1
+      end
+    end
+  end
+  return n
+end
+
+
+def _raw_mod_has(pch, dst)
+  if pch != none and type(pch.mod) == "list"
+    for r in pch.mod
+      if r != none and r.dst == dst and (r.amt ?? 0) != 0
+        return true
+      end
+    end
+  end
+  return false
+end
+
+
+def _raw_lfo_is_cube(pch, li)
+  if pch != none and type(pch.lfo) == "list" and li < len(pch.lfo) and pch.lfo[li] != none
+    return (pch.lfo[li].shape == 13)
+  end
+  return false
+end
+
+
+def _raw_cube_name(tr, ctx)
+  let op0 = (tr.patch != none and type(tr.patch.ops) == "list" and len(tr.patch.ops) > 0) ? tr.patch.ops[0] : none
+  if op0 != none and op0.table != none and op0.table != ""
+    return str(op0.table)
+  end
+  if type(ctx.cube_names) == "list" and len(ctx.cube_names) > 0
+    return str(ctx.cube_names[0])
+  end
+  return "CUBE"
+end
+
+
+def _raw_cube_idx(tr, ctx)
+  let nm = _raw_cube_name(tr, ctx)
+  if type(ctx.cube_names) == "list"
+    for cn in ctx.cube_names as ci
+      if cn == nm
+        return ci
+      end
+    end
+  end
+  return 0
+end
+
+
+def _raw_mode_short(rv)
+  if rv == "ops"
+    return "O"
+  end
+  if rv == "lanes"
+    return "L"
+  end
+  if rv == "sound" or rv == "mix"
+    return "S"
+  end
+  return "A"
+end
+
+
+def _raw_view_icon(rv)
+  if rv == "ops"
+    return "ops"
+  end
+  if rv == "lanes"
+    return "lanes"
+  end
+  if rv == "sound" or rv == "mix"
+    return "sndmix"
+  end
+  return "arrange"
+end
+
+
+def _raw_fmt_ms(ms)
+  let v = round(ms ?? 0)
+  if v < 1000
+    return str(v) + "ms"
+  end
+  return str(round(v / 100) / 10) + "s"
+end
+
+
+def _raw_adsr_svg(ti, pad, env_obj, col, pch, env_idx_opt)
+  let eidx = env_idx_opt != none ? round(env_idx_opt) : 0
+  let ea = clamp((env_obj != none and env_obj.a != none) ? env_obj.a : 10, 0, 15000)
+  let ed = clamp((env_obj != none and env_obj.d != none) ? env_obj.d : 220, 0, 30000)
+  let es = clamp((env_obj != none and env_obj.s != none) ? env_obj.s : 80, 0, 100)
+  let er = clamp((env_obj != none and env_obj.r != none) ? env_obj.r : 240, 0, 30000)
+  let w = 224
+  let h = 76
+  let y_b = h - 10
+  let y_t = 12
+  let y_span = y_b - y_t
+  let seg_a = (w - 28) * 0.28
+  let seg_d = (w - 28) * 0.30
+  let seg_s = (w - 28) * 0.14
+  let seg_r = (w - 28) * 0.28
+  let ax = 10 + pow(ea / 15000, 0.36) * seg_a
+  let dx = ax + 4 + pow(ed / 30000, 0.36) * seg_d
+  let sy = y_b - (es / 100) * y_span
+  let sx = dx + seg_s
+  let rx = min(w - 8, sx + 4 + pow(er / 30000, 0.36) * seg_r)
+  let d_line = "M 8," + p_f1(y_b) + " L " + p_f1(ax) + "," + p_f1(y_t) + " L " + p_f1(dx) + "," + p_f1(sy) + " L " + p_f1(sx) + "," + p_f1(sy) + " L " + p_f1(rx) + "," + p_f1(y_b)
+  let d_fill = d_line + " L 8," + p_f1(y_b) + " Z"
+  let env_pfx = eidx == 4 ? "MOD ENV " : "AMP ENV "
+  let ma = _raw_mod_has(pch, env_pfx + "A") ? "1" : "0"
+  let md = _raw_mod_has(pch, env_pfx + "D") ? "1" : "0"
+  let ms = _raw_mod_has(pch, env_pfx + "S") ? "1" : "0"
+  let mr = _raw_mod_has(pch, env_pfx + "R") ? "1" : "0"
+  return {
+    t: "svg", svg: true, c: "raw-adsr-svg",
+    a: {viewBox: "0 0 " + str(w) + " " + str(h), "data-env-svg": str(ti) + ":" + str(pad) + ":" + str(eidx), title: "Drag A, D, S, R handles to shape · Drop L1–L3 onto any handle to modulate"},
+    ch: [
+      p_svg_el("line", {x1: "8", y1: str(y_b), x2: str(w - 8), y2: str(y_b), stroke: "#D4D1C7", "stroke-width": "1"}, []),
+      p_svg_el("path", {class: "n9-env-fill", d: d_fill, fill: col, "fill-opacity": "0.16"}, []),
+      p_svg_el("path", {class: "n9-env-line", d: d_line, fill: "none", stroke: col, "stroke-width": "2.4"}, []),
+      p_svg_el("path", {class: "n9-env-mod-line", d: "", fill: "none", stroke: "#1D5BFF", "stroke-width": "1.8", "stroke-dasharray": "3 2", opacity: "0", "pointer-events": "none"}, []),
+      p_svg_el("circle", {class: "env-mod-ring", "data-env-mod-ring": "a", cx: p_f1(ax), cy: p_f1(y_t), r: "9", fill: "none", stroke: "#1D5BFF", "stroke-width": "2.2", opacity: ma, "pointer-events": "none"}, []),
+      p_svg_el("circle", {class: "env-mod-ring", "data-env-mod-ring": "ds", cx: p_f1(dx), cy: p_f1(sy), r: "9", fill: "none", stroke: "#1D5BFF", "stroke-width": "2.2", opacity: md, "pointer-events": "none"}, []),
+      p_svg_el("circle", {class: "env-mod-ring", "data-env-mod-ring": "s", cx: p_f1(sx), cy: p_f1(sy), r: "9", fill: "none", stroke: "#1D5BFF", "stroke-width": "2.2", opacity: ms, "pointer-events": "none"}, []),
+      p_svg_el("circle", {class: "env-mod-ring", "data-env-mod-ring": "r", cx: p_f1(rx), cy: p_f1(y_b), r: "9", fill: "none", stroke: "#1D5BFF", "stroke-width": "2.2", opacity: mr, "pointer-events": "none"}, []),
+      p_svg_el("circle", {cx: p_f1(ax), cy: p_f1(y_t), r: "6", fill: "#FFB800", stroke: "#111111", "stroke-width": "2", "data-env-handle": "a", "data-env-track": str(ti), "data-env-pad": str(pad), "data-env-idx": str(eidx), "data-mod-drop": env_pfx + "A", "data-mod-track": str(ti), "data-mod-pad": str(pad)}, []),
+      p_svg_el("circle", {cx: p_f1(dx), cy: p_f1(sy), r: "6", fill: "#1D5BFF", stroke: "#111111", "stroke-width": "2", "data-env-handle": "ds", "data-env-track": str(ti), "data-env-pad": str(pad), "data-env-idx": str(eidx), "data-mod-drop": env_pfx + "D", "data-mod-track": str(ti), "data-mod-pad": str(pad)}, []),
+      p_svg_el("circle", {cx: p_f1(sx), cy: p_f1(sy), r: "5.5", fill: "#00A859", stroke: "#111111", "stroke-width": "2", "data-env-handle": "s", "data-env-track": str(ti), "data-env-pad": str(pad), "data-env-idx": str(eidx), "data-mod-drop": env_pfx + "S", "data-mod-track": str(ti), "data-mod-pad": str(pad)}, []),
+      p_svg_el("circle", {cx: p_f1(rx), cy: p_f1(y_b), r: "6", fill: "#E52521", stroke: "#111111", "stroke-width": "2", "data-env-handle": "r", "data-env-track": str(ti), "data-env-pad": str(pad), "data-env-idx": str(eidx), "data-mod-drop": env_pfx + "R", "data-mod-track": str(ti), "data-mod-pad": str(pad)}, [])
+    ]
+  }
+end
+
+
+def _raw_mseg_svg(ti, pad, env_obj, col, pch, env_idx_opt)
+  let eidx = env_idx_opt != none ? round(env_idx_opt) : 0
+  let pts = (env_obj != none and type(env_obj.pts) == "list" and len(env_obj.pts) >= 2) ? env_obj.pts : [[1800, 100, -25], [2200, 68, 15], [3500, 0, -30]]
+  let tot = 0
+  for p in pts
+    let dt = (type(p) == "list" and len(p) > 0) ? max(0, p[0] ?? 0) : max(0, p.t ?? 0)
+    tot = tot + dt
+  end
+  let denom = max(100, tot)
+  let w = 224
+  let h = 76
+  let x0 = 8
+  let x_span = w - 16
+  let y_t = 12
+  let y_b = h - 10
+  let y_span = y_b - y_t
+  let d_line = "M " + p_f1(x0) + "," + p_f1(y_b)
+  let handles = []
+  let rings = []
+  let cum = 0
+  let last_x = x0
+  let n_pts = len(pts)
+  for p in pts as pi
+    let dt = (type(p) == "list" and len(p) > 0) ? max(0, p[0] ?? 0) : max(0, p.t ?? 0)
+    let lv = (type(p) == "list" and len(p) > 1) ? clamp(p[1] ?? 0, 0, 100) : clamp(p.v ?? 0, 0, 100)
+    cum = cum + dt
+    let px = x0 + clamp(cum / denom, 0, 1) * x_span
+    let py = y_b - (lv / 100) * y_span
+    last_x = px
+    d_line = d_line + " L " + p_f1(px) + "," + p_f1(py)
+    let env_pfx = eidx == 4 ? "MOD ENV " : "AMP ENV "
+    let dst = env_pfx + "S"
+    if pi == 1
+      dst = env_pfx + "D"
+    end
+    if pi == n_pts - 1
+      dst = env_pfx + "R"
+    end
+    if pi == 0
+      dst = env_pfx + "A"
+    end
+    let m_op = _raw_mod_has(pch, dst) ? "1" : "0"
+    push(rings, p_svg_el("circle", {class: "env-mod-ring", "data-mseg-mod-ring": str(pi), "data-mod-dst": dst, cx: p_f1(px), cy: p_f1(py), r: "8.5", fill: "none", stroke: "#1D5BFF", "stroke-width": "2", opacity: m_op, "pointer-events": "none"}, []))
+    push(handles, p_svg_el("circle", {cx: p_f1(px), cy: p_f1(py), r: "5", fill: "#FFB800", stroke: "#111111", "stroke-width": "1.8", "data-mseg-pt": str(pi), "data-mseg-track": str(ti), "data-mseg-pad": str(pad), "data-mseg-env": str(eidx), "data-mod-drop": dst, "data-mod-track": str(ti), "data-mod-pad": str(pad)}, []))
+  end
+  let d_fill = d_line + " L " + p_f1(last_x) + "," + p_f1(y_b) + " L " + p_f1(x0) + "," + p_f1(y_b) + " Z"
+  let svg_ch = [
+    p_svg_el("line", {x1: str(x0), y1: str(y_b), x2: str(w - 8), y2: str(y_b), stroke: "#D4D1C7", "stroke-width": "1"}, []),
+    p_svg_el("path", {class: "n9-env-fill", d: d_fill, fill: col, "fill-opacity": "0.14"}, []),
+    p_svg_el("path", {class: "n9-env-line", d: d_line, fill: "none", stroke: col, "stroke-width": "2.4"}, [])
+  ]
+  for rg in rings
+    push(svg_ch, rg)
+  end
+  for hd in handles
+    push(svg_ch, hd)
+  end
+  return {t: "svg", svg: true, c: "raw-mseg-svg", a: {viewBox: "0 0 " + str(w) + " " + str(h), "data-mseg-svg": str(ti) + ":" + str(eidx), "data-mseg-pad": str(pad), title: "Drag breakpoints · Drop L1–L3 onto any handle to modulate · Dbl-click to add point"}, ch: svg_ch}
+end
+
+
+def _raw_eq_svg(target_id, eq_obj, col, ti_opt)
+  let eq_on = (eq_obj == none or (eq_obj.on != false and eq_obj.on != 0))
+  let cut_v = round((eq_obj != none and eq_obj.cut != none) ? eq_obj.cut : 0)
+  let low_v = round((eq_obj != none and eq_obj.low != none) ? eq_obj.low : 64)
+  let mid_v = round((eq_obj != none and eq_obj.mid != none) ? eq_obj.mid : 64)
+  let hi_v = round((eq_obj != none and eq_obj.high != none) ? eq_obj.high : 64)
+  let cls = eq_on ? "raw-eq-svg" : "raw-eq-svg bypass"
+  let cut_lbl = cut_v > 0 ? "ON" : "OFF"
+  let summary = "HPF " + cut_lbl + " · L " + _raw_eq_db(low_v) + "dB · M " + _raw_eq_db(mid_v) + "dB · H " + _raw_eq_db(hi_v) + "dB"
+  let h_low = {cx: "56.5", cy: "38", r: "6", fill: "#FFB800", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "low", "data-eq-target": target_id}
+  let h_mid = {cx: "125.8", cy: "38", r: "6", fill: "#00A859", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "mid", "data-eq-target": target_id}
+  let h_hi = {cx: "188.4", cy: "38", r: "6", fill: "#0099CC", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "high", "data-eq-target": target_id}
+  if ti_opt != none
+    h_low["data-mod-drop"] = "EQ LOW"
+    h_low["data-mod-track"] = str(ti_opt)
+    h_low["data-mod-pad"] = "0"
+    h_mid["data-mod-drop"] = "EQ MID"
+    h_mid["data-mod-track"] = str(ti_opt)
+    h_mid["data-mod-pad"] = "0"
+    h_hi["data-mod-drop"] = "EQ HIGH"
+    h_hi["data-mod-track"] = str(ti_opt)
+    h_hi["data-mod-pad"] = "0"
+  end
+  return p_el("div", "raw-eq-curve-wrap", [
+    {
+      t: "svg", svg: true, c: cls,
+      a: {viewBox: "0 0 224 76", "data-eq-svg": target_id, title: "Drag HPF, LOW, MID, or HIGH handles · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag MID or wheel for Q · Dbl-click handle to reset"},
+      ch: [
+        p_svg_el("line", {x1: "56.5", y1: "4", x2: "56.5", y2: "72", stroke: "#E4E1D7", "stroke-width": "1"}, []),
+        p_svg_el("line", {x1: "125.8", y1: "4", x2: "125.8", y2: "72", stroke: "#E4E1D7", "stroke-width": "1"}, []),
+        p_svg_el("line", {x1: "195.1", y1: "4", x2: "195.1", y2: "72", stroke: "#E4E1D7", "stroke-width": "1"}, []),
+        p_svg_el("line", {x1: "8", y1: "38", x2: "216", y2: "38", stroke: "#C8C5BA", "stroke-width": "1"}, []),
+        p_svg_el("path", {class: "raw-eq-fill", d: "", fill: col, "fill-opacity": "0.16"}, []),
+        p_svg_el("path", {class: "raw-eq-line", d: "M 8,38 L 216,38", fill: "none", stroke: col, "stroke-width": "2.4"}, []),
+        p_svg_el("circle", {cx: "8", cy: "38", r: "5.5", fill: "#E52521", stroke: "#111111", "stroke-width": "2", "data-eq-handle": "hpf", "data-eq-target": target_id}, []),
+        p_svg_el("circle", h_low, []),
+        p_svg_el("circle", h_mid, []),
+        p_svg_el("circle", h_hi, [])
+      ]
+    },
+    p_txt("span", "raw-env-readout raw-eq-readout", summary)
+  ])
+end
+
+
+def _raw_row_lfos(bank_id, ctx_banks, compact)
+  let b = (type(ctx_banks) == "map" and has(ctx_banks, str(bank_id))) ? ctx_banks[str(bank_id)] : none
+  let cls = compact == true ? "raw-head-lfos compact" : "raw-head-lfos"
+  return p_el("div", cls, [
+    p_lfo_wave(bank_id, 0, 38, 18, _raw_lfo_mod_cnt(b, 0), _raw_lfo_is_cube(b, 0)),
+    p_lfo_wave(bank_id, 1, 38, 18, _raw_lfo_mod_cnt(b, 1), _raw_lfo_is_cube(b, 1)),
+    p_lfo_wave(bank_id, 2, 38, 18, _raw_lfo_mod_cnt(b, 2), _raw_lfo_is_cube(b, 2))
+  ])
+end
+
+
+def _raw_send_lbl(song_d, fi)
+  let fx_list = type(song_d.fx) == "list" ? song_d.fx : []
+  if fi < len(fx_list) and fx_list[fi] != none
+    let ft = str(fx_list[fi].type ?? "OFF")
+    if ft != "" and ft != "OFF"
+      return ft
+    end
+  end
+  return "FX " + str(fi + 1)
+end
+
+
+def _raw_has_auto(song_d, scope, idx, param)
+  if type(song_d.automation) != "list"
+    return false
+  end
+  for ln in song_d.automation
+    if ln != none and ln.target != none and ln.on != 0 and ln.on != false
+      let lm = str(ln.target.module ?? "")
+      let lp = str(ln.target.param ?? "")
+      if scope == "track"
+        if lm == "" and (ln.target.track ?? -1) == idx and lp == param
+          return true
+        end
+      elif lm == scope and (ln.target.k ?? 0) == idx and lp == param
+        return true
+      end
+    end
+  end
+  return false
+end
+
+
+def _raw_is_mix_auto_lane(ln)
+  if ln == none or ln.target == none
+    return false
+  end
+  let lm = str(ln.target.module ?? "")
+  if lm == "master" or lm == "bus" or lm == "send"
+    return true
+  end
+  if lm == ""
+    let lp = str(ln.target.param ?? "")
+    if lp == "level" or lp == "pan" or lp == "width" or lp == "sendA" or lp == "sendB" or lp == "sendC"
+      return true
+    end
+  end
+  return false
+end

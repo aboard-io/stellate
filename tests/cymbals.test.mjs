@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const read=f=>readFileSync(new URL('../ui/'+f,import.meta.url));
 const window={};
 const fetch=async f=>({ok:true,text:async()=>read(f).toString()});
-for(const f of ['os/core/spl.js','studio/lib/spl-bridge.js','model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
+for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js'])
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();

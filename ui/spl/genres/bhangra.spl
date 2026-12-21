@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 10, 30, "NONE", 0, "FREE", 10)
 rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
 
 began(1972, "Jalandhar", "stellate")
-placed(0.2781, 0.669, "near MERENGUE", ["MERENGUE", "FORRO", "MBAQANGA"])
+placed(0.2781, 0.669, "near MERENGUE", ["MERENGUE", "FORRO", "MBAQANGA", "PUNJABI POP", "QAWWALI", "FILMI"])

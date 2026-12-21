@@ -414,16 +414,16 @@ push(presets, patch({
 push(presets, patch({
   name: "ROBOT VOX", cat: "LEAD",
   patch: {
-    cut: 94, fenv: 12, menv: {a: 10, s: 40, r: 200}, bits: 8, rate: 2,
-    speech: {rate: 110, size: 90, vib: 0, glide: 10},
-    ops: [{type: "VOICE", engine: 3, vel: 45, env: {a: 5, d: 300, s: 90, r: 80}, voiceType: 4}],
+    filter: 0, fenv: 12, menv: {a: 10, s: 40, r: 200}, bits: 8, rate: 2,
+    speech: {rate: 110, size: 90, vib: 0, glide: 0},
+    ops: [{type: "VOICE", engine: 0, vel: 45, env: {a: 5, d: 300, s: 90, r: 80}, voiceType: 4, style: 8, diction: 88, cons: 90, breath: 0}],
     lfo: [
       {rate: 86, delay: 300, depth: 0},
       {},
       {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
       {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
     ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 12}, {src: 2, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 12}],
   },
   lyric: "we are the robots we are the sound",
 }))

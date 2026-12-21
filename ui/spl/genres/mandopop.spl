@@ -15,8 +15,8 @@ verse("I VI IV V")
 chorus("I VI IV V")
 bridge(cycle("UP45"))
 
-drums(drums_mandopop())
-themes(themes_city_pop())
+drums({K: "x.....x...x.....", S: "....x.......x...", H: "x.xxx.xxx.x.x.xx", R: "...x............"})
+themes(["..656..83.84644.", "..3...5...5...1.", "3..66..52.6-...2"])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)

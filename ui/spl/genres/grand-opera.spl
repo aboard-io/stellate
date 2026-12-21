@@ -16,8 +16,8 @@ chorus("I IV V I VI IV V I")
 bridge(cycle("TANGO"))
 
 # the pit, not a dance band: timpani on the strong beats, the bass drum on the bar
-drums({T: "x.......x.......", K: "x..............."})
-themes(themes_tango())
+drums({T: "x.......x.x.....", K: "x...............", R: "...x............"})
+themes(["1.........6.5--.", "...3......3.....", "5...4....34...3."])
 
 drummer("DRUM:PERC KIT", "PERC", -10, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)

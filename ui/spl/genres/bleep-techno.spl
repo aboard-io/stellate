@@ -16,7 +16,7 @@ chorus(cycle("STORM"))
 bridge(cycle("DARK"))
 
 drums(drums_bleep_techno())
-themes(themes_techno())
+themes(["11.111.1..151...", "...........1....", "16.8....6.53.4.."])
 
 drummer("DRUM:TIGHT KIT", "80", 11, 1)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 6, 0)

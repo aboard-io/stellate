@@ -16,7 +16,7 @@ chorus(cycle("DRIVE"))
 bridge(cycle("DROP"))
 
 drums({K: "x..x..x.x.....x.", S: "....x....x..x..x", H: eighths(), R: offbeats(), T: "x.x..xxxx.x..xxx"})
-themes(themes_funk())
+themes(["...1.1611367.1.1", "..7...5...7...5.", "..5..31.54.1..1-"])
 
 drummer("DRUM:DRUM KIT", "STD", -2, 0)
 bass("FM6:FM BASS", "BASS", 0, -2, 0)

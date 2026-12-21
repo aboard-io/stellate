@@ -88,11 +88,145 @@ function abcLenStr(steps) {
  * @param {{ name?: string, len?: number, notes?: Array<{s:number, n:number, l?:number, v?:number, w?:string}> }} pat
  * @param {{ bpm?: number, key?: number|string, minor?: boolean, meter?: string, clef?: string, barSteps?: number }} [opts]
  */
+// Standard 5-line drum kit mapping (bottom line = E4, top line = F5; hs = half-spaces from top line F5)
+const DRUM_MAP = [
+  { abc: 'F',  print: 'F', head: '',  hs: 7,  name: 'KICK' },  // bottom space (F4, standard oval)
+  { abc: 'c',  print: 'c', head: '',  hs: 3,  name: 'SNARE' }, // 3rd space (C5, standard oval)
+  { abc: 'e',  print: 'e', head: 'x', hs: 1,  name: 'CLAP' },  // 4th space (E5, x-head)
+  { abc: 'g',  print: 'g', head: 'x', hs: -1, name: 'CH' },    // above top line (G5, x-head)
+  { abc: '^g', print: 'g', head: 'x', hs: -1, name: 'OH', open: true }, // open hat (G5, x + o)
+  { abc: 'A',  print: 'A', head: '',  hs: 5,  name: 'TOM' },   // 2nd space (A4, standard oval)
+  { abc: '^c', print: 'c', head: 'x', hs: 3,  name: 'RIM' },   // 3rd space (C5, x-head)
+  { abc: 'a',  print: 'a', head: 'x', hs: -2, name: 'BELL' },  // ledger above top (A5, x-head)
+];
+const DRUM_ABC_MAP_LINES = [
+  // In abc2svg, omit heads= for standard filled oval noteheads (heads=normal hides the glyph!)
+  ...DRUM_MAP.map(d => d.head ? `%%map drum ${d.abc} print=${d.print} heads=${d.head}` : `%%map drum ${d.abc} print=${d.print}`),
+  '%%voicemap drum',
+];
+
+function drumInfoOf(pad) {
+  return DRUM_MAP[((pad | 0) % 8 + 8) % 8];
+}
+
+function velToDynamic(vel) {
+  const v = Math.max(1, Math.min(127, Math.round(Number(vel) || 100)));
+  if (v < 36) return 'pp';
+  if (v < 56) return 'p';
+  if (v < 76) return 'mp';
+  if (v < 96) return 'mf';
+  if (v < 114) return 'f';
+  return 'ff';
+}
+const DYN_RANK = { pp: 0, p: 1, mp: 2, mf: 3, f: 4, ff: 5 };
+
+const barSvgCache = new Map();
+let sharedCssGiven = false;
+// the engraver's one style sheet, given once to the surface that shows the bars (api.onStyle: the Studio puts it in its page)
+function giveSharedCss(svgStr) {
+  if (sharedCssGiven || !api.onStyle) return;
+  const m = /<style[^>]*>([\s\S]*?)<\/style>/i.exec(svgStr || '');
+  if (m) { sharedCssGiven = true; api.onStyle(m[1]); }
+}
+
+function buildBarAbc(barNotes, opts) {
+  const barStart = opts.barStart | 0;
+  const barSteps = Math.max(4, opts.barSteps || 16);
+  const barEnd = barStart + barSteps;
+  const ks = opts.ks;
+  const preferFlat = !!opts.preferFlat;
+  const isDrums = !!opts.isDrums;
+  const showDyn = opts.showDyn !== false;
+  const barAcc = Object.create(null);
+  const byStep = new Map();
+  for (let i = 0; i < barNotes.length; i++) {
+    const nt = barNotes[i];
+    if (nt.s < barStart || nt.s >= barEnd) continue;
+    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
+    byStep.get(nt.s).push(nt);
+  }
+  const onsets = [];
+  for (let s = barStart; s < barEnd; s++) if (byStep.has(s)) onsets.push(s);
+  const pieces = [];
+  const noteSpans = [];
+  let charPos = 0;
+  let cur = barStart;
+  let lastDyn = opts.lastDyn || '';
+  let lastDynVel = opts.lastDynVel ?? 92;
+  let lastDynStep = opts.lastDynStep ?? -99;
+  const lyricWords = [];
+  let hasLyrics = false;
+
+  const pushTok = tok => { pieces.push(tok); charPos += tok.length; };
+
+  for (let oi = 0; oi < onsets.length; oi++) {
+    const s = onsets[oi];
+    if (s > cur) {
+      pushTok('z' + abcLenStr(s - cur));
+      cur = s;
+    }
+    const nextStop = oi + 1 < onsets.length ? onsets[oi + 1] : barEnd;
+    const chord = byStep.get(s);
+    const rawDur = Math.max(1, chord[0].l);
+    const dur = Math.min(rawDur, nextStop - s);
+    const tied = rawDur > (barEnd - s) && nextStop === barEnd;
+    const maxVel = Math.max(...chord.map(c => Number(c.v) || 100));
+    let deco = '';
+    if (showDyn) {
+      const dyn = velToDynamic(maxVel);
+      if (!lastDyn) {
+        deco += '!' + dyn + '!'; lastDyn = dyn; lastDynVel = maxVel; lastDynStep = s;
+      } else if (dyn !== lastDyn && s - lastDynStep >= 8) {
+        const nxt = oi + 1 < onsets.length ? byStep.get(onsets[oi + 1]) : null;
+        const nxtVel = nxt ? Math.max(...nxt.map(c => Number(c.v) || 100)) : lastDynVel;
+        if (maxVel >= lastDynVel + 22 && nxtVel < maxVel - 12) deco += '!>!';
+        else { deco += '!' + dyn + '!'; lastDyn = dyn; lastDynVel = maxVel; lastDynStep = s; }
+      } else if (maxVel >= lastDynVel + 24 || (maxVel >= 118 && lastDynVel < 104)) {
+        deco += '!>!';
+      }
+    }
+    let bodyTok = '';
+    if (isDrums) {
+      if (chord.some(c => drumInfoOf(c.n).open)) deco += '!open!';
+      const uniq = [];
+      const seen = new Set();
+      for (const c of chord) {
+        const d = drumInfoOf(c.n);
+        if (!seen.has(d.abc)) { seen.add(d.abc); uniq.push(d.abc); }
+      }
+      bodyTok = deco + (uniq.length === 1 ? uniq[0] : '[' + uniq.join('') + ']') + abcLenStr(dur);
+    } else if (chord.length === 1) {
+      bodyTok = deco + midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat) + abcLenStr(dur) + (tied ? '-' : '');
+    } else {
+      bodyTok = deco + '[' + chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat)).join('') + ']' + abcLenStr(dur) + (tied ? '-' : '');
+    }
+    const c0 = charPos;
+    pushTok(bodyTok);
+    noteSpans.push({ c0, c1: charPos, s0: s - barStart, s1: s - barStart + rawDur });
+    const w = !isDrums ? (chord.find(c => c.w && c.w.trim())?.w?.trim() || '') : '';
+    if (w) { hasLyrics = true; lyricWords.push(w); } else lyricWords.push('*');
+    cur = s + dur;
+    if (cur % 4 === 0 && cur < barEnd) pushTok(' ');
+  }
+  if (cur < barEnd) pushTok('z' + abcLenStr(barEnd - cur));
+  return {
+    abc: pieces.join(''),
+    noteSpans,
+    lyricWords,
+    hasLyrics,
+    lastDyn,
+    lastDynVel,
+    lastDynStep,
+  };
+}
+
 function patternToAbc(pat, opts = {}) {
   const len = Math.max(4, (pat && pat.len) || 16);
-  const barSteps = Math.max(4, opts.barSteps || 16); // default 16th-note grid, 4/4 = 16 steps/bar
+  const barSteps = Math.max(4, opts.barSteps || 16);
   const bpm = Math.round(opts.bpm || 120);
-  const keyStr = typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor);
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const showDyn = opts.dynamics !== false;
+  const keyStr = isDrums ? 'C' : (typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor));
   const ks = keySigMap(keyStr);
   const preferFlat = ks.count < 0;
   const notes = (pat && Array.isArray(pat.notes) ? pat.notes : [])
@@ -100,70 +234,33 @@ function patternToAbc(pat, opts = {}) {
     .filter(nt => nt.s < len)
     .sort((a, b) => a.s - b.s || a.n - b.n);
 
-  // Choose clef automatically from median pitch unless overridden
-  let clef = opts.clef || '';
+  let clef = isDrums ? 'perc' : (opts.clef || '');
   if (!clef) {
     if (notes.length) {
       const sortedP = notes.map(x => x.n).sort((a, b) => a - b);
-      const med = sortedP[Math.floor(sortedP.length / 2)];
-      clef = med < 57 ? 'bass' : 'treble';
+      clef = sortedP[Math.floor(sortedP.length / 2)] < 57 ? 'bass' : 'treble';
     } else clef = 'treble';
-  }
-
-  // Group notes by onset step
-  /** @type {Map<number, typeof notes>} */
-  const byStep = new Map();
-  for (const nt of notes) {
-    if (!byStep.has(nt.s)) byStep.set(nt.s, []);
-    byStep.get(nt.s).push(nt);
   }
 
   const bars = [];
   const lyricWords = [];
   let hasLyrics = false;
+  let lastDyn = '';
+  let lastDynVel = 92;
+  let lastDynStep = -99;
 
   for (let barStart = 0; barStart < len; barStart += barSteps) {
-    const barEnd = Math.min(len, barStart + barSteps);
-    /** @type {Record<string, number>} */
-    const barAcc = Object.create(null);
-    const tokens = [];
-    let cur = barStart;
-
-    // Collect onsets inside this bar
-    const onsets = [];
-    for (let s = barStart; s < barEnd; s++) if (byStep.has(s)) onsets.push(s);
-
-    for (let oi = 0; oi < onsets.length; oi++) {
-      const s = onsets[oi];
-      if (s > cur) {
-        tokens.push('z' + abcLenStr(s - cur));
-        cur = s;
-      }
-      const nextStop = oi + 1 < onsets.length ? onsets[oi + 1] : barEnd;
-      const chord = byStep.get(s);
-      const rawDur = Math.max(1, chord[0].l);
-      const dur = Math.min(rawDur, nextStop - s);
-      const tied = rawDur > (barEnd - s) && nextStop === barEnd;
-      if (chord.length === 1) {
-        const p = midiToAbcPitch(chord[0].n, ks.map, barAcc, preferFlat);
-        tokens.push(p + abcLenStr(dur) + (tied ? '-' : ''));
-      } else {
-        const ps = chord.map(c => midiToAbcPitch(c.n, ks.map, barAcc, preferFlat)).join('');
-        tokens.push('[' + ps + ']' + abcLenStr(dur) + (tied ? '-' : ''));
-      }
-      const w = chord.find(c => c.w && c.w.trim())?.w?.trim() || '';
-      if (w) { hasLyrics = true; lyricWords.push(w); }
-      else lyricWords.push('*');
-      cur = s + dur;
-      // Add beat spacing between quarter-note boundaries for clean beaming
-      if (cur % 4 === 0 && cur < barEnd) tokens.push(' ');
-    }
-    if (cur < barEnd) tokens.push('z' + abcLenStr(barEnd - cur));
-    bars.push(tokens.join('').replace(/\s+/g, ' ').trim());
+    const b = buildBarAbc(notes, { barStart, barSteps, ks, preferFlat, isDrums, showDyn, lastDyn, lastDynVel, lastDynStep });
+    bars.push(b.abc.replace(/\s+/g, ' ').trim());
+    if (b.hasLyrics) hasLyrics = true;
+    for (const w of b.lyricWords) lyricWords.push(w);
+    lastDyn = b.lastDyn;
+    lastDynVel = b.lastDynVel;
+    lastDynStep = b.lastDynStep;
   }
 
   const meter = opts.meter || (barSteps === 12 ? '3/4' : barSteps === 24 ? '6/8' : '4/4');
-  const title = (pat && pat.name) ? String(pat.name) : 'Pattern';
+  const title = (pat && pat.name) ? String(pat.name) : (isDrums ? 'Drums' : 'Pattern');
   const lines = [
     'X:1',
     'T:' + title,
@@ -171,6 +268,7 @@ function patternToAbc(pat, opts = {}) {
     'L:1/16',
     'Q:1/4=' + bpm,
     'K:' + keyStr + (clef && clef !== 'treble' ? ' clef=' + clef : ''),
+    ...(isDrums ? DRUM_ABC_MAP_LINES : []),
     bars.join(' | ') + ' |]',
   ];
   if (hasLyrics) lines.push('w: ' + lyricWords.join(' '));
@@ -270,9 +368,25 @@ function abcToPattern(abcText, opts = {}) {
     return Math.max(0, Math.min(127, (oct + 1) * 12 + LETTER_SEMI[upper] + acc));
   }
 
+  const DYN_VEL = { pp: 28, p: 46, mp: 66, mf: 88, f: 106, ff: 120 };
+  let curVel = 96;
+  let nextAccent = false;
+
   while (i < body.length) {
     const ch = body[i];
     if (/\s/.test(ch)) { i++; continue; }
+    if (ch === '!') {
+      const endBang = body.indexOf('!', i + 1);
+      if (endBang > i) {
+        const dec = body.slice(i + 1, endBang).toLowerCase();
+        if (DYN_VEL[dec] !== undefined) curVel = DYN_VEL[dec];
+        else if (dec === '>' || dec === 'accent') nextAccent = true;
+        i = endBang + 1;
+        continue;
+      }
+      i++;
+      continue;
+    }
     if (ch === '|' || ch === ':' || ch === ']') {
       if (ch === '|') barAcc = Object.create(null);
       i++;
@@ -301,6 +415,8 @@ function abcToPattern(abcText, opts = {}) {
       if (body[i] === '-') { tied = true; i++; }
       const w = lyricTokens[lyricIdx++] || '';
       const cleanW = (w === '*' || w === '_' || w === '-') ? '' : w;
+      const hitVel = nextAccent ? Math.min(127, curVel + 18) : curVel;
+      nextAccent = false;
       for (let pi = 0; pi < pitches.length; pi++) {
         const midi = pitches[pi];
         if (pendingTies.has(midi)) {
@@ -308,7 +424,7 @@ function abcToPattern(abcText, opts = {}) {
           notes[prevIdx].l += dur;
           if (!tied) pendingTies.delete(midi);
         } else {
-          const nt = { s: step, n: midi, l: dur, v: 96 };
+          const nt = { s: step, n: midi, l: dur, v: hitVel };
           if (pi === 0 && cleanW) nt.w = cleanW;
           notes.push(nt);
           if (tied) pendingTies.set(midi, notes.length - 1);
@@ -319,6 +435,8 @@ function abcToPattern(abcText, opts = {}) {
     }
     if (/[\^_=A-Ga-g]/.test(ch)) {
       const p = readPitch();
+      const hitVel = nextAccent ? Math.min(127, curVel + 18) : curVel;
+      nextAccent = false;
       if (p !== null) {
         const dur = readDur();
         let tied = false;
@@ -330,7 +448,7 @@ function abcToPattern(abcText, opts = {}) {
           notes[prevIdx].l += dur;
           if (!tied) pendingTies.delete(p);
         } else {
-          const nt = { s: step, n: p, l: dur, v: 96 };
+          const nt = { s: step, n: p, l: dur, v: hitVel };
           if (cleanW) nt.w = cleanW;
           notes.push(nt);
           if (tied) pendingTies.set(p, notes.length - 1);
@@ -414,7 +532,7 @@ function escapeXml(s) {
 /**
  * Engrave an ABC 2.2 string or Stellate Pattern into clean standalone SVG + structured draw ops + hit boxes.
  * @param {string | { name?: string, len?: number, notes?: any[] }} input
- * @param {{ width?: number, height?: number, bpm?: number, key?: number|string, minor?: boolean, clef?: string, meter?: string, space?: number, stepUnit?: number, barSteps?: number, fg?: string, muted?: string, accent?: string, bg?: string, selected?: Set<number>|number[], playStep?: number }} [opts]
+ * @param {{ isDrums?: boolean, width?: number, height?: number, bpm?: number, key?: number|string, minor?: boolean, clef?: string, meter?: string, space?: number, stepUnit?: number, barSteps?: number, fg?: string, muted?: string, accent?: string, bg?: string, selected?: Set<number>|number[], playStep?: number, dynamics?: boolean }} [opts]
  */
 function engrave(input, opts = {}) {
   const isStr = typeof input === 'string';
@@ -745,6 +863,207 @@ function renderAbc2Svg(abcText, opts = {}) {
   return { engine: 'built-in', svg: res.svg, engrave: res };
 }
 
-const api = { patternToAbc, abcToPattern, engrave, renderAbc2Svg, keyNameOf, keySigMap };
+function renderAbcMeasureCore(abcBody, headerOpts) {
+  const lib = typeof window !== 'undefined' ? /** @type {any} */ (window).abc2svg : null;
+  if (!lib || typeof lib.Abc !== 'function') return null;
+  const keyStr = headerOpts.keyStr || 'C';
+  const clef = headerOpts.clef || 'treble';
+  const isDrums = !!headerOpts.isDrums;
+  const cacheKey = `${clef}|${keyStr}|${isDrums ? 1 : 0}|${abcBody}`;
+  const hit = barSvgCache.get(cacheKey);
+  if (hit) return hit;
+
+  const headerLines = [
+    '%%pagewidth 220px',
+    '%%leftmargin 0px',
+    '%%rightmargin 0px',
+    '%%topspace 0px',
+    '%%botmargin 0px',
+    '%%staffsep 0px',
+    '%%scale 0.65',
+    'X:1',
+    'M:none',
+    'L:1/16',
+    'K:' + keyStr + (clef && clef !== 'treble' ? ' clef=' + clef : ''),
+    ...(isDrums ? DRUM_ABC_MAP_LINES : []),
+  ];
+  const prefix = headerLines.join('\n') + '\n';
+  const fullAbc = prefix + abcBody + ' |\n';
+  const annos = [];
+  let rawSvg = '';
+  try {
+    const inst = new lib.Abc({
+      img_out: s => { rawSvg += s; },
+      errmsg: () => {},
+      read_file: () => '',
+      anno_stop: (t, s, e, x, y, w, h) => { annos.push({ t, s, e, x, y, w, h }); },
+    });
+    inst.tosvg('s88bar', fullAbc);
+  } catch (_) { return null; }
+  if (!rawSvg.includes('<svg')) return null;
+
+  giveSharedCss(rawSvg);
+
+  // Extract scale, staff bottom Y, and inline stdef path so SVGs have ZERO duplicate IDs
+  const scMatch = /<g class="g" transform="scale\(([\d.]+)\)">/.exec(rawSvg);
+  const sc = scMatch ? parseFloat(scMatch[1]) || 0.87 : 0.87;
+  const useMatch = /<use x="[\d.]+" y="([\d.]+)" xlink:href="#stdef"\/>/.exec(rawSvg);
+  const staffBotY = useMatch ? parseFloat(useMatch[1]) || 59 : 59;
+  const stdefMatch = /<path id="stdef" class="slW" d="([^"]+)"\/>/.exec(rawSvg);
+  const stdefD = stdefMatch ? stdefMatch[1] : 'm0 0h220m-220 -6h220m-220 -6h220m-220 -6h220m-220 -6h220';
+  const stWMatch = /h([\d.]+)/.exec(stdefD);
+  const staffW = stWMatch ? parseFloat(stWMatch[1]) || 220 : 220;
+
+  // Strip <style> and <defs>, inline the staff lines directly
+  const gOpen = rawSvg.indexOf('<g class="g"');
+  const gClose = rawSvg.lastIndexOf('</g>');
+  if (gOpen < 0 || gClose < 0) return null;
+  let innerG = rawSvg.slice(gOpen, gClose + 4);
+  innerG = innerG.replace(
+    /<use x="[\d.]+" y="[\d.]+" xlink:href="#stdef"\/>/,
+    `<path class="slW" transform="translate(0,${staffBotY.toFixed(1)})" d="${stdefD}"/>`
+  );
+
+  // Compute exact clef+key+meter right edge for seamless bar cropping
+  let cropX = 0;
+  for (const a of annos) {
+    if (a.t === 'clef' || a.t === 'key' || a.t === 'meter') {
+      const right = (Number(a.x) || 0) + (Number(a.w) || 0);
+      if (right > cropX) cropX = right;
+    }
+  }
+  if (cropX <= 0) cropX = isDrums ? 28 : 26;
+  const vbY = (staffBotY - 52) * sc;
+  const vbH = 84 * sc;
+  const res = {
+    innerG,
+    sc,
+    staffBotY,
+    staffW,
+    cropX,
+    vbY,
+    vbH,
+    prefixLen: prefix.length,
+    annos,
+  };
+  if (barSvgCache.size >= 256) barSvgCache.delete(barSvgCache.keys().next().value);
+  barSvgCache.set(cacheKey, res);
+  return res;
+}
+
+function engraveTimelineGutter(opts = {}) {
+  const W = Math.max(36, Math.round(opts.width || 54));
+  const H = Math.max(54, Math.round(opts.height || 78));
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const clef = isDrums ? 'perc' : (opts.clef === 'bass' ? 'bass' : 'treble');
+  const keyStr = isDrums ? 'C' : (typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor));
+
+  const core = renderAbcMeasureCore('z16', { keyStr, clef, isDrums });
+  if (core) {
+    const vbW = Math.max(24, (core.cropX + 2) * core.sc);
+    return {
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" class="f1 tune0" fill="currentColor" stroke-width=".7" viewBox="0 ${core.vbY.toFixed(1)} ${vbW.toFixed(1)} ${core.vbH.toFixed(1)}" width="${W}" height="${H}" preserveAspectRatio="none">${core.innerG}</svg>`,
+      width: W,
+      height: H,
+      clef,
+    };
+  }
+  // Headless fallback when abc2svg isn't loaded
+  const eng = engrave({ name: '', len: 16, notes: [] }, { width: Math.max(120, W * 2), height: H, key: keyStr, clef, isDrums });
+  return { svg: eng.svg, width: W, height: H, clef };
+}
+
+function engraveTimelineStrip(pat, opts = {}) {
+  const barWidth = Math.max(48, Math.round(opts.barWidth || 112));
+  const bars = Math.max(1, Math.round(opts.bars || 4));
+  const H = Math.max(54, Math.round(opts.height || 78));
+  const startBar = Math.max(0, Math.round(opts.startBar || 0));
+  const isDrums = !!opts.isDrums || opts.clef === 'perc';
+  const barSteps = 16;
+  const totalSteps = bars * barSteps;
+  const patLen = Math.max(4, (pat && pat.len) || 16);
+  const rawNotes = (pat && Array.isArray(pat.notes)) ? pat.notes : [];
+  const keyStr = isDrums ? 'C' : (typeof opts.key === 'string' ? opts.key : keyNameOf(opts.key || 0, !!opts.minor));
+  const ks = keySigMap(keyStr);
+  const preferFlat = ks.count < 0;
+  let clef = isDrums ? 'perc' : (opts.clef || '');
+  if (!clef) {
+    if (rawNotes.length) {
+      const sorted = rawNotes.map(x => x.n | 0).sort((a, b) => a - b);
+      clef = sorted[Math.floor(sorted.length / 2)] < 57 ? 'bass' : 'treble';
+    } else clef = 'treble';
+  }
+
+  const lib = typeof window !== 'undefined' ? /** @type {any} */ (window).abc2svg : null;
+  if (!lib || typeof lib.Abc !== 'function') {
+    const eng = engrave(pat, { width: bars * barWidth, height: H, key: keyStr, clef, isDrums, dynamics: opts.dynamics !== false });
+    return { svg: eng.svg, width: bars * barWidth, height: H, clef, engine: 'built-in' };
+  }
+
+  // Tile pattern notes across totalSteps
+  const tiled = [];
+  for (let repOff = 0; repOff < totalSteps; repOff += patLen) {
+    for (let i = 0; i < rawNotes.length; i++) {
+      const nt = rawNotes[i];
+      const ns = (nt.s | 0) + repOff;
+      if (ns < 0 || ns >= totalSteps) continue;
+      const nl = Math.max(1, Math.min(nt.l | 0 || 1, totalSteps - ns));
+      tiled.push({ s: ns, n: nt.n | 0, l: nl, v: nt.v ?? 100, w: nt.w || '' });
+    }
+  }
+  tiled.sort((a, b) => a.s - b.s || a.n - b.n);
+
+  const barSvgs = [];
+  let lastDyn = '';
+  let lastDynVel = 92;
+  let lastDynStep = -99;
+  for (let b = 0; b < bars; b++) {
+    const barStart = b * barSteps;
+    const built = buildBarAbc(tiled, {
+      barStart,
+      barSteps,
+      ks,
+      preferFlat,
+      isDrums,
+      showDyn: opts.dynamics !== false,
+      lastDyn, lastDynVel, lastDynStep,
+    });
+    lastDyn = built.lastDyn;
+    lastDynVel = built.lastDynVel;
+    lastDynStep = built.lastDynStep;
+    const core = renderAbcMeasureCore(built.abc, { keyStr, clef, isDrums });
+    if (!core) continue;
+
+    // Build playhead note highlight overlays aligned to anno_stop note boxes
+    const absBarStart = (startBar + b) * barSteps;
+    const rects = [];
+    for (const a of core.annos) {
+      if (a.t !== 'note') continue;
+      const relC = a.s - core.prefixLen;
+      const span = built.noteSpans.find(sp => relC >= sp.c0 - 1 && relC <= sp.c1);
+      if (!span) continue;
+      const rx = ((Number(a.x) || 0) - 2) * core.sc;
+      const ry = (core.staffBotY + (Number(a.y) || -20) - 6) * core.sc;
+      const rw = Math.max(8, ((Number(a.w) || 12) + 4) * core.sc);
+      const rh = Math.max(18, ((Number(a.h) || 26) + 8) * core.sc);
+      rects.push(`<rect class="arr-note-g" data-abs-s0="${absBarStart + span.s0}" data-abs-s1="${absBarStart + span.s1}" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}"/>`);
+    }
+
+    const vbX = (core.cropX + 1.5) * core.sc;
+    const vbW = Math.max(40, (core.staffW - core.cropX - 1.5) * core.sc);
+    barSvgs.push(
+      `<svg xmlns="http://www.w3.org/2000/svg" class="arr-bar-svg f1 tune0" fill="currentColor" stroke-width=".7" viewBox="${vbX.toFixed(1)} ${core.vbY.toFixed(1)} ${vbW.toFixed(1)} ${core.vbH.toFixed(1)}" width="${barWidth}" height="${H}" preserveAspectRatio="none">${core.innerG}${rects.join('')}</svg>`
+    );
+  }
+  return {
+    svg: barSvgs.join(''),
+    width: bars * barWidth,
+    height: H,
+    clef,
+    engine: 'abc2svg',
+  };
+}
+
+const api = { onStyle: /** @type {((css: string) => void) | null} */ (null), patternToAbc, abcToPattern, engrave, engraveTimelineGutter, engraveTimelineStrip, renderAbc2Svg, keyNameOf, keySigMap, velToDynamic, DRUM_MAP };
 window.S88Abc = api;
 })();

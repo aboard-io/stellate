@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 25, 40, "VIB", 2, "FREE", 10)
 rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE"])
 
 began(1994, "New York", "stellate")
-placed(0.6181, 0.3948, "map", ["CRUNK", "INSTR HIP", "STHN HIP-HOP"])
+placed(0.6181, 0.3948, "map", ["CRUNK", "INSTR HIP", "STHN HIP-HOP", "G-FUNK", "ALT HIP-HOP", "CONSCIOUS"])

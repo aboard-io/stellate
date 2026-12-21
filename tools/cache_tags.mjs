@@ -5,13 +5,13 @@
 //   node tools/cache_tags.mjs           the check
 //   node tools/cache_tags.mjs --bump    count up the tag of every file that changed, wherever ui/ names it, and record it
 //   node tools/cache_tags.mjs --write   record the tags and hashes as they are now (after bumping a tag by hand)
-// The Studio's own files need none of this: its page asks for them by build (ui/index.html, tools/build_pwa.mjs).
+// The files the Studio's page names (ui/index.html) need none of this: tools/build_pwa.mjs tags them by build.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname, UI = join(ROOT, 'ui'), LIST = join(ROOT, 'tools/cache-tags.json');
-const SKIP = new Set(['s88engine.js', 'vse88.js', 'stellate.js', 'iconpack.js', 'iconsvg.js']); // (built files: they load nothing tagged)
+const SKIP = new Set(['s88engine.js', 'vse88.js', 'stellate.js', 'iconpack.js', 'iconsvg.js', 'index.html']); // (built files: they load nothing tagged)
 const files = [];
 (function walk(d) {
   for (const n of readdirSync(d)) {

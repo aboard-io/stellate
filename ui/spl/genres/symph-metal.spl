@@ -15,8 +15,8 @@ verse("I VI III VII I V VI III")
 chorus("I VI III VII I V VI III")
 bridge(cycle("TWELVE"))
 
-drums(drums_pop__punk())
-themes(themes_blues())
+drums({K: "x.....x.x.....x.", S: "....x.......x...", H: "x.x.xxx.x.x.x.x."})
+themes(["1.11.4---.111-8.", "..5...4...3...4.", ".3....2-3..21.1."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)

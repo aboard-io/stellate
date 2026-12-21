@@ -10,6 +10,7 @@ dice_score("waltz-1793")
 tags(["DICE GAME", "MOZART", "WÜRFELSPIEL", "WURFELSPIEL"])
 tempo(150, 0)
 meter("3/4")                            # say it before the drums and the themes: their bars are 12 steps
+motion_insert(3, "TANK", 6, 16)
 key("D", "ION", "ION")
 harmony("PLAIN", "DEG")
 form("SONG", 8)
@@ -26,9 +27,9 @@ lane("R", "....x...x...")
 
 # the themes
 #         1   2   3
-bassline("1---........")
-comp(    "....5---5---")
-tune(    "5-----4-3---")
+bassline("..5-.4...3..")
+comp(    "..4.......4.")
+tune(    "53.3.3-.434.")
 
 # the band
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
@@ -44,4 +45,4 @@ colour(3, "CHOR", 40, 60, 30, 0, 50, "VIB", 1, "FREE", 10)      # the violin dou
 rules(1, 0, 3, ["HUMAN", "LEAN"])
 
 began(1867, "Vienna", "stellate")
-placed(0.1788, 0.9562, "parents", ["BAL-MUSETTE"])
+placed(0.1788, 0.9562, "parents", ["BAL-MUSETTE", "MINUET", "POLKA", "CONCERT", "SYMPHONY", "CLASSICAL"])

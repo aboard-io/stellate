@@ -12,6 +12,7 @@
 //   node tools/genre_sweep.mjs --apply     # writes ui/genres.json and docs/GENRE_SWEEP_REPORT.md
 import fs from 'node:fs';
 import path from 'node:path';
+import { ONE_CHORD } from './genre_modal.mjs';
 
 const APPLY = process.argv.includes('--apply');
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -63,7 +64,7 @@ export function classifyArchetype(g) {
 }
 
 function isPureDroneOrChant(g) {
-  if (g.practice === 'DRONE') return true;
+  if (g.practice === 'DRONE' || ONE_CHORD.has(g.name)) return true;
   return /CHANT|DRONE|RAGA|GAMELAN|TALA|GREGORIAN|ZEMA|DHRUPAD|KHYAL|CARNATIC|STICHERON|SEQUENCE|ANTIPHON|TAQSIM|DASTGAH|TASNIF|GUQIN/i.test(
     `${g.name || ''} ${g.tradition || ''} ${g.family || ''}`
   );
@@ -255,7 +256,7 @@ for (const g of genres) {
   }
 
   // 3. Upgrade PLAIN chord voicings on lush/harmonic archetypes
-  if (g.chord === 'PLAIN') {
+  if (g.chord === 'PLAIN' && !isPureDroneOrChant(g)) {
     const nameU = g.name.toUpperCase();
     if (/JAZZ|BOSSA|BEBOP|SWING|NEO-SOUL|CITY POP|ACID JAZZ|NU JAZZ|SMOOTH/.test(nameU) || arch === 'JAZZ_BOSSA') {
       g.chord = (h % 3 === 0) ? 'NINE' : 'JAZZ';

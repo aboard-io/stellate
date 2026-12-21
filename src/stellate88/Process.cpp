@@ -29,6 +29,17 @@ void applyMixField(Song& S, int field, int b, int c, int d, float x) {
     switch (field) {
     case MIX_CONSOLE_DRIVE: S.mix.consoleDrive = clampf(x, 0.f, 100.f); break;
     case MIX_CONSOLE_ON: S.mix.consoleOn = x != 0.f; break;
+    case MIX_MASTER_EQ: applyEq(S.mix.eq); break;
+    case MIX_GAIN: S.mix.gain = clampf(x, -24.f, 24.f); break;
+    case MIX_MONO_BASS: S.mix.monoBass = x != 0.f ? 1 : 0; break;
+    case MIX_MONO_HZ: S.mix.monoHz = clampf(x, 40.f, 300.f); break;
+    case MIX_COMP: S.mix.comp = x != 0.f ? 1 : 0; break;
+    case MIX_GLUE: S.mix.glue = clampf(x, 0.f, 100.f); break;
+    case MIX_TAPE: S.mix.tape = clampf(x, 0.f, 100.f); break;
+    case MIX_LIMITER: S.mix.limiter = x != 0.f ? 1 : 0; break;
+    case MIX_CEILING: S.mix.ceiling = clampf(x, -12.f, 0.f); break;
+    case MIX_BITS: S.mix.bits = std::clamp(int(std::lround(x)), 4, 16); break;
+    case MIX_DITHER: S.mix.dither = x != 0.f ? 1 : 0; break;
     case MIX_MASTER: S.master = clampf(x, 0.f, 127.f); break;
     case MIX_BPM: S.bpm = clampf(x, 20.f, 300.f); break;
     case MIX_SWING: S.swing = clampf(x, 0.f, 100.f); break;

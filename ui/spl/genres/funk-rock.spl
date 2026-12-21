@@ -16,7 +16,7 @@ chorus("VII I I III")
 bridge(cycle("UP45"))
 
 drums({K: "x..x.x..x..x..x.", S: "....x..x.x..x..x", H: eighths()})
-themes(themes_funk())
+themes([".3.1...7.....887", "..7...5...5...7.", "1...54..4..51..."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 6, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)

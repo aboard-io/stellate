@@ -15,7 +15,7 @@ verse(cycle("REGGAE"))
 chorus(cycle("REGGAE"))
 bridge(cycle("UP45"))
 
-drums(drums_reggae())
+drums({K: "........x.......", R: "........x.......", H: "..x...xx..x...xx", O: "..............x."})
 themes(["1--1-.3-...4-3-.", "....3-......3-..", "1-3-4---3-1-----"])
 
 drummer("DRUM:DRUM KIT", "STD", 2, 0)

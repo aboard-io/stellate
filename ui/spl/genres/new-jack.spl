@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 15, 20, 30, "VIB", 1, "FREE", 8)
 rules(0, 0, 6, ["HUMAN", "LOCK"])
 
 began(1991, "Charlotte", "stellate")
-placed(0.7236, 0.4587, "map", ["NEWJACKBAND"])
+placed(0.7236, 0.4587, "map", ["NEWJACKBAND", "R&B 2", "NEO-SOUL", "NEW JACK 2", "R&B", "QUIET STORM"])

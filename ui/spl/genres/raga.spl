@@ -28,5 +28,5 @@ colour(2, "OFF", 0, 0, 20, 0, 45, "NONE", 0, "FREE", -14)
 colour(3, "OFF", 0, 0, 0, 15, 40, "VIB", 2, "FREE", 12)
 rules(1, 0, 3, ["HUMAN", "LEADGTR"])
 
-began(1200, "", "common")
+began(1200, "Varanasi", "common")
 placed(0.0971, 0.7236, "map", ["KHYAL", "THUMRI", "BADA KHYAL", "DHRUPAD", "TAPPA", "INDUS ROCK"])

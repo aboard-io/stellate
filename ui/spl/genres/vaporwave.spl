@@ -14,8 +14,8 @@ verse("IV V III VI")
 chorus("IV V III VI")
 bridge(cycle("FOUR"))
 
-drums(drums_vaporwave())
-themes(themes_ambient())
+drums({K: "x.........x.....", S: "........x.......", H: "...xx.......xx.."})
+themes(["1...6-41.11-....", "1.......3.......", "3...3.3--3--...."])
 
 drummer("DRUM:DRUM KIT", "STD", -4, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 10, 0)

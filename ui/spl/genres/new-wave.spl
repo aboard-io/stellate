@@ -15,7 +15,7 @@ verse(cycle("RELMIN"))
 chorus(cycle("SYNTH"))
 bridge(cycle("UP45"))
 
-drums(drums_new_wave())
+drums({K: "x.......x.......", S: "....x.......x...", H: "xxxxxxxxx.xxxxxx", R: "...x............"})
 themes(["1.8.1.8.1.8.1.8.", "1.1.1.1.1.1.1.1.", "5---3---4---2---"])
 
 drummer("DRUM:DRUM KIT", "80", 2, 0)

@@ -4,7 +4,7 @@ See [Modeling the player](PLAYER.md) for gesture controls, articulation priority
 
 In Sound, load a model or an acoustic kit and select a voice. **Layer by shared mechanism** adds a model to the first empty slot. Use **Interaction** to route voices. Layering alone leaves the current algorithm and routing intact.
 
-The family diagram describes excitation, vibration and output. The links in `ui/studio/lib/model-kit.js` describe physical similarities. Some instruments use different DSP implementations for a shared mechanism.
+The family diagram describes excitation, vibration and output. The links in `ui/model-kit.js` describe physical similarities. Some instruments use different DSP implementations for a shared mechanism.
 
 | Mechanism | Examples | Implementation |
 |---|---|---|
@@ -15,7 +15,7 @@ The family diagram describes excitation, vibration and output. The links in `ui/
 | Air column | Reeds, brass, flutes, organ | Clarinet uses a reed and bore. Flutes and four Great ranks share the jet and tube graph |
 | Pickup | Electric keys and amplified strings | Model-specific pickup controls |
 
-To add an assembly, define its parts, couplings and exposed controls in `ui/studio/lib/model-kit.js`. Register its family in `assemblies`. Build the native tuner and regenerate the pitch tables from the repository root.
+To add an assembly, define its parts, couplings and exposed controls in `ui/model-kit.js`. Register its family in `assemblies`. Build the native tuner and regenerate the pitch tables from the repository root.
 
 ```sh
 cmake --build build --target s88instrumenttune

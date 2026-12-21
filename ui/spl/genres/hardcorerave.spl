@@ -16,7 +16,7 @@ chorus(cycle("MINOR"))
 bridge(cycle("BRIDGE"))
 
 drums({K: "x.....x...x.....", S: "....x..x.x..x.x.", H: eighths()})
-themes(themes_techno())
+themes(["11.....1.11..1..", "..5.......1..1..", "1..31....3..4.7."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
 bass("ANALOG:ACID", "ACID", 0, 6, 0)

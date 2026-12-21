@@ -15,8 +15,8 @@ verse(cycle("ONE"))
 chorus(cycle("GROOVE"))
 bridge(named("BRIDGE", "IV VII I I"))
 
-drums(drums_blues())
-themes(themes_city_pop())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "x..xx..xx..xx..."})
+themes(["8.3..43..44..8.8", "..3...5.......3.", "333..53....3.6.2"])
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 23, 0)

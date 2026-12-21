@@ -1,0 +1,102 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
+  let v_rows = []
+  # Row 5: Collapsible Multi-Layer Video Track (always right above audio tracks)
+  let vproj = ctx.video_proj
+  let vscenes = (vproj != none and type(vproj.scenes) == "list") ? vproj.scenes : []
+  let v_open = st.viz_open == true
+  let v_sel = clamp(st.vid_sel_scene ?? 0, 0, max(0, len(vscenes) - 1))
+  let v_blocks = []
+  for vsc in vscenes as vsi
+    let vbars = max(1, vsc.bars ?? 4)
+    let vmode = (vsc.trans != none and vsc.trans.mode != none) ? str(vsc.trans.mode) : "CUT"
+    let vobjs = type(vsc.objects) == "list" ? len(vsc.objects) : 0
+    let vb_cls = vsi == v_sel ? "raw-vid-block active" : "raw-vid-block"
+    push(v_blocks, p_el_s("div", vb_cls, {width: str(vbars * bar_w) + "px", flex: "0 0 " + str(vbars * bar_w) + "px"}, [
+      p_el("div", "raw-vid-top", [
+        p_btn("", str(vsi + 1) + " " + str(vsc.name ?? "SCENE"), vsi == v_sel, "violet", "Select video scene", {do: "vid_scene_select", scene: vsi}),
+        p_txt("span", "raw-grp-lbl", str(vbars) + "b · " + str(vobjs) + " obj")
+      ]),
+      p_menu("", "TX: " + vmode, "vid_trans", {sec: vsi}, vmode != "CUT", "cyan", "Video transition into scene")
+    ]))
+  end
+  if len(v_blocks) == 0
+    push(v_blocks, p_btn("plus", "VIDEO SCENE", false, "violet", "Add video scene", {do: "vid_scene_add"}))
+  end
+  let vid_row = p_el("div", zr == "video" ? "lane-row row-video is-zoomed" : "lane-row row-video", [
+    _raw_head_wrap("raw-vid-head", [
+      p_el("div", "raw-vid-head-top", [
+        p_el("div", "raw-vid-mini-wrap", [{t: "canvas", c: "raw-vid-mini-cvs", a: {id: "vid-mini-cvs", width: "72", height: "42"}}]),
+        p_el("div", "raw-vid-meta", [
+          p_el("div", "raw-sys-head-top", [
+            p_el("span", "raw-sys-title-wrap", [p_icon("video", 14), p_txt("span", "raw-sys-title", "VIDEO")]),
+            _raw_zoom_btn(st, "video")
+          ]),
+          p_el("div", "raw-cluster", [
+            p_btn("", v_open ? "HIDE" : "STAGE", v_open, "violet", "Expand / collapse Video Stage", {do: "toggle_viz"}),
+            p_btn("", "FULL", false, "", "Fullscreen Video", {do: "video_full"}),
+            p_btn("plus", "", false, "blue", "Add video scene", {do: "vid_scene_add"})
+          ])
+        ])
+      ]),
+      _raw_row_lfos(-4, gbanks, true),
+      {t: "button", c: "mob-compact-badge", a: {type: "button", title: "Tap to expand header"}, on: {click: {do: "mob_expand_head"}}, ch: [p_txt("span", "", "VID")]}
+    ]),
+    p_el("div", "lane-body raw-vid-body", v_blocks)
+  ])
+  push(v_rows, vid_row)
+  if v_open
+    let scrub_v = round((st.vid_scrub ?? 0) * 100)
+    let sync_on = st.vid_sync_playhead != false
+    let cur_vsc = (v_sel >= 0 and v_sel < len(vscenes)) ? vscenes[v_sel] : none
+    let cur_vobj = st.vid_sel_obj ?? ""
+    let v_layer_chips = []
+    if cur_vsc != none and type(cur_vsc.layers) == "list"
+      for vl in cur_vsc.layers as vli
+        let lm = vl.mute == true
+        push(v_layer_chips, p_btn("", "L" + str(vli + 1) + (lm ? " OFF" : ""), not lm, lm ? "red" : "cyan", "Toggle video layer " + str(vli + 1), {do: "vid_layer_toggle", layer: vli, field: "mute"}))
+      end
+    end
+    let v_obj_chips = []
+    if cur_vsc != none and type(cur_vsc.objects) == "list"
+      for vo in cur_vsc.objects
+        let oid = str(vo.id ?? "")
+        push(v_obj_chips, p_btn("", str(vo.name ?? vo.k ?? "OBJ"), oid == cur_vobj, "violet", "Select visual object", {do: "vid_obj_select", obj: oid}))
+      end
+    end
+    let v_tools = [
+      p_el("div", "raw-cluster", [
+        p_btn("plus", "OBJ", false, "violet", "Add visual object to scene", {do: "vid_obj_add"}),
+        p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
+        p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
+        p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
+      ]),
+      p_slider("SCRUB", 0, 100, 1, scrub_v, str(scrub_v) + "%", {do: "vid_scrub", quiet: true}, {col: "#7B2CBF", def: 0, mod: {track: -4, pad: 0, dst: "VID SCRUB"}}),
+      p_menu("fx", "SCENE TRANSITION", "vid_trans", {sec: v_sel}, false, "cyan", "Choose wipe / fade / iris transition")
+    ]
+    if len(v_layer_chips) > 0
+      push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", v_layer_chips))
+    end
+    if len(v_obj_chips) > 0
+      push(v_tools, p_el("div", "raw-cluster raw-vid-obj-row", v_obj_chips))
+    end
+    let vid_stage_row = p_el("div", zr == "video" ? "lane-row raw-vid-stage-row is-zoomed" : "lane-row raw-vid-stage-row", [
+      _raw_head_wrap("raw-sys-head", [
+        p_txt("span", "raw-sys-title", "VIDEO STAGE"),
+        p_el("div", "raw-cluster", [
+          p_el_a("span", "raw-badge", {id: "vid-gpu-badge"}, [{t: "text", txt: "GPU"}]),
+          p_el_a("span", "raw-grp-lbl", {id: "vid-stage-badge"}, [{t: "text", txt: "SCENE"}])
+        ])
+      ]),
+      p_el("div", "raw-inline-body raw-vid-stage-body", [
+        p_wave("raw-vid-canvas-box", [{t: "canvas", c: "raw-vid-stage-cvs", a: {id: "vid-stage-cvs", width: "384", height: "216"}}], {title: "Live HD Video Stage"}),
+        p_el("div", "raw-vid-tools", v_tools)
+      ])
+    ])
+    push(v_rows, vid_stage_row)
+  end
+
+  return v_rows
+end

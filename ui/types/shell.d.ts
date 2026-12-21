@@ -103,6 +103,7 @@ interface S88WebApi {
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
+  masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
   loadStudioBanks?():Promise<void>;
   call: EngineCall;
   addEventListener(name: string, fn: (json: string) => void): void;

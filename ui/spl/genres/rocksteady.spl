@@ -15,7 +15,7 @@ verse("I VI IV V")
 chorus("I VI IV V")
 bridge(cycle("UP45"))
 
-drums({K: "x...............", S: "........x.......", H: eighths(), R: backbeat()})
+drums({K: "........x.......", S: "........x.......", H: "x.x.x.x.x.x.x.x.", R: "....x.......x..."})
 themes(themes_ska())
 
 drummer("DRUM:DRUM KIT", "STD", 12, 0)
@@ -29,4 +29,4 @@ colour(3, "SOFT", 40, 60, 0, 20, 35, "NONE", 0, "FREE", 12)
 rules(1, 0, 5, ["HUMAN", "HARM"])
 
 began(1966, "Kingston", "stellate")
-placed(0.5032, 0.5547, "parents", ["SKA"])
+placed(0.5032, 0.5547, "parents", ["SKA", "REGGAE", "DUB", "SOUNDSYSTEM", "DANCEHALL", "MENTO"])

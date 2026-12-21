@@ -8,8 +8,8 @@ One engine and one document sit under two screens.
 | --- | --- | --- |
 | Page | `ui/index.html` | `ui/machine.html` |
 | What it is | A desktop workstation in the browser's own controls | The drawn 1988 workstation (DMAOS): the full screens, the phone's, and the phone studios (`?studio=acid`) |
-| Drawn by | SPL, `ui/spl/libraries/ui-*.spl`, returning a tree that `ui/studio/mount.js` makes into DOM | `ui/os/toolkit` on a canvas, `ui/os/hires` and `ui/os/lores` |
-| Code | `ui/studio/*.js` | `ui/os/`, by package ([guide](../ui/os/README.md)) |
+| Drawn by | SPL, `ui/spl/libraries/ui-*.spl`, returning a tree that `ui/spl-ui.js` makes into DOM | `ui/os/toolkit` on a canvas, `ui/os/hires` and `ui/os/lores` |
+| Code | `ui/spl-ui.js` and the scripts `ui/index.html` lists | `ui/os/`, by package ([guide](../ui/os/README.md)) |
 | Runs in | The browser | The browser, the native app (QuickJS), the plugin and the UI tests |
 
 The Studio shows the machine in a frame for **Learn** and for phone studio previews. Both use the engine (`ui/model.js`,
@@ -17,14 +17,15 @@ The Studio shows the machine in a frame for **Learn** and for phone studio previ
 
 ### Inside the Studio
 
-- `index.html` lists the scripts. They download together and run in order. `studio/lib` holds the ones that each put one
-  thing on `window`, usable from Node as well. `studio/main.js` starts the page and imports the rest as modules.
-- `state.js` has `ui`, everything SPL draws the page from. `context.js` builds the short song and the extra facts SPL gets.
-  `render.js` runs SPL at most once a frame.
-- A control in SPL carries an action, `{do: "mix_track_level", track: 2}`, or a drag, `{kind: "scene_move"}`. The module for
-  that page answers it with `on({ mix_track_level({ act, el, s }) { ... } })` or `onDrag`. `actions.js` only passes them on.
+- `index.html` lists the scripts. They download together and run in order. Each of the small ones puts one thing on
+  `window`; `spl-ui.js`, last, is the page's host: it runs `render_home()` in `ui-home.spl`, at most once a frame, and
+  makes the tree it returns into DOM.
+- `ui-home.spl` is the page. Its shared pieces are `ui-prim`, `ui-hw` and `ui-dialogs`; the desk is `ui-desk` and `ui-desk-*`,
+  the timeline `ui-tl-*`, and the rest one file to a page or panel.
+- A control in SPL carries an action, `{do: "mix_track_level", track: 2}`. `dispatchAction` in `spl-ui.js` answers it.
+- `ui/raw.css` has the black and white look; `hw-controls.css`, `eurorack.css` and `components.css` the widgets.
 - Every edit to the song goes through `Doc.dispatch`, or `dispatchQuiet` while a drag is moving. It can be undone.
-- Add a page: its SPL in `ui/spl/libraries/ui-<page>.spl`, its module in `ui/studio/<page>.js`, one import in `main.js`.
+- Add a page: its SPL in `ui/spl/libraries/ui-<page>.spl`, its data and actions in `ui/spl-ui.js`, its styles in `ui/raw.css`.
 
 ## The repository
 
@@ -49,7 +50,7 @@ The Studio shows the machine in a frame for **Learn** and for phone studio previ
 | DSP compiler and verifier | `ui/os/core/micro.js`, `ui/os/core/spl-effect.js` | `node tests/micro.test.mjs`, `node tests/spl.test.mjs` |
 | Musical values and reusable programs | `ui/spl/libraries/music.spl`, `ui/spl/` | Run the script whole and in a session |
 | Editing, undo and command descriptions | `ui/os/doc`, `ui/os/core`, `ui/os/app` | Command and undo tests |
-| The Studio's views and actions | `ui/spl/libraries/ui-*.spl`, `ui/studio` | `node tests/browser/run.mjs studio` |
+| The Studio's views and actions | `ui/spl/libraries/ui-*.spl`, `ui/spl-ui.js` | `node tests/browser/run.mjs studio` |
 | The machine's views and controls | `ui/os/toolkit`, `ui/os/shell`, `ui/os/hires`, `ui/os/lores` | Layout checks and real clicks at both sizes |
 | Historical audio renders | `tests/reference/audio` | Preserved for comparison. Fresh renders belong under `build/` |
 

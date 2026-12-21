@@ -1,0 +1,16 @@
+name: Feature Request
+description: Suggest a new instrument, effect, SPL library, or workflow improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Musical or workflow need
+      description: What are you trying to make or solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: Describe the interaction, DSP behavior, or SPL interface you envision.

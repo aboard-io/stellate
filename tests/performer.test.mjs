@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const read=f=>readFileSync(new URL('../ui/'+f,import.meta.url));
 const window={};
 const fetch=async f=>({ok:true,text:async()=>read(f).toString()});
-for(const f of ['os/core/spl.js','studio/lib/spl-bridge.js','model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
+for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js'])
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
@@ -32,7 +32,7 @@ function blocks(n){
   return a;
 }
 const rms=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length);
-const codec=require('../ui/studio/lib/n9-pack.js');
+const codec=require('../ui/n9-pack.js');
 const performanceState=()=>JSON.parse(e.UTF8ToString(e._s88_status(0))).performance[0];
 async function probe(patch,change=null,key=60){
   e=await engine({wasmBinary});

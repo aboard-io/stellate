@@ -23,7 +23,7 @@ bridge(cycle("ONE"))
 #          1   2   3   4
 lane("K", "x.......xx......")
 lane("S", "....x.......x..x")
-lane("H", eighths())                    # x.x.x.x.x.x.x.x.
+lane("H", "x.x.x.xxx.x.x.x.")
 
 # the themes
 #         1   2   3   4
@@ -44,5 +44,5 @@ colour(2, "PHASR", 40, 70, 20, 20, 50, "NONE", 0, "FREE", -14)
 colour(3, "FLANG", 30, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
 rules(1, 0, 6, ["LOCK"])                # the bass locked to the kick
 
-began(1990, "", "common")
+began(1990, "London", "common")
 placed(0.2766, 0.5041, "near BREAKBEAT", ["BIG BEAT", "AMENBREAK", "DRUM+BASS", "GRIME", "FUNK CARIOCA", "ELECTRO"])

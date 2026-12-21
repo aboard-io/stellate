@@ -7,7 +7,7 @@ const require=createRequire(import.meta.url);
 const read=f=>readFileSync(new URL('../ui/'+f,import.meta.url));
 const window={};
 const fetch=async f=>({ok:true,text:async()=>read(f).toString()});
-for(const f of ['os/core/spl.js','studio/lib/spl-bridge.js','model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
+for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js'])
   runInNewContext(read(f).toString(),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
@@ -33,7 +33,7 @@ function blocks(n){
   for(const x of out)assert.ok(x.every(Number.isFinite));
   return out;
 }
-const codec=require('../ui/studio/lib/n9-pack.js');
+const codec=require('../ui/n9-pack.js');
 const pair={micPair:1,micLX:23,micLY:84,micRX:76,micRY:34,micPattern:2,micHeight:21};
 const rms=a=>Math.sqrt(a.reduce((s,v)=>s+v*v,0)/a.length);
 const delta=(a,b)=>rms(a.map((x,i)=>x-b[i]));

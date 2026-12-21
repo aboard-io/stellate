@@ -1,0 +1,126 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def render_raw_editor(song_d, st, ctx)
+  let ed = st.editor
+  if ed == none
+    return none
+  end
+  let ti = clamp(ed.track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let is_drums = tr.mode == 3
+  let pi = ed.pat ?? -1
+  let pat = (pi >= 0 and pi < len(tr.patterns)) ? tr.patterns[pi] : {name: "EMPTY", len: ed.draft_len ?? (ctx.bar_steps ?? 16), notes: [], subs: [], padSteps: []}
+  let bar_steps = max(1, ctx.bar_steps ?? 16)
+  let beat_steps = max(1, ctx.beat_steps ?? 4)
+  let plen = max(1, pat.len ?? bar_steps)
+  let b1 = min(256, bar_steps)
+  let b2 = min(256, bar_steps * 2)
+  let b4 = min(256, bar_steps * 4)
+  let col = raw_track_color(ti)
+  let tool = ed.tool ?? "draw"
+  let step_w = clamp(ed.step_w ?? 64, 14, 240)
+  let row_h = clamp(ed.row_h ?? (is_drums ? 52 : 24), is_drums ? 24 : 14, is_drums ? 88 : 52)
+  let adj_mode = ed.adj_mode ?? "v"
+  let is_staff = ed.view == "staff"
+  let fold_on = ed.scale_fold == true
+  let snap_on = ed.snap != false
+  let root_pc = ctx.ne_root_pc ?? (song_d.key ?? 0)
+  let scale_pcs = type(ctx.ne_scale_pcs) == "list" ? ctx.ne_scale_pcs : [0, 2, 4, 5, 7, 9, 11]
+  let chord_pcs = type(ctx.ne_chord_pcs) == "list" ? ctx.ne_chord_pcs : []
+  let chord_nm = str(ctx.ne_chord_name ?? "")
+  let key_names = type(ctx.key_names) == "list" ? ctx.key_names : ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+  let key_lbl = key_names[clamp(root_pc, 0, len(key_names) - 1)]
+
+  let head_left = [
+    p_btn(ctx.playing == true ? "stop" : "play", ctx.playing == true ? "STOP" : "PLAY", ctx.playing == true, "green", "Play / Stop", {do: "toggle_play"}),
+    p_el("span", "raw-title-wrap", [
+      p_icon(is_drums ? "drums" : "keys", 16),
+      p_txt("span", "ne-title", (tr.name ?? "TRACK") + " / " + (pat.name ?? "P1"))
+    ]),
+    p_btn("plus", "DUP", false, "", "Duplicate pattern", {do: "ne_dup_pattern"}),
+    p_btn("", "−", false, "", "Shorten pattern by 1 step", {do: "set_editor_len", delta: -1}),
+    {t: "input", c: "ne-len-inp", a: {type: "number", min: "1", max: "256", step: "1", value: str(plen), title: "Pattern length in steps (1–256) — type any length and press Enter", "aria-label": "Pattern length in steps"}, on: {change: {do: "set_editor_len"}, keydown: {do: "ne_len_keydown"}}},
+    p_btn("", "+", false, "", "Extend pattern by 1 step", {do: "set_editor_len", delta: 1}),
+    p_btn("", "½×", false, "", "Halve pattern length", {do: "set_editor_len", mult: 0.5}),
+    p_btn("", "2×", false, "", "Double pattern length", {do: "set_editor_len", mult: 2}),
+    p_btn("", str(b1), plen == b1, "blue", str(b1) + " steps (1 bar)", {do: "set_editor_len", steps: b1}),
+    p_btn("", str(b2), plen == b2, "blue", str(b2) + " steps (2 bars)", {do: "set_editor_len", steps: b2}),
+    p_btn("", str(b4), plen == b4, "blue", str(b4) + " steps (4 bars)", {do: "set_editor_len", steps: b4})
+  ]
+  if not is_drums
+    push(head_left, p_el("div", "ne-legend", [
+      p_txt("span", "ne-leg-chip is-root", "ROOT " + key_lbl),
+      p_txt("span", "ne-leg-chip is-chord", "CHORD" + (chord_nm != "" ? (" " + chord_nm) : "")),
+      p_txt("span", "ne-leg-chip is-scale", str(song_d.scale ?? "MAJOR")),
+      p_txt("span", "ne-leg-chip is-out", "OUT")
+    ]))
+  end
+  let head = p_el("div", "ne-head", [
+    p_el("div", "raw-cluster", head_left),
+    p_el("div", "raw-cluster ne-zoom-grp", [
+      p_btn("zoom_in", "FIT", ed.auto_fit == true, "cyan", "Fit pattern to editor width", {do: "ne_zoom_fit"}),
+      p_slider("ZOOM X", 14, 240, 2, step_w, str(round(step_w)) + "px", {do: "ne_zoom_step"}, {col: "#1D5BFF", def: 64, cls: "ne-zoom-isl"}),
+      p_slider("ZOOM Y", is_drums ? 24 : 14, is_drums ? 88 : 52, 2, row_h, str(round(row_h)) + "px", {do: "ne_zoom_row"}, {col: "#00A859", def: is_drums ? 52 : 24, cls: "ne-zoom-isl"}),
+      p_btn("close", "", false, "red", "Close editor (Esc)", {do: "close_editor"})
+    ])
+  ])
+
+  let tool_btns = [
+    p_btn("compose", "DRAW", tool == "draw", "blue", "Draw notes", {do: "ne_set_tool", tool: "draw"}),
+    p_btn("sections", "SEL", tool == "select", "blue", "Select notes (drag box)", {do: "ne_set_tool", tool: "select"}),
+    p_btn("trans", "CUT", tool == "slice", "blue", "Slice note at click", {do: "ne_set_tool", tool: "slice"}),
+    p_btn("trash", "ERASE", tool == "erase", "red", "Erase notes", {do: "ne_set_tool", tool: "erase"})
+  ]
+  if not is_drums
+    push(tool_btns, p_btn("chords", "CHORD", tool == "chord", "violet", "Stamp chord triad", {do: "ne_set_chord_type", ctype: "triad"}))
+  end
+  push(tool_btns, p_btn("cube", "SUB", tool == "sub", "amber", "Draw resizable SUB box", {do: "ne_set_tool", tool: "sub"}))
+  push(tool_btns, p_btn("score", "STAFF", is_staff, "cyan", "Toggle engraved staff view", {do: "ne_toggle_staff"}))
+
+  let cmd_btns = []
+  if not is_drums
+    push(cmd_btns, p_btn("", "−1", false, "", "Transpose down 1 semitone", {do: "ne_transpose", semi: -1}))
+    push(cmd_btns, p_btn("", "+1", false, "", "Transpose up 1 semitone", {do: "ne_transpose", semi: 1}))
+    push(cmd_btns, p_btn("", "−OCT", false, "", "Transpose down 1 octave", {do: "ne_transpose", semi: -12}))
+    push(cmd_btns, p_btn("", "+OCT", false, "", "Transpose up 1 octave", {do: "ne_transpose", semi: 12}))
+  end
+  push(cmd_btns, p_btn("", "←", false, "", "Nudge left 1 step", {do: "ne_nudge", delta: -1}))
+  push(cmd_btns, p_btn("", "→", false, "", "Nudge right 1 step", {do: "ne_nudge", delta: 1}))
+  push(cmd_btns, p_btn("", "SPLIT", false, "", "Split notes in half", {do: "ne_split"}))
+  push(cmd_btns, p_btn("", "JOIN", false, "", "Join selected notes", {do: "ne_join"}))
+  push(cmd_btns, p_btn("", "DUP", false, "", "Duplicate selected / double pattern", {do: "ne_dup_notes"}))
+  push(cmd_btns, p_btn("", "DEL", false, "red", "Delete selected notes", {do: "ne_del_selected"}))
+  push(cmd_btns, p_btn("ruler", "QUANT", false, "", "Quantize timing to grid", {do: "ne_transform", kind: "quantize"}))
+  push(cmd_btns, p_btn("energy", "HUMAN", false, "", "Humanize velocity & timing", {do: "ne_transform", kind: "humanize"}))
+  push(cmd_btns, p_btn("phase", snap_on ? "SNAP" : "FREE", snap_on, "cyan", "Toggle grid snap (SNAP = lock to grid, FREE = off-grid micro-timing)", {do: "ne_toggle_snap"}))
+  if not is_drums
+    push(cmd_btns, p_btn("lanes", "LEGATO", false, "", "Extend notes to next onset", {do: "ne_transform", kind: "legato"}))
+  end
+  push(cmd_btns, p_btn("ops", "REV", false, "", "Reverse pattern", {do: "ne_transform", kind: "reverse"}))
+  if not is_drums
+    push(cmd_btns, p_btn("filter", "FOLD", fold_on, "amber", "Fold rows to scale tones", {do: "ne_toggle_fold"}))
+  end
+  push(cmd_btns, p_btn("plus", "SUB", false, "amber", "Create SUB from selection", {do: "ne_sub_from_sel"}))
+  push(cmd_btns, p_btn("trash", "CLEAR", false, "red", "Clear pattern", {do: "ne_clear_pattern"}))
+
+  let toolbar = p_el("div", "ne-toolbar", [
+    p_el("div", "raw-cluster", tool_btns),
+    p_el("div", "raw-cluster", cmd_btns)
+  ])
+
+  let key_w = is_drums ? 248 : 68
+  let cells_w = plen * step_w
+  let grid_w = key_w + cells_w
+  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs)
+  let sub_dock = _render_editor_sub_dock(ed, pat, plen)
+  let adj_dock = _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode)
+  let modal_ch = [head, toolbar, p_el("div", "ne-body", body_ch)]
+  if sub_dock != none
+    push(modal_ch, sub_dock)
+  end
+  push(modal_ch, adj_dock)
+  return p_modal("ne-modal", "Note Editor", {do: "close_editor"}, modal_ch)
+end
+
+# ---- 6. REPL & SMALLTALK 4-PANE BROWSER DRAWERS

@@ -83,8 +83,8 @@ async function boot() {
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
   const studio=!!document.body?.dataset?.studio;
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
-  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=40', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
-    ctx.audioWorklet.addModule('s88engine.js?v=40')]);
+  const [wasm] = await Promise.all([fetch('s88engine.wasm?v=42', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
+    ctx.audioWorklet.addModule('s88engine.js?v=42')]);
   B.set('engine', { detail: 'WASM ' + M.bytesText(wasm.byteLength), bytes: wasm.byteLength });
   await ctx.audioWorklet.addModule('clockin.js?1'); // (MIDI clock in, section 60: the worklet reads it)
   await ctx.audioWorklet.addModule('worklet.js?9'); // (a changed file needs a new tag: tools/cache_tags.mjs. ?7: MIDI out and clock in; ?6: a card of samples; ?5: its types; ?4 MEMORY's CPU timing; ?3 the clock fix and the microphone, past a cached copy)
@@ -424,10 +424,10 @@ async function call(cmd, ...args) {
 let offRoms = null;
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=40'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=42'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); });
   const roms = await (offRoms || (offRoms = Promise.all([
-    wasmBytes || get('s88engine.wasm?v=40'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
+    wasmBytes || get('s88engine.wasm?v=42'), M.bankIndex('samples.json'), M.libraryBytes().then(lib=>lib.buf),
     M.bankIndex('tables.json'), M.tableBytes()
   ]))).catch(e => { offRoms = null; throw e; });
   const m = await G.S88Engine({ wasmBinary: roms[0].slice(0), print() {}, printErr() {} });
@@ -445,17 +445,44 @@ async function offline(/** @type {number} */ rate) {
 }
 
 // A read-only tap. The worklet still feeds the speakers directly.
-/** what is heard, for the scope and the spectrum: the wave and its bands
- * @type {{source:AudioWorkletNode,meter:AnalyserNode,samples:Float32Array<ArrayBuffer>,bins:Uint8Array<ArrayBuffer>}|null} */
+/** what is heard, for the scope and the spectrum: the wave, each side's, and its bands
+ * @type {{source:AudioWorkletNode,meter:AnalyserNode,splitter:ChannelSplitterNode|null,anaL:AnalyserNode|null,anaR:AnalyserNode|null,samples:Float32Array<ArrayBuffer>,samplesL:Float32Array<ArrayBuffer>,samplesR:Float32Array<ArrayBuffer>,bins:Uint8Array<ArrayBuffer>}|null} */
 let scope=null;
-function masterTap() {
-  if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
-  if (scope?.source!==node) {
-    const meter=ctx.createAnalyser();
-    meter.fftSize=1024;
-    node.connect(meter);
-    scope={source:node,meter,samples:new Float32Array(meter.fftSize),bins:new Uint8Array(meter.frequencyBinCount)};
+function initScopeTap() {
+  if (!node || !ctx || !ctx.createAnalyser) { scope = null; return null; }
+  const fft = 2048;
+  const meter = ctx.createAnalyser();
+  meter.fftSize = fft;
+  meter.smoothingTimeConstant = 0.72;
+  node.connect(meter);
+  let anaL = null, anaR = null, splitter = null;
+  if (typeof ctx.createChannelSplitter === 'function') {
+    try {
+      splitter = ctx.createChannelSplitter(2);
+      anaL = ctx.createAnalyser();
+      anaR = ctx.createAnalyser();
+      anaL.fftSize = fft;
+      anaR.fftSize = fft;
+      anaL.smoothingTimeConstant = 0.72;
+      anaR.smoothingTimeConstant = 0.72;
+      node.connect(splitter);
+      splitter.connect(anaL, 0);
+      splitter.connect(anaR, 1);
+    } catch (_) {
+      anaL = null; anaR = null; splitter = null;
+    }
   }
+  scope = {
+    source: node,
+    meter,
+    splitter,
+    anaL,
+    anaR,
+    samples: new Float32Array(meter.fftSize),
+    samplesL: new Float32Array(meter.fftSize),
+    samplesR: new Float32Array(meter.fftSize),
+    bins: new Uint8Array(meter.frequencyBinCount),
+  };
   return scope;
 }
 window.S88Web = {
@@ -489,14 +516,39 @@ window.S88Web = {
     };
   },
   masterScope(){
-    const tap=masterTap();
-    tap?.meter.getFloatTimeDomainData(tap.samples);
-    return tap && tap.samples;
+    if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
+    if (scope?.source!==node) initScopeTap();
+    if (!scope) return null;
+    scope.meter.getFloatTimeDomainData(/** @type {any} */ (scope.samples));
+    return scope.samples;
   },
   masterSpectrum(){
-    const tap=masterTap();
-    tap?.meter.getByteFrequencyData(tap.bins);
-    return tap && tap.bins;
+    if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
+    if (scope?.source!==node) initScopeTap();
+    if (!scope) return null;
+    scope.meter.getByteFrequencyData(/** @type {any} */ (scope.bins));
+    return scope.bins;
+  },
+  masterScopeData(){
+    if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
+    if (scope?.source!==node) initScopeTap();
+    if (!scope) return null;
+    scope.meter.getFloatTimeDomainData(/** @type {any} */ (scope.samples));
+    if (scope.anaL && scope.anaR) {
+      scope.anaL.getFloatTimeDomainData(/** @type {any} */ (scope.samplesL));
+      scope.anaR.getFloatTimeDomainData(/** @type {any} */ (scope.samplesR));
+    } else {
+      scope.samplesL.set(scope.samples);
+      scope.samplesR.set(scope.samples);
+    }
+    scope.meter.getByteFrequencyData(/** @type {any} */ (scope.bins));
+    return {
+      mono: scope.samples,
+      l: scope.samplesL,
+      r: scope.samplesR,
+      bins: scope.bins,
+      sampleRate: ctx.sampleRate || 48000,
+    };
   },
   offline,
   budgetRaw: null, // (the memory budget as the screen last read it: os/hires/budget.js puts it in; the engine calls up to no screen)

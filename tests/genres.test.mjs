@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ONE_CHORD } from '../tools/genre_modal.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let failures = 0;
@@ -16,4 +17,7 @@ check(index.length >= 516 && new Set(index).size === index.length, 'the index in
 check(JSON.stringify(index.slice().sort()) === JSON.stringify(files), 'a script for every genre in the index, and no other');
 const r = spawnSync('node', [join(root, 'tools/genres.js'), '--check'], { cwd: root, encoding: 'utf8' });
 check(r.status === 0, 'the genres run from their scripts equal ui/genres.json exactly' + (r.status === 0 ? '' : ': ' + r.stderr.trim()));
+const data = JSON.parse(readFileSync(join(root, 'ui/genres.json'), 'utf8')).genres.filter(g => ONE_CHORD.has(g.name));
+const moved = data.filter(g => g.cycles.flat().some(degree => degree !== 0)).map(g => g.name);
+check(data.length === ONE_CHORD.size && !moved.length, 'the drones, chants and modal genres stay on one chord' + (moved.length ? ': ' + moved.join(', ') : ''));
 process.exit(failures ? 1 : 0);

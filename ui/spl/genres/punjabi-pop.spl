@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 20, 20, 35, "VIB", 1, "FREE", 8)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(2022, "Chandigarh", "stellate")
-placed(0.4827, 0.7315, "parents", ["REGGAETON", "SOUNDSYSTEM"])
+placed(0.4827, 0.7315, "parents", ["REGGAETON", "SOUNDSYSTEM", "BHANGRA", "QAWWALI", "FILMI", "FORRO"])

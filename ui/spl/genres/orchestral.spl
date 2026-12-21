@@ -28,5 +28,5 @@ colour(2, "OFF", 0, 0, 20, 0, 60, "NONE", 0, "FREE", -10)
 colour(3, "OFF", 0, 0, 0, 10, 60, "VIB", 1, "FREE", 10)
 rules(1, 0, 2, ["LEAN", "HARM"])
 
-began(1750, "", "common")
+began(1750, "Vienna", "common")
 placed(0.0205, 0.5806, "near ORCHESTRAL", ["ROMANTIC", "TRAILER", "NATIONALISM", "SYMPH POEM", "SYMPHONY", "HUI OPERA"])

@@ -29,4 +29,4 @@ colour(3, "HARD", 60, 60, 0, 25, 30, "NONE", 0, "FREE", 10)
 rules(0, 0, 6, ["HUMAN", "LOCK"])
 
 began(2005, "London", "stellate")
-placed(0.7377, 0.775, "map", ["GARAGE"])
+placed(0.7377, 0.775, "map", ["GARAGE", "UK GARAGE", "DANCE-ROCK", "HI-NRG", "EURODISCO", "ACID HOUSE"])

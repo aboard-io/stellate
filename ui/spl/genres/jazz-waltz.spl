@@ -28,5 +28,5 @@ colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
 colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
 rules(0, 1, 3, ["HUMAN", "LEAN"])
 
-began(1957, "", "common")
+began(1957, "New York", "common")
 placed(0.4289, 0.0463, "near JAZZ WALTZ", ["JAZZ", "LATIN JAZZ", "GYPSY JAZZ", "MODAL JAZZ", "J JAZZ", "NORDIC JAZZ"])

@@ -15,8 +15,8 @@ verse("I IV V I")
 chorus("I IV V I")
 bridge(cycle("TWOFIVE"))
 
-drums(drums_west_swing())
-themes(themes_swing())
+drums({K: "x...x...x...x...", S: "....x.......x...", H: "xxx.x.xxx.xxx.xx", R: ".......x........"})
+themes(["11....6..4..27..", "3.........5.....", "5...5.222..21..2"])
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)

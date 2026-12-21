@@ -15,8 +15,8 @@ verse(cycle("ONE"))
 chorus(cycle("TENSION"))
 bridge(named("BRIDGE", "II VII I II"))
 
-drums(drums_speed_metal())
-themes(themes_punk())
+drums({K: "x...x...x...x...", S: "..x...x...x...x.", H: "x.xxx.x.xxx.x.x.", R: "...x............"})
+themes(["1.1.5.1...1..54.", "1.1...5...1.1.5.", "3....3..2......."])
 
 drummer("DRUM:DEEP KIT", "DEEP", -1, 1)
 bass("TRIO:FAT BASS", "BASS", 0, 13, 0)

@@ -16,7 +16,7 @@ chorus("I VI IV V I VI IV V")
 bridge(cycle("TWOFIVE"))
 
 drums({K: four(), S: backbeat(), C: backbeat(), H: offbeats()})
-themes(themes_disco())
+themes(["3..43.5.....1..1", "..3.......1...1.", ".5-53.5..5.55.43"])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 13, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)

@@ -15,8 +15,8 @@ verse(cycle("ONE"))
 chorus(named("PHRYG", "I II VII I"))
 bridge(cycle("RESOLVE"))
 
-drums(drums_death_metal())
-themes(themes_punk())
+drums({K: "x.x.x.x.x.x.x.x.", S: "..x...x...x...x.", H: "xxxxxxxxxxxxxxx."})
+themes(["11115.16.5186.46", ".....1.......1..", "33.3...3.2.3...."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 1, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 6, 0)

@@ -16,7 +16,7 @@ chorus("I I IV IV V V III III")
 bridge(cycle("UP45"))
 
 drums(drums_mandopop())
-themes(themes_yacht_rock())
+themes(["1...........353.", "3.....3.........", "..5..35.....3..."])
 
 drummer("DRUM:DRUM KIT", "STD", 3, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 29, 0)

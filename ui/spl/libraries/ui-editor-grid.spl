@@ -1,0 +1,210 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs)
+  let body_ch = []
+  if is_staff
+    push(body_ch, p_el_a("div", "ne-staff-wrap", {id: "ne-staff-paper"}, [p_txt("div", "raw-empty", "Rendering notation...")]))
+  else
+    let step_nums = []
+    for si in range(plen)
+      let is_bar = (si % bar_steps == 0)
+      let is_beat = (not is_bar) and ((si % bar_steps) % beat_steps == 0)
+      let sn_cls = is_bar ? "ne-step-num bar" : (is_beat ? "ne-step-num beat" : "ne-step-num")
+      let sn_lbl = is_bar ? (si == 0 ? "1" : ("B" + str(floor(si / bar_steps) + 1))) : (is_beat ? str(floor((si % bar_steps) / beat_steps) + 1) : ".")
+      push(step_nums, p_el_s("div", sn_cls, {width: str(step_w) + "px", flex: "0 0 " + str(step_w) + "px"}, [p_txt("span", "", sn_lbl)]))
+    end
+    let grid_rows = [p_el("div", "ne-step-head", [p_el_s("div", "ne-key-spacer", {width: str(key_w) + "px"}, []), p_el_s("div", "ne-cells", {width: str(cells_w) + "px", flex: "0 0 " + str(cells_w) + "px"}, step_nums)])]
+
+    let lo_p = is_drums ? 0 : 36
+    let hi_p = is_drums ? 7 : 84
+    if not is_drums and type(pat.notes) == "list" and len(pat.notes) > 0
+      for nt in pat.notes
+        let nn = round(nt.n ?? 60)
+        if nn - 2 < lo_p
+          lo_p = max(24, nn - 2)
+        end
+        if nn + 2 > hi_p
+          hi_p = min(96, nn + 2)
+        end
+      end
+    end
+
+    let pitches = []
+    if is_drums
+      pitches = [0, 1, 2, 3, 4, 5, 6, 7]
+    else
+      let total_p = hi_p - lo_p + 1
+      for ri in range(total_p)
+        let cand_p = hi_p - ri
+        if fold_on
+          let has_note_here = false
+          if type(pat.notes) == "list"
+            for nt in pat.notes
+              if round(nt.n ?? -1) == cand_p
+                has_note_here = true
+              end
+            end
+          end
+          if _raw_list_has(scale_pcs, cand_p % 12) or has_note_here
+            push(pitches, cand_p)
+          end
+        else
+          push(pitches, cand_p)
+        end
+      end
+    end
+
+    let pad_steps = (type(pat.padSteps) == "list") ? pat.padSteps : []
+    let sel_list = (type(ed.sel) == "list") ? ed.sel : []
+
+    for pitch in pitches
+      let row_cls = is_drums ? "ne-row drum" : "ne-row"
+      let key_ch = []
+      if is_drums
+        let p_len = (pitch < len(pad_steps) and pad_steps[pitch] > 0) ? pad_steps[pitch] : plen
+        key_ch = [
+          {t: "button", c: "ne-drum-pad-btn", a: {type: "button"}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_drum_name(pitch))]},
+          p_el("div", "ne-drum-pad-ctrl", [
+            p_btn("", "M", false, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
+            p_btn("", "S", false, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
+            p_btn("", str(p_len), p_len != plen, "blue", "Cycle polymetric length", {do: "ne_drum_pad_len", pad: pitch, delta: 4}),
+            p_btn("", "E", false, "", "Euclidean fill", {do: "ne_drum_pad_euclid", pad: pitch}),
+            p_btn("", "F", false, "", "Fill pad", {do: "ne_drum_pad_fill", pad: pitch}),
+            p_btn("", "×", false, "red", "Clear pad", {do: "ne_drum_pad_clear", pad: pitch})
+          ])
+        ]
+      else
+        let pc = pitch % 12
+        let is_black = (pc == 1 or pc == 3 or pc == 6 or pc == 8 or pc == 10)
+        let is_root = (pc == root_pc)
+        let is_chord = (not is_root) and _raw_list_has(chord_pcs, pc)
+        let is_scale = _raw_list_has(scale_pcs, pc)
+        if is_root
+          row_cls = row_cls + " is-root"
+        elif is_chord
+          row_cls = row_cls + " is-chord"
+        elif is_scale
+          row_cls = row_cls + " is-scale"
+        else
+          row_cls = row_cls + " is-out"
+        end
+        if is_black
+          row_cls = row_cls + " is-black"
+        end
+        if pc == 0
+          row_cls = row_cls + " is-c"
+        end
+        key_ch = [p_txt("span", "ne-key-name", _raw_note_name(pitch))]
+        if is_root
+          push(key_ch, p_txt("span", "ne-key-badge root", "R"))
+        elif is_chord
+          push(key_ch, p_txt("span", "ne-key-badge chord", "•"))
+        end
+      end
+
+      let cells = []
+      if is_drums and pitch < len(pad_steps) and pad_steps[pitch] > 0 and pad_steps[pitch] < plen
+        push(cells, p_el_s("div", "ne-out-of-loop", {left: str(pad_steps[pitch] * step_w) + "px", right: "0"}, []))
+      end
+
+      let note_els = []
+      if type(pat.notes) == "list"
+        for nt in pat.notes as ni
+          let ns = nt.s ?? 0
+          if (nt.n ?? 0) == pitch and ns >= 0 and ns < plen
+            let no = clamp(nt.o ?? 0, -50, 50)
+            let pos = max(0, ns + no / 100)
+            let x = pos * step_w
+            let vis_l = min(nt.l ?? 1, max(0.05, plen - pos))
+            let nw = max(8, vis_l * step_w - 2)
+            let is_sel = _raw_list_has(sel_list, ni)
+            let n_cls = (is_drums ? "ne-note ne-drum-hit-bar" : "ne-note") + (is_sel ? " sel" : "") + (no != 0 ? " is-offgrid" : "")
+            let n_ch = []
+            if not is_drums
+              push(n_ch, {t: "div", c: "ne-note-resize l", drag: {kind: "note_resize", track: ti, pat: pi, note_idx: ni, edge: "l", step0: ns, off0: no, len0: nt.l ?? 1, step_w: step_w, steps: plen, snap: snap_on}})
+              push(n_ch, {t: "div", c: "ne-note-resize r", drag: {kind: "note_resize", track: ti, pat: pi, note_idx: ni, edge: "r", step0: ns, off0: no, len0: nt.l ?? 1, step_w: step_w, steps: plen, snap: snap_on}})
+            end
+            let n_lbl = (nt.w != none and nt.w != "") ? str(nt.w) : ((not is_drums and nw >= 28) ? _raw_note_name(pitch) : "")
+            if n_lbl != ""
+              push(n_ch, p_txt("span", "ne-note-lbl", n_lbl))
+            end
+            let off_txt = no != 0 ? (" · off " + (no > 0 ? "+" : "") + str(round(no)) + "%") : ""
+            push(note_els, {
+              t: "div",
+              c: n_cls,
+              s: {left: str(x) + "px", width: str(nw) + "px", background: col},
+              a: {"data-note-idx": str(ni), title: _raw_note_name(pitch) + " · step " + str(ns + 1) + off_txt + " · len " + str(nt.l ?? 1) + " (dbl-click deletes)"},
+              drag: {kind: "note_move", track: ti, pat: pi, note_idx: ni, step_w: step_w, row_h: row_h, steps: plen, is_drums: is_drums, pitch0: pitch, lo_p: lo_p, hi_p: hi_p, snap: snap_on},
+              on: {dblclick: {do: "ne_del_note_idx", idx: ni, stop: true}},
+              ch: n_ch
+            })
+          end
+        end
+      end
+
+      let key_node = none
+      if is_drums
+        key_node = p_el_s("div", "ne-key", {width: str(key_w) + "px"}, key_ch)
+      else
+        key_node = {t: "div", c: "ne-key", s: {width: str(key_w) + "px"}, a: {title: "Click to audition " + _raw_note_name(pitch)}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 260, stop: true}}, ch: key_ch}
+      end
+
+      push(grid_rows, {
+        t: "div",
+        c: row_cls,
+        s: {height: str(row_h) + "px"},
+        a: {"data-pitch": str(pitch)},
+        ch: [key_node, p_el_s("div", "ne-cells", {width: str(cells_w) + "px", flex: "0 0 " + str(cells_w) + "px"}, cells), p_el_s("div", "ne-notes-layer", {left: str(key_w) + "px", width: str(cells_w) + "px"}, note_els)]
+      })
+    end
+
+    let cur_si_vis = (type(pat.subs) == "list" and len(pat.subs) > 0) ? clamp(ed.sel_sub ?? 0, 0, len(pat.subs) - 1) : 0
+    let sub_boxes = []
+    if type(pat.subs) == "list"
+      for sb in pat.subs as sbi
+        let sb_s = sb.s ?? 0
+        if sb_s >= 0 and sb_s < plen
+          let sx = key_w + sb_s * step_w
+          let sb_vis_len = min(sb.len ?? 4, plen - sb_s)
+          let sw = max(step_w, sb_vis_len * step_w)
+          let target_p = is_drums ? (sb.lo ?? 0) : (sb.hi ?? hi_p)
+          let top_ri = 0
+          for p_val in pitches as pri
+            if p_val == target_p
+              top_ri = pri
+            end
+          end
+          let s_top = 24 + top_ri * row_h
+          let s_h = max(row_h, ((sb.hi ?? lo_p) - (sb.lo ?? lo_p) + 1) * row_h)
+          let sb_vars = type(sb.vars) == "list" ? sb.vars : []
+          let sb_sel = len(sb_vars) > 0 ? clamp(sb.sel ?? 0, 0, len(sb_vars) - 1) : 0
+          let sb_rep = len(sb_vars) > 0 ? max(1, round(sb_vars[sb_sel].rep ?? 1)) : 1
+          let sb_cls = (sbi == cur_si_vis) ? "ne-sub-box selected" : "ne-sub-box"
+          let sb_lbl = "SUB " + str(sbi + 1) + " · V" + str(sb_sel + 1) + " ×" + str(sb_rep) + " · " + str(sb.len ?? 4) + "st"
+          push(sub_boxes, {
+            t: "div", c: sb_cls,
+            s: {left: str(sx) + "px", top: str(s_top) + "px", width: str(sw) + "px", height: str(s_h) + "px"},
+            a: {"data-sub-idx": str(sbi)},
+            ch: [
+              {t: "div", c: "ne-sub-tag", drag: {kind: "sub_move", track: ti, pat: pi, sub_idx: sbi, step_w: step_w, row_h: row_h, key_w: key_w, steps: plen, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums}, ch: [p_txt("span", "", sb_lbl)]},
+              {t: "div", c: "ne-sub-edge l", a: {"data-sub-edge": "l", "data-sub-idx": str(sbi)}, drag: {kind: "sub_resize", track: ti, pat: pi, sub_idx: sbi, edge: "l", step_w: step_w, row_h: row_h, key_w: key_w, steps: plen, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums}},
+              {t: "div", c: "ne-sub-edge r", a: {"data-sub-edge": "r", "data-sub-idx": str(sbi)}, drag: {kind: "sub_resize", track: ti, pat: pi, sub_idx: sbi, edge: "r", step_w: step_w, row_h: row_h, key_w: key_w, steps: plen, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums}},
+              {t: "div", c: "ne-sub-edge t", a: {"data-sub-edge": "t", "data-sub-idx": str(sbi)}, drag: {kind: "sub_resize", track: ti, pat: pi, sub_idx: sbi, edge: "t", step_w: step_w, row_h: row_h, key_w: key_w, steps: plen, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums}},
+              {t: "div", c: "ne-sub-edge b", a: {"data-sub-edge": "b", "data-sub-idx": str(sbi)}, drag: {kind: "sub_resize", track: ti, pat: pi, sub_idx: sbi, edge: "b", step_w: step_w, row_h: row_h, key_w: key_w, steps: plen, hi_p: hi_p, lo_p: lo_p, is_drums: is_drums}}
+            ]
+          })
+        end
+      end
+    end
+
+    push(body_ch, {
+      t: "div", c: snap_on ? "ne-grid" : "ne-grid unsnapped",
+      s: {width: str(grid_w) + "px", "--ne-sw": str(step_w) + "px", "--ne-beat-w": str(beat_steps * step_w) + "px", "--ne-bar-w": str(bar_steps * step_w) + "px"},
+      drag: {kind: "ne_grid", sec: ed.sec, track: ti, pat: pi, steps: plen, step_w: step_w, row_h: row_h, key_w: key_w, hi_p: hi_p, lo_p: lo_p, pitches: pitches, is_drums: is_drums, tool: tool, snap: snap_on},
+      ch: [p_el("div", "ne-rows-wrap", grid_rows), p_el("div", "ne-subs-layer", sub_boxes), p_el_a("div", "ne-rubber", {id: "ne-rubber"}, []), p_el_a("div", "ne-playhead", {id: "ne-playhead"}, [])]
+    })
+  end
+
+  return body_ch
+end

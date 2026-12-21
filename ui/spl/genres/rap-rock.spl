@@ -16,7 +16,7 @@ chorus("I VI I I")
 bridge(cycle("TWELVE"))
 
 drums(drums_rap_rock())
-themes(themes_blues())
+themes(["......1...6.36..", "..1...1...5...7.", "5......21-.21-.."])
 
 drummer("DRUM:TIGHT KIT", "80", 7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)

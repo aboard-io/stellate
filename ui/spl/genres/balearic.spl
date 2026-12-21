@@ -16,7 +16,7 @@ chorus("I IV II IV")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x.x.......", S: backbeat(), H: "x.x.x.x.x.x.x.xx"})
-themes(themes_dream_pop())
+themes(["15..5.........4.", "1.......5.......", "..2-33-2.....1.2"])
 
 drummer("DRUM:DRUM KIT", "10", 7, 0)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 18, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 40, 30, 90, "WOB", 10, "2BAR", 10)
 rules(1, 0, 4, ["HUMAN"])
 
 began(2011, "Montreal", "stellate")
-placed(0.3872, 0.6599, "parents", ["DREAM POP", "SHOEGAZE", "AMBIENT POP"])
+placed(0.3872, 0.6599, "parents", ["DREAM POP", "SHOEGAZE", "AMBIENT POP", "DOWNTEMPO", "TRIP HOP", "CHILL-OUT"])

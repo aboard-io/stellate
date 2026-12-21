@@ -1,42 +1,23 @@
-// Verify the freehand handoff and real preview transport with a silent fixture.
+// The six curves over the song (energy, complexity and the rest): APPLY changes it, one undo puts it back.
 import assert from 'node:assert/strict';
 import {chromium, studio} from './site.mjs';
+
 const browser=await chromium.launch();
 try {
-  const page=await browser.newPage();
-  page.setDefaultTimeout(10000);
-  const errors=[];
+  const page=await browser.newPage({viewport:{width:1440,height:900}}), errors=[];
+  page.setDefaultTimeout(15000);
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(studio());
-  await page.locator('.energy-open').click();
-  const d=page.locator('.energy-editor');
-  await d.locator('[aria-label="Composer genre"]').selectOption('HOUSE');
-  const before=await page.evaluate(()=>{
-    S88.band.build=(_,options)=>{
-      window.previewOptions=options;
-      const silent=structuredClone(S88.song);
-      for(const t of silent.tracks)for(const p of t.patterns)p.notes=[];
-      return silent;
-    };
-    return JSON.stringify(S88.song);
-  });
-  const r=await d.locator('canvas').boundingBox();
-  await page.mouse.move(r.x+6,r.y+30);
-  await page.mouse.down();
-  await page.mouse.move(r.x+r.width-8,r.y+r.height-32,{steps:18});
-  await page.mouse.up();
-  const play=d.getByRole('button',{name:'Play',exact:true});
-  await play.click();
-  await page.waitForFunction(()=>parseFloat(document.querySelector('.energy-graph span').style.left)>0);
-  const {genre,curve}=await page.evaluate(()=>window.previewOptions);
-  assert.equal(genre,'HOUSE');
-  assert.equal(curve.length,513);
-  assert.ok(curve[100]>curve[400]);
-  await d.getByRole('button',{name:'Stop'}).click();
-  await d.getByText('Ready',{exact:true}).waitFor();
-  await play.click();
-  await d.getByRole('button',{name:'Close'}).click();
-  await d.waitFor({state:'detached'});
-  assert.equal(await page.evaluate(()=>JSON.stringify(S88.song)),before);
+  await page.waitForFunction(()=>window.S88SplHome?.ui.ready,null,{timeout:60000});
+  const velocities=()=>page.evaluate(()=>JSON.stringify(S88.song.tracks.map(t=>t.patterns.map(p=>p.notes.map(n=>n.v)))));
+  const before=await velocities();
+  await page.locator('button[title^="Cycle curve arc preset"]').click();
+  await page.locator('button[title^="Transform song by all 6"]').click();
+  for (let i=0;i<40&&await velocities()===before;i++) await page.waitForTimeout(100);
+  assert.notEqual(await velocities(),before,'the curves changed how hard the notes are played');
+  await page.locator('button[title^="Undo ("]').first().click();
+  for (let i=0;i<40&&await velocities()!==before;i++) await page.waitForTimeout(100);
+  assert.equal(await velocities(),before,'one undo puts the song back');
   assert.deepEqual(errors,[]);
-}finally{await browser.close();}
+  console.log('studio-energy: ok');
+} finally { await browser.close(); }

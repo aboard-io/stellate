@@ -16,7 +16,7 @@ chorus(cycle("POP"))
 bridge(cycle("DEPART"))
 
 drums({K: "x.....x...x.....", S: backbeat(), H: eighths(), R: "x..x..x...x.x...", T: "..x..x..x..x..x."})
-themes(themes_jazz())
+themes(["13-.......13.131", "3.........3.3...", "..55....5..4343."])
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 23, 0)

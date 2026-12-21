@@ -1,0 +1,402 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+
+def _raw_pan_str(p)
+  let v = round(p ?? 0)
+  if v == 0
+    return "C"
+  end
+  if v < 0
+    return "L" + str(abs(v))
+  end
+  return "R" + str(v)
+end
+
+
+def _raw_eq_db(v)
+  let raw = v ?? 64
+  let db = raw >= 64 ? ((raw - 64) / 63) * 15 : ((raw - 64) / 64) * 15
+  let r = round(db * 10) / 10
+  return r > 0 ? ("+" + str(r)) : str(r)
+end
+
+
+def _raw_is_vox_track(tr)
+  if tr == none
+    return false
+  end
+  let op0 = (tr.patch != none and type(tr.patch.ops) == "list" and len(tr.patch.ops) > 0) ? tr.patch.ops[0] : none
+  if op0 != none and op0.type == "VOICE"
+    return true
+  end
+  return tr.mode == 4
+end
+
+
+def _raw_mode_icon(mode)
+  if mode == 3
+    return "drums"
+  end
+  if mode == 4
+    return "voice"
+  end
+  return "wave"
+end
+
+
+def _raw_preset_lbl(tr)
+  if tr.patch_name != none and tr.patch_name != ""
+    return str(tr.patch_name)
+  end
+  if tr.mode == 3
+    return "Drum Kit"
+  end
+  if _raw_is_vox_track(tr)
+    return "Voice / Choir"
+  end
+  return "Init Patch"
+end
+
+
+def _raw_zoom_btn(st, row_id)
+  let zr = (st != none and st.zoom_row != none) ? str(st.zoom_row) : ""
+  let is_z = (zr != "" and zr == str(row_id))
+  let btn = p_btn(is_z ? "zoom_out" : "zoom_in", "", is_z, is_z ? "blue" : "", is_z ? "Exit Row Zoom (Esc)" : "Zoom row to fill screen", {do: "toggle_row_zoom", row: str(row_id), stop: true})
+  btn.c = btn.c + " raw-zoom-btn"
+  btn.a["data-zoom-row"] = str(row_id)
+  return btn
+end
+
+
+def _raw_zoom_bar(song_d, zr)
+  let lbl = upper(str(zr))
+  if zr == "repl"
+    lbl = "REPL CONSOLE"
+  elif zr == "genre"
+    lbl = "ENERGY & GENRE QUALITIES"
+  elif zr == "video"
+    lbl = "VIDEO STAGE"
+  elif zr == "buses"
+    lbl = "SUBMIX BUSES"
+  elif zr == "fx"
+    lbl = "SEND FX · DSP-88"
+  elif zr == "final"
+    lbl = "FINAL MIX & ANALYZER"
+  elif len(zr) > 4 and slice(zr, 0, 4) == "pad:"
+    let p_parts = split(slice(zr, 4, len(zr)), ":")
+    let t_str = len(p_parts) > 0 ? p_parts[0] : "0"
+    let p_str = len(p_parts) > 1 ? p_parts[1] : "0"
+    let p_i = round(num(p_str) ?? 0)
+    lbl = "DRUM PAD " + str(p_i + 1)
+    for tr in song_d.tracks as ti
+      if str(ti) == t_str
+        let k_arr = type(tr.kit) == "list" ? tr.kit : []
+        let kp = p_i < len(k_arr) ? k_arr[p_i] : none
+        let p_nm = (kp != none and kp.name != none and kp.name != "") ? str(kp.name) : _raw_drum_name(p_i)
+        lbl = "T" + str(ti + 1) + " · P" + str(p_i + 1) + " " + upper(p_nm)
+      end
+    end
+  elif len(zr) > 6 and slice(zr, 0, 6) == "track:"
+    let t_str = slice(zr, 6, len(zr))
+    let found_lbl = ""
+    for tr in song_d.tracks as ti
+      if str(ti) == t_str
+        found_lbl = "T" + str(ti + 1) + " · " + upper(str(tr.name != "" ? tr.name : ("TRACK " + str(ti + 1))))
+      end
+    end
+    if found_lbl != ""
+      lbl = found_lbl
+    end
+  end
+  return p_el("div", "raw-zoom-bar", [
+    p_el("div", "raw-cluster", [
+      p_btn("back", "", false, "", "Previous row", {do: "step_row_zoom", delta: -1}),
+      p_txt("span", "raw-zoom-title", "ZOOM · " + lbl),
+      p_btn("", "NEXT", false, "", "Next row", {do: "step_row_zoom", delta: 1})
+    ]),
+    p_btn("zoom_out", "EXIT ZOOM", true, "amber", "Exit Row Zoom (Esc)", {do: "exit_row_zoom"})
+  ])
+end
+
+
+def _raw_fx_lbl(tr)
+  let n = 0
+  if type(tr.inserts) == "list"
+    for ins in tr.inserts
+      if ins != none and ins.type != none and ins.type != "OFF" and ins.type != ""
+        n = n + 1
+      end
+    end
+  end
+  return n == 0 ? "FX" : ("FX " + str(n))
+end
+
+
+def _raw_scene_of(song_d, k)
+  if k < 0 or k >= len(song_d.sections)
+    return none
+  end
+  let sid = song_d.sections[k].scene
+  if type(song_d.scenes) == "list"
+    for sc in song_d.scenes
+      if sc.id == sid
+        return sc
+      end
+    end
+  end
+  return none
+end
+
+
+def _raw_prog_of(song_d, sc)
+  if type(song_d.progs) != "list" or len(song_d.progs) == 0
+    return none
+  end
+  if sc != none and sc.prog != none
+    for pr in song_d.progs
+      if pr.id == sc.prog
+        return pr
+      end
+    end
+  end
+  return song_d.progs[0]
+end
+
+
+def _raw_note_name(midi)
+  let names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+  let m = clamp(round(midi), 0, 127)
+  return names[m % 12] + str(floor(m / 12) - 1)
+end
+
+
+def _raw_drum_name(pad)
+  let nm = ["KICK", "SNARE", "CRASH", "HAT", "OPEN HAT", "TOM", "RIM", "RIDE"]
+  return nm[clamp(round(pad), 0, 7)]
+end
+
+
+def _raw_list_has(arr, val)
+  if type(arr) != "list"
+    return false
+  end
+  for item in arr
+    if item == val
+      return true
+    end
+  end
+  return false
+end
+
+
+def _raw_row_view(st, ti)
+  let rv = st.row_views
+  let key = str(ti)
+  if type(rv) == "map" and has(rv, key) and rv[key] != none and rv[key] != ""
+    let v = rv[key]
+    if v == "mix"
+      return "sound"
+    end
+    return v
+  end
+  return "arrange"
+end
+
+
+def _raw_clip_roll_svg(pat, is_drums, bars, col)
+  let b_cnt = max(1, round(bars ?? 4))
+  let total_steps = max(16, b_cnt * 16)
+  let plen = max(1, round(pat.len ?? 16))
+  let w = b_cnt * 112
+  let h = 62
+  let d = ""
+
+  if is_drums
+    let pad_h = (h - 6) / 8
+    if type(pat.notes) == "list"
+      let pad_steps = type(pat.padSteps) == "list" ? pat.padSteps : []
+      let note_h = 4.4
+      let rw = clamp((1 / total_steps) * w - 1.6, 3.0, 5.2)
+      let rw_s = p_f1(rw)
+      let nh_s = p_f1(note_h)
+      for nt in pat.notes
+        let pad = clamp(round(nt.n ?? 0), 0, 7)
+        let s0 = round(nt.s ?? 0)
+        let pad_len = (pad < len(pad_steps) and pad_steps[pad] > 0) ? round(pad_steps[pad]) : plen
+        if pad_len < 1
+          pad_len = 16
+        end
+        if s0 >= 0 and s0 < pad_len
+          let y = 3 + pad * pad_h + (pad_h - note_h) * 0.5
+          let y_s = p_f1(y)
+          let rep = 0
+          while rep < total_steps
+            let ns = s0 + rep
+            if ns >= 0 and ns < total_steps
+              let x = (ns / total_steps) * w + 0.5
+              let seg = "M" + p_f1(x) + "," + y_s + "h" + rw_s + "v" + nh_s + "h-" + rw_s + "z"
+              d = d == "" ? seg : (d + " " + seg)
+            end
+            rep = rep + pad_len
+          end
+        end
+      end
+    end
+  else
+    if type(pat.notes) == "list" and len(pat.notes) > 0
+      # Auto-range pitch window tightly around this clip's active notes
+      let min_p = 127
+      let max_p = 0
+      let found_any = false
+      for nt in pat.notes
+        let s0 = round(nt.s ?? 0)
+        if s0 >= 0 and s0 < plen
+          let nn = clamp(round(nt.n ?? 60), 0, 127)
+          if nn < min_p
+            min_p = nn
+          end
+          if nn > max_p
+            max_p = nn
+          end
+          found_any = true
+        end
+      end
+      if found_any
+        let lo_p = min_p - 1
+        let hi_p = max_p + 1
+        if (hi_p - lo_p) < 12
+          let mid_p = floor((min_p + max_p) / 2)
+          lo_p = mid_p - 6
+          hi_p = lo_p + 12
+        end
+        lo_p = max(0, lo_p)
+        hi_p = min(127, hi_p)
+        let p_rows = max(1, hi_p - lo_p + 1)
+        let usable_h = h - 8
+        let row_step = usable_h / p_rows
+        let note_h = clamp(row_step * 0.76, 2.2, 5.0)
+        let nh_s = p_f1(note_h)
+        let rep = 0
+        while rep < total_steps
+          for nt in pat.notes
+            let s0 = round(nt.s ?? 0)
+            let ns = s0 + rep
+            if s0 >= 0 and s0 < plen and ns >= 0 and ns < total_steps
+              let max_l = min(plen - s0, total_steps - ns)
+              let eff_l = min(max(1, nt.l ?? 1), max(1, max_l))
+              let x = (ns / total_steps) * w
+              let rw = max(2.5, (eff_l / total_steps) * w - 1.4)
+              let rw_s = p_f1(rw)
+              let np = clamp(round(nt.n ?? 60), lo_p, hi_p)
+              let norm_row = hi_p - np
+              let y = 4 + norm_row * row_step + (row_step - note_h) * 0.5
+              let seg = "M" + p_f1(x) + "," + p_f1(y) + "h" + rw_s + "v" + nh_s + "h-" + rw_s + "z"
+              d = d == "" ? seg : (d + " " + seg)
+            end
+          end
+          rep = rep + plen
+        end
+      end
+    end
+  end
+
+  let svg_ch = d != "" ? [p_svg_el("path", {d: d, fill: col, stroke: "none"}, [])] : []
+  let svg_cls = is_drums ? "raw-clip-roll-svg is-drums" : "raw-clip-roll-svg"
+  return {t: "svg", svg: true, c: svg_cls, a: {viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none"}, ch: svg_ch}
+end
+
+# ---- 1. TOP COMMAND RAIL (single-screen timeline — no Mix or Sound pages)
+
+def _raw_lane_col(lane_def)
+  let cat = str(lane_def.cat ?? "")
+  if cat == "Pitch"
+    return "#1D5BFF"
+  end
+  if cat == "Expression"
+    return "#00A859"
+  end
+  return "#FFB800"
+end
+
+
+def render_lane_svg_rich(lane, n_bars, cyc, locked, vals, div, note_ts)
+  let d = (div != none and div > 0) ? div : 1
+  let bars = max(1, round(n_bars ?? 4))
+  let total_cells = max(1, ceil(bars * d))
+  let eff_vals = type(vals) == "list" ? vals : []
+  if cyc != none and cyc > 0 and len(eff_vals) > 0
+    eff_vals = lane_repeat_cycle(eff_vals, max(1, round(cyc * d)), total_cells)
+  end
+  let view = lane_render_view(lane, eff_vals, total_cells)
+  let ident_f = view.ident_f ?? 0.5
+  let y_base = 86 - ident_f * 76
+  let cell_w = 1000 / total_cells
+  let lk_list = type(locked) == "list" ? locked : []
+  let fill_col = _raw_lane_col(lane)
+  let svg_ch = [
+    p_svg_el("rect", {x: "0", y: "0", width: "1000", height: "100", fill: "#FFFFFF"}, [])
+  ]
+  for bi in range(bars)
+    if bi > 0
+      let bx = (bi / bars) * 1000
+      push(svg_ch, p_svg_el("line", {x1: p_f1(bx), y1: "0", x2: p_f1(bx), y2: "100", stroke: "#8C887C", "stroke-width": "1.6"}, []))
+    end
+  end
+  if d > 1
+    for ci in range(total_cells)
+      if ci > 0
+        let cx = ci * cell_w
+        push(svg_ch, p_svg_el("line", {x1: p_f1(cx), y1: "0", x2: p_f1(cx), y2: "100", stroke: "#DCD9CE", "stroke-width": "1"}, []))
+      end
+    end
+  end
+  push(svg_ch, p_svg_el("line", {x1: "0", y1: p_f1(y_base), x2: "1000", y2: p_f1(y_base), stroke: "#8C887C", "stroke-width": "1.4", "stroke-dasharray": "6 4"}, []))
+  let labels = []
+  let active_cnt = 0
+  let pts = type(view.points) == "list" ? view.points : []
+  for pt in pts as pi
+    let bar_i = floor(pi / d)
+    let is_lk = _raw_list_has(lk_list, bar_i)
+    let x = pi * cell_w + 1.5
+    let rw = max(2, cell_w - 3)
+    let y_val = 86 - (pt.f ?? ident_f) * 76
+    let ry = min(y_base, y_val)
+    let rh = abs(y_val - y_base)
+    if pt.active == true
+      active_cnt = active_cnt + 1
+      let col = is_lk ? "#A8A496" : fill_col
+      push(svg_ch, p_svg_el("rect", {x: p_f1(x), y: p_f1(ry), width: p_f1(rw), height: p_f1(max(4, rh)), fill: col, stroke: "#111111", "stroke-width": "1.4"}, []))
+    else
+      push(svg_ch, p_svg_el("line", {x1: p_f1(x), y1: p_f1(y_base), x2: p_f1(x + rw), y2: p_f1(y_base), stroke: is_lk ? "#A8A496" : "#111111", "stroke-width": "2.4"}, []))
+    end
+    let lbl_y = clamp(y_val, 16, 84)
+    push(labels, {left: (pi * cell_w) / 10, width: cell_w / 10, top: lbl_y, text: str(pt.label ?? "")})
+  end
+  let svg_node = {t: "svg", svg: true, c: "op-lane-svg", a: {viewBox: "0 0 1000 100", preserveAspectRatio: "none"}, ch: svg_ch}
+  let sum_txt = active_cnt > 0 ? (str(active_cnt) + " active") : "drag to draw"
+  return {svg: svg_node, labels: labels, summary: sum_txt}
+end
+
+
+def _raw_find_lane_def(all_lanes, op_nm)
+  for ld in all_lanes
+    if ld.op == op_nm
+      return ld
+    end
+  end
+  if len(all_lanes) > 0
+    return all_lanes[0]
+  end
+  return {op: "trans", name: "Step", lo: -7, hi: 7, whole: true, ident: 0, cat: "Pitch"}
+end
+
+
+def _raw_lbl_overlay(labels)
+  let kids = []
+  if type(labels) == "list"
+    for lb in labels
+      push(kids, {t: "span", c: "op-cell-lbl", s: {left: p_f1(lb.left) + "%", width: p_f1(lb.width) + "%", top: p_f1(lb.top) + "%"}, ch: [{t: "text", txt: str(lb.text ?? "")}]})
+    end
+  end
+  return p_el("div", "op-cell-labels", kids)
+end

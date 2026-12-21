@@ -15,7 +15,7 @@ chorus("I I IV IV I I V IV")
 bridge(cycle("TWELVE"))
 
 drums(drums_rock())
-themes(themes_blues())
+themes(["1188-.....1...5-", "..6...3.......3.", "521.1-14-.53..2."])
 
 drummer("DRUM:DRUM KIT", "STD", 2, 0)
 bass("TRIO:FAT BASS", "BASS", 0, 12, 0)

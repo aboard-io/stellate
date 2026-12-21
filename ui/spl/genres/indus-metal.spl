@@ -15,8 +15,8 @@ verse("I I II II I I V V")
 chorus("I I II II I I V V")
 bridge(cycle("FOUR"))
 
-drums(drums_electro_body())
-themes(themes_punk())
+drums({K: "x...x...x...x...", S: "....x.......x...", H: "xxxxx.xxx.xxxxxx", R: "...............x"})
+themes(["1.111...111111.1", ".....1....1..5..", "3.2.....2133...."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 7, 1)
 bass("ANALOG:ACID", "ACID", 0, 11, 0)

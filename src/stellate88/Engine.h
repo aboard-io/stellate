@@ -142,6 +142,17 @@ enum MixField : int {
     MIX_FX_P,
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
+    MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut
+    MIX_GAIN,
+    MIX_MONO_BASS,
+    MIX_MONO_HZ,
+    MIX_COMP,
+    MIX_GLUE,
+    MIX_TAPE,
+    MIX_LIMITER,
+    MIX_CEILING,
+    MIX_BITS,
+    MIX_DITHER,
 };
 
 void applyMixField(Song& S, int field, int b, int c, int d, float x);

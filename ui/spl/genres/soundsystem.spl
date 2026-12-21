@@ -16,7 +16,7 @@ chorus("I I IV V")
 bridge(cycle("RELMIN"))
 
 drums({K: "x.....x.x.....x.", S: backbeat(), H: "x..xx..xx..xx..x"})
-themes(themes_reggaeton())
+themes(["...3......6....6", "......5...1...5.", "5....4.....4..1."])
 
 drummer("DRUM:DRUM KIT", "STD", 6, 0)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 16, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 20, 20, 35, "VIB", 1, "FREE", 8)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(1950, "Kingston", "stellate")
-placed(0.3168, 0.6627, "parents", ["REGGAETON", "PUNJABI POP"])
+placed(0.3168, 0.6627, "parents", ["REGGAETON", "PUNJABI POP", "DANCEHALL", "ROCKSTEADY", "REGGAE", "DUB"])

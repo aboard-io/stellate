@@ -15,8 +15,8 @@ verse("I VI IV V")
 chorus("I VI IV V")
 bridge(cycle("UP45"))
 
-drums(drums_coastrock())
-themes(themes_rock())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.xxx.", O: "..............x."})
+themes(["11.15.1--111.11.", "1.....1...5.....", "1.33...221243..3"])
 
 drummer("DRUM:DRUM KIT", "STD", 0, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)

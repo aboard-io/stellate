@@ -15,8 +15,8 @@ verse(cycle("TWOFIVE"))
 chorus(cycle("JAZZ"))
 bridge(cycle("UP45"))
 
-drums(drums_chip())
-themes(themes_city_pop())
+drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.xxx.xx", O: "......x........."})
+themes(["...3465-..64115.", "..1.......1...1.", ".56.2.1.5--35..."])
 
 drummer("DRUM:DRUM KIT", "80", 2, 0)
 bass("FM6:FM BASS", "BASS", 0, 1, 0)

@@ -16,7 +16,7 @@ chorus(cycle("STORM"))
 bridge(cycle("DARK"))
 
 drums({K: "x.........x.....", S: backbeat(), H: "x...x.x.x...x.x."})
-themes(themes_trip_hop())
+themes(["1..1............", "1.......1.......", "555...4..5.4-5-."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 27, 0)

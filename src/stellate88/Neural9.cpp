@@ -51,11 +51,15 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
     material::Body body;
     if (P.body.on) body.prepare(P.body, blk.baseHz, engine.sr);
     auto& plate=engine.trk[size_t(v.t)].stringBody;
-    float notch[4]={};
+    float notch[4]={}, opW[4]={};
     int stringKind[4]={};
     if(plate.family)for(int k=0;k<4;k++){
-        stringKind[k]=strings::Body::profile(P,P.ops[k]);
-        if(stringKind[k])notch[k]=strings::Body::notch(stringKind[k],v.note);
+        const Op& ok=P.ops[size_t(k)];
+        stringKind[k]=strings::Body::profile(P,ok);
+        if(stringKind[k]){
+            notch[k]=strings::Body::notch(stringKind[k],v.note);
+            opW[k]=(ok.type==OP_PHYS && ok.wave==material::ModelIndex) ? clampf(P.body.mix[4],0.f,1.f) : 1.f;
+        }
     }
     const bool n9MatAny = P.n9MatAny;
     const float n9EnvK = float(1.0 - s88m::exp(-1.0 / (0.004 * engine.sr)));
@@ -206,15 +210,25 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     mem.incident=&incident;
                 }
                 mono = s.kind.tick ? s.kind.tick(mem,(ring ? 0.f : pm + fbk) + pressure) * (ring ? ringIn : 1.f) * rsign : 0.f;
-                if(mem.incident && opLv[k]>0 && std::isfinite(incident)){
-                    auto& f=plate.frame(i+j);
-                    const float force=clampf(incident,-2,2);
-                    f.sum+=force; f.torque+=notch[k]*force; f.weight+=1;
+                if(mem.incident && opLv[k]>0 && opW[k]>0 && std::isfinite(incident)){
+                    plate.couple(i+j,clampf(incident,-2,2),notch[k],opW[k]);
                 }
             } else for (int u = 0; u < nu; ++u) {
                 float w = 0;
                 if (kernel == K::PCM) {
                     w = n9::pcm(s, o, blk, k, u, pm);
+                } else if (kernel == K::Model && stringKind[k] && s.kind.tick != nullptr) {
+                    kind::Mem mem = kind::copyMem(s.kind, s.pl.buf, u);
+                    float incident = 0;
+                    auto& f = plate.frame(i + j);
+                    mem.reaction = reaction;
+                    mem.returning = f.centre + notch[k] * f.rock;
+                    mem.incident = &incident;
+                    w = s.kind.tick(mem, (ring ? 0.f : pm + fbk) + pressure);
+                    if (opLv[k] > 0 && opW[k] > 0 && std::isfinite(incident)) {
+                        const float share = 1.f / float(nu);
+                        plate.couple(i + j, clampf(incident, -2.f, 2.f) * share, notch[k], opW[k] * share);
+                    }
                 } else if (kernel == K::Model || kernel == K::Graph) w = s.kind.tick != nullptr ? kind::tickCopy(s.kind, s.pl.buf, u, ring ? 0.f : pm + fbk) : 0.f; // (57.2: a kind's unison, a copy of its model a voice)
                 else w = opWave(s, o, wv, k, u, blk, pm, fbk, j, wrapped[k]); // (VoiceDsp.h: the lanes' too)
                 if (ring) w *= ringIn;

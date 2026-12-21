@@ -16,7 +16,7 @@ chorus("I I VI VI")
 bridge(cycle("TWOFIVE"))
 
 drums({K: "x.........x.....", S: "........x.......", H: "x.xxx.x.xxx.x.xx"})
-themes(themes_g__funk())
+themes(["118..34631.5..51", "..3...1.......1.", "8.88...8.....55."])
 
 drummer("DRUM:TIGHT KIT", "80", 9, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 30, 35, "VIB", 3, "FREE", 10)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(2010, "Traverse City", "stellate")
-placed(0.5204, 0.6936, "map", ["G-FUNK", "CHOPPED"])
+placed(0.5204, 0.6936, "map", ["G-FUNK", "CHOPPED", "GQOM", "TROMSO", "AL JEEL", "GIRL GROUP"])

@@ -1,0 +1,2000 @@
+// STELLATE 88 — Real Compositional REPL Engine (window.S88Repl)
+// Connects the REPL room and global Quick Command Bar directly to Doc.dispatch,
+// S88Ops, S88Edits, S88Phrase, S88Abc, presets, local samples, and S88Spl.session.
+(function (root) {
+'use strict';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const KEY_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT_MAP = { DB: 'C#', EB: 'D#', GB: 'F#', AB: 'G#', BB: 'A#' };
+const SCALE_NAMES = ['MAJOR', 'MINOR', 'DORIAN', 'PHRYGIAN', 'LYDIAN', 'MIXOLYDIAN', 'LOCRIAN', 'HARMONIC MINOR', 'MELODIC MINOR'];
+const SCALE_INTERVALS = {
+  MAJOR: [0, 2, 4, 5, 7, 9, 11],
+  MINOR: [0, 2, 3, 5, 7, 8, 10],
+  DORIAN: [0, 2, 3, 5, 7, 9, 10],
+  PHRYGIAN: [0, 1, 3, 5, 7, 8, 10],
+  LYDIAN: [0, 2, 4, 6, 7, 9, 11],
+  MIXOLYDIAN: [0, 2, 4, 5, 7, 9, 10],
+  LOCRIAN: [0, 1, 3, 5, 6, 8, 10],
+  'HARMONIC MINOR': [0, 2, 3, 5, 7, 8, 11],
+  'MELODIC MINOR': [0, 2, 3, 5, 7, 9, 11],
+};
+const VIEW_SPECS = [
+  ['score', 'Notation & Piano Roll editor'],
+  ['arrange', 'Song sections, scenes & chord timeline'],
+  ['sound', 'Neural9 & instrument sound designer'],
+  ['mix', 'Mixer console, sends, EQ & master'],
+  ['learn', 'Interactive theory, Ear & Play labs'],
+  ['repl', 'Full SPL Console & System Browser'],
+  ['lanes', 'Track lanes & articulation automation'],
+  ['ops', 'Operators & modulation routing'],
+];
+const CMD_SPECS = [
+  { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', desc: 'Write a phrase directly to the active pattern', example: '= c4 e g c5 | b4 g f d', takesArgs: true },
+  { cmd: 'write', cat: 'COMPOSE', syntax: 'write <phrase>', desc: 'Replace active pattern notes with a phrase', example: 'write c4 e g b', takesArgs: true },
+  { cmd: 'append', cat: 'COMPOSE', syntax: 'append <phrase>', desc: 'Append a phrase on the next bar boundary', example: 'append a4 g4 e4 c4', takesArgs: true },
+  { cmd: 'show', cat: 'COMPOSE', syntax: 'show', desc: 'Print active pattern as phrase text & prefill editor', example: 'show', takesArgs: false },
+  { cmd: 'rows', cat: 'COMPOSE', syntax: 'rows', desc: 'Display active pattern as step-grid rows', example: 'rows', takesArgs: false },
+  { cmd: 'style', cat: 'COMPOSE', syntax: 'style <notes|intervals|tracker>', desc: 'Switch phrase display/input notation mode', example: 'style intervals', takesArgs: true },
+  { cmd: 'hear', cat: 'COMPOSE', syntax: 'hear', desc: 'Audition the active pattern immediately', example: 'hear', takesArgs: false },
+  { cmd: 'abc', cat: 'COMPOSE', syntax: 'abc [ABC notes]', desc: 'Export active pattern to ABC or import ABC notes', example: 'abc CDEF | G2E2', takesArgs: true },
+  { cmd: 'up', cat: 'COMPOSE', syntax: 'up <semitones>', desc: 'Transpose active pattern up by semitones', example: 'up 2', takesArgs: true },
+  { cmd: 'down', cat: 'COMPOSE', syntax: 'down <semitones>', desc: 'Transpose active pattern down by semitones', example: 'down 2', takesArgs: true },
+  { cmd: 'oct', cat: 'COMPOSE', syntax: 'oct <octaves>', desc: 'Shift active pattern by octaves (e.g. 1 or -1)', example: 'oct 1', takesArgs: true },
+  { cmd: 'step', cat: 'COMPOSE', syntax: 'step <degrees>', desc: 'Move notes diatonically within song scale', example: 'step 2', takesArgs: true },
+  { cmd: 'inv', cat: 'COMPOSE', syntax: 'inv', desc: 'Invert melody intervals around first note', example: 'inv', takesArgs: false },
+  { cmd: 'rev', cat: 'COMPOSE', syntax: 'rev', desc: 'Reverse pattern note order (retrograde)', example: 'rev', takesArgs: false },
+  { cmd: 'harm', cat: 'COMPOSE', syntax: 'harm [degrees]', desc: 'Add a diatonic harmony voice (default 2 = third)', example: 'harm 2', takesArgs: true },
+  { cmd: 'copy', cat: 'COMPOSE', syntax: 'copy', desc: 'Copy active pattern notes to REPL clipboard', example: 'copy', takesArgs: false },
+  { cmd: 'paste', cat: 'COMPOSE', syntax: 'paste', desc: 'Paste REPL clipboard into active pattern', example: 'paste', takesArgs: false },
+  { cmd: 'del', cat: 'COMPOSE', syntax: 'del', desc: 'Clear all notes from active pattern', example: 'del', takesArgs: false },
+  { cmd: 'add', cat: 'COMPOSE', syntax: 'add <midi 0..127>', desc: 'Append a single MIDI note to active pattern', example: 'add 60', takesArgs: true },
+  { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', desc: 'Set the active scene chord progression', example: 'chord C Am F G', takesArgs: true },
+  { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', desc: 'Fuzzy-load a Neural9, model, or voice preset', example: 'preset SPEECH NARRATOR', takesArgs: true },
+  { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', desc: 'Set song tempo in beats per minute', example: 'bpm 122', takesArgs: true },
+  { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', desc: 'Set global groove swing amount (50 straight .. 75 hard)', example: 'swing 58', takesArgs: true },
+  { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', desc: 'Set final mix master output level (0..100)', example: 'master 85', takesArgs: true },
+  { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', desc: 'Resize active section length in bars', example: 'bars 8', takesArgs: true },
+  { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', desc: 'Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)', example: 'meter 7/8', takesArgs: true },
+  { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', desc: 'Show or set active pattern length in steps (1..256)', example: 'len 19', takesArgs: true },
+  { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', desc: 'Generate an evenly-spaced Euclidean rhythm or motif', example: 'euclid 5 16', takesArgs: true },
+  { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', desc: 'Set song root key and optional scale', example: 'key A MINOR', takesArgs: true },
+  { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', desc: 'Set song scale for composition & transforms', example: 'scale DORIAN', takesArgs: true },
+  { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
+  { cmd: 'play', cat: 'SESSION', syntax: 'play', desc: 'Start song playback', example: 'play', takesArgs: false },
+  { cmd: 'stop', cat: 'SESSION', syntax: 'stop', desc: 'Stop song playback', example: 'stop', takesArgs: false },
+  { cmd: 'undo', cat: 'SESSION', syntax: 'undo', desc: 'Undo the last edit', example: 'undo', takesArgs: false },
+  { cmd: 'redo', cat: 'SESSION', syntax: 'redo', desc: 'Redo the previously undone edit', example: 'redo', takesArgs: false },
+  { cmd: 'in', cat: 'SESSION', syntax: 'in <track> [s <n>] [m <from-to>] | in /', desc: 'Enter a track, section, measure range, or compound scope', example: 'in b s 4 m 1-4', takesArgs: true },
+  { cmd: 'out', cat: 'SESSION', syntax: 'out [all]', desc: 'Pop back up one context level (or all to song root)', example: 'out', takesArgs: false },
+  { cmd: 'where', cat: 'SESSION', syntax: 'where', desc: 'Show active song, track, pattern, BPM & key', example: 'where', takesArgs: false },
+  { cmd: 'ls', cat: 'SESSION', syntax: 'ls [tracks|scenes|presets]', desc: 'List tracks, scenes, or available presets', example: 'ls tracks', takesArgs: true },
+  { cmd: 'track', cat: 'MIX', syntax: 'track <n|name>', desc: 'Select active track by number or name', example: 'track bass', takesArgs: true },
+  { cmd: 'mute', cat: 'MIX', syntax: 'mute [track]', desc: 'Toggle mute on active or specified track', example: 'mute 1', takesArgs: true },
+  { cmd: 'solo', cat: 'MIX', syntax: 'solo [track]', desc: 'Toggle solo on active or specified track', example: 'solo lead', takesArgs: true },
+  { cmd: 'vol', cat: 'MIX', syntax: 'vol [track] <0..100>', desc: 'Set track mixer level (0..100)', example: 'vol 80', takesArgs: true },
+  { cmd: 'pan', cat: 'MIX', syntax: 'pan [track] <-50..50>', desc: 'Set track stereo pan (-50 L .. 50 R)', example: 'pan -15', takesArgs: true },
+  { cmd: 'view', cat: 'VIEW', syntax: 'view <room>', desc: 'Switch workstation room', example: 'view sound', takesArgs: true },
+  { cmd: 'help', cat: 'SESSION', syntax: 'help [compose|mix|spl]', desc: 'Show console help or a focused topic', example: 'help compose', takesArgs: true },
+  { cmd: 'alias', cat: 'SESSION', syntax: 'alias [name=cmd]', desc: 'List or define custom command shortcuts', example: 'alias g=view score', takesArgs: true },
+  { cmd: 'history', cat: 'SESSION', syntax: 'history', desc: 'Show recent commands (rerun with !N)', example: 'history', takesArgs: false },
+  { cmd: 'stats', cat: 'SESSION', syntax: 'stats', desc: 'Show SPL runtime stats and loaded libraries', example: 'stats', takesArgs: false },
+  { cmd: 'clear', cat: 'SESSION', syntax: 'clear', desc: 'Clear the REPL output log', example: 'clear', takesArgs: false },
+  { cmd: 'let', cat: 'SPL', syntax: 'let <name> = <expr>', desc: 'Bind a variable in the persistent SPL session', example: 'let root = 60', takesArgs: true },
+  { cmd: 'repeat', cat: 'SPL', syntax: 'repeat <n> as <i> ... end', desc: 'Run an SPL block n times', example: 'repeat 4 as i say i end', takesArgs: true },
+  { cmd: 'for', cat: 'SPL', syntax: 'for <x> in <list> ... end', desc: 'Iterate over a list in SPL', example: 'for n in [60,64,67] say n end', takesArgs: true },
+  { cmd: 'def', cat: 'SPL', syntax: 'def <name>(args) ... end', desc: 'Define a reusable SPL function', example: 'def dbl(x) return x * 2 end', takesArgs: true },
+  { cmd: 'say', cat: 'SPL', syntax: 'say <expr>', desc: 'Print an SPL expression to the REPL log', example: 'say map([1,2,3], str)', takesArgs: true },
+  { cmd: 'song.bpm', cat: 'SPL', syntax: 'song.bpm value=<20..300>', desc: 'SPL command: set song BPM', example: 'song.bpm value=128', takesArgs: true },
+  { cmd: 'song.key', cat: 'SPL', syntax: 'song.key value="<C..B>"', desc: 'SPL command: set song root key', example: 'song.key value="D"', takesArgs: true },
+  { cmd: 'song.scale', cat: 'SPL', syntax: 'song.scale value="<SCALE>"', desc: 'SPL command: set song scale', example: 'song.scale value="DORIAN"', takesArgs: true },
+  { cmd: 'transport.play', cat: 'SPL', syntax: 'transport.play', desc: 'SPL command: start playback', example: 'transport.play', takesArgs: false },
+  { cmd: 'transport.stop', cat: 'SPL', syntax: 'transport.stop', desc: 'SPL command: stop playback', example: 'transport.stop', takesArgs: false },
+  { cmd: 'track.select', cat: 'SPL', syntax: 'track.select t=<idx> | name="<name>"', desc: 'SPL command: switch active track', example: 'track.select t=0', takesArgs: true },
+  { cmd: 'track.mute', cat: 'SPL', syntax: 'track.mute t=<idx> value=<true|false>', desc: 'SPL command: mute or unmute track', example: 'track.mute t=0 value=true', takesArgs: true },
+  { cmd: 'track.solo', cat: 'SPL', syntax: 'track.solo t=<idx> value=<true|false>', desc: 'SPL command: solo or unsolo track', example: 'track.solo t=0 value=true', takesArgs: true },
+  { cmd: 'track.vol', cat: 'SPL', syntax: 'track.vol t=<idx> value=<0..100>', desc: 'SPL command: set track volume', example: 'track.vol t=0 value=75', takesArgs: true },
+  { cmd: 'note.add', cat: 'SPL', syntax: 'note.add step=<s> pitch=<n> len=<l> vel=<v>', desc: 'SPL command: add a note to active pattern', example: 'note.add step=0 pitch=60 len=4 vel=100', takesArgs: true },
+  { cmd: 'phrase.put', cat: 'SPL', syntax: 'phrase.put text="<phrase>" [step=0]', desc: 'SPL command: write a phrase into active pattern', example: 'phrase.put text="c4 e g b"', takesArgs: true },
+  { cmd: 'view.set', cat: 'SPL', syntax: 'view.set name="<room>"', desc: 'SPL command: switch workstation room', example: 'view.set name="score"', takesArgs: true },
+];
+const VIEWS = new Set(['score', 'arrange', 'lanes', 'ops', 'sound', 'mix', 'learn', 'repl']);
+const ALIAS_KEY = 's88.repl.aliases';
+
+function create(host) {
+  let ctxPath = []; // stack of { kind: 'track'|'section'|'pattern', i: number }
+  let style = 'notes'; // 'notes' | 'intervals' | 'tracker'
+  let clipboard = null;
+  let links = []; // [{ label, line }]
+  let hist = [];
+  let histIdx = 0;
+  let splSess = null;
+  let ownAliases = {};
+  try { ownAliases = JSON.parse(localStorage.getItem(ALIAS_KEY) || '{}') || {}; } catch (e) {}
+  const defaultAliases = { p: 'play', s: 'stop', u: 'undo', r: 'redo', h: 'help', w: 'where', sc: 'view score', arr: 'view arrange', snd: 'view sound' };
+
+  const song = () => host.song();
+  const M = () => root.S88 || {};
+  const O = () => root.S88Ops;
+  const PH = () => root.S88Phrase;
+  const ABC = () => root.S88Abc;
+
+  const ED = () => root.S88Edits;
+
+  function entryOf(kind) {
+    for (let i = ctxPath.length - 1; i >= 0; i--) if (ctxPath[i].kind === kind) return ctxPath[i];
+    return null;
+  }
+
+  function hasCtx(kind) {
+    return !!entryOf(kind);
+  }
+
+  function atOf(kind) {
+    const e = entryOf(kind);
+    return e && typeof e.i === 'number' ? e.i : -1;
+  }
+
+  function measuresCtx() {
+    const e = entryOf('measures');
+    return e ? { from: e.from, to: e.to } : null;
+  }
+
+  function formatMeasures(m) {
+    if (!m) return '';
+    return 'M' + (m.from === m.to ? m.from : (m.from + '-' + m.to));
+  }
+
+  function barStepsOf(s) {
+    const raw = s && s.meter && typeof s.meter === 'object' ? s.meter : null;
+    const num = clamp(Math.round(Number(raw && raw.num) || 4), 1, 32);
+    const allowedDen = [1, 2, 4, 8, 16];
+    const rawDen = Math.round(Number(raw && raw.den) || 4);
+    const den = allowedDen.includes(rawDen) ? rawDen : 4;
+    return Math.max(1, Math.round(num * (16 / den)));
+  }
+
+  function trackIdx() {
+    const s = song();
+    if (!s || !s.tracks || !s.tracks.length) return -1;
+    const t = atOf('track');
+    return clamp(t >= 0 ? t : (host.activeTrack() || 0), 0, s.tracks.length - 1);
+  }
+
+  function secIdx() {
+    const s = song();
+    if (!s || !s.sections || !s.sections.length) return 0;
+    const k = atOf('section');
+    return clamp(k >= 0 ? k : (host.selectedSec() || 0), 0, s.sections.length - 1);
+  }
+
+  function patIdx(ti) {
+    const s = song();
+    const tr = s && s.tracks && s.tracks[ti];
+    if (!tr || !tr.patterns || !tr.patterns.length) return -1;
+    const p = atOf('pattern');
+    if (p >= 0 && p < tr.patterns.length) return p;
+    const sec = atOf('section');
+    if (sec >= 0 && ED() && typeof ED().sceneOf === 'function' && s.sections && s.sections[sec]) {
+      const sc = ED().sceneOf(s, sec);
+      if (sc && Array.isArray(sc.pats) && sc.pats[ti] != null) {
+        const sp = sc.pats[ti];
+        if (sp >= 0 && sp < tr.patterns.length) return sp;
+        if (sp < 0) return -1;
+      }
+    }
+    const fromHost = host.activePat ? host.activePat(ti) : 0;
+    if (fromHost < 0) return -1;
+    return clamp(fromHost, 0, tr.patterns.length - 1);
+  }
+
+  function where() {
+    const s = song();
+    const ti = trackIdx();
+    if (ti < 0) return null;
+    const tr = s.tracks[ti];
+    const pi = patIdx(ti);
+    const pat = pi >= 0 ? tr.patterns[pi] : null;
+    const explicitSec = hasCtx('section') ? atOf('section') : null;
+    return {
+      s,
+      ti,
+      tr,
+      pi,
+      pat,
+      drum: tr.mode === 3,
+      sec: explicitSec,
+      activeSec: secIdx(),
+      measures: measuresCtx(),
+      barSteps: barStepsOf(s),
+    };
+  }
+
+  function prompt() {
+    const s = song();
+    const w = where();
+    const parts = [String((s && s.name) || 'STELLATE').toUpperCase()];
+    if (ctxPath.length > 0 && w) {
+      if (w.tr) parts.push(String(w.tr.name || ('T' + (w.ti + 1))).toUpperCase());
+      if (hasCtx('section')) parts.push('S' + (atOf('section') + 1));
+      if (hasCtx('pattern') && w.pat) parts.push('P:' + String(w.pat.name || ('P' + w.pi)).toUpperCase());
+      if (hasCtx('measures')) parts.push(formatMeasures(measuresCtx()));
+      return parts.join(' / ') + ' ›';
+    }
+    if (w && w.tr) parts.push(String(w.tr.name || ('T' + (w.ti + 1))).toUpperCase());
+    if (w && w.pat) parts.push(String(w.pat.name || ('P' + w.pi)).toUpperCase());
+    return parts.join(' / ') + ' ›';
+  }
+
+  function isSubsequence(q, name) {
+    let qi = 0;
+    let first = -1;
+    let last = -1;
+    for (let ni = 0; ni < name.length && qi < q.length; ni++) {
+      if (name[ni] === q[qi]) {
+        if (first < 0) first = ni;
+        last = ni;
+        qi++;
+      }
+    }
+    if (qi !== q.length) return null;
+    return { startsAtZero: first === 0, span: last - first + 1 };
+  }
+
+  const ROLE_SYNONYMS = [
+    {
+      tokens: ['d', 'dr', 'drm', 'drum', 'drums', 'kit', 'perc', 'percussion', 'beat', 'beats', 'rhythm', 'kick', 'snare', 'hat'],
+      match: (t, nm) => t.mode === 3 || /drum|kit|perc|beat|808|909/i.test(nm),
+    },
+    {
+      tokens: ['b', 'bs', 'bas', 'bass', 'sub', '808', 'low'],
+      match: (t, nm) => /bass|sub/i.test(nm),
+    },
+    {
+      tokens: ['v', 'vx', 'vox', 'voc', 'vocal', 'vocals', 'voice', 'sing', 'singer', 'choir', 'speech'],
+      match: (t, nm) => t.mode === 4 || /vox|voc|voice|sing|choir|speech/i.test(nm),
+    },
+    {
+      tokens: ['l', 'ld', 'lead', 'mel', 'melody', 'solo', 'synth', 'arp'],
+      match: (t, nm) => /lead|mel|synth|arp/i.test(nm),
+    },
+    {
+      tokens: ['k', 'ky', 'key', 'keys', 'piano', 'ep', 'rhodes', 'organ', 'pad', 'chord', 'chords', 'str', 'strings'],
+      match: (t, nm) => /key|piano|ep|rhodes|organ|pad|chord|str/i.test(nm),
+    },
+  ];
+
+  function findTrack(tok) {
+    const s = song();
+    if (!s || !s.tracks || !s.tracks.length || tok == null) return -1;
+    const q = String(tok).trim().toLowerCase();
+    if (!q) return -1;
+    // 2. Direct index: 1, 2, t1, tr2, trk3, track4
+    const numM = q.match(/^(?:(?:t|tr|trk|track)\s*)?(\d+)$/);
+    if (numM) {
+      const i = Number(numM[1]) - 1;
+      return i >= 0 && i < s.tracks.length ? i : -1;
+    }
+    const items = s.tracks.map((t, i) => ({
+      i,
+      t,
+      nm: String((t && t.name) || '').trim().toLowerCase(),
+      words: String((t && t.name) || '').trim().toLowerCase().split(/[\s_\-/]+/).filter(Boolean),
+    }));
+    // 3. Exact name match
+    const exact = items.find(x => x.nm === q);
+    if (exact) return exact.i;
+    // 4. Full-name prefix match (prefer shorter name, then earlier index)
+    const prefixes = items.filter(x => x.nm.startsWith(q))
+      .sort((a, b) => a.nm.length - b.nm.length || a.i - b.i);
+    if (prefixes.length) return prefixes[0].i;
+    // 5. Word-start prefix match
+    const wordPre = items.filter(x => x.words.some(wd => wd.startsWith(q)))
+      .sort((a, b) => a.nm.length - b.nm.length || a.i - b.i);
+    if (wordPre.length) return wordPre[0].i;
+    // 6. Role / mode synonym fallback
+    for (const grp of ROLE_SYNONYMS) {
+      if (grp.tokens.includes(q)) {
+        const hit = items.find(x => grp.match(x.t, x.nm));
+        if (hit) return hit.i;
+      }
+    }
+    // 7. Substring match
+    const subs = items.filter(x => x.nm.includes(q))
+      .sort((a, b) => a.nm.length - b.nm.length || a.i - b.i);
+    if (subs.length) return subs[0].i;
+    // 8. Ordered subsequence match
+    const subseqs = [];
+    for (const x of items) {
+      const sc = isSubsequence(q, x.nm);
+      if (sc) subseqs.push({ i: x.i, startsAtZero: sc.startsAtZero ? 0 : 1, span: sc.span, len: x.nm.length });
+    }
+    if (subseqs.length) {
+      subseqs.sort((a, b) => a.startsAtZero - b.startsAtZero || a.span - b.span || a.len - b.len || a.i - b.i);
+      return subseqs[0].i;
+    }
+    // 9. Levenshtein typo tolerance
+    if (q.length >= 3) {
+      const maxD = q.length <= 4 ? 1 : 2;
+      let bestIdx = -1;
+      let bestD = maxD + 1;
+      for (const x of items) {
+        let d = levenshtein(q, x.nm);
+        for (const wd of x.words) {
+          const dw = levenshtein(q, wd);
+          if (dw < d) d = dw;
+        }
+        if (d < bestD) { bestD = d; bestIdx = x.i; }
+      }
+      if (bestIdx >= 0) return bestIdx;
+    }
+    return -1;
+  }
+
+  function keyIdx(tok) {
+    let k = String(tok || '').toUpperCase();
+    if (FLAT_MAP[k]) k = FLAT_MAP[k];
+    return KEY_NAMES.indexOf(k);
+  }
+
+  function scaleOf(s) {
+    const nm = String((s && s.scale) || 'MAJOR').toUpperCase();
+    const tbl = M().SCALES;
+    return (tbl && tbl[nm]) || nm;
+  }
+
+  function cleanNotes(notes) {
+    return (notes || []).map(n => Object.assign({}, n, {
+      s: clamp(Math.round(n.s || 0), 0, 255),
+      n: clamp(Math.round(n.n || 0), 0, 127),
+      l: clamp(Math.round(n.l || 1), 1, 256),
+      v: clamp(Math.round(n.v != null ? n.v : 100), 1, 127),
+    })).sort((a, b) => a.s - b.s || a.n - b.n);
+  }
+
+  function unrollNotesToLen(notes, curLen, targetLen) {
+    const src = (notes || []).map(x => Object.assign({}, x));
+    const stepLen = Math.max(1, Math.round(curLen || 16));
+    if (!src.length || stepLen >= targetLen) return src;
+    const out = [];
+    for (let off = 0; off < targetLen; off += stepLen) {
+      for (const nt of src) {
+        const ns = Math.round(nt.s || 0) + off;
+        if (ns >= targetLen) continue;
+        const maxL = Math.max(1, targetLen - ns);
+        out.push(Object.assign({}, nt, {
+          s: ns,
+          l: clamp(Math.round(nt.l || 1), 1, maxL),
+        }));
+      }
+    }
+    return out;
+  }
+
+  function isPatternSharedOutsideSection(s, k, ti, pi) {
+    const E = ED();
+    if (!E || !s || !Array.isArray(s.sections)) return false;
+    if (typeof E.sceneSections === 'function' && E.sceneSections(s, k).length > 1) return true;
+    for (let j = 0; j < s.sections.length; j++) {
+      if (j === k) continue;
+      const sc = E.sceneOf(s, j);
+      if (sc && Array.isArray(sc.pats) && sc.pats[ti] === pi) return true;
+    }
+    return false;
+  }
+
+  function resolveScopedTargets(w) {
+    const s = w && w.s;
+    if (!s || !w.tr) return { error: 'No active track.' };
+    const barSteps = w.barSteps || barStepsOf(s);
+    const secs = Array.isArray(s.sections) ? s.sections : [];
+    // Case 1: Explicit section in ctxPath
+    if (w.sec != null && secs[w.sec]) {
+      const k = w.sec;
+      const sec = secs[k];
+      const secBars = Math.max(1, Math.round(sec.bars || 4));
+      if (w.measures) {
+        if (w.measures.from > secBars) {
+          return { error: 'Section ' + (k + 1) + ' only has ' + secBars + ' measures.' };
+        }
+        const fromBar = clamp(w.measures.from, 1, secBars);
+        const toBar = clamp(w.measures.to, fromBar, secBars);
+        const stepLo = (fromBar - 1) * barSteps;
+        const stepHi = Math.min(256, toBar * barSteps);
+        if (stepHi <= stepLo) return { error: 'Measure range is outside 256-step pattern limit.' };
+        return { targets: [{ secIdx: k, stepLo, stepHi, secBars, isMeasureScoped: true, mustIsolate: true }] };
+      }
+      return { targets: [{ secIdx: k, stepLo: 0, stepHi: null, secBars, isMeasureScoped: false, mustIsolate: true }] };
+    }
+    // Case 2: Song-level measures without explicit section
+    if (w.measures) {
+      const targets = [];
+      let curBar = 1;
+      for (let k = 0; k < secs.length; k++) {
+        const sec = secs[k];
+        const secBars = Math.max(1, Math.round(sec.bars || 4));
+        const span = secBars * Math.max(1, Math.round(sec.repeat || 1));
+        const secStart = curBar;
+        const secEnd = curBar + span - 1;
+        const ovLo = Math.max(w.measures.from, secStart);
+        const ovHi = Math.min(w.measures.to, secEnd);
+        if (ovLo <= ovHi) {
+          const localFrom = clamp(ovLo - secStart + 1, 1, secBars);
+          const localTo = clamp(ovHi - secStart + 1, localFrom, secBars);
+          const stepLo = (localFrom - 1) * barSteps;
+          const stepHi = Math.min(256, localTo * barSteps);
+          if (stepHi > stepLo) {
+            targets.push({ secIdx: k, stepLo, stepHi, secBars, isMeasureScoped: true, mustIsolate: true });
+          }
+        }
+        curBar += span;
+      }
+      if (!targets.length) {
+        return { error: 'Measures ' + w.measures.from + '-' + w.measures.to + ' exceed song length (' + Math.max(0, curBar - 1) + ' measures).' };
+      }
+      return { targets };
+    }
+    // Case 3: Track / pattern / root (no section, no measures)
+    if (!w.pat) return { error: 'No active pattern on track.' };
+    return {
+      targets: [{
+        secIdx: null,
+        patIdx: w.pi,
+        stepLo: 0,
+        stepHi: null,
+        secBars: Math.max(1, Math.ceil((w.pat.len || 16) / barSteps)),
+        isMeasureScoped: false,
+        mustIsolate: false,
+      }],
+    };
+  }
+
+  function makeBlankPattern(tr, len) {
+    const names = new Set((tr.patterns || []).map(p => p.name));
+    let name = 'A';
+    for (let n = 1; n <= 99; n++) {
+      const cand = 'P' + n;
+      if (!names.has(cand)) { name = cand; break; }
+    }
+    return { name, len: clamp(Math.round(len || 16), 1, 256), notes: [], lanes: [], mangles: [] };
+  }
+
+  function applyScopedEdit(w, editFn, label) {
+    const resolved = resolveScopedTargets(w);
+    if (resolved.error) return { ok: false, error: resolved.error };
+    const E = ED();
+    const opsApi = O();
+    let d = w.s;
+    const allOps = [];
+    let lastPi = w.pi;
+    let totalNotes = 0;
+    const touchedNotes = [];
+    let forkedCount = 0;
+    let sawError = '';
+    for (const tg of resolved.targets) {
+      let pi = tg.patIdx;
+      if (tg.secIdx != null && E && typeof E.sceneOf === 'function') {
+        const sc = E.sceneOf(d, tg.secIdx);
+        pi = sc && Array.isArray(sc.pats) ? sc.pats[w.ti] : -1;
+      }
+      if (tg.mustIsolate && tg.secIdx != null && E) {
+        const trCur = d.tracks[w.ti];
+        if (pi == null || pi < 0 || !trCur.patterns[pi]) {
+          const maxP = E.PATTERNS_MAX || 64;
+          if (trCur.patterns.length >= maxP) {
+            return { ok: false, error: 'Cannot isolate section (pattern limit reached).' };
+          }
+          const newPi = trCur.patterns.length;
+          const blank = makeBlankPattern(trCur, Math.min(256, Math.max(16, w.barSteps || 16)));
+          const assign = E.setCell(d, tg.secIdx, w.ti, newPi, E.sceneSections(d, tg.secIdx).length > 1);
+          if (!assign.length) return { ok: false, error: 'Cannot isolate section (scene limit reached).' };
+          const allocOps = [opsApi.insert(['tracks', w.ti, 'patterns'], newPi, blank)].concat(assign, [opsApi.set(['tracks', w.ti, 'cur'], newPi)]);
+          d = opsApi.applyAll(d, allocOps);
+          allOps.push(...allocOps);
+          pi = newPi;
+          forkedCount++;
+        } else if (isPatternSharedOutsideSection(d, tg.secIdx, w.ti, pi)) {
+          const forkOps = E.copyCell(d, tg.secIdx, w.ti);
+          if (!forkOps.length) return { ok: false, error: 'Cannot isolate section (pattern or scene limit reached).' };
+          d = opsApi.applyAll(d, forkOps);
+          allOps.push(...forkOps);
+          const scAfter = E.sceneOf(d, tg.secIdx);
+          pi = scAfter ? scAfter.pats[w.ti] : pi;
+          forkedCount++;
+        }
+      }
+      const pat = d.tracks[w.ti].patterns[pi];
+      if (!pat) return { ok: false, error: 'No active pattern.' };
+      const barSteps = w.barSteps || barStepsOf(d);
+      const stepLo = tg.stepLo;
+      const stepHi = tg.stepHi != null ? tg.stepHi : clamp(pat.len || 16, 1, 256);
+      const workLen = tg.isMeasureScoped
+        ? clamp(Math.max(pat.len || barSteps, Math.min(256, tg.secBars * barSteps), stepHi), 1, 256)
+        : clamp(pat.len || 16, 1, 256);
+      const baseNotes = tg.isMeasureScoped
+        ? unrollNotesToLen(pat.notes || [], pat.len || barSteps, workLen)
+        : (pat.notes || []).map(x => Object.assign({}, x));
+      const inside = tg.isMeasureScoped ? baseNotes.filter(x => x.s >= stepLo && x.s < stepHi) : baseNotes;
+      const outside = tg.isMeasureScoped ? baseNotes.filter(x => x.s < stepLo || x.s >= stepHi) : [];
+      const res = editFn({
+        song: d,
+        ti: w.ti,
+        pi,
+        pat,
+        inside,
+        outside,
+        stepLo,
+        stepHi,
+        workLen,
+        isMeasureScoped: tg.isMeasureScoped,
+        barSteps,
+      });
+      if (res && res.error) { sawError = res.error; continue; }
+      if (res && res.skip) continue;
+      let nextInside = (res && Array.isArray(res.notes)) ? res.notes : [];
+      if (tg.isMeasureScoped) {
+        nextInside = nextInside
+          .filter(x => Math.round(x.s || 0) >= stepLo && Math.round(x.s || 0) < stepHi)
+          .map(x => {
+            const ns = Math.round(x.s || 0);
+            return res && res.clipLen
+              ? Object.assign({}, x, { s: ns, l: clamp(Math.round(x.l || 1), 1, Math.max(1, stepHi - ns)) })
+              : Object.assign({}, x, { s: ns });
+          });
+      }
+      const finalNotes = cleanNotes(outside.concat(nextInside));
+      const finalLen = clamp(Math.round(res && res.len != null ? res.len : workLen), 1, 256);
+      const noteOp = opsApi.set(['tracks', w.ti, 'patterns', pi, 'notes'], finalNotes);
+      d = opsApi.applyAll(d, [noteOp]);
+      allOps.push(noteOp);
+      if (finalLen !== pat.len) {
+        const lenOps = (E && E.setPatternLength)
+          ? E.setPatternLength(d, w.ti, pi, finalLen)
+          : [opsApi.set(['tracks', w.ti, 'patterns', pi, 'len'], finalLen)];
+        d = opsApi.applyAll(d, lenOps);
+        allOps.push(...lenOps);
+      }
+      lastPi = pi;
+      totalNotes += nextInside.length;
+      touchedNotes.push(...nextInside);
+    }
+    if (!allOps.length) return { ok: false, error: sawError || 'Nothing to modify in active scope.' };
+    const ok = host.dispatch(allOps, label);
+    if (ok === false) {
+      const err = host.lastDocError ? host.lastDocError() : '';
+      return { ok: false, error: 'Edit refused' + (err ? ': ' + err : '.') };
+    }
+    if (host.setActivePat && lastPi >= 0) host.setActivePat(lastPi);
+    return { ok: true, count: totalNotes, notes: touchedNotes, forked: forkedCount, pi: lastPi };
+  }
+
+  function readScopedNotes(w) {
+    const resolved = resolveScopedTargets(w);
+    if (resolved.error) return { error: resolved.error };
+    const E = ED();
+    const s = w.s;
+    const barSteps = w.barSteps || barStepsOf(s);
+    const out = [];
+    let offset = 0;
+    let firstPat = w.pat;
+    for (const tg of resolved.targets) {
+      let pi = tg.patIdx;
+      if (tg.secIdx != null && E && typeof E.sceneOf === 'function') {
+        const sc = E.sceneOf(s, tg.secIdx);
+        pi = sc && Array.isArray(sc.pats) ? sc.pats[w.ti] : -1;
+      }
+      const pat = (pi != null && pi >= 0) ? w.tr.patterns[pi] : null;
+      if (pat && !firstPat) firstPat = pat;
+      const stepLo = tg.stepLo;
+      const stepHi = tg.stepHi != null ? tg.stepHi : Math.max(16, (pat && pat.len) || 16);
+      if (pat) {
+        const workLen = tg.isMeasureScoped
+          ? clamp(Math.max(pat.len || barSteps, Math.min(256, tg.secBars * barSteps), stepHi), 1, 256)
+          : Math.max(16, pat.len || 16);
+        const base = tg.isMeasureScoped
+          ? unrollNotesToLen(pat.notes || [], pat.len || barSteps, workLen)
+          : (pat.notes || []);
+        const slice = tg.isMeasureScoped ? base.filter(x => x.s >= stepLo && x.s < stepHi) : base;
+        for (const x of slice) {
+          out.push(Object.assign({}, x, { s: (x.s - stepLo) + offset }));
+        }
+      }
+      offset += Math.max(1, stepHi - stepLo);
+    }
+    return { notes: out.sort((a, b) => a.s - b.s || a.n - b.n), steps: Math.max(16, offset), pat: firstPat };
+  }
+
+  function writeNotes(w, notes, label) {
+    if (!w) return false;
+    const res = applyScopedEdit(w, ctx => {
+      const barSteps = ctx.barSteps || 16;
+      if (ctx.isMeasureScoped) {
+        const shifted = (notes || []).map(x => Object.assign({}, x, { s: Math.round(x.s || 0) + ctx.stepLo }));
+        return { notes: shifted, len: ctx.workLen, clipLen: true };
+      }
+      const clean = cleanNotes(notes || []);
+      const maxEnd = clean.reduce((m, x) => Math.max(m, x.s + x.l), barSteps);
+      const len = Math.min(256, Math.max(ctx.pat.len || barSteps, Math.ceil(maxEnd / barSteps) * barSteps));
+      return { notes: clean, len };
+    }, label);
+    return res.ok;
+  }
+
+  function formatScope(w) {
+    if (!w || !w.tr) return '—';
+    const parts = [String(w.tr.name || ('T' + (w.ti + 1))).toUpperCase()];
+    if (w.sec != null) parts.push('S' + (w.sec + 1));
+    if (w.measures) parts.push(formatMeasures(w.measures));
+    else if (w.pat) parts.push(String(w.pat.name || ('P' + w.pi)).toUpperCase());
+    return parts.join(' · ');
+  }
+
+  function describeCtxEntry(entry) {
+    if (!entry) return '';
+    if (entry.kind === 'track') {
+      const tr = song() && song().tracks && song().tracks[entry.i];
+      return 'track ' + (tr ? (tr.name || ('T' + (entry.i + 1))) : (entry.i + 1));
+    }
+    if (entry.kind === 'section') return 'section ' + (entry.i + 1);
+    if (entry.kind === 'pattern') return 'pattern ' + entry.i;
+    if (entry.kind === 'measures') return 'measures ' + (entry.from === entry.to ? entry.from : (entry.from + '-' + entry.to));
+    return entry.kind;
+  }
+
+  function parseMeasureRange(tokens, idx) {
+    const t0 = String(tokens[idx] || '');
+    if (!t0) return null;
+    const mPair = t0.match(/^(\d+)\s*(?:-|\.\.|:)\s*(\d+)$/);
+    if (mPair) {
+      let a = Number(mPair[1]), b = Number(mPair[2]);
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b < 1) return null;
+      if (a > b) [a, b] = [b, a];
+      return { from: Math.round(a), to: Math.round(b), consumed: 1 };
+    }
+    if (/^\d+$/.test(t0)) {
+      const a = Number(t0);
+      if (a < 1) return null;
+      const t1 = String(tokens[idx + 1] || '').toLowerCase();
+      const t2 = String(tokens[idx + 2] || '');
+      if ((t1 === 'to' || t1 === '-' || t1 === '..') && /^\d+$/.test(t2)) {
+        let b = Number(t2);
+        if (b < 1) return null;
+        return a <= b ? { from: a, to: b, consumed: 3 } : { from: b, to: a, consumed: 3 };
+      }
+      return { from: a, to: a, consumed: 1 };
+    }
+    return null;
+  }
+
+  function parseInArgs(rawArgs) {
+    const res = { trackTokens: [], sec: null, measures: null, patTok: null, root: false };
+    if (rawArgs.length === 1 && /^(?:\/|root|top)$/i.test(rawArgs[0])) {
+      res.root = true;
+      return res;
+    }
+    let sawClause = false;
+    for (let i = 0; i < rawArgs.length; i++) {
+      const tok = String(rawArgs[i] || '');
+      const low = tok.toLowerCase();
+      const next = String(rawArgs[i + 1] || '');
+      // Section clause: section 1, sec 1, s 1
+      if ((low === 'section' || low === 'sec' || low === 's') && /^\d+$/.test(next)) {
+        res.sec = Number(next) - 1;
+        sawClause = true;
+        i += 1;
+        continue;
+      }
+      // Compact section: s1, s4, sec2, section3
+      const mSec = low.match(/^(?:section|sec|s)(\d+)$/);
+      if (mSec && (sawClause || res.trackTokens.length > 0 || rawArgs.length > 1 || low.length > 1)) {
+        res.sec = Number(mSec[1]) - 1;
+        sawClause = true;
+        continue;
+      }
+      // Measures clause: measures 1-4, measure 2, meas 1-4, bars 1-4, bar 2, m 1-4
+      // NOTE: bare 'b' is intentionally NOT treated as a measure keyword so `in b m 1-4` resolves b=BASS.
+      if (low === 'measures' || low === 'measure' || low === 'meas' || low === 'bars' || low === 'bar' || low === 'm') {
+        const rng = parseMeasureRange(rawArgs, i + 1);
+        if (rng) {
+          res.measures = { from: rng.from, to: rng.to };
+          sawClause = true;
+          i += rng.consumed;
+          continue;
+        }
+      }
+      // Compact measures: m1-4, m2, bars1-4, measure2
+      const mMeas = low.match(/^(?:measures?|meas|bars?|m)(\d+(?:(?:-|\.\.|:)\d+)?)$/);
+      if (mMeas) {
+        const rng = parseMeasureRange([mMeas[1]], 0);
+        if (rng) {
+          res.measures = { from: rng.from, to: rng.to };
+          sawClause = true;
+          continue;
+        }
+      }
+      // Pattern clause: pattern 1, pat A, p 2 (only when an arg follows)
+      if ((low === 'pattern' || low === 'pat' || low === 'p') && i + 1 < rawArgs.length && !(i === 0 && rawArgs.length === 1)) {
+        res.patTok = rawArgs[i + 1];
+        sawClause = true;
+        i += 1;
+        continue;
+      }
+      const mPat = low.match(/^(?:pattern|pat)(\d+)$/);
+      if (mPat) {
+        res.patTok = mPat[1];
+        sawClause = true;
+        continue;
+      }
+      // Optional track keyword
+      if ((low === 'track' || low === 'trk' || low === 'tr') && !sawClause && !res.trackTokens.length) {
+        continue;
+      }
+      if (!sawClause) {
+        res.trackTokens.push(tok);
+      }
+    }
+    return res;
+  }
+
+  function formatPat(w) {
+    if (!w) return '~';
+    const sc = readScopedNotes(w);
+    if (sc.error) return '~';
+    const ns = (sc.notes || []).map(x => ({ s: x.s, n: x.n, l: x.l || 1 }));
+    if (!ns.length) return '~';
+    if (w.drum) return ns.map(x => 'PAD ' + (x.n + 1) + '@' + x.s).join(' ');
+    const ph = PH();
+    if (!ph) return ns.map(x => x.n + '@' + x.s).join(' ');
+    const opts = { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16), scale: scaleOf(w.s) };
+    if (style === 'tracker') return ph.writeTracker(ns, opts);
+    return ph.write(ns, Object.assign({}, opts, style === 'intervals' ? { mode: 'interval' } : {}));
+  }
+
+  function setLinks(list, push) {
+    links = list.map(([label, line]) => ({ label, line }));
+    if (links.length) push('out', links.map((l, i) => '[' + (i + 1) + '] ' + l.label).join('  '));
+  }
+
+  function ensureSpl() {
+    if (splSess) return splSess;
+    const P = root.S88Spl;
+    if (!P || typeof P.session !== 'function') return null;
+    const CMDS = {
+      'song.bpm': args => {
+        const b = clamp(Math.round(Number(args.value != null ? args.value : args.bpm)), 20, 300);
+        host.dispatch([O().set(['bpm'], b)], 'SPL BPM ' + b);
+        return true;
+      },
+      'song.key': args => {
+        const idx = typeof args.value === 'number' ? ((args.value | 0) % 12 + 12) % 12 : keyIdx(args.value);
+        if (idx < 0) return false;
+        host.dispatch([O().set(['key'], idx)], 'SPL KEY ' + KEY_NAMES[idx]);
+        return true;
+      },
+      'song.scale': args => {
+        const sc = String(args.value || 'MAJOR').toUpperCase();
+        host.dispatch([O().set(['scale'], sc)], 'SPL SCALE ' + sc);
+        return true;
+      },
+      'transport.play': () => { if (!host.isPlaying()) host.togglePlay(); return true; },
+      'transport.stop': () => { if (host.isPlaying()) host.togglePlay(); return true; },
+      'track.select': args => {
+        const ti = typeof args.t === 'number' ? args.t : findTrack(String(args.name || ''));
+        if (ti < 0) return false;
+        host.setActiveTrack(ti);
+        ctxPath = ctxPath.filter(p => p.kind !== 'track' && p.kind !== 'pattern').concat({ kind: 'track', i: ti });
+        return true;
+      },
+      'track.mute': args => {
+        const ti = args.t != null ? Number(args.t) : trackIdx();
+        const s = song();
+        if (!s || !s.tracks[ti]) return false;
+        const val = args.value != null ? (args.value ? 1 : 0) : (s.tracks[ti].mute ? 0 : 1);
+        host.dispatch([O().set(['tracks', ti, 'mute'], val)], 'SPL MUTE T' + (ti + 1));
+        return true;
+      },
+      'track.solo': args => {
+        const ti = args.t != null ? Number(args.t) : trackIdx();
+        const s = song();
+        if (!s || !s.tracks[ti]) return false;
+        const val = args.value != null ? (args.value ? 1 : 0) : (s.tracks[ti].solo ? 0 : 1);
+        host.dispatch([O().set(['tracks', ti, 'solo'], val)], 'SPL SOLO T' + (ti + 1));
+        return true;
+      },
+      'track.vol': args => {
+        const ti = args.t != null ? Number(args.t) : trackIdx();
+        const v = clamp(Math.round(Number(args.value)), 0, 100);
+        const s = song();
+        if (!s || !s.tracks[ti]) return false;
+        host.dispatch([O().set(['tracks', ti, 'level'], v)], 'SPL VOL T' + (ti + 1));
+        return true;
+      },
+      'note.add': args => {
+        const w = where();
+        if (!w) return false;
+        const step = Math.max(0, Math.round(Number(args.step != null ? args.step : args.s || 0)));
+        const pitch = clamp(Math.round(Number(args.pitch != null ? args.pitch : args.n || 60)), 0, 127);
+        const len = Math.max(1, Math.round(Number(args.len != null ? args.len : args.l || 2)));
+        const vel = clamp(Math.round(Number(args.vel != null ? args.vel : args.v || 100)), 1, 127);
+        const res = applyScopedEdit(w, ctx => {
+          const next = ctx.inside.slice();
+          next.push({ s: ctx.isMeasureScoped ? (ctx.stepLo + step) : step, n: pitch, l: len, v: vel });
+          return { notes: next, len: ctx.workLen };
+        }, 'SPL NOTE.ADD');
+        return res.ok;
+      },
+      'phrase.put': args => {
+        const w = where();
+        if (!w || !PH()) return false;
+        const res = PH().read(String(args.text || ''), { key: w.s.key || 0, scale: scaleOf(w.s), mode: style === 'intervals' ? 'interval' : undefined });
+        const offset = Math.max(0, Number(args.step || 0));
+        return writeNotes(w, res.notes.map(x => ({ s: x.s + offset, n: x.n, l: x.l, v: 100 })), 'SPL PHRASE.PUT');
+      },
+      'view.set': args => {
+        const v = String(args.name || args.value || 'score').toLowerCase();
+        if (!VIEWS.has(v)) return false;
+        host.setTab(v);
+        return true;
+      },
+    };
+    const splHost = {
+      song: () => song() || {},
+      here: () => {
+        const w = where();
+        return w ? { track: w.ti, pat: w.pi, section: secIdx(), key: w.s.key || 0, scale: w.s.scale || 'MAJOR', bpm: w.s.bpm || 120 } : {};
+      },
+      has: id => Object.prototype.hasOwnProperty.call(CMDS, id),
+      check: id => Object.prototype.hasOwnProperty.call(CMDS, id) ? [] : ['Unknown command: ' + id],
+      exec: (id, args) => {
+        if (!CMDS[id]) return false;
+        return CMDS[id](args || {});
+      },
+      whyNot: id => 'Unknown command: ' + id,
+      lib: name => (root.S88SplBridge && root.S88SplBridge.getLibrarySource) ? root.S88SplBridge.getLibrarySource(name) : null,
+    };
+    splSess = P.session(splHost);
+    return splSess;
+  }
+
+  function applyPhrase(expr, append, push) {
+    const w = where();
+    if (!w) { push('err', 'No active track. Try: in d s 1'); return; }
+    const ph = PH();
+    if (!ph) { push('err', 'Phrase parser not loaded.'); return; }
+    const opts = { key: w.s.key || 0, scale: scaleOf(w.s), mode: style === 'intervals' ? 'interval' : undefined };
+    const r = style === 'tracker' ? ph.readTracker(expr, opts) : ph.read(expr, opts);
+    if (!r.notes.length) { push('err', 'No notes parsed from: ' + expr); return; }
+    const res = applyScopedEdit(w, ctx => {
+      const barSteps = ctx.barSteps || 16;
+      if (append) {
+        const old = ctx.inside.slice();
+        if (ctx.isMeasureScoped) {
+          const end = old.reduce((m, x) => Math.max(m, (x.s || 0) + (x.l || 1)), ctx.stepLo);
+          const start = end > ctx.stepLo ? end : ctx.stepLo;
+          const added = r.notes.map(x => ({ s: x.s + start, n: x.n, l: x.l, v: 100 }));
+          return { notes: old.concat(added), len: ctx.workLen, clipLen: true };
+        }
+        const end = old.reduce((m, x) => Math.max(m, (x.s || 0) + (x.l || 1)), 0);
+        const barStart = Math.ceil(end / barSteps) * barSteps;
+        const next = old.concat(r.notes.map(x => ({ s: x.s + barStart, n: x.n, l: x.l, v: 100 })));
+        const maxEnd = next.reduce((m, x) => Math.max(m, x.s + x.l), barSteps);
+        return { notes: next, len: Math.min(256, Math.max(ctx.workLen, Math.ceil(maxEnd / barSteps) * barSteps)) };
+      }
+      if (ctx.isMeasureScoped) {
+        return { notes: r.notes.map(x => ({ s: x.s + ctx.stepLo, n: x.n, l: x.l, v: 100 })), len: ctx.workLen, clipLen: true };
+      }
+      const next = r.notes.map(x => ({ s: x.s, n: x.n, l: x.l, v: 100 }));
+      const maxEnd = next.reduce((m, x) => Math.max(m, x.s + x.l), barSteps);
+      return { notes: next, len: Math.min(256, Math.max(ctx.workLen, Math.ceil(maxEnd / barSteps) * barSteps)) };
+    }, (append ? 'APPEND ' : 'WRITE ') + expr.slice(0, 24));
+    if (!res.ok) { push('err', res.error); return; }
+    if (host.hearNotes) host.hearNotes(w.ti, r.notes);
+    push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn ? ' (' + r.warn + ')' : ''));
+    setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UP 2', 'up 2'], ['UNDO', 'undo']], push);
+  }
+
+  function applyTransform(kind, arg, push) {
+    const w = where();
+    if (!w) { push('err', 'No active track.'); return; }
+    const ph = PH();
+    const res = applyScopedEdit(w, ctx => {
+      if (!ctx.inside.length) return { error: 'No notes in active scope.' };
+      const old = ctx.inside.map(x => Object.assign({}, x, { s: x.s | 0, n: x.n | 0, l: Math.max(1, x.l || 1), v: x.v != null ? x.v : 100 }));
+      const winLen = Math.max(1, ctx.stepHi - ctx.stepLo);
+      let next = old;
+      if (kind === 'up' || kind === 'down' || kind === 'oct') {
+        const semi = kind === 'oct' ? (Number(arg || 1) * 12) : (kind === 'down' ? -Number(arg || 1) : Number(arg || 1));
+        next = old.map(x => Object.assign({}, x, { n: clamp(x.n + semi, 0, 127) }));
+      } else if (kind === 'step') {
+        const by = Number(arg || 1);
+        if (ph && ph.stepBy) next = old.map(x => Object.assign({}, x, { n: clamp(ph.stepBy(x.n, by, w.s.key || 0, scaleOf(w.s)), 0, 127) }));
+      } else if (kind === 'rev') {
+        next = old.map(x => Object.assign({}, x, {
+          s: ctx.stepLo + Math.max(0, winLen - (x.s - ctx.stepLo) - x.l),
+        })).sort((a, b) => a.s - b.s || a.n - b.n);
+      } else if (kind === 'inv') {
+        const pivot = old[0].n;
+        next = old.map(x => Object.assign({}, x, { n: clamp(pivot * 2 - x.n, 0, 127) }));
+      } else if (kind === 'harm') {
+        const by = Number(arg || 2);
+        const added = old.map(x => Object.assign({}, x, {
+          n: clamp((ph && ph.stepBy ? ph.stepBy(x.n, by, w.s.key || 0, scaleOf(w.s)) : x.n + 4), 0, 127),
+        }));
+        next = old.concat(added);
+      }
+      return { notes: next, len: ctx.workLen };
+    }, 'REPL ' + kind.toUpperCase());
+    if (!res.ok) { push('err', res.error); return; }
+    if (host.hearNotes) host.hearNotes(w.ti, res.notes);
+    push('out', kind.toUpperCase() + ' applied to ' + formatScope(w) + ' (' + res.count + ' notes' + (res.forked ? ', isolated' : '') + ').');
+    setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
+  }
+
+  function help(topic, push) {
+    if (topic === 'compose') {
+      push('out', 'COMPOSE: = c4 e g b | a g f e · = [c4,e,g] ~ [d,f,a]@2 · = 0 2 4 7 · = c4*4 e(3,8)');
+      push('out', 'EDIT: append <phrase> · show · rows · style notes|intervals|tracker · hear · abc [notes]');
+      push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
+      push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
+      push('out', 'CHORDS: chord C Am F G  (sets active scene progression)');
+      return;
+    }
+    if (topic === 'mix') {
+      push('out', 'MIX: ls [tracks|scenes|presets] · in <track> [s <n>] [m <a-b>] · mute [t] · solo [t] · vol [t] <0..100> · pan [t] <-50..50>');
+      push('out', 'SOUND: preset <query> (fuzzy-loads Neural9 / model preset)');
+      return;
+    }
+    if (topic === 'spl') {
+      push('out', 'SPL: let x = 60 · repeat 4 as i ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
+      push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · song.scale value="DORIAN" · note.add pitch=60 step=0 len=4 · phrase.put text="c4 e g" · view.set name="score"');
+      return;
+    }
+    push('out', 'STELLATE 88 CONSOLE · ' + prompt());
+    push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
+    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · chord C Am F G');
+    push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
+  }
+
+  function levenshtein(a, b) {
+    const s = String(a || '').toLowerCase();
+    const t = String(b || '').toLowerCase();
+    const m = s.length, n = t.length;
+    if (!m) return n;
+    if (!n) return m;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) {
+      const cur = [i];
+      for (let j = 1; j <= n; j++) {
+        cur[j] = s[i - 1] === t[j - 1] ? prev[j - 1] : Math.min(prev[j - 1], prev[j], cur[j - 1]) + 1;
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  function nearestCmd(word, aliases) {
+    const q = String(word || '').toLowerCase();
+    if (!q || q.length < 2 || !/^[a-z]+$/.test(q)) return '';
+    const cands = CMD_SPECS.map(s => s.cmd).concat(Object.keys(aliases || {}));
+    let best = '', bestD = 3;
+    for (const c of cands) {
+      if (c === q || c.includes('.')) continue;
+      const d = levenshtein(q, c);
+      if (d < bestD) { bestD = d; best = c; }
+    }
+    return best;
+  }
+
+  function splitChainedCommands(raw) {
+    const s = String(raw || '').trim();
+    if (!s.includes(';') || s.startsWith('=')) return [s];
+    const firstWord = s.split(/\s+/)[0].toLowerCase();
+    if (firstWord === 'def' || firstWord === 'for' || firstWord === 'repeat' || firstWord === 'while' || firstWord === 'if') return [s];
+    const out = [];
+    let cur = '', q = '', depth = 0;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (q) {
+        cur += ch;
+        if (ch === '\\' && i + 1 < s.length) { cur += s[++i]; continue; }
+        if (ch === q) q = '';
+        continue;
+      }
+      if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
+      if (ch === '(' || ch === '[' || ch === '{') { depth++; cur += ch; continue; }
+      if (ch === ')' || ch === ']' || ch === '}') { depth = Math.max(0, depth - 1); cur += ch; continue; }
+      if (ch === ';' && depth === 0) {
+        const piece = cur.trim();
+        if (piece) out.push(piece);
+        cur = '';
+        continue;
+      }
+      cur += ch;
+    }
+    const tail = cur.trim();
+    if (tail) out.push(tail);
+    return out.length ? out : [s];
+  }
+
+  function euclidSteps(hits, steps) {
+    const n = clamp(Math.round(steps), 1, 64);
+    const k = clamp(Math.round(hits), 0, n);
+    if (k === 0) return [];
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      if (Math.floor((i * k) / n) !== Math.floor(((i - 1) * k) / n) || i === 0) {
+        if (out.length < k) out.push(i);
+      }
+    }
+    return out;
+  }
+
+  async function runSingle(line, push, allAliases) {
+    if (!line) return { prefill: null, adjust: null };
+
+    // History expansion !N
+    if (/^!\d+$/.test(line)) {
+      const idx = Number(line.slice(1)) - 1;
+      if (hist[idx] && hist[idx] !== line) { line = hist[idx]; push('out', '→ ' + line); }
+      else { push('err', 'No history item ' + line); return { prefill: null, adjust: null }; }
+    }
+    // Numbered suggestion link 1..9
+    if (/^[1-9]$/.test(line)) {
+      const lk = links[Number(line) - 1];
+      if (lk) { line = lk.line; push('out', '→ ' + line); }
+      else { push('err', 'No suggestion [' + line + ']'); return { prefill: null, adjust: null }; }
+    }
+
+    // Alias expansion (first token, case-insensitive)
+    const firstTok = line.split(/\s+/)[0];
+    const aliasVal = allAliases[firstTok.toLowerCase()];
+    if (aliasVal && !line.startsWith('=')) {
+      const rest = line.slice(firstTok.length);
+      line = aliasVal + rest;
+    }
+
+    const parts = line.split(/\s+/);
+    const cmd = parts[0].toLowerCase();
+    const restStr = line.slice(parts[0].length).trim();
+    const args = parts.slice(1);
+
+    try {
+      if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
+      if (cmd === 'help' || cmd === '?') { help((args[0] || '').toLowerCase(), push); return { prefill: null, adjust: null }; }
+      if (cmd === 'history') {
+        hist.slice(-15).forEach((h, i) => push('out', (Math.max(0, hist.length - 15) + i + 1) + ': ' + h));
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'alias') {
+        if (!restStr) {
+          Object.entries(allAliases).forEach(([k, v]) => push('out', k + ' = ' + v));
+        } else {
+          const m = restStr.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+          if (!m) push('err', 'Usage: alias name=command');
+          else {
+            ownAliases[m[1]] = m[2];
+            try { localStorage.setItem(ALIAS_KEY, JSON.stringify(ownAliases)); } catch (e) {}
+            push('out', 'Alias saved: ' + m[1] + ' = ' + m[2]);
+          }
+        }
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'where') {
+        const w = where();
+        if (!w) { push('out', 'No tracks.'); return { prefill: null, adjust: null }; }
+        push('out', prompt() + ' · ' + (w.s.bpm || 120) + ' BPM · ' + KEY_NAMES[w.s.key || 0] + ' ' + (w.s.scale || 'MAJOR') + ' · ' + (w.pat ? (w.pat.notes || []).length + ' notes' : 'no pattern'));
+        return { prefill: null, adjust: { kind: 'track', track: w.ti } };
+      }
+      if (cmd === 'in') {
+        if (!args.length) {
+          push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (e.g. in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
+          return { prefill: null, adjust: null };
+        }
+        const s = song();
+        const parsed = parseInArgs(args);
+        if (parsed.root) {
+          ctxPath = [];
+          push('out', 'Returned to song root: ' + prompt());
+          return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
+        }
+        let ti = null;
+        if (parsed.trackTokens.length) {
+          const tq = parsed.trackTokens.join(' ');
+          ti = findTrack(tq);
+          if (ti < 0) {
+            push('err', 'No track matching: ' + tq);
+            return { prefill: null, adjust: null };
+          }
+        }
+        if (parsed.sec != null) {
+          const secs = (s && s.sections) || [];
+          if (parsed.sec < 0 || parsed.sec >= secs.length) {
+            push('err', 'No section ' + (parsed.sec + 1) + ' (song has ' + secs.length + ' section' + (secs.length === 1 ? '' : 's') + ').');
+            return { prefill: null, adjust: null };
+          }
+        }
+        let patIdxVal = null;
+        if (parsed.patTok != null) {
+          const targetTi = ti != null ? ti : trackIdx();
+          const tr = s && s.tracks && s.tracks[targetTi];
+          const p = /^\d+$/.test(parsed.patTok)
+            ? Number(parsed.patTok)
+            : (tr && tr.patterns ? tr.patterns.findIndex(x => String(x.name || '').toLowerCase() === String(parsed.patTok).toLowerCase()) : -1);
+          if (!tr || !tr.patterns || !tr.patterns[p]) {
+            push('err', 'No pattern ' + parsed.patTok);
+            return { prefill: null, adjust: null };
+          }
+          patIdxVal = p;
+        }
+        if (ti == null && parsed.sec == null && parsed.measures == null && patIdxVal == null) {
+          push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (e.g. in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
+          return { prefill: null, adjust: null };
+        }
+        // Build canonical hierarchy: track -> section -> pattern -> measures
+        const prevTrack = entryOf('track');
+        const prevSec = entryOf('section');
+        const prevPat = entryOf('pattern');
+        const nextPath = [];
+        if (ti != null) {
+          nextPath.push({ kind: 'track', i: ti });
+          if (parsed.sec != null) nextPath.push({ kind: 'section', i: parsed.sec });
+          if (patIdxVal != null) nextPath.push({ kind: 'pattern', i: patIdxVal });
+          if (parsed.measures != null) nextPath.push({ kind: 'measures', from: parsed.measures.from, to: parsed.measures.to });
+        } else {
+          if (prevTrack) nextPath.push(prevTrack);
+          if (parsed.sec != null) nextPath.push({ kind: 'section', i: parsed.sec });
+          else if (prevSec) nextPath.push(prevSec);
+          if (patIdxVal != null) nextPath.push({ kind: 'pattern', i: patIdxVal });
+          else if (prevPat && parsed.sec == null) nextPath.push(prevPat);
+          if (parsed.measures != null) nextPath.push({ kind: 'measures', from: parsed.measures.from, to: parsed.measures.to });
+        }
+        ctxPath = nextPath;
+        const trEnt = entryOf('track');
+        const secEnt = entryOf('section');
+        const patEnt = entryOf('pattern');
+        if (trEnt) host.setActiveTrack(trEnt.i);
+        if (secEnt) {
+          host.setSelectedSec(secEnt.i);
+          if (host.setActivePat && ED() && typeof ED().sceneOf === 'function') {
+            const curTi = trEnt ? trEnt.i : trackIdx();
+            const sc = ED().sceneOf(s, secEnt.i);
+            if (sc && Array.isArray(sc.pats) && sc.pats[curTi] >= 0) host.setActivePat(sc.pats[curTi]);
+          }
+        }
+        if (patEnt && host.setActivePat) host.setActivePat(patEnt.i);
+        const desc = ctxPath.map(e => describeCtxEntry(e)).join(' · ');
+        push('out', 'Entered ' + desc + '.');
+        return {
+          prefill: null,
+          adjust: parsed.measures != null || patIdxVal != null
+            ? { kind: 'phrase', track: trackIdx() }
+            : (ti != null ? { kind: 'track', track: ti } : { kind: 'tempo' }),
+        };
+      }
+      if (cmd === 'out') {
+        if (args[0] && /^(?:all|top|root|\/)$/i.test(args[0])) {
+          ctxPath = [];
+          push('out', 'Exited to root: ' + prompt());
+          return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
+        }
+        if (!ctxPath.length) {
+          push('out', 'Already at song root (' + prompt() + ').');
+          return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
+        }
+        const popped = ctxPath.pop();
+        const remSec = entryOf('section');
+        const remTr = entryOf('track');
+        if (remSec) host.setSelectedSec(remSec.i);
+        if (remTr) host.setActiveTrack(remTr.i);
+        push('out', 'Left ' + describeCtxEntry(popped) + '. Now at ' + prompt());
+        return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
+      }
+      if (cmd === 'ls') {
+        const s = song();
+        const what = (args[0] || 'tracks').toLowerCase();
+        if (what === 'scenes') {
+          (s.scenes || []).forEach((sc, i) => push('out', i + ': ' + (sc.name || 'Scene') + ' (' + (sc.bars || 4) + 'b)'));
+        } else if (what === 'presets') {
+          const list = getPresetList();
+          push('out', list.length ? (list.slice(0, 30).map(p => p.name).join(' · ') + (list.length > 30 ? ' … (' + list.length + ' total)' : '')) : 'Loading presets… try again in a moment.');
+        } else {
+          push('out', (s.bpm || 120) + ' BPM · ' + KEY_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + ' · ' + (s.sections || []).length + ' sections');
+          (s.tracks || []).forEach((t, i) => {
+            const mark = i === trackIdx() ? '▸ ' : '  ';
+            push('out', mark + (i + 1) + ': ' + (t.name || 'T' + (i + 1)) + '  vol ' + Math.round(t.level ?? 80) + (t.mute ? ' [M]' : '') + (t.solo ? ' [S]' : ''));
+          });
+        }
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'play') { if (!host.isPlaying()) host.togglePlay(); push('out', 'Playing.'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+      if (cmd === 'stop') { if (host.isPlaying()) host.togglePlay(); push('out', 'Stopped.'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+      if (cmd === 'undo') {
+        const undone = host.undo();
+        push('out', undone ? ('Undid: ' + undone) : 'Nothing to undo.');
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'redo') {
+        const redone = host.redo();
+        push('out', redone ? ('Redid: ' + redone) : 'Nothing to redo.');
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'stats') {
+        const st = (root.S88SplBridge && root.S88SplBridge.stats) ? root.S88SplBridge.stats() : {};
+        push('out', 'SPL runs=' + (st.runs ?? 0) + ' · lastSteps=' + (st.lastRenderSteps ?? '?') + ' · libs=' + ((st.loadedLibs || []).length));
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'bpm') {
+        const b = clamp(Math.round(Number(args[0])), 20, 300);
+        if (!Number.isFinite(b)) { push('err', 'Usage: bpm <20..300>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        host.dispatch([O().set(['bpm'], b)], 'REPL BPM ' + b);
+        push('out', 'Tempo set to ' + b + ' BPM.');
+        return { prefill: null, adjust: { kind: 'tempo' } };
+      }
+      if (cmd === 'swing') {
+        const sw = clamp(Math.round(Number(args[0])), 50, 75);
+        if (!Number.isFinite(sw)) { push('err', 'Usage: swing <50..75>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        host.dispatch([O().set(['swing'], sw)], 'REPL SWING ' + sw);
+        push('out', 'Swing set to ' + sw + '%.');
+        return { prefill: null, adjust: { kind: 'tempo' } };
+      }
+      if (cmd === 'master') {
+        const mv = clamp(Math.round(Number(args[0])), 0, 100);
+        if (!Number.isFinite(mv)) { push('err', 'Usage: master <0..100>'); return { prefill: null, adjust: { kind: 'master' } }; }
+        host.dispatch([O().set(['master'], mv)], 'REPL MASTER ' + mv);
+        push('out', 'Master output set to ' + mv + '%.');
+        return { prefill: null, adjust: { kind: 'master' } };
+      }
+      if (cmd === 'bars') {
+        const nb = clamp(Math.round(Number(args[0])), 1, 32);
+        const s = song();
+        const k = secIdx();
+        if (!Number.isFinite(nb) || !s || !s.sections || !s.sections[k]) {
+          push('err', 'Usage: bars <1..32>');
+          return { prefill: null, adjust: { kind: 'tempo' } };
+        }
+        host.dispatch([O().set(['sections', k, 'bars'], nb)], 'REPL BARS ' + nb);
+        push('out', 'Section ' + (k + 1) + ' length set to ' + nb + ' bars.');
+        return { prefill: null, adjust: { kind: 'tempo' } };
+      }
+      if (cmd === 'meter') {
+        const s = song();
+        const raw = restStr.trim();
+        if (!raw || raw === 'show') {
+          const cur = (s && s.meter) ? s.meter : { num: 4, den: 4 };
+          const barSt = Math.max(1, Math.round(cur.num * (16 / cur.den)));
+          push('out', 'Time signature: ' + cur.num + '/' + cur.den + ' (' + barSt + ' steps/bar).');
+          return { prefill: null, adjust: { kind: 'tempo' } };
+        }
+        const m = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
+        const allowedDen = [1, 2, 4, 8, 16];
+        if (!m || !allowedDen.includes(Number(m[2]))) {
+          push('err', 'Usage: meter <1..32>/<1|2|4|8|16> (e.g. meter 7/8, meter 3/4, meter 11/8)');
+          return { prefill: null, adjust: { kind: 'tempo' } };
+        }
+        const num = clamp(Number(m[1]), 1, 32);
+        const den = Number(m[2]);
+        const barSt = Math.max(1, Math.round(num * (16 / den)));
+        host.dispatch([O().set(['meter'], { num, den })], 'REPL METER ' + num + '/' + den);
+        push('out', 'Time signature set to ' + num + '/' + den + ' (' + barSt + ' steps/bar).');
+        return { prefill: null, adjust: { kind: 'tempo' } };
+      }
+      if (cmd === 'len') {
+        const w = where();
+        if (!w || !w.pat) {
+          push('err', 'No active pattern.');
+          return { prefill: null, adjust: null };
+        }
+        if (!args.length || args[0] === 'show') {
+          push('out', 'Pattern length: ' + Math.max(1, w.pat.len || 16) + ' steps.');
+          return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+        }
+        const nLen = Math.round(Number(args[0]));
+        if (!Number.isFinite(nLen) || nLen < 1 || nLen > 256) {
+          push('err', 'Usage: len <1..256>');
+          return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+        }
+        const E = ED();
+        const ops = [];
+        let d = w.s;
+        let targetPi = w.pi;
+        let forked = false;
+        if (w.sec != null && E && typeof E.sceneOf === 'function' && isPatternSharedOutsideSection(d, w.sec, w.ti, targetPi)) {
+          const forkOps = E.copyCell(d, w.sec, w.ti);
+          if (forkOps.length) {
+            d = O().applyAll(d, forkOps);
+            ops.push(...forkOps);
+            const scAfter = E.sceneOf(d, w.sec);
+            targetPi = scAfter ? scAfter.pats[w.ti] : targetPi;
+            forked = true;
+          }
+        }
+        const lenOps = (E && E.setPatternLength)
+          ? E.setPatternLength(d, w.ti, targetPi, nLen)
+          : [O().set(['tracks', w.ti, 'patterns', targetPi, 'len'], nLen)];
+        ops.push(...lenOps);
+        host.dispatch(ops, 'REPL LEN ' + nLen);
+        if (forked && host.setActivePat) host.setActivePat(targetPi);
+        push('out', 'Pattern length set to ' + nLen + ' steps' + (forked ? ' (isolated)' : '') + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'euclid') {
+        const w = where();
+        const hits = Number(args[0]);
+        const winSpan = (w && w.measures && w.barSteps)
+          ? Math.min(64, (w.measures.to - w.measures.from + 1) * w.barSteps)
+          : 16;
+        const steps = args[1] != null ? Number(args[1]) : winSpan;
+        if (!w || !Number.isFinite(hits) || !Number.isFinite(steps)) {
+          push('err', 'Usage: euclid <hits> [steps=16] [pitch]');
+          return { prefill: null, adjust: null };
+        }
+        const nSteps = clamp(Math.round(steps), 1, 64);
+        const nHits = clamp(Math.round(hits), 0, nSteps);
+        const defaultPitch = w.drum ? 36 : (60 + ((w.s.key || 0) % 12));
+        const pitch = args[2] != null && Number.isFinite(Number(args[2])) ? clamp(Math.round(Number(args[2])), 0, 127) : defaultPitch;
+        const idxList = euclidSteps(nHits, nSteps);
+        const notes = idxList.map(st => ({ s: st, n: pitch, l: 1, v: st === 0 ? 114 : 96 }));
+        const res = applyScopedEdit(w, ctx => ({
+          notes: ctx.isMeasureScoped ? notes.map(x => Object.assign({}, x, { s: x.s + ctx.stepLo })) : notes,
+          len: ctx.isMeasureScoped ? ctx.workLen : Math.max(ctx.workLen, nSteps),
+          clipLen: ctx.isMeasureScoped,
+        }), 'REPL EUCLID ' + nHits + '/' + nSteps);
+        if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
+        if (host.hearNotes && notes.length) host.hearNotes(w.ti, notes.slice(0, 8));
+        const mask = Array.from({ length: Math.min(nSteps, 32) }, (_, i) => idxList.includes(i) ? 'X' : '.').join('');
+        push('out', 'Euclid(' + nHits + ', ' + nSteps + ') on ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + mask);
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'key') {
+        const idx = keyIdx(args[0]);
+        if (idx < 0) { push('err', 'Usage: key <C..B> [scale]'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        const ops = [O().set(['key'], idx)];
+        const sc = args.slice(1).join(' ').toUpperCase();
+        if (sc && SCALE_NAMES.includes(sc)) ops.push(O().set(['scale'], sc));
+        host.dispatch(ops, 'REPL KEY ' + KEY_NAMES[idx]);
+        push('out', 'Key set to ' + KEY_NAMES[idx] + (sc ? ' ' + sc : '') + '.');
+        return { prefill: null, adjust: { kind: 'harmony' } };
+      }
+      if (cmd === 'scale') {
+        const sc = restStr.toUpperCase();
+        if (!SCALE_NAMES.includes(sc)) { push('err', 'Scales: ' + SCALE_NAMES.join(', ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        host.dispatch([O().set(['scale'], sc)], 'REPL SCALE ' + sc);
+        push('out', 'Scale set to ' + sc + '.');
+        return { prefill: null, adjust: { kind: 'harmony' } };
+      }
+      if (cmd === 'tuning') {
+        const list = (host.tunings ? host.tunings() : null)
+          || (root.S88D && Array.isArray(root.S88D.TUNINGS) ? root.S88D.TUNINGS : []);
+        const q = restStr.trim().toLowerCase();
+        const curNm = (song() && song().tuning && song().tuning.name) || 'EQUAL';
+        if (!q || q === 'list' || q === 'show') {
+          push('out', 'Current tuning: ' + curNm);
+          if (list.length) push('out', 'Available: ' + list.map(t => t.name).join(' · '));
+          return { prefill: null, adjust: { kind: 'harmony' } };
+        }
+        if (q === 'equal' || q === '12' || q === '12-tet' || q === 'off' || q === 'default') {
+          host.dispatch([O().set(['tuning'], null)], 'REPL TUNING EQUAL');
+          push('out', 'Tuning set to EQUAL (12-TET).');
+          return { prefill: null, adjust: { kind: 'harmony' } };
+        }
+        const hit = list.find(t => String(t.name || '').toLowerCase() === q)
+          || list.find(t => String(t.name || '').toLowerCase().includes(q));
+        if (!hit) {
+          push('err', 'Unknown tuning "' + restStr + '". Try: ' + list.slice(0, 8).map(t => t.name.toLowerCase()).join(', '));
+          return { prefill: null, adjust: { kind: 'harmony' } };
+        }
+        const tObj = hit.t ? JSON.parse(JSON.stringify(hit.t)) : null;
+        host.dispatch([O().set(['tuning'], tObj)], 'REPL TUNING ' + hit.name);
+        push('out', 'Tuning set to ' + hit.name + (tObj ? ' (' + tObj.scale.length + ' steps)' : ' (12-TET)') + '.');
+        return { prefill: null, adjust: { kind: 'harmony' } };
+      }
+      if (cmd === 'track') {
+        const ti = findTrack(restStr);
+        if (ti < 0) { push('err', 'No track matching: ' + restStr); return { prefill: null, adjust: null }; }
+        host.setActiveTrack(ti);
+        ctxPath = ctxPath.filter(x => x.kind !== 'track' && x.kind !== 'pattern').concat({ kind: 'track', i: ti });
+        push('out', 'Active track: ' + (ti + 1) + ' (' + (song().tracks[ti].name || 'Track') + ')');
+        return { prefill: null, adjust: { kind: 'track', track: ti } };
+      }
+      if (cmd === 'mute' || cmd === 'solo') {
+        const ti = args[0] ? findTrack(args[0]) : trackIdx();
+        const s = song();
+        if (ti < 0 || !s.tracks[ti]) { push('err', 'Track not found.'); return { prefill: null, adjust: null }; }
+        const nextVal = s.tracks[ti][cmd] ? 0 : 1;
+        host.dispatch([O().set(['tracks', ti, cmd], nextVal)], 'REPL ' + cmd.toUpperCase());
+        push('out', (s.tracks[ti].name || ('T' + (ti + 1))) + ' ' + cmd + ' ' + (nextVal ? 'ON' : 'OFF') + '.');
+        return { prefill: null, adjust: { kind: 'track', track: ti } };
+      }
+      if (cmd === 'vol') {
+        const ti = args.length >= 2 ? findTrack(args[0]) : trackIdx();
+        const v = clamp(Math.round(Number(args.length >= 2 ? args[1] : args[0])), 0, 100);
+        if (ti < 0 || !Number.isFinite(v)) { push('err', 'Usage: vol [track] <0..100>'); return { prefill: null, adjust: null }; }
+        host.dispatch([O().set(['tracks', ti, 'level'], v)], 'REPL VOL');
+        push('out', (song().tracks[ti].name || ('T' + (ti + 1))) + ' vol = ' + v);
+        return { prefill: null, adjust: { kind: 'track', track: ti } };
+      }
+      if (cmd === 'pan') {
+        const ti = args.length >= 2 ? findTrack(args[0]) : trackIdx();
+        const p = clamp(Math.round(Number(args.length >= 2 ? args[1] : args[0])), -50, 50);
+        if (ti < 0 || !Number.isFinite(p)) { push('err', 'Usage: pan [track] <-50..50>'); return { prefill: null, adjust: null }; }
+        host.dispatch([O().set(['tracks', ti, 'pan'], p)], 'REPL PAN');
+        push('out', (song().tracks[ti].name || ('T' + (ti + 1))) + ' pan = ' + p);
+        return { prefill: null, adjust: { kind: 'track', track: ti } };
+      }
+      if (cmd === 'view') {
+        const v = (args[0] || '').toLowerCase();
+        if (!VIEWS.has(v)) { push('err', 'Views: ' + [...VIEWS].join(', ')); return { prefill: null, adjust: null }; }
+        host.setTab(v);
+        push('out', 'Switched to ' + v.toUpperCase() + ' room.');
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'style') {
+        const s = (args[0] || '').toLowerCase();
+        if (s === 'notes' || s === 'intervals' || s === 'tracker') { style = s; push('out', 'Style: ' + s.toUpperCase()); }
+        else push('out', 'Current style: ' + style.toUpperCase() + ' (use: notes | intervals | tracker)');
+        return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
+      }
+      if (cmd === 'show') {
+        const w = where();
+        if (!w) { push('err', 'No active track.'); return { prefill: null, adjust: null }; }
+        const sc = readScopedNotes(w);
+        if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
+        const txt = formatPat(w);
+        push('out', formatScope(w) + ' (' + style + '): ' + txt);
+        return { prefill: w.drum ? null : ('= ' + txt), adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'rows') {
+        const w = where();
+        if (!w || !PH()) { push('err', 'No active pattern.'); return { prefill: null, adjust: null }; }
+        const sc = readScopedNotes(w);
+        if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
+        PH().rows(sc.notes, { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16) }).forEach(r => push('out', r));
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'hear') {
+        const w = where();
+        if (!w) { push('err', 'Nothing to hear.'); return { prefill: null, adjust: null }; }
+        const sc = readScopedNotes(w);
+        if (sc.error || !(sc.notes || []).length) { push('err', sc.error || 'Nothing to hear.'); return { prefill: null, adjust: null }; }
+        if (host.hearNotes) host.hearNotes(w.ti, sc.notes);
+        push('out', 'Auditioning ' + formatScope(w) + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'abc') {
+        const w = where();
+        if (!w || !ABC()) { push('err', 'ABC engine unavailable.'); return { prefill: null, adjust: null }; }
+        if (!restStr) {
+          const sc = readScopedNotes(w);
+          if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
+          const scopedPat = { name: (sc.pat && sc.pat.name) || 'A', len: sc.steps, notes: sc.notes };
+          const out = ABC().patternToAbc(scopedPat, { title: formatScope(w), key: w.s.key || 0, minor: /MIN/i.test(w.s.scale || ''), bpm: w.s.bpm || 120 });
+          out.split('\n').forEach(l => push('out', l));
+        } else {
+          const parsed = ABC().abcToPattern(restStr.includes('K:') ? restStr : ('X:1\nM:4/4\nL:1/16\nK:' + KEY_NAMES[w.s.key || 0] + '\n' + restStr));
+          if (!parsed || !parsed.notes || !parsed.notes.length) { push('err', 'Could not parse ABC notes.'); return { prefill: null, adjust: null }; }
+          if (!writeNotes(w, parsed.notes, 'REPL ABC IMPORT')) { push('err', 'Could not import ABC into active scope.'); return { prefill: null, adjust: null }; }
+          push('out', 'Imported ' + parsed.notes.length + ' notes from ABC into ' + formatScope(w) + '.');
+        }
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (line.startsWith('=') || cmd === 'write') {
+        const expr = line.startsWith('=') ? line.slice(1).trim() : restStr;
+        applyPhrase(expr, false, push);
+        return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
+      }
+      if (cmd === 'append') { applyPhrase(restStr, true, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      if (cmd === 'up' || cmd === 'down' || cmd === 'oct' || cmd === 'step' || cmd === 'rev' || cmd === 'inv' || cmd === 'harm') {
+        applyTransform(cmd, args[0], push);
+        return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
+      }
+      if (cmd === 'copy') {
+        const w = where();
+        if (!w) { push('err', 'No pattern.'); return { prefill: null, adjust: null }; }
+        const sc = readScopedNotes(w);
+        if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
+        clipboard = (sc.notes || []).map(x => Object.assign({}, x));
+        push('out', 'Copied ' + clipboard.length + ' notes from ' + formatScope(w) + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'paste') {
+        const w = where();
+        if (!w || !clipboard) { push('err', 'Nothing in clipboard.'); return { prefill: null, adjust: null }; }
+        if (!writeNotes(w, clipboard, 'REPL PASTE')) { push('err', 'Could not paste into active scope.'); return { prefill: null, adjust: null }; }
+        push('out', 'Pasted ' + clipboard.length + ' notes into ' + formatScope(w) + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'del' || cmd === 'clearpat') {
+        const w = where();
+        if (!w) { push('err', 'No pattern.'); return { prefill: null, adjust: null }; }
+        const res = applyScopedEdit(w, ctx => ({ notes: [], len: ctx.workLen }), 'REPL CLEAR');
+        if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
+        push('out', 'Cleared ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'add' && /^\d+$/.test(args[0] || '')) {
+        const w = where();
+        if (!w) { push('err', 'No active track.'); return { prefill: null, adjust: null }; }
+        const midi = clamp(Number(args[0]), 0, 127);
+        const res = applyScopedEdit(w, ctx => {
+          const span = Math.max(1, ctx.stepHi - ctx.stepLo);
+          const next = ctx.inside.slice();
+          next.push({ s: ctx.stepLo + (next.length % span), n: midi, l: 2, v: 100 });
+          return { notes: next, len: ctx.workLen };
+        }, 'REPL ADD ' + midi);
+        if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
+        if (host.previewNote) host.previewNote(w.ti, midi, 260);
+        push('out', 'Added MIDI ' + midi + ' to ' + formatScope(w) + '.');
+        return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
+      }
+      if (cmd === 'chord') {
+        const syms = args.filter(Boolean);
+        if (!syms.length) { push('err', 'Usage: chord C Am F G'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        const s = song();
+        const k = secIdx();
+        const sec = s.sections && s.sections[k];
+        const sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
+        const pr = sc && (s.progs || []).find(p => p.id === sc.prog);
+        if (!pr) { push('err', 'Active scene has no chord progression.'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        const pi = s.progs.indexOf(pr);
+        const Ch = root.S88Chords;
+        if (!Ch || typeof Ch.fromText !== 'function') { push('err', 'Chord parser unavailable.'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        const parsed = Ch.fromText(restStr, s.key || 0);
+        if (!parsed || !parsed.length) { push('err', 'Could not parse chords: ' + restStr + ' (try: chord C Am F G)'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        const nextChords = parsed.map(c => Object.assign({}, c, { beats: c.beats > 0 ? c.beats : 4 }));
+        host.dispatch([O().set(['progs', pi, 'chords'], nextChords)], 'REPL CHORDS');
+        push('out', 'Set scene progression: ' + syms.join(' – '));
+        return { prefill: null, adjust: { kind: 'harmony' } };
+      }
+      if (cmd === 'preset') {
+        if (!restStr) { push('err', 'Usage: preset <name>'); return { prefill: null, adjust: null }; }
+        const list = getPresetList();
+        const q = restStr.toLowerCase();
+        const hit = list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
+        if (!hit) { push('err', 'No preset matching: ' + restStr); return { prefill: null, adjust: null }; }
+        await host.applyPreset(trackIdx(), hit);
+        push('out', 'Loaded preset: ' + hit.name + ' → ' + (song().tracks[trackIdx()].name || 'Track'));
+        return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
+      }
+
+      // Fallback: evaluate directly as real SPL in persistent session with live host!
+      const sess = ensureSpl();
+      if (!sess) { push('err', 'SPL runtime not ready.'); return { prefill: null, adjust: null }; }
+      const looksLikeBlock = /^(let|def|if|for|while|repeat|use|say)\b/.test(cmd);
+      const isBareCall = !looksLikeBlock && !line.includes('\n') && !line.includes('=') && /^[A-Za-z_][A-Za-z0-9_]*\s*\([^;]*\)$/.test(line);
+      if (isBareCall) {
+        const callRes = await sess.run('say (' + line + ')');
+        if (callRes && callRes.ok && callRes.out && callRes.out.length) {
+          callRes.out.forEach(o => push('out', o));
+          return { prefill: null, adjust: null };
+        }
+      }
+      const res = await sess.run(line);
+      if (res.ok) {
+        if (res.out && res.out.length) res.out.forEach(o => push('out', o));
+        else push('out', 'ok (' + res.steps + ' steps)');
+        return { prefill: null, adjust: null };
+      }
+      // Try evaluating as a bare SPL expression (no `say` required)
+      const isStmtErr = /WHAT IS|UNKNOWN/i.test(String(res.error || ''));
+      if (isStmtErr && !looksLikeBlock && !line.includes('\n')) {
+        const exprRes = await sess.run('say (' + line + ')');
+        if (exprRes && exprRes.ok && exprRes.out && exprRes.out.length) {
+          exprRes.out.forEach(o => push('out', o));
+          return { prefill: null, adjust: null };
+        }
+      }
+      const near = nearestCmd(cmd, allAliases);
+      if (near) {
+        push('err', 'Unknown command "' + cmd + '". Did you mean "' + near + '"? (type help)');
+      } else {
+        push('err', 'Line ' + res.line + ': ' + res.error);
+      }
+      return { prefill: null, adjust: null };
+    } catch (e) {
+      push('err', String(e && e.message || e));
+      return { prefill: null, adjust: null };
+    }
+  }
+
+  async function run(rawLine, push) {
+    const raw = String(rawLine || '').trim();
+    if (!raw) return { prefill: null, adjust: null };
+    push('in', raw);
+    hist.push(raw);
+    histIdx = hist.length;
+    const allAliases = Object.assign({}, defaultAliases, ownAliases);
+    const cmds = splitChainedCommands(raw);
+    const hasUndoRedo = cmds.some(c => /^(?:undo|redo|u|r)$/i.test(c.split(/\s+/)[0] || ''));
+    const fromHist = (cmds.length > 1 && !hasUndoRedo && host.historyLen) ? host.historyLen() : -1;
+    let lastPrefill = null;
+    let lastAdjust = null;
+    for (const part of cmds) {
+      const r = await runSingle(part, push, allAliases);
+      if (r && r.prefill) lastPrefill = r.prefill;
+      if (r && r.adjust) lastAdjust = r.adjust;
+    }
+    if (fromHist >= 0 && host.historyLen && host.collapseHistory && host.historyLen() > fromHist + 1) {
+      host.collapseHistory(fromHist, 'REPL ' + raw.slice(0, 32));
+    }
+    return { prefill: lastPrefill, adjust: lastAdjust };
+  }
+
+  function scaleNotesInfo(s) {
+    const k = s ? (s.key || 0) : 0;
+    const scName = String((s && s.scale) || 'MAJOR').toUpperCase();
+    const ivs = SCALE_INTERVALS[scName] || SCALE_INTERVALS.MAJOR;
+    const notes = ivs.map(i => KEY_NAMES[(k + i) % 12]);
+    return { keyName: KEY_NAMES[k % 12], scaleName: scName, notes, ivs };
+  }
+
+  function getPresetList() {
+    const raw = host.presets ? host.presets() : [];
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.patches)) return raw.patches;
+    return [];
+  }
+
+  function rankItems(list, query, limit = 12) {
+    const q = String(query || '').toLowerCase();
+    if (!q) return list.slice(0, limit);
+    const pre = [];
+    const sub = [];
+    for (const it of list) {
+      const hay = String(it.match || it.label || '').toLowerCase();
+      if (hay.startsWith(q)) pre.push(it);
+      else if (hay.includes(q)) sub.push(it);
+    }
+    return pre.concat(sub).slice(0, limit);
+  }
+
+  function suggest(rawLine) {
+    const raw = String(rawLine || '');
+    const s = song();
+    const w = where();
+    const si = scaleNotesInfo(s);
+    const trName = w && w.tr ? (w.tr.name || ('T' + (w.ti + 1))) : '—';
+    const patName = w && w.pat ? (w.pat.name || ('P' + w.pi)) : '—';
+    const curBpm = s ? (s.bpm || 120) : 120;
+    const scaleLive = si.keyName + ' ' + si.scaleName + ': ' + si.notes.join(' ');
+    const allAliases = Object.assign({}, defaultAliases, ownAliases);
+    const specMap = Object.create(null);
+    for (const sp of CMD_SPECS) specMap[sp.cmd] = sp;
+
+    const cleanTrim = raw.trim();
+    if (!cleanTrim) {
+      const starters = [
+        { label: '= c4 e g c5 | b4 g f d', insert: '= c4 e g c5 | b4 g f d', cat: 'PHRASE', desc: 'Write a quick melody' },
+        { label: 'preset ', insert: 'preset ', cat: 'SOUND', desc: 'Load Neural9 / voice / model preset' },
+        { label: 'bpm ', insert: 'bpm ', cat: 'SESSION', desc: 'Set tempo (now ' + curBpm + ')' },
+        { label: 'key ', insert: 'key ', cat: 'SESSION', desc: 'Set key/scale (now ' + si.keyName + ' ' + si.scaleName + ')' },
+        { label: 'chord ', insert: 'chord ', cat: 'COMPOSE', desc: 'Set scene chord progression' },
+        { label: 'in track ', insert: 'in track ', cat: 'SESSION', desc: 'Switch active track context' },
+        { label: 'view ', insert: 'view ', cat: 'VIEW', desc: 'Jump to Score/Arrange/Sound/Mix/Learn/REPL' },
+        { label: 'show', insert: 'show', cat: 'COMPOSE', desc: 'Inspect active pattern notes' },
+        { label: 'hear', insert: 'hear', cat: 'COMPOSE', desc: 'Audition active pattern' },
+        { label: 'help ', insert: 'help ', cat: 'SESSION', desc: 'Browse compose, mix, or spl help' },
+      ];
+      return {
+        help: {
+          syntax: 'type command · = notes · Tab to complete',
+          cat: 'READY',
+          desc: 'Active: ' + trName + ' · ' + patName + ' · ' + curBpm + ' BPM · ' + si.keyName + ' ' + si.scaleName,
+          example: '= c4 e g c5 | b4 g f d',
+          live: scaleLive,
+        },
+        items: starters,
+      };
+    }
+
+    // Phrase composition (=..., write ..., append ...)
+    if (raw.startsWith('=') || /^(write|append)\s/i.test(raw)) {
+      const isEq = raw.startsWith('=');
+      const prefix = isEq ? (raw.startsWith('= ') ? '= ' : '=') : raw.slice(0, raw.indexOf(' ') + 1);
+      const pfxSpace = isEq ? '= ' : prefix;
+      const templates = [
+        ['c4 e g c5 | b4 g f d', 'Ascending triad + step-down'],
+        ['[c4,e,g]@4 [f4,a,c5]@4', 'Held block chords'],
+        ['c4 ~ e4 g4 | a4 g4 e4 d4', 'Rhythm with rests (~)'],
+        ['0 2 4 7 | 5 4 2 0', 'Scale degrees (in key)'],
+        ['c4*4 e4(3,8)', 'Repeat (*n) & Euclidean (k,n)'],
+        ['c4@2 d4 e4@2 f4 | g4@4', 'Mixed note durations (@n)'],
+      ].map(([t, d]) => ({ label: t, insert: pfxSpace + t, cat: 'PHRASE', desc: d }));
+      return {
+        help: {
+          syntax: (isEq ? '=' : prefix.trim()) + ' <notes | [chord] | ~ | @len | | | *n | (k,n)>',
+          cat: 'COMPOSE',
+          desc: 'Notes c4 d# eb5 · rest ~ · chord [c4,e,g] · dur @2/@4 · bar | · repeat *4 · euclid (3,8)',
+          example: pfxSpace + 'c4 e g c5 | b4 g f d',
+          live: scaleLive,
+        },
+        items: templates,
+      };
+    }
+
+    const hasTrailingSpace = /\s$/.test(raw);
+    const tokens = cleanTrim.split(/\s+/);
+    let rawCmd = tokens[0].toLowerCase();
+    // Expand alias for contextual help when typing arguments
+    const isFirstTok = tokens.length === 1 && !hasTrailingSpace;
+    if (isFirstTok) {
+      const q = tokens[0].toLowerCase();
+      const cmdEntries = CMD_SPECS.map(sp => ({
+        label: sp.cmd,
+        insert: sp.cmd + (sp.takesArgs ? ' ' : ''),
+        cat: sp.cat,
+        desc: sp.desc,
+        match: sp.cmd,
+      }));
+      for (const [ak, av] of Object.entries(allAliases)) {
+        cmdEntries.push({
+          label: ak,
+          insert: ak + (specMap[av.split(/\s+/)[0]]?.takesArgs ? ' ' : ''),
+          cat: 'ALIAS',
+          desc: '→ ' + av,
+          match: ak,
+        });
+      }
+      const hits = rankItems(cmdEntries, q, 12);
+      const exactSpec = specMap[q] || (allAliases[q] ? specMap[allAliases[q].split(/\s+/)[0]] : null);
+      const topSpec = exactSpec || (hits[0] && specMap[hits[0].label]) || null;
+      return {
+        help: topSpec ? {
+          syntax: topSpec.syntax,
+          cat: topSpec.cat,
+          desc: topSpec.desc,
+          example: topSpec.example,
+          live: exactSpec ? ('Tab completes · Enter runs · ' + (topSpec.takesArgs ? 'args follow' : 'no args')) : (hits.length + ' match' + (hits.length === 1 ? '' : 'es')),
+        } : {
+          syntax: 'SPL expression',
+          cat: 'SPL',
+          desc: 'No built-in command matches "' + tokens[0] + '"; press Enter to run as SPL code.',
+          example: 'say 1 + 2',
+          live: scaleLive,
+        },
+        items: hits,
+      };
+    }
+
+    // Argument-level contextual help & completions
+    if (allAliases[rawCmd]) rawCmd = allAliases[rawCmd].split(/\s+/)[0].toLowerCase();
+    const spec = specMap[rawCmd];
+    const argParts = hasTrailingSpace ? tokens.slice(1).concat(['']) : tokens.slice(1);
+    const curArg = argParts[argParts.length - 1] || '';
+    const argRest = hasTrailingSpace ? tokens.slice(1).join(' ') + (tokens.length > 1 ? ' ' : '') : tokens.slice(1).join(' ');
+    const trackList = (s && s.tracks) ? s.tracks.map((t, i) => ({
+      name: String(t.name || ('T' + (i + 1))),
+      idx: i,
+      vol: Math.round(t.level ?? 80),
+      pan: Math.round(t.pan ?? 0),
+      mute: !!t.mute,
+      solo: !!t.solo,
+      patCount: (t.patterns || []).length,
+    })) : [];
+    const trackItems = (pfx, q) => rankItems(trackList.map(t => ({
+      label: t.name,
+      insert: pfx + t.name,
+      cat: 'TRACK',
+      desc: '#' + (t.idx + 1) + ' · vol ' + t.vol + (t.mute ? ' [M]' : '') + (t.solo ? ' [S]' : ''),
+      match: t.name + ' ' + (t.idx + 1),
+    })), q, 12);
+
+    const baseHelp = spec ? {
+      syntax: spec.syntax,
+      cat: spec.cat,
+      desc: spec.desc,
+      example: spec.example,
+      live: '',
+    } : { syntax: rawCmd + ' ...', cat: 'SPL', desc: 'Evaluated in persistent SPL session.', example: 'help spl', live: '' };
+
+    if (rawCmd === 'preset') {
+      const list = getPresetList();
+      const q = argRest.trim();
+      const hits = rankItems(list.map(p => ({
+        label: String(p.name || ''),
+        insert: 'preset ' + String(p.name || ''),
+        cat: String(p.cat || 'PRESET'),
+        desc: p.note ? String(p.note).slice(0, 48) : (p.cat ? p.cat + ' preset' : 'Load preset'),
+        match: String(p.name || '') + ' ' + String(p.cat || ''),
+      })), q, 12);
+      baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : 'Loading presets…';
+      return { help: baseHelp, items: hits };
+    }
+    if (rawCmd === 'view') {
+      const hits = rankItems(VIEW_SPECS.map(([id, d]) => ({ label: id, insert: 'view ' + id, cat: 'VIEW', desc: d, match: id })), curArg, 10);
+      baseHelp.live = 'Rooms: score, arrange, sound, mix, learn, repl';
+      return { help: baseHelp, items: hits };
+    }
+    if (rawCmd === 'key') {
+      if (argParts.length <= 1) {
+        const hits = rankItems(KEY_NAMES.map(k => ({ label: k, insert: 'key ' + k, cat: 'KEY', desc: 'Set root to ' + k + ' (add optional scale)', match: k })), curArg, 12);
+        baseHelp.live = 'Current: ' + si.keyName + ' ' + si.scaleName + ' · Flats OK (Db Eb Gb Ab Bb)';
+        return { help: baseHelp, items: hits };
+      }
+      const rootTok = tokens[1] ? tokens[1].toUpperCase() : si.keyName;
+      const scQuery = tokens.slice(2).join(' ') + (hasTrailingSpace && tokens.length >= 2 ? '' : '');
+      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'key ' + rootTok + ' ' + sc, cat: 'SCALE', desc: 'Intervals: ' + SCALE_INTERVALS[sc].join(','), match: sc })), hasTrailingSpace ? '' : scQuery, 12);
+      baseHelp.live = 'Root: ' + rootTok + ' · Current scale: ' + si.scaleName;
+      return { help: baseHelp, items: hits };
+    }
+    if (rawCmd === 'scale') {
+      const q = hasTrailingSpace ? argRest.trim() : argRest;
+      const hits = rankItems(SCALE_NAMES.map(sc => ({ label: sc, insert: 'scale ' + sc, cat: 'SCALE', desc: 'Intervals: ' + SCALE_INTERVALS[sc].join(','), match: sc })), q, 12);
+      baseHelp.live = 'Current: ' + scaleLive;
+      return { help: baseHelp, items: hits };
+    }
+    if (rawCmd === 'tuning') {
+      const list = (host.tunings ? host.tunings() : null)
+        || (root.S88D && Array.isArray(root.S88D.TUNINGS) ? root.S88D.TUNINGS : []);
+      const q = hasTrailingSpace ? argRest.trim() : argRest;
+      const curNm = (s && s.tuning && s.tuning.name) || 'EQUAL';
+      const hits = rankItems(list.map(t => ({
+        label: t.name,
+        insert: 'tuning ' + t.name.toLowerCase(),
+        cat: t.group || 'TUNING',
+        desc: t.tip || (t.t ? (t.t.scale.length + ' steps') : '12-TET'),
+        match: t.name,
+      })), q, 14);
+      baseHelp.live = 'Current: ' + curNm;
+      return { help: baseHelp, items: hits };
+    }
+    if (rawCmd === 'in') {
+      const kind = (tokens[1] || '').toLowerCase();
+      if (argParts.length <= 1) {
+        const direct = trackList.slice(0, 8).map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: 'Track #' + (t.idx + 1) + ' (add s <n> / m <a-b>)', match: t.name }));
+        const kinds = [
+          { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: 'Enter a song section (1..N)', match: 'section s' },
+          { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: 'Scope to measure range (e.g. 1-4)', match: 'measures m' },
+          { label: 'd s 1', insert: 'in d s 1', cat: 'SCOPE', desc: 'Example: Drums, section 1', match: 'd s 1 drums' },
+          { label: 'b m 1-4', insert: 'in b m 1-4', cat: 'SCOPE', desc: 'Example: Bass, measures 1-4', match: 'b m 1-4 bass' },
+          { label: 'b s 4 m 1-4', insert: 'in b s 4 m 1-4', cat: 'SCOPE', desc: 'Example: Bass, section 4, measures 1-4', match: 'b s 4 m 1-4' },
+          { label: 'pattern ', insert: 'in pattern ', cat: 'CTX', desc: 'Enter a pattern on active track', match: 'pattern' },
+          { label: '/', insert: 'in /', cat: 'CTX', desc: 'Exit to song root', match: '/ root' },
+        ];
+        baseHelp.live = 'Now in: ' + (w ? formatScope(w) : trName);
+        return { help: baseHelp, items: rankItems(direct.concat(kinds), curArg, 12) };
+      }
+      if (kind === 'track') {
+        baseHelp.live = trackList.length + ' tracks · active: ' + trName;
+        return { help: baseHelp, items: trackItems('in track ', curArg) };
+      }
+      if (kind === 'section' || kind === 'sec' || kind === 's') {
+        const secs = (s && s.sections) ? s.sections.map((sc, i) => ({
+          label: String(i + 1),
+          insert: 'in ' + kind + ' ' + (i + 1),
+          cat: 'SEC',
+          desc: (sc.scene || ('S' + (i + 1))) + ' (' + (sc.bars || 4) + ' bars)',
+          match: String(i + 1) + ' ' + String(sc.scene || ''),
+        })) : [];
+        baseHelp.live = secs.length + ' sections in song';
+        return { help: baseHelp, items: rankItems(secs, curArg, 12) };
+      }
+      if (kind === 'pattern' || kind === 'pat') {
+        const pats = (w && w.tr && w.tr.patterns) ? w.tr.patterns.map((p, i) => ({
+          label: p.name || ('P' + i),
+          insert: 'in ' + kind + ' ' + i,
+          cat: 'PAT',
+          desc: '#' + i + ' · ' + ((p.notes || []).length) + ' notes',
+          match: (p.name || '') + ' ' + i,
+        })) : [];
+        baseHelp.live = trName + ': ' + pats.length + ' patterns';
+        return { help: baseHelp, items: rankItems(pats, curArg, 12) };
+      }
+      const pfx = tokens.slice(0, hasTrailingSpace ? tokens.length : tokens.length - 1).join(' ') + ' ';
+      const prevLow = (tokens[hasTrailingSpace ? tokens.length - 1 : tokens.length - 2] || '').toLowerCase();
+      if (prevLow === 's' || prevLow === 'sec' || prevLow === 'section') {
+        const secs = (s && s.sections) ? s.sections.map((sc, i) => ({
+          label: String(i + 1),
+          insert: pfx + (i + 1),
+          cat: 'SEC',
+          desc: (sc.scene || ('S' + (i + 1))) + ' (' + (sc.bars || 4) + ' bars)',
+          match: String(i + 1),
+        })) : [];
+        baseHelp.live = secs.length + ' sections · add m <a-b> after section';
+        return { help: baseHelp, items: rankItems(secs, curArg, 12) };
+      }
+      const follow = [
+        { label: 's 1', insert: pfx + 's 1', cat: 'SEC', desc: 'Scope to section 1', match: 's section 1' },
+        { label: 'm 1-4', insert: pfx + 'm 1-4', cat: 'MEAS', desc: 'Scope to measures 1-4', match: 'm measures 1-4' },
+        { label: 'section ', insert: pfx + 'section ', cat: 'SEC', desc: 'Scope to a section', match: 'section' },
+        { label: 'measures ', insert: pfx + 'measures ', cat: 'MEAS', desc: 'Scope to a measure range', match: 'measures' },
+      ];
+      baseHelp.live = 'Compound scope: in <track> [s <n>] [m <a-b>]';
+      return { help: baseHelp, items: rankItems(follow, curArg, 10) };
+    }
+    if (rawCmd === 'track' || rawCmd === 'mute' || rawCmd === 'solo') {
+      baseHelp.live = 'Active: ' + trName;
+      return { help: baseHelp, items: trackItems(rawCmd + ' ', curArg) };
+    }
+    if (rawCmd === 'vol' || rawCmd === 'pan') {
+      const isVol = rawCmd === 'vol';
+      const curVal = w && w.tr ? Math.round(isVol ? (w.tr.level ?? 80) : (w.tr.pan ?? 0)) : (isVol ? 80 : 0);
+      baseHelp.live = trName + ' ' + rawCmd + ': ' + curVal + (isVol ? ' (0..100)' : ' (-50..50)');
+      if (argParts.length <= 1) {
+        const nums = (isVol ? [['0', 'Silent'], ['40', 'Soft'], ['65', 'Mix'], ['80', 'Nominal'], ['100', 'Full']] : [['-50', 'Hard L'], ['-25', 'Left'], ['0', 'Center'], ['25', 'Right'], ['50', 'Hard R']])
+          .map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d + ' on ' + trName, match: v }));
+        return { help: baseHelp, items: rankItems(nums.concat(trackItems(rawCmd + ' ', curArg)), curArg, 12) };
+      }
+      const target = tokens[1];
+      const vals = (isVol ? [['0', 'Silent'], ['40', 'Soft'], ['65', 'Mix'], ['80', 'Nominal'], ['100', 'Full']] : [['-50', 'Hard L'], ['-25', 'Left'], ['0', 'Center'], ['25', 'Right'], ['50', 'Hard R']])
+        .map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + target + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v }));
+      return { help: baseHelp, items: rankItems(vals, curArg, 10) };
+    }
+    if (rawCmd === 'ls') {
+      const opts = [['tracks', 'List all tracks with vol / mute / solo'], ['scenes', 'List song scenes & bar lengths'], ['presets', 'List first 30 available presets']]
+        .map(([k, d]) => ({ label: k, insert: 'ls ' + k, cat: 'LIST', desc: d, match: k }));
+      baseHelp.live = trackList.length + ' tracks · ' + ((s && s.scenes) ? s.scenes.length : 0) + ' scenes';
+      return { help: baseHelp, items: rankItems(opts, curArg, 8) };
+    }
+    if (rawCmd === 'help') {
+      const opts = [['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
+        .map(([k, d]) => ({ label: k, insert: 'help ' + k, cat: 'HELP', desc: d, match: k }));
+      return { help: baseHelp, items: rankItems(opts, curArg, 8) };
+    }
+    if (rawCmd === 'style') {
+      const opts = [['notes', 'Absolute note names (c4 e g b)'], ['intervals', 'Scale degrees (0 2 4 7)'], ['tracker', 'Vertical tracker rows']]
+        .map(([k, d]) => ({ label: k, insert: 'style ' + k, cat: 'STYLE', desc: d, match: k }));
+      baseHelp.live = 'Current: ' + style.toUpperCase();
+      return { help: baseHelp, items: rankItems(opts, curArg, 6) };
+    }
+    if (rawCmd === 'bpm') {
+      const tempos = [['85', 'Hip-hop / Downtempo'], ['96', 'Boom bap / Groove'], ['110', 'Midtempo / Speech'], ['120', 'Pop / Standard'], ['128', 'House / Dance'], ['140', 'Trap / Garage'], ['160', 'DnB / Fast']]
+        .map(([v, d]) => ({ label: v, insert: 'bpm ' + v, cat: 'BPM', desc: d, match: v }));
+      baseHelp.live = 'Current: ' + curBpm + ' BPM';
+      return { help: baseHelp, items: rankItems(tempos, curArg, 8) };
+    }
+    if (rawCmd === 'chord') {
+      const r0 = KEY_NAMES[s ? (s.key || 0) : 0];
+      const r = i => KEY_NAMES[(s ? (s.key || 0) + i : i) % 12];
+      const isMin = /MIN/i.test(si.scaleName);
+      const progs = isMin ? [
+        [r0 + 'm ' + r(8) + ' ' + r(3) + ' ' + r(10), 'i – VI – III – VII'],
+        [r0 + 'm ' + r(5) + 'm ' + r(7) + ' ' + r0 + 'm', 'i – iv – V – i'],
+        ['Am F C G', 'Classic A minor pop'],
+      ] : [
+        [r0 + ' ' + r(9) + 'm ' + r(5) + ' ' + r(7), 'I – vi – IV – V'],
+        [r0 + ' ' + r(7) + ' ' + r(9) + 'm ' + r(5), 'I – V – vi – IV'],
+        [r(2) + 'm7 ' + r(7) + '7 ' + r0 + 'maj7', 'ii7 – V7 – Imaj7'],
+      ];
+      baseHelp.live = 'Key: ' + scaleLive;
+      return { help: baseHelp, items: progs.map(([p, d]) => ({ label: p, insert: 'chord ' + p, cat: 'CHORD', desc: d, match: p })) };
+    }
+    if (rawCmd === 'up' || rawCmd === 'down' || rawCmd === 'oct' || rawCmd === 'step' || rawCmd === 'harm') {
+      const vals = rawCmd === 'oct'
+        ? [['1', '+1 octave'], ['-1', '-1 octave'], ['2', '+2 octaves']]
+        : rawCmd === 'step' || rawCmd === 'harm'
+          ? [['1', 'Scale step (2nd)'], ['2', 'Third'], ['3', 'Fourth'], ['4', 'Fifth'], ['-2', 'Third down']]
+          : [['1', 'Half-step'], ['2', 'Whole tone'], ['3', 'Minor 3rd'], ['4', 'Major 3rd'], ['5', 'Perfect 4th'], ['7', 'Perfect 5th'], ['12', 'Octave']];
+      baseHelp.live = 'Target: ' + trName + ' · ' + (w && w.pat ? (w.pat.notes || []).length + ' notes' : 'no pattern');
+      return { help: baseHelp, items: rankItems(vals.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: 'SHIFT', desc: d, match: v })), curArg, 8) };
+    }
+    if (rawCmd === 'abc') {
+      baseHelp.live = 'C D E F | G A B c · z rest · 2 double · ^ sharp · _ flat';
+      return {
+        help: baseHelp,
+        items: [
+          { label: 'abc', insert: 'abc', cat: 'ABC', desc: 'Export active pattern to ABC notation', match: 'abc' },
+          { label: 'CDEF | G2E2', insert: 'abc CDEF | G2E2', cat: 'ABC', desc: 'Sample ABC melody import', match: 'cdef' },
+          { label: 'CEGc | BGEz', insert: 'abc CEGc | BGEz', cat: 'ABC', desc: 'Sample arpeggio with rest', match: 'cegc' },
+        ],
+      };
+    }
+
+    return { help: baseHelp, items: [] };
+  }
+
+  return {
+    run,
+    prompt,
+    where,
+    style: () => style,
+    links: () => links,
+    hist: () => hist,
+    histUp: () => { if (!hist.length) return ''; histIdx = Math.max(0, histIdx - 1); return hist[histIdx] || ''; },
+    histDown: () => { if (!hist.length) return ''; histIdx = Math.min(hist.length, histIdx + 1); return hist[histIdx] || ''; },
+    suggest,
+    complete: prefix => suggest(prefix).items.map(i => i.label),
+  };
+}
+
+root.S88Repl = { create, CMD_SPECS };
+})(window);

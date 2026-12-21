@@ -15,7 +15,7 @@ chorus(cycle("TENSION"))
 bridge(cycle("RESOLVE"))
 
 drums(drums_electro_body())
-themes(themes_techno())
+themes(["1.11..14.......5", ".4.......1...4..", "12...47.8......7"])
 
 drummer("DRUM:DRUM KIT", "10", 5, 0)
 bass("ANALOG:ACID", "ACID", 0, 7, 0)

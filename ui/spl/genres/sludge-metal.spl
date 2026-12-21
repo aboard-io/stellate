@@ -15,8 +15,8 @@ verse("I I I I II II I I")
 chorus("I I I I II II I I")
 bridge(cycle("TWELVE"))
 
-drums(drums_sludge_metal())
-themes(themes_blues())
+drums({K: "x.........x.....", S: "........x.......", H: "x...x...x...x..x", O: "......x........."})
+themes(["..1....45......5", "......5...1...5.", "5.5..23....2.1.."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 12, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)

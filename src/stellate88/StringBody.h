@@ -49,23 +49,34 @@ struct Body {
         }
     }
     static float notch(int family,int key) {
+        if(family<1 || family>6)return 0.f;
         static constexpr int low[]={0,55,48,36,28,40,21};
         if(family<=4)return std::clamp((key-low[family])/(family==4?5:7),0,3)*(2.f/3)-1;
         return std::clamp(2.f*(key-low[family])/(family==5?25:87)-1,-1.f,1.f);
     }
     Frame& frame(int sample) {return frames[(at+sample-start)&(span-1)];}
+    void couple(int sample, float force, float position, float weight = 1.f) {
+        if(!(weight>0.f) || !std::isfinite(force) || !std::isfinite(weight))return;
+        const float n=std::clamp(position,-1.f,1.f);
+        Frame& f=frame(sample);
+        f.sum+=force;
+        f.torque+=n*force;
+        f.weight+=weight;
+    }
     void finish(int count){
         for(int i=0;i<count;++i){
             Frame& f=frames[at];
             at=(at+1)&(span-1);
             // Only bridge feedback remains after the last voice closes.
-            if(f.weight>0)tail=int(rate*.65);
+            if(f.weight>0 && std::isfinite(f.weight))tail=int(rate*.65);
             if(!tail){ f={}; continue; }
-            const float scale=1/std::max(1.f,f.weight);
+            const float scale=1/std::max(1.f,std::max(0.f,f.weight));
+            const float sum=std::isfinite(f.sum)?f.sum:0.f;
+            const float torque=std::isfinite(f.torque)?f.torque:0.f;
             float centre=0, rock=0;
             for(int k=0;k<6;k++){
                 auto& m=modes[k];
-                const float drive=(k&1 ? f.torque : f.sum)*scale;
+                const float drive=(k&1 ? torque : sum)*scale;
                 const float re=m.a*m.re-m.b*m.im+m.loss*drive;
                 m.im=m.b*m.re+m.a*m.im;
                 m.re=re;

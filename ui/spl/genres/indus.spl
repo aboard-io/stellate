@@ -15,7 +15,7 @@ chorus(named("PHRYG", "I II VII I"))
 bridge(cycle("RESOLVE"))
 
 drums({K: "x..x.....x....x.", S: "....x..x..x.x...", H: eighths()})
-themes(themes_techno())
+themes(["1.......88......", ".....7.......5..", "12.6..5.5.72...4"])
 
 drummer("DRUM:DEEP KIT", "DEEP", 4, 1)
 bass("ANALOG:ACID", "ACID", 0, 7, 0)

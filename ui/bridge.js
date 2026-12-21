@@ -309,10 +309,12 @@ let sent = null;
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'fbLoop', 'mute', 'solo']);
 const MIX_TOP_SCALAR = new Set(['master', 'bpm', 'swing']);
+const MIX_BUS_SCALAR = new Set(['consoleDrive', 'consoleOn', 'gain', 'monoBass', 'monoHz', 'comp', 'glue', 'tape', 'limiter', 'ceiling', 'bits', 'dither']);
 const isMixPath = (/** @type {(string | number)[]} */ path) => {
   const n = path.length;
   if (n === 1) return MIX_TOP_SCALAR.has(String(path[0]));
-  if (n === 2 && path[0] === 'mix') return path[1] === 'consoleDrive' || path[1] === 'consoleOn';
+  if (n === 2 && path[0] === 'mix') return MIX_BUS_SCALAR.has(String(path[1]));
+  if (n === 3 && path[0] === 'mix' && path[1] === 'eq') return true;
   if (path[0] === 'tracks' && typeof path[1] === 'number') {
     const k = String(path[2]);
     if (n === 3) return MIX_TRK_SCALAR.has(k);
@@ -465,16 +467,28 @@ M.heardSteps = () => { const p = T.posSteps || 0, l = M.lateSteps(); return l > 
 // where a host parameter lives in the song, as a path (a drum track's patch-level ones are its patch's, as paramSet has it)
 /** @type {(s: Song, i: number) => (string | number)[]} */
 const paramPath = (s, i) => { const q = M.PARAMS[i]; return (q.track != null ? ['tracks', q.track] : []).concat(q.at); };
+M._globalLfoGuardUntil = M._globalLfoGuardUntil || new Map();
 /** @param {number[] | undefined} p */
 function applyParams(p) { // host automation and perform ramps: ops for the screen's kernel (no undo step), or in place
   const s = M.song; if (!s || !p) return;
+  const guard = M._globalLfoGuardUntil;
+  const now = guard && guard.size ? performance.now() : 0;
   /** @type {EngineOp[]} */
   const ops = [];
   for (let i = 0; i < p.length && i < M.NUM_PARAMS; ++i) {
     const q = M.PARAMS[i];
     if (q.track != null && !s.tracks[q.track]) continue;
     if (M.paramGet(s, i) === p[i]) continue;
-    const path = paramPath(s, i); let o = /** @type {any} */ (s), ok = true;
+    const path = paramPath(s, i);
+    if (guard && guard.size) {
+      const key = path.join('.');
+      const until = guard.get(key);
+      if (until != null) {
+        if (until > now) continue;
+        guard.delete(key);
+      }
+    }
+    let o = /** @type {any} */ (s), ok = true;
     for (let k = 0; k < path.length - 1; ++k) { o = o == null ? null : o[path[k]]; if (o == null || typeof o !== 'object') { ok = false; break; } }
     if (ok) ops.push({ op: 'set', path, value: p[i] });
   }

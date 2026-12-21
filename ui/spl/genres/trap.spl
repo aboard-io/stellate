@@ -16,7 +16,7 @@ chorus(cycle("MINVAMP"))
 bridge(cycle("RELMIN"))
 
 drums({K: "x.....x...x.....", S: "........x.......", H: "x.x.x.x.xxx.x.xx"})
-themes(themes_trap())
+themes(["1...4....61.....", "5.....5...7-....", "55.....411...34-"])
 
 drummer("DRUM:DEEP KIT", "80", 3, 0)
 bass("ANALOG:SUB BASS", "BOOM", 0, -8, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
 rules(1, 0, 6, ["ROLLS", "SQUARE"])
 
 began(2003, "Atlanta", "stellate")
-placed(0.5039, 0.7231, "map", ["MAHRAGANAT"])
+placed(0.5039, 0.7231, "map", ["MAHRAGANAT", "STHN HIP-HOP", "CRUNK", "CHOPPED", "DRILL", "BLOCKPARTY"])

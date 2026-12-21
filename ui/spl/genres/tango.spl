@@ -16,7 +16,7 @@ chorus(cycle("MINVAMP"))
 bridge(cycle("TANGO"))
 
 drums(drums_tango())
-themes(themes_tango())
+themes(["11111311.242.246", "3..5............", "5..5.66......44."])
 
 drummer("DRUM:PERC KIT", "PERC", -2, 0)
 bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 16, 0)

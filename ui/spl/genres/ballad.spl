@@ -16,7 +16,7 @@ chorus(cycle("FIFTIES"))
 bridge(cycle("UP45"))
 
 drums(drums_ballad())
-themes(themes_ballad())
+themes(["14..4......4....", "..........6.....", "33.5..5....5-..."])
 
 drummer("DRUM:DRUM KIT", "STD", 1, 0)
 bass("PHYS:PLUCK", "BASS", 0, 18, 0)

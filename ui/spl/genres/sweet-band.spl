@@ -16,7 +16,7 @@ chorus("I VI II V I IV II V")
 bridge(cycle("TWOFIVE"))
 
 drums({K: four(), S: four(), H: "x...x..xx...x..x", R: "............x..."})
-themes(themes_swing())
+themes(["1.35.66..4.2.4.2", "3.....3-..3-....", "...55.31563.2..2"])
 
 drummer("DRUM:DRUM KIT", "STD", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)

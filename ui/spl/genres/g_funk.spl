@@ -15,8 +15,8 @@ verse(cycle("TWOFIVE"))
 chorus(cycle("MINVAMP"))
 bridge(cycle("TWOFIVE"))
 
-drums(drums_jangle_pop())
-themes(themes_g__funk())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "xxx.x.x.xxx.x.x.", R: "...x............"})
+themes(["1.......54..3.3.", "3.........3...5-", "8-...........7.5"])
 
 drummer("DRUM:DEEP KIT", "80", 6, 0)
 bass("ANALOG:LADDER BASS", "BASS", 0, 4, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 30, 35, "VIB", 3, "FREE", 10)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(1992, "Los Angeles", "stellate")
-placed(0.7144, 0.5741, "parents", ["CHOPPED", "WITCH HOUSE"])
+placed(0.7144, 0.5741, "parents", ["CHOPPED", "WITCH HOUSE", "BOOM BAP", "ALT HIP-HOP", "CONSCIOUS", "BLOCKPARTY"])

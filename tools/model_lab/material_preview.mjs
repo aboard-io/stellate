@@ -5,7 +5,7 @@ const read=f=>readFileSync(new URL('../../ui/'+f,import.meta.url));
 const source=f=>read(f).toString();
 const window={};
 const fetch=async f=>({ok:true,text:async()=>source(f)});
-for(const f of ['os/core/spl.js','studio/lib/spl-bridge.js','model.js','studio/lib/model-tuning.js','studio/lib/model-kit.js'])
+for(const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js'])
   runInNewContext(source(f),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
 const spl=window.S88SplBridge;
 await spl.ensureReady();
@@ -17,7 +17,7 @@ const models=[];
 for(const m of kit.models)models.push({name:m.name,family:window.S88ModelKit.families[m.family][0],op:window.S88.op(await m.create())});
 const simple=source('studio/css/simple.css');
 const data={strings,patch,models,slider,worklet:source('s88engine.js')+'\n'+source('worklet.js'),wasm:read('s88engine.wasm').toString('base64')};
-const scripts=['s88engine.js','studio/lib/n9-pack.js','studio/lib/studio-components.js','studio/lib/infoslider.js','studio/lib/wavecube.js','studio/lib/model-kit.js','studio/lib/material.js','studio/lib/material-fit.js'].map(source);
+const scripts=['s88engine.js','n9-pack.js','studio-components.js','infoslider.js','wavecube.js','model-kit.js','material.js','material-fit.js'].map(source);
 const html=`<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Material · Neural9</title>

@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 10, 35, "NONE", 0, "FREE", 12)
 rules(0, 0, 3, ["HUMAN", "HARM", "SQUARE"])
 
 began(1973, "New York", "stellate")
-placed(0.5107, 0.6522, "map", ["LATIN POP"])
+placed(0.5107, 0.6522, "map", ["LATIN POP", "REGGAETON", "MERENGUE", "BACHATA", "DANCEHALL", "PIANO SONATA"])

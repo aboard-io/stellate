@@ -40,22 +40,22 @@ const PhRow TABLE[] = {
     // semivowels and liquids
     { "W", 'S', 60, 290, 610, 2150, 50, 80, 120, 0.85f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { "Y", 'S', 55, 260, 2070, 3020, 40, 150, 250, 0.85f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-    { "R", 'S', 60, 310, 1060, 1380, 70, 100, 120, 0.85f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-    { "L", 'S', 60, 310, 1050, 2880, 50, 100, 280, 0.8f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { "R", 'S', 72, 320, 990, 1240, 65, 80, 75, 0.90f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
+    { "L", 'S', 66, 300, 1180, 3100, 55, 115, 175, 0.88f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { "DX", 'S', 22, 300, 1700, 2600, 60, 100, 200, 0.6f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, // a tapped R, as Latin and Italian have it
-    // nasals: the murmur (the nasal pole and zero apart), the higher formants damped
-    { "M", 'N', 85, 480, 1000, 2130, 40, 200, 200, 0.45f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-    { "N", 'N', 85, 480, 1650, 2550, 40, 300, 300, 0.45f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
-    { "NG", 'N', 85, 480, 2000, 2900, 40, 300, 300, 0.45f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+    // nasals: the murmur (the nasal pole and place-specific oral antiformant apart), the higher formants damped
+    { "M", 'N', 86, 275, 980, 2120, 58, 200, 220, 0.54f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+    { "N", 'N', 86, 290, 1720, 2580, 62, 240, 250, 0.54f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
+    { "NG", 'N', 88, 300, 2180, 2860, 68, 260, 270, 0.54f, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1 },
     // fricatives: formants are where the tract is (for the transitions); the noise is in the parallel branch
-    { "F", 'F', 100, 340, 950, 2080, 200, 120, 150, 0, 0, 0.5f, 0.45f, 7500, 3000, 0.3f, 0, 0, 0, 0 },
-    { "V", 'F', 70, 220, 1100, 2080, 60, 120, 150, 0.55f, 0, 0.35f, 0.35f, 7500, 3000, 0.25f, 0, 0, 0, 0 },
-    { "TH", 'F', 90, 320, 1450, 2540, 200, 90, 200, 0, 0, 0.45f, 0.25f, 6500, 2000, 0.35f, 0, 0, 0, 0 },
-    { "DH", 'F', 50, 270, 1290, 2540, 60, 80, 170, 0.55f, 0, 0.3f, 0.2f, 6500, 2000, 0.2f, 0, 0, 0, 0 },
-    { "S", 'F', 110, 320, 1390, 2530, 200, 80, 200, 0, 0, 1, 0.03f, 5500, 900, 1, 8000, 1800, 0.35f, 0 },
-    { "Z", 'F', 80, 240, 1390, 2530, 70, 60, 180, 0.55f, 0, 0.65f, 0.03f, 5500, 900, 1, 8000, 1800, 0.3f, 0 },
-    { "SH", 'F', 110, 300, 1840, 2750, 200, 100, 300, 0, 0, 1, 0, 2700, 450, 0.9f, 4200, 900, 0.55f, 0 },
-    { "ZH", 'F', 80, 300, 1840, 2750, 70, 100, 300, 0.55f, 0, 0.65f, 0, 2700, 450, 0.9f, 4200, 900, 0.55f, 0 },
+    { "F", 'F', 104, 340, 950, 2080, 200, 120, 150, 0, 0, 0.46f, 0.08f, 3400, 2800, 0.44f, 1700, 1400, 0.22f, 0 },
+    { "V", 'F', 74, 220, 1100, 2080, 60, 120, 150, 0.52f, 0, 0.38f, 0.06f, 3300, 2800, 0.38f, 1650, 1400, 0.20f, 0 },
+    { "TH", 'F', 90, 320, 1450, 2540, 200, 90, 200, 0, 0, 0.38f, 0.06f, 4500, 3200, 0.36f, 2500, 1700, 0.14f, 0 },
+    { "DH", 'F', 50, 270, 1290, 2540, 60, 80, 170, 0.52f, 0, 0.30f, 0.05f, 4400, 3200, 0.30f, 2400, 1700, 0.12f, 0 },
+    { "S", 'F', 110, 320, 1390, 2530, 200, 80, 200, 0, 0, 1, 0.03f, 5800, 900, 1, 7800, 1600, 0.40f, 0 },
+    { "Z", 'F', 80, 240, 1390, 2530, 70, 60, 180, 0.55f, 0, 0.65f, 0.03f, 5800, 900, 1, 7800, 1600, 0.35f, 0 },
+    { "SH", 'F', 115, 300, 1840, 2650, 200, 100, 300, 0, 0, 1, 0, 2350, 480, 1.0f, 3200, 750, 0.42f, 0 },
+    { "ZH", 'F', 84, 300, 1840, 2650, 70, 100, 300, 0.55f, 0, 0.65f, 0, 2350, 480, 1.0f, 3200, 750, 0.42f, 0 },
     { "H", 'A', 60, 500, 1500, 2500, 300, 150, 200, 0, 0.75f, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
     { "_", 'P', 90, 500, 1500, 2500, 70, 100, 150, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 },
 };
@@ -68,6 +68,9 @@ Seg fromPh(const PhRow& p) {
     s.av = p.av; s.ah = p.ah; s.af = p.af; s.ab = p.ab;
     s.fp1 = p.fp1; s.bp1 = p.bp1; s.ap1 = p.ap1; s.fp2 = p.fp2; s.bp2 = p.bp2; s.ap2 = p.ap2;
     s.nasal = p.nasal;
+    if (std::strcmp(p.k, "M") == 0) { s.nzf = 1000.f; s.nzb = 140.f; }
+    else if (std::strcmp(p.k, "N") == 0) { s.nzf = 1700.f; s.nzb = 180.f; }
+    else if (std::strcmp(p.k, "NG") == 0) { s.nzf = 2800.f; s.nzb = 260.f; }
     return s;
 }
 
@@ -86,12 +89,12 @@ const std::map<std::string, Seg>& PH() {
 void stop(const char* k, std::vector<Seg>& out) {
     struct Stop { const char* k; bool voiced; float f2, f3, close, burst, asp, fp1, bp1, ap1, fp2, bp2, ap2, ab; };
     static const Stop stops[] = {
-        { "P", false, 900, 2150, 60, 10, 45, 800, 1500, 0.25f, 0, 0, 0, 0.35f },
-        { "B", true, 900, 2150, 50, 8, 0, 800, 1500, 0.2f, 0, 0, 0, 0.3f },
-        { "T", false, 1700, 2600, 55, 12, 50, 4500, 1200, 0.9f, 3000, 800, 0.3f, 0.15f },
-        { "D", true, 1700, 2600, 45, 10, 0, 4500, 1200, 0.7f, 3000, 800, 0.25f, 0.1f },
-        { "K", false, 1990, 2850, 60, 15, 55, 2300, 500, 1, 3300, 900, 0.4f, 0.05f },
-        { "G", true, 1990, 2850, 50, 12, 0, 2300, 500, 0.75f, 3300, 900, 0.3f, 0.05f },
+        { "P", false, 900, 2150, 56, 12, 46, 800, 1500, 0.30f, 0, 0, 0, 0.32f },
+        { "B", true, 900, 2150, 42, 11, 0, 800, 1500, 0.28f, 0, 0, 0, 0.28f },
+        { "T", false, 1700, 2600, 52, 14, 52, 4500, 1150, 0.96f, 3000, 780, 0.34f, 0.16f },
+        { "D", true, 1700, 2600, 38, 13, 0, 4500, 1100, 0.88f, 3000, 760, 0.30f, 0.12f },
+        { "K", false, 1990, 2850, 54, 18, 56, 2300, 300, 1.00f, 3200, 680, 0.45f, 0.05f },
+        { "G", true, 1990, 2850, 40, 17, 0, 2300, 280, 1.00f, 3200, 640, 0.42f, 0.05f },
     };
     for (const auto& s : stops) {
         if (std::strcmp(s.k, k) != 0) continue;
@@ -99,14 +102,14 @@ void stop(const char* k, std::vector<Seg>& out) {
         std::snprintf(c.k, sizeof c.k, "%s", k);
         c.kind = 'C';
         c.dur = s.close;
-        c.f1 = s.voiced ? 200 : 300; c.f2 = s.f2; c.f3 = s.f3; c.b1 = 80; c.b2 = 120; c.b3 = 180;
+        c.f1 = s.voiced ? 200 : 280; c.f2 = s.f2; c.f3 = s.f3; c.b1 = 80; c.b2 = 120; c.b3 = 180;
         c.av = s.voiced ? 0.3f : 0; // the voice bar
         out.push_back(c);
         Seg b = c;
         b.kind = 'B';
         b.dur = s.burst;
         b.av = s.voiced ? 0.35f : 0;
-        b.af = s.voiced ? 0.6f : 1;
+        b.af = std::strcmp(k, "B") == 0 ? 0.72f : std::strcmp(k, "D") == 0 ? 0.76f : std::strcmp(k, "G") == 0 ? 0.90f : 1.0f;
         b.ab = s.ab; b.fp1 = s.fp1; b.bp1 = s.bp1; b.ap1 = s.ap1; b.fp2 = s.fp2; b.bp2 = s.bp2; b.ap2 = s.ap2;
         out.push_back(b);
         if (s.asp > 0) {
@@ -135,22 +138,26 @@ void expand(const std::string& code, std::vector<Seg>& out) {
         out.push_back(f);
         return;
     }
-    // diphthongs: a vowel and the glide to a second target
-    struct Di { const char* k; const char* a; const char* b; float f1, f2; };
+    // diphthongs: a vowel and the glide to a second target (hold the nucleus clearly before gliding!)
+    struct Di { const char* k; const char* a; const char* b; float f1, f2; float durA, durB; };
     static const Di di[] = {
-        { "AY", "AA", "IY", 400, 1900 }, { "EY", "EH", "IY", 330, 2100 }, { "AW", "AA", "UW", 420, 940 },
-        { "OY", "AO", "IY", 380, 1850 }, { "OH", "OW", "UW", 400, 880 },
+        { "AY", "AA", "IY", 460, 1820, 142, 62 }, { "EY", "EH", "IY", 370, 2060, 118, 72 }, { "AW", "AA", "UW", 410, 860, 128, 74 },
+        { "OY", "AO", "IY", 390, 1920, 120, 78 }, { "OH", "OW", "UW", 360, 800, 118, 74 },
     };
     for (const auto& d : di) {
         if (code != d.k) continue;
         Seg a = ph.at(d.a), b = ph.at(d.b);
         std::snprintf(a.k, sizeof a.k, "%s", d.k);
         std::snprintf(b.k, sizeof b.k, "%s", d.k);
-        if (code == "EY") { a.f1 = 480; a.f2 = 1720; }
-        if (code == "AW" || code == "AY") { a.f1 = 680; a.f2 = 1200; }
+        if (code == "EY") { a.f1 = 540; a.f2 = 1780; }
+        if (code == "AY") { a.f1 = 780; a.f2 = 1080; }
+        if (code == "AW") { a.f1 = 740; a.f2 = 1140; }
+        if (code == "OY") { a.f1 = 580; a.f2 = 850; }
+        if (code == "OH") { a.f1 = 530; a.f2 = 950; }
+        a.dur = d.durA;
         b.f1 = d.f1; b.f2 = d.f2;
         b.kind = 'G';
-        b.dur = 90;
+        b.dur = d.durB;
         out.push_back(a);
         out.push_back(b);
         return;
@@ -235,18 +242,53 @@ void tubeTargets(std::vector<Seg>& s) {
 }
 
 void finish(std::vector<Seg>& s) {
-    // velars take their place from the vowel: the locus and the burst near its F2 (the velar pinch)
+    // Sussman (1991) locus equations: vowel-contextual F2/F3 onset targets for stops, nasals, labiodentals & dentals.
+    // Velars bifurcate into palatalized front (velar pinch: F2 ~ F3) and compact back/central bursts.
     for (size_t i = 0; i < s.size(); ++i) {
         Seg& g = s[i];
-        if ((g.kind != 'C' && g.kind != 'B') || (g.k[0] != 'K' && g.k[0] != 'G') || g.k[1] != 0) continue;
+        const bool isStop = g.kind == 'C' || g.kind == 'B';
+        const bool isNasal = g.kind == 'N';
+        const bool isFric = g.kind == 'F';
+        if (!isStop && !isNasal && !isFric) continue;
+        const char* k = g.k;
+        const bool labial = std::strcmp(k, "P") == 0 || std::strcmp(k, "B") == 0 || std::strcmp(k, "M") == 0;
+        const bool alveolar = std::strcmp(k, "T") == 0 || std::strcmp(k, "D") == 0 || std::strcmp(k, "N") == 0;
+        const bool velar = std::strcmp(k, "K") == 0 || std::strcmp(k, "G") == 0 || std::strcmp(k, "NG") == 0;
+        const bool labiodental = std::strcmp(k, "F") == 0 || std::strcmp(k, "V") == 0;
+        const bool dental = std::strcmp(k, "TH") == 0 || std::strcmp(k, "DH") == 0;
+        if (!labial && !alveolar && !velar && !labiodental && !dental) continue;
         const Seg* v = nullptr;
         for (size_t j = i + 1; j < s.size() && v == nullptr; ++j) if (s[j].kind == 'V' || s[j].kind == 'S') v = &s[j];
         for (size_t j = i; j-- > 0 && v == nullptr;) if (s[j].kind == 'V' || s[j].kind == 'G') v = &s[j];
         if (v == nullptr) continue;
-        const float f2 = std::clamp(v->f2 * 1.1f, 1200.f, 2600.f);
-        g.f2 = f2;
-        g.f3 = std::max(g.f3, f2 + 450);
-        if (g.kind == 'B') { g.fp1 = f2; g.bp1 = 400; g.fp2 = f2 + 800; }
+        if (labial) {
+            g.f2 = std::clamp(0.75f * v->f2 + 100.f, 620.f, 1750.f);
+            g.f3 = std::clamp(v->f3 - 300.f, 1800.f, 2550.f);
+        } else if (alveolar) {
+            g.f2 = std::clamp(0.38f * v->f2 + 1120.f, 1450.f, 2050.f);
+            g.f3 = std::clamp(0.25f * v->f3 + 2050.f, 2450.f, 2900.f);
+        } else if (velar) {
+            float f2, f3;
+            if (v->f2 > 1500.f) { // front vowel: palatalized velar pinch
+                f2 = std::clamp(0.88f * v->f2 + 350.f, 1850.f, 2550.f);
+                f3 = std::clamp(f2 + 300.f, 2150.f, 2950.f);
+            } else { // back/central vowel: compact mid-low velar (distinctly above labial <1.2 kHz!)
+                f2 = std::clamp(0.68f * v->f2 + 650.f, 1300.f, 1850.f);
+                f3 = std::clamp(v->f3 - 100.f, 2050.f, 2550.f);
+            }
+            g.f2 = f2;
+            g.f3 = f3;
+            if (g.kind == 'B') {
+                g.fp1 = std::clamp(f2 * 1.12f, 1650.f, 3050.f);
+                g.bp1 = 290.f;
+                g.fp2 = std::clamp(g.fp1 + 850.f, 2500.f, 4200.f);
+                g.bp2 = 650.f;
+            }
+        } else if (labiodental) {
+            g.f2 = std::clamp(0.78f * v->f2 + 160.f, 700.f, 1900.f);
+        } else if (dental) {
+            g.f2 = std::clamp(0.45f * v->f2 + 880.f, 1300.f, 1900.f);
+        }
     }
     for (size_t i = s.size(); i-- > 0;) {
         Seg& g = s[i];
@@ -304,17 +346,36 @@ std::vector<Seg> eventSegs(const std::vector<SungEvent>& ev) {
     std::vector<Seg> out;
     for (const SungEvent& e : ev) {
         const size_t a = out.size();
-        expand(segCode(e), out);
+        const std::string code = segCode(e);
+        expand(code, out);
         const bool cons = !phoneVowel(e.ph) && e.ph != PH_NONE;
         // a stressed syllable's consonants come stronger and a little longer; an unstressed one's softer and shorter
         float kd = 1, ka = 1;
         if (cons && (e.flags & PF_ONSET)) { if (e.stress == 1) { kd = 1.15f; ka = 1.25f; } else if (e.stress == 0) { kd = 0.85f; ka = 0.8f; } }
         if (e.flags & PF_LONG) kd *= 1.6f;
+        uint8_t pf = 0;
+        if (e.flags & PF_SYLLABLE) pf |= 1;
+        if (e.flags & PF_WORD) pf |= 4;
         for (size_t k = a; k < out.size(); ++k) {
             Seg& g = out[k];
             g.dur *= kd;
             if (ka != 1) { g.af = std::min(1.f, g.af * ka); g.ab = std::min(1.f, g.ab * ka); g.ah = std::min(1.f, g.ah * ka); g.ap1 = std::min(1.f, g.ap1 * ka); g.ap2 = std::min(1.f, g.ap2 * ka); }
+            std::snprintf(g.ph, sizeof g.ph, "%s", code.c_str());
+            g.stress = e.stress;
+            g.pflags = pf;
+            g.evHead = (k == a) ? 1 : 0;
         }
+    }
+    // Walk logical phoneme groups and mark sylEnd (bit 1) and wordEnd (bit 3) cleanly.
+    std::vector<size_t> heads;
+    for (size_t i = 0; i < out.size(); ++i) if (out[i].evHead) heads.push_back(i);
+    for (size_t gi = 0; gi < heads.size(); ++gi) {
+        const size_t hs = heads[gi];
+        const size_t he = (gi + 1 < heads.size()) ? heads[gi + 1] : out.size();
+        const bool nextSyl = (gi + 1 == heads.size()) || ((out[heads[gi + 1]].pflags & 1) != 0);
+        const bool nextWord = (gi + 1 == heads.size()) || ((out[heads[gi + 1]].pflags & 4) != 0);
+        if (nextSyl) for (size_t k = hs; k < he; ++k) out[k].pflags |= 2;
+        if (nextWord) for (size_t k = hs; k < he; ++k) out[k].pflags |= 8;
     }
     finish(out);
     return out;
@@ -340,6 +401,10 @@ int noteSegments(const NotePhonemes& np, Seg* out, int max, int& hold) {
         const size_t at = segs.size();
         if (e.ph == PH_RR) { for (int k = 0; k < 3; ++k) expand("DX", segs); }
         else expand(code, segs);
+        for (size_t k = at; k < segs.size(); ++k) {
+            std::snprintf(segs[k].ph, sizeof segs[k].ph, "%s", code.c_str());
+            segs[k].evHead = (k == at) ? 1 : 0;
+        }
         if (e.ph == PH_Q || e.ph == PH_SIL) for (size_t k = at; k < segs.size(); ++k) segs[k].dur = e.ph == PH_Q ? 35.f : e.dur > 0 ? e.dur : 90.f;
         else if (e.dur > 0 && segs.size() > at) { // its own length: the segments it made scaled to it
             float tot = 0;

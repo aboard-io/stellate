@@ -16,7 +16,7 @@ chorus("I IV I V I VI V I")
 bridge(cycle("FOUR"))
 
 drums({})
-themes(themes_chorale())
+themes(["1-6......2-.6...", "....3.......1...", "523--54..345..4."])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)

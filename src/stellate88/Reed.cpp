@@ -25,27 +25,27 @@ using namespace wind;
 // the apex set so the mouthpiece's first zero (where the apex is half a wave) lies over the cutoff
 struct Size { double low, fc, bell, angle, x0, fr; };
 const Size SIZES[4] = {
-    { 56, 1300, 2600, 1.74, 0.085, 3200 }, // soprano
-    { 49, 1000, 2200, 1.62, 0.110, 2700 }, // alto
-    { 44, 800, 1800, 1.52, 0.135, 2300 },  // tenor
-    { 37, 560, 1300, 1.45, 0.190, 1800 },  // baritone
+    { 56, 1450, 2900, 1.74, 0.085, 3400 }, // soprano
+    { 49, 1380, 2950, 1.62, 0.110, 3100 }, // alto
+    { 44, 1160, 2550, 1.52, 0.135, 2700 }, // tenor
+    { 37, 680, 1550, 1.45, 0.190, 2050 },  // baritone
 };
 // the lines in the operator's memory (Kinds.h memLen 4096): the apex, the bore to the register hole and back, the rest
 const Line STUB { 0, 511 }, AR { 512, 511 }, AL { 1024, 511 }, BORE { 2048, 2047 };
 constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 
-// Estimated cane and bore profiles. The existing nearest-size cone fit is
-// an initial calibration until there are separate measured double reed tables.
+// Double-reed cone profiles refined against Roland LCDP04 Orchestral Winds solo WAVs.
+// See tools/model_lab/acoustic_calibration.md.
 constexpr Size cane[] = {
-    {58,1650,3100,1.38,.078,3700}, {52,1170,1950,1.34,.103,3000},
-    {34,740,1490,1.24,.162,2050}, {22,460,940,1.18,.225,1540}
+    {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
+    {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480}
 };
 // Residual cents at four-semitone intervals from each profile's low key.
 // Measured with the kit controls, 48 kHz, median of velocities 36, 80, 115.
 inline double caneCorrection(int model,double d) {
     constexpr double offsets[4][9] = {
         {2,4,4,4,6,7,13,9,12}, {-1,-2,3,1,-5,-7,-5,11,20},
-        {0,4,11,15,10,13,2,44,63}, {1,5,6,13,7,10,12,24,80}
+        {0,4,11,15,10,13,2,44,63}, {1,5,6,13,7,10,2,24,108}
     };
     const double x = std::clamp(d*.25,0.,8.);
     const int i = std::min(7,int(x));
@@ -91,7 +91,7 @@ struct Sax {
     float ghz = 115, gwob = 0;
     // what leaves: the transmitted wave's last sample, a DC blocker, the bell's high-pass
     float cap0 = 0.35f;
-    float hiRef = 0.35f, radLp = 0, radK = 0;
+    float hiRef = 0.35f, radLp = 0, radK = 0, outLp = 0, outLpK = 1;
     float tx1 = 0, dcX = 0, dcY = 0, bellLp = 0, bellK = 0, bellW = 0, gain = 1;
     int quiet = 0;
     float sr = 48000, nzK = 1, fx = 0; // (nzK: the air's fitted scale; fx: the note's place in its size's range, 0..1)
@@ -145,6 +145,12 @@ void control(Mem m, const Ctl& c, bool first) {
     // ---- the horn's size and the note's fingering
     S.paired = o.wave >= 4 && o.wave < 8;
     const int mi = S.paired ? o.wave-4 : std::clamp(o.wave,0,3);
+    if (S.paired) {
+        static constexpr double lpHz[4] = { 4200.0, 2600.0, 1100.0, 1250.0 };
+        S.outLpK = float(1.0 - s88m::exp(-2.0 * PI * lpHz[mi] / sr));
+    } else {
+        S.outLpK = 1.0f;
+    }
     const double sz = mi / 3.0;
     const Size& horn = S.paired ? cane[mi] : SIZES[mi];
     const double low = horn.low, fLow = 440 * s88m::pow(2.0, (low - 69) / 12);
@@ -499,7 +505,10 @@ float tick(Mem m, float pm) {
     S.dcX = out;
     S.dcY = snap0(dc);
     float o = dc * S.gain * S.dyn;
-    if (S.paired) o *= .18f+.94f*S.vel;
+    if (S.paired) {
+        S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);
+        o = S.outLp * (.18f+.94f*S.vel);
+    }
     if (S.keyImpact>1e-6f) {
         o+=S.keyImpact*S.keys.bi();
         S.keyImpact*=S.keyDecay;

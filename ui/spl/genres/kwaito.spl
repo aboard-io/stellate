@@ -16,7 +16,7 @@ chorus("I IV I V")
 bridge(cycle("MINVAMP"))
 
 drums({K: four(), C: backbeat(), O: offbeats(), R: "...x.....x....x."})
-themes(themes_house())
+themes([".143.4..648.3..3", "..3...7...7.....", "5.55.55.2.5.15.2"])
 
 drummer("DRUM:DRUM KIT", "10", 9, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)

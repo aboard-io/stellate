@@ -16,7 +16,7 @@ chorus("I V I V IV I V I")
 bridge(cycle("TANGO"))
 
 drums({K: spread(6, 16, 0), R: "..x.x..x..x.x..x"})
-themes(themes_tango())
+themes(["1...142-.47.....", "5...............", "556.5-6-55.5-65."])
 
 drummer("DRUM:PERC KIT", "PERC", -5, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)

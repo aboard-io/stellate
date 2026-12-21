@@ -16,7 +16,7 @@ chorus(cycle("STORM"))
 bridge(cycle("SWELL"))
 
 drums({K: spread(6, 16, 0), S: backbeat(), H: eighths(), T: ".xx..x.x.xx.x.xx"})
-themes(themes_house())
+themes(["464..88.46-8.1.1", "......1...5...1.", ".....2......5..5"])
 
 drummer("DRUM:TIGHT KIT", "80", -4, 0)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 12, 0)

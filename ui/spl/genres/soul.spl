@@ -28,5 +28,5 @@ colour(2, "SOFT", 40, 60, 40, 0, 30, "TREM", 20, "8", -10)
 colour(3, "OFF", 0, 0, 0, 20, 45, "WOB", 18, "1", 8)
 rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM"])
 
-began(1959, "", "common")
+began(1959, "Memphis", "common")
 placed(0.5707, 0.6562, "near SOUL", ["NEO-SOUL", "R&B", "FUNK", "GOSPEL", "QUIET STORM", "BLUE-EYED"])

@@ -29,4 +29,4 @@ colour(3, "CHOR", 50, 70, 0, 15, 30, "TREM", 18, "8", 10)
 rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
 
 began(1960, "Barranquilla", "stellate")
-placed(0.2571, 0.6974, "parents", ["VALLENATO"])
+placed(0.2571, 0.6974, "parents", ["VALLENATO", "SON CUBANO", "SKA PUNK", "SONGWRITER", "SAMBA", "KIZOMBA"])

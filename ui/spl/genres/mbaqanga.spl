@@ -16,7 +16,7 @@ chorus("I IV V IV")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x.x.....x.", S: backbeat(), H: "x.x.x.x.x.x.x.xx", R: offbeats()})
-themes(themes_merengue())
+themes(["1......3.1.1....", "..3...5.......3.", "5...2...2.1.3..."])
 
 drummer("DRUM:DRUM KIT", "STD", -7, 0)
 bass("PATCH:FINGER BASS", "FINGER BASS", 0, 18, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 0, 10, 30, "NONE", 0, "FREE", 10)
 rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
 
 began(1964, "Johannesburg", "stellate")
-placed(0.3537, 0.6427, "parents", ["MERENGUE", "BHANGRA", "FORRO"])
+placed(0.3537, 0.6427, "parents", ["MERENGUE", "BHANGRA", "FORRO", "MARABI", "CAPE JAZZ", "KWELA"])

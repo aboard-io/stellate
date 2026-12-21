@@ -16,7 +16,7 @@ chorus("I V VI I IV V I V")
 bridge(cycle("UP45"))
 
 drums({})
-themes(themes_ragtime())
+themes([".........4..65-6", "..5...........7.", "6..3..6....56363"])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PATCH:CELLO", "CELLO", 1, 17, 0)

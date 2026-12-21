@@ -16,7 +16,7 @@ chorus("I IV V I")
 bridge(cycle("UP45"))
 
 drums({K: "x.....x.x.....x.", S: backbeat(), H: sixteenths(), O: "......x.......x.", R: "x.xx.xx.x.xx.xx."})
-themes(themes_afrobeat())
+themes(["1.3....53..78-.5", "......5...1.....", "...3.4.5....1..5"])
 
 drummer("DRUM:DRUM KIT", "STD", -2, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)

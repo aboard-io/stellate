@@ -16,7 +16,7 @@ chorus(cycle("TWOFIVE"))
 bridge(cycle("FOUR"))
 
 drums({})
-themes(themes_barbershop())
+themes(["151.........2...", "....5...1...1...", "5....31365-.656-"])
 
 drummer("DRUM:PERC KIT", "PERC", 0, 0)
 bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)

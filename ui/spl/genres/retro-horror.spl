@@ -15,7 +15,7 @@ chorus(cycle("CLIMB"))
 bridge(cycle("DARK"))
 
 drums({K: "x.......x.......", H: "......x.......x."})
-themes(themes_city_pop())
+themes(["34..3.56-156.838", "..6.......5...5.", "3....6.56--5..33"])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 13, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)

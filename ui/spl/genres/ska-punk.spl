@@ -15,8 +15,8 @@ verse("IV V I VI")
 chorus("IV V I VI")
 bridge(cycle("FOUR"))
 
-drums(drums_ska_punk())
-themes(themes_punk())
+drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.xxx.x.xxx.", R: "..x...x...x...x.", O: "..x............."})
+themes(["..3....1.4656.65", "..1...6...6...1.", "323...321.1....."])
 
 drummer("DRUM:DRUM KIT", "STD", 4, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 1, 14, 0)

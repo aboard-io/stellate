@@ -15,8 +15,8 @@ verse(cycle("ROCK"))
 chorus(cycle("UP45"))
 bridge(cycle("PUNK"))
 
-drums(drums_jangle_pop())
-themes(themes_garage())
+drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", R: "...x............"})
+themes(["1.1.43--888.....", "..7...1.........", "5...5...5......."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 2, 0)
 bass("PATCH:SUB BASS", "SUB BASS", 0, 0, 0)
@@ -29,4 +29,4 @@ colour(3, "HARD", 60, 60, 0, 25, 30, "NONE", 0, "FREE", 10)
 rules(0, 0, 6, ["HUMAN", "LOCK"])
 
 began(1999, "London", "stellate")
-placed(0.8295, 0.5896, "map", ["DUBSTEP"])
+placed(0.8295, 0.5896, "map", ["DUBSTEP", "UK GARAGE", "MADCHESTER", "MELODIC", "NTHN SOUL", "DANCE-ROCK"])

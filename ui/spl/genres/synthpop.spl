@@ -14,8 +14,8 @@ verse(cycle("SYNTH"))
 chorus(cycle("RELMIN"))
 bridge(cycle("UP45"))
 
-drums(drums_punk())
-themes(themes_synthpop())
+drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.xxx.xxx."})
+themes(["1531.5.6.......4", "1...3...5.......", "5..4.3..2..52..."])
 
 drummer("DRUM:DRUM KIT", "80", 4, 0)
 bass("ANALOG:SQR BASS", "BASS", 0, 1, 0)

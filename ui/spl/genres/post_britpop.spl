@@ -16,7 +16,7 @@ chorus("I IV VI V")
 bridge(cycle("TWELVE"))
 
 drums({K: "x.....x.x.......", S: backbeat(), H: sixteenths()})
-themes(themes_blues())
+themes(["...116.4.6.468..", "..1...1...4...3.", "5-5-4.3..5.3...."])
 
 drummer("DRUM:DRUM KIT", "STD", 4, 0)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)

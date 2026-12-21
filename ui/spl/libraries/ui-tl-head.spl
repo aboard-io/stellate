@@ -1,0 +1,323 @@
+# Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
+use "ui-prim"
+use "transform-lanes"
+
+def render_raw_topbar(song_d, st, ctx)
+  let playing = ctx.playing == true
+  let cur_drawer = st.raw_drawer ?? ""
+  let cur_key = song_d.key != none ? song_d.key : 0
+  let key_nm = (type(ctx.key_names) == "list" and cur_key < len(ctx.key_names)) ? ctx.key_names[cur_key] : "C"
+  let scale_nm = song_d.scale != none ? song_d.scale : "MAJOR"
+
+  let transport = p_el("div", "raw-cluster", [
+    p_btn("rewind", "", false, "", "Return to start", {do: "locate_bar", bar: 0}),
+    p_btn(playing ? "stop" : "play", playing ? "STOP" : "PLAY", playing, playing ? "green" : "blue", "Play or stop (Space)", {do: "toggle_play"}),
+    p_btn("undo", "", false, "", "Undo (Cmd/Ctrl+Z)", {do: "undo"}),
+    p_btn("redo", "", false, "", "Redo (Cmd/Ctrl+Shift+Z)", {do: "redo"})
+  ])
+  if st.loop != none
+    let l_lbl = (st.loop.label != none and st.loop.label != "") ? str(st.loop.label) : "LOOP"
+    push(transport.ch, p_btn("loop", l_lbl, true, "amber", "Clear loop (Esc)", {do: "clear_loop"}))
+  end
+
+  let tempo = p_slider("BPM", 20, 300, 1, round(song_d.bpm ?? 120), str(round(song_d.bpm ?? 120)), {do: "set_tempo"}, {col: "#FFB800", def: 120, cls: "raw-bpm-isl", mod: {track: -8, pad: 0, dst: "SONG BPM"}})
+  let meter_lbl = str(ctx.meter_label ?? "4/4")
+  let meter_btn = p_menu("", meter_lbl, "meter_menu", {}, st.meter_open == true, "", "Song time signature (" + meter_lbl + ") — presets & custom")
+  let mvol = round(song_d.master ?? 85)
+  let master_out = p_el("div", "raw-cluster raw-top-out", [
+    p_slider("OUT", 0, 100, 1, mvol, str(mvol) + "%", {do: "set_master_vol", quiet: true}, {col: "#00A859", def: 85, cls: "raw-top-out-isl master-vol-isl", mod: {track: -2, pad: 0, dst: "MASTER OUTPUT"}}),
+    p_el("div", "raw-top-vu", [
+      p_wave("raw-vu-horiz xs", [p_el_a("div", "master-vu-fill", {"data-vu-master": "L", style: "background:#00A859"}, [])], {title: "Master L"}),
+      p_wave("raw-vu-horiz xs", [p_el_a("div", "master-vu-fill", {"data-vu-master": "R", style: "background:#00A859"}, [])], {title: "Master R"})
+    ])
+  ])
+
+  let mob_more = p_menu("", "MORE", "mobile_more", {}, cur_drawer != "" or st.cpu_open == true, "cyan", "Staff, Score, SYS IDE, Keys & CPU")
+  mob_more.c = mob_more.c + " mob-only"
+
+  let tun_lbl = (song_d.tuning != none and song_d.tuning.name != none and upper(str(song_d.tuning.name)) != "EQUAL") ? (" · " + upper(str(song_d.tuning.name))) : ""
+  let menus = p_el("div", "raw-cluster", [
+    p_menu("", key_nm + " " + scale_nm + tun_lbl, "key_scale", {}, false, "", "Key, scale, modulation & tuning / Scala"),
+    p_menu("compose", "SONG", "song_menu", {}, false, "amber", "Compose, Scenes & Optical Floppy"),
+    p_menu("plus", "TRACK", "add_track", {}, false, "", "Add track"),
+    mob_more
+  ])
+
+  let right = p_el("div", "raw-cluster desk-only", [
+    p_btn("score", "STAFF", st.arr_notation == true, "cyan", "Toggle engraved notation on ARR tracks", {do: "toggle_arr_notation"}),
+    p_btn("score", "SCORE", cur_drawer == "score", "blue", "Full Score & ABC editor", {do: "raw_open_drawer", drawer: cur_drawer == "score" ? "" : "score"}),
+    p_btn("browser", "SYS", cur_drawer == "browser", "amber", "Unified SPL IDE: Modules (Studios, Songs, Genres, Learn, Racks, Samples, Manual) & System Browser", {do: "raw_open_drawer", drawer: cur_drawer == "browser" ? "" : "browser"}),
+    p_btn("keys", "", st.raw_kbd_open == true, "", "Toggle playable keyboard", {do: "raw_toggle_kbd"}),
+    p_btn("style", "", st.style_open == true, "", "Adjust core component styles & theme", {do: "toggle_style_pop"}),
+    p_btn("cpu", "", st.cpu_open == true, "", "CPU & Silicon monitor", {do: "toggle_cpu"})
+  ])
+
+  return p_el("header", "raw-top", [
+    p_el("div", "raw-brand", [p_icon("brand", 16), p_txt("span", "", "S88")]),
+    transport, tempo, meter_btn, master_out, menus,
+    p_el("div", "raw-spacer", []),
+    right
+  ])
+end
+
+# ---- 2. INLINE TRACK MODE BODIES (ARR | OPS | LNE | SND | MIX)
+
+def _render_ops_sublanes(song_d, tr, ti, st, col, bar_w, display_bars, ctx)
+  let cur_flw = tr.follow ?? "DEGREE"
+  let sel_sec = clamp(st.selected_sec ?? 0, 0, max(0, len(song_d.sections) - 1))
+  let ops_d = (type(ctx.track_ops_data) == "list" and ti < len(ctx.track_ops_data)) ? ctx.track_ops_data[ti] : none
+  let all_lanes = lane_defs()
+  let layers = (ops_d != none and type(ops_d.active_layers) == "list") ? ops_d.active_layers : []
+  let by_sec = (ops_d != none and type(ops_d.by_sec) == "list") ? ops_d.by_sec : []
+  let active_sec_d = (sel_sec < len(by_sec)) ? by_sec[sel_sec] : none
+  let fit_on = (active_sec_d != none and active_sec_d.fit_on == true)
+
+  let rows_out = []
+  for ly in layers as li
+    let ldef = _raw_find_lane_def(all_lanes, ly.op)
+    let cur_div = 1
+    let cur_cyc = 0
+    if active_sec_d != none and active_sec_d.has_pat == true
+      if type(active_sec_d.grids) == "map" and has(active_sec_d.grids, ly.key)
+        cur_div = active_sec_d.grids[ly.key] ?? 1
+      end
+      if type(active_sec_d.cycle) == "map" and has(active_sec_d.cycle, ly.key)
+        cur_cyc = active_sec_d.cycle[ly.key] ?? 0
+      end
+    end
+    let grid_lbl = cur_div == 1 ? "1B" : (cur_div == 2 ? "½B" : "¼B")
+    let next_div = cur_div == 1 ? 2 : (cur_div == 2 ? 4 : 1)
+    let cyc_lbl = cur_cyc > 0 ? (str(cur_cyc) + "B") : "ALL"
+
+    let head = p_el("div", "lane-head", [
+      p_el_s("div", "lane-head-card raw-sublane-head", {"border-left": "5px solid " + col}, [
+        p_el("div", "raw-cluster", [
+          p_menu("ops", upper(str(ldef.name ?? ly.op)), "iops_lane_pick", {track: ti, idx: li}, false, "amber", "Change transform lane type"),
+          p_btn("close", "", false, "red", "Remove transform lane", {do: "iops_remove_lane", track: ti, idx: li})
+        ]),
+        p_el("div", "raw-cluster", [
+          p_btn("", grid_lbl, cur_div > 1, "cyan", "Cycle grid resolution (1B / ½B / ¼B)", {do: "iops_set_grid", track: ti, op: ly.op, key: ly.key, div: next_div}),
+          p_btn("", cyc_lbl, cur_cyc > 0, "violet", "Cycle repeat length (ALL / 1B / 2B / 4B)", {do: "iops_cycle", sec: sel_sec, track: ti, op: ly.op, key: ly.key})
+        ])
+      ])
+    ])
+
+    let segs = []
+    for sec in song_d.sections as k
+      let bars = (sec.bars ?? 4) * (sec.repeat ?? 1)
+      let seg_w = bars * bar_w
+      let sd = (k < len(by_sec)) ? by_sec[k] : none
+      if sd != none and sd.has_pat == true
+        let vals = (type(sd.lanes) == "map" and has(sd.lanes, ly.key)) ? sd.lanes[ly.key] : []
+        let sdiv = (type(sd.grids) == "map" and has(sd.grids, ly.key)) ? sd.grids[ly.key] : 1
+        let scyc = (type(sd.cycle) == "map" and has(sd.cycle, ly.key)) ? sd.cycle[ly.key] : 0
+        let rnd = render_lane_svg_rich(ldef, sd.n_bars ?? bars, scyc, sd.locked ?? [], vals, sdiv, sd.note_ts ?? [])
+        push(segs, {
+          t: "div",
+          c: "op-lane-seg",
+          s: {width: str(seg_w) + "px", flex: "0 0 " + str(seg_w) + "px"},
+          a: {
+            "data-track": str(ti),
+            "data-sec": str(k),
+            "data-lane-key": ly.key,
+            "data-lane-op": ly.op,
+            title: "Drag to paint " + str(ldef.name) + " · Dbl-click to reset · Drop LFO here"
+          },
+          drag: {kind: "inline_ops_lane", sec: k, track: ti, op: ly.op, key: ly.key},
+          ch: [rnd.svg, _raw_lbl_overlay(rnd.labels)]
+        })
+      else
+        push(segs, p_el_s("div", "op-lane-seg empty", {width: str(seg_w) + "px", flex: "0 0 " + str(seg_w) + "px"}, []))
+      end
+    end
+    push(rows_out, p_el_a("div", "lane-row raw-sublane-row row-op-lane", {"data-track": str(ti)}, [head, p_el("div", "lane-body op-lane-row", segs)]))
+  end
+
+  let quick_ops = tr.mode == 3 ? [["slice", "SLICE"], ["dense", "DENSITY"], ["vel", "VELOCITY"], ["swing", "SWING"]] : [["trans", "STEP"], ["oct", "OCTAVE"], ["dense", "DENSITY"], ["stretch", "TIME SPEED"]]
+  let add_btns = []
+  for qo in quick_ops
+    push(add_btns, p_btn("plus", qo[1], false, "", "Add " + qo[1] + " lane", {do: "iops_add_lane_sel", track: ti, op: qo[0]}))
+  end
+  for fl in ["DEGREE", "CHORD", "ROOT", "SCALE", "OFF"]
+    push(add_btns, p_btn("", fl, cur_flw == fl, "blue", "Chord follow: " + fl, {do: "raw_track_op", track: ti, follow: fl}))
+  end
+  let add_head = p_el("div", "lane-head", [
+    p_el_s("div", "lane-head-card raw-sublane-head add", {"border-left": "5px solid " + col}, [
+      p_el("div", "raw-cluster", [
+        p_menu("plus", "LANE", "iops_add_pick", {track: ti}, false, "blue", "Add a transform lane"),
+        p_btn("", fit_on ? "FIT" : "fit", fit_on, "cyan", "Snap strong beats to chord", {do: "iops_toggle_fit", sec: sel_sec, track: ti}),
+        p_btn("", "RND", false, "amber", "Apply random transform recipe", {do: "iops_surprise", sec: sel_sec, track: ti}),
+        p_btn("trash", "", false, "red", "Reset all transform lanes", {do: "iops_clear", sec: sel_sec, track: ti})
+      ])
+    ])
+  ])
+  push(rows_out, p_el_a("div", "lane-row raw-sublane-add-row", {"data-track": str(ti)}, [
+    add_head,
+    p_el("div", "lane-body raw-sublane-add-body", [p_el("div", "raw-cluster", add_btns)])
+  ]))
+  return rows_out
+end
+
+
+def _render_auto_sublanes(song_d, tr, ti, display_bars, bar_w, col)
+  let total_w = display_bars * bar_w
+  let track_lanes = []
+  if type(song_d.automation) == "list"
+    for ln in song_d.automation
+      if ln != none and ln.target != none and (ln.target.module ?? "") == "" and (ln.target.track ?? -1) == ti
+        push(track_lanes, ln)
+      end
+    end
+  end
+  let rows_out = []
+  for ln in track_lanes
+    let h = 54
+    let pts = type(ln.points) == "list" ? ln.points : []
+    let p_str = ""
+    let dots = []
+    for pt in pts as pi
+      let px = clamp((pt.bar ?? 0) / max(1, display_bars), 0, 1) * total_w
+      let py = (1 - clamp(pt.val ?? 0.5, 0, 1)) * (h - 10) + 5
+      p_str = p_str == "" ? (p_f1(px) + "," + p_f1(py)) : (p_str + " " + p_f1(px) + "," + p_f1(py))
+      push(dots, p_svg_el("circle", {cx: p_f1(px), cy: p_f1(py), r: "5.5", fill: col, stroke: "#111111", "stroke-width": "2", "data-auto-pt": str(pi), "data-auto-lane": str(ln.id)}, []))
+    end
+    let svg_ch = [
+      p_svg_el("line", {x1: "0", y1: p_f1(h * 0.5), x2: str(total_w), y2: p_f1(h * 0.5), stroke: "#D4D1C7", "stroke-width": "1"}, [])
+    ]
+    for b in range(display_bars + 1)
+      let bx = b * bar_w
+      push(svg_ch, p_svg_el("line", {x1: str(bx), y1: "0", x2: str(bx), y2: str(h), stroke: "#E4E1D7", "stroke-width": "1"}, []))
+    end
+    let acc_b = 0
+    for sec in song_d.sections
+      acc_b = acc_b + (sec.bars ?? 4) * (sec.repeat ?? 1)
+      if acc_b > 0 and acc_b < display_bars
+        let sx = acc_b * bar_w
+        push(svg_ch, p_svg_el("line", {x1: str(sx), y1: "0", x2: str(sx), y2: str(h), stroke: "#111111", "stroke-width": "1.5", "stroke-opacity": "0.35"}, []))
+      end
+    end
+    if p_str != ""
+      push(svg_ch, p_svg_el("polyline", {points: p_str, fill: "none", stroke: col, "stroke-width": "2.6"}, []))
+    end
+    for d in dots
+      push(svg_ch, d)
+    end
+    let head = p_el("div", "lane-head", [
+      p_el_s("div", "lane-head-card raw-sublane-head", {"border-left": "5px solid " + col}, [
+        p_el("div", "raw-cluster", [
+          p_btn("", ln.on == true ? "ON" : "OFF", ln.on == true, "green", "Toggle lane", {do: "toggle_auto_lane", lane_id: ln.id}),
+          p_txt("span", "raw-sublane-lbl", upper(str(ln.target.label ?? ln.target.param ?? "LANE"))),
+          p_btn("close", "", false, "red", "Remove lane", {do: "remove_auto_lane", lane_id: ln.id})
+        ]),
+        p_el("div", "raw-cluster", [
+          p_btn("", "RISE", false, "", "Rise ramp", {do: "preset_auto_lane", lane_id: ln.id, kind: "RISE"}),
+          p_btn("", "FALL", false, "", "Fall ramp", {do: "preset_auto_lane", lane_id: ln.id, kind: "FALL"}),
+          p_btn("", "WAVE", false, "", "Wave curve", {do: "preset_auto_lane", lane_id: ln.id, kind: "WAVE"})
+        ])
+      ])
+    ])
+    let body = p_el_s("div", "lane-body raw-auto-body", {width: str(total_w) + "px"}, [
+      {t: "svg", svg: true, c: "raw-auto-svg", a: {viewBox: "0 0 " + str(total_w) + " " + str(h), preserveAspectRatio: "none", "data-auto-svg": str(ln.id), "data-auto-bars": str(display_bars)}, ch: svg_ch}
+    ])
+    push(rows_out, p_el_a("div", "lane-row raw-sublane-row row-auto-lane", {"data-track": str(ti), "data-auto-track": str(ti)}, [head, body]))
+  end
+  let add_head = p_el("div", "lane-head", [
+    p_el_s("div", "lane-head-card raw-sublane-head add", {"border-left": "5px solid " + col}, [
+      p_menu("plus", "LANE", "auto_param_pick", {track: ti}, false, "blue", "Add automation lane for any parameter")
+    ])
+  ])
+  let add_body = p_el("div", "lane-body raw-sublane-add-body", [
+    p_el("div", "raw-cluster", [
+      p_btn("plus", "CUTOFF", false, "blue", "Add cutoff automation lane", {do: "add_auto_lane", track: ti, param: "cutoff"}),
+      p_btn("plus", "LEVEL", false, "", "Add level lane", {do: "add_auto_lane", track: ti, param: "level"}),
+      p_btn("plus", "PAN", false, "", "Add pan lane", {do: "add_auto_lane", track: ti, param: "pan"}),
+      p_menu("plus", "PARAM", "auto_param_pick", {track: ti}, false, "cyan", "Add automation lane for any parameter")
+    ])
+  ])
+  push(rows_out, p_el_a("div", "lane-row raw-sublane-add-row", {"data-track": str(ti)}, [add_head, add_body]))
+  return rows_out
+end
+
+
+def _render_genre_qual_svg(gq, display_bars, bar_w, sections)
+  let bars = max(1, display_bars ?? 8)
+  let w = bars * bar_w
+  let h = 84
+  let hpad = 8
+  let inner_h = h - hpad * 2
+  let curves = (gq != none and type(gq.curves) == "map") ? gq.curves : {}
+  let quals = (gq != none and type(gq.qualities) == "list") ? gq.qualities : []
+  let active_id = (gq != none and gq.active != none) ? str(gq.active) : "energy"
+  let svg_ch = []
+
+  # Subtle horizontal 25 / 50 / 75% reference lines
+  for frac in [0.25, 0.5, 0.75]
+    let gy = hpad + (1 - frac) * inner_h
+    push(svg_ch, p_svg_el("line", {x1: "0", y1: str(gy), x2: str(w), y2: str(gy), class: "raw-gq-grid"}, []))
+  end
+
+  # Bar gridlines
+  for b in range(bars + 1)
+    let bx = b * bar_w
+    push(svg_ch, p_svg_el("line", {x1: str(bx), y1: "0", x2: str(bx), y2: str(h), class: "raw-gq-barline"}, []))
+  end
+
+  # Thicker section boundary rules
+  let acc_b = 0
+  for sec in sections
+    let sb = (sec.bars ?? 4) * (sec.repeat ?? 1)
+    acc_b = acc_b + sb
+    let sx = acc_b * bar_w
+    push(svg_ch, p_svg_el("line", {x1: str(sx), y1: "0", x2: str(sx), y2: str(h), class: "raw-gq-secline"}, []))
+  end
+
+  # Draw inactive curves underneath first
+  for q in quals
+    if q.id != active_id
+      let pts = (has(curves, q.id) and type(curves[q.id]) == "list") ? curves[q.id] : []
+      let coord_parts = []
+      for p in pts
+        let px = (p.bar / bars) * w
+        let py = hpad + (1 - p.val) * inner_h
+        push(coord_parts, str(round(px * 10) / 10) + "," + str(round(py * 10) / 10))
+      end
+      if len(coord_parts) > 0
+        push(svg_ch, p_svg_el("polyline", {points: join(coord_parts, " "), fill: "none", stroke: str(q.col), "stroke-width": "2", opacity: "0.5", "data-gq-line": str(q.id), class: "raw-gq-line"}, []))
+      end
+    end
+  end
+
+  # Draw active curve on top with translucent fill & draggable vertex handles
+  for q in quals
+    if q.id == active_id
+      let pts = (has(curves, q.id) and type(curves[q.id]) == "list") ? curves[q.id] : []
+      let coord_parts = []
+      let handles = []
+      for p in pts as pi
+        let px = (p.bar / bars) * w
+        let py = hpad + (1 - p.val) * inner_h
+        push(coord_parts, str(round(px * 10) / 10) + "," + str(round(py * 10) / 10))
+        push(handles, p_svg_el("circle", {cx: str(round(px * 10) / 10), cy: str(round(py * 10) / 10), r: "5.5", fill: str(q.col), stroke: "#111111", "stroke-width": "2", "data-gq-pt": str(pi), "data-gq-q": str(q.id), class: "raw-gq-pt"}, []))
+      end
+      if len(coord_parts) > 0
+        let joined = join(coord_parts, " ")
+        push(svg_ch, p_svg_el("polygon", {points: "0," + str(h - hpad) + " " + joined + " " + str(w) + "," + str(h - hpad), fill: str(q.col), "fill-opacity": "0.14", "data-gq-area": str(q.id), class: "raw-gq-area"}, []))
+        push(svg_ch, p_svg_el("polyline", {points: joined, fill: "none", stroke: str(q.col), "stroke-width": "3.5", "data-gq-line": str(q.id), class: "raw-gq-line active"}, []))
+      end
+      for hd in handles
+        push(svg_ch, hd)
+      end
+    end
+  end
+
+  return {
+    t: "svg",
+    svg: true,
+    c: "raw-gq-svg",
+    a: {id: "genre-qual-svg", viewBox: "0 0 " + str(w) + " " + str(h), preserveAspectRatio: "none", "data-gq-bars": str(bars)},
+    s: {width: str(w) + "px", height: str(h) + "px"},
+    ch: svg_ch
+  }
+end
+
+# ---- 3. ONE UNIFIED HORIZONTAL-TRACK SCREEN

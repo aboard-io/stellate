@@ -16,7 +16,7 @@ chorus(cycle("CLIMB"))
 bridge(cycle("BRIDGE"))
 
 drums({K: eighths(), S: backbeat(), H: eighths()})
-themes(themes_punk())
+themes(["1116.45.4..51...", "1...3.....3-....", "3......32......."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 7, 0)

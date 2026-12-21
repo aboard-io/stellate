@@ -2,7 +2,7 @@
 
 ## December 21 · One map, one list
 
-The Studio is modules in `ui/studio/`, the machine has its page back at `ui/machine.html`, and every loader reads `ui/os/packages.json`. The [map](ARCHITECTURE.md#the-two-surfaces) says where things are. No sound was changed.
+The Studio has its high-contrast design, in SPL drawn by `ui/spl-ui.js`; the machine has its page back at `ui/machine.html`, and every loader reads `ui/os/packages.json`. The [map](ARCHITECTURE.md#the-two-surfaces) says where things are. No sound was changed.
 
 Engine tests that fail and need a decision by ear, a fix and a rebuilt `s88engine.wasm`:
 

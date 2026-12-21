@@ -16,7 +16,7 @@ chorus(cycle("SYNTH"))
 bridge(cycle("RELMIN"))
 
 drums({K: four(), S: "...x..x....x..x.", H: eighths()})
-themes(themes_reggaeton())
+themes(["...3...56.3.3-1.", "..5...3...6...5.", ".........5-.4-.."])
 
 drummer("DRUM:DEEP KIT", "80", 5, 0)
 bass("ANALOG:SUB BASS", "BOOM", 0, -9, 0)
@@ -29,4 +29,4 @@ colour(3, "OFF", 0, 0, 20, 20, 35, "VIB", 1, "FREE", 8)
 rules(0, 0, 5, ["LOCK", "SQUARE"])
 
 began(2004, "San Juan", "stellate")
-placed(0.4456, 0.7461, "map", ["PUNJABI POP", "SOUNDSYSTEM"])
+placed(0.4456, 0.7461, "map", ["PUNJABI POP", "SOUNDSYSTEM", "SALSA", "MERENGUE", "BACHATA", "DANCEHALL"])

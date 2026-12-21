@@ -1,7 +1,7 @@
 # STELLATE 88: working notes
 
 The spec is docs/STELLATE88.md, the plan docs/ROADMAP.md. docs/ARCHITECTURE.md has the map: the Studio
-(`ui/index.html`, `ui/studio/`) and the machine (`ui/machine.html`, `ui/os/`) are two surfaces over one engine.
+(`ui/index.html`, `ui/spl-ui.js`) and the machine (`ui/machine.html`, `ui/os/`) are two surfaces over one engine.
 
 ## Testing: test less, move faster
 
@@ -33,3 +33,14 @@ tried last), which git ignores.
 `zsh tools/check.sh quick|full` is for the engine and the builds (C++, wasm, fuzzers). The CPU-time tests (s88sound,
 s88smarteq, s88smartmix, s88budget) want a quiet machine, so leave them out. A failure of theirs on a shared
 or busy machine is the machine, not the change.
+
+## Live DAW tests (Vite + Vitest + Playwright)
+
+Tests under `tests/daw/` boot the live `ui/` app via Vite (with automatic offline COOP/COEP route fallback when loopback is sandboxed) and assert real-browser geometry, interactions, surfaces, and audio:
+
+    npm run dev                # start Vite dev server for ui/ (with COOP/COEP headers)
+    npm run test:daw           # run all 4 live DAW layers
+    npm run test:daw:layout    # Layer 1: alignment, borders, EQ/COF/piano bounds, idle LFOs
+    npm run test:daw:interact  # Layer 2: Note Editor + REPL + drag handles + FX + SYS browser
+    npm run test:daw:surfaces  # Layer 3: MODULES, SCORE, CPU, Scala, BUSES, multi-viewport sweep
+    npm run test:daw:audio     # Layer 4: command graph, genre score, 24 songs, WASM audio checks

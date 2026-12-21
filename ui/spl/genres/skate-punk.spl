@@ -16,7 +16,7 @@ chorus(named("ANTHEM", "I VI IV V"))
 bridge(cycle("TURN"))
 
 drums(drums_speed_metal())
-themes(themes_punk())
+themes(["1648.411111.188.", "..7...7...1...7.", "33.311-1.1.2.33."])
 
 drummer("DRUM:DEEP KIT", "DEEP", 0, 1)
 bass("TRIO:FAT BASS", "BASS", 0, 10, 0)

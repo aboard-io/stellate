@@ -16,7 +16,7 @@ chorus(named("PHRYG", "I II VII I"))
 bridge(cycle("RESOLVE"))
 
 drums({K: spread(3, 16, 0), S: "....x.......x..x", H: "x..x..x.x....x.."})
-themes(themes_trip_hop())
+themes(["156...........4-", "3.....3.......5.", "4332.54....4...."])
 
 drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
 bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
