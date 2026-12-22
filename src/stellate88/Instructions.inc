@@ -112,3 +112,5 @@
     { "BQGATE", K_B, K_B, K_Q, 11, false, true, 0, 31, 4 }, // low four bits: gate buffer, bit 4: channel
     { "BSTEP", K_B, K_B, K_KW, 10, false, true, 9, 8191, 4 }, // d = a sequencer's stage + its place in it (0..1); a its stages a sample; K b.. place, stage, last pulse, last reset, the stage its pace is for, that pace, the stages that play (bits), timing, a value a stage; imm: pulse + 16 reset + 256 (stages - 1) + 4096 once
     { "BPICK", K_B, K_B, K_K, 3, false, true, 1, 63, 4 },     // d = K b + the stage of a (BSTEP's); imm: stages - 1 + 16 glide to the next. Or a gate: 32 + s while a is in stage s, 48 the first half of each
+    { "BRECV", K_B, K_NONE, K_NONE, 2, false, true, 0, 7, 4 },      // d = the rack's input imm, from the patch it is a slot of
+    { "BSEND", K_NONE, K_B, K_NONE, 2, false, true, 0, 7, 4 },      // a to the rack's output imm

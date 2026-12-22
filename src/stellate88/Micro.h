@@ -103,6 +103,9 @@ public:
         if (yz) { lvK[12] = yz[0] * 100; lvK[13] = yz[1] * 100; }
         lvBpm = tempo; lvPos = pos; lvInc = inc; running = run; lvSide = sd; lvOn = true;
     }
+    void liveSide(const float* s) { lvSide = s; }
+    // (a rack in a slot: UnitRack.cpp) what its RECVs read and what its SENDs left, a number each: for a sample a call
+    float auxIn[8] = {}, auxOut[8] = {};
     // (49.4, the USER insert) its KEY's signal for this block (mono, nullptr: none), read by BSIDE; the track's newest note
     // (KNOTE 2, -1 none) and whether the song plays (BCLOCK)
     void setSide(const float* s) { side = s; }

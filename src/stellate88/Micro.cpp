@@ -264,7 +264,7 @@ bool verify(Prog& p, int capacity) {
             if (in.op == NATIVE) return fail(at + "A NATIVE BLOCK IN A SAMPLE REGION");
             if (in.op == BUP || in.op == BDOWN) return fail(at + "AN UP OR DOWN IN A SAMPLE REGION");
             if (in.op == BSLIDE) return fail(at + "A CONTROL RAMP IN A SAMPLE REGION");
-            if (in.op == BSIDE || in.op == BCLOCK) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
+            if (in.op == BSIDE || in.op == BCLOCK || in.op == BRECV || in.op == BSEND) return fail(at + "THE KEY OR THE CLOCK IN A SAMPLE REGION");
             if (o.d == K_V || o.a == K_V || o.b == K_V) return fail(at + "A VECTOR IN A SAMPLE REGION");
             if (isFrameOp(in.op)) return fail(at + "A SPECTRUM IN A SAMPLE REGION");
         }
@@ -303,7 +303,7 @@ bool verify(Prog& p, int capacity) {
         if (inside && (in.op == DTAP || in.op == DCUBIC || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
         // (the KEY and the clock run at the song's rate, a sample of theirs a sample; a vector's lanes are priced once)
         if (inside && in.op == BSLIDE) return fail(at + "A CONTROL RAMP BETWEEN UP AND DOWN");
-        if (inside && (in.op == BSIDE || in.op == BCLOCK)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
+        if (inside && (in.op == BSIDE || in.op == BCLOCK || in.op == BRECV || in.op == BSEND)) return fail(at + "THE KEY OR THE CLOCK BETWEEN UP AND DOWN");
         if (inside && (o.d == K_V || o.a == K_V)) return fail(at + "A VECTOR BETWEEN UP AND DOWN");
         if (o.d == K_V && in.f) return fail(at + "A FLAG");
         if (isFrameOp(in.op)) { // (49.6: priced by its spectrum's size, or its impulse's length; at the song's rate)
@@ -474,6 +474,18 @@ bool sameReach(const Ins& x, const Ins& y) {
 }
 }
 
+uint64_t shapeOf(const Prog& p) {
+    uint64_t h = 1469598103934665603ull;
+    for (const Ins& in : p.code) {
+        const uint8_t q[5] = { in.op, in.d, in.a, in.b, in.f }; h = fnv(h, q, sizeof q);
+        int rd[16], wr[16], nr = 0, nw = 0; blockAccess(in, rd, nr, wr, nw);
+        const int span = spanOf(in); h = fnv(h, &span, sizeof span); h = fnv(h, rd, sizeof(int) * size_t(nr));
+        if (in.op == BRECV || in.op == BSEND) h = fnv(h, &in.imm, sizeof in.imm);
+    }
+    for (const Prog::Table& t : p.tables) h = fnv(h, t.data->data(), t.data->size() * sizeof(float));
+    return h;
+}
+
 bool Machine::retune(const Prog& p) {
     if (!live || !pr.ok || p.hash == pr.hash) return live && pr.ok;
     if (p.hash == refused) return false;
@@ -485,7 +497,7 @@ bool Machine::retune(const Prog& p) {
         // (an immediate that names registers, as a block's second operand: the same, or it is another patch)
         if (x.imm != y.imm && !sameReach(x, y)) return false;
     }
-    for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data) return false;
+    for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data && *pr.tables[i].data != *p.tables[i].data) return false;
     std::copy(p.code.begin(), p.code.end(), pr.code.begin());
     for (int r = 0; r < NK; ++r) if (pr.init[r] != p.init[r]) pr.init[r] = K[r] = p.init[r];
     pr.hash = p.hash; pr.cost = p.cost;
@@ -1667,6 +1679,8 @@ void Machine::exec(Dec* it, Dec* const end, int mm, double bpm, double pos16, do
             else for (int i = 0; i < m; ++i) d[i] = 0;
             break;
         }
+        case BRECV: for (int i = 0; i < m; ++i) d[i] = double(auxIn[int(im)]); break;
+        case BSEND: auxOut[int(im)] = float(a[m - 1]); break;
         case BCLOCK: { // (the transport, read every chunk: never hoisted)
             double* k = xi.k;
             const double nb = std::max(k[0], 1.0 / 16);

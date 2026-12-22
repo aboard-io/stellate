@@ -99,6 +99,11 @@ struct Ctl {
     // the instrument's one LFO (FM6, FM4), and the sample clock at this block's (or the note's) first sample; null: the
     // voice keeps an LFO of its own (a drum pad, a layer, a model run alone)
     Lfo* lfo = nullptr;
+    // the song's time at this block's first sample; the instrument's twelve knobs (0..100, or null); another track's sound,
+    // n samples of it, or null
+    unit::Clock clock;
+    const float* rack = nullptr;
+    const float* side = nullptr;
     uint64_t now = 0;
     bow::BowHand* hand = nullptr;      // the track's bow (BowPlayer.h), for the bowed strings; null: a string played alone
 };

@@ -38,7 +38,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/Grain
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Unit.cpp src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/UnitsBody.cpp src/stellate88/UnitsWood.cpp src/stellate88/UnitsPlay.cpp src/stellate88/UnitsSignal.cpp src/stellate88/UnitsKind.cpp src/stellate88/UnitsPart.cpp src/stellate88/UnitNest.cpp src/stellate88/UnitDoorstop.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Unit.cpp src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/UnitsBody.cpp src/stellate88/UnitsWood.cpp src/stellate88/UnitsPlay.cpp src/stellate88/UnitsSignal.cpp src/stellate88/UnitsKind.cpp src/stellate88/UnitsPart.cpp src/stellate88/UnitNest.cpp src/stellate88/UnitDoorstop.cpp src/stellate88/UnitRack.cpp src/stellate88/NetKind.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)

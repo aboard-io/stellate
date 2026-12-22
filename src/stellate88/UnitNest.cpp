@@ -16,7 +16,7 @@ struct Nest : Unit {
     void reset() override { run.reset(); pending = false; now = 0; }
     void start(const NoteOn& n) override { on = n; pending = true; }
     void control(const Block& b) override {
-        ctx.num = &N; ctx.expr = b.expr; ctx.hz = b.hz * s88m::exp2(b.in[Tune] / 12.0); ctx.key = on.key; ctx.vel = b.vel; ctx.held = b.held; ctx.n = b.n; ctx.now = now;
+        ctx.num = &N; ctx.expr = b.expr; ctx.hz = b.hz * s88m::exp2(b.in[Tune] / 12.0); ctx.key = on.key; ctx.vel = b.vel; ctx.held = b.held; ctx.n = b.n; ctx.now = now; ctx.clock = b.clock;
         for (int i = 0; i < 3; ++i) ctx.knob[i] = b.in[X + i];
         if (pending) { pending = false; NoteOn n = on; n.hz = ctx.hz; run.start(n, ctx); }
         run.control(ctx); now += uint64_t(b.n);

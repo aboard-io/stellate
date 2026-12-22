@@ -21,7 +21,7 @@
 namespace s88 {
 namespace unit {
 
-constexpr int maxIn = 24, maxOut = 6, maxPort = 4;
+constexpr int maxIn = 28, maxOut = 10, maxPort = 4;
 
 enum class Rate : uint8_t { Control, Audio };
 enum class Curve : uint8_t { Lin, Log };        // Log: even steps are even ratios (lo must be above 0)
@@ -54,12 +54,19 @@ struct Decl {
     // config: the slot's own data (a model's name, a rack, a nested patch). null and a sentence when it cannot be made
     std::unique_ptr<Unit> (*make)(const Decl&, const Json& config, double sr, std::string* why);
     const Json* preset = nullptr; // what config must hold for this declaration (a kind's model), if anything
+    // (a unit whose config has numbers that may turn while it sounds) the part of the config that makes it another unit, as
+    // text, and the config read, once, off the audio thread: every control block has it in Block::data
+    std::string (*shape)(const Json& config) = nullptr;
+    std::shared_ptr<const void> (*read)(const Json& config) = nullptr;
     int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
     int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
     int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }
 };
 
 struct Line { double f0 = 0, Y = 0; };
+
+// the song's time, for a unit that keeps it: sixteenths from its start, and how far a sample goes
+struct Clock { double bpm = 120, pos16 = 0, inc16 = 0; bool running = false; };
 
 struct NoteOn {
     double hz = 440;
@@ -75,6 +82,8 @@ struct Block {
     float vel = 1;
     bool held = true;
     int n = 16;                // the samples until the next one
+    Clock clock;
+    const void* data = nullptr; // (Decl::read) its config as it is now
 };
 
 struct Unit {
@@ -106,7 +115,7 @@ struct Unit {
     X(osc) X(noise) X(envelope) X(lfo) X(filter) X(drive) X(gain) X(delay) \
     X(string) X(body) X(tube) X(open_strings) X(wood) \
     X(hammer) X(bow) X(reed) X(lips) X(fold) X(jet) \
-    X(crowd) X(cello) X(nest) X(doorstop)
+    X(crowd) X(cello) X(nest) X(doorstop) X(rack)
 #define S88_UNIT_DECL(name) const Decl& name();
 S88_UNITS(S88_UNIT_DECL)
 #undef S88_UNIT_DECL

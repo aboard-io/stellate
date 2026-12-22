@@ -43,7 +43,7 @@ struct Use {
     std::shared_ptr<Pool> pool; std::shared_ptr<const Numbers> num;
     std::shared_ptr<const std::vector<std::shared_ptr<Pool>>> peers; // every pool a voice may still be sounding on
     std::shared_ptr<const std::string> text;
-    float level = 1; float knob[3] = {};
+    float level = 1; float knob[15] = {};
     bool knows(const Pool* p) const { if (peers) for (const auto& q : *peers) if (q.get() == p) return true; return false; }
 };
 struct Registry {
