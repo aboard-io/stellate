@@ -224,6 +224,16 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (mono.empty()) return -1;
         return importSample(mono.data(), mono.size(), D(1, 44100), a[2].str("SAMPLE"));
     }
+    if (cmd == "importWav") { // base64 of a WAV or AIFF, a name: read here, so it keeps its own rate (a browser's decoder does not); -1: not one
+        const std::vector<uint8_t> b = base64Decode(a[0].str(""));
+        std::vector<float> x;
+        int ch = 0;
+        double hz = 0;
+        if (!decodeAudioFile(b.data(), b.size(), x, ch, hz) || ch < 1 || hz <= 0) return -1;
+        std::vector<float> mono(x.size() / size_t(ch));
+        for (size_t i = 0; i < mono.size(); ++i) { for (int c = 0; c < ch; ++c) mono[i] += x[i * size_t(ch) + size_t(c)]; mono[i] /= float(ch); }
+        return importSample(mono.data(), mono.size(), hz, a[1].str("SAMPLE"));
+    }
     // ---- the AUDIO track and the hard-disk recorder (section 44)
     if (cmd == "audioImport") { // base64 of a WAV or AIFF, a name -> the take's id; -1 (not one: the platform decodes it, audioImportPcm)
         const std::vector<uint8_t> b = base64Decode(a[0].str(""));

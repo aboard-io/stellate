@@ -288,9 +288,11 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       return Object.assign(r || {}, { plugin: false, wrapper: 'Web', sampleRate: ctx ? ctx.sampleRate : 48000 });
     },
     async importSample(/** @type {string} */ b64, /** @type {string | undefined} */ name) { // any audio file the browser can decode, mono, to the engine
+      const at = await post({ type: 'call', cmd: 'importWav', args: [b64, name || 'SAMPLE'] }); // (a WAV or AIFF, read by the engine, keeps its own rate)
+      if (typeof at === 'number' && at >= 0) return at;
       const buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(fromBase64(b64).buffer).catch(() => null); // (after boot: there is one)
       if (!buf) return -1;
-      const n = Math.min(buf.length, Math.floor(buf.sampleRate * 12) + 16), mono = new Float32Array(n);
+      const n = Math.min(buf.length, Math.floor(buf.sampleRate * 600)), mono = new Float32Array(n);
       for (let c = 0; c < buf.numberOfChannels; ++c) { const d = buf.getChannelData(c); for (let i = 0; i < n; ++i) mono[i] += d[i] / buf.numberOfChannels; }
       return post({ type: 'call', cmd: 'importPcm', args: [toBase64(mono), buf.sampleRate, name || 'SAMPLE'] });
     },

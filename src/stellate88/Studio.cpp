@@ -547,7 +547,7 @@ void Studio::idle() {
         if (len > 0) {
             std::string label = "MIX";
             if (track >= 0) label = doc["tracks"][size_t(track)]["name"].str("TRACK");
-            const size_t room = size_t(double(sampleRoom()) * eng->sampleRate() / 32000); // (stored at 32 kHz)
+            const size_t room = size_t(double(sampleRoom(Bank::storedRate(eng->sampleRate()))) * eng->sampleRate() / Bank::storedRate(eng->sampleRate())); // (in the engine's frames)
             if (room > 0) {
                 bnk.addSample(rsBuf->data(), std::min(len, room), eng->sampleRate(), Bank::labelFor(label, bnk.numUser() + 1));
                 samplesChanged();
@@ -653,7 +653,7 @@ void Studio::finishResample() { eng->command({ Command::FinishResample }); }
 int Studio::grabTape(double secsBack, double secsLen) {
     std::vector<float> data;
     eng->readTape(secsBack, secsLen, data);
-    const size_t room = size_t(double(sampleRoom()) * eng->sampleRate() / 32000);
+    const size_t room = size_t(double(sampleRoom(Bank::storedRate(eng->sampleRate()))) * eng->sampleRate() / Bank::storedRate(eng->sampleRate()));
     if (data.empty() || room == 0) return -1; // (RAM is full, and the disk)
     const int i = bnk.addSample(data.data(), std::min(data.size(), room), eng->sampleRate(), Bank::labelFor("TAPE", bnk.numUser() + 1));
     samplesChanged();
@@ -721,14 +721,14 @@ bool Studio::slicesToKit(int t, int si) { // a chopped sample becomes a drum tra
 }
 
 int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name) {
-    // engine.js: mono, 32 kHz, 12-bit, at most 12 seconds (60 with the card: sampleRoom), named after the file
+    // mono, at its own rate (Bank::addSample), as long as there is room for (sampleRoom), named after the file
     std::string nm;
     for (char c : name) nm += char(std::toupper((unsigned char)c));
     const size_t dot = nm.find_last_of('.');
     if (dot != std::string::npos && dot > 0) nm = nm.substr(0, dot);
     nm = nm.substr(0, 14);
     if (nm.empty()) nm = "SAMPLE";
-    const size_t room = sampleRoom();
+    const size_t room = sampleRoom(Bank::storedRate(rate));
     if (room == 0 || n == 0) return -1; // (RAM is full, and the disk)
     const int i = bnk.addSample(mono, n, rate, nm, room);
     samplesChanged();
@@ -751,12 +751,12 @@ MemoryTally Studio::memory() const {
 }
 
 // ---------------------------------------------------------------- the AUDIO track (section 44)
-size_t Studio::sampleRoom() const {
+size_t Studio::sampleRoom(double rate) const {
     const MemoryRules rule = memoryRules(doc);
     const MemoryTally m = memory();
     const size_t ram = size_t(m.room(MEM_RAM) / 2);
-    if (!rule.disk) return std::min(ram, size_t(32000 * rule.sampleSecs));
-    return std::max(std::min(ram, size_t(longSampleFrames)), std::min(size_t(m.room(MEM_DISK) / 2), size_t(32000 * rule.sampleSecs)));
+    if (!rule.disk) return std::min(ram, size_t(rate * rule.sampleSecs));
+    return std::max(std::min(ram, size_t(longSampleFrames)), std::min(size_t(m.room(MEM_DISK) / 2), size_t(rate * rule.sampleSecs)));
 }
 
 long Studio::audioRoom() const { return memory().room(memStoreOf(MK_AUDIO, memoryRules(doc).disk)); }
