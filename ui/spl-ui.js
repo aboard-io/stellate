@@ -17405,12 +17405,12 @@ function bindNeZoomGestures() {
   }, { passive: false });
   let rTimer = null;
   window.addEventListener('resize', () => {
+    const ph = document.getElementById('playhead'); if (ph) ph._headW = 0; // (the track heads are narrower on a narrow screen)
     if (!ui.editor || !ui.editor.auto_fit) return;
     clearTimeout(rTimer);
     rTimer = setTimeout(() => {
       if (!ui.editor || !ui.editor.auto_fit) return;
       const tr = song() && song().tracks && song().tracks[ui.editor.track];
-    const ph = document.getElementById('playhead'); if (ph) ph._headW = 0; // (the track heads are narrower on a narrow screen)
       if (!tr) return;
       const pat = (ui.editor.pat >= 0 && tr.patterns) ? tr.patterns[ui.editor.pat] : null;
       const plen = pat ? Math.max(1, pat.len || 16) : Math.max(1, ui.editor.draft_len || getSongMeter(song()).barSteps);

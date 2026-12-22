@@ -23,11 +23,11 @@
 <link rel="stylesheet" href="rack-studio.css?v=1">
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="kit/overview.css">
+<link rel="stylesheet" href="kit/timeline.css">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
 <script>
-<link rel="stylesheet" href="kit/timeline.css">
 {
   // The phone studios (?studio=acid) had this address before the Studio did: links to them still work.
   if (/[?&](studio=|refresh=acid)/.test(location.search)) location.replace('machine.html' + location.search);
@@ -75,15 +75,15 @@
     'kit/icons.js',
     'kit/kit.js',
     'kit/overview.js',
+    'kit/timeline-keys.js',
+    'kit/note-keys.js',
+    'kit/editors.js',
     'studio-components.js?v=2',
     'studio-control.js',
     'drag-lock.js?v=2',
     'infoslider.js?v=8',
     'model-tuning.js',
     'model-kit.js?v=4',
-    'kit/timeline-keys.js',
-    'kit/note-keys.js',
-    'kit/editors.js',
     'material.js?v=2',
     'material-fit.js?v=2',
     'repl-engine.js?v=16',
