@@ -36,7 +36,7 @@ CATALOG = {
     'clarinet': _i('Clarinet', 'winds', 'MODEL CLARINET', 'kit:clarinet', ('wind', 'clarinet'), phil=P('clarinet')),
     'bassclarinet': _i('Bass clarinet', 'winds', 'MODEL BASS CLARINET', 'kit:bassClarinet', ('wind', 'bassclarinet'), phil=P('bass clarinet')),
     'oboe': _i('Oboe', 'winds', 'MODEL OBOE', 'kit:oboe', ('wind', 'oboe'), phil=P('oboe')),
-    'englishhorn': _i('English horn', 'winds', 'MODEL ENGLISH HORN', 'kit:englishHorn', ('wind', 'englishhorn'), phil=P('cor anglais')),
+    'englishhorn': _i('English horn', 'winds', 'MODEL ENGLISH HORN', 'kit:englishHorn', ('wind', 'englishhorn'), phil=P('cor anglais', 'english-horn')),
     'bassoon': _i('Bassoon', 'winds', 'MODEL BASSOON', 'kit:bassoon', ('wind', 'bassoon'), phil=P('bassoon')),
     'contrabassoon': _i('Contrabassoon', 'winds', 'MODEL CONTRABASSOON', 'kit:contra', ('wind', 'contrabassoon'), phil=P('contrabassoon')),
     'trumpet': _i('Trumpet', 'brass', 'MODEL TRUMPET', 'MODEL TRUMPET', ('wind', 'trumpet'), phil=P('trumpet')),
@@ -69,6 +69,7 @@ for n, label, now, before, rec in (
         ('bass', 'Electric bass, fingers', 'ELECTRIC BASS', 1, 'bass'), ('picked', 'Electric bass, pick', 'PICKED BASS', 1, 'picked'), ('uprightbass', 'Double bass, plucked', 'UPRIGHT BASS', 1, 'upright'),
         ('harp', 'Harp', 'HARP', 'HARP', 'harp'), ('ukulele', 'Ukulele', 'UKULELE', 'UKULELE', 'ukulele'), ('banjo', 'Banjo', 'BANJO', 'BANJO', 'banjo'), ('sitar', 'Sitar', 'SITAR', 'SITAR', 'sitar')):
     CATALOG[n] = _i(label, 'plucked strings', 'MODEL ' + now, 'MODEL ' + now if before == 1 else before, ('pluck', rec), held=False)
+CATALOG['mandolin'] = _i('Mandolin', 'plucked strings', 'MODEL MANDOLIN', 'MODEL MANDOLIN', ('phil', 'mandolin'), held=False, phil=P('mandolin'))
 for n, label, now, old in (
         ('conga', 'Conga', 'kit:conga', 1), ('bongo', 'Bongo', 'kit:bongo', 1), ('dayan', 'Tabla, right hand', 'kit:dayan', 1), ('bayan', 'Tabla, left hand', 'kit:bayan', 1), ('djembe', 'Djembe', 'kit:djembe', 1),
         ('frame', 'Frame drum', 'kit:frame', 1), ('shaker', 'Shaker', 'kit:shaker', 1), ('tambourine', 'Tambourine', 'kit:tambourine', 1), ('darbuka', 'Darbuka', 'pad:MODELED WORLD/DARBUKA', 0), ('cajon', 'Cajon', 'pad:MODELED HANDS/CAJON', 0),
@@ -78,7 +79,10 @@ for n, label, now, old in (
         ('ride', 'Ride cymbal', 'kit:ad_jride', 1), ('crash', 'Crash cymbal', 'kit:ad_crash', 1)):
     CATALOG[n] = _i(label, 'drums and percussion', now, now if old else None, ('drum', n), held=False)
 # (modelled, and no recording to hold them against)
-UNHEARD = ['Flugelhorn', 'Pan pipes', 'Shakuhachi', 'Melodica', 'Tonewheel organ', 'Clavinet', 'Music box', 'Mandolin', 'Oud', 'Koto', 'Dulcimer', 'Brush snare', 'Church bell', 'Singing voices']
+UNHEARD = ['Flugelhorn', 'Pan pipes', 'Shakuhachi', 'Melodica', 'Tonewheel organ', 'Clavinet', 'Music box', 'Oud', 'Koto', 'Dulcimer', 'Brush snare', 'Church bell', 'Singing voices']
+
+
+for n in ('accordion', 'harmonica', 'harmonium'): CATALOG[n]['op'] = dict(posZ=127)   # (recorded with one bank of reeds: the model's second is left off, as in its fit)
 
 
 # ---- the recordings
@@ -169,7 +173,7 @@ def index(name):
 def phil_notes(name):
     c = CATALOG[name]
     if not c['phil']: return []
-    order = {'1': 0, '15': 1, 'long': 2}
+    order = {'1': 0, '15': 1, 'long': 2} if c['held'] else {'very-long': 0}
     R = [dict(r, vel=VEL[r['dyn']], set='philharmonia', take=(order[r['len']], r['mark'])) for r in phil_index(*c['phil']) if r['dyn'] and r['len'] in order]
     return [r for r in R if 24 <= r['key'] <= 100]
 
@@ -252,7 +256,7 @@ def transcribe(x, near):
     return [tuple(n) for n in N if n[2] - n[0] > .05]
 
 
-PHRASE = {'legato': 'slurred', 'arco-legato': 'slurred', 'tongued-slur': 'tongued lightly', 'nonlegato': 'tongued', 'arco-detache': 'separate bows', 'tenuto': 'tongued, held', 'normal': 'swelling and dying away'}
+PHRASE = {'legato': 'slurred', 'arco-legato': 'slurred', 'tongued-slur': 'tongued lightly', 'nonlegato': 'tongued', 'arco-detache': 'separate bows', 'arco-tenuto': 'separate bows, held', 'tenuto': 'tongued, held', 'normal': 'swelling and dying away'}
 
 
 def phrases(name, most=6, secs=5.):
@@ -262,20 +266,20 @@ def phrases(name, most=6, secs=5.):
     R = [r for r in phil_index(c['phil'][0], c['phil'][1], None) if r['len'] == 'phrase' and r['tech'] in PHRASE and (r['tech'] != 'normal' or 'cresc' in r['mark'])]
     by = {}
     for r in R: by.setdefault(r['tech'], []).append(r)
-    pick = [q for i in range(8) for t in PHRASE for q in [sorted(by.get(t, []), key=lambda r: zlib.crc32(r['name'].encode()))] if i < len(q) for q in [q[i]]]
+    pick = [q for i in range(20) for t in PHRASE for q in [sorted(by.get(t, []), key=lambda r: zlib.crc32(r['name'].encode()))] if i < len(q) for q in [q[i]]]
     for r in pick:
         if len(out) >= most: break
         x = high(phil_load(r), r['key'])
         if r['tech'] == 'normal':   # (one long note: what it is told by its own level)
             a = start_of(x, True); y = np.concatenate([np.zeros(max(0, LEAD - a)), x[max(0, a - LEAD):]]); e = wk.envelope(y, SR, .05, .05); n = int(np.flatnonzero(e > e.max() - 28)[-1]) + 1
-            if n * .05 < 2: continue
+            if not 2 < n * .05 < 11: continue
             out.append(dict(x=y[:int((n * .05 + .4) * SR)], notes=[(LEAD / SR, r['key'], n * .05, False)], course=(e[:n] - e[:n].max()).tolist(), tech='swell', words=PHRASE['normal'], name=Path(r['name']).name)); continue
         N = []
         for n in transcribe(x, r['key']):  # (a slurred line's leaps may dip; it was still one breath or bow)
             j = n[3] or ('legato' in r['tech'] and bool(N) and n[0] - N[-1][2] < .06 and n[1] != N[-1][1])
             if n[3] and N and N[-1][1] == n[1]: N[-1] = (*N[-1][:2], n[2], N[-1][3])
             else: N.append((*n[:3], j))
-        if len(N) < 5 or abs(N[0][1] - r['key']) > 1: continue
+        if len(N) < (3 if len(x) < 2 * SR else 5) or abs(N[0][1] - r['key']) > 1: continue
         a = N[0][0] - LEAD / SR; k = next((i for i, n in enumerate(N) if n[2] - a > secs), len(N)); k = max(3, k); k -= k > 5 and N[k - 1][2] - N[k - 1][0] < .2; b = N[k - 1][2]
         y = x[max(0, int(a * SR)):int((b + .12) * SR)].copy(); y = np.concatenate([np.zeros(max(0, -int(a * SR))), y]); f = int(.08 * SR); y[-f:] *= np.linspace(1, 0, f)
         jumps = [abs(p[1] - q[1]) for p, q in zip(N[:k], N[1:k])]; short = min(n[2] - n[0] for n in N[:k])
@@ -300,6 +304,7 @@ def note_job(name, r, which='now', secs=None):
     """How the engine is asked for a recorded note: its key, its dynamic, as long as it was held."""
     c = CATALOG[name]; n = len(r['x']) / SR; held = r['off'] if r.get('off') else n + 1
     j = dict(preset=c[which], notes=[[LEAD / SR, r['key'], r['vel'], held]], secs=n + .1)
+    if which == 'now' and c.get('op'): j['op'] = dict(c['op'])
     if 'place' in r and c['now'].startswith(('kit:', 'pad:')) and 'ad_' not in c['now'] and name != 'timpani': j['op'] = dict(posY=127 * r['place'], damp=50, snap=0)
     return j
 
@@ -310,7 +315,7 @@ def phrase_job(name, p, which='now', vel=80):
     for i, (a, k, b, _) in enumerate(N):
         joined = i + 1 < len(N) and N[i + 1][3] and N[i + 1][1] != k
         notes.append([a, k, vel, N[i + 1][0] + .012 if joined else (min(b, N[i + 1][0] - .02) if i + 1 < len(N) else b)])
-    j = dict(preset=c[which], notes=notes, mono=1, secs=len(p['x']) / SR + .05)
+    j = dict(preset=c[which], op=dict(c.get('op') or {}) if which == 'now' else {}, notes=notes, mono=1, secs=len(p['x']) / SR + .05)
     if p['tech'] == 'swell':
         blown = c['family'] in ('winds', 'brass')   # (blown: the breath is moved. bowed: the level, there being no one lane that is the whole bow)
         j['mods'] = [dict(src=7, dst='TABLE X' if blown else 'OP A LEVEL', amt=-60 if blown else -40)]
@@ -318,10 +323,16 @@ def phrase_job(name, p, which='now', vel=80):
     return j
 
 
+def blow(x):
+    """Where a struck sound starts: its first millisecond within 30 dB of its loudest in the first .3 s."""
+    n = SR // 1000; e = np.convolve(np.asarray(x[:int(.35 * SR)], float) ** 2, np.ones(n) / n)[:len(x)]
+    return max(0, int(np.argmax(e > e.max() * 1e-3)) - n // 2)
+
+
 def settle(x, held=True):
-    """A rendered sound's start brought to LEAD, as a recording's is: a model may speak a little late or early."""
+    """A sound's start brought to LEAD, a model's by the same rule as a recording's: it may speak a little late or early."""
     if not np.any(np.abs(x) > 1e-5): return x
-    a = start_of(x, held); return np.concatenate([np.zeros(max(0, LEAD - a)), x[max(0, a - LEAD):]])
+    a = start_of(x, True) if held else blow(x); return np.concatenate([np.zeros(max(0, LEAD - a)), x[max(0, a - LEAD):]])
 
 
 def loudness(x):
