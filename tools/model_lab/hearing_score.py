@@ -121,6 +121,9 @@ class Sound:
         fl = QUIET.copy()                  # (and a recording's own hiss: a band flat and far down at the end of the cut)
         if s.n > 400 and live:
             a, b = mean_db(L[:, -300:-250], 1), mean_db(L[:, -50:], 1); fl = np.where((np.abs(a - b) < 2) & (b < L.max(1) - 25), np.maximum(fl, b + 1), fl)
+        if s.n > 100 and live and off:     # (once the note has ended all that is left is the room, however near the note it stands)
+            a, b = mean_db(L[:, -50:-25], 1), mean_db(L[:, -25:], 1); i = int(off * SR / FR); over = lambda v: 10 * np.log10(np.sum(10 ** (v / 10)))
+            if over(b) < over(mean_db(L[:, i // 2:i], 1)) - 20: fl = np.where(np.abs(a - b) < 3, np.maximum(fl, b + 1), fl)
         s.floor = fl; s.L = hidden(np.maximum(L, QUIET[:, None])); s.end = min(s.n * FR / SR, off if off else 1e9)
         s.f0 = None
         if held and s.end > .45:
@@ -323,8 +326,9 @@ def loaded(name, rows, secs=2.5):
     return out
 
 
-def takes(name, R, most=8):
-    """Pairs of real sounds as near to each other as there are: the same note twice, else the next key's. (kind, [(row, row)])"""
+def takes(name, R, most=8, want=None):
+    """Pairs of real sounds as near to each other as there are: the same note twice, else the next key's, else the next
+    strength's; or the kind wanted. (kind, [(row, row)])"""
     same = {}
     for r in R: same.setdefault((r['key'], r['dyn'] if H.CATALOG[name]['held'] or 'stroke' not in r else r['dyn'], str(r.get('stroke')), str(r.get('string'))), []).append(r)
     P = [(v[0], v[1]) for v in same.values() if len(v) > 1]
@@ -333,11 +337,11 @@ def takes(name, R, most=8):
         for r in H.phil_notes(name): same.setdefault((r['key'], r['dyn']), []).append(r)
         P = [(v[0], v[1]) for v in same.values() if len(v) > 1]
     kind = 'same note twice'
-    if len(P) < 3:
+    if len(P) < 3 or want == 'next key':
         kind = 'next key'; P = []; by = {}
         for r in sorted(R, key=lambda r: r['key']): by.setdefault((r['dyn'], str(r.get('string')), str(r.get('stroke'))), []).append(r)
         for v in by.values(): P += [(a, b) for a, b in zip(v, v[1:]) if 0 < b['key'] - a['key'] <= 3]
-    if len(P) < 2:
+    if (len(P) < 2 and want is None) or want == 'next strength':
         kind = 'next strength'; P = []; by = {}
         for r in sorted(R, key=lambda r: r['vel']): by.setdefault((r['key'], str(r.get('stroke'))), []).append(r)
         for v in by.values(): P += list(zip(v, v[1:]))
@@ -359,11 +363,17 @@ def judge(name, notes=8, engine='.', which='now'):
     for q, x in zip(N, X):
         x = H.settle(x, c['held']); m = Sound(x, q['key'], c['held'], q['off'], q['s'].pitched); t = terms(q['s'], m); rows.append(dict(t, key=int(q['key']), dyn=q['dyn'], old=float(old(name, q['x'], x, q['key'])), lufs=(q['s'].lufs, m.lufs)))
     for r, v in zip(rows, level([r['lufs'] for r in rows])): r['level'] = float(v)
-    kind, P = takes(name, R); F = []
-    for a, b in P:
-        q = loaded(name, [a, b])
-        if len(q) == 2: F.append(dict(terms(q[0]['s'], q[1]['s']), old=float(old(name, q[0]['x'], q[1]['x'], a['key'])), lufs=(q[0]['s'].lufs, q[1]['s'].lufs)))
-    for r, v in zip(F, level([r['lufs'] for r in F])): r['level'] = float(v)
+    def real(P):
+        F = []
+        for a, b in P:
+            q = loaded(name, [a, b])
+            if len(q) == 2: F.append(dict(terms(q[0]['s'], q[1]['s']), old=float(old(name, q[0]['x'], q[1]['x'], a['key'])), lufs=(q[0]['s'].lufs, q[1]['s'].lufs)))
+        for r, v in zip(F, level([r['lufs'] for r in F])): r['level'] = float(v)
+        return F
+    kind, P = takes(name, R); F = real(P); wide = {}
+    if kind == 'same note twice':          # (what the looser kinds of pair come to here, so that where they are all there is they can be brought down)
+        for k in ('next key', 'next strength'):
+            if len(Q := real(takes(name, R, 4, k)[1])) > 1: wide[k] = middle(Q)
     joined = None
     if c['phil']:
         p = [q for q in H.phrases(name, 6) if q['tech'] != 'swell']
@@ -374,7 +384,26 @@ def judge(name, notes=8, engine='.', which='now'):
     M, G = middle(rows), middle(F)
     if joined: M['joins'], G['joins'] = joined['steps'], joined['floor']
     G = {k: v if np.isfinite(v) else np.nan for k, v in G.items()}
-    return dict(name=name, label=c['label'], family=c['family'], notes=len(rows), steps=M, floor=G, floor_by=kind, floor_pairs=len(F), old=float(np.nanmedian([r['old'] for r in rows])), old_floor=float(np.nanmedian([r['old'] for r in F])) if F else np.nan, joined=joined, rows=rows)
+    return dict(name=name, label=c['label'], family=c['family'], notes=len(rows), steps=M, floor=G, floor_by=kind if F else 'none', floor_pairs=len(F), wide=wide, old=float(np.nanmedian([r['old'] for r in rows])), old_floor=float(np.nanmedian([r['old'] for r in F])) if F else np.nan, joined=joined, rows=rows)
+
+
+def even(R):
+    """Every instrument's floor made the same kind of thing: two takes of one note. Where the pairs were of neighbouring keys
+    or strengths, each term is brought down by what such pairs exceed real takes by on the instruments that have both;
+    where there were none, the floor is the middle one of its family."""
+    R = [r for r in R if r and 'error' not in r]; own = [r for r in R if r['floor_by'] == 'same note twice']; f = lambda r, n: r.get(n) if r.get(n) is not None else np.nan
+    for k in ('next key', 'next strength'):
+        for n in TERMS:
+            q = [f(r['floor'], n) / f(r['wide'][k], n) for r in own if k in r['wide'] and f(r['wide'][k], n) > .05]; q = [v for v in q if np.isfinite(v)]; by = min(1., float(np.median(q))) if len(q) > 3 else 1.
+            for r in R:
+                if r['floor_by'] == k and n not in ('joins',) and 'eased' not in r: r['floor'][n] = f(r['floor'], n) * by
+        for r in R:
+            if r['floor_by'] == k: r['eased'] = True
+    for r in R:
+        if r['floor_by'] == 'none':
+            kin = [q for q in R if q['floor_by'] != 'none' and q['family'] == r['family']]
+            for n in TERMS: r['floor'][n] = float(np.nanmedian([f(q['floor'], n) for q in kin] or [np.nan]))
+    return R
 
 
 def place(r, w=None):
@@ -394,7 +423,7 @@ def table(R, w=None):
     P = sorted(((place(r, w), r) for r in R if r and 'error' not in r), key=lambda q: -q[0]['over'])
     print(f"{'':28s} {'score':>5s} {'floor':>5s} {'over':>5s}  {'old dB':>6s} {'floor':>5s}  hurts most (steps, its floor)")
     for p, r in P:
-        print(f"{r['label'][:28]:28s} {p['total']:5.1f} {p['floor']:5.1f} {p['over']:5.1f}  {r['old']:6.1f} {r['old_floor']:5.1f}  " + ', '.join(f"{n} {r['steps'][n]:.1f} ({r['floor'][n]:.1f})" for n in p['hurt'][:3]) + ('' if r['floor_by'] == 'same note twice' else f"  [floor: {r['floor_by']}]"))
+        print(f"{r['label'][:28]:28s} {p['total']:5.1f} {p['floor']:5.1f} {p['over']:5.1f}  {r['old']:6.1f} {r['old_floor']:5.1f}  " + ', '.join(f"{n} {r['steps'][n]:.1f} ({r['floor'][n]:.1f})" for n in p['hurt'][:3]) + {'same note twice': '', 'none': '  [floor: its family]'}.get(r['floor_by'], f"  [floor: {r['floor_by']}, eased]"))
     for r in R:
         if r and 'error' in r: print(r['name'], r['error'])
     return P
@@ -460,7 +489,7 @@ def main():
             R = []
             for r in pool.map(_judge, [(n, a.notes, a.engine, a.which) for n in names]):
                 R.append(r); print(f"\r{len(R)} of {len(names)}", end='', file=sys.stderr, flush=True)
-        print(file=sys.stderr); out = Path(a.out) if a.out else OUT / 'rank.json'; out.write_text(json.dumps([r for r in R if r], default=float)); table(R)
+        print(file=sys.stderr); out = Path(a.out) if a.out else OUT / 'rank.json'; out.write_text(json.dumps(even(R) + [r for r in R if r and 'error' in r], default=float)); table(R)
         return print('\nNothing here has been listened to. Modelled, with no recording to hold them against: ' + ', '.join(H.UNHEARD) + '.')
     for n in names if a.names else ('flute', 'alto', 'trumpet', 'cello', 'grand', 'nylon', 'marimba', 'conga'):
         D = damage(n); print('\n' + H.CATALOG[n]['label'] + '\n' + ' ' * 17 + ''.join(f'{t[:10]:>11s}' for t in TERMS) + '      total   old')

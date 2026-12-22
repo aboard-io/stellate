@@ -47,7 +47,7 @@ CATALOG = {
     'harmonica': _i('Harmonica', 'reeds and organs', 'MODEL HARMONICA', 'kit:harmonica', ('wind', 'harmonica')),
     'harmonium': _i('Harmonium', 'reeds and organs', 'MODEL HARMONIUM', 'kit:reedOrgan', ('wind', 'harmonium')),
     'pipeflute': _i('Pipe organ, flute stop', 'reeds and organs', 'kit:pipeFlute', None, ('wind', 'organ8')),
-    'pipeorgan': _i('Pipe organ, principals', 'reeds and organs', 'MODEL PIPE ORGAN', 'kit:org_pipe', ('wind', 'churchquiet')),
+    'pipeorgan': _i('Pipe organ, principals', 'reeds and organs', 'MODEL PIPE ORGAN', 'kit:org_pipe', ('wind', 'churchloud')),
     'violin': _i('Violin', 'bowed strings', 'kit:violin', 'kit:violin', ('phil', 'violin'), phil=P('violin', t='arco-normal')),
     'viola': _i('Viola', 'bowed strings', 'kit:viola', 'kit:viola', ('phil', 'viola'), phil=P('viola', t='arco-normal')),
     'cello': _i('Cello', 'bowed strings', 'kit:cello', 'kit:cello', ('phil', 'cello'), phil=P('cello', t='arco-normal')),
@@ -71,7 +71,7 @@ for n, label, now, before, rec in (
     CATALOG[n] = _i(label, 'plucked strings', 'MODEL ' + now, 'MODEL ' + now if before == 1 else before, ('pluck', rec), held=False)
 CATALOG['mandolin'] = _i('Mandolin', 'plucked strings', 'MODEL MANDOLIN', 'MODEL MANDOLIN', ('phil', 'mandolin'), held=False, phil=P('mandolin'))
 for n, label, now, old in (
-        ('conga', 'Conga', 'kit:conga', 1), ('bongo', 'Bongo', 'kit:bongo', 1), ('dayan', 'Tabla, right hand', 'kit:dayan', 1), ('bayan', 'Tabla, left hand', 'kit:bayan', 1), ('djembe', 'Djembe', 'kit:djembe', 1),
+        ('conga', 'Conga', 'kit:conga', 1), ('bongo', 'Bongo', 'kit:bongo', 1), ('dayan', 'Tabla, right hand', 'kit:dayan', 1), ('bayan', 'Tabla, left hand', 'kit:bayan', 1), 
         ('frame', 'Frame drum', 'kit:frame', 1), ('shaker', 'Shaker', 'kit:shaker', 1), ('tambourine', 'Tambourine', 'kit:tambourine', 1), ('darbuka', 'Darbuka', 'pad:MODELED WORLD/DARBUKA', 0), ('cajon', 'Cajon', 'pad:MODELED HANDS/CAJON', 0),
         ('claves', 'Claves', 'pad:MODELED HANDS/CLAVES', 0), ('woodblock', 'Wood block', 'pad:MODELED WORLD/WOODBLOCK', 0), ('cowbell', 'Cowbell', 'pad:MODELED HANDS/COWBELL', 0), ('triangle', 'Triangle', 'pad:MODELED WORLD/TRIANGLE', 0),
         ('timpani', 'Timpani', 'kit:timpani', 1), ('jazzkick', 'Jazz kick', 'kit:ad_jkick', 1), ('roomkick', 'Room kick', 'kit:ad_rkick', 1), ('jazzsnare', 'Jazz snare', 'kit:ad_jsnare', 1), ('roomsnare', 'Room snare', 'kit:ad_rsnare', 1),
@@ -79,10 +79,13 @@ for n, label, now, old in (
         ('ride', 'Ride cymbal', 'kit:ad_jride', 1), ('crash', 'Crash cymbal', 'kit:ad_crash', 1)):
     CATALOG[n] = _i(label, 'drums and percussion', now, now if old else None, ('drum', n), held=False)
 # (modelled, and no recording to hold them against)
-UNHEARD = ['Flugelhorn', 'Pan pipes', 'Shakuhachi', 'Melodica', 'Tonewheel organ', 'Clavinet', 'Music box', 'Oud', 'Koto', 'Dulcimer', 'Brush snare', 'Church bell', 'Singing voices']
+UNHEARD = ['Djembe (its fit borrowed a small darbuka)', 'Flugelhorn', 'Pan pipes', 'Shakuhachi', 'Melodica', 'Tonewheel organ', 'Clavinet', 'Music box', 'Oud', 'Koto', 'Dulcimer', 'Brush snare', 'Church bell', 'Singing voices']
 
 
 for n in ('accordion', 'harmonica', 'harmonium'): CATALOG[n]['op'] = dict(posZ=127)   # (recorded with one bank of reeds: the model's second is left off, as in its fit)
+
+
+CATALOG['timpani']['key'] = 46   # (the recorded drum stands a semitone over the key its file names)
 
 
 # ---- the recordings
@@ -163,7 +166,7 @@ def index(name):
     elif kind == 'drum':
         import drumfit, skins
         S = dict(skins.SKIN[src], name=src)
-        for r in drumfit.strokes(S): R.append(dict(key=S['key'], vel=int(np.clip(r['vel'] * 127, 1, 127)), dyn=str(round(r['vel'], 2)), set=src, take=0, stroke=r['stroke'], place=r['place'], x=r['x'], len=r['len']))
+        for r in drumfit.strokes(S): R.append(dict(key=c.get('key', S['key']), vel=int(np.clip(r['vel'] * 127, 1, 127)), dyn=str(round(r['vel'], 2)), set=src, take=0, stroke=r['stroke'], place=r['place'], x=r['x'], len=r['len']))
         seen = {}
         for r in R: q = seen.setdefault((r['stroke'], r['dyn']), []); r['take'] = len(q); q.append(r)
     elif kind == 'phil': R = phil_notes(name)

@@ -55,6 +55,7 @@ The other pages that run are in the Library, under Docs to play. They cover [cho
 | [The voice](VOICE.md) | With [pop singing](VOICE-POP.md) and [measurements](VOICE-MEASURED.md) |
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [The model kit](MODEL_KIT.md), [fitting](FIT.md) | Match a model to a recording |
+| [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
 | [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
 
