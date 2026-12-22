@@ -374,7 +374,13 @@ last two a dan tranh, a zither, fitted to recordings), and six numbers are set a
 fitted by `fit.py` to the sampler library that comes with GarageBand, where it is installed (`model_lab/heard.py`; read where it lies, never copied). On
 notes held out: the oud 7.6 to 5.6, the koto 8.7 to 5.0. The oud has its low bowl back (under 200 Hz 1 dB under the whole, recorded 2, before 6) and rings
 0.69 s to 20 dB down (recorded 0.65, before 0.52); 400 to 800 Hz is still 7 dB short. The koto's pluck stands 2.7 dB over its ring (recorded 4.3, before 6.8), and
-it now rings longer than the recordings, 0.96 s against 0.59. `derive.py oud koto` would put the worked-out ones back. MANDOLIN and DULCIMER are as below.
+it now rings longer than the recordings, 0.96 s against 0.59. `derive.py oud koto` would put the worked-out ones back. MANDOLIN is as below.
+
+**So has the DULCIMER**, the same day: 80 notes of a hammered dulcimer in that library, 14 pitches at three strengths, most twice, at their own levels and
+rung out. `struck=1` in `instruments.py` has the solver take the partials as a hammer leaves them (no 1 / k, as `Guitar.cpp` plays them), and `tilts=True` lets
+the losses lean from the low strings to the high in the search. On notes held out: 11.0 to 5.3. It rings 0.77 s to 20 dB down (recorded 1.21, before
+0.44). Still wrong: above key 78 the strings that answer below the note are missing (150 to 400 Hz, some 40 dB under after half a second), and the top strings
+stay bright too long (3.2 to 7 kHz, 8 to 12 dB over after 0.4 s).
 
 An electric guitar's other half is the AMP insert (docs/STELLATE88.md 71.2).
 

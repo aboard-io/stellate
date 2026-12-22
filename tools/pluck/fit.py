@@ -199,7 +199,7 @@ def pluck(I, M, P):
 
     def comb(p, full=False):
         beta = np.clip(p[0] / L * (L / .4) ** p[-1], .015, .5); lf = np.where(u < 1, p[1] + (p[2] - p[1]) * u, p[2] + (p[3] - p[2]) * (u - 1)); fc = np.exp(lf) * cw ** p[6]
-        s = np.sin(np.pi * n * beta); s = np.sqrt((s * s + p[5] ** 2) / (1 + p[5] ** 2)); c = 20 * np.log10(s / n) - 10 * p[4] * np.log10(1 + (f / fc) ** 2)
+        s = np.sin(np.pi * n * beta); s = np.sqrt((s * s + p[5] ** 2) / (1 + p[5] ** 2)); c = 20 * np.log10(s / (1 if I.get('struck') else n)) - 10 * p[4] * np.log10(1 + (f / fc) ** 2)
         q = lv * np.clip(np.abs(s) / .2, .1, 1)
         if elec:
             t = np.abs(np.sin(np.pi * n * np.clip(p[7] / L, 0, 1))); c = c + 20 * np.log10(np.maximum(t, .03)); q = q * np.clip(t / .2, .1, 1)
@@ -234,6 +234,7 @@ def pluck(I, M, P):
     P['pluckM'] = p[0]; P['steep'], P['blur'], P['wide'] = p[4:7]; P['fc'] = np.exp(p[1:4]); P['H'] = z[:NH]
     if elec: P['pickupM'] = p[7]
     P['follow'] = p[-1]
+    if I.get('struck'): P['struck'] = 1 # (a hammer, not a plectrum: no 1 / k, as Guitar.cpp has it)
     P['Hhave'] = have
     lev = z[NH:]
     print('  pluck %.3f m, corners %s Hz, steep %.2f, blur %.2f, wide %.2f%s; the partials fit to %.2f dB' % (p[0], ' '.join('%.0f' % v for v in P['fc']), *p[4:7], (', pickup %.3f m' % p[7] if elec else '') + ', follow %.2f' % p[-1], best.fun))
@@ -369,10 +370,12 @@ def search(I, N, P, budget, verbose=True):
     if len(fit) > 42: fit = [fit[i] for i in np.linspace(0, len(fit) - 1, 42).astype(int)]
     names = ['fc0', 'fc1', 'fc2'] + ['b%d' % i for i in range(NBURST)] + ['bms', 'bd0', 'bd2', 'q', 'tilt', 'loss', 'hloss', 'R', 'glide', 'low', 'Rhi', 'hG', 'under', 'steep', 'symp', 'where']
     first = len(names); names += ['H%d' % i for i in range(9)] + ['G%d' % i for i in range(5)]
+    tilts = 3 if I.get('tilts') else 0 # (losses that lean from the low strings to the high, where one scale for all will not do)
+    if tilts: names += ['laT', 'lbT', 'wT']
     if I.get('feed'): names[first:first] = ['f0', 'f1', 'f2', 'f3', 'f4']; first += 5
     b0 = P.get('burstDb') if P.get('burstDb') is not None else [-34, -34, -36, -40, -44, -48, -54]
     x0 = np.zeros(first); at = lambda f, v: np.interp(np.log2(np.asarray(f, float) / 50), np.linspace(0, 8, len(v)), v)
-    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3, .8, .15] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + [2.0] * 9 + [.3] * 5)
+    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3, .8, .15] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + [2.0] * 9 + [.3] * 5 + [.5] * tilts)
 
     def apply(x):
         Q = dict(P); z = dict(zip(names, x * sig))
@@ -387,6 +390,7 @@ def search(I, N, P, budget, verbose=True):
         Q['symp'] = float(np.clip(P.get('symp', I.get('symp', 1)) * np.exp(z['symp']), 0, 12)); Q['pluckM'] = float(P['pluckM'] * np.exp(z['where']))
         l = np.exp(z['loss']); h = np.exp(z['hloss'])
         Q['la'], Q['G'] = P['la'] * l, P['G'] * l * np.exp(at(GHZ, [z['G%d' % i] for i in range(5)])); Q['lb'], Q['lc'] = P['lb'] * h, P['lc'] * h
+        if tilts: a = np.linspace(-1, 1, len(P['la'])); Q['la'], Q['lb'], Q['w'] = Q['la'] * np.exp(a * z['laT']), Q['lb'] * np.exp(a * z['lbT']), np.array(P['w']) * np.exp(a * z['wT'])
         Q['under'] = float(np.clip(P.get('under', 0) + 2 + z['under'], 0, 24)) if P.get('nMode') else 0; Q['steep'] = float(np.clip(P.get('steep', 1) + z['steep'], .6, 3))
         Q['R'] = np.clip(P['R'] + z['R'] + z['Rhi'] * np.maximum(np.log2(GHZ / 800), 0), -36, 12); Q['hG'] = float(np.clip((P['hG'] + .03) * np.exp(z['hG']), 0, 1)); Q['glide'] = P.get('glide', 0) * np.exp(z['glide'])
         return Q
