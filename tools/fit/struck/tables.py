@@ -1,4 +1,4 @@
-"""fitted/*.json into src/stellate88/StruckTables.inc: the instruments in the order of Struck.h's enum, each at a common
+"""fitted/*.json into src/stellate88/StruckKeysTables.inc: the instruments in the order of StruckKeys.h's enum, each at a common
 loudness. python3 tables.py"""
 import json, os
 import numpy as np
@@ -50,8 +50,8 @@ def main():
         peak = top().max()
         print(f"{name:10} {n:10} LOUD {S.line['LOUD'][2]:+.1f} dB, peak {peak:+.1f}")
         out.append((name, n, S.flat()))
-    with open(os.path.join(model.ROOT, 'src/stellate88/StruckTables.inc'), 'w') as f:
-        f.write('// Written by tools/fit/struck/tables.py from tools/fit/struck/fitted: do not edit. An instrument is a Spec (Struck.h), in its order.\n')
+    with open(os.path.join(model.ROOT, 'src/stellate88/StruckKeysTables.inc'), 'w') as f:
+        f.write('// Written by tools/fit/struck/tables.py from tools/fit/struck/fitted: do not edit. An instrument is a Spec (StruckKeys.h), in its order.\n')
         f.write(f'constexpr int NSPEC = {len(out)};\nconst Spec SPECS[NSPEC] = {{\n')
         for name, n, v in out:
             f.write(f'    // {name}' + (f' ({n} until it is fitted)' if n != name else '') + '\n')

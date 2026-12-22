@@ -1117,7 +1117,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_PIANO: o.pos = 58; o.posY = 66; o.posZ = 60; o.damp = 54; o.snap = 54; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break; // (GUITAR: Guitar.cpp; each as the recordings were played, first position)
-    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; break; // (STRUCK: Struck.cpp; each knob's middle is the instrument as measured)
+    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; break; // (STRUCK: StruckKeys.cpp; each knob's middle is the instrument as measured)
     case OP_BUILT: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 50; o.breath = 50; break; // (BUILT: each knob at its middle, which is the control at its description's value)
     case OP_WIND: o.pos = 104; o.posY = 40; o.posZ = 40; o.damp = 50; o.breath = 8; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
     default: break;

@@ -1,15 +1,15 @@
-// STRUCK (Struck.h, docs/STRUCK.md): the voice. The blow is worked out against the modes themselves, a few steps a
+// STRUCK (StruckKeys.h, docs/STRUCK.md): the voice. The blow is worked out against the modes themselves, a few steps a
 // sample while they touch, so a harder blow is shorter, brighter and lighter in the bass by itself, and a light bar
 // throws the mallet back. After it each mode is a turn and a fall.
-#include "Struck.h"
+#include "StruckKeys.h"
 #include "Maths.h"
 #include "Model.h"
 #include <algorithm>
 #include <cmath>
 
 namespace s88 {
-namespace struck {
-#include "StruckTables.inc"
+namespace struckkeys {
+#include "StruckKeysTables.inc"
 
 namespace {
 using kind::Ctl;
@@ -383,40 +383,40 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
 
-} // namespace struck
+} // namespace struckkeys
 
 namespace kind {
-extern const Model STRUCK_TINE { "TINE", struck::begin<struck::TINES>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_REED { "REED", struck::begin<struck::REEDS>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_PIANET { "PIANET", struck::begin<struck::PIANET>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_CLAVINET { "CLAVINET", struck::begin<struck::CLAVINET>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_HARPSICHORD { "HARPSICHORD", struck::begin<struck::HARPSICHORD>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_STAGE_GRAND { "STAGE GRAND", struck::begin<struck::STAGE_GRAND>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_MARIMBA { "MARIMBA", struck::begin<struck::MARIMBA>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_VIBES { "VIBES", struck::begin<struck::VIBRAPHONE>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_XYLOPHONE { "XYLOPHONE", struck::begin<struck::XYLOPHONE>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_GLOCK { "GLOCK", struck::begin<struck::GLOCKENSPIEL>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_CELESTA { "CELESTA", struck::begin<struck::CELESTA>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_CROTALES { "CROTALES", struck::begin<struck::CROTALES>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_CHIMES { "CHIMES", struck::begin<struck::CHIMES>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_MUSIC_BOX { "MUSIC BOX", struck::begin<struck::MUSIC_BOX>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_KALIMBA { "KALIMBA", struck::begin<struck::KALIMBA>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_STEEL_PAN { "STEEL PAN", struck::begin<struck::STEEL_PAN>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_UPRIGHT { "UPRIGHT", struck::begin<struck::UPRIGHT>, struck::block, struck::tick, false, struck::done };
-extern const Model STRUCK_GRAND { "GRAND", struck::begin<struck::GRAND>, struck::block, struck::tick, false, struck::done };
+extern const Model STRUCK_TINE { "TINE", struckkeys::begin<struckkeys::TINES>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_REED { "REED", struckkeys::begin<struckkeys::REEDS>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_PIANET { "PIANET", struckkeys::begin<struckkeys::PIANET>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_CLAVINET { "CLAVINET", struckkeys::begin<struckkeys::CLAVINET>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_HARPSICHORD { "HARPSICHORD", struckkeys::begin<struckkeys::HARPSICHORD>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_STAGE_GRAND { "STAGE GRAND", struckkeys::begin<struckkeys::STAGE_GRAND>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_MARIMBA { "MARIMBA", struckkeys::begin<struckkeys::MARIMBA>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_VIBES { "VIBES", struckkeys::begin<struckkeys::VIBRAPHONE>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_XYLOPHONE { "XYLOPHONE", struckkeys::begin<struckkeys::XYLOPHONE>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_GLOCK { "GLOCK", struckkeys::begin<struckkeys::GLOCKENSPIEL>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_CELESTA { "CELESTA", struckkeys::begin<struckkeys::CELESTA>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_CROTALES { "CROTALES", struckkeys::begin<struckkeys::CROTALES>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_CHIMES { "CHIMES", struckkeys::begin<struckkeys::CHIMES>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_MUSIC_BOX { "MUSIC BOX", struckkeys::begin<struckkeys::MUSIC_BOX>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_KALIMBA { "KALIMBA", struckkeys::begin<struckkeys::KALIMBA>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_STEEL_PAN { "STEEL PAN", struckkeys::begin<struckkeys::STEEL_PAN>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_UPRIGHT { "UPRIGHT", struckkeys::begin<struckkeys::UPRIGHT>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
+extern const Model STRUCK_GRAND { "GRAND", struckkeys::begin<struckkeys::GRAND>, struckkeys::block, struckkeys::tick, false, struckkeys::done };
 } // namespace kind
 } // namespace s88
 
 #ifdef S88_STRUCK_FIT
 // tools/fit/struck: the voice alone, its table a caller's
 extern "C" {
-int struck_floats() { return s88::struck::SPEC_FLOATS; }
+int struck_floats() { return s88::struckkeys::SPEC_FLOATS; }
 const char* struck_lines() {
 #define X(n) #n " "
     return S88_STRUCK_LINES(X);
 #undef X
 }
-void struck_get(int model, float* out) { std::copy_n(reinterpret_cast<const float*>(&s88::struck::SPECS[model]), s88::struck::SPEC_FLOATS, out); }
+void struck_get(int model, float* out) { std::copy_n(reinterpret_cast<const float*>(&s88::struckkeys::SPECS[model]), s88::struckkeys::SPEC_FLOATS, out); }
 // one note: knobs pos posY posZ damp snap cons, 0..127 and 0..100 as the song has them
 void struck_note(const float* spec, double hz, double sr, float vel, double held, const float* knobs, unsigned seed, float* out, int n) {
     using namespace s88;
@@ -428,13 +428,13 @@ void struck_note(const float* spec, double hz, double sr, float vel, double held
     kind::Ctl c;
     c.op = &o; c.hz = hz; c.sr = sr; c.vel = vel; c.held = true; c.seed = seed;
     c.pos = knobs[0] / 127; c.posY = knobs[1] / 127; c.posZ = knobs[2] / 127;
-    struck::override_ = reinterpret_cast<const struck::Spec*>(spec);
-    struck::start(m, c, 0);
+    struckkeys::override_ = reinterpret_cast<const struckkeys::Spec*>(spec);
+    struckkeys::start(m, c, 0);
     for (int i = 0; i < n; i += 64) {
         c.n = std::min(64, n - i);
         c.held = i < held * sr;
-        struck::block(m, c);
-        for (int k = 0; k < c.n; ++k) out[i + k] = struck::tick(m, 0);
+        struckkeys::block(m, c);
+        for (int k = 0; k < c.n; ++k) out[i + k] = struckkeys::tick(m, 0);
     }
 }
 }

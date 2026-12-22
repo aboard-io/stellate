@@ -45,7 +45,7 @@ const kind::Model* physModelOf(int id) {
         &kind::BRASS_HORN, &kind::BRASS_TUBA,
         &kind::SAX_SOPRANO, &kind::SAX_ALTO, &kind::SAX_TENOR, &kind::SAX_BARITONE,
     };
-    switch (id) { // (the struck keyboards and bars: Struck.h)
+    switch (id) { // (the struck keyboards and bars: StruckKeys.h)
     case 43: return &kind::STRUCK_TINE;
     case 44: return &kind::STRUCK_REED;
     case 45: return &kind::STRUCK_CLAVINET;

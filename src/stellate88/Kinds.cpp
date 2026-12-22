@@ -205,7 +205,7 @@ const Field GUITAR_FIELDS[] = {
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
 };
 
-// ---- STRUCK (docs/STRUCK.md, Struck.h): struck and plucked keyboards, bars and bells by physical model, each measured
+// ---- STRUCK (docs/STRUCK.md, StruckKeys.h): struck and plucked keyboards, bars and bells by physical model, each measured
 // from recordings of a real one. The model is the instrument. Bits: 0 TINE, 1 REED, 2 PIANET, 3 CLAVINET, 4 HARPSICHORD, 5 STAGE GRAND, 6 MARIMBA, 7 VIBES, 8 XYLOPHONE, 9 GLOCK, 10 CELESTA, 11 CROTALES, 12 CHIMES, 13 MUSIC BOX, 14 KALIMBA, 15 STEEL PAN, 16 UPRIGHT, 17 GRAND
 const Model STRUCK_MODELS[] = { STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND };
 const Field STRUCK_FIELDS[] = {
@@ -242,7 +242,7 @@ const Def DEFS[] = {
     S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
     S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
-    S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (Struck.cpp)
+    S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (StruckKeys.cpp)
 };
 #undef S88_KIND
 

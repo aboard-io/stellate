@@ -8,7 +8,7 @@
 3. The rest (the blow, each mode's reach, the knock, the tube, the pickup) is moved by damped least squares until the
    model's notes, rendered by the engine's own code, match the recordings in third octaves over time (hear.py).
 4. The held-out keys judge it. fitted/<instrument>.json holds the values and the scores; tables.py writes them into
-   src/stellate88/StruckTables.inc."""
+   src/stellate88/StruckKeysTables.inc."""
 import argparse, json, os, sys, time, hashlib
 import multiprocessing as mp
 import numpy as np

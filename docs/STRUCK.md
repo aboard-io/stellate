@@ -1,6 +1,6 @@
 # STRUCK: struck and plucked keyboards, bars and bells by physical model, fitted to recordings
 
-2026-12-22. The operator kind STRUCK (`src/stellate88/Struck.cpp`, `Struck.h`, its tables `StruckTables.inc`) plays eighteen
+2026-12-22. The operator kind STRUCK (`src/stellate88/StruckKeys.cpp`, `StruckKeys.h`, its tables `StruckKeysTables.inc`) plays eighteen
 instruments with no samples. Its MODEL is the instrument: TINE, REED and PIANET (electric pianos), CLAVINET, HARPSICHORD,
 STAGE GRAND (an electric grand), MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN,
 UPRIGHT and GRAND. Each has a factory patch, MODEL ... (the grand's is STRUCK GRAND), and an operator preset. Neural9's tine, reed, clavinet, marimba and
@@ -10,7 +10,7 @@ vibraphone (programs 171 to 173, 181 and 182) are the same voice.
     python3 tools/fit/struck/fit.py vibes           one instrument, unattended: measured, fitted, judged (some minutes)
     python3 tools/fit/struck/where.py vibes         where the fit is still wrong: by register, dynamic, band and time
     python3 tools/fit/struck/baseline.py vibes "VIBES"    any preset judged the same way against the same recordings
-    python3 tools/fit/struck/tables.py              every fit into StruckTables.inc, at one loudness
+    python3 tools/fit/struck/tables.py              every fit into StruckKeysTables.inc, at one loudness
     python3 tools/fit/struck/listen.py vibes        build/listen/index.html: before, after and the recording
 
 The recordings are references only and stay outside the repository; what it keeps is `tools/fit/struck/fitted/*.json`.

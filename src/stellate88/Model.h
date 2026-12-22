@@ -45,7 +45,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_BRASS, // (BRASS: brass simulated, Brass.cpp; docs/WIND.md 9)
               OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_GUITAR, // (GUITAR: plucked strings by physical model, fitted to recordings, Guitar.h; docs/GUITAR.md)
-              OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, Struck.h; docs/STRUCK.md)
+              OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)

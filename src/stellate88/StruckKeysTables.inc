@@ -1,4 +1,4 @@
-// Written by tools/fit/struck/tables.py from tools/fit/struck/fitted: do not edit. An instrument is a Spec (Struck.h), in its order.
+// Written by tools/fit/struck/tables.py from tools/fit/struck/fitted: do not edit. An instrument is a Spec (StruckKeys.h), in its order.
 constexpr int NSPEC = 18;
 const Spec SPECS[NSPEC] = {
     // tine

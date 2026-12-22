@@ -5,7 +5,7 @@
 #pragma once
 #include "Kinds.h"
 
-namespace s88::struck {
+namespace s88::struckkeys {
 
 constexpr int NK = 6;      // a line's knots, evenly from the instrument's lowest key to its highest
 constexpr int NMODE = 24;  // a bar's modes described one by one
@@ -70,4 +70,4 @@ struct Spec {
 constexpr int SPEC_FLOATS = int(sizeof(Spec) / sizeof(float));
 const Spec& specOf(int model);
 
-} // namespace s88::struck
+} // namespace s88::struckkeys

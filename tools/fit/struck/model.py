@@ -1,4 +1,4 @@
-"""The STRUCK voice from Python: a Spec (src/stellate88/Struck.h) as named arrays, and a note of it."""
+"""The STRUCK voice from Python: a Spec (src/stellate88/StruckKeys.h) as named arrays, and a note of it."""
 import ctypes, os
 import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
