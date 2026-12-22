@@ -11,7 +11,7 @@ type BandMemberRole = 'drums' | 'bass' | 'keys' | 'lead';
 /** a track's role in the mix (B.roleOfMember; SMART MIX's) */
 type BandMixRole = 'drums' | 'bass' | 'keys' | 'pad' | 'lead' | 'voice';
 /** 4/4, 3/4, 12/8 */
-type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98' | '38';
+type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98' | '38' | '322' | '2223' | '3223' | '22322';
 interface BandPulse { id: BandMeter; name: string; steps: number; beat: number; starts: number[]; block: number; transport: number }
 /** Stellate's modes (B.MODES) */
 type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ' | 'HIJAZ' | 'PELOG' | 'SHUR' | 'HOMAYUN' | 'CHAHARGAH';
@@ -45,6 +45,10 @@ interface BandFeel { swing: number; div: number }
 interface BandGenre {
   motion?: { m: number; type: string; low: number; high: number }[];
   tradition?: string; score?: string; tuning?: Tuning; practice?: string;
+  /** how its tunes are made: the melody engine's parameters (melody.js); seed: the tune's own dice */
+  melody?: { style?: string; seed?: number; [parameter: string]: unknown };
+  /** the other generators' parameters: the bass line, how chords are struck, the drummer, a rapper's flow */
+  bassline?: { style?: string; seed?: number; [parameter: string]: unknown }; comping?: { style?: string; seed?: number; [parameter: string]: unknown }; beat?: { style?: string; seed?: number; [parameter: string]: unknown }; flow?: { style?: string; seed?: number; [parameter: string]: unknown };
   name: string; family: string; bpm: number; swing: number; key: number; meter: BandMeter; mode: string; subj: string;
   follow: string; chord: string; plan: string; secbars: number; hold: number; anchor: number; keys: string; walk: number;
   sent: string; kit: string;
@@ -68,7 +72,7 @@ interface BandGenre {
   as?: string;
   /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
    * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
-  extras?: (BandPlayer & { trim?: number })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  extras?: (BandPlayer & { trim?: number, plays?: string })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
   /** how it is played, 0 to 100 each (genre-dials.js) */
   dials?: Record<string, number>;
   /** its cycles where a bar has more than a degree, and the drummer's bars after the first (the lanes that differ) */
@@ -268,7 +272,7 @@ interface BandKept {
   harm: [number, number, number][];
   /** per bar: the pitch classes ('0.4.7', a second half after '|') */
   chords: string[];
-  genre: string; themes: string[]; members: number[]; seed: number; words: string[][]; lift: BandLift | null;
+  genre: string; themes: string[]; members: number[]; seed: number; takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }; words: string[][]; lift: BandLift | null;
 }
 /** song.band: what built it and what was done to it since (all of it optional: MORE LIKE marks any song) */
 type BandScoreHold = { part: 0 | 1; seed: number };
@@ -564,7 +568,7 @@ interface BandApi {
   FILLS: Record<string, BandFill>;
   DRUMMERS: Record<string, BandDrummer>;
   drummerOf(g: BandGenreRef | string): BandDrummer;
-  rollGenre(g: BandGenre, seed: number): BandGenre;
+  rollGenre(g: BandGenre, seed: number, takes?: { melody?: number; bassline?: number; comping?: number; beat?: number; flow?: number }): BandGenre;
   PLAN_WORDS: Record<string, string[]>;
   LANE_WORDS: Record<string, string>;
   subOf(chunk: BandNote[][], BN: number, drum: boolean, whole?: boolean): BandSubOf | null;

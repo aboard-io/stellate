@@ -64,6 +64,7 @@ Table: Controls of the compose window
 | Search field | Shows the genres that have the word in their name, group or place. |
 | **ANY GENRE** | Chooses a genre at random. |
 | **HEAR A BAR** | Plays one bar of the genre in hand. |
+| Sliders under **How it is played** | Turn [the dials](#the-dials) of the genre for this song only. **AS IT COMES** puts them back. |
 | **MORE IDEAS** | Writes another set of cards for this step. |
 | **EDIT CHORDS** | Opens [the chord editor](chords.md). Close it to come back. |
 | **EDIT NOTES** | Opens [the note editor](notes.md) on the part. Close it to come back. |
@@ -109,6 +110,7 @@ Table: Controls of the motif window
 | Control | Step | Function |
 | --- | --- | --- |
 | Piano keys and scale menu | Genre | Sets the key and the scale. |
+| Sliders under **How it is played** | Genre | Turn [the dials](#the-dials) of the genre for this song only. |
 | Chord cards | Genre | Chooses the chords that every section follows. |
 | **1/16**, **1/8**, **1/4**, **1/2** | Bass, Melody | Sets the length of a new note. |
 | **SCALE ONLY** | Bass, Melody | Leaves out the rows that are not in the key. |
@@ -237,6 +239,7 @@ Table: Panels of the genre page
 | **FEEL** | The tempo and the swing, with how far each can vary. |
 | **HARMONY** | The chords of the verse, the chorus and the bridge, on the circle of fifths. |
 | **FORM** | The sections of the song and how full each is. |
+| **PARTS** | Eight tunes that the genre can make, and how it makes them. The same for its bass, chords, drummer and rapper. |
 | **BAND** | The sounds, the line and the level of each player. |
 | **MAP** | All the genres by likeness. Near is alike. |
 
@@ -262,6 +265,11 @@ Table: Controls of the panels
 | **HARMONY** | **BAR**, **THEN** | Chooses the kind of chord, and a second chord for the middle of the bar. |
 | **FORM** | **PLAN**, **BARS**, **ENERGY** | Chooses the order of the sections, the length of a full one, and the curve. |
 | **FORM** | **FIX SECTIONS** | Keeps the sections that you see in every song, so that you can change them one by one. |
+| **PARTS** | Menu | Chooses the kind of tune, bass or chords. |
+| **PARTS** | Picture of a line | Plays the song with that line. |
+| **PARTS** | **MORE** | Shows eight others. |
+| **BAND** | **WRITE A LINE** | Keeps one line, which you can draw, for every song. |
+| **BAND** | **ADD** | Calls in another player: percussion, drone, rhythm, texture, counter or voice. |
 | **BAND** | **HEAR ALONE** | Plays this player alone. |
 | **BAND** | Name of a sound | Opens the list of sounds to replace it. |
 | **MAP** | **OPEN**, **MIX WITH** | Opens the genre that you clicked, or mixes it with this one. |
@@ -416,7 +424,7 @@ Table: Fields for the whole genre
 | `blend` | `{SAMBA: 30}` | Genres to mix in, 1 to 99% of each. |
 | `group`, `year`, `place`, `about`, `tags` | Text, and a year | Where the genre is listed, and the words by which it is found. |
 | `tempo` | 20 to 300, or `[slowest, fastest]` | The tempo. The seed chooses inside a range. |
-| `meter` | `"4/4"`, `"3/4"`, `"12/8"`, `"2/4"`, `"6/8"`, `"5/4"`, `"5/8"`, `"7/8"`, `"9/8"`, `"3/8"` | The meter. |
+| `meter` | `"4/4"`, `"3/4"`, `"12/8"`, `"2/4"`, `"6/8"`, `"5/4"`, `"5/8"`, `"7/8"`, `"9/8"`, `"3/8"`, or groups such as `"2+2+2+3/8"` | The meter. |
 | `feel` | `{swing: 58, on: 16, loose: true}` | The swing, what swings (8 or 16), and loose timing. |
 | `key` | `"A"`, or a list | The home note. |
 | `scale`, `tune_scale` | A name, such as `"dorian"` | The scale of the chords, and that of the lines. |
@@ -456,7 +464,8 @@ Table: Fields for the players
 | `level`, `pan`, `echo`, `reverb`, `chorus` | −60 to 60, −100 to 100, 0 to 127 | The place in the mix. `level` counts in half decibels. |
 | `effect` | `{type: "phaser", amount: 50, mix: 80}` | One effect on the player. |
 | `moves` | `{shape: "tremolo", depth: 25, every: "1/8"}` | A slow movement of the sound. |
-| `texture`, `voice` | `{sound: "Warm pad", line: [[0, 1, 16]]}` | Two players that some genres add. |
+| `percussion`, `drone`, `rhythm`, `texture`, `counter`, `voice` | `{sound: "Cello, sampled", plays: "counter"}` | Players beside the four. `plays` says what each one does, and a `line` can take its place. |
+| `melody`, `bassline`, `comping`, `beat`, `flow` | `{style: "tarab", notes: [4, 9]}` | How the tune, the bass, the chords, the drums and a rapper's words are made up. `style` names a kind, and the other fields say what differs from it. |
 
 Genres have more fields than these. In the pane **SCRIPT**, Control-Space offers all that fit where you are.
 
@@ -522,8 +531,8 @@ Listen for the five notes of the bass line under chords that fall between the be
 
 ## Notes
 
-- Every genre has four players: drums, a low part, a middle part and a lead. Some add one or two more, so a choir in many parts or a gamelan is only suggested.
-- The seed chooses between the sounds, tempos, chords and lines that the genre allows. Some genres allow few.
+- Every genre has four players: drums, a low part, a middle part and a lead. It can add six more, so a choir in many parts or a gamelan is only suggested.
+- The seed makes a new tune in most genres, and chooses between the sounds, tempos and chords that the genre allows. Some genres allow few.
 - A dial that changes a player has no effect in a genre where that player is silent.
 - Most genres are in 4/4, and a meter cannot change inside one genre. Ornaments use the notes of the scale and half steps, so the slides of Indian or Arab music are only hinted at.
 - Many of the patterns are general knowledge about a style, and not taken from a transcription.

@@ -15,20 +15,14 @@ let genre = {
     hat: [0, 4, 8, 12],
     open_hat: [],
     then: none,
-    level: 3, reverb: 23,
+    reverb: 23,
   },
-  bass: {
-    line: [[0, 1, 1], [2, 5, 1], [4, 8, 1], [6, 5, 1], [8, 1, 1], [10, 5, 1], [12, 8, 1], [14, 5, 1]],
-    level: 7, reverb: 4,
-  },
-  chords: {
-    sound: "String machine", player: "PAD",
-    line: [[0, 3, 8], [8, 4, 8]],
-    level: -13, pan: -9, reverb: 25,
-  },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 2, 2], [14, 1, 2]],
-    level: -12, pan: 11, reverb: 34,
+  bass: {reverb: 4},
+  chords: {sound: "String machine", player: "PAD", pan: -9, reverb: 25},
+  lead: {sound: "Lead singer, sung", player: "SINGER", pan: 11, reverb: 34},
+  bassline: {style: "minimal"},
+  comping: {style: "slow pads"},
+  melody: {
+    notes: [3, 7], held: 95, rests: 26, shape: {falls: 3, arch: 1}, leaps: 30,
   },
 }

@@ -16,25 +16,23 @@ let genre = {
     hat: [0, 3, 5, 8, 11, 14],
     rim: [],
     then: [{kick: [0, 3, 7, 10]}],
-    with_bass: true, level: 12, dark: 1, reverb: 24,
-    effect: {type: "warm", amount: 30, mix: 60},
+    with_bass: true, dark: 1, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled",
-    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 1, 1], [13, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [29, 3, 1]],
-    level: 19, effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, sampled", effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Gospel organ, sampled", player: "PAD",
-    line: [[2, 3, 1], [14, 5, 2]],
-    level: -10, pan: -1, chorus: 40, echo: 8, reverb: 34,
+    sound: "Gospel organ, sampled", player: "PAD", pan: -1, chorus: 40, echo: 8, reverb: 34,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    line: [[3, 2, 1], [4, 3, 1], [5, 3, 1], [10, 2, 1]],
-    phrases: "hold", in_thirds: true, level: -20, dark: 1, pan: 22, chorus: 20, echo: 13,
+    phrases: "hold", in_thirds: true, level: -2, dark: 1, pan: 22, chorus: 20, echo: 13,
     reverb: 52, effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+  melody: {
+    style: "pop hook", held: 78, leaps: 28, figures: [[-1, -1, -1], [1, -1]],
+    chorus: {higher: 3, new: 2},
   },
   style: {glue: 4},
 }

@@ -14,22 +14,19 @@ let genre = {
     kick: [0, 3, 8, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
-    level: -2, reverb: 18,
+    level: 0, reverb: 18,
   },
-  bass: {
-    sound: "Upright bass, sampled",
-    line: [[0, 1, 3], [8, 5, 3], [16, 1, 3], [21, 5, 1], [24, 3, 3], [28, 2, 1]],
-    level: 12, reverb: 3,
-  },
+  beat: {style: "drummer"},
+  bass: {sound: "Upright bass, sampled", reverb: 3},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 3, 1], [6, 5, 1], [10, 4, 1], [14, 5, 1]],
-    level: -14, pan: -12, reverb: 9,
+    sound: "String section, sampled", player: "STRINGS", level: -1, pan: -12, reverb: 9,
   },
-  lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR",
-    line: [[1, 1, 1], [5, 1, 1], [7, 2, 2], [13, 1, 1]],
-    level: -21, reverb: 30,
+  lead: {sound: "Soprano quartet, sung", player: "CHOIR", reverb: 30},
+  bassline: {style: "two beat walks"},
+  comping: {style: "piano ballad"},
+  melody: {
+    by: {song: 3, sequence: 1}, notes: [4, 6], held: 92, pickups: 45, chromatic: 10,
   },
-  voice: {sound: none, line: none},
+  counter: {sound: "String section, sampled", plays: "held", level: -5},
+  voice: {sound: "Alto trio, sung", plays: "answers", level: 0},
 }

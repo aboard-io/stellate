@@ -12,25 +12,24 @@ let genre = {
   drums: {
     kick: [0, 3, 6, 8, 11, 14],
     rim: [2, 4, 7, 10, 12, 15],
-    kit: "Hand drum kit, sampled", level: -5, reverb: 18,
+    kit: "Hand drum kit, sampled", reverb: 18,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 3], [3, 5, 3], [6, 1, 2], [8, 1, 3], [11, 5, 3], [14, 1, 2], [16, 1, 3], [19, 5, 3], [22, 1, 2], [24, 5, 4], [28, 5, 4]],
-    level: 17,
-  },
+  beat: {style: "latin"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND",
-    line: [[0, 5, 1]],
-    level: -16, pan: -7, reverb: 28,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -1, pan: -7, reverb: 28,
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLIN",
-    line: [[0, 5, 1], [1, 5, 1], [2, 6, 1], [4, 5, 2], [6, 6, 2], [8, 5, 1], [9, 5, 1], [11, 5, 2], [13, 6, 1], [14, 5, 1]],
-    phrases: "pairs", sings: "LATIN", level: -7, pan: 5, chorus: 20, reverb: 29,
-    effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Violin, sampled", player: "VIOLIN", phrases: "pairs", sings: "LATIN", level: -1,
+    pan: 5, chorus: 20, reverb: 29, effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  bassline: {style: "habanera"},
+  comping: {style: "tango"},
+  melody: {
+    style: "danza", rhythms: [[0, 2, 4, 6, 8, 12], [0, 3, 4, 6, 8, 10, 12], [0, 4, 6, 8, 12]],
+    offbeat: 28, leaps: 40,
   },
   style: {sound: "latin", mix: "LATIN", glue: 3},
 }

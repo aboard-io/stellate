@@ -14,17 +14,10 @@ let genre = {
     rim: [3],
     kit: "Standard kit, sampled", reverb: 11,
   },
-  bass: {
-    line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
-    reverb: 1,
-  },
-  chords: {
-    sound: "Tine piano, FM", player: "TINES",
-    line: [[2, 3, 1], [6, 5, 1], [10, 5, 1], [14, 1, 1]],
-    pan: -19, reverb: 33,
-  },
-  lead: {
-    line: [[0, 3, 1], [3, 6, 1], [4, 6, 1], [7, 5, 1], [8, 2, 1], [10, 6, 2], [15, 2, 1]],
-    level: -16, pan: 11, reverb: 35,
+  bass: {reverb: 1},
+  chords: {sound: "Tine piano, FM", player: "TINES", pan: -19, reverb: 33},
+  lead: {pan: 11, reverb: 35},
+  melody: {
+    style: "ballad", notes: [5, 9], held: 84, leaps: 26, figures: [[-1, -1, 1], [1, -1, -1]],
   },
 }

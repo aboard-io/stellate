@@ -13,20 +13,17 @@ let genre = {
     hat: [4, 12],
     rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     then: [{rim: [0, 1, 3, 4, 5, 7, 8, 10, 12, 13, 15], kick: [0, 3, 7, 8, 12]}],
-    level: -5, dark: 1, reverb: 22,
+    dark: 1, reverb: 22,
   },
-  bass: {
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
-    level: 10, reverb: 3,
+  bass: {level: 1, reverb: 3},
+  chords: {sound: "Harmonium, sampled", dark: 1, pan: 13, reverb: 11},
+  lead: {dark: 1, pan: 8, chorus: 0, echo: 15, reverb: 29},
+  bassline: {style: "drone and pulse"},
+  melody: {
+    style: "kriti", by: {line: 3, unfold: 1}, notes: [9, 15],
+    figures: [[1, 1, -1, -1], [-1, 1, -1], [1, -1, 1, -1]], phrases: {abab: 2, abac: 2},
   },
-  chords: {
-    sound: "Harmonium, sampled",
-    line: [[4, 5, 2], [12, 5, 2]],
-    level: 26, dark: 1, pan: 13, reverb: 11,
-  },
-  lead: {
-    line: [[[0, 5, 1], [1, 7, 1], [2, 6, 1], [3, 4, 1], [4, 5, 1], [5, 6, 1], [6, 5, 1], [7, 3, 1], [8, 4, 1], [9, 5, 1], [10, 4, 1], [11, 2, 1], [12, 3, 1], [13, 1, 3]], [[0, 1, 1], [1, 3, 1], [2, 2, 1], [3, 4, 1], [4, 3, 1], [5, 5, 1], [6, 4, 1], [7, 6, 1], [8, 8, 2], [10, 7, 1], [11, 5, 1], [12, 4, 1], [13, 5, 3]]],
-    level: -16, dark: 1, pan: 8, chorus: 0, echo: 15, reverb: 29,
-  },
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -10},
+  counter: {sound: "Harmonium, sampled", plays: "answers", level: -9},
   style: {glue: 4},
 }

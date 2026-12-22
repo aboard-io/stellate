@@ -17,21 +17,21 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
     then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
-    level: 3, reverb: 7,
+    level: 0, reverb: 7,
   },
-  bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 1, 1], [5, 7, 1], [7, 8, 1], [11, 5, 1], [13, 7, 1], [16, 1, 1], [19, 1, 1], [21, 7, 1], [23, 8, 1], [27, 4, 1], [29, 5, 1]],
-    level: 16,
-  },
+  bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Clav, sampled", player: "PAD",
-    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
-    amp: none, level: 2, pan: -16, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
+    sound: "Clav, sampled", player: "PAD", amp: none, level: 0, pan: -16, reverb: 17,
+    grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[8, 3, 2], [12, 1, 1]],
-    level: -6, pan: -1, reverb: 24, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", pan: -1, reverb: 24, grows: none,
   },
+  comping: {style: "clav"},
+  melody: {
+    style: "rock riff", offbeat: 62, triplets: 10, rests: 24, range: [-2, 8],
+    phrases: {aaab: 2, aaaa: 1},
+  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -7},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: -8},
 }

@@ -15,21 +15,20 @@ let genre = {
     melisma: none, slides: 35, leaps: none, answers: 25, drone: 15, stomp: 0, rubato: 25,
     pauses: none, hurries: 10,
   },
-  drums: {level: -4, reverb: 9},
-  bass: {
-    sound: "Finger bass, sampled", player: "BASS",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1]],
-    walks: true, level: 14, reverb: 11,
-  },
+  drums: {reverb: 9},
+  bass: {sound: "Finger bass, sampled", player: "BASS", level: 1, reverb: 11},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR",
-    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 4, 1]],
-    level: 26, dark: 1, pan: -16, reverb: 24, grows: {type: "HALL 16", low: 4, high: 12},
+    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: -16, reverb: 24,
+    grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    line: [[2, 4, 1], [3, 5, 1], [6, 5, 1], [7, 5, 1], [8, 3, 1], [9, 4, 1], [10, 3, 1], [15, 2, 1]],
-    phrases: "long", in_thirds: false, level: -21, pan: -3, chorus: 0, echo: 10, reverb: 29,
+    phrases: "long", in_thirds: false, level: -2, pan: -3, chorus: 0, echo: 10, reverb: 29,
     moves: {shape: "vibrato", depth: 2},
+  },
+  bassline: {style: "boogie"},
+  comping: {style: "boom chick"},
+  melody: {
+    style: "blues", by: {riff: 2, answer: 2}, held: 70, range: [-5, 6], repeats: 34,
   },
   style: {glue: 3},
 }

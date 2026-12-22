@@ -21,21 +21,21 @@ let genre = {
     then: none,
     kit: "Standard kit, sampled", reverb: 20,
   },
-  bass: {
-    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [24, 3, 1], [28, 2, 1]],
-    level: 7, effect: none,
-  },
+  bass: {effect: none},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE",
-    line: [[0, 3, 1], [10, 3, 1]],
-    level: -5, pan: -13, reverb: 21, effect: none, moves: none,
-    grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Accordion, sampled", player: "SQUEEZE", pan: -13, reverb: 21, effect: none,
+    moves: none, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    line: [[0, 5, 1], [1, 6, 1], [2, 5, 1], [3, 6, 1], [4, 5, 1], [5, 5, 1], [6, 3, 1], [8, 3, 1], [9, 6, 2], [11, 4, 1], [13, 5, 1], [14, 3, 1]],
-    in_thirds: false, level: -15, dark: 0, pan: 22, chorus: 20, echo: 0,
+    in_thirds: false, dark: 0, pan: 22, chorus: 20, echo: 0,
     effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
+  },
+  bassline: {style: "two beat"},
+  comping: {style: "film strings"},
+  melody: {
+    style: "enka", notes: [5, 8], shape: {falls: 3, arch: 2}, leaps: 34, chromatic: 14,
+    figures: [[1, -1, -1], [-1, -1, -1]],
   },
   style: {glue: 3},
 }

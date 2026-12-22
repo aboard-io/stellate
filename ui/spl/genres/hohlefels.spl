@@ -10,14 +10,18 @@ let genre = {
   practice: "flexible",
   dials: {trills: 15, bends: 25, room: 20, rubato: 40, pauses: 35, echo: 15},
   drums: {plays: false, kit: "World kit, sampled", reverb: 22},
-  bass: {sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 26},
+  bass: {
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
+  },
   chords: {
-    sound: "Shakuhachi, sampled", player: "SHAKU", plays: "line", level: -35, reverb: 37,
+    sound: "Shakuhachi, sampled", player: "SHAKU", plays: "line", level: -3, reverb: 37,
   },
   lead: {
-    sound: "Breath and sine", player: "SHAKU",
-    line: [[[0, 1, 5], [5, 3, 1], [6, 2, 4]], [[3, 5, 6], [9, 4, 1], [10, 3, 4]], [[0, 3, 3], [8, 1, 6]]],
-    sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
+    sound: "Breath and sine", player: "SHAKU", sings: "ANCIENT", level: -3, pan: 7, reverb: 37,
+  },
+  melody: {
+    style: "slow air", notes: [2, 6], rests: 45, range: [1, 8], leaps: 40,
+    phrases: {"ab-c": 2, "a-b-": 1},
   },
   style: {sound: "early", mix: "ANCIENT", glue: 2},
 }

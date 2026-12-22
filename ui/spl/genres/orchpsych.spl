@@ -12,20 +12,22 @@ let genre = {
   drums: {
     hat: [0, 4, 8, 12, 14],
     rim: [],
-    level: 1, reverb: 16,
+    reverb: 16,
   },
-  bass: {
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
-    level: 24, reverb: 0,
-  },
+  bass: {reverb: 0},
   chords: {
-    sound: "String section, sampled", player: "STRINGS",
-    line: [[2, 5, 1], [10, 6, 1], [14, 6, 1]],
-    amp: none, level: 0, dark: 0, pan: -16, reverb: 34, grows: {type: "BBD", low: 8, high: 24},
+    sound: "String section, sampled", player: "STRINGS", amp: none, level: 0, dark: 0, pan: -16,
+    reverb: 34, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER",
-    line: [[0, 3, 1], [1, 3, 1], [2, 1, 1], [5, 5, 1], [9, 3, 1], [10, 3, 1], [13, 3, 1], [14, 5, 1], [15, 3, 1]],
-    level: -15, pan: 0, reverb: 39, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 0, reverb: 39, grows: none,
   },
+  bassline: {style: "pop bass"},
+  comping: {style: "pop piano"},
+  melody: {
+    style: "song", notes: [4, 7], held: 90, shape: {falls: 2, arch: 2, late: 1}, leaps: 40,
+    chromatic: 14, phrases: {abcd: 1, abac: 2},
+  },
+  texture: {sound: "String section, sampled", plays: "held", level: -16},
+  counter: {sound: "Cello, sampled", plays: "counter", level: 6},
 }

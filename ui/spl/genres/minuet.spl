@@ -13,23 +13,23 @@ let genre = {
   },
   drums: {
     rim: [0],
-    kit: "Hand drum kit, sampled", level: 5, reverb: 30,
+    kit: "Hand drum kit, sampled", reverb: 30,
   },
-  bass: {
-    sound: "Cello, sampled", player: "CELLO",
-    line: [[0, 1, 4], [4, 5, 4], [8, 3, 4]],
-    level: 11,
-  },
+  beat: {style: "march"},
+  bass: {sound: "Cello, sampled", player: "CELLO", level: 1},
   chords: {
-    sound: "Harpsichord, sampled", player: "HARPSICH",
-    line: [[4, 3, 2], [8, 5, 2]],
-    level: 16, pan: -10, reverb: 40,
+    sound: "Harpsichord, sampled", player: "HARPSICH", level: 1, pan: -10, reverb: 40,
   },
   lead: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 5, 2], [2, 1, 1], [3, 2, 1], [4, 3, 1], [5, 4, 1], [6, 5, 2], [8, 1, 2], [10, 1, 2]],
-    phrases: "pairs", sings: "OPERA TENOR", level: -26, pan: 10, reverb: 45,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Flute, sampled", player: "FLUTE", phrases: "pairs", sings: "OPERA TENOR", level: -2,
+    pan: 10, reverb: 45, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  bassline: {style: "walking continuo"},
+  comping: {style: "continuo"},
+  melody: {
+    style: "court dance", by: {song: 3, sequence: 1}, notes: [3, 6], leaps: 34,
+    figures: [[1, -1, -1], [-1, -1, -1]], chorus: "new",
   },
   style: {sound: "classical", mix: "BAROQUE", glue: 2},
 }

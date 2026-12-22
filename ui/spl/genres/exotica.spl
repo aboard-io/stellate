@@ -13,25 +13,23 @@ let genre = {
   drums: {
     tom: [0, 6, 14],
     rim: [0, 3, 7, 10, 12],
-    kit: "Jazz kit, sampled", level: -5, echo: 20, reverb: 40,
+    kit: "Jazz kit, sampled", echo: 20, reverb: 40,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
-    level: 15, reverb: 30,
-  },
+  beat: {style: "jazz"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 30},
   chords: {
-    sound: "Vibraphone, FM", player: "VIBES",
-    line: [[0, 3, 2], [4, 5, 2], [8, 3, 2], [12, 6, 2]],
-    level: -37, pan: -12, echo: 25, reverb: 50,
+    sound: "Vibraphone, FM", player: "VIBES", level: -4, pan: -12, echo: 25, reverb: 50,
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Flute, sampled", player: "FLUTE",
-    line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
-    phrases: "long", sings: "CROONER", level: -27, pan: 12, echo: 30, reverb: 55,
-    moves: {shape: "vibrato", depth: 2},
+    sound: "Flute, sampled", player: "FLUTE", phrases: "long", sings: "CROONER", level: -3,
+    pan: 12, echo: 30, reverb: 55, moves: {shape: "vibrato", depth: 2},
+  },
+  bassline: {style: "bolero"},
+  comping: {style: "modal chords"},
+  melody: {
+    style: "lounge", triplets: 14, range: [1, 12], leaps: 48, figures: [[1, -1, -1], [-1, 1]],
   },
   style: {sound: "jazz", mix: "EXOTICA", glue: 2},
 }

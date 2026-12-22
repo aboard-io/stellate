@@ -14,15 +14,16 @@ let genre = {
     graces: 20, runs: none, tremolo: none, rubato: 25, hurries: none, slows: 25, swells: 35,
     accents: 20, contrast: 30,
   },
-  drums: {kit: "Hand drum kit, sampled", level: -3, reverb: 22},
-  bass: {line: [[2, 5, 1], [7, 4, 1]], level: 18, reverb: 25},
+  drums: {kit: "Hand drum kit, sampled", reverb: 22},
+  bass: {level: 2, reverb: 25},
   chords: {
-    line: [[2, 3, 1], [6, 1, 1], [10, 5, 1]],
-    plays: "chords", level: -16, pan: -6, reverb: 33,
-    grows: {type: "HALL 16", low: 6, high: 18},
+    plays: "chords", pan: -6, reverb: 33, grows: {type: "HALL 16", low: 6, high: 18},
   },
-  lead: {
-    line: [[0, 5, 1], [2, 5, 1], [3, 5, 1], [4, 3, 1], [9, 6, 1], [10, 6, 1], [11, 5, 1]],
-    phrases: "pairs", in_thirds: true, level: -9, pan: 0, reverb: 37, grows: none,
+  lead: {phrases: "pairs", in_thirds: true, pan: 0, reverb: 37, grows: none},
+  melody: {
+    by: "song", shape: {arch: 2, falls: 2}, leaps: 28, chromatic: 8,
+    phrases: {aaba: 2, abac: 2},
   },
+  counter: {sound: "Clarinet, sampled", plays: "thirds", level: -5},
+  voice: {sound: "Oboe, sampled", plays: "answers", level: -1},
 }

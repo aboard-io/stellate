@@ -10,20 +10,20 @@ let genre = {
     pauses: none, swells: none, echoes: 20,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 16},
-  bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT",
-    line: [[0, 1, 2], [2, 6, 1], [9, 2, 2], [12, 6, 1]],
-    level: 14, reverb: 37,
-  },
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", reverb: 37},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN",
-    line: [[4, 3, 1], [12, 1, 1]],
-    level: -10, pan: -2, reverb: 51, grows: {type: "HALL 16", low: 6, high: 18},
+    sound: "Drawbar and pipe organ", player: "ORGAN", level: -1, pan: -2, reverb: 51,
+    grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    line: [[0, 5, 1], [1, 2, 1], [2, 3, 3], [5, 5, 1], [6, 4, 1], [9, 3, 1], [10, 4, 1], [11, 5, 1], [14, 4, 1]],
     phrases: "pairs", in_thirds: true, sings: "ART SONG", pan: 4, chorus: 10, reverb: 51,
     grows: none,
   },
+  bassline: {style: "ground bass"},
+  melody: {
+    style: "aria", by: {song: 2, answer: 2}, notes: [3, 8], triplets: 0, leaps: 26,
+    phrases: {abab: 1, abcd: 2},
+  },
+  counter: {sound: "Violin, sampled", plays: "answers", level: 1},
   style: {sound: "choral", mix: "BAROQUE", glue: 2},
 }

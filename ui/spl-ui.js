@@ -3987,7 +3987,7 @@ async function buildGuideCandidates() {
     if (item.kind === 'build') {
       let built;
       const gBase = B.genre(item.genre);
-      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic' };
+      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic', dials: window.S88GenreStrip?.of(item.genre) };
       if (gBase) {
         if (item.keyShift) buildOpts.key = ((gBase.key || 0) + item.keyShift + 12) % 12;
         if (item.bpmScale && item.bpmScale !== 1) buildOpts.bpm = clamp(Math.round((gBase.bpm || 120) * item.bpmScale), 48, 210);
@@ -4216,8 +4216,8 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
 
-async function composerSong(genre,curve,seed){
-  const built=M.band.build(null,{genre,curve,seed});
+async function composerSong(genre,curve,seed,takes){
+  const built=M.band.build(null,{genre,curve,seed,takes,dials:window.S88GenreStrip?.of(genre)});
   await applyBandPalette(built);
   return built;
 }
@@ -13620,6 +13620,7 @@ async function renderNow() {
     }
     if (ui.pro) hydrateProMotifBuilder();
     if (ui.guide) hydrateGuidePreviews();
+    { const strip = document.getElementById('genre-strip'); if (strip && window.S88GenreStrip) window.S88GenreStrip.draw(strip, (ui.pro || ui.guide).genre, () => { if (ui.pro) initProGenre(ui.pro.genre, true); else if (ui.guide) buildGuideCandidates(); }); }
     if (ui.zoom_row === 'video') {
       ensureVizLoaded();
       ensureVseStarted();
@@ -20213,7 +20214,7 @@ function makeStudioHost() {
   return {
     toast: showS88Toast,
     ready: ensureBandReady, // (the genre page's: genre-page.js)
-    composeGenre: (genre, seed) => composerSong(genre, undefined, seed),
+    composeGenre: (genre, seed, takes) => composerSong(genre, undefined, seed, takes),
     openComposed: (made, name, hear) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,

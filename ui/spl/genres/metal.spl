@@ -15,19 +15,14 @@ let genre = {
     then: none,
     level: 0, reverb: 15, effect: {type: "hard", amount: 50, mix: 70},
   },
-  bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 2, 1], [12, 1, 1], [14, 1, 1]],
-    level: 7, effect: {type: "fuzz", amount: 60, mix: 80},
-  },
-  chords: {
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 2, 1], [12, 1, 1], [14, 1, 1]],
-    level: 9, pan: 0, chorus: 0, reverb: 0,
-  },
+  bass: {player: "BASS", level: 1, effect: {type: "fuzz", amount: 60, mix: 80}},
+  chords: {level: 1, pan: 0, chorus: 0, reverb: 0},
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR",
-    line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 8]],
-    level: 17, pan: 14, echo: 30, reverb: 30, effect: {type: "fuzz", amount: 95, mix: 100},
+    sound: "Gliding lead guitar", player: "LEAD GTR", level: 1, pan: 14, echo: 30, reverb: 30,
+    effect: {type: "fuzz", amount: 95, mix: 100},
+  },
+  melody: {
+    style: "metal riff", by: {riff: 2, song: 2}, notes: [5, 10], range: [-2, 7],
   },
   style: {glue: 6},
 }

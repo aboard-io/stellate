@@ -15,20 +15,21 @@ let genre = {
     hat: [0, 4, 5, 8, 12, 15],
     rim: [15],
     then: [{kick: [0, 3, 8, 10]}],
-    level: 13, reverb: 14,
+    reverb: 14,
   },
-  bass: {
-    line: [[0, 1, 8], [8, 1, 4], [12, 2, 4], [16, 1, 8], [24, 7, 4], [28, 5, 4]],
-    reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
-  },
+  bass: {reverb: 4, effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD",
-    line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 4, 1]],
-    amp: none, level: -14, pan: -7, reverb: 27, grows: none,
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, pan: -7, reverb: 27,
+    grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [8, 5, 1], [11, 5, 1], [14, 4, 1], [15, 4, 1]],
-    sings: "DOOM", level: -5, pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+    sings: "DOOM", level: 0, pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  bassline: {style: "slow heavy"},
+  comping: {style: "slow doom"},
+  melody: {
+    style: "metal song", notes: [2, 4], held: 100, rests: 40, range: [-4, 6],
+    shape: {falls: 4, level: 1},
   },
   style: {sound: "extreme-metal"},
 }

@@ -28,7 +28,7 @@ div.gp-dials { display: grid; grid-template-columns: repeat(auto-fill, minmax(17
 .gp-dial { display: flex; align-items: flex-start; gap: 4px; } .gp-dial .gp-slide { flex: 1; }
 .gp-dial .p-btn { min-width: 26px; padding: 0; }
 .gp-dial input:focus-visible { outline-offset: -3px; }
-.gp-about { min-height: 1.3em; }
+.gp-about, .gp-tunesay { min-height: 1.3em; }
 
 .gp-grid { display: grid; gap: 2px; }
 .gp-grid.off { opacity: 0.4; }
@@ -90,3 +90,12 @@ svg.gp-map text { font: 700 var(--gp-fs, 11px) var(--mono); text-anchor: middle;
 @media (max-width: 1100px) { .gp-main { grid-template-columns: minmax(0, 1fr); } .gp-script { position: static; } .gp-code textarea { height: 50vh; } }
 @media (max-width: 700px) { .gp-pics { grid-template-columns: minmax(0, 1fr); } .gp-row { grid-template-columns: 40px repeat(var(--steps), minmax(0, 1fr)); gap: 1px; } .gp-hit { height: 34px; } .gp-code textarea { font-size: 16px; line-height: 18px; } .gp-lines { height: 150px; } }
 .gp .p-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* the melody engine */
+.gp-parts.gp-panel { grid-column: 1 / -1; }
+.gp-tunes { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 5px; }
+.gp-tunes .p-btn { height: 54px; padding: 3px; } .gp-tunes svg { width: 100%; height: 100%; } .gp-tunes .note { fill: var(--red); } .gp-tunes .active .note { fill: var(--surf); } .gp-tunes .bar { fill: var(--line); }
+.gp-tunewords { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 6px 14px; }
+.gp-words-of { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; } .gp-words-of .gp-lane { flex: 0 0 70px; } .gp-words-of .p-btn { min-width: 26px; padding: 0 6px; font-size: 10px; }
+.gp-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 4px 14px; justify-items: start; } .gp-cell { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)) 26px; gap: 1px; width: 100%; }
+.gp-cell .p-btn { min-width: 0; padding: 0; height: 26px; } .gp-cell .p-btn.beat { border-color: var(--ink); } .gp-cell .p-btn:not(.beat):not(.active) { opacity: 0.75; }

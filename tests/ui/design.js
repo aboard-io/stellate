@@ -160,7 +160,7 @@ module.exports = (H, assert) => {
     const lib = A.patternLibrary(), fam = g().tradition || g().family, first = takes.find(i => i.args.t === 1), rec = lib.find(r => r.name === first.args.name);
     assert.strictEqual(rec.family, fam, 'the family first: ' + rec.name);
     C.exec('design.genre.take', first.args); assert.strictEqual(g().themes[0], rec.text, 'the bass theme taken');
-    const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length, 16, 'fitted to 16 steps'); }
+    const lead = lib.find(r => r.name === 'WALTZ LEAD'); if (lead) { C.exec('design.genre.take', { t: 3, name: 'WALTZ LEAD' }); assert.strictEqual(g().themes[2].length % 16, 0, 'fitted to bars of 16 steps'); }
     C.exec('design.genre.take', { t: 0, name: 'HOUSE DRUMS' }); assert.strictEqual(g().drums.K, 'x...x...x...x...', 'the drums taken'); assert(U.design.gdirty, 'a change');
     assert.strictEqual(C.exec('design.genre.take', { t: 0, name: 'HOUSE BASS' }), false, 'a theme is not a drum pattern');
     lints('GENRE DESIGN after FROM THE LIBRARY');
@@ -1325,7 +1325,7 @@ module.exports = (H, assert) => {
       const file = A.designGenreFile(name); U.design.g = null;
       const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'));
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); assert.strictEqual(g().as, name);   // (it opens as yours, made as the factory's is)
-      const plays = x => { const q = band.genreParts(x); return [q.progs.map(p => p.chords), q.tunes, q.beats, x.then, x.dials, x.style, x.tag, x.sounds, x.feel, x.meter, x.key]; };
+      const plays = x => { const q = band.genreParts(x); return [q.progs.map(p => p.chords), q.tunes.map(l => l.map(t => t.text.replace(/^\.+$/, ''))), q.beats, x.then, x.dials, x.melody, x.bassline, x.comping, x.beat, x.flow, x.style, x.tag, x.sounds, x.feel, x.meter, x.key]; };
       assert.deepStrictEqual(plays(g()), plays(band.stellateGenre(name)), name);
     }
     assert.strictEqual(A.designGenreFile('MUSIC HALL'), 'music-hall'); assert.strictEqual(A.designGenreFile('CLUB R&B'), 'club-r_b');

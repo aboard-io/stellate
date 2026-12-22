@@ -1,6 +1,6 @@
 # ESTAMPIE
 let genre = {
-  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "4/4",
+  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "3/4",
   key: "C",
   harmony: {
     verse: [[1, 7, 1, 7], [1, 7, 7, 1]], chorus: [[1, 6, 7, 1], [7, 1, 7, 1]],
@@ -12,24 +12,21 @@ let genre = {
     rubato: none, pauses: none, hurries: 10, accents: 20,
   },
   drums: {
-    snare: [0, 4, 8, 12],
-    plays: true, level: -2, reverb: 32,
+    snare: [0, 4, 6, 8],
+    plays: true, reverb: 32,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT",
-    line: [[0, 1, 16]],
-    level: 19, reverb: 30,
-  },
+  beat: {style: "dance"},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 30},
   chords: {
-    sound: "Lute, synth",
-    line: [[0, 1, 8], [8, 5, 8]],
-    level: -32, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
+    sound: "Lute, synth", level: -3, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Dulcimer, sampled", player: "DULCIMER",
-    line: [[0, 3, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 4], [14, 1, 2]],
-    phrases: "long", in_thirds: false, sings: "CHORAL", level: 16, dark: 2, pan: -1, chorus: 0,
-    echo: 15, reverb: 41, moves: none,
+    sound: "Dulcimer, sampled", player: "DULCIMER", phrases: "long", in_thirds: false,
+    sings: "CHORAL", level: 1, dark: 2, pan: -1, chorus: 0, echo: 15, reverb: 41, moves: none,
   },
+  bassline: {style: "drone"},
+  melody: {style: "estampie"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  drone: {sound: "Harmonium, sampled", plays: "drone", level: -13},
 }

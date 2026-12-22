@@ -12,18 +12,12 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     snare: [2, 6, 10, 14],
-    level: 1, reverb: 5,
+    reverb: 5,
   },
-  bass: {
-    player: "UPRIGHT", level: 6, effect: {type: "warm", amount: 40, mix: 70},
-  },
-  chords: {
-    line: [[[0, 1, 2], [2, 1, 2], [4, 1, 2], [6, 1, 2], [8, 1, 2], [10, 1, 2], [12, 1, 2], [14, 1, 2]], [[0, 1, 6], [6, 1, 2], [8, 1, 8]]],
-    level: 16, pan: -4, grows: {type: "HALL 16", low: 8, high: 22},
-  },
-  lead: {
-    line: [[[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 3, 2]], [[0, 5, 2], [4, 5, 2], [8, 4, 1], [10, 3, 2]]],
-    sings: "SCREAM", level: -16, pan: 22, reverb: 23, grows: none,
-  },
+  beat: {style: "metal"},
+  bass: {player: "UPRIGHT", effect: {type: "warm", amount: 40, mix: 70}},
+  chords: {level: 1, pan: -4, grows: {type: "HALL 16", low: 8, high: 22}},
+  lead: {sings: "SCREAM", pan: 22, reverb: 23, grows: none},
+  melody: {notes: [7, 11], range: [1, 4], leaps: 6, repeats: 70},
   style: {sound: "extreme-metal"},
 }
