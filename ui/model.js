@@ -128,6 +128,7 @@ const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.
 M.LFO_DIVS = ['FREE', '1/32', '1/16 T', '1/16', '1/16 DOT', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2 T', '1/2', '1/2 DOT',
   '1 BAR', '2 BARS', '3 BARS', '4 BARS', '8 BARS', '16 BARS', '32 BARS'];
 const LFO_DIV_BEATS = [0, 0.125, 1 / 6, 0.25, 0.375, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 4 / 3, 2, 3, 4, 8, 12, 16, 32, 64, 128];
+M.LFO_RATE_LOW = -64; // (a free LFO's lowest rate, as Model.h's: 0 is 50 s a cycle, this 55 minutes)
 M.lfoDivOfSync = sync => [0, 17, 15, 14, 12, 9, 6, 3, 1, 8, 5, 2, 7][Math.max(0, Math.min(12, sync | 0))];
 // the ISD-88's filters (sections 12 and 50; src/stellate88/FilterLib.h's FILTER_INFO, in its order, the numbering a
 // patch's `filter` stores): [name, group (the picker's heading), slots, what SHAPE does ('' nothing), tip]
@@ -1033,7 +1034,7 @@ M.patch = o => {
   return p;
 };
 // an LFO: div (section 31; an older song's `sync` read as its division and dropped), depth (LFO n AMOUNT's base), glide,
-// steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve)
+// steps (DRAWN's drawn table, 16 or 32 steps -100..100; none: the old drawn curve), phase (degrees; absent, 0)
 /** @param {Init} [o] @returns {Lfo} */
 function lfo(o) {
   const l = /** @type {Lfo} */ (Object.assign({ shape: 0, rate: 50, div: 0, delay: 0, retrig: 1, uni: 0, depth: 100, glide: 0, steps: [], table: 'LFO SHAPES', pos: 0, posY: 0, posZ: 0 }, o)); // (table, pos, posY: a CUBE LFO's set and where it stands, docs/CUBE.md)
@@ -1536,8 +1537,8 @@ M.loadSong = json => {
 // ======================================================================= LFO shapes (pure; the engine uses them too)
 /** @param {LfoShape} L @param {number} rateAdd @param {LfoState} v @param {number} k @param {number} dt @param {number} bpm @returns {number} */
 function lfoValue(L, rateAdd, v, k, dt, bpm) {
-  const div = L.div != null ? L.div : M.lfoDivOfSync(/** @type {number} */ (L.sync)), hz = div ? bpm / 60 / LFO_DIV_BEATS[div] : 0.02 * 2 ** (clamp(L.rate + rateAdd, 0, 127) / 127 * 12);
-  const prev = v.lfoPh[k]; const p = v.lfoPh[k] = (v.lfoPh[k] + hz * dt) % 1;
+  const div = L.div != null ? L.div : M.lfoDivOfSync(/** @type {number} */ (L.sync)), hz = div ? bpm / 60 / LFO_DIV_BEATS[div] : 0.02 * 2 ** (clamp(L.rate + rateAdd, L.rate < 0 ? M.LFO_RATE_LOW : 0, 127) / 127 * 12), off = (L.phase || 0) / 360;
+  const prev = (v.lfoPh[k] + off) % 1; v.lfoPh[k] = (v.lfoPh[k] + hz * dt) % 1; const p = (v.lfoPh[k] + off) % 1;
   if (p < prev) { v.lfoHold[k + 2] = v.lfoHold[k]; v.lfoHold[k] = Math.random() * 2 - 1; }
   let y;
   switch (L.shape) {

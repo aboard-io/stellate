@@ -154,6 +154,7 @@ struct Engine::Voice {
     MsegRt mmg; // the mod envelope as an MSEG (section 64)
     PathRt path[numPaths]; // (docs/CUBE.md part two) where each of its patch's paths is (Path.h)
     double lfoPh[4] = {}, lfoT = 0;
+    float lfoNow[4] = {};    // (each LFO's value, its AMOUNT in it: the status')
     float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
     float filtAt[3] = {}; // (where its filter is: CUT and RES with their routes, ENV, the patch's units; filtOn: it has one)
     bool filtOn = false;

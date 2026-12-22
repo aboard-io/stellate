@@ -601,6 +601,7 @@ Lfo lfoFrom(const Json& j, int k) {
     l.sync = j["div"].isNumber() ? std::clamp(inum(j, "div", 0), 0, numLfoDivs - 1) : lfoDivOfSync(inum(j, "sync", 0));
     l.depth = clampf(num(j, "depth", 100), 0, 100);
     l.glide = clampf(num(j, "glide", 0), 0, 100);
+    l.phase = clampf(num(j, "phase", 0), 0, 360) / 360;
     if (j["steps"].isArray()) {
         l.nSteps = int(std::min<size_t>(32, j["steps"].size()));
         for (int i = 0; i < l.nSteps; ++i) l.steps[size_t(i)] = clampf(float(j["steps"][size_t(i)].num(0)), -100, 100);

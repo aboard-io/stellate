@@ -1,6 +1,6 @@
 // THE DRONE LAB: four voices held on an engine of their own (S88Web.engine), so the project plays on and keeps its tracks.
-// The sound is ui/drone-voices.js; this is its page: the pictures, a card a voice (its wave cube, its feedback cube, two
-// inserts), the bank of bands, and KEEP, which puts the four voices in the song as tracks.
+// The sound is ui/drone-voices.js; this is its page: the pictures, a card a voice (its wave cube, its four LFOs, its
+// feedback cube, two inserts), the bank of bands, and KEEP, which puts the four voices in the song as tracks.
 // The cube is the Studio's own (the Sound page's, drawn from the song there), here for any three values.
 // Defines window.S88DroneLab {mount, stop, runtime}.
 'use strict';
@@ -11,8 +11,8 @@ const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
-const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0 };
-const st = () => lab.state;
+const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0, sel: [0, 0, 0, 0] };
+const st = () => lab.state, bpm = () => (root.S88.song && root.S88.song.bpm) || 120;
 
 // ============================================================================ the sound
 async function start() {
@@ -20,10 +20,11 @@ async function start() {
   const job = lab.busy = {}; lab.say = ''; head();
   let engine = null;
   try {
-    const run = { status: null, sent: D.allValues(st()), notes: st().voices.map(v => D.pitch(st(), v).note), pending: 0 };
+    const run = { status: null, past: [], sent: D.allValues(st()), notes: st().voices.map(v => D.pitch(st(), v).note), pending: 0 };
     engine = await root.S88Web.engine({ status: s => { run.status = s; }, failed: () => { if (lab.run === run) { lab.run = null; lab.say = 'THE SOUND STOPPED'; head(); } } });
     if (lab.busy !== job) { engine.dispose(); return; } // (left, or stopped, while it loaded)
-    const ac = engine.context, song = D.song(st()); song.bpm = (root.S88.song && root.S88.song.bpm) || 120;
+    const ac = engine.context, song = D.song(D.inStep(st())); song.bpm = run.bpm = bpm();
+    st().voices.forEach(v => v.lfo.forEach(l => { l.trim = 0; })); // (a new start: every voice's LFOs in step)
     run.sent = D.allValues(st()); run.notes = st().voices.map(v => D.pitch(st(), v).note);
     const gain = ac.createGain(), split = ac.createChannelSplitter(2), tap = (size, smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; };
     gain.gain.value = 0; engine.node.connect(gain); gain.connect(ac.destination); gain.connect(split);
@@ -62,6 +63,7 @@ function send() {
   const now = D.allValues(s), moved = D.changes(r.sent, now), swapped = [...new Set(moved.filter(([p]) => p[p.length - 1] === 'table').map(([p]) => p[1]))];
   if (swapped.length && !r.dipped) { r.dipped = swapped; r.engine.call('setValues', swapped.map(k => [['tracks', k, 'level'], 0])); r.pending = setTimeout(send, 90); return; }
   const back = (r.dipped || []).map(k => now.find(([p]) => p[0] === 'tracks' && p[1] === k && p[2] === 'level')); r.dipped = null;
+  if (r.bpm !== bpm()) moved.push([['bpm'], r.bpm = bpm()]);
   if (moved.length || back.length) r.engine.call('setValues', moved.concat(back));
   r.sent = now;
   s.voices.forEach((v, k) => { const n = D.pitch(s, v).note, was = r.notes[k]; if (n === was) return; r.engine.call('noteOn', k, n, 100); r.engine.call('noteOff', k, was, 64); r.notes[k] = n; });
@@ -152,6 +154,62 @@ function cube(parent, { label, axes, color, get, set, live, pane }) {
   return box;
 }
 
+// ============================================================================ the LFOs
+// where LFO i of voice k is now: { at: its place in its cycle, v: its value, -1..1 }, or null with the drone off
+const lfoNow = (k, i) => { const s = lab.run && lab.run.status, x = s && s.lfoNow && s.lfoNow[k] && s.lfoNow[k][i]; return x ? { at: x[0], v: x[1] } : null; };
+// how far voice k's LFOs have moved one place now, as a share of its range (0 with the drone off)
+const swing = (k, id) => { const p = D.place(id); return !lab.run || !p ? 0 : st().voices[k].lfo.reduce((a, q, n) => { const amt = q.to.reduce((b, t) => b + (t.dst === id ? t.amt : 0), 0), now = amt && lfoNow(k, n); return now ? a + now.v * amt / 100 * p.scale / 100 : a; }, 0); };
+const swung = (k, ids, get) => () => { const by = ids.map(id => swing(k, id)); if (!by.some(Boolean)) return null; return get().map((x, i) => clamp(x + by[i], 0, 1)); };
+const LONG = 30; // (seconds of an LFO's past the pictures keep)
+function remember(t) { const r = lab.run; if (!r || !r.status || !r.status.lfoNow || t - (r.kept || 0) < 90) return; r.kept = t; r.past.push({ t, v: r.status.lfoNow.map(x => x && x.map(y => y[1])) }); while (r.past.length && t - r.past[0].t > LONG * 1000) r.past.shift(); }
+function trace(g, k, i, x, y, w, h, color) { // what it did, the newest at the right
+  const r = lab.run; if (!r || r.past.length < 2) return; const now = r.past[r.past.length - 1].t; let on = false;
+  g.beginPath(); for (const p of r.past) { const v = p.v[k]; if (!v) { on = false; continue; } const px = x + w * (1 - (now - p.t) / (LONG * 1000)), py = y + h / 2 - v[i] * h * 0.42; g[on ? 'lineTo' : 'moveTo'](px, py); on = true; } g.strokeStyle = color; g.lineWidth = 1.6; g.stroke();
+}
+const dot = (g, x, y) => { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.fillRect(x - 3.5, y - 3.5, 7, 7); g.strokeRect(x - 3.5, y - 3.5, 7, 7); };
+// an LFO's picture: one cycle of its shape and where it is on it; a random one, what it has been doing
+function lfoPicture(g, x, y, w, h, k, i, color) {
+  const M = root.S88, l = st().voices[k].lfo[i], now = lfoNow(k, i), d = clamp(l.depth / 100 + swing(k, 'D' + (i + 1)), 0, 1), Y = v => y + h / 2 - v * h * 0.42, random = D.RANDOM.includes(l.shape);
+  g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke();
+  if (random && now && lab.run.past.length > 1) trace(g, k, i, x, y, w - 4, h, color);
+  else { const n = Math.max(24, Math.round(w / 2)), off = random ? 0 : phaseOf(k, l), pts = random ? M.lfoPicture(l, 6, n) : Array.from({ length: n + 1 }, (_, j) => M.lfoShapeAt(l.shape, ((j / n * 0.9999 + (now ? 0 : off)) % 1) || 0.0001, l));
+    g.beginPath(); pts.forEach((v, j) => g[j ? 'lineTo' : 'moveTo'](x + j / n * w, Y(v * d))); g.strokeStyle = color; g.lineWidth = 1.6; g.stroke(); }
+  if (now) dot(g, random ? x + w - 4 : x + now.at * w, Y(clamp(now.v, -1, 1)));
+}
+const phaseOf = (k, l) => ((l.phase + k * st().spread) % 360) / 360;
+const sent = l => l.to.some(t => t.dst && t.amt);
+function lfoCards(card, v, k, color) {
+  const M = root.S88, i = lab.sel[k], l = v.lfo[i];
+  const tabs = el(card, 'div', 'dl-lfos');
+  v.lfo.forEach((q, n) => { const b = el(tabs, 'button', 'dl-lfo' + (n === i ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', 'LFO ' + (n + 1)); b.setAttribute('aria-pressed', n === i); el(b, 'span', '', 'LFO ' + (n + 1)); const c = el(b, 'canvas');
+    b.onclick = () => { lab.sel[k] = n; draw(); };
+    lab.paint.push(() => { const f = fit(c); if (!f) return; f.g.fillStyle = '#FFF'; f.g.fillRect(0, 0, f.w, f.h); lfoPicture(f.g, 3, 0, f.w - 6, f.h, k, n, sent(q) ? color : '#A8A498'); }); });
+  const kinds = el(card, 'div', 'dl-two');
+  menu(kinds, 'LFO shape', M.LFO_SHAPES.map((n, q) => [q, n]).filter(([q]) => q !== 11), l.shape, q => { l.shape = +q; push(); draw(); });
+  menu(kinds, 'LFO time', M.LFO_DIVS.map((n, q) => [q, q ? n : 'FREE']), l.div, q => { l.div = +q; push(); draw(); });
+  const LOW = D.SLOWEST, ALL = D.FASTEST - LOW, last = M.LFO_DIVS.length - 1; let sl = [];
+  const at = () => [l.div ? (l.div - 1) / (last - 1) : (l.rate - LOW) / ALL, l.depth / 100, l.phase / 360];
+  cube(card, { label: 'LFO ' + (i + 1), axes: ['RATE', 'DEPTH', 'PHASE'], color, get: at, set: n => { if (l.div) l.div = 1 + Math.round(n[0] * (last - 1)); else l.rate = Math.round(LOW + n[0] * ALL); l.depth = Math.round(n[1] * 100); l.phase = Math.round(n[2] * 360); sl.forEach(f => f()); },
+    live: () => { const a = at(), y = l.div ? 0 : swing(k, 'R' + (i + 1)) * 64 / ALL, d = swing(k, 'D' + (i + 1)); return y || d ? [clamp(a[0] + y, 0, 1), clamp(a[1] + d, 0, 1), a[2]] : null; }, // (the other LFOs on this one)
+    pane: Object.assign((g, w, h) => lfoPicture(g, 6, 4, w - 12, h - 8, k, i, color), { always: true }) });
+  if (l.shape === 13) { // CUBE: a wave set's frame is the shape, where it stands
+    menu(card, 'LFO cube', D.CUBES.map(n => [n, n]), l.table, n => { l.table = n; push(); draw(); });
+    cube(card, { label: 'LFO shape', axes: ['X', 'Y', 'Z'], color, get: () => [l.pos / 127, l.posY / 127, l.posZ / 127], set: n => { [l.pos, l.posY, l.posZ] = n.map(q => q * 127); } });
+  }
+  const three = el(card, 'div', 'dl-two'), keep = (x, key) => { sl.push(() => x.setInfoValue(l[key])); return x; };
+  if (l.div) keep(slider(three, 'TIME', l, 'div', 1, last, q => M.LFO_DIVS[Math.round(q)], { def: 14, color, done: () => { const m = card.querySelector('[aria-label="LFO time"]'); if (m) m.value = String(l.div); } }), 'div');
+  else keep(slider(three, 'RATE', l, 'rate', LOW, D.FASTEST, q => D.lfoTime({ rate: q, div: 0 }), { def: 20, color }), 'rate');
+  keep(slider(three, 'DEPTH', l, 'depth', 0, 100, pct, { def: 100, color }), 'depth'); keep(slider(three, 'PHASE', l, 'phase', 0, 360, q => Math.round(q) + '°', { step: 5, def: 0, color }), 'phase');
+  button(three, 'COPY TO ALL', 't-blue', false, () => { D.copyLfo(st(), k, i, lab.run && lab.run.status && lab.run.status.lfoNow); push(); draw(); }).title = 'LFO ' + (i + 1) + ' of every voice becomes this one';
+  const places = D.places(v, i), free = l.to.findIndex(t => !t.dst);
+  l.to.forEach((t, q) => { // its sends: each place, and one row more
+    if (!t.dst && q !== free) return;
+    const row = el(card, 'div', 'dl-send'), list = [['', t.dst ? 'OFF' : 'SEND TO']].concat(places); if (t.dst && !places.some(([id]) => id === t.dst)) list.push([t.dst, (D.place(t.dst) || { name: t.dst }).name]);
+    menu(row, 'Send ' + (q + 1), list, t.dst, d => { t.dst = d; t.amt = d ? t.amt || 40 : 0; push(); draw(); });
+    if (t.dst) slider(row, 'AMOUNT', t, 'amt', -100, 100, () => D.amount(t), { def: 0, color });
+  });
+}
+
 // ============================================================================ a voice
 // the wave where the voice stands in its cube, two cycles; where it moves, the wave as it is now
 const wavePane = v => (g, w, h, at, now) => {
@@ -161,8 +219,9 @@ const wavePane = v => (g, w, h, at, now) => {
   draw(now, '#111', 2);
 };
 // what the delay and the filter bring out: the loop's response, 30 Hz to 12 kHz
-const loopPane = (v, color) => (g, w, h) => {
-  const f0 = D.pitch(st(), v).hz * Math.pow(2, v.tune / 12), a = 1 - Math.exp(-2 * Math.PI * 200 * Math.pow(2, 5.907 * v.tone / 100) / 48000), fc = 60 * Math.pow(2, 6.644 * v.cutoff / 100), amt = v.fbDelay * 0.0115, ring = v.fbFilter * 0.016;
+const loopPane = (v, k, color) => (g, w, h, at, now) => {
+  const by = (x, id) => clamp(x / 100 + swing(k, id), 0, 1), tune = clamp(v.tune + swing(k, 'TUNE') * 48, -24, 24);
+  const f0 = D.pitch(st(), v).hz * Math.pow(2, tune / 12), a = 1 - Math.exp(-2 * Math.PI * 200 * Math.pow(2, 5.907 * by(v.tone, 'TONE')) / 48000), fc = 60 * Math.pow(2, 6.644 * by(v.cutoff, 'CUT')), amt = now[1] * 1.15, ring = now[2] * 1.6;
   g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beginPath(); for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 30) / Math.log(400) * w; g.moveTo(x, 0); g.lineTo(x, h); } g.moveTo(0, h * 0.72); g.lineTo(w, h * 0.72); g.stroke();
   g.beginPath();
   for (let i = 0; i <= w * 2; ++i) {
@@ -174,7 +233,7 @@ const loopPane = (v, color) => (g, w, h) => {
   g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
   g.font = '800 9px ' + FONT; g.fillStyle = '#6E6A5F'; g.fillText('100', Math.log(100 / 30) / Math.log(400) * w + 2, h - 4); g.fillText('1k', Math.log(1000 / 30) / Math.log(400) * w + 2, h - 4);
 };
-function insertSlot(card, v, i, color) {
+function insertSlot(card, v, i, k0, color) {
   const M = root.S88, x = v.ins[i], type = M.INSERT_TYPES.find(t => t.name === x.type) || M.INSERT_TYPES[0], box = el(card, 'div', 'dl-ins'), top = el(box, 'div', 'dl-row');
   menu(top, 'Insert ' + (i + 1), M.INSERT_TYPES.filter(t => t.name !== 'USER' && t.name !== 'VOCODER').map(t => [t.name, t.name === 'OFF' ? 'INSERT ' + (i + 1) : t.name]), x.type, name => {
     const t = M.INSERT_TYPES.find(q => q.name === name); v.ins[i] = D.slot({ type: name, mix: t.mix ?? 100, p: t.params.map(q => q.def) }); push(); draw(); });
@@ -182,7 +241,8 @@ function insertSlot(card, v, i, color) {
   const on = button(top, x.on ? 'ON' : 'BYPASSED', x.on ? 't-green' : '', x.on, () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on);
   if (Array.isArray(type.modes)) menu(top, 'Mode', type.modes.map((n, k) => [k, n]), x.mode, m => { x.mode = +m; push(); });
   const P = type.params, show = (p, val) => p.list ? p.list[clamp(Math.round(val), 0, p.list.length - 1)] : Math.round(val), span = k => P[k].max - P[k].min;
-  if (P.length >= 3) cube(box, { label: x.type, axes: P.slice(0, 3).map(p => p.label.slice(0, 11)), color, get: () => [0, 1, 2].map(k => (x.p[k] - P[k].min) / span(k)),
+  const three = () => [0, 1, 2].map(k => (x.p[k] - P[k].min) / span(k));
+  if (P.length >= 3) cube(box, { label: x.type, axes: P.slice(0, 3).map(p => p.label.slice(0, 11)), color, get: three, live: swung(k0, [1, 2, 3].map(q => 'I' + (i + 1) + 'P' + q), three),
     set: n => n.forEach((q, k) => { const r = P[k].min + q * span(k); x.p[k] = P[k].list ? Math.round(r) : r; }),
     pane: (g, w, h) => { g.font = '800 10px ' + FONT; P.slice(0, 3).forEach((p, k) => { const y = 16 + k * (h - 8) / 3; g.fillStyle = '#6E6A5F'; g.fillText(p.label, 6, y, w - 12); g.fillStyle = '#111'; g.fillText(String(show(p, x.p[k])), 6, y + 13, w - 12); }); } });
   const row = el(box, 'div', 'dl-two');
@@ -205,13 +265,11 @@ function voiceCard(parent, k) {
   slider(a, 'FINE', v, 'fine', -50, 50, q => signed(q, 'ct'), { step: 0.5, def: 0, color, spread: false, done: labels });
   slider(a, 'LEVEL', v, 'level', 0, 100, pct, { def: 80, color });
   slider(a, 'PAN', v, 'pan', -100, 100, q => q ? (q < 0 ? 'L' : 'R') + Math.abs(q) : 'C', { def: 0, color });
-  slider(a, 'MOVE', v, 'move', 0, 100, pct, { def: 25, color });
-  slider(a, 'RATE', v, 'rate', 0, 100, q => (0.02 * Math.pow(2, 12 * q * 0.74 / 127)).toFixed(2) + 'Hz', { def: 30, color });
-  slider(a, 'SWELL', v, 'swell', 0, 100, pct, { def: 20, color });
-  slider(a, 'NOISE', v, 'noise', 0, 100, pct, { def: 0, color });
+  slider(a, 'NOISE', v, 'noise', 0, 100, pct, { def: 0, color }).classList.add('dl-wide');
+  el(card, 'div', 'dl-sub', 'LFOS'); lfoCards(card, v, k, color);
   el(card, 'div', 'dl-sub', 'FEEDBACK');
-  const pane = loopPane(v, color); pane.always = true;
-  cube(card, { label: 'Feedback', axes: ['PITCH', 'DELAY', 'FILTER'], color, get: () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100], set: n => { [v.fbPitch, v.fbDelay, v.fbFilter] = n.map(q => q * 100); }, pane });
+  const pane = loopPane(v, k, color), three = () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100]; pane.always = true;
+  cube(card, { label: 'Feedback', axes: ['PITCH', 'DELAY', 'FILTER'], color, get: three, live: swung(k, ['FBP', 'FBD', 'FBF'], three), set: n => { [v.fbPitch, v.fbDelay, v.fbFilter] = n.map(q => q * 100); }, pane });
   const b = el(card, 'div', 'dl-two');
   slider(b, 'TUNE', v, 'tune', -24, 24, q => signed(q, 'st'), { def: 0, color });
   slider(b, 'TONE', v, 'tone', 0, 100, q => Math.round(200 * Math.pow(2, 5.907 * q / 100)) + 'Hz', { def: 60, color });
@@ -219,7 +277,7 @@ function voiceCard(parent, k) {
   slider(b, nextName, v, 'next', 0, 100, pct, { def: 0, color: COLORS[(k + 1) % 4] });
   menu(b, 'How it goes into the next voice', D.NEXT_MODES.map(([n], i) => [i, nextName + ': ' + n]), v.nextMode, m => { v.nextMode = +m; push(); }).classList.add('dl-wide');
   el(card, 'div', 'dl-sub', 'INSERTS');
-  insertSlot(card, v, 0, color); insertSlot(card, v, 1, color);
+  insertSlot(card, v, 0, k, color); insertSlot(card, v, 1, k, color);
 }
 function bank(parent) {
   const s = st(), card = el(parent, 'section', 'raw-card'); el(card, 'div', 'raw-card-title', 'FILTER BANK');
@@ -276,9 +334,15 @@ function beating(p, r, pal, t) { // each pair of voices: how fast they beat, as 
     g.fillStyle = COLORS[a]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x0, y); for (const d of [1, -1]) for (let j = 0; j <= 60; ++j) { const u = d > 0 ? j / 60 : 1 - j / 60, e = Math.abs(Math.cos(Math.PI * z.hz * ((r ? t : 0) - (1 - u) * 4))); g.lineTo(x0 + u * (x1 - x0), y - d * e * row * 0.36); } g.fill(); g.globalAlpha = 1;
   });
 }
+function motion(p, pal) { // every LFO of the four voices, the last half minute
+  const f = fit(p.cvs); if (!f) return; const { g, w, h } = f, cw = w / 4, rh = h / 4; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); g.font = '700 9px ' + FONT; g.textBaseline = 'middle';
+  st().voices.forEach((v, k) => { g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; if (k) { g.beginPath(); g.moveTo(k * cw, 0); g.lineTo(k * cw, h); g.stroke(); }
+    v.lfo.forEach((l, i) => { const y = i * rh, x = k * cw + 14, on = sent(l), ink = on ? COLORS[k] : '#C9C5B9', now = lfoNow(k, i); g.fillStyle = on ? pal.text : pal.muted; g.fillText(String(i + 1), k * cw + 5, y + rh / 2); trace(g, k, i, x, y, cw - 24, rh, ink); if (now) dot(g, x + cw - 24, y + rh / 2 - clamp(now.v, -1, 1) * rh * 0.42); }); });
+}
 function pictures(parent) {
   const row = el(parent, 'div', 'dl-pics'), pic = (name, cls) => { const b = el(row, 'figure', 'dl-pic ' + cls), cvs = el(b, 'canvas'); el(b, 'figcaption', '', name); cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', name); return { cvs }; };
-  lab.pics = { wave: pic('WAVEFORM', 'w5'), spec: pic('SPECTRUM', 'w7'), roll: pic('SPECTROGRAM', 'w5'), xy: pic('STEREO', 'w2'), part: pic('PARTIALS', 'w3'), beat: pic('BEATING', 'w2') };
+  lab.pics = { wave: pic('WAVEFORM', 'w5'), spec: pic('SPECTRUM', 'w7'), roll: pic('SPECTROGRAM', 'w5'), xy: pic('STEREO', 'w2'), part: pic('PARTIALS', 'w3'), beat: pic('BEATING', 'w2'), lfos: pic('LFOS', 'w12') };
+  slider(el(parent, 'div', 'dl-spread'), 'LFO PHASE, VOICE TO VOICE', st(), 'spread', 0, 180, q => Math.round(q) + '°', { step: 5, def: 0 });
 }
 const NONE = { mono: new Float32Array(1024), l: new Float32Array(1024), r: new Float32Array(1024), bins: new Uint8Array(1024), sampleRate: 48000 };
 let last = 0, slow = 0;
@@ -295,7 +359,8 @@ function frame(t) {
   const info = S.analyzeFrame(data, 120, { nowMs: t });
   S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
   if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
-  beating(p.beat, r, pal, t / 1000);
+  beating(p.beat, r, pal, t / 1000); remember(t); motion(p.lfos, pal);
+  if (r && r.bpm !== bpm()) push(); // (the song's tempo moved: the synced LFOs and inserts go with it)
   for (const f of lab.paint) f();
   const m = r && r.status && r.status.meters; lab.meters.forEach((e, k) => { e.style.width = pct(m ? clamp(Math.sqrt(m[k] || 0) * 110, 0, 100) : 0); });
 }

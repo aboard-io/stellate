@@ -1208,6 +1208,13 @@ void Engine::voiceStatus(int t, float decay) {
     }
     st.filtOn[t] = vi >= 0 && voices[size_t(t * numVoices + vi)].filtOn; // (the filter's place, for SOUND's filter cube)
     if (st.filtOn[t]) for (int a = 0; a < 3; ++a) st.filtPos[t][a] = voices[size_t(t * numVoices + vi)].filtAt[a];
+    st.lfoRun[t] = vi >= 0;
+    if (vi >= 0) for (int k = 0; k < 4; ++k) {
+        const auto& v = voices[size_t(t * numVoices + vi)];
+        const double at = v.lfoPh[k] + double(P.lfo[size_t(k)].phase);
+        st.lfoNow[t][k][0] = float(at - std::floor(at));
+        st.lfoNow[t][k][1] = v.lfoNow[k];
+    }
     for (int k = 0; k < 4; ++k) { // (every LFO's place in its cube, for MOD's cubes: where its SHAPE routes have it now)
         const Lfo& L = P.lfo[size_t(k)];
         const int place = lfoPlace(L.shape);

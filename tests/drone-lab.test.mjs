@@ -66,7 +66,7 @@ test('every feedback at its most, and all together: bounded, finite, no offset, 
 
 test('the whole lab at its most stays under the limiter', async () => {
   const s = D.preset('west'); s.drive = s.space = 1; s.level = 100; s.bands = s.bands.map(() => 1);
-  s.voices.forEach((v, k) => Object.assign(v, { level: 100, fbPitch: 100, fbDelay: 100, fbFilter: 100, next: 100, nextMode: k, move: 100, swell: 100, noise: 100, rate: 100 }));
+  s.voices.forEach((v, k) => Object.assign(v, { level: 100, fbPitch: 100, fbDelay: 100, fbFilter: 100, next: 100, nextMode: k, noise: 100, lfo: [['X', 'Y', 'FBD', 'PITCH'], ['Z', 'FBF', 'CUT', 'R1'], ['FBP', 'TUNE', 'TONE', 'D2'], ['LEVEL', 'PAN', 'R3', 'D1']].map((to, i) => D.lfo({ rate: [20, 60, 90, 127][(i + k) % 4], shape: [0, 4, 7, 6][i], to: to.map(dst => ({ dst, amt: 100 })) })) }));
   const e = await start(s), a = look(e.render(10)); assert.equal(a.bad, 0); assert.ok(a.peak <= 0.72, String(a.peak)); assert.ok(Math.abs(a.dc) < 2e-3);
 });
 
@@ -81,6 +81,59 @@ test('a value moved while it sounds does not click', async () => {
     const at = corners(e.render(0.4)); e.render(2); const after = corners(e.render(0.5));
     assert.ok(at < 2 * Math.max(before, after) + 0.002, `${name}: ${at} beside ${before} and ${after}`);
   }
+});
+
+// ---------------------------------------------------------------- the LFOs
+const lfos = (...l) => [0, 1, 2, 3].map(i => D.lfo(l[i])), go = (dst, amt = 100) => ({ dst, amt });
+const built = JSON.stringify((await engine()).status()).includes('"lfoNow"'); // (a wasm from before the slow rates and the phases: those two tests wait for wasm/build.sh)
+
+test('every place an LFO can go is the engine\'s, and is heard', async () => {
+  const v0 = { fbPitch: 40, fbDelay: 50, fbFilter: 50, ins: [{ type: 'PHASER' }, { type: 'ENSEMBLE' }] }, ids = D.places(D.voice(v0), 0).map(([id]) => id), dests = new Set(M.DESTS.map(d => d.id));
+  const play = async lfo => { const { e } = await bare({ ...v0, lfo }); return e.render(1.5); };
+  const other = { rate: 70, to: [go('Y', 60)] }, still = await play(lfos({ rate: 60 }, other, other, other));
+  for (const id of ids) {
+    assert.ok(dests.has(D.place(id).dst), id); const a = await play(lfos({ rate: 60, to: [go(id)] }, other, other, other)); let d = 0, n = 0;
+    for (let i = 0; i < a.L.length; ++i) { d += (a.L[i] - still.L[i]) ** 2; n += still.L[i] ** 2; } assert.ok(d > n * 1e-6, id + ' does nothing: ' + d / n);
+  }
+});
+
+test('LFOs at full depth on every feedback: bounded at every speed and shape, one voice and four', async () => {
+  const most = { fbPitch: 100, fbDelay: 100, fbFilter: 100, level: 100 }, worst = [];
+  const cases = []; for (const rate of [20, 60, 90, 127]) for (const shape of [0, 4, 6]) cases.push([rate, shape, false, 0]); for (let m = 0; m < 4; ++m) cases.push([75, 0, true, m], [127, 4, true, m]);
+  for (const [rate, shape, all, nextMode] of cases) {
+    const one = { rate, shape }, lfo = lfos({ ...one, to: [go('FBP'), go('TUNE'), go('R2')] }, { ...one, rate: rate * 0.9, to: [go('FBD'), go('TONE'), go('R3')] }, { ...one, rate: rate * 0.8, to: [go('FBF'), go('CUT'), go('D1')] }, { ...one, rate: rate * 0.7, to: [go('PITCH'), go('LEVEL'), go('X'), go('PAN')] });
+    const { e } = await bare({ ...most, next: all ? 100 : 0, nextMode, lfo }, all), a = look(e.render(3)), b = look(e.render(5)), p = Math.max(a.peak, b.peak);
+    worst.push([p, Math.abs(b.dc), `${all ? 'four, ' + D.NEXT_MODES[nextMode][0] : 'one'}, ${D.lfoTime({ rate })}, ${M.LFO_SHAPES[shape]}`]);
+    assert.equal(a.bad + b.bad, 0); assert.ok(p < (all ? 3 : 1), 'peak ' + p); assert.ok(Math.abs(b.dc) < 5e-3, 'offset ' + b.dc); assert.ok(b.rms < a.rms * 2 + 0.02, 'it grows'); assert.ok(b.rms > 0.002, 'silent');
+  }
+  for (const all of ['one', 'four']) { const w = worst.filter(x => x[2].startsWith(all)).sort((x, y) => y[0] - x[0])[0]; console.log(`     the loudest of ${all}: peak ${db(w[0]).toFixed(1)} dB (${w[2]}); most offset ${Math.max(...worst.filter(x => x[2].startsWith(all)).map(x => x[1])).toExponential(1)}`); }
+});
+
+test('voices thrown together at random, everything routed: finite and under the limiter', async () => {
+  let seed = 7; const r = () => (seed = (seed * 48271) % 2147483647) / 2147483647, pick = a => a[Math.floor(r() * a.length)], h = () => r() * 100;
+  for (let n = 0; n < 16; ++n) {
+    const s = D.preset('cab55'); Object.assign(s, { drive: r(), space: r(), level: 100, spread: h() });
+    s.voices = [0, 1, 2, 3].map(() => { const v = D.voice({ ratio: Math.floor(r() * 26), cube: pick(D.CUBES), x: h(), y: h(), z: h(), noise: h(), level: 100, fbPitch: h(), fbDelay: h(), fbFilter: h(), next: h(), nextMode: Math.floor(r() * 4), tune: r() * 48 - 24, tone: h(), cutoff: h(), ins: [{ type: pick(['PHASER', 'ENSEMBLE', 'MULTIMODE', 'OFF']) }] });
+      v.lfo = [0, 1, 2, 3].map(k => D.lfo({ shape: pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13]), rate: r() * 175 - 48, div: r() < 0.2 ? 1 + Math.floor(r() * 20) : 0, phase: r() * 360, to: [0, 1, 2, 3].map(() => go(pick(D.places(v, k))[0], r() * 200 - 100)) })); return v; });
+    assert.deepEqual([...S.validate(D.song(s))], []); const e = await start(s), a = look(e.render(3)); assert.equal(a.bad, 0, 'case ' + n); assert.ok(a.peak <= 0.75, 'case ' + n + ' ' + a.peak); assert.ok(Math.abs(a.dc) < 5e-3, 'case ' + n + ' offset ' + a.dc);
+  }
+});
+
+test('LEVEL swings under the voice\'s own level, and a slow LFO or a changed one does not click', async () => {
+  const v = { cube: 'ANALOG CUBE', x: 0, y: 0, z: 0 }, plain = await bare({ ...v }), top = look(plain.e.render(4)).peak, sw = await bare({ ...v, lfo: lfos({ rate: 75, to: [go('LEVEL')] }) }), a = look(sw.e.render(4)); assert.ok(a.peak < top * 1.1, a.peak + ' over ' + top); assert.ok(a.peak > top * 0.8);
+  plain.e.render(1); const quiet = corners(plain.e.render(1));
+  for (const id of ['LEVEL', 'PAN', 'PITCH', 'X', 'FBD', 'FBF']) { const { e, s } = await bare({ ...v, fbDelay: 50, fbFilter: 50, lfo: lfos({ rate: 40, to: [go(id, 60)] }) }); e.render(3); const c = corners(e.render(3)); assert.ok(c < 3 * quiet + 0.004, `${id} at 5 s: ${c} beside ${quiet}`);
+    const was = D.allValues(s); s.voices[0].lfo[0].to[0].amt = 0; e.call('setValues', D.changes(was, D.allValues(s))); const d = corners(e.render(0.4)); assert.ok(d < 3 * quiet + 0.01, `${id} let go: ${d} beside ${quiet}`); }
+});
+
+test('the slowest cycles, and the four voices held apart in phase', { skip: !built && 'the wasm is older than the LFOs\' phase: sh wasm/build.sh' }, async () => {
+  const s = D.preset('cab55'); s.spread = 90; s.voices.forEach(v => { v.lfo = lfos({ rate: -48, to: [go('X')] }, { rate: 0, phase: 180, to: [go('Y')] }, { div: 20, to: [go('Z')] }, { shape: 7, rate: 40, to: [go('PAN')] }); });
+  const e = await start(s), one = e.render(1) && e.status().lfoNow, two = e.render(10) && e.status().lfoNow, gone = (k, i) => ((two[k][i][0] - one[k][i][0]) + 1) % 1;
+  assert.ok(Math.abs(gone(0, 0) - 10 / D.lfoSecs({ rate: -48 })) < 2e-3, String(gone(0, 0))); assert.ok(Math.abs(gone(0, 1) - 0.2) < 5e-3); assert.ok(Math.abs(gone(0, 2) - 10 / 64) < 5e-3, String(gone(0, 2)));
+  for (let k = 0; k < 4; ++k) { assert.ok(Math.abs((two[k][0][0] - two[0][0][0] + 1) % 1 - k / 4) < 2e-3); assert.ok(Math.abs(two[k][1][1] - Math.sin(2 * Math.PI * two[k][1][0])) < 1e-2); }
+  assert.ok(new Set(two.map(x => x[3][1].toFixed(3))).size === 4, 'each voice its own drift');
+  const t = D.preset('tanpura'); t.spread = 30; const f = await start(t), was = D.allValues(t); f.render(7); D.copyLfo(t, 1, 0, f.status().lfoNow); f.call('setValues', D.changes(was, D.allValues(t))); f.render(1); // (COPY TO ALL: in step from there on)
+  const now = f.status().lfoNow; for (let k = 0; k < 4; ++k) assert.ok(Math.abs(((now[k][0][0] - now[1][0][0] - (k - 1) / 12 + 2.5) % 1) - 0.5) < 5e-3, 'voice ' + (k + 1) + ' out of step');
 });
 
 test('the notes let go: silent in a few seconds, whatever was going round', async () => {
