@@ -172,8 +172,9 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     return out;
   };
   for (const preset of ['MODEL NYLON GUITAR', 'MODEL ELECTRIC GUITAR', 'MODEL ELECTRIC BASS']) {
-    const name = preset.slice(6), top = preset.includes('BASS') ? 43 : 64, under = preset.includes('BASS') ? 38 : 59;
-    // (a) the top string open, then seven frets up on it (out of a slur's reach), or the next string down: the first
+    const name = preset.slice(6), top = preset.includes('BASS') ? 43 : 65, under = preset.includes('BASS') ? 38 : 59;
+    // (a) the top string (on the guitars at its first fret: an open E4 is also the low E's 4th partial and the A's 3rd,
+    // and those strings, which nobody stopped, rightly ring on at its pitch), then seven frets up on it (out of a slur's reach), or the next string down: the first
     // note's fundamental (its level by a 0.2 s DFT at its frequency) from 0.8 s on against the same note alone
     const tone = (x, f, a, b) => { let re = 0, im = 0, n = 0; for (let i = Math.round(a * sr); i < Math.round(b * sr); ++i, ++n) { re += x[i] * Math.cos(2 * Math.PI * f * i / sr); im += x[i] * Math.sin(2 * Math.PI * f * i / sr); } return 20 * Math.log10(Math.hypot(re, im) / n + 1e-30); };
     const first = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }], secs: 2 });
@@ -181,6 +182,12 @@ for (const preset of ['MODEL NYLON GUITAR', 'MODEL STEEL GUITAR', 'MODEL ELECTRI
     const cross = await play({ preset, notes: [{ t: 0, key: top, vel: 100, off: 2 }, { t: 0.6, key: under, vel: 100, off: 2 }], secs: 2 });
     const ref = tone(first, hz(top), 0.8, 1.0), dSame = tone(same, hz(top), 0.8, 1.0) - ref, dCross = tone(cross, hz(top), 0.8, 1.0) - ref;
     check(`${name}: a string plucked again stops its old note; another string rings on`, dSame < -20 && Math.abs(dCross) < 3, `the first note's fundamental 0.2 s after: plucked again on its string ${dSame.toFixed(1)} dB, a note on another string ${dCross.toFixed(1)} dB`);
+    if (preset.includes('NYLON')) { // (and the open E4: what the low E and the A picked up of it, no more: with the struck string's part left in them it was -9.5 dB)
+      const e = await play({ preset, notes: [{ t: 0, key: 64, vel: 100, off: 2 }], secs: 1.1 });
+      const again = await play({ preset, notes: [{ t: 0, key: 64, vel: 100, off: 2 }, { t: 0.6, key: 71, vel: 100, off: 2 }], secs: 1.1 });
+      const d = tone(again, hz(64), 0.8, 1.0) - tone(e, hz(64), 0.8, 1.0);
+      check(`${name}: the strings that answer keep only what they picked up`, d < -12 && d > -40, `an open E4 0.2 s after its string is plucked again: ${d.toFixed(1)} dB`);
+    }
     // (b) a hammer-on: a held note, two frets up on the same string 0.4 s later, held over it
     const lo = top - 4, hiK = top - 2;
     const ham = await play({ preset, notes: [{ t: 0, key: lo, vel: 100, off: 1.2 }, { t: 0.4, key: hiK, vel: 100, off: 1.2 }], secs: 1.4 });
