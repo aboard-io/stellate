@@ -678,8 +678,10 @@ window.S88App.splFiles = {
     "look-comp",
     "lowpass",
     "machine-echo",
+    "magnetic-tape",
     "mid-side",
     "noise-gate",
+    "one-cell",
     "ota-filter",
     "patch-auto-wah",
     "patch-bank-vocoder",
@@ -707,6 +709,7 @@ window.S88App.splFiles = {
     "stiff-string",
     "string",
     "tape",
+    "thick-bass",
     "three-combs",
     "trance-gate",
     "transient",
@@ -1431,9 +1434,12 @@ window.S88App.splPaths = {
   "effects/fuzz-2x": "effects/drive/fuzz-2x",
   "effects/half-squash": "effects/drive/half-squash",
   "effects/lo-fi": "effects/drive/lo-fi",
+  "effects/magnetic-tape": "effects/drive/magnetic-tape",
+  "effects/one-cell": "effects/drive/one-cell",
   "effects/patch-bass-split": "effects/drive/patch-bass-split",
   "effects/patch-cab-sim": "effects/drive/patch-cab-sim",
   "effects/patch-dirt-box": "effects/drive/patch-dirt-box",
+  "effects/thick-bass": "effects/drive/thick-bass",
   "effects/compressor": "effects/dynamics/compressor",
   "effects/de-esser": "effects/dynamics/de-esser",
   "effects/duck": "effects/dynamics/duck",
@@ -1885,6 +1891,18 @@ window.S88App.splMetadata = {
     "icon": "fx:LO-FI",
     "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle."
   },
+  "effects/magnetic-tape": {
+    "title": "Magnetic Tape",
+    "factory": "20",
+    "icon": "fx:TAPE",
+    "about": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine."
+  },
+  "effects/one-cell": {
+    "title": "One Cell",
+    "factory": "22",
+    "icon": "fx:EXCITER",
+    "about": "Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch."
+  },
   "effects/patch-bass-split": {
     "title": "Bass Split patch",
     "icon": "link",
@@ -1899,6 +1917,12 @@ window.S88App.splMetadata = {
     "title": "Dirt Box patch",
     "icon": "link",
     "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften."
+  },
+  "effects/thick-bass": {
+    "title": "Thick Bass",
+    "factory": "21",
+    "icon": "fx:FUZZ",
+    "about": "Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up."
   },
   "effects/compressor": {
     "title": "Compressor",

@@ -1,0 +1,192 @@
+# @title Magnetic Tape
+# @factory 20
+# @icon fx:TAPE
+# @about Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine.
+effect "MAGNETIC TAPE"
+  about "Tape that remembers which way it was last magnetised. A worn head and an uneven motor play it back."
+  knob DRIVE = 40
+  knob SATURATION = 40
+  knob BIAS = 70
+  knob SPEED = 67
+  knob WEAR = 15
+  knob WOW = 15
+  knob MIX = 100
+  faceplate "Magnetic Tape"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control DRIVE "Drive" linear -12 18 "dB" "Record harder. The level stays close to the original."
+  control SATURATION "Saturation" exp 0.5 4 "x" "Fill the tape sooner."
+  control BIAS "Bias" linear 0 100 "%" "Lower it and quiet sounds turn thin and gritty."
+  control SPEED "Speed" exp 3.75 30 "ips" "Slow tape loses treble. The bump in the bass sinks with it."
+  control WEAR "Wear" linear 0 100 "%" "Dull the head and hold the tape further from it."
+  control WOW "Wow" linear 0 100 "%" "Let the pitch drift and flutter."
+  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  picture transfer
+  handle DRIVE across
+  line reelL = 0.05
+  line reelR = 0.05
+  line cleanL = 0.05
+  line cleanR = 0.05
+  state slow = 0
+  state fast = 0
+  state dust = 1
+  state wander = 0
+  state drag = 0
+
+  # The curve the tape would follow with no memory: Langevin's, from an algebraic fit.
+  def curve(field, knee)
+    let q = field * knee
+    return 3 * field / (1 + sqrt(q * q + 4))
+  end
+
+  let gain = fromDb(scaled(DRIVE))
+  let knee = scaled(SATURATION)
+  let free = 0.4 + 0.55 * BIAS
+  let grip = 1 / (0.35 - 0.2 * BIAS)
+  let coupling = 0.03
+  # A steady tone at -12 dB comes back as loud as it went in.
+  let push = gain * 0.25
+  let caught = free + (1 - free) * (1 - exp(-0.45 * push * grip))
+  let level = 0.25 * (1 - coupling) / (curve(push * 0.6, knee) / 0.6 * caught)
+  let drain = 1 - exp(-75 / sr)
+
+  # What the head loses to its spacing from the tape, the thickness of the layer
+  # and the width of its gap, in thousandths of a millimetre, at one frequency.
+  # Two gentle low-pass steps are set to lose the same there.
+  let ips = scaled(SPEED)
+  let spacing = 0.4 + 10 * WEAR * WEAR
+  let layer = 2
+  let gap = 2 + 8 * WEAR
+  let probe = min(10000, sr * 0.4, 5600 * ips / (spacing + layer * 0.5))
+  let wave = 6.283185307179586 * probe / (ips * 25400)
+  let across = wave * gap * 0.5
+  let loss = exp(0 - wave * spacing) * (1 - exp(0 - wave * layer)) / (wave * layer) * sin(across) / across
+  let turn = (1 - loss * cos(6.283185307179586 * probe / sr)) / (1 - loss)
+  let dull = 1 - turn + sqrt(turn * turn - 1)
+  let bump = 10 + 4 * ips
+
+  # Keep the original as late as the tape, so the two line up in the mix.
+  write(cleanL, left)
+  write(cleanR, right)
+
+  for x in stereo
+    state a0 = 0
+    state a1 = 0
+    state a2 = 0
+    state a3 = 0
+    state b0 = 0
+    state b1 = 0
+    state b2 = 0
+    state b3 = 0
+    state c0 = 0
+    state c1 = 0
+    state c2 = 0
+    state c3 = 0
+    state d0 = 0
+    state d1 = 0
+    state d2 = 0
+    state d3 = 0
+    state odd = 0
+    state field = 0
+    state target = 0
+    state walls = 0
+    state magnet = 0
+    state offset = 0
+    state dark1 = 0
+    state dark2 = 0
+
+    # Two samples for each one in, through a pair of all-pass chains.
+    let input = x * gain
+    let up1 = (input - a1) * 0.04536216434896102 + a0
+    let up2 = (up1 - a2) * 0.33714968797907374 + a1
+    let first = (up2 - a3) * 0.7080641363635384 + a2
+    a0 = input
+    a1 = up1
+    a2 = up2
+    a3 = first
+    let up4 = (input - b1) * 0.16808748123450207 + b0
+    let up5 = (up4 - b2) * 0.5223778543083537 + b1
+    let second = (up5 - b3) * 0.8974455911727738 + b2
+    b0 = input
+    b1 = up4
+    b2 = up5
+    b3 = second
+
+    # Jiles and Atherton: pinned walls chase the curve, and only as fast as the
+    # field moves. Each step is solved exactly for a field that moves in a line.
+    repeat 2 as half
+      let now = first
+      if half == 1
+        now = second
+      end
+      now = now + magnet * coupling
+      let aim = curve(now, knee)
+      let move = now - field
+      let travel = max(abs(move) * grip, 0.000001)
+      let keep = exp(0 - travel)
+      let lag1 = (aim - target) * (1 - keep) / travel
+      let pull = aim - lag1 + (walls - target) * keep - walls
+      if pull * move < 0
+        pull = 0
+      end
+      walls = walls + pull
+      field = now
+      target = aim
+      magnet = walls + (aim - walls) * free
+      if half == 0
+        first = magnet
+      else
+        second = magnet
+      end
+    end
+
+    # Back to one sample.
+    let down1 = (first - c1) * 0.04536216434896102 + c0
+    let down2 = (down1 - c2) * 0.33714968797907374 + c1
+    let even = (down2 - c3) * 0.7080641363635384 + c2
+    c0 = first
+    c1 = down1
+    c2 = down2
+    c3 = even
+    let down4 = (odd - d1) * 0.16808748123450207 + d0
+    let down5 = (down4 - d2) * 0.5223778543083537 + d1
+    let late = (down5 - d3) * 0.8974455911727738 + d2
+    d0 = odd
+    d1 = down4
+    d2 = down5
+    d3 = late
+    odd = second
+    let y = (even + late) * 0.5 * level
+    offset = offset + (y - offset) * drain
+    let played = y - offset
+    let thump = bandpass(played, bump, 0.8)
+    dark1 = dark1 + (played + thump * 0.25 - dark1) * dull
+    dark2 = dark2 + (dark1 - dark2) * dull
+    x = dark2
+  end
+  write(reelL, left)
+  write(reelR, right)
+
+  # The reel turns slowly and the capstan with the speed of the tape. Each turn
+  # of the reel also drags the tape a little ahead or behind.
+  slow = slow + 0.7 / sr
+  if slow >= 1
+    slow = slow - 1
+    dust = nextSeed(dust)
+    drag = seedNoise(dust)
+  end
+  fast = fast + ips * 0.67 / sr
+  fast = fast - floor(fast)
+  wander = wander + (drag - wander) * (3 / sr)
+  let loose = slideKnob(WOW)
+  let reach = loose * loose * sr
+  let middle = 3 + reach * 0.0022
+  let place = middle + reach * (sinTurns(slow) * 0.0013 + wander * 0.0007) + reach * sinTurns(fast) * (0.0003 / ips)
+  let wetL = cubicTap(reelL, place)
+  let wetR = cubicTap(reelR, place)
+  let dryL = cubicTap(cleanL, middle + 3)
+  let dryR = cubicTap(cleanR, middle + 3)
+  left = dryL + (wetL - dryL) * MIX
+  right = dryR + (wetR - dryR) * MIX
+end

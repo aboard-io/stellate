@@ -10217,6 +10217,20 @@ in each loop, DECAY, TONE and SIZE (the four lines' times together, x0.5 .. x2) 
 KNOB once read the knob's register before the knob was made, so TAPE DELAY's TIME played at the knob's raw value;
 the compiler now orders a DELAY after what times it, as a TAPE's heads.)
 
+**Character effects in SPL** (ui/spl/effects/drive, factory numbers 20 to 22). Each runs its nonlinear part at twice the
+rate through the chip's own half-band all-passes, written out in SPL, matches its loudness for a tone at -12 dB, takes
+out any steady offset and delays the dry sound to match, so MIX does not comb.
+
+| effect | cycles | settings | the method |
+|---|---|---|---|
+| MAGNETIC TAPE | 1117 | DRIVE, SATURATION, BIAS, SPEED (3.75..30 ips), WEAR, WOW, MIX | the Jiles-Atherton model of magnetisation (published 1986, and for tape in 2019): domain walls chase the Langevin curve only as fast as the field moves, plus a share that springs back. Magnetisation depends on the path of the field and not on its speed, so it is stepped in the field, each step solved in closed form for a field that moves in a line. That stays bounded at any drive. The curve is an algebraic fit, x / (1 + sqrt(x^2 + 4)), within 0.021 of Langevin's. BIAS stands for the bias tone: it narrows the loop and raises the share that springs back; no carrier is run. Then the published losses for spacing, thickness and gap, matched by two one-pole low-passes at one frequency (within 1.5 dB of the formula until it is 15 dB down), a head bump that moves with SPEED, and wow, wander and flutter |
+| THICK BASS | 1022 | BOOST, CORNER, GROWL, DRIVE, TYPE (SOFT, TUBE, HARD, FOLD), BIAS, NOISE, DULL, MIX | the lows lifted and distorted on their own, hiss that follows the level, one of four curves, a low-pass |
+| ONE CELL | 1027 | DRIVE, SQUASH, STAB, LEAN, OPEN, TUNE, RING, RATE, SWAY, WIDTH, MIX | one gated recurrent unit (published 2014) with its weights on the knobs: SQUASH is the input's weight in both gates, STAB the memory's, OPEN the update gate's bias, LEAN the candidate's; then a tuned comb that drifts |
+
+At -12 dB and starting settings, what folds back from a 5 kHz tone is 57 dB below it for MAGNETIC TAPE and more than
+87 dB for the other two. With DRIVE and SATURATION full the tape's is 42 dB below, and 31 dB for a tone at -3 dB: twice
+the rate is what the budget holds. tests/spl.test.mjs holds all three to plain SPL and to the engine, bit for bit.
+
 Waiting on per-sample regions (roadmap 1k): hand-written zero-delay-feedback filters and other circuits as
 microcode, short combs and allpasses (plucked strings, dispersion), fractional-delay allpasses, dynamic smoothing,
 adaptive filters (docs/LIBRARY-SURVEY.md items 19 to 24).

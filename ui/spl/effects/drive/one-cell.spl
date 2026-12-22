@@ -1,0 +1,173 @@
+# @title One Cell
+# @factory 22
+# @icon fx:EXCITER
+# @about Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch.
+effect "ONE CELL"
+  about "The smallest part of a neural network, played as a distortion. Two gates decide how much of each sample it remembers."
+  knob DRIVE = 45
+  knob SQUASH = 60
+  knob STAB = 25
+  knob LEAN = 50
+  knob OPEN = 75
+  knob TUNE = 40
+  knob RING = 0
+  knob RATE = 30
+  knob SWAY = 15
+  knob WIDTH = 50
+  knob MIX = 100
+  faceplate "One Cell"
+  meter level
+  signal buzz
+  scope wave 24 ms
+  control DRIVE "Drive" linear -12 24 "dB" "Send more of the input into the cell. The level stays close to the original."
+  control SQUASH "Squash" linear -100 100 "%" "Let the input open one gate and close it again, a different way for each half of the wave."
+  control STAB "Stab" linear 0 100 "%" "Let the cell listen to what it remembers. It sticks, then lets go."
+  control LEAN "Lean" linear -100 100 "%" "Push the wave to one side for even harmonics."
+  control OPEN "Open" linear -2 4 "" "Hold the gate open for a clear sound, or nearly shut for a dull one."
+  control TUNE "Tune" exp 40 2000 "Hz" "Tune the comb that follows the cell."
+  control RING "Ring" linear 0 95 "%" "Let the comb sing."
+  control RATE "Rate" exp 0.05 8 "Hz" "Set how fast the comb drifts."
+  control SWAY "Sway" linear 0 100 "%" "Bend the comb up and down."
+  control WIDTH "Width" linear 0 100 "%" "Drift the two sides apart."
+  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  mark SQUASH 50 "Off"
+  mark LEAN 50 "Centre"
+  picture transfer
+  handle DRIVE across
+  handle LEAN up
+  line cleanL = 0.05
+  line cleanR = 0.05
+  line combL = 0.06
+  line combR = 0.06
+  state turn = 0
+
+  def gate(v)
+    return 1 / (1 + exp(0 - v))
+  end
+
+  let push = fromDb(scaled(DRIVE))
+  # The gate hears the input before Drive, so pushing harder never jams it shut.
+  let squash = scaled(SQUASH) * 0.2 / push
+  let stab = STAB * 3
+  let hang = STAB * 0.8
+  let lean = scaled(LEAN) * 0.01
+  let open = scaled(OPEN)
+  let rest = saturate(lean)
+  let drain = 1 - exp(-75 / sr)
+
+  # Where the cell comes to rest for a steady input, near enough in three passes.
+  def bend(v)
+    return 2 * gate(2 * v) - 1
+  end
+  def settle(now, lean, rest, squash, stab, hang)
+    let a = bend(now + lean) - rest
+    let b = bend(now + lean + a * hang * gate(a * stab - now * squash)) - rest
+    return bend(now + lean + b * hang * gate(b * stab - now * squash)) - rest
+  end
+
+  # Put four points of a sine through it and match the loudness.
+  let reach = push * 0.25
+  let p1 = settle(reach * 0.3827, lean, rest, squash, stab, hang)
+  let p2 = settle(reach * 0.9239, lean, rest, squash, stab, hang)
+  let p3 = settle(0 - reach * 0.3827, lean, rest, squash, stab, hang)
+  let p4 = settle(0 - reach * 0.9239, lean, rest, squash, stab, hang)
+  let centre = (p1 + p2 + p3 + p4) * 0.25
+  let power = (p1 * p1 + p2 * p2 + p3 * p3 + p4 * p4) * 0.25 - centre * centre
+  let level = 0.25 * 0.7071 / sqrt(max(power, 0.0001))
+
+  write(cleanL, left)
+  write(cleanR, right)
+
+  for x in stereo
+    state a0 = 0
+    state a1 = 0
+    state a2 = 0
+    state a3 = 0
+    state b0 = 0
+    state b1 = 0
+    state b2 = 0
+    state b3 = 0
+    state c0 = 0
+    state c1 = 0
+    state c2 = 0
+    state c3 = 0
+    state d0 = 0
+    state d1 = 0
+    state d2 = 0
+    state d3 = 0
+    state odd = 0
+    state memory = 0
+    state offset = 0
+
+    let input = x * push
+    let up1 = (input - a1) * 0.04536216434896102 + a0
+    let up2 = (up1 - a2) * 0.33714968797907374 + a1
+    let first = (up2 - a3) * 0.7080641363635384 + a2
+    a0 = input
+    a1 = up1
+    a2 = up2
+    a3 = first
+    let up4 = (input - b1) * 0.16808748123450207 + b0
+    let up5 = (up4 - b2) * 0.5223778543083537 + b1
+    let second = (up5 - b3) * 0.8974455911727738 + b2
+    b0 = input
+    b1 = up4
+    b2 = up5
+    b3 = second
+
+    # The gated recurrent unit, twice for each sample. One gate sets how much of
+    # the memory is replaced, the other how much of it the new value hears.
+    repeat 2 as half
+      let now = first
+      if half == 1
+        now = second
+      end
+      let renew = gate(open + now * squash - memory * stab)
+      let recall = gate(memory * stab - now * squash)
+      let fresh = saturate(now + lean + memory * recall * hang) - rest
+      memory = memory + (fresh - memory) * renew
+      if half == 0
+        first = memory
+      else
+        second = memory
+      end
+    end
+
+    let down1 = (first - c1) * 0.04536216434896102 + c0
+    let down2 = (down1 - c2) * 0.33714968797907374 + c1
+    let even = (down2 - c3) * 0.7080641363635384 + c2
+    c0 = first
+    c1 = down1
+    c2 = down2
+    c3 = even
+    let down4 = (odd - d1) * 0.16808748123450207 + d0
+    let down5 = (down4 - d2) * 0.5223778543083537 + d1
+    let late = (down5 - d3) * 0.8974455911727738 + d2
+    d0 = odd
+    d1 = down4
+    d2 = down5
+    d3 = late
+    odd = second
+    let y = (even + late) * 0.5 * level
+    offset = offset + (y - offset) * drain
+    x = y - offset
+  end
+
+  # A comb tuned to a note, drifting slowly.
+  turn = turn + scaled(RATE) / sr
+  turn = turn - floor(turn)
+  let ring = scaled(RING) * 0.01
+  let calm = 1 - ring * 0.6
+  let swing = SWAY * SWAY
+  let period = sr / scaled(TUNE)
+  let ringL = cubicTap(combL, period * exp2(sinTurns(turn) * swing))
+  let ringR = cubicTap(combR, period * exp2(sinTurns(turn + 0.25 * WIDTH) * swing))
+  let wetL = left + ringL * ring
+  let wetR = right + ringR * ring
+  write(combL, softLimit(wetL))
+  write(combR, softLimit(wetR))
+  let dryL = tapSamples(cleanL, 4)
+  let dryR = tapSamples(cleanR, 4)
+  left = dryL + (wetL * calm - dryL) * MIX
+  right = dryR + (wetR * calm - dryR) * MIX
+end
