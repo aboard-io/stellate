@@ -68,7 +68,8 @@ const inPage = () => { // before the page's own scripts
 };
 const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-const known = new Set([...readFileSync(root + 'ui/spl-ui.js', 'utf8').matchAll(/^ {4}case '([a-z0-9_]+)'/gm)].map(m => m[1]));
+const known = new Set([...readFileSync(root + 'ui/spl-ui.js', 'utf8').matchAll(/^ {4}case '.*$/gm)].flatMap(m => [...m[0].matchAll(/case '([a-z0-9_]+)'/g)].map(x => x[1]))
+  .concat([...readFileSync(root + 'ui/kit/video.js', 'utf8').matchAll(/^ {2}(video_[a-z0-9_]+)\(/gm)].map(m => m[1]))); // (the video's own actions are there)
 const reached = new Map(), faults = new Map();
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
 const fault = (what, trail) => { const k = what.replace(/127\.0\.0\.1:\d+/g, 'HOST').replace(/\?v=\d+/g, '').slice(0, 260); const f = faults.get(k); if (f) f.n++; else { faults.set(k, { n: 1, trail }); console.log('FAULT', k, '\n   after', trail.slice(-5).join('  >  ')); } };
