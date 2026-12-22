@@ -280,7 +280,7 @@ module.exports = (H, assert) => {
     const routes = LO.routes(), want = [...routes.keys()].filter(id => !LO.excluded(id)), wantSet = new Set(want);
     const unreached = () => want.filter(id => !C.reached.has(id));
     const log = [], trail = {}, key = h => h.id + (h.args ? JSON.stringify(h.args) : '');
-    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => (U.course && !U.course.open ? /^course\./ : /^course\.s[A-Z]/).test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); return { top, hs: K.hits.filter(h => ((h.layer || 0) === top || strip(h)) && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way)
+    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => (U.course && !U.course.open ? /^course\./ : /^course\.s[A-Z]/).test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); const over = K.hits.reduce((k, h, i) => h.modal && (h.layer || 0) === top ? i : k, -1); return { top, hs: K.hits.filter((h, i) => ((h.layer || 0) === top || strip(h)) && i > over && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way; what a modal thing covers, as a cube on the whole screen, no finger reaches)
     // one gesture on a control, then the invariants; what it ran
     async function act(pick, how) {
       execd = [];
@@ -331,6 +331,11 @@ module.exports = (H, assert) => {
         const c = C.get(id), need = (() => { try { const x = c.needs && c.needs(C.ctx()); return x && routes.has(x[0]) && C.when(x[0], x[1]) ? x[0] : null; } catch (e) { return null; } })();
         const tapIt = h => { const [x, y] = H.center(h); H.frames(1); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); return 'tap'; }, again = pick0 => (local.get('reach:' + key(pick0)) || 0);
         let pick = mine[0] || null, how = !pick ? firm : again(pick) === 0 ? firm : pick.click && again(pick) === 1 ? tapIt : pick.w * pick.h > 3000 ? null : firm; // (first its own gesture, then a tap, then a big one anywhere)
+        // (in the way of where it lives: a cube on the whole screen, BACK; a guided lesson, whose strip lies over the tabs: its CARD, then STOP)
+        if (!pick && top < 2 && !U.lo.sheet) {
+          if (U.cubeFocus) pick = hs.find(h => /\.fx\.back$/.test(h.id)) || null;
+          else if (U.course && U.course.shown && U.lo.tab === 'notes' && rt.page && !/^course\./.test(id)) { const nx0 = LO.navTo(rt.page, null)[0]; if (nx0 && nx0[1].tab !== 'notes') pick = hs.find(h => h.id === 'course.stop') || hs.find(h => h.id === 'course.sCard') || null; }
+        }
         // (a region that says where its things are, as the roll its notes: a finger on one of them, in turn)
         if (pick && pick.spots && again(pick) >= 1) { const sp = (pick.spots() || []).filter(([sx, sy]) => sx >= pick.x && sy >= pick.y && sx < pick.x + pick.w && sy < pick.y + pick.h); if (sp.length) { const [sx, sy] = sp[(again(pick) - 1) % sp.length]; how = () => { H.frames(1); H.down(sx, sy, touch); H.up(sx, sy, touch); H.frames(1); return 'tap'; }; } }
         if (pick) local.set('reach:' + key(pick), (local.get('reach:' + key(pick)) || 0) + 1);
