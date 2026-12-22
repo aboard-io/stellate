@@ -116,12 +116,14 @@ function draw(r) {
   K.meter(kc[5][0], ky + 2, kc[5][1], 6, rec.input || 0, {});
   K.elide('au.rs', kc[5][0], ky + 14, kc[5][1], ['INPUT', 'COUNTING IN', 'RECORDING ' + fmtSecs((rec.frames || 0) * RATE / Math.max(1, M.sampleRate()))][clamp(rec.state | 0, 0, 2)], rec.state === 2 ? 'rec' : 'g4', 'small');
   // ---- the takes the machine holds
-  // ---- the razor blade (THE TAPE STUDIO, os/app/studios.js): the cut, the splice, its angle
-  const zy = ky + K.ROW + 4, zc = K.cols(x0, w0, ['1fr', '1.4fr', '1fr', '3fr'], 6);
+  // ---- the razor blade (THE TAPE STUDIO, os/app/studios.js): the cut, the splice, its angle; and what STRETCH stretches by
+  const zy = ky + K.ROW + 4, zc = K.cols(x0, w0, ['1fr', '1.4fr', '1fr', 8, '1.3fr', '1.5fr'], 6);
   if (cl) {
   K.button('au.cut', zc[0][0], zy, zc[0][1], K.H, { cmd: 'audio.split' });
   K.button('au.join', zc[1][0], zy, zc[1][1], K.H, { cmd: 'audio.join', label: 'SPLICE THE NEXT ON' });
   K.field('au.angle', zc[2][0], zy, zc[2][1], K.H, Object.assign(C.bind('audio.angle'), { label: 'ANGLE', min: 0, max: 500, step: 5, fmt: (/** @type {number} */ v) => v + ' MS', set: (/** @type {number} */ v) => C.exec('audio.angle', { value: v }) }));
+  K.field('au.by', zc[4][0], zy, zc[4][1], K.H, Object.assign(C.bind('audio.stretchBy'), { label: 'STRETCH', min: 1.5, max: 1000, step: 0.5, fmt: (/** @type {number} */ v) => v + ' X', set: (/** @type {number} */ v) => C.exec('audio.stretchBy', { value: v }) }));
+  K.pick('au.win', zc[5][0], zy, zc[5][1], K.H, Object.assign(C.bind('audio.window'), { label: 'WINDOW', opts: V.AUDIO_WINDOWS, set: (/** @type {number} */ v) => C.exec('audio.window', { value: v }) }));
   }
   const ly = cl ? zy + K.ROW + 2 : zy, lh = b.y + b.h - ly - 4, takes = (M.takes || []).filter(t => t.kind === 'AUDIO');
   if (lh > 24 && takes.length) K.list('au.takes', x0, ly, w0, lh, { n: takes.length, rowH: 18, sel: takes.findIndex(t => cl && t.id === cl.media), cmd: 'audio.place',

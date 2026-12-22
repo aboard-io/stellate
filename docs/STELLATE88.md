@@ -6452,6 +6452,7 @@ Select a region of a take (frames `from`..`to`), then (`audioEdit(id, op, from, 
 | GAIN | `opts.gain` dB over the region |
 | CROP | all but the region out |
 | EFFECT | an effect rendered into the region (below) |
+| STRETCH | the region `opts.by` times longer (to 1000, five minutes at most) at its own pitch, in windows of `opts.window` frames (1024 to 65536) whose bands keep their level and lose their phase; both sides turned alike, so the stereo picture stays; its loudness kept (Stretch.cpp) |
 
 **Every edit makes a new take** (a new id) and returns it; the screen points the clip at it in one song change. The old
 take's bytes stay in the store, so **UNDO is the song's own**: the clip's `media` goes back, and the take it points at

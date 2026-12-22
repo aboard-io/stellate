@@ -827,7 +827,7 @@ int Studio::editAudio(int id, int op, long from, long to, const Json& opts) {
         fx.seed = hash32(uint32_t(doc["seed"].integer(1)), uint32_t(t), 0x1A5u); // (as the track's first insert slot plays)
     }
     std::vector<int16_t> clip = clipboard;
-    std::vector<int16_t> out = editTake(*md->pcm, op, from, to, clip, float(opts["gain"].num(0)), op == AE_EFFECT ? &fx : nullptr);
+    std::vector<int16_t> out = op == AE_STRETCH ? stretchTake(*md->pcm, from, to, opts["by"].num(8), int(std::clamp(opts["window"].num(16384), 1024.0, 65536.0)), md->frames() + std::max(0L, audioRoom()) / 4) : editTake(*md->pcm, op, from, to, clip, float(opts["gain"].num(0)), op == AE_EFFECT ? &fx : nullptr);
     if (out.empty()) return -1;
     const long grow = long(out.size()) - long(md->pcm->size());
     if (grow > 0 && grow * 2 + md->bytes() > audioRoom() + md->bytes()) return -1; // (a paste that does not fit)

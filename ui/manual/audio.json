@@ -29,14 +29,14 @@
     {
       "name": "THE TOOLS",
       "where": "the row of buttons under the waveform",
-      "text": "CUT, COPY, PASTE, SILENCE, REVERSE, NORMALISE, FADE IN, FADE OUT, GAIN and CROP work on the selection. REVERSE, NORMALISE and GAIN work on the whole take when nothing is selected. ALL selects the whole take; NONE clears the selection.",
+      "text": "CUT, COPY, PASTE, SILENCE, REVERSE, NORMALISE, FADE IN, FADE OUT, GAIN, CROP and STRETCH work on the selection. REVERSE, NORMALISE, GAIN and STRETCH work on the whole take when nothing is selected. ALL selects the whole take; NONE clears the selection.",
       "cmds": ["audio.edit", "audio.selectAll", "audio.selectNone"]
     },
     {
       "name": "EFFECT, TRIM AND CUBE",
       "where": "the row under the tools",
-      "text": "GAIN sets how many dB the GAIN tool adds or takes away. EFFECT picks one of the track's inserts (as set on MIX) or its EQ, and APPLY records it into the selection, or the take, as it sounds. TRIM makes the clip play only the selection; WHOLE plays all of the take again. REMOVE takes the clip off the track. CUBE makes the selection (or the clip) into a wave cube the song keeps.",
-      "cmds": ["audio.gain", "audio.fx", "audio.effect", "audio.trim", "audio.untrim", "audio.remove", "audio.cube"]
+      "text": "GAIN sets how many dB the GAIN tool adds or takes away. STRETCH and WINDOW set how many times longer the STRETCH tool makes the sound, at its own pitch, and how smooth it comes out: up to five minutes. EFFECT picks one of the track's inserts (as set on MIX) or its EQ, and APPLY records it into the selection, or the take, as it sounds. TRIM makes the clip play only the selection; WHOLE plays all of the take again. REMOVE takes the clip off the track. CUBE makes the selection (or the clip) into a wave cube the song keeps.",
+      "cmds": ["audio.gain", "audio.stretchBy", "audio.window", "audio.fx", "audio.effect", "audio.trim", "audio.untrim", "audio.remove", "audio.cube"]
     },
     {
       "name": "THE CLIP'S SETTINGS",

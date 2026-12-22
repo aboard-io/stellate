@@ -121,7 +121,7 @@ inline float cubic(float y0, float y1, float y2, float y3, float f) {
 }
 } // namespace
 
-const char* const AUDIO_EDIT_NAMES[AE_COUNT] = { "CUT", "COPY", "PASTE", "SILENCE", "REVERSE", "NORMALISE", "FADE IN", "FADE OUT", "GAIN", "CROP", "EFFECT" };
+const char* const AUDIO_EDIT_NAMES[AE_COUNT] = { "CUT", "COPY", "PASTE", "SILENCE", "REVERSE", "NORMALISE", "FADE IN", "FADE OUT", "GAIN", "CROP", "EFFECT", "STRETCH" };
 int audioEditIndex(const std::string& name) {
     for (int k = 0; k < AE_COUNT; ++k) if (name == AUDIO_EDIT_NAMES[k]) return k;
     return -1;

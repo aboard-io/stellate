@@ -16,6 +16,8 @@ const takeOf = (/** @type {number} */ id) => (M.takes || []).find(x => x.id === 
 const fmtStep = (/** @type {number} */ v) => { const b = Math.floor(v / 16), q = Math.floor((v % 16) / 4); return (b + 1) + '.' + (q + 1) + (v % 4 ? '.' + (v % 4 + 1) : ''); };
 LO.EXCLUDE['audio.move'] = "HI-RES's drag of a clip along the bars: LO-RES moves it with the clip's AT (audio.value)";
 LO.opts['audio.fx'] = () => (V.AUDIO_FX || []).map((n, k) => { const ins = (V.tr().inserts || [])[k]; return k < 3 && ins ? (k + 1) + ' ' + ins.type : n; });
+LO.opts['audio.window'] = () => V.AUDIO_WINDOWS || [];
+LO.gets['audio.window'] = () => (U.audio && U.audio.window) ?? 1;
 LO.gets['audio.fx'] = () => (U.audio && U.audio.fx) | 0;
 const notAudio = (/** @type {Rect} */ b) => { if (V.tr().mode === 4) return false; LO.form('lo.au.not', b, [{ text: 'A ' + D.MODE_NAME(V.tr().mode) + ' TRACK. MAKE IT AN AUDIO TRACK:', col: 'g5' }, { row: [B('track.mode', { v: 3 }, 'AUDIO', 'mAUDIO', { col: 'amber', ink: 'ink' })] }]); return true; };
 
@@ -61,6 +63,7 @@ function editView(r, p) {
     { row: [B('audio.split', {}, 'CUT HERE', 'del'), B('audio.join', {}, 'SPLICE', 'link'), { num: 'audio.angle', label: 'ANGLE', o: { min: 0, max: 500, step: 5, fmt: (/** @type {number} */ v) => v + ' MS' } }] }, // (THE TAPE STUDIO's razor blade)
     ...pairs,
     { row: [{ num: 'audio.gain', label: 'GAIN BY', o: { min: -48, max: 24, step: 0.5, fmt: (/** @type {number} */ v) => (v > 0 ? '+' : '') + v + ' DB' } }, { pick: 'audio.fx', label: 'EFFECT' }] },
+    { row: [{ num: 'audio.stretchBy', label: 'STRETCH BY', o: { min: 1.5, max: 1000, step: 0.5, fmt: (/** @type {number} */ v) => v + ' X' } }, { pick: 'audio.window', label: 'WINDOW' }] },
     { row: [B('audio.effect', {}, 'APPLY THE EFFECT', 'bake'), B('audio.cube', {}, 'CUBE', 'cube16')] },
   ]);
 }
@@ -79,7 +82,7 @@ function recordView(r, p) {
 
 LO.add({ key: 'audio', name: 'AUDIO', icon: 'mAUDIO', tab: 'more', hi: 'audio', tip: 'An AUDIO track: its clips, the editor, the recorder',
   views: [{ key: 'clips', name: 'CLIPS', covers: ['audio.import', 'audio.sample', 'audio.remove', 'audio.clip', 'audio.value', 'audio.place', 'track.mode'] },
-    { key: 'edit', name: 'EDIT', covers: ['audio.select', 'audio.selectAll', 'audio.selectNone', 'audio.trim', 'audio.untrim', 'audio.edit', 'audio.gain', 'audio.fx', 'audio.effect', 'audio.cube', 'audio.split', 'audio.join', 'audio.angle'] },
+    { key: 'edit', name: 'EDIT', covers: ['audio.select', 'audio.selectAll', 'audio.selectNone', 'audio.trim', 'audio.untrim', 'audio.edit', 'audio.gain', 'audio.stretchBy', 'audio.window', 'audio.fx', 'audio.effect', 'audio.cube', 'audio.split', 'audio.join', 'audio.angle'] },
     { key: 'record', name: 'RECORD', covers: ['audio.recIn', 'audio.recOut', 'audio.recCount', 'audio.record', 'audio.recStop'] }],
   draw(r, p) { const v = LO.viewOf('audio'); if (v === 'edit') editView(r, p); else if (v === 'record') recordView(r, p); else clipsView(r, p); } });
 })();

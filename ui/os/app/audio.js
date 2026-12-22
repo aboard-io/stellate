@@ -21,10 +21,15 @@ const TOOLS = [{ op: 'CUT', icon: 'del', sel: true, tip: 'Cut the selection out,
   { op: 'PASTE', icon: 'import', tip: 'Paste the clipboard at the selection (over it, if any)' }, { op: 'SILENCE', icon: 'mute', tip: 'Silence the selection (or the take)' },
   { op: 'REVERSE', icon: 'flip', tip: 'Reverse the selection (or the take)' }, { op: 'NORMALISE', icon: 'stairs', tip: 'Raise the selection (or the take) to full scale' },
   { op: 'FADE IN', icon: 'smooth', tip: 'Fade the selection (or the take) in' }, { op: 'FADE OUT', icon: 'slide', tip: 'Fade the selection (or the take) out' },
-  { op: 'GAIN', icon: 'speaker', tip: 'Change the level of the selection (or the take) by GAIN' }, { op: 'CROP', icon: 'ruler', sel: true, tip: 'Keep the selection, nothing else' }];
+  { op: 'GAIN', icon: 'speaker', tip: 'Change the level of the selection (or the take) by GAIN' }, { op: 'CROP', icon: 'ruler', sel: true, tip: 'Keep the selection, nothing else' },
+  { op: 'STRETCH', icon: 'full', tip: () => 'Make the selection (or the take) ' + stretchBy() + ' times longer at its own pitch, its attacks dissolved' }];
 A.AUDIO_TOOLS = TOOLS;
 const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];
 A.AUDIO_FX = FX_SRC;
+// STRETCH's window: how much of the sound each moment of it blurs together (frames; the engine's stretchTake)
+const WINDOWS = [4096, 16384, 65536], WINDOW_NAMES = ['SHORT', 'MEDIUM', 'LONG'], STRETCH_FRAMES = RATE * 300;
+A.AUDIO_WINDOWS = WINDOW_NAMES;
+const stretchBy = () => { const v = st().by; return v == null ? 8 : v; };
 const st = () => { if (!U.audio) U.audio = { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }; return U.audio; };
 const isAudio = (/** @type {CommandCtx} */ c) => c.tr.mode === 4;
 const clips = (/** @type {CommandCtx} */ c) => /** @type {AudioClip[]} */ (c.tr.clips || []);
@@ -60,13 +65,19 @@ if (window.S88Doc) window.S88Doc.listeners.push(why => { if (why === 'load') set
 async function edit(c, op, opts) {
   const cl = clipOf(c), s = st().sel, k = st().clip; if (!cl) return [];
   const n = takeFrames(cl), from = s ? clamp(s[0], 0, n) : 0, to = s ? clamp(s[1], 0, n) : (op === 'PASTE' ? 0 : n);
+  if (op === 'STRETCH') {
+    const long = (to - from) * stretchBy();
+    if (long > STRETCH_FRAMES) { Host.say('That would last ' + Math.round(long / RATE / 60) + ' minutes, and 5 is the most. Stretch it less, or select less'); return []; }
+    opts = { by: stretchBy(), window: WINDOWS[st().window ?? 1] };
+  }
   const id = await M.audioEdit(cl.media, op, from, to, Object.assign({ gain: st().gain, track: c.t, at: cl.at || 0 }, opts || {}));
-  if (!(id > 0)) { Host.say(op === 'PASTE' ? 'Nothing to paste, or no room for it' : 'That edit was refused'); return []; }
+  if (!(id > 0)) { Host.say(op === 'PASTE' ? 'Nothing to paste, or no room for it' : op === 'STRETCH' ? 'No room for it. Stretch it less, or select less' : 'That edit was refused'); return []; }
   await M.refreshTakes();
   if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from)); return []; }
   const n2 = takeFrames({ media: id }), T = ['tracks', c.t, 'clips', k], ops = [O.set(T.concat('media'), id)];
   if (op === 'CROP') { ops.push(O.set(T.concat('from'), 0), O.set(T.concat('len'), 0)); st().sel = null; }
   else if ((cl.len || 0) > 0 || (cl.from || 0) > 0) { const f2 = Math.min(cl.from || 0, Math.max(0, n2 - 1)); if (f2 !== cl.from) ops.push(O.set(T.concat('from'), f2)); if (cl.len && cl.len > 0 && f2 + cl.len > n2) ops.push(O.set(T.concat('len'), Math.max(0, n2 - f2))); }
+  if (op === 'STRETCH') { if (cl.len && cl.len > 0) ops.push(O.set(T.concat('len'), Math.min(n2 - (cl.from || 0), cl.len + n2 - n))); if (s) st().sel = [from, to + n2 - n]; }
   if (op === 'CUT') st().sel = null;
   if (op === 'PASTE') { const got = n2 - n + (to - from); st().sel = [from, from + Math.max(0, got)]; }
   Host.say(op + (s ? ' ' + fmtSecs(to - from) : '') + ': a new take. UNDO brings the old one back');
@@ -115,8 +126,11 @@ C.defs('audio', [
   { id: 'audio.selectNone', writes: [], needs: audNeeds, args: {}, label: 'SELECT NOTHING', short: 'NONE', icon: 'del', when: () => !!st().sel, tip: 'Clear the selection', gen: () => ({}), run: () => { st().sel = null; } },
   { id: 'audio.edit', writes: ['tracks.*.clips'], args: { op: 'str' }, label: (c, a) => a.op || 'EDIT', short: (c, a) => a.op, icon: (c, a) => (TOOLS.find(x => x.op === a.op) || { icon: 'pencil' }).icon,
     when: (c, a) => { const t = TOOLS.find(x => x.op === a.op); return !!t && hasTake(c) && (!t.sel || selOk()); }, whyNot: 'Select part of the waveform first',
-    tip: (c, a) => (TOOLS.find(x => x.op === a.op) || {}).tip || '', needs: () => ['audio.selectAll', {}], gen: (c, r) => ({ op: TOOLS[rnd(r, TOOLS.length)].op }), run: (c, a) => edit(c, a.op) },
+    tip: (c, a) => { const t = (TOOLS.find(x => x.op === a.op) || {}).tip; return typeof t === 'function' ? t() : t || ''; }, needs: () => ['audio.selectAll', {}], gen: (c, r) => ({ op: TOOLS[rnd(r, TOOLS.length)].op }), run: (c, a) => edit(c, a.op) },
   { id: 'audio.gain', writes: [], needs: audNeeds, args: { value: 'num' }, label: 'GAIN BY', noIcon: 'a field', tip: 'What GAIN changes the selection by, in dB', get: () => st().gain, gen: (c, r) => ({ value: -12 + rnd(r, 24) }), run: (c, a) => { st().gain = clamp(+a.value || 0, -48, 24); } },
+  { id: 'audio.stretchBy', writes: [], needs: audNeeds, args: { value: 'num' }, label: 'STRETCH BY', noIcon: 'a field', tip: 'How many times longer STRETCH makes the selection, 1.5 to 1000', get: stretchBy, gen: (c, r) => ({ value: 2 + rnd(r, 15) }), run: (c, a) => { st().by = clamp(Math.round((+a.value || 8) * 2) / 2, 1.5, 1000); } },
+  { id: 'audio.window', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'STRETCH WINDOW', noIcon: 'a choice', tip: 'How smooth STRETCH is. SHORT keeps some of the movement; LONG melts it into one wash', get: () => st().window ?? 1,
+    gen: (c, r) => ({ value: rnd(r, WINDOWS.length) }), run: (c, a) => { st().window = clamp(a.value | 0, 0, WINDOWS.length - 1); } },
   { id: 'audio.fx', writes: [], needs: audNeeds, args: { value: 'int' }, label: 'THE EFFECT', noIcon: 'a choice', tip: 'What APPLY renders in: one of the track\'s inserts as it is set, or its EQ', get: () => st().fx | 0,
     gen: (c, r) => ({ value: rnd(r, FX_SRC.length) }), run: (c, a) => { st().fx = clamp(a.value | 0, 0, FX_SRC.length - 1); } },
   { id: 'audio.effect', writes: ['tracks.*.clips'], needs: c => audNeeds(c) || ['audio.fx', { value: 3 }], args: {}, label: 'APPLY THE EFFECT', short: 'APPLY', icon: 'bake', when: c => { const ins = (c.tr.inserts || [])[st().fx]; return hasTake(c) && (st().fx === 3 || !!(ins && ins.type !== 'OFF')); },

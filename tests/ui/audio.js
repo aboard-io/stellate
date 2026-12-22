@@ -46,6 +46,14 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.takes.find(x => x.id === clip().media).frames, 44100 - 4000, 'cut: 4000 frames shorter');
     C.exec('audio.select', { from: 5000, to: 5000 }); assert.strictEqual(U.audio.sel, null, 'an empty selection is none');
     U.audio.sel = [5000, 5000]; await C.exec('audio.edit', { op: 'PASTE' }); assert.strictEqual(await hash(clip().media), hr, 'pasted back where it was: the bytes before the cut');
+    // STRETCH: the selection so many times longer, the rest as it was; past five minutes it says so and changes nothing
+    { const was = clip().media, n = M.takes.find(x => x.id === was).frames;
+      C.exec('audio.stretchBy', { value: 3 }); C.exec('audio.window', { value: 0 }); C.exec('audio.select', { from: 10000, to: 20000 });
+      await C.exec('audio.edit', { op: 'STRETCH' });
+      assert.strictEqual(M.takes.find(x => x.id === clip().media).frames, n + 20000, 'STRETCH by 3: 10000 frames made 30000'); assert.deepStrictEqual(U.audio.sel, [10000, 40000], '... and still selected');
+      C.exec('audio.stretchBy', { value: 1000 }); const now = clip().media; C.exec('audio.selectAll'); await C.exec('audio.edit', { op: 'STRETCH' });
+      assert.strictEqual(clip().media, now, 'a second and more, 1000 times: too long, refused');
+      V.undo(); assert.strictEqual(clip().media, was, 'undo: the take before'); }
     // an insert of the track rendered in: refused until there is one, then a new take
     U.audio.fx = 0; assert(!C.can('audio.effect'), 'no insert yet: APPLY waits');
     Doc.dispatch([O.set(['tracks', t, 'inserts'], [{ type: 'DRIVE', p: [70, 40, 50, 50], steps: 0xFFFF, mix: 100, mode: 0, on: 1 }])], { label: 'INSERT' });

@@ -52,8 +52,8 @@ bool decodeAudioFile(const uint8_t* b, size_t n, std::vector<float>& x, int& ch,
 std::vector<int16_t> toTake(const float* x, size_t frames, int ch, double rate, size_t maxFrames = 0, double outRate = audioRate);
 
 // ---- the destructive editor: a region [from, to) of frames of a take (stereo int16), each op making a new take
-enum AudioEdit { AE_CUT, AE_COPY, AE_PASTE, AE_SILENCE, AE_REVERSE, AE_NORMALISE, AE_FADE_IN, AE_FADE_OUT, AE_GAIN, AE_CROP, AE_EFFECT, AE_COUNT };
-extern const char* const AUDIO_EDIT_NAMES[AE_COUNT]; // "CUT" .. "EFFECT"
+enum AudioEdit { AE_CUT, AE_COPY, AE_PASTE, AE_SILENCE, AE_REVERSE, AE_NORMALISE, AE_FADE_IN, AE_FADE_OUT, AE_GAIN, AE_CROP, AE_EFFECT, AE_STRETCH, AE_COUNT };
+extern const char* const AUDIO_EDIT_NAMES[AE_COUNT]; // "CUT" .. "STRETCH"
 int audioEditIndex(const std::string& name);
 // What an edit renders an effect with: an insert (any of the machine's, the FX pack's and the sends-as-inserts), or the
 // strip EQ (SMART EQ's, or as set); the song's tempo and where the region sits (sixteenths), its key, the seed the track's
@@ -70,6 +70,12 @@ struct EffectSpec {
 // in: the take; clip: the editor's clipboard (CUT and COPY fill it, PASTE reads it); gainDb for GAIN. Returns the new take
 // (empty when the edit makes nothing: a CUT of all of it, a PASTE of nothing)
 std::vector<int16_t> editTake(const std::vector<int16_t>& in, int op, long from, long to, std::vector<int16_t>& clip, float gainDb = 0, const EffectSpec* fx = nullptr);
+// STRETCH (Stretch.cpp): the region made `by` times longer (1..stretchMost) at its own pitch, in windows of `window` frames
+// (rounded up to a power of two, 1024..65536: longer is smoother), its loudness kept. Empty where the region would pass
+// stretchFrames or the take maxFrames (0: no limit)
+constexpr double stretchMost = 1000;
+constexpr long stretchFrames = long(audioRate) * 300;
+std::vector<int16_t> stretchTake(const std::vector<int16_t>& in, long from, long to, double by, int window, long maxFrames = 0);
 // an insert (or the EQ) rendered over interleaved stereo floats at audioRate, as the track's slot would play it
 void renderEffect(float* L, float* R, long n, const EffectSpec& fx);
 

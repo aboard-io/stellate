@@ -175,6 +175,7 @@ interface S88AppApi {
   toArrange(): void; // (band.js)
   AUDIO_CLIPF: Record<string, AudioClipField>; // (audio.js)
   AUDIO_FX: string[]; // (audio.js)
+  AUDIO_WINDOWS: string[]; // (audio.js)
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
   audioGc(): void; // (audio.js)
@@ -312,7 +313,7 @@ interface AudioClip {
 /** a clip's field as AUDIO shows it: [label, min, max, default, step, tip] */
 type AudioClipField = [string, number, number, number, number, string];
 /** a tool of the take editor (A.AUDIO_TOOLS): the engine's name for it; sel: it needs a selection */
-interface AudioTool { op: string; icon: string; sel?: boolean; tip: string }
+interface AudioTool { op: string; icon: string; sel?: boolean; tip: string | (() => string) }
 /** a path through the vowel square (a VOICE operator's morph): from a point, through points 0..127 a side */
 interface VoicePath { on: number; from: { x: number; y: number; z: number }; stages: { x?: number; y?: number; z?: number; time: number; sync: number }[]; loop: number }
 /** a song as the engine's adoptFollow gives it back (shell.js): each track's follow and notes ([s, n, ...] or a note), the sequences' home chords */

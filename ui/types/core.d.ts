@@ -279,7 +279,7 @@ interface UiState {
   };
   sample: { loops: { start: number, end: number, score: number }[]; loopsOf: number; loopAt: number; cat: string | null; sel: string | number | null; q: string; audition: string | null; last: number; chopBy: number };
   /** AUDIO: the clip, the frames selected, the effect, GAIN, the recorder's in and out bars and count; drag: frames being swept */
-  audio: { clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number };
+  audio: { clip: number; sel: [number, number] | null; fx: number; gain: number; in: number; out: number; count: number; drag?: [number, number] | null; /** the splice's angle, ms (THE TAPE STUDIO) */ angle?: number; /** STRETCH: how many times longer, and its window (0 SHORT .. 2 LONG) */ by?: number; window?: number };
   mix: {
     insertTrack: number; slot: number; scroll: number; busy: number;
     /** MIX's view: 0 the strips, 1 THE STAGE (every track a point) */

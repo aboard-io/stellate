@@ -249,6 +249,26 @@ int main() {
         check((*rig.studio.media().find(fo)->pcm)[size_t((N - 1) * 2)] == 0, "FADE OUT to nothing");
         const int cr = rig.studio.editAudio(id, AE_CROP, 1000, 3000, none);
         check(rig.studio.media().find(cr)->frames() == 2000, "CROP keeps the region");
+        { // STRETCH: a tone at the left and a quieter one at the right, each far longer, in its place and at its pitch
+            const long T = audioRate;
+            std::vector<int16_t> two(size_t(T) * 2);
+            for (long i = 0; i < T; ++i) { two[size_t(i * 2)] = int16_t(std::lround(9000 * std::sin(2 * M_PI * 440 * double(i) / audioRate))); two[size_t(i * 2 + 1)] = int16_t(std::lround(3000 * std::sin(2 * M_PI * 1000 * double(i) / audioRate))); }
+            const std::vector<int16_t> s = stretchTake(two, 0, T, 8, 16384), again = stretchTake(two, 0, T, 8, 16384);
+            auto rms = [](const std::vector<int16_t>& x, int side, long a, long b) { double e = 0; for (long i = a; i < b; ++i) e += double(x[size_t(i * 2 + side)]) * x[size_t(i * 2 + side)]; return std::sqrt(e / double(b - a)); };
+            auto tone = [&](int side, double hz) { double e = 0; int m = 0; for (long a = T; a + 4096 <= 7 * T; a += 4096, ++m) { double re = 0, im = 0; for (long i = 0; i < 4096; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * M_PI * double(i) / 4096), p = 2 * M_PI * hz * double(i) / audioRate; re += w * s[size_t((a + i) * 2 + side)] * std::cos(p); im += w * s[size_t((a + i) * 2 + side)] * std::sin(p); } e += re * re + im * im; } return std::sqrt(e / m); };
+            check(long(s.size() / 2) == T * 8 && s == again, "STRETCH by 8: eight times as long, the same twice");
+            const double l = 20 * std::log10(rms(s, 0, T, 7 * T) / rms(two, 0, 0, T)), r = 20 * std::log10(rms(s, 1, T, 7 * T) / rms(two, 1, 0, T));
+            check(std::fabs(l) < 1 && std::fabs(r) < 1, "... each side as loud as it was (" + std::to_string(l) + ", " + std::to_string(r) + " dB)");
+            check(tone(0, 440) > 50 * tone(0, 1000) && tone(1, 1000) > 50 * tone(1, 440) && tone(0, 440) > 20 * tone(0, 466.2), "... at its pitch, each on its own side");
+            const std::vector<int16_t> mid = stretchTake(two, 1000, 11000, 3, 4096);
+            check(long(mid.size() / 2) == T + 20000 && std::equal(two.begin(), two.begin() + 2000, mid.begin()) && std::equal(two.begin() + 22000, two.end(), mid.end() - (T - 11000) * 2), "a region stretched: the take either side as it was");
+            std::vector<int16_t> loud(two.size()); for (size_t i = 0; i < loud.size(); ++i) loud[i] = (i / 100) % 2 ? 32767 : -32768;
+            const std::vector<int16_t> lo = stretchTake(loud, 0, T, 4, 16384); int top = 0; for (int16_t v : lo) top = std::max(top, std::abs(int(v)));
+            check(top <= 32200, "a full-scale take does not clip (" + std::to_string(top) + ")");
+            check(stretchTake(two, 0, T, 400, 16384).empty() && stretchTake(two, 5, 5, 8, 16384).empty() && stretchTake(two, 0, T, 8, 16384, T * 4).empty() && !stretchTake(two, 0, 40, 100, 65536).empty(), "past five minutes, nothing, or no room: refused; forty frames: stretched");
+            const int st = rig.studio.editAudio(id, AE_STRETCH, 0, N, Json::parse("{\"by\":3,\"window\":4096}", &ok));
+            check(st > 0 && rig.studio.media().find(st)->frames() == N * 3 && audioEditIndex("STRETCH") == AE_STRETCH, "STRETCH as the editor asks for it");
+        }
         // undo through the song: the clip pointed back at the old take plays it as before
         rig.studio.setSong(song("[" + clip(id, 0) + "]"));
         rig.studio.setTransport(1, 0, 0, 100);
