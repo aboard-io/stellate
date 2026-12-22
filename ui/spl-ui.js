@@ -13616,7 +13616,6 @@ async function renderNow() {
     bindTimelineScrollShrink();
     bindAutoLanePointer();
     bindTempoPointer();
-    bindVideoStagePointer();
     bindVecPadPointer();
     bindWavecubePointer();
     bindEqSvgPointer();
@@ -13732,23 +13731,6 @@ const videoRuntime = {
   lastBadge: '',
   composeSeed: 1,
 };
-
-let _solidCatalogCache = null;
-function getSolidLibCatalog() {
-  if (_solidCatalogCache) return _solidCatalogCache;
-  const LIB = window.S88SolidLib;
-  if (!LIB || typeof LIB.items !== 'function') return [];
-  try {
-    _solidCatalogCache = LIB.items().map(it => ({
-      id: it.id,
-      folder: it.folder,
-      name: String(it.name || String(it.id).split('/').pop() || it.id),
-    }));
-    return _solidCatalogCache;
-  } catch (e) {
-    return [];
-  }
-}
 
 function composeAndSetVideo(s, genreName, seed) {
   const VE = window.S88VideoEngine;
@@ -18671,7 +18653,7 @@ async function applyView(v) {
     ui.active_track = inSong(page === 'track' ? a : v.track, s.tracks);
     ui.zoom_row = null;
     if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
-    else if (page === 'row' && ['repl', 'genre', 'video', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
+    else if (page === 'row' && ['repl', 'genre', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
     else if (page === 'overview') ui.zoom_row = 'overview';
     else if (page === 'video') { ui.zoom_row = 'video'; window.S88Video.go(a, b, c); }
   }
