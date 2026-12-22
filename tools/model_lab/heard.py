@@ -279,7 +279,7 @@ def phrases(name, most=6, secs=5.):
             j = n[3] or ('legato' in r['tech'] and bool(N) and n[0] - N[-1][2] < .06 and n[1] != N[-1][1])
             if n[3] and N and N[-1][1] == n[1]: N[-1] = (*N[-1][:2], n[2], N[-1][3])
             else: N.append((*n[:3], j))
-        if len(N) < (3 if len(x) < 2 * SR else 5) or abs(N[0][1] - r['key']) > 1: continue
+        if len({n[1] for n in N}) < 2 or len(N) < (3 if len(x) < 2 * SR else 5) or abs(N[0][1] - r['key']) > 1: continue
         a = N[0][0] - LEAD / SR; k = next((i for i, n in enumerate(N) if n[2] - a > secs), len(N)); k = max(3, k); k -= k > 5 and N[k - 1][2] - N[k - 1][0] < .2; b = N[k - 1][2]
         y = x[max(0, int(a * SR)):int((b + .12) * SR)].copy(); y = np.concatenate([np.zeros(max(0, -int(a * SR))), y]); f = int(.08 * SR); y[-f:] *= np.linspace(1, 0, f)
         jumps = [abs(p[1] - q[1]) for p, q in zip(N[:k], N[1:k])]; short = min(n[2] - n[0] for n in N[:k])
