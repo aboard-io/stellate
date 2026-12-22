@@ -47,7 +47,7 @@
    "wait:700",
    "eval:(S88C.exec('cube.wander',{k:0}),1)",
    "wait:500",
-   "mouse:387,462",
+   "eval:(S88C.exec('cube.focus',{id:'op0.cube'}),1)",
    "wait:900"
   ],
   "part": [
