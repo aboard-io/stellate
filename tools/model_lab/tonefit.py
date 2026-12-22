@@ -192,7 +192,8 @@ class Fit:
         k = np.array([r['key'] for r in refs]); d = np.array([r['dyn'] for r in refs])
         have = [q for q in DYNS if (d == q).sum() >= 3]
         if 'ff' in have and 'pp' in have:
-            want = .6 * float(np.clip(np.median([r['total'] for r in refs if r['dyn'] == 'ff']) - np.median([r['total'] for r in refs if r['dyn'] == 'pp']), 10, 24))
+            q = float(np.median([r['total'] for r in refs if r['dyn'] == 'ff']) - np.median([r['total'] for r in refs if r['dyn'] == 'pp']))
+            want = float(np.clip(q, 6, 10)) + .25 * float(np.clip(q - 10, 0, 16))  # (the recorded range up to 10 dB, a wider one drawn in: a mix must hold it)
             rng = abs(np.nanmedian(lev[d == 'ff']) - np.nanmedian(lev[d == 'pp']) - want)
         wl = np.array([s.want(r) for r in refs])
         for q in have:
