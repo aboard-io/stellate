@@ -11,7 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..'), docs = join(ro
 globalThis.window = globalThis.window || globalThis; require('../ui/os/core/spl.js'); require('../ui/doc-cells.js');
 const { S88Spl, S88DocCells: C } = window;
 
-const SHELVES = ['Start here', 'Sounds', 'Writing', 'Pictures', 'Follow along'];
+const SHELVES = ['Start here', 'Pieces', 'Writing', 'Sounds', 'Arranging and mixing', 'Pictures', 'Scripting', 'The Studio', 'Follow along'];
 export function index() {
   const list = readdirSync(docs).filter(f => f.endsWith('.md')).map(f => { const name = f.slice(0, -3), d = C.read(readFileSync(join(docs, f), 'utf8'), name); return { name, title: d.title, about: d.about, group: d.group, order: d.order, cells: d.cells.length, heads: d.heads.filter(h => h.level === 2).map(h => ({ id: h.id, text: h.text })) }; });
   return list.sort((a, b) => SHELVES.indexOf(a.group) - SHELVES.indexOf(b.group) || a.order - b.order || a.name.localeCompare(b.name));

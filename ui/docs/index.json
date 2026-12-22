@@ -152,144 +152,36 @@
   ]
  },
  {
-  "name": "acid",
-  "title": "An acid line from nothing",
-  "about": "Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.",
-  "group": "Sounds",
-  "order": 1,
+  "name": "notes",
+  "title": "Notes and the note editor",
+  "about": "A note is five numbers, and a pattern is a list of them. This page writes notes as numbers, as text and as steps, then changes them all at once with a few lines.",
+  "group": "Writing",
+  "order": 0,
   "cells": 7,
   "heads": [
    {
-    "id": "sixteen-steps",
-    "text": "Sixteen steps"
+    "id": "one-note",
+    "text": "One note"
    },
    {
-    "id": "slides-and-accents",
-    "text": "Slides and accents"
+    "id": "under-it-as-text",
+    "text": "Under it, as text"
    },
    {
-    "id": "the-hand-on-the-filter",
-    "text": "The hand on the filter"
+    "id": "changing-the-notes-you-have",
+    "text": "Changing the notes you have"
    },
    {
-    "id": "a-hand-that-is-written-down",
-    "text": "A hand that is written down"
+    "id": "things-a-note-can-carry",
+    "text": "Things a note can carry"
    },
    {
-    "id": "the-room-it-is-played-in",
-    "text": "The room it is played in"
-   }
-  ]
- },
- {
-  "name": "cubes",
-  "title": "A sound with three directions",
-  "about": "A wavetable is a row of waves you can slide along. A wave cube is a block of them. Every point inside is a different tone, and moving through it is how a sound comes alive.",
-  "group": "Sounds",
-  "order": 2,
-  "cells": 9,
-  "heads": [
-   {
-    "id": "drag-through-one",
-    "text": "Drag through one"
+    "id": "in-the-editor",
+    "text": "In the editor"
    },
    {
-    "id": "build-your-own",
-    "text": "Build your own"
-   },
-   {
-    "id": "a-walk-through-it",
-    "text": "A walk through it"
-   },
-   {
-    "id": "not-only-waves",
-    "text": "Not only waves"
-   }
-  ]
- },
- {
-  "name": "models",
-  "title": "Instruments made of parts",
-  "about": "A sampled piano is a set of recordings. A modelled one is a hammer, a string and a board, worked out as you play. You can change the hammer. You can also build something nobody has made.",
-  "group": "Sounds",
-  "order": 3,
-  "cells": 7,
-  "heads": [
-   {
-    "id": "a-pick-a-string-and-a-body",
-    "text": "A pick, a string and a body"
-   },
-   {
-    "id": "take-the-pick-away-bring-a-bow",
-    "text": "Take the pick away, bring a bow"
-   },
-   {
-    "id": "a-felt-mallet-and-a-kettle-of-air",
-    "text": "A felt mallet and a kettle of air"
-   },
-   {
-    "id": "the-ones-already-built",
-    "text": "The ones already built"
-   }
-  ]
- },
- {
-  "name": "voices",
-  "title": "The machine that sings",
-  "about": "A voice here is a model of a mouth. It has a throat that buzzes, a tongue that moves and a nose. You give it notes and words.",
-  "group": "Sounds",
-  "order": 4,
-  "cells": 6,
-  "heads": [
-   {
-    "id": "a-sung-line",
-    "text": "A sung line"
-   },
-   {
-    "id": "another-throat",
-    "text": "Another throat"
-   },
-   {
-    "id": "speech",
-    "text": "Speech"
-   },
-   {
-    "id": "a-choir",
-    "text": "A choir"
-   },
-   {
-    "id": "someone-to-sing-over",
-    "text": "Someone to sing over"
-   }
-  ]
- },
- {
-  "name": "effects",
-  "title": "Write an effect and hear it",
-  "about": "An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.",
-  "group": "Sounds",
-  "order": 5,
-  "cells": 7,
-  "heads": [
-   {
-    "id": "something-to-put-it-on",
-    "text": "Something to put it on"
-   },
-   {
-    "id": "an-echo",
-    "text": "An echo"
-   },
-   {
-    "id": "hands-on-it",
-    "text": "Hands on it"
-   },
-   {
-    "id": "a-wavefolder",
-    "text": "A wavefolder"
-   },
-   {
-    "id": "the-ones-that-ship",
-    "text": "The ones that ship"
+    "id": "try-this",
+    "text": "Try this"
    }
   ]
  },
@@ -436,6 +328,52 @@
   ]
  },
  {
+  "name": "mangles",
+  "title": "Mangles",
+  "about": "A mangle changes a pattern's notes as they play, and leaves what you wrote alone. This page plays every kind there is, and then writes a new one.",
+  "group": "Writing",
+  "order": 5,
+  "cells": 14,
+  "heads": [
+   {
+    "id": "something-to-change",
+    "text": "Something to change"
+   },
+   {
+    "id": "all-of-them",
+    "text": "All of them"
+   },
+   {
+    "id": "ones-that-take-a-chord",
+    "text": "Ones that take a chord"
+   },
+   {
+    "id": "ones-that-take-a-line",
+    "text": "Ones that take a line"
+   },
+   {
+    "id": "ones-that-write-their-own",
+    "text": "Ones that write their own"
+   },
+   {
+    "id": "one-after-another",
+    "text": "One after another"
+   },
+   {
+    "id": "they-follow-the-chords",
+    "text": "They follow the chords"
+   },
+   {
+    "id": "write-one",
+    "text": "Write one"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
   "name": "generative",
   "title": "Music that writes itself",
   "about": "Give a script some rules and some dice and it will play all day. The dice here start from the same number every time a box runs, so a piece you like is a piece you can keep.",
@@ -462,6 +400,370 @@
    {
     "id": "mangles-dice-inside-the-pattern",
     "text": "Mangles: dice inside the pattern"
+   }
+  ]
+ },
+ {
+  "name": "acid",
+  "title": "An acid line from nothing",
+  "about": "Acid is one bass sound, sixteen steps, and somebody's hand on a filter. We will build it a part at a time so you can hear what each part does.",
+  "group": "Sounds",
+  "order": 1,
+  "cells": 7,
+  "heads": [
+   {
+    "id": "sixteen-steps",
+    "text": "Sixteen steps"
+   },
+   {
+    "id": "slides-and-accents",
+    "text": "Slides and accents"
+   },
+   {
+    "id": "the-hand-on-the-filter",
+    "text": "The hand on the filter"
+   },
+   {
+    "id": "a-hand-that-is-written-down",
+    "text": "A hand that is written down"
+   },
+   {
+    "id": "the-room-it-is-played-in",
+    "text": "The room it is played in"
+   }
+  ]
+ },
+ {
+  "name": "cubes",
+  "title": "A sound with three directions",
+  "about": "A wavetable is a row of waves you can slide along. A wave cube is a block of them. Every point inside is a different tone, and moving through it is how a sound comes alive.",
+  "group": "Sounds",
+  "order": 2,
+  "cells": 9,
+  "heads": [
+   {
+    "id": "drag-through-one",
+    "text": "Drag through one"
+   },
+   {
+    "id": "build-your-own",
+    "text": "Build your own"
+   },
+   {
+    "id": "a-walk-through-it",
+    "text": "A walk through it"
+   },
+   {
+    "id": "not-only-waves",
+    "text": "Not only waves"
+   }
+  ]
+ },
+ {
+  "name": "models",
+  "title": "Instruments made of parts",
+  "about": "A sampled piano is a set of recordings. A modelled one is a hammer, a string and a board, worked out as you play. You can change the hammer. You can also build something nobody has made.",
+  "group": "Sounds",
+  "order": 3,
+  "cells": 7,
+  "heads": [
+   {
+    "id": "a-pick-a-string-and-a-body",
+    "text": "A pick, a string and a body"
+   },
+   {
+    "id": "take-the-pick-away-bring-a-bow",
+    "text": "Take the pick away, bring a bow"
+   },
+   {
+    "id": "a-felt-mallet-and-a-kettle-of-air",
+    "text": "A felt mallet and a kettle of air"
+   },
+   {
+    "id": "the-ones-already-built",
+    "text": "The ones already built"
+   }
+  ]
+ },
+ {
+  "name": "voices",
+  "title": "The machine that sings",
+  "about": "A voice here is a model of a mouth. It has a throat that buzzes, a tongue that moves and a nose. You give it notes and words.",
+  "group": "Sounds",
+  "order": 4,
+  "cells": 6,
+  "heads": [
+   {
+    "id": "a-sung-line",
+    "text": "A sung line"
+   },
+   {
+    "id": "another-throat",
+    "text": "Another throat"
+   },
+   {
+    "id": "speech",
+    "text": "Speech"
+   },
+   {
+    "id": "a-choir",
+    "text": "A choir"
+   },
+   {
+    "id": "someone-to-sing-over",
+    "text": "Someone to sing over"
+   }
+  ]
+ },
+ {
+  "name": "effects",
+  "title": "Write an effect and hear it",
+  "about": "An effect is a small program the engine runs for every sample, 48,000 times a second or so. You can write one in SPL and hear it a moment later. This page writes three.",
+  "group": "Sounds",
+  "order": 5,
+  "cells": 7,
+  "heads": [
+   {
+    "id": "something-to-put-it-on",
+    "text": "Something to put it on"
+   },
+   {
+    "id": "an-echo",
+    "text": "An echo"
+   },
+   {
+    "id": "hands-on-it",
+    "text": "Hands on it"
+   },
+   {
+    "id": "a-wavefolder",
+    "text": "A wavefolder"
+   },
+   {
+    "id": "the-ones-that-ship",
+    "text": "The ones that ship"
+   }
+  ]
+ },
+ {
+  "name": "filters",
+  "title": "The filters, one by one",
+  "about": "A filter takes some of a sound away, by pitch, and what is left is most of what people call a synth's character. This page plays every filter in the Studio on the same note, a family at a time, and then gives you each family to turn.",
+  "group": "Sounds",
+  "order": 5,
+  "cells": 21,
+  "heads": [
+   {
+    "id": "the-four-knobs",
+    "text": "The four knobs"
+   },
+   {
+    "id": "take-off-the-top-or-the-bottom",
+    "text": "Take off the top, or the bottom"
+   },
+   {
+    "id": "ladders",
+    "text": "Ladders"
+   },
+   {
+    "id": "state-variable",
+    "text": "State variable"
+   },
+   {
+    "id": "very-steep",
+    "text": "Very steep"
+   },
+   {
+    "id": "mouths",
+    "text": "Mouths"
+   },
+   {
+    "id": "tuned-pipes",
+    "text": "Tuned pipes"
+   },
+   {
+    "id": "ones-that-misbehave",
+    "text": "Ones that misbehave"
+   },
+   {
+    "id": "from-old-machines",
+    "text": "From old machines"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "timeline",
+  "title": "The timeline and its rows",
+  "about": "The timeline is the Studio's first page: time runs across, and every row is one kind of thing happening in time. This page builds a short song and shows what each row holds, so that you can read any song you open.",
+  "group": "Arranging and mixing",
+  "order": 1,
+  "cells": 5,
+  "heads": [
+   {
+    "id": "the-rows",
+    "text": "The rows"
+   },
+   {
+    "id": "a-loop-to-start-from",
+    "text": "A loop to start from"
+   },
+   {
+    "id": "sections-and-scenes",
+    "text": "Sections and scenes"
+   },
+   {
+    "id": "the-same-scene-twice",
+    "text": "The same scene twice"
+   },
+   {
+    "id": "the-way-into-the-next-part",
+    "text": "The way into the next part"
+   },
+   {
+    "id": "four-views-of-a-track",
+    "text": "Four views of a track"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "mixing",
+  "title": "Mixing",
+  "about": "Mixing is setting how loud each part is, where it sits from left to right, and what it goes through on the way out. This page starts with a loop that is badly mixed and puts it right, one kind of control at a time.",
+  "group": "Arranging and mixing",
+  "order": 2,
+  "cells": 12,
+  "heads": [
+   {
+    "id": "a-loop-to-mix",
+    "text": "A loop to mix"
+   },
+   {
+    "id": "levels-and-sides",
+    "text": "Levels and sides"
+   },
+   {
+    "id": "three-rooms-to-share",
+    "text": "Three rooms to share"
+   },
+   {
+    "id": "one-part-making-room-for-another",
+    "text": "One part making room for another"
+   },
+   {
+    "id": "taking-away-what-is-not-needed",
+    "text": "Taking away what is not needed"
+   },
+   {
+    "id": "a-bus",
+    "text": "A bus"
+   },
+   {
+    "id": "the-end-of-the-chain",
+    "text": "The end of the chain"
+   },
+   {
+    "id": "let-it-start-for-you",
+    "text": "Let it start for you"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "modulation",
+  "title": "Modulation",
+  "about": "Modulation is one thing moving another: a slow wave opening a filter, or how hard you play making a note brighter. This page takes a plain sound and gives it four things that move, each heard by itself.",
+  "group": "Arranging and mixing",
+  "order": 3,
+  "cells": 11,
+  "heads": [
+   {
+    "id": "a-sound-that-holds-still",
+    "text": "A sound that holds still"
+   },
+   {
+    "id": "a-wave-that-repeats",
+    "text": "A wave that repeats"
+   },
+   {
+    "id": "draw-the-wave",
+    "text": "Draw the wave"
+   },
+   {
+    "id": "something-that-happens-once",
+    "text": "Something that happens once"
+   },
+   {
+    "id": "how-you-play-it",
+    "text": "How you play it"
+   },
+   {
+    "id": "a-walk-through-places",
+    "text": "A walk through places"
+   },
+   {
+    "id": "a-route-on-a-route",
+    "text": "A route on a route"
+   },
+   {
+    "id": "in-the-studio",
+    "text": "In the Studio"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
+   }
+  ]
+ },
+ {
+  "name": "automation",
+  "title": "Automation",
+  "about": "Automation is a setting that moves by itself as the song plays. There are two kinds here: a lane, which belongs to a pattern and goes round with it, and a point lane, which runs the length of the song.",
+  "group": "Arranging and mixing",
+  "order": 4,
+  "cells": 8,
+  "heads": [
+   {
+    "id": "something-to-move",
+    "text": "Something to move"
+   },
+   {
+    "id": "a-lane",
+    "text": "A lane"
+   },
+   {
+    "id": "between-the-steps",
+    "text": "Between the steps"
+   },
+   {
+    "id": "two-lanes-of-two-lengths",
+    "text": "Two lanes of two lengths"
+   },
+   {
+    "id": "once-through-and-stay",
+    "text": "Once through, and stay"
+   },
+   {
+    "id": "the-length-of-the-song",
+    "text": "The length of the song"
+   },
+   {
+    "id": "which-to-use",
+    "text": "Which to use"
+   },
+   {
+    "id": "try-this",
+    "text": "Try this"
    }
   ]
  },
