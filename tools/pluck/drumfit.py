@@ -11,7 +11,7 @@ import numpy as np
 import scipy.fft as sfft
 from scipy.signal import butter, sosfiltfilt
 import lab
-from refs import REF, SR, ROOT, load, onset
+from refs import REF, SR, ROOT, load, onset, clean
 from skins import SKIN
 
 NMODE, NBAND, NSTROKE = 64, 16, 3
@@ -38,7 +38,7 @@ def strokes(S):
         take.sort()
         if len(take) > 34: take = [take[i] for i in np.linspace(0, len(take) - 1, 34).astype(int)]
         for i, (v, f) in enumerate(take):
-            x = load(f); o = onset(x); a = max(0, o - 480); L = int(S.get('secs', 1.6) * SR) + 480
+            x = clean(load(f), 60); o = onset(x); a = max(0, o - 480); L = int(S.get('secs', 1.6) * SR) + 480
             y = np.zeros(L, np.float32); z = x[a:a + L - (480 - (o - a))]; y[480 - (o - a):][:len(z)] = z
             out.append(dict(x=y, vel=v, stroke=si, place=si / (n - 1) if n > 1 else .5, held=i % 4 == 2 if len(take) > 3 else (len(take) == 3 and False), len=min(len(z) / SR + S.get('quiet', 0), L / SR - .02), file=os.path.basename(f)))
     return out

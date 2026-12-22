@@ -5,13 +5,13 @@ import json, os, re
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'ukulele', 'banjo', 'sitar', 'mandolin', 'oud', 'koto', 'dulcimer']
 NAMES = dict(picked='PICKED')
-LEN = dict(open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
+LEN = dict(gainUp=6, open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
 ORDER = ['strings', 'open', 'scale', 'frets', 'B0', 'la', 'lb', 'lc', 'w', 'gain', 'G', 'hG', 'H', 'R', 'polCents', 'pluckM', 'fc', 'lev', 'nBody', 'bHz', 'bQ', 'bDb', 'pickupM', 'pickHz', 'pickQ',
-         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'struck', 'glide', 'every', 'len']
+         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'struck', 'glide', 'every', 'len', 'gainUp']
 INT = {'strings', 'frets', 'nBody', 'nMode', 'course'}
 
 
-NEW = dict(steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0)  # (what an older fit has not got)
+NEW = dict(steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0, gainUp=[])  # (what an older fit has not got)
 
 
 def num(v, k=''):
@@ -30,7 +30,7 @@ def old(name):
     f = os.path.join(ROOT, 'tools/guitar/fitted', name + '.json')
     if not os.path.exists(f): return None
     j = json.load(open(f)); p = dict(j['prof']); b = p.pop('body')
-    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[])
+    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], gainUp=[])
     p.setdefault('burstDb', [-200] * 7); p.setdefault('burstMs', 8); p.setdefault('burstDyn', [0, 0, 0]); p.setdefault('riseK', 1)
     return p, 'tools/guitar_fit.mjs, ' + j['note']
 
@@ -40,7 +40,10 @@ def guitars():
     for g in GUITARS:
         f = os.path.join(ROOT, 'tools/pluck/fitted', g + '.json')
         if os.path.exists(f):
-            j = json.load(open(f)); p = {k: (v if k in LEN else v[0]) for k, v in j['prof'].items()}; p = dict(NEW, **p); note = j.get('note') or '%d notes fitted, %d held out' % tuple(j['notes'])
+            j = json.load(open(f)); p = {k: (v if k in LEN else v[0]) for k, v in j['prof'].items()}; p = dict(NEW, **p)
+            if 'even' in j: p.update(j['even'])
+            else: print(g, 'not evened: python even.py --fix', g)
+            note = j.get('note') or '%d notes fitted, %d held out' % tuple(j['notes'])
         else:
             r = old(g) or old('steel'); p, note = r if old(g) else (r[0], 'NOT FITTED: STEEL')
         rows.append((g, p, note))

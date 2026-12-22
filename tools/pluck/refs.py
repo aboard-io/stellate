@@ -1,5 +1,6 @@
 """PLUCK LAB, the recordings: every plucked set on disk (~/dev/stellate-ref, never copied into the repository) as a
 list of notes: file, start and end, key, string (when named), dynamic 0..1, take. Mono, 48 kHz, cut at the onset."""
+from scipy.signal import butter, sosfilt
 import os, re, subprocess, glob, json
 import numpy as np
 
@@ -28,6 +29,12 @@ def load(path):
         x = x[:SR * 9]
     np.save(out, x.astype(np.float16))
     return x
+
+
+def clean(x, key):
+    """a room's rumble taken out (a quiet note's can be as loud as the note, and is found first): a fourth-order high-pass at 28 Hz,
+    lower under a lower note"""
+    return sosfilt(butter(4, min(28., .6 * 440 * 2 ** ((key - 69) / 12)), 'high', fs=SR, output='sos'), x).astype(np.float32)
 
 
 def onset(x):
@@ -177,7 +184,7 @@ def notes(name, most=130, secs=5.0):
     """the set's notes cut and loaded: x from the onset (with 10 ms before), key, vel, string, held (every fifth held out)"""
     out = []
     for r in index(name):
-        x = load(r['file'])
+        x = clean(load(r['file']), min(r.get('key') or 40, r['run'][0] if 'run' in r else 127))
         if 'run' in r:
             lo, hi = r['run']
             at = cut_run(x, lo, hi)

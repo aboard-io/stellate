@@ -54,7 +54,7 @@ void read(int model, const char* path) {
         { "pickupM", &p.pickupM, 1 }, { "pickHz", &p.pickHz, 1 }, { "pickQ", &p.pickQ, 1 }, { "symp", &p.symp, 1 }, { "relLoss", &p.relLoss, 1 }, { "relMs", &p.relMs, 1 },
         { "burstDb", p.burstDb, NBURST }, { "burstMs", &p.burstMs, 1 }, { "burstDyn", p.burstDyn, 3 }, { "riseK", &p.riseK, 1 },
         { "mHz", p.mHz, NBODY }, { "mLoss", p.mLoss, NBODY }, { "mG", p.mG, NBODY }, { "courseCents", &p.courseCents, 1 }, { "steep", &p.steep, 1 }, { "struck", &p.struck, 1 }, { "feed", p.feed, 5 }, { "fretLoss", p.fretLoss, 2 }, { "follow", &p.follow, 1 }, { "wide", &p.wide, 1 }, { "blur", &p.blur, 1 }, { "under", &p.under, 1 }, { "glide", &p.glide, 1 },
-        { "len", p.len, NANCH } };
+        { "len", p.len, NANCH }, { "gainUp", p.gainUp, NSTR } };
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
         std::vector<double> v(size_t(n), 0.0);
         for (double& x : v) if (std::fscanf(f, "%lf", &x) != 1) std::exit(1);
@@ -111,7 +111,7 @@ Course courseOf(const Prof& p, const Place& pl, int key) {
     if (!p.every) {
         const int s = pl.string;
         const double up = s88m::pow(2.0, std::clamp(pl.fret, -12, 36) / 12.0), st = s88m::pow(2.0, std::clamp(pl.fret, 0, std::max(p.frets, 0)) / 12.0) - 1;
-        return { p.scale * s88m::pow(2.0, -pl.fret / 12.0), stiffness(p, pl), p.la[s] + p.fretLoss[0] * st, p.lb[s] + p.fretLoss[1] / 1000 * st, p.lc[s], p.w[s] * up, p.gain[s] };
+        return { p.scale * s88m::pow(2.0, -pl.fret / 12.0), stiffness(p, pl), p.la[s] + p.fretLoss[0] * st, p.lb[s] + p.fretLoss[1] / 1000 * st, p.lc[s], p.w[s] * up, p.gain[s] + p.gainUp[s] * std::clamp(pl.fret, 0, std::max(p.frets, 0)) / 12.0 };
     }
     const double k = std::clamp(double(key), p.open[0], p.open[p.strings - 1]);
     int i = 0;

@@ -85,6 +85,7 @@ struct Prof {
     double glide = 0;               // the string stretched by its own swing: sharp by this at the pluck of an mf note, cents (as its size squared)
     bool every = false;             // every key a string of its own (a harp, a koto): open[] are anchors, all between them drawn
     double len[NANCH] = {};         // (and the strings' lengths there, m)
+    double gainUp[NSTR] = {};       // dB an octave up the string: a player evens out what the body and the string do not
 };
 
 // one key's string: the instrument's string and fret, or drawn between the anchors where every key has its own
