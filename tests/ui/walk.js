@@ -295,6 +295,7 @@ module.exports = (H, assert) => {
       if (stopped && !ran.some(id => STARTS.has(id)) && (V.playing() || V.chart().state !== 'STOPPED')) failure = { why: ['the transport left STOPPED without a PLAY, LOOP or REC: ' + ran.join(' ')] };
       else { const bad = await check(n, Doc.history.length !== len0 || Doc.history[Doc.history.length - 1] !== top0); if (bad.length) failure = { why: bad.concat(['after ' + g + ' on ' + pick.id + ' (ran ' + ran.join(' ') + ')']) }; }
       if (failure && keep(failure.why, node() + ' after ' + g + ' on ' + pick.id)) failure = null;
+      if (n % 200 === 0) H.calls.length = 0; // (what was sent to the engine: whole songs, and nobody reads them here)
       if (n % 1500 === 0) Doc.clearHistory(); // (the undo history grows with every gesture: let it go now and then)
       return ran;
     }

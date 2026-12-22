@@ -133,7 +133,7 @@ function boot(opts = {}) {
     }
   };
   const T = { playing: false };
-  global.window = global;
+  global.window = global; global.S88_KEEP_CALLS = true;
   // the start-up screen (ui/os/hires/boot.js) is off for the tests, as a headless run has it; tests/ui/boot.js turns it on
   global.S88BootMode = opts.bootMode || 'off';
   global.addEventListener = (n, f) => { const prev = winH[n]; winH[n] = prev ? e => { prev(e); f(e); } : f; }; // every listener, as a browser would

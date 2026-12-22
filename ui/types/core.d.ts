@@ -172,7 +172,7 @@ interface S88LibApi {
   /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
   splUrl?(path: string): string;
   /** every api call, for the tests */
-  calls: unknown[][];
+  calls: unknown[][]; logCall(call: unknown[]): void;
   local: LocalStandIns;
   /** an engine call (the engine's answer, any: its JSON as the caller reads it), else the local version's, else null */
   api(cmd: string, ...args: any[]): Promise<any>;
