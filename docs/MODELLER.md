@@ -31,7 +31,7 @@ A model declares what it is. The engine, the editor, SPL, the fitter and the tes
 - **Needs**: memory, slots, oversampling by part, and whether it takes unison.
 - **Life**: what is reset at a note, what carries over, what belongs to the instrument and not the note.
 
-The present kinds are wrapped first, unchanged, and must sound the same bit for bit. Then their bridges, bells and bodies are opened as ports, one instrument at a time, where the joint is off unless something is plugged into it.
+There are no users to protect (decided 22 December 2026), so nothing has to sound as it did. Move the present kinds straight to the new interface, open their bridges, bells and bodies as ports, and delete what this replaces. A sound may change when the change is better or makes the design simpler.
 
 ## 3. Three lives
 
@@ -51,10 +51,10 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 
 - **Any model in any slot**, with all its inputs as destinations.
 - **Two kinds of cable.** A signal, as now, from any output to any input. A joint, which is two-way and solved within the sample, between two ports.
-- **Eight slots**, if measurement allows, as a number the song's LIMITS can set. The first four stay where they are.
+- **Eight slots** or more, as a number the song's LIMITS can set.
 - **Joints across voices** through the instrument life: every voice may drive a shared body, and hear it.
 - **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
-- Presets, N9P1 codes and songs made before load and sound the same.
+- One new format for patches and codes. The shipped presets, songs and demos are converted to it once, and the old readers are deleted.
 
 ## 6. Safety, cost and fitting
 
@@ -66,7 +66,7 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 
 ## 7. Done when these work
 
-1. Every existing preset and song is the same, bit for bit.
+1. Every shipped preset, song and demo plays on the new modeller: in tune, at its level, not silent. A changed sound is measured against its recording, where there is one, and is no further from it.
 2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, Neural 9 and the fitter.
 3. A reed plays a fitted cello string, two-way, in tune over two octaves.
 4. A shout drives a piano's open strings, shared by all voices, and costs one set of strings.
@@ -74,11 +74,11 @@ A player turns notes, velocity, MPE, lanes and phrase marks into movements over 
 6. A bowed phrase of four slurred notes and a bow change plays on one player's unbroken state.
 7. An MPE slide moves one note's bow place, and only that note's.
 8. Random patches, joints and parameters for an hour of fuzzing: no fault, no runaway, no sample that is not a number.
-9. Cost: the wrapped instruments within 3% of today. The figure for each joint is written down.
+9. Cost: the figure for each instrument and each joint is written down. More than today is fine where it sounds better.
 
 ## 8. Order
 
-1. The declaration, and wrappers for all present kinds.
+1. The declaration, and all present kinds moved to it.
 2. Memory by need, and the three lives.
 3. Neural 9's cables: signals to named inputs, then joints.
 4. Ports opened: BUILT first, then cello, piano, guitar, reeds, brass, struck.
