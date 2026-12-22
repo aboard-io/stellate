@@ -1,121 +1,221 @@
 {
   "key": "table",
   "title": "CUBE",
-  "lead": "CUBE is where you see, build and play wave sets as cubes: every way to see one at once, paths drawn through it, and a gallery of ready cubes to try.",
+  "lead": "CUBE is the page of the wavetable sets. A set is a row, a square or a cube of single waves, called frames, and an oscillator moves among them. On this page you draw frames, see a whole set, and make paths through it.",
   "about": [
-    "A wave set is frames, each one cycle of a wave. A TABLE operator on SOUND plays a set from a point in it, blending the frames around it, so moving the point changes the tone smoothly.",
-    "Some sets are cubes: frames laid out along three directions, X, Y and Z, each with its own name. The operator then has a point in the cube, and the frames around it blend.",
-    "The sets in the ROM are fixed. You can make sets of your own, or copy one to change it. The page opens from a TABLE operator on SOUND; the back arrow, or Esc, returns there.",
-    "The AUTOMORPH moves the operator along a path by itself, starting again on each note. On a cube its legs are a path drawn through it, like a sound's paths."
+    "A frame is one cycle of a wave, 256 points long. A set with eight frames in a row has one direction, X. A set of 4 x 4 x 2 frames has three, X, Y and Z, and is a cube. A set of your own holds up to 64 frames, and up to 4 on a side of a cube.",
+    "The point is the place where the operator reads the set. Between two frames the sound is a blend. A route, an envelope or a path moves the point while a note sounds.",
+    "The page shows one set and one operator. PLAY ON puts the set on the operator, and OPERATOR says which one plays it. The five views, at the left, are five ways to see or change the same set.",
+    "The sets of the library cannot be changed. The duplicate button makes a copy that belongs to the song."
   ],
   "areas": [
     {
       "name": "THE TOP ROW",
       "where": "the top of the page",
-      "text": "The back arrow returns to SOUND. SET chooses the set. GENERATE makes a set: from a script of the cube library, a cube of the first eight frames, or the sound resampled. The + makes a set with one sine, the next button copies this one. Your own set has a name and a delete button. PLAY ON OPERATOR puts the set on the operator.",
-      "cmds": ["table.back", "table.set", "menu.cubeMake", "table.new", "table.copy", "table.rename", "table.delete", "table.use"]
+      "text": "The back arrow returns to SOUND. The menu chooses the set. GENERATE makes a set from a script of the cube library, from the first eight frames, or from the sound of the track. The + makes a set with one sine wave, and the two sheets copy this one. A set of your own also has its name and a bin. Hold AUDITION to hear a note.",
+      "cmds": [
+        "table.back",
+        "table.set",
+        "menu.cubeMake",
+        "table.new",
+        "table.copy",
+        "table.rename",
+        "table.delete"
+      ]
+    },
+    {
+      "name": "PLAY ON",
+      "where": "the right end of the top row",
+      "text": "Puts the set on the operator selected on SOUND. The letter on the button, A to D, says which one.",
+      "cmds": [
+        "table.use"
+      ]
+    },
+    {
+      "name": "THE VIEWS",
+      "where": "the five buttons beside the title",
+      "text": "DRAW shows one frame to draw. 3D shows every frame as a row of hills. CUBE shows the set in four pictures. GRID lays the frames flat, one layer at a time. GALLERY lists sets that are ready to play.",
+      "cmds": [
+        "table.view"
+      ]
     },
     {
       "name": "THE STRIP OF FRAMES",
       "where": "the row of small waves under the top row",
-      "text": "Every frame of the set in a row. Click one to select it; a scroll bar appears when they do not all fit. The selected frame has a small arrow for its menu (a right-click opens it too): DRAW IT, MORPH TO HERE and PLAY FROM HERE. On a set of your own, FRAME adds a frame, up to eight. The buttons at the right duplicate, delete or move the selected frame.",
-      "cmds": ["table.frame", "table.page", "menu.frame", "table.drawFrame", "table.morphTo", "table.playFrom", "table.addFrame", "table.dupFrame", "table.delFrame", "table.moveFrame"]
-    },
-    {
-      "name": "THE VIEWS",
-      "where": "the five buttons at the left, under the strip",
-      "text": "DRAW shows one frame to draw. 3D shows every frame as a waterfall. CUBE shows the set every way at once: WIRE, FRAMES, SLICES and RIBBON. GRID lays the frames flat, a layer at a time. GALLERY is the ready cubes.",
-      "cmds": ["table.view"]
+      "text": "Every frame in order. Click one to select it, and turn the wheel to see more. Its small arrow, or a right-click, has DRAW IT, MORPH TO HERE and PLAY FROM HERE. On a set of your own, FRAME adds one. The three buttons at the right duplicate the frame, delete it or move it one place on.",
+      "cmds": [
+        "table.frame",
+        "table.page",
+        "menu.frame",
+        "table.drawFrame",
+        "table.morphTo",
+        "table.playFrom",
+        "table.addFrame",
+        "table.dupFrame",
+        "table.delFrame",
+        "table.moveFrame"
+      ]
     },
     {
       "name": "DRAW",
       "where": "the large picture, in the DRAW view",
-      "text": "The selected frame, large. Draw on it with the mouse, with one of three brushes: smooth, steps (sixteen flat steps) or pencil. NEW WAVE replaces the frame with a plain sine, saw, square, triangle or noise. NORM makes it full height, INV turns it upside down, REV reverses it.",
-      "cmds": ["table.tool", "table.draw", "menu.tableShape", "table.shape", "table.frameOp"]
+      "text": "The selected frame. Drag across it to draw, with one of three brushes: smooth, steps (sixteen flat ones) or pencil. NEW WAVE replaces the frame with a sine, saw, square, triangle or noise. NORM raises it to full height, INV turns it upside down and REV plays it backwards.",
+      "cmds": [
+        "table.tool",
+        "table.draw",
+        "menu.tableShape",
+        "table.shape",
+        "table.frameOp"
+      ]
     },
     {
       "name": "HARMONICS",
       "where": "under the drawing, in the DRAW view",
-      "text": "Sixteen bars, the harmonics of the frame: drag them up and down to build the wave. ONE leaves only the first, a sine. 1/N sets each to one over its number, a saw.",
-      "cmds": ["table.harmonics"]
+      "text": "Sixteen bars, one for each of the first sixteen harmonics. Drag them to build the wave. ONE leaves the first only, which is a sine. 1/N sets each to one over its number, which is a saw.",
+      "cmds": [
+        "table.harmonics"
+      ]
     },
     {
       "name": "CUBE",
       "where": "the four pictures, in the CUBE view",
-      "text": "The set four ways at once: WIRE, FRAMES, SLICES, RIBBON. Drag the point or a place of a path; click to add a place. The PATH the operator names is edited; with none, an older AUTOMORPH's legs are: a click adds one, a drag moves its end, and KEEP on the strip puts it in the song's PATHS. Drag WIRE to turn it, double-click to square it on.",
-      "cmds": ["morph.move", "paths.fromMorph"]
-    },
-    {
-      "name": "GALLERY",
-      "where": "the GALLERY view",
-      "text": "Ready cubes, each drawn live: the machine's sets, the ones made as they play, the LFO shapes, cubes made by scripts and the harmony cube. PLAY puts one on the operator (or LFO 1) and plays a note; a script's cube not made yet has MAKE, which runs its script first. The harmony cube opens CHORDS.",
-      "cmds": ["cube.try", "cube.make"]
+      "text": "WIRE, FRAMES, SLICES and RIBBON show the same set at once. Drag the point in any of them to move the operator. Click an empty place to add a place to the path, and drag a place to move it. Drag WIRE to turn it, and double-click to square it. KEEP stores an older path in PATHS.",
+      "cmds": [
+        "morph.move",
+        "paths.fromMorph"
+      ]
     },
     {
       "name": "GRID",
       "where": "the large picture, in the GRID view",
-      "text": "The frames flat, X across and Y up, with the operator's point on them. When the operator plays this set, a click moves its point there; otherwise a click picks a frame. On a cube, the bar underneath sets the point along Z, or picks the layer shown when the operator plays another set.",
-      "cmds": ["table.place", "table.layer"]
+      "text": "The frames flat, X across and Y up. If the operator plays this set, a click moves its point. If not, a click selects a frame. The bar under a cube moves the point along Z, or chooses the layer you see.",
+      "cmds": [
+        "table.place",
+        "table.layer"
+      ]
     },
     {
       "name": "OPERATOR",
-      "where": "the panel at the top right",
-      "text": "The selected operator's point in the set, a slider for each direction the set has, and how many frames the set holds. NEW CUBE makes a 2 x 2 x 2 cube from the set's first eight frames and gives it to the operator.",
-      "cmds": ["table.newCube"]
+      "where": "the panel at the right",
+      "text": "The point of the operator, with a bar for each direction of the set, 0 to 127, and the number of frames. NEW CUBE makes a set of 2 x 2 x 2 from the first eight frames and gives it to the operator.",
+      "cmds": [
+        "table.newCube"
+      ]
+    },
+    {
+      "name": "GALLERY",
+      "where": "the GALLERY view",
+      "text": "Sets that are ready to use, each drawn from its own waves. PLAY puts one on the operator and plays a note. A set made by a script says MAKE until the script has run. The LFO shapes go to LFO 1, and the harmony cube opens CHORDS.",
+      "cmds": [
+        "cube.try",
+        "cube.make"
+      ]
     },
     {
       "name": "AUTOMORPH",
-      "where": "the cube, the frames and LO-RES's MORPH",
-      "text": "An automorph is an operator's own path between frames. Beside the set are the song's PATHS, the one set of path tools: NEW, or drag one onto the cube. An automorph already there is drawn as a path and kept into PATHS by KEEP. LO-RES's MORPH sets one by AIM (tap frames), ON, what happens at its end, and CLEAR; the typed commands do the same.",
-      "cmds": ["table.aim", "table.aimAt", "morph.aimPoint", "morph.on", "morph.loop", "morph.clear"]
+      "where": "the pictures of a set, and MORPH on the small display",
+      "text": "An automorph is an older kind of path that belongs to one operator. A new path is made with NEW under PATHS, at the right. A song with an automorph shows it as a path, and KEEP stores it in PATHS. On the small display (LO-RES), AIM adds its places, ON plays it, and CLEAR removes it.",
+      "cmds": [
+        "table.aim",
+        "table.aimAt",
+        "morph.aimPoint",
+        "morph.on",
+        "morph.loop",
+        "morph.clear"
+      ]
     },
     {
       "name": "THE LEGS",
-      "where": "LO-RES's MORPH, and the path in the picture",
-      "text": "One line a leg of the automorph, on LO-RES's MORPH. Its time is in milliseconds; the metronome button syncs it to the tempo instead. The last button removes the leg. On a cube, FROM sets where it starts and each leg's three numbers where it goes. The times are also written on the path in the picture: drag one across to change it.",
-      "cmds": ["morph.time", "morph.sync", "morph.delLeg", "morph.from", "morph.point", "morph.leg"]
+      "where": "the path in the pictures, and MORPH on the small display",
+      "text": "A leg is the way from one place to the next. Its time is written on the line. Drag the number across to change it. On the small display each leg is a row with its time in milliseconds. One button locks it to the tempo and another removes it. FROM is where the path starts.",
+      "cmds": [
+        "morph.time",
+        "morph.sync",
+        "morph.delLeg",
+        "morph.from",
+        "morph.point",
+        "morph.leg"
+      ]
     },
     {
       "name": "FROM A SCRIPT",
       "where": "no control: a script (SPL) or the console",
-      "text": "table.put writes a whole set at once: its name, its frames (256 numbers each, -1 to 1) and its sides. A set of the song's with that name is written over. The cube library does this for you: use \"cube\", then cube(\"wave\", [4, 4, 2], a_function) works out every corner and puts the set in the song.",
-      "cmds": ["table.put"]
+      "text": "The command table.put writes a whole set at once: its name, its frames of 256 numbers from -1 to 1, and its sides. A set of the same name in the song is replaced. The cube library calls it for you when a script makes a cube from a function.",
+      "cmds": [
+        "table.put"
+      ]
     }
   ],
   "howto": [
     {
-      "title": "Draw a wavetable of your own",
+      "title": "Playing a set from the gallery",
+      "to": "To hear a cube of waves at once:",
       "steps": [
-        "Click + in the top row: a new set with one sine frame.",
-        "Choose the DRAW view and draw on the frame.",
+        "Click GALLERY.",
+        "Click PLAY on a set. It goes on the operator and a note sounds.",
+        "Click CUBE and drag the point while you hold AUDITION. The tone changes with the place."
+      ]
+    },
+    {
+      "title": "Drawing a wavetable",
+      "to": "To make a set from your own waves:",
+      "steps": [
+        "Click + in the top row. A set with one sine frame opens.",
+        "Click DRAW and drag across the frame to change its wave.",
         "Click FRAME in the strip to add another, and draw that one.",
-        "Click PLAY ON OPERATOR to hear it on the selected operator."
+        "Click PLAY ON. The operator now moves between your frames."
       ]
     },
     {
-      "title": "Build a frame from harmonics",
+      "title": "Building a wave from harmonics",
+      "to": "To set the partials of a frame:",
       "steps": [
-        "Select a frame in the strip and choose the DRAW view.",
-        "Click ONE to start from a sine.",
-        "Drag the HARMONICS bars up to add brightness."
+        "Select a frame of your own set and click DRAW.",
+        "Click ONE. The wave is a sine, and only the first bar is up.",
+        "Raise the third, fifth and seventh bars. The wave becomes hollow, like a clarinet.",
+        "Click NORM to bring it to full height."
       ]
     },
     {
-      "title": "Make the tone move by itself",
+      "title": "Changing a set of the library",
+      "to": "To start from a set that you cannot change:",
       "steps": [
-        "Make sure the operator plays this set.",
-        "Click AIM, then click frames in the order to visit them.",
-        "Click AIM again, then ON.",
-        "Choose LOOP to keep it going while the note holds."
+        "Choose the set in the menu of the top row.",
+        "Click the duplicate button. A copy with a name of its own opens, and belongs to the song.",
+        "Draw on its frames. A set with more than 64 frames is too large to copy, and the button says so."
       ]
     },
     {
-      "title": "Explore a cube",
+      "title": "Making the tone move on each note",
+      "to": "To send the point along a path:",
       "steps": [
-        "Choose GALLERY and click PLAY on a cube.",
-        "In the CUBE view, drag the point in any picture, and play.",
-        "Click in a picture to lay a path; turn the AUTOMORPH ON to hear it walk."
+        "Click PLAY ON, so that the operator plays this set.",
+        "Click CUBE, then NEW under PATHS.",
+        "Click in a picture to add each place.",
+        "Hold AUDITION. The point walks from place to place while the note sounds.",
+        "Drag the time written on a leg to make it slower."
+      ]
+    },
+    {
+      "title": "Turning a sound into a cube",
+      "to": "To make a set from the sound of the track:",
+      "steps": [
+        "Open GENERATE and choose RESAMPLE TO CUBE.",
+        "Wait for the new set to open. Its frames are waves taken from the sound over time.",
+        "Click PLAY ON to play them from an oscillator."
       ]
     }
+  ],
+  "guide": [
+    "sound",
+    "cubes",
+    "modulation",
+    "ref-wavetables",
+    "ref-waves",
+    "page-cubes",
+    "page-sound",
+    "cmd-table",
+    "cmd-paths",
+    "lib-cube"
   ]
 }

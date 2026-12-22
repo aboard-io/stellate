@@ -1,98 +1,156 @@
 {
   "key": "driver",
   "title": "DRIVER",
-  "lead": "The DRIVER plays a sound a tick at a time, as the STELLATE 84 did: fast arps, drums from waves, sweeps and vibrato.",
+  "lead": "The DRIVER changes a sound at a fixed rate, 50 times a second or more, from four short tables. It makes one voice sound like a chord, and turns a plain wave into a drum. It works as the music programs of the 8-bit home computers did.",
   "about": [
-    "A driver belongs to one sound: the track's sound, or on a drum track the pad picked. It runs every time a note of that sound plays. You reach this page from SOUND, and the SOUND button at the top takes you back.",
-    "The driver is four tables side by side: ARP, WAVE, PULSE and FILTER. Each is a list of rows, and each row lasts a number of ticks. As a note plays, each table steps down its rows, so a note can change pitch, wave, pulse width or cutoff many times a second. A LOOP row sends a table back to an earlier row; an END row stops it and holds the last.",
-    "Above each table's rows is a picture of what it does over time: the ARP as a staircase of notes, the WAVE as the waves it sets, the PULSE narrowing and widening, the FILTER as the cutoff's curve. While a note sounds, the row it is on is lit in amber in both.",
-    "Without a driver a sound plays exactly as it did before. Taking the driver off brings it back as it was."
+    "Early sound chips had three voices and no envelopes for pitch or wave. A program, called a driver, wrote new values to the chip on every frame of the picture. The fast arpeggios and the drums of that music come from there.",
+    "A tick is one step of the driver. At 50 HZ a tick lasts 20 ms. A table is a list of rows, and each row holds its value for a number of ticks.",
+    "There are four tables side by side: ARP for pitch, WAVE for the wave, PULSE for the width of a pulse and FILTER for the cutoff. The settings under them add vibrato, glide and the tricks of the chips.",
+    "The page opens from DRIVER on SOUND, and the back arrow returns there. The driver is part of the sound and is saved with it."
   ],
   "areas": [
     {
       "name": "THE TOP BAR",
       "where": "across the top, after the page's name",
-      "text": "The sound's name, then STARTS, which sets the whole driver from a program (CHORD ARP, S84 DRUM, PWM SWEEP, FILTER PLUCK, VIBRATO and more). Hold AUDITION to hear a note with the tables running; let go to hear its release. REMOVE takes the driver off. SOUND goes back to the sound.",
-      "cmds": ["menu.drvPreset", "drv.preset", "sound.audition", "drv.remove"]
+      "text": "The back arrow returns to SOUND. STARTS writes a whole driver: CHORD ARP, MINOR ARP, OCTAVE BOUNCE, S84 DRUM, S84 KICK, PWM SWEEP, FILTER PLUCK, FILTER SWEEP or VIBRATO. Hold AUDITION to hear a note with the tables running, and let go to hear its release. REMOVE takes the driver off the sound.",
+      "cmds": [
+        "menu.drvPreset",
+        "drv.preset",
+        "sound.audition",
+        "drv.remove"
+      ]
     },
     {
       "name": "NO DRIVER YET",
       "where": "the middle of the page, when the sound has no driver",
-      "text": "ADD A DRIVER gives the sound four empty tables. START FROM A PRESET fills them from a program instead.",
-      "cmds": ["drv.add"]
+      "text": "ADD A DRIVER gives the sound four empty tables. STARTS, in the top bar, gives it tables that are already filled.",
+      "cmds": [
+        "drv.add"
+      ]
     },
     {
       "name": "A TABLE'S TOOLS",
       "where": "the top of each of the four tables",
-      "text": "Four buttons: add a row after the one picked, add a LOOP, add an END, and delete the row picked. Under them, what the table drives. ARP moves the whole note and FILTER the sound's filter. WAVE and PULSE drive the operators you light, A to D, or ALL of those they can.",
-      "cmds": ["drv.row.add", "drv.row.del", "drv.ops"]
+      "text": "The first button adds a row after the chosen one. LOOP adds a row that jumps back, END adds one that stops the table, and the bin deletes the chosen row. TO sets what the table drives: A to D, or ALL. ARP always moves the whole note, and FILTER the filter of the sound.",
+      "cmds": [
+        "drv.row.add",
+        "drv.row.del",
+        "drv.ops"
+      ]
     },
     {
       "name": "THE PICTURE",
       "where": "under each table's tools",
-      "text": "What the table does over its ticks, its first time through bright and the rounds after its loop fainter. A LOOP shows as an arrow back, an END as a bar. Click a stretch of the picture to pick its row.",
-      "cmds": ["drv.row.sel"]
+      "text": "The values of the table over its ticks. The first pass is bright and the rounds after a LOOP are fainter. A LOOP is drawn as an arrow back and an END as a bar. Click a part of the picture to choose its row.",
+      "cmds": [
+        "drv.row.sel"
+      ]
     },
     {
       "name": "THE ROWS",
       "where": "the lower part of each table",
-      "text": "A row each line: its number, its TICKS, then its value. ARP rows are REL (semitones over the note) or NOTE (a note of its own). PULSE and FILTER rows SET a value or ADD to it every tick; FILTER rows also set the resonance. WAVE rows pick a wave, with flags S (sync), R (ring), T (test) and M (mute). CLEAR empties the table.",
-      "cmds": ["drv.row.value", "drv.row.flag", "drv.scroll", "drv.clear"]
+      "text": "# is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.",
+      "cmds": [
+        "drv.row.value",
+        "drv.row.flag",
+        "drv.scroll",
+        "drv.clear"
+      ]
     },
     {
-      "name": "TICKS, VIBRATO, GLIDE, TRICKS",
+      "name": "THE VALUES OF A ROW",
+      "where": "the third column, and those after it",
+      "text": "ARP: REL is semitones from the note, -48 to 48, and NOTE a fixed key. WAVE: a wave or KEEP, with S (sync), R (ring), T (hold silent) and M (mute). PULSE: SET a width, 0 to 4095, or ADD -512 to 512 each tick. FILTER: SET a cutoff, 0 to 127, or ADD -32 to 32, and a resonance or KEEP.",
+      "cmds": []
+    },
+    {
+      "name": "RATE AND SPEED",
       "where": "the bottom left",
-      "text": "RATE is the ticks a second (50 HZ, 60 HZ, 2X, 4X, or SYNC with the tempo, A 16TH ticks to a sixteenth note); SPEED makes every tick faster or slower. VIBRATO, VIB SPEED and VIB DELAY; PORTA slides between notes; RESTART lets the note before go a few ticks early; CHORD plays notes struck together on one voice, in turn; DIGI 4 BIT plays it in sixteen levels, the old sample trick.",
-      "cmds": ["drv.value"]
+      "text": "RATE is how many ticks there are in a second: 50 HZ, 60 HZ, 2X (100), 4X (200) or SYNC, which follows the tempo. It is normally 50 HZ. With SYNC, A 16TH sets the ticks in a sixteenth note, 1 to 24, normally 6. SPEED makes every tick shorter or longer: 25 to 400%, normally 100.",
+      "cmds": [
+        "drv.value"
+      ]
+    },
+    {
+      "name": "VIBRATO, GLIDE AND CHORD",
+      "where": "the bottom, with more under MORE",
+      "text": "VIBRATO is 0 to 400 cents, VIB SPEED 2 to 64 ticks a round, normally 8, and VIB DELAY 0 to 255 ticks. PORTA slides between notes, 0 to 400 cents a tick. RESTART ends the last note 0 to 3 ticks early. CHORD plays held notes in turn on one voice, 1 to 8 ticks each, or OFF. DIGI 4 BIT plays the sound in 16 levels.",
+      "cmds": []
     },
     {
       "name": "CHIP TRICKS",
-      "where": "the bottom right",
-      "text": "A line for each operator, A to D. SYNC FROM restarts it each time the operator chosen comes round. RING FROM flips its sign with the operator chosen, the STELLATE 84 way.",
-      "cmds": ["op.trick"]
+      "where": "the bottom right, under MORE",
+      "text": "A line for each operator, A to D. SYNC FROM starts it again each time the chosen operator completes a cycle, which gives a hard, vocal tone. RING FROM turns its sign over with the chosen operator, which gives a metallic one. Both are normally OFF.",
+      "cmds": [
+        "op.trick"
+      ]
     }
   ],
   "howto": [
     {
-      "title": "Fake a chord with a fast arp",
+      "title": "Playing a chord on one voice",
+      "to": "To make one voice sound like a chord:",
       "steps": [
-        "On SOUND, open the DRIVER.",
-        "Open STARTS and choose CHORD ARP (or MINOR ARP).",
-        "Hold AUDITION to hear one voice play the whole chord.",
-        "Change a row's value in the ARP table to change the chord."
+        "Open SOUND and click DRIVER.",
+        "Open STARTS and choose CHORD ARP. The ARP table shows the notes of the chord and a LOOP.",
+        "Hold AUDITION. The notes change so fast that they fuse into a chord.",
+        "Change the value of a row to change the chord. 0, 3 and 7 make a minor one."
       ]
     },
     {
-      "title": "Build an arp by hand",
+      "title": "Building an arpeggio by hand",
+      "to": "To write the table yourself:",
       "steps": [
-        "Press ADD A DRIVER.",
-        "In the ARP table, add three rows of 1 tick: 0, 4 and 7.",
-        "Add a LOOP and set it to go back to row 00.",
-        "Hold AUDITION to hear it."
+        "Click ADD A DRIVER.",
+        "Add three rows to the ARP table and set them to 0, 4 and 7, each 1 tick.",
+        "Click LOOP. The table now goes back to its first row.",
+        "Hold AUDITION. Raise TICKS on each row to hear the notes one at a time."
       ]
     },
     {
-      "title": "Make a drum from waves",
+      "title": "Making a drum from waves",
+      "to": "To make a drum without a sample:",
       "steps": [
-        "Open STARTS and choose S84 DRUM or S84 KICK.",
-        "Look at the WAVE table: a noise for the hit, then a tone.",
-        "Change the TICKS of the first rows to make the hit longer or shorter."
+        "Open STARTS and choose S84 DRUM.",
+        "Look at the WAVE table. A row of noise makes the hit, and a tone follows it.",
+        "Raise TICKS on the noise row for a longer, rougher hit.",
+        "Change the ARP rows to move the pitch of the tone."
       ]
     },
     {
-      "title": "Sweep a pulse or a filter",
+      "title": "Sweeping a pulse",
+      "to": "To make the width of a pulse move:",
       "steps": [
-        "Open STARTS and choose PWM SWEEP or FILTER SWEEP.",
-        "Set a row to ADD to move the value a little every tick.",
-        "Make its TICKS longer for a slower sweep."
+        "Open STARTS and choose PWM SWEEP.",
+        "Find the row of the PULSE table set to ADD. Its value is added on every tick.",
+        "Lower the value for a slower sweep, or raise TICKS for a wider one."
       ]
     },
     {
-      "title": "Add vibrato to a lead",
+      "title": "Adding vibrato to a lead",
+      "to": "To make the pitch waver after a note starts:",
       "steps": [
-        "Give the sound a driver, then set VIBRATO to how far it bends, in cents.",
-        "Set VIB SPEED for how fast, and VIB DELAY for how long before it starts."
+        "Give the sound a driver, then set VIBRATO to about 20 cents.",
+        "Click MORE and set VIB DELAY to 15. At 50 HZ the vibrato waits 300 ms.",
+        "Set VIB SPEED. A smaller number is a faster vibrato."
+      ]
+    },
+    {
+      "title": "Locking the driver to the tempo",
+      "to": "To keep an arpeggio in time with the song:",
+      "steps": [
+        "Set RATE to SYNC. A 16TH appears beside it.",
+        "Set A 16TH to the ticks in a sixteenth note, for example 6.",
+        "Set the rows of the ARP table to 6 ticks. Each note now lasts a sixteenth at any tempo."
       ]
     }
+  ],
+  "guide": [
+    "sound",
+    "chips",
+    "modulation",
+    "models",
+    "page-sound",
+    "page-chip"
   ]
 }
