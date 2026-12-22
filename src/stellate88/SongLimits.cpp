@@ -1,5 +1,5 @@
-// LIMITS: song.limits read, its named starting points, and the output at a limited rate and word length (Limits.h)
-#include "Limits.h"
+// LIMITS: song.limits read, its named starting points, and the output at a limited rate and word length (SongLimits.h)
+#include "SongLimits.h"
 #include "Model.h"
 #include <algorithm>
 #include <cmath>
@@ -10,6 +10,7 @@ const LimitField LIMIT_FIELDS[numLimitFields] = {
     { "tracks", &Limits::tracks, 1, numTracks, "" },
     { "voices", &Limits::voices, 1, 2 * numTracks * numVoices, "" },
     { "operators", &Limits::operators, 1, operatorsFree, "" },
+    { "slots", &Limits::slots, 1, numOps, "" },
     { "effects", &Limits::effects, 1, effectsFree, "cycles" },
     { "rate", &Limits::rate, 1000, 192000, "Hz" },
     { "bits", &Limits::bits, 1, 24, "" },
@@ -55,7 +56,7 @@ Json limitsClean(const Json& j) {
 
 int operatorPool(const Song& s) {
     if (s.limits.on) return s.limits.operators > 0 ? s.limits.operators : operatorsFree;
-    return s.expanded >= 2 ? poolUltra : s.expanded == 1 ? poolExpanded : poolPeriod;
+    return s.expanded >= 2 ? poolLarge : s.expanded == 1 ? poolMedium : poolSmall;
 }
 
 int effectsPool(const Song& s) {
@@ -67,17 +68,17 @@ MemoryRules memoryRules(const Json& doc) {
     const Limits l = limitsFromJson(doc["limits"]);
     if (l.on && l.memory > 0) return { false, long(l.memory) << 10, 0, sampleSecsFree };
     if (l.on) return { false, memoryFree, 0, sampleSecsFree };
-    if (doc["machine"]["expanded"].integer(0) != 0) return { true, ramExpanded, diskExpanded, sampleSecsExpanded };
-    return { false, ramPeriod, 0, sampleSecsPeriod };
+    if (doc["machine"]["expanded"].integer(0) != 0) return { true, ramLarge, diskExpanded, sampleSecsLarge };
+    return { false, ramSmall, 0, sampleSecsSmall };
 }
 
 Json limitsBefore(const Json& doc) {
     Json o = Json::object();
     if (doc["limits"].isObject()) return limitsClean(doc["limits"]);
     const int ex = std::clamp(int(doc["machine"]["expanded"].integer(0)), 0, 2);
-    o.set("operators", ex >= 2 ? poolUltra : ex == 1 ? poolExpanded : poolPeriod);
+    o.set("operators", ex >= 2 ? poolLarge : ex == 1 ? poolMedium : poolSmall);
     o.set("effects", dspCapacity * (1 + std::min(numGroups, int(doc["groups"].size()))));
-    o.set("memory", int((ex ? ramExpanded + diskExpanded : ramPeriod) >> 10));
+    o.set("memory", int((ex ? ramLarge + diskExpanded : ramSmall) >> 10));
     return o;
 }
 

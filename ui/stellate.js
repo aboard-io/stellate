@@ -2117,7 +2117,7 @@ B.smartProfile = g => {
 };
 // what a scene is called (ui/os/doc/names.js: loaded after this file on the screen, beside it in node)
 /** the genres' dials (genre-dials.js) */
-const dials88 = () => (typeof window !== 'undefined' && window.S88GenreDials) || require('./genre-dials.js');
+const dials88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88GenreDials) || require('./genre-dials.js');
 const names88 = () => (typeof window !== 'undefined' && window.S88Names) || require('./os/doc/names.js');
 // the engine's inserts (model.js M.INSERT_TYPES): COMPRESSOR and TRANSIENT when the mix engineer's land
 const insertNames = () => { const M = (typeof window !== 'undefined' && window.S88) || (typeof global !== 'undefined' && global.window && global.window.S88) || null; return M && M.INSERT_TYPES ? M.INSERT_TYPES.map(x => x.name) : []; };
@@ -3648,7 +3648,7 @@ B.chainFx = song => {
     const next = order.slice(i + 1).map(q => fx[q]).find(x => x && x.type && x.type !== 'OFF');
     f.feed = next && isRev(next) ? B.ECHO_FEED : 0;
   });
-  song.machine = Object.assign({}, song.machine || {}, { dsp: (song.machine && song.machine.dsp) || 'C' });
+  song.machine = Object.assign({}, song.machine || {}, { dsp: (song.machine && song.machine.dsp) || 'D' });
   return song;
 };
 // The send slots moved: slot i becomes what slot from[i] was, and everything that names a slot follows it (the sends of
@@ -3689,7 +3689,7 @@ B.initTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: ['RED',
 B.initSong = n => ({ v: 4, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n == null ? 4 : n }, (_, i) => B.initTrack(i)), scenes: [], sections: [], progs: [], fx: [
     { type: 'PING-PONG', p: [50, 40, 50, 70], ret: 70, sync: 1, div: 3, feed: 30 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0, feed: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0, feed: 0 }],
-  limits: {}, machine: { dsp: 'C' }, perform: { smooth: 'STEP' }, tables: [] });
+  limits: {}, machine: { dsp: 'D' }, perform: { smooth: 'STEP' }, tables: [] });
 B.defaultMembers = song => {
   const T = song.tracks || [], used = /** @type {number[]} */ ([]);
   /** @param {RegExp} re */
@@ -4120,7 +4120,7 @@ B.rollGenre = (g, seed) => {
   if (c.plan) { const [plan, form] = B.PLAN_WORDS[pick(c.plan, 4)]; g.plan = plan; if (form) g.form = form; else delete g.form; }
   if (c.key) g.key = one(c.key, 5);
   if (c.swing && g.feel) g.feel.swing = Math.round(c.swing[0] + die(6) * (c.swing[1] - c.swing[0]));
-  for (const [i, l] of Object.entries(c.cycles || {})) { const x = one(l, 7 + +i); g.cycles[+i] = x.map(c => typeof c === 'number' ? c : c.d); if (x.some(c => typeof c !== 'number')) (g.changes ||= [])[+i] = x; else if (g.changes) g.changes[+i] = null; g.cycleNames[+i] = null; }
+  for (const [i, l] of Object.entries(c.cycles || {})) { const x = one(l, 7 + +i); g.cycles[+i] = x.map((/** @type {any} */ c) => typeof c === 'number' ? c : c.d); if (x.some(c => typeof c !== 'number')) (g.changes ||= [])[+i] = x; else if (g.changes) g.changes[+i] = null; g.cycleNames[+i] = null; }
   for (const [i, l] of Object.entries(c.themes || {})) g.themes[+i] = one(l, 10 + +i);
   if (c.drums) { let x = die(13) * 100; for (const { chance, lanes } of c.drums) if ((x -= chance) < 0) { const n = B.pulse(g.meter).steps;
     for (const [name, steps] of Object.entries(lanes)) { const k = B.LANE_WORDS[name], a = Array(n).fill('.'); if (g.chance) delete g.chance[k]; for (const h of steps) { const at = typeof h === 'number' ? h : h.at; a[at] = typeof h !== 'number' && h.hard ? 'X' : 'x'; if (typeof h !== 'number' && h.chance) ((g.chance ||= {})[k] ||= {})[at] = h.chance; } if (steps.length) g.drums[k] = a.join(''); else delete g.drums[k]; } break; } }

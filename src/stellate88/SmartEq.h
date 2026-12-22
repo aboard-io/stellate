@@ -1,4 +1,4 @@
-// SMART MIX's EQ and dynamics (docs/STELLATE88.md 17.3): like the levels, from the notes and the roles alone, a 1988
+// SMART MIX's EQ and dynamics (docs/STELLATE88.md 17.3): like the levels, from the notes and the roles alone, by an
 // engineer's rules. Nothing is rendered, measured or simulated; no sound's make-up is looked into.
 //   the EQ         the low end has one or two owners (the kick, the bass; with neither, the part that goes lowest); the
 //                  genre (or, failing it, how low the bass goes) says which wins under 60 Hz. Every other part is cut

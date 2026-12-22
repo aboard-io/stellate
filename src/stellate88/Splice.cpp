@@ -1,4 +1,4 @@
-// SPLICE: a sampled attack spliced onto a synthesised sustain (Kinds.h), 1987's way round a small sample memory. The ear places a sound by its
+// SPLICE: a sampled attack spliced onto a synthesised sustain (Kinds.h). The ear places a sound by its
 // first moments, so those are sampled (the operator's sample: a bow's bite, a breath, a hammer), and the rest, which
 // would cost the memory, is a plain synthesised wave (the model: SAW, SQUARE, PULSE, TRIANGLE, SINE) through a
 // low-pass. JOIN is how long the attack plays before the sustain has taken over; the two cross as it ends.

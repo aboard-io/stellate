@@ -118,6 +118,8 @@ const level = parts => {
   return parts;
 };
 
+// a loop's frames as the engine holds the sample: its own rate up to 48 kHz, 48 above (Bank::addSample)
+const kept = (/** @type {number} */ rate) => Math.min(rate, 48000) / rate;
 // a folder of WAVs named by note (and dynamic): null when fewer than two hold a note
 I.fromNamed = files => {
   const named = files.filter(f => I.noteIn(f.name) != null);
@@ -126,7 +128,7 @@ I.fromNamed = files => {
   const parts = named.map(f => {
     const w = I.readWav(f.bytes);
     return { name: base(f.name).slice(0, 14).toUpperCase(), wav: f.bytes, root: /** @type {number} */ (I.noteIn(f.name)), dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
-      loop: w && w.loop ? w.loop.map(x => Math.round(x * 32000 / w.rate)) : null, peak: w ? peakOf(w.data) : 0 };
+      loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? peakOf(w.data) : 0 };
   });
   return { name: nameOf(named), parts: level(zoneUp(parts)) };
 };
@@ -172,7 +174,7 @@ I.fromSFZ = (text, files, name) => {
     if (!f) continue;
     const key = o.key != null ? sfzNote(o.key) : null, lo = o.lokey != null ? sfzNote(o.lokey) : key, hi = o.hikey != null ? sfzNote(o.hikey) : key;
     const root = o.pitch_keycenter != null ? sfzNote(o.pitch_keycenter) : key != null ? key : lo != null ? lo : 60;
-    const w = I.readWav(f.bytes), sc = w ? 32000 / w.rate : 1;
+    const w = I.readWav(f.bytes), sc = w ? kept(w.rate) : 1;
     const loop = o.loop_start != null && o.loop_end != null && o.loop_mode !== 'no_loop' && o.loop_mode !== 'one_shot' ? [Math.round(+o.loop_start * sc), Math.round((+o.loop_end + 1) * sc)] : w && w.loop ? w.loop.map(x => Math.round(x * sc)) : null;
     parts.push({ name: base(f.name).slice(0, 14).toUpperCase(), wav: f.bytes, root: root == null ? 60 : root, lo: lo == null ? 0 : lo, hi: hi == null ? 127 : Math.max(lo || 0, hi),
       dyn: o.lovel != null ? +o.lovel : 0, rr: 1, tune: -((+o.tune || 0) + 100 * (+o.transpose || 0)), loop, peak: w ? peakOf(w.data) : 0 });
@@ -243,7 +245,7 @@ I.fromSF2 = (bytes, name) => {
     const n = Math.min(z.en - z.st, Math.floor(z.s.rate * MAX_S)), pcm = new Int16Array(n);
     for (let i = 0; i < n; ++i) { const o = smpl + 2 * (z.st + i); pcm[i] = o + 1 < bytes.length ? dv.getInt16(o, true) : 0; }
     let pk = 0; for (let i = 0; i < n; ++i) pk = Math.max(pk, Math.abs(pcm[i]));
-    const sc = 32000 / z.s.rate;
+    const sc = kept(z.s.rate);
     parts.push({ name: z.s.name.slice(0, 14).toUpperCase(), wav: P().wav(pcm, z.s.rate), root: z.root, lo: z.lo, hi: z.hi, dyn: z.dyn, rr: 1, tune: z.tune,
       loop: z.loop && z.loop[1] <= n ? z.loop.map(x => Math.round(x * sc)) : null, peak: pk / 32768 });
   }

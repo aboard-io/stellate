@@ -25,7 +25,7 @@ A.budget = () => {
   return { slots: (st.slots || 0) | 0, pool: stPool || r.pool || (ex ? B.poolExpanded : B.pool), expanded: ex,
     rom: r.rom || B.rom, romUsed: r.romUsed || 0, ram: r.ram || (ex ? B.ramExpanded : B.ram), ramUsed: r.ramUsed || 0, disk: r.disk || 0, diskUsed: r.diskUsed || 0 };
 };
-// the tally as the engine last gave it, whole (the MEMORY page: items, cards, the period machine); V.budgetAsk: ask now
+// the tally as the engine last gave it, whole (the MEMORY page: items, cards, what a small machine would hold); V.budgetAsk: ask now
 /** @returns {Partial<EngineBudget>} */
 A.budgetRaw = () => { A.budget(); return mem.r || {}; };
 if (window.S88Web) window.S88Web.budgetRaw = A.budgetRaw;
@@ -40,7 +40,7 @@ C.defs('global', [
     tip: c => (c.s.machine && c.s.machine.expanded) ? 'EXPANDED is in: twice the slots, 8 MB of RAM and a disk' : 'The EXPANDED card: twice the slots, 8 MB of RAM and a disk',
     gen: () => ({}), run: c => {
       const on = !(c.s.machine && c.s.machine.expanded); mem.at = 0;
-      Host.say(on ? 'EXPANDED: ' + B.poolExpanded + ' slots, ' + MB(B.ramExpanded) + ' MB RAM' : 'PERIOD: ' + B.pool + ' slots, ' + MB(B.ram) + ' MB RAM');
+      Host.say(on ? 'EXPANDED: ' + B.poolExpanded + ' slots, ' + MB(B.ramExpanded) + ' MB RAM' : 'EXPANDED out: ' + B.pool + ' slots, ' + MB(B.ram) + ' MB RAM');
       return [window.S88Ops.set(['machine'], Object.assign({}, c.s.machine || {}, { expanded: on ? 1 : 0 }))];
     } },
 ]);

@@ -225,10 +225,10 @@ int main(int argc, char** argv) {
         check(studio.bank().samples.size() == before + 1, "resample makes a sample");
         if (studio.bank().samples.size() > before) {
             const Sample& s = studio.bank().samples.back();
-            std::printf("     %s: %.2f s\n", s.name.c_str(), double(s.length()) / 32000);
+            std::printf("     %s: %.2f s\n", s.name.c_str(), double(s.length()) / s.rate);
         }
         const int tape = studio.grabTape(2, 1);
-        check(tape >= 0 && studio.bank().samples[size_t(tape)].length() == 32000, "the tape gives a 1 s sample");
+        check(tape >= 0 && studio.bank().samples[size_t(tape)].length() == 48000 && studio.bank().samples[size_t(tape)].rate == 48000, "the tape gives a 1 s sample, at the engine's rate");
     }
 
     // chop, and the slices as a kit

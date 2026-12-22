@@ -1,4 +1,4 @@
-// LIMITS (src/stellate88/Limits.h, docs/ENGINE-MODERN.md): each limit as a song sets it, free, and as a song before
+// LIMITS (src/stellate88/SongLimits.h, docs/ENGINE-MODERN.md): each limit as a song sets it, free, and as a song before
 // limits had it. s88limits --js prints the presets as ui/model.js has them (tests/ui/limits.js compares).
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
@@ -143,6 +143,22 @@ int main(int argc, char** argv) {
         bool ok = true;
         for (int i = 0; i < numLimitPresets; ++i) ok = ok && limitsClean(Json::parse(LIMIT_PRESETS[i].json)).dump() == Json::parse(LIMIT_PRESETS[i].json).dump();
         check(ok, "every preset is what the engine reads, in range");
+    }
+    { // slots: the operators of a patch past the limit
+        const std::string env = ",\"env\":{\"a\":1,\"d\":100,\"s\":100,\"r\":100}}";
+        const std::string two = "{\"algo\":11,\"filter\":0,\"slop\":0,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":60" + env + ",{\"type\":\"OSC\",\"wave\":0,\"level\":60,\"coarse\":7" + env + "]}";
+        auto both = [&](const std::string& extra, int& used, int& slots) {
+            Rig r; r.st.setSong(song(1, two.c_str(), extra)); r.run(2); r.st.engine().noteOn(0, 69, 120); r.run(40);
+            used = r.call("limits")["use"]["slots"]["used"].integer(0); slots = r.st.engine().status().slots;
+            const auto x = r.run(188); return std::make_pair(level(x, 440), level(x, 440 * std::pow(2, 7 / 12.0)));
+        };
+        int u0, u1, s0, s1;
+        const auto all = both("", u0, s0), one = both(",\"limits\":{\"slots\":1}", u1, s1);
+        check(all.second > -40 && one.second < all.second - 60 && std::fabs(all.first - one.first) < 0.1, "slots 1: the second operator is silent, the first as it was");
+        check(u0 == 2 && u1 == 2 && s1 < s0, "the song still has two, and the voice costs less");
+        Json d = Json::parse(song(1, two.c_str(), ",\"limits\":{\"slots\":1}"));
+        Song e = songFromJson(d);
+        check(patchesFromJson(e, d, { 0 }) && e.tracks[0].patch.ops[1].type == OP_OFF, "an edit to the patch alone keeps to it");
     }
     std::printf(failures ? "STELLATE 88 LIMITS TEST FAILED\n" : "STELLATE 88 LIMITS TEST PASSED\n");
     return failures ? 1 : 0;

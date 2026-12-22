@@ -13,7 +13,7 @@ type Op = SetOp | SpliceOp | MoveOp;
 
 interface Note {
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
-  w?: string; ph?: string; cl?: number; rv?: number;
+  w?: string; ph?: string; cl?: number; rv?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
 }
 interface Mangle { type: string; on?: number; p?: Record<string, any>; prog?: number }
 interface Lane { handles?:number[]; steps?:number; tail?:number[]; dst: string; vals: number[]; play?: string; on?: number; shape?: string; intensity?: number }
@@ -53,8 +53,8 @@ interface Group { name?: string; level?: number; pan?: number; sends?: number[];
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
 interface SongTable { name: string; frames: string[]; dims?: number[]; design?: number }
-/** what a song may use of the engine, each a number or free (os/app/limits.js; src/stellate88/Limits.h) */
-interface SongLimits { tracks?: number; voices?: number; operators?: number; effects?: number; rate?: number; bits?: number; memory?: number; converter?: string }
+/** what a song may use of the engine, each a number or free (os/app/limits.js; src/stellate88/SongLimits.h) */
+interface SongLimits { tracks?: number; voices?: number; operators?: number; slots?: number; effects?: number; rate?: number; bits?: number; memory?: number; converter?: string }
 interface LimitField { key: string; name: string; lo: number; hi: number; unit: string; tip: string }
 interface LimitPreset { name: string; about: string; limits: SongLimits }
 /** ui/os/doc/limits.js: window.S88Limits */

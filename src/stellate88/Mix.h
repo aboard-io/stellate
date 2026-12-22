@@ -24,7 +24,7 @@ constexpr int numBands = 5;
 enum { BAND_SUB, BAND_LOW, BAND_MID, BAND_PRES, BAND_AIR };
 
 // Loudness compensation for the voice's drive and filter resonance, in dB (add it to the level): measured on the
-// ISD-88 rev A voice (a saw and a sine through each filter, drive and resonance 0..100, tools/mix_measure.cpp) so a
+// first voice (a saw and a sine through each filter, drive and resonance 0..100, tools/mix_measure.cpp) so a
 // patch holds its loudness within about 1 dB. The trim applies it per track; a voice that compensates by itself
 // calls this per voice instead and sets Song::mix.comp to 0 (or the table is zeroed when the voice no longer needs it).
 float loudnessCompDb(int filter, float drive, float res);

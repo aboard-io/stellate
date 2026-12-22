@@ -1,6 +1,6 @@
 // SMART MIX (Paul: "It should never render! It should evaluate the math of each track and the range of the notes";
 // 2026-12-10: "You're not supposed to measure. You're supposed to analyze note ranges and instrument function and mix
-// based on that"). A 1988 engineer's card, worked from the score: no audio is made, measured or simulated.
+// based on that"). An engineer's rules, worked from the score: no audio is made, measured or simulated.
 //
 //   the premise   every factory sound is levelled to one loudness (tools/level_presets.cpp: -20 LUFS, C3 at velocity
 //                 100, the track at 100; ctest s88levels holds them there), as a manual's sounds were. So a fader says

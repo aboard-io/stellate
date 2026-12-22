@@ -234,7 +234,7 @@ void FxSlotProc::run(const float* inL, const float* inR, float* outL, float* out
         rvs->process(inL, inR, outL, outR, n);
         return;
     case FX_ENSEMBLE: {
-        if (rev == DSP_REV_C) { ensembleC(inL, inR, outL, outR, n); return; }
+        if (rev >= DSP_REV_C) { ensembleC(inL, inR, outL, outR, n); return; }
         const PanGains pans[3] = { PanGains(float(0 - 1) * p[2]), PanGains(float(1 - 1) * p[2]), PanGains(float(2 - 1) * p[2]) };
         for (int i = 0; i < n; ++i) {
             ens[0].push(inL[i]);

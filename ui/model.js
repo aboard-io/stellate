@@ -35,7 +35,7 @@ if (!BOOT.lines) {
   BOOT.set = (id, o) => { const l = line(id); if (l) { Object.assign(l, o); BOOT.version++; } return l; };
   BOOT.failed = () => BOOT.lines.filter(l => l.state === 'fail');
 }
-// bytes, said short
+// bytes as the screen says them
 M.bytesText = n => n >= 1 << 20 ? (n / (1 << 20)).toFixed(n >= 10 << 20 ? 0 : 1) + ' MB' : n >= 1024 ? Math.round(n / 1024) + ' KB' : (n | 0) + ' BYTES';
 // The memory map (spec 13.2, stage 3's 24-bit bus): what the start-up screen's memory test counts. One place for the
 // sizes; the sample ROM and RAM are the chip budget's (section 22, M.BUDGET below: 16 MB of ROM, 2 MB of RAM, 8 MB
@@ -88,7 +88,7 @@ M.VOICE_LEN = M.VOICES.map(v => v.len);
 M.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
 M.DAC_RATES = ['FULL', '32K', '22K', '11K'];
 M.DAC_LAWS = ['LINEAR', 'COMPAND']; // a voice's word: linear, or mu-law (patch.law)
-M.DAC_MODES = ['PERIOD', 'CLEAN', '8-BIT'];   // the machine's converter (song.machine.dac): the ISD-88's own, a hi-fi card, or the ISD-86's 8-bit one; a track may choose its own (track.dac, SONG for the song's)
+M.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];   // the converter (song.machine.dac): CLEAN, none, or a model of one, 16 bits at 39 kHz or 8 at 32; a track may choose its own (track.dac, SONG for the song's)
 M.MORPH_LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH']; // (an older song's 3, HOLD LAST, loads as LOOP)
 // a TABLE operator's position: pos (X), posY, posZ, 0..127 each
 M.MAX_TABLE_FRAMES = 64;       // a set: up to 64 frames, as a lattice dims [nx, ny, nz] (a 4x4x4 cube)
@@ -326,7 +326,8 @@ M.DIVS = ['1/8', '1/16', '1/32', '1/8 T', '1/16 T'];
 const DIV_STEPS = [2, 1, 0.5, 4 / 3, 2 / 3]; // in sixteenths
 M.CONDS = ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL'];
 M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'] // (RELEASE VEL, PRESSURE: spec 57.3)
-  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a)), ['SLIDE']); // (docs/CUBE.md part two: where the sound's path n is, 0..1 an axis; Model.h MS_PATH1X. SLIDE: MPE's third axis, controller 74)
+  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a)))
+  .concat(['SLIDE', 'BEND']); // (the paths: where the sound's path n is, 0..1 an axis, docs/CUBE.md part two; then a note's own CC 74, -1..1 about its rest, and its bend in octaves: Mpe.h)
 M.NUM_PATHS = 4; M.PATH_MAX = 16; // (a sound's paths, each of up to sixteen places: Model.h numPaths, pathMax)
 M.PATH_SRC = (/** @type {number} */ n, /** @type {number} */ a) => 16 + 3 * n + a; // path n (0..3), axis a (0 X): its source
 M.MOD_DSTS = ['OFF', 'PITCH', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'OP A LEVEL', 'OP B LEVEL', 'OP C LEVEL', 'OP D LEVEL',
@@ -411,6 +412,8 @@ M.DESTS = (() => {
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
   for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
+  // Neural 9's patch matrix (appended, as the engine's): how much of one operator reaches another, on a connection the patch has
+  for (let k = 0; k < 4; ++k) for (let q = 0; q < 4; ++q) if (q !== k) row('OP ' + 'ABCD'[k] + ' FROM ' + 'ABCD'[q], 'OP ' + 'ABCD'[k], 'voice', 'lin', -100, 100, 0, 0, 'MATRIX');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -556,7 +559,7 @@ M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolve
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
-  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), cap = song.limits ? song.limits.effects || 65535 : M.DSP_CAPACITY * (1 + groups.length); // (song.limits, else the rules before them: as many cycles again a group)
+  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), lim = /** @type {any} */ (song).limits, cap = lim ? lim.effects || 65535 : M.DSP_CAPACITY * (1 + groups.length); // (song.limits, else the rules before them: as many cycles again a group)
   groups.forEach(g => (g.inserts || []).slice(0, 3).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).slice(0, 3).map(x => {
@@ -1448,7 +1451,7 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id:
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   // the chain A, B, C: the echo in A feeds the hall in C (3.1); the DSP-88 rev C's SHIMMER and ENSEMBLE
   fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
-  limits: {}, machine: { dsp: 'C' } }); // (limits: none, everything free: os/app/limits.js)
+  limits: {}, machine: { dsp: 'D' } }); // (limits: none, everything free: os/app/limits.js)
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {

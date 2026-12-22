@@ -227,6 +227,7 @@ void Engine::runCommand(const Command& c) {
     case Command::SetMetro: metro = c.a != 0; break;
     case Command::SetQuant: quant = std::clamp(c.a, 0, 100); break;
     case Command::SetFill: fill = c.a != 0; break;
+    case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
     case Command::StartResample:
         if (rs.state == 0 && c.buf != nullptr) {
@@ -1424,7 +1425,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if ((padKeyMask[t] >> p) & 1) std::fill_n(&keyPadBuf[size_t((t * 8 + p) * maxBlock)], maxBlock, 0.f);
         }
     std::fill(groupBuf.begin(), groupBuf.end(), 0.f);
-    // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as the ISD-88's or the ISD-86's
+    // each track's converter: its own (Track.dac) or the song's; a change wakes it clean, as either converter
     for (int t = 0; t < numTracks; ++t) {
         const int m = S.tracks[size_t(t)].dac >= 0 ? S.tracks[size_t(t)].dac : S.machine.dac;
         if (m == convMode[t]) continue;
@@ -1469,7 +1470,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -1510,8 +1511,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
         switch (type) {
         case ev::ON:
+            rt.nextX = e.x;
             if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
             else { trk[size_t(e.t)].nextLen = e.len; noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead); trk[size_t(e.t)].nextLen = 0; }
+            rt.nextX = -1;
             break;
         case ev::OFF: if (e.layer >= 0) noteOffLayer(e.t, e.layer, e.note, e.vel); else noteOff(e.t, e.note, e.vel); break; // (vel: its release velocity)
         case ev::HR: hardRestart(e.t, e.layer); break;

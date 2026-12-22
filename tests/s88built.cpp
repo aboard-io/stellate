@@ -65,11 +65,11 @@ std::string song(int m, const Json& desc, bool own, int track = 0) {
     return "{\"v\":3,\"name\":\"B\",\"bpm\":120,\"key\":0,\"scale\":\"MINOR\",\"master\":100,\"machine\":{\"dac\":\"CLEAN\"},\"tracks\":[" + tracks +
            "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}],\"fx\":[{\"type\":\"HALL\",\"ret\":0},{\"type\":\"ECHO\",\"ret\":0},{\"type\":\"ENSEMBLE\",\"ret\":0}]}";
 }
-struct Take { std::vector<double> y; long allocs = 0; double ns = 0; bool finite = true; double peak = 0; };
+struct BuiltTake { std::vector<double> y; long allocs = 0; double ns = 0; bool finite = true; double peak = 0; };
 // a song played live: keys pressed at the start (each at vel), let go at `off` seconds, `secs` in all
-Take play(Studio& st, const std::vector<int>& keys, int vel, double off, double secs) {
+BuiltTake play(Studio& st, const std::vector<int>& keys, int vel, double off, double secs) {
     std::vector<float> L(BLOCK), R(BLOCK);
-    Take t;
+    BuiltTake t;
     const int nb = int(secs * SR / BLOCK), offB = int(off * SR / BLOCK);
     for (int b = 0; b < nb; ++b) {
         std::vector<MidiEvent> ev;
@@ -155,7 +155,7 @@ int main(int argc, char** argv) {
         const built::Checked& t = built::check(two);
         check(!t.inst && t.error.find("only a jet") != std::string::npos, "two exciters that solve on one port are refused (one may share with a jet): " + t.error);
         auto st = studio(song(0, Json::parse(heavy), true));
-        const Take tk = play(*st, { 60 }, 100, 0.3, 0.5);
+        const BuiltTake tk = play(*st, { 60 }, 100, 0.3, 0.5);
         check(tk.finite && tk.peak < 1e-6, "an operator given a refused description is silent");
     }
 
@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
         const int keys[3] = { lo + 5, (lo + hi) / 2, hi - 5 };
         for (int key : keys)
             for (int vel : { 40, 89, 120 }) {
-                const Take t = play(*st, { key }, vel, 0.6, 0.9);
+                const BuiltTake t = play(*st, { key }, vel, 0.6, 0.9);
                 if (!t.finite) nan += " " + name + "@" + std::to_string(key);
                 allocs += t.allocs ? " " + name + "@" + std::to_string(key) + ":" + std::to_string(t.allocs) : "";
                 const double r = pm::rms(t.y, int(0.05 * SR), int(0.6 * SR));
@@ -224,7 +224,7 @@ int main(int argc, char** argv) {
     {
         const Json& d = descs[1];
         auto a = studio(song(1, d, false)), b = studio(song(5, d, true));
-        const Take ta = play(*a, { 60 }, 100, 0.4, 0.6), tb = play(*b, { 60 }, 100, 0.4, 0.6);
+        const BuiltTake ta = play(*a, { 60 }, 100, 0.4, 0.6), tb = play(*b, { 60 }, 100, 0.4, 0.6);
         check(ta.y == tb.y, "a description carried in the song (op.inst) plays as the shipped one with the same text");
     }
 
@@ -233,9 +233,9 @@ int main(int argc, char** argv) {
         auto st = studio(song(0, descs[0], false));
         std::vector<int> keys;
         for (int k = 40; k < 80; ++k) keys.push_back(k);
-        const Take t = play(*st, keys, 100, 0.5, 1.0);
+        const BuiltTake t = play(*st, keys, 100, 0.5, 1.0);
         check(t.finite && t.allocs == 0 && t.peak < 8, "forty keys at once on a pool of voices: the oldest stolen, no NaN, nothing allocated (peak " + num(t.peak) + ")");
-        const Take u = play(*st, { 60 }, 100, 0.3, 0.6);
+        const BuiltTake u = play(*st, { 60 }, 100, 0.3, 0.6);
         check(u.finite && pm::rms(u.y, int(0.05 * SR), int(0.3 * SR)) > 1e-3, "and the next note plays");
     }
 

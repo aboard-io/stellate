@@ -134,11 +134,11 @@ end
 
 The count leaves out the release. The real number is higher for the pad.
 
-[`machine.expanded`](ref/cmd-view.md#machine-expanded) changes the card from a script.
+[`limits`](ref/cmd-song.md#limits) sets what a song may use from a script.
 
 ```spl
-machine.expanded
-say song.machine
+limits {operators: 256}
+say song.limits
 ```
 
 ## Notes

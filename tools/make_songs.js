@@ -461,12 +461,14 @@ function euclid() {
 }
 
 // ======================================================================= the band
+// (the demo songs keep the sound they were made with: rev C, and no limits of their own)
+const revC = s => { s.machine = Object.assign({}, s.machine, { dsp: 'C' }); delete s.limits; return s; };
 function bandSong(genre, seed, name, o) {
-  const s = band.build(null, Object.assign({ genre, seed, name }, o || {}));
+  const s = revC(band.build(null, Object.assign({ genre, seed, name }, o || {})));
   return finish(s);
 }
 function chantBeat() {
-  let s = band.build(null, { genre: 'GREGORIAN', seed: 3, name: 'CHANT + BEAT' });
+  let s = revC(band.build(null, { genre: 'GREGORIAN', seed: 3, name: 'CHANT + BEAT' }));
   s = band.addMember(s, { role: 'drums', genre: 'TRIP HOP', track: 'new', seed: 5 });
   s = band.addMember(s, { role: 'bass', genre: 'DUB', track: 'new', seed: 5 });
   return finish(s);

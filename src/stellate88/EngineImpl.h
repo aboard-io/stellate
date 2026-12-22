@@ -1,5 +1,5 @@
 // The engine's runtime state, shared by Engine.cpp (the sequencer, MIDI, the mix) and Synth.cpp (the
-// ISD-88 voices). Internal: nothing outside the engine includes this.
+// voices). Internal: nothing outside the engine includes this.
 #pragma once
 #include "Antialias.h"
 #include "Capture.h"
@@ -203,6 +203,8 @@ struct Engine::Voice {
     // everything modulatable (Dests.h): a voice whose track moves a general voice destination plays its own copy of the
     // patch (mp, copied from mpBase), each moved destination glided (x: the routes' sum, l: a lane's value; two lags)
     bool gen = false, genStarted = false, genInit = false;
+    VoiceExpr x;              // its note's own BEND, PRESSURE and SLIDE (Mpe.h)
+    NoteExpr* xc = nullptr;   // (Engine::voiceExprs owns them)
     Patch* mp = nullptr; // (Engine::voicePatches owns them)
     const Patch* mpBase = nullptr;
     float gxM[Track::maxGen] = {}, gxN[Track::maxGen] = {}, glM[Track::maxGen] = {}, glN[Track::maxGen] = {};
@@ -285,7 +287,10 @@ struct Engine::TrackRt : LiveRt {
     float bend = 0, modWheel = 0;
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own
-    float polySlide[128] = {};     // each key's SLIDE (controller 74 on the channel it came down on), 0..1
+    float slide = 0;               // the channel's CC 74, -1..1 about its rest
+    KeyExpr kx[128];               // the MPE notes' own, by the note they play (a DRUMS track: the pad)
+    int16_t nextX = -1;            // the curves of the note starting now (Track::exprs)
+    float recX[128][XD_COUNT] = {}; // what the recording last wrote of each
     uint8_t keyRel[128] = {};      // a key let go under the pedal: its release velocity, for when the pedal lets it go
     bool sustain = false;
     float pedal = 0;               // the sustain pedal's value, 0..1 (a PIANO patch's dampers follow it part way: PianoField.h)

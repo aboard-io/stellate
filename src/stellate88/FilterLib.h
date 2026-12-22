@@ -1,4 +1,4 @@
-// The ISD-88's filter library (spec section 50): every filter type after ACID 24, by technique. Filter.h keeps the seven
+// The engine's filter library (spec section 50): every filter type after ACID 24, by technique. Filter.h keeps the seven
 // rev B modes exactly as they were (their code is not touched, so a song that uses them sounds the same bit for bit) and
 // hands every later type to an XFilter here.
 //

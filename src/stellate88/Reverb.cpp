@@ -91,7 +91,7 @@ void Reverb::set(int t, const float* p, int r) {
         secs = 1 + p[0] * 5; size = 0.8 + p[0] * 0.7; rt60 = secs * 0.535; hf = 1 - p[2] * 0.8;
         preLen = 0.02 * sr; shimAmt = p[1] * 0.5; difG = 0.7; difScale = 1.5;
         wet = 0.77;
-        if (rev == DSP_REV_C) { shimAmt = p[1] * 0.62; mod = 0.00085; wet = 0.74; } // (the lines sway three times as far: a chorused tail)
+        if (rev >= DSP_REV_C) { shimAmt = p[1] * 0.62; mod = 0.00085; wet = 0.74; } // (the lines sway three times as far: a chorused tail)
         break;
     default: // HALL
         secs = 1 + p[0] * 5; size = 0.8 + p[0] * 0.7; rt60 = secs * 0.535; hf = 1 - p[2] * 0.8;
@@ -135,7 +135,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
                 if (k & 1) erR += a; else erL += a;
             }
         }
-        if (shimAmt > 0 && rev == DSP_REV_C) { // rev C: each side's tail an octave up (the right 8 cents sharper), grains of 100 ms
+        if (shimAmt > 0 && rev >= DSP_REV_C) { // rev C: each side's tail an octave up (the right 8 cents sharper), grains of 100 ms
             shim.push(shimLp.run(shimHp.run(shimFb, 0), 0));
             shimR.push(shimLp.run(shimHp.run(shimFbR, 1), 1));
             const double W = sr * 0.1, WR = W * 1.0046; // (a grain read at twice speed rises an octave; the right's a little longer: sharper)
@@ -211,7 +211,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         const float mid = (L + R) * 0.5f, side = (L - R) * 0.5f * wd;
         float ol = (mid + side) * wv, orr = (mid - side) * wv;
         if (gated) { ol *= float(gate); orr *= float(gate); }
-        if (rev == DSP_REV_C) { shimFb = ol; shimFbR = orr; }
+        if (rev >= DSP_REV_C) { shimFb = ol; shimFbR = orr; }
         else shimFb = (ol + orr) * 0.5f;
         outL[i] = ol;
         outR[i] = orr;
