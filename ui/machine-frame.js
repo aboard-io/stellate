@@ -4,14 +4,14 @@
 (function (root) {
 'use strict';
 const esc = (/** @type {unknown} */ s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => /** @type {Record<string,string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-/** what is framed: a room (?room=), a loop studio (?studio=), a course or a tutorial @type {{ el: HTMLIFrameElement, stage: Element } | null} */
+/** what is framed: a room (?room=), a loop studio (?studio=), a course, a tutorial or a picture @type {{ el: HTMLIFrameElement, stage: Element } | null} */
 let open = null;
 const close = () => {
   if (!open) return; const f = open.el, w = /** @type {any} */ (f.contentWindow); open = null;
   try { if (w && w.S88State && w.S88State.U.room.id) w.S88C.exec('room.leave'); } catch (e) { /* (it is going away) */ }
   f.remove();
 };
-/** @param {Element} stage @param {{ kind: 'room' | 'studio' | 'course' | 'tutorial', id: string, title?: string, about?: string }} what
+/** @param {Element} stage @param {{ kind: 'room' | 'studio' | 'course' | 'tutorial' | 'picture', id: string, title?: string, about?: string }} what
  *  @param {{ keep?: (song: any, name: string) => void, source?: () => void }} [host] */
 const mount = (stage, what, host = {}) => {
   const src = 'machine.html?' + new URLSearchParams({ [what.kind]: what.id });

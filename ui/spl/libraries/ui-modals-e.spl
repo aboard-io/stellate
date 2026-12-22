@@ -249,7 +249,7 @@ def render_raw_meter_modal(song_d, st, ctx)
   end
   return p_modal("meter-modal", "Time Signature", {do: "close_meter_modal"}, [
     p_el("div", "ne-head", [
-      p_txt("span", "ne-title", "TIME SIGNATURE · " + meter_lbl + " · " + str(bar_steps) + " STEPS / BAR"),
+      p_txt("span", "ne-title", "METER · " + meter_lbl + " · " + str(bar_steps) + " STEPS / BAR"),
       p_btn("close", "DONE", true, "blue", "Close Time Signature modal", {do: "close_meter_modal"})
     ]),
     p_el("div", "meter-modal-body", [
@@ -262,8 +262,9 @@ def render_raw_meter_modal(song_d, st, ctx)
         p_el("div", "raw-cluster", den_btns)
       ]),
       p_el("div", "raw-cluster meter-presets", preset_btns),
+      p_slider("SWING", 50, 75, 1, round(song_d.swing ?? 50), str(round(song_d.swing ?? 50)) + "%", {do: "set_swing", quiet: true}, {col: "#FFB800", def: 50, tip: "How late the second half of each pair comes. 50 is straight"}),
       p_el("div", "raw-cluster", [
-        p_btn("", "SNAP PATTERNS TO 1 BAR (" + str(bar_steps) + " st)", false, "cyan", "Resize active scene patterns to match 1 bar of " + meter_lbl, {do: "snap_patterns_to_meter"})
+        p_btn("", "MAKE PATTERNS ONE BAR LONG", false, "cyan", "Resize active scene patterns to match 1 bar of " + meter_lbl, {do: "snap_patterns_to_meter"})
       ])
     ])
   ])

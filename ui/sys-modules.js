@@ -482,7 +482,7 @@ function classifyAction(item) {
   if (item.kind === 'genre' || item.kind === 'custom_genre') return 'use_genre';
   if (item.kind === 'micro') return 'install_micro';
   if (item.kind === 'aging') return 'apply_aging';
-  if (item.kind === 'picture') return 'add_picture';
+  if (item.kind === 'picture') return 'workspace_picture';
   if (item.kind === 'sample_cd') return 'filter_samples';
   return 'inspect';
 }
@@ -505,6 +505,7 @@ function stopAll() {
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
+  if (root.S88MachineFrame) root.S88MachineFrame.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }
 
@@ -526,7 +527,7 @@ function launchItem(item, host, container) {
   if (!item) return;
   const act = classifyAction(item);
   if (act === 'workspace_lab' || act === 'workspace_room' || act === 'workspace_fux' ||
-      act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_learn_studio' ||
+      act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
       act === 'workspace_ear' || act === 'workspace_manual') {
     stopAll();
     runtime.workspace = {
@@ -558,8 +559,6 @@ function launchItem(item, host, container) {
     if (host && host.installMicro) host.installMicro(item.id, item.file, item.title);
   } else if (act === 'apply_aging') {
     if (host && host.applyAging) host.applyAging(item.id);
-  } else if (act === 'add_picture') {
-    if (host && host.addPicture) host.addPicture(item.id, item.title);
   } else if (act === 'filter_samples') {
     if (host && host.selectSampleCd) host.selectSampleCd(item.id);
     runtime.cat = 'samples';
@@ -648,6 +647,9 @@ function renderWorkspace(container, host) {
     root.S88Learn.mountStudiosStage(stage, ws.id, lHost);
   } else if (ws.type === 'workspace_tutorial') {
     mountTutorial(stage, ws, host);
+  } else if (ws.type === 'workspace_picture') {
+    if (root.S88MachineFrame) root.S88MachineFrame.mount(stage, { kind: 'picture', id: ws.id, title: ws.title, about: 'The script draws it. Edit the script to change it.' },
+      { source: () => host.openInSystem('spl/pictures/' + ws.id + '.spl', ws.title, 'pictures', ws.id) });
   } else if (ws.type === 'workspace_ear') {
     mountEarTrainer(stage, host);
   } else if (ws.type === 'workspace_manual') {
@@ -758,7 +760,7 @@ function renderInspectorHtml(item, host) {
     if (a === 'use_genre') return '▶ MAKE A SONG';
     if (a === 'install_micro') return '▶ INSTALL ON TRACK';
     if (a === 'apply_aging') return '▶ APPLY AGING';
-    if (a === 'add_picture') return '▶ ADD TO VIDEO';
+    if (a === 'workspace_picture') return '▶ WATCH';
     if (a === 'workspace_manual') return '▶ READ CHAPTER';
     if (a === 'filter_samples') return 'OPEN CD SAMPLES';
     return '▶ OPEN / RUN';

@@ -8091,7 +8091,10 @@ async function dispatchAction(act, ev, el) {
         return;
       }
       if (cat === 'pictures') {
-        dispatchAction({ do: 'hub_add_picture_scene', id, name }, null, null);
+        ui.wb_tab = 'modules';
+        if (window.S88SysModules) window.S88SysModules.openWorkspace({ type: 'workspace_picture', id, title: name });
+        saveUiStateSync();
+        scheduleRender();
         return;
       }
       if (cat === 'ui' || cat === 'music' || cat === 'spllib') {
@@ -9166,7 +9169,9 @@ async function dispatchAction(act, ev, el) {
     case 'rename_track': {
       const tr = s.tracks[act.track];
       const v = String(el.value || '').trim().slice(0, 24);
+      ui.renaming_track = null;
       if (tr && v && v !== tr.name) Doc.dispatch([O.set(['tracks', act.track, 'name'], v)], { label: 'RENAME TRACK' });
+      scheduleRender();
       return;
     }
 
@@ -9681,7 +9686,7 @@ async function dispatchAction(act, ev, el) {
       while (curArr.length < 8) curArr.push(0);
       const curLen = curArr[pad] > 0 ? curArr[pad] : Math.max(1, pat.len || 16);
       const choices = [4, 6, 8, 12, 16, 24, 32];
-      let nextLen = act.val != null ? clamp(Number(act.val), 0, 64) : choices[(choices.indexOf(curLen) + 1) % choices.length];
+      const nextLen = act.val != null ? clamp(Number(act.val), 0, 64) : choices.find(n => n > curLen) || choices[0];
       curArr[pad] = nextLen === (pat.len || 16) ? 0 : nextLen;
       Doc.dispatch([O.set(['tracks', ui.editor.track, 'patterns', ui.editor.pat, 'padSteps'], curArr)], { label: 'PAD LOOP LEN' });
       scheduleRender();
@@ -11731,7 +11736,11 @@ async function dispatchAction(act, ev, el) {
         const ti = clamp(act.track != null ? Number(act.track) : (ui.active_track || 0), 0, Math.max(0, (s.tracks || []).length - 1));
         if (!s.tracks[ti]) return;
         const curIns = Array.isArray(s.tracks[ti].inserts) ? s.tracks[ti].inserts.slice() : [];
-        chain.forEach((fx, i) => { if (i < 3) curIns[i] = fx; });
+        for (const fx of chain) {
+          const at = firstEmptyInsert(curIns);
+          if (at >= M.MAX_INSERTS) { showS88Toast('Every insert is taken. Remove one first'); break; }
+          curIns[at] = M.insert(fx);
+        }
         Doc.dispatch([O.set(['tracks', ti, 'inserts'], curIns)], { label: 'AGING: ' + id.toUpperCase() });
         ui.row_views[String(ti)] = 'sound';
       }
@@ -11836,41 +11845,6 @@ async function dispatchAction(act, ev, el) {
     case 'hub_close_doc': {
       ui.hub_doc_title = '';
       ui.hub_doc_text = '';
-      scheduleRender();
-      return;
-    }
-    case 'hub_add_picture_scene': {
-      const proj = ensureVideoProject();
-      const nm = String(act.name || act.id || 'SCENE');
-      const scIdx = proj.scenes.length;
-      const bgMap = ['PLASMA', 'TUNNEL', 'SPIRAL', 'SUNSET', 'STARFIELD', 'GRID'];
-      const bg = bgMap[scIdx % bgMap.length];
-      proj.scenes.push({
-        id: 'pic_' + Date.now(),
-        name: nm,
-        bars: 4,
-        bg,
-        palette: scIdx % 6,
-        trans: 'IRIS',
-        transBeats: 2,
-        objects: [
-          {
-            id: 'obj_' + Date.now(),
-            name: nm,
-            k: 'TEXT',
-            layer: 2,
-            text: nm,
-            size: 38,
-            col: '#38d9ff',
-            s: { x: 0.5, y: 0.5, sc: 1, rot: 0, a: 1 },
-            e: { x: 0.5, y: 0.5, sc: 1.08, rot: 0, a: 1 },
-          }
-        ],
-      });
-      ui.viz_open = true;
-      ui.vid_sel_scene = proj.scenes.length - 1;
-      ui.hub_open = false;
-      saveUiStateSync();
       scheduleRender();
       return;
     }
@@ -13203,8 +13177,8 @@ async function dispatchAction(act, ev, el) {
       const cutMap = { east: 62, west: 78, acid: 42, dnb: 55 };
       const resMap = { east: 28, west: 40, acid: 76, dnb: 48 };
       Doc.dispatch([
-        O.set(['tracks', ti, 'patch', 'filter', 'cutoff'], cutMap[act.id] || 60),
-        O.set(['tracks', ti, 'patch', 'filter', 'res'], resMap[act.id] || 30),
+        O.set(['tracks', ti, 'patch', 'cutoff'], cutMap[act.id] || 60),
+        O.set(['tracks', ti, 'patch', 'res'], resMap[act.id] || 30),
       ], { label: 'LOAD RACK ' + String(act.id || '').toUpperCase() });
       ui.row_views[String(ti)] = 'sound';
       ui.wb_open = false;
@@ -21877,6 +21851,7 @@ window.addEventListener('keydown', e => {
     else if (ui.meter_open) { ui.meter_open = false; scheduleRender(); }
     else if (ui.tuning_open) { ui.tuning_open = false; scheduleRender(); }
     else if (ui.patchbay_open) { ui.patchbay_open = false; scheduleRender(); }
+    else if (ui.hub_open) dispatchAction({ do: 'close_hub' }, null, null);
     else if (ui.perf_open) { ui.perf_open = false; scheduleRender(); }
     else if (ui.style_open) { ui.style_open = false; scheduleRender(); }
     else if (ui.scope_open) { ui.scope_open = false; scheduleRender(); }
@@ -22575,8 +22550,8 @@ function buildRawMenuTree(act) {
         active: m.num === num && m.den === den,
         onSelect: () => dispatchAction({ do: 'set_song_meter', num, den }),
       })),
-      { label: 'Custom Time Signature...', onSelect: () => dispatchAction({ do: 'open_meter_modal' }) },
-      { label: 'Snap Active Patterns to 1 Bar (' + m.barSteps + ' st)', onSelect: () => dispatchAction({ do: 'snap_patterns_to_meter' }) },
+      { label: 'Another meter, and swing', onSelect: () => dispatchAction({ do: 'open_meter_modal' }) },
+      { label: 'Make this section\'s patterns one bar long', onSelect: () => dispatchAction({ do: 'snap_patterns_to_meter' }) },
     ];
   }
 
@@ -23094,7 +23069,12 @@ function buildRawMenuTree(act) {
       });
     }
     items.push(
-      { label: 'Duplicate Track', onSelect: () => {
+      { label: 'Rename', onSelect: () => {
+        ui.renaming_track = ti;
+        scheduleRender();
+        setTimeout(() => { const f = document.getElementById('track-rename'); if (f) { f.focus(); f.select(); } }, 60);
+      } },
+      { label: 'Duplicate', onSelect: () => {
         const copy = JSON.parse(JSON.stringify(tr));
         copy.name = (tr.name || 'TRACK') + ' 2';
         const nextTracks = s.tracks.slice();
@@ -23107,7 +23087,7 @@ function buildRawMenuTree(act) {
         Doc.dispatch([O.set(['tracks'], nextTracks), O.set(['scenes'], nextScenes)], { label: 'DUP TRACK' });
         scheduleRender();
       } },
-      { label: 'Remove Track', onSelect: () => {
+      { label: 'Remove', onSelect: () => {
         if (s.tracks.length <= 1) return;
         const nextTracks = s.tracks.filter((_, idx) => idx !== ti);
         const nextScenes = (s.scenes || []).map(sc => Object.assign({}, sc, { pats: (sc.pats || []).filter((_, idx) => idx !== ti) }));
@@ -23940,9 +23920,7 @@ function makeStudioHost() {
       saveUiStateSync();
       scheduleRender();
     },
-    addPictureScene: (id, name) => {
-      dispatchAction({ do: 'hub_add_picture_scene', id, name }, null, null);
-    },
+    addPictureScene: (id, name) => window.S88SysModules && window.S88SysModules.openWorkspace({ type: 'workspace_picture', id, title: name }),
     getPictures: () => (unifiedLibRuntime.index && Array.isArray(unifiedLibRuntime.index.pictures)) ? unifiedLibRuntime.index.pictures : [],
     openInIde: (path, name, cat) => {
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
@@ -24175,7 +24153,6 @@ function hydrateSysModules() {
       saveUiStateSync();
       scheduleRender();
     },
-    addPicture: (id, name) => dispatchAction({ do: 'hub_add_picture_scene', id, name }, null, null),
     probeSamples: () => probeLocalSamples(),
     selectSampleCd: cd => { ui.local_sample_cd = cd; probeLocalSamples(); },
     searchSamples: q => { ui.local_sample_q = q; probeLocalSamples(); },

@@ -36,7 +36,9 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
       p_el("div", "track-head-inner", [
         p_el("div", "track-head-top", [
           p_icon(tr_is_vox ? "voice" : _raw_mode_icon(tr.mode), 13),
-          p_txt("span", "track-name-btn", tr.name != "" ? tr.name : ("T" + str(ti + 1))),
+          st.renaming_track == ti
+            ? {t: "input", c: "p-field", a: {id: "track-rename", type: "text", maxlength: "24", "aria-label": "Track name"}, v: str(tr.name), on: {change: {do: "rename_track", track: ti}, blur: {do: "rename_track", track: ti}}}
+            : p_txt("span", "track-name-btn", tr.name != "" ? tr.name : ("T" + str(ti + 1))),
           p_el("div", "track-ms", [
             p_btn("", "M", tr.mute == true, "red", "Mute", {do: "toggle_mute", track: ti, stop: true}),
             p_btn("", "S", tr.solo == true, "amber", "Solo", {do: "toggle_solo", track: ti, stop: true}),
