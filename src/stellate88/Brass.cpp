@@ -112,6 +112,8 @@ struct Brass {
     float y = 0, y1 = 0, r2 = 1.3f, kap2 = 0;
     // a slur's flick: the lips' resonance thrown past the new slot and let back (a fraction, signed), and its decay
     float kick = 0, kickK = 0;
+    // (and the air lost at the valves as they move, a share of what comes back, and its fading)
+    float lose = 0, loseK = 0;
     // the mouthpiece (trapezoidal): the cup's pressure, the throat's flow, the last flow in and wave arriving
     float pc = 0, ut = 0, u1 = 0, q1 = 0, al = 0, be = 0;
     // the bore: the main tap (samples), a change of fingering's tap and how far over (valves), the half-valve's tap
@@ -444,13 +446,14 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.tn = 0;
         S.earErr = 0;
         // (the lips flick past the new slot and back, so the old one lets go: up for a slur up, down for one down)
-        double kA = 0.2, kT = 0.02;
+        double kA = FITP("kick", 0.1), kT = FITP("kickt", 0.02);
 #ifdef BRASS_FIT
         if (brassFitKick > -1e8) kA = brassFitKick;
         if (brassFitKickT > 0) kT = brassFitKickT;
 #endif
         S.kick = float(c.note > was ? kA : -kA);
         S.kickK = rate(kT, fsR);
+        S.lose = float(FITP("lose", 0.9)); S.loseK = rate(FITP("loset", .015), fsR);
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
         if (H.slide && SL < 0.6f) { S.tau = 0.6f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
@@ -586,7 +589,8 @@ float core(Brass& S, float* b, float pmod) {
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
-    r *= S.rel;
+    S.lose -= S.lose * S.loseK;
+    r *= S.rel * (1 - S.lose);
     const float q = r;
     // ---- the mouthpiece and the lips' flow, solved together: pc = a u + b0
     const float al = S.al, be = S.be;
