@@ -6,6 +6,7 @@
 //   recorded: a pattern note's "x": { b: [t, v, ...], p: [...], y: [...] }, t in the track's steps from the note's start,
 //   read in straight lines between points, the last held
 #pragma once
+#include "Expr.h"
 #include <cstdint>
 #include <utility>
 #include <vector>

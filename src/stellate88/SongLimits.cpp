@@ -10,6 +10,7 @@ const LimitField LIMIT_FIELDS[numLimitFields] = {
     { "tracks", &Limits::tracks, 1, numTracks, "" },
     { "voices", &Limits::voices, 1, 2 * numTracks * numVoices, "" },
     { "operators", &Limits::operators, 1, operatorsFree, "" },
+    { "slots", &Limits::slots, 1, numOps, "" },
     { "effects", &Limits::effects, 1, effectsFree, "cycles" },
     { "rate", &Limits::rate, 1000, 192000, "Hz" },
     { "bits", &Limits::bits, 1, 24, "" },

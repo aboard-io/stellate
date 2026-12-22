@@ -53,6 +53,7 @@ Going to 32 is a one-line change in the engine (`-DS88_TRACKS=32`). It adds 240 
 | `tracks` | 1 to 16 | Later tracks are silent and stay in the song |
 | `voices` | 1 to 1024 | One note more takes the least audible |
 | `operators` | 1 to 65535 | The same, counted in operator slots |
+| `slots` | 1 to 4 | Operators in each patch. Those past the number are silent and stay in the song |
 | `effects` | 1 to 65535 | Cycles a sample. An insert that does not fit is passed over |
 | `rate` | 1000 to 192000 | The mix at this rate |
 | `bits` | 1 to 24 | The mix in words this long |
@@ -83,6 +84,17 @@ A browser's decoder resamples a file to the output rate, so the engine now reads
 - `SLIDE` and `BEND` are new modulation sources beside `PRESSURE`. They reach every destination, including CUBE X, Y and Z.
 - Neural 9's matrix has twelve new destinations, `OP A FROM B` to `OP D FROM C`. A connection written at 0 can be opened by a finger.
 - Four presets use it: TOUCH CUBE, TOUCH CHOIR, TOUCH MATRIX and TOUCH COUPLED.
+
+A player or a physical model reads a note's values as one set (`Expr.h`, the modeller's header). `Engine::noteValues` fills it:
+
+| Field | From | Range |
+| --- | --- | --- |
+| `bend` | The channel's bend and the note's own, added | Semitones |
+| `press` | The greatest of channel, key and finger pressure | 0 to 1 |
+| `slide` | CC 74, .5 at rest | 0 to 1 |
+| `lift` | Release velocity, 0 while the key is down. Recorded as the note's `rv` | 0 to 1 |
+
+The rates of change are the reader's to take (`Expr::feed`).
 
 Known gaps:
 

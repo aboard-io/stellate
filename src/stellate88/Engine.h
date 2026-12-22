@@ -406,6 +406,7 @@ public:
     struct Voice;
     struct TrackRt;
 
+    ExprValues newestNote(int t) const; // what the last note started on a track is doing (Expr.h); the audio thread's
 private:
     Prof prof; // MEMORY's CPU (Prof.h)
     // Engine.cpp (the voices)
@@ -485,6 +486,7 @@ private:
     void exprStart(Voice& v, bool legato);
     void exprStep(Voice& v, int n);
     void exprSources(const Voice& v, float* src) const;
+    ExprValues noteValues(const Voice& v) const; // (Expr.h) the same as a player reads them
     MpeState mpe;
     // ---- MIDI out (MidiOut.cpp)
     MidiOut mout[maxMidiOut];

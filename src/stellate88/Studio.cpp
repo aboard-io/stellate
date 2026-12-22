@@ -1320,11 +1320,18 @@ Json Studio::limitsJson() const {
     r.set("limits", now);
     const MemoryTally m = memory();
     const int tracks = int(doc["tracks"].size()), most = now["tracks"].integer(0);
-    const double used[numLimitFields] = { double(tracks), double(s.voices), double(s.slots), double(s.dspLoad), eng->sampleRate(), 24, double((m.used[MEM_RAM] + m.used[MEM_DISK] + 1023) >> 10) };
-    const double free[numLimitFields] = { double(numTracks), double(2 * numTracks * numVoices), double(operatorsFree), double(effectsFree), eng->sampleRate(), 24, double(memoryFree >> 10) };
+    int slotsUsed = 0; // the last operator any patch of the song has
+    auto count = [&](const Json& p) { const Json& o = p["ops"]; for (int k = 0; k < std::min(numOps, int(o.size())); ++k) if (o[size_t(k)].isObject() && o[size_t(k)]["type"].str("OFF") != "OFF") slotsUsed = std::max(slotsUsed, k + 1); };
+    for (const auto& tj : doc["tracks"].items()) {
+        count(tj["patch"]);
+        for (const auto& k : tj["kit"].items()) count(k);
+        for (const auto& q : tj["sounds"].items()) { count(q["patch"]); for (const auto& k : q["kit"].items()) count(k); }
+    }
+    const double used[numLimitFields] = { double(tracks), double(s.voices), double(s.slots), double(slotsUsed), double(s.dspLoad), eng->sampleRate(), 24, double((m.used[MEM_RAM] + m.used[MEM_DISK] + 1023) >> 10) };
+    const double free[numLimitFields] = { double(numTracks), double(2 * numTracks * numVoices), double(operatorsFree), double(numOps), double(effectsFree), eng->sampleRate(), 24, double(memoryFree >> 10) };
     for (int i = 0; i < numLimitFields; ++i) {
         const LimitField& f = LIMIT_FIELDS[i];
-        const bool set = now.has(f.key), quality = i == 4 || i == 5; // (the rate and the bits: what is heard, not a sum)
+        const bool set = now.has(f.key), quality = f.at == &Limits::rate || f.at == &Limits::bits; // (the rate and the bits: what is heard, not a sum)
         const double limit = set ? now[f.key].num(0) : 0;
         Json u = Json::object();
         u.set("used", quality && set ? std::min(limit, used[i]) : used[i]); u.set("limit", limit); u.set("most", free[i]); u.set("unit", f.unit);

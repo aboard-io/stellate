@@ -12,6 +12,7 @@ L.FIELDS = [
   { key: 'tracks', name: 'TRACKS', lo: 1, hi: M.MAX_TRACKS, unit: '', tip: 'Tracks past this number are silent. They stay in the song' },
   { key: 'voices', name: 'VOICES', lo: 1, hi: 1024, unit: '', tip: 'Notes sounding at once. One more takes the quietest' },
   { key: 'operators', name: 'OPERATORS', lo: 1, hi: 65535, unit: '', tip: 'Operators sounding at once, over every track' },
+  { key: 'slots', name: 'SLOTS', lo: 1, hi: 4, unit: '', tip: 'Operators in each patch. Those past this number are silent. They stay in the song' },
   { key: 'effects', name: 'EFFECTS', lo: 1, hi: 65535, unit: 'CYCLES', tip: 'Work for the sends and inserts together. An insert that does not fit is passed over' },
   { key: 'rate', name: 'SAMPLE RATE', lo: 1000, hi: 192000, unit: 'HZ', tip: 'The mix at this sample rate' },
   { key: 'bits', name: 'BITS', lo: 1, hi: 24, unit: '', tip: 'The mix in words this long' },

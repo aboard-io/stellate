@@ -236,4 +236,24 @@ void Engine::exprSources(const Voice& v, float* src) const {
     src[MS_BEND] = clampf((rt.bend + (on ? v.x.now[XD_BEND] : 0.f)) / 12, -4, 4);
 }
 
+// the note's values as a player and a model read them (Expr.h): the channel's and the note's own together. Their rates are
+// the reader's to take (Expr::feed)
+ExprValues Engine::noteValues(const Voice& v) const {
+    ExprValues x;
+    if (v.t < 0 || v.t >= numTracks) return x;
+    float src[numModSrcs] = {};
+    exprSources(v, src);
+    x.bend = trk[size_t(v.t)].bend + (v.x.mode != VoiceExpr::NONE ? v.x.now[XD_BEND] : 0.f); // (semitones, and not held to BEND's four octaves)
+    x.press = src[MS_PRESSURE];
+    x.slide = 0.5f + src[MS_SLIDE] / 2;
+    x.lift = v.held ? 0.f : v.relVel;
+    return Expr::clean(x);
+}
+
+ExprValues Engine::newestNote(int t) const {
+    const Voice* best = nullptr;
+    for (const Voice& v : voices) if (v.t == t && v.layer < 0 && (best == nullptr || v.age > best->age)) best = &v;
+    return best ? noteValues(*best) : ExprValues();
+}
+
 } // namespace s88

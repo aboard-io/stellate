@@ -136,6 +136,21 @@ int main() {
         r.zone(1, 0); r.run(4);
         check(r.st.engine().status().heldNotes[0][0] == 0, "a key held as the zones change is let go");
     }
+    { // ---------------------------------------------------------------- the set a player and a model read (Expr.h)
+        Rig r(song(sine));
+        ExprValues x = r.st.engine().newestNote(0);
+        check(x.bend == 0 && x.press == 0 && x.slide == .5f && x.lift == 0, "no finger: the values at rest");
+        r.zone(1, 15);
+        r.send({ on(2, 60) });
+        r.send({ bend(2, 24), press(2, 127), cc(2, 74, 127) }); r.run(80);
+        x = r.st.engine().newestNote(0);
+        check(std::fabs(x.bend - 24) < .05 && std::fabs(x.press - 1) < .01 && std::fabs(x.slide - 1) < .01 && x.lift == 0, "a finger's: bend " + f2(x.bend) + " semitones, press " + f2(x.press) + ", slide " + f2(x.slide));
+        r.send({ bend(1, 2, 2) }); r.run(80);
+        check(std::fabs(r.st.engine().newestNote(0).bend - 26) < .05, "the channel's bend added to the note's");
+        r.send({ off(2, 60, 127) }); r.run(2);
+        x = r.st.engine().newestNote(0);
+        check(x.lift == 1 && x.press > .9f, "let go: lift is how fast, the rest stays as it was");
+    }
     // ---------------------------------------------------------------- pressure and slide as sources
     {
         Rig r(song(patch(SINE, "{\"src\":15,\"dst\":\"VOICE VOLUME\",\"amt\":-100}")));

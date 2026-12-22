@@ -118,7 +118,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
-words.update(['limits', 'tracks', 'voices', 'operators', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'n9Mat'])
+words.update(['limits', 'tracks', 'voices', 'operators', 'slots', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'n9Mat'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:
     for w in sorted(words):
