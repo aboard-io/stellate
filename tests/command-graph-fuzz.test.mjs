@@ -162,6 +162,7 @@ const REPL_SAMPLES = {
   'euclid': () => pick(['euclid 5 16', 'euclid 3 8 60', 'euclid 0 16', 'euclid 20 16', 'euclid abc'], curRng),
   'tuning': () => pick(['tuning just', 'tuning equal', 'tuning list', 'tuning 19 equal', 'tuning nosuch'], curRng),
   'meter': () => pick(['meter 3/4', 'meter 7/8', 'meter 11/8', 'meter 4/4', 'meter show', 'meter 5/3', 'meter abc'], curRng),
+  'tempo': () => pick(['tempo', 'tempo 5 90 late', 'tempo 1 140 hold', 'tempo 9999 5', 'tempo swell 20', 'tempo swell 99', 'tempo off', 'tempo x'], curRng),
   'swing': () => pick(['swing 50', 'swing 62', 'swing 75', 'swing 10'], curRng),
   'master': () => pick(['master 0', 'master 82', 'master 100', 'master 200'], curRng),
   'bars': () => pick(['bars 1', 'bars 4', 'bars 8', 'bars 64'], curRng),

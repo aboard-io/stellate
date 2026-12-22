@@ -2072,6 +2072,7 @@
         "ui-prim"
       ],
       "exports": [
+        "_render_tl_tempo_row",
         "_render_tl_top_rows"
       ]
     },

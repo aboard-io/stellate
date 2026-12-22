@@ -226,7 +226,7 @@ module.exports = (H, assert) => {
       M.song.micro = []; U.design.prog = 0; U.design.sel = '';
       H.page('design'); C.exec('design.tool', { value: 2 }); H.frames(2);
       assert(H.hit('dz.open'), 'OPEN THE MACHINE\'S on the page'); lints('MUSIC EFFECT DESIGN with no designs');
-      const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE', 'ZDF FILTER', 'PLUCKED STRING', 'OTA FILTER', 'FUZZ 2X', 'FOLDER', 'ZDF LADDER', 'DIODE WDF', 'DIFFUSER', 'STIFF STRING', 'SMOOTHER', 'LINE ENHANCER', 'LOOK COMP'];
+      const OWN = ['CHAOS VOCODER', 'BAND SHUFFLE', 'ZDF FILTER', 'PLUCKED STRING', 'OTA FILTER', 'FUZZ 2X', 'FOLDER', 'ZDF LADDER', 'DIODE WDF', 'DIFFUSER', 'STIFF STRING', 'SMOOTHER', 'LINE ENHANCER', 'LOOK COMP', 'FLOAT DELAY', 'THREE COMBS', 'PITCH RING', 'MID SIDE', 'HALF SQUASH', 'MAGNETIC TAPE', 'THICK BASS', 'ONE CELL'];
       const pitch=V.effectFace(MC.OWN['PLUCKED STRING']).controls[0];
       assert.strictEqual(V.faceValue(pitch,40,100),'E3');
       assert.strictEqual(V.faceValue(pitch,41,100),'F3-40c');
