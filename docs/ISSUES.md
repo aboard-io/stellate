@@ -9,7 +9,6 @@ Found on 22 December 2026 while the guides were rewritten.
 | Where | What happens |
 | --- | --- |
 | [piano-model.test.mjs](../tests/piano-model.test.mjs) | Fails since 19 December, when Grand 3 became the grand that plays: loud and soft at key 33 are 19.5 dB apart, and the test expects the older grand's 27.4, within 6 |
-| [articulation.test.mjs](../tests/articulation.test.mjs) | Fails for the contrabassoon at note 49 |
 | A note's timing offset | A song may hold up to 100 either way ([schema.js](../ui/os/doc/schema.js)); the engine stops at 50 |
 | Memory for singing | A sound that sings takes about 12 MB, kept until the engine closes, for each track it has sung on ([Engine.cpp](../src/stellate88/Engine.cpp), `setSnapshot`). Many singing songs opened in one session add up |
 | A chord's own voicing | A song may hold eight notes; the engine keeps six |

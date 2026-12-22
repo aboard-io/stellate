@@ -142,6 +142,62 @@ track.send t=2 k=2 value=22
 phrase.put t=2 bar=1 bars=2 text="d3@2 a3@2 d4@2 e4@2 f4@2 e4@2 d4@2 a3@2 | c4@2 a3@2 g3@2 a3@2 d4@8"
 ```
 
+## Air, reeds and pipes
+
+A flute has no reed. A flat ribbon of breath crosses a hole, meets an edge, and swings in and out of the tube. A clarinet's reed beats against a straight tube, which leaves out the even partials low down and makes the bottom hollow. An oboe squeezes two reeds together on a narrow cone. In an accordion the reeds are steel and set the pitch themselves, two at a time and a little apart, and that difference is its shimmer.
+
+Most were matched to recordings. The pan pipes, shakuhachi, melodica and tonewheel organ had none to match, so they were set by physics and by their neighbours. Trust those least.
+
+```spl
+let blown = ["MODEL FLUTE", "MODEL PICCOLO", "MODEL RECORDER", "MODEL PAN PIPES", "MODEL SHAKUHACHI", "MODEL OCARINA", "MODEL CLARINET", "MODEL OBOE", "MODEL ENGLISH HORN", "MODEL ACCORDION", "MODEL HARMONICA", "MODEL HARMONIUM", "MODEL MELODICA"]
+let wind_ = choice("wind_", "Wind", blown, 0)
+```
+
+```spl
+song.init
+song.name value=blown[wind_.value]
+song.bpm value=88
+preset.load for="fx" slot=2 name="SMALL HALL"
+track.select t=2
+preset.load for="patch" name=blown[wind_.value] t=2
+track.send t=2 k=2 value=25
+phrase.put t=2 bar=1 bars=2 text="g4@3 a4@1 b4@2 d5@2 c5@4 a4@4 | b4@2 g4@2 a4@2 f#4@2 g4@8"
+```
+
+The low ones want a tune of their own.
+
+```spl
+let deep = ["MODEL BASS CLARINET", "MODEL BASSOON", "MODEL CONTRABASSOON"]
+let low_ = choice("low_", "Low wind", deep, 1)
+```
+
+```spl
+song.init
+song.name value=deep[low_.value]
+song.bpm value=104
+track.select t=2
+preset.load for="patch" name=deep[low_.value] t=2
+phrase.put t=2 bar=1 bars=2 text="c2@2 g2@2 e2@2 g2@2 c3@2 g2@2 e2@2 c2@2 | d2@2 a2@2 f2@2 d2@2 g2@4 c2@4"
+```
+
+A pipe organ is one pipe after another, so STOPS adds ranks: at 0 one soft flute, at 127 everything the organ has. Move it and run the cell again.
+
+```spl
+let stops = slider("stops", "STOPS", 0, 127, 72)
+```
+
+```spl
+song.init
+song.name value="Pipes"
+song.bpm value=72
+preset.load for="fx" slot=2 name="SMALL HALL"
+track.select t=2
+preset.load for="patch" name="MODEL PIPE ORGAN" t=2
+op.value k=0 key="pos" value=stops.value
+track.send t=2 k=2 value=40
+phrase.put t=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
+```
+
 ## The ones already built
 
 Fifteen of these ship with the machine, and the harder ones are families of their own: pianos, guitars, winds and brass. The names that begin MODEL are played by those models.

@@ -324,7 +324,7 @@ An operator can be a whole model: a physical instrument, a cloud of grains, a fo
 
 | Kind | Models | Main controls |
 |---|---|---|
-| PHYS | Reed, jet, bowed, struck and scanned models, a string family, free reeds, hand percussion, MATERIAL | BREATH, BOW, HARD or STRIKE, then REED or PLACE, DAMP |
+| PHYS | Reed, jet, bowed, struck and scanned models, a string family, free reeds (accordion, harmonica, harmonium, melodica), a tonewheel organ and a pipe organ, hand percussion, MATERIAL | BREATH, BOW, HARD or STRIKE, then REED or PLACE, DAMP |
 | ADD | DRAWN, RESYNTH | PARTIALS, TILT, STRETCH. RESYNTH adds MORPH, SAMPLE, SPEED |
 | SPECTRA | STRETCH, FREEZE, SMEAR, GRAINS, and the four in 57.11 | SAMPLE, PLACE, SPEED or SIZE, BLUR |
 | VECTOR | JOYSTICK, SEQUENCE, SHUFFLE | SET, X and Y, or STEP and BLEND |
