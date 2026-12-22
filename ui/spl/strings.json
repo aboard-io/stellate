@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4170,
+ "count": 4172,
  "strings": [
   {
    "id": "001698d357",
@@ -540,14 +540,6 @@
    "at": [
     "panels/ripple:5 steps(label)"
    ]
-  },
-  {
-   "id": "04dcbedcdf",
-   "text": "Two tracks chase each other up and down in D minor, a bar apart. No drums, and one word",
-   "at": [
-    "stellate-85/staircase:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "04e20a8936",
@@ -1195,14 +1187,6 @@
    ]
   },
   {
-   "id": "0ac22e0a51",
-   "text": "A count down, a square-wave tune over octave bass, and noise for drums. All ten voices at the end",
-   "at": [
-    "stellate-85/launch-window:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "0acb4bb1ac",
    "text": "Magnetic Rain Plate",
    "at": [
@@ -1843,7 +1827,7 @@
    "id": "0f335249a7",
    "text": "d5 a5 f5 d5 | f5 d5 bb4 f5 | bb5 g5 d5 bb4 | e5 c#5 a4 e5",
    "at": [
-    "stellate-85/three-tracks:15 notes85(text)"
+    "stellate-85/four-tracks:15 notes85(text)"
    ]
   },
   {
@@ -2973,7 +2957,7 @@
    "id": "1889cf9327",
    "text": "~ f4,a4 | ~ d4,f4 | ~ bb3,d4 | ~ c#4,e4",
    "at": [
-    "stellate-85/three-tracks:16 notes85(text)"
+    "stellate-85/four-tracks:16 notes85(text)"
    ]
   },
   {
@@ -9703,6 +9687,13 @@
    ]
   },
   {
+   "id": "4ec93e6e4f",
+   "text": "m... c... .... c... .... c... .... c... .... c... .... c... .... c... .... c.tt",
+   "at": [
+    "stellate-85/launch-window:23 hits85(text)"
+   ]
+  },
+  {
    "id": "4ed66c304a",
    "text": "Digital memory",
    "at": [
@@ -11358,7 +11349,7 @@
    "id": "5cbf740745",
    "text": "k...h... k...h... k...h... s.s.s.ss",
    "at": [
-    "stellate-85/launch-window:13 hits85(text)"
+    "stellate-85/launch-window:15 hits85(text)"
    ]
   },
   {
@@ -14914,6 +14905,14 @@
    ]
   },
   {
+   "id": "79699663b6",
+   "text": "A count down, a square-wave tune over octave bass, and drums that open up in the second half",
+   "at": [
+    "stellate-85/launch-window:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "7973f8facd",
    "text": "Diag R",
    "at": [
@@ -16564,6 +16563,13 @@
    "text": "A different rhythm",
    "at": [
     "lessons/echo:30 step(title)"
+   ]
+  },
+  {
+   "id": "892ed89ee7",
+   "text": "b...b.b. b..bb.b.",
+   "at": [
+    "stellate-85/staircase:23 hits85(text)"
    ]
   },
   {
@@ -18499,7 +18505,7 @@
    "id": "97b6fd902f",
    "text": "The machine says what it is, over an arpeggio that makes chords out of one voice",
    "at": [
-    "stellate-85/three-tracks:2 @about"
+    "stellate-85/four-tracks:2 @about"
    ],
    "max": 180
   },
@@ -20060,7 +20066,7 @@
    "id": "a4debfdd0a",
    "text": "k..h s..h k.kh s.hh",
    "at": [
-    "stellate-85/paper-robot:19 hits85(text)"
+    "stellate-85/paper-robot:21 hits85(text)"
    ]
   },
   {
@@ -20543,14 +20549,6 @@
    "at": [
     "presets/guitar:81 plucked(about)"
    ]
-  },
-  {
-   "id": "a8750a7f88",
-   "text": "Three Tracks",
-   "at": [
-    "stellate-85/three-tracks:1 @title"
-   ],
-   "max": 40
   },
   {
    "id": "a88256adbe",
@@ -21062,7 +21060,7 @@
    "id": "ad67f9bc61",
    "text": "k.hh s.hh k.kh s.hh",
    "at": [
-    "stellate-85/three-tracks:15 hits85(text)"
+    "stellate-85/four-tracks:16 hits85(text)"
    ]
   },
   {
@@ -22060,6 +22058,14 @@
    "at": [
     "tutorials/minuet:144 map:touch"
    ]
+  },
+  {
+   "id": "b4f9943825",
+   "text": "Four Tracks",
+   "at": [
+    "stellate-85/four-tracks:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "b4fb6a6833",
@@ -28588,6 +28594,14 @@
    "at": [
     "libraries/ui-sound-src:162 p_btn(tip)"
    ]
+  },
+  {
+   "id": "ecbab8a70a",
+   "text": "Two tracks chase each other up and down in D minor, a bar apart. Only a wood block keeps time, and there is one word",
+   "at": [
+    "stellate-85/staircase:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ecc5eab886",

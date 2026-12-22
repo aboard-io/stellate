@@ -9,7 +9,7 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Launchpad for every lab, visual experiment, play studio, and modular rack.' },
   { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four voices, each a wave cube with its own feedback and inserts, through a 12-band filter bank.' },
-  { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: three tracks, for a chip, FM and a voice that says what you type.' },
+  { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: four tracks, for a chip, FM, a voice that says what you type, and drums.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: '10 real-time generative shaders, 32×20 Pixel Paint + 3D DVE, and 47 SPL picture scripts.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Orbital Euclidean rhythm planets around a chord-cycling Sun.' },
   { id: 'life', title: 'LIFE SEQUENCER', cat: 'PLAY', col: 'green', about: 'Conway Game of Life 8×16 toroidal scale-locked cellular sequencer.' },
