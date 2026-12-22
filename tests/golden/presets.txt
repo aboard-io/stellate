@@ -129,7 +129,7 @@ patch Drifting saw pad	d6e812221553daf4
 patch Driven guitar, sampled	b38b3f3fde62739b
 patch Drum into bell	ffb112a12aa9e217
 patch Drum under ice	3cab880806193133
-patch Dulcimer, model	ce33af5c5ef3521f
+patch Dulcimer, model	0dc5a7cd44383adf
 patch Dulcimer, sampled	255e592a79c63b91
 patch Dusty table	8bf73065a8d212cf
 patch Electric grand, model	f2e3fcefc56daf8f

@@ -28,4 +28,7 @@ INST = dict(
              course=2, courseCents=4, symp=.8, relLoss=28, relMs=22, secs=2.6, Q=(6, 18, 60)),
     koto=dict(model=12, loud=-26, sets=['koto'], every=True, open=[50, 57, 64, 71, 78, 86], len=[1.25, .98, .72, .52, .38, .26], B0=[5e-5, 6e-5, 9e-5, 1.5e-4, 2.4e-4, 4.3e-4], pluck=(.01, [.03, .08], .25), fc=[1200, 2700, 6000],
               symp=.6, relLoss=4, relMs=40, secs=4),
+    # three plain steel strings a course, hammered: recorded at three strengths, twice each, at their own levels
+    dulcimer=dict(model=13, loud=-26, sets=['dulcimer'], every=True, struck=1, open=[43, 52, 61, 70, 79, 90], len=[.86, .74, .56, .41, .29, .17], B0=[7.0e-5, 2.2e-4, 1.7e-4, 1.6e-4, 2.0e-4, 4.1e-4], pluck=(.01, [.05, .1], .25), fc=[800, 1800, 4000],
+                  course=3, courseCents=3, symp=.6, relLoss=2, relMs=40, secs=5, tilts=True, least=(.04, 1.2e-4)),
 )

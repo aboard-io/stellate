@@ -183,10 +183,10 @@ def index(name):
             m = re.match(r'([A-G]#?\d)_(mf|f|ff)_(\d)\.wav$', os.path.basename(f)) or re.match(r'([A-G]#?\d)_\w*?_?(mf|f|ff)_(\d)\.wav$', os.path.basename(f))
             if m and '/Vibrato/' not in f and '/Gliss' not in f and '/Trem' not in f:
                 N.append(dict(file=f, key=key_of(m[1]) + 12, vel=dict(mf=.5, f=.7, ff=.9)[m[2]], take=int(m[3])))
-    if name in ('oud', 'koto'):  # (the sampler library that comes with GarageBand, where it is installed: read where it lies, never copied, model_lab/heard.py)
+    if name in ('oud', 'koto', 'dulcimer'):  # (the sampler library that comes with GarageBand, where it is installed: read where it lies, never copied, model_lab/heard.py)
         import sys; sys.path.insert(0, os.path.join(ROOT, 'tools/model_lab')); import heard
         for r in heard.library_index(name):
-            N.append(dict(file=r['lib'], lib=True, key=r['key'], vel=dict(p=.4, f=.88, v3=.3, v5=.63, v7=.9)[r['dyn']], take=r['take']))
+            N.append(dict(file=r['lib'], lib=True, key=r['key'], vel=dict(p=.4, f=.88, v3=.3, v5=.63, v7=.9, sft=.31, med=.63, hrd=.9)[r['dyn']], take=r['take']))
     return N
 
 
