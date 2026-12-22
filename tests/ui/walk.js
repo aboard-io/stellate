@@ -335,6 +335,7 @@ module.exports = (H, assert) => {
         // (in the way of where it lives: a cube on the whole screen, BACK; a guided lesson, whose strip lies over the tabs: its CARD, then STOP)
         if (!pick && top < 2 && !U.lo.sheet) {
           if (U.cubeFocus) pick = hs.find(h => /\.fx\.back$/.test(h.id)) || null;
+          else if (!/^tutorial\./.test(id) && hs.some(h => h.id === 'lo.t.end') && !hs.some(h => h.cmd === 'lo.tab')) pick = hs.find(h => h.id === 'lo.t.end'); // (a tutorial playing has its steps where the tabs are: END)
           else if (U.course && U.course.shown && U.lo.tab === 'notes' && rt.page && !/^course\./.test(id)) { const nx0 = LO.navTo(rt.page, null)[0]; if (nx0 && nx0[1].tab !== 'notes') pick = hs.find(h => h.id === 'course.stop') || hs.find(h => h.id === 'course.sCard') || null; }
         }
         // (a region that says where its things are, as the roll its notes: a finger on one of them, in turn)
