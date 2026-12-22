@@ -1,0 +1,108 @@
+// THE RACKS (roadmap 6): a modular synth as an SPL program. Each rack's script (ui/spl/racks/NAME.spl) run from an empty
+// machine as SCRIPT's RUN runs it: one undo step; the graph it leaves (its modules, their jacks and knobs, its cables),
+// compiled; on its track a TABLE operator playing it LIVE; and, through the browser's engine, heard.
+'use strict';
+const fs = require('fs'), path = require('path');
+// a 36-module cabinet to look at (the rack view's test): three rows of twelve, cables across the rows
+const RACK36 = "# A 36-module test cabinet for the rack view: three rows of twelve, cables across the rows\nuse \"cabinet\"\ntrack.select t=1\nlet r = rack(\"RACK 36\")\nstyle(r, \"east\")\nlet keys = keyboard951(r, \"951 KEYBOARD\")\nlet rib = ribbon956(r, \"956 RIBBON\", 0)\nlet drv = driver921a(r, \"921A DRIVER\")\nlet o1 = bank921b(r, \"921B OSC 1\", drv, 1)\nlet o2 = bank921b(r, \"921B OSC 2\", drv, 1.5)\nlet o3 = bank921b(r, \"921B OSC 3\", drv, 0.5)\nlet v1 = vco921(r, \"921 VCO 1\", 1)\nlet v2 = vco921(r, \"921 VCO 2\", 2)\nlet v3 = vco921(r, \"921 VCO 3\", 0.5)\nlet lfo = lfo901(r, \"901 LFO\", 5)\nlet nz = noise903a(r, \"903A NOISE\")\nlet nz2 = noise903a(r, \"903A NOISE 2\")\nrow(r)\nlet mix = mixercp3(r, \"CP3 MIXER\")\nlet mix2 = mixercp3(r, \"CP3 MIXER 2\")\nlet lp = lowpass904a(r, \"904A LOW PASS\")\nlet hp = highpass904b(r, \"904B HIGH PASS\")\nlet cpl = coupler904c(r, \"904C COUPLER\", lp, hp, 0)\nlet lp2 = lowpass904a(r, \"904A LOW PASS 2\")\nlet bank = filterbank914(r, \"914 FILTER BANK\")\nlet fixed = fixedfilter907(r, \"907 FIXED FILTER\")\nlet vca1 = vca902(r, \"902 VCA 1\")\nlet vca2 = vca902(r, \"902 VCA 2\")\nlet vca3 = vca902(r, \"902 VCA 3\")\nlet rev = reverb905(r, \"905 REVERB\")\nrow(r)\nlet env1 = envelope911(r, \"911 ENVELOPE 1\", 4, 180, 0.4, 220)\nlet env2 = envelope911(r, \"911 ENVELOPE 2\", 2, 260, 0.1, 300)\nlet env3 = envelope911(r, \"911 ENVELOPE 3\", 20, 600, 0.7, 900)\nlet dly = trigdelay911a(r, \"911A DELAY\", 0.25, 0.5)\nlet fol = follower912(r, \"912 FOLLOWER\", 20, 0.1)\nlet seq = seq960(r, \"960 SEQUENCER\", 6)\nlet sw = switch962(r, \"962 SWITCH\", seq)\nlet face = interface961(r, \"961 INTERFACE\", 0.5, 0.01)\nlet att = attenuators995(r, \"995 ATTENUATORS\")\nlet mult = multiple(r, \"MULTIPLE 1\")\nlet mult2 = multiple(r, \"MULTIPLE 2\")\nlet mx = matrix984(r, \"984 MATRIX\")\npatch(seq.rowa, att.in1)\npatch(att.out1, drv.freq1)\npatch(o1.saw, mix.in1)\npatch(o2.pulse, mix.in2)\npatch(o3.saw, mix.in3)\npatch(mix.out, cpl.input)\npatch(seq.clock, mult.input)\npatch(mult.out1, env1.trigger)\npatch(mult.out2, env2.trigger)\npatch(env2.out, cpl.cv)\npatch(cpl.out, vca1.in1)\npatch(env1.out, vca1.cv1)\npatch(vca1.out, bank.input)\npatch(bank.out, rev.input)\npatch(rev.out, r.out)\n";
+module.exports = (H, assert) => {
+  const T = {}, M = H.M, V = H.V, A = window.S88App, C = window.S88C, Doc = window.S88Doc;
+  const root = path.join(__dirname, '..', '..', 'ui');
+  /** the engine, as the browser has it: the song set, a note held on a track (let go at block OFF, if given); the left channel's samples */
+  const hear = async (/** @type {Song} */ song, /** @type {number} */ t, /** @type {number} */ note, off = -1, blocks = 150) => {
+    const S88Engine = require(path.join(root, 's88engine.js'));
+    const m = await S88Engine({ wasmBinary: fs.readFileSync(path.join(root, 's88engine.wasm')), print() {}, printErr() {} });
+    m._s88_init(48000, 128);
+    const str = (/** @type {string} */ x) => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
+    const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
+    call('setSong', JSON.stringify(song));
+    for (let b = 0; b < 8; ++b) m._s88_process(128);
+    call('noteOn', t, note, 100);
+    /** @type {number[]} */ const out = [];
+    for (let b = 0; b < blocks; ++b) { if (b === off) call('noteOff', t, note); m._s88_process(128); const p = m._s88_out_left() >> 2; for (let i = 0; i < 128; ++i) out.push(m.HEAPF32[p + i]); }
+    return out;
+  };
+  const rms = (/** @type {number[]} */ a, /** @type {number} */ from, /** @type {number} */ to) => Math.sqrt(a.slice(from, to).reduce((x, y) => x + y * y, 0) / (to - from));
+  // [the script, its track, a note to hear it by, its modules, cables it must have (from > to, by faceplate), knobs named]
+  const RACKS = /** @type {[string, number, number, string[], string[], string[]][]} */ ([
+    ['east', 1, 33, ['PANEL', 'VCO 1', 'VCO 2', 'NOISE', 'MIXER', 'VCF', 'ENV 1', 'ENV 2', 'LFO', 'VCA'],
+      ['KEYS PHASE > VCO 1 KEY', 'VCO 1 PULSE > MIXER IN 1', 'VCO 2 SAW > MIXER IN 2', 'MIXER OUT > VCF IN', 'ENV 2 OUT > VCF CV', 'LFO OUT > VCF MOD', 'VCF OUT > VCA IN', 'ENV 1 OUT > VCA CV', 'VCA OUT > OUT L'], ['SHAPE', 'PULSE']],
+    ['west', 2, 45, ['PANEL', 'COMPLEX', 'FOLDER', 'LPG', 'FUNC 1', 'FUNC 2', 'RANDOM', 'CV MIX'],
+      ['KEYS PHASE > COMPLEX KEY', 'COMPLEX OUT > FOLDER IN', 'FUNC 2 OUT > FOLDER CV', 'FOLDER OUT > LPG IN', 'FUNC 1 OUT > LPG CV', 'LPG OUT > OUT L', 'CV MIX OUT > COMPLEX FM'], ['SHAPE']],
+  ]);
+  for (const [name, t, note, mods, cables, knobs] of RACKS)
+    T['racks: ' + name.toUpperCase() + ', a rack written in SPL, patches itself from an empty machine and is heard'] = async () => {
+      const start = V.clone(M.song);
+      try {
+        await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
+        // (a full history first, as late in a long session: the run is one step all the same)
+        for (let k = 0; Doc.history.length < 200 && k < 400; ++k) { C.exec('song.bpm', { value: 100 + (k % 50) }); Doc.seal(); }
+        const n0 = Doc.history.length; assert.strictEqual(n0, 200, 'the history full');
+        const r = await A.splRun(fs.readFileSync(path.join(root, 'spl', 'racks', name + '.spl'), 'utf8')); H.frames(1);
+        assert(r.ok, name + '.spl, line ' + r.line + ': ' + r.error);
+        assert(Doc.history.length === n0 && Doc.history[n0 - 1].label === 'RUN', 'one undo step (the oldest let go): ' + Doc.history.length + ' ' + Doc.history.slice(n0).map((/** @type {{ label: string }} */ e) => e.label));
+        Doc.undo(); H.frames(1); assert(!M.song.micro || M.song.micro.length === 0, 'UNDO takes the whole rack back: ' + (M.song.micro || []).length + ' designs, history ' + Doc.history.slice(n0 - 1).map((/** @type {{ label: string }} */ e) => e.label));
+        Doc.redo(); H.frames(1);
+        const d = M.song.micro[M.song.micro.length - 1], g = d.graph;
+        assert(d.tool === 'VOICE' && d.name === name.toUpperCase() && !d.error && d.wave && d.wave.code.length > 20, 'a voice design that compiles: ' + d.name + ' ' + d.error);
+        // the modules, as the rack view reads them back (A.rackOf): every node in one, each with jacks; the cables by faceplate
+        const R = A.rackOf(g);
+        assert.deepStrictEqual(R.modules.map((/** @type {{ name: string }} */ m) => m.name), ['KEYS'].concat(mods, ['OUT']), 'its modules, in the order made, OUT last');
+        assert(g.nodes.every((/** @type {MicroNode} */ n) => n.mod || n.type === 'IN' || n.type === 'OUT'), 'every node belongs to a module');
+        assert(R.modules.every((/** @type {{ jacks: unknown[] }} */ m) => m.jacks.length > 0), 'every module has a jack');
+        const said = A.rackSay(g);
+        for (const c of cables) assert(said.includes(c.replace(' > ', ' INTO ')), 'the cable ' + c + ': ' + said.join('; '));
+        assert.deepStrictEqual(d.knobs.slice(0, knobs.length), knobs, 'its knobs named');
+        // on its track: operator A a TABLE playing the set printed from it, LIVE; notes to hear it by
+        const tr = M.song.tracks[t], op = tr.patch.ops[0];
+        assert(op.type === 'TABLE' && op.live === 1 && M.song.tables.some((/** @type {{ name: string, design: number }} */ x) => x.name === op.table && x.design === M.song.micro.length - 1), 'operator A plays it LIVE: ' + op.type + ' ' + op.table + ' ' + op.live);
+        assert(tr.patterns[0].notes.length >= 4, 'a bar of notes on ' + tr.name);
+        assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'the song valid');
+        // heard, through the browser's engine: not silent, finite, and not as loud at the end of the note as at its start (the envelopes)
+        const out = await hear(V.clone(M.song), t, note);
+        assert(out.every(Number.isFinite), 'finite');
+        const a = rms(out, 480, 5280), b = rms(out, 13000, 17800);
+        assert(a > 0.02, 'heard: ' + a.toFixed(4)); assert(b < a * 0.9 && b > 0.0005, 'its envelope falls: ' + a.toFixed(4) + ' then ' + b.toFixed(4));
+        // its insides THE RACKS' blocks, and (EAST) its envelopes on the key's GATE: let go, the rack's envelope falls
+        // though the operator's is held open (its release made long here)
+        const types = new Set(g.nodes.map((/** @type {MicroNode} */ n) => n.type));
+        assert((name === 'east' ? ['VCO', 'LADDER', 'FUNC', 'GATE', 'DRIFT'] : ['VCO', 'FOLD', 'LPG', 'LADDER', 'FUNC', 'GATE', 'VELOCITY', 'SH']).every(x => types.has(x)) && d.wave.mc === 2, 'made of the rack blocks, a version 2 program: ' + [...types].join(' ') + ' ' + d.wave.mc);
+        if (name === 'east') {
+          for (const key of ['Brightness', 'Pulse']) {
+            const changed = V.clone(M.song);
+            if (key === 'Brightness') changed.tracks[t].patch.ops[0].pos = 127;
+            else changed.micro[changed.micro.length - 1].defaults[1] = 80;
+            const other = await hear(changed, t, note);
+            assert(rms(other.map((v, i) => v - out[i]), 480, 5280) > 0.001, key + ' changes the sound');
+          }
+          const s2 = V.clone(M.song); s2.tracks[t].patch.ops[0].env.r = 5000;
+          const held = await hear(V.clone(s2), t, note, -1, 240), gone = await hear(V.clone(s2), t, note, 40, 240);
+          const h = rms(held, 40 * 128 + 19200, 40 * 128 + 24000), l = rms(gone, 40 * 128 + 19200, 40 * 128 + 24000);
+          assert(h > 0.005 && l < h * 0.5, 'the key let go, its envelope releases (0.4 s after: ' + l.toFixed(4) + ' against ' + h.toFixed(4) + ' held)');
+          // (49.2) ENV's RELEASE, a knob of its own: as long as DECAY to begin with; turned short, the release is short and
+          // the decay as it was
+          const env1 = R.modules.find((/** @type {{ name: string }} */ m) => m.name === 'ENV 1');
+          assert.deepStrictEqual(env1.knobs.map((/** @type {{ name: string }} */ k) => k.name), ['ATTACK', 'DECAY', 'SUSTAIN', 'RELEASE'], 'ENV 1\'s knobs');
+          assert.strictEqual(env1.knobs[3].value, env1.knobs[1].value, 'RELEASE starts as long as DECAY');
+          C.exec('design.param', { id: 'env1.r', name: 'v', value: 15 }); H.frames(1);
+          const g2 = M.song.micro[M.song.micro.length - 1].graph, n = (/** @type {string} */ id) => g2.nodes.find((/** @type {MicroNode} */ x) => x.id === id);
+          assert(n('env1.r').p.v === 15 && n('env1.d').p.v === 500, 'RELEASE 15 ms, DECAY still 500');
+          const s3 = V.clone(M.song); s3.tracks[t].patch.ops[0].env.r = 5000;
+          const quick = await hear(V.clone(s3), t, note, 40, 240), heldQ = await hear(V.clone(s3), t, note, -1, 240);
+          const at = (/** @type {number[]} */ x) => rms(x, 40 * 128 + 4800, 40 * 128 + 9600); // (0.1 to 0.2 s after the key)
+          assert(at(quick) < 0.1 * at(gone) && Math.abs(rms(heldQ, 480, 5280) - rms(held, 480, 5280)) < 1e-6, 'a short RELEASE: gone in 0.1 s where the decay\'s release still sounds (' + at(quick).toFixed(5) + ' against ' + at(gone).toFixed(5) + '), the held note the same');
+        }
+      } finally { A.setSong(start); H.frames(1); }
+    };
+  // the rack view: DESIGN's second drawing of the patch. EAST's faceplates, knobs and jacks on the page with the lints;
+  // a cable pulled and plugged by its jacks, a knob turned, each through the board's own commands; a hand-made patch
+  // a rack too; the cables read aloud; the patch written back as a script that makes the same graph
+  // patching by hand (Paul, 2026-12-12: "I can't break patch cables"): a plug dragged off its input is pulled; an output
+  // dragged to an input plugs it; a plug dragged to another input moves; each one undo step; the cables see-through
+  // a big cabinet (the whole East Coast modular, 2026-12-15): 36 modules in three rows, as the cabinet is built.
+  // The rack view keeps its rows, scrolls both ways and zooms (the wheel, a drag on the empty panel, FIT, the bar's
+  // buttons), finds a module by name, says where a cable's far end is, and follows a cable in the hand to the edge so
+  // a cable is patched from one row to a jack off the view on another
+  const BIG = RACK36;
+  return T;
+};

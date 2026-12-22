@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
-const H = require('./ui/harness.js').boot(); await H.ready;
+const H = require('./headless.js').boot(); await H.ready;
 const A = window.S88App, C = window.S88C, M = H.M, U = H.U, MC = window.S88Micro, Spl = window.S88Spl;
 const sr = 48000;
 

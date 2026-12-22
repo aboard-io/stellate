@@ -67,7 +67,7 @@ const ok = what => { ++n; console.log('ok   ' + what); };
 
 // ---- 3. GENRE DESIGN: the commands, its script, the script run again
 {
-  const { boot } = require('./ui/harness');
+  const { boot } = require('./headless');
   const H = boot(); await H.ready;
   const A = global.window.S88App, C = global.window.S88C, U = global.window.S88State.U, Spl = global.window.S88Spl;
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);

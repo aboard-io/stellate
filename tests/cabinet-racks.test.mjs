@@ -9,9 +9,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const H = require('./ui/harness.js').boot();
+const H = require('./headless.js').boot();
 await H.ready;
-const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M, V = H.V;
+const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M;
 const root = new URL('../', import.meta.url), SR = 48000;
 const S88Engine = require(new URL('ui/s88engine.js', root).pathname);
 const wasm = readFileSync(new URL('ui/s88engine.wasm', root));
@@ -28,7 +28,7 @@ const rack = async file => {
   ok(d.wave.code.length <= MC.MAXLIVE && M.song.tracks[1].patch.ops[0].live === 1, file + ': LIVE, ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles');
   ok(window.S88Schema.validate(M.song).length === 0, file + ': the song valid');
   const R = A.rackOf(d.graph, 'VOICE');
-  return { d, song: V.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: R.modules.filter(m => !['KEYS', 'PANEL', 'OUT'].includes(m.name)) };
+  return { d, song: H.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: R.modules.filter(m => !['KEYS', 'PANEL', 'OUT'].includes(m.name)) };
 };
 // the engine holding NOTE on track 1 for SECS, the left channel
 const hear = async (song, { note = 45, secs = 1 } = {}) => {
@@ -58,7 +58,7 @@ const heard = (x, file) => ok(rms(x, 0.1, x.length / SR) > 0.01, file + ': heard
 const names = b => b.mods.map(m => m.name);
 // the song with every oscillator's DRIFT at 0, compiled again as the page does: where a test reads a pitch from a bank
 // at unison, whose oscillators drifting apart may cancel each other for a moment, as they do on the real thing
-const still = song => { const s = V.clone(song), d = s.micro.at(-1);
+const still = song => { const s = H.clone(song), d = s.micro.at(-1);
   for (const n of d.graph.nodes) { if (n.type === 'NUMBER' && n.knobs && n.knobs.v === 'DRIFT') n.p.v = 0; if (n.knobs && n.knobs.amt === 'DRIFT') n.p.amt = 0; }
   const c = MC.compile(d.graph, d.name); d.wave = Object.assign({}, d.wave, { code: c.prog.code, init: c.prog.init }); return s; };
 
@@ -112,7 +112,7 @@ const still = song => { const s = V.clone(song), d = s.micro.at(-1);
   await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
   const src = readFileSync(new URL('ui/spl/racks/cabinet-55-drone.spl', root), 'utf8').replace('patch(c.mix.out, c.bank.input)\npatch(c.bank.out, c.vca1.in1)', 'patch(c.mix.out, c.vca1.in1)');
   assert((await A.splRun(src)).ok); H.frames(1);
-  const raw = V.clone(M.song), gain = (y, z, hz) => level(y, hz, 1, 3) / level(z, hz, 1, 3);
+  const raw = H.clone(M.song), gain = (y, z, hz) => level(y, hz, 1, 3) / level(z, hz, 1, 3);
   const xr = await hear(raw, { note: 38, secs: 3 }), d = gain(x, xr, 73.42 * 9) / gain(x, xr, 73.42 * 7);
   ok(d > 2, 'DRONE at D2: the 914 lifts 661 Hz ' + d.toFixed(1) + ' times as much as 514 Hz');
   const y = await hear(b.song, { note: 45, secs: 3 }), yr = await hear(raw, { note: 45, secs: 3 }), a = gain(y, yr, 660) / gain(y, yr, 440);
@@ -158,7 +158,7 @@ const still = song => { const s = V.clone(song), d = s.micro.at(-1);
   const doStep = k => { for (const x of spec.lesson[k].show) {
     if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
     if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); } } A.roomTick(); };
-  const now = () => { H.frames(1); const s = V.clone(M.song); return s; };
+  const now = () => { H.frames(1); const s = H.clone(M.song); return s; };
   const x0 = await hear(now(), { secs: 1.5 });
   ok(rms(x0, 0.1, 1.5) < 0.001, 'CABINET studio: silent as it opens (' + rms(x0, 0.1, 1.5).toFixed(5) + ')');
   for (let k = 0; k < 3; ++k) doStep(k);

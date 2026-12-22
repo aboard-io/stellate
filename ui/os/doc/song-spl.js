@@ -24,6 +24,8 @@ const clone = O.clone;
 // ---- the defaults: what a song that leaves a field out is taken to mean (schema.js), so leaving it out loses nothing
 const opBase = () => M.op({}), lfoBase = (/** @type {number} */ i) => M.patch({}).lfo[i], routeBase = () => M.route({});
 const patchBase = () => { const p = M.patch({}); delete p.ops; delete p.lfo; delete p.mod; return p; };
+/** the sound of a new track: one oscillator, a saw */
+const startPatch = () => { const p = M.patch({}); p.ops[0].type = 'OSC'; p.ops[0].wave = 2; return p; };
 const trackBase = (/** @type {number} */ i, /** @type {number} */ mode) => { const t = M.newTrack(i, { mode }); delete t.patch; delete t.kit; delete t.patterns; return t; };
 const songBase = () => ({ swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85, perform: { smooth: 'STEP' }, tables: [], curScene: 0 });
 
@@ -105,7 +107,8 @@ X.build = (/** @type {any} */ data) => {
     if (mode === undefined) throw new Error(who + ': the mode is one of ' + Object.keys(MODES).join(', '));
     const { patch, kit, sounds, patterns, ...rest } = d, t = more(trackBase(i, mode), rest), drums = mode === 3;
     t.mode = mode;
-    t.patch = patch === null ? null : morePatch(patch || {}); t.kit = kit ? kit.map(morePatch) : null;
+    t.patch = patch === null ? null : patch ? morePatch(patch) : startPatch(); // (one with no sound of its own has a new track's, never silence)
+    t.kit = kit ? kit.map(morePatch) : drums && kit === undefined ? Array.from({ length: 8 }, (_, k) => ({ ...startPatch(), name: 'PAD ' + (k + 1), note: 36 + k })) : null;
     if (sounds) t.sounds = sounds.map((/** @type {any} */ g) => ({ ...g, ...(g.patch ? { patch: morePatch(g.patch) } : {}), ...(g.kit ? { kit: g.kit.map(morePatch) } : {}) }));
     t.patterns = (patterns && patterns.length ? patterns : [{}]).map((/** @type {any} */ p, /** @type {number} */ k) => {
       const q = more({ name: String.fromCharCode(65 + k % 26), len: 16, notes: [], mangles: [], lanes: [] }, { ...p, notes: [] }), where = who + ', pattern ' + q.name;
@@ -199,8 +202,8 @@ X.write = (song, o = {}) => {
     out.push(line + ']', '');
     // (what the track cannot play is left out: a drum track's own patch, a melodic track's kit)
     let snd = '';
-    if (drums && kit) snd += id + '.kit = ' + lines(kit.map(lessPatch)) + '\n';
-    if (!drums && patch) { const p = lessPatch(patch); if (Object.keys(p).length) snd += id + '.patch = ' + text(p, '', id.length + 9) + '\n'; }
+    if (drums) snd += id + '.kit = ' + (kit ? lines(kit.map(lessPatch)) : 'none') + '\n';
+    if (!drums && patch) { snd += id + '.patch = ' + text(lessPatch(patch), '', id.length + 9) + '\n'; }
     if (other && other.length) snd += id + '.sounds = ' + lines(other.map((/** @type {any} */ g) => ({ ...g, ...(g.patch ? { patch: lessPatch(g.patch) } : {}), ...(g.kit ? { kit: g.kit.map(lessPatch) } : {}) }))) + '\n';
     if (snd) sounds.push('# ' + called + '\n' + snd);
   });

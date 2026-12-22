@@ -1,7 +1,6 @@
 // The Studio's songs are SPL: ui/spl/songs/NAME.spl, run to make the song, and edited here. A script that only puts a
 // song (song.put, os/doc/song-spl.js) runs in this page. One that plays the whole machine (preset.load, pattern.new,
-// band.newSong ...) runs in a hidden machine page (machine.html?script=1: its commands and its engine, without the sample
-// banks), from an empty song, and the song it leaves comes back. An edited script is kept in this browser until it is
+// band.newSong ...) runs in a hidden machine page (script.html: the song's commands and the engine, no screen), from an empty song, and the song it leaves comes back. An edited script is kept in this browser until it is
 // put back as it came. Defines window.S88Songs.
 (function (root) {
 'use strict';
@@ -31,14 +30,14 @@ const source = async (/** @type {string} */ id) => idOf(id) === HERE ? root.S88S
 let machine = null;
 const ready = () => machine || (machine = new Promise((resolve, reject) => {
   const f = document.createElement('iframe');
-  f.src = 'machine.html?script=1'; f.title = 'Song scripts'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
+  f.src = 'script.html'; f.title = 'Song scripts'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
   f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1024px;height:640px;border:0;visibility:hidden';
   const stop = (/** @type {string} */ why) => { f.remove(); machine = null; reject(new Error(why)); };
   const until = Date.now() + START_MS;
   const look = () => {
     const w = /** @type {any} */ (f.contentWindow);
-    if (w && w.S88C && w.S88Doc && w.S88V && w.S88App && w.S88App.splHost && w.S88 && w.S88.song && w.S88.song.tracks) {
-      Promise.resolve(w.S88V.ready).then(() => resolve(w), e => stop(String(e && e.message || e)));
+    if (w && w.S88ScriptError) stop('The page that runs scripts did not start: ' + w.S88ScriptError);
+    else if (w && w.S88ScriptReady) { resolve(w);
     } else if (Date.now() > until) stop('The machine that runs this script did not start');
     else setTimeout(look, 30);
   };

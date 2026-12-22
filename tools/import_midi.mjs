@@ -376,7 +376,7 @@ async function main() {
       fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', e.id); await new Promise(d => setTimeout(d, 1000)); }
     return;
   }
-  const H = createRequire(import.meta.url)('../tests/ui/harness.js').boot(); await H.ready;
+  const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
   const { S88SongSpl: Spl, S88: M } = globalThis.window, patches = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui/presets/patches.json'), 'utf8')); let bad = 0;
   for (const e of todo) try {
     const made = toSong(e, readScore(path.join(SRC, e.id + extOf(e)), e), patches), song = Spl.build(made.data), got = heard(song);

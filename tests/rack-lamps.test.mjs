@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-const require = createRequire(import.meta.url), H = require('./ui/harness.js').boot(); await H.ready;
+const require = createRequire(import.meta.url), H = require('./headless.js').boot(); await H.ready;
 const root = new URL('../', import.meta.url), text = f => readFileSync(new URL(f, root), 'utf8');
 for (const f of ['ui/kit/rack-signals.js', 'ui/kit/rack-faces.js']) require(new URL(f, root).pathname);
 const { S88Racks: R, S88Micro: M, S88RackSignals: X, S88RackFaces: F } = window, data = JSON.parse(text('ui/spl/racks.json'));

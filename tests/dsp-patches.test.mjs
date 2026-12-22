@@ -3,7 +3,7 @@
 import { strict as assert } from 'node:assert';
 import { splNames, splRead } from '../tools/spl_files.mjs';
 import { readFileSync, readdirSync } from 'node:fs';
-import { boot } from './ui/harness.js';
+import { boot } from './headless.js';
 
 const H=boot();
 await H.ready;
@@ -33,9 +33,9 @@ for (const [dir,prefix] of [['effects','patch-'],['studios','tool-']]) {
     assert(reapplied.ok,file+' '+reapplied.error);
     assert.deepEqual(H.M.song.micro.at(-1).graph,program.graph,file);
     assert.deepEqual(H.M.song.micro.at(-1).code,program.code,file);
-    H.V.undo();
+    H.undo();
     scripts.set(file,{src,program});
-    H.V.undo();
+    H.undo();
     assert.equal(H.M.song.micro?.length || 0,0);
     if (dir!=='effects') continue;
     C.exec('design.tool',{value:2});
@@ -44,7 +44,7 @@ for (const [dir,prefix] of [['effects','patch-'],['studios','tool-']]) {
     assert.deepEqual(board.graph,program.graph);
     assert.deepEqual(board.code,program.code);
     assert.notEqual(board.graph.nodes[0].p,program.graph.nodes[0].p);
-    H.V.undo();
+    H.undo();
   }
 }
 assert.equal(scripts.size,A.DESIGN_FACTORY.length+Object.keys(A.studioPatches).length);

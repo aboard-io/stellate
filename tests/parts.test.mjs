@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url), root = path.resolve(import.meta.dirname, '..');
-const { boot } = require('./ui/harness');
+const { boot } = require('./headless');
 const H = boot(); await H.ready;
 const A = global.window.S88App, C = global.window.S88C;
 await C.exec('song.init', {}, { confirmed: true }); H.frames(1);

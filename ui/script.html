@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<!-- The song's commands with no screen: a hidden page of the Studio's that runs scripts (ui/song-runner.js). It loads the
+     packages of ui/os/packages.json, in their order, and says window.S88App.ready() when a command can run. -->
+<html lang="en" data-build="dev">
+<head><meta charset="utf-8"><title>Song scripts</title></head>
+<body data-script="1">
+<script>
+window.S88BootMode = 'off';
+(async () => {
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });
+  await load('model.js'); await load('midi-io.js'); await load('web-backend.js'); await load('bridge.js');
+  const built = null; /* @FILES */
+  const man = built || await (await fetch('os/packages.json')).json();
+  const files = built ? built.os : man.packages.filter(p => !p.bootstrap).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
+  await Promise.all(files.map(load));
+  await window.S88App.ready();
+  window.S88ScriptReady = true;
+})().catch(e => { window.S88ScriptError = String(e && e.message || e); console.error(e); });
+</script>
+</body>
+</html>

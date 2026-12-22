@@ -8,9 +8,9 @@ import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const H = require('./ui/harness.js').boot();
+const H = require('./headless.js').boot();
 await H.ready;
-const { S88App: A, S88C: C, S88Micro: MC, S88Racks: R, S88Doc: Doc } = window, M = H.M, V = H.V;
+const { S88App: A, S88C: C, S88Micro: MC, S88Racks: R, S88Doc: Doc } = window, M = H.M;
 const root = new URL('../', import.meta.url), SR = 48000;
 const S88Engine = require(new URL('ui/s88engine.js', root).pathname);
 const wasm = readFileSync(new URL('ui/s88engine.wasm', root));
@@ -53,7 +53,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
     ok(at && M.song.micro[at.design].name === x.name, id + ': on its track');
     const { cost, wave } = M.song.micro[at.design];
     ok(wave.code.length <= MC.MAXLIVE && cost <= 900, id + ': ' + wave.code.length + ' instructions, ' + cost + ' cycles');
-    const song = V.clone(M.song); song.tracks[1] = song.tracks[x.t];
+    const song = H.clone(M.song); song.tracks[1] = song.tracks[x.t];
     const e = await engine(song); e.call('noteOn', 1, x.notes[0] ? x.notes[0].n : 45, 100);
     const h = e.play(3);
     if (process.env.SAY) console.log(id.padEnd(22), x.name.padEnd(20), String(wave.code.length).padStart(4), String(cost).padStart(4), 'rms', rms(h).toFixed(3), 'peak', peak(h).toFixed(3));
@@ -66,7 +66,7 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
 {
   const b = await R.run(file('cabinet-15-bass'), { lib }); ok(b.ok, b.error);
   await init(); Doc.dispatch(R.mountOps(M.song, 1, b.built[0]), { label: 'RACK' });
-  const at = R.rackAt(M.song, 1), g = V.clone(M.song.micro[at.design].graph), low = R.rackOf(g).modules.find(m => m.name === '904A LOW PASS');
+  const at = R.rackAt(M.song, 1), g = H.clone(M.song.micro[at.design].graph), low = R.rackOf(g).modules.find(m => m.name === '904A LOW PASS');
   const knob = low.knobs.find(k => k.name === 'CUTOFF'); ok(knob, 'the ladder\'s frequency: ' + low.knobs.map(k => k.name));
   const dull = await engine(M.song); dull.call('noteOn', 1, 33, 100); dull.play(1); const before = dull.play(0.5);
   R.param(g, MC.NODES, { id: knob.node, name: knob.param, value: 5 });

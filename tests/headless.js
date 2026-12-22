@@ -1,0 +1,179 @@
+// The song's commands in node, with no screen: the packages of ui/os/packages.json over a stand-in for the engine's host,
+// as ui/script.html loads them in a browser. The words, the audio and the loops come from the real engine (WebAssembly).
+//   const H = require('./headless').boot(); await H.ready;     H.M the model, H.U the state, H.errors, H.calls
+//   H.frames(n) moves the clock n frames, H.wait(ms), H.tick(n) lets promises go, H.reset() starts a test afresh
+'use strict';
+const fs = require('fs'), path = require('path');
+const R = path.join(__dirname, '../ui/');
+
+function boot(opts = {}) {
+  const errors = [], calls = [], listeners = {}, songsSent = [], winH = {}, elements = [];
+  global.location = { hash: opts.hash || '', search: opts.search || '' };
+  global.history = { replaceState() {} };
+  let rafQ = [], now = 0;
+  global.requestAnimationFrame = f => rafQ.push(f);
+  global.performance = { now: () => now };
+  // timers on the same virtual clock: the commands' setTimeouts (the bridge's commit of the song, an audition's note
+  // off, a toast) fire as the frames, ticks and waits move the clock, never by the wall clock, so the same code walks the
+  // same way however loaded the machine is (they fired by wall-clock time and the walk's path, and its coverage of
+  // table.page and table.addFrame, moved from run to run). The harness's own guards keep the real ones.
+  const realSetTimeout = global.setTimeout, realClearTimeout = global.clearTimeout;
+  let timers = [], timerId = 1;
+  global.setTimeout = (f, ms, ...a) => { const id = timerId++; timers.push({ id, at: now + Math.max(0, +ms || 0), f, a }); return id; };
+  global.clearTimeout = id => { if (typeof id === 'number') timers = timers.filter(t => t.id !== id); else realClearTimeout(id); };
+  const runTimers = () => {
+    for (let guard = 0; guard < 10000; ++guard) {
+      let t = null; for (const x of timers) if (x.at <= now && (!t || x.at < t.at || (x.at === t.at && x.id < t.id))) t = x;
+      if (!t) return;
+      timers = timers.filter(x => x !== t);
+      if (typeof t.f === 'function') try { t.f(...t.a); } catch (e) { errors.push('TIMER ' + (e && e.stack || e)); }
+    }
+  };
+  // ---------------------------------------------------------------- the fake plugin
+  const saved = { songs: new Map(), presets: {} };
+  const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
+  // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
+  // song the screen has (sent when it has changed). Until it has started, the model's own sketch stands in
+  let eng = null, engSent = null;
+  const engReady = (async () => {
+    try {
+      const S88Engine = require(R + 's88engine.js');
+      const m = await S88Engine({ wasmBinary: fs.readFileSync(R + 's88engine.wasm'), print() {}, printErr() {} });
+      m._s88_init(48000, 128); eng = m;
+    } catch (e) { errors.push('the engine for the words: ' + (e && e.message || e)); }
+  })();
+  const engCall = (cmd, args) => {
+    const m = eng, str = x => { const n = m.lengthBytesUTF8(x) + 1, q = m._malloc(n); m.stringToUTF8(x, q, n); return q; };
+    const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); }
+  };
+  const engWords = (cmd, args) => {
+    if (!eng || !H.M || !H.M.song) return null;
+    const text = JSON.stringify(H.M.song); if (text !== engSent) { engCall('setSong', [text]); engSent = text; }
+    return engCall(cmd, args);
+  };
+  const reply = (cmd, args) => {
+    calls.push([cmd, ...args]);
+    // (a long walk sends the song tens of thousands of times: only the last few songs sent are kept whole, or the heap
+    // fills; the tests read the last one)
+    if (cmd === 'setSong') { songsSent.push(calls[calls.length - 1]); if (songsSent.length > 20) { const old = songsSent.shift(); old[1] = '(dropped)'; } }
+    if (H.replyOverride) { const v = H.replyOverride(cmd, args); if (v !== undefined) return v; }
+    switch (cmd) {
+      case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 4 };
+      case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
+      case 'getSamples': return meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
+      case 'setSong': JSON.parse(args[0]); return true;
+      case 'transport': Object.assign(T, args[0] || {}); return true;
+      case 'play': T.playing = true; return true;
+      case 'stop': T.playing = false; return true;
+      case 'startResample': if (!T.playing) T.playing = true; return true; // as the engine: a resample plays the song to record it
+      case 'listSongs': return [...saved.songs.entries()].map(([name, png]) => ({ name, modified: 1, png }));
+      case 'createSong':
+        if (saved.songs.has(args[0])) return false;
+        saved.songs.set(args[0], args[1]); return true;
+      case 'saveSong': saved.songs.set(args[0], args[1]); return true;
+      case 'loadSong': return saved.songs.get(args[0]) || null;
+      case 'deleteSong': saved.songs.delete(args[0]); return true;
+      case 'exportFile': saved.exported = { name: args[0], base64: args[1], mime: args[2] }; return true;
+      case 'importFile': return saved.importNext || null;
+      case 'listPresets': return (saved.presets[args[0]] || []);
+      // (as the hosts keep them, ui/web-backend.js and os/core/lib.js: one of a name in a kind, and a deleted one gone)
+      case 'savePreset': saved.presets[args[0]] = (saved.presets[args[0]] || []).filter(p => p.name !== args[1]).concat([{ name: args[1], json: args[2] }]); return true;
+      case 'deletePreset': saved.presets[args[0]] = (saved.presets[args[0]] || []).filter(p => p.name !== args[1]); return true;
+      case 'smartMix': if (args[0] && args[0].song) return { ops: [], report: { tracks: [], master: {} } }; return { ops: [{ op: 'set', path: ['tracks', 0, 'level'], value: 42 }, { op: 'set', path: ['tracks', 1, 'level'], value: 57 }].filter(o => H.M.song.tracks[o.path[1]]).concat([H.M.song.mix ? { op: 'set', path: ['mix', 'gain'], value: 3.5 } : { op: 'set', path: ['mix'], value: { gain: 3.5 } }]),
+        report: { tracks: [], master: { before: -12, after: -14, gainBefore: 0, gainAfter: 3.5, peak: -2, limited: false, target: -14 } } };
+      case 'ramp': case 'stutter': return true;
+      case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
+      case 'chop': return [0, 1000, 2000];
+      case 'grabTape': return -1;
+      case 'scala': return engCall(cmd,args);
+      case 'words': case 'lyricSplit': case 'pron': return engWords(cmd, args);
+      default: if (/^audio|^budget$|^loop/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
+    }
+  };
+  const T = { playing: false };
+  global.window = global; global.S88_KEEP_CALLS = true;
+  // the start-up screen (ui/os/hires/boot.js) is off for the tests, as a headless run has it; tests/ui/boot.js turns it on
+  global.S88BootMode = opts.bootMode || 'off';
+  global.addEventListener = (n, f) => { const prev = winH[n]; winH[n] = prev ? e => { prev(e); f(e); } : f; }; // every listener, as a browser would
+  global.devicePixelRatio = 1;
+  global.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
+    if (n !== '__juce__invoke') return;
+    const value = reply(d.params[0], d.params.slice(1));
+    const result = d.params[0] === 'getSong' ? Buffer.from(value, 'utf8').toString('base64') : value;
+    Promise.resolve().then(() => (listeners.__juce__complete || []).forEach(f => f({ promiseId: d.resultId, result })));
+  } } };
+  global.fetch = async p => { const f = R + String(p).replace(/^\.\//, ''); const ok = fs.existsSync(f); return { ok, json: async () => JSON.parse(fs.readFileSync(f)), text: async () => fs.readFileSync(f, 'utf8'), arrayBuffer: async () => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }; };
+  const origErr = console.error;
+  console.error = (...a) => errors.push(a.map(x => String(x && x.stack || x)).join(' ').slice(0, 400));
+  process.on('unhandledRejection', e => errors.push('REJECTION ' + (e && e.stack || e)));
+  let step = 0;
+  // (H.statusCur, when a test sets it: the patterns the engine has moved on to, as a song playing does)
+  const status = () => JSON.stringify(Object.assign({ meters: Array(9).fill(0.3), activity: Array.from({ length: 8 }, () => Array(8).fill(step % 2 ? 0.5 : 0)), pool: Array(8).fill(12),
+    transport: { playing: T.playing, posSteps: step * 0.5, bar: Math.floor(step / 32), rec: !!T.rec, mode: T.mode || 'PATTERN', metro: false, bpm: 104 }, fill: false, playStep: Array(8).fill(T.playing ? step % 16 : -1), playPass: Array(8).fill(T.playing ? Math.floor(step / 16) : 0), cur: H.statusCur || (H.M && H.M.song ? H.M.song.tracks.slice(0, 8).map(t => t.cur) : Array(8).fill(0)), queued: Array(8).fill(-1),
+    tablePos: Array.from({ length: 8 }, (_, t) => [(step * 3) % 128, (step * 5 + 40) % 128, (step * 7 + 90) % 128]),
+    mix: { bands: Array.from({ length: 8 }, (_, t) => [-20 - t, -25, -30 + (step % 7), -40, -55]),
+      role: ['DRUMS', 'BASS', 'KEYS', 'PAD', 'DRUMS', 'LEAD', 'VOICE', 'KEYS'], comp: Array(8).fill(0.4), lufsM: -10.2, lufsS: -11.4, lufsI: -12.1, truePeak: -1.2, limiter: 0.8, glue: [0.5, 1.2, 0.3], tape: -20, latency: 63,
+      corr: 0.62, mid: -14.2, side: -24.8, masterEq: false, dyn: [0, 6.5, 0, 2.1, 0, 0, 0, 0], groups: [{ peak: 0.4, dyn: 2.4 }, { peak: 0.2, dyn: 0 }], pads: Array.from({ length: 8 }, () => Array(8).fill(0.25)) },
+    speechNow: { k: 'AA', word: 'river', f1: 700, f2: 1100, t: 6 }, resample: 0, samplesVersion: 0, songVersion: 0, params: null, tape: Array(256).fill(0.2), tapeSecs: 30 }, H.statusPatch || {}));
+
+  const { loadList: OS } = require('../tools/os_files.mjs');
+  const H = { errors, calls, saved, T, elements, winH, listeners, origErr };
+  H.eng = (cmd, args = []) => engWords(cmd, args);
+  H.engAudio = (secs, amp = 0.5, hz = 220, receive = null) => {
+    const m = eng; if (!m) return null;
+    engWords('audioList', []); // (the song sent first, when it has changed)
+    const n = 128, L = m._s88_in_left() >> 2, R = m._s88_in_right() >> 2;
+    m._s88_input(amp > 0 ? 1 : 0);
+    for (let b = 0, nb = Math.round(secs * 48000 / n); b < nb; ++b) {
+      for (let i = 0; i < n; ++i) { const v = amp * Math.sin(2 * Math.PI * hz * (b * n + i) / 48000); m.HEAPF32[L + i] = v; m.HEAPF32[R + i] = v; }
+      m._s88_process(n);
+      if (receive) {
+        const left=m._s88_out_left()>>2, right=m._s88_out_right()>>2;
+        receive(m.HEAPF32.subarray(left,left+n),m.HEAPF32.subarray(right,right+n));
+      }
+    }
+    const st = JSON.parse(m.UTF8ToString(m._s88_status(0)));
+    H.statusPatch = Object.assign(H.statusPatch || {}, { looper: st.looper, audioRec: Object.assign({}, st.audioRec, { media: H.M.audioRec.media }) });
+    H.frames(1); // (the screen reads it)
+    return st;
+  };
+
+  require(R + 'model.js');
+  require(R + 'bridge.js');
+  global.VSE88 = require(R + 'vse88.js'); // (the video chip's module, as a page's script would give it)
+  for (const f of OS) {
+    if (f === 'stellate.js') { const B = require(R + f), J = n => JSON.parse(fs.readFileSync(R + n)); if (B.setGenres) B.setGenres(J('genres.json')); if (B.usePresets) B.usePresets({ patches: J('presets/patches.json'), kits: J('presets/kits.json') }); continue; }
+    require(R + f);
+  }
+  const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
+  H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
+  H.page = key => { H.U.page = key; H.frames(1); };
+  H.V = Object.assign(Object.create(A), { U: H.U, undo: () => Doc.undo(), redo: () => Doc.redo(), clone: O.clone, go: key => window.S88Host.go(key) }); // (what a test does by hand)
+  H.K = { menu: null, dialog: null, edit: null, drag: null, hits: [], cancelEdit() {}, now: () => window.S88Host.now() }; // (nothing is open: there is no screen)
+  for (const l of ['lint', 'cmdless', 'tipless', 'rowLint', 'overlaps', 'bounds']) H.K[l] = new Map();
+  H.frames = (n = 1) => { for (let i = 0; i < n; ++i) { now += 40; runTimers(); step++; (listeners.s88status || []).forEach(f => f(status())); const q = rafQ; rafQ = []; q.forEach(f => f(now)); A.beat(now); } };
+  // wait (in real time, the machine may be loaded) until cond() holds, at most ms; true if it did. A test that waits
+  // for the plugin's answer or a timer waits this way, never a fixed sleep
+  // (the timers run on the virtual clock: while waiting it moves 5 ms a turn, up to ms of it; the wall clock
+  // only guards against a hang, 4 ms of it for each virtual one unless real says)
+  H.until = async (cond, ms = 4000, real = 4 * ms) => { const t0 = Date.now(); for (let v = 0; !cond(); v += 5) { if (v > ms || Date.now() - t0 > real) return false; now += 5; runTimers(); await new Promise(r => setImmediate(r)); } return true; };
+  H.tick = async (n = 1) => { for (let i = 0; i < n; ++i) { await new Promise(r => setImmediate(r)); runTimers(); } };
+  H.wait = ms => { now += ms; runTimers(); };
+  H.realSetTimeout = realSetTimeout;
+  let BOOT = null, T0 = null;
+  H.reset = () => {
+    const M = H.M, C = window.S88C;
+    H.wait(1000); // (the timers the test before left run now, on its state)
+    if (T0 && M.transport !== T0) M.transport = T0;
+    if (M.transport.playing || T.playing) M.stop();
+    for (const k of Object.keys(T)) delete T[k]; T.playing = false;
+    if (M.transport.mode !== 'PATTERN') M.transport.mode = 'PATTERN'; if (M.transport.rec) M.transport.rec = false;
+    H.statusCur = undefined; H.statusPatch = undefined; H.replyOverride = undefined;
+    St.reset(); H.U.transport = X.initial();
+    if (M.cards) for (const k of Object.keys(M.cards)) delete M.cards[k];
+    Doc.load(O.clone(BOOT)); Doc.errors.length = 0; Doc.log = null; H.frames(1);
+  };
+  H.ready = (async () => { await engReady; await A.ready(); await A.vid.load(); await H.tick(5); H.frames(3); await H.tick(3); BOOT = O.clone(H.M.song); T0 = H.M.transport; return H; })();
+  return H;
+}
+module.exports = { boot };

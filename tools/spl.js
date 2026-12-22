@@ -1,4 +1,4 @@
-// SPL from the command line (docs/STELLATE88.md 54): the screen booted headless (tests/ui/harness.js), a script run
+// SPL from the command line (docs/STELLATE88.md 54): the screen booted headless (tests/headless.js), a script run
 // through the app's host as RUN runs it (every command's checks; `use` from ui/spl), and the song it leaves written.
 //   node tools/spl.js SCRIPT.spl [OUT.json]       run it from an empty machine (song.init), print what it SAYs,
 //                                                 write the song (the demo songs: ui/spl/songs/NAME.spl -> ui/songs)
@@ -10,7 +10,7 @@
 //   node tools/spl.js --repl [--keep]             THE CONSOLE on stdin: a line in, what it said out (errors after !)
 'use strict';
 const fs = require('fs'), path = require('path');
-const { boot } = require('../tests/ui/harness');
+const { boot } = require('../tests/headless');
 
 (async () => {
   const argv = process.argv.slice(2), keep = argv.includes('--keep'), list = argv.includes('--commands'), repl = argv.includes('--repl'), json = argv.includes('--json');

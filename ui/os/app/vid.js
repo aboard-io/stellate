@@ -837,14 +837,6 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
       ui.titleCard = ui.titleCard ? 0 : 1;
       Host.say(ui.titleCard ? 'Video title card overlay on' : 'Video title card overlay off');
     } },
-  { id: 'vid.snapshot', args: {}, label: 'SNAPSHOT PNG', short: 'SNAPSHOT', icon: 'save',
-    tip: 'Save a framed PNG cover image for YouTube, Reels, or album art',
-    when: () => true, gen: () => ({}),
-    run: () => {
-      const v = /** @type {any} */ (vid);
-      if (typeof v.snapshot === 'function') v.snapshot();
-      else Host.say('Social snapshot is available in browser preview');
-    } },
 ])));
 A.vidParts = { vid, barField, rnd, CH, NV, chGen, nth, flip, choice, cueGen, cueChoice, NUMS, SLOTS, clipText, libText, slotName, selects, bind, CHCOL };
 })();

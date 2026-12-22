@@ -134,10 +134,10 @@ end
 
 The count leaves out the release. The real number is higher for the pad.
 
-[`limits`](ref/cmd-song.md#limits) sets what a song may use from a script.
+[`limits.set`](ref/cmd-song.md#limits) sets what a song may use from a script.
 
 ```spl
-limits {operators: 256}
+limits.set key="operators" value=256
 say song.limits
 ```
 

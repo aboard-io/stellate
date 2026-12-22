@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const H=createRequire(import.meta.url)('./ui/harness.js').boot();
+const H=createRequire(import.meta.url)('./headless.js').boot();
 await H.ready;
 const {S88App:A,S88C:C,S88Micro:MC,S88Pix:X,S88Spl:S}=window;
 const dir=new URL('../ui/spl/studios/',import.meta.url);
@@ -39,7 +39,7 @@ for (const [card,studio] of A.STUDIOS.entries()) {
     const insert=A.inserts(H.M.song.tracks[0])[0];
     assert.equal(H.M.song.micro[insert.prog],program,name+' reuses the unedited design');
     assert.deepEqual(insert.p,patch.defaults,name);
-    H.V.undo();
+    H.undo();
     assert.equal(A.inserts(H.M.song.tracks[0]).length,0);
   }
 }

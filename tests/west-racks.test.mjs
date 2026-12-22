@@ -10,9 +10,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const H = require('./ui/harness.js').boot();
+const H = require('./headless.js').boot();
 await H.ready;
-const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M, V = H.V;
+const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M;
 const root = new URL('../', import.meta.url), SR = 48000;
 const S88Engine = require(new URL('ui/s88engine.js', root).pathname);
 const wasm = readFileSync(new URL('ui/s88engine.wasm', root));
@@ -70,7 +70,7 @@ const rack = async file => {
   const d = M.song.micro.at(-1), R = A.rackOf(d.graph, 'VOICE'), t = M.song.tracks[2];
   ok(!d.error && d.wave.code.length <= MC.MAXLIVE && t.patch.ops[0].live === 1, file + ' LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles of ' + MC.CAPACITY + ', ' + d.wave.init.length + ' values');
   ok(window.S88Schema.validate(M.song).length === 0, file + ': the song valid');
-  const song = V.clone(M.song); song.tracks[1] = song.tracks[2];
+  const song = H.clone(M.song); song.tracks[1] = song.tracks[2];
   return { d, R, t, song, say: A.rackSay(d.graph, 'VOICE'), names: R.modules.map(m => m.name) };
 };
 const inserts = b => b.t.inserts.map(i => i.type).join(' ');
@@ -149,7 +149,7 @@ ok(['west-cabinet', 'west-cabinet-bell', 'west-cabinet-bongos', 'west-cabinet-dr
 
 // ---- the WEST 200 studio: silent as it opens, the oscillator heard, the gate shut, then struck, then playing itself
 {
-  const start = V.clone(M.song);
+  const start = H.clone(M.song);
   await C.exec('room.open', { name: 'west-200' }); H.frames(1);
   const U = window.S88State.U, spec = A.room(), R = () => A.rackOf(A.roomRack(), 'VOICE');
   const jack = (name, dir) => { for (const m of R().modules) if (name.startsWith(m.name + ' ')) { const j = m.jacks.find(x => x.dir === dir && x.name === name.slice(m.name.length + 1)); if (j) return j; } throw Error('no jack ' + name); };
@@ -157,7 +157,7 @@ ok(['west-cabinet', 'west-cabinet-bell', 'west-cabinet-bongos', 'west-cabinet-dr
     if (x.do === 'patch') { const a = jack(x.from, 'out'), b = jack(x.to, 'in'); C.exec('design.wire', { from: a.node, out: a.port, to: b.node, in: b.port }); }
     if (x.do === 'unpatch') { const b = jack(x.to, 'in'); C.exec('design.unwire', { to: b.node, in: b.port }); }
     if (x.do === 'knob') { const q = A.roomKnob(x.module, x.knob); C.exec('design.param', { id: q.node, name: q.param, value: x.value }); } } A.roomTick(); };
-  const now = () => { H.frames(1); const s = V.clone(M.song); s.tracks[1] = s.tracks[2]; return s; };
+  const now = () => { H.frames(1); const s = H.clone(M.song); s.tracks[1] = s.tracks[2]; return s; };
   ok(rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) < 0.001, 'WEST 200 studio: silent as it opens');
   doStep(0);
   ok(rms(await hear(now(), { secs: 1.5 }), 0.1, 1.5) > 0.01, 'WEST 200 studio: the complex oscillator heard at the mixer (step 1)');

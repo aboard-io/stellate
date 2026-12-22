@@ -10,9 +10,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const H = require('./ui/harness.js').boot();
+const H = require('./headless.js').boot();
 await H.ready;
-const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M, V = H.V;
+const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M;
 const root = new URL('../', import.meta.url), SR = 48000;
 const S88Engine = require(new URL('ui/s88engine.js', root).pathname);
 const wasm = readFileSync(new URL('ui/s88engine.wasm', root));
@@ -28,7 +28,7 @@ const build = async (body, hold = 600) => {
   assert(d && d.tool === 'VOICE' && !d.error && d.wave, 'a voice design that compiles: ' + (d && d.error));
   assert(d.wave.code.length <= MC.MAXLIVE, 'short enough to run LIVE: ' + d.wave.code.length);
   assert(M.song.tracks[1].patch.ops[0].live === 1, 'operator A plays it LIVE');
-  return { d, g: d.graph, song: V.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: A.rackOf(d.graph, 'VOICE').modules };
+  return { d, g: d.graph, song: H.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: A.rackOf(d.graph, 'VOICE').modules };
 };
 // the engine holding NOTE on track 1 for SECS (let go at OFF seconds), the left channel
 const hear = async (song, { note = 45, secs = 1, off = -1 } = {}) => {
@@ -95,7 +95,7 @@ const has = (b, cable) => b.say.includes(cable);
   ok(['921A DRIVER FREQ OUT INTO 921B 1 FREQ IN', '921A DRIVER WIDTH OUT INTO 921B 2 WIDTH IN'].every(c => has(b, c)), 'each 921B cabled to its driver: ' + b.say.join('; '));
   const x = await hear(b.song);
   ok(level(x, 110, 0.2, 1) > 0.05 && level(x, 220, 0.2, 1) > 0.05, 'the bank: the key and an octave up');
-  const s2 = V.clone(b.song), drv = s2.micro.at(-1).graph.nodes.find(n => n.id === '921adriver.freq'); drv.p.v = 1;
+  const s2 = H.clone(b.song), drv = s2.micro.at(-1).graph.nodes.find(n => n.id === '921adriver.freq'); drv.p.v = 1;
   // (the design's knob turned: compiled again as the page does)
   const g = s2.micro.at(-1); const c = MC.compile(g.graph, g.name); g.wave = Object.assign({}, g.wave, { code: c.prog.code, init: c.prog.init });
   const y = await hear(s2);
@@ -257,7 +257,7 @@ const has = (b, cable) => b.say.includes(cable);
   const x = await hear(k.song, { secs: 1, off: 0.5 });
   ok(rms(x, 0.1, 0.45) > 0.05 && rms(x, 0.6, 1) < 1e-3, '951 GATE: on while the key is held, off when it lets go though the operator holds on');
   const rb = await build('let o = vco921(r, "921 VCO", 1)\nlet b = ribbon956(r, "956 RIBBON", 0)\npatch(b.pitch, o.freq1)\npatch(o.saw, r.out)');
-  const flat = await hear(rb.song), s = V.clone(rb.song); s.tracks[1].patch.ops[0].pos = 127;
+  const flat = await hear(rb.song), s = H.clone(rb.song); s.tracks[1].patch.ops[0].pos = 127;
   ok(near(ups(flat, 0.2, 1), 110, 3) && near(ups(await hear(s), 0.2, 1), 220, 6), '956: the ribbon at its bottom no change, at its top (SHAPE 127) RANGE an octave up');
 }
 
@@ -315,7 +315,7 @@ const has = (b, cable) => b.say.includes(cable);
   ok(d.name === 'CABINET 55' && !d.error && R.modules.length - 3 >= 30, 'CABINET 55: ' + (R.modules.length - 3) + ' modules besides KEYS, PANEL and OUT');
   ok(d.wave.code.length <= MC.MAXLIVE && M.song.tracks[1].patch.ops[0].live === 1, 'its patch within MAXLIVE, LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles');
   ok(window.S88Schema.validate(M.song).length === 0, 'the song valid');
-  const x = await hear(V.clone(M.song), { secs: 2 });
+  const x = await hear(H.clone(M.song), { secs: 2 });
   ok(rms(x, 0.1, 2) > 0.01, 'heard: ' + rms(x, 0.1, 2).toFixed(4));
 }
 

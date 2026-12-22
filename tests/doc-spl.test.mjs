@@ -14,7 +14,7 @@ const FILES = ['README.md', 'docs/GENRES.md', 'docs/PICTURES.md',
   'ui/spl/CONTRIBUTING.md', 'ui/spl/studios/README.md', 'ui/spl/faces/README.md', 'ui/tutorials/README.md'];
 const given = process.argv.slice(2), names = given.length ? given : FILES;
 
-const {boot} = createRequire(import.meta.url)('./ui/harness.js');
+const {boot} = createRequire(import.meta.url)('./headless.js');
 const H = boot(); await H.ready; // (it keeps console.error for itself: failures go straight to stderr)
 const w = globalThis.window, bad = [];
 let ran = 0;

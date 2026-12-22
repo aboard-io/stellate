@@ -2,7 +2,7 @@
 // Use the same isolated graph builder as Script preview.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { boot } from '../tests/ui/harness.js';
+import { boot } from '../tests/headless.js';
 
 const ui = new URL('../ui/', import.meta.url);
 import { pathToFileURL } from 'node:url';

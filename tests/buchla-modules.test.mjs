@@ -12,9 +12,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
-const H = require('./ui/harness.js').boot();
+const H = require('./headless.js').boot();
 await H.ready;
-const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M, V = H.V;
+const { S88App: A, S88C: C, S88Micro: MC } = window, M = H.M;
 const root = new URL('../', import.meta.url), SR = 48000;
 const S88Engine = require(new URL('ui/s88engine.js', root).pathname);
 const wasm = readFileSync(new URL('ui/s88engine.wasm', root));
@@ -30,7 +30,7 @@ const build = async (body, hold = 600) => {
   assert(d && d.tool === 'VOICE' && !d.error && d.wave, 'a voice design that compiles: ' + (d && d.error));
   assert(d.wave.code.length <= MC.MAXLIVE, 'short enough to run LIVE: ' + d.wave.code.length);
   assert(M.song.tracks[1].patch.ops[0].live === 1, 'operator A plays it LIVE');
-  return { d, g: d.graph, song: V.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: A.rackOf(d.graph, 'VOICE').modules };
+  return { d, g: d.graph, song: H.clone(M.song), say: A.rackSay(d.graph, 'VOICE'), mods: A.rackOf(d.graph, 'VOICE').modules };
 };
 // the engine holding NOTE on track 1 for SECS (let go at OFF seconds), the left channel
 const hear = async (song, { note = 45, secs = 1, off = -1 } = {}) => {
@@ -296,7 +296,7 @@ for (const [file, title, least, beat] of [['west-200', 'WEST 200', 16, 0.2], ['w
   ok(d.wave.code.length <= MC.MAXLIVE && t.patch.ops[0].live === 1, title + ' LIVE: ' + d.wave.code.length + ' instructions, ' + d.cost + ' cycles of ' + MC.CAPACITY);
   ok(window.S88Schema.validate(M.song).length === 0, title + ': the song valid');
   // (heard on its own track: the song's track 2 moved to 1, where hear plays)
-  const song = V.clone(M.song); song.tracks[1] = song.tracks[2];
+  const song = H.clone(M.song); song.tracks[1] = song.tracks[2];
   const x = await hear(song, { secs: 2.2 });
   // struck on each beat: the loudness, 10 ms at a time, less its mean, most like itself a beat later
   const env = []; for (let s = 0.05; s + 0.01 <= 2.2; s += 0.01) env.push(rms(x, s, s + 0.01));

@@ -25,7 +25,7 @@ for (const e of list) {
 for (const e of index) for (const k of ['title', 'composer', 'year', 'family', 'key', 'meter', 'bpm', 'bars', 'tracks', 'length', 'about', 'licence', 'source']) assert(e[k], e.id + ': the index has no ' + k);
 
 // ---- the songs
-const H = createRequire(import.meta.url)('./ui/harness.js').boot(); await H.ready;
+const H = createRequire(import.meta.url)('./headless.js').boot(); await H.ready;
 const { S88: M, S88App: A, S88C: C, S88Spl: Spl, S88Doc: Doc } = globalThis.window; let notes = 0, seconds = 0, n = 0;
 for (const e of list) {
   if (only.length && !only.includes(e.id)) continue;

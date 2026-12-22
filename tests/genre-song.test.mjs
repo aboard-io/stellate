@@ -9,7 +9,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 let n = 0;
 const ok = what => { ++n; console.log('ok   ' + what); };
 
-const { boot } = require('./ui/harness');
+const { boot } = require('./headless');
 const H = boot(); await H.ready;
 const A = global.window.S88App, C = global.window.S88C, U = global.window.S88State.U, M = global.window.S88, Doc = global.window.S88Doc, L = global.window.S88L;
 const band = L.band();
