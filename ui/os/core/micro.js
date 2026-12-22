@@ -113,7 +113,9 @@
     ["DCUBIC","B","B","L",18,0,0,0,0,4],
     ["BQGATE","B","B","Q",11,0,1,0,31,4],
     ["BSTEP","B","B","W",10,0,1,9,8191,4],
-    ["BPICK","B","B","K",3,0,1,1,63,4]
+    ["BPICK","B","B","K",3,0,1,1,63,4],
+    ["BRECV","B","-","-",2,0,1,0,7,4],
+    ["BSEND","-","B","-",2,0,1,0,7,4]
   ]/*END*/;
   // the native blocks a program may call (NATIVE): the machine's own inserts, each at its price, in the engine's order
   // (USER and MULTIMODE left out; Model.cpp INSERT_NAMES and INS_COST, held to them by tests/s88micro.cpp). A name may end in ":m", the slot's mode.
@@ -303,7 +305,7 @@
         if (o[0] === 'NATIVE') return fail(at + 'A NATIVE BLOCK IN A SAMPLE REGION');
         if (o[0] === 'BUP' || o[0] === 'BDOWN') return fail(at + 'AN UP OR DOWN IN A SAMPLE REGION');
         if (o[0] === 'BSLIDE') return fail(at + 'A CONTROL RAMP IN A SAMPLE REGION');
-        if (o[0] === 'BSIDE' || o[0] === 'BCLOCK') return fail(at + 'THE KEY OR THE CLOCK IN A SAMPLE REGION');
+        if (/^B(SIDE|CLOCK|RECV|SEND)$/.test(o[0])) return fail(at + 'THE KEY OR THE CLOCK IN A SAMPLE REGION');
         if (o[1] === 'V' || o[2] === 'V' || o[3] === 'V') return fail(at + 'A VECTOR IN A SAMPLE REGION');
         if (o[1] === 'F' || o[2] === 'F' || o[0] === 'CONV') return fail(at + 'A SPECTRUM IN A SAMPLE REGION');
       }
@@ -338,7 +340,7 @@
       }
       if (inside && (nm === 'DTAP' || nm === 'DCUBIC' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');
       if (inside && nm === 'BSLIDE') return fail(at + 'A CONTROL RAMP BETWEEN UP AND DOWN');
-      if (inside && (nm === 'BSIDE' || nm === 'BCLOCK')) return fail(at + 'THE KEY OR THE CLOCK BETWEEN UP AND DOWN');
+      if (inside && /^B(SIDE|CLOCK|RECV|SEND)$/.test(nm)) return fail(at + 'THE KEY OR THE CLOCK BETWEEN UP AND DOWN');
       if (inside && (o[1] === 'V' || o[2] === 'V')) return fail(at + 'A VECTOR BETWEEN UP AND DOWN');
       if (!FR && o[1] === 'F') return fail(at + 'NO SUCH INSTRUCTION');
       if (FR && FR.isFrameOp(nm)) { // (49.6: priced by its spectrum's size, or its impulse's length; at the song's rate)
@@ -418,6 +420,15 @@
     IN: { group: 'IO', ins: [], outs: [['L', 'a'], ['R', 'a']], params: [], about: 'THE TRACK, LEFT AND RIGHT' },
     OUT: { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [], about: 'WHAT COMES OUT, LEFT AND RIGHT' },
     KNOB: { group: 'CONTROL', ins: [['x', 'c']], outs: [['v', 'c']], params: [['knob', 0, 0, 21], ['lo', 0, -100000, 100000], ['hi', 1, -100000, 100000], ['curve', 0, 0, 1]], about: 'AN INSERT KNOB (1 TO 16: KNOB 0 TO 15), FROM LO TO HI (CURVE 1 IS EXPONENTIAL); X CABLED, X (0 TO 1) TURNS IT INSTEAD. IN A RACK 16 TO 18 ARE THE CUBE\'S X, Y AND Z, 19 PRESSURE, 20 THE MOD WHEEL, 21 HOW FAST THE KEY WAS LET GO' },
+    // ---- (THE RACKS among the models: os/core/rack-net.js) a rack's own ways out to the patch it is a slot of and back
+    SEND: { group: 'IO', ins: [['in', 'a']], outs: [], params: [['port', 0, 0, 7]], about: 'OUT TO THE PATCH THIS RACK IS A SLOT OF, BY ONE OF EIGHT' },
+    RECEIVE: { group: 'IO', ins: [], outs: [['out', 'a']], params: [['port', 0, 0, 7]], about: 'WHAT THE PATCH ROUND THIS RACK SENDS IT, BY ONE OF EIGHT' },
+    // (the parts of a model's module: never compiled, S88RackNet stands them beside the program)
+    MODEL: { group: 'MODEL', ins: [], outs: [], params: [['patch', 0, 0, 63]], about: 'A MODEL OF THE ENGINE, BESIDE THE RACK\'S OWN PROGRAM' },
+    'MODEL IN': { group: 'MODEL', ins: [['in', 'a']], outs: [], params: [['v', 0, -1e12, 1e12], ['amt', 1, -16, 16]], about: 'ONE OF A MODEL\'S INPUTS: ITS KNOB, AND HOW FAR A CORD MOVES IT' },
+    'MODEL OUT': { group: 'MODEL', ins: [], outs: [['out', 'a']], params: [], about: 'ONE OF A MODEL\'S OUTPUTS' },
+    'JOINT IN': { group: 'MODEL', ins: [['joint', 'j']], outs: [], params: [['kind', 0, 0, 3], ['amount', 1, 0, 1], ['ratio', 1, 0.01, 100], ['stiff', 0.5, 0, 1], ['loss', 0.1, 0, 1]], about: 'WHERE A MODEL IS JOINED: EACH END FEELS THE OTHER' },
+    'JOINT OUT': { group: 'MODEL', ins: [], outs: [['joint', 'j']], params: [], about: 'WHAT A MODEL IS JOINED TO ANOTHER BY' },
     NUMBER: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [['v', 1, -100000, 100000]], about: 'A NUMBER' },
     BEATS: { group: 'CONTROL', ins: [], outs: [['secs', 'c']], params: [['beats', 1, 0.0625, 16]], about: 'A LENGTH IN BEATS, IN SECONDS AT THE SONG\'S TEMPO' },
     'C+': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 0, -100000, 100000], ['b', 0, -100000, 100000]], about: 'A + B' },
@@ -852,7 +863,8 @@
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
     if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
-    if (typeof window !== 'undefined' && window.S88RackPasses) graph = window.S88RackPasses.prepare(graph); // (a rack's matrix, cube and moves: os/core/rack-passes.js)
+    if (typeof window !== 'undefined' && window.S88RackPasses) graph = window.S88RackPasses.prepare(graph); // (a rack's matrix, cube, moves and models: os/core/rack-passes.js)
+    if (graph.error) return err(graph.error);
     const flat = flatten(graph); if (typeof flat === 'string') return err(flat);
     graph = flat;
     const nodes = new Map();
@@ -879,7 +891,7 @@
     if (outs.length !== 1) return err(outs.length ? 'ONE OUT ONLY' : 'NO OUT');
     // what is heard: OUT and what feeds it, through delays too; the rest is left out of the program
     const live = new Set(), mark = n => { if (live.has(n.id)) return; live.add(n.id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) mark(f.node); }); };
-    mark(outs[0]);
+    mark(outs[0]); for (const n of nodes.values()) if (n.type === 'SEND') mark(n); // (what goes out to a model is heard)
     for (const [key] of [...feeds]) if (!live.has(key.slice(0, key.lastIndexOf(':')))) feeds.delete(key);
     for (const id of [...nodes.keys()]) if (!live.has(id)) nodes.delete(id);
     // the order: each node after what feeds it; a DELAY's output depends on nothing (it is read before it is written)
@@ -913,7 +925,7 @@
       const goUp = id => { const n = nodes.get(id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(id + ':' + i); if (f && !up.has(f.node.id)) { up.add(f.node.id); if (f.node.type !== 'Z1') goUp(f.node.id); } }); };
       for (const z of z1s) { goDown(z.id); goUp(z.id); inR.add(z.id); }
       for (const id of down) if (up.has(id)) inR.add(id);
-      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(T + ' ON A ONE-SAMPLE LOOP'); }
+      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'SEND' || T === 'RECEIVE' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(T + ' ON A ONE-SAMPLE LOOP'); }
       const after = new Set(); // (downstream of the region, not in it)
       const mark2 = id => { for (const t of fwd.get(id) || []) if (!inR.has(t) && !after.has(t)) { after.add(t); mark2(t); } };
       for (const id of inR) mark2(id);
@@ -928,7 +940,7 @@
     if (upNodes.length) {
       const fwd = new Map();
       for (const [key, f] of feeds) { const to = key.slice(0, key.lastIndexOf(':')); if (!fwd.has(f.node.id)) fwd.set(f.node.id, []); fwd.get(f.node.id).push(to); }
-      const NOT2 = ['DELAY', 'TAPE', 'FEEDBACK', 'COMB', 'KEY', 'CLOCK', 'NATIVE', 'UP', 'IN', 'OUT', 'CONV']; // (spec 74: a Z1 loop may sit inside, at the rate)
+      const NOT2 = ['DELAY', 'TAPE', 'FEEDBACK', 'COMB', 'KEY', 'CLOCK', 'SEND', 'RECEIVE', 'NATIVE', 'UP', 'IN', 'OUT', 'CONV']; // (spec 74: a Z1 loop may sit inside, at the rate)
       for (const u of upNodes) {
         const down = new Set(), downs = new Set();
         const goDown = id => { for (const t of fwd.get(id) || []) if (!down.has(t)) { down.add(t); if (nodes.get(t).type === 'DOWN') downs.add(t); else goDown(t); } };
@@ -1077,6 +1089,8 @@
           }
         }
         if (T === 'OUT') continue;
+        if (T === 'SEND') { const x = input(n, 0, 'a'); emit('BSEND', 0, x.a, 0, Math.round(P(n, 'port'))); done(x); continue; }
+        if (T === 'RECEIVE') { const b = bTake(); emit('BRECV', b, 0, 0, Math.round(P(n, 'port'))); out(0, { a: b }); continue; }
         if (T === 'KNOB') { // (X cabled: X turns it, not the insert's knob)
           const fx = feeds.get(n.id + ':0'), xin = fx ? input(n, 0, 'c') : null;
           const {k:kk,lo,hi,exp}=knobRange(n), k = kNew(), knob = xin ? /** @type {number} */ (xin.c) : kk < 4 ? kk : KP5 + kk - 4; // (P5..P16: K128 on)
@@ -2069,6 +2083,8 @@
             }
             break;
           }
+          case 'BRECV': for (let i = 0; i < m; ++i) d[i] = 0; break; // (what a model makes is the engine's to say)
+          case 'BSEND': break;
           case 'BSIDE': for (let i = 0; i < m; ++i) d[i] = im ? (side ? 1 : 0) : side ? (+side[i0 + i] || 0) : 0; break;
           case 'BCLOCK': {
             const nb = mx(K[bi], 1 / 16), go = running || im === 0;

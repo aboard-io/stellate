@@ -1,0 +1,160 @@
+# EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole Neural 9 patch as one
+# module. docs/RACK-CUBE.md. A library (use "euro-systems" brings them all). A cord between two joints (HEAD, HAIR, MOUTH,
+# CONTACT, STRIKE, BRIDGE) is not a signal: each end feels the other. Every other jack is a voltage or a sound as ever.
+use "euro"
+
+# a module that is the model KIND, its knobs and jacks the model's own (os/core/rack-net.js)
+def model(r, name, kind, depth, plus, minus)
+  let m = unit(r, name, "MODEL", depth, plus, minus, "#e6dcc6")
+  design.model unit=kind mod=m.name id=m.p x=m.x y=m.y face=m.face row=m.row
+  return m
+end
+
+# its jacks by name: PARTS says which node each one is ({force: "i_force", hair: "k_hair"})
+def jacks(m, parts)
+  let j = {}
+  for k in keys(parts)
+    j[k] = jack(m.p + "." + parts[k], 0)
+  end
+  return j
+end
+
+# @module EURO BOW
+# Hair and rosin on whatever it is joined to: a string, a bar, a bell. SPEED is the hand, FORCE its weight.
+def bow(r, name)
+  let m = model(r, name, "bow", 35, 60, 50)
+  return jacks(m, {speed: "i_speed", force: "i_force", rosin: "i_rosin", grain: "i_grain", attack: "i_attack", release: "i_release", touch: "i_touch", force_out: "o_force", hair: "k_hair"})
+end
+
+# @module EURO HAMMER
+# A mass thrown once a note at what HEAD is joined to. HARDNESS goes from felt to steel.
+def hammer(r, name)
+  let m = model(r, name, "hammer", 30, 60, 50)
+  return jacks(m, {speed: "i_speed", hardness: "i_hardness", mass: "i_mass", felt: "i_felt", force: "o_force", head: "k_head"})
+end
+
+# @module EURO REED
+# A reed, blown shut. Join MOUTH to a TUBE, or to a STRING to have a cello blown by a clarinet's reed.
+def reed(r, name)
+  let m = model(r, name, "reed", 30, 60, 50)
+  return jacks(m, {breath: "i_breath", tune: "i_tune", opening: "i_opening", grip: "i_grip", attack: "i_attack", release: "i_release", noise: "i_noise", touch: "i_touch", flow: "o_flow", gap: "o_gap", mouth: "k_mouth"})
+end
+
+# @module EURO LIPS
+# A brass player's lips, blown open. TUNE sits them on a partial of what they are joined to.
+def lips(r, name)
+  let m = model(r, name, "lips", 30, 60, 50)
+  return jacks(m, {breath: "i_breath", tune: "i_tune", opening: "i_opening", grip: "i_grip", attack: "i_attack", release: "i_release", noise: "i_noise", touch: "i_touch", flow: "o_flow", gap: "o_gap", mouth: "k_mouth"})
+end
+
+# @module EURO FOLD
+# One fold of a throat. It sings at its own pitch whatever it is joined to, so two on one TUBE make two voices.
+def fold(r, name)
+  let m = model(r, name, "fold", 30, 60, 50)
+  return jacks(m, {breath: "i_breath", tune: "i_tune", opening: "i_opening", grip: "i_grip", attack: "i_attack", release: "i_release", noise: "i_noise", touch: "i_touch", flow: "o_flow", gap: "o_gap", mouth: "k_mouth"})
+end
+
+# @module EURO JET
+# A flute's air on an edge. TRAVEL is how long it takes to cross, which picks the register.
+def jet(r, name)
+  let m = model(r, name, "jet", 30, 60, 50)
+  return jacks(m, {breath: "i_breath", tune: "i_tune", travel: "i_travel", attack: "i_attack", release: "i_release", noise: "i_noise", touch: "i_touch", push: "o_push", mouth: "k_mouth"})
+end
+
+# @module EURO STRING
+# A string from a thread to a rod. Join a HAMMER, a BOW or a REED to CONTACT, and BRIDGE OUT to a BODY or WOOD.
+def string(r, name)
+  let m = model(r, name, "string", 40, 90, 80)
+  return jacks(m, {push: "i_push", tune: "i_tune", decay: "i_decay", bright: "i_bright", stiffness: "i_stiffness", place: "i_place", weight: "i_weight", damp: "i_damp", bridge_out: "o_bridge", contact_out: "o_contact", contact: "j_contact", bridge: "k_bridge"})
+end
+
+# @module EURO BODY
+# String, tube, bar, skin, plate, bell or room, of any size and material. STRIKE it, or MOUNT something on it.
+def body(r, name)
+  let m = model(r, name, "body", 40, 90, 80)
+  return jacks(m, {push: "i_push", tune: "i_tune", follow: "i_follow", size: "i_size", material: "i_material", shape: "i_shape", place: "i_place", decay: "i_decay", damp: "i_damp", sound: "o_sound", rim: "o_rim", strike: "j_strike", mount: "j_mount"})
+end
+
+# @module EURO TUBE
+# Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH.
+def tube(r, name)
+  let m = model(r, name, "tube", 40, 90, 80)
+  return jacks(m, {blow: "i_blow", tune: "i_tune", size: "i_size", cone: "i_cone", loss: "i_loss", bell: "i_bell", bell_out: "o_bell", mouth_out: "o_mouth", mouth: "j_mouth", mouth_joint: "k_mouth"})
+end
+
+# @module EURO WOOD
+# A violin's wood: hundreds of modes and the open strings on its bridge. Join a STRING to BRIDGE, or send a sound to PUSH.
+def wood(r, name)
+  let m = model(r, name, "wood", 45, 120, 110)
+  return jacks(m, {push: "i_push", amount: "i_amount", strings: "i_strings", size: "i_size", heard: "i_heard", sound: "o_sound", other: "o_other", bridge: "j_bridge"})
+end
+
+# @module EURO OPEN STRINGS
+# A piano's strings with the pedal down, one set for the track. They ring with whatever comes in at PUSH.
+def openstrings(r, name)
+  let m = model(r, name, "open_strings", 45, 120, 110)
+  return jacks(m, {push: "i_push", tune: "i_tune", pedal: "i_pedal", decay: "i_decay", bright: "i_bright", sound: "o_sound", other: "o_other", bridge: "j_bridge"})
+end
+
+# @module EURO CROWD
+# Many throats through one mouth. SHOUT is how loud, so an envelope there makes them cheer.
+def crowd(r, name)
+  let m = model(r, name, "crowd", 30, 70, 60)
+  return jacks(m, {shout: "i_shout", people: "i_people", spread: "i_spread", vowel: "i_vowel", rough: "i_rough", swell: "i_swell", sound: "o_sound", air: "k_air"})
+end
+
+# @module EURO DOOR STOP
+# A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END.
+def doorstop(r, name)
+  let m = model(r, name, "doorstop", 30, 50, 40)
+  return jacks(m, {push: "i_push", tune: "i_tune", decay: "i_decay", sag: "i_sag", sound: "o_sound", end: "j_end"})
+end
+
+# @module EURO CELLO
+# The bowed cello whole. BRIDGE OUT goes to WOOD, CONTACT takes a REED in place of its bow.
+def cello(r, name)
+  let m = model(r, name, "cello", 50, 140, 130)
+  return jacks(m, {push: "i_push", tune: "i_tune", speed: "i_speed", bow: "i_bow", place: "i_place", damp: "i_damp", attack: "i_attack", release: "i_release", sound: "o_sound", other: "o_other", contact: "j_contact", bridge: "k_bridge"})
+end
+
+# @module EURO ANVIL
+# A bar to be struck or bowed, joined at CONTACT.
+def anvil(r, name)
+  let m = model(r, name, "part:bar", 35, 80, 70)
+  return jacks(m, {tune: "i_tune", mass: "i_mass", strike: "i_strike", t60: "i_t60", sound: "o_sound", contact: "j_contact"})
+end
+
+# @module EURO GRAND
+# A piano's string and hammer whole, one a note.
+def grand(r, name)
+  let m = model(r, name, "STRUCK:GRAND", 50, 150, 140)
+  return jacks(m, {push: "i_push", tune: "i_tune", hammer: "i_hammer", place: "i_place", stiff: "i_stiff", decay: "i_decay", noise: "i_noise", sound: "o_sound", other: "o_other"})
+end
+
+# @module EURO TINE
+# An electric piano's tine whole, one a note.
+def tine(r, name)
+  let m = model(r, name, "STRUCK:TINE", 50, 150, 140)
+  return jacks(m, {push: "i_push", tune: "i_tune", hammer: "i_hammer", place: "i_place", pickup: "i_pickup", decay: "i_decay", noise: "i_noise", tremolo: "i_tremolo", sound: "o_sound", other: "o_other"})
+end
+
+# @module EURO CLARINET
+# A clarinet whole: its breath, lip and reed are knobs with jacks.
+def clarinet(r, name)
+  let m = model(r, name, "WIND:CLARINET", 50, 150, 140)
+  return jacks(m, {push: "i_push", tune: "i_tune", breath: "i_breath", lip: "i_lip", reed: "i_reed", tongue: "i_tongue", noise: "i_noise", growl: "i_growl", throat: "i_throat", flutter: "i_flutter", sound: "o_sound", other: "o_other"})
+end
+
+# @module EURO TRUMPET
+# A trumpet whole: its breath and lips are knobs with jacks.
+def trumpet(r, name)
+  let m = model(r, name, "BRASS:TRUMPET", 50, 150, 140)
+  return jacks(m, {push: "i_push", tune: "i_tune", breath: "i_breath", lip: "i_lip", valve: "i_valve", brass: "i_brass", mute: "i_mute", tongue: "i_tongue", flutter: "i_flutter", growl: "i_growl", sound: "o_sound", other: "o_other"})
+end
+
+# @module EURO NEURAL 9
+# A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
+def neural9(r, name)
+  let m = model(r, name, "nest", 45, 160, 150)
+  return jacks(m, {in: "i_in", tune: "i_tune", x: "i_x", y: "i_y", z: "i_z", sound: "o_sound", other: "o_other"})
+end

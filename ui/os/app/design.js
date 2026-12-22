@@ -151,7 +151,7 @@ const reprint = (/** @type {Song} */ s, /** @type {number} */ i, /** @type {Micr
   return ops;
 };
 const nodeOf = (/** @type {MicroGraph | null} */ g, /** @type {string} */ id) => g ? g.nodes.find(n => n.id === id) || null : null;
-const NODE_ID = /^[A-Za-z0-9_.]{1,24}$/;
+const NODE_ID = /^[A-Za-z0-9_.]{1,40}$/;
 const newId = R88.newId;
 
 /** @param {CommandCtx} c @param {CommandArgs} a */
@@ -585,7 +585,7 @@ C.defs('design', [
   // (THE RACKS, roadmap 6: a module's node, added by its SPL function, says so. id: the node's own name, where the script
   // wants to cable it without reading the song; mod: the module it belongs to; ins, outs: its sockets that are jacks on
   // the faceplate, {hz: "FM", depth: "LEVEL"} (a socket and its name); knobs: its settings that are knobs there, the same way)
-  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?' }, label: 'ADD NODE', icon: 'plus',
+  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?', unit: 'str?', port: 'str?', config: 'obj?' }, label: 'ADD NODE', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
     whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
@@ -655,8 +655,11 @@ C.defs('design', [
   { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, label: 'PLACE', noIcon: 'script declaration', tip: 'Where a module stands in its case, and the depth and current it takes', when: okPatch, whyNot: NO_PATCH,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().place(g, a); }) },
   { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
-  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows', when: okNode,
+  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
+  // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
+  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? 'No such model, or this is no voice' : NO_PATCH, gen: () => null,
+    run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
   // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
   { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
@@ -811,8 +814,8 @@ A.rackScript = p => {
     if ((n.mod || '') !== mod) { mod = n.mod || ''; if (mod) out.push('', rem('---- ' + mod)); }
     if (n.type === 'IN' || n.type === 'OUT') out.push('design.move id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0));
     else if (n.type === 'BLOCK') { out.push(rem('(the block ' + (n.block ? n.block.name : '') + ': one of your own, added from ADD A NODE)')); continue; }
-    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
-    for (const [k, d] of Object.entries(/** @type {any} */ (n).dial || {})) out.push('design.dial id=' + q(n.id) + ' name=' + q(k) + ' unit=' + q(/** @type {any} */ (d).unit) + ' low=' + /** @type {any} */ (d).low + ' high=' + /** @type {any} */ (d).high + (/** @type {any} */ (d).kind ? ' kind=' + q(/** @type {any} */ (d).kind) : '') + (/** @type {any} */ (d).whole ? ' whole=true' : ''));
+    else out.push('design.add type=' + q(n.type) + ' id=' + q(n.id) + ' x=' + (n.x || 0) + ' y=' + (n.y || 0) + (n.mod ? ' mod=' + q(n.mod) : '') + (n.jin ? ' ins=' + face(n.jin) : '') + (n.jout ? ' outs=' + face(n.jout) : '') + (n.knobs ? ' knobs=' + face(n.knobs) : '') + (/** @type {any} */ (n).unit ? ' unit=' + q(/** @type {any} */ (n).unit) : '') + (/** @type {any} */ (n).port ? ' port=' + q(/** @type {any} */ (n).port) : '') + (/** @type {any} */ (n).config ? ' config=' + window.S88SongSpl.value(/** @type {any} */ (n).config, 0) : '') + (n.face ? ' face=' + q(n.face) : '') + (n.row ? ' row=' + n.row : ''));
+    for (const [k, d] of Object.entries(/** @type {any} */ (n).dial || {})) out.push('design.dial id=' + q(n.id) + ' name=' + q(k) + ' unit=' + q(/** @type {any} */ (d).unit) + ' low=' + /** @type {any} */ (d).low + ' high=' + /** @type {any} */ (d).high + (/** @type {any} */ (d).kind ? ' kind=' + q(/** @type {any} */ (d).kind) : '') + (/** @type {any} */ (d).curve ? ' curve=' + q(/** @type {any} */ (d).curve) : '') + (/** @type {any} */ (d).whole ? ' whole=true' : ''));
     if (n.type === 'EXPR' && n.f) out.push('design.formula id=' + q(n.id) + ' value=' + q(n.f));
     for (const d of T.params || []) if (n.p && n.p[d[0]] != null) out.push('design.param id=' + q(n.id) + ' name=' + q(d[0]) + ' value=' + num(n.p[d[0]]));
   }

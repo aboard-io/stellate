@@ -5,12 +5,14 @@
 //   g.matrix  { set: { "a|out|node|port": line }, ... }  a slider at a line joins that jack to it (os/core/rack-matrix.js)
 //   g.cube    { corners: [{ "node.param": value }] x 8, cords: [[wire ...]] x 8, x, y, z }   eight patches, one a corner
 //   KNOB 17 to 22 (SOURCES)                              the cube's point, and how the key is pressed, a voice at a time
+//   MODEL and its like                                   the engine's models beside the rack: os/core/rack-net.js
 //   g.moves   [{ slot, node, param, lo, hi, curve }]     slot 0..11: the instrument's own knobs, RACK 1 to 12
 (function () {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
 const T = (/** @type {string} */ type) => root.S88Micro.NODES[type];
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+const MODELS = /^(MODEL|JOINT)\b/, joined = (/** @type {any} */ g, /** @type {any} */ w) => { const n = g.nodes.find((/** @type {any} */ x) => x.id === w.from); return !!n && n.type === 'JOINT OUT'; }; // (their knobs and joints are the patch's: S88RackNet)
 const SLOTS = 12, FIRST = 4; // (KNOBs 5 to 16 of the compiled voice)
 
 const inPort = (/** @type {any} */ n, /** @type {any} */ x) => (typeof x === 'number' ? x : T(n.type).ins.findIndex(q => q[0] === x));
@@ -23,6 +25,7 @@ const wiredTo = (/** @type {any} */ g, /** @type {any} */ n, /** @type {number} 
 const movable = (g, node, param) => {
   const n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n || !T(n.type)) return { ok: false, why: 'It is not in this rack now' };
   if (n.type === 'NUMBER' && param === 'v') return { ok: true, how: 'node' };
+  if (n.type === 'MODEL IN' || (n.type === 'JOINT IN' && param !== 'kind')) return { ok: true, how: 'model' }; // (a number of the patch's, not the program's)
   const i = T(n.type).ins.findIndex(q => q[0] === param);
   if (i < 0) return { ok: false, why: 'It is read once, as a note starts' };
   if (wiredTo(g, n, i)) return { ok: false, why: 'A cable moves it already' };
@@ -59,7 +62,7 @@ const sources = (/** @type {any} */ g) => {
 // ---- the instrument's knobs
 const moves = (/** @type {any} */ g) => {
   for (const m of g.moves || []) {
-    const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node); if (!n) continue;
+    const n = g.nodes.find((/** @type {any} */ x) => x.id === m.node); if (!n || MODELS.test(n.type)) continue;
     feed(g, n, m.param, id => [{ id, type: 'KNOB', x: n.x, y: n.y, p: { knob: FIRST + clamp(m.slot | 0, 0, SLOTS - 1), lo: +m.lo, hi: +m.hi, curve: m.curve ? 1 : 0 } }]);
   }
 };
@@ -119,7 +122,7 @@ const cube = (/** @type {any} */ g) => {
   };
   const keys = [...new Set(at.flatMap(c => Object.keys(c)))];
   for (const key of keys) {
-    const cut = key.lastIndexOf('.'), node = key.slice(0, cut), param = key.slice(cut + 1), n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n) continue;
+    const cut = key.lastIndexOf('.'), node = key.slice(0, cut), param = key.slice(cut + 1), n = g.nodes.find((/** @type {any} */ x) => x.id === node); if (!n || MODELS.test(n.type)) continue;
     const own = n.p && n.p[param] != null ? +n.p[param] : (T(n.type).params.find(q => q[0] === param) || [])[1]; if (own == null) continue;
     const v = at.map(c => (c[key] != null ? +c[key] : +own));
     if (v.every(q => q === v[0])) { n.p = { ...n.p, [param]: v[0] }; continue; }
@@ -190,12 +193,12 @@ const lean = (/** @type {any} */ g) => {
   g.wires = wires; g.nodes = g.nodes.concat(extra);
 };
 
-/** the graph the compiler gets @param {any} g @returns {any} */
-const prepare = g => {
-  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || g.case || (g.moves && g.moves.length) || g.nodes.some((/** @type {any} */ n) => sourceOf(n) >= 0))) return g;
-  const { matrix: m, cube: c, moves: v, case: k, ...rest } = g, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
+/** the graph the compiler gets, or, WHOLE, before its models are taken out of it @param {any} g @param {boolean} [whole] @returns {any} */
+const prepare = (g, whole) => {
+  if (!g || !Array.isArray(g.nodes) || !(g.matrix || g.cube || g.case || (g.moves && g.moves.length) || g.nodes.some((/** @type {any} */ n) => sourceOf(n) >= 0 || n.type === 'MODEL'))) return g;
+  const { matrix: m, cube: c0, moves: v, case: k, ...rest } = g, c = c0 && c0.cords && root.S88RackNet && root.S88RackNet.has(g) ? { ...c0, cords: c0.cords.map((/** @type {any[]} */ l) => l.filter(w => !joined(g, w))) } : c0, out = { ...rest, matrix: m, cube: c, moves: v, nodes: g.nodes.map((/** @type {any} */ n) => ({ ...n, p: { ...n.p } })), wires: (g.wires || []).slice() };
   sources(out); moves(out); matrix(out); cube(out); if (k) lean(out);
-  delete out.matrix; delete out.cube; delete out.moves; return out;
+  delete out.matrix; delete out.cube; delete out.moves; return !whole && root.S88RackNet && root.S88RackNet.has(out) ? root.S88RackNet.split(out).graph : out;
 };
 /** where a value stands on a move's reach, 0 to 100, and back (CURVE: even in octaves) */
 const norm = (/** @type {any} */ m, /** @type {number} */ v) => clamp(100 * (m.curve && m.lo > 0 && m.hi > 0 ? Math.log(Math.max(v, 1e-9) / m.lo) / Math.log(m.hi / m.lo) : (v - m.lo) / ((m.hi - m.lo) || 1)), 0, 100);

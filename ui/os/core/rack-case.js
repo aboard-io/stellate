@@ -75,11 +75,12 @@ const panel = (m, dialOf) => { const L = layout(m, dialOf, EURO), hp = Math.max(
 
 // ======================================================================= a knob's reach, as its module declares it
 // UNIT: "%" (the number is 0 to 1), "st" (octaves shown in semitones), "Hz", "ms", "s", "oct", "x", "" as they are;
-// "switch"; or the names of its places, "SAW/PULSE/OFF". LOW and HIGH are what is shown. KIND "slider" stands it up
-const UNITS = ['%', 'st', 'Hz', 'ms', 's', 'oct', 'x', 'beat', ''];
+// "switch"; CURVE "lin" or "log" says it is in the module's own numbers, whatever the unit; or the names of its places, "SAW/PULSE/OFF". LOW and HIGH are what is shown. KIND "slider" stands it up
+const UNITS = ['%', 'st', 'Hz', 'ms', 's', 'oct', 'x', 'beat', 'N', 'g', 'm/s', 'kg/s', ''];
 /** @param {any} d { unit, low, high, kind } */
 const dial = d => {
   const u = d.unit || '', lo = +d.low, hi = +d.high;
+  if (d.curve) { const scale = u === '%' ? 100 : 1, size = Math.max(Math.abs(lo), Math.abs(hi)); return { kind: 'knob', min: lo, max: hi, step: d.curve === 'log' ? Math.min(0.01, lo) : size >= 40 ? 1 : 0.01, scale, curve: d.curve, unit: u }; }
   if (u === 'switch') return { kind: 'switch', min: 0, max: 1, step: 1 };
   if (u.includes('/')) { const names = u.split('/'); return { kind: 'choice', min: 0, max: names.length - 1, step: 1, names }; }
   const kind = d.kind === 'slider' || (u === 'ms' && d.kind !== 'knob') ? 'slider' : 'knob', scale = u === '%' ? 100 : u === 'st' ? 12 : 1;
@@ -93,7 +94,7 @@ const setDial = (g, a) => {
   const unit = String(a.unit || ''), low = a.low == null ? 0 : +a.low, high = a.high == null ? (unit === '%' ? 100 : 1) : +a.high;
   if (!UNITS.includes(unit) && unit !== 'switch' && !/^[^/]{1,8}(\/[^/]{1,8}){1,7}$/.test(unit)) return 'No unit called ' + unit;
   if (!(high > low)) return 'A knob goes from low to high';
-  n.dial = { ...n.dial, [a.name]: { unit, low, high, ...(a.kind ? { kind: String(a.kind) } : {}), ...(a.whole ? { whole: 1 } : {}) } }; return true;
+  n.dial = { ...n.dial, [a.name]: { unit, low, high, ...(a.kind ? { kind: String(a.kind) } : {}), ...(a.whole ? { whole: 1 } : {}), ...(a.curve === 'log' && low > 0 || a.curve === 'lin' ? { curve: a.curve } : {}) } }; return true;
 };
 
 // ======================================================================= the case

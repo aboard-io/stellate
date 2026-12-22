@@ -142,6 +142,8 @@
     "S88RackCase",
     "S88RackCube",
     "S88RackPasses",
+    "S88NetUnits",
+    "S88RackNet",
     "S88Hosts"
    ],
    "uses": [
@@ -172,6 +174,8 @@
     "rack-case.js",
     "rack-cube.js",
     "rack-passes.js",
+    "net-units.js",
+    "rack-net.js",
     "racks.js",
     "hosts.js",
     "host-studios.js",

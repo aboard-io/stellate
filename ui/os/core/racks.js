@@ -89,6 +89,7 @@ const dial = (/** @type {RackKnob} */ k, /** @type {string} */ type, moduleName 
   const own = /** @type {any} */ (k).dial ? K().dial(/** @type {any} */ (k).dial) : X().dial(n, type, M0); if (own) return as(own);
   const secs = (/** @type {number} */ scale) => as({ kind: 'slider', min: 1, max: 10000, step: 1, scale, curve: 'log', unit: 'ms' });
   const pct = (o = {}) => as({ max: 100, step: 1, scale: 100, unit: '%', ...o });
+  if (type === 'MODEL') { const names = window.S88NetUnits.library.map((/** @type {any} */ q) => q.name); return as({ kind: 'choice', max: names.length - 1, step: 1, names }); }
   if (k.param === 'mode' || n === 'CYCLE') return as({ kind: 'choice', max: 2, step: 1, names: type === 'FUNC' ? ['ONCE', 'CYCLE', 'HOLD'] : type === 'LPG' ? ['BOTH', 'GATE', 'TONE'] : ['LOW', 'BAND', 'HIGH'] });
   if (/^(PLAY|SLOPE) \d+$|^(PARALLEL|SERIES|ONCE|LINK|RUN)$|^FROM \d$|^E\d TO V\d$|^QUAD \d$/.test(n)) return as({ kind: 'switch', step: 1 });
   if (n === 'STAGES' || n === 'STATES') return as({ min: n === 'STATES' ? 2 : 1, max: type === 'STEPS' ? (/962/.test(M0) ? 3 : 16) : /^(245|208)/.test(M0) ? 5 : 16, step: 1 });
@@ -138,6 +139,7 @@ const add = (g, NTs, a) => {
   if ((a.row | 0) > 0) n.row = Math.min(32, a.row | 0); // (the cabinet's row its module is on, after the first: racks.spl's row)
   const ji = faceNames(a.ins, T.ins.map(q => String(q[0]))), jo = faceNames(a.outs, T.outs.map(q => String(q[0]))), kn = faceNames(a.knobs, (T.params || []).map(q => String(q[0])));
   if (ji) n.jin = ji; if (jo) n.jout = jo; if (kn) n.knobs = kn;
+  if (a.unit) /** @type {any} */ (n).unit = String(a.unit).slice(0, 40); if (a.port) /** @type {any} */ (n).port = String(a.port).slice(0, 24); if (a.config) /** @type {any} */ (n).config = clone(a.config); // (a model's: os/core/rack-net.js)
   g.nodes.push(n); return n;
 };
 /** @param {MicroGraph} g @param {any} a */
@@ -224,8 +226,9 @@ const run = async (src, o) => {
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;
       if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = 'No such node'; return false; }
-      if (a.id != null && (!/^[A-Za-z0-9_.]{1,24}$/.test(String(a.id)) || nodeOf(g, a.id))) { reason = a.id + (nodeOf(g, a.id) ? ' exists' : ' is no name for a node'); return false; }
+      if (a.id != null && (!/^[A-Za-z0-9_.]{1,40}$/.test(String(a.id)) || nodeOf(g, a.id))) { reason = a.id + (nodeOf(g, a.id) ? ' exists' : ' is no name for a node'); return false; }
       add(g, NTs, a); },
+    'design.model': a => { if (!b) return false; reason = window.S88RackNet.add(b.graph, a); return !reason; },
     'design.look': a => { if (!b) return false; addLook(b.graph, a); },
     'design.move': a => { const n = b && nodeOf(b.graph, a.id); if (!n) return false; n.x = clamp(a.x | 0, 0, 2000); n.y = clamp(a.y | 0, 0, 2000); },
     'design.removeNode': a => { if (!b || !nodeOf(b.graph, a.id)) return false; remove(b.graph, a.id); },
