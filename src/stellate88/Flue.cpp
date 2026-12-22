@@ -1,0 +1,189 @@
+// FLUES (docs/WIND.md 11): instruments blown across an edge, simulated: flute, piccolo, recorder, pan pipes, shakuhachi,
+// ocarina. The air in the mouth of the pipe moves the jet as it leaves the lips (or the flue); the swing travels to the
+// edge, growing, and arrives a part of a period later; there the jet blows into the pipe or out of it, and the change of
+// that flow pushes the air column (the jet drive of Verge 1995, Auvray et al. 2014). The push saturates as the jet swings
+// clear of the edge, which sets the level and the upper harmonics, and the air sheds eddies at the edge, a loss that
+// grows as the square of its speed. The pipe is a delay there and back: open at the far end, stopped (pan pipes, so
+// the odd harmonics), or a cavity with one resonance (the ocarina). The player: breath, the lip (the jet's aim), tongue,
+// the breath's pulse (vibrato), flutter. The operator's envelope is the breath, so the model shapes its own loudness.
+#include "AirJet.h"
+#include "Fit.h"
+#include "Kinds.h"
+#include "Model.h"
+#include "Radiation.h"
+#include <algorithm>
+
+namespace s88 {
+namespace kind {
+namespace {
+using namespace wind;
+enum { OPEN, STOPPED, CAVITY };
+// low, hi: the range (MIDI); fc: the tone holes' or the open end's cutoff (Hz); radius: the bore's (m); end: OPEN ..;
+// vib: the pulse's rate (Hz); tilt: how much of the pulse is pitch
+struct FlueDef { int low, hi; double fc, radius; int end; float vib, bend; };
+const FlueDef DEFS[6] = {
+    { 59, 98, 2600, .0095, OPEN, 5.1f, .30f },    // flute
+    { 74, 110, 4200, .0055, OPEN, 5.6f, .30f },   // piccolo
+    { 53, 98, 3200, .0080, OPEN, 5.0f, .35f },    // recorder, bass to soprano: the bore scaled with the note
+    { 55, 91, 5000, .0065, STOPPED, 5.3f, .25f }, // pan pipes
+    { 62, 89, 2000, .0100, OPEN, 4.6f, .9f },     // shakuhachi
+    { 72, 98, 6000, .0200, CAVITY, 5.2f, .8f },   // ocarina
+};
+const Line PIPE { 0, 2047 }, JET { 2048, 511 };
+
+struct Flue {
+    int model = 0, stage = 0, note = -1, quiet = 0, w = 0;
+    float env = 0, eA = 0, eD = 0, eS = 1, eR = 0, sr = 48000;
+    bool held = true, stopped = false;
+    double t = 0, tHold = 0;
+    float tongue = 0, tau = 0, tauT = 0, tauK = 0, stopR = 0; // (Bore.h tongueGesture's)
+    // targets a block, followed a sample
+    float uT = 0, u = 0, offT = 0, off = 0, nzT = 0, nz = 0, flT = 0, fl = 0, vibT = 0, vib = 0, kCtl = 0.01f, kLen = 0.01f;
+    double dT = 64, jT = 16, j = 16;
+    AirJet pipe;
+    float mixE = 0.4f, nj = 0, nd = 0, chiff = 0, chiffK = 0, xi = 0.3f, uRef = 1;
+    float hpK = 0, hp = 0, dcX = 0, dcY = 0, dcR = 0.999f, gain = 1, rel = 1, relG = 1, wander = 0, kWan = 0.0001f;
+    float ease = 1; // (a soft note is let in slowly: the recorded flute takes .13 s at pp, .05 s from mf up)
+    float vPh = 0, fPh = 0, vHz = 5, vBend = 0, vibEnv = 0, kVib = 0.0001f;
+    Biquad cav, air, hiss;
+    Rng rng;
+    radiation::Radiator radi;
+};
+static_assert(sizeof(Flue) <= stateBytes, "the flue's state fits an operator's");
+
+void control(Mem m, const Ctl& c, bool first) {
+    Flue& S = state<Flue>(m);
+    const Op& o = *c.op;
+    const double sr = c.sr;
+    if (first) S.model = std::clamp(o.wave - 10, 0, 5);
+    const FlueDef& H = DEFS[S.model];
+    const int row = S.model;
+    const double fx = double(c.note - H.low) / double(H.hi - H.low);
+    const auto fit = [&](const fitted::Line (&t)[6]) { return fitted::at(t[row], fx); };
+    const auto rate = [sr](double secs) { return float(1 - s88m::exp(-1 / (secs * sr))); };
+    S.sr = float(sr);
+    S.eA = float(o.env.a < 1 ? 1 : o.env.a) / 1000;
+    S.eD = float(o.env.d < 1 ? 1 : o.env.d) / 1000;
+    S.eS = clip(o.env.s / 100, 0, 1);
+    S.eR = float(o.env.r < 5 ? 5 : o.env.r) / 1000;
+    S.kCtl = rate(0.007); S.kLen = rate(0.004); S.kWan = rate(0.12); S.kVib = rate(0.25);
+    S.dcR = float(s88m::exp(-2 * PI * 12 / sr)); S.relG = float(s88m::exp(-1 / (0.03 * sr)));
+    const bool wasHeld = S.held;
+    S.held = c.held;
+    const float TG = c.tongue >= 0 ? c.tongue : clip(o.cons / 100, 0, 1);
+    tongueGesture(S, c.tongue, first, sr);
+    if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
+    if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * sr)); }
+    // ---- the fitted constants (FitTables.h FLUE_*)
+    const double fTJ = FITP("tj", fit(fitted::FLUE_TJ)), fOff = FITP("off", fit(fitted::FLUE_OFF)), fFJ = FITP("fj", fit(fitted::FLUE_FJ));
+    const double fFC = FITP("fc", fit(fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
+    S.pipe.jg = float(FITP("jg", fit(fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.pipe.kv = float(FITP("kv", fit(fitted::FLUE_KV)));
+    S.mixE = float(FITP("mixe", fit(fitted::FLUE_MIXE))); S.xi = float(FITP("xi", fit(fitted::FLUE_XI)));
+    const double fNJ = FITP("nj", fit(fitted::FLUE_NJ)), fND = FITP("nd", fit(fitted::FLUE_ND)), fCh = FITP("chiff", fit(fitted::FLUE_CHIFF));
+    // ---- the player
+    const float vel = clip(c.vel, 0, 1), share = .32f + .864f * vel; // (1 at velocity 100)
+    const float B = clip(c.pos, 0, 1) / 0.8f;                         // (BREATH 102: as fitted)
+    S.uRef = float(s88m::pow(double(share), fUV));
+    S.uT = B * S.uRef;
+    S.offT = float(fOff) * (1 + 1.6f * (clip(c.posY, 0, 1) - 0.5f) * 2); // (LIP: the jet's aim, the even harmonics)
+    S.nzT = clip(o.breath / 100, 0, 1) / 0.3f;                         // (NOISE 30: as fitted)
+    S.nj = float(fNJ); S.nd = float(fND);
+    S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
+    S.vibT = clip(c.posZ, 0, 1);
+    S.vHz = H.vib; S.vBend = H.bend;
+    // ---- the pipe
+    const double hz = c.hz < 40 ? 40 : c.hz > 6000 ? 6000 : c.hz, T = sr / hz;
+    const double cents = FITP("tune", fitted::keyAt(fitted::FLUE_TUNE, row, 12 * s88m::log2(hz / 440) + 69 - H.low));
+    const double size = S.model == 2 ? s88m::pow(2.0, -(c.note - 72) / 24.0) : 1; // (a smaller recorder for a higher part)
+    S.pipe.pipe = PIPE; S.pipe.jet = JET; S.pipe.stopped = H.end == STOPPED;
+    S.dT = S.pipe.tune(hz, cents, H.fc * fFC / size, H.radius * size, sr);
+    if (H.end == CAVITY) S.cav.bandpass(hz * s88m::pow(2.0, -cents / 1200), 28, 1, sr);
+    // ---- the jet: its travel a share of the period (DAMP: shorter or longer), what it still follows
+    S.pipe.follow(fFJ * hz, sr);
+    const double jd = fTJ * T * s88m::pow(2.0, (clip(o.damp / 100, 0, 1) - 0.5) * 0.8);
+    S.jT = jd < 2 ? 2 : jd > 480 ? 480 : jd;
+    S.air.bandpass(std::min(1.5 * hz, 6000.), 0.5, 1, sr);
+    S.hiss.bandpass(3200, 0.45, 1, sr);
+    S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
+    S.gain = 0.5f * float(s88m::pow(double(share), fLv));
+    if (first) {
+        S.radi.set(radiation::FLUE_RAD[row], sr);
+        S.pipe.d = S.dT; S.j = S.jT; S.off = S.offT; S.nz = S.nzT; S.vib = S.vibT; S.u = S.uT; S.fl = S.flT;
+        S.tongue = TG; S.ease = 2.2f + 6.f * (1 - vel) * (1 - vel);
+        S.tau = S.tauT = TG > 0.05f ? 1.f : 0.f;
+        S.tHold = 0.004 + 0.008 * TG;
+        S.tauK = rate(0.002 + 0.010 * (1 - TG));
+        S.chiff = float(fCh) * TG * (0.4f + 0.6f * vel);
+        S.chiffK = float(s88m::exp(-1 / (std::min(0.035, 12 / hz) * sr)));
+        S.vPh = 0.25f * S.rng.uni();
+    }
+    S.note = c.note;
+}
+void start(Mem m, const Ctl& c) { Flue& S = state<Flue>(m); S.rng.s = c.seed | 1; S.rel = 1; S.held = true; control(m, c, true); }
+void block(Mem m, const Ctl& c) { control(m, c, false); }
+
+float tick(Mem m, float pm) {
+    Flue& S = state<Flue>(m);
+    const FlueDef& H = DEFS[S.model];
+    float* b = m.buf;
+    const float dt = 1 / S.sr, k = S.kCtl;
+    S.t += double(dt);
+    if (S.held) {
+        if (S.stage == 0) { S.env += dt / (S.eA * (1.5f - S.tongue) * S.ease); if (S.env >= 1) { S.env = 1; S.stage = 1; } }
+        else S.env += (S.eS - S.env) * (dt / S.eD * 3);
+    } else S.env -= S.env * (dt / S.eR * 4.6f);
+    S.env = snap0(S.env);
+    S.u += (S.uT - S.u) * k; S.off += (S.offT - S.off) * k; S.nz += (S.nzT - S.nz) * k; S.fl += (S.flT - S.fl) * k; S.vib += (S.vibT - S.vib) * k;
+    S.pipe.d += (S.dT - S.pipe.d) * double(S.kLen); S.j += (S.jT - S.j) * double(S.kLen);
+    if (!S.stopped && S.t > S.tHold) S.tauT = 0;
+    if (S.stopped) S.tau = S.tau + S.stopR < 1 ? S.tau + S.stopR : 1.f; else S.tau += (S.tauT - S.tau) * S.tauK;
+    // ---- the breath: its pulse (after a moment), its small wander, the tongue
+    S.vibEnv += ((S.held && S.t > 0.25 ? 1.f : 0.f) - S.vibEnv) * S.kVib;
+    S.vPh += S.vHz * dt; if (S.vPh >= 1) S.vPh -= 1;
+    const float pulse = S.vib * S.vibEnv * s88m::sin(2 * float(PI) * S.vPh);
+    const float white = S.rng.bi();
+    S.wander += (white - S.wander) * S.kWan;
+    float u = S.u * S.env * (1 - S.tau) * (1 + 0.22f * pulse + 1.2f * S.wander) + pm * 0.1f;
+    if (S.fl > 0.001f) { S.fPh += 24 * dt; if (S.fPh >= 1) S.fPh -= 1; const float r = 0.5f + 0.5f * s88m::cos(2 * float(PI) * S.fPh); u *= 1 - 0.85f * S.fl * r * r; }
+    if (u < 0) u = 0;
+    const float eddy = S.air.run(white);
+    // ---- the jet: what the mouth's air did to it, arriving; a harder breath arrives sooner
+    const float ur = S.u > 1e-3f ? u / S.uRef : 0.f;
+    const float push = ur > 0.02f ? S.xi * (ur - 1) : -S.xi;
+    double jd = S.j * double(1 - clip(push, -0.6f, 0.6f));
+    jd = jd < 2 ? 2 : jd > 500 ? 500 : jd;
+    const float burst = S.chiff * S.env;
+    S.chiff *= S.chiffK;
+    const float dp = S.pipe.push(b, S.w, u, jd, S.off + (S.nj * S.nz * (1 + 3 * burst) + 0.5f * burst) * eddy);
+    // ---- the air column answers
+    float v, tx = 0;
+    if (H.end == CAVITY) {
+        v = S.cav.run(dp * 9) * S.rel;
+        v = v / (1 + S.pipe.kv * (v < 0 ? -v : v)); // (the eddies' loss)
+    } else v = S.pipe.column(b, S.w, dp, S.rel, tx);
+    if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
+    S.pipe.feel(b, S.w, v);
+    S.w = (S.w + 1) & 4095;
+    // ---- what leaves: the mouth's air and the far end's, each radiating its flow's rise; the breath over the edge
+    const float mv = v + S.mixE * tx;
+    S.hp = snap0(S.hp + (mv - S.hp) * S.hpK);
+    float out = mv - S.hp;
+    out += (S.nd * S.nz + 0.25f * burst * S.nd) * u * u * S.hiss.run(S.rng.bi());
+    const float dc = out - S.dcX + S.dcR * S.dcY;
+    S.dcX = out; S.dcY = snap0(dc);
+    float o = S.radi.run(dc * S.gain);
+    if (!(o == o)) o = 0;
+    { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
+    S.quiet = (!S.held && S.env < 1e-4f && o < 1e-5f && o > -1e-5f) ? S.quiet + 1 : 0;
+    return o;
+}
+bool done(Mem m) { const Flue& S = state<Flue>(m); return !S.held && S.quiet > int(S.sr * 0.05f); }
+} // namespace
+const Model FLUE_FLUTE = { "FLUTE", start, block, tick, false, done };
+const Model FLUE_PICCOLO = { "PICCOLO", start, block, tick, false, done };
+const Model FLUE_RECORDER = { "RECORDER", start, block, tick, false, done };
+const Model FLUE_PAN = { "PAN PIPES", start, block, tick, false, done };
+const Model FLUE_SHAKUHACHI = { "SHAKUHACHI", start, block, tick, false, done };
+const Model FLUE_OCARINA = { "OCARINA", start, block, tick, false, done };
+} // namespace kind
+} // namespace s88

@@ -1,0 +1,247 @@
+{
+ "table": "ORGAN",
+ "file": "Organ.cpp",
+ "models": [
+  "flute",
+  "principal"
+ ],
+ "params": {
+  "JG": {
+   "doc": "the jet's swing",
+   "rows": [
+    [
+     2,
+     2
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  "TJ": {
+   "doc": "its travel, a share of the period",
+   "rows": [
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.1,
+     0.1
+    ]
+   ]
+  },
+  "OFF": {
+   "doc": "its aim off the edge",
+   "rows": [
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "KD": {
+   "doc": "its push",
+   "rows": [
+    [
+     0.6,
+     0.6
+    ],
+    [
+     0.6,
+     0.6
+    ]
+   ]
+  },
+  "KV": {
+   "doc": "the eddies' loss",
+   "rows": [
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.3,
+     0.3
+    ]
+   ]
+  },
+  "FJ": {
+   "doc": "what it follows, over the note's",
+   "rows": [
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  "FC": {
+   "doc": "the end's cutoff over what its width gives",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "MIXE": {
+   "doc": "the far end's sound",
+   "rows": [
+    [
+     0,
+     0
+    ],
+    [
+     0.4,
+     0.4
+    ]
+   ]
+  },
+  "NJ": {
+   "doc": "the eddies in the jet",
+   "rows": [
+    [
+     0.02,
+     0.02
+    ],
+    [
+     0.02,
+     0.02
+    ]
+   ]
+  },
+  "CHIFF": {
+   "doc": "the chip of air as it speaks",
+   "rows": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ]
+  }
+ },
+ "keys": {
+  "TUNE": {
+   "doc": "cents each second key from 24, measured and taken off",
+   "keys": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ]
+  }
+ }
+}

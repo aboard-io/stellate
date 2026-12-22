@@ -408,6 +408,56 @@
      0
     ]
    ]
+  },
+  "PMV": {
+   "doc": "how the mouth pressure falls with a softer key, over the built law: a power of the velocity's share (0 as built)",
+   "rows": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
+  },
+  "LVLV": {
+   "doc": "how much quieter a softer key leaves the bell, over what the breath does: a power of the velocity (0 as built)",
+   "rows": [
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     0
+    ]
+   ]
   }
  },
  "keys": {

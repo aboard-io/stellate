@@ -1,0 +1,243 @@
+{
+ "table": "FREE",
+ "file": "FreeReed.cpp",
+ "models": [
+  "accordion",
+  "harmonica",
+  "reedorgan",
+  "melodica"
+ ],
+ "params": {
+  "UV": {
+   "doc": "how the pressure falls with a softer key: a power",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "LVLV": {
+   "doc": "how much quieter a softer key is, over that: a power",
+   "rows": [
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ],
+    [
+     0.5,
+     0.5
+    ]
+   ]
+  },
+  "REST": {
+   "doc": "the tongue's rest over the slot, against its swing",
+   "rows": [
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.3,
+     0.3
+    ],
+    [
+     0.3,
+     0.3
+    ]
+   ]
+  },
+  "THICK": {
+   "doc": "the slot's depth",
+   "rows": [
+    [
+     0.6,
+     0.6
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     0.6,
+     0.6
+    ],
+    [
+     0.6,
+     0.6
+    ]
+   ]
+  },
+  "LEAK": {
+   "doc": "the leak round the tongue in the slot",
+   "rows": [
+    [
+     0.03,
+     0.03
+    ],
+    [
+     0.03,
+     0.03
+    ],
+    [
+     0.03,
+     0.03
+    ],
+    [
+     0.03,
+     0.03
+    ]
+   ]
+  },
+  "SIZE": {
+   "doc": "the tongue's swing fully blown",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  "GROW": {
+   "doc": "how fast the swing grows, a cycle",
+   "rows": [
+    [
+     0.12,
+     0.12
+    ],
+    [
+     0.12,
+     0.12
+    ],
+    [
+     0.12,
+     0.12
+    ],
+    [
+     0.12,
+     0.12
+    ]
+   ]
+  },
+  "MASS": {
+   "doc": "the frequency over which the air's mass holds the flow back, over the note's",
+   "rows": [
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     8
+    ],
+    [
+     8,
+     8
+    ]
+   ]
+  },
+  "CUT": {
+   "doc": "how much sooner the flow is cut off than it rises",
+   "rows": [
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     3
+    ]
+   ]
+  },
+  "HISS": {
+   "doc": "the eddies in the slot",
+   "rows": [
+    [
+     0.2,
+     0.2
+    ],
+    [
+     0.2,
+     0.2
+    ],
+    [
+     0.2,
+     0.2
+    ],
+    [
+     0.2,
+     0.2
+    ]
+   ]
+  },
+  "KICK": {
+   "doc": "the tongue's bend from the first puff",
+   "rows": [
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.1,
+     0.1
+    ],
+    [
+     0.1,
+     0.1
+    ]
+   ]
+  }
+ }
+}

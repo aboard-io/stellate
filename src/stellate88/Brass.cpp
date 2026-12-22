@@ -17,6 +17,7 @@
 #include "Fit.h"
 #include "Kinds.h"
 #include "Model.h"
+#include "Radiation.h"
 
 #ifdef BRASS_FIT // (tools/brass_play.cpp: the tables and the second mode set from outside, to fit them)
 extern double brassFitLipr, brassFitTune, brassFitR2, brassFitK2, brassFitKick, brassFitKickT, brassFitQ, brassFitHvn, brassFitUp;
@@ -150,6 +151,8 @@ struct Brass {
     float hallLp = 0, vibPh = 0, driftPh = 0, dynNl = 1;
     Rng rng;
     Biquad airBp;
+    radiation::Radiator radi; // (what the bell sends to the listener, by frequency)
+    float hall = 1;
 };
 static_assert(sizeof(Brass) <= stateBytes, "the brass's state fits an operator's");
 
@@ -262,6 +265,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.areaP = float(FITP("areap", fit(fitted::BRASS_AREAP)));
     const double fClose = FITP("close", fit(fitted::BRASS_CLOSE)), fLeak = FITP("leak", fit(fitted::BRASS_LEAK));
     const double fLipHold = FITP("liphold", fit(fitted::BRASS_LIPHOLD)), fRadS = FITP("rads", fit(fitted::BRASS_RADS));
+    const double fPmV = FITP("pmv", fit(fitted::BRASS_PMV)), fLvlV = FITP("lvlv", fit(fitted::BRASS_LVLV));
     S.airK = float(0.015 * fAir);
     // fs: the rate the horn is designed at (its filters, its bore); fsR the model's own (the player's times, the mute)
     const double oct = double(S.oct), fsR = S.fs, fs = fsR * oct;
@@ -392,7 +396,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
 #ifdef BRASS_FIT
     if (brassFitUp > 0) upLo = brassFitUp;
 #endif
-    S.pmT = float((H.pm * fPm * 1.4 * B * B) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
+    S.pmT = float((H.pm * fPm * 1.4 * B * B * s88m::pow(0.7 + 0.3 * double(vel) / 0.79, fPmV)) * (up < upLo ? upLo : up > 2.2 ? 2.2 : up));
     S.flT = c.flutter >= 0 ? c.flutter : clip(o.breath / 100, 0, 1);
     S.hv = first ? S.hvT : S.hv;
     // the lips' rest opening and give: tighter (less) for the higher slots
@@ -494,6 +498,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     static constexpr double BODY_DB[5] = { 2.8,    3.2,   3.4,   3.5,   3.2   };
     pk(S.bodyPk, BODY_HZ[model], BODY_Q[model], BODY_DB[model]);
     S.dynNl = float(1.0 + 0.26 * double(vel));
+    if (first) { S.radi.set(radiation::BRASS_RAD[model], fsR); S.hall = float(FITP("hall", 1)); }
     S.radS = float(fRadS);
     S.rA = float(s88m::exp(-2 * PI * H.fBell * fHp / fs)); // (the one-poles at the bell's corner)
     // the level: the model's own falls 6 to 10 dB an octave down the range (the low slots take less of the breath); a
@@ -501,7 +506,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // range, the bigger instrument's own note is the one evened. The horn's bell faces away and its hand is in it: as
     // loud as the rest here, and the tuba's wide bell as loud as the trumpet's
     { const double gc = ((H.fOpenB > 0 ? H.fOpenB : H.fOpen) * 4) / target;
-      S.gain = float((model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc)); }
+      S.gain = float((model == 3 ? 2.0 : model == 4 ? 1.6 : 1.0) * 0.35 * (gc < 0.25 ? 0.25 : gc > 6 ? 6 : gc) * s88m::pow(double(vel < 0.05f ? 0.05f : vel) / 0.79, fLvlV)); }
 }
 
 void start(Mem m, const Ctl& c, int model) {
@@ -668,8 +673,9 @@ float core(Brass& S, float* b, float pmod) {
         const float refl = 0.42f * r0 - 0.31f * r1 + 0.24f * r2;
         S.hallLp += (refl - S.hallLp) * 0.34f; // warm wood/hall damping
         wr(b, HALL, S.w, snap0(out + S.hallLp * 0.24f));
-        out = out * 0.88f + S.hallLp * 0.26f;
+        out = out * (1 - 0.12f * S.hall) + S.hallLp * 0.26f * S.hall;
     }
+    if (!S.muted || S.model == 3) out = S.radi.run(out);
     const float dc = out - S.dcX + S.dcR * S.dcY;
     S.dcX = out;
     S.dcY = snap0(dc);

@@ -13,10 +13,24 @@ namespace {
 // ---- PHYS: physical models past the pluck. A waveguide pipe (a reed, a jet), a bowed string, a modal bank (a bell,
 // a bar, a mallet's tuned bar, a disc, a tube), a string scanned as a wave
 const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO_BASS,
-    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE };
+    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE, MELODICA, TONEWHEEL, PIPE_ORGAN };
 constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
-constexpr unsigned FREE_REEDS = 0xe000, SKIN = 0x3f0000, LOOSE = 0xc00000;
+constexpr unsigned FREE_REEDS = 0x200e000, WHEELS = 0x4000000, PIPES = 0x8000000, SKIN = 0x3f0000, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
+    { "pos", "DRAWBARS", "The drawbars: ballad, jazz, shout, gospel, all out", WHEELS },
+    { "posY", "PERC", "Percussion as a note is struck", WHEELS },
+    { "posZ", "ROTARY", "The speaker: braked, slow, fast", WHEELS },
+    { "damp", "CLICK", "The contacts of the keys, clean to dirty", WHEELS },
+    { "snap", "DRIVE", "How hard the valves are pushed", WHEELS },
+    { "cons", "HARMONIC", "Percussion: the third short, long, the second long, short", WHEELS },
+    { "breath", "SCANNER", "Vibrato, then chorus", WHEELS },
+    { "pos", "STOPS", "From one soft flute through the principals to the full organ", PIPES },
+    { "posY", "WIND", "The pressure in the chest", PIPES },
+    { "posZ", "TREMULANT", "The wind shaken", PIPES },
+    { "damp", "VOICING", "The mouths cut low and dull to high and bright", PIPES },
+    { "cons", "CHIP", "The air at the mouth as a pipe speaks", PIPES },
+    { "breath", "AIR", "The wind heard in the tone", PIPES },
+    { "snap", "TEMPER", "Each pipe a hair out of tune", PIPES },
     { "pos", "PRESSURE", "Air pressure on the tongues", FREE_REEDS },
     { "posY", "GAP", "Tongue clearance and bend", FREE_REEDS },
     { "posZ", "BANK", "Air direction between the two banks", FREE_REEDS },
@@ -33,7 +47,7 @@ const Field PHYS_FIELDS[] = {
     { "posY", "PLACE", "Where the bow sits, from the bridge up the string", BOW },
     { "posY", "PLACE", "Where it is struck, the edge to the middle", MODAL | SCAN },
     { "posZ", "SPEED", "How fast the string moves under the scan", SCAN },
-    { "damp", "DAMP", "How quickly it dies away", 0 },
+    { "damp", "DAMP", "How quickly it dies away", 0x3ffffff },
     { "snap", "NOISE", "Breath in the tone", WIND },
 };
 // ---- ADD: additive in full. Sixteen drawn partials each with its own envelope; a sample analysed into partials as
@@ -159,15 +173,21 @@ const Field PIANO_FIELDS[] = {
 // ---- WIND (docs/WIND.md): a wind instrument simulated, not sampled. A saxophone: a reed beating on a conical bore,
 // its tone holes and bell, and the player's breath, lip, tongue, throat and voice (Reed.cpp, the bore's parts in
 // Bore.h). The model is the size: one simulation, four horns
-const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE, OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON };
+const Model WIND_MODELS[] = { SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE, OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON,
+    CLARINET, BASS_CLARINET, FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA };
+constexpr unsigned REEDS = 0x3ff, FLUES = 0xfc00;
 const Field WIND_FIELDS[] = {
     { "pos", "BREATH", "How hard it is blown. Too little and only air comes", 0 },
-    { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", 0 },
-    { "damp", "REED", "The reed, soft to hard", 0 },
+    { "posY", "LIP", "The embouchure: loose and dark to tight and thin, then bitten shut", REEDS },
+    { "posY", "LIP", "Where the jet aims: on the edge, hollow, to off it, full", FLUES },
+    { "damp", "REED", "The reed, soft to hard", REEDS },
+    { "damp", "JET", "How far the air travels to the edge: near and bright to far and dark", FLUES },
     { "cons", "TONGUE", "How each note starts, breath alone to a hard tongue", 0 },
     { "breath", "NOISE", "Air in the tone", 0 },
-    { "snap", "GROWL", "The player hums into the horn", 0 },
-    { "posZ", "THROAT", "The vocal tract: open, or tuned to the note for altissimo", 0 },
+    { "snap", "GROWL", "The player hums into the horn", REEDS },
+    { "snap", "FLUTTER", "The tongue rolls", FLUES },
+    { "posZ", "THROAT", "The vocal tract: open, or tuned to the note for altissimo", REEDS },
+    { "posZ", "PULSE", "Vibrato of the breath", FLUES },
 };
 
 // ---- BRASS (docs/WIND.md 9): brass simulated, not sampled. Lips that the breath pushes open, a mouthpiece, a bore with

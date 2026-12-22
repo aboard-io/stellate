@@ -157,7 +157,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
-extern const Model ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model PIPE_ORGAN, TONEWHEEL, MELODICA, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
@@ -178,6 +178,8 @@ extern const Model GRAND, GRAND_2;
 #endif
 extern const Model GRAND_3;                                   // Piano.cpp (docs/PIANO.md)
 extern const Model OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON;
+extern const Model CLARINET, BASS_CLARINET;
+extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA; // Flue.cpp (WIND)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
 extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT; // Guitar.cpp (GUITAR, docs/GUITAR.md)
