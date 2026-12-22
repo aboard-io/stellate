@@ -74,6 +74,7 @@ public:
     bool bindLive(const Prog& p) {
         if (!liveOk(p) || p.code.size() > pr.code.capacity()) { pr.ok = false; dec.clear(); return false; }
         if (pr.ok && live && pr.hash == p.hash && pr.code.size() == p.code.size()) { reset(); return true; } // (the same program again: decoded already)
+        glides = 0;
         pr.code.assign(p.code.begin(), p.code.end());
         std::memcpy(pr.init, p.init, sizeof pr.init);
         pr.lines.clear(); pr.natives.clear();
@@ -176,6 +177,13 @@ private:
     bool coldK[NK] = {};           // (a hoisted instruction's result: gone to NaN and zeroed, it is worked out again)
     double seen[KIN + 3 + NKNOB - 4] = {}; // the inputs when the hoisted last ran (and the gate, the velocity, the track's note, P5..P16)
     bool fresh = true;             // (all of them to run)
+    // (retune) what is on its way: an instruction's number (AT its place) or a scalar register (AT -1 less it)
+    static constexpr int GLIDE_EVERY = 32, GLIDE_STEPS = 75; // (50 ms at 48 kHz)
+    struct Glide { int at = 0; double from = 0, to = 0; bool now = false; };
+    Glide gl[MAXLIVE + NK], old[MAXLIVE + NK];
+    int glides = 0, gone = 0, wait = 0;
+    void glideStep();
+    void glideEnd();
     uint64_t refused = 0;          // (retune: the last program it was offered and could not take)
     int since = 0;                 // (the samples run since the registers were last looked at)
     bool hasOs = false;            // (a program with BUP: chunks of 32, so twice that fits a block register)

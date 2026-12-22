@@ -448,6 +448,7 @@ void Machine::prepare(double rate) {
 }
 
 void Machine::reset() {
+    glideEnd();
     std::memset(B, 0, sizeof B);
     std::memset(S, 0, sizeof S);
     std::memcpy(K, pr.init, sizeof K);
@@ -498,14 +499,59 @@ bool Machine::retune(const Prog& p) {
         if (x.imm != y.imm && !sameReach(x, y)) return false;
     }
     for (size_t i = 0; i < p.tables.size(); ++i) if (pr.tables[i].data != p.tables[i].data && *pr.tables[i].data != *p.tables[i].data) return false;
-    std::copy(p.code.begin(), p.code.end(), pr.code.begin());
-    for (int r = 0; r < NK; ++r) if (pr.init[r] != p.init[r]) pr.init[r] = K[r] = p.init[r];
+    // What a knob moves goes there over GLIDE seconds, as long as the page takes to say the next place it is at, so a
+    // turned knob is one movement and not a stair. A switch, a count and a place in a list (small whole numbers, and what
+    // a sequencer reads as its switches) are there at once, and so is what the program itself writes
+    bool jump[NK] = {};
+    for (int j = 0; j < nkw; ++j) jump[kw[j]] = true;
+    for (const Ins& in : p.code) if (in.op == BPICK || in.op == BSTEP) for (int q = 0, n = spanOf(in); q < std::max(1, n) && in.b + q < NK; ++q) if (p.init[in.b + q] == std::floor(p.init[in.b + q])) jump[in.b + q] = true;
+    const auto whole = [](double v) { return v == std::floor(v) && std::fabs(v) <= 16; };
+    bool again = false;
+    int n = 0;
+    for (size_t i = 0; i < p.code.size(); ++i) {
+        const double from = pr.code[i].imm, to = p.code[i].imm;
+        if (from == to) continue;
+        if (OPS[p.code[i].op].immMax > 0 || p.code[i].op == KNOTE) { pr.code[i].imm = to; again = true; continue; }
+        gl[n++] = { int(i), from, to, whole(from) && whole(to) };
+    }
+    for (int r = 0; r < NK; ++r) {
+        if (pr.init[r] == p.init[r]) continue;
+        pr.init[r] = p.init[r];
+        if (!isInput(r) && r >= KIN) gl[n++] = { -1 - r, K[r], p.init[r], jump[r] || (whole(K[r]) && whole(p.init[r])) };
+    }
+    // (a register still on its way from the last turn, whose knob rests now: on to where it was going)
+    for (int j = 0; j < glides; ++j) {
+        const Glide& o = old[j];
+        bool met = false; for (int q = 0; q < n && !met; ++q) met = gl[q].at == o.at;
+        if (!met && o.at < 0 && n < int(std::size(gl)) && pr.init[-1 - o.at] == o.to) gl[n++] = { o.at, K[-1 - o.at], o.to, false };
+    }
     pr.hash = p.hash; pr.cost = p.cost;
-    decode();
-    for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN();
-    fresh = true;
+    if (again) decode();
+    std::copy(gl, gl + n, old);
+    glides = n; gone = 0; wait = 0;
+    glideStep();
     return true;
 }
+
+// the next step of what is on its way, every GLIDE_EVERY samples
+void Machine::glideStep() {
+    if (++gone > GLIDE_STEPS) gone = GLIDE_STEPS;
+    const double t = double(gone) / GLIDE_STEPS;
+    for (int j = 0; j < glides; ++j) {
+        const Glide& g = gl[j];
+        const double v = g.now || gone == GLIDE_STEPS ? g.to : g.from + (g.to - g.from) * t;
+        if (g.at < 0) { K[-1 - g.at] = v; continue; }
+        const Ins* in = &pr.code[size_t(g.at)];
+        pr.code[size_t(g.at)].imm = v;
+        if (in->op == BSET) cst[g.at] = v;
+        for (Dec& x : dec) if (x.in == in) x.imm = v;
+    }
+    for (Dec& x : dec) x.c[0] = std::numeric_limits<double>::quiet_NaN();
+    fresh = true;
+    if (gone == GLIDE_STEPS) glides = 0;
+}
+// all of it where it was going (a note begins there)
+void Machine::glideEnd() { if (glides > 0) { gone = GLIDE_STEPS; glideStep(); } }
 
 // ---- decoding (docs/STELLATE88.md 49.5). Nothing allocated (bindLive decodes on the audio thread, into the room
 // reserveLive made). What each instruction reads and writes of the scalar registers and the biquads' designs (a
@@ -1810,6 +1856,7 @@ void Machine::run(const float* inL, const float* inR, float* outL, float* outR, 
         for (int i = 0; i < n; ++i) run(inL + i, inR + i, outL + i, outR + i, 1, p, bpm, pos16 + inc16 * i, inc16);
         return;
     }
+    if (glides > 0 && (wait += n) >= GLIDE_EVERY) { wait = 0; glideStep(); }
     if (lvOn) { bpm = lvBpm; pos16 = lvPos; inc16 = lvInc; if (running) lvPos += lvInc * n; side = lvSide; if (lvSide) lvSide += n; }
     renderLength = n;
     const int chunk = std::min(CHUNK >> upShift, pr.automation > 0 ? pr.automation : CHUNK); // (BUP: x2, x4, x8 the chunk fits a block register)

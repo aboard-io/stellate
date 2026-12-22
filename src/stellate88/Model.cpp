@@ -1645,6 +1645,22 @@ void clipsFromJson(Track& tr, const Json& cj) {
     }
 }
 
+// a design, into its place
+void readDesign(Song& s, size_t i, const Json& m) {
+    s.micro[i] = mc::fromJson(m); s.notes[i] = noteProgFromJson(m);
+    s.waves[i] = m["wave"].isObject() ? mc::fromJson(m["wave"]) : mc::Prog();
+    for (size_t k = 0; k < 3; ++k) s.waveSet[i][k] = float(m["defaults"][k + 1].num(50));
+    s.waveGain[i] = std::clamp(float(m["gain"].num(1)), 0.f, 1e4f);
+}
+bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets) {
+    if (doc["v"].integer(0) < 4) return false;
+    for (int i : designs) { if (i < 0 || size_t(i) >= s.micro.size() || size_t(i) >= doc["micro"].size()) return false; readDesign(s, size_t(i), doc["micro"][size_t(i)]); }
+    for (int i : sets) { // (one that has no frames is left out of the song's, so the places would not be the same)
+        if (i < 0 || s.tables.size() != doc["tables"].size() || size_t(i) >= s.tables.size()) return false;
+        WaveSet w = waveSetFromJson(doc["tables"][size_t(i)]); if (w.frames <= 0) return false; s.tables[size_t(i)] = std::move(w);
+    }
+    return true;
+}
 bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
     if (doc["v"].integer(0) < 4) return false; // (an older song is migrated whole)
     for (int t : tracks) {
@@ -1690,7 +1706,7 @@ Song songFromJson(const Json& j0) {
     if (!current) migrated = foldTracks(migrateSong(j0));
     const Json& j = current ? j0 : migrated;
     s.name = j["name"].str("SONG");
-    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.push_back(mc::fromJson(m)); s.notes.push_back(noteProgFromJson(m)); s.waves.push_back(m["wave"].isObject() ? mc::fromJson(m["wave"]) : mc::Prog()); s.waveSet.push_back({ float(m["defaults"][size_t(1)].num(50)), float(m["defaults"][size_t(2)].num(50)), float(m["defaults"][size_t(3)].num(50)) }); s.waveGain.push_back(std::clamp(float(m["gain"].num(1)), 0.f, 1e4f)); } }
+    if (j["micro"].isArray()) for (const Json& m : j["micro"].items()) { if (s.micro.size() < 256) { s.micro.emplace_back(); s.notes.emplace_back(); s.waves.emplace_back(); s.waveSet.emplace_back(); s.waveGain.emplace_back(); readDesign(s, s.micro.size() - 1, m); } }
     s.bpm = std::clamp(j["bpm"].num(120), 20.0, 300.0);
     s.swing = std::clamp(j["swing"].num(50), 0.0, 100.0);
     s.swingDiv = j["swingDiv"].integer(16) == 8 ? 8 : 16;

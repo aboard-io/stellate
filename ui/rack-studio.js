@@ -226,7 +226,7 @@ function turn(el, value, done) {
 function finishTurn() {
   const t = state.turn; if (!t) return; state.turn = null; clearTimeout(t.next); clearTimeout(t.end);
   Doc().dispatch([O().set(['micro', t.at.design], t.was)], { label: t.label, history: false });
-  const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph)); if (r.error) { say(sentence(r.error), true); draw(); return; }
+  const r = R().editOps(song(), t.at, CU().fold(t.whole, t.graph), { gain: true }); if (r.error) { say(sentence(r.error), true); draw(); return; } // (as loud as it was: a knob that is a level is heard as one)
   Doc().dispatch(r.ops, { label: t.label });
   const code = e => e.wave.code.map(c => c.slice(0, 4).join()).join(';');
   if (state.key && code(r.entry) !== code(t.was)) strike(); // (another program, not the same with a new number: the held key starts it)

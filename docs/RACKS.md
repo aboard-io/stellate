@@ -18,6 +18,9 @@ one undo step.
 - Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
   **Module** adds one.
 - Knobs and sliders are heard as they move, under a held note too. A changed cable starts the held note again.
+- A turned knob goes to the engine as the few numbers that changed (`patchEdits` in `ui/bridge.js`, `Studio::setValues`), and
+  the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a
+  knob turns, so a level knob is heard as one.
 
 ## The cabinets
 

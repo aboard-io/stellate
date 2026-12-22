@@ -89,6 +89,7 @@ struct OpState {
     Memo mMe;
     mc::Machine* live = nullptr; // (52, LIVE) this voice's machine running the operator's design, or none (the print)
     float liveShape = 0;         //   SHAPE (KNOB 1): the table's X, 0..1, this block
+    float liveG = -1;            //   how loud it is, on its way to its design's (-1: there at once)
     float liveX = 0, liveY = 0;  //   the high-pass that lets its average go
     float tpos[3] = {};
     // TABLE, moving: the operator's own point (its X Y Z and a lane) glided over ~15 ms (two lags) (a slider or a lane steps; the

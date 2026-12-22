@@ -342,13 +342,19 @@ const isMixPath = (/** @type {(string | number)[]} */ path) => {
 };
 /** @type {(a: any, b: any) => [(string | number)[], any][] | null} */
 const patchEdits = (a, b) => {
-  if (!sent || !a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
+  if (!a || !b || a.v < 3 || !Array.isArray(a.tracks) || !Array.isArray(b.tracks) || a.tracks.length !== b.tracks.length) return null;
   /** @type {[(string | number)[], any][]} */
   const out = [];
   /** @type {(x: any, y: any, path: (string | number)[], inPatch: boolean) => boolean} */
   const walk = (x, y, path, inPatch) => {
     if (out.length > 64) return false;
     if (x === y) return true;
+    // a rack's design, and the set printed from it: what changed in it, and a part of it whole where its shape did (a
+    // cable). A whole song for each step of a rack's knob held the audio thread longer than a block lasts
+    if (path.length === 2 && (path[0] === 'micro' || path[0] === 'tables')) {
+      const from = out.length; if (part(x, y, path)) return true;
+      out.length = from; out.push([path.slice(), y]); return out.length <= 64;
+    }
     // a track's pattern now (cur) as the screen copied it from the engine: the engine has it already (a whole song
     // sent back for it was 9 ms on the audio thread, on every page change while playing)
     if (path.length === 3 && path[0] === 'tracks' && path[2] === 'cur' && M.status && Array.isArray(M.status.cur) && M.status.cur[+path[1]] === y) return true;
@@ -374,8 +380,16 @@ const patchEdits = (a, b) => {
     }
     return true;
   };
+  /** @type {(x: any, y: any, path: (string | number)[]) => boolean} */
+  const part = (x, y, path) => {
+    if (x === y) return true; if (out.length > 48) return false;
+    const deep = x && y && typeof x === 'object' && typeof y === 'object' && Array.isArray(x) === Array.isArray(y), keys = deep ? Object.keys(y).filter(k => y[k] !== undefined) : [];
+    if (!deep || keys.length !== Object.keys(x).filter(k => x[k] !== undefined).length || keys.some(k => x[k] === undefined)) { if (path.length === 2) return false; out.push([path.slice(), y]); return true; }
+    return keys.every(k => { path.push(Array.isArray(y) ? +k : k); const ok = part(x[k], y[k], path); path.pop(); return ok; });
+  };
   return walk(a, b, [], false) && out.length <= 64 ? out : null;
 };
+/** @type {any} */ (M).editsBetween = patchEdits; // (for the tests)
 // A status queued before this edit still has the previous parameter values.
 let sentRevision = 0, receivedRevision = 0;
 /** @param {string} cmd @param {unknown} data */
@@ -390,7 +404,7 @@ const sendSong = () => {
   const atBar = M.replaceAtBar; M.replaceAtBar = false;
   const song = playedSong(M.song), edits = atBar ? null : patchEdits(sent, song);
   if (edits && !edits.length) return;
-  if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v; } return; }
+  if (edits) { sendEdit('setValues', edits).then(ok => { if (ok === false || ok === 'false') { sent = null; M.commit(); } }); for (const [path, v] of edits) { let o = sent; for (let i = 0; i < path.length - 1; ++i) o = o[path[i]]; o[path[path.length - 1]] = v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; } return; }
   const text = M.songForEngine();
   void sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   sent = song && (song.v || 0) >= 3 ? JSON.parse(JSON.stringify(song)) : null;

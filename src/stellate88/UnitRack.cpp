@@ -31,13 +31,13 @@ struct Rack : Unit {
     enum { InA, Key, Tune, X, Y, Z_, K1, A1 = K1 + 12, inputs = A1 + 8 };
     mc::Machine m; std::shared_ptr<const Config> made;
     NoteOn on; bool pending = false, bound = false;
-    double ph = 0, inc = 0; float gain = 1, shape = 0, set[3] = {}, x[2] = {}, y[2] = {}; int quiet = 0;
+    double ph = 0, inc = 0; float gain = 1, loud = -1, shape = 0, set[3] = {}, x[2] = {}, y[2] = {}; int quiet = 0;
     void reset() override { pending = false; bound = false; ph = 0; quiet = 0; x[0] = x[1] = y[0] = y[1] = 0; }
     void start(const NoteOn& n) override { on = n; pending = true; quiet = 0; }
     void control(const Block& b) override {
         const Config& c = b.data ? *static_cast<const Config*>(b.data) : *made;
         const bool fresh = !bound || (pending && !on.slur);
-        if (fresh) { bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; } else if (b.data) m.retune(c.prog);
+        if (fresh) { loud = -1; bound = m.bindLive(c.prog); m.setVoice(on.seed); ph = 0; } else if (b.data) m.retune(c.prog);
         pending = false;
         gain = c.gain; shape = b.in[X] * 100;
         for (int i = 0; i < 3; ++i) set[i] = c.set[i];
@@ -58,7 +58,8 @@ struct Rack : Unit {
         m.liveSide(in + Key); // (a sample a call: always this one)
         m.run(&w, &w, o, o + 1, 1, p, 120, 0, 0);
         // as loud as its print, its average let go (a 5 Hz high-pass), as a rack is played by an operator
-        const float a = std::isfinite(o[0]) ? std::min(4.f, std::max(-4.f, o[0] * gain)) : 0.f;
+        loud = loud < 0 ? gain : loud + (gain - loud) * .0008f;
+        const float a = std::isfinite(o[0]) ? std::min(4.f, std::max(-4.f, o[0] * loud)) : 0.f;
         const float h = a - x[0] + y[0] * float(1 - 2 * 3.14159265 * 5 / sr);
         x[0] = a; y[0] = std::fabs(h) < 1e-20f ? 0.f : h;
         out[0] = out[1] = y[0];

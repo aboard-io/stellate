@@ -518,7 +518,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
                 s.live->setScale(pack::scaleMask(cur->song.scale), cur->song.key);
                 { const float none[12] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; s.live->setLive(none, nullptr, bpm, 0, 0, playing); } // (its own from the first control block on)
                 s.live->setNote(1, v.vel); // (THE RACKS: GATE held, VELOCITY the note's; GATE falls at release)
-                s.liveX = s.liveY = 0;
+                s.liveX = s.liveY = 0; s.liveG = -1;
                 taken = true;
             }
         }
