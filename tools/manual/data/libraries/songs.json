@@ -327,7 +327,7 @@
    },
    "returns": "`none`",
    "errors": "preset.load REFUSED for a kit that is not there",
-   "example": "use \"songs\"\ndrums(0, \"KIT\", \"BOOM\", 80, [0, 0, 20])\nsay song.tracks[0].kit[0].name",
+   "example": "use \"songs\"\ndrums(0, \"KIT\", \"Boom kit\", 80, [0, 0, 20])\nsay song.tracks[0].kit[0].name",
    "see": [
     "setup",
     "beat",
