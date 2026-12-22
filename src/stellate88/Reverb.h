@@ -14,7 +14,7 @@ namespace s88 {
 class Reverb {
 public:
     void prepare(double sr);
-    void set(int type, const float p[4], int rev = DSP_REV_B); // p: the slot's parameters, 0..1; rev: the DSP-88's (C: SHIMMER rev C)
+    void set(int type, const float p[4]); // p: the slot's parameters, 0..1
     void process(const float* inL, const float* inR, float* outL, float* outR, int n);
     void reset();
     void restart(); // its oscillators where a new one's start (at PLAY: a song replays the same); the tail rings on
@@ -36,18 +36,12 @@ private:
     // GATED
     bool gated = false;
     double gate = 0, gateEnv = 0, gateTimer = 0, gateLen = 0;
-    // SHIMMER: two read heads at twice speed, crossfaded, an octave up of the tail back into the tank
-    DelayLine shim;
-    Biquad shimHp;
-    double shimPh = 0, shimAmt = 0;
-    float shimFb = 0;
-    // SHIMMER rev C: a shifter a side (the right a few cents from the left), longer grains, a low-pass and a soft limit in
-    // the loop, the lines swaying further
-    int rev = DSP_REV_B;
-    DelayLine shimR;
-    Biquad shimLp;
-    double shimPhR = 0;
-    float shimFbR = 0;
+    // SHIMMER: an octave up of the tail back into the tank. A shifter a side (the right a few cents from the left), each
+    // two read heads at twice speed, crossfaded; a low-pass and a soft limit in the loop
+    DelayLine shim, shimR;
+    Biquad shimHp, shimLp;
+    double shimPh = 0, shimPhR = 0, shimAmt = 0;
+    float shimFb = 0, shimFbR = 0;
 };
 
 // REVERSE: the 1980s gated reverse (the digital reverbs' program of the day): the sound through a diffuser, then a

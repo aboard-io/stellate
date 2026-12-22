@@ -71,8 +71,8 @@ function rxState() {
   return { f: R.hold ? 1 : st.progress || 0, text: R.hold ? 'HELD' : (st.left || 0) > 0 ? rxIn(st.left || 0) + ' LEFT' : '', armed: false, tip: R.mode + (R.hold ? ' held' : ' running to the scene\'s end') };
 }
  // a track's column: the width it has with sixteen tracks, always
-const paramIndex = (/** @type {number} */ t, /** @type {string} */ k) => M.paramIndex ? M.paramIndex(t, k) : D.TRACK_PARAMS.includes(k) ? D.param(t, k) : -1;
-const masterIndex = (/** @type {string} */ k) => M.paramIndex ? M.paramIndex(-1, k) : D.MASTER_PARAMS[k];
+const paramIndex = (/** @type {number} */ t, /** @type {string} */ k) => M.paramIndex(t, k);
+const masterIndex = (/** @type {string} */ k) => M.paramIndex(-1, k);
 const smoothNow = () => (M.song.perform && M.song.perform.smooth) || 'STEP';
 // where a host parameter is in the song
 const pathOf = (/** @type {number} */ i) => { const q = M.PARAMS[i]; return (q.track != null ? ['tracks', q.track] : []).concat(q.at); };

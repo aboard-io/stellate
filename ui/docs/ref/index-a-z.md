@@ -323,7 +323,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choose six steps for the bass](../play-acid.md#choose-six-steps-for-the-bass), Follow along: Acid house
 - [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a kit](../drum-kits.md#choosing-a-kit), Drum kits
-- [Choosing a larger card](../memory.md#choosing-a-larger-card), Memory and the budget
 - [Choosing a model as a preset](../models.md#choosing-a-model-as-a-preset), Models of instruments
 - [Choosing a sound](../tracks.md#choosing-a-sound), Tracks
 - [Choosing a steep filter for a voice](page-library.md#choosing-a-steep-filter-for-a-voice), The library effects
@@ -1346,6 +1345,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Set the levels of all tracks](../spl-cookbook.md#set-the-levels-of-all-tracks), Recipes
 - [Set the tree](../tree.md#set-the-tree), A tree in four seasons
 - [Sets](page-chords.md#sets), The CHORDS page
+- [Setting a limit](../memory.md#setting-a-limit), Memory and the budget
 - [Setting a loop in the Loss Studio](../aging.md#setting-a-loop-in-the-loss-studio), Ageing and loss
 - [Setting how a note is played](../notes.md#setting-how-a-note-is-played), Notes and the note editor
 - [Setting levels](../mixing.md#setting-levels), Mixing

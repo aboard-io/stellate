@@ -79,28 +79,11 @@ inline f4 fsin4(d4 p) {
     for (int l = 0; l < 4; ++l) { a[l] = sineTable.t[i[l]]; b[l] = sineTable.t[i[l] + 1]; }
     return a + (b - a) * fr;
 }
-inline f4 blepR4(d4 x) {
-    const d4 a = simd::abs(x);
-    const d4 u = 2 - a;
-    const d4 c1 = u * u * u * u / 24;
-    const d4 y = -a;
-    const d4 c0 = (4 * y - 2 * y * y * y - 0.75 * y * y * y * y + 2.75) / 6;
-    const d4 c = sel(a >= 1, c1, c0);
-    const f4 r = simd::tof(sel(x < 0, c, -c));
-    return sel(narrow(a >= 2), f4(0), r);
-}
-inline f4 blep44(d4 p, d4 dt) {
-    const m4 lo = p < 2 * dt, hi = p > 1 - 2 * dt;
-    if (!simd::any(lo | hi)) return f4(0);
-    const f4 a = blepR4(p / dt), b = blepR4((p - 1) / dt);
-    return sel(narrow(lo), a, sel(narrow(hi), b, f4(0)));
-}
-inline f4 edge4(d4 p, d4 dt, bool fine) { // (the fine one a lane at a time: the reference's own, and only near an edge)
-    if (!fine) return blep44(p, dt);
+inline f4 edge4(d4 p, d4 dt) { // (a lane at a time: the reference's own, and only near an edge)
     const m4 near = p < double(isd::FineStep::HALF) * dt | p > 1 - double(isd::FineStep::HALF) * dt;
     if (!simd::any(near)) return f4(0);
     f4 y;
-    for (int l = 0; l < 4; ++l) y[l] = eng::edge(p[l], dt[l], true);
+    for (int l = 0; l < 4; ++l) y[l] = eng::edge(p[l], dt[l]);
     return y;
 }
 inline f4 tanh4(f4 x) {
@@ -400,11 +383,11 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             } else switch (o.wave) {
                                 case W_SINE: w = fsin4(p); break;
                                 case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
-                                case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp, b0.fine); break;
+                                case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                                 default: { // W_PULSE
                                     d4 t2 = p - pw;
                                     t2 = sel(t2 < 0, t2 + 1, t2);
-                                    w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp, b0.fine) - 2 * edge4(t2, dtp, b0.fine);
+                                    w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp) - 2 * edge4(t2, dtp);
                                     break;
                                 }
                             }
@@ -500,12 +483,12 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         } else switch (o.wave) {
                             case W_SINE: w = fsin4(p); break;
                             case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
-                            case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp, b0.fine); break;
+                            case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp); break;
                             case W_PULSE: {
                                 const d4 pw = simd::tod(pwv[k]);
                                 d4 t2 = p - pw;
                                 t2 = sel(t2 < 0, t2 + 1, t2);
-                                w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp, b0.fine) - 2 * edge4(t2, dtp, b0.fine);
+                                w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp) - 2 * edge4(t2, dtp);
                                 break;
                             }
                             default: break;

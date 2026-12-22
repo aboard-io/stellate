@@ -157,7 +157,6 @@ Table: Details of a file
 | `@gallery` | The group in which it is shown | 24 |
 | `@insert` | The insert that an effect is | 32 |
 | `@factory` | A mark on programs that come with STELLATE | 3 |
-| `@revision` | The [version of an insert](spl-stability.md#versions-of-a-block) | 1 |
 
 A detail that is repeated is reported as `Duplicate @title`, and one of the wrong length as `@title needs 1 to 40 characters`, by the lists that read it.
 

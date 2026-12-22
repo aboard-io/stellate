@@ -347,7 +347,7 @@ memory.view value=1
 
 The song does not change.
 
-See also: [`go.memory`](cmd-view.md#go-memory), [`machine.expanded`](cmd-view.md#machine-expanded), [Memory and the budget](../memory.md).
+See also: [`go.memory`](cmd-view.md#go-memory), [Memory and the budget](../memory.md).
 
 ## song.bpm
 

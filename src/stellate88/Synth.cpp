@@ -1,5 +1,5 @@
 // A voice controls four Neural9 slots in one of twelve algorithms, the filter (Filter.h: zero-delay
-// feedback in every mode), the DAC (bits and rate), glide and accent. Rev B's parts are in their own files:
+// feedback in every mode), the DAC (bits and rate), glide and accent. Its parts are in their own files:
 // Filter.h, Antialias.h (ADAA drive, 2x FM feedback, the crush's pre-filter, PD's edges), VoiceCard.h (tolerances).
 #include <cctype>
 #include "VoiceDsp.h"
@@ -377,7 +377,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.dacPh = 1;
     v.dacL = v.dacR = 0;
     v.dacX[0] = v.dacX[1] = v.dacY[0] = v.dacY[1] = 0;
-    v.fade = 1; // rev B: a slot faded out by a steal starts again at full level
+    v.fade = 1; // a slot faded out by a steal starts again at full level
     v.fadeStep = 0;
     v.stereo = false;
     for (auto& o : v.outv) o = 0;
@@ -1146,7 +1146,6 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // per-block operator constants
     b.clear();
     b.sr = sr;
-    b.fine = S.machine.dsp >= DSP_REV_D;
     double (&inc)[4][8] = b.inc;
     double (&srate)[4][8] = b.srate;
     int* nus = b.nus;
@@ -1227,7 +1226,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         case Kernel::PhaseDistortion: { // the DCW, eased off high up as the phase-distortion synths' key follow did, so it does not fold over
             float a = clampf((o.pos + tpos + (o.lowY ? tposY + tLane[1] : 0.f)) / 127, 0, 1);
             if (opHz[k] > 1200) a *= float(1200 / opHz[k]);
-            pdAmt[k] = isd::pdLimit(wv, a, opHz[k] / sr); // rev B: no edge steeper than two samples
+            pdAmt[k] = isd::pdLimit(wv, a, opHz[k] / sr); // no edge steeper than two samples
             break;
         }
         case Kernel::LiveTable: case Kernel::Table: {

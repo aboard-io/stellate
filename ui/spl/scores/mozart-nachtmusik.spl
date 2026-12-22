@@ -10,6 +10,7 @@
 
 let data = {
   name: "EINE KLEINE NACHTMUSIK", bpm: 136, key: 7, scale: "MAJOR", id: "score-mozart-nachtmusik",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

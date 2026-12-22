@@ -21,7 +21,7 @@ const LimitField LIMIT_FIELDS[numLimitFields] = {
 const LimitPreset LIMIT_PRESETS[] = {
     { "FREE", "No limits", "{}" },
     { "16 BIT 44 KHZ", "The mix at 44.1 kHz in 16 bits. Nothing else is limited", "{\"rate\":44100,\"bits\":16}" },
-    { "256 OPERATORS", "256 operators, 1536 cycles of effects, 2 MB: the rules a song had before limits", "{\"operators\":256,\"effects\":1536,\"memory\":2048}" },
+    { "256 OPERATORS", "256 operators, 1536 cycles of effects, 2 MB", "{\"operators\":256,\"effects\":1536,\"memory\":2048}" },
     { "32 OPERATORS", "32 operators to share, 16 notes at most", "{\"voices\":16,\"operators\":32}" },
     { "12 BIT 26 KHZ", "Eight tracks, eight notes, 768 KB, 12 bits held at 26 kHz", "{\"tracks\":8,\"voices\":8,\"rate\":26040,\"bits\":12,\"memory\":768,\"converter\":\"LADDER\"}" },
     { "8 BIT 22 KHZ", "Four tracks, four notes, 512 KB, 8 bits held at 22 kHz", "{\"tracks\":4,\"voices\":4,\"rate\":22050,\"bits\":8,\"memory\":512,\"converter\":\"8-BIT\"}" },
@@ -37,7 +37,6 @@ const LimitPreset* limitPreset(const std::string& name) {
 Limits limitsFromJson(const Json& j) {
     Limits l;
     if (!j.isObject()) return l;
-    l.on = true;
     for (const auto& f : LIMIT_FIELDS) {
         const double v = j[f.key].num(0);
         l.*f.at = std::isfinite(v) && v > 0 ? int(std::lround(std::clamp(v, double(f.lo), double(f.hi)))) : 0;
@@ -55,31 +54,16 @@ Json limitsClean(const Json& j) {
 }
 
 int operatorPool(const Song& s) {
-    if (s.limits.on) return s.limits.operators > 0 ? s.limits.operators : operatorsFree;
-    return s.expanded >= 2 ? poolLarge : s.expanded == 1 ? poolMedium : poolSmall;
+    return s.limits.operators > 0 ? s.limits.operators : operatorsFree;
 }
 
 int effectsPool(const Song& s) {
-    if (s.limits.on) return s.limits.effects > 0 ? s.limits.effects : effectsFree;
-    return dspCapacity * (1 + std::max(0, s.nGroups)); // (and as many again for each group)
+    return s.limits.effects > 0 ? s.limits.effects : effectsFree;
 }
 
-MemoryRules memoryRules(const Json& doc) {
-    const Limits l = limitsFromJson(doc["limits"]);
-    if (l.on && l.memory > 0) return { false, long(l.memory) << 10, 0, sampleSecsFree };
-    if (l.on) return { false, memoryFree, 0, sampleSecsFree };
-    if (doc["machine"]["expanded"].integer(0) != 0) return { true, ramLarge, diskExpanded, sampleSecsLarge };
-    return { false, ramSmall, 0, sampleSecsSmall };
-}
-
-Json limitsBefore(const Json& doc) {
-    Json o = Json::object();
-    if (doc["limits"].isObject()) return limitsClean(doc["limits"]);
-    const int ex = std::clamp(int(doc["machine"]["expanded"].integer(0)), 0, 2);
-    o.set("operators", ex >= 2 ? poolLarge : ex == 1 ? poolMedium : poolSmall);
-    o.set("effects", dspCapacity * (1 + std::min(numGroups, int(doc["groups"].size()))));
-    o.set("memory", int((ex ? ramLarge + diskExpanded : ramSmall) >> 10));
-    return o;
+long memoryPool(const Json& doc) {
+    const int kb = limitsFromJson(doc["limits"]).memory;
+    return kb > 0 ? long(kb) << 10 : memoryFree;
 }
 
 void OutputLimit::reset() {

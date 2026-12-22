@@ -126,13 +126,14 @@ module.exports = (H, assert) => {
     assert.strictEqual(M.song.sections[1].pc[t - 1], 1, 'the change moved with its track'); assert.deepStrictEqual(S.validate(M.song), []);
     V.undo(); V.undo(); V.undo(); assert.strictEqual(json(M.song), before);
   };
-  T['budget: the gauge on the transport row; EXPANDED is the song\'s machine (song.machine.expanded), one undo step'] = async () => {
-    if (M.song.machine && M.song.machine.expanded) { C.exec('machine.expanded'); H.wait(1500); await H.tick(3); H.frames(2); } // (RIVER asks for the card: begin without it, the engine's tally read again)
-    const before = json(M.song); H.page('arrange');
-    assert(H.hit('t.budget'), 'the gauge'); assert(/^Slots \d+ of 256, ROM/.test(H.hit('t.budget').tip), 'it says the slots, ROM and RAM: ' + H.hit('t.budget').tip);
-    C.exec('machine.expanded'); assert.strictEqual(M.song.machine.expanded, 1, 'the card is in'); assert.deepStrictEqual(S.validate(M.song), []);
-    H.frames(1); assert(/of 512, ROM/.test(H.hit('t.budget').tip), 'the pool doubles: ' + H.hit('t.budget').tip);
+  T['budget: the gauge on the transport row; a limit on operators is the pool it shows, one undo step'] = async () => {
+    const start = V.clone(M.song), song = V.clone(M.song); delete song.limits; Doc.load(song); H.page('arrange'); H.frames(1);
+    const before = json(M.song);
+    assert(H.hit('t.budget'), 'the gauge'); assert(/^Slots \d+, ROM/.test(H.hit('t.budget').tip), 'no limit: the slots in use alone, ROM and RAM: ' + H.hit('t.budget').tip);
+    C.exec('limits.set', { key: 'operators', value: 512 }); assert.deepStrictEqual(M.song.limits, { operators: 512 }); assert.deepStrictEqual(S.validate(M.song), []);
+    H.frames(1); assert(/of 512, ROM/.test(H.hit('t.budget').tip), 'the limit: ' + H.hit('t.budget').tip);
     V.undo(); assert.strictEqual(json(M.song), before, 'one undo takes it out');
+    Doc.load(start); H.frames(1);
   };
   T['scene names: a new scene is named for what it does (tests/fixtures/names.json, the cases the engine passes too)'] = async () => {
     const N = window.S88Names, F = path.join(__dirname, '../fixtures/');

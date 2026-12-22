@@ -275,7 +275,7 @@ Place: the bar over the effects, at the right.
 
 The order in which the three effects run. Drag a title, or use its arrows, to change the order. A track that sends to B still sends to B. REVERB LAST moves the reverbs to the end. REV C or REV B is the version of the reverb chip, which changes SHIMMER and ENSEMBLE. DSP shows how busy the effects are.
 
-Commands: [`fx.reverbLast`](cmd-mix.md#fx-reverblast), [`machine.dsp`](cmd-view.md#machine-dsp).
+Commands: [`fx.reverbLast`](cmd-mix.md#fx-reverblast).
 
 ### Effects a, b and c
 

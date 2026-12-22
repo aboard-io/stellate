@@ -105,6 +105,7 @@ loops = The loops of the looper: see [Loop](#loop)
 groups = The group buses: see [Group](#group)
 remix = The transition that is played by hand: see [Hand transition](#hand-transition)
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
+limits = What the song may use, each a number and left out for no limit: see [`limits`](ref/cmd-song.md#limits)
 @@end
 
 ### Meter
@@ -133,11 +134,9 @@ stutterLen = The length of a repeat: 0 1/4, 1 1/8, 2 1/16, 3 1/32, 4 SHRINK
 ### Machine
 
 @@ machine
-expanded = The memory card: 0 PERIOD, 1 EXPANDED, 2 ULTRA. See [Memory](memory.md)
 gm = The card of General MIDI sounds
 archive = The card of archive sounds
 dac = The converter of the main output
-dsp = The revision of the effects
 led = The low-pass filter after the converter
 @@end
 

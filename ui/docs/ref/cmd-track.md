@@ -28,6 +28,8 @@ Table: Commands on this page
 | [`group.solo`](#group-solo) | Solos a group, or stops soloing it. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
+| [`midi.mpe`](#midi-mpe) | Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone. |
+| [`midi.mpeBend`](#midi-mpebend) | Semitones a finger bends at most. Set the same on the controller. |
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
@@ -439,6 +441,38 @@ This command has no example here. It needs a browser with MIDI turned on. In the
 
 See also: [`midi.source`](cmd-track.md#midi-source), [`midi.web`](cmd-track.md#midi-web).
 
+## midi.mpe
+
+```text
+midi.mpe [value=WHOLE]
+```
+
+Each finger bends, presses and slides its own note. The notes go to the track on channel 1, or 16 for the upper zone.
+
+Table: Arguments of midi.mpe
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  |  |
+
+See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.mpeBend`](cmd-track.md#midi-mpebend), [`midi.offset`](cmd-track.md#midi-offset).
+
+## midi.mpeBend
+
+```text
+midi.mpeBend [value=WHOLE]
+```
+
+Semitones a finger bends at most. Set the same on the controller.
+
+Table: Arguments of midi.mpeBend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | No |  |  |  |
+
+See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.mpe`](cmd-track.md#midi-mpe), [`midi.offset`](cmd-track.md#midi-offset), [`midi.port`](cmd-track.md#midi-port).
+
 ## midi.offset
 
 ```text
@@ -646,7 +680,7 @@ Table: Arguments of track.dac
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes | SONG, PERIOD, CLEAN, 8-BIT | SONG | `"SONG"` uses the converter of the song. `"PERIOD"` is a little warm and grainy, with 16 bits at 39 kHz. `"CLEAN"` adds nothing, and `"8-BIT"` has 8 bits at 32 kHz. |
+| `value` | string | Yes | SONG, LADDER, CLEAN, 8-BIT | SONG | `"SONG"` uses the converter of the song. `"LADDER"` is a little warm and grainy, with 16 bits at 39 kHz. `"CLEAN"` adds nothing, and `"8-BIT"` has 8 bits at 32 kHz. |
 
 ```spl alone
 track.select t=0

@@ -10,6 +10,7 @@
 
 let data = {
   name: "SCHERZO IN G MINOR", bpm: 216, id: "score-mayer-scherzo", meter: {"num": 3, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 216}, {bar: 61.5, bpm: 186}, {bar: 101.25, bpm: 171}, {bar: 102, bpm: 186},
     {bar: 117, bpm: 216},

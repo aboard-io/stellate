@@ -10,6 +10,7 @@
 
 let data = {
   name: "LE BERGER FIDELE", bpm: 104, key: 9, scale: "MAJOR", id: "score-farrenc-berger",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 6, den: 8},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

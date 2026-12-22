@@ -220,7 +220,7 @@ function theStage(x, y, w, h) {
 // ======================================================================= the DSP-88's chain (3.1)
 /** @type {{ y: number[], h: number, gap: number }} */
 const fxGeo = { y: [], h: 0, gap: 0 };
-// the chain's header: REVERB LAST (lit while the reverbs are last), the DSP-88's revision, its load (22.8)
+// the chain's header: REVERB LAST (lit while the reverbs are last), the effects' load (22.8)
 /** @param {number} x @param {number} y @param {number} w */
 function chainHead(x, y, w) {
   const s = M.song;
@@ -228,9 +228,8 @@ function chainHead(x, y, w) {
   K.owner(null);
   K.label('fx.chain', x + 6, y + 10, 40, 'CHAIN', 'white', 'ui');
   K.button('fx.rl', x + 48, y + 1, 86, K.H, { cmd: 'fx.reverbLast', font: 'small', icon: null });
-  K.button('fx.rev', x + 137, y + 1, 44, K.H, { cmd: 'machine.dsp', font: 'small', icon: null });
   const d = M.dspLoad(s), pc = Math.round(d.load / d.cap * 100);
-  K.label('fx.dsp', x + 184, y + 10, w - 188, d.bypassed ? d.bypassed + ' OFF' : 'DSP ' + pc + '%', d.bypassed ? 'rec' : pc > 85 ? 'amber' : 'white', 'small', 'right');
+  K.label('fx.dsp', x + 137, y + 10, w - 141, d.bypassed ? d.bypassed + ' OFF' : 'DSP ' + M.dspText(d), d.bypassed ? 'rec' : pc > 85 ? 'amber' : 'white', 'small', 'right');
 }
 // A double arrow skips an empty slot. Each feed is independent of TO MIX.
 /** @param {Song} s @param {number} k @param {number} x @param {number} y @param {number} w @param {number} gap @param {boolean} preview */

@@ -2231,11 +2231,11 @@ function side(p, x, y, w, h, active) {
 }
 /** @param {MicroProg | null} p @param {number} x @param {number} ly @param {number} w @param {number} height */
 function microcodePanel(p, x, ly, w, height) {
-  const cost = p ? p.cost || 0 : 0, load = p && M.dspLoad ? M.dspLoad(M.song).load : 0;
+  const cost = p ? p.cost || 0 : 0, all = p && M.dspLoad ? M.dspText(M.dspLoad(M.song)) : '';
   readPanel('dz.code', 'MICROCODE', 'mMEMORY', p, x, ly, w, height, p && p.error ? 'rec' : 'ink', p ? 34 : 0, p ? lp => {
     K.label('dz.cost', lp.x, lp.y + 6, lp.w, p.error ? 'ERROR' : cost + ' CYCLES  ·  ' + (p.code || []).length + ' STEPS', p.error ? 'rec' : 'ink', 'small');
     K.meter(lp.x, lp.y + 14, lp.w, 4, Math.min(1, cost / MC.CAPACITY), { bg: 'g8', pad: 0 });
-    K.label('dz.load', lp.x, lp.y + 26, lp.w, 'DSP ' + Math.round(100 * load / (M.DSP_CAPACITY || 1536)) + '%', 'g5', 'small'); } : undefined);
+    K.label('dz.load', lp.x, lp.y + 26, lp.w, 'SONG ' + all, 'g5', 'small'); } : undefined);
 }
 
 // ======================================================================= a picture design (43.20): its look, its settings, its price

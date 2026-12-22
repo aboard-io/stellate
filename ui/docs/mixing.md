@@ -183,11 +183,11 @@ Table: Controls of the master
 | **MASTER EQ** | The points of the track equaliser | Flat | Changes the tone of the whole song. |
 | **CONSOLE** | ON, OFF | ON | Adds the colour of a mixing desk. |
 | **DRIVE** | 0 to 100% | 0% | Sets how hard the desk is driven. |
-| **TAPE** | 0 to 100% | 20% | Adds the rounding of tape. |
+| **TAPE** | 0 to 100% | 0% | Adds the rounding of tape. |
 | **MONO** | ON, OFF | ON | Plays everything below **XOVER** the same in both speakers. |
 | **XOVER** | 40 to 300 Hz | 120 Hz | Sets the frequency for **MONO**. |
 | **COMP** | ON, OFF | ON | Turns the master compressor on or off. |
-| **Bus glue** | 0 to 100% | 30% | Sets how much it compresses. |
+| **Bus glue** | 0 to 100% | 0% | Sets how much it compresses. |
 | **GAIN** | −24 to 24 dB | 0 dB | Sets the level into the limiter. |
 | **LIMIT** | ON, OFF | ON | Keeps the peaks below **CEIL**. |
 | **CEIL** | −12 to 0 dB | −1 dB | Sets the highest level that comes out. |

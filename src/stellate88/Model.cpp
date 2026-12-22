@@ -34,7 +34,7 @@ int Sub::variantAt(int pass) const {
 // (FEEDBACK LOOP's A reads D's previous sample, since D is computed after it)
 const char* dacName(int dac) { return dac == DAC_LADDER ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
 int dacFrom(const Json& j, int def) {
-    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_LADDER : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
+    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" ? DAC_LADDER : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
     if (j.isNumber()) return std::clamp(int(j.integer(def)), 0, 2);
     return def;
 }
@@ -122,10 +122,9 @@ int insertPackFx(int t) {
     default: return FX_OFF;
     }
 }
-// ---- the DSP-88's budget (docs/STELLATE88.md 22.8): cycles a sample of its capacity (dspCapacity: three processors of
-// the DSP56001's kind at 24.576 MHz, 512 instruction cycles each a sample at 48 kHz). Each program's price is three
+// ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
-// prints both), to the nearest 4: the work in proportion, the dearest of a type's revisions.
+// prints both), to the nearest 4: the work in proportion.
 const int FX_COST[FX_COUNT] = {
     0,   // OFF
     196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption
@@ -134,13 +133,13 @@ const int FX_COST[FX_COUNT] = {
     208, // GATED: and its gate
     56,  // ECHO: two lines, the tape's filter and saturation, the wow
     68,  // PING-PONG
-    192, // ENSEMBLE: rev B three modulated lines and their filters (rev C, four a side and a filter a side, is cheaper)
+    192, // ENSEMBLE: four modulated lines a side and a filter a side
     36,  // FLANGER
     164, // PHASER: up to ten allpasses a side, swept
     20,  // CRUSHER
     24,  // DRIVE
     128, // TAPE ECHO: the echo's lines and the tape's band, bump, bias and drift
-    348, // SHIMMER: the hall's network and a pitch shifter in its loop (rev C: one a side)
+    348, // SHIMMER: the hall's network and a pitch shifter a side in its loop
     312, // REVERSE: a diffuser, 48 taps a side on a swelling envelope
     // the effects pack (section 37)
     200, // SPRING
@@ -1918,7 +1917,6 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 256, 512 or 2048 slots
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     s.nGroups = 0;
     for (const auto& gj : j["groups"].items()) {
@@ -1960,8 +1958,6 @@ Song songFromJson(const Json& j0) {
     { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];
         s.machine.dac = dacFrom(dj, DAC_CLEAN); // (missing: CLEAN, the default since 2026-12-09)
-        const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C" | "D"
-        s.machine.dsp = rj.isString() ? (rj.str("") == "D" ? DSP_REV_D : rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 2);
         s.machine.led = j["machine"]["led"].integer(0) ? 1 : 0; // (section 68: the LED low-pass on the output; missing, off)
         s.limits = limitsFromJson(j["limits"]);
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
@@ -2061,6 +2057,14 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         std::snprintf(name, 32, "T%d %s", t + 1, TP_NAMES[k]);
         return { id, name, TP_MIN[k], TP_MAX[k], TP_DEF[k] };
     }
+    if (at.t >= 0 && at.eq) {
+        static const char* const IDS[EP_COUNT] = { "eqLow", "eqMid", "eqMidF", "eqHigh" };
+        static const char* const NAMES[EP_COUNT] = { "EQ LOW", "EQ MID", "EQ MID FREQ", "EQ HIGH" };
+        const int t = at.t, k = at.k;
+        std::snprintf(id, 32, "t%d_%s", t + 1, IDS[k]);
+        std::snprintf(name, 32, "T%d %s", t + 1, NAMES[k]);
+        return { id, name, 0, 127, k == EP_MIDF ? EqSettings {}.midF : 64.f };
+    }
     if (i == P_MASTER) {
         std::snprintf(id, 32, "master");
         std::snprintf(name, 32, "MASTER");
@@ -2084,14 +2088,6 @@ ParamInfo paramInfo(int i, char* id, char* name) {
     if (i == P_REMIX_MODE) { std::snprintf(id, 32, "remixMode"); std::snprintf(name, 32, "TRANSITION MODE"); return { id, name, 0, float(RM_COUNT - 1), 0 }; }
     if (i == P_REMIX_LEN) { std::snprintf(id, 32, "remixLen"); std::snprintf(name, 32, "TRANSITION LEN"); return { id, name, 0, float(numRemixLen - 1), 2 }; }
     if (i == P_REMIX_MIX) { std::snprintf(id, 32, "remixMix"); std::snprintf(name, 32, "TRANSITION MIX"); return { id, name, 0, 100, 100 }; }
-    if (at.t >= 0 && at.eq) {
-        static const char* const IDS[EP_COUNT] = { "eqLow", "eqMid", "eqMidF", "eqHigh" };
-        static const char* const NAMES[EP_COUNT] = { "EQ LOW", "EQ MID", "EQ MID FREQ", "EQ HIGH" };
-        const int t = at.t, k = at.k;
-        std::snprintf(id, 32, "t%d_%s", t + 1, IDS[k]);
-        std::snprintf(name, 32, "T%d %s", t + 1, NAMES[k]);
-        return { id, name, 0, 127, k == EP_MIDF ? EqSettings {}.midF : 64.f };
-    }
     if (i >= P_GROUP && i < P_MEQ) { // (section 35)
         static const char* const IDS[GP_COUNT] = { "level", "pan", "sendA", "sendB", "sendC" };
         static const char* const NAMES[GP_COUNT] = { "LEVEL", "PAN", "SEND A", "SEND B", "SEND C" };
@@ -2100,7 +2096,7 @@ ParamInfo paramInfo(int i, char* id, char* name) {
         std::snprintf(name, 32, "GROUP %d %s", g + 1, NAMES[k]);
         return { id, name, k == GP_PAN ? -100.f : 0.f, 100, k == GP_LEVEL ? 80.f : 0.f };
     }
-    if (i >= P_MEQ && i < P_MORE) {
+    if (i >= P_MEQ && i < numParams) {
         static const char* const IDS[EP_COUNT] = { "masterEqLow", "masterEqMid", "masterEqMidF", "masterEqHigh" };
         static const char* const NAMES[EP_COUNT] = { "MASTER EQ LOW", "MASTER EQ MID", "MASTER EQ MID FREQ", "MASTER EQ HIGH" };
         const int k = i - P_MEQ;
@@ -2136,6 +2132,10 @@ float paramFromSong(const Song& s, int i) {
         default: return t.sends[at.k - TP_SENDA];
         }
     }
+    if (at.t >= 0 && at.eq) {
+        const EqSettings& e = s.tracks[size_t(at.t)].eq;
+        switch (at.k) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
+    }
     if (i == P_MASTER) return s.master;
     if (i < P_STUTTER) return s.fx[size_t(i - P_RETURN)].ret;
     if (i == P_STUTTER) return s.stutterOn;
@@ -2143,16 +2143,12 @@ float paramFromSong(const Song& s, int i) {
     if (i == P_REMIX_MODE) return float(s.remix.mode);
     if (i == P_REMIX_LEN) return float(s.remix.length);
     if (i == P_REMIX_MIX) return s.remix.mix;
-    if (at.t >= 0 && at.eq) {
-        const EqSettings& e = s.tracks[size_t(at.t)].eq;
-        switch (at.k) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
-    }
     if (i >= P_GROUP && i < P_MEQ) {
         const GroupBus& g = s.groups[size_t((i - P_GROUP) / GP_COUNT)];
         const int k = (i - P_GROUP) % GP_COUNT;
         return k == GP_LEVEL ? g.level : k == GP_PAN ? g.pan : g.sends[k - GP_SENDA];
     }
-    if (i >= P_MEQ && i < P_MORE) {
+    if (i >= P_MEQ && i < numParams) {
         const EqSettings& e = s.mix.eq;
         switch (i - P_MEQ) { case EP_LOW: return e.low; case EP_MID: return e.mid; case EP_MIDF: return e.midF; default: return e.high; }
     }
@@ -2177,18 +2173,18 @@ void paramToSong(Song& s, int i, float v) {
         }
         return;
     }
-    if (i == P_MASTER) s.master = v;
+    if (at.t >= 0 && at.eq) {
+        EqSettings& e = s.tracks[size_t(at.t)].eq;
+        v = clampf(v, 0, 127);
+        switch (at.k) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
+    }
+    else if (i == P_MASTER) s.master = v;
     else if (i < P_STUTTER) s.fx[size_t(i - P_RETURN)].ret = v;
     else if (i == P_STUTTER) s.stutterOn = v;
     else if (i == P_STUTTER_LEN) { s.stutterLen = v; static const int LS[numStutterLen] = { 1, 2, 3, 4, 0 }; s.remix.slice = LS[std::clamp(int(std::lround(v)), 0, numStutterLen - 1)]; }
     else if (i == P_REMIX_MODE) s.remix.mode = std::clamp(int(std::lround(v)), 0, RM_COUNT - 1);
     else if (i == P_REMIX_LEN) s.remix.length = std::clamp(int(std::lround(v)), 0, numRemixLen - 1);
     else if (i == P_REMIX_MIX) s.remix.mix = clampf(v, 0, 100);
-    else if (at.t >= 0 && at.eq) {
-        EqSettings& e = s.tracks[size_t(at.t)].eq;
-        v = clampf(v, 0, 127);
-        switch (at.k) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
-    }
     else if (i >= P_GROUP && i < P_MEQ) {
         GroupBus& g = s.groups[size_t((i - P_GROUP) / GP_COUNT)];
         const int k = (i - P_GROUP) % GP_COUNT;
@@ -2196,7 +2192,7 @@ void paramToSong(Song& s, int i, float v) {
         else if (k == GP_PAN) g.pan = clampf(v, -100, 100);
         else g.sends[k - GP_SENDA] = clampf(v, 0, 100);
     }
-    else if (i >= P_MEQ && i < P_MORE) {
+    else if (i >= P_MEQ && i < numParams) {
         EqSettings& e = s.mix.eq;
         v = clampf(v, 0, 127);
         switch (i - P_MEQ) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
@@ -2223,6 +2219,10 @@ float paramFromJson(const Json& song, int i) {
         default: return float(t["sends"][size_t(k - TP_SENDA)].num(0));
         }
     }
+    if (at.t >= 0 && at.eq) {
+        static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
+        return float(song["tracks"][size_t(at.t)]["eq"][KEYS[at.k]].num(info.def));
+    }
     if (i == P_MASTER) return float(song["master"].num(85));
     if (i < P_STUTTER) return float(song["fx"][size_t(i - P_RETURN)]["ret"].num(0));
     if (i == P_STUTTER) return float(song["perform"]["stutter"].num(0));
@@ -2230,16 +2230,12 @@ float paramFromJson(const Json& song, int i) {
     if (i == P_REMIX_MODE) { const Json& m = song["remix"]["mode"]; return float(m.isNumber() ? m.integer(0) : remixModeIndex(m.str(""), 0)); }
     if (i == P_REMIX_LEN) { const Json& m = song["remix"]["length"]; return float(m.isNumber() ? m.integer(2) : remixIndex(REMIX_LENGTHS, numRemixLen, m.str(""), 2)); }
     if (i == P_REMIX_MIX) return float(song["remix"]["mix"].num(100));
-    if (at.t >= 0 && at.eq) {
-        static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-        return float(song["tracks"][size_t(at.t)]["eq"][KEYS[at.k]].num(info.def));
-    }
     if (i >= P_GROUP && i < P_MEQ) {
         const Json& g = song["groups"][size_t((i - P_GROUP) / GP_COUNT)];
         const int k = (i - P_GROUP) % GP_COUNT;
         return k == GP_LEVEL ? float(g["level"].num(80)) : k == GP_PAN ? float(g["pan"].num(0)) : float(g["sends"][size_t(k - GP_SENDA)].num(0));
     }
-    if (i >= P_MEQ && i < P_MORE) {
+    if (i >= P_MEQ && i < numParams) {
         static const char* const KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
         return float(song["mix"]["eq"][KEYS[i - P_MEQ]].num(info.def));
     }
@@ -2274,6 +2270,26 @@ void paramToJson(Json& song, int i, float v) {
         }
         return;
     }
+    // an eq in an object (a track's, the master's), made (flat, as the defaults) if it has none
+    auto eqIn = [](Json& owner) -> Json& {
+        Json* e = owner.find("eq");
+        if (e == nullptr || !e->isObject()) {
+            const EqSettings d;
+            Json o = Json::object();
+            o.set("on", 1); o.set("low", 64); o.set("lowF", double(d.lowF)); o.set("mid", 64); o.set("midF", double(d.midF));
+            o.set("midQ", double(d.midQ)); o.set("high", 64); o.set("highF", double(d.highF));
+            e = &owner.set("eq", o);
+        }
+        return *e;
+    };
+    static const char* const EQ_KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
+    if (at.t >= 0 && at.eq) { // the track's eq
+        Json* tracks = song.find("tracks");
+        const size_t t = size_t(at.t);
+        if (tracks == nullptr || !tracks->isArray() || t >= tracks->size()) return;
+        eqIn(tracks->at(t)).set(EQ_KEYS[at.k], num);
+        return;
+    }
     if (i == P_MASTER) { song.set("master", num); return; }
     if (i < P_STUTTER) {
         Json* fx = song.find("fx");
@@ -2295,26 +2311,6 @@ void paramToJson(Json& song, int i, float v) {
         else r->set("mix", num);
         return;
     }
-    // an eq in an object (a track's, the master's), made (flat, as the defaults) if it has none
-    auto eqIn = [](Json& owner) -> Json& {
-        Json* e = owner.find("eq");
-        if (e == nullptr || !e->isObject()) {
-            const EqSettings d;
-            Json o = Json::object();
-            o.set("on", 1); o.set("low", 64); o.set("lowF", double(d.lowF)); o.set("mid", 64); o.set("midF", double(d.midF));
-            o.set("midQ", double(d.midQ)); o.set("high", 64); o.set("highF", double(d.highF));
-            e = &owner.set("eq", o);
-        }
-        return *e;
-    };
-    static const char* const EQ_KEYS[EP_COUNT] = { "low", "mid", "midF", "high" };
-    if (at.t >= 0 && at.eq) { // the track's eq
-        Json* tracks = song.find("tracks");
-        const size_t t = size_t(at.t);
-        if (tracks == nullptr || !tracks->isArray() || t >= tracks->size()) return;
-        eqIn(tracks->at(t)).set(EQ_KEYS[at.k], num);
-        return;
-    }
     if (i >= P_GROUP && i < P_MEQ) { // a group the song has (none: nothing to set)
         Json* groups = song.find("groups");
         const size_t g = size_t((i - P_GROUP) / GP_COUNT);
@@ -2331,7 +2327,7 @@ void paramToJson(Json& song, int i, float v) {
         }
         return;
     }
-    if (i >= P_MEQ && i < P_MORE) { // the master EQ, in song.mix
+    if (i >= P_MEQ && i < numParams) { // the master EQ, in song.mix
         Json* mx = song.find("mix");
         if (mx == nullptr || !mx->isObject()) mx = &song.set("mix", Json::object());
         eqIn(*mx).set(EQ_KEYS[i - P_MEQ], num);

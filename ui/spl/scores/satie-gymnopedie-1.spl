@@ -10,6 +10,7 @@
 
 let data = {
   name: "GYMNOPEDIE 1", bpm: 72, key: 2, scale: "MAJOR", id: "score-satie-gymnopedie-1",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 3, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

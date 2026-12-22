@@ -10,6 +10,7 @@
 
 let data = {
   name: "FANTAISIE-IMPROMPTU", bpm: 160, key: 1, id: "score-chopin-fantaisie-impromptu",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   tempo: [
     {bar: 0, bpm: 160}, {bar: 40, bpm: 57.14}, {bar: 42, bpm: 85.71}, {bar: 82, bpm: 160},

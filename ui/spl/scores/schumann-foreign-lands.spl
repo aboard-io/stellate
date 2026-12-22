@@ -10,6 +10,7 @@
 
 let data = {
   name: "OF FOREIGN LANDS", bpm: 76, key: 7, scale: "MAJOR", id: "score-schumann-foreign-lands",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

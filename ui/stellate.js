@@ -3635,8 +3635,7 @@ B.describe = (song, bars, from) => {
 
 // ======================================================================= an empty song to build into
 // The DSP-88's chain (docs/STELLATE88.md 3.1) on a song the band made: the slots run A, B, C, as they are, and the echo
-// feeds what follows it when that is a reverb (a delay slot with no feed of its own gets B.ECHO_FEED), and the DSP-88
-// rev C (the lusher SHIMMER and ENSEMBLE). In place.
+// feeds what follows it when that is a reverb (a delay slot with no feed of its own gets B.ECHO_FEED). In place.
 B.ECHO_FEED = 30;
 B.chainFx = song => {
   if (!song || !Array.isArray(song.fx)) return song;
@@ -3648,7 +3647,6 @@ B.chainFx = song => {
     const next = order.slice(i + 1).map(q => fx[q]).find(x => x && x.type && x.type !== 'OFF');
     f.feed = next && isRev(next) ? B.ECHO_FEED : 0;
   });
-  song.machine = Object.assign({}, song.machine || {}, { dsp: (song.machine && song.machine.dsp) || 'D' });
   return song;
 };
 // The send slots moved: slot i becomes what slot from[i] was, and everything that names a slot follows it (the sends of
@@ -3689,7 +3687,7 @@ B.initTrack = (i, o) => Object.assign({ name: 'TRACK ' + (i + 1), color: ['RED',
 B.initSong = n => ({ v: 4, name: 'NEW SONG', bpm: 120, swing: 50, swingDiv: 16, key: 0, scale: 'MINOR', master: 85,
   tracks: Array.from({ length: n == null ? 4 : n }, (_, i) => B.initTrack(i)), scenes: [], sections: [], progs: [], fx: [
     { type: 'PING-PONG', p: [50, 40, 50, 70], ret: 70, sync: 1, div: 3, feed: 30 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0, feed: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0, feed: 0 }],
-  limits: {}, machine: { dsp: 'D' }, perform: { smooth: 'STEP' }, tables: [] });
+  limits: {}, perform: { smooth: 'STEP' }, tables: [] });
 B.defaultMembers = song => {
   const T = song.tracks || [], used = /** @type {number[]} */ ([]);
   /** @param {RegExp} re */

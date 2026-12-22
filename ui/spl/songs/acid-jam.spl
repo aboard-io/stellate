@@ -26,6 +26,8 @@ song.swing value=54
 song.key value=0
 song.scale value="MINOR"
 mix.gain value=3.39
+mix.glue value=30
+mix.tape value=20
 sequence(0, [["I", "MIN"]])
 preset.load for="fx" slot=2 name="Drum room"
 preset.load for="fx" slot=0 name="Dotted-eighth echo"

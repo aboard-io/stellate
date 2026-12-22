@@ -61,7 +61,7 @@ An operator can also play up to 8 unison voices, hard-sync to another operator, 
 
 A track has 32 voices, and a second bank of 32 for its layers ([section 30](#30-mangle-tabs-an-operator-with-its-own-notes)). Two more fade out stolen notes.
 
-Every note costs slots from one pool shared by the song. The size is the song's budget: 256 PERIOD, 512 EXPANDED, 2048 ULTRA (`Model.h`). An operator's price is `OP_COST` in `Model.cpp`, mirrored by `M.OP_COST`, times its unison. Sync or ring, a chip, a music driver, DRIVE, BITS, RATE, CRUSH and AGE each add one. The filter adds its own price, [section 50](#50-the-filter-library).
+Every note costs slots from one pool shared by the song. The size is `song.limits.operators`, or free (`SongLimits.h`). An operator's price is `OP_COST` in `Model.cpp`, mirrored by `M.OP_COST`, times its unison. Sync or ring, a chip, a music driver, DRIVE, BITS, RATE, CRUSH and AGE each add one. The filter adds its own price, [section 50](#50-the-filter-library).
 
 When a voice or a slot is needed, the engine takes the least audible: released before held, then quietest, then oldest. The taken voice fades over 4 ms. A note bigger than the whole pool plays alone.
 

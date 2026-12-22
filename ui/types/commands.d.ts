@@ -171,7 +171,7 @@ interface S88AppApi {
   drumFace(tr: Track | null | undefined, k:number): {icon:string|null;label:string;role:string;kit:string};
   padShort(tr: Track | null | undefined, k: number): string;
   // (ui/os/app/memory.js, typed with it)
-  MEM_KINDS: any; memCpu: any; memStoreOf: any; memWithout: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, ex: boolean, sc: any) => { lines: string[][], verdict: string[][] };
+  MEM_KINDS: any; memCpu: any; memStoreOf: any; memoryParts: any; memPoll: () => void; memSystem: (R: Partial<EngineBudget>, sc: any) => { lines: string[][], verdict: string[][] };
 }
 /** the screen (window.S88V): HI-RES, made from the app (Object.create(S88App)), so every app member is one of its own */
 interface S88ScreenApi extends S88AppApi {

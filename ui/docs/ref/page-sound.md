@@ -436,7 +436,7 @@ Commands: [`track.tuning`](cmd-track.md#track-tuning).
 
 Place: MORE, in the VOICE panel.
 
-The converter that colours the output of the track. PERIOD is 16 bits at 39 kHz, a little warm. CLEAN adds nothing. 8-BIT is 8 bits at 32 kHz, with steps on quiet notes and less treble. SONG, the normal choice, uses the converter set as CHIPS on MIX.
+The converter that colours the output of the track. LADDER is 16 bits at 39 kHz, a little warm. CLEAN adds nothing. 8-BIT is 8 bits at 32 kHz, with steps on quiet notes and less treble. SONG, the normal choice, uses the converter set as CHIPS on MIX.
 
 Commands: [`track.dac`](cmd-track.md#track-dac), [`machine.dac`](cmd-view.md#machine-dac).
 

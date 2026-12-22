@@ -182,7 +182,7 @@ interface S88Model {
   /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
-  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number; FIRST_TRACKS: number;
+  FILTERS: string[]; TMODES: string[]; MAX_TRACKS: number;
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
 
@@ -192,7 +192,7 @@ interface S88Model {
   kindUnison(op: Partial<Operator> | null | undefined): boolean; unisonOf(o: Partial<Operator> | null | undefined): number; // (spec 57.1, 57.2)
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
-  BUDGET: { pool: number; poolExpanded: number; rom: number; ram: number; ramExpanded: number };
+  BUDGET: { pool: number; effects: number; rom: number; ram: number };
   MAX_SOUNDS: number;
   opCost(o: { type: string; wave?: number; drive?: number; table?: string; morph?: any; inst?: any } | null | undefined): number;
   BUILT_KEYS: string[];
@@ -250,7 +250,7 @@ interface S88Model {
   fxOrderOf(song: { fxOrder?: number[] } | null | undefined): number[];
   fxReverbLast(fx: ({ type?: string } | null | undefined)[], order?: number[]): number[];
   fxNext(song: { fx?: ({ type?: string } | null)[]; fxOrder?: number[] }, k: number): number;
-  DSP_CAPACITY: number; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
+  dspText(d: { load: number; cap: number }): string; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
   /** (49.6) CONVOLVER: its factory impulses, their lengths, the mode of a sample's, its price for a length, an insert's length */
   CONV_IMPULSES: string[]; CONV_SECS: number[]; CONV_SAMPLE: number; convolverCost(secs: number): number; convolverSecs(x: any): number; SEND_INSERTS: string[];
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */

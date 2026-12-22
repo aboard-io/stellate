@@ -10,6 +10,7 @@
 
 let data = {
   name: "GIGUE IN E MINOR", bpm: 100, key: 4, id: "score-froberger-gigue", meter: {"num": 6, den: 4},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

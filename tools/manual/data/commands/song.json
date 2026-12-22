@@ -93,7 +93,7 @@
    "args": { "value": "0 is the memory, 1 the work of the processor, and 2 the whole system." },
    "ranges": { "value": "0 to 2" },
    "example": "go.memory\nmemory.view value=1",
-   "see": ["go.memory", "machine.expanded", "memory"]
+   "see": ["go.memory", "memory"]
   },
   "song.bpm": {
    "about": "Sets the tempo in beats per minute.",

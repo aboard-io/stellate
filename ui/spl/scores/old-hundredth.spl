@@ -11,6 +11,7 @@
 
 let data = {
   name: "OLD HUNDREDTH", bpm: 168, key: 7, scale: "MAJOR", id: "score-old-hundredth", meter: {"num": 4, den: 2},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

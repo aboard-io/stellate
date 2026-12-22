@@ -11,6 +11,7 @@
 
 let data = {
   name: "STILLE NACHT", bpm: 66, key: 10, scale: "MAJOR", id: "score-stille-nacht", meter: {"num": 6, den: 8},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

@@ -97,6 +97,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
+| `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [`limits`](ref/cmd-song.md#limits) |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -134,11 +135,9 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `expanded` | whole number, 0 to 2 | 0 | The memory card: 0 PERIOD, 1 EXPANDED, 2 ULTRA. See [Memory](memory.md) |
 | `gm` | 0 or 1 | 0 | The card of General MIDI sounds |
 | `archive` | 0 or 1 | 0 | The card of archive sounds |
-| `dac` | PERIOD, CLEAN, 8-BIT | `CLEAN` | The converter of the main output |
-| `dsp` | B, C | `B` | The revision of the effects |
+| `dac` | LADDER, CLEAN, 8-BIT | `CLEAN` | The converter of the main output |
 | `led` | 0 or 1 | 0 | The low-pass filter after the converter |
 
 ### Master strip
@@ -151,8 +150,8 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `monoBass` | 0 or 1 | 1 | Makes the bass mono |
 | `monoHz` | number, 40 to 300 | 120 | The frequency under which the bass is mono, in hertz |
 | `comp` | 0 or 1 | 1 | The compressor |
-| `glue` | number, 0 to 100 | 30 | How much the compressor does |
-| `tape` | number, 0 to 100 | 20 | How much tape saturation |
+| `glue` | number, 0 to 100 | 0 | How much the compressor does |
+| `tape` | number, 0 to 100 | 0 | How much tape saturation |
 | `limiter` | 0 or 1 | 1 | The limiter |
 | `ceiling` | number, -12 to 0 | -1 | The highest level that the limiter lets through, in decibels |
 | `bits` | whole number, 4 to 16 | 16 | The word length of the output |
@@ -274,7 +273,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `follow` | OFF, DEGREE, SEMITONE, CHORD TONES | `DEGREE` | How the notes follow the chords. A drum track does not follow |
 | `inserts` | list, 0 to 3 objects | empty | The effects of the track, in series: see [Insert](#insert) |
 | `decay` | number, 0 to 100 | 50 | One control over the decays of the sound. 50 leaves them as they are |
-| `dac` | SONG, PERIOD, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
+| `dac` | SONG, LADDER, CLEAN, 8-BIT | `SONG` | The converter of the track. SONG uses the song's |
 | `tuning` | object, or `null` | none | The track's own tuning: see [Tuning](#tuning) |
 | `para` | OFF, PARA, DIVIDE | `OFF` | Many oscillators into one filter, on a POLY track |
 | `paraTrig` | ANY, FIRST | `ANY` | The notes that start the shared envelopes: any note or the first |
@@ -456,10 +455,10 @@ A route sends a source to a destination by an amount.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `src` | whole number, 0 to 28: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
+| `src` | whole number, 0 to 29: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
 | `dst` | a name: see [Destinations](ref/ref-destinations.md) | `OFF` | What the route moves |
 | `amt` | number, -100 to 100 | 0 | How far, and in which direction |
-| `via` | whole number, 0 to 28 | 0 | A second source that scales the amount. 0 is none |
+| `via` | whole number, 0 to 29 | 0 | A second source that scales the amount. 0 is none |
 
 ### Path
 

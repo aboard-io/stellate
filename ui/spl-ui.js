@@ -2989,7 +2989,7 @@ function applyAutomationAtBar(s, bar) {
         dispatchQuiet([O.set(['master'], mv)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
         syncMirroredSliders('master-vol-isl', mv);
       } else {
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
         const cur = Object.assign({}, defMix, s.mix || {});
         cur[pid] = scaled;
         dispatchQuiet([O.set(['mix'], cur)], { label: 'AUTO MASTER', merge: 'auto:' + lane.id });
@@ -4577,7 +4577,7 @@ function ensureDrumsBusForTrack(ti) {
 }
 
 function buildSongSnapshot(s) {
-  const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+  const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
   const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
   const rawMix = Object.assign({}, defMix, s.mix || {});
   const masterEq = Object.assign({}, defEq, (s.mix && s.mix.eq) || {});
@@ -4589,7 +4589,7 @@ function buildSongSnapshot(s) {
     swing: s.swing != null ? s.swing : 50,
     tuning: s.tuning ? { name: s.tuning.name || 'SCALA', scale: Array.isArray(s.tuning.scale) ? s.tuning.scale.slice() : [], root: s.tuning.root != null ? s.tuning.root : 60, keyed: s.tuning.keyed || 0 } : null,
     master: s.master != null ? s.master : 85,
-    machine: { expanded: clamp(Math.round((s.machine && s.machine.expanded) || 0), 0, 2) },
+    limits: Object.assign({}, s.limits || {}),
     mix: {
       consoleOn: rawMix.consoleOn !== 0 && rawMix.consoleOn !== false,
       consoleDrive: rawMix.consoleDrive != null ? rawMix.consoleDrive : 0,
@@ -4597,8 +4597,8 @@ function buildSongSnapshot(s) {
       monoBass: !!rawMix.monoBass,
       monoHz: rawMix.monoHz != null ? rawMix.monoHz : 120,
       comp: !!rawMix.comp,
-      glue: rawMix.glue != null ? rawMix.glue : 30,
-      tape: rawMix.tape != null ? rawMix.tape : 20,
+      glue: rawMix.glue != null ? rawMix.glue : 0,
+      tape: rawMix.tape != null ? rawMix.tape : 0,
       limiter: !!rawMix.limiter,
       ceiling: rawMix.ceiling != null ? rawMix.ceiling : -1,
       bits: rawMix.bits != null ? rawMix.bits : 16,
@@ -12300,7 +12300,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_toggle_bus': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur[act.field] = cur[act.field] ? 0 : 1;
       Doc.dispatch([O.set(['mix'], cur)], { label: 'MASTER BUS' });
@@ -12310,7 +12310,7 @@ async function dispatchAction(act, ev, el) {
       const v = Number(el.value);
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('se-val')) el.nextElementSibling.textContent = String(v) + (act.unit || '');
       syncMirroredSliders('m-mx-' + act.field, v);
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur[act.field] = v;
       const ops = [O.set(['mix'], cur)];
@@ -12319,7 +12319,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_reset_master': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { consoleDrive: 0, consoleOn: 1, gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       Doc.dispatch([O.set(['mix'], defMix), O.set(['master'], 85)], { label: 'RESET MASTER MIX' });
       return;
     }
@@ -12413,7 +12413,7 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'mix_master_eq_toggle': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur.eq = Object.assign({ cut: 0 }, defEq, cur.eq || {});
@@ -12423,7 +12423,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'mix_master_eq_flat':
     case 'mix_reset_master_eq': {
-      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+      const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
       const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
       const cur = Object.assign({}, defMix, s.mix || {});
       cur.eq = Object.assign({ on: 1, cut: 0 }, defEq);
@@ -12443,7 +12443,7 @@ async function dispatchAction(act, ev, el) {
           return;
         }
         const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
-        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 30, tape: 20, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
+        const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
         const eqByTrack = new Map();
         const mixPatch = {};
         let mixTouched = false;
@@ -13245,20 +13245,9 @@ async function dispatchAction(act, ev, el) {
       updateCpuMonitorDom(performance.now(), true);
       return;
     }
-    case 'toggle_machine_expanded': {
-      const sNow = song();
-      if (!sNow) return;
-      if (sNow.limits) { // (a song with LIMITS: its starting points in turn)
-        const L = window.S88Limits, to = L.PRESETS[(L.PRESETS.findIndex(p => p.name === L.presetOf(sNow)) + 1) % L.PRESETS.length];
-        Doc.dispatch(L.preset(sNow, to.name), { label: to.name });
-        cpuMon.budgetAt = 0; pollCpuAndBudget(performance.now(), true); scheduleRender();
-        return;
-      }
-      const curTier = clamp(Math.round((sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-      const nextTier = act.tier != null ? clamp(Number(act.tier) || 0, 0, 2) : (curTier + 1) % 3;
-      const tierNames = ['256 VOICES', '512 VOICES', '2048 VOICES'];
-      const nextM = Object.assign({}, sNow.machine || {}, { expanded: nextTier });
-      Doc.dispatch([O.set(['machine'], nextM)], { label: tierNames[nextTier] });
+    case 'operator_limit': {
+      const ops = window.S88Limits.set(song(), 'operators', Number(act.value) || 0);
+      if (ops.length) Doc.dispatch(ops, { label: 'VOICE LIMIT' });
       cpuMon.budgetAt = 0;
       pollCpuAndBudget(performance.now(), true);
       scheduleRender();
@@ -14182,9 +14171,7 @@ function pollCpuAndBudget(nowMs, force) {
         cpuMon.lateAll += lateN;
         if (lateN > 0) cpuMon.lateAt = performance.now();
         if (pVal > cpuMon.peakHold) cpuMon.peakHold = pVal;
-        const sNow = song();
-        const exTier = clamp(Math.round((sNow && sNow.machine && sNow.machine.expanded) || 0), 0, 2);
-        const poolMax = Number((M.status && M.status.slotsMax) || r.pool || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+        const poolMax = Number(r.pool) || M.BUDGET.pool;
         const slotsNow = Number((M.status && M.status.slots != null) ? M.status.slots : (r.slots || 0)) || 0;
         const chipPct = clamp((100 * slotsNow) / Math.max(1, poolMax), 0, 100);
         cpuMon.hist.push({ load: lVal, peak: pVal, chip: chipPct });
@@ -14205,10 +14192,8 @@ function pollCpuAndBudget(nowMs, force) {
 function computeChipStats(s) {
   const st = M.status || {};
   const r = cpuMon.lastCpu && cpuMon.lastCpu.ready ? cpuMon.lastCpu : null;
-  const exTier = clamp(Math.round((s && s.machine && s.machine.expanded) || 0), 0, 2);
-  const ex = exTier > 0;
-  const tierLabel = s && s.limits ? (window.S88Limits.presetOf(s) || 'LIMITS') : exTier >= 2 ? '2048' : (exTier === 1 ? '512' : '256');
-  const pool = Number(st.slotsMax || (cpuMon.lastBudget && cpuMon.lastBudget.pool) || (r && r.pool) || (exTier >= 2 ? 2048 : (exTier === 1 ? 512 : 256))) || 256;
+  const limit = ((s && s.limits) || {}).operators || 0, pool = limit || M.BUDGET.pool; // (no limit: free)
+  const slotsOf = limit ? ` of ${limit}` : '';
   const slots = Number(st.slots != null ? st.slots : (r ? r.slots : 0)) || 0;
   const slotsPeak = Number(r ? r.slotsPeak : slots) || slots;
   const isdPct = clamp((100 * slots) / Math.max(1, pool), 0, 100);
@@ -14335,7 +14320,7 @@ function computeChipStats(s) {
   }
 
   return {
-    pool, ex, tierLabel, slots, slotsPeak, isdPct, stolenTotal, activeVoices,
+    pool, slotsOf, slots, slotsPeak, isdPct, stolenTotal, activeVoices,
     coreCfg, coreFire, n9Instances, n9ActiveTracks, n9Pct,
     dspInserts, dspSends, dspPct,
     mxaUnmuted, mxaEqOn, mxaPct, limDb, lufsM,
@@ -14376,7 +14361,7 @@ function updateCpuMonitorDom(nowMs, force) {
     hl.title = cpuMon.lateAll > 0 ? `${cpuMon.lateAll} late audio block(s) since page load` : 'Zero late audio blocks';
   }
   const cv = document.querySelector('[data-cpu="chip-val"]');
-  if (cv) cv.textContent = `${ch.slots}/${ch.pool}`;
+  if (cv) cv.textContent = `${ch.slots}${ch.slotsOf.replace(' of ', '/')}`;
   const cb = document.querySelector('[data-cpu="chip-bar"]');
   if (cb) cb.style.width = clamp(ch.isdPct, 0, 100).toFixed(1) + '%';
 
@@ -14492,7 +14477,7 @@ function updateCpuMonitorDom(nowMs, force) {
 
   // ---- Right Column: What the engine is running, part by part
   const isdSlotsEl = document.querySelector('[data-cpu-m="isd-slots"]');
-  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots} of ${ch.pool}`;
+  if (isdSlotsEl) isdSlotsEl.textContent = `${ch.slots}${ch.slotsOf}`;
   const isdPkEl = document.querySelector('[data-cpu-m="isd-peak"]');
   if (isdPkEl) isdPkEl.textContent = String(ch.slotsPeak);
   const isdStEl = document.querySelector('[data-cpu-m="isd-stolen"]');
@@ -14534,23 +14519,23 @@ function updateCpuMonitorDom(nowMs, force) {
     ce.classList.toggle('firing', !!ch.coreFire[ci]);
   }
   updateChipCard('isd', ch.isdPct,
-    `${ch.slots} of ${ch.pool} slots (${ch.tierLabel}) · ${ch.activeVoices} active voices`,
+    `${ch.slots}${ch.slotsOf} slots · ${ch.activeVoices} active voices`,
     ch.isdPct >= 85 ? 'heat-hot' : (ch.isdPct >= 60 ? 'heat-warn' : 'chip'));
   const nSub = (s && Array.isArray(s.groups)) ? s.groups.length : 0;
   const dspCards = 1 + nSub;
   updateChipCard('dsp', ch.dspPct,
-    `${dspCards} effect unit(s) (${dspCards * 1536} cyc) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
+    `${dspCards} effect unit(s) · ${ch.dspInserts} ins · ${ch.dspSends}/3 sends`, 'chip');
   updateChipCard('mxa', ch.mxaPct,
     `${ch.mxaUnmuted} strips · ${ch.mxaEqOn} EQ · LIM ${ch.limDb.toFixed(1)} dB${ch.lufsM > -90 ? ` · ${ch.lufsM.toFixed(1)} LUFS` : ''}`, 'chip');
   updateChipCard('vse', ch.vse.pct, ch.vse.text, ch.vse.active ? 'n9' : 'chip');
 
-  // ROM / RAM / DISK banks
+  // ROM / RAM
   const bud = cpuMon.lastBudget || {};
   const setMem = (id, used, cap) => {
     const ve = document.querySelector(`[data-cpu-mem-val="${id}"]`);
     const be = document.querySelector(`[data-cpu-mem-bar="${id}"]`);
     if (!cap) {
-      if (ve) ve.textContent = id === 'disk' ? 'NO CARD' : '—';
+      if (ve) ve.textContent = '—';
       if (be) be.style.width = '0%';
       return;
     }
@@ -14560,8 +14545,7 @@ function updateCpuMonitorDom(nowMs, force) {
     if (be) { be.style.width = p.toFixed(1) + '%'; be.className = 'cpu-bar-fill ' + barCls; }
   };
   setMem('rom', bud.romUsed || 0, bud.rom || (16 << 20));
-  setMem('ram', bud.ramUsed || 0, bud.ram || (ch.ex ? (8 << 20) : (2 << 20)));
-  setMem('disk', bud.diskUsed || 0, bud.disk || 0);
+  setMem('ram', bud.ramUsed || 0, bud.ram || M.BUDGET.ram);
 
   // Per-track ISD-88 slots
   const chipTrEl = document.getElementById('cpu-chip-tracks');
@@ -14708,8 +14692,8 @@ function _resolveGlobalDstSpec(s, bankId, dst) {
   if (bankId === MIX_LFO_BANK) {
     const mx = s.mix || {};
     const eq = mx.eq || {};
-    if (dst === 'MIX GLUE') return { path: ['mix', 'glue'], base: Number(mx.glue != null ? mx.glue : 30), lo: 0, hi: 100, round: true };
-    if (dst === 'MIX TAPE') return { path: ['mix', 'tape'], base: Number(mx.tape != null ? mx.tape : 20), lo: 0, hi: 100, round: true };
+    if (dst === 'MIX GLUE') return { path: ['mix', 'glue'], base: Number(mx.glue != null ? mx.glue : 0), lo: 0, hi: 100, round: true };
+    if (dst === 'MIX TAPE') return { path: ['mix', 'tape'], base: Number(mx.tape != null ? mx.tape : 0), lo: 0, hi: 100, round: true };
     if (dst === 'CONSOLE DRIVE') return { path: ['mix', 'consoleDrive'], base: Number(mx.consoleDrive != null ? mx.consoleDrive : 0), lo: 0, hi: 100, round: true };
     if (dst === 'MIX GAIN') return { path: ['mix', 'gain'], base: Number(mx.gain != null ? mx.gain : 0), lo: -12, hi: 12, round: false };
     if (dst === 'MIX CEIL') return { path: ['mix', 'ceiling'], base: Number(mx.ceiling != null ? mx.ceiling : -1), lo: -6, hi: 0, round: false };

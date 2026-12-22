@@ -95,14 +95,13 @@ function prodCheck(song, name, seed) {
   const g = band.genre(name), say = x => prodBad.push(name + ' seed ' + seed + ': ' + x);
   if (!song.fx || song.fx.length !== 3 || !/HALL|PLATE|ROOM|GATED|SHIMMER|REVERSE|SPRING/.test(song.fx[2].type || '')) say('no reverb on send C');
   if (!song.mix || song.mix.glue == null || song.mix.tape == null) say('no master (song.mix)');
-  { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it, rev C
+  { // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C (no order of its own), the reverb in C, an echo with a reverb after it feeds it
     const REV = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'], o = [0, 1, 2];
     if (song.fxOrder != null || song.fxPin) say('a chain order of its own (fxOrder): ' + JSON.stringify(song.fxOrder));
     else {
       o.forEach((k, i) => { const f = song.fx[k], next = o.slice(i + 1).map(q => song.fx[q]).find(x => x.type !== 'OFF');
         if (/ECHO|PING-PONG/.test(f.type) && next && REV.includes(next.type) && !(f.feed > 0)) say('the ' + f.type + ' does not feed the ' + next.type); });
     }
-    if (!song.machine || song.machine.dsp !== 'D') say('not rev D');
   }
   const members = song.band.members || [];
   // a genre with a mix profile (16.1): its reverb, the drums' own space on send B and the drums sending to it, its master

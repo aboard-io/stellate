@@ -293,10 +293,6 @@ D.SYNCS = pref('SYNCS', ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8
 D.SMOOTH = ['JUMP', 'STEP', '1/4', '1/2', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
 D.SMOOTH_SHORT = ['JUMP', 'STEP', '1/4', '1/2', '1 B', '2 B', '4 B', '8 B'];
 D.SMOOTH_TIP = ['Changes land at once', 'Changes land on the next 16th', 'Glide over a beat', 'Glide over half a bar', 'Glide over one bar', 'Glide over two bars', 'Glide over four bars', 'Glide over eight bars'];
-// the 94 host parameters (spec 5): per track 11, then the master group
-D.TRACK_PARAMS = ['LEVEL', 'PAN', 'CUTOFF', 'RES', 'DRIVE', 'ENV', 'DECAY', 'AGE', 'SENDA', 'SENDB', 'SENDC'];
-D.param = (t, k) => t * 11 + D.TRACK_PARAMS.indexOf(k);
-D.MASTER_PARAMS = { MASTER: 88, RETURNA: 89, RETURNB: 90, RETURNC: 91, STUTTER: 92, STUTTERLEN: 93 };
 D.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 D.CONDS = pref('CONDS', ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL']);
 D.DIVS = pref('DIVS', ['1/8', '1/16', '1/32', '1/8 T', '1/16 T']);

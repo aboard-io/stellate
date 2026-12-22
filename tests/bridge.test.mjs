@@ -42,7 +42,7 @@ M.play();
 pump(400);
 console.log('     ', M.transport.playing, M.meters[M.MAX_TRACKS], M.masterMeter, JSON.stringify(M.status.meters));
 check(M.transport.playing && M.meters[M.MAX_TRACKS] > 0.01 && Math.abs(M.masterMeter - M.meters[M.MAX_TRACKS]) < 1e-6, 'status: playing, the master meter after the tracks');
-check(typeof M.status.slots === 'number' && M.status.slotsMax === (M.song.machine && M.song.machine.expanded ? M.BUDGET.poolExpanded : M.BUDGET.pool) && M.status.slots <= M.status.slotsMax && Array.isArray(M.status.stolen), 'status: the slots in use, the pool, the notes taken (section 22)');
+check(typeof M.status.slots === 'number' && M.status.slotsMax === ((M.song.limits && M.song.limits.operators) || M.BUDGET.pool) && M.status.slots <= M.status.slotsMax && Array.isArray(M.status.stolen), 'status: the slots in use, the pool, the notes taken (section 22)');
 // an edit to the song, committed, reaches the engine (tracks and scenes are the screen kernel's edits now: tests/ui/kernel.js)
 const n0 = M.song.tracks.length;
 M.song.name = 'EDITED'; M.song.bpm = 97;

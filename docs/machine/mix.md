@@ -66,7 +66,7 @@ FEED A, B and C are modulation destinations, and so is each slot's setting, as F
 
 **WIDTH.** `track.width` runs from 0 to 200, 100 by default. Under 100 it shrinks the difference between left and right, to mono at 0. Over 100 it raises that difference above 150 Hz, up to twice. The mono sum stays the same at every setting. The command is `track.width` and the destination is TRACK WIDTH.
 
-**Revisions.** `song.machine.dsp` is B or C. A song without the field is B. In C, SHIMMER has a pitch shifter for each side and a softer, darker tail. ENSEMBLE has four lines a side with two rates, 0.25 to 3 Hz and 5 to 8.5 Hz, where B has three lines at 0.2 to 5.2 Hz. The command is `machine.dsp`.
+SHIMMER has a pitch shifter for each side and a soft, dark tail. ENSEMBLE has four lines a side with two rates, 0.25 to 3 Hz and 5 to 8.5 Hz.
 
 Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/ui/tests.js`.
 
@@ -204,7 +204,7 @@ Each track is one chip, and the converter is the last thing the chip does before
 | value | what it is |
 |---|---|
 | CLEAN | no converter; the default |
-| PERIOD | the sound engine's 16-bit converter |
+| LADDER | the sound engine's 16-bit converter |
 | 8-BIT | the older ISD-86's 8-bit converter |
 
 ```spl
@@ -212,7 +212,7 @@ use "songs"
 song.init
 setup(2, 0, "KEYS", 66, [0, 0, 12])
 track.select t=2
-machine.dac value="PERIOD"
+machine.dac value="LADDER"
 track.dac value="8-BIT"
 ```
 
@@ -220,7 +220,7 @@ A voice's BITS (8 to 16), RATE (FULL, 32K, 22K, 11K) and LAW (LINEAR or COMPAND)
 
 ### 20.1 The circuit
 
-| stage | PERIOD | 8-BIT |
+| stage | LADDER | 8-BIT |
 |---|---|---|
 | clock | 39.0625 kHz | 32 kHz |
 | word | 16 bits | 8 bits |
@@ -236,7 +236,7 @@ Code: `src/stellate88/Converter.h`, `Converter.cpp`. Test: `tests/s88dac.cpp`.
 
 ### 20.2 SMART MIX and the converter
 
-SMART MIX takes no account of the converter. The level of a sound is the same to it in CLEAN, PERIOD and 8-BIT.
+SMART MIX takes no account of the converter. The level of a sound is the same to it in CLEAN, LADDER and 8-BIT.
 
 ### 20.3 ROOM
 
@@ -355,9 +355,9 @@ The groups and tracks meet the returns in the master, which runs in this order:
 | GAIN trim | `gain` | -24 to +24 dB | 0 |
 | the master EQ | `eq` | as 14.1 | flat |
 | mono bass, below a corner | `monoBass`, `monoHz` | on or off, 40 to 300 Hz | on, 120 Hz |
-| glue, a three-band compressor | `glue` | 0 to 100, 4 dB at most | 30 |
+| glue, a three-band compressor | `glue` | 0 to 100, 4 dB at most | 0 |
 | the limiter | `limiter`, `ceiling` | on or off, -12 to 0 dBTP | on, -1 |
-| tape saturation | `tape` | 0 to 100 | 20 |
+| tape saturation | `tape` | 0 to 100 | 0 |
 | the output word | `bits`, `dither` | 4 to 16 bits, on or off | 16, on |
 | the LED filter ([section 68](#68-chip-12-led-12-and-the-led-filter)) | `song.machine.led` | on or off | off |
 
