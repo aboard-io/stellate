@@ -1,0 +1,34 @@
+# WIDGETS: controls a document's cell puts under itself, to change what is playing (docs, in the Library). use "widgets"
+#   let cut = knob("cut", "Cutoff", 20, 120, 70)
+#   patch.value key="cut" value=cut.value
+# A control is a map: read its value anywhere. Moving it runs the cell again, and the cells that use it. slider(),
+# choice(), steps() and field() are the panels' own (controls); here are the rest. The first word is the control's key.
+use "controls"
+
+# a knob: a whole number from LOW to HIGH, starting at INITIAL
+def knob(key, label, low, high, initial)
+  return {kind: "knob", key: key, label: label, low: low, high: high, value: clamp(setting(key, initial), low, high)}
+end
+
+# on or off: true or false
+def toggle(key, label, initial)
+  return {kind: "toggle", key: key, label: label, value: setting(key, initial) == true}
+end
+
+# two numbers from one finger: .x across and .y up, each 0 to 100
+def xypad(key, xlabel, ylabel, x, y)
+  let at = setting(key, [x, y])
+  return {kind: "xy", key: key, label: xlabel + " and " + ylabel, xlabel: xlabel, ylabel: ylabel, value: at, x: at[0], y: at[1]}
+end
+
+# rows of steps to switch on and off: ROWS their names, INITIAL a line of x and . for each. .value is a list of lines
+def stepgrid(key, label, rows, initial)
+  return {kind: "grid", key: key, label: label, rows: rows, value: setting(key, initial)}
+end
+
+# a place in one of the machine's wave cubes (SAW, FM, VOWELS ...): .x, .y and .z, each 0 to 127, for an oscillator's
+# table position. Drag in the cube for X and Y, the rail for Z
+def wavecube(key, table, x, y, z)
+  let at = setting(key, [x, y, z])
+  return {kind: "cube", key: key, label: table, table: table, value: at, x: at[0], y: at[1], z: at[2]}
+end

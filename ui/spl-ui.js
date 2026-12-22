@@ -22083,7 +22083,8 @@ function readView() {
       v.at = ['source', ui.wb_cat, ui.wb_sel_id].filter(Boolean);
       const part = ui.wb_view_mode === 'method' && ui.wb_sel_id ? wbPartName(ui.wb_method) : '';
       if (part) v.at.push(part);
-    } else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
+    } else if (mods && mods.workspace && mods.workspace.type === 'workspace_doc') v.at = ['docs', mods.workspace.id, mods.docAt].filter(Boolean);
+    else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
     else if (mods) v.at = ['modules', mods.cat, mods.selUid].filter(Boolean);
   } else {
     const z = String(ui.zoom_row || '').split(':');
@@ -22141,7 +22142,19 @@ async function applyView(v) {
   if (ui.pro && over !== 'motif' && !ui.pro.suspended) closePro(false);
   ui.cell_pop = null; ui.trans_pop = null; ui.sound_editor = null; ui.home_spl = null;
 
-  if (page === 'modules' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
+  if (page === 'docs' && window.S88DocPage) { // (a part of the document that is open: there, and the music goes on)
+    const D = window.S88DocPage, S = window.S88SysModules, w = S.runtime.workspace;
+    S.runtime.docAt = b || '';
+    if (ui.raw_drawer === 'browser' && ui.wb_tab === 'modules' && w && w.type === 'workspace_doc' && w.id === a && D.now) { D.go(b); return; }
+    await D.ready;
+    S.stopAll();
+    ui.raw_drawer = 'browser';
+    ui.wb_tab = 'modules';
+    await ensureUnifiedLibIndex();
+    const ws = a && S.findWorkspace(moduleSources(), 'doc', a);
+    if (ws) S.openWorkspace(ws);
+    else { S.setCategory('docs'); if (a) showS88Toast('There is no document called ' + a); }
+  } else if (page === 'modules' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
     const S = window.S88SysModules;
     if (S) S.stopAll();
     ui.raw_drawer = 'browser';
@@ -23991,6 +24004,7 @@ function makeStudioHost() {
         Doc.dispatch([O.set(['tracks', idx, 'sends'], sends)], { label: 'STUDIO SPACE' });
       }
     },
+    stopPlayback,
     keepSong: (next, name) => {
       stopPlayback();
       Doc.load(next, { undoable: true, label: 'OPEN ' + String(name).toUpperCase() });

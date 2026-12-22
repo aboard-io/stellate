@@ -46,8 +46,10 @@ const ready = () => machine || (machine = new Promise((resolve, reject) => {
 }));
 
 /** @type {Promise<any>} */ let last = Promise.resolve();
+/** one at a time: the machine has one song @param {() => Promise<any>} job */
+const queue = job => { const next = last.then(job, job); last = next.catch(() => {}); return next; };
 /** run a script from an empty song: { ok, song, out } or { ok: false, error, line } (one at a time) @param {string} src */
-const run = src => { const next = last.then(() => play(String(src || '')), () => play(String(src || ''))); last = next.catch(() => {}); return next; };
+const run = src => queue(() => play(String(src || '')));
 async function play(/** @type {string} */ src) {
   const P = root.S88Spl, X = root.S88SongSpl;
   const read = P.parse(src); if (read && read.ok === false) return { ok: false, error: read.error || 'It does not read as SPL', line: read.line || 0 };
@@ -60,9 +62,47 @@ async function play(/** @type {string} */ src) {
     return r.ok ? { ok: true, song, out: r.out || [] } : { ok: false, error: why || r.error, line: r.line || 0 };
   }
   let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0 }; }
+  drawing = null;
   await w.S88C.exec('song.init', {}, { confirmed: true });
   let r; w.S88Doc.begin(); try { r = await w.S88Spl.run(src, w.S88App.splHost); } finally { w.S88Doc.end(); }
   return r.ok ? { ok: true, song: JSON.parse(JSON.stringify(w.S88.song)), out: r.out || [] } : { ok: false, error: r.error, line: r.line || 0 };
 }
-root.S88Songs = { HERE, places, idOf, pathOf, edited, keep, original, source, run };
+
+// ---- a document's cells (ui/doc-page.js): one script at a time in the same hidden machine, from a song and the names the
+// cells before it made. What comes back is a copy: { ok, song, at, vars: Map, defs, out, cmds, error, line }
+/** @param {string} src @param {{ song?: any, at?: any, vars?: Map<string, any>, defs?: any, uses?: string[], values?: any }} [from] */
+const cell = (src, from = {}) => queue(async () => {
+  let w; try { w = await ready(); } catch (e) { return { ok: false, error: /** @type {Error} */ (e).message, line: 0, out: [] }; }
+  const U = w.S88State.U, base = w.S88App.splHost, copy = (/** @type {any} */ v) => v === undefined ? null : JSON.parse(JSON.stringify(v)), cmds = /** @type {string[]} */ ([]);
+  drawing = null;
+  await w.S88C.exec('song.init', {}, { confirmed: true });
+  if (from.song) { w.S88Doc.load(copy(from.song)); if (from.at) { U.track = from.at.track; if (w.S88.song.sections[from.at.section]) await w.S88C.exec('section.select', { k: from.at.section }); U.track = from.at.track; } }
+  const sess = { vars: new Map([...(from.vars || new Map())].map(([k, v]) => [k, copy(v)])), defs: Object.create(null), loaded: new Set(), rng: 88 };
+  const host = { ...base, steps: 50000000, here: () => Object.defineProperty(base.here(), 'values', { value: from.values || {}, enumerable: true }),
+    exec: (/** @type {string} */ id, /** @type {any} */ a) => { cmds.push(id); return base.exec(id, a); } };
+  let r; w.S88Doc.begin();
+  try {
+    for (const u of from.uses || []) { r = await w.S88Spl.run('use ' + JSON.stringify(u), host, sess); if (!r.ok) return { ok: false, error: r.error, line: 0, out: [] }; }
+    Object.assign(sess.defs, from.defs || {}); // (a cell's own functions over a library's of the same name)
+    r = await w.S88Spl.run(src, host, sess);
+  } finally { w.S88Doc.end(); }
+  if (!r.ok) return { ok: false, error: r.error, line: r.line || 0, out: r.out || [] };
+  return { ok: true, song: copy(w.S88.song), at: { track: U.track, section: U.arrange.at | 0 }, vars: new Map([...sess.vars].map(([k, v]) => [k, copy(v)])), defs: sess.defs, out: [...(r.out || [])], cmds };
+});
+/** the song whose picture the machine's video chip is drawing @type {any} */
+let drawing = null;
+/** the picture a song shows at a step: { w, h, px }, from the VSE-88 in the hidden machine; status: the engine's, so that
+ *  what moves with the sound moves (null: at rest). null where it is busy or has none @param {any} song @param {number} step @param {any} [status] */
+const picture = (song, step, status) => queue(async () => {
+  const w = await ready(), vid = w.S88App.vid, M = w.S88;
+  if (!vid.ready()) await vid.load(); if (!vid.ready()) return null;
+  if (drawing !== song) { w.S88Doc.load(JSON.parse(JSON.stringify(song))); vid.restart(); drawing = song; }
+  const was = [M.status, M.vidMod], t = { ...((status || M.status || {}).transport || {}), playing: true, mode: 'SONG', posSteps: step };
+  try { M.status = { ...(status || M.status || {}), transport: t }; M.vidMod = Array.isArray(M.status.vidMod) ? M.status.vidMod : null; vid.exportStep = step; vid.step(1); }
+  finally { delete vid.exportStep; [M.status, M.vidMod] = was; }
+  const px = vid.rgba(), wide = vid.of(M.song).wide ? 1 : 0;
+  return px ? { px, w: px.length === 320 * 200 * 4 ? 320 : px.length / 4 / 200, h: 200, wide } : null;
+});
+
+root.S88Songs = { cell, picture, machine: ready, HERE, places, idOf, pathOf, edited, keep, original, source, run };
 })(window);
