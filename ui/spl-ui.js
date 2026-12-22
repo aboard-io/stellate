@@ -19576,7 +19576,6 @@ window.addEventListener('keydown', e => {
 // ======================================================================= BOOT
 async function boot() {
   applyLookClass(ui.look);
-  probeLocalSamples();
   try {
     await Promise.all([M.ready, SPL.ensureReady()]);
     if (!M.song && M.newSong) M.song = M.newSong();

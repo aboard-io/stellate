@@ -2,7 +2,7 @@
 
 SPL is the Stellate Programming Language. Songs, genres, presets, effects, lessons and most of the Studio's screens are written in it. This page says what the language is, what its limits are, and what runs it.
 
-To learn it, start with [A first song](../../ui/docs/first-song.md) and [the console](../../ui/docs/repl.md). The [pocket guide](../../ui/spl/POCKET.md) has the whole language on one page. The [guide to the collection](../../ui/spl/README.md) lists the scripts that come with the machine.
+To learn it, start with [A first song](../../ui/docs/first-song.md) and [the console](../../ui/docs/repl.md). The [guide](../../ui/spl/README.md) reads in one sitting, and the [reference](../../ui/spl/REFERENCE.md) has the words, functions and limits in tables.
 
 ## 53. The language
 

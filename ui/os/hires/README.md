@@ -20,37 +20,8 @@ not moved to `app/` yet define them here too (the root README says how they move
 
 ## Files
 
-- `spl-editor.js` connects the active SPL draft and its diagnostics to the text field on both displays.
-- `boot.js`
-- `screen.js`
-- `words.js`
-- `budget.js`
-- `pages/v-arrange.js`
-- `pages/v-chords.js`
-- `pages/v-notes.js`
-- `pages/v-sound.js`
-- `pages/v-table.js`
-- `pages/v-driver.js`
-- `pages/v-mod.js`
-- `pages/v-sample.js`
-- `pages/v-audio.js`
-- `pages/v-memory.js`
-- `pages/v-zones.js`: KEY ZONES, the keyboard split and layered across tracks (no tab: ZONES by the keyboard)
-- `pages/v-looper.js`: THE LOOPER, four loops from the input (no tab: the loop button by the keyboard)
-- `pages/v-place.js`: PLACE, where each track sits around the listener (no tab: PLACE in MIX's header)
-- `cube.js`
-- `pages/v-voice.js`
-- `pages/v-desk.js`
-- `pages/v-mix.js`
-- `pages/v-perform.js`
-- `pages/v-band.js`
-- `pages/v-files.js`
-- `pages/v-design.js`
-- `pages/v-design-genre.js`
-- `vid.js`
-- `channel.js`
-- `pages/v-paint.js`
-- `pages/v-vid.js`
-- `course-card.js`: a course's card over any page, both screens, and its marks on the notes
+`packages.json` lists every file, in the order they load. The first line of each says what it is.
+
+The pages are in `pages/`, one `v-<page>.js` each, with a page's larger panels beside it (`v-paint-*.js`). Four have no tab of their own: `v-zones.js`, `v-looper.js` and `v-place.js` open from a button by the keyboard or in MIX, and `v-fm.js` is drawn inside SOUND. `spl-editor.js` joins the script being written to the text field on both displays.
 
 Uses: engine, composer, host, music, doc, core, app, video, toolkit.

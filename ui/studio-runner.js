@@ -742,7 +742,7 @@ function renderSdkStudio(container, spec, host, roomPath) {
           return `<div class="sr-cv-txt" style="left:${(it.x || 0) * 100}%;top:${(it.y || 0) * 100}%">${esc(interp(it.text || ''))}</div>`;
         }
         if (ik === 'ring' || ik === 'draw_ring') {
-          return `<div class="sr-cv-ring" style="left:${(it.x || 0.5) * 100}%;top:${(it.y || 0.5) * 100}%;width:${(it.r || 0.15) * 180}px;height:${(it.r || 0.15) * 180}px"></div>`;
+          return `<div class="sr-cv-ring" style="left:${(it.x || 0.5) * 100}%;top:${(it.y || 0.5) * 100}%;height:${(it.r || 0.15) * 200}%"></div>`;
         }
         if (ik === 'rect' || ik === 'pad_rect' || ik === 'toggle' || ik === 'pad_toggle' || ik === 'circle' || ik === 'pad_circle' || ik === 'tri' || ik === 'pad_tri') {
           const aid = regAct(it.on_tap || it.action || it.act);
@@ -794,7 +794,8 @@ function renderSdkStudio(container, spec, host, roomPath) {
     }
     if (k === 'song_form') {
       const secs = (songNow && songNow.sections && songNow.sections.length) ? songNow.sections : DEFAULT_FORM;
-      return `<div class="raw-cluster">${secs.map(s => `<span class="sr-sec-chip">${esc(s.name || 'SEC')} · ${s.bars || 4}B</span>`).join('')}</div>`;
+      const named = s => s.name || ((songNow && songNow.scenes || []).find(x => x.id === s.scene) || {}).name || 'Section';
+      return `<div class="raw-cluster">${secs.map(s => `<span class="sr-sec-chip">${esc(named(s))} · ${s.bars || 4}B</span>`).join('')}</div>`;
     }
     if (k === 'mixer') {
       const trs = Array.isArray(node.tracks) ? node.tracks : [0, 1, 2, 3];

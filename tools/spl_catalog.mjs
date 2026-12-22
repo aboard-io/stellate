@@ -182,7 +182,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores') continue; // (repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
-  if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }
+  if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/CONTRIBUTING.md'); continue; }
   // A kind may file its scripts in one level of subfolders (effects/filter/zdf-ladder.spl). The name stays the id.
   if (parts.length === 3) {
     if (!/^[a-z][a-z0-9-]*$/.test(parts[1])) fail('Use lowercase letters, digits and hyphens for the folder');

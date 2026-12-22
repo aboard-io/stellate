@@ -38,6 +38,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `schema.js`
 - `edits.js`
 - `store.js`
+- `song-spl.js`
 
 Uses: engine (its tables) and music. The kernel calls up to no page: where a page's logic is needed, it offers a hook.
 It is strictly type-checked (`tsconfig.json`). Its shapes are in `ui/types/kernel.d.ts`.

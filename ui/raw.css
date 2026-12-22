@@ -8601,6 +8601,8 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
 .sr-cv-ring {
   position: absolute;
   transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border-radius: 50% !important;
   border: 2px solid #3B82F6;
   pointer-events: none;
 }

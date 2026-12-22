@@ -1,64 +1,68 @@
 # Modeling the player
 
-In Sound, load Nylon Guitar and play two nearby notes, first with a pause and then connected. Drag **Player** left to hear the direct model. Keep Player up and bring **Fingers** down to hear the same hand movement with less contact noise. On a phone open **Links**. In Material the Player control sits beside the sound picker.
+A real player carries something from one note to the next: a bow with some length left, a breath running out, a hand that has to reach. The modelled instruments do too. This says what the player does, how the engine works it out and what it leaves out.
 
-| Sound | What carries between notes | What to listen for |
-|---|---|---|
-| Grand piano | Touch, finger leverage, stretch, distance to the previous key in each hand and existing soundboard resonance | Lighter repeated attacks and less hardness high up. **Hammer grain** brings out upper-register felt contact and the wooden knock on the next strike. **Open strings** adjusts sympathetic resonance under pedal independently. |
-| Guitar | Occupied strings, fretted position and the interval since release | An available string can keep another note ringing. Fretted releases and shifts excite contact noise. |
-| Bowed strings | Direction, travel and effort | A slur uses the remaining bow. Long strokes reverse. **Rosin** adjusts friction noise. |
-| Winds and brass | Air use, recovery and connection | Short gaps soften tonguing. Longer rests restore pressure. **Key noise** controls mechanical transients on supported reeds. |
-| Great organ and bellows | Shared pressure estimated from held keys | Chords draw down the supply. On Great, **Wind chest** controls the effect. |
-| Material | Shared gesture input to the fused model | Bow and air respond as the physical profile changes. |
+To hear it, choose Nylon Guitar and play two notes near each other, first with a gap and then joined. Turn **Player** down to nothing and play them again.
 
-## Read the player
+| Instrument | What carries over | Listen for |
+| --- | --- | --- |
+| Grand piano | Which hand and finger, how far it moved, how the soundboard still rings | Repeated notes a little lighter, and high notes less hard |
+| Guitar | Which strings are busy, where the hand is on the neck | An open string that goes on ringing. A small noise when the hand moves |
+| Bowed strings | Which way the bow goes and how much is left | A joined note uses the same bow. Long ones turn round |
+| Winds and brass | How much breath is left | A short gap softens the start. A rest brings the breath back |
+| Organ, accordion | How much air the held keys use | A big chord makes the wind sag |
+| Material | The same bow and breath | Both change what the material does |
 
-Hold a chord in Sound. On piano, teal marks the left hand and amber the right. The five small dots show which finger is down, ordered from thumb to little finger. On guitar, amber marks open strings and teal shows fretted contacts. The nut is on the left. At rest the model diagram returns. Material shows the track’s current bow and breath estimates. With the string contacts pinned, it shows the accent instead of breath. These displays show the inferred gesture before lane overrides. A contact only contributes sound when its mechanism is mixed in.
+**Player** is how much of this there is, 0 to 100. **Handling** is the noise of contact: fingers, rosin, keys or hammer, by instrument. A new sound from the modelled presets has Player at about 50. An older song has it at 0, and sounds as it did.
 
-The engine sends these values with its existing status packet. The UI never advances the bow or invents motion. The same packet includes key, hand, finger, course and fret for each held note. An unavailable assignment uses -1.
+On the full machine's SOUND page, two hands are drawn while you play a piano, teal for left and amber for right, with a dot for each finger down. A guitar shows its neck. These come from the engine and are not guessed by the page.
 
-## Engine contract
+## Rules in the engine
 
-The score owns event times, pitches and velocities. The player interprets them at the instrument. It never schedules extra notes or edits tempo. A track owns one Performer for the current sound. A voice captures a Gesture at attack or retarget. The sound index changing on a new press or a hard reset clears the track history. Releases and steals remove the slot from the held mask.
+The score decides when, which and how hard. The player only decides how that is played. It adds no notes and moves none.
 
-Performer.h integrates elapsed samples at the engine sample rate. Attacks within 30 ms of the first attack share a stroke unless explicitly slurred. Connection fades over 360 ms. A rest longer than 550 ms starts a new stroke sequence. Touch variation is deterministic. These are tuning choices. A fast ornament can be interpreted as a chord.
+- Each track has one `Performer` ([Performer.h](../src/stellate88/Performer.h)) for its sound. A new sound starts a new one.
+- Notes within 30 ms are one stroke, unless they are joined. So a very quick ornament can be taken for a chord.
+- The feeling of being joined fades over 360 ms, and a rest over 550 ms starts afresh.
+- The variation in touch is worked out, not random: the same notes sound the same each time.
+- A lane you draw wins. A drawn bow speed takes over from the player's bow.
+- Some things are fixed when the note starts. Moving Player during a held piano note does not change the hammer that has already struck.
+- With Player at 0 it still keeps track, so you can turn it up while a key is down.
 
-KindVoice.cpp applies the gesture before explicit articulation controls. An authored bow speed takes over automatic travel at the control input. Instrument dynamics, contact and resonance still apply. Some controls are read at attack, so changing Player during a held piano note cannot alter its original hammer strike.
+On the piano each hand reaches an octave with up to five fingers. On the guitar it looks for free strings, reach and four fingers, or a finger laid across. If no hand could play it, it still plays the notes you wrote.
 
-Patch fields are player (depth) and handling (contact noise), both from 0 to 100. Missing fields default to 0 and 50 respectively. New eligible model presets use 58, Material uses 52 and Great uses 48. The values are shared across the patch. Gestures continue tracking at zero depth so continuous controls can be enabled while a key is down. PlayerNet remains a separate learned controller for supported graphs.
+## The measurements
 
-## What the recordings teach us
+The starts of notes follow curves measured from recordings of single notes in the Philharmonia's sample library: violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar, soft and loud. Measured on 19 December 2026 from 2,399 notes and tried on 610 others:
 
-The local Philharmonia archives contain single notes. To regenerate the table, install NumPy and SoundFile in a Python environment with MP3 decoding and run the following from the repository root.
+| The curve used | Average error in level over the first 350 ms |
+| --- | ---: |
+| One curve for everything | 0.178 |
+| One for each instrument, soft and loud | 0.130 |
+
+This says how well the curves describe the recordings. It does not say how real the engine sounds. The 610 may include the same players as the 2,399.
+
+[fit_gestures.py](../tools/model_lab/fit_gestures.py) makes `GestureFit.h` again. It needs the recordings, which are not in the project, and Python with NumPy and SoundFile. It was not run for this guide.
 
 ```sh
 python tools/model_lab/fit_gestures.py ~/Library/Caches/Stellate/Philharmonia > /tmp/GestureFit.h
 cmp /tmp/GestureFit.h src/stellate88/GestureFit.h
 ```
 
-The fit measures normalized RMS over eight windows from onset to 350 ms. It uses the median for each of two dynamic groups for violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar. The archive yielded 2,399 training examples and 610 held-out examples. One saxophone file failed decoding and was skipped. Every fifth usable file within each sorted group is reserved. The split can include the same performer and pitch in both sets.
+## What it leaves out
 
-On the held-out examples mean absolute envelope error was 0.17810 for a single median profile and 0.13007 for the family and dynamic profiles. This measures prediction of recorded onset shape only. It does not score rendered audio or establish perceived realism.
+- It knows what has been played and not what comes next, so it cannot shape a phrase toward its end.
+- Piano fingering is a set of rules, not learned from players.
+- An organ's sag counts keys held, up to six, and not the pipes.
+- The sounds of contact are made, not recorded.
+- Drums have their own way of doing this.
 
-The renderer interpolates dynamic groups and uses a bounded correction at the physical input. The correction eases out by 450 ms. Guitar uses the onset value at pluck. Winds and bows update during the attack. The saxophone, oboe and horn curves stand in for related instruments. Material uses cello and flute references for bow and air respectively. Piano fingering is rule-based. The measured envelopes do not identify the exact force at a bow, lip or finger.
+## Check it
 
-## Engineering review
+```sh
+node tests/performer.test.mjs
+node tests/string-contact.test.mjs
+c++ -std=c++17 -O1 -Isrc -Isrc/stellate88 tests/performer-state.cpp -o build/performer-state && build/performer-state
+```
 
-The strongest part of the engine is state that survives a note, including the piano field, guitar strings and pressure-driven exciters. The previous offline performances could conceal gaps in live playback. Keep physical decisions in the renderer so a keyboard, a lane and an exported performance can exercise the same mechanism.
-
-The largest maintenance risk is that native instruments, BUILT graphs and Material each translate gesture controls differently. In particular, paired reeds can jump register when the initial pressure ramp changes. Their fitted initial attack is preserved. Keep register checks alongside any pressure changes. A common set of recorded control traces would make regressions across those paths easier to spot.
-
-Two piano hands track separate positions and recent attacks. Each can span an octave and hold up to five fingers. Fingers are reassigned in pitch order as a chord builds. A struck hammer retains its original attack. On guitar, free courses are checked for reach, four available fingers and a possible index barre. The model can fall back to the existing string policy for an impossible grip. It never changes a pitch to fit a hand.
-
-Pace and intensity follow recent attacks. Their deviations shape touch and air. This is a causal interpretation of an incoming phrase. It has no knowledge of the next phrase or a performer's intended cadence. Learning those decisions requires aligned multi-note performances. One track still shares a player across its operators. Chest load counts held keys up to six and does not measure airflow through each rank. Contact sounds are synthesized. Drums retain their existing articulation paths.
-
-The next useful measurements are transition pitch, onset shape, decay after release and recovery under repeated chords. Compare matched levels and identical event streams. A difference in samples alone cannot establish realism.
-
-## Focused checks
-
-Run tests/performer-state.cpp as a standalone C++17 program for chord grouping, slurs, air, pressure and reset at three sample rates. With the current WASM build run each of these with Node.
-
-- tests/performer.test.mjs checks ten presets, patch sharing, finger release, live depth changes, held chord assignments and recovery after a 36-key voice allocation stress test.
-- tests/articulation.test.mjs checks lane timing, bow contact and reed registers.
-- tests/string-contact.test.mjs checks excitation, damping, pickup and Fuse persistence.
-- tests/neural9.test.mjs checks routing, model kits and preset sharing.
+The first plays ten sounds and checks sharing, finger release and recovery after 36 keys at once. It takes about half a minute. The second checks strings, damping and pickups. The third checks strokes, breath and reset at three sample rates.

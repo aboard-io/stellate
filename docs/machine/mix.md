@@ -441,7 +441,7 @@ Twelve of the send types also work as inserts, with the settings of [section 3](
 | CONVOLVER, mix 30 | PRE-DELAY 0, DECAY 100, LOW CUT 0, HIGH CUT 100 | HOLLOW ROOM, SHEET, COIL, BOX 1X12, BOX 4X12, or a sample up to 8 s; pre-delay to 250 ms; cuts 20 Hz to 1 kHz and 1 to 20 kHz | [section 49.6](microcode.md#496-spectra-and-convolution) |
 | FIR ECHO | DELAY 96 MS, FEEDBACK 50, LEVEL 60, INVERT OFF | CLEAR, DARK, WARM, THIN, HOLLOW, OWN; 16 to 240 ms in steps of 16 | [section 62](voices.md#62-the-vintage-sample-path) |
 
-Many of these effects also exist as SPL programs you can open and change, in `ui/spl/effects`. [Tremolo](../../ui/spl/effects/modulation/tremolo.spl) is a short one to read. Each insert's settings as a cube are in `M.FX_CUBE` ([Cubes](../CUBE.md)), and its picture is described in [effect pictures](../PICTURES-EFFECTS.md).
+Many of these effects also exist as SPL programs you can open and change, in `ui/spl/effects`. [Tremolo](../../ui/spl/effects/modulation/tremolo.spl) is a short one to read. Each insert's settings as a cube are in `M.FX_CUBE` ([Cubes](../CUBE.md)), and its picture is described in [effect pictures](../PICTURES.md).
 
 Code: `src/stellate88/Insert.cpp`, `FxPack.cpp`. Tests: `tests/s88fxpack.cpp`, `tests/insert-levels.test.mjs`, and `MIX: the effects pack` in `tests/ui/tests.js`.
 

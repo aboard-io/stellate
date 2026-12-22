@@ -1,6 +1,6 @@
 // STELLATE 88 as an installable web app: a deployable copy of ui/ for a site of its own (GitHub Pages; see
 // docs/IPHONE.md and .github/workflows/pages.yml).
-//   node tools/build_pwa.mjs [outDir=build/pages]   (S88_LANG=fr S88_STRINGS=strings.fr.json: in French, ui/spl/README.md)
+//   node tools/build_pwa.mjs [outDir=build/pages]   (S88_LANG=fr S88_STRINGS=strings.fr.json: in French, ui/spl/CONTRIBUTING.md)
 // Copies ui/ (but the icon sheet, a tool) and writes the service worker's list of files and its version into the
 // copy's sw.js: every file in the tree, and a hash of all their bytes, so each deployment that changes anything is a
 // new version the phones fetch whole. ui/ itself is not touched (its sw.js is the 'dev' one, network first).

@@ -420,6 +420,8 @@ G.FONTS_BY_D = { 1: FONTS1, 2: FONTS2 };
 G.SMOOTH_BY_D = { 1: SMOOTH1, 2: SMOOTH2 };
 G.setFonts = () => { const f = (G.look === 'smooth' ? G.SMOOTH_BY_D : G.FONTS_BY_D)[G.D] || FONTS1; if (f !== G.FONTS) { G.FONTS = f; TW.clear(); } };
 G.setFonts(); // (the look kept from the last time)
+// (what was measured before a face arrived was the fallback's width)
+try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => TW.clear()); } catch (e) { /* no font list: tests */ }
 G.measure = null; // tests put an exact measurer here (from the font files): (s, a face's spec) its width
 /** a string's width in a face @param {string} s @param {FontSpec} F */
 const cssWidth = (s, F) => { if (G.measure) return G.measure(s, F); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = F.css; const w = g.measureText(s).width; g.restore(); return w; };

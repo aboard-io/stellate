@@ -14,29 +14,8 @@ page moves to `app/` (MIX's are gone). `LO.icons[cmd]` gives a command's choices
 
 ## Files
 
-- `lo-kit.js`
-- `lo-frame.js`
-- `lo-play.js`
-- `lo-notes.js`
-- `lo-arrange.js`
-- `lo-mix.js`
-- `lo-voice.js`
-- `lo-sound.js`
-- `lo-table.js`
-- `lo-mod.js`
-- `lo-sample.js`
-- `lo-chords.js`
-- `lo-band.js`
-- `lo-files.js`
-- `lo-more.js`
-- `lo-driver.js`
-- `lo-audio.js`
-- `lo-memory.js`
-- `lo-vid.js`
-- `lo-course.js`: COURSES, a card of MORE
-- `lo-zones.js`: KEY ZONES, a card of MORE
-- `lo-looper.js`: THE LOOPER, a card of MORE
-- `lo-place.js`: PLACE, a card of MORE
-- `lo-parity.js`
+`packages.json` lists every file, in the order they load. The first line of each says what it is.
+
+One `lo-<page>.js` for each page. Those with no tab are cards of MORE: courses, zones, the looper, PLACE, the console, the studios, help and the rooms. `lo-parity.js` loads last.
 
 Uses: everything below it, and hires.

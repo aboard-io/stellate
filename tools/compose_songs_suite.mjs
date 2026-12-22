@@ -6,7 +6,7 @@
 //   4.  5 Motif Builder Songs (pro-compose.spl via S88Spl + S88MotifBuilder SVG)
 //
 // Validates every song with S88Schema.validate, genre-effects.js inspect(),
-// finite note bounds, non-empty sections/tracks, and writes docs/SONGS_BENCHMARK.md.
+// finite note bounds, non-empty sections/tracks, and writes build/songs-benchmark.md.
 //
 // Usage:
 //   node tools/compose_songs_suite.mjs [--write-report]
@@ -578,8 +578,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`  ${String(r.score).padStart(5)}  ${r.title.padEnd(24)} [${r.workflow.padEnd(19)}] ${r.keyScale.padEnd(12)} ${String(r.bpm).padStart(3)}bpm ${String(r.sections).padStart(2)}s ${String(r.bars).padStart(3)}b ${String(r.totalNotes).padStart(4)}n valid=${r.schemaValid ? 'OK' : 'ERR'} ${r.notes}`);
   }
   if (writeReport) {
-    fs.writeFileSync(path.join(ROOT, 'docs/SONGS_BENCHMARK.md'), lines.join('\n'));
-    console.log(`\nWrote docs/SONGS_BENCHMARK.md`);
+    fs.mkdirSync(path.join(ROOT, 'build'), { recursive: true });
+    fs.writeFileSync(path.join(ROOT, 'build/songs-benchmark.md'), lines.join('\n'));
+    console.log(`\nWrote build/songs-benchmark.md`);
   }
   if (validCount < results.length) process.exitCode = 1;
 }
