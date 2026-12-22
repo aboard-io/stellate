@@ -2,6 +2,8 @@
 // dialog: the song goes on under it, and the timeline can be seen and worked. One frame holds every instrument that is
 // open, a tab each.
 //   S88Window.open({id, title, icon, track, colour, mount(body) -> {resize?(w, h), show?(), hide?(), close?()}})
+//     bar(el)      fills a row under the title with the instrument's own controls (presets, what the keys play)
+//     alone        true: one window at a time, the others close
 //   S88Window.close(id)  S88Window.current()  S88Window.list()  S88Window.on(fn)   (fn is told of every change)
 // It docks at the bottom, floats, or fills the page; on a narrow screen it always fills it. Escape closes the one on top,
 // F6 goes between it and the timeline, and the arrows on its grip and its edge move and size it.
@@ -66,19 +68,22 @@ function head() {
 function pick(id) {
   const was = now(), t = tabs.find(x => x.id === id); if (!t) return;
   if (was && was !== t) { was.body.hidden = true; if (was.it && was.it.hide) was.it.hide(); }
-  at = id; t.body.hidden = false; head(); if (was !== t && t.it && t.it.show) t.it.show(); sized(); tell();
+  if (was && was !== t && was.bar) was.bar.hidden = true;
+  at = id; t.body.hidden = false; if (t.bar) t.bar.hidden = false; head(); if (was !== t && t.it && t.it.show) t.it.show(); sized(); tell();
 }
 function open(spec) {
   if (!el) { from = doc.activeElement; frame(); place(); }
-  let t = tabs.find(x => x.id === spec.id);
-  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null }; tabs.push(t); el.querySelector('.kw-body').append(t.body); pick(t.id); try { t.it = spec.mount(t.body) || null; } catch (e) { console.error(e); t.body.append(h('p.k-error', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
+  if (spec.alone) for (const x of tabs.filter(q => q.id !== String(spec.id))) close(x.id, true);
+  let t = tabs.find(x => x.id === String(spec.id));
+  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null, bar: spec.bar ? h('div.kw-bar', { role: 'group', 'aria-label': spec.title + ', controls' }) : null }; tabs.push(t); if (t.bar) el.querySelector('.kw-body').before(t.bar); el.querySelector('.kw-body').append(t.body); pick(t.id); try { if (t.bar) spec.bar(t.bar); t.it = spec.mount(t.body) || null; } catch (e) { console.error(e); t.body.append(h('p.k-error', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
   else { t.spec = Object.assign(t.spec, spec); pick(t.id); }
   if (spec.focus !== false) el.focus({ preventScroll: true });
   return t.body;
 }
-function close(id) {
+function close(id, more) { // (more: another is about to take its place, so the frame stays)
   const i = tabs.findIndex(t => t.id === String(id)); if (i < 0) return;
-  const [t] = tabs.splice(i, 1); if (t.it && t.it.close) t.it.close(); t.body.remove();
+  const [t] = tabs.splice(i, 1); if (t.it && t.it.close) t.it.close(); t.body.remove(); if (t.bar) t.bar.remove();
+  if (more && !tabs.length) { at = ''; return; }
   if (tabs.length) { if (at === t.id) { at = ''; pick(tabs[Math.max(0, i - 1)].id); } else head(); return; }
   const inside = el.contains(doc.activeElement) || doc.activeElement === doc.body;
   at = ''; if (watch) watch.disconnect(); el.remove(); el = null; doc.documentElement.style.setProperty('--win-h', '0px'); doc.body.classList.remove('has-win');
@@ -91,5 +96,5 @@ root.addEventListener('keydown', ev => {
   if (ev.key === 'F6') { ev.preventDefault(); if (el.contains(doc.activeElement)) { const t = doc.querySelector('.arrange-wrap'); if (t) { if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1'); t.focus(); } } else el.focus(); }
   else if (ev.key === 'Escape' && el.contains(doc.activeElement) && !ev.defaultPrevented) { if (doc.activeElement.matches('input,textarea') && doc.activeElement.type !== 'range') { ev.stopImmediatePropagation(); el.focus(); return; } ev.stopImmediatePropagation(); ev.preventDefault(); close(at); }
 });
-root.S88Window = { open, close, pick, current, list: () => tabs.map(t => ({ id: t.id, track: t.spec.track, title: t.spec.title })), on: f => { heard.add(f); return () => heard.delete(f); }, place: m => set(m) };
+root.S88Window = { open, close: id => close(id), pick, current, list: () => tabs.map(t => ({ id: t.id, track: t.spec.track, title: t.spec.title })), on: f => { heard.add(f); return () => heard.delete(f); }, place: m => set(m) };
 })(window);

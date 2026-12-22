@@ -16,3 +16,4 @@ body.has-win .app { height: calc(100dvh - var(--win-h, 0px)) !important; min-hei
 .kw-corner { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 58%, var(--ink) 58% 62%, transparent 62% 74%, var(--ink) 74% 78%, transparent 78%); }
 .kw-edge[hidden], .kw-corner[hidden] { display: none; } .kw.is-held { user-select: none; }
 @media (pointer: coarse) { .kw-head { height: 48px; } .kw-tools .p-btn { width: 44px; height: 44px; } .kw-edge { height: 24px; top: -14px; } }
+.kw-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 6px 10px; background: var(--surf); border-bottom: var(--b1); } .kw-bar[hidden] { display: none; } .kw-bar > * { max-width: 100%; }
