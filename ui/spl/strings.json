@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 3982,
+ "count": 4007,
  "strings": [
   {
    "id": "001698d357",
@@ -1039,6 +1039,13 @@
    ]
   },
   {
+   "id": "09fc061ce6",
+   "text": "Choose the track output",
+   "at": [
+    "libraries/ui-track-mix:99 p_menu(tip)"
+   ]
+  },
+  {
    "id": "0a0586041f",
    "text": "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor.",
    "at": [
@@ -1144,7 +1151,7 @@
    "id": "0b16bac746",
    "text": "Change insert FX type",
    "at": [
-    "libraries/ui-track-mix:64 p_menu(tip)"
+    "libraries/ui-track-mix:67 p_menu(tip)"
    ]
   },
   {
@@ -1238,6 +1245,14 @@
     "loss/tape:70 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "0bcc0cce39",
+   "text": "Half Squash",
+   "at": [
+    "effects/half-squash:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0bf56079a9",
@@ -1637,7 +1652,7 @@
    "id": "0eb64ba3b8",
    "text": "Pad filter ADSR",
    "at": [
-    "libraries/ui-track-mix:152 p_btn(tip)"
+    "libraries/ui-track-mix:153 p_btn(tip)"
    ]
   },
   {
@@ -1651,7 +1666,7 @@
    "id": "0ec732faa8",
    "text": "Change pad insert FX",
    "at": [
-    "libraries/ui-track-mix:204 p_menu(tip)"
+    "libraries/ui-track-mix:205 p_menu(tip)"
    ]
   },
   {
@@ -1722,7 +1737,7 @@
    "id": "0f0b6ac1bf",
    "text": "Drag waveform onto a slider or cube to modulate · Click to edit",
    "at": [
-    "libraries/ui-prim:300 let tip"
+    "libraries/ui-prim:301 let tip"
    ]
   },
   {
@@ -2322,6 +2337,13 @@
    ]
   },
   {
+   "id": "13e992aecb",
+   "text": "Listens for the note, then rings it against a sine tuned from what it heard.",
+   "at": [
+    "effects/pitch-ring:6 about"
+   ]
+  },
+  {
    "id": "13edd4dff8",
    "text": "Key, scale, modulation & tuning / Scala",
    "at": [
@@ -2432,7 +2454,7 @@
    "text": "Toggle Stereo / Mono",
    "at": [
     "libraries/ui-desk-strips:34 p_btn(tip)",
-    "libraries/ui-track-mix:85 p_btn(tip)"
+    "libraries/ui-track-mix:94 p_btn(tip)"
    ]
   },
   {
@@ -2872,6 +2894,14 @@
    ]
   },
   {
+   "id": "18d06ede05",
+   "text": "Float Delay",
+   "at": [
+    "effects/float-delay:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "18ec33ea94",
    "text": "Choose the background colour. Zero lets another layer through in Key mode.",
    "at": [
@@ -3111,7 +3141,7 @@
    "text": "FLT ENV AMT",
    "at": [
     "libraries/ui-sound-drums:40 map:label",
-    "libraries/ui-track-mix:157 map:label",
+    "libraries/ui-track-mix:158 map:label",
     "libraries/ui-track-sound:34 map:label"
    ]
   },
@@ -3188,6 +3218,14 @@
    ]
   },
   {
+   "id": "1b7ca5d139",
+   "text": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine.",
+   "at": [
+    "effects/magnetic-tape:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "1b81f28b5a",
    "text": "Attack",
    "at": [
@@ -3242,7 +3280,7 @@
    "id": "1c13172a62",
    "text": "Pad filter MSEG",
    "at": [
-    "libraries/ui-track-mix:153 p_btn(tip)"
+    "libraries/ui-track-mix:154 p_btn(tip)"
    ]
   },
   {
@@ -3871,6 +3909,14 @@
    "at": [
     "panels/ripple:7 slider(label)"
    ]
+  },
+  {
+   "id": "20fb273d6e",
+   "text": "Pitch Ring",
+   "at": [
+    "effects/pitch-ring:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "210dd62a81",
@@ -4509,13 +4555,6 @@
    ]
   },
   {
-   "id": "2600b25902",
-   "text": "Add insert FX to ",
-   "at": [
-    "libraries/ui-track-mix:214 p_menu(tip)"
-   ]
-  },
-  {
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
@@ -4814,7 +4853,7 @@
    "id": "28f707b94b",
    "text": "Bypass insert FX",
    "at": [
-    "libraries/ui-track-mix:53 map:title"
+    "libraries/ui-track-mix:56 map:title"
    ]
   },
   {
@@ -5009,6 +5048,13 @@
    ]
   },
   {
+   "id": "2ab9eacd1e",
+   "text": "Choose an effect for insert ",
+   "at": [
+    "libraries/ui-track-mix:33 p_menu(tip)"
+   ]
+  },
+  {
    "id": "2abe273318",
    "text": "Click pads and steps to build your core groove. Sections will automatically strip it back, half-time it, or add fills.",
    "at": [
@@ -5177,7 +5223,7 @@
    "id": "2bb967fb01",
    "text": "Track meter",
    "at": [
-    "libraries/ui-track-mix:81 map:title"
+    "libraries/ui-track-mix:90 map:title"
    ]
   },
   {
@@ -5648,6 +5694,14 @@
    ]
   },
   {
+   "id": "2fe7cf908e",
+   "text": "One Cell",
+   "at": [
+    "effects/one-cell:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "2fe96ab46e",
    "text": "Go from half speed to a tightening drum roll.",
    "at": [
@@ -5993,7 +6047,7 @@
    "id": "328dc4b218",
    "text": "Toggle L1 → Wavecube X LFO",
    "at": [
-    "libraries/ui-sound-src:177 p_btn(tip)"
+    "libraries/ui-sound-src:182 p_btn(tip)"
    ]
   },
   {
@@ -6014,7 +6068,7 @@
    "id": "32c47a04cd",
    "text": " EQ",
    "at": [
-    "libraries/ui-track-mix:266 p_btn(tip)"
+    "libraries/ui-track-mix:268 p_btn(tip)"
    ]
   },
   {
@@ -6392,7 +6446,7 @@
    "id": "355f5409da",
    "text": "Enable pad insert FX",
    "at": [
-    "libraries/ui-track-mix:193 map:title"
+    "libraries/ui-track-mix:194 map:title"
    ]
   },
   {
@@ -7117,13 +7171,6 @@
    ]
   },
   {
-   "id": "3aacbbf9d4",
-   "text": "Drag cube: X & Z up/down (Shift: Y) · Click right waveforms to select · Dbl-click: center",
-   "at": [
-    "libraries/ui-sound-src:182 p_cube(tip)"
-   ]
-  },
-  {
    "id": "3ac8209b87",
    "text": "Drag the REC head away from PLAY for a longer echo. Then turn FEEDBACK up until it almost runs away.",
    "at": [
@@ -7318,7 +7365,7 @@
    "id": "3c4d717526",
    "text": "PAD GAIN",
    "at": [
-    "libraries/ui-track-mix:255 map:label"
+    "libraries/ui-track-mix:256 map:label"
    ]
   },
   {
@@ -7369,7 +7416,7 @@
    "id": "3cba0a9009",
    "text": "Reset EQ flat",
    "at": [
-    "libraries/ui-track-mix:92 p_btn(tip)"
+    "libraries/ui-track-mix:85 p_btn(tip)"
    ]
   },
   {
@@ -7594,7 +7641,7 @@
    "id": "3efb78e51e",
    "text": " (click to cycle)",
    "at": [
-    "libraries/ui-prim:589 map:title"
+    "libraries/ui-prim:590 map:title"
    ]
   },
   {
@@ -7841,6 +7888,13 @@
    ]
   },
   {
+   "id": "41f8f42c0d",
+   "text": "Splits a stereo sound into what both sides share and what they do not, and lets you shape each.",
+   "at": [
+    "effects/mid-side:6 about"
+   ]
+  },
+  {
    "id": "42047d670e",
    "text": "Count one bar",
    "at": [
@@ -8016,7 +8070,7 @@
    "id": "43aab89d2e",
    "text": "Toggle L2 → Wavecube Y LFO",
    "at": [
-    "libraries/ui-sound-src:178 p_btn(tip)"
+    "libraries/ui-sound-src:183 p_btn(tip)"
    ]
   },
   {
@@ -8602,6 +8656,14 @@
    ]
   },
   {
+   "id": "491d613c27",
+   "text": "Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite.",
+   "at": [
+    "effects/half-squash:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "4930a0a2d4",
    "text": "Zoom row to fill screen",
    "at": [
@@ -8679,7 +8741,7 @@
    "text": "CUTOFF",
    "at": [
     "libraries/ui-sound-drums:53 map:label",
-    "libraries/ui-track-mix:252 map:label",
+    "libraries/ui-track-mix:253 map:label",
     "libraries/ui-track-sound:145 map:label"
    ]
   },
@@ -8717,7 +8779,7 @@
    "id": "4a47bbcafe",
    "text": "Remove pad insert FX",
    "at": [
-    "libraries/ui-track-mix:203 p_btn(tip)"
+    "libraries/ui-track-mix:204 p_btn(tip)"
    ]
   },
   {
@@ -8801,8 +8863,8 @@
    "at": [
     "libraries/ui-desk-strips:55 map:title",
     "libraries/ui-desk-strips:98 map:title",
-    "libraries/ui-prim:287 map:title",
-    "libraries/ui-track-mix:260 map:title"
+    "libraries/ui-prim:288 map:title",
+    "libraries/ui-track-mix:262 map:title"
    ]
   },
   {
@@ -8832,7 +8894,7 @@
    "text": "KEYTRACK",
    "at": [
     "libraries/ui-sound-drums:41 map:label",
-    "libraries/ui-track-mix:158 map:label",
+    "libraries/ui-track-mix:159 map:label",
     "libraries/ui-track-sound:35 map:label"
    ]
   },
@@ -9553,7 +9615,7 @@
    "id": "51cc2c5d47",
    "text": "Master ",
    "at": [
-    "libraries/ui-prim:287 map:title"
+    "libraries/ui-prim:288 map:title"
    ]
   },
   {
@@ -9914,6 +9976,14 @@
    "at": [
     "tutorials/rock:131 watch(text)"
    ]
+  },
+  {
+   "id": "55156fa463",
+   "text": "Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch.",
+   "at": [
+    "effects/one-cell:4 @about"
+   ],
+   "max": 180
   },
   {
    "id": "551f249580",
@@ -10539,6 +10609,14 @@
    ]
   },
   {
+   "id": "5b33ea0f03",
+   "text": "Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard.",
+   "at": [
+    "effects/pitch-ring:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5b438b11b7",
    "text": "EACH PARTIAL SMEARED INTO THE NEXT",
    "at": [
@@ -10671,7 +10749,7 @@
    "id": "5c61308e3b",
    "text": "Bypass pad insert FX",
    "at": [
-    "libraries/ui-track-mix:193 map:title"
+    "libraries/ui-track-mix:194 map:title"
    ]
   },
   {
@@ -10722,7 +10800,7 @@
    "id": "5cbb04b396",
    "text": "Reset ",
    "at": [
-    "libraries/ui-track-mix:267 p_btn(tip)"
+    "libraries/ui-track-mix:269 p_btn(tip)"
    ]
   },
   {
@@ -11261,7 +11339,7 @@
    "id": "61b79e9299",
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
-    "libraries/ui-sound-src:179 p_btn(tip)"
+    "libraries/ui-sound-src:184 p_btn(tip)"
    ]
   },
   {
@@ -11321,7 +11399,7 @@
    "text": "Phase invert",
    "at": [
     "libraries/ui-desk-strips:35 p_btn(tip)",
-    "libraries/ui-track-mix:86 p_btn(tip)"
+    "libraries/ui-track-mix:95 p_btn(tip)"
    ]
   },
   {
@@ -11538,6 +11616,14 @@
    ]
   },
   {
+   "id": "6414751b43",
+   "text": "Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width.",
+   "at": [
+    "effects/mid-side:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "641b3e678d",
    "text": "Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.",
    "at": [
@@ -11593,7 +11679,7 @@
    "id": "648bdc8e6c",
    "text": "Remove insert FX",
    "at": [
-    "libraries/ui-track-mix:63 p_btn(tip)"
+    "libraries/ui-track-mix:66 p_btn(tip)"
    ]
   },
   {
@@ -12057,6 +12143,14 @@
     "racks/west:15 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "679afb2ec0",
+   "text": "Mid Side",
+   "at": [
+    "effects/mid-side:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "67d97ae618",
@@ -12592,7 +12686,7 @@
    "id": "6c997245f4",
    "text": "Mute pad ",
    "at": [
-    "libraries/ui-track-mix:233 p_btn(tip)"
+    "libraries/ui-track-mix:234 p_btn(tip)"
    ]
   },
   {
@@ -13808,7 +13902,14 @@
    "id": "76765967d3",
    "text": "Toggle ",
    "at": [
-    "libraries/ui-track-mix:266 p_btn(tip)"
+    "libraries/ui-track-mix:268 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "7685db662c",
+   "text": "Choose an insert effect for ",
+   "at": [
+    "libraries/ui-track-mix:215 p_menu(tip)"
    ]
   },
   {
@@ -14127,7 +14228,7 @@
    "id": "79a688af96",
    "text": "Choose Wavecube ROM table",
    "at": [
-    "libraries/ui-sound-src:176 p_menu(tip)"
+    "libraries/ui-sound-src:181 p_menu(tip)"
    ]
   },
   {
@@ -14146,6 +14247,13 @@
    "text": "Drag",
    "at": [
     "libraries/transform-lanes:53 map:title"
+   ]
+  },
+  {
+   "id": "79d1872f7f",
+   "text": "Three tuned echoes, each short enough to sing a note. Noise that follows the input can keep them ringing.",
+   "at": [
+    "effects/three-combs:6 about"
    ]
   },
   {
@@ -14237,6 +14345,13 @@
    "text": "Tap three steady beats. Hear how the dotted opening figure leans into the second beat.",
    "at": [
     "repertoire/polonaise:8 map:listen"
+   ]
+  },
+  {
+   "id": "7a4541e764",
+   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them",
+   "at": [
+    "libraries/ui-sound-src:65 p_cube(tip)"
    ]
   },
   {
@@ -14725,6 +14840,14 @@
    ]
   },
   {
+   "id": "7ff3c19def",
+   "text": "Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up.",
+   "at": [
+    "effects/thick-bass:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "80011b5b6f",
    "text": "Fall ramp",
    "at": [
@@ -14774,7 +14897,7 @@
    "id": "80511a1ce4",
    "text": "Track level meter",
    "at": [
-    "libraries/ui-prim:281 map:title"
+    "libraries/ui-prim:282 map:title"
    ]
   },
   {
@@ -15816,7 +15939,7 @@
    "text": "Toggle Track EQ",
    "at": [
     "libraries/ui-desk-strips:36 p_btn(tip)",
-    "libraries/ui-track-mix:91 p_btn(tip)"
+    "libraries/ui-track-mix:84 p_btn(tip)"
    ]
   },
   {
@@ -17241,7 +17364,7 @@
    "at": [
     "libraries/ui-sound-drums:55 map:label",
     "libraries/ui-sound-src:44 map:label",
-    "libraries/ui-track-mix:254 map:label",
+    "libraries/ui-track-mix:255 map:label",
     "libraries/ui-track-sound:147 map:label",
     "studios/perform-desk:33 track_knob(label)"
    ]
@@ -18654,6 +18777,14 @@
    "max": 40
   },
   {
+   "id": "a25b4129f5",
+   "text": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.",
+   "at": [
+    "effects/three-combs:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a26fe7bc83",
    "text": "Make a cube of waves from a function, name places in it and send the sound along a path.",
    "at": [
@@ -19340,7 +19471,7 @@
    "id": "a7f7f33044",
    "text": " EQ flat",
    "at": [
-    "libraries/ui-track-mix:267 p_btn(tip)"
+    "libraries/ui-track-mix:269 p_btn(tip)"
    ]
   },
   {
@@ -20258,7 +20389,7 @@
    "id": "b02a36bf69",
    "text": "Solo pad ",
    "at": [
-    "libraries/ui-track-mix:234 p_btn(tip)"
+    "libraries/ui-track-mix:235 p_btn(tip)"
    ]
   },
   {
@@ -20502,6 +20633,13 @@
    ]
   },
   {
+   "id": "b2becf50d6",
+   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center",
+   "at": [
+    "libraries/ui-sound-src:187 p_cube(tip)"
+   ]
+  },
+  {
    "id": "b2cef4f3d8",
    "text": "Invert Root",
    "at": [
@@ -20674,6 +20812,14 @@
    ]
   },
   {
+   "id": "b3edcdd29e",
+   "text": "Thick Bass",
+   "at": [
+    "effects/thick-bass:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b3ef846a83",
    "text": "4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's",
    "at": [
@@ -20701,7 +20847,7 @@
    "at": [
     "libraries/ui-sound-drums:51 map:label",
     "libraries/ui-sound-src:49 map:label",
-    "libraries/ui-track-mix:250 map:label"
+    "libraries/ui-track-mix:251 map:label"
    ]
   },
   {
@@ -21931,6 +22077,14 @@
    ]
   },
   {
+   "id": "bf2d4164be",
+   "text": "Magnetic Tape",
+   "at": [
+    "effects/magnetic-tape:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "bf2f89ceef",
    "text": "The carrier stays on D. The modulator now makes seven cycles while the carrier makes two.",
    "at": [
@@ -23028,13 +23182,6 @@
    ]
   },
   {
-   "id": "c969600d71",
-   "text": "Drag cube: X & Z up/down (Shift: Y) · Click right waveforms to select",
-   "at": [
-    "libraries/ui-sound-src:65 p_cube(tip)"
-   ]
-  },
-  {
    "id": "c9759571e2",
    "text": "Repeat a slice faster and faster as the next bar approaches.",
    "at": [
@@ -23938,6 +24085,14 @@
    ]
   },
   {
+   "id": "d0cb39987f",
+   "text": "Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune.",
+   "at": [
+    "effects/float-delay:4 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d0d0beedd0",
    "text": "Contrary motion keeps two voices apart and easy to follow.",
    "at": [
@@ -23955,7 +24110,7 @@
    "id": "d10efcbc3b",
    "text": "Drag to sweep Wavecube X/Y (Shift: Z, Wheel: Z, Dbl-click: center)",
    "at": [
-    "libraries/ui-prim:256 map:title"
+    "libraries/ui-prim:257 map:title"
    ]
   },
   {
@@ -24161,6 +24316,13 @@
     "studios/piano-pedals:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "d28c9e2400",
+   "text": "Lifts the lows and roughs them up on their own, then pushes the whole sound through one of four curves.",
+   "at": [
+    "effects/thick-bass:6 about"
+   ]
   },
   {
    "id": "d291a12b99",
@@ -24518,6 +24680,13 @@
    "text": "CABINET 961 INTERFACE",
    "at": [
     "libraries/cabinet-control:168 @module"
+   ]
+  },
+  {
+   "id": "d52b676ac6",
+   "text": "The smallest part of a neural network, played as a distortion. Two gates decide how much of each sample it remembers.",
+   "at": [
+    "effects/one-cell:6 about"
    ]
   },
   {
@@ -25943,7 +26112,7 @@
    "id": "e11f0e3528",
    "text": "Choose pad filter model",
    "at": [
-    "libraries/ui-track-mix:151 p_menu(tip)"
+    "libraries/ui-track-mix:152 p_menu(tip)"
    ]
   },
   {
@@ -26020,8 +26189,8 @@
    "id": "e19494006c",
    "text": "Cycle mode",
    "at": [
-    "libraries/ui-track-mix:61 p_btn(tip)",
-    "libraries/ui-track-mix:201 p_btn(tip)"
+    "libraries/ui-track-mix:64 p_btn(tip)",
+    "libraries/ui-track-mix:202 p_btn(tip)"
    ]
   },
   {
@@ -27002,7 +27171,7 @@
    "text": "Audition ",
    "at": [
     "libraries/ui-modals-hub:58 p_btn(tip)",
-    "libraries/ui-track-mix:232 p_btn(tip)"
+    "libraries/ui-track-mix:233 p_btn(tip)"
    ]
   },
   {
@@ -27010,7 +27179,7 @@
    "text": "DECAY",
    "at": [
     "libraries/ui-sound-drums:52 map:label",
-    "libraries/ui-track-mix:251 map:label"
+    "libraries/ui-track-mix:252 map:label"
    ]
   },
   {
@@ -27321,7 +27490,7 @@
    "id": "edfa7b9c79",
    "text": "Enable insert FX",
    "at": [
-    "libraries/ui-track-mix:53 map:title"
+    "libraries/ui-track-mix:56 map:title"
    ]
   },
   {
@@ -27335,7 +27504,7 @@
    "id": "ee2390d2f8",
    "text": "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)",
    "at": [
-    "libraries/ui-sound-src:180 p_btn(tip)"
+    "libraries/ui-sound-src:185 p_btn(tip)"
    ]
   },
   {
@@ -27409,6 +27578,13 @@
     "loss/motion:62 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "eec40d89f6",
+   "text": "A compressor with no memory. It squeezes one half of the wave and leaves the other alone.",
+   "at": [
+    "effects/half-squash:6 about"
+   ]
   },
   {
    "id": "eec9255b59",
@@ -27635,13 +27811,6 @@
    "text": "The first ending leaves the question open, the second comes home. Eight bars make a verse.",
    "at": [
     "studios/melody:34 tunestep(recap)"
-   ]
-  },
-  {
-   "id": "f14bf16048",
-   "text": "Add insert FX & output routing",
-   "at": [
-    "libraries/ui-track-mix:76 p_menu(tip)"
    ]
   },
   {
@@ -27937,6 +28106,13 @@
    ]
   },
   {
+   "id": "f3a09f3b91",
+   "text": "Echoes on a loose tape. The head can run fast, slow or backwards while a slow wave bends the pitch and the filter.",
+   "at": [
+    "effects/float-delay:6 about"
+   ]
+  },
+  {
    "id": "f3b8880bab",
    "text": "Two against one",
    "at": [
@@ -27984,7 +28160,7 @@
    "text": "RESONANCE",
    "at": [
     "libraries/ui-sound-drums:54 map:label",
-    "libraries/ui-track-mix:253 map:label",
+    "libraries/ui-track-mix:254 map:label",
     "libraries/ui-track-sound:146 map:label"
    ]
   },
@@ -28278,6 +28454,13 @@
    ]
   },
   {
+   "id": "f711e1c81f",
+   "text": "Tape that remembers which way it was last magnetised. A worn head and an uneven motor play it back.",
+   "at": [
+    "effects/magnetic-tape:6 about"
+   ]
+  },
+  {
    "id": "f714022f16",
    "text": "Murky echoes that lose their top as they fade",
    "at": [
@@ -28366,6 +28549,14 @@
    "at": [
     "studios/melody:17 tunestep(ask)"
    ]
+  },
+  {
+   "id": "f7a19e89eb",
+   "text": "Three Combs",
+   "at": [
+    "effects/three-combs:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f7a27aba23",
@@ -28815,7 +29006,7 @@
    "id": "fb7083c093",
    "text": " — drag graph to sculpt (dbl-click: reset)",
    "at": [
-    "libraries/ui-prim:406 map:title"
+    "libraries/ui-prim:407 map:title"
    ]
   },
   {

@@ -2348,6 +2348,14 @@ body.is-sec-resizing {
   min-height: 128px;
 }
 
+/* A phone: the cube and its shapes whole beside the track's head */
+@media (max-width: 600px) {
+  .raw-cube-bay {
+    flex-basis: 240px;
+    min-width: 240px;
+  }
+}
+
 .raw-cube-bar {
   display: flex;
   align-items: center;
@@ -3396,12 +3404,22 @@ html[data-theme="obsidian"] .raw-gq-secline {
   gap: 6px;
   flex-wrap: nowrap;
   flex: 0 0 auto;
-  min-width: 420px;
 }
 
 .raw-ins-rack > .p-menu {
-  flex: 0 0 auto;
-  align-self: center;
+  flex: 0 0 104px;
+  align-self: stretch;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--mut);
+}
+
+.raw-sends-hdr .p-menu {
+  min-height: 22px;
+  min-width: 0;
+  margin-left: auto;
+  padding: 1px 5px;
+  font-size: 10px;
 }
 
 /* Unified Hardware Rack FX Unit (Send FX, Track Inserts, Bus Inserts) */
