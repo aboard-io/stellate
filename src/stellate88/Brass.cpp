@@ -573,7 +573,9 @@ float core(Brass& S, float* b, float pmod) {
     const float om = 2 * float(PI) * S.lipHz * lipLife * (1 + S.kick) * dt;
     const float om2 = om * om, qh = om / (2 * S.lipQ);
     // ---- the mouth: organic breath bloom + accent on a struck note + flutter (tongue rolling at 25 Hz)
-    const float bloom = 1.f - 0.14f * float(s88m::exp(-S.t / 0.036));
+    // (no tongue, TONGUE under 50: the breath alone starts the note, building over a tenth of a second)
+    const float breathed = S.tongue < 0.5f ? 1 - 2 * S.tongue : 0.f;
+    const float bloom = 1.f - (0.14f + 0.8f * breathed) * float(s88m::exp(-S.t / (0.036 + 0.03 * breathed)));
     float pm = S.pm * S.env * bloom * (1 + S.accent * float(s88m::exp(-S.t / 0.05)));
     float open = (1 - S.tau) * (1 - S.tau);
     if (S.fl > 0.001f) {
