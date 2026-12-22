@@ -340,6 +340,7 @@
         "hearchoices",
         "heard",
         "hearing",
+        "hit",
         "hitson",
         "hold",
         "knobrange",
@@ -1807,6 +1808,7 @@
         "hearchoices",
         "heard",
         "hearing",
+        "hit",
         "hitson",
         "hold",
         "knobrange",
@@ -2613,10 +2615,6 @@
       "step",
       "value"
     ],
-    "arrange.scroll": [
-      "by",
-      "value"
-    ],
     "arrange.view": [
       "v",
       "value"
@@ -2625,21 +2623,6 @@
       "d",
       "value"
     ],
-    "au.c": [],
-    "au.e": [
-      "value"
-    ],
-    "au.import": [
-      "v",
-      "value"
-    ],
-    "au.lane": [],
-    "au.mode": [
-      "v",
-      "value"
-    ],
-    "au.sample": [],
-    "au.wave": [],
     "aud.kind": [
       "value"
     ],
@@ -2859,8 +2842,6 @@
     "band.undo": [
       "value"
     ],
-    "bd.arrange": [],
-    "bd.dice": [],
     "cell.copyNotes": [
       "k",
       "t",
@@ -2893,27 +2874,12 @@
       "t",
       "value"
     ],
-    "ch.dot": [],
-    "ch.home": [],
-    "ch.map": [],
-    "ch.r": [],
-    "ch.v.c": [
-      "value"
-    ],
-    "ch.v.ped": [],
-    "ch.v.roll": [],
-    "ch.wheel": [],
     "chip.add": [
       "value"
     ],
     "chip.bar": [
       "mac",
       "i",
-      "value"
-    ],
-    "chip.bars": [
-      "mac",
-      "d",
       "value"
     ],
     "chip.bus": [
@@ -2923,7 +2889,6 @@
       "mac",
       "value"
     ],
-    "chip.hear": [],
     "chip.mac": [
       "mac",
       "value"
@@ -2956,7 +2921,9 @@
       "places",
       "value"
     ],
-    "chip.remove": [],
+    "chip.remove": [
+      "value"
+    ],
     "chip.set": [
       "mac",
       "v",
@@ -2966,10 +2933,6 @@
       "value"
     ],
     "chip.start": [
-      "name",
-      "value"
-    ],
-    "chip.starts": [
       "name",
       "value"
     ],
@@ -3121,7 +3084,6 @@
     "course.back": [
       "value"
     ],
-    "course.bg": [],
     "course.cantus": [
       "value"
     ],
@@ -3135,7 +3097,6 @@
     "course.find": [
       "value"
     ],
-    "course.footer": [],
     "course.forget": [
       "name",
       "value"
@@ -3147,7 +3108,6 @@
     "course.map": [
       "value"
     ],
-    "course.map.bg": [],
     "course.mark": [
       "number",
       "value"
@@ -3179,7 +3139,6 @@
       "name",
       "value"
     ],
-    "course.score": [],
     "course.show": [
       "which",
       "value"
@@ -3198,9 +3157,6 @@
       "cantus",
       "value"
     ],
-    "cpu.graph": [],
-    "cpu.lt": [],
-    "cpu.screen": [],
     "cube.focus": [
       "id",
       "value"
@@ -4061,17 +4017,6 @@
       "in",
       "value"
     ],
-    "dg.accl": [],
-    "dg.accrow": [],
-    "dg.chords": [],
-    "dg.code": [],
-    "dg.grid": [],
-    "dg.pad": [],
-    "dg.tl": [],
-    "dg.tlc": [],
-    "dg.view": [
-      "value"
-    ],
     "dialog.answer": [
       "value"
     ],
@@ -4109,7 +4054,6 @@
       "deck",
       "value"
     ],
-    "dj.leave": [],
     "dj.load": [
       "deck",
       "genre",
@@ -4118,10 +4062,6 @@
     "dj.nudge": [
       "deck",
       "dir",
-      "value"
-    ],
-    "dj.overview": [
-      "deck",
       "value"
     ],
     "dj.pitch": [
@@ -4148,28 +4088,21 @@
       "i",
       "value"
     ],
-    "dnb.knob": [
-      "id",
-      "name",
-      "value"
-    ],
     "dnb.note": [
       "s",
       "n",
       "l",
       "value"
     ],
-    "dnb.pitch": [],
+    "dnb.pitch": [
+      "value"
+    ],
     "dnb.put": [
       "s",
       "value"
     ],
-    "dnb.roll": [],
     "dnb.slice": [
       "k",
-      "value"
-    ],
-    "dnb.wave": [
       "value"
     ],
     "drum.accent": [
@@ -4211,7 +4144,6 @@
       "tab",
       "value"
     ],
-    "drv.hear": [],
     "drv.ops": [
       "k",
       "tab",
@@ -4221,11 +4153,9 @@
       "name",
       "value"
     ],
-    "drv.presets": [
-      "name",
+    "drv.remove": [
       "value"
     ],
-    "drv.remove": [],
     "drv.row.add": [
       "c",
       "tab",
@@ -4256,35 +4186,10 @@
       "tab",
       "value"
     ],
-    "drv.t": [],
     "drv.value": [
       "key",
       "value"
     ],
-    "dz.board": [],
-    "dz.del": [],
-    "dz.i.": [],
-    "dz.n.": [],
-    "dz.new": [
-      "factory",
-      "value"
-    ],
-    "dz.o.": [],
-    "dz.open": [
-      "value"
-    ],
-    "dz.path.": [],
-    "dz.ren": [],
-    "dz.studio": [
-      "name",
-      "preview",
-      "value"
-    ],
-    "dz.text": [],
-    "dz.tool": [
-      "value"
-    ],
-    "dz.use": [],
     "edit.redo": [
       "value"
     ],
@@ -4362,11 +4267,6 @@
     ],
     "filter.wander": [
       "seed",
-      "value"
-    ],
-    "fl.boxbg": [],
-    "fl.disk": [],
-    "fl.tab.": [
       "value"
     ],
     "fm.bankSave": [
@@ -4459,16 +4359,10 @@
       "seed",
       "value"
     ],
-    "fux.place": [
-      "s",
-      "n",
-      "value"
-    ],
     "fx.div": [
       "k",
       "value"
     ],
-    "fx.drag": [],
     "fx.feed": [
       "k",
       "value"
@@ -4576,14 +4470,6 @@
       "ch",
       "value"
     ],
-    "hp.back": [],
-    "hp.more": [
-      "ch",
-      "value"
-    ],
-    "hp.show": [
-      "value"
-    ],
     "icon.action": [
       "action",
       "value"
@@ -4593,7 +4479,6 @@
       "size",
       "value"
     ],
-    "icon.grid": [],
     "icon.ink": [
       "colour",
       "value"
@@ -4601,9 +4486,6 @@
     "icon.stroke": [
       "pts",
       "erase",
-      "value"
-    ],
-    "icon.swatch.": [
       "value"
     ],
     "icon.tool": [
@@ -4964,207 +4846,6 @@
     "list.choose": [
       "value"
     ],
-    "lo.alone": [
-      "value"
-    ],
-    "lo.au.wave": [],
-    "lo.card": [
-      "card",
-      "value"
-    ],
-    "lo.chip.bars": [],
-    "lo.dj.over": [
-      "deck",
-      "value"
-    ],
-    "lo.dnb.roll": [],
-    "lo.dnb.wave": [],
-    "lo.drv.p": [],
-    "lo.drv.tab": [
-      "tab",
-      "value"
-    ],
-    "lo.explain": [
-      "value"
-    ],
-    "lo.fx": [
-      "k",
-      "value"
-    ],
-    "lo.gk.grid": [],
-    "lo.gk.redo": [],
-    "lo.gk.undo": [],
-    "lo.hp.icon.": [
-      "name",
-      "value"
-    ],
-    "lo.jam.strip": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "lo.k.mod": [],
-    "lo.kb.bg": [],
-    "lo.len": [
-      "v",
-      "value"
-    ],
-    "lo.lfo": [
-      "k",
-      "value"
-    ],
-    "lo.lp.in": [],
-    "lo.lp.pos": [],
-    "lo.melody.bar": [
-      "b",
-      "value"
-    ],
-    "lo.mn.header": [],
-    "lo.mo.keys": [],
-    "lo.mx.bypass": [],
-    "lo.mx.ic": [],
-    "lo.n.grid": [],
-    "lo.n.keys": [
-      "axis",
-      "value"
-    ],
-    "lo.n.lgraph": [],
-    "lo.n.pg": [],
-    "lo.n.sp0": [],
-    "lo.n.tool": [],
-    "lo.n.view": [],
-    "lo.np.bg": [],
-    "lo.page": [
-      "d",
-      "value"
-    ],
-    "lo.ps.gdcv": [
-      "tool",
-      "value"
-    ],
-    "lo.ps.pkcv": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "lo.ps.solcv": [
-      "dir",
-      "value"
-    ],
-    "lo.pt.b.": [
-      "value"
-    ],
-    "lo.pt.brpic": [],
-    "lo.pt.pal": [],
-    "lo.rm.fux": [],
-    "lo.rm.leave": [],
-    "lo.rm.mel.tune": [],
-    "lo.rm.more": [
-      "kind",
-      "value"
-    ],
-    "lo.rm.pad": [],
-    "lo.scroll": [
-      "axis",
-      "d",
-      "to",
-      "value"
-    ],
-    "lo.sdk.kbr": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "lo.seq.full": [],
-    "lo.seq.lane": [],
-    "lo.seq.ruler": [],
-    "lo.set": [
-      "v",
-      "value"
-    ],
-    "lo.sheet": [
-      "args",
-      "cmd",
-      "i",
-      "k",
-      "kind",
-      "mode",
-      "op",
-      "p",
-      "page",
-      "slot",
-      "t",
-      "title",
-      "value"
-    ],
-    "lo.sheetClose": [
-      "value"
-    ],
-    "lo.sm.tape": [],
-    "lo.sm.wave": [
-      "group",
-      "value"
-    ],
-    "lo.so.lib.": [
-      "item",
-      "value"
-    ],
-    "lo.sp.frame": [],
-    "lo.t.posr": [],
-    "lo.tab": [
-      "tab",
-      "value"
-    ],
-    "lo.tape.tap": [],
-    "lo.tb.draw": [
-      "f",
-      "value"
-    ],
-    "lo.tb.g": [
-      "k",
-      "key",
-      "value"
-    ],
-    "lo.tb.harm": [
-      "f",
-      "value"
-    ],
-    "lo.tip": [],
-    "lo.tipClose": [
-      "value"
-    ],
-    "lo.tool": [
-      "value"
-    ],
-    "lo.track": [
-      "d",
-      "value"
-    ],
-    "lo.try.ruler": [],
-    "lo.vd.art": [
-      "k",
-      "value"
-    ],
-    "lo.vd.full": [],
-    "lo.vd.lib": [
-      "k",
-      "value"
-    ],
-    "lo.vd.photo": [
-      "k",
-      "value"
-    ],
-    "lo.vd.wipe": [],
-    "lo.view": [
-      "page",
-      "v",
-      "value"
-    ],
-    "lo.zn.keys": [],
-    "lo.zoom": [
-      "d",
-      "value"
-    ],
     "loop.bar": [
       "value"
     ],
@@ -5302,16 +4983,12 @@
       "k",
       "value"
     ],
-    "loss.stopAll": [],
+    "loss.stopAll": [
+      "value"
+    ],
     "loss.view": [
       "value"
     ],
-    "lp.cycle": [],
-    "lp.in": [],
-    "lp.k": [],
-    "lp.looper": [],
-    "lp.loss": [],
-    "lp.pos": [],
     "machine.archive": [
       "value"
     ],
@@ -5363,11 +5040,6 @@
       "op",
       "value"
     ],
-    "md.init": [],
-    "mem.view.": [
-      "value"
-    ],
-    "mem.without": [],
     "memory.view": [
       "value"
     ],
@@ -5375,7 +5047,6 @@
       "open",
       "value"
     ],
-    "menu.bg": [],
     "menu.cell": [
       "open",
       "value"
@@ -5767,7 +5438,6 @@
     "motion.at": [
       "value"
     ],
-    "motion.cost": [],
     "motion.del": [
       "value"
     ],
@@ -5827,10 +5497,6 @@
       "key",
       "value"
     ],
-    "motion.preview": [
-      "preview",
-      "value"
-    ],
     "motion.raise": [
       "d",
       "value"
@@ -5845,10 +5511,6 @@
       "key",
       "value"
     ],
-    "motion.stage": [
-      "ch",
-      "value"
-    ],
     "motion.tab": [
       "key",
       "value"
@@ -5856,7 +5518,6 @@
     "motion.text": [
       "value"
     ],
-    "motion.timeline": [],
     "motion.tool": [
       "key",
       "value"
@@ -5865,37 +5526,6 @@
       "value"
     ],
     "motion.wait": [
-      "value"
-    ],
-    "mx.bands": [],
-    "mx.corr": [],
-    "mx.dac": [],
-    "mx.dip": [],
-    "mx.gadd": [],
-    "mx.gdyn": [],
-    "mx.glat": [],
-    "mx.gsel": [],
-    "mx.itab.": [],
-    "mx.lat": [],
-    "mx.mgr": [],
-    "mx.mhead": [],
-    "mx.mlev": [],
-    "mx.mout": [],
-    "mx.ms": [],
-    "mx.pins": [],
-    "mx.place": [],
-    "mx.psel": [],
-    "mx.reset": [],
-    "mx.ro.": [],
-    "mx.scrollbg": [],
-    "mx.sel": [],
-    "mx.smart": [],
-    "mx.smi": [],
-    "mx.smm": [],
-    "mx.stsel": [
-      "value"
-    ],
-    "mx.view.": [
       "value"
     ],
     "note.add": [
@@ -5945,7 +5575,6 @@
       "k",
       "value"
     ],
-    "op.dpic": [],
     "op.face": [
       "k",
       "v",
@@ -5985,16 +5614,9 @@
       "k",
       "value"
     ],
-    "op.morphMode": [
-      "k",
-      "value"
-    ],
     "op.partial": [
       "h",
       "k",
-      "value"
-    ],
-    "op.preset": [
       "value"
     ],
     "op.rack": [
@@ -6020,7 +5642,6 @@
       "k",
       "value"
     ],
-    "op.sel": [],
     "op.select": [
       "k",
       "value"
@@ -6118,9 +5739,6 @@
       "ch",
       "value"
     ],
-    "paint.b.": [
-      "value"
-    ],
     "paint.beats": [
       "value",
       "slot"
@@ -6128,7 +5746,6 @@
     "paint.bg": [
       "value"
     ],
-    "paint.br.pic": [],
     "paint.brush": [
       "value"
     ],
@@ -6140,7 +5757,6 @@
     "paint.brushHandle": [],
     "paint.brushOutline": [],
     "paint.brushTurn": [],
-    "paint.canvas": [],
     "paint.clear": [
       "value"
     ],
@@ -6181,7 +5797,6 @@
     "paint.fg": [
       "value"
     ],
-    "paint.fgbg": [],
     "paint.focus": [
       "value"
     ],
@@ -6245,12 +5860,6 @@
       "key",
       "value"
     ],
-    "paint.overview": [
-      "dx",
-      "dy",
-      "value"
-    ],
-    "paint.pal": [],
     "paint.palette": [
       "value"
     ],
@@ -6260,10 +5869,6 @@
       "value"
     ],
     "paint.panel": [
-      "key",
-      "value"
-    ],
-    "paint.photo.canvas": [
       "key",
       "value"
     ],
@@ -6327,38 +5932,17 @@
     "paint.text.face": [
       "value"
     ],
-    "paint.text.preview": [],
     "paint.text.words": [
-      "value"
-    ],
-    "paint.thumb.": [
       "value"
     ],
     "paint.tool": [
       "key",
       "value"
     ],
-    "paint.tv.pal": [],
     "paint.twitter": [
       "value"
     ],
     "paint.zoom": [
-      "value"
-    ],
-    "pat.all": [
-      "value"
-    ],
-    "pat.arrange": [],
-    "pat.copyHere": [],
-    "pat.del": [],
-    "pat.dup": [],
-    "pat.init": [],
-    "pat.new": [],
-    "pat.rf.c": [],
-    "pat.spl": [],
-    "pat.uses": [],
-    "pat.vary": [],
-    "pat.view.": [
       "value"
     ],
     "patch.value": [
@@ -6555,22 +6139,8 @@
       "t",
       "value"
     ],
-    "perform.gesture": [
-      "final",
-      "k",
-      "play",
-      "record",
-      "smooth",
-      "t",
-      "value"
-    ],
     "perform.hold": [
       "v",
-      "value"
-    ],
-    "perform.master": [
-      "final",
-      "k",
       "value"
     ],
     "perform.play": [
@@ -6595,21 +6165,9 @@
     "perform.stop": [
       "value"
     ],
-    "pf.heads": [],
-    "pf.m": [
-      "k",
-      "value"
-    ],
-    "pf.rxbar": [],
-    "pf.set.": [
-      "value"
-    ],
-    "pf.tn": [],
     "phrase.fugue": [],
     "phrase.move": [],
     "phrase.put": [],
-    "pl.reset": [],
-    "pl.still": [],
     "place.air": [
       "value"
     ],
@@ -6741,8 +6299,6 @@
       "i",
       "value"
     ],
-    "pop.away": [],
-    "pop.bg": [],
     "pop.close": [
       "value"
     ],
@@ -6902,59 +6458,6 @@
       "seed",
       "value"
     ],
-    "ps.bd.cue.": [
-      "cue",
-      "value"
-    ],
-    "ps.bd.stage": [
-      "t",
-      "value"
-    ],
-    "ps.dt.ans": [],
-    "ps.dt.strip": [
-      "deg",
-      "value"
-    ],
-    "ps.gd.cap": [],
-    "ps.gd.field": [
-      "tool",
-      "value"
-    ],
-    "ps.jam.join": [],
-    "ps.jam.leave": [],
-    "ps.jam.strip": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "ps.pk.m.": [
-      "mode",
-      "value"
-    ],
-    "ps.pk.pad": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "ps.pk.surf": [
-      "n",
-      "tap",
-      "value"
-    ],
-    "ps.sb.card": [
-      "value"
-    ],
-    "ps.sb.write": [],
-    "ps.sol.commit": [],
-    "ps.sol.space": [
-      "dir",
-      "value"
-    ],
-    "ps.sub.commit": [],
-    "ps.sub.map": [
-      "i",
-      "value"
-    ],
     "remix.amount": [
       "value"
     ],
@@ -6972,11 +6475,6 @@
       "value"
     ],
     "remix.mix": [
-      "value"
-    ],
-    "remix.pad": [
-      "mode",
-      "on",
       "value"
     ],
     "remix.seed": [
@@ -7022,16 +6520,6 @@
     "rhythm.show": [
       "value"
     ],
-    "rk.end": [],
-    "rk.i.": [],
-    "rk.k.": [
-      "id",
-      "name",
-      "value"
-    ],
-    "rk.m.": [],
-    "rk.o.": [],
-    "rk.rack": [],
     "roll.chord": [
       "value"
     ],
@@ -7041,8 +6529,6 @@
     "roll.fold": [
       "value"
     ],
-    "roll.grid": [],
-    "roll.key": [],
     "roll.scrollx": [
       "by",
       "value"
@@ -7064,7 +6550,6 @@
     "room.apply": [
       "value"
     ],
-    "room.applyBtn": [],
     "room.back": [
       "value"
     ],
@@ -7100,39 +6585,31 @@
     "room.copy": [
       "value"
     ],
-    "room.copyBtn": [],
     "room.counts": [
-      "value"
-    ],
-    "room.dot": [
-      "k",
-      "value"
-    ],
-    "room.drum.": [
-      "pad",
-      "s",
       "value"
     ],
     "room.ear.pick": [
       "i",
       "value"
     ],
-    "room.ear.play": [],
-    "room.edit": [],
+    "room.ear.play": [
+      "value"
+    ],
+    "room.edit": [
+      "value"
+    ],
     "room.example": [
       "value"
     ],
     "room.floppy": [
       "value"
     ],
-    "room.floppyBtn": [],
     "room.form.play": [
       "value"
     ],
     "room.fresh": [
       "value"
     ],
-    "room.freshBtn": [],
     "room.genre": [
       "name",
       "value"
@@ -7140,23 +6617,12 @@
     "room.hearFix": [
       "value"
     ],
-    "room.knob.": [
-      "id",
-      "name",
+    "room.leave": [
       "value"
     ],
-    "room.layoutBtn": [
-      "fromRoom",
+    "room.lesson": [
       "value"
     ],
-    "room.leave": [],
-    "room.lesson": [],
-    "room.mel.bed": [],
-    "room.mel.copy": [],
-    "room.mel.grid": [],
-    "room.mel.minor": [],
-    "room.mel.play": [],
-    "room.mel.roll": [],
     "room.melody.bars": [
       "n",
       "value"
@@ -7209,7 +6675,6 @@
       "genre",
       "value"
     ],
-    "room.pad.": [],
     "room.part": [
       "t",
       "value"
@@ -7221,27 +6686,9 @@
     "room.play": [
       "value"
     ],
-    "room.playBtn": [
-      "fromRoom",
-      "value"
-    ],
     "room.roll": [
       "value"
     ],
-    "room.s.fader": [],
-    "room.s.placed": [
-      "value"
-    ],
-    "room.s.play": [],
-    "room.s.slot": [
-      "value"
-    ],
-    "room.s.view.": [
-      "id",
-      "value"
-    ],
-    "room.select": [],
-    "room.seq.n": [],
     "room.show": [
       "value"
     ],
@@ -7256,8 +6703,6 @@
     "room.try": [
       "value"
     ],
-    "room.write.example": [],
-    "room.write.play": [],
     "sample.audition": [
       "group",
       "value"
@@ -7282,9 +6727,6 @@
     "sample.era": [
       "value"
     ],
-    "sample.import": [
-      "value"
-    ],
     "sample.importEra": [
       "value"
     ],
@@ -7297,13 +6739,7 @@
     "sample.loopNext": [
       "value"
     ],
-    "sample.next": [
-      "value"
-    ],
     "sample.play": [
-      "value"
-    ],
-    "sample.prev": [
       "value"
     ],
     "sample.resample": [
@@ -7320,46 +6756,6 @@
     ],
     "sample.use": [
       "group",
-      "value"
-    ],
-    "sb.autofix": [],
-    "sb.box.": [
-      "value"
-    ],
-    "sb.code": [
-      "mode",
-      "value"
-    ],
-    "sb.floppy": [],
-    "sb.gut.": [
-      "value"
-    ],
-    "sb.ins.col": [
-      "value"
-    ],
-    "sb.leave": [],
-    "sb.link": [],
-    "sb.llm": [],
-    "sb.mode": [
-      "mode",
-      "value"
-    ],
-    "sb.paste": [],
-    "sb.pi.": [
-      "kind",
-      "value"
-    ],
-    "sb.prompt": [],
-    "sb.save": [],
-    "sb.spec": [],
-    "sb.spl": [],
-    "sb.undo": [],
-    "sb.valid": [],
-    "scene.capture": [
-      "value"
-    ],
-    "scene.color": [
-      "i",
       "value"
     ],
     "scene.delete": [
@@ -7462,28 +6858,12 @@
     "sdk.exportFloppy": [
       "value"
     ],
-    "sdk.floppyBtn": [],
-    "sdk.les.again": [
-      "k",
-      "value"
-    ],
-    "sdk.les.back": [
-      "value"
-    ],
-    "sdk.les.hide": [
-      "value"
-    ],
-    "sdk.les.next": [
-      "value"
-    ],
     "sdk.list": [
       "value"
     ],
-    "sdk.shareBtn": [],
     "sdk.shareUrl": [
       "value"
     ],
-    "sdk.specBtn": [],
     "sdk.validate": [
       "value"
     ],
@@ -7625,20 +7005,6 @@
       "v",
       "value"
     ],
-    "sm.audio": [],
-    "sm.cube": [],
-    "sm.import": [],
-    "sm.resample": [],
-    "sm.tapeg": [],
-    "sm.wave": [],
-    "snd.init": [],
-    "snd.kind": [
-      "value"
-    ],
-    "snd.look": [],
-    "snd.preset": [],
-    "snd.save": [],
-    "snd.sounds": [],
     "solid.add": [],
     "solid.amb": [
       "value"
@@ -7676,11 +7042,6 @@
       "on",
       "value"
     ],
-    "solid.lib.item.": [
-      "item",
-      "value"
-    ],
-    "solid.lib.items": [],
     "solid.light": [
       "n",
       "key",
@@ -7691,22 +7052,7 @@
       "tip",
       "value"
     ],
-    "song.add": [],
-    "song.auto": [
-      "d",
-      "value"
-    ],
     "song.bpm": [],
-    "song.chords": [],
-    "song.copy": [],
-    "song.del": [
-      "d",
-      "value"
-    ],
-    "song.film": [],
-    "song.follow": [],
-    "song.ghost": [],
-    "song.grid": [],
     "song.init": [
       "value"
     ],
@@ -7731,29 +7077,13 @@
     "song.put": [
       "value"
     ],
-    "song.ruler": [],
     "song.scale": [
       "value"
     ],
-    "song.scenes": [],
     "song.swing": [
       "value"
     ],
-    "song.trk": [],
     "song.tuning": [
-      "value"
-    ],
-    "song.tx": [],
-    "song.unlink": [],
-    "song.view.": [
-      "value"
-    ],
-    "song.zoomin": [
-      "d",
-      "value"
-    ],
-    "song.zoomout": [
-      "d",
       "value"
     ],
     "sound.add": [
@@ -7804,12 +7134,6 @@
     "sound.toDriver": [
       "value"
     ],
-    "sp.effect.bands": [],
-    "sp.pixel.frame": [
-      "playing",
-      "value"
-    ],
-    "sp.src": [],
     "spl.action": [
       "action",
       "row",
@@ -7936,23 +7260,6 @@
       "source",
       "hear"
     ],
-    "st.builder": [],
-    "st.buildSpl": [],
-    "st.gridbg": [],
-    "st.l": [],
-    "st.notes": [],
-    "st.openDaw": [
-      "name",
-      "value"
-    ],
-    "st.tile.": [
-      "name",
-      "value"
-    ],
-    "staff.n.": [
-      "idxs",
-      "value"
-    ],
     "step.pitch": [
       "n",
       "s",
@@ -7963,31 +7270,6 @@
       "v",
       "value"
     ],
-    "stu.b.": [
-      "n",
-      "n",
-      "value"
-    ],
-    "stu.d.": [
-      "pad",
-      "value"
-    ],
-    "stu.part": [
-      "t",
-      "value"
-    ],
-    "studio.builderBtn": [
-      "fromPlay",
-      "value"
-    ],
-    "studio.fresh": [
-      "value"
-    ],
-    "studio.freshBtn": [],
-    "studio.keep": [
-      "value"
-    ],
-    "studio.keepBtn": [],
     "studio.keys": [
       "name",
       "card",
@@ -7996,22 +7278,11 @@
       "group",
       "value"
     ],
-    "studio.leave": [
-      "value"
-    ],
-    "studio.leaveBtn": [],
-    "studio.open": [
-      "name",
-      "value"
-    ],
     "studio.put": [
       "name",
       "card",
       "tool",
       "t",
-      "value"
-    ],
-    "study.footer": [
       "value"
     ],
     "sub.add": [
@@ -8072,8 +7343,6 @@
       "v",
       "value"
     ],
-    "sys.lines": [],
-    "sys.verdict": [],
     "table.addFrame": [
       "value"
     ],
@@ -8225,8 +7494,6 @@
     "tape.play": [
       "value"
     ],
-    "tape.playBtn": [],
-    "tape.rechead": [],
     "tape.record": [
       "value"
     ],
@@ -8246,17 +7513,6 @@
       "value"
     ],
     "tape.wear": [
-      "value"
-    ],
-    "tb.copy": [],
-    "tb.del": [],
-    "tb.draw": [],
-    "tb.gen": [],
-    "tb.harm": [],
-    "tb.hear": [],
-    "tb.new": [],
-    "tb.use": [],
-    "tb.view.": [
       "value"
     ],
     "text.type": [
@@ -8424,9 +7680,6 @@
     "transport.toggle": [
       "value"
     ],
-    "trk.add": [],
-    "trk.del": [],
-    "trk.dup": [],
     "tuning.import": [
       "where",
       "value"
@@ -8436,22 +7689,6 @@
       "where",
       "value"
     ],
-    "tutorial.skip": [
-      "value"
-    ],
-    "tutorial.start": [
-      "key",
-      "value"
-    ],
-    "tutorial.stop": [
-      "value"
-    ],
-    "vc.head": [],
-    "vc.show": [
-      "value"
-    ],
-    "vc.values0": [],
-    "vc.values1": [],
     "vid.aa": [
       "value"
     ],
@@ -8462,6 +7699,7 @@
       "value"
     ],
     "vid.artPick": [
+      "k",
       "value"
     ],
     "vid.artPut": [
@@ -8476,12 +7714,6 @@
       "speed",
       "knobs",
       "seed",
-      "value"
-    ],
-    "vid.blocksAir": [
-      "value"
-    ],
-    "vid.box": [
       "value"
     ],
     "vid.boxAd": [
@@ -8539,7 +7771,6 @@
     "vid.cart": [
       "value"
     ],
-    "vid.cartSlot": [],
     "vid.clip": [
       "ch",
       "value"
@@ -8603,10 +7834,6 @@
     "vid.disk": [
       "value"
     ],
-    "vid.envCurve": [
-      "ch",
-      "value"
-    ],
     "vid.findClip": [
       "k",
       "ch",
@@ -8625,7 +7852,6 @@
     "vid.fullOff": [
       "value"
     ],
-    "vid.fullPic": [],
     "vid.fx": [
       "ch",
       "value"
@@ -8676,6 +7902,7 @@
       "value"
     ],
     "vid.libPick": [
+      "k",
       "value"
     ],
     "vid.libPut": [
@@ -8685,8 +7912,8 @@
       "value"
     ],
     "vid.mangle": [],
-    "vid.meter": [],
     "vid.more": [
+      "open",
       "value"
     ],
     "vid.photoCat": [
@@ -8696,13 +7923,10 @@
       "value"
     ],
     "vid.photoPick": [
+      "k",
       "value"
     ],
     "vid.photoPut": [
-      "value"
-    ],
-    "vid.pic": [
-      "ch",
       "value"
     ],
     "vid.place": [
@@ -8744,7 +7968,10 @@
       "k",
       "value"
     ],
-    "vid.scenes": [],
+    "vid.scenes": [
+      "open",
+      "value"
+    ],
     "vid.screen": [
       "value"
     ],
@@ -8759,26 +7986,11 @@
     "vid.showMusic": [
       "value"
     ],
-    "vid.shows": [
-      "ch",
-      "value"
-    ],
-    "vid.snapshot": [
-      "value"
-    ],
-    "vid.soc.": [
-      "format",
-      "value"
-    ],
     "vid.social": [
       "format",
       "value"
     ],
     "vid.source": [
-      "ch",
-      "value"
-    ],
-    "vid.strip": [
       "ch",
       "value"
     ],
@@ -8807,24 +8019,7 @@
     "vid.titleCard": [
       "value"
     ],
-    "vid.tl.ch": [],
-    "vid.tl.frame": [
-      "value"
-    ],
-    "vid.tl.gen": [],
-    "vid.tl.join": [],
-    "vid.tl.load": [],
-    "vid.tl.row": [],
-    "vid.tl.ruler": [
-      "step",
-      "value"
-    ],
-    "vid.tl.trim": [],
-    "vid.tryEditor": [],
     "vid.view": [
-      "value"
-    ],
-    "vid.view.": [
       "value"
     ],
     "vid.visible": [
@@ -8835,7 +8030,6 @@
     "vid.wide": [
       "value"
     ],
-    "vid.wipe": [],
     "vid.wipeFam": [
       "value"
     ],
@@ -8852,10 +8046,6 @@
     ],
     "vid.wprog": [
       "ch",
-      "value"
-    ],
-    "view.lores": [
-      "on",
       "value"
     ],
     "view.more": [
@@ -8955,8 +8145,6 @@
       "k",
       "value"
     ],
-    "wd.lead": [],
-    "wd.w": [],
     "words.edit": [
       "i",
       "value"
@@ -8979,15 +8167,6 @@
     ],
     "words.unpron": [
       "word",
-      "value"
-    ],
-    "zc.lock": [],
-    "zn.add": [],
-    "zn.bar": [],
-    "zn.clear": [],
-    "zn.keys": [],
-    "zn.midi": [],
-    "zn.tab.": [
       "value"
     ],
     "zone.add": [
@@ -9042,7 +8221,7 @@
       "value"
     ]
   },
-  "iconsCount": 440,
+  "iconsCount": 441,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
