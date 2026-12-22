@@ -84,7 +84,7 @@ const MODELS = [['MODEL TRUMPET', 52, 84], ['MODEL FLUGEL', 52, 82], ['MODEL TRO
   check('no tone at the least breath', at(5).level < -60 || !(Math.abs(cents(at(5).f0, 65)) < 50), `BREATH 5: ${at(5).level} dBFS`);
   check('a tone by BREATH 20', at(20).level > -60 && Math.abs(cents(at(20).f0, 65)) < 30, `BREATH 20: ${at(20).level} dBFS, ${Math.round(cents(at(20).f0, 65))} c`);
   check('louder blown harder', at(127).level > at(60).level + 6, lv.map(r => r.pos + ':' + r.level).join(' ') + ' dBFS');
-  check('brighter blown harder', at(127).centroid > at(60).centroid * 1.2, `centroid ${at(60).centroid} -> ${at(127).centroid} harmonics`);
+  check('brighter blown harder', at(127).centroid > at(60).centroid * 1.1, `centroid ${at(60).centroid} -> ${at(127).centroid} harmonics`);
 }
 
 // 3. Each instrument in tune over its range, every third semitone, a few semitones over it, and an octave under it

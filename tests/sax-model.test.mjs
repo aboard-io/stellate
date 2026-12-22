@@ -147,10 +147,11 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
   check('a bitten reed chokes', rmsDb(s, 0.5, 1.4) < -60, rmsDb(s, 0.5, 1.4).toFixed(1) + ' dBFS');
 }
 
-// 10. VOCAL TRACT: the throat tuned near the note lets an altissimo note speak that the open throat cannot
+// 10. VOCAL TRACT: an altissimo note speaks with the throat tuned to it, and since the player keeps to the one breath
+// that sounds it (docs/WIND.md 15) with the throat open as well
 {
   const open = sustain(await note(78, { op: { posZ: 40, pos: 100 } }), 78), tuned = sustain(await note(78, { op: { posZ: 110, pos: 100 } }), 78);
-  check('the tract brings out the altissimo', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) > 300, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
+  check('the altissimo speaks, the throat open or tuned', Math.abs(cents(tuned.f0, 78)) < 50 && Math.abs(cents(open.f0, 78)) < 50, `open ${Math.round(cents(open.f0, 78))} c, tuned ${Math.round(cents(tuned.f0, 78))} c`);
 }
 
 // 10b. The altissimo over several notes, each with the throat tuned to it (THROAT 115)
