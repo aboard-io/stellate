@@ -1,7 +1,6 @@
 // The library's index and its rules (docs/PRESET-LIBRARY.md). tools/presets.js calls build() and check() on what the
 // scripts of ui/spl/presets make, and writes ui/presets/library.json.
 //   node tools/library.js                 the rules, checked on ui/presets as it is; and how many there are of what
-//   node tools/library.js --aliases       every old name and what it is now: kind, old, new, tab between
 //   node tools/library.js --facts FILE    tools/library-facts.json from a survey (build/s88survey ui > FILE)
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -47,14 +46,8 @@ function check(lists, lib) {
   const place = new Map(); // kind/family -> groups
   for (const s of lib.tree) for (const k of s.kinds) for (const f of s.families) place.set(k + '/' + f.name, f);
   for (const [kind, list] of Object.entries(lists)) {
-    const own = new Map(), had = new Map(), say = (p, w) => bad.push(kind + ': ' + p.name + ': ' + w);
+    const own = new Map(), say = (p, w) => bad.push(kind + ': ' + p.name + ': ' + w);
     for (const p of list) { const f = fold(p.name); if (own.has(f)) say(p, 'the name twice'); own.set(f, p); }
-    for (const p of list) for (const w of p.was || []) {
-      const f = fold(w);
-      if (own.has(f)) say(p, 'was "' + w + '", which is a name now' + (own.get(f) === p ? ' (its own: not needed)' : ''));
-      if (had.has(f)) say(p, 'was "' + w + '", and so was ' + had.get(f).name);
-      had.set(f, p);
-    }
     for (const p of list) {
       for (const w of nameFaults(kind, p)) say(p, w);
       const f = place.get(kind + '/' + p.cat);
@@ -93,11 +86,9 @@ function build(lists, T, files) {
   for (const [kind, list] of Object.entries(lists)) for (const p of list) {
     const fact = (facts[kind] || {})[p.name];
     const it = { id: idOf(kind, p.name), kind, name: p.name, family: p.cat, group: p.group, tags: tagsOf(kind, p, fact), about: p.about };
-    if (p.was) it.was = p.was;
     if (p.ref != null) it.ref = p.ref;
     if (p.home != null) it.home = p.home;
-    if (p.retired) it.retired = p.retired;
-    if (fact) { it.cost = fact.cpu; if (fact.similar) it.similar = fact.similar.filter(n => list.some(q => q.name === n && !q.retired)).map(n => idOf(kind, n)); }
+    if (fact) { it.cost = fact.cpu; if (fact.similar) it.similar = fact.similar.filter(n => list.some(q => q.name === n)).map(n => idOf(kind, n)); }
     items.push(it);
   }
   // the parts: kept where they are, by the names they have there; listed here so that one search finds them
@@ -136,14 +127,13 @@ if (require.main === module) {
   const a = process.argv.slice(2);
   if (a[0] === '--facts') { console.log(facts(a[1]) + ' sounds measured; now node tools/presets.js'); process.exit(0); }
   const lib = J('presets/library.json'), lists = {};
-  if (a[0] === '--aliases') { for (const it of lib.items) for (const w of it.was || []) console.log([it.kind, w, it.name].join('\t')); process.exit(0); }
   for (const it of lib.items) if (it.group && !['waves', 'recordings', 'racks', 'effects', 'wear'].includes(it.kind)) {
     (lists[it.kind] = lists[it.kind] || []).push(lib.files.includes(it.kind) ? null : Object.assign({ cat: it.family }, it, { tags: undefined }));
   }
   for (const k of lib.files) lists[k] = J('presets/' + k + '.json');
   const bad = check(lists, lib);
   for (const b of bad) console.error(b);
-  for (const s of lib.tree) { const of = lib.items.filter(i => s.kinds.includes(i.kind) && !i.retired); console.log(s.shelf.padEnd(12) + String(of.length).padStart(5) + '  ' + s.families.map(f => f.name + ' ' + of.filter(i => i.family === f.name).length).join(', ')); }
-  console.log(lib.items.length + ' in the library, ' + lib.items.filter(i => i.retired).length + ' retired; ' + (bad.length ? bad.length + ' faults' : 'every name keeps the rule'));
+  for (const s of lib.tree) { const of = lib.items.filter(i => s.kinds.includes(i.kind)); console.log(s.shelf.padEnd(12) + String(of.length).padStart(5) + '  ' + s.families.map(f => f.name + ' ' + of.filter(i => i.family === f.name).length).join(', ')); }
+  console.log(lib.items.length + ' in the library; ' + (bad.length ? bad.length + ' faults' : 'every name keeps the rule'));
   process.exit(bad.length ? 1 : 0);
 }

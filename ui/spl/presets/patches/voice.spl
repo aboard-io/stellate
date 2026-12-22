@@ -7,7 +7,7 @@ let presets = []
 # ---- solo voice
 
 push(presets, patch({
-  name: "Lead singer, sung", was: ["VOX LEAD"], cat: "Voice", group: "Solo voice", tags: ["lyrics", "legato"],
+  name: "Lead singer, sung", cat: "Voice", group: "Solo voice", tags: ["lyrics", "legato"],
   about: "One singer with strong vibrato; type the words.",
   patch: {
     filter: 0, width: 70, speech: {vib: 80},
@@ -18,7 +18,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Alto, sung", was: ["CHOIR 1"], cat: "Voice", group: "Solo voice", tags: ["lyrics"],
+  name: "Alto, sung", cat: "Voice", group: "Solo voice", tags: ["lyrics"],
   about: "One alto; type the words.",
   patch: {
     cut: 86, width: 70,
@@ -29,7 +29,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Soprano, sung", was: ["SOPRANO"], cat: "Voice", group: "Solo voice", home: 67, tags: ["lyrics", "legato"],
+  name: "Soprano, sung", cat: "Voice", group: "Solo voice", home: 67, tags: ["lyrics", "legato"],
   about: "One soprano; type the words.",
   patch: {
     cut: 84, width: 70, speech: {vib: 85},
@@ -57,7 +57,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Aah soprano, synth", was: ["FOF SOPRANO"], cat: "Voice", group: "Solo voice", home: 67,
+  name: "Aah soprano, synth", cat: "Voice", group: "Solo voice", home: 67,
   tags: ["vowel", "aah"],
   about: "A soprano's vowel made from bursts of sine, held as long as the key.",
   patch: {
@@ -70,7 +70,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Buzzing vowel, synth", was: ["VOSIM VOICE"], cat: "Voice", group: "Solo voice", tags: ["vowel"],
+  name: "Buzzing vowel, synth", cat: "Voice", group: "Solo voice", tags: ["vowel"],
   about: "A vowel from trains of short pulses, near an old speech chip.",
   patch: {
     ops: [{type: "FORMANT", wave: 1, pos: 50, env: {a: 20, d: 500, s: 90, r: 250}, posY: 50, posZ: 0, dens: 50}],
@@ -82,7 +82,7 @@ push(presets, patch({
 # ---- choir
 
 push(presets, patch({
-  name: "Aah choir, cube", was: ["CUBE CHOIR"], cat: "Voice", group: "Choir", tags: ["held", "aah"],
+  name: "Aah choir, cube", cat: "Voice", group: "Choir", tags: ["held", "aah"],
   about: "A choir on aah as a cube of waves.",
   patch: {
     filter: 0,
@@ -105,7 +105,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Ooh choir, cube", was: ["CUBE OOH"], cat: "Voice", group: "Choir", tags: ["held", "ooh"],
+  name: "Ooh choir, cube", cat: "Voice", group: "Choir", tags: ["held", "ooh"],
   about: "A choir on ooh as a cube of waves, dark and round.",
   patch: {
     filter: 0,
@@ -128,7 +128,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Rebuilt choir", was: ["RESYNTH CHOIR"], cat: "Voice", group: "Choir", tags: ["held", "aah"],
+  name: "Rebuilt choir", cat: "Voice", group: "Choir", tags: ["held", "aah"],
   about: "A recorded choir taken apart into sine waves and put together again.",
   patch: {
     filter: 0, width: 70,
@@ -178,7 +178,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tenor duet, sung", was: ["CHOIR 2"], cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  name: "Tenor duet, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "Two tenors, the second in harmony; type the words.",
   patch: {
     cut: 86, width: 70,
@@ -189,7 +189,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Alto trio, sung", was: ["CHOIR 3"], cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  name: "Alto trio, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "Three altos in harmony; type the words.",
   patch: {
     cut: 86, width: 70,
@@ -205,7 +205,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Soprano quartet, sung", was: ["CHOIR 4"], cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  name: "Soprano quartet, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "Four sopranos in harmony over a recorded choir; type the words.",
   patch: {
     cut: 86, width: 70,
@@ -222,7 +222,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Fifths choir, sung", was: ["FIFTHS CHOIR"], cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  name: "Fifths choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "A choir that adds a fifth to every note; type the words.",
   patch: {
     cut: 86, width: 70,
@@ -238,7 +238,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Wide choir, sung", was: ["SPREAD CHOIR"], cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  name: "Wide choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
   about: "A choir in open harmony, spread across the room.",
   patch: {
     cut: 86, width: 100,
@@ -254,7 +254,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Bass choir, sung", was: ["BASS SINGERS"], cat: "Voice", group: "Choir", tags: ["lyrics"],
+  name: "Bass choir, sung", cat: "Voice", group: "Choir", tags: ["lyrics"],
   about: "Three bass singers together; type the words.",
   patch: {
     cut: 90, width: 70,
@@ -270,7 +270,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Choir, sampled", was: ["SAMPLED CHOIR"], cat: "Voice", group: "Choir", tags: ["held", "aah"],
+  name: "Choir, sampled", cat: "Voice", group: "Choir", tags: ["held", "aah"],
   about: "A recorded choir on aah and ooh.",
   patch: {
     cut: 92, keytrack: 35, width: 70,
@@ -290,41 +290,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Rolling choir, sung", was: ["STRUM CHOIR"], cat: "Voice", group: "Choir", tags: ["lyrics"],
-  about: "Two sets of voices, the second rolling the chord in after the first.",
-  patch: {
-    cut: 86, width: 90,
-    ops: [
-      {type: "VOICE", engine: 5, vel: 40, env: {a: 80, d: 900, s: 90, r: 600}, choir: 2, voiceType: 2, cons: 80, breath: 50},
-      {
-        type: "VOICE", engine: 5, level: 80, pan: 20, vel: 40, env: {a: 30, d: 700, s: 90, r: 400}, voiceType: 3, cons: 80,
-        breath: 50,
-        mangles: [{type: "STRUM", on: 1, p: {time: 70, dir: 2}}, {type: "ROLL", on: 1, p: {chance: 30, count: 2, decay: 25}}],
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 28}, {src: 7, dst: "SPEECH VIB", amt: 45}],
-  },
-  lyric: "ah men ah men", note: "the altos hold the chord; the top singer (B) strums it, now and then twice",
-}))
-
-push(presets, patch({
-  name: "Coded choir", was: ["LPC CHOIR"], cat: "Voice", group: "Choir", tags: ["held", "aah"],
-  about: "A recorded choir squeezed through a speech coder.",
-  patch: {
-    filter: 0, width: 60,
-    ops: [
-      {
-        type: "FORMANT", wave: 3, pos: 10, sample: "CHOIR AAH", env: {a: 60, d: 1000, s: 100, r: 600}, posY: 64,
-        posZ: 20, dens: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "TABLE Z", amt: 60}],
-  },
-  note: "the choir as a filter, a buzz as its throat",
-}))
-
-push(presets, patch({
-  name: "Aah ensemble, synth", was: ["FOF ENSEMBLE"], cat: "Voice", group: "Choir", tags: ["vowel", "aah"],
+  name: "Aah ensemble, synth", cat: "Voice", group: "Choir", tags: ["vowel", "aah"],
   about: "Several synthesised singers on one vowel.",
   patch: {
     filter: 0, width: 70,
@@ -341,7 +307,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Choir on a saw", was: ["SAW CHOIR"], cat: "Voice", group: "Choir", tags: ["held"],
+  name: "Choir on a saw", cat: "Voice", group: "Choir", tags: ["held"],
   about: "A choir's spectrum laid over a saw.",
   patch: {
     filter: 0, width: 80,
@@ -359,7 +325,7 @@ push(presets, patch({
 # ---- chant
 
 push(presets, patch({
-  name: "Low chant, sung", was: ["CHANT BASSES"], cat: "Voice", group: "Chant", tags: ["lyrics", "drone"],
+  name: "Low chant, sung", cat: "Voice", group: "Chant", tags: ["lyrics", "drone"],
   about: "Low men's voices, slow in and slow out, for one held line.",
   patch: {
     cut: 92, width: 70, speech: {rate: 80, size: 110, vib: 10, glide: 60},
@@ -375,7 +341,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Chant and organ drone", was: ["CHANT DRONE"], cat: "Voice", group: "Chant", tags: ["drone"],
+  name: "Chant and organ drone", cat: "Voice", group: "Chant", tags: ["drone"],
   about: "A held low voice over a recorded church organ.",
   patch: {
     cut: 92, width: 70,
@@ -392,7 +358,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Schola, sung", was: ["SCHOLA"], cat: "Voice", group: "Chant", tags: ["lyrics"],
+  name: "Schola, sung", cat: "Voice", group: "Chant", tags: ["lyrics"],
   about: "Tenors and basses in unison, as in plainchant.",
   patch: {
     cut: 92, width: 80, speech: {rate: 85, size: 105, vib: 15, glide: 50},
@@ -409,7 +375,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Organum pair, sung", was: ["ORGANALIS"], cat: "Voice", group: "Chant", tags: ["lyrics"],
+  name: "Organum pair, sung", cat: "Voice", group: "Chant", tags: ["lyrics"],
   about: "Two basses for the slow second line of organum.",
   patch: {
     cut: 92, width: 70, speech: {rate: 85, size: 110, vib: 12, glide: 50},
@@ -420,7 +386,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Cantor, sung", was: ["CANTOR"], cat: "Voice", group: "Chant", tags: ["lyrics", "legato"],
+  name: "Cantor, sung", cat: "Voice", group: "Chant", tags: ["lyrics", "legato"],
   about: "One man's voice, free and close, before the others answer.",
   patch: {
     cut: 88, width: 70, speech: {rate: 85, vib: 20, glide: 50},
@@ -433,25 +399,7 @@ push(presets, patch({
 # ---- speech and robot
 
 push(presets, patch({
-  name: "Low-fi robot voice", was: ["ROBOT VOX"], cat: "Voice", group: "Speech and robot", tags: ["spoken"],
-  about: "The robot voice cut to eight bits, words in one flat tone.",
-  patch: {
-    filter: 0, fenv: 12, menv: {a: 10, s: 40, r: 200}, bits: 8, rate: 2,
-    speech: {rate: 110, size: 90, vib: 0, glide: 0},
-    ops: [{type: "VOICE", engine: 0, vel: 45, env: {a: 5, d: 300, s: 90, r: 80}, voiceType: 4, style: 8, diction: 88, cons: 90, breath: 0}],
-    lfo: [
-      {rate: 86, delay: 300, depth: 0},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 12}],
-  },
-  lyric: "we are the robots we are the sound",
-}))
-
-push(presets, patch({
-  name: "Robot choir, sung", was: ["ROBOT CHOIR"], cat: "Voice", group: "Speech and robot",
+  name: "Robot choir, sung", cat: "Voice", group: "Speech and robot",
   tags: ["lyrics", "harmony"],
   about: "Voices in harmony on a flat, buzzing pitch.",
   patch: {
@@ -474,7 +422,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Vocoder voice", was: ["VOCODER"], cat: "Voice", group: "Speech and robot", tags: ["lyrics"],
+  name: "Vocoder voice", cat: "Voice", group: "Speech and robot", tags: ["lyrics"],
   about: "Words carried by a saw instead of a throat.",
   patch: {
     cut: 90, width: 70,
@@ -489,7 +437,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Coded robot voice", was: ["LPC ROBOT"], cat: "Voice", group: "Speech and robot", tags: ["vowel"],
+  name: "Coded robot voice", cat: "Voice", group: "Speech and robot", tags: ["vowel"],
   about: "A voice squeezed through a speech coder, buzzing.",
   patch: {
     filter: 0,
@@ -501,7 +449,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Narrator, spoken", was: ["SPEECH NARRATOR"], cat: "Voice", group: "Speech and robot", tags: ["spoken"],
+  name: "Narrator, spoken", cat: "Voice", group: "Speech and robot", tags: ["spoken"],
   about: "Reads the typed words in a deep plain voice.",
   patch: {
     filter: 0, width: 30, speech: {vib: 0, glide: 0},
@@ -512,18 +460,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Alto reader, spoken", was: ["SPEECH ALTO"], cat: "Voice", group: "Speech and robot", tags: ["spoken"],
-  about: "The narrator with an alto's throat: almost the same voice.",
-  patch: {
-    filter: 0, width: 30, speech: {vib: 0, glide: 0},
-    ops: [{type: "VOICE", engine: 5, vel: 40, env: {a: 10, d: 400, s: 95, r: 120}, voiceType: 2, style: 9, diction: 82, cons: 85, breath: 0}],
-  },
-  lyric: "please bring me a cup of hot tea",
-  note: "spoken alto voice with crisp formant transitions",
-}))
-
-push(presets, patch({
-  name: "Speech synth, spoken", was: ["SPEECH SYNTH 88"], cat: "Voice", group: "Speech and robot", tags: ["spoken"],
+  name: "Speech synth, spoken", cat: "Voice", group: "Speech and robot", tags: ["spoken"],
   about: "Reads the words in a thin, synthetic voice.",
   patch: {
     filter: 0, width: 20, speech: {vib: 0, glide: 0},
@@ -534,7 +471,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Robot, spoken", was: ["SPEECH ROBOT"], cat: "Voice", group: "Speech and robot", tags: ["spoken"],
+  name: "Robot, spoken", cat: "Voice", group: "Speech and robot", tags: ["spoken"],
   about: "Reads the words on one flat note.",
   patch: {
     filter: 0, width: 20, speech: {vib: 0, glide: 0},

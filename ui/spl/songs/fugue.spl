@@ -98,7 +98,7 @@ preset.load for="fx" slot=2 name="Small hall"
 tracks(3)
 
 # ---- the alto: the first voice in
-voice(0, "ALTO", "CLARINET", 70, -22)
+voice(0, "ALTO", "Clarinet, sampled", 70, -22)
 bars("SUBJECT", notes(subject, 0, 0, 100))
 pattern.new
 bars("COUNTER", notes(counter, 7, 0, 92))
@@ -120,7 +120,7 @@ pattern.new
 bars("CLOSE", notes([[0, -9, 4], [4, -4, 4], [8, 0, 4], [12, -1, 4], [16, -5, 16]], 0, 0, 92))
 
 # ---- the soprano: the answer, a fifth up
-voice(1, "SOPRANO", "RECORDER", 42, 22)
+voice(1, "SOPRANO", "Recorder, sampled", 42, 22)
 bars("ANSWER", notes(subject, 7, 0, 90))
 pattern.new
 bars("COUNTER", notes(counter, 0, 0, 92))
@@ -141,7 +141,7 @@ pattern.new
 bars("CLOSE", notes(cut(subject, 16, 32) + [[16, 4, 16]], 0, 0, 100))
 
 # ---- the bass: the subject two octaves down
-voice(2, "BASS", "CELLO", 78, 0)
+voice(2, "BASS", "Cello, sampled", 78, 0)
 bars("SUBJECT", notes(subject, -24, 0, 104))
 pattern.new
 bars("STRIDE", notes(stride([[-24, 12], [-19, 12], [-26, 12], [-21, 12]]), 0, 0, 96))

@@ -50,7 +50,7 @@ let goodnight = [F, G, C, C]
 let goodnightRoots = [29, 31, 36, 36]
 
 # ---- the drums, with a studio audience on the downbeats
-drums(0, "DRUMS", "12-BIT", 84, [0, 0, 10])
+drums(0, "DRUMS", "Twelve-bit kit, sampled", 84, [0, 0, 10])
 preset.load for="insert" name="Audience laugh" t=0
 let plain = {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}
 let push2 = {K: "x..x....x.x.....", S: "....x.......x...", C: "....x.......x...", H: "x.x.x.x.x.x.x.x.", O: "..............x."}
@@ -135,7 +135,7 @@ pattern("LAST CHIME", 64, line([[32, 79, 4], [36, 76, 4], [40, 72, 8], [48, 84, 
 # ---- the lead: a flute that answers the forecast's lines, and has the sponsor's last two bars; its echoes come back
 # in the wrong order
 setup(4, 1, "LEAD", 70, [0, 0, 24])
-preset.load for="patch" name="Flute, FM" t=4
+preset.load for="patch" name="Flute, sampled" t=4
 preset.load for="insert" name="Shuffled echo" t=4
 insert.mix slot=0 t=4 value=30
 track.pan t=4 value=-22

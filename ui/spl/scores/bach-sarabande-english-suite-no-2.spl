@@ -44,7 +44,7 @@ data.sections = [
 
 # ---- 1 HARPSICHORD
 let harpsichord = {
-  name: "HARPSICHORD", mode: "POLY", level: 74, sends: [0, 0, 30], follow: "OFF", sound: "HARPSICHORD",
+  name: "HARPSICHORD", mode: "POLY", level: 74, sends: [0, 0, 30], follow: "OFF", sound: "Harpsichord, sampled",
 }
 harpsichord.patterns = [
   {name: "A", "len": 144, notes: [

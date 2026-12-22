@@ -1,11 +1,11 @@
 # GM: the 128 General MIDI programs of the Universal instrument (sound.gm; ui/spl/libraries/universal-gm.spl), by number.
-# Each row is a run of programs in one place in the library. The standard's own spelling is kept as the old name.
+# Each row is a run of programs in one place in the library.
 use "presets"
 let presets = []
 
-# family, group, and the names in the library's spelling, the standard's after a | where it differs by more than case
+# family, group, and the names in the library's spelling
 let runs = [
-  ["Keys", "Piano", ["Acoustic grand|Acoustic Grand Piano", "Bright grand|Bright Acoustic Piano", "Electric grand|Electric Grand Piano", "Honky-tonk|Honky-tonk Piano"]],
+  ["Keys", "Piano", ["Acoustic grand", "Bright grand", "Electric grand", "Honky-tonk"]],
   ["Keys", "Electric piano", ["Electric piano 1", "Electric piano 2"]],
   ["Keys", "Harpsichord and clav", ["Harpsichord", "Clav"]],
   ["Mallets", "Music box", ["Celesta"]],
@@ -16,10 +16,10 @@ let runs = [
   ["Guitar", "Harps and zithers", ["Dulcimer"]],
   ["Keys", "Organ", ["Drawbar organ", "Percussive organ", "Rock organ", "Church organ"]],
   ["Keys", "Accordion and reeds", ["Reed organ", "Accordion", "Harmonica", "Tango accordion"]],
-  ["Guitar", "Acoustic guitar", ["Nylon guitar|Acoustic Guitar (nylon)", "Steel guitar|Acoustic Guitar (steel)"]],
-  ["Guitar", "Electric guitar", ["Jazz guitar|Electric Guitar (jazz)", "Clean guitar|Electric Guitar (clean)", "Muted guitar|Electric Guitar (muted)", "Overdriven guitar", "Distortion guitar", "Guitar harmonics"]],
+  ["Guitar", "Acoustic guitar", ["Nylon guitar", "Steel guitar"]],
+  ["Guitar", "Electric guitar", ["Jazz guitar", "Clean guitar", "Muted guitar", "Overdriven guitar", "Distortion guitar", "Guitar harmonics"]],
   ["Bass", "Upright bass", ["Acoustic bass"]],
-  ["Bass", "Electric bass", ["Finger bass|Electric Bass (finger)", "Picked bass|Electric Bass (pick)", "Fretless bass", "Slap bass 1", "Slap bass 2"]],
+  ["Bass", "Electric bass", ["Finger bass", "Picked bass", "Fretless bass", "Slap bass 1", "Slap bass 2"]],
   ["Bass", "Synth bass", ["Synth bass 1", "Synth bass 2"]],
   ["Strings", "Violin", ["Violin"]],
   ["Strings", "Viola", ["Viola"]],
@@ -43,15 +43,15 @@ let runs = [
   ["Woodwind", "Oboe and bassoon", ["Oboe", "English horn", "Bassoon"]],
   ["Woodwind", "Clarinet", ["Clarinet"]],
   ["Woodwind", "Flute", ["Piccolo", "Flute", "Recorder", "Pan flute", "Blown bottle", "Shakuhachi", "Whistle", "Ocarina"]],
-  ["Synth", "Lead", ["Square lead|Lead 1 (square)", "Saw lead|Lead 2 (sawtooth)", "Calliope lead|Lead 3 (calliope)", "Chiff lead|Lead 4 (chiff)", "Charang lead|Lead 5 (charang)", "Voice lead|Lead 6 (voice)", "Fifths lead|Lead 7 (fifths)", "Bass and lead|Lead 8 (bass + lead)"]],
-  ["Synth", "Pad", ["New age pad|Pad 1 (new age)", "Warm pad|Pad 2 (warm)", "Poly pad|Pad 3 (polysynth)", "Choir pad|Pad 4 (choir)", "Bowed pad|Pad 5 (bowed)", "Metallic pad|Pad 6 (metallic)", "Halo pad|Pad 7 (halo)", "Sweep pad|Pad 8 (sweep)"]],
-  ["Texture", "Atmosphere", ["Rain|FX 1 (rain)", "Soundtrack|FX 2 (soundtrack)", "Crystal|FX 3 (crystal)", "Atmosphere|FX 4 (atmosphere)", "Brightness|FX 5 (brightness)", "Goblins|FX 6 (goblins)", "Echoes|FX 7 (echoes)", "Sci-fi|FX 8 (sci-fi)"]],
+  ["Synth", "Lead", ["Square lead", "Saw lead", "Calliope lead", "Chiff lead", "Charang lead", "Voice lead", "Fifths lead", "Bass and lead"]],
+  ["Synth", "Pad", ["New age pad", "Warm pad", "Poly pad", "Choir pad", "Bowed pad", "Metallic pad", "Halo pad", "Sweep pad"]],
+  ["Texture", "Atmosphere", ["Rain", "Soundtrack", "Crystal", "Atmosphere", "Brightness", "Goblins", "Echoes", "Sci-fi"]],
   ["Guitar", "Lutes", ["Sitar", "Banjo", "Shamisen"]],
   ["Guitar", "Harps and zithers", ["Koto"]],
   ["Mallets", "Music box", ["Kalimba"]],
   ["Woodwind", "Oboe and bassoon", ["Bagpipe"]],
   ["Strings", "Fiddles", ["Fiddle"]],
-  ["Woodwind", "Oboe and bassoon", ["Shehnai|Shanai"]],
+  ["Woodwind", "Oboe and bassoon", ["Shehnai"]],
   ["Mallets", "Bells", ["Tinkle bell", "Agogo"]],
   ["Mallets", "Mallets", ["Steel drums", "Woodblock"]],
   ["Drums", "Tuned drum", ["Taiko drum", "Melodic tom", "Synth drum"]],
@@ -62,12 +62,7 @@ let runs = [
 
 for r in runs
   for x in r[2]
-    let two = split(x, "|")
     let n = len(presets) + 1
-    let e = {name: two[0], ref: n, cat: r[0], group: r[1], about: "General MIDI program " + n + "."}
-    if len(two) > 1
-      e.was = [two[1]]
-    end
-    push(presets, entry(e))
+    push(presets, entry({name: x, ref: n, cat: r[0], group: r[1], about: "General MIDI program " + n + "."}))
   end
 end

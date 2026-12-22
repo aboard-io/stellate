@@ -7,7 +7,7 @@ let presets = []
 # ---- upright bass
 
 push(presets, patch({
-  name: "Upright bass, sampled", was: ["UPRIGHT BASS"], cat: "Bass", group: "Upright bass", tags: ["pizzicato"],
+  name: "Upright bass, sampled", cat: "Bass", group: "Upright bass", tags: ["pizzicato"],
   about: "A recorded double bass, plucked with the finger.",
   patch: {
     cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55,
@@ -18,7 +18,7 @@ push(presets, patch({
 
 # A double bass plucked: a long string in fifths, a big body, the finger's wide soft pluck.
 push(presets, patch({
-  name: "Upright bass, model", was: ["MODEL UPRIGHT BASS"], cat: "Bass", group: "Upright bass", tags: ["pizzicato"],
+  name: "Upright bass, model", cat: "Bass", group: "Upright bass", tags: ["pizzicato"],
   about: "Long strings, a big body and the finger's wide soft pluck.",
   patch: {
     filter: 0, slop: 0,
@@ -30,7 +30,7 @@ push(presets, patch({
 # ---- electric bass
 
 push(presets, patch({
-  name: "Finger bass, sampled", was: ["FINGER BASS"], cat: "Bass", group: "Electric bass", tags: ["finger"],
+  name: "Finger bass, sampled", cat: "Bass", group: "Electric bass", tags: ["finger"],
   about: "A recorded electric bass played with the fingers.",
   patch: {
     cut: 82, fenv: 14, menv: {a: 0, d: 500, r: 200}, accent: 55,
@@ -40,7 +40,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Picked bass, sampled", was: ["PICK BASS"], cat: "Bass", group: "Electric bass", tags: ["pick"],
+  name: "Picked bass, sampled", cat: "Bass", group: "Electric bass", tags: ["pick"],
   about: "A recorded electric bass played with a pick: a harder edge.",
   patch: {
     cut: 84, drive: 15, fenv: 20, menv: {a: 0, r: 150}, accent: 60,
@@ -50,7 +50,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Slap bass, sampled", was: ["SLAP BASS"], cat: "Bass", group: "Electric bass", tags: ["slap"],
+  name: "Slap bass, sampled", cat: "Bass", group: "Electric bass", tags: ["slap"],
   about: "A recorded electric bass slapped with the thumb.",
   patch: {
     cut: 104, fenv: 12, menv: {a: 0, d: 200, r: 120}, accent: 65,
@@ -60,7 +60,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Fretless bass, sampled", was: ["FRETLESS BASS"], cat: "Bass", group: "Electric bass",
+  name: "Fretless bass, sampled", cat: "Bass", group: "Electric bass",
   tags: ["finger", "slide"],
   about: "A recorded fretless bass that sings and slides between notes.",
   patch: {
@@ -76,77 +76,9 @@ push(presets, patch({
   },
 }))
 
-push(presets, patch({
-  name: "Finger bass, cube", was: ["CUBE FINGER BASS"], cat: "Bass", group: "Electric bass", tags: ["finger"],
-  about: "A fingered electric bass as a cube of waves with the recorded attack in front.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 112, vel: 75, env: {a: 0, d: 3500, s: 35, r: 120}, table: "FINGER BASS CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2000, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 45, sample: "FINGER BASS", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 73}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Picked bass, cube", was: ["CUBE PICK BASS"], cat: "Bass", group: "Electric bass", tags: ["pick"],
-  about: "A picked electric bass as a cube of waves with the recorded attack in front.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 112, vel: 75, env: {a: 0, d: 3000, s: 35, r: 120}, table: "PICK BASS CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 1800, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 55, sample: "PICK BASS", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 73}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Fretless bass, cube", was: ["CUBE FRETLESS"], cat: "Bass", group: "Electric bass", tags: ["finger"],
-  about: "A fretless bass as a cube of waves: velocity and time move through it.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 112, vel: 75, env: {a: 0, d: 4000, s: 40, r: 150}, table: "FRETLESS CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 50, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 30, sample: "FRETLESS BASS", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 73}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Slap bass, cube", was: ["CUBE SLAP BASS"], cat: "Bass", group: "Electric bass", tags: ["slap"],
-  about: "A slapped electric bass as a cube of waves with the recorded attack in front.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 112, vel: 75, env: {a: 0, d: 2500, s: 30, r: 100}, table: "SLAP BASS CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 1200, s: 40, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 65, sample: "SLAP BASS", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 73}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
 # An electric bass modelled: four strings fingered, a pickup, no amplifier.
 push(presets, patch({
-  name: "Finger bass, model", was: ["MODEL ELECTRIC BASS"], cat: "Bass", group: "Electric bass", tags: ["finger"],
+  name: "Finger bass, model", cat: "Bass", group: "Electric bass", tags: ["finger"],
   about: "Four strings fingered over a pickup, with no amplifier.",
   patch: {
     filter: 0, slop: 0,
@@ -157,7 +89,7 @@ push(presets, patch({
 
 # The same kind of bass played with a pick: a nearer, harder pluck, a brighter attack.
 push(presets, patch({
-  name: "Picked bass, model", was: ["MODEL PICKED BASS"], cat: "Bass", group: "Electric bass", tags: ["pick"],
+  name: "Picked bass, model", cat: "Bass", group: "Electric bass", tags: ["pick"],
   about: "The same bass with a pick: a nearer, harder pluck.",
   patch: {
     filter: 0, slop: 0,
@@ -169,7 +101,7 @@ push(presets, patch({
 # ---- synth bass
 
 push(presets, patch({
-  name: "Boom sub bass", was: ["BOOM SUB"], cat: "Bass", group: "Synth bass", tags: ["decay"],
+  name: "Boom sub bass", cat: "Bass", group: "Synth bass", tags: ["decay"],
   about: "A sine that falls into its note like a long kick drum and rings on.",
   patch: {
     cut: 70, res: 0, drive: 16, keytrack: 0, menv: {a: 0, d: 45, r: 40}, glide: 50, glideMode: 1, accent: 70,
@@ -195,7 +127,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Fat saw bass", was: ["FAT BASS"], cat: "Bass", group: "Synth bass", tags: ["held"],
+  name: "Fat saw bass", cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "Three oscillators an octave apart through a closed filter.",
   patch: {
     filter: 2, cut: 43, res: 25, drive: 30, keytrack: 25, fenv: 45, menv: {a: 0, d: 260, s: 20, r: 150}, glide: 20,
@@ -253,7 +185,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Digital wave bass", was: ["WAVE BASS"], cat: "Bass", group: "Synth bass", tags: ["held"],
+  name: "Digital wave bass", cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "A stepped digital wavetable, bright and nasal.",
   patch: {
     filter: 2, cut: 56, res: 30, keytrack: 25, fenv: 35, menv: {a: 0, s: 10, r: 150}, accent: 65, bits: 10, rate: 2,
@@ -268,7 +200,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Talking bass", was: ["WOW BASS"], cat: "Bass", group: "Synth bass", tags: ["vowel"],
+  name: "Talking bass", cat: "Bass", group: "Synth bass", tags: ["vowel"],
   about: "A sung vowel over a sine: the note opens like a mouth.",
   patch: {
     filter: 2, cut: 52, res: 40, keytrack: 20, accent: 65,
@@ -307,7 +239,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Phase-distortion bass", was: ["PD BASS"], cat: "Bass", group: "Synth bass", tags: ["short"],
+  name: "Phase-distortion bass", cat: "Bass", group: "Synth bass", tags: ["short"],
   about: "A bent cosine that opens like a resonant filter and closes.",
   patch: {
     filter: 0, menv: {a: 0, d: 220, r: 100}, accent: 70,
@@ -317,7 +249,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "String bass, synth", was: ["PLUCK BASS"], cat: "Bass", group: "Synth bass", tags: ["pluck"],
+  name: "String bass, synth", cat: "Bass", group: "Synth bass", tags: ["pluck"],
   about: "A synthesised plucked string an octave down, bright at the pluck.",
   patch: {
     cut: 61, fenv: 14, menv: {a: 0, r: 150}, accent: 60,
@@ -327,7 +259,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Synth bass, sampled", was: ["SYNTH BASS"], cat: "Bass", group: "Synth bass", tags: ["short"],
+  name: "Synth bass, sampled", cat: "Bass", group: "Synth bass", tags: ["short"],
   about: "A recorded synthesiser bass, short and round.",
   patch: {
     cut: 76, keytrack: 25, fenv: 22, menv: {a: 0, d: 350, r: 150}, accent: 70,
@@ -354,7 +286,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Shaped sine bass", was: ["CURVED BASS"], cat: "Bass", group: "Synth bass", tags: ["held"],
+  name: "Shaped sine bass", cat: "Bass", group: "Synth bass", tags: ["held"],
   about: "A sine bent by a curve: clean when soft, buzzing when hard.",
   patch: {
     filter: 2, cut: 96,
@@ -371,7 +303,7 @@ push(presets, patch({
 # ---- acid bass
 
 push(presets, patch({
-  name: "Acid bass", was: ["ACID BOX"], cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  name: "Acid bass", cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
   about: "A saw through a diode ladder with a short envelope; accents bite and slides glide.",
   patch: {
     filter: 2, cut: 46, res: 78, drive: 25, keytrack: 20, fenv: 70, menv: {a: 0, d: 220, r: 120}, glide: 70,
@@ -382,7 +314,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Squelch acid bass", was: ["ACID SQUELCH"], cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  name: "Squelch acid bass", cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
   about: "More resonance and a deeper sweep: every accent squelches.",
   patch: {
     filter: 2, cut: 38, res: 90, drive: 45, keytrack: 20, fenv: 85, menv: {a: 0, d: 160, r: 90}, glide: 70,
@@ -393,7 +325,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Rubber acid bass", was: ["ACID RUBBER"], cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  name: "Rubber acid bass", cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
   about: "A square through the acid filter, short and rubbery.",
   patch: {
     filter: 2, cut: 50, res: 70, drive: 25, keytrack: 20, fenv: 55, menv: {a: 0, d: 220, r: 120}, glide: 70,
@@ -404,7 +336,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Deep acid bass", was: ["ACID DEEP"], cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  name: "Deep acid bass", cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
   about: "The acid filter nearly shut, so the line stays low and round.",
   patch: {
     filter: 2, cut: 30, res: 64, drive: 10, keytrack: 20, fenv: 50, menv: {a: 0, d: 400, s: 10, r: 150}, glide: 70,
@@ -415,7 +347,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Screaming acid bass", was: ["ACID SCREAM"], cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  name: "Screaming acid bass", cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
   about: "Resonance and drive turned up until the filter sings over the note.",
   patch: {
     filter: 2, cut: 56, res: 96, drive: 70, grit: 30, keytrack: 20, fenv: 75, menv: {a: 0, d: 220, r: 120}, glide: 70,

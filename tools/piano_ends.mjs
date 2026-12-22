@@ -18,7 +18,7 @@ const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
 const ONLY = opt.only ? new Set(String(opt.only).split(',')) : null, want = g => !ONLY || ONLY.has(g);
 const KEYS = opt.keys ? new Set(String(opt.keys).split(',').map(Number)) : null;
-const VEL = { pp: 33, mf: 80, ff: 112 }, PRESET = opt.preset ?? 'MODEL GRAND', RATE = 48000;
+const VEL = { pp: 33, mf: 80, ff: 112 }, PRESET = opt.preset ?? 'Grand piano, model', RATE = 48000;
 const db = p => 10 * Math.log10(Math.max(p, 1e-30));
 const pitch = k => 440 * 2 ** ((k - 69) / 12);
 

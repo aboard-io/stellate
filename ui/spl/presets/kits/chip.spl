@@ -7,7 +7,7 @@ let presets = []
 # ---- chip kit
 
 push(presets, kit({
-  name: "Chip noise kit", was: ["S84 DRUMS"], cat: "Drums", group: "Chip kit",
+  name: "Chip noise kit", cat: "Drums", group: "Chip kit",
   about: "Drums made from a chip's noise and falling pulses, with some samples.",
   kit: [
     {
@@ -130,7 +130,7 @@ push(presets, kit({
 
 # the chip voices of spec 63 as a kit: the pads by their tables at 60 ticks a second
 push(presets, kit({
-  name: "Chip kit", was: ["CHIP VOICE KIT"], cat: "Drums", group: "Chip kit",
+  name: "Chip kit", cat: "Drums", group: "Chip kit",
   about: "Drums played on a sound chip's own voices.",
   kit: [
     {ops: [{type: "OSC", wave: 1, env: {a: 0, d: 300, s: 0, r: 60}}],

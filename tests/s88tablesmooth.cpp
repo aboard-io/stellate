@@ -209,7 +209,7 @@ int main(int argc, char** argv) {
         bool ok = false;
         const Json presets = Json::parse(pj, &ok);
         Json grand;
-        for (const Json& p : presets.items()) if (presetIs(p, "CUBE GRAND")) grand = p["patch"];
+        for (const Json& p : presets.items()) if (presetIs(p, "Grand piano, sampled")) grand = p["patch"];
         check(grand.isObject(), "CUBE GRAND is among the presets");
         Json song = Json::parse(songJson(c, 127, "", "[]", "[]", "[]"), &ok);
         song.find("tracks")->at(0).set("patch", grand);

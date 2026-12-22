@@ -71,7 +71,7 @@ let third1 = [[0, 74, 4], [4, 74, 2], [6, 78, 6], [12, 74, 4], [16, 73, 6], [22,
 let third2 = [[0, 74, 4], [4, 74, 2], [6, 74, 2], [8, 78, 4], [12, 74, 4], [16, 76, 12], [32, 73, 4], [36, 69, 2], [38, 73, 6], [44, 67, 4], [48, 66, 14]]
 
 # ---- the rhythm box, the ball now and then into the net
-drums(0, "DRUMS", "RHYTHM BOX", 96, [0, 0, 10])
+drums(0, "DRUMS", "Rhythm box kit", 96, [0, 0, 10])
 preset.load for="insert" name="Missing ping-pong" t=0
 insert.mix slot=0 t=0 value=20
 let count = {H: "x...x...x...x...", R: "....x.......x..."}

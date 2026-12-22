@@ -16,13 +16,13 @@ end
 
 # ---- ADD: sixteen partials, drawn; TILT the partials' own envelopes, STRETCH a stiff string's or a bell's
 push(presets, op({
-  name: "Full drawbars", was: ["DRAWBARS 888"], cat: "Operators", group: "Additive",
+  name: "Full drawbars", cat: "Operators", group: "Additive",
   about: "Sines at drawbar pitches, the first three full out.",
   op: {type: "ADD", wave: 0, partials: [100, 100, 100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], pos: 64, env: env(5, 200, 100, 120)},
 }))
 
 push(presets, op({
-  name: "Hollow reed", was: ["HOLLOW CLARINET"], cat: "Operators", group: "Additive",
+  name: "Hollow reed", cat: "Operators", group: "Additive",
   about: "Odd harmonics only, like a clarinet's low notes.",
   op: {type: "ADD", wave: 0, partials: [100, 0, 60, 0, 40, 0, 25, 0, 15, 0, 10, 0, 6, 0, 4, 0], pos: 54, env: env(60, 300, 90, 250)},
 }))
@@ -46,13 +46,13 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Choir partials", was: ["CHOIR FOUND"], cat: "Operators", group: "Additive",
+  name: "Choir partials", cat: "Operators", group: "Additive",
   about: "The partials of a recorded choir.",
   op: {type: "ADD", wave: 1, sample: "CHOIR AAH", posZ: 100, dens: 30, pos: 64, env: env(250, 600, 90, 900)},
 }))
 
 push(presets, op({
-  name: "String partials", was: ["STRINGS FOUND"], cat: "Operators", group: "Additive",
+  name: "String partials", cat: "Operators", group: "Additive",
   about: "The partials of a recorded string section.",
   op: {type: "ADD", wave: 1, sample: "STRINGS", posZ: 100, dens: 50, pos: 64, env: env(180, 500, 90, 700)},
 }))
@@ -71,7 +71,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Bowed string", was: ["CELLO BOW"], cat: "Operators", group: "Physical",
+  name: "Bowed string", cat: "Operators", group: "Physical",
   about: "A simple bow on a string.",
   op: {type: "PHYS", wave: 2, pos: 75, posY: 30, damp: 30, env: env(90, 400, 90, 400)},
 }))
@@ -83,7 +83,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Wooden bar", was: ["WOOD MARIMBA"], cat: "Operators", group: "Physical",
+  name: "Wooden bar", cat: "Operators", group: "Physical",
   about: "A struck wooden bar.",
   op: {type: "PHYS", wave: 5, pos: 60, posY: 64, damp: 55, env: env(1, 900, 0, 600)},
 }))
@@ -102,7 +102,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Slowed strings", was: ["SLOW STRINGS"], cat: "Operators", group: "Spectral",
+  name: "Slowed strings", cat: "Operators", group: "Spectral",
   about: "A string section played far slower than it was recorded.",
   op: {type: "SPECTRA", wave: 0, sample: "STRINGS", pos: 10, posY: 30, posZ: 30, env: env(300, 600, 90, 1200)},
 }))
@@ -114,13 +114,13 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Glass grains", was: ["GRAIN CLOUD"], cat: "Operators", group: "Spectral",
+  name: "Glass grains", cat: "Operators", group: "Spectral",
   about: "Grains of bowed glass.",
   op: {type: "SPECTRA", wave: 3, sample: "BOWED GLASS", pos: 40, posY: 50, dens: 60, posZ: 70, detune: 20, pw: 50, env: env(200, 600, 90, 1200)},
 }))
 
 push(presets, op({
-  name: "Bell spray", was: ["SPRAY OF BELLS"], cat: "Operators", group: "Spectral",
+  name: "Bell spray", cat: "Operators", group: "Spectral",
   about: "Grains of tubular bells.",
   op: {type: "SPECTRA", wave: 3, sample: "TUBULAR BELLS", pos: 20, posY: 20, dens: 80, posZ: 100, detune: 40, pw: 90, env: env(20, 1000, 70, 1500)},
 }))
@@ -163,7 +163,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Stepped arpeggio", was: ["STEP ARPEGGIO"], cat: "Operators", group: "Vector",
+  name: "Stepped arpeggio", cat: "Operators", group: "Vector",
   about: "A chain of waves that also steps in pitch.",
   op: {type: "VECTOR", wave: 1, table: "SAW", dens: 20, damp: 0, env: env(2, 400, 70, 300)},
 }))
@@ -175,38 +175,38 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Four-way blend", was: ["WIDE JOYSTICK"], cat: "Operators", group: "Vector",
+  name: "Four-way blend", cat: "Operators", group: "Vector",
   about: "Four waves in equal parts.",
   op: {type: "VECTOR", wave: 0, table: "SAW", pos: 64, posY: 64, detune: 30, unison: 3, chorus: 1.006, env: env(150, 600, 90, 900)},
 }))
 
 # ---- SPLICE: a sampled attack, a synthesised sustain
 push(presets, op({
-  name: "Piano into pad", was: ["PIANO PAD"], cat: "Operators", group: "Splice",
+  name: "Piano into pad", cat: "Operators", group: "Splice",
   about: "A piano's attack, then a held wave.",
   op: {type: "SPLICE", wave: 4, sample: "GRAND PIANO", pos: 30, posY: 50, snap: 70, env: env(2, 800, 70, 700)},
 }))
 
 push(presets, op({
-  name: "Pluck into saw", was: ["PLUCKED SAW"], cat: "Operators", group: "Splice",
+  name: "Pluck into saw", cat: "Operators", group: "Splice",
   about: "A guitar's attack, then a saw.",
   op: {type: "SPLICE", wave: 0, sample: "NYLON GUITAR", pos: 25, posY: 80, snap: 60, env: env(2, 600, 60, 400)},
 }))
 
 push(presets, op({
-  name: "Trumpet into wave", was: ["BREATH BRASS"], cat: "Operators", group: "Splice",
+  name: "Trumpet into wave", cat: "Operators", group: "Splice",
   about: "A trumpet's attack, then a held wave.",
   op: {type: "SPLICE", wave: 0, sample: "TRUMPET", pos: 40, posY: 90, snap: 50, env: env(20, 500, 85, 300)},
 }))
 
 push(presets, op({
-  name: "Mallet into square", was: ["MALLET SQUARE"], cat: "Operators", group: "Splice",
+  name: "Mallet into square", cat: "Operators", group: "Splice",
   about: "A marimba's attack, then a square.",
   op: {type: "SPLICE", wave: 1, sample: "MARIMBA", pos: 20, posY: 60, snap: 80, env: env(1, 900, 30, 500)},
 }))
 
 push(presets, op({
-  name: "Choir into triangle", was: ["CHOIR TRIANGLE"], cat: "Operators", group: "Splice",
+  name: "Choir into triangle", cat: "Operators", group: "Splice",
   about: "A choir's start, then a triangle.",
   op: {type: "SPLICE", wave: 3, sample: "CHOIR AAH", pos: 60, posY: 40, snap: 50, env: env(100, 600, 90, 900)},
 }))
@@ -231,32 +231,32 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Even harmonics", was: ["EVEN TUBE"], cat: "Operators", group: "Shaper",
+  name: "Even harmonics", cat: "Operators", group: "Shaper",
   about: "A lopsided curve that adds even harmonics.",
   op: {type: "SHAPER", wave: 0, partials: [100, 50, 0, 25, 0, 12, 0, 6, 0, 3, 0, 0, 0, 0, 0, 0], pos: 60, posZ: 70, env: env(10, 500, 85, 300)},
 }))
 
 push(presets, op({
-  name: "Buzzing curve", was: ["BUZZ CURVE"], cat: "Operators", group: "Shaper",
+  name: "Buzzing curve", cat: "Operators", group: "Shaper",
   about: "A steep curve: nearly a square.",
   op: {type: "SHAPER", wave: 1, partials: [0, 0, 10, 30, 70, 100, 100, 100, 100, 100, 100, 70, 30, 10, 0, 0], pos: 100, posY: 30, env: env(2, 300, 80, 200)},
 }))
 
 # ---- FORMANT: FOF, VOSIM, LPC
 push(presets, op({
-  name: "Sung aah", was: ["SUNG AH"], cat: "Operators", group: "Formant",
+  name: "Sung aah", cat: "Operators", group: "Formant",
   about: "A vowel made of sine bursts, open.",
   op: {type: "FORMANT", wave: 0, pos: 0, posY: 60, posZ: 40, env: env(80, 400, 90, 500)},
 }))
 
 push(presets, op({
-  name: "Sung ooh", was: ["SUNG OO"], cat: "Operators", group: "Formant",
+  name: "Sung ooh", cat: "Operators", group: "Formant",
   about: "A vowel made of sine bursts, closed.",
   op: {type: "FORMANT", wave: 0, pos: 127, posY: 70, posZ: 30, env: env(80, 400, 90, 500)},
 }))
 
 push(presets, op({
-  name: "Pulse-train vowel", was: ["VOSIM BUZZ"], cat: "Operators", group: "Formant",
+  name: "Pulse-train vowel", cat: "Operators", group: "Formant",
   about: "A vowel from trains of short pulses.",
   op: {type: "FORMANT", wave: 1, pos: 70, posY: 30, posZ: 90, env: env(5, 400, 80, 300)},
 }))
@@ -268,20 +268,20 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Whispered vowel", was: ["WHISPER"], cat: "Operators", group: "Formant",
+  name: "Whispered vowel", cat: "Operators", group: "Formant",
   about: "A vowel on breath.",
   op: {type: "FORMANT", wave: 0, pos: 40, posY: 60, posZ: 127, env: env(100, 500, 80, 600)},
 }))
 
 # ---- CHAOS: chaotic oscillators and maps
 push(presets, op({
-  name: "Butterfly chaos", was: ["BUTTERFLY DRONE"], cat: "Operators", group: "Chaos",
+  name: "Butterfly chaos", cat: "Operators", group: "Chaos",
   about: "A chaotic system circling two points.",
   op: {type: "CHAOS", wave: 0, pos: 30, posY: 40, env: env(300, 800, 90, 1200)},
 }))
 
 push(presets, op({
-  name: "Spiral chaos", was: ["SPIRAL GROWL"], cat: "Operators", group: "Chaos",
+  name: "Spiral chaos", cat: "Operators", group: "Chaos",
   about: "A chaotic spiral: a growl with a pitch.",
   op: {type: "CHAOS", wave: 1, pos: 70, posY: 20, env: env(5, 500, 80, 300)},
 }))
@@ -293,32 +293,32 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Boomerang chaos", was: ["BOOMERANG WIND"], cat: "Operators", group: "Chaos",
+  name: "Boomerang chaos", cat: "Operators", group: "Chaos",
   about: "A chaotic map run fast: rough wind.",
   op: {type: "CHAOS", wave: 3, pos: 90, posY: 100, env: env(400, 800, 80, 1500)},
 }))
 
 # ---- PIANO: a grand by physical model, the hammer, strings and board its own
 push(presets, op({
-  name: "Grand piano", was: ["PLAIN GRAND"], cat: "Operators", group: "Piano",
+  name: "Grand piano", cat: "Operators", group: "Piano",
   about: "The modelled grand as it comes.",
   op: {type: "PIANO", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50},
 }))
 
 push(presets, op({
-  name: "Soft-pedal grand", was: ["SOFT PEDAL"], cat: "Operators", group: "Piano",
+  name: "Soft-pedal grand", cat: "Operators", group: "Piano",
   about: "The modelled grand with softer hammers.",
   op: {type: "PIANO", wave: 1, vel: 0, pos: 40, posY: 64, posZ: 64, damp: 50, snap: 50},
 }))
 
 push(presets, op({
-  name: "Hard-hammer grand", was: ["HARD HAMMERS"], cat: "Operators", group: "Piano",
+  name: "Hard-hammer grand", cat: "Operators", group: "Piano",
   about: "The modelled grand with hard hammers.",
   op: {type: "PIANO", wave: 0, vel: 0, pos: 100, posY: 64, posZ: 72, damp: 45, snap: 60},
 }))
 
 push(presets, op({
-  name: "Worn upright", was: ["OLD UPRIGHT"], cat: "Operators", group: "Piano",
+  name: "Worn upright", cat: "Operators", group: "Piano",
   about: "The modelled piano, thinner and out of tune.",
   op: {type: "PIANO", wave: 0, vel: 0, pos: 80, posY: 40, posZ: 90, detune: 40, damp: 30, snap: 80, sub: 40},
 }))
@@ -349,13 +349,13 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Subtone tenor", was: ["SUBTONE"], cat: "Operators", group: "Winds",
+  name: "Subtone tenor", cat: "Operators", group: "Winds",
   about: "A loose lip and more air than reed.",
   op: {type: "WIND", wave: 2, pos: 64, posY: 30, posZ: 35, damp: 35, breath: 60, cons: 10, env: env(70, 600, 100, 320)},
 }))
 
 push(presets, op({
-  name: "Growling tenor", was: ["GROWL"], cat: "Operators", group: "Winds",
+  name: "Growling tenor", cat: "Operators", group: "Winds",
   about: "The player hums into the horn.",
   op: {type: "WIND", wave: 2, pos: 100, posY: 60, posZ: 40, damp: 65, breath: 25, snap: 70, cons: 80, env: env(15, 400, 100, 90)},
 }))
@@ -393,20 +393,20 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Harmon-muted trumpet", was: ["HARMON TRUMPET"], cat: "Operators", group: "Brass",
+  name: "Harmon-muted trumpet", cat: "Operators", group: "Brass",
   about: "A trumpet with a harmon mute, its stem out.",
   op: {type: "BRASS", wave: 0, pos: 80, posY: 64, damp: 44, snap: 90, cons: 55, env: env(35, 400, 100, 120)},
 }))
 
 # ---- SHAPER COMPLEX: the west coast's complex oscillator (a modulation oscillator bending the wave, a folder after)
 push(presets, op({
-  name: "Low-pass gate pluck", was: ["WEST COAST PLUCK"], cat: "Operators", group: "Shaper",
+  name: "Low-pass gate pluck", cat: "Operators", group: "Shaper",
   about: "A folded wave through a low-pass gate.",
   op: {type: "SHAPER", wave: 2, pos: 20, posY: 90, posZ: 64, dens: 20, damp: 43, pw: 0, env: env(1, 500, 0, 300)},
 }))
 
 push(presets, op({
-  name: "Gated bongo", was: ["BONGO FOLD"], cat: "Operators", group: "Shaper",
+  name: "Gated bongo", cat: "Operators", group: "Shaper",
   about: "A very short folded wave through the gate.",
   op: {type: "SHAPER", wave: 2, pos: 10, posY: 110, posZ: 50, dens: 40, damp: 64, pw: 30, env: env(1, 250, 0, 150)},
 }))
@@ -424,23 +424,23 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Folded bell", was: ["BELL FOLDER"], cat: "Operators", group: "Shaper",
+  name: "Folded bell", cat: "Operators", group: "Shaper",
   about: "FM and folding with a long ring.",
   op: {type: "SHAPER", wave: 2, pos: 30, posY: 60, posZ: 40, dens: 70, damp: 57, pw: 0, env: env(1, 2000, 0, 1500)},
 }))
 
 push(presets, built_op("Hammered string", {
-  was: ["STRUCK"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A felt hammer on a string and its board.",
 }, 0, env(0, 400, 100, 300)))
 
 push(presets, built_op("Plucked string", {
-  was: ["PLUCKED"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A plectrum on a string and its body.",
 }, 1, env(0, 400, 100, 300)))
 
 push(presets, built_op("Tangent string", {
-  was: ["CLAVI"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A brass tangent pressed on a string.",
 }, 2, env(0, 400, 100, 200)))
 
@@ -455,32 +455,32 @@ push(presets, built_op("Reed pipe", {
 }, 4, env(0, 400, 100, 200)))
 
 push(presets, built_op("Flute and strings", {
-  was: ["FLUTEPIANO"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A pipe with three strings at its mouth.",
 }, 5, env(0, 400, 100, 400)))
 
 push(presets, built_op("Struck vowel", {
-  was: ["HAMMER VOX"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A hammer on a vocal tract.",
 }, 6, env(0, 400, 100, 300)))
 
 push(presets, built_op("Lip-blown pipe", {
-  was: ["TROMBORGAN"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "Lips on a slide tube and an organ pipe.",
 }, 7, env(0, 400, 100, 200)))
 
 push(presets, built_op("Reed flute", {
-  was: ["SAXOFLUTE"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A reed and a jet on one bore.",
 }, 8, env(0, 400, 100, 200)))
 
 push(presets, built_op("Kettle drum", {
-  was: ["KETTLE"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A mallet on a tuned drumhead.",
 }, 9, env(0, 400, 100, 600)))
 
 push(presets, built_op("Pickup string", {
-  was: ["PICKUP"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A plucked string over a pickup.",
 }, 10, env(0, 400, 100, 300)))
 
@@ -500,7 +500,7 @@ push(presets, built_op("Wind harp", {
 }, 13, env(0, 400, 100, 1200)))
 
 push(presets, built_op("Prepared string", {
-  was: ["PREPARED"], cat: "Operators", group: "Built",
+  cat: "Operators", group: "Built",
   about: "A hammer on strings with a screw and a nut.",
 }, 14, env(0, 400, 100, 300)))
 
@@ -512,7 +512,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Nylon near the bridge", was: ["NAILS NEAR THE BRIDGE"], cat: "Operators", group: "Guitar",
+  name: "Nylon near the bridge", cat: "Operators", group: "Guitar",
   about: "Nails close to the bridge: thin and bright.",
   op: {type: "GUITAR", wave: 0, vel: 0, pos: 100, posY: 25, posZ: 0, damp: 50, snap: 50, cons: 50},
 }))
@@ -524,25 +524,25 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Muted steel guitar", was: ["PALM MUTED STEEL"], cat: "Operators", group: "Guitar",
+  name: "Muted steel guitar", cat: "Operators", group: "Guitar",
   about: "The flat-top with a palm on its strings.",
   op: {type: "GUITAR", wave: 1, vel: 0, pos: 90, posY: 40, posZ: 0, damp: 12, snap: 50, cons: 0},
 }))
 
 push(presets, op({
-  name: "Bridge pickup guitar", was: ["ELECTRIC BRIDGE"], cat: "Operators", group: "Guitar",
+  name: "Bridge pickup guitar", cat: "Operators", group: "Guitar",
   about: "The modelled electric, thin and biting.",
   op: {type: "GUITAR", wave: 2, vel: 0, pos: 90, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30},
 }))
 
 push(presets, op({
-  name: "Neck pickup guitar", was: ["ELECTRIC NECK"], cat: "Operators", group: "Guitar",
+  name: "Neck pickup guitar", cat: "Operators", group: "Guitar",
   about: "The modelled electric, round and full.",
   op: {type: "GUITAR", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 30, damp: 50, snap: 95, cons: 30},
 }))
 
 push(presets, op({
-  name: "Finger bass", was: ["FINGERED BASS"], cat: "Operators", group: "Guitar",
+  name: "Finger bass", cat: "Operators", group: "Guitar",
   about: "The modelled electric bass, fingered.",
   op: {type: "GUITAR", wave: 3, vel: 0, pos: 50, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30},
 }))
@@ -554,7 +554,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Upright bass", was: ["PLUCKED UPRIGHT"], cat: "Operators", group: "Guitar",
+  name: "Upright bass", cat: "Operators", group: "Guitar",
   about: "The modelled double bass, plucked.",
   op: {type: "GUITAR", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40},
 }))
@@ -573,13 +573,13 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Pluck-reed piano", was: ["PIANET"], cat: "Operators", group: "Struck",
+  name: "Pluck-reed piano", cat: "Operators", group: "Struck",
   about: "Sticky pads that pull the reeds.",
   op: {type: "STRUCK", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
 
 push(presets, op({
-  name: "Clav", was: ["CLAVINET"], cat: "Operators", group: "Struck",
+  name: "Clav", cat: "Operators", group: "Struck",
   about: "Strings pinned to an anvil under pickups.",
   op: {type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
@@ -591,19 +591,19 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Electric grand", was: ["STAGE GRAND"], cat: "Operators", group: "Struck",
+  name: "Electric grand", cat: "Operators", group: "Struck",
   about: "Short strings, leather hammers, a pickup.",
   op: {type: "STRUCK", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
 
 push(presets, op({
-  name: "Upright piano", was: ["UPRIGHT"], cat: "Operators", group: "Struck",
+  name: "Upright piano", cat: "Operators", group: "Struck",
   about: "A modelled upright.",
   op: {type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
 
 push(presets, op({
-  name: "Concert grand", was: ["GRAND"], cat: "Operators", group: "Struck",
+  name: "Concert grand", cat: "Operators", group: "Struck",
   about: "A modelled concert grand.",
   op: {type: "STRUCK", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
@@ -645,7 +645,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Tubular bells", was: ["CHIMES"], cat: "Operators", group: "Struck",
+  name: "Tubular bells", cat: "Operators", group: "Struck",
   about: "Hanging tubes.",
   op: {type: "STRUCK", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0},
 }))
@@ -670,7 +670,7 @@ push(presets, op({
 
 # the other plucked instruments of GUITAR
 push(presets, op({
-  name: "Harp", was: ["CONCERT HARP"], cat: "Operators", group: "Guitar",
+  name: "Harp", cat: "Operators", group: "Guitar",
   about: "The modelled concert harp.",
   op: {type: "GUITAR", wave: 6, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50},
 }))

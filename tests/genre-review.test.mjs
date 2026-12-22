@@ -15,11 +15,11 @@ assert.equal(B.genre('BOOGIEWOOGIE').scale, 'BLUES');
 assert.equal(B.genre('CARNATIC').tradition, 'CARNATIC');
 assert.equal(B.genre('VARNAM').tradition, 'CARNATIC');
 assert.equal(B.genre('KHYAL').tradition, 'HINDUSTANI');
-assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'SOLO VIOLIN');
+assert.equal(B.soundFor(B.genre('CARNATIC'), 2), 'Violin, sampled');
 assert.equal(B.castAmp(B.genre('BOSSA')), 'NYLON');
 assert.deepEqual(B.castRange(B.genre('JAZZ'), 3), [44, 75]);
 for (const name of ['PIANO SONATA', 'NOCTURNE', 'ETUDE'])
-  assert(B.castOf(name).sounds.slice(1).every(s => s === 'CONCERT GRAND'));
+  assert(B.castOf(name).sounds.slice(1).every(s => s === 'Layered grand, sampled'));
 const expected = { GAMELAN: 'PELOG', VARNAM: 'PENTA MAJOR', GUQIN: 'PENTA MAJOR',
   TAQSIM: 'HIJAZ', KHYAL: 'LYDIAN', DASTGAH: 'SHUR', TASNIF: 'HOMAYUN', KRITI: 'MAJOR' };
 let checked = 0;

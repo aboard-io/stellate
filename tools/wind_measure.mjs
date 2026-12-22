@@ -10,7 +10,7 @@
 //
 //   node tools/wind_measure.mjs --wav file.wav [--f0 220]
 //   node tools/wind_measure.mjs --sample "TENOR SAX" [--root 56]        every root of the sample, or one
-//   node tools/wind_measure.mjs --preset "TENOR SAX PLAYED" --key 56 --vel 100 [--vels 30,60,90,127]
+//   node tools/wind_measure.mjs --preset "Scooped tenor, sampled" --key 56 --vel 100 [--vels 30,60,90,127]
 //        [--dur 2] [--breath "0:0,0.15:1,1.5:1"] [--route "PRESSURE>TABLE X:60"] [--op pos=10] [--wav-out note.wav]
 //   add --json for the numbers alone, --harmonics to print the harmonics' levels over time
 //

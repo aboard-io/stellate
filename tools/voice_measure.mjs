@@ -22,7 +22,7 @@
 //
 //   node tools/voice_measure.mjs --wav file.wav [--f0 220] [--words] [--json]
 //   node tools/voice_measure.mjs --batch items.json [--out results.json] [--jobs 8]   (see batch below)
-//   node tools/voice_measure.mjs --sing "VOX LEAD" --notes "57:3" [--vel 100] [--set engine=1 --set voiceType=3]
+//   node tools/voice_measure.mjs --sing "Lead singer, sung" --notes "57:3" [--vel 100] [--set engine=1 --set voiceType=3]
 //        [--lyric "ah"] [--vib 30] [--wav-out note.wav] [--json]          (notes "key:seconds[:vel]" one after another,
 //                                                                         "r:seconds" a rest; legato when no rest)
 // The analysis (measure and its parts) and the renderer (sing) are exported for tests/voice-measure.test.mjs and for
@@ -711,7 +711,7 @@ async function boot(sr) {
  * next note and joins it legato; mode 0 is POLY, a fresh onset each note). seq: the notes as a pattern the sequencer
  * plays (each its word, n.w or the lyric's next) instead of live MIDI. Left channel, 48 kHz.
  */
-export async function sing({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes = [{ key: 57, dur: 3 }], vel = 100, vib = null, tail = 0.6, overlapMs = 20, sr = 48000, routes = [], pressure = null, seq = false, bpm = 150, mode = 1 }) {
+export async function sing({ preset = 'Lead singer, sung', set = {}, lyric = 'ah', notes = [{ key: 57, dur: 3 }], vel = 100, vib = null, tail = 0.6, overlapMs = 20, sr = 48000, routes = [], pressure = null, seq = false, bpm = 150, mode = 1 }) {
   const { m, call } = await boot(sr);
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
   const found = named(patches, preset);

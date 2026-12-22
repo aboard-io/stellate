@@ -102,7 +102,7 @@ lesson("HELD NOTE")
 
 step("The low one")
 song.init
-preset.load for="patch" name="FM EP" t=2
+preset.load for="patch" name="FM piano, sampled" t=2
 track.select t=2
 note.add notes=[{s: 0, n: 48, l: 16, v: 90}]
 say "One note, four beats long."

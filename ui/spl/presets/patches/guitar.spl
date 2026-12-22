@@ -15,41 +15,7 @@ end
 # ---- acoustic guitar
 
 push(presets, patch({
-  name: "Nylon guitar, cube", was: ["CUBE NYLON"], cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
-  about: "A nylon guitar as a cube of waves with the recorded pluck in front.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 57, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 4000, s: 25}, table: "NYLON CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 50, sample: "NYLON GUITAR", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 63}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Steel guitar, cube", was: ["CUBE STEEL"], cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
-  about: "A steel-string guitar as a cube of waves with the recorded pluck in front.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 57, unison: 2, detune: 4, vel: 75, env: {a: 0, d: 4500, s: 25}, table: "STEEL CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 50, sample: "STEEL GUITAR", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 63}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Nylon guitar, sampled", was: ["NYLON GUITAR"], cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
+  name: "Nylon guitar, sampled", cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
   about: "A recorded classical guitar.",
   patch: {
     cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800},
@@ -65,7 +31,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Steel guitar, sampled", was: ["STEEL GUITAR"], cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
+  name: "Steel guitar, sampled", cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
   about: "A recorded steel-string acoustic guitar.",
   patch: {
     cut: 94, keytrack: 35, fenv: 16, menv: {a: 0, d: 900},
@@ -80,38 +46,10 @@ push(presets, patch({
   },
 }))
 
-push(presets, patch({
-  name: "Soft steel guitar", was: ["TWELVE STRING"], cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
-  retired: "The six-string steel guitar's recording, with no octave strings. Use 'Twelve-string, model'.",
-  about: "The recorded steel guitar with a longer release, panned note by note.",
-  patch: {
-    cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 900, r: 400}, panMode: 2, width: 25,
-    ops: [{type: "SAMPLE", sample: "STEEL GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0, r: 400}}],
-    lfo: [
-      {rate: 86, delay: 200, depth: 0},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.83}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
-  },
-}))
-
-push(presets, patch({
-  name: "Short nylon guitar", was: ["UKULELE"], cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
-  retired: "The nylon guitar's recording, let go sooner. Use 'Ukulele, model'.",
-  about: "The recorded nylon guitar cut shorter; its strum is a ukulele's.",
-  patch: {
-    cut: 99, keytrack: 35, fenv: 12, menv: {a: 0, d: 400},
-    ops: [{type: "SAMPLE", sample: "NYLON GUITAR", vel: 55, env: {a: 0, d: 2500, s: 0}}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "CUTOFF", amt: -20}],
-  },
-}))
-
 # The nylon string's attack, recorded, fading into a modelled string that rings on without a loop: in tune up the
 # neck, and a hard pluck is brighter than a soft one.
 push(presets, patch({
-  name: "Ringing nylon guitar", was: ["NYLON GUITAR PLAYED"], cat: "Guitar", group: "Acoustic guitar",
+  name: "Ringing nylon guitar", cat: "Guitar", group: "Acoustic guitar",
   tags: ["finger"],
   about: "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
   patch: {
@@ -133,7 +71,7 @@ push(presets, patch({
 # body that knocks and rings. Each key finds its string and fret in first
 # position, and the other open strings ring along.
 push(presets, patch({
-  name: "Nylon guitar, model", was: ["MODEL NYLON GUITAR"], cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
+  name: "Nylon guitar, model", cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
   about: "A fingertip on six strings and a body that knocks; the open strings ring along.",
   patch: {
     filter: 0, slop: 0,
@@ -144,7 +82,7 @@ push(presets, patch({
 
 # A steel-strung flat-top modelled: brighter, longer, a pick's edge.
 push(presets, patch({
-  name: "Steel guitar, model", was: ["MODEL STEEL GUITAR"], cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
+  name: "Steel guitar, model", cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
   about: "A flat-top with steel strings: brighter and longer, a pick's edge.",
   patch: {
     filter: 0, slop: 0,
@@ -173,7 +111,7 @@ push(presets, patch({
 # ---- electric guitar
 
 push(presets, patch({
-  name: "Gliding lead guitar", was: ["LEAD GUITAR"], cat: "Guitar", group: "Electric guitar",
+  name: "Gliding lead guitar", cat: "Guitar", group: "Electric guitar",
   tags: ["legato", "glide"],
   about: "The recorded distorted guitar as one gliding voice with late vibrato.",
   patch: {
@@ -190,7 +128,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tremolo guitar, sampled", was: ["SURF GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["tremolo"],
+  name: "Tremolo guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["tremolo"],
   about: "The recorded clean guitar through a deep, quick tremolo.",
   patch: {
     cut: 80, fenv: 15, menv: {a: 0, d: 600, s: 30},
@@ -211,61 +149,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Clean guitar, cube", was: ["CUBE CLEAN GTR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
-  about: "A clean electric guitar as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 54, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 4500, s: 30, r: 250},
-        table: "CLEAN GTR CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 40, sample: "CLEAN GUITAR", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 60}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Muted guitar, cube", was: ["CUBE MUTED GTR"], cat: "Guitar", group: "Electric guitar", tags: ["palm-mute"],
-  about: "A palm-muted electric guitar as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 54, unison: 2, detune: 2, vel: 75, env: {a: 0, d: 700, s: 10, r: 80},
-        table: "MUTED GTR CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 600, s: 30, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 55, sample: "MUTED GUITAR", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 60}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Driven guitar, cube", was: ["CUBE DRIVE GTR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
-  about: "A distorted electric guitar as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 54, unison: 2, detune: 6, vel: 75, env: {a: 0, d: 6000, s: 60, r: 200},
-        table: "DRIVE GTR CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 3000, s: 55, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 35, sample: "DIST GUITAR", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 60}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "GUITARS",
-}))
-
-push(presets, patch({
-  name: "Clean guitar, sampled", was: ["CLEAN GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Clean guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "A recorded electric guitar with no drive.",
   patch: {
     cut: 97, keytrack: 35, fenv: 14, menv: {a: 0, d: 800, s: 10},
@@ -281,7 +165,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Jazz guitar, sampled", was: ["JAZZ GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Jazz guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "A recorded hollow-body guitar, dark and round.",
   patch: {
     cut: 76, fenv: 10, menv: {a: 0, d: 700, s: 10},
@@ -297,7 +181,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Crunch guitar, sampled", was: ["CRUNCH GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Crunch guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "The recorded clean guitar with some drive.",
   patch: {
     cut: 82, drive: 55, fenv: 12, menv: {a: 0, d: 800, s: 40},
@@ -313,7 +197,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Driven guitar, sampled", was: ["DIST GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Driven guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "A recorded guitar through a distorted amplifier.",
   patch: {
     cut: 82, drive: 40, fenv: 10, menv: {a: 0, d: 900, s: 60},
@@ -329,7 +213,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Fuzz guitar, sampled", was: ["FUZZ GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Fuzz guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "The recorded distorted guitar over a low octave, thick.",
   patch: {
     cut: 78, drive: 80, grit: 30, fenv: 10, menv: {a: 0, d: 900, s: 60},
@@ -348,7 +232,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Wah guitar, sampled", was: ["WAH GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["pick"],
+  name: "Wah guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["pick"],
   about: "The recorded clean guitar, each note opening a resonant filter.",
   patch: {
     filter: 3, cut: 65, res: 55, fenv: 15, menv: {a: 0, d: 250, r: 150},
@@ -359,7 +243,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Long clean guitar", was: ["GAZE GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["held"],
+  name: "Long clean guitar", cat: "Guitar", group: "Electric guitar", tags: ["held"],
   about: "The recorded clean guitar with a synthesised string to hold it: made for fuzz and echo.",
   patch: {
     cut: 104, width: 70,
@@ -373,7 +257,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Swelled guitar", was: ["SWELL GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["swell"],
+  name: "Swelled guitar", cat: "Guitar", group: "Electric guitar", tags: ["swell"],
   about: "A guitar brought in with the volume knob: no attack at all.",
   patch: {
     cut: 100, width: 60,
@@ -387,7 +271,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Guitar wall", was: ["SHOEGAZE WALL"], cat: "Guitar", group: "Electric guitar", tags: ["held"],
+  name: "Guitar wall", cat: "Guitar", group: "Electric guitar", tags: ["held"],
   about: "The recorded distorted guitar over a saw, held and blurred.",
   patch: {
     cut: 80, drive: 70, fenv: 10, menv: {a: 400, d: 3000, s: 60, r: 1500}, width: 100,
@@ -406,7 +290,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Muted guitar, sampled", was: ["MUTED GUITAR"], cat: "Guitar", group: "Electric guitar", tags: ["palm-mute"],
+  name: "Muted guitar, sampled", cat: "Guitar", group: "Electric guitar", tags: ["palm-mute"],
   about: "A recorded palm-muted electric guitar with an echo.",
   patch: {
     cut: 96, keytrack: 35, fenv: 18, menv: {a: 0, d: 200, r: 100},
@@ -418,7 +302,7 @@ push(presets, patch({
 # A solid-body electric modelled, clean: the strings through a pickup by the
 # bridge and its coil, no amplifier. PICKUP moves it toward the neck.
 push(presets, patch({
-  name: "Electric guitar, model", was: ["MODEL ELECTRIC GUITAR"], cat: "Guitar", group: "Electric guitar",
+  name: "Electric guitar, model", cat: "Guitar", group: "Electric guitar",
   tags: ["pick"],
   about: "A solid body, clean through its pickup, with no amplifier.",
   patch: {
@@ -431,7 +315,7 @@ push(presets, patch({
 # ---- lutes
 
 push(presets, patch({
-  name: "Sitar, sampled", was: ["SITAR"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  name: "Sitar, sampled", cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "A recorded sitar with a long buzzing ring.",
   patch: {
     cut: 99, fenv: 12, menv: {a: 0, d: 1500, s: 20, r: 600}, glide: 50, glideMode: 1,
@@ -447,7 +331,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Banjo, sampled", was: ["BANJO"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  name: "Banjo, sampled", cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "A recorded banjo, short and bright.",
   patch: {
     cut: 92, keytrack: 40, fenv: 22, menv: {a: 0},
@@ -457,7 +341,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Shamisen, sampled", was: ["SHAMISEN"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  name: "Shamisen, sampled", cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "A recorded shamisen: a hard plectrum on skin.",
   patch: {
     cut: 89, keytrack: 35, fenv: 18, menv: {a: 0, d: 250, r: 200},
@@ -473,7 +357,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Oud, sampled", was: ["OUD"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  name: "Oud, sampled", cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
   patch: {
     cut: 62, res: 5, fenv: 14, menv: {a: 0, d: 500, r: 280},
@@ -492,7 +376,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Lute, synth", was: ["LUTE"], cat: "Guitar", group: "Lutes", tags: ["finger"],
+  name: "Lute, synth", cat: "Guitar", group: "Lutes", tags: ["finger"],
   about: "A synthesised string with the recorded nylon guitar's attack.",
   patch: {
     cut: 73, fenv: 10, menv: {a: 0, d: 600},
@@ -505,7 +389,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Mandolin, sampled", was: ["MANDOLIN"], cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
+  name: "Mandolin, sampled", cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
   about: "A recorded mandolin, high double strings.",
   patch: {
     cut: 93, keytrack: 35, fenv: 18, menv: {a: 0},
@@ -521,7 +405,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tanpura, synth", was: ["TANPURA"], cat: "Guitar", group: "Lutes", tags: ["drone"],
+  name: "Tanpura, synth", cat: "Guitar", group: "Lutes", tags: ["drone"],
   about: "Two synthesised strings, open and buzzing, for a drone that never stops.",
   patch: {
     cut: 109, fenv: 10, menv: {a: 0, d: 3000, s: 40, r: 2000}, panMode: 1, width: 40,
@@ -537,34 +421,34 @@ push(presets, patch({
 }))
 
 push(presets, plucked("Ukulele, model", {
-  was: ["MODEL UKULELE"], cat: "Guitar", group: "Lutes", home: 67, tags: ["finger"],
+  cat: "Guitar", group: "Lutes", home: 67, tags: ["finger"],
   about: "Four short nylon strings on a small box.",
 }, 7, 40, "the model shapes its own decay: a short ring from a small box"))
 
 push(presets, plucked("Banjo, model", {
-  was: ["MODEL BANJO"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "Steel strings over a tight skin: loud and soon gone.",
 }, 8, 40, "the model shapes its own decay: the head takes the string's energy quickly"))
 
 push(presets, plucked("Sitar, model", {
-  was: ["MODEL SITAR"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "A string that buzzes on a curved bridge over ringing strings.",
 }, 9, 60, "the model shapes its own decay: the flat bridge keeps the high partials alive"))
 
 push(presets, plucked("Mandolin, model", {
-  was: ["MODEL MANDOLIN"], cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
+  cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
   about: "Pairs of short steel strings under a pick.",
 }, 10, 40, "the model shapes its own decay: pairs of strings beating as they fall"))
 
 push(presets, plucked("Oud, model", {
-  was: ["MODEL OUD"], cat: "Guitar", group: "Lutes", tags: ["pick"],
+  cat: "Guitar", group: "Lutes", tags: ["pick"],
   about: "Gut-like strings on a deep bowl with no frets.",
 }, 11, 50, "the model shapes its own decay: pairs of strings stopped by the finger alone"))
 
 # ---- harps and zithers
 
 push(presets, patch({
-  name: "Harp, sampled", was: ["HARP"], cat: "Guitar", group: "Harps and zithers", tags: ["finger"],
+  name: "Harp, sampled", cat: "Guitar", group: "Harps and zithers", tags: ["finger"],
   about: "A recorded harp with a synthesised string to ring on.",
   patch: {
     cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 1200, r: 600}, panMode: 3, width: 45,
@@ -577,7 +461,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Koto, sampled", was: ["KOTO"], cat: "Guitar", group: "Harps and zithers", tags: ["pick"],
+  name: "Koto, sampled", cat: "Guitar", group: "Harps and zithers", tags: ["pick"],
   about: "A recorded koto with a long release.",
   patch: {
     cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 700, r: 800}, panMode: 3,
@@ -593,7 +477,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Dulcimer, sampled", was: ["DULCIMER"], cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
+  name: "Dulcimer, sampled", cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
   about: "A recorded hammered dulcimer that rings into the next note.",
   patch: {
     cut: 92, keytrack: 40, fenv: 15, menv: {a: 0, d: 600, r: 1500}, panMode: 3, width: 40,
@@ -603,16 +487,16 @@ push(presets, patch({
 }))
 
 push(presets, plucked("Harp, model", {
-  was: ["MODEL HARP"], cat: "Guitar", group: "Harps and zithers", tags: ["finger"],
+  cat: "Guitar", group: "Harps and zithers", tags: ["finger"],
   about: "A concert harp; every string rings until the key lets go.",
 }, 6, 50, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
 
 push(presets, plucked("Koto, model", {
-  was: ["MODEL KOTO"], cat: "Guitar", group: "Harps and zithers", tags: ["pick"],
+  cat: "Guitar", group: "Harps and zithers", tags: ["pick"],
   about: "Long silk-like strings on a hollow board; notes ring on.",
 }, 12, 40, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
 
 push(presets, plucked("Dulcimer, model", {
-  was: ["MODEL DULCIMER"], cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
+  cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
   about: "Light hammers on courses of steel strings that nothing damps.",
 }, 13, 60, "the model shapes its own decay: three strings a key, undamped"))

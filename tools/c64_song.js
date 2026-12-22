@@ -30,7 +30,7 @@ module.exports = () => {
 
   // ---- the drums (pads: KICK SNARE DIGI-CLAP HAT OPEN-HAT TOM BLIP BELL)
   const hats = (from, to, step, v) => { const o = []; for (let s = from; s < to; s += step) o.push(N(s, 3, 1, v + (s % 4 ? 0 : 16))); return o; };
-  const DR = track(0, 'DRUMS', 'RED', 3, { kit: kitOf('S84 DRUMS'), sends: [14, 0, 0], inserts: [ins('GLUE')] });
+  const DR = track(0, 'DRUMS', 'RED', 3, { kit: kitOf('Chip noise kit'), sends: [14, 0, 0], inserts: [ins('Bus glue')] });
   DR.patterns.push(pat('INTRO', 16, [N(0, 0, 1, 110), N(8, 0, 1, 100), ...hats(0, 16, 2, 70)], { lanes: [lane('LEVEL', ramp(16, 60, 100), 'ONCE')] }));
   const beat = () => [N(0, 0, 1, 118), N(8, 0, 1, 108), N(10, 0, 1, 92), N(4, 1, 1, 110), N(12, 1, 1, 112), ...hats(0, 16, 2, 72), N(14, 4, 1, 80)];
   // the hats of the second half bar vary: as written three times, then sixteenths, then the open hat on the offbeats
@@ -44,16 +44,16 @@ module.exports = () => {
     { lanes: [lane('LEVEL', ramp(64, 100, 20), 'ONCE')] }));
 
   // ---- the bass: octaves in eighths, each note through the FILTER table; the B section opens the cutoff
-  const BA = track(1, 'BASS', 'ORANGE', 1, { patch: patchOf('SWEEP BASS'), sends: [6, 0, 0], inserts: [ins('BASS CONTROL')] });
+  const BA = track(1, 'BASS', 'ORANGE', 1, { patch: patchOf('Chip filter bass'), sends: [6, 0, 0], inserts: [ins('Bass leveller')] });
   const roots = () => ROOTS.flatMap((r, b) => [0, 2, 4, 6, 8, 10, 12, 14].map((k, i) => N(b * 16 + k, i % 2 ? r + 12 : r, 1.5, i % 4 === 0 ? 112 : 92)));
   BA.patterns.push(pat('ROOTS', 64, roots()));
   BA.patterns.push(pat('ROOTS OPEN', 64, roots(), { lanes: [lane('CUTOFF', ramp(64, 34, 72))] }));
   BA.patterns.push(pat('ROOTS THIN', 64, roots(), { lanes: [lane('EQ LOW', ramp(64, 64, 30)), lane('CUTOFF', ramp(64, 40, 60))] }));
 
   // ---- the chords: triads struck twice a bar, folded onto one voice (the driver's CHORD: a tone a tick)
-  const chordP = patchOf('S84 CHORD MAJOR');
+  const chordP = patchOf('Chip major chord');
   chordP.name = 'S84 CHORD FOLD'; chordP.drv.arp.rows = []; chordP.drv.chord = 1; // (the chord's own tones, not a fixed shape)
-  const CH = track(2, 'CHORDS', 'YELLOW', 0, { patch: chordP, sends: [20, 18, 30], inserts: [ins('AUTOPAN 1/8')] });
+  const CH = track(2, 'CHORDS', 'YELLOW', 0, { patch: chordP, sends: [20, 18, 30], inserts: [ins('Quick autopan')] });
   const TRIADS = [[57, 60, 64], [57, 60, 65], [55, 60, 64], [55, 59, 62]];
   const chords = () => TRIADS.flatMap((t, b) => [0, 8].flatMap(k => t.map(n => N(b * 16 + k, n, 6, k ? 84 : 100))));
   CH.patterns.push(pat('FOLD', 64, chords()));
@@ -62,7 +62,7 @@ module.exports = () => {
   CH.patterns.push(pat('FOLD OUT', 64, chords(), { lanes: [lane('LEVEL', ramp(64, 100, 10), 'ONCE')] }));
 
   // ---- the lead: four bars in A minor, slides marked; its last bar varies (a SUB); the vibrato deepens in A2
-  const LE = track(3, 'LEAD', 'GREEN', 1, { patch: patchOf('S84 VIBRATO LEAD'), sends: [16, 34, 0] });
+  const LE = track(3, 'LEAD', 'GREEN', 1, { patch: patchOf('Chip vibrato lead'), sends: [16, 34, 0] });
   const melody = () => [N(0, 76, 4, 110), N(4, 74, 2, 96), N(6, 72, 2, 96), N(8, 71, 2, 100), N(10, 72, 2, 96), N(12, 69, 4, 104),
     N(16, 72, 6, 106), N(22, 74, 2, 96, { g: 1 }), N(24, 76, 8, 110),
     N(32, 79, 4, 112), N(36, 76, 2, 96), N(38, 77, 2, 96), N(40, 76, 4, 104), N(44, 72, 4, 96),
@@ -75,11 +75,11 @@ module.exports = () => {
   LE.patterns.push(pat('MELODY OUT', 64, melody(), { lanes: [lane('LEVEL', ramp(64, 100, 10), 'ONCE')] }));
 
   // ---- the bells: chords held a bar, through the ARP mangle (up, sixteenths, two octaves); each note rings
-  const BE = track(4, 'BELLS', 'SKY', 0, { patch: patchOf('RING BELLS'), sends: [24, 30, 0], pan: 25 });
+  const BE = track(4, 'BELLS', 'SKY', 0, { patch: patchOf('Chip ring bells'), sends: [24, 30, 0], pan: 25 });
   BE.patterns.push(pat('ARP', 64, TRIADS.flatMap((t, b) => t.map(n => N(b * 16, n + 12, 16, 84))), { mangles: [{ type: 'ARP', on: 1, p: { mode: 0, rate: 1, oct: 2, gate: 55, latch: 0 } }] }));
 
   // ---- the sync lead: long notes swept by its sync, in the break and the last A
-  const SY = track(5, 'SYNC', 'PURPLE', 1, { patch: patchOf('S84 SYNC LEAD'), sends: [20, 26, 12], pan: -20, role: 'KEYS' }); // (a counter-line under the lead, not a second lead)
+  const SY = track(5, 'SYNC', 'PURPLE', 1, { patch: patchOf('Chip sync lead'), sends: [20, 26, 12], pan: -20, role: 'KEYS' }); // (a counter-line under the lead, not a second lead)
   SY.patterns.push(pat('LINE', 64, [N(0, 69, 14, 100), N(16, 65, 14, 96), N(32, 67, 8, 100), N(40, 72, 6, 96, { g: 1 }), N(48, 71, 16, 104)]));
 
   const T = [DR, BA, CH, LE, BE, SY];
@@ -96,7 +96,7 @@ module.exports = () => {
   const sections = [{ scene: 's1', bars: 4 }, { scene: 's2', bars: 8 }, { scene: 's3', bars: 8 }, { scene: 's4', bars: 3 }, { scene: 's5', bars: 1 }, { scene: 's6', bars: 8 }, { scene: 's7', bars: 4 }];
   const deg = (d, q) => ({ deg: d, q, inv: 0, beats: 4 });
   return { name: 'FIFTY HERTZ', bpm: 125, swing: 50, swingDiv: 16, key: 9, scale: 'MINOR', tracks: T,
-    fx: [fx('DRUM ROOM'), fx('ECHO 1/8 DOT'), fx('ENSEMBLE')], prog: { text: 'i VI III VII', bars: 1 }, v: 4, id: 'demo-fifty-hertz', master: 85,
+    fx: [fx('Drum room'), fx('Dotted-eighth echo'), fx('Ensemble chorus')], prog: { text: 'i VI III VII', bars: 1 }, v: 4, id: 'demo-fifty-hertz', master: 85,
     perform: { smooth: 'STEP' }, tables: [], curScene: 1, scenes, sections,
     progs: [{ id: 'p1', name: 'CHORDS', chords: [deg('i', 'MIN'), deg('VI', 'MAJ'), deg('III', 'MAJ'), deg('VII', 'MAJ')], home: deg('i', 'MIN') }], mix: {} };
 };

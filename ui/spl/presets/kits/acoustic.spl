@@ -7,7 +7,7 @@ let presets = []
 # ---- acoustic kit
 
 push(presets, kit({
-  name: "Acoustic kit, sampled", was: ["ACOUSTIC"], cat: "Drums", group: "Acoustic kit",
+  name: "Acoustic kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "A recorded drum kit, close and dry.",
   kit: [
     {ops: [{type: "SAMPLE", sample: "KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
@@ -22,7 +22,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Loud room kit, sampled", was: ["BIG ROOM KIT"], cat: "Drums", group: "Acoustic kit",
+  name: "Loud room kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "The recorded kit tuned lower and longer, for a large room.",
   kit: [
     {
@@ -46,7 +46,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Standard kit, sampled", was: ["STANDARD"], cat: "Drums", group: "Acoustic kit",
+  name: "Standard kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "The plain General MIDI drum kit.",
   kit: [
     {name: "STD KICK", ops: [{type: "SAMPLE", sample: "STD KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
@@ -70,7 +70,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Room kit, sampled", was: ["ROOM"], cat: "Drums", group: "Acoustic kit",
+  name: "Room kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "The standard kit with more of its room.",
   kit: [
     {
@@ -103,7 +103,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Power kit, sampled", was: ["POWER"], cat: "Drums", group: "Acoustic kit",
+  name: "Power kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "A heavy rock kit.",
   kit: [
     {
@@ -142,7 +142,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Jazz kit, sampled", was: ["JAZZ"], cat: "Drums", group: "Acoustic kit",
+  name: "Jazz kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "A lighter recorded kit with a singing ride.",
   kit: [
     {
@@ -175,7 +175,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Brush kit, sampled", was: ["BRUSH"], cat: "Drums", group: "Acoustic kit",
+  name: "Brush kit, sampled", cat: "Drums", group: "Acoustic kit",
   about: "A recorded kit played with brushes.",
   kit: [
     {
@@ -214,7 +214,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Jazz kit, model", was: ["MODELED JAZZ"], cat: "Drums", group: "Acoustic kit",
+  name: "Jazz kit, model", cat: "Drums", group: "Acoustic kit",
   about: "A small modelled kit with sticks and a brush, the ride ringing.",
   level: 0,
   pads: ["JAZZ KICK", "JAZZ SNARE", "BRUSH SNARE", "JAZZ HAT", "OPEN HAT", "JAZZ TOM", "SIDE STICK", "JAZZ RIDE"],
@@ -495,7 +495,7 @@ push(presets, kit({
 }))
 
 push(presets, kit({
-  name: "Room kit, model", was: ["MODELED ACOUSTIC"], cat: "Drums", group: "Acoustic kit",
+  name: "Room kit, model", cat: "Drums", group: "Acoustic kit",
   about: "A modelled kit in a room, with a floor tom and a crash.",
   level: 0,
   pads: ["ROOM KICK", "ROOM SNARE", "SIDE STICK", "CLOSED HAT", "OPEN HAT", "JAZZ TOM", "FLOOR TOM", "CRASH"],

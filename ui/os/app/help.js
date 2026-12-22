@@ -497,11 +497,6 @@ H.trimGoal=()=>{
   if (!length || !Number.isInteger(wanted) || wanted<1) return null;
   return {start,bars:length.bars,wanted,k:clip.k};
 };
-/** two names of one preset: the library's and one it had @param {unknown} what @param {unknown} a @param {unknown} b */
-const sameSound=(what,a,b)=>{
-  const kind=what==='kit'?'kits':'patches', p=L.presetNamed(kind,String(a));
-  return !!p && p===L.presetNamed(kind,String(b));
-};
 H.stepReady=()=>{
   if (H.step()?.midFade) return scrubbed && !fadeHint();
   const trim=H.trimGoal();
@@ -594,7 +589,7 @@ const meets = (s, id, args) => {
   if (target && (target.need || (id!=='vid.scrub' && (args.k ?? A.vid.ui().cue)!==target.k))) return false;
   if (s.painting && args.slot!==A.paint.ui().slot) return false;
   if (s.clipTool && A.clipTools[args.value-1]?.name!==s.clipTool) return false;
-  return Object.entries(s.args || {}).every(([k,v])=>args[k]===v || (k==='name' && s.cmd==='preset.load' && sameSound(s.args?.for,args[k],v)));
+  return Object.entries(s.args || {}).every(([k,v])=>args[k]===v);
 };
 C.watchers.push((id, args, o) => {
   const s=H.step();

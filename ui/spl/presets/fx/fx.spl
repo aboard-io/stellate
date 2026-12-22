@@ -47,7 +47,7 @@ push(presets, fx({
 }))
 
 push(presets, fx({
-  name: "Gated room", was: ["GATED 80S"], cat: "Space", group: "Room",
+  name: "Gated room", cat: "Space", group: "Room",
   about: "A dense room cut off short.",
   fx: {type: "GATED", p: [45, 80, 40, 80], ret: 80},
 }))
@@ -67,33 +67,21 @@ push(presets, fx({
 }))
 
 push(presets, fx({
-  name: "Long shimmer", was: ["SHIMMER SKY"], cat: "Space", group: "Shimmer and swell",
-  about: "The shimmer at its longest and widest.",
-  fx: {type: "SHIMMER", p: [95, 70, 35, 100], ret: 75},
-}))
-
-push(presets, fx({
-  name: "Reverse reverb", was: ["REVERSE"], cat: "Space", group: "Shimmer and swell",
+  name: "Reverse reverb", cat: "Space", group: "Shimmer and swell",
   about: "A reverb that swells up instead of dying away.",
   fx: {type: "REVERSE", p: [50, 70, 40, 80]},
-}))
-
-push(presets, fx({
-  name: "Long reverse reverb", was: ["REVERSE LONG"], cat: "Space", group: "Shimmer and swell",
-  about: "The same swell, much longer.",
-  fx: {type: "REVERSE", p: [90, 80, 50, 100]},
 }))
 
 # ---- Space: spring
 
 push(presets, fx({
-  name: "Dub spring", was: ["DUB SPRING TANK"], cat: "Space", group: "Spring",
+  name: "Dub spring", cat: "Space", group: "Spring",
   about: "A long, dark spring that splashes.",
   fx: {type: "SPRING", p: [2, 70, 70, 60]},
 }))
 
 push(presets, fx({
-  name: "Surf spring", was: ["SURF SPRING TANK"], cat: "Space", group: "Spring",
+  name: "Surf spring", cat: "Space", group: "Spring",
   about: "A bright spring with a hard splash.",
   fx: {type: "SPRING", p: [1, 55, 85, 45], ret: 65},
 }))
@@ -107,13 +95,13 @@ push(presets, fx({
 # ---- Echo: echo
 
 push(presets, fx({
-  name: "Dotted-eighth echo", was: ["ECHO 1/8 DOT"], cat: "Echo", group: "Echo",
+  name: "Dotted-eighth echo", cat: "Echo", group: "Echo",
   about: "Repeats a dotted eighth apart.",
   fx: {type: "ECHO", p: [50, 45, 55, 10], sync: 1, div: 3},
 }))
 
 push(presets, fx({
-  name: "Quarter echo", was: ["ECHO 1/4"], cat: "Echo", group: "Echo",
+  name: "Quarter echo", cat: "Echo", group: "Echo",
   about: "Repeats a beat apart.",
   fx: {type: "ECHO", p: [50, 35, 50, 5], sync: 1, div: 5},
 }))
@@ -125,27 +113,21 @@ push(presets, fx({
 }))
 
 push(presets, fx({
-  name: "Wobbling tape echo", was: ["WOBBLY TAPE"], cat: "Echo", group: "Echo",
+  name: "Wobbling tape echo", cat: "Echo", group: "Echo",
   about: "A tape echo whose speed will not hold still.",
   fx: {type: "TAPE ECHO", p: [50, 45, 35, 80], sync: 1, div: 5},
-}))
-
-push(presets, fx({
-  name: "Drifting echo", was: ["ECHO INTO SPACE"], cat: "Echo", group: "Echo",
-  about: "An echo that spreads out as it repeats.",
-  fx: {type: "ECHO", p: [50, 55, 45, 30], ret: 55, sync: 1, div: 3, feed: 45},
 }))
 
 # ---- Echo: ping-pong
 
 push(presets, fx({
-  name: "Eighth ping-pong", was: ["PING-PONG 1/8"], cat: "Echo", group: "Ping-pong",
+  name: "Eighth ping-pong", cat: "Echo", group: "Ping-pong",
   about: "Eighth-note repeats from side to side.",
   fx: {type: "PING-PONG", p: [50, 40, 50, 80], sync: 1, div: 2},
 }))
 
 push(presets, fx({
-  name: "Triplet ping-pong", was: ["PING-PONG 1/4 T"], cat: "Echo", group: "Ping-pong",
+  name: "Triplet ping-pong", cat: "Echo", group: "Ping-pong",
   about: "Quarter-triplet repeats from side to side.",
   fx: {type: "PING-PONG", p: [50, 45, 55, 90], sync: 1, div: 4},
 }))
@@ -153,25 +135,19 @@ push(presets, fx({
 # ---- Modulation: chorus
 
 push(presets, fx({
-  name: "Ensemble chorus", was: ["ENSEMBLE"], cat: "Modulation", group: "Chorus",
+  name: "Ensemble chorus", cat: "Modulation", group: "Chorus",
   about: "A chorus that turns one voice into several.",
   fx: {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60},
 }))
 
 push(presets, fx({
-  name: "Deep ensemble", was: ["LUSH ENSEMBLE"], cat: "Modulation", group: "Chorus",
+  name: "Deep ensemble", cat: "Modulation", group: "Chorus",
   about: "The ensemble chorus at its deepest.",
   fx: {type: "ENSEMBLE", p: [25, 45, 100, 70]},
 }))
 
 push(presets, fx({
-  name: "Light space chorus", was: ["SPACE CHORUS"], cat: "Modulation", group: "Chorus",
-  about: "A wide chorus that hardly moves.",
-  fx: {type: "SPACE", p: [1, 100, 60, 50], ret: 60},
-}))
-
-push(presets, fx({
-  name: "Deep space chorus", was: ["SPACE DEEP"], cat: "Modulation", group: "Chorus",
+  name: "Deep space chorus", cat: "Modulation", group: "Chorus",
   about: "The same chorus on its deepest button.",
   fx: {type: "SPACE", p: [3, 100, 50, 50], ret: 60},
 }))
@@ -193,13 +169,13 @@ push(presets, fx({
 # ---- Modulation: rotary
 
 push(presets, fx({
-  name: "Slow rotary", was: ["ROTARY SLOW"], cat: "Modulation", group: "Rotary",
+  name: "Slow rotary", cat: "Modulation", group: "Rotary",
   about: "A rotating speaker turning slowly.",
   fx: {type: "ROTARY", p: [1, 20, 60, 50]},
 }))
 
 push(presets, fx({
-  name: "Fast rotary", was: ["ROTARY FAST"], cat: "Modulation", group: "Rotary",
+  name: "Fast rotary", cat: "Modulation", group: "Rotary",
   about: "A rotating speaker at full speed.",
   fx: {type: "ROTARY", p: [2, 25, 70, 50]},
 }))
@@ -229,13 +205,13 @@ push(presets, fx({
 # ---- Pitch: harmonizer
 
 push(presets, fx({
-  name: "Octave up", was: ["OCTAVE ABOVE"], cat: "Pitch", group: "Harmonizer",
+  name: "Octave up", cat: "Pitch", group: "Harmonizer",
   about: "A second voice an octave up.",
   fx: {type: "HARMONIZER", p: [24, 0, 0, 0], ret: 50},
 }))
 
 push(presets, fx({
-  name: "Fifth up", was: ["FIFTH ABOVE"], cat: "Pitch", group: "Harmonizer",
+  name: "Fifth up", cat: "Pitch", group: "Harmonizer",
   about: "A second voice a fifth up.",
   fx: {type: "HARMONIZER", p: [19, 0, 0, 30], ret: 50},
 }))

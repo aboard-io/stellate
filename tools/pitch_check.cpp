@@ -245,7 +245,7 @@ int main(int argc, char** argv) {
         // less the first's; legato = the second note's mean and settle. vib 0 unless the column says so.
         Json list = Json::parse(readFile(ui + "/presets/patches.json"), &ok);
         Json base;
-        for (const auto& item : list.items()) if (presetIs(item, "CHOIR 1")) base = item["patch"];
+        for (const auto& item : list.items()) if (presetIs(item, "Alto, sung")) base = item["patch"];
         const int slopArg = argc > 2 ? std::atoi(argv[2]) : 15;
         std::printf("VOICE (slop %d)\n%-6s %-7s %4s %5s %4s | %7s %7s %7s | %7s %7s\n", slopArg, "NOTE", "TYPE", "SING", "VOWEL", "VIB", "mean", "settle", "drift", "legato", "settle");
         const char* VT[] = { "BASS", "TENOR", "ALTO", "SOPRANO" };

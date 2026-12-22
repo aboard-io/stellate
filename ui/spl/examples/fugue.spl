@@ -9,7 +9,7 @@ song.bpm value=76
 song.key value=9
 song.scale value="MINOR"
 preset.load for="fx" slot=2 name="Small hall"
-let voices = [[2, "CLARINET"], [5, "OBOE"], [1, "CELLO"], [3, "FRENCH HORN"]]
+let voices = [[2, "Clarinet, sampled"], [5, "Oboe, sampled"], [1, "Cello, sampled"], [3, "French horn, sampled"]]
 let order = []
 for v in voices
   preset.load for="patch" name=v[1] t=v[0]

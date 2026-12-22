@@ -23,7 +23,7 @@ push(presets, groove({
 }))
 
 push(presets, groove({
-  name: "Jungle break", was: ["JUNGLE AMEN"], cat: "Grooves", group: "Broken beat",
+  name: "Jungle break", cat: "Grooves", group: "Broken beat",
   about: "A chopped drum break at 170.",
   feel: "JUNGLE", bpm: 170,
   drums: {notes: lanes({K: "x.x.......xx....", S: "....x..x.x..x..x", H: "x.x.x.x.x.x.x.x.", O: "..............x."})},
@@ -65,7 +65,7 @@ push(presets, groove({
 # ---- straight dance
 
 push(presets, groove({
-  name: "Four on the floor", was: ["CLUB FOUR ON THE FLOOR"], cat: "Grooves", group: "Straight dance",
+  name: "Four on the floor", cat: "Grooves", group: "Straight dance",
   about: "A kick on every beat with offbeat hats at 124.",
   feel: "HOUSE", bpm: 124,
   drums: {notes: lanes({K: "x...x...x...x...", C: "....x.......x...", H: "xxxxxxxxxxxxxxxx", O: "..x...x...x...x."})},
@@ -73,7 +73,7 @@ push(presets, groove({
 }))
 
 push(presets, groove({
-  name: "Piano house", was: ["HOUSE PIANO GROOVE"], cat: "Grooves", group: "Straight dance",
+  name: "Piano house", cat: "Grooves", group: "Straight dance",
   about: "House drums and a bass that leaves room for piano chords, at 122.",
   feel: "HOUSE", bpm: 122, swing: 54,
   drums: {notes: lanes({K: "x...x...x...x...", C: "....x.......x...", H: "x.x.x.x.x.x.x.x.", O: "..x...x...x...x."})},
@@ -81,7 +81,7 @@ push(presets, groove({
 }))
 
 push(presets, groove({
-  name: "Driving techno", was: ["TECHNO DRIVE"], cat: "Grooves", group: "Straight dance",
+  name: "Driving techno", cat: "Grooves", group: "Straight dance",
   about: "A straight, insistent beat at 132.",
   feel: "TECHNO", bpm: 132,
   drums: {notes: lanes({K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x.", R: "...x..x....x..x."})},
@@ -89,7 +89,7 @@ push(presets, groove({
 }))
 
 push(presets, groove({
-  name: "Acid line beat", was: ["ACID BOX LINE"], cat: "Grooves", group: "Straight dance",
+  name: "Acid line beat", cat: "Grooves", group: "Straight dance",
   about: "A drum beat under a sliding acid bass at 128.",
   feel: "ACID", bpm: 128,
   drums: {notes: lanes({K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."})},
@@ -169,7 +169,7 @@ push(presets, groove({
 }))
 
 push(presets, groove({
-  name: "Blues shuffle", was: ["SHUFFLE BLUES"], cat: "Grooves", group: "Band",
+  name: "Blues shuffle", cat: "Grooves", group: "Band",
   about: "A swung shuffle and walking bass at 96.",
   feel: "BLUES", bpm: 96, swing: 66,
   drums: {notes: lanes({K: "x.......x.......", S: "....x.......x...", H: "x..xx..xx..xx..x"})},

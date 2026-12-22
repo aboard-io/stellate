@@ -51,7 +51,7 @@ say "Listen to the start of each note. A slower attack softens the pluck."
 step("An answer")
 track.select t=3
 track.rename t=3 value="ANSWER"
-preset.load for="patch" name="Dark organ, sampled" t=3
+preset.load for="patch" name="Jazz organ, synth" t=3
 note.add notes=pulse(transpose(pitches(home, [0, 7]), -12), 2, 8, 2, 72)
 say "An organ answers between the plucks. Try following just the lower voice."
 

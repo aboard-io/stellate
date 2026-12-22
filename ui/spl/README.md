@@ -133,7 +133,7 @@ song.init
 song.name value="FOUR NOTES"
 song.bpm value=96
 track.select t=2
-preset.load for="patch" name="FM EP" t=2
+preset.load for="patch" name="FM piano, sampled" t=2
 note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 90}, {s: 8, n: 67, l: 8, v: 80}]
 ```
 
@@ -188,7 +188,7 @@ song.bpm value=112
 song.key value=9
 song.scale value="MINOR"
 
-drums(0, "DRUMS", "CLUB", 74, [0, 0, 10])
+drums(0, "DRUMS", "Club kit", 74, [0, 0, 10])
 beat("WALK", {
   K: "x.....x.x.......",
   C: "....x.......x...",
@@ -196,7 +196,7 @@ beat("WALK", {
 }, 100, 70, 118, 0)
 
 setup(1, 1, "BASS", 80, [0, 0, 0])
-preset.load for="patch" name="FAT BASS" t=1
+preset.load for="patch" name="Fat saw bass" t=1
 phrase.put t=1 bar=1 bars=1 text="a1@3 a1@3 c2@2 e2@4 g1@4"
 
 part(0, "DRUMS", 2, [0, -1, -1, -1, -1, -1, -1, -1])

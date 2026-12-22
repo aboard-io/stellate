@@ -98,7 +98,7 @@ pattern("ROOT", 16, [n(0, 38, 14, 104)])
 
 # ---- 3 the piano: the grand from its card, comping; HUMAN HANDS loosens it. It follows the chords
 setup(2, 0, "PIANO", 40, [0, 8, 18])
-preset.load for="patch" name="Warm grand, sampled" t=2
+preset.load for="patch" name="Layered grand, sampled" t=2
 track.pan t=2 value=-18
 pattern("COMP", 16, struck([0, 6, 10], [50, 57, 62, 65, 69], 4, 96))
 preset.load for="mangles" name="Human feel" t=2

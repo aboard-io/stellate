@@ -28,7 +28,7 @@ const block = 128;
 /** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine, patch `preset` with operator A's fields `op`
  * changed and the patch's `patch` fields; the track MONO if `mono`; `bends` [[t, semitones]] as MIDI pitch bend
  * (the engine's range: 2 semitones); `wheel` [[t, 0..127]] as the mod wheel. Returns the left channel. */
-async function play({ preset = 'MODEL TRUMPET', op = {}, patch: pp = {}, notes, secs, mono = false, bends = [], wheel = [] }) {
+async function play({ preset = 'Trumpet, model', op = {}, patch: pp = {}, notes, secs, mono = false, bends = [], wheel = [] }) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
@@ -63,7 +63,7 @@ const frames = (x, key, a, b) => analyse(x.subarray(Math.round(a * sr), Math.rou
 const track = (x, key, a, b) => frames(x, key, a, b).map(f => f.voiced ? 1200 * Math.log2(f.f0 / hz(key)) : NaN);
 const results = [];
 const check = (what, ok, detail) => { results.push([(ok ? "" : "FAIL ") + what, detail]); if (!process.env.SOFT) assert(ok, `${what}: ${detail}`); };
-const MODELS = [['MODEL TRUMPET', 52, 84], ['MODEL FLUGEL', 52, 82], ['MODEL TROMBONE', 40, 77], ['MODEL HORN', 35, 77], ['MODEL TUBA', 26, 65]];
+const MODELS = [['Trumpet, model', 52, 84], ['Flugelhorn, model', 52, 82], ['Trombone, model', 40, 77], ['French horn, model', 35, 77], ['Tuba, model', 26, 65]];
 
 // 1. Finite, under full scale, silent after the release, deterministic
 {
@@ -145,7 +145,7 @@ for (const [preset, lo, hi] of MODELS) {
 // 6. The trombone's slide follows the bend, continuously; the trumpet's lips cannot hold a note bent so far
 {
   const bends = []; for (let i = 0; i <= 20; ++i) bends.push([0.5 + i * 0.04, -2 * i / 20]);
-  const tb = await play({ preset: 'MODEL TROMBONE', notes: [{ t: 0, key: 53, off: 2 }], secs: 2.2, bends });
+  const tb = await play({ preset: 'Trombone, model', notes: [{ t: 0, key: 53, off: 2 }], secs: 2.2, bends });
   const tr = track(tb, 53, 0.45, 1.9).filter(c => Math.abs(c) < 600); // (an octave off is the pitch tracker's, not the slide's)
   let jump = 0; for (let i = 1; i < tr.length; ++i) jump = Math.max(jump, Math.abs(tr[i] - tr[i - 1]));
   const end = tr.slice(-20).sort((a, b) => a - b)[10];
@@ -165,12 +165,12 @@ for (const [preset, lo, hi] of MODELS) {
     const d = h => (b.harmonicsDb[h] - a.harmonicsDb[h]) / Math.max(0.5, b.harmonicsDb[0] - a.harmonicsDb[0]);
     return { s9: +d(8).toFixed(1), c: [a.centroid.harmonics, b.centroid.harmonics] };
   };
-  const tb = await slope('MODEL TROMBONE', 70), tp = await slope('MODEL TRUMPET', 70), fl = await slope('MODEL FLUGEL', 70);
-  const hn = await slope('MODEL HORN', 70), tu = await slope('MODEL TUBA', 65), tb58 = await slope('MODEL TROMBONE', 58);
+  const tb = await slope('Trombone, model', 70), tp = await slope('Trumpet, model', 70), fl = await slope('Flugelhorn, model', 70);
+  const hn = await slope('French horn, model', 70), tu = await slope('Tuba, model', 65), tb58 = await slope('Trombone, model', 58);
   results.push(['brassiness, the others', `horn ${hn.s9} (B-flat 4), tuba ${tu.s9} (F4), trombone ${tb58.s9} (B-flat 3)`]);
   check('brassiness: trombone and trumpet over the flugelhorn', tb.s9 > 3 && tp.s9 > 3 && fl.s9 < Math.min(tb.s9, tp.s9),
     `the ninth harmonic's rise over the first's, BREATH 70 to 127: trombone ${tb.s9}, trumpet ${tp.s9}, flugelhorn ${fl.s9}`);
-  const off = await slope('MODEL TROMBONE', 58, { damp: 0 }), hard = await slope('MODEL TROMBONE', 58, { damp: 100 });
+  const off = await slope('Trombone, model', 58, { damp: 0 }), hard = await slope('Trombone, model', 58, { damp: 100 });
   check('BRASS sets the steepening', off.s9 < tb.s9 && off.c[1] < tb.c[1] && tb.c[1] < hard.c[1] && hard.c[1] > off.c[1] * 1.3,
     `trombone at BREATH 127, the centroid: BRASS 0 ${off.c[1]}, 50 ${tb.c[1]}, 100 ${hard.c[1]} harmonics; the ninth's rise ${off.s9}, ${tb.s9}, ${hard.s9}`);
 }
@@ -186,7 +186,7 @@ for (const [preset, lo, hi] of MODELS) {
   const ring = s => { const sum = (lo, hi) => s.harmonicsDb.reduce((a, d, h) => { const f = (h + 1) * s.f0; return f > lo && f < hi ? a + 10 ** (d / 10) : a; }, 0);
     return 10 * Math.log10(sum(1300, 2100) / sum(0, 1000)); };
   check('the harmon rings between 1 and 3 kHz', ring(harmon.s) > ring(open.s) + 6, `1.3 to 2.1 kHz over what is under 1 kHz: open ${ring(open.s).toFixed(1)} dB, harmon ${ring(harmon.s).toFixed(1)} dB`);
-  const horn = async snap => sustain(await note(60, { preset: 'MODEL HORN', op: { snap } }), 60);
+  const horn = async snap => sustain(await note(60, { preset: 'French horn, model', op: { snap } }), 60);
   const out = await horn(0), stopped = await horn(100);
   check('the horn stopped is brighter and buzzier', stopped.centroid.hz > out.centroid.hz * 1.2, `centroid hand out ${out.centroid.hz} Hz, stopped ${stopped.centroid.hz} Hz`);
 }
@@ -224,7 +224,7 @@ for (const [preset, lo, hi] of MODELS) {
 
 // 12. The section: four players, each a little apart, on one line
 {
-  const x = await note(65, { preset: 'MODEL BRASS SECTION' });
+  const x = await note(65, { preset: 'Brass section, model' });
   const s = sustain(x, 65), peak = x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   check('the section plays in tune', x.every(Number.isFinite) && peak < 1 && Math.abs(cents(s.f0, 65)) < 15, `${Math.round(cents(s.f0, 65))} c, peak ${peak.toFixed(3)}`);
 }
@@ -232,9 +232,9 @@ for (const [preset, lo, hi] of MODELS) {
 // 13. The same at 44.1 and 96 kHz: in tune, finite, under full scale, with the controls at their ends
 for (const rate of [44100, 96000]) {
   sr = rate;
-  const a = sustain(await note(65), 65), b = sustain(await note(53, { preset: 'MODEL TROMBONE' }), 53);
+  const a = sustain(await note(65), 65), b = sustain(await note(53, { preset: 'Trombone, model' }), 53);
   let peak = 0, finite = true;
-  for (const [preset, key] of [['MODEL TRUMPET', 84], ['MODEL TUBA', 20], ['MODEL HORN', 70]]) {
+  for (const [preset, key] of [['Trumpet, model', 84], ['Tuba, model', 20], ['French horn, model', 70]]) {
     const x = await note(key, { preset, op: { pos: 127, posY: 127, posZ: 127, damp: 100, snap: 100, breath: 100, cons: 100 }, vel: 127 });
     finite = finite && x.every(Number.isFinite); peak = Math.max(peak, x.reduce((m, v) => Math.max(m, Math.abs(v)), 0));
   }

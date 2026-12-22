@@ -1,0 +1,42 @@
+// Every preset the app names is in the library: in a script, a lesson, a course, a tutorial or a page (preset.load), in
+// the repertoire, and in the band composer's tables, for each of its genres. A name that is not is a sound that will not load.
+//   node tests/preset-uses.test.mjs
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url), ROOT = new URL('..', import.meta.url), J = f => JSON.parse(readFileSync(new URL(f, ROOT), 'utf8'));
+globalThis.window = globalThis; require('../ui/model.js');
+const { named } = require('../ui/library.js'), B = require('../ui/stellate.js');
+const KIND = { patch: 'patches', kit: 'kits', insert: 'inserts', chain: 'chains', mangles: 'mangles', mangle: 'mangles', grooves: 'grooves', groove: 'grooves', op: 'ops', fx: 'fx', space: 'fx' };
+const lists = Object.fromEntries(['patches', 'kits', 'fx', 'inserts', 'chains', 'mangles', 'grooves', 'ops'].map(k => [k, J('ui/presets/' + k + '.json')]));
+const missing = new Map(); let uses = 0;
+const want = (kind, name, where) => { uses++; if (!named(lists[kind], name)) missing.set(kind + ' "' + name + '"', where); };
+
+// ---- preset.load, wherever it is written
+const files = dir => readdirSync(new URL(dir + '/', ROOT), { withFileTypes: true }).flatMap(d => d.isDirectory() ? files(dir + '/' + d.name) : /\.(spl|md|json|js|html)$/.test(d.name) ? [dir + '/' + d.name] : []);
+for (const f of [...files('ui'), ...files('docs')]) {
+  if (/^ui\/(presets|scripts|spl\/strings)|\.min\.|s88engine/.test(f)) continue;
+  const t = readFileSync(new URL(f, ROOT), 'utf8'); if (!t.includes('preset.load')) continue;
+  for (const [, args] of t.matchAll(/preset\.load((?: +\w+=(?:\\?"[^"\\\n]*\\?"|[^\s"`]+))+)/g)) {
+    const arg = k => (args.match(new RegExp('\\b' + k + '=\\\\?"([^"\\\\]*)\\\\?"')) || [])[1], k = KIND[arg('for')], n = arg('name');
+    if (k && n && !/[{$<]/.test(n)) want(k, n, f);
+  }
+}
+// a tutorial's step is a command and its arguments
+const steps = (o, f) => { if (!o || typeof o !== 'object') return; if (o.cmd === 'preset.load' && o.args && KIND[o.args.for] && o.args.name) want(KIND[o.args.for], o.args.name, f); for (const k in o) steps(o[k], f); };
+for (const f of files('ui/tutorials')) if (f.endsWith('.json')) steps(J(f), f);
+// a piece in the repertoire
+for (const f of files('ui/spl/repertoire')) for (const [, n] of readFileSync(new URL(f, ROOT), 'utf8').matchAll(/\binstrument: "([^"]+)"/g)) want('patches', n, f);
+
+// ---- the composer: what each genre plays, and every name in its tables
+B.setGenres(J('ui/genres.json')); B.setCast(J('ui/cast.json')); B.usePresets(lists);
+for (const g of B.genres()) for (const m of [0, 1, 2, 3]) want(m ? 'patches' : 'kits', B.soundFor(B.genre(g.name), m), 'the genre ' + g.name);
+for (const [t, of] of Object.entries({ SOUNDS: B.SOUNDS, WHO: B.WHO, AMPS: B.AMPS })) for (const n of Object.values(of)) if (n) want('patches', n, 'B.' + t);
+for (const n of Object.keys(B.RANGES)) want('patches', n, 'B.RANGES');
+for (const n of Object.keys(B.SOUND_TRIMS)) want(n.startsWith('KIT ') ? 'kits' : 'patches', n.replace(/^KIT /, ''), 'B.SOUND_TRIMS');
+for (const n of [...B.MACHINE_KITS, ...Object.values(B.KITS)]) want('kits', n, 'B.KITS');
+for (const [,, from, to] of B.FAMILY_SOUNDS.concat(B.cast().sounds)) for (const n of [...(from || []), to]) want('patches', n, 'the casting');
+for (const k of B.cast().kits) want('kits', k[1], 'ui/cast.json');
+
+assert.deepEqual([...missing].map(([n, f]) => n + ' in ' + f), []);
+console.log('ok  ' + uses + ' uses of a preset by name, all in the library');

@@ -51,7 +51,7 @@ const SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY
  * [{ key, dur, vel }] one after another (a note straight after a note held 20 ms over it: legato), routes, and a
  * channel pressure curve [[t, 0..1], ...]. Stereo.
  */
-async function piece({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes, vel = 100, routes = [], pressure = null, tail = 1.2 }) {
+async function piece({ preset = 'Lead singer, sung', set = {}, lyric = 'ah', notes, vel = 100, routes = [], pressure = null, tail = 1.2 }) {
   const m = await require(join(root, 'ui/s88engine.js'))({ wasmBinary: files.wasm, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(RATE, BLOCK);
@@ -117,7 +117,7 @@ const PART = {
       { label: 'SOPRANO: the line', ...await piece({ set: { voiceType: 3 }, lyric: LINE.lyric, notes: line(67) }) }];
   },
   async choir() {
-    return [{ label: 'CHOIR 3: the line', ...await piece({ preset: 'CHOIR 3', lyric: LINE.lyric, notes: line(62), tail: 2 }) }];
+    return [{ label: 'CHOIR 3: the line', ...await piece({ preset: 'Alto trio, sung', lyric: LINE.lyric, notes: line(62), tail: 2 }) }];
   },
 };
 

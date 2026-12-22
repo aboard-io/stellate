@@ -7,7 +7,7 @@ let presets = []
 # ---- acid
 
 push(presets, mangles({
-  name: "Acid line", was: ["ACID BOX"], cat: "Mangles", group: "Acid",
+  name: "Acid line", cat: "Mangles", group: "Acid",
   about: "Writes a sliding acid line from a seed.",
   tracks: "MONO",
   mangles: [
@@ -17,7 +17,7 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Wandering acid line", was: ["ACID WANDER"], cat: "Mangles", group: "Acid",
+  name: "Wandering acid line", cat: "Mangles", group: "Acid",
   about: "A two-octave acid line of 32 steps, kept in the scale.",
   tracks: "MONO",
   mangles: [
@@ -29,7 +29,7 @@ push(presets, mangles({
 # ---- drums
 
 push(presets, mangles({
-  name: "Euclid drum circle", was: ["EUCLID TRIBE"], cat: "Mangles", group: "Drums",
+  name: "Euclid drum circle", cat: "Mangles", group: "Drums",
   about: "Four even-spaced rhythms over one another, loosened by hand.",
   tracks: "DRUMS",
   mangles: [
@@ -56,27 +56,27 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Drum rolls", was: ["SNARE ROLLS"], cat: "Mangles", group: "Drums",
+  name: "Drum rolls", cat: "Mangles", group: "Drums",
   about: "Turns some hits into rolls.",
   tracks: "DRUMS", mangles: [{type: "ROLL", p: {chance: 15, count: 3, decay: 30}}],
 }))
 
 push(presets, mangles({
-  name: "House beat", was: ["GROOVE HOUSE"], cat: "Mangles", group: "Drums",
+  name: "House beat", cat: "Mangles", group: "Drums",
   about: "Plays a house beat on the kit.",
   tracks: "DRUMS",
   mangles: [{type: "GROOVE", p: {text: "HOUSE", K: 0, S: 1, C: 2, H: 3, O: 4, T: 5, R: 6, B: 7}}],
 }))
 
 push(presets, mangles({
-  name: "Bossa beat", was: ["GROOVE BOSSA"], cat: "Mangles", group: "Drums",
+  name: "Bossa beat", cat: "Mangles", group: "Drums",
   about: "Plays a bossa nova beat on the kit.",
   tracks: "DRUMS",
   mangles: [{type: "GROOVE", p: {text: "BOSSA", K: 0, S: 1, C: 2, H: 3, O: 4, T: 5, R: 6, B: 7}}],
 }))
 
 push(presets, mangles({
-  name: "Techno beat", was: ["GROOVE TECHNO"], cat: "Mangles", group: "Drums",
+  name: "Techno beat", cat: "Mangles", group: "Drums",
   about: "Plays a techno beat on the kit.",
   tracks: "DRUMS",
   mangles: [{type: "GROOVE", p: {text: "TECHNO", K: 0, S: 1, C: 2, H: 3, O: 4, T: 5, R: 6, B: 7}}],
@@ -85,7 +85,7 @@ push(presets, mangles({
 # ---- chords
 
 push(presets, mangles({
-  name: "Pop chords I V vi IV", was: ["POP PROGRESSION I V vi IV"], cat: "Mangles", group: "Chords",
+  name: "Pop chords I V vi IV", cat: "Mangles", group: "Chords",
   about: "Plays the four chords of a great many pop songs.",
   tracks: "POLY",
   mangles: [{type: "PROGRESSION", p: {text: "I V vi IV", bars: 1, style: 4, low: 52, spread: 1, vel: 85}}],
@@ -99,14 +99,14 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Offbeat song chords", was: ["SONG CHORDS OFFBEAT"], cat: "Mangles", group: "Chords",
+  name: "Offbeat song chords", cat: "Mangles", group: "Chords",
   about: "Plays the song's chords on the offbeats.",
   tracks: "POLY",
   mangles: [{type: "PROGRESSION", p: {text: "SONG", bars: 1, style: 2, low: 55, spread: 0, vel: 85}}],
 }))
 
 push(presets, mangles({
-  name: "Strummed song chords", was: ["SONG CHORDS STRUM"], cat: "Mangles", group: "Chords",
+  name: "Strummed song chords", cat: "Mangles", group: "Chords",
   about: "Plays the song's chords, strummed.",
   tracks: "POLY",
   mangles: [
@@ -116,7 +116,7 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Chord roots", was: ["ROOTS ON THE CHORDS"], cat: "Mangles", group: "Chords",
+  name: "Chord roots", cat: "Mangles", group: "Chords",
   about: "Plays the root of each chord of the song.",
   tracks: "MONO",
   mangles: [{type: "PROGRESSION", p: {text: "SONG", bars: 1, style: 0, low: 36, spread: 0, vel: 100}}],
@@ -125,20 +125,20 @@ push(presets, mangles({
 # ---- arpeggio
 
 push(presets, mangles({
-  name: "Sixteenth arp", was: ["ARP 16THS"], cat: "Mangles", group: "Arpeggio",
+  name: "Sixteenth arp", cat: "Mangles", group: "Arpeggio",
   about: "Runs through the held chord in sixteenths.",
   tracks: "POLY", mangles: [{type: "ARP", p: {mode: 0, rate: 1, oct: 2, gate: 60, latch: 0}}],
 }))
 
 push(presets, mangles({
-  name: "Up-down eighth arp", was: ["ARP UP-DOWN 8THS"], cat: "Mangles", group: "Arpeggio",
+  name: "Up-down eighth arp", cat: "Mangles", group: "Arpeggio",
   about: "Runs up and down the held chord in eighths.",
   tracks: "POLY",
   mangles: [{type: "ARP", p: {mode: 2, rate: 0, oct: 2, gate: 80, latch: 0}}],
 }))
 
 push(presets, mangles({
-  name: "Random triplet arp", was: ["ARP RANDOM TRIPLETS"], cat: "Mangles", group: "Arpeggio",
+  name: "Random triplet arp", cat: "Mangles", group: "Arpeggio",
   about: "Picks from the held chord in triplets, with an echo.",
   tracks: "POLY",
   mangles: [
@@ -156,7 +156,7 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Thirds up", was: ["THIRDS ABOVE"], cat: "Mangles", group: "Harmony",
+  name: "Thirds up", cat: "Mangles", group: "Harmony",
   about: "Adds a third above each note.",
   tracks: "POLY", mangles: [{type: "HARMONY", p: {interval: 5, chance: 100}}],
 }))
@@ -176,7 +176,7 @@ push(presets, mangles({
 # ---- feel
 
 push(presets, mangles({
-  name: "Human feel", was: ["HUMAN HANDS"], cat: "Mangles", group: "Feel",
+  name: "Human feel", cat: "Mangles", group: "Feel",
   about: "Moves the notes a little in time and loudness.",
   mangles: [{type: "HUMANIZE", p: {time: 8, vel: 12}}, {type: "VELOCITY", p: {curve: 0, every: 4, amount: 15, random: 10}}],
 }))
@@ -188,7 +188,7 @@ push(presets, mangles({
 }))
 
 push(presets, mangles({
-  name: "Note echo", was: ["DUB ECHO"], cat: "Mangles", group: "Feel",
+  name: "Note echo", cat: "Mangles", group: "Feel",
   about: "Repeats each note, quieter each time.",
   mangles: [{type: "ECHO", p: {time: 3, repeats: 3, decay: 55, pitch: 0}}],
 }))
@@ -196,27 +196,27 @@ push(presets, mangles({
 # ---- theme
 
 push(presets, mangles({
-  name: "River theme", was: ["THEME RIVER"], cat: "Mangles", group: "Theme",
+  name: "River theme", cat: "Mangles", group: "Theme",
   about: "Writes a flowing melody from a seed.",
   tracks: "MONO",
   mangles: [{type: "THEME", p: {text: "1--3-5--4-3-1---", note: 50, follow: 0, vel: 100, len: 90}}],
 }))
 
 push(presets, mangles({
-  name: "Four-on-the-floor theme", was: ["THEME FOUR ON THE FLOOR"], cat: "Mangles", group: "Theme",
+  name: "Four-on-the-floor theme", cat: "Mangles", group: "Theme",
   about: "Writes a drum pattern on a steady kick.",
   tracks: "DRUMS",
   mangles: [{type: "THEME", p: {text: "Kx...x...x...x...Hx.x.x.x.x.x.x.x.", note: 60, follow: 2, vel: 100, len: 90}}],
 }))
 
 push(presets, mangles({
-  name: "Develop every 4 bars", was: ["DEVELOP EVERY 4"], cat: "Mangles", group: "Theme",
+  name: "Develop every 4 bars", cat: "Mangles", group: "Theme",
   about: "Varies the pattern a little more every four bars.",
   mangles: [{type: "DEVELOP", p: {word: 1, every: 4, on: 4}}],
 }))
 
 push(presets, mangles({
-  name: "Develop slowly", was: ["DEVELOP SLOW"], cat: "Mangles", group: "Theme",
+  name: "Develop slowly", cat: "Mangles", group: "Theme",
   about: "Varies the pattern over a long time.",
   mangles: [{type: "DEVELOP", p: {word: 2, every: 8, on: 5}}],
 }))

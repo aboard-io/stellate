@@ -20,7 +20,7 @@ fx.param k=1 j=0 value=50
 fx.param k=1 j=1 value=40
 fx.param k=1 j=2 value=50
 fx.param k=1 j=3 value=20
-let voices = [[2, "FM6 HARPSI", "HARPSICHORD"], [5, "CUBE VIOLIN", "VIOLIN"], [3, "CHURCH ORGAN", "ORGAN"], [1, "CUBE CELLO", "CELLO"]]
+let voices = [[2, "Harpsichord, sampled", "HARPSICHORD"], [5, "Violin, cube", "VIOLIN"], [3, "Church organ, sampled", "ORGAN"], [1, "Cello, cube", "CELLO"]]
 let order = []
 for v in voices
   preset.load for="patch" name=v[1] t=v[0]

@@ -80,7 +80,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Digital lead", was: ["DIGI LEAD"], cat: "Synth", group: "Lead", tags: ["held"],
+  name: "Digital lead", cat: "Synth", group: "Lead", tags: ["held"],
   about: "A stepped digital wavetable, glassy and nasal.",
   patch: {
     cut: 88, keytrack: 40, menv: {a: 0, d: 600, s: 30}, bits: 12,
@@ -106,7 +106,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Soaring sync lead", was: ["SOARING LEAD"], cat: "Synth", group: "Lead", tags: ["glide", "held"],
+  name: "Soaring sync lead", cat: "Synth", group: "Lead", tags: ["glide", "held"],
   about: "A sync sweep over two saws that glides and holds for long lines.",
   patch: {
     filter: 2, cut: 102, res: 18, drive: 30, glide: 70, glideMode: 1, width: 60,
@@ -124,7 +124,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Chaos lead", was: ["LOGISTIC LEAD"], cat: "Synth", group: "Lead", tags: ["held"],
+  name: "Chaos lead", cat: "Synth", group: "Lead", tags: ["held"],
   about: "A chaotic map tuned to the note: a steady tone with a rough edge.",
   patch: {
     filter: 2, cut: 104, res: 15,
@@ -137,7 +137,7 @@ push(presets, patch({
 # ---- pad
 
 push(presets, patch({
-  name: "Soft saw pad", was: ["SOFT PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Soft saw pad", cat: "Synth", group: "Pad", tags: ["held"],
   about: "Two saws an octave apart, slow in and slow out behind a closed filter.",
   patch: {
     cut: 70, keytrack: 35, fenv: 14, menv: {a: 1500, d: 2000, s: 60, r: 1500}, width: 80,
@@ -244,7 +244,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Drifting saw pad", was: ["ANALOG DRIFT"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Drifting saw pad", cat: "Synth", group: "Pad", tags: ["held"],
   about: "A saw over a low octave, slow, its pitch never quite still.",
   patch: {
     filter: 2, cut: 62, res: 30, keytrack: 35, width: 90,
@@ -286,7 +286,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Halo pad, sampled", was: ["HALO PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Halo pad, sampled", cat: "Synth", group: "Pad", tags: ["held"],
   about: "A recorded synthesiser pad with a halo of voices.",
   patch: {
     cut: 102, keytrack: 35, width: 100,
@@ -307,7 +307,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Warm pad, sampled", was: ["WARM PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Warm pad, sampled", cat: "Synth", group: "Pad", tags: ["held"],
   about: "A recorded synthesiser pad with a saw under it, dark and even.",
   patch: {
     cut: 82, keytrack: 35, width: 90,
@@ -326,18 +326,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Sweep pad, sampled", was: ["SWEEP PAD"], cat: "Synth", group: "Pad", home: 48, tags: ["held"],
-  about: "A recorded pad whose filter opens and shuts; it fades out above C5.",
-  patch: {
-    filter: 2, cut: 74, res: 40, keytrack: 35, width: 90,
-    ops: [{type: "SAMPLE", sample: "SWEEP PAD", vel: 30, env: {a: 500, d: 3000, s: 90, r: 2500}}],
-    lfo: [{shape: 1, rate: 0, sync: 1}],
-    mod: [{src: 2, dst: "CUTOFF", amt: 35}, {src: 5, dst: "CUTOFF", amt: 6}, {src: 7, dst: "RESONANCE", amt: 30}],
-  },
-}))
-
-push(presets, patch({
-  name: "Space choir pad, sampled", was: ["SPACE CHOIR PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Space choir pad, sampled", cat: "Synth", group: "Pad", tags: ["held"],
   about: "A recorded electronic choir over a wavetable of voices.",
   patch: {
     cut: 102, keytrack: 35, width: 100,
@@ -359,7 +348,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Bell and pad, sampled", was: ["FANTASIA"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Bell and pad, sampled", cat: "Synth", group: "Pad", tags: ["held"],
   about: "A recorded synthesiser layer: a bell in front, a pad behind.",
   patch: {
     cut: 100, keytrack: 35, width: 90,
@@ -375,7 +364,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Huge analog pad", was: ["HUGE PAD"], cat: "Synth", group: "Pad", tags: ["held", "wide"],
+  name: "Huge analog pad", cat: "Synth", group: "Pad", tags: ["held", "wide"],
   about: "A cube of analog waves five voices wide over a low octave.",
   patch: {
     filter: 2, cut: 98, res: 12, width: 100,
@@ -409,7 +398,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Glass ping pad", was: ["GLASS ARP PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  name: "Glass ping pad", cat: "Synth", group: "Pad", tags: ["held"],
   about: "An FM ping on each note, two saws swelling behind it.",
   patch: {
     cut: 84, keytrack: 35, width: 90,
@@ -467,7 +456,7 @@ push(presets, patch({
 # ---- pluck and stab
 
 push(presets, patch({
-  name: "Plucked string, synth", was: ["KS PLUCK"], cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
+  name: "Plucked string, synth", cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
   about: "A synthesised plucked string, very bright, with a long ring.",
   patch: {
     cut: 84, keytrack: 35, fenv: 20, menv: {a: 0, d: 400}, panMode: 1,
@@ -505,7 +494,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Crushed arp pluck", was: ["8-BIT ARP"], cat: "Synth", group: "Pluck and stab", tags: ["pluck", "short"],
+  name: "Crushed arp pluck", cat: "Synth", group: "Pluck and stab", tags: ["pluck", "short"],
   about: "A pulse cut to eight bits, made for quick arpeggios.",
   patch: {
     filter: 0, menv: {a: 0, d: 150, r: 60}, panMode: 1, width: 40, bits: 8, rate: 3,
@@ -519,7 +508,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Octave echo pluck", was: ["ECHO PLUCK"], cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
+  name: "Octave echo pluck", cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
   about: "Two plucked strings an octave apart into an echo.",
   patch: {
     cut: 84, keytrack: 35, fenv: 20, menv: {a: 0, d: 400}, panMode: 1,
@@ -536,7 +525,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Quill into square", was: ["QUILL AND SQUARE"], cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
+  name: "Quill into square", cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
   about: "A recorded harpsichord's quill for the attack, a square for the note.",
   patch: {
     ops: [
@@ -550,7 +539,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Rave chord stab", was: ["RAVE STAB"], cat: "Synth", group: "Pluck and stab", tags: ["stab"],
+  name: "Rave chord stab", cat: "Synth", group: "Pluck and stab", tags: ["stab"],
   about: "Two saws a fifth apart with a recorded orchestra hit and an echo.",
   patch: {
     filter: 2, cut: 78, res: 30, fenv: 25, menv: {a: 0, d: 250, r: 120}, accent: 70,

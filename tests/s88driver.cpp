@@ -370,7 +370,7 @@ int main() {
         bool ok = false;
         const Json kits = Json::parse(ks.str(), &ok);
         std::string kit;
-        for (const auto& k : kits.items()) if (presetIs(k, "S84 DRUMS")) kit = k["kit"].dump();
+        for (const auto& k : kits.items()) if (presetIs(k, "Chip noise kit")) kit = k["kit"].dump();
         auto drums = [&](int mute) {
             const std::string s = "{\"v\":3,\"name\":\"K\",\"bpm\":125,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"mix\":{\"arbiter\":0,\"limiter\":0},"
                 "\"tracks\":[{\"name\":\"D\",\"mode\":3,\"level\":100,\"padMute\":" + std::to_string(mute) + ",\"kit\":" + kit +

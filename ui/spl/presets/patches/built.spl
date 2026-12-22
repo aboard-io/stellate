@@ -21,90 +21,90 @@ end
 
 # A string struck by a felt hammer, its bridge and soundboard after it.
 push(presets, built("Struck string, built", {
-  was: ["STRUCK STRINGS"], cat: "Keys", group: "Synth keys", tags: ["hammer"],
+  cat: "Keys", group: "Synth keys", tags: ["hammer"],
   about: "A felt hammer on a string, its bridge and soundboard after it.",
 }, 0, 3, "a hammer on three strings, a bridge, a board"))
 
 # A string plucked by a plectrum, a body behind it.
 push(presets, built("Plucked string, built", {
-  was: ["PLUCKED STRINGS"], cat: "Guitar", group: "Harps and zithers", tags: ["pluck"],
+  cat: "Guitar", group: "Harps and zithers", tags: ["pluck"],
   about: "A plectrum on a string with a body behind it.",
 }, 1, 3, "a plectrum, a string, a body"))
 
 # A brass tangent pressed against a string: it sounds while the key is held, and stops when it lets go.
 push(presets, built("Tangent string, built", {
-  was: ["CLAVI STRINGS"], cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+  cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
   about: "A brass tangent pressed on a string: it sounds while the key is held.",
 }, 2, 3, "a tangent held against a string"))
 
 # A bow drawn across a metal bar: partials that are not harmonics.
 push(presets, built("Bowed bar, built", {
-  was: ["BOWED BARS"], cat: "Mallets", group: "Mallets", tags: ["arco"],
+  cat: "Mallets", group: "Mallets", tags: ["arco"],
   about: "A bow drawn across a metal bar.",
 }, 3, 3, "a bow on a bar, heard through the air it moves"))
 
 # A cane reed on a cylinder of air.
 push(presets, built("Reed pipe, built", {
-  was: ["REED PIPES"], cat: "Woodwind", group: "Clarinet", home: 60, tags: ["breath"],
+  cat: "Woodwind", group: "Clarinet", home: 60, tags: ["breath"],
   about: "A cane reed on a cylinder of air; silent below C2.",
 }, 4, 3, "a beating reed on a pipe"))
 
 # A jet blows a pipe, and three strings tuned to it share its mouth: they ring on after the breath.
 push(presets, built("Flute and strings, built", {
-  was: ["FLUTEPIANO KEYS"], cat: "Woodwind", group: "Flute", tags: ["breath"],
+  cat: "Woodwind", group: "Flute", tags: ["breath"],
   about: "A jet blows a pipe, and three strings at its mouth ring on after the breath.",
 }, 5, 5, "a flute pipe whose strings ring on, an octave up from the key"))
 
 # A hammer strikes a vocal tract: a vowel struck, ringing as it fades.
 push(presets, built("Struck vowel, built", {
-  was: ["HAMMERED VOICE"], cat: "Voice", group: "Solo voice", tags: ["hammer", "vowel"],
+  cat: "Voice", group: "Solo voice", tags: ["hammer", "vowel"],
   about: "A hammer strikes a vocal tract: a vowel that rings and fades.",
 }, 6, 3, "a struck vowel"))
 
 # Lips buzz a slide tube joined to an organ pipe.
 push(presets, built("Lip-blown pipe, built", {
-  was: ["TROMBORGAN PIPES"], cat: "Brass", group: "Trombone", tags: ["breath"],
+  cat: "Brass", group: "Trombone", tags: ["breath"],
   about: "Lips buzz a slide tube joined to an organ pipe.",
 }, 7, 3, "lips on a slide and an organ pipe"))
 
 # A reed and a jet on one bore: a saxophone's buzz with a flute's breath.
 push(presets, built("Reed flute, built", {
-  was: ["SAXOFLUTE LEAD"], cat: "Woodwind", group: "Saxophone", home: 60, tags: ["breath"],
+  cat: "Woodwind", group: "Saxophone", home: 60, tags: ["breath"],
   about: "A reed and a jet on one bore: a saxophone's buzz with a flute's breath.",
 }, 8, 3, "a reed and a jet on one bore"))
 
 # A mallet on a drumhead tuned to the note.
 push(presets, built("Kettle drum, built", {
-  was: ["KETTLE DRUM"], cat: "Drums", group: "Tuned drum", tags: ["mallet"],
+  cat: "Drums", group: "Tuned drum", tags: ["mallet"],
   about: "A mallet on a drumhead tuned to the note.",
 }, 9, 3, "a mallet on a tuned drumhead"))
 
 # A string plucked over a magnetic pickup, an octave down.
 push(presets, built("Pickup bass, built", {
-  was: ["PICKUP BASS"], cat: "Bass", group: "Electric bass", tags: ["pluck"],
+  cat: "Bass", group: "Electric bass", tags: ["pluck"],
   about: "A string plucked over a magnetic pickup, an octave down.",
 }, 10, 1, "a string over a pickup, an octave down"))
 
 # A foam paddle slapped on the end of a plastic pipe.
 push(presets, built("Slap tubes, built", {
-  was: ["SLAP TUBES"], cat: "Mallets", group: "Mallets", tags: ["mallet", "short"],
+  cat: "Mallets", group: "Mallets", tags: ["mallet", "short"],
   about: "A foam paddle slapped on the end of a plastic pipe.",
 }, 11, 3, "a paddle on the end of an open pipe"))
 
 # A bow on the edge of a steel plate held at its still lines.
 push(presets, built("Bowed plate, built", {
-  was: ["BOWED PLATES"], cat: "Mallets", group: "Glass and metal", tags: ["arco"],
+  cat: "Mallets", group: "Glass and metal", tags: ["arco"],
   about: "A bow on the edge of a steel plate.",
 }, 12, 3, "a bow on a plate, heard through the air it moves"))
 
 # The wind across a string: nobody plucks it.
 push(presets, built("Wind harp, built", {
-  was: ["WIND HARPS"], cat: "Texture", group: "Drone", tags: ["drone"],
+  cat: "Texture", group: "Drone", tags: ["drone"],
   about: "The wind across a string: nobody plucks it.",
 }, 13, 3, "wind stirring a string"))
 
 # A hammer on three strings, one with a screw wedged in it and one with a loose nut.
 push(presets, built("Prepared piano, built", {
-  was: ["PREPARED STRINGS"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  cat: "Keys", group: "Piano", tags: ["hammer"],
   about: "A hammer on three strings, one with a screw in it and one with a loose nut.",
 }, 14, 3, "a hammer on strings with a screw and a nut in them"))

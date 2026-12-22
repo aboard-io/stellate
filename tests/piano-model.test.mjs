@@ -15,7 +15,7 @@ const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
 const wasmBinary = read('s88engine.wasm'), block = 128, rate = 48000;
 const patches = JSON.parse(read('presets/patches.json'));
-const GRAND = named(patches, 'MODEL GRAND').patch;
+const GRAND = named(patches, 'Grand piano, model').patch;
 assert(GRAND, 'MODEL GRAND is a factory patch');
 assert.deepEqual(GRAND.ops.filter(o => o.type !== 'OFF').map(o => o.type), ['PIANO'], 'MODEL GRAND is the PIANO kind alone');
 assert(GRAND.ops.every(o => !o.sample), 'MODEL GRAND plays no samples');

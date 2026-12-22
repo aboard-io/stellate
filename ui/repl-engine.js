@@ -2486,7 +2486,7 @@ function create(host) {
         insert: 'preset ' + String(p.name || ''),
         cat: String(p.cat || 'PRESET'),
         desc: p.about || p.note ? String(p.about || p.note).slice(0, 60) : (p.cat ? p.cat + ' preset' : 'Load preset'),
-        match: [p.name, p.cat, p.group].concat(p.was || []).filter(Boolean).join(' '),
+        match: [p.name, p.cat, p.group].filter(Boolean).join(' '),
       })), q, 12);
       baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : 'Loading presets…';
       return { help: baseHelp, items: hits };

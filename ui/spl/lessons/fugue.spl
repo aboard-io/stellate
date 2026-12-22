@@ -14,7 +14,7 @@ song.bpm value=92
 song.key value=0
 song.scale value="MINOR"
 preset.load for="patch" name="Harpsichord, sampled" t=2
-preset.load for="patch" name="Dark organ, sampled" t=3
+preset.load for="patch" name="Jazz organ, synth" t=3
 track.rename t=3 value="ORGAN"
 track.select t=2
 phrase.put t=2 bar=1 text="c4 ~ ~ ~"

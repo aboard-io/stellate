@@ -107,13 +107,12 @@ L.presets = {}; // kind -> [{name, cat, ...}] once loaded
 L.user = {}; // kind -> [{name, json}]
 /** @type {Record<string, Promise<unknown>>} */
 const presetWait = {}; // kind -> a promise: the presets and the ones saved here are in
-// a preset of a loaded kind by the name it has or one it had (ui/library.js)
+// a preset of a loaded kind by name (ui/library.js)
 L.presetNamed = (kind, name) => window.S88Library.named(L.presets[kind] || [], name);
-// the built-in ones stand in for a file that is missing: with the file in, they load by name and no list shows them
-const spares = (/** @type {string} */ kind, /** @type {any[]} */ v) => (L.builtin[kind] || []).filter((/** @type {any} */ b) => !window.S88Library.named(v, b.name)).map((/** @type {any} */ b) => L.KINDS[kind] ? Object.assign({ retired: 'a stand-in for a missing file' }, b) : b);
+// (the built-in ones stand in for a file that is missing, and are not there otherwise)
 L.loadPresets = kind => {
   if (!L.presets[kind]) { L.presets[kind] = L.KINDS[kind] ? [] : (L.builtin[kind] || []).slice(); // (no file: the built-in ones at once)
-    presetWait[kind] = Promise.all([(L.KINDS[kind] ? L.fetchJSON(L.KINDS[kind]) : Promise.resolve(null)).then(v => { if (Array.isArray(v)) L.presets[kind] = v.concat(spares(kind, v)); else L.presets[kind] = (L.builtin[kind] || []).slice(); }), L.refreshUser(kind).catch(() => {})]); }
+    presetWait[kind] = Promise.all([(L.KINDS[kind] ? L.fetchJSON(L.KINDS[kind]) : Promise.resolve(null)).then(v => { if (Array.isArray(v)) L.presets[kind] = v; else L.presets[kind] = (L.builtin[kind] || []).slice(); }), L.refreshUser(kind).catch(() => {})]); }
   return L.presets[kind];
 };
 L.presetsReady = kind => { L.loadPresets(kind); return presetWait[kind]; };

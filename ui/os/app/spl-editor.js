@@ -558,7 +558,7 @@ function callHint(src,caret,mode) {
   const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
   if (preset) {
     const {field,word,hits,match,exact}=preset;
-    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>[exact.name,...(exact.was || [])].reduce((n,k)=>n.replace(k+' ',''),p.name)).join('  '):exact.cat||'Mono voice');
+    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>p.name.replace(exact.name+' ','')).join('  '):exact.cat||'Mono voice');
     if (match && (!hits.length || hits.length===1)) return 'Tab for '+match;
     if (hits.length) return hits.slice(0,4).join('   ')+(hits.length>4?'   …':'');
     return 'Unknown '+field+' '+word+'. Choose a factory '+field+'.';

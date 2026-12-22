@@ -268,7 +268,7 @@ A.opPresets = (/** @type {string} */ ty) => {
   const src = /** @type {PickRec[]} */ (L.loadPresets('patches') || []), key = ty + ':' + src.length;
   if (opCache.has(key)) return /** @type {PickRec[]} */ (opCache.get(key));
   /** @type {PickRec[]} */ const out = []; const seen = new Set();
-  for (const p of src) { if (!p.patch || p.retired || /^(INIT|DRUMS?|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
+  for (const p of src) { if (!p.patch || /^(INIT|DRUMS?|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
     for (const k of ks) { const o = A.clone(full.ops[k]); delete o.mangles; const sig = JSON.stringify(o); if (seen.has(sig)) continue; seen.add(sig);
       out.push(/** @type {PickRec} */ ({ name: p.name + (ks.length > 1 ? ' ' + 'ABCD'[k] : ''), cat: 'FROM ' + (p.cat || 'PATCHES'), src: 'ROM', op: o })); } }
   opCache.set(key, out); return out;
@@ -289,7 +289,7 @@ A.presetPicker = (cx = {}) => {
   const rom = (/** @type {string} */ kind) => /** @type {PickRec[]} */ (L.loadPresets(kind) || []).map(p => shape(Object.assign({ src: 'ROM' }, p)));
   const modeOk = (/** @type {PickRec} */ p) => { const ms = p.modes ? p.modes.map(x => typeof x === 'string' ? ({ POLY: 0, MONO: 1, DRUMS: 3 })[x] : x) : p.mode != null ? [p.mode] : null; return !ms || ms.includes(tr.mode === 2 ? 1 : tr.mode); };
   // a drum sound: every pad of every kit, and the patches filed as drums
-  const pads = () => rom('kits').concat(users('kits')).filter(k => Array.isArray(k.kit)).flatMap(k => (k.kit || []).map((q, i) => /** @type {PickRec} */ ({ name: k.name + ' · ' + (q.name || 'PAD ' + (i + 1)), was: (k.was || []).map((/** @type {string} */ w) => w + ' · ' + (q.name || 'PAD ' + (i + 1))), cat: k.name, src: k.src, patch: q })));
+  const pads = () => rom('kits').concat(users('kits')).filter(k => Array.isArray(k.kit)).flatMap(k => (k.kit || []).map((q, i) => /** @type {PickRec} */ ({ name: k.name + ' · ' + (q.name || 'PAD ' + (i + 1)), cat: k.name, src: k.src, patch: q })));
   /** @type {string | undefined} */
   let kind;
   /** @type {PickRec[]} */
@@ -310,9 +310,8 @@ A.presetPicker = (cx = {}) => {
   else if (want === 'grooves') { kind = 'grooves'; list = rom('grooves').concat(users('grooves').map(shape)).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode == null || (p.mode === 3) === drum)); }
   else list = [];
   const TITLE = { op: 'OPERATOR SOUNDS', kit: 'KITS', pad: 'DRUM SOUNDS', patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: 'MANGLE CHAINS', grooves: 'GROOVES', voice: 'VOICES', library: 'THE LIBRARY' };
-  const all = list.map(p => ({ name: p.name, was: p.was, retired: p.retired, cat: (want === 'kit' || want === 'mangles' || want === 'grooves' || want === 'op') && p.group || p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind }));
-  // (a retired one is in no list, and still loads by name, as one does by a name it had)
-  return { kind, for: want, title: TITLE[want] || '', t, items: all.filter(i => !i.retired), named: (/** @type {string} */ n) => window.S88Library.named(all, n) };
+  const all = list.map(p => ({ name: p.name, cat: (want === 'kit' || want === 'mangles' || want === 'grooves' || want === 'op') && p.group || p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind }));
+  return { kind, for: want, title: TITLE[want] || '', t, items: all, named: (/** @type {string} */ n) => window.S88Library.named(all, n) };
 };
 // what the page's drawing reads
 A.commonLo = { U };

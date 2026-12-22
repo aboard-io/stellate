@@ -1731,7 +1731,7 @@ function ensureReplEngine() {
         try { loadPresetsFor(isDrums); } catch (e) {}
         return [];
       }
-      return list.filter(p => !p.retired);
+      return list;
     },
     presetNamed: name => { const t = song().tracks[ui.active_track || 0]; return window.S88Library.named(t && t.mode === 3 ? presetCache.kits : presetCache.patches, name); },
     applyPreset: (ti, p) => applyPresetToTrack(ti, p),
@@ -5581,7 +5581,7 @@ function buildHostContext(s) {
     if (list) {
       cats = ['ALL'].concat(Array.from(new Set(list.map(x => x.cat || 'OTHER'))));
       if (!cats.includes(tSt.cat)) tSt.cat = 'ALL';
-      const filtered = list.filter(x => !x.retired && (tSt.cat === 'ALL' || (x.cat || 'OTHER') === tSt.cat));
+      const filtered = list.filter(x => (tSt.cat === 'ALL' || (x.cat || 'OTHER') === tSt.cat));
       items = filtered
         .slice()
         .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }))
@@ -20108,7 +20108,6 @@ function rawAddTrackKind(kind) {
 function libraryGroups(list, by, item, first = {}) {
   const top = new Map();
   for (const p of list) {
-    if (p.retired) continue;
     const fam = p[by] || 'Other', grp = by === 'cat' ? p.group || 'Other' : '';
     if (!top.has(fam)) top.set(fam, new Map());
     const g = top.get(fam);
@@ -20918,7 +20917,7 @@ function buildRawMenuTree(act) {
     // 2. every sound, by its place in the library (docs/PRESET-LIBRARY.md): the presets, and the Neural 9 programs beside them
     const programs = n9Presets.map((np, idx) => {
       const at = window.S88Library.find(np.name, 'programs');
-      return { name: np.name, was: at && at.was, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
+      return { name: np.name, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
     });
     const items = libraryGroups(patches.concat(programs), 'cat', p => ({
       label: p.name, radio: true, active: !!curPatchName && window.S88Library.named([p], curPatchName) === p,

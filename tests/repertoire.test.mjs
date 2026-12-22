@@ -6,13 +6,13 @@ const B = require('../ui/stellate.js');
 B.setGenres(require('../ui/genres.json'));
 B.usePresets({ patches: require('../ui/presets/patches.json') });
 const expected = {
-  'MAPLE LEAF RAG': ['24', 144, 2566, 'UPRIGHT PIANO'],
-  'WILD RIDER': ['68', 32, 312, 'CONCERT GRAND'],
-  SARABANDE: ['34', 56, 365, 'HARPSICHORD'],
-  MAZURKA: ['34', 52, 441, 'CONCERT GRAND'],
-  POLONAISE: ['34', 32, 148, 'DOUBLE HARPSI'],
-  MUSETTE: ['24', 36, 171, 'DOUBLE HARPSI'],
-  'SLIP JIG': ['98', 32, 136, 'FIDDLE']
+  'MAPLE LEAF RAG': ['24', 144, 2566, 'Upright piano, sampled'],
+  'WILD RIDER': ['68', 32, 312, 'Layered grand, sampled'],
+  SARABANDE: ['34', 56, 365, 'Harpsichord, sampled'],
+  MAZURKA: ['34', 52, 441, 'Layered grand, sampled'],
+  POLONAISE: ['34', 32, 148, 'Double harpsichord'],
+  MUSETTE: ['24', 36, 171, 'Double harpsichord'],
+  'SLIP JIG': ['98', 32, 136, 'Fiddle, sampled']
 };
 const events = song => song.tracks[0].patterns.flatMap(p => p.notes);
 const score = song => events(song).map(({s, n, l, o}) => [s, n, l, o]);

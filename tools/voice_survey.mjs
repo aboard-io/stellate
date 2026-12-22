@@ -47,7 +47,7 @@ export function engineItems(pitches, { engines = [0, 1, 2, 3], types = [0, 1, 2,
     const T = TYPES[t], [lo, mid, hi] = pitches[T], singer = `E${e}-${T}`;
     const base = { singer, sex: t < 2 ? 'M' : 'F', type: T, engine: ENGINES[e] };
     const set = { engine: e, voiceType: t, choir: 1, harmony: 0 }, opt = { fmin: t < 2 ? 55 : 100, fmax: t < 2 ? 900 : 1500 };
-    const S = (extra, o = {}) => ({ preset: 'VOX LEAD', set: { ...set, ...(extra.set ?? {}) }, ...o });
+    const S = (extra, o = {}) => ({ preset: 'Lead singer, sung', set: { ...set, ...(extra.set ?? {}) }, ...o });
     // held vowels: straight (no vibrato), pp (soft, the preset's vibrato) and forte (loud)
     for (const [v, word] of Object.entries(VOWELS)) for (const [tech, vel, vib] of [['straight', 100, 0], ['pp', 40, null], ['forte', 127, null]]) {
       const notes = [lo, mid, hi].flatMap((k, i) => [{ key: k, dur: 3 }, ...(i < 2 ? [{ key: null, dur: 0.6 }] : [])]);

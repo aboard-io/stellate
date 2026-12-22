@@ -69,10 +69,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick Driven guitar, cube, under Guitar.",
+      "say": "Open PRESET on SOUND and pick Driven guitar, sampled, under Guitar.",
       "page": "sound",
-      "args": {"for": "patch", "name": "Driven guitar, cube"},
-      "miss": "Choose Driven guitar, cube."
+      "args": {"for": "patch", "name": "Driven guitar, sampled"},
+      "miss": "Choose Driven guitar, sampled."
     },
     {
       "watch": "note.add",

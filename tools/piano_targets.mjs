@@ -16,7 +16,7 @@ const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
-const PRESET = opt.preset ?? 'MODEL GRAND', ONLY = opt.only ? new Set(String(opt.only).split(',')) : null;
+const PRESET = opt.preset ?? 'Grand piano, model', ONLY = opt.only ? new Set(String(opt.only).split(',')) : null;
 const want = g => !ONLY || ONLY.has(g);
 const VEL = { pp: 33, mf: 80, ff: 112 };
 const REF = JSON.parse(readFileSync(opt.survey ?? new URL('../docs/piano-survey.json', import.meta.url), 'utf8')).sources[opt.source ?? 'REF GRAND (recorded concert grand, pp mf ff)'];

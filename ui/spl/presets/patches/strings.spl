@@ -8,7 +8,7 @@ let presets = []
 # ---- violin
 
 push(presets, patch({
-  name: "Violin, cube", was: ["CUBE VIOLIN"], cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  name: "Violin, cube", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
   about: "A violin as a cube of waves with the recorded bow in front.",
   patch: {
     filter: 0,
@@ -31,7 +31,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Violin, sampled", was: ["SOLO VIOLIN"], cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  name: "Violin, sampled", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
   about: "A recorded violin with late vibrato.",
   patch: {
     cut: 81, keytrack: 40, fenv: 12, menv: {a: 60, d: 800, s: 60, r: 400}, glide: 40, glideMode: 1,
@@ -46,37 +46,10 @@ push(presets, patch({
   },
 }))
 
-push(presets, patch({
-  name: "Bowed string, synth", was: ["BOWED STRING"], cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
-  about: "A synthesised string kept ringing by noise: glassy, and rough at the start.",
-  patch: {
-    cut: 86, keytrack: 40, fenv: 10, menv: {a: 150, d: 1500, s: 60, r: 600},
-    ops: [{type: "PLUCK", wave: 3, pos: 100, env: {a: 150, d: 3000, s: 85, r: 600}, damp: 96}],
-    lfo: [
-      {rate: 86, delay: 300, depth: 47},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "LFO 1 AMOUNT", amt: 53}],
-  },
-}))
-
-push(presets, patch({
-  name: "Rosin string, model", was: ["ROSIN STRING"], cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
-  about: "A simple bow on a string: it catches, slips and then speaks.",
-  patch: {
-    ops: [{type: "PHYS", wave: 2, pos: 64, env: {a: 60, d: 500, s: 100, r: 250}, posY: 30, posZ: 0, dens: 50}],
-    lfo: [{rate: 86, delay: 300}],
-    mod: [{src: 2, dst: "PITCH", amt: 0.42}, {src: 5, dst: "TABLE X", amt: 25}, {src: 7, dst: "TABLE Y", amt: 30}],
-  },
-  note: "a bow sticking and slipping on a string",
-}))
-
 # ---- cello
 
 push(presets, patch({
-  name: "Cello, cube", was: ["CUBE CELLO"], cat: "Strings", group: "Cello", tags: ["arco"],
+  name: "Cello, cube", cat: "Strings", group: "Cello", tags: ["arco"],
   about: "A cello as a cube of waves with the recorded bow in front.",
   patch: {
     filter: 0,
@@ -96,7 +69,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Cello, sampled", was: ["CELLO"], cat: "Strings", group: "Cello", tags: ["arco"],
+  name: "Cello, sampled", cat: "Strings", group: "Cello", tags: ["arco"],
   about: "A recorded cello with late vibrato.",
   patch: {
     cut: 75, keytrack: 35, fenv: 12, menv: {a: 80, d: 800, s: 60, r: 500},
@@ -114,7 +87,7 @@ push(presets, patch({
 # ---- double bass
 
 push(presets, patch({
-  name: "Low cello, sampled", was: ["CONTRABASS"], cat: "Strings", group: "Double bass", tags: ["arco"],
+  name: "Low cello, sampled", cat: "Strings", group: "Double bass", tags: ["arco"],
   about: "The recorded cello played low as a bowed bass, without vibrato.",
   patch: {
     cut: 70, keytrack: 35, fenv: 8, menv: {a: 60, d: 800, s: 60},
@@ -132,7 +105,7 @@ push(presets, patch({
 # ---- fiddles
 
 push(presets, patch({
-  name: "Erhu, synth", was: ["ERHU"], cat: "Strings", group: "Fiddles", home: 67, tags: ["arco", "vibrato"],
+  name: "Erhu, synth", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco", "vibrato"],
   about: "A synthesised bowed string with a slow vibrato, thin and vocal.",
   patch: {
     filter: 3, cut: 78, res: 20, keytrack: 35, fenv: 15, menv: {a: 80, d: 600, s: 50}, glide: 80, glideMode: 1,
@@ -151,7 +124,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Fiddle, sampled", was: ["FIDDLE"], cat: "Strings", group: "Fiddles", home: 67, tags: ["arco"],
+  name: "Fiddle, sampled", cat: "Strings", group: "Fiddles", home: 67, tags: ["arco"],
   about: "A recorded fiddle, quick to speak and dry.",
   patch: {
     cut: 97, keytrack: 40, fenv: 12, menv: {a: 20, d: 600, s: 60},
@@ -169,7 +142,7 @@ push(presets, patch({
 # ---- section
 
 push(presets, patch({
-  name: "Pizzicato, sampled", was: ["PIZZICATO"], cat: "Strings", group: "Section", tags: ["pizzicato"],
+  name: "Pizzicato, sampled", cat: "Strings", group: "Section", tags: ["pizzicato"],
   about: "A recorded string section plucked, with an echo.",
   patch: {
     cut: 97, keytrack: 40, fenv: 12, menv: {a: 0, d: 200, r: 250}, panMode: 3, width: 35,
@@ -185,7 +158,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "String section, cube", was: ["CUBE STRING SECTION"], cat: "Strings", group: "Section",
+  name: "String section, cube", cat: "Strings", group: "Section",
   tags: ["arco", "held"],
   about: "A string section as a cube of waves, two voices wide.",
   patch: {
@@ -209,24 +182,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Pizzicato, cube", was: ["CUBE PIZZICATO"], cat: "Strings", group: "Section", tags: ["pizzicato"],
-  about: "Plucked strings as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 59, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 900, s: 10, r: 120}, table: "PIZZ CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 600, s: 30, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 50, sample: "PIZZICATO", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 39}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "STRINGS",
-}))
-
-push(presets, patch({
-  name: "String section, sampled", was: ["STRING SECTION"], cat: "Strings", group: "Section", tags: ["arco", "held"],
+  name: "String section, sampled", cat: "Strings", group: "Section", tags: ["arco", "held"],
   about: "A recorded string section, bowed.",
   patch: {
     cut: 79, keytrack: 45, fenv: 12, menv: {a: 150, d: 1500, s: 60, r: 600}, panMode: 3, width: 35,
@@ -242,7 +198,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Slow strings, sampled", was: ["SLOW STRINGS"], cat: "Strings", group: "Section", tags: ["arco", "held"],
+  name: "Slow strings, sampled", cat: "Strings", group: "Section", tags: ["arco", "held"],
   about: "A recorded string section with a slow bow.",
   patch: {
     cut: 80, keytrack: 45, fenv: 10, menv: {a: 500, d: 3000, s: 60, r: 1200}, panMode: 3, width: 35,
@@ -258,7 +214,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tremolo strings, sampled", was: ["TREMOLO STRINGS"], cat: "Strings", group: "Section",
+  name: "Tremolo strings, sampled", cat: "Strings", group: "Section",
   tags: ["tremolo", "held"],
   about: "A recorded string section with the bows shaking.",
   patch: {
@@ -304,7 +260,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Pulse-width strings", was: ["PWM STRINGS"], cat: "Strings", group: "Synth strings", tags: ["held"],
+  name: "Pulse-width strings", cat: "Strings", group: "Synth strings", tags: ["held"],
   about: "Moving pulse widths that shimmer like a section.",
   patch: {
     filter: 2, cut: 78, res: 15, keytrack: 40, width: 90,
@@ -318,18 +274,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Ratio strings", cat: "Strings", group: "Synth strings", tags: ["held"],
-  about: "One operator's saws in simple ratios, spread like a section.",
-  patch: {
-    cut: 100, width: 80,
-    ops: [{type: "OSC", wave: 2, unison: 3, env: {a: 450, d: 2000, s: 85, r: 1500}, chorus: 1.006}],
-    mod: [{src: 15, dst: "CUTOFF", amt: 25}, {src: 14, dst: "CUTOFF", amt: -20}],
-  },
-  note: "three saws a ratio apart, not cents: the beating slows down the keys as an ensemble's does. Pressure opens it; a quick release darkens the tail",
-}))
-
-push(presets, patch({
-  name: "Synth strings, sampled", was: ["SYNTH STRINGS"], cat: "Strings", group: "Synth strings", tags: ["held"],
+  name: "Synth strings, sampled", cat: "Strings", group: "Synth strings", tags: ["held"],
   about: "Recorded synthesiser strings over a string wave.",
   patch: {
     cut: 91, keytrack: 40, fenv: 10, menv: {a: 200, d: 2500, s: 70, r: 1000}, panMode: 3,

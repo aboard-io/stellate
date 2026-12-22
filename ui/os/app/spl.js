@@ -786,7 +786,7 @@ A.studioFields={
   kind:'Use "loop" for a studio with patterns and sections',
   title:'Save name, 1 to 7 capitals or digits. Start with a letter.',
   kit:'Factory drum kit. Try "BOOM".',
-  voice:'Factory mono voice. Try "ACID BOX".',
+  voice:'Factory mono voice. Try "Acid bass".',
   stepLengths:'Choose up to 12 lengths from 1 to 256 steps for parts, drums and recorded moves.',
   sectionBars:'Quick section lengths in bars. Choose up to eight, like [1, 2, 4, 8].',
   group:'Heading for the sound controls',

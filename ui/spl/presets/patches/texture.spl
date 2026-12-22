@@ -7,7 +7,7 @@ let presets = []
 # ---- drone
 
 push(presets, patch({
-  name: "Swelling string drone", was: ["DRONE STRING"], cat: "Texture", group: "Drone", tags: ["drone"],
+  name: "Swelling string drone", cat: "Texture", group: "Drone", tags: ["drone"],
   about: "A plucked string that swells into a held string wave.",
   patch: {
     cut: 77, fenv: 10, menv: {a: 600, d: 4000, s: 70, r: 2500}, width: 80,
@@ -24,7 +24,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Chaos storm", was: ["BOOMERANG STORM"], cat: "Texture", group: "Drone", tags: ["drone"],
+  name: "Chaos storm", cat: "Texture", group: "Drone", tags: ["drone"],
   about: "A chaotic system run fast: a storm with a low note inside.",
   patch: {
     filter: 3, cut: 90, res: 30, width: 90,
@@ -35,7 +35,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Slow FM drone", was: ["CHAIN DRONE"], cat: "Texture", group: "Drone", tags: ["drone"],
+  name: "Slow FM drone", cat: "Texture", group: "Drone", tags: ["drone"],
   about: "Operators in a chain, swelling over two seconds.",
   patch: {
     algo: 10, cut: 80,
@@ -56,46 +56,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Buzzing FM drone", was: ["TWO INTO TWO"], cat: "Texture", group: "Drone", tags: ["drone"],
-  about: "Two pairs of operators, harsh and steady.",
-  patch: {
-    algo: 1,
-    ops: [
-      {type: "FM", level: 23, fb: 30},
-      {type: "FM", ratio: 7, level: 19},
-      {type: "FM", level: 31, env: {a: 300, d: 2000, s: 70, r: 1500}},
-      {type: "FM", vel: 35, env: {a: 300, d: 2000, s: 85, r: 1500}},
-    ],
-    lfo: [
-      {},
-      {shape: 1, rate: 27},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 5, dst: "FM AMOUNT", amt: 18}, {src: 3, dst: "FM AMOUNT", amt: 12}, {src: 7, dst: "FM AMOUNT", amt: 30}],
-  },
-}))
-
-push(presets, patch({
-  name: "FM over additive", was: ["THREE AND ONE"], cat: "Texture", group: "Drone", tags: ["drone"],
-  about: "An FM edge over a sweep of added sines.",
-  patch: {
-    algo: 3,
-    ops: [
-      {type: "FM", ratio: 10, level: 16},
-      {type: "FM", ratio: 5, level: 27},
-      {type: "FM", vel: 35, env: {a: 200, d: 2000, r: 1500}},
-      {
-        type: "TABLE", level: 50, vel: 35, env: {a: 800, d: 2000, r: 1500}, table: "ADDITIVE SWEEP",
-        morph: {on: 1, stages: [{to: 7, time: 5000, sync: 0}], loop: 2},
-      },
-    ],
-    mod: [{src: 5, dst: "FM AMOUNT", amt: 18}, {src: 7, dst: "OP D TABLE X", amt: 30}],
-  },
-}))
-
-push(presets, patch({
-  name: "Chaos drone", was: ["BUTTERFLY DRONE"], cat: "Texture", group: "Drone", tags: ["drone"],
+  name: "Chaos drone", cat: "Texture", group: "Drone", tags: ["drone"],
   about: "Two chaotic systems wandering low and slow.",
   patch: {
     cut: 100, width: 80,
@@ -128,7 +89,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Held string spectrum", was: ["HELD STRINGS"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Held string spectrum", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "One moment of a string section held as long as the key.",
   patch: {
     filter: 0, width: 80,
@@ -144,7 +105,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Bowed metal, sampled", was: ["BOWED METAL"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Bowed metal, sampled", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "A recorded bowed cymbal over a synthesised string.",
   patch: {
     filter: 3, cut: 74, res: 35,
@@ -160,7 +121,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Dusty table", was: ["DUST"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Dusty table", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "A gritty wavetable over a quiet oscillator.",
   patch: {
     filter: 3, cut: 88, res: 20, age: 60,
@@ -182,7 +143,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Tuned noise", was: ["NOISE BANDS"], cat: "Texture", group: "Atmosphere", tags: ["held", "noise"],
+  name: "Tuned noise", cat: "Texture", group: "Atmosphere", tags: ["held", "noise"],
   about: "Bands of noise tuned to the key, very slow.",
   patch: {
     cut: 114, width: 100,
@@ -203,7 +164,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Drifting formants", was: ["FORMANT DRIFT"], cat: "Texture", group: "Atmosphere", tags: ["held", "vowel"],
+  name: "Drifting formants", cat: "Texture", group: "Atmosphere", tags: ["held", "vowel"],
   about: "A formant wavetable that turns very slowly.",
   patch: {
     filter: 0, width: 100,
@@ -225,7 +186,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Worn piano pad", was: ["TAPE HISS PAD"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Worn piano pad", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "A piano wavetable, slow and dulled as if from an old tape.",
   patch: {
     cut: 78, width: 90, age: 80,
@@ -246,7 +207,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Shifting FM pad", was: ["THREE INTO ONE"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Shifting FM pad", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "Three operators bending a fourth: a pad that keeps changing.",
   patch: {
     algo: 9, cut: 90,
@@ -284,7 +245,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Bell dust", was: ["GRAIN DUST"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Bell dust", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "A recorded hand bell in sparse grains.",
   patch: {
     filter: 0, width: 90,
@@ -300,23 +261,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Choir particles", was: ["PARTICLE CHOIR"], cat: "Texture", group: "Atmosphere", tags: ["held"],
-  about: "A choir in separate particles, few enough to count.",
-  patch: {
-    filter: 0, width: 100,
-    ops: [
-      {
-        type: "SPECTRA", wave: 6, pos: 40, detune: 15, sample: "CHOIR AAH", env: {a: 100, d: 3000, s: 100, r: 2000},
-        posY: 70, posZ: 80, dens: 45, pw: 50, snap: 80, breath: 40,
-      },
-    ],
-    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "OP A DENSITY", amt: 50}],
-  },
-  note: "separate grains of the choir; the wheel gathers them toward the pitch of the key",
-}))
-
-push(presets, patch({
-  name: "Pulsar vowels", was: ["PULSAR WAVES"], cat: "Texture", group: "Atmosphere", tags: ["held"],
+  name: "Pulsar vowels", cat: "Texture", group: "Atmosphere", tags: ["held"],
   about: "Short pulses of vowel waves repeating at the note.",
   patch: {
     filter: 0, width: 80,
@@ -332,25 +277,10 @@ push(presets, patch({
   note: "a grain a cycle of the key: SIZE moves the vowel, the wheel breaks it up",
 }))
 
-push(presets, patch({
-  name: "Shuffled waves", cat: "Texture", group: "Atmosphere", tags: ["held", "rhythm"],
-  about: "A chain of waves in shuffled order.",
-  patch: {
-    cut: 104, width: 70,
-    ops: [
-      {
-        type: "VECTOR", wave: 2, pos: 64, env: {a: 200, d: 3000, s: 90, r: 1500}, table: "VOWELS", damp: 80, posY: 64,
-        posZ: 0, dens: 40,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 15}],
-  },
-}))
-
 # ---- nature
 
 push(presets, patch({
-  name: "Seashore, sampled", was: ["SEASHORE"], cat: "Texture", group: "Nature", tags: ["noise"],
+  name: "Seashore, sampled", cat: "Texture", group: "Nature", tags: ["noise"],
   about: "Recorded waves on a shore.",
   patch: {
     cut: 78,
@@ -360,7 +290,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Birds, sampled", was: ["BIRDS"], cat: "Texture", group: "Nature", tags: ["noise"],
+  name: "Birds, sampled", cat: "Texture", group: "Nature", tags: ["noise"],
   about: "Recorded birdsong; the key sets its speed.",
   patch: {
     cut: 114, panMode: 2, width: 60,
@@ -370,7 +300,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Ocean drum, sampled", was: ["OCEAN"], cat: "Texture", group: "Nature", tags: ["noise"],
+  name: "Ocean drum, sampled", cat: "Texture", group: "Nature", tags: ["noise"],
   about: "A recorded ocean drum, rolled slowly.",
   patch: {
     cut: 72,
@@ -421,7 +351,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Siren, sampled", was: ["SIREN"], cat: "Texture", group: "Hits and sweeps", home: 72, tags: ["rise"],
+  name: "Siren, sampled", cat: "Texture", group: "Hits and sweeps", home: 72, tags: ["rise"],
   about: "A recorded siren; weak below C2.",
   patch: {
     cut: 100,
@@ -447,7 +377,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Orchestra hit, sampled", was: ["ORCH HIT"], cat: "Texture", group: "Hits and sweeps", tags: ["hit"],
+  name: "Orchestra hit, sampled", cat: "Texture", group: "Hits and sweeps", tags: ["hit"],
   about: "A recorded orchestra on one short chord.",
   patch: {
     cut: 93, fenv: 14, menv: {a: 0},

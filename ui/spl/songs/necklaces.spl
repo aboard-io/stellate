@@ -133,7 +133,7 @@ for k in keys(rings)
 end
 
 # ---- the kit: kick, snare, hats (pads: KICK SNARE CLAP HAT OPEN TOM RIM BELL)
-drums(0, "KIT", "ELECTRO", 80, 0, [0, 0, 8])
+drums(0, "KIT", "Electro kit", 80, 0, [0, 0, 8])
 preset.load for="insert" name="Bus glue" t=0
 pattern(named(rings.hat), 64, beads(rings.hat, 3, 4, 84))
 pattern.new
@@ -144,7 +144,7 @@ pattern.new
 pattern("X.......X.......", 64, beads([16, 2, 0], 0, 4, 110) + beads(rings.open, 4, 4, 80))
 
 # ---- the hand drums: 7 and 5 in 12 against the bar's 16 (the pattern is three bars of 16, four of 12), a shaker 9 in 16
-drums(1, "HANDS", "PERC", 60, -24, [10, 0, 16])
+drums(1, "HANDS", "Hand drum kit, sampled", 60, -24, [10, 0, 16])
 track.human value=10
 pattern(named(rings.conga), 48, beads(rings.conga, 0, 3, 104) + beads(rings.slap, 1, 3, 96))
 pattern.new
@@ -153,7 +153,7 @@ pattern.new
 pattern(named(turned.conga), 48, beads(turned.conga, 0, 3, 104) + beads(turned.slap, 1, 3, 96) + beads(turned.shaker, 2, 3, 86))
 
 # ---- the bass: 5 in 16 on the roots
-voice(2, 1, "BASS", "FM BASS", 100, 0, [0, 0, 0])
+voice(2, 1, "BASS", "FM bass", 100, 0, [0, 0, 0])
 preset.load for="insert" name="Bass leveller" t=2
 pattern(named(rings.bass), 64, ground(rings.bass, roots, 108))
 pattern.new
@@ -162,19 +162,19 @@ pattern.new
 pattern("X...............", 64, ground([16, 1, 0], roots, 104))
 
 # ---- the tune: a walk on 7 in 16, four bars; then another walk from the same place on the turned necklace
-voice(3, 1, "KALIMBA", "KALIMBA", 65, 18, [24, 0, 20])
+voice(3, 1, "KALIMBA", "Kalimba, sampled", 65, 18, [24, 0, 20])
 pattern(named(rings.tune), 64, walk(rings.tune, 4, five, 3, 3, 100))
 pattern.new
 pattern(named(turned.tune), 64, walk(turned.tune, 4, five, 5, 3, 104))
 
 # ---- the answer: a marimba on 5 in 12, three bars long, so it comes round against the four-bar tune
-voice(4, 0, "MARIMBA", "MARIMBA", 54, -18, [16, 0, 18])
+voice(4, 0, "MARIMBA", "Marimba, sampled", 54, -18, [16, 0, 18])
 pattern(named(rings.answer), 48, walk(rings.answer, 3, five, 1, 2, 92))
 pattern.new
 pattern(named(turned.answer), 48, walk(turned.answer, 3, five, 2, 2, 96))
 
 # ---- the pad: the chords, a bar each; it opens over the four bars
-voice(5, 0, "PAD", "HALO PAD", 24, 0, [0, 30, 30])
+voice(5, 0, "PAD", "Halo pad, sampled", 24, 0, [0, 30, 30])
 patch.value key="cut" value=84    # (a darker pad, its filter breathing open on each chord: HALO PAD has no filter
 patch.value key="fenv" value=24   #  envelope and an open filter, so ENV on PERFORM moved nothing)
 pattern("CHORDS", 64, held(chords, 0, 78))
@@ -185,7 +185,7 @@ fade("LEVEL", ramp(64, 30, 5))
 
 # ---- the bell: 3 in 16, high, picked from the scale's top; the EUCLID mangle sits on it, off: switch it on and
 # the same necklace is played live
-voice(6, 0, "BELL", "FM BELL", 60, 30, [30, 0, 26])
+voice(6, 0, "BELL", "FM bell", 60, 30, [30, 0, 26])
 let top = slice(five, 5, 10)
 let bells = []
 for s in onsets(64, 6, rings.bell[2])

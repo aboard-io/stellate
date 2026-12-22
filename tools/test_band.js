@@ -457,21 +457,21 @@ const castBad = [];
   // every singer in a man's voice sings in a man's register (Paul: "the singer for death metal appears to be a soprano")
   for (const { name } of band.genres()) {
     const c = band.castOf(name);
-    if (c && c.voice && [0, 1].includes(c.voice.op.voiceType) && c.sounds[3] === 'VOX LEAD' && !band.cast().voices[c.voice.style].falsetto) want(c.voice.range[1] <= 74 && c.voice.range[0] <= 57, name + ': a man\'s voice cast in a soprano\'s range ' + c.voice.range);
+    if (c && c.voice && [0, 1].includes(c.voice.op.voiceType) && c.sounds[3] === 'Lead singer, sung' && !band.cast().voices[c.voice.style].falsetto) want(c.voice.range[1] <= 74 && c.voice.range[0] <= 57, name + ': a man\'s voice cast in a soprano\'s range ' + c.voice.range);
   }
   // the band: metal's bass is electric and its guitar distorted, played with its amp; techno and house on machines;
   // jazz on an upright; Arabic music on the darbuka; a rock kit has its crash
   for (const name of ['DEATH METAL', 'THRASH METAL', 'HEAVY METAL', 'DOOM METAL', 'PROG METAL', 'PUNK']) {
     const s = built(name), b = memberTrack(s, 1), k = memberTrack(s, 2);
     want(b && /^(PICK|FINGER) BASS$/.test(b.sound), name + ': the bass is ' + (b && b.sound));
-    want(k && /DIST|FUZZ|CRUNCH/.test(k.sound) && (k.inserts || []).some(i => i.type === 'DRIVE'), name + ': the guitar is ' + (k && k.sound) + ' without its amp');
+    want(k && /^(Driven|Fuzz|Crunch) guitar/.test(k.sound) && (k.inserts || []).some(i => i.type === 'DRIVE'), name + ': the guitar is ' + (k && k.sound) + ' without its amp');
     want(band.genre(name) && band.castAmp(band.genre(name)), name + ': no amp for the guitar');
     const d = memberTrack(s, 0);
     want(d && d.kit[2].name === 'CRASH' && s.tracks[s.band.members[0]].patterns.some(p => p.notes.some(n => n.n === 2 && n.s === 0)), name + ': no crash on the downbeats');
   }
   for (const name of ['TECHNO', 'HOUSE', 'ACID HOUSE', 'TRANCE']) { const k = band.kitFor(band.genre(name)); want(band.MACHINE_KITS.includes(k), name + ': on a ' + k + ' kit'); }
-  for (const name of ['JAZZ', 'BEBOP', 'SWING'].filter(n => band.genre(n))) { const b = band.soundFor(band.genre(name), 1); want(/UPRIGHT|CONTRABASS/.test(b), name + ': the bass is ' + b); }
-  for (const name of ['TARAB', 'MUWASHSHAH', 'ANDALUSI']) want(band.kitFor(band.genre(name)) === 'WORLD PERC', name + ': not on the darbuka and frame drum');
+  for (const name of ['JAZZ', 'BEBOP', 'SWING'].filter(n => band.genre(n))) { const b = band.soundFor(band.genre(name), 1); want(/^(Upright bass|Low cello)/.test(b), name + ': the bass is ' + b); }
+  for (const name of ['TARAB', 'MUWASHSHAH', 'ANDALUSI']) want(band.kitFor(band.genre(name)) === 'World kit, sampled', name + ': not on the darbuka and frame drum');
   // the style tag, never the family: HEAVY METAL (family BLUES) is metal, QAWWALI (family COUNTRY) is Indian
   want(band.tagOf(band.genre('HEAVY METAL')) === 'METAL' && band.tagOf(band.genre('QAWWALI')) === 'INDIAN' && band.tagOf(band.genre('IRISH TRAD')) === 'CELTIC', 'style tags: the family leaks through');
   want(band.genres().every(g => band.cast().styles[g.name]), 'style tags: a genre without one');
@@ -502,13 +502,13 @@ const castBad = [];
   // MINNEAPOLIS (Paul: the city's 1980s synth-funk, which Stellate captured pretty well): Stellate's own band, a
   // 12-bit drum machine, its synth bass, its synth pad stabs; the cast only adds the singer, a man's falsetto
   { const s = built('MINNEAPOLIS'), t = m => memberTrack(s, m), v = vopOf(t(3)), ns = leadNotes(s), g = band.genre('MINNEAPOLIS');
-    want([0, 1, 2, 3].every(m => t(m).sound === band.soundFor(g, m)) && t(0).sound === '12-BIT' && t(1).sound === 'LADDER BASS' && t(2).sound === 'CHORUS PAD' && [1, 2].every(m => band.soundFor(g, m) === band.ownSound(g, m)), 'MINNEAPOLIS: the band is ' + [0, 1, 2].map(m => t(m).sound).join(', '));
+    want([0, 1, 2, 3].every(m => t(m).sound === band.soundFor(g, m)) && t(0).sound === 'Twelve-bit kit, sampled' && t(1).sound === 'Ladder bass' && t(2).sound === 'Chorus pad' && [1, 2].every(m => band.soundFor(g, m) === band.ownSound(g, m)), 'MINNEAPOLIS: the band is ' + [0, 1, 2].map(m => t(m).sound).join(', '));
     want(v && v.voiceType === 1 && med(ns) >= 62 && s.band.cast.voice === 'FALSETTO', 'MINNEAPOLIS: the singer is not a falsetto (median ' + med(ns) + ')'); }
   // Check actual presets, including explicit SPL patch choices.
   for (const [genre, part, expected] of [
-    ['HEAVY METAL', 1, 'PICK BASS'], ['GOTHIC ROCK', 1, 'PICK BASS'],
-    ['IRISH TRAD', 1, 'DRONE STRING'], ['IRISH TRAD', 3, 'FIDDLE'],
-    ['CARNATIC', 2, 'SOLO VIOLIN']
+    ['HEAVY METAL', 1, 'Picked bass, sampled'], ['GOTHIC ROCK', 1, 'Picked bass, sampled'],
+    ['IRISH TRAD', 1, 'Swelling string drone'], ['IRISH TRAD', 3, 'Fiddle, sampled'],
+    ['CARNATIC', 2, 'Violin, sampled']
   ]) want(band.soundFor(band.genre(genre), part) === expected, genre + ' part ' + part + ' should use ' + expected);
   // the genre evaluation's doubled chair (layerSong) is the cast's chair again: its sound, its amp's chain, its role
   { const s = built('DEATH METAL'), L = (s.band.layers || [])[0];

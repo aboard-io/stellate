@@ -7,7 +7,7 @@ let presets = []
 # ---- guitar
 
 push(presets, chain({
-  name: "Guitar wall chain", was: ["SHOEGAZE WALL"], cat: "Chains", group: "Guitar",
+  name: "Guitar wall chain", cat: "Chains", group: "Guitar",
   about: "A clean guitar through a two-stage fuzz and a doubler, an echo feeding a long shimmer.",
   role: "GUITAR",
   sound: {patch: "Long clean guitar"}, inserts: ["Thick fuzz", "Double track"], width: 140, sends: [45, 25, 0],
@@ -19,7 +19,7 @@ push(presets, chain({
 }))
 
 push(presets, chain({
-  name: "Swelled guitar chain", was: ["POST-ROCK SWELL"], cat: "Chains", group: "Guitar",
+  name: "Swelled guitar chain", cat: "Chains", group: "Guitar",
   about: "A volume-swelled guitar, doubled, a tape echo into a long hall.",
   role: "GUITAR",
   sound: {patch: "Swelled guitar"}, inserts: ["More sustain", "Wide double"], width: 120, sends: [50, 40, 0],
@@ -29,7 +29,7 @@ push(presets, chain({
 
 # The modelled guitar, recorded straight from its pickup, through the modelled amplifier (docs/STELLATE88.md 71.2)
 push(presets, chain({
-  name: "Small combo chain", was: ["SMALL COMBO"], cat: "Chains", group: "Guitar",
+  name: "Small combo chain", cat: "Chains", group: "Guitar",
   about: "The modelled electric guitar through a small clean amplifier with a spring behind it.",
   role: "GUITAR",
   sound: {patch: "Electric guitar, model"}, inserts: ["Edge amp", "Short spring"], width: 100, bpm: 96, len: 32,
@@ -40,7 +40,7 @@ push(presets, chain({
 }))
 
 push(presets, chain({
-  name: "Big cabinet chain", was: ["BIG CABINET"], cat: "Chains", group: "Guitar",
+  name: "Big cabinet chain", cat: "Chains", group: "Guitar",
   about: "The modelled electric guitar into a hard-driven amplifier and four twelve-inch speakers.",
   role: "GUITAR",
   sound: {patch: "Electric guitar, model"}, inserts: ["Crunch amp"], width: 100, bpm: 112, len: 32,
@@ -53,7 +53,7 @@ push(presets, chain({
 # ---- lead
 
 push(presets, chain({
-  name: "Soaring lead chain", was: ["SOARING LEAD"], cat: "Chains", group: "Lead",
+  name: "Soaring lead chain", cat: "Chains", group: "Lead",
   about: "A sync lead through drive and a doubler, an echo into a long hall.",
   role: "LEAD",
   sound: {patch: "Soaring sync lead"}, inserts: ["Lead drive", "Wide double"], width: 120, sends: [35, 20, 0],
@@ -67,7 +67,7 @@ push(presets, chain({
 # ---- pad
 
 push(presets, chain({
-  name: "Huge pad chain", was: ["HUGE PAD"], cat: "Chains", group: "Pad",
+  name: "Huge pad chain", cat: "Chains", group: "Pad",
   about: "An analog cube five voices wide, a deep ensemble into a long shimmer.",
   role: "PAD",
   sound: {patch: "Huge analog pad"}, width: 130, sends: [55, 35, 0], fx: ["Deep ensemble", "Long shimmer", none],
@@ -81,7 +81,7 @@ push(presets, chain({
 # ---- drums
 
 push(presets, chain({
-  name: "Smashed drum chain", was: ["DRUM ROOM"], cat: "Chains", group: "Drums",
+  name: "Smashed drum chain", cat: "Chains", group: "Drums",
   about: "A big kit, compressed hard, in a gated reverb and a big room.",
   role: "DRUMS",
   sound: {kit: "Loud room kit, sampled"}, inserts: ["Parallel drum squash", "More attack"], sends: [40, 55, 0],
@@ -96,7 +96,7 @@ push(presets, chain({
 # ---- bass
 
 push(presets, chain({
-  name: "Bass rig chain", was: ["BASS RIG"], cat: "Chains", group: "Bass",
+  name: "Bass rig chain", cat: "Chains", group: "Bass",
   about: "The modelled electric bass through an amplifier and a fifteen-inch speaker.",
   role: "BASS",
   sound: {patch: "Finger bass, model"}, inserts: ["Bass amp"], width: 100, bpm: 100, len: 32,

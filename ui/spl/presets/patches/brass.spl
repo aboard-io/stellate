@@ -7,80 +7,7 @@ let presets = []
 # ---- trumpet
 
 push(presets, patch({
-  name: "Trumpet, FM", was: ["FM TRUMPET"], cat: "Brass", group: "Trumpet", home: 64, tags: ["legato"],
-  about: "Four operators for a trumpet: the brightness follows the breath.",
-  patch: {
-    algo: 9, cut: 108, keytrack: 40, menv: {a: 0, d: 60, r: 40},
-    ops: [
-      {type: "FM", level: 55, env: {a: 70, d: 300, s: 70, r: 150}},
-      {type: "FM", ratio: 5, level: 25, env: {a: 90, d: 300, s: 60, r: 150}},
-      {type: "FM", ratio: 7, level: 18, fb: 30, env: {a: 0, d: 90, s: 0, r: 60}},
-      {type: "FM", env: {a: 30, s: 85, r: 160}},
-    ],
-    lfo: [
-      {rate: 86, delay: 500, depth: 40},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [
-      {src: 2, dst: "PITCH", amt: 1.25},
-      {src: 5, dst: "FM AMOUNT", amt: 40},
-      {src: 1, dst: "PITCH", amt: -1.67},
-      {src: 7, dst: "LFO 1 AMOUNT", amt: 60},
-    ],
-  },
-}))
-
-push(presets, patch({
-  name: "Trumpet, cube", was: ["CUBE TRUMPET"], cat: "Brass", group: "Trumpet", home: 64, tags: ["legato"],
-  about: "A trumpet as a cube of waves; louder notes brighten.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 17, detune: 8, vel: 60, env: {a: 25, s: 92, r: 120}, table: "TRUMPET CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 50, sample: "TRUMPET", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 100},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.33},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "Muted trumpet, cube", was: ["CUBE MUTED TPT"], cat: "Brass", group: "Trumpet", home: 64,
-  tags: ["legato", "mute"],
-  about: "A muted trumpet as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 17, detune: 8, vel: 60, env: {a: 20, s: 92, r: 100}, table: "MUTED TPT CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 45, sample: "MUTED TRUMPET", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 100},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.33},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "Trumpet, sampled", was: ["TRUMPET"], cat: "Brass", group: "Trumpet", home: 64, tags: ["legato"],
+  name: "Trumpet, sampled", cat: "Brass", group: "Trumpet", home: 64, tags: ["legato"],
   about: "A recorded trumpet, open.",
   patch: {
     cut: 74, keytrack: 40, fenv: 20, menv: {a: 40, d: 500, s: 40, r: 250},
@@ -96,7 +23,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Muted trumpet, sampled", was: ["MUTED TRUMPET"], cat: "Brass", group: "Trumpet", home: 64,
+  name: "Muted trumpet, sampled", cat: "Brass", group: "Trumpet", home: 64,
   tags: ["legato", "mute"],
   about: "A recorded trumpet with a mute, thin and close.",
   patch: {
@@ -119,7 +46,7 @@ push(presets, patch({
 
 # A B-flat trumpet simulated: bright, and brassier the harder it is blown.
 push(presets, patch({
-  name: "Trumpet, model", was: ["MODEL TRUMPET"], cat: "Brass", group: "Trumpet", home: 64,
+  name: "Trumpet, model", cat: "Brass", group: "Trumpet", home: 64,
   tags: ["legato", "breath"],
   about: "Lips on a mouthpiece and a bore: brassier the harder it is blown.",
   patch: {
@@ -133,7 +60,7 @@ push(presets, patch({
 
 # A flugelhorn simulated: the trumpet's notes on a wider, conical bore, dark and round.
 push(presets, patch({
-  name: "Flugelhorn, model", was: ["MODEL FLUGEL"], cat: "Brass", group: "Trumpet", home: 60,
+  name: "Flugelhorn, model", cat: "Brass", group: "Trumpet", home: 60,
   tags: ["legato", "breath"],
   about: "The trumpet's notes on a wide cone, dark and round.",
   patch: {
@@ -147,7 +74,7 @@ push(presets, patch({
 
 # A trumpet in a harmon mute, the stem out: thin, buzzing and close, played softly.
 push(presets, patch({
-  name: "Muted trumpet, model", was: ["MODEL HARMON TRUMPET"], cat: "Brass", group: "Trumpet", home: 64,
+  name: "Muted trumpet, model", cat: "Brass", group: "Trumpet", home: 64,
   tags: ["legato", "breath", "mute"],
   about: "A harmon mute with its stem out: thin, buzzing and close.",
   patch: {
@@ -162,30 +89,7 @@ push(presets, patch({
 # ---- trombone
 
 push(presets, patch({
-  name: "Trombone, cube", was: ["CUBE TROMBONE"], cat: "Brass", group: "Trombone", tags: ["legato"],
-  about: "A trombone as a cube of waves; louder notes brighten.",
-  patch: {
-    filter: 0, glide: 35, glideMode: 1,
-    ops: [
-      {
-        type: "TABLE", pos: 83, detune: 8, vel: 60, env: {a: 35, s: 92, r: 150}, table: "TROMBONE CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 45, sample: "TROMBONE", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 92},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.25},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "Trombone, sampled", was: ["TROMBONE"], cat: "Brass", group: "Trombone", tags: ["legato"],
+  name: "Trombone, sampled", cat: "Brass", group: "Trombone", tags: ["legato"],
   about: "A recorded trombone, bright when loud.",
   patch: {
     cut: 74, keytrack: 40, fenv: 22, menv: {a: 60, d: 600, s: 50}, glide: 60, glideMode: 1,
@@ -202,7 +106,7 @@ push(presets, patch({
 
 # A tenor trombone simulated: the slide glides between legato notes, and the pitch bend is the slide.
 push(presets, patch({
-  name: "Trombone, model", was: ["MODEL TROMBONE"], cat: "Brass", group: "Trombone",
+  name: "Trombone, model", cat: "Brass", group: "Trombone",
   tags: ["legato", "breath", "slide"],
   about: "The slide glides between joined notes, and the bend wheel is the slide.",
   patch: {
@@ -217,27 +121,7 @@ push(presets, patch({
 # ---- horn
 
 push(presets, patch({
-  name: "French horn, cube", was: ["CUBE HORN"], cat: "Brass", group: "Horn", tags: ["legato"],
-  about: "A French horn as a cube of waves, round and covered.",
-  patch: {
-    filter: 0,
-    ops: [
-      {type: "TABLE", pos: 79, detune: 8, vel: 60, env: {a: 60, s: 92, r: 220}, table: "HORN CUBE", posY: 0, posZ: 30},
-      {type: "SAMPLE", level: 30, sample: "FRENCH HORN", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 65},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 97},
-      {src: 2, dst: "PITCH", amt: 0.21},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "French horn, sampled", was: ["FRENCH HORN"], cat: "Brass", group: "Horn", tags: ["legato"],
+  name: "French horn, sampled", cat: "Brass", group: "Horn", tags: ["legato"],
   about: "A recorded French horn with a slow release.",
   patch: {
     cut: 63, keytrack: 40, fenv: 15, menv: {a: 80, d: 700, s: 60, r: 400},
@@ -254,7 +138,7 @@ push(presets, patch({
 
 # A double horn simulated: the long, narrow F horn under its thumb valve, the B-flat over it, the hand a little in.
 push(presets, patch({
-  name: "French horn, model", was: ["MODEL HORN"], cat: "Brass", group: "Horn", tags: ["legato", "breath"],
+  name: "French horn, model", cat: "Brass", group: "Horn", tags: ["legato", "breath"],
   about: "A long narrow bore with the hand a little way into the bell.",
   patch: {
     filter: 0, slop: 4, player: 50,
@@ -268,30 +152,7 @@ push(presets, patch({
 # ---- tuba
 
 push(presets, patch({
-  name: "Tuba, cube", was: ["CUBE TUBA"], cat: "Brass", group: "Tuba", tags: ["legato"],
-  about: "A tuba as a cube of waves, round and steady.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 153, detune: 8, vel: 60, env: {a: 50, s: 92, r: 160}, table: "TUBA CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 40, sample: "TUBA", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 100},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.17},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "Tuba, sampled", was: ["TUBA"], cat: "Brass", group: "Tuba", tags: ["legato"],
+  name: "Tuba, sampled", cat: "Brass", group: "Tuba", tags: ["legato"],
   about: "A recorded tuba, round.",
   patch: {
     cut: 78, keytrack: 50, fenv: 18, menv: {a: 60, d: 600, s: 50},
@@ -308,7 +169,7 @@ push(presets, patch({
 
 # A BB-flat tuba simulated: the widest bore, a round low end.
 push(presets, patch({
-  name: "Tuba, model", was: ["MODEL TUBA"], cat: "Brass", group: "Tuba", tags: ["legato", "breath"],
+  name: "Tuba, model", cat: "Brass", group: "Tuba", tags: ["legato", "breath"],
   about: "The widest bore and a round low end.",
   patch: {
     filter: 0, slop: 4, player: 50,
@@ -322,30 +183,7 @@ push(presets, patch({
 # ---- section
 
 push(presets, patch({
-  name: "Brass section, cube", was: ["CUBE BRASS SECTION"], cat: "Brass", group: "Section", tags: ["held"],
-  about: "A brass section as a cube of waves.",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 64, unison: 2, detune: 6, vel: 60, env: {a: 40, s: 92, r: 200}, table: "BRASS SEC CUBE",
-        posY: 0, posZ: 40,
-      },
-      {type: "SAMPLE", level: 45, sample: "BRASS SECTION", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 57},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.21},
-    ],
-  },
-  card: "BRASS",
-}))
-
-push(presets, patch({
-  name: "Brass section, sampled", was: ["BRASS SECTION"], cat: "Brass", group: "Section", tags: ["held"],
+  name: "Brass section, sampled", cat: "Brass", group: "Section", tags: ["held"],
   about: "A recorded brass section over a brass wave.",
   patch: {
     cut: 80, keytrack: 40, fenv: 18, menv: {a: 30, d: 500, s: 50, r: 250}, width: 60,
@@ -369,7 +207,7 @@ push(presets, patch({
 # A section of four players on the same line: two trumpets, a flugelhorn and a trombone, each a little apart in
 # tuning, breath, lip and attack, so the four never quite agree.
 push(presets, patch({
-  name: "Brass section, model", was: ["MODEL BRASS SECTION"], cat: "Brass", group: "Section",
+  name: "Brass section, model", cat: "Brass", group: "Section",
   tags: ["legato", "breath"],
   about: "Two trumpets, a flugelhorn and a trombone on one line, never quite agreeing.",
   patch: {
@@ -408,7 +246,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Synth brass, sampled", was: ["SYNTH BRASS"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  name: "Synth brass, sampled", cat: "Brass", group: "Synth brass", tags: ["held"],
   about: "A recorded synthesiser brass over a saw.",
   patch: {
     filter: 2, cut: 60, res: 25, keytrack: 40, fenv: 45, menv: {a: 20, s: 40, r: 200},
@@ -427,7 +265,7 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "Brass, FM", was: ["FM BRASS"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  name: "Brass, FM", cat: "Brass", group: "Synth brass", tags: ["held"],
   about: "Four operators whose brightness rises with the attack.",
   patch: {
     algo: 2, keytrack: 40,
@@ -461,20 +299,4 @@ push(presets, patch({
     mod: [{src: 5, dst: "TABLE X", amt: 30}, {src: 7, dst: "TABLE Z", amt: 60}, {src: 1, dst: "TABLE X", amt: 25}],
   },
   note: "a sine through a curve: the louder, the brighter, as a horn is",
-}))
-
-push(presets, patch({
-  name: "Shaped brass section", was: ["SHAPED SECTION"], cat: "Brass", group: "Synth brass", tags: ["held"],
-  about: "The same curve in unison, slower and wider.",
-  patch: {
-    filter: 0, width: 70,
-    ops: [
-      {
-        type: "SHAPER", pos: 40, unison: 4, env: {a: 60, s: 85, r: 250}, posY: 110, posZ: 0, dens: 50,
-        partials: [100, 70, 60, 45, 35, 25, 18, 12, 0, 0, 0, 0, 0, 0, 0, 0],
-      },
-    ],
-    mod: [{src: 5, dst: "TABLE X", amt: 30}, {src: 15, dst: "TABLE X", amt: 40}],
-  },
-  note: "four shaped sines, a horn section: pressure pushes them brighter",
 }))

@@ -41,7 +41,7 @@ function measure(blocks) {
   }
   return { db: 10 * Math.log10(sum / (blocks * block)), peak };
 }
-for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
+for (const name of ['Grand piano, sampled', 'Layered grand, sampled']) {
   const { patch } = named(patches, name);
   for (const key of [21, 36, 60, 84, 108]) {
     const levels = [];
@@ -60,7 +60,7 @@ for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
     }
     const span = levels[3][0] - levels[0][0];
     assert(levels.every(([db], i) => !i || db > levels[i - 1][0]), name + ' velocity response at ' + key);
-    if (name === 'CONCERT GRAND') {
+    if (name === 'Layered grand, sampled') {
       assert(span > 9);
       const decay = levels[3][0] - levels[3][1];
       if (key <= 36) assert(decay < 12);
@@ -74,7 +74,7 @@ for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
 // by opening other strings. A note-off here would test ordinary sustain too.
 async function strike(board, sympathy, pedal, hammerNoise = 0, key = 48) {
   const { m, call } = await piano();
-  const grand = named(patches, 'CONCERT GRAND').patch;
+  const grand = named(patches, 'Layered grand, sampled').patch;
   const patch = { ...grand, board, sympathy, hammerNoise };
   call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   m._s88_process(block);

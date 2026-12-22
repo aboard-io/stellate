@@ -2,39 +2,38 @@
 // to look any of them up. The index is ui/presets/library.json, made by node tools/presets.js; the sounds stay in the
 // files they were in. No screen is drawn here: a picker is drawn from what search() and tree() give.
 //
-//   S88Library.named(list, name)       the preset of that name in a loaded list, by its name now or one it had, in any case
+//   S88Library.named(list, name)       the preset of that name in a loaded list, in any case
 //   await S88Library.ready()           the index, loaded once
-//   S88Library.find(name, kind?)       an item, by its name now or one it had
-//   S88Library.search(words, filters)  items, best first; filters: {shelf, kind, family, group, tags: [], retired: true}
+//   S88Library.find(name, kind?)       an item by its name, in any case
+//   S88Library.search(words, filters)  items, best first; filters: {shelf, kind, family, group, tags: []}
 //   S88Library.tree(filters?)          [{shelf, families: [{name, icon, glyph, count, groups: [{name, items}]}]}]
 //   S88Library.tags(items?)            [[tag, how many]], most used first: the filters worth showing for a result
 //   S88Library.similar(id, n?)         items that measure alike, nearest first
 //   S88Library.phrase(item)            what to play to hear it: {notes: [[step, note, length, velocity]]} or {drums}
 //   await S88Library.load(item)        the preset itself, for the kinds kept in ui/presets; else null (item.ref names it)
 //
-// An item: {id, kind, name, family, group, tags, about, icon, glyph, phrase, home}, and where there is one: was (the names
-// it had), ref (its name or number where it is kept), cost (percent of a core, one note), similar, retired (why).
+// An item: {id, kind, name, family, group, tags, about, icon, glyph, phrase, home}, and where there is one: ref (its
+// name or number where it is kept), cost (percent of a core, one note), similar.
 (function (root) {
 'use strict';
 const fold = s => String(s == null ? '' : s).trim().toLowerCase();
 
-// ---- names in a list of presets: the name now wins over a name another one had
+// ---- names in a list of presets
 const seen = new WeakMap();
 function names(list) {
   let c = seen.get(list);
   if (c && c.n === list.length && c.last === list[list.length - 1]) return c.map;
   const map = new Map();
   for (const p of list) if (p && !map.has(fold(p.name))) map.set(fold(p.name), p);
-  for (const p of list) if (p) for (const w of p.was || []) if (!map.has(fold(w))) map.set(fold(w), p);
   seen.set(list, { n: list.length, last: list[list.length - 1], map });
   return map;
 }
 function named(list, name) {
   if (!Array.isArray(list)) return undefined;
   const p = names(list).get(fold(name));
-  if (p && (fold(p.name) === fold(name) || (p.was || []).some(w => fold(w) === fold(name)))) return p;
+  if (p && fold(p.name) === fold(name)) return p;
   // (a preset renamed in place, as a user's own may be)
-  return list.find(q => q && fold(q.name) === fold(name)) || list.find(q => q && (q.was || []).some(w => fold(w) === fold(name)));
+  return list.find(q => q && fold(q.name) === fold(name));
 }
 
 // ---- the index
@@ -49,7 +48,7 @@ function use(data) {
     const at = family.get(it.kind + '/' + it.family) || {};
     if (at.family) { it.shelf = at.shelf; it.icon = it.icon || at.family.icon; it.glyph = it.glyph || at.family.glyph; it.phrase = it.phrase || at.family.phrase; if (it.home == null) it.home = at.family.home; }
     byId.set(it.id, it); (byKind[it.kind] = byKind[it.kind] || []).push(it);
-    text.set(it, [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ') + ' ' + (it.was || []).join(' ')), fold(it.about)]);
+    text.set(it, [fold(it.name), fold([it.group, it.family].join(' ')), fold(it.tags.join(' ')), fold(it.about)]);
   }
   return data;
 }
@@ -63,10 +62,10 @@ function find(name, kind) {
   for (const k of kind ? [kind] : lib ? Object.keys(byKind) : []) { const it = named(byKind[k], name); if (it) return it; }
   return null;
 }
-const passes = (it, f) => (f.retired || !it.retired) && (!f.shelf || it.shelf === f.shelf)
+const passes = (it, f) => (!f.shelf || it.shelf === f.shelf)
   && (!f.kind || (Array.isArray(f.kind) ? f.kind.includes(it.kind) : it.kind === f.kind))
   && (!f.family || it.family === f.family) && (!f.group || it.group === f.group) && (f.tags || []).every(t => it.tags.includes(t));
-// every word must be found: in the name counts most, then where it stands, its tags and old names, what is said of it
+// every word must be found: in the name counts most, then where it stands, its tags, what is said of it
 const WORTH = [8, 4, 3, 1];
 function score(it, words) {
   const at = text.get(it); let sum = 0;

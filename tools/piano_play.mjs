@@ -1,7 +1,7 @@
 // MODEL GRAND played through the shipped engine (ui/s88engine.wasm) into a stereo WAV, for listening (docs/PIANO.md 9).
 // Nothing is written into the repository: the path must lie outside it.
 //
-//   node tools/piano_play.mjs OUT.wav [--part notes,passage,staccato,repeat] [--rate 48000] [--preset "MODEL GRAND"]
+//   node tools/piano_play.mjs OUT.wav [--part notes,passage,staccato,repeat] [--rate 48000] [--preset "Grand piano, model"]
 //                                     [--split] [--bits 16|24] [--model 0..3]
 // --model plays the PIANO kind's MODEL row: 0 GRAND, 1 UNA CORDA, 2 GRAND 2, 3 GRAND 3 (the profiles, docs/PIANO.md 9.14)
 //
@@ -41,7 +41,7 @@ if (!OUT) { console.error('usage: node tools/piano_play.mjs OUT.wav [--part note
 const outAbs = resolve(OUT), outDir = existsSync(dirname(outAbs)) ? realpathSync(dirname(outAbs)) : dirname(outAbs);
 const inside = p => { const r = relative(realpathSync(root), p); return r === '' || (!r.startsWith('..') && !isAbsolute(r)); };
 if (inside(outDir)) { console.error('piano_play: write the WAV outside the repository (' + root + ')'); process.exit(2); }
-const RATE = +(opt.rate ?? 48000), PRESET = opt.preset ?? 'MODEL GRAND', BITS = +(opt.bits ?? 24), BLOCK = 128;
+const RATE = +(opt.rate ?? 48000), PRESET = opt.preset ?? 'Grand piano, model', BITS = +(opt.bits ?? 24), BLOCK = 128;
 const PARTS = String(opt.part ?? 'notes,passage,staccato,repeat').split(',');
 
 // ---- the engine ------------------------------------------------------------------------------------------------------

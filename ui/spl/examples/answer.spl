@@ -10,6 +10,6 @@ track.select t=2
 preset.load for="patch" name="Harpsichord, sampled" t=2
 note.add notes=score(tune, beats(0, 1), 84)
 track.select t=3
-preset.load for="patch" name="Dark organ, sampled" t=3
+preset.load for="patch" name="Jazz organ, synth" t=3
 let answer = stretch(reverse(tune), 1, 2)
 note.add notes=score(answer, beats(2, 1), 76)

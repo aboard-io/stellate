@@ -5,7 +5,7 @@
 // come from tools/levels.json (build/s88level presets --write measures them) and are put on here.
 //   node tools/presets.js                  every kind, in ui/spl/presets/index.json's order: write ui/presets/*.json
 //   node tools/presets.js --check          the same, written nowhere: fails unless each equals its file to the byte
-//   node tools/presets.js KIND [NAME]      one kind's presets (or one preset, by its name now or one it had) printed as data
+//   node tools/presets.js KIND [NAME]      one kind's presets (or one preset, by name) printed as data
 // With them goes ui/presets/library.json, the index of every kind and of the sounds kept elsewhere (tools/library.js), and
 // the library's rules are checked (docs/PRESET-LIBRARY.md): a name, a place or a description that breaks one stops it.
 // S88_PRESETS_SPL and S88_PRESETS_OUT move the scripts' folder and the files' (tests/presets.test.mjs, on a copy).
