@@ -120,6 +120,7 @@ struct String {
     bow::Listener ear;                // how far the player has moved the force to keep one slip a cycle
     float carried;                    // how fast the bow came from another string
     float lastVel;
+    float br;                         // the wave at an open bridge, read a sample early
     bool own;                         // the force is the player's own, not a drawn lane's
     float gain, nut, pole, lp, bridgeLoad, dcX, dcY, out;
     float shine, knee, low;           // how much of the top a touch of this weight brings, from where
@@ -246,7 +247,7 @@ float tick(Mem m, float pm) {
     s.pressure += (load - s.pressure) * s.smoothing;
     if (s.envT == 0 && s.envS < .02f) s.caught = false; // (off the string: the next stroke on it is a new one)
     s.vel += (s.speed - s.vel) * s.smoothing;
-    s.bridge = std::max(1., s.contact * s.neck);
+    s.bridge = std::max(m.bridge ? 2. : 1., s.contact * s.neck);
     const double neckDelay = s.neck - s.bridge;
     // The bow turns: the old corner is let go as the hairs come to rest, and the body rings on.
     if (s.envT > 0 && s.caught && s.speed * s.direction < 0 && s.vel * s.direction <= .015f && s.force > 0) {
@@ -274,10 +275,10 @@ float tick(Mem m, float pm) {
         s.envS = first;
     }
     const float drawn = s.envS * s.vel;
-    const float br = smoothTap(bridge, s.w - 1, s.bridge);
-    s.lp = (1 - s.pole) * br + s.pole * s.lp;       // the top of the string lost, at both ends and along it
+    if (!m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; } // the top of the string lost, at both ends and along it
+    const float br = s.br;
     // At a mobile end part of the wave follows the common bridge (StringBody.h).
-    float bridgeRefl = -s.gain * s.lp;
+    float bridgeRefl = m.bridge ? m.bridge->back : -s.gain * s.lp;
     if (m.incident) {
         *m.incident = s.lp;
         s.bridgeLoad += s.bridgeRate * (m.returning - s.bridgeLoad);
@@ -303,6 +304,9 @@ float tick(Mem m, float pm) {
     neck[s.w & (HALF - 1)] = snap0(bridgeRefl + v);
     bridge[s.w & (HALF - 1)] = snap0(nutRefl + v);
     s.w = (s.w + 1) & (HALF - 1);
+    // An open bridge: the wave that reaches it next sample is known now (the bow sits two samples off at least), so whatever
+    // holds the bridge answers it exactly and in time (UnitsKind.cpp).
+    if (m.bridge) { s.br = smoothTap(bridge, s.w - 1, s.bridge); s.lp = (1 - s.pole) * s.br + s.pole * s.lp; m.bridge->arrive = s.gain * s.lp; }
     const float drive = br + .32f * s.bridgeLoad;
     const float dc = drive - s.dcX + 0.9975f * s.dcY;
     s.dcX = drive;

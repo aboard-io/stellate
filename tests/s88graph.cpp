@@ -170,6 +170,42 @@ void reedOnCello() {
     check(std::fabs(p.v[0]->jointsOf().workOf(0)) > 0, "and the string takes the reed's work, " + num(p.v[0]->jointsOf().workOf(0)) + " J");
 }
 
+// the fitted bowed strings, their bow on them and their bridge open to what is joined there
+void bridges() {
+    std::printf("-- bridge\n");
+    const auto patch = [](const std::string& model, const std::string& more, const std::string& joint) {
+        return "{\"slots\":[{\"name\":\"s\",\"unit\":\"PHYS:" + model + "\"}" + more + "],\"joints\":[" + joint + "]}";
+    };
+    const std::string body = R"(,{"unit":"body","level":0,"set":{"shape":5}})", open = R"(,{"unit":"open_strings","level":1})";
+    const struct { const char* name; int lo, hi; } four[] = { { "VIOLIN", 55, 88 }, { "VIOLA", 48, 76 }, { "CELLO", 36, 72 }, { "ARCO BASS", 30, 55 } };
+    for (const auto& f : four) {
+        double worst = 0, least = 9, most = 0; std::string bad;
+        for (int key = f.lo; key <= f.hi; key += 3) {
+            const double hz = 440 * std::exp2((key - 69) / 12.0);
+            Player a(patch(f.name, "", "")), b(patch(f.name, body, R"(["s.bridge","body.mount"])"));
+            if (!a.ok || !b.ok) { check(false, a.why + b.why); return; }
+            a.note(0, hz, .7f); b.note(0, hz, .7f); const auto x = a.run(1.4), y = b.run(1.4);
+            const double c = cents(pitch(y, .7, 1.4, hz), pitch(x, .7, 1.4, hz)), l = rms(y, .7, 1.4) / rms(x, .7, 1.4);
+            if (std::fabs(c) > 10 || l < .5 || l > 2) bad += " " + std::to_string(key) + ":" + num(c) + "c x" + num(l);
+            worst = std::max(worst, std::fabs(c)); least = std::min(least, l); most = std::max(most, l);
+        }
+        check(bad.empty(), std::string(f.name) + " with a body on its bridge: moved " + num(worst) + " cents at most, level " + num(least) + " to " + num(most) + " of a rigid bridge's" + bad);
+    }
+    // the bow leaves, and what hangs from the bridge rings; nothing grows
+    Player a(patch("CELLO", "", "")), b(patch("CELLO", open, R"(["s.bridge","open_strings.bridge"])"));
+    if (!b.ok) { check(false, b.why); return; }
+    double tail[2]; int i = 0; bool falls = true;
+    for (Player* p : { &a, &b }) { p->note(0, 146.83, .8f); p->run(1); p->off(0); const auto y = p->run(3); tail[i++] = rms(y, 1, 1.5); falls = falls && finite(y) && rms(y, 2.5, 3) <= rms(y, 1, 1.5) + 1e-9; }
+    check(tail[1] > 10 * tail[0] + 1e-6 && falls, "a cello note let go, the open strings on its bridge ring: " + num(tail[0]) + " alone, " + num(tail[1]) + " with them, and it dies away");
+    // how far a heavy bridge joint takes it: a wolf is a level that beats
+    std::string all; for (float r : { 1.f, 4.f, 10.f, 20.f }) { double wild = 0; int at = 0;
+        for (int key = 40; key <= 60; ++key) { Player w(patch("CELLO", R"(,{"unit":"body","level":0,"set":{"shape":5,"decay":1.5}})", "[\"s.bridge\",\"body.mount\",\"hold\",{\"ratio\":" + num(r) + "}]")); if (!w.ok) { check(false, w.why); return; }
+            w.note(0, 440 * std::exp2((key - 69) / 12.0), .7f); const auto y = w.run(1.6); double lo = 9, hi = 0; for (double t = .6; t < 1.5; t += .03) { const double e = rms(y, t, t + .05); lo = std::min(lo, e); hi = std::max(hi, e); }
+            if (!finite(y)) { check(false, "finite"); return; } const double beat = 20 * std::log10(hi / (lo + 1e-9)); if (beat > wild) { wild = beat; at = key; } }
+        all += " " + num(r) + ": " + num(wild) + " dB at " + std::to_string(at) + ";"; }
+    std::printf("     the level's widest beat by the joint's ratio:%s\n", all.c_str());
+}
+
 void openStrings() {
     std::printf("-- strings\n");
     const std::string j = R"({"slots":[{"unit":"crowd","level":0},{"unit":"open_strings"}],"joints":[["crowd.air","open_strings.bridge"]]})";
@@ -286,7 +322,7 @@ void times() {
 
 int main(int argc, char** argv) {
     const std::string only = argc > 1 ? argv[1] : "";
-    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "cello", reedOnCello }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
+    const struct { const char* name; void (*fn)(); } list[] = { { "units", units }, { "books", books }, { "cello", reedOnCello }, { "bridge", bridges }, { "strings", openStrings }, { "drum", growingDrum }, { "slur", slurs }, { "change", changing }, { "cube", cube }, { "nest", nested } };
     if (only == "--play" && argc > 2) { // a patch's level and pitch at a few keys, tenth by tenth: a bench for making one
         for (double hz : { 110.0, 220.0, 440.0 }) { Player p(argv[2]); if (!p.ok) { std::printf("%s\n", p.why.c_str()); return 1; } p.note(0, hz, .8f); auto a = p.run(1); std::printf("%g Hz:", hz); for (int i = 0; i < 10; ++i) std::printf(" %.3g", rms(a, i * .1, i * .1 + .1)); std::printf("  pitch %.1f\n", pitch(a, .5, 1, hz)); }
         return 0;

@@ -23,8 +23,10 @@ namespace kind {
 
 constexpr int memLen = 4096;     // floats of memory an operator has (the PLUCK's string, EngineImpl.h pluckLen), zeroed at a note's start
 constexpr int stateBytes = 2048; // and its model's own state
+// a string's end at its bridge, opened: the wave that arrives there and the one sent back. A rigid bridge sends back -arrive.
+struct BridgeEnd { float arrive = 0, back = 0; };
 struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr;
-    float* side = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
+    float* side = nullptr; BridgeEnd* bridge = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
 // The bridge returns energy to the first few free modes. Limit the injection
 // by each pole's loss so a held key cannot accumulate unbounded resonance.
 template<class T> inline void bridgeReturn(T& n, float reaction) {

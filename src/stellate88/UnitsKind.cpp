@@ -5,7 +5,8 @@
 // The bowed strings have their contact opened as a port. After a tick the string's two waves leaving the bow stand in
 // known cells of its memory; a force e there adds e / 2Z to both. In waves of unit impedance the energy that adds is
 // exactly e ((left + right) + e / 2), which is Port.h's line with f0 = left + right and Y = 1/2: the joint is exact, and
-// Bowed.cpp is not touched. When something else holds the string the bow is lifted.
+// the string hears of it only as waves. When something else holds the string the bow is lifted. The bridge is a port too: a
+// wave a arrives and b goes back, the bridge moves at a + b, and the push it takes is Z (b - a): f0 = 2 a, Y = 1 / Z.
 #include "Unit.h"
 #include "Kinds.h"
 #include "Material.h"
@@ -44,10 +45,11 @@ struct KindUnit : Unit {
     bool on = false; double src = 0;
     float *left = nullptr, *right = nullptr;
     static constexpr double Z = 12; // the waves' impedance in the joint's units, set so that a full breath on a cello moves it about as far as a full bow
-    double nominalY(int) const override { return 1 / (2 * Z); }
+    kind::BridgeEnd bridge;
+    double nominalY(int p) const override { return p == 1 ? .004 / Z : 1 / (2 * Z); } // (a bridge hardly moves: what is joined there is matched to that)
     void reset() override {
         state = kind::State {}; std::fill(mem.begin(), mem.end(), 0.f);
-        on = false; env = peak = side = 0; w = 0; src = 0; left = right = nullptr; line[0] = { 0, 1 / (2 * Z) }; effort[0] = 0;
+        on = false; env = peak = side = 0; w = 0; src = 0; left = right = nullptr; line[0] = { 0, 1 / (2 * Z) }; line[1] = { 0, 1 / Z }; effort[0] = effort[1] = 0; bridge = {};
     }
     void fill(const float* in) {
         const int nf = int(K->field.size());
@@ -79,16 +81,17 @@ struct KindUnit : Unit {
     void begin(const float* in) override {
         if (!on || state.tick == nullptr) { now_ = 0; return; }
         side = 0;
-        kind::Mem m { mem.data(), state.st }; m.side = &side;
+        kind::Mem m { mem.data(), state.st }; m.side = &side; if (K->bowed && (joinedPorts & 2)) m.bridge = &bridge;
         now_ = state.tick(m, in[0]);
         if (!std::isfinite(now_)) now_ = 0;
         if (K->bowed) {
             constexpr size_t half = kind::memLen / 2;
             left = &mem[size_t(w) & (half - 1)]; right = &mem[half + (size_t(w) & (half - 1))]; ++w;
-            line[0].f0 = (double(*left) + *right);
+            line[0].f0 = (double(*left) + *right); line[1].f0 = 2 * double(bridge.arrive);
         }
     }
     void end(const float* in, float* out) override {
+        if (K->bowed) bridge.back = float(effort[1] / Z - bridge.arrive * (joinedPorts & 2 ? -1 : 1));
         if (!K->bowed) begin(in);
         else if (effort[0] != 0 && left != nullptr) { const float d = float(effort[0] / (2 * Z)); *left += d; *right += d; }
         if (!K->own) { if (c.held) env = std::min(1.f, env + attack); else env -= env * fall; }
@@ -147,7 +150,7 @@ std::deque<KindDecl>& table() {
                 if (type == OP_WIND || type == OP_BRASS) { more("tongue", 1, 0, "The tongue on the start (0: as the model has it)"); more("growl", 1, 0, "A voice under the breath"); more("flutter", 1, 0, "The tongue fluttering"); if (type == OP_BRASS) more("mute", 1, 0, "A mute in the bell"); }
                 if (!k.own) { k.d.in.push_back({ "attack", "s", .0005f, 10, .003f, Rate::Control, Curve::Log, "" }); k.d.in.push_back({ "release", "s", .002f, 20, .2f, Rate::Control, Curve::Log, "" }); }
                 k.d.out = { { "sound" }, { "other", "The other side, for a model that is stereo by itself" } };
-                if (k.bowed) k.d.port = { { "contact", Domain::Mech, Role::Line, "The string where the bow sits; joined, the bow is lifted" } };
+                if (k.bowed) k.d.port = { { "contact", Domain::Mech, Role::Line, "The string where the bow sits; joined, the bow is lifted" }, { "bridge", Domain::Mech, Role::Line, "The string's end: a body, a mute, other strings; the bow plays on" } };
                 k.d.need = { def.cost, 1, def.models[m].uni }; k.d.life = k.bowed || type == OP_WIND || type == OP_BRASS ? Life::Player : Life::Note; k.d.make = make;
                 v.push_back(std::move(k));
             }
