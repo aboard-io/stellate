@@ -8988,7 +8988,7 @@
   "group": "Libraries",
   "number": "7.61",
   "path": "ref/lib-room",
-  "cells": 114,
+  "cells": 115,
   "heads": [
    {
     "id": "cable",
@@ -9025,6 +9025,10 @@
    {
     "id": "setstep",
     "text": "setstep"
+   },
+   {
+    "id": "hit",
+    "text": "hit"
    },
    {
     "id": "slideon",
@@ -12620,7 +12624,7 @@
   "group": "Commands",
   "number": "7.91",
   "path": "ref/cmd-lesson",
-  "cells": 22,
+  "cells": 19,
   "heads": [
    {
     "id": "course-back",
@@ -12701,18 +12705,6 @@
    {
     "id": "course-visit",
     "text": "course.visit"
-   },
-   {
-    "id": "tutorial-skip",
-    "text": "tutorial.skip"
-   },
-   {
-    "id": "tutorial-start",
-    "text": "tutorial.start"
-   },
-   {
-    "id": "tutorial-stop",
-    "text": "tutorial.stop"
    },
    {
     "id": "related-topics",

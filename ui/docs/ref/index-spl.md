@@ -875,6 +875,7 @@ This index lists every function, library function, command and block word of SPL
 - [highpass](lib-east.md#highpass), The east library
 - [HIGHPASS](words-dsp.md#highpass), Sound program nodes
 - [highpass904b](lib-cabinet-filters.md#highpass904b), The cabinet-filters library
+- [hit](lib-room.md#hit), The room library
 - [hits](lib-genre-room.md#hits), The genre-room library
 - [hits85](lib-s85.md#hits85), The s85 library
 - [hitson](lib-room.md#hitson), The room library
@@ -2382,9 +2383,6 @@ This index lists every function, library function, command and block word of SPL
 - [TURN](words-dsp.md#turn), Sound program nodes
 - [turn_on](lib-effects.md#turn-on), The effects library
 - [turned](lib-room.md#turned), The room library
-- [tutorial.skip](cmd-lesson.md#tutorial-skip), Lesson commands
-- [tutorial.start](cmd-lesson.md#tutorial-start), Lesson commands
-- [tutorial.stop](cmd-lesson.md#tutorial-stop), Lesson commands
 - [twice](lib-room.md#twice), The room library
 - [two](lib-euro.md#two), The euro library
 - [twocv](lib-matrix.md#twocv), The matrix library

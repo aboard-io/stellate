@@ -379,7 +379,7 @@ A knob that drives several settings is a NUMBER node cabled to each of them. The
 
 ### 49.3 The machine's inserts as programs
 
-Many of the machine's inserts are also written in SPL, in `ui/spl/effects/`. Opened on DESIGN, one of these comes with its script, its faceplate and its listing. An insert with no script opens as a NATIVE block. Either becomes a design of the song, and the machine's own is unchanged.
+Many of the built-in inserts are also written in SPL, in `ui/spl/effects/`. Opened as a design, one of these comes with its script, its faceplate and its listing. An insert with no script opens as a NATIVE block. Either becomes a design of the song, and the built-in one is unchanged.
 
 An `# @insert` line in a script names the insert it stands for. `node tools/make_micro_ports.mjs` compiles the scripts into `ui/micro/` and `ui/os/core/micro-ported.js`. Files named `patch-*.spl` are graphs made with `design.dsp`.
 

@@ -168,7 +168,7 @@ A course teaches a craft in phases. Each phase has four parts.
 | Part | What it is |
 | --- | --- |
 | Card | a few lines with one idea |
-| Example | music on two tracks of its own. HEAR plays it and SHOW opens it on NOTES |
+| Example | music on two tracks of its own. HEAR plays it and SHOW opens its notes |
 | Task | what you write, on the course's line track |
 | Check | rules that read what you wrote. Each broken rule marks a note and says why |
 

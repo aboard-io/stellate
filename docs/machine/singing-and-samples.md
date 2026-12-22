@@ -70,7 +70,7 @@ The throat:
 | `open` | 0 to 100 | 0 | the jaw | `voice.open` |
 | `tongue` | -100 to 100 | 0 | the tongue, back to front | `voice.tongue` |
 | `nasal` | 0 to 100 | 0 | the nose | `voice.nasal` |
-| `breath` | 0 to 100 | 0 | the breath in the tone; a singer made on SOUND starts at 50 | `voice.breath` |
+| `breath` | 0 to 100 | 0 | the breath in the tone; a singer made with the commands starts at 50 | `voice.breath` |
 | `growl` | 0 to 100 | 0 | every other period longer and weaker | `voice.growl` |
 | `fry` | 0 to 100 | 0 | creak | `voice.fry` |
 | `vowel` | -100 to 100 | 0 | moves every vowel along the line from EE to OO | `voice.vowel` |
@@ -509,7 +509,7 @@ SIZE and DENSITY are in equal ratios along their knobs. A voice has at most 32 g
 
 ### 56.3 The cards' keyboards: VARISPEED and GRAINS
 
-`studio.keys` makes the recording chosen on SAMPLE, or `group`, the sound of the track. VARISPEED is a `SAMPLE` operator that follows the keys, so a higher key is shorter as well as higher. GRAINS is the operator of 56.2. A drum or audio track becomes POLY first. The other operators and the filter are off. It is one step to undo.
+`studio.keys` makes the chosen recording, or `group`, the sound of the track. VARISPEED is a `SAMPLE` operator that follows the keys, so a higher key is shorter as well as higher. GRAINS is the operator of 56.2. A drum or audio track becomes POLY first. The other operators and the filter are off. It is one step to undo.
 
 ### 56.4 The OSCILLATOR BANK's squares
 
@@ -608,7 +608,7 @@ A LOW set past HIGH moves HIGH with it, and the other way round. Tests: `tests/s
 
 ## 76. THE ARCHIVE CARD
 
-Voices and dance sounds from old recordings, as a card like THE GM CARD. `machine.archive` puts it in and takes it out, and sets `song.machine.archive`. Its samples are then on SAMPLE under two names, SPOKEN and DANCE.
+Voices and dance sounds from old recordings, as a card like THE GM CARD. `machine.archive` puts it in and takes it out, and sets `song.machine.archive`. Its samples are then listed under two names, SPOKEN and DANCE.
 
 | Category | Groups |
 |---|---|

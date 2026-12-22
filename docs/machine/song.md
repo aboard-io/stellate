@@ -91,7 +91,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `tables` | list | 64 | | drawn wavetables: `name`, up to 64 `frames`, `dims` |
 | `cubes`, `sampleLoops` | list, map | 16 cubes | | recorded cubes and the loop points of samples; see [the cube](../CUBE.md) |
 | `paths` | list | 32 | | drawn modulation paths |
-| `micro` | list | 64 | | designs made on DESIGN: effects, mangles, oscillators |
+| `micro` | list | 64 | | designs: effects, mangles, oscillators |
 | `pron` | map | | | how the singers say a word |
 | `machine` | object | | | the cards and the converter, below |
 | `mix` | object | | | the master strip, below |
@@ -432,7 +432,7 @@ mangle.add type="ARP"
 mangle.param i=0 k="oct" value=2
 ```
 
-The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or drawn on DESIGN ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
+The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or built with the `design.*` commands ([section 49](microcode.md#49-the-effects-processors-microcode)), and plays as USER.
 
 The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/commands/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
 

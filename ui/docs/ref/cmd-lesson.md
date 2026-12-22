@@ -32,9 +32,6 @@ Table: Commands on this page
 | [`course.staff`](#course-staff) | Changes between the staff, where you read both voices, and the grid, where you edit the notes. |
 | [`course.stop`](#course-stop) | Leaves the course. |
 | [`course.visit`](#course-visit) | Goes to a phase and a cantus of the counterpoint course. |
-| [`tutorial.skip`](#tutorial-skip) | Goes to the next step of the tutorial, whether or not the step is done. |
-| [`tutorial.start`](#tutorial-start) | Starts a tutorial. |
-| [`tutorial.stop`](#tutorial-stop) | Closes the tutorial. |
 
 ## course.back
 
@@ -525,66 +522,6 @@ and 13 more changes
 ```
 
 See also: [`course.map`](cmd-lesson.md#course-map), [`course.skip`](cmd-lesson.md#course-skip).
-
-## tutorial.skip
-
-```text
-tutorial.skip
-```
-
-Goes to the next step of the tutorial, whether or not the step is done.
-
-Needs: a tutorial that is open. Changes: the tutorial, not the song.
-
-```spl alone
-tutorial.start key="acid"
-tutorial.skip
-```
-
-The song does not change.
-
-See also: [`tutorial.start`](cmd-lesson.md#tutorial-start), [`tutorial.stop`](cmd-lesson.md#tutorial-stop).
-
-## tutorial.start
-
-```text
-tutorial.start key=TEXT
-```
-
-Starts a tutorial. The steps show on the screen, and each one waits until you do it.
-
-Table: Arguments of tutorial.start
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  | The tutorial: `"return"`, `"mirror"`, `"acid"`, `"rock"` or `"minuet"`. |
-
-```spl alone
-tutorial.start key="minuet"
-```
-
-The song does not change.
-
-See also: [`tutorial.skip`](cmd-lesson.md#tutorial-skip), [`tutorial.stop`](cmd-lesson.md#tutorial-stop), [Follow along: Minuet](../play-minuet.md).
-
-## tutorial.stop
-
-```text
-tutorial.stop
-```
-
-Closes the tutorial. The song stays as it is.
-
-Needs: a tutorial that is open. Changes: the screen, not the song.
-
-```spl alone
-tutorial.start key="acid"
-tutorial.stop
-```
-
-The song does not change.
-
-See also: [`tutorial.start`](cmd-lesson.md#tutorial-start).
 
 ## Related topics
 
