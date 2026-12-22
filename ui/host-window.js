@@ -90,26 +90,24 @@ const faces = {
   frame: el => framed(el),
 };
 function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || a.kind !== 'studio' || text === JSON.stringify(a.host.state)) return; W.wrote = text; dispatch(H().stateOps(song(), W.t, state), label, merge ? 'host ' + W.t + ' ' + merge : undefined); clearTimeout(W.seal); W.seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
-/** a studio put together from parts (surface "sdk") is drawn by ui/studio-runner.js on whatever song it is given: here, one in a
- * kernel of its own. Opened and closed as the other pages are @returns {any} */
-const partsPage = () => {
-  let k = null, w = null;
-  return { get kernel() { return w; }, close: () => { if (!k) return; root.S88StudioRunner.stopAll(); k.close(); k = w = null; },
-    mount: async (el, what, host) => {
-      el.innerHTML = '<p class="hw-none" role="status">Getting the instruments ready</p>'; const my = k = root.S88Kernel.open({ sound: true }), n = await my.ready; if (k !== my) return;
-      await n.S88C.exec('room.open', { name: what.id }); if (k !== my) return; w = n; const P = n.S88App.sdk; host.ready();
-      await root.S88StudioRunner.mountRoom(el, { id: what.id, title: what.title }, { getSong: () => n.S88.song, playNote: (t, m, ms) => P.playNote(t, m, 100, ms), setTrackParam: (track, param, v) => P.paramSet({ track, param }, v) });
-    } };
-};
-/** a studio with a song of its own: its page in the Studio, on a kernel; the song read from the state, and written back to it */
+/** a studio with a song of its own: its page in the Studio (ui/studio-runner.js), on a kernel; the song read from the state, and
+ * written back to it. One put together from parts (surface "sdk") is drawn on whatever song it is given: a kernel is opened for it */
 async function framed(el) {
-  const a = at(), my = ++W.frame, t = W.t, what = { id: a.def.frame.id, title: a.def.title }, here = () => W.frame === my && W.t === t; let timer = 0, page = null;
-  const copy = () => { timer = 0; const w = here() && page.kernel, now = at(); if (!w || !now || now.id !== a.id) return; const s = clone(w.S88.song), was = now.host.state; delete s.s85; write({ ...clone(was), song: s }, a.def.title, 'song'); bar(); };
-  const ready = () => { const w = here() && page.kernel; if (!w) return; const st = at().host.state; if (st.song) w.S88Doc.load(clone(st.song)); else copy(); w.S88Doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); };
-  if (a.def.frame.kind === 'studio') page = root.S88LoopStudio;
-  else { const src = await root.fetch('spl/studios/' + what.id + '.spl').then(r => r.text(), () => ''); if (!here()) return; page = /surface: *"sdk"/.test(src) ? partsPage() : root.S88LessonRoom; }
-  W.page = page;
-  try { await page.mount(el, what, { ready }); if (page === root.S88LoopStudio || page === root.S88LessonRoom) ready(); } catch (e) { if (here()) el.innerHTML = '<p class="hw-none" role="alert">It did not open: ' + esc(e && e.message || e) + '</p>'; }
+  const a = at(), my = ++W.frame, t = W.t, R = root.S88StudioRunner, id = a.def.frame.id, here = () => W.frame === my && W.t === t; let timer = 0, own = null, w = null;
+  const page = W.page = { get kernel() { return w; }, close: () => { w = null; R.stopAll(el); if (own) own.close(); own = null; } };
+  const copy = () => { timer = 0; const now = at(); if (!here() || !w || !now || now.id !== a.id) return; const s = clone(w.S88.song), was = now.host.state; delete s.s85; write({ ...clone(was), song: s }, a.def.title, 'song'); bar(); };
+  const ready = k => { if (!here() || !k) return; w = k; const st = at().host.state; if (st.song) w.S88Doc.load(clone(st.song)); else copy(); w.S88Doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); };
+  /** @type {any} */ const host = { window: true, draft: false, taken: () => { if (timer) { clearTimeout(timer); copy(); } w = null; if (own) own.close(); own = null; }, again: () => framed(el) };
+  try {
+    const src = await root.fetch('spl/studios/' + id + '.spl').then(r => r.text()); if (!here()) return;
+    if (/surface: *"sdk"/.test(src)) {
+      el.innerHTML = '<p class="hw-none" role="status">Getting the instruments ready</p>'; const k = own = root.S88Kernel.open({ sound: true }), n = await k.ready; if (own !== k) return;
+      await n.S88C.exec('room.open', { name: id }); if (own !== k) return; const P = n.S88App.sdk; ready(n);
+      Object.assign(host, { getSong: () => n.S88.song, playNote: (t, m, ms) => P.playNote(t, m, 100, ms), setTrackParam: (track, param, v) => P.paramSet({ track, param }, v),
+        togglePlay: () => { const on = !n.S88App.playing(); if (on) n.S88.start(); n.S88C.exec(on ? 'transport.play' : 'transport.stop'); return on; } });
+      await R.mountRoom(el, { id, title: a.def.title }, host);
+    } else { await R.mountRoom(el, { id, title: a.def.title }, host); if (page === W.page && here()) ready((a.def.frame.kind === 'studio' ? root.S88LoopStudio : root.S88LessonRoom).kernel); }
+  } catch (e) { if (here()) el.innerHTML = '<p class="hw-none" role="alert">It did not open: ' + esc(e && e.message || e) + '</p>'; }
 }
 const PIANO = 25;
 function keysHtml() { const black = [1, 3, 6, 8, 10], white = []; let html = ''; for (let i = 0; i < PIANO; ++i) if (!black.includes(i % 12)) white.push(i);

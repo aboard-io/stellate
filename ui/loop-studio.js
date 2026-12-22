@@ -3,6 +3,9 @@
 // four loops and copies each copy. The song is a hidden kernel's own (ui/kernel.js), so nothing here touches the open song
 // until Keep as my song. The work is kept on this device: a draft for each studio, and Loss's recordings beside it.
 //   S88LoopStudio.mount(element, { id: 'acid', title, source? }, { keep(song, name), quiet() })     .close()
+// host { draft: false } is for a song kept somewhere else, as on a track (ui/host-window.js): no draft is read or written, it
+// opens on the studio's first song, and the buttons that wear out or start over are not there. The host loads its own song
+// into .kernel and listens to it.
 // Every control is made once and told its value: nothing is rebuilt under a hand or the focus. Defines window.S88LoopStudio.
 (function (root) {
 'use strict';
@@ -13,6 +16,9 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 const PAGE = 16; // steps on the screen at once
 const TONES = ['blue', 'violet', 'orange', 'green'];
 /** @type {any} */ let now = null;
+let sent = ''; // (the studio Loss was opened from)
+/** to another of the studios, by its address, so the page's name and the browser's Back are right */
+const visit = (/** @type {string} */ id, from = '') => { sent = from; root.location.hash = '#/open/room/' + id; };
 
 // ------------------------------------------------------------------ the parts of the page every studio uses
 /** draw again only when the key changes @param {any} el @param {any} key @param {() => void} draw */
@@ -37,14 +43,16 @@ function select(/** @type {string} */ name, /** @type {(v: string) => void} */ p
   return el;
 }
 const field = (/** @type {string} */ name, /** @type {any[]} */ ...kids) => h('label.lp-field', null, h('span.lp-lbl', null, name), ...kids);
-/** a button that asks once more before it throws work away */
+/** a button that asks once more before it throws work away (o.when: only while there is some) */
 function sure(/** @type {string} */ label, /** @type {string} */ ask, /** @type {() => void} */ act, o = /** @type {any} */ ({})) {
-  let timer = 0; const rest = () => { clearTimeout(timer); timer = 0; b.set(label, o.icon); };
-  const b = K().button(label, () => { if (timer) { rest(); act(); } else { b.set(ask, o.icon); timer = root.setTimeout(rest, 3500); } }, o);
+  let timer = 0; const rest = () => { clearTimeout(timer); timer = 0; if (o.rest) o.rest(); else b.set(label, o.icon); };
+  const b = K().button(label, () => { if (timer || (o.when && !o.when())) { rest(); act(); } else { b.set(ask, o.icon); timer = root.setTimeout(rest, 3500); } }, o);
   b.addEventListener('blur', () => { if (timer) rest(); });
   return b;
 }
 const sentence = (/** @type {any} */ s) => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
+
+const cap = (/** @type {string} */ id) => id[0].toUpperCase() + id.slice(1);
 
 /** what both kinds of studio stand on: the kernel's song, its sliders, undo, and one frame at a time */
 function desk(/** @type {any} */ n, /** @type {any} */ w) {
@@ -114,7 +122,7 @@ async function buildLoop(n, what, host, w) {
   if (now !== n) return;
   const title = sentence(spec.title), parts = spec.parts, tracks = parts.map((/** @type {any} */ p) => p.track), basses = tracks.filter(Boolean), drums = tracks.includes(0);
   const key = 'stellate.' + what.id + (what.source ? '.edited' : '') + '.draft', where = key + '.position', made = hash(src);
-  let keeps = true, busy = false;
+  const drafted = host.draft !== false; let keeps = true, busy = false;
 
   // the first song: the studio's kit, voices and opening bars
   const steps0 = (/** @type {number} */ t) => parts.find((/** @type {any} */ p) => p.track === t)?.steps ?? 16;
@@ -140,7 +148,7 @@ async function buildLoop(n, what, host, w) {
     Doc.clearHistory();
   }
   await M.ready; Doc.load(A.INIT.song());
-  const place = read(where) || {}, saved = read(key);
+  const place = drafted && read(where) || {}, saved = drafted ? read(key) : null;
   let draft = saved && (!what.source || place.made === made) ? saved : null;
   try { if (draft && w.S88Schema.validate(w.S88Schema.migrate(draft)).length) draft = null; } catch (e) { draft = null; }
   await install(draft);
@@ -172,7 +180,7 @@ async function buildLoop(n, what, host, w) {
   const focus = () => { slot = index(); sel = M.song.sections[slot].scene; U.arrange.at = slot; if (!A.playing()) Doc.dispatch(E.sceneNow(M.song, E.sceneIndex(M.song, sel)), { history: false, label: 'FOCUS' }); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); pin(); d.rev++; };
 
   let timer = 0;
-  const persist = () => { clearTimeout(timer); timer = 0; if (busy) return; keeps = write(key, JSON.stringify(M.song)) && write(where, { slot: index(), t, pad, made }); };
+  const persist = () => { clearTimeout(timer); timer = 0; if (busy || !drafted) return; keeps = write(key, JSON.stringify(M.song)) && write(where, { slot: index(), t, pad, made }); };
   const soon = () => { clearTimeout(timer); timer = root.setTimeout(persist, 200); };
   n.persist = persist;
   Doc.listeners.push((/** @type {string} */ why) => { if (why === 'engine' || busy) return; d.rev++; soon(); });
@@ -592,16 +600,17 @@ async function buildLoop(n, what, host, w) {
   // ---- the whole
   const over = sure('Start over', 'Tap again to start over', async () => { busy = true; ex('transport.stop'); endTake(); endGuide(); try { await install(null); slot = 0; sel = M.song.sections[0].scene; t = tracks[0]; s = page = chord = 0; rests.clear(); focus(); } finally { busy = false; } persist(); say('A new ' + title + ' song'); }, { icon: 'init', title: 'Throw this draft away and begin again' });
   const keep = host.keep ? k.button('Keep as my song', () => { persist(); const song = JSON.parse(JSON.stringify(M.song)); for (const p of parts) song.tracks[p.track].name = p.label; host.keep(song, title); }, { icon: 'save', title: 'Replace the open song with this one. Undo brings yours back' }) : null;
-  const loss = k.button('Wear it out in Loss', () => { persist(); mount(n.stage, { id: 'loss', title: 'Loss', from: what.id }, host); }, { icon: 'studioLoss', title: 'Record these parts into loops and copy the copies' });
+  const loss = !drafted ? null : k.button('Wear it out in Loss', () => { persist(); visit('loss', what.id); }, { icon: 'studioLoss', title: 'Record these parts into loops and copy the copies' });
   const around = k.button('', loop, { icon: 'loop', name: 'Repeat this section', title: 'Repeat this section', pressed: false });
   const foot = footer(d, { play, playing: () => A.playing(), more: [around] });
-  const songRow = h('div.lp-row.lp-song', null, keep, loss, gs.length ? guideBtn : null, over);
+  const songRow = h('div.lp-row.lp-song', null, keep, loss, gs.length ? guideBtn : null, drafted ? over : null);
   const body = h('div.lp-cols', null, h('div.lp-stack', null, ...(parts.length > 1 ? [partBox] : []), guideCard, lengthRow, bassCard, drumCard, copyMore), h('div.lp-stack.lp-side', null, ...[filterCard, envMore, mangleMore, fxMore, chordMore].filter(Boolean)), h('div.lp-stack.lp-pair', null, mixCard, timeCard));
   n.el.replaceChildren(sectionBox, body, songRow, n.say, foot.el);
   focus();
   if (!M.libraryLoaded) say('The samples are still loading');
   let lastStep = '';
   n.paint = () => {
+    if (!M.song.sections.some((/** @type {any} */ x) => x.scene === sel)) focus(); // (the host loaded another song)
     A.followEngine(); const step = cursor(), beat = [sounding(), step, d.rev].join();
     if (record && step != null) for (const [x, m] of moves) writeStep(x, m.v); else if (record && !A.playing() && lastStep.startsWith('p')) endTake();
     n.el.style.setProperty('--c', 'var(--' + tone(t) + ')'); bassCard.hidden = filterCard.hidden = !t; drumCard.hidden = !!t; if (envMore) envMore.hidden = !t;
@@ -627,7 +636,7 @@ async function buildLoss(n, what, host, w) {
   let dk = 0, from = '', busy = false, sources = false; const waves = /** @type {any[]} */ ([]);
   const loops = () => decks.map(i => A.loopOf(i)), one = () => A.loopOf(dk), set = () => M.song.loss?.[dk] || {};
   const recording = () => loops().some(l => ['REC', 'DUB', 'ARMED'].includes(l.state)), running = () => A.playing() || recording() || loops().some(l => l.state === 'PLAY');
-  const drafts = () => ['acid', 'pulse'].map(id => ({ id, name: sentence(id), song: read('stellate.' + id + '.draft') })).filter(x => x.song);
+  const drafts = () => ['acid', 'pulse'].map(id => ({ id, name: cap(id), song: read('stellate.' + id + '.draft') })).filter(x => x.song);
 
   // ---- kept between visits: the song, and the sound of its loops
   let timer = 0;
@@ -639,7 +648,7 @@ async function buildLoss(n, what, host, w) {
   n.persist = () => { if (timer) keepNow(); };
   const install = async (/** @type {any} */ song, /** @type {string} */ label) => { ex('transport.stop'); A.setSong(song, 'LOSS'); Doc.clearHistory(); waves.length = 0; from = label; dk = 0; sources = false; d.rev++; };
   async function openDraft(/** @type {string} */ id) {
-    const x = drafts().find(y => y.id === id); if (!x) return say('There is no ' + sentence(id) + ' song on this device yet');
+    const x = drafts().find(y => y.id === id); if (!x) return say('There is no ' + cap(id) + ' song on this device yet');
     busy = true;
     try {
       const spec = await A.readStudio(await L.fetchText('spl/studios/' + id + '.spl'), () => [12, 24]), song = w.S88Schema.migrate(x.song); for (const p of spec.parts) song.tracks[p.track].name = p.label;
@@ -712,32 +721,32 @@ async function buildLoss(n, what, host, w) {
     });
     const panel = A.lossMachine(dk).panel; live(machine, panel, () => { d.forget(machine); machine.replaceChildren(...options(A.lossPanels[panel])); });
     const parts = M.song.tracks.map((/** @type {any} */ x, /** @type {number} */ i) => [x, i]).filter((/** @type {any[]} */ [x]) => x.patterns.some((/** @type {any} */ p) => p.notes.length) || x.lossSends?.some(Boolean));
-    live(feeds, parts.map((/** @type {any[]} */ [x, i]) => i + x.name).join(), () => { d.forget(feeds); feeds.replaceChildren(...parts.map((/** @type {any[]} */ [x, i]) => d.slider(sentence(x.name), () => pct(C.bind('loss.send', { k: dk, t: i }))))); });
+    live(feeds, parts.map((/** @type {any[]} */ [x, i]) => i + x.name).join(), () => { d.forget(feeds); feeds.replaceChildren(...parts.map((/** @type {any[]} */ [x, i]) => d.slider(x.name, () => pct(C.bind('loss.send', { k: dk, t: i }))))); });
     const list = A.insList(M.song, { loss: dk });
     live(insMore, [d.rev, dk].join(), () => insAdd.set([['', list.length < 3 ? 'Add an effect' : 'Three effects is the most'], ...(list.length < 3 ? D.INSERTS.slice(1, 9).map((/** @type {string} */ x) => [x, sentence(x)]) : [])], ''));
     live(insBox, dk + list.map((/** @type {any} */ x) => x.type).join(), () => { d.forget(insBox); insBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => k.group(sentence(x.type), h('div.lp-wide', null, ...D.insertParams(x, M.song).slice(0, 4).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => A.insList(M.song, { loss: dk })[i] ? C.bind('insert.param', { loss: dk, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }) : null))), k.button('Take off', () => ex('insert.remove', { loss: dk, slot: i }), { icon: 'trash', name: 'Take off ' + sentence(x.type) })))); });
     live(srcMore, [from, sources, running(), d.rev].join(), () => {
       const all = drafts(); srcSay.textContent = from ? 'This is a copy of your ' + from + ' song.' : all.length ? 'Loss records loops from a song. Choose one to begin.' : 'Make something in Acid or Pulse first. Loss records it into loops.';
-      pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', 'Tap again to replace', () => { if (drafts().some(x => x.id === id)) openDraft(id); else mount(n.stage, { id, title: sentence(id) }, host); }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? 'Start from ' + sentence(id) : 'Open ' + sentence(id), 'studio' + sentence(id)); });
+      pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', 'Tap again to replace', () => { if (drafts().some(x => x.id === id)) openDraft(id); else visit(id); }, { rest: () => d.rev++, when: () => loops().some(l => l.state !== 'EMPTY') && drafts().some(x => x.id === id) }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? 'Start from ' + cap(id) : 'Open ' + cap(id), 'studio' + cap(id)); });
       if (!from) srcMore.open = true;
     });
-    loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = !from;
+    loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = foot.el.hidden = !from; if (keep) keep.hidden = !from;
     live(n.el, [d.rev, dk, l.level].join(), () => d.sync()); foot.paint();
   };
   d.back = (/** @type {boolean} */ redo) => { if (redo) A.redo(); else A.undo(); d.rev++; }; n.back = d.back;
   const play = () => { M.start(); if (host.quiet) host.quiet(); if (running()) { ex('loss.stopAll'); ex('transport.stop'); } else if (from) ex('section.launch', { k: 0 }); }; n.play = play;
   const foot = footer(d, { play, playing: running });
-  const back = k.button('Back to ' + sentence(what.from || 'acid'), async () => { await keepNow(); mount(n.stage, { id: what.from || 'acid', title: sentence(what.from || 'acid') }, host); }, { icon: 'left' });
+  const back = k.button('Back to ' + cap(what.from || 'acid'), async () => { await keepNow(); visit(what.from); }, { icon: 'left' });
   const keep = host.keep ? k.button('Keep as my song', async () => {
     if (recording()) return say('Wait for the recording to finish');
     try { say('Bringing the recordings over'); const { song, media } = await L.songWithMedia(JSON.stringify(M.song)), map = await root.S88.audioIn(media); L.remapMedia(song, map); host.keep(song, 'Loss'); } catch (e) { say('The recordings could not be brought over. Stop the loops and try again'); }
   }, { icon: 'save', title: 'Replace the open song with this one, recordings and all. Undo brings yours back' }) : null;
-  n.el.replaceChildren(h('div.lp-row', null, h('h2.lp-title', null, 'Loss'), h('span.lab-gap'), back), deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep), n.say, foot.el);
+  n.el.replaceChildren(deckRow, h('div.lp-cols', null, h('div.lp-stack', null, loopCard, feedCard), h('div.lp-stack', null, machineCard, insMore, motion)), srcMore, h('div.lp-row.lp-song', null, keep, what.from ? back : null), n.say, foot.el);
   Doc.listeners.push((/** @type {string} */ why) => { if (why === 'engine' || busy) return; d.rev++; soon(); });
   /** @type {any} */ const kept = await shelf(s => s.get('loss')).catch(() => null);
   if (now !== n) return;
   const worth = kept?.song && kept.media?.length;
-  if (kept?.song && (worth || !what.from)) { try { await openKept(kept); if (what.from) { srcMore.open = true; say('Your last loops are here. Start from ' + sentence(what.from) + ' to record new ones'); } } catch (e) { from = ''; } }
+  if (kept?.song && (worth || !what.from)) { try { await openKept(kept); if (what.from) { srcMore.open = true; say('Your last loops are here. Start from ' + cap(what.from) + ' to record new ones'); } } catch (e) { from = ''; } }
   if (!from && what.from) await openDraft(what.from);
   if (!from && drafts().length === 1) await openDraft(drafts()[0].id);
   n.paint = paint; n.at = () => ({ dk, from, state: one().state, generation: one().generation });
@@ -752,6 +761,7 @@ const close = () => {
 };
 /** @param {any} stage @param {{ id: string, title?: string, source?: string, from?: string }} what @param {any} [host] */
 function mount(stage, what, host = {}) {
+  if (what.id === 'loss') what = { ...what, from: sent }; else sent = '';
   if (now && now.id === what.id && stage.contains(now.el)) return now.opened;
   close();
   const say = h('p.lab-say.lp-say', { role: 'status' }, 'Getting the instruments ready'), el = h('section.lp.lab', { 'aria-label': what.title || what.id }, say);
@@ -770,7 +780,7 @@ function mount(stage, what, host = {}) {
     if (now !== n) return; n.w = w; w.S88Host.use({ say: (/** @type {string} */ s) => { say.textContent = sentence(s); } });
     await (what.id === 'loss' ? buildLoss : buildLoop)(n, what, host, w); if (now !== n) return;
     if (/^Getting/.test(say.textContent)) say.textContent = '';
-    const frame = () => { if (now !== n) return; n.raf = requestAnimationFrame(frame); if (!n.el.isConnected) return close(); w.S88App.beat(w.S88Host.now()); n.paint(); };
+    const frame = () => { if (now !== n) return; n.raf = requestAnimationFrame(frame); if (!n.el.isConnected) return close(); w.S88Host.nextFrame(); w.S88App.beat(w.S88Host.now()); n.paint(); };
     frame();
   }).catch((/** @type {Error} */ e) => { if (now === n) { say.textContent = 'It did not open: ' + String(e && e.message || e); say.classList.add('is-bad'); console.error(e); } });
   return n.opened;

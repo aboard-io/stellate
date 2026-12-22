@@ -1,6 +1,5 @@
 /* The loop studios: Acid, Pulse and Loss (ui/loop-studio.js). The phone's column first; a wide page sets two side by side */
 .lp { --c: var(--blue); --sl-name: 92px; --sl-read: 62px; gap: 12px; font: 400 14px/1.4 var(--sans); padding-bottom: 4px; }
-.lp-title { margin: 0; font: 700 18px var(--sans); }
 .lp .lab-h { font-size: 15px; }
 .lp .lab-say, .lp-about { font-size: 14px; color: var(--mut); margin: 0; }
 .lp-say:empty { display: none; } .lp-say { color: var(--ink) !important; } .lp-say.is-bad { color: var(--red) !important; }

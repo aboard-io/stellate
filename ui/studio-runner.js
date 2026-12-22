@@ -440,6 +440,7 @@ const runtime = {
   libCache: new Map(),
   activeKey: '',
   activeSpec: null,
+  holder: null, // (who has the page: { container, room, host, title })
 };
 
 function getAudioCtx() {
@@ -847,7 +848,8 @@ function renderSdkStudio(container, spec, host, roomPath) {
       btn.addEventListener('click', () => {
         const a = btn.getAttribute('data-sdk-jam');
         if (a === 'play') {
-          if (st.playing) stopJam();
+          if (host && host.togglePlay) st.playing = host.togglePlay(); // (on a track: the song made here)
+          else if (st.playing) stopJam();
           else {
             st.playing = true;
             beatTimer = setInterval(() => {
@@ -1058,13 +1060,25 @@ async function defaultLibLoader(name) {
   return val;
 }
 
+const sentence = s => { const t = String(s || ''); return t && t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t; };
+/** One studio is open at a time. The place that had one says so when another place opens one, and can have it back. A window over
+ * the page (ui/host-window.js: host.window) is a place of its own, and is told by host.taken. */
+function moved(to) {
+  const was = runtime.holder;
+  if (!was || was.container === to || !was.container.isConnected) return;
+  if (was.host && was.host.taken) was.host.taken();
+  const h = root.S88Kit.h;
+  was.container.replaceChildren(h('div.sr-wrap.sr-taken', { 'data-key': was.key, role: 'status' }, h('p', null, was.title + ' closed here, because another studio was opened.'),
+    h('button.p-btn', { type: 'button', onclick: () => { was.container.replaceChildren(); if (was.host && was.host.again) was.host.again(); else mountRoom(was.container, was.room, was.host); } }, 'Open it here')));
+}
+
 async function mountRoom(container, roomInfo, host) {
   if (!container) return;
   const id = sanitizeId((roomInfo && roomInfo.id) || 'acid');
   const path = (roomInfo && roomInfo.path) || ('spl/studios/' + id + '.spl');
   // (a rack's file: mounted in the rack page with the engine's own sound, ui/rack-studio.js)
   const rack = root.S88RackStudio ? root.S88RackStudio.rackOfRoom(id, path) : '';
-  if (rack) { stopAll(); runtime.activeKey = ''; root.S88RackStudio.mountRoom(container, rack, host); return; }
+  if (rack) { stopAll(); moved(container); runtime.activeKey = ''; runtime.holder = null; root.S88RackStudio.mountRoom(container, rack, host); return; }
   const title = (roomInfo && roomInfo.title) || id.toUpperCase();
   const edited = (roomInfo && roomInfo.source) || '';
   const key = id + '|' + path + (edited ? '|' + edited : '');
@@ -1073,13 +1087,17 @@ async function mountRoom(container, roomInfo, host) {
   if (runtime.activeKey === key && container.querySelector('.sr-wrap, .lr, .lp')) {
     return;
   }
+  const left = container.querySelector('.sr-taken');
+  if (left && left.getAttribute('data-key') === key) return; // (it was opened somewhere else since)
   stopAll();
+  moved(container);
   runtime.activeKey = key;
+  runtime.holder = { container, room: roomInfo, host, title: sentence(title), key };
 
   container.innerHTML = `<div class="sr-wrap"><div class="sr-head"><button type="button" class="p-btn" data-sr-act="back">← ALL STUDIOS</button><div class="sr-head-title">LOADING ${esc(title)}…</div></div></div>`;
   wireChrome(container, { id, title, about: '', kind: 'studio' }, host, path);
 
-  let spec = runtime.specCache.get(key);
+  let spec = id === 'loss' ? { kind: 'loop', title } : runtime.specCache.get(key); // (Loss has no script: it records the other loops)
   if (!spec) {
     const src = edited || (await fetchText(path).catch(() => null)) || '';
     spec = await parseStudioSource(id, src, defaultLibLoader, root.S88Spl);
@@ -1087,26 +1105,30 @@ async function mountRoom(container, roomInfo, host) {
     if (!edited) runtime.specCache.set(key, spec);
   }
   // Bail if user navigated away while fetching
-  if (runtime.activeKey !== key) return;
+  if (runtime.activeKey !== key || runtime.holder.container !== container) return;
   runtime.activeSpec = spec;
 
   const source = () => { stopAll(); if (host && host.openInIde) host.openInIde(path, title, /\/racks\//.test(path) ? 'racks' : 'studios'); };
   if (spec.kind === 'sdk') renderSdkStudio(container, spec, host, path);
   else if (spec.kind === 'dsp') renderDspToolStudio(container, spec, host, path);
   else if (spec.kind === 'study') renderSketch(container, spec, host, source);
-  else if (spec.kind === 'loop' || id === 'loss') { // (Acid, Pulse and Loss: ui/loop-studio.js)
-    root.S88LoopStudio.mount(container, { id, title, source: edited }, { keep: host && host.keepSong, quiet: host && host.stopPlayback });
+  else if (spec.kind === 'loop') { // (Acid, Pulse and Loss: ui/loop-studio.js)
     runtime.activeCleanup.push(root.S88LoopStudio.close);
+    return root.S88LoopStudio.mount(container, { id, title, source: edited }, { keep: host && host.keepSong, quiet: host && host.stopPlayback, draft: host && host.draft });
   } else { // (a lesson, ui/lesson-room.js: it opens as shipped)
     if (edited && host && host.toast) host.toast('This studio opens as shipped, without your edits');
-    root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source });
     runtime.activeCleanup.push(root.S88LessonRoom.close);
+    return root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source: host && host.openInIde && source });
   }
 }
 
 const origStopAll = stopAll;
-function publicStopAll() {
+/** stop what is open. One in a window over the page stops only for that window: FROM is its container */
+function publicStopAll(from) {
+  const at = runtime.holder;
+  if (at && at.host && at.host.window && at.container.isConnected && from !== at.container) return;
   runtime.activeKey = '';
+  runtime.holder = null;
   origStopAll();
 }
 

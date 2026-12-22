@@ -1,7 +1,7 @@
 // Acid on a phone: it opens at its short address with something to play, sounds, keeps the work between visits, and gives
 // it to the open song only when asked.
 import assert from 'node:assert/strict';
-import {phone,open,ask,sounds,fits,named,done} from './loop-page.mjs';
+import {phone,open,opened,ask,sounds,fits,named,done} from './loop-page.mjs';
 
 const context=await phone(), page=await open(context,'acid'), button=(name,o={})=>page.locator('.lp').getByRole('button',{name,exact:true,...o});
 assert.equal(new URL(page.url()).hash,'#/open/room/acid'); assert.equal(new URL(page.url()).search,'');
@@ -43,4 +43,11 @@ await again.evaluate(()=>S88Doc.undo()); assert.ok(!/303 A/.test(await main()),'
 // start over asks twice
 const third=await open(context,'acid'); await third.getByRole('button',{name:'Start over'}).tap(); assert.equal(await ask(third,({song})=>song.sections.length),2);
 await third.getByRole('button',{name:'Tap again to start over'}).tap(); await third.waitForFunction(()=>S88LoopStudio.kernel.S88.song.sections.length===1);
+// on a track (ui/host-window.js) the song is the track's: a new one starts fresh, and the draft here is neither read nor written
+await third.locator('.is-bass .lp-step').nth(1).tap(); await third.waitForTimeout(400); const kept=()=>third.evaluate(()=>[localStorage.getItem('stellate.acid.draft'),localStorage.getItem('stellate.acid.draft.position')]), mine=await kept();
+const line=()=>third.evaluate(()=>S88Hosts.at(S88.song,3)?.host.state.song?.tracks[1].patterns[0].notes.length);
+await third.evaluate(()=>S88HostWindow.putStudio(3,'acid')); await opened(third,'acid'); await third.waitForFunction(()=>S88Hosts.at(S88.song,3)?.host.state.song); assert.equal(await line(),11,'a new track has the studio\'s own first line');
+assert.equal(await third.getByRole('button',{name:/Keep as my song|Start over|out in Loss/}).count(),0);
+await third.locator('.is-bass .lp-step').nth(4).tap(); await third.waitForFunction(()=>S88Hosts.at(S88.song,3).host.state.song.tracks[1].patterns[0].notes.length===12); await third.waitForTimeout(400);
+assert.deepEqual(await kept(),mine,'the draft is as it was');
 await done('acid-phone: a line written, played, copied, kept and brought into the song');
