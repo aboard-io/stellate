@@ -272,6 +272,19 @@ def _cells(a):
     return hear.cells(model.note(flat, key, vel, secs, held, seed=seed))
 
 
+SOFT, MOST = (.1, .55), (38, 21)
+
+
+def _drops(a):
+    """How far the ring falls from the hardest blow to a soft and a middling one, over what an instrument falls: dB.
+
+    A recording says little here (a soft note is under its own noise, or was made as loud as the rest), and without it
+    a fit may leave a soft note nearly silent under its knock."""
+    flat, key = a
+    l = [10 * np.log10(np.mean(model.note(flat, key, v, .1, 99)[600:] ** 2) + 1e-22) for v in (1.,) + SOFT]
+    return np.array([max(0., l[0] - q - m) for q, m in zip(l[1:], MOST)])
+
+
 def _target(a):
     row, seconds, depth = a
     x = recordings.note(row, seconds)
@@ -327,6 +340,10 @@ def fit(pool, judge, P, x, which, lo, hi, seconds, log, steps=99):
     n = len(P.p)
     ref = P.x0.copy()
     cell = lambda x: judge.render(P.spec(x), which)
+    struck = P.spec0.line['PLUCK'][0] < .5
+    at = [int(round(lo + (hi - lo) * q)) for q in (.05, .35, .65, .95)] if struck else []
+    much = .5 * np.sqrt(len(which) / 4)
+    falls = lambda xs: [much * np.concatenate(q) if q else np.zeros(0) for q in (lambda o: [o[i * len(at):(i + 1) * len(at)] for i in range(len(xs))])(pool.map(_drops, [(P.spec(y).flat(), k) for y in xs for k in at], chunksize=2))]
     c = cell(x)
     g = judge.gains(c, which)
     smooth = []
@@ -346,7 +363,7 @@ def fit(pool, judge, P, x, which, lo, hi, seconds, log, steps=99):
         hub = 6.0
         w = 1.0
         return float(np.sum(rr * rr) + reg ** 2 * (np.sum(((x - ref) / P.s) ** 2) + np.sum((smooth @ x) ** 2)))
-    R = judge.residual(c, which, g)
+    R = judge.residual(c, which, g) + falls([x])
     J0 = cost(R, x)
     lam = .3
     it = 0
@@ -367,6 +384,9 @@ def fit(pool, judge, P, x, which, lo, hi, seconds, log, steps=99):
         for (i, k), cc in zip(where, res):
             r = judge.residual([cc], [which[k]], g)[0]
             JT[off[k]:off[k + 1], i] = (r - R[k]) / step[i]
+        lines = [i for i in range(n) if P.p[i][0] == 'line'] if at else []
+        for i, q in zip(lines, falls([x + step * (np.arange(n) == i) for i in lines])):
+            JT[off[-2]:off[-1], i] = (q - R[-1]) / step[i]
         rr = np.concatenate(R)
         s2 = np.median(np.abs(rr[np.abs(rr) > 1e-9])) * 3 + 1e-9
         A = JT.T @ JT + reg ** 2 * (np.diag(1 / P.s ** 2) + smooth.T @ smooth)
@@ -376,7 +396,7 @@ def fit(pool, judge, P, x, which, lo, hi, seconds, log, steps=99):
             dx = -np.linalg.solve(A + lam * np.diag(np.diag(A) + 1e-3 / P.s ** 2), b)
             dx = np.clip(dx, -1.2 * P.s, 1.2 * P.s)
             y = x + dx
-            c2 = cell(y); g2 = judge.gains(c2, which); R2 = judge.residual(c2, which, g2); J2 = cost(R2, y)
+            c2 = cell(y); g2 = judge.gains(c2, which); R2 = judge.residual(c2, which, g2) + falls([y]); J2 = cost(R2, y)
             if J2 < J0:
                 gainj = (J0 - J2) / J0
                 x, c, g, R, J0 = y, c2, g2, R2, J2
@@ -384,7 +404,7 @@ def fit(pool, judge, P, x, which, lo, hi, seconds, log, steps=99):
                 break
             lam *= 4
         it += 1
-        log(f'  step {it}: {np.mean([np.sqrt(np.sum(r * r)) for r in R]):.3f} dB, cost {J0:.1f}, damping {lam:.3g}, {time.time() - t0:.0f} s')
+        log(f'  step {it}: {np.mean([np.sqrt(np.sum(r * r)) for r in R[:len(which)]]):.3f} dB, cost {J0:.1f}, damping {lam:.3g}, {time.time() - t0:.0f} s')
         if not better or gainj < .003:
             stale += 1
             if stale >= 2 or not better: break
@@ -499,6 +519,7 @@ def main():
                start_held_out=float(np.mean([s0[i] for i in OUT])), held_keys=sorted(out), gain=[g1[k] for k in g1], vel=S.vel, spec=S.json())
     log(f"  after: fitted {res['fitted']:.2f} dB, held out {res['held_out']:.2f} dB")
     log(f'  blows: {S.vel}')
+    if S.line['PLUCK'][0] < .5: log('  a soft and a middling blow fall further than they should by, dB: ' + '; '.join(f'{k}: ' + ' '.join('%.0f' % q for q in _drops((S.flat(), k))) for k in np.linspace(S.lo, S.hi, 6).round().astype(int)))
     lay = {}
     for i in OUT: lay.setdefault(rows[i]['layer'], []).append(s1[i])
     log('  held out by dynamic: ' + ', '.join(f'{k} {np.mean(v):.2f}' for k, v in sorted(lay.items())))

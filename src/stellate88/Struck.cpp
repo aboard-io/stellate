@@ -41,7 +41,7 @@ struct Voice {
     float level, relTo, quiet;
     float damp, dampGoal, dampStep;
     float freed; // a pluck let go: the knock's blow, once
-    float bent, feed, was, off0, rise, riseBy;
+    float bent, feed, was, off0, rise, riseBy, firm;
     bool plain; // struck, or heard by a pickup: no turning by the board
     kind::Rng rng;
     bool held, over;
@@ -134,6 +134,7 @@ void start(Mem m, const Ctl& c, int model) {
     const double speed = s88m::pow(lo, double(1 - touch));
     v.p = std::max(1.05f, L(FELT));
     v.mu = L(HYST);
+    v.firm = std::max(0.f, L(FIRM));
     // (past the ends of the keyboard that was measured the whole instrument is stretched, its hammer with it)
     const double past = key < s.lo ? key - s.lo : key > s.hi ? key - s.hi : 0;
     const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + 0.03 * v.rng.bi()));
@@ -251,7 +252,7 @@ void start(Mem m, const Ctl& c, int model) {
         v.touching = 0;
         v.freed = float(speed);
     }
-    v.rise = v.shape == STRING && L(RISE) > 0.02f ? 0.f : 1.f;
+    v.rise = L(RISE) > 0.02f ? 0.f : 1.f;
     v.riseBy = float(1 - s88m::exp(-1 / (std::max(0.02, double(L(RISE))) * 1e-3 * c.sr)));
     v.relTo = 0;
 }
@@ -286,7 +287,7 @@ inline void blow(Voice& v) {
         float u = 0;
         for (int i = 0; i < v.n; ++i) u += v.push[i] * v.zr[i];
         u *= v.light;
-        F = v.K * float(s88m::pow(double(d) * v.K, double(v.p)));
+        F = v.K * (v.firm * d * v.K + float(s88m::pow(double(d) * v.K, double(v.p))));
         F *= std::max(0.f, 1 + v.mu * (v.vy - u));
         v.since = 0;
     } else if (++v.since > int(0.0006 / v.dt) || v.vy < 0) v.touching = 0;
@@ -341,11 +342,9 @@ float tick(Mem m, float pm) {
         if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
         y += g * v.tr;
     }
-    if (v.shape == STRING) {
-        y += x;
-        if (v.rise < 0.9999f) { v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
-    }
+    if (v.shape == STRING) y += x;
     if (v.shape == BAR) { const float was = v.was; v.was = y; y -= was; } // (what a small thing throws into the air: nothing of the push itself, all of its edge)
+    if (v.rise < 0.9999f) { v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
     for (auto& z : v.knock) {
         z.env = z.env * z.fall + hit;
         if (z.amp > 0 && z.env > 1e-7f) {

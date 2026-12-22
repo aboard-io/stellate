@@ -47,7 +47,8 @@ constexpr int NBOARD = 20; // the board's (or the pickup chain's) response, half
     X(PLUCK)   /* 1: drawn aside and let go (TAU is then how long the edge takes to leave), 0: struck */ \
     X(EAR)     /* a pickup's place along the string, 0: a bridge and a board */ \
     X(FEED)    /* a pan's dent: how its bending, squared, drives its modes: those at the octave and the twelfth swell in */ \
-    X(RISE)    /* ms: how long a string's board takes to fill (its many modes are not heard at once) */ \
+    X(RISE)    /* ms: how long the board or the box takes to fill (its many modes are not heard at once) */ \
+    X(FIRM)    /* how firm the hammer is before it is squeezed: the share of its spring that is plain, so the softest blow is not endless */ \
     X(OFFDB)   /* the key let go: a jack falling back past its string, dB against the pluck */
 
 enum Line {

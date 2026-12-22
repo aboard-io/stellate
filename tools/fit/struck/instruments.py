@@ -3,7 +3,7 @@ physical range of a value; `over` says how it may run along the keyboard (const,
 
 MALLET = dict(
     VLO=dict(rail=(.004, .6), log=True, pull=.5), TAU=dict(rail=(.03, 9), log=True, over='curve'), FELT=dict(rail=(1.3, 9), over='slope', pull=1.5),
-    HYST=dict(rail=(0, 1.2)), LIGHT=dict(rail=(.0001, .8), log=True, over='slope'),
+    HYST=dict(rail=(0, 1.2)), FIRM=dict(rail=(.01, 1.5), log=True, over='slope', pull=.7), LIGHT=dict(rail=(.0001, .8), log=True, over='slope'),
     NDB=dict(rail=(-80, 20), over='curve', pull=12), NHZ=dict(rail=(80, 9000), log=True, over='slope'), NMS=dict(rail=(4, 160), log=True, over='slope'),
     TDB=dict(rail=(-80, 20), over='curve', pull=12), THZ=dict(rail=(50, 1200), log=True, over='slope', pull=.4), TMS=dict(rail=(20, 700), log=True, over='slope'),
 )
@@ -13,7 +13,7 @@ LOOSE = ('NDB', 'NHZ', 'NMS', 'TDB', 'THZ', 'TMS')
 
 
 def bar(rec, **k):
-    d = dict(shape='BAR', recordings=[rec], search=dict(MALLET), begin=dict(VLO=.06, TAU=[2.5, .5], LIGHT=.02, NDB=-22, NHZ=[400, 1500], NMS=30, TDB=-25, THZ=180, TMS=200), levels='played', modes=14, expect=[1.0], freet60=24, blows=['pp', 'mf'],
+    d = dict(shape='BAR', recordings=[rec], search=dict(MALLET), begin=dict(FIRM=.12, VLO=.06, TAU=[2.5, .5], LIGHT=.02, NDB=-22, NHZ=[400, 1500], NMS=30, TDB=-25, THZ=180, TMS=200), levels='played', modes=14, expect=[1.0], freet60=24, blows=['pp', 'mf'],
              starts=[dict(FELT=4.5, TAU=[1.6, .35], LIGHT=.08)])
     d.update(k)
     return d
@@ -28,15 +28,16 @@ def tube(d):
 
 
 PICKUP = dict(OFFSET=dict(rail=(-1.6, 1.6), over='curve', pull=.5), REACH=dict(rail=(.02, 12), log=True, over='curve'), COIL=dict(rail=(900, 16000), log=True, over='slope'), COILQ=dict(rail=(.4, 4), over='slope'),
-              LOUD=dict(rail=(-20, 20), over='curve', pull=4))
+              LOUD=dict(rail=(-45, 25), over='curve', pull=8))
 
 
 def reeded(shape, rec, **k):
     """A tine or a reed over a pickup: few modes, and the pickup makes the rest."""
-    d = bar(rec, shape=shape, begin=dict(VLO=.06, TAU=[4, 1], FELT=2.5, LIGHT=.05, NDB=-30, NHZ=[600, 2500], NMS=30, TDB=-40, THZ=180, TMS=120, OFFSET=.35, REACH=[1.2, .5], COIL=6000, COILQ=.8),
+    d = bar(rec, shape=shape, begin=dict(FIRM=.12, VLO=.06, TAU=[4, 1], FELT=2.5, LIGHT=.05, NDB=-30, NHZ=[600, 2500], NMS=30, TDB=-40, THZ=180, TMS=120, OFFSET=.35, REACH=[1.2, .5], COIL=6000, COILQ=.8),
             modes=8, blows=[], gainpull=10,
-            starts=[dict(OFFSET=.8, REACH=[2, .8]), dict(OFFSET=.15, REACH=[.8, .3], FELT=3.5), dict(OFFSET=.6, REACH=[4, 1.5], VLO=.03)])
+            starts=[dict(OFFSET=.8, REACH=[2, .8]), dict(OFFSET=.15, REACH=[.8, .3], FELT=3.5), dict(OFFSET=.6, REACH=[4, 1.5], VLO=.03), dict(OFFSET=.5, REACH=[.5, 2.], VLO=[.04, .3], TAU=[3, .5], FELT=[2.5, 3.5], LIGHT=[.5, .05])])
     d['search'].update(PICKUP)
+    d['search']['VLO'] = dict(rail=(.004, .7), log=True, over='slope', pull=.5)  # (how much a soft key is a soft blow: less, up the keyboard)
     d.update(k)
     return d
 
@@ -68,12 +69,12 @@ def string(rec, struck, **k):
     """A stiff string, struck or plucked, over a board (or into a pickup)."""
     s = {n: MALLET[n] for n in (MALLET if struck else LOOSE + ('TAU',))}
     s.update(STRINGS)
-    if struck: s['VLO'] = dict(rail=(.004, .7), log=True, over='slope', pull=.5); s['LIGHT'] = dict(rail=(.0001, 6), log=True, over='slope')  # (a treble hammer outweighs its strings)
+    if struck: s['VLO'] = dict(rail=(.004, .7), log=True, over='curve', pull=.5); s['LIGHT'] = dict(rail=(.0001, 6), log=True, over='slope')  # (a treble hammer outweighs its strings)
     d = dict(shape='STRING', recordings=rec if isinstance(rec, list) else [rec], search=s, board=True, levels='played', blows=[],
-             begin=dict(VLO=.06, TAU=[3.5, .8] if struck else .12, FELT=2.8, LIGHT=[.02, .15], NDB=-30, NHZ=[600, 2500], NMS=30, TDB=-30, THZ=160, TMS=150, PLUCK=0 if struck else 1,
+             begin=dict(FIRM=.12, VLO=.06, TAU=[3.5, .8] if struck else .12, FELT=2.8, LIGHT=[.02, .15], NDB=-30, NHZ=[600, 2500], NMS=30, TDB=-30, THZ=160, TMS=150, PLUCK=0 if struck else 1,
                         PLACE=.12 if struck else [.12, .3], WIDTH=[.004, .02], TWOG=.15, TWOR=.3, TWOC=.3, RISE=2.))
     d['begin'].update(k.pop('begin', {}))
-    if struck: d['starts'] = [dict(FELT=[2.2, 6], TAU=[3.5, .6], LIGHT=[.1, .7], VLO=.03), dict(FELT=[3.5, 8], TAU=[2.2, .8], LIGHT=[.3, .8], VLO=.1, HYST=.2), dict(FELT=[8, 2.5], TAU=[1.6, .5], LIGHT=[.6, 1.2], VLO=[.08, .2], HYST=.2)]
+    if struck: d['starts'] = [dict(FELT=[2.2, 6], TAU=[3.5, .6], LIGHT=[.1, .7], VLO=.03), dict(FELT=[3.5, 8], TAU=[2.2, .8], LIGHT=[.3, .8], VLO=.1, HYST=.2, FIRM=.05), dict(FELT=[8, 2.5], TAU=[1.6, .5], LIGHT=[.6, 1.2], VLO=[.08, .2], HYST=.2)]
     d.update(k)
     if 'EAR' in d['begin']: s['EAR'] = dict(rail=(.04, .5), over='slope', pull=.05)
     return d
