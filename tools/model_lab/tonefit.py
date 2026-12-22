@@ -20,7 +20,7 @@ PATCHES = w.WORK / 'patches0.json'
 DYNS = ('pp', 'mf', 'ff')
 
 SAX = dict(table='WIND', rad='REED_RAD', params={ # name: (low, high, a line over the keys?)
-    'gams': (.6, 1.5, 0), 'gamv': (0, 3, 0), 'dynv': (.6, 2.2, 0), 'zdyn': (.5, 2.5, 0), 'zeta': (.5, 1.8, 1), 'damp': (.4, 3, 0),
+    'apex': (.35, 1.8, 1), 'gams': (.6, 1.5, 1), 'gamv': (0, 3, 0), 'dynv': (.6, 2.2, 0), 'zdyn': (.5, 2.5, 0), 'zeta': (.5, 1.8, 1), 'damp': (.4, 3, 0),
     'fc': (.5, 1.6, 1), 'hiref': (.1, .85, 0), 'reedf': (.5, 1.5, 0), 'noise': (0, 1.5, 0), 'leak': (0, 1.5, 0)})
 BRS = dict(table='BRASS', rad='BRASS_RAD', params={
     'pm': (.5, 1.8, 1), 'pmv': (0, 5, 0), 'lvlv': (0, 1, 0), 'steep': (.2, 3.5, 1), 'lipq': (.5, 3, 0), 'width': (.5, 2.5, 1), 'areap': (.7, 1.8, 0),
@@ -37,7 +37,7 @@ FRE = dict(table='FREE', rad='FREE_RAD', params={
     'uv': (0, 2, 0), 'lvlv': (0, 1.5, 0), 'rest': (-1.2, 1.2, 1), 'thick': (0, 1.5, 0), 'leakw': (0, .2, 0), 'size': (.4, 2.5, 1), 'grow': (.04, .5, 0), 'mass': (1, 60, 1), 'cut': (.5, 12, 0), 'hiss': (0, 1, 1)})
 INST |= {
     'accordion': dict(FRE, row=0, low=28, hi=108), 'harmonica': dict(FRE, row=1, low=48, hi=101), 'harmonium': dict(FRE, row=2, low=36, hi=88), 'melodica': dict(FRE, row=3, low=53, hi=89),
-    'clarinet': dict(SAX, row=8, low=50, hi=94), 'bassclarinet': dict(SAX, row=9, low=34, hi=78),
+    'clarinet': dict(SAX, row=8, low=50, hi=94, params={k: v for k, v in SAX['params'].items() if k != 'apex'}), 'bassclarinet': dict(SAX, row=9, low=34, hi=78, params={k: v for k, v in SAX['params'].items() if k != 'apex'}),
     'flute': dict(FLU, row=0, low=59, hi=98), 'piccolo': dict(FLU, row=1, low=74, hi=110), 'recorder': dict(FLU, row=2, low=53, hi=98), 'panpipes': dict(FLU, row=3, low=55, hi=91),
     'shakuhachi': dict(FLU, row=4, low=62, hi=89), 'ocarina': dict(FLU, row=5, low=72, hi=98),
 }
@@ -85,7 +85,7 @@ class Fit:
         s.patch = json.load(open(PATCHES))[ws.PRESETS[inst]]
         s.refs = [r for r in ws.notes_of(inst, w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
         keys = sorted({r['key'] for r in s.refs})
-        s.train_keys = set(keys[1::3])
+        s.train_keys = set(keys[1::3]) | {keys[0], keys[-1], keys[-2]}  # (and the ends, where a note first fails to speak)
         s.train = [r for r in s.refs if r['key'] in s.train_keys]
         s.held = [r for r in s.refs if r['key'] not in s.train_keys]
         s.names = []

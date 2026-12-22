@@ -643,6 +643,51 @@
      1.5
     ]
    ]
+  },
+  "APEX": {
+   "doc": "the missing cone's length at the mouthpiece, against the built one",
+   "rows": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     1
+    ]
+   ]
   }
  },
  "keys": {

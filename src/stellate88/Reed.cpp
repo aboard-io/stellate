@@ -208,7 +208,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // suddenly blown note jump the octave (the cone's first resonance is weaker than its second), and the size's own
     // by the top of the second register, where a long one would set its half-wave notch on the note
     const double xk = d <= 6 ? 0 : d >= 24 ? 1 : (d - 6) / 18;
-    const double x0 = x00 * (2.6 - 1.6 * xk);
+    const double x0 = x00 * (2.6 - 1.6 * xk) * FITP("apex", fit(fitted::WIND_APEX)); // (APEX: the half-wave notch it sets, moved)
     // the bell notes (the lowest four, every hole shut): the bell's cutoff, not the lattice's, and they radiate from the bell alone
     const double wb = dFing >= 4 ? 0 : dFing <= 0 ? 1 : (4 - dFing) / 4;
     double fc = fc0 * s88m::pow(fbell / fc0, wb);

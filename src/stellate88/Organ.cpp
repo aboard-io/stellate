@@ -29,8 +29,8 @@ const RankDef RANK[RANKS] = {
 const float DRAWN[5][RANKS] = { { 0, 0, 1, 0, 0, 0 }, { .5f, .35f, .8f, .25f, 0, 0 }, { .4f, .9f, .4f, .7f, .2f, 0 }, { .5f, .9f, .4f, .8f, .6f, .35f }, { .9f, 1, .6f, .95f, .8f, .6f } };
 
 struct Pipes {
-    struct Rank { AirJet a; Biquad eddy; float vol, g, gT, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];
-    float wind, windT, trem, tremD, tremK, out, dcX, dcY, dcR, o0, o1, kOff, hpK, rel, sag, kSag, load;
+    struct Rank { AirJet a; Biquad eddy, eddy2; float vol, g, gT, foot, env, grow, chiff, chiffK, off, nj, nd, mixE, hp, lean; double jd; bool on; } r[RANKS];
+    float wind, windT, trem, tremD, tremK, out, dcX, dcY, dcR, o0, o1, kOff, kMouth, hpK, rel, sag, kSag, load;
     int w, K, sub, first;
     bool held;
     double sr;
@@ -85,13 +85,14 @@ void control(Mem m, const Ctl& c, bool first) {
         R.nj = float(FITP(row ? "nj1" : "nj0", fit(fitted::ORGAN_NJ, row, key))) * air; R.nd = .3f * R.nj;
         R.mixE = float(FITP(row ? "mixe1" : "mixe0", fit(fitted::ORGAN_MIXE, row, key)));
         R.eddy.bandpass(std::min(2.5 * hz, 7000.), .5, 1, sr);
+        R.eddy2.lowpass(std::min(4 * hz, 8000.), .6, sr);
         if (first) {
             R.grow = rate(std::min(.09, 5 / hz)); // (the pallet opens at once, the foot of a long pipe fills slowly)
             R.chiff = chip * float(FITP(row ? "chiff1" : "chiff0", fit(fitted::ORGAN_CHIFF, row, key)));
             R.chiffK = float(s88m::exp(-1 / (std::min(.05, 9 / hz) * sr)));
         }
     }
-    S.kOff = rate(.014); S.kSag = rate(.05); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
+    S.kOff = rate(.012); S.kMouth = rate(.004); S.kSag = rate(.05); S.hpK = float(1 - s88m::exp(-2 * PI * 3000 / sr));
     S.dcR = float(s88m::exp(-2 * PI * 10 / sr));
     S.out = 1.5f;
     if (first) { S.radi.set(radiation::ORGAN_RAD[0], sr); S.wind = S.windT; S.trem = S.rng.uni(); }
@@ -111,10 +112,11 @@ float core(Pipes& S, float* b) {
         auto& R = S.r[i];
         if (!R.on) continue;
         R.g += (R.gT - R.g) * .001f;
-        R.env += ((S.held ? 1.f : 0.f) - R.env) * (S.held ? R.grow : S.kOff);
+        R.foot += ((S.held ? 1.f : 0.f) - R.foot) * (S.held ? R.grow : S.kOff); // (the wind in the foot, then at the mouth)
+        R.env += (R.foot - R.env) * (S.held ? S.kMouth : S.kMouth * .6f);
         S.load += R.g * (1 - R.env);
         const float u = R.env * wind;
-        const float eddy = R.eddy.run(n), burst = R.chiff * R.env;
+        const float eddy = R.eddy2.run(R.eddy.run(n)), burst = R.chiff * R.env;
         R.chiff *= R.chiffK;
         const float dp = R.a.push(b, S.w, u, R.jd, R.off + (R.nj + .5f * burst) * eddy);
         float tx;
