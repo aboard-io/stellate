@@ -1,32 +1,39 @@
-# SYNTHWAVE · 100 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js synthwave
-use "genres"
-use "grooves"
-
-genre("SYNTHWAVE", "")
-tradition("SYNTHWAVE")
-tempo(100, 0)
-meter("4/4")
-key("E", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("SYNTH"))
-chorus(cycle("RELMIN"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....X.......X...", H: eighths()})
-themes(["1.1.1.1.6.6.4.4.", "3-------4-------", "5---6-5-3---2---"])
-
-drummer("DRUM:DRUM KIT", "80", -1, 0)
-bass("ANALOG:LADDER BASS", "BASS", 0, 2, 0)
-chair3("ANALOG:POLY SYNTH", "POLY", "SYNTH", "STAB", -16, 0)
-lead("ANALOG:SAW LEAD", "SYNTH", "SYNTH", "LONG", "NONE", -6, 0)
-colour(0, "SOFT", 35, 60, 0, 20, 45, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 40, 30, 55, "NONE", 0, "FREE", -12)
-colour(3, "CHOR", 40, 60, 0, 45, 50, "VIB", 1, "FREE", 12)
-motion_insert(3, "BBD", 8, 19)
-rules(1, 0, 4, ["LOCK"])
-
-began(2010, "Paris", "stellate")
-placed(0.6549, 0.8838, "map", ["SYNTHPOP", "NEW WAVE", "CITY POP", "VAPORWAVE", "RETRO HORROR", "HORROR SYNTH"])
+# SYNTHWAVE
+let genre = {
+  name: "SYNTHWAVE", from: "OUTRUN", year: 2010, place: "Paris", tempo: [84, 112],
+  feel: {loose: false},
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 6, 3, 7], [1, 7, 6, 7]],
+    chorus: [[6, 7, 1, 1], [6, 4, 1, 5]], held: true, lean: false, split: false,
+  },
+  form: {plan: "song"},
+  dials: {
+    octaves: 40, broken: 30, claps: none, space: 65, echo: 20, wear: 15, bright: none,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [{at: 13, chance: 15}, {at: 14, chance: 20}, {at: 15, chance: 20}],
+    then: [{snare: [{at: 4, hard: true}, {at: 12, hard: true}, 15]}],
+    with_bass: true, level: -1, echo: 20, reverb: 45,
+    effect: {type: "warm", amount: 35, mix: 60},
+  },
+  bass: {
+    player: "BASS",
+    line: [[[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 8, 1], [30, 5, 1]], [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]], [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]]],
+    level: 2,
+  },
+  chords: {
+    sound: {"Poly synth": 3, "Chorus pad": 2, "String machine": 2}, player: "POLY",
+    line: [[0, 3, 8], [8, 4, 8]],
+    level: -16, chorus: 40, echo: 30, reverb: 55, moves: none,
+  },
+  lead: {
+    sound: {"Saw lead": 4, "Square lead": 1, "Poly brass": 1},
+    line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 2, 4]],
+    phrases: "long", level: -6, dark: 0, pan: 12, chorus: 0, echo: 45, reverb: 50,
+    effect: {type: "chorus", amount: 40, mix: 60}, grows: {type: "BBD", low: 8, high: 19},
+  },
+}

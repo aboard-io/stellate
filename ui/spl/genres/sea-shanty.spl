@@ -1,33 +1,34 @@
-# SEA SHANTY, FOLK · 88 BPM, straight, 4/4, in D# DOR.
-# Run from an empty machine: node tools/genres.js sea-shanty
-use "genres"
-use "grooves"
-
-genre("SEA SHANTY", "BALLAD")
-tradition("FOLK")
-tempo(88, 0)
-meter("4/4")
-practice("RESPONSE")
-motion_insert(3, "TAPE", 4, 12)
-key("D#", "DOR", "DOR")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("DORIAN"))
-bridge(cycle("RETURN"))
-
-drums({})
-themes(["11...5---....45.", "......4...1.....", "3511.515-52..223"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, 19, 0)
-chair3("PATCH:Soprano quartet, sung", "CHOIR 4", "KEYS", "LINE", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -22, 1)
-colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 26, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 20, 20, 32, "VIB", 1, "FREE", 6)
-rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1961, "London", "stellate")
-placed(0.4109, 0.5907, "near BALLAD", ["BALLAD", "APPALACHIAN", "BULGARIAN", "NORDIC FOLK", "NURSERY"])
+# SEA SHANTY
+let genre = {
+  name: "SEA SHANTY", from: "BALLAD", group: "FOLK", year: 1961, tempo: 88,
+  feel: {swing: 56},
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 5, 1], [1, 4, 1, 5]], chorus: [[4, 1, 5, 1], [1, 4, 5, 1]],
+    bridge: [6, 4, 1, 7],
+  },
+  practice: "response",
+  dials: {
+    graces: none, melisma: none, varies: none, answers: 0, unison: 0, drone: none, stomp: 0,
+    rubato: none, hurries: 5, slows: none, accents: 25,
+  },
+  drums: {
+    kick: [],
+    rim: [],
+    reverb: 14,
+  },
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [[0, 1, 1], [1, 1, 1], [5, 5, 4], [13, 4, 1], [14, 5, 1]],
+    level: 19,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR 4",
+    line: [[6, 4, 1], [10, 1, 1]],
+    level: -10, pan: -4, reverb: 20,
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 5, 1], [2, 1, 1], [3, 1, 1], [5, 5, 1], [6, 1, 1], [7, 5, 2], [9, 5, 1], [10, 2, 1], [13, 2, 1], [14, 2, 1], [15, 3, 1]],
+    sings: "SHANTY", level: -22, pan: 5, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
+  },
+}

@@ -1,32 +1,35 @@
-# NASHVILLE, COUNTRY · 89 BPM, swung 82, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js nashville
-use "genres"
-use "grooves"
-
-genre("NASHVILLE", "COUNTRY")
-tradition("COUNTRY")
-tempo(89, 82)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV I II V I IV V")
-chorus("I IV I II V I IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x..x....x..x....", S: backbeat(), H: eighths()})
-themes(["...3........64.3", "..3...5...4...5.", ".1...1.2-....1.."])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -14, 1)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -21, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1957, "Nashville", "stellate")
-placed(0.4727, 0.6217, "parents", ["COUNTRY", "SOFT FOLK", "WORLD FOLK", "FOLKDUO", "INDIE FOLK", "LUK THUNG"])
+# NASHVILLE
+let genre = {
+  name: "NASHVILLE", from: "COUNTRY", year: 1957, tempo: 89,
+  feel: {swing: 71},
+  harmony: {
+    verse: [[1, 4, 1, 2, 5, 1, 4, 5], [1, 1, 4, 4, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    chorus: [[1, 4, 1, 2, 5, 1, 4, 5], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+  },
+  dials: {
+    graces: none, slides: 15, walking: none, broken: 20, strum: none, slows: 15, swells: 25,
+    space: 60,
+  },
+  drums: {
+    kick: [0, 3, 8, 11],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    then: none,
+    level: -2, reverb: 18,
+  },
+  bass: {
+    sound: "Upright bass, sampled",
+    line: [[0, 1, 3], [8, 5, 3], [16, 1, 3], [21, 5, 1], [24, 3, 3], [28, 2, 1]],
+    level: 12, reverb: 3,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[2, 3, 1], [6, 5, 1], [10, 4, 1], [14, 5, 1]],
+    level: -14, pan: -12, reverb: 9,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[1, 1, 1], [5, 1, 1], [7, 2, 2], [13, 1, 1]],
+    level: -21, reverb: 30,
+  },
+  voice: {sound: none, line: none},
+}

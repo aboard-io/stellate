@@ -1,32 +1,30 @@
-# MANDOPOP, EAST ASIAN POP · 88 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js mandopop
-use "genres"
-use "grooves"
-
-genre("MANDOPOP", "CITY POP")
-tradition("EAST ASIAN POP")
-tempo(88, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "AEO", "PENT")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x...x.....", S: "....x.......x...", H: "x.xxx.xxx.x.x.xx", R: "...x............"})
-themes(["..656..83.84644.", "..3...5...5...1.", "3..66..52.6-...2"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(2003, "Taipei", "stellate")
-placed(0.4756, 0.5612, "parents", ["CITY POP", "GOTHSYNTH", "OUTRUN", "J-POP", "PSYCH POP", "TECHNO-POP"])
+# MANDOPOP
+let genre = {
+  name: "MANDOPOP", from: "CANTOPOP", year: 2003, place: "Taipei", tempo: 88, scale: "minor",
+  tune_scale: "penta minor",
+  harmony: {
+    verse: [[1, 6, 4, 5], [1, 4, 7, 5]], chorus: [[1, 6, 4, 5], [6, 7, 3, 5]],
+  },
+  form: {key_change: 0},
+  dials: {melisma: none, room: 5, broken: 35, rich: 20},
+  drums: {
+    kick: [0, 6, 10],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15],
+    open_hat: [],
+    rim: [3],
+    kit: "Standard kit, sampled", reverb: 11,
+  },
+  bass: {
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
+    reverb: 1,
+  },
+  chords: {
+    sound: "Tine piano, FM", player: "TINES",
+    line: [[2, 3, 1], [6, 5, 1], [10, 5, 1], [14, 1, 1]],
+    pan: -19, reverb: 33,
+  },
+  lead: {
+    line: [[0, 3, 1], [3, 6, 1], [4, 6, 1], [7, 5, 1], [8, 2, 1], [10, 6, 2], [15, 2, 1]],
+    level: -16, pan: 11, reverb: 35,
+  },
+}

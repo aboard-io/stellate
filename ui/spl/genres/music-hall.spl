@@ -1,32 +1,30 @@
-# MUSIC HALL, POPULAR SONG · 112 BPM, swung 30, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js music-hall
-use "genres"
-use "grooves"
-
-genre("MUSIC HALL", "RAGTIME")
-tradition("POPULAR SONG")
-tempo(112, 30)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse("I I V V I IV V I")
-chorus("I I V V I IV V I")
-bridge(cycle("UP45"))
-
-drums({})
-themes([".....3......46..", "..3...5...7...2.", "...61.3-.6......"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("PATCH:Upright piano, sampled", "UPRIGHT PIANO", "KEYS", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -15, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1892, "London", "stellate")
-placed(0.4459, 0.6011, "parents", ["RAGTIME", "URLYRE", "MARABI", "BERLINSCHOOL", "TRAD JAZZ", "NEWORLEANS"])
+# MUSIC HALL
+let genre = {
+  name: "MUSIC HALL", group: "POPULAR SONG", year: 1892, place: "London", tempo: 112,
+  feel: {swing: 58},
+  harmony: {
+    voicing: "ninths",
+    verse: [[1, 1, 5, 5, 1, 4, 5, 1], [1, 1, 5, 5, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+    chorus: [[1, 1, 5, 5, 1, 4, 5, 1], [1, {chord: 3, as: "7"}, 6, {chord: 1, as: "7"}, 4, 1, {chord: 2, as: "7", then: 5}, 1]],
+    bridge: [4, 4, 5, 5], lean: true,
+  },
+  form: {even: true},
+  dials: {answers: 25, claps: 0, pauses: 15, hurries: 10, slows: 20, accents: 20},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 13},
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[5, 3, 1], [12, 4, 1], [13, 6, 1]],
+    level: 16, reverb: 13,
+  },
+  chords: {
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
+    line: [[2, 3, 1], [6, 5, 1], [10, 7, 1], [14, 2, 1]],
+    level: -4, pan: -8, reverb: 21, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[3, 6, 1], [4, 1, 1], [6, 3, 2], [9, 6, 1]],
+    phrases: "pairs", sings: "BELT", level: -15, pan: 17, reverb: 26,
+  },
+  style: {sound: "vintage", mix: "SHOW TUNE", glue: 2},
+}

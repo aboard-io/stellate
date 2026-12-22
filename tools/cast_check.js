@@ -105,13 +105,6 @@ function score(name, f) {
     if (K.folkVoice(name) && !(vib <= 20 && br >= 25)) add(1, 'a folk singer not plain and breathy (vib ' + vib + ', breath ' + br + ')');
     if (K.rap(name) && (vib > 10 || (med != null && med > 64))) add(1, 'a rapper singing (vib ' + vib + ', median ' + med + ')');
   }
-  // Stellate's own choice wins (section 27.7): a chair recast away from the composer's own (B.ownSound, B.ownKit: no
-  // overlay) only by a cast.json entry that names the genre by its whole name; the style tag recasts nothing
-  if (band.ownSound && band.cast()) {
-    const C = band.cast(), g = band.genre(name), named = re => re.replace(/[\^$()]/g, '').split('|').includes(name);
-    if (band.kitFor(g) !== band.ownKit(g) && !C.kits.some(([re]) => new RegExp(re).test(name) && named(re))) add(3, "Stellate's kit " + band.ownKit(g) + ' recast by no entry naming it');
-    for (let m = 1; m < 4; ++m) if (band.soundFor(g, m) !== band.ownSound(g, m)) { const r = band.castSoundRule(g, m); if (!r || !named(r[0])) add(3, "Stellate's " + band.ownSound(g, m) + ' recast by no entry naming it'); }
-  }
   return { name, score: bad.reduce((a, x) => a + x[0], 0), bad };
 }
 const rows = [];

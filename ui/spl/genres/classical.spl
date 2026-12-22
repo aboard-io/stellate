@@ -1,32 +1,32 @@
-# CLASSICAL · 120 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js classical
-use "genres"
-use "grooves"
-
-genre("CLASSICAL", "FADO")
-tradition("CLASSICAL")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I I VI II V")
-chorus("I IV V I I VI II V")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["15......4.....4-", "....1...........", "5.1.......21..54"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 13, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", 5, 0)
-lead("PATCH:Layered grand, sampled", "CONCERT GRAND", "KEYS", "LONG", "NONE", -10, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1785, "Vienna", "stellate")
-placed(0.1788, 0.9562, "parents", ["FADO", "BARCAROLLE", "BEL CANTO", "CHANSON", "OPERETTA", "SCOTSFIDDLE"])
+# CLASSICAL: a phrase and its answer, four bars each, over a broken chord, with everything resting on the fifth
+# halfway.
+let genre = {
+  name: "CLASSICAL", group: "CLASSICAL", year: 1785, place: "Vienna",
+  feel: {loose: true},
+  key: "E",
+  harmony: {
+    verse: [[1, 1, 5, 5, 5, 5, 1, 1], [1, 4, 1, 5, 1, 4, 5, 1]],
+    chorus: [1, 4, 5, 1, 1, 6, 2, 5], bridge: [1, 5, 5, 1], settle: true, lean: true,
+  },
+  dials: {
+    trills: 20, turns: 25, hands: 10, broken: 40, slows: 15, echoes: 25, contrast: 20,
+    touch: 42,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
+  bass: {
+    sound: "Low cello, sampled",
+    line: [[0, 1, 4], [8, 1, 4]],
+    level: 13, reverb: 25,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[[0, 1, 1], [2, 5, 1], [4, 3, 1], [6, 5, 1], [8, 1, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1]], [[0, 3, 2], [4, 5, 2], [8, 3, 2], [12, 5, 2]]],
+    plays: "line", level: 5, pan: -3, reverb: 30, grows: {type: "HALL 16", low: 6, high: 18},
+  },
+  lead: {
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
+    line: [[[0, 1, 4], [4, 3, 2], [6, 5, 2], [8, -1, 3], [11, 1, 1], [12, 2, 1], [13, 1, 3]], [[0, 5, 2], [2, 3, 2], [4, 5, 2], [6, 3, 2], [8, 1, 2], [10, 3, 2], [12, 5, 4]]],
+    phrases: "pairs", sings: "ART SONG", level: -10, pan: -2, reverb: 37,
+  },
+  style: {sound: "classical", mix: "CLASSICAL", glue: 3},
+}

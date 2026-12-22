@@ -1,0 +1,38 @@
+# SPY THEME: the title tune: a crawling guitar figure under a trumpet.
+let genre = {
+  name: "SPY THEME", from: "SPY SCORE", dated: "common", tempo: 132,
+  feel: {swing: 64},
+  scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    follow: "degree", verse: [[1, 1, 6, 5], [1, 6, 4, 1]], chorus: [[1, 1, 6, 5], [4, 1, 6, 5]],
+    bridge: [4, 4, 5, 5], lean: false, split: false,
+  },
+  form: {plan: "song"},
+  dials: {
+    trills: 15, bends: 10, tremolo: none, stops: 25, walking: 10, chugs: none, clusters: none,
+    swells: 25, accents: 30,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: -7, reverb: 25, effect: none,
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 2, 1], [8, 1, 1], [10, 2, 1], [12, 3, 1], [14, 2, 1]],
+    walks: false, level: 19, reverb: 0, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "Crunch guitar, sampled",
+    line: [[0, 1, 3], [4, 1, 3], [8, 1, 2], [11, 1, 2], [14, 1, 1]],
+    amp: "crunch", level: 12, dark: 0, pan: -14, chorus: 0, echo: 30, reverb: 35, effect: none,
+    moves: {shape: "tremolo", depth: 25, every: "1/8"},
+  },
+  lead: {
+    sound: "Trumpet, sampled", player: "TRUMPET",
+    line: [[0, 5, 2], [3, 4, 2], [6, 3, 4], [10, 1, 6]],
+    level: 4, dark: 0, pan: 12, chorus: 0, echo: 25, reverb: 40,
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {glue: 3},
+}

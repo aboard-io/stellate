@@ -1,32 +1,39 @@
-# MIAMI BASS, ELECTRO · 126 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js miami-bass
-use "genres"
-use "grooves"
-
-genre("MIAMI BASS", "BIG BEAT")
-tradition("ELECTRO")
-tempo(126, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("E", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("DARK"))
-
-drums({K: "x..x..x..x..x...", S: backbeat(), C: backbeat(), H: sixteenths()})
-themes(["1165.111........", "...6..6.........", "...365.....68..."])
-
-drummer("DRUM:TIGHT KIT", "80", 5, 1)
-bass("PATCH:Sub bass", "SUB BASS", 0, 6, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -7, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 50, 80, 0, 0, 20, "NONE", 0, "FREE", -12)
-colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
-rules(1, 0, 6, ["LOCK", "ACID"])
-
-began(1986, "Miami", "stellate")
-placed(0.8374, 0.6937, "map", ["BIG BEAT", "ELECTRO", "FUNK CARIOCA", "BLEEP TECHNO", "FOOTWORK", "AMENBREAK"])
+# MIAMI BASS: a long low kick that is the bass, sixteenth hats, a clap and a chant.
+let genre = {
+  name: "MIAMI BASS", from: "ELECTRO", year: 1986, place: "Miami", tempo: [124, 136],
+  tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 7, 1]], chorus: [[1, 1, 1, 1], [1, 7, 1, 6]],
+    bridge: [6, 4, 3, 7],
+  },
+  dials: {
+    slides: 15, answers: 20, layers: none, hat_rolls: 15, claps: 25, kicks: 20, touch: none,
+    echo: none, dirt: none,
+  },
+  drums: {
+    kick: [0, {at: 3, chance: 40}, 6, 10],
+    snare: [],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [],
+    rim: [],
+    bell: [{at: 2, chance: 40}, {at: 10, chance: 40}],
+    then: [{kick: [0, 3, 10, 11, 14]}],
+    level: 5, dark: 1, reverb: 13,
+  },
+  bass: {
+    sound: "Sub bass", player: "SUB BASS",
+    line: [[[0, 1, 3], [6, 1, 2], [10, 1, 4], [16, 1, 3], [22, 1, 2], [26, 5, 2], [28, 7, 2]], [[0, 1, 6], [8, 3, 2], [10, 4, 4]]],
+    level: 6, reverb: 1,
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[3, 6, 1], [6, 6, 1]],
+    level: -11, pan: -2, reverb: 22,
+  },
+  lead: {
+    player: "SINGER",
+    line: [[3, 3, 1], [4, 6, 1], [5, 5, 1], [11, 6, 1], [12, 8, 1]],
+    level: -7, pan: 26, reverb: 28,
+  },
+  style: {mix: "HIP HOP"},
+}

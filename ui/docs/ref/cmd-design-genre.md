@@ -28,11 +28,13 @@ Table: Commands on this page
 | [`design.genre.drum`](#design-genre-drum) | Changes one step of the drums in turn: a rest becomes a hit, a hit an accent, and an accent a rest. |
 | [`design.genre.drums`](#design-genre-drums) | Sets the whole bar of drums as text. |
 | [`design.genre.each`](#design-genre-each) | Sets how often the band makes a new choice between a theme and its variations. |
+| [`design.genre.feel`](#design-genre-feel) | Sets the swing that the whole band plays. |
 | [`design.genre.flag`](#design-genre-flag) | Switches a habit of the band on or off. |
 | [`design.genre.fromSong`](#design-genre-fromsong) | Makes a genre from the open song: its tempo, its sections, its chords, its melodies and its beats. |
 | [`design.genre.hear`](#design-genre-hear) | Composes a song from the genre and plays it, or plays one section over and over. |
 | [`design.genre.hearStop`](#design-genre-hearstop) | Stops the playing from `design.genre.hear` and brings the open song back as it was. |
 | [`design.genre.hit`](#design-genre-hit) | Sets one step of the drums or of one of their variations. |
+| [`design.genre.idiom`](#design-genre-idiom) | Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE. |
 | [`design.genre.kin`](#design-genre-kin) | Names the genres that are closest to this one. |
 | [`design.genre.lane`](#design-genre-lane) | Sets the bar of one drum as text and leaves the other drums alone. |
 | [`design.genre.length`](#design-genre-length) | Changes a theme from one bar to two, or back to one. |
@@ -557,6 +559,30 @@ The song does not change.
 
 See also: [`design.genre.vary`](cmd-design-genre.md#design-genre-vary), [`design.genre.var.w`](cmd-design-genre.md#design-genre-var-w).
 
+## design.genre.feel
+
+```text
+design.genre.feel swing=WHOLE on=WHOLE
+```
+
+Sets the swing that the whole band plays.
+
+Table: Arguments of design.genre.feel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `swing` | whole number | Yes |  |  | The swing in percent. 50 is even, and 66 is close to a triplet. |
+| `on` | whole number | Yes |  |  | The notes that swing: 8 for eighth notes, or 16 for sixteenth notes. |
+
+```spl alone
+design.genre.blank
+design.genre.feel swing=62 on=16
+```
+
+The song does not change.
+
+See also: [`design.genre.num`](cmd-design-genre.md#design-genre-num).
+
 ## design.genre.flag
 
 ```text
@@ -688,6 +714,29 @@ design.genre.hit v=0 lane="K" step=14 value="x"
 The song does not change.
 
 See also: [`design.genre.drum`](cmd-design-genre.md#design-genre-drum), [`design.genre.cell`](cmd-design-genre.md#design-genre-cell), [`design.genre.beat.hit`](cmd-design-genre.md#design-genre-beat-hit).
+
+## design.genre.idiom
+
+```text
+design.genre.idiom value=TEXT
+```
+
+Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE.
+
+Table: Arguments of design.genre.idiom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The name of the genre, such as "HOUSE". |
+
+```spl alone
+design.genre.blank
+design.genre.idiom value="HOUSE"
+```
+
+The song does not change.
+
+See also: [`design.genre.open`](cmd-design-genre.md#design-genre-open).
 
 ## design.genre.kin
 

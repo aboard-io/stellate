@@ -873,6 +873,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a function](../spl-functions.md#making-a-function), Functions
 - [Making a genre from another](page-genre.md#making-a-genre-from-another), The GENRE DESIGN page
 - [Making a genre from the open song](page-genre.md#making-a-genre-from-the-open-song), The GENRE DESIGN page
+- [Making a genre of your own](../genres.md#making-a-genre-of-your-own), Genres and the composer
 - [Making a gradient in the palette](page-paint.md#making-a-gradient-in-the-palette), The Paint a picture that plays page
 - [Making a layer follow a track](page-vid.md#making-a-layer-follow-a-track), The VID page
 - [Making a sample hold](page-sample.md#making-a-sample-hold), The SAMPLE page
@@ -1585,6 +1586,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The front panel](page-machine.md#the-front-panel), The machine
 - [The genre](page-band.md#the-genre), The COMPOSE page
 - [The GENRE DESIGN page](page-genre.md)
+- [The genre page](../genres.md#the-genre-page), Genres and the composer
 - [The genre qualities](ref-controls.md#the-genre-qualities), Controls of the Studio
 - [The genre-ears library](lib-genre-ears.md)
 - [The genre-room library](lib-genre-room.md)
@@ -2007,6 +2009,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
 - [What a cell shows](../documents.md#what-a-cell-shows), How these documents work
 - [What a function sees](../spl-functions.md#what-a-function-sees), Functions
+- [What a genre file holds](../genres.md#what-a-genre-file-holds), Genres and the composer
 - [What a library may hold](../spl-modules.md#what-a-library-may-hold), Modules
 - [What a mangle reads](../spl-mangles.md#what-a-mangle-reads), The mangle block
 - [What a mangle sets](../spl-mangles.md#what-a-mangle-sets), The mangle block

@@ -1,32 +1,38 @@
-# KRAUT, KRAUTROCK · 140 BPM, straight, 4/4, in A DOR.
-# Run from an empty machine: node tools/genres.js kraut
-use "genres"
-use "grooves"
-
-genre("KRAUT", "")
-tradition("KRAUTROCK")
-tempo(140, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("A", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("VAMP"))
-bridge(named("BRIDGE", "IV VII I I"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.xx", O: "..............x."})
-themes(themes_kraut())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 10, 1)
-bass("ANALOG:SQR BASS", "BASS", 0, 6, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 13, 0)
-lead("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "LONG", "CRUNCH", 3, 2)
-colour(0, "SOFT", 45, 80, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 40, 30, 40, "TREM", 20, "8", 12)
-rules(1, 0, 5, [])
-
-began(1971, "Cologne", "stellate")
-placed(0.7266, 0.7576, "near KRAUT", ["MOTORIK", "POST-PUNK", "ART PUNK", "SUITE PROG", "GOTHIC ROC 2", "BLEAK PROG"])
+# KRAUT
+let genre = {
+  name: "KRAUT", from: "PROG ROCK", group: "KRAUTROCK", year: 1971, place: "Cologne",
+  tempo: 140,
+  feel: {loose: false},
+  harmony: {
+    voicing: "triads", follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 4]],
+    chorus: [[1, 4, 7, 5], [1, 1, 7, 1]], bridge: [4, 7, 1, 1], held: true, lean: false,
+  },
+  form: {plan: "dance", bars: 16},
+  dials: {
+    runs: none, varies: 15, imitation: none, drone: 40, layers: 35, broken: none, fills: none,
+    swells: 20, contrast: none, echo: 25, dirt: 15,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
+    open_hat: [14],
+    then: [{kick: [0, 7, 8, 10]}],
+    level: 10, dark: 1, effect: {type: "warm", amount: 45, mix: 80},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    level: 6, effect: {type: "warm", amount: 50, mix: 80},
+  },
+  chords: {
+    sound: "Crunch guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    amp: "crunch", level: 13, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none,
+  },
+  lead: {
+    sound: "Drawbar and pipe organ", player: "ORGAN",
+    line: [[0, 5, 8], [8, 6, 8]],
+    phrases: "long", sings: "DEADPAN", level: 3, dark: 2, chorus: 40, echo: 30, reverb: 40,
+    effect: {type: "warm", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  style: {mix: "KRAUTROCK", glue: 5},
+}

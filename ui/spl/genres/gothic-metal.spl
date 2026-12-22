@@ -1,32 +1,34 @@
-# GOTHIC METAL, METAL · 88 BPM, straight, 4/4, in G HAR.
-# Run from an empty machine: node tools/genres.js gothic-metal
-use "genres"
-use "grooves"
-
-genre("GOTHIC METAL", "BLUES")
-tradition("METAL")
-tempo(88, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "HAR", "AEO")
-harmony("PLAIN", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("DRAMAT"))
-bridge(cycle("ARISE"))
-
-drums({K: "x.....x...x.....", S: backbeat(), H: four()})
-themes(["1-46.1.1.1.81...", "..1.......1...1.", "5..........43.43"])
-
-drummer("DRUM:DEEP KIT", "DEEP", 9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -17, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1991, "Halifax", "stellate")
-placed(0.5726, 0.6725, "parents", ["BLUES", "GLAM METAL", "SLUDGE METAL", "GOTHIC ROCK", "RAP ROCK", "WORSHIP"])
+# GOTHIC METAL
+let genre = {
+  name: "GOTHIC METAL", from: "DOOM METAL", group: "METAL", year: 1991, place: "Halifax",
+  tempo: 88, scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 5]], chorus: [[1, 5, 6, 5], [1, 6, 4, 5]],
+    bridge: [6, 4, 5, 1],
+  },
+  dials: {
+    room: none, drone: 10, broken: 20, half_time: none, pocket: none, slows: none, swells: 20,
+    contrast: 40, space: 63, dirt: 25,
+  },
+  drums: {
+    kick: [0, 6, 10],
+    hat: [0, 4, 8, 12],
+    rim: [],
+    then: [{kick: [0, 7, 8, 10]}],
+    level: 9, reverb: 21,
+  },
+  bass: {
+    line: [[0, 1, 6], [6, 1, 2], [10, 5, 4], [16, 1, 6], [22, 1, 2], [26, 6, 4], [30, 7, 1]],
+    level: 29, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    player: "STRINGS",
+    line: [[2, 1, 1], [10, 1, 1], [14, 1, 1]],
+    level: -17, pan: -15, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 5, 1], [11, 4, 1], [12, 3, 1], [14, 4, 1], [15, 3, 1]],
+    sings: "METAL TENOR", level: -9, pan: 22, reverb: 31, grows: none,
+  },
+  style: {sound: "metal"},
+}

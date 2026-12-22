@@ -1,32 +1,42 @@
-# ELECTRO BODY, INDUSTRIAL · 134 BPM, straight, 4/4, in A PHR.
-# Run from an empty machine: node tools/genres.js electro-body
-use "genres"
-use "grooves"
-
-genre("ELECTRO BODY", "TECHNO")
-tradition("INDUSTRIAL")
-tempo(134, 0)
-meter("4/4")
-key("A", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("TENSION"))
-bridge(cycle("RESOLVE"))
-
-drums(drums_electro_body())
-themes(["1.11..14.......5", ".4.......1...4..", "12...47.8......7"])
-
-drummer("DRUM:DRUM KIT", "10", 5, 0)
-bass("ANALOG:ACID", "ACID", 0, 7, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "LINE", -10, 0)
-lead("VOICE:WHISPER", "VOX", "SINGER", "VARY", "NONE", 1, 0)
-colour(0, "SOFT", 55, 100, 0, 0, 8, "NONE", 0, "FREE", 0)
-colour(1, "HARD", 60, 80, 0, 0, 0, "WOB", 30, "2BAR", 0)
-colour(2, "CRUSH", 70, 60, 0, 50, 20, "NONE", 0, "FREE", -15)
-colour(3, "FLANG", 40, 90, 0, 40, 50, "VIB", 1, "FREE", 10)
-motion_insert(3, "DIODE CLIP", 3, 10)
-rules(1, 0, 5, ["ACID"])
-
-began(1989, "Chicago", "stellate")
-placed(0.9858, 0.8468, "near TECHNO", ["TECHNO", "INDUS", "BLEEP TECHNO", "HARDCORERAVE"])
+# ELECTRO BODY
+let genre = {
+  name: "ELECTRO BODY", from: "DUSSELDORF", group: "INDUSTRIAL", year: 1989, place: "Chicago",
+  tempo: 134,
+  feel: {loose: false},
+  key: "A", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 1, 2]], chorus: [[1, 2, 1, 7], [1, 1, 7, 1]],
+    bridge: [2, 4, 3, 2], held: true, lean: false, split: false,
+  },
+  form: {plan: "dance", bars: 16},
+  dials: {
+    varies: none, locked: 0, layers: none, dropouts: 15, stops: 10, octaves: none, broken: none,
+    accents: 30, echo: none, dirt: 30,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    rim: [],
+    then: [{snare: [4, 12, 14]}],
+    kit: "Electronic kit, sampled", level: 5, dark: 0, reverb: 4,
+    effect: {type: "warm", amount: 55, mix: 100},
+  },
+  bass: {
+    sound: "Acid bass",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [15, 8, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 1, 1], [26, 1, 1], [28, 5, 1], [30, 7, 1], [31, 1, 1]],
+    level: 7, effect: {type: "hard", amount: 60, mix: 80},
+    moves: {shape: "wobble", depth: 30, every: "2 bars"},
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[1, 4, 1], [9, 1, 1], [13, 4, 1]],
+    plays: "line", level: -10, pan: -1, chorus: 0, echo: 38, reverb: 19,
+    effect: {type: "crush", amount: 70, mix: 60}, moves: none, grows: none,
+  },
+  lead: {
+    line: [[0, 1, 1], [1, 2, 1], [5, 4, 1], [6, 7, 1], [8, 8, 1], [15, 7, 1]],
+    sings: "GOTH", level: 1, dark: 0, pan: 24, chorus: 0, echo: 35, reverb: 37,
+    effect: {type: "flanger", amount: 40, mix: 90},
+    grows: {type: "DIODE CLIP", low: 3, high: 10},
+  },
+  style: {sound: "techno", mix: "INDUSTRIAL", glue: 5},
+}

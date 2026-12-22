@@ -1,32 +1,32 @@
-# SUSPENSE, FILM SCORE · 120 BPM, straight, 4/4, in E PHR.
-# Run from an empty machine: node tools/genres.js suspense
-use "genres"
-use "grooves"
-
-genre("SUSPENSE", "CITY POP")
-tradition("FILM SCORE")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({})
-themes([".5115653...8-3..", "..1...1...3...1.", ".3.53..5.6.55..."])
-
-drummer("DRUM:DRUM KIT", "80", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("PATCH:String section, sampled", "STRING SECTION", "HORN", "STAB", -10, 0)
-lead("ANALOG:VIOLIN", "VIOLIN", "HORN", "VARY", "NONE", -11, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "NOKIT"])
-
-began(1960, "Los Angeles", "stellate")
-placed(0.2019, 0.9076, "parents", ["CITY POP", "GOLDEN AGE", "SPAGHETTI", "SPACEOPERA", "FANTASYSCORE", "HORROR SYNTH"])
+# SUSPENSE
+let genre = {
+  name: "SUSPENSE", from: "HORRORSCORE", year: 1960, place: "Los Angeles", tempo: 120, key: "E",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 2, 1]], chorus: [[1, 2, 3, 2], [1, 6, 1, 2]],
+    bridge: [2, 7, 1, 2],
+  },
+  dials: {tremolo: 45, drone: 20, clusters: 25, swells: 40},
+  drums: {
+    tom: [],
+    rim: [],
+    plays: false, level: 2, reverb: 25,
+  },
+  bass: {
+    sound: "Low cello, sampled",
+    line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [4, 5, 1], [5, 6, 1], [6, 5, 1], [7, 3, 1], [11, 8, 2], [13, 3, 1]],
+    level: 26, reverb: 14, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRING SECTION",
+    line: [[2, 1, 1], [6, 1, 1], [10, 3, 1], [14, 1, 1]],
+    level: -10, pan: -5, chorus: 30, echo: 10, reverb: 35,
+    effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  lead: {
+    sound: "Violin, sampled", player: "VIOLIN",
+    line: [[1, 3, 1], [3, 5, 1], [4, 3, 1], [7, 5, 1], [9, 6, 1], [11, 5, 1], [12, 5, 1]],
+    phrases: "vary", level: -11, dark: 1, pan: 9, chorus: 30, reverb: 39,
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+}

@@ -1,32 +1,37 @@
-# HONKY-TONK, COUNTRY · 96 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js honky_tonk
-use "genres"
-use "grooves"
-
-genre("HONKY-TONK", "FADO")
-tradition("COUNTRY")
-tempo(96, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I IV V")
-chorus("I I IV V")
-bridge(cycle("TANGO"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.xxx.x.x.x.x.xx", R: "...............x"})
-themes(["1--.....5......1", "1...............", "5....43.......12"])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "LINE", 21, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "CLEAN", -25, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN"])
-
-began(1941, "Fort Worth", "stellate")
-placed(0.5191, 0.4562, "map", ["FADO", "REBETIKO", "ANDALUSI", "ABBASID", "TASNIF", "DELTA BLUES"])
+# HONKY-TONK
+let genre = {
+  name: "HONKY-TONK", from: "OLD-TIME", group: "COUNTRY", year: 1941, place: "Fort Worth",
+  tempo: 96,
+  feel: {swing: 66, on: 8},
+  harmony: {
+    verse: [[1, 1, 4, 5], [1, 4, 5, 5]], chorus: [[1, 1, 4, 5], [4, 1, {chord: 2, as: "7"}, 5]],
+  },
+  dials: {
+    slides: 30, bends: 15, varies: none, room: 10, unison: none, drone: none, walking: 20,
+    stomp: none,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 8, 10, 12, 14, 15],
+    rim: [15],
+    plays: true, kit: "Acoustic kit, sampled", level: -2, reverb: 9,
+  },
+  bass: {
+    line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
+    level: 17, reverb: 11,
+  },
+  chords: {
+    sound: "Clean guitar, sampled", player: "GUITAR",
+    line: [[0, 1, 1]],
+    amp: "clean", level: 21, dark: 1, pan: -12, reverb: 28, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [5, 4, 1], [6, 3, 1], [14, 1, 1], [15, 2, 1]],
+    phrases: "long", sings: "OUTLAW", level: -25, pan: 1, reverb: 31,
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  voice: {sound: none, line: none, level: none},
+  style: {mix: "COUNTRY"},
+}

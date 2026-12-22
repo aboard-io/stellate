@@ -147,19 +147,15 @@ The targets are grouped by production style. `B.productionStyleOf(genre)` says w
 
 ## 27. Casting: who plays and who sings
 
-Casting picks the instruments, the kit and the singer for a genre. The rules are data in `ui/cast.json`. The composer reads them through `B.setCast`.
+Each genre's script names its instruments, its kit and its singer. `ui/cast.json` says what those singers sound like, and what a style tag stands for where a genre does not say. The composer reads it through `B.setCast`.
 
 ### 27.1 The rules
 
 | Key | What it holds |
 | --- | --- |
-| `styles` | a style tag for each genre, such as METAL, CELTIC or HIP HOP |
-| `productionStyle` | a broad production style for each genre |
+| `productionStyle` | the broad production style of each tag |
 | `voices` | the vocal styles |
-| `singers` | patterns on a genre's name, each with a vocal style |
-| `singerStyles` | the vocal style for a tag, where no name matches |
-| `sounds` | patterns that give a member another instrument, each with its reason |
-| `kits` | patterns that give a genre another kit |
+| `singerStyles` | the vocal style for a tag, where the genre names no singer |
 | `crash` | which tags put a crash cymbal on the clap pad |
 
 A vocal style names a range of notes and the settings of the VOICE operator:
@@ -199,23 +195,19 @@ The ctest `s88cast` runs `tools/cast_render_check.js` on that program.
 
 A genre has two labels and they do different jobs. `B.tagOf(genre)` is the style tag: singers, words, mix profiles and MORE LIKE read it. `B.productionStyleOf(genre)` is broader. It gives the style that [section 28](#28-how-a-style-shapes-the-song) works from, and the measuring tools in [section 25](#25-measuring-the-genres) read it.
 
-### 27.7 The genre's own choice wins
+### 27.7 The genre names its players
 
-`B.ownSound(genre, member)` and `B.ownKit(genre)` say what the genre's record asks for. A rule in `cast.json` replaces that only when its pattern names the genre. A style tag alone never changes an instrument or a kit.
+`B.soundFor(genre, member)` and `B.kitFor(genre)` give what the script names. Nothing is chosen by a genre's name or its tag, so a preset is renamed in the scripts and nowhere else.
 
 ## 28. How a style shapes the song
 
-The records in `ui/genres.json` are kept as written. `B.genre(name)` gives the record with more laid over it, worked out from its style. `B.stellateGenre(name)` gives the bare record. `B.depthOf(name)` says what was added and why. The result depends only on the names, so it is always the same.
+A genre's record in `ui/genres.json` holds its lines, chords, sounds, colour, form and rules. Its style adds the drummer's habits (28.3). `B.genre(name)` gives the record with its style named, and with that style's swing where the record gives none. `B.stellateGenre(name)` gives the bare record. A record's `choose` holds what the seed chooses between, and its `dials` how it is played: `ui/genre-dials.js` applies them to the finished parts, and `B.build(null, {genre, seed, dials: {trills: 60}})` sets them for one song.
 
 `B.STYLES` is the list of styles. `B.styleOf(genre)` gives a genre's style.
 
-### 28.1 Themes and colour
+### 28.1 and 28.2 Lines, colour and changes
 
-A genre that others are made from keeps its own themes. A genre made from it starts from those themes when the two share a style, and from the style's own set in `B.THEME_BANK` when they do not. Its lead is then turned or moved, its third chair flipped, its fast lines thinned or its slow ones joined. The functions are `B.THEME_OPS`. The sends move halfway toward the style's (`B.STYLE_COL`).
-
-### 28.2 Chord changes
-
-A genre whose record stays on one chord gets a cycle from its name, or from its style. One chord stays where it is right: drones, ragas, chant, techno and others listed in `B.ONE_IS_RIGHT`.
+These are in the genre's script, and nothing is laid over them. A genre with one chord has one chord. `B.ONE_IS_RIGHT` lists those where that is the tradition, for the checks.
 
 ### 28.3 The drummer and the form
 

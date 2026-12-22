@@ -19,8 +19,10 @@ Table: Functions of genres
 | Function | What it does |
 | --- | --- |
 | [`genre`](#genre) | Opens a new genre with nothing in the bar of the drummer. |
+| [`idiom`](#idiom) | Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE. |
 | [`tradition`](#tradition) | Names the group of music under which the catalogue lists the genre. |
 | [`tempo`](#tempo) | Sets the tempo and the swing. |
+| [`feel`](#feel) | Sets the swing that the whole band plays. |
 | [`motion_insert`](#motion-insert) | Puts an insert effect on a player and lets its mix follow the filter sweep or the level of the part. |
 | [`dice_score`](#dice-score) | Lets the genre play a printed dice game of 1793 in place of its own writing. |
 | [`temperament`](#temperament) | Sets the tuning of the songs by its name. |
@@ -111,6 +113,32 @@ BACK ROOM 3
 
 See also: [`fromsong`](lib-genres.md#fromsong), [`tempo`](lib-genres.md#tempo), [`design.genre.make`](cmd-design-genre.md#design-genre-make).
 
+## idiom
+
+```text
+idiom(name)
+```
+
+Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE.
+
+Table: Parameters of idiom
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `name` | string | The name of the genre, such as `"HOUSE"`. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+genre("MINE", "")
+idiom("HOUSE")
+```
+
+The song does not change.
+
+See also: [`genre`](lib-genres.md#genre), [`design.genre.idiom`](cmd-design-genre.md#design-genre-idiom).
+
 ## tradition
 
 ```text
@@ -167,6 +195,33 @@ say song.bpm
 ```
 
 See also: [`tempos`](lib-genres.md#tempos), [`meter`](lib-genres.md#meter).
+
+## feel
+
+```text
+feel(swing, on)
+```
+
+Sets the swing that the whole band plays.
+
+Table: Parameters of feel
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `swing` | number | The swing in percent, from 50 to 75. 50 is even. |
+| `on` | number | The notes that swing: `8` for eighth notes, or `16` for sixteenth notes. |
+
+Returns: `none`.
+
+```spl alone
+use "genres"
+genre("MINE", "")
+feel(62, 16)
+```
+
+The song does not change.
+
+See also: [`tempo`](lib-genres.md#tempo), [`design.genre.feel`](cmd-design-genre.md#design-genre-feel).
 
 ## motion_insert
 
@@ -1057,7 +1112,7 @@ Errors: design.genre.member REFUSED for a patch that is not there.
 ```spl alone
 use "genres"
 genre("MINE", "")
-lead("PATCH:Acid bass", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
+lead("PATCH:ACID BOX", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
 tune("....5-------4---")
 ```
 

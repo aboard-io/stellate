@@ -1,32 +1,38 @@
-# RAI, MAGHREB · 116 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js rai
-use "genres"
-use "grooves"
-
-genre("RAI", "SYNTHPOP")
-tradition("MAGHREB")
-tempo(116, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("D", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(named("PHRYG", "I II VII I"))
-bridge(named("BRIDGE", "II VII I II"))
-
-drums({K: "x.....x.x....x..", S: backbeat(), H: eighths(), R: "..xx.x....xx.x.x"})
-themes(["111...56....3..4", "1...3.......3...", ".41.2....3..23-5"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
-chair3("ANALOG:POLY SYNTH", "SYNTH", "SYNTH", "STAB", -15, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -14, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(1985, "Oran", "stellate")
-placed(0.4833, 0.6304, "parents", ["SYNTHPOP", "SYNTHDUO", "ELECTROPOP", "FM POP", "ELECTRO-INDU", "HI-NRG"])
+# RAI
+let genre = {
+  name: "RAI", group: "MAGHREB", year: 1985, place: "Oran", tempo: 116,
+  feel: {swing: 52},
+  key: "D", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 4, 1], [1, 1, 7, 1]], chorus: [1, 2, 7, 1],
+    bridge: [2, 7, 1, 2], held: true,
+  },
+  dials: {trills: 15, melisma: 25, slides: 20, answers: 25, claps: 20, cross: 15},
+  drums: {
+    kick: [0, 6, 8, 13],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 3, 5, 10, 11, 13, 15],
+    then: [{kick: [0, 3, 8, 11]}],
+    kit: "Twelve-bit kit, sampled", level: 9, reverb: 25, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "Ladder bass", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 5, 1], [11, 4, 1], [14, 1, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 3, 1], [27, 2, 1], [30, 1, 1]],
+    level: 20, effect: {type: "warm", amount: 40, mix: 90},
+  },
+  chords: {
+    sound: "Poly synth", player: "SYNTH",
+    line: [[0, 1, 1], [4, 3, 1], [12, 3, 1]],
+    level: -15, pan: -14, chorus: 30, echo: 30, reverb: 36,
+    effect: {type: "chorus", amount: 60, mix: 100},
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[1, 4, 1], [2, 1, 1], [4, 2, 1], [9, 3, 1], [12, 2, 1], [13, 3, 2], [15, 5, 1]],
+    sings: "MAQAM", level: -14, pan: 10, echo: 40, reverb: 33,
+    effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+  style: {sound: "world", mix: "ARABIC", glue: 5},
+}

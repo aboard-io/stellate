@@ -194,7 +194,7 @@ Table: Controls of TRANSIENT
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **ATTACK** | 0 to 100 | 70 | Makes the start of a hit softer under 50 and harder over 50. At 50 it is unchanged. |
-| **More sustain** | 0 to 100 | 50 | Makes the tail of a hit shorter under 50 and longer over 50. At 50 it is unchanged. |
+| **SUSTAIN** | 0 to 100 | 50 | Makes the tail of a hit shorter under 50 and longer over 50. At 50 it is unchanged. |
 | **SPEED** | 0 to 100 | 50 | Sets how fast the effect follows the hits. At 0 its times are half as long, and at 100 twice as long. |
 | **OUTPUT** | 0 to 100 | 50 | Sets the output level, from -12 dB at 0 to 12 dB at 100. At 50 it is unchanged. |
 
@@ -217,7 +217,7 @@ Table: Controls of FUZZ
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **More sustain** | 0 to 100 | 70 | Sets the gain of each stage, from 2 to 60 times. High values hold a note longer and add more harmonics. |
+| **SUSTAIN** | 0 to 100 | 70 | Sets the gain of each stage, from 2 to 60 times. High values hold a note longer and add more harmonics. |
 | **TONE** | 0 to 100 | 50 | Blends from the lows at 0 to the highs at 100. In the middle the band between them is thin. |
 | **MIDS** | 0 to 100 | 30 | Brings back the band that is thin in the middle of **TONE**. |
 | **LEVEL** | 0 to 100 | 60 | Sets the output level. |
@@ -948,7 +948,7 @@ Table: Controls of PING-PONG II
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **BALL** | BOUNCE, CLICK, TABLE TENNIS | BOUNCE | Chooses the pattern. **BOUNCE** plays each repeat sooner than the last, as a dropped ball does. **CLICK** makes each repeat sharper and coarser. **Missing ping-pong** leaves some repeats out or turns them into a thud. |
+| **BALL** | BOUNCE, CLICK, TABLE TENNIS | BOUNCE | Chooses the pattern. **BOUNCE** plays each repeat sooner than the last, as a dropped ball does. **CLICK** makes each repeat sharper and coarser. **TABLE TENNIS** leaves some repeats out or turns them into a thud. |
 | **TIME** | 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2, 1 BAR | 1/8 DOT | Sets the time to the first repeat as a note length. |
 | **DECAY** | 0 to 100 | 60 | Sets how slowly the repeats become quieter. |
 | **SPREAD** | 0 to 100 | 80 | Sets how far to the sides the repeats are. |

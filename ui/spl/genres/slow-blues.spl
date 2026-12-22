@@ -1,31 +1,38 @@
-# SLOW BLUES, BLUES · 60 BPM, straight, 12/8, in A MIX.
-# Run from an empty machine: node tools/genres.js slow-blues
-use "genres"
-use "grooves"
-
-genre("SLOW BLUES", "")
-tradition("BLUES")
-tempo(60, 0)
-meter("12/8")
-key("A", "MIX", "BLUES")
-harmony("DOM7", "SEMI")
-form("BLUES", 12)
-verse(cycle("TWELVE"))
-chorus(cycle("MIXOVAMP"))
-bridge(cycle("DROP"))
-
-drums({K: "x.....x.x...", S: "...x.....x..", H: "xxxxxxxxxxxx"})
-themes(["1..5..6..5..", "...5-....5-.", "5-------4321"])
-
-drummer("DRUM:DRUM KIT", "STD", 8, 0)
-bass("PHYS:PLUCK", "BASS", 0, 28, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 11, 0)
-lead("FM6:SAX", "SAX", "HORN", "VARY", "CRUNCH", 10, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 20, 50, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1952, "Chicago", "parent")
-placed(0.4062, 0.5879, "near SLOW BLUES", ["BLUES", "DELTA BLUES", "HAMBONE", "FIELD HOLLER", "JUMP BLUES", "NHAC VANG"])
+# SLOW BLUES
+let genre = {
+  name: "SLOW BLUES", from: "DELTA BLUES", year: 1952, place: "Chicago", dated: "parent",
+  tempo: 60, meter: "12/8",
+  feel: {swing: 50},
+  key: "A",
+  harmony: {
+    verse: [[1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], [{chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 4, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7"}, {chord: 1, as: "7"}, {chord: 5, as: "7"}, {chord: 4, as: "7"}, {chord: 1, as: "7", then: {chord: 4, as: "7"}}, {chord: 1, as: "7", then: {chord: 5, as: "7"}}]],
+    chorus: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    settle: false, lean: false,
+  },
+  dials: {
+    trills: 10, graces: 15, slides: none, bends: 40, room: 20, answers: none, drone: none,
+    stops: 10, stomp: none, pocket: 62, rubato: none, hurries: none, swells: 20,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [3, 9],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    plays: true, kit: "Room kit, sampled", level: 8, reverb: 30, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 3, 1], [3, 5, 1], [5, 6, 1], [6, 8, 1], [8, 6, 1], [9, 5, 1], [11, 3, 1]],
+    level: 28, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Crunch guitar, sampled",
+    line: [[3, 5, 2], [9, 5, 2]],
+    plays: "chords", amp: "crunch", level: 11, dark: 0, pan: 0, reverb: 0, grows: none,
+  },
+  lead: {
+    sound: "Tenor sax, sampled", player: "SAX",
+    line: [[0, 5, 8], [8, 4, 1], [9, 3, 1], [10, 2, 1], [11, 1, 1]],
+    phrases: "vary", level: 10, pan: 10, echo: 20, reverb: 50,
+    effect: {type: "warm", amount: 40, mix: 60},
+  },
+  style: {glue: 4},
+}

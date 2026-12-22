@@ -156,7 +156,7 @@ Table: Controls of PHYS
 | Control | Range | Function |
 | --- | --- | --- |
 | **DRAWBARS** (TONEWHEEL) | 0 to 127 | Moves through settings of the drawbars, from a soft ballad to all of them out. |
-| **Hand drum kit, sampled** (TONEWHEEL) | 0 to 127 | Sets the level of the percussion at the start of a note. |
+| **PERC** (TONEWHEEL) | 0 to 127 | Sets the level of the percussion at the start of a note. |
 | **ROTARY** (TONEWHEEL) | 0 to 127 | Sets the speed of the turning speaker: still, slow or fast. |
 | **CLICK** (TONEWHEEL) | 0 to 127 | Sets how much click the key contacts make. |
 | **DRIVE** (TONEWHEEL) | 0 to 127 | Sets how hard the valve amplifier distorts. |

@@ -15,8 +15,6 @@ band.usePresets({ patches: P('patches.json'), kits: P('kits.json') });
 const args = process.argv.slice(2);
 const SEEDS = +(args.find(a => /^\d+$/.test(a)) || 3);
 const dumpAt = args.indexOf('--dump') >= 0 ? args[args.indexOf('--dump') + 1] : null;
-const depthAt = args.indexOf('--depth') >= 0 ? args[args.indexOf('--depth') + 1] : null; // (what the arranger derived for each genre, to review: section 28)
-if (depthAt) { fs.writeFileSync(depthAt, band.genres().map(({ name }) => { const d = band.depthOf(name), g = band.genre(name); return name + ' [' + d.style + ']: ' + (d.why.join('; ') || 'as Stellate made it') + '\n  themes ' + g.themes.join(' | ') + '  cycles ' + JSON.stringify(g.cycles) + (g.form ? '  form ' + g.form : '') + (g.feel ? '  swing ' + g.feel.swing + '/' + g.feel.div : ''); }).join('\n') + '\n'); console.log('wrote', depthAt); process.exit(0); }
 const mod = (a, n) => ((a % n) + n) % n;
 
 const pcsOf = name => null; // (chords are checked from song.band.chords via band.chordPcs)
@@ -336,18 +334,13 @@ if (scaleBad.length || libBad.length) prodBad.push('the scale or the chord libra
 const depthBad = [];
 {
   const bad = x => depthBad.push(x), S = (n, o) => band.build(null, Object.assign({ genre: n, seed: 7 }, o || {}));
-  const all = band.genres().map(x => band.genre(x.name)), raw = band.genres().map(x => band.stellateGenre(x.name));
-  const tmpl = {}; all.forEach(g => { if (g.family === g.name) tmpl[g.name] = g; });
+  const all = band.genres().map(x => band.genre(x.name));
   // 1. a tune and a colour of its own
   const themes = new Set(all.map(g => JSON.stringify(g.themes))), cols = new Set(all.map(g => JSON.stringify(g.colour)));
   if (themes.size < 500) bad('themes: ' + themes.size + ' distinct sets of 516');
   if (cols.size < 500) bad('colour: ' + cols.size + ' distinct of 516');
-  const same = all.filter(g => g.family !== g.name && JSON.stringify(g.themes) === JSON.stringify(tmpl[g.family].themes)).map(g => g.name);
-  if (same.length) bad('themes: ' + same.length + ' variants play their template\'s tune (' + same.slice(0, 4).join(', ') + ')');
   if (JSON.stringify(band.genre('HEAVY METAL').themes) === JSON.stringify(band.genre('BLUES').themes)) bad('HEAVY METAL plays BLUES\'s tune');
   if (JSON.stringify(band.genre('SYMPHONY').themes) === JSON.stringify(band.genre('FADO').themes)) bad('SYMPHONY plays FADO\'s tune');
-  if (!band.depthOf('HEAVY METAL') || !band.depthOf('HEAVY METAL').why.length) bad('depthOf: HEAVY METAL says nothing of what was derived');
-  if (JSON.stringify(raw.find(g => g.name === 'HEAVY METAL').themes) !== JSON.stringify(band.stellateGenre('BLUES').themes)) bad('genres.json changed (the overlay must leave it as Stellate made it)');
   // 2. the changes: one chord only where it is the music
   const one = all.filter(g => g.cycles.every(c => c.every(d => d === 0)));
   const wrongOne = one.filter(g => !band.ONE_IS_RIGHT.test(g.name) && !['chant', 'techno'].includes(band.styleOf(g)));
@@ -463,7 +456,7 @@ const castBad = [];
   // jazz on an upright; Arabic music on the darbuka; a rock kit has its crash
   for (const name of ['DEATH METAL', 'THRASH METAL', 'HEAVY METAL', 'DOOM METAL', 'PROG METAL', 'PUNK']) {
     const s = built(name), b = memberTrack(s, 1), k = memberTrack(s, 2);
-    want(b && /^(PICK|FINGER) BASS$/.test(b.sound), name + ': the bass is ' + (b && b.sound));
+    want(b && /^(Picked|Finger) bass, sampled$/.test(b.sound), name + ': the bass is ' + (b && b.sound));
     want(k && /^(Driven|Fuzz|Crunch) guitar/.test(k.sound) && (k.inserts || []).some(i => i.type === 'DRIVE'), name + ': the guitar is ' + (k && k.sound) + ' without its amp');
     want(band.genre(name) && band.castAmp(band.genre(name)), name + ': no amp for the guitar');
     const d = memberTrack(s, 0);
@@ -474,35 +467,15 @@ const castBad = [];
   for (const name of ['TARAB', 'MUWASHSHAH', 'ANDALUSI']) want(band.kitFor(band.genre(name)) === 'World kit, sampled', name + ': not on the darbuka and frame drum');
   // the style tag, never the family: HEAVY METAL (family BLUES) is metal, QAWWALI (family COUNTRY) is Indian
   want(band.tagOf(band.genre('HEAVY METAL')) === 'METAL' && band.tagOf(band.genre('QAWWALI')) === 'INDIAN' && band.tagOf(band.genre('IRISH TRAD')) === 'CELTIC', 'style tags: the family leaks through');
-  want(band.genres().every(g => band.cast().styles[g.name]), 'style tags: a genre without one');
+  want(band.genres().every(g => band.genre(g.name).tag), 'style tags: a genre without one');
   // the production style the genre evaluation keys on (B.styleOf): the overlay's (cast.json productionStyle and
   // productionStyleNames) for every genre, the evaluation's own guess only without the overlay
   want(band.genres().every(g => band.STYLES.includes(band.productionStyleOf(band.genre(g.name))) && band.styleOf(g.name) === band.productionStyleOf(band.genre(g.name))), 'production styles: a genre whose B.styleOf is not the overlay\'s');
   want(band.styleOf('DEATH METAL') === 'extreme-metal' && band.styleOf('HEAVY METAL') === 'metal' && band.styleOf('QAWWALI') === 'world' && band.styleOf('SHOEGAZE') === 'shoegaze' && band.styleOf('CARMEN') === 'early', 'production styles: DEATH METAL, HEAVY METAL, QAWWALI, SHOEGAZE, CARMEN');
-  { const keep = band.cast(); band.setCast(null);
-    want(band.genres().every(g => band.STYLES.includes(band.styleOf(g.name))) && band.tagOf(band.genre('HEAVY METAL')) === band.genre('HEAVY METAL').family, 'without the overlay: the guessed styles and the family');
-    band.setCast(keep); }
-  // Stellate's own choice wins (section 27.7): every chair the overlay recasts away from B.ownSound / B.ownKit (the
-  // composer on Stellate's genre data, no overlay) is recast by a cast.json entry that names that genre, by its whole
-  // name, on purpose; the style tag recasts nothing. MINNEAPOLIS lost its synth-funk to a FUNK tag's clav.
-  { const C = band.cast(), names = re => re.replace(/[\^$()]/g, '').split('|'), unnamed = [];
-    for (const { name } of band.genres()) {
-      const g = band.genre(name);
-      if (band.kitFor(g) !== band.ownKit(g)) { const r = C.kits.find(([re]) => new RegExp(re).test(name)); if (!r || !names(r[0]).includes(name)) unnamed.push(name + ' kit ' + band.ownKit(g) + ' > ' + band.kitFor(g)); }
-      if (band.isChant(name)) continue;
-      for (let m = 1; m < 4; ++m) if (band.soundFor(g, m) !== band.ownSound(g, m)) {
-        const r = band.castSoundRule(g, m);
-        if (!r || !names(r[0]).includes(name)) unnamed.push(name + ' ' + m + ' ' + band.ownSound(g, m) + ' > ' + band.soundFor(g, m));
-      }
-    }
-    want(!unnamed.length, 'Stellate\'s own choice recast by an entry that does not name the genre: ' + unnamed.slice(0, 8).join('; '));
-    // a FUNK tag alone recasts nothing: a genre tagged FUNK keeps what the composer gives it
-    const tagged = band.genres().map(x => band.genre(x.name)).filter(x => band.tagOf(x) === 'FUNK' && !band.castSoundRule(x, 2));
-    want(tagged.every(x => band.soundFor(x, 2) === band.ownSound(x, 2)), 'a FUNK tag recast a keyboard'); }
   // MINNEAPOLIS (Paul: the city's 1980s synth-funk, which Stellate captured pretty well): Stellate's own band, a
   // 12-bit drum machine, its synth bass, its synth pad stabs; the cast only adds the singer, a man's falsetto
   { const s = built('MINNEAPOLIS'), t = m => memberTrack(s, m), v = vopOf(t(3)), ns = leadNotes(s), g = band.genre('MINNEAPOLIS');
-    want([0, 1, 2, 3].every(m => t(m).sound === band.soundFor(g, m)) && t(0).sound === 'Twelve-bit kit, sampled' && t(1).sound === 'Ladder bass' && t(2).sound === 'Chorus pad' && [1, 2].every(m => band.soundFor(g, m) === band.ownSound(g, m)), 'MINNEAPOLIS: the band is ' + [0, 1, 2].map(m => t(m).sound).join(', '));
+    want([0, 1, 2, 3].every(m => t(m).sound === band.soundFor(g, m)) && t(0).sound === 'Twelve-bit kit, sampled' && t(1).sound === 'Ladder bass' && t(2).sound === 'Chorus pad', 'MINNEAPOLIS: the band is ' + [0, 1, 2].map(m => t(m).sound).join(', '));
     want(v && v.voiceType === 1 && med(ns) >= 62 && s.band.cast.voice === 'FALSETTO', 'MINNEAPOLIS: the singer is not a falsetto (median ' + med(ns) + ')'); }
   // Check actual presets, including explicit SPL patch choices.
   for (const [genre, part, expected] of [

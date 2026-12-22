@@ -1,31 +1,24 @@
-# GAGAKU, JAPANESE COURT · 72 BPM, straight, 4/4, in D DOR.
-# Run from an empty machine: node tools/genres.js gagaku
-use "genres"
-use "grooves"
-
-genre("GAGAKU", "AMBIENT")
-tradition("JAPANESE COURT")
-tempo(72, 0)
-meter("4/4")
-key("D", "DOR", "DOR")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ambient())
-
-drummer("DRUM:PERC KIT", "PERC", 9, 0)
-bass("ANALOG:SOFT PAD", "DRONE", 0, -12, 0)
-chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "LINE", -17, 0)
-lead("ANALOG:CLARINET", "SHENAI", "HORN", "LONG", "NONE", -14, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-rules(1, 0, 2, ["NOKIT"])
-
-began(752, "Nara", "stellate")
-placed(0.056, 0.9199, "near AMBIENT", ["AMBIENT", "DRONE", "YAYUE", "TAPEMUSIC", "NORDIC SCORE", "POST-ROCK"])
+# GAGAKU
+let genre = {
+  name: "GAGAKU", from: "YAYUE", group: "JAPANESE COURT", year: 752, place: "Nara", tempo: 72,
+  scale: "dorian", tune_scale: "dorian",
+  dials: {
+    slides: 30, unison: 45, drone: 30, clusters: 35, rubato: 15, pauses: none, hurries: 15,
+    slows: none, swells: 15, echoes: none, touch: none,
+  },
+  drums: {
+    rim: [],
+    plays: false, level: 9, reverb: 52,
+  },
+  bass: {line: [[0, 1, 8], [8, 5, 8]], reverb: 27},
+  chords: {
+    sound: "Harmonium, sampled", player: "HARMONIUM",
+    line: [[0, 1, 2], [4, 1, 2], [8, 1, 2], [12, 1, 2]],
+    level: -17, pan: -29, reverb: 60,
+  },
+  lead: {
+    sound: "Shehnai, sampled", player: "SHENAI",
+    line: [[0, -1, 4], [4, -1, 2], [6, 1, 2], [8, 2, 2], [10, 1, 2], [12, -1, 2], [14, -3, 2]],
+    level: -14, pan: 4,
+  },
+}

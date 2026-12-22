@@ -5,7 +5,7 @@
 'use strict';
 // [group, [[id, name, icon, what RUN does]]]. The ids are in addresses.
 const TREE = [
-  ['Music', [['songs', 'Songs', 'pSong', 'OPEN SONG'], ['repertoire', 'Scores', 'studyNotes', 'OPEN SONG'], ['genres', 'Genres', 'pBand', 'MAKE A SONG'], ['mangles', 'Note changes', 'hand', ''], ['music', 'Theory', 'chord', '']]],
+  ['Music', [['songs', 'Songs', 'pSong', 'OPEN SONG'], ['repertoire', 'Scores', 'studyNotes', 'OPEN SONG'], ['genres', 'Genres', 'pBand', 'HEAR'], ['mangles', 'Note changes', 'hand', ''], ['music', 'Theory', 'chord', '']]],
   ['Sound', [['instruments', 'Instruments', 'pSound', ''], ['voices', 'Waves', 'T_VECTOR', ''], ['patches', 'Presets', 'T_OSC', ''], ['effects', 'Effects', 'fx:USER', 'ADD TO TRACK'], ['racks', 'Racks', 'T_OSC', 'OPEN']]],
   ['Pictures', [['pictures', 'Scenes', 'pVid', 'WATCH'], ['wipes', 'Wipes', 'flip', ''], ['clip-mangles', 'Picture changes', 'clipHalf', '']]],
   ['Learning', [['lessons', 'Lessons', 'mCOURSE', ''], ['courses', 'Courses', 'mCOURSE', 'OPEN'], ['tutorials', 'Follow along', 'hand', 'OPEN'], ['examples', 'Examples', 'studyCode', ''], ['manual', 'Icon list', 'vidFlower', 'OPEN']]],

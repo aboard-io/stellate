@@ -1,31 +1,28 @@
-# CHAZZANUT, JEWISH · 70 BPM, straight, 4/4, in G PHR.
-# Run from an empty machine: node tools/genres.js chazzanut
-use "genres"
-use "grooves"
-
-genre("CHAZZANUT", "CHORALE")
-tradition("JEWISH")
-tempo(70, 0)
-meter("4/4")
-key("G", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -10, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1912, "New York", "stellate")
-placed(0.5218, 0.5169, "parents", ["CHORALE", "GEORGIAN", "TAQSIM", "OTTOMAN", "DASTGAH", "DOINA"])
+# CHAZZANUT: one voice, no beat. It rests on the third, breaks into runs, and closes through the lowered second.
+let genre = {
+  name: "CHAZZANUT", group: "JEWISH", year: 1912, place: "New York", tempo: [50, 66], key: "G",
+  scale: "hijaz", tune_scale: "hijaz",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", even: true},
+  practice: "flexible",
+  dials: {
+    trills: 20, graces: 20, melisma: 10, slides: 15, rubato: 35, pauses: 30, swells: 25,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled"},
+  bass: {sound: "Low chant, sung", player: "BASSES", level: -12, reverb: 50},
+  chords: {
+    sound: "Schola, sung", player: "ORGAN",
+    line: [[0, 1, 16]],
+    plays: "line", level: -34, pan: 2, reverb: 55,
+  },
+  lead: {
+    sound: "Cantor, sung", player: "SINGER",
+    line: [[[0, 1, 1], [1, 3, 1], [2, 5, 6], [8, 6, 1], [9, 5, 1], [10, 4, 1], [11, 3, 5]], [[0, 3, 1], [1, 3, 1], [2, 3, 1], [3, 4, 1], [4, 3, 4], [8, 5, 1], [9, 4, 1], [10, 3, 1], [11, 2, 1], [12, 1, 4]], [[0, 8, 5], [5, 7, 1], [6, 6, 1], [7, 5, 1], [8, 4, 1], [9, 3, 1], [10, 2, 2], [12, 1, 4]]],
+    in_thirds: true, sings: "CHANT", level: -10, pan: 1, chorus: 10, reverb: 65,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "chant", mix: "CHANT", glue: 2},
+}

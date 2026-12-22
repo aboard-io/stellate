@@ -1,31 +1,23 @@
-# HURRIAN CULT, ANCIENT · 72 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js hurrian-cult
-use "genres"
-use "grooves"
-
-genre("HURRIAN CULT", "RAGTIME")
-tradition("ANCIENT")
-tempo(72, 0)
-meter("4/4")
-key("C", "ION", "ION")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Swelling string drone", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:Harp, sampled", "HARP", "GUITAR", "LINE", 29, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-1400, "Ugarit", "stellate")
-placed(0.259, 0.719, "near RAGTIME", ["RAGTIME", "DELPHIC", "PIPA", "BOOGIEWOOGIE", "CROONER", "ENKA"])
+# HURRIAN CULT: a hymn over pairs of strings struck together, each pair a few times before the next. The strings
+# are on the tablet; how it went is argued over.
+let genre = {
+  name: "HURRIAN CULT", from: "URLYRE", year: -1400, place: "Ugarit", tempo: [50, 64],
+  scale: "phrygian", tune_scale: "phrygian",
+  dials: {
+    graces: none, tremolo: none, thirds: 25, drone: 10, broken: 30, rubato: 25, slows: 15,
+  },
+  drums: {reverb: 17},
+  bass: {
+    sound: "Harp, sampled",
+    line: [[0, 1, 2], [2, 1, 2], [4, 1, 4], [8, 3, 2], [10, 3, 2], [12, 2, 4]],
+    reverb: 23,
+  },
+  chords: {
+    line: [[0, 5, 2], [2, 5, 2], [4, 5, 4], [8, 8, 2], [10, 8, 2], [12, 6, 4]],
+    level: -6, pan: -5, reverb: 30,
+  },
+  lead: {
+    line: [[[0, 5, 6], [6, 6, 2], [8, 5, 4], [12, 4, 4]], [[4, 3, 4], [8, 3, 4], [12, 1, 4]]],
+    phrases: "long", pan: 10, reverb: 34,
+  },
+}

@@ -1,32 +1,39 @@
-# SCOTSFIDDLE, FIDDLE MUSIC · 116 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js scotsfiddle
-use "genres"
-use "grooves"
-
-genre("SCOTSFIDDLE", "FADO")
-tradition("FIDDLE MUSIC")
-tempo(116, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V I I VI V I")
-chorus("I I V I I VI V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1......1.56.335-", "..1...1...3.....", "5.2.4..34..3.4.1"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PATCH:Steel guitar, sampled", "STEEL GUITAR", "GUITAR", "LINE", -3, 0)
-lead("ANALOG:VIOLIN", "FIDDLE", "HORN", "LONG", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1796, "Edinburgh", "stellate")
-placed(0.1559, 0.9571, "near FADO", ["FADO", "CONCERT", "HARDINGFELE", "CLASSICAL", "BARCAROLLE", "BEL CANTO"])
+# SCOTSFIDDLE: the snap, short then long, set against long then short, over a cello and a piano, with the chord
+# a step below always near.
+let genre = {
+  name: "SCOTSFIDDLE", from: "JIG", group: "FIDDLE MUSIC", year: 1796, place: "Edinburgh",
+  dated: "stellate", tempo: [108, 132], meter: "4/4",
+  feel: {on: 8},
+  key: "E",
+  harmony: {
+    verse: [[1, 1, 7, 7], [1, 7, 1, 5]], chorus: [[1, 7, 1, 7], [4, 1, 7, 1]],
+    bridge: [1, 5, 5, 1], held: false, settle: true, lean: true,
+  },
+  form: {even: false},
+  dials: {
+    trills: 20, graces: 30, rolls: 20, slides: 10, varies: none, unison: none, drone: none,
+    lilt: 20, accents: 25,
+  },
+  drums: {
+    kick: [],
+    tom: [],
+    then: none,
+    plays: false, level: -4, reverb: 12,
+  },
+  bass: {
+    sound: "Cello, sampled", player: "UPRIGHT",
+    line: [[0, 1, 3], [8, 1, 3]],
+    level: 13, reverb: 13,
+  },
+  chords: {
+    sound: "Upright piano, sampled",
+    line: [[4, 3, 2], [12, 3, 2]],
+    level: -3, dark: 0, pan: -4, reverb: 28,
+  },
+  lead: {
+    sound: "Fiddle, sampled", player: "FIDDLE",
+    line: [[[0, 1, 3], [3, 3, 1], [4, 5, 1], [5, 3, 3], [8, 8, 3], [11, 5, 1], [12, 3, 1], [13, 1, 3]], [[0, 5, 1], [1, 8, 3], [4, 7, 3], [7, 5, 1], [8, 7, 1], [9, 4, 3], [12, 2, 3], [15, 7, 1]]],
+    level: -14, pan: 2, reverb: 31, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 3},
+}

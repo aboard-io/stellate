@@ -1,32 +1,39 @@
-# GQOM, SA CLUB · 124 BPM, straight, 4/4, in A PHR.
-# Run from an empty machine: node tools/genres.js gqom
-use "genres"
-use "grooves"
-
-genre("GQOM", "HOUSE")
-tradition("SA CLUB")
-tempo(124, 0)
-meter("4/4")
-motion_insert(2, "BBD", 6, 20)
-key("A", "PHR", "PENT")
-harmony("SEVENS", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(cycle("RESOLVE"))
-
-drums({K: "x.....x...x.....", H: offbeats(), T: "...x.....x....x."})
-themes(["...11..11.11.111", "..1...3...1...3.", "1.1..111.....125"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 7, 0)
-bass("PATCH:Sub bass", "SUB BASS", 0, 13, 0)
-chair3("PHYS:BOWED METAL", "PAD", "SYNTH", "STAB", 25, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", 0, 0)
-colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 50, 80, 20, 0, 30, "TREM", 25, "8", -10)
-colour(3, "CHOR", 60, 100, 0, 45, 35, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(2016, "Durban", "stellate")
-placed(0.8011, 0.7326, "parents", ["HOUSE", "BIGROOM", "MELODIC", "KWAITO", "FOOTWORK", "ALT DANCE"])
+# GQOM: no four on the floor. Three heavy kicks to a bar, toms in the gaps, a drone, and a phrase said over and
+# over.
+let genre = {
+  name: "GQOM", from: "KWAITO", year: 2016, place: "Durban", tempo: [122, 128],
+  feel: {swing: 50},
+  scale: "phrygian", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 2, 1]], chorus: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    bridge: [1, 2, 1, 2],
+  },
+  dials: {
+    room: 20, answers: none, layers: 40, dropouts: 30, cross: 25, kicks: 25, half_time: none,
+    pocket: none, space: 55, dirt: 10,
+  },
+  drums: {
+    kick: [0, {at: 3, chance: 45}, 6, {at: 10, chance: 60}, {at: 13, chance: 40}],
+    clap: [{at: 4, chance: 30}, {at: 11, chance: 45}],
+    hat: [2, 6, 10, 14],
+    open_hat: [],
+    tom: [3, 9, {at: 11, chance: 40}, 14],
+    rim: [],
+    then: [{kick: [0, 3, 6, 10], clap: [4, 11, 14], tom: [1, 3, 9, 12]}],
+    level: 7,
+  },
+  bass: {
+    sound: "Sub bass", player: "SUB BASS",
+    line: [[[0, 1, 3], [3, 1, 3], [6, 1, 4], [13, 1, 3], [16, 1, 3], [19, 1, 3], [22, 1, 4], [28, 2, 2], [30, 1, 2]], [[3, 1, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]]],
+    level: 13,
+  },
+  chords: {
+    sound: {"Bowed metal, sampled": 2, "String section, sampled": 3},
+    line: [[[0, 1, 8], [12, 2, 4]], [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 3, 1]]],
+    level: 25, pan: 1, grows: {type: "BBD", low: 6, high: 20},
+  },
+  lead: {
+    line: [[0, 1, 1], [2, 1, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [13, 1, 1], [14, 2, 1], [15, 5, 1]],
+    level: 0, pan: 15, reverb: 34, grows: none,
+  },
+}

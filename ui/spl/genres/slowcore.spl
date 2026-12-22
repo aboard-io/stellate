@@ -1,32 +1,34 @@
-# SLOWCORE, INDIE ROCK · 72 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js slowcore
-use "genres"
-use "grooves"
-
-genre("SLOWCORE", "BLUES")
-tradition("INDIE ROCK")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("MINOR"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x...............", S: "........x......."})
-themes([".....11.11111.11", "..1...1...1...5.", "5.4.54.3.....4.2"])
-
-drummer("DRUM:DRUM KIT", "STD", 18, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -2, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1989, "Boston", "stellate")
-placed(0.373, 0.5268, "parents", ["BLUES", "ART POP", "HEARTLAND", "DEADPAN GLAM", "PROTO-PUNK", "FOLK ROCK"])
+# SLOWCORE
+let genre = {
+  name: "SLOWCORE", from: "COLLEGE ROCK", year: 1989, place: "Boston", tempo: 72,
+  feel: {on: 16},
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 1, 6, 1]], chorus: [[1, 7, 6, 5], [1, 6, 4, 5]],
+    bridge: [4, 6, 7, 1],
+  },
+  dials: {
+    room: 25, broken: none, strum: none, pushes: none, pocket: 62, pauses: 5, swells: 25,
+    contrast: 30, touch: 60, dirt: none,
+  },
+  drums: {
+    kick: [0],
+    snare: [8],
+    hat: [],
+    then: none,
+    kit: "Room kit, sampled", level: 18, reverb: 23,
+  },
+  bass: {
+    line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 2, 4]],
+    walks: false, level: 32, reverb: 2,
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[2, 1, 1], [6, 1, 1], [10, 1, 1], [14, 5, 1]],
+    amp: none, level: -15, dark: 0, pan: -9, reverb: 32,
+  },
+  lead: {
+    line: [[0, 5, 1], [2, 4, 1], [4, 5, 1], [5, 4, 1], [7, 3, 1], [13, 4, 1], [15, 2, 1]],
+    level: -2, pan: 23, reverb: 36,
+  },
+}

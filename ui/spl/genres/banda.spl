@@ -1,32 +1,36 @@
-# BANDA, MEXICAN · 128 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js banda
-use "genres"
-use "grooves"
-
-genre("BANDA", "POLKA")
-tradition("MEXICAN")
-tempo(128, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("DANCE", 8)
-verse("I V I V")
-chorus("I V I V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "..x.x.x...x.x.x.", T: "......x.......x."})
-themes(themes_polka())
-
-drummer("DRUM:DRUM KIT", "STD", -6, 0)
-bass("PATCH:Tuba, sampled", "TUBA", 0, 18, 0)
-chair3("ANALOG:CLARINET", "CLARINET", "HORN", "STAB", -7, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -20, 2)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
-
-began(1938, "Mazatlán", "stellate")
-placed(0.2479, 0.6945, "parents", ["POLKA", "NORTENO", "PIZZICA", "CORRIDOS", "SCHLAGER"])
+# BANDA
+let genre = {
+  name: "BANDA", from: "POLKA", group: "MEXICAN", year: 1938, place: "Mazatlán", tempo: 128,
+  meter: "4/4",
+  feel: {swing: 52},
+  harmony: {
+    verse: [[1, 5, 1, 5], [1, 5, 5, 1]], chorus: [[1, 5, 1, 5], [4, 1, 5, 5]],
+  },
+  form: {plan: "dance"},
+  dials: {
+    graces: none, runs: 10, thirds: 25, answers: 25, fills: 30, pauses: none, hurries: none,
+    slows: 10, accents: 25, echoes: none,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [2, 4, 6, 10, 12, 14],
+    tom: [6, 14],
+    then: [{snare: [2, 4, 6, 10, 11, 12, 14], tom: [6, 12, 13, 14]}],
+    kit: "Orchestral kit, sampled", level: -6, reverb: 16,
+  },
+  bass: {
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 1, 1], [28, 2, 1], [30, 4, 1]],
+    level: 18,
+  },
+  chords: {
+    sound: "Clarinet, sampled", player: "CLARINET",
+    line: [[4, 5, 2], [12, 5, 2]],
+    level: -7, pan: -18, reverb: 23, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 8, 2], [8, 7, 2], [10, 5, 2], [12, 3, 4]],
+    sings: "LATIN", level: -20, pan: -4, reverb: 27, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "latin", mix: "MEXICAN"},
+}

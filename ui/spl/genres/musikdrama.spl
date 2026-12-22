@@ -1,32 +1,34 @@
-# MUSIKDRAMA, OPERA · 72 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js musikdrama
-use "genres"
-use "grooves"
-
-genre("MUSIKDRAMA", "FADO")
-tradition("OPERA")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("E", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse("II V VI II V VI II V")
-chorus("II V VI II V VI II V")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1..2.6.......6..", "1...........4--.", ".54555.4....523-"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1865, "Munich", "stellate")
-placed(0.1628, 0.9341, "near FADO", ["FADO", "SYMPH POEM", "SHOW TUNE", "SCOTSFIDDLE", "VERISMO", "CLASSICAL"])
+# MUSIKDRAMA
+let genre = {
+  name: "MUSIKDRAMA", group: "OPERA", year: 1865, place: "Munich", tempo: 72,
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths",
+    verse: [[2, 5, 6, 2, 5, 6, 2, 5], [1, 6, {chord: 2, as: "dim"}, 5, 1, 6, {chord: 7, as: "dim"}, 5]],
+    chorus: [[2, 5, 6, 2, 5, 6, 2, 5], [1, {chord: 1, as: "7"}, 4, 2, {chord: 7, as: "dim"}, 3, 6, 5]],
+    bridge: [1, 5, 5, 1], settle: true, lean: true,
+  },
+  form: {plan: "arc"},
+  dials: {
+    tremolo: 25, layers: 0, rubato: 30, slows: 30, swells: 50, contrast: 35, touch: 70,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
+  bass: {
+    sound: "Low cello, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 2, 1], [5, 6, 1], [13, 6, 1]],
+    level: 14, reverb: 22,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[0, 1, 1], [12, 4, 3]],
+    plays: "line", level: -10, pan: -12, reverb: 33,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[1, 5, 1], [2, 4, 1], [3, 5, 1], [4, 5, 1], [5, 5, 1], [7, 4, 1], [12, 5, 1], [13, 2, 1], [14, 3, 2]],
+    phrases: "long", sings: "OPERA TENOR", level: -21, pan: 12, echo: 10, reverb: 42,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {sound: "opera", mix: "OPERA", glue: 3},
+}

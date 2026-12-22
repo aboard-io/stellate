@@ -1,32 +1,42 @@
-# SOCA, TRINIDAD · 156 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js soca
-use "genres"
-use "grooves"
-
-genre("SOCA", "")
-tradition("TRINIDAD")
-tempo(156, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("F", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("DANCE", 16)
-verse(cycle("FOUR"))
-chorus(cycle("IV"))
-bridge(cycle("FOUR"))
-
-drums({K: four(), B: "x.xx.xx.xx.xx.x.", H: sixteenths()})
-themes(["1..1..1.5..5..5.", "..3...3...3...3.", "5-5-6-5-3-1-----"])
-
-drummer("DRUM:PERC KIT", "PERC", 5, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, 1, 0)
-chair3("FM6:BRASS", "HORNS", "HORN", "STAB", 3, 0)
-lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 7, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 15, 25, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 30, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, ["HARM", "SQUARE"])
-
-began(1979, "Port of Spain", "stellate")
-placed(0.6427, 0.6211, "parents", ["CALYPSO", "SKA", "MERENGUE", "MAMBO", "BHANGRA", "MUSIC-HALL"])
+# SOCA
+let genre = {
+  name: "SOCA", from: "CALYPSO", year: 1979, tempo: 156,
+  feel: {loose: false},
+  key: "F",
+  harmony: {
+    verse: [[1, 5, 6, 4], [1, 4, 5, 5]], chorus: [[1, 1, 5, 5], [1, 4, 5, 1]],
+    bridge: [1, 5, 6, 4], held: true,
+  },
+  form: {plan: "dance", bars: 16},
+  dials: {
+    varies: none, thirds: none, answers: 20, strum: none, busy: 58, fills: 25, claps: 30,
+    stomp: 25, lilt: none, hurries: 5,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    tom: [],
+    rim: [],
+    bell: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14],
+    then: [{snare: [6, 14]}],
+    level: 5, echo: 0, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "Square bass", player: "BASS",
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 5, 1], [11, 5, 1], [14, 5, 1], [16, 4, 1], [19, 4, 1], [22, 4, 1], [24, 5, 1], [27, 5, 1], [30, 7, 1]],
+    level: 1, effect: {type: "warm", amount: 50, mix: 80},
+  },
+  chords: {
+    sound: "Brass section, sampled", player: "HORNS",
+    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
+    plays: "chords", level: 3, pan: -12, echo: 15, reverb: 25, grows: none,
+  },
+  lead: {
+    sound: "Trumpet, sampled", player: "TRUMPET",
+    line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 6]],
+    phrases: "vary", in_thirds: true, level: 7, pan: 12, chorus: 0, echo: 15, reverb: 30,
+    moves: none, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {glue: 5},
+}

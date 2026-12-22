@@ -90,6 +90,7 @@
   "track.vol": "Sets the level of a track. This name works in the console only, and a script uses `track.level`.",
   "note.add": "Adds one note at a step, counted from 0, with its pitch, its length in steps and its velocity.",
   "phrase.put": "Writes a phrase into the current place, from the step you give.",
-  "view.set": "Opens another window by its name. This name works in the console only."
+  "view.set": "Opens another window by its name. This name works in the console only.",
+  "genre": "Chooses a genre, changes one field of its script, or plays a song in it. `genre minuet` chooses, `genre dials.trills 60` changes, and `genre hear` plays."
  }
 }

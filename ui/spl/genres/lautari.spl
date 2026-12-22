@@ -1,31 +1,36 @@
-# LAUTARI, BALKAN · 132 BPM, straight, 4/4, in C HAR.
-# Run from an empty machine: node tools/genres.js lautari
-use "genres"
-use "grooves"
-
-genre("LAUTARI", "GAMELAN")
-tradition("BALKAN")
-tempo(132, 0)
-meter("4/4")
-key("C", "HAR", "HAR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: four(), H: eighths()})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", -1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -11, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1986, "Clejani", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "BEIRUT TARAB", "MUWASHSHAH", "SHAABI", "TARAB", "NUBA"])
+# LAUTARI
+let genre = {
+  name: "LAUTARI", from: "DOINA", year: 1986, place: "Clejani", tempo: 132, key: "C",
+  harmony: {
+    follow: "degree", verse: [[1, 1, 7, 1], [1, 1, 4, 1]], chorus: [[1, 4, 5, 1], [4, 7, 5, 1]],
+    bridge: [4, 1, 7, 1], held: true, settle: false, lean: false,
+  },
+  form: {plan: "arc", even: false},
+  practice: none,
+  dials: {
+    trills: 25, graces: 20, turns: none, melisma: none, runs: 15, thirds: 15, unison: 20,
+    drone: none, rubato: none, pauses: none, hurries: 15, slows: none,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    plays: true, level: -7, reverb: 23,
+  },
+  bass: {
+    sound: "Upright bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: 18, reverb: 23,
+  },
+  chords: {
+    sound: "Fiddle, sampled", player: "FIDDLE",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    level: -1, dark: 1, pan: 1, chorus: 20, echo: 10, reverb: 31,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung",
+    line: [[0, 8, 2], [2, 9, 2], [4, 8, 2], [6, 6, 2], [8, 5, 2], [10, 4, 2], [12, 5, 2], [14, 6, 2]],
+    phrases: "long", in_thirds: false, sings: "THROAT", level: -11, dark: 2, pan: 12, chorus: 0,
+    echo: 15, reverb: 35, moves: none,
+  },
+}

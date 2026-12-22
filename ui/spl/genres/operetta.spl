@@ -1,32 +1,32 @@
-# OPERETTA, OPERA · 116 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js operetta
-use "genres"
-use "grooves"
-
-genre("OPERETTA", "FADO")
-tradition("OPERA")
-tempo(116, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V I V I IV V I")
-chorus("I V I V I IV V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1.......4.1.6-.1", "1...1...........", "5.5.5..4...3-4-."])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", 4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1878, "London", "stellate")
-placed(0.1788, 0.9562, "parents", ["FADO", "CLASSICAL", "BARCAROLLE", "BEL CANTO", "CHANSON", "SCOTSFIDDLE"])
+# OPERETTA: words first and fast, a syllable a note, a bass and an off-beat chord, and a chorus that repeats the
+# last line.
+let genre = {
+  name: "OPERETTA", from: "GRAND OPERA", year: 1878, place: "London", tempo: [128, 152],
+  key: "E",
+  harmony: {
+    voicing: "triads",
+    verse: [[1, 5, 1, 5, 1, 4, 5, 1], [1, 1, {chord: 6, as: "7"}, 2, 5, 5, 1, 1]],
+    chorus: [[1, 5, 1, 5, 1, 4, 5, 1], [4, 4, 1, 1, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+  },
+  form: {plan: "strophic"},
+  dials: {
+    tremolo: none, leaps: 10, thirds: 15, lilt: 15, rubato: 20, slows: 20, swells: none,
+    contrast: none,
+  },
+  drums: {
+    kick: [],
+    tom: [],
+    rim: [],
+    plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11,
+  },
+  bass: {line: [[0, 1, 3], [8, 5, 3]], level: 12, reverb: 21},
+  chords: {
+    line: [[[4, 3, 2], [12, 3, 2]], [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]]],
+    level: 4, pan: -11, reverb: 33,
+  },
+  lead: {
+    line: [[[0, 5, 2], [2, 5, 2], [4, 5, 2], [6, 5, 2], [8, 4, 2], [10, 4, 2], [12, 3, 2], [14, 3, 2]], [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1], [5, 3, 1], [6, 3, 1], [7, 4, 1], [8, 5, 2], [10, 3, 2], [12, 1, 4]]],
+    phrases: "long", level: -22, pan: 16, chorus: 0, echo: 10, reverb: 42, effect: none,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+  },
+}

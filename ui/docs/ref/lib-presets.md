@@ -20,6 +20,7 @@ Table: Functions of presets
 | [`voice`](#voice) | Returns a plain voice: four operators, two LFOs, six routes and the filter. |
 | [`patch`](#patch) | Returns a patch preset. |
 | [`op`](#op) | Returns the preset of one operator. |
+| [`entry`](#entry) | ---- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is called in the library, where it stands there, and ref, the name or number it has where it is kept. |
 | [`pad`](#pad) | Returns a plain pad of a kit. |
 | [`hat_choke`](#hat-choke) | Returns the choke group of a pad. |
 | [`kit`](#kit) | Returns a drum kit preset with eight pads. |
@@ -199,6 +200,20 @@ say saw.op.detune
 ```
 
 See also: [`operator`](lib-presets.md#operator), [`patch`](lib-presets.md#patch).
+
+## entry
+
+```text
+entry(e)
+```
+
+---- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is called in the library, where it stands there, and ref, the name or number it has where it is kept.
+
+Table: Parameters of entry
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `e` |  |  |
 
 ## pad
 

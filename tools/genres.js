@@ -1,26 +1,25 @@
-// The factory's genres from their scripts (docs/STELLATE88.md 54, step 6): each genre is an SPL program,
-// ui/spl/genres/NAME.spl, in the words of ui/spl/libraries/genres.spl (GENRE DESIGN's commands) and ui/spl/libraries/grooves.spl (the drum
-// patterns, themes and changes many genres share). Here each is run from an empty machine (the screen booted headless,
-// tests/ui/harness.js) and the genre it leaves is written as data: ui/genres.json, which the band reads.
+// The factory's genres from their scripts: each genre is an SPL program, ui/spl/genres/NAME.spl, that says what it takes
+// from another genre and what differs (ui/genre-spl.js has every field). Here each is run and written as data:
+// ui/genres.json, which the band reads.
 //   node tools/genres.js                  run every script in ui/spl/genres/index.json's order, write ui/genres.json
 //   node tools/genres.js --check          the same, written nowhere: fails unless it equals ui/genres.json to the byte
+//   node tools/genres.js --map            place the genres again by how alike they are (ui/spl/genres/map.json), then write
 //   node tools/genres.js NAME             one genre ("HOUSE", or its file's name), printed as data
-//   node tools/genres.js --port [--force] the other way, once: ui/genres.json as scripts, grooves.spl and the index (a script
-//                                         tidied by hand, its heading no longer the port's, is kept unless --force)
 'use strict';
 const { named } = require('../ui/library.js');
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.join(UI, 'spl', 'genres'), OUT = path.join(UI, 'genres.json');
 
 // ---------------------------------------------------------------- the file, as it has always been written
 // (a genre a line; x and y as decimals even when whole; letters past ASCII escaped; `place` before `yearSource` when
 // the date is Stellate's own, after it otherwise, and left out when nobody agrees where)
-const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
-  'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'notes', 'tags', 'bpmLo', 'bpmHi', 'progs', 'tunes', 'beats', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
+const KEYS = ['name', 'family', 'tradition', 'score', 'motion', 'tuning', 'practice', 'dials', 'bpm', 'swing', 'key', 'meter', 'mode', 'subj', 'follow', 'chord', 'plan', 'secbars', 'hold', 'anchor', 'keys', 'walk', 'sent', 'kit', 'cycles', 'cycleNames',
+  'sounds', 'who', 'look', 'amp', 'flags', 'drums', 'themes', 'glue', 'trim', 'tone', 'colour', 'extras', 'chance', 'always', 'never', 'contour', 'choose', 'changes', 'then', 'blend', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'as', 'notes', 'tags', 'bpmLo', 'bpmHi', 'progs', 'tunes', 'beats', 'sections', 'vars', 'vary', 'each', 'barsLo', 'barsHi', 'must', 'norep', 'curve', 'lift', 'code', 'x', 'y', 'placed', 'order', 'parent', 'kin', 'year'];
 const dec = n => Number.isInteger(n) ? n + '.0' : String(n);
 const ascii = s => s.replace(/[\u0080-￿]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
 const line = g => {
   const tail = g.yearSource === 'stellate' ? ['place', 'yearSource'] : ['yearSource', 'place'];
+  const lost = Object.keys(g).find(k => g[k] !== undefined && !KEYS.includes(k) && !tail.includes(k)); if (lost) throw Error(g.name + ' has ' + lost + ', which ui/genres.json has no place for');
   return '{' + KEYS.concat(tail).filter(k => g[k] !== undefined).map(k => JSON.stringify(k) + ':' + (k === 'x' || k === 'y' ? dec(g[k]) : JSON.stringify(g[k]))).join(',') + '}';
 };
 const file = (head, genres) => ascii('{\n"about": ' + JSON.stringify(head.about) + ',\n"fields": ' + JSON.stringify(head.fields) + ',\n"genres": [\n' + genres.map(line).join(',\n') + '\n],\n"studies": [\n' + head.studies.map(s => JSON.stringify(s)).join(',\n') + '\n]}\n');
@@ -68,82 +67,87 @@ function compileStudy(study, band) {
   return entry;
 }
 
-async function build(only) {
-  const { boot } = require('../tests/ui/harness');
-  const H = boot(); await H.ready;
-  const A = global.window.S88App, C = global.window.S88C, U = global.window.S88State.U, Spl = global.window.S88Spl;
-  await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
-  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), out = [];
-  for (const [i, name] of index.genres.entries()) {
-    if (only && name !== only) continue;
-    const src = fs.readFileSync(path.join(DIR, name + '.spl'), 'utf8');
-    U.design.g = null;
-    const r = await Spl.run(src, A.splHost);
-    if (!r.ok) throw new Error('ui/spl/genres/' + name + '.spl:' + r.line + ': ' + r.error);
-    const g = U.design.g; if (!g) throw new Error('ui/spl/genres/' + name + '.spl made no genre');
-    if (slug(g.name) !== name) throw new Error('ui/spl/genres/' + name + '.spl makes ' + g.name + ': its file would be ' + slug(g.name) + '.spl');
-    g.order = i; // (the band's order is the index's)
-    out.push(JSON.parse(JSON.stringify(g)));
+globalThis.window ??= {};   // (the model and the band write themselves there)
+const G = require('../ui/genre-spl.js'), MAP = path.join(DIR, 'map.json');
+const loadSpl = () => { const box = vm.createContext({ window: { S88: require('../ui/model.js') }, console }); vm.runInContext(fs.readFileSync(path.join(UI, 'os', 'core', 'spl.js'), 'utf8'), box); vm.runInContext(fs.readFileSync(path.join(UI, 'os', 'core', 'defs.js'), 'utf8'), box); return box.window; };
+const HOST = { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null };
+// who stands where in the machine's band picture, by who plays
+const looks = who => { const of = (w, own) => /SINGER|CHOIR|VOX|MC|CANTE|BARITONE/.test(w) ? 'SINGER' : /GUITAR|GTR|OUD|LUTE|BANJO|SITAR|KOTO|DULCIMER|TAR$/.test(w) ? 'GUITAR' : /SAX|FLUTE|TRUMPET|HORN|FIDDLE|VIOLIN|CELLO|CLARINET|SHAKU|BRASS/.test(w) ? 'HORN' : /SYNTH|PAD|ARP|STAB|SQUARE/.test(w) ? 'SYNTH' : own; return [of(who[1] || '', 'KEYS'), of(who[2] || '', 'KEYS')]; };
+
+/** every genre's script run, each after the one it is from: { maps, wholes, genres } by name, in the index's order */
+async function run(names, need) {
+  const W = loadSpl(), Spl = W.S88Spl, D = W.S88D, read = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f), 'utf8'));
+  const list = d => (Array.isArray(d) ? d : d.presets || d.patches || d.kits || Object.values(d)).map(p => String(p.name).toUpperCase());
+  const have = f => { const s = new Set(list(read(f)).map(n => n.toLowerCase())); return n => s.has(n.toLowerCase()); };
+  const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => (D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t };
+  const maps = new Map(), wholes = new Map(), genres = new Map(), src = new Map();
+  for (const id of names) {
+    const text = fs.readFileSync(path.join(DIR, id + '.spl'), 'utf8'), session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, r = await Spl.run(text, HOST, session);
+    if (!r.ok) throw Error('ui/spl/genres/' + id + '.spl:' + r.line + ': ' + r.error);
+    const m = session.vars.get('genre'); if (!m || !m.name) throw Error('ui/spl/genres/' + id + '.spl makes no genre. Write let genre = {name: ...}');
+    if (slug(m.name) !== id) throw Error('ui/spl/genres/' + id + '.spl makes ' + m.name + ': its file would be ' + slug(m.name) + '.spl');
+    maps.set(m.name, JSON.parse(JSON.stringify(m))); src.set(m.name, [id, text]);
   }
-  U.design.g = null;
+  const open = new Set(), whole = name => {
+    if (wholes.has(name)) return wholes.get(name); const m = maps.get(name); if (!m) return null;
+    const [id, text] = src.get(name), at = G.places(text), fail = (p, say) => { throw Error('ui/spl/genres/' + id + '.spl:' + (at.get(p) || at.get(p.split('.')[0]) || { line: 1 }).line + ': ' + say); };
+    if (open.has(name)) fail('from', 'from goes round in a circle: ' + [...open, name].join(', ')); open.add(name);
+    let w; try { w = G.resolve(m, whole); } catch (e) { fail(e.path || '', e.message); }
+    open.delete(name); wholes.set(name, w);
+    const made = G.make(w, o); if (made.errors) fail(made.errors[0].path, made.errors.map(e => e.path + ' ' + e.say).join('. '));
+    genres.set(name, made.genre); return w;
+  };
+  for (const name of need || maps.keys()) whole(name);
+  return { maps, wholes, genres };
+}
+
+async function build(only) {
+  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), at = JSON.parse(fs.readFileSync(MAP, 'utf8')), out = [];
+  const { maps, genres } = await run(index.genres), list = [...maps.keys()].map(n => genres.get(n));
+  if (!only || index.genres.includes(only)) list.forEach((g, i) => {
+    const p = at[g.name] || { x: 0.5, y: 0.5, near: [] };
+    if (only && slug(g.name) !== only) return;
+    out.push(Object.assign(g, { family: g.tag, look: looks(g.who), x: p.x, y: p.y, placed: 'map', order: i, kin: p.near }));
+  });
   // Each repertoire entry owns its score, edition and listening cues.
-  const dir = path.join(UI, 'spl', 'repertoire');
+  const dir = path.join(UI, 'spl', 'repertoire'), Spl = loadSpl().S88Spl, band = require('../ui/stellate.js');
+  band.usePresets({ patches: JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8')), kits: JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8')) });
+  band.setGenres(list);
   index.studies = [];
   for (const file of fs.readdirSync(dir).filter(f => f.endsWith('.spl')).sort()) {
     if (only && only + '.spl' !== file) continue;
     const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
-    const result = await Spl.run(fs.readFileSync(path.join(dir, file), 'utf8'), { ...A.splHost, has: () => false }, session);
+    const result = await Spl.run(fs.readFileSync(path.join(dir, file), 'utf8'), HOST, session);
     if (!result.ok) throw Error(file + ':' + result.line + ': ' + result.error);
     const study = session.vars.get('study');
     if (!study || slug(study.name) + '.spl' !== file || index.genres.includes(slug(study.name))) throw Error('Check study name in ' + file);
-    index.studies.push(compileStudy(study, require('../ui/stellate.js')));
+    index.studies.push(compileStudy(study, band));
   }
   return { index, genres: out };
 }
 
-// ---------------------------------------------------------------- data to scripts (the port)
-// (the script's text is the screen's own: A.designGenreScript, what SCRIPT shows for a genre on GENRE DESIGN)
-const MADE = /^# [^\n]*(?::| ·) \d+ BPM, (straight|swung \d+), [0-9/]+, in [A-G]#? [A-Z]+\.\n# Run from an empty machine/; // (a script as the port writes it: its heading)
-async function port(force) {
-  const { boot } = require('../tests/ui/harness');
-  const H = boot(); await H.ready;
-  const A = global.window.S88App, say = A.designGenreScript, fn = name => A.designGenreFile(name).replace(/_/g, '__').replace(/-/g, '_');
-  const J = JSON.parse(fs.readFileSync(OUT, 'utf8')), G = J.genres;
-  const part = (g, word) => new RegExp('^' + word + '\\((.*)\\)$', 'm').exec(say(g))[1]; // (a line of a genre's script)
-  const drumsText = d => part(Object.assign({}, G[0], { drums: d }), 'drums'), numerals = c => part(Object.assign({}, G[0], { cycles: [c], cycleNames: [] }), 'verse');
-  // what many genres share, named after the first that plays it
-  const count = keyOf => { const m = new Map(); for (const g of G) { const k = keyOf(g); if (!m.has(k)) m.set(k, { first: g, n: 0, all: [] }); m.get(k).n++; m.get(k).all.push(g.name); } return m; };
-  const D = count(g => JSON.stringify(g.drums)), T = count(g => JSON.stringify(g.themes));
-  const cyc = new Map(); for (const g of G) g.cycleNames.forEach((n, i) => { if (n) cyc.set(n, g.cycles[i]); });
-  const sharedD = [...D.values()].filter(v => v.n > 1 && Object.keys(v.first.drums).length), sharedT = [...T.values()].filter(v => v.n > 1);
-  const who = v => '# ' + v.all.join(', ').replace(/(.{96}[^,]*,) /g, '$1\n# ') + '\n';
-  let lib = '# The grooves many genres share (THE LIBRARY\'s, spec 50), each named after the first genre that plays it: the changes\n'
-    + '# players know by name, drum patterns, and sets of three themes (bass, third chair, lead). A genre\'s script says\n'
-    + '# drums(drums_house()) or themes(themes_house()) where it plays one of these. use "grooves" (with "genres": a\n'
-    + '# pattern here may be said in its words, four(), backbeat(), spread(5, 16, 0))\n\n'
-    + '# ---- the changes: a bar a chord, numerals of the mode\ndef cycle(name)\n  let all = {}\n'
-    + [...cyc].map(([n, c]) => '  all[' + JSON.stringify(n) + '] = ' + numerals(c) + '\n').join('')
-    + '  if not has(all, name)\n    fail "NO CHANGES CALLED " + name\n  end\n  return {name: name, chords: all[name]}\nend\n\n# ---- the drum patterns (' + sharedD.length + '), and who plays each\n';
-  for (const v of sharedD) lib += who(v) + 'def drums_' + fn(v.first.name) + '()\n  return ' + drumsText(v.first.drums) + '\nend\n\n';
-  lib += '# ---- the themes (' + sharedT.length + ' sets: the bass\'s, the third chair\'s, the lead\'s), and who plays each\n';
-  for (const v of sharedT) lib += who(v) + 'def themes_' + fn(v.first.name) + '()\n  return [' + v.first.themes.map(t => JSON.stringify(t)).join(', ') + ']\nend\n\n';
-  fs.writeFileSync(path.join(UI, 'spl', 'libraries', 'grooves.spl'), lib.replace(/\n+$/, '\n'));
-  fs.mkdirSync(DIR, { recursive: true });
-  const seen = new Set(); let wrote = 0;
-  for (const g of G) {
-    const s = slug(g.name); if (seen.has(s)) throw new Error('two genres would be ' + s + '.spl'); seen.add(s);
-    if (s !== A.designGenreFile(g.name)) throw new Error('the screen would call ' + g.name + '\'s script ' + A.designGenreFile(g.name) + '.spl');
-    const at = path.join(DIR, s + '.spl'); if (fs.existsSync(at) && !force && !MADE.test(fs.readFileSync(at, 'utf8'))) continue; // (tidied by hand: kept)
-    const d = D.get(JSON.stringify(g.drums)), t = T.get(JSON.stringify(g.themes));
-    fs.writeFileSync(at, say(g, { drums: d.n > 1 && Object.keys(g.drums).length ? 'drums_' + fn(d.first.name) : '', themes: t.n > 1 ? 'themes_' + fn(t.first.name) : '', cycles: true, run: 'Run from an empty machine: node tools/genres.js ' + s })); wrote++;
-  }
-  fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify({ about: J.about, fields: J.fields, genres: G.map(g => slug(g.name)) }, null, 1) + '\n');
-  process.stderr.write('wrote ' + wrote + ' scripts (' + (G.length - wrote) + ' kept), ui/spl/libraries/grooves.spl (' + cyc.size + ' changes, ' + sharedD.length + ' drum patterns, ' + sharedT.length + ' theme sets) and the index\n');
+// ---------------------------------------------------------------- the map: every genre placed by how alike it is to the rest
+// Distances from G.likeness, laid flat (classical scaling), then each eased toward its nearest and away from any it covers
+async function draw() {
+  const index = JSON.parse(fs.readFileSync(path.join(DIR, 'index.json'), 'utf8')), { maps, wholes } = await run(index.genres), names = [...maps.keys()], T = names.map(n => G.traits(wholes.get(n))), n = names.length;
+  const D = T.map(a => T.map(b => a === b ? 0 : G.likeness(a, b))), B = D.map(r => r.map(d => d * d)), row = B.map(r => r.reduce((a, b) => a + b, 0) / n), all = row.reduce((a, b) => a + b, 0) / n;
+  for (let i = 0; i < n; ++i) for (let j = 0; j < n; ++j) B[i][j] = -0.5 * (B[i][j] - row[i] - row[j] + all);
+  const axis = (k, but) => { let v = Array.from({ length: n }, (_, i) => Math.sin(i * (k + 1.7) + k)), l = 0; for (let t = 0; t < 300; ++t) { if (but) { const d = v.reduce((s, x, i) => s + x * but[i], 0); v = v.map((x, i) => x - d * but[i]); } const u = B.map(r => r.reduce((s, x, i) => s + x * v[i], 0)); l = Math.hypot(...u) || 1; v = u.map(x => x / l); } return [v, Math.sqrt(l)]; };
+  const [a, la] = axis(0), [b, lb] = axis(1, a), P = names.map((_, i) => [a[i] * la, b[i] * lb]), near = D.map((r, i) => r.map((d, j) => [d, j]).filter(x => x[1] !== i).sort((x, y) => x[0] - y[0]).slice(0, 8));
+  const fit = () => { for (const k of [0, 1]) { const o = P.map(p => p[k]), lo = Math.min(...o), hi = Math.max(...o); P.forEach(p => { p[k] = (p[k] - lo) / (hi - lo); }); } };
+  fit();
+  for (let t = 0; t < 400; ++t) { const pull = 0.06 * (1 - t / 500), gap = 0.034; P.forEach((p, i) => { for (const [, j] of near[i].slice(0, 4)) { p[0] += (P[j][0] - p[0]) * pull; p[1] += (P[j][1] - p[1]) * pull; } });
+    for (let i = 0; i < n; ++i) for (let j = 0; j < i; ++j) { let dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1]; const d = Math.hypot(dx, dy) || 1e-6; if (d < gap) { if (d < 1e-5) { dx = Math.cos(i); dy = Math.sin(i); } const s = (gap - d) / (Math.hypot(dx, dy) || 1) / 2; P[i][0] += dx * s; P[i][1] += dy * s; P[j][0] -= dx * s; P[j][1] -= dy * s; } } if (t % 20 === 19) fit(); }
+  fit();
+  const r4 = x => Math.round((0.03 + 0.94 * x) * 1e4) / 1e4, to = Object.fromEntries(names.map((name, i) => [name, { x: r4(P[i][0]), y: r4(P[i][1]), near: near[i].map(x => names[x[1]]) }]));
+  fs.writeFileSync(MAP, '{\n' + Object.entries(to).map(([k, v]) => JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n}\n');
+  process.stderr.write('placed ' + n + ' genres in ui/spl/genres/map.json\n');
 }
 
-(async () => {
+module.exports = { run, slug, DIR };
+if (require.main === module) (async () => {
   const argv = process.argv.slice(2), rest = argv.filter(a => !a.startsWith('--'));
-  if (argv.includes('--port')) { await port(argv.includes('--force')); process.exit(0); }
+  if (argv.includes('--map')) await draw();
   const t0 = Date.now(), one = rest[0] ? (fs.existsSync(path.join(DIR, rest[0] + '.spl')) ? rest[0] : slug(rest[0])) : '';
   const { index, genres } = await build(one);
   if (one) { if (index.studies.length) genres.push(index.studies[0]); if (!genres.length) throw new Error('no genre ' + rest[0]); process.stdout.write(JSON.stringify(genres[0], null, 1) + '\n'); process.exit(0); }

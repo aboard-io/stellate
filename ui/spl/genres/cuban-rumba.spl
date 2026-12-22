@@ -1,32 +1,34 @@
-# CUBAN RUMBA, AFRO-CUBAN · 104 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js cuban-rumba
-use "genres"
-use "grooves"
-
-genre("CUBAN RUMBA", "COUNTRY")
-tradition("AFRO-CUBAN")
-tempo(104, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("G", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("LIFT"))
-bridge(cycle("DEPART"))
-
-drums({K: "x.....x...x.....", H: "..x.x..x..x.x..x", R: "x..x..x..x..x..."})
-themes(["..3..1-4..13.1..", "..........6.....", "1...1..........."])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 1)
-bass("PHYS:PLUCK", "BASS", 0, 11, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -13, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1956, "Matanzas", "stellate")
-placed(0.4337, 0.5038, "near COUNTRY", ["COUNTRY", "MTN CTRY", "SKIFFLE", "ALT COUNTRY", "NEOTRAD CTRY", "SON CUBANO"])
+# CUBAN RUMBA
+let genre = {
+  name: "CUBAN RUMBA", group: "AFRO-CUBAN", year: 1956, place: "Matanzas", tempo: 104,
+  feel: {swing: 52, loose: true},
+  key: "G", tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 1], [1, 5, 5, 1]], chorus: [[4, 5, 1, 6], [1, 4, 5, 5]],
+    bridge: [4, 1, 2, 5], held: true, lean: true,
+  },
+  form: {plan: "dance"},
+  dials: {melisma: 15, answers: 40, layers: 25, busy: 60, cross: 40, hurries: 20},
+  drums: {
+    kick: [0, 6, 10],
+    hat: [2, 4, 7, 10, 12, 15],
+    rim: [0, 3, 6, 9, 12],
+    kit: "Hand drum kit, sampled", level: -2, dark: 1, reverb: 16,
+  },
+  bass: {
+    line: [[2, 3, 1], [5, 1, 2], [7, 4, 1], [10, 1, 1], [11, 3, 1], [13, 1, 1]],
+    level: 11,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[10, 6, 1]],
+    level: -13, dark: 1, pan: -1, reverb: 15,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 1, 1], [4, 1, 1]],
+    in_thirds: true, sings: "LATIN", level: -13, dark: 1, pan: -5, echo: 15, reverb: 27,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "latin", mix: "LATIN"},
+}

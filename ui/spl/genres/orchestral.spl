@@ -1,32 +1,35 @@
-# ORCHESTRAL, SYMPHONIC · 88 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js orchestral
-use "genres"
-use "grooves"
-
-genre("ORCHESTRAL", "")
-tradition("SYMPHONIC")
-tempo(88, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("D", "AEO", "AEO")
-harmony("NINE", "DEG")
-form("ARC", 8)
-verse(cycle("SYNTH"))
-chorus(cycle("RELMIN"))
-bridge(cycle("UP45"))
-
-drums({T: "x.......x.......", K: "x..............."})
-themes(["1-------5-------", "3-------4-------", "5---3---4---1---"])
-
-drummer("DRUM:PERC KIT", "PERC", 1, 0)
-bass("FM6:BRASS", "TUBA", 0, -2, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -21, 0)
-lead("FM6:TRUMPET", "HORNS", "HORN", "LONG", "NONE", 5, 0)
-colour(0, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 0, 60, "NONE", 0, "FREE", -10)
-colour(3, "OFF", 0, 0, 0, 10, 60, "VIB", 1, "FREE", 10)
-rules(1, 0, 2, ["LEAN", "HARM"])
-
-began(1750, "Vienna", "common")
-placed(0.0205, 0.5806, "near ORCHESTRAL", ["ROMANTIC", "TRAILER", "NATIONALISM", "SYMPH POEM", "SYMPHONY", "HUI OPERA"])
+# ORCHESTRAL
+let genre = {
+  name: "ORCHESTRAL", group: "SYMPHONIC", year: 1750, place: "Vienna", dated: "common",
+  tempo: 88, key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "ninths", verse: [[1, 6, 3, 7], [1, 4, 7, 5]],
+    chorus: [[6, 4, 1, 5], [6, 7, 3, 1]], bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  form: {plan: "arc"},
+  dials: {
+    trills: 10, tremolo: 20, slows: 20, swells: 25, accents: 20, echoes: 20, contrast: 40,
+  },
+  drums: {
+    kick: [0],
+    tom: [0, 8],
+    kit: "Orchestral kit, sampled", level: 1, reverb: 55,
+  },
+  bass: {
+    sound: "Low cello, sampled", player: "TUBA",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: -2, reverb: 50,
+  },
+  chords: {
+    sound: "String section, sampled", player: "STRINGS",
+    line: [[0, 3, 8], [8, 4, 8]],
+    level: -21, pan: -10, chorus: 20, reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
+  },
+  lead: {
+    sound: "Brass section, sampled", player: "HORNS",
+    line: [[0, 5, 4], [4, 3, 4], [8, 4, 4], [12, 1, 4]],
+    phrases: "long", in_thirds: true, sings: "ART SONG", level: 5, pan: 10, echo: 10,
+    reverb: 60, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
+}

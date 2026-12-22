@@ -1,32 +1,36 @@
-# COLLEGE ROCK, INDIE ROCK · 108 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js college-rock
-use "genres"
-use "grooves"
-
-genre("COLLEGE ROCK", "BLUES")
-tradition("INDIE ROCK")
-tempo(108, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("V VI V III")
-chorus("V VI V III")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x..x....", S: backbeat(), H: sixteenths()})
-themes(["..1.......11-...", "..4...3...4.....", "434545-5...32..."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 26, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1983, "Athens", "stellate")
-placed(0.473, 0.569, "parents", ["BLUES", "LEEDS GOTH", "POST-BRITPOP", "FOLK ROCK", "WORSHIP", "BRITPOP"])
+# COLLEGE ROCK
+let genre = {
+  name: "COLLEGE ROCK", from: "JANGLE POP", year: 1983, place: "Athens", tempo: 108,
+  feel: {on: 8},
+  key: "G",
+  harmony: {
+    follow: "semitone", verse: [[5, 6, 5, 3], [1, 6, 4, 5]],
+    chorus: [[5, 6, 5, 3], [4, 1, 2, 5]], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  dials: {
+    room: 10, thirds: none, broken: 25, strum: 25, contrast: 20, space: none, dirt: 15,
+    bright: none,
+  },
+  drums: {
+    kick: [0, 6, 8, 11],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [],
+    then: [{kick: [0, 3, 8, 10]}],
+    with_bass: false, level: 2, reverb: 22, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 3, 1], [26, 3, 1], [28, 5, 1], [30, 5, 1]],
+    level: 26, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "Clean guitar, sampled",
+    line: [[2, 4, 1], [6, 3, 1], [10, 4, 1]],
+    plays: "chords", level: 29, pan: -17, chorus: 15, reverb: 29, effect: none, moves: none,
+  },
+  lead: {
+    line: [[0, 4, 1], [1, 3, 1], [2, 4, 1], [3, 5, 1], [4, 4, 1], [5, 5, 2], [7, 5, 1], [11, 3, 1], [12, 2, 1]],
+    sings: "GRUNGE", level: -9, pan: 22, echo: 15, reverb: 32,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 4},
+}

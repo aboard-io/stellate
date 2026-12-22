@@ -1,32 +1,25 @@
-# CONTENANCE, MEDIEVAL · 80 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js contenance
-use "genres"
-use "grooves"
-
-genre("CONTENANCE", "CHORALE")
-tradition("MEDIEVAL")
-tempo(80, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1.....5.........", "1...........1...", "534...3.4..3...."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -12, 0)
-chair3("PATCH:Soprano quartet, sung", "CHOIR 4", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -19, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1420, "London", "stellate")
-placed(0.4508, 0.61, "near CHORALE", ["CHORALE", "BADA KHYAL", "SEANNOS", "ANTIPHON", "STICHERON", "ORGANUM"])
+# CONTENANCE: three voices moving together in full thirds and sixths, in three, with nothing harsh until the
+# cadence opens out.
+let genre = {
+  name: "CONTENANCE", from: "ARS NOVA", year: 1420, place: "London", tempo: [84, 104], key: "G",
+  scale: "lydian", tune_scale: "major",
+  harmony: {
+    verse: [[1, 2, 3, 2, 6, 5, 1, 1], [1, 4, 3, 2, 1, 5, 1, 1]], chorus: [4, 3, 2, 1],
+  },
+  dials: {
+    graces: none, thirds: 40, lilt: 5, rubato: none, slows: 20, swells: 15, accents: none,
+    touch: 62,
+  },
+  drums: {reverb: 22},
+  bass: {line: [[0, 1, 8], [8, 1, 4]], reverb: 39},
+  chords: {
+    player: "CHOIR 4",
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4]],
+    plays: "chords", level: -10, pan: -8, reverb: 51,
+  },
+  lead: {
+    line: [[[0, 3, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4]], [[0, 5, 6], [6, 4, 2], [8, 3, 4]]],
+    phrases: "long", in_thirds: true, level: -19, pan: 11, chorus: 10, reverb: 54,
+  },
+  style: {sound: "early", glue: 2},
+}

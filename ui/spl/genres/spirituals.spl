@@ -1,32 +1,33 @@
-# SPIRITUALS, SACRED VOCAL · 72 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js spirituals
-use "genres"
-use "grooves"
-
-genre("SPIRITUALS", "BARBERSHOP")
-tradition("SACRED VOCAL")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("A#", "ION", "PMAJ")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I IV VII I VI V I")
-chorus("I I IV VII I VI V I")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1626.6.21.....5.", "1........3..5...", "53.6555.1-...55."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -14, 0)
-chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -30, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "NONE", -25, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1871, "Nashville", "stellate")
-placed(0.4459, 0.6011, "parents", ["BARBERSHOP", "HYMN", "MBUBE", "SACRED HARP", "POLYCHORAL", "JUBILEE QT"])
+# SPIRITUALS: a choir without instruments, slow, in full harmony that swells and falls away.
+let genre = {
+  name: "SPIRITUALS", group: "SACRED VOCAL", year: 1871, place: "Nashville", tempo: [52, 68],
+  feel: {on: 8},
+  key: "A#", tune_scale: "penta major",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 4, 1, 1, 6, 5, 1], [1, 1, 4, 7, 1, 6, 5, 1]],
+    chorus: [[4, 1, 5, 1], [1, 4, 1, 5]], bridge: [4, 7, 1, 5], settle: true, lean: true,
+  },
+  form: {even: true},
+  practice: "flexible",
+  dials: {
+    melisma: 20, bends: 15, answers: 35, rubato: 35, pauses: 20, slows: 30, swells: 35,
+  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},
+  bass: {
+    sound: "Bass choir, sung", player: "BASS SINGERS",
+    line: [[0, 1, 6], [8, 1, 4], [12, 5, 4]],
+    level: -14, reverb: 19,
+  },
+  chords: {
+    sound: "Soprano quartet, sung", player: "BARITONE",
+    line: [[0, 3, 6], [8, 3, 8]],
+    level: -30, pan: -25, reverb: 35,
+  },
+  lead: {
+    sound: "Soprano quartet, sung", player: "CHOIR",
+    line: [[[0, 5, 3], [3, 6, 1], [4, 5, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]], [[0, 1, 2], [2, 3, 2], [4, 5, 6], [10, 6, 2], [12, 5, 4]]],
+    phrases: "hold", sings: "GOSPEL", level: -25, pan: -4, reverb: 40,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "gospel", mix: "GOSPEL", glue: 3},
+}

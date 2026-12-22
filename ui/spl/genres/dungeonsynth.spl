@@ -1,32 +1,36 @@
-# DUNGEONSYNTH, AMBIENT · 80 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js dungeonsynth
-use "genres"
-use "grooves"
-
-genre("DUNGEONSYNTH", "AMBIENT")
-tradition("AMBIENT")
-tempo(80, 0)
-meter("4/4")
-key("D", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("MINOR"))
-bridge(cycle("BRIDGE"))
-
-drums({})
-themes(["14...6.....4--..", "1...............", "3----2..32-35..2"])
-
-drummer("DRUM:PERC KIT", "PERC", 9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -18, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -20, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-motion_insert(3, "HALL 16", 8, 20)
-rules(1, 0, 2, ["NOKIT"])
-
-began(1994, "Notodden", "stellate")
-placed(0.337, 0.721, "parents", ["AMBIENT", "POST-ROCK", "ART ROCK", "DRAMASCORE", "VAPORWAVE", "NORDIC SCORE"])
+# DUNGEONSYNTH
+let genre = {
+  name: "DUNGEONSYNTH", from: "AMBIENT", year: 1994, place: "Notodden", tempo: 80,
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
+    chorus: [[1, 7, 6, 5], [1, 6, 4, 5]], bridge: [4, 6, 7, 1],
+  },
+  form: {energy: "auto"},
+  dials: {
+    trills: 5, room: none, drone: 20, layers: none, broken: 20, rubato: none, swells: 20,
+    touch: none, space: 65, wear: 30,
+  },
+  drums: {
+    rim: [],
+    kit: "Orchestral kit, sampled", echo: 30, reverb: 60,
+  },
+  bass: {
+    sound: "Ladder bass", player: "UPRIGHT",
+    line: [[0, 1, 1], [1, 4, 1], [5, 6, 1], [11, 4, 3]],
+    level: 32, reverb: 44,
+  },
+  chords: {
+    sound: "Soft saw pad",
+    line: [[0, 1, 1]],
+    level: -18, pan: -18, reverb: 60, grows: none,
+  },
+  lead: {
+    sound: "Glass pad", player: "SINGER",
+    line: [[0, 3, 5], [5, 2, 1], [8, 3, 1], [9, 2, 2], [11, 3, 1], [12, 5, 1], [15, 2, 1]],
+    sings: "OPERA SOPRANO", level: -20, pan: 24, echo: 58, reverb: 60,
+    grows: {type: "HALL 16", low: 8, high: 20},
+  },
+  texture: {sound: none, level: none},
+  style: {mix: "SCORE"},
+}

@@ -1,31 +1,32 @@
-# MODAL JAZZ, JAZZ · 132 BPM, swung 90, 4/4, in F DOR.
-# Run from an empty machine: node tools/genres.js modal-jazz
-use "genres"
-use "grooves"
-
-genre("MODAL JAZZ", "JAZZ")
-tradition("JAZZ")
-tempo(132, 90)
-meter("4/4")
-key("F", "DOR", "DOR")
-harmony("JAZZ", "NONE")
-form("HEAD", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.......x.......", H: "x.xxx.xxx.xxx.xx"})
-themes(themes_jazz())
-
-drummer("DRUM:DRUM KIT", "STD", -2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 18, 0)
-chair3("PATCH:Layered grand, sampled", "CONCERT GRAND", "KEYS", "STAB", 1, 0)
-lead("PATCH:Scooped tenor, sampled", "TENOR SAX", "HORN", "VARY", "NONE", 6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1959, "New York", "stellate")
-placed(0.4555, 0.0156, "parents", ["JAZZ", "INDO JAZZ", "J JAZZ", "ETHIO-JAZZ", "LATIN JAZZ", "CAPE JAZZ"])
+# MODAL JAZZ: one scale for eight bars at a time, chords in fourths, long rests in the tune.
+let genre = {
+  name: "MODAL JAZZ", from: "JAZZ", year: 1959, tempo: [116, 168],
+  feel: {swing: 61},
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+  },
+  dials: {
+    graces: none, bends: none, room: 25, drone: 15, fours: 5, walking: 30, comping: 45,
+  },
+  drums: {
+    kick: [0, 8],
+    snare: [],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    kit: "Brush kit, sampled", level: -2, dark: 1, reverb: 22,
+  },
+  bass: {
+    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4]],
+    level: 18, reverb: 3,
+  },
+  chords: {
+    sound: "Layered grand, sampled",
+    line: [[[0, 3, 6], [6, 5, 2]], [[10, 5, 1], [12, 4, 4]]],
+    level: 1, reverb: 27,
+  },
+  lead: {
+    sound: {"Scooped tenor, sampled": 3, "Muted trumpet, sampled": 3},
+    line: [[[2, 5, 2], [5, 4, 1], [6, 3, 4]], [[0, 8, 6], [8, 7, 2], [10, 5, 6]]],
+    phrases: "long", level: 6, pan: 7, reverb: 38, grows: none,
+  },
+}

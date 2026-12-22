@@ -1,32 +1,29 @@
-# CHRISTMAS, POPULAR SONG · 84 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js christmas
-use "genres"
-use "grooves"
-
-genre("CHRISTMAS", "RAGTIME")
-tradition("POPULAR SONG")
-tempo(84, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("SONG", 8)
-verse("I IV I V I VI II V")
-chorus("I IV I V I VI II V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", H: four(), R: offbeats()})
-themes(["364--...6.......", "..3...2...2.....", "56.6..5...5--6.."])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE"])
-
-began(1942, "New York", "stellate")
-placed(0.2144, 0.6883, "near RAGTIME", ["RAGTIME", "TIN PAN", "BOOGIEWOOGIE", "PARLOUR", "DELPHIC", "JIAHU"])
+# CHRISTMAS
+let genre = {
+  name: "CHRISTMAS", from: "CROONER", year: 1942, place: "New York", tempo: 84,
+  feel: {swing: 62, on: 8},
+  harmony: {
+    voicing: "jazz", verse: [[1, 4, 1, 5, 1, 6, 2, 5], [1, 1, 2, 5, 2, 5, 1, 1]],
+    chorus: [[1, 4, 1, 5, 1, 6, 2, 5], [4, {chord: 4, as: "minor"}, 1, {chord: 6, as: "7"}, {chord: 2, as: "7"}, {chord: 2, as: "7"}, 5, 5]],
+  },
+  dials: {
+    trills: 5, slides: none, thirds: 20, walking: none, broken: 15, rich: 25, pocket: none,
+    rubato: none,
+  },
+  drums: {
+    rim: [2, 6, 10, 14],
+    kit: "Room kit, sampled", level: 1, reverb: 11,
+  },
+  bass: {
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],
+    level: 20, reverb: 9,
+  },
+  chords: {
+    line: [[2, 3, 1], [6, 2, 1], [10, 2, 1]],
+    level: -13, pan: -15, reverb: 20,
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 6, 1], [3, 6, 1], [6, 5, 1], [10, 5, 3], [13, 6, 1]],
+    pan: 9, reverb: 21,
+  },
+}

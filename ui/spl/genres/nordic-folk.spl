@@ -1,31 +1,23 @@
-# NORDIC FOLK, FIDDLE MUSIC · 70 BPM, straight, 4/4, in D# AEO.
-# Run from an empty machine: node tools/genres.js nordic-folk
-use "genres"
-use "grooves"
-
-genre("NORDIC FOLK", "BALLAD")
-tradition("FIDDLE MUSIC")
-tempo(70, 0)
-meter("4/4")
-key("D#", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ballad())
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "BASS", 0, 23, 0)
-chair3("PATCH:Harp, sampled", "HARP", "KEYS", "LINE", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 1)
-colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 26, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 20, 20, 32, "VIB", 1, "FREE", 6)
-rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1853, "Oslo", "stellate")
-placed(0.4459, 0.6011, "parents", ["BALLAD", "NURSERY", "APPALACHIAN", "SEA SHANTY", "BULGARIAN"])
+# NORDIC FOLK: a herding call and a slow song, high and clear, over a plucked zither.
+let genre = {
+  name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: [56, 72], meter: "4/4",
+  key: "D#", scale: "dorian", tune_scale: "dorian",
+  harmony: {held: true, settle: false, lean: true},
+  dials: {
+    trills: 20, varies: none, drone: 35, stomp: none, lilt: none, rubato: 30, slows: 20,
+    touch: 60,
+  },
+  drums: {kit: "Standard kit, sampled", level: 1, reverb: 13},
+  bass: {player: "BASS", line: [[0, 1, 16]], level: 23, reverb: 3},
+  chords: {
+    sound: "Dulcimer, sampled", player: "HARP",
+    line: [[0, 1, 1], [4, 5, 1], [8, 8, 1], [12, 5, 1]],
+    level: -10, pan: -22, echo: 10,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[[0, 8, 6], [6, 9, 1], [7, 8, 1], [8, 5, 8]], [[0, 5, 1], [1, 8, 5], [6, 7, 1], [7, 6, 1], [8, 5, 2], [10, 3, 6]]],
+    sings: "FOLK", level: -21, dark: 1, pan: -8, chorus: 20, echo: 20, reverb: 27,
+    moves: {shape: "vibrato", depth: 1},
+  },
+}

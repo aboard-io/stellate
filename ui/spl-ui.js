@@ -621,7 +621,7 @@ function getWbItems(cat) {
       .concat((idx.songs || []).map(x => ({ id: SR.idOf(x.file), name: x.name || x.file, sub: (x.bpm || 120) + ' BPM · ' + (SR.edited(x.file) ? 'Edited here' : 'SPL song'), path: SR.pathOf(x.file), kind: 'songs', modified: SR.edited(x.file) })));
   }
   if (cat === 'repertoire') return (idx.repertoire || []).map(x => ({ id: x.id || x.name, name: x.name || x.id, sub: [x.composer, x.year].filter(Boolean).join(', ') || 'Score', path: x.path, kind: 'repertoire', modified: false }));
-  if (cat === 'genres') return genreScripts.map(id => ({ id, name: id.replace(/-/g, ' ').replace(/_/g, '-').toUpperCase(), sub: 'Genre', path: 'spl/genres/' + id + '.spl', kind: 'genres', modified: false }));
+  if (cat === 'genres') return genreScripts.concat(window.S88GenreBook.ids().filter(window.S88GenreBook.own)).map(id => ({ id, name: id.replace(/-/g, ' ').replace(/_/g, '-').toUpperCase(), sub: 'Genre', path: 'spl/genres/' + id + '.spl', kind: 'genres', modified: false }));
   if (cat === 'tutorials') {
     const list = (idx.tutorials && idx.tutorials.length) ? idx.tutorials : LEARN_TUTORIALS;
     return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Interactive Tutorial', path: x.path || ('tutorials/' + x.id + '.json'), kind: 'tutorials', modified: false }));
@@ -1178,7 +1178,7 @@ function wbUpdateAcFromCaret(ta, forceOpen) {
   if (!IDE || !ta) return;
   const m = wbGetActiveMethod();
   const lang = IDE.detectLang(ui.wb_cat || 'ui', wbRuntime.meta, ta.value || '');
-  const res = IDE.getCompletions(ta.value || '', ta.selectionStart | 0, wbRuntime.code || '', ui.wb_sel_id, ui.wb_cat || 'ui', lang);
+  const res = (ui.wb_cat === 'genres' && window.S88GenreBook.offer(ta.value || '', ta.selectionStart | 0)) || IDE.getCompletions(ta.value || '', ta.selectionStart | 0, wbRuntime.code || '', ui.wb_sel_id, ui.wb_cat || 'ui', lang);
   wbRuntime.ac.items = res.items || [];
   wbRuntime.ac.word = res.word || '';
   wbRuntime.ac.replace = res.replace || 0;
@@ -1297,6 +1297,16 @@ async function openSongSpl(file, name, leave) {
   if (leave) { ui.hub_open = false; ui.raw_drawer = ''; saveUiStateSync(); }
   flushDraftSync();
   scheduleRender();
+}
+
+/** the genre script in the editor, kept if it runs: its id, or '' with the mistake shown at its line */
+async function saveGenreSource(id) {
+  await ensureBandReady();
+  const GB = window.S88GenreBook, src = wbWholeSource(), r = await GB.save(id, src);
+  if (r.error) { wbRuntime.msg = ''; wbRuntime.err = 'Line ' + r.line + ': ' + r.error; wbRuntime.editBuf = src; wbRuntime.dirty = true; ui.wb_view_mode = 'full'; wbScrollEditorToLine(r.line); scheduleRender(); return ''; }
+  if (r.id !== id) { ui.wb_sel_id = r.id; ui.wb_sel_name = r.name; }
+  wbApplyLoadedSource(src, 'genres', r.id, { whole: true, msg: GB.told(r) });
+  return r.id;
 }
 
 async function wbRunDoIt() {
@@ -1696,6 +1706,7 @@ function ensureReplEngine() {
       });
     },
     tunings: () => BUILT_IN_TUNINGS,
+    genres: (text, push, links) => window.S88GenreBook.repl(text, push, links, makeStudioHost()),
     presets: () => {
       const sCur = song();
       const tr = sCur && sCur.tracks && sCur.tracks[ui.active_track || 0];
@@ -3493,6 +3504,7 @@ async function ensureBandReady() {
       SPL.ensureReady(),
     ]);
     B.setGenres(genresDoc);
+    if (window.S88GenreBook) window.S88GenreBook.load(genresDoc);
     if (B.setCast) B.setCast(castDoc);
     B.usePresets({ patches: patchesDoc, kits: kitsDoc });
     bandState.ready = true;
@@ -7963,13 +7975,11 @@ async function dispatchAction(act, ev, el) {
         openSongSpl(id, name, true);
         return;
       }
-      if (cat === 'genres') {
-        ui.raw_drawer = '';
-        saveUiStateSync();
-        await ensureBandReady();
-        const flat = x => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
-        const g = M.band && M.band.genres().find(x => flat(x.name) === flat(id));
-        openGuide(g ? g.name : name);
+      if (cat === 'genres') { // (what the editor shows, kept and heard on its page)
+        const gid = ui.wb_sel_id === id && wbRuntime.dirty ? await saveGenreSource(id) : id;
+        if (!gid) return;
+        window.S88GenrePage.hear = true;
+        location.hash = '#/open/genre/' + gid;
         return;
       }
       if (cat === 'effects') { // (built from what the editor shows, and put on the track)
@@ -10556,8 +10566,13 @@ async function dispatchAction(act, ev, el) {
       scheduleRender();
       return;
     }
-    case 'open_genre_editor': { // (base: a style to start one of your own from)
+    case 'open_genre_editor': { // (the genre page; mine: a profile of the ENERGY kind, which is not a script)
       await ensureBandReady();
+      if (!act.mine && window.S88GenrePage) {
+        ui.hub_open = ui.perf_open = false;
+        location.hash = '#/open/genre/' + (window.S88GenreBook.idOf(act.base || '') || 'house');
+        return;
+      }
       const base = act.base && M.band ? M.band.genre(act.base) : null;
       if (base) {
         editingGenreId = null;
@@ -11228,6 +11243,11 @@ async function dispatchAction(act, ev, el) {
           scheduleRender();
         });
       }
+      if (kind === 'genres' && await ensureBandReady()) { // (one edited here, or as it came: genre-book.js)
+        const GB = window.S88GenreBook;
+        try { const txt = await GB.source(GB.idOf(id)); if (ui.wb_sel_id === id) wbApplyLoadedSource(txt, kind, id, Object.assign({}, opts, { whole: !opts.part, msg: GB.written(id) && !GB.own(id) ? 'Your edited version. REVERT puts back the original' : '' })); } catch (e) { wbRuntime.err = String(e.message || e); scheduleRender(); }
+        return;
+      }
       if (!/\.(spl|json)$/.test(path)) { // (nothing else is SPL: a program's own JavaScript would only read as mistakes)
         wbRuntime.code = '';
         wbRuntime.editBuf = '';
@@ -11491,6 +11511,7 @@ async function dispatchAction(act, ev, el) {
         return;
       }
       if (isSongCat(cat)) { openSongSpl(libName, ui.wb_sel_name || libName, false); return; }
+      if (cat === 'genres') { await saveGenreSource(libName); return; }
       let nextFull = wbRuntime.code;
       const activeM = wbGetActiveMethod();
       if (ui.wb_view_mode === 'method' && activeM && activeM.kind !== 'cmd') {
@@ -11559,6 +11580,11 @@ async function dispatchAction(act, ev, el) {
         wbRuntime.err = '';
         wbRuntime.msg = 'Reverted unsaved edits';
         scheduleRender();
+        return;
+      }
+      if (cat === 'genres' && window.S88GenreBook.written(libName) && !window.S88GenreBook.own(libName)) {
+        window.S88GenreBook.drop(libName);
+        wbApplyLoadedSource(await window.S88GenreBook.source(libName), cat, libName, { whole: true, msg: 'As it came' });
         return;
       }
       if (isSongCat(cat) && window.S88Songs.edited(libName)) {
@@ -20177,6 +20203,9 @@ function makeStudioHost() {
   const lHost = getLearnHost();
   return {
     toast: showS88Toast,
+    ready: ensureBandReady, // (the genre page's: genre-page.js)
+    composeGenre: (genre, seed) => composerSong(genre, undefined, seed),
+    openComposed: (made, name, hear) => { Doc.load(clone(made), { undoable: true, label: 'NEW ' + name }); if (hear) { if (!isPlaying()) dispatchAction({ do: 'toggle_play' }, null, null); } else ui.raw_drawer = ''; saveUiStateSync(); flushDraftSync(); scheduleRender(); },
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
     changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
@@ -20424,7 +20453,7 @@ function hydrateSysModules() {
       if (item && item.kind === 'custom_genre') {
         const at = loadCustomGenres().findIndex(g => g.name === item.raw.name);
         dispatchAction({ do: 'hub_edit_genre', idx: at }, null, null);
-        dispatchAction({ do: 'open_genre_editor' }, null, null);
+        dispatchAction({ do: 'open_genre_editor', mine: true }, null, null);
       } else dispatchAction({ do: 'open_genre_editor', base: item && ((item.raw && item.raw.name) || item.title) }, null, null);
     },
     installMicro: (id, file, name) => {

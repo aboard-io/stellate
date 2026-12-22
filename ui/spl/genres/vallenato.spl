@@ -1,32 +1,34 @@
-# VALLENATO, COLOMBIAN · 108 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js vallenato
-use "genres"
-use "grooves"
-
-genre("VALLENATO", "CUMBIA")
-tradition("COLOMBIAN")
-tempo(108, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V V I")
-chorus("I V V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: sixteenths(), R: offbeats()})
-themes(["..35...441113..4", "..5...3...3.....", "354.5-..4......."])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("PATCH:Accordion, sampled", "ACCORDION", "KEYS", "STAB", 6, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -8, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 15, 25, "NONE", 0, "FREE", -12)
-colour(3, "CHOR", 50, 70, 0, 15, 30, "TREM", 18, "8", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1975, "Valledupar", "stellate")
-placed(0.2571, 0.6974, "parents", ["CUMBIA", "CUBAN RUMBA", "SCHLAGER", "SONGWRITER", "CONGORUMBA", "SAMBA"])
+# VALLENATO
+let genre = {
+  name: "VALLENATO", from: "CUMBIA", year: 1975, place: "Valledupar", tempo: 108,
+  scale: "major", tune_scale: "major",
+  harmony: {
+    verse: [[1, 5, 5, 1], [1, 1, 5, 5]], chorus: [[1, 5, 5, 1], [1, 4, 5, 5]],
+  },
+  dials: {
+    trills: 20, melisma: 10, runs: 20, thirds: 15, skank: none, busy: 56, cross: none,
+    lilt: none,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    tom: [],
+    kit: "Standard kit, sampled", level: -5, reverb: 15,
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 4], [4, 3, 2], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 4], [20, 3, 2], [22, 5, 2], [24, 8, 4], [28, 5, 4]],
+    level: 18, reverb: 4,
+  },
+  chords: {
+    sound: "Accordion, sampled", player: "ACCORDION",
+    line: [[2, 5, 1], [6, 3, 1], [10, 3, 1]],
+    amp: none, level: 6, pan: -23, grows: none,
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 3, 1], [1, 5, 1], [2, 4, 1], [4, 5, 2], [8, 4, 1]],
+    level: -8, pan: 3, reverb: 25, grows: {type: "BBD", low: 8, high: 24},
+  },
+}

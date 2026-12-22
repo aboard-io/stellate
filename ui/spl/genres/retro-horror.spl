@@ -1,32 +1,27 @@
-# RETRO HORROR, SYNTHWAVE · 110 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js retro-horror
-use "genres"
-use "grooves"
-
-genre("RETRO HORROR", "CITY POP")
-tradition("SYNTHWAVE")
-tempo(110, 0)
-meter("4/4")
-key("E", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("DARK"))
-
-drums({K: "x.......x.......", H: "......x.......x."})
-themes(["34..3.56-156.838", "..6.......5...5.", "3....6.56--5..33"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 13, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 4, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "VARY", "NONE", 17, 2)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-motion_insert(2, "VHS", 6, 17)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "LEADGTR"])
-
-began(2016, "Austin", "stellate")
-placed(0.4126, 0.7456, "parents", ["CITY POP", "HORROR SYNTH", "CANTOPOP", "WEST FILM", "FANTASYSCORE", "EPICHYBRID"])
+# RETRO HORROR
+let genre = {
+  name: "RETRO HORROR", from: "HORROR SYNTH", year: 2016, place: "Austin", tempo: 110,
+  harmony: {verse: [[1, 1, 1, 1], [1, 1, 6, 1]], bridge: [6, 4, 3, 7]},
+  dials: {
+    tremolo: 10, drone: 10, stops: none, octaves: 30, broken: 30, clusters: 15, space: 60,
+    dirt: none,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [6, 14],
+    level: 13, reverb: 18,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 7, 1], [30, 7, 1]],
+    level: 26, reverb: 4,
+  },
+  chords: {
+    line: [[2, 6, 1], [10, 5, 1], [14, 5, 1]],
+    level: 4, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17},
+  },
+  lead: {
+    line: [[0, 3, 1], [5, 6, 1], [7, 5, 1], [8, 6, 3], [11, 5, 1], [14, 3, 1], [15, 3, 1]],
+    sings: "OPERA SOPRANO", level: 17, reverb: 39, grows: none,
+  },
+  style: {mix: "SCORE"},
+}

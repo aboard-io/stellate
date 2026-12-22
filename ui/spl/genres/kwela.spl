@@ -1,31 +1,32 @@
-# KWELA, SOUTH AFRICAN · 138 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js kwela
-use "genres"
-use "grooves"
-
-genre("KWELA", "SWING")
-tradition("SOUTH AFRICAN")
-tempo(138, 0)
-meter("4/4")
-key("F", "ION", "ION")
-harmony("NINE", "DEG")
-form("HEAD", 8)
-verse("I IV I V")
-chorus("I IV I V")
-bridge(cycle("TWOFIVE"))
-
-drums(drums_new_wave())
-themes(["1......3.53..5.6", "3-.3..5...3.....", ".6.5656.5..63..1"])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 16, 0)
-chair3("PATCH:Steel guitar, sampled", "STEEL GUITAR", "GUITAR", "STAB", -28, 0)
-lead("PATCH:Tin whistle, sampled", "TIN WHISTLE", "HORN", "VARY", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1955, "Johannesburg", "stellate")
-placed(0.3113, 0.6638, "parents", ["SWING", "TSABA-TSABA", "JUMP BLUES", "CRIME JAZZ", "SHIDAIQU", "HOT SWING"])
+# KWELA
+let genre = {
+  name: "KWELA", from: "TSABA-TSABA", year: 1955, place: "Johannesburg",
+  harmony: {
+    voicing: "ninths", verse: [[1, 4, 1, 5], [1, 4, 5, 1]],
+    chorus: [[1, 4, 1, 5], [1, 1, 5, 5]],
+  },
+  dials: {
+    graces: 15, slides: 25, bends: none, answers: 15, walking: 10, strum: 20, claps: none,
+    cross: none, lilt: 20,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [],
+    level: -5, dark: 1, reverb: 25,
+  },
+  bass: {
+    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1], [12, 3, 1], [16, 1, 1], [20, 3, 1], [24, 4, 1], [28, 5, 1]],
+    walks: true, level: 16, reverb: 2,
+  },
+  chords: {
+    sound: "Steel guitar, sampled", player: "STEEL GUITAR",
+    line: [[0, 3, 2], [3, 3, 1], [6, 5, 1], [10, 3, 1]],
+    level: -28, pan: -26, reverb: 28,
+  },
+  lead: {
+    sound: "Tin whistle, sampled", player: "TIN WHISTLE",
+    line: [[1, 6, 1], [3, 5, 1], [4, 6, 1], [5, 5, 1], [6, 6, 1], [8, 5, 1], [11, 6, 1], [12, 3, 1], [15, 1, 1]],
+    level: -22, pan: 12, reverb: 36,
+  },
+}

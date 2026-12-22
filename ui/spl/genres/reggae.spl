@@ -1,32 +1,47 @@
-# REGGAE, JAMAICAN · 76 BPM, straight, 4/4, in A AEO.
-# Run from an empty machine: node tools/genres.js reggae
-use "genres"
-use "grooves"
-
-genre("REGGAE", "")
-tradition("JAMAICAN")
-tempo(76, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("A", "AEO", "PENT")
-harmony("PLAIN", "SEMI")
-form("DUB", 8)
-verse(cycle("REGGAE"))
-chorus(cycle("REGGAE"))
-bridge(cycle("UP45"))
-
-drums({K: "........x.......", R: "........x.......", H: "..x...xx..x...xx", O: "..............x."})
-themes(["1--1-.3-...4-3-.", "....3-......3-..", "1-3-4---3-1-----"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -16, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
-lead("ANALOG:WIND", "MELODICA", "HORN", "HOLD", "CLEAN", -24, 0)
-colour(0, "SOFT", 40, 80, 0, 30, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 55, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 50, 90, 0, 20, 25, "TREM", 50, "8", -12)
-colour(3, "OFF", 0, 0, 0, 70, 50, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1969, "Kingston", "stellate")
-placed(0.4281, 0.6498, "map", ["DUB", "DANCEHALL", "SKA", "ROCKSTEADY", "SOCA", "CALYPSO"])
+# REGGAE: nothing on the one. Kick and rim fall together on the third beat, guitar and organ keep the off-beats,
+# and the bass has the tune.
+let genre = {
+  name: "REGGAE", from: "SOUL", group: "JAMAICAN", year: 1969, place: "Kingston",
+  dated: "stellate", tempo: [66, 84],
+  feel: {swing: 57},
+  key: "A", scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    voicing: "triads", verse: [[1, 1, 4, 4], [1, 4, 1, 4], [1, 7, 1, 7]],
+    chorus: [[6, 7, 1, 1], [1, 4, 5, 1]], held: false, lean: false,
+  },
+  form: {plan: "dub"},
+  dials: {
+    melisma: none, bends: none, room: 15, answers: none, dropouts: 10, stops: none, octaves: 0,
+    skank: 50, pushes: none, fills: none, cross: 10, pocket: 60, echo: 25,
+  },
+  drums: {
+    kick: [8],
+    snare: [],
+    hat: [0, 2, 4, 6, {at: 7, chance: 30}, 8, 10, 12, 14, {at: 15, chance: 30}],
+    open_hat: [{at: 14, chance: 40}],
+    rim: [8],
+    grooves: [{chance: 25, kick: [0, 8]}, {chance: 20, kick: [0, 4, 8, 12]}],
+    then: none,
+    with_bass: false, kit: "Standard kit, sampled", echo: 30, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "Sub bass", player: "BASS",
+    line: [[[0, 1, 3], [3, 1, 2], [6, 3, 2], [11, 4, 2], [13, 3, 2], [16, 1, 3], [19, 1, 2], [22, 3, 2], [27, 5, 2]], [[2, 1, 2], [4, 3, 2], [6, 5, 3], [10, 1, 2], [12, -4, 3]], [[4, 5, 1], [6, 4, 1], [8, 3, 2], [11, 1, 1], [12, 1, 3]]],
+    level: -16, effect: {type: "warm", amount: 55, mix: 90},
+  },
+  chords: {
+    sound: {"Clean guitar, sampled": 4, "Drawbar and pipe organ": 3, "Upright piano, sampled": 2}, player: "GUITAR",
+    line: [[[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]], [[2, 3, 1], [5, 3, 1], [6, 3, 1], [10, 3, 1], [13, 3, 1], [14, 3, 1]]],
+    amp: "clean", level: 18, dark: 1, pan: -12, chorus: 0, echo: 20, reverb: 25,
+    effect: {type: "phaser", amount: 50, mix: 90},
+    moves: {shape: "tremolo", depth: 50, every: "1/8"},
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    sound: {"Melodica, sampled": 2, "Lead singer, sung": 5, "Trombone, sampled": 1}, player: "MELODICA",
+    line: [[0, 1, 2], [2, 3, 2], [4, 4, 4], [8, 3, 2], [10, 1, 6]],
+    in_thirds: false, sings: "REGGAE", level: -24, dark: 0, pan: 12, echo: 70, reverb: 50,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "reggae", mix: "REGGAE"},
+}

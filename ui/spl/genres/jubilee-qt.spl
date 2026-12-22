@@ -1,32 +1,29 @@
-# JUBILEE QT, SACRED VOCAL · 84 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js jubilee-qt
-use "genres"
-use "grooves"
-
-genre("JUBILEE QT", "BARBERSHOP")
-tradition("SACRED VOCAL")
-tempo(84, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("A#", "ION", "PMAJ")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV VII I")
-chorus("I IV VII I")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1.6...625..11151", "1...............", "5...1--3-.1....."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:Bass choir, sung", "BASS SINGERS", 0, -13, 0)
-chair3("VOICE:CHOIR AAH", "BARITONE", "SINGER", "STAB", -30, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 35, "VIB", 1, "FREE", 10)
-rules(0, 1, 3, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1909, "Nashville", "stellate")
-placed(0.4119, 0.6721, "near BARBERSHOP", ["BARBERSHOP", "POLYCHORAL", "SKOLION", "FRANCO-FLEMI", "ARS NOVA", "PYGMY"])
+# JUBILEE QT: four men, a walking bass voice for a drum, the inner two in clipped rhythm and a lead that rides
+# over.
+let genre = {
+  name: "JUBILEE QT", from: "SPIRITUALS", year: 1909, tempo: [108, 136],
+  feel: {swing: 60},
+  harmony: {
+    verse: [[1, 4, 7, 1], [1, 1, 5, 1]], chorus: [[4, 4, 1, 1], [1, 6, 2, 5]],
+    bridge: [4, 7, 3, 6],
+  },
+  practice: "response",
+  dials: {
+    melisma: none, slides: 15, bends: none, answers: 0, stops: 15, walking: 25, claps: 15,
+    lilt: 20, rubato: none, pauses: none, hurries: 10, slows: none, swells: none,
+  },
+  drums: {reverb: 14},
+  bass: {
+    line: [[[0, 1, 3], [4, 3, 3], [8, 5, 3], [12, 6, 3]], [[0, 1, 3], [4, 1, 3], [8, 5, 3], [12, 5, 3]]],
+    level: -13, reverb: 16,
+  },
+  chords: {
+    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
+    pan: -11, reverb: 36, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 5, 1], [4, 1, 3], [7, 3, 2], [10, 1, 1]],
+    sings: "BASS LEAD", level: -21, pan: 1, reverb: 42, grows: none,
+  },
+}

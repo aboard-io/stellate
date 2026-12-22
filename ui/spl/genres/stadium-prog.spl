@@ -1,32 +1,35 @@
-# STADIUM PROG, PROG ROCK · 96 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js stadium-prog
-use "genres"
-use "grooves"
-
-genre("STADIUM PROG", "YACHT ROCK")
-tradition("PROG ROCK")
-tempo(96, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV VI V I IV V V")
-chorus("I IV VI V I IV V V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x.", R: "...........x...."})
-themes(["1...11...1116...", "1.5.1.4-5.1.1.5.", "3.....3...5...6."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 5, 0)
-bass("PHYS:PLUCK", "BASS", 0, 27, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -19, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1987, "London", "stellate")
-placed(0.429, 0.4087, "parents", ["YACHT ROCK", "SMOOTH JAZZ", "AOR", "IRANIAN POP", "SITCOM THEME", "JAZZ FUSION"])
+# STADIUM PROG
+let genre = {
+  name: "STADIUM PROG", from: "NEWWAVE PROG", year: 1987, place: "London", tempo: 96, key: "D",
+  scale: "major", tune_scale: "major",
+  harmony: {
+    verse: [[1, 4, 6, 5, 1, 4, 5, 5], [1, 6, 4, 5, 1, 6, 4, 5]],
+    chorus: [[1, 4, 6, 5, 1, 4, 5, 5], [4, 1, 5, 2, 6, 4, 5, 5]], split: true,
+  },
+  dials: {
+    thirds: 15, stops: none, octaves: none, broken: none, ghosts: none, fills: 30, claps: 10,
+    cross: none, swells: 25, contrast: 40, touch: none, space: 65,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [11],
+    kit: "Power kit, sampled", level: 5, reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "Finger bass, sampled",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
+    level: 27, reverb: 2, effect: {type: "warm", amount: 35, mix: 60},
+  },
+  chords: {
+    sound: "Soft saw pad", player: "PAD",
+    line: [[0, 1, 1], [2, 5, 1], [4, 1, 1], [6, 4, 2], [8, 5, 1], [10, 1, 1], [12, 1, 1], [14, 5, 1]],
+    amp: none, level: -19, pan: 0, chorus: 40, echo: 15, reverb: 32, effect: none,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+  },
+  lead: {
+    line: [[0, 3, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
+    phrases: "hold", sings: "ARENA", level: -17, pan: 11, chorus: 20, echo: 15, reverb: 33,
+  },
+  style: {sound: "hard-rock"},
+}

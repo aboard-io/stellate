@@ -1,32 +1,36 @@
-# TECHNO-POP, SYNTHPOP · 120 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js techno_pop
-use "genres"
-use "grooves"
-
-genre("TECHNO-POP", "CITY POP")
-tradition("SYNTHPOP")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 6, 20)
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI IV V I VI IV V")
-chorus("I VI IV V I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.x.xxx.x."})
-themes(["1111.11..165.61.", "..5...4...7...7.", "3-...6.533.26.26"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 9, 1)
-bass("ANALOG:ACID", "ACID", 0, 5, 0)
-chair3("LOFI:PULSE LD", "SYNTH", "SYNTH", "STAB", 0, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -19, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "ACID"])
-
-began(1978, "Tokyo", "stellate")
-placed(0.4463, 0.6041, "parents", ["CITY POP", "NEW POP", "GOTHSYNTH", "DUSSELDORF", "OUTRUN", "MANDOPOP"])
+# TECHNO-POP
+let genre = {
+  name: "TECHNO-POP", group: "SYNTHPOP", year: 1978, place: "Tokyo",
+  feel: {loose: true},
+  key: "E",
+  harmony: {
+    voicing: "sevenths", verse: [[1, 6, 4, 5, 1, 6, 4, 5], [1, 4, 1, 5, 1, 4, 1, 5]],
+    chorus: [[1, 6, 4, 5, 1, 6, 4, 5], [4, 5, 3, 6, 4, 5, 1, 1]], bridge: [4, 4, 5, 5],
+    lean: true, split: true,
+  },
+  dials: {varies: 0, layers: 25, octaves: 20, broken: 35, cross: 15, touch: 40},
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
+    kit: "Twelve-bit kit, sampled", level: 9, dark: 1, reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "Ladder bass", player: "ACID",
+    line: [[0, 1, 1], [2, 1, 1], [4, 8, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 5, 1], [16, 1, 1], [18, 1, 1], [20, 8, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
+    slides: true, level: 5, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "Pulse lead", player: "SYNTH",
+    line: [[2, 5, 1], [6, 4, 1], [10, 7, 1], [14, 7, 1]],
+    pan: -16, chorus: 30, echo: 13, reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  lead: {
+    sound: "Lead singer, sung", player: "SINGER",
+    line: [[0, 3, 2], [5, 6, 1], [7, 5, 1], [8, 3, 1], [9, 3, 1], [11, 2, 1], [12, 6, 1], [14, 2, 1], [15, 6, 1]],
+    sings: "ROBOT", level: -19, dark: 1, chorus: 23, echo: 20, reverb: 33,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "DIODE CLIP", low: 6, high: 20},
+  },
+  style: {sound: "synthpop", mix: "SYNTHPOP"},
+}

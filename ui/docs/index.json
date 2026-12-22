@@ -835,6 +835,22 @@
     "text": "In SPL"
    },
    {
+    "id": "the-genre-page",
+    "text": "The genre page"
+   },
+   {
+    "id": "making-a-genre-of-your-own",
+    "text": "Making a genre of your own"
+   },
+   {
+    "id": "what-a-genre-file-holds",
+    "text": "What a genre file holds"
+   },
+   {
+    "id": "notes",
+    "text": "Notes"
+   },
+   {
     "id": "related-topics",
     "text": "Related topics"
    }
@@ -8099,11 +8115,15 @@
   "group": "Libraries",
   "number": "6.22",
   "path": "ref/lib-genres",
-  "cells": 58,
+  "cells": 60,
   "heads": [
    {
     "id": "genre",
     "text": "genre"
+   },
+   {
+    "id": "idiom",
+    "text": "idiom"
    },
    {
     "id": "tradition",
@@ -8112,6 +8132,10 @@
    {
     "id": "tempo",
     "text": "tempo"
+   },
+   {
+    "id": "feel",
+    "text": "feel"
    },
    {
     "id": "motion-insert",
@@ -9524,6 +9548,10 @@
    {
     "id": "op",
     "text": "op"
+   },
+   {
+    "id": "entry",
+    "text": "entry"
    },
    {
     "id": "pad",
@@ -12923,7 +12951,7 @@
   "group": "Commands",
   "number": "6.74",
   "path": "ref/cmd-design-genre",
-  "cells": 105,
+  "cells": 107,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -12998,6 +13026,10 @@
     "text": "design.genre.each"
    },
    {
+    "id": "design-genre-feel",
+    "text": "design.genre.feel"
+   },
+   {
     "id": "design-genre-flag",
     "text": "design.genre.flag"
    },
@@ -13016,6 +13048,10 @@
    {
     "id": "design-genre-hit",
     "text": "design.genre.hit"
+   },
+   {
+    "id": "design-genre-idiom",
+    "text": "design.genre.idiom"
    },
    {
     "id": "design-genre-kin",

@@ -1,32 +1,38 @@
-# ETHIO-JAZZ, ETHIOPIAN JAZZ · 94 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js ethio_jazz
-use "genres"
-use "grooves"
-
-genre("ETHIO-JAZZ", "JAZZ")
-tradition("ETHIOPIAN JAZZ")
-tempo(94, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "ION", "PMAJ")
-harmony("JAZZ", "NONE")
-form("HEAD", 8)
-verse(cycle("ONE"))
-chorus(cycle("POP"))
-bridge(cycle("DEPART"))
-
-drums({K: "x.....x...x.....", S: backbeat(), H: eighths(), R: "x..x..x...x.x...", T: "..x..x..x..x..x."})
-themes(["13-.......13.131", "3.........3.3...", "..55....5..4343."])
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 23, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -4, 0)
-lead("FM6:VIBES", "VIBES", "KEYS", "VARY", "NONE", -28, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1969, "Addis Ababa", "stellate")
-placed(0.5697, 0.2447, "parents", ["JAZZ", "LATIN JAZZ", "CAPE JAZZ", "MODAL JAZZ", "INDO JAZZ", "J JAZZ"])
+# ETHIO-JAZZ
+let genre = {
+  name: "ETHIO-JAZZ", from: "MODAL JAZZ", group: "ETHIOPIAN JAZZ", year: 1969,
+  place: "Addis Ababa", tempo: 94,
+  feel: {swing: 64},
+  scale: "major", tune_scale: "penta major",
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 4, 1]], chorus: [[1, 6, 4, 5], [1, 4, 5, 1]],
+    bridge: [4, 1, 2, 5],
+  },
+  dials: {
+    trills: 15, varies: none, room: none, answers: 15, unison: 25, drone: 10, fours: none,
+    walking: none, comping: none, rich: none, ghosts: 25, lilt: 15, echo: 10,
+  },
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [2, 5, 8, 11, 14],
+    rim: [0, 3, 6, 10, 12],
+    then: [{tom: [2, 5, 7, 11, 14]}],
+    kit: "Standard kit, sampled", level: -7, dark: 0, reverb: 24,
+  },
+  bass: {
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 7, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 4, 1], [27, 3, 1], [30, 1, 1]],
+    walks: false, level: 23, reverb: 0,
+  },
+  chords: {
+    sound: "Jazz organ, synth", player: "ORGAN",
+    line: [[0, 3, 1], [10, 3, 1], [12, 3, 1]],
+    level: -4, pan: -18, reverb: 25,
+  },
+  lead: {
+    sound: "Vibraphone, FM", player: "VIBES",
+    line: [[2, 5, 1], [3, 5, 1], [8, 5, 1], [11, 4, 1], [12, 3, 1], [13, 4, 1], [14, 3, 1]],
+    phrases: "vary", level: -28, pan: 2, reverb: 35, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+}

@@ -1,32 +1,35 @@
-# NEW POP, SYNTHPOP · 120 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js new-pop
-use "genres"
-use "grooves"
-
-genre("NEW POP", "CITY POP")
-tradition("SYNTHPOP")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "xxx.x.x.x.x.x.x.", O: "..........x....."})
-themes([".38.8.5.156..443", "..1...3...5...3.", "353...2..3...31."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("ANALOG:POLY SYNTH", "SYNTH", "SYNTH", "STAB", 0, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1980, "Liverpool", "stellate")
-placed(0.4467, 0.6086, "parents", ["CITY POP", "TECHNO-POP", "DUSSELDORF", "GOTHSYNTH", "ANALOGUE", "OUTRUN"])
+# NEW POP
+let genre = {
+  name: "NEW POP", from: "TECHNO-POP", year: 1980, place: "Liverpool", scale: "dorian",
+  tune_scale: "dorian",
+  harmony: {
+    voicing: "triads", verse: [[1, 4, 1, 4], [1, 1, 7, 4]],
+    chorus: [[3, 7, 1, 4], [4, 7, 1, 1]],
+  },
+  dials: {
+    varies: none, layers: none, stops: 10, octaves: 15, broken: none, strum: 20, claps: 20,
+    cross: none, swells: 15, touch: none, bright: 56,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [10],
+    then: [{kick: [0, 3, 8]}],
+    kit: "Rhythm box kit", level: 11, reverb: 19,
+  },
+  bass: {
+    sound: "Finger bass, sampled", player: "UPRIGHT",
+    line: [[0, 1, 1], [2, 8, 1], [3, 1, 1], [6, 7, 1], [8, 1, 1], [10, 8, 1], [11, 5, 1], [14, 7, 1], [16, 1, 1], [18, 8, 1], [19, 1, 1], [22, 7, 1], [24, 4, 1], [26, 4, 1], [27, 5, 1], [30, 3, 1]],
+    slides: false, level: 26, reverb: 1,
+  },
+  chords: {
+    sound: "Poly synth",
+    line: [[[0, 3, 1], [3, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]], [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]]],
+    pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: {"Lead singer, sung": 5, "Alto sax, sampled": 1},
+    line: [[0, 3, 1], [1, 5, 1], [2, 3, 1], [6, 2, 1], [9, 3, 1], [13, 3, 1], [14, 1, 1]],
+    sings: "DEADPAN", level: -15, pan: 15, reverb: 38, grows: none,
+  },
+}

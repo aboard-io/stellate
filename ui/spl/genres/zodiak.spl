@@ -1,32 +1,21 @@
-# ZODIAK, STUDIO EXPERIMENTS · 84 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js zodiak
-use "genres"
-use "grooves"
-
-genre("ZODIAK", "AMBIENT")
-tradition("STUDIO EXPERIMENTS")
-tempo(84, 0)
-meter("4/4")
-motion_insert(3, "TANK", 10, 26)
-key("D", "PHR", "PHR")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("AMBI"))
-chorus(cycle("AMBI"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1----.15.1......", "........3.......", "32....3.2...32.."])
-
-drummer("DRUM:PERC KIT", "PERC", 9, 0)
-bass("ANALOG:SOFT PAD", "DRONE", 0, -13, 0)
-chair3("ANALOG:VIOLIN", "CELLO", "HORN", "STAB", -22, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -20, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-rules(1, 0, 2, ["NOKIT"])
-
-began(1968, "Berlin", "stellate")
-placed(0.3191, 0.5799, "parents", ["AMBIENT", "VAPORWAVE", "DRAMASCORE", "ART ROCK", "POST-ROCK", "DUNGEONSYNTH"])
+# ZODIAK
+let genre = {
+  name: "ZODIAK", from: "TAPEMUSIC", year: 1968, place: "Berlin", tempo: 84,
+  harmony: {
+    voicing: "sevenths", verse: [[1, 1, 4, 4, 6, 6, 5, 5], [1, 1, 2, 2, 7, 7, 1, 1]],
+  },
+  dials: {
+    leaps: none, drone: 40, dropouts: none, clusters: 25, swells: 30, contrast: none, wear: 15,
+  },
+  bass: {line: [[0, 1, 5], [6, 1, 1], [7, 5, 1], [9, 1, 1]], reverb: 41},
+  chords: {
+    sound: "Cello, sampled", player: "CELLO",
+    line: [[8, 3, 1]],
+    level: -22, pan: -24, grows: none,
+  },
+  lead: {
+    sound: "Glass pad", player: "SINGER",
+    line: [[0, 3, 1], [1, 2, 1], [6, 3, 1], [8, 2, 1], [12, 3, 1], [13, 2, 1]],
+    level: -20, pan: 16, grows: {type: "TANK", low: 10, high: 26},
+  },
+}
