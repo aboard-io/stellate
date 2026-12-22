@@ -3,6 +3,7 @@
 #include "Kinds.h"
 #include "Model.h"
 #include "Samples.h"
+#include "Wild.h"
 #include <cstring>
 #include <string>
 
@@ -248,6 +249,80 @@ const Field STRUCK_FIELDS[] = {
     { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },
 };
 
+// ---- WILD (docs/WILD.md, Wild.h): people, birds, machines and strange bodies, each a physical description. Every one takes
+// what modulates it as a push. Bits: 0 SHOUT, 1 CROWD, 2 ANSWER, 3 SYRINX, 4 GEARS, 5 PRESS, 6 STEAM, 7 BRAKE, 8 SWARM,
+// 9 SCRAPE, 10 ICE, 11 WHISTLER, 12 BODY
+const Model WILD_MODELS[] = { WILD_SHOUT, WILD_CROWD, WILD_ANSWER, WILD_SYRINX, WILD_GEARS, WILD_PRESS, WILD_STEAM, WILD_BRAKE,
+    WILD_SWARM, WILD_SCRAPE, WILD_ICE, WILD_WHISTLER, WILD_BODY };
+const Field WILD_FIELDS[] = {
+    { "pos", "EFFORT", "From a murmur to a yell: brighter, tighter, the jaw wider", 0x7 },
+    { "posY", "SIZE", "The throat: a giant, a man, a woman, a child", 0x7 },
+    { "posZ", "ROUGH", "The folds overblown: cycles in pairs, then fours, then none alike", 0x7 },
+    { "cons", "WORD", "AH YEAH HEY GO HO WOO OI YO HUH NO WHOA UP", 0x5 },
+    { "cons", "WORD", "Anything at 0, then AH YEAH HEY GO HO WOO OI YO HUH NO WHOA UP", 0x2 },
+    { "dens", "PEOPLE", "One person, up to twelve", 0x1 },
+    { "dens", "PEOPLE", "Three people, ten, then thousands behind them", 0x2 },
+    { "dens", "EARS", "How little of their own note they need to hear", 0x4 },
+    { "detune", "APART", "How far from each other in pitch and time", 0x5 },
+    { "snap", "TOGETHER", "Each when they like, or all on the beat", 0x2 },
+    { "damp", "FAR", "How far away they are", 0x3 },
+    { "damp", "HOLD", "How long they shout after the note has gone", 0x4 },
+    { "breath", "AGE", "Young and clear to old and shaking", 0x7 },
+    { "sub", "TAPE", "The throat and the word sped up with the key, as a sampler did", 0x1 },
+    { "pos", "PRESSURE", "The breath: short syllables, longer, then no gap between them", 0x8 },
+    { "posY", "SHAPE", "Each syllable: dips, rises, arches, falls, dips", 0x8 },
+    { "posZ", "SWEEP", "How far each syllable moves in pitch", 0x8 },
+    { "dens", "SPEED", "Syllables a second, 1.5 to 45", 0x8 },
+    { "cons", "PHRASE", "HOLD, TRILL, SPEEDING UP, TWO NOTES, WARBLE, BUZZ, FLOURISH, THREES", 0x8 },
+    { "sub", "SECOND", "The other half of the throat sings too: close, to a twelfth above", 0x8 },
+    { "snap", "TONE", "A pure whistle to a harsh string of pulses", 0x8 },
+    { "damp", "SIZE", "The windpipe: a wren to a crane", 0x8 },
+    { "breath", "BREATH", "Air in the tone", 0x8 },
+    { "pos", "LOAD", "How hard it works", 0x70 },
+    { "posY", "SIZE", "The casing or the chimney, small to large", 0x50 },
+    { "posY", "METAL", "What it strikes: a tuned rail, a bar, a plate", 0x20 },
+    { "posZ", "WEAR", "Good as new to nearly broken", 0x30 },
+    { "posZ", "WHISTLE", "The whistle, on the key", 0x40 },
+    { "dens", "SPEED", "Turns or strokes a beat: 1/4 1/2 1 1.5 2 3 4 6 8 12 16 24 32", 0xF0 },
+    { "snap", "BEARING", "A flaw in the bearing, tapped as each ball passes", 0x10 },
+    { "cons", "BELT", "The belt: its hum, and the slap of its join", 0x10 },
+    { "cons", "CHORD", "The whistle's other two bells", 0x40 },
+    { "damp", "RING", "How long the metal rings", 0x30 },
+    { "sub", "SPIN UP", "How long it takes to get to speed, and to stop", 0x10 },
+    { "breath", "AIR", "Valves and leaks", 0x60 },
+    { "pos", "PRESS", "How hard the shoe is pressed", 0x80 },
+    { "posY", "MODE", "Which note of the disc sings", 0x80 },
+    { "posZ", "WARP", "The disc out of true: in and out once a turn", 0x80 },
+    { "snap", "GRIT", "The rub under the squeal", 0x80 },
+    { "cons", "GROAN", "The shoe sticks and lets go", 0x80 },
+    { "sub", "STOP", "How soon the brake wins. The squeal grows as it slows", 0x80 },
+    { "pos", "STIR", "How restless they are", 0x100 },
+    { "posY", "WIDE", "How large the swarm is, and how near you stand", 0x100 },
+    { "posZ", "WING", "A soft hum to a hard buzz", 0x100 },
+    { "dens", "COUNT", "One to sixteen", 0x100 },
+    { "detune", "APART", "How unlike their notes are", 0x100 },
+    { "snap", "TOGETHER", "They listen, and fall into step", 0x100 },
+    { "cons", "CHIRP", "Flying at 0, then chirping, faster", 0x100 },
+    { "pos", "PRESS", "How hard the point is pressed", 0x200 },
+    { "posY", "STUFF", "Wood to steel", 0x200 },
+    { "posZ", "ROUGH", "Even ridges, on the key, to broken stone", 0x200 },
+    { "dens", "SPEED", "The hand. At the middle the ridges pass at the key", 0x200 },
+    { "snap", "ROLL", "A point that slides, or a ball that rolls", 0x200 },
+    { "damp", "RING", "How long it rings", 0x200 },
+    { "pos", "BLOW", "How hard the crack", 0xC00 },
+    { "posY", "FAR", "How far it has come: a click, a chirp, a long fall", 0xC00 },
+    { "posZ", "HOPS", "How many times it comes back", 0xC00 },
+    { "damp", "RING", "How long the ice holds its note", 0x400 },
+    { "damp", "LAST", "How well each hop survives", 0x800 },
+    { "breath", "AIR", "The hiss with it", 0xC00 },
+    { "pos", "STRIKE", "What strikes, soft to hard; or how much of what feeds it gets in", 0x1000 },
+    { "posY", "SHAPE", "A string, a bar, a drumhead, a plate, a bell", 0x1000 },
+    { "posZ", "SIZE", "Small to large. The middle is the key", 0x1000 },
+    { "cons", "STUFF", "Rubber, wood, metal, glass", 0x1000 },
+    { "damp", "RING", "How long it rings", 0x1000 },
+    { "snap", "MELT", "The shape goes on to a bell while it rings, sooner", 0x1000 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -268,6 +343,7 @@ const Def DEFS[] = {
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
     S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
     S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (StruckKeys.cpp)
+    S88_KIND("WILD", "Shouts, birds, machines and strange bodies, all synthesis", 6, WILD_MODELS, WILD_FIELDS), // (Wild.h)
 };
 #undef S88_KIND
 

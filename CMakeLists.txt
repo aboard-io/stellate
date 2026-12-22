@@ -36,6 +36,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Shout.cpp src/stellate88/Syrinx.cpp src/stellate88/Machine.cpp src/stellate88/Strange.cpp) # WILD (docs/WILD.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
@@ -226,6 +227,9 @@ endforeach()
 add_executable(s88osc tests/s88osc.cpp)
 target_link_libraries(s88osc PRIVATE s88_engine)
 add_test(NAME s88osc COMMAND s88osc WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_executable(s88wild tools/wild/play.cpp) # WILD's models by themselves (docs/WILD.md)
+target_link_libraries(s88wild PRIVATE s88_engine)
+add_test(NAME s88wild COMMAND s88wild fuzz 60)
 add_executable(s88kinds tests/s88kinds.cpp)
 target_link_libraries(s88kinds PRIVATE s88_engine)
 add_test(NAME s88kinds COMMAND s88kinds WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (section 55: the kinds past DRUM)
