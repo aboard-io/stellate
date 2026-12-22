@@ -1151,7 +1151,7 @@ only, 36 notes): 11.5 to 12.4 dB rms, centroid within 1 to 14 % (1005 to 1183 Hz
 dynamic 31 to 49 c (the library's notes' own tuning is not known). Both are the shipped values: the saxophones' fit was
 rejected, so nothing was carried.
 
-### 10.3 The clarinet: not built
+### 10.3 The clarinet: not built then (section 12)
 
 The WIND kind's register machine is the octave's throughout (`Reed.cpp`): the register hole at the middle of the
 cone, the ear listening for a crack to the octave, the breaks and their hysteresis by octave, the tract's help in the
@@ -1170,6 +1170,66 @@ recordings are ready (`flutes-reeds/clarinet-bb-iowa/dynamics`), and the fitter 
   54 to 60, saxophones 72 to 82 (the ear and the leak are most of it, and only when a fit ships them nonzero: the
   shipped horn). The wasm at 48 kHz, ten seconds of one voice, the engine included: 0.21 s (saxophones), 0.22 s (brass).
   One run each on a loaded machine: not a median.
+
+## 11. Built: the flutes (`src/stellate88/Flue.cpp`, `AirJet.h`)
+
+WIND's models 11 to 16: FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA. They replace the kit's `jet.flute` graphs
+for the flute and the piccolo; a song that has the old graph in it keeps it (a graph travels in the song).
+
+- **The jet** (`wind::AirJet`, shared with the pipe organ). The air moving in the mouth pushes the jet as it leaves; the push
+  arrives at the edge a share of the period later (TJ), through two poles (FJ: a fast swing dies on the way), and saturates
+  as tanh; its rise drives the air column (Verge 1995). A loss as the square of the mouth's air (KV) is the eddies'.
+- **The pipe**: a delay there and back with the tone holes' cutoff at the end; open, stopped (pan pipes: the odd
+  harmonics), or a cavity with one resonance (ocarina).
+- **The player**: BREATH, LIP (the jet's aim off the edge: the even harmonics), JET (its travel), PULSE (vibrato of the
+  breath), FLUTTER, TONGUE (with a chip of air), NOISE. A soft note is let in over .1 s, one from mf up over .05 s.
+
+A sax's lattice of controls and envelope are kept, so tonguing, slurs and lanes work as on the reeds.
+
+## 12. The clarinets, the double reeds and the free reeds
+
+- **CLARINET, BASS CLARINET** (WIND 9 and 10, `Reed.cpp`): the sax's reed on a cylinder. No apex; the period is two trips
+  there and back; the register key opens a sixth of the way up and the twelfth speaks; over that the altissimo.
+- **Over the range**: a conical horn asked for a note over its second register with THROAT at rest used to be silent. It
+  now goes on up the second register, as a shorter horn would. THROAT at 60 and over is the altissimo as before.
+- **At a note's start** the lip opens as the breath builds: .1 s at pp, .02 s at ff (the recorded notes').
+- **FREE REEDS** (`FreeReed.cpp`, PHYS ACCORDION, HARMONICA, REED ORGAN and MELODICA): a tongue that swings at its own pitch
+  (a van der Pol limit), the slit it opens and shuts, Bernoulli's flow through it held back by the air's mass and cut off
+  sooner than it rises, radiated as its rise in time. Run at twice the rate. BANK brings in a second tongue, tuned apart.
+
+## 13. The organs (`Organ.cpp`, `Tonewheel.cpp`)
+
+- **PIPE ORGAN** (PHYS 28): six ranks of air jets on pipes (stopped 16', principal 8', stopped flute 8', octave 4', fifteenth
+  2', a mixture that breaks back), each speaking in its own number of cycles, each a hair out of tune (TEMPER), on one wind
+  that sags as pipes fill and is shaken by TREMULANT. STOPS draws them from one flute to the full organ; a rank not drawn
+  costs nothing.
+- **TONEWHEEL** (PHYS 27): ninety-one wheels geared as the real ones (a hair off equal temperament), folded back where they
+  run out, their phases read from the song's clock, so two notes that share a wheel share its phase; nine contacts closing
+  over 4.5 ms (CLICK); percussion on the second or third harmonic; a scanner's vibrato and chorus; a valve (DRIVE); then the
+  rotary speaker: a horn over 800 Hz and a drum under it, each with its own Doppler, level and brightness as it turns, the
+  horn's echo off the cabinet, .8 to 6.7 turns a second, off the same clock, so a chord is one speaker's. DRIVE works on
+  each note alone, not on the chord: two notes do not distort each other.
+
+## 14. The fit through the whole engine (`tools/model_lab/tonefit.py`)
+
+    python3 tools/model_lab/tonefit.py oboe --apply
+
+`tools/fit/play.cpp` (`s88playfit`) plays patches through the engine with any fitted constant set for the job. For each
+candidate the fitter renders every third key and the ends of the range at pp, mf and ff; solves the radiation (a smooth curve
+over frequency, the same for every note) straight from the recordings; and scores what is left: each harmonic's error, the
+breath's level, the range from pp to ff, evenness along the keys, tuning between dynamics, notes that do not speak, late or
+wobbling ones. CMA-ES moves only the nonlinear constants. The radiation is stored as at most six filter bands an instrument
+(`tools/fit/radiation.json`, `Radiation.h`), never as a note's partials. The other two thirds of the keys decide: a fit
+that does not beat the shipped model there, or that loses a note there, is dropped. `tune()` then measures every key of the
+built engine and takes its cents off.
+
+How near is near: two neighbouring keys of one recorded instrument differ by 5 to 6.6 dB harmonic by harmonic (flute 5.0, alto
+5.0, oboe 5.7, bassoon 6.0, clarinet 6.6; the trumpet only 2.0), so a model at that figure is as near a key as the key next to it.
+
+**A held note is never still** (`tools/model_lab/unsteady.py`, 700 recorded notes): its level drifts .2 to .4 dB under 3 Hz and
+trembles .1 dB over it, its pitch 1 to 1.8 cents and .5. The models held theirs to .01 dB and .04 cents. `KindVoice.cpp`
+now moves the breath and the pitch of every wind and brass by that much, scaled by the patch's PLAYER (0 leaves the old
+stillness).
 
 ## Sources
 

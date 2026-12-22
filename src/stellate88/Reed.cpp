@@ -159,12 +159,13 @@ void control(Mem m, const Ctl& c, bool first) {
     } else {
         S.outLpK = 1.0f;
     }
+
     const double sz = mi / 3.0;
     const Size& horn = S.paired ? cane[mi] : S.cyl ? PIPES[mi] : SIZES[mi];
     const double low = horn.low, fLow = 440 * s88m::pow(2.0, (low - 69) / 12);
     // the fitted constants (FitTables.h, docs/FIT.md): lines over the size's range (32 semitones), read at the note's
     // start; shared by the four sizes, fitted on the soprano and the alto
-    if (first) S.fx = float((c.note - low) / 32);
+    if (first || c.note != S.note) S.fx = float((c.note - low) / 32); // (a slur too: its new note is as far off as a fresh one)
     const int row = mi + (S.paired ? 4 : S.cyl ? 8 : 0);
     const auto fit = [&](const fitted::Line (&t)[10]) { return fitted::at(t[row], double(S.fx)); };
     const double fNoise = FITP("noise", fit(fitted::WIND_NOISE)), fFc = FITP("fc", fit(fitted::WIND_FC));
