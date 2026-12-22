@@ -58,8 +58,10 @@ const has = name => !!at(name);
 /** an icon's SVG as text. `label` gives it a spoken name; without one it is decoration */
 function svg(name, size = 16, label = '') {
   const it = at(name);
-  const ink = (n, c) => (n === 0 ? 'none' : n === 1 ? 'currentColor' : n === 2 ? 'var(--accent,' + (it.a || 'currentColor') + ')' : c[n - 3] || 'currentColor');
-  const body = it ? it.p.map(([d, f, s, w, o, eo]) => `<path d="${d}" fill="${ink(f, it.c || [])}" stroke="${ink(s, it.c || [])}" stroke-width="${w}"${o < 1 ? ` opacity="${o}"` : ''}${eo ? ' fill-rule="evenodd"' : ''}/>`).join('') : '';
+  // (an accent inside a shape has a name of its own, --accent-in: on a tile it is the tile's colour, or the shape is a blob)
+  const plate = it && it.p[0][1] === 1 && /^M\S+ \S+H\S+A\S+ \S+ 0 0 1 \S+ ([\d.]+)V([\d.]+)/.exec(it.p[0][0]), over = !!plate && +plate[2] - +plate[1] >= 8;
+  const ink = (n, c, held) => (n === 0 ? 'none' : n === 1 ? 'currentColor' : n === 2 ? (held ? 'var(--accent-in,' : '') + 'var(--accent,' + (it.a || 'currentColor') + ')' + (held ? ')' : '') : c[n - 3] || 'currentColor');
+  const body = it ? it.p.map(([d, f, s, w, o, eo]) => `<path d="${d}" fill="${ink(f, it.c || [], over || s === 1)}" stroke="${ink(s, it.c || [], over)}" stroke-width="${w}"${o < 1 ? ` opacity="${o}"` : ''}${eo ? ' fill-rule="evenodd"' : ''}/>`).join('') : '';
   return `<svg class="k-svg" viewBox="0 0 24 24" width="${size}" height="${size}" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${body}</svg>`;
 }
 /** draw an icon in an element, now or when the drawings arrive */

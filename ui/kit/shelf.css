@@ -8,7 +8,7 @@
 .shelf-phone, .shelf-back { display: none; }
 .shelf-search { flex: 1 1 auto; min-width: 0; min-height: 30px; }
 .shelf-ico { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; }
-.shelf-ico.is-fx { background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; }
+.shelf-ico.is-fx { background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; --accent-in: var(--k-col, var(--ink)); }
 
 .shelf-rail { overflow: auto; overscroll-behavior: contain; }
 .shelf .shelf-kind { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; border: 0; background: none; color: var(--ink); font: 700 13px var(--sans); text-align: left; cursor: pointer; }
