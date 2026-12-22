@@ -29,7 +29,8 @@ try {
   }
   assert.deepEqual(wrong, []);
   if (!only.length) {
-    for (const h of links) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(700); const at = await page.evaluate(() => location.hash); assert(at === h || at.startsWith(h + '/'), 'a link that leads nowhere: ' + h + ' went to ' + at); /* (a list opens at its first item) */ }
+    for (const h of links) { await page.evaluate(x => { location.hash = x; }, h); await page.waitForTimeout(700); const at = await page.evaluate(() => location.hash); if (!(at === h || at.startsWith(h + '/'))) wrong.push('a link that leads nowhere: ' + h + ' went to ' + at); /* (a list opens at its first item) */ }
+    assert.deepEqual(wrong, []);
     console.log('ok   ' + links.size + ' links out of the documents');
 
     // the reader: the contents, the tree, a search by keyboard, its passages marked, the neighbours, help from a control, a phone's width

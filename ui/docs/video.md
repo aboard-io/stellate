@@ -12,7 +12,7 @@ The two are separate. The video row is kept in this browser and is the same for 
 
 ## The video row
 
-[The video row](#/row/video) is on the timeline, under the lines of energy. Each scene is a block with a length in bars. When the song plays, the scenes play from left to right.
+[The video row](#/video) is on the timeline, under the lines of energy. Each scene is a block with a length in bars. When the song plays, the scenes play from left to right.
 
 ![The video stage: (1) buttons of the row, (2) a scene and how it enters, (3) the stage, (4) tools of the scene, (5) the objects of the scene, (6) settings of the selected object](img/video-stage.png)
 

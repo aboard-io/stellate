@@ -134,7 +134,7 @@ interface S88Model {
   // in or out, whether it is in; a card's data as the browser fetched it (ui/web-backend.js)
   cards: Record<string, any>; cardError: string; card(name: string, on: boolean | number): Promise<any>; cardIn(name?: string): boolean; CARD_BITS: Record<string, string>;
   onCardsChanged?: (name: string, result: unknown) => void;
-  cardBytes: Record<string, { bytes: Uint8Array; samples: any[] }>;
+  cardBytes: Record<string, { json?: string; bytes: Uint8Array; samples: any[] }>;
 
   // the AUDIO track
   audioRec: AudioRec; takes: Take[];

@@ -395,7 +395,7 @@ Table: Controls: the final mix
 
 A song may have a video made of scenes with objects in them.
 
-Open it at [`#/row/video`](#/row/video).
+Open it at [`#/video`](#/video).
 
 Table: Controls: the video row
 
