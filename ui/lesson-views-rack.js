@@ -114,7 +114,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
     const move = (/** @type {PointerEvent} */ e) => {
       if (hand !== mine) { stop(); return; }
       if (Math.hypot(e.clientX - x0, e.clientY - y0) > 5) moved = true;
-      if (moved && e.buttons) { const r = view.getBoundingClientRect(), edge = 36, by = (/** @type {number} */ p, /** @type {number} */ lo, /** @type {number} */ hi) => (p < lo + edge ? -14 : p > hi - edge ? 14 : 0); view.scrollBy(by(e.clientX, r.left, r.right), by(e.clientY, r.top, r.bottom)); } // (to a jack out of sight)
+      if (moved && e.buttons && !over(e)) { const r = view.getBoundingClientRect(), edge = 12, by = (/** @type {number} */ p, /** @type {number} */ lo, /** @type {number} */ hi) => (p < lo + edge ? -14 : p > hi - edge ? 14 : 0); view.scrollBy(by(e.clientX, r.left, r.right), by(e.clientY, r.top, r.bottom)); } // (to a jack out of sight; one that is reached stays where it is)
       loose({ x: e.clientX, y: e.clientY });
     };
     const up = (/** @type {PointerEvent} */ e) => {

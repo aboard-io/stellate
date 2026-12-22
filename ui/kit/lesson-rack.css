@@ -15,7 +15,8 @@
 .lrk-to:hover { background: var(--rec); }
 
 .lrk-rackbox { grid-area: rack; min-width: 0; }
-.lrk-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 32px; font-size: 13px; color: var(--mut); }
+/* (its height is kept whatever it says: the jacks may not move under a hand) */
+.lrk-hand { display: flex; flex: 1 0 100%; align-items: center; gap: 4px 8px; height: 36px; line-height: 1.3; font-size: 13px; color: var(--mut); }
 .lrk-rack { height: auto; }
 .lrk-rack .rk-view { max-height: max(420px, calc(100vh - 430px)); overscroll-behavior: contain; }
 .lrk-rack .rk-title { box-sizing: border-box; display: grid; place-items: center; cursor: default; touch-action: auto; }
@@ -82,6 +83,7 @@
   .lrk-want.is-big { display: inline-flex; }
 }
 @container lrk (max-width: 640px) {
+  .lrk-hand { height: 70px; }
   .lrk-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr); }
   .lrk-half, .lrk-half:nth-child(2) { grid-template-columns: 40px repeat(8, minmax(0, 1fr)); }
