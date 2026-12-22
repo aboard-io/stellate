@@ -298,7 +298,7 @@ interface UiState {
     members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
   };
   files: { tab: number; kind: string; cat: string; q: string; feel: string; sel: number; songs: SongEntry[] | null; loading: boolean };
-  design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
+  design: { hear: number; hearNote: number; test?: MicroProg; foldCode?: boolean; /** the drawing of an effect's path beside its script */ path?: boolean; tool: number; prog: number; sel: string; wire: { from: string; out: number } | null; view: number;
     /** the rack view's next move, asked by design.rackZoom, design.rackFit and design.rackFind and made where it is drawn */
     rackDo?: { z?: number; fit?: boolean; find?: string } | null;
     /** the rack given the page's whole width (design.rackWide): the list of designs and the column beside it put away */
@@ -754,7 +754,7 @@ interface MicroWire { from: string; out: string | number; to: string; in: string
 interface MicroGraph { controls?: Record<number, FaceControl>; name?: string; knobs?: string[]; defaults?: number[]; /** (a picture design) its palette, 0..8 */ pal?: number; black?: boolean; /** (THE RACKS, 49.12) the colourways its SPL declared, and the one worn */ looks?: Record<string, string>[]; look?: string; nodes: MicroNode[]; wires: MicroWire[] }
 /** a program as the engine reads it (src/stellate88/MicroProg.h), and what DESIGN keeps with it */
 interface MicroProg { mc: number; automation?: number | 'step'; name: string; about?: string; knobs?: string[]; lines: number[]; init: number[]; code: (string | number)[][]; graph?: MicroGraph; cost?: number; error?: string; tool?: string; /** the SPL block it was written as, comments too (kept until it is edited) */ spl?: string;
-  natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k: number, lo: number, hi: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;
+  natives?: string[]; /** (spec 69) the delay it declares: ms, or lo..hi ms along knob k (0: P1) */ late?: number | { k?: number, lo?: number, hi?: number, samples?: number }; /** (49.6) its spectra's sizes, its impulses [name, secs] */ frames?: number[]; irs?: [string, number][]; defaults?: number[]; ported?: string; /** (a voice design, 52) the print's gain, for LIVE */ gain?: number;
   /** (43.20) a picture design's program: its kind (GEN, FX, WIPE), palette and steps */
   pix?: number; kind?: string; pal?: number; black?: boolean; px?: number[][];
   /** (49) a mangle design's program: its steps (its kind REW or GEN) */
@@ -936,12 +936,20 @@ interface PictureData {
   /** field: the left and right levels (as numbers), the pan (-1 to 1) and the width (0 the sides alike, 0.5 unrelated, 1 opposite) */ pan: number; width: number;
 }
 interface EffectFace { /** its SETTING cube (`cube`): three knobs, each with its read rule */ cube?: { k: number, rule: string }[]; picture?: { kind: PictureKind; handles: PictureHandle[] }; beats?:number; startBeat?:number; stereo?:boolean; bands?:boolean; wave?:boolean; spectrumHz?:number; partialKnob?:number; scopeMs?:number; signal?:'hit'|'buzz'; title: string; meter: boolean; controls: FaceControl[] }
-interface S88EffectRead { registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
+/** an effect's signal path (ui/os/core/spl-path.js) */
+interface PathBox { id: number; line: number; name: string; op: string; kind: string; knobs: string[]; keeps: boolean; group: number }
+interface PathWire { from: number; to: number; back: boolean }
+interface PathGroup { id: number; line: number; kind: 'repeat' | 'fast' | 'stereo'; label: string; outer: number }
+interface PathGraph { boxes: PathBox[]; wires: PathWire[]; groups: PathGroup[] }
+interface PathLayout { h: number; wires: { from: number; to: number; back: boolean; points: [number, number][] }[]; boxes: (PathBox & Rect)[]; groups: (PathGroup & Rect)[] }
+interface S88PathApi { graph(read: S88EffectRead): PathGraph; layout(g: PathGraph, width: number, most?: number): PathLayout }
+interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
 interface S88EffectApi { signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; from(src: string, alone?:boolean): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
   /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
   probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean }): PictureData;
   PICTURES: PictureKind[]; ROLES: PictureRole[] }
 declare var S88Effect: S88EffectApi;
+declare var S88Path: S88PathApi;
 declare var S88SplBands: typeof splBandCompiler;
 declare var S88Abc: any;

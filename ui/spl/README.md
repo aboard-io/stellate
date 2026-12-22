@@ -292,6 +292,21 @@ Both programs use `scope wave 16 ms`. The traces show the first 16 milliseconds 
 
 Place `waveFold(gain, bias, rate)` or `softClip(gain, bias, rate)` on its own line before the first calculation. You can put filters on either side. Gain and bias can follow controls. For rate, choose a fixed multiplier of 1, 2, 4 or 8. Try changing the last argument from 2 to 1, then 4. Higher rates can reduce aliasing. Watch the cycle count as you go. Only the shaper runs at the higher rate.
 
+## Run some lines faster
+
+A distortion makes harmonics too high for the sample rate, and they fold back as notes that were never played. Put `oversample 2`, `4` or `8` above the lines and `end` below them:
+
+```spl
+oversample 4
+  left = saturate(left * drive)
+  right = saturate(right * drive)
+end
+```
+
+The lines in between run four times a sample, with a filter on the way in and another on the way out. Inside, `sr` is the higher rate, so filters keep their tuning. The block can hold states of its own, declared on its first lines, and any calculation. Put delay lines, `write` and the song's clocks outside and read their values inside.
+
+The filters delay the sound by 3 samples at 2, 5 at 4 and 6 at 8. Stellate lines up the other tracks to match. Inside your effect, mix the original in before `end` so it takes the same trip. Higher rates cost more, so watch the cycle count.
+
 ## Hear what a decibel does
 
 In [Compressor](effects/dynamics/compressor.spl.spl), set **Ratio** to 1:1. Find `let gain = fromDb(change + makeup)`. Try `let gain = fromDb(-6)` instead. The output wave is about half as tall. At 0 dB it returns to its original height.
@@ -352,6 +367,25 @@ r = scatter(firstR, r, size * 0.0044 * sr, amount)
 ```
 
 Try changing `firstR` to `firstL`. The compiler points at the second call and tells you where the first write happened. Restore `firstR` to give each side its own reflections. A line can be read many times and written once per sample. To switch an echo off, keep the write running and change the value you feed it.
+
+## Make copies of a circuit
+
+A function can own its memory. Declare `state` or `line` on its first lines and each call gets a set of its own. In a `repeat`, so does each pass. [Eight Strings](effects/string/eight-strings.spl.spl) makes eight strings from one:
+
+```spl
+def string(x, hz, ring, soft)
+  line loop = 0.03
+  state dark = 0
+  let y = cubicTap(loop, sr / hz - (1 - soft) / soft)
+  dark = dark + (y - dark) * soft
+  write(loop, softLimit(x + dark * ring))
+  return y
+end
+```
+
+`repeat 8 as i` numbers the copies from zero. Use `i` to detune each one, and to place it: multiply by `cosTurns(place)` for the left and `sinTurns(place)` for the right, with `place` from 0 to 0.25. Add the results to a total made before the `repeat`. A state can also start at a different number in each copy, as in `state phase = i / 8`.
+
+An effect has room for eight delay lines and 16 filters, counting every copy.
 
 ## Filter the input
 
@@ -595,6 +629,10 @@ To change the panel for every copy, replace `"Pulse"` with `"Speed"` on the `con
 Knob values and automation stay at their numbered addresses. Move the `control` lines to rearrange the panel. Moving the `knob` lines changes the signal connections. The editor names the first one that changes.
 
 Drafts stay with each open program during this session. Apply edits before saving or reopening the song. Use Script for a file that builds multiple designs or runs other commands.
+
+## See the path of an effect
+
+Open an effect's SPL in Design and choose **PATH**. Each box is a line the sound goes through. Click one to go to its line. An orange dot is a knob that reaches it. A dashed wire is feedback. Boxes in a frame belong to a `repeat` or an `oversample` block. Settings worked out along the way have no box.
 
 ## Follow a sound through an effect
 

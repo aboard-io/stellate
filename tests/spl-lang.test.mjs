@@ -165,6 +165,20 @@ await T('verifier: passes real shipped effect, instrument, studio, and genre roo
   }
 });
 
+await T('effects: oversample blocks, and states and lines of a function, a repeat and a faster block', async () => {
+  const body = src => 'effect X\n' + src + '\nend\n';
+  const good = parse(body('def comb(x, hz)\n  line loop = 0.03\n  state low = 0\n  low = low + 0.5 * (tapSamples(loop, sr / hz) - low)\n  write(loop, x + low * 0.8)\n  return low\nend\nlet s = 0\nrepeat 3 as i\n  state e = 0\n  e = e + 0.1 * (left - e)\n  s = s + comb(e, 200 * (i + 1))\nend\noversample 4\n  state d = 0\n  d = saturate(s * 3 + d * 0.1)\n  left = d\nend'));
+  assert.deepStrictEqual(good.diagnostics, []);
+  const block = good.ast.body[0].body.find(s => s.kind === 'OversampleStmt');
+  assert.strictEqual(block.rate, 4);
+  assert.deepStrictEqual(block.body.map(s => s.kind), ['EffectDecl', 'AssignStmt', 'AssignStmt']);
+  const r = await verifySplSource(body('def one(x)\n  line d = 0.1\n  let y = tap(d, 0.01)\n  write(d, x)\n  return y\nend\noversample 2\n  state z = 0\n  z = saturate(left + z * 0.5)\n  left = z\nend\nleft = one(left)'), { filename: 'x.spl', rootDir: ROOT });
+  assert.strictEqual(r.ok, true, JSON.stringify(r));
+  const bad = parse(body('oversample 3\n  left = saturate(left)\nend'));
+  assert.strictEqual(bad.diagnostics[0].code, 'E_EFFECT_OVERSAMPLE');
+  assert.strictEqual(bad.diagnostics[0].line, 2);
+});
+
 await T('schema: docs/llm/spl-spec.json and SPL-LLM-GUIDE.md match live codebase', () => {
   const spec = buildSpec();
   assert(Object.keys(spec.commands).length > 100, 'extracted >100 commands');

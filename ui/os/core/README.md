@@ -39,8 +39,10 @@ headless (`tests/core.test.mjs`).
   DESIGN's graph (the FORMULA node's parser, the note's words); `text`, a design's graph back as its block.
 - **`S88SplBands`** allocates vector registers for SPL filter banks, level followers, rotations and stereo mixes.
 - **`S88Effect`** compiles an `effect NAME ... end` block to DSP-88 microcode (spec 74). Programs can use
-  block operations, one SAMPLE region and up to 16 knobs. Tests compare scalar programs with plain SPL
+  block operations, SAMPLE regions (one at each rate its `oversample` blocks ask for) and up to 16 knobs. Tests compare scalar programs with plain SPL
   through `reference` and vector programs with the engine through `microRun`.
+- **`S88Path`** draws an effect's signal path from what `S88Effect.read` made of it (spec 74.3): `graph(read)`, its boxes,
+  wires and groups, each box a line of the script; `layout(graph, width)`, where they go in a column. No drawing here.
 - **`S88PNG`**: the song as a floppy PNG: `exportSong`, `importSong`, the picture, `deflate` and `inflate`.
 - **`S88Fm`**: FM6 and FM4's voices as bank files (spec 70): `parse(bytes)` (a six-operator bank (.syx) or one voice, a
   four-operator bank or one voice with its additional numbers; checksums checked), `bank`, `single`, `pack`, `unpack`, the

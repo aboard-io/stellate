@@ -2269,6 +2269,9 @@
       "at",
       "value"
     ],
+    "audio.stretchBy": [
+      "value"
+    ],
     "audio.trim": [
       "value"
     ],
@@ -2277,6 +2280,9 @@
     ],
     "audio.value": [
       "key",
+      "value"
+    ],
+    "audio.window": [
       "value"
     ],
     "auto.add": [
@@ -3374,6 +3380,9 @@
       "name",
       "value"
     ],
+    "design.path": [
+      "value"
+    ],
     "design.pixel": [
       "name",
       "nodes",
@@ -3714,6 +3723,7 @@
     "dz.open": [
       "value"
     ],
+    "dz.path.": [],
     "dz.ren": [],
     "dz.studio": [
       "name",

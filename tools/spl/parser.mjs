@@ -539,6 +539,28 @@ export function parse(source) {
       };
     }
 
+    // oversample 2|4|8 ... end (an effect's lines at a faster rate)
+    if (inEffect && t0.type === 'id' && t0.value === 'oversample' && !(toks[1]?.type === 'op' && toks[1].value === '=')) {
+      const rate = toks[1]?.type === 'num' && toks.length === 2 ? toks[1].value : 0;
+      if (![2, 4, 8].includes(rate)) {
+        diagnostics.push({
+          severity: 'error', code: 'E_EFFECT_OVERSAMPLE', message: 'Use oversample 2, oversample 4 or oversample 8.',
+          line: t0.line, col: t0.col, endCol: last.endCol,
+        });
+      }
+      const { body, stoppedBy } = parseBlock(['end'], inEffect);
+      if (!stoppedBy) {
+        diagnostics.push({
+          severity: 'error', code: 'E_SYN_UNCLOSED_BLOCK', message: `Unclosed 'oversample' opened on line ${t0.line}; add 'end'.`,
+          line: t0.line, col: t0.col, endCol: last.endCol,
+        });
+      }
+      return {
+        kind: 'OversampleStmt', rate, body,
+        span: { line: t0.line, col: t0.col, endLine: stoppedBy?.line || last.line, endCol: stoppedBy?.endCol || last.endCol },
+      };
+    }
+
     // repeat expr [as i] ... end
     if (t0.type === 'kw' && t0.value === 'repeat') {
       const asIdx = toks.findIndex((t, idx) => idx > 0 && t.type === 'kw' && t.value === 'as');

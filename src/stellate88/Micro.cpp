@@ -206,6 +206,7 @@ bool verify(Prog& p, int capacity) {
         const Prog::Late& L = p.late;
         if (L.bad || L.k < -1 || L.k >= (p.version >= 4 ? NKNOB : 4) || !std::isfinite(L.lo) || !std::isfinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS)
             return fail("A LATENCY OF 0 TO 50 MS ON A KNOB");
+        if (L.samples < 0 || L.samples > LATE_SAMPLES) return fail("A LATENCY OF 0 TO 256 SAMPLES"); // (74.1)
     }
     int block = 0, scalar = 0;
     int rate = -1; // (between BUP and BDOWN: its rate, each block instruction priced by it; -1 outside)
@@ -280,13 +281,15 @@ bool verify(Prog& p, int capacity) {
         if (in.op == BSVF && ((iq >> 8) & 7) > 4) return fail(at + "A CONSTANT OUT OF RANGE");
         if (in.op == TREAD && ((iq & 3) >= int(p.tables.size()) || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? "A CONSTANT OUT OF RANGE" : "A TABLE IT DID NOT ASK FOR"));
         if (in.op == BUP) {
-            if (inside) return fail(at + "AN UP INSIDE AN UP");
+            // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
+            if (inside && !(p.code[i - 1].op == BUP && iq == rate)) return fail(at + "AN UP INSIDE AN UP");
             if (iq > 0 && p.version < 4) return fail(at + "A RATE OF A LATER MICROCODE");
             rate = iq; p.rate = p.rate || iq > 0; block += ratePrice(iq); continue;
         }
         if (in.op == BDOWN) {
-            if (!inside) return fail(at + "A DOWN WITHOUT AN UP");
-            if (iq != rate) return fail(at + "A DOWN AT ANOTHER RATE THAN ITS UP");
+            const bool beside = !inside && i > 0 && p.code[i - 1].op == BDOWN; // (74.1: DOWNs side by side)
+            if (!inside && !beside) return fail(at + "A DOWN WITHOUT AN UP");
+            if (iq != (beside ? int(p.code[i - 1].imm) : rate)) return fail(at + "A DOWN AT ANOTHER RATE THAN ITS UP");
             rate = -1; block += ratePrice(iq); continue;
         }
         if (inside && (in.op == DTAP || in.op == DCUBIC || in.op == DWRITE || in.op == DLOOP || in.op == BCOMB)) return fail(at + "A LINE BETWEEN UP AND DOWN");
@@ -329,6 +332,7 @@ bool verify(Prog& p, int capacity) {
     for (const Prog::Table& t : p.tables) { h = fnv(h, &t.frames, sizeof t.frames); h = fnv(h, t.data->data(), t.data->size() * sizeof(float)); }
     h = frameHash(p, h);
     if (p.late.k >= 0 || p.late.lo > 0) { h = fnv(h, &p.late.k, sizeof p.late.k); h = fnv(h, &p.late.lo, sizeof p.late.lo); h = fnv(h, &p.late.hi, sizeof p.late.hi); } // (none: the hash as before)
+    if (p.late.samples > 0) h = fnv(h, &p.late.samples, sizeof p.late.samples);
     p.hash = h;
     p.latency = frameLatency(p);
     p.error.clear();
@@ -373,10 +377,12 @@ Prog fromJson(const Json& j) {
         }
     }
     framesFromJson(p, j); // (49.6)
-    const Json& late = j["late"]; // (spec 69) ms, or { k, lo, hi }
+    const Json& late = j["late"]; // (spec 69) ms, or { k, lo, hi }; (74.1) or { samples }, alone or with them
     if (late.isNumber()) p.late.lo = p.late.hi = late.num(0);
-    else if (late.isObject()) { const double k = late["k"].num(-2); p.late.k = k >= 0 && k < NKNOB && k == std::floor(k) ? int(k) : -2; p.late.lo = late["lo"].num(-1); p.late.hi = late["hi"].num(-1); }
-    else if (!late.isNull()) p.late.bad = true;
+    else if (late.isObject()) {
+        if (late.has("samples")) { const double n = late["samples"].num(-1); p.late.samples = n >= 0 && n <= LATE_SAMPLES && n == std::floor(n) ? int(n) : -1; }
+        if (late.has("k") || !late.has("samples")) { const double k = late["k"].num(-2); p.late.k = k >= 0 && k < NKNOB && k == std::floor(k) ? int(k) : -2; p.late.lo = late["lo"].num(-1); p.late.hi = late["hi"].num(-1); }
+    } else if (!late.isNull()) p.late.bad = true;
     const Json& init = j["init"];
     if (init.isArray()) for (size_t i = 0; i < std::min(init.items().size(), size_t(NK)); ++i) p.init[i] = init[i].num(0);
     const Json& code = j["code"];

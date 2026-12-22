@@ -2563,6 +2563,39 @@ end`);
       assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
     } finally { U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
   };
+  T['design: SPL path draws the effect beside its script, and a box shows its line'] = async () => {
+    const start = V.clone(M.song), was = U.design.path;
+    try {
+      await C.exec('song.init', {}, { confirmed:true });
+      H.page('design');
+      const result = await A.splRun((await A.splOpen('effects/eight-strings')).src);
+      assert(result.ok,result.error);
+      C.exec('design.view',{value:2}); U.design.path = false; H.frames(2);
+      const src = A.designText(M.song.micro[U.design.prog]), before = json(M.song), history = Doc.history.length;
+      const boxes = () => K.hits.filter(h=>/^dz\.path\.\d+$/.test(h.id)), lineOf = s => src.split('\n').findIndex(x=>x.includes(s))+1;
+      assert(!boxes().length);
+      H.clickId('dz.path'); H.frames(2);
+      assert(U.design.path && boxes().length >= 6, 'a box for each line the sound goes through');
+      assert(H.texts.some(t=>t.s==='REPEAT 8') && H.texts.some(t=>t.s==='OVERSAMPLE 4'), 'the copies and the faster block are framed');
+      lints('the path of an effect');
+      for (const want of ['let y = string(','left = left + (saturate(']) {
+        const box = boxes().find(h=>String(h.tip).startsWith('SPL line '+lineOf(want)+' '));
+        assert(box, want+' has a box');
+        H.clickId(box.id); H.frames(2);
+        assert.strictEqual(K.edit.id,'dz.text');
+        assert.strictEqual(src.slice(0,K.edit.caret).split('\n').length,lineOf(want));
+      }
+      K.cancelEdit();
+      // an unfinished line keeps the last drawing, with no links to lines that may have moved
+      C.exec('design.textDraft',{value:src.replace('let push = fromDb(','let push = fromDb((')}); H.frames(2);
+      assert(!boxes().length && H.texts.some(t=>t.s==='REPEAT 8'));
+      C.exec('design.textDraft',{value:src.replace('repeat 8 as i','repeat 4 as i')}); H.frames(2);
+      assert(boxes().length && H.texts.some(t=>t.s==='REPEAT 4'), 'the drawing follows the draft');
+      assert.strictEqual(json(M.song),before); assert.strictEqual(Doc.history.length,history);
+      H.clickId('dz.path'); H.frames(2);
+      assert(!boxes().length && !U.design.path);
+    } finally { U.design.path = was; U.design.text = null; K.edit = null; Doc.load(start); H.frames(1); }
+  };
   T['design: SPL insert order follows the draft into Mix without changing addresses'] = async () => {
     const start = V.clone(M.song);
     try {

@@ -1,0 +1,55 @@
+# @title Eight Strings
+# @icon fx:RESONATOR
+# @about Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.
+effect "EIGHT STRINGS"
+  about "Eight strings tuned a few cents apart, spread from left to right, into a clean overdrive. Any sound sets them ringing."
+  knob TUNE = 40
+  knob DETUNE = 30
+  knob RING = 80
+  knob TONE = 60
+  knob WIDTH = 80
+  knob DRIVE = 25
+  knob MIX = 60
+  faceplate "Eight Strings"
+  meter level
+  signal hit
+  scope 160 ms
+  control TUNE "Tune" exp 40 1000 "Hz" "Set the note the strings ring at."
+  control DETUNE "Detune" linear 0 60 "ct" "Spread the strings apart in pitch."
+  control RING "Ring" linear 0 99 "%" "Let the strings ring for longer."
+  control TONE "Tone" exp 500 16000 "Hz" "Soften the ringing."
+  control WIDTH "Width" linear 0 100 "%" "Spread the strings from left to right."
+  control DRIVE "Drive" linear 0 30 "dB" "Push the strings into distortion."
+  control MIX "Mix" linear 0 100 "%" "Blend the strings with the original."
+
+  def string(x, hz, ring, soft)
+    line loop = 0.03
+    state dark = 0
+    # The softening arrives late by a fraction of a sample. Tune it out.
+    let y = cubicTap(loop, sr / hz - (1 - soft) / soft)
+    dark = dark + (y - dark) * soft
+    write(loop, softLimit(x + dark * ring))
+    return y
+  end
+
+  let soft = 1 - exp(-6.283185307179586 * scaled(TONE) / sr)
+  let ring = scaled(RING) * 0.01
+  let feed = (left + right) * 0.5 * (1 - ring * 0.8)
+  let a = 0
+  let b = 0
+  repeat 8 as i
+    let cents = scaled(DETUNE) * (i / 3.5 - 1)
+    let place = 0.125 + (i / 7 - 0.5) * 0.25 * WIDTH
+    let y = string(feed, scaled(TUNE) * exp2(cents / 1200), ring, soft)
+    a = a + y * cosTurns(place)
+    b = b + y * sinTurns(place)
+  end
+
+  # The original goes through the block too, so the two stay in time.
+  let push = fromDb(scaled(DRIVE))
+  let level = exp2(log2(push) * -0.4)
+  oversample 4
+    left = left + (saturate(a * push) * level - left) * MIX
+    right = right + (saturate(b * push) * level - right) * MIX
+  end
+end

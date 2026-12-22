@@ -7941,7 +7941,7 @@ cold: its spectra and its convolution are the machine's own (each instruction's,
 them each chunk.
 
 **Tables** (`tables` in the program: each `[points]` or `{ frames, data }`; at most 4, 262,144 points in all, finite,
-kept as floats, part of the hash). The verifier also refuses: a BUP without a BDOWN or inside another, a line
+kept as floats, part of the hash). The verifier also refuses: a BUP without a BDOWN or inside another (BUPs side by side at one rate open one part, and BDOWNs close it: 74.1), a line
 instruction (DTAP, DWRITE, DLOOP, BCOMB) or a native block between them, a line or table not asked for, a mode past
 its last. **Nodes:** SVF, DIODE (FILTER: in, hz, res as LADDER's), COMB (FILTER: in, hz; a line of its own), and as
 formula functions `svf(x, hz, res, mode)`, `diode(x, hz, res, drive)`, `comb(x, hz, res, mode)`. **Tests:**
@@ -9985,7 +9985,8 @@ The plan is made each block from the slot's knobs, so a knob turned moves the co
 (an automated knob, as the LIMITER's, plans from where it is set). A slot with a declared delay counts as late
 (`insertCanLate`) when the engine makes its lines, even at 0, so a knob turned from none finds them there. The program
 is carried as it is (song.micro, the factory's files) and the hash takes the field in only when it is set (every other
-program's as before). The screens' core reads and counts it alike (`S88Micro.lateOf`, `lateSamples`, `verify`).
+program's as before). The screens' core reads and counts it alike (`S88Micro.lateOf`, `lateSamples`, `verify`). `"samples": n`, alone or beside `k`, `lo` and `hi`, adds whole
+samples (0 to 256, `mc::LATE_SAMPLES`): a delay that is the same count at every rate, as a filter's is (74.1).
 
 ### 69.2 The paths
 
@@ -10510,6 +10511,108 @@ sample for sample with its script; the lexer's lines met again), tests/mangle.te
 times in 12/8 and 4/4), tests/ui/mangles.js (`mangle-spl:` each example through the real commands: a design, shown as
 its block, APPLY, USE as a USER insert; design.program refusing a program the engine refuses; the five shown as their
 scripts with their comments).
+
+
+### 74.1 A part at a higher rate: `oversample` (2026-12-21)
+
+    oversample 4
+      state low = 0
+      low = low + (1 - exp(-6.283 * 6000 / sr)) * (left - low)
+      left = saturate(low * drive)
+      right = saturate(right * drive)
+    end
+
+The lines inside run 2, 4 or 8 times a sample. What they read from outside is filtered on the way up (BUP) and what
+they set outside is filtered on the way down (BDOWN), so harmonics made inside that would fold back are removed.
+
+- **In and out.** Any number, state or `let` from outside can be read. A name from outside that the block sets comes
+  back after `end`. A `let` made inside stays inside. Knobs and anything worked out from them cost nothing to bring
+  in. Every signal that crosses costs a filter, so mix wet and dry inside when both are there already. That also keeps
+  them in phase: the filters delay what goes through them.
+- **`sr` inside is the block's rate**, so a coefficient worked out inside is right without a change. `prewarp`, the
+  filters, `lag`, `follow` and `phaseHz` follow it too.
+- **State belongs to one side.** Declare it at the top of the block. A state from the top of the effect may be used by
+  the block instead, but not by both: it would run at two rates.
+- **What stays outside:** delay lines and the song's clocks. A `let` made from them can be read
+  inside, as a signal. A wrapping phase or a random seed is not a signal: a filter smears its jump. Make it inside.
+- **A loop round the block** needs its delay to be at least one processing chunk, so `blockTap` reads it and `write`
+  closes it. A shorter loop belongs inside.
+- **Where:** at the top level of the effect or of a stereo loop, not in a branch, function or repeat. Blocks can follow
+  one another. One cannot hold another.
+
+**What stopped it.** The machine could already run a SAMPLE region between BUP and BDOWN (75). Two things were
+missing. The verifier took one UP and one DOWN a block, so one signal in and one out: a stereo pair or a signal with
+its envelope could not enter together. And the compiler wrote every effect as a single SAMPLE region, which cannot hold
+a rate change. Now:
+
+- UPs may stand side by side, and DOWNs, at one rate (`mc::verify` and micro.js alike). No instruction was added and
+  the version is unchanged. A program with one pair verifies, costs and plays as before.
+- An effect with a block compiles to regions: what comes before, the UPs, the block's own SAMPLE region, the DOWNs,
+  what comes after. Lines are put in the earliest region their inputs allow, not where they stand in the script, so a
+  state that has nothing to do with the block can be read before it and set after it. Values cross between regions in
+  block registers.
+- An effect without a block takes the same path as before and compiles to the same program.
+
+**Cost** is the verifier's: an instruction inside is priced at the rate, and each crossing 12, 36 or 84 cycles.
+**Latency**: a trip up and down delays low frequencies by 3.16, 4.74 or 5.53 samples at x2, x4 and x8, whatever the
+sample rate. The program declares the sum along its longest path to the output, rounded, as `late.samples`, which adds
+to a lookahead's (`mc::lateSamples`, 69.1). `softClip` and `waveFold` declare nothing, as before: their programs are
+in songs already.
+
+### 74.2 Copies: a function owns its state (2026-12-21)
+
+    def ring(x, hz, seconds)
+      state y = 0
+      state v = 0
+      ...
+      return y
+    end
+
+    let sum = 0
+    repeat 8 as i
+      sum = sum + ring(left, scaled(PITCH) * (1 + i * 0.01), 2)
+    end
+
+`state` and `line` may be declared at the start of a function. Each place the function is called has its own, and in a
+`repeat` each pass is a place of its own. Declared at the start of a `repeat`, each pass has its own there too. So
+Faust's `par` is a `repeat`, its index is the `as` name, and its `sum` is a running total. Panned copies add to `left`
+and `right` by a gain worked out from the index.
+
+- **Against a new block.** A `copies 8 as i ... end` block would say the same as `repeat` with one more word, and would
+  still leave `mid-side.spl` writing the same four-state filter twice, since its two copies are not in a row. State in
+  functions covers both, nests (a function that calls a function owns that one's state too) and needs no new way to
+  mix. The cost is that a function is no longer always a pure formula: two calls with the same arguments can differ.
+- **Start values and lengths** are fixed numbers, which may be worked out from the index or a fixed argument:
+  `state phase = i / 8`, `line loop = 0.05 / (i + 1)`.
+- **In a branch**, a function's state moves only on samples where the branch is taken, as in plain SPL.
+- `lag`, `follow`, `peakHold`, `sampleHold`, `noise`, the filters and the delays may be used in functions and repeats,
+  where they were top level only. They still stay out of branches.
+- `sr` and `bpm` can be read in a function, unless it has an argument of that name.
+- The limits are the chip's: 172 registers, 16 filters and 8 lines for the whole effect. The message names the line
+  that asked for one too many.
+
+`ui/spl/effects/string/eight-strings.spl` uses both: eight detuned strings from one function, spread across the sound,
+then the mix driven at x4 with the original inside the block, so the two stay in time.
+
+### 74.3 The path, drawn (2026-12-21)
+
+PATH, over an effect's SPL on DESIGN (`design.path`), draws the way the sound goes in the column beside the script.
+`S88Path.graph` (ui/os/core/spl-path.js) reads the lines as SPL parsed them, not the program, so a box is a line:
+
+- A line the sound goes through is a box: its name, and the call or sign that does its work, coloured by kind (filter,
+  delay, source, level, shape, a function of the script's). A line that only works out a setting has none: each knob it
+  reads is a dot on the boxes it reaches.
+- A dashed wire is what comes round again, a sample or a delay later. A bar at a box's left: the line reads its own last
+  value. A `repeat`, an `oversample` and a stereo loop are frames round their boxes. A function is one box at each call.
+- `S88Path.layout` puts the boxes in rows, each below what it reads, in the order of the script, two or three across. A
+  wire passes a row in a place of its own, so none runs behind a box.
+
+A click on a box puts the caret on its line, and the line the caret is on has its box lit. The drawing follows the draft
+as it is typed. While a line has a mistake the last drawing stays, with no links.
+
+**Tests:** tests/spl.test.mjs (each form against the engine to the bit and the plain SPL reference; each mistake at its
+line; the path's boxes and wires, and every effect laid out with no overlap), tests/spl-lang.test.mjs (the tools'
+parser), tests/microops.test.mjs (two signals in one part), tests/ui/design.js (`design: SPL path`).
 
 
 ## 75. Microcode rates, the library's filters and sound field, look-ahead dynamics, the library inserts' presets (2026-12-12, plan 1q, 1o)

@@ -274,6 +274,12 @@ export function analyze(source, { rootDir, filePath = '' }) {
           walkExpr(s.target, scopes, inEffect, loopDepth);
           walkExpr(s.value, scopes, inEffect, loopDepth);
           break;
+        case 'EffectDecl': // (a state or a line of a function's, a repeat's or a faster block's own)
+          if (s.declKind === 'state' || s.declKind === 'line') { walkExpr(s.value, scopes, inEffect, loopDepth); if (s.name) cur.add(s.name); }
+          break;
+        case 'OversampleStmt':
+          walkStmts(s.body, [...scopes, new Set()], inEffect, loopDepth);
+          break;
         case 'SayStmt':
         case 'FailStmt':
         case 'ExprStmt':
@@ -432,7 +438,8 @@ export function analyze(source, { rootDir, filePath = '' }) {
         if (st.consequent) checkCalls(st.consequent, paramLines);
         if (st.alternate) checkCalls(st.alternate, paramLines);
         if (st.body) {
-          const nextParams = st.kind === 'DefStmt' ? new Set([...paramLines, ...st.params]) : paramLines;
+          const own = st.body.filter(q => q.kind === 'EffectDecl' && q.declKind === 'line').map(q => q.name);
+          const nextParams = st.kind === 'DefStmt' || own.length ? new Set([...paramLines, ...(st.params || []), ...own]) : paramLines;
           checkCalls(st.body, nextParams);
         }
       }

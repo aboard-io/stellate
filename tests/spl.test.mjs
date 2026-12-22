@@ -267,7 +267,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
 // microcode program (version 4: one SAMPLE region, 16 knobs) a USER insert plays; held to the same block run as SPL
 {
   const ctx2 = vm.createContext({ console }); ctx2.window = ctx2;
-  for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
+  for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js', 'spl-path.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
   const S = ctx2.S88Spl, E = ctx2.S88Effect, MC = ctx2.S88Micro;
   const { createRequire } = await import('node:module');
   const eng = await createRequire(import.meta.url)(join(root, 'ui/s88engine.js'))({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
@@ -1120,5 +1120,71 @@ end`);
   const L2 = ro.ok ? JSON.parse(ro.out[0]) : [], R2 = ro.ok ? JSON.parse(ro.out[1]) : [];
   let w2 = 0; for (let i = 0; i < N && ro.ok; ++i) w2 = Math.max(w2, Math.abs(oo.L[i] - L2[i]) / Math.max(1, Math.abs(L2[i])), Math.abs(oo.R[i] - R2[i]));
   check(ro.ok && w2 < 1e-5, 'IF, AND, NOT, %, ROUND, SIGN, SQRT, MAX of three, CLAMP, COS, POW, LOG2, EXP, LOG and a DEF: the program as the script, sample for sample (worst ' + w2.toExponential(1) + (ro.ok ? '' : ', ' + ro.error) + ')');
+  // 74.1, 74.2: lines at a faster rate, and copies that each keep their own. The program, the engine and the script agree.
+  const one = 'def one(x, hz)\n  state y = 0\n  y = y + (1 - exp(-6.28 * hz / sr)) * (x - y)\n  return y\nend\n';
+  const comb = 'def comb(x, hz, fb)\n  line loop = 0.03\n  let y = tapSamples(loop, sr / hz)\n  write(loop, x + y * fb)\n  return y\nend\n';
+  const held = async (what, body, late, want = () => true) => {
+    let made, worst = 0, same = true, why = '';
+    try { made = E.from('effect T\n' + body + '\nend'); } catch (e) { check(false, what + ': line ' + e.line + ', ' + e.message); return null; }
+    const v = MC.verify(made.prog);
+    for (const knobs of [made.prog.defaults, made.prog.defaults.map(() => 100)]) {
+      const x = Float32Array.from(inL), y = Float32Array.from(inR), js = MC.machine(made.prog, sr).run(x, y, knobs, 120, 0, 8 / sr);
+      const w = call('microRun', made.prog, inL, inR, knobs, sr, null, null, null, null, null, null, null, null, [120, 0, 8 / sr]);
+      if (!w || !js.L.every((q, i) => q === Math.fround(w[0][i]) && js.R[i] === Math.fround(w[1][i]))) same = false;
+      const ref = await S.run(E.reference(made, inL, inR, { knobs, sr }), quiet);
+      if (!ref.ok) { why = ref.line + ' ' + ref.error; worst = 1; break; }
+      const [L, R] = ref.out.slice(0, 2).map(q => JSON.parse(q)); js.L.forEach((q, i) => { worst = Math.max(worst, Math.abs(q - L[i]), Math.abs(js.R[i] - R[i])); });
+    }
+    check(v.ok && same && worst < 1e-6 && (made.prog.late?.samples || 0) === late && want(made), what + ': the engine to the bit, the script to ' + worst.toExponential(1) + ', ' + (made.prog.late?.samples || 0) + ' samples late ' + why);
+    return made;
+  };
+  for (const [rate, late] of [[2, 3], [4, 5], [8, 6]])
+    await held('OVERSAMPLE ' + rate + ' round a loop with a state', 'knob C = 60\nlet dry = left\noversample ' + rate + '\n  state a = 0\n  a = a + (1 - exp(-6.28 * 1000 * (C + 0.1) / sr)) * (saturate(left * 3 - a) - a)\n  left = a\nend\nleft = left + dry * 0.5', late,
+      m => m.prog.code.filter(c => c[0] === 'BUP').length === 1 && MC.verify(m.prog).cost > 2 * [12, 36, 84][Math.log2(rate) - 1]);
+  await held('filters, followers and copies inside a faster block', one + 'oversample 4\n  let w = svfHigh(saturate(left * 5), 500, 0.3)\n  let e = follow(abs(w), 3, 30)\n  let s = 0\n  repeat 3 as i\n    s = s + one(w, 300 * (i + 1))\n  end\n  left = s * e\nend\nright = one(right, 300)', 5);
+  await held('two blocks, one after the other', 'oversample 2\n  left = saturate(left * 3)\nend\nleft = left * 0.5 + right * 0.1\noversample 8\n  left = saturate(left * 3)\nend', 9);
+  await held('two blocks side by side', 'oversample 4\n  left = saturate(left * 3)\nend\noversample 4\n  right = saturate(right * 3)\nend', 5);
+  await held('OVERSAMPLE for each side of a stereo loop', 'for x in stereo\n  oversample 4\n    state z = 0\n    z = z + 0.2 * (x - z)\n    x = softLimit(z * 5)\n  end\nend', 5);
+  await held('a delay round a faster block, read with blockTap', 'line e = 0.2\nlet y = blockTap(e, 700)\nlet m = left + y * 0.6\noversample 4\n  m = saturate(m * 1.5)\nend\nwrite(e, m)\nleft = left + y', 0);
+  await held('a function keeps its own at each call, one inside another, in an IF and after AND', one + 'def two(x)\n  state z = 0.1\n  z = z + 0.2 * (one(x, 500) - z)\n  return z\nend\nlet s = two(left)\nif left > 0 and one(right, 900) > 0\n  s = s + two(right)\nend\nleft = s\nright = one(one(right, 300), 600)', 0);
+  await held('copies in a REPEAT, each with a line, a filter and its place across the sound', 'knob D = 20\n' + comb + 'let a = 0\nlet b = 0\nrepeat 4 as i\n  let y = comb(left, 200 * exp2((i - 1.5) * D * 0.1), 0.7)\n  let r = bandpass(y, 300 * (i + 1), 4)\n  a = a + r * cosTurns(i / 12)\n  b = b + r * sinTurns(i / 12)\nend\nleft = a\nright = b', 0, m => m.prog.lines.length === 4);
+  await held('copies start where their number says', 'let s = 0\nrepeat 4 as i\n  state p = i / 4\n  p = p + (200 + i) / sr\n  p = p - floor(p)\n  s = s + p * 2 - 1\nend\nleft = s * 0.1', 0);
+  { // the copies are what typing them out makes
+    const typed = E.from('effect A\nstate a = 0\nstate b = 0\na = a + 0.1 * (left - a)\nb = b + 0.2 * (left - b)\nleft = 0 + a + b\nend'), made = E.from('effect A\ndef low(x, g)\n  state y = 0\n  y = y + g * (x - y)\n  return y\nend\nlet s = 0\nrepeat 2 as i\n  s = s + low(left, 0.1 * (i + 1))\nend\nleft = s\nend');
+    const [t, m] = [typed, made].map(e => MC.machine(e.prog, sr).run(Float32Array.from(inL), Float32Array.from(inR), [], 120).L);
+    check(t.every((q, i) => q === m[i]) && MC.verify(typed.prog).cost === MC.verify(made.prog).cost, 'two copies of a function sound as the two typed out, at the same cost');
+  }
+  for (const [body, line, want] of [
+    ['oversample 3\nleft = left\nend', 2, 'oversample 2, oversample 4'], ['oversample 2\nleft = saturate(left)\noversample 2\nleft = left * 2\nend\nend', 4, 'already runs faster'],
+    ['if left > 0\noversample 2\nleft = saturate(left)\nend\nend', 3, 'top level'], ['state fb = 0\nleft = left + fb * 0.5\noversample 2\nleft = saturate(left)\nend\nfb = left', 4, 'comes back into it'],
+    ['line d = 0.1\noversample 2\nleft = tap(d, 0.05)\nend\nwrite(d, left)', 4, "song's rate"], ['state z = 0\noversample 2\nz = z * 0.5 + left\nleft = z\nend\nright = right + z', 7, 'Copy it there'],
+    ['oversample 2\nlet a = left * 2\nend', 2, 'Nothing leaves'], ['def f(x)\nlet y = x\nstate z = 0\nz = y\nreturn z\nend\nleft = f(left)', 4, 'before its other lines'],
+    ['def f(x)\nstate z = x\nz = x\nreturn z\nend\nleft = f(left)', 3, 'Use a number or a control'], ['def f(x)\nstate z\nreturn x\nend\nleft = f(left)', 3, 'where it starts'],
+    [comb + 'let s = 0\nrepeat 9\ns = s + comb(left, 200, 0)\nend\nleft = s', 10, 'eight delay lines'],
+  ]) {
+    let e = null; try { E.from('effect X\n' + body + '\nend'); } catch (x) { e = x; }
+    check(!!e && e.line === line && e.message.includes(want), 'said at line ' + line + ': ' + (e ? e.line + ', ' + e.message : 'nothing'));
+  }
+  { // a script holding such an effect still finds its END
+    const p = S.parse('effect T\n  oversample 2\n    left = saturate(left)\n  end\nend\nsay 1');
+    check(p.ok && p.prog.length === 2 && p.prog[1].k === 'say', 'an OVERSAMPLE block ends inside its effect');
+  }
+  // 74.3: the path drawn from the script
+  {
+    const P3 = ctx2.window.S88Path, src = splRead('effects', 'eight-strings'), g = P3.graph(E.from(src, true)), rows = src.split('\n'), box = t => g.boxes.find(b => b.line && rows[b.line - 1].includes(t));
+    const [y, a, out] = [box('let y = string('), box('a = a + y'), g.boxes.at(-1)], left = box('left = left + (sat');
+    check(y?.op === 'string' && y.knobs.join() === 'TUNE,DETUNE,RING,TONE' && left?.op === 'saturate' && g.groups.map(q => q.label).join() === 'REPEAT 8,OVERSAMPLE 4' && !box('let push') &&
+      [[y, a], [a, left], [left, out]].every(([p, q]) => g.wires.some(w => w.from === p.id && w.to === q.id && !w.back)), 'EIGHT STRINGS as a path: a box a line, its knobs on it, the settings folded away');
+    const loop = P3.graph(E.from('effect T\nline d = 0.1\nstate z = 0\nlet y = tap(d, 0.05)\nz = z + 0.1 * (y - z)\nwrite(d, left + z * 0.5)\nleft = y\nend'));
+    check(loop.wires.some(w => w.back && loop.boxes[w.from].op === 'write' && loop.boxes[w.to].op === 'tap') && loop.boxes.find(b => b.name === 'z').keeps, 'a delay\'s way back, and a line that keeps its last value');
+    let faults = 0, drawn = 0;
+    for (const f of splNames('effects')) { let r; try { r = E.from(splRead('effects', f), true); } catch { continue; } // (a patch, not a block)
+      const l = P3.layout(P3.graph(r), 220); ++drawn;
+      for (const b of l.boxes) { if (b.x < 0 || b.x + b.w > 220) ++faults; for (const c of l.boxes) if (c.id > b.id && c.x < b.x + b.w && b.x < c.x + c.w && c.y < b.y + b.h && b.y < c.y + c.h) ++faults; }
+      for (const w of l.wires) for (let i = 1; i < w.points.length; ++i) { const [p, q] = [w.points[i - 1], w.points[i]];
+        for (const b of l.boxes) if (Math.max(p[0], q[0]) > b.x && Math.min(p[0], q[0]) < b.x + b.w && Math.max(p[1], q[1]) > b.y && Math.min(p[1], q[1]) < b.y + b.h) ++faults; }
+    }
+    check(drawn > 40 && !faults, drawn + ' effects drawn in a column: no box over another, no wire through one');
+  }
 }
 process.exit(failures ? 1 : 0);
