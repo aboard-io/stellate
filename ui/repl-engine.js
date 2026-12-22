@@ -58,6 +58,10 @@ const CMD_SPECS = [
   { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', desc: 'Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)', example: 'meter 7/8', takesArgs: true },
   { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', desc: 'Show or set active pattern length in steps (1..256)', example: 'len 19', takesArgs: true },
   { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', desc: 'Generate an evenly-spaced Euclidean rhythm or motif', example: 'euclid 5 16', takesArgs: true },
+  { cmd: 'slide', cat: 'COMPOSE', syntax: 'slide [steps] | slide off [steps]', desc: 'Glide into the notes on these steps (numbered from 0, as rows shows them)', example: 'slide 3 7 10-11', takesArgs: true },
+  { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', desc: 'Accent the notes on these steps (numbered from 0, as rows shows them)', example: 'accent 0 6 12', takesArgs: true },
+  { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', desc: 'Hold the filter cutoff, or sweep it through several values, over the pattern or measures', example: 'cutoff 20 110', takesArgs: true },
+  { cmd: 'sub', cat: 'COMPOSE', syntax: 'sub <from-to> [low-high] = <phrase> / <phrase> | sub <n> <a..p|add|dup|rep|del|keep>', desc: 'Make some steps change as the pattern loops: what is there now is A, each phrase a variant after it', example: 'sub 12-15 = c5 g4 / ~', takesArgs: true },
   { cmd: 'key', cat: 'SESSION', syntax: 'key <C..B> [scale]', desc: 'Set song root key and optional scale', example: 'key A MINOR', takesArgs: true },
   { cmd: 'scale', cat: 'SESSION', syntax: 'scale <SCALE>', desc: 'Set song scale for composition & transforms', example: 'scale DORIAN', takesArgs: true },
   { cmd: 'tuning', cat: 'SESSION', syntax: 'tuning <name|equal|list>', desc: 'Set song alternate tuning or temperament (just, pythagorean, meantone, 19 equal, rast, pelog, slendro)', example: 'tuning just', takesArgs: true },
@@ -930,12 +934,270 @@ function create(host) {
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
   }
 
+  // ---- slides, accents, the cutoff lane and SUBs: what the notes of a phrase do not say
+  // steps as typed: 3 7 10-11 (or 3,7), from 0 as rows numbers them. null: not steps
+  function parseSteps(toks) {
+    const out = new Set();
+    for (const t of toks.join(' ').split(/[\s,]+/).filter(Boolean)) {
+      const m = t.match(/^(\d+)(?:-(\d+))?$/);
+      if (!m) return null;
+      const a = Number(m[1]), b = m[2] != null ? Number(m[2]) : a;
+      if (b < a || b > 255) return null;
+      for (let i = a; i <= b; i++) out.add(i);
+    }
+    return out;
+  }
+
+  function markNotes(cmd, args, push) {
+    const w = where();
+    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    const flag = cmd === 'slide' ? 'g' : 'a', plural = cmd + 's';
+    if (cmd === 'slide' && w.drum) { push('err', 'Drums do not slide. Try: accent 0 4 8 12'); return; }
+    const list = notes => { const at = [...new Set(notes.filter(x => x[flag]).map(x => x.s))]; return at.length ? plural + ' on ' + at.join(' ') : 'no ' + plural; };
+    if (!args.length) {
+      const sc = readScopedNotes(w);
+      if (sc.error) push('err', sc.error); else push('out', formatScope(w) + ': ' + list(sc.notes) + '.');
+      return;
+    }
+    const off = /^off$/i.test(args[0]);
+    const all = off ? args.length === 1 : args.length === 1 && /^all$/i.test(args[0]);
+    const steps = all ? null : parseSteps(off ? args.slice(1) : args);
+    if (!all && !steps) { push('err', 'Usage: ' + cmd + ' 3 7 10-11 · ' + cmd + ' all · ' + cmd + ' off [steps]'); return; }
+    // (the steps run on through every section the scope covers, as they do in rows)
+    let base = 0;
+    const hit = new Set(), after = [];
+    const res = applyScopedEdit(w, ctx => {
+      const shift = base - ctx.stepLo;
+      base += ctx.stepHi - ctx.stepLo;
+      const notes = ctx.inside.map(x => {
+        const at = x.s + shift, on = !steps || steps.has(at);
+        if (on) hit.add(at);
+        const next = on ? Object.assign({}, x, { [flag]: off ? 0 : 1 }) : x;
+        after.push(Object.assign({}, next, { s: at }));
+        return next;
+      });
+      return { notes, len: ctx.workLen };
+    }, 'REPL ' + cmd.toUpperCase());
+    if (!res.ok) { push('err', res.error); return; }
+    const missed = steps ? [...steps].filter(x => !hit.has(x)) : [];
+    push(hit.size ? 'out' : 'err', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + list(after) + '.' + (missed.length ? ' No note on ' + missed.join(' ') + '.' : ''));
+    if (cmd === 'slide' && !off && hit.size && w.tr.mode !== 1) push('out', 'This track is POLY: slides are meant for a MONO track and may not be heard.');
+    setLinks([['ROWS', 'rows'], ['UNDO', 'undo']], push);
+  }
+
+  // Edit the patterns in scope beyond their notes. fn(d, pi, lo, hi, base, total) gives ops (or {error}); a pattern another
+  // section shares is copied first, and one shorter than the measures asked for is written out to reach them.
+  function editScopedPatterns(w, fn, label) {
+    const E = ED(), A = O();
+    if (!E || !E.setPatternLength) return { ok: false, error: 'Pattern editing is not loaded.' };
+    const resolved = resolveScopedTargets(w);
+    if (resolved.error) return { ok: false, error: resolved.error };
+    let d = w.s, forked = 0, lastPi = w.pi, base = 0;
+    const all = [];
+    const put = ops => { d = A.applyAll(d, ops); all.push(...ops); };
+    const plan = [];
+    for (const tg of resolved.targets) {
+      let pi = tg.patIdx;
+      if (tg.secIdx != null) {
+        const sc = E.sceneOf(d, tg.secIdx);
+        pi = sc && Array.isArray(sc.pats) ? sc.pats[w.ti] : -1;
+        if (pi == null || pi < 0 || !d.tracks[w.ti].patterns[pi]) return { ok: false, error: 'Section ' + (tg.secIdx + 1) + ' has no pattern on this track yet. Write some notes first.' };
+        if (isPatternSharedOutsideSection(d, tg.secIdx, w.ti, pi)) {
+          const ops = E.copyCell(d, tg.secIdx, w.ti);
+          if (!ops.length) return { ok: false, error: 'Cannot isolate section (pattern or scene limit reached).' };
+          put(ops);
+          pi = E.sceneOf(d, tg.secIdx).pats[w.ti];
+          forked++;
+        }
+      }
+      const pat = d.tracks[w.ti].patterns[pi];
+      if (!pat) return { ok: false, error: 'No active pattern.' };
+      const lo = tg.stepLo, hi = tg.stepHi != null ? tg.stepHi : pat.len;
+      if (hi > pat.len) {
+        if ((pat.subs || []).length) return { ok: false, error: 'This pattern is ' + pat.len + ' steps with a SUB in it, shorter than the measures asked for. Set its length first: len ' + hi };
+        const at = ['tracks', w.ti, 'patterns', pi], len = pat.len;
+        const notes = cleanNotes(unrollNotesToLen(pat.notes, len, hi)), lanes = pat.lanes || [];
+        put(E.setPatternLength(d, w.ti, pi, hi).concat([A.set(at.concat('notes'), notes)]));
+        lanes.forEach((l, j) => {
+          if (!l.steps && l.play !== 'ONCE') put([A.set(at.concat('lanes', j), Object.assign({}, l, { vals: Array.from({ length: hi }, (_, i) => l.vals[i % len]), handles: [] }))]);
+        });
+      }
+      plan.push({ pi, lo, hi });
+      lastPi = pi;
+    }
+    const total = plan.reduce((a, x) => a + x.hi - x.lo, 0);
+    for (const x of plan) {
+      const ops = fn(d, x.pi, x.lo, x.hi, base, total);
+      if (ops && ops.error) return { ok: false, error: ops.error };
+      put(ops || []);
+      base += x.hi - x.lo;
+    }
+    if (!all.length) return { ok: true, forked: 0, total, plan, same: true };
+    if (host.dispatch(all, label) === false) {
+      const err = host.lastDocError ? host.lastDocError() : '';
+      return { ok: false, error: 'Edit refused' + (err ? ': ' + err : '.') };
+    }
+    if (host.setActivePat && lastPi >= 0) host.setActivePat(lastPi);
+    return { ok: true, forked, total, plan };
+  }
+
+  function cutoffCmd(args, push) {
+    const w = where();
+    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    const find = pat => (pat.lanes || []).findIndex(l => l.dst === 'CUTOFF');
+    if (!args.length) {
+      const l = (w.pat.lanes || [])[find(w.pat)];
+      push('out', formatScope(w) + ': ' + (l ? 'cutoff ' + l.vals.map(v => v < 0 ? '.' : v).join(' ') : 'no cutoff lane. Try: cutoff 20 110'));
+      return;
+    }
+    const off = args.length === 1 && /^off$/i.test(args[0]);
+    const pts = off ? [] : args.map(Number);
+    if (!off && pts.some(v => !Number.isFinite(v) || v < 0 || v > 127)) { push('err', 'Usage: cutoff <0..127> · cutoff 20 110 · cutoff 20 110 40 · cutoff off'); return; }
+    const res = editScopedPatterns(w, (d, pi, lo, hi, base, total) => {
+      const at = ['tracks', w.ti, 'patterns', pi], pat = d.tracks[w.ti].patterns[pi], j = find(pat), old = j >= 0 ? pat.lanes[j] : null;
+      if (off && !old) return [];
+      if (!old && (pat.lanes || []).length >= 32) return { error: 'This pattern already has 32 lanes.' };
+      const vals = Array.from({ length: pat.len }, (_, i) => old ? old.vals[i % old.vals.length] : -1);
+      for (let i = lo; i < hi; i++) {
+        if (off) { vals[i] = -1; continue; }
+        const x = total > 1 ? (base + i - lo) / (total - 1) * (pts.length - 1) : 0, k = Math.min(Math.floor(x), pts.length - 1);
+        vals[i] = Math.round(pts[k] + ((pts[k + 1] ?? pts[k]) - pts[k]) * (x - k));
+      }
+      if (vals.every(v => v < 0)) return [O().remove(at.concat('lanes'), j)];
+      const lane = { dst: 'CUTOFF', vals, play: 'LOOP', on: 1 };
+      return old ? [O().set(at.concat('lanes', j), lane)] : pat.lanes ? [O().insert(at.concat('lanes'), pat.lanes.length, lane)] : [O().set(at.concat('lanes'), [lane])];
+    }, 'REPL CUTOFF');
+    if (!res.ok) { push('err', res.error); return; }
+    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': cutoff ' + (off ? 'off' : pts.join(' → ') + ' over ' + res.total + ' steps') + '.');
+    setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
+  }
+
+  const VAR_LETTER = i => String.fromCharCode(65 + i);
+  function parseKey(t) {
+    if (/^\d+$/.test(t)) return Number(t);
+    const m = String(t).toLowerCase().match(/^([a-g])([#b]?)(-?\d+)$/);
+    if (!m) return -1;
+    return { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (Number(m[3]) + 1) * 12;
+  }
+  // a variant from a phrase: the phrase fills the SUB's steps, however many bars it is written in
+  function readVariant(text, u, s) {
+    if (!text.trim()) return { error: 'An empty variant: write ~ for silence.' };
+    const ph = PH();
+    if (!ph) return { error: 'Phrase parser not loaded.' };
+    const opts = { key: s.key || 0, scale: scaleOf(s), mode: style === 'intervals' ? 'interval' : undefined };
+    const r = style === 'tracker' ? ph.readTracker(text, opts) : ph.read(text, opts);
+    if (r.ok === false) return { error: 'Could not read "' + text.trim() + '": ' + r.error };
+    const span = style === 'tracker' ? u.len : (r.steps || 16), k = u.len / span, seen = new Set(), notes = [];
+    for (const x of r.notes) {
+      if (x.n < u.lo || x.n > u.hi) return { error: '"' + text.trim() + '" has a note outside the rows of this SUB (' + rowsText(u) + ').' };
+      const at = Math.round(x.s * k), id = at + ':' + x.n;
+      if (at >= u.len || seen.has(id)) continue;
+      seen.add(id);
+      notes.push({ s: at, n: x.n - u.lo, l: clamp(Math.round((x.s + x.l) * k) - at, 1, u.len - at), v: 100 });
+    }
+    return { notes };
+  }
+  function rowsText(u) {
+    const ph = PH(), nm = n => ph && ph.name ? ph.name(n) : String(n);
+    return nm(u.lo) + ' to ' + nm(u.hi);
+  }
+  function subText(u, i) {
+    const top = u.hi >= 127 || (u.lo === 0 && u.hi === 7);
+    return 'SUB ' + (i + 1) + ': steps ' + u.s + '-' + (u.s + u.len - 1) + (u.lo === 0 && top ? '' : ', ' + rowsText(u)) + ' · '
+      + u.vars.map((v, k) => VAR_LETTER(k) + (v.rep > 1 ? '×' + v.rep : '') + (k === (u.sel || 0) ? '*' : '')).join(' ');
+  }
+
+  function subCmd(rest, push) {
+    const w = where(), E = ED();
+    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep';
+    const patAt = (d, pi) => d.tracks[w.ti].patterns[pi];
+    const list = pi => {
+      const subs = (patAt(song(), pi) || {}).subs || [];
+      if (!subs.length) push('out', formatScope(w) + ': no SUBs. Try: sub 12-15 = c5 g4 / ~');
+      subs.forEach((u, i) => push('out', subText(u, i)));
+      if (subs.length) push('out', '(* is the variant in the grid, the one = and the other words edit)');
+    };
+    if (!rest) { list(w.pi); return; }
+    const eq = rest.indexOf('='), head = (eq < 0 ? rest : rest.slice(0, eq)).trim().split(/\s+/);
+    const span = head[0].match(/^(\d+)-(\d+)$/);
+    let edit;
+    if (span) {
+      const a = Number(span[1]), b = Number(span[2]);
+      let lo = 0, hi = w.drum ? 7 : 127;
+      if (head[1]) {
+        const m = head[1].match(/^([a-g][#b]?-?\d+|\d+)-([a-g][#b]?-?\d+|\d+)$/i);
+        lo = m ? parseKey(m[1]) : -1; hi = m ? parseKey(m[2]) : -1;
+        if (lo < 0 || hi < lo || hi > (w.drum ? 7 : 127)) { push('err', 'The rows are low-high, e.g. sub 12-15 c4-c5 = ...' + (w.drum ? ' (drum pads: 0-7)' : '')); return; }
+      }
+      if (b < a || head.length > 2) { push('err', usage); return; }
+      const texts = eq < 0 ? [] : rest.slice(eq + 1).split('/');
+      if (texts.length > E.VAR_MAX - 1) { push('err', 'A SUB holds ' + E.VAR_MAX + ' variants at most.'); return; }
+      edit = (d, pi, from, to, base, total) => {
+        if (total !== to - from) return { error: 'These measures cross sections. Choose one: in ' + (w.ti + 1) + ' s 1' };
+        const pat = patAt(d, pi), u = { s: from + a, len: b - a + 1, lo, hi, sel: 0, vars: [{ rep: 1, notes: [] }] };
+        if (from + b >= to) return { error: 'Steps here run 0 to ' + (to - from - 1) + '.' };
+        if ((pat.subs || []).length >= E.SUB_MAX) return { error: 'All eight SUBs are in use.' };
+        if (!E.subFits(pat, u)) return { error: 'That covers part of another SUB. Type sub to see them.' };
+        for (const t of texts) {
+          const v = readVariant(t, u, w.s);
+          if (v.error) return v;
+          u.vars.push({ rep: 1, notes: v.notes });
+        }
+        const at = ['tracks', w.ti, 'patterns', pi, 'subs'];
+        return pat.subs ? [O().insert(at, pat.subs.length, u)] : [O().set(at, [u])];
+      };
+    } else {
+      const k = /^\d+$/.test(head[0]) ? Number(head[0]) - 1 : -1, verb = (head[1] || '').toLowerCase();
+      const letter = t => /^[a-p]$/i.test(t || '') ? t.toLowerCase().charCodeAt(0) - 97 : -1;
+      if (k < 0 || eq >= 0) { push('err', usage); return; }
+      edit = (d, pi) => {
+        const u = (patAt(d, pi).subs || [])[k];
+        if (!u) return { error: 'No SUB ' + (k + 1) + ' here. Type sub to see them.' };
+        const need = v => !u.vars[v] ? { error: 'SUB ' + (k + 1) + ' has variants A to ' + VAR_LETTER(u.vars.length - 1) + '.' } : null;
+        if (!verb) return [];
+        if ((verb === 'add' || verb === 'dup') && u.vars.length >= E.VAR_MAX) return { error: 'A SUB holds ' + E.VAR_MAX + ' variants at most.' };
+        if (verb === 'add') {
+          const v = readVariant(rest.replace(/^\S+\s+\S+\s*/, ''), u, w.s);
+          return v.error ? v : [O().insert(['tracks', w.ti, 'patterns', pi, 'subs', k, 'vars'], u.vars.length, { rep: 1, notes: v.notes })];
+        }
+        if (verb === 'dup' && head.length === 2) return E.addVariant(d, w.ti, pi, k, true);
+        if (verb === 'keep' && head.length === 2) return E.dissolveSub(d, w.ti, pi, k);
+        if (verb === 'rep') {
+          const v = letter(head[2]), n = Number(head[3]);
+          if (v < 0 || !Number.isInteger(n) || n < 1 || n > E.REP_MAX) return { error: 'Usage: sub ' + (k + 1) + ' rep b <1..' + E.REP_MAX + '>' };
+          return need(v) || E.setRepeat(d, w.ti, pi, k, v, n);
+        }
+        if (verb === 'del') {
+          const v = letter(head[2]);
+          if (v < 0) return { error: 'Usage: sub ' + (k + 1) + ' del b (or sub ' + (k + 1) + ' keep: the variant in the grid stays as plain notes)' };
+          return need(v) || (u.vars.length < 2 ? { error: 'The last variant stays. To remove the SUB: sub ' + (k + 1) + ' keep' } : E.removeVariant(d, w.ti, pi, k, v));
+        }
+        const v = head.length === 2 ? letter(verb) : -1;
+        return v < 0 ? { error: usage } : need(v) || E.showVariant(d, w.ti, pi, k, v);
+      };
+      // (looking at one changes nothing: no copy of a shared pattern is made)
+      if (!verb) {
+        const u = (w.pat.subs || [])[k];
+        push(u ? 'out' : 'err', u ? subText(u, k) : 'No SUB ' + (k + 1) + ' here.');
+        return;
+      }
+    }
+    const res = editScopedPatterns(w, edit, 'REPL SUB');
+    if (!res.ok) { push('err', res.error); return; }
+    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    list(res.plan[0].pi);
+    setLinks([['PLAY', 'play'], ['SUBS', 'sub'], ['UNDO', 'undo']], push);
+  }
+
   function help(topic, push) {
     if (topic === 'compose') {
       push('out', 'COMPOSE: = c4 e g b | a g f e · = [c4,e,g] ~ [d,f,a]@2 · = 0 2 4 7 · = c4*4 e(3,8)');
       push('out', 'EDIT: append <phrase> · show · rows · style notes|intervals|tracker · hear · abc [notes]');
       push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
       push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
+      push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
+      push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
       push('out', 'CHORDS: chord C Am F G  (sets active scene progression)');
       return;
     }
@@ -951,7 +1213,7 @@ function create(host) {
     }
     push('out', 'STELLATE 88 CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
-    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · chord C Am F G');
+    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · slide · accent · cutoff · sub · chord C Am F G');
     push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
   }
 
@@ -1487,6 +1749,9 @@ function create(host) {
         applyTransform(cmd, args[0], push);
         return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
       }
+      if (cmd === 'slide' || cmd === 'accent') { markNotes(cmd, args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      if (cmd === 'cutoff') { cutoffCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      if (cmd === 'sub') { subCmd(restStr, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'copy') {
         const w = where();
         if (!w) { push('err', 'No pattern.'); return { prefill: null, adjust: null }; }
@@ -1966,6 +2231,19 @@ function create(host) {
           : [['1', 'Half-step'], ['2', 'Whole tone'], ['3', 'Minor 3rd'], ['4', 'Major 3rd'], ['5', 'Perfect 4th'], ['7', 'Perfect 5th'], ['12', 'Octave']];
       baseHelp.live = 'Target: ' + trName + ' · ' + (w && w.pat ? (w.pat.notes || []).length + ' notes' : 'no pattern');
       return { help: baseHelp, items: rankItems(vals.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: 'SHIFT', desc: d, match: v })), curArg, 8) };
+    }
+    if (rawCmd === 'slide' || rawCmd === 'accent' || rawCmd === 'cutoff' || rawCmd === 'sub') {
+      const pat = w && w.pat, flag = rawCmd === 'slide' ? 'g' : 'a';
+      const forms = {
+        slide: [['3 7 11', 'Slide into the notes on these steps'], ['all', 'Every note'], ['off', 'None']],
+        accent: [['0 4 8 12', 'Accent the beats'], ['0 3 6 10', 'Off the beat'], ['all', 'Every note'], ['off', 'None']],
+        cutoff: [['20 110', 'Open across the pattern'], ['110 20', 'Close'], ['20 110 20', 'Open, then close'], ['64', 'Hold'], ['off', 'Remove']],
+        sub: [['12-15 = c5 g4 / ~', 'Last beat: as it is, then c5 g4, then silence'], ['1 b', 'Show variant B in the grid'], ['1 add e5 d5', 'One more variant'], ['1 dup', 'Copy the one shown'], ['1 rep b 3', 'B three times before the next'], ['1 del b', 'Delete B'], ['1 keep', 'Back to plain notes']],
+      }[rawCmd];
+      baseHelp.live = !pat ? 'No pattern' : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || 'No SUBs yet · ' + pat.len + ' steps')
+        : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? 'Has a cutoff lane' : 'No cutoff lane yet') + ' · ' + pat.len + ' steps'
+          : 'On now: ' + ([...new Set(pat.notes.filter(x => x[flag]).map(x => x.s))].join(' ') || 'none') + ' · notes on ' + [...new Set(pat.notes.map(x => x.s))].slice(0, 24).join(' ');
+      return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (rawCmd === 'abc') {
       baseHelp.live = 'C D E F | G A B c · z rest · 2 double · ^ sharp · _ flat';
