@@ -42,9 +42,9 @@ try {
   }
   // a saved instrument, put on again from its script
   await p.click('[data-hw-act="save"]'); await p.fill('.hw-savebox input','MINE'); await p.keyboard.press('Enter'); assert(await p.evaluate(()=>S88HostWindow.saved().some(x=>x.name==='MINE')));
-  // a studio in a frame: its song comes in
+  // a studio with a song of its own: it comes in
   await p.evaluate(()=>S88HostWindow.putStudio(0,'acid')); await p.waitForFunction(()=>S88.song.tracks[0].host.state.song,{},{timeout:60000}); 
-  await p.waitForTimeout(1200); await p.evaluate(()=>{ const w=document.querySelector('.hw-win iframe').contentWindow, s=w.S88.song, t=s.tracks.findIndex(x=>x.mode===1), k=s.scenes[0].pats[t]; w.S88Doc.dispatch([w.S88Ops.set(['tracks',t,'patterns',k,'notes'],[0,3,6,10].map(i=>w.S88.note({s:i,n:36+i,l:2,v:110})))],{label:'NOTES'}); });
+  await p.waitForTimeout(1200); await p.evaluate(()=>{ const w=S88HostWindow.state.page.kernel, s=w.S88.song, t=s.tracks.findIndex(x=>x.mode===1), k=s.scenes[0].pats[t]; w.S88Doc.dispatch([w.S88Ops.set(['tracks',t,'patterns',k,'notes'],[0,3,6,10].map(i=>w.S88.note({s:i,n:36+i,l:2,v:110})))],{label:'NOTES'}); });
   await p.waitForFunction(()=>S88.song.tracks[0].host.state.song.tracks.some(t=>t.patterns.some(q=>q.notes.length===4))); const acid=await render(); assert(acid.rms>0.001,'acid is heard '+acid.rms); await p.waitForTimeout(800); await shot('acid-1280');
   // a phone
   await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(400); await shot('acid-390'); await p.evaluate(()=>S88HostWindow.putStudio(0,'drone')); await p.waitForTimeout(700); await shot('drone-390');

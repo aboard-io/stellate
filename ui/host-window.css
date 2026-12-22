@@ -14,11 +14,13 @@
 .hw-main { flex: 1 1 auto; min-height: 0; display: flex; }
 .hw-body { flex: 1 1 auto; min-width: 0; overflow: auto; background: #24262b; }
 .hw-body.is-drone { background: #f4f1ea; color: #111; padding: 10px; }
-.hw-stage .mf-about { padding: 5px 10px; }
 .hw-stage { height: 100%; }
 .hw-body.is-drone .hw-stage { height: auto; }
 .hw-body.is-s85 .hw-stage { height: auto; min-height: 100%; }
-.hw-stage .mf-wrap { height: 100%; }
+.hw-body.is-frame { background: var(--paper, #f4f1ea); color: var(--ink, #111); padding: 10px 10px 0; }
+.hw-body.is-frame .hw-stage { height: auto; }
+/* (the window has the name, the script and the way out) */
+.hw-stage .sr-head { display: none; }
 .hw-side { flex: 0 0 400px; overflow: auto; padding: 8px; background: #15171b; display: flex; flex-direction: column; gap: 3px; }
 .hw-side[hidden] { display: none; }
 .hw-find { min-height: 32px; padding: 4px 8px; border: 1px solid #4a4f5b; background: #0f1114; color: #f4f1ea; }

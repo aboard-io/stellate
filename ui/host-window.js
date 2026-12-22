@@ -9,7 +9,7 @@
 const H = () => root.S88Hosts, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88, HW = () => root.S88HwControls, song = () => M() && M().song;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clone = x => JSON.parse(JSON.stringify(x)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, listening: false, held: new Map(), bar: null, title: '', seen: '' };
+const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, page: null, listening: false, held: new Map(), bar: null, title: '', seen: '' };
 const ID = 'instrument';
 const at = () => (H() && song() ? H().at(song(), W.t) : null);
 const saved = () => H().saved();
@@ -90,15 +90,26 @@ const faces = {
   frame: el => framed(el),
 };
 function write(state, label, merge = 'drag') { const text = JSON.stringify(state), a = at(); if (!a || a.kind !== 'studio' || text === JSON.stringify(a.host.state)) return; W.wrote = text; dispatch(H().stateOps(song(), W.t, state), label, merge ? 'host ' + W.t + ' ' + merge : undefined); clearTimeout(W.seal); W.seal = setTimeout(() => Doc().seal && Doc().seal(), 600); }
-/** a studio with a song of its own: the machine's page in a frame, its song read from the state and written back to it */
-function framed(el) {
-  const a = at(), F = root.S88MachineFrame, my = ++W.frame, t = W.t; F.mount(el, { ...a.def.frame, title: a.def.title, about: 'The song plays what you leave here.' }, {});
-  const f = el.querySelector('iframe'); let tries = 0, doc = null, timer = 0;
-  const copy = () => { timer = 0; if (W.frame !== my || W.t !== t) return; const w = f.contentWindow, now = at(); if (!now || now.id !== a.id || !w || !w.S88 || !w.S88.song) return; const s = clone(w.S88.song), was = now.host.state; delete s.s85; write({ ...clone(was), song: s }, a.def.title, 'song'); bar(); };
-  const wait = setInterval(() => {
-    if (W.frame !== my || ++tries > 300) return clearInterval(wait); let w; try { w = f.contentWindow; doc = w && w.S88Doc; if (!doc || !w.S88 || !w.S88.song || !w.S88C || (a.def.frame.kind === 'room' ? !(w.S88State && w.S88State.U.room && w.S88State.U.room.id) : w.document.body.classList.contains('studio-loading'))) return; } catch (e) { return; }
-    clearInterval(wait); setTimeout(() => { if (W.frame !== my) return; const st = at().host.state; if (st.song) doc.load(clone(st.song)); else copy(); doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); }, 400);
-  }, 100);
+/** a studio put together from parts (surface "sdk") is drawn by ui/studio-runner.js on whatever song it is given: here, one in a
+ * kernel of its own. Opened and closed as the other pages are @returns {any} */
+const partsPage = () => {
+  let k = null, w = null;
+  return { get kernel() { return w; }, close: () => { if (!k) return; root.S88StudioRunner.stopAll(); k.close(); k = w = null; },
+    mount: async (el, what, host) => {
+      el.innerHTML = '<p class="hw-none" role="status">Getting the instruments ready</p>'; const my = k = root.S88Kernel.open({ sound: true }), n = await my.ready; if (k !== my) return;
+      await n.S88C.exec('room.open', { name: what.id }); if (k !== my) return; w = n; const P = n.S88App.sdk; host.ready();
+      await root.S88StudioRunner.mountRoom(el, { id: what.id, title: what.title }, { getSong: () => n.S88.song, playNote: (t, m, ms) => P.playNote(t, m, 100, ms), setTrackParam: (track, param, v) => P.paramSet({ track, param }, v) });
+    } };
+};
+/** a studio with a song of its own: its page in the Studio, on a kernel; the song read from the state, and written back to it */
+async function framed(el) {
+  const a = at(), my = ++W.frame, t = W.t, what = { id: a.def.frame.id, title: a.def.title }, here = () => W.frame === my && W.t === t; let timer = 0, page = null;
+  const copy = () => { timer = 0; const w = here() && page.kernel, now = at(); if (!w || !now || now.id !== a.id) return; const s = clone(w.S88.song), was = now.host.state; delete s.s85; write({ ...clone(was), song: s }, a.def.title, 'song'); bar(); };
+  const ready = () => { const w = here() && page.kernel; if (!w) return; const st = at().host.state; if (st.song) w.S88Doc.load(clone(st.song)); else copy(); w.S88Doc.listeners.push(() => { clearTimeout(timer); timer = setTimeout(copy, 250); }); };
+  if (a.def.frame.kind === 'studio') page = root.S88LoopStudio;
+  else { const src = await root.fetch('spl/studios/' + what.id + '.spl').then(r => r.text(), () => ''); if (!here()) return; page = /surface: *"sdk"/.test(src) ? partsPage() : root.S88LessonRoom; }
+  W.page = page;
+  try { await page.mount(el, what, { ready }); if (page === root.S88LoopStudio || page === root.S88LessonRoom) ready(); } catch (e) { if (here()) el.innerHTML = '<p class="hw-none" role="alert">It did not open: ' + esc(e && e.message || e) + '</p>'; }
 }
 const PIANO = 25;
 function keysHtml() { const black = [1, 3, 6, 8, 10], white = []; let html = ''; for (let i = 0; i < PIANO; ++i) if (!black.includes(i % 12)) white.push(i);
@@ -134,13 +145,13 @@ function face() {
   leave(); W.kind = a.kind; W.id = a.id; W.wrote = a.kind === 'studio' ? JSON.stringify(a.host.state) : ''; body.innerHTML = ''; body.className = 'hw-body is-' + a.def.face; names(a);
   W.el.querySelector('.hw-foot').innerHTML = a.def.face === 'rack' ? '' : keysHtml(); const stage = document.createElement('div'); stage.className = 'hw-stage'; body.append(stage); faces[a.def.face](stage);
 }
-function leave() { W.frame++; if (W.kind) { if (W.id === 'drone') root.S88DroneLab.stop(); if (W.id === 's85') root.S88Stellate85.stop(); if (W.kind === 'rack' && root.S88RackStudio) root.S88RackStudio.stopAll(); if (root.S88MachineFrame && root.S88MachineFrame.open && W.el && W.el.querySelector('.mf-frame')) root.S88MachineFrame.close(); } W.kind = ''; for (const [, n] of W.held) M().noteOff(W.t, n); W.held.clear(); }
+function leave() { W.frame++; if (W.kind) { if (W.id === 'drone') root.S88DroneLab.stop(); if (W.id === 's85') root.S88Stellate85.stop(); if (W.kind === 'rack' && root.S88RackStudio) root.S88RackStudio.stopAll(); if (W.page) { W.page.close(); W.page = null; } } W.kind = ''; for (const [, n] of W.held) M().noteOff(W.t, n); W.held.clear(); }
 /** the song moved: an undo, another instrument put on the track, the track gone */
 function refresh(force) {
   if (W.t < 0 || !W.el) return; const a = at(); if (!a) return close();
   if (a.kind !== W.kind || a.id !== W.id) { face(); bar(); knobs(); return; }
   names(a);
-  if (a.kind === 'studio') { const text = JSON.stringify(a.host.state); if (force || text !== W.wrote) { W.wrote = text; if (a.id === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 'frame') { const f = W.el.querySelector('iframe'), w = f && f.contentWindow; if (w && w.S88Doc && a.host.state.song && JSON.stringify(w.S88.song) !== JSON.stringify(a.host.state.song)) w.S88Doc.load(clone(a.host.state.song)); } bar(); } }
+  if (a.kind === 'studio') { const text = JSON.stringify(a.host.state); if (force || text !== W.wrote) { W.wrote = text; if (a.id === 'drone') root.S88DroneLab.refresh(); else if (a.def.face === 'frame') { const w = W.page && W.page.kernel; if (w && w.S88Doc && a.host.state.song && JSON.stringify(w.S88.song) !== JSON.stringify(a.host.state.song)) w.S88Doc.load(clone(a.host.state.song)); } bar(); } }
   if (W.knobs && !(document.activeElement && document.activeElement.type === 'range')) knobs();
 }
 function open(t) {
