@@ -19,10 +19,12 @@ use "racks"
 # the rack R made a matrix cabinet: its lines, and the colours its panels may wear
 def matrixrack(r)
   r.style = "east"
-  let knobs = {knob: "silver", skirt: "#0b0c0e", cap: "#d7dade", pointer: "#ffffff", jack: "ring"}
-  for l in [["SLATE", {plate: "#27303a", ink: "#eef2f4", head: "#1b222a", rail: "#a9adb2", ring: "#c3c8cc", out: "#141a20", outInk: "#eef2f4"}],
-            ["STEEL", {plate: "#c4c8ca", ink: "#15191d", head: "#aeb3b6", rail: "#6c7176", ring: "#4d5257", out: "#8f9598", outInk: "#15191d"}],
-            ["OLIVE", {plate: "#4b4f38", ink: "#f2efdc", head: "#3b3e2b", rail: "#a9a58d", ring: "#d3cfb4", out: "#2a2d1e", outInk: "#f2efdc"}]]
+  let knobs = {metal: "brushed", knob: "silver", skirt: "#17191d", cap: "#e9ecef", pointer: "#ffffff", jack: "ring", ink: "#14171b", out: "#14171b"}
+  for l in [["ALUMINIUM", {plate: "#dfe3e6", head: "#edf0f2", rail: "#b9bfc5", ring: "#6b7178", outInk: "#edf0f2"}],
+            ["CHAMPAGNE", {plate: "#e9dcbd", head: "#f4ebd5", rail: "#c9b98f", ring: "#7a6c49", outInk: "#f4ebd5"}],
+            ["ICE", {plate: "#cfe1ee", head: "#e2eef6", rail: "#a3bccd", ring: "#54697a", outInk: "#e2eef6"}],
+            ["MINT", {plate: "#cfe6d8", head: "#e2f1e8", rail: "#a2c2b0", ring: "#527062", outInk: "#e2f1e8"}],
+            ["ROSE", {plate: "#eed6d3", head: "#f7e6e4", rail: "#cdaaa6", ring: "#7a5956", outInk: "#f7e6e4"}]]
     design.look name=l[0] style="east" value=fill(l[1], knobs)
   end
   design.matrix

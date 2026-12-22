@@ -54,10 +54,10 @@ const rackOf = (g, NTs = MC().NODES, voice = true) => {
   return { modules, cables };
 };
 // THE RACKS' colourways (49.12): a look a rack wears, as its SPL declared it (racks.spl's style: design.look), each
-// one of LOOK_KEYS; a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
+// one of LOOK_KEYS (METAL brushed: a panel that shines); a colour as #rgb or #rrggbb, KNOB silver (a silver cap on a black skirt, a chicken-head
 // pointer for a switch), caps (a coloured cap by the knob's job) or plain, JACK ring (quarter-inch, silver) or banana
 // (coloured by the signal: CV, PULSE, small black AUDIO)
-const LOOK_KEYS = ['plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
+const LOOK_KEYS = ['metal', 'plate', 'ink', 'head', 'rail', 'knob', 'skirt', 'cap', 'pointer', 'jack', 'ring', 'out', 'outInk', 'pitch', 'timbre', 'time', 'level', 'cv', 'pulse', 'audio'];
 /** @type {(spec: unknown) => Record<string, string>} */
 const lookParse = spec => { /** @type {Record<string, string>} */ const o = {};
   for (const [k, v] of namedPairs(spec)) { if (!LOOK_KEYS.includes(k) || !v) continue;

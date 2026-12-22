@@ -89,7 +89,7 @@ function panelHtml(m, look, g) {
   const cells = L.cells.map(c => `<div class="rk-cell is-${c.kind}${c.part.size && c.part.size !== 'sm' ? ' is-' + c.part.size : ''}" style="left:${px(c.x)};top:${px(c.y)};width:${c.w}px;height:${c.h}px">${c.part.jack ? jackHtml(m, c.part.jack, c.part.name) : controlHtml(m, c.part, c.part.name, c.part.size || 'sm', c.h - 38)}${lamps(c.part.name)}</div>`).join('');
   const marks = L.marks.map(k => `<div class="rkf-mark${k.title ? '' : ' is-line'}${k.first ? ' is-first' : ''}" style="left:${px(k.x)};top:${px(k.y)};width:${px(k.w)}">${k.title ? `<b>${esc(k.title)}</b>${k.sign ? F().draw(k.sign) : ''}` : ''}</div>`).join('') + L.posts.map(x => `<div class="rkf-post" style="left:${px(x)}"></div>`).join('');
   if (g && g.matrix) L.w = Math.max(L.w, MX().width(g, whole));
-  const panel = `<section class="rk-mod is-${F().styleOf(m)}${euro ? ' is-euro' : ''}${state.sel === m.name ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${P.plate};--ink:${P.ink};--head:${P.head};--line:${P.line};--out:${P.out};--outink:${P.outInk};--ring:${P.ring};--rk-cap:${P.cap};--rk-skirt:${look.skirt || '#111111'};--rk-ptr:${look.pointer || '#ffffff'};--rk-acc:${P.acc};--rk-trk:${P.slot}">
+  const panel = `<section class="rk-mod is-${F().styleOf(m)}${euro ? ' is-euro' : ''}${state.sel === m.name ? ' is-sel' : ''}${P.metal ? ' is-metal' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${P.plate};--ink:${P.ink};--head:${P.head};--line:${P.line};--out:${P.out};--outink:${P.outInk};--ring:${P.ring};--rk-cap:${P.cap};--rk-skirt:${look.skirt || '#111111'};--rk-ptr:${look.pointer || '#ffffff'};--rk-acc:${P.acc};--rk-trk:${P.slot}">
     <button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${marks}${tables}${cells}</div></section>`;
   return g && g.matrix ? `<div class="mx-mod">${MX().strip(g, whole, 'a', L.w)}${panel}${MX().strip(g, whole, 'b', L.w)}</div>` : panel;
 }
@@ -115,6 +115,7 @@ function barHtml(rack) {
     ${state.only ? '' : `<button type="button" class="p-btn rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="Patch: ${esc(now ? now.title : '')}. Change it"><span class="rkb-pic" aria-hidden="true">${patchPic()}</span><span>${esc(now ? now.title : 'PATCH')}</span><i aria-hidden="true">▾</i></button>
     <label class="rkb-lbl">Track <select class="p-field" data-rk-sel="track">${tracks}</select></label>`}
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
+    ${matrix ? `<label class="rkb-lbl">Colour <select class="p-field" data-rk-sel="colour">${(rackNow().graph.looks || []).filter(l => l.metal).map(l => opt(l.name, l.name.toLowerCase(), l.name === R().lookOf(rackNow().graph, 'east').name)).join('')}</select></label>` : ''}
     <div class="k-seg"><button type="button" class="k-seg-btn${state.cables ? ' active' : ''}" data-rk-act="cables" aria-pressed="${state.cables}">CABLES</button></div>
     <div class="k-seg" role="group" aria-label="Zoom"><button type="button" class="k-seg-btn" data-rk-act="out" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" class="k-seg-btn rkb-zoom" data-rk-act="full" title="Back to 100%" aria-label="Zoom ${pct()}. Back to 100%">${pct()}</button><button type="button" class="k-seg-btn" data-rk-act="in" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="k-seg-btn${state.fit === 'all' ? ' active' : ''}" data-rk-act="fit" title="The whole rack (0)" aria-pressed="${state.fit === 'all'}">FIT</button></div>
     ${state.sel ? `<div class="rkb-sel" role="group" aria-label="${esc(state.sel)}"><b>${esc(state.sel)}</b>${way('left', '◀', 'Move it left')}${way('right', '▶', 'Move it right')}${way('up', '▲', 'Move it up a row')}${way('down', '▼', 'Move it down a row')}${btn('remove', 'TAKE OUT')}</div>` : ''}
@@ -155,7 +156,7 @@ function redraw(el) {
   for (const m of g.case ? [] : rack.modules) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   if (!g.case) for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
   state.rack3 = rack; state.graph = g; state.lamps = LP().list(rack.modules.filter(m => m.jacks.length), g);
-  el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}">${
+  el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-mid"><div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}${g.case ? ' has-case' : ''}"${g.matrix ? MX().metal(R().lookOf(g, 'east')) : ''}>${
     g.case ? CP().rails(g, rack) : rows.map((list, r) => `<div class="rk-rail${now.graph.matrix ? ' has-matrix' : ''}" data-rk-row="${r}">${now.graph.matrix ? MX().ends(now.graph, r, r < rows.length - 1) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' : ''}${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})), now.graph)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${state.side ? CU().drawer(now) : g.case ? CP().drawer(g) : ''}</div>${keysHtml()}</div>`;
   if (now.graph.matrix) MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
   bindPage(el); place(); LP().watch(el, { graph: g, track: state.track, lamps: state.lamps }); if (now.graph.matrix) MX().lines();
@@ -178,7 +179,7 @@ const ZOOM = { min: 0.1, max: 6 }, pct = () => Math.round(state.scale * 100) + '
 /** the cabinet at the scale K (a transform: what is drawn is drawn again at it, so letters and dials stay sharp) */
 function size(k) {
   const el = state.el, box = el.querySelector('.rk-case'), size = el.querySelector('.rk-size'), read = el.querySelector('.rkb-zoom'); state.scale = k;
-  box.style.transform = k === 1 ? '' : `scale(${k})`; size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
+  box.style.transform = k === 1 ? '' : `scale(${k})`; box.classList.toggle('is-small', k < 0.6); size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
   if (read) { read.textContent = pct(); read.setAttribute('aria-label', 'Zoom ' + pct() + '. Back to 100%'); }
 }
 /** a scale chosen by hand, and no longer the page's */
@@ -455,6 +456,7 @@ function bindPage(el) {
   });
   el.addEventListener('change', ev => {
     const q = ev.target.closest('[data-rk-sel]'); if (!q) return;
+    if (q.dataset.rkSel === 'colour') { const name = q.value; edit('COLOUR ' + name, g => { g.look = name; return true; }, name.toLowerCase()); return; }
     if (q.dataset.rkSel === 'track') {
       const s = song(), t = q.value === NEW_TRACK ? s.tracks.length : Number(q.value), at = R().rackAt(s, t); letGo(); finishTurn();
       if (at) { state.track = t; const it = state.data.racks.find(r => r.design === s.micro[at.design].name); if (it) { state.rack = it.id; state.tab = it.cabinet || 'small'; } draw(); } else mountRack(state.rack, { track: t });

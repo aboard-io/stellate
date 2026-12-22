@@ -90,6 +90,9 @@ const FACES = [
   [/^208 GATES/, { tint: '#26282d', sort: [[/OFFSET/, 'slider']], lamps: [[/^CV/, LAMP.yellow, 'open']], cols: [[['GATE 1', /1$/]], [['GATE 2', ALL]]] }],
   [/^208 DET/, { cap: 'navy', sort: [[/DECAY/, 'knob']] }],
 ];
+// a brushed panel wears a colour for what it does: along its top, and on its knobs and sliders
+const JOBS = /** @type {[RegExp, string][]} */ ([[/^(1004|1023|1045)/, '#1f5fcc'], [/^(1006|1047)/, '#d3322a'], [/^1005/, '#c2660a'], [/^(1003|1033|1046)/, '#1d8a4e'], [/^(1027|1050)/, '#e08a00'], [/^(1016|1036)/, '#7a3fc4']]);
+const job = m => (JOBS.find(x => x[0].test(names(m))) || [0, '#30343b'])[1];
 const EMPTY = {}, base = { east: { cap: 'skirt' }, west: { cap: 'dial' } };
 const names = m => (typeof m === 'string' ? m : (m && m.name) || '');
 const styleOf = m => (/^west/.test((m && (m.face || m.like)) || '') ? 'west' : 'east');
@@ -101,7 +104,7 @@ const tint = (m, name) => { if (euro(m)) { const c = capOf(m, name); return c ==
 
 /** the looks a rack ships with stand for the metal itself; one picked by name, or made by hand, is somebody's own */
 const worn = (g, look) => !!(g && g.look) || !!(look && look.name && !/^(BLACK|CREAM)$/.test(look.name));
-const plate = (m, look, own) => { const st = styleOf(m), p = PLATES[st]; return !own ? p : { plate: look.plate, ink: look.ink, head: look.head, line: look.ink, slot: st === 'west' || look.style === 'west' ? '#8f8a7c' : '#5b5f68', cap: st === 'west' ? look.skirt : look.cap, acc: st === 'west' || look.style === 'west' ? '#cf3326' : '#ffb800', out: look.ink, outInk: look.plate, ring: look.ring }; };
+const plate = (m, look, own) => { const st = styleOf(m), p = PLATES[st]; if (own && look.metal) return { plate: look.plate, ink: look.ink, head: look.head, line: look.rail, slot: '#30343a', cap: job(m), acc: job(m), out: look.out, outInk: look.outInk, ring: look.ring, metal: true }; return !own ? p : { plate: look.plate, ink: look.ink, head: look.head, line: look.ink, slot: st === 'west' || look.style === 'west' ? '#8f8a7c' : '#5b5f68', cap: st === 'west' ? look.skirt : look.cap, acc: st === 'west' || look.style === 'west' ? '#cf3326' : '#ffb800', out: look.ink, outInk: look.plate, ring: look.ring }; };
 
 function dial(m, k, d) {
   if (euro(m) || d.kind !== 'knob' && d.kind !== 'slider') return d;
