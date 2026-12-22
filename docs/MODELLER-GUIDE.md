@@ -158,7 +158,7 @@ A `net` in a job is the patch itself, as an object. A bowed or blown patch takes
 
 ## A wooden body
 
-`wood` is a body with hundreds of modes, for anything that sounds too smooth. It belongs to the instrument, so all voices share it. Play into it by a cable to `wood.push`. Join its `bridge` to a string's `bridge` and its eight lowest modes load the string. `size` 2 is an octave lower, and it can move during a note. The two outputs are the two ears.
+`wood` is a body with hundreds of modes, for anything that sounds too smooth. It belongs to the instrument, so all voices share it. Play into it by a cable to `wood.push`, where an amount of 1 is the sound as it comes. Join its `bridge` to a string's `bridge` and its eight lowest modes load the string. `size` 2 is an octave lower, and it can move during a note. The two outputs are the two ears.
 
 It has the bodies of the violin, viola, cello and bass. Any other is a table of modes, `[hz, Q, height, side]`, up to 500:
 
