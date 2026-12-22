@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const want = new RegExp(process.argv[2] || '.'), out = root + 'ui/kit/shelf/', W = 480, H = 300;
 mkdirSync(out, { recursive: true });
 const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
-const first = await ctx.newPage(); await first.goto(studio('index.html') + '#/modules/all'); await first.waitForFunction(() => window.S88SplHome?.ui.ready && document.querySelector('.sys-mod-row'), null, { timeout: 60000 });
+const first = await ctx.newPage(); await first.goto(studio('index.html') + '#/library/all'); await first.waitForFunction(() => window.S88SplHome?.ui.ready && document.querySelector('.sys-mod-row'), null, { timeout: 60000 });
 const list = (await first.evaluate(async () => { await S88Shelf.ready; return S88Shelf.items().filter(i => S88Shelf.preview(i) === 'room').map(i => ({ name: S88Shelf.thumb(i), to: i.kind === 'components' ? '#/components' : i.kind === 'eurorack' ? '#/rack' : i.kind === 'cof' ? '#/?over=chords/1/1' : '#/open/' + S88SysModules.classifyAction(i).replace('workspace_', '') + '/' + i.id })); })).filter(x => want.test(x.name));
 const todo = [...list]; let bytes = 0;
 // these four write a piece with sounds from the sample banks and stop there: the whole machine runs them, and the piece is drawn
@@ -15,7 +15,7 @@ const STUDY = /^studio-(grain-keys|grain-study|splice-study|tape-study)$/;
 const drawn = async (p, id) => {
   await p.goto(studio('machine.html')); await p.waitForTimeout(3000); await p.mouse.click(600, 400); await p.waitForTimeout(14000);
   const song = await p.evaluate(async id => { const src = await (await fetch('spl/studios/' + id + '.spl')).text(); await S88C.exec('song.init', {}, { confirmed: true }); S88Doc.begin(); try { const r = await S88Spl.run(src, S88App.splHost); if (!r.ok) throw new Error(r.error); } finally { S88Doc.end(); } return JSON.parse(JSON.stringify(S88.song)); }, id);
-  await p.goto(studio('index.html') + '#/modules/songs'); await p.waitForFunction(() => window.S88SplHome?.ui.ready && document.querySelector('.shelf-pic'), null, { timeout: 60000 });
+  await p.goto(studio('index.html') + '#/library/songs'); await p.waitForFunction(() => window.S88SplHome?.ui.ready && document.querySelector('.shelf-pic'), null, { timeout: 60000 });
   await p.evaluate(s => { document.body.innerHTML = '<div id="study" class="shelf-pic" data-shelf-preview="song" style="width:960px;padding:20px;background:#fff;box-sizing:border-box">' + S88ShelfPictures.songSvg(s) + '</div>'; }, song);
   return p.locator('#study').screenshot();
 };

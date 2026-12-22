@@ -25,8 +25,8 @@ try {
   await p.goto(studio('#/source/instruments')); await p.reload(); await p.waitForFunction(n => document.querySelectorAll('.wb-st-pane[data-pane="1"] .wb-st-row').length === n, short.n, { timeout: 20000 });
   // from the list to the timeline: a score opened by hand
   await p.goto(studio('#/source/repertoire/satie-gymnopedie-1')); await p.reload(); await p.waitForFunction(() => /Satie/.test(document.querySelector('#wb-code-area')?.value || ''), null, { timeout: 20000 });
-  await p.locator('.p-btn', { hasText: 'RUN / OPEN' }).first().click(); await p.waitForFunction(() => /GYMNOP/i.test(window.S88.song.name), null, { timeout: 40000 });
+  await p.locator('.p-btn', { hasText: 'OPEN SONG' }).first().click(); await p.waitForFunction(() => /GYMNOP/i.test(window.S88.song.name), null, { timeout: 40000 });
   await p.goto(studio('#/source/effects/float-delay')); await p.reload(); await p.waitForFunction(() => /^effect /m.test(document.querySelector('#wb-code-area')?.value || ''), null, { timeout: 20000 });
-  await p.locator('.p-btn', { hasText: 'RUN / OPEN' }).first().click(); await p.waitForFunction(() => (window.S88.song.micro || []).some(Boolean) && window.S88.song.tracks.some(t => (t.inserts || []).some(x => x.type === 'USER')), null, { timeout: 40000 });
+  await p.locator('.p-btn', { hasText: 'ADD TO TRACK' }).first().click(); await p.waitForFunction(() => (window.S88.song.micro || []).some(Boolean) && window.S88.song.tracks.some(t => (t.inserts || []).some(x => x.type === 'USER')), null, { timeout: 40000 });
   assert.deepEqual(errors, []); console.log('the library: ok');
 } finally { await b.close(); }

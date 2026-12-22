@@ -39,7 +39,7 @@ test('every thing has one place in the tree, and no place is empty', () => {
 });
 test('what is left out is only what another kind lists', () => { const have = new Set(all.map(x => x.uid)); assert.deepEqual([...new Set(catalog.all.filter(x => !have.has(x.uid)).map(x => x.uid))].sort(), ['studio:chords', 'studio:ear', 'studio:form', 'studio:fux']); });
 test('names read as words, not capitals', () => assert.equal(all.filter(x => x.kind !== 'custom_genre' && /[A-Z]{5}/.test(x.label)).map(x => x.label).join(), ''));
-test('the old addresses still name a place', () => { for (const id of ['all', 'docs', 'studios', 'songs', 'genres', 'learn', 'racks', 'samples', 'pictures', 'manual']) assert.ok(S.has(id) && M.hasCategory(id), id); });
+test('the kinds in the addresses are places', () => { for (const id of ['all', 'songs', 'studios', 'racks', 'effects', 'effects.aging', 'pictures', 'learn', 'learn.docs', 'learn.icons', 'genres']) assert.ok(S.has(id) && M.hasCategory(id), id); });
 test('a search finds what is here first, then what is elsewhere', () => {
   const r = S.find('racks', 'acid'); assert.ok(r.here.some(x => x.uid === 'rack:acid-box')); assert.ok(r.there.some(x => x.uid === 'studio:acid-line')); assert.ok(S.find('all', 'bach').here.length > 2);
 });

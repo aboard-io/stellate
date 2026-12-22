@@ -96,7 +96,7 @@ test('buildCatalog supports full 516-genre genresCatalog when supplied', () => {
   assert.ok(Array.isArray(house.raw.kin) && house.raw.kin.length > 0);
 });
 
-test('S88SysPreviews parses real studio, picture, course, and genre assets into flat HTML previews', () => {
+test('S88SysPreviews parses real studio, picture, course, and genre assets ', () => {
   const { P } = loadSysModules();
 
   const studioSrc = fs.readFileSync(path.join(ROOT, 'ui', 'spl', 'studios', 'east-coast.spl'), 'utf8');
@@ -106,10 +106,6 @@ test('S88SysPreviews parses real studio, picture, course, and genre assets into 
   assert.ok(sp.knobs.length >= 4);
   assert.ok(sp.cables.length >= 2);
   assert.ok(sp.lessons.length >= 5);
-  const studioHtml = P.renderStudioPreviewHtml({ id: 'east-coast' }, sp);
-  assert.match(studioHtml, /sys-prev-box/);
-  assert.match(studioHtml, /CUTOFF|Cutoff/i);
-  assert.match(studioHtml, /GUIDED PATCH OUTLINE/);
 
   const picSrc = fs.readFileSync(path.join(ROOT, 'ui', 'spl', 'pictures', '80-prism.spl'), 'utf8');
   const pp = P.parsePictureSpl(picSrc);
@@ -117,18 +113,12 @@ test('S88SysPreviews parses real studio, picture, course, and genre assets into 
   assert.ok(pp.palette.length >= 6);
   assert.equal(pp.palette[0].hex, '#110022');
   assert.ok(pp.sliders.length >= 2);
-  const picHtml = P.renderPicturePreviewHtml({ id: '80-prism' }, pp);
-  assert.match(picHtml, /sys-prev-pic/);
-  assert.match(picHtml, /#110022/);
 
   const courseSrc = fs.readFileSync(path.join(ROOT, 'ui', 'spl', 'courses', 'counterpoint.spl'), 'utf8');
   const cp = P.parseCourseSpl(courseSrc);
   assert.equal(cp.title, 'COUNTERPOINT');
   assert.equal(cp.bpm, 80);
   assert.ok(cp.phases.length >= 2);
-  const courseHtml = P.renderCoursePreviewHtml({ id: 'counterpoint' }, cp);
-  assert.match(courseHtml, /THE INTERVALS/);
-  assert.match(courseHtml, /FIRST SPECIES/);
 
   const genresRaw = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui', 'genres.json'), 'utf8')).genres;
   const house = genresRaw.find(g => g.name === 'HOUSE');
@@ -136,12 +126,4 @@ test('S88SysPreviews parses real studio, picture, course, and genre assets into 
   assert.equal(gp.bpm, 122);
   assert.equal(gp.meter, '4/4');
   assert.ok(gp.drums.K);
-  const genreHtml = P.renderGenrePreviewHtml(house, false);
-  assert.match(genreHtml, /16-STEP GROOVE MATRIX/);
-  assert.match(genreHtml, /MELODIC CONTOUR/);
-  assert.match(genreHtml, /AUDITION GROOVE/);
-  assert.match(genreHtml, /data-sys-prev-kin=/);
-
-  const srcPrev = P.renderSourcePreviewHtml('pictures', picSrc, { id: '80-prism' });
-  assert.match(srcPrev, /VSE-88 SCENE/);
 });

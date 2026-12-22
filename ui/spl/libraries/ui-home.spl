@@ -41,12 +41,9 @@ def render_home(song_d, st, ctx)
     main_view = p_el("main", "raw-drawer sys-drawer", [
       p_el("div", "raw-drawer-bar sys-drawer-bar", [
         p_btn("back", "TIMELINE", false, "", "Return to tracks", {do: "raw_close_drawer"}),
-        p_el("span", "raw-title-wrap", [p_icon("browser", 16), p_txt("span", "raw-drawer-title", "LIBRARY")]),
         p_el("div", "raw-cluster", [
-          p_btn("style", "MODULES", is_mod, "amber", "Studios, Songs, Genres, Learn, Tutorials, Racks, Samples & Manual", {do: "wb_set_tab", tab: "modules"}),
-          p_btn("fx", "RACK", is_rack, "red", "Scrollable Eurorack Studio (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)", {do: "wb_set_tab", tab: "rack"}),
-          p_btn("browser", "SYSTEM", wbt == "browser", "blue", "SPL-native System IDE & Console", {do: "wb_set_tab", tab: "browser"}),
-          p_btn("cube", "COMPONENTS", is_comp, "violet", "Live Stellate 88 Component Library & SPL Playground", {do: "wb_set_tab", tab: "components"})
+          p_btn("browser", "LIBRARY", is_mod, "amber", "Songs, studios, sounds and lessons to open", {do: "wb_set_tab", tab: "modules"}),
+          wb_btn("studyCode", "SOURCE", wbt == "browser", "amber", "The code of everything here, to read and change", {do: "wb_set_tab", tab: "browser"})
         ])
       ]),
       p_el("div", "raw-drawer-body sys-drawer-body", [sys_body])

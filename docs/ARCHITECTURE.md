@@ -39,7 +39,7 @@ Everything has one, written after the `#`. [routes.js](../ui/routes.js) reads an
 | `#/` | The timeline |
 | `#/track/2` or `#/track/2/pad/3` | One track, or one drum of it |
 | `#/score` | The score |
-| `#/modules/songs` | The Library, at a category |
+| `#/library/songs` | The Library, at a category |
 | `#/open/room/acid-line` | A room, running. Also `tutorial`, `course`, `picture`, `lab` |
 | `#/source/effects/echo` | The source of an effect. Also `songs`, `genres`, `ui` and the rest of `ui/spl` |
 | `#/docs/first-song` | A document that runs |

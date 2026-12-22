@@ -599,7 +599,7 @@ function launchItem(item, host, container) {
     if (host && host.applyAging) host.applyAging(item.id);
   } else if (act === 'filter_samples') {
     if (host && host.selectSampleCd) host.selectSampleCd(item.id);
-    runtime.cat = 'samples';
+    runtime.cat = 'effects.aging';
     if (container) mount(container, host, { force: true });
   }
 }
@@ -837,7 +837,7 @@ function openWorkspace(ws) {
 }
 
 /** is there such a place in the Library (an address names it) */
-const hasCategory = id => CATEGORIES.some(k => k.id === id) || !!(root.S88Shelf && root.S88Shelf.has(id));
+const hasCategory = id => !!(root.S88Shelf && root.S88Shelf.has(id));
 
 function setCategory(cat) {
   runtime.cat = cat || 'studios';

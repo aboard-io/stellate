@@ -4,7 +4,7 @@
 
 A sample is a recording, and the Studio plays one from any of a sound's four operators. This page plays some, tunes them, starts them late, turns them round, and cuts one up into a kit.
 
-The [sample library](#/modules/samples) has every recording that comes with the Studio. You can hear each one there, record your own, or bring in a file.
+The [sample library](#/library/effects.aging) has every recording that comes with the Studio. You can hear each one there, record your own, or bring in a file.
 
 ## Play one
 
@@ -132,7 +132,7 @@ phrase.put t=1 bar=1 bars=2 text="e1@6 e1@2 g1@4 a1@4 | e1@6 b1@2 d2@4 b1@4"
 
 ## Your own
 
-Open the [library](#/modules/samples) and drop a sound file on it, or press the record button there and make a noise. Then CHOP finds the pieces: by where they are loud, by beats, or into equal parts. TO KEYS puts them on a track's keys, as above. TO PADS makes a drum kit of the first eight.
+Open the [library](#/library/effects.aging) and drop a sound file on it, or press the record button there and make a noise. Then CHOP finds the pieces: by where they are loud, by beats, or into equal parts. TO KEYS puts them on a track's keys, as above. TO PADS makes a drum kit of the first eight.
 
 A recording you add is stored in this browser and goes with the song when you save it as a file.
 

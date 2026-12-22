@@ -247,7 +247,7 @@ describe('Layer 2B: Real Pointer, Keyboard & Live Controls', () => {
     const { page } = daw;
     await page.locator('header.raw-top button[title*="Unified SPL IDE"]').click();
     await waitFrames(page, 3);
-    await page.locator('.sys-drawer-bar button[title*="SPL-native System IDE"]').click();
+    await page.locator('.sys-drawer-bar button:has-text("SOURCE")').click();
     await waitFrames(page, 4);
 
     expect(await page.locator('.wb-st-browser').count()).toBe(1);
@@ -265,8 +265,8 @@ describe('Layer 2B: Real Pointer, Keyboard & Live Controls', () => {
       expect(afterSel, 'ArrowDown should move selection in SYSTEM browser').not.toBe(beforeSel);
     }
 
-    // Check SENDERS / IMPLEMENTORS / COPY buttons respond cleanly without page errors
-    for (const label of ['SENDERS', 'IMPLEMENTORS', 'COPY']) {
+    // Check USES / DEFINITION / COPY buttons respond cleanly without page errors
+    for (const label of ['USES', 'DEFINITION', 'COPY']) {
       const btn = page.locator(`.wb-st-toolbar button:has-text("${label}")`).first();
       if ((await btn.count()) > 0) {
         await btn.click();

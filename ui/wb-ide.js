@@ -759,7 +759,7 @@ function renderWipeGraphHtml(meta) {
     const isOut = nd.op === 'OUT';
     const isIn = nd.op === 'X' || nd.op === 'Y' || nd.op === 'WIDTH' || nd.op === 'HEIGHT';
     const fill = isOut ? '#00A859' : (isIn ? '#0099CC' : '#FFB800');
-    const ink = (isOut || isIn) ? '#FFFFFF' : '#111111';
+    const ink = '#111111';
     boxes.push(
       '<g>' +
       '<rect x="' + nd.x + '" y="' + nd.y + '" width="' + NW + '" height="' + NH + '" fill="var(--surf)" stroke="var(--ink)" stroke-width="2.5" />' +
@@ -800,7 +800,7 @@ function renderManualHtml(meta) {
 function renderCommandCardHtml(method) {
   if (!method) return '';
   return '<div class="wb-vis-card">' +
-    '<div class="wb-vis-hdr"><span class="wb-badge t-green">REPL CMD</span></div>' +
+    '<div class="wb-vis-hdr"><span class="wb-badge">COMMAND</span></div>' +
     '<div class="wb-vis-title">' + escHtml(method.name || '') + '</div>' +
     '<div class="wb-sig-line">' + escHtml(method.sig || '') + '</div>' +
     (method.example ? '<button type="button" class="p-btn active t-green wb-run-cmd-btn" data-wb-run="' + escHtml(method.example) + '">RUN: ' + escHtml(method.example) + '</button>' : '') +
@@ -811,13 +811,6 @@ function renderVisualHtml(opts) {
   const { cat, selId, selName, method, analysis, caretInfo, meta, canReload, code } = opts || {};
   const parts = [];
 
-  // 0. Rich synchronous visual preview for studios, racks, pictures, songs, courses, tutorials, repertoire
-  if (root.S88SysPreviews && root.S88SysPreviews.renderSourcePreviewHtml && code &&
-      ['studios', 'racks', 'pictures', 'songs', 'courses', 'tutorials', 'repertoire'].includes(String(cat || '').toLowerCase())) {
-    const srcPrev = root.S88SysPreviews.renderSourcePreviewHtml(cat, code, Object.assign({ id: selId, name: selName }, meta || {}));
-    if (srcPrev) parts.push(srcPrev);
-  }
-
   // 1. Active Call Signature Help
   if (caretInfo && caretInfo.call) {
     const c = caretInfo.call;
@@ -826,7 +819,7 @@ function renderVisualHtml(opts) {
     ).join(', ');
     parts.push(
       '<div class="wb-help-card call">' +
-      '<div class="wb-vis-hdr"><span class="wb-badge t-blue">CALL</span><span class="wb-meta-val">ARG ' + (c.argIndex + 1) + '</span></div>' +
+      '<div class="wb-vis-hdr"><span class="wb-meta-val">Argument ' + (c.argIndex + 1) + '</span></div>' +
       '<div class="wb-sig-line">' + escHtml(c.name) + '(' + pHtml + ')</div>' +
       (c.doc ? '<p class="wb-vis-desc">' + escHtml(c.doc) + '</p>' : '') +
       '</div>'
@@ -836,7 +829,7 @@ function renderVisualHtml(opts) {
   // 2. Symbol Under Caret Help
   if (caretInfo && caretInfo.symbol) {
     const s = caretInfo.symbol;
-    const tone = s.kind === 'DEF' ? 't-blue' : (s.kind === 'BUILTIN' ? 't-green' : (s.kind === 'DSP' ? 't-cyan' : 't-amber'));
+    const tone = s.kind === 'DEF' ? 't-blue' : '';
     parts.push(
       '<div class="wb-help-card">' +
       '<div class="wb-vis-hdr"><span class="wb-badge ' + tone + '">' + escHtml(s.kind) + '</span>' +
@@ -845,8 +838,8 @@ function renderVisualHtml(opts) {
       (s.doc ? '<p class="wb-vis-desc">' + escHtml(s.doc) + '</p>' : '') +
       (s.ex ? '<pre class="wb-mini-ex">' + escHtml(s.ex) + '</pre>' : '') +
       (s.callable ? '<div class="wb-chip-row">' +
-        '<button type="button" class="wb-chip act" data-wb-xref="senders" data-wb-sym="' + escHtml(s.name) + '">SENDERS</button>' +
-        '<button type="button" class="wb-chip act" data-wb-xref="implementors" data-wb-sym="' + escHtml(s.name) + '">IMPL</button>' +
+        '<button type="button" class="wb-chip act" data-wb-xref="senders" data-wb-sym="' + escHtml(s.name) + '">USES</button>' +
+        '<button type="button" class="wb-chip act" data-wb-xref="implementors" data-wb-sym="' + escHtml(s.name) + '">DEFINITION</button>' +
       '</div>' : '') +
       '</div>'
     );
@@ -863,49 +856,27 @@ function renderVisualHtml(opts) {
     parts.push(renderCommandCardHtml(method));
   } else if (analysis) {
     const usesHtml = analysis.uses && analysis.uses.length
-      ? '<div class="wb-meta-lbl">USES</div><div class="wb-chips">' + analysis.uses.map(u =>
+      ? '<div class="wb-meta-lbl">Libraries it uses</div><div class="wb-chips">' + analysis.uses.map(u =>
           '<button type="button" class="wb-chip lib" data-wb-jump-lib="' + escHtml(u) + '">' + escHtml(u) + '</button>'
         ).join('') + '</div>'
       : '';
     const paramsHtml = analysis.params && analysis.params.length
-      ? '<div class="wb-meta-lbl">PARAMS</div><div class="wb-chips">' + analysis.params.map(p =>
+      ? '<div class="wb-meta-lbl">Parameters</div><div class="wb-chips">' + analysis.params.map(p =>
           '<span class="wb-chip param">' + escHtml(p) + '</span>'
         ).join('') + '</div>'
       : '';
     const callsHtml = analysis.outgoingCalls && analysis.outgoingCalls.length
-      ? '<div class="wb-meta-lbl">CALLS (' + analysis.outgoingCalls.length + ')</div><div class="wb-chips">' + analysis.outgoingCalls.map(nm =>
+      ? '<div class="wb-meta-lbl">What it calls</div><div class="wb-chips">' + analysis.outgoingCalls.map(nm =>
           '<button type="button" class="wb-chip call" data-wb-xref="implementors" data-wb-sym="' + escHtml(nm) + '">' + escHtml(nm) + '()</button>'
         ).join('') + '</div>'
       : '';
     parts.push(
-      '<div class="wb-vis-card">' +
-      '<div class="wb-vis-hdr">' +
-        '<span class="wb-badge ' + (canReload ? 't-green' : '') + '">' + (canReload ? 'LIVE HOT-RELOAD' : escHtml(String(cat || 'MODULE').toUpperCase())) + '</span>' +
-        '<span class="wb-meta-val">' + analysis.defsCount + ' DEFS · ' + analysis.fullLineCount + 'L</span>' +
-      '</div>' +
-      '<div class="wb-vis-title">' + escHtml(method ? method.name : (selName || selId || 'MODULE')) + '</div>' +
+      '<div class="wb-vis-card">' + (canReload ? '<p class="wb-vis-desc">APPLY changes the Studio while it runs.</p>' : '') +
       (method && method.sig ? '<div class="wb-sig-line">' + escHtml(method.sig) + '</div>' : '') +
-      (method && method.protocol ? '<div class="wb-meta-row"><span class="wb-meta-lbl">PROTOCOL</span><span class="wb-chip">' + escHtml(method.protocol) + '</span></div>' : '') +
       usesHtml + paramsHtml + callsHtml +
       '</div>'
     );
   }
-
-  // 4. Quick keymap cheat sheet
-  parts.push(
-    '<div class="wb-keys-card">' +
-    '<div class="wb-meta-lbl">KEYBOARD IDE</div>' +
-    '<div class="wb-key-grid">' +
-      '<span><kbd>← →</kbd> Panes</span>' +
-      '<span><kbd>↑ ↓</kbd> Select</span>' +
-      '<span><kbd>↵</kbd> Edit</span>' +
-      '<span><kbd>ESC</kbd> Panes</span>' +
-      '<span><kbd>TAB</kbd> Complete</span>' +
-      '<span><kbd>/</kbd> Filter</span>' +
-      '<span><kbd>⌘S</kbd> Accept</span>' +
-      '<span><kbd>⌘↵</kbd> Do It</span>' +
-    '</div></div>'
-  );
 
   return parts.join('');
 }

@@ -14,32 +14,28 @@ try {
   // each address, opened from nothing, is where the page is and stays
   const moved=[];
   for (const h of ['#/track/2','#/row/buses','#/video/2','#/video/2/change','#/video/1/thing/3','#/score?section=2&track=3','#/?view=sound','#/?rows=2.ops,3.sound','#/rack','#/components',
-    '#/modules/songs/song:river','#/modules/manual','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
+    '#/library/songs/song:river','#/library/learn.icons','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
     '#/source/effects/fuzz-2x/effect:FUZZ+2X','#/source/ui/ui-prim','#/source/ui/ui-prim/def:p_btn',
     '#/?over=scope','#/?over=cpu','#/?over=tuning','#/?over=floppy','#/?over=machine','#/?over=style','#/?over=meter','#/?over=voices','#/?over=perform/looper',
     '#/?section=5&over=chords/5/1','#/?section=5&over=notes/5/1/1','#/?over=transforms/1/2/lanes','#/track/2?over=scope']) {
     await open(h);
     const got=await hash();
-    if (got!==h&&!(h==='#/modules/manual'&&got.startsWith(h+'/'))) moved.push(h+' became '+got);
+    if (got!==h&&!(h==='#/library/learn.icons'&&got.startsWith(h+'/'))) moved.push(h+' became '+got);
     }
   assert.deepEqual(moved,[]);
-  // addresses from before still arrive, at the names things have now
-  for (const [was,now] of [['#/modules/songs/song:river.json','#/modules/songs/song:river'],['#/source/micro/fuzz-2x','#/source/effects/fuzz-2x'],['#/source/repertoire/maple-leaf-rag','#/source/repertoire/joplin-maple-leaf-rag']]) {
-    await open(was); assert((await hash()).startsWith(now),was+' became '+await hash());
-  }
   // moving about writes the address, and Back and Forward follow it
   await open('#/');
   await p.evaluate(()=>{window.kept=1;});
-  for (const h of ['#/score','#/modules/racks','#/track/2']) { await p.evaluate(x=>{location.hash=x;},h); await p.waitForTimeout(900); }
-  await p.goBack(); await settle(); assert((await hash()).startsWith('#/modules/racks'),await hash()); assert(await p.locator('.sys-mod-wrap').isVisible());
+  for (const h of ['#/score','#/library/racks','#/track/2']) { await p.evaluate(x=>{location.hash=x;},h); await p.waitForTimeout(900); }
+  await p.goBack(); await settle(); assert((await hash()).startsWith('#/library/racks'),await hash()); assert(await p.locator('.sys-mod-wrap').isVisible());
   await p.goBack(); await settle(); assert.equal(await hash(),'#/score');
-  await p.goForward(); await settle(); assert((await hash()).startsWith('#/modules/racks'));
+  await p.goForward(); await settle(); assert((await hash()).startsWith('#/library/racks'));
   assert.equal(await p.evaluate(()=>window.kept),1,'all of it without loading the page again');
   await p.locator('.sys-mod-row').nth(2).click(); await settle();
   assert((await hash()).split('/').length===4,'a click on a module: '+await hash());
 
   // STELLATE RACK is a program, so its source is not offered as SPL
-  await open('#/modules/racks/sys:eurorack');
+  await open('#/library/racks/sys:eurorack');
   assert.equal(await p.locator('[data-sys-act="spl"]').count(),0);
 
   // what ships is shown without a mistake marked in it

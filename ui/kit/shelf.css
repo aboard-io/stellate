@@ -75,7 +75,7 @@
   .shelf-title { font: 700 14px var(--sans); min-height: 30px; }
 }
 @media (pointer: coarse) {
-  .shelf .shelf-kind, .shelf .shelf-kind.is-kid, .shelf .sys-mod-row, .shelf .p-btn, .shelf-search, .shelf-near .k-pick-link { min-height: 44px; } .shelf-search { font-size: 16px; }
+  .sys-drawer-bar .p-btn, .shelf .shelf-kind, .shelf .shelf-kind.is-kid, .shelf .sys-mod-row, .shelf .p-btn, .shelf-search, .shelf-near .k-pick-link { min-height: 44px; } .shelf-search { font-size: 16px; }
 }
 @media (max-width: 600px) { /* the four parts of the Library fit across a phone */
   .sys-drawer-bar .raw-title-wrap, .sys-drawer-bar .raw-cluster .p-btn svg, .sys-drawer-bar .raw-cluster .p-btn .p-icon { display: none; }

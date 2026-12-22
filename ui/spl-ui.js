@@ -134,13 +134,12 @@ const ui = {
   wb_cat: 'ui',
   wb_sel_id: '',
   wb_sel_name: '',
-  wb_proto: '-- all --',
   wb_method: '',
   wb_view_mode: 'method',
   wb_query: '',
   wb_pane: 1,
-  wb_help_open: true,
-  wb_console_open: true,
+  wb_step: 'tree', // (on a phone the source browser shows one at a time: tree, code, side)
+  wb_console_open: false,
   wb_repl_inp: '',
   wb_paint_tool: 'draw',
   wb_paint_col: '#38d9ff',
@@ -586,32 +585,12 @@ function getWbCmdSpecs() {
 }
 
 function getWbPackages() {
-  const idx = unifiedLibRuntime.index;
-  return [
-    { id: 'studios', label: 'Studios', count: idx?.studios?.length || 0 },
-    { id: 'racks', label: 'Racks', count: idx?.racks?.length || 0 },
-    { id: 'songs', label: 'Songs', count: idx?.songs?.length || 0 },
-    { id: 'repertoire', label: 'Repertoire', count: idx?.repertoire?.length || 0 },
-    { id: 'genres', label: 'Genres', count: genreScripts.length },
-    { id: 'tutorials', label: 'Tutorials', count: (idx?.tutorials?.length || LEARN_TUTORIALS.length) },
-    { id: 'courses', label: 'Courses', count: LEARN_COURSES.length },
-    { id: 'examples', label: 'Examples', count: splScripts.examples?.length || 0 },
-    { id: 'lessons', label: 'Lessons', count: splScripts.lessons?.length || 0 },
-    { id: 'effects', label: 'Effects', count: splScripts.effects?.length || 0 },
-    { id: 'mangles', label: 'Mangles', count: splScripts.mangles?.length || 0 },
-    { id: 'clip-mangles', label: 'Picture mangles', count: splScripts['clip-mangles']?.length || 0 },
-    { id: 'panels', label: 'Panels', count: splScripts.panels?.length || 0 },
-    { id: 'ui', label: 'UI Libraries', count: WB_UI_LIBS.length },
-    { id: 'music', label: 'Music & Theory', count: WB_MUSIC_LIBS.length },
-    { id: 'spllib', label: 'SPL Core Libs', count: WB_SPL_LIBS.length },
-    { id: 'instruments', label: 'Instruments', count: splScripts.instruments?.length || 0 },
-    { id: 'voices', label: 'Voices', count: splScripts.voices?.length || 0 },
-    { id: 'patches', label: 'Patch Banks', count: WB_PATCH_BANKS.length },
-    { id: 'commands', label: 'Commands', count: getWbCmdSpecs().length },
-    { id: 'pictures', label: 'Video Scenes', count: idx?.pictures?.length || 0 },
-    { id: 'wipes', label: 'Wipes', count: idx?.wipes?.length || 0 },
-    { id: 'manual', label: 'Manual', count: idx?.manual?.length || 0 },
-  ];
+  const idx = unifiedLibRuntime.index || {}, n = x => (Array.isArray(x) ? x.length : 0);
+  const counts = { songs: n(idx.songs) + 1, genres: genreScripts.length, tutorials: n(idx.tutorials) || LEARN_TUTORIALS.length, courses: LEARN_COURSES.length, ui: WB_UI_LIBS.length, music: WB_MUSIC_LIBS.length,
+    spllib: WB_SPL_LIBS.length, patches: WB_PATCH_BANKS.length, commands: getWbItems('commands').length };
+  for (const k of ['studios', 'racks', 'repertoire', 'pictures', 'wipes', 'manual']) counts[k] = n(idx[k]);
+  for (const k of ['examples', 'lessons', 'effects', 'mangles', 'clip-mangles', 'panels', 'instruments', 'voices']) counts[k] = n(splScripts[k]);
+  return window.S88Source.kinds(counts);
 }
 
 function getWbItems(cat) {
@@ -630,7 +609,7 @@ function getWbItems(cat) {
       const k = String(s.cat || 'SESSION');
       counts.set(k, (counts.get(k) || 0) + 1);
     }
-    return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', path: '', kind: 'commands', modified: false }));
+    return [...counts.entries()].map(([k, cnt]) => ({ id: k, name: k, sub: cnt + ' commands', words: getWbCmdSpecs().filter(s => String(s.cat || 'SESSION') === k).map(s => s.cmd).join(' '), path: '', kind: 'commands', modified: false }));
   }
   if (!idx) return [];
   if (SCRIPT_CATS.includes(cat)) return (splScripts[cat] || []).slice().sort((a, b) => cat === 'lessons' ? 0 : a.name.localeCompare(b.name)).map(x => ({ id: x.id, name: x.name, sub: (x.folder ? x.folder + ', ' : '') + x.about, path: x.path, kind: cat, modified: isSongCat(cat) ? window.S88Songs.edited(x.id) : mod(x.id) }));
@@ -1078,7 +1057,6 @@ function wbApplyLoadedSource(txt, kind, modId, opts) {
   wbRuntime.symbols = wbExtractSymbols(wbRuntime.code);
   const keepMethod = opts && (opts.methodId || (opts.part && wbPartId(opts.part)));
   const targetLine = opts && opts.line;
-  ui.wb_proto = '-- all --';
   if (keepMethod && wbRuntime.parsed.methods.some(m => m.id === keepMethod)) {
     ui.wb_method = keepMethod;
     ui.wb_view_mode = (opts && opts.viewMode) || 'method';
@@ -1103,26 +1081,21 @@ function wbApplyLoadedSource(txt, kind, modId, opts) {
 }
 
 function wbGetFilteredItems() {
-  const all = getWbItems(ui.wb_cat || 'ui');
-  const q = String(ui.wb_query || '').trim().toLowerCase();
-  if (!q) return all;
-  const matched = all.filter(it =>
-    String(it.name || '').toLowerCase().includes(q) ||
-    String(it.id || '').toLowerCase().includes(q) ||
-    String(it.sub || '').toLowerCase().includes(q)
-  );
-  if (matched.length) return matched;
-  const methodHits = wbGetFilteredMethods().length > 0;
-  return methodHits ? all : matched;
+  const q = String(ui.wb_query || '').trim();
+  return q ? window.S88Source.search(getWbPackages().flatMap(k => getWbItems(k.id)), q) : getWbItems(ui.wb_cat || 'ui');
+}
+
+/** the source browser's tree, and the file in hand (nothing when it is not on the page) */
+function wbTreeCtx() {
+  if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'browser') return { wb_items: [] };
+  const S = window.S88Source, M = window.S88SysModules;
+  if (window.S88Shelf && M && unifiedLibRuntime.index) window.S88Shelf.take(M.buildCatalog(moduleSources())); // (its names and icons are the Library's)
+  const it = S.dress(getWbItems(ui.wb_cat).filter(x => x.id === ui.wb_sel_id))[0];
+  return { wb_items: S.dress(wbGetFilteredItems()), wb_verb: S.verb(ui.wb_cat), wb_label: it ? it.label : String(ui.wb_sel_name || ''), wb_icon: it ? it.icon : 'studyCode' };
 }
 
 function wbGetFilteredMethods() {
-  const proto = ui.wb_proto || '-- all --';
-  const q = String(ui.wb_query || '').trim().toLowerCase();
-  const all = wbRuntime.parsed.methods || [];
-  return all
-    .filter(m => proto === '-- all --' || m.protocol === proto)
-    .filter(m => !q || String(m.name || '').toLowerCase().includes(q) || String(m.sig || '').toLowerCase().includes(q) || String(m.protocol || '').toLowerCase().includes(q))
+  return (wbRuntime.parsed.methods || [])
     .map(m => ({
       id: m.id,
       name: m.name,
@@ -1425,7 +1398,12 @@ function wbSyncIdeDom(opts) {
     wbRuntime.scrollActiveRow = false;
     const activeRow = document.querySelector('.wb-st-pane[data-pane="' + (ui.wb_pane ?? 1) + '"] .wb-st-row.active');
     if (activeRow && activeRow.scrollIntoView) activeRow.scrollIntoView({ block: 'nearest' });
+    const at = document.activeElement;
+    if (activeRow && at && (at === document.body || at.classList.contains('wb-st-row'))) activeRow.focus({ preventScroll: true });
   }
+
+  const file = getWbItems(ui.wb_cat).find(x => x.id === ui.wb_sel_id);
+  window.S88Source.picture(document.getElementById('wb-picture'), file && file.path, { getSources: moduleSources });
 
   const text = ta.value || '';
   const m = wbGetActiveMethod();
@@ -1451,16 +1429,12 @@ function wbSyncIdeDom(opts) {
     pbar.className = 'wb-parse-bar ' + (ok ? 'ok' : 'err');
     if (ok) {
       pbar.innerHTML =
-        '<div class="raw-cluster"><span class="wb-parse-pill status">PARSE OK</span>' +
-        '<span class="wb-parse-pill">' + esc(lang.toUpperCase()) + '</span>' +
-        (an ? '<span>' + an.lineCount + 'L · ' + an.parseMs + 'ms</span>' : '') + '</div>' +
-        '<div>LN ' + caretInfo.line + ', COL ' + caretInfo.col + (caretInfo.word ? ' · ' + esc(caretInfo.word) : '') + '</div>';
+        '<span>' + (an ? an.lineCount + (an.lineCount === 1 ? ' line' : ' lines') + ', reads well' : '') + '</span>' +
+        '<span>' + (caretInfo.word ? esc(caretInfo.word) + ', ' : '') + 'line ' + caretInfo.line + ', column ' + caretInfo.col + '</span>';
       pbar.onclick = null;
     } else {
       pbar.innerHTML =
-        '<div class="raw-cluster"><span class="wb-parse-pill status">PARSE ERROR</span>' +
-        '<span>Line ' + an.fullLine + ': ' + esc(an.error) + '</span></div>' +
-        '<div>CLICK TO JUMP</div>';
+        '<button type="button" class="src-fault" aria-label="Go to the error on line ' + an.fullLine + '">Error on line ' + an.fullLine + ': ' + esc(an.error) + '</button>';
       pbar.onclick = () => dispatchAction({ do: 'wb_jump_line', line: an.fullLine }, null, null);
     }
   }
@@ -1538,20 +1512,11 @@ function wbMovePaneSelection(pane, delta) {
   }
   if (pane === 1) {
     const items = wbGetFilteredItems();
-    const cur = items.findIndex(x => x.id === ui.wb_sel_id);
+    const cur = items.findIndex(x => x.id === ui.wb_sel_id && x.kind === ui.wb_cat);
     const next = stepTo(items, cur);
     if (next >= 0) {
       const it = items[next];
       if (it.id !== ui.wb_sel_id) dispatchAction({ do: 'wb_select_item', id: it.id, name: it.name, path: it.path, kind: it.kind, fromKey: true }, null, null);
-    }
-    return true;
-  }
-  if (pane === 2) {
-    const protos = wbRuntime.parsed.protocols || [];
-    const cur = protos.findIndex(p => p.id === (ui.wb_proto || '-- all --'));
-    const next = stepTo(protos, cur);
-    if (next >= 0 && protos[next].id !== ui.wb_proto) {
-      dispatchAction({ do: 'wb_set_proto', proto: protos[next].id }, null, null);
     }
     return true;
   }
@@ -1568,6 +1533,7 @@ function wbMovePaneSelection(pane, delta) {
 }
 
 function wbHandleBrowserKeydown(e) {
+  if (ui.wb_tab !== 'browser') return false;
   const modK = e.metaKey || e.ctrlKey;
   const kl = String(e.key || '').toLowerCase();
   if (modK && kl === 's') { e.preventDefault(); dispatchAction({ do: 'wb_accept' }, null, null); return true; }
@@ -1591,7 +1557,7 @@ function wbHandleBrowserKeydown(e) {
   const pane = ui.wb_pane ?? 1;
   if (e.key === 'ArrowLeft') {
     e.preventDefault();
-    ui.wb_pane = Math.max(0, pane - 1);
+    ui.wb_pane = pane === 3 ? 1 : 0;
     wbRuntime.scrollActiveRow = true;
     scheduleRender();
     return true;
@@ -1602,7 +1568,7 @@ function wbHandleBrowserKeydown(e) {
       const ta = document.getElementById('wb-code-area');
       if (ta) ta.focus();
     } else {
-      ui.wb_pane = pane + 1;
+      ui.wb_pane = pane === 0 ? 1 : 3;
       wbRuntime.scrollActiveRow = true;
       scheduleRender();
     }
@@ -1615,9 +1581,17 @@ function wbHandleBrowserKeydown(e) {
   if (e.key === 'Home') { e.preventDefault(); return wbMovePaneSelection(pane, -999); }
   if (e.key === 'End') { e.preventDefault(); return wbMovePaneSelection(pane, 999); }
   if (e.key === 'Enter') {
+    if (e.target && e.target.closest && e.target.closest('button:not(.wb-st-row)')) return false; // (a button is pressed)
     e.preventDefault();
     const ta = document.getElementById('wb-code-area');
-    if (ta) ta.focus();
+    if (ui.wb_step === 'tree') dispatchAction({ do: 'wb_step', step: 'code' }, null, null);
+    else if (ta) ta.focus();
+    return true;
+  }
+  if (e.key.length === 1 && e.key !== ' ') { // (typing searches: the letter lands in the field)
+    const s = document.getElementById('wb-search-inp');
+    if (!s || !s.offsetParent) return false;
+    s.focus(); s.select();
     return true;
   }
   if (e.key === 'Escape' && wbRuntime.xref) {
@@ -5218,8 +5192,7 @@ function buildHostContext(s) {
     local_sample_cds: localSamples.cds,
     local_sample_files: localSamples.files,
     wb_packages: getWbPackages(),
-    wb_items: wbGetFilteredItems(),
-    wb_protocols: wbRuntime.parsed.protocols || [],
+    ...wbTreeCtx(),
     wb_methods: wbGetFilteredMethods(),
     wb_max_lines: (() => {
       const ms = wbRuntime.parsed.methods || [];
@@ -7950,7 +7923,8 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'wb_toggle_console': {
-      ui.wb_console_open = ui.wb_console_open === false ? true : false;
+      ui.wb_console_open = !ui.wb_console_open;
+      if (ui.wb_console_open) pendingFocusId = 'wb-repl-inp';
       saveUiStateSync();
       scheduleRender();
       return;
@@ -10589,7 +10563,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'open_hub': {
       const tab = String(act.tab || 'songs');
-      const map = { songs: 'songs', samples: 'samples', micro: 'racks', studios: 'studios', genres: 'genres', aging: 'samples', guide: 'manual' };
+      const map = { songs: 'songs', samples: 'effects.aging', micro: 'effects', studios: 'studios', genres: 'genres', aging: 'effects.aging', guide: 'learn.docs' };
       if (tab === 'genres') return dispatchAction({ do: 'open_genre_editor' }, null, null);
       ui.hub_open = false;
       ui.perf_open = false;
@@ -11149,7 +11123,6 @@ async function dispatchAction(act, ev, el) {
       ui.wb_pane = 0;
       ui.wb_sel_id = '';
       ui.wb_sel_name = '';
-      ui.wb_proto = '-- all --';
       ui.wb_method = '';
       ui.wb_query = '';
       wbRuntime.xref = null;
@@ -11160,12 +11133,13 @@ async function dispatchAction(act, ev, el) {
       wbRuntime.msg = ''; wbRuntime.err = '';
       wbRuntime.scrollActiveRow = true;
       const first = getWbItems(ui.wb_cat)[0];
-      if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind }, null, null);
+      if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind, stay: true }, null, null);
       else { wbRuntime.code = ''; wbRuntime.editBuf = ''; wbRuntime.parsed = { protocols: [], methods: [] }; scheduleRender(); }
       return;
     }
-    case 'wb_toggle_help': {
-      ui.wb_help_open = ui.wb_help_open === false ? true : false;
+    case 'wb_step': {
+      ui.wb_step = act.step === 'code' || act.step === 'side' ? act.step : 'tree';
+      pendingFocusId = ui.wb_step === 'tree' ? 'wb-tree' : 'wb-' + ui.wb_step + '-back';
       scheduleRender();
       return;
     }
@@ -11206,6 +11180,8 @@ async function dispatchAction(act, ev, el) {
       }
       const catalogItem = getWbItems(kind).find(x => x.id === id);
       const path = String(act.path || (catalogItem && catalogItem.path) || '');
+      if (kind !== ui.wb_cat && getWbPackages().some(p => p.id === kind)) ui.wb_cat = kind; // (one that was searched for)
+      if (!act.stay && !act.fromKey) ui.wb_step = 'code';
       ui.wb_sel_id = id;
       ui.wb_sel_name = String(act.name || (catalogItem && catalogItem.name) || id);
       if (act.fromKey) ui.wb_pane = 1;
@@ -11307,25 +11283,10 @@ async function dispatchAction(act, ev, el) {
         });
       return;
     }
-    case 'wb_set_proto': {
-      ui.wb_proto = String(act.proto || '-- all --');
-      ui.wb_pane = 2;
-      const all = wbRuntime.parsed.methods || [];
-      const matching = all.filter(m => ui.wb_proto === '-- all --' || m.protocol === ui.wb_proto);
-      if (!matching.some(m => m.id === ui.wb_method)) {
-        const next = matching.find(m => m.id !== '__header__') || matching[0];
-        ui.wb_method = next ? next.id : '';
-      }
-      wbRuntime.editBuf = wbComputeEditBuf();
-      wbRuntime.dirty = false;
-      wbRuntime.ac.open = false;
-      wbRuntime.scrollActiveRow = true;
-      scheduleRender();
-      return;
-    }
     case 'wb_select_method': {
       const mid = String(act.id || '');
       ui.wb_pane = 3;
+      ui.wb_step = 'code';
       if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
         const prevM = wbGetActiveMethod();
         if (prevM && prevM.kind !== 'cmd') {
@@ -11343,34 +11304,6 @@ async function dispatchAction(act, ev, el) {
       wbRuntime.scrollActiveRow = true;
       scheduleRender();
       if (ui.wb_view_mode === 'full' && mid) {
-        const m = wbGetActiveMethod();
-        if (m) wbScrollEditorToLine(m.line);
-      }
-      return;
-    }
-    case 'wb_set_view_mode': {
-      const nextMode = (act.mode === 'full' || act.mode === 'file') ? 'full' : 'method';
-      if (nextMode === ui.wb_view_mode) return;
-      if (wbRuntime.dirty && ui.wb_view_mode === 'method') {
-        const m = wbGetActiveMethod();
-        if (m && m.kind !== 'cmd') {
-          wbRuntime.code = wbSpliceMethod(wbRuntime.code, m, wbRuntime.editBuf);
-          wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
-        }
-      } else if (wbRuntime.dirty && ui.wb_view_mode === 'full') {
-        wbRuntime.code = wbRuntime.editBuf;
-        wbRuntime.parsed = wbParseModule(wbRuntime.code, ui.wb_cat || 'ui', ui.wb_sel_id);
-      }
-      ui.wb_view_mode = nextMode;
-      if (nextMode === 'method' && !ui.wb_method) {
-        const firstReal = (wbRuntime.parsed.methods || []).find(m => m.id !== '__header__') || wbRuntime.parsed.methods[0];
-        if (firstReal) ui.wb_method = firstReal.id;
-      }
-      wbRuntime.editBuf = wbComputeEditBuf();
-      wbRuntime.dirty = false;
-      wbRuntime.ac.open = false;
-      scheduleRender();
-      if (nextMode === 'full') {
         const m = wbGetActiveMethod();
         if (m) wbScrollEditorToLine(m.line);
       }
@@ -18549,7 +18482,7 @@ function readView() {
       if (part) v.at.push(part);
     } else if (mods && mods.workspace && mods.workspace.type === 'workspace_doc') v.at = ['docs', mods.workspace.id, mods.docAt].filter(Boolean);
     else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
-    else if (mods) v.at = ['modules', mods.cat, mods.selUid].filter(Boolean);
+    else if (mods) v.at = ['library', mods.cat, mods.selUid].filter(Boolean);
   } else {
     const z = String(ui.zoom_row || '').split(':');
     if (ui.raw_drawer === 'score') v.at = ['score'];
@@ -18587,7 +18520,7 @@ function syncAddress() {
 async function openAddress(hash) {
   const view = window.S88Routes.parse(hash);
   if (!view) return tryImportFromHash(hash);
-  const doc = view.at[1] === 'manual' && window.S88SysModules && window.S88SysModules.manualDoc(view.at[2]); // (#/open/manual/mix, #/modules/manual/manual:mix)
+  const doc = view.at[1] === 'manual' && window.S88SysModules && window.S88SysModules.manualDoc(view.at[2]); // (#/open/manual/mix, #/library/manual/manual:mix)
   if (doc) view.at = ['docs', doc];
   if (hash === lastAddress) return true;
   routing++;
@@ -18627,16 +18560,16 @@ async function applyView(v) {
     await ensureUnifiedLibIndex();
     const ws = a && S.findWorkspace(moduleSources(), 'doc', a);
     if (ws) S.openWorkspace(ws);
-    else { S.setCategory('docs'); if (a) showS88Toast('There is no document called ' + a); }
-  } else if (page === 'modules' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
+    else { S.setCategory('learn.docs'); if (a) showS88Toast('There is no document called ' + a); }
+  } else if (page === 'library' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
     const S = window.S88SysModules;
     if (S) S.stopAll();
     ui.raw_drawer = 'browser';
-    ui.wb_tab = page === 'source' ? 'browser' : page === 'open' ? 'modules' : page;
+    ui.wb_tab = page === 'source' ? 'browser' : page === 'open' || page === 'library' ? 'modules' : page;
     await ensureUnifiedLibIndex();
-    if (page === 'modules' && S) {
+    if (page === 'library' && S) {
       S.setCategory(S.hasCategory(a) ? a : 'studios');
-      if (b) S.runtime.selUid = a === 'songs' ? b.replace(/\.json$/, '') : b;
+      if (b) S.runtime.selUid = b;
     } else if (page === 'open' && S) {
       const ws = S.findWorkspace(moduleSources(), a, b);
       if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; S.openWorkspace(ws); }
@@ -18688,12 +18621,6 @@ const moduleSources = () => ({
 });
 
 async function openSource(cat, id, part) {
-  // (addresses from before: effects were listed as the programs built from them, the oldest scores by a shorter name)
-  if (cat === 'micro') {
-    const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.micro) || []).find(i => i.id === id), e = x && (splScripts.effects || []).find(i => i.path === x.path);
-    cat = 'effects'; if (e) id = e.id;
-  }
-  if (cat === 'repertoire' && id) { const x = ((unifiedLibRuntime.index && unifiedLibRuntime.index.repertoire) || []).find(i => i.was === id); if (x) id = x.id; }
   const known = getWbPackages().some(p => p.id === cat);
   if (known && cat === ui.wb_cat && id === ui.wb_sel_id && wbRuntime.code) { // (already here: a part of the same file)
     dispatchAction({ do: 'wb_select_method', id: part ? wbPartId(part) : '' }, null, null);
@@ -18701,7 +18628,6 @@ async function openSource(cat, id, part) {
   }
   ui.wb_cat = known ? cat : 'studios';
   ui.wb_sel_id = '';
-  if (ui.wb_cat === 'songs' && id) id = window.S88Songs.idOf(id); // (an address from when the songs were JSON files)
   const items = getWbItems(ui.wb_cat), it = items.find(i => i.id === id) || (id ? null : items[0]);
   if (!it) { if (id) showS88Toast('There is no source called ' + id); return; }
   await dispatchAction({ do: 'wb_select_item', id: it.id, path: it.path, name: it.name, kind: it.kind, skipDbl: true, part: part || '', whole: !part && !!id }, null, null);

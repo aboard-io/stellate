@@ -1,4 +1,4 @@
-// THE LIBRARY: everything a person can open, on one shelf (#/modules/...). Kinds at the left, the list in the middle, the
+// THE LIBRARY: everything a person can open, on one shelf (#/library/...). Kinds at the left, the list in the middle, the
 // thing in hand at the right with a picture drawn from the thing itself (ui/kit/shelf-pictures.js).
 // Here: where each thing belongs (TREE, place), its icon, its name as a person reads it, the kind of picture it has, and
 // the list itself. ui/sys-modules.js says what there is (buildCatalog) and what opening it does (launchItem).
@@ -10,7 +10,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const slug = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 // ================================================================== the tree
-// [id, name, icon]. The ids are in addresses: docs, manual and samples are old ones, kept.
+// [id, name, icon]. The ids are in addresses: a kind, or a kind and a list in it (#/library/effects.aging).
 const SHELVES = (root.S88GenrePicks && root.S88GenrePicks.SHELVES) || [];
 const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'studioDnb', 'Ambient and experiment': 'studioGrains', 'Hip-hop': 'oSAMPLE', 'Soul, funk and gospel': 'T_BRASS', Pop: 'star', Rock: 'T_GUITAR',
   'Punk, goth and metal': 'fx:FUZZ', Jazz: 'T_PIANO', 'Blues, country and folk': 'T_PLUCK', 'Latin and Caribbean': 'drumBell', Africa: 'drumTom', 'Middle East and Maghreb': 'T_PHYS', Asia: 'T_STRUCK', 'Folk of Europe': 'metro',
@@ -22,10 +22,10 @@ const TREE = [
     ['studios.sound', 'Building sounds', 'studioWest200'], ['studios.tape', 'Tape and grain', 'studioTape'], ['studios.mix', 'Mixing and parts', 'pMix']] },
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.coast', 'East and west', 'studioWest']] },
   { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:ECHO'], ['effects.space', 'Room and width', 'fx:HALL'], ['effects.modulation', 'Movement', 'fx:ENSEMBLE'], ['effects.filter', 'Filter', 'fx:FILTER'],
-    ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['samples', 'Aging', 'fx:TAPE']] },
+    ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
-  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['docs', 'Documents', 'studyCode'], ['manual', 'Icons', 'vidFlower']] },
+  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'Documents', 'studyCode'], ['learn.icons', 'Icons', 'vidFlower']] },
   { id: 'genres', name: 'Genres', icon: 'pBand', kids: [['genres.yours', 'Yours', 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
 ].map(t => ({ ...t, kids: t.kids.map(([id, name, icon]) => ({ id, name, icon })) }));
 const NODES = new Map(TREE.flatMap(t => [[t.id, { ...t, top: t.id }], ...t.kids.map(k => /** @type {[string, any]} */ ([k.id, { ...k, top: t.id, kids: [] }]))]));
@@ -64,12 +64,12 @@ function place(it) {
     case 'eurorack': return at('racks.play');
     case 'rack': return at(/^cabinet-/.test(it.id) ? 'racks.cabinet' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
     case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
-    case 'aging': case 'sample_cd': return at('samples', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
+    case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');
     case 'fux': case 'course': case 'learn_studio': case 'ear': case 'cof': return at('learn.lessons');
     case 'tutorial': return at('learn.follow');
-    case 'doc': return at('docs', it.group || '');
-    case 'manual': return at('manual');
+    case 'doc': return at('learn.docs', it.group || '');
+    case 'manual': return at('learn.icons');
     default: return at(STUDIO.get(it.uid) || 'more');
   }
 }
@@ -170,15 +170,15 @@ function mount(el, o) {
 }
 
 function build(el, o) {
-  const h = root.S88Kit.h, back = (name, step) => h('button.p-btn.shelf-back', { onclick: () => go(step, true), 'aria-label': 'Back to ' + name, 'data-shelf-back': step }, h('span', { html: I('left', 14) }), h('span', null, name));
+  const h = root.S88Kit.h, back = (name, step) => h('button.p-btn.shelf-back', { onclick: () => go(step, true), 'aria-label': 'Back to the ' + name.toLowerCase(), 'data-shelf-back': step }, h('span', { html: I('left', 14) }), h('span', null, name));
   const search = h('input.p-field.shelf-search', { type: 'search', placeholder: 'Search the library', 'aria-label': 'Search the library', 'data-sys-q': '1', autocomplete: 'off', spellcheck: 'false' });
   const railEl = h('nav.sys-mod-pane.shelf-rail.k-rove', { role: 'toolbar', 'aria-label': 'Kinds', 'aria-orientation': 'vertical' });
   const list = h('div.shelf-list.sys-mod-list', { role: 'listbox', tabindex: '0', 'aria-label': 'Things to open' });
-  const hand = h('section.sys-mod-pane.sys-mod-insp.shelf-hand', { 'aria-label': 'In hand' }, h('div.shelf-top.shelf-phone', null, back('List', 'list')), h('div.shelf-hand-body'));
-  const wrap = h('div.sys-mod-wrap.shelf', { 'data-step': (v && v.step) || 'list' }, railEl, h('div.sys-mod-pane.shelf-mid', null, h('div.shelf-top', null, back('Kinds', 'kinds'), search), list), hand);
+  const hand = h('section.sys-mod-pane.sys-mod-insp.shelf-hand', { 'aria-label': 'In hand' }, h('div.shelf-top.shelf-phone', null, back('LIST', 'list')), h('div.shelf-hand-body'));
+  const wrap = h('div.sys-mod-wrap.shelf', { 'data-step': (v && v.step) || 'list' }, railEl, h('div.sys-mod-pane.shelf-mid', null, h('div.shelf-top', null, back('KINDS', 'kinds'), search), list), hand);
   el.replaceChildren(wrap);
   v = { el, wrap, rail: railEl, list, hand: hand.querySelector('.shelf-hand-body'), search, o, node: null, q: null, uid: null, shown: [], step: wrap.dataset.step };
-  railEl.addEventListener('click', ev => { const b = ev.target.closest('[data-sys-cat]'); if (!b) return; v.o.runtime.cat = b.dataset.sysCat; if (b.dataset.sysCat === 'samples' && v.o.host.probeSamples) v.o.host.probeSamples(); go('list'); again(true); list.scrollTop = 0; });
+  railEl.addEventListener('click', ev => { const b = ev.target.closest('[data-sys-cat]'); if (!b) return; v.o.runtime.cat = b.dataset.sysCat; if (b.dataset.sysCat === 'effects.aging' && v.o.host.probeSamples) v.o.host.probeSamples(); go('list'); again(true); list.scrollTop = 0; });
   list.addEventListener('click', ev => { const r = ev.target.closest('[data-sys-uid]'); if (r) { v.o.runtime.selUid = r.dataset.sysUid; again(); go('item'); } });
   list.addEventListener('dblclick', ev => { const r = ev.target.closest('[data-sys-uid]'); if (r) v.o.open(byUid.get(r.dataset.sysUid)); });
   list.addEventListener('keydown', keys); search.addEventListener('keydown', keys);

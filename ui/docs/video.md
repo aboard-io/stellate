@@ -200,4 +200,4 @@ In [A picture for each part](#a-picture-for-each-part) change the title to your 
 
 - [Pictures that hear the music](pictures.md) has shapes that move and pictures from arithmetic.
 - [One picture, twice](play-mirror.md) follows the painting tutorial.
-- [The factory's pictures](#/modules/pictures), each a script to open and change.
+- [The factory's pictures](#/library/pictures), each a script to open and change.

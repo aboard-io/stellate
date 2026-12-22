@@ -11,7 +11,7 @@ export const KIND = {song: 'The song', over: 'Over the song', library: 'The Libr
 export async function modules(page) {
   return page.evaluate(async () => {
     const S = window.S88SysModules, out = {};
-    location.hash = '#/modules/all';
+    location.hash = '#/library/all';
     const t0 = Date.now(); let last = -1;
     while (Date.now() - t0 < 15000) { // (the list grows as the catalogue arrives)
       await new Promise(r => setTimeout(r, 700));
@@ -37,13 +37,13 @@ export function pages(mods) {
   add('video', 'video-into', '#/video/2?over=scene-change');
   for (const o of ['scope', 'cpu', 'tuning', 'floppy', 'machine', 'style', 'meter', 'voices', 'perform/looper', 'perform/dj', 'perform/zones', 'chords/5/1', 'notes/1/1/1', 'notes/3/2/1', 'transforms/1/2/lanes', 'compose', 'motif'])
     add('over', 'over-' + o.replaceAll('/', '-'), '#/?over=' + o);
-  for (const c of ['all', 'docs', 'studios', 'songs', 'genres', 'learn', 'racks', 'samples', 'pictures', 'manual']) add('library', 'list-' + c, '#/modules/' + c);
+  for (const c of ['all', 'learn.docs', 'studios', 'songs', 'genres', 'learn', 'racks', 'effects', 'effects.aging', 'pictures', 'learn.icons']) add('library', 'list-' + c.replace(/.*\./, ''), '#/library/' + c);
   add('library', 'source', '#/source/effects/fuzz-2x'); add('library', 'components', '#/components');
   add('rack', 'rack', '#/rack');
   const m = mods || {};
   for (const id of m.lab || []) add('lab', 'lab-' + id, '#/open/lab/' + id);
   for (const id of m.studio || []) add('studio', 'studio-' + id, '#/open/room/' + id);
-  for (const id of m.learn || []) add('learn', 'learn-' + id, '#/modules/learn/learn:' + id);
+  for (const id of m.learn || []) add('learn', 'learn-' + id, '#/library/learn/learn:' + id);
   for (const id of m.course || []) add('learn', 'course-' + id, '#/open/course/' + id);
   for (const id of (m.tut || []).slice(0, 1)) add('learn', 'tutorial-' + id, '#/open/tutorial/' + id);
   for (const id of (m.pic || []).slice(0, 1)) add('video', 'picture-' + id, '#/open/picture/' + id);
