@@ -1,7 +1,7 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
-def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs)
+def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx)
   let body_ch = []
   if is_staff
     push(body_ch, p_el_a("div", "ne-staff-wrap", {id: "ne-staff-paper"}, [p_txt("div", "raw-empty", "Rendering notation...")]))

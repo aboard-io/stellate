@@ -246,7 +246,7 @@ say "The song carries " + len(song.micro) + " program, " + song.micro[0].name + 
 
 The song keeps the program, so it goes wherever the song goes.
 
-The Studio's own are in [the scripting files](#/source/libraries/mangles). A file with a `mangle` block at its top level appears in the list with the others.
+The Studio's own are in [the scripting files](#/source/spllib/mangles). A file with a `mangle` block at its top level appears in the list with the others.
 
 ## Try this
 
