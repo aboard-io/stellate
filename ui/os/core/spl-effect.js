@@ -59,7 +59,8 @@
     'beatCycle','blockPhase','tickHz','syncPhase','blockPhaseHz','noiseBlock','noiseHz','glide','slideKnob']);
   const OPENS = /^\s*(?:(?:if|repeat|for|while|def)\b|oversample\s+\S*\d)/, ENDS = /^\s*end\s*(?:#.*)?$/;
   const operands = new Map(MC.OPS.map(op=>[op[0],op]));
-  const writable=Array.from({length:MC.NK},(_,i)=>i).filter(i=>!MC.isInput(i));
+  // (an effect's values from the top of the first 192, as before a program had 256: its code stays as it was)
+  const writable=Array.from({length:192},(_,i)=>i).filter(i=>!MC.isInput(i));
 
   // Pull single-use output arithmetic out of SAMPLE. B2/B3 carry the
   // wet samples. Each channel can still read its dry input until the
