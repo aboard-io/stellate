@@ -81,6 +81,7 @@ struct Prof {
     // pluck's (0: none), its slope (dB an octave), how fast (1/s), how the level follows the swing (a power), and how much
     // more the top follows it (a power an octave over 1 kHz: the bright band comes down as the swing dies)
     double feed[5] = { 0, 0, 0, 1, 0 };
+    double struck = 0;              // 1: a hammer sets the string moving (a dulcimer): each partial's pull on the bridge k times a pluck's, under the hammer's corner
     double glide = 0;               // the string stretched by its own swing: sharp by this at the pluck of an mf note, cents (as its size squared)
     bool every = false;             // every key a string of its own (a harp, a koto): open[] are anchors, all between them drawn
     double len[NANCH] = {};         // (and the strings' lengths there, m)

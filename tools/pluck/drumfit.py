@@ -40,7 +40,7 @@ def strokes(S):
         for i, (v, f) in enumerate(take):
             x = load(f); o = onset(x); a = max(0, o - 480); L = int(S.get('secs', 1.6) * SR) + 480
             y = np.zeros(L, np.float32); z = x[a:a + L - (480 - (o - a))]; y[480 - (o - a):][:len(z)] = z
-            out.append(dict(x=y, vel=v, stroke=si, place=si / (n - 1) if n > 1 else .5, held=i % 4 == 2 if len(take) > 3 else (len(take) == 3 and False), len=min(len(z), L) / SR, file=os.path.basename(f)))
+            out.append(dict(x=y, vel=v, stroke=si, place=si / (n - 1) if n > 1 else .5, held=i % 4 == 2 if len(take) > 3 else (len(take) == 3 and False), len=min(len(z) / SR + S.get('quiet', 0), L / SR - .02), file=os.path.basename(f)))
     return out
 
 

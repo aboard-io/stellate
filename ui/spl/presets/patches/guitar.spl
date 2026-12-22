@@ -66,3 +66,19 @@ push(presets, patch({
   },
   flat: {env: "the model shapes its own decay: a quick fall at the pluck, then a long ring"},
 }))
+
+# The other plucked instruments modelled the same way (docs/GUITAR.md section 8): a harp, a ukulele, a banjo and a sitar
+# fitted to recordings; a mandolin, an oud, a koto and a hammered dulcimer worked out from their strings and a relative's box.
+def plucked(name, wave, cons, about)
+  return patch({name: name, cat: "PLUCK",
+    patch: {filter: 0, slop: 0, ops: [{type: "GUITAR", wave: wave, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: cons}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
+    flat: {env: about}})
+end
+push(presets, plucked("MODEL HARP", 6, 50, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
+push(presets, plucked("MODEL UKULELE", 7, 40, "the model shapes its own decay: a short ring from a small box"))
+push(presets, plucked("MODEL BANJO", 8, 40, "the model shapes its own decay: the head takes the string's energy quickly"))
+push(presets, plucked("MODEL SITAR", 9, 60, "the model shapes its own decay: the flat bridge keeps the high partials alive"))
+push(presets, plucked("MODEL MANDOLIN", 10, 40, "the model shapes its own decay: pairs of strings beating as they fall"))
+push(presets, plucked("MODEL OUD", 11, 50, "the model shapes its own decay: pairs of strings stopped by the finger alone"))
+push(presets, plucked("MODEL KOTO", 12, 40, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
+push(presets, plucked("MODEL DULCIMER", 13, 60, "the model shapes its own decay: three strings a key, undamped"))

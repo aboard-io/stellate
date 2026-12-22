@@ -22,5 +22,6 @@ def settle(name, prof):
                 P['band'][i * b:i * b + b] = [g + up[i] if g > -150 else g for g in P['band'][i * b:i * b + b]]
     kit = 8 <= S['at'] < 20; y = hear([.8], [.5 if kit else 100 / 127])[0]
     P['gain'][0] *= 10 ** ((AT[name] - rms(y)) / 20)
-    top = max(np.abs(y).max() for y in hear([1.], [0, .25, .5, .75, 1])); P['gain'][0] *= min(1, 1.25 / top)
+    for _ in range(3): # (the voice's own clip is at 4)
+        top = max(np.abs(y).max() for y in hear([1.], [0, .25, .5, .75, 1])); P['gain'][0] *= min(1, (2.8 if kit else 2.0) / top)
     return P

@@ -53,7 +53,7 @@ void read(int model, const char* path) {
         { "pluckM", &p.pluckM, 1 }, { "fc", p.fc, 3 }, { "lev", p.lev, 3 }, { "bHz", p.bHz, NBODYM }, { "bQ", p.bQ, NBODYM }, { "bDb", p.bDb, NBODYM },
         { "pickupM", &p.pickupM, 1 }, { "pickHz", &p.pickHz, 1 }, { "pickQ", &p.pickQ, 1 }, { "symp", &p.symp, 1 }, { "relLoss", &p.relLoss, 1 }, { "relMs", &p.relMs, 1 },
         { "burstDb", p.burstDb, NBURST }, { "burstMs", &p.burstMs, 1 }, { "burstDyn", p.burstDyn, 3 }, { "riseK", &p.riseK, 1 },
-        { "mHz", p.mHz, NBODY }, { "mLoss", p.mLoss, NBODY }, { "mG", p.mG, NBODY }, { "courseCents", &p.courseCents, 1 }, { "steep", &p.steep, 1 }, { "feed", p.feed, 5 }, { "fretLoss", p.fretLoss, 2 }, { "follow", &p.follow, 1 }, { "wide", &p.wide, 1 }, { "blur", &p.blur, 1 }, { "under", &p.under, 1 }, { "glide", &p.glide, 1 },
+        { "mHz", p.mHz, NBODY }, { "mLoss", p.mLoss, NBODY }, { "mG", p.mG, NBODY }, { "courseCents", &p.courseCents, 1 }, { "steep", &p.steep, 1 }, { "struck", &p.struck, 1 }, { "feed", p.feed, 5 }, { "fretLoss", p.fretLoss, 2 }, { "follow", &p.follow, 1 }, { "wide", &p.wide, 1 }, { "blur", &p.blur, 1 }, { "under", &p.under, 1 }, { "glide", &p.glide, 1 },
         { "len", p.len, NANCH } };
     while (std::fscanf(f, "%63s %d", name, &n) == 2) {
         std::vector<double> v(size_t(n), 0.0);
@@ -345,7 +345,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if (f > fMax) break;
         const double sn = s88m::sin(PI * k * beta);
         const double comb = (sn < 0 ? -1 : 1) * (P.blur > 0 ? std::sqrt((sn * sn + P.blur * P.blur) / (1 + P.blur * P.blur)) : std::max(std::fabs(sn), 0.02)); // (a finger is not a point: no comb notch is bottomless)
-        double a = amp * comb / k * (P.steep == 1 ? 1 / std::sqrt(1 + (f / fc) * (f / fc)) : s88m::pow(1 + (f / fc) * (f / fc), -.5 * P.steep));
+        double a = amp * comb / (P.struck > 0 ? 1 + (1 - P.struck) * (k - 1) : double(k)) * (P.steep == 1 ? 1 / std::sqrt(1 + (f / fc) * (f / fc)) : s88m::pow(1 + (f / fc) * (f / fc), -.5 * P.steep));
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, f) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];

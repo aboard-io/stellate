@@ -20,7 +20,7 @@ INST = dict(
     harp=dict(model=6, sets=['harp'], every=True, open=[28, 41, 54, 67, 80, 101], len=[1.42, 1.05, .66, .36, .19, .075], B0=[1e-4, 6e-5, 2e-4, 2e-4, 2e-4, 5e-4], pluck=(.01, [.1, .25], .5), fc=[900, 2000, 5000],
               relLoss=4, relMs=60, symp=1),
     ukulele=dict(model=7, sets=['ukulele'], open=[67, 60, 64, 69], scale=.43, frets=19, B0=[5e-5, 8e-5, 7e-5, 5e-5], pluck=(.04, [.1], .22), fc=[1500, 2800, 6000], lev=[-32, -23, -17], relLoss=30, relMs=20, secs=3),
-    banjo=dict(model=8, sets=['banjo'], open=GTR, scale=.63, frets=20, B0=[1.5e-4, 1.2e-4, 8e-5, 5e-5, 3e-5, 2e-5], pluck=(.02, [.05, .1], .2), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=30, relMs=18, secs=2.2, Q=(6, 14, 30)),
+    banjo=dict(model=8, loud=-22.5, sets=['banjo'], open=GTR, scale=.63, frets=20, B0=[1.5e-4, 1.2e-4, 8e-5, 5e-5, 3e-5, 2e-5], pluck=(.02, [.05, .1], .2), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=30, relMs=18, secs=2.2, Q=(6, 14, 30)),
     sitar=dict(model=9, feed=[.15, -7, 14, 1.2, .5], sets=['sitar'], open=[36, 43, 48, 55, 60], scale=.88, frets=20, B0=[1e-5, 8e-6, 5e-6, 5e-6, 5e-6], pluck=(.02, [.06, .12], .25), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=22, relMs=30),
     dantranh=dict(model=12, sets=['dantranh'], every=True, open=[47, 56, 65, 74, 83], len=[1.0, .8, .55, .36, .22], B0=[2e-4, 2e-4, 2e-4, 2e-4, 2e-4], pluck=(.01, [.03, .08], .25), fc=[2500, 4500, 8000], relLoss=8, relMs=40),
 )

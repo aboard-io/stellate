@@ -7,11 +7,11 @@ GUITARS = ['nylon', 'steel', 'electric', 'bass', 'picked', 'upright', 'harp', 'u
 NAMES = dict(picked='PICKED')
 LEN = dict(open=6, B0=6, la=6, lb=6, lc=6, w=6, gain=6, G=49, H=217, R=49, fc=3, lev=3, bHz=6, bQ=6, bDb=6, fretLoss=2, feed=5, burstDb=7, burstDyn=3, mHz=96, mLoss=96, mG=96, len=6)
 ORDER = ['strings', 'open', 'scale', 'frets', 'B0', 'la', 'lb', 'lc', 'w', 'gain', 'G', 'hG', 'H', 'R', 'polCents', 'pluckM', 'fc', 'lev', 'nBody', 'bHz', 'bQ', 'bDb', 'pickupM', 'pickHz', 'pickQ',
-         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'glide', 'every', 'len']
+         'symp', 'relLoss', 'relMs', 'burstDb', 'burstMs', 'burstDyn', 'riseK', 'nMode', 'mHz', 'mLoss', 'mG', 'course', 'courseCents', 'under', 'wide', 'blur', 'follow', 'fretLoss', 'steep', 'feed', 'struck', 'glide', 'every', 'len']
 INT = {'strings', 'frets', 'nBody', 'nMode', 'course'}
 
 
-NEW = dict(steep=1, feed=[0, 0, 0, 1], under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0)  # (what an older fit has not got)
+NEW = dict(steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[], course=1, courseCents=0)  # (what an older fit has not got)
 
 
 def num(v, k=''):
@@ -30,7 +30,7 @@ def old(name):
     f = os.path.join(ROOT, 'tools/guitar/fitted', name + '.json')
     if not os.path.exists(f): return None
     j = json.load(open(f)); p = dict(j['prof']); b = p.pop('body')
-    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[])
+    p.update(nBody=len(b), bHz=[x[0] for x in b], bQ=[x[1] for x in b], bDb=[x[2] for x in b], nMode=0, mHz=[], mLoss=[], mG=[], course=1, courseCents=0, steep=1, feed=[0, 0, 0, 1], struck=0, under=0, wide=0, blur=0, follow=0, fretLoss=[0, 0], glide=0, every=0, len=[])
     p.setdefault('burstDb', [-200] * 7); p.setdefault('burstMs', 8); p.setdefault('burstDyn', [0, 0, 0]); p.setdefault('riseK', 1)
     return p, 'tools/guitar_fit.mjs, ' + j['note']
 
