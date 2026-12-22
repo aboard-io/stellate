@@ -871,7 +871,7 @@ function msegBox(e, id, x, y, w, gh, col, where, k) {
   const pb = (/** @type {string} */ key, /** @type {string} */ label) => /** @type {any} */ (Object.assign(C.bind('env.point', { where, k, i: pk, key }), { label, lw: 14, min: key === 'c' ? -100 : 0, max: key === 't' ? 30000 : 100, def: key === 'l' ? 100 : key === 't' ? 100 : 0, fmt: key === 't' ? ENVF.a[4] : undefined }));
   // (a card is narrow: the point's time and level, MSEG; its curve, the loop, and the rest in EDIT's menu)
   const r1 = K.cols(x, w, ['1fr', '1fr', 44], 4), ry = y + gh + 4, y2 = y + gh + 26;
-  K.field(id + '.pt', r1[0][0], ry, r1[0][1], 18, pb('t', 'T'));
+  { const o = pb('t', 'T'); if (r1[0][1] < 60) { o.label = undefined; o.lw = 0; } K.field(id + '.pt', r1[0][0], ry, r1[0][1], 18, o); } // (narrow: the time without its letter)
   K.field(id + '.pl', r1[1][0], ry, r1[1][1], 18, pb('l', 'L'));
   K.button(id + '.mseg', r1[2][0], ry, r1[2][1], 18, { cmd: 'env.mseg', args: a, font: 'small', col: 'amber', ink: 'ink' });
   K.field(id + '.pc', r1[0][0], y2, r1[0][1], 18, pb('c', 'C'));

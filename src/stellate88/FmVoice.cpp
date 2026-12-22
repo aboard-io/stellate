@@ -120,7 +120,7 @@ int scaleVel(int vel, int kvs) {
                                     184, 186, 189, 190, 194, 196, 198, 200, 202, 205, 206, 209, 211, 214, 216, 218, 220, 222, 224, 225, 227,
                                     229, 230, 232, 233, 235, 237, 238, 240, 241, 242, 243, 244, 246, 246, 248, 249, 250, 251, 252, 253, 254 };
     const int v = int(VD[std::clamp(vel, 0, 127) >> 1]) - 239;
-    return ((std::clamp(kvs, 0, 7) * v + 7) >> 3) << 4;
+    return ((std::clamp(kvs, 0, 7) * v + 7) >> 3) * 16; // (below zero for a soft key: no shift)
 }
 long long egTarget(int level, int outlevel) {
     int a = ((scaleOut(level) >> 1) << 6) + outlevel - 4256;

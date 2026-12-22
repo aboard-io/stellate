@@ -280,7 +280,7 @@ module.exports = (H, assert) => {
     const routes = LO.routes(), want = [...routes.keys()].filter(id => !LO.excluded(id)), wantSet = new Set(want);
     const unreached = () => want.filter(id => !C.reached.has(id));
     const log = [], trail = {}, key = h => h.id + (h.args ? JSON.stringify(h.args) : '');
-    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => /^course\.s[A-Z]/.test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); return { top, hs: K.hits.filter(h => ((h.layer || 0) === top || strip(h)) && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way)
+    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => (U.course && !U.course.open ? /^course\./ : /^course\.s[A-Z]/).test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); return { top, hs: K.hits.filter(h => ((h.layer || 0) === top || strip(h)) && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way)
     // one gesture on a control, then the invariants; what it ran
     async function act(pick, how) {
       execd = [];
