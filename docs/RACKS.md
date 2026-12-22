@@ -17,6 +17,10 @@ one undo step.
 - To take a cable out, click its input and then an empty place. Escape puts it back.
 - Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
   **Module** adds one.
+- Zoom, 10% to 600%: Ctrl or Cmd with the wheel, a trackpad's pinch, or two fingers, about the place they are at. `+` and `-`
+  (the keys or the buttons) go in steps, the percentage goes back to 100%, and **Fit** (or `0`) shows the whole rack. Drag
+  the bare panel, or hold the middle button anywhere, to move about. A cable carried to the edge moves the view on
+  (`ui/kit/zoom.js`).
 - Knobs and sliders are heard as they move, under a held note too. A changed cable starts the held note again.
 - A turned knob goes to the engine as the few numbers that changed (`patchEdits` in `ui/bridge.js`, `Studio::setValues`), and
   the sound glides there over 50 ms (`Machine::retune`). Switches and counts change at once. A rack keeps its loudness while a

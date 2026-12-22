@@ -7,7 +7,9 @@
 .rk-euro { flex: 1 1 auto; min-height: 0; display: flex; }
 .rk-note .is-bad { color: var(--red-text, #B01512); font-weight: 700; }
 .rk-empty { padding: 30px 14px; }
-.rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.rk-view { flex: 1 1 auto; min-height: 0; overflow: auto; touch-action: pan-x pan-y; }
+.rk-view.is-moving, .rk-view.is-moving * { cursor: grabbing !important; }
+.rkb-zoom { min-width: 52px; text-align: center; }
 .rk-size { margin: 0 auto; overflow: hidden; }
 .rk-case { position: relative; display: inline-block; transform-origin: 0 0; padding: 10px 14px; background: #4b3425; }
 .rk-rail { display: flex; min-height: 372px; margin-bottom: 8px; border-top: 7px solid #a6a9af; border-bottom: 7px solid #a6a9af; background: #101114; }

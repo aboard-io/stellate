@@ -21,7 +21,7 @@ const state = {
   tab: 'eurorack', // a cabinet's id, or 'small'
   rack: '',        // the rack file shown ('' the one the track has)
   track: -1,
-  scale: 1, fit: !(root.matchMedia && root.matchMedia('(pointer: coarse)').matches), cables: true,
+  scale: 1, fit: root.matchMedia && root.matchMedia('(pointer: coarse)').matches ? '' : 'wide', cables: true, // (fit: 'wide' as wide as the page and no smaller than can be read; 'all' the whole of it; '' the scale chosen)
   side: '',        // the drawer open: 'cube' or 'slots' (a case's own are ui/rack-case.js's)
   sel: '',         // the module picked: moved and removed by the bar
   pick: null,      // a cable in hand: { jack, module, lifted }
@@ -115,7 +115,8 @@ function barHtml(rack) {
     ${state.only ? '' : `<button type="button" class="p-btn rkb-patch" data-rk-sel="patch" value="${esc(state.rack)}" aria-haspopup="dialog" aria-label="Patch: ${esc(now ? now.title : '')}. Change it"><span class="rkb-pic" aria-hidden="true">${patchPic()}</span><span>${esc(now ? now.title : 'PATCH')}</span><i aria-hidden="true">▾</i></button>
     <label class="rkb-lbl">Track <select class="p-field" data-rk-sel="track">${tracks}</select></label>`}
     ${CU().buttons()}${cased ? CP().buttons() : '<button type="button" class="p-btn" data-rk-sel="add" aria-haspopup="dialog">+ MODULE</button>'}
-    <div class="k-seg">${[['cables', 'CABLES', state.cables], ['fit', 'FIT', state.fit]].map(([act, label, on]) => `<button type="button" class="k-seg-btn${on ? ' active' : ''}" data-rk-act="${act}" aria-pressed="${on}">${label}</button>`).join('')}</div>
+    <div class="k-seg"><button type="button" class="k-seg-btn${state.cables ? ' active' : ''}" data-rk-act="cables" aria-pressed="${state.cables}">CABLES</button></div>
+    <div class="k-seg" role="group" aria-label="Zoom"><button type="button" class="k-seg-btn" data-rk-act="out" title="Zoom out (-)" aria-label="Zoom out">−</button><button type="button" class="k-seg-btn rkb-zoom" data-rk-act="full" title="Back to 100%" aria-label="Zoom ${pct()}. Back to 100%">${pct()}</button><button type="button" class="k-seg-btn" data-rk-act="in" title="Zoom in (+)" aria-label="Zoom in">+</button><button type="button" class="k-seg-btn${state.fit === 'all' ? ' active' : ''}" data-rk-act="fit" title="The whole rack (0)" aria-pressed="${state.fit === 'all'}">FIT</button></div>
     ${state.sel ? `<div class="rkb-sel" role="group" aria-label="${esc(state.sel)}"><b>${esc(state.sel)}</b>${way('left', '◀', 'Move it left')}${way('right', '▶', 'Move it right')}${way('up', '▲', 'Move it up a row')}${way('down', '▼', 'Move it down a row')}${btn('remove', 'TAKE OUT')}</div>` : ''}
     <span class="rkb-gap"></span>
     ${state.only ? '' : btn('undo', 'UNDO')}${btn('again', 'START AGAIN', ' title="Put this patch back as it ships"')}
@@ -160,21 +161,29 @@ function redraw(el) {
   bindPage(el); place(); LP().watch(el, { graph: g, track: state.track, lamps: state.lamps }); if (now.graph.matrix) MX().lines();
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy; if (g.case) { const l = el.querySelector('.rc-list'); if (l) l.scrollTop = ly; CP().drawn(); } if (state.side) { const d = el.querySelector('.cu-drawer'); d.scrollTop = dy; CU().drawn(); }
 }
-/** a module's stage and the builder's have no height of their own: what is left of the window */
+/** the page has no height of its own but in an instrument's window: what is left of the Studio's */
 function tall() {
   const el = state.el;
-  if (el && el.querySelector('.rk-page') && (state.room || !state.only && el.querySelector('.has-case, .rc-start, .rk-empty, .rc-drawer'))) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
+  if (el && el.querySelector('.rk-page') && (state.room || !state.only)) el.querySelector('.rk-page').style.height = Math.max(root.innerWidth < 720 ? 860 : 420, root.innerHeight - el.getBoundingClientRect().top - 10) + 'px';
 }
 /** the cabinet at its scale, and its cables hung from jack to jack */
 function place() {
   tall();
   const el = state.el, box = el && el.querySelector('.rk-case'), view = el && el.querySelector('.rk-view'); if (!box) return;
   const w = box.offsetWidth, h = box.offsetHeight;
-  state.scale = state.fit ? clamp((view.clientWidth - 4) / w, 0.8, 1) : 1;
-  box.style.transform = state.scale === 1 ? '' : `scale(${state.scale})`;
-  const size = el.querySelector('.rk-size'); size.style.width = w * state.scale + 'px'; size.style.height = h * state.scale + 'px';
+  size(state.fit === 'wide' ? clamp((view.clientWidth - 4) / w, 0.8, 1) : state.fit === 'all' ? clamp(Math.min((view.clientWidth - 4) / w, (view.clientHeight - 4) / h), ZOOM.min, 2) : state.scale);
   hang();
 }
+const ZOOM = { min: 0.1, max: 6 }, pct = () => Math.round(state.scale * 100) + '%';
+/** the cabinet at the scale K (a transform: what is drawn is drawn again at it, so letters and dials stay sharp) */
+function size(k) {
+  const el = state.el, box = el.querySelector('.rk-case'), size = el.querySelector('.rk-size'), read = el.querySelector('.rkb-zoom'); state.scale = k;
+  box.style.transform = k === 1 ? '' : `scale(${k})`; size.style.width = box.offsetWidth * k + 'px'; size.style.height = box.offsetHeight * k + 'px';
+  if (read) { read.textContent = pct(); read.setAttribute('aria-label', 'Zoom ' + pct() + '. Back to 100%'); }
+}
+/** a scale chosen by hand, and no longer the page's */
+const free = k => { if (state.fit) { state.fit = ''; const b = state.el.querySelector('[data-rk-act="fit"]'); if (b) { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); } } size(k); };
+const nearer = k => { const v = state.el.querySelector('.rk-view'), r = v.getBoundingClientRect(); state.el._rkZoom.about(k, r.left + v.clientWidth / 2, r.top + v.clientHeight / 2); };
 const middle = (b, box) => { const r = b.querySelector('i').getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: (r.left + r.width / 2 - o.left) / state.scale, y: (r.top + r.height / 2 - o.top) / state.scale }; };
 const jackEl = (dir, node, port) => state.el.querySelector(`[data-rk-jack="${CSS.escape(dir + '|' + node + '|' + port)}"]`);
 function cablePath(a, b) {
@@ -328,7 +337,7 @@ function startCable(ev, b) {
   hang(); const box = state.el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port), a = middle(src, box), at = { x: ev.clientX, y: ev.clientY }; let moved = false;
   src.classList.add('is-held');
   const loose = e => { const o = box.getBoundingClientRect(), p = { x: (e.clientX - o.left) / state.scale, y: (e.clientY - o.top) / state.scale }, line = state.el.querySelector('.rk-loose'); if (line) line.setAttribute('d', (state.pick && state.pick.jack.dir === 'in' ? cablePath(p, a) : cablePath(a, p)).d); };
-  const move = e => { if (!state.pick) { stop(); return; } if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > 5) moved = true; if (moved || state.pick.stay) loose(e); };
+  const move = e => { if (!state.pick) { stop(); return; } if (Math.hypot(e.clientX - at.x, e.clientY - at.y) > 5) moved = true; if (moved) root.S88Zoom.edge(state.el.querySelector('.rk-view'), e.clientX, e.clientY); if (moved || state.pick.stay) loose(e); };
   const up = e => {
     if (!state.pick) { stop(); return; }
     const over = document.elementFromPoint(e.clientX, e.clientY), to = over && over.closest && over.closest('[data-rk-jack]');
@@ -413,7 +422,7 @@ function pull(b) {
 }
 const ACTS = {
   again: () => mountRack(state.rack, { fresh: true }),
-  cables: () => { state.cables = !state.cables; draw(); }, fit: () => { state.fit = !state.fit; draw(); },
+  cables: () => { state.cables = !state.cables; draw(); }, fit: () => { state.fit = state.fit === 'all' ? 'wide' : 'all'; draw(); }, in: () => nearer(state.scale * 1.25), out: () => nearer(state.scale / 1.25), full: () => nearer(1),
   undo: () => { finishTurn(); if (Doc().canUndo && Doc().canUndo()) { Doc().undo(); say(''); draw(); } },
   left: () => shift('left'), right: () => shift('right'), up: () => shift('up'), down: () => shift('down'),
   remove: () => { const n = state.sel; state.sel = ''; if (!edit('REMOVE ' + n, g => R().removeModule(g, n), n + ' taken out')) draw(); },
@@ -463,6 +472,7 @@ function bindPage(el) {
     const j = state.pick && ev.target.closest('[data-rk-jack]'), line = j && el.querySelector('.rk-loose'); if (!line) return;
     const box = el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port); if (src && src !== j) line.setAttribute('d', (state.pick.jack.dir === 'in' ? cablePath(middle(j, box), middle(src, box)) : cablePath(middle(src, box), middle(j, box))).d);
   });
+  el._rkZoom = root.S88Zoom.bind(el, { view: () => el.querySelector('.rk-view'), box: () => el.querySelector('.rk-case'), scale: () => state.scale, size: free, step: way => ACTS[way > 0 ? 'in' : 'out'](), all: () => ACTS.fit(), busy: () => !!state.pick, min: ZOOM.min, max: ZOOM.max });
   if (root.ResizeObserver) new ResizeObserver(() => { if (state.el === el) place(); }).observe(el);
 }
 
