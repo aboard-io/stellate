@@ -135,4 +135,6 @@
 {"name":"SHIFT DRIFT","insert":{"type":"FREQ SHIFT","p":[51,0,40,0],"steps":65535,"mix":50,"gain":0.02}},
 {"name":"SHIFT SPIRAL","insert":{"type":"FREQ SHIFT","p":[55,60,30,0],"steps":65535,"mix":60,"gain":-0.71}},
 {"name":"DIODE WARM","insert":{"type":"DIODE CLIP","p":[30,50,20,60],"steps":65535,"mix":100,"gain":-7.01}},
-{"name":"DIODE HOT","insert":{"type":"DIODE CLIP","p":[75,70,50,50],"steps":65535,"mix":100,"gain":-9.68}}]
+{"name":"DIODE HOT","insert":{"type":"DIODE CLIP","p":[75,70,50,50],"steps":65535,"mix":100,"gain":-9.68}},
+{"name":"GRAIN SHIMMER","insert":{"type":"GRANULAR","p":[25,60,65,75,70,40,0],"steps":65535,"mix":40,"gain":-0.91}},
+{"name":"GRAIN SCATTER","insert":{"type":"GRANULAR","p":[70,25,55,50,100,20,0],"steps":65535,"mix":50,"gain":5.32}}]

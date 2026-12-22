@@ -16,7 +16,7 @@ void lend(kind::Ctl& c, const Op& o, const Bank& bank, int note) {
         const Sample* sm = at >= 0 && size_t(at) < bank.samples.size() ? &bank.samples[size_t(at)] : nullptr;
         c.smp = sm != nullptr && sm->data != nullptr && sm->length() >= 2 ? sm : nullptr;
     }
-    if (o.type == OP_VECTOR) c.tab = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
+    if (o.type == OP_VECTOR || o.type == OP_SPECTRA) c.tab = o.tab != nullptr ? o.tab : &builtinTableRom()->sets[0];
 }
 // its unison (57.2): nu copies, spread as an oscillator's (DETUNE's cents about the note, its routes' det added), or by
 // CHORUS's ratio (from the note to it)
@@ -190,7 +190,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         if (v.t>=0 && v.t<numTracks) c.lanes=trk[size_t(v.t)].lane;
     }
     lend(c, o, cur->bank, note);
-    c.hz = o.fixed ? double(o.hz) : noteHz(note) * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
+    c.key = noteHz(note);
+    c.hz = o.fixed ? double(o.hz) : c.key * RATIOS[o.ratio] * s88m::pow(2.0, (double(o.coarse) * 100.0 + double(o.fine)) / 1200.0);
     c.sr = sr;
     c.bpm = bpm;
     c.note = note;
@@ -211,7 +212,7 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     kind::noteOn(s.kind, s.pl.buf, c);
 }
 
-void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now) {
+void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
     c.now = now;
@@ -221,6 +222,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     }
     lend(c, o, cur->bank, v.note);
     c.hz = hz;
+    c.key = key;
+    c.fed = fed;
     c.sr = sr;
     c.bpm = bpm;
     c.n = n;

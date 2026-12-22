@@ -31,6 +31,10 @@ push(presets, op({name: "SLOW STRINGS", cat: "SPECTRA", op: {type: "SPECTRA", wa
 push(presets, op({name: "SMEARED PIANO", cat: "SPECTRA", op: {type: "SPECTRA", wave: 2, sample: "GRAND PIANO", pos: 5, posY: 40, posZ: 90, env: env(5, 2000, 40, 1500)}}))
 push(presets, op({name: "GRAIN CLOUD", cat: "SPECTRA", op: {type: "SPECTRA", wave: 3, sample: "BOWED GLASS", pos: 40, posY: 50, dens: 60, posZ: 70, detune: 20, pw: 50, env: env(200, 600, 90, 1200)}}))
 push(presets, op({name: "SPRAY OF BELLS", cat: "SPECTRA", op: {type: "SPECTRA", wave: 3, sample: "TUBULAR BELLS", pos: 20, posY: 20, dens: 80, posZ: 100, detune: 40, pw: 90, env: env(20, 1000, 70, 1500)}}))
+push(presets, op({name: "HELD CHOIR", cat: "SPECTRA", op: {type: "SPECTRA", wave: 4, sample: "CHOIR AAH", pos: 35, posY: 10, posZ: 60, env: env(150, 800, 100, 1500)}}))
+push(presets, op({name: "CHOIR ON A SAW", cat: "SPECTRA", op: {type: "SPECTRA", wave: 5, sample: "CHOIR AAH", table: "BASICS", pos: 30, posY: 40, posZ: 20, pw: 67, dens: 60, cons: 100, env: env(80, 800, 100, 900)}}))
+push(presets, op({name: "CHOIR DUST", cat: "SPECTRA", op: {type: "SPECTRA", wave: 6, sample: "CHOIR AAH", pos: 40, posY: 70, dens: 45, posZ: 80, detune: 15, pw: 50, snap: 80, breath: 40, env: env(150, 600, 100, 1200)}}))
+push(presets, op({name: "PULSAR VOICE", cat: "SPECTRA", op: {type: "SPECTRA", wave: 7, table: "VOWELS", pos: 30, posY: 25, dens: 100, posZ: 0, detune: 0, pw: 85, snap: 0, breath: 0, env: env(20, 600, 90, 400)}}))
 
 # ---- VECTOR: four waves by joystick or in sequence
 push(presets, op({name: "CORNER SWEEP", cat: "VECTOR", op: {type: "VECTOR", wave: 0, table: "SAW", pos: 20, posY: 100, detune: 6, env: env(80, 800, 80, 600)}}))

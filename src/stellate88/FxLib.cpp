@@ -582,6 +582,7 @@ std::unique_ptr<Fx> make(int t) {
     case INS_LIMITER: return std::unique_ptr<Fx>(new Limiter());
     case INS_FREQSHIFT: return std::unique_ptr<Fx>(new FreqShift());
     case INS_DIODE: return std::unique_ptr<Fx>(new DiodeClip());
+    case INS_GRANULAR: return makeGranular();
     default: return nullptr;
     }
 }

@@ -1,11 +1,11 @@
 {
   "key": "library",
   "title": "THE LIBRARY EFFECTS",
-  "parts": "SEVEN INSERTS, FOUR FILTERS",
-  "lead": "Seven inserts and four filter types built from methods the journals published: a sixteen-line hall, a plate tank, a diffusing echo, a three-band compressor, a look-ahead limiter, a frequency shifter and a diode clipper. The inserts are at the end of an insert's TYPE on MIX; the filters are in SOUND's filter picker and in MULTIMODE.",
+  "parts": "EIGHT INSERTS, FOUR FILTERS",
+  "lead": "Eight inserts and four filter types built from methods the journals published: a sixteen-line hall, a plate tank, a diffusing echo, a three-band compressor, a look-ahead limiter, a frequency shifter, a diode clipper and a cloud of grains. The inserts are at the end of an insert's TYPE on MIX; the filters are in SOUND's filter picker and in MULTIMODE.",
   "about": [
-    "Each insert is an insert like any other: four settings and a MIX, presets, bypass, moved and copied as the MIX chapter says. Each is made the first time a song asks for it, so for a moment after you pick one the slot passes the sound dry.",
-    "Each is a NATIVE block too, on DESIGN, at the same price. Their prices are on the DSP-88's budget: HALL 16 280 cycles, DIODE CLIP 220, MULTIBAND 152, TANK 140, CLOUD 120, FREQ SHIFT 80, LIMITER 44."
+    "Each insert is an insert like any other: four settings (GRANULAR has seven) and a MIX, presets, bypass, moved and copied as the MIX chapter says. Each is made the first time a song asks for it, so for a moment after you pick one the slot passes the sound dry.",
+    "Each is a NATIVE block too, on DESIGN, at the same price. Their prices are on the DSP-88's budget: HALL 16 and GRANULAR 280 cycles, DIODE CLIP 220, MULTIBAND 152, TANK 140, CLOUD 120, FREQ SHIFT 80, LIMITER 44."
   ],
   "areas": [
     {
@@ -48,6 +48,12 @@
       "name": "DIODE CLIP",
       "where": "MIX, an insert's TYPE",
       "text": "A pair of diodes and a capacitor, solved as the circuit is, at twice the rate: soft, warm clipping that darkens as it drives. DRIVE pushes it up to +36 dB. TONE is the circuit's corner, dull to bright. ASYM unbalances the diodes, adding even harmonics. LEVEL sets what comes out.",
+      "cmds": []
+    },
+    {
+      "name": "GRANULAR",
+      "where": "MIX, an insert's TYPE",
+      "text": "Keeps the last seconds of the track and plays grains of it, scattered. POSITION is how far back they come from, up to 3 seconds. SIZE is how long each is, DENSITY how many a second. PITCH at 50 is as played; either way it goes to two octaves, in semitones. SPREAD puts each at its own place, left to right. FEEDBACK sends the grains round again. FREEZE ON stops the recording: the grains go on over what was kept.",
       "cmds": []
     },
     {

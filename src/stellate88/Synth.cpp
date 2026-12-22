@@ -1343,10 +1343,15 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             d.accent = v.accent ? clampf(v.accAmt, 0, 1) : 0.f;
             break;
         }
-        case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model:
-            kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i));
+        case Kernel::VocalGraph: case Kernel::Graph: case Kernel::Model: {
+            const Algo A = algoOf(P); // (SPECTRA's CROSS: another operator that sounds goes into this one)
+            bool fed = false;
+            if (o.type == OP_SPECTRA && !A.ring[k]) for (int m = 0; m < A.numMods[k]; ++m) fed |= P.ops[size_t(A.mods[k][m])].type != OP_OFF;
+            kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i),
+                o.keytrack || o.fixed ? baseHz : 261.63 * pmul, fed);
             nus[k] = s.kind.nu;
             break;
+        }
         default: break;
         }
     }

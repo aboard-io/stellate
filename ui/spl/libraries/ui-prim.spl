@@ -377,7 +377,7 @@ def p_fx_meta(fx_type)
   let ft = upper(str(fx_type ?? "OFF"))
   if _p_in_list(["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG II", "MAIL ECHO", "BBD"], ft)
     return {fam: "delay", code: "DLY-88", kind: "taps", col: "#0099CC"}
-  elif _p_in_list(["HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "SPRING", "CONVOLVER", "HALL 16", "TANK", "SHOEBOX"], ft)
+  elif _p_in_list(["HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "SPRING", "CONVOLVER", "HALL 16", "TANK", "SHOEBOX", "GRANULAR"], ft)
     return {fam: "space", code: "REV-88", kind: "space", col: "#7B2CBF"}
   elif _p_in_list(["ENSEMBLE", "FLANGER", "PHASER", "TREMOLO", "AUTOPAN", "ROTARY", "TRANCE GATE", "CHOPPER", "SPONSOR DUCK"], ft)
     return {fam: "mod", code: "MOD-88", kind: "cycle", col: "#00A859"}

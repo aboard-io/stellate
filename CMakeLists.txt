@@ -32,6 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
@@ -238,6 +239,9 @@ add_executable(s88grains tests/s88grains.cpp)
 target_link_libraries(s88grains PRIVATE s88_engine)
 add_test(NAME s88grains COMMAND s88grains WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (56.2: THE GRANULAR OSCILLATOR, SPECTRA's GRAINS)
 
+add_executable(s88particles tests/s88particles.cpp)
+target_link_libraries(s88particles PRIVATE s88_engine)
+add_test(NAME s88particles COMMAND s88particles WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (57.11, 71.1: PARTICLES, HOLD, CROSS, the GRANULAR insert)
 add_executable(s88dests tests/s88dests.cpp)
 target_link_libraries(s88dests PRIVATE s88_engine)
 foreach(k RANGE 7) # (its destinations in eight parts, side by side: it took 290 s alone; s88dests with no arguments: all)

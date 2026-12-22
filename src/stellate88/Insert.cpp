@@ -533,7 +533,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
     case INS_CONVOLVER: convolver(s, L, R, n, target, wk); return;
     case INS_FIRECHO: if (pks) pks->echo.process(s, L, R, n, target, wet); return; // (section 62)
     case INS_BBD: if (pks) pks->bbd.process(s.mode, p, L, R, n, target, wet, wk); return; // (section 66)
-    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: lib(s, L, R, n, c, target, wk); return;
+    case INS_HALL16: case INS_TANK: case INS_CLOUD: case INS_MULTIBAND: case INS_LIMITER: case INS_FREQSHIFT: case INS_DIODE: case INS_GRANULAR: lib(s, L, R, n, c, target, wk); return;
     case INS_WAH: case INS_TREMOLO: case INS_EXCITER: case INS_FORMANT: case INS_DEESSER: case INS_RINGMOD: case INS_TAPE: case INS_LOFI: case INS_VINYL:
         if (pks) pks->pk.process(type, p, L, R, n, c, target, wet);
         return;
@@ -781,7 +781,7 @@ struct InsertNative final : mc::Native {
     InsertProc ip;
     InsertSlot s;
     double sr = 48000;
-    InsertNative(int t, int mode, double rate) : sr(rate) { s.type = t; s.mode = mode; ip.prepare(rate, true, false, false); ip.provision(t); ip.provisionConv(s); ip.provisionLib(t); }
+    InsertNative(int t, int mode, double rate) : sr(rate) { s.type = t; s.mode = mode; for (int q = 0; q < 16; ++q) s.p[q] = insertUnset(t, q); ip.prepare(rate, true, false, false); ip.provision(t); ip.provisionConv(s); ip.provisionLib(t); }
     void reset() override { ip.reset(); }
     void run(float* L, float* R, int n, const float p[4], double bpm, double pos16, double inc16) override {
         for (int q = 0; q < 4; ++q) s.p[q] = p[q];

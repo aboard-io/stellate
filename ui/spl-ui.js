@@ -4554,7 +4554,7 @@ function buildSongSnapshot(s) {
         type: (ins && ins.type) || 'OFF',
         on: ins ? (ins.on !== 0 && ins.on !== false) : true,
         mix: ins && ins.mix != null ? ins.mix : 100,
-        p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 4) : [50, 50, 50, 50],
+        p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 8) : [50, 50, 50, 50],
       })) : [],
     })),
     sections: (s.sections || []).map(sec => ({
@@ -4635,7 +4635,7 @@ function buildSongSnapshot(s) {
           on: ins ? (ins.on !== 0 && ins.on !== false) : true,
           mix: ins && ins.mix != null ? ins.mix : 100,
           mode: ins && ins.mode != null ? ins.mode : 0,
-          p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 4) : [50, 50, 50, 50],
+          p: ins && Array.isArray(ins.p) ? ins.p.slice(0, 8) : [50, 50, 50, 50],
         })),
         follow: tr.follow || 'DEGREE',
         lyric: tr.lyric || '',
@@ -4708,7 +4708,7 @@ function buildSongSnapshot(s) {
               on: kp.strip.insert.on !== 0 && kp.strip.insert.on !== false,
               mix: kp.strip.insert.mix != null ? kp.strip.insert.mix : 100,
               mode: kp.strip.insert.mode != null ? kp.strip.insert.mode : 0,
-              p: Array.isArray(kp.strip.insert.p) ? kp.strip.insert.p.slice(0, 4) : [50, 50, 50, 50],
+              p: Array.isArray(kp.strip.insert.p) ? kp.strip.insert.p.slice(0, 8) : [50, 50, 50, 50],
             } : null,
             eq: kp.strip.eq ? Object.assign({}, defEq, kp.strip.eq, { on: kp.strip.eq.on !== 0 && kp.strip.eq.on !== false }) : null,
           } : null,
@@ -4917,7 +4917,7 @@ function buildHostContext(s) {
         it.name,
         {
           modes: Array.isArray(it.modes) ? it.modes.slice() : null,
-          params: (it.params || []).slice(0, 4).map(p => ({
+          params: (it.params || []).slice(0, 8).map(p => ({
             label: p.label || p.id || 'P',
             min: p.min != null ? p.min : 0,
             max: p.max != null ? p.max : 100,
@@ -5016,7 +5016,7 @@ function buildHostContext(s) {
     insert_param_defs: Object.fromEntries(
       (M.INSERT_TYPES || []).filter(x => x && x.name).map(x => [
         x.name,
-        (x.params || []).slice(0, 4).map(p => ({
+        (x.params || []).slice(0, 8).map(p => ({
           label: p.label || p.id || 'P',
           min: p.min != null ? p.min : 0,
           max: p.max != null ? p.max : 100,
@@ -13639,7 +13639,7 @@ async function dispatchAction(act, ev, el) {
       if (!tr || !tr.kit || !tr.kit[pi] || !tr.kit[pi].strip || !tr.kit[pi].strip.insert) return;
       const stp = defaultPadStrip(tr.kit[pi].strip);
       if (!Array.isArray(stp.insert.p)) stp.insert.p = [50, 50, 50, 50];
-      stp.insert.p[clamp(Number(act.idx) || 0, 0, 3)] = Math.round(Number(el && el.value));
+      stp.insert.p[clamp(Number(act.idx) || 0, 0, 7)] = Math.round(Number(el && el.value));
       const ops = [O.set(['tracks', ti, 'kit', pi, 'strip'], stp)];
       if (act.quiet) dispatchQuiet(ops, { label: 'PAD FX PARAM', merge: 'pad:ip:' + ti + ':' + pi + ':' + act.idx });
       else Doc.dispatch(ops, { label: 'PAD FX PARAM', merge: 'pad:ip:' + ti + ':' + pi + ':' + act.idx });
@@ -18768,7 +18768,7 @@ const FX_FAM_COLORS = {
 function fxFamForType(ft) {
   const t = String(ft || 'OFF').toUpperCase();
   if (['ECHO', 'PING-PONG', 'TAPE ECHO', 'FIR ECHO', 'CLOUD', 'PING-PONG II', 'MAIL ECHO', 'BBD'].includes(t)) return 'delay';
-  if (['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING', 'CONVOLVER', 'HALL 16', 'TANK', 'SHOEBOX', 'SPACE'].includes(t)) return 'space';
+  if (['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING', 'CONVOLVER', 'HALL 16', 'TANK', 'SHOEBOX', 'SPACE', 'GRANULAR'].includes(t)) return 'space';
   if (['HARMONIZER'].includes(t)) return 'harmony';
   if (['ENSEMBLE', 'FLANGER', 'PHASER', 'TREMOLO', 'AUTOPAN', 'ROTARY', 'TRANCE GATE', 'CHOPPER', 'SPONSOR DUCK'].includes(t)) return 'mod';
   if (['COMPRESSOR', 'LIMITER', 'NOISE GATE', 'MULTIBAND', 'DE-ESSER', 'TRANSIENT'].includes(t)) return 'dyn';
@@ -18886,7 +18886,7 @@ function readFxVisTarget(visId) {
   if (!type || type === 'OFF' || type === 'NO FX') return null;
   const fam = fxFamForType(type);
   const kind = fxKindForFam(fam);
-  const p = Array.isArray(obj.p) ? obj.p.slice(0, 4) : [50, 50, 50, 50];
+  const p = Array.isArray(obj.p) ? obj.p.slice() : [50, 50, 50, 50]; // (all of them: an insert may have more than four)
   while (p.length < 4) p.push(50);
   const { xi, yi } = fxVisHandleIndices(type, fam, pdefs, labels);
   const useSyncDiv = (scope === 'send' && syncKind && !!obj.sync && divList);
@@ -18958,7 +18958,7 @@ function writeFxVisTarget(st, quiet) {
     const tr = s.tracks && s.tracks[st.ti];
     if (!tr || !Array.isArray(tr.inserts) || !tr.inserts[st.si]) return;
     const list = clone(tr.inserts);
-    list[st.si].p = st.p.slice(0, 4);
+    list[st.si].p = st.p.slice();
     const ops = [O.set(['tracks', st.ti, 'inserts'], list)];
     if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
     else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:ins:' + st.ti + ':' + st.si });
@@ -18974,7 +18974,7 @@ function writeFxVisTarget(st, quiet) {
     const kp = s.tracks && s.tracks[st.ti] && s.tracks[st.ti].kit && s.tracks[st.ti].kit[st.si];
     if (!kp || !kp.strip || !kp.strip.insert) return;
     const stp = defaultPadStrip(kp.strip);
-    stp.insert.p = st.p.slice(0, 4);
+    stp.insert.p = st.p.slice();
     const ops = [O.set(['tracks', st.ti, 'kit', st.si, 'strip'], stp)];
     if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
     else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:pad:' + st.ti + ':' + st.si });
@@ -18982,7 +18982,7 @@ function writeFxVisTarget(st, quiet) {
     const curG = Array.isArray(s.groups) ? clone(s.groups) : [];
     const slot = st.si >= 0 ? st.si : 0;
     if (!curG[st.gi] || !Array.isArray(curG[st.gi].inserts) || !curG[st.gi].inserts[slot]) return;
-    curG[st.gi].inserts[slot].p = st.p.slice(0, 4);
+    curG[st.gi].inserts[slot].p = st.p.slice();
     const ops = [O.set(['groups'], curG)];
     if (quiet) dispatchQuiet(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
     else Doc.dispatch(ops, { label: st.type + ' GRAPH', merge: 'fxg:bus:' + st.gi + ':' + slot });
