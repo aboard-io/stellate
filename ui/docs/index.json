@@ -1896,8 +1896,8 @@
     "text": "Choosing a model as a preset"
    },
    {
-    "id": "playing-a-model-with-the-cube",
-    "text": "Playing a model with the cube"
+    "id": "changing-the-controls-of-a-model",
+    "text": "Changing the controls of a model"
    },
    {
     "id": "struck-and-plucked-instruments",
@@ -17402,6 +17402,14 @@
     "text": "Perform"
    },
    {
+    "id": "audio-clips",
+    "text": "Audio clips"
+   },
+   {
+    "id": "export",
+    "text": "Export"
+   },
+   {
     "id": "the-transforms-window",
     "text": "The transforms window"
    },
@@ -17972,6 +17980,10 @@
    {
     "id": "the-note-editor",
     "text": "The note editor"
+   },
+   {
+    "id": "the-grid-of-the-note-editor",
+    "text": "The grid of the note editor"
    },
    {
     "id": "knobs",

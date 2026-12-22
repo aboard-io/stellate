@@ -1,47 +1,35 @@
 {
- "samples-page": {
-  "address": "",
-  "machine": true,
+ "samples-panel": {
+  "address": "#/",
   "do": [
-   "wait:600",
-   "eval:(S88C.exec('go.sample'),S88C.exec('track.select',{t:2}),1)",
-   "wait:700"
+   "eval:document.querySelector('#wb-repl-inp').focus()",
+   "type:in keys",
+   "key:Enter",
+   "wait:400",
+   "type:preset Cello, sampled",
+   "key:Enter",
+   "wait:900",
+   "eval:document.querySelectorAll('[title=\"Switch track to Sound & Mix\"]')[2].click()",
+   "wait:900",
+   "eval:document.querySelector('.raw-sampler-bay').scrollIntoView({inline:'center',block:'center'})",
+   "wait:400"
   ],
   "part": [
-   236,
-   142,
-   1010,
-   608
+   212,
+   366,
+   680,
+   208
   ],
   "pad": 0,
   "marks": [
    [
-    340,
-    600
+    628,
+    374
    ],
+   "Play the sample backwards",
    [
-    640,
-    192
-   ],
-   [
-    620,
-    290
-   ],
-   [
-    960,
-    240
-   ],
-   [
-    1000,
-    476
-   ],
-   [
-    960,
-    704
-   ],
-   [
-    775,
-    150
+    634,
+    452
    ]
   ]
  }

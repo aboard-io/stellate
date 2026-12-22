@@ -71,6 +71,9 @@ Table: Controls: the rows of the timeline
 | **Remove scene** | Button | Removes the section from the song, with no question first. |
 | **Chord** | Button | Opens the chord editor at that chord. The block shows the chord and its length in beats. |
 | **+ Trans** | Button | Chooses what happens at the end of the section and for how long. |
+| **Apply** | Button | Changes the song to follow the six curves. |
+| **Shape of the curves** | Button | Opens a menu with ready shapes, with applying as you draw, and with starting again. |
+| **ENERGY** | Button | Chooses which of the six curves you draw. The others are COMPLEXITY, TENSION, GROOVE, SPACE and WARMTH. |
 
 ## The genre qualities
 
@@ -710,37 +713,123 @@ Table: Controls: the courses
 
 Three pages for playing in front of people.
 
-Open it at [`#/?over=perform`](#/?over=perform).
+Open it at [`#/?over=perform/looper`](#/?over=perform/looper).
 
 Table: Controls: perform
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **LOOPER** | Button | Shows the looper. |
-| **DJ MIXER** | Button | Shows two decks that each play a song. |
-| **KEY ZONES** | Button | Shows which keys of a MIDI keyboard play which track. |
-| **CLOSE** | Button | Closes the window. |
-| **REC** | Button | Records a loop, or adds to the one that is there. |
-| **PLAY** | Button | Plays the loop. |
-| **STOP** | Button | Stops the loop. |
-| **UNDO** | Button | Removes the last part you added. |
-| **CLEAR** | Button | Empties the loop. |
-| **MIC OFF** | Button | Turns the microphone on or off. The browser asks for permission first. |
-| **LEVEL** | 0 to 100 % | Sets the level of the loop. |
-| **FEEDBACK** | 0 to 100 % | Sets how much of the old loop stays each time you add to it. |
-| **Song** | Button | Chooses the song of the deck. |
-| **PLAY deck** | Button | Starts or stops the deck. |
-| **CUE** | Button | Stops the deck and gets it ready. |
-| **SYNC** | Button | Changes the speed of the deck to the tempo of the other one, up to 8 %. |
-| **LEVEL deck** | 0 to 100 % | Sets the level of the deck. |
-| **PITCH** | -8 to 8 % | Makes the deck slower or faster. |
-| **CROSSFADER** | 0 to 100 % | Goes from deck A at 0 to deck B at 100. |
-| **ADD MIDI ZONE** | Button | Adds a zone that covers the whole keyboard and plays the selected track. |
-| **TRK 1** | Button | Chooses the track that the zone plays. |
-| **ALL CH** | Button | Chooses the MIDI channel that the zone listens to, or all of them. |
-| **LOW** | C-1 to G9 | Sets the lowest key of the zone. |
-| **HIGH** | C-1 to G9 | Sets the highest key of the zone. |
-| **Remove key zone** | Button | Removes the zone. |
+| **DECKS** | Button | Shows the way to the DJ studio. |
+| **KEY ZONES** | Button | Shows which keys belong to which track. |
+| **Close** | Button | Closes the window. |
+| **1 to 4** | Button | Chooses the loop, and shows what it does and how long it is. |
+| **RECORD** | Button | Records the microphone into the loop, from the next bar. |
+| **CANCEL** | Button | Gives up the recording before its bar comes. |
+| **FINISH AND PLAY** | Button | Ends the recording at the bar and plays the loop. |
+| **ADD A LAYER** | Button | Records more on top of the loop while it plays. |
+| **KEEP AND PLAY** | Button | Ends the layer and goes on playing. |
+| **PLAY** | Button | Plays the loop that is stopped. |
+| **STOP** | Button | Stops the loop at the bar. |
+| **UNDO** | Button | Removes the last layer. |
+| **REDO** | Button | Brings the last layer back. |
+| **MORE** | Button | Opens a menu that halves, doubles, reverses or clears the loop. |
+| **LOOP 1 LEVEL** | 0 to 200 % | Sets the level of the chosen loop. |
+| **KEEP OLD LAYERS** | 0 to 100 % | Sets how much of the older layers stays each time you add one. |
+| **PLAYS THROUGH THE MIX** | Button | Sends the loop through the effects of a track, or straight to the mix. |
+| **MICROPHONE OFF** | Button | Plays the microphone, so that you hear yourself. The browser asks for permission first. |
+| **MICROPHONE ON** | Button | Turns the microphone off. |
+| **OPEN THE DJ STUDIO** | Button | Opens the studio with two records and a mixer. |
+| **ADD A ZONE** | Button | Adds the first zone, which gives every key to the selected track. |
+| **Track of a zone** | Button | Chooses the track that the keys play. |
+| **FROM** | C-1 to G9 | Sets the lowest key of the zone. |
+| **TO** | C-1 to G9 | Sets the highest key of the zone. |
+| **ANY CHANNEL** | ANY CHANNEL, 1 to 16 | Chooses the MIDI channel that the zone listens to, or all of them. |
+| **Remove zone 1** | Button | Removes the zone. |
+| **ZONE** | Button | Adds another zone for the selected track. |
+
+## Audio clips
+
+Records takes, brings in sound files and edits the clips of an audio track. Open it from the menu TRACK, or by a click on a clip.
+
+Open it at [`#/?over=clips/1`](#/?over=clips/1).
+
+Table: Controls: audio clips
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Track** | Button | Chooses the track to edit. |
+| **Close** | Button | Closes the page. |
+| **Add files** | Button | Puts sound files on the track at the cursor. |
+| **Record** | Button | Records one take from the microphone, from the bar of the cursor. Press it again to stop. |
+| **Record takes** | Button | Records a take each time the loop comes round, and makes a comp of them. |
+| **Play** | Button | Plays or stops the song. |
+| **Move** | Button | Makes a drag move a clip, trim its edges or change its fades. |
+| **Slip** | Button | Makes a drag move the sound inside a clip that stays in its place. |
+| **Warp** | Button | Makes a drag move the warp markers of a clip. A double click adds one. |
+| **Split** | Button | Cuts the clip in two at the cursor. |
+| **Duplicate** | Button | Puts a copy after the clip. |
+| **Crossfade** | Button | Blends the clip into the next one. |
+| **Delete** | Button | Removes the clip. |
+| **Undo** | Button | Removes the last edit. |
+| **Redo** | Button | Brings back the edit that you removed. |
+| **Snap** | Bar, Beat, 1/16, 1/32, Off | Sets the grid that clips and edges move by. |
+| **−** | Button | Shows more bars. |
+| **+** | Button | Shows fewer bars. |
+| **All** | Button | Shows the whole song. |
+| **The clips** | Button | Shows the clips on the bars, and the lanes of a comp under them. Drag to edit them. |
+| **Name** | 40 characters for a clip, 24 for a comp or a lane | Names the clip, the comp or the lane that is selected. |
+| **Gain, dB** | -60 to 24 dB | Sets the level of the clip. |
+| **Transpose, semitones** | -48 to 48 | Moves the pitch of the clip and keeps its speed. |
+| **Times** | 1 to 64 | Plays the clip that many times in a row. |
+| **Fade in, ms** | 0 to 600000 ms | Sets how long the clip takes to reach its level. |
+| **Fade out, ms** | 0 to 600000 ms | Sets how long the clip takes to fall silent at its end. |
+| **Fade shape** | Smooth, Equal power, Straight | Sets the curve of both fades. |
+| **Reverse** | Button | Plays the clip backwards. |
+| **Mute** | Button | Silences the clip. |
+| **Follow the song's tempo** | Button | Stretches the clip so that it keeps time with the song. |
+| **Its tempo** | 20 to 300 BPM | Sets the tempo that the recording was made at. |
+| **Half** | Button | Halves the tempo of the recording. |
+| **Double** | Button | Doubles the tempo of the recording. |
+| **Mode** | Full mix, Beats, Tones, Texture, As tape | Chooses the way of stretching, for the kind of sound. |
+| **Grain, ms** | 10 to 500 ms | Sets the length of the grains of the mode Texture. |
+| **Scatter, %** | 0 to 100 % | Sets how unevenly the grains of the mode Texture lie. |
+| **Find tempo** | Button | Finds the tempo of the recording and puts its first downbeat on a bar. |
+| **Find attacks** | Button | Marks where the notes of the recording start. |
+| **To** | Quarters, Eighths, Sixteenths | Sets the grid that Straighten uses. |
+| **Strength, %** | 1 to 100 % | Sets how near to the grid Straighten moves the attacks. |
+| **Straighten** | Button | Moves the attacks of the recording to the grid. |
+| **Marker at the cursor** | Button | Adds a warp marker at the cursor. |
+| **Clear markers** | Button | Removes the warp markers of the clip. |
+| **Make a comp** | Button | Makes a comp of a recording that went round a loop. |
+| **Crossfade, ms** | 0 to 500 ms | Sets how long one part of a comp blends into the next. |
+| **Flatten** | Button | Makes ordinary clips of the parts of the comp. |
+| **Delete comp** | Button | Removes the comp and its clips. |
+| **Colour** | 8 colours | Sets the colour of the lane. |
+| **Hear it alone** | Button | Plays the whole lane in place of the comp. |
+| **Use all of it** | Button | Makes the comp from this lane only. |
+
+## Export
+
+Makes sound files and a MIDI file of the song, or of some of its bars.
+
+Open it at [`#/?over=export`](#/?over=export).
+
+Table: Controls: export
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Mix** | Button | Makes one file of the whole song, as you hear it. |
+| **Stems** | Button | Makes a file for each track, group and send effect. |
+| **MIDI** | None, As played, As written | Makes a MIDI file of the notes, as they sound or as the patterns have them. |
+| **Bars** | Whole song, the loop, a section, From and to | Chooses the part of the song to export. |
+| **From** | The bars of the song | Sets the first bar to export. |
+| **To** | The bars of the song | Sets the last bar to export. |
+| **Tail** | None, 10 or 30 seconds at most | Sets how long the file waits for echoes to end after the last bar. |
+| **Bits** | 16, 24, 32 | Sets how exactly each sample is stored. |
+| **Rate** | 44.1, 48, 96 kHz | Sets the number of samples in a second. |
+| **Export** | Button | Makes the files and saves them. While it works, the button says Stop. |
+| **Close** | Button | Closes the window. |
 
 ## The transforms window
 
@@ -897,6 +986,7 @@ Table: Controls: the keyboard
 | **88** | Button | Shows the whole range of a piano. |
 | **-** | Button | Moves the five octaves down. |
 | **+** | Button | Moves the five octaves up. |
+| **Hide keyboard** | Button | Closes the keyboard. |
 
 ## The rack
 

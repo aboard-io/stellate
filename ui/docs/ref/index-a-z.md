@@ -143,6 +143,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Asking about a control](../about-manual.md#asking-about-a-control), About this manual
 - [Assignment](../spl-statements.md#assignment), Statements
 - [Audio clip](../song-format.md#audio-clip), The song format
+- [Audio clips](ref-controls.md#audio-clips), Controls of the Studio
 - [Audio track commands](cmd-audio.md)
 - [AUTO-TALENT](ref-inserts.md#auto-talent), Insert effects
 - [Automation](../automation.md)
@@ -208,6 +209,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing notes that are there](../repl.md#changing-notes-that-are-there), The command line
 - [Changing one pad](../drum-kits.md#changing-one-pad), Drum kits
 - [Changing several notes at once](../notes.md#changing-several-notes-at-once), Notes and the note editor
+- [Changing the controls of a model](../models.md#changing-the-controls-of-a-model), Models of instruments
 - [Changing the key](../chords.md#changing-the-key), Chords and voices
 - [Changing the length of a pattern](../notes.md#changing-the-length-of-a-pattern), Notes and the note editor
 - [Changing the look](../studio-window.md#changing-the-look), The Studio window
@@ -413,6 +415,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [EXCITER](ref-inserts.md#exciter), Insert effects
 - [Expected watch here](../spl-errors.md#expected-watch-here), Error messages
 - [Experimental](ref-filters.md#experimental), Filters
+- [Export](ref-controls.md#export), Controls of the Studio
 - [Exporting](../exporting.md)
 - [Exporting from the console](../exporting.md#exporting-from-the-console), Exporting
 - [Exporting the mix](../exporting.md#exporting-the-mix), Exporting
@@ -864,7 +867,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PLATE](ref-inserts.md#plate), Insert effects
 - [Play](../products.md#play), The seven products
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
-- [Playing a model with the cube](../models.md#playing-a-model-with-the-cube), Models of instruments
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing live](../live.md)
@@ -1160,6 +1162,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The gm-bank library](lib-gm-bank.md)
 - [The gm-bank-ext library](lib-gm-bank-ext.md)
 - [The grand tour](../grand-tour.md)
+- [The grid of the note editor](ref-keys.md#the-grid-of-the-note-editor), Keyboard shortcuts
 - [The grooves library](lib-grooves.md)
 - [The head of a track](../studio-window.md#the-head-of-a-track), The Studio window
 - [The head of a track](../tracks.md#the-head-of-a-track), Tracks

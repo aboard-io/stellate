@@ -1,11 +1,12 @@
 # Exporting
+
 <!-- guide -->
 
-Exporting is taking a song, or a part of it, out of STELLATE for use somewhere else. A song can leave as a video with sound, as notation, as MIDI to another instrument, as a script, or as a file that STELLATE opens again.
+Exporting is saving a song, or a part of it, as files for other programs. The Export window makes a WAV file of the mix, a WAV file of each track, and a MIDI file of the notes.
 
 ## Purpose
 
-Use this chapter to choose a way out. To keep a song for yourself, a file is enough: see [Songs and files](files.md).
+Export a song to publish it, to finish it in another audio program, or to give its parts to somebody else. To keep a song so that STELLATE opens it again, save it as a file: see [Songs and files](files.md).
 
 ## The ways out
 
@@ -13,122 +14,127 @@ Table: What leaves, where and as what
 
 | What you want | Where | What you get |
 | --- | --- | --- |
-| Sound, with or without a picture | The full machine, **VID** page, **OUTPUT**, **RENDER KARAOKE** | A video file, `.webm` or `.mkv` |
-| One part alone | The same, with the other tracks muted | A video file |
+| The song as sound | **SONG > Export: sound, stems, MIDI** | A `.wav` file |
+| Each track as sound | The same, with **Stems** | A `.zip` file with a WAV file for each track |
+| The notes | The same, with **MIDI** | A `.mid` file |
 | Notation as a picture | [The score](#/score), **SVG** | An `.svg` file |
 | Notation as text | [The score](#/score), **ABC** | ABC text that you copy |
-| Notes to another instrument | The full machine, the MIDI page | MIDI messages as the song plays |
+| A tuning | [The tuning window](tunings.md) | A `.scl` file, in the Scala format |
+| The song as a script | [The script of the song](#/source/songs/this-song), **COPY** | SPL text |
 | The song, to open again | **SONG > Save** | A `.json` file, a picture or a link |
-| The song as a script | **LIBRARY**, **SYSTEM**, **THIS SONG** | SPL text that you copy |
 
-There is no command that saves a WAV file, a file for each track, or a MIDI file. The video has the sound at 48 kHz, and a video or audio editor can take it out. To have a MIDI file, record the MIDI messages in another program.
+## Exporting the mix
 
-## Opening a song in the full machine
+To make a sound file of the song:
 
-The video and MIDI are in the full machine, which is the page `machine.html` at the address of the Studio. It has a song of its own, so the song has to go there first.
+1. Choose **SONG > Export: sound, stems, MIDI**.
+   The [Export](#/?over=export) window opens.
+2. Leave **Mix** on, and **Stems** and **MIDI** off.
+3. Choose the part of the song beside **Bars**.
+4. Click **Export**.
+   A bar shows the progress. The browser then saves the file, and the window shows its name, its size and the time that it took.
 
-To take a song from the Studio to the full machine:
+The window makes the sound faster than it plays, and the song does not have to play. **Export** becomes **Stop** while it works.
 
-1. Choose **SONG > Save > As a file (.json)** in the Studio.
-   The browser saves the file.
-2. Open the full machine.
-3. Click the arrow beside the name of the song, at the top left.
-   A menu opens.
-4. Choose **IMPORT…**.
-   The browser asks for a file.
-5. Choose the file.
-   The song is open in the full machine.
+![The Export window: 1 the mix, 2 the stems, 3 the MIDI file, 4 the bars to export, 5 the time after the last bar, 6 the bits of a sample, 7 the rate, 8 starts](img/exporting-window.png)
 
-You can also drop the file on the page.
+Table: The controls of the Export window
 
-## Making a video with sound
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **Mix** | ON, OFF | ON | Makes one file of the whole song, as you hear it. |
+| **Stems** | ON, OFF | OFF | Makes a file for each track, group and send effect. |
+| **MIDI** | None, As played, As written | None | Makes a MIDI file of the notes. |
+| **Bars** | Whole song, the loop, a section, From and to | Whole song | Chooses the part to export. |
+| **From**, **To** | The bars of the song | The whole song | Sets the first and the last bar. |
+| **Tail** | None, 10 s at most, 30 s at most | 10 s at most | Waits for echoes and reverbs to end after the last bar. |
+| **Bits** | 16, 24, 32 floating point | 24 | Sets how exactly each sample is stored. |
+| **Rate** | 44.1, 48, 96 kHz | 48 kHz | Sets the number of samples in a second. |
 
-The render plays the song faster or slower than it sounds, a frame at a time, and writes the picture and the sound to one file. It needs a browser that can encode video, such as a recent Chrome, Edge or Firefox.
+**Loop** is in the list of **Bars** when the timeline has a loop. **From** and **To** appear when you choose **From and to**. The browser remembers the settings, but not the bars.
 
-To make a video of the open song:
+For a compact disc, choose 16 bits and 44.1 kHz. For work in another audio program, choose 24 bits and the rate of that program. A file of 32 bits cannot clip, so it keeps sounds that are louder than full scale.
 
-1. Open the full machine with the song.
-2. Click **VID**.
-3. Click **OUTPUT**.
-   The page shows the picture and the settings for it.
-4. Click **RENDER KARAOKE**.
-   The button changes to **STOP THE RENDER**, and the page shows how far it is.
-5. Wait for the end.
-   The browser saves the file. Its name is the name of the song.
+## Exporting the stems
 
-Table: The video file
+A stem is a sound file of one track or one group. All the stems start at the same moment and have the same length, so they fit together in another program.
 
-| Property | Value |
+To export the stems:
+
+1. Open the Export window.
+2. Turn on **Stems**.
+3. Click **Export**.
+   The browser saves one `.zip` file.
+
+Table: The files in the folder
+
+| File | Contents |
 | --- | --- |
-| Length | The whole song and 3 seconds more, for the last notes to end |
-| Picture | Three times the size of the song's picture |
-| Frames in a second | As the song has them: 25 or 30 |
-| Sound | Stereo, 48 kHz |
-| Kind | WebM, or MKV where the browser cannot write WebM |
+| `NAME.wav` | The mix, when **Mix** is on. |
+| `Stems/01 DRUMS.wav` | A track after its effects, its fader and its place from left to right. |
+| `Stems/Group 1 NAME.wav` | A group, with the tracks that play through it. |
+| `Stems/In groups/` | The tracks of the groups, one by one. The files of the groups already have their sound. |
+| `Stems/Send A PING-PONG.wav` | The return of a send effect. |
+| `Stems/Rest of the mix.wav` | The sound that belongs to no track, such as the loops of the looper. |
+| `Stems/Mix before the master.wav` | The sum of the stems. |
+| `NAME.mid` | The notes, when **MIDI** is on. |
+| `Tempo.txt` | The meter, and the place of each change of tempo. |
+| `Read me.txt` | What the files are, and their settings. |
 
-The words of a singer appear over the picture when karaoke is on: see [Video](video.md). A song with no picture gives a video with a plain one.
+A folder has only the files that have a sound. A muted track has none. The effects of [the master](mixing.md) are in the mix and not in the stems.
 
-## Taking out one part
+To hear the same song in another program, put every stem at the start of the timeline, except those of `In groups` and the mix before the master.
 
-A stem is a recording of one track or one group of tracks. To make a stem:
+## Exporting the notes
 
-1. Open the song in the full machine.
-2. Click **MIX**.
-   The page shows a strip for each track.
-3. Click the headphones at the foot of the strip that you want.
-   Only that track plays.
-4. Make a video, as in the procedure before.
-   The sound of the file is that track alone.
-5. Repeat for each track.
+To make a MIDI file:
 
-All of the files start at bar 1, so they fit together in another program. The send effects are in each file, for the track that you hear.
+1. Open the Export window.
+2. Turn off **Mix** if you want only the notes.
+3. Choose **As played** or **As written** beside **MIDI**.
+4. Click **Export**.
+   The browser saves a `.mid` file, or a `.zip` file with the sound.
+
+Table: The two kinds of MIDI file
+
+| Kind | Contents |
+| --- | --- |
+| As played | The notes that sound, with their chords, arpeggios, swing, chance, pitch bends and controllers. |
+| As written | The notes of the patterns on the grid, without chance, swing or [mangles](mangles.md). |
+
+The file has one track for the tempo and the meter, and one for each track of the song that plays notes, also when it is empty. It has 960 ticks in a quarter note. The pads of a drum track are the notes 36 and up. It has no audio tracks.
 
 ## Saving a score
 
-To save a score as a picture:
+To save a score:
 
 1. Click **SCORE** in the top bar.
    The song appears on staves.
-2. Choose which staves to show: see [The score](score.md).
+2. Choose which part to show: see [The score](score.md).
 3. Click **SVG**.
    The browser saves `stellate-score.svg`.
+4. Click **ABC** for the same music as text.
+   A field shows the text, and **COPY ABC** copies it.
 
-An SVG picture can be printed at any size, and drawing programs open it.
+An SVG picture can be printed at any size. ABC is a way to write notation in plain letters, and other programs can read it.
 
-To copy a score as text:
+## Exporting from the console
 
-1. Click **SCORE** in the top bar.
-2. Click **ABC**.
-   A window shows the score as ABC text.
-3. Select the text and copy it.
+The command [`export`](ref/ref-repl.md) does the same work. Without other words, it exports the mix of the whole song with the default settings.
 
-ABC is a way to write notation in plain letters. Many programs turn it into a printed score or a MIDI file.
+```text
+export
+export stems midi 16 44.1
+export mix bars 9-16 tail 0
+export midi written section 2
+export stop
+```
 
-## Copying a song as a script
-
-To copy the song as SPL:
-
-1. Open [the script of the open song](#/source/songs/this-song).
-2. Click **COPY**.
-   The script is copied.
-
-Paste it in a text file to keep it, or in the same window on another computer to make the song there.
-
-## Sounds and tunings
-
-The full machine can save some parts of a song by themselves.
-
-Table: Parts that you can save
-
-| Part | Where | What you get |
-| --- | --- | --- |
-| An FM voice | The **SOUND** page, with an FM6 operator | A `.syx` file that FM instruments read |
-| A tuning | The tuning page | A `.scl` file, in the Scala format |
-| The song with its recordings | The menu beside the name, **EXPORT PNG** | A picture that the full machine opens |
+The word `all` stands for the mix, the stems and the MIDI file as played. The word `loop` exports the loop of the timeline, and `32f` makes a file in floating point. The word `tail` takes up to 60 seconds.
 
 ## In SPL
 
-A script cannot write a file. It can say a part of the song as text for you to copy. This cell makes a short song and says the notes of its melody as a line that [`phrase.put`](ref/cmd-pattern.md#phrase-put) reads.
+A script cannot export a file. It can say a part of the song as text for you to copy. This cell makes a short song and says the notes of its melody as a line that [`phrase.put`](ref/cmd-pattern.md#phrase-put) reads.
 
 ```spl
 use "songs"
@@ -161,12 +167,16 @@ The function works for a line of single notes, in order of time.
 
 ## Notes
 
-- A render uses the song as it is when you click the button. Changes that you make while it runs are not in the file.
-- A solo or a mute is part of the song. Set it back after you make a stem.
+- An export uses the song as it is when you click **Export**. A later change is not in the file.
+- A solo counts, as it does when you play the song. Turn it off before you export.
+- The window says how many samples of the mix go past full scale. Lower **OUT**, or choose 32 bits.
+- A WAV file or a `.zip` file can have 4 GB at most.
+- The Export window does not make a video.
 
 ## Related topics
 
-- [Songs and files](files.md) for files, pictures and links
-- [MIDI](midi.md) for sending notes to other instruments
-- [Video](video.md) for the picture
-- [The score](score.md) for notation
+- [Songs and files](files.md) saves a song to open it again.
+- [Mixing](mixing.md) sets what the master adds to the mix.
+- [MIDI](midi.md) says what else a song keeps for MIDI.
+- [The score](score.md) shows the notes on staves.
+- [Recording audio](recording.md) brings stems and other files into a song.

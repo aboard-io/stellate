@@ -30,13 +30,22 @@ Table: Anywhere in the Studio
 
 ## The timeline
 
-These keys work when no window is open over the timeline.
+These keys work when no window is open over the timeline. Press Tab to reach the ruler, then the sections, then the patterns.
 
 Table: The timeline
 
 | Key | What it does |
 | --- | --- |
 | Delete or Backspace | Removes the selected section, with no question first. Take it back with Command or Control-Z. |
+| Left or Right on the ruler | Moves the playhead by one bar, or by four with Shift. |
+| Page Up or Page Down on the ruler | Moves the playhead by eight bars. |
+| Home or End on the ruler | Moves the playhead to the first bar, or to the last. |
+| Return on the ruler | Repeats the bar. |
+| Left or Right on a section | Goes to the section before or after. |
+| + or - on a section | Makes the section one bar longer or shorter. |
+| Return on a section | Repeats the section. |
+| An arrow on a pattern | Goes to the pattern beside it, above it or below it. |
+| Return on a pattern | Opens its notes. |
 
 ## The note editor
 
@@ -59,6 +68,23 @@ Table: The note editor
 | Delete or Backspace | Removes the notes. |
 | Escape | Clears the selection. With nothing selected, it closes the editor. |
 | Return in the length field | Sets the length of the pattern to the number you typed. |
+
+## The grid of the note editor
+
+Press Tab until the grid has the focus. A cursor then stands on one step, and these keys act there.
+
+Table: The grid of the note editor
+
+| Key | What it does |
+| --- | --- |
+| An arrow | Moves the cursor by one step or one note. |
+| Home or End | Moves the cursor to the first step, or to the last. |
+| Page Up or Page Down | Moves the cursor by 12 rows, an octave. |
+| Return | Adds a note, or removes the one that is there. |
+| Shift-Left or Shift-Right | Makes the note shorter or longer. |
+| + or - | Raises or lowers the velocity of the note, or the value that the lane shows. |
+| Option or Alt with an arrow | Moves the note. |
+| V | Chooses the tool that sets a value on each note, or goes back to drawing. |
 
 ## Knobs
 

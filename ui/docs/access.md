@@ -6,7 +6,7 @@ This chapter describes how to use STELLATE with a keyboard alone or with a scree
 
 ## Purpose
 
-The console, this manual and the top bar are the parts to use without a pointer. By typing, you can write notes and drums, build the sections of a song, set levels and play. The timeline and the note editor are pictures of the song for a pointer.
+The console, the timeline, the note editor and this manual can be used without a pointer. By typing, you can write notes and drums, build the sections of a song, set levels and play. The menus are the part that needs a pointer, and the console does most of their work.
 
 The Studio has not been tested with people who use a screen reader. The descriptions below come from tests with a keyboard.
 
@@ -18,14 +18,16 @@ Table: Use by keyboard and by screen reader
 | --- | --- | --- |
 | Buttons of the top bar and the row heads | Tab, then Return | Each has a name. |
 | Sliders and knobs | Tab, then the arrow keys | Each says its name and value. |
-| Menus | Return opens the menu, but no key moves into it | The items are buttons with names. |
+| Menus of the top bar | Return opens the menu, but no key moves into it | The items have names. |
 | Console | All commands | The answers are text under the field. They are not announced. |
 | Manual and its cells | All parts | Headings, links, tables, fields and buttons. |
 | Chord buttons in the row **CHORDS** | Tab, then Return | Each says its chord and its length. |
-| Lists of the library | Return does not open an entry | The entries are buttons with names. |
-| Patterns, sections and bars | Not reached by Tab | Drawn for a pointer. |
-| Note editor | Keys for selected notes only | Drawn for a pointer. |
-| The full machine, and the studios of the library | [Its own keys](ref/ref-keys.md) | Drawn as one picture, with nothing to read. |
+| Bars, sections and patterns | [Tab, then the arrow keys](#moving-on-the-timeline) | Each says its name, and what is in it. |
+| Note editor | [Tab, then the arrow keys](#writing-notes-with-the-arrow-keys) | Says the pitch, the step and the note under the cursor. |
+| Library | Tab to the list, the arrow keys, then Return | The kinds are buttons, and the entries are lines of a list. |
+| Audio clips | Tab to the clips, then [the keys of the page](recording.md#keys) | The clips are drawn. The settings are fields with names. |
+| Export | All parts | Fields and buttons with names. |
+| The studios of the library | [Their own keys](ref/ref-keys.md) | Drawn as one picture, with nothing to read. |
 
 The frame of the control that has the keyboard is visible. The pages follow the setting of the system for less motion.
 
@@ -48,6 +50,51 @@ Table: Keys in the Studio
 On Windows and Linux, use Control in place of Command.
 
 > **Warning:** Delete and Backspace remove the selected section, also while a button or a slider has the keyboard. Command-Z brings it back.
+
+## Moving on the timeline
+
+Tab stops once in each of three rows: the bars, the sections and the patterns. The arrow keys move inside the row.
+
+Table: Keys on the timeline
+
+| Where | Key | Function |
+| --- | --- | --- |
+| Bars | Left, Right | Moves the playback position by a bar, and by 4 bars with Shift. |
+| Bars | Home, End | Goes to the first or the last bar. |
+| Bars | Return | Repeats the bar. |
+| Sections | Left, Right | Goes to the section before or after. |
+| Sections | Return | Repeats the section. |
+| Sections | +, − | Makes the section a bar longer or shorter. |
+| Patterns | Left, Right | Goes to the section before or after. |
+| Patterns | Up, Down | Goes to the track above or below. |
+| Patterns | Return | Opens the note editor. |
+
+## Writing notes with the arrow keys
+
+To write a note:
+
+1. Press Return on a pattern of the timeline.
+   The note editor opens.
+2. Press Tab until you reach the grid.
+   A cursor appears on one step of one row.
+3. Move the cursor with the arrow keys.
+4. Press Return.
+   A note appears at the cursor. Return on a note removes it.
+5. Hold Shift and press Right to make the note longer.
+6. Press Escape to go back to the timeline.
+
+Table: Keys in the grid of the note editor
+
+| Key | Function |
+| --- | --- |
+| Left, Right | Moves the cursor by a step. |
+| Up, Down | Moves the cursor by a row. |
+| Home, End | Goes to the first or the last step. |
+| Page Up, Page Down | Moves the cursor by 12 rows. |
+| Return | Adds a note, or removes the one that is there. |
+| Shift-Left, Shift-Right | Changes the length of the note. |
+| +, − | Changes the velocity, or the value that the lane shows. |
+| Alt with an arrow | Moves the note. |
 
 ## Starting a song without a pointer
 
