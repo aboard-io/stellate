@@ -29,7 +29,7 @@ const Field PHYS_FIELDS[] = {
     { "breath", "SCANNER", "Vibrato, then chorus", WHEELS },
     { "pos", "STOPS", "From one soft flute through the principals to the full organ", PIPES },
     { "posY", "WIND", "The pressure in the chest", PIPES },
-    { "posZ", "TREMULANT", "The wind shaken", PIPES },
+    { "posZ", "SHAKE", "The tremulant: the wind shaken", PIPES },
     { "damp", "VOICING", "The mouths cut low and dull to high and bright", PIPES },
     { "cons", "CHIP", "The air at the mouth as a pipe speaks", PIPES },
     { "breath", "AIR", "The wind heard in the tone", PIPES },

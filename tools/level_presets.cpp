@@ -2,7 +2,7 @@
 // track against track. Measures through the engine itself (the master section out of the way, the trim's drive
 // and resonance compensation in), so what it measures is what plays.
 //
-//   build/s88level presets [ui] [--write]   every patch at C3, velocity 100 (held a second); every kit's eight pads
+//   build/s88level presets [ui] [--write]   every patch at C3 (a wind in its own range: home()), velocity 100 (held a second); every kit's eight pads
 //                                           in turn; its loudness is the loudest 400 ms (momentary LUFS), fair to a
 //                                           pluck and a pad alike. --write trims each preset to the target: the trim
 //                                           in dB is its `level` field and its patch.gain (every pad's, on a kit), which
@@ -57,6 +57,23 @@ std::string presetsText(const Json& list) {
 }
 double median(std::vector<double> v) { if (v.empty()) return 0; std::sort(v.begin(), v.end()); return v[v.size() / 2]; }
 
+// The note a patch is measured at: C3, but a simulated wind in the middle of its own range. A piccolo at C3 is far under
+// its lowest note and nearly silent: levelled there it plays 15 dB too loud where it is played.
+int home(const Json& patch) {
+    const Json& op = patch["ops"][size_t(0)];
+    const std::string type = op["type"].str("");
+    const int wave = int(op["wave"].num(0));
+    if (type == "WIND") switch (wave) {
+        case 4: return 72; case 5: return 65; case 6: return 48; case 7: return 36;     // oboe, English horn, bassoon, contra
+        case 8: return 67; case 9: return 53;                                           // clarinet, bass clarinet
+        case 10: return 76; case 11: return 88; case 12: return 77; case 13: return 74; // flute, piccolo, recorder, pan pipes
+        case 14: return 72; case 15: return 77;                                         // shakuhachi, ocarina
+        default: return 48;
+    }
+    if (type == "PHYS" && (wave == 14 || wave == 32)) return 72; // harmonica, melodica
+    if (type == "PHYS" && (wave == 13 || wave == 15)) return 60; // accordion, harmonium
+    return 48;
+}
 struct Measure {
     std::string lib, wav, tj, tw;
     std::unique_ptr<Studio> fresh() const {
@@ -83,7 +100,7 @@ struct Measure {
         e.process(L.data(), R.data(), nullptr, BLOCK);
         auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); } };
         if (kit) for (int p = 0; p < 8; ++p) { e.noteOn(0, p, 100); run(0.3); }
-        else { e.noteOn(0, 48, 100); run(1.2); e.noteOff(0, 48); run(0.4); }
+        else { const int n = home(item["patch"]); e.noteOn(0, n, 100); run(1.2); e.noteOff(0, n); run(0.4); }
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
     }
     // (spec 74) an insert preset: a phrase (a patch's chord, then a note, a second each) through it, its wet alone (MIX

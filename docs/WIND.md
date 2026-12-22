@@ -1201,7 +1201,7 @@ A sax's lattice of controls and envelope are kept, so tonguing, slurs and lanes 
 
 - **PIPE ORGAN** (PHYS model 34): six ranks of air jets on pipes (stopped 16', principal 8', stopped flute 8', octave 4', fifteenth
   2', a mixture that breaks back), each speaking in its own number of cycles, each a hair out of tune (TEMPER), on one wind
-  that sags as pipes fill and is shaken by TREMULANT. STOPS draws them from one flute to the full organ; a rank not drawn
+  that sags as pipes fill and is shaken by SHAKE, its tremulant. STOPS draws them from one flute to the full organ; a rank not drawn
   costs nothing.
 - **TONEWHEEL** (PHYS model 33): ninety-one wheels geared as the real ones (a hair off equal temperament), folded back where they
   run out, their phases read from the song's clock, so two notes that share a wheel share its phase; nine contacts closing

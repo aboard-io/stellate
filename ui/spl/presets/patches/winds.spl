@@ -1,0 +1,184 @@
+# PATCHES: WINDS, the winds, free reeds and organs modelled (docs/WIND.md), each written as what differs from
+# patch()'s default (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# A flute simulated: a jet of breath across an edge, a tube, and the player's own vibrato.
+push(presets, patch({
+  name: "MODEL FLUTE", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 10, vel: 50, pos: 102, posY: 64, posZ: 28, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A piccolo simulated: the flute's little sister. Play it high.
+push(presets, patch({
+  name: "MODEL PICCOLO", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 11, vel: 50, pos: 102, posY: 64, posZ: 20, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A recorder simulated: the windway aims the breath, so the tone is plain and steady.
+push(presets, patch({
+  name: "MODEL RECORDER", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 12, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# Pan pipes simulated, a stopped tube a note. Set by physics: there was no recording to fit.
+push(presets, patch({
+  name: "MODEL PAN PIPES", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 13, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A shakuhachi simulated: a wide mouth and a lot of breath. Set by physics: there was no recording to fit.
+push(presets, patch({
+  name: "MODEL SHAKUHACHI", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 14, vel: 50, pos: 102, posY: 64, posZ: 30, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An ocarina simulated: a closed vessel, almost a pure tone.
+push(presets, patch({
+  name: "MODEL OCARINA", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 15, vel: 50, pos: 102, posY: 64, posZ: 10, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A clarinet simulated: a reed on a straight tube, so the low notes are hollow.
+push(presets, patch({
+  name: "MODEL CLARINET", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 8, vel: 50, pos: 104, posY: 50, posZ: 36, damp: 50, breath: 8, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bass clarinet simulated: dark, woody, slow to speak at the bottom.
+push(presets, patch({
+  name: "MODEL BASS CLARINET", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 9, vel: 50, pos: 104, posY: 50, posZ: 36, damp: 50, breath: 8, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An oboe simulated: a double reed on a narrow cone.
+push(presets, patch({
+  name: "MODEL OBOE", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 4, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An English horn simulated: a fifth under the oboe, rounder at the bell.
+push(presets, patch({
+  name: "MODEL ENGLISH HORN", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 5, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A bassoon simulated.
+push(presets, patch({
+  name: "MODEL BASSOON", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 6, vel: 50, pos: 105, posY: 43, posZ: 70, damp: 75, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A contrabassoon simulated: an octave under the bassoon. You hear the reed's beats.
+push(presets, patch({
+  name: "MODEL CONTRABASSOON", cat: "BASS",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "WIND", wave: 7, vel: 50, pos: 115, posY: 43, posZ: 36, damp: 75, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# An accordion simulated: two banks of steel tongues, a little apart.
+push(presets, patch({
+  name: "MODEL ACCORDION", cat: "ORGAN",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 64, posZ: 64, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A harmonica simulated: brass tongues and the player's mouth.
+push(presets, patch({
+  name: "MODEL HARMONICA", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 14, vel: 50, pos: 110, posY: 64, posZ: 124, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A harmonium simulated: free reeds in a wooden box.
+push(presets, patch({
+  name: "MODEL HARMONIUM", cat: "ORGAN",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 15, vel: 50, pos: 110, posY: 64, posZ: 100, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A melodica simulated: free reeds blown from a keyboard. Set from its neighbours: there was no recording to fit.
+push(presets, patch({
+  name: "MODEL MELODICA", cat: "LEAD",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 32, vel: 50, pos: 110, posY: 64, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A tonewheel organ and its rotary speaker, simulated. ROTARY goes from braked through slow to fast. There was no recording to fit.
+push(presets, patch({
+  name: "MODEL TONEWHEEL", cat: "ORGAN",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 90, posZ: 44, damp: 50, breath: 100, snap: 25, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# A pipe organ simulated, rank by rank. STOPS goes from one soft flute to the full organ.
+push(presets, patch({
+  name: "MODEL PIPE ORGAN", cat: "ORGAN",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 34, vel: 50, pos: 72, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 50, cons: 50, env: {a: 0, d: 100, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
