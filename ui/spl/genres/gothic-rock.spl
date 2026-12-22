@@ -3,8 +3,8 @@ let genre = {
   name: "GOTHIC ROCK", from: "POST-PUNK", group: "GOTH", place: "Northampton", tempo: 96,
   scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    voicing: "dominant", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 1, 7],
-    bridge: [2, 7, 1, 2],
+    voicing: "dominant", follow: "stay", verse: [[1, 1, 6, 6], [1, 7, 6, 7]],
+    chorus: [[6, 7, 1, 1], [1, 3, 7, 4]], bridge: [2, 7, 1, 2],
   },
   drums: {
     kick: [0, 10],

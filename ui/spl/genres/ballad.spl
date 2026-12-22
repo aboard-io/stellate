@@ -1,4 +1,4 @@
-# BALLAD
+# BALLAD: a story told to one plain tune, verse after verse, by a voice with a lute or with nothing.
 let genre = {
   name: "BALLAD", group: "POPULAR SONG", year: 1666, place: "London", tempo: 72,
   feel: {swing: 52, on: 8, loose: true},
@@ -10,11 +10,15 @@ let genre = {
   drums: {
     kick: [0, 8],
     rim: [4, 12],
-    kit: "BRUSH", level: 1, reverb: 18,
+    plays: false, kit: "BRUSH", level: 1, reverb: 18,
   },
-  bass: {line: [[0, 1, 1], [1, 4, 1], [4, 4, 1], [11, 4, 1]], level: 18},
+  bass: {
+    sound: "CELLO",
+    line: [[0, 1, 1], [1, 4, 1], [4, 4, 1], [11, 4, 1]],
+    level: 18,
+  },
   chords: {
-    player: "PIANO",
+    sound: "LUTE", player: "PIANO",
     line: [[10, 6, 1]],
     plays: "line", level: -13, pan: -8, echo: 10, reverb: 26,
   },

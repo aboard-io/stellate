@@ -13,6 +13,7 @@ let genre = {
     clap: [],
     hat: [2, 6, 10, 14],
     open_hat: [],
+    tom: [],
     with_bass: true, kit: "CLUB", reverb: 14, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {

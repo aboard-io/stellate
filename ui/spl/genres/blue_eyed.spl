@@ -1,9 +1,10 @@
 # BLUE-EYED
 let genre = {
   name: "BLUE-EYED", from: "SOUL", year: 1976, place: "Philadelphia", dated: "stellate",
+  tempo: 104,
   feel: {swing: 54},
   key: "E",
-  harmony: {chorus: [1, 6, 4, 5], held: false, lean: false},
+  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], held: false, lean: false},
   form: {even: true},
   drums: {
     kick: [0, 6, 8],

@@ -3,9 +3,12 @@ let genre = {
   name: "BLEEP TECHNO", from: "TECHNO", group: "UK BASS", year: 1989, place: "Sheffield",
   tempo: 124, tune_scale: "minor",
   harmony: {chorus: [6, 7, 1, 3], bridge: [6, 4, 3, 7]},
+  form: {even: false},
   drums: {
+    clap: [],
     hat: [2, 6, 10, 14],
     open_hat: [],
+    rim: [],
     level: 11, dark: 1, reverb: 7,
   },
   bass: {

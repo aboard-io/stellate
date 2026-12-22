@@ -1,30 +1,28 @@
-# DASTGAH
+# DASTGAH: a voice without a beat, and a lute that says each phrase again a moment later. It starts low, climbs,
+# and falls home.
 let genre = {
   name: "DASTGAH", group: "PERSIAN",
   about: "Listen for the lowered second in the Shur tuning preset", year: 1925, place: "Tehran",
-  tempo: 76,
+  tempo: [52, 68],
   feel: {swing: 52},
   key: "G", scale: "shur", tune_scale: "shur", tuning: "SHUR",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
   },
-  form: {plan: "arc", even: true},
+  form: {plan: "arc", energy: "arc", even: true},
+  practice: "flexible",
   drums: {plays: false, kit: "WORLD PERC", reverb: 11},
-  bass: {
-    sound: "DRONE STRING", player: "DRONE STRING",
-    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
-    level: -13, reverb: 21,
-  },
+  bass: {sound: "DRONE STRING", player: "DRONE STRING", level: -13, reverb: 21},
   chords: {
     sound: "OUD", player: "OUD",
-    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    line: [[4, 2, 1], [5, 3, 1], [6, 4, 1], [7, 3, 1], [8, 2, 1], [9, 1, 3]],
     plays: "line", level: 23, pan: -14, reverb: 43,
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
-    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
-    phrases: "pairs", sings: "MAQAM", level: -13, pan: 14, chorus: 10, reverb: 50,
+    line: [[[0, 2, 1], [1, 3, 1], [2, 4, 1], [3, 3, 1], [4, 2, 1], [5, 1, 5]], [[0, 4, 3], [3, 5, 1], [4, 4, 1], [5, 5, 1], [6, 4, 1], [7, 5, 1], [8, 4, 4]], [[0, 1, 2], [2, 1, 1], [3, 2, 1], [4, 1, 6]]],
+    sings: "MAQAM", level: -13, pan: 14, chorus: 10, reverb: 50,
     moves: {shape: "vibrato", depth: 1},
   },
   style: {sound: "world", mix: "PERSIAN", band: "classical orch", glue: 2},

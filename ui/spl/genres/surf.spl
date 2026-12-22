@@ -15,7 +15,7 @@ let genre = {
     level: 2, dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "SQUARE BASS", player: "BASS",
+    sound: "FINGER BASS", player: "BASS",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 5, 1], [10, 5, 1], [12, 5, 1], [14, 5, 1]],
     level: 0, effect: {type: "warm", amount: 40, mix: 70},
   },

@@ -1,11 +1,11 @@
-# SKA
+# SKA: quick, the off-beat on guitar and piano with the saxes, a walking bass and the horns on the tune.
 let genre = {
-  name: "SKA", from: "MENTO", year: 1962, tempo: 160,
-  feel: {on: 8},
+  name: "SKA", from: "MENTO", year: 1962, tempo: [128, 168],
+  feel: {swing: 58, on: 8},
   key: "A#",
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 5, 6, 4], lean: false},
+  harmony: {verse: [[1, 4, 5, 1], [1, 6, 2, 5]], chorus: [1, 5, 6, 4], lean: false},
   drums: {
-    kick: [0, 8],
+    kick: [4, 12],
     snare: [],
     hat: [2, 6, 10, 14],
     rim: [4, 12],
@@ -13,17 +13,17 @@ let genre = {
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    line: [[2, 4, 3], [5, 6, 1], [7, 5, 1], [9, 1, 1], [14, 6, 2]],
+    line: [[[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 6, 4]], [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 5, 4]], [[0, 8, 4], [4, 7, 4], [8, 6, 4], [12, 5, 4]]],
     walks: true, level: 7,
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
-    line: [[2, 3, 1], [10, 1, 1], [14, 5, 1]],
+    sound: {"CLEAN GUITAR": 3, "UPRIGHT PIANO": 2}, player: "GUITAR",
+    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: "clean", level: 24, pan: -12, echo: 20, reverb: 25,
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "BRASS SECTION", player: "HORNS",
+    sound: {"BRASS SECTION": 3, TROMBONE: 2, "TENOR SAX": 2}, player: "HORNS",
     line: [[0, 6, 1], [4, 5, 1], [6, 6, 1]],
     sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,

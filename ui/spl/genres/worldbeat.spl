@@ -5,6 +5,7 @@ let genre = {
   harmony: {
     follow: "semitone", verse: [1, 4, 5, 4], chorus: [1, 4, 5, 4], held: false,
   },
+  practice: none,
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],
@@ -22,7 +23,7 @@ let genre = {
   chords: {
     sound: "POLY SYNTH", player: "SYNTH",
     line: [[0, 5, 1], [2, 1, 1], [4, 1, 1], [6, 4, 1], [8, 3, 1], [12, 3, 1], [14, 1, 1]],
-    amp: none, level: -9, dark: 0, pan: -25, chorus: 40, echo: 0, reverb: 21,
+    plays: "chords", amp: none, level: -9, dark: 0, pan: -25, chorus: 40, echo: 0, reverb: 21,
     effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },

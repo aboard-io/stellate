@@ -2,8 +2,11 @@
 let genre = {
   name: "DEEP FUNK", from: "FUNK", year: 1970, tempo: 110,
   feel: {swing: 59},
-  scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {follow: "stay", chorus: [1, 7, 4, 5], bridge: [2, 4, 1, 7]},
+  key: "E", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [[1, 1, 1, 4], [1, 1, 1, 1]], chorus: [[4, 4, 1, 1], [4, 1, 5, 1]],
+    bridge: [2, 4, 1, 7],
+  },
   drums: {
     kick: [0, 3, 10],
     snare: [1, 4, 7, 9, 12, 13, 15],

@@ -1,22 +1,27 @@
-# MUWASHSHAH
+# MUWASHSHAH: a chorus and a soloist in a limping cycle of ten, struck low on 1, 6 and 7 and light on 4 and 8.
 let genre = {
   name: "MUWASHSHAH", from: "ANDALUSI", group: "ARAB MAQAM", year: 1200, place: "Cairo",
-  tempo: 88,
+  tempo: [92, 112], meter: "5/4",
   feel: {loose: false},
   key: "C",
   harmony: {held: true, settle: false},
+  form: {plan: "aaba"},
   drums: {
-    hat: [0, 3, 6, 8, 11, 14],
+    kick: [{at: 0, hard: true}, 10, 12],
+    hat: [{at: 4, chance: 30}, {at: 18, chance: 40}],
+    rim: [6, 14],
     plays: true, level: 14, dark: 1, reverb: 23,
   },
-  bass: {line: [[0, 1, 8], [8, 5, 8]], level: 22, reverb: 20},
+  bass: {line: [[0, 1, 10], [10, 5, 10]], level: 22, reverb: 20},
   chords: {
-    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    sound: "OUD",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 5, 4], [10, 4, 2], [12, 3, 2], [14, 2, 2], [16, 1, 4]],
     level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    line: [[0, 4, 2], [2, 6, 2], [4, 7, 2], [6, 6, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 3, 2]],
+    sound: {"CHOIR 4": 3, "VOX LEAD": 3},
+    line: [[[0, 5, 6], [6, 4, 4], [10, 5, 2], [12, 6, 2], [14, 5, 6]], [[2, 1, 2], [4, 3, 2], [6, 4, 4], [10, 3, 2], [12, 2, 2], [14, 1, 6]]],
     level: -9, dark: 2, pan: -2, echo: 15, reverb: 34, moves: none,
   },
   style: {band: "world trad", glue: 2},

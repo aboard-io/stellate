@@ -1,12 +1,14 @@
 # SKA PUNK
 let genre = {
   name: "SKA PUNK", from: "SKA", group: "PUNK", year: 1996, place: "Long Beach", tempo: 94,
+  feel: {swing: 50},
   key: "G",
   harmony: {
     verse: [4, 5, 1, 6], chorus: [4, 5, 1, 6], bridge: [1, 5, 6, 4], held: false,
   },
   form: {plan: "punk"},
   drums: {
+    kick: [0, 8],
     snare: [4, 12],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],

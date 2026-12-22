@@ -1,22 +1,26 @@
-# OLD-TIME
+# OLD-TIME: fiddle and banjo on the tune together, all the way through. Long, short-short in the bow, a drone
+# string ringing, and nobody takes a solo.
 let genre = {
   name: "OLD-TIME", from: "SCOTSFIDDLE", group: "STRING BAND", year: 1935, place: "Galax",
-  tempo: 126,
-  feel: {swing: 58, on: 16},
-  harmony: {verse: [1, 1, 5, 5, 1, 1, 5, 1], chorus: [1, 1, 5, 5, 1, 1, 5, 1]},
+  tempo: [112, 128],
+  feel: {swing: 54, on: 16},
+  scale: "major", tune_scale: "major",
+  harmony: {verse: [[1, 1, 1, 5], [1, 7, 1, 1]], chorus: [1, 1, 5, 5, 1, 1, 5, 1]},
   drums: {kit: "PERC", reverb: 5},
   bass: {
-    line: [[0, 1, 1], [5, 5, 1], [7, 1, 1], [8, 1, 1], [10, 5, 1], [13, 1, 1], [14, 1, 1]],
+    sound: "UPRIGHT BASS",
+    line: [[0, 1, 3], [8, 5, 3]],
     level: 10, reverb: 14,
   },
   chords: {
     sound: "BANJO", player: "BANJO",
-    line: [[2, 1, 1]],
-    level: -2, pan: -19, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},
+    line: [[[0, 1, 2], [4, 3, 1], [6, 5, 1], [8, 1, 2], [12, 3, 1], [14, 5, 1]], [[0, 5, 2], [4, 3, 1], [6, 5, 1], [8, 1, 2], [12, 3, 1], [14, 5, 1]]],
+    plays: "line", level: -2, pan: -19, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    line: [[0, 5, 1], [1, 2, 1], [5, 1, 1], [7, 2, 1], [8, 3, 1], [11, 2, 1], [14, 3, 1], [15, 3, 1]],
+    line: [[[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 3, 2], [6, 2, 1], [7, 3, 1], [8, 1, 2], [10, 2, 1], [11, 3, 1], [12, 5, 4]], [[0, 8, 2], [2, 8, 1], [3, 8, 1], [4, 6, 2], [6, 5, 1], [7, 6, 1], [8, 5, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]]],
     sings: "COUNTRY", level: -13, pan: 18, reverb: 32, grows: none,
   },
+  voice: {sound: "FIDDLE", line: [[0, 8, 8], [8, 5, 8]], level: -24},
   style: {mix: "BLUEGRASS"},
 }

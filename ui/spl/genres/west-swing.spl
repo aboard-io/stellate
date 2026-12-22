@@ -1,9 +1,11 @@
 # WEST SWING
 let genre = {
   name: "WEST SWING", from: "SWING", group: "COUNTRY", year: 1940, place: "Tulsa", tempo: 116,
-  feel: {swing: 66},
-  harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  feel: {swing: 62},
+  harmony: {voicing: "jazz", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  form: {energy: "auto"},
   drums: {
+    kick: [0, 4, 8, 12],
     snare: [4, 12],
     hat: [0, 1, 2, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     rim: [7],
@@ -23,4 +25,5 @@ let genre = {
     line: [[0, 5, 1], [4, 5, 1], [6, 2, 1], [7, 2, 1], [8, 2, 1], [11, 2, 1], [12, 1, 1], [15, 2, 1]],
     level: -15, pan: 14, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  voice: {sound: none, line: none},
 }

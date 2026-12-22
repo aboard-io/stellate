@@ -1,23 +1,26 @@
-# TASNIF
+# TASNIF: a composed song in six, steady and slow, verses with a refrain, goblet drum under the lute.
 let genre = {
   name: "TASNIF", from: "DASTGAH",
-  about: "The Homayun preset places the second between two piano keys", year: 1924, tempo: 78,
+  about: "The Homayun preset places the second between two piano keys", year: 1924,
+  tempo: [108, 132], meter: "6/8",
   feel: {loose: true},
   key: "E", scale: "homayun", tune_scale: "homayun", tuning: "HOMAYUN",
   harmony: {lean: false},
-  form: {plan: "song", even: false},
-  drums: {level: -4, reverb: 9},
-  bass: {
-    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
-    level: 16, reverb: 14,
+  form: {plan: "strophic", energy: "auto", even: false},
+  practice: none,
+  drums: {
+    kick: [{at: 0, hard: true}, {at: 7, chance: 30}],
+    rim: [{at: 3, chance: 30}, 4, 6, {at: 9, chance: 30}, 10],
+    plays: true, kit: "MODELED WORLD", level: -14, reverb: 9,
   },
+  bass: {line: [[0, 1, 6], [6, 5, 6]], level: 16, reverb: 14},
   chords: {
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 3, 1]],
+    line: [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 4, 2], [8, 3, 2], [10, 2, 2]],
     level: 22, pan: -11, reverb: 31,
   },
   lead: {
-    line: [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
-    phrases: "long", level: -25, pan: 5, chorus: 0, echo: 10, reverb: 31,
+    line: [[[0, 5, 4], [4, 4, 2], [6, 3, 4], [10, 2, 2]], [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 4, 6]]],
+    phrases: "pairs", level: -25, pan: 5, chorus: 0, echo: 10, reverb: 31,
     moves: {shape: "vibrato", depth: 2},
   },
   style: {band: "folk country blues", glue: 3},

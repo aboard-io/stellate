@@ -1,25 +1,26 @@
-# URLYRE
+# URLYRE: a big lyre plucked low, the same few notes round and round, and a voice reciting over it. The tuning
+# and the tunes are a guess.
 let genre = {
-  name: "URLYRE", group: "ANCIENT", year: -2500, place: "Ur", tempo: 76,
+  name: "URLYRE", group: "ANCIENT", year: -2500, place: "Ur", tempo: [66, 84],
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
   },
   form: {plan: "arc", even: true},
   drums: {plays: false, kit: "WORLD PERC", reverb: 18},
   bass: {
-    sound: "DRONE STRING", player: "DRONE STRING",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    sound: "LUTE", player: "DRONE STRING",
+    line: [[0, 1, 2], [2, 5, 2], [4, 8, 2], [6, 5, 2], [8, 1, 2], [10, 5, 2], [12, 6, 2], [14, 5, 2]],
     level: -14, reverb: 22,
   },
   chords: {
     sound: "HARP", player: "HARP",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    line: [[0, 1, 4], [8, 1, 4]],
     plays: "line", level: 29, pan: -1, reverb: 37,
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
-    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
-    phrases: "pairs", sings: "ANCIENT", level: -14, pan: 22, reverb: 37,
+    line: [[[0, 5, 1], [1, 5, 1], [2, 5, 2], [4, 5, 1], [5, 6, 1], [6, 5, 2], [8, 3, 6]], [[2, 3, 2], [4, 3, 1], [5, 4, 1], [6, 5, 4], [10, 3, 2], [12, 1, 4]]],
+    sings: "ANCIENT", level: -14, pan: 22, reverb: 37,
   },
   style: {sound: "early", mix: "ANCIENT", band: "jazz bossa", glue: 2},
 }

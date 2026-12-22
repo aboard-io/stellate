@@ -1,11 +1,13 @@
 # DANCE-POP
 let genre = {
   name: "DANCE-POP", from: "DISCO", group: "CLUB POP", year: 1983, tempo: 116,
-  feel: {swing: 68},
+  feel: {swing: 52},
   scale: "major", tune_scale: "major",
   harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
   drums: {
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [],
+    tom: [],
     kit: "CLUB", level: 12, dark: 1, reverb: 9,
   },
   bass: {

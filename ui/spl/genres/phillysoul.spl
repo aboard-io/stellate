@@ -1,7 +1,9 @@
 # PHILLYSOUL
 let genre = {
   name: "PHILLYSOUL", from: "SOUL", year: 1972, place: "Philadelphia", dated: "stellate",
-  tempo: 108, key: "F",
+  tempo: 108,
+  feel: {swing: 56},
+  key: "F",
   harmony: {
     verse: [1, 4, 2, 5, 1, 4, 2, 5], chorus: [1, 4, 2, 5, 1, 4, 2, 5], split: true,
   },

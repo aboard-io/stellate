@@ -1,10 +1,10 @@
 # BRITPOP
 let genre = {
-  name: "BRITPOP", from: "JANGLE POP", year: 1994, tempo: 92,
-  feel: {swing: 50, on: 16},
-  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  name: "BRITPOP", from: "JANGLE POP", year: 1994, tempo: 92, key: "G", scale: "mixolydian",
+  tune_scale: "mixolydian",
   harmony: {
-    verse: [7, 4, 1, 4], chorus: [7, 4, 1, 4], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    follow: "semitone", verse: [7, 4, 1, 4], chorus: [7, 4, 1, 4],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   drums: {
     kick: [0, 6, 8, 10],
@@ -19,8 +19,8 @@ let genre = {
   chords: {
     sound: "JAZZ ORGAN", player: "PAD",
     line: [[2, 5, 1], [6, 1, 1], [10, 1, 2], [14, 4, 1]],
-    amp: none, level: -11, dark: 0, pan: -4, chorus: 15, reverb: 31, effect: none, moves: none,
-    grows: {type: "TAPE", low: 5, high: 16},
+    plays: "chords", amp: none, level: -11, dark: 0, pan: -4, chorus: 15, reverb: 31,
+    effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     line: [[2, 1, 1], [7, 2, 1], [9, 4, 1], [10, 5, 1], [11, 5, 1], [14, 4, 1]],

@@ -159,7 +159,7 @@ for (const [who, role] of Object.entries(EXTRAS)) {
   const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
   F(who + '.sound', (v, f, c) => text(v) || names(v, c.sound, 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v.toUpperCase(); }, who === 'voice' ? 'Another voice beside the lead' : 'A layer behind the band', 'sound');
   F(who + '.line', line, r => of(r)?.theme ? lineOf(of(r).theme, METERS[meterOf(r)]) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
-  F(who + '.level', whole(-60, 60), r => of(r)?.trim || (of(r) ? 0 : undefined), (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
+  F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
 }
 // how it is produced: the lists the composer keeps by kind of music
 F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, 'The kind of record it sounds like', 'style');
@@ -207,9 +207,9 @@ function blend(a, b, amount) {
   const lerp = (x, y) => { if (x === undefined || y === undefined) return t < 0.5 ? x : y; const p = ends(x), q = ends(y), r = [mid(p[0], q[0]), mid(p[p.length - 1], q[q.length - 1])]; return r[0] === r[1] ? r[0] : r; };
   if (t >= 0.5) for (const p of ['meter', 'scale', 'tune_scale', 'harmony', 'form', 'practice', 'tuning']) if (b[p] === undefined) delete o[p]; else o[p] = copy(b[p]);
   o.tempo = lerp(a.tempo, b.tempo); o.feel = Object.assign({}, (t < 0.5 ? a : b).feel, { swing: lerp(a.feel.swing, b.feel.swing) });
-  const n = METERS[o.meter] || 16, hits = (d, k, w, len, into) => { for (const h of d?.[k] || []) { const at = Math.floor((isMap(h) ? h.at : h) * n / len); into.set(at, (into.get(at) || 0) + w * ((isMap(h) && h.chance) || 100)); } };
+  const n = METERS[o.meter] || 16, hits = (d, k, w, len, into) => { for (const h of d?.[k] || []) { const at = Math.floor((isMap(h) ? h.at : h) * n / len); const [c, hard] = into.get(at) || [0, 0], more = w * ((isMap(h) && h.chance) || 100); into.set(at, [c + more, hard + (isMap(h) && h.hard ? more : 0)]); } };
   o.drums = {}; for (const f of FIELDS) if (/^(drums|bass|chords|lead)\./.test(f.path)) { const x = get(a, f.path), y = get(b, f.path), key = f.path.split('.')[1];
-    if (LANES[key]) { const w = new Map(); hits(a.drums.plays ? a.drums : null, key, 1 - t, N, w); hits(b.drums.plays ? b.drums : null, key, t, M, w); set(o, f.path, [...w].sort((p, q) => p[0] - q[0]).flatMap(([at, c]) => c >= 95 ? [at] : c < 8 ? [] : [{ at, chance: Math.round(c) }])); }
+    if (LANES[key]) { const w = new Map(); hits(a.drums.plays ? a.drums : null, key, 1 - t, N, w); hits(b.drums.plays ? b.drums : null, key, t, M, w); set(o, f.path, [...w].sort((p, q) => p[0] - q[0]).flatMap(([at, [c, hard]]) => { if (c < 8) return []; const h = { at }; if (hard > c / 2) h.hard = true; if (c < 95) h.chance = Math.round(c); return [Object.keys(h).length > 1 ? h : at]; })); }
     else if (key === 'plays' && f.path.startsWith('drums')) set(o, f.path, t < 0.5 ? x || (y && t >= 0.2) : y || (x && t <= 0.8));
     else if (key === 'sound' || key === 'kit') set(o, f.path, same(x, y) ? x : mixNames(x, y, t));
     else if (['level', 'pan', 'chorus', 'echo', 'reverb', 'dark'].includes(key)) set(o, f.path, lerp(x, y));

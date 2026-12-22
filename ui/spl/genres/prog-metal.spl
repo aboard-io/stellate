@@ -1,25 +1,29 @@
-# PROG METAL
+# PROG METAL: riffs in seven, keyboards beside the guitars, and long pieces in several parts.
 let genre = {
-  name: "PROG METAL", from: "THRASH METAL", group: "METAL", year: 1988, tempo: 145,
-  scale: "minor", tune_scale: "minor",
-  harmony: {chorus: [6, 7, 1, 3], bridge: [4, 6, 7, 1]},
+  name: "PROG METAL", from: "THRASH METAL", group: "METAL", year: 1988, tempo: [132, 156],
+  meter: "7/8", scale: "minor", tune_scale: "minor",
+  harmony: {verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3], bridge: [4, 6, 7, 1]},
   form: {plan: "arc"},
   drums: {
-    kick: [0, 4, 8, 12],
-    snare: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 11, 12, 13, 14],
-    open_hat: [14],
+    kick: [0, 4, {at: 6, chance: 40}, 8, 11],
+    snare: [4, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12],
     level: 3, reverb: 8,
   },
   bass: {
     player: "BASS",
-    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [7, 1, 1], [10, 8, 1], [12, 6, 1], [13, 4, 1], [14, 6, 1], [15, 4, 1]],
+    line: [[0, 1, 1], [1, 1, 1], [2, 3, 1], [4, 1, 1], [6, 4, 1], [7, 1, 1], [8, 1, 1], [10, 5, 1], [12, 6, 1]],
     level: 10, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
   },
-  chords: {line: [[4, 5, 1], [8, 4, 1], [10, 5, 1], [12, 1, 1]], pan: -11},
+  chords: {
+    line: [[0, 1, 2], [4, 1, 2], [8, 5, 2], [12, 3, 2]],
+    plays: "chords", pan: -11,
+  },
   lead: {
-    line: [[0, 3, 1], [2, 2, 2], [7, 1, 1], [9, 1, 1], [11, 1, 1]],
+    sound: {"VOX LEAD": 3, "SOARING LEAD": 2},
+    line: [[[0, 5, 4], [4, 4, 2], [6, 3, 4], [10, 2, 4]], [[2, 8, 6], [8, 7, 2], [10, 5, 4]]],
     sings: "METAL TENOR", level: -13, pan: 11, reverb: 21,
   },
+  texture: {sound: "STRING MACHINE", level: -16},
   style: {sound: "metal"},
 }

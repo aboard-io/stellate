@@ -1,31 +1,34 @@
-# PIZZICA
+# PIZZICA: a fast six on the tambourine that does not let up, fiddle and squeezebox over two chords.
 let genre = {
-  name: "PIZZICA", group: "FOLK", year: 1959, place: "Galatina", tempo: 138,
-  feel: {swing: 69, loose: true},
+  name: "PIZZICA", group: "FOLK", year: 1959, place: "Galatina", tempo: [168, 192],
+  meter: "6/8",
+  feel: {loose: true},
   key: "A#", scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3], bridge: [4, 3, 7, 1],
+    follow: "stay", verse: [1, 1, 5, 1], chorus: [4, 1, 5, 1], bridge: [4, 3, 7, 1],
   },
   form: {plan: "dance", even: true},
   drums: {
-    kick: [0, 4, 8, 12],
-    hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
+    kick: [{at: 0, hard: true}, 6],
+    hat: [0, 2, 4, 6, 8, 10],
+    open_hat: [{at: 4, chance: 40}, {at: 10, chance: 40}],
+    rim: [4, 10],
     kit: "ROOM", level: -5, reverb: 18,
   },
   bass: {
     sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[1, 5, 1], [7, 1, 1], [9, 5, 1], [10, 5, 1], [11, 1, 3], [14, 5, 1], [15, 1, 1]],
+    line: [[0, 1, 4], [6, 5, 4]],
     level: 23, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "SOLO VIOLIN", player: "VIOLIN",
-    line: [[2, 3, 1], [6, 1, 1], [10, 3, 1], [14, 1, 1]],
+    sound: {ACCORDION: 4, "STEEL GUITAR": 2}, player: "VIOLIN",
+    line: [[0, 3, 2], [4, 3, 1], [6, 3, 2], [10, 3, 1]],
     level: -4, pan: -19, reverb: 23, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
-    line: [[0, 1, 1], [5, 8, 1], [6, 7, 1], [9, 7, 1], [11, 3, 1], [12, 5, 1], [13, 3, 1]],
+    line: [[[0, 5, 2], [2, 5, 2], [4, 4, 2], [6, 3, 4], [10, 2, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2]]],
     phrases: "pairs", in_thirds: true, sings: "FOLK", level: -12, dark: 2, pan: -4, echo: 10,
     reverb: 32, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },

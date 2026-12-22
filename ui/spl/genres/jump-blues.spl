@@ -2,7 +2,7 @@
 let genre = {
   name: "JUMP BLUES", from: "BOOGIEWOOGIE", group: "BLUES", year: 1946, place: "Los Angeles",
   tempo: 158,
-  feel: {loose: true},
+  feel: {swing: 62, loose: true},
   key: "F",
   harmony: {settle: true, split: true},
   form: {plan: "aaba", even: false},

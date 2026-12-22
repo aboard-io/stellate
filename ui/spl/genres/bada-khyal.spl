@@ -1,16 +1,22 @@
 # BADA KHYAL
 let genre = {
-  name: "BADA KHYAL", from: "DHRUPAD", year: 1740, place: "Delhi", tempo: 76, scale: "dorian",
-  tune_scale: "dorian",
+  name: "BADA KHYAL", from: "DHRUPAD", year: 1740, place: "Delhi", tempo: [50, 64],
+  scale: "dorian", tune_scale: "dorian",
+  form: {energy: "auto"},
   drums: {
     kick: [0, 4, 12, 14],
     hat: [0, 4, 8, 12],
     rim: [1, 6, 7, 8, 9],
     plays: true, level: 1, reverb: 12,
   },
-  bass: {reverb: 29},
+  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]], reverb: 29},
   chords: {
-    sound: "SOLO VIOLIN", player: "SOLO VIOLIN", level: 24, pan: -19, reverb: 38,
+    sound: "SOLO VIOLIN", player: "SOLO VIOLIN",
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    level: 24, pan: -19, reverb: 38,
   },
-  lead: {sings: "RAGA", level: -7, pan: 24, reverb: 47},
+  lead: {
+    line: [[[0, 5, 6], [6, 4, 1], [7, 5, 1], [8, 3, 4], [12, 2, 2], [14, 3, 2]], [[0, 1, 4], [4, 2, 1], [5, 3, 3], [8, 4, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]]],
+    sings: "RAGA", level: -7, pan: 24, reverb: 47,
+  },
 }

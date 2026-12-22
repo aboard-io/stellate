@@ -3,11 +3,12 @@ let genre = {
   name: "DUNGEONSYNTH", from: "AMBIENT", year: 1994, place: "Notodden", tempo: 80,
   scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1],
+    voicing: "sevenths", verse: [1, 1, 1, 1], chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1],
   },
+  form: {energy: "auto"},
   drums: {
     rim: [],
-    plays: false, kit: "ORCHESTRA", echo: 30, reverb: 60,
+    kit: "ORCHESTRA", echo: 30, reverb: 60,
   },
   bass: {
     sound: "LADDER BASS", player: "UPRIGHT",
@@ -25,5 +26,6 @@ let genre = {
     sings: "OPERA SOPRANO", level: -20, pan: 24, echo: 58, reverb: 60,
     grows: {type: "HALL 16", low: 8, high: 20},
   },
+  texture: {sound: none, level: none},
   style: {mix: "SCORE"},
 }

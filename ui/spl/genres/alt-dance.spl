@@ -2,11 +2,16 @@
 let genre = {
   name: "ALT DANCE", from: "HOUSE", group: "DANCE ROCK", year: 1990, place: "Glasgow",
   tempo: 124,
-  harmony: {voicing: "triads", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  feel: {swing: 53},
+  key: "A", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "triads", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], bridge: [1, 1, 6, 5],
+  },
   drums: {
     snare: [4, 12],
     clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
     kit: "ELECTRONIC", level: 6, reverb: 11,
   },
   bass: {
@@ -15,7 +20,7 @@ let genre = {
     walks: true, level: 7, reverb: 3,
   },
   chords: {
-    player: "STRINGS",
+    sound: "FM ORGAN", player: "STRINGS",
     line: [[2, 3, 1], [6, 5, 1], [10, 7, 1], [14, 7, 1]],
     level: -6, pan: -16, echo: 8, reverb: 31,
   },

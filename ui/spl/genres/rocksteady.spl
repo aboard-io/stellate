@@ -2,7 +2,7 @@
 let genre = {
   name: "ROCKSTEADY", from: "SKA", year: 1966, tempo: 78,
   feel: {swing: 57, on: 16},
-  harmony: {chorus: [1, 6, 4, 5]},
+  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
   drums: {
     kick: [8],
     snare: [8],

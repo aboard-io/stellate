@@ -15,7 +15,7 @@ let genre = {
   chords: {
     sound: "FULL ORGAN", player: "ORGAN",
     line: [[0, 1, 1], [8, 1, 2], [12, 1, 1]],
-    level: -13, pan: -12, reverb: 55, grows: none,
+    plays: "chords", level: -13, pan: -12, reverb: 55, grows: none,
   },
   lead: {
     line: [[0, 5, 1], [1, 5, 1], [3, 2, 1], [4, 4, 1], [8, 5, 1], [10, 4, 1], [11, 4, 1], [13, 5, 1], [14, 2, 2]],

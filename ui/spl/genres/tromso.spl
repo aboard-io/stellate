@@ -1,13 +1,17 @@
 # TROMSO
 let genre = {
-  name: "TROMSO", from: "HOUSE", year: 2001, place: "Tromsø", tempo: 104, scale: "minor",
-  tune_scale: "minor",
-  harmony: {voicing: "triads", verse: [1, 6, 4, 7], chorus: [1, 6, 4, 7]},
+  name: "TROMSO", from: "HOUSE", year: 2001, place: "Tromsø", tempo: 104,
+  feel: {swing: 53},
+  key: "A", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [1, 6, 4, 7], chorus: [1, 6, 4, 7], bridge: [1, 1, 6, 5],
+  },
   drums: {
     snare: [4, 12],
     clap: [],
     hat: [2, 6, 10, 13, 14],
     open_hat: [],
+    rim: [],
     level: 17, dark: 1, reverb: 9,
   },
   bass: {
@@ -16,7 +20,7 @@ let genre = {
     level: 11, reverb: 4,
   },
   chords: {
-    player: "PAD",
+    sound: "FM ORGAN", player: "PAD",
     line: [[2, 3, 1], [6, 1, 1], [10, 1, 1], [14, 5, 1]],
     level: -4, pan: -11, echo: 8,
   },

@@ -21,14 +21,14 @@ try {
 
   await k('tempo').fill('126'); await k('tempo+').fill('4'); assert.deepEqual(await whole('tempo'), [122, 130]);
   await k('swing').fill('60'); assert.equal(await whole('feel.swing'), 60);
-  await k('deg4').click(); await k('deg1').press('Enter'); assert.deepEqual((await whole('harmony.verse')).slice(0, 2), [4, 1]);
+  await k('deg4').click(); await k('deg1').press('Enter'); assert.deepEqual((await whole('harmony.verse'))[0].slice(0, 2), [4, 1]);
   ok('tempo, swing and a progression');
 
   await k('en3').press('ArrowUp'); assert.equal((await whole('form.energy')).length, 8); await k('fix').click(); await rest(); await k('len0').selectOption('4'); assert.equal((await whole('form.sections'))[0].bars, 4);
   ok('energy and sections');
 
   const line = page.locator('.gp-lines.bass'); await line.evaluate(x => x.scrollIntoView({ block: 'center' })); const b = await line.boundingBox(); await page.mouse.move(b.x + b.width * 0.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.down(); await page.mouse.move(b.x + b.width * 1.5 / 16, b.y + b.height * 3.5 / 8); await page.mouse.up();
-  assert.deepEqual((await whole('bass.line'))[0], [0, 5, 2]); await line.focus(); await line.press('ArrowUp'); await line.press('Shift+ArrowRight'); await line.press('Space'); assert.ok((await whole('bass.line')).some(n => n[1] === 6));
+  assert.deepEqual((await whole('bass.line'))[0][0], [0, 5, 2]); await line.focus(); await line.press('ArrowUp'); await line.press('Shift+ArrowRight'); await line.press('Space'); assert.ok((await whole('bass.line'))[0].some(n => n[1] === 6));
   await k('bassSUB BASS').click(); await k('find').fill('ACID'); await k('pickACID BOX').click(); assert.equal(await whole('bass.sound'), 'ACID BOX'); await k('bass+').click(); await k('pickFM BASS').click(); assert.deepEqual(await whole('bass.sound'), { 'ACID BOX': 1, 'FM BASS': 1 });
   ok('a line drawn, a sound picked, and a second one for some songs');
 

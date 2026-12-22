@@ -8,8 +8,8 @@ let genre = {
     voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7],
     bridge: [4, 6, 7, 1], held: true,
   },
+  practice: none,
   drums: {
-    kick: [0, 4, 8, 12],
     snare: [8],
     clap: [4, 12],
     hat: [2, 6, 10, 14],
@@ -26,7 +26,7 @@ let genre = {
   chords: {
     sound: "POLY SYNTH", player: "POLY SYNTH",
     line: [[2, 3, 1], [6, 1, 2]],
-    amp: none, level: -1, dark: 0, pan: -1, chorus: 20, echo: 8, reverb: 27,
+    plays: "chords", amp: none, level: -1, dark: 0, pan: -1, chorus: 20, echo: 8, reverb: 27,
     effect: {type: "phaser", amount: 50, mix: 80},
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: none,
   },
@@ -36,5 +36,6 @@ let genre = {
     effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
+  voice: {sound: none, line: none},
   style: {sound: "house", band: "house acid", glue: 5},
 }

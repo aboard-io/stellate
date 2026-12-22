@@ -1,9 +1,7 @@
 # INSTR HIP
 let genre = {
   name: "INSTR HIP", from: "BOOM BAP", group: "BEAT MUSIC", year: 1996, place: "San Francisco",
-  tempo: 88,
-  feel: {swing: 60},
-  scale: "minor", tune_scale: "minor",
+  tempo: 88, scale: "minor", tune_scale: "minor",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
   },
@@ -11,6 +9,7 @@ let genre = {
     kick: [0, 3, 6, 9, 12],
     snare: [4, 7, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
+    open_hat: [],
     kit: "ROOM", level: 5, dark: 1, reverb: 4,
   },
   bass: {

@@ -1,28 +1,26 @@
-# DHRUPAD
+# DHRUPAD: a deep voice over a drone, without words or beat at first, one note at a time, slowly upward.
 let genre = {
-  name: "DHRUPAD", from: "RAGA", year: 1501, place: "Gwalior", dated: "stellate", tempo: 70,
+  name: "DHRUPAD", from: "RAGA", year: 1501, place: "Gwalior", dated: "stellate",
+  tempo: [48, 62],
   feel: {loose: false},
   key: "G", scale: "phrygian", tune_scale: "phrygian",
   harmony: {held: false, settle: true, lean: true},
-  form: {even: true},
+  form: {energy: "rise", even: true},
   drums: {
     tom: [],
     rim: [],
     plays: false, level: 0, reverb: 5,
   },
-  bass: {
-    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
-    level: -12, reverb: 24,
-  },
+  bass: {line: [[0, 1, 8], [8, 5, 8]], level: -12, reverb: 24},
   chords: {
     player: "DRONE STRING",
-    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    line: [[0, 1, 16]],
     level: 22, pan: 0, chorus: 0, reverb: 36,
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
-    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
-    phrases: "pairs", sings: "DHRUPAD", level: -11, dark: 0, pan: 15, chorus: 10, echo: 0,
+    line: [[[0, 1, 8], [8, -1, 2], [10, 1, 6]], [[0, 2, 5], [5, 1, 1], [6, 2, 2], [8, 3, 3], [11, 2, 1], [12, 1, 4]], [[0, 4, 2], [2, 5, 8], [10, 4, 2], [12, 5, 4]]],
+    phrases: "vary", sings: "DHRUPAD", level: -11, dark: 0, pan: 15, chorus: 10, echo: 0,
     reverb: 46, moves: {shape: "vibrato", depth: 1},
   },
   style: {glue: 2},

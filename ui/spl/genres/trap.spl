@@ -1,33 +1,35 @@
-# TRAP
+# TRAP: written fast and felt slow. One snare in the middle, a tuned kick for a bass, and hats that break into
+# rolls at the ends of phrases.
 let genre = {
-  name: "TRAP", from: "STHN HIP-HOP", year: 2003, tempo: 140,
+  name: "TRAP", from: "STHN HIP-HOP", year: 2003, tempo: [132, 150],
   feel: {swing: 52, loose: false},
-  key: "C#", scale: "harmonic minor", tune_scale: "harmonic minor",
+  key: "C#", scale: "minor", tune_scale: "harmonic minor",
   harmony: {
-    voicing: "triads", verse: [1, 1, 6, 5], chorus: [1, 1, 6, 5], bridge: [6, 4, 1, 5],
-    held: true,
+    voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 6, 6]],
+    chorus: [[1, 1, 6, 5], [1, 6, 1, 5]], bridge: [6, 4, 1, 5], held: true,
   },
   drums: {
-    kick: [0, 6, 10],
-    snare: [8],
-    hat: [0, 2, 4, 6, 8, 9, 10, 12, 14, 15],
+    kick: [0, {at: 3, chance: 25}, {at: 6, chance: 55}, {at: 7, chance: 20}, 10, {at: 11, chance: 25}, {at: 14, chance: 25}],
+    snare: [{at: 8, hard: true}],
+    hat: [0, 2, 4, 6, {at: 7, chance: 25}, 8, {at: 9, chance: 35}, 10, 12, 14, {at: 15, chance: 40}],
     rim: [],
     rolls: true, with_bass: false, level: 3, reverb: 10,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
     player: "BOOM",
-    line: [[0, 1, 1], [4, 4, 1], [9, 6, 1], [10, 1, 1]],
+    line: [[[0, 1, 5], [6, 1, 3], [10, 6, 5]], [[0, 1, 3], [3, 1, 3], [10, 5, 2], [14, 7, 2]], [[0, 1, 8], [10, 1, 6]]],
     level: -8, effect: {type: "warm", amount: 50, mix: 70},
   },
   chords: {
-    sound: "TUBULAR BELLS", player: "BELLS",
-    line: [[0, 5, 1], [6, 5, 1], [10, 7, 2]],
+    sound: {"TUBULAR BELLS": 3, "MUSIC BOX": 2, "UPRIGHT PIANO": 3, PIZZICATO: 2},
+    player: "BELLS",
+    line: [[[0, 5, 1], [6, 5, 1], [10, 7, 2]], [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 3, 2], [8, 6, 2], [10, 5, 2], [12, 3, 4]], [[0, 8, 3], [3, 7, 3], [6, 5, 10]]],
     plays: "line", level: -2, pan: -12, echo: 40, reverb: 40, effect: none, moves: none,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: {FLUTE: 3, "VOX LEAD": 5}, player: "FLUTE",
     line: [[0, 5, 1], [1, 5, 1], [7, 4, 1], [8, 1, 1], [9, 1, 1], [13, 3, 1], [14, 4, 2]],
     level: -27, pan: 12, echo: 30, reverb: 45, grows: none,
   },

@@ -1,24 +1,26 @@
-# AMBIENT
+# AMBIENT: no beat and no cadence. Long notes in one mode, each layer on its own length, so that they never line
+# up twice.
 let genre = {
-  name: "AMBIENT", from: "DRONE", year: 1978, place: "London", scale: "lydian",
+  name: "AMBIENT", from: "DRONE", year: 1978, place: "London", tempo: [60, 72], scale: "lydian",
   tune_scale: "lydian",
   harmony: {
-    follow: "degree", verse: [1, 1, 4, 4, 6, 6, 5, 5], chorus: [1, 1, 4, 4, 6, 6, 5, 5],
-    bridge: [1, 5, 6, 4],
+    voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 2, 2]], bridge: [2, 2, 1, 1],
   },
+  form: {energy: "wave"},
   drums: {
     rim: [8],
-    plays: true, echo: 60, reverb: 90,
+    echo: 60, reverb: 90,
   },
   bass: {player: "DRONE", line: [[0, 1, 16]], level: -13, reverb: 60},
   chords: {
-    sound: "FM PAD", player: "PAD",
+    sound: {"FM PAD": 3, "SOFT PAD": 3, "SPACE CHOIR PAD": 2, "WARM PAD": 2}, player: "PAD",
     line: [[0, 1, 16]],
     level: -5, pan: -15, reverb: 90, grows: {type: "CLOUD", low: 8, high: 24},
   },
   lead: {
-    sound: "TUBULAR BELLS", player: "BELLS",
-    line: [[0, 3, 8], [8, 2, 4], [12, 5, 4]],
+    sound: {"TUBULAR BELLS": 2, "FELT PIANO": 4, "GLASS PAD": 2}, player: "BELLS",
+    line: [[[0, 3, 8], [8, 2, 4], [12, 5, 4]], [[3, 5, 9], [14, 7, 10]], [[0, 8, 5], [7, 5, 8], [19, 3, 11]]],
     level: 8, pan: 15, echo: 75, reverb: 100, grows: none,
   },
+  texture: {sound: "TAPE HISS PAD", level: -20},
 }

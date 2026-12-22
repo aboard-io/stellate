@@ -61,7 +61,7 @@ const RULES = [
     ['Phrygian', f => ['PHRYGIAN', 'HIJAZ', 'HARMONIC MIN'].includes(f.s.scale)], ['the I major (the major third)', f => f.chords.some(c => c.deg === 'I' && ['MAJ', '7', 'MAJ7'].includes(c.q))],
     ['the Andalusian cadence (iv bIII bII I)', f => f.seq.some((c, i) => /^iv$/i.test(c.deg) && f.seq[i + 1] && /^III$/i.test(f.seq[i + 1].deg))]]],
   ['reggae', (st, n) => st === 'reggae' && /REGGAE|ROOTS|ROCKSTEADY|LOVERS|ONE DROP/.test(n) && !/REGGAETON/.test(n), [
-    ['the offbeat skank', f => f.keysOff >= 0.55], ['the one drop', f => f.drumWords.has('ONEDROP') || f.groove.some(b => b.some(x => x.s === f.BN / 2 && x.n === 0) && !b.some(x => x.s === 0 && x.n === 0))]]],
+    ['the offbeat skank', f => f.keysOff >= 0.55], ['the kick on three (one drop, rockers or steppers)', f => f.drumWords.has('ONEDROP') || f.groove.some(b => b.some(x => x.s === f.BN / 2 && x.n === 0))]]],
   ['ska', (st, n) => st === 'reggae' && /\bSKA\b/.test(n), [
     ['the offbeat skank', f => f.keysOff >= 0.55]]],
   ['metal', (st, n) => st === 'metal' || st === 'extreme-metal', [
@@ -80,7 +80,7 @@ const RULES = [
   ['dub', (st, n) => st === 'dub', [['echo throws', f => f.s.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND ' + 'ABC'[band.BAND_SLOTS.indexOf(1)])))], ['the bass up front of a one drop or steppers', f => f.bass.length > 0]]],
   ['classical', (st, n) => ['classical', 'orchestral'].includes(st) && !/SCORE|TRAILER|SUSPENSE|HORROR|DRAMA|EPIC|NEWS|STING/.test(n), [['a cadence (V to I)', f => f.seq.some((c, i) => /^V7?$/i.test(c.deg) && f.seq[i + 1] && /^I$/i.test(f.seq[i + 1].deg)) || f.seq.some((c, i) => /^V$/i.test(c.deg) && /^i$/.test((f.seq[i + 1] || {}).deg || ''))]]],
   ['synthpop', (st, n) => st === 'synthpop', [['a drum machine', f => ['BOOM', 'CLUB', '12-BIT', 'ELECTRO', 'ELECTRONIC', 'RHYTHM BOX', 'LO-FI', 'BOOM SAMPLES'].includes(f.s.tracks[f.s.band.members[0]] ? f.s.tracks[f.s.band.members[0]].sound : 'BOOM')]]],
-  ['chant', (st, n) => st === 'chant', [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],
+  ['chant', (st, n) => st === 'chant' && !/ZEMA/.test(n), [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],
   ['changes', (st, n) => !(band.ONE_IS_RIGHT || /^$/).test(n) && !['chant', 'techno'].includes(st), [['more than one chord', f => !f.ones]]],
 ];
 // Share the same tests with the multi-seed audit. A genre covered only by

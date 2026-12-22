@@ -3,6 +3,7 @@ let genre = {
   name: "BLUES ROCK", from: "BLUES", group: "HARD-ROCK", year: 1966, place: "West Hampstead",
   tempo: 105,
   feel: {swing: 64},
+  key: "G",
   drums: {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
     kit: "POWER", level: 2, reverb: 16,

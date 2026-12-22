@@ -13,7 +13,7 @@ let genre = {
     plays: false, level: -4, reverb: 21,
   },
   bass: {
-    sound: "CONTRABASS", player: "UPRIGHT",
+    player: "UPRIGHT",
     line: [[0, 1, 1], [4, 5, 2], [11, 5, 1], [13, 1, 1], [15, 5, 1]],
     level: 10, reverb: 28,
   },

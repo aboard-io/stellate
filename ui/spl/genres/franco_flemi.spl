@@ -1,18 +1,20 @@
-# FRANCO-FLEMI
+# FRANCO-FLEMI: four equal voices that enter one after another with the same tune, so that no cadence stops them
+# all.
 let genre = {
   name: "FRANCO-FLEMI", from: "CONTENANCE", group: "RENAISSANCE", tags: ["FRANCO-FLEMISH"],
-  year: 1502, place: "Venice", key: "A#", scale: "dorian", tune_scale: "dorian",
+  year: 1502, place: "Venice", tempo: [72, 92], meter: "4/4", key: "A#", scale: "dorian",
+  tune_scale: "dorian",
   harmony: {verse: [1, 6, 4, 5], chorus: [2, 5, 1, 1]},
   drums: {reverb: 21},
-  bass: {line: [[0, 1, 1], [1, 5, 1], [15, 1, 1]], reverb: 26},
+  bass: {line: [[8, 1, 4], [12, 3, 4]], reverb: 26},
   chords: {
     player: "BARITONE",
-    line: [[0, 3, 1], [4, 5, 1]],
-    level: -29, pan: -10, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
+    line: [[4, 1, 4], [8, 1, 1], [9, 2, 1], [10, 3, 2], [12, 5, 4]],
+    plays: "line", level: -29, pan: -10, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    line: [[0, 5, 1], [1, 6, 1], [6, 5, 1], [8, 6, 1], [9, 5, 1], [10, 5, 2], [12, 6, 1], [13, 5, 1], [14, 6, 1], [15, 3, 1]],
-    phrases: "hold", in_thirds: false, level: -23, pan: 23, chorus: 0, reverb: 39, grows: none,
+    line: [[[0, 1, 4], [4, 1, 1], [5, 2, 1], [6, 3, 2], [8, 5, 4], [12, 4, 4]], [[0, 5, 6], [6, 4, 1], [7, 3, 1], [8, 2, 4], [12, 3, 4]]],
+    in_thirds: false, level: -23, pan: 23, chorus: 0, reverb: 39, grows: none,
   },
   style: {sound: "choral", glue: 3},
 }

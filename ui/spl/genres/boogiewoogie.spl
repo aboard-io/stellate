@@ -2,7 +2,7 @@
 let genre = {
   name: "BOOGIEWOOGIE", group: "PIANO BLUES", tags: ["BOOGIE WOOGIE"], year: 1928,
   place: "Chicago", tempo: 126,
-  feel: {swing: 71, on: 8},
+  feel: {swing: 66, on: 8},
   scale: "mixolydian", tune_scale: "blues",
   harmony: {
     voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],

@@ -1,7 +1,16 @@
-# ANTIPHON
+# ANTIPHON: from an abbey of nuns. A wide, rising tune, a psalm recited by the two halves of the choir, and the
+# same tune again.
 let genre = {
-  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: 70,
-  bass: {line: [[0, 1, 1], [8, 1, 2], [15, 1, 1]]},
-  chords: {line: [[0, 1, 1], [12, 4, 1]], pan: -12},
-  lead: {line: [[0, 5, 1], [10, 4, 2], [12, 5, 1], [15, 5, 1]], pan: 25},
+  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: [60, 76],
+  form: {plan: "rondo"},
+  chords: {
+    sound: "CHOIR 3",
+    line: [[[0, 1, 2], [2, 2, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 6]], [[0, 3, 2], [2, 2, 2], [4, 1, 4], [8, 2, 2], [10, 1, 6]]],
+    pan: -12,
+  },
+  lead: {
+    sound: "SOPRANO",
+    line: [[[0, 1, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 4, 2], [10, 3, 2], [12, 1, 4]], [[0, 3, 2], [2, 5, 2], [4, 7, 4], [8, 5, 2], [10, 2, 6]]],
+    phrases: "pairs", pan: 25,
+  },
 }

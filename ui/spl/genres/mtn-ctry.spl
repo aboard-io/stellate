@@ -30,5 +30,6 @@ let genre = {
     phrases: "vary", in_thirds: true, sings: "OUTLAW", level: -15, dark: 1, pan: 3, echo: 15,
     reverb: 27, moves: {shape: "vibrato", depth: 1},
   },
+  voice: {sound: none, line: none, level: none},
   style: {mix: "COUNTRY", glue: 4},
 }

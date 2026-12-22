@@ -2,9 +2,12 @@
 let genre = {
   name: "METALCORE", from: "THRASH METAL", year: 2002, place: "Westfield", tempo: 157,
   scale: "minor", tune_scale: "minor",
-  harmony: {chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1]},
+  harmony: {
+    verse: [[1, 1, 1, 1], [1, 1, 6, 7]], chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1],
+  },
   drums: {
     snare: [4, 12],
+    grooves: [{chance: 40, kick: [0, 3, 6, 10, 11, 14], snare: [8]}],
     level: 3, reverb: 8,
   },
   bass: {
@@ -14,7 +17,7 @@ let genre = {
   chords: {
     sound: "FUZZ GUITAR", player: "GUITAR",
     line: [[0, 1, 1], [4, 3, 1], [10, 3, 2]],
-    amp: "fuzz", level: 16, pan: -24, reverb: 16,
+    plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 16,
   },
   lead: {
     line: [[0, 3, 1], [7, 3, 1], [8, 2, 1]],

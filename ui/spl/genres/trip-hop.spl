@@ -8,10 +8,12 @@ let genre = {
   form: {plan: "song"},
   drums: {
     kick: [0, 8, 10],
+    snare: [4, 12],
     open_hat: [6],
     kit: "ROOM", level: 1, reverb: 20, effect: {type: "crush", amount: 70, mix: 50},
   },
   bass: {
+    sound: "SUB BASS",
     line: [[0, 1, 2], [2, 5, 1], [10, 1, 1], [11, 4, 1], [12, 6, 1]],
     effect: {type: "warm", amount: 40, mix: 70},
   },

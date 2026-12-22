@@ -1,27 +1,30 @@
-# DANCEHALL
+# DANCEHALL: a digital riddim with the kick on one and just before three, one or two chords, and a talker riding
+# it.
 let genre = {
-  name: "DANCEHALL", from: "REGGAE", year: 1985, tempo: 96,
+  name: "DANCEHALL", from: "REGGAE", year: 1985, tempo: [92, 108],
   feel: {swing: 56, loose: false},
   key: "G", tune_scale: "minor",
   harmony: {
-    follow: "degree", verse: [1, 1, 6, 5], chorus: [1, 6, 3, 7], bridge: [6, 4, 1, 5],
+    verse: [[1, 1, 1, 1], [1, 7, 1, 7]], chorus: [[1, 7, 1, 7], [1, 1, 1, 1]],
+    bridge: [6, 4, 1, 5],
   },
   form: {plan: "song", even: true},
   drums: {
-    kick: [0, 3, 7, 10],
-    snare: [3, 6, 11, 14],
+    kick: [0, {at: 6, chance: 30}, {at: 7, chance: 40}, {at: 10, chance: 35}],
+    snare: [3, 6, {at: 11, chance: 40}, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     rim: [],
+    grooves: none,
     with_bass: true, kit: "BOOM", level: 6, echo: 0, reverb: 15,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    line: [[0, 1, 2], [3, 1, 2], [8, 6, 2], [11, 6, 2]],
+    line: [[[0, 1, 3], [3, 1, 3], [8, 7, 3], [12, 5, 2]], [[0, 1, 2], [6, 1, 2], [10, 3, 2], [12, 4, 2]]],
     level: -6, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "SYNTH PLUCK", player: "SYNTH",
+    sound: {"SYNTH PLUCK": 3, "DIGITAL PAD": 1, "PERC ORGAN": 2}, player: "SYNTH",
     line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: none, level: -1, dark: 0, echo: 30, reverb: 30, effect: none, moves: none, grows: none,
   },

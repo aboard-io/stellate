@@ -25,8 +25,9 @@ let genre = {
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
+    sound: "TENOR SAX PLAYED",
     line: [[0, 5, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 4]],
-    phrases: "long", level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
+    level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
   },
   style: {glue: 2},
 }

@@ -3,7 +3,7 @@ let genre = {
   name: "BALEARIC", from: "HOUSE", group: "DOWNTEMPO", year: 2011, place: "Montreal",
   tempo: 104,
   feel: {swing: 56, loose: true},
-  key: "E",
+  key: "E", scale: "major", tune_scale: "major",
   harmony: {
     voicing: "ninths", verse: [1, 4, 2, 4], chorus: [1, 4, 2, 4], bridge: [4, 4, 5, 5],
   },
@@ -14,6 +14,7 @@ let genre = {
     clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     open_hat: [],
+    rim: [],
     level: 7, echo: 10, reverb: 40, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {

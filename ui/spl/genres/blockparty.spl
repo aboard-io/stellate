@@ -2,13 +2,14 @@
 let genre = {
   name: "BLOCKPARTY", from: "FUNK", group: "HIP-HOP", year: 1973, place: "Bronx", tempo: 112,
   feel: {swing: 56},
-  scale: "minor", tune_scale: "blues",
+  key: "E", scale: "minor", tune_scale: "blues",
   harmony: {follow: "stay", chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1]},
   form: {plan: "dance"},
   drums: {
     kick: [0, 2, 6, 10, 13],
     snare: [4, 7, 9, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
+    open_hat: [],
     kit: "BOOM SAMPLES", level: 1, reverb: 6,
   },
   bass: {

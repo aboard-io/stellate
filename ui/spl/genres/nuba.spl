@@ -1,28 +1,31 @@
-# NUBA
+# NUBA: a chorus of players and singers on one tune, each with their own turns, in a cycle of three, three and
+# two that quickens.
 let genre = {
-  name: "NUBA", from: "ANDALUSI", year: 1790, place: "Tetouan", tempo: 84,
+  name: "NUBA", from: "ANDALUSI", year: 1790, place: "Tetouan", tempo: [92, 124], meter: "4/4",
   feel: {loose: false},
-  key: "C", scale: "minor", tune_scale: "minor",
+  key: "C", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {held: true, settle: false},
+  form: {energy: "rise"},
   drums: {
-    kick: [0, 6, 8],
-    rim: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15],
+    kick: [{at: 0, hard: true}, 12],
+    rim: [{at: 3, chance: 40}, 6, {at: 9, chance: 40}, {at: 14, chance: 60}],
     plays: true, level: -2, reverb: 23,
   },
   bass: {
     sound: "CELLO", player: "GONG",
-    line: [[2, 1, 8], [10, 5, 6]],
+    line: [[0, 1, 6], [6, 5, 6], [12, 1, 4]],
     level: -1, reverb: 18,
   },
   chords: {
+    sound: {"SOLO VIOLIN": 3, OUD: 3},
     line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
     level: 20, pan: -11, chorus: 20, echo: 10, reverb: 31,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
     sound: "CHOIR 4", player: "CHOIR",
-    line: [[0, 5, 2], [2, 4, 2], [4, 2, 2], [6, 1, 2], [8, -1, 2], [10, 1, 2], [12, 2, 2], [14, 4, 2]],
-    level: -16, dark: 2, pan: 3, echo: 15, moves: none,
+    line: [[[0, 5, 3], [3, 6, 3], [6, 5, 2], [8, 4, 4], [12, 3, 4]], [[0, 1, 2], [2, 2, 1], [3, 3, 3], [6, 4, 2], [8, 5, 4], [12, 3, 4]]],
+    phrases: "pairs", level: -16, dark: 2, pan: 3, echo: 15, moves: none,
   },
   style: {band: "world trad", glue: 2},
 }

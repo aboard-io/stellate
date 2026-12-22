@@ -33,7 +33,7 @@ for (const { name } of genres) {
     assert.equal(song.band.lift, null, name);
     for (const m of [1, 2, 3]) {
       const track = song.tracks[song.band.members[m]];
-      assert.equal(track.patch.name, B.soundFor(g, m), name);
+      const some = B.genre(name).choose?.sounds?.[m]; assert(some ? some.some(([n]) => n === track.patch.name) : track.patch.name === B.soundFor(g, m), name + ' ' + track.patch.name);
       const notes = track.patterns.flatMap(p => p.notes);
       assert(notes.length && notes.every(x => pitches.includes((x.n - song.key + 120) % 12)), name + ' part ' + m + ' seed ' + seed);
     }

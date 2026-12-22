@@ -1,12 +1,13 @@
-# SCOTSFIDDLE
+# SCOTSFIDDLE: the snap, short then long, set against long then short, over a cello and a piano, with the chord
+# a step below always near.
 let genre = {
   name: "SCOTSFIDDLE", from: "JIG", group: "FIDDLE MUSIC", year: 1796, place: "Edinburgh",
-  dated: "stellate", meter: "4/4",
-  feel: {swing: 52, on: 8},
-  key: "E", scale: "major", tune_scale: "major",
+  dated: "stellate", tempo: [108, 132], meter: "4/4",
+  feel: {on: 8},
+  key: "E",
   harmony: {
-    verse: [1, 1, 5, 1, 1, 6, 5, 1], chorus: [1, 1, 5, 1, 1, 6, 5, 1], bridge: [1, 5, 5, 1],
-    held: false, settle: true, lean: true,
+    verse: [[1, 1, 7, 7], [1, 7, 1, 5]], chorus: [[1, 7, 1, 7], [4, 1, 7, 1]],
+    bridge: [1, 5, 5, 1], held: false, settle: true, lean: true,
   },
   form: {even: false},
   drums: {
@@ -15,18 +16,19 @@ let genre = {
     plays: false, level: -4, reverb: 12,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
-    line: [[0, 1, 1], [7, 1, 1], [9, 5, 1], [10, 6, 1], [12, 3, 1], [13, 3, 1], [14, 5, 2]],
+    sound: "CELLO", player: "UPRIGHT",
+    line: [[0, 1, 3], [8, 1, 3]],
     level: 13, reverb: 13,
   },
   chords: {
-    line: [[2, 1, 1], [6, 1, 1], [10, 3, 1]],
-    plays: "line", level: -3, dark: 0, pan: -4, reverb: 28,
+    sound: "UPRIGHT PIANO",
+    line: [[4, 3, 2], [12, 3, 2]],
+    level: -3, dark: 0, pan: -4, reverb: 28,
   },
   lead: {
     sound: "FIDDLE", player: "FIDDLE",
-    line: [[0, 5, 1], [2, 2, 1], [4, 4, 1], [7, 3, 1], [8, 4, 1], [11, 3, 1], [13, 4, 1], [15, 1, 1]],
-    phrases: "long", level: -14, pan: 2, reverb: 31, moves: {shape: "vibrato", depth: 2},
+    line: [[[0, 1, 3], [3, 3, 1], [4, 5, 1], [5, 3, 3], [8, 8, 3], [11, 5, 1], [12, 3, 1], [13, 1, 3]], [[0, 5, 1], [1, 8, 3], [4, 7, 3], [7, 5, 1], [8, 7, 1], [9, 4, 3], [12, 2, 3], [15, 7, 1]]],
+    level: -14, pan: 2, reverb: 31, moves: {shape: "vibrato", depth: 2},
   },
   style: {glue: 3},
 }

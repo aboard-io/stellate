@@ -1,8 +1,9 @@
-# COASTROCK
+# COASTROCK: polished and even, soft toms, a steady bass on one note, two voices close together.
 let genre = {
-  name: "COASTROCK", from: "SOFT ROCK", year: 1977, place: "Sausalito", tempo: 122,
+  name: "COASTROCK", from: "SOFT ROCK", year: 1977, place: "Sausalito", tempo: [112, 136],
   harmony: {
-    follow: "semitone", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], lean: false, split: false,
+    verse: [[4, 4, 1, 1], [1, 5, 4, 4]], chorus: [[4, 1, 4, 5], [6, 4, 1, 5]], lean: false,
+    split: false,
   },
   drums: {
     open_hat: [14],
@@ -10,19 +11,19 @@ let genre = {
   },
   bass: {
     sound: "PICK BASS",
-    line: [[0, 1, 1], [1, 1, 2], [3, 1, 1], [5, 1, 1], [6, 6, 1], [7, 8, 1], [11, 4, 1], [15, 4, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
     level: 18, reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "FM EP", player: "E.PIANO",
-    line: [[2, 1, 1], [4, 1, 1], [6, 5, 1]],
+    sound: {"TWELVE STRING": 3, "TINE EP": 3}, player: "E.PIANO",
+    line: [[0, 3, 4], [6, 3, 2], [8, 5, 4], [14, 3, 2]],
     level: -7, pan: -11, chorus: 40, echo: 0, reverb: 28,
     effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
     line: [[0, 1, 1], [6, 2, 1], [7, 4, 1], [8, 3, 1], [9, 1, 2], [11, 1, 1], [13, 1, 1], [15, 3, 1]],
-    level: -3, dark: 0, pan: -1, chorus: 0, echo: 35, reverb: 26,
+    in_thirds: true, level: -3, dark: 0, pan: -1, chorus: 0, echo: 35, reverb: 26,
     effect: {type: "fuzz", amount: 80, mix: 100},
   },
   style: {band: "rock indie metal", glue: 6},

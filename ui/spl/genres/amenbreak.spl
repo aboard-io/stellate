@@ -1,14 +1,17 @@
 # AMENBREAK
 let genre = {
   name: "AMENBREAK", from: "FUNK", group: "BREAKS", year: 1969, place: "Washington", tempo: 136,
-  scale: "mixolydian", tune_scale: "blues",
+  feel: {swing: 58},
+  key: "E", scale: "mixolydian", tune_scale: "blues",
   harmony: {
     voicing: "sevenths", verse: [1, 1, 4, 5, 1, 1, 4, 5], chorus: [1, 1, 4, 5, 1, 1, 4, 5],
+    bridge: [4, 4, 5, 5],
   },
   drums: {
     kick: [0, 2, 6, 10, 13],
     snare: [4, 7, 9, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
     kit: "ROOM", level: 0,
   },
   bass: {

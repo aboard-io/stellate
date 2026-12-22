@@ -1,20 +1,19 @@
-# FURNITURE
+# FURNITURE: a slow three, a low note, a soft chord on two, and a bare tune that goes nowhere on purpose.
 let genre = {
-  name: "FURNITURE", from: "CHARACTER", year: 1888, place: "Paris", scale: "lydian",
-  tune_scale: "lydian",
-  harmony: {verse: [1, 4, 1, 4, 1, 4, 5, 4], chorus: [1, 4, 1, 4, 1, 4, 5, 4]},
-  form: {plan: "arc"},
-  drums: {reverb: 22},
-  bass: {
-    line: [[0, 1, 2], [3, 1, 1], [5, 1, 1], [7, 5, 1], [8, 1, 1], [12, 3, 1], [14, 3, 1], [15, 1, 1]],
-    level: 17, reverb: 30,
+  name: "FURNITURE", from: "CHARACTER", year: 1888, place: "Paris", tempo: [66, 80],
+  meter: "3/4", scale: "lydian", tune_scale: "lydian",
+  harmony: {
+    voicing: "sevenths", verse: [1, 4, 1, 4, 1, 4, 1, 4], chorus: [1, 4, 1, 4, 1, 4, 5, 4],
   },
+  form: {plan: "arc", energy: "flat"},
+  drums: {reverb: 22},
+  bass: {line: [[0, 1, 4]], level: 17, reverb: 30},
   chords: {
-    line: [[2, 3, 1], [6, 4, 1]],
-    level: -9, pan: -26, echo: 15, reverb: 43, grows: none,
+    line: [[4, 3, 8]],
+    plays: "chords", level: -9, pan: -26, echo: 15, reverb: 43, grows: none,
   },
   lead: {
-    line: [[0, 5, 1], [2, 4, 1], [3, 3, 1], [5, 3, 2], [8, 1, 1], [9, 2, 1], [10, 3, 1], [11, 4, 1]],
+    line: [[[4, 5, 4], [8, 7, 4]], [[0, 6, 2], [2, 5, 2], [4, 4, 2], [6, 1, 2], [8, 2, 4]], [[0, 3, 12]]],
     level: -5, pan: 10, echo: 25, reverb: 47, grows: {type: "TAPE", low: 4, high: 12},
   },
   style: {sound: "ambient"},

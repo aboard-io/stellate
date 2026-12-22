@@ -1,8 +1,8 @@
 # BLUES
 let genre = {
-  name: "BLUES", from: "DELTA BLUES", year: 1952, place: "Chicago", tempo: 100,
-  feel: {swing: 71},
-  key: "G",
+  name: "BLUES", from: "DELTA BLUES", year: 1952, place: "Chicago", tempo: [92, 124],
+  feel: {swing: 66},
+  key: ["E", "A", "G"],
   harmony: {settle: false, lean: false},
   drums: {
     kick: [0, 6, 8],
@@ -15,13 +15,13 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "CRUNCH GUITAR",
+    sound: {"CRUNCH GUITAR": 3, "UPRIGHT PIANO": 2},
     line: [[3, 5, 2], [10, 5, 2]],
     plays: "chords", amp: "crunch", level: 20, dark: 0, pan: -10, chorus: 15, reverb: 35,
   },
   lead: {
-    sound: "TENOR SAX", player: "SAX",
-    line: [[0, 5, 12], [12, 4, 1], [13, 3, 1], [14, 2, 1], [15, 1, 1]],
+    sound: {"LEAD GUITAR": 3, "TENOR SAX": 1, "MODEL HARMONICA": 3}, player: "SAX",
+    line: [[[0, 5, 2], [2, 4, 1], [3, 3, 1], [4, 1, 4]], [[0, 8, 3], [3, 7, 1], [4, 5, 2], [6, 4, 1], [7, 3, 1], [8, 1, 3]], [[0, 5, 12], [12, 4, 1], [13, 3, 1], [14, 2, 1], [15, 1, 1]]],
     phrases: "vary", level: 8, pan: 10, echo: 15, reverb: 40,
     effect: {type: "warm", amount: 45, mix: 60},
   },

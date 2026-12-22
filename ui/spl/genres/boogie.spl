@@ -7,10 +7,11 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     open_hat: [],
+    tom: [],
     kit: "12-BIT", level: 21, dark: 1, reverb: 10,
   },
   bass: {
-    sound: "SQUARE BASS",
+    sound: "SQUARE BASS", player: "BASS",
     line: [[5, 3, 1], [7, 4, 1], [9, 6, 1], [10, 5, 1], [15, 1, 1]],
     level: 3,
   },

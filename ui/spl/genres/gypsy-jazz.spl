@@ -1,12 +1,13 @@
 # GYPSY JAZZ
 let genre = {
   name: "GYPSY JAZZ", from: "SWING", group: "JAZZ", year: 1934, place: "Paris", tempo: 160,
-  feel: {swing: 69},
+  feel: {swing: 60},
   key: "G", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [1, 6, 2, 5], chorus: [3, 6, 2, 5], settle: false, lean: false, split: false,
+    voicing: "jazz", verse: [1, 6, 2, 5], chorus: [3, 6, 2, 5], settle: false, lean: false,
+    split: false,
   },
-  form: {plan: "song", even: true},
+  form: {plan: "song", energy: "auto", even: true},
   drums: {
     kick: [],
     snare: [],
@@ -28,5 +29,6 @@ let genre = {
     phrases: "pairs", in_thirds: false, level: 13, dark: 2, pan: 27, echo: 0, reverb: 23,
     effect: none, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  voice: {sound: none, line: none},
   style: {sound: "jazz", mix: "JAZZ", glue: 2},
 }

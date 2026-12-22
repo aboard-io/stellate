@@ -1,8 +1,7 @@
 # AVANT-FUNK
 let genre = {
-  name: "AVANT-FUNK", from: "FUNK", year: 1980, place: "New York", tempo: 122,
-  feel: {swing: 54},
-  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  name: "AVANT-FUNK", from: "FUNK", year: 1980, place: "New York", tempo: 122, key: "D",
+  scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {follow: "stay", chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
   form: {bars: 16, even: false},
   drums: {

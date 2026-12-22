@@ -13,7 +13,7 @@ let genre = {
     kit: "ORCHESTRA", level: 1, reverb: 55,
   },
   bass: {
-    sound: "TUBA", player: "TUBA",
+    sound: "CONTRABASS", player: "TUBA",
     line: [[0, 1, 8], [8, 5, 8]],
     level: -2, reverb: 50,
   },

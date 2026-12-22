@@ -12,7 +12,7 @@ let genre = {
   chords: {
     sound: "HARPSICHORD", player: "HARPSI",
     line: [[0, 1, 1], [4, 3, 1], [8, 5, 1]],
-    level: 8, pan: -14, reverb: 53, grows: none,
+    plays: "chords", level: 8, pan: -14, reverb: 53, grows: none,
   },
   lead: {
     sound: "HARPSICHORD", player: "HARPSI",

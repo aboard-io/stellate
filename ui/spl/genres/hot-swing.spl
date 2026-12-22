@@ -1,13 +1,15 @@
 # HOT SWING
 let genre = {
   name: "HOT SWING", from: "SWING", year: 1935, place: "Chicago", tempo: 184,
-  feel: {swing: 73},
+  feel: {swing: 60},
   scale: "minor", tune_scale: "minor",
   harmony: {
-    verse: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
+    voicing: "jazz", verse: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
     chorus: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
   },
+  form: {energy: "auto"},
   drums: {
+    kick: [0, 4, 8, 12],
     snare: [],
     hat: [0, 4, 7, 8, 12, 15],
     tom: [0, 3, 4, 7, 8, 11, 12, 15],
@@ -18,6 +20,7 @@ let genre = {
     level: 16,
   },
   chords: {
+    sound: "GRAND PIANO",
     line: [[0, 3, 3], [6, 5, 1]],
     level: -9, pan: -13, reverb: 23, grows: none,
   },
@@ -26,4 +29,5 @@ let genre = {
     line: [[2, 5, 1], [7, 6, 1], [8, 5, 1], [9, 5, 1], [14, 3, 1]],
     level: -7, pan: 6, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  voice: {sound: none, line: none},
 }

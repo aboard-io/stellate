@@ -1,27 +1,32 @@
-# DEEP HOUSE
+# DEEP HOUSE: slower and softer than HOUSE, ninth chords on an electric piano that move together, a low round
+# bass and little else.
 let genre = {
-  name: "DEEP HOUSE", from: "HOUSE", year: 1985, dated: "common", tempo: 120, key: "F",
-  scale: "dorian", tune_scale: "dorian",
+  name: "DEEP HOUSE", from: "HOUSE", year: 1985, dated: "common", tempo: [116, 122],
+  feel: {swing: 56},
+  key: "F",
   harmony: {
-    voicing: "ninths", verse: [2, 5, 1, 1], chorus: [1, 1, 6, 5], bridge: [2, 5, 1, 1],
+    voicing: "ninths", verse: [[1, 1, 4, 4], [1, 7, 1, 7], [2, 5, 1, 1]],
+    chorus: [[4, 4, 1, 1], [1, 3, 2, 5]], bridge: [2, 5, 1, 1],
   },
   drums: {
+    clap: [4, 12],
     hat: [2, 6, 10, 14],
     open_hat: [],
+    rim: [{at: 3, chance: 40}, {at: 7, chance: 25}, {at: 11, chance: 40}],
     with_bass: true, level: 6, reverb: 15, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    line: [[2, 1, 2], [6, 1, 2], [10, 1, 2], [13, 5, 1]],
+    line: [[[0, 1, 2], [3, 1, 1], [7, 5, 1], [10, 7, 2], [14, 8, 1]], [[2, 1, 2], [6, 1, 2], [10, 1, 2], [13, 5, 1]], [[0, 1, 6], [10, 5, 2], [14, 7, 2]]],
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
-    line: [[0, 3, 4], [6, 5, 2], [12, 3, 4]],
+    sound: {"TINE EP": 5, "MODEL TINE PIANO": 3, "CHORUS PAD": 2}, player: "TINES",
+    line: [[[0, 3, 4], [6, 5, 2], [12, 3, 4]], [[3, 3, 3], [10, 3, 3]], [[0, 3, 3], [3, 3, 3], [11, 5, 3]]],
     level: -9, pan: -12, chorus: 30, echo: 25, reverb: 40, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: "WHISPER", player: "SINGER",
+    sound: {WHISPER: 3, "VOX LEAD": 2, FLUTE: 1}, player: "SINGER",
     line: [[4, 5, 2], [6, 4, 2], [8, 3, 8]],
     phrases: "long", level: 2, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
   },

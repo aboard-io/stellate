@@ -3,7 +3,7 @@ let genre = {
   name: "BHANGRA", group: "SOUTH ASIAN", year: 1972, place: "Jalandhar",
   feel: {swing: 52, loose: true},
   tune_scale: "penta major",
-  harmony: {follow: "stay", verse: [1, 1, 1, 1]},
+  harmony: {follow: "stay", verse: [[1, 1, 1, 7], [1, 1, 1, 1]]},
   form: {plan: "dance", even: true},
   drums: {
     kick: [0, 6, 8, 14],

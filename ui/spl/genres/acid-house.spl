@@ -1,12 +1,16 @@
 # ACID HOUSE
 let genre = {
-  name: "ACID HOUSE", from: "HOUSE", year: 1987, tempo: 124, scale: "minor",
-  tune_scale: "minor",
+  name: "ACID HOUSE", from: "HOUSE", year: 1987, tempo: [120, 128],
+  feel: {swing: 53},
+  key: "A", scale: "minor", tune_scale: "minor",
   harmony: {
-    voicing: "triads", verse: [1, 1, 1, 1], chorus: [1, 1, 6, 5], bridge: [1, 1, 1, 1],
+    voicing: "triads", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1],
   },
   drums: {
+    clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
     level: 6, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
@@ -16,8 +20,10 @@ let genre = {
     moves: {shape: "wobble", depth: 45, every: "4 bars"},
   },
   chords: {
-    sound: "GRAND PIANO", player: "PIANO", level: -15, pan: -12, chorus: 0, echo: 20,
-    reverb: 25, effect: none, moves: none, grows: none,
+    sound: "GRAND PIANO", player: "PIANO",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [13, 5, 1]],
+    level: -15, pan: -12, chorus: 0, echo: 20, reverb: 25, effect: none, moves: none,
+    grows: none,
   },
   lead: {
     sound: "ACID BOX", player: "ACID BOX",

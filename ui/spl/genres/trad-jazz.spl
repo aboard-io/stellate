@@ -1,7 +1,6 @@
 # TRAD JAZZ
 let genre = {
   name: "TRAD JAZZ", from: "NEWORLEANS", year: 1954, place: "London", tempo: 132,
-  feel: {swing: 68},
   harmony: {
     voicing: "jazz", verse: [1, 6, 2, 5], chorus: [3, 6, 2, 5], bridge: [2, 5, 1, 1],
   },

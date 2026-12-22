@@ -14,7 +14,6 @@ let genre = {
     level: 10, dark: 1, effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {
-    sound: "SQUARE BASS",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
     level: 6, effect: {type: "warm", amount: 50, mix: 80},
   },

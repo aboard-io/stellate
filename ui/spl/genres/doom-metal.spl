@@ -1,8 +1,10 @@
 # DOOM METAL
 let genre = {
   name: "DOOM METAL", from: "HEAVY METAL", group: "EXTREME-METAL", year: 1986,
-  place: "Stockholm", tempo: 76, scale: "minor", tune_scale: "penta minor",
-  harmony: {voicing: "triads", chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1]},
+  place: "Stockholm", tempo: 76, tune_scale: "penta minor",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 1, 1], chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1],
+  },
   drums: {
     kick: [0, 10],
     hat: [0, 4, 5, 8, 12, 15],

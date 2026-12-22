@@ -1,7 +1,7 @@
 # ROCKABILLY
 let genre = {
   name: "ROCKABILLY", from: "ROCK & ROLL", year: 1954, place: "Memphis", tempo: 176,
-  feel: {swing: 64, on: 8},
+  feel: {on: 8},
   key: "E", tune_scale: "blues",
   harmony: {
     verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], chorus: [1, 4, 7, 1], bridge: [4, 1, 7, 4],

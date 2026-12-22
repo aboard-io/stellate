@@ -3,7 +3,7 @@ let genre = {
   name: "R&B 2", from: "R&B", tempo: 93,
   feel: {swing: 56},
   scale: "minor", tune_scale: "minor",
-  harmony: {verse: [3, 5, 1, 6], chorus: [3, 5, 1, 6]},
+  harmony: {voicing: "sevenths", verse: [3, 5, 1, 6], chorus: [3, 5, 1, 6]},
   drums: {
     kick: [0, 6, 9, 12],
     clap: [4, 12],
@@ -12,7 +12,7 @@ let genre = {
     level: 4, dark: 0,
   },
   bass: {
-    player: "UPRIGHT",
+    sound: "FINGER BASS", player: "UPRIGHT",
     line: [[0, 1, 1], [6, 3, 1], [8, 5, 1], [11, 3, 1]],
     slides: false, level: 19, reverb: 3,
   },

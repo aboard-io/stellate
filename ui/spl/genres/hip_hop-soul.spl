@@ -9,7 +9,10 @@ let genre = {
   },
   form: {plan: "song", even: false},
   drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [],
     kit: "BOOM SAMPLES", level: 3, reverb: 19, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
@@ -18,6 +21,7 @@ let genre = {
     level: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
+    sound: "TINE EP",
     line: [[0, 3, 1], [6, 3, 1], [14, 3, 1]],
     pan: -15, chorus: 40, reverb: 30, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},

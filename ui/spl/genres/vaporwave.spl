@@ -12,6 +12,7 @@ let genre = {
     kick: [0, 10],
     snare: [8],
     hat: [3, 4, 12, 13],
+    tom: [],
     with_bass: false, level: -4, echo: 30, reverb: 57, effect: none,
   },
   bass: {

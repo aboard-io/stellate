@@ -1,9 +1,13 @@
 # GOSPEL POP
 let genre = {
   name: "GOSPEL POP", from: "GOSPEL", year: 1985, place: "New York", tempo: 119,
-  feel: {swing: 58, on: 8, loose: false},
+  feel: {swing: 54, on: 8, loose: false},
   key: "D",
-  harmony: {verse: [1, 4, 6, 5, 1, 4, 5, 5], lean: false, split: false},
+  harmony: {
+    verse: [1, 4, 6, 5, 1, 4, 5, 5], chorus: [1, 4, 7, 1], bridge: [4, 4, 5, 5], lean: false,
+    split: false,
+  },
+  form: {energy: "auto", key_change: 0},
   drums: {
     kick: [0, 8],
     clap: [4, 12],
@@ -12,7 +16,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "LADDER BASS",
+    sound: "LADDER BASS", player: "BASS",
     line: [[0, 1, 1], [5, 1, 1], [6, 5, 1], [8, 1, 1], [9, 5, 1], [11, 8, 1], [13, 3, 1], [14, 8, 1], [15, 8, 1]],
     level: 3, effect: {type: "warm", amount: 40, mix: 90},
   },
@@ -30,5 +34,6 @@ let genre = {
     reverb: 39, effect: {type: "warm", amount: 40, mix: 70},
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
+  voice: {sound: none, line: none},
   style: {band: "synth pop wave", glue: 5},
 }

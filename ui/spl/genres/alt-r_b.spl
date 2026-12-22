@@ -1,8 +1,9 @@
 # ALT R&B
 let genre = {
-  name: "ALT R&B", from: "R&B", year: 2011, place: "Toronto", tempo: 70, scale: "dorian",
-  tune_scale: "dorian",
-  harmony: {verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
+  name: "ALT R&B", from: "R&B", year: 2011, place: "Toronto", tempo: 70,
+  feel: {swing: 54},
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {voicing: "sevenths", verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
   drums: {
     kick: [0, 7, 10],
     snare: [8],
@@ -11,7 +12,7 @@ let genre = {
     level: 24,
   },
   bass: {
-    player: "UPRIGHT",
+    sound: "FINGER BASS", player: "UPRIGHT",
     line: [[0, 1, 1], [3, 1, 1], [5, 7, 1], [8, 6, 1], [9, 7, 1], [11, 8, 1], [12, 7, 1], [13, 3, 2]],
     slides: false, level: 26, reverb: 3,
   },

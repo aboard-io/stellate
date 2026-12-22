@@ -3,7 +3,7 @@ let genre = {
   name: "PUNJABI POP", from: "BHANGRA", year: 2022, place: "Chandigarh", tempo: 100,
   feel: {swing: 51, loose: false},
   key: "D", scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
+  harmony: {verse: [1, 1, 1, 1], chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
   drums: {
     kick: [0, 4, 6, 8, 12, 14],
     snare: [4, 12],

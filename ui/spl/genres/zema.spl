@@ -1,26 +1,29 @@
-# ZEMA
+# ZEMA: the same chant again and again, first the voices alone, then sticks, sistrum and drum, quicker and
+# fuller each time.
 let genre = {
-  name: "ZEMA", group: "ETHIOPIAN CHANT", year: 540, place: "Aksum", tempo: 72, key: "G",
-  tune_scale: "penta major",
+  name: "ZEMA", group: "ETHIOPIAN CHANT", year: 540, place: "Aksum", tempo: [76, 100], key: "G",
+  scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
     settle: true, lean: true,
   },
-  form: {plan: "arc", even: true},
-  drums: {plays: false, kit: "PERC"},
-  bass: {
-    sound: "CHANT BASSES", player: "BASSES",
-    line: [[0, 1, 1]],
-    level: -13, reverb: 50,
+  form: {plan: "strophic", energy: "rise", even: true},
+  practice: "response",
+  drums: {
+    kick: [0, {at: 6, chance: 60}, {at: 10, chance: 50}],
+    hat: [4, 12],
+    tom: [{at: 3, chance: 30}, {at: 14, chance: 40}],
+    kit: "MODELED WORLD", level: -14,
   },
+  bass: {sound: "CHANT BASSES", player: "BASSES", level: -13, reverb: 50},
   chords: {
     sound: "SCHOLA", player: "ORGAN",
-    line: [[0, 3, 1], [4, 1, 1], [8, 3, 1]],
-    level: -10, pan: -1, reverb: 55,
+    line: [[8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    plays: "line", level: -10, pan: -1, reverb: 55,
   },
   lead: {
     sound: "CANTOR", player: "CHOIR",
-    line: [[8, 5, 1], [9, 5, 1], [10, 4, 1], [11, 4, 2], [13, 3, 1], [15, 3, 1]],
+    line: [[[0, 1, 2], [2, 3, 2], [4, 5, 4]], [[0, 5, 1], [1, 5, 1], [2, 4, 2], [4, 3, 2], [6, 1, 2]]],
     phrases: "pairs", in_thirds: true, sings: "CHANT", level: -18, pan: 19, chorus: 10,
     reverb: 65, moves: {shape: "vibrato", depth: 1},
   },

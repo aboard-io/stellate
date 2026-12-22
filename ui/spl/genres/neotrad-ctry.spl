@@ -10,12 +10,12 @@ let genre = {
     reverb: 18,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "UPRIGHT BASS",
     line: [[6, 1, 1], [7, 1, 1], [11, 5, 1], [15, 5, 1]],
     level: 11, reverb: 3,
   },
   chords: {
-    player: "GUITAR",
+    sound: "STEEL GUITAR", player: "GUITAR",
     line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
     level: 25, pan: -11, reverb: 11, grows: {type: "HALL 16", low: 4, high: 12},
   },
@@ -23,4 +23,5 @@ let genre = {
     line: [[3, 2, 1], [5, 3, 1], [7, 3, 1], [14, 2, 1]],
     sings: "OUTLAW", level: -18, pan: 19, reverb: 31, grows: none,
   },
+  voice: {sound: none, line: none},
 }

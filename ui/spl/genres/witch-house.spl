@@ -8,6 +8,7 @@ let genre = {
   form: {plan: "dance"},
   drums: {
     kick: [0, 10],
+    snare: [8],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
     rolls: false, with_bass: true, level: 9, dark: 1,
   },

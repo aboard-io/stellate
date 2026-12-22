@@ -10,10 +10,14 @@ let genre = {
     kit: "STANDARD", level: -1, reverb: 21,
   },
   bass: {walks: false, level: 19, reverb: 0},
-  chords: {sound: "TINE EP", player: "TINE EP", pan: -26, reverb: 29},
+  chords: {
+    sound: "TINE EP", player: "TINE EP",
+    line: [[0, 3, 6], [6, 5, 2]],
+    pan: -26, reverb: 29,
+  },
   lead: {
     sound: "SITAR", player: "SITAR",
     line: [[2, 5, 1], [5, 4, 1], [6, 3, 4], [10, 4, 1], [13, 3, 1], [14, 2, 2]],
-    pan: 19,
+    phrases: "vary", pan: 19,
   },
 }

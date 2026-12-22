@@ -1,10 +1,12 @@
-# PUNK
+# PUNK: fast, straight and over quickly. Barre chords in eighths, a bass doubling them, and one shouted line.
 let genre = {
-  name: "PUNK", from: "PROTO-PUNK", year: 1976, tempo: 168, tune_scale: "major",
+  name: "PUNK", from: "PROTO-PUNK", year: 1976, tempo: [156, 190], tune_scale: "major",
   harmony: {
-    voicing: "triads", follow: "degree", verse: [1, 4, 5, 5], bridge: [1, 5, 6, 4],
+    voicing: "triads", follow: "degree", verse: [[1, 4, 5, 5], [1, 1, 4, 5]],
+    chorus: [[1, 6, 4, 5], [4, 4, 1, 1]], bridge: [1, 5, 6, 4],
   },
   drums: {
+    kick: [0, {at: 2, chance: 20}, {at: 6, chance: 40}, 8, {at: 10, chance: 60}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
     level: 2, dark: 1, reverb: 0, effect: {type: "hard", amount: 55, mix: 70},

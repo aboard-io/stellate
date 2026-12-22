@@ -1,7 +1,7 @@
 # METAL
 let genre = {
   name: "METAL", from: "HEAVY METAL", year: 1968, place: "Birmingham", dated: "common",
-  tempo: 176, key: "E",
+  tempo: 176, key: "E", scale: "phrygian",
   harmony: {
     voicing: "triads", follow: "degree", verse: [1, 1, 2, 1], chorus: [1, 1, 2, 1],
     bridge: [4, 4, 5, 5],

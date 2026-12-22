@@ -6,6 +6,7 @@ let genre = {
     voicing: "sevenths", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], held: false,
   },
   form: {plan: "dance", bars: 16},
+  practice: none,
   drums: {
     kick: [0, 3, 6, 8, 11],
     snare: [4, 12],
@@ -23,7 +24,7 @@ let genre = {
   chords: {
     player: "GUITAR",
     line: [[14, 3, 1]],
-    level: 19, pan: 11, echo: 0, reverb: 13, effect: none,
+    plays: "chords", level: 19, pan: 11, echo: 0, reverb: 13, effect: none,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {

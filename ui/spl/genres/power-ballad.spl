@@ -3,8 +3,8 @@ let genre = {
   name: "POWER BALLAD", from: "ROCK", year: 1991, place: "Los Angeles", tempo: 80, key: "F",
   scale: "major", tune_scale: "major",
   harmony: {
-    voicing: "sevenths", follow: "degree", verse: [1, 6, 4, 5, 1, 6, 5, 1],
-    chorus: [1, 6, 4, 5, 1, 6, 5, 1], held: true, lean: true, split: true,
+    voicing: "sevenths", verse: [1, 6, 4, 5, 1, 6, 5, 1], chorus: [1, 6, 4, 5, 1, 6, 5, 1],
+    held: true, lean: true, split: true,
   },
   drums: {
     kick: [0, 8],

@@ -1,15 +1,16 @@
 # JAZZ-FUNK
 let genre = {
   name: "JAZZ-FUNK", from: "FUNK", group: "JAZZ FUSION", year: 1973, place: "San Francisco",
-  tempo: 110,
-  feel: {swing: 54},
+  tempo: 110, key: "E",
   harmony: {
     voicing: "dominant", verse: [1, 1, 4, 4, 1, 1, 4, 4], chorus: [1, 1, 4, 4, 1, 1, 4, 4],
+    bridge: [4, 4, 5, 5],
   },
   drums: {
     kick: [0, 6, 11],
     snare: [4, 10, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
     level: 3, reverb: 11,
   },
   bass: {

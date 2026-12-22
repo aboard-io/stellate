@@ -1,8 +1,7 @@
 # SKOLION
 let genre = {
-  name: "SKOLION", from: "DELPHIC", year: 100, place: "Tralles", tempo: 96,
-  feel: {swing: 63},
-  key: "A#", scale: "dorian", tune_scale: "dorian",
+  name: "SKOLION", from: "DELPHIC", year: 100, place: "Tralles", tempo: 96, meter: "4/4",
+  key: "A#",
   harmony: {voicing: "sevenths", settle: true},
   form: {plan: "song"},
   drums: {reverb: 17},

@@ -10,8 +10,10 @@ let genre = {
   form: {plan: "dance"},
   drums: {
     kick: [0, 7, 10],
+    snare: [4, 12],
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 9, 11, 12, 14],
+    open_hat: [],
     kit: "BOOM SAMPLES", level: -1, reverb: 7,
   },
   bass: {

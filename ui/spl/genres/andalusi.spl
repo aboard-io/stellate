@@ -1,11 +1,24 @@
-# ANDALUSI
+# ANDALUSI: a grave song in three with a bowed rebab beside the lute, the mode falling to its lowered second.
 let genre = {
-  name: "ANDALUSI", from: "ABBASID", group: "MAGHREB", year: 822, place: "Córdoba", tempo: 80,
+  name: "ANDALUSI", from: "ABBASID", group: "MAGHREB", year: 822, place: "Córdoba",
+  tempo: [76, 96], meter: "3/4",
   feel: {swing: 52},
   scale: "phrygian", tune_scale: "phrygian",
-  drums: {reverb: 8},
-  bass: {level: 17, reverb: 16},
-  chords: {level: 26, pan: -9, reverb: 30},
-  lead: {level: -23, pan: 16, reverb: 36},
+  form: {plan: "arc"},
+  drums: {
+    kick: [],
+    rim: [],
+    plays: false, kit: "WORLD PERC", level: -4, reverb: 8,
+  },
+  bass: {sound: "DRONE STRING", line: [[0, 1, 12]], level: 17, reverb: 16},
+  chords: {
+    sound: {OUD: 3, FIDDLE: 2},
+    line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]],
+    level: 26, pan: -9, reverb: 30,
+  },
+  lead: {
+    line: [[[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4]], [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 2, 4]]],
+    level: -23, pan: 16, reverb: 36,
+  },
   style: {sound: "world"},
 }

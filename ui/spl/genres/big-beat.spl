@@ -4,6 +4,8 @@ let genre = {
   tempo: 128, key: "E",
   harmony: {voicing: "triads", follow: "semitone"},
   drums: {
+    kick: [0, 8, 9],
+    snare: [4, 12, 15],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     level: 3, effect: {type: "hard", amount: 50, mix: 70},
   },

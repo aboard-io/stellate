@@ -1,26 +1,32 @@
-# SIZHU
+# SIZHU: a tea-house group playing one tune at once, each filling it in differently: when one is busy another is
+# plain.
 let genre = {
-  name: "SIZHU", group: "CHINESE", year: 1920, place: "Shanghai", tempo: 78,
+  name: "SIZHU", group: "CHINESE", year: 1920, place: "Shanghai", tempo: [84, 116],
   feel: {swing: 52},
   tune_scale: "penta major",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
   },
+  form: {energy: "rise"},
+  practice: "interlock",
   drums: {
-    hat: [4, 12],
-    rim: [0, 8],
+    rim: [{at: 0, hard: true}, {at: 8, chance: 70}, {at: 12, chance: 40}],
     kit: "PERC", level: 19, dark: 1, reverb: 26,
   },
-  bass: {sound: "GONG", player: "GONG", line: [[0, 1, 8], [8, 5, 8]], reverb: 17},
+  bass: {
+    sound: "SHAMISEN", player: "GONG",
+    line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 3, 4]],
+    reverb: 17,
+  },
   chords: {
-    sound: "HARP", player: "HARP",
-    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    sound: {LUTE: 3, DULCIMER: 3}, player: "HARP",
+    line: [[0, 1, 1], [1, 1, 1], [2, 2, 1], [3, 3, 1], [4, 3, 1], [5, 5, 1], [6, 3, 1], [7, 2, 1], [8, 5, 1], [9, 5, 1], [10, 6, 1], [11, 5, 1], [12, 3, 1], [13, 2, 1], [14, 3, 1], [15, 5, 1]],
     plays: "line", level: -36, dark: 1, pan: -4, chorus: 20, echo: 10, reverb: 33,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
-    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 2], [14, 2, 2]],
+    sound: {ERHU: 3, FLUTE: 3}, player: "FLUTE",
+    line: [[[0, 1, 2], [2, 2, 1], [3, 3, 1], [4, 3, 2], [6, 3, 2], [8, 5, 3], [11, 6, 1], [12, 3, 4]], [[0, 5, 2], [2, 6, 2], [4, 5, 1], [5, 3, 1], [6, 2, 2], [8, 3, 4], [12, 1, 4]]],
     phrases: "long", sings: "ENKA", level: -26, dark: 2, pan: 18, echo: 15, reverb: 37,
   },
   style: {sound: "world", mix: "EAST ASIAN", band: "world trad", glue: 2},

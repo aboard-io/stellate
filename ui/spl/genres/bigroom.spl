@@ -2,11 +2,15 @@
 let genre = {
   name: "BIGROOM", from: "HOUSE", group: "RAVE", year: 2012, place: "Las Vegas", tempo: 128,
   feel: {swing: 50},
+  key: "A", scale: "major", tune_scale: "major",
   harmony: {
     voicing: "triads", verse: [1, 6, 4, 5, 1, 6, 4, 5], chorus: [1, 6, 4, 5, 1, 6, 4, 5],
+    bridge: [1, 1, 6, 5],
   },
   drums: {
+    clap: [4, 12],
     hat: [],
+    rim: [],
     level: 24, dark: 1,
   },
   bass: {

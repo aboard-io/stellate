@@ -1,8 +1,18 @@
-# JIAHU
+# JIAHU: a high clear flute in five notes, close to the steps measured on the instruments, and a second flute
+# from the same grave answering. The tunes are a guess.
 let genre = {
-  name: "JIAHU", from: "HOHLEFELS", year: -6000, place: "Jiahu", tempo: 76,
+  name: "JIAHU", from: "HOHLEFELS", year: -6000, place: "Jiahu", tempo: [84, 104],
+  scale: "major", tune_scale: "penta major", practice: "response",
   drums: {reverb: 15},
   bass: {level: -14},
-  chords: {level: -34, pan: -11, reverb: 31},
-  lead: {pan: -5, reverb: 34},
+  chords: {
+    sound: "RECORDER",
+    line: [[8, 5, 2], [10, 3, 2], [12, 2, 1], [13, 1, 3]],
+    level: -34, pan: -11, reverb: 31,
+  },
+  lead: {
+    sound: "RECORDER",
+    line: [[[0, 8, 2], [2, 6, 1], [3, 5, 1], [4, 6, 4]], [[0, 5, 1], [1, 6, 1], [2, 8, 3], [5, 6, 1], [6, 5, 2]]],
+    phrases: "pairs", pan: -5, reverb: 34,
+  },
 }

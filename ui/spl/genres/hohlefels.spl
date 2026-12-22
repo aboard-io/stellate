@@ -1,26 +1,22 @@
-# HOHLEFELS
+# HOHLEFELS: one breathy flute, a few uneven notes and a great deal of silence. Nobody knows what was played;
+# everything here but the flute is a guess.
 let genre = {
-  name: "HOHLEFELS", group: "ANCIENT", year: -33000, place: "Hohle Fels", tempo: 72,
-  tune_scale: "penta major",
+  name: "HOHLEFELS", group: "ANCIENT", year: -33000, place: "Hohle Fels", tempo: [48, 62],
+  scale: "minor", tune_scale: "penta minor",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
   },
   form: {plan: "arc", even: true},
+  practice: "flexible",
   drums: {plays: false, kit: "WORLD PERC", reverb: 22},
-  bass: {
-    sound: "DRONE STRING", player: "DRONE STRING",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
-    level: -13, reverb: 26,
-  },
+  bass: {sound: "DRONE STRING", player: "DRONE STRING", level: -13, reverb: 26},
   chords: {
-    sound: "SHAKUHACHI", player: "SHAKU",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
-    plays: "line", level: -35, reverb: 37,
+    sound: "SHAKUHACHI", player: "SHAKU", plays: "line", level: -35, reverb: 37,
   },
   lead: {
-    sound: "SHAKUHACHI", player: "SHAKU",
-    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
-    phrases: "pairs", sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
+    sound: "BREATHY WIND", player: "SHAKU",
+    line: [[[0, 1, 5], [5, 3, 1], [6, 2, 4]], [[3, 5, 6], [9, 4, 1], [10, 3, 4]], [[0, 3, 3], [8, 1, 6]]],
+    sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
   },
   style: {sound: "early", mix: "ANCIENT", band: "jazz bossa", glue: 2},
 }

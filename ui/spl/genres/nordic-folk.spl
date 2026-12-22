@@ -1,22 +1,18 @@
-# NORDIC FOLK
+# NORDIC FOLK: a herding call and a slow song, high and clear, over a plucked zither.
 let genre = {
-  name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: 70, key: "D#", scale: "minor",
-  tune_scale: "minor",
-  harmony: {voicing: "sevenths", held: true, settle: false, lean: true},
+  name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: [56, 72], meter: "4/4",
+  key: "D#", scale: "dorian", tune_scale: "dorian",
+  harmony: {held: true, settle: false, lean: true},
   drums: {kit: "STANDARD", level: 1, reverb: 13},
-  bass: {
-    sound: "FINGER BASS", player: "BASS",
-    line: [[0, 1, 8], [8, 5, 8]],
-    level: 23, reverb: 3,
-  },
+  bass: {player: "BASS", line: [[0, 1, 16]], level: 23, reverb: 3},
   chords: {
-    sound: "HARP", player: "HARP",
-    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    sound: "DULCIMER", player: "HARP",
+    line: [[0, 1, 1], [4, 5, 1], [8, 8, 1], [12, 5, 1]],
     level: -10, pan: -22, echo: 10,
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
-    line: [[0, 3, 4], [4, 2, 2], [6, 1, 2], [8, 2, 4], [12, 5, 4]],
+    line: [[[0, 8, 6], [6, 9, 1], [7, 8, 1], [8, 5, 8]], [[0, 5, 1], [1, 8, 5], [6, 7, 1], [7, 6, 1], [8, 5, 2], [10, 3, 6]]],
     sings: "FOLK", level: -21, dark: 1, pan: -8, chorus: 20, echo: 20, reverb: 27,
     moves: {shape: "vibrato", depth: 1},
   },

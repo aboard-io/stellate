@@ -1,18 +1,21 @@
-# CONTENANCE
+# CONTENANCE: three voices moving together in full thirds and sixths, in three, with nothing harsh until the
+# cadence opens out.
 let genre = {
-  name: "CONTENANCE", from: "ARS NOVA", year: 1420, place: "London", tempo: 80, key: "G",
-  scale: "major", tune_scale: "major",
-  harmony: {verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1]},
+  name: "CONTENANCE", from: "ARS NOVA", year: 1420, place: "London", tempo: [84, 104], key: "G",
+  scale: "lydian", tune_scale: "major",
+  harmony: {
+    verse: [[1, 2, 3, 2, 6, 5, 1, 1], [1, 4, 3, 2, 1, 5, 1, 1]], chorus: [4, 3, 2, 1],
+  },
   drums: {reverb: 22},
-  bass: {line: [[0, 1, 1], [6, 5, 1]], reverb: 39},
+  bass: {line: [[0, 1, 8], [8, 1, 4]], reverb: 39},
   chords: {
     player: "CHOIR 4",
-    line: [[0, 1, 1], [12, 1, 1]],
-    level: -10, pan: -8, reverb: 51,
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4]],
+    plays: "chords", level: -10, pan: -8, reverb: 51,
   },
   lead: {
-    line: [[0, 5, 1], [1, 3, 1], [2, 4, 1], [6, 3, 1], [8, 4, 1], [11, 3, 1]],
-    phrases: "pairs", in_thirds: true, level: -19, pan: 11, chorus: 10, reverb: 54,
+    line: [[[0, 3, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4]], [[0, 5, 6], [6, 4, 2], [8, 3, 4]]],
+    phrases: "long", in_thirds: true, level: -19, pan: 11, chorus: 10, reverb: 54,
   },
   style: {sound: "early", glue: 2},
 }

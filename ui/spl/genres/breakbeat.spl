@@ -3,6 +3,7 @@
 # 5 3 1. One chord, Dorian, in A.
 let genre = {
   name: "BREAKBEAT", from: "AMENBREAK", year: 1990, place: "London", dated: "common",
+  tempo: [128, 138],
   feel: {swing: 50, loose: false},
   key: "A", scale: "dorian", tune_scale: "dorian",
   harmony: {
@@ -10,9 +11,9 @@ let genre = {
   },
   form: {plan: "dance", bars: 16, even: false},
   drums: {
-    kick: [0, 8, 9],
-    snare: [4, 12, 15],
-    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
+    kick: [0, {at: 2, chance: 40}, {at: 8, chance: 40}, 10, {at: 11, chance: 30}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 30}, {at: 12, hard: true}, {at: 15, chance: 40}],
+    hat: [0, 2, 4, 6, {at: 7, chance: 40}, 8, 10, 12, 14],
     level: 1, reverb: 15, effect: {type: "hard", amount: 40, mix: 60},
   },
   bass: {
@@ -22,8 +23,8 @@ let genre = {
     moves: {shape: "wobble", depth: 25, every: "2 bars"},
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
-    line: [[0, 1, 16]],
+    sound: {"STRING SECTION": 2, "RAVE STAB": 3, "GRAND PIANO": 3}, player: "STRINGS",
+    line: [[[0, 1, 16]], [[0, 1, 1], [3, 1, 1], [6, 1, 1], [10, 1, 1], [13, 1, 1]]],
     level: -17, dark: 0, pan: -14, chorus: 20, echo: 20, reverb: 50,
     effect: {type: "phaser", amount: 40, mix: 70}, moves: none, grows: none,
   },

@@ -1,7 +1,7 @@
-# DELPHIC
+# DELPHIC: five to the bar, long, short, long, for a procession, with double pipes on the tune.
 let genre = {
-  name: "DELPHIC", group: "ANCIENT", year: -128, place: "Delphi", tempo: 88, scale: "minor",
-  tune_scale: "minor",
+  name: "DELPHIC", group: "ANCIENT", year: -128, place: "Delphi", tempo: [104, 128],
+  meter: "5/8", scale: "dorian", tune_scale: "dorian",
   harmony: {
     follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
   },
@@ -9,18 +9,18 @@ let genre = {
   drums: {plays: false, kit: "WORLD PERC", reverb: 20},
   bass: {
     sound: "DRONE STRING", player: "DRONE STRING",
-    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    line: [[0, 1, 10]],
     level: -14, reverb: 25,
   },
   chords: {
-    sound: "HARP", player: "HARP",
-    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
-    plays: "line", level: -7, pan: -19, reverb: 32,
+    sound: "REED PIPE", player: "HARP",
+    line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 2]]],
+    plays: "line", level: -14, pan: -19, reverb: 32,
   },
   lead: {
     sound: "CHOIR 4", player: "CHOIR",
-    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
-    phrases: "pairs", sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
+    line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 4]]],
+    sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
   },
   style: {sound: "early", mix: "ANCIENT", band: "jazz bossa", glue: 2},
 }

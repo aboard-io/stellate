@@ -1,9 +1,13 @@
 # SWEET BAND
 let genre = {
   name: "SWEET BAND", from: "SWING", year: 1939, place: "New York", tempo: 84,
-  feel: {swing: 71},
-  harmony: {verse: [1, 6, 2, 5, 1, 4, 2, 5], chorus: [1, 6, 2, 5, 1, 4, 2, 5]},
+  feel: {swing: 62},
+  harmony: {
+    voicing: "jazz", verse: [1, 6, 2, 5, 1, 4, 2, 5], chorus: [1, 6, 2, 5, 1, 4, 2, 5],
+  },
+  form: {energy: "auto"},
   drums: {
+    kick: [0, 4, 8, 12],
     snare: [0, 4, 8, 12],
     hat: [0, 4, 7, 8, 12, 15],
     rim: [12],
@@ -23,4 +27,5 @@ let genre = {
     line: [[3, 5, 1], [4, 5, 1], [6, 3, 1], [7, 1, 1], [8, 5, 1], [9, 6, 1], [10, 3, 1], [12, 2, 1], [15, 2, 1]],
     sings: "CROONER", level: -6, pan: 7, reverb: 32, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  voice: {sound: none, line: none},
 }

@@ -4,14 +4,12 @@ let genre = {
   feel: {swing: 60},
   key: "G", scale: "major", tune_scale: "major",
   harmony: {
-    verse: [1, 1, 4, 1, 1, 1, 5, 4], chorus: [1, 1, 4, 1, 1, 1, 5, 4],
+    follow: "semitone", verse: [1, 1, 4, 1, 1, 1, 5, 4], chorus: [1, 1, 4, 1, 1, 1, 5, 4],
     bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
   },
   drums: {
     kick: [0, 8],
     clap: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [],
     with_bass: false, level: 7, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {

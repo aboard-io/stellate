@@ -1,27 +1,31 @@
-# UK GARAGE
+# UK GARAGE: the two-step. The kick leaves out beats two and three, the hats shuffle, and rims and claps scatter
+# round the backbeat.
 let genre = {
-  name: "UK GARAGE", from: "GARAGE", tempo: 132,
-  feel: {swing: 63, loose: false},
-  key: "G", scale: "minor", tune_scale: "minor",
+  name: "UK GARAGE", from: "GARAGE",
+  feel: {swing: 62, loose: false},
+  key: "G", tune_scale: "minor",
   harmony: {
-    voicing: "sevenths", follow: "degree", verse: [1, 1, 6, 5], chorus: [6, 4, 1, 5],
+    voicing: "ninths", verse: [[1, 1, 6, 5], [1, 1, 4, 4]], chorus: [6, 4, 1, 5],
     bridge: [1, 1, 6, 5], held: true,
   },
-  form: {plan: "dance", bars: 16},
+  form: {bars: 16},
   drums: {
-    kick: [0, 6, 9],
-    hat: [0, 2, 3, 5, 7, 8, 10, 12, 13, 15],
-    rim: [],
+    kick: [0, {at: 7, chance: 35}, 10],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 20}, {at: 12, hard: true}, {at: 15, chance: 25}],
+    hat: [{at: 0, chance: 60}, 2, 3, {at: 5, chance: 40}, 6, 7, {at: 9, chance: 40}, 10, 11, 14, {at: 15, chance: 60}],
+    open_hat: [{at: 6, chance: 40}, {at: 14, chance: 50}],
+    rim: [{at: 9, chance: 50}, {at: 14, chance: 35}],
+    grooves: [{chance: 25, kick: [0, 4, 8, 12]}],
     level: 7, reverb: 15, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    player: "BASS",
-    line: [[0, 1, 1], [3, 1, 1], [7, 6, 1], [10, 1, 1], [13, 4, 1]],
+    sound: "SUB BASS", player: "BASS",
+    line: [[[0, 1, 1], [3, 1, 1], [7, 6, 1], [10, 1, 1], [13, 4, 1]], [[3, 1, 1], [6, 8, 1], [7, 7, 1], [11, 5, 2], [14, 1, 1]], [[2, 1, 2], [7, 1, 1], [10, 5, 1], [13, 7, 1]]],
     level: -2, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "FM ORGAN", player: "ORGAN",
-    line: [[2, 3, 1], [6, 3, 1], [11, 3, 1], [14, 3, 1]],
+    sound: {"FM ORGAN": 4, "TINE EP": 3, "SYNTH PLUCK": 2}, player: "ORGAN",
+    line: [[[2, 3, 1], [6, 3, 1], [11, 3, 1], [14, 3, 1]], [[3, 3, 1], [6, 3, 1], [13, 3, 2]]],
     level: -1, pan: -12, chorus: 20, echo: 25, reverb: 30,
   },
   lead: {

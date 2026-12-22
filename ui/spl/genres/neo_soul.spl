@@ -3,9 +3,7 @@ let genre = {
   name: "NEO-SOUL", from: "R&B", year: 1995, dated: "common", tempo: 84,
   feel: {swing: 61},
   key: "E", scale: "dorian", tune_scale: "dorian",
-  harmony: {
-    voicing: "ninths", verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5], held: false,
-  },
+  harmony: {verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5], held: false},
   drums: {
     kick: [0, 7, 9],
     snare: [4, 12, 15],
@@ -14,7 +12,7 @@ let genre = {
     level: 1, dark: 0, reverb: 20, effect: {type: "crush", amount: 75, mix: 40},
   },
   bass: {
-    sound: "FM BASS", player: "BASS",
+    sound: "FINGER BASS", player: "BASS",
     line: [[0, 1, 2], [4, 5, 2], [7, 3, 1], [10, 1, 2], [13, 6, 1]],
     slides: false, reverb: 0, effect: {type: "warm", amount: 40, mix: 70},
   },

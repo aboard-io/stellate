@@ -1,28 +1,35 @@
-# DRUM+BASS
+# DRUM+BASS: a break at twice the speed of its bass. The kick answers the snare on the and of three, and the low
+# end moves in halves.
 let genre = {
-  name: "DRUM+BASS", from: "BREAKBEAT", year: 1994, dated: "stellate", tempo: 172, key: "F",
-  scale: "minor", tune_scale: "minor",
-  harmony: {bridge: [1, 1, 6, 5]},
+  name: "DRUM+BASS", from: "BREAKBEAT", year: 1994, dated: "stellate", tempo: [168, 176],
+  key: "F", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "ninths", verse: [[1, 1, 1, 1], [1, 1, 6, 6]], bridge: [1, 1, 6, 5],
+  },
+  form: {plan: "edm"},
   drums: {
-    kick: [0, 10, 11],
-    snare: [4, 7, 12, 14],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kick: [0, {at: 2, chance: 20}, 10, {at: 11, chance: 30}],
+    snare: [{at: 4, hard: true}, {at: 7, chance: 45}, {at: 9, chance: 35}, {at: 12, hard: true}, {at: 15, chance: 35}],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, {at: 15, chance: 30}],
+    grooves: [{chance: 30, kick: [0, 2, 10, 11], snare: [4, 7, 9, 12, 15]}],
     level: 9, dark: 1, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "REESE BASS", player: "REESE BASS",
-    line: [[0, 1, 10], [10, 1, 6]],
+    sound: {"REESE BASS": 5, "SUB BASS": 4}, player: "REESE BASS",
+    line: [[[0, 1, 10], [10, 1, 6]], [[0, 1, 3], [3, 1, 3], [6, 7, 6], [14, 5, 2]], [[0, 1, 16]]],
     level: -11, effect: {type: "warm", amount: 30, mix: 60},
     moves: {shape: "wobble", depth: 25, every: "1/4"},
   },
   chords: {
-    sound: "SOFT PAD", player: "PAD", level: -20, pan: -12, chorus: 30, echo: 30, reverb: 80,
+    sound: {"SOFT PAD": 4, "TINE EP": 2, "STRING MACHINE": 2}, player: "PAD",
+    line: [[0, 1, 16]],
+    level: -20, pan: -12, chorus: 30, echo: 30, reverb: 80,
     effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 20, every: "4 bars"},
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: "TUBULAR BELLS", player: "BELLS",
+    sound: {"TUBULAR BELLS": 3, "VOX LEAD": 3, "SYNTH PLUCK": 2}, player: "BELLS",
     line: [[0, 5, 8], [8, 3, 4], [12, 2, 4]],
     sings: "DIVA", level: 4, dark: 2, pan: 14, echo: 60, reverb: 80, effect: none, moves: none,
     grows: none,

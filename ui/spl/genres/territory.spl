@@ -1,6 +1,7 @@
 # TERRITORY
 let genre = {
   name: "TERRITORY", from: "NEWORLEANS", year: 1932, place: "Kansas City", tempo: 132,
+  feel: {swing: 64},
   harmony: {verse: [1, 1, 1, 1, 4, 4, 1, 1], chorus: [1, 1, 1, 1, 4, 4, 1, 1]},
   drums: {
     kick: [0, 4, 8, 12],

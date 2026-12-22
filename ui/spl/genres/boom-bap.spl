@@ -1,32 +1,33 @@
-# BOOM BAP
+# BOOM BAP: a still backbeat with the movement in the kick, over a short loop of old jazz and soul.
 let genre = {
-  name: "BOOM BAP", from: "BLOCKPARTY", year: 1994, place: "New York", tempo: 92,
-  feel: {swing: 63},
+  name: "BOOM BAP", from: "BLOCKPARTY", year: 1994, place: "New York", tempo: [86, 96],
+  feel: {swing: 60},
   key: "D", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    voicing: "sevenths", follow: "degree", verse: [1, 1, 4, 4], chorus: [1, 1, 4, 4],
-    bridge: [1, 6, 4, 5],
+    voicing: "sevenths", follow: "degree", verse: [[1, 1, 1, 1], [1, 1, 4, 4], [1, 6, 4, 5]],
+    chorus: [[1, 1, 4, 4], [1, 1, 1, 1]], bridge: [1, 6, 4, 5],
   },
   form: {plan: "rap"},
   drums: {
-    kick: [0, 6, 10],
-    snare: [4, 12],
+    kick: [0, {at: 2, chance: 20}, {at: 3, chance: 25}, {at: 6, chance: 45}, {at: 7, chance: 35}, 10, {at: 11, chance: 25}, {at: 15, chance: 15}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [{at: 6, chance: 20}, {at: 14, chance: 30}],
     kit: "BOOM", level: 2, reverb: 10, effect: {type: "crush", amount: 70, mix: 55},
   },
   bass: {
-    sound: "SUB BASS", player: "BASS",
-    line: [[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1]],
+    sound: {"SUB BASS": 3, "UPRIGHT BASS": 3}, player: "BASS",
+    line: [[[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1]], [[0, 1, 2], [3, 5, 1], [7, 7, 1], [10, 8, 3]]],
     level: -9, reverb: 0, effect: {type: "warm", amount: 50, mix: 90},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
-    line: [[0, 3, 10], [10, 5, 6]],
+    sound: {"TINE EP": 4, "UPRIGHT PIANO": 4, VIBES: 2, "JAZZ GUITAR": 2}, player: "TINES",
+    line: [[[0, 3, 10], [10, 5, 6]], [[0, 3, 3], [3, 5, 3], [10, 4, 4]], [[0, 5, 2], [6, 3, 2], [8, 4, 4]]],
     level: -2, dark: 0, pan: -8, reverb: 25, effect: {type: "chorus", amount: 50, mix: 80},
     moves: {shape: "tremolo", depth: 40, every: "1/4"}, grows: none,
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: {FLUTE: 3, "MUTED TRUMPET": 3, "ALTO SAX": 2}, player: "FLUTE",
     line: [[2, 1, 2], [5, 3, 3], [10, 2, 2], [12, 1, 4]],
     phrases: "vary", level: -27, pan: 10, reverb: 40, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 8, high: 22},

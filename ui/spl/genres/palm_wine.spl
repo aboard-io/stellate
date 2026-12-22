@@ -1,7 +1,7 @@
 # PALM-WINE
 let genre = {
   name: "PALM-WINE", group: "WEST AFRICAN", year: 1950, place: "Freetown", tempo: 96,
-  feel: {swing: 71, loose: true},
+  feel: {swing: 54, loose: true},
   key: "G",
   harmony: {
     verse: [1, 1, 1, 5], chorus: [1, 1, 1, 5], bridge: [4, 4, 5, 5], held: true, lean: true,

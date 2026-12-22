@@ -3,6 +3,7 @@ let genre = {
   name: "BEIRUT TARAB", from: "TARAB", year: 1957, place: "Beirut", tempo: 92, scale: "hijaz",
   tune_scale: "hijaz",
   form: {plan: "arc"},
+  practice: none,
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],
@@ -10,12 +11,14 @@ let genre = {
     rim: [],
     reverb: 23,
   },
-  bass: {level: 20},
+  bass: {line: [[0, 1, 8], [8, 5, 8]], level: 20},
   chords: {
-    sound: "STRING SECTION", player: "STRINGS", level: -10, pan: -21, reverb: 36,
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    level: -10, pan: -21, reverb: 36,
   },
   lead: {
     line: [[0, 5, 2], [2, 4, 2], [4, 2, 2], [6, 1, 2], [8, -1, 2], [10, 1, 2], [12, 2, 2], [14, 4, 2]],
-    pan: 2, reverb: 34,
+    phrases: "long", pan: 2, reverb: 34,
   },
 }

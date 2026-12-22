@@ -1,8 +1,11 @@
 # NEW POP
 let genre = {
-  name: "NEW POP", from: "TECHNO-POP", year: 1980, place: "Liverpool", scale: "minor",
-  tune_scale: "minor",
-  harmony: {voicing: "triads", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  name: "NEW POP", from: "TECHNO-POP", year: 1980, place: "Liverpool", scale: "dorian",
+  tune_scale: "dorian",
+  harmony: {
+    voicing: "triads", verse: [[1, 4, 1, 4], [1, 1, 7, 4]],
+    chorus: [[3, 7, 1, 4], [4, 7, 1, 1]],
+  },
   drums: {
     kick: [0, 8],
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
@@ -11,15 +14,16 @@ let genre = {
   },
   bass: {
     sound: "FINGER BASS", player: "UPRIGHT",
-    line: [[1, 3, 1], [2, 8, 1], [4, 8, 1], [6, 5, 1], [8, 1, 1], [9, 5, 1], [10, 6, 1], [13, 4, 1], [14, 4, 1], [15, 3, 1]],
+    line: [[0, 1, 1], [2, 8, 1], [3, 1, 1], [6, 7, 1], [8, 1, 1], [10, 8, 1], [11, 5, 1], [14, 7, 1]],
     slides: false, level: 26, reverb: 1,
   },
   chords: {
     sound: "POLY SYNTH",
-    line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 3, 1]],
+    line: [[[0, 3, 1], [3, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]], [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]]],
     pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
+    sound: {"VOX LEAD": 5, "ALTO SAX": 1},
     line: [[0, 3, 1], [1, 5, 1], [2, 3, 1], [6, 2, 1], [9, 3, 1], [13, 3, 1], [14, 1, 1]],
     sings: "DEADPAN", level: -15, pan: 15, reverb: 38, grows: none,
   },

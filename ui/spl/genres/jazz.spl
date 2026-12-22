@@ -1,24 +1,31 @@
-# JAZZ
+# JAZZ: a tune, solos over its chords, the tune again. The bass walks, the ride swings, and piano and snare
+# comment.
 let genre = {
-  name: "JAZZ", from: "SWING", group: "JAZZ", year: 1945, place: "New York", tempo: 150,
+  name: "JAZZ", from: "SWING", group: "JAZZ", year: 1945, place: "New York", tempo: [124, 216],
   feel: {swing: 63},
+  harmony: {
+    voicing: "jazz", verse: [[1, 6, 2, 5, 3, 6, 2, 5], [2, 5, 1, 1, 2, 5, 1, 1]],
+    chorus: [[2, 5, 1, 6, 2, 5, 1, 1], [1, 6, 2, 5, 3, 6, 2, 5]],
+    bridge: [[3, 3, 6, 6, 2, 2, 5, 5], [4, 4, 1, 1, 2, 2, 5, 5]],
+  },
+  form: {energy: "auto"},
   drums: {
-    kick: [0, 8],
-    snare: [10],
-    hat: [0, 4, 6, 8, 12, 14],
+    kick: [{at: 0, chance: 35}, {at: 8, chance: 25}, {at: 11, chance: 15}],
+    snare: [{at: 3, chance: 20}, {at: 6, chance: 30}, {at: 10, chance: 35}, {at: 14, chance: 20}],
     level: -5,
   },
   bass: {line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4]], level: 16},
   chords: {
-    sound: "CONCERT GRAND", player: "CONCERT GRAND",
-    line: [[0, 3, 6], [6, 5, 2]],
+    sound: {"CONCERT GRAND": 5, "JAZZ GUITAR": 2, VIBES: 1}, player: "CONCERT GRAND",
+    line: [[[0, 3, 6], [6, 5, 2]], [[3, 3, 2], [10, 5, 3]], [[6, 5, 1], [11, 3, 3]]],
     level: -11, reverb: 35, effect: {type: "chorus", amount: 35, mix: 50}, grows: none,
   },
   lead: {
-    sound: "TENOR SAX PLAYED", player: "TENOR SAX",
+    sound: {"TENOR SAX PLAYED": 3, "ALTO SAX PLAYED": 3, TRUMPET: 3}, player: "TENOR SAX",
     line: [[0, 5, 1], [3, 4, 1], [4, 3, 4], [8, 4, 1], [11, 3, 1], [12, 2, 4]],
     in_thirds: false, level: 5, echo: 15, reverb: 45, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
   },
+  voice: {sound: none, line: none},
   style: {sound: "jazz", mix: "JAZZ"},
 }

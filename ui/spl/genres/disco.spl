@@ -1,31 +1,36 @@
-# DISCO
+# DISCO: a played four on the floor, open hats between, octaves in the bass, scratch guitar in sixteenths and a
+# string line over it.
 let genre = {
-  name: "DISCO", from: "PHILLYSOUL", group: "DISCO", year: 1977, place: "New York", tempo: 118,
+  name: "DISCO", from: "PHILLYSOUL", group: "DISCO", year: 1977, place: "New York",
+  tempo: [112, 126],
   feel: {swing: 51, loose: false},
   key: "D", scale: "dorian", tune_scale: "dorian",
   harmony: {
-    verse: [1, 4, 3, 5], chorus: [1, 5, 6, 4], bridge: [2, 5, 1, 1], lean: false, split: false,
+    verse: [[1, 4, 1, 4], [2, 5, 1, 1], [1, 7, 6, 5]], chorus: [[1, 4, 7, 3], [1, 7, 4, 5]],
+    bridge: [2, 5, 1, 1], lean: false, split: false,
   },
   form: {plan: "dance", bars: 16},
   drums: {
     snare: [],
     clap: [4, 12],
-    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    hat: [0, {at: 1, chance: 80}, 2, {at: 3, chance: 80}, 4, {at: 5, chance: 80}, 6, {at: 7, chance: 80}, 8, {at: 9, chance: 80}, 10, {at: 11, chance: 80}, 12, {at: 13, chance: 80}, 14, {at: 15, chance: 80}],
+    tom: [{at: 14, chance: 12}, {at: 15, chance: 12}],
     with_bass: false, kit: "STANDARD", level: 5, reverb: 15,
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "FM BASS", player: "BASS",
-    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]],
+    sound: {"FINGER BASS": 5, "SLAP BASS": 2}, player: "FINGER BASS",
+    line: [[[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]], [[0, 1, 1], [3, 1, 1], [4, 8, 1], [7, 5, 1], [8, 1, 1], [11, 7, 1], [12, 8, 1], [14, 5, 1]]],
     level: 1, reverb: 0, effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    line: [[4, 5, 2], [12, 5, 2]],
+    sound: {"STRING SECTION": 4, "CLEAN GUITAR": 3, "TINE EP": 2},
+    line: [[[4, 5, 2], [12, 5, 2]], [[2, 5, 1], [3, 5, 1], [6, 5, 1], [7, 5, 1], [10, 5, 1], [11, 5, 1], [14, 5, 1], [15, 5, 1]], [[0, 5, 8], [10, 5, 1], [14, 5, 1]]],
     level: -8, pan: -10, chorus: 30, reverb: 40, effect: {type: "chorus", amount: 60, mix: 100},
     moves: none, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sound: "BRASS SECTION", player: "BRASS",
+    sound: {"BRASS SECTION": 3, "VOX LEAD": 4, "STRING SECTION": 2}, player: "BRASS",
     line: [[7, 5, 2], [9, 4, 3], [12, 3, 4]],
     sings: "DIVA", level: 6, dark: 0, pan: 8, chorus: 0, echo: 20, reverb: 30,
     effect: {type: "warm", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 1},

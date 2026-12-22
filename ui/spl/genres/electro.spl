@@ -1,7 +1,7 @@
-# ELECTRO
+# ELECTRO: a drum machine with the kick off the grid, a bass that answers it, and a robot singing.
 let genre = {
   name: "ELECTRO", from: "DUSSELDORF", group: "ELECTRO", year: 1982, place: "New York",
-  tempo: 128,
+  tempo: [118, 132],
   feel: {loose: false},
   harmony: {
     follow: "semitone", verse: [1, 1, 6, 7], chorus: [1, 1, 6, 7], bridge: [1, 1, 1, 1],
@@ -9,12 +9,13 @@ let genre = {
   },
   form: {plan: "dance", bars: 16},
   drums: {
-    kick: [0, 6, 8, 14],
-    snare: [],
+    kick: [0, {at: 3, chance: 30}, 6, {at: 7, chance: 20}, 10],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     clap: [4, 12],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15],
     open_hat: [14],
     rim: [2, 10, 15],
+    bell: [{at: 2, chance: 40}, {at: 5, chance: 40}, {at: 8, chance: 40}, {at: 11, chance: 40}],
     with_bass: true, kit: "BOOM SAMPLES", level: 6, dark: 0, reverb: 9,
     effect: {type: "hard", amount: 50, mix: 70},
   },

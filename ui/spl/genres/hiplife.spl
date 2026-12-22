@@ -5,6 +5,7 @@ let genre = {
   year: 1998, tempo: 100,
   harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
   form: {plan: "dance"},
+  practice: none,
   drums: {
     kick: [0, 6, 10],
     snare: [4, 12],
@@ -19,7 +20,8 @@ let genre = {
   },
   chords: {
     line: [[3, 5, 1], [6, 3, 1], [9, 1, 1], [12, 3, 1]],
-    amp: none, level: -1, pan: -21, reverb: 24, grows: {type: "HALL 16", low: 5, high: 14},
+    plays: "chords", amp: none, level: -1, pan: -21, reverb: 24,
+    grows: {type: "HALL 16", low: 5, high: 14},
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",

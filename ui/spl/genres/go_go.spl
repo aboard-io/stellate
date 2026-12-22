@@ -1,24 +1,25 @@
-# GO-GO
+# GO-GO: a slow swung pocket that does not stop between songs, congas filling it and a talker over a vamp.
 let genre = {
-  name: "GO-GO", from: "FUNK", year: 1978, place: "Washington",
+  name: "GO-GO", from: "FUNK", year: 1978, place: "Washington", tempo: [92, 106],
   feel: {swing: 66},
-  scale: "mixolydian", tune_scale: "mixolydian",
-  harmony: {follow: "stay", chorus: [1, 4, 7, 1], bridge: [2, 4, 1, 7]},
+  key: "E", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {follow: "stay", chorus: [1, 1, 1, 1], bridge: [4, 4, 1, 1]},
   drums: {
-    kick: [0, 3, 6, 8, 14],
-    snare: [4, 9, 12, 15],
+    kick: [0, 3, {at: 6, chance: 40}, {at: 7, chance: 30}, 10, {at: 14, chance: 40}],
+    snare: [{at: 4, hard: true}, {at: 12, hard: true}],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    tom: [0, 2, 5, 6, 7, 8, 10, 13, 14, 15],
+    open_hat: [],
+    tom: [2, 3, {at: 5, chance: 50}, 6, 7, 10, 11, {at: 13, chance: 50}, 14, 15],
     rim: [2, 6, 10, 14],
     level: -2, reverb: 8,
   },
   bass: {
-    sound: "FM BASS", player: "BASS",
+    sound: {"FINGER BASS": 4, "SLAP BASS": 2},
     line: [[3, 1, 1], [5, 1, 1], [6, 6, 1], [7, 1, 1], [8, 1, 1], [9, 3, 1], [10, 6, 1], [11, 7, 1], [13, 1, 1], [15, 1, 1]],
     level: -2,
   },
   chords: {
-    sound: "CLAV",
+    sound: {CLAV: 3, "BRASS SECTION": 2, "FULL ORGAN": 2},
     line: [[2, 7, 1], [6, 5, 1], [10, 7, 1], [14, 5, 1]],
     amp: "clean", level: 35, pan: -14, reverb: 12, grows: {type: "TAPE", low: 5, high: 16},
   },

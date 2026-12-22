@@ -1,14 +1,29 @@
-# FIRQA
+# FIRQA: a concert orchestra. The strings play the tune in one mass, small solos fill the gaps, and the whole
+# moves through long sections.
 let genre = {
-  name: "FIRQA", from: "TARAB", year: 1964, tempo: 92, scale: "hijaz", tune_scale: "hijaz",
-  drums: {level: -3, reverb: 22},
-  bass: {level: 19, reverb: 23},
+  name: "FIRQA", from: "TARAB", year: 1964, tempo: [92, 110], scale: "hijaz",
+  tune_scale: "hijaz",
+  form: {plan: "arc"},
+  practice: none,
+  drums: {
+    kick: [{at: 0, hard: true}, 8],
+    hat: [{at: 4, chance: 50}, {at: 12, chance: 50}],
+    rim: [2, {at: 3, chance: 30}, 6, {at: 10, chance: 30}, 12, {at: 14, chance: 40}],
+    level: -3, reverb: 22,
+  },
+  bass: {line: [[0, 1, 4], [8, 1, 4], [12, 5, 4]], level: 19, reverb: 23},
   chords: {
-    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
-    level: 28, pan: -22, reverb: 33,
+    sound: "STRING SECTION",
+    line: [[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 4, 2], [6, 3, 2], [8, 4, 4], [12, 5, 4]],
+    level: -8, pan: -22, reverb: 33,
   },
   lead: {
     line: [[0, 8, 2], [2, 6, 2], [4, 5, 2], [6, 4, 2], [8, 5, 2], [10, 6, 2], [12, 8, 2], [14, 9, 2]],
-    pan: 13, reverb: 38,
+    phrases: "long", pan: 13, reverb: 38,
+  },
+  voice: {
+    sound: "ACCORDION",
+    line: [[13, 5, 1], [14, 4, 1], [15, 3, 1]],
+    level: -10,
   },
 }

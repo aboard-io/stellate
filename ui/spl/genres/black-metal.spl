@@ -17,7 +17,7 @@ let genre = {
   chords: {
     sound: "FUZZ GUITAR", player: "GUITAR",
     line: [[8, 5, 1]],
-    amp: "fuzz", level: 16, pan: -24, reverb: 17, grows: none,
+    plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 17, grows: none,
   },
   lead: {
     line: [[0, 3, 1], [1, 2, 2], [6, 1, 1], [8, 2, 1], [9, 1, 1], [10, 1, 1]],

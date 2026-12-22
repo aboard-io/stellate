@@ -1,7 +1,9 @@
 # DEATHROCK
 let genre = {
   name: "DEATHROCK", from: "GOTHIC ROCK", year: 1982, place: "Pomona", tempo: 148,
-  harmony: {voicing: "triads", chorus: [1, 2, 3, 2], bridge: [2, 4, 3, 2]},
+  harmony: {
+    voicing: "triads", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2], bridge: [2, 4, 3, 2],
+  },
   drums: {
     kick: [0, 6, 8],
     tom: [1, 2, 7, 9, 10, 13, 14],

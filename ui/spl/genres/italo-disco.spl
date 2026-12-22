@@ -1,6 +1,6 @@
 # ITALO DISCO
 let genre = {
-  name: "ITALO DISCO", from: "DISCO", year: 1982, place: "Milan",
+  name: "ITALO DISCO", from: "DISCO", year: 1982, place: "Milan", tempo: 118,
   feel: {swing: 50},
   scale: "minor", tune_scale: "minor",
   harmony: {
@@ -10,6 +10,7 @@ let genre = {
     snare: [4, 12],
     hat: [2, 6, 10, 14],
     open_hat: [],
+    tom: [],
     kit: "CLUB", level: 13, dark: 1, reverb: 18,
   },
   bass: {

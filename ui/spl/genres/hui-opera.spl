@@ -1,21 +1,20 @@
-# HUI OPERA
+# HUI OPERA: slower and lower than the capital's, a bowed fiddle under the voice and long gongs between lines.
 let genre = {
-  name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Beijing", tempo: 96, scale: "minor",
-  tune_scale: "penta minor",
+  name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Beijing", tempo: [62, 80],
+  scale: "minor", tune_scale: "penta minor",
   drums: {
-    kick: [0, 4, 8, 12],
-    hat: [6, 14],
-    rim: [0, 2, 4, 6, 8, 10, 11, 12, 14],
+    rim: [{at: 0, hard: true}, {at: 8, chance: 50}],
+    bell: [{at: 12, chance: 30}],
     level: -5, dark: 0, reverb: 25,
   },
-  bass: {level: -3, reverb: 17},
+  bass: {line: [[0, 1, 16]], level: -3, reverb: 17},
   chords: {
     sound: "ERHU", player: "ERHU",
-    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    line: [[0, 1, 3], [3, 2, 1], [4, 4, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
     level: -9, pan: 0, reverb: 37,
   },
   lead: {
-    line: [[0, 2, 2], [2, 4, 2], [4, 5, 2], [6, 4, 2], [8, 2, 2], [10, 1, 2], [12, -1, 2], [14, 1, 2]],
+    line: [[[0, 1, 3], [3, 2, 1], [4, 4, 6], [10, 3, 2], [12, 1, 4]], [[0, 5, 6], [6, 4, 2], [8, 2, 2], [10, 1, 6]]],
     level: -11, reverb: 40,
   },
 }

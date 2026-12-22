@@ -20,7 +20,9 @@ let genre = {
   lead: {
     sound: "VOX LEAD", player: "SINGER",
     line: [[0, 5, 1], [5, 4, 1], [6, 3, 1], [14, 1, 1], [15, 2, 1]],
-    sings: "OUTLAW", level: -25, pan: 1, reverb: 31, grows: {type: "TAPE", low: 4, high: 12},
+    phrases: "long", sings: "OUTLAW", level: -25, pan: 1, reverb: 31,
+    grows: {type: "TAPE", low: 4, high: 12},
   },
+  voice: {sound: none, line: none, level: none},
   style: {mix: "COUNTRY"},
 }

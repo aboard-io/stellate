@@ -11,7 +11,7 @@ let genre = {
     level: 3, reverb: 20,
   },
   bass: {
-    sound: "FM BASS", player: "BASS",
+    player: "BASS",
     line: [[0, 1, 2], [2, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 6, 1], [10, 8, 1], [11, 6, 1], [12, 8, 1], [14, 6, 1], [15, 4, 1]],
     level: 3, effect: {type: "warm", amount: 35, mix: 60},
   },

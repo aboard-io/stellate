@@ -1,29 +1,30 @@
-# NWOBHM
+# NWOBHM: a gallop, eighth and two sixteenths, under two guitars in thirds and a high voice.
 let genre = {
-  name: "NWOBHM", from: "METAL", year: 1980, place: "London", dated: "stellate", tempo: 152,
-  key: "G", scale: "minor", tune_scale: "minor",
+  name: "NWOBHM", from: "METAL", year: 1980, place: "London", dated: "stellate",
+  tempo: [148, 172], key: "G", scale: "minor", tune_scale: "minor",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3], bridge: [6, 4, 3, 7],
+    follow: "stay", verse: [[1, 1, 6, 7], [1, 6, 7, 1]], chorus: [[6, 7, 1, 1], [4, 6, 7, 1]],
+    bridge: [6, 4, 3, 7],
   },
   drums: {
-    kick: [0, 4, 8, 10, 12],
+    kick: [0, 2, 3, 8, 10, 11],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     level: 2, dark: 1, reverb: 10, effect: {type: "hard", amount: 55, mix: 70},
   },
   bass: {
     player: "UPRIGHT",
-    line: [[0, 1, 1], [3, 4, 1], [4, 5, 1], [7, 4, 1], [8, 8, 1], [9, 1, 1], [11, 6, 1], [12, 4, 1], [14, 6, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [14, 1, 1], [15, 1, 1]],
     reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
     sound: "DIST GUITAR", player: "PAD",
-    line: [[0, 1, 1], [4, 5, 1], [6, 4, 1], [12, 3, 1], [14, 5, 1]],
+    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1], [14, 1, 1], [15, 1, 1]],
     amp: none, level: -6, pan: -20, reverb: 22, effect: {type: "hard", amount: 75, mix: 100},
   },
   lead: {
     sound: "VOX LEAD", player: "SINGER",
     line: [[0, 3, 1], [1, 3, 2], [4, 2, 1], [5, 2, 1], [6, 1, 1], [9, 1, 1], [13, 3, 1]],
-    level: -14, dark: 1, pan: 20, echo: 15, reverb: 29,
+    in_thirds: true, level: -14, dark: 1, pan: 20, echo: 15, reverb: 29,
     effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },

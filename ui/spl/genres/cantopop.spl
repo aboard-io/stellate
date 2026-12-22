@@ -1,21 +1,21 @@
 # CANTOPOP
 let genre = {
   name: "CANTOPOP", from: "SOFT ROCK", group: "EAST ASIAN POP", year: 1984, place: "Hong Kong",
-  tempo: 96,
+  tempo: [72, 100],
   feel: {swing: 51},
-  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5]},
+  harmony: {
+    verse: [[1, 5, 6, 3, 4, 1, 2, 5], [1, 3, 4, 5]], chorus: [[4, 5, 3, 6], [1, 5, 6, 4]],
+  },
+  form: {key_change: 2},
   drums: {
     kick: [0, 8, 11],
     open_hat: [14],
     kit: "12-BIT", level: 12, dark: 1, reverb: 12,
   },
-  bass: {
-    line: [[1, 1, 1], [3, 3, 1], [7, 8, 1], [8, 4, 1], [10, 3, 1], [11, 8, 1], [12, 3, 1], [13, 8, 1], [14, 6, 1], [15, 8, 1]],
-    level: 26,
-  },
+  bass: {line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2]], level: 26},
   chords: {
-    sound: "CHORUS PAD", player: "PAD",
-    line: [[2, 1, 1], [14, 3, 1]],
+    sound: {"EP 86": 3, "STRING SECTION": 2}, player: "PAD",
+    line: [[0, 3, 8], [8, 5, 8]],
     pan: -8, echo: 13, reverb: 30, grows: none,
   },
   lead: {

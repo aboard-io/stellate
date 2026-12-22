@@ -14,6 +14,7 @@ let genre = {
     hat: [0, 2, 3, 5, 8, 10, 11, 13, 15],
     open_hat: [],
     rim: [],
+    bell: [],
     rolls: true, with_bass: false, kit: "ELECTRONIC", level: -2, echo: 25, reverb: 20,
     effect: {type: "crush", amount: 60, mix: 50},
   },

@@ -1,28 +1,29 @@
-# GQOM
+# GQOM: no four on the floor. Three heavy kicks to a bar, toms in the gaps, a drone, and a phrase said over and
+# over.
 let genre = {
-  name: "GQOM", from: "KWAITO", year: 2016, place: "Durban", tempo: 124, scale: "phrygian",
-  tune_scale: "penta minor",
+  name: "GQOM", from: "KWAITO", year: 2016, place: "Durban", tempo: [122, 128],
+  feel: {swing: 50},
+  scale: "phrygian", tune_scale: "penta minor",
   harmony: {
-    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2],
-    bridge: [2, 4, 3, 2],
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 2, 1, 2],
   },
   drums: {
-    kick: [0, 6, 10],
-    clap: [],
+    kick: [0, {at: 3, chance: 45}, 6, {at: 10, chance: 60}, {at: 13, chance: 40}],
+    clap: [{at: 4, chance: 30}, {at: 11, chance: 45}],
     hat: [2, 6, 10, 14],
     open_hat: [],
-    tom: [3, 9, 14],
+    tom: [3, 9, {at: 11, chance: 40}, 14],
     rim: [],
     level: 7,
   },
   bass: {
     sound: "SUB BASS", player: "SUB BASS",
-    line: [[3, 1, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]],
+    line: [[[0, 1, 3], [3, 1, 3], [6, 1, 4], [13, 1, 3]], [[3, 1, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]]],
     level: 13,
   },
   chords: {
-    sound: "BOWED METAL",
-    line: [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 3, 1]],
+    sound: {"BOWED METAL": 2, "STRING SECTION": 3},
+    line: [[[0, 1, 8], [12, 2, 4]], [[2, 1, 1], [6, 3, 1], [10, 1, 1], [14, 3, 1]]],
     level: 25, pan: 1, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {

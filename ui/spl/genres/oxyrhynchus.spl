@@ -1,22 +1,23 @@
-# OXYRHYNCHUS
+# OXYRHYNCHUS: a hymn in short, short, long for voices in unison, calm and without a chromatic note.
 let genre = {
-  name: "OXYRHYNCHUS", from: "DELPHIC", year: 300, place: "Oxyrhynchus", tempo: 76, key: "G",
-  scale: "mixolydian", tune_scale: "mixolydian",
+  name: "OXYRHYNCHUS", from: "DELPHIC", year: 300, place: "Oxyrhynchus", tempo: [84, 100],
+  meter: "4/4", key: "G", scale: "mixolydian", tune_scale: "mixolydian",
   harmony: {settle: true},
   drums: {reverb: 19},
   bass: {
     sound: "BASS SINGERS", player: "BASS SINGERS",
-    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
+    line: [],
     level: -12, reverb: 38,
   },
   chords: {
     sound: "CHOIR 4", player: "CHOIR 4",
-    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    line: [],
     level: -10, pan: 0, reverb: 49,
   },
   lead: {
-    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
-    level: -19, pan: 19, chorus: 10, reverb: 56, moves: {shape: "vibrato", depth: 1},
+    line: [[[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 5, 2], [10, 4, 2], [12, 3, 4]], [[0, 5, 2], [2, 6, 2], [4, 5, 4], [8, 3, 1], [9, 4, 1], [10, 2, 2], [12, 1, 4]]],
+    phrases: "long", level: -19, pan: 19, chorus: 10, reverb: 56,
+    moves: {shape: "vibrato", depth: 1},
   },
   style: {band: "classical orch"},
 }

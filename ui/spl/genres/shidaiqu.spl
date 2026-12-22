@@ -1,7 +1,7 @@
 # SHIDAIQU
 let genre = {
   name: "SHIDAIQU", group: "EAST ASIAN POP", year: 1940, place: "Shanghai", tempo: 92,
-  feel: {swing: 71, on: 8, loose: true},
+  feel: {swing: 62, on: 8, loose: true},
   key: "F", tune_scale: "penta major",
   harmony: {
     voicing: "ninths", verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [2, 5, 1, 1],

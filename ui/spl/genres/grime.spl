@@ -12,6 +12,9 @@ let genre = {
     kick: [0, 10],
     snare: [7],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [],
+    grooves: none,
     kit: "BOOM", level: 6, reverb: 10, effect: {type: "hard", amount: 45, mix: 70},
   },
   bass: {

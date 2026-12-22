@@ -1,15 +1,19 @@
 # HARDCORERAVE
 let genre = {
   name: "HARDCORERAVE", from: "TECHNO", group: "RAVE", year: 1991, place: "Essex", tempo: 138,
-  harmony: {bridge: [4, 6, 7, 1]},
+  harmony: {chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1]},
+  form: {even: false},
   drums: {
     kick: [0, 6, 10],
     snare: [4, 7, 9, 12, 14],
+    clap: [],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
+    rim: [],
     level: 11, dark: 1, reverb: 4,
   },
   bass: {
+    sound: "ACID BOX", player: "ACID",
     line: [[0, 1, 1], [1, 1, 1], [7, 1, 1], [9, 1, 1], [10, 1, 1], [13, 1, 1]],
     slides: true, reverb: 2,
   },
@@ -19,6 +23,7 @@ let genre = {
     level: -4, pan: -17, echo: 38, reverb: 22, grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {
+    sound: "SYNC LEAD",
     line: [[0, 1, 1], [3, 3, 1], [4, 1, 1], [9, 3, 1], [12, 4, 1], [14, 7, 1]],
     pan: 4, echo: 35, reverb: 39, grows: none,
   },

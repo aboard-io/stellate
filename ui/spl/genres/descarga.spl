@@ -20,11 +20,12 @@ let genre = {
   chords: {
     sound: "GRAND PIANO", player: "PIANO",
     line: [[6, 3, 1], [14, 1, 1]],
-    level: -11, pan: 10,
+    plays: "chords", level: -11, pan: 10,
   },
   lead: {
     sound: "TRUMPET", player: "TRUMPET",
     line: [[0, 1, 1], [1, 1, 1], [3, 2, 1], [9, 1, 1], [11, 3, 1], [13, 2, 1], [15, 3, 1]],
     level: 4, pan: 15, reverb: 28,
   },
+  voice: {sound: none, line: none},
 }

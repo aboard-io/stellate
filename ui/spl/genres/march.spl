@@ -1,7 +1,7 @@
 # MARCH
 let genre = {
   name: "MARCH", group: "BAND MUSIC", year: 1889, place: "Washington",
-  feel: {swing: 62, on: 8},
+  feel: {on: 8},
   key: "A#",
   harmony: {verse: [1, 1, 5, 5], chorus: [1, 6, 4, 5], bridge: [1, 1, 5, 5]},
   form: {even: true},

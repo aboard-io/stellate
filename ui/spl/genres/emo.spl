@@ -2,6 +2,7 @@
 let genre = {
   name: "EMO", from: "POP-PUNK", year: 1999, place: "Chicago", tempo: 148,
   harmony: {verse: [6, 4, 1, 5], chorus: [6, 4, 1, 5]},
+  form: {plan: "punk"},
   drums: {
     kick: [0, 8],
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
@@ -19,6 +20,6 @@ let genre = {
   },
   lead: {
     line: [[2, 3, 1], [6, 3, 1], [8, 3, 1], [12, 2, 2], [14, 3, 2]],
-    level: -15, pan: 24, grows: none,
+    in_thirds: false, level: -15, pan: 24, grows: none,
   },
 }

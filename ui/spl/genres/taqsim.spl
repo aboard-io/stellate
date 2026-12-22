@@ -1,8 +1,20 @@
-# TAQSIM
+# TAQSIM: one lute and no beat. A phrase, a silence, a phrase a little higher, until it reaches the top and
+# comes down.
 let genre = {
-  name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM", year: 1932, place: "Cairo", tempo: 76,
+  name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM", year: 1932, place: "Cairo",
+  tempo: [50, 66], scale: "hijaz", tune_scale: "hijaz",
+  form: {plan: "arc", energy: "rise"},
   practice: "flexible",
-  bass: {reverb: 25},
-  chords: {level: -18, pan: -15, reverb: 41},
-  lead: {level: 26, pan: 13, reverb: 49},
+  drums: {
+    kick: [],
+    rim: [],
+    plays: false, kit: "WORLD PERC", level: 0,
+  },
+  bass: {sound: "DRONE STRING", line: [[0, 1, 16]], level: -22, reverb: 25},
+  chords: {sound: "SOLO VIOLIN", line: [], level: -18, pan: -15, reverb: 41},
+  lead: {
+    sound: "OUD",
+    line: [[[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 5]], [[0, 4, 1], [1, 5, 1], [2, 4, 1], [3, 3, 1], [4, 2, 1], [5, 1, 4]], [[2, 5, 1], [3, 6, 1], [4, 7, 1], [5, 8, 6]], [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1], [5, 2, 1], [6, 1, 3]]],
+    phrases: "vary", level: 26, pan: 13, reverb: 49,
+  },
 }

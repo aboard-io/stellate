@@ -1,9 +1,11 @@
 # CHARACTER
 let genre = {
-  name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: 70, scale: "major",
-  tune_scale: "major",
-  harmony: {verse: [1, 4, 5, 1, 6, 2, 5, 1], chorus: [1, 4, 5, 1, 6, 2, 5, 1]},
+  name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: 70, meter: "4/4",
+  harmony: {
+    voicing: "triads", verse: [1, 4, 5, 1, 6, 2, 5, 1], chorus: [1, 4, 5, 1, 6, 2, 5, 1],
+  },
   form: {plan: "song"},
+  practice: none,
   drums: {reverb: 17},
   bass: {
     line: [[0, 1, 1], [2, 1, 1], [8, 1, 1], [9, 3, 1]],

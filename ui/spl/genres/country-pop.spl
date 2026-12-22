@@ -1,6 +1,6 @@
 # COUNTRY POP
 let genre = {
-  name: "COUNTRY POP", from: "COUNTRY", year: 2008,
+  name: "COUNTRY POP", from: "COUNTRY", year: 2008, tempo: 118,
   feel: {swing: 52, on: 8, loose: false},
   key: "D",
   harmony: {verse: [6, 4, 1, 5], chorus: [6, 4, 1, 5], lean: false},
@@ -11,12 +11,12 @@ let genre = {
     level: 0, dark: 0, reverb: 23, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    player: "FINGER BASS",
+    sound: "FINGER BASS", player: "FINGER BASS",
     line: [[0, 1, 1], [1, 1, 1], [2, 5, 1], [3, 6, 1], [4, 5, 1], [5, 1, 1], [7, 5, 1], [8, 6, 2], [11, 5, 1], [12, 6, 1], [13, 4, 1], [15, 3, 1]],
     level: 19, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    player: "PAD",
+    sound: "STEEL GUITAR", player: "PAD",
     line: [[0, 1, 1], [12, 1, 2]],
     level: -15, dark: 0, pan: -14, chorus: 30, echo: 30, reverb: 32,
     effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
@@ -26,5 +26,6 @@ let genre = {
     in_thirds: false, level: -11, dark: 0, pan: 7, echo: 40, reverb: 37,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
+  voice: {sound: none, line: none},
   style: {band: "synth pop wave", glue: 5},
 }

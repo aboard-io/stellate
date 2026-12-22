@@ -4,7 +4,8 @@ let genre = {
   feel: {swing: 52},
   key: "D", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
-    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 7, 1], bridge: [2, 7, 1, 2], held: true,
+    follow: "stay", verse: [[1, 1, 4, 1], [1, 1, 7, 1]], chorus: [1, 2, 7, 1],
+    bridge: [2, 7, 1, 2], held: true,
   },
   drums: {
     kick: [0, 6, 8, 13],

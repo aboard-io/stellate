@@ -4,8 +4,8 @@ let genre = {
   feel: {swing: 63, on: 16, loose: true},
   key: "E", scale: "minor",
   harmony: {
-    voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 6, 3, 7],
-    bridge: [6, 4, 3, 7], lean: false, blues: false,
+    voicing: "ninths", follow: "stay", verse: [[1, 1, 4, 1], [1, 1, 5, 1]],
+    chorus: [[4, 4, 1, 1], [4, 1, 5, 1]], bridge: [6, 4, 3, 7], lean: false, blues: false,
   },
   form: {plan: "song", bars: 8},
   drums: {

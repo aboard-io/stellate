@@ -1,7 +1,7 @@
 # TROT
 let genre = {
   name: "TROT", from: "ENKA", year: 1965, place: "Seoul", tempo: 108,
-  feel: {swing: 71, loose: true},
+  feel: {swing: 50, loose: true},
   key: "G",
   harmony: {voicing: "triads", held: true},
   form: {even: false},
