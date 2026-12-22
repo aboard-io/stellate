@@ -15,20 +15,20 @@ R.SCALE = 3;      // each of the chip's pixels 3 by 3 in the film (320 x 200 as 
 R.TAIL = 3;       // seconds after the last bar, for the echoes to end
 
 // ======================================================================= the plan (pure)
-// A song of BARS bars (of 16 steps) at BPM, as frames at FPS and samples at RATE, TAIL seconds of ring-out after it.
+// A song of BARS bars (of 16 steps) at BPM (or along MAP, its tempo curve), as frames at FPS and samples at RATE, TAIL seconds of ring-out after it.
 //   frames, songFrames     the film's pictures, and those the song itself takes
 //   samples, stopAt        the film's samples, and the sample the song ends on (the engine is stopped there)
 //   at(k)                  the first sample of frame k: frame k holds samples at(k) .. at(k + 1) - 1, no drift
 //   ms                     the film's length
 //   stepAt(k)              where the song is at frame k, in steps (a bar is 16)
 //   frameOfBar(b)          the first frame that begins in bar b or after
-R.plan = (/** @type {{ bpm: number, bars: number, fps: number, rate?: number, tail?: number }} */ o) => {
+R.plan = (/** @type {{ bpm: number, bars: number, fps: number, rate?: number, tail?: number, map?: TempoMap | null }} */ o) => {
   const fps = o.fps === 25 ? 25 : 30, rate = o.rate || R.RATE, bpm = Math.max(20, Math.min(400, +o.bpm || 120)), bars = Math.max(0, Math.floor(+o.bars || 0));
-  const barSecs = 240 / bpm, secs = bars * barSecs, tail = o.tail == null ? R.TAIL : Math.max(0, o.tail);
+  const map = o.map || null, barSecs = 240 / bpm, secs = map ? map.secs : bars * barSecs, tail = o.tail == null ? R.TAIL : Math.max(0, o.tail);
   const at = (/** @type {number} */ k) => Math.floor(k * rate / fps);
   const songFrames = Math.ceil(secs * fps - 1e-9), frames = songFrames + Math.round(tail * fps);
   return { fps, rate, bpm, bars, frames, songFrames, samples: at(frames), stopAt: Math.round(secs * rate), ms: frames * 1000 / fps, at,
-    stepAt: (/** @type {number} */ k) => k / fps / barSecs * 16, frameOfBar: (/** @type {number} */ b) => Math.ceil(b * barSecs * fps - 1e-9) };
+    stepAt: (/** @type {number} */ k) => map ? map.step(k / fps) : k / fps / barSecs * 16, frameOfBar: (/** @type {number} */ b) => Math.ceil((map ? map.at(b * 16) : b * barSecs) * fps - 1e-9) };
 };
 R.size = (/** @type {Song} */ s) => vid.of(s).wide ? { w: 384, h: 216 } : { w: 320, h: 200 };
 const clock = (/** @type {number} */ secs) => Math.floor(secs / 60) + ':' + String(Math.floor(secs % 60)).padStart(2, '0');
@@ -62,7 +62,7 @@ R.start = async () => {
   const s = M.song, bars = E.songBars(s);
   if (!vid.step || !vid.restart) return refuse('the VSE-88 is not on this screen');
   if (!bars) return refuse('the song has no sections to play. Lay it out on ARRANGE');
-  const plan = R.plan({ bpm: s.bpm, bars, fps: vid.of(s).fps }), size = R.size(s);
+  const plan = R.plan({ bpm: s.bpm, bars, fps: vid.of(s).fps, map: M.tempoMap(s) }), size = R.size(s);
   const job = R.job = { state: 'STARTING', k: 0, n: plan.frames, plan, stop: false };
   /** @type {any} */ let enc = null, /** @type {any} */ eng = null, pump = null;
   try {

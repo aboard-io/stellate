@@ -32,6 +32,7 @@ set(S88_ENGINE_SOURCES
   src/stellate88/BuiltKind.cpp # (BUILT: docs/INSTRUMENT.md 11)
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
@@ -555,6 +556,10 @@ add_test(NAME s88midiout COMMAND s88midiout WORKING_DIRECTORY ${CMAKE_BINARY_DIR
 add_executable(s88audio tests/s88audio.cpp)
 target_link_libraries(s88audio PRIVATE s88_engine)
 add_test(NAME s88audio COMMAND s88audio WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+# the tempo curve: notes on its integral whatever the blocks, each pass alike, PLAY from a bar, clips, takes, the host
+add_executable(s88tempo tests/s88tempo.cpp)
+target_link_libraries(s88tempo PRIVATE s88_engine)
+add_test(NAME s88tempo COMMAND s88tempo WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88loss tests/s88loss.cpp src/stellate88/Looper.cpp)
 add_test(NAME s88loss COMMAND s88loss WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88lossins tests/s88lossins.cpp) # (the Loss Studio's loop inserts)

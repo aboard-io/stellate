@@ -293,7 +293,7 @@ double clipSteps(const Clip& c, double secPerStep) {
     return secPerStep > 0 ? total / audioRate / secPerStep : 0;
 }
 
-void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, StretchRt* st) {
+void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, StretchRt* st, const TempoClock* bend) {
     if (!c.pcm || n <= 0 || ds <= 0) return;
     const long len = c.playLen();
     if (len <= 0) return;
@@ -304,10 +304,13 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     const double fps = c.lock ? audioRate * 60.0 / (c.bpm * 4) : secPerStep * audioRate;
     const double dfr = ds * fps;                 // the take's frames an output sample, as the song moves
     const double pitch = audioRate / sr;         // ... as its own speed would read it
-    const bool stretched = std::fabs(dfr - pitch) > 1e-9 * pitch;
+    const bool own16 = bend != nullptr && (!c.lock || bend->map->steady(c.at, c.at + total / fps) == c.bpm); // (on a curve, at its own speed all along)
+    const bool stretched = bend != nullptr ? !own16 : std::fabs(dfr - pitch) > 1e-9 * pitch;
+    const double x0 = bend != nullptr ? bend->sample(s0) : 0, clipX = bend != nullptr ? bend->sample(c.at) : 0,
+        xAt = c.lock ? clipX : std::ceil(clipX - 1e-5); // (this span's sample, and the clip's: a free one on a whole one, as a note is and as it was recorded)
     const float g = float(s88m::pow(10.0, double(c.gain) / 20)) / 32768.f;
     // (where the clip's first frame falls: past the block, nothing; the block wholly past its end, nothing)
-    const double fr0 = (s0 - c.at) * fps, fr1 = fr0 + dfr * n;
+    const double fr0 = own16 ? (x0 - xAt) * pitch : (s0 - c.at) * fps, fr1 = fr0 + (own16 ? pitch : dfr) * n;
     if (fr1 < -1 || fr0 >= total) return;
     const long takeLen = long(c.pcm->size() / 2);
     auto frame = [&](long f, int ch) -> float { // a frame of the clip's pass (looped), 0 outside it
@@ -334,7 +337,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     if (st == nullptr) st = &own;
     if (st->media != c.media || std::fabs(st->at - c.at) > 1e-9) { *st = StretchRt(); st->media = c.media; st->at = c.at; }
     const double lim = total - 2 * G * pitch - 1;
-    auto nominal = [&](long j) { return std::max(0.0, std::min(double(j) * G * dfr, lim)); };
+    auto nominal = [&](long j) { return std::max(0.0, std::min(bend != nullptr ? (bend->pos(xAt + double(j) * G) - c.at) * fps : double(j) * G * dfr, lim)); };
     auto mono = [&](double p) { // the take at (rounded) frame p of the clip, L + R
         const long i = long(std::lround(p));
         return frame(c.loops > 1 && i >= 0 ? i % len : i, 0) + frame(c.loops > 1 && i >= 0 ? i % len : i, 1);
@@ -365,7 +368,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         return a;
     };
     for (int i = 0; i < n; ++i) {
-        double fr = (s0 + ds * i - c.at) * fps;
+        double fr = own16 ? (x0 + i - xAt) * pitch : (s0 + ds * i - c.at) * fps;
         const double rf = std::round(fr);
         if (std::fabs(fr - rf) < 1e-4) fr = rf; // (on the grid: its frame exactly, not a rounding either side of it)
         if (fr < 0) continue;
@@ -377,7 +380,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         float l = 0, r = 0;
         if (!stretched) read(fr, l, r);
         else { // tempo-locked at another tempo: grains read at the take's own speed, each from where the song is when it starts
-            const double tOut = fr / dfr; // output samples since the clip's start
+            const double tOut = bend != nullptr ? x0 + i - xAt : fr / dfr; // output samples since the clip's start
             const long k = long(std::floor(tOut / G));
             float wsum = 0;
             for (long j = k; j >= k - 1 && j >= 0; --j) {

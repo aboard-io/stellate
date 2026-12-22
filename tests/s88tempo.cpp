@@ -1,0 +1,268 @@
+// The tempo curve (docs/STELLATE88.md, "The tempo curve"): the map's time is the integral of a sixteenth's length and its
+// place the inverse; the notes, their ends and the MIDI clock fall on the same samples whatever the blocks; each pass of
+// the song is the last one, sample for sample; PLAY from a bar is the song from that bar; a swell gives its bar back the
+// time it takes; an older map keeps its clock and a host's tempo wins; clips and recorded takes follow; no memory is asked
+// for while it plays.
+#define S88_TEST_RT_ALLOC_GUARD
+#define S88_TEST_RT_ALLOC_GUARD_IMPL
+#include "s88_test_kit.h"
+#include "../src/stellate88/Studio.h"
+#include "../src/stellate88/Tempo.h"
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <memory>
+#include <string>
+#include <vector>
+
+using namespace s88;
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what) {
+    std::printf("%s %s\n", ok ? "ok  " : "FAIL", what.c_str());
+    if (!ok) ++failures;
+}
+std::string say(double x) { char b[40]; std::snprintf(b, sizeof b, "%.6g", x); return b; }
+constexpr double SR = 48000;
+
+struct Ev { long at; int b0, b1, b2; bool operator==(const Ev& o) const { return at == o.at && b0 == o.b0 && b1 == o.b1 && b2 == o.b2; } };
+struct Rig {
+    Studio st;
+    std::vector<float> L = std::vector<float>(1024), R = std::vector<float>(1024), in = std::vector<float>(1024), out;
+    long frame = 0;
+    bool feed = false;
+    std::vector<Ev> got;
+    size_t allocs = 0;
+    explicit Rig(const std::string& song, double sr = SR) { st.prepare(sr, 1024); check(st.setSong(song), "the song is read"); st.idle(); st.setTransport(1, 0, 0, -1); }
+    Engine& e() { return st.engine(); }
+    static float sound(long k) { return float(0.4 * std::sin(double(k) * 0.05) * (0.6 + 0.4 * std::sin(double(k) * 0.00037))); }
+    // `total` frames in blocks of these sizes, over and over
+    void run(long total, const std::vector<int>& sizes) {
+        for (size_t k = 0; total > 0; ++k) {
+            const int n = int(std::min<long>(total, sizes[k % sizes.size()]));
+            if (feed) { for (int i = 0; i < n; ++i) in[size_t(i)] = sound(frame + i); e().setInput(in.data(), in.data()); }
+            e().process(L.data(), R.data(), nullptr, n);
+            const Engine::MidiOut* ev = nullptr;
+            const int m = e().midiOut(ev);
+            for (int i = 0; i < m; ++i) got.push_back({ frame + ev[i].offset, ev[i].b[0], ev[i].b[1], ev[i].b[2] });
+            out.insert(out.end(), L.begin(), L.begin() + n);
+            frame += n; total -= n;
+        }
+    }
+    void play(int bar = 0) { Command c { Command::Locate }; c.a = bar; st.command(c); st.command({ Command::Play }); }
+    std::vector<Ev> only(int status) const { std::vector<Ev> r; for (const auto& x : got) if ((x.b0 & 0xF0) == status) r.push_back(x); return r; }
+};
+std::vector<Ev> sorted(std::vector<Ev> v) { std::sort(v.begin(), v.end(), [](const Ev& a, const Ev& b) { return a.at != b.at ? a.at < b.at : a.b0 != b.b0 ? a.b0 < b.b0 : a.b1 < b.b1; }); return v; }
+
+const std::string tone = "{\"name\":\"T\",\"algo\":11,\"filter\":0,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":0,\"level\":100,\"env\":{\"a\":0,\"d\":10,\"s\":100,\"r\":30}}]}";
+// four bars: a note a sixteenth on port A, swung, and an AUDIO track with these clips
+std::string song(const std::string& tempo, const std::string& clips = "[]", double bpm = 120, int lead = 100) {
+    std::string notes;
+    for (int s = 0; s < 16; ++s) notes += std::string(s ? "," : "") + "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(48 + s) + ",\"l\":0.5,\"v\":100,\"p\":100}";
+    return "{\"v\":3,\"name\":\"C\",\"bpm\":" + say(bpm) + ",\"swing\":58,\"key\":0,\"scale\":\"MINOR\",\"master\":80," + tempo + "\"tracks\":["
+           "{\"name\":\"LEAD\",\"mode\":0,\"level\":" + std::to_string(lead) + ",\"pan\":0,\"follow\":\"OFF\",\"midiPort\":1,\"midiOutCh\":1,\"patch\":" + tone + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]},"
+           "{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],\"clips\":" + clips + "}],"
+           "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":4}],"
+           "\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"glue\":0,\"tape\":0,\"limiter\":0,\"monoBass\":0,\"comp\":0,\"dither\":0}}";
+}
+const std::string RIT = "\"tempo\":[{\"bar\":0.5,\"bpm\":132,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":96,\"to\":\"LATE\"},{\"bar\":3.25,\"bpm\":61,\"to\":\"EARLY\"},{\"bar\":3.75,\"bpm\":143,\"to\":\"HOLD\"}],\"swell\":22,";
+// the same curve worked out here, without the engine's map: a sixteenth's seconds at place p of the four bars
+double lengthAt(double p) {
+    const double b = p / 16;
+    double t = 120;
+    if (b >= 3.75) t = 143;
+    else if (b >= 3.25) { const double x = (b - 3.25) / 0.5; t = 61 + 82 * x * (2 - x); }
+    else if (b >= 2) { const double x = (b - 2) / 1.25; t = 96 - 35 * x * x; }
+    else if (b >= 0.5) t = 132 - 36 * (b - 0.5) / 1.5;
+    return 15 / t * (1 - 0.22 * std::sin(2 * M_PI * (b - std::floor(b))));
+}
+double secondsTo(double p) { // Simpson, 400 a sixteenth, no step of the tempo inside a piece
+    double sum = 0;
+    for (int c = 0; double(c) < p; ++c) {
+        const double end = std::min(p, double(c) + 1), h = (end - c) / 400;
+        for (int i = 0; i < 400; ++i) { const double a = c + i * h, z = i == 399 ? end - 1e-12 : a + h; sum += h / 6 * (lengthAt(a) + 4 * lengthAt(a + h / 2) + lengthAt(z)); }
+    }
+    return sum;
+}
+} // namespace
+
+int main() {
+    // ---------------------------------------------------------------- the map
+    {
+        TempoMap m;
+        std::vector<TempoPoint> pts(2);
+        pts[0] = { 16, 120, TEMPO_LINE }; pts[1] = { 80, 60, TEMPO_HOLD };
+        m.make(100, pts, 0, 96);
+        double worst = 0, back = 0;
+        for (double p = 16; p <= 80; p += 0.37) worst = std::max(worst, std::fabs(m.at(p) - m.at(16) - 15 * 64 / 60.0 * std::log(120 / (120 - 60 * (p - 16) / 64)))); // (a line's integral, by hand)
+        for (double p = -30; p < 400; p += 0.113) back = std::max(back, std::fabs(m.place(m.at(p)) - p));
+        check(worst < 1e-12, "a LINE's time is its integral, 15 L / (b0 - b1) ln(b0 / b): within " + say(worst) + " s");
+        check(back < 1e-10, "the place at a place's time is the place: within " + say(back) + " sixteenths");
+        check(std::fabs(m.at(16) - 16 * 0.15) < 1e-13 && std::fabs(m.at(96) - m.at(80) - 16 * 0.25) < 1e-12, "before the first point the song's tempo, after the last its own");
+        check(m.steady(0, 16) == 100 && m.steady(20, 30) == 0 && m.steady(82, 90) == 60 && m.steady(0, 90) == 0, "where it is steady, and where it is not");
+        TempoMap w;
+        w.makeSwell(40);
+        check(std::fabs(w.at(16) - 240) < 1e-11 && w.at(8) < 119 && w.length(4) < 15 && w.length(12) > 15, "a swell: ahead, then back, its bar as long as before");
+    }
+    // ---------------------------------------------------------------- the notes: on the integral, whatever the blocks
+    const long pass = std::lround(secondsTo(64) * SR);
+    Rig a(song(RIT));
+    a.e().clockOutMask = 1;
+    a.play();
+    a.run(pass * 2 + 5000, { 128 });
+    {
+        const auto on = a.only(0x90);
+        double worst = 0;
+        bool order = on.size() >= 128;
+        for (size_t k = 0; k < 64 && order; ++k) {
+            const double p = double(k) + (k % 2 ? 0.16 * 0.5 : 0);
+            order = on[k].b1 == 48 + int(k % 16);
+            worst = std::max(worst, std::fabs(double(on[k].at) - std::ceil(secondsTo(p) * SR * (double(pass) / (secondsTo(64) * SR)) - 1e-5)));
+        }
+        check(order && worst == 0, "64 swung notes under LINE, LATE, EARLY, HOLD and a swell, each on the sample its integral says (off by at most " + say(worst) + ")");
+        std::vector<Ev> first, second;
+        for (const auto& x : a.got) if ((x.b0 & 0xF0) == 0x90) { if (x.at < pass) first.push_back(x); else if (x.at < 2 * pass) second.push_back({ x.at - pass, x.b0, x.b1, x.b2 }); }
+        check(first.size() == 64 && first == second, "the second pass of the song is the first, sample for sample, " + std::to_string(pass) + " on");
+        long ticks = 0; for (const auto& x : a.got) if (x.b0 == 0xF8 && x.at < pass) ++ticks;
+        check(ticks == 64 * 6, "the MIDI clock: 24 ticks a beat all the way (" + std::to_string(ticks) + ")");
+    }
+    for (const auto& sizes : std::vector<std::vector<int>> { { 1 }, { 64 }, { 1024 }, { 37, 512, 1, 200, 999 } }) {
+        Rig b(song(RIT));
+        b.e().clockOutMask = 1;
+        b.play();
+        b.run(pass * 2 + 5000, sizes);
+        const auto x = sorted(a.got), y = sorted(b.got);
+        size_t k = 0;
+        while (k < x.size() && k < y.size() && x[k] == y[k]) ++k;
+        check(x == y, "blocks of " + std::to_string(sizes[0]) + (sizes.size() > 1 ? ", 512, 1 .." : "") + ": every note, end and clock tick on the same sample as in 128s"
+              + (x == y ? "" : " (" + std::to_string(x.size()) + ", " + std::to_string(y.size()) + "; first at " + (k < x.size() ? std::to_string(x[k].at) : "end") + ", " + (k < y.size() ? std::to_string(y[k].at) : "end") + ")"));
+    }
+    for (int bar = 1; bar < 4; ++bar) {
+        Rig b(song(RIT));
+        b.play(bar);
+        b.run(pass, { 100 });
+        const auto on = a.only(0x90), from = b.only(0x90);
+        const long t0 = on[size_t(bar) * 16].at;
+        bool same = from.size() >= 60;
+        for (size_t k = 0; k < std::min<size_t>(from.size(), 60) && same; ++k) same = from[k].at == on[size_t(bar) * 16 + k].at - t0 && from[k].b1 == on[size_t(bar) * 16 + k].b1;
+        check(same, "PLAY from bar " + std::to_string(bar + 1) + ": the song as playing up to it has it, sample for sample, and round its end");
+    }
+    // ---------------------------------------------------------------- the tempo said, a stop, a scene looping
+    {
+        Rig b(song("\"tempo\":[{\"bar\":0,\"bpm\":60,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":180,\"to\":\"HOLD\"}],"));
+        b.play();
+        double was = 0, jump = 0;
+        bool up = true;
+        for (int k = 0; k < 900; ++k) { b.run(256, { 256 }); const double t = b.e().status().bpm; if (k) { up = up && t >= was - 1e-9; jump = std::max(jump, t - was); } was = t; }
+        check(up && jump < 0.6 && std::fabs(was - 180) < 1e-3, "the tempo in the status rises along the curve, no step over " + say(jump) + " BPM a block");
+        b.st.command({ Command::Stop });
+        b.run(256, { 256 });
+        const double after = b.e().status().bpm;
+        b.run(long(SR * 2.2), { 256 });
+        check(after > 179 && b.e().status().bpm == 120, "stopped, it glides to the song's own");
+        Rig c(song("\"swell\":-35,"));
+        c.st.setTransport(0, 0, 0, -1);
+        c.st.command({ Command::Play });
+        c.run(long(SR * 6), { 256 });
+        const auto on = c.only(0x90);
+        bool bars = on.size() >= 48, bent = false;
+        for (size_t k = 16; k < 48 && bars; k += 16) bars = on[k].at == long(SR * 2) * long(k / 16);
+        if (bars) bent = on[8].at > 48000 + 2000 && on[8].at < 48000 * 1.5;
+        check(bars && bent, "a scene looping with a swell: its bars two seconds each at 120, the middle of them late");
+    }
+    // ---------------------------------------------------------------- an older song, and a host
+    {
+        bool ok = false;
+        check(!songFromJson(Json::parse(song("\"tempo\":[{\"bar\":1,\"bpm\":90}],"), &ok)).curve.on(), "an older map's points: the clock it always had");
+        const Song s = songFromJson(Json::parse(song("\"tempo\":[],\"swell\":0,"), &ok));
+        check(!s.curve.on() && !s.lilt.on(), "no points and no swell: the steady clock");
+        auto hosted = [](const std::string& tempo) {
+            auto held = std::make_unique<Rig>(song(tempo));
+            Rig& b = *held;
+            for (int k = 0; k < 900; ++k) { b.e().setHostClock(true, 97, double(k) * 256 * 97 / (15 * SR)); b.run(256, { 256 }); }
+            return held;
+        };
+        const auto h = hosted(RIT), plain = hosted("");
+        check(!h->got.empty() && h->out == plain->out && h->got == plain->got, "a host's tempo wins: the song with a curve is the song without, bit for bit");
+        Rig back(song(RIT)); // the host lets go: the curve again
+        for (int k = 0; k < 100; ++k) { back.e().setHostClock(true, 97, double(k) * 256 * 97 / (15 * SR)); back.run(256, { 256 }); }
+        back.e().clearHostClock();
+        back.run(4096, { 256 });
+        check(std::fabs(back.e().status().bpm - 97) > 2, "the host gone, the curve leads");
+    }
+    // ---------------------------------------------------------------- clips
+    {
+        constexpr long N = 44100 * 3;
+        std::vector<int16_t> take(size_t(N) * 2);
+        for (long i = 0; i < N; ++i) take[size_t(i) * 2] = take[size_t(i) * 2 + 1] = int16_t(std::lround(12000 * std::sin(2 * M_PI * 441 * double(i) / 44100)));
+        auto played = [&](const std::string& tempo, const std::string& more, const std::vector<int>& sizes, int bar = 0) {
+            Rig b(song(tempo, "[]", 120, 0), 44100);
+            const int id = b.st.addTake(take, "T");
+            check(b.st.setSong(song(tempo, "[{\"media\":" + std::to_string(id) + ",\"at\":16" + more + "}]", 120, 0)), "a clip");
+            b.play(bar);
+            b.run(44100 * 6, sizes);
+            return b.out;
+        };
+        const std::string C = "\"tempo\":[{\"bar\":0,\"bpm\":150,\"to\":\"HOLD\"},{\"bar\":1,\"bpm\":120,\"to\":\"LINE\"},{\"bar\":2,\"bpm\":70,\"to\":\"HOLD\"}],";
+        auto starts = [](const std::vector<float>& x) { size_t i = 0; while (i < x.size() && std::fabs(x[i]) < 1e-7f) ++i; return long(i); };
+        auto zeros = [](const std::vector<float>& x, long from, long to) { long z = 0; for (long i = from; i < to; ++i) if (x[size_t(i)] < 0 && x[size_t(i) + 1] >= 0) ++z; return z; };
+        const auto free = played(C, ",\"lock\":0", { 128 }), still = played("", ",\"lock\":0", { 128 });
+        const long f0 = starts(free), s0 = starts(still), bar1 = long(1.6 * 44100);
+        double apart = 0;
+        for (long i = 0; i < N - 10; ++i) apart = std::max(apart, double(std::fabs(free[size_t(f0 + i)] - still[size_t(s0 + i)])));
+        check(std::labs((f0 - bar1) - (s0 - 88200)) <= 1 && apart < 1e-6, "a free clip starts where the curve has its bar (" + std::to_string(f0) + ") and plays its own frames (within " + say(apart) + ")");
+        const auto lock = played(C, ",\"lock\":1,\"bpm\":120", { 128 });
+        const double secs = 1.0; // (a second into the stretch, the tone still 441 Hz)
+        const long z = zeros(lock, bar1 + 22050, bar1 + 22050 + long(secs * 44100));
+        long end = long(lock.size()) - 1;
+        while (end > 0 && std::fabs(lock[size_t(end)]) < 1e-4f) --end;
+        // its three seconds are 24 sixteenths: a bar down the line, then a half at 70
+        const double want = 1.6 + 15.0 * 16 / 50 * std::log(120.0 / 70) + 8 * 15 / 70.0;
+        check(std::labs(z - 441) <= 3 && std::fabs(double(end) / 44100 - want) < 0.05, "a locked clip bends with the song: its pitch kept (" + std::to_string(z) + " Hz), its end at " + say(double(end) / 44100) + " s of " + say(want));
+        double click = 0;
+        for (long i = bar1 + 100; i < end - 3000; ++i) click = std::max(click, double(std::fabs(lock[size_t(i)] - lock[size_t(i) - 1])));
+        double plain = 0;
+        for (long i = s0 + 100; i < s0 + N - 100; ++i) plain = std::max(plain, double(std::fabs(still[size_t(i)] - still[size_t(i) - 1])));
+        check(click < plain * 1.35, "and no step between its grains (" + say(click) + " against the tone's own " + say(plain) + ")");
+        const auto other = played(C, ",\"lock\":1,\"bpm\":120", { 37, 512, 1, 200, 999 });
+        double off = 0;
+        for (size_t i = 0; i < lock.size(); ++i) off = std::max(off, double(std::fabs(lock[i] - other[i])));
+        check(off < 2e-3, "the same in other blocks (within " + say(off) + ")");
+        const std::string H = "\"tempo\":[{\"bar\":0,\"bpm\":150,\"to\":\"HOLD\"},{\"bar\":1,\"bpm\":120,\"to\":\"HOLD\"},{\"bar\":3,\"bpm\":70,\"to\":\"HOLD\"}],";
+        const auto own = played(H, ",\"lock\":1,\"bpm\":120", { 128 });
+        const long o0 = starts(own);
+        double d = 0;
+        for (long i = 0; i < N - 10; ++i) d = std::max(d, double(std::fabs(own[size_t(o0 + i)] - still[size_t(s0 + i)])));
+        check(d < 1e-6, "a locked clip where the tempo holds its own: read as it is (within " + say(d) + ")");
+    }
+    // ---------------------------------------------------------------- a take made under a curve
+    {
+        Rig b(song(RIT, "[]", 120, 0), 44100);
+        b.feed = true;
+        check(b.st.recordAudio(1, 1, 3, 1), "armed: in at bar 2, out at bar 4, a bar counted in");
+        for (int k = 0; k < 1100; ++k) { b.run(300, { 300 }); b.st.idle(); }
+        const Json& cl = b.st.song()["tracks"][size_t(1)]["clips"];
+        check(cl.size() == 1 && cl[size_t(0)]["lock"].integer(1) == 0 && cl[size_t(0)]["at"].num(0) == 16, "the take is kept free, at its bar");
+        const Media* m = cl.size() == 1 ? b.st.media().find(cl[size_t(0)]["media"].integer(0)) : nullptr;
+        const double in = secondsTo(16), len = secondsTo(48) - in;
+        check(m != nullptr && std::labs(m->frames() - std::lround(len * 44100)) <= 1, "as long as its two bars bend to (" + std::to_string(m ? m->frames() : -1) + " frames)");
+        bool same = m != nullptr;
+        const long at = long(std::ceil(in * 44100 - 0.5));
+        long lag = 99;
+        for (long q = -2; q <= 2 && m != nullptr; ++q) { bool all = true; for (long i = 0; i < 2000 && all; ++i) all = std::abs((*m->pcm)[size_t(i) * 2] - int(std::lround(Rig::sound(at + q + i) * 32767))) <= 1; if (all) lag = q; }
+        check(same && lag != 99, "its first frame the one played on the bar's own sample");
+    }
+    // ---------------------------------------------------------------- nothing is allocated as it plays
+    {
+        Rig b(song(RIT));
+        b.play();
+        b.got.reserve(1 << 16);
+        b.run(4800, { 128 });
+        size_t count = 0;
+        for (int k = 0; k < 2000; ++k) { s88test::ScopedNoAlloc guard; b.e().process(b.L.data(), b.R.data(), nullptr, 128); count += size_t(guard.allocCount()); }
+        check(count == 0, "no memory asked for in 2000 blocks of a curve (" + std::to_string(count) + ")");
+    }
+    std::printf("%s\n", failures ? "FAILED" : "all passed");
+    return failures ? 1 : 0;
+}

@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Tempo.h"
 #include "Chip.h"
 #include "Material.h"
 #include "TapeCopy.h"
@@ -929,6 +930,9 @@ struct Song {
     float stutterOn = 0, stutterLen = 2;
     uint32_t seed = 1;
     std::vector<std::pair<int, double>> tempo; // the tempo map: from bar, bpm (SONG mode, when not synced to the host)
+    // the tempo curve (Tempo.h): curve, the points with the swell over them (SONG mode); lilt, the swell alone at the
+    // song's tempo (no points, or a scene looping). Neither: the steady clock, and an older stepped map's `tempo`
+    TempoMap curve, lilt;
     double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)

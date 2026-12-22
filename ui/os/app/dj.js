@@ -105,6 +105,7 @@ const load = async (k, genre, seed = 1) => {
     if (!eng) { Object.assign(d, { state: 'READY', progress: 1, peaks: new Float32Array(PEAKS), fine: new Float32Array(Math.ceil(secs * bpm / 60 * FINE)) }); return; } // (silent, in time)
     let theSong = song;
     if (!genre) { const sm = await window.S88L.songWithMedia(M.songForEngine()); theSong = sm.song; for (const { id, pcm, ...meta } of sm.media) eng.call('audioPut', id, meta, pcm); }
+    theSong = Object.assign({}, theSong, { tempo: [], swell: 0 }); // (a deck's beats are even: its pitch and the beat match count on one tempo)
     if (eng.call('setSong', JSON.stringify(theSong)) !== true) throw Error('the engine would not take the song');
     for (let i = 0; i * 128 < RATE; ++i) eng.process(128); // (a second to settle on its tempo, thrown away)
     eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', 0); eng.call('play');

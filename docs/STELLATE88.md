@@ -69,7 +69,7 @@ song = {
   bpm, swing (50..75), swingDiv (8|16), key (0..11), scale (name from SCALES),
   master (0..100),
   tracks: [1 to 8 tracks],                   // Paul: "I need to be able to add and remove tracks"; more fold into 8 (section 22)
-  tempo: [{bar, bpm}],                       // optional tempo map: the arrangement follows it unless the host sets the tempo
+  tempo: [{bar, bpm, to}], swell: 0,         // optional: the tempo curve ("The tempo curve", below), unless the host sets the tempo
   clips: [{t, bar, p, len}], loop: [startBar, endBar],
   scenes: [{name, pats: [per track], on: [per track], color}],  // shorter than the tracks: the rest unchanged
   fx: [3 send slots], 
@@ -86,6 +86,49 @@ song = {
   zones: [ { t, lo: 0, hi: 127, ch: 0, tr: 0, vlo: 1, vhi: 127, pedal: 1 } ]  // KEY ZONES (section 59), 0 to 8; none: as before
 }
 ```
+
+### The tempo curve (2026-12-21)
+
+One curve bends the tempo of the whole song: every track, clip, lane and synced effect follows it.
+
+- **Points**, `tempo: [{ bar, bpm, to }]`. `bar` counts from 0 and may be a fraction, on the sixteenth (4.25 is beat 2
+  of bar 5). `to` is the way from this point to the next: `HOLD` stays until it, `LINE` goes straight, `LATE` leaves most
+  of the change to the end (a ritardando), `EARLY` makes most of it first. Before the first point the song's `bpm`, after
+  the last its own. Points play in SONG mode; a looped scene plays at the song's `bpm`.
+- **Swell**, `swell: -50..50` percent. In every bar the tempo leans ahead and then gives the time back (below 0, back
+  and then ahead): a sixteenth lasts `1 - swell sin(2 pi x)` of its length, x the place in the bar. The time added and
+  taken is equal, so a bar on a steady tempo lasts as long as it did. It plays over the points, and in a looped scene.
+- **A song without them** takes the clock it always had, bit for bit. So does an older song whose points have no `to`
+  (a stepped map, its tempo read once a block), unless it has a swell. Any point with a `to` puts the whole map on the
+  curve's clock, where a point without one is a HOLD.
+- **The host wins.** While a host (or MIDI clock in) gives the tempo, neither points nor swell play.
+
+**The clock** (`TempoMap`, src/stellate88/Tempo.h). The time of a place is the integral of a sixteenth's length up to it,
+tabled at each sixteenth when the song is read and finished inside one by five-point Gauss-Legendre quadrature. The place
+of a sample is its inverse, by Newton's method. Both depend on the place alone, so nothing accumulates from block to block:
+
+- A note starts on the first sample at or after its time, whatever the block size.
+- The transport stands on whole samples of the song. Playing from a bar starts on the sample that playing up to it reaches.
+- The song's length is rounded to a whole sample (the whole map scaled, by less than a sample in the song), so each pass
+  of the loop is the same, sample for sample.
+
+A block's tempo for what wants one number (synced delays and LFOs, the budgeted effects' clocks, the status) is its
+average: `15 sr / (samples a sixteenth took)`. Stopping glides to the song's `bpm` as a tempo change does.
+
+**Clips.** A locked clip is stretched to the curve (WSOLA, its grains placed by the map); a free clip plays at its own
+speed from where it starts; a locked one under a steady stretch of its own tempo is read as it is. A take recorded under
+a curve is kept free, since it has no one tempo: it lines up again wherever the curve is the same. A free clip starts on
+a whole sample, as a note does and as it was recorded.
+
+**On the screen**, the Studio's TEMPO row (the button in the BARS row; there of itself when the song has a curve): click
+to add a point (the first also puts one at bar 1, at the song's `bpm`), drag it (on the beat; Shift, the sixteenth), click it
+for the next shape, double-click to remove it. SWELL and CLEAR beside. In the REPL, `tempo 5 90 late`, `tempo swell 20`,
+`tempo off` (bars from 1, as the ruler has them). `M.tempoMap(song)` (ui/model.js) is the same integral for the page: the
+length of a film, of a BLOCKS box. A DJ deck plays its song without the curve, since its beat match counts on one tempo.
+
+**What still takes one tempo**: a loop kept from THE LOOPER is a clip at the average it was played at; a free clip's width
+on the arrangement, and CHOP's grid and a clip's split, count at the song's `bpm`; so do the VSE-88's colour cycling
+and motion previews. Points stand at bars of the song, so they stay put when a section before them is moved or resized.
 
 ### Track
 

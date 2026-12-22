@@ -159,6 +159,7 @@ const ui = {
   studio_room_title: '',
   raw_sound_mode: 'n9',
   arr_notation: false,
+  tempo_row: null, // (the TEMPO row: null, there when the song has a curve)
   raw_kbd_open: false,
   meter_open: false,
   tuning_open: false,
@@ -5139,6 +5140,7 @@ function buildHostContext(s) {
     learn_manual_blocks: learnRuntime.manualBlocks || [],
     learn_ear: getLearnEarCtx(),
     genre_qual: getGenreQualCtx(s),
+    tempo_curve: getTempoCurveCtx(s),
     local_samples_enabled: localSamples.enabled,
     local_sample_cds: localSamples.cds,
     local_sample_files: localSamples.files,
@@ -8942,6 +8944,23 @@ async function dispatchAction(act, ev, el) {
       const edit = { label: 'SWING', merge: 'transport:swing' };
       if (act.quiet) dispatchQuiet(ops, edit);
       else { Doc.dispatch(ops, edit); scheduleRender(); }
+      return;
+    }
+    case 'set_swell': {
+      const ops = [O.set(['swell'], clamp(Math.round(Number(el.value)), -50, 50))];
+      const edit = { label: 'SWELL', merge: 'tempo:swell' };
+      if (act.quiet) dispatchQuiet(ops, edit);
+      else { Doc.dispatch(ops, edit); if (Doc.seal) Doc.seal(); scheduleRender(); }
+      return;
+    }
+    case 'toggle_tempo_row':
+      ui.tempo_row = !getTempoCurveCtx(song());
+      scheduleRender();
+      return;
+    case 'tempo_clear': {
+      const s = song();
+      if ((s.tempo || []).length || s.swell) Doc.dispatch([O.set(['tempo'], []), O.set(['swell'], 0)], { label: 'CLEAR TEMPO CURVE' });
+      scheduleRender();
       return;
     }
     case 'console_color': {
@@ -15876,6 +15895,7 @@ async function renderNow() {
     }
     bindTimelineScrollShrink();
     bindAutoLanePointer();
+    bindTempoPointer();
     bindVideoStagePointer();
     bindVecPadPointer();
     bindWavecubePointer();
@@ -24456,6 +24476,109 @@ function applyGenreQualTransform() {
     O.set(['swing'], res.swing),
   ], { label: 'GENRE TRANSFORM' });
   scheduleRender();
+}
+
+// ---- the TEMPO row (docs/STELLATE88.md, "The tempo curve"): song.tempo's points over the bars, and the curve they make
+const TEMPO_H = 54;
+let _tempoBound = false, _tempoDrag = null;
+const tempoPoints = s => clone(s.tempo || []).sort((a, b) => a.bar - b.bar);
+function tempoRange(s) { // (the BPM at the row's foot and top)
+  const all = (s.tempo || []).map(p => p.bpm).concat(s.bpm || 120), w = Math.abs(s.swell || 0) / 100, lo = Math.min(...all) / (1 + w), hi = Math.max(...all) / (1 - w);
+  return [Math.max(20, lo - 20), Math.min(300, hi + 20)];
+}
+function getTempoCurveCtx(s) {
+  if (!s) return null;
+  const has = (s.tempo || []).length > 0 || !!s.swell;
+  if (!(ui.tempo_row == null ? has : ui.tempo_row)) return null;
+  const bars = totalSongBars(s), bw = activeBarW(), w = bars * bw, map = M.tempoMap(s), end = (s.sections || []).reduce((a, x) => a + (x.bars || 4) * (x.repeat || 1), 0) * 16;
+  const [lo, hi] = _tempoDrag ? _tempoDrag.range : tempoRange(s);
+  const r1 = v => Math.round(v * 10) / 10, y = b => r1(clamp((hi - b) / (hi - lo), 0, 1) * (TEMPO_H - 12) + 6);
+  const pts = tempoPoints(s).map(p => {
+    const x = r1(p.bar * bw), py = y(p.bpm), right = x > w - 70;
+    return { x, y: py, tx: right ? x - 9 : x + 9, ty: py < 18 ? py + 11 : py - 4, anchor: right ? 'end' : 'start', label: Math.round(p.bpm) + (p.to && p.to !== 'LINE' ? ' ' + p.to : '') };
+  });
+  // (a step either side of each sixteenth, so a HOLD's jump is upright)
+  const path = [], put = (step, b) => path.push(r1(step / 16 * bw) + ',' + y(b));
+  if (!map) { put(0, s.bpm || 120); put(bars * 16, s.bpm || 120); }
+  else {
+    const fine = s.swell ? 1 : 2, last = map.bpm(end - 1e-6);
+    for (let k = 0; k < end; k += fine) { put(k, map.bpm(k)); put(k + fine, map.bpm(k + fine - 1e-6)); }
+    if (end < bars * 16) put(bars * 16, last);
+  }
+  return { w, h: TEMPO_H, bars: Array.from({ length: bars + 1 }, (_, b) => b * bw), pts, path: path.join(' '), swell: Math.round(s.swell || 0) };
+}
+function bindTempoPointer() {
+  if (_tempoBound) return;
+  _tempoBound = true;
+  let serial = 0, cycle = 0;
+  const near = (ev, sel) => ev.target && ev.target.closest ? ev.target.closest(sel) : null;
+  const place = (svg, ev, range) => {
+    const r = svg.getBoundingClientRect(), k = r.height / TEMPO_H || 1;
+    const snap = ev.shiftKey ? 16 : 4; // (a beat; Shift: a sixteenth)
+    return { bar: clamp(Math.round((ev.clientX - r.left) / k / activeBarW() * snap) / snap, 0, totalSongBars(song())),
+      bpm: clamp(Math.round(range[1] - ((ev.clientY - r.top) / k - 6) / (TEMPO_H - 12) * (range[1] - range[0])), 20, 300) };
+  };
+  const put = (pts, label, merge, quiet) => {
+    const ops = [O.set(['tempo'], pts)], edit = merge ? { label, merge } : { label };
+    if (quiet) dispatchQuiet(ops, edit); else { Doc.dispatch(ops, edit); scheduleRender(); }
+  };
+  const draw = svg => { // (while it is dragged the row is redrawn in place)
+    const c = getTempoCurveCtx(song());
+    if (!c) return;
+    svg.querySelector('polyline').setAttribute('points', c.path);
+    c.pts.forEach((p, i) => {
+      const dot = svg.querySelector(`[data-tempo-pt="${i}"]`), txt = svg.querySelector(`[data-tempo-txt="${i}"]`);
+      if (dot) { dot.setAttribute('cx', p.x); dot.setAttribute('cy', p.y); }
+      if (txt) { txt.setAttribute('x', p.tx); txt.setAttribute('y', p.ty); txt.setAttribute('text-anchor', p.anchor); txt.textContent = p.label; }
+    });
+  };
+  document.addEventListener('pointerdown', ev => {
+    const svg = ev.button === 0 ? near(ev, 'svg[data-tempo-svg]') : null;
+    if (!svg) return;
+    ev.preventDefault();
+    const s = song(), range = tempoRange(s), dot = near(ev, '[data-tempo-pt]');
+    const pts = tempoPoints(s);
+    if (dot) { _tempoDrag = { svg, i: Number(dot.getAttribute('data-tempo-pt')), pts, range, x: ev.clientX, y: ev.clientY, moved: false, merge: 'tempo:' + (++serial) }; return; }
+    const p = Object.assign(place(svg, ev, range), { to: 'LINE' });
+    if (!pts.length && p.bar > 0) pts.push({ bar: 0, bpm: s.bpm, to: 'LINE' }); // (the first: from the song's own tempo to it)
+    pts.push(p);
+    put(pts.sort((a, b) => a.bar - b.bar), 'ADD TEMPO POINT');
+  });
+  window.addEventListener('pointermove', ev => {
+    const d = _tempoDrag;
+    if (!d || !d.pts[d.i]) return;
+    if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 3) return;
+    d.moved = true;
+    const p = place(d.svg, ev, d.range), a = d.pts[d.i - 1], b = d.pts[d.i + 1];
+    d.pts[d.i].bar = clamp(p.bar, a ? a.bar : 0, b ? b.bar : 9999);
+    d.pts[d.i].bpm = p.bpm;
+    put(clone(d.pts), 'MOVE TEMPO POINT', d.merge, true);
+    draw(d.svg);
+  });
+  const done = () => {
+    const d = _tempoDrag;
+    if (!d) return;
+    _tempoDrag = null;
+    if (d.moved) { scheduleRender(); return; }
+    clearTimeout(cycle); // (a click: the next shape, unless it is the first half of a double one)
+    cycle = setTimeout(() => {
+      const pts = tempoPoints(song()), p = pts[d.i], names = M.TEMPO_TO;
+      if (!p) return;
+      p.to = names[(names.indexOf(p.to || 'HOLD') + 1) % names.length];
+      put(pts, 'TEMPO ' + p.to);
+    }, 260);
+  };
+  window.addEventListener('pointerup', done);
+  window.addEventListener('pointercancel', done);
+  document.addEventListener('dblclick', ev => {
+    const dot = near(ev, '[data-tempo-pt]');
+    if (!dot) return;
+    ev.preventDefault();
+    clearTimeout(cycle);
+    const pts = tempoPoints(song());
+    pts.splice(Number(dot.getAttribute('data-tempo-pt')), 1);
+    put(pts, 'REMOVE TEMPO POINT');
+  });
 }
 
 function bindAutoLanePointer() {

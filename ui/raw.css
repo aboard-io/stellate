@@ -3225,6 +3225,45 @@ body.is-sec-resizing {
   touch-action: none;
 }
 
+/* The tempo curve */
+.raw-tempo-body {
+  align-items: stretch;
+  background: var(--surf);
+  padding: 0;
+}
+
+.raw-tempo-svg {
+  display: block;
+  flex: 0 0 auto;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.raw-tempo-bar {
+  stroke: rgba(17, 17, 17, 0.14);
+  stroke-width: 1;
+}
+
+.raw-tempo-line {
+  fill: none;
+  stroke: #C98A00;
+  stroke-width: 2.4;
+}
+
+.raw-tempo-pt {
+  fill: #FFB800;
+  stroke: #111111;
+  stroke-width: 2;
+  cursor: grab;
+}
+
+.raw-tempo-txt {
+  font: 800 10px var(--mono);
+  fill: var(--ink);
+  pointer-events: none;
+}
+
 .raw-gq-grid {
   stroke: rgba(17, 17, 17, 0.10);
   stroke-width: 1;

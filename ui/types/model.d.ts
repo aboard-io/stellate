@@ -159,6 +159,9 @@ interface BootLog {
   failed(): BootLine[];
 }
 
+/** a song's tempo curve: seconds at a step, the step at a second, the tempo at a step, the song's length */
+interface TempoMap { secs: number; at(step: number): number; step(secs: number): number; bpm(step: number): number }
+
 /** ui/model.js: window.S88 */
 interface S88Model {
   clamp(v: number, a: number, b: number): number;
@@ -381,6 +384,8 @@ interface S88Model {
 
   // LFO shapes
   lfoShapeAt(shape: number, p: number, L?: Partial<Lfo> | null): number;
+  TEMPO_TO: string[];
+  tempoMap(song: { bpm?: number; tempo?: { bar?: number; bpm?: number; to?: string }[]; swell?: number; sections?: { bars?: number; repeat?: number }[] }): TempoMap | null;
   lfoPicture(L: Partial<Lfo> & { shape: number }, cycles: number, pts: number): number[];
 
   /** the band composer (ui/stellate.js; band.d.ts), once it has loaded */

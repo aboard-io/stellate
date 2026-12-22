@@ -1932,6 +1932,23 @@ Song songFromJson(const Json& j0) {
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
     std::sort(s.tempo.begin(), s.tempo.end());
+    {
+        const double swell = std::clamp(j["swell"].num(0), -50.0, 50.0);
+        std::vector<TempoPoint> pts;
+        bool shaped = swell != 0;
+        for (const auto& tm : j["tempo"].items()) {
+            if (!tm.isObject()) continue;
+            TempoPoint p;
+            p.at = int(std::lround(std::clamp(tm["bar"].num(0), 0.0, 9999.0) * 16));
+            p.bpm = std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0);
+            const std::string to = tm["to"].str("");
+            for (int k = 0; k < TEMPO_TO_COUNT; ++k) if (to == TEMPO_TO_NAMES[k]) { p.to = k; shaped = true; }
+            pts.push_back(p);
+        }
+        std::stable_sort(pts.begin(), pts.end(), [](const TempoPoint& a, const TempoPoint& b) { return a.at < b.at; });
+        if (shaped) s.curve.make(s.bpm, pts, swell, (s.loop[1] - s.loop[0]) * 16);
+        s.lilt.makeSwell(swell);
+    }
     for (const auto& t : j["tables"].items()) {
         WaveSet w = waveSetFromJson(t);
         if (w.frames > 0) s.tables.push_back(std::move(w));

@@ -54,6 +54,7 @@ const CMD_SPECS = [
   { cmd: 'chord', cat: 'COMPOSE', syntax: 'chord <sym1> <sym2> ...', desc: 'Set the active scene chord progression', example: 'chord C Am F G', takesArgs: true },
   { cmd: 'preset', cat: 'SOUND', syntax: 'preset <name>', desc: 'Fuzzy-load a Neural9, model, or voice preset', example: 'preset SPEECH NARRATOR', takesArgs: true },
   { cmd: 'bpm', cat: 'SESSION', syntax: 'bpm <20..300>', desc: 'Set song tempo in beats per minute', example: 'bpm 122', takesArgs: true },
+  { cmd: 'tempo', cat: 'SESSION', syntax: 'tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off', desc: 'Bend the tempo: a point at a bar and how it goes on to the next, or a swell in every bar', example: 'tempo 5 90', takesArgs: true },
   { cmd: 'swing', cat: 'SESSION', syntax: 'swing <50..75>', desc: 'Set global groove swing amount (50 straight .. 75 hard)', example: 'swing 58', takesArgs: true },
   { cmd: 'master', cat: 'MIX', syntax: 'master <0..100>', desc: 'Set final mix master output level (0..100)', example: 'master 85', takesArgs: true },
   { cmd: 'bars', cat: 'SESSION', syntax: 'bars <1..32>', desc: 'Resize active section length in bars', example: 'bars 8', takesArgs: true },
@@ -1862,6 +1863,20 @@ function create(host) {
         if (!Number.isFinite(b)) { push('err', 'Usage: bpm <20..300>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
         host.dispatch([O().set(['bpm'], b)], 'REPL BPM ' + b);
         push('out', 'Tempo set to ' + b + ' BPM.');
+        return { prefill: null, adjust: { kind: 'tempo' } };
+      }
+      if (cmd === 'tempo') {
+        const s = song(), v = Number(args[1]), to = String(args[2] || 'line').toUpperCase(), bar = Number(args[0]) - 1, word = String(args[0] || '').toLowerCase();
+        const pts = (s.tempo || []).map(p => Object.assign({}, p));
+        if (word === 'off') host.dispatch([O().set(['tempo'], []), O().set(['swell'], 0)], 'REPL TEMPO OFF');
+        else if (word === 'swell' && args[1] != null && Number.isFinite(v)) host.dispatch([O().set(['swell'], clamp(Math.round(v), -50, 50))], 'REPL SWELL');
+        else if (bar >= 0 && args[1] != null && Number.isFinite(v) && ['LINE', 'HOLD', 'LATE', 'EARLY'].includes(to)) {
+          if (!pts.length && bar > 0) pts.push({ bar: 0, bpm: s.bpm, to: 'LINE' });
+          const at = Math.round(bar * 16) / 16;
+          host.dispatch([O().set(['tempo'], pts.filter(p => p.bar !== at).concat([{ bar: at, bpm: clamp(v, 20, 300), to }]).sort((a, b) => a.bar - b.bar))], 'REPL TEMPO');
+        } else if (args.length) { push('err', 'Usage: tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        const n = song();
+        push('out', ((n.tempo || []).map(p => 'bar ' + (p.bar + 1) + ' ' + p.bpm + ' ' + (p.to || 'HOLD')).join(' · ') || 'One tempo, ' + n.bpm + ' BPM') + (n.swell ? ' · swell ' + n.swell : ''));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'swing') {
