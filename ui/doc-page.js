@@ -46,9 +46,9 @@ function player() {
 
 // ---------------------------------------------------------------- a document on the page
 async function mount(stage, name, host = {}) {
-  const moved = !!page.now; stop(); const me = page.now = { name, cells: [], player: player(), stage, gone: false }, live = () => page.now === me && !me.gone;
+  stop(); const me = page.now = { name, cells: [], player: player(), stage, gone: false }, live = () => page.now === me && !me.gone;
   stage.replaceChildren(el('p', 'doc-wait', 'Opening the manual…')); await ready; if (!live()) return;
-  if (!name || name === 'search' || name === 'contents') { const wrap = name === 'search' ? await N.results(host.at || '') : N.contents(name ? host.at : ''); if (!live()) return; stage.replaceChildren(wrap); N.toTop(stage); N.settle(wrap); if (name === 'contents') go(host.at); if (!moved || document.activeElement === document.body) wrap.querySelector('.doc-page').focus({ preventScroll: true }); me.again = at => mount(stage, name, { ...host, at }); return; }
+  if (!name || name === 'search' || name === 'contents') { const wrap = name === 'search' ? await N.results(host.at || '') : N.contents(name ? host.at : ''); if (!live()) return; stage.replaceChildren(wrap); N.toTop(stage); N.settle(wrap); if (name === 'contents') go(host.at); take(wrap.querySelector('.doc-page')); me.again = at => mount(stage, name, { ...host, at }); return; }
   const d0 = N.find(name); let text; try { const r = await fetch('docs/' + (d0 && d0.path || encodeURIComponent(name)) + '.md', { cache: 'no-cache' }); if (!r.ok) throw 0; text = await r.text(); } catch (e) { if (!live()) return; const { wrap, art } = N.frame({ name }); art.append(el('h1', '', 'No such chapter'), el('p', '', 'The manual has no chapter called ' + name + '. Search for it above, or choose one from the contents.')); stage.replaceChildren(wrap); return; }
   const libs = await library(); if (!live()) return;
   const doc = C.read(text, name), P = me.player, scope = root.S88Scope.make(1024);
@@ -61,7 +61,7 @@ async function mount(stage, name, host = {}) {
     else if (b.kind === 'head') { const h = el('h' + b.level); h.id = 'doc-' + b.id; const a = el('a', 'doc-anchor'); a.href = '#/docs/' + name + '/' + b.id; a.title = 'The address of this part'; a.innerHTML = b.html; h.append(a); art.append(h); }
     else art.append(cellBox(b.cell).box);
   }
-  art.append(N.pager(name)); stage.replaceChildren(wrap); N.toTop(stage); me.toc = N.settle(wrap); if (moved) art.focus({ preventScroll: true });
+  art.append(N.pager(name)); stage.replaceChildren(wrap); N.toTop(stage); me.toc = N.settle(wrap); take(art);
 
   // ---- running
   const bk = R.book({ cells: () => me.cells, libs, run: root.S88Songs.cell, live, show: (i, r) => { const c = me.cells[i]; c.key = r.key; c.result = r; c.show(r); }, shelf: async () => { const [patches, kits] = await presets(); return { patches, kits }; } });
@@ -132,6 +132,8 @@ const print = v => (typeof v === 'string' ? v : Array.isArray(v) && v.length && 
 let books = null;
 const library = () => books || (books = fetch('docs/libraries.json').then(r => r.json()).then(d => Object.fromEntries(Object.entries(d).map(([n, m]) => [n, new Map(Object.entries(m))]))));
 
+/** the keyboard to the page that has just opened, unless it is in use elsewhere: Space and the arrows scroll it, and a screen reader starts there */
+const take = art => { const f = document.activeElement; if (!f || f === document.body || !f.isConnected) art.focus({ preventScroll: true }); };
 /** bring a part of the open document into view: a heading's or a cell's name */
 function go(id) { if (page.now && page.now.again) { page.now.again(id); return; } const x = id && document.getElementById('doc-' + id); if (x) { x.scrollIntoView({ block: 'start' }); x.classList.remove('doc-here'); void x.offsetWidth; x.classList.add('doc-here'); } else if (!id && page.now) page.now.stage.scrollIntoView({ block: 'start' }); }
 /** leaving: the sound stops, its engine goes */
