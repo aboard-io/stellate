@@ -117,14 +117,14 @@ function draw(r) {
   // the columns (section 35): the tracks (and a kit's pads when they are open), + TRACK when there is room, the GROUPs
   const cols = mixCols(s), lay = /** @type {HiMixLay[]} */ ([]);
   cols.forEach(q => { if (q.g == null) lay.push(q); });
-  if (n < V.maxTracks()) lay.push({ addTrack: true });
+  if (n < M.FIRST_TRACKS) lay.push({ addTrack: true }); // (past eight there is no room for it: the track list and ARRANGE add them)
   cols.forEach(q => { if (q.g != null) lay.push(q); });
   const nc = lay.length;
-  // the strips' width: the room for the machine's eight; more than eight (eight tracks and a GROUP, say), all of them
+  // the strips' width: the room for eight; more than eight (eight tracks and a GROUP, say), all of them
   // narrower so the buses stay in sight (Paul, 2026-12-09: "Once I add eight tracks I can't see my buses"); past
   // the narrowest a strip reads at (STRIP_READ), the scroll bar
-  const wide = Math.floor(stripsW / V.maxTracks());
-  STRIP = clamp(nc > V.maxTracks() ? Math.max(Math.min(wide, STRIP_READ), Math.floor(stripsW / nc)) : wide, STRIP_MIN, STRIP_MAX);
+  const room = M.FIRST_TRACKS, wide = Math.floor(stripsW / room);
+  STRIP = clamp(nc > room ? Math.max(Math.min(wide, STRIP_READ), Math.floor(stripsW / nc)) : wide, STRIP_MIN, STRIP_MAX);
   const fit = Math.floor(stripsW / STRIP);
   U.mix.scroll = clamp(U.mix.scroll, 0, Math.max(0, nc - fit));
   // more strips than room: the machine's scroll bar under them (a strip a step), the strips that much shorter
