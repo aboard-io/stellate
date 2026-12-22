@@ -109,6 +109,8 @@ def order(T):
     out = []
     for r in sorted(groups):
         fam = [groups[r][f] for f in groups[r]]; total = {id(f): len(f) for f in fam}
+        if r > 1:
+            for f in fam: f.sort(key=lambda t: t['kind'] == 'note')   # (what is played in phrases, and what dies away, first)
         while any(fam): f = max((f for f in fam if f), key=lambda f: len(f) / total[id(f)]); out.append(f.pop(0))
     return out
 
@@ -116,7 +118,7 @@ def order(T):
 def prepare(a):
     d = Path(a.dir)
     if (d / 'session.json').exists(): sys.exit(f'{d} holds a session already')
-    names = a.names or [n for n, c in H.CATALOG.items() if c['before'] != c['now'] or c['refs'][0] in ('wind', 'pluck', 'drum')]
+    names = a.names or [n for n, c in H.CATALOG.items() if c['before'] != c['now'] or c['refs'][0] in ('wind', 'pluck', 'drum') or c['held']]
     if (bad := [n for n in names if n not in H.CATALOG]): sys.exit('no such instrument: ' + ', '.join(bad) + '\nthere are: ' + ' '.join(H.CATALOG))
     seed = a.seed if a.seed is not None else secrets.randbits(32); rng = np.random.default_rng(seed); info, none = [], []
     for e in (a.now, a.before): info.append(H.render(e, [], 1)[0])
@@ -134,7 +136,7 @@ def prepare(a):
         # the model and the recording both hidden, then the rest
         P = sorted(t, key=lambda q: q['kind'] == 'note'); first = next((q for q in P if 'before' in q), None); rest = [q for q in P if q is not first]
         if first: L.append(dict(first, test='change'))
-        r = next((q for q in rest if q['kind'] == 'note'), None) or (rest[0] if rest else None)
+        r = (next((q for q in rest if q['kind'] == 'note'), None) if first else None) or (rest[0] if rest else None)
         if r: L.append(dict(r, test='real')); rest = [q for q in rest if q is not r]
         for q in rest: L.append(dict(q, test='change' if 'before' in q else 'real'))
     L = order(L)[:a.most or None]; out = []; (d / 'audio').mkdir(parents=True, exist_ok=True)
