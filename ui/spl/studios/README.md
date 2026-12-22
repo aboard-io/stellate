@@ -120,13 +120,13 @@ say room.title
 
 ## Make a loop studio
 
-[Acid](acid.spl) and [Pulse](pulse.spl) are phone apps. Open one with `machine.html?studio=acid`. Each keeps its own draft in the browser. [On a phone](../../../docs/IPHONE.md) says how to play one.
+[Acid](acid.spl) and [Pulse](pulse.spl) are made for a phone and work as well on a desk. Open one from the Library, or with `?studio=acid` after the site's address. Each keeps its own draft in the browser, and **Keep as my song** brings it into the open song. [On a phone](../../../docs/IPHONE.md) says how to play one.
 
 The file declares `let studio = {...}` with the functions of the [studio library](../libraries/studio.spl). `kind` is `"loop"`. Lists set the order on screen.
 
 | Field | Give it |
 | --- | --- |
-| `title` | Up to seven capitals and digits. Saves are kept under it |
+| `title` | Up to seven capitals and digits |
 | `voice`, `kit` | The names of sounds. Leave out `voice` for drums only |
 | `parts` | `part(0, "808")` for the kit, and tracks 1 and 2 for bass lines. `looppart(track, label, steps)` starts at another length, up to 256 |
 | `pads` | One to eight `padbutton(pad, label)`, or `looppad(pad, label, steps)` for a drum with a loop of its own |
@@ -139,7 +139,6 @@ The file declares `let studio = {...}` with the functions of the [studio library
 | `timing` | `timebar("swing", "Swing")` |
 | `sectionBars`, `stepLengths` | The lengths a player can tap |
 | `start` | `startpart(track, notes)`: what is there on the first run |
-| `hints` | A line of help for `drums`, `bass`, `note`, `start`, `song` and `cycles` |
 | `guide` | A lesson: `variation()`, or your own |
 
 A slider's keys are `cut` `res` `drive` `fenv` `age`, and with `tone` also `glide` `width` `level`.

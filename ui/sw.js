@@ -11,13 +11,12 @@ const ROM = ''; /* @ROM */
 const CACHE = 's88-' + VERSION;
 const DEV = VERSION === 'dev';
 
-// Old Acid registered bare sw.js and cached the entire workstation. Its
-// page has no update handler. Keep an explicit recovery visit small even
-// if the old page tries to register the full worker again.
+// The first Acid registered bare sw.js, kept one page for every address, and has no way to say it is out of date. A visit to
+// its repair addresses (acid.html, ?refresh=acid, ?repair=1) is sent on to Acid in the Studio once this worker has taken over.
 const recovery = client => {
   const url=new URL(client.url);
   return client.frameType==='top-level' && (url.pathname===new URL('acid.html',self.registration.scope).pathname ||
-    url.searchParams.get('refresh')==='acid');
+    url.searchParams.get('refresh')==='acid' || url.searchParams.get('repair')==='1');
 };
 const windows = () => self.clients.matchAll({type:'window',includeUncontrolled:true});
 self.addEventListener('install', e => {
@@ -25,19 +24,14 @@ self.addEventListener('install', e => {
     const c = await caches.open(CACHE);
     // The engine has just fetched these by content stamp. Reuse those
     // responses under the canonical offline keys instead of reloading 37 MB.
-    const query=new URL(self.location.href).search;
-    const studio = /^\?studio(?:-\d+)?$/.test(query) || (!query &&
-      (await windows()).some(w=>recovery(w) || new URL(w.url).searchParams.get('studio')==='acid'));
     const banks=['samples.wav','tables.wav'];
-    const roms = ROM && !studio ? banks.map(file=>typeof DecompressionStream==='function'?file+'.bin':file) : [];
+    const roms = ROM ? banks.map(file=>typeof DecompressionStream==='function'?file+'.bin':file) : [];
     await Promise.all(roms.map(async file=>{
       const response=await fetch(file+'?rom='+ROM,{cache:'force-cache'});
       if (!response.ok) throw Error('Missing '+file);
       await c.put(file,response);
     }));
-    const files=ASSETS.filter(file=>!banks.some(bank=>file===bank || file===bank+'.bin') && (!studio ||
-      /^(?:\.\/|index.html|machine.html|manifest.webmanifest|os\/(?:app\/(?:looper|studios|desk)|core\/micro)\.js|os\/toolkit\/studio\.css|(?:model|bridge|web-backend|midi-io|s88engine|worklet|clockin|studio)\.js|s88engine\.wasm|presets\/(?:patches|kits)\.json|spl\/libraries\/studio.spl)$/.test(file) ||
-      /^(?:fonts|icons|studios|spl\/studios)\//.test(file)));
+    const files=ASSETS.filter(file=>!banks.some(bank=>file===bank || file===bank+'.bin'));
     // in pieces, so one slow file does not hold the rest; any file missing fails the install (and the old one stays)
     for (let i = 0; i < files.length; i += 8) await c.addAll(files.slice(i, i + 8).map(a => new Request(a, { cache: 'reload' })));
     await self.skipWaiting();
@@ -48,19 +42,11 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('s88-') && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
-    // A broken, previously cached player may fail before registering its
-    // own update. Only a dedicated repair visit opts into this navigation.
-    if (new URL(self.location.href).search!=='?studio-11') for (const w of await windows()) {
-      const u=new URL(w.url);
-      if (w.frameType==='top-level' && u.searchParams.get('repair')==='1' && u.searchParams.get('studio')==='acid')
-        void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href);
-    }
-    // Only the legacy registration (bare sw.js) needs a redirect.
-    // A new studio can already be editing while Client.url still reports
-    // the original recovery link, even after history.replaceState.
+    // Only the first Acid's registration (bare sw.js) needs this: a page of the Studio registers sw.js?editor=1, and may
+    // be mid-edit while Client.url still says how it was first reached.
     if (new URL(self.location.href).search) return;
     for (const w of await windows()) {
-      if (recovery(w)) void w.navigate(new URL('machine.html?studio=acid',self.registration.scope).href).catch(()=>{});
+      if (recovery(w)) void w.navigate(new URL('./?studio=acid',self.registration.scope).href).catch(()=>{});
     }
   })());
 });
@@ -74,8 +60,8 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const r = e.request, url = new URL(r.url);
   if (r.method !== 'GET' || url.origin !== self.location.origin) return;
-  // a page, whatever its query or hash: a file of its own name (acid.html is the machine's old address), or the Studio's
-  const page = /\/((?!index\.)[\w-]+\.html)$/.exec(url.pathname)?.[1].replace('acid.', 'machine.') || '';
+  // a page, whatever its query or hash: a file of its own name (script.html, the hidden page a loop plays on), or the Studio's
+  const page = /\/((?!index\.)[\w-]+\.html)$/.exec(url.pathname)?.[1] || '';
   const key = r.mode === 'navigate' ? new URL(page || './', self.registration.scope).href : url.origin + url.pathname;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);

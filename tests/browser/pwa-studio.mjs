@@ -40,7 +40,7 @@ try {
   await page.locator('[data-sys-act="run"]').click();
   await page.waitForFunction(()=>{const el=document.querySelector('#sys-modules-app-host');return el?.querySelector('button')&&!/^\s*Loading/.test(el.textContent);},null,{timeout:20000});
   // the other pages have names of their own: the worker must not answer them with the Studio
-  for (const [name,title] of [['components.html',/Component/],['machine.html?lores=0',/STELLATE/]]) {
+  for (const [name,title] of [['components.html',/Component/],['script.html?sound',/Song scripts/]]) {
     const other=await context.newPage();
     await other.goto(site+name);
     assert.match(await other.title(),title);

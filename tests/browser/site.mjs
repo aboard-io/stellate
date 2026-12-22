@@ -36,5 +36,3 @@ const given = /^https?:/.test(process.argv[2]||'') ? process.argv[2] : null;
 export const site = given || await serve(join(root, /[\\/]pwa-/.test(process.argv[1]) ? 'build/pages' : 'ui'));
 /** the Studio's page */
 export const studio = (query='') => new URL(query||'./',site).href;
-/** the original machine's page: a phone studio (?studio=acid), a lesson, or the whole workstation */
-export const machine = (query='') => new URL('machine.html'+query,site).href;
