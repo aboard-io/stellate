@@ -65,36 +65,35 @@ const sentence = t => { const s = String(t || ''); return /[a-z]/.test(s) || !s 
 
 // ---- the cabinets'
 const RS = () => root.S88RackStudio;
-/** "Jacks in: IN 1 to IN 4, CV (deep). Out: OUT. Knobs: LEVEL 1 to LEVEL 4" -> how many of each */
-function parts(about) {
-  const t = String(about || '').replace(/\([^)]*\)/g, ''), many = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean).reduce((n, x) => { const m = /(\d+) to \D*(\d+)$/.exec(x), a = /\b([A-H]) to \D*([A-H])$/.exec(x), g = /\b([A-H])1 to ([A-H])(\d+)/.exec(x);
-    return n + (g ? (g[2].charCodeAt(0) - g[1].charCodeAt(0) + 1) * Number(g[3]) : m ? Math.min(16, Number(m[2]) - Number(m[1]) + 1) : a ? a[2].charCodeAt(0) - a[1].charCodeAt(0) + 1 : 1); }, 0);
-  const get = re => (re.exec(t) || [])[1] || '', both = get(/Jacks: ([^.]*)/).split(';');
-  return { ins: Math.max(0, many(get(/Jacks in: ([^.]*)/)) || (both.length > 1 ? many(both[0]) : 0)), outs: Math.max(1, many(get(/Out: ([^.]*)/)) || many(both[both.length - 1])), knobs: many(get(/Knobs: ([^.]*)/)) };
-}
 const KINDS = [['Sequencers and triggers', /\bSEQ|SWITCH|TRIGGERS|PULSER|CURVES|INTERFACE/], ['Keys and touch', /KEY|RIBBON|VELOCITY/], ['Random', /RANDOM|UNCERTAINTY|SAMPLE HOLD/], ['Gates and levels', /VCA|GATE/], ['Mixers and multiples', /MIX|MULTIPLE|ATTENUATOR|OUTPUTS/],
   ['Listening to a sound', /DETECT|FOLLOWER/], ['Envelopes and slow waves', /ENV|FUNC|LFO|LAG|911A|PROCESS/], ['Filters', /FILTER|PASS|COMB|BANDS|PAIR/], ['Effects', /REVERB|DELAY|SHIFTER|RING|BALANCED|FOLDER/], ['Sources', /./]];
 const short = t => t.replace(/^(CABINET|WEST(?= \d{3} )) /, '');
 const familyOf = lib => (/^cabinet/.test(lib) ? 'Cabinet' : /^west/.test(lib) ? 'West' : 'Small rack');
-const LOOKS = { Cabinet: { bg: '#17181C', head: '#A6A9AF', ink: '#F4F1EA' }, West: { bg: '#E5DCC3', head: '#2F6F9F', ink: '#1B1B1B' }, 'Small rack': { bg: '#1E2025', head: '#FFB800', ink: '#F4F1EA' } };
-const modulePanel = it => { const p = parts(it.about), seq = /\bSEQ|CURVES/.test(it.label); return Object.assign({}, LOOKS[it.family], p, seq ? { knobs: 2, steps: Math.min(16, Math.max(5, p.knobs / 3 | 0)) } : {}); };
 const kinds = () => { const m = RS().state.data.modules.map((x, i) => ({ id: String(i), label: short(x.title), group: KINDS.find(q => q[1].test(x.title))[0], family: familyOf(x.lib), sub: familyOf(x.lib), about: x.about, words: x.title + ' ' + x.about,
   line: x.about.split(/ (?=Jacks|Knobs:)/)[0], facts: [['Jacks', (/Jacks(?: in)?: (.*?)(?= Knobs:|$)/.exec(x.about) || [])[1] || ''], ['Knobs', (/Knobs: (.*)$/.exec(x.about) || [])[1] || '']].filter(f => f[1]) }));
   return KINDS.map(k => k[0]).flatMap(g => m.filter(x => x.group === g)); };
-K.picker.source('cabinet-modules', { items: kinds, picture: it => svg(104, 44, panel(1, 1, 102, 42, modulePanel(it), 1)), big: it => svg(264, 150, panel(32, 5, 200, 140, modulePanel(it), 2), true), pick: it => picked(it) });
+K.picker.source('cabinet-modules', { items: kinds, picture: it => patchPicture('module:' + it.id), big: it => patchPicture('module:' + it.id, true), pick: it => picked(it) });
 
 /** a cabinet's patch, small: its panels in their rows, and its cables */
 function casePicture(rack, looks, types, big) {
-  const { layout, H } = RS(), rows = [], where = new Map(), R = root.S88Racks, gap = 26;
+  const F = root.S88RackFaces, { layout, dialFor, H } = RS(), rows = [], where = new Map(), gap = 26;
   for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? Math.max(0, rows.length - 1) : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   let y = 0, wide = 0; const body = [];
   for (const row of rows) { if (!row) continue; let x = 0;
     for (const m of row) {
-      const L = layout(m, k => R.dial(k, types.get(k.node) || '', m.name)), look = looks(m);
-      body.push(box(x, y, L.w, H, look.plate, ' stroke="#000" stroke-width="6"'), box(x, y, L.w, 30, look.head));
-      const put = (p, px, py) => { if (!p) return; if (p.jack) where.set(p.jack.dir + p.jack.node + '|' + p.jack.port, { x: px, y: py }); if (big || !p.jack) body.push('<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="' + (p.jack ? 8 : 13) + '" fill="' + (p.jack ? '#000' : 'none') + '" stroke="' + look.ink + '" stroke-width="5"/>'); };
-      for (const c of L.cells) put(c.part, x + c.x + c.w / 2, y + 37 + c.y + 14);
-      for (const t of L.tables) for (const q of t.rows) q.cells.forEach((p, i) => put(p, x + t.x + t.gutter + t.cw * (i + 0.5), y + 37 + q.y + q.h / 2));
+      const L = layout(m, k => dialFor(m, k, types)), look = looks(m);
+      body.push(box(x, y, L.w, H, look.plate, ' stroke="#000" stroke-width="6"'), box(x, y + 29, L.w, 2, look.line));
+      // (each part as it is on the panel: a knob's cap and its top, a slider's coloured cap, a jack's ring, a lamp)
+      const dot = (px, py, r, fill, line, wide) => body.push('<circle cx="' + n1(px) + '" cy="' + n1(py) + '" r="' + r + '" fill="' + fill + '" stroke="' + line + '" stroke-width="' + wide + '"/>');
+      const lamps = F.lamps(m);
+      const put = (p, px, py, h) => { if (!p) return;
+        if (p.jack) { where.set(p.jack.dir + p.jack.node + '|' + p.jack.port, { x: px, y: py }); if (big || rack.modules.length === 1) dot(px, py, 8, '#000', F.jack(m, p.jack), 5); }
+        else if (p.kind === 'knob') { const cap = F.capOf(m, p.name), r = p.big ? 27 : 13; dot(px, py, r, cap.body, cap.rim, p.big ? 3 : 4); if (cap.top) dot(px, py, n1(r * cap.r), cap.top, 'none', 0); }
+        else if (p.kind === 'switch') body.push(box(px - 6, py - 10, 12, 20, F.tint(m, p.name)));
+        else { const l = Math.max(18, (h || 60) - 26); body.push(box(px - 3, py - l / 2, 6, l, look.slot), box(px - 9, py - l * 0.2, 18, 11, F.tint(m, p.name), ' stroke="#000" stroke-width="2"')); }
+        if (big && lamps.some(q => q.of === p.name)) dot(px - 17, py - 4, 4, lamps.find(q => q.of === p.name).col, '#000', 2); };
+      for (const c of L.cells) put(c.part, x + c.x + c.w / 2, y + 37 + c.y + (c.part.jack ? 14 : c.h / 2), c.h);
+      for (const t of L.tables) for (const q of t.rows) q.cells.forEach((p, i) => put(p, x + t.x + t.gutter + t.cw * (i + 0.5), y + 37 + q.y + q.h / 2, q.h));
       x += L.w;
     }
     wide = Math.max(wide, x); y += H + gap; }
@@ -166,5 +165,5 @@ function keep(host, re) {
   back.sel = sel; return back;
 }
 
-root.S88RackKit = { pick, close, jacks, keep, euroModule, euroPatch, patchPicture, parts, sentence };
+root.S88RackKit = { pick, close, jacks, keep, euroModule, euroPatch, patchPicture, sentence };
 })(typeof window !== 'undefined' ? window : globalThis);

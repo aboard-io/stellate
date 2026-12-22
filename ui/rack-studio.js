@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 
-const RK = () => root.S88RackKit, HW = () => root.S88HwControls, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
+const F = () => root.S88RackFaces, LP = () => root.S88RackLamps, RK = () => root.S88RackKit, HW = () => root.S88HwControls, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -38,23 +38,27 @@ const state = {
 // A module with three or more of a kind numbered alike (a sequencer's stages, a bank's bands, a quad's four channels) has
 // them in a table, a column each. The rest is a grid of knobs over the module's jacks. All panels are one height.
 const H = 372, HEAD = 30, PAD = 7, BODY = H - HEAD - PAD * 2, CELL = 60;
-const TALL = { jack: 34, switch: 44, choice: 60, knob: 60, slider: 104 };
+const TALL = { jack: 34, switch: 44, choice: 60, knob: 60, slider: 104 }, BIG = { w: 104, h: 106 }, TITLE = 13;
+/** a knob's dial, of the sort the real panel has */
+const dialFor = (m, k, types) => F().dial(m, k, R().dial(k, types.get(k.node) || '', m.name));
 
 /** a table's sliders grown to fill HEIGHT */
 function stretch(t, height) {
-  const n = t.rows.filter(r => r.kind === 'slider').length, more = n ? clamp(Math.floor((height - t.least) / n), 0, 60) : 0; let y = 14;
+  const n = t.rows.filter(r => r.kind === 'slider').length, more = n ? clamp(Math.floor((height - t.least) / n), 0, 60) : 0; let y = t.top;
   for (const r of t.rows) { r.h = r.least + (r.kind === 'slider' ? more : 0); r.y = y; y += r.h; }
 }
-/** a module's parts placed on its panel: { w, h, tables: [{x, y, gutter, cw, cols, rows: [{label, h, cells}]}], cells: [{x, y, w, h, kind, part}] }
+/** a module's parts placed on its panel: { w, h, tables: [{x, y, gutter, cw, cols, rows: [{label, h, cells}]}], cells: [{x, y, w, h, kind, part}],
+ * marks: [{x, y, w, title, sign}] the lines and words printed between them, posts: [x] the upright lines }
  * @param {any} m a module of S88Racks.rackOf @param {(k: any) => any} dialOf */
 function layout(m, dialOf) {
-  const parts = m.knobs.map(k => ({ kind: dialOf(k).kind, name: k.name, knob: k, dial: dialOf(k) })).concat(m.jacks.map(j => ({ kind: 'jack', name: j.name, jack: j })));
+  const face = F().of(m), staged = !!(face.lamps && face.lamps.some(l => l[2] === 'stage')), top = staged ? 27 : 14, marks = [], posts = [];
+  const parts = m.knobs.map(k => ({ kind: dialOf(k).kind, name: k.name, knob: k, dial: dialOf(k), big: dialOf(k).kind === 'knob' && F().size(m, k.name) === 'lg' })).concat(m.jacks.map(j => ({ kind: 'jack', name: j.name, jack: j })));
   const groups = new Map();
   for (const p of parts) {
     const q = /^(.*?)\s*(\d+)$/.exec(p.name); if (!q) continue;
     const key = (p.jack ? p.jack.dir : 'k') + ':' + q[1]; if (!groups.has(key)) groups.set(key, { label: q[1], at: new Map() }); groups.get(key).at.set(q[2], p);
   }
-  const numbered = [...groups.values()].filter(g => g.at.size >= 3), wide = Math.max(0, ...numbered.map(g => g.at.size)), tables = [];
+  const numbered = face.cols ? [] : [...groups.values()].filter(g => g.at.size >= 3), wide = Math.max(0, ...numbered.map(g => g.at.size)), tables = [];
   let x = PAD;
   // (a pair of a quad's beside its fours, QUAD 2 and QUAD 4, belongs in the table too)
   const rows = numbered.concat(wide ? [...groups.values()].filter(g => g.at.size === 2 && wide === 4 && g.label && !numbered.includes(g)) : []);
@@ -66,29 +70,46 @@ function layout(m, dialOf) {
     while (left.length) {
       const cols = [...new Set(left.flatMap(g => [...g.at.keys()]))].sort((a, b) => a - b), many = cols.length > 4, take = [];
       const least = g => { const k = [...g.at.values()][0].kind; return k === 'jack' ? 30 : k === 'switch' ? 30 : k === 'slider' ? 52 : many ? 40 : 52; };
-      let sum = 14; for (const g of left) if (sum + least(g) <= BODY) { sum += least(g); take.push(g); }
+      let sum = top; for (const g of left) if (sum + least(g) <= BODY) { sum += least(g); take.push(g); }
       if (!take.length) take.push(left[0]);
       left = left.filter(g => !take.includes(g));
-      const names = cols.filter(c => take.some(g => g.at.has(c))), plain = take.every(g => !g.label), gutter = plain ? 0 : Math.max(...take.map(g => g.label.length)) * 5.4 + 7, cw = many || take.every(g => [...g.at.values()][0].kind === 'jack') ? 30 : 44;
+      const names = cols.filter(c => take.some(g => g.at.has(c))), plain = take.every(g => !g.label), gutter = plain ? 0 : Math.max(...take.map(g => g.label.length)) * 5.4 + 7, cw = many ? (take.some(g => [...g.at.values()][0].kind === 'knob') ? 36 : 30) : take.every(g => [...g.at.values()][0].kind === 'jack') ? 30 : 44;
       const list = take.map(g => ({ label: g.label, kind: [...g.at.values()][0].kind, h: 0, y: 0, least: least(g), cells: names.map(c => g.at.get(c) || null) }));
-      const t = { x, y: 0, gutter, cw, cols: names, rows: list, least: sum, w: gutter + cw * names.length }; stretch(t, BODY); tables.push(t); x += t.w + 8;
+      const t = { x, y: 0, gutter, cw, cols: names, rows: list, least: sum, top, staged: staged && take.some(g => g.label === 'STAGE'), w: gutter + cw * names.length }; stretch(t, BODY); tables.push(t); x += t.w + 8;
     }
   }
-  const cells = [], of = (...kinds) => loose.filter(p => kinds.includes(p.kind)), jacks = dir => loose.filter(p => p.jack && p.jack.dir === dir);
-  const blocks = [[of('knob', 'choice'), TALL.knob], [of('switch'), TALL.switch], [of('slider'), TALL.slider], [jacks('in'), TALL.jack], [jacks('out'), TALL.jack]].filter(b => b[0].length);
-  const tall = cols => blocks.reduce((sum, [list, h]) => sum + Math.ceil(list.length / cols) * h, 0);
-  /** the grid of the rest, COLS wide at X: controls from TOP down, jacks at the foot */
-  const put = (x0, top, cols) => {
-    let y = top; const foot = blocks.filter(b => b[0][0].jack).reduce((sum, [list, h]) => sum + Math.ceil(list.length / cols) * h, 0);
-    for (const [list, h] of blocks) { if (list[0].jack && y < BODY - foot) y = BODY - foot; list.forEach((p, i) => cells.push({ x: x0 + (i % cols) * CELL, y: y + Math.floor(i / cols) * h, w: CELL, h, kind: p.kind, part: p })); y += Math.ceil(list.length / cols) * h; }
+  const cells = [];
+  // the rest: large knobs, knobs, switches, sliders, inputs, outputs, each sort in rows across WIDTH
+  const sorts = list => { const of = (...kinds) => list.filter(p => kinds.includes(p.kind) && !p.big), jacks = dir => list.filter(p => p.jack && p.jack.dir === dir);
+    return [[list.filter(p => p.big), BIG.h, BIG.w], [of('knob', 'choice'), TALL.knob, CELL], [of('switch'), TALL.switch, CELL], [of('slider'), TALL.slider, CELL], [jacks('in'), TALL.jack, CELL], [jacks('out'), TALL.jack, CELL]].filter(b => b[0].length); };
+  const per = (b, width) => Math.max(1, Math.floor(width / b[2])), tall = (list, width) => sorts(list).reduce((sum, b) => sum + Math.ceil(b[0].length / per(b, width)) * b[1], 0);
+  /** LIST set out at X0, TOP down, WIDTH wide; its jacks at the bottom when there is a BOTTOM */
+  const put = (list, x0, from, width, bottom) => {
+    let y = from; const ways = sorts(list), low = ways.filter(b => b[0][0].jack).reduce((sum, b) => sum + Math.ceil(b[0].length / per(b, width)) * b[1], 0);
+    for (const b of ways) { if (b[0][0].jack && bottom && y < bottom - low) { y = bottom - low; if (y > from) marks.push({ x: x0, y: y - 2, w: width }); }
+      const n = per(b, width); b[0].forEach((p, i) => { const here = Math.min(n, b[0].length - Math.floor(i / n) * n); cells.push({ x: x0 + (i % n + 0.5) * width / (b[0][0].jack || here === n ? n : here) - b[2] / 2, y: y + Math.floor(i / n) * b[1], w: b[2], h: b[1], kind: p.kind, part: p }); }); y += Math.ceil(b[0].length / n) * b[1]; }
+    return y;
   };
-  if (blocks.length) {
+  const least = list => (list.some(p => p.big) ? BIG.w : CELL);
+  if (face.cols) {
+    let left = loose.slice();
+    face.cols.forEach((secs, c) => {
+      const boxes = secs.map(([title, re, sign], i) => { const mine = left.filter(p => (c === face.cols.length - 1 && i === secs.length - 1) || re.test(p.name)); left = left.filter(p => !mine.includes(p)); return { title, sign, list: mine }; }).filter(b => b.list.length);
+      if (!boxes.length) return;
+      let width = Math.max(...boxes.map(b => Math.max(least(b.list), b.title.length * 5.6 + (b.sign ? 20 : 4))));
+      const sum = () => boxes.reduce((n, b) => n + (b.title ? TITLE : 0) + tall(b.list, width), 0); while (sum() > BODY - 6 * (boxes.length - 1) && width < 420) width += CELL / 2;
+      const gap = Math.max(0, (BODY - sum()) / boxes.length); let y = 0;
+      boxes.forEach((b, i) => { if (b.title || i) marks.push({ x, y, w: width, title: b.title, sign: b.sign, first: !i }); const from = y + (b.title ? TITLE : 0), end = i === boxes.length - 1 ? BODY : from + tall(b.list, width) + gap; put(b.list, x, from, width, boxes.length === 1 ? BODY : 0); y = end; });
+      x += width + 8; posts.push(x - 5);
+    });
+    posts.pop(); x -= 8;
+  } else if (loose.length) {
     // under the table when there is room for it there, else beside it
-    const t = tables.length === 1 ? tables[0] : null, under = t ? Math.floor((t.w + 4) / CELL) : 0;
-    if (t && under && t.least + tall(under) + 6 <= BODY) { const h = BODY - tall(under) - 6; stretch(t, h); put(t.x, h + 6, under); x = t.x + t.w; }
-    else { let cols = 1; while (tall(cols) > BODY) ++cols; put(x, 0, cols); x += cols * CELL; }
+    const t = tables.length === 1 ? tables[0] : null, under = t && t.w + 4 >= least(loose) ? t.w : 0;
+    if (t && under && t.least + tall(loose, under) + 6 <= BODY) { const h = BODY - tall(loose, under) - 6; stretch(t, h); marks.push({ x: t.x, y: h + 2, w: t.w }); put(loose, t.x, h + 6, under); x = t.x + t.w; }
+    else { let width = least(loose); while (tall(loose, width) > BODY) width += CELL / (width % CELL ? 2 : 1); if (tables.length) posts.push(x - 5); put(loose, x, 0, width, BODY); x += width; }
   } else x -= 8;
-  return { w: Math.max(Math.round(x + PAD), 74), h: H, tables, cells };
+  return { w: Math.max(Math.round(x + PAD), 74), h: H, tables, cells, marks, posts };
 }
 
 /** what a cable carries, by the jacks it joins: a sound, a control voltage, or a trigger */
@@ -106,9 +127,9 @@ function jackSay(m, j) {
   const ends = (state.rack3 ? state.rack3.cables : []).filter(c => (j.dir === 'out' ? c.from : c.to).node === j.node && (j.dir === 'out' ? c.from : c.to).port === j.port).map(c => (j.dir === 'out' ? c.b + ' ' + c.to.name : c.a + ' ' + c.from.name));
   return m.name + ' ' + j.name + ', ' + (j.dir === 'out' ? 'output' : 'input') + ', ' + (ends.length ? (j.dir === 'out' ? 'to ' : 'from ') + ends.join(' and ') : 'free');
 }
-const jackHtml = (m, j, label) => {
+const jackHtml = (m, j, label, bare) => {
   const held = state.pick, on = held && held.module === m.name && held.jack.node === j.node && held.jack.port === j.port && held.jack.dir === j.dir;
-  return `<button type="button" class="rk-jack is-${j.dir}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" tabindex="-1" aria-label="${esc(jackSay(m, j))}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}"><i></i>${label == null ? '' : `<span>${esc(label)}</span>`}</button>`;
+  return `<button type="button" class="rk-jack is-${j.dir}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" tabindex="-1" aria-label="${esc(jackSay(m, j))}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}"><i${state.worn ? '' : ` style="--ring:${F().jack(m, j)}"`} class="is-${F().carries(m, j)}"></i>${label == null ? '' : `<span>${esc(label)}</span>`}</button>${bare ? '' : F().sign(m, j.name)}`;
 };
 /** a control's reading, V in the units shown */
 const reading = (v, d) => {
@@ -119,21 +140,25 @@ const reading = (v, d) => {
   return n(v) + (d.unit === '%' || d.unit === 'x' ? d.unit : d.unit ? ' ' + d.unit : '');
 };
 function controlHtml(m, p, label, size, length) {
-  const k = p.knob, d = p.dial, hw = HW(), attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
+  const k = p.knob, d = p.dial, hw = HW(), tint = state.worn ? 'var(--rk-cap)' : F().tint(m, k.name), attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale };
   const at = Object.entries(attrs).map(([a, v]) => ` ${a}="${esc(v)}"`).join(''), name = m.name + ' ' + k.name;
-  if (d.kind === 'switch') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name)}: ${on ? 'on' : 'off'}"${at}>${label ? `<span>${esc(label)}</span>` : ''}<i></i></button>`; }
+  if (d.kind === 'switch') { const on = k.value >= 0.5; return `<button type="button" class="rk-sw${on ? ' is-on' : ''}" aria-pressed="${on}" aria-label="${esc(name)}" title="${esc(name)}: ${on ? 'on' : 'off'}" style="--tint:${tint}"${at}>${label ? `<span>${esc(label)}</span>` : ''}<i></i></button>`; }
   const o = { skin: 'm32', size, label: label || '', name, min: d.min, max: d.max, step: d.step, value: k.value * d.scale, def: k.value * d.scale, unit: d.unit, curve: d.curve, valueText: reading(k.value * d.scale, d), attrs };
-  const html = d.kind === 'slider' && hw.renderSliderHtml ? hw.renderSliderHtml(Object.assign(o, { length })) : hw.renderKnobHtml(o);
+  // (three places are a switch thrown three ways: a short slot)
+  const slide = d.kind === 'slider' || d.kind === 'choice', ends = slide && label && !d.names ? `<span class="rkf-ends" aria-hidden="true"><b>${F().short(d.max, d.unit)}</b><b>${F().short(d.min, d.unit)}</b></span>` : '';
+  const html = slide ? hw.renderSliderHtml(Object.assign(o, { length: d.kind === 'choice' ? 24 : length })).replace(/( style=")/, `$1--k-cap:${tint};--k-acc:${state.worn ? 'var(--rk-acc)' : 'var(--fill)'};`) + ends : F().dress(hw.renderKnobHtml(o), m, k.name, d, size, !label, state.worn);
   return html.includes('data-rk-node') ? html : html.replace(/^(<\w+)/, '$1' + at); // (an older set of controls takes no attributes)
 }
 function panelHtml(m, look) {
-  const by = state.types, L = layout(m, k => R().dial(k, by.get(k.node) || '', m.name)), px = v => `${Math.round(v)}px`;
-  const tables = L.tables.map(t => `<div class="rk-table${t.cols.length > 4 ? ' is-many' : ''}" style="left:${px(t.x)};top:0;width:${px(t.w)}"><div class="rk-cols" style="padding-left:${px(t.gutter)}">${t.cols.map(c => `<b style="width:${t.cw}px">${esc(c)}</b>`).join('')}</div>${
-    t.rows.map(r => `<div class="rk-row is-${r.kind}" style="top:${px(r.y)};height:${px(r.h)}">${t.gutter ? `<em style="width:${px(t.gutter)}">${esc(r.label)}</em>` : ''}${r.cells.map(p => `<span style="width:${t.cw}px">${!p ? '' : p.jack ? jackHtml(m, p.jack) : controlHtml(m, p, '', 'sm', r.h - (t.cols.length > 4 ? 12 : 24))}</span>`).join('')}</div>`).join('')}</div>`).join('');
-  const cells = L.cells.map(c => `<div class="rk-cell is-${c.kind}" style="left:${px(c.x)};top:${px(c.y)};width:${c.w}px;height:${c.h}px">${c.part.jack ? jackHtml(m, c.part.jack, c.part.name) : controlHtml(m, c.part, c.part.name, 'sm', c.h - 38)}</div>`).join('');
-  const dark = look.style !== 'west', track = dark ? '#5b5f68' : '#b5a987';
-  return `<section class="rk-mod${state.sel === m.name ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${look.plate};--ink:${look.ink};--head:${look.head};--out:${look.out};--outink:${look.outInk};--ring:${look.ring};--rk-cap:${dark ? look.cap : look.skirt};--rk-ptr:${dark ? '#111111' : '#ffffff'};--rk-acc:${dark ? '#ffb800' : '#cf3326'};--rk-trk:${track}">
-    <button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
+  const by = state.types, L = layout(m, k => dialFor(m, k, by)), px = v => `${Math.round(v)}px`, own = state.worn = F().worn(state.graph, look), P = F().plate(m, look, own);
+  const lit = new Map(); for (const l of state.lamps) if (l.module === m.name) lit.set(l.of, (lit.get(l.of) || []).concat(l)); const lamps = name => LP().html(lit.get(name));
+  const tables = L.tables.map(t => { const steps = t.rows.some(r => r.kind === 'slider') && t.gutter;
+    return `<div class="rk-table${t.cols.length > 4 ? ' is-many' : ''}" style="left:${px(t.x)};top:0;width:${px(t.w)}"><div class="rk-cols" style="padding-left:${px(t.gutter)}">${t.cols.map(c => `<b class="rkf-col" style="width:${t.cw}px"><u>${esc(c)}</u>${t.staged ? lamps('STAGE ' + c) : ''}</b>`).join('')}</div>${
+      t.rows.map(r => { const d = r.kind === 'slider' && r.cells.find(Boolean).dial; return `<div class="rk-row is-${r.kind}" style="top:${px(r.y)};height:${px(r.h)}">${t.gutter ? `<em style="width:${px(t.gutter)}">${esc(r.label)}${steps && d && t.gutter > 11 ? `<span class="rkf-ends" aria-hidden="true"><b>${F().short(d.max, d.unit)}</b><b>${F().short(d.min, d.unit)}</b></span>` : ''}</em>` : ''}${r.cells.map(p => `<span style="width:${t.cw}px">${!p ? '' : (p.jack ? jackHtml(m, p.jack, null, true) : controlHtml(m, p, '', 'sm', r.h - (t.cols.length > 4 ? 12 : 24))) + (t.staged && r.label === 'STAGE' ? '' : lamps(p.name))}</span>`).join('')}</div>`; }).join('')}</div>`; }).join('');
+  const cells = L.cells.map(c => `<div class="rk-cell is-${c.kind}${c.part.big ? ' is-big' : ''}" style="left:${px(c.x)};top:${px(c.y)};width:${c.w}px;height:${c.h}px">${c.part.jack ? jackHtml(m, c.part.jack, c.part.name) : controlHtml(m, c.part, c.part.name, c.part.big ? 'lg' : 'sm', c.h - 38)}${lamps(c.part.name)}</div>`).join('');
+  const marks = L.marks.map(k => `<div class="rkf-mark${k.title ? '' : ' is-line'}${k.first ? ' is-first' : ''}" style="left:${px(k.x)};top:${px(k.y)};width:${px(k.w)}">${k.title ? `<b>${esc(k.title)}</b>${k.sign ? F().draw(k.sign) : ''}` : ''}</div>`).join('') + L.posts.map(x => `<div class="rkf-post" style="left:${px(x)}"></div>`).join('');
+  return `<section class="rk-mod is-${F().styleOf(m)}${state.sel === m.name ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${P.plate};--ink:${P.ink};--head:${P.head};--line:${P.line};--out:${P.out};--outink:${P.outInk};--ring:${P.ring};--rk-cap:${P.cap};--rk-skirt:${look.skirt || '#111111'};--rk-ptr:${look.pointer || '#ffffff'};--rk-acc:${P.acc};--rk-trk:${P.slot}">
+    <button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${marks}${tables}${cells}</div></section>`;
 }
 const cabinetsOf = () => {
   const d = state.data; if (!d) return [];
@@ -193,10 +218,11 @@ function redraw(el) {
   state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
   const rack = R().rackOf(now.graph), style = m => /^west/.test(m.face || '') ? 'west' : 'east', first = rack.modules.find(m => m.face), rows = [];
   for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
-  state.rack3 = rack;
+  for (const m of rack.modules) if (!m.face) m.like = (first || {}).face || ''; // (the key and the output are of the rack's own metal)
+  state.rack3 = rack; state.graph = now.graph; state.lamps = LP().list(rack.modules.filter(m => m.jacks.length), now.graph);
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}">${
     rows.map((list, r) => `<div class="rk-rail" data-rk-row="${r}">${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})))).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${keysHtml()}</div>`;
-  bindPage(el); place();
+  bindPage(el); place(); LP().watch(el, { graph: now.graph, track: state.track, lamps: state.lamps });
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy;
 }
 /** the cabinet at its scale, and its cables hung from jack to jack */
@@ -321,11 +347,11 @@ async function mountRack(id, { track = null, fresh = false } = {}) {
 // ======================================================================= the key
 function strike() { if (state.key) { const n = state.key; letGo(true); press(n); } }
 function press(n) {
-  letGo(true); const E = M(); if (!E) return; state.key = n;
+  letGo(true); const E = M(); if (!E) return; state.key = n; LP().key(n);
   try { if (E.start) E.start(); E.noteOn(state.track, n, 104); } catch (_) { /* no engine yet */ }
   showKeys(); clearInterval(state.watch); state.watch = setInterval(() => { if (!state.el || !state.el.isConnected || !state.el.offsetParent) letGo(); }, 400); // (the page left with a key down)
 }
-function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; try { M().noteOff(state.track, state.key); } catch (_) { /* no engine */ } state.key = 0; if (!quiet) showKeys(); }
+function letGo(quiet) { clearInterval(state.watch); if (!state.key) return; try { M().noteOff(state.track, state.key); } catch (_) { /* no engine */ } state.key = 0; LP().key(0); if (!quiet) showKeys(); }
 function showKeys() { if (state.el) state.el.querySelectorAll('[data-rk-key]').forEach(b => b.classList.toggle('is-down', Number(b.dataset.rkKey) === state.key)); }
 
 // ======================================================================= the hands
@@ -412,9 +438,13 @@ function choose(what) {
 }
 /** a rack's script run, its first voice drawn small and large: [small, large] */
 async function pictureOf(id, paint) {
-  await ready(); const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib }); if (!b.ok || !b.built.length) return ['', ''];
-  const g = b.built[0].graph, rack = R().rackOf(g), types = new Map(g.nodes.map(n => [n.id, n.type])), first = rack.modules.find(m => m.face) || {}, style = m => (/^west/.test((m.face ? m : first).face || '') ? 'west' : 'east');
-  const look = m => R().lookOf(g, style(m)); return [paint(rack, look, types, false), paint(rack, look, types, true)];
+  await ready(); let g = null; const one = /^module:(\d+)$/.exec(id);
+  if (one) { const r = await R().addModule(R().blank(), state.data.modules[Number(one[1])], 0, lib); if (r.ok) g = r.graph; }
+  else { const b = await R().run(await fetchText('spl/racks/' + id + '.spl'), { lib }); if (b.ok && b.built.length) g = b.built[0].graph; }
+  if (!g) return ['', ''];
+  const rack = R().rackOf(g), types = new Map(g.nodes.map(n => [n.id, n.type])), first = rack.modules.find(m => m.face) || {}, style = m => (/^west/.test((m.face ? m : first).face || '') ? 'west' : 'east');
+  for (const m of rack.modules) if (!m.face) m.like = first.face || '';
+  const look = m => { const l = R().lookOf(g, style(m)); return F().plate(m, l, F().worn(g, l)); }; if (one) rack.modules = rack.modules.filter(m => m.face); return [paint(rack, look, types, false), paint(rack, look, types, true)];
 }
 /** the keyboard's cable: Enter takes one from a jack, Enter puts it in another, Escape lets go, Delete pulls one out */
 function byKey(b) {
@@ -504,5 +534,5 @@ function mountRoom(container, id, host) {
   mountRack(id);
 }
 
-root.S88RackStudio = { pictureOf, cabinetsOf, mount, mountRoom, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); } };
+root.S88RackStudio = { dialFor, pictureOf, cabinetsOf, mount, mountRoom, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); LP().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

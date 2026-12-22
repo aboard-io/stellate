@@ -1,0 +1,32 @@
+The rack panels: what each was checked against (ui/kit/rack-faces.js). Pictures looked at, 22 December 2026; none is kept here.
+
+EAST
+  960            modularsynthesis.com/moog/960/960.htm
+  901 series, 902, 903A, 904A, 904B, 904C, 905, 907, 911, 911A, 912, 914, 921, 921A, 921B, 961, 962, 984, 992, 993, 994, 995, CP3
+                 modularsynthesis.com/moog/moog.htm and the page of each
+  Seen: black metal, white lines and lettering; black skirted knobs with spun tops, a bar pointer on a range switch; nickel jacks.
+  The 960's stages are knobs, not sliders, with a clear lamp over each and one for the clock. The 962 has three lamps. The
+  992's switches are red and blue, the 993's white and green. The 911 has no lamp; nor has the 961 or the 912.
+
+WEST
+  207, 230, 257, 258, 259, 266, 281, 292, 296 (the maker's reissues) and 208C, 227e, 285e, 291e
+                 buchla.com/product/<number>/ and buchla.com/easel-command-and-208c/
+  245            perfectcircuit.com/tiptop-buchla-245t.html (a licensed smaller edition)
+  Jack colours   lanterman.ece.gatech.edu/?p=69 ; slider scales ?p=72
+  Seen: bare aluminium, blue lines and lettering; black control inputs, blue and violet control outputs, orange pulse inputs, red
+  pulse outputs, nickel sound jacks. The 208's sliders and switches go by job: blue sequencer, orange envelope, yellow pulser,
+  green modulation oscillator, red complex oscillator, black gates.
+
+NOT SEEN, SO DRAWN IN THE FAMILY'S MANNER
+  1630, 212, 246, 248, 256, 261, 277, 280, 295, 218, 951, 956. (The 246 follows the 245.) The colour of the 208's sequencer
+  lamps, unlit in every picture found, is taken from its envelope's.
+
+WHERE OURS DIFFERS
+  A name on an output is printed reversed, so that in and out can be told apart without colour. A 292's lamps say which mode
+  is on, as there. Our 285, 291 and 227 have the knobs of the later series.
+
+LAMPS
+  The engine reports the notes that sound and nothing inside a voice, so ui/kit/rack-signals.js runs the patch's control side
+  on the page from the moment the key goes down. tests/rack-lamps.test.mjs holds it to the core's own machine.
+  Drawn off, with a line across, because they follow chance or a sound: 266 (all four), 208 RANDOM, 230 (all three), 207, 296,
+  and any lamp a patch feeds from one of those.
