@@ -1,0 +1,99 @@
+# UI-KIT: arrangements that keep a page from filling with loose buttons (docs/HIG.md 18).
+use "ui-prim"
+
+# a component drawn by ui/kit (icon, effect, picker, ...). It keeps its own insides: give it no children
+def p_kit(name, cls, spec)
+  let s = spec != none ? spec : {}
+  s.name = name
+  return {t: "div", c: cls ?? "", kit: s}
+end
+
+# an icon of the drawn library by name: "fx:ECHO", "vidFlower"
+def p_art(icon, size)
+  return {t: "span", c: "k-ico", kit: {name: "icon", icon: icon, size: size ?? 16}}
+end
+
+# an effect's icon on its family's colour, with its name
+def p_effect(fx_type, size, word)
+  return {t: "span", c: "k-fx", kit: {name: "effect", effect: str(fx_type ?? "OFF"), size: size ?? 16, word: word == true}}
+end
+
+# ONE OF A FEW: options that exclude each other, joined, one Tab stop, arrows move. opts: [[value, label, icon, tip], ...]
+# (icon and tip optional). act runs with .value set to the option's; key names another field for it
+def p_seg(name, opts, value, act, key, tone)
+  let cells = []
+  for o in opts
+    let on = str(o[0]) == str(value)
+    let a = {}
+    if act != none
+      for k in keys(act)
+        a[k] = act[k]
+      end
+    end
+    a[key ?? "value"] = o[0]
+    let ch = []
+    let has_ico = len(o) > 2 and o[2] != none and o[2] != ""
+    if has_ico
+      push(ch, p_icon(o[2], 14))
+    end
+    if o[1] != none and str(o[1]) != ""
+      push(ch, p_txt("span", "p-lbl", str(o[1])))
+    end
+    let at = {type: "button", role: "radio", "aria-checked": on ? "true" : "false"}
+    if len(o) > 3 and o[3] != none
+      at.title = o[3]
+      if str(o[1] ?? "") == ""
+        at["aria-label"] = o[3]
+      end
+    end
+    push(cells, {t: "button", c: "k-seg-btn" + (on ? " active" : ""), a: at, on: {click: a}, ch: ch})
+  end
+  return p_el_a("div", "k-seg k-rove" + (tone != none and tone != "" ? " t-" + tone : ""), {role: "radiogroup", "aria-label": name}, cells)
+end
+
+# TOOLS THAT BELONG TOGETHER: a named group, its name shown small, one Tab stop, arrows move
+def p_group(name, nodes, cls)
+  return p_el_a("div", "k-group k-rove " + (cls ?? ""), {role: "toolbar", "aria-label": name}, [p_txt("span", "k-group-lbl", name), p_el("div", "k-group-row", nodes)])
+end
+
+# MORE: what is set once in a while, folded. The browser keeps it open while the page stands
+def p_more(name, nodes, open)
+  let at = {}
+  if open == true
+    at.open = true
+  end
+  return p_el_a("details", "k-more", at, [{t: "summary", c: "k-more-sum", txt: name}, p_el("div", "k-more-body", nodes)])
+end
+
+# STEPS of a job done in order: where you are, what is done, what is next. steps: [[value, label], ...]
+def p_steps(name, steps, at, act, key)
+  let cells = []
+  for s in steps as i
+    let a = {}
+    for k in keys(act)
+      a[k] = act[k]
+    end
+    a[key ?? "step"] = s[0]
+    let state = i == at ? " active" : (i < at ? " done" : "")
+    push(cells, {t: "li", c: "k-step" + state, ch: [{t: "button", c: "k-step-btn", a: {type: "button", "aria-current": i == at ? "step" : none}, on: {click: a}, ch: [p_txt("span", "k-step-n", str(i + 1)), p_txt("span", "k-step-lbl", s[1])]}]})
+  end
+  return p_el_a("ol", "k-steps", {"aria-label": name}, cells)
+end
+
+# NOTHING HERE YET: what would be here, and the one button that adds the first
+def p_empty(icon, text, button)
+  let ch = [p_icon(icon, 32), p_txt("p", "k-empty-txt", text)]
+  if button != none
+    push(ch, button)
+  end
+  return p_el("div", "k-empty", ch)
+end
+
+# SOMETHING WENT WRONG: what is wrong, what to try, a button when there is one
+def p_error(text, try_txt, button)
+  let ch = [p_txt("strong", "k-error-txt", text), p_txt("span", "k-error-try", try_txt ?? "")]
+  if button != none
+    push(ch, button)
+  end
+  return p_el_a("div", "k-error", {role: "alert"}, ch)
+end

@@ -582,7 +582,7 @@
    "id": "050ca2d2ad",
    "text": "Scrollable Eurorack Studio (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)",
    "at": [
-    "libraries/ui-home:44 p_btn(tip)"
+    "libraries/ui-home:45 p_btn(tip)"
    ]
   },
   {
@@ -1476,7 +1476,7 @@
    "id": "0d32fdce0c",
    "text": "Studios, Songs, Genres, Learn, Tutorials, Racks, Samples & Manual",
    "at": [
-    "libraries/ui-home:43 p_btn(tip)"
+    "libraries/ui-home:44 p_btn(tip)"
    ]
   },
   {
@@ -2025,7 +2025,7 @@
    "id": "1096864492",
    "text": "Stellate 88 Component Library",
    "at": [
-    "libraries/ui-home:37 map:title"
+    "libraries/ui-home:38 map:title"
    ]
   },
   {
@@ -9816,7 +9816,7 @@
    "id": "4ff0641d1a",
    "text": "Live Stellate 88 Component Library & SPL Playground",
    "at": [
-    "libraries/ui-home:46 p_btn(tip)"
+    "libraries/ui-home:47 p_btn(tip)"
    ]
   },
   {
@@ -19132,7 +19132,7 @@
    "id": "9e7192bf79",
    "text": "SPL-native System IDE & Console",
    "at": [
-    "libraries/ui-home:45 p_btn(tip)"
+    "libraries/ui-home:46 p_btn(tip)"
    ]
   },
   {
@@ -26279,8 +26279,8 @@
    "id": "da1f0bb0e7",
    "text": "Return to tracks",
    "at": [
-    "libraries/ui-home:40 p_btn(tip)",
-    "libraries/ui-home:53 p_btn(tip)"
+    "libraries/ui-home:41 p_btn(tip)",
+    "libraries/ui-home:54 p_btn(tip)"
    ]
   },
   {

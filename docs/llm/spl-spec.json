@@ -1988,6 +1988,7 @@
     "ui-home": {
       "uses": [
         "ui-prim",
+        "ui-kit",
         "transform-lanes",
         "ui-helpers-a",
         "ui-helpers-b",
@@ -2027,6 +2028,22 @@
         "_p_sc",
         "_p_sw",
         "p_icon"
+      ]
+    },
+    "ui-kit": {
+      "uses": [
+        "ui-prim"
+      ],
+      "exports": [
+        "p_art",
+        "p_effect",
+        "p_empty",
+        "p_error",
+        "p_group",
+        "p_kit",
+        "p_more",
+        "p_seg",
+        "p_steps"
       ]
     },
     "ui-modals-a": {

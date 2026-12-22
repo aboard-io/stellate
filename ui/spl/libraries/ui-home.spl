@@ -1,6 +1,7 @@
 # UI-HOME: Single-screen horizontal-track Stellate 88 workstation (root orchestrator).
 # Modularized under 20,000 characters per SPL library for the built-in editor.
 use "ui-prim"
+use "ui-kit"
 use "transform-lanes"
 use "ui-helpers-a"
 use "ui-helpers-b"

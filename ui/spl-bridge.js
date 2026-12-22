@@ -24,6 +24,7 @@ const LIB_NAMES = [
   'universal-gm',
   'ui-icons',
   'ui-prim',
+  'ui-kit',
   'ui-helpers-a',
   'ui-helpers-b',
   'ui-sound-drums',

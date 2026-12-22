@@ -5869,6 +5869,7 @@ function canPatchNode(oldV, newV) {
   if (!!oldV.infoSlider !== !!newV.infoSlider) return false;
   if (Boolean(oldV.picker) !== Boolean(newV.picker)) return false;
   if (Boolean(oldV.drag) !== Boolean(newV.drag)) return false;
+  if ((oldV.kit || {}).name !== (newV.kit || {}).name) return false;
   const oa = oldV.a || null;
   const na = newV.a || null;
   for (let i = 0; i < PATCH_KEY_ATTRS.length; i++) {
@@ -5974,6 +5975,7 @@ function patchNode(domEl, oldV, newV, parentSvg = false) {
   }
   syncNodeEvents(domEl, newV.on);
   if (newV.picker) domEl._s88PickerSpec = newV.picker;
+  if (newV.kit) { window.S88Kit.update(domEl, newV.kit); return domEl; }
   if (newV.drag && typeof domEl.updateInfoSpec === 'function') { // (a slider, a knob)
     domEl.updateInfoSpec(newV.drag);
   }
@@ -6059,6 +6061,7 @@ function mountNode(node, parentSvg = false) {
   if (node.on) syncNodeEvents(el, node.on);
   if (node.drag) attachDrag(el, node.drag);
   if (node.picker) attachPicker(el, node.picker);
+  if (node.kit) window.S88Kit.mount(el, node.kit); // (a shared component: ui/kit)
   return el;
 }
 
@@ -13586,6 +13589,7 @@ function scheduleRender() {
   });
 }
 
+window.S88Kit.host((act, ev, el) => dispatchAction(act, ev, el));
 let prevRenderedTree = null;
 let renderInFlight = false;
 let renderDirty = false;
