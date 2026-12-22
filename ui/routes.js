@@ -2,7 +2,8 @@
 // the screen into a view and puts a view on the screen (readView, applyView).
 //   #/                                  the timeline
 //   #/track/2   #/track/2/pad/3         one track, one drum pad, filling the timeline
-//   #/row/video                         another row, filling it
+//   #/row/buses                         another row, filling it
+//   #/video/2   #/video/2/thing/3       the video: a scene, a thing in it (#/video/2/change: how the scene comes in)
 //   #/score                             the score
 //   #/overview                          the whole song, every track one line
 //   #/modules/songs/song:river.json     SYS: a category and the module picked in it
@@ -16,7 +17,7 @@
 (function (root) {
 'use strict';
 const VIEWS = ['lanes', 'ops', 'sound'];
-const PAGES = ['', 'track', 'row', 'score', 'overview', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
+const PAGES = ['', 'track', 'row', 'score', 'overview', 'video', 'modules', 'open', 'source', 'docs', 'rack', 'components'];
 const enc = s => encodeURIComponent(String(s)).replace(/%3A/gi, ':').replace(/%20/g, '+').replace(/%2C/gi, ',');
 const dec = s => { try { return decodeURIComponent(String(s).replace(/\+/g, ' ')); } catch (e) { return ''; } };
 const whole = (v, lo) => (/^\d+$/.test(String(v)) && Number(v) >= lo ? Number(v) : null);

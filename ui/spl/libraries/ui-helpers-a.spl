@@ -74,8 +74,6 @@ def _raw_zoom_bar(song_d, zr)
     lbl = "REPL CONSOLE"
   elif zr == "genre"
     lbl = "ENERGY & GENRE QUALITIES"
-  elif zr == "video"
-    lbl = "VIDEO STAGE"
   elif zr == "buses"
     lbl = "SUBMIX BUSES"
   elif zr == "fx"

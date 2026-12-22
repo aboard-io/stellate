@@ -4,7 +4,7 @@
 
 The Studio's video plays in time with the song, on four layers that lie one over another, the first on top. This page puts scenes on the layers, changes from one to the next with a wipe, and draws solid things that turn.
 
-[Pictures that hear the music](pictures.md) comes first: it moves shapes on the beat. The [video row](#/row/video) on the timeline is where all this is laid out by hand.
+[Pictures that hear the music](pictures.md) comes first: it moves shapes on the beat. The [video page](#/video) on the timeline is where all this is laid out by hand.
 
 ## Four layers
 

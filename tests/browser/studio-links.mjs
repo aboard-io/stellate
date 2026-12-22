@@ -13,7 +13,7 @@ try {
 
   // each address, opened from nothing, is where the page is and stays
   const moved=[];
-  for (const h of ['#/track/2','#/row/video','#/score?section=2&track=3','#/?view=sound','#/?rows=2.ops,3.sound','#/rack','#/components',
+  for (const h of ['#/track/2','#/row/buses','#/video/2','#/video/2/change','#/video/1/thing/3','#/score?section=2&track=3','#/?view=sound','#/?rows=2.ops,3.sound','#/rack','#/components',
     '#/modules/songs/song:river','#/modules/manual','#/open/room/acid-line','#/open/lab/gravity','#/open/tutorial/acid',
     '#/source/effects/fuzz-2x/effect:FUZZ+2X','#/source/ui/ui-prim','#/source/ui/ui-prim/def:p_btn',
     '#/?over=scope','#/?over=cpu','#/?over=tuning','#/?over=floppy','#/?over=machine','#/?over=style','#/?over=meter','#/?over=voices','#/?over=perform/looper',

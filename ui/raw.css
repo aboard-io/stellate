@@ -1439,7 +1439,6 @@ body.is-sec-resizing {
 
 .chord-sec::after,
 .raw-trans-sec::after,
-.raw-vid-block::after,
 .track-cell::after,
 .op-lane-seg::after {
   content: "";
@@ -1627,51 +1626,6 @@ body.is-sec-resizing {
   );
 }
 
-.raw-vid-block {
-  position: relative;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 4px 6px;
-  border-right: 0;
-  background: var(--surf);
-  flex: 0 0 auto;
-}
-
-.raw-vid-block.active {
-  background: #F3E8FF;
-  outline: 2px solid var(--violet);
-  outline-offset: -2px;
-}
-
-.raw-vid-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-}
-
-.raw-vid-top .p-btn, .raw-vid-block .p-menu {
-  min-height: 22px;
-  padding: 1px 5px;
-  font-size: 10px;
-}
-
-.raw-vid-stage-body {
-  align-items: flex-start;
-  gap: var(--sp-3);
-  background: var(--bg);
-}
-
-.raw-vid-canvas-box {
-  padding: 0;
-  border: var(--b3);
-  background: #111111;
-  flex: 0 0 auto;
-}
-
 /* Fullscreen Video Overlay (DS.fullVideo) */
 .video-screen {
   position: fixed;
@@ -1730,25 +1684,6 @@ body.is-sec-resizing {
   background: var(--amber);
   color: #111111;
   border-color: #111111;
-}
-
-.raw-vid-stage-cvs {
-  display: block;
-  width: 384px;
-  height: 216px;
-  max-width: 100%;
-}
-
-.raw-vid-tools {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  min-width: 220px;
-  max-width: 320px;
-}
-
-.raw-vid-obj-row {
-  flex-wrap: wrap;
 }
 
 /* Arrange Clip Cells & Measure-by-Measure abc2svg Staff */
@@ -1965,7 +1900,6 @@ body.is-sec-resizing {
 
 /* Keep the playhead behind non-arrangement rows while staying above bar-aligned rows. */
 .timeline > .raw-sys-row,
-.timeline > .raw-vid-stage-row,
 .timeline > .row-track.mode-sound,
 .timeline > .row-track.mode-mix,
 .timeline > .raw-sublane-add-row {
@@ -8908,16 +8842,6 @@ html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A
 
 .lane-row.is-zoomed.row-genre-qual .raw-gq-svg {
   height: 280px !important;
-}
-
-.lane-row.is-zoomed.raw-vid-stage-row .raw-vid-stage-cvs {
-  width: min(820px, 56vw);
-  height: auto;
-}
-
-@media (min-width: 900px) {
-  .lane-row.is-zoomed.raw-vid-stage-row .raw-vid-stage-body { flex-wrap: nowrap; }
-  .lane-row.is-zoomed.raw-vid-stage-row .raw-vid-tools { flex: 1 1 220px; }
 }
 
 /* ==== EXPANDED 8-PAD DRUM SOUND+MIX ROWS ==== */

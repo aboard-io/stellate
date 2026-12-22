@@ -1,6 +1,6 @@
 # @title Cascade wipe
 # @pixel 11
-# @icon pVid
+# @icon stairs
 # @about Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.
 
 design.tool value=4

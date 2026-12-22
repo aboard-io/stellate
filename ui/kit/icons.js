@@ -9,6 +9,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 /** @type {Promise<void> | null} */ let wait = null;
 /** @type {Record<string, { a?: string, c?: string[], p: any[][] }> | null} */ let ICONS = null;
+/** @type {Record<string, { a?: string, c?: string[], p: any[][] }>} */ const OWN = {}; // (the Studio's own, in the same form: ui/kit/video-icons.js)
+const at = name => (ICONS && ICONS[name]) || OWN[name];
 function take(box) { ICONS = (box && box.SVG && box.SVG.icons) || ICONS; }
 /** the drawings, fetched once; a page that draws before they come is told by 'kit-icons' */
 function ready() {
@@ -52,10 +54,10 @@ function effect(name, own = '') {
   return { name: n, icon: n === 'OFF' || n === 'NO FX' ? 'fx:OFF' : icon, family, colour: known.colour, word: known.word, picture: known.picture };
 }
 
-const has = name => !!(ICONS && ICONS[name]);
+const has = name => !!at(name);
 /** an icon's SVG as text. `label` gives it a spoken name; without one it is decoration */
 function svg(name, size = 16, label = '') {
-  const it = ICONS && ICONS[name];
+  const it = at(name);
   const ink = (n, c) => (n === 0 ? 'none' : n === 1 ? 'currentColor' : n === 2 ? 'var(--accent,' + (it.a || 'currentColor') + ')' : c[n - 3] || 'currentColor');
   const body = it ? it.p.map(([d, f, s, w, o, eo]) => `<path d="${d}" fill="${ink(f, it.c || [])}" stroke="${ink(s, it.c || [])}" stroke-width="${w}"${o < 1 ? ` opacity="${o}"` : ''}${eo ? ' fill-rule="evenodd"' : ''}/>`).join('') : '';
   return `<svg class="k-svg" viewBox="0 0 24 24" width="${size}" height="${size}" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${body}</svg>`;
@@ -66,6 +68,6 @@ function draw(el, name, size = 16, label = '') {
   if (!ICONS) ready().then(() => { if (el.isConnected !== false) el.innerHTML = svg(name, size, label); });
 }
 
-root.S88Icons = { ready, has, svg, draw, effect, FAMILIES, MEMBERS, take, names: () => Object.keys(ICONS || {}) };
+root.S88Icons = { ready, has, svg, draw, effect, FAMILIES, MEMBERS, take, add: map => { Object.assign(OWN, map); }, names: () => Object.keys({ ...ICONS, ...OWN }) };
 if (typeof module !== 'undefined') module.exports = root.S88Icons;
 })(typeof window !== 'undefined' ? window : globalThis);

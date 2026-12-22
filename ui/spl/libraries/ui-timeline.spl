@@ -156,7 +156,7 @@ def render_raw_timeline(song_d, st, ctx)
   let top_res = _render_tl_top_rows(song_d, st, ctx, bar_w, display_bars, gbanks, zr)
   let rows = top_res[0]
   let gq_row = top_res[1]
-  for vr_el in _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
+  for vr_el in [render_video_row(st, ctx, bar_w, gbanks)]
     push(rows, vr_el)
   end
   for tr_el in _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gbanks, zr)
@@ -181,14 +181,6 @@ def render_raw_timeline(song_d, st, ctx)
     if zr == "genre"
       push(z_rows, ruler_r)
       push(z_rows, gq_row)
-      push(z_rows, playhead_el)
-    elif zr == "video"
-      push(z_rows, ruler_r)
-      for r_el in rows
-        if r_el.c != none and (r_el.c == "lane-row row-video is-zoomed" or r_el.c == "lane-row raw-vid-stage-row is-zoomed")
-          push(z_rows, r_el)
-        end
-      end
       push(z_rows, playhead_el)
     elif zr == "buses"
       push(z_rows, buses_row)

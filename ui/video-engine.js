@@ -263,8 +263,8 @@ function makeObject(kind, layerIdx, overrides) {
   } else if (k === 'BARSEQ') {
     base.color = '#55ddff';
     base.style = 'NEON';
-    base.start = makePose({ x: 50, y: 88, w: 92, h: 34, scale: 100, opacity: 80 });
-    base.end = makePose({ x: 50, y: 88, w: 92, h: 34, scale: 100, opacity: 80 });
+    base.start = makePose({ x: 50, y: 81, w: 92, h: 34, scale: 100, opacity: 80 });
+    base.end = makePose({ x: 50, y: 81, w: 92, h: 34, scale: 100, opacity: 80 });
   } else if (k === 'RING') {
     base.start = makePose({ x: 50, y: 50, w: 48, h: 48, scale: 85, rot: 0, opacity: 80 });
     base.end = makePose({ x: 50, y: 50, w: 48, h: 48, scale: 118, rot: 90, opacity: 95 });
@@ -313,7 +313,7 @@ function makeScene(idx, overrides) {
     },
     layers: defaultLayers(),
     objects: [
-      makeObject('VSE', 3, { name: 'VSE Stars', gen: 'STARS', speed: 48 }),
+      makeObject('VSE', 3, { name: 'Stars', gen: 'STARS', speed: 48 }),
     ],
   };
   if (overrides && typeof overrides === 'object') {
@@ -333,7 +333,7 @@ function createDefaultProject() {
     trans: { mode: 'CUT', beats: 1, soft: 0, border: 0, bcol: '#55ddff', angle: 0, rev: false },
     objects: [
       makeObject('CLIP', 3, { name: 'THE TURTLE', clip: 'bert.png', clipLook: 'TINT', color: '#38bdf8', clipFps: 12, start: { x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 78 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 112, opacity: 88 } }),
-      makeObject('VSE', 2, { name: 'VSE Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
+      makeObject('VSE', 2, { name: 'Stars', gen: 'STARS', speed: 52, blend: 'SCREEN', start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 58 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 72 } }),
       makeObject('SOLID3D', 1, { name: 'DUCK', solid: 'CREATURES/DUCK', color: '#ffbb22', style: 'FILL', spin: 52, react: 'SCALE', start: { x: 50, y: 46, w: 42, h: 42, scale: 90, rx: 14, ry: 0, opacity: 100 }, end: { x: 50, y: 44, w: 42, h: 42, scale: 112, rx: 22, ry: 220, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Title Card', text: 'STELLATE 88', font: 'WIDE', look: 'CHROME', fadeIn: 0.5, fadeOut: 0.5, start: { x: 50, y: 80, w: 80, h: 18, scale: 92, opacity: 30 }, end: { x: 50, y: 78, w: 80, h: 18, scale: 100, opacity: 100 } }),
     ],
@@ -346,7 +346,7 @@ function createDefaultProject() {
     color: '#7c3aed',
     trans: { mode: 'STAR', beats: 2, soft: 18, border: 4, bcol: '#ff44aa', angle: 35, rev: false },
     objects: [
-      makeObject('VSE', 3, { name: 'VSE Grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
+      makeObject('VSE', 3, { name: 'Road grid', gen: 'GRID', speed: 80, start: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 }, end: { x: 50, y: 50, w: 100, h: 100, scale: 100, opacity: 95 } }),
       makeObject('CLIP', 2, { name: 'CAT TV', clip: 'cat.png', clipLook: 'VHS', clipFps: 14, blend: 'SCREEN', start: { x: 74, y: 34, w: 40, h: 40, scale: 100, rot: -6, opacity: 86 }, end: { x: 72, y: 38, w: 40, h: 40, scale: 112, rot: 4, opacity: 92 } }),
       makeObject('SOLID3D', 1, { name: 'TEAPOT', solid: 'PRIMITIVES/TEAPOT', color: '#55ddff', style: 'WIRE', spin: 72, react: 'SCALE', start: { x: 38, y: 48, w: 44, h: 44, scale: 88, rx: 18, ry: 0, opacity: 100 }, end: { x: 40, y: 46, w: 44, h: 44, scale: 114, rx: 28, ry: 240, opacity: 100 } }),
       makeObject('TEXT', 0, { name: 'Drop Header', text: 'CHANNEL 88 LIVE', font: 'TECH', look: 'NEON', color: '#ffbb22', wipeIn: 'LEFT', fadeIn: 0.5, start: { x: 50, y: 16, w: 80, h: 16, scale: 96, opacity: 95 }, end: { x: 50, y: 16, w: 80, h: 16, scale: 104, opacity: 100 } }),
@@ -538,12 +538,15 @@ function ensureBuffers() {
   }
 }
 
+// a photo or a clip has come (or never will): what was drawn without it is drawn again (ui/kit/video-pictures.js)
+function arrived() { if (typeof CustomEvent === 'function') root.dispatchEvent(new CustomEvent('video-picture')); }
 function getPhoto(src) {
   if (!src) return null;
   const key = src.startsWith('data:') ? src.slice(0, 80) + ':' + src.length : src;
   if (rt.photoCache.has(key)) return rt.photoCache.get(key);
   if (typeof Image === 'undefined') return null;
   const img = new Image();
+  img.onload = img.onerror = arrived;
   img.src = src.startsWith('data:') ? src : ('photos/' + src);
   rt.photoCache.set(key, img);
   return img;
@@ -554,6 +557,7 @@ function getClipImage(file) {
   if (rt.clipCache.has(file)) return rt.clipCache.get(file);
   if (typeof Image === 'undefined') return null;
   const img = new Image();
+  img.onload = img.onerror = arrived;
   img.src = 'clips/' + file;
   rt.clipCache.set(file, img);
   return img;
@@ -1803,6 +1807,37 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   };
 }
 
+// ---- stills: one scene, or the middle of a change between two, on a canvas of the caller's (384 x 216). The stage's own
+// buffers, trails and clock are left as they were.
+/** is everything the scene shows here? asks for what is not */
+function sceneReady(sc) {
+  let ok = true;
+  for (const o of (sc.objects || [])) {
+    const img = o.kind === 'PHOTO' ? getPhoto(o.photo) : o.kind === 'CLIP' && !o.clipUrl ? getClipImage(o.clip || 'cat.png') : null;
+    if (img && !img.complete) ok = false;
+    if (o.kind === 'VSE') {
+      const GPU = root.S88VideoGPU, X = root.S88Vse;
+      if (!(GPU && GPU.getInfo && GPU.getInfo().ready) && X && typeof X.ready === 'function' && !X.ready()) { if (typeof root.ensureVseStarted === 'function') root.ensureVseStarted(); ok = false; }
+    }
+  }
+  return ok;
+}
+/** draw a scene as it is at `frac` of its length, its clock at `sec`. false: a picture it needs has not come yet */
+function still(canvas, sc, frac, sec) {
+  if (!sceneReady(sc)) return false;
+  ensureBuffers();
+  const was = rt.timeSec, tick = rt.vseLastTick;
+  rt.timeSec = sec;
+  try {
+    const g = canvas.getContext('2d');
+    if ((sc.objects || []).some(o => o.kind === 'VSE')) { rt.vseLastTick = -1e9; rt.vseLastGen = ''; }
+    renderSceneTo(g, sc, frac, { level: 0.35, bins: null, scope: null, bpm: 120 }, sec * 1000, null, false);
+  } finally { rt.timeSec = was; rt.vseLastTick = tick; rt.vseLastGen = ''; }
+  return true;
+}
+/** draw a transition from picture a to picture b at t (0 to 1) */
+function change(canvas, a, b, trans, t) { ensureBuffers(); compositeTransition(canvas.getContext('2d'), a, b, trans, t); }
+
 function hitTestObject(proj, sceneIdx, localFrac, stageX, stageY) {
   const sc = proj && proj.scenes && proj.scenes[sceneIdx];
   if (!sc) return null;
@@ -2022,6 +2057,9 @@ root.S88VideoEngine = {
   evalObject,
   resolveAtBar,
   renderFrame,
+  still,
+  change,
+  sceneReady,
   hitTestObject,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1908,7 +1908,7 @@
    "name": "FLIP",
    "path": "spl/pictures/flip.spl",
    "about": "Reflect the top half of the picture in a horizontal line.",
-   "icon": "filmMotion"
+   "icon": "flip"
   },
   {
    "id": "iris",
@@ -1958,7 +1958,7 @@
    "name": "MIRROR",
    "path": "spl/pictures/mirror.spl",
    "about": "Fold the left half of the picture over the right.",
-   "icon": "flip"
+   "icon": "clipMirror"
   },
   {
    "id": "monitor-wall",
@@ -2111,7 +2111,7 @@
    "name": "CASCADE WIPE",
    "path": "spl/pictures/wipe-cascade.spl",
    "about": "Eight strips slide in one after another. For four broad steps, change 8 to 4 and 16 to 37.",
-   "icon": "pVid"
+   "icon": "stairs"
   },
   {
    "id": "wipe-chevron",

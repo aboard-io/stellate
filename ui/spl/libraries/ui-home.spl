@@ -58,12 +58,12 @@ def render_home(song_d, st, ctx)
     ])
   elif str(st.zoom_row ?? "") == "overview"
     let ov_scenes = []
-    if ctx.video_proj != none
-      for vsc in ctx.video_proj.scenes ?? []
-        push(ov_scenes, {name: str(vsc.name ?? "SCENE"), bars: max(1, vsc.bars ?? 4)})
-      end
+    if ctx.video != none
+      ov_scenes = ctx.video.scenes
     end
     main_view = p_el("main", "raw-overview", [p_kit("overview", "", {video: ov_scenes, section: st.selected_sec ?? 0, track: st.active_track ?? 0, look: str(st.look ?? "")})])
+  elif str(st.zoom_row ?? "") == "video"
+    main_view = render_video_page(ctx)
   else
     main_view = render_raw_timeline(song_d, st, ctx)
   end
@@ -133,6 +133,10 @@ def render_home(song_d, st, ctx)
   let tum = render_raw_tuning(song_d, st, ctx)
   if tum != none
     push(kids, tum)
+  end
+  let vdm = render_video_dialog(st, ctx)
+  if vdm != none
+    push(kids, vdm)
   end
   return {t: "frag", ch: kids}
 end

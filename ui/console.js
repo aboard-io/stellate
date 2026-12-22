@@ -226,13 +226,12 @@ DS.phone=(app,ui,tracks,color,refresh)=>{
   if(ui.tab==='arrange'){
     key(tray,ui.phone_timeline?'Scene view':'Timeline','Switch arrangement view',()=>{
       ui.phone_timeline=!ui.phone_timeline;
-      if(!ui.phone_timeline)ui.viz_open=false;
       refresh();
     });
   }
   const timeline=app.querySelector('.arrange-wrap');
   const desk=app.querySelector('.mix-desk[data-detail=channel]');
-  const single=timeline && ['lanes','ops'].includes(ui.tab) && !ui.viz_open;
+  const single=timeline && ['lanes','ops'].includes(ui.tab);
   if(single || desk){
     const rail=node(app,'nav','pocket-scenes channel-pick');
     (desk||timeline).before(rail);

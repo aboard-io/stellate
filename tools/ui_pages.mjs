@@ -30,7 +30,11 @@ export function pages(mods) {
   for (const v of ['sound', 'ops', 'lanes']) add('song', 'view-' + v, '#/?view=' + v);
   add('song', 'track', '#/track/2'); add('song', 'pad', '#/track/1/pad/1'); add('song', 'rows', '#/?rows=2.ops,3.sound');
   for (const r of ['repl', 'genre', 'buses', 'fx', 'final']) add('song', 'row-' + r, '#/row/' + r);
-  add('video', 'row-video', '#/row/video');
+  add('video', 'video', '#/video');
+  add('video', 'video-change', '#/video/2/change');
+  add('video', 'video-thing', '#/video/1/thing/3');
+  add('video', 'video-add', '#/video?over=add-to-scene');
+  add('video', 'video-into', '#/video/2?over=scene-change');
   for (const o of ['scope', 'cpu', 'tuning', 'floppy', 'machine', 'style', 'meter', 'voices', 'perform/looper', 'perform/dj', 'perform/zones', 'chords/5/1', 'notes/1/1/1', 'notes/3/2/1', 'transforms/1/2/lanes', 'compose', 'motif'])
     add('over', 'over-' + o.replaceAll('/', '-'), '#/?over=' + o);
   for (const c of ['all', 'docs', 'studios', 'songs', 'genres', 'learn', 'racks', 'samples', 'pictures', 'manual']) add('library', 'list-' + c, '#/modules/' + c);

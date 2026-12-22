@@ -95,7 +95,6 @@ const ui = {
   floppy_density: 'AUTO',
   floppy_meta: null,
   floppy_err: '',
-  viz_open: false,
   viz_mode: 'vse',     // 'vse' | 'photo' | 'scope'
   viz_gen: 'GLOBE',
   viz_backdrop: '01-the-news.json',
@@ -103,13 +102,12 @@ const ui = {
   viz_scan: true,
   viz_scope_ov: true,
   vid_sel_scene: 0,
-  vid_sel_layer: 1,
   vid_sel_obj: '',
-  vid_insp_tab: 'object',    // 'object' | 'trans' | 'scene'
+  vid_part: '',              // 'change': the change into the scene is chosen, not a thing in it
+  vid_dialog: '',            // 'add' | 'swap' | 'change'
   vid_pose_mode: 'start',    // 'start' | 'end'
   vid_sync_playhead: true,
   vid_scrub: 0,
-  vid_obj_filter: -1,
   hub_open: false,
   hub_tab: 'songs',
   hub_filter: 'all',
@@ -2688,7 +2686,6 @@ function saveUiStateSync() {
       selected_sec: ui.selected_sec,
       sound_tab: ui.sound_tab,
       mix_tab: ui.mix_tab,
-      viz_open: !!ui.viz_open,
       viz_mode: ui.viz_mode,
       viz_gen: ui.viz_gen,
       viz_backdrop: ui.viz_backdrop,
@@ -2697,7 +2694,6 @@ function saveUiStateSync() {
       viz_scope_ov: ui.viz_scope_ov !== false,
       vid_sel_scene: ui.vid_sel_scene,
       vid_sel_obj: ui.vid_sel_obj,
-      vid_insp_tab: ui.vid_insp_tab,
       vid_pose_mode: ui.vid_pose_mode,
       vid_sync_playhead: ui.vid_sync_playhead !== false,
     }));
@@ -2796,7 +2792,6 @@ function restoreUiState(s) {
       ui.mix_tab = Object.assign(ui.mix_tab, saved.mix_tab);
       ui.mix_tab.track = clamp(ui.mix_tab.track || 0, 0, Math.max(0, (s.tracks || []).length - 1));
     }
-    if (typeof saved.viz_open === 'boolean') ui.viz_open = saved.viz_open;
     if (saved.viz_mode === 'vse' || saved.viz_mode === 'photo' || saved.viz_mode === 'scope') ui.viz_mode = saved.viz_mode;
     if (typeof saved.viz_gen === 'string' && saved.viz_gen) ui.viz_gen = saved.viz_gen;
     if (typeof saved.viz_backdrop === 'string') ui.viz_backdrop = saved.viz_backdrop;
@@ -2805,7 +2800,6 @@ function restoreUiState(s) {
     if (typeof saved.viz_scope_ov === 'boolean') ui.viz_scope_ov = saved.viz_scope_ov;
     if (typeof saved.vid_sel_scene === 'number') ui.vid_sel_scene = Math.max(0, Math.floor(saved.vid_sel_scene));
     if (typeof saved.vid_sel_obj === 'string') ui.vid_sel_obj = saved.vid_sel_obj;
-    if (saved.vid_insp_tab === 'object' || saved.vid_insp_tab === 'trans' || saved.vid_insp_tab === 'scene') ui.vid_insp_tab = saved.vid_insp_tab;
     if (saved.vid_pose_mode === 'start' || saved.vid_pose_mode === 'end') ui.vid_pose_mode = saved.vid_pose_mode;
     if (typeof saved.vid_sync_playhead === 'boolean') ui.vid_sync_playhead = saved.vid_sync_playhead;
     restoreVideoProject();
@@ -5167,16 +5161,7 @@ function buildHostContext(s) {
     home_spl_text: '',
     viz_backdrops: VIZ_BACKDROPS,
     viz_photos: vizRuntime.photos,
-    video_proj: ensureVideoProject(),
-    vid_photos: vizRuntime.photos,
-    vid_clips: (Array.isArray(vizRuntime.clips) && vizRuntime.clips.length)
-      ? vizRuntime.clips
-      : ((window.S88VideoEngine && window.S88VideoEngine.BUILTIN_CLIPS) || []),
-    vid_solid_folders: (window.S88SolidLib && Array.isArray(window.S88SolidLib.FOLDERS))
-      ? window.S88SolidLib.FOLDERS
-      : ['CREATURES', 'FOOD', 'VEHICLES', 'PRIMITIVES'],
-    vid_solids: getSolidLibCatalog(),
-    vid_trans_modes: (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || [],
+    video: window.S88Video.context(),
     bus_track_opts: (s.tracks || []).slice(0, 8).map((t2, i2) => ({
       v: 5 + i2,
       label: 'IN:T' + (i2 + 1) + (t2 && t2.name ? '·' + String(t2.name).slice(0, 3).toUpperCase() : ''),
@@ -7889,6 +7874,7 @@ async function dispatchAction(act, ev, el) {
   if (window.S88SplHome && window.S88SplHome.watch) window.S88SplHome.watch(act); // (the walk: tests/browser/studio-walk.mjs)
   const composing = ui.guide || ui.pro; // (something was chosen there: closing keeps it)
   if (composing && /^(guide|pro)_(pick|random|new_seed|seed|more|select|jump|next|set|toggle_(note|role)|starter|clear|open)/.test(act.do || '')) composing.touched = true;
+  if (window.S88Video.act(act)) { saveUiStateSync(); return; } // (the video's own: ui/kit/video.js)
   const s = song();
   switch (act.do) {
     case 'toggle_arr_notation': {
@@ -9558,7 +9544,6 @@ async function dispatchAction(act, ev, el) {
       const targetRow = String(act.row || '');
       if (!targetRow) return;
       ui.zoom_row = (ui.zoom_row === targetRow) ? null : targetRow;
-      if (ui.zoom_row === 'video') ui.viz_open = true;
       const aw = document.querySelector('.arrange-wrap');
       if (aw) { aw.scrollTop = 0; aw.scrollLeft = 0; }
       scheduleRender();
@@ -9583,7 +9568,6 @@ async function dispatchAction(act, ev, el) {
       const delta = Number(act.delta) || 1;
       const nextIdx = curIdx < 0 ? 0 : mod(curIdx + delta, order.length);
       ui.zoom_row = order[nextIdx];
-      if (ui.zoom_row === 'video') ui.viz_open = true;
       const aw = document.querySelector('.arrange-wrap');
       if (aw) { aw.scrollTop = 0; aw.scrollLeft = 0; }
       scheduleRender();
@@ -13358,214 +13342,11 @@ async function dispatchAction(act, ev, el) {
       return;
     }
     case 'video_full':
-      window.S88Studio.fullVideo();
+      window.S88Studio.fullVideo(scheduleRender);
+      scheduleRender();
       renderVideoFrameNow(performance.now());
       return;
-    case 'toggle_viz': {
-      ui.viz_open = !ui.viz_open;
-      if (ui.viz_open) {
-        ensureVideoProject();
-        ensureVizLoaded();
-        ensureVseStarted();
-      }
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    // ----- Collapsible Multi-Layer Video Track Editor actions -----
-    case 'vid_scene_select': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene || 0)), 0, vp.scenes.length - 1);
-      ui.vid_sel_scene = si;
-      const sc = vp.scenes[si];
-      ui.vid_sel_obj = (sc && sc.objects && sc.objects.length) ? sc.objects[0].id : '';
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_add': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const nsc = VE.makeScene(vp.scenes.length);
-      vp.scenes.push(nsc);
-      ui.vid_sel_scene = vp.scenes.length - 1;
-      ui.vid_sel_obj = nsc.objects.length ? nsc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_dup': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      const copySc = VE.cloneScene(vp.scenes[si]);
-      vp.scenes.splice(si + 1, 0, copySc);
-      ui.vid_sel_scene = si + 1;
-      ui.vid_sel_obj = copySc.objects.length ? copySc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_del': {
-      const vp = ensureVideoProject();
-      if (!vp || vp.scenes.length <= 1) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      vp.scenes.splice(si, 1);
-      ui.vid_sel_scene = clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1);
-      const sc = vp.scenes[ui.vid_sel_scene];
-      ui.vid_sel_obj = (sc && sc.objects && sc.objects.length) ? sc.objects[0].id : '';
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scene_bars_delta': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene || 0)), 0, vp.scenes.length - 1);
-      vp.scenes[si].bars = clamp((vp.scenes[si].bars || 4) + (Number(act.delta) || 0), 1, 32);
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_layer_toggle': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const l = sc && sc.layers && sc.layers[clamp(Number(act.layer || 0), 0, 3)];
-      if (!l) return;
-      if (act.field === 'solo') l.solo = !l.solo;
-      else l.mute = !l.mute;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_add':
-    case 'vid_obj_add_in_scene': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      if (act.scene != null) ui.vid_sel_scene = clamp(Math.round(Number(act.scene)), 0, vp.scenes.length - 1);
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const kind = act.kind || 'BOX';
-      const lyr = act.layer != null ? clamp(Math.round(Number(act.layer)), 0, 3) : undefined;
-      const o = VE.makeObject(kind, lyr);
-      sc.objects.push(o);
-      ui.vid_sel_obj = o.id;
-      ui.vid_insp_tab = 'object';
-      if (kind === 'PHOTO') ensureVizLoaded();
-      if (kind === 'VSE') ensureVseStarted();
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_select': {
-      ui.vid_sel_obj = String(act.obj || '');
-      ui.vid_insp_tab = 'object';
-      saveUiStateSync();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_toggle_vis': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      o.visible = !o.visible;
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_dup': {
-      const vp = ensureVideoProject();
-      const VE = window.S88VideoEngine;
-      if (!vp || !VE) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      const copyO = VE.cloneObject(sc.objects[idx]);
-      sc.objects.splice(idx + 1, 0, copyO);
-      ui.vid_sel_obj = copyO.id;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_del': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      sc.objects.splice(idx, 1);
-      if (ui.vid_sel_obj === act.obj) {
-        ui.vid_sel_obj = sc.objects.length ? sc.objects[Math.min(idx, sc.objects.length - 1)].id : '';
-      }
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_move_z': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-      const idx = sc.objects.findIndex(x => x.id === act.obj);
-      if (idx < 0) return;
-      const ni = idx + (Number(act.dir) > 0 ? 1 : -1);
-      if (ni < 0 || ni >= sc.objects.length) return;
-      const tmp = sc.objects[idx];
-      sc.objects[idx] = sc.objects[ni];
-      sc.objects[ni] = tmp;
-      saveVideoProject();
-      scheduleRender();
-      return;
-    }
-    case 'vid_obj_pose_field': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      const pk = act.pose === 'end' ? 'end' : 'start';
-      if (!o[pk]) o[pk] = window.S88VideoEngine.makePose();
-      o[pk][act.field] = Number(el.value);
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      if (!act.quiet) scheduleRender();
-      return;
-    }
-    case 'vid_obj_color': {
-      const vp = ensureVideoProject();
-      const o = vp && findVideoObj(vp, act.obj);
-      if (!o) return;
-      o.color = String(act.color || '#55ddff');
-      saveVideoProject();
-      renderVideoFrameNow(performance.now());
-      scheduleRender();
-      return;
-    }
-    case 'vid_trans_mode': {
-      const vp = ensureVideoProject();
-      if (!vp) return;
-      const si = clamp(Math.round(Number(act.scene != null ? act.scene : ui.vid_sel_scene)), 0, vp.scenes.length - 1);
-      vp.scenes[si].trans.mode = String(act.mode || 'CROSSFADE');
-      saveVideoProject();
-      startVideoTransPreview(si);
-      scheduleRender();
-      return;
-    }
-    case 'vid_toggle_sync': {
-      ui.vid_sync_playhead = ui.vid_sync_playhead === false;
-      saveUiStateSync();
-      scheduleRender();
-      return;
-    }
-    case 'vid_scrub': {
-      ui.vid_scrub = clamp(Number(el.value) / 100, 0, 1);
-      videoRuntime.previewTrans = null;
-      renderVideoFrameNow(performance.now());
-      return;
-    }
+    case 'video_full_close': document.querySelector('.video-screen')?.close(); return;
   }
 }
 
@@ -13859,7 +13640,7 @@ async function renderNow() {
     }
     if (ui.pro) hydrateProMotifBuilder();
     if (ui.guide) hydrateGuidePreviews();
-    if (ui.viz_open) {
+    if (ui.zoom_row === 'video') {
       ensureVizLoaded();
       ensureVseStarted();
     }
@@ -14080,25 +13861,7 @@ function saveVideoProject() {
   saveUiStateSync();
 }
 
-function findVideoObj(vp, oid) {
-  if (!vp || !oid) return null;
-  const sc = vp.scenes[clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1)];
-  if (!sc || !Array.isArray(sc.objects)) return null;
-  return sc.objects.find(x => x && x.id === oid) || null;
-}
-
-function startVideoTransPreview(sceneIdx) {
-  const vp = ensureVideoProject();
-  if (!vp) return;
-  const si = clamp(sceneIdx, 0, vp.scenes.length - 1);
-  ui.vid_sel_scene = si;
-  const sc = vp.scenes[si];
-  const bpm = (song() && song().bpm) || 120;
-  const beats = (sc && sc.trans && sc.trans.beats) || 2;
-  const durMs = clamp((beats * 60000) / Math.max(40, bpm), 650, 3200);
-  videoRuntime.previewTrans = { active: true, scene: si, startMs: performance.now(), durMs, progress: 0, hold: false };
-}
-
+window.S88Video.host({ ui, runtime: videoRuntime, project: ensureVideoProject, save: saveVideoProject, render: scheduleRender, paint: () => renderVideoFrameNow(performance.now()), playing: isPlaying, song, Doc, O, load: () => { ensureVizLoaded(); ensureVseStarted(); } });
 function currentSongBarFloat() {
   const s = song();
   if (!s || !isPlaying()) return 0;
@@ -14165,90 +13928,7 @@ function renderVideoFrameNow(nowMs, samples, bins) {
     },
   }, stageCvs, miniCvs);
 
-  if (info && stageCvs) {
-    const badge = document.getElementById('vid-stage-badge');
-    if (badge) {
-      const txt = info.inTrans
-        ? `${info.transMode} ${Math.round(info.transProg * 100)}% → ${info.sceneName}`
-        : `${info.sceneName} · ${Math.round(info.localFrac * 100)}%`;
-      if (txt !== videoRuntime.lastBadge) {
-        videoRuntime.lastBadge = txt;
-        badge.textContent = txt;
-      }
-    }
-    const gBadge = document.getElementById('vid-gpu-badge');
-    if (gBadge && info.backend) {
-      const bTxt = info.backend;
-      if (gBadge.textContent !== bTxt) {
-        videoRuntime.lastGpuBadge = bTxt;
-        gBadge.textContent = bTxt;
-        gBadge.className = 'vid-gpu-badge ' + bTxt.toLowerCase();
-        const gi = window.S88VideoGPU && window.S88VideoGPU.getInfo ? window.S88VideoGPU.getInfo() : null;
-        if (gi) gBadge.title = `Video Compositor: ${bTxt} · ${gi.width}×${gi.height} HD · ${gi.adapterName || 'GPU'}`;
-      }
-    }
-  }
-}
-
-function bindVideoStagePointer() {
-  if (videoRuntime.pointerBound) return;
-  videoRuntime.pointerBound = true;
-  document.addEventListener('pointerdown', ev => {
-    const cvs = ev.target && ev.target.closest ? ev.target.closest('#vid-stage-cvs') : null;
-    if (!cvs) return;
-    const VE = window.S88VideoEngine;
-    const vp = ensureVideoProject();
-    if (!VE || !vp) return;
-    const rect = cvs.getBoundingClientRect();
-    const sx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * VE.W;
-    const sy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * VE.H;
-    const si = clamp(ui.vid_sel_scene, 0, vp.scenes.length - 1);
-    const hit = VE.hitTestObject(vp, si, clamp(Number(ui.vid_scrub || 0), 0, 1), sx, sy);
-    if (!hit) return;
-    ev.preventDefault();
-    ui.vid_sel_obj = hit.obj.id;
-    ui.vid_insp_tab = 'object';
-    const pk = ui.vid_pose_mode === 'end' ? 'end' : 'start';
-    const pose = hit.obj[pk] || VE.makePose();
-    videoRuntime.drag = {
-      obj: hit.obj,
-      handle: hit.handle,
-      poseKey: pk,
-      startX: sx,
-      startY: sy,
-      origX: pose.x,
-      origY: pose.y,
-      origScale: pose.scale,
-      cvs,
-    };
-    renderVideoFrameNow(performance.now());
-  });
-  document.addEventListener('pointermove', ev => {
-    const d = videoRuntime.drag;
-    if (!d) return;
-    const VE = window.S88VideoEngine;
-    if (!VE) return;
-    const rect = d.cvs.getBoundingClientRect();
-    const sx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) * VE.W;
-    const sy = ((ev.clientY - rect.top) / Math.max(1, rect.height)) * VE.H;
-    const dx = sx - d.startX;
-    const dy = sy - d.startY;
-    const pose = d.obj[d.poseKey];
-    if (d.handle === 'scale') {
-      pose.scale = clamp(Math.round(d.origScale + (dx + dy) * 0.8), 10, 300);
-    } else {
-      pose.x = clamp(Math.round(d.origX + (dx / VE.W) * 100), 0, 100);
-      pose.y = clamp(Math.round(d.origY + (dy / VE.H) * 100), 0, 100);
-    }
-    videoRuntime.previewTrans = null;
-    renderVideoFrameNow(performance.now());
-  });
-  document.addEventListener('pointerup', () => {
-    if (!videoRuntime.drag) return;
-    videoRuntime.drag = null;
-    saveVideoProject();
-    scheduleRender();
-  });
+  if (info) window.S88Video.onFrame(info);
 }
 
 // ======================================================================= VSE-88 VISUALS, IMAGERY, CLIPART & METERS
@@ -18667,11 +18347,12 @@ window.addEventListener('keydown', e => {
     e.preventDefault();
     if (e.shiftKey) { if (Doc.canRedo && Doc.canRedo()) { Doc.redo(); scheduleRender(); } }
     else { if (Doc.canUndo && Doc.canUndo()) { Doc.undo(); scheduleRender(); } }
-  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && !ui.scope_open) {
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !ui.editor && !ui.cell_pop && !ui.chord_pop && !ui.sound_editor && !ui.tf && !ui.guide && !ui.pro && !ui.home_spl && !ui.cpu_open && !ui.scope_open && !ui.vid_dialog && ui.zoom_row !== 'video') {
     if (song() && song().sections && song().sections.length) { e.preventDefault(); removeScene(ui.selected_sec); }
   } else if (e.key === 'Escape') {
     if (activePicker) { closeStellatePicker(); return; }
-    if (ui.vcheck_open) { ui.vcheck_open = false; scheduleRender(); }
+    if (ui.vid_dialog) dispatchAction({ do: 'video_dialog' }, null, null);
+    else if (ui.vcheck_open) { ui.vcheck_open = false; scheduleRender(); }
     else if (ui.meter_open) { ui.meter_open = false; scheduleRender(); }
     else if (ui.tuning_open) { ui.tuning_open = false; scheduleRender(); }
     else if (ui.patchbay_open) { ui.patchbay_open = false; scheduleRender(); }
@@ -18861,6 +18542,9 @@ const OVERLAYS = {
   scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
+  'full-screen': [() => !!document.querySelector('.video-screen'), { do: 'video_full' }, { do: 'video_full_close' }],
+  'add-to-scene': [() => ui.vid_dialog === 'add' || ui.vid_dialog === 'swap', { do: 'video_dialog', open: 'add' }, { do: 'video_dialog' }],
+  'scene-change': [() => ui.vid_dialog === 'change', { do: 'video_dialog', open: 'change' }, { do: 'video_dialog' }],
 };
 
 // a part of a source file by its kind and name (its line moves as the file is edited); :2 the second of a name
@@ -18890,6 +18574,7 @@ function readView() {
     else if (z[0] === 'overview') v.at = ['overview'];
     else if (z[0] === 'track') v.at = ['track', Number(z[1]) + 1];
     else if (z[0] === 'pad') v.at = ['track', Number(z[1]) + 1, 'pad', Number(z[2]) + 1];
+    else if (z[0] === 'video') v.at = window.S88Video.at();
     else if (z[0]) v.at = ['row', z[0]];
     v.section = (ui.selected_sec || 0) + 1;
     if (v.at[0] !== 'track') v.track = (ui.active_track || 0) + 1;
@@ -18988,7 +18673,7 @@ async function applyView(v) {
     if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
     else if (page === 'row' && ['repl', 'genre', 'video', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
     else if (page === 'overview') ui.zoom_row = 'overview';
-    if (ui.zoom_row === 'video') ui.viz_open = true;
+    else if (page === 'video') { ui.zoom_row = 'video'; window.S88Video.go(a, b, c); }
   }
 
   if (OVERLAYS[over]) {
@@ -19490,35 +19175,6 @@ function buildRawMenuTree(act) {
       })) },
       { label: 'Clear Transition', onSelect: () => dispatchAction({ do: 'clear_section_trans', sec: si }) },
     ];
-  }
-
-  if (menu === 'vid_trans') {
-    const vProj = ensureVideoProject();
-    const si = clamp(Number(act.sec) || 0, 0, Math.max(0, ((vProj && vProj.scenes) || []).length - 1));
-    const curMode = (vProj && vProj.scenes && vProj.scenes[si] && vProj.scenes[si].trans && vProj.scenes[si].trans.mode) || 'CUT';
-    const modes = (window.S88VideoEngine && window.S88VideoEngine.TRANS_MODES) || ['CUT', 'FADE', 'WIPE_L', 'WIPE_R', 'WIPE_U', 'WIPE_D', 'IRIS', 'ZOOM'];
-    return modes.map(md => {
-      const val = typeof md === 'string' ? md : (md.id || String(md));
-      return {
-        label: typeof md === 'string' ? md : (md.label || val),
-        radio: true,
-        active: curMode === val,
-        onSelect: () => {
-          dispatchAction({ do: 'vid_scene_select', scene: si });
-          dispatchAction({ do: 'vid_trans_mode', mode: val, scene: si });
-        },
-      };
-    });
-  }
-
-  if (menu === 'vid_add') {
-    const VE = window.S88VideoEngine;
-    return ((VE && VE.OBJ_KINDS) || []).map(k => ({ label: k.label, onSelect: () => dispatchAction({ do: 'vid_obj_add', kind: k.id }) }));
-  }
-
-  if (menu === 'vid_color') {
-    const VE = window.S88VideoEngine;
-    return ((VE && VE.SWATCH_COLORS) || []).map((c, i) => ({ label: ['White', 'Pale blue', 'Amber', 'Pink', 'Lime', 'Violet', 'Orange', 'Sky blue', 'Red', 'Night'][i] || c, onSelect: () => dispatchAction({ do: 'vid_obj_color', obj: act.obj, color: c }) }));
   }
 
   if (menu === 'pad_source') {
@@ -20780,24 +20436,9 @@ function makeStudioHost() {
       lHost.loadPatternToTimeline([{ name, notes, len }], 'STUDIO ' + name);
     },
     sendImageToVideo: (dataUrl, name, dve) => {
-      const proj = ensureVideoProject();
-      const si = clamp(ui.vid_sel_scene || 0, 0, Math.max(0, proj.scenes.length - 1));
-      if (proj.scenes[si]) {
-        const rz = dve ? (dve.rz || 0) : 0;
-        const ry = dve ? (dve.ry || 0) : 0;
-        proj.scenes[si].objects.push({
-          id: 'studio_' + Date.now(),
-          name: String(name || 'VISUAL LAB'),
-          k: 'PHOTO',
-          layer: 2,
-          src: dataUrl,
-          s: { x: 0.5, y: 0.5, sc: 0.85, rot: rz, a: 1 },
-          e: { x: 0.5, y: 0.5, sc: 0.92, rot: rz + ry * 0.2, a: 1 },
-        });
-      }
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
-      ui.viz_open = true;
       ui.raw_drawer = '';
+      window.S88Video.addPhoto(dataUrl, name || 'VISUAL LAB', dve ? dve.rz || 0 : 0);
       saveUiStateSync();
       scheduleRender();
     },

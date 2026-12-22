@@ -1879,10 +1879,15 @@
         "ui-prim"
       ],
       "exports": [
-        "_wb_outline_badge",
-        "_wb_outline_col",
+        "_wb_file_rows",
+        "_wb_outline",
+        "_wb_row",
+        "_wb_toolbar",
+        "_wb_tree",
         "render_raw_browser",
-        "render_raw_repl"
+        "render_raw_repl",
+        "wb_btn",
+        "wb_ico"
       ]
     },
     "ui-compose": {
@@ -1926,6 +1931,37 @@
         "_render_final_desk_strips"
       ]
     },
+    "ui-dialogs": {
+      "uses": [
+        "ui-prim",
+        "ui-kit"
+      ],
+      "exports": [
+        "dg_gap",
+        "dg_hook",
+        "dg_modal",
+        "dg_named",
+        "dg_tile",
+        "dg_tiles",
+        "render_raw_cpu",
+        "render_raw_meter_modal",
+        "render_raw_scope_modal",
+        "render_raw_style_modal",
+        "render_raw_tuning"
+      ]
+    },
+    "ui-dialogs-b": {
+      "uses": [
+        "ui-prim",
+        "ui-kit",
+        "ui-dialogs"
+      ],
+      "exports": [
+        "render_raw_floppy",
+        "render_raw_patchbay",
+        "render_raw_perform"
+      ]
+    },
     "ui-editor": {
       "uses": [
         "ui-prim"
@@ -1953,6 +1989,8 @@
         "ui-prim"
       ],
       "exports": [
+        "_ed_val_of",
+        "_ed_val_txt",
         "_render_editor_grid"
       ]
     },
@@ -2026,7 +2064,8 @@
         "ui-editor-docks",
         "ui-editor",
         "ui-browser",
-        "ui-modals-a",
+        "ui-dialogs",
+        "ui-dialogs-b",
         "ui-modals-b",
         "ui-modals-c",
         "ui-modals-hub",
@@ -2063,19 +2102,18 @@
         "p_kit",
         "p_more",
         "p_seg",
+        "p_sq",
         "p_steps"
       ]
     },
-    "ui-modals-a": {
+    "ui-library": {
       "uses": [
-        "ui-prim"
+        "ui-prim",
+        "ui-kit"
       ],
       "exports": [
-        "render_raw_cpu",
-        "render_raw_floppy",
-        "render_raw_scope_modal",
-        "render_raw_style_modal",
-        "render_raw_tuning"
+        "_lib",
+        "lib_example"
       ]
     },
     "ui-modals-b": {
@@ -2099,7 +2137,6 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_patchbay",
         "render_raw_tf"
       ]
     },
@@ -2109,7 +2146,6 @@
       ],
       "exports": [
         "render_raw_keyboard",
-        "render_raw_meter_modal",
         "render_raw_vcheck"
       ]
     },
@@ -2122,8 +2158,7 @@
         "genre_families",
         "genre_pick",
         "genre_row",
-        "render_raw_genre",
-        "render_raw_perform"
+        "render_raw_genre"
       ]
     },
     "ui-prim": {
@@ -2212,10 +2247,14 @@
     },
     "ui-tl-video": {
       "uses": [
-        "ui-prim"
+        "ui-prim",
+        "ui-kit",
+        "ui-dialogs"
       ],
       "exports": [
-        "_render_tl_video_rows"
+        "render_video_dialog",
+        "render_video_page",
+        "render_video_row"
       ]
     },
     "ui-track-mix": {
