@@ -70,19 +70,19 @@ int main(int argc, char** argv) {
         if (!studio.setSong(j)) { fail("setSong " + f); continue; }
         Engine& e = studio.engine();
         std::vector<float> L(512), R(512);
-        std::vector<std::vector<float>> tr(16, std::vector<float>(512));
-        float* outs[16]; for (int c = 0; c < 16; ++c) outs[c] = tr[size_t(c)].data();
+        std::vector<std::vector<float>> tr(2 * numTracks, std::vector<float>(512));
+        float* outs[2 * numTracks]; for (int c = 0; c < 2 * numTracks; ++c) outs[c] = tr[size_t(c)].data();
         e.process(L.data(), R.data(), outs, 512, nullptr, 0);
         studio.setTransport(1, -1, -1, -1);
         studio.command({ Command::Play });
         const double bpm = j["bpm"].num(120), secs = std::min(40.0, double(j["loop"].items()[1].num(4)) * 4 * 60 / bpm);
-        double peak = 0, tp[8] = {}; long bad = 0;
+        double peak = 0, tp[numTracks] = {}; long bad = 0;
         for (int b = 0; b < int(secs * 48000 / 512); ++b) {
             e.process(L.data(), R.data(), outs, 512, nullptr, 0);
             for (int i = 0; i < 512; ++i) {
                 if (!std::isfinite(L[size_t(i)])) ++bad;
                 peak = std::max(peak, double(std::fabs(L[size_t(i)])));
-                for (int c = 0; c < 16; ++c) tp[c / 2] = std::max(tp[c / 2], double(std::fabs(tr[size_t(c)][size_t(i)])));
+                for (int c = 0; c < 2 * numTracks; ++c) tp[c / 2] = std::max(tp[c / 2], double(std::fabs(tr[size_t(c)][size_t(i)])));
             }
         }
         studio.command({ Command::Stop });

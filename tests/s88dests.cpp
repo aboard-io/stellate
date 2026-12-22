@@ -67,7 +67,7 @@ std::string songFor(const DestDef& d, const std::string& route, const std::strin
     const std::string patch = "{\"name\":\"P\",\"algo\":" + algo + ",\"filter\":" + std::string(need == "SHAPE" ? "16" : "1") + ",\"cut\":80,\"res\":20,\"level\":90,\"slop\":15,\"glide\":" + std::string(mono ? "80" : "0") +
                               ",\"menv\":{\"a\":50,\"d\":200,\"s\":30,\"r\":200},\"ops\":[" + ops + "],"
                               "\"lfo\":[" + lfos + "],\"mod\":" + routes +
-                              (need == "DRIVER" ? ",\"drv\":{\"rate\":0,\"vib\":{\"depth\":40,\"speed\":8,\"delay\":5},\"porta\":30,\"arp\":{\"rows\":[{\"t\":2,\"v\":0},{\"t\":2,\"v\":7},{\"c\":1,\"v\":0}]}}" : "") + "}";
+                              (need == "DRIVER" ? ",\"drv\":{\"rate\":0,\"vib\":{\"depth\":40,\"speed\":8,\"delay\":5},\"porta\":30,\"arp\":{\"rows\":[{\"t\":2,\"v\":0},{\"t\":2,\"v\":7},{\"c\":1,\"v\":0}]}}" : "") + (need == "MATRIX" ? ",\"n9Mat\":[[0,1,1,30],[0,2,1,30],[0,3,1,30],[1,0,1,30],[1,2,1,30],[1,3,1,30],[2,0,1,30],[2,1,1,30],[2,3,1,30],[3,0,1,30],[3,1,1,30],[3,2,1,30]]" : "") + "}";
     std::string notes;
     const int ns[4] = { 48, 55, 60, 52 };
     const bool drums = need == "DRUMS"; // (a pad strip's: a DRUMS track, each pad struck in turn, section 35)

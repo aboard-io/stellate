@@ -328,17 +328,18 @@ int main() {
         const std::string js = song({ sineTrack("A", 45), vox });
         constexpr long SPIKE = 10000; // (the input's spike, samples from PLAY)
         auto where = [&](bool pdc) {
-            std::vector<int16_t> pcm(size_t(SR) * 4 * 2, 0);
+            TakeSink sink(int(SR), long(SR) * 4);
             std::vector<float> inL(BLOCK), inR(BLOCK);
             long at = -2;
             play(js, 80, { { 0, 0, N } }, pdc, [&](Engine& e) {
                 Command c { Command::AudioRec };
-                c.a = 1; c.b = 1; c.c = -1; c.d = 0; c.pcm = pcm.data(); c.cap = pcm.size() / 2;
+                c.a = 1; c.b = 1; c.c = -1; c.d = 0; c.sink = &sink; c.cap = size_t(SR) * 4;
                 e.command(c);
             }, [&](Engine& e, int b) {
+                sink.supply();
                 if (b == 78) e.command({ Command::AudioRecStop });
                 size_t frames = 0; int t = -1, in = -1;
-                if (e.audioRecDone(frames, t, in)) for (size_t i = 0; i < frames && at < 0; ++i) if (pcm[i * 2] > 16000) at = long(i);
+                if (e.audioRecDone(frames, t, in)) { const auto take = sink.take(); for (long i = 0; i < long(frames) && at < 0; ++i) if (take->at(i, 0) > 0.5f) at = i; }
             }, [&](Engine& e, int b) {
                 for (int i = 0; i < BLOCK; ++i) inL[size_t(i)] = inR[size_t(i)] = long(b) * BLOCK + i == SPIKE ? 0.9f : 0.f;
                 e.setInput(inL.data(), inR.data());

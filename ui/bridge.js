@@ -96,11 +96,14 @@
 //   remixStop(now)                                   a held one ends at the next grid point (now: at once, crossfaded)
 //   bake(t, p) -> [notes]                            (the old name of render's notes: the screen asks render)
 //   mangles() -> M.MANGLES   params() -> M.PARAMS   dests() -> M.DESTS (everything modulatable)    the engine's tables (model.js has the same)
+//   limits() -> {limits, use, presets: what the song may use and does (SongLimits.h)}    limits(a preset's name | {...} | null: none)
+//   mpe() -> {lower, upper: the member channels, bend, masterBend}    mpe({...}): set (Mpe.h)
 //   voices() -> M.VOICES (every factory voice, every value: tests/s88voicedesign.cpp holds model.js to it)
 // Capture and samples
 //   startResample(track (-1 = master), bars)   finishResample()   grabTape(secsBack, secsLen) -> index
 //   chop(sampleIndex, 'TRANSIENTS'|parts|'GRID', bpm, sixteenths) -> slices   slicesToKit(t, sampleIndex) -> bool
 //   importSample(base64 of a file, name) -> index (-1 if it can't be read)    importPcm(base64 float32 mono, rate, name) -> index
+//   importWav(base64 of a WAV or AIFF, name) -> index, kept at its own rate (-1: neither; the platform decodes it, importPcm)
 //   getSamples() -> [{index, name, group, cat, vel, rr, rate, root, loop, len, user, slices, lo, hi, tune, loopEnd}]
 //   sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop, peak}) -> true: an imported sample made an instrument's zone
 //   getSample(i) -> {...that, pcm: base64 of signed 16-bit little-endian mono}

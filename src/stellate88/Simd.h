@@ -1,4 +1,4 @@
-// The ISD-88 rev B's SIMD: four lanes (four voices) per instruction, portably. Clang's vector extensions compile
+// The engine's SIMD: four lanes (four voices) per instruction, portably. Clang's vector extensions compile
 // to NEON on arm64, SSE2 on x86-64 and WebAssembly SIMD (wasm_simd128, with -msimd128) without an intrinsic in
 // sight; a compiler without them (MSVC, GCC) builds S88_SIMD 0 and the engine runs its scalar reference instead.
 //

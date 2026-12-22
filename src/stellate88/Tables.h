@@ -1,4 +1,4 @@
-// ISD-88 wavetables: sets of 1 to 64 single-cycle frames (256 points as stored), kept band-limited
+// wavetables: sets of 1 to 64 single-cycle frames (256 points as stored), kept band-limited
 // as mip levels so a TABLE operator does not alias at any pitch. A set is a lattice of dims [nx, ny, nz]
 // (nx * ny * nz = frames; a plain set is [frames, 1, 1]): frame (x, y, z) is frames[x + nx * (y + ny * z)], and a
 // TABLE operator reads it at a point inside the lattice by trilinear interpolation of the eight frames around it.

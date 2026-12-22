@@ -32,9 +32,9 @@ int Sub::variantAt(int pass) const {
 
 // mods[i]: the operators modulating operator i; out: the ones you hear; ring: multiplies instead of modulating
 // (FEEDBACK LOOP's A reads D's previous sample, since D is computed after it)
-const char* dacName(int dac) { return dac == DAC_PERIOD ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
+const char* dacName(int dac) { return dac == DAC_LADDER ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
 int dacFrom(const Json& j, int def) {
-    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_PERIOD : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
+    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_LADDER : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
     if (j.isNumber()) return std::clamp(int(j.integer(def)), 0, 2);
     return def;
 }
@@ -684,7 +684,14 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     return false;
 }
 
-Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums) {
+// a note's curves (JSON "x"), kept by the track
+void exprFrom(const Json& j, NoteEv& e, std::vector<NoteExpr>& all) {
+    if (!j.isObject() || !j["x"].isObject() || all.size() >= size_t(maxNoteExprs)) return;
+    NoteExpr x;
+    if (noteExprFrom(j["x"], x)) { e.x = int16_t(all.size()); all.push_back(x); }
+}
+
+Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
@@ -692,7 +699,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     // A SUB covers editable steps, including hits beyond the kit wrap.
     // Its variation still advances once per pass of the kit.
@@ -716,7 +723,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
             for (const auto& n : vj["notes"].items()) {
                 NoteEv e = noteFrom(n);
                 e.s += u.s; e.n += u.lo;
-                if (u.inside(e) && v.notes.size() < 1024) { v.notes.push_back(e); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
+                if (u.inside(e) && v.notes.size() < 1024) { exprFrom(n, e, exprs); v.notes.push_back(e); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
             }
             u.total += v.rep;
             u.vars.push_back(std::move(v));
@@ -1240,6 +1247,14 @@ Patch patchFromJson(const Json& j) {
         p.n9Mat = {};
         p.n9MatAny = false;
         p.n9Input = {};
+        // (a connection turned down to nothing is kept where a route opens it: OP B FROM A)
+        auto routed = [&](int src, int dst) {
+            for (const Route& r : p.mod) {
+                const DestDef& d = dests()[size_t(r.dst)];
+                if (r.src > 0 && r.amt != 0 && d.field == F_OP_FROM && d.op == dst && d.sub == src) return true;
+            }
+            return false;
+        };
         for (bool external : {false, true}) {
             if ((physical || p.body.anchored) && !external) continue;
             const auto& rows = j[external ? "n9Input" : "n9Mat"];
@@ -1251,7 +1266,7 @@ Patch patchFromJson(const Json& j) {
                 const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
                 if (external) p.n9Input[size_t(dst)].track = src; // (a rack hears it with no route: Synth.cpp, TRACK IN)
-                if ((!external && src == dst) || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
+                if ((!external && src == dst) || mode <= 0 || (std::fabs(amt) <= 0.5f && (external || !routed(src, dst)))) continue;
                 const N9Patch route { uint8_t(mode), amt };
                 if (external) p.n9Input[size_t(dst)] = {src, route};
                 else p.n9Mat[size_t(src)][size_t(dst)] = route;
@@ -1486,7 +1501,7 @@ void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj) {
     }
     kit.resize(8);
 }
-void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale) {
+void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots) { // slots: song.limits', 0 free
     tr.patch = patchFromJson(tj["patch"]);
     readKit(tr.kit, tr.patch, tj["kit"]);
     // sounds (section 22): a patch, or on a drum track a kit (its patch the first pad's, as a kit preset's)
@@ -1499,6 +1514,11 @@ void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale
         if (tr.mode == MODE_DRUMS && pj["kit"].isArray()) readKit(g.kit, g.patch, pj["kit"]);
         else g.kit = tr.kit;
         tr.sounds.push_back(std::move(g));
+    }
+    if (slots > 0) { // (the operators past the limit: none, and not paid for)
+        auto cut = [&](Patch& P) { for (int k = slots; k < numOps; ++k) P.ops[size_t(k)] = Op(); P.cost = patchCost(P); };
+        cut(tr.patch); for (Patch& P : tr.kit) cut(P);
+        for (auto& g : tr.sounds) { cut(g.patch); for (Patch& P : g.kit) cut(P); }
     }
     readLayers(tr, tj, key, scale);
 }
@@ -1548,7 +1568,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         Track& tr = s.tracks[size_t(t)];
         const Json& tj = doc["tracks"][size_t(t)];
         if (std::clamp(inum(tj, "mode", 0), 0, 4) != tr.mode) return false;
-        readTrackPatch(tr, tj, s.key, s.scale);
+        readTrackPatch(tr, tj, s.key, s.scale, s.limits.slots);
         trackBases(tr);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
@@ -1600,7 +1620,7 @@ Song songFromJson(const Json& j0) {
         std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
         tr.name = tj["name"].str(nm);
         tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
-        readTrackPatch(tr, tj, s.key, s.scale);
+        readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
         if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
         tr.lyric = tj["lyric"].str("");
         tr.word = std::max(0, inum(tj, "word", 0));
@@ -1615,7 +1635,7 @@ Song songFromJson(const Json& j0) {
         tr.solo = inum(tj, "solo", 0);
         tr.padMute = inum(tj, "padMute", 0) & 255;
         tr.padSolo = inum(tj, "padSolo", 0) & 255;
-        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS)); }
+        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
         if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
         tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
@@ -1902,7 +1922,7 @@ Song songFromJson(const Json& j0) {
         z.pedal = inum(zj, "pedal", 1) ? 1 : 0;
         z.thru = std::clamp(inum(zj, "thru", 0), 0, 4);
     }
-    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 0=Period 256, 1=Expanded 512, 2=Ultra 2048
+    s.expanded = std::clamp(int(j["machine"]["expanded"].integer(0)), 0, 2); // 256, 512 or 2048 slots
     // ---- the MXA-88 desk (section 35): the GROUP buses (missing: none)
     s.nGroups = 0;
     for (const auto& gj : j["groups"].items()) {
@@ -1941,11 +1961,11 @@ Song songFromJson(const Json& j0) {
         m.dither = inum(mx, "dither", m.dither) ? 1 : 0;
         eqFrom(mx["eq"], m.eq); // the master EQ (section 35; missing: flat)
     }
-    { // the machine: "dac": "PERIOD" | "CLEAN" (or 0 | 1); missing, CLEAN
+    { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];
         s.machine.dac = dacFrom(dj, DAC_CLEAN); // (missing: CLEAN, the default since 2026-12-09)
-        const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C"
-        s.machine.dsp = rj.isString() ? (rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 1);
+        const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C" | "D"
+        s.machine.dsp = rj.isString() ? (rj.str("") == "D" ? DSP_REV_D : rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 2);
         s.machine.led = j["machine"]["led"].integer(0) ? 1 : 0; // (section 68: the LED low-pass on the output; missing, off)
         s.limits = limitsFromJson(j["limits"]);
         if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;

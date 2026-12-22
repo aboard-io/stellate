@@ -669,12 +669,12 @@ module.exports = (H, assert) => {
     const dup = K.hits.find(h => h.menuItem !== undefined && /COPY|DUP/i.test(String(h.label || h.tip || ''))); if (dup) H.click(...H.center(dup)); else { K.menu = null; C.exec('track.dup'); }
     H.frames(1); assert.strictEqual(M.song.tracks.length, n + 2);
     for (const p of V.pages) H.page(p.key);
-    while (M.song.tracks.length < 16) V.addTrack({ name: 'T' + M.song.tracks.length, mode: 0 });
-    V.addTrack({ name: 'MORE', mode: 0 }); assert.strictEqual(M.song.tracks.length, 16, 'no seventeenth track');
+    while (M.song.tracks.length < M.MAX_TRACKS) V.addTrack({ name: 'T' + M.song.tracks.length, mode: 0 });
+    V.addTrack({ name: 'ONE MORE', mode: 0 }); assert.strictEqual(M.song.tracks.length, 16, 'no seventeenth track');
     assert(!C.when('track.dup') && !C.when('menu.addTrack'), 'ADD and DUPLICATE say no at sixteen');
     for (const p of V.pages) H.page(p.key);
     assert.strictEqual(V.errors.length, 0, V.errors.slice(0, 2).join('\n'));
-    assert(H.hit('trk.add') && H.hit('trk.add').tip.includes('16'), 'sixteen is the most');
+    assert(H.hit('trk.add') && /16/.test(H.hit('trk.add').tip), 'sixteen is the most: ' + (H.hit('trk.add') || {}).tip);
     const name0 = M.song.tracks[0].name; const h0 = H.hit('trk.0'), h2 = H.hit('trk.2');
     H.drag(...H.center(h0), h2.x + 4, h2.y + h2.h / 2); assert.strictEqual(M.song.tracks[2].name, name0, 'dragged to third');
     const cnt = M.song.tracks.length; V.selectTrack(3); H.frames(1); H.clickId('trk.del'); assert.strictEqual(M.song.tracks.length, cnt - 1, 'removed');
@@ -1242,7 +1242,7 @@ module.exports = (H, assert) => {
   };
 
   // the DSP-88's chain (docs/STELLATE88.md 3.1): A B C, the reverb in C; the order only by hand; the feeds, the revision, WIDTH
-  T['MIX: the effects chain: A B C with the reverb in C, a type kept in place, a drag reorders (one undo), FEED, REV C, WIDTH'] = async () => {
+  T['MIX: the effects chain: A B C with the reverb in C, a type kept in place, a drag reorders (one undo), FEED, REV D, WIDTH'] = async () => {
     const saved = json(), set = (fx, o) => { V.setSong(Object.assign(JSON.parse(saved), { fx, fxOrder: o.order, fxPin: o.pin || 0 })); H.frames(1); };
     const slot = (type, feed) => ({ type, p: [50, 50, 50, 50], ret: 60, sync: 0, div: 0, feed: feed || 0 });
     // a new song (both of them): the echo in A, the hall in C, the chain A B C
@@ -1296,7 +1296,7 @@ module.exports = (H, assert) => {
     C.exec('fx.feed', { k: 0, value: 30 }); assert.strictEqual(M.song.fx[0].feed, 30);
     M.song.fx[2].type = 'OFF'; assert.strictEqual(M.fxNext(M.song, 0), -1, 'the next on: none when it is OFF'); V.undo();
     // the DSP-88's revision and the strip's width
-    const rev = (M.song.machine || {}).dsp || 'B'; C.exec('machine.dsp'); assert.strictEqual(M.song.machine.dsp, rev === 'C' ? 'B' : 'C'); V.undo(); assert.strictEqual((M.song.machine || {}).dsp || 'B', rev, 'one undo');
+    const rev = (M.song.machine || {}).dsp || 'B'; C.exec('machine.dsp'); assert.strictEqual(M.song.machine.dsp, rev === 'D' ? 'B' : 'D'); V.undo(); assert.strictEqual((M.song.machine || {}).dsp || 'B', rev, 'one undo');
     H.frames(1); assert(H.hit('mx.w0'), 'a WIDTH bar on the strip');
     C.exec('track.width', { t: 0, value: 160 }); assert.strictEqual(M.song.tracks[0].width, 160); C.exec('track.width', { t: 0, value: 400 }); assert.strictEqual(M.song.tracks[0].width, 200, 'kept in range');
     assert(V.destFor('fx.feed', { k: 1 }).id === 'FEED B' && V.destFor('track.width', { t: 0 }).id === 'TRACK WIDTH', 'both modulatable');

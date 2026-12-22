@@ -1,8 +1,9 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
-#include "Limits.h"
+#include "SongLimits.h"
 #include "Take.h"
+#include "Mpe.h"
 #include "Tempo.h"
 #include "Chip.h"
 #include "Material.h"
@@ -41,7 +42,7 @@ constexpr int firstTracks = 8; // the tracks whose host parameters come first (t
 static_assert(numTracks >= firstTracks && numTracks <= 32, "bit masks over the tracks are ints");
 constexpr int numFx = 3;
 
-// the ISD-88's operator types (spec section 1), by their names in the song
+// the operator types (spec section 1), by their names in the song
 // OP_MANGLE: a version 3 song's MANGLE operator (its chain moved onto the operator to its left by the migration to
 // version 4, Song3.cpp migrateSong); never made now, and if met, played as OFF. Its place kept: tables count by kind
 enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VOICE, OP_DRUM, OP_MANGLE,
@@ -117,7 +118,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_PINGPONG2, INS_MAILECHO, INS_WIDER, INS_SPONSOR, INS_LAUGH, INS_VHS, INS_AUTOTALENT, INS_SHOEBOX,
                   // USER (section 49): a program in the DSP-88's microcode, the song's own (song.micro[prog])
                   INS_USER,
-                  // MULTIMODE (section 50): any type of the ISD-88's filter library on a track (its `mode` the type, LOW 12 first)
+                  // MULTIMODE (section 50): any type of the filter library on a track (its `mode` the type, LOW 12 first)
                   INS_MULTIMODE,
                   // CONVOLVER (49.6): a track through an impulse, a room's or a body's (its `mode` the factory's impulse, or
                   // CONV_SAMPLE: the sample named `ir`)
@@ -170,14 +171,15 @@ extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
 extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
-// ---- the budget (docs/STELLATE88.md section 22): the ISD-88's shared pool of operator slots, and its sample memory.
+// ---- the budget: the operator slots and the sample memory a song may use. A song with `limits` says each itself (SongLimits.h:
+// a number, or free); one without has these, by its machine.expanded 0, 1 or 2.
 // A sounding operator costs OP_COST of its kind for each of its unison voices (a VOICE: each singer). The whole machine
-// shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED is the memory card.
+// shares the pool; a note that would go past it steals the least audible voice anywhere. EXPANDED (1) has a disk as well.
 extern const int OP_COST[OP_TYPE_COUNT];
-constexpr int poolPeriod = 256, poolExpanded = 512, poolUltra = 2048;             // operator slots (0=Period, 1=Expanded, 2=Ultra)
+constexpr int poolSmall = 256, poolMedium = 512, poolLarge = 2048;             // operator slots
 constexpr long romBytes = 16L << 20;                                          // the sample and wavetable ROM: 16 MB
-constexpr long ramPeriod = 2L << 20, ramExpanded = 8L << 20;                  // user samples and drawn tables
-constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (period: none)
+constexpr long ramSmall = 2L << 20, ramLarge = 8L << 20;                  // user samples and drawn tables
+constexpr long diskExpanded = 40L << 20;                                      // EXPANDED's hard-disk recorder (0: none)
 // The machine's memory, tallied in one place (Studio::memory): what each thing takes and which store holds it. ROM is the
 // factory library; RAM holds what is made on the machine; the disk (EXPANDED only) is where audio goes when there is one.
 enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
@@ -185,7 +187,7 @@ enum MemStore { MEM_ROM, MEM_RAM, MEM_DISK, MEM_STORES };
 // MK_CUBES: the song's cubes resampled on the machine (14.9: song.cubes, 512 frames of 1024 points, 1 MB each)
 enum MemKind { MK_LIBRARY, MK_TABLES_ROM, MK_USER_SAMPLES, MK_TABLES_DRAWN, MK_LONG_SAMPLES, MK_CUBES, MK_KINDS };
 constexpr long longSampleFrames = 32000L * 8;  // a user sample past 8 seconds (at 32 kHz) is a long one: the card's disk
-constexpr long sampleSecsPeriod = 12, sampleSecsExpanded = 60; // the longest sample made or imported, without and with the card
+constexpr long sampleSecsSmall = 12, sampleSecsLarge = 60; // the longest sample made or imported, without and with the card
 // where a kind lives: long samples and cubes on the disk when the card has one, else in RAM; the rest where they always are
 inline MemStore memStoreOf(MemKind k, bool expanded) {
     return k == MK_LIBRARY || k == MK_TABLES_ROM ? MEM_ROM : (k == MK_LONG_SAMPLES || k == MK_CUBES) && expanded ? MEM_DISK : MEM_RAM;
@@ -396,9 +398,9 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // a route's source (M.MOD_SRCS): 0 OFF .. 11 SINGER as ever, then LFO 3, LFO 4, RELEASE VEL (the key's velocity as it
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
-// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis; then SLIDE:
-// a finger's place along the key (MPE's third axis, controller 74), each key's own where every key has a channel
-enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, MS_SLIDE = 28, numModSrcs = 29 };
+// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
+enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, 
+       MS_SLIDE = 28, MS_BEND = 29, numModSrcs = 30 }; // SLIDE (CC 74) -1..1 about its rest, BEND in octaves: the note's own with the channel's (Mpe.h)
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
@@ -519,7 +521,7 @@ struct Patch {
     std::array<Lfo, 4> lfo;
     std::array<Route, 32> mod; // (thirty-two routes: M.MAX_ROUTES)
     bool lfoUsed[4] = { true, true, false, false }; // LFO 3 and 4 run only when a route reads them (the dice as before)
-    int cost = 0; // the slots a note of this patch takes from the ISD-88's pool (OP_COST, section 22)
+    int cost = 0; // the slots a note of this patch takes from the engine's pool (OP_COST, section 22)
     Driver drv;   // ---- the music driver (section 24)
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
     ChipPatch chip; // ---- CHIP (section 63): macros, chip voices, the console mix (Chip.h)
@@ -543,7 +545,7 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; };
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; }; // (x: its curves, Track::exprs)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -716,6 +718,7 @@ struct Track {
     Patch patch;
     std::vector<Patch> kit; // 8 pads in DRUMS mode
     std::string lyric;
+    std::vector<NoteExpr> exprs; // its notes' curves (NoteEv::x: Mpe.h)
     std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own
@@ -883,14 +886,14 @@ struct MixSettings {
     int dither = 1;
 };
 
-// the machine's settings (song.machine): the converter, PERIOD (the ISD-88's own, Converter.h) or CLEAN (a hi-fi card)
-enum { DAC_PERIOD = 0, DAC_CLEAN = 1, DAC_8BIT = 2 }; // (8-BIT: the ISD-86's converter, Converter.h)
+// the machine's settings (song.machine): the converter, CLEAN (none), or a model of one: LADDER, 8-BIT (Converter.h)
+enum { DAC_LADDER = 0, DAC_CLEAN = 1, DAC_8BIT = 2 };
 int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT; PERIOD is LADDER's older name) or number
 const char* dacName(int dac);
-int dacFrom(const Json& j, int def); // "PERIOD" | "CLEAN" | "8-BIT" (or a number); anything else: def
 // dsp: the DSP-88's revision. B (a song without one: as it always sounded) or C (new songs: the lusher SHIMMER and
 // ENSEMBLE, section 3.1)
-enum { DSP_REV_B = 0, DSP_REV_C = 1 };
+// D (new songs since 2026-12-22): C, and the oscillators' edges band-limited past hearing (Antialias.h, FineStep)
+enum { DSP_REV_B = 0, DSP_REV_C = 1, DSP_REV_D = 2 };
 struct MachineSettings { int dac = DAC_CLEAN; // (CLEAN unless a song asks: Paul, 2026-12-09, "Default to clean chips")
     int dsp = DSP_REV_B;
     int led = 0; // (section 68) the late-80s home computer's LED low-pass on the output: 12 dB at 3.3 kHz, switched
@@ -984,7 +987,7 @@ struct Song {
     MixSettings mix;             // ---- MXA-88
     int expanded = 0;            // song.machine.expanded, a song without limits: 256, 512 or 2048 operator slots
     MachineSettings machine;     // the converter (section 20)
-    Limits limits;               // song.limits (Limits.h)
+    Limits limits;               // song.limits (SongLimits.h)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)
     std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)

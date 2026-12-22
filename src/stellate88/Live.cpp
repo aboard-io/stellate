@@ -84,6 +84,7 @@ void Engine::emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at
     for (int i = 0; i < list.n; ++i) {
         const MNote& x = list.e[i];
         const uint64_t on = at + uint64_t(std::max(0.0, double(x.t) * stepSamples));
+        if (key >= 0 && !drum && x.n != key && x.n >= 0 && x.n < 128) trk[size_t(t)].kx[x.n] = trk[size_t(t)].kx[key]; // (the key's expression, on every note made of it)
         const int fl = x.flags & (MNote::G | MNote::A);
         if (on <= now) { if (lay < 0) noteOn(t, x.n, x.v, fl); else noteOnLayer(t, lay, x.n, x.v, fl); }
         else pushLive(on, ev::ON, t, x.n, x.v, fl, lay);
@@ -314,8 +315,9 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     key &= 127;
     keySeen.store((((keySeen.load(std::memory_order_relaxed) >> 12) + 1) & 0x7FFFF) << 12 | (src & 31) << 7 | key, std::memory_order_relaxed);
     KeyRoute r;
-    zoneRoute(src, key, vel, r);
-    if (r.n == 0) plainRoute(src, key, fallback, r); // no zone takes it: where it went before zones
+    const int rs = mpe.master(src); // (an MPE member's note goes where its zone's master's do)
+    zoneRoute(rs, key, vel, r);
+    if (r.n == 0) plainRoute(rs, key, fallback, r); // no zone takes it: where it went before zones
     KeyRoute& was = keyRoutes[src][key];
     for (int k = 0; k < was.n; ++k) { // struck again before it came up, the zones changed between: what it no longer plays comes up
         bool kept = false;
@@ -325,9 +327,13 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     was = r;
     thruDown(src, key, vel); // (60.5: the zones' THRU, the key as played)
     for (int i = 0; i < r.n; ++i) {
-        trk[size_t(r.t[i])].sustained[r.note[i]] = false;
-        trk[size_t(r.t[i])].polySlide[r.note[i]] = chSlide[src];
-        liveNoteOn(r.t[i], r.note[i], vel); // (recording: into each track it plays, section 59)
+        TrackRt& rt = trk[size_t(r.t[i])];
+        const int n = r.note[i];
+        rt.sustained[n] = false;
+        rt.kx[n].on = rs != src;
+        std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, rt.kx[n].v); // (what its channel said before it: the note starts there)
+        liveNoteOn(r.t[i], n, vel); // (recording: into each track it plays, section 59)
+        if (rs != src) for (int d = 0; d < XD_COUNT; ++d) recordExpr(r.t[i], n, d, rt.kx[n].v[d], true);
     }
 }
 
@@ -336,7 +342,7 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
     KeyRoute r = keyRoutes[src][key];
     keyRoutes[src][key].n = 0;
     thruUp(src, key, rvel);
-    if (r.n == 0) plainRoute(src, key, fallback, r); // (a key down before the engine had it: where a key goes now without zones)
+    if (r.n == 0) plainRoute(mpe.master(src), key, fallback, r); // (a key down before the engine had it: where a key goes now without zones)
     for (int i = 0; i < r.n; ++i) {
         const int t = r.t[i], note = r.note[i];
         TrackRt& rt = trk[size_t(t)];
@@ -364,16 +370,13 @@ void Engine::handleMidi(const MidiEvent& e) {
         if (down && !was) loopAct(loopSel, LA_CYCLE);
         return;
     }
+    if (mpeMessage(ch, type, e.d1 & 127, e.d2 & 127)) return; // (a zone, a bend range, one MPE note's expression: Mpe.h)
     // a key's own pressure: where the key went
     if (type == 0xA0) {
         const KeyRoute& r = keyRoutes[ch][e.d1 & 127];
         for (int i = 0; i < r.n; ++i) { trk[size_t(r.t[i])].polyPressure[r.note[i]] = float(e.d2 & 127) / 127.f; outPolyPressure(r.t[i], r.note[i], e.d2 & 127); }
         thruMsg(ch, e.status, e.d1, e.d2);
         return;
-    }
-    if (type == 0xB0 && e.d1 == 74) { // SLIDE: the keys down on this channel (one key, on an MPE keyboard)
-        chSlide[ch] = float(e.d2 & 127) / 127.f;
-        for (const KeyRoute& r : keyRoutes[ch]) for (int i = 0; i < r.n; ++i) trk[size_t(r.t[i])].polySlide[r.note[i]] = chSlide[ch];
     }
     if (type == 0xD0 || type == 0xE0 || type == 0xB0) thruMsg(ch, e.status, e.d1, e.d2); // (60.5: the zones' THRU)
     // the channel's messages: the tracks on the channel (or the selected one), and the tracks of the zones that listen
@@ -398,7 +401,7 @@ void Engine::handleMidi(const MidiEvent& e) {
         } else if (type == 0xD0) { // channel pressure (section 57.3)
             rt.pressure = float(e.d1 & 127) / 127.f;
         } else if (type == 0xE0) {
-            rt.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f * 2;
+            rt.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f * mpe.range[ch]; // (2 semitones, unless RPN 0 said otherwise)
         } else if (type == 0xB0) {
             switch (e.d1) {
             case 1: rt.modWheel = float(e.d2) / 127.f; break;
@@ -435,6 +438,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 }
                 break;
             case 67: rt.soft = float(e.d2) / 127.f; break;
+            case 74: rt.slide = clampf((float(e.d2) - SLIDE_REST) / 63, -1, 1); break;
             case 120: case 123: { // all sound off (now), all notes off (released)
                 releaseTrack(t, e.d1 == 120);
                 for (auto& s : rt.sustained) s = false;
@@ -447,7 +451,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 numLive = w;
                 break;
             }
-            case 121: rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; for (float& p : rt.polySlide) p = 0; chSlide[ch] = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
+            case 121: rt.slide = 0; rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false; rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;
             }
         }

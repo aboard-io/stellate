@@ -37,7 +37,7 @@ static Run play(Studio& studio, const Json& j, int pool) {
         const Status s = e.status();
         used.push_back(s.slots);
         if (s.slots > r.peak) { r.peak = s.slots; r.bar = s.bar; for (int t = 0; t < numTracks; ++t) r.at[t] = s.pool[t]; }
-        if (s.slots > poolPeriod) r.over += double(B) / 48000;
+        if (s.slots > poolSmall) r.over += double(B) / 48000;
     }
     const Status s = e.status();
     for (int t = 0; t < numTracks; ++t) r.stolen += s.stolen[t];
@@ -64,12 +64,12 @@ int main(int argc, char** argv) {
         if (d) closedir(d);
         std::sort(files.begin(), files.end());
     }
-    std::printf("pool %d (EXPANDED %d)\n%-40s %6s %6s %8s %8s\n", poolPeriod, poolExpanded, "song", "peak", "p99", "over s", "stolen");
+    std::printf("pool %d (EXPANDED %d)\n%-40s %6s %6s %8s %8s\n", poolSmall, poolMedium, "song", "peak", "p99", "over s", "stolen");
     for (const auto& f : files) {
         bool ok = false;
         const Json j = Json::parse(readFile(f), &ok);
         if (!ok) { std::printf("%s: does not parse\n", f.c_str()); continue; }
-        const Run big = play(studio, j, 100000), per = play(studio, j, poolPeriod);
+        const Run big = play(studio, j, 100000), per = play(studio, j, poolSmall);
         const std::string name = f.substr(f.find_last_of('/') + 1);
         std::printf("%-40s %6d %6d %8.1f %8u   at bar %d:", name.c_str(), big.peak, big.p99, big.over, per.stolen, big.bar + 1);
         for (int t = 0; t < numTracks; ++t) std::printf(" %d", big.at[t]);

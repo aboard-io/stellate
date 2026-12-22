@@ -161,8 +161,11 @@ function build(M) {
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)
+  // x: the note's own expression (src/stellate88/Mpe.h): b its bend in semitones, p its pressure, y its slide (CC 74, 64 at
+  // rest), each [t, v, t, v ...], t in steps from the note's start, read in straight lines, the last held
+  S.noteX = obj({ b: arr(num(-96, 1023, 0), 0, 256), p: arr(num(0, 1023, 0), 0, 256), y: arr(num(0, 1023, 0), 0, 256) });
   S.note = obj({ s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64) }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -189,7 +192,7 @@ function build(M) {
   S.track = obj({
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 3, 3), mute: bit(0), solo: bit(0), padMute: int(0, 255, 0), padSolo: int(0, 255, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
-    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'PERIOD', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
+    div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), insert, inserts: arr(insert, 0, 3), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
     // PARAPHONIC (section 65) on a POLY track; PLACE (67): where the track sits around the listener
     para: oneOf(['OFF', 'PARA', 'DIVIDE'], 'OFF'), paraTrig: oneOf(['ANY', 'FIRST'], 'ANY'),
     place: obj({ render: oneOf(['OFF', 'PHONES', 'SPEAKERS'], 'OFF'), az: num(-180, 180, 0), el: num(-90, 90, 0), dist: num(0.5, 50, 2), doppler: bit(0), air: bit(1) }),
@@ -324,11 +327,11 @@ function build(M) {
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
-    fold: nul(any(null)), // what the fold-down did to a song of more than sixteen tracks (section 22; ui/os/doc/fold.js)
-    machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
-    // what the song may use of the engine (src/stellate88/Limits.h), each a number or free (left out); no limits at all: a
+    fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
+    machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['LADDER', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C', 'D'], 'B'), led: bit(0) }), // expanded: 256, 512 or 2048 slots
+    // what the song may use of the engine (src/stellate88/SongLimits.h), each a number or free (left out); no limits at all: a
     // song from before them, on the rules it was made under
-    limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
+    limits: nul(obj({ tracks: int(0, 16, 0), voices: int(0, 1024, 0), operators: int(0, 65535, 0), slots: int(0, 4, 0), effects: int(0, 65535, 0), rate: int(0, 192000, 0), bits: int(0, 24, 0), memory: int(0, 1048576, 0), converter: oneOf(['CLEAN', 'LADDER', '8-BIT'], 'CLEAN') })),
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
     mix: obj({ consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), comp: bit(1), glue: num(0, 100, 30),
       tape: num(0, 100, 20), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
@@ -784,7 +787,7 @@ function build(M) {
     });
     return s;
   };
-  // more than sixteen tracks: folded into sixteen (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
+  // more tracks than there are: folded (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
   const Fold = (typeof window !== 'undefined' && window.S88Fold) || (typeof require === 'function' ? require('./fold.js') : null);
   S.fold = s => Fold ? Fold.fold(s) : s;
   // a chord whose notes all carry the same word (as an earlier screen wrote them): on its top note alone, the chord
@@ -816,6 +819,8 @@ function build(M) {
       for (const k of ['type', 'sample', 'table']) { const m = /** @type {Record<string, string>} */ (/** @type {any} */ (R)[k]), v = o[k]; if (typeof v === 'string' && Object.prototype.hasOwnProperty.call(m, v)) o[k] = m[v]; }
       for (const k in o) if (o[k] && typeof o[k] === 'object') walk(o[k]);
     };
+    // (the 16-bit converter's older name)
+    for (const o of [s.machine].concat(Array.isArray(s.tracks) ? s.tracks : [])) if (isObj(o) && o.dac === 'PERIOD') o.dac = 'LADDER';
     walk(s.tracks); walk(s.fx); walk(s.groups); walk(s.mix);
     if (isObj(s.remix) && typeof s.remix.mode === 'string' && Object.prototype.hasOwnProperty.call(R.mode, s.remix.mode)) s.remix.mode = R.mode[s.remix.mode];
     return s;

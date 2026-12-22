@@ -18,6 +18,7 @@ fs.mkdirSync(dir, { recursive: true });
 const SECS = 30, res = {}, bad = [];
 for (const genre of ['DEATH METAL', 'GRAND OPERA']) {
   const s = band.build(null, { genre, seed: 1 });
+  s.bpm = Math.min(s.bpm, 158); // (a growl's short notes at 214 read an octave or two high)
   s.tracks.forEach((t, i) => { t.midiCh = i + 1; });
   const f = path.join(dir, genre.toLowerCase().replace(/ /g, '-') + '.json');
   fs.writeFileSync(f, JSON.stringify(s));

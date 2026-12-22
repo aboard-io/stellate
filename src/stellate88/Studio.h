@@ -5,6 +5,7 @@
 #include "Engine.h"
 #include "Audio.h"
 #include "Json.h"
+#include <array>
 #include <functional>
 #include <map>
 #include <memory>
@@ -71,15 +72,15 @@ public:
     bool slicesToKit(int t, int si);
     int importSample(const float* mono, size_t n, double rate, const std::string& name);
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
-    // samples made on the machine (2 bytes a frame at 32 kHz) and the song's drawn tables (256 bytes a frame); EXPANDED
+    // samples made on the machine (2 bytes a frame) and the song's drawn tables (256 bytes a frame); EXPANDED
     // a larger RAM and a disk (for audio, when there is any: memStoreOf)
     MemoryTally memory() const;
     size_t ramRoom() const { return size_t(memory().room(MEM_RAM) / 2); } // sample frames that still fit
-    // the frames (at 32 kHz) a new sample may take: without the card what RAM has, at most 12 s; with it, the larger of
+    // the frames a new sample kept at this rate may take: without the card what RAM has, at most 12 s; with it, the larger of
     // a short one in RAM (8 s at most) and a long one on the disk (60 s at most: section 22, roadmap 14.6)
-    size_t sampleRoom() const;
+    size_t sampleRoom(double rate = 32000) const;
     Json budgetJson() const;
-    Json limitsJson() const;             // song.limits, what is used of each, the presets (Limits.h)
+    Json limitsJson() const;             // song.limits, what is used of each, the presets (SongLimits.h)
     bool setLimits(const Json& what);    // a preset's name, or the limits to set
     // ---- the AUDIO track and the hard-disk recorder (section 44): the takes and cubes the machine holds, by id
     const MediaStore& media() const { return med; }
@@ -149,6 +150,7 @@ public:
 private:
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
+    std::map<std::array<int, 4>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note -> their own expression (Mpe.h)
     std::unique_ptr<Engine> eng;
     Json doc;
     std::unique_ptr<Song> last; // what the last publish read (setValues starts from it)

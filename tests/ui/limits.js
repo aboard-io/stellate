@@ -1,9 +1,9 @@
-// LIMITS (ui/os/doc/limits.js, ui/os/app/limits.js; src/stellate88/Limits.h, tested by tests/s88limits.cpp): the commands, each one undo step
+// LIMITS (ui/os/doc/limits.js, ui/os/app/limits.js; src/stellate88/SongLimits.h, tested by tests/s88limits.cpp): the commands, each one undo step
 // on a valid song; a song from before limits starts from the rules it had; a new song is free; the presets the engine's.
 'use strict';
 const fs = require('fs'), path = require('path');
 module.exports = (H, assert) => {
-  const { M } = H, C = window.S88C, L = window.S88Limits, S = window.S88Schema, Doc = window.S88Doc;
+  const { M, V } = H, C = window.S88C, L = window.S88Limits, S = window.S88Schema, Doc = window.S88Doc;
   const T = {};
   T['limits: a new song is free; an older one shows its rules, and the first limit set on it keeps them; presets; undo'] = async () => {
     const start = M.song;
@@ -27,8 +27,19 @@ module.exports = (H, assert) => {
     assert(!M.song.limits, 'undone, it has none again');
     Doc.load(start);
   };
-  T['limits: the presets and the ranges are the engine\'s (src/stellate88/Limits.cpp)'] = async () => {
-    const src = fs.readFileSync(path.join(__dirname, '../../src/stellate88/Limits.cpp'), 'utf8');
+  T['limits: a song that says PERIOD opens with LADDER; a new song has the clean oscillators, an old one keeps its own'] = async () => {
+    const start = V.clone(M.song), old = V.clone(M.song);
+    old.machine = { dac: 'PERIOD' }; old.tracks[0].dac = 'PERIOD';
+    Doc.load(old); H.frames(1);
+    assert.strictEqual(M.song.machine.dac, 'LADDER'); assert.strictEqual(M.song.tracks[0].dac, 'LADDER');
+    assert.notStrictEqual(M.song.machine.dsp, 'D', 'an old song is left as it sounded');
+    assert.deepStrictEqual(window.S88Schema.validate(M.song), [], 'valid');
+    await C.exec('song.init', {}, { confirmed: true });
+    assert.strictEqual(M.song.machine.dsp, 'D');
+    Doc.load(start);
+  };
+  T['limits: the presets and the ranges are the engine\'s (src/stellate88/SongLimits.cpp)'] = async () => {
+    const src = fs.readFileSync(path.join(__dirname, '../../src/stellate88/SongLimits.cpp'), 'utf8');
     const list = [...src.matchAll(/^ {4}\{ "([^"]+)", "([^"]+)", "((?:[^"\\]|\\.)*)" \},$/gm)].map(m => ({ name: m[1], about: m[2], limits: JSON.parse(JSON.parse('"' + m[3] + '"')) }));
     assert.deepStrictEqual(JSON.parse(JSON.stringify(L.PRESETS)), list);
     const keys = [...src.matchAll(/^ {4}\{ "(\w+)", &Limits::/gm)].map(m => m[1]);

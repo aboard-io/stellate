@@ -1,4 +1,4 @@
-// The ISD-88's oscillator library (docs/STELLATE88.md section 31): an OSC's waves past the classic ones, as single cycles
+// The engine's oscillator library (docs/STELLATE88.md section 31): an OSC's waves past the classic ones, as single cycles
 // worked out once at load and kept band-limited as octave mip levels (level l keeps harmonics 1..512 >> l), so no wave
 // folds over on the high keys (a level is eight times as many points as harmonics at least, so the linear read's images
 // stay 60 dB down). A wave is a row of frames; an OSC's SHAPE (its `pos`) moves along the row between them.

@@ -54,7 +54,6 @@ song.bpm value=104
 song.swing value=54
 song.key value=2
 song.scale value="DORIAN"
-machine.expanded
 # the verse's chords, then the chorus's: both from the home chord, so a pattern written on D minor follows either
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["I", "MIN"], ["VII", "MAJ"]])
 prog.new

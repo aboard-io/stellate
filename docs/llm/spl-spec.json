@@ -5582,6 +5582,12 @@
     "midi.clockIn": [
       "value"
     ],
+    "midi.mpe": [
+      "value"
+    ],
+    "midi.mpeBend": [
+      "value"
+    ],
     "midi.offset": [
       "p",
       "value"

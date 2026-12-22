@@ -4,7 +4,7 @@
 // or passed on as SPL. What a case is, and what may stand in it, is ui/os/core/rack-case.js. Defines window.S88CasePage.
 (function (root) {
 'use strict';
-const K = () => root.S88RackCase, R = () => root.S88Racks, HW = () => root.S88HostWindow, MC = () => root.S88Micro;
+const K = () => root.S88RackCase, R = () => root.S88Racks, H = () => root.S88Hosts, MC = () => root.S88Micro;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /** the page's hooks, from ui/rack-studio.js: { state, rackNow, edit, addModule, panelHtml, say, lib, draw, song, mountRack, scale } */
@@ -115,7 +115,7 @@ async function wrote() {
 
 // ---- the whole rack as SPL, and by name
 function splHtml() {
-  const mine = HW() ? HW().saved().filter(p => p.id === 'rack') : [];
+  const mine = H().saved().filter(p => p.id === 'rack');
   return `<aside class="rc-drawer is-wide" aria-label="Save and share"><div class="rc-find"><input data-rc-name aria-label="Name" value="${esc(C.name || P.rackNow().entry.name)}"><button type="button" data-rc-act="save">Save</button></div>${mine.length ? `<div class="rc-saved">${mine.map((p, i) => `<button type="button" data-rc-load="${i}">${esc(p.name)}</button>`).join('')}</div>` : ''}<textarea data-rc-spl spellcheck="false" aria-label="This rack as SPL">${esc(C.spl)}</textarea><div class="rc-find"><button type="button" data-rc-act="copy">Copy</button><button type="button" data-rc-act="use">Use this SPL</button></div></aside>`;
 }
 
@@ -183,7 +183,7 @@ const toggle = k => { C.open = C.open === k ? '' : k; if (C.open === 'spl') C.sp
 const ACTS = {
   modules: () => { C.open = C.open === 'write' ? 'modules' : C.open === 'modules' ? '' : 'modules'; P.draw(); }, case: () => toggle('case'), spl: () => toggle('spl'), write: () => { C.open = 'write'; P.draw(); },
   put: async () => { if (C.wrote) { C.open = 'modules'; for (const d of C.wrote) await P.addModule(d); } },
-  save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; HW().save(name, P.state.track); P.say(name + ' saved'); P.draw(); },
+  save: () => { const i = P.state.el.querySelector('[data-rc-name]'), name = i.value.trim().slice(0, 24); if (!name) { i.focus(); return; } C.name = name; const no = H().save(P.song(), P.state.track, name); P.say(no || name + ' saved', !!no); P.draw(); },
   copy: async () => { try { await navigator.clipboard.writeText(P.state.el.querySelector('[data-rc-spl]').value); P.say('Copied'); } catch (_) { P.say('This browser does not let a page copy. Select the text instead.', true); } },
   use: async () => { const src = P.state.el.querySelector('[data-rc-spl]').value; use(src); },
 };
@@ -203,7 +203,7 @@ function bind(el, page) {
     else if (grp) { C.group = grp.dataset.rcGroup; P.draw(); }
     else if (card && (ev.detail === 0 || ev.pointerType === 'touch')) P.addModule(defs(P.rackNow().graph)[Number(card.dataset.rcDef)]);
     else if (cs) P.edit('CASE', g => { K().start(g, K().CASES[Number(cs.dataset.rcCase)]); return true; }, K().CASES[Number(cs.dataset.rcCase)].name);
-    else if (ld) use(HW().saved().filter(p => p.id === 'rack')[Number(ld.dataset.rcLoad)].src);
+    else if (ld) use(H().saved().filter(p => p.id === 'rack')[Number(ld.dataset.rcLoad)].src);
     else if (pt) P.mountRack(pt.dataset.rcPatch, { fresh: true });
     else if (em) begin(Number(em.dataset.rcEmpty));
   });

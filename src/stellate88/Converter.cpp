@@ -1,4 +1,4 @@
-// The ISD-88's converter (Converter.h; spec section 20).
+// The converters' models: LADDER and 8-BIT (Converter.h; spec section 20).
 #include "Converter.h"
 #include <algorithm>
 #include "Maths.h"
@@ -14,7 +14,7 @@ constexpr float TONE = 3.2e-6f;      // the clock's feedthrough, a square at the
 constexpr double FILTER_HZ = 17500, FILTER_Q = 1.0, POLE_HZ = 22000;
 constexpr float LIFT = 0.082f;    // the droop's correction: +1 dB at 10 kHz, +1.8 at 15
 constexpr float QUIET = 1e-7f;
-// the ISD-86 (8-BIT): looser resistors, a lower filter, a louder floor
+// 8-BIT: looser resistors, a lower filter, a louder floor
 constexpr double SIGMA8 = 2e-3, SKEW8 = 6e-4;
 constexpr float NOISE8 = 8.7e-4f, TONE8 = 1e-4f;
 constexpr double FILTER8_HZ = 11000, FILTER8_Q = 0.8, POLE8_HZ = 13000;
@@ -150,7 +150,7 @@ void Converter::process(float* L, float* R, int i0, int i1, bool live) {
                 // the mix at the tick (a sample later, so four points around it: a 4-point cubic)
                 const float t = 1 - a, p0 = x3[c], p1 = x2[c], p2 = x1[c], p3 = x[c];
                 const float xi = p1 + 0.5f * t * ((p2 - p0) + t * ((2 * p0 - 5 * p1 + 4 * p2 - p3) + t * (3 * (p1 - p2) + p3 - p0)));
-                const uint32_t cd = eight ? uint32_t(std::clamp(std::lrint(xi * 64.f), -128L, 127L) + 128) << 8 // (the ISD-86: the word in the high byte)
+                const uint32_t cd = eight ? uint32_t(std::clamp(std::lrint(xi * 64.f), -128L, 127L) + 128) << 8 // (8-BIT: the word in the high byte)
                                           : uint32_t(std::clamp(std::lrint(xi * 16384.f), -32768L, 32767L) + 32768);
                 const float lev = lad->level(cd) + add;
                 const float A = lad->glitch(cd) - lad->glitch(code[c]);

@@ -1,4 +1,4 @@
-// The ISD-88 rev B's SIMD voice engine: the voices of a POLY track (one patch) run four at a time, one voice per
+// The engine's SIMD voice engine: the voices of a POLY track (one patch) run four at a time, one voice per
 // lane. Every control block (envelopes, LFOs, routes, the operators' constants) is worked out first for each voice
 // in turn, exactly as the reference does it (Synth.cpp's voiceControl, so the engine's dice are drawn in the same
 // order); then the blocks' samples run with the four voices side by side: the classic waves and FM in the lanes
@@ -94,6 +94,14 @@ inline f4 blep44(d4 p, d4 dt) {
     if (!simd::any(lo | hi)) return f4(0);
     const f4 a = blepR4(p / dt), b = blepR4((p - 1) / dt);
     return sel(narrow(lo), a, sel(narrow(hi), b, f4(0)));
+}
+inline f4 edge4(d4 p, d4 dt, bool fine) { // (the fine one a lane at a time: the reference's own, and only near an edge)
+    if (!fine) return blep44(p, dt);
+    const m4 near = p < double(isd::FineStep::HALF) * dt | p > 1 - double(isd::FineStep::HALF) * dt;
+    if (!simd::any(near)) return f4(0);
+    f4 y;
+    for (int l = 0; l < 4; ++l) y[l] = eng::edge(p[l], dt[l], true);
+    return y;
 }
 inline f4 tanh4(f4 x) {
     const f4 x2 = x * x;
@@ -392,11 +400,11 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                             } else switch (o.wave) {
                                 case W_SINE: w = fsin4(p); break;
                                 case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
-                                case W_SAW: w = simd::tof(2 * p - 1) - 2 * blep44(p, dtp); break;
+                                case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp, b0.fine); break;
                                 default: { // W_PULSE
                                     d4 t2 = p - pw;
                                     t2 = sel(t2 < 0, t2 + 1, t2);
-                                    w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * blep44(p, dtp) - 2 * blep44(t2, dtp);
+                                    w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp, b0.fine) - 2 * edge4(t2, dtp, b0.fine);
                                     break;
                                 }
                             }
@@ -492,12 +500,12 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
                         } else switch (o.wave) {
                             case W_SINE: w = fsin4(p); break;
                             case W_TRIANGLE: w = simd::tof(sel(p < 0.5, 4 * p - 1, 3 - 4 * p)); break;
-                            case W_SAW: w = simd::tof(2 * p - 1) - 2 * blep44(p, dtp); break;
+                            case W_SAW: w = simd::tof(2 * p - 1) - 2 * edge4(p, dtp, b0.fine); break;
                             case W_PULSE: {
                                 const d4 pw = simd::tod(pwv[k]);
                                 d4 t2 = p - pw;
                                 t2 = sel(t2 < 0, t2 + 1, t2);
-                                w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * blep44(p, dtp) - 2 * blep44(t2, dtp);
+                                w = sel(narrow(p < pw), f4(1), f4(-1)) + 2 * edge4(p, dtp, b0.fine) - 2 * edge4(t2, dtp, b0.fine);
                                 break;
                             }
                             default: break;

@@ -1,4 +1,4 @@
-// The ISD-88 rev B's anti-aliasing (spec section 12): what keeps the chip's nonlinearities and hard edges from
+// The engine's anti-aliasing (spec section 12): what keeps the chip's nonlinearities and hard edges from
 // folding back below 20 kHz.
 //
 //   Adaa1Tanh    the DRIVE shaper, tanh with first-order antiderivative anti-aliasing: the output is the mean
@@ -173,5 +173,22 @@ private:
     uint64_t old = 0;
 };
 
+// The edge of a saw or a pulse, band-limited by a windowed sinc 24 samples long (Kaiser, 70 dB; its half-way point at 0.448 of
+// the rate, 21.5 kHz at 48): flat to 17 kHz, and what folds back lands above 22. c[]: the kernel's integral up to |x| samples
+// before its middle, so the residual of a unit step is c before the step and -c after it. For the songs that ask (dsp D);
+// the others keep the four-sample one (VoiceDsp.h, blep4), 2.5 dB down at 10 kHz.
+struct FineStep {
+    static constexpr int HALF = 12, OS = 128;
+    float c[HALF * OS + 2] = {};
+    FineStep();
+    float at(double x) const {
+        const double a = (x < 0 ? -x : x) * OS;
+        if (!(a < HALF * OS)) return 0;
+        const int i = int(a);
+        const float y = c[i] + (c[i + 1] - c[i]) * float(a - i);
+        return x < 0 ? y : -y;
+    }
+};
+extern const FineStep fineStep;
 } // namespace isd
 } // namespace s88

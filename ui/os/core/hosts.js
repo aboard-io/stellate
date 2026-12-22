@@ -266,6 +266,17 @@ const presetOps = (song, t, d) => {
 };
 
 define({ id: 'rack', title: 'RACK', about: 'A modular rack as the track\'s voice.', face: 'rack', in: { notes: true, audio: false } });
-root.S88Hosts = { SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
+// ======================================================================= the instruments kept by name, in this browser, each its own script
+const KEPT = 's88.instruments';
+/** @returns {{ name: string, id: string, src: string }[]} */
+const saved = () => { try { return JSON.parse(root.localStorage.getItem(KEPT) || '[]'); } catch (e) { return []; } };
+/** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
+function save(song, t, name) {
+  const a = at(song, t), src = a && write(song, t); if (!name || !a || !src) return 'No instrument to save';
+  const list = saved().filter(p => p.name !== name).concat([{ name, id: a.id, src: src.replace(/(\bname: )"[^"]*"/, (/** @type {string} */ _, /** @type {string} */ k) => k + JSON.stringify(name)) }]);
+  try { root.localStorage.setItem(KEPT, JSON.stringify(list)); return ''; } catch (e) { return 'This browser has no room for it. Copy its script instead.'; }
+}
+
+root.S88Hosts = { saved, save, SLOTS, rackIn, effectOf, effectNames, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
 if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)
 })();

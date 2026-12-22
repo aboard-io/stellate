@@ -1,4 +1,4 @@
-// The ISD-88 rev B's filters: setting them, and keeping them clean (Filter.h has the per-sample work).
+// The engine's filters: setting them, and keeping them clean (Filter.h has the per-sample work).
 #include "Filter.h"
 #include "Maths.h"
 

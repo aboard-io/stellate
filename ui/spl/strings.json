@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5397,
+ "count": 5401,
  "strings": [
   {
    "id": "001698d357",
@@ -7192,6 +7192,13 @@
    ]
   },
   {
+   "id": "2eb3cb4058",
+   "text": "Two waves that excite each other. Press to couple them, slide to part them.",
+   "at": [
+    "presets/touch:63 map:about"
+   ]
+  },
+  {
    "id": "2eb81231c3",
    "text": "One peak",
    "at": [
@@ -7795,7 +7802,7 @@
    "id": "32025f38c4",
    "text": "NEW RIVER: ",
    "at": [
-    "songs/new-river:282 say"
+    "songs/new-river:281 say"
    ]
   },
   {
@@ -13815,6 +13822,13 @@
    "text": "Lip on the reed",
    "at": [
     "libraries/gm-bank-ext:106 control(tip)"
+   ]
+  },
+  {
+   "id": "5973bd99a5",
+   "text": "Slide moves the vowel, pressure leans the singers in.",
+   "at": [
+    "presets/touch:26 map:about"
    ]
   },
   {
@@ -21262,6 +21276,13 @@
    "text": "Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz).",
    "at": [
     "libraries/west200-shapers:97 @module about"
+   ]
+  },
+  {
+   "id": "89a96c9c3c",
+   "text": "Slide crosses the cube, pressure goes into it and opens the filter.",
+   "at": [
+    "presets/touch:10 map:about"
    ]
   },
   {
@@ -32630,6 +32651,13 @@
    ]
   },
   {
+   "id": "d281065bc3",
+   "text": "Pressure brightens it, slide folds a third wave in.",
+   "at": [
+    "presets/touch:43 map:about"
+   ]
+  },
+  {
    "id": "d2893a1f24",
    "text": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release",
    "at": [
@@ -33338,7 +33366,7 @@
    "at": [
     "songs/channel-88:278 say",
     "songs/karaoke-mall:299 say",
-    "songs/new-river:282 say",
+    "songs/new-river:281 say",
     "songs/quarterly-results:205 say"
    ]
   },
@@ -35347,7 +35375,7 @@
    "id": "e35530949a",
    "text": " TRACKS",
    "at": [
-    "songs/new-river:282 say",
+    "songs/new-river:281 say",
     "studios/grain-study:28 say",
     "studios/oscillator-study:42 say",
     "studios/tape-study:28 say"

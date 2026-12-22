@@ -197,7 +197,7 @@ int main(int argc, char** argv) {
         r.studio.setSong(songOf(track("A", patch(4), "") + "," + track("B", patch(4), ""), "[{\"id\":\"s1\",\"pats\":[0,0]}]", "[]", true));
         r.run(1);
         const int expanded = e.status().slotsMax;
-        check(period == poolPeriod && expanded == poolExpanded && poolExpanded == 2 * poolPeriod, "EXPANDED doubles the pool (" + std::to_string(period) + " to " + std::to_string(expanded) + ")");
+        check(period == poolSmall && expanded == poolMedium && poolMedium == 2 * poolSmall, "EXPANDED doubles the pool (" + std::to_string(period) + " to " + std::to_string(expanded) + ")");
         // a big choir: four tracks of four singers in four-note chords ask more than the period pool holds
         std::string choir, pats;
         for (int t = 0; t < 4; ++t) {
@@ -255,7 +255,7 @@ int main(int argc, char** argv) {
         std::vector<float> forty(size_t(32000 * 40), 0.1f), four(size_t(32000 * 4), 0.1f);
         const int p = st.importSample(forty.data(), forty.size(), 32000, "LONG");
         const long pf = p >= 0 ? long(st.bank().samples[size_t(p)].length()) : 0;
-        check(p >= 0 && pf == 32000L * sampleSecsPeriod, "without the card a sample is 12 s at most (" + std::to_string(pf / 32000.0) + " s)");
+        check(p >= 0 && pf == 32000L * sampleSecsSmall, "without the card a sample is 12 s at most (" + std::to_string(pf / 32000.0) + " s)");
         st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]", true));
         const long ram0 = st.memory().used[MEM_RAM];
         const int q = st.importSample(forty.data(), forty.size(), 32000, "LONGER"), sh = st.importSample(four.data(), four.size(), 32000, "SHORT");
@@ -273,7 +273,7 @@ int main(int argc, char** argv) {
         bool saidLong = false, saidShort = false;
         for (const auto& o : r["period"]["out"].items()) { if (o["name"].str("") == "LONGER") saidLong = o["why"].str("") == "long"; if (o["name"].str("") == "SHORT") saidShort = true; }
         check(onDisk && inRam && r["kinds"]["longSamples"].num(0) > 0, "the tally item by item: each where it lives");
-        check(saidLong && !saidShort && r["period"]["ram"].num(0) == double(ramPeriod), "without the card: the 40 s sample said (longer than the period machine makes), the short one not");
+        check(saidLong && !saidShort && r["period"]["ram"].num(0) == double(ramSmall), "without the card: the 40 s sample said (longer than the period machine makes), the short one not");
     }
 
     // ---- every demo song fits its machine's pool (RIVER asks for EXPANDED: its singer and choir, honestly priced, pass 256), and a render is the same twice

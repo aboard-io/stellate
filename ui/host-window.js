@@ -8,10 +8,9 @@
 const H = () => root.S88Hosts, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88, HW = () => root.S88HwControls, song = () => M() && M().song;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clone = x => JSON.parse(JSON.stringify(x)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const KEY = 's88.instruments';
 const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, listening: false, held: new Map(), at: null, seen: '' };
 const at = () => (H() && song() ? H().at(song(), W.t) : null);
-const saved = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+const saved = () => H().saved();
 const act = a => root.S88SplHome.act(a);
 const dispatch = (ops, label, merge) => ops.length && Doc().dispatch(ops, { label, merge });
 const say = (text, bad) => { W.say = text; const e = W.el && W.el.querySelector('.hw-say'); if (e) { e.textContent = text; e.classList.toggle('is-bad', !!bad); } };
@@ -57,11 +56,7 @@ async function load(src, ti = W.t) {
   const r = H().presetOps(song(), ti, d.data); if (r.error) return say(r.error, true), false;
   dispatch(r.ops, 'INSTRUMENT ' + (d.data.name || '')); return true;
 }
-function save(name, t = W.t) {
-  const src = H().write(song(), t), a = H().at(song(), t), list = saved().filter(p => p.name !== name); if (!name || !src) return;
-  list.push({ name, id: a.id, src: src.replace(/(\bname: )"[^"]*"/, (_, a) => a + JSON.stringify(name)) });
-  try { localStorage.setItem(KEY, JSON.stringify(list)); say(name + ' saved'); } catch (e) { say('This browser has no room for it. Copy its script instead.', true); }
-}
+function save(name, t = W.t) { const no = H().save(song(), t, name); say(no || name + ' saved', !!no); }
 function presetList() {
   const a = at(); if (!a) return []; const mine = saved().filter(p => p.id === a.id).map(p => ({ group: 'Saved', name: p.name, go: () => load(p.src) }));
   if (a.kind === 'rack') { const RS = root.S88RackStudio, it = (RS.state.data ? RS.state.data.racks : loadRacks()).find(r => r.design === a.name), set = it ? loadRacks().filter(r => r.cabinet === it.cabinet) : []; return set.map(r => ({ group: 'Patches', name: r.title, on: r === it || r.design === a.name, go: () => RS.mountRack(r.id, { track: W.t }) })).concat(mine); }
