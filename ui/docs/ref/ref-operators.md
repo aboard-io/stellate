@@ -733,7 +733,7 @@ See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articula
 
 ## NET
 
-Units joined two-way: anything playing anything.
+Plays a patch of joined parts, such as a bow, a string and a body, in which each part acts on the others.
 
 Models: BOWED STRING, REED CELLO, CROWD PIANO, GROWING DRUM, DOUBLE VOICE, GONG LION, EIGHT CORNERS, PLAIN.
 
@@ -741,9 +741,9 @@ Table: Controls of NET
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **X** | 0 to 127 | The first knob, wherever the cables of the patch take it. |
-| **Y** | 0 to 127 | The second knob. |
-| **Z** | 0 to 127 | The third knob. |
+| **X** | 0 to 127 | Turns the first knob of the patch, wherever its cables go. |
+| **Y** | 0 to 127 | Turns the second knob of the patch. |
+| **Z** | 0 to 127 | Turns the third knob of the patch. |
 
 ```spl alone
 track.select t=2
@@ -756,9 +756,11 @@ song.tracks[2].patch.ops[0].pos: was 85, now 0
 song.tracks[2].patch.ops[0].posY: was 64, now 0
 ```
 
+See also: [`design.net`](cmd-design.md#design-net), [`BUILT`](ref-operators.md#built).
+
 ## WILD
 
-Shouts, birds, machines and strange bodies, all synthesis.
+Computes people who shout, birds, machines, insects, ice and strange bodies.
 
 Models: SHOUT, CROWD, ANSWER, SYRINX, GEARS, PRESS, STEAM, BRAKE, SWARM, SCRAPE, ICE, WHISTLER, BODY.
 
@@ -766,72 +768,72 @@ Table: Controls of WILD
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **EFFORT** (SHOUT, CROWD, ANSWER) | 0 to 127 | From a murmur to a yell: brighter, tighter, the jaw wider. |
-| **SIZE** (SHOUT, CROWD, ANSWER) | 0 to 127 | The throat: a giant, a man, a woman, a child. |
-| **ROUGH** (SHOUT, CROWD, ANSWER) | 0 to 127 | The folds overblown: cycles in pairs, then fours, then none alike. |
-| **WORD** (SHOUT, ANSWER) | 0 to 127 | Ah yeah hey go ho woo oi yo huh no whoa up. |
-| **WORD** (CROWD) | 0 to 127 | Anything at 0, then AH YEAH HEY GO HO WOO OI YO HUH NO WHOA UP. |
-| **PEOPLE** (SHOUT) | 0 to 127 | One person, up to twelve. |
-| **PEOPLE** (CROWD) | 0 to 127 | Three people, ten, then thousands behind them. |
-| **EARS** (ANSWER) | 0 to 127 | How little of their own note they need to hear. |
-| **APART** (SHOUT, ANSWER) | 0 to 127 | How far from each other in pitch and time. |
-| **TOGETHER** (CROWD) | 0 to 127 | Each when they like, or all on the beat. |
-| **FAR** (SHOUT, CROWD) | 0 to 127 | How far away they are. |
-| **HOLD** (ANSWER) | 0 to 127 | How long they shout after the note has gone. |
-| **AGE** (SHOUT, CROWD, ANSWER) | 0 to 127 | Young and clear to old and shaking. |
-| **TAPE** (SHOUT) | 0 to 127 | The throat and the word sped up with the key, as a sampler did. |
-| **PRESSURE** (SYRINX) | 0 to 127 | The breath: short syllables, longer, then no gap between them. |
-| **SHAPE** (SYRINX) | 0 to 127 | Each syllable: dips, rises, arches, falls, dips. |
-| **SWEEP** (SYRINX) | 0 to 127 | How far each syllable moves in pitch. |
-| **SPEED** (SYRINX) | 0 to 127 | Syllables a second, 1.5 to 45. |
-| **PHRASE** (SYRINX) | 0 to 127 | Hold, trill, speeding up, two notes, warble, buzz, flourish, threes. |
-| **SECOND** (SYRINX) | 0 to 127 | The other half of the throat sings too: close, to a twelfth above. |
-| **TONE** (SYRINX) | 0 to 127 | A pure whistle to a harsh string of pulses. |
-| **SIZE** (SYRINX) | 0 to 127 | The windpipe: a wren to a crane. |
-| **BREATH** (SYRINX) | 0 to 127 | Air in the tone. |
-| **LOAD** (GEARS, PRESS, STEAM) | 0 to 127 | How hard it works. |
-| **SIZE** (GEARS, STEAM) | 0 to 127 | The casing or the chimney, small to large. |
-| **METAL** (PRESS) | 0 to 127 | What it strikes: a tuned rail, a bar, a plate. |
-| **WEAR** (GEARS, PRESS) | 0 to 127 | Good as new to nearly broken. |
-| **WHISTLE** (STEAM) | 0 to 127 | The whistle, on the key. |
-| **SPEED** (GEARS, PRESS, STEAM, BRAKE) | 0 to 127 | Turns or strokes a beat: 1/4 1/2 1 1.5 2 3 4 6 8 12 16 24 32. |
-| **BEARING** (GEARS) | 0 to 127 | A flaw in the bearing, tapped as each ball passes. |
-| **BELT** (GEARS) | 0 to 127 | The belt: its hum, and the slap of its join. |
-| **CHORD** (STEAM) | 0 to 127 | The other two bells of the whistle. |
-| **RING** (GEARS, PRESS) | 0 to 127 | How long the metal rings. |
-| **SPIN UP** (GEARS) | 0 to 127 | How long it takes to get to speed, and to stop. |
-| **AIR** (PRESS, STEAM) | 0 to 127 | Valves and leaks. |
-| **PRESS** (BRAKE) | 0 to 127 | How hard the shoe is pressed. |
-| **MODE** (BRAKE) | 0 to 127 | Which note of the disc sings. |
-| **WARP** (BRAKE) | 0 to 127 | The disc out of true: in and out once a turn. |
-| **GRIT** (BRAKE) | 0 to 127 | The rub under the squeal. |
-| **GROAN** (BRAKE) | 0 to 127 | The shoe sticks and lets go. |
-| **STOP** (BRAKE) | 0 to 127 | How soon the brake wins. The squeal grows as it slows. |
-| **STIR** (SWARM) | 0 to 127 | How restless they are. |
-| **WIDE** (SWARM) | 0 to 127 | How large the swarm is, and how near you stand. |
-| **WING** (SWARM) | 0 to 127 | A soft hum to a hard buzz. |
-| **COUNT** (SWARM) | 0 to 127 | One to sixteen. |
-| **APART** (SWARM) | 0 to 127 | How unlike their notes are. |
-| **TOGETHER** (SWARM) | 0 to 127 | They listen, and fall into step. |
-| **CHIRP** (SWARM) | 0 to 127 | Flying at 0, then chirping, faster. |
-| **PRESS** (SCRAPE) | 0 to 127 | How hard the point is pressed. |
-| **STUFF** (SCRAPE) | 0 to 127 | Wood to steel. |
-| **ROUGH** (SCRAPE) | 0 to 127 | Even ridges, on the key, to broken stone. |
-| **SPEED** (SCRAPE) | 0 to 127 | The hand. At the middle the ridges pass at the key. |
-| **ROLL** (SCRAPE) | 0 to 127 | A point that slides, or a ball that rolls. |
-| **RING** (SCRAPE) | 0 to 127 | How long it rings. |
-| **BLOW** (ICE, WHISTLER) | 0 to 127 | How hard the crack. |
-| **FAR** (ICE, WHISTLER) | 0 to 127 | How far it has come: a click, a chirp, a long fall. |
-| **HOPS** (ICE, WHISTLER) | 0 to 127 | How many times it comes back. |
-| **RING** (ICE) | 0 to 127 | How long the ice holds its note. |
-| **LAST** (WHISTLER) | 0 to 127 | How well each hop survives. |
-| **AIR** (ICE, WHISTLER) | 0 to 127 | The hiss with it. |
-| **STRIKE** (BODY) | 0 to 127 | What strikes, soft to hard; or how much of what feeds it gets in. |
-| **SHAPE** (BODY) | 0 to 127 | A string, a bar, a drumhead, a plate, a bell. |
-| **SIZE** (BODY) | 0 to 127 | Small to large. The middle is the key. |
-| **STUFF** (BODY) | 0 to 127 | Rubber, wood, metal, glass. |
-| **RING** (BODY) | 0 to 127 | How long it rings. |
-| **MELT** (BODY) | 0 to 127 | The shape goes on to a bell while it rings, sooner. |
+| **EFFORT** (SHOUT, CROWD, ANSWER) | 0 to 127 | Sets how hard they shout, from a murmur to a yell. |
+| **SIZE** (SHOUT, CROWD, ANSWER) | 0 to 127 | Sets the size of the throat, from a giant to a child. |
+| **ROUGH** (SHOUT, CROWD, ANSWER) | 0 to 127 | Sets how rough the voice is. High up, it breaks into the octave below and then into noise. |
+| **WORD** (SHOUT, ANSWER) | 0 to 127 | Sets the word: AH, YEAH, HEY, GO, HO, WOO, OI, YO, HUH, NO, WHOA or UP. |
+| **WORD** (CROWD) | 0 to 127 | Sets the word of the crowd. At 0, each person shouts what they like. |
+| **PEOPLE** (SHOUT) | 0 to 127 | Sets how many people shout, from one to twelve. |
+| **PEOPLE** (CROWD) | 0 to 127 | Sets how large the crowd is, from three people to thousands. |
+| **EARS** (ANSWER) | 0 to 127 | Sets how little of a note the people need to hear before they take it up. |
+| **APART** (SHOUT, ANSWER) | 0 to 127 | Sets how far apart the people are in pitch, time and place. |
+| **TOGETHER** (CROWD) | 0 to 127 | Sets how much the crowd shouts on the beat. |
+| **FAR** (SHOUT, CROWD) | 0 to 127 | Sets how far away they are. |
+| **HOLD** (ANSWER) | 0 to 127 | Sets how long the people hold a note after it stops. |
+| **AGE** (SHOUT, CROWD, ANSWER) | 0 to 127 | Sets how old the voices are, from clear to shaking. |
+| **TAPE** (SHOUT) | 0 to 127 | Moves the throat and the speed with the key, as a recording played faster does. |
+| **PRESSURE** (SYRINX) | 0 to 127 | Sets how hard the bird blows. |
+| **SHAPE** (SYRINX) | 0 to 127 | Sets the line of a syllable: a dip, a rise, an arch or a fall. |
+| **SWEEP** (SYRINX) | 0 to 127 | Sets how far the pitch of a syllable moves. |
+| **SPEED** (SYRINX) | 0 to 127 | Sets how many syllables it sings a second. |
+| **PHRASE** (SYRINX) | 0 to 127 | Sets the phrase that the bird repeats. At 0 a key holds one syllable. |
+| **SECOND** (SYRINX) | 0 to 127 | Adds the other side of the throat, at an interval above the first. |
+| **TONE** (SYRINX) | 0 to 127 | Sets the tone, from a whistle to a rasp. |
+| **SIZE** (SYRINX) | 0 to 127 | Sets the length of the windpipe, from a small bird to a crane. |
+| **BREATH** (SYRINX) | 0 to 127 | Sets how much breath is heard. |
+| **LOAD** (GEARS, PRESS, STEAM) | 0 to 127 | Sets how hard the machine works. |
+| **SIZE** (GEARS, STEAM) | 0 to 127 | Sets the size of the machine. |
+| **METAL** (PRESS) | 0 to 127 | Sets what the press strikes: a rail, a bar or a plate. |
+| **WEAR** (GEARS, PRESS) | 0 to 127 | Sets how worn the parts are. |
+| **WHISTLE** (STEAM) | 0 to 127 | Adds the steam whistle, at the pitch of the key. |
+| **SPEED** (GEARS, PRESS, STEAM, BRAKE) | 0 to 127 | Sets how fast the machine turns, in steps of the tempo. |
+| **BEARING** (GEARS) | 0 to 127 | Adds a damaged bearing, which clicks as it turns. |
+| **BELT** (GEARS) | 0 to 127 | Adds the slap of a belt. |
+| **CHORD** (STEAM) | 0 to 127 | Sets the notes of the whistle. |
+| **RING** (GEARS, PRESS) | 0 to 127 | Sets how long the metal rings. |
+| **SPIN UP** (GEARS) | 0 to 127 | Sets how long the machine takes to reach the note, and to stop. |
+| **AIR** (PRESS, STEAM) | 0 to 127 | Sets how much air or steam escapes. |
+| **PRESS** (BRAKE) | 0 to 127 | Sets how hard the brake is pressed. |
+| **MODE** (BRAKE) | 0 to 127 | Sets which of the notes of the disc sings. |
+| **WARP** (BRAKE) | 0 to 127 | Sets how uneven the disc is. |
+| **GRIT** (BRAKE) | 0 to 127 | Sets how much grit is on the disc. |
+| **GROAN** (BRAKE) | 0 to 127 | Adds the low groan of a slow wheel. |
+| **STOP** (BRAKE) | 0 to 127 | Sets how soon the wheel slows to a stop. At 0 it does not stop. |
+| **STIR** (SWARM) | 0 to 127 | Sets how restless the insects are. |
+| **WIDE** (SWARM) | 0 to 127 | Sets how wide the swarm is, from left to right. |
+| **WING** (SWARM) | 0 to 127 | Sets the sound of the wings, from a hum to a rasp. |
+| **COUNT** (SWARM) | 0 to 127 | Sets how many insects there are, up to sixteen. |
+| **APART** (SWARM) | 0 to 127 | Sets how far apart the insects are in pitch. |
+| **TOGETHER** (SWARM) | 0 to 127 | Sets how much the insects fall into step. |
+| **CHIRP** (SWARM) | 0 to 127 | Sets how fast the insects chirp. At 0 they drone. |
+| **PRESS** (SCRAPE) | 0 to 127 | Sets how hard the point is pressed. |
+| **STUFF** (SCRAPE) | 0 to 127 | Sets what is scraped, from wood to steel. |
+| **ROUGH** (SCRAPE) | 0 to 127 | Sets how rough the surface is, from even ridges to broken stone. |
+| **SPEED** (SCRAPE) | 0 to 127 | Sets how fast the point moves. |
+| **ROLL** (SCRAPE) | 0 to 127 | Changes the point that slides to a ball that rolls. |
+| **RING** (SCRAPE) | 0 to 127 | Sets how long the object rings. |
+| **BLOW** (ICE, WHISTLER) | 0 to 127 | Sets how hard the ice is struck, or how strong the lightning is. |
+| **FAR** (ICE, WHISTLER) | 0 to 127 | Sets how far away it is. A longer way spreads the high and low notes further apart. |
+| **HOPS** (ICE, WHISTLER) | 0 to 127 | Sets how many times the sound returns. |
+| **RING** (ICE) | 0 to 127 | Sets how long the ice rings. |
+| **LAST** (WHISTLER) | 0 to 127 | Sets how much of the whistle is left each time it returns. |
+| **AIR** (ICE, WHISTLER) | 0 to 127 | Sets how much noise is behind it. |
+| **STRIKE** (BODY) | 0 to 127 | Sets how hard the body is struck. |
+| **SHAPE** (BODY) | 0 to 127 | Changes the body from a string to a bar, a drum, a plate and a bell. |
+| **SIZE** (BODY) | 0 to 127 | Sets the size of the body. |
+| **STUFF** (BODY) | 0 to 127 | Sets what the body is made of, from rubber to glass. |
+| **RING** (BODY) | 0 to 127 | Sets how long the body rings. |
+| **MELT** (BODY) | 0 to 127 | Sets how fast the body changes its shape while it rings. |
 
 ```spl alone
 track.select t=2
@@ -845,6 +847,8 @@ song.tracks[2].patch.ops[0].detune: was 12, now 40
 song.tracks[2].patch.ops[0].cons: was 100, now 9
 and 6 more changes
 ```
+
+See also: [The birdsong library](lib-birdsong.md), [`STRUCK`](ref-operators.md#struck), [Modulation sources](ref-sources.md).
 
 ## Related topics
 

@@ -461,11 +461,11 @@ Needs: a preset of that kind and name. `"pad"` needs a track in DRUMS, and `"voi
 > **Note:** The presets for `"op"` are those of the kind of operator that is there now.
 
 ```spl alone
-preset.load for="patch" name="ACID SQUELCH" t=1
+preset.load for="patch" name="Squelch acid bass" t=1
 ```
 
 ```result
-song.tracks[1].patch.name: was "INIT", now "ACID SQUELCH"
+song.tracks[1].patch.name: was "INIT", now "Squelch acid bass"
 song.tracks[1].patch.filter: was 1, now 2
 song.tracks[1].patch.cut: was 110, now 38
 song.tracks[1].patch.res: was 10, now 90
@@ -1137,12 +1137,12 @@ Changes: every value of the sound, its name and its modulation routes.
 
 ```spl alone
 track.select t=1
-preset.load for="patch" name="ACID SQUELCH"
+preset.load for="patch" name="Squelch acid bass"
 sound.init
 ```
 
 ```result
-song.tracks[1].patch.name: was "ACID SQUELCH", now "INIT"
+song.tracks[1].patch.name: was "Squelch acid bass", now "INIT"
 song.tracks[1].patch.filter: was 2, now 1
 song.tracks[1].patch.cut: was 38, now 110
 song.tracks[1].patch.res: was 90, now 10

@@ -20,7 +20,7 @@ data.progs = [{id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 
 def drum(name, lines, bars)
   return {name: name, len: 16 * bars, notes: drum_grid(lines, {X: 120, x: 102, o: 62, hat: 74, steps: 16 * bars}, 0)}
 end
-let drums = {name: "DRUMS", mode: "DRUMS", role: "DRUMS", sound: "CLUB", level: 82, sends: [0, 4, 0],
+let drums = {name: "DRUMS", mode: "DRUMS", role: "DRUMS", sound: "Club kit", level: 82, sends: [0, 4, 0],
   inserts: [{type: "COMPRESSOR", p: [42, 62, 30, 35], steps: 65535, mix: 45, on: 1}]}
 drums.patterns = [
   drum("HATS", {H: "x.o.x.o.x.o.x.oo"}, 1),
@@ -29,7 +29,7 @@ drums.patterns = [
   drum("ROLL", {K: "X...X...X...X...X.X.X.X.XXXXXXXX", S: "x...x...x...x...x.x.x.x.xxxxxxxx", H: "x.o.x.o.x.o.x.oo"}, 2),
 ]
 
-let bass = {name: "BASS", mode: "MONO", role: "BASS", sound: "BOOM SUB", level: 100, sends: [0, 0, 0], follow: "OFF"}
+let bass = {name: "BASS", mode: "MONO", role: "BASS", sound: "Boom sub bass", level: 100, sends: [0, 0, 0], follow: "OFF"}
 def low(name, roots)
   let out = []
   for r in roots as b

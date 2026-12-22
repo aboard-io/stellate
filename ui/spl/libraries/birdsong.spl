@@ -2,8 +2,8 @@
 # signs, one a note, going round again when there are more notes than signs. For a sound of the WILD kind on SYRINX, its
 # PHRASE at HOLD ("Small bird" and "Two-voice bird"): the signs become notes, and lanes that move each syllable.
 #   use "birdsong"
-#   let song = birdsong([[0, "G5", 4], [4, "E5", 4], [8, "D5", 8]], "- / t6", 16)
-#   # song.notes for note.add or a pattern's notes, song.lanes for its lanes
+#   let bird = birdsong([[0, "G5", 4], [4, "E5", 4], [8, "D5", 8]], "- / t6", 16)
+#   # bird.notes for note.add or a pattern's notes, bird.lanes for its lanes
 #
 # The signs:
 #   -   a plain whistle          /   rises to the note          \   falls to it         ^   arches over it

@@ -59,7 +59,7 @@ swarm.patterns = [
     [32, "F#4", 16, 60], [48, "G4", 8, 62], [48, "B4", 8, 58], [56, "A4", 8, 64], [56, "E4", 8, 58],
   ]},
 ]
-let harp = {name: "HARP", mode: "POLY", role: "KEYS", sound: "MODEL HARP", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF"}
+let harp = {name: "HARP", mode: "POLY", role: "KEYS", sound: "Harp, model", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF"}
 let plain = []
 for r in rows(tune, -12)
   push(plain, [r[0], r[1], r[2], 88])
