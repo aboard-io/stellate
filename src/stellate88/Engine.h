@@ -56,6 +56,7 @@ public:
         wr.store(next, std::memory_order_release);
         return true;
     }
+    size_t room() const { return (rd.load(std::memory_order_acquire) + N - 1 - wr.load(std::memory_order_relaxed)) % N; } // (the writer's)
     bool pop(T& v) {
         const size_t r = rd.load(std::memory_order_relaxed);
         if (r == wr.load(std::memory_order_acquire)) return false;
@@ -96,6 +97,7 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
+        Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
@@ -158,7 +160,7 @@ enum MixField : int {
 void applyMixField(Song& S, int field, int b, int c, int d, float x);
 
 // Notes recorded on the audio thread, for the message thread to write into the song.
-struct RecordEvent { bool on = true; int t = 0, pat = 0, s = 0, n = 0, v = 100, o = 0, l = 1, rv = 64; int prog = -1; }; // (rv: the note-off's velocity, section 57.7; prog >= 0: a MIDI program change for the track, section 58)
+struct RecordEvent { bool on = true; int t = 0, pat = 0, s = 0, n = 0, v = 100, o = 0, l = 1, rv = 64; int prog = -1; int dim = -1; float x = 0, at = 0; }; // (rv: the note-off's velocity, section 57.7; prog >= 0: a MIDI program change for the track, section 58; dim >= 0: the note's own BEND, PRESSURE or SLIDE, at steps into it: Mpe.h)
 
 // A MIDI message for the engine, at a sample offset in the block.
 struct MidiEvent { int offset = 0; uint8_t status = 0, d1 = 0, d2 = 0; };
@@ -319,6 +321,7 @@ public:
     std::atomic<int> selected { 0 };
     // the last key down (section 59, KEY ZONES' LEARN): its count << 12 | its source (0 the screen, 1..16 a MIDI channel) << 7 | the key
     std::atomic<int> keySeen { 0 };
+    std::atomic<uint32_t> mpeNow { 48u << 8 | 2u << 16 }; // the zones: lower | upper << 4 | bend range << 8 | the masters' << 16
 
     // audio thread
     void setParam(int i, float v); // host parameter, applied over the song (and ends a ramp on it)
@@ -473,6 +476,16 @@ private:
     void runCommand(const Command& c);
     int screenNote(int t, int n) const; // a screen's live note: on a drum track, the pad a keyboard's note plays (36 + pad)
     void handleMidi(const MidiEvent& e);
+    // ---- per-note expression (Mpe.h)
+    bool mpeMessage(int ch, int type, int d1, int d2);
+    void mpeSetup(int lower, int upper, float bend, float masterBend);
+    void mpeSay();
+    void keyExpr(int t, int note, int dim, float v);
+    void recordExpr(int t, int note, int dim, float v, bool first);
+    void exprStart(Voice& v, bool legato);
+    void exprStep(Voice& v, int n);
+    void exprSources(const Voice& v, float* src) const;
+    MpeState mpe;
     // ---- MIDI out (MidiOut.cpp)
     MidiOut mout[maxMidiOut];
     int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
@@ -594,7 +607,7 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
-    Fifo<RecordEvent, 1024> records;
+    Fifo<RecordEvent, 4096> records;
 
     // runtime
     std::vector<Voice> voices; // numTracks * numVoices, then as many for the MANGLE operators' layers (voiceAt)
@@ -606,6 +619,7 @@ private:
     std::vector<std::unique_ptr<VoiceBlock>> vblocks; // rev B: control blocks worked out ahead (VoiceSimd.cpp), the last for the reference          // numTracks * numGhosts
     std::vector<TrackRt> trk;
     float guitarWas[4096] = {}; // a guitar string as it stood when it was plucked again (Engine.cpp noteOn)
+    std::vector<NoteExpr> voiceExprs; // each voice's note's curves (Mpe.h)
     std::vector<std::unique_ptr<Patch>> voicePatches; // each voice's moved copy of its patch (Dests.h)
     uint64_t ageCount = 0;
     uint32_t seeds[numTracks] = {}; // rnd(t)'s streams, each from the track's number (Engine())
@@ -634,11 +648,11 @@ private:
     // pat: a STEP's pattern; an ON's sound + 1 (0: the track's). u, ut, lead: a sung note's syllable, the track whose
     // words it is in, its consonants' lead (NoteEv). chord: a STEP's (root | tones << 4)
     // layer: an ON or OFF for a MANGLE operator's layer (-1 the track's own)
-    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; }; // (len: a STEP's length, in sixteenths)
+    struct Pending { double pos; uint8_t type; int8_t t; uint8_t note, vel, flags; int16_t pat = 0, local = 0; int32_t pass = 0; int16_t u = -1, lead = -1; int8_t ut = -1, layer = -1; uint16_t chord = 0xFFFF; float len = 0; int16_t x = -1; }; // (len: a STEP's length, in sixteenths)
     static constexpr int maxPending = 4096;
     Pending pend[maxPending];
     int numPending = 0;
-    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; }; // (seq: its place as taken, which orders events at one position)
+    struct Due { int off; uint8_t type; int8_t t; uint8_t note, vel, flags; double pos; int16_t pat, local; int32_t pass; int16_t u, lead; int8_t ut, layer; uint16_t chord; float len; int seq; int16_t x; }; // (seq: its place as taken, which orders events at one position)
     Due due[maxPending];
 
     // buffers

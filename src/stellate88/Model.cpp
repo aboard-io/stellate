@@ -677,7 +677,14 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     return false;
 }
 
-Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums) {
+// a note's curves (JSON "x"), kept by the track
+void exprFrom(const Json& j, NoteEv& e, std::vector<NoteExpr>& all) {
+    if (!j.isObject() || !j["x"].isObject() || all.size() >= size_t(maxNoteExprs)) return;
+    NoteExpr x;
+    if (noteExprFrom(j["x"], x)) { e.x = int16_t(all.size()); all.push_back(x); }
+}
+
+Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
     p.len = std::clamp(inum(j, "len", 16), 1, 1024); // (a band section of 64 bars at most)
@@ -685,7 +692,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
         p.padSteps[i] = uint16_t(std::clamp(j["padSteps"][i].integer(0), 0, 256));
     for (const auto& n : j["notes"].items()) {
         NoteEv e = noteFrom(n);
-        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
+        if (e.s >= 0 && e.s < p.loopSteps(e.n) && p.notes.size() < 4096) { exprFrom(n, e, exprs); p.notes.push_back(e); p.w.push_back(n["w"].str("")); p.ph.push_back(n["ph"].str("")); }
     }
     // A SUB covers editable steps, including hits beyond the kit wrap.
     // Its variation still advances once per pass of the kit.
@@ -709,7 +716,7 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
             for (const auto& n : vj["notes"].items()) {
                 NoteEv e = noteFrom(n);
                 e.s += u.s; e.n += u.lo;
-                if (u.inside(e) && v.notes.size() < 1024) { v.notes.push_back(e); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
+                if (u.inside(e) && v.notes.size() < 1024) { exprFrom(n, e, exprs); v.notes.push_back(e); v.w.push_back(n["w"].str("")); v.ph.push_back(n["ph"].str("")); }
             }
             u.total += v.rep;
             u.vars.push_back(std::move(v));
@@ -1229,6 +1236,14 @@ Patch patchFromJson(const Json& j) {
         p.n9Mat = {};
         p.n9MatAny = false;
         p.n9Input = {};
+        // (a connection turned down to nothing is kept where a route opens it: OP B FROM A)
+        auto routed = [&](int src, int dst) {
+            for (const Route& r : p.mod) {
+                const DestDef& d = dests()[size_t(r.dst)];
+                if (r.src > 0 && r.amt != 0 && d.field == F_OP_FROM && d.op == dst && d.sub == src) return true;
+            }
+            return false;
+        };
         for (bool external : {false, true}) {
             if ((physical || p.body.anchored) && !external) continue;
             const auto& rows = j[external ? "n9Input" : "n9Mat"];
@@ -1239,7 +1254,7 @@ Patch patchFromJson(const Json& j) {
                 if (src < 0 || src >= (external ? numTracks : numOps) || dst < 0 || dst >= numOps) continue;
                 const int mode = std::clamp(int(entry[2].integer(0)), 0, N9P_COUNT - 1);
                 const float amt = clampf(float(entry[3].num(0)), -100.f, 100.f);
-                if ((!external && src == dst) || mode <= 0 || std::fabs(amt) <= 0.5f) continue;
+                if ((!external && src == dst) || mode <= 0 || (std::fabs(amt) <= 0.5f && (external || !routed(src, dst)))) continue;
                 const N9Patch route { uint8_t(mode), amt };
                 if (external) p.n9Input[size_t(dst)] = {src, route};
                 else p.n9Mat[size_t(src)][size_t(dst)] = route;
@@ -1601,7 +1616,7 @@ Song songFromJson(const Json& j0) {
         tr.solo = inum(tj, "solo", 0);
         tr.padMute = inum(tj, "padMute", 0) & 255;
         tr.padSolo = inum(tj, "padSolo", 0) & 255;
-        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS)); }
+        for (const auto& pj : tj["patterns"].items()) { if (tr.patterns.size() >= 256) break; tr.patterns.push_back(patternFrom(pj, s.key, s.scale, tr.mode == MODE_DRUMS, tr.exprs)); }
         if (tr.patterns.empty()) { Pattern p; p.name = "A"; tr.patterns.push_back(p); }
         tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
         tr.div = std::clamp(inum(tj, "div", 1), 0, 4);

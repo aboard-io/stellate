@@ -2,6 +2,7 @@
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
 #include "Limits.h"
+#include "Mpe.h"
 #include "Tempo.h"
 #include "Chip.h"
 #include "Material.h"
@@ -390,7 +391,8 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
 // then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
-enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, numModSrcs = 28 };
+enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, 
+       MS_SLIDE = 28, MS_BEND = 29, numModSrcs = 30 }; // SLIDE (CC 74) -1..1 about its rest, BEND in octaves: the note's own with the channel's (Mpe.h)
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
@@ -530,7 +532,7 @@ constexpr int maxOpMangles = 2, maxLayers = numOps;
 // g slide, a accent; u the syllable it sings (an index into Track::words, set when the song is read), lead how many ms
 // before the beat its consonants start (-1: as long as they are)
 // rv: its release velocity (JSON "rv", 0..127; 64 as a keyboard without one sends: section 57.3)
-struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; };
+struct NoteEv { int s = 0, n = 60; float l = 1; int v = 100, p = 100, c = 0, r = 1; float o = 0; int g = 0, a = 0; int16_t u = -1, lead = -1; int rv = 64; int16_t x = -1; }; // (x: its curves, Track::exprs)
 
 // speech (Phonemes.cpp): a segment is one Klatt target. kind: V vowel, G the glide of a diphthong, S semivowel,
 // N nasal, F fricative, C stop closure, B burst, A aspiration, P pause
@@ -700,6 +702,7 @@ struct Track {
     Patch patch;
     std::vector<Patch> kit; // 8 pads in DRUMS mode
     std::string lyric;
+    std::vector<NoteExpr> exprs; // its notes' curves (NoteEv::x: Mpe.h)
     std::vector<Word> words;  // what its notes sing (NoteEv::u), prepared for the audio thread
     int lang = 0;             // the words' language (Words.h: LANG_EN, LANG_LA, LANG_JA)
     int wordsFrom = -1;       // sings another track's words, by time (a choir's other parts); -1: its own

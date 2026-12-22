@@ -43,6 +43,8 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'vid.wprog': "a channel's own wipe design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
   'tuning.set': 'run by the Scala import (tuning.import), which LO-RES has on SETUP',
   'limits.*': 'LIMITS has no page yet, on either screen: a script or the console sets them (docs/ENGINE-MODERN.md)',
+  'midi.mpe': 'MPE has no control on a page yet, on either screen: a script, the console or the controller itself sets it',
+  'midi.mpeBend': 'as midi.mpe',
   'memory.view': "HI-RES's MEMORY, CPU and SYSTEM switch: LO-RES has them as views of its own (lo.view)",
   'transport.toggle': 'the space bar: PLAY and STOP are on the transport',
   'list.choose': "HI-RES's list rows: each row of LO-RES's lists names the command it runs",
@@ -169,7 +171,7 @@ LO.PATHS = Object.assign(LO.PATHS || {}, {
   'drum.accent': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 1 }, DRUM]], 'drum.accentStep': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 2 }, DRUM]], 'drum.velocity': [['lo.tool', { value: 0 }, DRUM], ['drum.hit', {}, DRUM], ['lo.tool', { value: 3 }, DRUM]],
   'sel.toggle': [['roll.draw', {}, PITCHED], ['note.add', {}, PITCHED], ['roll.select', {}, PITCHED]], 'sub.add': [['roll.sub', {}, PITCHED]],
   'sample.use': [['sample.audition', {}]], 'sample.play': [['sample.audition', {}]], 'sample.chop': [['sample.audition', {}]], 'sample.toKit': [['sample.audition', {}]],
-  'track.add': [['track.remove', {}]], 'track.addPreset': [['track.remove', {}]], 'track.dup': [['track.remove', {}]], // (a full song, eight tracks, takes none: one away first)
+  'track.add': [['track.remove', {}]], 'track.addPreset': [['track.remove', {}]], 'track.dup': [['track.remove', {}]], // (a full song takes none: one away first)
   'table.delFrame': [['op.kind', { type: 'TABLE' }], ['table.new', {}], ['table.addFrame', {}]], 'table.dupFrame': [['op.kind', { type: 'TABLE' }], ['table.new', {}]], 'table.open': [['op.kind', { type: 'TABLE' }, PITCHED], ['op.kind', { type: 'SAMPLE' }, DRUM], ['lo.card', { card: 'table' }, DRUM]], // (a track with no wavetable: TABLE offers the ones that have one)
   'mod.src': [['mod.add', {}]], 'mod.dst': [['mod.add', {}]], 'mod.group': [['mod.add', {}]], 'mod.amt': [['mod.add', {}]], 'mod.remove': [['mod.add', {}]],
   'mix.slot': [['insert.add', {}]], 'insert.bypass': [['insert.add', {}]], 'insert.copy': [['insert.add', {}]], 'insert.move': [['insert.add', {}], ['insert.add', {}]], 'insert.type': [['insert.add', {}]],

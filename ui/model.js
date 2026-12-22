@@ -324,7 +324,8 @@ M.DIVS = ['1/8', '1/16', '1/32', '1/8 T', '1/16 T'];
 const DIV_STEPS = [2, 1, 0.5, 4 / 3, 2 / 3]; // in sixteenths
 M.CONDS = ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL'];
 M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'] // (RELEASE VEL, PRESSURE: spec 57.3)
-  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a))); // (docs/CUBE.md part two: where the sound's path n is, 0..1 an axis; Model.h MS_PATH1X)
+  .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a)))
+  .concat(['SLIDE', 'BEND']); // (the paths: where the sound's path n is, 0..1 an axis, docs/CUBE.md part two; then a note's own CC 74, -1..1 about its rest, and its bend in octaves: Mpe.h)
 M.NUM_PATHS = 4; M.PATH_MAX = 16; // (a sound's paths, each of up to sixteen places: Model.h numPaths, pathMax)
 M.PATH_SRC = (/** @type {number} */ n, /** @type {number} */ a) => 16 + 3 * n + a; // path n (0..3), axis a (0 X): its source
 M.MOD_DSTS = ['OFF', 'PITCH', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'OP A LEVEL', 'OP B LEVEL', 'OP C LEVEL', 'OP D LEVEL',
@@ -409,6 +410,8 @@ M.DESTS = (() => {
   for (let ch = 1; ch <= 4; ++ch) for (const [p, r] of /** @type {[string, number][]} */ ([['FADER', 255], ['ZOOM', 512], ['X', 320], ['Y', 200], ['ROT X', 360], ['ROT Y', 360], ['ROT Z', 360], ['SPEED', 128]])) row('VID ' + ch + ' ' + p, 'VIDEO', 'track', 'lin', -r, r, 0, 0, '');
   // (docs/CUBE.md part two; appended, as the engine's) a cube operator's ORIGIN, moved apart from its point
   for (let k = 0; k < 4; ++k) for (const a of 'XYZ') row('OP ' + 'ABCD'[k] + ' ORIGIN ' + a, 'OP ' + 'ABCD'[k], 'voice', 'lin', -127, 127, 0, 0, a === 'X' ? 'TABLE' : 'CUBE'); // (Y and Z heard on a cube, as TABLE Y and Z)
+  // Neural 9's patch matrix (appended, as the engine's): how much of one operator reaches another, on a connection the patch has
+  for (let k = 0; k < 4; ++k) for (let q = 0; q < 4; ++q) if (q !== k) row('OP ' + 'ABCD'[k] + ' FROM ' + 'ABCD'[q], 'OP ' + 'ABCD'[k], 'voice', 'lin', -100, 100, 0, 0, 'MATRIX');
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();

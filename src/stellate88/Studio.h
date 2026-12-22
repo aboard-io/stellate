@@ -5,6 +5,7 @@
 #include "Engine.h"
 #include "Audio.h"
 #include "Json.h"
+#include <array>
 #include <functional>
 #include <map>
 #include <memory>
@@ -144,6 +145,7 @@ public:
 private:
     Json sampleMeta(int i) const;
     void applyRecord(const RecordEvent& e);
+    std::map<std::array<int, 4>, std::array<std::vector<std::pair<float, float>>, XD_COUNT>> gestures; // the notes being recorded: track, pattern, step, note -> their own expression (Mpe.h)
     std::unique_ptr<Engine> eng;
     Json doc;
     std::unique_ptr<Song> last; // what the last publish read (setValues starts from it)

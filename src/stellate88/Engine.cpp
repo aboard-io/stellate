@@ -44,7 +44,8 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         rt.txN.assign(dests().size(), 0.f);
     }
     voicePatches.reserve(voices.size());
-    for (auto& v : voices) { voicePatches.push_back(std::make_unique<Patch>()); v.mp = voicePatches.back().get(); } // (made here, not on the audio thread)
+    voiceExprs.resize(voices.size());
+    for (auto& v : voices) { v.xc = &voiceExprs[size_t(&v - voices.data())]; voicePatches.push_back(std::make_unique<Patch>()); v.mp = voicePatches.back().get(); } // (made here, not on the audio thread)
 }
 
 Engine::~Engine() {

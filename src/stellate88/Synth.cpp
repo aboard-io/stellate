@@ -213,7 +213,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     const int lane = rt.laneNow;
     float src[numModSrcs] = {};
     src[4] = glfo; src[5] = v.vel; src[6] = float(v.note - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
-    src[MS_PRESSURE] = std::max(rt.pressure, rt.polyPressure[v.note & 127]); // (RELEASE VEL: 0, its key is down)
+    exprSources(v, src); // PRESSURE, SLIDE, BEND (RELEASE VEL: 0, its key is down)
     for (int q = 0; q < base.npaths; ++q) for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = base.paths[size_t(q)].n > 0 ? base.paths[size_t(q)].pl[0].p[a] / 127 : 0.f; // (a path at its first place)
     for (const Route& r : base.mod) if (r.slot >= 0 && r.src && r.amt != 0) gx[r.slot] += r.via ? src[r.src] * r.amt / 100 * src[r.via] : src[r.src] * r.amt / 100;
     for (int j = 0; j < tr.nGenV; ++j) {
@@ -327,6 +327,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.gesture.neck=neck;
     v.age = ++ageCount;
     rt.newestAge = v.age;
+    exprStart(v, false);
     v.gen = tr.nGenV > 0; // (a general voice destination: its own copy of the patch, from its first control block)
     v.genStarted = false;
     v.genInit = false;
@@ -609,6 +610,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
     v.glideMs = glideTime(P, flags);
     if (!glide || v.glideMs <= 0) v.pitch = v.pitchTarget;
     else if (v.pitch != v.pitchTarget) ++rt.glides;
+    exprStart(v, true);
     v.vel = float(vel) / 127.f;
     v.relVel = 0;
     rt.lastPitch = note;
@@ -775,6 +777,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     else v.menv -= v.menv * float(1 - v.mMenv.exp(-4.6 * n / std::max(1.0, P.menv.r * esr / 1000)));
     if (para) v.menv = rt.para.men.v; // (the shared one)
     double pitch = rt.bend + v.card.semis((double(sampleClock - cardOrigin) + i) / sr, slop); // (the cards' drift on the clock since PLAY)
+    if (v.x.mode != VoiceExpr::NONE) { exprStep(v, n); pitch += v.x.now[XD_BEND]; } // (the note's own bend: Mpe.h)
     double rpitch = 0; // the voice's PITCH routes alone (an operator's PITCH MOD scales them for it, section 31)
     float cut = 0, res = 0, drv = 0, tpos = 0, tposY = 0, tposZ = 0, fm = 1, pan = 0, vol = 1, bend = 0, det = 0, pw = 0, vowel = 0, ageMod = 0, sstart = 0, vecXMod = 0, vecYMod = 0;
     ol[0] = ol[1] = ol[2] = ol[3] = 1;
@@ -786,7 +789,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     float lv3 = P.lfoUsed[3] ? lfoValue(P.lfo[3], v.lfoAdd[3], v.lfoPh + 2, v.lfoHold + 4, 1, v.lfoT, dt, bpm, rnd(v.t), v.mLfo[3], v.lfoPosAdd[3]) : 0.f;
     lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
-                              lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel, std::max(rt.pressure, rt.polyPressure[v.note & 127]) };
+                              lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel };
+    exprSources(v, src); // PRESSURE, SLIDE, BEND
     // (docs/CUBE.md part two) the paths: on through their places (the voice card's envelope times, as the envelopes'), each
     // a source of three, PATH n X Y Z, 0..1
     for (int q = 0; q < P.npaths; ++q) {

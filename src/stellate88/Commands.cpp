@@ -124,6 +124,26 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "fill") { command({ C::SetFill, int(B(0)) }); return true; }
     if (cmd == "monitor") { const Json& o = a[0]; monitorMono = o.isObject() && o.has("mono") ? o["mono"].num() != 0 : B(0); command({ C::SetMonitor, monitorMono ? 1 : 0 }); Json r = Json::object(); r.set("mono", monitorMono); return r; } // (section 35: a listen, not the song's)
     if (cmd == "modWheel") { C c { C::SetModWheel }; c.x = float(D(0)); command(c); return true; }
+    if (cmd == "mpe") { // (Mpe.h) {lower, upper: member channels; bend, masterBend: semitones}: what is named is set; the zones as they are
+        const Json& o = a[0];
+        const uint32_t now = eng->mpeNow.load();
+        int lo = int(now & 15), up = int(now >> 4 & 15), bend = int(now >> 8 & 127), mb = int(now >> 16 & 127);
+        if (o.isObject()) {
+            if (o["lower"].isNumber()) lo = std::clamp(o["lower"].integer(0), 0, 15);
+            if (o["upper"].isNumber()) up = std::clamp(o["upper"].integer(0), 0, 15);
+            if (lo + up > 14 && up > 0) (o["upper"].isNumber() && !o["lower"].isNumber() ? lo : up) = std::max(0, 14 - (o["upper"].isNumber() && !o["lower"].isNumber() ? up : lo)); // (sixteen channels, two of them masters)
+            if (o["bend"].isNumber()) bend = std::clamp(o["bend"].integer(48), 0, 96);
+            if (o["masterBend"].isNumber()) mb = std::clamp(o["masterBend"].integer(2), 0, 96);
+            if (o.has("lower") || o.has("upper") || o.has("bend") || o.has("masterBend")) {
+                eng->mpeNow.store(uint32_t(lo | up << 4 | bend << 8 | mb << 16)); // (the audio thread says it again when it has it)
+                C c { C::Mpe }; c.a = lo; c.b = up; c.c = bend; c.d = mb;
+                command(c);
+            }
+        }
+        Json r = Json::object();
+        r.set("lower", lo); r.set("upper", up); r.set("bend", bend); r.set("masterBend", mb);
+        return r;
+    }
     if (cmd == "midiOut") { // (section 60) {clock: the ports the clock goes to, bit p-1 port p; offsets: [ms] a port (the plugin's delay)}
         const Json& o = a[0];
         if (o.isObject() && o["clock"].isNumber()) eng->clockOutMask = std::clamp(o["clock"].integer(0), 0, 15);

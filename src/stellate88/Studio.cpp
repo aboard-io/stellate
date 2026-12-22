@@ -496,6 +496,9 @@ void Studio::applyRecord(const RecordEvent& e) {
         if (cardIn("GM")) gmProgram(e.t, e.n == 10 ? 128 : e.prog, false);
         return;
     }
+    const std::array<int, 4> key { e.t, e.pat, e.s, e.n };
+    if (e.dim >= 0) { if ((gestures.size() < 256 || gestures.count(key)) && e.dim < XD_COUNT) gestures[key][size_t(e.dim)].push_back({ e.at, e.x }); return; } // (written when its note ends)
+    if (e.on) gestures.erase(key); // (its first values come after it)
     Json* tracks = doc.find("tracks");
     if (tracks == nullptr || size_t(e.t) >= tracks->size()) return;
     Json* pats = tracks->at(size_t(e.t)).find("patterns");
@@ -513,7 +516,9 @@ void Studio::applyRecord(const RecordEvent& e) {
             if (n["s"].integer(-1) == e.s && n["n"].integer(-1) == e.n) {
                 n.set("l", e.l);
                 if (e.rv != 64 || n.find("rv") != nullptr) n.set("rv", e.rv); // (its release velocity, 64 when absent: section 57.7)
+                if (const auto g = gestures.find(key); g != gestures.end()) { const Json x = noteExprJson(g->second.data()); if (!x.isNull()) n.set("x", x); }
             }
+        gestures.erase(key);
     }
 }
 
@@ -528,7 +533,7 @@ void Studio::idle() {
     }
     RecordEvent e;
     bool changed = false, progs = false;
-    while (eng->popRecord(e)) { applyRecord(e); (e.prog >= 0 ? progs : changed) = true; } // (a program change counts its own version)
+    while (eng->popRecord(e)) { applyRecord(e); if (e.dim < 0) (e.prog >= 0 ? progs : changed) = true; } // (a program change counts its own version)
     if (changed) ++songVer;
     if (changed || progs) publish();
     size_t len = 0;

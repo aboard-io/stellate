@@ -159,8 +159,11 @@ function build(M) {
   });
   // the words (spec 21.x): w the syllable a note sings ("hal-" goes on into the next, "-" carries the vowel on, "_" a breath),
   // ph its own phonemes (ARPAbet), cl how many ms before the beat its consonants start (-1: as long as they are)
+  // x: the note's own expression (src/stellate88/Mpe.h): b its bend in semitones, p its pressure, y its slide (CC 74, 64 at
+  // rest), each [t, v, t, v ...], t in steps from the note's start, read in straight lines, the last held
+  S.noteX = obj({ b: arr(num(-96, 1023, 0), 0, 256), p: arr(num(0, 1023, 0), 0, 256), y: arr(num(0, 1023, 0), 0, 256) });
   S.note = obj({ s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64) }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -312,7 +315,7 @@ function build(M) {
     micro: arr(obj({ name: str(24, 'USER') }, { open: true }), 0, 64),
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
-    fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
+    fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // what the song may use of the engine (src/stellate88/Limits.h), each a number or free (left out); no limits at all: a
     // song from before them, on the rules it was made under
@@ -772,7 +775,7 @@ function build(M) {
     });
     return s;
   };
-  // more than eight tracks: folded into eight (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
+  // more tracks than there are: folded (section 22; ui/os/doc/fold.js, as the engine's foldTracks)
   const Fold = (typeof window !== 'undefined' && window.S88Fold) || (typeof require === 'function' ? require('./fold.js') : null);
   S.fold = s => Fold ? Fold.fold(s) : s;
   // a chord whose notes all carry the same word (as an earlier screen wrote them): on its top note alone, the chord

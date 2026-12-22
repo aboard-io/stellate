@@ -67,6 +67,12 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
 for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
                        {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
     put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
+# MPE (src/stellate88/Mpe.h): notes with curves, Neural 9's matrix opened by a route
+put('song', song([track(patch={'name': 'X', 'algo': 11, 'ops': [{'type': 'OSC', 'wave': 0}, {'type': 'FM', 'ratio': 2}], 'n9Mat': [[1, 0, 1, 0], [0, 1, 5, 40]],
+                               'mod': [{'src': 15, 'dst': 'OP A FROM B', 'amt': 100}, {'src': 28, 'dst': 'CUTOFF', 'amt': 50}, {'src': 29, 'dst': 'OP B FROM A', 'amt': -50}]},
+                        patterns=[{'name': 'A', 'len': 16, 'mangles': [{'type': 'CHORD', 'on': 1}], 'notes': [
+                            {'s': 0, 'n': 60, 'l': 4, 'v': 100, 'x': {'b': [0, 0, 1, 2, 3, -12], 'p': [0, 0, 2, 127], 'y': [0, 64, 4, 0]}},
+                            {'s': 4, 'n': 64, 'l': 2, 'v': 90, 'r': 3, 'x': {'b': [5, 1, 3, 1e99, 'a', None], 'p': 7}}, {'s': 8, 'n': 67, 'x': [1, 2]}]}])]))
 for d in ('song',):
     for f in os.listdir(os.path.join(OUT, d))[:40]:
         open(os.path.join(OUT, 'json', 'from_' + f), 'wb').write(open(os.path.join(OUT, d, f), 'rb').read())
@@ -88,7 +94,7 @@ put('loaders', loader(2, json.dumps({'name': 'USER 1', 'dims': [2, 1, 2], 'frame
 put('loaders', loader(3, '', wav16(frames[:500])))
 
 # commands: the name, a newline, the arguments as JSON
-cmds = [('limits', []), ('limits', [{'voices': 4, 'bits': 8, 'rate': 8000}]), ('limits', ['12 BIT 26 KHZ']), ('limits', [{'memory': 0, 'converter': 'CLEAN'}]),
+cmds = [('mpe', []), ('mpe', [{'lower': 15, 'bend': 48, 'masterBend': 2}]), ('mpe', [{'lower': 9, 'upper': 9}]), ('mpe', [{'lower': -5, 'bend': 1e9}]), ('limits', []), ('limits', [{'voices': 4, 'bits': 8, 'rate': 8000}]), ('limits', ['12 BIT 26 KHZ']), ('limits', [{'memory': 0, 'converter': 'CLEAN'}]),
         ('setSong', [json.dumps(small or song([track()]))]), ('getSong', []), ('status', []), ('play', []), ('stop', []), ('allOff', []), ('allOffSoft', []),
         ('noteOn', [0, 60, 100]), ('noteOff', [0, 60]), ('liveNoteOn', [2, 64, 90]), ('liveNoteOff', [2, 64]), ('queuePattern', [1, 2]), ('say', [0]),
         ('transport', {'mode': 'SONG', 'rec': True, 'metro': True, 'quant': 50}), ('fill', [True]), ('modWheel', [0.5]), ('select', [3]),
@@ -112,7 +118,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
-words.update(['limits', 'tracks', 'voices', 'operators', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT'])
+words.update(['limits', 'tracks', 'voices', 'operators', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'n9Mat'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:
     for w in sorted(words):

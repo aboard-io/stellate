@@ -24,12 +24,12 @@ struct Ev { long at; int port, n; uint8_t b[3]; };
 struct Rig {
     Studio studio;
     std::vector<float> L = std::vector<float>(4096), R = std::vector<float>(4096);
-    std::vector<std::vector<float>> outs = std::vector<std::vector<float>>(16, std::vector<float>(4096));
-    float* op[16] {};
+    std::vector<std::vector<float>> outs = std::vector<std::vector<float>>(2 * numTracks, std::vector<float>(4096));
+    float* op[2 * numTracks] {};
     double energy[numTracks] {};
     long frame = 0;
     std::vector<Ev> got;
-    Rig() { studio.prepare(SR, BLOCK); for (int i = 0; i < 16; ++i) op[i] = outs[size_t(i)].data(); }
+    Rig() { studio.prepare(SR, BLOCK); for (int i = 0; i < 2 * numTracks; ++i) op[i] = outs[size_t(i)].data(); }
     Engine& e() { return studio.engine(); }
     void run(int blocks, int n = BLOCK, const std::vector<MidiEvent>& midi = {}) {
         for (int b = 0; b < blocks; ++b) {

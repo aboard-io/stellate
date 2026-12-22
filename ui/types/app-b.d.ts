@@ -212,6 +212,8 @@ interface S88AppApi {
   budget(): BudgetNow; // (budget.js)
   budgetAsk(): void; // (budget.js)
   limitsAsBefore(): void; // (limits.js)
+  mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
+  mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (mpe.js)
   budgetParts: { MB(b: number): string }; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)
