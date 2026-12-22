@@ -9,7 +9,7 @@ for s in bdl slt rms clb jmk; do
     d=cmu_us_${s}_arctic
     [ -d "$corpus/$d/lab" ] && continue
     echo "fetching $d"
-    curl -fL --retry 3 -o "$corpus/$d.part" "http://festvox.org/cmu_arctic/packed/$d.tar.bz2"
+    curl -fL --retry 3 -o "$corpus/$d.part" "http://festvox.org/cmu_arctic/cmu_arctic/packed/$d-0.95-release.tar.bz2"   # (packed/ alone has no labels)
     tar -xjf "$corpus/$d.part" -C "$corpus"; rm "$corpus/$d.part"
     [ -d "$corpus/$d/lab" ] || { echo "$d has no lab folder in $corpus" >&2; exit 1; }
 done
