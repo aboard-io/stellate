@@ -1,19 +1,21 @@
 // A TRACK'S INSTRUMENT IN A WINDOW OF ITS OWN (docs/STUDIO-INSTRUMENTS.md): the rack or the studio a track plays, opened
 // over the timeline as a plug-in's window is, while the song goes on. What is changed here is an edit of the song. The
 // bar has its presets (scripts, as every sound is), what its keys play, and KNOBS: every knob it has, and the twelve that
-// lanes, LFOs and a MIDI controller can move. What an instrument is, and what the engine is given, is ui/os/core/hosts.js.
+// lanes, LFOs and a MIDI controller can move. The frame, its place and its size are ui/kit/window.js's.
+// What an instrument is, and what the engine is given, is ui/os/core/hosts.js.
 // Defines window.S88HostWindow.
 (function (root) {
 'use strict';
 const H = () => root.S88Hosts, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88, HW = () => root.S88HwControls, song = () => M() && M().song;
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const clone = x => JSON.parse(JSON.stringify(x)), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, listening: false, held: new Map(), at: null, seen: '' };
+const W = { t: -1, el: null, kind: '', id: '', knobs: false, q: '', say: '', learn: '', script: false, wrote: '', racks: null, frame: 0, listening: false, held: new Map(), bar: null, title: '', seen: '' };
+const ID = 'instrument';
 const at = () => (H() && song() ? H().at(song(), W.t) : null);
 const saved = () => H().saved();
 const act = a => root.S88SplHome.act(a);
 const dispatch = (ops, label, merge) => ops.length && Doc().dispatch(ops, { label, merge });
-const say = (text, bad) => { W.say = text; const e = W.el && W.el.querySelector('.hw-say'); if (e) { e.textContent = text; e.classList.toggle('is-bad', !!bad); } };
+const say = (text, bad) => { W.say = text; const e = W.bar && W.bar.querySelector('.hw-say'); if (e) { e.textContent = text; e.classList.toggle('is-bad', !!bad); } };
 
 // ======================================================================= the sound picker's part
 const loadRacks = () => { if (!W.racks) { W.racks = []; root.fetch('spl/racks.json').then(r => r.json()).then(d => { W.racks = d.racks; }, () => { W.racks = null; }); } return W.racks || []; };
@@ -103,14 +105,14 @@ function keysHtml() { const black = [1, 3, 6, 8, 10], white = []; let html = '';
   white.forEach(i => { html += `<button type="button" class="rk-w" data-hw-key="${36 + i}" aria-label="Note ${36 + i}"></button>`; }); for (let i = 0; i < PIANO; ++i) if (black.includes(i % 12)) html += `<button type="button" class="rk-b" style="--x:${white.filter(w => w < i).length}" data-hw-key="${36 + i}" aria-label="Note ${36 + i}"></button>`;
   return `<div class="hw-keys rk-kbd" style="--n:${white.length}">${html}</div>`; }
 function bar() {
-  const e = W.el && W.el.querySelector('.hw-bar'), a = at(); if (!e || !a) return;
+  const e = W.bar, a = at(); if (!e || !a) return;
   const list = presetList(), groups = [...new Set(list.map(p => p.group))], note = H().noteOf(W.t); W.presets = list;
-  const sel = (label, key, opts, now) => `<label>${label} <select data-hw-sel="${key}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(now) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const sel = (label, key, opts, now) => `<label>${label} <select class="p-field" data-hw-sel="${key}">${opts.map(([v, t]) => `<option value="${esc(v)}"${String(v) === String(now) ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
   let own = ''; if (a.kind === 'studio') { const st = a.host.state; own += sel('Notes', 'notes', [['KEYS', 'This track\'s'], ['OWN', a.id === 'drone' ? 'Held' : 'Its own']], a.host.notes);
     for (const [k, label, opts] of a.def.choices || []) if (a.host.notes !== 'OWN') own += sel(label[0] + label.slice(1).toLowerCase(), 'state.' + k, opts.map(x => [x, x]), st[k]);
     if (a.def.face === 'frame' && st.song && a.host.notes !== 'OWN') own += sel('Keys play', 'state#play', st.song.tracks.map((t, i) => [i, (i + 1) + ' ' + t.name]).filter(([i]) => [0, 1].includes(st.song.tracks[i].mode)), st.play); }
-  e.innerHTML = (list.length ? `<label>${a.kind === 'rack' ? 'Patch' : 'Preset'} <select data-hw-sel="preset"><option value="">Choose</option>${groups.map(g => `<optgroup label="${g}">${list.map((p, i) => (p.group === g ? `<option value="${i}"${p.on ? ' selected' : ''}>${esc(p.name)}</option>` : '')).join('')}</optgroup>`).join('')}</select></label>` : '') + own
-    + `<button type="button" data-hw-act="save">Save</button><button type="button" data-hw-act="script" aria-pressed="${W.script}">SPL</button><button type="button" data-hw-act="knobs" aria-pressed="${W.knobs}">Knobs</button><button type="button" data-hw-act="undo">Undo</button><span class="hw-say" role="status">${esc(note || W.say)}</span>`;
+  e.innerHTML = '<button type="button" class="p-btn" data-hw-act="play" title="Play or stop the song" aria-label="Play or stop the song">▶</button>' + (list.length ? `<label>${a.kind === 'rack' ? 'Patch' : 'Preset'} <select class="p-field" data-hw-sel="preset"><option value="">Choose</option>${groups.map(g => `<optgroup label="${g}">${list.map((p, i) => (p.group === g ? `<option value="${i}"${p.on ? ' selected' : ''}>${esc(p.name)}</option>` : '')).join('')}</optgroup>`).join('')}</select></label>` : '') + own
+    + `<button type="button" class="p-btn" data-hw-act="save">SAVE</button><button type="button" class="p-btn${W.script ? ' active' : ''}" data-hw-act="script" aria-pressed="${W.script}">SPL</button><button type="button" class="p-btn${W.knobs ? ' active' : ''}" data-hw-act="knobs" aria-pressed="${W.knobs}">KNOBS</button><button type="button" class="p-btn" data-hw-act="undo">UNDO</button><span class="hw-say" role="status">${esc(note || W.say)}</span>`;
 }
 const reading = (v, p) => { if (p.names) return p.names[clamp(Math.round(v), 0, p.names.length - 1)]; const a = Math.abs(v), k = p.unit === 'Hz' && a >= 1000 ? 1000 : 1, x = v / k; return Number(x.toFixed(Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2)) + (p.unit ? (p.unit === '%' ? '' : ' ') + (k > 1 ? 'k' : '') + p.unit : ''); };
 function knobs() {
@@ -125,7 +127,8 @@ function knobs() {
   e.innerHTML = `<input class="hw-find" type="search" placeholder="Find a knob" value="${esc(W.q)}" aria-label="Find a knob">${twelve}${shown.filter(p => p.slot >= 0).map(row).join('')}${shown.filter(p => p.slot < 0).map(row).join('') || (list.length ? '' : '<p class="hw-none">This studio has no knobs to move from the song. Its CUTOFF and PITCH take lanes.</p>')}`;
   e.scrollTop = scroll; if (focus) { const i = e.querySelector('.hw-find'); i.focus(); i.setSelectionRange(W.q.length, W.q.length); }
 }
-const names = a => { W.el.querySelector('.hw-name1').textContent = a.name; W.el.querySelector('.hw-track').textContent = 'Track ' + (W.t + 1); };
+const ICONS = { rack: 'studioCabinet', drone: 'studioOsc', s85: 'studioPulse', acid: 'studioAcid' }, icon = a => ICONS[a && a.id] || ICONS[a && a.kind] || 'studioEast';
+const names = a => { if (W.title === a.name) return; W.title = a.name; root.S88Window.open({ id: ID, title: a.name, icon: icon(a), track: W.t, focus: false }); };
 function face() {
   const a = at(), body = W.el.querySelector('.hw-body'); if (!a) { body.innerHTML = '<p class="hw-none">This track has no instrument with a page of its own.</p>'; return; }
   leave(); W.kind = a.kind; W.id = a.id; W.wrote = a.kind === 'studio' ? JSON.stringify(a.host.state) : ''; body.innerHTML = ''; body.className = 'hw-body is-' + a.def.face; names(a);
@@ -142,23 +145,22 @@ function refresh(force) {
 }
 function open(t) {
   if (!song() || !song().tracks[t]) return; if (W.t === t && W.el) return refresh(); if (W.el) close();
-  W.t = t; W.say = ''; W.learn = ''; const tr = song().tracks[t];
-  const el = W.el = document.createElement('section'); el.className = 'hw-win'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Instrument');
-  el.innerHTML = `<header class="hw-head"><b class="hw-name1"></b><span class="hw-track"></span><button type="button" data-hw-act="play" aria-label="Play or stop the song" title="Play or stop the song">▶</button><button type="button" data-hw-act="close" aria-label="Close" title="Close">×</button></header><div class="hw-bar"></div><div class="hw-main"><div class="hw-body"></div><aside class="hw-side" hidden></aside></div><footer class="hw-foot"></footer>`;
-  document.body.append(el); if (W.at) { el.style.left = W.at.x + 'px'; el.style.top = W.at.y + 'px'; el.style.right = 'auto'; }
-  hands(el); face(); bar(); knobs(); if (!at()) W.el.querySelector('.hw-name1').textContent = tr.name;
+  W.t = t; W.say = ''; W.learn = ''; const a = at(); W.title = a ? a.name : song().tracks[t].name;
+  root.S88Window.open({ id: ID, title: W.title, icon: icon(a), track: t, alone: true, bar: e => { W.bar = e; e.classList.add('hw-bar'); hands(e); }, mount: body => {
+    const el = W.el = document.createElement('section'); el.className = 'hw-win'; el.innerHTML = '<div class="hw-main"><div class="hw-body"></div><aside class="hw-side" hidden></aside></div><footer class="hw-foot"></footer>';
+    body.append(el); hands(el); face(); bar(); knobs(); return { close: gone };
+  } });
   if (!W.listening) { W.listening = true; Doc().listeners.push(() => Promise.resolve().then(() => refresh())); M().onMidiIn = midi; }
 }
-function close() { if (!W.el) return; leave(); W.el.remove(); W.el = null; W.t = -1; W.learn = ''; if (root.S88SplHome) root.S88SplHome.render(); }
+const close = () => { if (W.el) root.S88Window.close(ID); };
+/** the window closed, by whatever closed it: the address goes with it */
+function gone() { leave(); W.el = W.bar = null; W.t = -1; W.learn = ''; if (root.S88SplHome) root.S88SplHome.render(); }
 function hands(el) {
   const press = (id, n) => { if (M().start) M().start(); W.held.set(id, n); M().noteOn(W.t, n, 100); show(); }, lift = id => { if (!W.held.has(id)) return; M().noteOff(W.t, W.held.get(id)); W.held.delete(id); show(); };
   const show = () => { const on = [...W.held.values()]; if (W.el) W.el.querySelectorAll('[data-hw-key]').forEach(b => b.classList.toggle('is-down', on.includes(+b.dataset.hwKey))); };
   el.addEventListener('pointerdown', ev => {
-    const k = ev.target.closest('[data-hw-key]'), h = ev.target.closest('.hw-head');
+    const k = ev.target.closest('[data-hw-key]');
     if (k) { ev.preventDefault(); press(ev.pointerId, +k.dataset.hwKey); const up = e => { if (e.pointerId === ev.pointerId) { lift(e.pointerId); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); } }; document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }
-    else if (h && !ev.target.closest('button') && root.innerWidth > 720) { const r = el.getBoundingClientRect(), dx = ev.clientX - r.left, dy = ev.clientY - r.top; el.classList.add('is-moving');
-      const mv = e => { W.at = { x: clamp(e.clientX - dx, 60 - r.width, root.innerWidth - 60), y: clamp(e.clientY - dy, 0, root.innerHeight - 40) }; el.style.left = W.at.x + 'px'; el.style.top = W.at.y + 'px'; el.style.right = 'auto'; }, up = () => { el.classList.remove('is-moving'); document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); };
-      document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); }
   });
   el.addEventListener('click', async ev => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset, s = song();
@@ -169,13 +171,12 @@ function hands(el) {
     else if (d.hwFree) { dispatch(H().releaseOps(s, W.t, d.hwFree).ops, 'LEAVE A KNOB'); knobs(); }
     else switch (d.hwAct) {
       case 'play': act({ do: 'toggle_play' }); break;
-      case 'close': act({ do: 'close_instrument' }); break;
       case 'undo': if (Doc().canUndo()) Doc().undo(); break;
       case 'knobs': W.knobs = !W.knobs; W.script = false; bar(); knobs(); break;
       case 'script': W.script = !W.script; W.knobs = false; bar(); knobs(); break;
-      case 'copy': try { await navigator.clipboard.writeText(el.querySelector('.hw-src').value); say('Copied'); } catch (e) { el.querySelector('.hw-src').select(); } break;
-      case 'run': if (await load(el.querySelector('.hw-src').value)) { say('In place'); refresh(true); } break;
-      case 'save': { const e = el.querySelector('.hw-bar'), f = document.createElement('form'); f.className = 'hw-savebox'; f.innerHTML = `<input aria-label="Name" maxlength="24" value="${esc(at().name)}"><button>Save</button>`; b.replaceWith(f); const i = f.querySelector('input'); i.select(); f.addEventListener('submit', x => { x.preventDefault(); const name = i.value.trim(); save(name); const was = W.say; bar(); say(was); }); void e; break; }
+      case 'copy': try { await navigator.clipboard.writeText(W.el.querySelector('.hw-src').value); say('Copied'); } catch (e) { W.el.querySelector('.hw-src').select(); } break;
+      case 'run': if (await load(W.el.querySelector('.hw-src').value)) { say('In place'); refresh(true); } break;
+      case 'save': { const f = document.createElement('form'); f.className = 'hw-savebox'; f.innerHTML = `<input class="p-field" aria-label="Name" maxlength="24" value="${esc(at().name)}"><button class="p-btn">SAVE</button>`; b.replaceWith(f); const i = f.querySelector('input'); i.select(); f.addEventListener('submit', x => { x.preventDefault(); const name = i.value.trim(); save(name); const was = W.say; bar(); say(was); }); break; }
       default:
     }
   });
@@ -189,7 +190,7 @@ function hands(el) {
     const key = ev.target.dataset.hwKnob; if (!key) return; const p = H().params(song(), W.t).find(x => x.key === key), v = fromNorm(p, ev.target.value / 1000), r = H().setOps(song(), W.t, key, v);
     dispatch(r.ops, p.name, 'host knob ' + W.t + ' ' + key); ev.target.parentElement.querySelector('output').textContent = reading(v, p); if (W.id === 'drone') { W.wrote = JSON.stringify(at().host.state); root.S88DroneLab.refresh(); }
   });
-  el.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !ev.defaultPrevented) { ev.stopPropagation(); if (W.learn) { W.learn = ''; knobs(); } else act({ do: 'close_instrument' }); } });
+  el.addEventListener('keydown', ev => { if (ev.key === 'Escape' && W.learn) { ev.preventDefault(); ev.stopPropagation(); W.learn = ''; knobs(); } });
 }
 /** the name of what track T plays, if it is one ('' when it is an ordinary sound) */
 const nameOn = t => { const a = H() && song() && H().at(song(), t); return a ? a.name : ''; };

@@ -1,19 +1,16 @@
-/* A track's instrument in a window over the timeline (ui/host-window.js). Flat, as the Studio is */
-.hw-win { position: fixed; z-index: 7900; left: max(8px, calc(50vw - 590px)); right: max(8px, calc(50vw - 590px)); top: 96px; height: min(700px, calc(100vh - 112px)); max-width: 1180px; display: flex; flex-direction: column; background: #0f1114; color: #f4f1ea; border: 2px solid #000; font: 700 12px/1.3 var(--mono); }
-.hw-win.is-moving { opacity: .85; }
-.hw-win button, .hw-win select, .hw-win input, .hw-win textarea { font: inherit; }
-.hw-head { display: flex; align-items: center; gap: 12px; min-height: 36px; padding: 0 0 0 12px; background: #ffb800; color: #111; cursor: move; touch-action: none; }
-.hw-head span { flex: 1 1 auto; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hw-head button { width: 44px; height: 36px; border: 0; background: #111; color: #fff; font-size: 18px; cursor: pointer; }
-.hw-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 6px 10px; background: #1b1d22; }
-.hw-bar label { display: inline-flex; align-items: center; gap: 5px; color: #b4b8c2; }
-.hw-bar select, .hw-bar button, .hw-side button, .hw-savebox input { min-height: 30px; padding: 3px 10px; border: 1px solid #4a4f5b; border-radius: 0; background: #0f1114; color: #f4f1ea; cursor: pointer; }
+/* A track's instrument in the instrument window (ui/host-window.js); the frame is kit/window.css */
+.hw-win { display: flex; flex-direction: column; height: 100%; min-height: 0; background: #15171b; color: #f4f1ea; font: 700 12px/1.3 var(--mono); }
+.hw-side button, .hw-side input, .hw-keys button { font: inherit; }
+.hw-bar label { display: inline-flex; align-items: center; gap: 5px; font: 600 12px var(--sans); }
+.hw-side button { min-height: 30px; padding: 3px 10px; border: 1px solid #4a4f5b; border-radius: 0; background: #0f1114; color: #f4f1ea; cursor: pointer; }
 .hw-bar select { max-width: 180px; }
-.hw-win button[aria-pressed="true"] { background: #f4f1ea; color: #111; }
+.hw-side button[aria-pressed="true"] { background: #f4f1ea; color: #111; }
+/* (the song's own PLAY is in sight unless the window fills the page) */
+.kw:not([data-mode="fill"]) [data-hw-act="play"] { display: none; }
 .hw-savebox { display: inline-flex; gap: 4px; }
 .hw-savebox input { width: 150px; cursor: text; }
-.hw-say { flex: 1 1 120px; font-weight: 500; color: #c7cad2; }
-.hw-say.is-bad { color: #ff9d8a; }
+.hw-say { flex: 1 1 120px; font-weight: 500; }
+.hw-say.is-bad { color: var(--red-text, #B01512); }
 .hw-main { flex: 1 1 auto; min-height: 0; display: flex; }
 .hw-body { flex: 1 1 auto; min-width: 0; overflow: auto; background: #24262b; }
 .hw-body.is-drone { background: #f4f1ea; color: #111; padding: 10px; }
@@ -39,8 +36,6 @@
 .hw-keys { max-width: none; height: 46px; }
 .hw-win :focus-visible { outline: 2px solid #6ea8ff; outline-offset: 1px; }
 @media (max-width: 720px) {
-  .hw-win { left: 0 !important; right: 0 !important; top: 0 !important; height: 100dvh; border: 0; }
   .hw-main { flex-direction: column; }
   .hw-side { flex: 0 0 48%; }
-  .hw-head { min-height: 44px; } .hw-head button { height: 44px; }
 }

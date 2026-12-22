@@ -17,9 +17,10 @@ try {
   await p.goto(home); await ready();
   // one track alone, so that what is heard is the instrument
   await p.evaluate(()=>{ const s=JSON.parse(JSON.stringify(S88.song)); const t=S88.newTrack(0,{name:'LEAD',mode:0,level:80}); s.tracks=[t]; t.patterns=[Object.assign(t.patterns[0],{len:16,notes:[S88.note({s:0,n:45,l:8,v:100}),S88.note({s:8,n:52,l:8,v:100})]})]; s.automation=[]; s.scenes.forEach(x=>{x.pats=[0];}); S88Doc.load(s); S88SplHome.act({do:'set_tab',tab:'sound'}); });
+  // (putRack is started, and the page waited for: a promise handed to the debugger can be collected before it is told)
   // the picker has the racks and the studios
   const labels=await p.evaluate(()=>S88HostWindow.items(0).map(x=>x.label)); assert(labels.includes('Studios'));
-  await p.evaluate(()=>S88HostWindow.putRack(0,'cabinet-15-bass')); await p.waitForSelector('.hw-win .rk-mod'); assert.equal(await at(),0);
+  await p.evaluate(()=>{ S88HostWindow.putRack(0,'cabinet-15-bass'); }); await p.waitForSelector('.hw-win .rk-mod'); assert.equal(await at(),0);
   assert.match(await p.evaluate(()=>location.hash),/over=instrument\/1/); await shot('rack-1280');
   // while the song plays: a knob turned on the page, heard, one undo step
   await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); const was=await render(), depth=await p.evaluate(()=>S88Doc.history.length);
@@ -47,7 +48,7 @@ try {
   await p.waitForFunction(()=>S88.song.tracks[0].host.state.song.tracks.some(t=>t.patterns.some(q=>q.notes.length===4))); const acid=await render(); assert(acid.rms>0.001,'acid is heard '+acid.rms); await p.waitForTimeout(800); await shot('acid-1280');
   // a phone
   await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(400); await shot('acid-390'); await p.evaluate(()=>S88HostWindow.putStudio(0,'drone')); await p.waitForTimeout(700); await shot('drone-390');
-  await p.evaluate(()=>S88HostWindow.putRack(0,'cabinet-15-bass')); await p.waitForSelector('.hw-win .rk-mod'); await p.click('[data-hw-act="knobs"]'); await p.waitForTimeout(300); await shot('rack-390');
-  assert(await p.evaluate(()=>document.querySelector('.hw-win').scrollWidth<=innerWidth+1)); await p.click('[data-hw-act="close"]'); assert.equal(await at(),-1); await shot('track-390');
+  await p.evaluate(()=>{ S88HostWindow.putRack(0,'cabinet-15-bass'); }); await p.waitForSelector('.hw-win .rk-mod'); await p.click('[data-hw-act="knobs"]'); await p.waitForTimeout(300); await shot('rack-390');
+  assert(await p.evaluate(()=>document.querySelector('.hw-win').scrollWidth<=innerWidth+1)); await p.click('.kw-tools [data-k="close"]'); assert.equal(await at(),-1); assert(!/instrument/.test(await p.evaluate(()=>location.hash)),'the address goes with it'); await shot('track-390');
   assert.deepEqual(errors,[]); console.log('instruments in their windows: OK');
 } finally { await browser.close(); }

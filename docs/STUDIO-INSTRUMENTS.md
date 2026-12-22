@@ -9,7 +9,8 @@ Two tracks can hold the same studio, set differently.
 | What an instrument is, and the song as the engine plays it | `ui/os/core/hosts.js` (`S88Hosts`) |
 | What each studio says of itself | `ui/os/core/host-studios.js` |
 | A rack's moved knobs, matrix and corners, before it is compiled | `ui/os/core/rack-passes.js` |
-| The window, presets, controllers, lanes | `ui/host-window.js`, `ui/host-window.css` |
+| Presets, controllers, lanes, the page in the window | `ui/host-window.js`, `ui/host-window.css` |
+| The window itself: docked, floating or full, its tab, Escape and F6 | `ui/kit/window.js` |
 | In the engine | `patch.rack[12]`, `rackCube`, destinations RACK 1 to 12 (`Dests.cpp`), `Machine::setLive` |
 | Tests | `tests/hosts.test.mjs`, `tests/browser/instruments.mjs` |
 
