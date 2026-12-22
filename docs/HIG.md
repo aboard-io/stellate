@@ -358,8 +358,8 @@ bitmap.
 
 **Adding one.** Draw `tools/icons/svg/<name>.svg`, its name with `:` written `.` and a space `+` (`fx:TAPE ECHO` is
 `fx.TAPE+ECHO.svg`); a pointer adds `data-hot="x y"`. Then `node tools/make_icon_svgs.mjs` writes
-`ui/os/toolkit/iconsvg.js`, and the bitmap follows (tools/icons/src, `node tools/make_icons.mjs`). `ui/icons.html` shows
-every icon in both forms side by side.
+`ui/os/toolkit/iconsvg.js`, and the bitmap follows (tools/icons/src, `node tools/make_icons.mjs`). The library's
+Icon part (`ui/components.html?c=icon`) shows them all.
 
 **The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
 pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale. An icon without its SVG draws its
