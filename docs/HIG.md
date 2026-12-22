@@ -456,6 +456,11 @@ width from 390 px.
 joint goes both ways: a double line between two diamonds. The two are told apart by their form, not only their colour. A
 line never passes behind a part it is not joined to. The same patch is also a list, where everything can be done.
 
+**A patch of models** (`ui/kit/net.js`). The patch, with what is in hand beside it: a unit's inputs in their own units, a
+cable's amount, a joint's kind. Two players cannot be joined, and the picture does not let you try; for the rest the
+engine says whether the patch plays, in one line at the foot. In a cube, one corner is edited at a time, and the place
+between them is a dot on a square.
+
 **Keys.** Tab goes from group to group; the arrows move inside one (`k-rove`). Enter or Space does it, Escape closes the
 top thing and gives the focus back. Focus is a 3 px blue line. A thing that can be dragged can be moved by keys too.
 

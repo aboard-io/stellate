@@ -24,7 +24,7 @@ try {
   await p.keyboard.press('ArrowDown'); assert.equal(await p.locator('.sys-mod-row.active').getAttribute('data-sys-uid'), 'rack:acid-box'); assert(await p.evaluate(() => document.querySelector('.shelf-list').firstChild.mine === 1 && location.hash.endsWith('rack:acid-box')));
   await p.keyboard.type('tape loop'); await p.waitForTimeout(200); assert.equal(await p.locator('.shelf-search').inputValue(), 'tape loop'); assert.equal(await p.locator('.sys-mod-row.active').getAttribute('data-sys-uid'), 'studio:tool-tape-loop');
   await p.keyboard.press('Escape'); assert.equal(await p.locator('.shelf-search').inputValue(), '');
-  await p.keyboard.type('counterpoint workb'); await p.keyboard.press('Enter'); await p.locator('[data-sys-ws="back"]').waitFor(); assert(/open\/fux/.test(p.url()), p.url()); await p.locator('[data-sys-ws="back"]').click(); await p.locator('.sys-mod-row').first().waitFor();
+  await p.keyboard.type('counterpoint'); await p.keyboard.press('Enter'); await p.locator('[data-sys-ws="back"]').waitFor(); assert(/open\/course\/counterpoint/.test(p.url()), p.url()); await p.locator('[data-sys-ws="back"]').click(); await p.locator('.sys-mod-row').first().waitFor();
   await p.close();
   // a phone: kinds, list, item, one at a time, and back
   const m = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '#/library/songs'), shown = () => m.evaluate(() => ['.shelf-rail', '.shelf-mid', '.shelf-hand'].filter(s => document.querySelector(s).offsetParent).join());
