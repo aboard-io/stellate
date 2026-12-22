@@ -1137,7 +1137,7 @@ sturdy"); `paths.lay` on a DRUMS track lays the path into the chosen pad's sound
 ## What is built for part two: cubes and paths on the pages (2026-12-14)
 
 HIG rule 13 taken page by page. Where three values pass the test the cube became the face and the bars went under
-MORE; where they fail, docs/SIMPLIFY.md says why and the page keeps its bars.
+MORE; where they fail, docs/archive/2026-12-22/SIMPLIFY.md says why and the page keeps its bars.
 
 **New cubes.** SOUND's filter (`v.cube`: CUT, RES, ENV in the track's colour, declared by the VOICE face's `cube:`,
 the response read at each place, the filter envelope drawn as a path along CUT). CHIP's three cube registers are one
@@ -1237,7 +1237,7 @@ PALETTE and LO-RES), and the kit took the changes they asked for, each page's wo
   too); REC, RETRACE and WANDER make the path the filter walks (`filter.record`, `filter.wander`, `filter.lay`,
   `filter.wide`), routed by MOD to CUTOFF, RESONANCE and ENV. `V.filterCube` is the one description; LO-RES VOICE
   draws it.
-- The CUBE page's AUTOMORPH is a path (KEEP: `paths.fromMorph`). FM was tested as a cube and fails (docs/SIMPLIFY.md).
+- The CUBE page's AUTOMORPH is a path (KEEP: `paths.fromMorph`). FM was tested as a cube and fails (docs/archive/2026-12-22/SIMPLIFY.md).
 - FORM: scenes as fixed places, the form the path, walked by `K.cube.songAt`; its RIBBON names the sections and drags
   their bars. PERFORM: the same map, REC on its strip a take (`form.go`, `form.take`).
 - MIX's STAGE (`mix.view`, `U.mix.view`): every track a point (pan, level, send A; a placed track's azimuth and
@@ -1399,7 +1399,7 @@ goes from the chosen section). LO-RES card headings draw an icon at 12 where it 
 An insert whose effect has a picture (docs/PICTURES.md, docs/HIG.md 14) shows the picture where its SETTING cube
 was, on HI-RES and LO-RES MIX. The cube is behind EXPAND, the picture's own corner (the cube's, `K.cube.corner`). Laid
 over the page, the cube's read is the picture measured at its point (`CubeRead.picture`), drawn large beside it. The
-built-ins that have pictures are listed in docs/PICTURES-EFFECTS.md. Tested in tests/ui/picture-faces.js.
+built-ins that have pictures are listed in docs/PICTURES.md. Tested in tests/ui/picture-faces.js.
 
 ## What is not built
 

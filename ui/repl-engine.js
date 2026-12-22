@@ -2370,7 +2370,7 @@ function create(host) {
         help: {
           syntax: 'type command · = notes · Tab to complete',
           cat: 'READY',
-          desc: 'Active: ' + trName + ' · ' + patName + ' · ' + curBpm + ' BPM · ' + si.keyName + ' ' + si.scaleName,
+          desc: trName + (patName && patName !== '—' ? ' · ' + patName : '') + ' · ' + curBpm + ' BPM',
           example: '= c4 e g c5 | b4 g f d',
           live: scaleLive,
         },

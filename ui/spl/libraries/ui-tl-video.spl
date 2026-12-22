@@ -19,7 +19,7 @@ def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
         p_btn("", str(vsi + 1) + " " + str(vsc.name ?? "SCENE"), vsi == v_sel, "violet", "Select video scene", {do: "vid_scene_select", scene: vsi}),
         p_txt("span", "raw-grp-lbl", str(vbars) + "b · " + str(vobjs) + " obj")
       ]),
-      p_menu("", "TX: " + vmode, "vid_trans", {sec: vsi}, vmode != "CUT", "cyan", "Video transition into scene")
+      p_menu("", "ENTER: " + vmode, "vid_trans", {sec: vsi}, vmode != "CUT", "cyan", "Video transition into scene")
     ]))
   end
   if len(v_blocks) == 0
@@ -70,6 +70,9 @@ def _render_tl_video_rows(st, ctx, bar_w, gbanks, zr)
       p_el("div", "raw-cluster", [
         p_menu("plus", "OBJECT", "vid_add", {}, false, "violet", "Add something to this scene"),
         p_btn("", "DUP", false, "", "Duplicate video scene", {do: "vid_scene_dup", scene: v_sel}),
+        p_btn("", "-", false, "", "A bar shorter", {do: "vid_scene_bars_delta", scene: v_sel, delta: -1}),
+        p_txt("span", "raw-badge", str(cur_vsc != none ? (cur_vsc.bars ?? 4) : 4) + " BARS"),
+        p_btn("", "+", false, "", "A bar longer", {do: "vid_scene_bars_delta", scene: v_sel, delta: 1}),
         p_btn("", sync_on ? "SYNC ON" : "SYNC OFF", sync_on, "green", "Sync video playhead with song", {do: "vid_toggle_sync"}),
         p_btn("trash", "", false, "red", "Delete video scene", {do: "vid_scene_del", scene: v_sel})
       ]),

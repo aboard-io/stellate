@@ -1,0 +1,47 @@
+# CABINET 55 DUET: both sequencers and both oscillator banks at once. The first 960 plays the first bank as a lead, its
+# TIMING switch on, so row C makes some stages twice as quick; the second, four times slower, plays the second bank as a
+# bass. Each line has its own filter, envelope and amplifier, and the second CP3 mixes them into the spring.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-55-duet.spl
+# @icon T_OSC
+# @title Cabinet 55 Duet
+# @about Two sequencers and two oscillator banks: a lead and the bass under it.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 55 DUET")
+style(r, "east")
+let c = cabinet55(r, 5)
+
+# the lead: row A its tune in octaves, row C how much quicker each stage is
+seqtune("960 SEQUENCER", "a", [1, 1.583, 1.25, 1.833, 2, 1.583, 1.25, 0.833])
+seqtune("960 SEQUENCER", "c", [0, 0, 1, 1, 0, 0, 1, 1])
+set(cabnode("960 SEQUENCER", "seq"), "timing", 1)
+patch(c.seq.rowa, c.drv.freq1)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.osc3.pulse, c.mix.in2)
+patch(c.mix.out, c.lp.input)
+ladderalone(c, 3, 0.4)
+patch(c.seq.clock, c.env1.trigger)
+patch(c.env1.out, c.lp.cv1)
+patch(c.lp.out, c.vca1.in1)
+patch(c.env1.out, c.vca1.cv1)
+# the bass: four stages of the second 960, two oscillators of the second bank an octave apart, the 904B left out
+set(cabnode("960 SEQUENCER 2", "rate"), "hz", 1.25)
+seqtune("960 SEQUENCER 2", "a", [0, -0.167, 0.25, 0.417])
+set(cabnode("960 SEQUENCER 2", "seq"), "stages", 4)
+patch(c.seq2.rowa, c.drv2.freq1)
+patch(c.osc4.tri, c.vca2.in1)
+patch(c.osc6.saw, c.vca2.in2)
+patch(c.seq2.clock, c.env2.trigger)
+patch(c.env2.out, c.vca2.cv1)
+set(cabnode("911 ENVELOPE 2", "esus"), "v", 0.5)
+# both into the second mixer, and the spring
+patch(c.vca1.out, c.mix2.in1)
+patch(c.vca2.out, c.mix2.in2)
+patch(c.mix2.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 900)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 16, v: 110}]
+say "CABINET 55 DUET: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

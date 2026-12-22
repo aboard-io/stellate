@@ -2,60 +2,53 @@
 # PULSE fires the envelope, which strikes the first gate, and its PRESSURE deepens the complex oscillator's AM. Under
 # each held note the pulser runs on its own, eight times a second, moving the five-stage sequencer: row A folds the
 # timbre and row B pushes the FM, so a long note keeps changing its colour. The modulation oscillator's triangle
-# sounds through the second gate, held a little open by the 266's stored level, a new one each pulse. The mixer's
+# sounds through the second gate, held a little open by the random voltage's stored level, a new one each pulse. The mixer's
 # springs are the reverb.
 # Run from an empty machine: node tools/spl.js ui/spl/racks/west-suitcase.spl
 # @icon studioWest
 # @title West Suitcase
-# @about The suitcase instrument whole, played from its touch keys with its springs.
-use "west200"
+# @about The suitcase instrument whole: nine panels, played from its touch keys.
+use "west200-cabinet"
 
 track.select t=2
 let r = rack("WEST SUITCASE")
 style(r, "west")
 let pan = panel(r, ["TIMBRE"], [])
 design.control k=0 label="Timbre" group="Oscillator" unit="%" tip="Fold the complex wave further. Listen for the hollow ring."
-let keys = keys218(r, "218 TOUCH KEYS")
-let pulser = pulser208(r, "208 PULSER", 0.125)
-let seq = seq208(r, "208 SEQUENCER")
-let env = envelope208(r, "208 ENVELOPE", 0.004, 0.45)
-let dice = uncertainty266(r, "266 UNCERTAINTY")
-let osc = complex208(r, "208 OSCILLATOR")
-let gates = gates208(r, "208 GATES")
-let mix = mixer207(r, "207 MIXER")
+let c = suitcase208(r, 0.125)
 
 # the keys: the touch fires the envelope, the pressure the AM
-patch(keys.pulse, env.trig)
-patch(keys.pressure, osc.am)
+patch(c.keys.pulse, c.env.trig)
+patch(c.keys.pressure, c.osc.am)
 set("208oscillator.am", "b", 0)
 # the pulser moves the sequencer under each note: row A the fold, row B the FM
-patch(pulser.pulse, seq.pulsein)
-patch(pulser.pulse, dice.pulsein)
+patch(c.pulser.pulse, c.seq.pulsein)
+patch(c.pulser.pulse, c.dice.pulsein)
 let fold = [0.1, 0.5, 0.25, 0.8, 0.4]
 let push = [0.05, 0.3, 0.1, 0.2, 0.4]
 for v in fold as k
   set("208sequencer.a" + str(k + 1), "amt", v)
   set("208sequencer.b" + str(k + 1), "amt", push[k])
 end
-patch(seq.rowa, osc.timbre)
-patch(pan.k1, osc.symmetry)
-patch(seq.rowb, osc.fm)
+patch(c.seq.rowa, c.osc.timbre)
+patch(pan.k1, c.osc.symmetry)
+patch(c.seq.rowb, c.osc.fm)
 set("208oscillator.mod", "hz", 2)
 set("208oscillator.fm", "b", 0)
 # struck: the envelope into the first gate
-patch(osc.out, gates.in1)
-patch(env.out, gates.cv1)
+patch(c.osc.out, c.gates.in1)
+patch(c.env.out, c.gates.cv1)
 set("208gates.lpg1", "fall", 500)
 # the modulator's triangle through the second, held a little open by chance
-patch(osc.modtri, gates.in2)
-patch(dice.stored, gates.cv2)
-set("266uncertainty.spread", "x", 0.4)
+patch(c.osc.modtri, c.gates.in2)
+patch(c.dice.stored, c.gates.cv2)
+set("208random.spread", "x", 0.4)
 set("208gates.off2", "v", -0.3)
-patch(gates.out1, mix.in1)
-patch(gates.out2, mix.in2)
+patch(c.gates.out1, c.mix.in1)
+patch(c.gates.out2, c.mix.in2)
 set("207mixer.g1", "amt", 0.8)
 set("207mixer.g2", "amt", 0.15)
-patch(mix.out, r.out)
+patch(c.mix.out, r.out)
 
 play(r, 900)
 pattern.len value=16

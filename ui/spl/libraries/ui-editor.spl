@@ -112,7 +112,7 @@ def render_raw_editor(song_d, st, ctx)
   let key_w = is_drums ? 248 : 68
   let cells_w = plen * step_w
   let grid_w = key_w + cells_w
-  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx)
+  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx.drum_pad_mutes ?? [], ctx.drum_pad_solos ?? [])
   let sub_dock = _render_editor_sub_dock(ed, pat, plen)
   let adj_dock = _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode)
   let modal_ch = [head, toolbar, p_el("div", "ne-body", body_ch)]

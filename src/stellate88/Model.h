@@ -588,7 +588,7 @@ enum FollowMode { FOLLOW_OFF, FOLLOW_DEGREE, FOLLOW_SEMITONE, FOLLOW_TONES };
 extern const char* const FOLLOW_NAMES[4];
 
 // A mangle (section 4): its type and parameters by index (see MANGLES in Mangles.h and ui/model.js), and its text.
-constexpr int maxMangles = 8, mangleParams = 8;
+constexpr int maxMangles = 16, mangleParams = 8;
 // MANGLER DESIGN's note microcode (docs/STELLATE88.md 49, MANGLER DESIGN): a USER mangle's program, the song's own (song.micro[i].nm).
 // Straight-line integer code, NOTE_MAX instructions [op, d, a, b, imm] at most, NOTE_REGS registers (b NOTE_REGS: the
 // number imm, for an instruction with no other use of it). A rewriter (REW) runs once a note going past; a generator (GEN)

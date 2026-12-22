@@ -1,0 +1,126 @@
+# The cabinets
+
+[Stellate](README.md) · [machine specification, section 49](STELLATE88.md)
+
+SYS > RACK has the big modular systems as cabinets: panels on rails, cables between jacks, sound from the engine.
+Each rack is a voice design played by a track, so the track's notes play it, it is saved in the song, and every change is
+one undo step.
+
+## Using one
+
+- The tabs along the top choose a cabinet. **Patch** has its starting patches; **Start again** puts one back as it ships.
+- **Track** is the track it plays. An empty track is taken first, then a new one is made. With eight full tracks, the
+  current one is used and its notes are kept.
+- A cable: drag from one jack to another, or click one and then the other, either way round. Outputs are labelled dark on
+  light (light on dark on the cream panels). The arrow on a cable points from the output to the input. Red carries a
+  sound, amber a control voltage, blue a trigger.
+- To take a cable out, click its input and then an empty place. Escape puts it back.
+- Click a module's name to pick it: its own cables stand out, and the bar moves or removes it. Drag the name to move it.
+  **Module** adds one.
+- Knobs and sliders are heard as they move, under a held note too. A changed cable starts the held note again.
+
+## The cabinets
+
+| Cabinet | Modules | Patches |
+| --- | --- | --- |
+| Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
+| Cabinet 35 | 26, in three rows | 35, Brass, Choir |
+| Cabinet 15 | 14, in two rows | 15, Bass, Wind |
+| West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
+| West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
+
+The other racks (acid boxes, the small east and west systems, the drum and bass pair) are under **Small racks**.
+
+## A rack in SPL
+
+Every rack file is a program: `ui/spl/racks/NAME.spl`. A module's word returns its jacks as a map, and `patch` joins two.
+
+```
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("MY CABINET")
+let c = cabinet15(r)
+patch(c.osc1.saw, c.mix.in1)
+patch(c.mix.out, c.lp.input)
+```
+
+Module words are in `ui/spl/libraries/modular/`. A comment `# @module` over a word puts it in the **Module** menu after
+`npm run spl:index`, which writes `ui/spl/racks.json`.
+
+## Coverage: the cabinet modules
+
+Written from published descriptions, manuals and measurements. "New" was built for these cabinets on 2026-12-22.
+
+| Panel | State | What it does here |
+| --- | --- | --- |
+| 921, 921A, 921B | there | oscillator; driver; slave oscillators that take pitch, width and drift from a driver |
+| 901 | there | a low-frequency oscillator in Hz |
+| 903A | there | white and pink noise |
+| 904A, 904B, 904C | there | ladder low pass, high pass, and the coupler that makes a band or a notch of the two |
+| 907, 914 | there | fixed filter banks of 8 and 12 bands |
+| 902 | there | amplifier, linear to exponential |
+| 911 | there | envelope: T1, T2, T3 and E SUS |
+| 911A | new switches | two trigger delays, PARALLEL or SERIES |
+| 912 | there | envelope follower with a trigger |
+| 960 | rebuilt | eight stages by three rows, RUN, SHIFT, RESET, a PLAY switch and an output a stage, row C as TIMING |
+| 961 | there | a signal made a gate and a trigger |
+| 962 | rebuilt | two or three inputs in turn, moved by SHIFT, with an output a stage |
+| 984, CP3 | there | 4 by 4 matrix mixer; four-input mixer with an inverted output |
+| 993 | new | trigger and envelope routing on switches |
+| 994, multiple | new, there | one signal to several jacks |
+| 995 | there | three attenuators |
+| 905 | part | the springs' chirp in the voice; their tail is the track's SPRING insert |
+| 951 | there | the keyboard's pitch and gate |
+| 956 | there | the ribbon, played by a panel knob |
+| 1630 | there | frequency shifter |
+
+## Coverage: the West Coast modules
+
+| Panel | State | What it does here |
+| --- | --- | --- |
+| 258, 259 | there | dual oscillator; complex oscillator |
+| 261 | new | complex oscillator with low and high order timbre |
+| 208 oscillator, gates, pulser, sequencer, envelope | there | the suitcase's own panels |
+| 208 random; preamplifier, detector and inverter | new | the rest of the suitcase |
+| 212 | new | twelve small functions on a panel |
+| 218 | there | touch keys: pitch, pressure, pulse, gate |
+| 227 | new | four inputs over two buses and a master |
+| 207 | there | mixer; its springs are the track's SPRING insert |
+| 230 | new | three envelope detectors with pulses |
+| 245, 246 | there | sequencers of 5 stages by 3 rows and 16 by 2 |
+| 248 | new | arbitrary function generator: 16 stages, a level, a time and a slope each |
+| 256, 257 | there | control voltage mixer; voltage processor |
+| 266 | there | noise, two fluctuating voltages, stored, quantised and held random ones |
+| 277 | part | what is sent; the repeats are the track's BBD insert |
+| 280, 281 | there | envelope; quad function generator with its quadrature pairs |
+| 285 | there | frequency shifter and balanced modulator |
+| 291 | new pair | the filter, alone or both halves together |
+| 292 | there | quad low-pass gate with a vactrol's slow close |
+| 295 | new | ten-band comb filter, an output a band |
+| 296 | there | sixteen-band spectral processor |
+
+## Left out, and why
+
+- **Springs and long delays in the voice.** A voice keeps no delay lines, so a 905, 207 or 277 puts an insert on the
+  track. It sounds after OUT, whether or not a cable reaches the panel.
+- **Stereo and four buses.** A rack is one voice with one output. The 227's two buses are added at MIX.
+- **Feedback cables.** A cable that would make a loop is refused, and the page says so.
+- **Headphone drivers, microphone inputs and power panels.** They have nothing to do in a browser.
+- **A ribbon surface.** The 956 follows a panel knob, which the track's lanes and modulation can move.
+
+## Limits
+
+A voice has 512 instructions, 256 values and 32 filters. The heaviest shipped patch, West Cabinet Vocoder, takes 294
+instructions and about 820 cycles a sample. A module without cables costs nothing. A song holds 64 designs.
+
+## Where it is
+
+| File | Has |
+| --- | --- |
+| `ui/rack-studio.js`, `ui/rack-studio.css` | the page |
+| `ui/os/core/racks.js` | a rack's patch and edits, and running a rack file; the machine's DESIGN uses it too |
+| `ui/spl/racks/`, `ui/spl/libraries/modular/` | the patches and the modules |
+| `tests/rack-files.test.mjs` | every rack file built, mounted, heard and undone |
+| `tests/rack-modules.test.mjs` | what each new module does |
+| `tests/browser/racks.mjs` | every rack opened in the page, and each cabinet worked by hand |

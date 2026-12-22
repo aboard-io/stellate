@@ -156,7 +156,7 @@ else()
   # engine's own functions only; the compiler's note on that ABI is not a fault)
   # S88_SSE41 (x86-64 only; on by default): the engine built for SSE4.1, which has floor and round as instructions. Without
   # it the four-voice lanes' floor (Simd.h) is four calls into the C library a vector, a sample, an operator: with it
-  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8% (docs/ENGINE-REVIEW.md 10.4), and to the same bit (the
+  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8% (docs/archive/2026-12-12/ENGINE-REVIEW.md 10.4), and to the same bit (the
   # instructions round exactly as the calls do). Every x86-64 processor since 2008 (Intel) and 2011 (AMD) has it;
   # -DS88_SSE41=OFF builds for the ones before.
   option(S88_SSE41 "x86-64: build the engine for SSE4.1 (floor and round as instructions)" ON)

@@ -6,7 +6,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { chromium, studio, root } from './site.mjs';
 const arg = (name, or) => { const i = process.argv.indexOf('--' + name); return i < 0 ? or : Number(process.argv[i + 1]); };
 const STEPS = arg('steps', 3000), SEED = arg('seed', 1), PAGES = arg('pages', 4);
-const START = ['', '#/library/songs', '#/library/racks', '#/library/genres', '#/library/learn', '#/library/studios', '#/source/songs/river', '#/library/pictures'];
+const START = ['', '#/modules/songs', '#/modules/racks', '#/modules/genres', '#/modules/learn', '#/modules/studios', '#/source/songs/river', '#/modules/pictures', '#/?section=5&over=notes/5/0/1', '#/?section=5&over=notes/5/1/1'];
 
 const inPage = () => { // before the page's own scripts
   const heard = new WeakMap(), add = EventTarget.prototype.addEventListener;
@@ -77,7 +77,7 @@ await Promise.all(Array.from({ length: PAGES }, async (_, w) => {
   const open = async place => {
     if (page) await page.context().close().catch(() => {});
     page = await (await browser.newContext({ viewport: w % 4 === 3 ? { width: 390, height: 780 } : { width: 1280, height: 860 }, serviceWorkers: 'block' })).newPage();
-    page.on('pageerror', e => fault(String(e.stack || e).split('\n').slice(0, 3).join(' '), trail)); page.on('dialog', d => d.dismiss().catch(() => {}));
+    page.on('pageerror', e => fault(String(e.stack || e).split('\n').slice(0, 3).join(' '), trail)); page.on('console', m => { if (m.type() === 'error' && /render/i.test(m.text())) fault(m.text().split('\n')[0], trail); }); page.on('dialog', d => d.dismiss().catch(() => {}));
     await page.addInitScript(inPage); await page.goto(studio(place)); await page.waitForFunction(() => window.S88SplHome && window.S88?.song?.tracks, null, { timeout: 60000 }); await page.waitForTimeout(600);
     await page.evaluate(() => { window.S88SplHome.watch = a => window.__walk.done.add(String(a.do)); });
   };

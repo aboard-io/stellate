@@ -496,7 +496,7 @@ LO.cube = (id, desc, o = {}) => {
     // (too low for the tools a row under the places: a column of squares beside them, and the side wide enough that the
     // places beside those are a finger's width still, as far as the cube keeps two pads of its height)
     const low = pls.length > 0 && tools.length > 0 && h - LO.ROW - LO.GAP < LO.MIN, tc = low ? tools.length * (LO.MIN + LO.GAP) : 0;
-    const side0 = pls.length ? clamp(Math.round(w * 0.36), 84, 150) : tools.length ? 76 : 0;
+    const side0 = pls.length ? Math.max(clamp(Math.round(w * 0.36), 84, 150), tools.length * (LO.MIN + LO.GAP) - LO.GAP) : tools.length ? 76 : 0;
     const side = low ? Math.max(side0, Math.min(tc + Math.min(2, pls.length) * (LO.MIN + LO.GAP), w - 2 * h - 2 * LO.GAP)) : side0, cw = side ? w - side - LO.GAP : w; // (no places: a narrow column of its tools)
     // (a path is made by a gesture, a hold, WANDER: its places are not a finger's to drag one by one, unless o.edit;
     // by touch, the kit's handles are a finger's size and a wheel on an axis's name no target)

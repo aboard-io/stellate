@@ -76,6 +76,17 @@ module.exports = (H, assert) => {
     const st = St.check(); if (st.length) bad.push('the state store drifted: ' + st.slice(0, 3).join(', '));
     return bad;
   }
+  // KEEP=1: a fault of the drawing (or a transport started) is written down and the walk goes on, so one walk lists them
+  // all; the list fails it at the end. A thrown error, a song that is wrong or an undo that is not still stops it
+  const KEEP = !!process.env.KEEP, kept = new Map(), SOFT = /^(text overflows|clickable without|without a tooltip|a list row crosses|off the screen|controls overlap|the transport left)/;
+  function keep(why, said) {
+    if (!KEEP || !why.every(w => SOFT.test(w) || /^after /.test(w))) return false;
+    for (const w of why) if (SOFT.test(w)) for (const one of w.replace(/^([^:]+): /, '$1\u0000').split('\u0000').slice(1).join('').split(/, (?=[a-z][\w.]*[ .×])/)) { const k = w.split(':')[0] + ': ' + one.replace(/\d+(\.\d+)?/g, '#').slice(0, 80); if (!kept.has(k)) kept.set(k, w.split(':')[0] + ': ' + one.slice(0, 160) + '   [' + said + ']'); }
+    for (const l of [K.lint, K.cmdless, K.tipless, K.rowLint, K.bounds, K.overlaps]) l.clear();
+    if (V.playing()) M.stop();
+    return true;
+  }
+  const keptList = () => { const l = [...kept.values()].sort(); kept.clear(); return l; };
   // back to the start: the song, the store, the transport
   let start = null;
   const BOOT = O.clone(M.song); // (the song as the screen booted: the LO-RES walk starts from it, whatever ran before)
@@ -91,8 +102,9 @@ module.exports = (H, assert) => {
   // the ruler is the PLAY he asked for there: "Clicking a bar above the patterns should move to the beginning of that
   // section and start playing". COMPOSE's NEW SONG, ANOTHER, MIX IN and a double-click on a genre play what they make
   // (Paul: to hear it at once, docs/STELLATE88.md 34); VID's SIGN ON puts the cable channel on the air (43.12); GENRE DESIGN's
-  // HEAR IT is COMPOSE's NEW SONG in the genre being designed (49) COURSES' HEAR plays the example or the line through the transport (spec 54)
-  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.reseed']);
+  // HEAR IT and MAKE THE SONG are COMPOSE's NEW SONG in the genre being designed (49) COURSES' HEAR plays the example or the line through the transport (spec 54)
+  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.make', 'design.genre.reseed']);
+  { const has = STARTS.has.bind(STARTS); STARTS.has = id => /^room\./.test(id) || has(id); } // (a studio's music goes round while it is open: keepPlaying, rooms.js)
   async function run(step) {
     const c = C.get(step.id); if (!c || !inForce(c) || !C.when(step.id, step.args)) return 'skip';
     const stopped = V.chart().state === 'STOPPED' && !V.playing(), n0 = H.calls.length;
@@ -163,7 +175,8 @@ module.exports = (H, assert) => {
       seenEdge.add(from + '|' + id);
       const to = node(), e = from + '\u0000' + to; if (!edges.has(e)) edges.set(e, new Set()); edges.get(e).add(id);
       const bad = res === 'ok' ? await check(i) : [res];
-      if (bad.length) failure = { at: i, why: bad };
+      if (bad.length && !keep(bad, to + ' after ' + id + ' ' + JSON.stringify(step.args).slice(0, 90))) failure = { at: i, why: bad };
+      else if (bad.length && V.playing()) await settle();
     }
     // FULL SCREEN and back, the HI-RES walk's last steps. It does not take them on its way (vid.full's gen draws nothing:
     // the screen it leaves is the picture alone, with no other command of the page in force), so it takes them here, the
@@ -201,6 +214,7 @@ module.exports = (H, assert) => {
       assert.fail('step ' + failure.at + ': ' + failure.why.join('\n') + '\nshrunk from ' + steps.length + ' to ' + small.length + ' steps; the replay:\n' + small.map(s => '  ' + s.id + ' ' + JSON.stringify(s.args)).join('\n') + (again ? '\nwhich fails with: ' + again.why.join(' | ') : '\n(the replay alone passes: the failure needs the steps before)'));
     }
     await reset();
+    if (KEEP) { const l = keptList(); assert(!l.length, l.length + ' faults of the drawing:\n' + l.join('\n')); return; }
     allReached(never, 'every registered command is reached');
   }
   // ======================================================================= LO-RES, by touch (spec 13.7)
@@ -280,6 +294,7 @@ module.exports = (H, assert) => {
       const ran = [...C.reached.entries()].filter(([id, k]) => k !== (was.get(id) || 0)).map(([id]) => id);
       if (stopped && !ran.some(id => STARTS.has(id)) && (V.playing() || V.chart().state !== 'STOPPED')) failure = { why: ['the transport left STOPPED without a PLAY, LOOP or REC: ' + ran.join(' ')] };
       else { const bad = await check(n, Doc.history.length !== len0 || Doc.history[Doc.history.length - 1] !== top0); if (bad.length) failure = { why: bad.concat(['after ' + g + ' on ' + pick.id + ' (ran ' + ran.join(' ') + ')']) }; }
+      if (failure && keep(failure.why, node() + ' after ' + g + ' on ' + pick.id)) failure = null;
       if (n % 1500 === 0) Doc.clearHistory(); // (the undo history grows with every gesture: let it go now and then)
       return ran;
     }

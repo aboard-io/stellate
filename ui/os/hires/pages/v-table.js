@@ -90,7 +90,7 @@ function draw(r) {
       { id: 'tb.use', cmd: 'table.use', icon: 'link', label: plays ? 'PLAYING ON ' + 'ABCD'[U.op] : 'PLAY ON ' + 'ABCD'[U.op], on: plays }] });
   const hy = r.y + 4, nameW = !set.rom && c.hw >= 240 ? 110 : 0, setW = Math.min(186, c.hw - (nameW ? nameW + 4 : 0));
   K.owner(G.TRACK[U.track % 8]); // (outside the panels: the track's)
-  if (setW >= 80) K.pick('tb.set', c.hx, hy, setW, K.H, { cmd: 'table.set', label: 'SET', lc: 'g11', opts: all.map(x => ({ label: x.name, icon: x.rom ? 'oTABLE' : 'pencil' })), get: () => T.set, set: v => C.exec('table.set', { value: v }), tip: C.tipOf('table.set') });
+  if (setW >= 80) K.pick('tb.set', c.hx, hy, setW, K.H, { cmd: 'table.set', label: setW >= 130 ? 'SET' : '', lc: 'g11', opts: all.map(x => ({ label: x.name, icon: x.rom ? 'oTABLE' : 'pencil' })), get: () => T.set, short: v => G.fit(all[v].name, setW - (setW >= 130 ? 62 : 40), 'small'), set: v => C.exec('table.set', { value: v }), tip: C.tipOf('table.set') });
   if (nameW) K.textField('tb.name', c.hx + setW + 4, hy, nameW, K.H, { cmd: 'table.rename', get: () => /** @type {{ name: string }} */ (set.user).name, /* (a drawn set's: the song's) */ set: v => C.exec('table.rename', { value: v }), max: 10, elide: true, tip: C.tipOf('table.rename') });
   if (T.view === 4) { gallery(c.x + 6, c.y, c.w - 12, c.h - 6); K.owner(null); return; } // (the gallery: the page's width, no strip)
   const live = useOk && plays ? livePos(op, d) : [T.frame % d[0], 0, 0];

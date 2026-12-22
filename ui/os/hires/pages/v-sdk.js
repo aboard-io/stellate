@@ -542,7 +542,7 @@ register('chip_macros', {
       yy += 20;
       if (yy + K.H <= r.y + r.h) {
         K.button(ctx.pfx + '.cmAdd', r.x, yy, r.w, K.H, {
-          cmd: 'chip.add', args: {}, label: 'ENABLE CHIP TABLE ON TRACK', icon: 'plus', primary: true,
+          cmd: 'chip.add', args: {}, label: r.w >= 230 ? 'ENABLE CHIP TABLE ON TRACK' : 'ADD CHIP TABLE', icon: 'plus', primary: true,
           click: () => { if (U.track !== t && A.selectTrack) A.selectTrack(t); C.exec('chip.add', {}); },
         });
       }
@@ -661,8 +661,12 @@ function drawAutoLane(r, target, opts = {}) {
   if (!auto || r.w < 40 || r.h < 28) return;
   const pfx = String(opts.pfx || 'sdk.auto');
   const tgt = target || { track: U.track | 0, param: 'cutoff', label: 'FILTER' };
-  const lane = opts.lane || (auto.findLane(tgt) && auto.findLane(tgt).lane) || auto.ensureLane(tgt, auto.presetPoints('RISE'));
-  if (!lane) return;
+  const lane = opts.lane || (auto.findLane(tgt) && auto.findLane(tgt).lane);
+  if (!lane) { // (nothing is written by looking: a lane starts when it is asked for)
+    const w = Math.min(r.w, 180);
+    K.button(pfx + '.new', r.x + ((r.w - w) >> 1), r.y + ((r.h - K.H) >> 1), w, K.H, { cmd: 'auto.add', args: { track: tgt.track | 0, param: tgt.param || 'cutoff', label: tgt.label || '' }, label: '+ ' + auto.laneName(tgt), icon: null, font: 'small' });
+    return;
+  }
   const total = auto.totalBars();
   const b0 = opts.b0 != null ? opts.b0 : 0;
   const vis = opts.visBars != null ? Math.max(1, opts.visBars) : total;
@@ -792,8 +796,8 @@ register('auto_lane', {
     const auto = AA.auto;
     if (!auto) return [];
     const tgt = props.target || { track: props.track | 0, param: props.param || 'cutoff', label: props.label || '' };
-    const lane = (auto.findLane(tgt) && auto.findLane(tgt).lane) || auto.ensureLane(tgt, auto.presetPoints('RISE'));
-    if (!lane) return [];
+    const lane = auto.findLane(tgt) && auto.findLane(tgt).lane;
+    if (!lane) return [{ btn: { cmd: 'auto.add', args: { track: tgt.track | 0, param: tgt.param || 'cutoff', label: tgt.label || '' }, label: '+ ' + auto.laneName(tgt), icon: null } }];
     const spans = auto.sectionSpans().slice(0, 4);
     /** @type {any[]} */
     const rows = [

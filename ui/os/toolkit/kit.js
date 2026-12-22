@@ -1480,7 +1480,7 @@ K.SCROLL_EXEMPT = K.SCROLL_EXEMPT || {};
 const sbAcc = {}; // a trackpad's pixels left over, by bar
 K.scrollbar = (id, x, y, w, h, o) => {
   const up = o.axis ? o.axis === 'y' : h >= w, t = up ? w : h, L = up ? h : w, area = o.area || { x, y, w, h };
-  const total = Math.max(0, o.total), view = Math.max(0, Math.min(o.view, total)), max = Math.max(0, total - view), ints = o.ints !== false;
+  const total = Math.max(0, o.total), view = Math.max(0, Math.min(o.view, total)), ints = o.ints !== false, max = Math.max(0, ints ? Math.ceil(total - view) : total - view); // (whole steps, part of one shown: the last step brings the end in)
   const step = o.step || 1, page = o.page || Math.max(step, view), notch = o.notch || step;
   /** @param {number} v */
   const norm = v => { v = clamp(v, 0, max); return ints ? Math.round(v) : v; };

@@ -667,7 +667,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
       const lid = id + '.' + sp.key + '.l' + i, lh = K.isHover(lid) || K.isDrag(lid);
       G.fill(lx - 2, ly - 2, 5, 5, 'black'); G.frame(lx - 2, ly - 2, 5, 5, lh ? 'white' : pcol);
       taken.push([lx - 4, ly - 4, 9, 9]); const g = grabOf(5), o2 = (g - 1) / 2;
-      K.region(lx - o2, ly - o2, g, g, { id: lid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[0], cmds: P.cmds, tip: 'Leg ' + i + ': drag to pull out a place, double-click to ' + (pl[i].smooth ? 'straighten it' : 'ease it'),
+      K.region(clamp(lx - o2, x, Math.max(x, x + w - g)), clamp(ly - o2, by, Math.max(by, by + bh - g)), g, g, { id: lid, focus: id, float: true, cursor: 'hand', cmd: P.cmds[0], cmds: P.cmds, tip: 'Leg ' + i + ': drag to pull out a place, double-click to ' + (pl[i].smooth ? 'straighten it' : 'ease it'),
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return; const p = onAxis(aim(sp, mx, my, base(i), pairNow()));
           if (!d.pulled) { d.pulled = true; if (P.add) P.add(i, p, merge()); select(i); } else P.move(i, p, merge()); },
         dbl: () => { if (P.smooth) P.smooth(i, !pl[i].smooth); } });
@@ -677,7 +677,7 @@ K.cube = /** @type {CubeKit} */ (/** @type {unknown} */ ((/** @type {string} */ 
     const placeHand = (/** @type {number[]} */ [px, py], /** @type {number} */ i, /** @type {number} */ g) => {
       const pid = id + '.' + sp.key + '.p' + i, o2 = (g - 1) / 2;
       if (g > PIX.grab) taken.push([Math.round(px) - 5, Math.round(py) - 5, 11, 11]);
-      K.region(Math.round(px) - o2, Math.round(py) - o2, g, g, { id: pid, focus: id, float: true, cursor: 'finger', cmd: P.cmds[1], cmds: P.cmds,
+      K.region(clamp(Math.round(px) - o2, x, Math.max(x, x + w - g)), clamp(Math.round(py) - o2, by, Math.max(by, by + bh - g)), g, g, { id: pid, focus: id, float: true, cursor: 'finger', cmd: P.cmds[1], cmds: P.cmds,
         tip: lat ? 'Place ' + (i + 1) + '. Click to add it again after the selected place, drag it to another place, double-click to take it off' : 'Place ' + (i + 1) + (canDel ? '. Drag to move it, double-click to take it off' : '. Drag to move it'),
         down: () => { if (!lat) select(i); }, // (fixed places: a click adds the mark under it after the selected place, so it chooses nothing; a drag chooses it)
         move: (mx, my) => { const d = K.drag; if (!d || !d.moved) return;

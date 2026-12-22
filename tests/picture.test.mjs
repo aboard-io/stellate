@@ -197,7 +197,7 @@ const read = name => E.from(splRead('effects', name));
 }
 {
   // every effect that declares a picture: the real parser takes its lines, and its picture, measured at the defaults,
-  // is there and finite and moves when each handle's knob is turned (at 10, 30, 70 and 90) (docs/PICTURES-EFFECTS.md)
+  // is there and finite and moves when each handle's knob is turned (at 10, 30, 70 and 90) (docs/PICTURES.md)
   const { splNames } = await import('../tools/spl_files.mjs');
   const vec = d => d.kind === 'taps' ? [...d.taps.flatMap(q => [q.t, q.level, q.tone]), ...d.env] : d.kind === 'response' ? d.db
     : d.kind === 'transfer' ? d.y : d.kind === 'cycle' ? [d.beats, ...d.left, ...d.right] : [d.left, d.right, d.pan, d.width];

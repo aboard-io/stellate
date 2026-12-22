@@ -17,9 +17,10 @@
 <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="stylesheet" href="raw.css?v=109">
+<link rel="stylesheet" href="raw.css?v=111">
 <link rel="stylesheet" href="hw-controls.css?v=3">
 <link rel="stylesheet" href="eurorack.css?v=5">
+<link rel="stylesheet" href="rack-studio.css?v=1">
 </head>
 <body>
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
@@ -36,9 +37,9 @@
     document.body.appendChild(s);
   });
   const CORE = [
-    'model.js?v=49',
+    'model.js?v=51',
     'midi-io.js',
-    'web-backend.js?v=69',
+    'web-backend.js?v=70',
     'bridge.js?v=50',
     'os/host/host.js',
     'os/music/theory.js',
@@ -78,8 +79,8 @@
     'material-fit.js?v=2',
     'repl-engine.js?v=16',
     'wb-ide.js?v=7',
-    'learn-engine.js?v=5',
-    'studio-runner.js?v=5',
+    'learn-engine.js?v=6',
+    'studio-runner.js?v=8',
     'drone-programs.js?v=1',
     'drone-voices.js?v=2',
     'drone-lab.js?v=4',
@@ -90,14 +91,15 @@
     'hw-controls.js?v=3',
     'eurorack-dsp.js?v=3',
     'eurorack-studio.js?v=6',
+    'rack-studio.js?v=1',
     'motif-builder.js?v=3',
     'genre-qualities.js?v=1',
     'chord-editor.js?v=4',
     'scope-engine.js?v=2',
     'doc-cells.js?v=2',
     'doc-views.js?v=1',
-    'doc-page.js?v=2',
-    'spl-ui.js?v=200',
+    'doc-page.js?v=3',
+    'spl-ui.js?v=205',
     'studio-offline.js',
   ];
   window.S88Motion = window.S88Motion || { LIMITS: { verts: 1200, tris: 2000 }, GLYPHS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&+-' };

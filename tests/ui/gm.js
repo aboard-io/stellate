@@ -92,7 +92,7 @@ module.exports = (H, assert) => {
     // nothing of the card at boot or in the installed app
     const river = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'ui', 'songs', 'river.json'), 'utf8')), demo = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'DEMO.md'), 'utf8');
     assert(!(river.machine && river.machine.gm) && !/GENERAL MIDI|GM CARD/.test(demo), 'the boot song asks for no card; the demo script does not use it');
-    assert(/files\.filter\(f => !f\.startsWith\('cards\/'\)\)/.test(fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'build_pwa.mjs'), 'utf8')), 'the PWA installs without ui/cards/');
+    assert(/f => !\/\^cards\\\/\(gm\|archive\)/.test(fs.readFileSync(path.join(__dirname, '..', '..', 'tools', 'build_pwa.mjs'), 'utf8')), 'the PWA installs without ui/cards/');
   };
   return T;
 };

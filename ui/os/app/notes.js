@@ -422,6 +422,17 @@ C.defs('notes', [
       if (M.clipboard && M.clipboard.set) M.clipboard.set(text);
       Host.say('Copied ABC 2.2 notation for ' + (c.pat.name || 'pattern'));
     } },
+  { id: 'notes.svg', args: {}, label: 'SAVE SVG', short: 'SVG', icon: 'dup', requires: ['!drum'], tip: 'Save this pattern as a drawn score, an SVG file', gen: () => null,
+    run: c => {
+      const Abc = /** @type {any} */ (window).S88Abc;
+      if (!Abc || !Host.exportFile) return;
+      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
+      const r = Abc.renderAbc2Svg(text, { width: 900 });
+      if (!r || !r.svg) return;
+      let bin = ''; for (const b of new TextEncoder().encode(r.svg)) bin += String.fromCharCode(b);
+      Host.exportFile((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', btoa(bin), 'image/svg+xml');
+      Host.say('Saved the score as SVG');
+    } },
   { id: 'roll.fold', args: { value: 'int' }, label: 'FOLD', short: 'FOLD', icon: (c,a)=>foldChoices[a.value ?? foldMode()]?.icon || 'fold',
     tip:(c,a)=>D.FOLD_TIP[a.value ?? foldMode()], opts:()=>foldChoices, get:foldMode, gen: (c,r)=>({value:rnd(r,foldChoices.length)}),
     run:(c,a)=>{ if (!foldChoices[a.value]) return;

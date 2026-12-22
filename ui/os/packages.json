@@ -126,6 +126,7 @@
     "S88Mangle",
     "S88SplBands",
     "S88Effect", "S88Path",
+    "S88Racks",
     "S88Fm"
    ],
    "uses": [
@@ -151,6 +152,7 @@
     "spl-bands.js",
     "spl-effect.js",
     "spl-path.js",
+    "racks.js",
     "png.js",
     "fm.js",
     "instrument.js",

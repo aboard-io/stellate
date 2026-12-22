@@ -854,6 +854,7 @@ interface S88PixApi {
 }
 declare var S88Pix: S88PixApi;
 /** a song as an SPL script, both ways (ui/os/doc/song-spl.js) */
+declare var S88Racks: { [more: string]: any };
 declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
 /** MANGLER DESIGN's note microcode in the core (ui/os/core/micro-note.js, docs 49) */
 interface S88NoteApi {
