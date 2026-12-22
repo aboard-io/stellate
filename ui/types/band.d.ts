@@ -446,6 +446,7 @@ interface BandApi {
   setGenres(doc: { genres?: BandGenre[]; studies?: BandStudy[] } | BandGenre[] | null | undefined): number;
   /** your own genres (GENRE DESIGN's) after the factory's; one with a factory genre's name is left out */
   setOwnGenres(list: BandGenre[] | null | undefined): number;
+  setWrittenGenres(list: BandGenre[] | null | undefined): number;
   isFactoryGenre(name: string): boolean;
   genres(): { name: string; family: string; tradition?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning; mode: string; subj: string; tag: string; bpm: number; x: number; y: number; year: number; place?: string }[];
   genre(name: string | null | undefined): BandGenre | null;

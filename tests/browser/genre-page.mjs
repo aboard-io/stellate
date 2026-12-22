@@ -41,7 +41,7 @@ try {
   const area = page.locator('.gp-code textarea'); await area.evaluate(a => { a.value = a.value.replace(/tempo: \[122, 130\]/, 'tempo: 999'); a.dispatchEvent(new Event('input')); });
   await page.waitForFunction(() => document.querySelector('.gp-error')); assert.match(await page.locator('.gp-error').innerText(), /Line \d+: tempo needs/);
   await area.evaluate(a => { a.value = a.value.replace('tempo: 999', 'tempo: 118'); a.dispatchEvent(new Event('input')); }); await page.waitForFunction(() => !document.querySelector('.gp-error')); await page.waitForTimeout(300); assert.equal(await k('tempo').inputValue(), '118');
-  await area.evaluate(a => { const i = a.value.indexOf('bass: {') + 7; a.focus(); a.setSelectionRange(i, i); }); await page.keyboard.type(' wal'); await page.locator('.gp-words button', { hasText: 'walks' }).waitFor(); await page.keyboard.press('Tab'); await page.keyboard.type(': true,'); await page.waitForTimeout(400); assert.equal(await whole('bass.walks'), true);
+  await area.evaluate(a => { const i = a.value.indexOf('bass: {') + 7; a.focus(); a.setSelectionRange(i, i); }); await page.keyboard.type(' wal'); await page.locator('.gp-words button', { hasText: 'walks' }).waitFor(); await page.keyboard.press('Tab'); await page.keyboard.type(': true,'); await page.waitForFunction(() => window.S88GenrePage.now.whole.bass.walks === true, null, { timeout: 5000 }).catch(async e => { throw Error((await src()).slice(0, 900) + await now(() => JSON.stringify(window.S88GenrePage.now.errors))); });
   ok('typed: a mistake named at its line, the slider follows, and completion');
 
   await k('play').click(); const was = await src(); await k('undo').click(); await rest(); assert.notEqual(await src(), was); await k('redo').click(); await rest(); assert.equal(await src(), was);
@@ -56,5 +56,18 @@ try {
   await page.setViewportSize({ width: 390, height: 844 }); await rest(); assert.ok(await page.locator('.gp').evaluate(g => g.scrollWidth <= g.clientWidth), 'it fits 390 px');
   for (const m of ['TAQSIM', 'WALTZ', 'JIG', 'KRITI']) { await now(`location.hash='#/open/genre/${m.toLowerCase()}'`); await page.waitForFunction(m => window.S88GenrePage.now?.whole?.name === m && window.S88GenrePage.now.song, m); assert.deepEqual(await now(() => window.S88GenrePage.now.errors), []); }
   ok('390 px, and other meters');
+
+  await page.setViewportSize({ width: 1440, height: 900 }); await now("location.hash='#/source/genres/bossa'"); const code = page.locator('#wb-code-area'); await page.waitForFunction(() => /let genre/.test(document.querySelector('#wb-code-area')?.value || ''));
+  const type = (a, b) => code.evaluate((x, [a, b]) => { x.value = x.value.replace(new RegExp(a), b); x.dispatchEvent(new Event('input', { bubbles: true })); }, [a, b]), accept = () => page.getByText('APPLY LIVE').click();
+  await type('tempo: [^,]+(, ?\\d+\\])?', 'tempo: 9000'); await accept(); await page.getByText(/Line \d+: tempo needs/).first().waitFor();
+  await type('tempo: 9000', 'tempo: 141'); await accept(); await page.getByText(/^Kept/).first().waitFor(); assert.equal(await now(() => window.S88.band.genre('BOSSA').bpm), 141);
+  await code.evaluate(x => { const i = x.value.indexOf('bass: {') + 7; x.focus(); x.setSelectionRange(i, i); }); await page.keyboard.type(' wal'); await page.keyboard.press('Control+Space'); await page.locator('.wb-ac-item', { hasText: 'walks' }).first().waitFor(); await page.keyboard.press('Escape');
+  await page.keyboard.type('ks: true,'); await page.getByText('RUN / OPEN').click(); await page.waitForFunction(() => location.hash === '#/open/genre/bossa' && window.S88GenrePage.now?.on && window.S88GenrePage.now.whole?.bass.walks === true && window.S88GenrePage.now.player.peak() > 0.01, null, { timeout: 60000 });
+  ok('the source browser: a mistake at its line, kept, completed, and run to hear');
+
+  const at = await now(() => window.S88GenreBook.at); assert.equal(at, 'bossa'); await now("location.hash='#/row/repl'"); await page.locator('#wb-repl-inp').first().waitFor(); const say = async (t, want) => { const q = page.locator('#wb-repl-inp').first(); await q.fill(t); await q.press('Escape'); await q.press('Enter'); await page.getByText(want).first().waitFor({ timeout: 20000 }); };
+  await say('genre house', /HOUSE from DISCO/); await say('genre tempo [119, 127]', /HOUSE tempo: \[119, 127\]/); assert.deepEqual(await now(() => window.S88GenreBook.of('HOUSE').tempo), [119, 127]);
+  await say('genre tempo 9', /tempo needs a number/); await say('genre differs', /style mix: "HOUSE"/); await say('genre drums.kick', /drums kick: \[0, 4, 8, 12\]/); await say('genre hear', /A song of HOUSE/); assert.equal(await now(() => window.S88.song.band.form[0].genre), 'HOUSE'); await say('genre back', /HOUSE from DISCO/);
+  ok('the REPL: pick, change, a mistake, what differs, hear, and back');
   assert.deepEqual(thrown, []);
 } finally { await browser.close(); }

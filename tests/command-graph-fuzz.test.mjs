@@ -140,6 +140,7 @@ const REPL_SAMPLES = {
   'write': () => pick(['write c4 d e g', 'write a3 c4 e4 g4', 'write '], curRng),
   'append': () => pick(['append c5 b4 a4 g4', 'append e4 g4'], curRng),
   'show': () => 'show',
+  'genre': () => pick(['genre house', 'genre tempo [120, 126]', 'genre hear', 'genre bogus'], curRng),
   'rows': () => 'rows',
   'style': () => pick(['style notes', 'style intervals', 'style tracker', 'style bogustype'], curRng),
   'hear': () => 'hear',

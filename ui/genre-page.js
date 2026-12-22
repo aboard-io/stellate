@@ -260,11 +260,13 @@ function scriptPane(me) { const box = me.script; if (!box) return; const was = m
 async function mount(box, id, host) {
   stop(); const me = page.now = { id: '', box, host: host || {}, src: '', shipped: '', map: null, whole: null, base: null, errors: [], turn: 0, made: 0, seed: 7, song: null, at: 0, solo: '', on: false, from: '', step: -1, brush: 'hit', part: 'verse', bar: 0, nth: {}, long: {}, caret: {}, pick: null, spot: null, past: [], ahead: [], held: '', heldAt: 0, view: 'script', note: '', panels: {}, player: root.S88DocPage.player() };
   box.textContent = ''; el(box, 'p', 'gp-say', 'Opening…');
-  await me.host.ready(); if (!live(me)) return; me.id = Book.idOf(id) || 'house';
+  await me.host.ready(); if (!live(me)) return; me.id = Book.at = Book.idOf(id) || 'house';
   try { me.shipped = Book.own(me.id) ? '' : Book.written(me.id) ? await root.fetch('spl/genres/' + me.id + '.spl').then(r => r.text()) : ''; me.src = await Book.source(me.id); if (!Book.written(me.id)) me.shipped = me.src; } catch (e) { if (live(me)) box.textContent = e.message; return; } if (!live(me)) return;
   box.textContent = ''; const all = el(box, 'div', 'gp'); const names = el(all, 'datalist', '', null, { id: 'gp-names' }); for (const n of Book.words().genres) el(names, 'option').value = n; me.top = el(all, 'div', 'gp-top'); const main = el(all, 'div', 'gp-main'), pics = el(main, 'div', 'gp-pics'); for (const n of Object.keys(DRAW)) me.panels[n] = el(pics, 'section', 'gp-panel gp-' + n.toLowerCase(), null, { 'aria-label': n }); me.script = el(main, 'section', 'gp-panel gp-script', null, { 'aria-label': 'Script' });
-  scriptPane(me); await run(me, true); if (live(me)) scriptPane(me); if (live(me)) errors(me);
+  scriptPane(me); if (page.hear) { me.on = true; page.hear = false; } await run(me, true); if (live(me)) scriptPane(me); if (live(me)) errors(me);
 }
 function stop() { const me = page.now; page.now = null; if (!me) return; me.gone = true; clearTimeout(me.wait); clearTimeout(me.typeWait); clearTimeout(me.mapWait); me.player.end(); }
-root.S88GenrePage = Object.assign(page, { mount, stop });
+/** its script changed somewhere else: the source browser, the REPL */
+function changed(id, src) { const me = page.now; if (me && me.id === id && me.src !== src) take(me, src, ''); }
+root.S88GenrePage = Object.assign(page, { mount, stop, changed });
 })(window);
