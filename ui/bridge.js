@@ -26,9 +26,8 @@
 //                                    each port's offset in ms (the plugin delays by it; a browser times by its own)
 //   cpu() -> {ready, seconds, blockMs, blocks, late, total, peak, voices[], inserts[], strips, groups, sends, master,   MEMORY's CPU (Prof.h):
 //            slots, slotsPeak, pool, sampleRate, engine}                    the last second's work, ms, by part
-//   budget() -> {expanded, pool, slots, costs: {OSC: 1 ...}, rom, romUsed, ram, ramUsed, disk, diskUsed, kinds,   the ISD-88's budget (section 22)
-//     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}],
-//     period: {ram, ramUsed, pool, over, out: [{kind, name, bytes, why}]}}   the MEMORY page's (section 45)
+//   budget() -> {pool, slots, costs: {OSC: 1 ...}, rom, romUsed, ram, ramUsed, kinds,   the ISD-88's budget (section 22)
+//     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}]}   the MEMORY page's (section 45)
 // Notes (t: track 0..7; on a drum track note is the pad 0..7)
 //   noteOn(t, note, vel)   noteOff(t, note)          a sound, as is (previews)
 //   liveNoteOn(t, note, vel)   liveNoteOff(t, note)  played: through the track's mangles, recorded when recording
@@ -172,8 +171,8 @@
 //     scene playing: the section's, or the one looping), loopScene (true: looping a scene, false: playing the song),
 //     stutter (the TRANSITION armed or running), reduction (limiter dB),
 //     speechNow: {k, word, f1, f2, t}, resample: 0 idle | 1 waiting for the bar | 2 recording,
-//     samplesVersion, songVersion, params: [249] (M.PARAMS order: per slot LEVEL PAN CUTOFF RES DRIVE ENV DECAY AGE
-//     SEND A B C for 16 slots, then MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX, then EQ LOW MID MIDF HIGH for 16 slots),
+//     samplesVersion, songVersion, params: [273] (M.PARAMS order: a track's LEVEL PAN CUTOFF RES DRIVE ENV DECAY AGE
+//     SEND A B C and EQ LOW MID MIDF HIGH, for 16 tracks, then MASTER, RETURN A-C, STUTTER, STUTTER LEN, TRANSITION MODE, LEN, MIX, each GROUP's five, the master EQ's four),
 //     tape: [256] (sometimes), tapeSecs,
 //     mix: { MXA-88, for the MIX page (src/stellate88/Mix.h MixStatus)
 //       bands: [n][5] dB (SUB <120, LOW 120-500, MID 500-2k, PRESENCE 2k-6k, AIR >6k; -100 silent), role: [n] M.ROLES name

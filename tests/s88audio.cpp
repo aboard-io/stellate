@@ -57,11 +57,10 @@ struct Rig {
 };
 
 // a song: AUDIO track 0 with these clips (JSON), at bpm; its inserts (JSON array text)
-std::string song(const std::string& clips, double bpm = 120, const std::string& inserts = "[]", int expanded = 0, int bars = 8) {
+std::string song(const std::string& clips, double bpm = 120, const std::string& inserts = "[]", int bars = 8) {
     char b[64];
     std::snprintf(b, sizeof b, "%g", bpm);
     return std::string("{\"v\":3,\"name\":\"A\",\"bpm\":") + b + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"seed\":7,"
-           "\"machine\":{\"expanded\":" + std::to_string(expanded) + "},"
            "\"tracks\":[{\"name\":\"VOX\",\"mode\":4,\"level\":100,\"pan\":0,\"inserts\":" + inserts + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],"
            "\"clips\":" + clips + "}],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":" + std::to_string(bars) + "}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
@@ -389,11 +388,12 @@ int main() {
     // ---------------------------------------------------------------- the takes' room is not the samples' memory
     {
         Rig rig(audioRate);
-        rig.studio.setSong(song("[]"));
+        const auto limited = [](std::string j) { return j.replace(0, 1, "{\"limits\":{\"memory\":2048},"); };
+        rig.studio.setSong(limited(song("[]")));
         const MemoryTally was = rig.studio.memory();
         const long big = was.room(MEM_RAM) / 4 + 1000, room = rig.studio.takeRoom(); // (more than the RAM left)
         const int id = rig.studio.addTake(tone(big), "BIG", 120);
-        rig.studio.setSong(song("[" + clip(id, 0) + "]"));
+        rig.studio.setSong(limited(song("[" + clip(id, 0) + "]")));
         const MemoryTally now = rig.studio.memory();
         check(id > 0 && now.used[MEM_RAM] == was.used[MEM_RAM] && rig.studio.takeRoom() == room - big * 8 && rig.studio.unloaded().empty(), "a take larger than the RAM left: kept, the RAM as it was, its own room less by its bytes");
         rig.studio.setTransport(1, 0, 0, 100);
@@ -404,7 +404,7 @@ int main() {
     {
         Rig rig(audioRate);
         const int id = rig.studio.addTake(tone(audioRate), "TONE", 120);
-        rig.studio.setSong(song("[" + clip(id, 16) + "]", 120, "[]", 0, 2));
+        rig.studio.setSong(song("[" + clip(id, 16) + "]", 120, "[]", 2));
         rig.studio.setTransport(0, 0, 0, 100);
         bool ok = false;
         rig.studio.call("launchScene", Json::parse("[0]", &ok), ok);
@@ -484,7 +484,7 @@ int main() {
         doc.find("tracks")->at(0).set("patch", Json::parse(tpatch));
         rig.studio.setSong(doc);
         const MemoryTally mt = rig.studio.memory();
-        check(mt.kind[MK_CUBES] == 256L * 1024 * 2 && memStoreOf(MK_CUBES, true) == MEM_DISK, "the cube in the tally: 512 KB, on the card's disk when it is in");
+        check(mt.kind[MK_CUBES] == 256L * 1024 * 2 && memStoreOf(MK_CUBES) == MEM_RAM, "the cube in the tally: 512 KB of RAM");
         rig.run(BLOCK * 8);
         rig.e().noteOn(0, 57, 110);
         const std::vector<float> o = rig.run(48000 / 2);

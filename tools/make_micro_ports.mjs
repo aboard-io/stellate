@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const UI = join(dirname(fileURLToPath(import.meta.url)), '..', 'ui');
-const PORTS = [], REV_C = [];
+const PORTS = [];
 const OWN = [];
 
 // ---------------------------------------------------------------- written out
@@ -26,8 +26,7 @@ const taken=new Set(chip.window.S88Micro.NATIVES.map(([name])=>fileOf(name)));
 for (const file of splNames('effects').map(n=>n+'.spl')) {
   const src=splRead('effects',file.slice(0,-4));
   const fail=msg=>{ throw Error('effects/'+file+': '+msg); };
-  const {factory,insert,revision}=chip.window.S88Spl.metadata(src,fail);
-  if (revision && (!insert || revision!=='C')) fail('Use @revision C with an @insert');
+  const {factory,insert}=chip.window.S88Spl.metadata(src,fail);
   if (!factory && !insert) continue;
   const slot=Number(factory);
   if (factory && (!/^[1-9]\d*$/.test(factory) || slots.has(slot))) fail('Choose a unique positive @factory number');
@@ -37,9 +36,8 @@ for (const file of splNames('effects').map(n=>n+'.spl')) {
   if (insert) {
     if (factory || p.name!==insert || !chip.window.S88Micro.NATIVES.some(([name])=>name===insert))
       fail('Use the exact insert name in @insert and effect, without @factory');
-    const ports=revision?REV_C:PORTS;
-    if (ports.some(other=>other.name===insert)) fail('Duplicate insert '+insert);
-    ports.push(p);
+    if (PORTS.some(other=>other.name===insert)) fail('Duplicate insert '+insert);
+    PORTS.push(p);
     continue;
   }
   const id=fileOf(p.name);
@@ -56,18 +54,13 @@ function output(file,text) {
     if (readFileSync(file,'utf8')!==text) throw Error(file+' is stale. Run npm run spl:index');
   } else writeFileSync(file,text);
 }
-for (const p of REV_C) {
-  const id=fileOf(p.name)+'-c';
-  if (!PORTS.some(base=>base.name===p.name) || taken.has(id)) throw Error('Missing base insert or conflicting filename for '+id);
-  taken.add(id);
-}
 const read = p => {
   while (p.init.length > 8 && p.init[p.init.length - 1] === 0) p.init.pop();
   const text=JSON.stringify(p)+'\n';
-  output(join(UI,'micro',fileOf(p.name)+(REV_C.includes(p)?'-c':'')+'.json'),text);
+  output(join(UI,'micro',fileOf(p.name)+'.json'),text);
   return JSON.parse(text);
 };
-const all = PORTS.map(read), own = OWN.map(read), revC = REV_C.map(read);
+const all = PORTS.map(read), own = OWN.map(read);
 const js = `// S88Micro.PORTED: the machine's own effects ported to its microcode (docs/STELLATE88.md section 49), by name. The ECHO is
 // held bit for bit to its C++, the inserts (49.3, written by tools/make_micro_ports.mjs) to sound as theirs, by
 // tests/s88micro.cpp, which reads each file (ui/micro/<name>.json); this is the same program for the screens, held to the
@@ -79,9 +72,6 @@ const js = `// S88Micro.PORTED: the machine's own effects ported to its microcod
   MC.PORTED = {
 ${all.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',').join('\n')}
   };
-  MC.REV_C = {
-${revC.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',').join('\n')}
-  };
   // (49.4) the factory's own: effects the machine never had, on the KEY, the song's clock and the band bank
   MC.OWN = {
 ${own.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',').join('\n')}
@@ -91,7 +81,7 @@ ${own.map(p => '    ' + JSON.stringify(p.name) + ': ' + JSON.stringify(p) + ',')
 output(join(UI, 'os', 'core', 'micro-ported.js'), js);
 // the Studio's library lists every one of them (ui/library-index.json, micro)
 const libFile=join(UI,'library-index.json'), lib=JSON.parse(readFileSync(libFile,'utf8'));
-lib.micro=[...all.map(p=>[fileOf(p.name),p]),...revC.map(p=>[fileOf(p.name)+'-c',p]),...own.map(p=>[fileOf(p.name),p])]
+lib.micro=[...all.map(p=>[fileOf(p.name),p]),...own.map(p=>[fileOf(p.name),p])]
   .map(([id,p])=>({id,file:id+'.json',name:p.name,knobs:p.knobs,defaults:p.defaults,about:p.about,cost:p.cost,tool:p.tool})).sort((a,b)=>a.id<b.id?-1:1);
 output(libFile,JSON.stringify(lib));
-console.log(all.concat(revC,own).map(p => p.name + ' ' + p.code.length).join(', '));
+console.log(all.concat(own).map(p => p.name + ' ' + p.code.length).join(', '));

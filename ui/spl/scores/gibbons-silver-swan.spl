@@ -10,6 +10,7 @@
 
 let data = {
   name: "THE SILVER SWAN", bpm: 66, key: 5, scale: "MAJOR", id: "score-gibbons-silver-swan",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

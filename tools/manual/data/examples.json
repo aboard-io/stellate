@@ -806,12 +806,6 @@
  "machine.dac": {
   "src": "machine.dac value=\"8-BIT\""
  },
- "machine.dsp": {
-  "src": "machine.dsp"
- },
- "machine.expanded": {
-  "src": "machine.expanded"
- },
  "machine.gm": {
   "src": "machine.gm"
  },

@@ -1,8 +1,9 @@
 // The budget (docs/STELLATE88.md section 22). Checks: eight tracks at most (a song of more loads folded: PADS, SOUND,
 // DROPPED, as tests/fixtures/fold says, which the JS kernel's fold must agree with); a sound change switches a track's
 // sound where its section starts, chased on a locate, and a looped scene plays its first section's; the pool: a note
-// past it takes the least audible voice anywhere, the track it came from counted (the screen flashes it), and EXPANDED
-// doubles it; RAM: what is made on the machine fits in it, or is cut short, or refused; every demo song fits the pool;
+// past it takes the least audible voice anywhere, the track it came from counted (the screen flashes it), and no
+// limit takes none; RAM: what is made on the machine fits in song.limits.memory, or is cut short, or refused; no demo song
+// has a note taken;
 // a render is the same twice.
 //   S88_WRITE_FIXTURES=1 s88budget    writes tests/fixtures/fold/*.folded.json (review the diff; ui/os/doc/fold.js must agree)
 #include "../src/stellate88/Studio.h"
@@ -71,10 +72,10 @@ std::string patch(int n, const char* type = "OSC") {
 std::string track(const std::string& name, const std::string& p, const std::string& notes, const std::string& extra = "") {
     return "{\"name\":\"" + name + "\",\"mode\":0,\"level\":100,\"pan\":0,\"follow\":\"OFF\",\"patch\":" + p + extra + ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "]}]}";
 }
-// expanded: the song's machine has the EXPANDED card (song.machine.expanded)
-std::string songOf(const std::string& tracks, const std::string& scenes, const std::string& sections, bool expanded = false) {
+// limits: song.limits, as JSON
+std::string songOf(const std::string& tracks, const std::string& scenes, const std::string& sections, const std::string& limits = "{}") {
     return "{\"v\":3,\"name\":\"T\",\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks + "],\"scenes\":" + scenes + ",\"sections\":" + sections +
-           ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0}" + (expanded ? ",\"machine\":{\"expanded\":1}" : "") + "}";
+           ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}],\"mix\":{\"limiter\":0,\"glue\":0,\"tape\":0}" + ",\"limits\":" + limits + "}";
 }
 } // namespace
 
@@ -88,7 +89,7 @@ int main(int argc, char** argv) {
     const std::string meta = readFile(ui + "/samples.json"), wav = readFile(ui + "/samples.wav");
 
     // ---- sixteen tracks: the engine's slots, the host's parameters
-    check(numTracks == 16 && P_MORE == 97 + 8 * EP_COUNT + numGroups * GP_COUNT + EP_COUNT && numParams == P_MORE + 8 * (TP_COUNT + EP_COUNT), "sixteen tracks: the host parameters of the first eight where they were, the rest appended");
+    check(numTracks == 16 && numParams == 16 * (TP_COUNT + EP_COUNT) + 9 + numGroups * GP_COUNT + EP_COUNT, "sixteen tracks: a block of host parameters for each, then the song's");
 
     // ---- the fold-down, against the fixtures (the JS kernel's ui/os/doc/fold.js is checked against the same)
     if (rest) {
@@ -190,15 +191,14 @@ int main(int argc, char** argv) {
         check(s0.slots == 8 && s1.slots <= 8 && s1.pool[1] == 4, "a third note of four slots in a pool of eight plays");
         check(s1.stolen[0] == s0.stolen[0] + 1 && s1.stolen[1] == s0.stolen[1], "it took one of the other track's voices (counted against that track)");
         check(s1.pool[0] == 4, "track A keeps one of its two");
-        // EXPANDED (the song's machine): twice the pool
+        // free, then the song's limit
         e.poolOverride = 0;
         r.run(1);
-        const int period = e.status().slotsMax;
-        r.studio.setSong(songOf(track("A", patch(4), "") + "," + track("B", patch(4), ""), "[{\"id\":\"s1\",\"pats\":[0,0]}]", "[]", true));
+        const int open = e.status().slotsMax;
+        r.studio.setSong(songOf(track("A", patch(4), "") + "," + track("B", patch(4), ""), "[{\"id\":\"s1\",\"pats\":[0,0]}]", "[]", "{\"operators\":512}"));
         r.run(1);
-        const int expanded = e.status().slotsMax;
-        check(period == poolSmall && expanded == poolMedium && poolMedium == 2 * poolSmall, "EXPANDED doubles the pool (" + std::to_string(period) + " to " + std::to_string(expanded) + ")");
-        // a big choir: four tracks of four singers in four-note chords ask more than the period pool holds
+        check(open == operatorsFree && e.status().slotsMax == 512, "no limit, then operators 512: the pool says so");
+        // a big choir: four tracks of four singers in four-note chords ask more than 256 slots
         std::string choir, pats;
         for (int t = 0; t < 4; ++t) {
             if (t) { choir += ","; pats += ","; }
@@ -206,7 +206,7 @@ int main(int argc, char** argv) {
             pats += "0";
         }
         Rig c;
-        c.studio.setSong(songOf(choir, "[{\"id\":\"s1\",\"pats\":[" + pats + "]}]", "[{\"scene\":\"s1\",\"bars\":2}]"));
+        c.studio.setSong(songOf(choir, "[{\"id\":\"s1\",\"pats\":[" + pats + "]}]", "[{\"scene\":\"s1\",\"bars\":2}]", "{\"operators\":256}"));
         c.run(2);
         uint32_t before = 0; for (int t = 0; t < numTracks; ++t) before += c.e().status().stolen[t];
         c.studio.setTransport(1, -1, -1, -1);
@@ -215,16 +215,16 @@ int main(int argc, char** argv) {
         const Status cs = c.e().status();
         uint32_t taken = 0; for (int t = 0; t < numTracks; ++t) taken += cs.stolen[t];
         std::printf("     a choir of 4 x 4 singers in chords of 4: asks %d slots, the pool %d; %u notes taken, %d slots in use (%d %d %d %d)\n", 4 * 4 * 24, cs.slotsMax, taken - before, cs.slots, cs.pool[0], cs.pool[1], cs.pool[2], cs.pool[3]);
-        check(taken > before && cs.slots <= cs.slotsMax, "a big choir runs into the period pool: notes taken, never past it");
+        check(taken > before && cs.slots <= cs.slotsMax, "a big choir runs into a limit of 256: notes taken, never past it");
         c.studio.command({ Command::Stop });
         c.run(10);
-        c.studio.setSong(songOf(choir, "[{\"id\":\"s1\",\"pats\":[" + pats + "]}]", "[{\"scene\":\"s1\",\"bars\":2}]", true));
+        c.studio.setSong(songOf(choir, "[{\"id\":\"s1\",\"pats\":[" + pats + "]}]", "[{\"scene\":\"s1\",\"bars\":2}]"));
         c.run(2);
         c.studio.command({ Command::Play });
         uint32_t before2 = 0; for (int t = 0; t < numTracks; ++t) before2 += c.e().status().stolen[t];
         c.run(barBlocks(120, 1));
         uint32_t after2 = 0; for (int t = 0; t < numTracks; ++t) after2 += c.e().status().stolen[t];
-        check(after2 - before2 < taken - before, "EXPANDED: it takes fewer");
+        check(after2 == before2, "without a limit: none taken");
     }
 
     // ---- RAM: samples made on the machine fit in it; past it, cut short; full, refused
@@ -232,6 +232,7 @@ int main(int argc, char** argv) {
         Studio st;
         st.loadLibrary(meta, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
         st.prepare(SR, BLOCK);
+        st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]", "{\"memory\":2048}"));
         const MemoryTally m0 = st.memory();
         std::printf("     ROM %.2f of %.0f MB; RAM %.2f of %.0f MB\n", m0.used[MEM_ROM] / 1048576.0, m0.size[MEM_ROM] / 1048576.0, m0.used[MEM_RAM] / 1048576.0, m0.size[MEM_RAM] / 1048576.0);
         check(m0.used[MEM_ROM] <= romBytes && m0.used[MEM_ROM] > romBytes / 2, "the factory library fits the 16 MB ROM");
@@ -241,42 +242,18 @@ int main(int argc, char** argv) {
         const MemoryTally m1 = st.memory();
         std::printf("     four 12 s samples: %d made, RAM %.2f of %.2f MB\n", made, m1.used[MEM_RAM] / 1048576.0, m1.size[MEM_RAM] / 1048576.0);
         check(made == 3 && last < 0 && m1.used[MEM_RAM] <= m1.size[MEM_RAM], "RAM full: the third cut short, the fourth refused");
-        st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]", true));
-        check(st.importSample(twelve.data(), twelve.size(), 32000, "TAKE") >= 0 && st.memory().size[MEM_DISK] == diskExpanded, "EXPANDED: more RAM, and a disk");
-        check(memStoreOf(MK_CUBES, false) == MEM_RAM && memStoreOf(MK_CUBES, true) == MEM_DISK && memStoreOf(MK_USER_SAMPLES, true) == MEM_RAM, "cubes live in RAM, or on EXPANDED's disk");
+        st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]"));
+        std::vector<float> forty(size_t(32000 * 40), 0.1f);
+        const int q = st.importSample(forty.data(), forty.size(), 32000, "LONGER");
+        check(q >= 0 && st.bank().samples[size_t(q)].length() == forty.size(), "without a limit a 40 s sample is kept whole");
+        const Json tally = st.budgetJson();
+        bool inRam = false;
+        for (const auto& it : tally["items"].items()) if (it["name"].str("") == "LONGER") inRam = it["store"].str("") == "ram" && it["kind"].str("") == "userSamples";
+        check(inRam && tally["ram"].num(0) == double(memoryFree) && tally["kinds"]["userSamples"].num(0) >= 32000.0 * 40 * 2, "the tally item by item: where it lives, and its size");
+        check(memStoreOf(MK_CUBES) == MEM_RAM && memStoreOf(MK_LIBRARY) == MEM_ROM, "cubes live in RAM, the library in ROM");
     }
 
-    // ---- the EXPANDED card's disk (roadmap 14.6, section 45): long user samples go there; the period machine makes 12 s
-    // at most; the MEMORY page's tally item by item, and what would not fit without the card
-    if (rest) {
-        Studio st;
-        st.loadLibrary(meta, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());
-        st.prepare(SR, BLOCK);
-        std::vector<float> forty(size_t(32000 * 40), 0.1f), four(size_t(32000 * 4), 0.1f);
-        const int p = st.importSample(forty.data(), forty.size(), 32000, "LONG");
-        const long pf = p >= 0 ? long(st.bank().samples[size_t(p)].length()) : 0;
-        check(p >= 0 && pf == 32000L * sampleSecsSmall, "without the card a sample is 12 s at most (" + std::to_string(pf / 32000.0) + " s)");
-        st.setSong(songOf(track("A", patch(1), ""), "[{\"id\":\"s1\",\"pats\":[0]}]", "[]", true));
-        const long ram0 = st.memory().used[MEM_RAM];
-        const int q = st.importSample(forty.data(), forty.size(), 32000, "LONGER"), sh = st.importSample(four.data(), four.size(), 32000, "SHORT");
-        const MemoryTally m = st.memory();
-        const long qf = q >= 0 ? long(st.bank().samples[size_t(q)].length()) : 0;
-        std::printf("     EXPANDED: a 40 s sample %.1f s on the disk (%.2f MB of %.0f), RAM %.2f MB (+%.2f, the 4 s one)\n", qf / 32000.0, m.used[MEM_DISK] / 1048576.0, m.size[MEM_DISK] / 1048576.0, m.used[MEM_RAM] / 1048576.0, (m.used[MEM_RAM] - ram0) / 1048576.0);
-        check(q >= 0 && qf == 32000L * 40 && sh >= 0 && m.used[MEM_DISK] == m.kind[MK_LONG_SAMPLES] && m.kind[MK_LONG_SAMPLES] >= qf * 2
-              && m.used[MEM_RAM] - ram0 == 32000L * 4 * 2, "with the card: a long sample on the disk (40 s whole), a short one in RAM");
-        const Json r = st.budgetJson();
-        bool onDisk = false, inRam = false;
-        for (const auto& it : r["items"].items()) {
-            if (it["name"].str("") == "LONGER") onDisk = it["store"].str("") == "disk" && it["kind"].str("") == "longSamples";
-            if (it["name"].str("") == "SHORT") inRam = it["store"].str("") == "ram" && it["kind"].str("") == "userSamples";
-        }
-        bool saidLong = false, saidShort = false;
-        for (const auto& o : r["period"]["out"].items()) { if (o["name"].str("") == "LONGER") saidLong = o["why"].str("") == "long"; if (o["name"].str("") == "SHORT") saidShort = true; }
-        check(onDisk && inRam && r["kinds"]["longSamples"].num(0) > 0, "the tally item by item: each where it lives");
-        check(saidLong && !saidShort && r["period"]["ram"].num(0) == double(ramSmall), "without the card: the 40 s sample said (longer than the period machine makes), the short one not");
-    }
-
-    // ---- every demo song fits its machine's pool (RIVER asks for EXPANDED: its singer and choir, honestly priced, pass 256), and a render is the same twice
+    // ---- no demo song has a note taken by the budget, and a render is the same twice
     if (songsOn) {
         int fit = 0, n = 0;
         std::vector<std::filesystem::path> songs;
@@ -302,7 +279,7 @@ int main(int argc, char** argv) {
             ++n; fit += after == before ? 1 : 0;
             if (after != before) std::printf("     %s: %u notes taken by the budget\n", name.c_str(), after - before);
         }
-        check((n >= 10 || partN > 1) && fit == n, "every demo song plays within its machine's pool, RIVER with the EXPANDED card (" + std::to_string(fit) + " of " + std::to_string(n) + ")");
+        check((n >= 10 || partN > 1) && fit == n, "no demo song has a note taken by the budget (" + std::to_string(fit) + " of " + std::to_string(n) + ")");
         auto render = [&]() {
             Rig r;
             r.studio.loadLibrary(meta, reinterpret_cast<const uint8_t*>(wav.data()), wav.size());

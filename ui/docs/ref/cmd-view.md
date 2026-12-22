@@ -27,7 +27,7 @@ Table: Commands on this page
 | [`go.files`](#go-files) | Opens the FILES page, with the disk box, the presets and the parts that can be started again. |
 | [`go.help`](#go-help) | Opens the HELP page, with the manual. |
 | [`go.looper`](#go-looper) | Opens the LOOPER page: four loops that you record from the input, in time with the bars. |
-| [`go.memory`](#go-memory) | Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk. |
+| [`go.memory`](#go-memory) | Opens the MEMORY page, which shows what the song uses of the memory, and the processor. |
 | [`go.mix`](#go-mix) | Opens the MIX page: the levels, places, sends, inserts and effects of the tracks. |
 | [`go.mod`](#go-mod) | Opens the MOD page, where low frequency oscillators and envelopes are connected to the settings of a sound. |
 | [`go.notes`](#go-notes) | Opens the NOTES page, to write the pattern of the selected track. |
@@ -48,8 +48,6 @@ Table: Commands on this page
 | [`list.choose`](#list-choose) | The act of choosing a row in a list. |
 | [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
 | [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
-| [`machine.dsp`](#machine-dsp) | Changes between two versions of the effects SHIMMER and ENSEMBLE. |
-| [`machine.expanded`](#machine-expanded) | Gives the song 512 places for notes and 8 MB for samples, or goes back to 256 and 2 MB. |
 | [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
 | [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
 | [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
@@ -274,7 +272,7 @@ See also: [`go.audio`](cmd-view.md#go-audio), [Playing live](../live.md#the-loop
 go.memory
 ```
 
-Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk.
+Opens the MEMORY page, which shows what the song uses of the memory, and the processor.
 
 ```spl alone
 go.memory
@@ -282,7 +280,7 @@ go.memory
 
 The song does not change.
 
-See also: [`memory.view`](cmd-song.md#memory-view), [`machine.expanded`](cmd-view.md#machine-expanded), [Memory and the budget](../memory.md).
+See also: [`memory.view`](cmd-song.md#memory-view), [Memory and the budget](../memory.md).
 
 ## go.mix
 
@@ -674,7 +672,7 @@ Table: Arguments of machine.dac
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes | PERIOD, CLEAN, 8-BIT | CLEAN | `"CLEAN"` adds nothing. `"PERIOD"` is a 16-bit converter with a little noise and dulled highs, and `"8-BIT"` is rough and darker. |
+| `value` | number | Yes | LADDER, CLEAN, 8-BIT |  | `"CLEAN"` adds nothing. `"LADDER"` is a 16-bit converter with a little noise and dulled highs, and `"8-BIT"` is rough and darker. |
 
 ```spl alone
 machine.dac value="8-BIT"
@@ -685,48 +683,6 @@ song.machine: added {"dac":"8-BIT"}
 ```
 
 See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#machine-led), [Ageing and loss](../aging.md).
-
-## machine.dsp
-
-```text
-machine.dsp
-```
-
-Changes between two versions of the effects SHIMMER and ENSEMBLE. Version C is wider and softer than version B, which is the one a song starts with.
-
-Changes: the field `machine.dsp` of the song, `"B"` or `"C"`.
-
-```spl alone
-machine.dsp
-say song.machine.dsp
-```
-
-```result
-C
-```
-
-See also: [`fx.type`](cmd-mix.md#fx-type), [The effect block](../effects.md).
-
-## machine.expanded
-
-```text
-machine.expanded
-```
-
-Gives the song 512 places for notes and 8 MB for samples, or goes back to 256 and 2 MB.
-
-Changes: the field `machine.expanded` of the song.
-
-```spl alone
-machine.expanded
-say song.machine.expanded
-```
-
-```result
-1
-```
-
-See also: [`go.memory`](cmd-view.md#go-memory), [`memory.view`](cmd-song.md#memory-view), [Memory and the budget](../memory.md).
 
 ## machine.gm
 

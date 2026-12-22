@@ -29,21 +29,6 @@ A change that is made on purpose is made in the tests and in this manual as well
 
 An [effect](effects.md) or [mangle](spl-mangles.md) block cannot state a version. The program that a block builds is stored in the song, so a later change to the script does not alter it.
 
-Two inserts exist in a version B and a version C: `SHIMMER` and `ENSEMBLE`. The song states which of them it uses, in `song.machine.dsp`. The command [`machine.dsp`](ref/cmd-view.md#machine-dsp) changes from one to the other. A script that needs version C tests the value first.
-
-```spl alone
-if (song.machine.dsp ?? "B") != "C"
-  machine.dsp
-end
-say song.machine.dsp
-```
-
-```result
-C
-```
-
-In the source of the program, the line `# @revision C` marks the script that is version C of the insert named by `# @insert`. `C` is the only value.
-
 ## Checking scripts after an update
 
 To check a script:

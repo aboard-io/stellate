@@ -99,9 +99,9 @@ struct OpState {
     const void* tws = nullptr; // (the table tpt and tmip were on: another table's are not crossfaded from)
     PluckState pl;
     DrumState dr;
-    isd::Halfband2x hb[8];          // rev B: FM feedback runs at twice the rate; this brings it down, per unison voice
+    isd::Halfband2x hb[8];          // FM feedback runs at twice the rate; this brings it down, per unison voice
     float fy3[8] = {}, fy4[8] = {}; // and the loop's outputs three and four half-samples back
-    Memo mEnv, mRatio, mFixed, mDetStep, mDetLow, mSmpRoot; // rev B: the control block's repeated maths
+    Memo mEnv, mRatio, mFixed, mDetStep, mDetLow, mSmpRoot; // the control block's repeated maths
     // section 31 (OscLib.h): the noises' generator (seeded from the note, no dice), the pink and brown filters, the
     // last sample (BLUE, VIOLET), VELVET's grid and CRACKLE's click, the chip LFSR; SUPERSAW's six other saws (a unison
     // voice's), and the half-rate flip of each unison voice (SUB, ORGAN's 16')
@@ -191,7 +191,7 @@ struct Engine::Voice {
     double res[24] = {};
     int stack[16] = {};
     int nstack = 0;
-    // rev B (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
+    // (Filter.h, Antialias.h, VoiceCard.h): the ZDF filter, the drive's ADAA shaper per channel, the crush's
     // anti-alias filter, this slot's tolerances, and the fade of a voice that was stolen (Engine::steal)
     isd::Filter flt;
     isd::Adaa1Tanh sat[2];
@@ -336,7 +336,7 @@ struct Engine::TrackRt : LiveRt {
     // MIDI CCs that override the patch (-1: not set)
     float ccGlide = -1;
     int ccGlideOn = -1;
-    float dcX[2] = {}, dcY[2] = {}; // rev B: the voices' DC blocker (Engine::renderTrackVoices)
+    float dcX[2] = {}, dcY[2] = {}; // the voices' DC blocker (Engine::renderTrackVoices)
     // PARAPHONIC (section 65): the track's one filter, one amp envelope and one VCA, which every key's oscillators go
     // through. amp: the patch's first heard operator's envelope; men: the mod envelope (the filter's); the filter's
     // targets as the newest key's voice last worked them out (its routes, lanes, keytrack); gain the VCA's last level

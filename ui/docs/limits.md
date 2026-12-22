@@ -81,13 +81,7 @@ When you pass a limit of a song, the command does nothing, or it stops at the li
 
 ## Voices that sound at once
 
-Each operator of a note takes places from one pool. When the pool is empty, the program fades out the least audible voice. [Memory](memory.md) describes the pool and how to stay inside it.
-
-| Memory card | Places |
-| --- | --- |
-| PERIOD | 256 |
-| EXPANDED | 512 |
-| ULTRA | 2,048 |
+A song has no limit on voices of its own, and plays what the computer can. A script can set one with [`limits`](ref/cmd-song.md#limits), and the processor window has 256, 512 and 2,048 places. Each operator of a note takes places from one pool. When a limit is reached, the program fades out the least audible voice. [Memory](memory.md) describes the pool and how to stay inside it.
 
 One track can play at most 32 voices.
 
@@ -117,20 +111,18 @@ These things change the number of places:
 | Inserts on a pad | 1 |
 | Groups | 4 |
 | Controls of an insert | 16 |
-| Processing | 1,536 units, and 1,536 more for each group |
 | Delay that is made up between tracks | 16,383 samples |
 
-The program pays for the three send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
+A song can also have a limit on the processing of its effects. The program then pays for the three send effects first, then the inserts of the groups, then the inserts of the tracks in order. An insert that does not fit passes its sound through unchanged. [Inserts](ref/ref-inserts.md) and [Effects](ref/ref-effects.md) have the cost of each.
 
 ## Recordings and memory
 
-| What | PERIOD | EXPANDED and ULTRA |
-| --- | --- | --- |
-| Memory for samples and drawn tables | 2 MB | 8 MB |
-| Disk for long recordings | None | 40 MB |
-| Longest sample | 12 seconds | 60 seconds |
+| What | Limit |
+| --- | --- |
+| Memory for samples, drawn tables and cubes | 512 MB, or the limit of the song |
+| Longest sample | 10 minutes |
 
-The memory also has to have room for the sample. The samples that come with the program do not count.
+The samples that come with the program do not count.
 
 | What | Limit |
 | --- | --- |

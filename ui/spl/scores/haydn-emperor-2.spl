@@ -10,6 +10,7 @@
 
 let data = {
   name: "EMPEROR VARIATIONS", bpm: 62, key: 7, scale: "MAJOR", id: "score-haydn-emperor-2",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

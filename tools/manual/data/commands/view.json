@@ -97,11 +97,10 @@
    ]
   },
   "go.memory": {
-   "about": "Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk.",
+   "about": "Opens the MEMORY page, which shows what the song uses of the memory, and the processor.",
    "example": "go.memory",
    "see": [
     "memory.view",
-    "machine.expanded",
     "memory"
    ]
   },
@@ -330,35 +329,16 @@
   "machine.dac": {
    "about": "Sets the converter of the song, the stage that gives a sound its last color. A track with a converter of its own keeps it.",
    "args": {
-    "value": "`\"CLEAN\"` adds nothing. `\"PERIOD\"` is a 16-bit converter with a little noise and dulled highs, and `\"8-BIT\"` is rough and darker."
+    "value": "`\"CLEAN\"` adds nothing. `\"LADDER\"` is a 16-bit converter with a little noise and dulled highs, and `\"8-BIT\"` is rough and darker."
    },
    "ranges": {
-    "value": "PERIOD, CLEAN, 8-BIT"
+    "value": "LADDER, CLEAN, 8-BIT"
    },
    "example": "machine.dac value=\"8-BIT\"",
    "see": [
     "track.dac",
     "machine.led",
     "aging"
-   ]
-  },
-  "machine.dsp": {
-   "about": "Changes between two versions of the effects SHIMMER and ENSEMBLE. Version C is wider and softer than version B, which is the one a song starts with.",
-   "changes": "the field `machine.dsp` of the song, `\"B\"` or `\"C\"`",
-   "example": "machine.dsp\nsay song.machine.dsp",
-   "see": [
-    "fx.type",
-    "effects"
-   ]
-  },
-  "machine.expanded": {
-   "about": "Gives the song 512 places for notes and 8 MB for samples, or goes back to 256 and 2 MB.",
-   "changes": "the field `machine.expanded` of the song",
-   "example": "machine.expanded\nsay song.machine.expanded",
-   "see": [
-    "go.memory",
-    "memory.view",
-    "memory"
    ]
   },
   "machine.gm": {

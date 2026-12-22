@@ -281,7 +281,7 @@
   "track.dac": {
    "about": "Chooses the output converter of the selected track, which colors its sound.",
    "args": {
-    "value": "`\"SONG\"` uses the converter of the song. `\"PERIOD\"` is a little warm and grainy, with 16 bits at 39 kHz. `\"CLEAN\"` adds nothing, and `\"8-BIT\"` has 8 bits at 32 kHz."
+    "value": "`\"SONG\"` uses the converter of the song. `\"LADDER\"` is a little warm and grainy, with 16 bits at 39 kHz. `\"CLEAN\"` adds nothing, and `\"8-BIT\"` has 8 bits at 32 kHz."
    },
    "example": "track.select t=0\ntrack.dac value=\"8-BIT\"",
    "see": [
@@ -289,7 +289,7 @@
     "aging"
    ],
    "ranges": {
-    "value": "SONG, PERIOD, CLEAN, 8-BIT"
+    "value": "SONG, LADDER, CLEAN, 8-BIT"
    }
   },
   "track.div": {

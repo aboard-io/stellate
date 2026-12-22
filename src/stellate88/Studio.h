@@ -72,12 +72,10 @@ public:
     bool slicesToKit(int t, int si);
     int importSample(const float* mono, size_t n, double rate, const std::string& name);
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
-    // samples made on the machine (2 bytes a frame) and the song's drawn tables (256 bytes a frame); EXPANDED
-    // a larger RAM and a disk (for audio, when there is any: memStoreOf)
+    // samples made on the machine (2 bytes a frame), the song's drawn tables (256 bytes a frame) and its cubes
     MemoryTally memory() const;
     size_t ramRoom() const { return size_t(memory().room(MEM_RAM) / 2); } // sample frames that still fit
-    // the frames a new sample kept at this rate may take: without the card what RAM has, at most 12 s; with it, the larger of
-    // a short one in RAM (8 s at most) and a long one on the disk (60 s at most: section 22, roadmap 14.6)
+    // the frames a new sample kept at this rate may take: what RAM has, at most ten minutes
     size_t sampleRoom(double rate = 32000) const;
     Json budgetJson() const;
     Json limitsJson() const;             // song.limits, what is used of each, the presets (SongLimits.h)
@@ -92,7 +90,7 @@ public:
     // an edit of take id over frames [from, to): the new take's id (COPY: id itself; -1 refused: nothing there, no room).
     // opts: {gain (dB), effect: {type, p, mix, mode} | {eq: {...}}, track (whose slot's seed), at (sixteenths: where it sits)}
     int editAudio(int id, int op, long from, long to, const Json& opts);
-    long cubeRoom() const;       // bytes free where cubes go (RAM, or the card's disk)
+    long cubeRoom() const;       // bytes free where cubes go
     std::set<int> unloaded() const; // the song's cubes that do not fit the machine (later ones first out)
     // record a take on AUDIO track t: counted in (bars), punched in at bar `in`, out at `out` (-1: until stopped)
     // (at the engine's rate, an hour at most: 44.12)

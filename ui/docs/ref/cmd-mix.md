@@ -528,7 +528,7 @@ Table: Arguments of mix.glue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 30 | The amount in percent. |
+| `value` | number | Yes | 0 to 100 | 0 | The amount in percent. |
 
 ```spl alone
 mix.glue value=45
@@ -819,7 +819,7 @@ Table: Arguments of mix.tape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 20 | The amount in percent. |
+| `value` | number | Yes | 0 to 100 | 0 | The amount in percent. |
 
 ```spl alone
 mix.tape value=35

@@ -10,6 +10,7 @@
 
 let data = {
   name: "ARABESQUE 1", bpm: 104, key: 4, scale: "MAJOR", id: "score-debussy-arabesque-1",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

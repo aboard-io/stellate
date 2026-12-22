@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5025,
+ "count": 5023,
  "strings": [
   {
    "id": "001698d357",
@@ -664,7 +664,7 @@
    "id": "043d18fe78",
    "text": " WHEELS",
    "at": [
-    "songs/euclid:156 say"
+    "songs/euclid:158 say"
    ]
   },
   {
@@ -3373,7 +3373,7 @@
    "id": "17cebf3398",
    "text": "EUCLID: ",
    "at": [
-    "songs/euclid:156 say"
+    "songs/euclid:158 say"
    ]
   },
   {
@@ -3620,14 +3620,14 @@
    "id": "19639d1981",
    "text": "TRANCE GATE: ",
    "at": [
-    "songs/trance-gate:98 say"
+    "songs/trance-gate:100 say"
    ]
   },
   {
    "id": "196fcbbb7d",
    "text": "ACID LINE: ",
    "at": [
-    "songs/acid-line:143 say"
+    "songs/acid-line:145 say"
    ]
   },
   {
@@ -3698,7 +3698,7 @@
    "text": "Teetotal",
    "at": [
     "repertoire/slip-jig:3 map:title",
-    "scores/gunn-teetotal:116 map:title"
+    "scores/gunn-teetotal:117 map:title"
    ]
   },
   {
@@ -4419,13 +4419,6 @@
    ]
   },
   {
-   "id": "1f70a608e3",
-   "text": "Three copies drift at different speeds. The middle copy stays in place as the others move apart.",
-   "at": [
-    "effects/ensemble:6 about"
-   ]
-  },
-  {
    "id": "1f7a5162ae",
    "text": "HUE",
    "at": [
@@ -4457,7 +4450,7 @@
    "id": "1fc4ea1f3e",
    "text": "KARAOKE AT THE MALL: ",
    "at": [
-    "songs/karaoke-mall:299 say"
+    "songs/karaoke-mall:301 say"
    ]
   },
   {
@@ -6302,7 +6295,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:206 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:207 map:title"
    ]
   },
   {
@@ -7274,7 +7267,7 @@
    "text": "Polonaise in G minor",
    "at": [
     "repertoire/polonaise:3 map:title",
-    "scores/anon-polonaise-in-g-minor:116 map:title"
+    "scores/anon-polonaise-in-g-minor:117 map:title"
    ]
   },
   {
@@ -7603,14 +7596,6 @@
    ]
   },
   {
-   "id": "33c513ba88",
-   "text": "Ensemble B",
-   "at": [
-    "effects/ensemble:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "33c532c4e0",
    "text": "CHIP · AUTO · STAGE",
    "at": [
@@ -7622,7 +7607,7 @@
    "text": "Maple Leaf Rag",
    "at": [
     "repertoire/maple-leaf-rag:4 map:title",
-    "scores/joplin-maple-leaf-rag:648 map:title"
+    "scores/joplin-maple-leaf-rag:649 map:title"
    ]
   },
   {
@@ -8228,7 +8213,7 @@
    "id": "37d1b4884e",
    "text": "FIFTY HERTZ: ",
    "at": [
-    "songs/fifty-hertz:197 say"
+    "songs/fifty-hertz:199 say"
    ]
   },
   {
@@ -14534,14 +14519,6 @@
    ]
   },
   {
-   "id": "6493eb11a2",
-   "text": "Ensemble C",
-   "at": [
-    "effects/ensemble-c:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "64960dcbac",
    "text": "More attack, less tail.",
    "at": [
@@ -16294,7 +16271,7 @@
    "id": "6f9d51be20",
    "text": "  THEN  ",
    "at": [
-    "songs/necklaces:132 say"
+    "songs/necklaces:134 say"
    ]
   },
   {
@@ -17520,7 +17497,7 @@
    "id": "7896f20004",
    "text": "FUGUE FOR THREE: ",
    "at": [
-    "songs/fugue:170 say"
+    "songs/fugue:172 say"
    ]
   },
   {
@@ -17894,7 +17871,7 @@
    "id": "7b158c2796",
    "text": "FUGUE ON A SUBJECT: ",
    "at": [
-    "songs/fugue-stellate:63 say"
+    "songs/fugue-stellate:65 say"
    ]
   },
   {
@@ -19016,7 +18993,7 @@
    "text": "Musette in D",
    "at": [
     "repertoire/musette:4 map:title",
-    "scores/anon-musette-in-d:119 map:title"
+    "scores/anon-musette-in-d:120 map:title"
    ]
   },
   {
@@ -21393,114 +21370,114 @@
    "text": "i VI III VII",
    "at": [
     "presets/mangles:98 map:text",
-    "scores/albeniz-malaguena:17 map:text",
-    "scores/anon-musette-in-d:17 map:text",
-    "scores/anon-polonaise-in-g-minor:17 map:text",
-    "scores/arbeau-belle-qui:18 map:text",
-    "scores/bach-bourree-lute:17 map:text",
-    "scores/bach-contrapunctus-1:17 map:text",
-    "scores/bach-fugue-c:17 map:text",
-    "scores/bach-invention-8:18 map:text",
-    "scores/bach-kommst-du:19 map:text",
-    "scores/bach-menuet-g:17 map:text",
-    "scores/bach-o-haupt:17 map:text",
-    "scores/bach-prelude-c:17 map:text",
-    "scores/bach-prelude-lute:17 map:text",
-    "scores/bach-sarabande-english-suite-no-2:17 map:text",
-    "scores/bach-toccata-fugue:17 map:text",
-    "scores/beach-years-at-the-spring:18 map:text",
-    "scores/beethoven-fur-elise:17 map:text",
-    "scores/beethoven-op18-4-minuet:17 map:text",
-    "scores/beethoven-pathetique-2:18 map:text",
-    "scores/borodin-nocturne:21 map:text",
-    "scores/boulanger-elle-etait:18 map:text",
-    "scores/brahms-intermezzo:18 map:text",
-    "scores/brahms-wiegenlied:17 map:text",
-    "scores/burgmuller-arabesque:17 map:text",
-    "scores/burleigh-go-down-moses:17 map:text",
-    "scores/buxtehude-nun-bitten:18 map:text",
-    "scores/carcassi-etude-7:18 map:text",
-    "scores/chaminade-ete:17 map:text",
-    "scores/chopin-fantaisie-impromptu:22 map:text",
-    "scores/chopin-minute-waltz:19 map:text",
-    "scores/chopin-prelude-4:27 map:text",
-    "scores/chopin-raindrop:18 map:text",
-    "scores/chopin-revolutionary:17 map:text",
-    "scores/clara-er-ist-gekommen:18 map:text",
-    "scores/clara-liebst-du:18 map:text",
-    "scores/coleridge-taylor-when-i-am-dead:18 map:text",
-    "scores/debussy-arabesque-1:18 map:text",
-    "scores/debussy-clair-de-lune:18 map:text",
-    "scores/debussy-mandoline:17 map:text",
-    "scores/dowland-come-again:19 map:text",
-    "scores/dvorak-american-lento:18 map:text",
-    "scores/farrenc-berger:18 map:text",
-    "scores/faure-apres-un-reve:17 map:text",
-    "scores/foster-hard-times:17 map:text",
-    "scores/franck-prelude:18 map:text",
-    "scores/froberger-gigue:17 map:text",
-    "scores/gibbons-silver-swan:18 map:text",
-    "scores/gonzaga-ai-que-broma:17 map:text",
-    "scores/greensleeves:17 map:text",
-    "scores/grieg-anitra:17 map:text",
-    "scores/grieg-mountain-king:18 map:text",
-    "scores/grieg-troldhaugen:18 map:text",
-    "scores/gunn-teetotal:17 map:text",
-    "scores/handel-rejouissance:19 map:text",
-    "scores/haydn-emperor-2:18 map:text",
-    "scores/haydn-lark-4:18 map:text",
-    "scores/hensel-schwanenlied:20 map:text",
-    "scores/janequin-oyseaux:18 map:text",
-    "scores/joplin-bethena:17 map:text",
-    "scores/joplin-entertainer:17 map:text",
-    "scores/joplin-maple-leaf-rag:17 map:text",
-    "scores/joplin-solace:18 map:text",
-    "scores/josquin-el-grillo:19 map:text",
-    "scores/kappore:18 map:text",
-    "scores/knize-monferrina:17 map:text",
-    "scores/mayer-scherzo:21 map:text",
-    "scores/mendelssohn-gondola:17 map:text",
-    "scores/milan-pavan:17 map:text",
-    "scores/mozart-alla-turca:18 map:text",
-    "scores/mozart-fantasy-d-minor:22 map:text",
-    "scores/mozart-horn-duet:19 map:text",
-    "scores/mozart-k421-minuet:17 map:text",
-    "scores/mozart-nachtmusik:18 map:text",
-    "scores/new-britain:18 map:text",
-    "scores/old-hundredth:18 map:text",
-    "scores/praetorius-es-ist-ein-ros:19 map:text",
-    "scores/rameau-sauvages:17 map:text",
-    "scores/rameau-tambourin:17 map:text",
-    "scores/saint-georges-rondeau:17 map:text",
-    "scores/saint-saens-romance:18 map:text",
-    "scores/sakura-miyotote:18 map:text",
-    "scores/sanz-preludio:17 map:text",
-    "scores/satie-gymnopedie-1:18 map:text",
-    "scores/satie-gymnopedie-3:17 map:text",
-    "scores/satie-je-te-veux:21 map:text",
-    "scores/scarlatti-c-major:18 map:text",
-    "scores/schubert-ave-maria:18 map:text",
-    "scores/schubert-forelle:17 map:text",
-    "scores/schubert-gretchen:17 map:text",
-    "scores/schubert-impromptu-gb:23 map:text",
-    "scores/schubert-leiermann:17 map:text",
-    "scores/schubert-moment-3:17 map:text",
-    "scores/schubert-standchen:17 map:text",
-    "scores/schumann-foreign-lands:18 map:text",
-    "scores/schumann-im-wunderschonen:17 map:text",
-    "scores/schumann-the-wild-rider:17 map:text",
-    "scores/schumann-traumerei:31 map:text",
-    "scores/scriabin-etude:17 map:text",
-    "scores/sor-etude-14:17 map:text",
-    "scores/sousa-stars-and-stripes:18 map:text",
-    "scores/stille-nacht:18 map:text",
-    "scores/tallis-if-ye-love-me:18 map:text",
-    "scores/tarrega-lagrima:18 map:text",
-    "scores/tchaikovsky-andante-cantabile:18 map:text",
-    "scores/tchaikovsky-january:17 map:text",
-    "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
-    "scores/tchaikovsky-old-french-song:17 map:text",
-    "scores/viardot-havanaise:18 map:text",
+    "scores/albeniz-malaguena:18 map:text",
+    "scores/anon-musette-in-d:18 map:text",
+    "scores/anon-polonaise-in-g-minor:18 map:text",
+    "scores/arbeau-belle-qui:19 map:text",
+    "scores/bach-bourree-lute:18 map:text",
+    "scores/bach-contrapunctus-1:18 map:text",
+    "scores/bach-fugue-c:18 map:text",
+    "scores/bach-invention-8:19 map:text",
+    "scores/bach-kommst-du:20 map:text",
+    "scores/bach-menuet-g:18 map:text",
+    "scores/bach-o-haupt:18 map:text",
+    "scores/bach-prelude-c:18 map:text",
+    "scores/bach-prelude-lute:18 map:text",
+    "scores/bach-sarabande-english-suite-no-2:18 map:text",
+    "scores/bach-toccata-fugue:18 map:text",
+    "scores/beach-years-at-the-spring:19 map:text",
+    "scores/beethoven-fur-elise:18 map:text",
+    "scores/beethoven-op18-4-minuet:18 map:text",
+    "scores/beethoven-pathetique-2:19 map:text",
+    "scores/borodin-nocturne:22 map:text",
+    "scores/boulanger-elle-etait:19 map:text",
+    "scores/brahms-intermezzo:19 map:text",
+    "scores/brahms-wiegenlied:18 map:text",
+    "scores/burgmuller-arabesque:18 map:text",
+    "scores/burleigh-go-down-moses:18 map:text",
+    "scores/buxtehude-nun-bitten:19 map:text",
+    "scores/carcassi-etude-7:19 map:text",
+    "scores/chaminade-ete:18 map:text",
+    "scores/chopin-fantaisie-impromptu:23 map:text",
+    "scores/chopin-minute-waltz:20 map:text",
+    "scores/chopin-prelude-4:28 map:text",
+    "scores/chopin-raindrop:19 map:text",
+    "scores/chopin-revolutionary:18 map:text",
+    "scores/clara-er-ist-gekommen:19 map:text",
+    "scores/clara-liebst-du:19 map:text",
+    "scores/coleridge-taylor-when-i-am-dead:19 map:text",
+    "scores/debussy-arabesque-1:19 map:text",
+    "scores/debussy-clair-de-lune:19 map:text",
+    "scores/debussy-mandoline:18 map:text",
+    "scores/dowland-come-again:20 map:text",
+    "scores/dvorak-american-lento:19 map:text",
+    "scores/farrenc-berger:19 map:text",
+    "scores/faure-apres-un-reve:18 map:text",
+    "scores/foster-hard-times:18 map:text",
+    "scores/franck-prelude:19 map:text",
+    "scores/froberger-gigue:18 map:text",
+    "scores/gibbons-silver-swan:19 map:text",
+    "scores/gonzaga-ai-que-broma:18 map:text",
+    "scores/greensleeves:18 map:text",
+    "scores/grieg-anitra:18 map:text",
+    "scores/grieg-mountain-king:19 map:text",
+    "scores/grieg-troldhaugen:19 map:text",
+    "scores/gunn-teetotal:18 map:text",
+    "scores/handel-rejouissance:20 map:text",
+    "scores/haydn-emperor-2:19 map:text",
+    "scores/haydn-lark-4:19 map:text",
+    "scores/hensel-schwanenlied:21 map:text",
+    "scores/janequin-oyseaux:19 map:text",
+    "scores/joplin-bethena:18 map:text",
+    "scores/joplin-entertainer:18 map:text",
+    "scores/joplin-maple-leaf-rag:18 map:text",
+    "scores/joplin-solace:19 map:text",
+    "scores/josquin-el-grillo:20 map:text",
+    "scores/kappore:19 map:text",
+    "scores/knize-monferrina:18 map:text",
+    "scores/mayer-scherzo:22 map:text",
+    "scores/mendelssohn-gondola:18 map:text",
+    "scores/milan-pavan:18 map:text",
+    "scores/mozart-alla-turca:19 map:text",
+    "scores/mozart-fantasy-d-minor:23 map:text",
+    "scores/mozart-horn-duet:20 map:text",
+    "scores/mozart-k421-minuet:18 map:text",
+    "scores/mozart-nachtmusik:19 map:text",
+    "scores/new-britain:19 map:text",
+    "scores/old-hundredth:19 map:text",
+    "scores/praetorius-es-ist-ein-ros:20 map:text",
+    "scores/rameau-sauvages:18 map:text",
+    "scores/rameau-tambourin:18 map:text",
+    "scores/saint-georges-rondeau:18 map:text",
+    "scores/saint-saens-romance:19 map:text",
+    "scores/sakura-miyotote:19 map:text",
+    "scores/sanz-preludio:18 map:text",
+    "scores/satie-gymnopedie-1:19 map:text",
+    "scores/satie-gymnopedie-3:18 map:text",
+    "scores/satie-je-te-veux:22 map:text",
+    "scores/scarlatti-c-major:19 map:text",
+    "scores/schubert-ave-maria:19 map:text",
+    "scores/schubert-forelle:18 map:text",
+    "scores/schubert-gretchen:18 map:text",
+    "scores/schubert-impromptu-gb:24 map:text",
+    "scores/schubert-leiermann:18 map:text",
+    "scores/schubert-moment-3:18 map:text",
+    "scores/schubert-standchen:18 map:text",
+    "scores/schumann-foreign-lands:19 map:text",
+    "scores/schumann-im-wunderschonen:18 map:text",
+    "scores/schumann-the-wild-rider:18 map:text",
+    "scores/schumann-traumerei:32 map:text",
+    "scores/scriabin-etude:18 map:text",
+    "scores/sor-etude-14:18 map:text",
+    "scores/sousa-stars-and-stripes:19 map:text",
+    "scores/stille-nacht:19 map:text",
+    "scores/tallis-if-ye-love-me:19 map:text",
+    "scores/tarrega-lagrima:19 map:text",
+    "scores/tchaikovsky-andante-cantabile:19 map:text",
+    "scores/tchaikovsky-january:18 map:text",
+    "scores/tchaikovsky-mazurka-in-d-minor:18 map:text",
+    "scores/tchaikovsky-old-french-song:18 map:text",
+    "scores/viardot-havanaise:19 map:text",
     "songs/band-acid-house:14 map:text",
     "songs/band-afrobeat:14 map:text",
     "songs/band-bossa:14 map:text",
@@ -22300,9 +22277,9 @@
    "id": "99ebf2d8b1",
    "text": " CUES",
    "at": [
-    "songs/channel-88:278 say",
-    "songs/karaoke-mall:299 say",
-    "songs/quarterly-results:205 say"
+    "songs/channel-88:280 say",
+    "songs/karaoke-mall:301 say",
+    "songs/quarterly-results:207 say"
    ]
   },
   {
@@ -22713,14 +22690,14 @@
    "id": "9d3794a5bd",
    "text": " SECTIONS",
    "at": [
-    "songs/acid-jam:131 say",
-    "songs/acid-line:143 say",
+    "songs/acid-jam:133 say",
+    "songs/acid-line:145 say",
     "songs/band-river-road:37 say",
-    "songs/fifty-hertz:197 say",
-    "songs/fugue-stellate:63 say",
-    "songs/fugue:170 say",
-    "songs/necklaces:212 say",
-    "songs/trance-gate:98 say"
+    "songs/fifty-hertz:199 say",
+    "songs/fugue-stellate:65 say",
+    "songs/fugue:172 say",
+    "songs/necklaces:214 say",
+    "songs/trance-gate:100 say"
    ]
   },
   {
@@ -24797,7 +24774,7 @@
    "id": "ac2f09857b",
    "text": " VOICES, ",
    "at": [
-    "songs/fugue-stellate:63 say"
+    "songs/fugue-stellate:65 say"
    ]
   },
   {
@@ -25376,7 +25353,7 @@
    "id": "b03d146f58",
    "text": "ACID JAM: ",
    "at": [
-    "songs/acid-jam:131 say"
+    "songs/acid-jam:133 say"
    ]
   },
   {
@@ -27094,7 +27071,7 @@
    "id": "bb75e972d8",
    "text": "Hear a string machine chorus. Four moving copies on each side combine a slow sweep with a quick vibrato.",
    "at": [
-    "effects/ensemble-c:7 about"
+    "effects/ensemble:6 about"
    ]
   },
   {
@@ -27164,7 +27141,7 @@
    "id": "bbd95f83af",
    "text": "CHANNEL 88 SIGN-OFF: ",
    "at": [
-    "songs/channel-88:278 say"
+    "songs/channel-88:280 say"
    ]
   },
   {
@@ -28767,7 +28744,7 @@
    "id": "c8125f4646",
    "text": "QUARTERLY RESULTS: ",
    "at": [
-    "songs/quarterly-results:205 say"
+    "songs/quarterly-results:207 say"
    ]
   },
   {
@@ -29922,7 +29899,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:165 map:title"
+    "scores/schumann-the-wild-rider:166 map:title"
    ]
   },
   {
@@ -31009,10 +30986,10 @@
    "id": "d682d0f305",
    "text": " SECTIONS, ",
    "at": [
-    "songs/channel-88:278 say",
-    "songs/karaoke-mall:299 say",
+    "songs/channel-88:280 say",
+    "songs/karaoke-mall:301 say",
     "songs/new-river:281 say",
-    "songs/quarterly-results:205 say"
+    "songs/quarterly-results:207 say"
    ]
   },
   {
@@ -31243,6 +31220,14 @@
    "at": [
     "repertoire/musette:9 map:listen"
    ]
+  },
+  {
+   "id": "d81e31b1f1",
+   "text": "Ensemble",
+   "at": [
+    "effects/ensemble:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "d826fb0fe3",
@@ -32827,7 +32812,7 @@
    "text": "Sarabande, English Suite No. 2",
    "at": [
     "repertoire/sarabande:3 map:title",
-    "scores/bach-sarabande-english-suite-no-2:163 map:title"
+    "scores/bach-sarabande-english-suite-no-2:164 map:title"
    ]
   },
   {
@@ -35385,7 +35370,7 @@
    "id": "f50d30714e",
    "text": "NECKLACES, SEED ",
    "at": [
-    "songs/necklaces:212 say"
+    "songs/necklaces:214 say"
    ]
   },
   {
@@ -36209,7 +36194,6 @@
    "id": "fac2b6cb40",
    "text": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
    "at": [
-    "effects/ensemble-c:5 @about",
     "effects/ensemble:4 @about"
    ],
    "max": 180

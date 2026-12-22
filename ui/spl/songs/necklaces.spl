@@ -101,6 +101,8 @@ song.swing value=50
 song.key value=4
 song.scale value="MINOR"
 mix.gain value=0
+mix.glue value=30
+mix.tape value=20
 preset.load for="fx" slot=2 name="Drum room"
 preset.load for="fx" slot=0 name="Triplet ping-pong"
 preset.load for="fx" slot=1 name="Ensemble chorus"

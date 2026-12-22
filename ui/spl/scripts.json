@@ -399,17 +399,8 @@
    "icon": "fx:CHOPPER"
   },
   {
-   "id": "ensemble-c",
-   "name": "ENSEMBLE C",
-   "path": "spl/effects/modulation/ensemble-c.spl",
-   "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
-   "folder": "modulation",
-   "makes": "ENSEMBLE",
-   "icon": "fx:ENSEMBLE"
-  },
-  {
    "id": "ensemble",
-   "name": "ENSEMBLE B",
+   "name": "ENSEMBLE",
    "path": "spl/effects/modulation/ensemble.spl",
    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
    "folder": "modulation",

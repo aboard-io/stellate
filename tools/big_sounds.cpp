@@ -198,7 +198,7 @@ int main(int argc, char** argv) {
             const int cost = kit ? 0 : model.tracks[0].patch.cost;
             std::printf("%-16s %-5s %7.1f %6.1f %6.2f %7.1f %6.1f %6.1f %5.2f %6.3f %6.2f %6d %5d%s\n", name.c_str(), wet ? "CHAIN" : "dry", m.lufs, m.tp, m.corr, std::max(-99.0, m.sideDb), m.mono, m.crest, m.fill,
                         m.flat, m.t30, kit ? r.st.slots : cost, load, bypassed ? " OVER" : "");
-            if (bypassed || load > dspCapacity) ++bad;
+            if (bypassed) ++bad;
             if (!out.empty()) {
                 std::string fn;
                 for (char ch : name) fn += std::isalnum(static_cast<unsigned char>(ch)) ? char(std::tolower(static_cast<unsigned char>(ch))) : '-';
@@ -206,6 +206,6 @@ int main(int argc, char** argv) {
             }
         }
     }
-    std::printf("(slots: the ISD-88's slots a note of the patch takes, a kit's at its busiest; DSP: cycles a sample of %d)\n", dspCapacity);
+    std::printf("(slots: the ISD-88's slots a note of the patch takes, a kit's at its busiest; DSP: cycles a sample)\n");
     return bad ? 1 : 0;
 }

@@ -2461,7 +2461,7 @@
  {
   "name": "memory",
   "title": "Memory and the budget",
-  "about": "The budget is the amount of sound that a song can make at one time. It has three parts: places for notes, processing for effects, and memory for recordings. Each part is fixed, so a song plays the same on every computer.",
+  "about": "The budget is the amount of sound that a song can make at one time. It has three parts: places for notes, processing for effects, and memory for recordings. A song has no limits unless you set them. With a limit, a song keeps to the same amount on every computer.",
   "part": "guide",
   "group": "The System",
   "number": "2.37",
@@ -2496,8 +2496,8 @@
     "text": "Making a song smaller"
    },
    {
-    "id": "choosing-a-larger-card",
-    "text": "Choosing a larger card"
+    "id": "setting-a-limit",
+    "text": "Setting a limit"
    },
    {
     "id": "when-the-sound-clicks",
@@ -6711,7 +6711,7 @@
   "part": "spl",
   "group": "Rules and Tools",
   "number": "5.25",
-  "cells": 2,
+  "cells": 1,
   "heads": [
    {
     "id": "what-can-change",
@@ -16610,6 +16610,14 @@
     "text": "midi.clockIn"
    },
    {
+    "id": "midi-mpe",
+    "text": "midi.mpe"
+   },
+   {
+    "id": "midi-mpebend",
+    "text": "midi.mpeBend"
+   },
+   {
     "id": "midi-offset",
     "text": "midi.offset"
    },
@@ -17747,7 +17755,7 @@
   "group": "Commands",
   "number": "6.99",
   "path": "ref/cmd-view",
-  "cells": 43,
+  "cells": 41,
   "heads": [
    {
     "id": "app-about",
@@ -17884,14 +17892,6 @@
    {
     "id": "machine-dac",
     "text": "machine.dac"
-   },
-   {
-    "id": "machine-dsp",
-    "text": "machine.dsp"
-   },
-   {
-    "id": "machine-expanded",
-    "text": "machine.expanded"
    },
    {
     "id": "machine-gm",

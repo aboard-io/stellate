@@ -4,7 +4,7 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "AFROBEAT BAND", bpm: 112, swing: 55, key: 2, scale: "DORIAN", machine: {dsp: "C"},
+  name: "AFROBEAT BAND", bpm: 112, swing: 55, key: 2, scale: "DORIAN",
   mix: {gain: 1.47, glue: 46, tape: 15},
   fx: [
     {type: "PING-PONG", p: [50, 60, 55, 75], ret: 55, sync: 1, div: 2, feed: 0},

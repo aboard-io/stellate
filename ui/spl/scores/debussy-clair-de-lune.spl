@@ -10,6 +10,7 @@
 
 let data = {
   name: "CLAIR DE LUNE", bpm: 64, key: 1, scale: "MAJOR", id: "score-debussy-clair-de-lune",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 9, den: 8},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

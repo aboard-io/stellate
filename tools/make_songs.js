@@ -319,8 +319,6 @@ function riverPost(song) {
   CH.inserts = insertsOf('Vocal leveller');
   CH.patch.ops[0].choir = 3; CH.patch.name = 'CHOIR 3';
   CH.eq = Object.assign(M.EQ_DEFAULTS(), { low: 52, high: 72 });
-  // the EXPANDED card (section 22.10, 2026-12-09): its singer and choir, honestly priced, ask 280 slots at their peak
-  song.machine = Object.assign({}, song.machine, { expanded: 1 });
   return song;
 }
 
@@ -461,14 +459,12 @@ function euclid() {
 }
 
 // ======================================================================= the band
-// (the demo songs keep the sound they were made with: rev C, and no limits of their own)
-const revC = s => { s.machine = Object.assign({}, s.machine, { dsp: 'C' }); delete s.limits; return s; };
 function bandSong(genre, seed, name, o) {
-  const s = revC(band.build(null, Object.assign({ genre, seed, name }, o || {})));
+  const s = band.build(null, Object.assign({ genre, seed, name }, o || {}));
   return finish(s);
 }
 function chantBeat() {
-  let s = revC(band.build(null, { genre: 'GREGORIAN', seed: 3, name: 'CHANT + BEAT' }));
+  let s = band.build(null, { genre: 'GREGORIAN', seed: 3, name: 'CHANT + BEAT' });
   s = band.addMember(s, { role: 'drums', genre: 'TRIP HOP', track: 'new', seed: 5 });
   s = band.addMember(s, { role: 'bass', genre: 'DUB', track: 'new', seed: 5 });
   return finish(s);
@@ -552,6 +548,8 @@ const namedDsts = x => {
 const write = (file, song0, kind, about, post) => {
   const song = toV3(song0);
   ML.applySongTrims(file, song);
+  if (kind !== 'template' && !(song.mix && 'glue' in song.mix && 'tape' in song.mix)) song.mix = Object.assign({ glue: 30, tape: 20 }, song.mix); // (the master these songs were mixed through; a new song has neither)
+  if (song.limits && !Object.keys(song.limits).length) delete song.limits; // (none is none)
   if (post) post(song); // (after the engine's migration and adoptFollow: ACID JAM's SUBs, section 19)
   namedDsts(song);
   if (kind !== 'band') band.moveSlots(song, band.BAND_SLOTS); // (written above hall first, as the band writes them: the reverb to C, the chain A B C, 3.1)

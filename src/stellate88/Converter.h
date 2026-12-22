@@ -1,7 +1,7 @@
 // Converters with a sound of their own, for a song or a track that asks for one (song.machine.dac, song.limits.converter,
 // track.dac). CLEAN, the default, is none of this: the mix as it is, in floating point.
 //
-// LADDER (PERIOD in an older song): a track's voices are mixed and converted once, through a model of a stereo 16-bit R-2R
+// LADDER: a track's voices are mixed and converted once, through a model of a stereo 16-bit R-2R
 // ladder clocked at 39.0625 kHz (10 MHz over 256), with no oversampling:
 //
 //   clock      the mix is taken at the chip clock's ticks (linear between the engine's samples), with no

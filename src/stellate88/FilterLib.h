@@ -1,10 +1,9 @@
-// The engine's filter library (spec section 50): every filter type after ACID 24, by technique. Filter.h keeps the seven
-// rev B modes exactly as they were (their code is not touched, so a song that uses them sounds the same bit for bit) and
-// hands every later type to an XFilter here.
+// The engine's filter library (spec section 50): every filter type after ACID 24, by technique. Filter.h has the first
+// seven, and hands every later type to an XFilter here.
 //
 // One set of knobs for every type: CUTOFF (fc, Hz), RESONANCE (r, 0..1), the voice's DRIVE before it (Synth.cpp's ADAA
 // tanh) and SHAPE (s, 0..1, the patch's `fshape` / 127): what SHAPE does is the type's own (FILTER_INFO's `shape`), so a
-// song needs no new field per type. The control values glide sample by sample across a control block as rev B's do.
+// song needs no new field per type. The control values glide sample by sample across a control block.
 //
 // The techniques:
 //   - zero-delay feedback everywhere a loop has no delay of its own: trapezoidal (TPT) integrators, a loop's linear
@@ -43,7 +42,7 @@
 namespace s88 {
 namespace isd {
 
-// the patch's `filter` (the numbering before ACID 24 is rev B's and holds; every later type is appended)
+// the patch's `filter` (every later type is appended)
 enum FilterMode {
     FILTER_OFF, FILTER_LP12, FILTER_LP24, FILTER_BAND, FILTER_HIGH, FILTER_NOTCH, FILTER_ACID,
     FILTER_LOW6, FILTER_HIGH24, FILTER_BAND24, FILTER_PEAK, FILTER_TILT,

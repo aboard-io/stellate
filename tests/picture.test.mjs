@@ -159,7 +159,7 @@ const read = name => E.from(splRead('effects', name));
   const dbl = read('doubler'), dd = [0, 50, 100].map(v => { const k = Array.from(dbl.prog.defaults).slice(0, dbl.knobs.length); k[dbl.knobs.indexOf('SPREAD')] = v; return E.probe(dbl, k, 'field').width; });
   check(rising(dd), 'DOUBLER\'s SPREAD widens it: ' + json(dd.map(v => +v.toFixed(3))));
   // a chorus's cycle: read after it starts to sound, and moved by DEPTH
-  for (const name of ['ensemble', 'ensemble-c']) {
+  for (const name of ['ensemble']) {
     const r = read(name), defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), dk = r.knobs.indexOf('DEPTH');
     const cs = [0, 100].map(v => { const k = defs.slice(); k[dk] = v; return E.probe(r, k, 'cycle'); });
     check(cs.every(d => d.gain[0] > 0.1 && d.gain[1] > 0.1), name + ': its period read once it sounds, not from the silence before: ' + json(cs.map(d => d.gain.slice(0, 3).map(v => +v.toFixed(2)))));

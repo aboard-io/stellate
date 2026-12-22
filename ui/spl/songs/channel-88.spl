@@ -17,6 +17,8 @@ song.swing value=50
 song.key value=0
 song.scale value="MAJOR"
 mix.gain value=-2
+mix.glue value=30
+mix.tape value=20
 preset.load for="fx" slot=2 name="Small hall"
 preset.load for="fx" slot=0 name="Dotted-eighth echo"
 preset.load for="fx" slot=1 name="Ensemble chorus"

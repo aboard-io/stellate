@@ -10,6 +10,7 @@
 
 let data = {
   name: "WEDDING DAY", bpm: 132, key: 2, scale: "MAJOR", id: "score-grieg-troldhaugen",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4}, tempo: [{bar: 0, bpm: 132}, {bar: 56, bpm: 99}, {bar: 97, bpm: 132}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

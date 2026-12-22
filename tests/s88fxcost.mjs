@@ -27,7 +27,7 @@ m._s88_init(sr, block);
 { const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
 const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
 const OFF = { type: 'OFF', p: [50, 50, 50, 50], ret: 0 };
-const song = (o) => JSON.stringify(Object.assign({ v: 3, name: 'COST', bpm: 100, key: 0, scale: 'MINOR', master: 85, seed: 1, machine: { dsp: 'C' },
+const song = (o) => JSON.stringify(Object.assign({ v: 3, name: 'COST', bpm: 100, key: 0, scale: 'MINOR', master: 85, seed: 1,
   tracks: [Object.assign({ name: 'T', mode: 0, level: 80, follow: 'OFF', patch: byName(patches, 'SAW LEAD').patch, sends: [0, 0, 0], inserts: [],
     patterns: [{ name: 'A', len: 16, notes: [48, 55, 60, 64].map(n => ({ s: 0, n, l: 16, v: 100 })) }] }, o.track || {})],
   scenes: [{ id: 's1', name: 'A', pats: [0] }], sections: [{ scene: 's1', bars: 8 }], fx: [OFF, OFF, OFF] }, o.song || {}));
@@ -55,8 +55,7 @@ globalThis.window = window;
 require(ui('model.js'));
 const M = window.S88;
 for (const t of M.FX_TYPES.slice(1))
-  for (const dsp of t === 'SHIMMER' || t === 'ENSEMBLE' ? ['B', 'C'] : ['C'])
-    say(t + (t === 'SHIMMER' || t === 'ENSEMBLE' ? ' ' + dsp : ''), time(song({ track: { sends: [60, 0, 0] }, song: { machine: { dsp }, fx: [{ type: t, p: [60, 50, 50, 70], ret: 60, sync: 0, div: 2 }, OFF, OFF] } })), M.FX_COST[t]);
+  say(t, time(song({ track: { sends: [60, 0, 0] }, song: { fx: [{ type: t, p: [60, 50, 50, 70], ret: 60, sync: 0, div: 2 }, OFF, OFF] } })), M.FX_COST[t]);
 for (const t of M.INSERT_TYPES.map(x => x.name).slice(1))
   say(t, time(song({ track: { inserts: [{ type: t, p: [60, 50, 50, 70], steps: 0xFFFF, mix: 100, on: 1 }] } })), M.INS_COST[t]);
 // the big chains, whole (their own sound and notes)

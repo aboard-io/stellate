@@ -1,7 +1,7 @@
 # Memory and the budget
 <!-- guide -->
 
-The budget is the amount of sound that a song can make at one time. It has three parts: places for notes, processing for effects, and memory for recordings. Each part is fixed, so a song plays the same on every computer.
+The budget is the amount of sound that a song can make at one time. It has three parts: places for notes, processing for effects, and memory for recordings. A song has no limits unless you set them. With a limit, a song keeps to the same amount on every computer.
 
 ## Purpose
 
@@ -18,11 +18,11 @@ Every note that sounds takes places from one pool. The number depends on the sou
 - A filter adds to the note.
 - A note keeps its places until its release has ended. A pad with a long release has the notes of two chords for some time after each change.
 
-When the pool is empty and a new note begins, the program ends another one. It takes a note that has been released first, then the quietest, then the oldest. It fades the note in a few thousandths of a second, so you hear a note that stops early and no click.
+A song can have a limit on places. When it is reached and a new note begins, the program ends another one. It takes a note that has been released first, then the quietest, then the oldest. It fades the note in a few thousandths of a second, so you hear a note that stops early and no click.
 
 ## Processing for effects
 
-Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. The program pays for the three send effects first, then for the inserts of the groups, then for the inserts of the tracks from first to last.
+Every effect costs a number of cycles, and [the list of inserts](ref/ref-inserts.md) gives the cost of each. In a song with a limit on effects, the program pays for the three send effects first, then for the inserts of the groups, then for the inserts of the tracks from first to last.
 
 An insert that cannot be paid for is passed over. The sound goes through it unchanged, and the effects after it may still work. A reverb is among the dearest effects, and a filter or a drive among the cheapest.
 
@@ -36,7 +36,7 @@ The size of a recording is its length multiplied by its rate, and twice that for
 
 The processor window shows how much of each part the song is using.
 
-![The processor window: 1 the places in use, 2 the cycles of the effects, 3 the memory, 4 the work of the computer, 5 the places of each track, 6 the memory card, 7 clears the highest values](img/memory-processor.png)
+![The processor window: 1 the places in use, 2 the cycles of the effects, 3 the memory, 4 the work of the computer, 5 the places of each track, 6 the limit on places, 7 clears the highest values](img/memory-processor.png)
 
 Table: What the processor window shows
 
@@ -48,7 +48,7 @@ Table: What the processor window shows
 | **STOLEN** | Number | 0 | Counts the notes that ended early to make room. |
 | The list of slots by track | Places | None | Shows the places that each track has. |
 | **RESET** | Button | None | Clears the highest values. |
-| The memory card | **STD**, **EXP**, **ULTRA** | **STD** | Chooses how many places and how much memory the song has. |
+| **The most at once** | **FREE**, **256**, **512**, **2048** | **FREE** | Sets how many places the song may use. |
 
 ## Finding what takes the most
 
@@ -73,15 +73,15 @@ To make room, change one thing at a time in this order, and listen after each:
 5. Take a note out of a full chord, when the bass has the same note.
    The window shows fewer places after each change.
 
-## Choosing a larger card
+## Setting a limit
 
-A larger memory card gives more places and more memory. To choose one:
+A limit keeps a song light enough for a slower computer. To set one:
 
 1. Open [the processor window](#/?over=cpu).
-2. Click the button that starts with **STD**, **EXP** or **ULTRA**.
-   The song uses the next card. After the largest comes the smallest.
+2. Click **256**, **512** or **2048** under **The most at once**.
+   The song uses no more places than that. **FREE** takes the limit away.
 
-The card is saved in the song. A larger card asks more of the computer, so look at **HOST** after the change.
+The limit is saved in the song.
 
 ## When the sound clicks
 

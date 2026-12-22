@@ -64,8 +64,8 @@ def render_raw_final_mix_row(song_d, st, ctx)
   let meq = mx.eq ?? {}
   let meq_on = meq.on != false
   let mvol = round(song_d.master ?? 85)
-  let glue_v = round(mx.glue ?? 30)
-  let tape_v = round(mx.tape ?? 20)
+  let glue_v = round(mx.glue ?? 0)
+  let tape_v = round(mx.tape ?? 0)
   let drv_v = round(mx.consoleDrive ?? 0)
   let xover_v = round(mx.monoHz ?? 120)
   let bits_v = round(mx.bits ?? 16)

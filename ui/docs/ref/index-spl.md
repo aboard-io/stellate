@@ -1137,8 +1137,6 @@ This index lists every function, library function, command and block word of SPL
 
 - [machine.archive](cmd-view.md#machine-archive), View and page commands
 - [machine.dac](cmd-view.md#machine-dac), View and page commands
-- [machine.dsp](cmd-view.md#machine-dsp), View and page commands
-- [machine.expanded](cmd-view.md#machine-expanded), View and page commands
 - [machine.gm](cmd-view.md#machine-gm), View and page commands
 - [machine.led](cmd-view.md#machine-led), View and page commands
 - [macro](lib-presets.md#macro), The presets library
@@ -1175,6 +1173,8 @@ This index lists every function, library function, command and block word of SPL
 - [meter_words](lib-genre-room.md#meter-words), The genre-room library
 - [midi.clock](cmd-track.md#midi-clock), Track, group and zone commands
 - [midi.clockIn](cmd-track.md#midi-clockin), Track, group and zone commands
+- [midi.mpe](cmd-track.md#midi-mpe), Track, group and zone commands
+- [midi.mpeBend](cmd-track.md#midi-mpebend), Track, group and zone commands
 - [midi.offset](cmd-track.md#midi-offset), Track, group and zone commands
 - [midi.port](cmd-track.md#midi-port), Track, group and zone commands
 - [midi.source](cmd-track.md#midi-source), Track, group and zone commands

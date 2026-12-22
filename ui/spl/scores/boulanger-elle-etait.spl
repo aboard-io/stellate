@@ -10,6 +10,7 @@
 
 let data = {
   name: "ELLE ETAIT DESCENDUE", bpm: 56, key: 4, scale: "MAJOR", id: "score-boulanger-elle-etait",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

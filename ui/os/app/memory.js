@@ -1,4 +1,4 @@
-// STELLATE 88 core: MEMORY, the ROM, the RAM and the disk (docs/STELLATE88.md 22 and 45) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-memory.js, which draws them.
+// STELLATE 88 core: MEMORY, the ROM and the RAM (docs/STELLATE88.md 22 and 45) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/pages/v-memory.js, which draws them.
 (function () {
 'use strict';
 const Host = window.S88Host;
@@ -11,18 +11,16 @@ C.defs('memory', [
     get: () => MS.view, gen: (c, r) => ({ value: Math.floor(r() * 3) }), run: (c, a) => { MS.view = Host.clamp(a.value | 0, 0, 2); } },
 ]);
 // the kinds, as the engine names them (Studio::budgetJson), their names on the screen and their colours
-const KINDS = [['library', 'LIBRARY', 'g5'], ['tablesRom', 'ROM TABLES', 't5'], ['userSamples', 'SAMPLES', 't3'], ['longSamples', 'LONG SAMPLES', 't4'],
+const KINDS = [['library', 'LIBRARY', 'g5'], ['tablesRom', 'ROM TABLES', 't5'], ['userSamples', 'SAMPLES', 't3'],
   ['tablesDrawn', 'DRAWN TABLES', 't2'], ['cubes', 'CUBES', 't6']];
 A.MEM_KINDS = KINDS;
 const KNAME = Object.fromEntries(KINDS.map(k => [k[0], k[1]])), KCOL = Object.fromEntries(KINDS.map(k => [k[0], k[2]]));
-// where each kind lives (Model.h memStoreOf): audio and long samples on the disk with the card, else RAM
-/** @type {(k: string, ex: boolean) => 'rom' | 'ram' | 'disk'} */
-const storeOf = (k, ex) => k === 'library' || k === 'tablesRom' ? 'rom' : (k === 'longSamples' || k === 'cubes') && ex ? 'disk' : 'ram';
+// where each kind lives (Model.h memStoreOf)
+const storeOf = (/** @type {string} */ k) => k === 'library' || k === 'tablesRom' ? 'rom' : 'ram';
 A.memStoreOf = storeOf;
 const B = (/** @type {number | undefined} */ n) => M.bytesText(n || 0);
 // the lines a list of items shows: name, kind, size, where
 const itemLine = (/** @type {EngineBudget['items'][number]} */ it) => [it.name || '?', KNAME[it.kind] || it.kind, B(it.bytes), (it.store || '').toUpperCase()];
-A.memWithout = (/** @type {Partial<EngineBudget>} */ r) => (r.period && r.period.out || []).map(o => (o.name || '?') + ' · ' + B(o.bytes) + ' · ' + (o.why === 'long' ? 'LONGER THAN 12 S' : 'NO ROOM IN 2 MB'));
 // ======================================================================= CPU and SYSTEM (section 22.10)
 // the engine's report once a second while a view shows it (a cheap call: a copy of sums the audio thread kept), and the
 // last minute of them for the graph; the screen's own from V.perf (main.js)
@@ -64,8 +62,8 @@ A.memPoll = () => {
   }, () => { CPU.waiting = false; });
 };
 // SYSTEM: the machine as it runs, a line each, then what it comes to (the headroom, and where the time goes)
-/** @param {Partial<EngineBudget>} R @param {boolean} ex @param {any} sc the screen's own (V.perf.last) @returns {{ lines: string[][], verdict: string[][] }} */
-A.memSystem = (R, ex, sc) => {
+/** @param {Partial<EngineBudget>} R @param {any} sc the screen's own (V.perf.last) @returns {{ lines: string[][], verdict: string[][] }} */
+A.memSystem = (R, sc) => {
   const r = CPU.last, web = M.backend === 'web';
   const nav = /** @type {any} */ (typeof navigator !== 'undefined' ? navigator : {}), ctx = web && window.S88Web && window.S88Web.context ? window.S88Web.context() : null;
   const L = r ? load(r) : 0, pk = r ? peakPct(r) : 0; // (read only where r is)
@@ -76,7 +74,7 @@ A.memSystem = (R, ex, sc) => {
     ['OUTPUT LATENCY', ctx && ctx.baseLatency != null ? Math.round(1000 * (ctx.baseLatency + (ctx.outputLatency || 0))) + ' MS (THE BROWSER\'S BUFFER AND THE DEVICE)' : 'THE HOST\'S'],
     ['AUDIO THREAD', r ? P(L) + ' ON AVERAGE · LONGEST BLOCK ' + P(pk) + ' OF ITS TIME' : 'MEASURING'],
     ['LATE BLOCKS', r ? CPU.lateAll + ' SINCE THIS PAGE OPENED (EACH LIKELY A CLICK)' : 'MEASURING'],
-    ['THE CHIP\'S BUDGET', (M.status && M.status.slots != null ? M.status.slots : 0) + ' OF ' + (R.pool || (ex ? 512 : 256)) + ' SLOTS NOW' + (r ? ' · PEAK ' + r.slotsPeak + ' THIS SECOND' : '') + (ex ? ' (EXPANDED)' : '')],
+    ['THE CHIP\'S BUDGET', (M.status && M.status.slots != null ? M.status.slots : 0) + (R.pool && R.pool < M.BUDGET.pool ? ' OF ' + R.pool : '') + ' SLOTS NOW' + (r ? ' · PEAK ' + r.slotsPeak + ' THIS SECOND' : '')],
     ['ENGINE MEMORY', r && r.heap ? M.bytesText(r.heap) + ' OF WEBASSEMBLY HEAP' : 'THE HOST\'S'],
     ['ROM · RAM', M.bytesText(R.romUsed || 0) + ' OF ' + M.bytesText(R.rom || 0) + ' · ' + M.bytesText(R.ramUsed || 0) + ' OF ' + M.bytesText(R.ram || 0)],
     ['THE SCREEN', sc ? Math.round(sc.fps) + ' FRAMES A SECOND · ' + sc.draw.toFixed(1) + ' MS EACH · ' + P(100 * sc.busy) + ' OF THE PAGE' : 'MEASURING'],
