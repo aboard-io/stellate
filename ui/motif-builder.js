@@ -338,7 +338,7 @@ function mountMotifGrid(container, opts) {
   const svg = container.querySelector('[data-mb-svg]');
   if (svg) {
     let dragStart = null;
-    let lockTok = 0;
+    let lockTok = null; // what lets the page scroll again
     let ghostEl = null;
     const cellFromEv = ev => {
       const r = svg.getBoundingClientRect();
@@ -387,7 +387,7 @@ function mountMotifGrid(container, opts) {
       const ds = dragStart;
       dragStart = null;
       if (ghostEl) { ghostEl.remove(); ghostEl = null; }
-      if (lockTok && root.S88DragLock) { root.S88DragLock.release(lockTok); lockTok = 0; }
+      if (lockTok) { lockTok(); lockTok = null; }
       if (o.onSetNote) o.onSetNote(ds.midi, ds.s, finalLen);
       else if (o.onToggleNote) o.onToggleNote(ds.midi, ds.s, finalLen);
     };

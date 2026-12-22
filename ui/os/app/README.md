@@ -82,7 +82,20 @@ What every page shares is the core's (`core/commands.js`): `A.tr()` and `A.patch
 
 ## Files
 
-- `song.js`
-- `chords.js`
+`packages.json` lists every file, in the order they load. The first line of each says what it is.
+
+| Files | For |
+| --- | --- |
+| `song.js`, `common.js`, `shell.js`, `files.js`, `help.js` | The song, what is in front, files and views, the manual |
+| `notes.js`, `arrange.js`, `automation.js`, `words.js`, `chords.js`, `melody.js`, `path.js` | Writing a song |
+| `sound.js`, `fm.js`, `chip.js`, `voice.js`, `table.js`, `cube.js`, `sample.js`, `audio.js`, `modular.js`, `vintage.js`, `driver.js`, `memory.js`, `budget.js` | Sounds, and where they are kept |
+| `mix.js`, `desk.js`, `mod.js`, `zones.js`, `looper.js`, `perform.js`, `tape.js`, `jam.js` | Mixing and playing |
+| `band.js`, `genres.js`, `design.js`, `design-genre.js` | The composer and the design tools |
+| `rooms.js`, `room-surfaces.js`, `studios.js`, `play-studios.js`, `dj.js`, `dnb.js`, `sdk.js`, `sdk-builder.js`, `faces.js`, `course.js` | Studios, rooms and courses |
+| `spl.js`, `spl-editor.js`, `spl-panel.js`, `spl-catalog.js` (made by `npm run spl:index`) | SPL on the page |
+| `console.js`, `console-compose.js`, `console-inspect.js`, `console-macros.js`, `console-teach.js` | The console and its lessons |
+| `vid.js`, `video.js`, `blocks.js`, `paint*.js`, `raster.js`, `dve.js`, `motion*.js`, `solid-*.js`, `art.js`, `render.js`, `karaoke.js` | Pictures |
+| `gm.js`, `archive.js` | Cards of samples |
+| `icon-editor.js` | A person's own button pictures |
 
 Uses: engine, host, music, doc, core.

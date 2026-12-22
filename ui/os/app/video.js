@@ -778,7 +778,7 @@ vid.pulseAt = (m, pos, bpm) => {
   return Math.round(Math.min(vid.PULSE_MAX, Math.max(0, m.depth == null ? 32 : m.depth | 0)) * e);
 };
 vid.TRY_MS = 1200;
-// BLOCKS (43.12): while it is on the air the chip shows its video, not the song's (the song's video is left as it is)
+// BLOCKS (43.15): while it is on the air the chip shows its video, not the song's (the song's video is left as it is)
 vid.override = null;
 // the karaoke title: the singer's pattern, where it is in it
 vid.titleNow = null;

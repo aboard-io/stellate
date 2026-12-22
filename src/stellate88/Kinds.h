@@ -104,7 +104,10 @@ using Done = bool (*)(Mem);            // a model with envelopes of its own: its
 struct Model { const char* name; Start start; Block block; Tick tick; bool uni = false; Done done = nullptr; };
 // a field of the editor: the operator's value it sets (its JSON key), the label and tip, and the models that have it
 // (bit m: model m; 0: all)
-struct Field { const char* key; const char* label; const char* tip; unsigned models; };
+// PHYS's models past the percussion (KindVoice.cpp and FreeReed.cpp name them)
+constexpr int PHYS_MELODICA = 32, PHYS_TONEWHEEL = 33, PHYS_PIPES = 34;
+// models: a bit a model, 0 all of them (over 32 models in PHYS: 64 bits; the screens read it as a number, exact to bit 52)
+struct Field { const char* key; const char* label; const char* tip; uint64_t models; };
 struct Def {
     const char* name; const char* tip;
     int cost;       // slots (section 22)
@@ -157,7 +160,8 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
-extern const Model PIPE_ORGAN, TONEWHEEL, MELODICA, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model MELODICA, TONEWHEEL, PIPE_ORGAN, ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
@@ -182,7 +186,9 @@ extern const Model CLARINET, BASS_CLARINET;
 extern const Model FLUE_FLUTE, FLUE_PICCOLO, FLUE_RECORDER, FLUE_PAN, FLUE_SHAKUHACHI, FLUE_OCARINA; // Flue.cpp (WIND)
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
-extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT; // Guitar.cpp (GUITAR, docs/GUITAR.md)
+extern const Model STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND; // StruckKeys.cpp (STRUCK, docs/STRUCK.md)
+extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
+    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
 extern const Model BUILT_MODELS[0 S88_BUILT_MODEL_NAMES(S88_BUILT_COUNT_ONE)]; // BuiltKind.cpp (BUILT): one a shipped instrument
 #undef S88_BUILT_COUNT_ONE

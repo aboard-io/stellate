@@ -15,6 +15,7 @@
 use "west"
 use "west200-shapers"
 use "west200-control"
+use "west200-generators"
 
 # ---- the words the modules share
 

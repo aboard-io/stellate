@@ -319,7 +319,7 @@ int main(int argc, char** argv) {
         check(a > 0 && a == b, "RIVER's peak renders the same twice, bit for bit");
     }
     if (rest) {   // OP_COST is in C++ (Model.cpp) and in the screen (ui/model.js M.OP_COST): the two held equal, kind by kind
-        // (docs/ENGINE-REVIEW.md change 3)
+        // (docs/archive/2026-12-12/ENGINE-REVIEW.md change 3)
         const std::string js = readFile(ui + "/model.js");
         const size_t at = js.find("M.OP_COST = {"), end = at == std::string::npos ? at : js.find('}', at);
         bool ok = at != std::string::npos && end != std::string::npos;

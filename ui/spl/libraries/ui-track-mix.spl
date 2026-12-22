@@ -258,8 +258,8 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
     let pad_body = p_el("div", "lane-body raw-inline-row", [
       p_el_s("div", "raw-inline-body raw-inline-sound raw-inline-mix raw-inline-sndmix raw-pad-sndmix", {"border-top": "3px solid " + pcol}, [
         p_el("div", "raw-inline-sliders drum-6", [
-          p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_patch_field", track: ti, pad: pi, path: ["ops", 0, "coarse"], label: "TUNE", num: true, quiet: true}, {col: pcol, def: 0}),
-          p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_patch_field", track: ti, pad: pi, path: ["env", "d"], label: "DECAY", num: true, quiet: true}, {col: pcol, fmt: "time", def: 220}),
+          p_slider("TUNE", -24, 24, 1, tune_v, (tune_v > 0 ? ("+" + str(tune_v)) : str(tune_v)) + "st", {do: "se_pad_whole", what: "tune", track: ti, pad: pi, quiet: true}, {col: pcol, def: 0}),
+          p_slider("DECAY", 10, 4000, 10, dec_v, str(dec_v) + "ms", {do: "se_pad_whole", what: "decay", track: ti, pad: pi, quiet: true}, {col: pcol, fmt: "time", def: 220}),
           p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: pi, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: pcol, def: 110}),
           p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: pi, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: pcol, def: 15}),
           p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: pi, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0}),

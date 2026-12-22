@@ -2,6 +2,7 @@
 // through the app's host as RUN runs it (every command's checks; `use` from ui/spl), and the song it leaves written.
 //   node tools/spl.js SCRIPT.spl [OUT.json]       run it from an empty machine (song.init), print what it SAYs,
 //                                                 write the song (the demo songs: ui/spl/songs/NAME.spl -> ui/songs)
+//   node tools/spl.js --write SONG.json [OUT.spl] a song as a script (os/doc/song-spl.js), its about from the songs' list
 //   node tools/spl.js --keep SCRIPT.spl           run it on the factory's first song instead of an empty one
 //   node tools/spl.js --commands [PART]           every command a script may run, with its arguments (PART: a filter)
 //   node tools/spl.js --commands --json [PART]    the same as data: id, args, label, tip (for a program driving it)
@@ -51,6 +52,12 @@ const { boot } = require('../tests/ui/harness');
     const ask = () => { if (process.stdin.isTTY) process.stdout.write(A.consolePrompt() + ' '); };
     ask();
     for await (const line of rl) { await A.consoleLine(line); H.frames(1); show(); ask(); }
+    process.exit(0);
+  }
+  if (argv.includes('--write')) {
+    const file = path.basename(rest[0]), listed = JSON.parse(fs.readFileSync(path.join(__dirname, '../ui/songs/index.json'), 'utf8')).find(x => x.file === file);
+    const text = global.window.S88SongSpl.write(JSON.parse(fs.readFileSync(rest[0], 'utf8')), { about: listed && listed.about });
+    if (rest[1]) fs.writeFileSync(rest[1], text); else process.stdout.write(text);
     process.exit(0);
   }
   const src = fs.readFileSync(rest[0], 'utf8');

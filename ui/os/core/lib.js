@@ -11,7 +11,9 @@ const TIMEOUT = {};
 /** @param {number} ms */
 const later = ms => new Promise(r => setTimeout(() => r(TIMEOUT), ms));
 const DIALOGS = new Set(['exportFile', 'importFile']);
-L.calls = []; // every api call, for the tests
+L.calls = []; // the api calls, for the tests (S88_KEEP_CALLS): the app keeps none, each edit sends a whole song
+/** @param {unknown[]} call */
+L.logCall = call => { if (/** @type {any} */ (window).S88_KEEP_CALLS) L.calls.push(call.map(a => typeof a === 'string' && a.length > 4000 ? '(long)' : a)); };
 
 // ======================================================================= the local stand-ins
 /** @type {Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>} */
@@ -36,7 +38,7 @@ const local = {
 };
 L.local = local;
 L.api = async (cmd, ...args) => {
-  L.calls.push([cmd, ...args]);
+  L.logCall([cmd, ...args]);
   if (M.call) {
     // A failed name check must never authorize a replacement. Keep reads and writes on the same disk.
     if (cmd === 'loadSong' || cmd === 'saveSong' || cmd === 'createSong') {

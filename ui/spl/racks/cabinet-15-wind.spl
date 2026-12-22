@@ -1,0 +1,36 @@
+# CABINET 15 WIND: no oscillator at all. White noise goes into the ladder with its REGEN near singing, so it whistles at
+# the cutoff, and the cutoff follows the key: wind you can play a tune on. Pink noise, turned right down, drifts the
+# cutoff as gusts do, and a slow envelope lifts it a little while a note holds.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-15-wind.spl
+# @icon T_OSC
+# @title Cabinet 15 Wind
+# @about Noise through a whistling filter: wind with a note in it.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 15 WIND")
+style(r, "east")
+let c = cabinet15(r)
+
+patch(c.noise.white, c.lp.input)
+set(c.lp.cut, "b", 1)
+set(cabnode("904A LOW PASS", "ladder"), "res", 0.82)
+patch(c.noise.pink, c.att.in1)
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 0.06)
+patch(c.att.out1, c.lp.cv1)
+set(cabnode("911 ENVELOPE 2", "hold"), "rise", 0.9)
+set(cabnode("911 ENVELOPE 2", "esus"), "v", 1)
+patch(c.env2.out, c.att.in2)
+set(cabnode("995 ATTENUATORS", "g2"), "amt", 0.1)
+patch(c.att.out2, c.lp.cv2)
+set(cabnode("911 ENVELOPE 1", "hold"), "rise", 0.004)
+set(cabnode("911 ENVELOPE 1", "hold"), "fall", 0.8)
+set(cabnode("911 ENVELOPE 1", "esus"), "v", 0.9)
+patch(c.lp.out, c.vca.in1)
+patch(c.env1.out, c.vca.cv1)
+patch(c.vca.out, r.out)
+
+play(r, 900)
+pattern.len value=32
+note.add notes=[{s: 0, n: 69, l: 7, v: 100}, {s: 8, n: 76, l: 5, v: 96}, {s: 14, n: 74, l: 6, v: 104}, {s: 22, n: 67, l: 8, v: 100}]
+say "CABINET 15 WIND: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -112,7 +112,7 @@ interface HostParam {
 /** a track's or a group's parameter before it is numbered (M.TRACK_PARAMS, M.GROUP_PARAMS) */
 interface StripParam { id: string; name: string; min: number; max: number; def: number; at: Path }
 /** what the DSP-88 can run (M.dspLoad): cycles, inserts bypassed, which of each track's inserts fit */
-interface DspLoad { load: number; bypassed: number; fits: boolean[][] }
+interface DspLoad { load: number; cap: number; bypassed: number; fits: boolean[][] }
 
 /** a sample of the library (samples.json, with its audio) */
 interface Sample {
@@ -255,7 +255,7 @@ interface S88Model {
   CONV_IMPULSES: string[]; CONV_SECS: number[]; CONV_SAMPLE: number; convolverCost(secs: number): number; convolverSecs(x: any): number; SEND_INSERTS: string[];
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
-  dspLoad(song: { micro?: MicroProg[]; fx?: ({ type?: string } | null)[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
+  dspLoad(song: { groups?: any[]; micro?: MicroProg[]; fx?: ({ type?: string } | null)[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; RATE_SYNC: string[];
   FIR_PRESETS: number[][];
   FIR_MODES: string[];

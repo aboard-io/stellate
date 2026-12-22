@@ -11,6 +11,7 @@ function loadSysModules() {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'hw-controls.js'), 'utf8'), ctx, { filename: 'hw-controls.js' });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'sys-previews.js'), 'utf8'), ctx, { filename: 'sys-previews.js' });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'sys-modules.js'), 'utf8'), ctx, { filename: 'sys-modules.js' });
   return { M: ctx.S88SysModules, P: ctx.S88SysPreviews };
@@ -58,7 +59,7 @@ test('buildCatalog populates all 8 MODULES categories with real items', () => {
 test('filterItems matches title, badge, and about case-insensitively', () => {
   const { M } = loadSysModules();
   const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(M.filterItems(cat.all, '303').length, 4); // Eurorack (studios+racks) + Acid studio + Acid House genre
+  assert.equal(M.filterItems(cat.all, '303').length, 2); // the Acid studio and the Acid House genre
   assert.equal(M.filterItems(cat.all, 'MY DUB').length, 1);
   assert.equal(M.filterItems(cat.byCat.studios, 'DSP').length, 1);
   assert.equal(M.filterItems(cat.all, '').length, cat.all.length);
@@ -80,7 +81,7 @@ test('classifyAction maps every item kind to its real double-click action', () =
   assert.equal(M.classifyAction(cat.byCat.racks.find(x => x.kind === 'micro')), 'install_micro');
   assert.equal(M.classifyAction(cat.byCat.samples.find(x => x.kind === 'aging')), 'apply_aging');
   assert.equal(M.classifyAction(cat.byCat.samples.find(x => x.kind === 'sample_cd')), 'filter_samples');
-  assert.equal(M.classifyAction(cat.byCat.pictures[0]), 'add_picture');
+  assert.equal(M.classifyAction(cat.byCat.pictures[0]), 'workspace_picture');
   assert.equal(M.classifyAction(cat.byCat.manual[0]), 'workspace_manual');
 });
 

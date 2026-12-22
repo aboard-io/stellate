@@ -149,6 +149,13 @@ function presetPoints(kind, bars = totalBars()) {
   return [{ bar: 0, val: 0.25, curve: 'exp' }, { bar: bars, val: 0.95, curve: 'linear' }];
 }
 
+/** The song's lanes, set as an edit that can be undone @param {AutoLane[]} list @param {string} label @param {string} [merge] */
+function put(list, label, merge) { window.S88Doc.dispatch([O.set(['automation'], list)], { label, merge }); }
+
+/** a song's lanes at most (the schema's) */
+const LANES_MAX = 64;
+const newId = () => { let n = lanes().length + 1; while (lanes().some(l => l.id === 'a' + n)) n++; return 'a' + n; };
+
 /** Create or find a lane for a target via undoable Doc ops @param {any} target @param {AutoPoint[]} [pts] */
 function ensureLane(target, pts) {
   const hit = findLane(target);
@@ -156,7 +163,8 @@ function ensureLane(target, pts) {
   const s = /** @type {any} */ (M.song);
   if (!s) return null;
   const list = lanes().slice();
-  const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+  if (list.length >= LANES_MAX) return null;
+  const id = newId();
   const curVal = AA.sdk ? AA.sdk.paramGet(target).value : 0.6;
   const lane = /** @type {AutoLane} */ ({
     id,
@@ -167,9 +175,7 @@ function ensureLane(target, pts) {
     points: cleanPoints(pts || [{ bar: 0, val: curVal, curve: 'linear' }, { bar: totalBars(), val: curVal, curve: 'linear' }]),
   });
   list.push(lane);
-  const doc = /** @type {any} */ (window.S88Doc);
-  if (doc && typeof doc.apply === 'function') doc.apply([O.set(['automation'], list)], 'Add automation lane');
-  else s.automation = list;
+  put(list, 'ADD AUTOMATION');
   state.selId = id;
   return lane;
 }
@@ -181,7 +187,8 @@ function seedLane(def) {
   if (hit) return hit.lane;
   const s = /** @type {any} */ (M.song);
   const list = lanes().slice();
-  const id = 'a' + (list.length + 1);
+  if (list.length >= LANES_MAX) return null;
+  const id = newId();
   const lane = /** @type {AutoLane} */ ({
     id,
     name: String(def.name || laneName(def.target)).slice(0, 24),
@@ -191,7 +198,7 @@ function seedLane(def) {
     points: cleanPoints(Array.isArray(def.points) && def.points.length ? def.points : presetPoints('RISE')),
   });
   list.push(lane);
-  s.automation = list;
+  put(list, 'ADD AUTOMATION');
   return lane;
 }
 
@@ -211,7 +218,7 @@ function recordPoint(target, norm) {
   if (idx < 0) return;
   const nextPts = cleanPoints(list[idx].points.concat([{ bar, val: clamp(norm, 0, 1), curve: 'linear' }]));
   list[idx] = Object.assign({}, list[idx], { points: nextPts, on: 1 });
-  /** @type {any} */ (M.song).automation = list;
+  put(list, 'RECORD AUTOMATION', 'auto.rec:' + lane.id);
 }
 
 /** Live playback runner: evaluates every enabled arrangement automation lane at the current bar */
@@ -259,17 +266,18 @@ C.defs('arrange', [
     gen: () => ({}),
     run: (c, a) => {
       state.showArrange = a.on != null ? !!a.on : !state.showArrange;
-      if (state.showArrange && !lanes().length) ensureLane({ track: U.track | 0, param: 'cutoff', label: 'FILTER' }, presetPoints('RISE'));
     } },
   { id: 'auto.add', args: { track: 'int?', param: 'str?', label: 'str?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',
+    when: () => lanes().length < LANES_MAX, whyNot: () => 'A song holds ' + LANES_MAX + ' automation lanes at most',
     gen: () => ({ track: U.track | 0, param: 'cutoff' }),
     run: (c, a) => {
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
       const p = String(a.param || 'cutoff');
       const target = { track: t, param: p, label: a.label ? String(a.label) : '' };
-      const list = lanes().slice();
-      const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+      const hit = findLane(target); // (one lane a target: two would fight over it)
+      if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
+      const list = lanes().slice(), id = newId();
       list.push({ id, name: laneName(target), target, mode: 'override', on: 1, points: presetPoints('RISE') });
       state.selId = id;
       state.showArrange = true;

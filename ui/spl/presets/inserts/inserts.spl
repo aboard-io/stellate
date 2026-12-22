@@ -340,3 +340,13 @@ push(presets, insert({name: "DIODE HOT", insert: {type: "DIODE CLIP", p: [75, 70
 push(presets, insert({name: "GRAIN SHIMMER", insert: {type: "GRANULAR", p: [25, 60, 65, 75, 70, 40, 0], mix: 40}}))
 
 push(presets, insert({name: "GRAIN SCATTER", insert: {type: "GRANULAR", p: [70, 25, 55, 50, 100, 20, 0], mix: 50}}))
+
+push(presets, insert({name: "AMP CLEAN", insert: {type: "AMP", p: [22, 45, 45, 60, 45, 1]}}))
+
+push(presets, insert({name: "AMP EDGE", insert: {type: "AMP", p: [45, 45, 60, 60, 55, 1]}}))
+
+push(presets, insert({name: "AMP CRUNCH", insert: {type: "AMP", p: [62, 40, 65, 60, 60, 2]}}))
+
+push(presets, insert({name: "AMP LEAD", insert: {type: "AMP", p: [85, 45, 70, 55, 45, 2]}}))
+
+push(presets, insert({name: "AMP BASS", insert: {type: "AMP", p: [35, 60, 55, 40, 50, 3]}}))

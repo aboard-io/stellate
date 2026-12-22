@@ -1,0 +1,88 @@
+# STRUCK: struck and plucked keyboards, bars and bells by physical model, fitted to recordings
+
+2026-12-22. The operator kind STRUCK (`src/stellate88/StruckKeys.cpp`, `StruckKeys.h`, its tables `StruckKeysTables.inc`) plays eighteen
+instruments with no samples. Its MODEL is the instrument: TINE, REED and PIANET (electric pianos), CLAVINET, HARPSICHORD,
+STAGE GRAND (an electric grand), MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN,
+UPRIGHT and GRAND. Each has a factory patch, MODEL ... (the grand's is STRUCK GRAND), and an operator preset. Neural9's tine, reed, clavinet, marimba and
+vibraphone (programs 171 to 173, 181 and 182) are the same voice.
+
+    sh tools/fit/struck/build.sh                    the voice alone, as a library the fit calls
+    python3 tools/fit/struck/fit.py vibes           one instrument, unattended: measured, fitted, judged (some minutes)
+    python3 tools/fit/struck/where.py vibes         where the fit is still wrong: by register, dynamic, band and time
+    python3 tools/fit/struck/baseline.py vibes "VIBES"    any preset judged the same way against the same recordings
+    python3 tools/fit/struck/tables.py              every fit into StruckKeysTables.inc, at one loudness
+    python3 tools/fit/struck/listen.py vibes        build/listen/index.html: before, after and the recording
+
+The recordings are references only and stay outside the repository; what it keeps is `tools/fit/struck/fitted/*.json`.
+
+## The voice
+
+1. **The blow.** A mass is thrown at the thing it strikes, over a spring that stiffens as it is squeezed (`F = K d^p`, with a
+   loss that follows the speed: Hunt and Crossley 1975, Stulov 1995), stepped four times a sample until they part. So a
+   harder blow is shorter and brighter by itself, and the bar's own movement pushes back. `TAU` is the time of contact at
+   full speed, `FELT` is p, `LIGHT` the hammer's mass against the mode's (over 1 in a piano's treble, where the hammer
+   outweighs the string), `VLO` the speed at velocity 0. `FIRM` is the share of the spring that is plain, so the softest blow
+   has an end: without it soft high notes sank under their own knock. A plucked
+   instrument (`PLUCK`) is drawn aside and let go instead: every mode starts at its place, blunted by the time the edge takes.
+2. **The modes.** Each a decaying sinusoid. A bar's, tine's or reed's are described one by one, each a line of pitch, decay
+   and level over the keyboard; a string's follow from its stiffness, its three losses (`LOSS0 + LOSS1 f + LOSS2 f^2`, f in kHz),
+   the place it is struck, and the board's response in half octaves. A string swings two ways, the second losing less.
+3. **The air.** A tube under a bar is a resonator driven by the lowest mode. A bar is heard by its acceleration, so the
+   push of the blow itself is not heard as a thump. The vibraphone's fans open and shut the tube.
+4. **The pickup.** A tine moves a coil's flux, a reed the charge on its plate: both through `1 / (1 + u^2)` of their place,
+   so the harmonics come from the swing against the pickup's width, and grow as the note is played harder (Falaize and
+   Helie 2017). Then the coil's own resonance.
+5. **The knock.** Two bands of noise driven by the blow's force: the contact, and the frame or case behind it.
+6. **The pan.** Each mode is driven by the square of the bending of those under it (`FEED`): the octave and twelfth swell
+   in. Never by its own, which would run away.
+7. **The board.** `RISE` is how long a board or box takes to fill, in milliseconds: the sound comes up, the knock does not wait.
+8. **Note off.** What has a damper is damped over some ten milliseconds, at `DAMPT`; what has none rings on. The harpsichord's
+   jack falls back past its string and is heard to land.
+
+Each key differs a little from its neighbour, always in the same way (`VARY`), and each blow lands a little elsewhere.
+
+## The fit
+
+Every fifth key is held out: never measured, never fitted, and the judge of the result. Pitches, decays, stiffness and
+losses are measured from the recordings, not searched. The rest is moved by damped least squares until the notes, rendered
+by the engine's own code, match the recordings in third octaves over ten stretches of time (`hear.py`). The error is in dB,
+weighted by how much is heard there. For scale, two neighbouring recorded keys of one instrument differ by 8 to 10 dB.
+
+Two things cost most to find. A room's rumble under 20 Hz, cut across where a note starts, leaks over every band of the
+strike: the recordings are high-passed first. And a narrow-band measurement cuts a pair of close modes, or a long ring,
+short: what rings longer than 0.3 s is measured again over its whole length.
+
+A fit is also held to an instrument's own range of loudness: a soft blow's ring may fall 38 dB under the hardest, a middling
+one's 21 (`MOST` in `fit.py`). The recordings say little there, and without it a fit may leave a soft note nearly silent.
+
+## How close
+
+Average error in dB on the held-out keys, every sound played through the whole engine at the velocities the recordings
+are marked with (`baseline.py`). Less is closer.
+
+| Instrument | Nearest sound before | Before | Now |
+|---|---|---|---|
+| Tine | the voice Neural9 had | 10.7 | 6.0 |
+| Reed | the voice Neural9 had | 10.2 | 6.6 |
+| Pianet | SAMPLED EP | 14.3 | 6.1 |
+| Harpsichord | HARPSICHORD (samples) | 7.7 | 6.7 |
+| Stage grand | MODEL GRAND | 9.6 | 6.8 |
+| Upright | MODEL GRAND | 9.9 | 9.5 |
+| Grand | MODEL GRAND | 8.8 | 7.3 |
+| Marimba | the voice Neural9 had | 12.5 | 6.0 |
+| Vibraphone | the voice Neural9 had | 12.4 | 6.2 |
+| Xylophone | XYLOPHONE | 14.2 | 7.1 |
+| Glockenspiel | TABLE BELLS | 19.1 | 8.8 |
+| Celesta | CELESTA | 10.6 | 7.4 |
+| Crotales | FM BELL | 18.8 | 10.3 |
+| Chimes | TUBULAR BELLS | 12.9 | 8.7 |
+| Kalimba | KALIMBA | 15.0 | 8.4 |
+| Steel pan | STEEL PANS | 13.8 | 9.1 |
+
+What is weak. The clavinet and the music box were set from three of the engine's own samples each: nothing was held out,
+nothing is proved. The chimes had 22 recordings, four held out, and fit those they saw much better (4.7 against 8.8). The
+upright's soft layer was played softer than it is marked: at its own speed it is 7.3. Soft high notes on the pianos are too
+bright. The crotales' soft notes and the pan's upper partials are the furthest off.
+
+Tried and left out: a random difference from key to key (0.1 dB worse), a scatter of phase from the board on struck strings
+(0.5 dB worse), and letting a pan's modes drive themselves (unstable).

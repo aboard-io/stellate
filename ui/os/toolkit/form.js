@@ -94,7 +94,7 @@ const argsFor = (cell, o) => {
 const cellOf = (/** @type {any} */ x) => typeof x === 'string' ? { cmd: x } : x;
 // a row's cells
 const cellsOf = (/** @type {any} */ row0) => (Array.isArray(row0) ? row0 : [row0]).map(cellOf);
-/** the rows with a radar's settings taken out as rows of four bars, ahead of the rest of their row (docs/PICTURES-SURVEY.md:
+/** the rows with a radar's settings taken out as rows of four bars, ahead of the rest of their row (docs/archive/2026-12-22/PICTURES-SURVEY.md:
  * the radar edits nothing now) @param {any[]} list */
 const unradar = list => list.flatMap((/** @type {any} */ row0) => {
   const row = cellsOf(row0), radar = row.filter((/** @type {any} */ c) => c && Array.isArray(c.radar)).flatMap((/** @type {any} */ c) => c.radar.map(cellOf));

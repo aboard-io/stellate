@@ -47,7 +47,7 @@
       "name": "THE TOOLS",
       "where": "the first row of the page",
       "text": "Choose DRAW (D), SELECT (S) or SUB (B). On a poly track, switch NOTE to TRIAD. Move across empty cells and watch the keys light up. Drag right to set the length of the whole chord. On touch, tap the tool name, choose CHORDS and hold the grid to see the pitches before you lift your finger. Choose NOTE to draw one pitch again. COPY ABC copies the pattern as ABC notation.",
-      "cmds": ["roll.draw", "roll.select", "roll.sub", "pattern.name", "pattern.len", "track.div", "notes.view", "roll.fold", "roll.chord", "track.snap", "notes.transpose", "notes.abc"]
+      "cmds": ["roll.draw", "roll.select", "roll.sub", "pattern.name", "pattern.len", "track.div", "notes.view", "notes.svg", "roll.fold", "roll.chord", "track.snap", "notes.transpose", "notes.abc"]
     },
     {
       "name": "WORDS",

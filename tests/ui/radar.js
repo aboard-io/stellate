@@ -21,7 +21,7 @@ module.exports = (H, assert) => {
         const spokes = V.kindSpokes(op, 0);
         assert.deepStrictEqual(spokes.map(s => s.args.key), nums.map(q => q[0]), where + ': a spoke a number field, in the table\'s order');
         const big = !!H.hit('op0.radar.bg'); // (the card's room decides: a shape, or its smallest step, bars)
-        if (['PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR'].includes(ty) && nums.length >= 3) assert(big, where + ': the modelled instruments are shapes on the card');
+        if (['PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK'].includes(ty) && nums.length >= 3) assert(big, where + ': the modelled instruments are shapes on the card');
         if (nums.length < 3) assert(!big, where + ': fewer than three numbers are bars');
         for (const [key, label] of nums) {
           const h = corner(key);

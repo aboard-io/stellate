@@ -239,29 +239,3 @@ def render_raw_score(song_d, st, ctx)
 end
 
 
-def render_raw_studio(st, ctx)
-  let cur = st.studio_app ?? "gallery"
-  let rtitle = str(st.studio_room_title ?? "")
-  let btns = [
-    p_btn("", "ALL", cur == "gallery", "amber", "All Studios & Labs", {do: "studio_set_app", app: "gallery"})
-  ]
-  if cur == "room" and rtitle != ""
-    push(btns, p_btn("", upper(rtitle), true, "amber", "Active SPL studio", {do: "studio_set_app", app: "room"}))
-  end
-  push(btns, p_btn("", "DRONE LAB", cur == "drone", "amber", "4-voice spectral drone + 12-band Fixed Filter Bank", {do: "studio_set_app", app: "drone"}))
-  push(btns, p_btn("", "VISUAL LAB", cur == "visuals", "cyan", "10 generative shaders, Pixel Paint & SPL pictures", {do: "studio_set_app", app: "visuals"}))
-  push(btns, p_btn("", "SOLAR", cur == "solar", "blue", "Orbital Euclidean rhythm composer", {do: "studio_set_app", app: "solar"}))
-  push(btns, p_btn("", "LIFE", cur == "life", "green", "Conway Game of Life sequencer", {do: "studio_set_app", app: "life"}))
-  push(btns, p_btn("", "GRAVITY", cur == "gravity", "violet", "Gravity Arp & Pendulum Clock", {do: "studio_set_app", app: "gravity"}))
-  push(btns, p_btn("", "GARDEN", cur == "garden", "green", "Sound Garden & Pocket Harp", {do: "studio_set_app", app: "garden"}))
-  push(btns, p_btn("", "SUBWAY", cur == "subway", "amber", "Harmonic Subway chord map", {do: "studio_set_app", app: "subway"}))
-  push(btns, p_btn("", "BANDSTAND", cur == "bandstand", "blue", "2D Acoustic Stage pan/depth mixer", {do: "studio_set_app", app: "bandstand"}))
-  push(btns, p_btn("", "TAPE & RACKS", cur == "racks", "red", "Generation-loss lab & modular racks", {do: "studio_set_app", app: "racks"}))
-  let nav = p_el("div", "raw-cluster", btns)
-  return p_el("div", "raw-studio", [
-    nav,
-    p_el_a("div", "raw-studio-stage", {id: "studio-labs-stage"}, [
-      p_txt("div", "raw-note-txt", "Loading Studio...")
-    ])
-  ])
-end

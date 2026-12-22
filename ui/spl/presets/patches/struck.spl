@@ -1,0 +1,196 @@
+# PATCHES: STRUCK, the struck and plucked keyboards, bars and bells modelled
+# (docs/STRUCK.md), each written as what differs from patch()'s default
+# (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# A tine electric piano modelled: a felt or rubber hammer on a steel tine tuned by its tone bar, a coil beside its tip.
+# Played harder, the tine swings past the magnet's edge and the note barks.
+push(presets, patch({
+  name: "MODEL TINE PIANO", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A reed electric piano modelled: a steel reed swinging through a charged plate. Hollow when soft, a growl when hard.
+push(presets, patch({
+  name: "MODEL REED PIANO", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A plucked-reed electric piano modelled: a sticky pad pulls each reed up and lets it go. Mellow, little bark.
+push(presets, patch({
+  name: "MODEL PIANET", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A struck clavichord with pickups modelled: a rubber tip pins each string to an anvil; yarn stops it at the release.
+push(presets, patch({
+  name: "MODEL CLAVINET", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. 4 FOOT adds the octave strings.
+push(presets, patch({
+  name: "MODEL HARPSICHORD", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# An electric grand modelled: short strings under leather hammers, a pickup at the bridge and no board.
+push(presets, patch({
+  name: "MODEL STAGE GRAND", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# An upright piano modelled: hammer, strings, a board against the wall.
+push(presets, patch({
+  name: "MODEL UPRIGHT", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A concert grand modelled the same way: heavy hammers, long strings, a board that takes some milliseconds to fill.
+push(presets, patch({
+  name: "STRUCK GRAND", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A celesta modelled: felt hammers on steel plates over wooden boxes.
+push(presets, patch({
+  name: "MODEL CELESTA", cat: "KEYS",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 10, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A marimba modelled: arched rosewood bars, yarn mallets, a tube under each bar.
+push(presets, patch({
+  name: "MODEL MARIMBA", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 6, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A vibraphone modelled, its motor off. MOTOR turns the fans in the tubes.
+push(presets, patch({
+  name: "MODEL VIBRAPHONE", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 7, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A xylophone modelled: short hard bars tuned to the twelfth, hard rubber mallets.
+push(presets, patch({
+  name: "MODEL XYLOPHONE", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 8, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A glockenspiel modelled: steel bars, plastic mallets, no tubes.
+push(presets, patch({
+  name: "MODEL GLOCKENSPIEL", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 9, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# Crotales modelled: small thick bronze discs that ring for many seconds.
+push(presets, patch({
+  name: "MODEL CROTALES", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 11, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# Orchestral chimes modelled: hanging tubes, the note heard an octave under what they sound.
+push(presets, patch({
+  name: "MODEL CHIMES", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A music box modelled: pins plucking a steel comb on a thin wooden lid.
+push(presets, patch({
+  name: "MODEL MUSIC BOX", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A kalimba modelled: steel tongues plucked by the thumbs over a box.
+push(presets, patch({
+  name: "MODEL KALIMBA", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 14, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A steel pan modelled: a dented note whose octave and twelfth swell in after the strike.
+push(presets, patch({
+  name: "MODEL STEEL PAN", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 15, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# The vibraphone with its motor on.
+push(presets, patch({
+  name: "MODEL VIBES MOTOR", cat: "BELL",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 7, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 55}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))

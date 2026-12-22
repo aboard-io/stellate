@@ -21,7 +21,7 @@ struct Capture {
     bool ready = false;
 
     static bool supports(int type) {
-        return type==OP_PIANO || type==OP_PHYS || type==OP_GUITAR ||
+        return type==OP_PIANO || type==OP_PHYS || type==OP_GUITAR || type==OP_STRUCK ||
                type==OP_BRASS || type==OP_WIND || type==OP_BUILT;
     }
     void prepare(const Patch& p, int type, int key, float sr) {

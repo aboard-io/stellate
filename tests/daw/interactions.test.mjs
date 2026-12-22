@@ -890,20 +890,20 @@ describe('Layer 2B: Real Pointer, Keyboard & Live Controls', () => {
     const fenvAfter = await page.evaluate(() => Number(window.S88.song.tracks[1]?.patch?.fenv ?? 0));
     expect(fenvAfter, 'dragging AMT slider should update patch.fenv').not.toBe(fenvBefore);
 
-    // 5. Dragging CUT slider updates patch.cut (not orphaned .cutoff)
+    // 5. Turning the CUTOFF knob updates patch.cut (not orphaned .cutoff)
     const cutBefore = await page.evaluate(() => Number(window.S88.song.tracks[1]?.patch?.cut ?? 100));
-    const cutIsl = fltBay.locator('.p-slider.isl').first();
+    const cutIsl = fltBay.locator('.hw-knob[aria-label="CUTOFF"]');
     await cutIsl.scrollIntoViewIfNeeded();
     await waitFrames(page, 2);
     const cutBox = await cutIsl.boundingBox();
     expect(cutBox).toBeTruthy();
     await page.mouse.move(cutBox.x + cutBox.width * 0.7, cutBox.y + cutBox.height * 0.5);
     await page.mouse.down();
-    await page.mouse.move(cutBox.x + cutBox.width * 0.3, cutBox.y + cutBox.height * 0.5, { steps: 5 });
+    await page.mouse.move(cutBox.x + cutBox.width * 0.7, cutBox.y + cutBox.height * 0.5 + 40, { steps: 5 });
     await page.mouse.up();
     await waitFrames(page, 3);
     const cutAfter = await page.evaluate(() => Number(window.S88.song.tracks[1]?.patch?.cut ?? 100));
-    expect(cutAfter, 'dragging CUT slider should update patch.cut').not.toBe(cutBefore);
+    expect(cutAfter, 'turning the CUTOFF knob should update patch.cut').not.toBe(cutBefore);
 
   // Restore track 1 to Arrange
     await track.locator('button[title*="ARR"], button[title*="Arrange"]').first().click();

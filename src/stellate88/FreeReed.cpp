@@ -47,7 +47,7 @@ static_assert(sizeof(Bank) <= stateBytes, "the free reeds' state fits an operato
 
 void controlBank(Mem m, const Ctl& c, bool first) {
     auto& s = state<Bank>(m);
-    if (first) s.model = c.wave == 25 ? 3 : std::clamp(c.wave - 13, 0, 2);
+    if (first) s.model = c.wave == PHYS_MELODICA ? 3 : std::clamp(c.wave - 13, 0, 2);
     const FreeDef& D = DEFS[s.model];
     const double fx = double(c.note - D.low) / double(D.hi - D.low), sr2 = 2 * c.sr; // (run at twice the rate)
     const auto fit = [&](const fitted::Line (&t)[4]) { return fitted::at(t[s.model], fx); };

@@ -172,7 +172,7 @@ interface S88LibApi {
   /** an SPL script filed in a subfolder: its id (kind/name) to its path (kind/folder/name) */ splPaths: Record<string, string>;
   splUrl?(path: string): string;
   /** every api call, for the tests */
-  calls: unknown[][];
+  calls: unknown[][]; logCall(call: unknown[]): void;
   local: LocalStandIns;
   /** an engine call (the engine's answer, any: its JSON as the caller reads it), else the local version's, else null */
   api(cmd: string, ...args: any[]): Promise<any>;
@@ -853,6 +853,9 @@ interface S88PixApi {
   FX_OWN: Record<string, { graph: MicroGraph; about: string }>; GEN_OWN: Record<string, { graph: MicroGraph; about: string }>;
 }
 declare var S88Pix: S88PixApi;
+/** a song as an SPL script, both ways (ui/os/doc/song-spl.js) */
+declare var S88Racks: { [more: string]: any };
+declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
 /** MANGLER DESIGN's note microcode in the core (ui/os/core/micro-note.js, docs 49) */
 interface S88NoteApi {
   OPS: [string, string][]; INS: string[]; KINDS: string[]; REGS: number; MAX: number; COPIES: number; NODES: Record<string, MicroNodeType>;

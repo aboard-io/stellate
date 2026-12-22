@@ -1,4 +1,4 @@
-// The mix's constants that the engine and SMART MIX's model both use (docs/ENGINE-REVIEW.md 2.2, change 3): one home,
+// The mix's constants that the engine and SMART MIX's model both use (docs/archive/2026-12-12/ENGINE-REVIEW.md 2.2, change 3): one home,
 // so a change to the engine's sound changes the model's arithmetic with it instead of leaving it to drift. Doubles,
 // for the model; the engine takes float() of each, the same floats it always had (its goldens say so).
 #pragma once

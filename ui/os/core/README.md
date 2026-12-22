@@ -23,6 +23,8 @@ headless (`tests/core.test.mjs`).
 - **`S88Micro`**: the DSP-88's microcode (spec 49): its instructions (`OPS`, held to the engine's by s88micro),
   `verify(prog)` (the engine's checks and price), `listing(prog)`, and `compile(graph)`: DESIGN's patch of nodes
   (`NODES`: IN, OUT, KNOB, filters, DELAY, LFO, ...) to a program, the song's `micro`.
+- **`S88Racks`**: a rack as data (docs/RACKS.md): its modules, jacks and knobs read from a design (`rackOf`), and the edits
+  that wire, turn, add, move and remove them (`editOps`, `mountOps`). DESIGN and the Studio's rack page share it.
 - **`S88MicroFrame`**: the microcode's frame instructions (spec 49.6): spectra on a hop (FFT, IFFT, the bin
   instructions), convolution (CONV, the convolver), the factory's impulses; `S88Micro`'s verifier and machine call it.
 - **`S88Pix`**: the VSE-88's pixel microcode (spec 43.20): its instructions (`OPS`, held to the chip's by
@@ -53,13 +55,14 @@ headless (`tests/core.test.mjs`).
 
 ## Files
 
-- `state.js`
-- `defs.js`
-- `transport.js`
-- `commands.js`
-- `micro.js`
-- `png.js`
-- `instrument.js`
-- `lib.js`
+`packages.json` lists every file, in the order they load. The first line of each says what it is.
+
+| Files | For |
+| --- | --- |
+| `state.js`, `defs.js`, `commands.js`, `transport.js` | The screen's state, the tables, the commands, play and stop |
+| `spl.js`, `spl-effect.js`, `spl-bands.js`, `spl-path.js`, `spl-mangle.js` | SPL: the language, effects, their signal path, mangles |
+| `micro.js`, `micro-frame.js`, `micro-note.js`, `micro-pix.js` | The microcode of effects, notes and pictures |
+| `micro-ported.js`, `micro-voices.js`, `micro-pictures.js` | Made from the scripts in `ui/spl` by `npm run spl:index`. Edit the scripts |
+| `png.js`, `instrument.js`, `fm.js`, `lib.js` | Files in and out |
 
 Uses: engine, host, music, doc.

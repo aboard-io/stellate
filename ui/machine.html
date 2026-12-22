@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- The original machine: DMAOS (ui/os) on its own page. The Studio (index.html) frames it for Learn (?room=, ?course=);
+<!-- The original machine: DMAOS (ui/os) on its own page. The Studio (index.html) frames it for Learn (?room=, ?course=, ?tutorial=, ?picture=);
      ?studio=acid opens a phone studio (ui/studios); on its own it is the whole workstation. The files it loads and their
      order are ui/os/packages.json's. docs/ARCHITECTURE.md, "The two surfaces". -->
 <html lang="en" data-build="dev">
@@ -123,8 +123,11 @@ body.lesson canvas{width:min(100vw,calc(100dvh * var(--ar,1.6)))}
   if (!inPlugin && acidLink) history.replaceState(history.state,'','machine.html?studio=acid');
   const requested = acidLink ? 'acid' : params.get('studio');
   const studio = !inPlugin && !location.hash && (requested && /^[a-z0-9-]+$/.test(requested) ? requested : phone && !location.search && 'acid');
-  const room = params.get('room'), course = params.get('course'), lesson = room || course;
+  const room = params.get('room'), course = params.get('course'), tutorial = params.get('tutorial'), picture = params.get('picture'), lesson = room || course || tutorial || picture;
   if (lesson) document.body.classList.add('lesson');
+  // a hidden page of the Studio's that runs song scripts (ui/song-runner.js): no sample banks, no start-up screen
+  const script = !inPlugin && window.top !== window && params.get('script') === '1';
+  if (script) { document.body.dataset.script = '1'; window.S88BootMode = 'off'; }
   const progress = document.createElement('output');
   if (studio) {
     document.body.dataset.studio=studio;
@@ -212,8 +215,18 @@ body.lesson canvas{width:min(100vw,calc(100dvh * var(--ar,1.6)))}
     if (lesson) {
       window.S88BootScreen.input();
       if (room) await window.S88C.exec('room.open', { name: room, genre: params.get('genre') || '' });
-      else await window.S88C.exec('course.open', { name: course });
-      if (room ? window.S88State.U.room.id !== room : !window.S88App.course()) throw new Error('This lesson');
+      else if (course) await window.S88C.exec('course.open', { name: course });
+      if (picture && /^[a-z0-9-]+$/.test(picture)) { // a picture's script, run on an empty song, playing on the video page
+        const src = await fetch('spl/pictures/' + picture + '.spl').then(r => { if (!r.ok) throw new Error('This picture'); return r.text(); });
+        await window.S88C.exec('song.init', {}, { confirmed: true });
+        const ran = await window.S88Spl.run(src, window.S88App.splHost);
+        if (!ran.ok) throw new Error('This picture');
+        await window.S88C.exec('go.vid', {}); await window.S88C.exec('transport.play', {});
+        document.getElementById('scr').focus();
+        return;
+      }
+      const began = !tutorial || await window.S88C.exec('tutorial.start', { key: tutorial }, { confirmed: true });
+      if (room ? window.S88State.U.room.id !== room : course ? !window.S88App.course() : began === false) throw new Error('This lesson');
       document.getElementById('scr').focus();
       return;
     }

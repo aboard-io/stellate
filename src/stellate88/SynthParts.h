@@ -507,10 +507,11 @@ struct DdspExciter : Exciter {
         }
         if (id >= 31 && id <= 38) return 0.95; // Fitted Acoustic Membrane Drums
         if (id >= 39 && id <= 42) return 2.40; // Fitted B20 Bronze Cymbals & Hats
-        if (id >= 43 && id <= 45) return 0.62; // Fitted Electric Pianos (tine, reed, clav)
+        if (id >= 43 && id <= 45) return 1.15; // Electric pianos and clavinet (StruckKeys.h)
         if (id >= 46 && id <= 48) return 0.64; // Fitted Organs (Pipe/B3/Combo)
         if (id >= 49 && id <= 51) return 0.78; // Fitted Bowed Strings (Violin/Cello/Chamber)
-        if (id >= 52 && id <= 54) return 0.66; // Fitted Flute & Mallets
+        if (id == 53 || id == 54) return 0.80; // Marimba and vibraphone (StruckKeys.h)
+        if (id == 52) return 0.66;             // Fitted Flute
         return 1.20;                           // Wind / Sax
     }
 

@@ -1,0 +1,39 @@
+# CABINET 35 CHOIR: narrow pulses through the 907 fixed filter with two of its bands up, near where an open vowel has
+# its two lowest peaks, so the notes change and the mouth does not. The LFO wavers the pitch a little, late, and pink
+# noise under it is the breath.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/cabinet-35-choir.spl
+# @icon T_OSC
+# @title Cabinet 35 Choir
+# @about A held chord tone through fixed bands, wavering slowly.
+use "cabinet-systems"
+
+track.select t=1
+let r = rack("CABINET 35 CHOIR")
+style(r, "east")
+let c = cabinet35(r)
+
+set(cabnode("921B OSC 2", "freq"), "v", 0.009)
+patch(c.osc1.pulse, c.mix.in1)
+patch(c.osc2.pulse, c.mix.in2)
+patch(c.noise.pink, c.mix.in3)
+set(cabnode("CP3 MIXER 1", "g3"), "amt", 0.05)
+# the vowel: 700 and 1000 Hz up, the rest down
+for band in ["lo", "b350", "b500", "b1400", "b2000", "hi"]
+  set(cabnode("907 FIXED FILTER", band + "g"), "amt", 0.12)
+end
+patch(c.mix.out, c.fixed.input)
+patch(c.fixed.out, c.vca1.in1)
+# the waver, and a slow way in and out
+set(cabnode("901 LFO", "rate"), "hz", 5)
+patch(c.lfo.sine, c.att.in1)
+set(cabnode("995 ATTENUATORS", "g1"), "amt", 0.01)
+patch(c.att.out1, c.drv.freq1)
+set(cabnode("911 ENVELOPE 3", "hold"), "rise", 0.25)
+patch(c.env3.out, c.vca1.cv1)
+patch(c.vca1.out, c.rev.input)
+patch(c.rev.out, r.out)
+
+play(r, 900)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 8, v: 100}, {s: 8, n: 60, l: 8, v: 100}, {s: 16, n: 64, l: 12, v: 104}]
+say "CABINET 35 CHOIR: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

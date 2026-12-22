@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
                 const auto a = render(s, 4.0, &ns), b = render(s, 4.0);
                 const std::string name = std::string(" ") + d->name + ":" + d->models[m].name;
                 const double r = rms(a, 0.2, 1.5), p = peak(a);
-                const bool brief = name == " BUILT:SLAP TUBE"; // (a slapped pipe is over by 0.2 s: it is heard before that)
+                const bool brief = name == " BUILT:SLAP TUBE" || name == " STRUCK:XYLOPHONE"; // (a slapped pipe, a short bar of hard wood: over by 0.2 s, they are heard before that)
                 if (!((brief ? rms(a, 0.02, 0.2) : r) > (brief ? 1e-2 : 2e-3)) || !finite(a)) silent += name + " " + num(r);
                 if (!(p < 1.2) || !(r < 0.35)) loud += name + " " + num(p) + "/" + num(r);
                 if (a != b) twice += name;
@@ -173,6 +173,65 @@ int main(int argc, char** argv) {
         check(silent.empty(), "every model of every kind sounds" + silent);
         check(loud.empty(), "and none is far louder than the rest" + loud);
         check(twice.empty(), "and plays the same twice" + twice);
+    }
+
+    // ---------------------------------------------------------------- STRUCK (docs/STRUCK.md)
+    {
+        const kind::Def* d = kind::defOf(OP_STRUCK);
+        const auto at = [&](int m, int k, int v, const std::string& knobs) {
+            std::string n = note(k, 8);
+            n.replace(n.find("\"v\":100"), 7, "\"v\":" + std::to_string(v));
+            return render(song(op("STRUCK", m, knobs), n), 0.7);
+        };
+        std::string wild, mute, flat;
+        const std::string mid = ",\"pos\":64,\"posY\":64,\"posZ\":64,\"damp\":50,\"snap\":50,\"cons\":0";
+        const std::string ends[] = { ",\"pos\":0,\"posY\":0,\"posZ\":0,\"damp\":0,\"snap\":0,\"cons\":0", ",\"pos\":127,\"posY\":127,\"posZ\":127,\"damp\":100,\"snap\":100,\"cons\":100", mid };
+        for (int m = 0; m < d->nModels; ++m) {
+            const std::string name = std::string(" ") + d->models[m].name;
+            for (const auto& e : ends) for (int k : { 21, 108 }) {
+                const auto a = at(m, k, 127, e);
+                if (!finite(a) || !(peak(a) < 1.5)) wild += name + " " + std::to_string(k) + " " + num(peak(a));
+            }
+            const double hard = rms(at(m, 84, 127, mid), 0.02, 0.1), soft = rms(at(m, 84, 25, mid), 0.02, 0.1);
+            if (!(soft > hard * 0.003)) mute += name + " " + num(soft / hard); // (50 dB)
+            if (m != 4 && !(soft < hard * 0.7)) flat += name + " " + num(soft / hard); // (4: a harpsichord's quill plucks alike however the key is played)
+        }
+        check(wild.empty(), "STRUCK: every model stays finite and in range at both ends of the keyboard and of its knobs" + wild);
+        check(mute.empty(), "a soft high note is quiet, not gone" + mute);
+        check(flat.empty(), "and quieter than a hard one" + flat);
+    }
+
+    // ---------------------------------------------------------------- PIANO: the bridge's push on a string under the felt
+    { // (a steady push of 0.01 at the bridge for 50 ms, while the string rings and once the damper has it: what it adds)
+        const auto run = [&](int n, double from) {
+            static kind::State st;
+            alignas(16) static float buf[kind::memLen];
+            st = kind::State {}; st.opType = -1;
+            kind::Ctl c;
+            c.hz = c.key = hzOf(n); c.sr = SR; c.note = n; c.vel = 0.9f; c.env = 1;
+            static Op o; o.type = OP_PIANO; c.op = &o;
+            kind::noteOn(st, buf, c);
+            std::vector<float> out;
+            for (int i = 0; i < int(1.6 * SR); ++i) {
+                if (i % 32 == 0) { c.n = 32; c.held = i < int(SR); kind::control(st, buf, c); }
+                float incident = 0;
+                kind::Mem m { buf, st.st };
+                m.incident = &incident;
+                m.returning = i >= int(from * SR) && i < int((from + 0.05) * SR) ? 0.01f : 0.f;
+                out.push_back(st.tick(m, 0));
+            }
+            return out;
+        };
+        double worst = 0;
+        int at = 0;
+        const auto with = [&](int n, double from) {
+            const auto none = run(n, 9), a = run(n, from);
+            double d = 0;
+            for (int i = int(from * SR); i < int((from + 0.05) * SR); ++i) d = std::max(d, double(std::fabs(a[size_t(i)] - none[size_t(i)])));
+            return d;
+        };
+        for (int n : { 28, 40, 52, 64, 76 }) { const double r = with(n, 1.25) / with(n, 0.7); if (!(r <= worst)) { worst = r; at = n; } }
+        check(worst < 3, "PIANO: the board pushes a damped string no harder than a ringing one (at worst " + num(worst) + " times, key " + std::to_string(at) + ")");
     }
 
     // ---------------------------------------------------------------- PHYS

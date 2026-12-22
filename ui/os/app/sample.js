@@ -33,7 +33,7 @@ const zoneFor = (/** @type {SampleGroup} */ g, /** @type {number} */ note) => { 
 /** @type {AudioBufferSourceNode | null} */
 let voice = null;
 L.preview = (i, note) => {
-  L.calls.push(['preview', i, note]);
+  L.logCall(['preview', i, note]);
   try { if (voice) { voice.stop(); voice = null; } } catch (e) { voice = null; }
   const s = M.samples[i]; if (!s || !s.data || typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return false;
   try {
@@ -78,7 +78,7 @@ L.streamTest=(next,rate)=>{
   } catch { return false; }
 };
 L.playBuffer = (chs, rate) => {
-  L.calls.push(['playBuffer', chs.length, chs[0] ? chs[0].length : 0, rate]);
+  L.logCall(['playBuffer', chs.length, chs[0] ? chs[0].length : 0, rate]);
   try { if (voice) { voice.stop(); voice = null; } } catch (e) { voice = null; }
   if (!chs.length || typeof AudioContext === 'undefined' && typeof webkitAudioContext === 'undefined') return false;
   try {

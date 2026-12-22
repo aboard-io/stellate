@@ -54,7 +54,7 @@ const NAMED = {
   t6: 'c6e', t6d: '738', t6l: 'ebf', t7: 'f7b', t7d: 'a35', t7l: 'fbd',
   // operator types
   opOFF: '667', opOSC: '5af', opFM: 'f73', opTABLE: '9d4', opPD: 'c6e', opPLUCK: 'fb2', opSAMPLE: '3cb', opVOICE: 'f7b', opDRUM: 'e44', opMANGLE: 'c93',
-  opPHYS: 'c96', opADD: '7cf', opSPECTRA: '9ad', opVECTOR: '6c8', opSPLICE: 'eb6', opSHAPER: 'd7c', opFORMANT: 'f9a', opCHAOS: 'e63', opFM6: '8bd', opFM4: 'bd8', opPIANO: 'c85', opWIND: 'db7', opBRASS: 'fc4', opBUILT: '9cb', opGUITAR: 'da6', // (spec 54; FM6 and FM4 spec 70)
+  opPHYS: 'c96', opADD: '7cf', opSPECTRA: '9ad', opVECTOR: '6c8', opSPLICE: 'eb6', opSHAPER: 'd7c', opFORMANT: 'f9a', opCHAOS: 'e63', opFM6: '8bd', opFM4: 'bd8', opPIANO: 'c85', opWIND: 'db7', opBRASS: 'fc4', opBUILT: '9cb', opGUITAR: 'da6', opSTRUCK: 'ac9', // (spec 54; FM6 and FM4 spec 70)
   // icons and pointers: the VGA sixteen, and each icon material as highlight, face and shade (the early-1990s desktops)
   vBlack: '000', vMaroon: '800', vGreen: '080', vOlive: '880', vNavy: '008', vPurple: '808', vTeal: '088', vSilver: 'ccc',
   vGrey: '888', vRed: 'f00', vLime: '0f0', vYellow: 'ff0', vBlue: '00f', vFuchsia: 'f0f', vAqua: '0ff', vWhite: 'fff',
@@ -328,6 +328,24 @@ G.ring = (x, y, r, c, wd, a0 = 0, a1 = Math.PI * 2) => {
   }
   pxEnd(c);
 };
+// a knob, turned to T (0 to 1) round 270 degrees, R its cap's radius: a flat cap, a line on it, and outside it the ring
+// of its travel, lit up to the value, or from its middle when it goes both ways (BI). The same drawing as the Studio's
+// (ui/hw-controls.js)
+G.knob = (x, y, r, t, o = {}) => {
+  const a = (/** @type {number} */ u) => (-225 + 270 * u) * Math.PI / 180, wd = r < 16 ? 2 : r < 28 ? 3 : 4, rr = r + 3 + wd / 2, from = o.bi ? 0.5 : 0, lo = Math.min(from, t), hi = Math.max(from, t);
+  G.ring(x, y, rr, o.track || 'g4', wd, a(0), a(1));
+  if (hi - lo > 0.005) G.ring(x, y, rr, o.color || 'amber', wd, a(lo), a(hi));
+  if (o.bi) G.fill(x - 1, y - rr - wd / 2 - 2, 2, wd + 3, 'white');
+  G.disc(x, y, r + 1, 'black'); G.disc(x, y, r, o.cap || 'g13');
+  const c = Math.cos(a(t)), s = Math.sin(a(t)); G.line(x + c * r * 0.25, y + s * r * 0.25, x + c * (r - 1), y + s * (r - 1), 'black', wd);
+};
+// a slider up and down, H long from Y, its middle at X: a slot lit up to its cap, a mark each quarter
+G.slider = (x, y, h, t, o = {}) => {
+  const top = y + 4, len = h - 8, at = Math.round(top + (1 - t) * len);
+  for (let q = 0; q <= 4; ++q) for (const s of [-13, 8]) G.fill(x + s, Math.round(top + q * len / 4), 5, 1, 'g8');
+  G.fill(x - 2, top, 4, len, o.track || 'g4'); G.fill(x - 2, at, 4, top + len - at, o.color || 'amber');
+  G.fill(x - 11, at - 5, 22, 10, 'black'); G.fill(x - 10, at - 4, 20, 8, o.cap || 'g13'); G.fill(x - 10, at - 1, 20, 2, 'black');
+};
 G.clip = (x, y, w, h) => {
   g.save(); g.beginPath(); g.rect(snap(x), snap(y), snap(x + w) - snap(x), snap(y + h) - snap(y)); g.clip();
   if (G.texts) { const c = G.clips[G.clips.length - 1]; const x0 = Math.max(x, c ? c.x : -1e9), y0 = Math.max(y, c ? c.y : -1e9), x1 = Math.min(x + w, c ? c.x + c.w : 1e9), y1 = Math.min(y + h, c ? c.y + c.h : 1e9); G.clips.push({ x: x0, y: y0, w: Math.max(0, x1 - x0), h: Math.max(0, y1 - y0) }); }
@@ -402,6 +420,8 @@ G.FONTS_BY_D = { 1: FONTS1, 2: FONTS2 };
 G.SMOOTH_BY_D = { 1: SMOOTH1, 2: SMOOTH2 };
 G.setFonts = () => { const f = (G.look === 'smooth' ? G.SMOOTH_BY_D : G.FONTS_BY_D)[G.D] || FONTS1; if (f !== G.FONTS) { G.FONTS = f; TW.clear(); } };
 G.setFonts(); // (the look kept from the last time)
+// (what was measured before a face arrived was the fallback's width)
+try { if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => TW.clear()); } catch (e) { /* no font list: tests */ }
 G.measure = null; // tests put an exact measurer here (from the font files): (s, a face's spec) its width
 /** a string's width in a face @param {string} s @param {FontSpec} F */
 const cssWidth = (s, F) => { if (G.measure) return G.measure(s, F); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.font = F.css; const w = g.measureText(s).width; g.restore(); return w; };

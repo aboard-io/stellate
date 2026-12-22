@@ -1,4 +1,4 @@
-// STELLATE 88 core: BLOCKS, the VSE-88's channel of boxes (docs/STELLATE88.md 43.12) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/channel.js, which draws them.
+// STELLATE 88 core: BLOCKS, the VSE-88's channel of boxes (docs/STELLATE88.md 43.15) (spec 48): the page's logic and commands, no drawing. Moved from os/hires/channel.js, which draws them.
 (function () {
 'use strict';
 const Host = window.S88Host;

@@ -1,0 +1,194 @@
+# THE CABINET modules, the sequencers and what routes their triggers: the 960 sequential controller, the 962 sequential
+# switch, the 993 trigger and envelope panel and the 994 multiples. A library (use "cabinet" brings it with the rest).
+# The 960 and the 962 are made of STEPS, the machine's own sequencer block, so two 960s and their switch fit in a voice
+# with six oscillators. (seq960 and switch962 in "cabinet-control" are the first ones, of oscillators and comparators.)
+use "racks"
+
+# the row's knobs as names: rowknobs("A", 8) is {v1: "A1", v2: "A2" ...}, for a node's KNOBS
+def rowknobs(letter, stages)
+  let names = {}
+  for k in range(stages)
+    names["v" + str(k + 1)] = letter + str(k + 1)
+  end
+  return names
+end
+
+# a gate a stage, STAGE 1 up to STAGES, read off the STEPS node SEQ. Returns their jacks
+def stagegates(m, seq, stages)
+  let gates = []
+  for k in range(stages)
+    let n = str(k + 1)
+    let g = node(m, "stage" + n, "STAGE", {}, {out: "STAGE " + n}, {})
+    set(g, "stage", k + 1)
+    wire(seq, g, 0)
+    gates = gates + [jack(g, 0)]
+  end
+  return gates
+end
+
+# what a sequencer's clock runs at: RATE stages a second, moved in octaves by RATE CV. Returns {hz, cv}
+def paced(m, rate)
+  let cv = node(m, "ratecv", "CONTROL", {in: "RATE CV"}, {}, {})
+  let twice = node(m, "octaves", "KNOB", {}, {}, {})
+  let hz = node(m, "rate", "HERTZ", {}, {}, {hz: "RATE"})
+  let pace = node(m, "pace", "Cx", {}, {}, {})
+  set(twice, "lo", 1)
+  set(twice, "hi", 2)
+  set(twice, "curve", 1)
+  set(hz, "hz", rate)
+  wire(cv, twice, 0)
+  wire(hz, pace, 0)
+  wire(twice, pace, 1)
+  return {hz: pace, cv: jack(cv, 0)}
+end
+
+# @module CABINET 960 SEQUENCER 4
+# The 960 sequential controller: eight stages, three rows of a knob each (A1 to C8, octaves into a FREQ input), RATE
+# stages a second. PLAY 1 to 8: 0 skips the stage. TIMING turns row C from a voltage into time: at 1 a stage plays an
+# octave faster for each octave its C knob is up. RUN at 0 stops the clock, and a pulse at SHIFT moves on a stage by
+# hand or from another clock; RESET goes back to the first. Jacks in: RATE CV (octaves), SHIFT, RESET. Out: ROW A,
+# ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays).
+def sequencer960(r, name, rate)
+  role(r, "mod")
+  let m = module(r, name)
+  let pace = paced(m, rate)
+  let run = node(m, "run", "Cx", {}, {}, {b: "RUN"})
+  let shift = node(m, "shift", "GAIN", {in: "SHIFT"}, {}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let knobs = fill({timing: "TIMING"}, rowknobs("C", 8))
+  for k in range(8)
+    knobs["play" + str(k + 1)] = "PLAY " + str(k + 1)
+  end
+  let seq = node(m, "seq", "STEPS", {}, {v: "ROW C"}, knobs)
+  let a = node(m, "a", "ROW", {}, {v: "ROW A"}, rowknobs("A", 8))
+  let b = node(m, "b", "ROW", {}, {v: "ROW B"}, rowknobs("B", 8))
+  let clock = node(m, "clock", "STAGE", {}, {out: "CLOCK"}, {})
+  set(run, "b", 1)
+  wire(pace.hz, run, 0)
+  wire(run, seq, 0)
+  wire(shift, seq, 1)
+  wire(reset, seq, 2)
+  for part in [a, b, clock]
+    wire(seq, part, 0)
+  end
+  return {ratecv: pace.cv, shift: jack(shift, 0), reset: jack(reset, 0), rowa: jack(a, 0), rowb: jack(b, 0), rowc: jack(seq, 1),
+          clock: jack(clock, 0), stages: stagegates(m, seq, 8), seq: seq}
+end
+
+# @module CABINET 962 SWITCH
+# The 962 sequential switch: three inputs, one at a time to OUT, moving on at each pulse at SHIFT and round again; RESET
+# goes back to the first. Two or three rows into it and a 960's STAGE 1 into SHIFT chain eight stages into 24.
+# STAGES at 2 leaves the third out. Jacks in: IN 1, IN 2, IN 3, SHIFT, RESET. Out: OUT, STAGE 1 to STAGE 3.
+def shift962(r, name)
+  role(r, "mod")
+  let m = module(r, name)
+  let shift = node(m, "shift", "ADD", {a: "SHIFT"}, {}, {})
+  let reset = node(m, "reset", "GAIN", {in: "RESET"}, {}, {})
+  let seq = node(m, "seq", "STEPS", {}, {}, {stages: "STAGES"})
+  set(seq, "hz", 0)
+  set(seq, "stages", 3)
+  wire(shift, seq, 1)
+  wire(reset, seq, 2)
+  let gates = stagegates(m, seq, 3)
+  let j = {shift: jack(shift, 0), reset: jack(reset, 0), stages: gates, wrap: jack(shift, 1)}
+  let sum = ""
+  for g in gates as k
+    let n = str(k + 1)
+    let through = node(m, "in" + n, "MULT", {a: "IN " + n}, {}, {})
+    wire(g.id, through, 1)
+    j["in" + n] = jack(through, 0)
+    if sum == ""
+      sum = through
+    else
+      let outs = {}
+      if k == 2
+        outs = {out: "OUT"}
+      end
+      let s = node(m, "sum" + n, "ADD", {}, outs, {})
+      wire(sum, s, 0)
+      wire(through, s, 1)
+      sum = s
+    end
+  end
+  j.out = jack(sum, 0)
+  return j
+end
+
+# The 962 SW moved on behind the panel by the 960 SEQ: each time its row starts over
+def chained(sw, seq)
+  patch(seq.stages[0], sw.wrap)
+end
+
+# @module CABINET 993 TRIGGERS
+# The 993 trigger and envelope voltages: the patches a player makes most, on switches. Two controllers come in at
+# TRIG 1 (the key until another is cabled) and TRIG 2; FROM 1 to 3 says which of them fires each trigger out, 0 the
+# first and 1 the second. Three envelopes come in, and E1 TO V1 to E3 TO V2 at 1 send each to either control voltage out.
+# Jacks in: TRIG 1, TRIG 2, ENV 1 to ENV 3. Out: T OUT 1 to T OUT 3, CV OUT 1, CV OUT 2.
+def triggers993(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let key = node(m, "key", "GATE", {}, {}, {})
+  let t1 = node(m, "trig1", "GAIN", {in: "TRIG 1"}, {}, {})
+  let t2 = node(m, "trig2", "GAIN", {in: "TRIG 2"}, {}, {})
+  let j = {trig1: jack(t1, 0), trig2: jack(t2, 0)}
+  let envs = []
+  wire(key, t1, 0)
+  for k in range(3)
+    let n = str(k + 1)
+    let from = node(m, "from" + n, "MIX", {}, {out: "T OUT " + n}, {x: "FROM " + n})
+    let e = node(m, "env" + n, "GAIN", {in: "ENV " + n}, {}, {})
+    set(from, "x", 0)
+    wire(t1, from, 0)
+    wire(t2, from, 1)
+    envs = envs + [e]
+    j["tout" + n] = jack(from, 0)
+    j["env" + n] = jack(e, 0)
+  end
+  for v in range(2)
+    let out = str(v + 1)
+    let sum = ""
+    for e in envs as k
+      let n = str(k + 1)
+      let on = node(m, "e" + n + "v" + out, "GAIN", {}, {}, {amt: "E" + n + " TO V" + out})
+      set(on, "amt", 0)
+      if k == v
+        set(on, "amt", 1)
+      end
+      wire(e, on, 0)
+      if sum == ""
+        sum = on
+      else
+        let outs = {}
+        if k == 2
+          outs = {out: "CV OUT " + out}
+        end
+        let s = node(m, "s" + n + "v" + out, "ADD", {}, outs, {})
+        wire(sum, s, 0)
+        wire(on, s, 1)
+        sum = s
+      end
+    end
+    j["cv" + out] = jack(sum, 0)
+  end
+  return j
+end
+
+# @module CABINET 994 MULTIPLES
+# The 994 dual multiples: two signals, each to three jacks. Jacks in: IN A, IN B. Out: A 1 to A 3, B 1 to B 3.
+def multiples994(r, name)
+  role(r, "util")
+  let m = module(r, name)
+  let j = {}
+  for l in ["A", "B"]
+    let p = lower(l)
+    let first = node(m, p + "1", "GAIN", {in: "IN " + l}, {out: l + " 1"}, {})
+    j["in" + p] = jack(first, 0)
+    j[p + "1"] = jack(first, 0)
+    for n in ["2", "3"]
+      let g = node(m, p + n, "GAIN", {}, {out: l + " " + n}, {})
+      wire(first, g, 0)
+      j[p + n] = jack(g, 0)
+    end
+  end
+  return j
+end

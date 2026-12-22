@@ -1,0 +1,125 @@
+# Polonaise in G minor
+# Anonymous · BWV Anh. 119
+# Edition: Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X
+# Score: https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25
+# Tap three steady beats. Hear how the dotted opening figure leans into the second beat.
+#
+# POLONAISE: 92 BPM, G MINOR, 1 tracks, 24 bars
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "POLONAISE", bpm: 92, key: 7,
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  machine: {dsp: "C"}, prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "I", q: "MIN", inv: 0, beats: 8}, {deg: "VI", q: "MAJ", inv: 0, beats: 8},
+      {deg: "III", q: "MAJ", inv: 0, beats: 8}, {deg: "VII", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {name: "A", id: "s1", color: "ORANGE", pats: [0]},
+  {name: "B", id: "s2", color: "SKY", pats: [1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 3}, # A
+  {scene: "s1", bars: 3}, # A
+  {scene: "s2", bars: 9}, # B
+  {scene: "s2", bars: 9}, # B
+]
+
+# ---- 1 DOUBLE HARPSI
+let double_harpsi = {
+  name: "DOUBLE HARPSI", mode: "POLY", level: 74, sends: [0, 0, 21], follow: "OFF", sound: "DOUBLE HARPSI",
+}
+double_harpsi.patterns = [
+  {name: "A", "len": 48, notes: [
+    [0, "G3", 4, 82], [0, "G4", 3, 90], [3, "A4", 1, 79], [4, "G3", 4, 83], [4, "A#4", 4, 91], [8, "G3", 4, 77],
+    [8, "C5", 4, 85], [12, "G3", 4, 82], [12, "A4", 2, 90], [14, "A4", 1, 79], [15, "A#4", 1, 79],
+    [16, "F#3", 2, 83], [16, "C5", 8, 91], [18, "E3", 2, 71], [20, "F#3", 2, 77], [22, "D3", 2, 71],
+    [24, "G3", 4, 81], [24, "A#4", 2, 89], [26, "A#4", 1, 78], [27, "C5", 1, 78], [28, "G2", 4, 82],
+    [28, "D5", 2, 90], [30, "G5", 2, 78],
+    [32, "C3", 4, 76], [32, "C5", 2, 84], [34, "G5", 2, 78], [36, "D3", 4, 82], [36, "A#4", 2, 90],
+    [38, "A4", 1, 80], [39, "A#4", 1, 80], [40, "G3", 2, 83], [40, "G4", 8, 91], [42, "G2", 2, 72],
+    [44, "A#2", 2, 78], [46, "D3", 2, 72],
+  ]},
+  {name: "B", "len": 144, notes: [
+    [0, "G3", 3, 79], [0, "A#4", 3, 87], [3, "A3", 1, 69], [3, "C5", 1, 77], [4, "A#3", 4, 80],
+    [4, "D5", 4, 88], [8, "A3", 4, 74], [8, "F5", 4, 82], [12, "A#3", 4, 83], [12, "D5", 2, 91],
+    [14, "C5", 1, 81], [15, "A#4", 1, 81],
+    [16, "F3", 4, 85], [16, "A4", 1, 93], [17, "A#4", 1, 81], [18, "C5", 1, 81], [19, "A4", 1, 81],
+    [20, "F3", 2, 79], [20, "F4", 4, 87], [22, "D#3", 2, 73], [24, "D3", 4, 80], [24, "F5", 2, 88],
+    [26, "D5", 2, 78], [28, "F3", 4, 81], [28, "A#4", 2, 89], [30, "F5", 2, 78],
+    [32, "D#3", 4, 76], [32, "G5", 1, 84], [33, "F5", 1, 78], [34, "D#5", 1, 78], [35, "D5", 1, 78],
+    [36, "C3", 4, 81], [36, "D#5", 2, 89], [38, "C5", 2, 79], [40, "F3", 4, 82], [40, "A4", 2, 90],
+    [42, "D#5", 2, 79], [44, "D3", 4, 77], [44, "F5", 1, 85], [45, "D#5", 1, 79], [46, "D5", 1, 79],
+    [47, "C5", 1, 79],
+    [48, "A#2", 4, 79], [48, "D5", 2, 87], [50, "C5", 1, 77], [51, "D5", 1, 77], [52, "G3", 4, 80],
+    [52, "D#5", 2, 88], [54, "D5", 2, 77], [56, "D#3", 4, 75], [56, "C5", 2, 83], [58, "A#4", 2, 77],
+    [60, "F3", 2, 84], [60, "A4", 1, 92], [61, "A#4", 1, 81], [62, "D#3", 2, 73], [62, "C5", 1, 81],
+    [63, "A4", 1, 81],
+    [64, "D3", 2, 85], [64, "A#4", 4, 93], [66, "D#3", 2, 73], [68, "D3", 2, 79], [68, "A#3", 4, 87],
+    [70, "C3", 2, 73], [72, "A#2", 4, 83], [72, "D5", 4, 91], [76, "C3", 4, 84], [76, "D#5", 4, 92],
+    [80, "D#3", 4, 79], [80, "G4", 4, 87], [84, "D3", 4, 82], [84, "F#4", 2, 90], [86, "F#4", 1, 79],
+    [87, "G4", 1, 79], [88, "D3", 4, 83], [88, "A4", 2, 91], [90, "D4", 2, 79], [92, "C3", 4, 77],
+    [92, "F#4", 2, 85], [94, "A4", 2, 79],
+    [96, "A#2", 4, 83], [96, "D5", 4, 91], [100, "C3", 4, 85], [100, "D#5", 4, 93], [104, "D#3", 4, 79],
+    [104, "G4", 4, 87], [108, "D3", 8, 83], [108, "F#4", 2, 91], [110, "F#4", 1, 81], [111, "G4", 1, 81],
+    [112, "A4", 2, 92], [114, "D4", 2, 81], [116, "C3", 4, 78], [116, "F#4", 2, 86], [118, "A4", 2, 81],
+    [120, "A#2", 4, 79], [120, "D5", 2, 87], [122, "D5", 1, 76], [123, "D#5", 1, 76], [124, "G2", 4, 80],
+    [124, "D5", 2, 88], [126, "D5", 1, 76], [127, "D#5", 1, 76],
+    [128, "A#2", 4, 74], [128, "D5", 2, 82], [130, "G5", 2, 76], [132, "D3", 4, 82], [132, "A#4", 2, 90],
+    [134, "A4", 1, 80], [135, "A#4", 1, 80], [136, "G2", 8, 83], [136, "G4", 4, 91], [140, "G3", 4, 86],
+  ]},
+]
+
+# ---- the sounds
+# DOUBLE HARPSI
+double_harpsi.patch = {
+  name: "DOUBLE HARPSI", cut: 115, res: 0, keytrack: 42, panMode: 3, width: 26, gain: -3.26, slop: 0, board: 44,
+  ops: [
+    {
+      "type": "SAMPLE", level: 93, sample: "HARPSICHORD", vel: 6, env: {a: 0, d: 3500, s: 0, r: 106}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "SAMPLE", ratio: 5, fine: -2, level: 42, pan: 9, sample: "HARPSICHORD", vel: 5,
+      env: {d: 1450, s: 0, r: 68}, table: "", morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 6, dst: "OP A ENV D", amt: -12}],
+}
+
+# ---- what the band composer keeps, to write this song again or carry it on
+data.band = {
+  genre: "POLONAISE", "seed": 1, meter: "34", members: [-1, -1, -1, 0], bars: 32,
+  units: [
+    {start: 0, bars: 4, si: 0}, {start: 4, bars: 4, si: 0}, {start: 8, bars: 12, si: 1},
+    {start: 20, bars: 12, si: 1},
+  ],
+  study: {
+    title: "Polonaise in G minor", author: "Anonymous · BWV Anh. 119",
+    edition: "Waldersee, Bach-Gesellschaft 43.2, Leipzig 1894, p. 30, X",
+    url: "https://s9.imslp.org/files/imglnks/usimg/9/97/IMSLP02320-Bach-AnnaMagdalena1725.pdf#page=25",
+    encoding: "Mutopia 1016 (public domain)",
+    source: "https://www.mutopiaproject.org/ftp/BachJS/BWVAnh119/BWV-119/BWV-119.mid",
+  },
+}
+
+data.tracks = [double_harpsi]
+song.put value=data

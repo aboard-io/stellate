@@ -1041,7 +1041,8 @@ function panel(x, y, w, h, title, o) { return K.panel(x, y, w, h, title, o); }
 function source(x, y, w, h, s) {
   const i = vid.ui().sel | 0, gen = vid.get(s, i, 'gen'), list = vid.knobList(s, i), pre = vid.PRESETS[gen] || [];
   const block=vid.layerBlock(s,i), more=K.isMore('vid.source');
-  panel(x, y, w, h, 'CREATE · ' + gen, { own: CHCOL[i], right: block ? 264 : 166 });
+  const pr = block ? 264 : 166, pt = 'CREATE · ' + gen; // (a narrow page: the source's name alone, the tab says CREATE)
+  panel(x, y, w, h, G.tw(pt, 'ui') > w - pr - 16 ? G.fit(gen, w - pr - 16, 'ui') : pt, { own: CHCOL[i], right: pr });
   if (block) K.button('vid.restore',x+w-260,y+1,96,18,{cmd:block.cmd,args:{ch:i},
     label:block.action,icon:'vidSolo',tip:block.tip,on:false});
   K.seg('vid.srcCh', x + w - 160, y + 1, 100, 18, { items: CH.map(k => ({ cmd: 'vid.sel', args: { ch: k }, label: String(k + 1) })), col: 'amber', ink: 'black', idOf: k => 'vid.srcCh' + k });
@@ -1348,7 +1349,7 @@ function wipes(x, y, w, h, s) {
   else K.elide('vid.wcount', x + 8, y + h - 15, w - 16, list.length + ' WIPES · ' + vid.WIPE_COUNT + ' IN ALL', 'g5', 'small');
 }
 
-// BLOCKS (43.12): the boxes in a row (a tile each: its picture, its number, its seconds), + to add; the box picked
+// BLOCKS (43.15): the boxes in a row (a tile each: its picture, its number, its seconds), + to add; the box picked
 // opened below: its BACKGROUND, its TEXT, its MUSIC, its LENGTH, its WIPE in, how often it plays. ON AIR runs them in
 // order, in a loop. ui/os/hires/channel.js keeps them and plays them.
 /** @param {number} x @param {number} y @param {number} w @param {number} h */

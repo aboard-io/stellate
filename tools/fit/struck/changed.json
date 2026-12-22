@@ -1,0 +1,20 @@
+{
+ "tine": "New voice: a hammer, a steel tine and its tone bar, a coil beside the tip. The bark now comes from how far the tine swings past the magnet.",
+ "reed": "New voice: a steel reed swinging through a charged plate, hollow when soft and growling when hard.",
+ "pianet": "New voice: a sticky pad lifts each reed and lets it go, so it starts without a hammer's knock.",
+ "clav": "New voice: a string pinned to its anvil by a rubber tip under two pickups. No recording of a clavinet was at hand, so it is set from three of the engine's own samples and is the least proved of these.",
+ "harpsi": "New voice: a quill draws the string aside and slips off. Each string's two ways of swinging decay at their own rates, and the jack is heard to fall back.",
+ "egrand": "New voice: short strings under leather hammers with a pickup at the bridge and no soundboard.",
+ "upright": "New voice: hammer, strings and a board, with pitches, stiffness and losses measured from a recorded upright.",
+ "grand": "New voice beside MODEL GRAND: heavy hammers, long strings, and a board that takes some milliseconds to fill instead of starting at once.",
+ "marimba": "New voice: rosewood bars, a yarn mallet that stays longer the softer it is played, and a tube under each bar.",
+ "vibes": "New voice: aluminium bars with their true long ring, a tube under each, and a motor on its own knob.",
+ "xylo": "New voice: hard short bars tuned to the twelfth, struck by hard rubber.",
+ "glock": "New voice: steel bars and a hard mallet, with every overtone where the recorded bars have it.",
+ "celesta": "New voice: felt hammers on steel plates over boxes.",
+ "crotale": "New voice: thick bronze discs, their overtones stretched as the recorded ones are.",
+ "chimes": "New voice: hanging tubes whose overtones make a note an octave under what they sound. Only 22 recordings, so less sure than the bars.",
+ "musicbox": "New voice: a steel comb plucked by pins. No recording was at hand; it is set from the engine's own sample.",
+ "kalimba": "New voice: steel tongues plucked by the thumbs over a box.",
+ "pan": "New voice: the dent's own bending drives its octave and twelfth, which swell in after the strike."
+}

@@ -327,29 +327,17 @@ function staffView(tr, p, x, y, w, h) {
   G.scoreOps(ox, oy, eng.ops, { ink: 'ink', inkDim: 'inkDim', amber: 'amber' });
   // Header badge inside score card: key, clef & abc2svg classical SVG export
   K.label('staff.meta', x + w - 188, y + 13, 118, (eng.clef || 'treble').toUpperCase() + ' · KEY ' + (eng.keySig || 'C'), 'inkDim', 'small', 'right');
-  K.button('staff.svg', x + w - 66, y + 4, 58, 18, { label: 'SVG', icon: null, font: 'small', tip: 'Export classical engraved SVG score via abc2svg',
-    click: () => {
-      const r = Abc.renderAbc2Svg(eng.abc, { width: 900 });
-      const Host = window.S88Host;
-      if (Host && Host.exportFile && r && r.svg) {
-        const bytes = new TextEncoder().encode(r.svg);
-        let b64 = '';
-        for (let i = 0; i < bytes.length; ++i) b64 += String.fromCharCode(bytes[i]);
-        Host.exportFile((p.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', typeof btoa === 'function' ? btoa(b64) : '', 'image/svg+xml');
-        Host.say('EXPORTED ' + r.engine.toUpperCase() + ' SCORE SVG');
-      }
-    } });
+  K.button('staff.svg', x + w - 66, y + 4, 58, 18, { cmd: 'notes.svg', icon: null, font: 'small' });
   // Clickable noteheads: click to select & audition, vertical drag to change pitch (one undo)
   for (const hit of eng.hits) {
     const hx = Math.round(ox + hit.x), hy = Math.round(oy + hit.y), hw = Math.max(10, Math.round(hit.w)), hh = Math.max(10, Math.round(hit.h));
     if (hy + hh < y + 2 || hy > y + h - 2) continue;
     K.region(hx, hy, hw, hh, {
-      id: 'staff.n.' + hit.idx,
+      id: 'staff.n.' + hit.idx, float: true, cmd: 'sel.set', args: { idxs: [hit.idx] }, cmds: ['sel.set', 'sel.move'],
       cursor: 'ns',
       tip: M.noteName(hit.pitch) + ' · Click to select & hear, drag up or down to change pitch',
       down: () => {
-        U.roll.sel = [hit.idx];
-        U.roll.selKey = selKey(ctx);
+        C.exec('sel.set', { idxs: [hit.idx] });
         audition(U.track, hit.pitch);
         if (K.drag) /** @type {any} */ (K.drag).staff = { startPitch: hit.pitch, lastPitch: hit.pitch, y0: K.mouse.y };
       },
@@ -360,7 +348,7 @@ function staffView(tr, p, x, y, w, h) {
         const np = clamp(st.startPitch + delta, 12, 115);
         if (np !== st.lastPitch) {
           st.lastPitch = np;
-          C.exec('note.move', { idx: [hit.idx], ds: 0, dn: np - (p.notes[hit.idx] ? p.notes[hit.idx].n : hit.pitch) }, { merge: 'staff.drag.' + hit.idx });
+          C.exec('sel.move', { ds: 0, dn: np - (C.ctx().pat.notes[U.roll.sel[0] ?? hit.idx] || { n: st.startPitch }).n }, { merge: 'staff.drag.' + hit.idx });
           audition(U.track, np);
         }
       },
@@ -900,7 +888,7 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const name=laneName(ctx,k);
     return {name,width:Math.min(120,Math.ceil(G.tw(name,'small'))+14),off:l.on===0};
   });
-  const space=tabsEnd-f.x-105-(j>=0?99:0);
+  const room=tabsEnd-f.x-105-(j>=0?99:0), tight=lanes.length>0 && room<43, space=tight?room+46:room; // (no room for the lanes beside the selection's tools: the zoom steps aside)
   if (lanes.reduce((n,l)=>n+l.width+3,0)<=space) {
     lanes.forEach(({name,width,off},k)=>K.button('lane.t'+k,f.take(width),y0,width,18,{
       cmd:'lane.tab',args:{j:k},label:G.fit(name,width-8,'small'),font:'small',face:off?'g9':null
@@ -910,12 +898,12 @@ function lower(tr, p, x0, y0, w, h, xs, vis, rr = 0) {
     const opts=lanes.map(({name,off},k)=>({label:(k+1)+'  '+name,hint:off?'OFF':''}));
     K.pick('lane.all',f.take(width),y0,width,18,{cmd:'lane.tab',args:{j},menuW:278,cols:lanes.length>16?2:1,
       opts,none:lanes.length+' LANES',tip:'Choose a lane',get:()=>j<0?-1:j,
-      short:k=>G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
+      short:k=>width<60?String(k<0?lanes.length:k+1):G.fit(opts[k]?.label || 'LANES',width-20,'small'),set:k=>C.exec('lane.tab',{j:k})});
   }
   if (j>=0) K.field('lane.length',f.take(96),y0,96,18,C.bind('lane.length',{j},{
     label:'STEPS',fmt:(/** @type {number} */ n)=>n?String(n):'PART'}));
   K.menuButton('lane.add', f.take(56), y0, 56, 18, { cmd: 'menu.laneAdd', menuW: 220, items: () => destItems(C.ctx(), 'lane.add', {}) });
-  K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } });
+  if (!tight) { K.button('lane.zo', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: -1 } }); K.button('lane.zi', f.take(20), y0, 20, 18, { cmd: 'lane.zoom', label: '', args: { d: 1 } }); }
   // the tools for the tab, under the fold (MORE, in the row of tools): what a lane moves, how it plays, its shape,
   // LINE, and the ramps (GLIDE and ACCENT are the sound's: SOUND has them)
   const tools = K.isMore('notes.tools'), y1 = y0 + (tools ? 21 : 0), A = { j };

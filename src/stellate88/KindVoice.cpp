@@ -44,7 +44,7 @@ static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
     if(!p.anchored)return;
     c.material=&p;
     auto move=[](float& v,float d){v=kind::clip(v+d,0,1);};
-    if(o.type==OP_PIANO || o.type==OP_GUITAR){
+    if(o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK){
         move(c.pos,p.delta(Hardness));
         move(c.posY,.67f*p.delta(Position));
         move(c.posZ,.72f*p.delta(Stiffness));
@@ -157,20 +157,20 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
             if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
             if (!paired || g.connection>0)
                 c.tongue=kind::clip(o.cons*.01f*(1-(paired?.18f:.58f)*c.connection)+(paired?0.f:.04f*touch),0,1);
-        } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==25)) c.pos*=o.wave==14||o.wave==25?c.air:c.supply;
+        } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
     }
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
-    if (o.type == OP_PIANO || o.type == OP_GUITAR || (o.type==OP_PHYS && o.wave>=9 && o.wave<=12))
+    if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK || (o.type==OP_PHYS && o.wave>=9 && o.wave<=12))
         c.lanes=lanes;
-    if (o.type == OP_PIANO || o.type == OP_GUITAR) {
+    if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK) {
         if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
         if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
         if (lanes[LD_VIBRATO]>0 && c.n)
             c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
     }
     if (o.type == OP_PIANO) c.soft = std::max(c.soft, lanes[LD_SOFT]/127.f);
-    if (o.type == OP_PHYS && ((o.wave >= 9 && o.wave <= 23) || o.wave == 25)) {
+    if (o.type == OP_PHYS && o.wave >= 9 && o.wave <= kind::PHYS_MELODICA && o.wave != material::ModelIndex) {
         const auto read = [&](int dst, float fallback) {
             return lanes[dst] >= 0 ? lanes[dst]/127.f : fallback;
         };
@@ -181,7 +181,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.posZ = read(LD_BOW_SPEED,c.posZ);
             if (lanes[LD_VIBRATO]>0)
                 c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
-        } else if (o.wave <= 15 || o.wave == 25) {
+        } else if (o.wave <= 15 || o.wave == kind::PHYS_MELODICA) {
             c.pos = read(LD_BREATH,c.pos);
             c.posY = read(LD_GAP,c.posY);
             c.posZ = read(LD_BANK,c.posZ);
@@ -189,7 +189,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.pos = read(LD_STRIKE,c.pos);
             c.posY = read(LD_CONTACT,c.posY);
             c.posZ = read(LD_PRESS,c.posZ);
-            c.motion = read(o.wave<22 ? LD_ROLL : LD_SHAKE,-1);
+            c.motion = read(o.wave==22 || o.wave==23 ? LD_SHAKE : LD_ROLL,-1);
         }
         return;
     }

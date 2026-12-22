@@ -33,8 +33,10 @@ set(S88_ENGINE_SOURCES
   src/stellate88/Vintage.cpp src/stellate88/FirEcho.cpp)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
-list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp) # the grains' (57.11, 71.1)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp src/stellate88/AmpFx.cpp) # the grains' (57.11, 71.1)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
@@ -156,7 +158,7 @@ else()
   # engine's own functions only; the compiler's note on that ABI is not a fault)
   # S88_SSE41 (x86-64 only; on by default): the engine built for SSE4.1, which has floor and round as instructions. Without
   # it the four-voice lanes' floor (Simd.h) is four calls into the C library a vector, a sample, an operator: with it
-  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8% (docs/ENGINE-REVIEW.md 10.4), and to the same bit (the
+  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8% (docs/archive/2026-12-12/ENGINE-REVIEW.md 10.4), and to the same bit (the
   # instructions round exactly as the calls do). Every x86-64 processor since 2008 (Intel) and 2011 (AMD) has it;
   # -DS88_SSE41=OFF builds for the ones before.
   option(S88_SSE41 "x86-64: build the engine for SSE4.1 (floor and round as instructions)" ON)
@@ -357,7 +359,7 @@ juce_add_plugin(STELLATE88
 # is copied into each bundle's Resources folder instead, and the browser-only engine (WebAssembly, the worklet).
 file(GLOB_RECURSE STELLATE88_UI CONFIGURE_DEPENDS ${CMAKE_SOURCE_DIR}/ui/*)
 set(STELLATE88_BIG ${CMAKE_SOURCE_DIR}/ui/samples.wav ${CMAKE_SOURCE_DIR}/ui/tables.wav)
-set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 72: into Resources/cards, read when put in)
+set(STELLATE88_CARDS ${CMAKE_SOURCE_DIR}/ui/cards/gm.bin ${CMAKE_SOURCE_DIR}/ui/cards/archive.bin) # (THE GM CARD's data, section 58, and THE ARCHIVE CARD's, 76: into Resources/cards, read when put in)
 list(FILTER STELLATE88_UI EXCLUDE REGEX "/ui/(samples|tables)\\.wav$|/ui/cards/[^/]*\\.bin$|/ui/s88engine\\.(js|wasm)$|/ui/(worklet|web-backend)\\.js$|/\\.[^/]*$")
 # BinaryData keeps only file names: each file goes in under its path with the folders as "__" (os/hires/pages/a.js is
 # os__views__a.js), so the page's folders survive (Plugin.cpp's resource provider turns them back)

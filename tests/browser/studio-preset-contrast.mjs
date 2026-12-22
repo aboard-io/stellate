@@ -29,7 +29,7 @@ try{
     });
     assert.deepEqual(failures,[],theme);
   };
-  await page.locator('button[title^="Unified SPL IDE"]').click();
+  await page.locator('button[title^="Songs, sounds, rooms"]').click();
   await page.locator('.sys-mod-row').first().waitFor();
   for(const theme of ['paper','chalk','slate','obsidian']){
     await page.evaluate(theme=>{document.documentElement.dataset.theme=theme;},theme);

@@ -96,7 +96,7 @@ const kits=[
 function native(spec){
   const {kind:type,wave,pos,posY,posZ,damp,snap,cons,breath,detune,sub_p:sub,env}=spec;
   return {type,wave,pos,posY,posZ,damp,snap,cons,breath,detune,sub,env,
-    ratio:3,level:100,keytrack:1,vel:type==='PIANO'||type==='GUITAR'?0:50};
+    ratio:3,level:100,keytrack:1,vel:type==='PIANO'||type==='GUITAR'||type==='STRUCK'?0:50};
 }
 // Only models with a live gesture input get player controls.
 function role(op){
@@ -140,11 +140,11 @@ function build(meta,makeGraph){
   [['flute','Flute',28],['piccolo','Piccolo',20],['recorder','Recorder',0],['panpipes','Pan pipes',0],['shakuhachi','Shakuhachi',30],['ocarina','Ocarina',10]].forEach(([id,name,pulse],i)=>
     register(id,name,'flue',()=>wind(10+i,{pos:102,posY:64,posZ:pulse,cons:50,breath:30,env:{a:55,d:300,s:100,r:120}})));
   // BANK all the way up is the first bank of tongues alone; the second beats against it (an accordion's tremolo), and on a harmonica is the drawn note.
-  [['accordion','Accordion',13,64],['harmonica','Harmonica',14,124],['reedOrgan','Reed organ',15,100],['melodica','Melodica',25,127]].forEach(([id,name,wave,bank])=>
+  [['accordion','Accordion',13,64],['harmonica','Harmonica',14,124],['reedOrgan','Reed organ',15,100],['melodica','Melodica',32,127]].forEach(([id,name,wave,bank])=>
     register(id,name,'freeReed',()=>physical(wave,110,64,bank,0,84,sustained)));
   // Registrations of one organ: STOPS on the pipes, DRAWBARS and ROTARY on the wheels.
-  const pipes=(pos,posZ=0)=>({...physical(27,pos,64,posZ,50,90,{a:0,d:100,s:100,r:110}),snap:50,cons:50,breath:30});
-  const wheels=(pos,posY,posZ,snap,breath)=>({...physical(26,pos,posY,posZ,50,90,{a:0,d:100,s:100,r:25}),snap,cons:0,breath});
+  const pipes=(pos,posZ=0)=>({...physical(34,pos,64,posZ,50,90,{a:0,d:100,s:100,r:110}),snap:50,cons:50,breath:30});
+  const wheels=(pos,posY,posZ,snap,breath)=>({...physical(33,pos,posY,posZ,50,90,{a:0,d:100,s:100,r:25}),snap,cons:0,breath});
   [['pipeFlute','Pipe organ · Flute',0,30],['pipeOrgan','Pipe organ · Principals',72,0],['pipeFull','Pipe organ · Full',127,0]].forEach(([id,name,pos,shake])=>
     register(id,name,'organ',()=>pipes(pos,shake)));
   [['wheelsBallad','Tonewheel organ · Ballad',0,0,44,20,100],['wheelsJazz','Tonewheel organ · Jazz',32,90,44,25,100],['wheelsShout','Tonewheel organ · Shout',110,0,127,62,60]].forEach(([id,name,...set])=>
@@ -228,7 +228,7 @@ const material=[50,50,30, 55,68,35,50, 22,50,34,8, 50,50,50,65, 32,25,52,54, 0,0
 function describe(o){
   if(o.type==='TABLE'&&o.table==='BASICS')return 'classic';
   if(o.type==='WIND'&&o.wave>=4&&o.wave!==8&&o.wave!==9)return o.wave<8?'doubleReed':'flue';
-  if(o.type==='PHYS'&&o.wave>=25)return o.wave===25?'freeReed':'organ';
+  if(o.type==='PHYS'&&o.wave>=32)return o.wave===32?'freeReed':'organ';
   if(o.type==='PHYS'&&o.wave>=9&&o.wave<=23)
     return o.wave<=12?'bowed':o.wave<=15?'freeReed':o.wave<=21?'head':'loose';
   if(o.type==='PHYS'&&o.wave===3)return 'bell';
@@ -236,6 +236,7 @@ function describe(o){
   if(d?.coreA===0&&d.program>=128&&d.program<=146)
     return d.program<=131?'PIANO':d.program<=137?'GUITAR':d.program<=142?'BRASS':'WIND';
   if(d?.coreA===0&&d.program>=159&&d.program<=182)return fittedFamily(d.program);
+  if(o.type==='STRUCK')return o.wave===4||o.wave>=16?'PIANO':o.wave<=5?'electric':[9,11,12,13].includes(o.wave)?'bell':'bar'; // (StruckKeys.h's order)
   if(o.type!=='BUILT')return families[o.type]?o.type:null;
   const driver=o.inst?.parts?.[0]?.kind;
   return {'jet.flute':'flue',reed:'WIND',mallet:'head'}[driver];

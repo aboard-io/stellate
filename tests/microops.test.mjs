@@ -130,6 +130,10 @@ const db = x => 20 * Math.log10(x + 1e-12);
   let seed = 4242; const rnd = k => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % k; };
   const NEW = ['DLOOP', 'BCOMB', 'BSVF', 'BDIODE', 'TREAD'], feed = ['BNOISE', 'BPHASE', 'BMULI', 'BADD', 'BMUL', 'BSIN', 'BK', 'BTANH', 'KMULI', 'KADD', 'BLADDER', 'BVCO', 'BQ', 'QLP'];
   const same = (x, y) => (!Number.isFinite(x) && y == null) || x === Math.fround(y);
+  // two instructions keeping their memory in the same constants: a voice's decoded copy and the core then part by a few
+  // units in the last place, a sample at a time (a block at a time they agree). No compiled graph does this, so not compared
+  const KEEPS = { BUP: 12, BDOWN: 13, BSVF: 4, BDIODE: 6, BLADDER: 6, BVCO: 8, BQ: 8, QLP: 8, BNOISE: 2, BPHASE: 2 };
+  const shared = p => { const used = []; for (const c of p.code) { const nm = MC.OPS[c[0]][0], w = KEEPS[nm]; if (!w) continue; const at = nm === 'BNOISE' || nm === 'BPHASE' ? c[2] : c[3]; if (used.some(([a, z]) => at < z && a < at + w)) return true; used.push([at, at + w]); } return false; };
   let exact = 0, live = 0, bad = '';
   for (let t = 0; t < 300 && !bad; ++t) {
     const init = []; for (let k = 0; k < 64; ++k) init.push(rnd(4) ? (rnd(2000) - 1000) / (rnd(2) ? 250 : 25000) : rnd(3) ? 0 : 50 + rnd(5000));
@@ -160,7 +164,7 @@ const db = x => 20 * Math.log10(x + 1e-12);
     const at = b ? a.L.findIndex((x, i) => !same(x, b[0][i]) || !same(a.R[i], b[1][i])) : 0;
     if (at >= 0) { bad = JSON.stringify({ list: MC.listing(p), sr, kn, at, core: [a.L[at], a.R[at]], engine: b && [b[0][at], b[1][at]] }).slice(0, 1500); break; }
     ++exact;
-    if (lines.length) continue;
+    if (lines.length || shared(p)) continue;
     // a sample at a time, as a voice plays (voiceRun): the gate let go partway
     const gates = inL.map((_, i) => i < m / 2 ? 1 : 0), mm = MC.machine(p, 256), y = [];
     for (let i = 0; i < m; ++i) { mm.note(gates[i], 0.8); y.push(mm.run([inL[i]], [inL[i]], kn).L[0]); }

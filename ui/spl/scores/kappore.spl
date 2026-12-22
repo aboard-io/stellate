@@ -1,0 +1,138 @@
+# Kappore
+# Traditional (unknown), 1895
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1968
+# Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1968.
+# The repeats printed in the score are left out.
+#
+# KAPPORE: 96 BPM, A DORIAN, 1 tracks, 34 bars
+# A lively dance song, here on the bamboo flute alone. Short phrases answer each other.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "KAPPORE", bpm: 96, key: 9, scale: "DORIAN", id: "score-kappore", meter: {"num": 2, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MIN", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0]},
+  {id: "s2", name: "BARS 9-16", color: "SKY", pats: [1]},
+  {id: "s3", name: "BARS 17-24", color: "YELLOW", pats: [2]},
+  {id: "s4", name: "BARS 25-32", color: "GREEN", pats: [3]},
+  {id: "s5", name: "BARS 33-40", color: "PINK", pats: [4]},
+  {id: "s6", name: "BARS 41-48", color: "TEAL", pats: [5]},
+  {id: "s7", name: "BARS 49-56", color: "PURPLE", pats: [6]},
+  {id: "s8", name: "BARS 57-68", color: "RED", pats: [7]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 4}, # BARS 1-8
+  {scene: "s2", bars: 4}, # BARS 9-16
+  {scene: "s3", bars: 4}, # BARS 17-24
+  {scene: "s4", bars: 4}, # BARS 25-32
+  {scene: "s5", bars: 4}, # BARS 33-40
+  {scene: "s6", bars: 4}, # BARS 41-48
+  {scene: "s7", bars: 4}, # BARS 49-56
+  {scene: "s8", bars: 6}, # BARS 57-68
+]
+
+# ---- 1 SHAKUHACHI
+let shakuhachi = {
+  name: "SHAKUHACHI", mode: "POLY", color: "ORANGE", level: 70, sends: [0, 0, 28], follow: "OFF",
+}
+shakuhachi.patterns = [
+  {name: "1-8", "len": 64, notes: [
+    [0, "A4", 2, 85], [2, "A4", 2, 76], [4, "E5", 2, 83], [6, "D5", 2, 78], [8, "E5", 4, 88], [12, "E5", 3, 83],
+    [15, "E5", 1, 79],
+    [16, "E5", 2, 88], [18, "B5", 1, 82], [19, "B5", 1, 82], [20, "B5", 2, 86], [22, "F#5", 2, 80],
+    [24, "A5", 4, 90],
+    [34, "G4", 2, 75], [36, "A4", 6, 80], [42, "B4", 2, 77], [44, "A4", 4, 80],
+    [48, "E4", 4, 83], [52, "E4", 4, 78], [58, "G4", 2, 75], [60, "A4", 4, 80],
+  ]},
+  {name: "9-16", "len": 64, notes: [
+    [0, "G4", 2, 84], [2, "A4", 2, 76], [4, "B4", 8, 81], [12, "A4", 4, 80],
+    [16, "E4", 4, 83], [20, "E4", 4, 78], [26, "G4", 2, 75], [28, "A4", 4, 80],
+    [32, "G4", 2, 84], [34, "A4", 2, 76], [36, "B4", 4, 81], [40, "D5", 4, 87], [44, "E5", 3, 83],
+    [47, "D5", 1, 78],
+    [48, "B4", 2, 86], [50, "D5", 2, 78], [52, "E5", 4, 83], [56, "A4", 2, 85], [58, "E5", 2, 79],
+    [60, "E5", 4, 83],
+  ]},
+  {name: "17-24", "len": 64, notes: [
+    [0, "A4", 2, 85], [2, "E5", 2, 79], [4, "E5", 4, 83], [8, "F#5", 4, 89], [12, "E5", 2, 83],
+    [14, "D5", 2, 78],
+    [16, "B4", 2, 86], [18, "A4", 2, 76], [20, "B4", 4, 81], [24, "B4", 2, 86], [26, "D5", 2, 78],
+    [28, "E5", 4, 83],
+    [32, "E5", 4, 88], [36, "A4", 4, 80], [44, "B4", 2, 81], [46, "D5", 2, 78],
+    [48, "B4", 2, 86], [50, "D5", 2, 78], [52, "E5", 4, 83], [58, "E5", 2, 79], [60, "F#5", 8, 84],
+  ]},
+  {name: "25-32", "len": 64, notes: [
+    [4, "E5", 8, 83], [12, "D5", 8, 82],
+    [20, "B4", 2, 81], [22, "D5", 2, 78], [24, "B4", 2, 86], [26, "D5", 2, 78], [28, "E5", 4, 83],
+    [36, "E5", 2, 83], [38, "D5", 2, 78], [40, "B4", 2, 86], [42, "D5", 2, 78], [44, "A4", 6, 80],
+    [50, "F#4", 2, 75], [52, "E4", 4, 78], [56, "A4", 2, 85], [58, "E4", 2, 74], [60, "E4", 4, 78],
+  ]},
+  {name: "33-40", "len": 64, notes: [
+    [0, "E4", 4, 83], [4, "E4", 4, 78], [10, "G4", 2, 75], [12, "A4", 4, 80],
+    [16, "G4", 2, 84], [18, "A4", 2, 76], [20, "B4", 4, 81], [24, "D5", 4, 87], [28, "B4", 4, 81],
+    [32, "A4", 2, 85], [34, "G4", 2, 75], [36, "A4", 4, 80], [40, "E4", 2, 83], [42, "A4", 2, 76],
+    [44, "A4", 4, 80],
+    [50, "A4", 2, 76], [52, "A4", 6, 80], [58, "E4", 2, 74], [60, "D4", 4, 77],
+  ]},
+  {name: "41-48", "len": 64, notes: [
+    [0, "E4", 4, 83], [6, "G4", 2, 75], [8, "A4", 4, 85], [12, "G4", 2, 79], [14, "A4", 2, 76],
+    [16, "B4", 4, 86], [20, "D5", 4, 82], [24, "E5", 2, 88], [26, "D5", 2, 78], [28, "B4", 2, 81],
+    [30, "D5", 2, 78],
+    [32, "E5", 4, 88], [36, "A4", 2, 80], [38, "E5", 2, 79], [40, "E5", 4, 88], [44, "A4", 2, 80],
+    [46, "E5", 2, 79],
+    [48, "E5", 4, 88], [52, "F#5", 4, 84], [56, "E5", 2, 88], [58, "D5", 2, 78], [60, "B4", 2, 81],
+    [62, "A4", 2, 76],
+  ]},
+  {name: "49-56", "len": 64, notes: [
+    [0, "B4", 4, 86], [4, "B4", 2, 81], [6, "D5", 2, 78], [8, "E5", 4, 88], [12, "E5", 4, 83],
+    [16, "A4", 4, 85], [24, "B4", 2, 86], [26, "D5", 2, 78], [28, "B4", 2, 81], [30, "D5", 2, 78],
+    [32, "E5", 4, 88], [38, "E5", 2, 79], [40, "F#5", 8, 89],
+    [48, "E5", 8, 88], [56, "D5", 8, 87],
+  ]},
+  {name: "57-68", "len": 96, notes: [
+    [0, "B4", 2, 86], [2, "D5", 2, 78], [4, "B4", 2, 81], [6, "D5", 2, 78], [8, "E5", 4, 88],
+    [16, "E5", 2, 88], [18, "D5", 2, 78], [20, "B4", 2, 81], [22, "D5", 2, 78], [24, "A4", 6, 85],
+    [30, "F#4", 2, 75],
+    [32, "E4", 4, 83], [36, "A4", 2, 80], [38, "E4", 2, 74], [40, "E4", 4, 83], [44, "E4", 4, 78],
+    [48, "E4", 4, 83], [54, "G4", 2, 75], [56, "A4", 4, 85], [60, "G4", 2, 79], [62, "A4", 2, 76],
+    [64, "B4", 4, 86], [68, "D5", 4, 82], [72, "B4", 4, 86], [76, "A4", 2, 80], [78, "G4", 2, 75],
+    [80, "A4", 4, 85], [84, "E4", 2, 78], [86, "A4", 2, 76], [88, "A4", 4, 85],
+  ]},
+]
+
+# ---- the sounds
+# SHAKUHACHI
+shakuhachi.patch = {
+  name: "SHAKUHACHI", cut: 92, keytrack: 40, fenv: 15, menv: {a: 30, d: 400, s: 20}, gain: -4.8,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "SHAKUHACHI", vel: 55, env: {a: 60, d: 2000, r: 400}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {
+      "type": "OSC", wave: 6, pos: 60, level: 16, vel: 85, env: {a: 50, d: 200, s: 10, r: 200}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{}, {}, {rate: 85, delay: 400}],
+  mod: [{src: 7, dst: "PITCH", amt: 8}, {src: 5, dst: "CUTOFF", amt: 14}, {src: 12, dst: "PITCH", amt: 0.5}],
+}
+
+data.tracks = [shakuhachi]
+song.put value=data

@@ -6,6 +6,7 @@
 
 const CATEGORIES = [
   { id: 'all', label: 'ALL', badge: 'ALL' },
+  { id: 'docs', label: 'DOCS TO PLAY', badge: 'DOC' },
   { id: 'studios', label: 'STUDIOS & LABS', badge: 'APP' },
   { id: 'songs', label: 'SONGS & PIECES', badge: 'MUS' },
   { id: 'genres', label: 'GENRES', badge: 'GNR' },
@@ -15,6 +16,15 @@ const CATEGORIES = [
   { id: 'pictures', label: 'VIDEO SCENES', badge: 'VID' },
   { id: 'manual', label: 'MANUAL', badge: 'DOC' },
 ];
+
+// the old manual's chapters (ui/manual) and the document that has taken each one's place: its address leads there
+const MANUAL_DOCS = {
+  arrange: 'timeline', audio: 'live', band: 'genres', chip: 'chips', chords: 'chords', cubes: 'cubes', design: 'effects', doomed: 'effects-rack',
+  driver: 'chips', files: 'files', genre: 'genres', library: 'effects-rack', machine: 'first-song', memory: 'memory', mix: 'mixing', mod: 'modulation',
+  notes: 'notes', paint: 'pictures', sample: 'samples', sound: 'sound', studios: 'live', table: 'cubes', vid: 'video',
+};
+/** the document in place of a chapter ('manual:mix', 'mix', 'mix.json'), or '' */
+const manualDoc = id => MANUAL_DOCS[String(id || '').replace(/^manual:|\.json$/g, '')] || '';
 
 const BUILTIN_GENRES = [
   { id: 'house', name: 'House', bpm: 124, scale: 'MINOR', family: 'ELECTRONIC', about: 'Four-on-the-floor kick, off-beat hats, warm minor 7th stabs.' },
@@ -153,16 +163,17 @@ function buildCatalog(sources) {
   // 2. Songs & Repertoire
   for (const sg of (idx.songs || [])) {
     byCat.songs.push({
-      uid: 'song:' + sg.file,
+      uid: 'song:' + String(sg.file).replace(/\.json$/, ''),
       cat: 'songs',
       kind: 'song',
-      id: sg.file,
+      id: String(sg.file).replace(/\.json$/, ''),
       file: sg.file,
       title: String(sg.name || sg.file).toUpperCase(),
       badge: (sg.bpm || 120) + ' BPM',
-      sub: (sg.bars || 0) + ' bars · Song JSON',
+      sub: (sg.bars || 0) + ' bars · SPL song',
       about: String(sg.about || 'Double-click to load song into the Timeline.'),
-      path: 'songs/' + sg.file,
+      path: 'spl/songs/' + String(sg.file).replace(/\.json$/, '.spl'),
+      made: 'songs/' + sg.file, // (what the script makes, ready made: the picture of it)
       splCat: 'songs',
       tone: 'green',
       raw: sg,
@@ -220,7 +231,8 @@ function buildCatalog(sources) {
         about: Array.isArray(rawG.who) && rawG.who.length
           ? ('Ensemble: ' + rawG.who.join(', ') + (rawG.tradition && rawG.tradition !== fam ? ' · Tradition: ' + rawG.tradition : ''))
           : (rawG.about || (fam + ' genre profile.')),
-        path: '',
+        path: 'spl/genres/' + String(rawG.name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-') + '.spl', // (tools/genres.js names them)
+        splCat: 'genres',
         tone: 'amber',
         raw: rawG,
       });
@@ -371,13 +383,13 @@ function buildCatalog(sources) {
       badge: (fx.cost || 0) + ' CYC',
       sub: 'DSP-88 custom Micro-FX',
       about: String(fx.about || 'Double-click to install onto the active track.'),
-      path: 'micro/' + (fx.file || (fx.id + '.json')),
-      splCat: 'micro',
+      path: fx.path || 'micro/' + (fx.file || (fx.id + '.json')),
+      splCat: fx.path ? 'effects' : 'micro',
       tone: 'cyan',
     });
   }
 
-  // 6. Samples & Aging
+  // 6. Samples and aging
   for (const ls of lossList) {
     byCat.samples.push({
       uid: 'aging:' + ls.id,
@@ -435,15 +447,20 @@ function buildCatalog(sources) {
       id: m.id,
       title: String(m.title || m.id).toUpperCase(),
       badge: 'MANUAL',
-      sub: 'Owner\'s Manual chapter',
-      about: 'Double-click to open in the clean editorial reader.',
+      sub: 'Chapter of the manual',
+      about: 'What each icon in the machine is a picture of, by where it is used.',
       path: 'manual/' + (m.file || (m.id + '.json')),
       splCat: 'manual',
       tone: 'blue',
     });
   }
 
+  // 9. Documents with cells that run (ui/docs, doc-page.js)
+  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
+    sub: d.cells + ' cells to run and change', about: d.about, path: 'docs/' + d.name + '.md', splCat: 'docs', tone: 'blue' }));
+
   const all = [
+    ...byCat.docs,
     ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
     ...byCat.racks, ...byCat.samples, ...byCat.pictures, ...byCat.manual,
   ];
@@ -472,6 +489,7 @@ function classifyAction(item) {
   if (item.kind === 'learn_studio') return 'workspace_learn_studio';
   if (item.kind === 'ear') return 'workspace_ear';
   if (item.kind === 'manual') return 'workspace_manual';
+  if (item.kind === 'doc') return 'workspace_doc';
   if (item.kind === 'cof') return 'open_cof';
   if (item.kind === 'song') return 'load_song';
   if (item.kind === 'components') return 'open_components';
@@ -480,7 +498,7 @@ function classifyAction(item) {
   if (item.kind === 'genre' || item.kind === 'custom_genre') return 'use_genre';
   if (item.kind === 'micro') return 'install_micro';
   if (item.kind === 'aging') return 'apply_aging';
-  if (item.kind === 'picture') return 'add_picture';
+  if (item.kind === 'picture') return 'workspace_picture';
   if (item.kind === 'sample_cd') return 'filter_samples';
   return 'inspect';
 }
@@ -494,15 +512,18 @@ const runtime = {
   selUid: '',
   workspace: null, // { type, id, title, badge, path, splCat }
   lastMountKey: '',
-  manualChapter: 'machine',
+  manualChapter: 'icons',
+  docAt: '', // (the heading or the cell of the open document that the address names)
   genresCatalog: null,
   genresLoading: false,
 };
 
 function stopAll() {
+  if (root.S88DocPage) root.S88DocPage.stop();
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
+  if (root.S88MachineFrame) root.S88MachineFrame.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }
 
@@ -524,8 +545,9 @@ function launchItem(item, host, container) {
   if (!item) return;
   const act = classifyAction(item);
   if (act === 'workspace_lab' || act === 'workspace_room' || act === 'workspace_fux' ||
-      act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_learn_studio' ||
-      act === 'workspace_ear' || act === 'workspace_manual') {
+      act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
+      act === 'workspace_ear' || act === 'workspace_manual' || act === 'workspace_doc') {
+    if (act === 'workspace_doc') runtime.docAt = '';
     stopAll();
     runtime.workspace = {
       type: act,
@@ -556,8 +578,6 @@ function launchItem(item, host, container) {
     if (host && host.installMicro) host.installMicro(item.id, item.file, item.title);
   } else if (act === 'apply_aging') {
     if (host && host.applyAging) host.applyAging(item.id);
-  } else if (act === 'add_picture') {
-    if (host && host.addPicture) host.addPicture(item.id, item.title);
   } else if (act === 'filter_samples') {
     if (host && host.selectSampleCd) host.selectSampleCd(item.id);
     runtime.cat = 'samples';
@@ -618,7 +638,7 @@ function renderWorkspace(container, host) {
         mount(container, host, { force: true });
       }
     };
-    root.S88StudioRunner.mountRoom(stage, { id: ws.id, path: ws.path, title: ws.title }, sHost);
+    root.S88StudioRunner.mountRoom(stage, { id: ws.id, path: ws.path, title: ws.title, source: ws.source || '' }, sHost);
   } else if (ws.type === 'workspace_fux' && root.S88Learn) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     const hasCourse = !!(root.S88Learn.state && root.S88Learn.state.courses && root.S88Learn.state.courses.counterpoint && root.S88Learn.state.courses.counterpoint.phases && root.S88Learn.state.courses.counterpoint.phases.length);
@@ -645,63 +665,30 @@ function renderWorkspace(container, host) {
     const lHost = host && host.makeLearnHost ? host.makeLearnHost() : {};
     root.S88Learn.mountStudiosStage(stage, ws.id, lHost);
   } else if (ws.type === 'workspace_tutorial') {
-    mountTutorialReader(stage, ws.id, host);
+    mountTutorial(stage, ws, host);
+  } else if (ws.type === 'workspace_picture') {
+    if (root.S88MachineFrame) root.S88MachineFrame.mount(stage, { kind: 'picture', id: ws.id, title: ws.title, about: 'The script draws it. Edit the script to change it.' },
+      { source: () => host.openInSystem('spl/pictures/' + ws.id + '.spl', ws.title, 'pictures', ws.id) });
   } else if (ws.type === 'workspace_ear') {
     mountEarTrainer(stage, host);
+  } else if (ws.type === 'workspace_doc' && root.S88DocPage) {
+    root.S88DocPage.mount(stage, ws.id, Object.assign({ at: runtime.docAt }, host && host.makeStudioHost ? host.makeStudioHost() : {}));
   } else if (ws.type === 'workspace_manual') {
     mountManualReader(stage, ws.id, host);
   }
 }
 
-function mountTutorialReader(stage, tutId, host) {
-  let stepIdx = 0;
-  let steps = [];
-  let meta = { title: tutId.toUpperCase(), about: '' };
-  const paint = () => {
-    const cur = steps[stepIdx];
-    const nav = steps.map((s, i) => `<button type="button" class="p-btn ${i === stepIdx ? 'active t-amber' : ''}" data-tut-i="${i}">${i + 1}. ${esc(s.title || ('Step ' + (i + 1)))}</button>`).join('');
-    stage.innerHTML = `
-      <div class="raw-card sys-tut-wrap">
-        <div class="raw-card-title">${esc(meta.title || tutId.toUpperCase())}</div>
-        ${meta.about ? `<div class="raw-learn-prose">${esc(meta.about)}</div>` : ''}
-        <div class="raw-cluster">${nav || '<span class="sr-mono">Loading tutorial steps...</span>'}</div>
-        ${cur ? `
-          <div class="raw-card">
-            <div class="raw-card-title">STEP ${stepIdx + 1}/${steps.length} · ${esc(cur.title || '')}</div>
-            <div class="raw-learn-prose">${esc(cur.say || cur.text || cur.body || '')}</div>
-            ${cur.code ? `<pre class="raw-doc-pre">${esc(cur.code)}</pre>` : ''}
-            <div class="raw-cluster">
-              ${cur.code ? `<button type="button" class="p-btn t-green" data-tut-run="1">▶ RUN STEP</button>` : ''}
-              <button type="button" class="p-btn" data-tut-mv="-1">PREV</button>
-              <button type="button" class="p-btn t-amber" data-tut-mv="1">NEXT →</button>
-            </div>
-          </div>` : ''}
-      </div>`;
-    stage.querySelectorAll('[data-tut-i]').forEach(b => b.addEventListener('click', () => { stepIdx = Number(b.getAttribute('data-tut-i')); paint(); }));
-    stage.querySelectorAll('[data-tut-mv]').forEach(b => b.addEventListener('click', () => {
-      stepIdx = Math.max(0, Math.min(Math.max(0, steps.length - 1), stepIdx + Number(b.getAttribute('data-tut-mv'))));
-      paint();
-    }));
-    const runB = stage.querySelector('[data-tut-run]');
-    if (runB && cur && cur.code && host && host.runSplCode) {
-      runB.addEventListener('click', () => host.runSplCode(cur.code));
-    }
-  };
-  paint();
-  if (host && host.loadTutorialData) {
-    host.loadTutorialData(tutId).then(res => {
-      if (res) {
-        steps = Array.isArray(res.steps) ? res.steps : [];
-        if (res.meta) meta = res.meta;
-      }
-      paint();
-    });
-  }
+/** a tutorial, on the machine it teaches: it watches each step being done */
+function mountTutorial(stage, ws, host) {
+  if (!root.S88MachineFrame) return;
+  const sHost = host && host.makeStudioHost ? host.makeStudioHost() : {};
+  root.S88MachineFrame.mount(stage, { kind: 'tutorial', id: ws.id, title: ws.title, about: 'Follow the steps on the screen. It watches what you do.' },
+    { keep: sHost.keepSong, source: () => host.openInSystem('tutorials/' + ws.id + '.json', ws.title, 'tutorials', ws.id) });
 }
 
 function mountEarTrainer(stage, host) {
   const paint = () => {
-    const st = (host && host.getEarState) ? host.getEarState() : { prompt: 'Listen & identify the interval', opts: ['m2', 'M2', 'm3', 'M3', 'P4', 'P5', 'P8'], score: 0, streak: 0, feedback: '' };
+    const st = (host && host.getEarState) ? host.getEarState() : { prompt: '', opts: [], score: 0, streak: 0, feedback: '' };
     const btns = (st.opts || []).map(lbl => `<button type="button" class="p-btn t-cyan" data-ear-ans="${esc(lbl)}">${esc(lbl)}</button>`).join('');
     stage.innerHTML = `
       <div class="raw-card sys-ear-wrap">
@@ -726,10 +713,20 @@ function mountEarTrainer(stage, host) {
   paint();
 }
 
+// the machine's drawn icons (os/toolkit/iconsvg.js), read when the chapter that shows them opens
+let iconsWait = null;
+const iconSvgs = () => iconsWait || (iconsWait = fetch('os/toolkit/iconsvg.js').then(r => r.text()).then(t => { const box = { S88G: {} }; new Function('window', t)(box); return box.S88G.SVG; }).catch(() => null));
+function iconSvg(set, name) {
+  const e = set && set.icons && set.icons[name];
+  if (!e) return '';
+  const ink = k => (k === 0 ? 'none' : k === 1 ? 'currentColor' : k === 2 ? e.a : e.c[k - 3]);
+  return `<svg class="raw-man-icon" viewBox="0 0 ${set.v} ${set.v}" aria-hidden="true">${e.p.map(q => `<path d="${q[0]}" fill="${ink(q[1])}" stroke="${ink(q[2])}" stroke-width="${q[3]}" opacity="${q[4]}"${q[5] ? ' fill-rule="evenodd"' : ''} stroke-linejoin="round" stroke-linecap="round"/>`).join('')}</svg>`;
+}
+
 function mountManualReader(stage, chapterId, host) {
   const list = (host && host.getSources && host.getSources().manual) || [];
-  let curId = chapterId || (list[0] && list[0].id) || 'machine';
-  let blocks = [];
+  let curId = chapterId || (list[0] && list[0].id) || 'icons';
+  let blocks = [], svgs = null;
   const load = async id => {
     curId = id;
     runtime.manualChapter = id;
@@ -742,6 +739,7 @@ function mountManualReader(stage, chapterId, host) {
       } else {
         blocks = [{ kind: 'h1', text: data.title || id }, { kind: 'p', text: data.lead || '' }];
       }
+      if (blocks.some(b => b.kind === 'icon_list')) svgs = await iconSvgs();
     } catch (_) {
       blocks = [{ kind: 'h1', text: id.toUpperCase() }, { kind: 'p', text: 'Could not load chapter.' }];
     }
@@ -762,7 +760,7 @@ function mountManualReader(stage, chapterId, host) {
       if (b.kind === 'note') return `<p class="raw-man-note">${esc(t)}</p>`;
       if (b.kind === 'area') return `<div class="raw-man-entry"><div class="raw-man-entry-hd"><span class="raw-man-entry-name">${esc(b.name || '')}</span>${b.where ? `<span class="raw-man-where">${esc(b.where)}</span>` : ''}</div>${t ? `<p class="raw-man-p">${esc(t)}</p>` : ''}</div>`;
       if (b.kind === 'howto') return `<div class="raw-man-howto">${b.title ? `<h3 class="raw-man-h3">${esc(b.title)}</h3>` : ''}<ol class="raw-man-steps">${(b.steps || []).map(st => `<li>${esc(st)}</li>`).join('')}</ol></div>`;
-      if (b.kind === 'icon_list') return `<div class="raw-man-icons">${(b.items || []).map(ic => `<div class="raw-man-icon-row"><span class="raw-man-icon-nm">${esc(ic.name || '')}</span><span class="raw-man-icon-desc">${esc(ic.desc || '')}</span></div>`).join('')}</div>`;
+      if (b.kind === 'icon_list') return `<div class="raw-man-icons">${(b.items || []).map(ic => `<div class="raw-man-icon-row">${iconSvg(svgs, ic.name)}<span class="raw-man-icon-nm">${esc(ic.name || '')}</span><span class="raw-man-icon-desc">${esc(ic.desc || '')}</span></div>`).join('')}</div>`;
       return `<p class="raw-man-p">${esc(t)}</p>`;
     }).join('');
     stage.innerHTML = `
@@ -791,11 +789,12 @@ function renderInspectorHtml(item, host) {
     const a = classifyAction(item);
     if (a === 'load_song') return '▶ LOAD SONG';
     if (a === 'run_spl_music') return '▶ RUN AS MUSIC';
-    if (a === 'use_genre') return '▶ USE GENRE';
+    if (a === 'use_genre') return '▶ MAKE A SONG';
     if (a === 'install_micro') return '▶ INSTALL ON TRACK';
     if (a === 'apply_aging') return '▶ APPLY AGING';
-    if (a === 'add_picture') return '▶ ADD TO VIDEO';
+    if (a === 'workspace_picture') return '▶ WATCH';
     if (a === 'workspace_manual') return '▶ READ CHAPTER';
+    if (a === 'workspace_doc') return '▶ OPEN';
     if (a === 'filter_samples') return 'OPEN CD SAMPLES';
     return '▶ OPEN / RUN';
   })();
@@ -843,7 +842,8 @@ function renderInspectorHtml(item, host) {
       ${item.path ? `<div class="sys-insp-path">${esc(item.path)}</div>` : ''}
       <div class="raw-cluster">
         <button type="button" class="p-btn t-green" data-sys-act="run">${primaryLbl}</button>
-        ${canOpenSpl ? `<button type="button" class="p-btn t-amber" data-sys-act="spl">OPEN IN SYSTEM (SPL)</button>` : ''}
+        ${canOpenSpl ? `<button type="button" class="p-btn t-amber" data-sys-act="spl">EDIT SPL</button>` : ''}
+        ${item.kind === 'genre' || item.kind === 'custom_genre' ? `<button type="button" class="p-btn" data-sys-act="genre">${item.kind === 'genre' ? 'START MY OWN FROM IT' : 'EDIT GENRE'}</button>` : ''}
       </div>
       <div id="sys-prev-slot" class="sys-prev-slot" data-prev-uid="${esc(item.uid)}"></div>
       ${extraHtml}
@@ -966,6 +966,8 @@ function mountView(container, host, opts) {
   const runBtn = container.querySelector('[data-sys-act="run"]');
   if (runBtn && selItem) runBtn.addEventListener('click', () => launchItem(selItem, host, container));
 
+  const genreBtn = container.querySelector('[data-sys-act="genre"]');
+  if (genreBtn) genreBtn.addEventListener('click', () => { if (host && host.editGenre) host.editGenre(selItem); });
   const splBtn = container.querySelector('[data-sys-act="spl"]');
   if (splBtn && selItem && host && host.openInSystem) {
     splBtn.addEventListener('click', () => host.openInSystem(selItem.path, selItem.title, selItem.splCat || 'studios', selItem.id));
@@ -1032,6 +1034,8 @@ function setCategory(cat) {
 root.S88SysModules = {
   CATEGORIES,
   BUILTIN_GENRES,
+  MANUAL_DOCS,
+  manualDoc,
   AGING_CHAINS,
   buildCatalog,
   filterItems,

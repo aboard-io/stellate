@@ -133,7 +133,7 @@ V.keyRow = (A, it, x, y, w) => {
     label:App.keyCaption(M.song,it),lw,opts,def:0,menuW:188
   }), {short:(/** @type {number} */ i)=>G.fit(opts[i]?.label || '',width-lw-36,'small')}));
   if (dyn) K.slider('mx.ikhp',x+width+4,y+1,w-width-4,14,bindRun('insert.keyHp',A,
-    {label:'LOW CUT',lw:60,vw:46,min:0,max:127,def:0,fmt:App.cutText,col:'g3'}));
+    {label:'LOW CUT',lw:52,vw:54,min:0,max:127,def:0,fmt:App.cutText,col:'g3'}));
 };
 // the master's rows: its EQ, MONO, A/B, and the phase meter (the correlation, the mid and the side)
 /** @param {number} x @param {number} y @param {number} w */

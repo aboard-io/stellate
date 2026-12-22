@@ -137,4 +137,9 @@
 {"name":"DIODE WARM","insert":{"type":"DIODE CLIP","p":[30,50,20,60],"steps":65535,"mix":100,"gain":-7.01}},
 {"name":"DIODE HOT","insert":{"type":"DIODE CLIP","p":[75,70,50,50],"steps":65535,"mix":100,"gain":-9.68}},
 {"name":"GRAIN SHIMMER","insert":{"type":"GRANULAR","p":[25,60,65,75,70,40,0],"steps":65535,"mix":40,"gain":-0.91}},
-{"name":"GRAIN SCATTER","insert":{"type":"GRANULAR","p":[70,25,55,50,100,20,0],"steps":65535,"mix":50,"gain":5.32}}]
+{"name":"GRAIN SCATTER","insert":{"type":"GRANULAR","p":[70,25,55,50,100,20,0],"steps":65535,"mix":50,"gain":5.32}},
+{"name":"AMP CLEAN","insert":{"type":"AMP","p":[22,45,45,60,45,1],"steps":65535,"mix":100,"gain":-0.53}},
+{"name":"AMP EDGE","insert":{"type":"AMP","p":[45,45,60,60,55,1],"steps":65535,"mix":100,"gain":6.55}},
+{"name":"AMP CRUNCH","insert":{"type":"AMP","p":[62,40,65,60,60,2],"steps":65535,"mix":100,"gain":9}},
+{"name":"AMP LEAD","insert":{"type":"AMP","p":[85,45,70,55,45,2],"steps":65535,"mix":100,"gain":10.05}},
+{"name":"AMP BASS","insert":{"type":"AMP","p":[35,60,55,40,50,3],"steps":65535,"mix":100,"gain":3.67}}]

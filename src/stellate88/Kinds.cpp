@@ -13,9 +13,12 @@ namespace {
 // ---- PHYS: physical models past the pluck. A waveguide pipe (a reed, a jet), a bowed string, a modal bank (a bell,
 // a bar, a mallet's tuned bar, a disc, a tube), a string scanned as a wave
 const Model PHYS_MODELS[] = { REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO_BASS,
-    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE, MELODICA, TONEWHEEL, PIPE_ORGAN };
+    ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE, MATERIAL_VOICE,
+    TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE,
+    MELODICA, TONEWHEEL, PIPE_ORGAN }; // (32..34: Kinds.h PHYS_MELODICA)
 constexpr unsigned WIND = 0x3, BOW = 0x1e04, MODAL = 0xF8, SCAN = 0x100;
-constexpr unsigned FREE_REEDS = 0x200e000, WHEELS = 0x4000000, PIPES = 0x8000000, SKIN = 0x3f0000, LOOSE = 0xc00000;
+constexpr uint64_t FREE_REEDS = 0xe000 | 1ull << PHYS_MELODICA, WHEELS = 1ull << PHYS_TONEWHEEL, PIPES = 1ull << PHYS_PIPES;
+constexpr unsigned SKIN = 0xfe3f0000, LOOSE = 0xc00000;
 const Field PHYS_FIELDS[] = {
     { "pos", "DRAWBARS", "The drawbars: ballad, jazz, shout, gospel, all out", WHEELS },
     { "posY", "PERC", "Percussion as a note is struck", WHEELS },
@@ -213,16 +216,36 @@ const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 
 // ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
 // real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
-// electric bass, picked), 5 UPRIGHT (a double bass, plucked)
-const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT };
+// electric bass, picked), 5 UPRIGHT (a double bass, plucked), 6 HARP, 7 UKULELE, 8 BANJO, 9 SITAR, 10 MANDOLIN, 11 OUD,
+// 12 KOTO, 13 DULCIMER (hammered). HARP, KOTO and DULCIMER have a string a key, and no neck
+const Model GUITAR_MODELS[] = { GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
+    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER };
 const Field GUITAR_FIELDS[] = {
     { "pos", "PICK", "What plucks: flesh, a nail, then a hard pick", 0 },
     { "posY", "PLUCK", "Where it is plucked: near the bridge, or over the neck", 0 },
-    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0 },
+    { "posZ", "NECK", "Where the hand plays: first position, or up the neck", 0xFBF },
     { "damp", "DECAY", "How long the strings ring. Low is muted", 0 },
-    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x23 },
+    { "snap", "BODY", "How much the body rings, knocks and takes from the strings", 0x3FE3 },
     { "snap", "PICKUP", "Where the pickup sits: by the bridge, thin, to the neck, full", 0x1C },
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
+};
+
+// ---- STRUCK (docs/STRUCK.md, StruckKeys.h): struck and plucked keyboards, bars and bells by physical model, each measured
+// from recordings of a real one. The model is the instrument. Bits: 0 TINE, 1 REED, 2 PIANET, 3 CLAVINET, 4 HARPSICHORD, 5 STAGE GRAND, 6 MARIMBA, 7 VIBES, 8 XYLOPHONE, 9 GLOCK, 10 CELESTA, 11 CROTALES, 12 CHIMES, 13 MUSIC BOX, 14 KALIMBA, 15 STEEL PAN, 16 UPRIGHT, 17 GRAND
+const Model STRUCK_MODELS[] = { STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT, STRUCK_GRAND };
+const Field STRUCK_FIELDS[] = {
+    { "pos", "HAMMER", "What strikes: soft to hard. The middle is as it was measured", 0x3002F },
+    { "pos", "PLECTRUM", "The quill, soft to hard", 0x10 },
+    { "pos", "MALLET", "What strikes: soft yarn to hard plastic", 0xFFC0 },
+    { "posY", "PLACE", "Where it is struck or plucked", 0 },
+    { "posZ", "PICKUP", "The pickup: level with the tine or reed, mellow; to one side, barking", 0x7 },
+    { "posZ", "STIFF", "How stiff the strings are: their partials pulled sharp", 0x30038 },
+    { "posZ", "TUBE", "The resonators under the bars, shut to open", 0x5C0 },
+    { "damp", "DECAY", "How long it rings. 50 as measured", 0 },
+    { "snap", "NOISE", "The knock of the blow and the thump of the frame", 0 },
+    { "cons", "MOTOR", "The fans in the resonators: still at 0, then slow to fast", 0x80 },
+    { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
+    { "cons", "4 FOOT", "A second choir of strings an octave up", 0x10 },
 };
 
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
@@ -244,6 +267,7 @@ const Def DEFS[] = {
     S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
     S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
+    S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (StruckKeys.cpp)
 };
 #undef S88_KIND
 

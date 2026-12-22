@@ -1,0 +1,137 @@
+# Lagrima
+# Francisco Tarrega (1852-1909), 1909
+# Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=2103
+# Licence: Public Domain (Mutopia Project). Encoded by Jeffrey Olson, Mutopia-2016/01/24-2103.
+# The arrangement for two guitars is by J. J. Olson, given to the public domain.
+#
+# LAGRIMA: 72 BPM, E MAJOR, 2 tracks, 30 bars
+# A tiny piece in two halves: E major, then E minor. Here two guitars share it.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "LAGRIMA", bpm: 72, key: 4, scale: "MAJOR", id: "score-tarrega-lagrima", meter: {"num": 3, den: 4},
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {id: "p1", name: "HOME", chords: [{deg: "I", q: "MAJ", inv: 0, beats: 16}]},
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "BARS 1-8", color: "ORANGE", pats: [0, 0]},
+  {id: "s2", name: "BARS 17-24", color: "SKY", pats: [1, 1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s1", bars: 6}, # BARS 1-8
+  {scene: "s2", bars: 6}, # BARS 17-24
+  {scene: "s2", bars: 6}, # BARS 17-24
+  {scene: "s1", bars: 6}, # BARS 1-8
+]
+
+# ---- 1 GUITAR 1
+let guitar_1 = {
+  name: "GUITAR 1", mode: "POLY", color: "ORANGE", level: 76, pan: -16, sends: [0, 0, 24], follow: "OFF",
+}
+guitar_1.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "G#4", 4, 87], [2, "B3", 2, 74], [4, "A4", 4, 83], [6, "B3", 2, 74], [8, "B4", 4, 84],
+    [10, "B3", 2, 74], [12, "F#4", 12, 86],
+    [24, "G#4", 4, 87], [26, "B3", 2, 74], [28, "A4", 4, 83], [30, "B3", 2, 74],
+    [32, "B4", 4, 84], [34, "B3", 2, 74], [36, "F#4", 12, 86],
+    [48, "E5", 4, 91], [52, "D#5", 4, 86], [56, "C#5", 4, 85], [60, "B4", 4, 89], [62, "G#4", 2, 78],
+    [64, "C#4", 2, 79], [66, "E4", 2, 77], [68, "F#4", 2, 81], [70, "A4", 2, 79], [72, "G#4", 4, 87],
+    [74, "E4", 2, 77], [76, "C#4", 2, 79], [78, "F#4", 4, 77],
+    [82, "A3", 2, 73], [82, "D#4", 2, 76], [84, "G#3", 8, 82], [84, "E4", 8, 86],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [0, "G4", 2, 87], [2, "C5", 2, 80], [4, "B4", 2, 84], [6, "E4", 2, 77], [8, "D#4", 4, 80],
+    [8, "F#4", 2, 81], [10, "G4", 2, 78], [12, "E4", 12, 86], [14, "C4", 2, 75],
+    [16, "B3", 2, 78], [18, "A3", 2, 73], [20, "G3", 2, 77], [22, "A3", 2, 73], [24, "B3", 4, 83],
+    [26, "E5", 2, 82], [30, "C5", 2, 80],
+    [34, "A4", 2, 79], [36, "D#4", 8, 85], [36, "F#4", 8, 86], [46, "F#4", 2, 77],
+    [48, "G4", 4, 87], [50, "B3", 2, 74], [52, "A4", 4, 83], [54, "B3", 2, 74], [56, "B4", 4, 84],
+    [58, "B3", 2, 74], [60, "D5", 2, 90], [62, "C5", 2, 80],
+    [64, "B4", 2, 84], [66, "A4", 2, 79], [68, "G4", 2, 82], [70, "F#4", 2, 77], [72, "E4", 4, 86],
+    [74, "B3", 2, 74], [76, "F#4", 4, 81], [78, "C4", 2, 75],
+    [80, "B3", 4, 78], [82, "A3", 2, 73], [84, "G3", 8, 82], [84, "E4", 8, 86],
+  ]},
+]
+
+# ---- 2 GUITAR 2
+let guitar_2 = {
+  name: "GUITAR 2", mode: "POLY", color: "SKY", level: 76, pan: 16, sends: [0, 0, 24], follow: "OFF",
+}
+guitar_2.patterns = [
+  {name: "1-8", "len": 96, notes: [
+    [0, "E3", 4, 76], [4, "F#3", 4, 72], [8, "G#3", 4, 73], [12, "D#3", 8, 76], [14, "B3", 2, 70],
+    [16, "A3", 2, 73], [18, "B3", 2, 70], [20, "B2", 4, 69], [22, "B3", 2, 70], [24, "E3", 4, 76],
+    [28, "F#3", 4, 72],
+    [32, "G#3", 4, 73], [36, "D#3", 8, 76], [38, "B3", 2, 70], [40, "A3", 2, 73], [42, "B3", 2, 70],
+    [44, "B2", 4, 69], [46, "B3", 2, 70],
+    [48, "C#4", 4, 80], [50, "E4", 2, 72], [52, "B3", 4, 74], [54, "E4", 2, 72], [56, "A3", 4, 73],
+    [58, "F#4", 2, 73], [60, "B3", 4, 79],
+    [64, "C#4", 8, 75], [72, "B3", 4, 79], [76, "A#3", 4, 74],
+    [80, "B2", 4, 69], [84, "E3", 4, 76], [88, "E2", 4, 66],
+  ]},
+  {name: "17-24", "len": 96, notes: [
+    [0, "E2", 8, 71], [0, "B3", 8, 79], [8, "B2", 4, 69], [8, "A3", 4, 73], [12, "E2", 12, 71],
+    [14, "A3", 2, 69],
+    [16, "G3", 2, 72], [18, "F#3", 2, 68], [20, "E3", 2, 71], [22, "F#3", 2, 68], [24, "E2", 4, 71],
+    [24, "G3", 4, 77], [28, "A3", 4, 73],
+    [32, "F#3", 4, 72], [36, "B2", 8, 74], [38, "B3", 2, 70], [40, "C4", 2, 75], [42, "B3", 2, 70],
+    [44, "B3", 4, 74],
+    [48, "E3", 4, 76], [52, "F#3", 4, 72], [56, "G3", 4, 72], [60, "A2", 12, 73],
+    [72, "G2", 4, 72], [74, "G3", 2, 68], [76, "A2", 4, 68], [78, "A3", 2, 69],
+    [80, "B2", 4, 69], [82, "D#3", 2, 67], [84, "E3", 4, 76], [88, "E2", 4, 66],
+  ]},
+]
+
+# ---- the sounds
+# GUITAR 1
+guitar_1.patch = {
+  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 86, delay: 200, depth: 0}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+# GUITAR 2
+guitar_2.patch = {
+  name: "NYLON GUITAR", cut: 96, keytrack: 35, fenv: 14, menv: {a: 0, d: 800}, gain: -0.52,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 4000, s: 0}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 86, delay: 200, depth: 0}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 1.04},
+    {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+  ],
+}
+
+data.tracks = [guitar_1, guitar_2]
+song.put value=data

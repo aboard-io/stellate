@@ -76,6 +76,17 @@ module.exports = (H, assert) => {
     const st = St.check(); if (st.length) bad.push('the state store drifted: ' + st.slice(0, 3).join(', '));
     return bad;
   }
+  // KEEP=1: a fault of the drawing (or a transport started) is written down and the walk goes on, so one walk lists them
+  // all; the list fails it at the end. A thrown error, a song that is wrong or an undo that is not still stops it
+  const KEEP = !!process.env.KEEP, kept = new Map(), SOFT = /^(text overflows|clickable without|without a tooltip|a list row crosses|off the screen|controls overlap|the transport left)/;
+  function keep(why, said) {
+    if (!KEEP || !why.every(w => SOFT.test(w) || /^after /.test(w))) return false;
+    for (const w of why) if (SOFT.test(w)) for (const one of w.replace(/^([^:]+): /, '$1\u0000').split('\u0000').slice(1).join('').split(/, (?=[a-z][\w.]*[ .×])/)) { const k = w.split(':')[0] + ': ' + one.replace(/\d+(\.\d+)?/g, '#').slice(0, 80); if (!kept.has(k)) kept.set(k, w.split(':')[0] + ': ' + one.slice(0, 160) + '   [' + said + ']'); }
+    for (const l of [K.lint, K.cmdless, K.tipless, K.rowLint, K.bounds, K.overlaps]) l.clear();
+    if (V.playing()) M.stop();
+    return true;
+  }
+  const keptList = () => { const l = [...kept.values()].sort(); kept.clear(); return l; };
   // back to the start: the song, the store, the transport
   let start = null;
   const BOOT = O.clone(M.song); // (the song as the screen booted: the LO-RES walk starts from it, whatever ran before)
@@ -91,8 +102,9 @@ module.exports = (H, assert) => {
   // the ruler is the PLAY he asked for there: "Clicking a bar above the patterns should move to the beginning of that
   // section and start playing". COMPOSE's NEW SONG, ANOTHER, MIX IN and a double-click on a genre play what they make
   // (Paul: to hear it at once, docs/STELLATE88.md 34); VID's SIGN ON puts the cable channel on the air (43.12); GENRE DESIGN's
-  // HEAR IT is COMPOSE's NEW SONG in the genre being designed (49) COURSES' HEAR plays the example or the line through the transport (spec 54)
-  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.reseed']);
+  // HEAR IT and MAKE THE SONG are COMPOSE's NEW SONG in the genre being designed (49) COURSES' HEAR plays the example or the line through the transport (spec 54)
+  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.hand', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.make', 'design.genre.reseed']);
+  { const has = STARTS.has.bind(STARTS); STARTS.has = id => /^room\.|^go\.studios$/.test(id) || has(id); } // (a studio's music goes round while it is open: keepPlaying, rooms.js)
   async function run(step) {
     const c = C.get(step.id); if (!c || !inForce(c) || !C.when(step.id, step.args)) return 'skip';
     const stopped = V.chart().state === 'STOPPED' && !V.playing(), n0 = H.calls.length;
@@ -163,7 +175,8 @@ module.exports = (H, assert) => {
       seenEdge.add(from + '|' + id);
       const to = node(), e = from + '\u0000' + to; if (!edges.has(e)) edges.set(e, new Set()); edges.get(e).add(id);
       const bad = res === 'ok' ? await check(i) : [res];
-      if (bad.length) failure = { at: i, why: bad };
+      if (bad.length && !keep(bad, to + ' after ' + id + ' ' + JSON.stringify(step.args).slice(0, 90))) failure = { at: i, why: bad };
+      else if (bad.length && V.playing()) await settle();
     }
     // FULL SCREEN and back, the HI-RES walk's last steps. It does not take them on its way (vid.full's gen draws nothing:
     // the screen it leaves is the picture alone, with no other command of the page in force), so it takes them here, the
@@ -201,6 +214,7 @@ module.exports = (H, assert) => {
       assert.fail('step ' + failure.at + ': ' + failure.why.join('\n') + '\nshrunk from ' + steps.length + ' to ' + small.length + ' steps; the replay:\n' + small.map(s => '  ' + s.id + ' ' + JSON.stringify(s.args)).join('\n') + (again ? '\nwhich fails with: ' + again.why.join(' | ') : '\n(the replay alone passes: the failure needs the steps before)'));
     }
     await reset();
+    if (KEEP) { const l = keptList(); assert(!l.length, l.length + ' faults of the drawing:\n' + l.join('\n')); return; }
     allReached(never, 'every registered command is reached');
   }
   // ======================================================================= LO-RES, by touch (spec 13.7)
@@ -266,7 +280,7 @@ module.exports = (H, assert) => {
     const routes = LO.routes(), want = [...routes.keys()].filter(id => !LO.excluded(id)), wantSet = new Set(want);
     const unreached = () => want.filter(id => !C.reached.has(id));
     const log = [], trail = {}, key = h => h.id + (h.args ? JSON.stringify(h.args) : '');
-    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => /^course\.s[A-Z]/.test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); return { top, hs: K.hits.filter(h => ((h.layer || 0) === top || strip(h)) && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way)
+    const screen = () => { H.frames(1); if (!U.lo.on) { C.exec('view.lores', { on: 1 }); H.frames(2); } const strip = h => (U.course && !U.course.open ? /^course\./ : /^course\.s[A-Z]/).test(h.id), top = Math.max(0, ...K.hits.filter(h => !strip(h)).map(h => h.layer || 0)); const over = K.hits.reduce((k, h, i) => h.modal && (h.layer || 0) === top ? i : k, -1); return { top, hs: K.hits.filter((h, i) => ((h.layer || 0) === top || strip(h)) && i > over && acts(h) && h.w >= 1 && h.h >= 1) }; }; // (a course tucked away, its strip at the foot: over the page, not in its way; what a modal thing covers, as a cube on the whole screen, no finger reaches)
     // one gesture on a control, then the invariants; what it ran
     async function act(pick, how) {
       execd = [];
@@ -280,6 +294,8 @@ module.exports = (H, assert) => {
       const ran = [...C.reached.entries()].filter(([id, k]) => k !== (was.get(id) || 0)).map(([id]) => id);
       if (stopped && !ran.some(id => STARTS.has(id)) && (V.playing() || V.chart().state !== 'STOPPED')) failure = { why: ['the transport left STOPPED without a PLAY, LOOP or REC: ' + ran.join(' ')] };
       else { const bad = await check(n, Doc.history.length !== len0 || Doc.history[Doc.history.length - 1] !== top0); if (bad.length) failure = { why: bad.concat(['after ' + g + ' on ' + pick.id + ' (ran ' + ran.join(' ') + ')']) }; }
+      if (failure && keep(failure.why, node() + ' after ' + g + ' on ' + pick.id)) failure = null;
+      if (n % 200 === 0) H.calls.length = 0; // (what was sent to the engine: whole songs, and nobody reads them here)
       if (n % 1500 === 0) Doc.clearHistory(); // (the undo history grows with every gesture: let it go now and then)
       return ran;
     }
@@ -316,6 +332,11 @@ module.exports = (H, assert) => {
         const c = C.get(id), need = (() => { try { const x = c.needs && c.needs(C.ctx()); return x && routes.has(x[0]) && C.when(x[0], x[1]) ? x[0] : null; } catch (e) { return null; } })();
         const tapIt = h => { const [x, y] = H.center(h); H.frames(1); H.down(x, y, touch); H.up(x, y, touch); H.frames(1); return 'tap'; }, again = pick0 => (local.get('reach:' + key(pick0)) || 0);
         let pick = mine[0] || null, how = !pick ? firm : again(pick) === 0 ? firm : pick.click && again(pick) === 1 ? tapIt : pick.w * pick.h > 3000 ? null : firm; // (first its own gesture, then a tap, then a big one anywhere)
+        // (in the way of where it lives: a cube on the whole screen, BACK; a guided lesson, whose strip lies over the tabs: its CARD, then STOP)
+        if (!pick && top < 2 && !U.lo.sheet) {
+          if (U.cubeFocus) pick = hs.find(h => /\.fx\.back$/.test(h.id)) || null;
+          else if (U.course && U.course.shown && U.lo.tab === 'notes' && rt.page && !/^course\./.test(id)) { const nx0 = LO.navTo(rt.page, null)[0]; if (nx0 && nx0[1].tab !== 'notes') pick = hs.find(h => h.id === 'course.stop') || hs.find(h => h.id === 'course.sCard') || null; }
+        }
         // (a region that says where its things are, as the roll its notes: a finger on one of them, in turn)
         if (pick && pick.spots && again(pick) >= 1) { const sp = (pick.spots() || []).filter(([sx, sy]) => sx >= pick.x && sy >= pick.y && sx < pick.x + pick.w && sy < pick.y + pick.h); if (sp.length) { const [sx, sy] = sp[(again(pick) - 1) % sp.length]; how = () => { H.frames(1); H.down(sx, sy, touch); H.up(sx, sy, touch); H.frames(1); return 'tap'; }; } }
         if (pick) local.set('reach:' + key(pick), (local.get('reach:' + key(pick)) || 0) + 1);

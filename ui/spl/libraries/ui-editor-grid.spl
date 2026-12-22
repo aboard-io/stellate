@@ -1,7 +1,7 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
-def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs)
+def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, mutes, solos)
   let body_ch = []
   if is_staff
     push(body_ch, p_el_a("div", "ne-staff-wrap", {id: "ne-staff-paper"}, [p_txt("div", "raw-empty", "Rendering notation...")]))
@@ -66,8 +66,8 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
         key_ch = [
           {t: "button", c: "ne-drum-pad-btn", a: {type: "button"}, on: {click: {do: "preview_note", track: ti, pitch: pitch, ms: 240}}, ch: [p_txt("span", "", _raw_drum_name(pitch))]},
           p_el("div", "ne-drum-pad-ctrl", [
-            p_btn("", "M", false, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
-            p_btn("", "S", false, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
+            p_btn("", "M", pitch < len(mutes) and mutes[pitch] == 1, "red", "Mute pad", {do: "ne_drum_mute", pad: pitch}),
+            p_btn("", "S", pitch < len(solos) and solos[pitch] == 1, "amber", "Solo pad", {do: "ne_drum_solo", pad: pitch}),
             p_btn("", str(p_len), p_len != plen, "blue", "Cycle polymetric length", {do: "ne_drum_pad_len", pad: pitch, delta: 4}),
             p_btn("", "E", false, "", "Euclidean fill", {do: "ne_drum_pad_euclid", pad: pitch}),
             p_btn("", "F", false, "", "Fill pad", {do: "ne_drum_pad_fill", pad: pitch}),

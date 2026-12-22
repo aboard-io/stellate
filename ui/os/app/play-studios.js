@@ -52,6 +52,8 @@ function scaleMidi(degree, baseOct = 4) {
   return clamp((baseOct + 1 + oct) * 12 + key + st[idx], 24, 108);
 }
 
+/** a chord to fill place k of a short progression: the song's own round again @param {number} k @returns {Chord} */
+function fillChord(k) { const chs = ensureChords(); return Object.assign({}, chs[k % chs.length]); }
 /** @returns {Chord[]} */
 function ensureChords() {
   const progs = M.song.progs || [];
@@ -727,7 +729,7 @@ C.defs('studios', [
       PS.story.cards[k].flash = Date.now();
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'STORY', chords: ensureChords() }];
       const chs = progs[0].chords && progs[0].chords.length ? progs[0].chords : ensureChords();
-      while (chs.length <= k) chs.push(Object.assign({}, ensureChords()[chs.length % 4]));
+      while (chs.length <= k) chs.push(fillChord(chs.length));
       chs[k] = mutateChord(chs[k], mood);
       progs[0].chords = chs;
       playChord(chs[k]);
@@ -751,7 +753,7 @@ C.defs('studios', [
     when: () => true, gen: () => ({}),
     run: c => {
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'STORY', chords: ensureChords() }];
-      while (progs[0].chords.length < 4) progs[0].chords.push(Object.assign({}, ensureChords()[progs[0].chords.length % 4]));
+      while (progs[0].chords.length < 4) progs[0].chords.push(fillChord(progs[0].chords.length));
       /** @type {Op[]} */ const ops = [O.set(['progs'], progs)];
       const scenes = O.clone(c.s.scenes || []);
       const sections = O.clone(c.s.sections || []);

@@ -374,6 +374,7 @@
         "sametempo",
         "setstep",
         "slideon",
+        "sliderrange",
         "slides",
         "slower",
         "slowly",
@@ -968,7 +969,8 @@
       "uses": [
         "east",
         "cabinet-filters",
-        "cabinet-control"
+        "cabinet-control",
+        "cabinet-sequence"
       ],
       "exports": [
         "bank921b",
@@ -1016,6 +1018,21 @@
         "vca902"
       ]
     },
+    "modular/cabinet-sequence": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "chained",
+        "multiples994",
+        "paced",
+        "rowknobs",
+        "sequencer960",
+        "shift962",
+        "stagegates",
+        "triggers993"
+      ]
+    },
     "modular/cabinet-systems": {
       "uses": [
         "cabinet"
@@ -1028,6 +1045,7 @@
         "cabnode",
         "ladderalone",
         "seqrow",
+        "seqtune",
         "unpatch"
       ]
     },
@@ -1111,7 +1129,8 @@
       "uses": [
         "west",
         "west200-shapers",
-        "west200-control"
+        "west200-control",
+        "west200-generators"
       ],
       "exports": [
         "complex208",
@@ -1130,7 +1149,8 @@
       ],
       "exports": [
         "cabinet200",
-        "norepeats"
+        "norepeats",
+        "suitcase208"
       ]
     },
     "modular/west200-control": {
@@ -1150,6 +1170,27 @@
         "seq245",
         "seq246",
         "stepper"
+      ]
+    },
+    "modular/west200-generators": {
+      "uses": [
+        "west200-shapers",
+        "west200-control",
+        "cabinet-sequence"
+      ],
+      "exports": [
+        "chance",
+        "comb295",
+        "complex261",
+        "detector",
+        "detector208",
+        "detectors230",
+        "dodeca212",
+        "draw248",
+        "filters291",
+        "functions248",
+        "interface227",
+        "random208"
       ]
     },
     "modular/west200-shapers": {
@@ -1543,6 +1584,7 @@
         "sametempo",
         "setstep",
         "slideon",
+        "sliderrange",
         "slides",
         "slower",
         "slowly",
@@ -1904,7 +1946,6 @@
         "_raw_drum_name",
         "_raw_eq_db",
         "_raw_find_lane_def",
-        "_raw_fx_lbl",
         "_raw_is_vox_track",
         "_raw_lane_col",
         "_raw_lbl_overlay",
@@ -1938,7 +1979,6 @@
         "_raw_lfo_is_cube",
         "_raw_lfo_mod_cnt",
         "_raw_mod_has",
-        "_raw_mode_short",
         "_raw_mseg_svg",
         "_raw_row_lfos",
         "_raw_send_lbl",
@@ -1985,9 +2025,6 @@
         "_p_icon_svg_el",
         "_p_rc",
         "_p_sc",
-        "_p_sf",
-        "_p_sp",
-        "_p_sr",
         "_p_sw",
         "p_icon"
       ]
@@ -2010,17 +2047,14 @@
       ],
       "exports": [
         "render_raw_cof",
-        "render_raw_score",
-        "render_raw_studio"
+        "render_raw_score"
       ]
     },
     "ui-modals-c": {
       "uses": [
         "ui-prim"
       ],
-      "exports": [
-        "render_raw_learn"
-      ]
+      "exports": []
     },
     "ui-modals-d": {
       "uses": [
@@ -2048,7 +2082,11 @@
         "ui-prim"
       ],
       "exports": [
-        "render_raw_hub",
+        "genre_amount",
+        "genre_families",
+        "genre_pick",
+        "genre_row",
+        "render_raw_genre",
         "render_raw_perform"
       ]
     },
@@ -2064,6 +2102,8 @@
         "p_el_a",
         "p_el_s",
         "p_f1",
+        "p_fader",
+        "p_fader_bank",
         "p_field",
         "p_fx_meta",
         "p_fx_unit",
@@ -2073,6 +2113,7 @@
         "p_lfo_wave",
         "p_menu",
         "p_modal",
+        "p_panel_control",
         "p_slider",
         "p_spinner",
         "p_svg_el",
@@ -2181,6 +2222,18 @@
         "universal_gm_families",
         "universal_gm_instrument",
         "universal_gm_names"
+      ]
+    },
+    "widgets": {
+      "uses": [
+        "controls"
+      ],
+      "exports": [
+        "knob",
+        "stepgrid",
+        "toggle",
+        "wavecube",
+        "xypad"
       ]
     },
     "writing": {
@@ -4854,6 +4907,7 @@
     ],
     "mangle.right": [
       "i",
+      "op",
       "value"
     ],
     "mangle.saveSet": [
@@ -4861,6 +4915,7 @@
     ],
     "mangle.select": [
       "i",
+      "op",
       "value"
     ],
     "md.init": [],
@@ -5418,6 +5473,9 @@
       "value"
     ],
     "notes.abc": [
+      "value"
+    ],
+    "notes.svg": [
       "value"
     ],
     "notes.transpose": [
@@ -7219,6 +7277,9 @@
     "song.name": [
       "value"
     ],
+    "song.put": [
+      "value"
+    ],
     "song.ruler": [],
     "song.scale": [
       "value"
@@ -7437,7 +7498,10 @@
       "name",
       "value"
     ],
-    "staff.n.": [],
+    "staff.n.": [
+      "idxs",
+      "value"
+    ],
     "step.pitch": [
       "n",
       "s",
@@ -8527,7 +8591,7 @@
       "value"
     ]
   },
-  "iconsCount": 437,
+  "iconsCount": 439,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -8545,6 +8609,7 @@
     "studioWest200"
   ],
   "effectIcons": [
+    "fx:AMP",
     "fx:AUTO-TALENT",
     "fx:AUTOPAN",
     "fx:BBD",

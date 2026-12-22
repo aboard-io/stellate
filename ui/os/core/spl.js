@@ -1126,6 +1126,7 @@
     if (!m || !line) return message;
     const s = scope(src.split('\n').slice(0, line - 1).join('\n'));
     const hint = nearby(m[2], m[1] === 'FUNCTION' ? s.funcs.concat(funcs) : s.names.concat(s.local ? [] : names));
+    if (hint && hint.toUpperCase() === m[2].toUpperCase()) return 'NO ' + m[1] + ' ' + m[2] + ' here. A function sees what it is given: put it in the brackets'; // (it is made outside this function)
     return hint ? 'NO ' + m[1] + ' ' + m[2] + '. Did you mean ' + hint + '?' : message;
   }
 
@@ -1486,4 +1487,5 @@
   function lossScript(d) { return '# @title '+d.title+'\n# @about '+d.about+'\nlet panel = '+literalText(d.panel)+'\n'; }
 
   window.S88Spl = { controlNumber, literalText, tutorialScript, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, tutorial, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

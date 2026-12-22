@@ -45,6 +45,7 @@ enum OpType { OP_OFF, OP_OSC, OP_FM, OP_TABLE, OP_PD, OP_PLUCK, OP_SAMPLE, OP_VO
               OP_BRASS, // (BRASS: brass simulated, Brass.cpp; docs/WIND.md 9)
               OP_BUILT, // (BUILT: an instrument built of parts and joins from a description, Built.h; docs/INSTRUMENT.md 11)
               OP_GUITAR, // (GUITAR: plucked strings by physical model, fitted to recordings, Guitar.h; docs/GUITAR.md)
+              OP_STRUCK, // (STRUCK: struck and plucked keyboards, bars and bells by physical model, StruckKeys.h; docs/STRUCK.md)
               OP_TYPE_COUNT };
 // PULSE&TRI and PULSE&TRI&SAW (section 24): the STELLATE 84's other AND-ed waves, at 11 and 12 (8..10 were version 1's tables:
 // an OSC with one of those loads as a TABLE)
@@ -121,6 +122,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE,
                   // GRANULAR (71.1, GrainFx.cpp): the track's last seconds as a cloud of grains; seven settings, P1 .. P7
                   INS_GRANULAR,
+                  // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
+                  INS_AMP,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -441,9 +444,9 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; }; // (FIR ECHO's OWN taps, section 62)
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
-inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : 50.f; }
+inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f; }
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
+inline int insertKnobs(int type) { return type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_AMP ? 6 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a
@@ -588,7 +591,7 @@ enum FollowMode { FOLLOW_OFF, FOLLOW_DEGREE, FOLLOW_SEMITONE, FOLLOW_TONES };
 extern const char* const FOLLOW_NAMES[4];
 
 // A mangle (section 4): its type and parameters by index (see MANGLES in Mangles.h and ui/model.js), and its text.
-constexpr int maxMangles = 8, mangleParams = 8;
+constexpr int maxMangles = 16, mangleParams = 8;
 // MANGLER DESIGN's note microcode (docs/STELLATE88.md 49, MANGLER DESIGN): a USER mangle's program, the song's own (song.micro[i].nm).
 // Straight-line integer code, NOTE_MAX instructions [op, d, a, b, imm] at most, NOTE_REGS registers (b NOTE_REGS: the
 // number imm, for an instruction with no other use of it). A rewriter (REW) runs once a note going past; a generator (GEN)
