@@ -44,7 +44,7 @@ The lessons stand in a row at the top. The lesson that you are in has a coloured
 
 To do the first lesson on drums:
 
-1. Open [the first lesson](#/open/course/drums/1).
+1. Open [the first lesson](#/open/course/drums).
    The task asks for a kick on each beat, a clap on beats two and four, and a hat between the beats.
 2. Click **HEAR EXAMPLE**.
    A beat plays that shows the subject.

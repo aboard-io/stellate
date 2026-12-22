@@ -25,7 +25,7 @@ To write each part by hand, use [the note editor](notes.md) and [chords](chords.
 
 ## Finding a genre
 
-The Library lists 516 genres on 17 shelves, from **House and techno** to **Screen**. Each has its own address, such as [House](#/library/genres/genre:house).
+The Library lists 516 genres on 17 shelves, from **House and techno** to **Screen**. Each has its own address, such as [House](#/library/all/genre:house).
 
 To find a genre in the Library:
 
