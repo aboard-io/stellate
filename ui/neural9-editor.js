@@ -792,7 +792,7 @@ function mount(root,host){
   else if(!material&&!drums&&p.ops.every(active)&&p.algo===11)
     button(bar,'Make cube',()=>{state.editCorner=false;host.edit(Object.entries(kit.makeCube(p.ops)),'Enable Material');},false,'cube');
   if(material && !state.editCorner)playerControl(bar,p,host,'material');
-  const capture=p.ops.some(o=>['PIANO','PHYS','GUITAR','WIND','BRASS','BUILT'].includes(o.type));
+  const capture=p.ops.some(o=>['PIANO','PHYS','GUITAR','STRUCK','WIND','BRASS','BUILT'].includes(o.type));
   if(capture)button(bar,state.capture?'Back to model':'Capture',()=>{
     state.capture=!state.capture;host.refresh();
   },!!state.capture);

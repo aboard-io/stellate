@@ -112,7 +112,7 @@ const kits=[
 function native(spec){
   const {kind:type,wave,pos,posY,posZ,damp,snap,cons,breath,detune,sub_p:sub,env}=spec;
   return {type,wave,pos,posY,posZ,damp,snap,cons,breath,detune,sub,env,
-    ratio:3,level:100,keytrack:1,vel:type==='PIANO'||type==='GUITAR'?0:50};
+    ratio:3,level:100,keytrack:1,vel:type==='PIANO'||type==='GUITAR'||type==='STRUCK'?0:50};
 }
 // Only models with a live gesture input get player controls.
 function role(op){
@@ -238,6 +238,7 @@ function describe(o){
   if(d?.coreA===0&&d.program>=128&&d.program<=146)
     return d.program<=131?'PIANO':d.program<=137?'GUITAR':d.program<=142?'BRASS':'WIND';
   if(d?.coreA===0&&d.program>=159&&d.program<=182)return fittedFamily(d.program);
+  if(o.type==='STRUCK')return o.wave===4||o.wave===16?'PIANO':o.wave<=5?'electric':[9,11,12,13].includes(o.wave)?'bell':'bar'; // (Struck.h's order)
   if(o.type!=='BUILT')return families[o.type]?o.type:null;
   const driver=o.inst?.parts?.[0]?.kind;
   return {'jet.flute':'flue',reed:'WIND',mallet:'head'}[driver];

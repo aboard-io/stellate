@@ -11,7 +11,7 @@ function add(parent, tag, label='') {
 function matches(a,o) {
   if(o.type==='STRING_FUSE')
     return ['arco','strings','contact','damped','pickup'].includes(a.family)||a.id==='VIBRATO';
-  if(o.type==='PIANO'||o.type==='GUITAR'){
+  if(o.type==='PIANO'||o.type==='GUITAR'||o.type==='STRUCK'){
     if(['arco','strings','contact','damped'].includes(a.family)||a.id==='VIBRATO')return true;
   }
   if (o.type==='PHYS' && o.wave>=9 && o.wave<=23) {
@@ -117,7 +117,7 @@ window.S88Studio.articulations=(root,tr,commit)=>{
     const a=available.find(a=>a.id===menu.value);
     if(!a)return;
     const op=ops.find(o=>matches(a,o));
-    const modal=op.type==='PIANO'||op.type==='GUITAR';
+    const modal=op.type==='PIANO'||op.type==='GUITAR'||op.type==='STRUCK';
     const initial={
       'BOW PRESSURE':modal?0:op.pos,'BOW SPEED':modal?107:op.posZ,
       'CONTACT HARDNESS':modal?op.pos:op.hard??64,'PICKUP POSITION':op.pickup??32,

@@ -209,13 +209,13 @@ const double STUTTER_STEPS[numStutterLen] = { 4, 2, 1, 0.5, 4 };
 const char* const OP_TYPE_NAMES[OP_TYPE_COUNT] = { "OFF", "OSC", "FM", "TABLE", "PD", "PLUCK", "SAMPLE", "VOICE", "DRUM", "MANGLE",
                                                    "PHYS", "ADD", "SPECTRA", "VECTOR", "SPLICE", "SHAPER", "FORMANT", "CHAOS", "FM6", "FM4", "PIANO",
 
-                                                   "WIND", "BRASS", "BUILT", "GUITAR" }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: BuiltKind.cpp; GUITAR: Guitar.cpp)
+                                                   "WIND", "BRASS", "BUILT", "GUITAR", "STRUCK" }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: BuiltKind.cpp; GUITAR: Guitar.cpp)
 // slots per sounding operator (per unison voice, per singer): section 22 has the reasoning
 // (MANGLE: version 3's MANGLE operator, read only by the migration to version 4: it costs nothing and plays as OFF)
 // (2026-12-09, made honest by measuring: a DRUM, 2 before, takes about 90 ns a sample, as a VOICE does: 6)
 const int OP_COST[OP_TYPE_COUNT] = { 0, 1, 1, 3, 1, 2, 2, 6, 6, 0,
                                      4, 6, 12, 4, 3, 2, 6, 2, 4, 3, 6, // (the kinds of section 57, as Kinds.cpp prices them: s88kinds holds the two equal)
-                                     3, 3, 8, 4 }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: the least an instrument costs, its own estimate below; GUITAR: Guitar.cpp, docs/GUITAR.md 6)
+                                     3, 3, 8, 4, 4 }; // (WIND: Reed.cpp; BRASS: Brass.cpp; BUILT: the least an instrument costs, its own estimate below; GUITAR: Guitar.cpp, docs/GUITAR.md 6)
 // section 31: an OSC's SUPERSAW is seven saws (3 slots), its ADDITIVE sixteen sines (2); a noise kind one voice whatever
 // the unison (its own generator, one slot); the rest of the library a table read, as an OSC
 int opCost(const Op& o) {
@@ -1117,6 +1117,7 @@ void applyTypeDefaults(Op& o, int type) {
     case OP_PIANO: o.pos = 58; o.posY = 66; o.posZ = 60; o.damp = 54; o.snap = 54; break; // (Piano.h: each the table's own; DETUNE 12, dens 50 (the stretch), LID 0 are the defaults the song has)
     case OP_BRASS: o.pos = 90; o.posY = 64; o.posZ = 0; o.damp = 50; o.breath = 0; o.snap = 0; o.cons = 70; break; // (BRASS: Brass.cpp; a trumpet)
     case OP_GUITAR: o.pos = 64; o.posY = 64; o.posZ = 0; o.damp = 50; o.snap = 50; o.cons = 50; break; // (GUITAR: Guitar.cpp; each as the recordings were played, first position)
+    case OP_STRUCK: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 0; break; // (STRUCK: Struck.cpp; each knob's middle is the instrument as measured)
     case OP_BUILT: o.pos = 64; o.posY = 64; o.posZ = 64; o.damp = 50; o.snap = 50; o.cons = 50; o.breath = 50; break; // (BUILT: each knob at its middle, which is the control at its description's value)
     case OP_WIND: o.pos = 104; o.posY = 40; o.posZ = 40; o.damp = 50; o.breath = 8; o.snap = 0; o.cons = 60; o.wave = 2; break; // (WIND: Reed.cpp; a tenor)
     default: break;

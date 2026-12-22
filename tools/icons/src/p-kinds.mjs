@@ -289,6 +289,21 @@ const GUITAR = {
   32: guitar(16, 22.5, 8, 6.5, 14.5, 6, 4.5, 2, 3, 4, 6, 20, 2),
 };
 
+// ---------------------------------------------------------------- STRUCK: tuned bars under a mallet
+// four bars, long to short, on their two cords, a mallet (its head the pale felt) coming down across them
+const struck = (n, w, gap, x0, bottom, len, less, mx, my, mr) => P => {
+  for (let i = 0; i < n; ++i) P.rect(x0 + i * (w + gap), bottom - len + i * less, w, len - i * less, 'n');
+  P.disc(mx, my, mr, 's');
+  P.outline();
+  return P;
+};
+const STRUCK = {
+  12: P => P.bits(0, 0, ['............', '.####.......', '.#nn#.####..', '.#nn#.#ss#..', '.#nn#.#ss#..', '.#nn#.####..', '.#nn#.......', '.#nn####....', '.#nn#nn#....', '.#nn#nn#....', '.#######....', '............']),
+  16: P => P.bits(0, 0, ['................', '................', '..####..........', '..#nn#..####....', '..#nn#.#ssss#...', '..#nn#.#ssss#...', '..#nn#.#ssss#...', '..#nn#..####....', '..#nn####.......', '..#nn#nn#.......', '..#nn#nn####....', '..#nn#nn#nn#....', '..#nn#nn#nn#....', '..#nn#nn#nn#....', '..##########....', '................']),
+  24: struck(3, 4, 1, 4, 21, 17, 5, 16, 6, 3),
+  32: struck(4, 4, 1, 6, 28, 23, 5, 21, 8, 4),
+};
+
 const KINDS = {
   PHYS: ['a row of organ pipes on their wind chest: a body blown, bowed or struck', PHYS],
   ADD: ['the drawbars of an organ, pulled out: partials added up', ADD],
@@ -307,6 +322,7 @@ const KINDS = {
   BRASS: ['a trumpet: a mouthpiece, three valves, a bell', BRASS],
   BUILT: ['a hammer on a string on a body: an instrument put together from parts', BUILT],
   GUITAR: ['a guitar standing up: strings plucked over a body, modelled', GUITAR],
+  STRUCK: ['four tuned bars and a mallet: a struck keyboard, a bar or a bell, modelled', STRUCK],
 };
 export const icons = {};
 for (const [k, [is, d]] of Object.entries(KINDS)) icons['T_' + k] = { is, 32: d[32], 24: d[24], 16: d[16], 12: d[12] };

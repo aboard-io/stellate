@@ -44,7 +44,7 @@ static void qualities(kind::Ctl& c,const Op& o,const material::Settings& p) {
     if(!p.anchored)return;
     c.material=&p;
     auto move=[](float& v,float d){v=kind::clip(v+d,0,1);};
-    if(o.type==OP_PIANO || o.type==OP_GUITAR){
+    if(o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK){
         move(c.pos,p.delta(Hardness));
         move(c.posY,.67f*p.delta(Position));
         move(c.posZ,.72f*p.delta(Stiffness));
@@ -135,9 +135,9 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     }
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
-    if (o.type == OP_PIANO || o.type == OP_GUITAR || (o.type==OP_PHYS && o.wave>=9 && o.wave<=12))
+    if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK || (o.type==OP_PHYS && o.wave>=9 && o.wave<=12))
         c.lanes=lanes;
-    if (o.type == OP_PIANO || o.type == OP_GUITAR) {
+    if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK) {
         if (lanes[LD_CONTACT]>=0) c.posY=lanes[LD_CONTACT]/127.f;
         if (lanes[LD_HARDNESS]>=0) c.pos=lanes[LD_HARDNESS]/127.f;
         if (lanes[LD_VIBRATO]>0 && c.n)

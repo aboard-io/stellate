@@ -205,6 +205,24 @@ const Field GUITAR_FIELDS[] = {
     { "cons", "SYMPATHY", "The other open strings ringing along", 0 },
 };
 
+// ---- STRUCK (docs/STRUCK.md, Struck.h): struck and plucked keyboards, bars and bells by physical model, each measured
+// from recordings of a real one. The model is the instrument. Bits: 0 TINE, 1 REED, 2 PIANET, 3 CLAVINET, 4 HARPSICHORD, 5 STAGE GRAND, 6 MARIMBA, 7 VIBES, 8 XYLOPHONE, 9 GLOCK, 10 CELESTA, 11 CROTALES, 12 CHIMES, 13 MUSIC BOX, 14 KALIMBA, 15 STEEL PAN, 16 UPRIGHT
+const Model STRUCK_MODELS[] = { STRUCK_TINE, STRUCK_REED, STRUCK_PIANET, STRUCK_CLAVINET, STRUCK_HARPSICHORD, STRUCK_STAGE_GRAND, STRUCK_MARIMBA, STRUCK_VIBES, STRUCK_XYLOPHONE, STRUCK_GLOCK, STRUCK_CELESTA, STRUCK_CROTALES, STRUCK_CHIMES, STRUCK_MUSIC_BOX, STRUCK_KALIMBA, STRUCK_STEEL_PAN, STRUCK_UPRIGHT };
+const Field STRUCK_FIELDS[] = {
+    { "pos", "HAMMER", "What strikes: soft to hard. The middle is as it was measured", 0x1002F },
+    { "pos", "PLECTRUM", "The quill, soft to hard", 0x10 },
+    { "pos", "MALLET", "What strikes: soft yarn to hard plastic", 0xFFC0 },
+    { "posY", "PLACE", "Where it is struck or plucked", 0 },
+    { "posZ", "PICKUP", "The pickup against the tine or reed: level with it, mellow and hollow, or to one side, barking", 0x7 },
+    { "posZ", "STIFF", "How stiff the strings are: their partials pulled sharp", 0x10038 },
+    { "posZ", "TUBE", "The resonators under the bars, shut to open", 0x5C0 },
+    { "damp", "DECAY", "How long it rings. 50 as measured", 0 },
+    { "snap", "NOISE", "The knock of the blow and the thump of the frame", 0 },
+    { "cons", "MOTOR", "The fans in the resonators: still at 0, then slow to fast", 0x80 },
+    { "cons", "TREMOLO", "The tremolo built into the piano, off at 0, then deeper", 0x3 },
+    { "cons", "FOUR FOOT", "A second choir of strings an octave up", 0x10 },
+};
+
 template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N); }
 #define S88_KIND(name, tip, cost, M, F) { name, tip, cost, count(M), M, count(F), F }
 // (in the order of Model.h's OpType, from OP_PHYS)
@@ -224,6 +242,7 @@ const Def DEFS[] = {
     S88_KIND("BRASS", "Brass simulated: lips, a mouthpiece, a bore, a bell", 3, BRASS_MODELS, BRASS_FIELDS), // (Brass.cpp)
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
     S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
+    S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (Struck.cpp)
 };
 #undef S88_KIND
 

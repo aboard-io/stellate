@@ -18,7 +18,8 @@
   "chip",
   "six-op",
   "four-op",
-  "built"
+  "built",
+  "struck"
  ],
  "kits": [
   "init",

@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
                 const auto a = render(s, 4.0, &ns), b = render(s, 4.0);
                 const std::string name = std::string(" ") + d->name + ":" + d->models[m].name;
                 const double r = rms(a, 0.2, 1.5), p = peak(a);
-                const bool brief = name == " BUILT:SLAP TUBE"; // (a slapped pipe is over by 0.2 s: it is heard before that)
+                const bool brief = name == " BUILT:SLAP TUBE" || name == " STRUCK:XYLOPHONE"; // (a slapped pipe, a short bar of hard wood: over by 0.2 s, they are heard before that)
                 if (!((brief ? rms(a, 0.02, 0.2) : r) > (brief ? 1e-2 : 2e-3)) || !finite(a)) silent += name + " " + num(r);
                 if (!(p < 1.2) || !(r < 0.35)) loud += name + " " + num(p) + "/" + num(r);
                 if (a != b) twice += name;

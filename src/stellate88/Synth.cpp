@@ -319,7 +319,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     // Track gestures even at zero depth so a live control can fade in
     // during a held note without inventing a second note-on.
     if (!drum && !layer && (P0.player>0 || std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){
-        return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_PHYS ||
+        return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT;
     })))
         v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,note,v.vel,false,
