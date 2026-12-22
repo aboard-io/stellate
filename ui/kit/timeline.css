@@ -42,3 +42,5 @@
 .raw-head-lfos .raw-lfo-pip { display: none; }
 @media (max-width: 900px) { .lane-head-card :is(.raw-head-tools, .raw-sys-head-top) { flex-wrap: wrap; } .raw-sys-head-top:has(> .raw-head-lfos) .raw-sys-title-wrap .p-ico { display: none; }
   .lane-head-card .raw-gq-chips { grid-template-columns: 1fr 1fr; } .lane-head-card .raw-gq-chip { font-size: 9.5px; letter-spacing: 0; } }
+/* a tall row's head starts at its top */
+.lane-head-card.raw-sys-head, .lane-row.is-zoomed .track-head-inner, .row-drum-pad .track-head-inner, .row-track:is(.mode-sound, .mode-mix) .track-head-inner { justify-content: flex-start; }

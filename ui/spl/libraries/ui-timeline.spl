@@ -121,7 +121,7 @@ def _render_tl_track_rows(song_d, st, ctx, show_staff, bar_w, display_bars, gban
       row_cls = row_cls + " silenced"
     end
     push(t_rows, p_el_a("div", row_cls, {"data-track": str(ti)}, [_raw_head_wrap("", head_ch), body_node]))
-    if tr.mode == 3 and (rv == "sound" or rv == "mix")
+    if tr.mode == 3 and (rv == "sound" or rv == "mix" or (len(zr) > 4 and slice(zr, 0, 4) == "pad:")) # (a pad on its own page shows whatever its track shows)
       let pad_rows = _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
       for pr_el in pad_rows
         push(t_rows, pr_el)
