@@ -20,6 +20,14 @@ WORD = dict(ppp=.14, pp=.26, p=.35, mp=.45, mf=.63, f=.76, ff=.88, fff=1.0)
 FIT = os.path.join(ROOT, 'tools/pluck/fitted')
 
 
+def unhum(x, hz=50.):
+    """the mains' hum taken out: its steady harmonics, by least squares over the end of the stroke, where the skin has nearly died"""
+    n = len(x); a = int(max(.12 * SR, n - .3 * SR)); b = n - int(.03 * SR)
+    if b - a < .2 * SR: return x
+    t = np.arange(n) / SR; w = 2 * np.pi * hz * np.outer(t, [1, 2, 3, 5, 7, 9]); A = np.concatenate([np.cos(w), np.sin(w)], 1)
+    return (x - A @ np.linalg.lstsq(A[a:b], x[a:b], rcond=None)[0]).astype(np.float32)
+
+
 def strokes(S):
     out = []
     n = len(S['strokes'])
@@ -38,7 +46,7 @@ def strokes(S):
         take.sort()
         if len(take) > 34: take = [take[i] for i in np.linspace(0, len(take) - 1, 34).astype(int)]
         for i, (v, f) in enumerate(take):
-            x = clean(load(f), 60); o = onset(x); a = max(0, o - 480); L = int(S.get('secs', 1.6) * SR) + 480
+            x = clean(load(f), 60); x = unhum(x) if S.get('hum') else x; o = onset(x); a = max(0, o - 480); L = int(S.get('secs', 1.6) * SR) + 480
             y = np.zeros(L, np.float32); z = x[a:a + L - (480 - (o - a))]; y[480 - (o - a):][:len(z)] = z
             out.append(dict(x=y, vel=v, stroke=si, place=si / (n - 1) if n > 1 else .5, held=i % 4 == 2 if len(take) > 3 else (len(take) == 3 and False), len=min(len(z) / SR + S.get('quiet', 0), L / SR - .02), file=os.path.basename(f)))
     return out
@@ -205,7 +213,8 @@ def full(S, P):
     pad = lambda a, k: list(np.concatenate([np.asarray(a, float), np.zeros(k - len(a))]))
     d = dict(key=[S['key']], nMode=[len(M)], nStroke=[n], hz=pad([m[0] * S.get('scale', 1) for m in M], NMODE), loss=pad([m[1] for m in M], NMODE),
              g=sum([pad([m[2][s] if s < n else 0 for m in M], NMODE) for s in range(NSTROKE)], []), dead=pad(P['dead'], NSTROKE) if n == NSTROKE else list(P['dead']) + [1] * (NSTROKE - n),
-             band=list(np.asarray(P['band']).ravel()), rise=list(P['rise']), fast=list(P['fast']), slow=list(P['slow']), slowDb=list(P['slowDb']),
+             band=list(np.asarray(P['band']).ravel()), rise=list(P['rise']), fast=list(P['fast']), slow=list(np.maximum(P['slow'], S.get('leastslow', 4.))),  # (a recording cut short does not say its wash goes on for ever)
+              slowDb=list(P['slowDb']),
              fc=list(P['fc']), lev=list(P['lev']), tilt=[P.get('tilt', 1)], glide=[P.get('glide', 0)], wire=[P.get('wire', 0)], grains=[P.get('grains', 0)], gain=[P.get('gain', 1)])
     return {k: [float('%.5g' % v) for v in a] for k, a in d.items()}
 
@@ -272,13 +281,18 @@ def polish(cost, x, idx, budget, step=1.0):
 def measure(S, N):
     n = len(S['strokes']); P = dict(modes=[], ref=[]); bent = []; K = S.get('modes', 56)
     for si in range(n):
-        c = sorted([q for q in N if q['stroke'] == si and not q['held']], key=lambda q: abs(q['vel'] - .66))[:3]
+        c = sorted([q for q in N if q['stroke'] == si and not q['held']], key=lambda q: abs(q['vel'] - .66)); near = [q for q in c if abs(q['vel'] - .66) < abs(c[0]['vel'] - .66) + .08]
+        if len(near) > 3: # (the strokes most like the others: one of another drum, or a slip, is not measured for all of them)
+            near = [near[i] for i in np.linspace(0, len(near) - 1, min(len(near), 10)).astype(int)]; c = sorted(near, key=lambda q: sum(lab.compare(z['x'], q['x'], min(z['len'], q['len']))['E'] for z in near if z is not q))
+        c = c[:3]
         best = None
         for q in c:
             g, tau, flat, f0 = unbend(q['x']) if S.get('glide', 1) else (0., .05, q['x'], 0.); q['bent'] = (g, tau, f0)
-            ms, left = esprit(flat, max(1, (K if n == 1 else int(K * .8))), secs=min(2., q['len'])) if K else ([], q['x'][552:])
+            for bend, z in ([(0., q['x'])] if g < 4 else [(0., q['x']), (g, flat)]): # (the glide is believed only where steady modes fit better with it taken out)
+                m1, l1 = esprit(z, max(1, (K if n == 1 else int(K * .8))), secs=min(2., q['len'])) if K else ([], q['x'][552:])
+                e1 = lab.compare(z, synth(m1, len(z)).astype(np.float32), q['len'])['E'] if K else 0
+                if not bend or e1 < e - .3: e, ms, left, q['bent'] = e1, m1, l1, (bend, tau, f0)
             q['left'] = np.concatenate([q['x'][:552], left]).astype(np.float32)
-            y = synth(ms, len(q['x'])); e = lab.compare(flat, y.astype(np.float32), q['len'])['E'] if K else 0
             if best is None or e < best[0]: best = (e, ms, q)
         bent.append(np.median([q['bent'][0] for q in c])); P['modes'].append(best[1]); P['ref'].append(float(np.sqrt((best[2]['x'][480:5280] ** 2).mean())))
     P['scale'] = max(P['ref'])
@@ -290,7 +304,8 @@ def measure(S, N):
             if hit: t = min(hit, key=lambda t: abs(t[0] - f)); w = abs(a) / (abs(a) + max(map(abs, t[2]))); t[0] = t[0] ** (1 - w) * f ** w; t[3][si] = d; t[2][si] = a / P['scale']
             else: g = [0.] * NSTROKE; dd = [0.] * NSTROKE; g[si] = a / P['scale']; dd[si] = d; T.append([f, d, g, dd])
     bw = lambda f: 24.7 * (1 + .00437 * f)
-    T.sort(key=lambda t: -max(abs(v) for v in t[2]) / np.sqrt(bw(t[0])) / np.sqrt(t[1] + 5)); T = T[:min(NMODE, max(K, 1) + 8)] if K else []
+    big = [max([abs(t[2][s]) / np.sqrt(bw(t[0]) * (t[1] + 5)) for t in T] or [1]) + 1e-12 for s in range(n)]  # (a quiet stroke's modes count as a loud one's do)
+    T.sort(key=lambda t: -max(abs(t[2][s]) / big[s] for s in range(n)) / np.sqrt(bw(t[0]) * (t[1] + 5))); T = T[:min(NMODE, max(K, 1) + 8)] if K else []
     # each stroke's damping against the last (the open one): the median of its modes' losses over the shared ones'
     dead = np.ones(max(n, 1)); ref = n - 1
     for si in range(n):

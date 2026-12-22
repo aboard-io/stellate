@@ -5,7 +5,7 @@ bridge. Q: a body mode's least, usual and most. modes 0: no body (a pickup). was
 
 GTR = [40, 45, 50, 55, 59, 64]
 INST = dict(
-    nylon=dict(model=0, sets=['nylon'], open=GTR, scale=.65, frets=19, B0=[3e-5, 2e-5, 2e-5, 1.2e-4, 6e-5, 4e-5], pluck=(.05, [.12, .2], .32), fc=[1300, 2200, 5000],
+    nylon=dict(least=(.2, 1e-3), model=0, sets=['nylon'], open=GTR, scale=.65, frets=19, B0=[3e-5, 2e-5, 2e-5, 1.2e-4, 6e-5, 4e-5], pluck=(.05, [.12, .2], .32), fc=[1300, 2200, 5000],
                symp=1, relLoss=30, relMs=25, was=True, loud='before'),
     steel=dict(model=1, sets=['steel'], open=GTR, scale=.645, frets=20, B0=[1e-4, 8e-5, 6e-5, 4e-5, 3e-5, 2e-5], pluck=(.03, [.08, .14], .3), fc=[2600, 4200, 6300], lev=[-32, -23, -17],
                relLoss=30, relMs=20, was=True, loud='before', secs=3),
@@ -15,11 +15,11 @@ INST = dict(
               pickHz=3000, pickQ=1.5, symp=.3, relLoss=25, relMs=25, was=True, loud='before', modes=0),
     picked=dict(model=4, sets=['picked'], open=[28, 33, 38, 43], scale=.864, frets=20, B0=[9e-5, 8e-5, 6e-5, 5e-5], pluck=(.03, [.08], .3), fc=[1500, 3000, 5000], pickup=(.02, [.05, .1], .2), levels=False, lev=[-36, -27, -21],
                 pickHz=3000, pickQ=1.5, symp=.3, relLoss=25, relMs=25, was=True, loud='before', modes=0),
-    upright=dict(model=5, sets=['upright'], open=[24, 31, 38, 45], scale=1.06, frets=24, B0=[2e-4, 1.5e-4, 3e-5, 2e-5], pluck=(.12, [.2, .3], .5), fc=[500, 700, 1600], Q=(8, 18, 40),
+    upright=dict(least=(.2, 1e-3), model=5, sets=['upright'], open=[24, 31, 38, 45], scale=1.06, frets=24, B0=[2e-4, 1.5e-4, 3e-5, 2e-5], pluck=(.12, [.2, .3], .5), fc=[500, 700, 1600], Q=(8, 18, 40),
                  relLoss=20, relMs=30, was=True, loud='before'),
     harp=dict(model=6, sets=['harp'], every=True, open=[28, 41, 54, 67, 80, 101], len=[1.42, 1.05, .66, .36, .19, .075], B0=[1e-4, 6e-5, 2e-4, 2e-4, 2e-4, 5e-4], pluck=(.01, [.1, .25], .5), fc=[900, 2000, 5000],
               relLoss=4, relMs=60, symp=1),
-    ukulele=dict(model=7, sets=['ukulele'], open=[67, 60, 64, 69], scale=.43, frets=19, B0=[5e-5, 8e-5, 7e-5, 5e-5], pluck=(.04, [.1], .22), fc=[1500, 2800, 6000], lev=[-32, -23, -17], relLoss=30, relMs=20, secs=3),
+    ukulele=dict(loud=-23.5, least=(.2, 1e-3), model=7, sets=['ukulele'], open=[67, 60, 64, 69], scale=.43, frets=19, B0=[5e-5, 8e-5, 7e-5, 5e-5], pluck=(.04, [.1], .22), fc=[1500, 2800, 6000], lev=[-32, -23, -17], relLoss=30, relMs=20, secs=3),
     banjo=dict(model=8, loud=-22.5, sets=['banjo'], open=GTR, scale=.63, frets=20, B0=[1.5e-4, 1.2e-4, 8e-5, 5e-5, 3e-5, 2e-5], pluck=(.02, [.05, .1], .2), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=30, relMs=18, secs=2.2, Q=(6, 14, 30)),
     sitar=dict(model=9, feed=[.15, -7, 14, 1.2, .5], sets=['sitar'], open=[36, 43, 48, 55, 60], scale=.88, frets=20, B0=[1e-5, 8e-6, 5e-6, 5e-6, 5e-6], pluck=(.02, [.06, .12], .25), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=22, relMs=30),
     dantranh=dict(model=12, sets=['dantranh'], every=True, open=[47, 56, 65, 74, 83], len=[1.0, .8, .55, .36, .22], B0=[2e-4, 2e-4, 2e-4, 2e-4, 2e-4], pluck=(.01, [.03, .08], .25), fc=[2500, 4500, 8000], relLoss=8, relMs=40),

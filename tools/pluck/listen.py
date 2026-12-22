@@ -45,6 +45,11 @@ def plucked(name, before, sets):
     s = [x for x in PLAY[name] if x[1]]; base = dict(type='GUITAR', model=model)
     if before: save(name + '-passage-before', play(s, 'probe_before', base)); row.append(('passage, before', name + '-passage-before'))
     save(name + '-passage-after', play(s, 'probe', base)); row.append(('passage, after', name + '-passage-after'))
+    if name in ('electric', 'bass'): # (through the AMP insert: its presets' settings)
+        from amplook import amp
+        y = play(s, 'probe', base); y = y * .3 / np.abs(y).max()
+        for t, p in ((('small combo', (45, 45, 60, 60, 55, 1)), ('big cabinet', (62, 40, 65, 60, 60, 2)), ('lead', (85, 45, 70, 55, 45, 2))) if name == 'electric' else (('bass rig', (35, 60, 55, 40, 50, 3)),)):
+            f = name + '-amp-' + t.replace(' ', '-'); save(f, amp(y, *p)); row.append(('passage, ' + t, f))
     if sets:
         I = dict(fit.INST[name], name=name); N = [n for q in sets for n in notes(q, most=I.get('most', 110), secs=5)]; H = [n for n in N if n['held'] and n['vel'] > .4] or [n for n in N if n['held']]
         H = sorted(H, key=lambda n: n['key']); H = [H[i] for i in sorted(set(np.linspace(0, len(H) - 1, 6).astype(int)))]; sp = [dict(q, secs=2.4, held=2.2) for q in fit.specs(I, H)]
@@ -86,7 +91,7 @@ if __name__ == '__main__':
     for n in sys.argv[1:]:
         rows[n] = drum(n) if n in D.SKIN else plucked(n, n in ('nylon', 'steel', 'electric', 'bass', 'picked', 'upright'), dict(koto=['dantranh']).get(n, fit.INST.get(n, {}).get('sets')) if n != 'koto' else None); print(n, flush=True)
         json.dump(rows, open(st, 'w'))
-    h = ['<!doctype html><meta charset="utf-8"><title>Plucked and struck models: before, after, recorded</title><style>body{font:15px/1.45 system-ui;max-width:62rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.7rem 0}h2{font-size:1.05rem;margin:.2rem 0}figure{display:inline-block;margin:.3rem .8rem .3rem 0}figcaption{font-size:.8rem;color:#555}audio{width:17rem;height:2.2rem}</style><h1>Plucked and struck models</h1><p>Before, after and recorded, level-matched. The recordings are for comparison only.</p>']
+    h = ['<!doctype html><meta charset="utf-8"><title>Plucked and struck models: before, after, recorded</title><style>body{font:15px/1.45 system-ui;max-width:62rem;margin:2rem auto;padding:0 1rem}section{border-top:1px solid #ccc;padding:.7rem 0}h2{font-size:1.05rem;margin:.2rem 0}figure{display:inline-block;margin:.3rem .8rem .3rem 0}figcaption{font-size:.8rem;color:#555}audio{width:17rem;height:2.2rem}</style><h1>Plucked and struck models</h1><p>Before, after and recorded, level-matched. Where there is no “before” the instrument is new. The recordings are for comparison only and stay on this machine.</p>']
     for n in CHANGED:
         if n in rows: h.append('<section><h2>%s</h2><p>%s</p>%s</section>' % (CHANGED[n][0], CHANGED[n][1], ''.join('<figure><figcaption>%s</figcaption><audio controls preload="none" src="%s.wav"></audio></figure>' % (a, f) for a, f in rows[n])))
     open(os.path.join(OUT, 'index.html'), 'w').write('\n'.join(h))

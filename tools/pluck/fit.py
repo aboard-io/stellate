@@ -313,8 +313,14 @@ def glide(I, M, P):
 
 
 # ---------------------------------------------------------------- the numbers as the engine reads them
+def floor(I, P):
+    """every string loses to the air and inside itself, more the higher: where no partial was heard a fit is free to say it does
+    not, and a silent fifty rang for ever. The least there may be, 1/s and 1/s a hertz"""
+    a, b = I.get('least', (.12, 3e-4)); return dict(P, la=np.maximum(np.asarray(P['la'], float), a), lb=np.maximum(np.asarray(P['lb'], float), b))
+
+
 def full(I, P):
-    ns = len(I['open'])
+    ns = len(I['open']); P = floor(I, P)
     pad = lambda a, n=NSTR: list(np.concatenate([np.asarray(a, float), np.zeros(n - len(a))])[:n])
     d = dict(strings=[ns], open=pad(I['open']), scale=[I.get('scale', .65)], frets=[I.get('frets', 0)], B0=pad(P['B0']), la=pad(P['la']), lb=pad(P['lb']), lc=pad(P['lc']),
              w=pad(P['w']), gain=pad(P['gain']), G=list(P['G']), hG=[P['hG']], H=list(P['H']), R=list(P['R']), polCents=[P.get('polCents', I.get('polCents', 1.0))],
@@ -361,12 +367,12 @@ def search(I, N, P, budget, verbose=True):
     fit = [n for n in N if not n['held']]
     rng = np.random.default_rng(1)
     if len(fit) > 42: fit = [fit[i] for i in np.linspace(0, len(fit) - 1, 42).astype(int)]
-    names = ['fc0', 'fc1', 'fc2'] + ['b%d' % i for i in range(NBURST)] + ['bms', 'bd0', 'bd2', 'q', 'tilt', 'loss', 'hloss', 'R', 'glide', 'low', 'Rhi', 'hG', 'under', 'steep']
+    names = ['fc0', 'fc1', 'fc2'] + ['b%d' % i for i in range(NBURST)] + ['bms', 'bd0', 'bd2', 'q', 'tilt', 'loss', 'hloss', 'R', 'glide', 'low', 'Rhi', 'hG', 'under', 'steep', 'symp', 'where']
     first = len(names); names += ['H%d' % i for i in range(9)] + ['G%d' % i for i in range(5)]
     if I.get('feed'): names[first:first] = ['f0', 'f1', 'f2', 'f3', 'f4']; first += 5
     b0 = P.get('burstDb') if P.get('burstDb') is not None else [-34, -34, -36, -40, -44, -48, -54]
     x0 = np.zeros(first); at = lambda f, v: np.interp(np.log2(np.asarray(f, float) / 50), np.linspace(0, 8, len(v)), v)
-    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + [2.0] * 9 + [.3] * 5)
+    sig = np.array([.5] * 3 + [6.0] * NBURST + [.5, 3, 3, .35, 1.5, .25, .4, 4, .4, 4, 2, .5, 4, .3, .8, .15] + ([6, 3, .7, .4, .4] if I.get('feed') else []) + [2.0] * 9 + [.3] * 5)
 
     def apply(x):
         Q = dict(P); z = dict(zip(names, x * sig))
@@ -378,6 +384,7 @@ def search(I, N, P, budget, verbose=True):
             k = np.exp(z['q']); Q['mLoss'] = P['mLoss'] * k
             Q['mG'] = P['mG'] * k ** .5 * 10 ** (np.interp(np.log(P['mHz']), np.log(HHZ), t) / 20)
         if I.get('feed'): a = P['feed']; Q['feed'] = [float(a[0] * 10 ** (z['f0'] / 20)), a[1] + z['f1'], float(np.clip(a[2] * np.exp(z['f2']), 1, 300)), float(np.clip(a[3] + z['f3'], .1, 3)), float(np.clip(a[4] + z['f4'], 0, 2))]
+        Q['symp'] = float(np.clip(P.get('symp', I.get('symp', 1)) * np.exp(z['symp']), 0, 12)); Q['pluckM'] = float(P['pluckM'] * np.exp(z['where']))
         l = np.exp(z['loss']); h = np.exp(z['hloss'])
         Q['la'], Q['G'] = P['la'] * l, P['G'] * l * np.exp(at(GHZ, [z['G%d' % i] for i in range(5)])); Q['lb'], Q['lc'] = P['lb'] * h, P['lc'] * h
         Q['under'] = float(np.clip(P.get('under', 0) + 2 + z['under'], 0, 24)) if P.get('nMode') else 0; Q['steep'] = float(np.clip(P.get('steep', 1) + z['steep'], .6, 3))
@@ -449,6 +456,11 @@ def run(name, budget=240, ship=False):
     if I.get('feed'): P['feed'] = list(I['feed'])
     P.update(I.get('fixed', {}))
     P['H'] = np.array(P['H'])
+    if '--on' in sys.argv: # (from the fit already kept)
+        q = json.load(open(os.path.join(FIT, name + '.json')))['prof']; m = int(q['nMode'][0]); P = {k: (np.array(v, float) if len(v) > 1 else v[0]) for k, v in q.items()}
+        for k in ('mHz', 'mLoss', 'mG'): P[k] = P[k][:m]
+        for k in ('la', 'lb', 'lc', 'w', 'gain', 'B0'): P[k] = P[k][:len(I['open'])]
+        P['under'] -= 2; P['hG'] -= .03; P['open'] = I['open']
     loudness(I, N, P)
     hold = [n for n in N if n['held']]
     before = score(I, hold, probe='probe_before') if I.get('was') else None
