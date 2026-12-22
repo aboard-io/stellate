@@ -29,8 +29,7 @@ The words after the comma are fixed:
 | built | Parts joined at their ports ([INSTRUMENT.md](INSTRUMENT.md)) |
 | neural | A whole Neural 9 sound |
 
-`node tools/library.js` checks all of it: names, places, tags, that each name is used once, that no two presets claim one old
-name, and that a preset saying "model" or "6-op" has such an operator. `tools/presets.js` runs the same check and stops on a
+`node tools/library.js` checks all of it: names, places, tags, that each name is used once, and that a preset saying "model" or "6-op" has such an operator. `tools/presets.js` runs the same check and stops on a
 fault, so a preset that breaks the rule cannot be written.
 
 ## The tree
@@ -70,10 +69,10 @@ and previewed at its family's.
 
 | Kind | How many | Where | Loaded by |
 |---|---|---|---|
-| patches | 438 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
+| patches | 338 | `ui/spl/presets/patches/*.spl` | `ui/presets/patches.json` |
 | kits | 25 | `ui/spl/presets/kits/*.spl` | `ui/presets/kits.json` |
-| fx (send effects) | 38 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
-| inserts | 145 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
+| fx (send effects) | 34 | `ui/spl/presets/fx` | `ui/presets/fx.json` |
+| inserts | 127 | `ui/spl/presets/inserts` | `ui/presets/inserts.json` |
 | chains | 8 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
 | mangles, grooves | 28, 20 | `ui/spl/presets/mangles`, `grooves` | `ui/presets/*.json` |
 | ops (one operator) | 117 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
@@ -92,15 +91,22 @@ The first eight kinds are the presets proper. The rest keep their data where it 
 search finds everything; `ref` is the name or number each goes by at home. The engine itself still uses its own names for
 models and recipes. Genres choose instruments by name (`ui/genres.json`) and are not presets.
 
-## Old names
+## One sound for each thing
 
-A renamed preset keeps what it was called: `was: ["ACID BOX"]`. Every lookup in the app goes through
-`S88Library.named(list, name)`, which takes the present name or an old one in any case, so saved songs, SPL, genres and
-addresses keep working. `node tools/library.js --aliases` prints the table: kind, old name, new name.
+The library holds a sound because it does something no other does. In December 2026 it went from 817 presets to 697, and
+these went:
 
-[`tests/aliases.test.mjs`](../tests/aliases.test.mjs) holds the 817 names from before the library, each with a hash of its
-sound data and its level, and loads every one. A sound changed on purpose is listed in
-[the fixture](../tests/fixtures/preset-names.json) with the reason. Anything else that changes fails.
+- cubes that copied a piano, a guitar, a bass, a wind, a brass or a bowed instrument that has a recording or a model
+- 4-op, 6-op and FM imitations of acoustic instruments
+- the early models that a better model replaced: reed pipe, jet flute, wood bar, rosin string, the first concert grand
+- near duplicates: extra pads, leads, chip sounds, drones and choirs, and inserts and spaces a few settings apart
+
+An instrument may still have both a recording and a model. Many genres play the recordings, and the models are being
+rebuilt. When a model is the better of the two, and someone has listened to say so, its recording can go.
+
+There are no old names. A preset is found by the name it has, in any case: `S88Library.named(list, name)`.
+[`tests/preset-uses.test.mjs`](../tests/preset-uses.test.mjs) reads every script, lesson, tutorial and page, and every
+genre, and fails if one names a preset that is not in the library.
 
 ## Looking things up
 
@@ -114,7 +120,7 @@ sound data and its level, and loads every one. A sound changed on purpose is lis
     S88Library.phrase(item)
     await S88Library.load(item)
 
-`search` puts the best match first and looks at the name, old names, tags, group and description. `phrase` gives a few notes
+`search` puts the best match first and looks at the name, tags, group and description. `phrase` gives a few notes
 at the item's home, or a bar of drums. `icon` is the family's own key; `glyph` is the nearest icon there is today. `similar`
 and `cost` come from a survey, not from anyone's ear.
 
@@ -137,8 +143,8 @@ and `cost` come from a survey, not from anyone's ear.
 
 **MPE.** An MPE preset goes in the family of what it sounds like, with the tag `mpe`. It gets no family of its own.
 
-**Renaming.** Add the old name to `was`. **Retiring.** Add `retired: "why"`. The preset leaves the picker and still loads by
-name.
+**Renaming or removing.** Change the name, or take the preset out, then run `node tests/preset-uses.test.mjs`. It lists each
+place that still says the old one.
 
 ## Levels
 

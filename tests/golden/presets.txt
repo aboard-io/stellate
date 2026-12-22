@@ -111,7 +111,7 @@ patch Digital bass, 4-op	18ad4ddde2ab560b
 patch Digital lead	591a7fbc1f99d90f
 patch Digital pad	06bcd2ac133a46bb
 patch Digital wave bass	bb6db8393181ecaf
-patch Double bass, model	ab56709541f4ca57
+patch Double bass, model	b0ea5612e47e68e7
 patch Double harpsichord	02e83578d240883e
 patch Downlifter	15ff78f679d2e457
 patch Drawbar and pipe organ	5297858b2c59dc1b
@@ -299,7 +299,7 @@ patch Steel pans, sampled	0fad20a93207e983
 patch Stretched piano	1dd231249d8c8407
 patch String bass, synth	5d28b190d474930f
 patch String machine	83e9515d1801f38f
-patch String quartet, model	8f8be48a30e11859
+patch String quartet, model	60a8d0a43032fe3e
 patch String section, cube	b9096e8965da9c0c
 patch String section, sampled	2bc53a8c92506e47
 patch Struck string, built	f3eb57b0f35065bf
@@ -347,8 +347,8 @@ patch Upright piano, sampled	d4a78889343d1332
 patch Vector pad	67b534a25746831f
 patch Vibraphone, FM	39f35b6bff5796cc
 patch Vibraphone, model	5fb6a3ce4575c6d7
-patch Viola, model	e041817c0b5fdeeb
-patch Violin, model	735c988e1b2ee23b
+patch Viola, model	34c56ed72f57d24f
+patch Violin, model	ee631aabfd2c12ff
 patch Violin, sampled	82309d328fcc37d7
 patch Vocoder voice	fd18540d874096b1
 patch Vowel pad	352a9dc2aa92df21

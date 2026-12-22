@@ -808,7 +808,7 @@ int main() {
             for (const Op& o : q.ops) if (o.type == OP_VOICE) (o.engine == SE_SUNG ? moved : kept) += 1;
             for (const char* n : { "Alto, sung", "Vocoder voice" }) if (presetIs(p, n)) check(q.ops[0].engine == (std::string(n) == "Vocoder voice" ? SE_CUBE : SE_SUNG), std::string("default engine: the preset ") + n);
         }
-        check(ok && moved == 20 && kept == 7, "default engine: the factory singers, 20 SUNG and 7 non-SUNG (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
+        check(ok && moved == 17 && kept == 6, "default engine: the factory singers, 17 SUNG and 6 non-SUNG (" + std::to_string(moved) + ", " + std::to_string(kept) + ")");
 #endif
     }
 

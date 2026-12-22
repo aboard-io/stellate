@@ -25,6 +25,8 @@ for (const f of [...files('ui'), ...files('docs')]) {
 // a tutorial's step is a command and its arguments
 const steps = (o, f) => { if (!o || typeof o !== 'object') return; if (o.cmd === 'preset.load' && o.args && KIND[o.args.for] && o.args.name) want(KIND[o.args.for], o.args.name, f); for (const k in o) steps(o[k], f); };
 for (const f of files('ui/tutorials')) if (f.endsWith('.json')) steps(J(f), f);
+// a demo song's tracks say which preset each one is
+for (const f of files('ui/songs')) if (f.endsWith('.json')) for (const t of J(f).tracks || []) if (t.sound) want(t.mode === 3 ? 'kits' : 'patches', t.sound, f);
 // a piece in the repertoire
 for (const f of files('ui/spl/repertoire')) for (const [, n] of readFileSync(new URL(f, ROOT), 'utf8').matchAll(/\binstrument: "([^"]+)"/g)) want('patches', n, f);
 
