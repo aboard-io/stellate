@@ -4,6 +4,7 @@
 (function (root) {
 'use strict';
 
+// (the kinds as buildCatalog files them. How they stand on the page, and the groups in each, is ui/kit/shelf.js's TREE)
 const CATEGORIES = [
   { id: 'all', label: 'ALL', badge: 'ALL' },
   { id: 'docs', label: 'DOCS TO PLAY', badge: 'DOC' },
@@ -41,14 +42,22 @@ const BUILTIN_GENRES = [
   { id: 'lofi', name: 'Lo-Fi Beats', bpm: 82, scale: 'MAJOR', family: 'HIP-HOP', about: 'Warm tape wow, soft dusty drums, relaxed seventh chords.' },
 ];
 
+// what each puts on the track (hub_apply_loss in spl-ui.js puts it there; the Library draws it)
 const AGING_CHAINS = [
-  { id: 'tape', title: 'TAPE', about: 'Warm saturation, wow/flutter, gentle high roll-off & hiss.' },
-  { id: 'film', title: 'FILM', about: 'Optical soundtrack compression, flutter & nostalgic grain.' },
-  { id: 'disc', title: 'DISC', about: 'Vinyl crackle, warm bass contour & subtle surface noise.' },
-  { id: 'digital', title: 'DIGITAL', about: 'Early 12-bit sampler grit, aliasing & punchy crunch.' },
-  { id: 'machines', title: 'MACHINES', about: 'Analog desk coloration & soft transformer drive.' },
-  { id: 'motion', title: 'MOTION', about: 'Drifting chorus modulation & tape wobble.' },
-  { id: 'room', title: 'ROOM', about: 'Natural studio ambience & acoustic air.' },
+  { id: 'tape', title: 'TAPE', about: 'Warm saturation, wow/flutter, gentle high roll-off & hiss.',
+    units: [{ type: 'DRIVE', on: true, mix: 65, p: [38, 46, 30, 72] }, { type: 'FILTER', on: true, mix: 55, p: [62, 18, 20, 40] }] },
+  { id: 'film', title: 'FILM', about: 'Optical soundtrack compression, flutter & nostalgic grain.',
+    units: [{ type: 'CRUSHER', on: true, mix: 45, p: [72, 48, 28, 52] }, { type: 'FILTER', on: true, mix: 60, p: [54, 24, 10, 28] }] },
+  { id: 'disc', title: 'DISC', about: 'Vinyl crackle, warm bass contour & subtle surface noise.',
+    units: [{ type: 'CRUSHER', on: true, mix: 52, p: [64, 58, 32, 48] }, { type: 'DRIVE', on: true, mix: 40, p: [28, 50, 18, 70] }] },
+  { id: 'digital', title: 'DIGITAL', about: 'Early 12-bit sampler grit, aliasing & punchy crunch.',
+    units: [{ type: 'CRUSHER', on: true, mix: 70, p: [38, 32, 22, 65] }] },
+  { id: 'machines', title: 'MACHINES', about: 'Analog desk coloration & soft transformer drive.',
+    units: [{ type: 'CHOPPER', on: true, mix: 35, p: [45, 35, 18, 20] }, { type: 'DRIVE', on: true, mix: 55, p: [52, 40, 45, 68] }] },
+  { id: 'motion', title: 'MOTION', about: 'Drifting chorus modulation & tape wobble.',
+    units: [{ type: 'AUTOPAN', on: true, mix: 65, p: [32, 58, 25, 40] }, { type: 'FILTER', on: true, mix: 45, p: [66, 34, 48, 52] }] },
+  { id: 'room', title: 'ROOM', about: 'Natural studio ambience & acoustic air.',
+    units: [{ type: 'COMPRESSOR', on: true, mix: 70, p: [56, 48, 32, 64] }, { type: 'FILTER', on: true, mix: 40, p: [68, 12, 10, 20] }] },
 ];
 
 function esc(s) {
@@ -136,7 +145,7 @@ function buildCatalog(sources) {
       cat: 'studios',
       kind: 'lab',
       id: app.id,
-      title: String(app.title || app.id).toUpperCase(),
+      name: String(app.title || app.id), title: String(app.title || app.id).toUpperCase(),
       badge: String(app.cat || 'LAB'),
       sub: 'Built-in interactive lab',
       about: String(app.about || ''),
@@ -149,8 +158,9 @@ function buildCatalog(sources) {
       uid: 'studio:' + sd.id,
       cat: 'studios',
       kind: 'studio',
+      icon: sd.icon,
       id: sd.id,
-      title: String(sd.name || sd.id).toUpperCase(),
+      name: String(sd.name || sd.id), title: String(sd.name || sd.id).toUpperCase(),
       badge: studioBadge(sd.id),
       sub: 'SPL studio app',
       about: String(sd.about || 'Interactive SPL studio room.'),
@@ -168,10 +178,10 @@ function buildCatalog(sources) {
       kind: 'song',
       id: String(sg.file).replace(/\.json$/, ''),
       file: sg.file,
-      title: String(sg.name || sg.file).toUpperCase(),
+      name: String(sg.name || sg.file), title: String(sg.name || sg.file).toUpperCase(),
       badge: (sg.bpm || 120) + ' BPM',
       sub: (sg.bars || 0) + ' bars · SPL song',
-      about: String(sg.about || 'Double-click to load song into the Timeline.'),
+      about: String(sg.about || ''),
       path: 'spl/songs/' + String(sg.file).replace(/\.json$/, '.spl'),
       made: 'songs/' + sg.file, // (what the script makes, ready made: the picture of it)
       splCat: 'songs',
@@ -184,11 +194,12 @@ function buildCatalog(sources) {
       uid: 'rep:' + (rp.id || rp.path),
       cat: 'songs',
       kind: 'repertoire',
+      raw: rp,
       id: rp.id || rp.name,
-      title: String(rp.name || rp.id).toUpperCase(),
+      name: String(rp.name || rp.id), title: String(rp.name || rp.id).toUpperCase(),
       badge: 'SPL PIECE',
       sub: 'Executable SPL composition',
-      about: String(rp.about || 'Double-click to run SPL composition into the song.'),
+      about: String(rp.about || ''),
       path: rp.path || '',
       splCat: 'repertoire',
       tone: 'green',
@@ -202,7 +213,7 @@ function buildCatalog(sources) {
       cat: 'genres',
       kind: 'custom_genre',
       id: cg.name,
-      title: String(cg.name).toUpperCase(),
+      name: String(cg.name), title: String(cg.name).toUpperCase(),
       badge: 'CUSTOM',
       sub: (cg.bpm || 124) + ' BPM · ' + (cg.scale || 'MINOR'),
       about: 'Saved custom genre profile (' + (cg.family || 'CUSTOM') + ').',
@@ -275,7 +286,7 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'course',
       id: c.id,
-      title: String(c.title || c.id).toUpperCase(),
+      name: String(c.title || c.id), title: String(c.title || c.id).toUpperCase(),
       badge: 'COURSE',
       sub: 'Guided SPL music course',
       about: 'Interactive lessons with live keyboard/grid checks and model answers.',
@@ -285,7 +296,8 @@ function buildCatalog(sources) {
     });
   }
   const seenTuts = new Set();
-  for (const t of [...tutorials, ...(idx.tutorials || [])]) {
+  for (const t0 of [...tutorials, ...(idx.tutorials || [])]) {
+    const t = t0 && Object.assign({}, t0, (idx.tutorials || []).find(x => x.id === t0.id)); // (its own title and words)
     if (!t || !t.id || seenTuts.has(t.id)) continue;
     seenTuts.add(t.id);
     byCat.learn.push({
@@ -293,7 +305,7 @@ function buildCatalog(sources) {
       cat: 'learn',
       kind: 'tutorial',
       id: t.id,
-      title: String(t.title || t.id).toUpperCase(),
+      name: String(t.title || t.id), title: String(t.title || t.id).toUpperCase(),
       badge: 'TUTORIAL',
       sub: 'Step-by-step song walkthrough',
       about: String(t.about || 'Guided interactive song-building tutorial.'),
@@ -362,11 +374,12 @@ function buildCatalog(sources) {
       uid: 'rack:' + (rk.id || rk.path),
       cat: 'racks',
       kind: 'rack',
+      icon: rk.icon,
       id: rk.id || rk.name,
-      title: String(rk.name || rk.id).toUpperCase(),
+      name: String(rk.name || rk.id), title: String(rk.name || rk.id).toUpperCase(),
       badge: 'RACK',
       sub: 'Modular patchbay rig',
-      about: String(rk.about || 'Double-click to open as an interactive modular rack.'),
+      about: String(rk.about || ''),
       path: rk.path || '',
       splCat: 'racks',
       tone: 'red',
@@ -377,12 +390,15 @@ function buildCatalog(sources) {
       uid: 'micro:' + fx.id,
       cat: 'racks',
       kind: 'micro',
+      icon: fx.icon,
+      folder: fx.folder,
+      raw: fx,
       id: fx.id,
       file: fx.file,
-      title: String(fx.name || fx.id).toUpperCase(),
+      name: String(fx.name || fx.id), title: String(fx.name || fx.id).toUpperCase(),
       badge: (fx.cost || 0) + ' CYC',
       sub: 'Effects written in SPL',
-      about: String(fx.about || 'Double-click to install onto the active track.'),
+      about: String(fx.about || ''),
       path: fx.path || 'micro/' + (fx.file || (fx.id + '.json')),
       splCat: fx.path ? 'effects' : 'micro',
       tone: 'cyan',
@@ -395,8 +411,9 @@ function buildCatalog(sources) {
       uid: 'aging:' + ls.id,
       cat: 'samples',
       kind: 'aging',
+      units: (AGING_CHAINS.find(x => x.id === ls.id) || {}).units,
       id: ls.id,
-      title: String(ls.title || ls.id).toUpperCase() + ' AGING',
+      name: (AGING_CHAINS.find(x => x.id === ls.id) || ls).title, title: String(ls.title || ls.id).toUpperCase() + ' AGING',
       badge: 'AGING',
       sub: 'Generation-loss FX chain',
       about: String(ls.about || 'Double-click to apply this aging chain to the active track.'),
@@ -427,11 +444,13 @@ function buildCatalog(sources) {
       uid: 'pic:' + pc.id,
       cat: 'pictures',
       kind: 'picture',
+      icon: pc.icon,
+      gallery: pc.gallery,
       id: pc.id,
-      title: String(pc.name || pc.id).toUpperCase(),
+      name: String(pc.name || pc.id), title: String(pc.name || pc.id).toUpperCase(),
       badge: 'VSE-88',
       sub: 'Procedural SPL video scene',
-      about: 'Double-click to add this scene to the Video track and preview.',
+      about: String(pc.about || ''),
       path: pc.path || '',
       splCat: 'pictures',
       tone: 'violet',
@@ -445,7 +464,7 @@ function buildCatalog(sources) {
       cat: 'manual',
       kind: 'manual',
       id: m.id,
-      title: String(m.title || m.id).toUpperCase(),
+      name: String(m.title || m.id), title: String(m.title || m.id).toUpperCase(),
       badge: 'MANUAL',
       sub: 'Chapter of the manual',
       about: 'What each icon in the machine is a picture of, by where it is used.',
@@ -456,7 +475,7 @@ function buildCatalog(sources) {
   }
 
   // 9. Documents with cells that run (ui/docs, doc-page.js)
-  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
+  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(), group: d.group, cells: d.cells,
     sub: d.cells + ' cells to run and change', about: d.about, path: 'docs/' + d.name + '.md', splCat: 'docs', tone: 'blue' }));
 
   const all = [
@@ -591,7 +610,7 @@ function renderWorkspace(container, host) {
   const hasSpl = isSpl(ws && ws.path);
   const hdr = `
     <div class="sys-ws-bar">
-      <button type="button" class="p-btn" data-sys-ws="back">← MODULES</button>
+      <button type="button" class="p-btn" data-sys-ws="back">← LIBRARY</button>
       <span class="sr-kind-badge">${esc(ws.badge || 'APP')}</span>
       <span class="sys-ws-title">${esc(ws.title)}</span>
       <span class="raw-spacer"></span>
@@ -624,7 +643,7 @@ function renderWorkspace(container, host) {
         runtime.workspace = null;
         mount(container, host, { force: true });
       } else {
-        runtime.workspace = Object.assign({}, ws, { id: appId, title: String(appId).toUpperCase() });
+        runtime.workspace = Object.assign({}, ws, { id: appId, name: String(appId), title: String(appId).toUpperCase() });
         renderWorkspace(container, host);
       }
     };
@@ -779,77 +798,6 @@ function mountManualReader(stage, chapterId, host) {
   load(curId);
 }
 
-function renderInspectorHtml(item, host) {
-  if (!item) {
-    return `<div class="sys-insp-empty">Select any module on the left to inspect it, or <strong>double-click</strong> to open as music or run as an interactive app.</div>`;
-  }
-  const sources = (host && host.getSources) ? host.getSources() : {};
-  const canOpenSpl = isSpl(item.path);
-  const primaryLbl = (() => {
-    const a = classifyAction(item);
-    if (a === 'load_song') return '▶ LOAD SONG';
-    if (a === 'run_spl_music') return '▶ RUN AS MUSIC';
-    if (a === 'use_genre') return '▶ MAKE A SONG';
-    if (a === 'install_micro') return '▶ INSTALL ON TRACK';
-    if (a === 'apply_aging') return '▶ APPLY AGING';
-    if (a === 'workspace_picture') return '▶ WATCH';
-    if (a === 'workspace_manual') return '▶ READ CHAPTER';
-    if (a === 'workspace_doc') return '▶ OPEN';
-    if (a === 'filter_samples') return 'OPEN CD SAMPLES';
-    return '▶ OPEN / RUN';
-  })();
-
-  let extraHtml = '';
-  if (item.cat === 'samples' && sources.localSamplesEnabled) {
-    const files = Array.isArray(sources.localSampleFiles) ? sources.localSampleFiles.slice(0, 30) : [];
-    const rows = files.map(f => {
-      const fn = (f && typeof f === 'object') ? String(f.name || f.path || 'wav') : String(f);
-      const fp = (f && typeof f === 'object') ? String(f.path || fn) : String(f);
-      return `<div class="raw-sample-row">
-        <button type="button" class="p-btn t-green" data-sys-smp-play="${esc(fp)}">▶</button>
-        <button type="button" class="p-btn t-blue" data-sys-smp-load="${esc(fp)}" data-sys-smp-name="${esc(fn)}">LOAD</button>
-        <span class="sr-mono">${esc(fn)}</span>
-      </div>`;
-    }).join('');
-    extraHtml = `
-      <div class="sys-insp-section">
-        <div class="raw-card-title">90S SAMPLE FILES (${files.length})</div>
-        <div class="raw-cluster">
-          <input type="text" class="raw-search-inp" data-sys-smp-q="1" value="${esc(sources.localSampleQ || '')}" placeholder="Search WAV samples..." />
-          <button type="button" class="p-btn t-blue" data-sys-smp-search="1">SEARCH</button>
-        </div>
-        <div class="sys-smp-list">${rows || '<div class="sr-mono">No matching WAV files.</div>'}</div>
-      </div>`;
-  } else if (item.cat === 'samples' && !sources.localSamplesEnabled) {
-    extraHtml = `
-      <div class="sys-insp-section">
-        <div class="raw-cluster">
-          <button type="button" class="p-btn t-blue" data-sys-arch="1">TOGGLE ARCHIVE.ORG SAMPLES</button>
-        </div>
-        <div class="sr-mono">Start serve_ui.py with --samples-dir to browse local 90s Sample CDs.</div>
-      </div>`;
-  }
-
-  return `
-    <div class="sys-insp-card">
-      <div class="sys-insp-top">
-        <span class="sr-kind-badge">${esc(item.badge || item.cat.toUpperCase())}</span>
-        <span class="sr-mono">${esc(item.cat.toUpperCase())}</span>
-      </div>
-      <div class="sys-insp-title">${esc(item.title)}</div>
-      <div class="sys-insp-sub">${esc(item.sub || '')}</div>
-      <p class="sys-insp-about">${esc(item.about || '')}</p>
-      ${item.path ? `<div class="sys-insp-path">${esc(item.path)}</div>` : ''}
-      <div class="raw-cluster">
-        <button type="button" class="p-btn t-green" data-sys-act="run">${primaryLbl}</button>
-        ${canOpenSpl ? `<button type="button" class="p-btn t-amber" data-sys-act="spl">EDIT SPL</button>` : ''}
-        ${item.kind === 'genre' || item.kind === 'custom_genre' ? `<button type="button" class="p-btn" data-sys-act="genre">${item.kind === 'genre' ? 'START MY OWN FROM IT' : 'EDIT GENRE'}</button>` : ''}
-      </div>
-      <div id="sys-prev-slot" class="sys-prev-slot" data-prev-uid="${esc(item.uid)}"></div>
-      ${extraHtml}
-    </div>`;
-}
-
 function mount(container, host, opts) {
   mountView(container, host, opts);
   if (root.S88SysModules.onView) root.S88SysModules.onView();
@@ -870,145 +818,9 @@ function mountView(container, host, opts) {
     return;
   }
 
-  if (runtime.cat === 'genres' && !runtime.genresCatalog) ensureGenresLoaded(container, host);
-
-  const baseList = runtime.cat === 'all' ? catalog.all : (catalog.byCat[runtime.cat] || []);
-  const items = filterItems(baseList, runtime.query);
-  if (!items.some(x => x.uid === runtime.selUid)) {
-    runtime.selUid = items[0] ? items[0].uid : '';
-  }
-  const selItem = items.find(x => x.uid === runtime.selUid) || null;
-
-  const sig = `br|${runtime.cat}|${runtime.query}|${runtime.selUid}|${items.length}|${catalog.all.length}`;
-  if (!force && runtime.lastMountKey === sig && container.querySelector('.sys-mod-wrap')) return;
-  runtime.lastMountKey = sig;
-
-  const rail = CATEGORIES.map(c => {
-    const cnt = c.id === 'all' ? catalog.all.length : (catalog.byCat[c.id] || []).length;
-    return `<button type="button" class="wb-st-row${runtime.cat === c.id ? ' active' : ''}" data-sys-cat="${c.id}">
-      <span class="wb-row-lbl">${esc(c.label)}</span>
-      <span class="wb-row-cnt">${cnt}</span>
-    </button>`;
-  }).join('');
-
-  const listRows = items.map(it =>
-    `<button type="button" class="wb-st-row sys-mod-row${it.uid === runtime.selUid ? ' active' : ''}" data-sys-uid="${esc(it.uid)}" title="Click to inspect · Double-click to open/run">
-      <span class="sys-row-badge">${esc(it.badge)}</span>
-      <span class="wb-row-lbl">${esc(it.title)}</span>
-    </button>`
-  ).join('');
-
-  container.innerHTML = `
-    <div class="sys-mod-wrap">
-      <div class="sys-mod-pane">
-        <div class="wb-st-pane-hdr"><span>1 CATEGORIES</span><span>${CATEGORIES.length}</span></div>
-        <div class="wb-st-list">${rail}</div>
-      </div>
-      <div class="sys-mod-pane">
-        <div class="wb-st-pane-hdr"><span>2 ${esc(CATEGORIES.find(x => x.id === runtime.cat)?.label || 'MODULES')}</span><span>${items.length}</span></div>
-        <div class="sys-mod-search-wrap">
-          <input type="text" class="raw-search-inp sys-mod-search" data-sys-q="1" value="${esc(runtime.query)}" placeholder="Filter modules (double-click to run)..." />
-        </div>
-        <div class="wb-st-list sys-mod-list">${listRows || '<div class="sys-insp-empty">No matching modules.</div>'}</div>
-      </div>
-      <div class="sys-mod-pane sys-mod-insp">
-        <div class="wb-st-pane-hdr"><span>3 INSPECTOR</span><span>${selItem ? esc(selItem.badge) : ''}</span></div>
-        <div class="sys-mod-insp-body">${renderInspectorHtml(selItem, host)}</div>
-      </div>
-    </div>`;
-
-  // Keep search input focus cleanly if user is actively typing
-  const qEl = container.querySelector('[data-sys-q]');
-  if (qEl) {
-    qEl.addEventListener('input', () => {
-      runtime.query = qEl.value;
-      mount(container, host, { force: true });
-      const nextQ = container.querySelector('[data-sys-q]');
-      if (nextQ) { nextQ.focus(); nextQ.setSelectionRange(nextQ.value.length, nextQ.value.length); }
-    });
-    qEl.addEventListener('keydown', ev => {
-      if (ev.key === 'Enter' && selItem) {
-        ev.preventDefault();
-        launchItem(selItem, host, container);
-      } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-        ev.preventDefault();
-        const curIdx = items.findIndex(x => x.uid === runtime.selUid);
-        const nxtIdx = Math.max(0, Math.min(items.length - 1, curIdx + (ev.key === 'ArrowDown' ? 1 : -1)));
-        if (items[nxtIdx]) {
-          runtime.selUid = items[nxtIdx].uid;
-          mount(container, host, { force: true });
-        }
-      }
-    });
-  }
-
-  container.querySelectorAll('[data-sys-cat]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      runtime.cat = btn.getAttribute('data-sys-cat');
-      runtime.query = '';
-      if (runtime.cat === 'samples' && host && host.probeSamples) host.probeSamples();
-      mount(container, host, { force: true });
-    });
-  });
-
-  container.querySelectorAll('[data-sys-uid]').forEach(btn => {
-    const uid = btn.getAttribute('data-sys-uid');
-    btn.addEventListener('click', () => {
-      runtime.selUid = uid;
-      mount(container, host, { force: true });
-    });
-    btn.addEventListener('dblclick', () => {
-      const it = items.find(x => x.uid === uid);
-      if (it) launchItem(it, host, container);
-    });
-  });
-
-  const runBtn = container.querySelector('[data-sys-act="run"]');
-  if (runBtn && selItem) runBtn.addEventListener('click', () => launchItem(selItem, host, container));
-
-  const genreBtn = container.querySelector('[data-sys-act="genre"]');
-  if (genreBtn) genreBtn.addEventListener('click', () => { if (host && host.editGenre) host.editGenre(selItem); });
-  const splBtn = container.querySelector('[data-sys-act="spl"]');
-  if (splBtn && selItem && host && host.openInSystem) {
-    splBtn.addEventListener('click', () => host.openInSystem(selItem.path, selItem.title, selItem.splCat || 'studios', selItem.id));
-  }
-
-  container.querySelectorAll('[data-sys-smp-play]').forEach(b => b.addEventListener('click', () => {
-    if (host && host.auditionSample) host.auditionSample(b.getAttribute('data-sys-smp-play'));
-  }));
-  container.querySelectorAll('[data-sys-smp-load]').forEach(b => b.addEventListener('click', () => {
-    if (host && host.loadSample) host.loadSample(b.getAttribute('data-sys-smp-load'), b.getAttribute('data-sys-smp-name'));
-  }));
-  const smpSearchBtn = container.querySelector('[data-sys-smp-search]');
-  const smpQ = container.querySelector('[data-sys-smp-q]');
-  if (smpSearchBtn && smpQ && host && host.searchSamples) {
-    smpSearchBtn.addEventListener('click', () => host.searchSamples(smpQ.value));
-  }
-  const archBtn = container.querySelector('[data-sys-arch]');
-  if (archBtn && host && host.toggleArchive) {
-    archBtn.addEventListener('click', () => host.toggleArchive());
-  }
-
-  const prevSlot = container.querySelector('#sys-prev-slot');
-  if (prevSlot && selItem && root.S88SysPreviews && root.S88SysPreviews.hydrateInspectorPreview) {
-    if ((selItem.kind === 'genre' || selItem.kind === 'custom_genre') && !runtime.genresCatalog) {
-      ensureGenresLoaded(container, host);
-    }
-    const onJumpKin = kinName => {
-      const target = String(kinName || '').trim().toUpperCase();
-      if (!target) return;
-      const hit = catalog.byCat.genres.find(g => g.title === target || g.id === target.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
-      runtime.cat = 'genres';
-      if (hit) {
-        runtime.query = '';
-        runtime.selUid = hit.uid;
-      } else {
-        runtime.query = target;
-      }
-      mount(container, host, { force: true });
-    };
-    root.S88SysPreviews.hydrateInspectorPreview(prevSlot, selItem, host, onJumpKin);
-  }
+  if (!runtime.genresCatalog) ensureGenresLoaded(container, host);
+  runtime.lastMountKey = 'shelf';
+  if (root.S88Shelf) root.S88Shelf.mount(container, { catalog, runtime, host, force, open: item => launchItem(item, host, container), changed: () => { if (root.S88SysModules.onView) root.S88SysModules.onView(); } });
 }
 
 // the module an address names (#/open/room/acid-line): what kind of workspace it opens, and its id
@@ -1024,8 +836,12 @@ function openWorkspace(ws) {
   runtime.lastMountKey = '';
 }
 
+/** is there such a place in the Library (an address names it) */
+const hasCategory = id => CATEGORIES.some(k => k.id === id) || !!(root.S88Shelf && root.S88Shelf.has(id));
+
 function setCategory(cat) {
   runtime.cat = cat || 'studios';
+  runtime.selUid = '';
   runtime.workspace = null;
   runtime.query = '';
   runtime.lastMountKey = '';
@@ -1046,6 +862,7 @@ root.S88SysModules = {
   findWorkspace,
   onView: null, // (spl-ui.js's: what is shown here changed, so the page's address has)
   setCategory,
+  hasCategory,
   runtime,
 };
 })(typeof window !== 'undefined' ? window : globalThis);

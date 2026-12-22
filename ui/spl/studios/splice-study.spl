@@ -2,6 +2,8 @@
 # a take. It is cut in four (CUT HERE: nothing moves, nothing is heard), the four pieces are laid out in another order,
 # one is turned round, and each is spliced to the next with the splice at an angle: 60 ms across each join.
 # RUN starts from an empty machine (song.init); headless: node tools/spl.js ui/spl/studios/splice-study.spl
+# @icon T_SPLICE
+# @about One gong on tape, cut in four, put in another order and spliced.
 use "studios"
 
 song.init

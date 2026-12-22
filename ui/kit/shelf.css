@@ -1,0 +1,83 @@
+/* The Library (ui/kit/shelf.js): kinds | the list | the thing in hand. Under 700 px one of the three shows at a time. */
+.sys-drawer-body:has(.shelf) { display: flex; flex-direction: column; overflow: hidden; }
+.sys-modules-stage:has(.shelf) { container: shelf / inline-size; }
+.shelf { display: grid; grid-template: minmax(0, 1fr) / 214px minmax(250px, 1fr) minmax(300px, 1.35fr); flex: 1 1 0; min-height: 0; border: var(--b2); background: var(--bg); }
+.shelf .sys-mod-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: var(--b2); }
+.shelf .sys-mod-pane:last-child { border-right: 0; }
+.shelf-top { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: var(--b2); background: var(--rec); }
+.shelf-phone, .shelf-back { display: none; }
+.shelf-search { flex: 1 1 auto; min-width: 0; min-height: 30px; }
+.shelf-ico { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; }
+.shelf-ico.is-fx { background: var(--k-col, var(--ink)); color: #fff; --accent: #fff; }
+
+.shelf-rail { overflow: auto; overscroll-behavior: contain; }
+.shelf .shelf-kind { flex: none; display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 4px 8px; border: 0; background: none; color: var(--ink); font: 700 13px var(--sans); text-align: left; cursor: pointer; }
+.shelf .shelf-kind.is-kid { min-height: 28px; padding-left: 20px; font: 500 12px var(--sans); }
+.shelf .shelf-kind.is-kid .shelf-ico { width: 20px; height: 20px; }
+.shelf .shelf-kind .wb-row-lbl { flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; font: inherit; }
+.shelf .shelf-kind .wb-row-cnt { flex: none; font: 500 11px var(--mono); color: var(--mut); opacity: 1; }
+.shelf .shelf-kind:hover { background: var(--rec); }
+.shelf .shelf-kind.active { background: var(--inv-bg); color: var(--inv-ink); }
+.shelf .shelf-kind.active .wb-row-cnt { color: inherit; }
+.shelf .shelf-kind:focus-visible { outline-offset: -2px; box-shadow: none; }
+
+.shelf-list { flex: 1 1 0; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; position: relative; background: var(--surf); }
+.shelf-list:focus-visible { outline-offset: -2px; box-shadow: none; }
+.shelf-head { position: sticky; top: 0; z-index: 1; padding: 9px 10px 5px; background: var(--surf); border-bottom: 1px solid var(--line); font: 700 12px var(--sans); color: var(--ink); }
+.shelf .sys-mod-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; width: auto; min-height: 36px; padding: 5px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; }
+.shelf .sys-mod-row .wb-row-lbl { min-width: 0; white-space: normal; overflow: visible; overflow-wrap: anywhere; font: 600 13px/1.3 var(--sans); }
+.shelf-note { max-width: 24ch; font: 400 12px/1.3 var(--sans); color: var(--mut); text-align: right; }
+.shelf .sys-mod-row:hover { background: var(--rec); }
+.shelf .sys-mod-row.active { background: var(--amber); color: #111; }
+.shelf .sys-mod-row.active .shelf-note { color: #111; }
+.shelf-none { padding: 20px 14px; font: 400 13px var(--sans); } .shelf-none p { margin: 0 0 10px; }
+
+.shelf-hand-body { display: flex; flex-direction: column; gap: 12px; flex: 1 1 0; min-height: 0; padding: 14px; overflow: auto; overscroll-behavior: contain; }
+.shelf-hand-body > * { flex: none; max-width: 620px; }
+.shelf .shelf-pic { min-height: 90px; margin: 0; padding: 10px; border: 1px solid var(--line); background: var(--screen-bg); color: var(--ink); }
+.shelf-pic[data-shelf-preview=room], .shelf-pic[data-shelf-preview=scene] { padding: 0; }
+.shelf-pic > svg { display: block; max-width: 100%; }
+.shelf-pic:is([data-shelf-preview=song], [data-shelf-preview=made], [data-shelf-preview=patch], [data-shelf-preview=doc]) text { font: 500 10px var(--sans); fill: var(--ink); } .shelf-pic text.is-name { font-weight: 700; }
+.shelf-pic[data-shelf-preview=genre] > svg { max-width: 420px; }
+.shelf-pic img { display: block; width: 100%; height: auto; }
+.shelf-scene canvas, .shelf-frames canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.shelf-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.shelf-fx { display: block; width: 100%; height: 74px; } .shelf-fx.is-tall { height: 150px; }
+.shelf-chain { display: flex; flex-direction: column; gap: 12px; } .shelf-chain figure { margin: 0; }
+.shelf-chain figcaption { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font: 600 12px var(--sans); }
+.shelf-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 8px; justify-items: center; }
+.shelf-doc { display: grid; gap: 10px; }
+.shelf-code, .shelf-said { margin: 0; font: 400 12px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; } .shelf-said { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 700; }
+.shelf-say { margin: 0; font: 400 13px var(--sans); color: var(--mut); }
+
+.shelf-name { display: flex; align-items: center; gap: 10px; } .shelf-name > span { display: inline-flex; }
+.shelf .sys-insp-title { margin: 0; font: 700 20px/1.2 var(--sans); letter-spacing: 0; }
+.shelf-crumb { margin-top: -8px; font: 400 12px var(--sans); color: var(--mut); }
+.shelf .sys-insp-about { margin: 0; font: 400 14px/1.5 var(--sans); max-width: 62ch; }
+.shelf-do { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .shelf-do:empty, .shelf-hear:empty { display: none; }
+.shelf-do .p-btn { display: inline-flex; align-items: center; gap: 6px; }
+.shelf-do .shelf-main { min-height: 36px; padding: 0 14px; background: var(--inv-bg); color: var(--inv-ink); border-color: var(--inv-bg); --accent: var(--amber); }
+.shelf-do .shelf-main:hover { background: var(--blue); border-color: var(--blue); color: #fff; }
+.shelf-facts { display: grid; gap: 14px; } .shelf-facts:empty { display: none; }
+.shelf-table { display: grid; margin: 0; } .shelf-table > div { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); font: 400 13px/1.4 var(--sans); }
+.shelf-table dt { color: var(--mut); } .shelf-table dd { margin: 0; min-width: 0; }
+.shelf-bar { display: block; height: 8px; border: 1px solid var(--ink); background: linear-gradient(var(--ink), var(--ink)) 0 0 / var(--at) 100% no-repeat var(--surf); }
+.shelf-in h3 { margin: 0 0 6px; font: 700 12px var(--sans); } .shelf-in ol { margin: 0; padding-left: 22px; border: 0; background: none; font: 400 13px/1.5 var(--sans); color: var(--ink); }
+.shelf-near { display: flex; flex-wrap: wrap; gap: 4px; } .shelf-near .k-pick-link { text-transform: none; font: 600 12px var(--sans); }
+.shelf-file { display: flex; align-items: center; gap: 6px; padding: 3px 0; font: 400 12px var(--sans); }
+
+@container shelf (max-width: 940px) { .shelf { grid-template-columns: 178px minmax(210px, 1fr) minmax(280px, 1.1fr); } .shelf-note { max-width: 16ch; } }
+@container shelf (max-width: 700px) {
+  .shelf { grid-template-columns: minmax(0, 1fr); }
+  .shelf .sys-mod-pane { display: none; border-right: 0; }
+  .shelf[data-step=kinds] > .shelf-rail, .shelf[data-step=list] > .shelf-mid, .shelf[data-step=item] > .shelf-hand { display: flex; }
+  .shelf-phone { display: flex; } .shelf-back { display: inline-flex; align-items: center; gap: 4px; }
+  .shelf-title { font: 700 14px var(--sans); min-height: 30px; }
+}
+@media (pointer: coarse) {
+  .shelf .shelf-kind, .shelf .shelf-kind.is-kid, .shelf .sys-mod-row, .shelf .p-btn, .shelf-search, .shelf-near .k-pick-link { min-height: 44px; } .shelf-search { font-size: 16px; }
+}
+@media (max-width: 600px) { /* the four parts of the Library fit across a phone */
+  .sys-drawer-bar .raw-title-wrap, .sys-drawer-bar .raw-cluster .p-btn svg, .sys-drawer-bar .raw-cluster .p-btn .p-icon { display: none; }
+  .sys-drawer-bar, .sys-drawer-bar .raw-cluster { gap: 4px; } .sys-drawer-bar .p-btn { padding-inline: 6px; }
+}

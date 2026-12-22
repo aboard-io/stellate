@@ -381,7 +381,7 @@ function ensureUnifiedLibIndex() {
         for (const x of splScripts.examples || []) { x.id = 'example-' + x.id; P[x.id] = x.path; }
       }
       if (data && window.S88SysModules) data.manual = (data.manual || []).filter(m => !window.S88SysModules.manualDoc(m.id)); // (a chapter a document has replaced: the document is listed)
-      if (data) for (const x of data.micro || []) { const e = (splScripts.effects || []).find(y => y.makes === x.name || y.name === x.name); if (e) x.path = e.path; } // (the script that makes it)
+      if (data) for (const x of data.micro || []) { const E = splScripts.effects || [], e = E.find(y => y.id === x.id) || E.find(y => y.makes === x.name || y.name === x.name); if (e) Object.assign(x, { path: e.path, icon: e.icon, folder: e.folder, about: e.about || x.about }); } // (the script that makes it)
       for (const k of ['studios', 'racks', 'pictures']) if (data && data[k]) data[k] = data[k].map(x => Object.assign({}, x, (splScripts[k] || []).find(y => y.id === x.id))); // (their own names and words)
       unifiedLibRuntime.loading = false;
       if (data) {
@@ -10646,16 +10646,7 @@ async function dispatchAction(act, ev, el) {
     }
     case 'hub_apply_loss': {
       const id = String(act.id || 'tape');
-      const presetMap = {
-        tape:     [{ type: 'DRIVE', on: true, mix: 65, p: [38, 46, 30, 72] }, { type: 'FILTER', on: true, mix: 55, p: [62, 18, 20, 40] }],
-        film:     [{ type: 'CRUSHER', on: true, mix: 45, p: [72, 48, 28, 52] }, { type: 'FILTER', on: true, mix: 60, p: [54, 24, 10, 28] }],
-        disc:     [{ type: 'CRUSHER', on: true, mix: 52, p: [64, 58, 32, 48] }, { type: 'DRIVE', on: true, mix: 40, p: [28, 50, 18, 70] }],
-        digital:  [{ type: 'CRUSHER', on: true, mix: 70, p: [38, 32, 22, 65] }],
-        machines: [{ type: 'CHOPPER', on: true, mix: 35, p: [45, 35, 18, 20] }, { type: 'DRIVE', on: true, mix: 55, p: [52, 40, 45, 68] }],
-        motion:   [{ type: 'AUTOPAN', on: true, mix: 65, p: [32, 58, 25, 40] }, { type: 'FILTER', on: true, mix: 45, p: [66, 34, 48, 52] }],
-        room:     [{ type: 'COMPRESSOR', on: true, mix: 70, p: [56, 48, 32, 64] }, { type: 'FILTER', on: true, mix: 40, p: [68, 12, 10, 20] }],
-      };
-      const chain = presetMap[id] || presetMap.tape;
+      const all = window.S88SysModules.AGING_CHAINS, chain = (all.find(x => x.id === id) || all[0]).units; // (the Library draws the same)
       if (act.target === 'master') {
         const curFx = Array.isArray(s.fx) ? s.fx.slice() : [];
         curFx[0] = { type: id === 'room' ? 'ROOM' : 'TAPE ECHO', on: true, p: [42, 48, 56, 52] };
@@ -18975,7 +18966,7 @@ async function applyView(v) {
     ui.wb_tab = page === 'source' ? 'browser' : page === 'open' ? 'modules' : page;
     await ensureUnifiedLibIndex();
     if (page === 'modules' && S) {
-      S.setCategory(S.CATEGORIES.some(k => k.id === a) ? a : 'studios');
+      S.setCategory(S.hasCategory(a) ? a : 'studios');
       if (b) S.runtime.selUid = a === 'songs' ? b.replace(/\.json$/, '') : b;
     } else if (page === 'open' && S) {
       const ws = S.findWorkspace(moduleSources(), a, b);
