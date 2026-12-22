@@ -1,0 +1,100 @@
+# S85: words for writing a piece for the STELLATE 85 (docs/STELLATE-85.md). use "s85". A piece is data: the file makes
+# `let piece = piece85(...)` and the studio plays it. A step is a sixteenth, as everywhere in SPL.
+#   let piece = piece85("TWO BARS", 120,
+#     [sound85("LEAD", 12), sound85("BASS", 13), sound85("ROBOT", 14)],
+#     [pattern85(32, notes85(2, "c5 e5 g5@2 ~ c5!"), notes85(4, "c2 c3 g2 c3"), said85(notes85(4, "c3 c3 e3 g3"), "hel- lo out there"))],
+#     [0, 0])
+use "notes"
+
+# a key by its name: "c4" is 60, "f#3", "bb2"
+def key85(word)
+  let low = lower(word)
+  let n = [9, 11, 0, 2, 4, 5, 7][index("abcdefg", low[0])]
+  let octave = slice(low, 1, len(low))
+  if octave[0] == "#"
+    n = n + 1
+    octave = slice(octave, 1, len(octave))
+  elif octave[0] == "b"
+    n = n - 1
+    octave = slice(octave, 1, len(octave))
+  end
+  return n + 12 * (num(octave) + 1)
+end
+
+# notes from a line of words, each UNIT steps long: c4 a note, c4,e4,g4 a chord, c4@3 three units, c4/2 half of one, ~ a
+# rest, c4! a loud one. A bar line | is for the eye
+def notes85(unit, text)
+  let out = []
+  for w in parse_line(join(split(text, "|"), " "), unit)
+    if w.rest
+      continue
+    end
+    for name in w.names
+      let o = {s: w.s, n: key85(name), l: w.l}
+      if w.accent
+        o.a = 1
+      end
+      push(out, o)
+    end
+  end
+  return out
+end
+
+# CHIP's hits from a line, a letter a step: k a low thud, s a snare, h a tick, m a crash, capitals loud, anything else
+# a rest. The line goes round until it has filled STEPS
+def hits85(steps, text)
+  let row = join(split(join(split(text, "|"), ""), " "), "")
+  let out = []
+  for s in range(steps)
+    let c = row[s % len(row)]
+    let k = index("kshm", lower(c))
+    if k >= 0
+      let o = {s: s, n: [36, 66, 95, 82][k], l: 1, h: 1}
+      if c != lower(c)
+        o.a = 1
+      end
+      push(out, o)
+    end
+  end
+  return out
+end
+
+# SPEECH's notes with their words: a syllable a note or chord in order, hel- lo in two; - carries the vowel on
+def said85(notes, words)
+  let syl = []
+  for w in split(trim(words), " ")
+    if len(w) > 0
+      push(syl, w)
+    end
+  end
+  let out = []
+  let k = -1
+  let at = -1
+  for x in notes
+    let o = copy(x)
+    if o.s != at
+      k = k + 1
+      at = o.s
+    end
+    if k < len(syl)
+      o.w = syl[k]
+    end
+    push(out, o)
+  end
+  return out
+end
+
+# a track: a sound by its name, or its eight digits, and its volume, 0 to 15
+def sound85(name, level)
+  return {code: name, level: level}
+end
+
+# a pattern of 16, 32, 48 or 64 steps: the notes of CHIP, FM and SPEECH
+def pattern85(steps, chip, fm, speech)
+  return {len: steps, notes: [chip, fm, speech]}
+end
+
+# a whole piece: its name, its tempo, three sounds, its patterns, and the order they play in (0 is pattern A)
+def piece85(name, bpm, sounds, patterns, chain)
+  return {v: 1, name: name, bpm: bpm, tracks: sounds, pats: patterns, chain: chain}
+end
