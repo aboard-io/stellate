@@ -1,0 +1,113 @@
+# MATRIX ROOM: a slow piece in D minor for four matrix cabinets and nothing else. The strings are two pulses whose widths
+# wander; the struck wood is a filter knocked by the 1027 from one held key; the bell is two sines multiplied; the bass is
+# a square under a ladder. Every sound is patched here, by its sliders, so the piece is also four patches to open.
+# Run from an empty machine: node tools/spl.js ui/spl/songs/matrix-room.spl ui/songs/matrix-room.json
+use "songs"
+use "matrix-systems"
+
+def cabinet(t, mode, name, level, sends)
+  setup(t, mode, name, level, sends)
+  track.follow t=t value=0
+  return rack(name)
+end
+
+song.name value="MATRIX ROOM"
+song.bpm value=72
+song.key value=2
+song.scale value="MINOR"
+mix.gain value=2
+preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
+tracks(4)
+
+# ---- strings: the 1004s' pulses, each width moved by its own wander
+let r = cabinet(0, 0, "MATRIX STRINGS", 17, [0, 0, 40])
+let c = maincabinet(r)
+plainvoice(c, [c.osc1.pulse, c.osc2.pulse])
+turn("1004 OSC 1", "w", "v", 0.42)
+turn("1004 OSC 2", "w", "v", 0.38)
+turn("1004 OSC 2", "fine", "v", 0.007)
+control(3, [c.noise.slow1, c.osc1.pwm])
+control(4, [c.noise.slow2, c.osc2.pwm])
+turn("1006 FILTAMP", "cut", "v", 4)
+turn("1006 FILTAMP", "fa1", "b", 1)
+turn("1006 FILTAMP", "ladder", "res", 0.1)
+shape("1003 ENVELOPES", 1, 700, 900, 0.85, 1400)
+shape("1003 ENVELOPES", 2, 1600, 1200, 0.6, 1400)
+play(r, 1600)
+let chords = [[50, 57, 62, 65], [46, 58, 62, 65], [43, 58, 62, 67], [45, 57, 61, 64]]
+let pad = []
+for ch in chords as b
+  for p in ch
+    push(pad, {s: b * 16, n: p, l: 15, v: 84})
+  end
+end
+pattern("PAD", 64, pad)
+
+# ---- wood: the 1047 knocked six times a second from one held key, its pitch on row A
+r = cabinet(1, 1, "MATRIX WOOD", 84, [24, 0, 26])
+c = maincabinet(r)
+sequencewing(r, c)
+sound(2, [c.multi.band, c.filt.in1])
+sound(10, [c.filt.amp])
+linked(0, "below", 3)
+linked(0, "below", 5)
+control(1, [c.env.env1, c.filt.acv1])
+control(3, [c.seq.rowa, c.multi.fcv1])
+control(5, [c.seq.clock, c.multi.ping])
+steps("1027 SEQUENCER", "a", [0, 1, 0.58333, 1.25, 0.58333, 1, 1.58333, 1])
+turn("1027 SEQUENCER", "hz", "hz", 4.8)
+turn("1047 FILTER", "freq", "v", 2)
+turn("1047 FILTER", "res", "v", 0.98)
+turn("1047 FILTER", "fa1", "b", 1)
+turn("1047 FILTER", "knock", "amt", 6)
+turn("1006 FILTAMP", "cut", "v", 30)
+turn("1006 FILTAMP", "ladder", "res", 0)
+turn("1006 FILTAMP", "i1", "amt", 1)
+shape("1003 ENVELOPES", 1, 1, 100, 1, 300)
+play(r, 500)
+track.pan t=1 value=-16
+pattern("HELD", 64, [{s: 0, n: 50, l: 16, v: 96}, {s: 16, n: 46, l: 16, v: 92}, {s: 32, n: 43, l: 16, v: 92}, {s: 48, n: 45, l: 15, v: 96}])
+
+# ---- the bell: a sine and one 2.76 times it, multiplied, with a little of the first to say its note
+r = cabinet(2, 0, "MATRIX BELL", 72, [30, 0, 44])
+c = maincabinet(r)
+sound(1, [c.osc1.sine, c.ring.a, c.filt.in2])
+sound(2, [c.osc2.sine, c.ring.b])
+turn("1004 OSC 2", "tune", "v", 2.76)
+sound(3, [c.ring.ring, c.filt.in1])
+turn("1006 FILTAMP", "i1", "amt", 0.5)
+turn("1006 FILTAMP", "i2", "amt", 0.6)
+sound(10, [c.filt.amp])
+control(1, [c.env.env1, c.filt.acv1])
+control(2, [c.keys.velocity, c.filt.acv2])
+turn("1006 FILTAMP", "cut", "v", 24)
+turn("1006 FILTAMP", "ladder", "res", 0.05)
+shape("1003 ENVELOPES", 1, 1, 2600, 0, 1800)
+play(r, 2200)
+track.pan t=2 value=18
+let tune = [{s: 0, n: 74, l: 4, v: 104}, {s: 6, n: 77, l: 2, v: 84}, {s: 8, n: 76, l: 6, v: 96}, {s: 20, n: 74, l: 4, v: 92}, {s: 26, n: 72, l: 2, v: 80}, {s: 28, n: 70, l: 4, v: 96},
+            {s: 36, n: 70, l: 4, v: 92}, {s: 40, n: 74, l: 6, v: 104}, {s: 50, n: 73, l: 4, v: 100}, {s: 56, n: 69, l: 8, v: 92}]
+pattern("TUNE", 64, tune)
+
+# ---- the bass
+r = cabinet(3, 1, "MATRIX BASS", 34, [0, 0, 6])
+c = maincabinet(r)
+plainvoice(c, [c.osc1.tri, c.osc2.square])
+turn("1004 OSC 2", "tune", "v", 0.5)
+turn("1006 FILTAMP", "cut", "v", 1.2)
+turn("1006 FILTAMP", "fa1", "b", 2)
+shape("1003 ENVELOPES", 1, 8, 900, 0.7, 300)
+shape("1003 ENVELOPES", 2, 4, 500, 0.1, 300)
+play(r, 400)
+pattern("ROOTS", 64, [{s: 0, n: 50, l: 10, v: 104}, {s: 12, n: 45, l: 3, v: 84}, {s: 16, n: 46, l: 12, v: 104}, {s: 32, n: 43, l: 10, v: 104}, {s: 44, n: 50, l: 3, v: 84}, {s: 48, n: 45, l: 14, v: 104}])
+
+#                     STRINGS WOOD BELL BASS
+part(0, "WOOD", 4,     [-1, 0, -1, -1])
+part(1, "ROOM", 4,     [0, 0, -1, -1])
+part(2, "TUNE", 8,     [0, 0, 0, 0])
+part(3, "STILL", 4,    [0, -1, 0, -1])
+part(4, "AGAIN", 8,    [0, 0, 0, 0])
+part(5, "OUT", 4,      [-1, 0, -1, -1])
+section.select k=0
+say "MATRIX ROOM: " + len(song.sections) + " SECTIONS"

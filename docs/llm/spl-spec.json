@@ -1071,6 +1071,70 @@
         "velocity"
       ]
     },
+    "modular/matrix": {
+      "uses": [
+        "racks"
+      ],
+      "exports": [
+        "adsr",
+        "control",
+        "gatein",
+        "into",
+        "linked",
+        "matrixrack",
+        "octaves",
+        "out",
+        "sound",
+        "tuned",
+        "twocv"
+      ]
+    },
+    "modular/matrix-control": {
+      "uses": [
+        "matrix"
+      ],
+      "exports": [
+        "envelopes",
+        "envelopes1003",
+        "envelopes1033",
+        "envelopes1046",
+        "hold1036",
+        "keyboard",
+        "mixsequencer1050",
+        "output",
+        "sequencer1027",
+        "shape",
+        "steps",
+        "voice1045"
+      ]
+    },
+    "modular/matrix-sound": {
+      "uses": [
+        "matrix"
+      ],
+      "exports": [
+        "filtamp1006",
+        "filter1047",
+        "modamp1005",
+        "noise1016",
+        "osc1004",
+        "osc1023"
+      ]
+    },
+    "modular/matrix-systems": {
+      "uses": [
+        "matrix-sound",
+        "matrix-control"
+      ],
+      "exports": [
+        "at",
+        "maincabinet",
+        "plainvoice",
+        "sequencewing",
+        "turn",
+        "voicewing"
+      ]
+    },
     "modular/racks": {
       "uses": [],
       "exports": [
@@ -3460,6 +3524,13 @@
       "start",
       "value"
     ],
+    "design.link": [
+      "row",
+      "side",
+      "line",
+      "on",
+      "value"
+    ],
     "design.listen": [
       "value"
     ],
@@ -3468,6 +3539,9 @@
       "style",
       "value",
       "wear"
+    ],
+    "design.matrix": [
+      "value"
     ],
     "design.module": [
       "lib",
@@ -3581,9 +3655,24 @@
       "k",
       "value"
     ],
+    "design.side": [
+      "id",
+      "dir",
+      "port",
+      "side",
+      "value"
+    ],
     "design.signal": [
       "n",
       "sweep",
+      "value"
+    ],
+    "design.slider": [
+      "id",
+      "dir",
+      "port",
+      "side",
+      "line",
       "value"
     ],
     "design.source": [

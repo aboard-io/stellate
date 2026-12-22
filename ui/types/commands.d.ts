@@ -137,6 +137,7 @@ interface S88HostApi {
 declare var S88Host: S88HostApi;
 /** instruments a track can hold: racks and studios (os/core/hosts.js) */
 declare var S88Hosts: any;
+declare var S88RackMatrix: any;
 // the screen's modules not yet typed
 
 /** a command bound for a control (C.bind): what a widget needs to show it, read it and set it */

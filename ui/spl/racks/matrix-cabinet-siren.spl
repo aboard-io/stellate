@@ -1,0 +1,44 @@
+# MATRIX SIREN: the 1023 with KEYS off is two slow oscillators. One bends both 1004s by octaves, the other beats against them
+# in the 1005: the sound of a laboratory in a film.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-siren.spl
+# @icon T_OSC
+# @title Matrix Siren
+# @about Slow oscillators bending a fast one, the balanced modulator shaking the result.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX SIREN")
+let c = maincabinet(r)
+sequencewing(r, c)
+voicewing(r, c)
+for l in [5, 6]
+  linked(0, "below", l)
+  linked(1, "below", l)
+end
+turn("1023 TWO OSC", "akeys", "v", 0)
+turn("1023 TWO OSC", "arate", "hz", 0.7)
+turn("1023 TWO OSC", "bkeys", "v", 0)
+turn("1023 TWO OSC", "brate", "hz", 11)
+control(5, [c.pair.tri1, c.osc1.fm1, c.osc2.fm1])
+turn("1004 OSC 1", "f1", "amt", 0.6)
+turn("1004 OSC 2", "f1", "amt", 0.45)
+turn("1004 OSC 2", "tune", "v", 1.5)
+control(6, [c.pair.sine2, c.ring.cv2])
+sound(1, [c.osc1.sine, c.ring.a])
+sound(2, [c.osc2.tri, c.ring.b])
+control(1, [c.env.env1, c.filt.acv1])
+control(2, [c.env.env2, c.ring.cv1])
+sound(3, [c.ring.amp, c.filt.in1])
+sound(1, [c.filt.in2])
+sound(10, [c.filt.amp])
+turn("1005 MODAMP", "gain", "v", 0.4)
+turn("1006 FILTAMP", "i2", "amt", 0.3)
+turn("1006 FILTAMP", "cut", "v", 14)
+shape("1003 ENVELOPES", 1, 60, 500, 1, 900)
+shape("1003 ENVELOPES", 2, 900, 500, 1, 900)
+turn("1006 FILTAMP", "ladder", "res", 0.1)
+
+play(r, 1100)
+pattern.len value=32
+note.add notes=[{s: 0, n: 57, l: 32, v: 100}]
+say "MATRIX SIREN: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

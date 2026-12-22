@@ -299,7 +299,7 @@ const withGrooves = (k, v) => {
 };
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
-const playedSong = (/** @type {any} */ s) => { const H = typeof window !== 'undefined' && window.S88Hosts; return H ? H.expand(s) : s; };
+const playedSong = (/** @type {any} */ s) => { const H = /** @type {any} */ (M).hosts; return H ? H.expand(s) : s; };
 M.songForEngine = (source=M.song) => JSON.stringify(playedSong(source), withGrooves);
 // what the engine has: the song as last sent (a copy), so an edit to patches alone goes as setValues, its changed values
 // ([path, value] pairs: a slider on SOUND, TABLE or MOD), not the whole song: the browser's engine reads a song in its
@@ -412,7 +412,7 @@ M.songJSON = () => JSON.stringify(M.song);
 async function fetchSong(why) {
   const json = await call('getSong');
   if (!json || json === 'null') return; // (it has none yet)
-  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = window.S88Hosts; M.onEngineSong(H ? H.strip(got, M.song) : got, why); return; }
+  if (M.onEngineSong && M.song) { const got = typeof json === 'string' ? JSON.parse(json) : json, H = /** @type {any} */ (M).hosts; M.onEngineSong(H ? H.strip(got, M.song) : got, why); return; }
   loadSong(json);
   M.onSongChanged && M.onSongChanged(M.song);
 }
@@ -734,7 +734,7 @@ M.play = () => call('play');
 M.stop = () => call('stop');
 // (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
 /** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
-const toParts = (cmd, t, note, vel, ...more) => { const H = window.S88Hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
+const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
 M.liveNoteOn = (t, note, vel = 100) => toParts('liveNoteOn', t, note, vel);

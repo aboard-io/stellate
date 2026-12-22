@@ -7,7 +7,7 @@
 (function (root) {
 'use strict';
 
-const HW = () => root.S88HwControls, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
+const HW = () => root.S88HwControls, MX = () => root.S88MatrixPage, R = () => root.S88Racks, Doc = () => root.S88Doc, O = () => root.S88Ops, M = () => root.S88;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -87,7 +87,7 @@ function layout(m, dialOf) {
     // under the table when there is room for it there, else beside it
     const t = tables.length === 1 ? tables[0] : null, under = t ? Math.floor((t.w + 4) / CELL) : 0;
     if (t && under && t.least + tall(under) + 6 <= BODY) { const h = BODY - tall(under) - 6; stretch(t, h); put(t.x, h + 6, under); x = t.x + t.w; }
-    else { let cols = 1; while (tall(cols) > BODY) ++cols; put(x, 0, cols); x += cols * CELL; }
+    else { const s = of('slider').length; let cols = s >= 8 && !(s % 4) ? 4 : 1; while (tall(cols) > BODY) ++cols; put(x, 0, cols); x += cols * CELL; }
   } else x -= 8;
   return { w: Math.max(Math.round(x + PAD), 74), h: H, tables, cells };
 }
@@ -122,18 +122,22 @@ function controlHtml(m, p, label, size, length) {
   const html = d.kind === 'slider' && hw.renderSliderHtml ? hw.renderSliderHtml(Object.assign(o, { length })) : hw.renderKnobHtml(o);
   return html.includes('data-rk-node') ? html : html.replace(/^(<\w+)/, '$1' + at); // (an older set of controls takes no attributes)
 }
-function panelHtml(m, look) {
+function panelHtml(m, look, g) {
+  // (a matrix rack: a jack is a slider above or below, and on the panel only when a cord is in it)
+  const whole = m; if (g.matrix) m = { ...m, jacks: m.jacks.filter(j => state.corded.has(j)) };
   const by = state.types, L = layout(m, k => R().dial(k, by.get(k.node) || '', m.name)), px = v => `${Math.round(v)}px`;
   const tables = L.tables.map(t => `<div class="rk-table${t.cols.length > 4 ? ' is-many' : ''}" style="left:${px(t.x)};top:0;width:${px(t.w)}"><div class="rk-cols" style="padding-left:${px(t.gutter)}">${t.cols.map(c => `<b style="width:${t.cw}px">${esc(c)}</b>`).join('')}</div>${
     t.rows.map(r => `<div class="rk-row is-${r.kind}" style="top:${px(r.y)};height:${px(r.h)}">${t.gutter ? `<em style="width:${px(t.gutter)}">${esc(r.label)}</em>` : ''}${r.cells.map(p => `<span style="width:${t.cw}px">${!p ? '' : p.jack ? jackHtml(m, p.jack) : controlHtml(m, p, '', 'sm', r.h - (t.cols.length > 4 ? 12 : 24))}</span>`).join('')}</div>`).join('')}</div>`).join('');
   const cells = L.cells.map(c => `<div class="rk-cell is-${c.kind}" style="left:${px(c.x)};top:${px(c.y)};width:${c.w}px;height:${c.h}px">${c.part.jack ? jackHtml(m, c.part.jack, c.part.name) : controlHtml(m, c.part, c.part.name, 'sm', c.h - 38)}</div>`).join('');
+  if (g.matrix) L.w = Math.max(L.w, MX().width(g, whole));
   const dark = look.style !== 'west', track = dark ? '#5b5f68' : '#b5a987';
-  return `<section class="rk-mod${state.sel === m.name ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${look.plate};--ink:${look.ink};--head:${look.head};--out:${look.out};--outink:${look.outInk};--ring:${look.ring};--rk-cap:${dark ? look.cap : look.skirt};--rk-ptr:${dark ? '#111111' : '#ffffff'};--rk-acc:${dark ? '#ffb800' : '#cf3326'};--rk-trk:${track}">
+  const panel = `<section class="rk-mod${state.sel === m.name ? ' is-sel' : ''}" data-rk-module="${esc(m.name)}" style="width:${L.w}px;--plate:${look.plate};--ink:${look.ink};--head:${look.head};--out:${look.out};--outink:${look.outInk};--ring:${look.ring};--rk-cap:${dark ? look.cap : look.skirt};--rk-ptr:${dark ? '#111111' : '#ffffff'};--rk-acc:${dark ? '#ffb800' : '#cf3326'};--rk-trk:${track}">
     <button type="button" class="rk-title" data-rk-title="${esc(m.name)}" title="${esc(m.name)}. Click to pick it; drag it to another place.">${esc(m.name)}</button><div class="rk-body">${tables}${cells}</div></section>`;
+  return g.matrix ? `<div class="mx-mod">${MX().strip(g, whole, 'a', L.w)}${panel}${MX().strip(g, whole, 'b', L.w)}</div>` : panel;
 }
 const cabinetsOf = () => {
   const d = state.data; if (!d) return [];
-  const named = [...new Set(d.racks.map(r => r.cabinet).filter(Boolean))].sort((a, b) => ['cabinet-55', 'cabinet-35', 'cabinet-15', 'west-cabinet', 'west-suitcase'].indexOf(a) - ['cabinet-55', 'cabinet-35', 'cabinet-15', 'west-cabinet', 'west-suitcase'].indexOf(b));
+  const named = [...new Set(d.racks.map(r => r.cabinet).filter(Boolean))].sort((a, b) => ['cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase'].indexOf(a) - ['cabinet-55', 'cabinet-35', 'cabinet-15', 'matrix-cabinet', 'west-cabinet', 'west-suitcase'].indexOf(b));
   return named.map(id => ({ id, title: d.racks.find(r => r.id === id).title, patches: d.racks.filter(r => r.cabinet === id) })).concat([{ id: 'small', title: 'Small racks', patches: d.racks.filter(r => !r.cabinet) }]);
 };
 const opt = (v, label, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
@@ -144,8 +148,8 @@ function tabsHtml() {
 function barHtml(rack) {
   const s = song(), cab = cabinetsOf().find(c => c.id === state.tab), about = (state.data.racks.find(r => r.id === state.rack) || {}).about || '';
   const tracks = s.tracks.map((t, i) => (t.mode === 3 || t.mode === 4 ? '' : opt(i, (i + 1) + ' ' + t.name, i === state.track))).join('') + (s.tracks.length < 8 ? opt(NEW_TRACK, 'New track', false) : '');
-  const e = state.seen, groups = [['Cabinet', /^cabinet/], ['West', /^west/], ['Small', /^east$/]];
-  const add = groups.map(([label, re]) => `<optgroup label="${label}">${state.data.modules.map((m, i) => (re.test(m.lib) ? opt(i, m.title.replace(/^(CABINET|WEST(?= \d{3} )) /, ''), false) : '')).join('')}</optgroup>`).join('');
+  const e = state.seen, groups = [['Cabinet', /^cabinet/], ['Matrix', /^matrix/], ['West', /^west/], ['Small', /^east$/]];
+  const add = groups.map(([label, re]) => `<optgroup label="${label}">${state.data.modules.map((m, i) => (re.test(m.lib) ? opt(i, m.title.replace(/^(CABINET|MATRIX|WEST(?= \d{3} )) /, ''), false) : '')).join('')}</optgroup>`).join('');
   return `<div class="rk-bar">
     ${state.only ? '' : `<label>Patch <select data-rk-sel="patch">${cab ? cab.patches.map(p => opt(p.id, p.title, p.id === state.rack)).join('') : ''}</select></label>`}
     <button type="button" data-rk-act="again" title="Put this patch back as it ships">Start again</button>
@@ -155,7 +159,7 @@ function barHtml(rack) {
     <button type="button" data-rk-act="cables" aria-pressed="${state.cables}">Cables</button>
     <button type="button" data-rk-act="fit" aria-pressed="${state.fit}">Fit</button>
     ${state.only ? '' : '<button type="button" data-rk-act="undo">Undo</button>'}
-  </div><div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status || about)}</span><span>${e && e.wave ? `${rack.modules.length} modules, ${rack.cables.length} cables, ${e.cost} cycles` : ''}</span></div>`;
+  </div><div class="rk-note" role="status"><span class="${state.bad ? 'is-bad' : ''}">${esc(state.status || about)}</span><span>${e && e.wave ? `${rack.modules.length} modules, ${rackNow().graph.matrix ? root.S88RackMatrix.lines(rackNow().graph).filter(l => l.outs.length && l.ins.length).length + ' lines' : rack.cables.length + ' cables'}, ${e.cost} cycles` : ''}</span></div>`;
 }
 const BLACK = [1, 3, 6, 8, 10];
 function keysHtml() {
@@ -169,7 +173,7 @@ function rackNow() {
   return e ? { at, entry: e, graph: e.graph } : null;
 }
 /** what tells a control of the page from the others, so that it keeps the keyboard when the page is drawn again */
-const HOLDS = ['data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key'];
+const HOLDS = ['data-rk-title', 'data-rk-act', 'data-rk-tab', 'data-rk-sel', 'data-rk-jack', 'data-rk-key', 'data-mx', 'data-mx-link', 'data-mx-num'];
 function draw() {
   const at = document.activeElement, el = state.el; if (!el || !el.isConnected) return;
   let keep = ''; if (at && el.contains(at)) { const a = HOLDS.find(x => at.hasAttribute(x)); keep = a ? `[${a}="${CSS.escape(at.getAttribute(a))}"]` : at.dataset.rkNode ? `[data-rk-node="${CSS.escape(at.dataset.rkNode)}"][data-rk-param="${CSS.escape(at.dataset.rkParam)}"]` : ''; }
@@ -188,11 +192,13 @@ function redraw(el) {
   state.types = new Map(now.graph.nodes.map(n => [n.id, n.type]));
   const rack = R().rackOf(now.graph); if (root.S88Hosts) { const list = root.S88Hosts.params(song(), state.track); for (const m of rack.modules) for (const k of m.knobs) { const p = list.find(q => q.slot >= 0 && q.node === k.node && q.param === k.param); if (p) { k.value = p.value / p.scale; k.slot = p.slot; } } }
   const style = m => /^west/.test(m.face || '') ? 'west' : 'east', first = rack.modules.find(m => m.face), rows = [];
-  for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
+  if (now.graph.matrix) { const cords = rack.cables.filter(c => c.b !== 'OUT' && c.a !== 'KEYS'); for (const c of rack.cables) if (c.b === 'OUT') { const m = rack.modules.find(q => q.name === c.a); if (m) m.jacks = m.jacks.filter(j => j !== c.from); } rack.cables = cords; state.corded = new Set(rack.cables.flatMap(c => [c.from, c.to])); }
+  for (const m of rack.modules) { if (!m.jacks.length && !m.knobs.length || now.graph.matrix && !m.face && (m.name === 'OUT' || m.name === 'KEYS')) continue; const r = m.name === 'OUT' && !m.face ? rows.length - 1 : m.row || 0; (rows[r] = rows[r] || []).push(m); }
   state.rack3 = rack;
   el.innerHTML = `<div class="rk-page">${tabsHtml()}${barHtml(rack)}<div class="rk-view"><div class="rk-size"><div class="rk-case${state.cables ? '' : ' no-cables'}">${
-    rows.map((list, r) => `<div class="rk-rail" data-rk-row="${r}">${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})))).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${keysHtml()}</div>`;
-  bindPage(el); place();
+    rows.map((list, r) => `<div class="rk-rail${now.graph.matrix ? ' has-matrix' : ''}" data-rk-row="${r}">${now.graph.matrix ? MX().ends(now.graph, r, r < rows.length - 1) + '<svg class="mx-lines is-a" aria-hidden="true"></svg><svg class="mx-lines is-b" aria-hidden="true"></svg>' : ''}${(list || []).map(m => panelHtml(m, R().lookOf(now.graph, m.face ? style(m) : style(first || {})), now.graph)).join('')}</div>`).join('')}<svg class="rk-cables" aria-hidden="true"></svg></div></div></div>${keysHtml()}</div>`;
+  if (now.graph.matrix) MX().bind(el, { g: () => (rackNow() || {}).graph, rack: () => state.rack3, el: () => state.el, edit, say });
+  bindPage(el); place(); if (now.graph.matrix) MX().lines();
   const view = el.querySelector('.rk-view'); view.scrollLeft = sx; view.scrollTop = sy;
 }
 /** the cabinet at its scale, and its cables hung from jack to jack */
@@ -234,10 +240,10 @@ function edit(label, change, done = '') {
   finishTurn();
   const g = clone(now.graph); if (change(g) === false) return false;
   const r = R().editOps(song(), now.at, g);
-  if (r.error) { say(sentence(r.error), true); return false; }
+  if (r.error) { say(sentence(r.error, now.graph.matrix ? 'line' : 'cable'), true); return false; }
   Doc().dispatch(r.ops, { label }); strike(); say(done); draw(); return true;
 }
-const sentence = t => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return /loop without/i.test(low) ? 'That cable makes a loop. A voice has no delay to run it through, so it was not put in.' : low + (/[.!?]$/.test(low) ? '' : '.'); };
+const sentence = (t, what = 'cable') => { const s = String(t).trim(), low = /[a-z]/.test(s) ? s : s.charAt(0) + s.slice(1).toLowerCase(); return /loop without/i.test(low) ? `That ${what} makes a loop. A voice has no delay to run it through, so it was not put in.` : low + (/[.!?]$/.test(low) ? '' : '.'); };
 
 /** a knob that is one of the instrument's twelve: only its number moves, with nothing compiled */
 function moved(el, value) {

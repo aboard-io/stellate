@@ -6,7 +6,7 @@
 // Studio's rack page (ui/rack-studio.js) both use it, so the two never read a rack two ways.
 (function () {
 'use strict';
-const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88;
+const MC = () => window.S88Micro, D = () => window.S88D, M = () => window.S88, X = () => window.S88RackMatrix;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 /** @typedef {Record<string, MicroNodeType>} Types */
@@ -86,6 +86,7 @@ const dial = (/** @type {RackKnob} */ k, /** @type {string} */ type, moduleName 
   /** @type {(o: Partial<Dial>) => Dial} */
   const as = o => { const d = Object.assign({ kind: 'knob', min: 0, max: 1, step: 0.01, scale: 1, curve: 'lin', unit: '' }, o), s = v * d.scale;
     if (d.kind === 'knob' || d.kind === 'slider') { if (s > d.max) d.max = Math.ceil(s); if (s < d.min) d.min = d.curve === 'log' ? s : Math.floor(s); } return /** @type {Dial} */ (d); };
+  const own = X().dial(n, type, M0); if (own) return as(own);
   const secs = (/** @type {number} */ scale) => as({ kind: 'slider', min: 1, max: 10000, step: 1, scale, curve: 'log', unit: 'ms' });
   const pct = (o = {}) => as({ max: 100, step: 1, scale: 100, unit: '%', ...o });
   if (k.param === 'mode' || n === 'CYCLE') return as({ kind: 'choice', max: 2, step: 1, names: type === 'FUNC' ? ['ONCE', 'CYCLE', 'HOLD'] : type === 'LPG' ? ['BOTH', 'GATE', 'TONE'] : ['LOW', 'BAND', 'HIGH'] });
@@ -153,7 +154,7 @@ const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
-const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); return ids.size > 0; };
+const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); return ids.size > 0; };
 /** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
 const moveModule = (g, name, row, before) => {
   const mine = g.nodes.filter(n => n.mod === name); if (!mine.length || before === name) return false;
@@ -232,6 +233,8 @@ const run = async (src, o) => {
     'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? n.type + ' has no ' + a.name : 'No node ' + a.id; return false; } param(b.graph, MC().NODES, a); },
     'design.wire': a => { const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
       if (!b || !f || !to || f === to || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
+    'design.matrix': () => { if (!b) return false; X().start(b.graph); },
+    'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
     'design.unwire': a => { if (!b || !nodeOf(b.graph, a.to)) return false; unwire(b.graph, MC().NODES, a); },
     'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(a.k | 0, 0, 3)] = String(a.value).toUpperCase().slice(0, 10); b.graph.knobs = k; },
     'design.setting': a => { if (!b) return false; const d = (b.graph.defaults || [0, 50, 50, 50]).slice(0, 4); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(a.value), 0, 100); b.graph.defaults = d; },
@@ -249,7 +252,7 @@ const run = async (src, o) => {
 /** a module of the catalogue (ui/spl/racks.json: { lib, fn, title, args }) made on graph G by its own SPL function: a new
  * graph with it, on ROW, its name numbered when the rack has one @param {MicroGraph} g @param {any} def @param {number} row @param {(name: string) => any} lib */
 const addModule = async (g, def, row, lib) => {
-  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
+  const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|MATRIX|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
   const g2 = clone(g), style = /^west/.test(def.lib) ? 'west' : 'east', want = '[' + (def.args || []).join(', ') + ']';
   const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +

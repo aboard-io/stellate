@@ -26,6 +26,7 @@ one undo step.
 | Cabinet 55 | 40, in four rows: two banks of oscillators, two 960s and a 962, two filter banks, the 904 trio | 55, Bass, Bell, Burble, Drone, Duet, Sequence, Sync |
 | Cabinet 35 | 26, in three rows | 35, Brass, Choir |
 | Cabinet 15 | 14, in two rows | 15, Bass, Wind |
+| [Matrix Cabinet](MATRIX-CABINET.md) | 20, in three rows: sliding switches in place of cords | Matrix Cabinet, Bass, Bell, Brass, Duet, Ping, Random, Sequence, Siren, Stepper, Strings, Wind |
 | West Cabinet | 27, in four rows: the whole 200 system | West Cabinet, Arcs, Bell, Bongos, Drift, Vocoder |
 | West Suitcase | 9, in two rows: the 208's panel in parts, with touch keys | West Suitcase, Bongos, Tides |
 

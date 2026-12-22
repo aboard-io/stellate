@@ -1,0 +1,28 @@
+# MATRIX CABINET: the whole system, a main cabinet and two wings, no cords. Two oscillators a hair apart stand on line 1
+# above, into the 1006; line 1 below is its amplifier's envelope, line 2 its cutoff's; the wandering control of the 1016
+# stands on line 3, moving the cutoff a little. The wings wait for their sliders.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet.spl
+# @icon T_OSC
+# @title Matrix Cabinet
+# @about The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX CABINET")
+let c = maincabinet(r)
+sequencewing(r, c)
+voicewing(r, c)
+plainvoice(c, [c.osc1.mix, c.osc2.mix])
+turn("1004 OSC 2", "fine", "v", 0.006)
+turn("1004 OSC 2", "m3", "amt", 0)
+turn("1004 OSC 2", "m4", "amt", 0.7)
+control(3, [c.noise.slow1, c.filt.fcv2])
+turn("1006 FILTAMP", "cut", "v", 2.5)
+turn("1006 FILTAMP", "fa2", "b", 0.6)
+shape("1003 ENVELOPES", 1, 4, 700, 0.7, 350)
+shape("1003 ENVELOPES", 2, 4, 420, 0.25, 350)
+
+play(r, 600)
+pattern.len value=16
+note.add notes=[{s: 0, n: 45, l: 6, v: 110}, {s: 6, n: 52, l: 2, v: 90}, {s: 8, n: 57, l: 4, v: 100}, {s: 12, n: 55, l: 4, v: 96}]
+say "MATRIX CABINET: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

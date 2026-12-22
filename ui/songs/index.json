@@ -180,6 +180,26 @@
   "tracks": 5
  },
  {
+  "file": "matrix-room.json",
+  "name": "MATRIX ROOM",
+  "kind": "showcase",
+  "about": "Four matrix cabinets and nothing else, slow, in D minor: strings of two wandering pulses, a filter knocked like wood, a bell of two sines multiplied, a bass. Every sound is patched in its SPL.",
+  "bpm": 72,
+  "bars": 32,
+  "length": "1:47",
+  "tracks": 4
+ },
+ {
+  "file": "matrix-motor.json",
+  "name": "MATRIX MOTOR",
+  "kind": "showcase",
+  "about": "A night road in A minor: a ten-step sequencer's line, chords cut up by the mix-sequencer, a brass tune, all from matrix cabinets, and a drum machine.",
+  "bpm": 120,
+  "bars": 48,
+  "length": "1:36",
+  "tracks": 4
+ },
+ {
   "file": "quarterly-results.json",
   "name": "QUARTERLY RESULTS",
   "kind": "showcase",

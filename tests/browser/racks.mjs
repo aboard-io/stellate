@@ -1,13 +1,14 @@
 // The cabinets in the rack (SYS > RACK, ui/rack-studio.js): every rack file opened by its address stands there as
 // panels and is heard from the engine; and in each cabinet a cable is patched by hand, a control turned, a module added
 // and moved, each undone in one step, and the rack is there again after a reload. ONLY=west-cabinet takes one.
+// (the matrix cabinet has no cables: matrix.mjs works it)
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {chromium, root, studio} from './site.mjs';
 
 const data=JSON.parse(readFileSync(join(root,'ui/spl/racks.json'),'utf8')), only=process.env.ONLY;
-const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>!only||id===only);
+const racks=data.racks.filter(r=>!only||r.id===only), cabinets=[...new Set(racks.map(r=>r.cabinet).filter(Boolean))].filter(id=>id!=='matrix-cabinet'&&(!only||id===only));
 const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 try {
   const p=await browser.newPage({viewport:{width:1440,height:1000}}), errors=[];

@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4171,
+ "count": 4264,
  "strings": [
   {
    "id": "001698d357",
@@ -185,6 +185,13 @@
    "text": "Find callers across libraries (Cmd/Ctrl+Shift+N)",
    "at": [
     "libraries/ui-browser:125 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "01f8e2a6d8",
+   "text": "The 1006: a mixer of two, the four-pole ladder and an amplifier, a voice's end on one panel. CUTOFF is a harmonic of",
+   "at": [
+    "libraries/matrix-sound:153 @module about"
    ]
   },
   {
@@ -719,6 +726,13 @@
    ]
   },
   {
+   "id": "0636cf7342",
+   "text": "The 1003: two envelopes, each with its attack, decay, sustain and release. The key fires both until something stands",
+   "at": [
+    "libraries/matrix-control:9 @module about"
+   ]
+  },
+  {
    "id": "0662d24bf2",
    "text": "{state.chord_name}",
    "at": [
@@ -964,6 +978,14 @@
    "at": [
     "libraries/ui-modals-a:197 p_btn(tip)"
    ]
+  },
+  {
+   "id": "085fa3b998",
+   "text": "Matrix Strings",
+   "at": [
+    "racks/matrix-cabinet-strings:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "087f313add",
@@ -2213,6 +2235,13 @@
    ]
   },
   {
+   "id": "11be90fea8",
+   "text": "MATRIX KEYBOARD",
+   "at": [
+    "libraries/matrix-control:312 @module"
+   ]
+  },
+  {
    "id": "11cc0940f5",
    "text": "ZDF filter",
    "at": [
@@ -2261,6 +2290,13 @@
     "tutorials/rock:135 map:listen"
    ],
    "max": 30
+  },
+  {
+   "id": "12213215f4",
+   "text": "octaves. GATE is held while the key is; VELOCITY how hard it was struck.",
+   "at": [
+    "libraries/matrix-control:314 @module about"
+   ]
   },
   {
    "id": "125bcb5854",
@@ -3425,6 +3461,13 @@
    ]
   },
   {
+   "id": "1c6d5cd7ad",
+   "text": "each step plays.",
+   "at": [
+    "libraries/matrix-control:115 @module about"
+   ]
+  },
+  {
    "id": "1c9c815561",
    "text": "POCKET HARP & CHORDS · {state.last}",
    "at": [
@@ -3978,6 +4021,13 @@
    ]
   },
   {
+   "id": "20a1056663",
+   "text": "The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and",
+   "at": [
+    "libraries/matrix-control:257 @module about"
+   ]
+  },
+  {
    "id": "20a32bc870",
    "text": "Saturation",
    "at": [
@@ -4011,6 +4061,13 @@
    "text": "Folded",
    "at": [
     "panels/fold:17 button(label)"
+   ]
+  },
+  {
+   "id": "20c5230e04",
+   "text": "Out: RING, AMP.",
+   "at": [
+    "libraries/matrix-sound:252 @module about"
    ]
   },
   {
@@ -4102,6 +4159,14 @@
    "at": [
     "presets/inserts:282 map:about"
    ]
+  },
+  {
+   "id": "218e6c6576",
+   "text": "Matrix Sequence",
+   "at": [
+    "racks/matrix-cabinet-sequence:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2197541681",
@@ -4484,6 +4549,13 @@
    ]
   },
   {
+   "id": "2489fbc8a9",
+   "text": "whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a",
+   "at": [
+    "libraries/matrix-control:171 @module about"
+   ]
+  },
+  {
    "id": "248a64d7b6",
    "text": "vi is the minor one, the bittersweet chord in the middle. These four, round and round, are half the radio.",
    "at": [
@@ -4693,6 +4765,13 @@
    ]
   },
   {
+   "id": "25ef6e031f",
+   "text": "MATRIX 1006 FILTAMP",
+   "at": [
+    "libraries/matrix-sound:152 @module"
+   ]
+  },
+  {
    "id": "2601d09081",
    "text": "One frame changed. Does the same kick sound heavier?",
    "at": [
@@ -4769,6 +4848,13 @@
    "text": "PITCH",
    "at": [
     "tutorials/acid:103 map:touch"
+   ]
+  },
+  {
+   "id": "270e04692d",
+   "text": "MATRIX STRINGS: ",
+   "at": [
+    "racks/matrix-cabinet-strings:32 say"
    ]
   },
   {
@@ -5031,6 +5117,13 @@
    ]
   },
   {
+   "id": "29556d67c6",
+   "text": "HOLD 2, CLOCK 1, CLOCK 2.",
+   "at": [
+    "libraries/matrix-control:69 @module about"
+   ]
+  },
+  {
    "id": "295cd1ce95",
    "text": "CABINET 962 SWITCH",
    "at": [
@@ -5272,6 +5365,13 @@
    ]
   },
   {
+   "id": "2adb6d3190",
+   "text": "MATRIX SIREN: ",
+   "at": [
+    "racks/matrix-cabinet-siren:44 say"
+   ]
+  },
+  {
    "id": "2ae143ec8e",
    "text": "Station ident",
    "at": [
@@ -5349,6 +5449,14 @@
    "at": [
     "libraries/ui-tl-head:124 map:title"
    ]
+  },
+  {
+   "id": "2b6c31cf5b",
+   "text": "Matrix Ping",
+   "at": [
+    "racks/matrix-cabinet-ping:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2b6f6e5c5a",
@@ -5526,6 +5634,13 @@
    "text": "Reset default style tokens",
    "at": [
     "libraries/ui-modals-a:126 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "2ce0a4687a",
+   "text": "KNOB 1 to KNOB 3 are the instrument's own knobs as controls.",
+   "at": [
+    "libraries/matrix-control:315 @module about"
    ]
   },
   {
@@ -5752,6 +5867,13 @@
    "at": [
     "libraries/ui-modals-d:207 p_menu(tip)",
     "libraries/ui-tl-head:147 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "2ec7f5c89f",
+   "text": "MATRIX RANDOM: ",
+   "at": [
+    "racks/matrix-cabinet-random:31 say"
    ]
   },
   {
@@ -6500,6 +6622,13 @@
    ]
   },
   {
+   "id": "335d844e28",
+   "text": "The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. ON holds an input open",
+   "at": [
+    "libraries/matrix-control:170 @module about"
+   ]
+  },
+  {
    "id": "3371e17e41",
    "text": "WEST 296 BANDS",
    "at": [
@@ -6715,6 +6844,14 @@
    "max": 40
   },
   {
+   "id": "34f65afddd",
+   "text": "Two 1045 voices from one key, the second a fifth up and slower to speak.",
+   "at": [
+    "racks/matrix-cabinet-duet:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "34fca31a90",
    "text": "Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q.",
    "at": [
@@ -6734,6 +6871,14 @@
    "at": [
     "courses/harmony:72 guide(prompt)"
    ]
+  },
+  {
+   "id": "3526bb190f",
+   "text": "Matrix Random",
+   "at": [
+    "racks/matrix-cabinet-random:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "3526d6e1b8",
@@ -6982,6 +7127,14 @@
    ]
   },
   {
+   "id": "36f12664d5",
+   "text": "Eight sources, one at a time: the mix-sequencer cutting a chord into a rhythm.",
+   "at": [
+    "racks/matrix-cabinet-stepper:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "36f4356b2d",
    "text": "Reed air & chiff",
    "at": [
@@ -7078,6 +7231,13 @@
    ]
   },
   {
+   "id": "37de917e08",
+   "text": "The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how",
+   "at": [
+    "libraries/matrix-sound:121 @module about"
+   ]
+  },
+  {
    "id": "37e99f4993",
    "text": "Repeat half beat",
    "at": [
@@ -7108,6 +7268,13 @@
    ]
   },
   {
+   "id": "38093b79c1",
+   "text": "fast). Out: WHITE 1, PINK 1, WHITE 2, PINK 2, SLOW 1, SLOW 2.",
+   "at": [
+    "libraries/matrix-sound:122 @module about"
+   ]
+  },
+  {
    "id": "380fcf24b1",
    "text": "envelope that waits before it opens). Both are fired by the key until another trigger is cabled. Two switches couple",
    "at": [
@@ -7134,6 +7301,13 @@
    "text": "On SOUND, choose MONO. The bass plays one note at a time, so a new pitch can take over from the last one.",
    "at": [
     "tutorials/acid:73 watch(text)"
+   ]
+  },
+  {
+   "id": "386ed834ac",
+   "text": "The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second,",
+   "at": [
+    "libraries/matrix-control:112 @module about"
    ]
   },
   {
@@ -7504,6 +7678,14 @@
    ]
   },
   {
+   "id": "3aa21ae258",
+   "text": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff.",
+   "at": [
+    "racks/matrix-cabinet:7 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3aa6661d79",
    "text": "DJ Mixer",
    "at": [
@@ -7598,6 +7780,13 @@
    "text": "16-bit Dither",
    "at": [
     "libraries/ui-desk-final:148 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "3b3d40d808",
+   "text": "The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it",
+   "at": [
+    "libraries/matrix-sound:199 @module about"
    ]
   },
   {
@@ -8264,6 +8453,13 @@
    "max": 16
   },
   {
+   "id": "41eb26c90c",
+   "text": "GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2.",
+   "at": [
+    "libraries/matrix-control:259 @module about"
+   ]
+  },
+  {
    "id": "41f3402847",
    "text": "Pitch orbit",
    "at": [
@@ -8428,6 +8624,14 @@
    ]
   },
   {
+   "id": "43490ae329",
+   "text": "Two pulses whose widths drift apart, slow in and slow out.",
+   "at": [
+    "racks/matrix-cabinet-strings:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "43784f7ae8",
    "text": "DNB RIG: ",
    "at": [
@@ -8465,6 +8669,13 @@
    "max": 40
   },
   {
+   "id": "43a4f57ea8",
+   "text": "MATRIX 1016 NOISE",
+   "at": [
+    "libraries/matrix-sound:120 @module"
+   ]
+  },
+  {
    "id": "43a7c06cc9",
    "text": "The pitches and rhythms come from the same edition. The performance changes.",
    "at": [
@@ -8479,6 +8690,14 @@
    ]
   },
   {
+   "id": "43ca63a343",
+   "text": "Matrix Wind",
+   "at": [
+    "racks/matrix-cabinet-wind:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "43dc8532f7",
    "text": "Amount",
    "at": [
@@ -8491,6 +8710,13 @@
    "text": "HARMONY",
    "at": [
     "courses/harmony:10 course(title)"
+   ]
+  },
+  {
+   "id": "440285c1c2",
+   "text": "ENV 2",
+   "at": [
+    "libraries/matrix-control:270 adsr(label)"
    ]
   },
   {
@@ -8733,6 +8959,13 @@
    ]
   },
   {
+   "id": "45f9dd27ce",
+   "text": "MATRIX 1045 VOICE",
+   "at": [
+    "libraries/matrix-control:256 @module"
+   ]
+  },
+  {
    "id": "45fe13391f",
    "text": ": a list of parts holds parts, like string({}) or room({}), not ",
    "at": [
@@ -8875,6 +9108,13 @@
     "racks/west-suitcase-tides:7 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "4743d84070",
+   "text": "SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1,",
+   "at": [
+    "libraries/matrix-control:68 @module about"
+   ]
   },
   {
    "id": "476844e215",
@@ -9186,6 +9426,13 @@
    "text": "Ladder squelch resonance",
    "at": [
     "instruments/talking-acid:19 control(tip)"
+   ]
+  },
+  {
+   "id": "4a4756763b",
+   "text": "MATRIX 1003 ENVELOPES",
+   "at": [
+    "libraries/matrix-control:8 @module"
    ]
   },
   {
@@ -9911,6 +10158,13 @@
    ]
   },
   {
+   "id": "50599db675",
+   "text": "saw, square, triangle and sine out; MIX is the two saws together. TUNE is times the key; KEYS off, RATE Hz.",
+   "at": [
+    "libraries/matrix-sound:76 @module about"
+   ]
+  },
+  {
    "id": "5067349a8b",
    "text": "Turn FOLD past halfway to fold a pure sine into rich West-Coast overtones.",
    "at": [
@@ -10630,6 +10884,13 @@
    ]
   },
   {
+   "id": "568f6a7c2d",
+   "text": "MATRIX 1047 FILTER",
+   "at": [
+    "libraries/matrix-sound:198 @module"
+   ]
+  },
+  {
    "id": "5695578414",
    "text": "FILTER BANK",
    "at": [
@@ -10927,6 +11188,13 @@
    "text": "WEST 208 RANDOM",
    "at": [
     "libraries/west200-generators:352 @module"
+   ]
+  },
+  {
+   "id": "58a7da578f",
+   "text": "MATRIX WIND: ",
+   "at": [
+    "racks/matrix-cabinet-wind:29 say"
    ]
   },
   {
@@ -11663,6 +11931,14 @@
    "max": 180
   },
   {
+   "id": "5f0dfddba5",
+   "text": "Matrix Siren",
+   "at": [
+    "racks/matrix-cabinet-siren:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5f17a95e5e",
    "text": "The yarn on the strings: how quickly a note dies",
    "at": [
@@ -11934,6 +12210,13 @@
     "clip-mangles/20-pull-back:2 @section"
    ],
    "max": 20
+  },
+  {
+   "id": "6194cb96ed",
+   "text": "second, or a gate at STEP with RUN off. In: CH 1 to CH 8, STEP, RESET. Out: MIX 1, MIX 2, BOTH, CLOCK.",
+   "at": [
+    "libraries/matrix-control:172 @module about"
+   ]
   },
   {
    "id": "61a0487002",
@@ -12819,6 +13102,13 @@
    "max": 40
   },
   {
+   "id": "67f7a524a3",
+   "text": "the note; F CV 1 and F CV 2 open it by octaves. RES past 1 and it sings. The amplifier opens by GAIN and by A CV 1",
+   "at": [
+    "libraries/matrix-sound:154 @module about"
+   ]
+  },
+  {
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
@@ -12881,6 +13171,13 @@
    "text": "FX SNAPSHOTS",
    "at": [
     "studios/perform-desk:18 canvas_view(title)"
+   ]
+  },
+  {
+   "id": "688e8aeaed",
+   "text": "The 1023: two oscillators on one panel, plain ones, with no pulse to move. Each has a frequency input of octaves, and",
+   "at": [
+    "libraries/matrix-sound:75 @module about"
    ]
   },
   {
@@ -13079,6 +13376,13 @@
    ]
   },
   {
+   "id": "6a3cb31290",
+   "text": "MATRIX 1046 FOUR ENVS",
+   "at": [
+    "libraries/matrix-control:21 @module"
+   ]
+  },
+  {
    "id": "6a531f6903",
    "text": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch.",
    "at": [
@@ -13136,6 +13440,13 @@
    "text": "Steps and a leap",
    "at": [
     "studios/melody:27 tunestep(goal)"
+   ]
+  },
+  {
+   "id": "6ae25d0076",
+   "text": "MATRIX DUET: ",
+   "at": [
+    "racks/matrix-cabinet-duet:29 say"
    ]
   },
   {
@@ -13382,6 +13693,13 @@
    "text": "Mute pad ",
    "at": [
     "libraries/ui-track-mix:244 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "6caa2eeb92",
+   "text": "ENV ",
+   "at": [
+    "libraries/matrix-control:48 adsr(label)"
    ]
   },
   {
@@ -14311,6 +14629,13 @@
    ]
   },
   {
+   "id": "740b438735",
+   "text": "The 1046: four envelopes on one panel, the last two with a wait before they start.",
+   "at": [
+    "libraries/matrix-control:22 @module about"
+   ]
+  },
+  {
    "id": "740c85a50d",
    "text": "Write I, IV, V, I. Double each root. Put two voices on each track.",
    "at": [
@@ -14640,6 +14965,13 @@
    ]
   },
   {
+   "id": "76d9fc368b",
+   "text": "passes A or the ring, as MODULATE stands from 0 to 100, opened by GAIN and CV 1 times CV 2 (2 full until used).",
+   "at": [
+    "libraries/matrix-sound:251 @module about"
+   ]
+  },
+  {
    "id": "76e43cf280",
    "text": "more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.",
    "at": [
@@ -14737,6 +15069,14 @@
    "at": [
     "studios/fux:38 map:ask"
    ]
+  },
+  {
+   "id": "77d9805bb1",
+   "text": "Two oscillators multiplied: struck metal that rings and dies.",
+   "at": [
+    "racks/matrix-cabinet-bell:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "77df478890",
@@ -15027,6 +15367,18 @@
     "racks/cabinet-55-duet:47 say",
     "racks/cabinet-55-sequence:48 say",
     "racks/cabinet-55-sync:44 say",
+    "racks/matrix-cabinet-bass:24 say",
+    "racks/matrix-cabinet-bell:29 say",
+    "racks/matrix-cabinet-brass:41 say",
+    "racks/matrix-cabinet-duet:29 say",
+    "racks/matrix-cabinet-ping:35 say",
+    "racks/matrix-cabinet-random:31 say",
+    "racks/matrix-cabinet-sequence:35 say",
+    "racks/matrix-cabinet-siren:44 say",
+    "racks/matrix-cabinet-stepper:39 say",
+    "racks/matrix-cabinet-strings:32 say",
+    "racks/matrix-cabinet-wind:29 say",
+    "racks/matrix-cabinet:28 say",
     "racks/west-cabinet-arcs:49 say",
     "racks/west-cabinet-bell:41 say",
     "racks/west-cabinet-bongos:49 say",
@@ -15370,6 +15722,13 @@
    ]
   },
   {
+   "id": "7db24b39f6",
+   "text": "The 1005: a balanced modulator and an amplifier. A times B, with neither of them left over, is RING. The amplifier",
+   "at": [
+    "libraries/matrix-sound:250 @module about"
+   ]
+  },
+  {
    "id": "7db9386ca7",
    "text": "Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT.",
    "at": [
@@ -15425,6 +15784,13 @@
    "text": "Turn on SL under two notes that follow another note. The pitch glides into them.",
    "at": [
     "studios/acid-line:67 step(ask)"
+   ]
+  },
+  {
+   "id": "7e6f9cc095",
+   "text": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in",
+   "at": [
+    "libraries/matrix-control:313 @module about"
    ]
   },
   {
@@ -15566,6 +15932,13 @@
    "max": 180
   },
   {
+   "id": "7ff3fe0244",
+   "text": "MATRIX SEQUENCE: ",
+   "at": [
+    "racks/matrix-cabinet-sequence:35 say"
+   ]
+  },
+  {
    "id": "80011b5b6f",
    "text": "Fall ramp",
    "at": [
@@ -15604,6 +15977,13 @@
    "max": 180
   },
   {
+   "id": "803ae7bbbf",
+   "text": "20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET",
+   "at": [
+    "libraries/matrix-control:113 @module about"
+   ]
+  },
+  {
    "id": "80446347ed",
    "text": "Form",
    "at": [
@@ -15638,6 +16018,14 @@
    "at": [
     "racks/acid-pair:35 say"
    ]
+  },
+  {
+   "id": "80887f60ec",
+   "text": "Matrix Duet",
+   "at": [
+    "racks/matrix-cabinet-duet:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8094427aff",
@@ -15946,6 +16334,14 @@
    "at": [
     "libraries/ui-desk-strips:43 p_btn(tip)"
    ]
+  },
+  {
+   "id": "8385e09804",
+   "text": "Ten steps on three rows: the notes, the brightness and the length of each.",
+   "at": [
+    "racks/matrix-cabinet-sequence:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "83a3d855d7",
@@ -16602,6 +16998,21 @@
    ]
   },
   {
+   "id": "896786b3a7",
+   "text": "Two saws that open slowly and lean on the beat, a delayed wobble arriving late.",
+   "at": [
+    "racks/matrix-cabinet-brass:7 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "898cb31f4d",
+   "text": "MATRIX 1033 DELAYED",
+   "at": [
+    "libraries/matrix-control:15 @module"
+   ]
+  },
+  {
    "id": "899589b6ef",
    "text": "Select SUB",
    "at": [
@@ -16634,6 +17045,13 @@
    "text": "Write sixteenths under Cm, Ab, Fm and G. Begin each bar on the root. Add at least two slides and two accents.",
    "at": [
     "courses/bass:164 task(text)"
+   ]
+  },
+  {
+   "id": "89fed8633a",
+   "text": "MATRIX 1036 SAMPLE HOLD",
+   "at": [
+    "libraries/matrix-control:66 @module"
    ]
   },
   {
@@ -17313,6 +17731,13 @@
    ]
   },
   {
+   "id": "8ef7b0ffbb",
+   "text": "In: FM 1, FM 2 (octaves, an amount each), PWM, SYNC. Out: SINE, TRI, SQUARE, SAW, PULSE, MIX, each above and below.",
+   "at": [
+    "libraries/matrix-sound:10 @module about"
+   ]
+  },
+  {
    "id": "8f29ba1362",
    "text": "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@3 bb3 g3@2 ~@2",
    "at": [
@@ -17571,6 +17996,13 @@
    ]
   },
   {
+   "id": "911dcb3aff",
+   "text": "MATRIX ROOM: ",
+   "at": [
+    "songs/matrix-room:113 say"
+   ]
+  },
+  {
    "id": "912c4258eb",
    "text": "Open VID. Choose SCENES, then NEW PAINT. This picture will appear twice.",
    "at": [
@@ -17721,6 +18153,13 @@
    "text": "dm7 g7 cmaj7 cmaj7",
    "at": [
     "courses/bass:124 changes(text)"
+   ]
+  },
+  {
+   "id": "924ea49e10",
+   "text": "The 1033: the 1003 with a wait before each envelope starts, DELAY 1 and DELAY 2 (a key let go sooner starts none).",
+   "at": [
+    "libraries/matrix-control:16 @module about"
    ]
   },
   {
@@ -17951,6 +18390,13 @@
    "max": 40
   },
   {
+   "id": "940f611e1a",
+   "text": "MATRIX STEPPER: ",
+   "at": [
+    "racks/matrix-cabinet-stepper:39 say"
+   ]
+  },
+  {
    "id": "9412aaa3f8",
    "text": "Keep the hats moving quickly. Set Repeat to two or more on a single hit to hear a roll.",
    "at": [
@@ -17994,6 +18440,13 @@
     "racks/east-coast:6 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "94560b0b47",
+   "text": "MATRIX PING: ",
+   "at": [
+    "racks/matrix-cabinet-ping:35 say"
+   ]
   },
   {
    "id": "94646f53b1",
@@ -18697,6 +19150,13 @@
    ]
   },
   {
+   "id": "999100792d",
+   "text": "MATRIX BRASS: ",
+   "at": [
+    "racks/matrix-cabinet-brass:41 say"
+   ]
+  },
+  {
    "id": "9992ac727a",
    "text": "An accent opens the filter and adds force. Hear how a bright note shifts the emphasis in this faster C minor line.",
    "at": [
@@ -18993,6 +19453,13 @@
    ]
   },
   {
+   "id": "9c6a69e55d",
+   "text": "ENV 1",
+   "at": [
+    "libraries/matrix-control:269 adsr(label)"
+   ]
+  },
+  {
    "id": "9c6e84239d",
    "text": "Now both. First the tempo, with the PITCH. Then the beat, with BACK or AHEAD.",
    "at": [
@@ -19102,6 +19569,8 @@
     "songs/fifty-hertz:197 say",
     "songs/fugue-stellate:62 say",
     "songs/fugue:170 say",
+    "songs/matrix-motor:108 say",
+    "songs/matrix-room:113 say",
     "songs/necklaces:212 say",
     "songs/trance-gate:98 say"
    ]
@@ -19455,6 +19924,14 @@
    "at": [
     "studios/form:13 formstep(ask)"
    ]
+  },
+  {
+   "id": "a00a38b208",
+   "text": "A square and the saw an octave under it, short and round.",
+   "at": [
+    "racks/matrix-cabinet-bass:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a01e65cfd6",
@@ -20233,6 +20710,13 @@
    ]
   },
   {
+   "id": "a5d9c9baa2",
+   "text": "times A CV 2 (2 is full until something stands on its line). Out: FILTER, before the amplifier, and AMP.",
+   "at": [
+    "libraries/matrix-sound:155 @module about"
+   ]
+  },
+  {
    "id": "a5e6aaa67b",
    "text": "How loose the nut is, tight to barely touching",
    "at": [
@@ -20369,6 +20853,14 @@
    "at": [
     "libraries/west200-generators:179 @module about"
    ]
+  },
+  {
+   "id": "a713eb5595",
+   "text": "Matrix Bell",
+   "at": [
+    "racks/matrix-cabinet-bell:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "a7388eb157",
@@ -20984,6 +21476,13 @@
    ]
   },
   {
+   "id": "accf3daf87",
+   "text": "at GATE 1 or GATE 2. Out: ENV 1, ENV 2.",
+   "at": [
+    "libraries/matrix-control:10 @module about"
+   ]
+  },
+  {
    "id": "acdb85bb50",
    "text": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.",
    "at": [
@@ -21124,6 +21623,13 @@
    ]
   },
   {
+   "id": "ae01b2cbb9",
+   "text": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one.",
+   "at": [
+    "libraries/matrix-control:334 @module about"
+   ]
+  },
+  {
    "id": "ae0b411a7f",
    "text": "Shape a sound with the resonances of a singing voice. Move sweeps across the vowels once a bar.",
    "at": [
@@ -21241,6 +21747,13 @@
    "max": 140
   },
   {
+   "id": "aed2df3ebb",
+   "text": "MATRIX 1050 MIXSEQ",
+   "at": [
+    "libraries/matrix-control:169 @module"
+   ]
+  },
+  {
    "id": "aeef5f15ec",
    "text": "Speed %",
    "at": [
@@ -21351,6 +21864,14 @@
     "pictures/marquee:72 design.control label="
    ],
    "max": 16
+  },
+  {
+   "id": "af67344b07",
+   "text": "Two noises through the ringing filter, wandering: weather with a pitch in it.",
+   "at": [
+    "racks/matrix-cabinet-wind:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "af74f7c536",
@@ -21592,6 +22113,13 @@
     "loss/motion:26 map:tip"
    ],
    "max": 80
+  },
+  {
+   "id": "b20d709579",
+   "text": "The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its",
+   "at": [
+    "libraries/matrix-control:67 @module about"
+   ]
   },
   {
    "id": "b2237d066d",
@@ -23044,6 +23572,13 @@
    ]
   },
   {
+   "id": "bd3f9afe3c",
+   "text": "MATRIX 1027 SEQUENCER",
+   "at": [
+    "libraries/matrix-control:111 @module"
+   ]
+  },
+  {
    "id": "bd65de95e6",
    "text": "DIODE FILTER",
    "at": [
@@ -23581,6 +24116,13 @@
    ]
   },
   {
+   "id": "c1af7e37cc",
+   "text": "rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks",
+   "at": [
+    "libraries/matrix-sound:200 @module about"
+   ]
+  },
+  {
    "id": "c1e4100e7d",
    "text": "Keep this genre",
    "at": [
@@ -23714,6 +24256,13 @@
    "text": "Raise PEDAL past the middle so every note blooms and rings into the next.",
    "at": [
     "studios/piano-pedals:24 step(ask)"
+   ]
+  },
+  {
+   "id": "c31e830d1e",
+   "text": "upside down. TUNE is times the key; KEYS off runs it at RATE cycles a second instead, slow enough to move a filter.",
+   "at": [
+    "libraries/matrix-sound:9 @module about"
    ]
   },
   {
@@ -23970,6 +24519,13 @@
    "max": 12
   },
   {
+   "id": "c5259efdb1",
+   "text": "MATRIX BELL: ",
+   "at": [
+    "racks/matrix-cabinet-bell:29 say"
+   ]
+  },
+  {
    "id": "c567f74894",
    "text": "The 911 envelope generator: up over T1 when triggered, down over T2 to the sustain level E SUS while the trigger is",
    "at": [
@@ -24158,6 +24714,14 @@
    ]
   },
   {
+   "id": "c7987d0685",
+   "text": "Matrix Bass",
+   "at": [
+    "racks/matrix-cabinet-bass:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c799a807ac",
    "text": "Nudge left 1 step",
    "at": [
@@ -24212,6 +24776,14 @@
    "at": [
     "songs/quarterly-results:205 say"
    ]
+  },
+  {
+   "id": "c812a44b90",
+   "text": "No oscillator at all: a filter struck by a sequencer, ringing like tuned wood.",
+   "at": [
+    "racks/matrix-cabinet-ping:6 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c8201ee7b8",
@@ -24346,6 +24918,13 @@
    "text": "PROGRESSION & VOICES",
    "at": [
     "studios/pocket-canvas:51 panel_col(title)"
+   ]
+  },
+  {
+   "id": "c92e26153b",
+   "text": "MATRIX MOTOR: ",
+   "at": [
+    "songs/matrix-motor:108 say"
    ]
   },
   {
@@ -24619,6 +25198,13 @@
    "max": 80
   },
   {
+   "id": "cb9abb6fe7",
+   "text": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full",
+   "at": [
+    "libraries/matrix-sound:8 @module about"
+   ]
+  },
+  {
    "id": "cbad5d9569",
    "text": "Tap any chord pad in the DUB CONSOLE to fire the voiced synth through TAPE echo.",
    "at": [
@@ -24710,6 +25296,14 @@
     "libraries/studios:165 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "cc5f628487",
+   "text": "Matrix Cabinet",
+   "at": [
+    "racks/matrix-cabinet:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "cc684db740",
@@ -25130,6 +25724,13 @@
    "text": "Freeze frame",
    "at": [
     "libraries/ui-modals-a:199 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "cf8462744e",
+   "text": "MATRIX 1005 MODAMP",
+   "at": [
+    "libraries/matrix-sound:249 @module"
    ]
   },
   {
@@ -25747,6 +26348,13 @@
    "text": "WEST 208 SEQ",
    "at": [
     "libraries/west200-control:279 @module"
+   ]
+  },
+  {
+   "id": "d4424e6c58",
+   "text": "MATRIX 1004 OSCILLATOR",
+   "at": [
+    "libraries/matrix-sound:7 @module"
    ]
   },
   {
@@ -26613,6 +27221,14 @@
    ]
   },
   {
+   "id": "db4aa713f4",
+   "text": "Slow oscillators bending a fast one, the balanced modulator shaking the result.",
+   "at": [
+    "racks/matrix-cabinet-siren:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "db68d5b209",
    "text": "Switch from stripes around the wall to rings along its length.",
    "at": [
@@ -26782,6 +27398,13 @@
    ]
   },
   {
+   "id": "dc57b2eccc",
+   "text": "it, a gate into the bar itself. In: IN 1, IN 2.",
+   "at": [
+    "libraries/matrix-sound:201 @module about"
+   ]
+  },
+  {
    "id": "dc62551d1b",
    "text": "Imitate a second take with a short delay and a gently wandering tape speed.",
    "at": [
@@ -26842,6 +27465,14 @@
    "at": [
     "studios/tape:31 tapestep(recap)"
    ]
+  },
+  {
+   "id": "dc9ef59ca7",
+   "text": "Matrix Stepper",
+   "at": [
+    "racks/matrix-cabinet-stepper:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "dcd52570a9",
@@ -27215,6 +27846,13 @@
    "max": 40
   },
   {
+   "id": "df42ef8d82",
+   "text": "two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at",
+   "at": [
+    "libraries/matrix-control:258 @module about"
+   ]
+  },
+  {
    "id": "df45c74527",
    "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.",
    "at": [
@@ -27441,6 +28079,20 @@
    "text": "Alternate C and G, then A and E. The second note of each pair is a fifth above the root. Listen for the bounce.",
    "at": [
     "courses/bass:64 card(text)"
+   ]
+  },
+  {
+   "id": "e16bbb2f8c",
+   "text": "goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while",
+   "at": [
+    "libraries/matrix-control:114 @module about"
+   ]
+  },
+  {
+   "id": "e16d341309",
+   "text": "MATRIX 1023 TWO OSC",
+   "at": [
+    "libraries/matrix-sound:74 @module"
    ]
   },
   {
@@ -27921,6 +28573,14 @@
    ]
   },
   {
+   "id": "e6384329ee",
+   "text": "A noise caught eight times a second, stepping the filter that sings over two oscillators.",
+   "at": [
+    "racks/matrix-cabinet-random:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e63aba8585",
    "text": "Up or down",
    "at": [
@@ -28270,6 +28930,13 @@
    ]
   },
   {
+   "id": "ea01b4edcd",
+   "text": "MATRIX OUTPUT",
+   "at": [
+    "libraries/matrix-control:333 @module"
+   ]
+  },
+  {
    "id": "ea0b3bbacf",
    "text": "A cube of waves",
    "at": [
@@ -28482,6 +29149,13 @@
    "text": "Audition ",
    "at": [
     "libraries/ui-track-mix:243 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "eb82c2a977",
+   "text": "MATRIX BASS: ",
+   "at": [
+    "racks/matrix-cabinet-bass:24 say"
    ]
   },
   {
@@ -29583,6 +30257,13 @@
    "text": "touch",
    "at": [
     "libraries/parts:37 map:touch"
+   ]
+  },
+  {
+   "id": "f4d304d230",
+   "text": "MATRIX CABINET: ",
+   "at": [
+    "racks/matrix-cabinet:28 say"
    ]
   },
   {
@@ -30945,6 +31626,14 @@
    "at": [
     "lessons/fugue:27 say"
    ]
+  },
+  {
+   "id": "ffb0ef8f73",
+   "text": "Matrix Brass",
+   "at": [
+    "racks/matrix-cabinet-brass:6 @title"
+   ],
+   "max": 40
   },
   {
    "id": "ffb1fd18ca",

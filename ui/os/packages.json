@@ -96,7 +96,11 @@
    "dir": "..",
    "optional": true,
    "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
-   "exports": [],
+   "exports": [
+    "S88DronePrograms",
+    "S88DroneVoices",
+    "S88S85"
+   ],
    "uses": [
     "engine",
     "doc"
@@ -128,12 +132,17 @@
     "S88Spl",
     "S88Mangle",
     "S88SplBands",
-    "S88Effect", "S88Path",
+    "S88Effect",
+    "S88Path",
     "S88Racks",
-    "S88Fm"
+    "S88Fm",
+    "S88RackMatrix",
+    "S88RackPasses",
+    "S88Hosts"
    ],
    "uses": [
     "engine",
+    "composer",
     "host",
     "music",
     "doc"
@@ -155,6 +164,7 @@
     "spl-bands.js",
     "spl-effect.js",
     "spl-path.js",
+    "rack-matrix.js",
     "rack-passes.js",
     "racks.js",
     "hosts.js",

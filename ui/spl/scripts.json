@@ -1509,6 +1509,78 @@
    "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
   },
   {
+   "id": "matrix-cabinet-bass",
+   "name": "MATRIX BASS",
+   "path": "spl/racks/matrix-cabinet-bass.spl",
+   "about": "A square and the saw an octave under it, short and round."
+  },
+  {
+   "id": "matrix-cabinet-bell",
+   "name": "MATRIX BELL",
+   "path": "spl/racks/matrix-cabinet-bell.spl",
+   "about": "Two oscillators multiplied: struck metal that rings and dies."
+  },
+  {
+   "id": "matrix-cabinet-brass",
+   "name": "MATRIX BRASS",
+   "path": "spl/racks/matrix-cabinet-brass.spl",
+   "about": "Two saws that open slowly and lean on the beat, a delayed wobble arriving late."
+  },
+  {
+   "id": "matrix-cabinet-duet",
+   "name": "MATRIX DUET",
+   "path": "spl/racks/matrix-cabinet-duet.spl",
+   "about": "Two 1045 voices from one key, the second a fifth up and slower to speak."
+  },
+  {
+   "id": "matrix-cabinet-ping",
+   "name": "MATRIX PING",
+   "path": "spl/racks/matrix-cabinet-ping.spl",
+   "about": "No oscillator at all: a filter struck by a sequencer, ringing like tuned wood."
+  },
+  {
+   "id": "matrix-cabinet-random",
+   "name": "MATRIX RANDOM",
+   "path": "spl/racks/matrix-cabinet-random.spl",
+   "about": "A noise caught eight times a second, stepping the filter that sings over two oscillators."
+  },
+  {
+   "id": "matrix-cabinet-sequence",
+   "name": "MATRIX SEQUENCE",
+   "path": "spl/racks/matrix-cabinet-sequence.spl",
+   "about": "Ten steps on three rows: the notes, the brightness and the length of each."
+  },
+  {
+   "id": "matrix-cabinet-siren",
+   "name": "MATRIX SIREN",
+   "path": "spl/racks/matrix-cabinet-siren.spl",
+   "about": "Slow oscillators bending a fast one, the balanced modulator shaking the result."
+  },
+  {
+   "id": "matrix-cabinet-stepper",
+   "name": "MATRIX STEPPER",
+   "path": "spl/racks/matrix-cabinet-stepper.spl",
+   "about": "Eight sources, one at a time: the mix-sequencer cutting a chord into a rhythm."
+  },
+  {
+   "id": "matrix-cabinet-strings",
+   "name": "MATRIX STRINGS",
+   "path": "spl/racks/matrix-cabinet-strings.spl",
+   "about": "Two pulses whose widths drift apart, slow in and slow out."
+  },
+  {
+   "id": "matrix-cabinet-wind",
+   "name": "MATRIX WIND",
+   "path": "spl/racks/matrix-cabinet-wind.spl",
+   "about": "Two noises through the ringing filter, wandering: weather with a pitch in it."
+  },
+  {
+   "id": "matrix-cabinet",
+   "name": "MATRIX CABINET",
+   "path": "spl/racks/matrix-cabinet.spl",
+   "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
+  },
+  {
    "id": "west-200",
    "name": "WEST 200",
    "path": "spl/racks/west-200.spl",

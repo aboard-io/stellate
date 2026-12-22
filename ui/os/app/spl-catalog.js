@@ -393,6 +393,8 @@ window.S88App.splFiles = {
     "hymn",
     "init",
     "karaoke-mall",
+    "matrix-motor",
+    "matrix-room",
     "necklaces",
     "new-river",
     "quarterly-results",
@@ -531,6 +533,18 @@ window.S88App.splFiles = {
     "dnb-rig",
     "east",
     "east-coast",
+    "matrix-cabinet",
+    "matrix-cabinet-bass",
+    "matrix-cabinet-bell",
+    "matrix-cabinet-brass",
+    "matrix-cabinet-duet",
+    "matrix-cabinet-ping",
+    "matrix-cabinet-random",
+    "matrix-cabinet-sequence",
+    "matrix-cabinet-siren",
+    "matrix-cabinet-stepper",
+    "matrix-cabinet-strings",
+    "matrix-cabinet-wind",
     "west",
     "west-200",
     "west-208",
@@ -794,6 +808,10 @@ window.S88App.splFiles = {
     "lesson",
     "lists",
     "mangles",
+    "matrix",
+    "matrix-control",
+    "matrix-sound",
+    "matrix-systems",
     "motif-ops",
     "motif-pitch",
     "motif-scale",
@@ -1264,6 +1282,120 @@ window.S88App.splModules = [
     "about": "A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT."
   },
   {
+    "lib": "matrix-control",
+    "fn": "envelopes1003",
+    "title": "MATRIX 1003 ENVELOPES",
+    "args": [],
+    "about": "The 1003: two envelopes, each with its attack, decay, sustain and release. The key fires both until something stands at GATE 1 or GATE 2. Out: ENV 1, ENV 2."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "envelopes1033",
+    "title": "MATRIX 1033 DELAYED",
+    "args": [],
+    "about": "The 1033: the 1003 with a wait before each envelope starts, DELAY 1 and DELAY 2 (a key let go sooner starts none)."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "envelopes1046",
+    "title": "MATRIX 1046 FOUR ENVS",
+    "args": [],
+    "about": "The 1046: four envelopes on one panel, the last two with a wait before they start."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "hold1036",
+    "title": "MATRIX 1036 SAMPLE HOLD",
+    "args": [],
+    "about": "The 1036: two sample and holds, each with a noise to catch and a clock to catch it by, until something stands at its SIGNAL or TRIG. RATE is catches a second, moved by RATE CV in octaves; LAG slides from one to the next. Out: HOLD 1, HOLD 2, CLOCK 1, CLOCK 2."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "sequencer1027",
+    "title": "MATRIX 1027 SEQUENCER",
+    "args": [
+      4
+    ],
+    "about": "The 1027: ten steps, three rows of a knob each (octaves into a pitch, so 0.25 is three semitones), RATE steps a second, 20 to 400 a minute as the first ones ran and well past it. STEP moves it on from another clock when RUN is off; RESET goes back to step 1; STEPS is how many it plays. Out: ROW A, ROW B, ROW C, CLOCK (a gate a step), and a gate while each step plays."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "mixsequencer1050",
+    "title": "MATRIX 1050 MIXSEQ",
+    "args": [
+      4
+    ],
+    "about": "The 1050: eight inputs in two mixers of four, and a sequencer that opens one input at a time. ON holds an input open whatever the sequencer does; ONE ROW runs the eight as one row instead of two of four side by side. RATE steps a second, or a gate at STEP with RUN off. In: CH 1 to CH 8, STEP, RESET. Out: MIX 1, MIX 2, BOTH, CLOCK."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "voice1045",
+    "title": "MATRIX 1045 VOICE",
+    "args": [],
+    "about": "The 1045: a voice complete behind one panel: an oscillator with its saw and pulse mixed, the ladder, an amplifier and two envelopes, the first for the amplifier, the second for the cutoff. The key plays it until something stands at GATE; PITCH moves it in octaves, and F CV the cutoff. Out: VOICE, ENV 1, ENV 2."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "keyboard",
+    "title": "MATRIX KEYBOARD",
+    "args": [],
+    "about": "The keyboard's own jacks. The oscillators play the key already, so PITCH is TRANSPOSE alone, in octaves. GATE is held while the key is; VELOCITY how hard it was struck. KNOB 1 to KNOB 3 are the instrument's own knobs as controls."
+  },
+  {
+    "lib": "matrix-control",
+    "fn": "output",
+    "title": "MATRIX OUTPUT",
+    "args": [],
+    "about": "The way out: two inputs, a level each, and a soft ceiling. What stands at IN 1 or IN 2 is what is heard. A rack has one."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "osc1004",
+    "title": "MATRIX 1004 OSCILLATOR",
+    "args": [
+      1
+    ],
+    "about": "The 1004: one oscillator, five waves at once, and a mix of them made in the module, each level from full to full upside down. TUNE is times the key; KEYS off runs it at RATE cycles a second instead, slow enough to move a filter. In: FM 1, FM 2 (octaves, an amount each), PWM, SYNC. Out: SINE, TRI, SQUARE, SAW, PULSE, MIX, each above and below."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "osc1023",
+    "title": "MATRIX 1023 TWO OSC",
+    "args": [
+      1,
+      1.005
+    ],
+    "about": "The 1023: two oscillators on one panel, plain ones, with no pulse to move. Each has a frequency input of octaves, and saw, square, triangle and sine out; MIX is the two saws together. TUNE is times the key; KEYS off, RATE Hz."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "noise1016",
+    "title": "MATRIX 1016 NOISE",
+    "args": [],
+    "about": "The 1016: two noises that share nothing, white and pink from each, and two slow random controls that wander (SPEED how fast). Out: WHITE 1, PINK 1, WHITE 2, PINK 2, SLOW 1, SLOW 2."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "filtamp1006",
+    "title": "MATRIX 1006 FILTAMP",
+    "args": [],
+    "about": "The 1006: a mixer of two, the four-pole ladder and an amplifier, a voice's end on one panel. CUTOFF is a harmonic of the note; F CV 1 and F CV 2 open it by octaves. RES past 1 and it sings. The amplifier opens by GAIN and by A CV 1 times A CV 2 (2 is full until something stands on its line). Out: FILTER, before the amplifier, and AMP."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "filter1047",
+    "title": "MATRIX 1047 FILTER",
+    "args": [],
+    "about": "The 1047: one resonant filter with its low, band, high and notch out at once, and a resonance that goes on until it rings like a struck bar. FREQ is a harmonic of the note; F CV 1 and 2 move it by octaves, RES CV its ring. PING knocks it, a gate into the bar itself. In: IN 1, IN 2."
+  },
+  {
+    "lib": "matrix-sound",
+    "fn": "modamp1005",
+    "title": "MATRIX 1005 MODAMP",
+    "args": [],
+    "about": "The 1005: a balanced modulator and an amplifier. A times B, with neither of them left over, is RING. The amplifier passes A or the ring, as MODULATE stands from 0 to 100, opened by GAIN and CV 1 times CV 2 (2 full until used). Out: RING, AMP."
+  },
+  {
     "lib": "west",
     "fn": "complexosc",
     "title": "COMPLEX OSC",
@@ -1624,6 +1756,10 @@ window.S88App.splPaths = {
   "libraries/cabinet-systems": "libraries/modular/cabinet-systems",
   "libraries/cabinet": "libraries/modular/cabinet",
   "libraries/east": "libraries/modular/east",
+  "libraries/matrix-control": "libraries/modular/matrix-control",
+  "libraries/matrix-sound": "libraries/modular/matrix-sound",
+  "libraries/matrix-systems": "libraries/modular/matrix-systems",
+  "libraries/matrix": "libraries/modular/matrix",
   "libraries/racks": "libraries/modular/racks",
   "libraries/sideband": "libraries/modular/sideband",
   "libraries/west": "libraries/modular/west",
@@ -1664,6 +1800,10 @@ window.S88App.splLibraries = {
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
+  "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
+  "matrix-sound": {"funcs":{"osc1004":["r","name","tune"],"osc1023":["r","name","tune1","tune2"],"noise1016":["r","name"],"filtamp1006":["r","name"],"filter1047":["r","name"],"modamp1005":["r","name"]},"fields":{},"uses":["matrix"]},
+  "matrix-systems": {"funcs":{"at":["name","p"],"turn":["name","p","param","value"],"maincabinet":["r"],"sequencewing":["r","c"],"voicewing":["r","c"],"plainvoice":["c","sources"]},"fields":{},"uses":["matrix-sound","matrix-control"]},
+  "matrix": {"funcs":{"matrixrack":["r"],"out":["id","port","side"],"into":["id","port","side"],"sound":["line","jacks"],"control":["line","jacks"],"linked":["row","side","line"],"octaves":["m","part","from"],"twocv":["m","part","names","amts","start"],"tuned":["m","p","n","tune","rate"],"adsr":["m","p","gate","names","at","label"],"gatein":["m","part","name"]},"fields":{},"uses":["racks"]},
   "racks": {"funcs":{"rack":["name"],"row":["r"],"style":["r","name"],"colourways":["name"],"patch":["a","b"],"play":["r","hold"],"module":["r","name"],"role":["r","name"],"node":["m","part","kind","ins","outs","knobs"],"formula":["m","part","f","outs"],"set":["id","name","value"],"wire":["from","to","port"],"jack":["id","port"],"panel":["r","names","start"],"vco":["r","name"],"vco_free":["r","name","tune"],"vcf":["r","name"],"env":["r","name","attack","decay","sustain"],"vca":["r","name"],"mixer":["r","name"],"noise":["r","name"],"lfo":["r","name","rate","depth"],"random":["r","name","slew","depth"],"complex":["r","name"],"folder":["r","name"],"lpg":["r","name"],"func":["r","name","rise","fall"]},"fields":{"jack":["id","port"]},"uses":[]},
   "sideband": {"funcs":{"sideband":["m","i","hz","upname","downname"]},"fields":{},"uses":["racks"]},
   "west": {"funcs":{"complexosc":["r","name"],"gate":["r","name"],"function":["r","name","rise","fall"],"uncertainty":["r","name","rate"],"wavefolder":["r","name"],"balanced":["r","name"],"mix3":["r","name"]},"fields":{},"uses":["racks"]},
@@ -2803,6 +2943,66 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "East bass",
     "about": "Two oscillators and noise through a swept four-pole filter: a classic bass."
+  },
+  "racks/matrix-cabinet-bass": {
+    "icon": "T_OSC",
+    "title": "Matrix Bass",
+    "about": "A square and the saw an octave under it, short and round."
+  },
+  "racks/matrix-cabinet-bell": {
+    "icon": "T_OSC",
+    "title": "Matrix Bell",
+    "about": "Two oscillators multiplied: struck metal that rings and dies."
+  },
+  "racks/matrix-cabinet-brass": {
+    "icon": "T_OSC",
+    "title": "Matrix Brass",
+    "about": "Two saws that open slowly and lean on the beat, a delayed wobble arriving late."
+  },
+  "racks/matrix-cabinet-duet": {
+    "icon": "T_OSC",
+    "title": "Matrix Duet",
+    "about": "Two 1045 voices from one key, the second a fifth up and slower to speak."
+  },
+  "racks/matrix-cabinet-ping": {
+    "icon": "T_OSC",
+    "title": "Matrix Ping",
+    "about": "No oscillator at all: a filter struck by a sequencer, ringing like tuned wood."
+  },
+  "racks/matrix-cabinet-random": {
+    "icon": "T_OSC",
+    "title": "Matrix Random",
+    "about": "A noise caught eight times a second, stepping the filter that sings over two oscillators."
+  },
+  "racks/matrix-cabinet-sequence": {
+    "icon": "T_OSC",
+    "title": "Matrix Sequence",
+    "about": "Ten steps on three rows: the notes, the brightness and the length of each."
+  },
+  "racks/matrix-cabinet-siren": {
+    "icon": "T_OSC",
+    "title": "Matrix Siren",
+    "about": "Slow oscillators bending a fast one, the balanced modulator shaking the result."
+  },
+  "racks/matrix-cabinet-stepper": {
+    "icon": "T_OSC",
+    "title": "Matrix Stepper",
+    "about": "Eight sources, one at a time: the mix-sequencer cutting a chord into a rhythm."
+  },
+  "racks/matrix-cabinet-strings": {
+    "icon": "T_OSC",
+    "title": "Matrix Strings",
+    "about": "Two pulses whose widths drift apart, slow in and slow out."
+  },
+  "racks/matrix-cabinet-wind": {
+    "icon": "T_OSC",
+    "title": "Matrix Wind",
+    "about": "Two noises through the ringing filter, wandering: weather with a pitch in it."
+  },
+  "racks/matrix-cabinet": {
+    "icon": "T_OSC",
+    "title": "Matrix Cabinet",
+    "about": "The main cabinet and both wings: two oscillators, the ladder, and a slow random hand on its cutoff."
   },
   "racks/west-200": {
     "icon": "studioWest",

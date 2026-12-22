@@ -126,7 +126,8 @@ const editGraph = (c, fn) => {
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
 };
 // the edits a script made to a voice, while they were held, into the song
-const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look)$/;
+const X88 = () => window.S88RackMatrix, NO_LINES = 'This rack has no matrix';
+const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look|matrix|side|slider|link)$/;
 A.designHold = on => { if (!on) A.designFlush(); holding = on; };
 /** @param {string} [id] the command about to run: a graph edit leaves them held */
 A.designFlush = id => {
@@ -619,6 +620,14 @@ C.defs('design', [
   { id: 'design.unwire', args: { to: 'str', in: 'int' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
     tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
     run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
+  // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
+  { id: 'design.matrix', args: {}, label: 'MATRIX', noIcon: 'script declaration', tip: 'Give the rack its matrix lines', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
+  { id: 'design.side', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().side(g, a); }) },
+  { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, label: 'SLIDER', icon: 'link', tip: 'Move a slider to a line: 1 to 10, 0 off', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().slider(g, a); }) },
+  { id: 'design.link', args: { row: 'int', side: 'str', line: 'int', on: 'bool?' }, label: 'LINK LINES', icon: 'link', tip: 'Join a line to the same one in the cabinet below', when: c => okPatch(c) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+    gen: () => null, run: (c, a) => editGraph(c, g => { X88().link(g, a); }) },
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
     label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
@@ -784,8 +793,8 @@ A.rackScript = p => {
     const s = said.get(b.id + ':' + ii);
     lines.push([!!s, 'design.wire from=' + q(a.id) + ' out=' + oi + ' to=' + q(b.id) + ' in=' + ii + (s ? '   ' + rem(s) : '')]);
   }
-  // (behind the faceplates first, then the cables you see)
-  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1])).join('\n') + '\n';
+  // (behind the faceplates first, then the cables you see, then the matrix)
+  return out.concat(lines.filter(l => !l[0]).map(l => l[1]), lines.filter(l => l[0]).map(l => l[1]), X88().script(g)).join('\n') + '\n';
 };
 /** a design as the SPL that makes it: one made by a block (a `mangle`, an `effect`) as that block was written, its
  * comments too (p.spl, kept until the design is edited); else a mangle as its block of formulas (spec 55), any other as its commands */

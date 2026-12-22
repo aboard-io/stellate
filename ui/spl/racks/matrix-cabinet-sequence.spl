@@ -1,0 +1,35 @@
+# MATRIX SEQUENCE: the 1027 plays from one held key. Row A is the line, in octaves; row B opens the ladder a different way
+# each step; its clock fires both envelopes. All of it comes up to the main cabinet by three linked lines.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-sequence.spl
+# @icon T_OSC
+# @title Matrix Sequence
+# @about Ten steps on three rows: the notes, the brightness and the length of each.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX SEQUENCE")
+let c = maincabinet(r)
+sequencewing(r, c)
+plainvoice(c, [c.osc1.saw, c.osc2.pulse])
+turn("1004 OSC 2", "tune", "v", 0.5)
+turn("1004 OSC 1", "f2", "amt", 1)
+for l in [3, 4, 5]
+  linked(0, "below", l)
+end
+control(3, [c.seq.rowa, c.osc1.fm2, c.osc2.fm2])
+control(4, [c.seq.rowb, c.filt.fcv2])
+control(5, [c.seq.clock, c.env.gate1, c.env.gate2])
+steps("1027 SEQUENCER", "a", [0, 0, 0.25, 0, 0.58333, 0.5, 0, 0.83333, 0.25, 1])
+steps("1027 SEQUENCER", "b", [0, 1.2, 0.3, 0, 1.8, 0.4, 0, 1, 0.2, 2])
+turn("1027 SEQUENCER", "hz", "hz", 8)
+turn("1006 FILTAMP", "cut", "v", 1.6)
+turn("1006 FILTAMP", "fa1", "b", 2.4)
+turn("1006 FILTAMP", "ladder", "res", 0.6)
+turn("1006 FILTAMP", "i1", "amt", 0.9)
+shape("1003 ENVELOPES", 1, 2, 160, 0.3, 70)
+shape("1003 ENVELOPES", 2, 1, 110, 0, 70)
+
+play(r, 120)
+pattern.len value=32
+note.add notes=[{s: 0, n: 45, l: 32, v: 108}]
+say "MATRIX SEQUENCE: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

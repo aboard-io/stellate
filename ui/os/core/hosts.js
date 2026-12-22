@@ -197,4 +197,5 @@ const presetOps = (song, t, d) => {
 
 define({ id: 'rack', title: 'RACK', about: 'A modular rack as the track\'s voice.', face: 'rack', in: { notes: true, audio: false } });
 root.S88Hosts = { SLOTS, define, defs: () => [...defs.values()], get, at, mountOps, takeOffOps, stateOps, params, assignOps, releaseOps, setOps, slotNames, hosted, expand, strip, keysOf, partOf, noteOf, write, read, presetOps };
+if (root.S88) root.S88.hosts = root.S88Hosts; // (the bridge sends the engine what expand() makes of a song)
 })();

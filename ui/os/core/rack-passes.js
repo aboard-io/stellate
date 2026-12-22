@@ -2,7 +2,7 @@
 // as it was made: its modules and cables, the sliders of its matrix, the eight corners of its cube, and which knobs its
 // instrument moves. Three passes turn that into plain nodes and cables for S88Micro.compile, which calls prepare() on
 // every graph it is given; a graph with none of these goes through untouched (the same object).
-//   g.matrix  { lines, set: { "out|node|port": line } }  a slider at a line joins that jack to it (the matrix cabinets)
+//   g.matrix  { set: { "a|out|node|port": line }, ... }  a slider at a line joins that jack to it (os/core/rack-matrix.js)
 //   g.cube    { corners: [{ "node.param": value }] x 8, cords: [[wire ...]] x 8, x, y, z }   eight patches, one a corner
 //   g.moves   [{ slot, node, param, lo, hi, curve }]     slot 0..11: the instrument's own knobs, RACK 1 to 12
 (function () {
@@ -45,31 +45,30 @@ const moves = (/** @type {any} */ g) => {
   }
 };
 
-// ---- the matrix: every slider standing at a line joins its jack to it. Outputs on one line are averaged, as sources of
-// equal impedance on one wire are (an average of two is half of each); an input takes the line's
+// ---- the matrix (S88RackMatrix keeps it): every slider standing at a line joins its jack to it. Outputs on one line are
+// averaged, as sources of equal impedance on one wire are (two of them, half of each); an input takes the line's, and the
+// sum of two when it stands at a line above and at one below. A cord in an input takes it from the matrix
 const matrix = (/** @type {any} */ g) => {
-  const X = g.matrix, by = nodeMap(g); if (!X || !X.set) return;
-  /** @type {Map<number, { outs: any[], ins: any[] }>} */ const lines = new Map();
-  for (const [key, line] of Object.entries(X.set)) {
-    const [dir, id, port] = key.split('|'), n = by.get(id); if (!n || line == null || !((dir === 'in' ? T(n.type).ins : T(n.type).outs)[+port])) continue;
-    const l = lines.get(+line) || { outs: [], ins: [] }; (dir === 'in' ? l.ins : l.outs).push({ n, port: +port }); lines.set(+line, l);
-  }
-  for (const [line, l] of lines) {
+  if (!g.matrix || !g.matrix.set) return;
+  /** @type {Map<string, { port: number, n: any, from: { id: string, port: number, ctl: () => { id: string, port: number }, sound: boolean }[] }>} */ const taken = new Map();
+  let k = 0; const make = (/** @type {string} */ type, /** @type {any} */ p) => { const id = '_l' + k++; g.nodes.push({ id, type, x: 0, y: 0, p: p || {} }); return id; };
+  const join = (/** @type {any} */ a, /** @type {string} */ to, /** @type {number} */ i) => g.wires.push({ from: a.id, out: a.port, to, in: i });
+  for (const l of root.S88RackMatrix.lines(g)) {
     if (!l.outs.length || !l.ins.length) continue;
-    const base = '_l' + line, audio = l.outs.some(o => T(o.n.type).outs[o.port][1] === 'a'); let src = { id: l.outs[0].n.id, port: l.outs[0].port };
-    if (l.outs.length > 1) {
-      l.outs.slice(1).forEach((o, i) => { const id = base + 's' + i; g.nodes.push({ id, type: audio ? 'ADD' : 'C+', x: 0, y: 0, p: {} });
-        g.wires.push({ from: src.id, out: src.port, to: id, in: 0 }, { from: o.n.id, out: o.port, to: id, in: 1 }); src = { id, port: 0 }; });
-      const id = base + 'g'; g.nodes.push(audio ? { id, type: 'GAIN', x: 0, y: 0, p: { amt: 1 / l.outs.length } } : { id, type: 'Cx', x: 0, y: 0, p: { b: 1 / l.outs.length } });
-      g.wires.push({ from: src.id, out: src.port, to: id, in: 0 }); src = { id, port: 0 };
-    }
-    let ctl = '';
+    const sound = l.outs.some((/** @type {any} */ o) => T(o.n.type).outs[o.port][1] === 'a'); let src = { id: l.outs[0].n.id, port: l.outs[0].port };
+    for (const o of l.outs.slice(1)) { const id = make(sound ? 'ADD' : 'C+'); join(src, id, 0); join({ id: o.n.id, port: o.port }, id, 1); src = { id, port: 0 }; }
+    if (l.outs.length > 1) { const id = make(sound ? 'GAIN' : 'Cx', sound ? { amt: 1 / l.outs.length } : { b: 1 / l.outs.length }); join(src, id, 0); src = { id, port: 0 }; }
+    /** @type {{ id: string, port: number } | null} */ let held = null;
+    const ctl = () => { if (!sound) return src; if (!held) { held = { id: make('CONTROL'), port: 0 }; join(src, held.id, 0); } return held; };
     for (const i of l.ins) {
-      if (wiredTo(g, i.n, i.port)) continue; // (a cord in the jack takes it from the matrix)
-      let from = src;
-      if (audio && T(i.n.type).ins[i.port][1] === 'c') { if (!ctl) { ctl = base + 'c'; g.nodes.push({ id: ctl, type: 'CONTROL', x: 0, y: 0, p: {} }); g.wires.push({ from: src.id, out: src.port, to: ctl, in: 0 }); } from = { id: ctl, port: 0 }; }
-      g.wires.push({ from: from.id, out: from.port, to: i.n.id, in: i.port });
+      if (wiredTo(g, i.n, i.port) && !taken.has(i.n.id + '|' + i.port)) continue;
+      const key = i.n.id + '|' + i.port, e = taken.get(key) || { n: i.n, port: i.port, from: [] }; e.from.push({ ...src, ctl, sound }); taken.set(key, e);
     }
+  }
+  for (const e of taken.values()) {
+    const wants = T(e.n.type).ins[e.port][1] === 'c'; let at = /** @type {{ id: string, port: number } | null} */ (null);
+    for (const f of e.from) { const s = wants ? f.ctl() : { id: f.id, port: f.port }; if (!at) { at = s; continue; } const id = make(wants ? 'C+' : 'ADD'); join(at, id, 0); join(s, id, 1); at = { id, port: 0 }; }
+    if (at) join(at, e.n.id, e.port);
   }
 };
 

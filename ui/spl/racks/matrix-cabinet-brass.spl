@@ -1,0 +1,41 @@
+# MATRIX BRASS: the second envelope opens the ladder a moment after the first lets the sound in. The 1033 in the wing holds
+# back a vibrato: its delayed envelope opens the second 1005 over a sine of 5 Hz, and line 5 below, linked down the
+# cabinets, brings it back to both oscillators.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/matrix-cabinet-brass.spl
+# @icon T_OSC
+# @title Matrix Brass
+# @about Two saws that open slowly and lean on the beat, a delayed wobble arriving late.
+use "matrix-systems"
+
+track.select t=1
+let r = rack("MATRIX BRASS")
+let c = maincabinet(r)
+sequencewing(r, c)
+voicewing(r, c)
+plainvoice(c, [c.osc1.saw, c.osc2.saw])
+turn("1004 OSC 2", "fine", "v", 0.005)
+turn("1006 FILTAMP", "cut", "v", 1.2)
+turn("1006 FILTAMP", "fa1", "b", 3.6)
+turn("1006 FILTAMP", "ladder", "res", 0.2)
+turn("1006 FILTAMP", "i1", "amt", 0.9)
+shape("1003 ENVELOPES", 1, 30, 600, 0.8, 200)
+shape("1003 ENVELOPES", 2, 75, 500, 0.62, 180)
+# the late vibrato: a 1023 as a slow sine, the second 1005 over it, the 1033 its hand
+turn("1023 TWO OSC", "akeys", "v", 0)
+turn("1023 TWO OSC", "arate", "hz", 5.2)
+sound(4, [c.pair.sine1, c.ring2.a])
+turn("1005 MODAMP 2", "pick", "x", 0)
+linked(1, "below", 6)
+control(6, [c.late.env1, c.ring2.cv1])
+turn("1033 DELAYED", "w1", "up", 0.35)
+shape("1033 DELAYED", 1, 500, 100, 1, 100)
+linked(0, "below", 5)
+linked(1, "below", 5)
+control(5, [c.ring2.amp, c.osc1.fm1, c.osc2.fm1])
+turn("1004 OSC 1", "f1", "amt", 0.012)
+turn("1004 OSC 2", "f1", "amt", 0.012)
+
+play(r, 300)
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 6, v: 112}, {s: 0, n: 55, l: 6, v: 104}, {s: 0, n: 60, l: 6, v: 108}, {s: 8, n: 46, l: 8, v: 112}, {s: 8, n: 53, l: 8, v: 104}, {s: 8, n: 58, l: 8, v: 108}]
+say "MATRIX BRASS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"
