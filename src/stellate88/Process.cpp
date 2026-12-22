@@ -1469,7 +1469,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             } else off = int(std::floor((pend[i].pos - p0) * sps));
             if (now) {
                 const Pending& e = pend[i];
-                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x };
+                due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, nd, e.x, e.before };
                 ++nd;
                 pend[i] = pend[--numPending];
             } else ++i;
@@ -1519,7 +1519,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         case ev::HR: hardRestart(e.t, e.layer); break;
         case ev::STEP:
             rt.playStep = e.pat >= 0 ? e.local : -1;
-            rt.playPass = e.pat >= 0 ? int(e.pass) : 0;
+            rt.playPass = e.pat >= 0 ? int(e.pass) : 0; rt.playBefore = int(e.before);
             if (e.chord != 0xFFFF) { rt.chordRoot = e.chord & 15; rt.chordTones = e.chord >> 4; }
             applyLanes(e.t, e.pat, e.local, e.pass, e.pos, e.len);
             break;
@@ -1633,7 +1633,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         st.stolen[t] = trk[size_t(t)].stolen;
         st.snd[t] = trk[size_t(t)].snd;
         st.playStep[t] = trk[size_t(t)].playStep;
-        st.playPass[t] = trk[size_t(t)].playPass;
+        st.playPass[t] = trk[size_t(t)].playPass; st.playBefore[t] = trk[size_t(t)].playBefore;
         st.cur[t] = trk[size_t(t)].cur;
         st.queued[t] = trk[size_t(t)].queued;
     }

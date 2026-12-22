@@ -1354,6 +1354,20 @@ void buildBar(const MangleCtx& c0, const BarSource& src, long kStart, NoteList& 
                 out.add(x);
             }
         }
+        for (const Sub& U : P.subs) { // (section 19.2) a LIFE SUB: the notes of its picture that start here
+            if (U.life == nullptr) continue;
+            int from = 0, to = 0;
+            U.life->range((src.before(kStart + j) + pass) / U.every, from, to);
+            for (int i = from; i < to; ++i) {
+                const LifeNote& e = U.life->notes[size_t(i)];
+                const int n = U.keys[size_t(e.r)], at = e.c * U.step, length = P.loopSteps(n);
+                if (U.s + at != (length == P.len ? local : (int64_t(pass) * P.len + local) % length)) continue;
+                MNote x;
+                x.t = float(j); x.len = float(std::min(e.len * U.step, U.len - at)); x.n = int16_t(n);
+                x.v = clampVel(float(laneVel > 0 ? laneVel : e.v));
+                out.add(x);
+            }
+        }
     }
     for (int i = 0; i < out.n; ++i)
         if (out.e[i].t + out.e[i].len > float(c.steps)) { MNote x = out.e[i]; x.t -= float(c.steps); carryOut.add(x); }

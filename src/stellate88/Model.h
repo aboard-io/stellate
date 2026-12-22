@@ -14,6 +14,7 @@
 #include "TxProgram.h"
 #include "Eq.h"
 #include "Json.h"
+#include "Life.h"
 #include "Words.h" // (the words side: PhonemeStream.h, the stream to VOICE)
 #include "Tables.h"
 #include <deque>
@@ -658,10 +659,16 @@ struct SubRules {
 // notes change as the pattern loops. Its variants play in order, each for rep loops, then round again (counted from the
 // pattern's launch). The shown variant (sel) is the pattern's own notes inside the rectangle; the others keep theirs
 // (read here into the pattern's steps and rows; stored from the rectangle's corner).
+// What makes a SUB's notes (section 19). ui/os/doc/sub-types.js is the list of them, and says how to add one.
+enum SubType { ST_NOTES, ST_LINKS, ST_LIFE };
 struct SubVar { int rep = 1; std::vector<NoteEv> notes; std::vector<std::string> w, ph; SubRules rules; }; // w, ph: each note's syllable, phonemes
 struct Sub {
     int s = 0, len = 1, lo = 0, hi = 127, sel = 0, total = 1; // total: the chain's loops (the reps added up)
     std::vector<SubVar> vars;
+    int type = ST_NOTES;                 // NOTES: its variants. LINKS: and their lines and groups (19.1). LIFE: an automaton (19.2):
+    int every = 1, step = 1;             // a picture lasts so many passes, a column so many steps
+    std::vector<uint8_t> keys;           // the key (or pad) of each row
+    std::shared_ptr<const LifeRun> life; // the notes of every picture
     bool inside(const NoteEv& e) const { return e.s >= s && e.s < s + len && e.n >= lo && e.n <= hi; }
     int variantAt(int pass) const; // the variant playing on a pass of the pattern
     long visits(int v, long pass) const; // how many passes before this one played variant v
@@ -965,6 +972,8 @@ struct Song {
     // the sound each track plays in each section (its sound changes chased from the song's start, where every track
     // plays its own sound), and in each scene looped (as in the first section that plays the scene; -1 unchanged)
     std::vector<std::array<int8_t, numTracks>> secSound, sceneSound;
+    // how often each track's pattern has played through before each section starts: a LIFE SUB goes on from there
+    std::vector<std::array<int, numTracks>> secPlays;
     std::vector<ChordSeq> progs;
     // the section playing at a song bar (looped over the sections), the bar into it; -1 if there are none
     int sectionAt(long bar, long& into) const;

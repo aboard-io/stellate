@@ -254,7 +254,7 @@ struct Engine::TrackRt : LiveRt {
     double queuedAt = 0, origin = 0;
     long k = 0;
     int pass = 0;
-    int playStep = -1, playPass = 0; // (playPass: the pass the step is on, for a SUB's variant)
+    int playStep = -1, playPass = 0, playBefore = 0; // (playPass: the pass the step is on, for a SUB's variant)
     int chordRoot = -1, chordTones = 0; // the chord under the step playing (JUST): its root's pitch class, its intervals as bits
     Chord barChord[4];                  // the bar's chords, a beat each (buildTrackBar)
     double sungEnd = -1e9;

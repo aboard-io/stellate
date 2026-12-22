@@ -23,7 +23,7 @@ const std::string patch = "{\"name\":\"P\",\"algo\":11,\"filter\":1,\"cut\":90,\
 // one SUB over the whole pattern of 16 steps, whose shown variant is `notes`
 std::string song(const std::string& notes, const std::string& groups = "[]", const std::string& more = "", int rep = 1) {
     return "{\"v\":3,\"name\":\"T\",\"seed\":7,\"bpm\":120,\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[{\"name\":\"A\",\"mode\":0,\"level\":100,\"human\":0,\"follow\":\"OFF\",\"patch\":" + patch +
-           ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"subs\":[{\"s\":0,\"len\":16,\"lo\":0,\"hi\":127,\"sel\":0,\"vars\":[{\"rep\":" + std::to_string(rep) + ",\"notes\":[],\"groups\":" + groups + "}" + more + "]}]}]}],"
+           ",\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[" + notes + "],\"subs\":[{\"type\":\"LINKS\",\"s\":0,\"len\":16,\"lo\":0,\"hi\":127,\"sel\":0,\"vars\":[{\"rep\":" + std::to_string(rep) + ",\"notes\":[],\"groups\":" + groups + "}" + more + "]}]}]}],"
            "\"scenes\":[{\"id\":\"s1\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":64}],\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
 }
 std::string note(int s, int n, const std::string& extra = "", int p = 100) { return "{\"s\":" + std::to_string(s) + ",\"n\":" + std::to_string(n) + ",\"l\":1,\"v\":100,\"p\":" + std::to_string(p) + (extra.empty() ? "" : "," + extra) + "}"; }

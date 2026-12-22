@@ -24,6 +24,7 @@ namespace s88 {
 const float RATIOS[20] = { 0.25f, 0.5f, 0.75f, 1, 1.5f, 2, 2.5f, 3, 3.5f, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16 };
 
 int Sub::variantAt(int pass) const {
+    if (type == ST_LIFE) return sel;
     if (vars.size() <= 1 || total <= 0) return 0;
     int k = int(((long(pass) % total) + total) % total);
     for (size_t i = 0; i < vars.size(); ++i) { if (k < vars[i].rep) return int(i); k -= vars[i].rep; }
@@ -758,6 +759,29 @@ void rulesFor(SubRules& R, std::vector<RuleNote>& in, const Json& groups, int su
     }
 }
 
+// (section 19.2) a LIFE SUB's rows, a scale step each (a pad, or every key), and its run
+void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool drums) {
+    const Json& l = j["life"];
+    LifeSpec s;
+    LifeVoice o;
+    s.rule = l["rule"].str("B3/S23"); s.seed = uint32_t(std::max(0.0, l["seed"].num(1))); s.fill = std::clamp(inum(l, "fill", 30), 0, 100); s.wrap = inum(l, "wrap", 1) ? 1 : 0;
+    const std::string end = l["end"].str("AGAIN");
+    s.end = end == "NEW" ? LE_NEW : end == "HOLD" ? LE_HOLD : LE_AGAIN;
+    s.drawn = l["cells"].isArray();
+    for (const auto& c : l["cells"].items()) if (s.cells.size() < size_t(lifeCells)) s.cells.push_back(c.integer(0));
+    o.most = std::clamp(inum(l, "most", 4), 1, 16); o.join = inum(l, "join", 1) ? 1 : 0; o.v = std::clamp(inum(l, "v", 100), 1, 127); o.flat = inum(l, "flat", 0) ? 1 : 0; o.fresh = inum(l, "fresh", 0) ? 1 : 0;
+    u.every = std::clamp(inum(l, "every", 1), 1, 16);
+    u.step = std::max(std::clamp(inum(l, "step", 1), 1, 16), (u.len + lifeCols - 1) / lifeCols);
+    s.cols = (u.len + u.step - 1) / u.step;
+    const bool all = drums || inum(l, "all", 0) != 0;
+    const std::vector<int>& steps = scaleSteps(scale);
+    for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - key) % 12 + 12) % 12) != steps.end()) u.keys.push_back(uint8_t(n));
+    if (u.keys.empty()) for (int n = u.lo; n <= u.hi; ++n) u.keys.push_back(uint8_t(n));
+    u.keys.resize(size_t(std::min({ int(u.keys.size()), lifeRows, lifeCells / s.cols })));
+    s.rows = int(u.keys.size());
+    u.life = lifeRun(s, o);
+}
+
 Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums, std::vector<NoteExpr>& exprs) {
     Pattern p;
     p.name = j["name"].str("A");
@@ -803,11 +827,15 @@ Pattern patternFrom(const Json& j, int key, const std::string& scale, bool drums
             theirs.push_back(std::move(mine)); theirGroups.push_back(&vj["groups"]);
         }
         u.sel = std::clamp(inum(sj, "sel", 0), 0, int(u.vars.size()) - 1);
+        const std::string type = sj["type"].str("NOTES");
+        u.type = type == "LINKS" ? ST_LINKS : type == "LIFE" ? ST_LIFE : ST_NOTES;
+        if (u.type == ST_LIFE) lifeFrom(u, sj, key, scale, drums);
         p.subs.push_back(std::move(u));
         varFrom.push_back(std::move(theirs)); varGroups.push_back(std::move(theirGroups));
     }
     for (size_t u = 0; u < p.subs.size(); ++u) {
         Sub& U = p.subs[u];
+        if (U.type != ST_LINKS) continue;
         for (size_t v = 0; v < U.vars.size(); ++v) {
             std::vector<RuleNote> in;
             if (int(v) == U.sel) { for (size_t k = 0; k < p.notes.size(); ++k) if (U.inside(p.notes[k])) in.push_back({ &p.notes[k], from[k] }); }
@@ -1944,6 +1972,21 @@ Song songFromJson(const Json& j0) {
     }
     s.loop[0] = 0;
     s.loop[1] = std::max(1, s.sectionStart.back());
+    { // how often each pattern has played through before each section (FREE counts from the song's start as it is)
+        std::map<std::pair<int, int>, int> plays;
+        for (const Section& x : s.sections) {
+            std::array<int, numTracks> now {};
+            for (int t = 0; t < s.nTracks; ++t) {
+                const Track& tr = s.tracks[size_t(t)];
+                const int p = s.scenes[size_t(x.scene)].pats[t];
+                if (p < 0 || tr.freeClock) continue;
+                int& n = plays[{ t, p }];
+                now[size_t(t)] = n;
+                n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
+            }
+            s.secPlays.push_back(now);
+        }
+    }
     // the sounds each section plays, chased from the start; a scene looped plays them as its first section does
     {
         std::array<int8_t, numTracks> now {};

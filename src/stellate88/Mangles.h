@@ -112,6 +112,7 @@ const Chord& chordAtStep(const MangleCtx& c, float t);
 struct BarSource {
     virtual ~BarSource() = default;
     virtual bool step(long k, int& pat, int& local, int& pass) const = 0;
+    virtual long before(long) const { return 0; } // the passes of that pattern in the song's earlier sections
 };
 // preFollow (optional): the bar's notes after the mangles and before the track follows the chords (a MANGLE operator's
 // chain that follows them itself takes those)
