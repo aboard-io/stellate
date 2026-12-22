@@ -308,7 +308,7 @@ C.defs('studios', [
     run: (c, a) => { ch.slots[a.i] = -1; U.room.touches++; } },
   { id: 'room.chords.play', args: {}, label: () => ch.busy ? 'STOP' : 'PLAY THE CHORDS', icon: 'play', tip: 'Play your four chords round and round, or stop them', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => 'No chords here', gen: () => ({}),
     run: async () => { if (ch.busy) { ch.busy = false; U.room.paused = 1; return; } U.room.paused = 0; await playChords(Infinity); } },
-  { id: 'room.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pArrange', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
+  { id: 'room.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pSong', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
     run: (c, a) => { putBlock(String(a.name)); } },
   { id: 'room.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
     run: (c, a) => { takeBlock(a.i | 0); } },

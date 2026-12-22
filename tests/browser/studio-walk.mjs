@@ -1,6 +1,6 @@
 // THE STUDIO, walked: a seeded hand presses, drags and types at whatever is on the screen, the least tried first, and
 // after each move the song must still be valid, with no error and no action the Studio does not know. It writes what it
-// reached and what nothing led to (tests/ui/studio-covered.json, which git ignores). Minutes long, so run it when asked:
+// reached and what nothing led to (tests/browser/studio-covered.json, which git ignores). Minutes long, so run it when asked:
 //   NODE_PATH=../stellate/node_modules node tests/browser/studio-walk.mjs [--steps 3000] [--seed 1] [--pages 4]
 import { writeFileSync, readFileSync } from 'node:fs';
 import { chromium, studio, root } from './site.mjs';
@@ -101,6 +101,6 @@ await Promise.all(Array.from({ length: PAGES }, async (_, w) => {
 }));
 await browser.close();
 const unknown = [...reached.keys()].filter(d => !known.has(d)), missed = [...known].filter(d => !reached.has(d)).sort();
-writeFileSync(root + 'tests/ui/studio-covered.json', JSON.stringify({ steps: STEPS, seed: SEED, reached: [...reached.keys()].sort(), unknown, missed, faults: [...faults].map(([what, f]) => ({ what, ...f })) }, null, 1));
+writeFileSync(root + 'tests/browser/studio-covered.json', JSON.stringify({ steps: STEPS, seed: SEED, reached: [...reached.keys()].sort(), unknown, missed, faults: [...faults].map(([what, f]) => ({ what, ...f })) }, null, 1));
 console.log(`${reached.size} actions reached of ${known.size}; ${unknown.length} it does not know${unknown.length ? ': ' + unknown.join(', ') : ''}; ${faults.size} faults`);
 process.exit(faults.size || unknown.length ? 1 : 0);

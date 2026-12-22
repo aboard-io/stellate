@@ -1,6 +1,5 @@
 // Every page of the Studio by its address, for the tools that look at them all (ui_clusters.mjs, ui_review.mjs):
 // the timeline and its views, what opens over it, the Library's lists, and each lab, studio, course and rack in it.
-import {readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {root} from '../tests/browser/site.mjs';
 
@@ -49,7 +48,6 @@ export function pages(mods) {
   for (const id of (m.pic || []).slice(0, 1)) add('video', 'picture-' + id, '#/open/picture/' + id);
   add('learn', 'doc', '#/docs/first-song');
   for (const u of ['components.html']) add('other', u.replace('.html', '-page'), u);
-  for (const id of readdirSync(join(root, 'ui/studios')).filter(f => f.endsWith('.js')).map(f => f.replace('.js', ''))) add('studio', 'phone-' + id, 'machine.html?studio=' + id);
   return P;
 }
 /** run `job` over a list, `n` at a time, in order of finishing */

@@ -13261,7 +13261,7 @@ async function dispatchAction(act, ev, el) {
         profiles:loadCustomGenres(),selectedProfile:act.profile,draft,
         composerGenre:studioHost.composerGenre(),composerCurve:studioHost.composerCurve,
         curves:B.CURVES,formOf:B.formOf,sectionLevels:B.sectionLevels,genreDefault:name=>B.genre(name)?.curve,
-        coach:genre=>window.S88Studio.learn({room:'genres',genre,stop:stopPlayback}),
+        coach:genre=>{stopPlayback();window.S88LessonRoom.learn(genre);},
         audition:async(genre,curve,signal,position,ended)=>{
           M.start();
           const preview=await composerSong(genre,curve,guideSeed(genre));

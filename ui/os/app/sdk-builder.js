@@ -37,7 +37,7 @@ const PALETTE = [
     make: () => ({ kind: 'chord_editor', prog: 0 }) },
   { kind: 'chord_voices', label: 'CHORD VOICES', cat: 'COMP', icon: 'chord', color: 'amber', about: '4-voice chord voicing matrix',
     make: () => ({ kind: 'panel', title: 'CHORD VOICES', color: 'amber', body: { kind: 'chord_voices', prog: 0 } }) },
-  { kind: 'song_form', label: 'OST SECTIONS', cat: 'COMP', icon: 'pArrange', color: 'mB', bar: true, about: 'Live OST section & scene launcher',
+  { kind: 'song_form', label: 'OST SECTIONS', cat: 'COMP', icon: 'pSong', color: 'mB', bar: true, about: 'Live OST section & scene launcher',
     make: () => ({ kind: 'song_form' }) },
   // CHIP & SYNTH
   { kind: 'synth_face', label: 'SYNTH & VOICE', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Voice mode (POLY/MONO/DRUMS) + filter',

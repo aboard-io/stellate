@@ -1,5 +1,5 @@
 // SPL, the Stellate Programming Language (docs/STELLATE88.md 53): the language alone (ui/os/core/spl.js), run with
-// a host of its own (the app's, with the real commands, is tests/ui/design.js's). Statements, expressions, reads of
+// a host of its own (the app's, with the real commands, is tests/commands/design.js's). Statements, expressions, reads of
 // the song, the bounds, the sandbox, and each mistake said at its line.
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';

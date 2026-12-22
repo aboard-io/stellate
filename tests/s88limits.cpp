@@ -1,5 +1,5 @@
 // LIMITS (src/stellate88/SongLimits.h, docs/ENGINE-MODERN.md): each limit as a song sets it, and free, as a
-// song with none is. s88limits --js prints the presets as ui/model.js has them (tests/ui/limits.js compares).
+// song with none is. s88limits --js prints the presets as ui/model.js has them (tests/commands/limits.js compares).
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
 #include <cmath>

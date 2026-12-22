@@ -1,4 +1,4 @@
-// The copy lint for the STELLATE 88 screen: node tools/check_copy.js (also run by node tests/ui/run.js, with the
+// The copy lint for the STELLATE 88 screen: node tools/check_copy.js (also run by node tests/commands/run.js, with the
 // tooltips and status messages the running screen shows).
 // Every string literal in the screen's code (comments skipped) is checked for words that sell instead of say, emoji,
 // "//" or "01 -" eyebrows, and "it's not X, it's Y". Tooltips and status lines get the stricter tipFaults(). The real

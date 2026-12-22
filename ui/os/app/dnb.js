@@ -194,7 +194,7 @@ C.defs('studios', [
   { id: 'dnb.note', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'noteHit', tip: 'A note here, as long as the drag, or out if one is there',
     when: (c, a) => live() && !!A.dnb.roll() && a.s >= 0 && a.s < 32, whyNot: () => 'No roll here', gen: () => ({ s: 0, n: 29, l: 8 }),
     run: (c, a) => { const r = A.dnb.roll(); if (r) toggleNote(r.t, a.s | 0, a.n | 0, a.l == null ? 2 : a.l | 0); } },
-  { id: 'dnb.block', args: { i: 'int' }, label: (c, a) => plan()[a.i] === 'H' ? 'HALF' : 'ROLL', icon: 'pArrange', tip: 'Two bars that roll, or two of half-time. A tap turns it',
+  { id: 'dnb.block', args: { i: 'int' }, label: (c, a) => plan()[a.i] === 'H' ? 'HALF' : 'ROLL', icon: 'pSong', tip: 'Two bars that roll, or two of half-time. A tap turns it',
     when: (c, a) => live() && view() === 'switch' && a.i >= 0 && a.i < BLOCKS, whyNot: () => 'No switch to arrange here', gen: () => ({ i: 4 }),
     run: (c, a) => { const b = plan(); b[a.i | 0] = b[a.i | 0] === 'H' ? 'R' : 'H'; compile(b); } },
 ]);

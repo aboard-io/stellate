@@ -1,4 +1,4 @@
-// The machine without a screen, for the manual's tools: tests/ui/harness.js booted once, and one script run in it from an
+// The machine without a screen, for the manual's tools: tests/headless.js booted once, and one script run in it from an
 // empty song as a document's cell runs it. Used by facts.mjs, probe.mjs, ref.mjs and tests/manual.test.mjs.
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -9,7 +9,7 @@ let booted = null;
 /** { w, H, A, C, Doc, Spl, run } */
 export function machine() {
   return booted || (booted = (async () => {
-    const say = console.error, H = require('../../tests/ui/harness.js').boot(); await H.ready; console.error = say;
+    const say = console.error, H = require('../../tests/headless.js').boot(); await H.ready; console.error = say;
     const w = globalThis.window, A = w.S88App, C = w.S88C, Doc = w.S88Doc, Spl = w.S88Spl;
     const quiet = async f => { const e = console.error; console.error = () => {}; try { return await f(); } finally { console.error = e; } };
     /** a script from an empty song: { ok, out, error, line, before, after }; `last` lines are run apart, and what they change is told */

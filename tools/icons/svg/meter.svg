@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <title>meter</title>
+  <rect x="3" y="3" width="18" height="18" rx="2" style="fill:var(--shade,#223)"/>
+  <rect x="6.5" y="13" width="4" height="5" rx="0.5" stroke="none" style="fill:var(--accent,#3b6)"/>
+  <rect x="6.5" y="10" width="4" height="2" rx="0.5" stroke="none" style="fill:var(--c2,#fb2)"/>
+  <rect x="13.5" y="9" width="4" height="9" rx="0.5" stroke="none" style="fill:var(--accent,#3b6)"/>
+  <rect x="13.5" y="6" width="4" height="2" rx="0.5" stroke="none" style="fill:var(--c3,#f53)"/>
+</svg>

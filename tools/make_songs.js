@@ -581,7 +581,7 @@ write('band-acid-house.json', bandSong('ACID HOUSE', 7, 'ACID HOUSE BAND'), 'ban
 write('chant-beat.json', chantBeat(), 'band', 'GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.');
 { const c64 = require('./c64_song.js'); write('fifty-hertz.json', c64(), 'showcase', 'A STELLATE 84 tune on the music driver: chords on one voice at 50 Hz, STELLATE 84 drums, a PWM lead with slides and late vibrato.', c64.post); }
 // the songs written in SPL (docs/STELLATE88.md 54): ui/spl/songs/NAME.spl is the source, run by `node tools/spl.js ui/spl/songs/NAME.spl ui/songs/NAME.json`
-// (tests/ui/spl.js holds the two together); here the song it made is listed, and written again as the others are
+// (tests/commands/spl.js holds the two together); here the song it made is listed, and written again as the others are
 const spl = (file, kind, about) => { const song = JSON.parse(fs.readFileSync(path.join(UI, 'songs', file), 'utf8')); fs.writeFileSync(path.join(OUT, file), JSON.stringify(song));
   const bars = song.sections.reduce((a, x) => a + (x.bars || 1) * (x.repeat || 1), 0), secs = Math.round(bars * 4 * 60 / song.bpm);
   idx.push({ file, name: song.name, kind, about, bpm: song.bpm, bars, length: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'), tracks: song.tracks.length }); };

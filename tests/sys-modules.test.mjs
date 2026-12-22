@@ -45,7 +45,7 @@ const SAMPLE_SOURCES = {
 test('buildCatalog populates all 8 MODULES categories with real items', () => {
   const { M } = loadSysModules();
   const cat = M.buildCatalog(SAMPLE_SOURCES);
-  assert.equal(cat.byCat.studios.length, 6); // components + eurorack + 2 labs (skip gallery) + 2 studios
+  assert.equal(cat.byCat.studios.length, 7); // components + eurorack + Loss + 2 labs (skip gallery) + 2 studios
   assert.equal(cat.byCat.songs.length, 2);   // 1 song + 1 repertoire
   assert.ok(cat.byCat.genres.length >= 13);  // 1 custom + 12 builtins
   assert.ok(cat.byCat.learn.length >= 7);    // fux + course + 2 tuts + chords + form + ear + cof

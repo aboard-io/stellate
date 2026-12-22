@@ -74,76 +74,6 @@ DS.fullVideo=(gone)=>{
   // Embedded hosts may deny native fullscreen. CSS still fills the viewport.
   d.requestFullscreen?.().catch(()=>{});
 };
-DS.learn=({room,genre,stop})=>{
-  const d=dialog('learn-panel','Learn');
-  d.innerHTML=`<header><button type="button" class="btn" data-back>‹ Lessons</button>
-    <h2>Learn</h2><button class="btn" data-close>Close</button></header>
-    <section class="lesson-list"></section>`;
-  const list=d.querySelector('.lesson-list'),back=d.querySelector('[data-back]');
-  const title=d.querySelector('h2');
-  let frame;
-  function leave(){
-    if(frame){
-      const child=frame.contentWindow;
-      if(child?.S88State?.U.room.id)child.S88C.exec('room.leave');
-      frame.remove();frame=null;
-    }
-    title.textContent='Learn';
-    list.hidden=false;back.hidden=true;
-    d.classList.remove('in-lesson');
-  }
-  function open(kind,id,name){
-    stop();
-    const query=new URLSearchParams({[kind]:id});
-    const band=id==='genres'||id==='genre-ears';
-    if(band&&genre)query.set('genre',genre);
-    title.textContent=band&&genre?name+' · '+genre:name;
-    list.hidden=true;back.hidden=false;
-    d.classList.add('in-lesson');
-    frame=document.createElement('iframe');
-    frame.title=name;
-    frame.src='machine.html?'+query;
-    d.append(frame);
-  }
-  const groups=[
-    ['Guided practice','room',[
-      ['fux','Fux','Write a second voice and check each interval.'],
-      ['genres','Genre coach','Build a section from drums to melody.'],
-      ['genre-ears','Genre ears','Listen to the band one part at a time.'],
-      ['ear','Ear training','Identify pitches, intervals and chords.'],
-      ['harmony-lab','Harmony Lab','Explore keys and chord relationships.'],
-      ['form','Song form','Explore how sections fit together.']
-    ]],
-    ['Sound design','room',[
-      ['east-coast','East Coast','Shape a sound with filters and envelopes.'],
-      ['west-coast','West Coast','Build a voice with a modular patch.'],
-      ['acid-line','Acid line','Try slides and accents on a sequencer.']
-    ]],
-    ['Courses','course',[
-      ['counterpoint','Counterpoint'],['harmony','Harmony'],['bass','Bass'],['drums','Drums']
-    ]]
-  ];
-  for(const [heading,kind,items] of groups){
-    const h=document.createElement('h3');h.textContent=heading;list.append(h);
-    for(const [id,name,detail] of items){
-      const button=document.createElement('button');
-      button.type='button';button.textContent=name;
-      button.dataset.lesson=kind+'-'+id;
-      if(detail){
-        const hint=document.createElement('span');hint.textContent=detail;button.append(hint);
-      }
-      button.onclick=()=>open(kind,id,name);
-      list.append(button);
-    }
-  }
-  back.hidden=true;
-  back.onclick=()=>{leave();list.querySelector('button').focus();};
-  d.querySelector('[data-close]').onclick=()=>d.close();
-  d.onclose=()=>{leave();d.remove();};
-  d.addEventListener('keydown',e=>e.stopPropagation());
-  d.showModal();
-  if(room)d.querySelector('[data-lesson="room-'+room+'"]').click();
-};
 DS.energy=({song,bars,track,apply,studies,genres,guideSeed,arrange,plan:planLanes,dynamics,transition,profiles=[],selectedProfile,draft,creator,composerGenre,composerCurve,curves,formOf,sectionLevels,genreDefault,audition,coach})=>{
   const d=dialog('energy-editor','Draw energy');
   d.innerHTML=`<header><h2>Energy</h2><select aria-label="Energy mode"><option value="composer">Genre composer</option><option value="score">Adapt a score</option><option value="mix">Automate mix</option></select>
@@ -275,7 +205,7 @@ DS.energy=({song,bars,track,apply,studies,genres,guideSeed,arrange,plan:planLane
   const submit=d.querySelector('[data-apply]');
   const arranging=()=>mode.value==='score';
   const coachButton=d.querySelector('[data-coach]');
-  coachButton.onclick=()=>{stopPreview();coach(style.value);};
+  coachButton.onclick=()=>{stopPreview();d.close();coach(style.value);}; // (the lesson has a page of its own)
   function configure(){
     coachButton.hidden=!composing();
     const active=arranging();
