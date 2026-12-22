@@ -54,11 +54,11 @@ course.back
 ```
 
 ```result
-song.tracks[1].patterns[0].notes[1].n: changed
-song.tracks[1].patterns[0].notes[2].n: changed
-song.tracks[1].patterns[0].notes[3].n: changed
-song.tracks[2].patterns[0].notes length: changed
-and 14 more changes
+song.tracks[1].patterns[0].notes[1].n: was 64, now 62
+song.tracks[1].patterns[0].notes[2].n: was 62, now 64
+song.tracks[1].patterns[0].notes[3].n: was 67, now 60
+song.tracks[3].patterns[0].notes[1].n: was 62, now 60
+and 13 more changes
 ```
 
 See also: [`course.skip`](cmd-lesson.md#course-skip), [`course.visit`](cmd-lesson.md#course-visit).
@@ -80,7 +80,9 @@ course.cantus
 ```
 
 ```result
-song.tracks[2].patterns[0].notes length: was 20, now 0
+song.tracks[1].patterns[0].notes[2].n: was 62, now 65
+song.tracks[1].patterns[0].notes[4].n: was 65, now 64
+song.tracks[1].patterns[0].notes[5].n: was 64, now 65
 ```
 
 See also: [`course.visit`](cmd-lesson.md#course-visit), [`course.map`](cmd-lesson.md#course-map).
@@ -127,9 +129,7 @@ course.skip
 course.check
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.mark`](cmd-lesson.md#course-mark), [`course.find`](cmd-lesson.md#course-find), [`course.mend`](cmd-lesson.md#course-mend), [`course.next`](cmd-lesson.md#course-next).
 
@@ -178,9 +178,7 @@ course.open name="counterpoint"
 course.forget name="counterpoint"
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: was 0, now 20
-```
+The song does not change.
 
 See also: [`course.resume`](cmd-lesson.md#course-resume), [`course.open`](cmd-lesson.md#course-open).
 
@@ -224,9 +222,7 @@ course.open name="counterpoint"
 course.map
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.visit`](cmd-lesson.md#course-visit), [`course.cantus`](cmd-lesson.md#course-cantus).
 
@@ -254,9 +250,7 @@ course.check
 course.mark number=1
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.check`](cmd-lesson.md#course-check), [`course.find`](cmd-lesson.md#course-find), [`course.mend`](cmd-lesson.md#course-mend).
 
@@ -354,7 +348,9 @@ room.open name="fux"
 course.place s=0 n=69
 ```
 
-The song does not change.
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 1
+```
 
 See also: [`room.open`](cmd-room.md#room-open), [`course.check`](cmd-lesson.md#course-check), [Counterpoint](../counterpoint.md).
 
@@ -381,9 +377,7 @@ course.show which="task"
 course.read step=16
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`course.staff`](cmd-lesson.md#course-staff), [`course.mark`](cmd-lesson.md#course-mark).
 
@@ -434,13 +428,7 @@ course.stop
 course.resume name="counterpoint"
 ```
 
-```result
-song.tracks[3].patterns[0].notes[2].n: was 65, now 62
-song.tracks[3].patterns[0].notes[4].n: was 67, now 65
-song.tracks[3].patterns[0].notes[5].n: was 65, now 64
-song.tracks[5].patterns[0].notes[4].n: was 71, now 74
-and 1 more changes
-```
+The song does not change.
 
 See also: [`course.stop`](cmd-lesson.md#course-stop), [`course.forget`](cmd-lesson.md#course-forget), [`course.open`](cmd-lesson.md#course-open).
 

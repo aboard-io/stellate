@@ -275,9 +275,7 @@ room.open name="fux"
 room.coach mode="hint"
 ```
 
-```result
-song.tracks[2].patterns[0].notes length: changed
-```
+The song does not change.
 
 See also: [`room.hearFix`](cmd-room.md#room-hearfix), [`room.backtrack`](cmd-room.md#room-backtrack), [Counterpoint](../counterpoint.md).
 

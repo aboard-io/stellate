@@ -15,6 +15,7 @@ export function machine() {
     /** a script from an empty song: { ok, out, error, line, before, after }; `last` lines are run apart, and what they change is told */
     const run = (src, o = {}) => quiet(async () => {
       const U = w.S88State.U; w.S88Doc.load(w.S88App.clone(blank)); Object.assign(U, { track: 0, page: 'notes', pad: 0, op: 0 }); U.arrange.at = 0;
+      for (const name of ['counterpoint', 'harmony', 'bass', 'drums']) await C.exec('course.forget', { name }, { confirmed: true }); // (a course keeps its drafts from one run to the next)
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1);
       const before = JSON.stringify(w.S88.song); let r, timer; Doc.begin();
       try { r = await Promise.race([Spl.run(src, { ...A.splHost, ...(o.host || {}) }), new Promise(f => { timer = setTimeout(() => f({ ok: false, error: 'it did not end in ' + LIMIT / 1000 + ' seconds', line: 0 }), LIMIT); })]); } finally { clearTimeout(timer); Doc.end(); }

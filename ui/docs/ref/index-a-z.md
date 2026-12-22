@@ -747,7 +747,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
 - [Installing STELLATE on the Home Screen](../phone.md#installing-stellate-on-the-home-screen), STELLATE on a phone
 - [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
-- [is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.](page-driver.md#is-the-number-of-the-row-ticks-is-how-long-it-lasts-1-to-64-normally-1-the-value-comes-next-turn-the-wheel-over-a-long-table-to-scroll-it-clear-empties-the-table), The DRIVER page
 
 ## J
 

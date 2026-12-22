@@ -49,7 +49,7 @@
     {
       "name": "THE ROWS",
       "where": "the lower part of each table",
-      "text": "# is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.",
+      "text": "The column # is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.",
       "cmds": [
         "drv.row.value",
         "drv.row.flag",

@@ -111,7 +111,7 @@ Commands: [`drv.row.sel`](cmd-chip.md#drv-row-sel).
 
 Place: the lower part of each table.
 
-# is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.
+The column # is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.
 
 Commands: [`drv.row.value`](cmd-chip.md#drv-row-value), [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`drv.scroll`](cmd-chip.md#drv-scroll), [`drv.clear`](cmd-chip.md#drv-clear).
 
