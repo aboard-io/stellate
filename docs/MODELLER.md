@@ -1,0 +1,90 @@
+# The modeller, rebuilt
+
+Asked for on 22 December 2026: rebuild the modeller and Neural 9 to allow for everything in [the modelling plan](MODELING-PLAN.md), before more instruments are made. This is the design. Section 7 says what must be shown to work.
+
+## 1. What stands in the way now
+
+There are two modellers, and each has what the other lacks.
+
+| | The fitted instruments (PIANO, WIND, BRASS, GUITAR, STRUCK, PHYS) | BUILT |
+| --- | --- | --- |
+| Sound | fitted to recordings | not fitted |
+| Joining parts | none: each is one closed function | real two-way joints between exciters, resonators and bodies |
+| Input while sounding | one number a sample (`Tick(mem, pm)`), and `Ctl` once a block | one number for modulation, one for excitation |
+| Memory | 4,096 floats and 2,048 bytes, the same for all | a pool built when the song loads |
+
+Neural 9 joins four operators with a matrix of six modes. Every one is a one-way signal, one sample late. So nothing an operator does can push back on another, which is what makes a reed play a pipe or a string shake a bridge.
+
+Three more limits:
+
+- **A voice ends with its note.** Only what each instrument has arranged for itself carries over, so slurs, a bow already moving and a ringing body are special cases.
+- **Nothing is shared between voices.** A crowd cannot ring in a piano's strings, and players in a section cannot affect each other.
+- **`Ctl` has grown by a field for each instrument** (tongue, growl, bowMotion, brassMute). A new one needs the engine changed.
+
+## 2. One interface for every model
+
+A model declares what it is. The engine, the editor, SPL, the fitter and the tests all read the same declaration.
+
+- **Inputs**, each with a name, unit, range, default, and rate (audio or control). Pitch, force, pressure, place, tension, size, damping and excitation have common names, so a modulation made for one instrument works on another. An instrument may add its own.
+- **Outputs**: what it radiates (mono or side as well), and inner signals worth using, such as bridge velocity, contact force, mouth pressure.
+- **Ports**: physical, two-way, mechanical or acoustic, with the impedance seen there. `Port.h` has the rules already.
+- **Needs**: memory, slots, oversampling by part, and whether it takes unison.
+- **Life**: what is reset at a note, what carries over, what belongs to the instrument and not the note.
+
+The present kinds are wrapped first, unchanged, and must sound the same bit for bit. Then their bridges, bells and bodies are opened as ports, one instrument at a time, where the joint is off unless something is plugged into it.
+
+## 3. Three lives
+
+| Life | Holds | Examples |
+| --- | --- | --- |
+| Note | what one key does | a hammer's blow, a plucked string |
+| Player | what one performer is doing, across notes | a bow's place and direction, breath, tongue, a singer's folds |
+| Instrument | what all notes share | body, bridge, open strings, a crowd, a room |
+
+A legato note takes over its player. A new note on a free player starts from rest. Work in the instrument life is done once for all its voices.
+
+## 4. The player
+
+A player turns notes, velocity, MPE, lanes and phrase marks into movements over time: bow speed and force, breath, lip, tongue, hand. It is a part like any other, so its movements can be modulated, recorded, drawn, or learned from measured playing. The engine stream turns MIDI and MPE into one value set for each note (`bend`, `press`, `slide`, `lift`, and their rate of change). The player reads that and nothing below it.
+
+## 5. Neural 9
+
+- **Any model in any slot**, with all its inputs as destinations.
+- **Two kinds of cable.** A signal, as now, from any output to any input. A joint, which is two-way and solved within the sample, between two ports.
+- **Eight slots**, if measurement allows, as a number the song's LIMITS can set. The first four stay where they are.
+- **Joints across voices** through the instrument life: every voice may drive a shared body, and hear it.
+- **Everything can move during a note**, including size, material and shape. When a stored length or stiffness changes, the energy is accounted for, so growing a body cannot make it louder for nothing.
+- Presets, N9P1 codes and songs made before load and sound the same.
+
+## 6. Safety, cost and fitting
+
+- A joint may lose energy and never makes any, except through a player's work, which is counted. Tests keep the books.
+- A part that fails is reset and silenced alone. No allocation or lock while sounding.
+- Oversampling is chosen by part. LIVE, HIGH and EXPORT quality set it.
+- The fitter reads the declaration: names, ranges and defaults, with one native renderer for all models that plays notes and phrases. The hearing score is separate and can be changed.
+- New sound-making code goes in new files. The fields added to `Ctl` for one instrument move into its declaration.
+
+## 7. Done when these work
+
+1. Every existing preset and song is the same, bit for bit.
+2. A new model can be added in one file and a line in a list, and appears in the editor, SPL, Neural 9 and the fitter.
+3. A reed plays a fitted cello string, two-way, in tune over two octaves.
+4. A shout drives a piano's open strings, shared by all voices, and costs one set of strings.
+5. A drum's shell grows to twice its size within a note, with no jump and no gained energy.
+6. A bowed phrase of four slurred notes and a bow change plays on one player's unbroken state.
+7. An MPE slide moves one note's bow place, and only that note's.
+8. Random patches, joints and parameters for an hour of fuzzing: no fault, no runaway, no sample that is not a number.
+9. Cost: the wrapped instruments within 3% of today. The figure for each joint is written down.
+
+## 8. Order
+
+1. The declaration, and wrappers for all present kinds.
+2. Memory by need, and the three lives.
+3. Neural 9's cables: signals to named inputs, then joints.
+4. Ports opened: BUILT first, then cello, piano, guitar, reeds, brass, struck.
+5. The player, with MPE.
+6. Moving bodies.
+7. Slots past four, and quality settings.
+8. SPL words, the editor's data, the documentation.
+
+Instruments wait until step 4: the bird, shouts, machines, and the world instruments with new recordings.
