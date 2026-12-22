@@ -1,8 +1,69 @@
-# Why the cello still sounds brassy
+# Bowed strings
 
-Stellate 88 research note, December 2026
+Stellate 88, December 2026
 
-## Original measurements before coupling
+Violin, viola, cello and double bass are one model of a string and a bow, with four sets of constants fitted to recordings. The code is `src/stellate88/Bowed.cpp`. The constants are in `tools/fit/fitted/BOWED.json` and `tools/fit/radiation.json`. The presets are MODEL VIOLIN, MODEL VIOLA, MODEL CELLO, MODEL DOUBLE BASS and MODEL STRING QUARTET.
+
+Nobody has listened to this version yet. Every figure below is a measurement.
+
+## What is built
+
+1. **String.** Two delay lines, one each side of the bow. Four-point interpolation keeps the brightness from following the fraction of the length.
+2. **Friction.** The bow holds the string until the push passes the limit. The string then slides, and goes on sliding until no sliding speed balances the push. Hot rosin holds less.
+3. **Force.** The fit sets the force as a share of the most that still lets the string go once a cycle. That limit grows with bow speed and falls with distance from the bridge. The player listens for a second slip in a cycle and leans in, or for a string held fast and lets up. A drawn force lane turns this off.
+4. **Velocity.** Bow speed, force and place all move with velocity. A shelf also lifts the top of the tone. The recordings grow about 3 dB brighter above 1 kHz at each dynamic, and ideal bowed motion does not.
+5. **Body.** Eight or nine fixed filter bands an instrument. They replace the cello's table of twelve corrections a key, and the hand-placed corrections at A3 and B3.
+6. **Hands.** Bow speed and pitch drift. Vibrato at about 5.4 Hz begins after 0.22 seconds. The lowest open string has none.
+
+## Connected strokes
+
+These work on all four instruments.
+
+- **Slur on one string.** The waves are stretched to the new length and the stick and slip go on.
+- **String crossing.** The new string starts afresh. It keeps the heat of the rosin, and the old string rings.
+- **Bow reversal.** The hairs let go as the speed nears zero and catch again the other way.
+
+Transfer is limited to the latest released voice of the same sound, with a gap under about 50 ms. On a mono track, a slur is one key held into the next. A string is still chosen from the pitch. Run the command in `tests/cello-contact.cpp` to check all four at 44.1, 48 and 96 kHz.
+
+## Before and after
+
+The references are the Iowa notes and TinySOL at pp, mf and ff. About a third of the keys, and the ends of each range, were fitted. The figures are for the other keys. "Before" is the last version with four separate models.
+
+| Measure | Violin | Viola | Cello | Double bass |
+| --- | --- | --- | --- | --- |
+| Spectrum error, dB | 9.7 to 7.2 | 7.7 to 6.2 | 7.2 to 5.9 | 9.6 to 6.0 |
+| First twelve harmonics, dB | 8.5 to 6.3 | 6.9 to 5.4 | 6.6 to 5.4 | 9.7 to 5.8 |
+| Noise between harmonics against the recording, dB | -24 to -2 | -23 to -2 | -9 to -3 | -13 to -1 |
+| Time to speak, ms (recorded) | 95 to 35 (245) | 180 to 42 (415) | 90 to 95 (210) | 345 to 75 (138) |
+| Dead, doubled or off-pitch notes, every key at eight velocities | 0 to 0 | 5 to 1 | 23 to 0 | 41 to 0 |
+| Dip in a slur on one string, poly track, dB | 13.2 to 6.8 | 13.0 to 5.5 | 4.0 to 5.5 | 10.8 to 5.8 |
+| Worst tuning, cents | 19 to 19 | 8 to 9 | 7 to 3 | 3 to 3 |
+| Cost, ns a sample | 175 to 189 | 168 to 181 | 206 to 185 | 190 to 188 |
+
+Two recordings of the same instrument and key differ by 6.4 to 9.8 dB on the spectrum measure. The cost was timed on a busy machine.
+
+The brightness shelf was added after comparing the dynamics of all the recordings, including the held-out keys. Its amounts were fitted on the training keys only. The ninth cello band, a 3 dB cut at 219 Hz, was added by a separate search, because G3 to B3 had too much fundamental for `tests/string-contact.test.mjs`. It moves the held-out error by 0.01 dB.
+
+## What stays wrong
+
+- **Speaking time.** Violin and viola notes start sooner than the recordings. The recorded players swell into soft notes.
+- **Cello A3 to D4.** The second harmonic is 4 to 8 dB under the first on every key. Recordings swing from 18 dB under to 7 dB over, key by key. Nine bands cannot follow a real body that closely.
+- **Cello brightness.** The cello is still duller than the recordings at mf and ff.
+- **Cello slurs.** The dip on a poly track is 1.5 dB deeper than before.
+- **Violin at the top.** Tuning drifts by up to 19 cents.
+- **Viola F5.** One soft velocity shows a weak double period.
+- **Low bass at 96 kHz.** Notes under about 47 Hz do not fit the delay line and sound sharp.
+
+## Measuring and fitting
+
+    node tools/fit/patches.mjs patches.json violin viola cello arcoBass
+    python tools/model_lab/bow_score.py build/s88play patches.json cello
+    python tools/model_lab/tonefit.py cello --bin build/s88playfit --gens 40 --apply
+    python tools/model_lab/strings_listen.py BEFORE AFTER patches.json build/listen
+
+`stringkit.py` reads the recordings. `bow_score.py` prints every figure in the table.
+
+## Earlier measurements, before the shared bridge
 
 The two delay lines in `src/stellate88/Bowed.cpp` already support the travelling kink of Helmholtz motion. The contact divides a string of constant total length. Pressure, signed speed and contact lanes reach the model. The broad brushstroke of the physics is worth keeping.
 
@@ -23,9 +84,7 @@ Reproduce with Python, NumPy, SciPy and C++17. Download the eight files matching
 
 Each track has one six-mode body. Bowed strings, piano, guitar and the string component of Material Fuse send motion before the microphone stage. The summed force and torque drive alternating modes. Each string receives the translation and its share of the rocking motion after 16 samples. The first enabled string operator selects the family. The bridge estimates playing position from pitch. The frequencies and coupling strengths are approximate. Unison copies still use their separate rendering path.
 
-The bow now receives the moving bridge reflection. Sliding work reduces grip and grip recovers as the contact cools. Player backs off pressure toward the fingerboard unless the pressure lane sets it explicitly. With the preset and both stroke directions, the probe now measures 6.33%, 9.21%, 12.12% and 14.55% at the four distances above. This checks steady motion on one string only.
-
-For cello, `tools/model_lab/cello_radiation.py` fits harmonic corrections against isolated Philharmonia arco notes. These filters follow the initial pitch and affect sound after the feedback loop. Large pitch slides can move away from the fitted bands. The independent microphone controls remain downstream.
+The bow now receives the moving bridge reflection. Sliding work reduces grip and grip recovers as the contact cools. With the preset and both stroke directions, the probe then measured 6.33%, 9.21%, 12.12% and 14.55% at the four distances above. This checked steady motion on one string only. It has not been measured again on the present model.
 
 Run the command at the top of `tests/string-body.cpp` to check reciprocity, delay, decay and block boundaries. The articulation and string-contact tests exercise lane changes during sustained notes.
 

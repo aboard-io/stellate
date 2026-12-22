@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 5035,
+ "count": 5038,
  "strings": [
   {
    "id": "001698d357",
@@ -1545,7 +1545,7 @@
    "id": "0b60912848",
    "text": "A recorded string section plucked, with an echo.",
    "at": [
-    "presets/strings:146 map:about"
+    "presets/strings:145 map:about"
    ]
   },
   {
@@ -2361,7 +2361,7 @@
    "id": "10001c4a11",
    "text": "Recorded synthesiser strings over a string wave.",
    "at": [
-    "presets/strings:278 map:about"
+    "presets/strings:292 map:about"
    ]
   },
   {
@@ -4974,7 +4974,7 @@
    "id": "21f161dce5",
    "text": "Two saws in unison, the thin even strings of an ensemble keyboard.",
    "at": [
-    "presets/strings:237 map:about"
+    "presets/strings:251 map:about"
    ]
   },
   {
@@ -5324,6 +5324,13 @@
     "clip-mangles/09-hold:8 choice(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "24313ad7b4",
+   "text": "A bowed cello: the violin's bow on longer strings and a bigger body.",
+   "at": [
+    "presets/strings:52 map:about"
+   ]
   },
   {
    "id": "24321d47d4",
@@ -5732,7 +5739,7 @@
    "id": "270ce23b94",
    "text": "A recorded cello with late vibrato.",
    "at": [
-    "presets/strings:73 map:about"
+    "presets/strings:62 map:about"
    ]
   },
   {
@@ -7438,7 +7445,7 @@
    "id": "31ef0f3d6d",
    "text": "A recorded fiddle, quick to speak and dry.",
    "at": [
-    "presets/strings:128 map:about"
+    "presets/strings:127 map:about"
    ]
   },
   {
@@ -9329,7 +9336,7 @@
    "id": "3e1e243571",
    "text": "A recorded string section with a slow bow.",
    "at": [
-    "presets/strings:202 map:about"
+    "presets/strings:216 map:about"
    ]
   },
   {
@@ -10795,7 +10802,7 @@
    "id": "49a3b1312a",
    "text": "A recorded string section with the bows shaking.",
    "at": [
-    "presets/strings:219 map:about"
+    "presets/strings:233 map:about"
    ]
   },
   {
@@ -12889,6 +12896,13 @@
    "max": 180
   },
   {
+   "id": "589cf36411",
+   "text": "A bowed double bass; it speaks more slowly at the bottom.",
+   "at": [
+    "presets/strings:80 map:about"
+   ]
+  },
+  {
    "id": "58a65988b4",
    "text": "WEST 208 RANDOM",
    "at": [
@@ -14321,7 +14335,7 @@
    "id": "62a1cdd629",
    "text": "The recorded cello played low as a bowed bass, without vibrato.",
    "at": [
-    "presets/strings:91 map:about"
+    "presets/strings:90 map:about"
    ]
   },
   {
@@ -16710,7 +16724,7 @@
    "id": "71f249e3af",
    "text": "A string section as a cube of waves, two voices wide.",
    "at": [
-    "presets/strings:163 map:about"
+    "presets/strings:177 map:about"
    ]
   },
   {
@@ -20896,7 +20910,7 @@
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
-    "presets/strings:186 map:about"
+    "presets/strings:200 map:about"
    ]
   },
   {
@@ -24531,13 +24545,6 @@
    ]
   },
   {
-   "id": "aa183faa87",
-   "text": "A violin as a cube of waves with the recorded bow in front.",
-   "at": [
-    "presets/strings:12 map:about"
-   ]
-  },
-  {
    "id": "aa31f83f9b",
    "text": "Pick Drum Kit",
    "at": [
@@ -27019,6 +27026,13 @@
    ]
   },
   {
+   "id": "ba77f49785",
+   "text": "A bowed viola: a fifth below the violin, and darker.",
+   "at": [
+    "presets/strings:40 map:about"
+   ]
+  },
+  {
    "id": "ba894a44cc",
    "text": "Row B goes through the 256 to the fold, so each stage has a colour as well as a pitch.",
    "at": [
@@ -28564,7 +28578,7 @@
    "id": "c5a528c9ab",
    "text": "Moving pulse widths that shimmer like a section.",
    "at": [
-    "presets/strings:264 map:about"
+    "presets/strings:278 map:about"
    ]
   },
   {
@@ -33708,13 +33722,6 @@
    ]
   },
   {
-   "id": "e91cea7400",
-   "text": "A cello as a cube of waves with the recorded bow in front.",
-   "at": [
-    "presets/strings:53 map:about"
-   ]
-  },
-  {
    "id": "e91e5d896f",
    "text": "A sine that brightens with velocity.",
    "at": [
@@ -34897,7 +34904,7 @@
    "id": "f147e854a0",
    "text": "A synthesised bowed string with a slow vibrato, thin and vocal.",
    "at": [
-    "presets/strings:109 map:about"
+    "presets/strings:108 map:about"
    ]
   },
   {
@@ -34919,6 +34926,13 @@
    "text": "The dips are shallower now. Can you still feel the pulse?",
    "at": [
     "lessons/tremolo:31 say"
+   ]
+  },
+  {
+   "id": "f18d118084",
+   "text": "A bow that sticks and slips on four strings and a body in front; a line slurs.",
+   "at": [
+    "presets/strings:12 map:about"
    ]
   },
   {
@@ -35000,6 +35014,13 @@
    "text": "Change the ratio",
    "at": [
     "studios/west-coast:34 step(goal)"
+   ]
+  },
+  {
+   "id": "f24ac79ae5",
+   "text": "Two violins, a viola and a cello on one line, a little apart in tuning and bow.",
+   "at": [
+    "presets/strings:161 map:about"
    ]
   },
   {
@@ -36585,7 +36606,7 @@
    "id": "fcd7226280",
    "text": "A recorded violin with late vibrato.",
    "at": [
-    "presets/strings:35 map:about"
+    "presets/strings:22 map:about"
    ]
   },
   {

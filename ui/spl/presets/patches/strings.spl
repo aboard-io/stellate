@@ -1,5 +1,5 @@
-# PATCHES: STRINGS: bowed and plucked sections, soloists, string machines. A new bowed instrument goes in its own group:
-# Violin, Viola, Cello, Double bass
+# PATCHES: STRINGS: bowed and plucked sections, soloists, string machines. A bowed instrument goes in its own group:
+# Violin, Viola, Cello, Double bass.
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
@@ -8,26 +8,13 @@ let presets = []
 # ---- violin
 
 push(presets, patch({
-  name: "Violin, cube", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
-  about: "A violin as a cube of waves with the recorded bow in front.",
+  name: "Violin, model", cat: "Strings", group: "Violin", home: 67, tags: ["arco"],
+  about: "A bow that sticks and slips on four strings and a body in front; a line slurs.",
   patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 7, detune: 8, vel: 60, env: {a: 80, s: 92, r: 250}, table: "VIOLIN CUBE", posY: 0,
-        posZ: 40,
-      },
-      {type: "SAMPLE", level: 25, sample: "VIOLIN", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 87, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 62},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.67},
-    ],
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 9, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
-  card: "STRINGS",
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
 push(presets, patch({
@@ -46,26 +33,28 @@ push(presets, patch({
   },
 }))
 
+# ---- viola
+
+push(presets, patch({
+  name: "Viola, model", cat: "Strings", group: "Viola", tags: ["arco"],
+  about: "A bowed viola: a fifth below the violin, and darker.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 10, vel: 85, pos: 98, posY: 54, posZ: 105, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
+
 # ---- cello
 
 push(presets, patch({
-  name: "Cello, cube", cat: "Strings", group: "Cello", tags: ["arco"],
-  about: "A cello as a cube of waves with the recorded bow in front.",
+  name: "Cello, model", cat: "Strings", group: "Cello", tags: ["arco"],
+  about: "A bowed cello: the violin's bow on longer strings and a bigger body.",
   patch: {
-    filter: 0,
-    ops: [
-      {type: "TABLE", pos: 78, detune: 8, vel: 60, env: {a: 100, s: 92}, table: "CELLO CUBE", posY: 0, posZ: 40},
-      {type: "SAMPLE", level: 25, sample: "CELLO", vel: 80, env: {a: 0, d: 70, s: 0, r: 40}},
-    ],
-    lfo: [{rate: 85, delay: 350}],
-    mod: [
-      {src: 6, dst: "TABLE X", amt: 71},
-      {src: 5, dst: "TABLE Y", amt: 100},
-      {src: 7, dst: "TABLE Z", amt: 87},
-      {src: 2, dst: "PITCH", amt: 0.58},
-    ],
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 11, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
   },
-  card: "STRINGS",
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
 push(presets, patch({
@@ -85,6 +74,16 @@ push(presets, patch({
 }))
 
 # ---- double bass
+
+push(presets, patch({
+  name: "Double bass, model", cat: "Strings", group: "Double bass", tags: ["arco"],
+  about: "A bowed double bass; it speaks more slowly at the bottom.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 12, vel: 85, pos: 48, posY: 72, posZ: 118, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
+}))
 
 push(presets, patch({
   name: "Low cello, sampled", cat: "Strings", group: "Double bass", tags: ["arco"],
@@ -155,6 +154,21 @@ push(presets, patch({
     ],
     mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 2, dst: "PITCH", amt: 0.63}, {src: 7, dst: "LFO 1 AMOUNT", amt: 100}],
   },
+}))
+
+push(presets, patch({
+  name: "String quartet, model", cat: "Strings", group: "Section", tags: ["arco"],
+  about: "Two violins, a viola and a cello on one line, a little apart in tuning and bow.",
+  patch: {
+    filter: 0, slop: 5, player: 58, width: 70,
+    ops: [
+      {type: "PHYS", wave: 9, level: 60, fine: -4, pan: -34, vel: 85, pos: 48, posY: 54, posZ: 88, damp: 18, snap: 0, env: {a: 24, d: 300, s: 100, r: 165}},
+      {type: "PHYS", wave: 9, level: 56, fine: 5, pan: -12, vel: 85, pos: 44, posY: 60, posZ: 88, damp: 18, snap: 0, env: {a: 34, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 10, level: 58, fine: -2, pan: 14, vel: 85, pos: 98, posY: 56, posZ: 105, damp: 18, snap: 0, env: {a: 30, d: 300, s: 100, r: 180}},
+      {type: "PHYS", wave: 11, level: 60, fine: 3, pan: 34, vel: 85, pos: 114, posY: 18, posZ: 88, damp: 18, snap: 0, env: {a: 28, d: 300, s: 100, r: 180}},
+    ],
+  },
+  flat: {env: "the model shapes its own tone as the bow draws the string"},
 }))
 
 push(presets, patch({

@@ -73,6 +73,7 @@ int home(const Json& patch) {
         default: return 48;
     }
     if (type == "PHYS" && (wave == 14 || wave == 32)) return 72; // harmonica, melodica
+    if (type == "PHYS" && wave >= 9 && wave <= 12) return wave == 9 ? 72 : wave == 10 ? 65 : wave == 11 ? 52 : 40; // violin, viola, cello, double bass
     if (type == "PHYS" && (wave == 13 || wave == 15)) return 60; // accordion, harmonium
     return 48;
 }
