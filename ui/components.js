@@ -46,7 +46,7 @@ const SECTIONS = [
   { id: 'fields-repl', num: '11', title: 'Fields, REPL & Grids', sig: 'p_field · p_grid' },
   { id: 'modals', num: '12', title: 'Modals & Dialogs', sig: 'p_modal(...)' },
   { id: 'playground', num: '13', title: 'Live Playground', sig: 'S88Spl Evaluator' },
-  { id: 'hardware', num: '14', title: 'Hardware Knobs, Toggles & Spinners', sig: 'p_knob · p_toggle · p_spinner · S88HwControls' },
+  { id: 'hardware', num: '14', title: 'Knobs, Sliders & Switches', sig: 'p_knob · p_fader · p_toggle · p_spinner' },
 ];
 
 const LFO_DIVS = [
@@ -307,6 +307,12 @@ function mountVNode(node, parentSvg = false, handlers = {}) {
       dispatchAction: () => {},
       scheduleRender: () => {},
     });
+  }
+  if (node.drag && node.drag.kind === 'hwcontrol') {
+    window.S88HwControls.attachControl(dom, node.drag, { format: formatVal, update: v => {
+      if (handlers.onSlider) handlers.onSlider(v, false, dom, node.drag);
+      updateInspector(node.drag.lbl, v, v + node.drag.unit);
+    } });
   }
   return dom;
 }
@@ -1911,7 +1917,7 @@ async function buildCatalog() {
     ]),
   ]);
 
-  // Section 14: Adaptive Hardware Knobs, Mechanical Toggles & Hex-Nut Jacks
+  // Section 14: knobs, sliders, toggles, spinners and jacks (ui/hw-controls.js)
   const HW = window.S88HwControls;
   if (HW) {
     const hwGrid = el('div', 'cl-hw-grid');
@@ -1925,7 +1931,7 @@ async function buildCatalog() {
           <span class="cl-hw-sub">${sk.subtitle}</span>
         </div>
         <div class="cl-hw-row">
-          ${HW.renderKnobHtml({ skin: sk.id, size: 'lg', label: 'CUTOFF', min: 60, max: 9000, step: 10, value: 1480, def: 1480, valueText: '1480Hz' })}
+          ${HW.renderKnobHtml({ skin: sk.id, size: 'lg', label: 'CUTOFF', min: 60, max: 9000, step: 10, value: 1480, def: 1480, unit: 'Hz' })}
           ${HW.renderKnobHtml({ skin: sk.id, size: 'md', label: 'RES', min: 0, max: 100, step: 1, value: 62, def: 50, valueText: '62%' })}
           ${HW.renderKnobHtml({ skin: sk.id, size: 'sm', label: 'TUNE', min: -12, max: 12, step: 1, value: 3, def: 0, valueText: '+3' })}
         </div>
@@ -1933,6 +1939,7 @@ async function buildCatalog() {
           ${HW.renderToggleHtml({ skin: sk.id, style: sk.toggleStyle, label: 'MODE', on: true, offLabel: 'LP', onLabel: 'HP' })}
           ${HW.renderToggleHtml({ skin: sk.id, style: sk.toggleStyle, label: 'WAVE', on: false, offLabel: 'TRI', onLabel: 'SQR' })}
           ${HW.renderKnobHtml({ skin: sk.id, size: 'sm', label: 'DIV', min: 1, max: 16, step: 1, value: 5, def: 4, valueText: '÷5', stepped: true })}
+          <div class="hw-bank" style="gap:0">${[7, -5, 12, 0].map((v, i) => HW.renderSliderHtml({ skin: sk.id, size: 'sm', label: String(i + 1), name: 'STEP ' + (i + 1), min: -12, max: 12, value: v, def: 0 })).join('')}</div>
         </div>
         <div class="cl-hw-row">
           ${HW.renderSpinnerHtml({ skin: sk.id, label: 'FILTER', options: ['LP', 'BP', 'HP'], index: 0 })}
@@ -1945,11 +1952,10 @@ async function buildCatalog() {
         </div>`;
       HW.bindKnobs(card, (kEl, v) => {
         const lbl = kEl.getAttribute('aria-label');
-        if (lbl === 'CUTOFF') return Math.round(v) + 'Hz';
         if (lbl === 'RES') return Math.round(v) + '%';
         if (lbl === 'TUNE') return (v > 0 ? '+' : '') + Math.round(v);
         if (lbl === 'DIV') return '÷' + Math.round(v);
-        return String(Math.round(v));
+        return null; // (its own unit)
       });
       HW.bindSpinners(card);
       hwGrid.appendChild(card);
@@ -1973,46 +1979,43 @@ async function buildCatalog() {
       }, true);
     });
 
-    const splRow = el('div', 'cl-hw-spl-row', null, [el('span', 'cl-note', 'LIVE SPL PRIMITIVES (ui-prim.spl):')]);
+    // the family, made by ui-prim.spl in the page's own colours
+    const act = { do: 'noop' };
+    const knob = async (...a) => mountVNode(await splCall('p_knob', ...a));
+    const fader = async (...a) => mountVNode(await splCall('p_fader', ...a));
+    const row = (note, ...items) => el('div', 'cl-hw-kind', null, [el('span', 'cl-hw-kind-lbl', null, note), el('div', 'hw-bank', null, items)]);
+    const knobs = [
+      row('SIZES', await knob('CUTOFF', 20, 20000, 1, 880, null, act, { unit: 'Hz', size: 'lg', def: 880 }), await knob('DRIVE', 0, 100, 1, 64, null, act, { unit: '%', def: 50 }), await knob('TRIM', 0, 100, 1, 40, null, act, { unit: '%', size: 'sm' })),
+      row('EITHER WAY FROM ZERO', await knob('PAN', -100, 100, 1, -30, null, act, { def: 0 }), await knob('GAIN', -12, 12, 0.1, 4.5, null, act, { unit: 'dB', def: 0 }), await knob('FINE', -50, 50, 1, 0, null, act, { unit: 'ct', def: 0, size: 'sm' })),
+      row('IN STEPS', await knob('WAVE', 1, 4, 1, 2, null, act, { stepped: true }), await knob('DIVIDE', 1, 16, 1, 5, null, act, { stepped: true }), await knob('OCT', -2, 2, 1, 1, null, act, { stepped: true, def: 0, size: 'sm' })),
+      row('MOVED BY A ROUTE', await knob('CUTOFF', 0, 100, 1, 50, null, act, { unit: '%', mod: { lo: 0.3, hi: 0.75, now: 0.62 } })),
+      row('OFF', await knob('MIX', 0, 100, 1, 35, null, act, { unit: '%', disabled: true })),
+    ];
+    const each = async (list, make) => { const out = []; for (const [k, x] of list.entries()) out.push(await make(x, k)); return out; }; // (one call at a time: splCall has one result)
+    const env = await each([['A', 'ATTACK', 1, 5000, 12, 'ms'], ['D', 'DECAY', 1, 5000, 240, 'ms'], ['S', 'SUSTAIN', 0, 100, 62, '%'], ['R', 'RELEASE', 1, 10000, 900, 'ms']], ([l, name, lo, hi, v, unit]) => fader(l, lo, hi, 1, v, null, act, { unit, name }));
+    const bands = await each(['125', '250', '500', '1k', '2k', '4k', '8k'], (l, k) => fader(l, -12, 12, 0.5, [0, 3, 5, 0, -4, -2, 1][k], null, act, { size: 'sm', def: 0, name: l + ' HZ' }));
+    const across = el('div', 'cl-hw-across', null, [await fader('LEVEL', 0, 100, 1, 72, null, act, { unit: '%', vertical: false }), await fader('A TO B', -50, 50, 1, -12, null, act, { vertical: false, def: 0 })]);
+    const sliders = [
+      row('AN ENVELOPE', ...env), row('BANDS', ...bands),
+      row('A CHANNEL', await fader('LEVEL', -60, 6, 0.5, -9, null, act, { unit: 'dB', size: 'lg', bipolar: false, def: 0 })),
+      row('ACROSS', across),
+    ];
     let splTogOn = true;
     const fltOpts = ['LP', 'BP', 'HP'];
-    const qntOpts = ['OFF', '12-ET', 'JUST MAJ', 'JUST MIN', '8-ET'];
-    let splFltIdx = 0;
-    let splQntIdx = 2;
-    const splKnob = mountVNode(await splCall('p_knob', 'DRIVE', 0, 100, 1, 64, '64%', { do: 'k' }, { skin: 'm32', col: '#F07C00', def: 50 }), false, {});
-    const splTog = mountVNode(await splCall('p_toggle', 'BYPASS', splTogOn, 'OFF', 'ON', { do: 't' }, { skin: 'dfam', col: '#00A859' }), false, {
-      onAction: (_a, _e, b) => { splTogOn = !splTogOn; b.setAttribute('aria-pressed', String(splTogOn)); b.classList.toggle('is-on', splTogOn); const v = b.querySelector('.hw-tog-val'); if (v) v.textContent = splTogOn ? 'ON' : 'OFF'; },
+    const splTog = mountVNode(await splCall('p_toggle', 'BYPASS', splTogOn, 'OFF', 'ON', { do: 't' }, { col: '#00A859' }), false, {
+      onAction: (_a, _e, b) => { splTogOn = !splTogOn; b.setAttribute('aria-pressed', String(splTogOn)); b.classList.toggle('is-on', splTogOn); b.querySelector('.hw-tog-val').textContent = splTogOn ? 'ON' : 'OFF'; },
     });
-    const splSpinFlt = mountVNode(await splCall('p_spinner', 'FILTER', fltOpts, splFltIdx, { do: 'sp' }, { skin: 'm32', col: '#F07C00' }), false, {
-      onAction: (_a, _e, b) => {
-        splFltIdx = (splFltIdx + 1) % fltOpts.length;
-        b.dataset.hwSpinIdx = String(splFltIdx);
-        b.querySelectorAll('.hw-spin-opt').forEach((optEl, i) => {
-          const on = i === splFltIdx;
-          optEl.classList.toggle('is-active', on);
-          optEl.style.borderColor = on ? '#F07C00' : 'transparent';
-          const led = optEl.querySelector('.hw-led');
-          if (led) { led.classList.toggle('on', on); led.style.background = on ? '#F07C00' : ''; }
-        });
-      },
-    });
-    const splSpinQnt = mountVNode(await splCall('p_spinner', 'QUANT', qntOpts, splQntIdx, { do: 'spq' }, { skin: 'subh', col: '#00C2FF' }), false, {
-      onAction: (_a, _e, b) => {
-        splQntIdx = (splQntIdx + 1) % qntOpts.length;
-        b.dataset.hwSpinIdx = String(splQntIdx);
-        const vEl = b.querySelector('.hw-spin-val');
-        const iEl = b.querySelector('.hw-spin-idx');
-        if (vEl) vEl.textContent = qntOpts[splQntIdx];
-        if (iEl) iEl.textContent = `${splQntIdx + 1}/${qntOpts.length}`;
-      },
-    });
-    splRow.appendChild(splKnob);
-    splRow.appendChild(splTog);
-    splRow.appendChild(splSpinFlt);
-    splRow.appendChild(splSpinQnt);
-    HW.bindKnobs(splRow, (_el, v) => Math.round(v) + '%');
+    const choices = [['FILTER', fltOpts, 0], ['QUANT', ['OFF', '12-ET', 'JUST MAJ', 'JUST MIN', '8-ET'], 2]];
+    const spinners = await each(choices, async ([l, list, at]) => mountVNode(await splCall('p_spinner', l, list, at, { do: 'sp' }, { skin: 'master' })));
+    spinners.forEach((b, k) => { b.dataset.hwSpinOpts = JSON.stringify(choices[k][1]); });
+    const family = el('div', 'cl-hw-family', null, [
+      makeCard('KNOBS: ONE SETTING, TURNED BY EAR', 'p_knob', el('div', 'cl-hw-kinds', null, knobs)),
+      makeCard('SLIDERS: VALUES READ SIDE BY SIDE', 'p_fader', el('div', 'cl-hw-kinds', null, sliders)),
+      makeCard('SWITCHES', 'p_toggle · p_spinner', el('div', 'cl-hw-kinds', null, [row('TWO STATES', splTog), row('A FEW', spinners[0]), row('MANY', spinners[1])])),
+    ]);
+    HW.bindSpinners(family);
 
-    addSec(13, 'Six adaptive boutique hardware skins — binary toggles strictly stay 2-state; multi-option spinners light up selected options (≤4) or change the readout label (>4). Drag knobs vertically (Shift: fine, dbl-click: reset).', [hwGrid, splRow]);
+    addSec(13, 'Drag, Shift for fine. Wheel, arrows, Page Up and Down. Double-click resets. Type a value.', [family, hwGrid]);
   }
 
   // Repaint helper for theme/FX look changes

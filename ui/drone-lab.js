@@ -97,6 +97,13 @@ function slider(parent, label, o, key, lo, hi, show, { step = 1, def, color = '#
   root.S88Studio.attachInfoSlider(x, { lbl: label, val: o[key], lo, hi, step, def: def == null ? o[key] : def, format: show, update: v => { o[key] = v; if (done) done(v); push(); } });
   return x;
 }
+// a row of the panel's knobs, each on one value of an object: [label, object, key, lo, hi, show, default, options]
+function knobs(parent, color, list, draw = 'renderKnobHtml', cls = 'dl-knobs') {
+  const HW = root.S88HwControls, row = el(parent, 'div', cls), show = list.map(q => q[5]);
+  row.innerHTML = list.map(([label, o, key, lo, hi, say, def, more], i) => HW[draw]({ skin: 'studio', accent: color, label, min: lo, max: hi, value: o[key], def, valueText: say(o[key]), attrs: { 'data-dl': i }, ...more })).join('');
+  HW.bindControls(row, (x, v) => { const i = +x.dataset.dl, q = list[i]; q[1][q[2]] = v; push(); return show[i](v); });
+  return row;
+}
 function menu(parent, label, items, at, pick) {
   const s = el(parent, 'select', 'p-menu dl-menu'); s.setAttribute('aria-label', label);
   s.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); s.value = String(at);
@@ -267,31 +274,25 @@ function voiceCard(parent, k) {
   el(card, 'div', 'dl-sub', 'FEEDBACK');
   const three = () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100], live = swung(k, ['FBP', 'FBD', 'FBF'], three);
   plot(card, 'What the feedback brings out, 30 Hz to 12 kHz', loopPane(v, k, color), () => { const at = three(); return [at, live() || at]; });
-  const amounts = el(card, 'div', 'dl-three');
-  slider(amounts, 'PITCH', v, 'fbPitch', 0, 100, pct, { def: 0, color }); slider(amounts, 'DELAY', v, 'fbDelay', 0, 100, pct, { def: 0, color }); slider(amounts, 'FILTER', v, 'fbFilter', 0, 100, pct, { def: 0, color });
+  const hz = q => root.S88HwControls.formatValue(q, { unit: 'Hz' });
+  knobs(card, color, [['PITCH', v, 'fbPitch', 0, 100, pct, 0], ['DELAY', v, 'fbDelay', 0, 100, pct, 0], ['FILTER', v, 'fbFilter', 0, 100, pct, 0]]);
+  knobs(card, color, [
+    ['TUNE', v, 'tune', -24, 24, q => signed(q, 'st'), 0],
+    ['TONE', v, 'tone', 0, 100, q => hz(200 * Math.pow(2, 5.907 * q / 100)), 60],
+    ['CUTOFF', v, 'cutoff', 0, 100, q => hz(60 * Math.pow(2, 6.644 * q / 100)), 50],
+    [nextName, v, 'next', 0, 100, pct, 0, { accent: COLORS[(k + 1) % 4] }],
+  ]);
   const b = el(card, 'div', 'dl-two');
-  slider(b, 'TUNE', v, 'tune', -24, 24, q => signed(q, 'st'), { def: 0, color });
-  slider(b, 'TONE', v, 'tone', 0, 100, q => Math.round(200 * Math.pow(2, 5.907 * q / 100)) + 'Hz', { def: 60, color });
-  slider(b, 'CUTOFF', v, 'cutoff', 0, 100, q => Math.round(60 * Math.pow(2, 6.644 * q / 100)) + 'Hz', { def: 50, color });
-  slider(b, nextName, v, 'next', 0, 100, pct, { def: 0, color: COLORS[(k + 1) % 4] });
   menu(b, 'How it goes into the next voice', D.NEXT_MODES.map(([n], i) => [i, nextName + ': ' + n]), v.nextMode, m => { v.nextMode = +m; push(); }).classList.add('dl-wide');
   el(card, 'div', 'dl-sub', 'INSERTS');
   insertSlot(card, v, 0, color); insertSlot(card, v, 1, color);
 }
 function bank(parent) {
   const s = st(), card = el(parent, 'section', 'raw-card'); el(card, 'div', 'raw-card-title', 'FILTER BANK');
-  const row = el(card, 'div', 'st-ffbank');
-  D.BANDS.forEach((hz, i) => {
-    const name = hz < 1000 ? hz + '' : hz / 1000 + 'k', c = el(row, 'div', 'st-ffb-col'), fill = el(el(c, 'div', 'st-ffb-track'), 'div', 'st-ffb-fill'); el(c, 'span', 'st-ffb-lbl', name);
-    c.setAttribute('role', 'slider'); c.tabIndex = 0; c.setAttribute('aria-label', hz + ' Hz'); c.setAttribute('aria-orientation', 'vertical'); c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', 100);
-    const set = v => { s.bands[i] = clamp(v, 0, 1); fill.style.height = pct(s.bands[i] * 100); c.setAttribute('aria-valuenow', Math.round(s.bands[i] * 100)); push(); };
-    let down = false; const move = e => { const r = c.firstChild.getBoundingClientRect(); set(1 - (e.clientY - r.top) / r.height); };
-    c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); move(e); }; c.onpointermove = e => { if (down) move(e); }; c.onpointerup = c.onpointercancel = () => { down = false; };
-    c.onkeydown = e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); set(s.bands[i] + d * 0.05); } };
-    set(s.bands[i]);
-  });
-  const out = el(card, 'div', 'dl-three'), hundred = key => ({ get v() { return s[key] * 100; }, set v(x) { s[key] = x / 100; } });
-  slider(out, 'DRIVE', hundred('drive'), 'v', 0, 100, pct, { def: 0 }); slider(out, 'SPACE', hundred('space'), 'v', 0, 100, pct, { def: 50 }); slider(out, 'LEVEL', s, 'level', 0, 100, pct, { def: 80 });
+  const hundred = key => ({ get v() { return s[key] * 100; }, set v(x) { s[key] = x / 100; } });
+  const face = el(card, 'div', 'dl-bank');
+  knobs(face, '', D.BANDS.map((hz, i) => [hz < 1000 ? hz + '' : hz / 1000 + 'k', { get v() { return s.bands[i] * 100; }, set v(x) { s.bands[i] = x / 100; } }, 'v', 0, 100, pct, 50, { name: hz + ' Hz', length: 112 }]), 'renderSliderHtml', 'dl-bands');
+  knobs(face, '', [['DRIVE', hundred('drive'), 'v', 0, 100, pct, 0], ['SPACE', hundred('space'), 'v', 0, 100, pct, 50], ['LEVEL', s, 'level', 0, 100, pct, 80, { size: 'lg' }]]);
 }
 
 // ============================================================================ the pictures

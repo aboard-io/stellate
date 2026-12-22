@@ -467,78 +467,72 @@ def p_fx_unit(variant, fx_type, slot_lbl, is_on, hdr_left, hdr_right, pick_node,
   ])
 end
 
-# 8. ADAPTIVE ROTARY KNOB (SVG dial + ticks + arc + rotatable pointer)
-def p_knob(lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
-  let span = max(0.0001, hi - lo)
-  let norm = clamp((val - lo) / span, 0, 1)
-  let ang = -135 + norm * 270
-  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "m32"
-  let col = (opts != none and opts.col != none and opts.col != "") ? str(opts.col) : "#F07C00"
-  let def_v = (opts != none and opts.def != none) ? opts.def : val
-  let cap_col = (skin == "master" or skin == "acid303") ? "#23262E" : "#111215"
-  let ring_col = (skin == "master" or skin == "acid303") ? "#111111" : "#D8CFC2"
-  let svg_ch = [
-    p_svg_el("circle", {cx: "27", cy: "27", r: "22", fill: "none", stroke: "#6E7480", "stroke-width": "2.4"}, []),
-    p_svg_el("circle", {cx: "27", cy: "27", r: "16.5", fill: cap_col, stroke: "#000000", "stroke-width": "1.6"}, []),
-    p_svg_el("g", {class: "hw-knob-rotor", transform: "rotate(" + p_f1(ang) + " 27 27)"}, [
-      p_svg_el("line", {x1: "27", y1: "22", x2: "27", y2: "11.5", stroke: col, "stroke-width": "2.8", "stroke-linecap": "square"}, [])
-    ]),
-    p_svg_el("circle", {cx: "27", cy: "27", r: "24.5", fill: "none", stroke: ring_col, "stroke-width": "0.8", "stroke-dasharray": "1.5 6.2"}, [])
-  ]
-  let node = {
-    t: "div",
-    c: "hw-knob hw-sz-md hw-skin-" + skin,
-    a: {
-      role: "slider",
-      tabindex: "0",
-      "aria-label": lbl,
-      "aria-valuemin": str(lo),
-      "aria-valuemax": str(hi),
-      "aria-valuenow": str(val),
-      "data-hw-knob": "1",
-      "data-hw-skin": skin,
-      "data-hw-min": str(lo),
-      "data-hw-max": str(hi),
-      "data-hw-step": str(step_sz),
-      "data-hw-def": str(def_v),
-      title: lbl + ": " + str(fmt_txt)
-    },
-    ch: [
-      p_txt("span", "hw-knob-lbl", lbl),
-      {t: "svg", svg: true, c: "hw-knob-svg", a: {viewBox: "0 0 54 54", width: "54", height: "54", "aria-hidden": "true"}, ch: svg_ch},
-      p_txt("span", "hw-knob-val", str(fmt_txt))
-    ]
-  }
-  if act != none
-    node.on = {click: act}
+# 8. KNOB AND SLIDER (drawn and handled by ui/hw-controls.js)
+# opts, all optional: skin ("studio" for the page's colours, or a panel's), size "sm" "md" "lg", col, def (what a
+# double-click goes back to), unit ("Hz", "ms", "%", "dB"), fmt, curve "log" or "lin", stepped, disabled, name (its
+# spoken name), route {track, pad, dst} (an LFO can be dropped on it), and for a slider vertical (false: across) and
+# length in pixels.
+# act runs with the new value, quiet while the control moves and once, not quiet, when it is let go.
+def p_panel_control(kind, lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+  let o = opts != none ? opts : {}
+  let shape = {skin: o.skin != none ? str(o.skin) : "studio", size: o.size != none ? str(o.size) : "md"}
+  if o.col != none and o.col != ""
+    shape.accent = str(o.col)
   end
-  return node
+  for key in ["curve", "stepped", "bipolar", "disabled", "name", "tip", "vertical", "length", "mod"]
+    if o[key] != none
+      shape[key] = o[key]
+    end
+  end
+  let attrs = {}
+  if o.route != none
+    attrs = {"data-mod-drop": str(o.route.dst), "data-mod-track": str(o.route.track ?? 0), "data-mod-pad": str(o.route.pad ?? 0)}
+  end
+  return {
+    t: "div",
+    c: "hw-spl",
+    a: attrs,
+    drag: {
+      kind: "hwcontrol", control: kind, lbl: lbl, lo: lo, hi: hi, step: step_sz, val: val,
+      def: o.def != none ? o.def : val, txt: fmt_txt != none ? str(fmt_txt) : none,
+      unit: o.unit != none ? o.unit : "", fmt: o.fmt != none ? o.fmt : "", opts: shape, act: act
+    }
+  }
 end
 
-# 9. ADAPTIVE MECHANICAL TOGGLE (bat / slide / rocker)
+# one setting turned by ear: a cutoff, a resonance, a pan
+def p_knob(lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+  return p_panel_control("knob", lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+end
+
+# a value read beside others: a level, an envelope's four times, a step, a band
+def p_fader(lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+  return p_panel_control("slider", lbl, lo, hi, step_sz, val, fmt_txt, act, opts)
+end
+
+# faders that belong together, side by side
+def p_fader_bank(faders)
+  return p_el("div", "hw-bank", faders)
+end
+
+# 9. TOGGLE: a switch of two states
 def p_toggle(lbl, is_on, off_lbl, on_lbl, act, opts)
   let on_b = (is_on == true)
-  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "m32"
-  let col = (opts != none and opts.col != none and opts.col != "") ? str(opts.col) : "#FFB800"
-  let tip_y = on_b ? "5" : "27"
-  let sw_ch = [
-    p_svg_el("polygon", {points: "14,7 22,11.5 22,20.5 14,25 6,20.5 6,11.5", fill: "#8E949E", stroke: "#000000", "stroke-width": "1.6"}, []),
-    p_svg_el("line", {x1: "14", y1: "16", x2: "14", y2: tip_y, stroke: "#E5E9F0", "stroke-width": "5", "stroke-linecap": "square"}, []),
-    p_svg_el("rect", {x: "10.5", y: on_b ? "2.5" : "24.5", width: "7", height: "5", fill: on_b ? col : "#7D8594", stroke: "#000000", "stroke-width": "1.4"}, [])
-  ]
+  let skin = (opts != none and opts.skin != none and opts.skin != "") ? str(opts.skin) : "studio"
+  let word = on_b ? on_lbl : off_lbl
   let node = {
     t: "button",
-    c: on_b ? ("hw-toggle hw-tog-bat hw-skin-" + skin + " is-on") : ("hw-toggle hw-tog-bat hw-skin-" + skin),
-    a: {type: "button", "aria-pressed": on_b ? "true" : "false", title: lbl + ": " + (on_b ? on_lbl : off_lbl)},
+    c: "hw-toggle hw-skin-" + skin + (on_b ? " is-on" : ""),
+    a: {type: "button", "aria-pressed": on_b ? "true" : "false", title: lbl + ": " + word},
     ch: [
-      p_txt("span", "hw-tog-lbl", lbl),
-      p_el("span", "hw-tog-body", [
-        {t: "svg", svg: true, c: "hw-tog-svg", a: {viewBox: "0 0 28 32", width: "24", height: "28", "aria-hidden": "true"}, ch: sw_ch},
-        p_el_s("span", on_b ? "hw-led on" : "hw-led", on_b ? {background: col} : {}, [])
-      ]),
-      p_txt("span", "hw-tog-val", on_b ? on_lbl : off_lbl)
+      p_txt("span", "hw-lbl hw-tog-lbl", lbl),
+      p_el("span", "hw-tog-body", [p_el("span", "hw-tog-cap", [])]),
+      p_txt("span", "hw-val hw-tog-val", word)
     ]
   }
+  if opts != none and opts.col != none and opts.col != ""
+    node.s = {"--k-acc": str(opts.col)}
+  end
   if act != none
     node.on = {click: act}
   end
@@ -570,7 +564,7 @@ def p_spinner(lbl, options, idx, act, opts)
     end
     push(body_ch, p_el("span", "hw-spin-opts", rows))
   else
-    let scr = p_el_s("span", "hw-spin-screen", {background: "#1A1C20", borderColor: col}, [
+    let scr = p_el_s("span", "hw-spin-screen", {borderColor: col}, [
       p_txt("span", "hw-spin-val", cur_txt),
       {t: "span", c: "hw-spin-idx", s: {color: col}, txt: str(cur + 1) + "/" + str(n)}
     ])

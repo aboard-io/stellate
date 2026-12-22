@@ -1621,7 +1621,7 @@ const ROLE = /** @type {Record<string, Colour>} */ ({ osc: 'mO', filter: 'mB', e
 /** a colour's lightness, 0 to 1 @param {string} c */
 const lightOf = c => { const h = String(G.col(c) || '').replace('#', ''); if (h.length < 6) return 0.5; const n = parseInt(h.slice(0, 6), 16); return (0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
 // the paint and metal of the panels' hardware, the same on every colourway (a colourway's own colours are its SPL's)
-const HW = /** @type {Record<string, Colour>} */ (Object.fromEntries(('hole=#000000,skirt=#050505,deep=#0b0b0b,rim=#111111,black=#141414,plate=#141518,well=#151515,blue=#2c5ad0,slot=#3a3a3a,sleeve=#3c3e43,halo=#55585e,bush=#8a8c90,rail=#8d9096,ring=#b9bcc2,cap=#c9ccd2,red=#cf3326,pulse=#d42a20,bat=#dcdcdc,orange=#eea21b,shine=#eef0f3,ivory=#f4f2ea,white=#ffffff').split(',').map(x => x.split('='))));
+const HW = /** @type {Record<string, Colour>} */ (Object.fromEntries(('hole=#000000,skirt=#050505,deep=#0b0b0b,rim=#111111,black=#141414,plate=#141518,well=#151515,blue=#2c5ad0,slot=#3a3a3a,sleeve=#3c3e43,bush=#8a8c90,rail=#8d9096,ring=#b9bcc2,cap=#c9ccd2,red=#cf3326,pulse=#d42a20,orange=#eea21b,ivory=#f4f2ea,white=#ffffff').split(',').map(x => x.split('='))));
 /** @typedef {{ plate: Colour, head: Colour, headInk: Colour, stripe: Colour | null, ink: Colour, rail: Colour, knob: string, skirt: Colour, cap: Colour, pointer: Colour, jack: string, ring: Colour, outPlate: Colour, outInk: Colour, job: Record<string, Colour>, sig: Record<string, Colour>, light: boolean, style: string }} RackFace */
 /** @param {string | undefined} face @param {MicroGraph} g @returns {RackFace} */
 function faceOf(face, g) {
@@ -1651,30 +1651,29 @@ const knobForm = (name, style) => style === 'east' ? (/^(RANGE|MODE|RESPONSE|PLA
 /** what a jack carries, for its colour on a panel that colours them: a pulse, a control voltage, or audio @param {RackJackT} j */
 const jackSig = j => /PULSE|STAGE|PEAK|GATE|TRIG|CLOCK|RESET|SYNC|STRIKE/.test(j.name) ? 'pulse'
   : j.kind === 'c' || /CV|PITCH|PRESSURE|ROW|OFFSET|SAMPLE|TIMBRE|FREQ|ENV|FLUCT|STORED|QUANT|HELD|RATE|FUNC|DRIFT|WIDTH|SHIFT/.test(j.name) ? 'cv' : 'audio';
-/** one knob, as the look makes it, turned to T (0 to 1) at (CX, CY), R its radius: a silver cap on a black skirt with a
- * white line (the cabinet's), a chicken-head pointer (its switches), a coloured cap (the West 200's), a toggle, a slider
+/** one knob, as the look makes it, turned to T (0 to 1) at (CX, CY), R its radius: a flat silver cap in a black rim with
+ * a black line across it (the cabinet's), a chicken-head pointer (its switches), a coloured cap (the West 200's), a toggle, a slider
  * (in the knob's cell, KY its top), or the plain grey knob of the first racks
  * @param {RackFace} F @param {string} name @param {number} cx @param {number} cy @param {number} r @param {number} t @param {number} ky @param {number} z */
 function rkKnob(F, name, cx, cy, r, t, ky, z) {
   const a = (-135 + 270 * t) * Math.PI / 180, sx = Math.sin(a), sy = -Math.cos(a), lw = z < 0.7 ? 1 : 2, form = knobForm(name, F.style);
-  if (F.knob === 'plain') { G.disc(cx, cy, r + 1, 'black'); G.disc(cx, cy, r, 'g4'); G.disc(cx, cy, r * 0.6, 'g6'); G.line(cx + sx * 2, cy + sy * 2, cx + sx * r, cy + sy * r, 'white', lw); return; }
+  if (F.knob === 'plain') { G.disc(cx, cy, r + 1, 'black'); G.disc(cx, cy, r, 'g4'); G.line(cx + sx * r * 0.2, cy + sy * r * 0.2, cx + sx * r, cy + sy * r, 'white', lw); return; }
   const cap = /** @type {Colour} */ (F.knob === 'caps' ? F.job[knobJob(name)] || F.cap : F.cap), capInk = /** @type {Colour} */ (lightOf(cap) > 0.55 ? HW.rim : HW.white);
   if (form === 'slider') { // (a slot, its cap riding it: up is more)
     const top = ky + 2, bot = ky + 2 * r + 2, py = bot - t * (bot - top), cw = Math.max(5, r * 1.5), chh = Math.max(3, r * 0.55);
     G.fill(cx - 1, top, 2, bot - top, F.light ? HW.slot : HW.hole); for (let q = 0; q <= 4; ++q) G.fill(cx + cw / 2 + 1, top + q * (bot - top) / 4, 2, 1, F.ink);
     G.fill(cx - cw / 2 - 1, py - chh / 2 - 1, cw + 2, chh + 2, HW.rim); G.fill(cx - cw / 2, py - chh / 2, cw, chh, cap); G.fill(cx - cw / 2, py - 0.5, cw, 1, capInk); return; }
-  if (form === 'toggle') { // (a bat switch, three ways: up, middle, down)
-    const k = Math.round(t * 2), dy = (k - 1) * r * 0.7; G.disc(cx, cy, r * 0.62, HW.rim); G.disc(cx, cy, r * 0.5, F.ring);
-    G.line(cx, cy, cx, cy - dy, HW.rim, Math.max(2, r * 0.42)); G.disc(cx, cy - dy, Math.max(1.5, r * 0.26), k === 1 ? HW.ivory : HW.bat);
-    for (const q of [-1, 0, 1]) G.fill(cx + r * 0.75, cy + q * r * 0.7, 2, 1, F.ink); return; }
+  if (form === 'toggle') { // (a switch of three places, up, middle, down: a slot with its cap at one of them)
+    const k = Math.round(t * 2), w = Math.max(6, Math.round(r * 0.8)), h = Math.round(r * 0.6), x = Math.round(cx - w / 2), y = Math.round(cy - 1.5 * h);
+    G.fill(x - 1, y - 1, w + 2, 3 * h + 2, HW.rim); G.fill(x, y, w, 3 * h, F.ring); G.fill(x, y + (2 - k) * h, w, h, HW.rim); G.fill(x + 1, y + (2 - k) * h + (h >> 1), w - 2, 1, HW.white);
+    for (const q of [0, 1, 2]) G.fill(x + w + 3, y + q * h + (h >> 1), 3, 1, F.ink); return; }
   if (form === 'switch') { // (the chicken-head: a black pointer over a dot a position)
     for (let q = 0; q <= 6; ++q) { const u = (-135 + 45 * q) * Math.PI / 180; G.disc(cx + Math.sin(u) * (r + 1), cy - Math.cos(u) * (r + 1), Math.max(0.8, r * 0.09), F.ink); }
     G.disc(cx, cy, r * 0.55, HW.hole); G.line(cx - sx * r * 0.55, cy - sy * r * 0.55, cx + sx * r * 0.95, cy + sy * r * 0.95, HW.deep, Math.max(2, r * 0.5));
     G.disc(cx - sx * r * 0.45, cy - sy * r * 0.45, Math.max(1.5, r * 0.3), HW.deep); G.line(cx, cy, cx + sx * r * 0.9, cy + sy * r * 0.9, HW.white, 1); return; }
-  // a knob: its skirt (a ring of light round it so it shows on a dark plate), its cap, the line on the skirt
-  G.disc(cx, cy, r + 1, F.light ? HW.hole : HW.halo); G.disc(cx, cy, r, F.skirt);
-  if (F.knob === 'silver') { G.line(cx + sx * r * 0.6, cy + sy * r * 0.6, cx + sx * r, cy + sy * r, F.pointer, lw); G.disc(cx, cy, r * 0.58, cap); G.disc(cx - r * 0.16, cy - r * 0.18, r * 0.2, HW.shine); return; }
-  G.disc(cx, cy, r * 0.74, cap); G.line(cx + sx * r * 0.2, cy + sy * r * 0.2, cx + sx * r * 0.72, cy + sy * r * 0.72, capInk, lw);
+  // a knob: its rim, its cap, the line on the cap, and a mark where its travel starts and where it ends
+  for (const u of [-1, 1]) { const q = u * 135 * Math.PI / 180; G.disc(cx + Math.sin(q) * (r + 3), cy - Math.cos(q) * (r + 3), Math.max(0.7, r * 0.08), F.ink); }
+  G.disc(cx, cy, r + 0.5, F.skirt); G.disc(cx, cy, r - 1, cap); G.line(cx + sx * r * 0.2, cy + sy * r * 0.2, cx + sx * (r - 1.5), cy + sy * (r - 1.5), capInk, z < 0.7 ? 1 : r < 14 ? 2 : 3);
 }
 /** one jack's hole, as the look makes it: a quarter-inch silver ring (the cabinet's), a banana coloured by what it carries
  * or a small black audio jack (the West 200's), or the plain grey of the first racks; COL the colour of a cable in it
@@ -1881,14 +1880,14 @@ function rack(g, x, y, w, h, o = {}) {
     const F = faceOf(m.face, g);
     // its knobs: a setting each, turned by a drag up or down, or the wheel
     m.knobs.slice(0, cols * 2).forEach((k, i) => {
-      const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + RK.knobR + 2, t = turnOf(k), a = (-135 + 270 * t) * Math.PI / 180;
+      const kx = mx + RK.pad + (i % cols) * RK.cell, ky = my + RK.top + 2 + Math.floor(i / cols) * RK.knob, ccx = kx + RK.cell / 2, ccy = ky + RK.knobR + 2, t = turnOf(k);
       const kr = RK.knobR; if (focus.has(m.name + ' ' + k.name) && blink) G.disc(ccx, ccy, kr + 5, 'amber'); rkKnob(F, k.name, ccx, ccy, kr, t, ky, S.z);
       const set = (/** @type {number} */ v) => { C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, k.min, k.max) }); };
       const kw = RK.cell - 8 * Math.min(1, S.z), kx0 = kx + (RK.cell - kw) / 2;
       if (shown(kx0, ky, kw, 2 * RK.knobR + 2)) K.region(kx0, ky, kw, 2 * RK.knobR + 2, { id: 'rk.k.' + k.node + '.' + k.param, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
         tip: m.name + ' ' + k.name + ' ' + showNum(k.value),
         get: () => k.value, set, min: k.min, max: k.max, def: k.def, fmt: showNum,
-        down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(turnTo(k, d.turn0 + (d.y0 - qy) / 120)); },
+        move: (_, qy) => { const u = K.turned(t, qy); if (u != null) set(turnTo(k, u)); },
         dbl: () => set(k.def), wheel: d => set(turnTo(k, t + d / 50)) });
     });
     // its jacks: inputs first, then outputs on their dark plate

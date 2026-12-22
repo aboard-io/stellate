@@ -523,6 +523,12 @@ def knobrange(module, knob, label, lo, hi)
   return {module: module, knob: knob, label: label, lo: lo, hi: hi}
 end
 
+# the same drawn as a slider: for settings read against each other, an envelope's times side by side, a mixer's levels:
+# sliderrange("281 FUNCTIONS 1", "ATTACK 1", "Rise", 0.01, 1)
+def sliderrange(module, knob, label, lo, hi)
+  return {module: module, knob: knob, label: label, lo: lo, hi: hi, slider: true}
+end
+
 # ---- a room of several parts (a drum machine and a voice or two)
 # (`flow: true`, once a room's own word for a lesson that flows, is every room's now.) `parts`: the tracks the room plays, in the order the lesson meets them. `kit`: the drum machine's kit, by name.
 # `drums`: the kit's pads the surface shows, a row each. `root`: the line's home note. `keys`: the pitches offered

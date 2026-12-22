@@ -133,6 +133,7 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
     const startY = e.clientY;
     const startVal = curVal;
     let changed = !!curSpec.update && el.classList.contains('dragging');
+    const mark = window.S88Doc?.mark?.(); // (one drag, one undo step)
     el.classList.add('dragging');
     document.body.classList.add('isl-dragging');
     const unlockDrag = window.S88DragLock ? window.S88DragLock.acquire({ el, pointerId: e.pointerId, pointerType: e.pointerType, tag: 'infoslider' }) : null;
@@ -164,6 +165,7 @@ function attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRe
       paintIsl(curVal, false);
       if (changed) {
         emitVal(curVal, false, upEv);
+        window.S88Doc?.gather?.(mark);
         if (!curSpec.update) scheduleRender();
       }
     };

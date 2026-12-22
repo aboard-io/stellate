@@ -355,3 +355,31 @@ every icon in both forms side by side.
 **The check.** `node tools/make_icon_svgs.mjs --check` and `node tests/icons-svg.test.mjs` fail when an icon or a
 pointer has no SVG, when a file breaks the style, or when `iconsvg.js` is stale. An icon without its SVG draws its
 bitmap under SMOOTH until it has one.
+
+## 16. The Studio's knobs and sliders
+
+One family (`ui/hw-controls.js`, `ui/hw-controls.css`), on every rack, lab and SPL panel; SYS > COMPONENTS shows it.
+The machine draws the same knob on its canvas (`G.knob`, `G.slider`).
+
+**Which.** A **knob** for one setting turned by ear: a frequency, a resonance, a drive, a pan. A **slider** when the
+eye compares values, or reads a place: an envelope's four times together, a mixer's levels, a filter's bands, a row of
+steps, a crossfader. A **switch** for two states. In rows and lists, where there is no room for either, the **bar**
+(`p_slider`), with its name and value inside it. Do not mix knobs and sliders inside one group.
+
+**The drawing.** Flat: a cap, one line on it, and the travel in a ring (a slot) outside it. The line says where; the
+ring's colour says how much. A knob turns 270 degrees. A value that goes both ways has a mark at zero and is lit from
+there. A setting of 16 places or fewer has a mark at each. A route's reach is a thin blue band outside the ring, a dot
+where it is now. Three sizes: `sm` a trim or a step, `md` the standard, `lg` the panel's one main control. The name is
+above, the value under it with its unit, in no width of its own, so nothing moves as it changes. A panel's colours are a
+skin (`SKINS`), and only colours.
+
+**The hands.** Drag up or down (a slider along itself, or press where it should go). Shift is ten times finer.
+The wheel, the arrows (with Shift, one step), Page Up and Page Down (a tenth), Home and End. A double-click resets.
+Type a number, or click the value: `1.2k`, `240 ms`, `L30`. Hertz and times turn by ratio, so an octave is the same
+turn anywhere. Zero holds a little. One drag is one undo step.
+
+**In SPL.** `p_knob(label, lo, hi, step, value, text, action, opts)` and `p_fader(...)` with the same arguments;
+`p_fader_bank([...])` puts sliders side by side. The options are in `ui-prim.spl`.
+
+    p_knob("CUTOFF", 20, 20000, 1, hz, none, {do: "set_cut", quiet: true}, {unit: "Hz", def: 1000})
+    p_fader("LEVEL", 0, 100, 1, level, none, {do: "set_level", quiet: true}, {unit: "%", vertical: false})

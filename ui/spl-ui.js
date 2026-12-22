@@ -1250,7 +1250,8 @@ function wbWholeSource() {
 /** Run a song's script and open the song it makes (one undo step). The script is the editor's when it is the one shown
  * there, and an edited one is kept. leave: stop, and go to the song; else it changes under the editor, playing on. */
 /** put an effect program in a track's insert (its first free one) */
-function installProgram(prog, track, at) {
+/** (settings: where its knobs start, if not at its own defaults) */
+function installProgram(prog, track, at, settings) {
   const cur = song(), ti = clamp(track != null ? Number(track) : (ui.active_track || 0), 0, Math.max(0, (cur.tracks || []).length - 1)), tr = cur.tracks[ti];
   if (!tr) return;
   const slot = at != null ? Number(at) : Math.min(M.MAX_INSERTS - 1, firstEmptyInsert(tr.inserts));
@@ -1260,7 +1261,7 @@ function installProgram(prog, track, at) {
   let n = micro.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); // (one edited since is another program)
   if (n < 0 && micro.length >= 64) { showS88Toast('This song has 64 effects of its own already'); return; }
   if (n < 0) n = micro.push(prog) - 1;
-  list[slot] = M.insert({ type: 'USER', prog: n, p: (prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
+  list[slot] = M.insert({ type: 'USER', prog: n, p: (settings && settings.length === (prog.knobs || []).length ? settings : prog.defaults || [50, 50, 50, 50]).slice(0, 16) });
   Doc.dispatch([O.set(['micro'], micro), O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + String(prog.name || '') });
   ui.row_views[String(ti)] = 'sound';
   ui.hub_open = false;
@@ -4820,7 +4821,11 @@ function buildSongSnapshot(s) {
           };
           const snapPatch = p => p ? {
             name: p.name || '',
-            cutoff: p.cutoff != null ? p.cutoff : 100,
+            cut: p.cut ?? 100,
+            filter: p.filter ?? 0,
+            fenv: p.fenv ?? 0,
+            keytrack: p.keytrack ?? 30,
+            menv: p.menv ? snapEnv(p.menv) : null,
             res: p.res != null ? p.res : 20,
             drive: p.drive != null ? p.drive : 0,
             grit: p.grit != null ? p.grit : 0,
@@ -5950,7 +5955,7 @@ function canPatchNode(oldV, newV) {
     if (ov !== nv) return false;
   }
   if (oldV.drag) {
-    if (oldV.drag.kind === 'infoslider' && newV.drag.kind === 'infoslider') return true;
+    if (oldV.drag.kind === newV.drag.kind && (newV.drag.kind === 'infoslider' || newV.drag.kind === 'hwcontrol')) return true;
     try {
       if (JSON.stringify(oldV.drag) !== JSON.stringify(newV.drag)) return false;
     } catch (_) {
@@ -6046,7 +6051,7 @@ function patchNode(domEl, oldV, newV, parentSvg = false) {
   }
   syncNodeEvents(domEl, newV.on);
   if (newV.picker) domEl._s88PickerSpec = newV.picker;
-  if (newV.drag && newV.drag.kind === 'infoslider' && typeof domEl.updateInfoSpec === 'function') {
+  if (newV.drag && typeof domEl.updateInfoSpec === 'function') { // (a slider, a knob)
     domEl.updateInfoSpec(newV.drag);
   }
 
@@ -6599,6 +6604,12 @@ function attachDrag(el, spec) {
   if (el && el.setAttribute) el.setAttribute('data-drag-lock', '1');
   if (spec.kind === 'infoslider') {
     return window.S88Studio.attachInfoSlider(el,spec,{formatInfoSliderVal,dispatchAction,scheduleRender,preview:previewRow});
+  }
+  if (spec.kind === 'hwcontrol') { // (p_knob, p_fader)
+    return window.S88HwControls.attachControl(el, spec, { format: formatInfoSliderVal, update: (v, quiet) => {
+      if (spec.act) dispatchAction({ ...spec.act, quiet }, null, { value: String(v), nextElementSibling: null, closest: sel => el.closest(sel) });
+      if (quiet) previewRow(el); else scheduleRender();
+    } });
   }
   const bindPointerDrag = (downEv, onMove, onUp) => {
     const pid = downEv.pointerId;
@@ -21275,7 +21286,7 @@ function drawAllModulatedInfosliders(nowMs) {
   const tSec = (nowMs || performance.now()) * 0.001;
 
   // 1. Live-animated infoslider modulation ranges, needles & bottom fill bars
-  const isls = document.querySelectorAll('.isl[data-mod-drop][data-mod-track]');
+  const isls = document.querySelectorAll('.isl[data-mod-drop][data-mod-track], .hw-ctl[data-mod-drop][data-mod-track]');
   isls.forEach(el => {
     if (el.classList.contains('dragging')) return;
     const ti = Number(el.getAttribute('data-mod-track'));
@@ -21291,10 +21302,12 @@ function drawAllModulatedInfosliders(nowMs) {
         el._lastModSig = 'off';
         if (rng) rng.style.opacity = '0';
         if (ndl) ndl.style.opacity = '0';
+        if (el.dataset.hwMin) window.S88HwControls.updateMod(el);
       }
       return;
     }
-    const basePct = clamp(Number(el.getAttribute('data-isl-pct')) || 0, 0, 100);
+    const base = Number(el.getAttribute('aria-valuenow')) || 0;
+    const basePct = clamp(el.dataset.hwMin ? 100 * window.S88HwControls.normFor(base, el.dataset.hwMin, el.dataset.hwMax, el.dataset.hwCurve) : Number(el.getAttribute('data-isl-pct')) || 0, 0, 100);
     const livePct = clamp(basePct + res.deltaNorm * 100, 0, 100);
     const col = LFO_COLORS[res.lfoIdx] || '#38d9ff';
     const rLeft = Math.min(basePct, livePct).toFixed(1) + '%';
@@ -21304,6 +21317,7 @@ function drawAllModulatedInfosliders(nowMs) {
     if (el._lastModSig === sig) return;
     if (!isPlaying() && el._lastModSig && el._lastModSig !== 'off') return;
     el._lastModSig = sig;
+    if (el.dataset.hwMin) { window.S88HwControls.updateMod(el, Math.min(basePct, livePct) / 100, Math.max(basePct, livePct) / 100, livePct / 100); return; }
     if (rng) {
       if (rng.style.left !== rLeft) rng.style.left = rLeft;
       if (rng.style.width !== rWidth) rng.style.width = rWidth;
@@ -24013,11 +24027,11 @@ function makeStudioHost() {
       showS88Toast(String(name).toUpperCase() + ' is your song now. Undo brings the last one back');
     },
     // an effect's script, built by the machine and put on the track
-    installScript: async (src, name, play) => {
+    installScript: async (src, name, play, settings) => {
       const r = await window.S88Songs.run(src);
       const prog = r.ok && (r.song.micro || []).filter(Boolean).pop();
       if (!prog) return { ok: false, error: r.ok ? 'This script makes no effect' : (r.line ? 'Line ' + r.line + ': ' : '') + r.error };
-      installProgram(prog, null, null);
+      installProgram(prog, null, null, settings);
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
       ui.raw_drawer = '';
       saveUiStateSync();

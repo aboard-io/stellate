@@ -658,6 +658,16 @@ K.tabs = (id, x, y, w, h, items, o = {}) => {
   return tx;
 };
 
+// a drag on a knob (G.knob): where it is now, 0 to 1, from T where the drag began, 160 px the whole way round; with Shift a
+// tenth as fast, from where Shift went down. Null: not moved yet
+K.turned = (t, my) => {
+  const g = /** @type {any} */ (K.drag); if (!g) return null;
+  if (!g.turn) g.turn = { t, y: g.y0, sh: K.mouse.shift };
+  if (!g.moved) return null;
+  const q = g.turn; if (K.mouse.shift !== q.sh) Object.assign(q, { t, y: my, sh: K.mouse.shift });
+  return clamp(q.t + (q.y - my) / 160 * (q.sh ? 0.1 : 1), 0, 1);
+};
+
 // ======================================================================= number field (a spinner)
 // Its value in a well, two small arrows at the right. A drag up raises it and a drag down lowers it, a pixel the same
 // amount either way: from where the drag began (past a dead zone of K.FIELD_DEAD px, so a click does not move it), the

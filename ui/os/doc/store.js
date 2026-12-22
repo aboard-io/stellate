@@ -89,6 +89,9 @@ Doc.end = () => { if (quiet === 1) Doc.sync(); if (quiet > 0) --quiet; };
 function trim() { if (!quiet) while (history.length > LIMIT) history.shift(); }
 // the end of a gesture: the next dispatch with the same merge key starts a new undo step
 Doc.seal = () => { const top = history[history.length - 1]; if (top) top.merge = null; };
+// a gesture under one hand (a knob turned): MARK where it starts, GATHER when it is let go, and all between is one step
+Doc.mark = () => { Doc.seal(); return history[history.length - 1] || null; };
+Doc.gather = mark => { const top = history[history.length - 1]; if (top && top !== mark) Doc.collapse(mark ? history.indexOf(mark) + 1 : 0, top.label); };
 
 // changes made in place since the last look, as one undo step
 Doc.sync = (label) => {

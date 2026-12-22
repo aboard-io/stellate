@@ -83,6 +83,10 @@ const LOSS_PRESETS = [
 // ============================================================================
 // PURE TESTABLE HELPERS
 // ============================================================================
+// a lab's settings as panel knobs (ui/hw-controls.js): [key, label, lowest, highest, where a double-click puts it]
+const labKnobs = (attr, o, list, unit) => list.map(([k, label, min, max, def]) => root.S88HwControls.renderKnobHtml({ skin: 'studio', label, min, max, value: o[k], def, unit, attrs: { [attr]: k } })).join('');
+const bindLabKnobs = (box, attr, o, after) => box.querySelectorAll(`[${attr}]`).forEach(x => root.S88HwControls.bindControls(x.parentNode, (el, v) => { o[el.getAttribute(attr)] = v; if (after) after(); }));
+
 function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -515,9 +519,7 @@ function mountVisualLab(container, host) {
         </div>
         <div class="raw-card">
           <div class="raw-card-title">SHADER PARAMETERS</div>
-          <div class="st-param-row"><span class="st-param-lbl">SPEED</span><div class="st-param-bar" data-vs-bar="speed"><div class="st-param-fill" style="width:${v.speed}%"></div></div><span class="st-param-val">${v.speed}%</span></div>
-          <div class="st-param-row"><span class="st-param-lbl">SLANT / A</span><div class="st-param-bar" data-vs-bar="paramA"><div class="st-param-fill" style="width:${v.paramA}%"></div></div><span class="st-param-val">${v.paramA}%</span></div>
-          <div class="st-param-row"><span class="st-param-lbl">BEND / B</span><div class="st-param-bar" data-vs-bar="paramB"><div class="st-param-fill" style="width:${v.paramB}%"></div></div><span class="st-param-val">${v.paramB}%</span></div>
+          <div class="hw-bank">${labKnobs('data-vs-bar', v, [['speed', 'SPEED', 0, 100, 55], ['paramA', 'SLANT', 0, 100, 50], ['paramB', 'BEND', 0, 100, 50]], '%')}</div>
           <div class="raw-card-title">PALETTE</div>
           <div class="raw-cluster">${palBtns}</div>
           <div class="raw-note-txt">Drag across the canvas to warp perspective & phase live.</div>
@@ -545,9 +547,7 @@ function mountVisualLab(container, host) {
           <div class="raw-card-title">PALETTE</div>
           <div class="st-swatches">${swatches}</div>
           <div class="raw-card-title">3D DVE TILT</div>
-          <div class="st-param-row"><span class="st-param-lbl">TILT X</span><div class="st-param-bar" data-dve-bar="dveRx"><div class="st-param-fill" style="width:${Math.round(((v.dveRx + 45) / 90) * 100)}%"></div></div><span class="st-param-val">${v.dveRx}°</span></div>
-          <div class="st-param-row"><span class="st-param-lbl">TILT Y</span><div class="st-param-bar" data-dve-bar="dveRy"><div class="st-param-fill" style="width:${Math.round(((v.dveRy + 45) / 90) * 100)}%"></div></div><span class="st-param-val">${v.dveRy}°</span></div>
-          <div class="st-param-row"><span class="st-param-lbl">ROT Z</span><div class="st-param-bar" data-dve-bar="dveRz"><div class="st-param-fill" style="width:${Math.round(((v.dveRz + 45) / 90) * 100)}%"></div></div><span class="st-param-val">${v.dveRz}°</span></div>
+          <div class="hw-bank">${labKnobs('data-dve-bar', v, [['dveRx', 'TILT X', -45, 45, 0], ['dveRy', 'TILT Y', -45, 45, 0], ['dveRz', 'TURN', -45, 45, 0]], '°')}</div>
           <button type="button" class="p-btn" data-vp-act="dve-reset">RESET DVE</button>
         </div>
       </div>`;
@@ -608,20 +608,7 @@ function mountVisualLab(container, host) {
       else if (a === 'snap' && cvs) { const link = document.createElement('a'); link.download = 'stellate-' + v.mode + '.png'; link.href = cvs.toDataURL('image/png'); link.click(); }
       else if (a === 'full' && cvs && cvs.requestFullscreen) cvs.requestFullscreen().catch(() => {});
     }));
-    container.querySelectorAll('[data-vs-bar]').forEach(bar => {
-      const k = bar.getAttribute('data-vs-bar');
-      let down = false;
-      const upd = ev => {
-        const r = bar.getBoundingClientRect();
-        const val = Math.round(clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1) * 100);
-        v[k] = val;
-        bar.querySelector('.st-param-fill').style.width = val + '%';
-        bar.parentElement.querySelector('.st-param-val').textContent = val + '%';
-      };
-      bar.addEventListener('pointerdown', ev => { down = true; bar.setPointerCapture(ev.pointerId); upd(ev); });
-      bar.addEventListener('pointermove', ev => { if (down) upd(ev); });
-      bar.addEventListener('pointerup', () => { down = false; });
-    });
+    bindLabKnobs(container, 'data-vs-bar', v);
   } else if (v.sub === 'paint') {
     const cvs = container.querySelector('#st-paint-cvs');
     const ctx = cvs ? cvs.getContext('2d') : null;
@@ -666,22 +653,7 @@ function mountVisualLab(container, host) {
       else if (a === 'dve-reset') { v.dveRx = 0; v.dveRy = 0; v.dveRz = 0; mountVisualLab(container, host); }
       else if (a === 'send-video' && cvs && host && host.sendImageToVideo) host.sendImageToVideo(cvs.toDataURL('image/png'), 'PAINT FRAME', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz });
     }));
-    container.querySelectorAll('[data-dve-bar]').forEach(bar => {
-      const k = bar.getAttribute('data-dve-bar');
-      let down = false;
-      const upd = ev => {
-        const r = bar.getBoundingClientRect();
-        const t = clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1);
-        const deg = Math.round(t * 90 - 45);
-        v[k] = deg;
-        bar.querySelector('.st-param-fill').style.width = Math.round(t * 100) + '%';
-        bar.parentElement.querySelector('.st-param-val').textContent = deg + '°';
-        if (cvs) cvs.style.transform = `perspective(700px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg)`;
-      };
-      bar.addEventListener('pointerdown', ev => { down = true; bar.setPointerCapture(ev.pointerId); upd(ev); });
-      bar.addEventListener('pointermove', ev => { if (down) upd(ev); });
-      bar.addEventListener('pointerup', () => { down = false; });
-    });
+    bindLabKnobs(container, 'data-dve-bar', v, () => { if (cvs) cvs.style.transform = `perspective(700px) rotateX(${v.dveRx}deg) rotateY(${v.dveRy}deg) rotateZ(${v.dveRz}deg)`; });
   } else {
     const inp = container.querySelector('#st-pic-search');
     if (inp) inp.addEventListener('input', () => { v.picFilter = inp.value; mountVisualLab(container, host); });
@@ -1191,14 +1163,8 @@ function mountRacks(container, host) {
         <div class="raw-card-title">GENERATION-LOSS & TAPE WEAR LAB</div>
         <div class="raw-cluster">${presetBtns}</div>
         <div class="st-vis-layout">
+          <div class="hw-bank">${labKnobs('data-ls-k', ls, [['speed', 'SPEED', 0, 100, 98], ['wow', 'WOW', 0, 100, 28], ['hiss', 'HISS', 0, 100, 22], ['drive', 'DRIVE', 0, 100, 34], ['fb', 'FEEDBACK', 0, 100, 48]], '%')}</div>
           <div class="raw-col">
-            <div class="st-param-row"><span class="st-param-lbl">SPEED</span><div class="st-param-bar" data-ls-k="speed"><div class="st-param-fill" style="width:${ls.speed}%"></div></div><span class="st-param-val">${ls.speed}%</span></div>
-            <div class="st-param-row"><span class="st-param-lbl">WOW/FLUT</span><div class="st-param-bar" data-ls-k="wow"><div class="st-param-fill" style="width:${ls.wow}%"></div></div><span class="st-param-val">${ls.wow}%</span></div>
-            <div class="st-param-row"><span class="st-param-lbl">HISS</span><div class="st-param-bar" data-ls-k="hiss"><div class="st-param-fill" style="width:${ls.hiss}%"></div></div><span class="st-param-val">${ls.hiss}%</span></div>
-          </div>
-          <div class="raw-col">
-            <div class="st-param-row"><span class="st-param-lbl">DRIVE</span><div class="st-param-bar" data-ls-k="drive"><div class="st-param-fill" style="width:${ls.drive}%"></div></div><span class="st-param-val">${ls.drive}%</span></div>
-            <div class="st-param-row"><span class="st-param-lbl">FEEDBACK</span><div class="st-param-bar" data-ls-k="fb"><div class="st-param-fill" style="width:${ls.fb}%"></div></div><span class="st-param-val">${ls.fb}%</span></div>
             <button type="button" class="p-btn t-green" data-ls-act="apply">APPLY AGING TO SONG</button>
           </div>
         </div>
@@ -1212,20 +1178,7 @@ function mountRacks(container, host) {
     if (p) Object.assign(ls, { preset: p.id, speed: p.speed, wow: p.wow, hiss: p.hiss, drive: p.drive, fb: p.fb });
     mountRacks(container, host);
   }));
-  container.querySelectorAll('[data-ls-k]').forEach(bar => {
-    const k = bar.getAttribute('data-ls-k');
-    let down = false;
-    const upd = ev => {
-      const r = bar.getBoundingClientRect();
-      const val = Math.round(clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1) * 100);
-      ls[k] = val;
-      bar.querySelector('.st-param-fill').style.width = val + '%';
-      bar.parentElement.querySelector('.st-param-val').textContent = val + '%';
-    };
-    bar.addEventListener('pointerdown', ev => { down = true; bar.setPointerCapture(ev.pointerId); upd(ev); });
-    bar.addEventListener('pointermove', ev => { if (down) upd(ev); });
-    bar.addEventListener('pointerup', () => { down = false; });
-  });
+  bindLabKnobs(container, 'data-ls-k', ls);
   container.querySelectorAll('[data-ls-act]').forEach(b => b.addEventListener('click', () => {
     if (host && host.applyLossPreset) host.applyLossPreset(ls.preset);
   }));

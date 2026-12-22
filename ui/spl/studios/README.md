@@ -14,6 +14,8 @@ with the constructors in the [room library](../libraries/room.spl):
 - `tuning`, if the music needs one: `"RAST"`, `"BAYATI"`, `"SHUR"`, `"HOMAYUN"`, `"CHAHARGAH"`, `"SLENDRO"`, `"PELOG"`,
   `"JUST"`, `"PYTHAGOREAN"`, `"MEANTONE"`, `"19 EQUAL"` or `"24 EQUAL"`. The room opens in it.
 - `steps: true` for a sixteen-step sequencer under the rack, `knobs` for the few controls drawn big, `tempo`, `track`.
+  Each control is a `knobrange(module, knob, label, lo, hi)`, or a `sliderrange` of the same five for settings read
+  against each other: an envelope's times, a mixer's levels. The first number is the left stop (a slider's bottom).
 - `lesson`, a list of `step(goal, show, ask, check, recap)`. SHOW is what the room does once while you watch:
   `cable`, `uncable`, `turn`, `hold`, `listen`, `tune`, `setstep`, `slideon`, `accenton`. CHECK is what it waits for:
   `patched`, `unpatched`, `turned`, `played`, `tuned`, `slides`, `accents`, `changed`, or `both` of two.

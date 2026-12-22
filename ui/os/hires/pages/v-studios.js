@@ -128,7 +128,7 @@ function knobs(spec, x, y, w, h) {
   G.fill(x, y, w, h, 'ink');
   const part = (spec.parts || []).find((/** @type {{ track: number }} */ q) => U.room.progs && U.room.progs[q.track] === U.room.prog);
   K.label('room.knobsHead', x + 8, y + 10, w - 16, part ? String(part.label).toUpperCase() + ' KNOBS' : 'BIG KNOBS', 'g10', 'small');
-  const list = /** @type {{ module: string, knob: string, label: string, lo?: number, hi?: number }[]} */ (spec.knobs || []);
+  const list = /** @type {{ module: string, knob: string, label: string, lo?: number, hi?: number, slider?: boolean }[]} */ (spec.knobs || []);
   const own = !spec.steps, ph = own ? 34 : 0; // (no sequencer: its PLAY under the knobs)
   const cell = Math.min(92, Math.floor((h - 22 - ph) / Math.max(1, Math.ceil(list.length / 2)))), cw = Math.floor((w - 8) / 2);
   if (own) K.button('room.playKnobs', x + 6, y + h - 30, w - 12, 24, { cmd: 'room.play', label: A.playing() ? 'STOP' : 'PLAY', icon: A.playing() ? 'stop' : 'play', font: 'ui' });
@@ -137,18 +137,15 @@ function knobs(spec, x, y, w, h) {
     const kx = x + 4 + (i % 2) * cw, ky = y + 22 + Math.floor(i / 2) * cell, cx = kx + cw / 2, cy = ky + 26, R = 20;
     // its travel: the room's own (knobrange), else the module's (os/app/rooms.js)
     const tr = A.roomTravel(b, k), lo = tr.lo, hi = tr.hi, at = tr.at, to = tr.to;
-    const t = at(k.value), a = (-135 + 270 * t) * Math.PI / 180;
-    // the arc of its travel, lit up to where it is
-    for (let q = 0; q <= 24; ++q) { const u = q / 24, aa = (-135 + 270 * u) * Math.PI / 180; G.disc(cx + Math.sin(aa) * (R + 6), cy - Math.cos(aa) * (R + 6), 1.6, u <= t ? 'amber' : 'g3'); }
-    G.disc(cx, cy, R + 1, 'black'); G.disc(cx, cy, R, 'g11'); G.disc(cx, cy, R * 0.62, 'g13');
-    G.line(cx + Math.sin(a) * 4, cy - Math.cos(a) * 4, cx + Math.sin(a) * R, cy - Math.cos(a) * R, 'black', 3);
+    const t = at(k.value);
+    if (b.slider) G.slider(cx, cy - R - 4, 2 * R + 8, t); else G.knob(cx, cy, R, t, { bi: lo < 0 && lo === -hi });
     K.elide('room.knob.l' + i, kx + 2, ky + 60, cw - 4, b.label.toUpperCase(), 'white', 'small', 'center');
     const show = Math.round(t * 100) + '%'; // (read as a knob on a panel is: how far round)
     K.elide('room.knob.v' + i, kx, ky + 72, cw, show, 'amber', 'small', 'center');
     const set = (/** @type {number} */ v) => C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, lo, hi) });
     K.region(cx - R - 6, cy - R - 6, 2 * R + 12, 2 * R + 12, { id: 'room.knob.' + i, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
       tip: 'Drag up or down to turn ' + b.module + ' ' + b.knob, get: () => k.value, set, min: lo, max: hi, def: clamp(k.def, lo, hi),
-      down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (qx, qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(to(d.turn0 + (d.y0 - qy) / 140)); },
+      move: (_, qy) => { const u = K.turned(t, qy); if (u != null) set(to(u)); },
       dbl: () => set(clamp(k.def, lo, hi)), wheel: d => set(to(t + d / 60)) });
   });
 }

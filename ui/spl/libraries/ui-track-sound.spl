@@ -141,11 +141,11 @@ def _render_row_sound(tr, ti, col, ctx)
     src_bay,
     p_el("div", "raw-flt-bay", [
       p_menu("filter", flt_lbl, "filter_pick", {track: ti, pad: 0}, flt_i > 0, flt_i > 0 ? "cyan" : "", "Choose filter model"),
-      p_el("div", "raw-inline-sliders", [
-        p_slider("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, def: 100, mod: {track: ti, pad: 0, dst: "CUTOFF"}}),
-        p_slider("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, def: 20, mod: {track: ti, pad: 0, dst: "RESONANCE"}}),
-        p_slider("DRV", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", def: 0, mod: {track: ti, pad: 0, dst: "DRIVE"}}),
-        p_slider("GRT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", def: 0, mod: {track: ti, pad: 0, dst: "GRIT"}})
+      p_el("div", "raw-flt-knobs", [
+        p_knob("CUT", 0, 127, 1, cut_v, str(cut_v), {do: "se_patch_field", track: ti, pad: 0, path: ["cut"], label: "CUTOFF", num: true, quiet: true}, {col: col, name: "CUTOFF", def: 100, route: {track: ti, pad: 0, dst: "CUTOFF"}}),
+        p_knob("RES", 0, 127, 1, res_v, str(res_v), {do: "se_patch_field", track: ti, pad: 0, path: ["res"], label: "RESONANCE", num: true, quiet: true}, {col: col, name: "RESONANCE", def: 20, route: {track: ti, pad: 0, dst: "RESONANCE"}}),
+        p_knob("DRIVE", 0, 100, 1, drv_v, str(drv_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["drive"], label: "DRIVE", num: true, quiet: true}, {col: "#E52521", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "DRIVE"}}),
+        p_knob("GRIT", 0, 100, 1, grt_v, str(grt_v) + "%", {do: "se_patch_field", track: ti, pad: 0, path: ["grit"], label: "GRIT", num: true, quiet: true}, {col: "#F07C00", unit: "%", def: 0, route: {track: ti, pad: 0, dst: "GRIT"}})
       ])
     ]),
     env_block,

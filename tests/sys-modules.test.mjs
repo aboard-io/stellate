@@ -11,6 +11,7 @@ function loadSysModules() {
   ctx.window = ctx;
   ctx.globalThis = ctx;
   vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'hw-controls.js'), 'utf8'), ctx, { filename: 'hw-controls.js' });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'sys-previews.js'), 'utf8'), ctx, { filename: 'sys-previews.js' });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'sys-modules.js'), 'utf8'), ctx, { filename: 'sys-modules.js' });
   return { M: ctx.S88SysModules, P: ctx.S88SysPreviews };

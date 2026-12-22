@@ -100,29 +100,17 @@ function keyName(k) {
 function renderMiniKnob(label, value, min, max, skin, unit) {
   const valNum = Number.isFinite(Number(value)) ? Number(value) : min;
   const valTxt = (unit ? String(Math.round(valNum * 10) / 10) + unit : String(Math.round(valNum * 10) / 10));
-  if (root.S88HwControls && root.S88HwControls.renderKnobHtml) {
-    return root.S88HwControls.renderKnobHtml({
-      skin: skin || 'master',
-      size: 'sm',
-      min,
-      max,
-      step: Math.max(0.01, (max - min) / 100),
-      value: valNum,
-      def: valNum,
-      label: String(label || '').toUpperCase().slice(0, 8),
-      valueText: valTxt.slice(0, 7),
-    });
-  }
-  const u = clamp((valNum - min) / Math.max(0.0001, max - min), 0, 1);
-  const deg = (-135 + u * 270).toFixed(1);
-  return `<div class="sys-prev-knob-fb" title="${esc(label)}: ${esc(valTxt)}">
-    <span class="sys-prev-knob-lbl">${esc(String(label || '').toUpperCase().slice(0, 8))}</span>
-    <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-      <circle cx="18" cy="18" r="13" fill="var(--rec)" stroke="var(--ink)" stroke-width="1.2"/>
-      <g transform="rotate(${deg} 18 18)"><line x1="18" y1="16" x2="18" y2="6" stroke="#E52521" stroke-width="2"/></g>
-    </svg>
-    <span class="sys-prev-knob-val">${esc(valTxt.slice(0, 7))}</span>
-  </div>`;
+  return root.S88HwControls.renderKnobHtml({
+    skin: skin || 'master',
+    size: 'sm',
+    min,
+    max,
+    step: Math.max(0.01, (max - min) / 100),
+    value: valNum,
+    def: valNum,
+    label: String(label || '').toUpperCase().slice(0, 8),
+    valueText: valTxt.slice(0, 7),
+  });
 }
 
 const SKIN_FACEPLATE_BG = {

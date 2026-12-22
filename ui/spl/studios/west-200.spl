@@ -17,7 +17,7 @@ let room = {
           turn("259 COMPLEX 1", "FM INDEX", 0)],
   knobs: [knobrange("259 COMPLEX 1", "TIMBRE", "Timbre", 0, 1), knobrange("259 COMPLEX 1", "FM INDEX", "FM index", 0, 1),
           knobrange("259 COMPLEX 1", "MOD FREQ", "Mod freq", 0.25, 4), knobrange("292 GATES 1", "FALL 1", "Strike fall", 50, 1500),
-          knobrange("281 FUNCTIONS 1", "ATTACK 1", "Rise", 0.01, 1), knobrange("281 FUNCTIONS 1", "DECAY 1", "Fall", 0.01, 1)],
+          sliderrange("281 FUNCTIONS 1", "ATTACK 1", "Rise", 0.01, 1), sliderrange("281 FUNCTIONS 1", "DECAY 1", "Fall", 0.01, 1)],
   # the key goes round from the start: each cable changes what you hear as it plays
   lesson: [
     step("Hear the complex oscillator",
