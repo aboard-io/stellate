@@ -8932,8 +8932,9 @@ or written, as the block that makes it; MANGLER DESIGN shows it beside the board
   and HARMONY VOICE (HARMONY's added voice alone, for a copy of the pattern on another track: the two tracks together
   are HARMONY, note for note at CHANCE 100).
 - Only in SPL: CANON (a following voice: DELAY steps later, UP or DOWN scale steps), ANSWER (a fugue's answer: the
-  subject a fifth up, the chord's fifth answered a fourth up, after WAIT bars) and CALL (call and response: BARS as
-  written, then BARS thinned, softer and lifted).
+  subject a fifth up, the chord's fifth answered a fourth up, after WAIT bars), CALL (call and response: BARS as
+  written, then BARS thinned, softer and lifted), CASCADE (each note sets off COUNT more, each some scale steps on,
+  later and softer) and SWELL (the loudness filled in from FROM to TO over BARS bars).
 
 **The machine's own, written in SPL** (2026-12-12). CHORD, HARMONY, ROLL, ECHO and SPLIT are no longer C++: each is
 its script in `ui/spl/mangles/` (`chord.spl` ...), a block that says `copies = ...` (EMIT, 49), and the machine plays

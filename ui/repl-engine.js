@@ -60,6 +60,11 @@ const CMD_SPECS = [
   { cmd: 'meter', cat: 'SESSION', syntax: 'meter [num/den]', desc: 'Show or set song time signature (e.g. 4/4, 3/4, 7/8, 11/8, 13/16)', example: 'meter 7/8', takesArgs: true },
   { cmd: 'len', cat: 'COMPOSE', syntax: 'len [1..256]', desc: 'Show or set active pattern length in steps (1..256)', example: 'len 19', takesArgs: true },
   { cmd: 'euclid', cat: 'COMPOSE', syntax: 'euclid <hits> [steps=16] [pitch]', desc: 'Generate an evenly-spaced Euclidean rhythm or motif', example: 'euclid 5 16', takesArgs: true },
+  { cmd: 'cloud', cat: 'COMPOSE', syntax: 'cloud [low-high ...] [hits n ...] [vel n ...] [hold n ...] [low|mid|high|even] [bars n] [seed n] [chromatic] | cloud again', desc: 'Notes at random in the key, inside bounds that move: two values go from the first to the last. again: another draw', example: 'cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low', takesArgs: true },
+  { cmd: 'vel', cat: 'COMPOSE', syntax: 'vel [1..127 ...] [slow|fast]', desc: 'How loud the notes are, filled in from the first to the last. slow: most of the change comes late; fast: early', example: 'vel 40 110', takesArgs: true },
+  { cmd: 'pitch', cat: 'COMPOSE', syntax: 'pitch [note ...] [slow|fast] [chromatic]', desc: 'The pitch of the notes, filled in from the first to the last in the key; their rhythm stays', example: 'pitch c3 c5', takesArgs: true },
+  { cmd: 'hold', cat: 'COMPOSE', syntax: 'hold [steps ...] [slow|fast]', desc: 'How long the notes sound, in steps or as 1/8, filled in from the first to the last', example: 'hold 0.5 4', takesArgs: true },
+  { cmd: 'cascade', cat: 'COMPOSE', syntax: 'cascade <1..32> [step n ...] [up n ...] [every n ...] [fade %] [on steps]', desc: 'Each note sets off later ones, each from the one before: scale steps, semitones, steps later, softer', example: 'cascade 4 step 2 every 3 fade 20', takesArgs: true },
   { cmd: 'slide', cat: 'COMPOSE', syntax: 'slide [steps] | slide off [steps]', desc: 'Glide into the notes on these steps (numbered from 0, as rows shows them)', example: 'slide 3 7 10-11', takesArgs: true },
   { cmd: 'accent', cat: 'COMPOSE', syntax: 'accent [steps] | accent off [steps]', desc: 'Accent the notes on these steps (numbered from 0, as rows shows them)', example: 'accent 0 6 12', takesArgs: true },
   { cmd: 'cutoff', cat: 'SOUND', syntax: 'cutoff [0..127 ...] | cutoff off', desc: 'Hold the filter cutoff, or sweep it through several values, over the pattern or measures', example: 'cutoff 20 110', takesArgs: true },
@@ -118,6 +123,7 @@ function create(host) {
   let unit = 0; // the steps a written note takes (unit 1/8: 2), or 0: a bar is shared by what is written in it
   let gate = 100; // how much of its place a written note sounds, in percent
   let clipboard = null;
+  let lastCloud = null; // { args, seed }: what `cloud again` draws anew
   let links = []; // [{ label, line }]
   let hist = [];
   let histIdx = 0;
@@ -1096,6 +1102,142 @@ function create(host) {
     setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
   }
 
+  // ---- cloud, vel, pitch, hold and cascade: the notes in scope reshaped as one phrase
+  // fn(notes, total) has the scope's notes from step 0, on through every section it covers, and gives { notes } (or
+  // { error }); len: a new length for a whole pattern
+  function reshape(w, fn, label, len) {
+    const sc = readScopedNotes(w), resolved = resolveScopedTargets(w);
+    if (sc.error || resolved.error) return { ok: false, error: sc.error || resolved.error };
+    const cut = resolved.targets[0].isMeasureScoped;
+    const total = cut ? resolved.targets.reduce((a, x) => a + x.stepHi - x.stepLo, 0) : len || (sc.pat ? sc.pat.len : Math.max(16, w.barSteps));
+    const made = fn(sc.notes.map(x => Object.assign({}, x, { v: x.v != null ? x.v : 100, l: x.l || 1 })), total);
+    if (made.error) return { ok: false, error: made.error };
+    let base = 0;
+    const res = applyScopedEdit(w, ctx => {
+      const from = base, to = cut ? base + ctx.stepHi - ctx.stepLo : Infinity;
+      if (cut) base = to;
+      return { notes: made.notes.filter(x => x.s >= from && x.s < to).map(x => Object.assign({}, x, { s: x.s - from + ctx.stepLo })), len: cut ? ctx.workLen : total };
+    }, label);
+    return res.ok ? Object.assign(res, { made, total }) : res;
+  }
+  // the words of a line sorted under the option each follows: c3-c4 hits 4 8 -> { '': ['c3-c4'], hits: ['4', '8'] }
+  function readOptions(args, names) {
+    const out = { '': [] };
+    let at = '';
+    for (const t of args.map(x => x.toLowerCase())) {
+      if (names.includes(t)) { if (out[t]) return { error: t + ' is written twice.' }; at = t; out[t] = []; } else out[at].push(t);
+    }
+    const bare = names.find(n => out[n] && !out[n].length);
+    return bare ? { error: bare + ' needs a number after it.' } : out;
+  }
+  // numbers, each a value or a low-high range: [[lo, hi], ...]; null where one is not, or is out of bounds
+  function readRanges(toks, lo, hi, one) {
+    const out = [];
+    for (const t of toks) {
+      let r = one(t);
+      if (r == null || !(r >= 0)) { const m = t.match(/^(.*[^-])-([^-].*)$/), a = m && one(m[1]), b = m && one(m[2]); r = m && a >= 0 && b >= 0 ? [a, b] : null; } else r = [r, r];
+      if (!r || r.some(v => !(v >= lo && v <= hi))) return null;
+      out.push(r);
+    }
+    return out;
+  }
+  const plainNum = t => /^\d+(\.\d+)?$|^\.\d+$/.test(t) ? Number(t) : -1;
+  const lenNum = t => { const m = /^1\/(1|2|4|8|16|32)$/.exec(t); return m ? 16 / Number(m[1]) : plainNum(t); };
+  const WEIGHTS = ['low', 'mid', 'high', 'even'];
+  function cloudCmd(args, push) {
+    const usage = 'Usage: cloud c3-c4 c5-c6 hits 4 12 vel 40 110 hold 1 4 low · cloud again';
+    const w = where();
+    if (!w) { push('err', 'No active track.'); return; }
+    let seed = 1;
+    if (args.length === 1 && /^again$/i.test(args[0])) {
+      if (!lastCloud) { push('err', 'No cloud to draw again yet. Try: cloud c3-c5 hits 8'); return; }
+      args = lastCloud.args; seed = lastCloud.seed + 1;
+    }
+    const flags = args.map(x => x.toLowerCase()), weight = flags.filter(t => WEIGHTS.includes(t)).map(t => t.toUpperCase()), free = flags.includes('chromatic');
+    const o = readOptions(flags.filter(t => !WEIGHTS.includes(t) && t !== 'chromatic'), ['hits', 'vel', 'hold', 'bars', 'seed']);
+    if (o.error) { push('err', o.error); return; }
+    const padNum = t => /^\d+$/.test(t) ? Number(t) : PADS.indexOf(t);
+    const pitch = o[''].length ? readRanges(o[''], 0, w.drum ? 7 : 127, w.drum ? padNum : parseKey) : [w.drum ? [0, 7] : [48, 72]];
+    if (!pitch) { push('err', w.drum ? 'On drums the range is pads: cloud kick-hat (' + PADS.join(' ') + ')' : usage); return; }
+    const ask = (name, dflt, lo, hi, one, say) => { const r = o[name] ? readRanges(o[name], lo, hi, one) : dflt; if (!r) push('err', name + ' is ' + say + '.'); return r; };
+    const most = Math.max(1, Math.floor(w.barSteps / (unit || 1))), some = Math.min(8, most); // (one a place, a place a step or a unit)
+    const hits = ask('hits', [[some, some]], 0, most, plainNum, 'notes a bar, 0 to ' + most + ', e.g. hits ' + Math.ceil(most / 4) + ' ' + most); if (!hits) return;
+    const vel = ask('vel', [[80, 110]], 1, 127, plainNum, '1 to 127, or a range, e.g. vel 40-60 90-110'); if (!vel) return;
+    const hold = ask('hold', [[unit || 2, unit || 2]], 0.05, 256, lenNum, 'steps or 1/8, or a range, e.g. hold 1 4'); if (!hold) return;
+    if (hits.some(r => r[0] !== r[1])) { push('err', 'hits takes single numbers: hits 4 12 goes from 4 a bar to 12'); return; }
+    const whole = (name, hi) => o[name].length === 1 && /^\d+$/.test(o[name][0]) && Number(o[name][0]) <= hi ? Number(o[name][0]) : -1;
+    if (o.seed && (seed = whole('seed', 999999)) < 0) { push('err', 'seed is one whole number, 0 to 999999.'); return; }
+    let len = 0;
+    if (o.bars) {
+      const longest = Math.floor(256 / w.barSteps), n = whole('bars', longest);
+      if (w.measures) { push('err', 'The measures you are in say how long it is. Leave out bars.'); return; }
+      if (n < 1) { push('err', 'bars is 1 to ' + longest + '.'); return; }
+      len = n * w.barSteps;
+    }
+    const res = reshape(w, (_, steps) => {
+      const notes = PH().cloud({ steps, bar: w.barSteps, grid: unit || 1, seed, hits: hits.map(r => r[0]), pitch, vel, hold, weight, key: w.s.key || 0, scale: free || w.drum ? null : scaleOf(w.s) });
+      if (gate < 100) notes.forEach(x => { x.l = Math.max(0.05, noteLen(x.l * gate / 100)); });
+      return notes.length ? { notes } : { error: 'No hits, no notes. Try: hits 4 12' };
+    }, 'REPL CLOUD', len);
+    if (!res.ok) { push('err', res.error); return; }
+    // (kept without its seed: `again` gives the next)
+    const at = flags.indexOf('seed');
+    lastCloud = { args: at < 0 ? flags : flags.filter((_, i) => i !== at && i !== at + 1), seed };
+    if (host.hearNotes) host.hearNotes(w.ti, res.made.notes);
+    push('out', 'Cloud on ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + res.count + ' notes over ' + res.total + ' steps, seed ' + seed + '.');
+    setLinks([['AGAIN', 'cloud again'], ['PLAY', 'play'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
+  }
+  function rampCmd(cmd, args, push) {
+    const w = where(), ph = PH();
+    if (!w) { push('err', 'No active track.'); return; }
+    if (cmd === 'pitch' && w.drum) { push('err', 'Drums keep their pads. Try: vel 40 110'); return; }
+    const text = x => cmd === 'vel' ? String(x.v != null ? x.v : 100) : cmd === 'hold' ? String(noteLen(x.l)) : ph.name(x.n, w.s.key || 0, scaleOf(w.s));
+    const say = ns => ns.slice(0, 32).map(text).join(' ') + (ns.length > 32 ? ' ...' : '');
+    if (!args.length) {
+      const sc = readScopedNotes(w);
+      if (sc.error) push('err', sc.error); else push('out', formatScope(w) + ': ' + (sc.notes.length ? cmd + ' ' + say(sc.notes) : 'no notes') + '.');
+      return;
+    }
+    const toks = args.map(x => x.toLowerCase()), curve = toks.includes('slow') ? 3 : toks.includes('fast') ? -3 : 0, free = cmd === 'pitch' && toks.includes('chromatic');
+    const vals = toks.filter(t => t !== 'slow' && t !== 'fast' && !(free && t === 'chromatic')).map(cmd === 'pitch' ? parseKey : cmd === 'hold' ? lenNum : plainNum);
+    const [lo, hi] = { vel: [1, 127], pitch: [0, 127], hold: [0.05, 256] }[cmd];
+    if (!vals.length || vals.some(v => !(v >= lo && v <= hi))) { push('err', 'Usage: ' + { vel: 'vel 40 110 · vel 40 110 60 · vel 40 110 slow (1 to 127)', pitch: 'pitch c3 c5 · pitch c3 c5 g4 · pitch c3 c5 fast · pitch c3 c5 chromatic', hold: 'hold 0.5 4 · hold 1/16 1/4 · hold 4 1 slow (in steps)' }[cmd]); return; }
+    const res = reshape(w, ns => ns.length ? { notes: ph.ramp(ns, cmd, vals, { curve, key: w.s.key || 0, scale: free ? null : scaleOf(w.s) }) } : { error: 'No notes in active scope.' }, 'REPL ' + cmd.toUpperCase());
+    if (!res.ok) { push('err', res.error); return; }
+    if (cmd !== 'vel' && host.hearNotes) host.hearNotes(w.ti, res.made.notes); // (what is heard here is all as loud: play tells)
+    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + cmd + ' ' + say(res.made.notes) + '.');
+    setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
+  }
+  function cascadeCmd(args, push) {
+    const w = where(), ph = PH();
+    if (!w) { push('err', 'No active track.'); return; }
+    const o = readOptions(args, ['step', 'up', 'every', 'fade', 'on']);
+    if (o.error) { push('err', o.error); return; }
+    const count = o[''].length === 1 && /^\d+$/.test(o[''][0]) ? Number(o[''][0]) : 0;
+    if (count < 1 || count > ph.CASCADE_MAX) { push('err', 'Usage: cascade 4 step 2 every 3 fade 20 · cascade 6 step 2 -1 every 3 2 1 on 0 8 (1 to ' + ph.CASCADE_MAX + ' notes)'); return; }
+    if (w.drum && (o.step || o.up)) { push('err', 'Drums keep their pads. Try: cascade 4 every 3 fade 20'); return; }
+    const list = (name, lo, hi, what) => {
+      if (!o[name]) return [];
+      const l = o[name].map(t => /^[+-]?\d+$/.test(t) ? Number(t) : NaN);
+      if (l.some(v => !(v >= lo && v <= hi))) { push('err', name + ' is ' + what + ', ' + lo + ' to ' + hi + '.'); return null; }
+      return l;
+    };
+    const step = list('step', -14, 14, 'steps of the scale'), up = step && list('up', -24, 24, 'semitones'), every = up && list('every', 1, 64, 'steps later'), fade = every && list('fade', -50, 95, '% softer each time');
+    if (!fade) return;
+    if (fade.length > 1) { push('err', 'fade is one number.'); return; }
+    const on = o.on ? parseSteps(o.on) : null;
+    if (o.on && !on) { push('err', 'on takes steps, as rows shows them: on 0 8'); return; }
+    const res = reshape(w, (ns, end) => {
+      if (!ns.length) return { error: 'No notes in active scope.' };
+      const r = ph.cascade(ns, { count, end, step: step.length || up.length || w.drum ? step : [1], up, every, fade: fade.length ? fade[0] : 20, on, key: w.s.key || 0, scale: scaleOf(w.s) });
+      return r.added ? r : { error: on && !ns.some(x => on.has(x.s)) ? 'No note on ' + [...on].join(' ') + '.' : r.full ? 'This pattern is full.' : 'Nothing to add: what it sets off falls past the end, off the keyboard or on notes already there.' };
+    }, 'REPL CASCADE');
+    if (!res.ok) { push('err', res.error); return; }
+    if (host.hearNotes) host.hearNotes(w.ti, res.made.notes);
+    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + res.made.added + ' notes added' + (res.made.past ? '; ' + res.made.past + ' past the end left out' : '') + (res.made.full ? '; stopped, the pattern is full' : '') + '.');
+    setLinks([['PLAY', 'play'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
+  }
+
   const VAR_LETTER = i => String.fromCharCode(65 + i);
   function parseKey(t) {
     if (/^\d+$/.test(t)) return Number(t);
@@ -1419,6 +1561,9 @@ function create(host) {
       push('out', 'EDIT: append <phrase> · show · rows · style notes|intervals|tracker · hear · abc [notes]');
       push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
       push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
+      push('out', 'CLOUD: cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low  (random notes in the key, their bounds moving) · cloud again (another draw) · also hold 1 4, bars 4, seed 7, chromatic');
+      push('out', 'RAMPS: vel 40 110 · pitch c3 c5 · hold 0.5 4  (the notes between fill in) · vel 40 110 slow (or fast)');
+      push('out', 'CASCADE: cascade 4 step 2 every 3 fade 20  (each note sets off 4 more) · cascade 6 step 2 -1 every 3 2 1 on 0 8');
       push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
       push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
       push('out', 'DRUMS: drums kick x... snare ....x... hat x.x.  (X hits harder; the pads: kick snare clap hat open tom rim bell)');
@@ -1440,7 +1585,7 @@ function create(host) {
     }
     push('out', 'STELLATE 88 CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
-    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · unit · gate · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
+    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · unit · gate · cloud · vel · pitch · hold · cascade · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
     push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
   }
 
@@ -1995,6 +2140,12 @@ function create(host) {
         return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
       }
       if (cmd === 'slide' || cmd === 'accent') { markNotes(cmd, args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
+      // (vel = 3 stays SPL's: a name given a value)
+      if (['cloud', 'vel', 'pitch', 'hold', 'cascade'].includes(cmd) && !/^=/.test(args[0] || '')) {
+        if (!PH()) push('err', 'Phrase tools not loaded.');
+        else if (cmd === 'cloud') cloudCmd(args, push); else if (cmd === 'cascade') cascadeCmd(args, push); else rampCmd(cmd, args, push);
+        return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
+      }
       if (cmd === 'cutoff') { cutoffCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'drums') { drumsCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'mangle') { mangleCmd(args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
@@ -2496,6 +2647,17 @@ function create(host) {
       baseHelp.live = !pat ? 'No pattern' : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || 'No SUBs yet · ' + pat.len + ' steps')
         : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? 'Has a cutoff lane' : 'No cutoff lane yet') + ' · ' + pat.len + ' steps'
           : 'On now: ' + ([...new Set(pat.notes.filter(x => x[flag]).map(x => x.s))].join(' ') || 'none') + ' · notes on ' + [...new Set(pat.notes.map(x => x.s))].slice(0, 24).join(' ');
+      return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
+    }
+    if (['cloud', 'vel', 'pitch', 'hold', 'cascade'].includes(rawCmd)) {
+      const forms = {
+        cloud: [['c3-c4 c5-c6 hits 4 12', 'Climbing and thickening'], ['c3-c6 c4-c5 hits 12 3 vel 110 40', 'Closing in, thinning, fading'], ['c2-c4 low hold 1 4', 'Mostly low, notes lengthening'], ['again', 'Another draw']],
+        vel: [['40 110', 'Louder'], ['110 40', 'Softer'], ['40 110 40', 'Swell'], ['40 110 slow', 'Most of it late'], ['100', 'All the same']],
+        pitch: [['c3 c5', 'Climb'], ['c5 c3 fast', 'Fall, quick at first'], ['c4 c5 g3', 'Up, then down']],
+        hold: [['0.5 4', 'Short to long'], ['4 0.5', 'Long to short'], ['1/8', 'All eighths']],
+        cascade: [['4 step 2 every 3 fade 20', 'Thirds, climbing away'], ['3 up 12 every 4', 'Octaves'], ['6 step 2 -1 every 3 2 1', 'Zigzag, speeding up'], ['4 step -1 every 2 on 0', 'From the first step only']],
+      }[rawCmd];
+      baseHelp.live = rawCmd === 'cloud' ? scaleLive + (unit ? ' · unit 1/' + 16 / unit : '') : w && w.pat ? w.pat.notes.length + ' notes · ' + w.pat.len + ' steps' : 'No pattern';
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (rawCmd === 'mangle' && w && w.tr) {
