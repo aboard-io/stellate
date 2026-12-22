@@ -115,12 +115,11 @@
   },
   "morph.on": {
    "about": "Turns the AUTOMORPH of the operator on or off. On, each note moves through the wavetable set along the path.",
-   "notes": "When the operator does not play the set on the TABLE page, it becomes a TABLE operator on that set.",
+   "notes": "When the operator does not play the set that `table.set` chose, it becomes a TABLE operator on that set.",
    "example": "track.select t=2\ntable.set value=6\nmorph.on",
    "see": [
     "morph.aimPoint",
-    "morph.loop",
-    "op.morphMode"
+    "morph.loop"
    ]
   },
   "morph.loop": {
@@ -191,8 +190,8 @@
   },
   "morph.aimPoint": {
    "about": "Adds a leg to the path that ends at a point in the cube, and turns the AUTOMORPH on.",
-   "notes": "When the set on the TABLE page is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
-   "needs": "a cube on the TABLE page, or room for one: a song holds 64 sets",
+   "notes": "When the set that `table.set` chose is not a cube, the command makes a cube of 2 by 2 by 2 from its first eight frames.",
+   "needs": "a cube chosen with `table.set`, or room for one: a song holds 64 sets",
    "example": "track.select t=2\ntable.set value=36\nmorph.aimPoint x=127 y=64 z=0",
    "see": [
     "morph.move",
@@ -215,7 +214,7 @@
   },
   "morph.move": {
    "about": "Moves the end of a leg to another point in the cube. A leg that ended on a frame ends at the point instead.",
-   "needs": "a cube on the TABLE page, and a leg",
+   "needs": "a cube chosen with `table.set`, and a leg",
    "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.move k=0 x=64 y=127 z=64",
    "see": [
     "morph.point",
@@ -227,7 +226,7 @@
    "args": {
     "value": "The place along the axis, 0 to 127."
    },
-   "needs": "a cube on the TABLE page",
+   "needs": "a cube chosen with `table.set`",
    "example": "track.select t=2\nmorph.aimPoint x=127 y=64 z=0\nmorph.from axis=0 value=30",
    "see": [
     "morph.aimPoint",
@@ -251,86 +250,7 @@
    },
    "example": "track.select t=2\nsound.audition tap=true",
    "see": [
-    "sound.pad",
-    "preset.hear"
-   ]
-  },
-  "sound.toDriver": {
-   "about": "Opens the DRIVER page for the selected sound. There, tables change the pitch, the wave, the pulse width and the filter tick by tick.",
-   "example": "track.select t=1\nsound.toDriver",
-   "see": [
-    "drv.add",
-    "drv.preset",
-    "chips#the-driver"
-   ]
-  },
-  "sound.toChip": {
-   "about": "Opens the CHIP page for the selected sound, with its chip voices and its macros.",
-   "example": "track.select t=1\nsound.toChip",
-   "see": [
-    "chip.add",
-    "chip.start",
-    "chips"
-   ]
-  },
-  "presets.kind": {
-   "about": "Chooses which kind of preset the FILES page lists, and clears the search and the category.",
-   "args": {
-    "v": "0 SOUNDS, 1 KITS, 2 EFFECTS, 3 INSERTS, 4 MANGLES, 5 GROOVES, 6 LIBRARY, 7 VOICES."
-   },
-   "ranges": {
-    "v": "0 to 7"
-   },
-   "example": "presets.kind v=1",
-   "see": [
-    "presets.search",
-    "presets.cat",
-    "preset.load"
-   ]
-  },
-  "presets.feel": {
-   "about": "Shows only the patterns of the LIBRARY that have one feel or tempo.",
-   "args": {
-    "value": "The place in the list of feels, counted from 0. 0 is ALL."
-   },
-   "needs": "the LIBRARY list, which `library.open` shows",
-   "example": "library.open\npresets.feel value=2",
-   "see": [
-    "presets.kind",
-    "library.open"
-   ]
-  },
-  "presets.search": {
-   "about": "Shows only the presets whose name, or whose genre, contains a text.",
-   "args": {
-    "value": "The text to look for, up to 24 characters. Capital and small letters count the same. An empty text shows all."
-   },
-   "example": "presets.kind v=0\npresets.search value=\"acid\"",
-   "see": [
-    "presets.kind",
-    "presets.cat"
-   ]
-  },
-  "presets.cat": {
-   "about": "Shows only the presets of one category.",
-   "args": {
-    "cat": "The name of the category, such as `\"BASS\"` or `\"LEAD\"`. `\"ALL\"` shows every one."
-   },
-   "example": "presets.kind v=0\npresets.cat cat=\"BASS\"",
-   "see": [
-    "presets.kind",
-    "presets.search"
-   ]
-  },
-  "presets.pick": {
-   "about": "Marks a preset in the list. It does not load it.",
-   "args": {
-    "i": "The place in the whole list of that kind, counted from 0."
-   },
-   "example": "presets.kind v=1\npresets.pick i=2",
-   "see": [
-    "preset.load",
-    "presets.kind"
+    "sound.pad"
    ]
   },
   "preset.delete": {
@@ -360,21 +280,7 @@
    "notes": "The presets for `\"op\"` are those of the kind of operator that is there now.",
    "example": "preset.load for=\"patch\" name=\"Squelch acid bass\" t=1",
    "see": [
-    "preset.hear",
-    "presets.kind",
     "sound.keep"
-   ]
-  },
-  "preset.hear": {
-   "about": "Plays a pattern of the library once on the selected track, before you load it.",
-   "args": {
-    "for": "`\"grooves\"` or `\"library\"`.",
-    "name": "The name of the pattern, as the list shows it."
-   },
-   "example": "track.select t=0\npreset.hear for=\"grooves\" name=\"CLUB FOUR ON THE FLOOR\"",
-   "see": [
-    "preset.load",
-    "presets.kind"
    ]
   },
   "solid.add": {

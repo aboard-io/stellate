@@ -10,6 +10,7 @@
 
 let data = {
   name: "ROMANCE FOR HORN", bpm: 76, key: 5, scale: "MAJOR", id: "score-saint-saens-romance",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 3, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

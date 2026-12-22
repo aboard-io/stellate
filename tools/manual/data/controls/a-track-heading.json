@@ -1,0 +1,17 @@
+{
+ "title": "A track heading",
+ "about": "Every track has the same heading. The four small buttons choose what the row of this track shows.",
+ "address": "#/",
+ "controls": [
+  {"name": "Name", "about": "Shows the name of the track. Type a new one in it."},
+  {"name": "M", "about": "Silences the track.", "tip": "Mute"},
+  {"name": "S", "about": "Plays only this track and the others that have it on.", "tip": "Solo"},
+  {"name": "Track actions", "about": "Opens a menu to play a note, open the sound or the editor, set a tuning, rename, copy or remove the track.", "tip": "Track actions"},
+  {"name": "VOL", "range": "0 to 100", "about": "Sets the level of the track.", "tip": "VOL:"},
+  {"name": "Arrange", "about": "Shows the patterns of the track.", "tip": "Switch track to Arrange"},
+  {"name": "Ops / Transforms", "about": "Shows the transform lanes of the track under it.", "tip": "Switch track to Ops / Transforms"},
+  {"name": "Automation Lanes", "about": "Shows the automation lanes of the track under it.", "tip": "Switch track to Automation Lanes"},
+  {"name": "Sound & Mix", "about": "Shows the sound of the track and its part of the mix under it.", "tip": "Switch track to Sound & Mix"},
+  {"name": "Pattern", "about": "Opens the pattern in the note editor. An empty place gives you a new pattern.", "tip": "Click to open Note/Drum Editor"}
+ ]
+}

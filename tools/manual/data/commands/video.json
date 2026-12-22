@@ -557,32 +557,6 @@
     "vid.echo"
    ]
   },
-  "vid.previewMix": {
-   "about": "Shows the scene that is being tried together with all layers, or shows it alone again.",
-   "needs": "a scene that `vid.previewLoop` is trying, with the song stopped.",
-   "example": "go.vid\nvid.previewLoop backdrop=\"SUNRISE\"\nvid.previewMix",
-   "see": [
-    "vid.previewLoop"
-   ]
-  },
-  "vid.previewLoop": {
-   "about": "Plays a scene in a short loop on the video page, without placing it in the song. With no arguments it loops up to four seconds of the sequence from the selected cut, and a second use stops it.",
-   "args": {
-    "backdrop": "The name of a ready-made scene, such as \"THE NEWS\", \"SUNRISE\" or \"WAVES\".",
-    "slot": "A painting, a motion scene or a clip, by its slot.",
-    "generator": "A saved scene of the song, counted from 0.",
-    "k": "A cue to try a change on.",
-    "value": "The ready-made change to try on the cue, from 1 to 23, as in `vid.mangle`.",
-    "before": "1 shows the cue without the change, to compare. 0 shows it with the change."
-   },
-   "needs": "the video page, with the song stopped.",
-   "example": "go.vid\nvid.previewLoop backdrop=\"THE NEWS\"",
-   "see": [
-    "vid.previewMix",
-    "vid.place",
-    "vid.mangle"
-   ]
-  },
   "vid.scrub": {
    "about": "Shows the picture as it is at one moment of the song. A song that plays is stopped.",
    "args": {
@@ -598,16 +572,14 @@
    "about": "Shows the notes of the song above the layers in the sequence, or hides them. They help to line up cuts with the music.",
    "example": "vid.showMusic",
    "see": [
-    "vid.timeZoom",
-    "vid.view"
+    "vid.timeZoom"
    ]
   },
   "vid.sel": {
    "about": "Selects a layer, so that its settings are shown.",
    "example": "vid.sel ch=2",
    "see": [
-    "vid.source",
-    "vid.view"
+    "vid.source"
    ]
   },
   "vid.clipLength": {
@@ -667,8 +639,7 @@
    "example": "vid.place ch=0 bar=0 backdrop=\"WAVES\"\nvid.mangle k=0 rate=50 mirror=1",
    "see": [
     "vid.saveVariation",
-    "vid.independent",
-    "vid.previewLoop"
+    "vid.independent"
    ]
   },
   "vid.independent": {
@@ -696,8 +667,7 @@
    },
    "example": "vid.place ch=1 bar=4 backdrop=\"SUNRISE\"\nvid.findClip k=0 ch=1",
    "see": [
-    "vid.timeZoom",
-    "vid.view"
+    "vid.timeZoom"
    ]
   },
   "vid.generatorName": {
@@ -813,42 +783,6 @@
     "vid.showMusic"
    ]
   },
-  "vid.timeMenu": {
-   "about": "Opens the menu for the number of bars that the sequence shows.",
-   "notes": "The menu opens on the video page. A script uses `vid.timeZoom`.",
-   "example": "go.vid\nvid.timeMenu",
-   "see": [
-    "vid.timeZoom"
-   ]
-  },
-  "vid.scenes": {
-   "about": "Opens the menu of the song's scenes on the video page, where a new scene can be started too.",
-   "example": "go.vid\nvid.scenes",
-   "see": [
-    "vid.place",
-    "vid.more"
-   ]
-  },
-  "vid.more": {
-   "about": "Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist.",
-   "example": "go.vid\nvid.more",
-   "see": [
-    "vid.view",
-    "vid.scenes"
-   ]
-  },
-  "vid.view": {
-   "about": "Chooses which part of the video page is shown.",
-   "args": {
-    "value": "0 the layers, 1 the settings of the whole picture, 2 clip slots, 3 cue list, 4 wipes, 5 playlist, 6 generator settings, 7 film library, 8 paint, 9 motion, 10 solids or 11 the sequence."
-   },
-   "example": "go.vid\nvid.view value=3",
-   "see": [
-    "vid.source",
-    "vid.wipeSheet",
-    "vid.libOpen"
-   ]
-  },
   "vid.cart": {
    "about": "Takes out the cartridge with the typefaces 4 to 11, or puts it back. Without it, words in those faces are drawn in SANS.",
    "example": "vid.cart",
@@ -875,20 +809,8 @@
    },
    "example": "vid.wipeFam value=2",
    "see": [
-    "vid.wipePage",
     "vid.wipeSheet",
     "vid.cueWipe"
-   ]
-  },
-  "vid.wipePage": {
-   "about": "Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one.",
-   "args": {
-    "value": "The page, counted from 0."
-   },
-   "example": "vid.wipePage value=1",
-   "see": [
-    "vid.wipeFam",
-    "vid.wipeSheet"
    ]
   },
   "vid.wipeSheet": {
@@ -987,8 +909,7 @@
    "example": "vid.source ch=1",
    "see": [
     "vid.knob",
-    "vid.preset",
-    "vid.view"
+    "vid.preset"
    ]
   },
   "vid.wipeTry": {
@@ -1453,25 +1374,14 @@
    "example": "vid.social format=\"9:16\"",
    "see": [
     "vid.wide",
-    "vid.titleCard",
-    "vid.snapshot"
+    "vid.titleCard"
    ]
   },
   "vid.titleCard": {
    "about": "Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them.",
    "example": "vid.social format=\"9:16\"\nvid.titleCard",
    "see": [
-    "vid.social",
-    "vid.snapshot"
-   ]
-  },
-  "vid.snapshot": {
-   "about": "Saves the picture that is shown as a PNG file. Its shape follows `vid.social`: 1280 by 720, 720 by 1280 or 1080 by 1080 pixels.",
-   "notes": "The browser puts the file in its folder of downloads.",
-   "example": "vid.social format=\"1:1\"\nvid.snapshot",
-   "see": [
-    "vid.social",
-    "vid.render"
+    "vid.social"
    ]
   },
   "vid.render": {
@@ -1479,7 +1389,6 @@
    "notes": "The browser puts the file in its folder of downloads.",
    "example": "vid.render",
    "see": [
-    "vid.snapshot",
     "vid.social"
    ]
   },
@@ -1605,19 +1514,6 @@
    "about": "Selects an item of the playlist, so that its settings are shown.",
    "example": "vid.boxPick n=0",
    "see": [
-    "vid.boxAdd",
-    "vid.blocksAir"
-   ]
-  },
-  "vid.boxPage": {
-   "about": "Chooses which page of the playlist is shown. A page holds six items.",
-   "args": {
-    "value": "The page, counted from 0."
-   },
-   "needs": "a playlist of more than six items.",
-   "example": "vid.boxAdd\nvid.boxAdd\nvid.boxAdd\nvid.boxAdd\nvid.boxPage value=0",
-   "see": [
-    "vid.boxPick",
     "vid.boxAdd"
    ]
   },
@@ -1629,8 +1525,7 @@
    "see": [
     "vid.boxText",
     "vid.boxBg",
-    "vid.boxMusic",
-    "vid.blocksAir"
+    "vid.boxMusic"
    ]
   },
   "vid.boxDup": {
@@ -1832,8 +1727,7 @@
    },
    "example": "vid.boxEvery n=0 value=2",
    "see": [
-    "vid.boxSkip",
-    "vid.blocksAir"
+    "vid.boxSkip"
    ]
   },
   "vid.boxWipe": {
@@ -1848,14 +1742,6 @@
    "see": [
     "vid.cueWipe",
     "vid.wipeTry"
-   ]
-  },
-  "vid.blocksAir": {
-   "about": "Runs the playlist around and around with its pictures and music, or stops it. The open song comes back when it stops.",
-   "example": "vid.blocksAir",
-   "see": [
-    "vid.boxAdd",
-    "vid.boxEvery"
    ]
   }
  },

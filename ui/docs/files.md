@@ -29,7 +29,7 @@ Table: The ways to save a song
 | **As a picture** | A PNG picture of a floppy disk with the song in its dots. | To send a song as an image. |
 | **As a link (copied)** | An address that holds the song. | To send a small song in a message. |
 
-> **Warning:** A recording that you brought into the Studio is not in the file, the picture or the link. The song has only its number. Keep the recording itself, and see [Samples](samples.md).
+> **Warning:** A recording on an audio track is in the file, and not in the picture or the link. One file holds up to 300 MB of recordings. A sample that you imported for an instrument is in none of the three. Keep its sound file, and see [Samples](samples.md).
 
 ## The song menu
 
@@ -46,6 +46,8 @@ Table: The commands for files
 | **Save > As a file (.json)** | Saves the song in your downloads. |
 | **Save > As a picture** | Opens the picture window. |
 | **Save > As a link (copied)** | Copies an address that holds the song. |
+| **Export: sound, stems, MIDI** | Opens the window for [sound files and MIDI](exporting.md). |
+| **Audio clips: record, edit, warp** | Opens the window for [recordings](recording.md). |
 
 ![The picture window: 1 the picture of the song, 2 saves it, 3 opens another one](img/files-picture.png)
 
@@ -76,13 +78,13 @@ To save a song as a picture:
 
 1. Choose **SONG > Save > As a picture**.
    A window shows a floppy disk. The dots on its label are the song.
-2. Click **DOWNLOAD PNG**.
+2. Click **SAVE THE PICTURE**.
    The browser saves the picture.
 
 To open a song from a picture:
 
 1. Choose **SONG > Open > A saved picture**.
-2. Click **LOAD FLOPPY**.
+2. Click **OPEN A PICTURE**.
    The browser asks for a picture.
 3. Choose the picture.
    The song replaces the open one.
@@ -110,32 +112,8 @@ The name of a song is in its script. To change it:
 1. Open [the script of the open song](#/source/songs/this-song).
    The script starts with the name, the tempo and the key.
 2. Change the text after `name:`. Keep the quotation marks.
-3. Click **RUN / OPEN**.
+3. Click **APPLY**.
    The song has the new name. The next file that you save has it too.
-
-## Files in the full machine
-
-The full machine is the page `machine.html` at the address of the Studio. Its songs are separate from the song of the Studio, and it keeps them in another way.
-
-Table: Differences between the Studio and the full machine
-
-| | The Studio | The full machine |
-| --- | --- | --- |
-| Keeps the open song by itself | Yes | No |
-| Keeps a list of songs in the browser | No | Yes, on the **FILES** page |
-| Saves | `.json`, picture, link | Picture |
-| Opens | `.json`, Studio picture, link | `.json`, its own picture |
-| Recordings travel with the song | No | Yes, in the picture |
-
-The two kinds of picture are not the same, and neither program opens the picture of the other. To take a song from the Studio to the full machine, use a `.json` file. [The FILES page](ref/page-files.md) describes the commands of the full machine.
-
-To save a song in the full machine:
-
-1. Click the name field at the top left, and type a name.
-2. Click the disk button beside the name.
-   The song is in the list on the **FILES** page.
-
-> **Warning:** Save before you close or reload the full machine. A song that you have not saved is lost.
 
 ## In SPL
 

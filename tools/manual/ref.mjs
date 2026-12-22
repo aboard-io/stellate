@@ -11,13 +11,14 @@ import { join } from 'node:path';
 import { COMMAND_PAGES, facts, root } from './facts.mjs';
 import { diff, machine } from './machine.mjs';
 import { index as bookIndex } from '../docs_index.mjs';
+import { controls } from './controls.mjs';
 
 const DATA = join(root, 'tools/manual/data'), OUT = join(root, 'ui/docs/ref');
 const read = (f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
 const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 
 /** the sentences: every file of data/, and what was missing or left over when they were asked for */
-export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), pages: read('pages.json'), controls: read('controls.json') };
+export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), controls: controls() };
 for (const k of ['commands', 'libraries', 'tables']) { const d = join(DATA, k); if (existsSync(d)) for (const f of readdirSync(d).filter(f => f.endsWith('.json'))) words[k][f.slice(0, -5)] = JSON.parse(readFileSync(join(d, f), 'utf8')); }
 
 /** an example's result, as the reader is shown it */
@@ -94,10 +95,6 @@ export async function pages() {
     }
     page('cmd-' + name, title, need('page', 'cmd-' + name, W.about, title), body.concat(relatedPages(W, chapters)));
   }
-  // what a script cannot run
-  { now = 'cmd-screen'; const mine = F.commands.filter(c => !c.spl && !/^menu\./.test(c.id)), menus = F.commands.filter(c => /^menu\./.test(c.id)), W = words.commands.screen || {};
-    page('cmd-screen', 'Commands of the screen only', need('page', 'cmd-screen', W.about, ''), [W.intro || '', '', ...['The full machine', 'Menus'].flatMap((h, i) => ['## ' + h, '', ...rows(h + ': commands a script cannot run', ['Command', 'What it does'], (i ? menus : mine).map(c => ['`' + c.id + '`', need('command', c.id, ((W.commands || {})[c.id] || {}).about, c.tip || c.label)]))])]); }
-
   // ---------------------------------------------------------------- the functions every script has
   { now = 'functions'; const W = words.functions, body = [W.intro || '', '']; over('function', W.functions, new Set(F.functions));
     body.push(...rows('Built-in functions', ['Function', 'What it does'], F.functions.slice().sort().map(f => ['[`' + f + '`](#' + slug(f) + ')', firstSentence(((W.functions || {})[f] || {}).about)])));
@@ -150,21 +147,14 @@ export async function pages() {
   }
   // the REPL's words
   { now = 'ref-repl'; const W = words.repl, cats = [...new Set(F.repl.map(r => r.cat))]; page('ref-repl', 'REPL commands', need('page', 'ref-repl', W.about, ''), [W.intro || '', '', ...cats.flatMap(c => ['## ' + c[0] + c.slice(1).toLowerCase(), '', ...rows(c[0] + c.slice(1).toLowerCase() + ' commands', ['Command', 'Write', 'What it does', 'Example'], F.repl.filter(r => r.cat === c).map(r => ['`' + r.cmd + '`', '`' + r.syntax + '`', need('REPL command', r.cmd, (W.commands || {})[r.cmd], r.desc), '`' + r.example + '`']))]), ...relatedPages(W, chapters)]); }
-  // the keys: the Studio's by hand (data/keys.json), the full machine's from its commands
-  { now = 'ref-keys'; const W = read('keys.json', { groups: [] }), K = F.commands.filter(c => c.keys && c.keys.length); page('ref-keys', 'Keyboard shortcuts', need('page', 'ref-keys', W.about, ''), [W.intro || '', '', ...W.groups.flatMap(g => ['## ' + g.title, '', g.about || '', '', ...rows(g.title, ['Key', 'What it does'], g.keys)]), '## In the full machine', '', ...rows('Keys of the full machine', ['Key', 'Command', 'What it does'], K.map(c => [c.keys.map(keyName).join(' or '), c.spl ? linkTo(c.id) : '`' + c.id + '`', firstSentence(((words.commands[c.page] || {}).commands || {})[c.id]?.about || ((words.commands.screen || {}).commands || {})[c.id]?.about) || plain(c.tip || c.label)])), ...relatedPages(W, chapters)]); }
+  // the keys, by hand (data/keys.json)
+  { now = 'ref-keys'; const W = read('keys.json', { groups: [] }); page('ref-keys', 'Keyboard shortcuts', need('page', 'ref-keys', W.about, ''), [W.intro || '', '', ...W.groups.flatMap(g => ['## ' + g.title, '', g.about || '', '', ...rows(g.title, ['Key', 'What it does'], g.keys)]), ...relatedPages(W, chapters)]); }
   // the controls of the Studio, window by window (data/controls.json: a crawl of the screens, with a sentence each)
   { now = 'ref-controls'; const W = words.controls; page('ref-controls', 'Controls of the Studio', need('page', 'ref-controls', W.about, ''), [W.intro || '', '', ...(W.screens || []).flatMap(s => ['## ' + s.title, '', s.about || '', '', ...(s.address ? ['Open it at [`' + s.address + '`](' + s.address + ').', ''] : []), ...rows('Controls: ' + s.title.toLowerCase(), ['Control', 'Range', 'Function'], s.controls.map(c => ['**' + c.name + '**', c.range || 'Button', need('control', s.title + ' ' + c.name, c.about, '')]))]), ...relatedPages(W, chapters)]); }
-  // the full machine's pages
-  // (in the help of the full machine a step is one string: its first sentence is the step, the rest is its result)
-  const split = s => { const m = /^(.*?[.!?])\s+(?=[A-Z"])(.*)$/.exec(s); return m ? [m[1], m[2]] : [s, '']; };
-  for (const p of F.pages) { now = 'page-' + p.key; const link = c => where.has(c); page(now, pageTitle(p), stop(p.lead), [...(p.about || []).flatMap(x => [x, '']),
-    ...(p.howto || []).flatMap(h => ['## ' + h.title, '', h.to || 'To do this:', '', ...h.steps.flatMap((s, i) => { const [a, b] = split(s); return [(i + 1) + '. ' + a, ...(b ? ['   ' + b] : [])]; }), '']),
-    '## The parts of the page', '', ...(p.areas || []).flatMap(a => ['### ' + sentence(a.name), '', ...(a.where ? ['Place: ' + stop(a.where), ''] : []), ...String(a.text || '').split('\n').flatMap(x => [x, '']), ...((a.cmds || []).some(link) ? ['Commands: ' + a.cmds.filter(link).map(linkTo).join(', ') + '.', ''] : [])]), ...relatedPages(p, chapters)]); }
   return { pages: out, miss, left, where };
 }
 function tablePage(t) { return t.words ? 'words-' + t.name.replace(/-words$/, '') : 'ref-' + t.name; }
 const sentence = s => (/[a-z]/.test(s) ? s : s[0] + s.slice(1).toLowerCase());
-const pageTitle = p => p.name || (/^THE /.test(p.title) ? sentence(p.title) : 'The ' + p.title + ' page');
 const short = t => String(t).replace(/\?$/, '').replace(/\bnum\b/, 'NUMBER').replace(/\bint\b/, 'WHOLE').replace(/\bstr\b/, 'TEXT').replace(/\bbool\b/, 'TRUE').replace(/\blist\b/, 'LIST').replace(/\bobj\b/, 'MAP').toUpperCase();
 /** a value picked from a list: by its name, or (where the range has numbers) by its number, which the names are given beside */
 const optsOf = q => (Array.isArray(q.opts) ? q.opts.map(c => (Array.isArray(c) ? c[1] : c && c.label) ?? c) : null);

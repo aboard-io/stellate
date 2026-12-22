@@ -1,75 +1,75 @@
 {
  "about": "A chord sequence is a list of chords with a length for each one. These commands write sequences, change their chords, and choose which scenes play them. Tracks that follow the chords change their notes with the sequence.",
  "intro": "A song holds up to 64 sequences, and a sequence holds up to 512 chords. Both are counted from 0. A new song has one sequence, `p=0`, with four chords of 8 beats: `i VI III VII`.\n\nA chord is a map with these keys:\n\n| Key | Meaning |\n| --- | --- |\n| `deg` | The step of the scale as a Roman numeral, from `\"I\"` to `\"VII\"`. The chord follows the key of the song. |\n| `root` | The name of a note, such as `\"F\"`. Give it in place of `deg` for a chord that does not follow the key. |\n| `q` | The quality, such as `\"MIN\"` or `\"MAJ7\"`. |\n| `inv` | The inversion, from 0 to 3. |\n| `bass` | The name of a separate bass note, such as `\"C\"`. |\n| `beats` | The length in beats, from 1 to 64. |\n| `pedal` | The name of a bass note that is held under the chord. |\n\nA scene plays one sequence. Use `prog.toArrange` or `scene.prog` to choose it. How a track follows the chords is set by the track, not here.",
- "guide": ["chords", "cubes", "counterpoint"],
+ "guide": [
+  "chords",
+  "cubes",
+  "counterpoint"
+ ],
  "args": {
   "p": "The sequence, counted from 0.",
   "i": "The chord in the sequence, counted from 0."
  },
  "commands": {
-  "chords.view": {
-   "about": "Chooses what the CHORDS page shows. SEQUENCE shows the circle of fifths and the table of chords, and VOICES shows the notes of each chord.",
-   "args": {"v": "The view: 0 is SEQUENCE and 1 is VOICES."},
-   "changes": "the screen, not the song",
-   "example": "go.chords\nchords.view v=1",
-   "see": ["chord.voicing", "chords.inspect", "chords"]
-  },
-  "chords.inspect": {
-   "about": "Turns the circle of fifths on the CHORDS page to show the chords of another key. The song keeps its own key.",
-   "args": {"step": "The number of fifths clockwise from the key of the song. The circle has 12 places, so 12 is the same as 0."},
-   "changes": "the screen, not the song",
-   "example": "go.chords\nchords.inspect step=1",
-   "see": ["chords.view", "prog.fifth", "song.key"]
-  },
-  "chords.pick": {
-   "about": "Chooses the sequence that the CHORDS page edits. A number past the last sequence chooses the last one.",
-   "args": {"value": "The sequence, counted from 0."},
-   "changes": "the screen, not the song",
-   "example": "go.chords\nprog.new\nchords.pick value=1",
-   "see": ["prog.new", "prog.toArrange", "chord.select"]
-  },
-  "chord.select": {
-   "about": "Opens the editor of one chord on the CHORDS page and plays the chord.",
-   "changes": "the screen, not the song",
-   "example": "go.chords\nchord.select p=0 i=2",
-   "see": ["chord.close", "chords.pick", "chord.voicing"]
-  },
-  "chord.close": {
-   "about": "Closes the chord editor.",
-   "needs": "an open chord editor. Without one, the command is refused",
-   "changes": "the screen, not the song",
-   "example": "go.chords\nchord.select p=0 i=2\nchord.close",
-   "see": ["chord.select"]
-  },
   "chord.deg": {
    "about": "Sets a chord to a step of the scale, from `I` to `VII`. The chord then follows the key of the song.",
-   "args": {"value": "The step: 0 is `I` and 6 is `VII`. The value 7 is ROOT, which keeps the root as it sounds now and stops it following the key."},
+   "args": {
+    "value": "The step: 0 is `I` and 6 is `VII`. The value 7 is ROOT, which keeps the root as it sounds now and stops it following the key."
+   },
    "example": "chord.deg p=0 i=1 value=3\nsay song.progs[0].chords[1].deg",
-   "see": ["chord.root", "chord.q", "prog.transpose"]
+   "see": [
+    "chord.root",
+    "chord.q",
+    "prog.transpose"
+   ]
   },
   "chord.root": {
    "about": "Sets the root of a chord to a fixed note. The chord no longer follows the key of the song.",
-   "args": {"value": "The note, in semitones above C or by name, such as `\"F\"`."},
+   "args": {
+    "value": "The note, in semitones above C or by name, such as `\"F\"`."
+   },
    "example": "chord.root p=0 i=3 value=\"F\"",
-   "see": ["chord.deg", "chord.bass", "chord.semitone"]
+   "see": [
+    "chord.deg",
+    "chord.bass",
+    "chord.semitone"
+   ]
   },
   "chord.q": {
    "about": "Sets the quality of a chord: major, minor, a seventh and so on.",
-   "args": {"value": "The quality, by name or by its place in the list."},
+   "args": {
+    "value": "The quality, by name or by its place in the list."
+   },
    "example": "chord.q p=0 i=0 value=\"MIN9\"\nchord.q p=0 i=1 value=\"MAJ7\"",
-   "see": ["chord.deg", "chord.inv", "chords"]
+   "see": [
+    "chord.deg",
+    "chord.inv",
+    "chords"
+   ]
   },
   "chord.inv": {
    "about": "Sets the inversion of a chord: which of its notes is the lowest.",
-   "args": {"value": "The inversion. 0 has the root at the bottom, 1 the third, 2 the fifth and 3 the seventh."},
+   "args": {
+    "value": "The inversion. 0 has the root at the bottom, 1 the third, 2 the fifth and 3 the seventh."
+   },
    "example": "chord.inv p=0 i=1 value=1",
-   "see": ["chord.bass", "chord.voicing", "chord.q"]
+   "see": [
+    "chord.bass",
+    "chord.voicing",
+    "chord.q"
+   ]
   },
   "chord.bass": {
    "about": "Puts a different note in the bass of a chord, as in C/G.",
-   "args": {"value": "The bass note in semitones above C, or -1 for no separate bass note."},
+   "args": {
+    "value": "The bass note in semitones above C, or -1 for no separate bass note."
+   },
    "example": "chord.bass p=0 i=1 value=7",
-   "see": ["chord.addBass", "chord.pedal", "chord.inv"]
+   "see": [
+    "chord.addBass",
+    "chord.pedal",
+    "chord.inv"
+   ]
   },
   "chord.beats": {
    "about": "Sets how long a chord lasts. The sequence gets longer or shorter, because the other chords keep their lengths.",
@@ -78,41 +78,65 @@
     "value": "The same length in beats. If both are given, `value` is used."
    },
    "example": "chord.beats p=0 i=0 beats=4\nchord.beats p=0 i=1 beats=4",
-   "see": ["prog.time", "chord.add"]
+   "see": [
+    "prog.time",
+    "chord.add"
+   ]
   },
   "chord.add": {
    "about": "Adds a chord after another one in the sequence.",
    "args": {
     "i": "The chord to add after, counted from 0. The value -1 adds at the start.",
-    "chord": "The chord to add, as a map with the keys in the table above. Without it, the command adds the first chord that the CHORDS page suggests for this place."
+    "chord": "The chord to add, as a map with the keys in the table above. Without it, the command adds a chord that suits this place."
    },
    "example": "chord.add p=0 i=3 chord={deg: \"V\", q: \"7\", beats: 4}",
-   "see": ["chord.suggest", "chord.dup", "chord.remove", "prog.chords"]
+   "see": [
+    "chord.suggest",
+    "chord.dup",
+    "chord.remove",
+    "prog.chords"
+   ]
   },
   "chord.suggest": {
-   "about": "Adds a chord that the CHORDS page suggested. A script can give any chord.",
+   "about": "Adds a chord after another one, as a click on a suggested chord does. A script can give any chord.",
    "args": {
     "i": "The chord to add after, counted from 0.",
     "chord": "The chord to add, as a map with the keys in the table above."
    },
    "example": "chord.suggest p=0 i=0 chord={deg: \"IV\", q: \"MIN\", beats: 4}",
-   "see": ["chord.add", "chord.walk"]
+   "see": [
+    "chord.add",
+    "chord.walk"
+   ]
   },
   "chord.dup": {
    "about": "Copies a chord and puts the copy after it.",
    "example": "chord.dup p=0 i=0",
-   "see": ["chord.add", "chord.move", "prog.dup"]
+   "see": [
+    "chord.add",
+    "chord.move",
+    "prog.dup"
+   ]
   },
   "chord.remove": {
    "about": "Takes a chord out of the sequence. The chords after it move earlier.",
    "example": "chord.remove p=0 i=3",
-   "see": ["chord.add", "prog.remove"]
+   "see": [
+    "chord.add",
+    "prog.remove"
+   ]
   },
   "chord.move": {
    "about": "Moves a chord to another place in the sequence.",
-   "args": {"to": "The new place, counted from 0. It must not be the place the chord is in now."},
+   "args": {
+    "to": "The new place, counted from 0. It must not be the place the chord is in now."
+   },
    "example": "chord.move p=0 i=3 to=1",
-   "see": ["prog.reverse", "prog.rotate", "chord.dup"]
+   "see": [
+    "prog.reverse",
+    "prog.rotate",
+    "chord.dup"
+   ]
   },
   "chord.walk": {
    "about": "Adds a chord that shares notes with the one it follows, so the change is smooth. The new chord lasts 4 beats.",
@@ -121,19 +145,33 @@
     "move": "The change: `\"P\"`, `\"L\"` and `\"R\"` keep two notes, and `\"UP\"` and `\"DOWN\"` move by a fifth and keep one. P changes major to minor on the same root, L goes to the chord a major third away, and R goes to the relative chord."
    },
    "example": "chord.walk p=0 i=3 move=\"R\"\nchord.walk p=0 i=4 move=\"L\"",
-   "see": ["prog.wander", "prog.path", "cubes"]
+   "see": [
+    "prog.wander",
+    "prog.path",
+    "cubes"
+   ]
   },
   "chord.voicing": {
    "about": "Sets the exact notes of a chord. They are stored as distances from the root, so they move with the chord.",
-   "args": {"notes": "A list of 1 to 8 key numbers from 0 to 127, where 60 is middle C. The value `none` goes back to the usual notes of the chord."},
+   "args": {
+    "notes": "A list of 1 to 8 key numbers from 0 to 127, where 60 is middle C. The value `none` goes back to the usual notes of the chord."
+   },
    "example": "chord.voicing p=0 i=0 notes=[48, 55, 63, 70]",
-   "see": ["chord.inv", "chords.view", "chord.q"]
+   "see": [
+    "chord.inv",
+    "chord.q"
+   ]
   },
   "chord.addBass": {
    "about": "Adds the root of a chord below it as a bass note, or takes the bass note out.",
-   "args": {"on": "Whether the chord has the bass note. Without it, the command changes from one to the other."},
+   "args": {
+    "on": "Whether the chord has the bass note. Without it, the command changes from one to the other."
+   },
    "example": "chord.addBass p=0 i=0 on=true",
-   "see": ["chord.bass", "chord.pedal"]
+   "see": [
+    "chord.bass",
+    "chord.pedal"
+   ]
   },
   "chord.pedal": {
    "about": "Holds one bass note under a chord and the chords after it.",
@@ -142,146 +180,262 @@
     "span": "The number of chords that the note lasts for. Without it, a pedal that is already there keeps its length, and a new one lasts 1 chord."
    },
    "example": "chord.pedal p=0 i=0 note=\"C\" span=4",
-   "see": ["chord.bass", "chord.addBass"]
+   "see": [
+    "chord.bass",
+    "chord.addBass"
+   ]
   },
   "chord.semitone": {
    "about": "Moves one chord up or down a semitone.",
-   "args": {"d": "The direction: a negative number is down, and any other is up. The chord moves 1 semitone each time."},
+   "args": {
+    "d": "The direction: a negative number is down, and any other is up. The chord moves 1 semitone each time."
+   },
    "example": "chord.semitone p=0 i=1 d=1",
-   "see": ["prog.semitone", "chord.fifth", "chord.root"]
+   "see": [
+    "prog.semitone",
+    "chord.fifth",
+    "chord.root"
+   ]
   },
   "chord.fifth": {
    "about": "Moves one chord a step round the circle of fifths.",
-   "args": {"d": "The direction: a negative number is down a fifth, and any other is up a fifth."},
+   "args": {
+    "d": "The direction: a negative number is down a fifth, and any other is up a fifth."
+   },
    "example": "chord.fifth p=0 i=2 d=1",
-   "see": ["prog.fifth", "chord.semitone", "chord.walk"]
+   "see": [
+    "prog.fifth",
+    "chord.semitone",
+    "chord.walk"
+   ]
   },
   "prog.path": {
    "about": "Writes the sequence from a path through the cube of chords. Each place on the path is one major or minor chord.",
-   "args": {"path": "A list of 1 to 512 places. A place is `{at: [x, y, z], beats: 4}` or `[x, y, z]`, which lasts 4 beats. The `x` is 0 to 2, `y` is 0 to 3, and `z` is 0 for major or 1 for minor."},
+   "args": {
+    "path": "A list of 1 to 512 places. A place is `{at: [x, y, z], beats: 4}` or `[x, y, z]`, which lasts 4 beats. The `x` is 0 to 2, `y` is 0 to 3, and `z` is 0 for major or 1 for minor."
+   },
    "changes": "all the chords of the sequence",
    "example": "prog.path p=0 path=[[0, 0, 0], [1, 0, 0], [1, 1, 1], {at: [0, 1, 0], beats: 8}]",
-   "see": ["prog.wander", "prog.record", "prog.lay", "cubes"]
+   "see": [
+    "prog.wander",
+    "prog.record",
+    "prog.lay",
+    "cubes"
+   ]
   },
   "prog.wander": {
    "about": "Writes four chords by a random walk from the home chord, each sharing notes with the last. Each chord lasts 4 beats.",
-   "args": {"seed": "A number that chooses the walk. The same seed gives the same chords, and without it each call gives a new walk."},
+   "args": {
+    "seed": "A number that chooses the walk. The same seed gives the same chords, and without it each call gives a new walk."
+   },
    "changes": "all the chords of the sequence",
    "example": "prog.wander p=0 seed=7",
-   "see": ["chord.walk", "prog.path", "prog.keep"]
+   "see": [
+    "chord.walk",
+    "prog.path",
+    "prog.keep"
+   ]
   },
   "prog.record": {
    "about": "Writes the sequence from a movement recorded in the cube of chords. The times become whole numbers of beats at the tempo of the song.",
-   "args": {"places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` are 0 to 127, and `t` is the time in milliseconds."},
+   "args": {
+    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` are 0 to 127, and `t` is the time in milliseconds."
+   },
    "notes": "A chord gets 1 to 16 beats, and the last one gets 4. The command writes at most 64 chords.",
    "changes": "all the chords of the sequence",
    "example": "prog.record p=0 places=[{x: 0, y: 0, z: 0, t: 0}, {x: 64, y: 0, z: 127, t: 2000}, {x: 64, y: 40, z: 0, t: 4000}]",
-   "see": ["prog.path", "prog.wander", "cubes"]
+   "see": [
+    "prog.path",
+    "prog.wander",
+    "cubes"
+   ]
   },
   "prog.keep": {
    "about": "Saves the chords of a sequence as a path in the song. The path has the name of the sequence, and `prog.lay` puts it on another one.",
    "errors": "The song has 32 paths, which is the most it holds.",
    "changes": "the song's list of paths",
    "example": "prog.keep p=0\nsay song.paths[0].name",
-   "see": ["prog.lay", "prog.path", "cubes"]
+   "see": [
+    "prog.lay",
+    "prog.path",
+    "cubes"
+   ]
   },
   "prog.lay": {
    "about": "Replaces the chords of a sequence with a path that the song keeps.",
-   "args": {"i": "The path in the song's list, counted from 0."},
+   "args": {
+    "i": "The path in the song's list, counted from 0."
+   },
    "needs": "a path in the song. Save one with `prog.keep`",
    "example": "prog.keep p=0\nprog.new\nprog.lay p=1 i=0",
-   "see": ["prog.keep", "prog.path"]
+   "see": [
+    "prog.keep",
+    "prog.path"
+   ]
   },
   "prog.transpose": {
    "about": "Moves every chord of a sequence up or down the scale. Chords that follow the key move by steps of the scale, and chords with a fixed root move by semitones.",
-   "args": {"d": "The number of steps. A negative number is down."},
+   "args": {
+    "d": "The number of steps. A negative number is down."
+   },
    "example": "prog.transpose p=0 d=2",
-   "see": ["prog.semitone", "prog.fifth", "chord.deg"]
+   "see": [
+    "prog.semitone",
+    "prog.fifth",
+    "chord.deg"
+   ]
   },
   "prog.new": {
    "about": "Adds a sequence with the chords `I IV V I`, 4 beats each.",
    "errors": "The song has 64 sequences, which is the most it holds.",
    "example": "prog.new\nsay len(song.progs)",
-   "see": ["prog.library", "prog.dup", "prog.chords", "prog.toArrange"]
+   "see": [
+    "prog.library",
+    "prog.dup",
+    "prog.chords",
+    "prog.toArrange"
+   ]
   },
   "prog.library": {
    "about": "Adds a sequence from the list of common ones. In a song made from a genre, the sequences of that genre come first in the list.",
-   "args": {"lib": "The place in the list, counted from 0. In a new song, 2 is `ii V I`."},
+   "args": {
+    "lib": "The place in the list, counted from 0. In a new song, 2 is `ii V I`."
+   },
    "example": "prog.library lib=2\nsay song.progs[1].name",
-   "see": ["prog.set.add", "prog.new", "genres"]
+   "see": [
+    "prog.set.add",
+    "prog.new",
+    "genres"
+   ]
   },
   "prog.dup": {
    "about": "Copies a sequence and adds the copy to the song.",
    "example": "prog.dup p=0\nprog.reverse p=1",
-   "see": ["prog.new", "prog.remove", "chord.dup"]
+   "see": [
+    "prog.new",
+    "prog.remove",
+    "chord.dup"
+   ]
   },
   "prog.rename": {
    "about": "Names a sequence.",
-   "args": {"value": "The name, up to 24 characters."},
+   "args": {
+    "value": "The name, up to 24 characters."
+   },
    "example": "prog.rename p=0 value=\"BRIDGE\"",
-   "see": ["prog.set.keep", "prog.new"]
+   "see": [
+    "prog.set.keep",
+    "prog.new"
+   ]
   },
   "prog.remove": {
    "about": "Deletes a sequence. Scenes that played it play the first sequence.",
    "needs": "at least 2 sequences. The last one cannot be deleted",
    "example": "prog.new\nprog.remove p=1",
-   "see": ["chord.remove", "prog.new"]
+   "see": [
+    "chord.remove",
+    "prog.new"
+   ]
   },
   "prog.loop": {
    "about": "Plays a sequence in a loop on a keyboard sound, or stops it. The song stays as it is.",
    "example": "prog.loop p=0",
-   "see": ["chord.select", "transport.play"]
+   "see": [
+    "transport.play"
+   ]
   },
   "prog.chords": {
    "about": "Replaces all the chords of a sequence.",
-   "args": {"chords": "A list of chords, each a map with the keys in the table above."},
+   "args": {
+    "chords": "A list of chords, each a map with the keys in the table above."
+   },
    "example": "prog.chords p=0 chords=[{deg: \"II\", q: \"M7\", beats: 4}, {deg: \"V\", q: \"7\", beats: 4}, {deg: \"I\", q: \"MAJ7\", beats: 8}]",
-   "see": ["chord.add", "prog.path", "chords"]
+   "see": [
+    "chord.add",
+    "prog.path",
+    "chords"
+   ]
   },
   "prog.semitone": {
    "about": "Moves every chord of a sequence up or down a semitone.",
-   "args": {"d": "The direction: a negative number is down, and any other is up."},
+   "args": {
+    "d": "The direction: a negative number is down, and any other is up."
+   },
    "example": "prog.semitone p=0 d=1",
-   "see": ["prog.fifth", "prog.transpose", "chord.semitone"]
+   "see": [
+    "prog.fifth",
+    "prog.transpose",
+    "chord.semitone"
+   ]
   },
   "prog.fifth": {
    "about": "Moves every chord of a sequence a step round the circle of fifths.",
-   "args": {"d": "The direction: a negative number is down a fifth, and any other is up a fifth."},
+   "args": {
+    "d": "The direction: a negative number is down a fifth, and any other is up a fifth."
+   },
    "example": "prog.fifth p=0 d=-1",
-   "see": ["prog.semitone", "chord.fifth", "chords.inspect"]
+   "see": [
+    "prog.semitone",
+    "chord.fifth"
+   ]
   },
   "prog.relative": {
    "about": "Changes each major chord to its relative minor, and each minor chord to its relative major. C major becomes A minor.",
    "example": "prog.relative p=0",
-   "see": ["prog.parallel", "chord.walk"]
+   "see": [
+    "prog.parallel",
+    "chord.walk"
+   ]
   },
   "prog.parallel": {
    "about": "Changes each major chord to minor and each minor chord to major, on the same root. C major becomes C minor.",
    "example": "prog.parallel p=0",
-   "see": ["prog.relative", "chord.q"]
+   "see": [
+    "prog.relative",
+    "chord.q"
+   ]
   },
   "prog.reverse": {
    "about": "Puts the chords of a sequence in the opposite order. Each chord keeps its length.",
    "example": "prog.reverse p=0",
-   "see": ["prog.rotate", "chord.move"]
+   "see": [
+    "prog.rotate",
+    "chord.move"
+   ]
   },
   "prog.rotate": {
    "about": "Moves the chord at one end of a sequence to the other end.",
-   "args": {"d": "The direction: a positive number moves the first chord to the end, and a negative one moves the last chord to the start."},
+   "args": {
+    "d": "The direction: a positive number moves the first chord to the end, and a negative one moves the last chord to the start."
+   },
    "example": "prog.rotate p=0 d=1",
-   "see": ["prog.reverse", "chord.move"]
+   "see": [
+    "prog.reverse",
+    "chord.move"
+   ]
   },
   "prog.time": {
    "about": "Makes a sequence play twice as fast or twice as slow by changing the length of every chord.",
-   "args": {"how": "The change of speed: `\"double\"` halves the lengths, and `\"half\"` doubles them."},
+   "args": {
+    "how": "The change of speed: `\"double\"` halves the lengths, and `\"half\"` doubles them."
+   },
    "example": "prog.time p=0 how=\"double\"",
-   "see": ["chord.beats", "song.bpm"]
+   "see": [
+    "chord.beats",
+    "song.bpm"
+   ]
   },
   "prog.toArrange": {
    "about": "Makes one scene, or every scene, play a sequence.",
-   "args": {"k": "The scene, counted from 0. The value -1 is every scene."},
+   "args": {
+    "k": "The scene, counted from 0. The value -1 is every scene."
+   },
    "example": "prog.new\nprog.toArrange p=1 k=-1",
-   "see": ["scene.prog", "scene.newProg", "prog.new"]
+   "see": [
+    "scene.prog",
+    "scene.newProg",
+    "prog.new"
+   ]
   },
   "prog.set.add": {
    "about": "Adds a sequence from a set to the song. A set is a named list of sequences: the general one, those of the genres, and the ones you keep.",
@@ -291,14 +445,24 @@
     "scene": "A scene to play the new sequence, counted from 0. Without it, no scene changes."
    },
    "example": "prog.set.add set=\"GENERAL\" i=2 scene=0",
-   "see": ["prog.set.keep", "prog.library", "prog.toArrange"]
+   "see": [
+    "prog.set.keep",
+    "prog.library",
+    "prog.toArrange"
+   ]
   },
   "prog.set.keep": {
    "about": "Saves a sequence in a set of your own, for use in other songs. A sequence of the same name in the set is replaced.",
-   "args": {"set": "The name of the set, which is stored in capitals. A new name makes a new set. Without it, the screen asks for one."},
+   "args": {
+    "set": "The name of the set, which is stored in capitals. A new name makes a new set. Without it, the screen asks for one."
+   },
    "changes": "the sets on this computer, not the song",
    "example": "prog.rename p=0 value=\"VERSE\"\nprog.set.keep p=0 set=\"MY SONGS\"",
-   "see": ["prog.set.add", "prog.set.remove", "prog.set.rename"]
+   "see": [
+    "prog.set.add",
+    "prog.set.remove",
+    "prog.set.rename"
+   ]
   },
   "prog.set.remove": {
    "about": "Deletes a sequence from a set of your own, or the whole set.",
@@ -309,7 +473,10 @@
    "needs": "a set that you made. The other sets cannot change",
    "changes": "the sets on this computer, not the song",
    "example": "prog.set.keep p=0 set=\"MY SONGS\"\nprog.set.remove set=\"MY SONGS\" i=0",
-   "see": ["prog.set.keep", "prog.set.rename"]
+   "see": [
+    "prog.set.keep",
+    "prog.set.rename"
+   ]
   },
   "prog.set.rename": {
    "about": "Names a sequence in a set of your own, or names the set.",
@@ -321,21 +488,10 @@
    "needs": "a set that you made. The other sets cannot change",
    "changes": "the sets on this computer, not the song",
    "example": "prog.set.keep p=0 set=\"MY SONGS\"\nprog.set.rename set=\"MY SONGS\" i=0 value=\"SLOW ONE\"",
-   "see": ["prog.set.keep", "prog.set.remove"]
-  },
-  "pop.open": {
-   "about": "Opens the list of kinds for an operator on the SOUND page. If the list is open, the command closes it.",
-   "args": {"id": "The list: `\"kind0\"` is for operator A, `\"kind1\"` for B, `\"kind2\"` for C and `\"kind3\"` for D."},
-   "changes": "the screen, not the song",
-   "example": "go.sound\npop.open id=\"kind0\"",
-   "see": ["pop.close"]
-  },
-  "pop.close": {
-   "about": "Closes the list that `pop.open` opened.",
-   "needs": "an open list. Without one, the command is refused",
-   "changes": "the screen, not the song",
-   "example": "go.sound\npop.open id=\"kind0\"\npop.close",
-   "see": ["pop.open"]
+   "see": [
+    "prog.set.keep",
+    "prog.set.remove"
+   ]
   }
  }
 }

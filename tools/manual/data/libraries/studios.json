@@ -133,7 +133,7 @@
    ]
   },
   "editorstudios": {
-   "about": "Returns the four studio cards that the full machine shows, with the tools on each. It changes nothing.",
+   "about": "Returns the four studio cards of the studio tools, with the tools on each. It changes nothing.",
    "returns": "a list of maps with `id`, `title`, `about` and `tools`. Each tool has its `name`, the `units` of its knobs, one `knob` with two `values` to compare, and a `hint`",
    "example": "use \"studios\"\nfor card in editorstudios()\n  say card.title + \": \" + card.about\nend",
    "see": [

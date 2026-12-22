@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-This page makes the song of the [MINUET tutorial](#/open/tutorial/minuet) with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.
+This page makes a minuet with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.
 
 ## What you make
 
@@ -79,6 +79,5 @@ Listen for the falling line of the middle section, and count three across the jo
 
 ## Where to go next
 
-- [MINUET](#/open/tutorial/minuet): the tutorial, by hand.
 - [Timeline](timeline.md): sections and how they repeat.
 - [Rhythm](rhythm.md): patterns of other lengths against a bar.

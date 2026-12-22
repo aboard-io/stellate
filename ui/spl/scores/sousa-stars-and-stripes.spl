@@ -10,6 +10,7 @@
 
 let data = {
   name: "STARS AND STRIPES", bpm: 232, key: 3, scale: "MAJOR", id: "score-sousa-stars-and-stripes",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

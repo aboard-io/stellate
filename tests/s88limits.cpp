@@ -1,5 +1,5 @@
-// LIMITS (src/stellate88/SongLimits.h, docs/ENGINE-MODERN.md): each limit as a song sets it, free, and as a song before
-// limits had it. s88limits --js prints the presets as ui/model.js has them (tests/ui/limits.js compares).
+// LIMITS (src/stellate88/SongLimits.h, docs/ENGINE-MODERN.md): each limit as a song sets it, and free, as a
+// song with none is. s88limits --js prints the presets as ui/model.js has them (tests/ui/limits.js compares).
 #include "../src/stellate88/Studio.h"
 #include <algorithm>
 #include <cmath>
@@ -67,14 +67,14 @@ int main(int argc, char** argv) {
         for (int i = 0; i < numLimitPresets; ++i) std::printf("%s\t%s\t%s\n", LIMIT_PRESETS[i].name, LIMIT_PRESETS[i].about, LIMIT_PRESETS[i].json);
         return 0;
     }
-    { // ---- a song before limits, and the same rules written as limits
-        const Heavy was = heavy(""), same = heavy(",\"limits\":{\"operators\":256,\"effects\":1536,\"memory\":2048}"), ex = heavy(",\"machine\":{\"expanded\":1}"), ex2 = heavy(",\"limits\":{\"operators\":512}");
-        std::printf("     no limits: %d notes, %d operators, %d taken\n", was.voices, was.slots, was.stolen);
-        check(was.slots <= 256 && was.stolen > 0, "a song without limits shares 256 operators as it did");
-        check(was.out == same.out && ex.out == ex2.out && ex.slots > 256, "the same rules as limits play it bit for bit, 256 and 512");
-        const Heavy open = heavy(",\"limits\":{}"), sixteen = heavy(",\"limits\":{}", 16);
+    { // ---- voices and operators
+        const Heavy pool = heavy(",\"limits\":{\"operators\":256}");
+        std::printf("     operators 256: %d notes, %d operators, %d taken\n", pool.voices, pool.slots, pool.stolen);
+        check(pool.slots <= 256 && pool.slots > 240 && pool.stolen > 0, "operators 256: shared by the tracks, the rest taken");
+        const Heavy open = heavy(""), empty = heavy(",\"limits\":{}"), sixteen = heavy(",\"limits\":{}", 16);
         std::printf("     free: %d notes, %d operators, %d taken; on 16 tracks %d notes\n", open.voices, open.slots, open.stolen, sixteen.voices);
-        check(open.voices == 8 * 24 && open.slots == 8 * 24 * 2 && open.stolen == 0, "limits {}: every note sounds, none taken");
+        check(open.voices == 8 * 24 && open.slots == 8 * 24 * 2 && open.stolen == 0, "no limits: every note sounds, none taken");
+        check(open.out == empty.out, "and limits {} is the same, bit for bit");
         check(sixteen.voices == 16 * 24 && sixteen.stolen == 0, "and on sixteen tracks");
         const Heavy few = heavy(",\"limits\":{\"voices\":5}"), one = heavy(",\"limits\":{\"voices\":1}"), ops = heavy(",\"limits\":{\"operators\":7}");
         check(few.voices == 5 && one.voices == 1 && few.stolen > 0, "voices 5, and 1: never more sound at once");
@@ -129,9 +129,9 @@ int main(int argc, char** argv) {
         Rig r;
         r.st.setSong(song(3, SAW, ",\"groups\":[{}]"));
         Json j = r.call("limits");
-        check(!(j["set"].dump() == "true") && j["limits"]["operators"].integer(0) == 256 && j["limits"]["effects"].integer(0) == 3072 && j["presets"].size() == size_t(numLimitPresets), "limits: a song before them shows the rules it plays under");
+        check(j["limits"].isObject() && j["limits"].size() == 0 && j["presets"].size() == size_t(numLimitPresets), "limits: a song without any has none");
         j = r.call("limits", "[{\"voices\":8}]");
-        check((j["set"].dump() == "true") && j["limits"]["voices"].integer(0) == 8 && j["limits"]["operators"].integer(0) == 256 && r.st.song()["limits"]["voices"].integer(0) == 8, "limits {voices: 8}: set in the song, the rest as it was");
+        check(j["limits"].size() == 1 && j["limits"]["voices"].integer(0) == 8 && r.st.song()["limits"]["voices"].integer(0) == 8, "limits {voices: 8}: set in the song, and nothing else");
         j = r.call("limits", "[{\"operators\":0,\"effects\":null,\"memory\":0,\"voices\":1e99}]");
         check(j["limits"].size() == 1 && j["limits"]["voices"].integer(0) == 2 * numTracks * numVoices, "0 and null free one; a number out of range is held to it");
         j = r.call("limits", "[\"3 VOICES\"]");

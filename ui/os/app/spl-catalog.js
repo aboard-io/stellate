@@ -684,7 +684,6 @@ window.S88App.splFiles = {
     "echo",
     "eight-strings",
     "ensemble",
-    "ensemble-c",
     "exciter",
     "filter",
     "flanger",
@@ -1587,7 +1586,6 @@ window.S88App.splPaths = {
   "effects/amp-tremolo": "effects/modulation/amp-tremolo",
   "effects/autopan": "effects/modulation/autopan",
   "effects/chopper": "effects/modulation/chopper",
-  "effects/ensemble-c": "effects/modulation/ensemble-c",
   "effects/ensemble": "effects/modulation/ensemble",
   "effects/flanger": "effects/modulation/flanger",
   "effects/patch-orbit": "effects/modulation/patch-orbit",
@@ -2198,15 +2196,8 @@ window.S88App.splMetadata = {
     "icon": "fx:CHOPPER",
     "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy."
   },
-  "effects/ensemble-c": {
-    "title": "Ensemble C",
-    "insert": "ENSEMBLE",
-    "revision": "C",
-    "icon": "fx:ENSEMBLE",
-    "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."
-  },
   "effects/ensemble": {
-    "title": "Ensemble B",
+    "title": "Ensemble",
     "insert": "ENSEMBLE",
     "icon": "fx:ENSEMBLE",
     "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate."

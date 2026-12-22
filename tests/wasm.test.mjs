@@ -174,7 +174,7 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
 
 // ---------------------------------------------------------------- SMOOTH: a ramp takes its length in musical time
 {
-  const song = JSON.parse(demo), bpm = song.bpm || 120, bar = Math.round(4 * 60 / bpm * sr), param = 1 * 11 + 2; // (track 2's CUTOFF)
+  const song = JSON.parse(demo), bpm = song.bpm || 120, bar = Math.round(4 * 60 / bpm * sr), param = 1 * 15 + 2; // (track 2's CUTOFF)
   const at = (smooth, bars) => {
     const e2 = engine(sr);
     return e2.then(e => { e.call('setSong', demo); e.call('transport', { mode: 'SONG' }); e.call('play'); e.render(bar / 4);

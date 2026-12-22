@@ -8,19 +8,14 @@ A **scene** chooses one pattern for each track, or silence, and one chord sequen
 
 Scenes and sections are counted from 0. A song holds up to 64 scenes and 512 sections.
 
-The `section` and `scene` commands change the song. The `arrange` commands change the screen, and the `remix` commands set the pads on the PERFORM view. The `place` commands act on the selected track, so use `track.select` first.
+The `section` and `scene` commands change the song. The `arrange` commands change the screen, and the `remix` commands set the transitions that are played by hand. The `place` commands act on the selected track, so use `track.select` first.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`arrange.follow`](#arrange-follow) | Makes the ARRANGE page scroll with the music, or stops it. |
 | [`arrange.locate`](#arrange-locate) | Plays the song from a bar. |
-| [`arrange.picture`](#arrange-picture) | Opens the VIDEO page at the same bars, with the score above the picture channels. |
-| [`arrange.scroll`](#arrange-scroll) | Moves the ARRANGE page earlier or later in the song. |
-| [`arrange.view`](#arrange-view) | Chooses what the ARRANGE page shows: the song, the live controls or the form. |
-| [`arrange.zoom`](#arrange-zoom) | Makes the bars on the ARRANGE page wider or narrower. |
-| [`form.go`](#form-go) | Plays a scene from the FORM view. |
+| [`form.go`](#form-go) | Plays a scene. |
 | [`form.take`](#form-take) | Starts to record the order in which you play scenes. |
 | [`form.wander`](#form-wander) | Replaces the sections of the song with 8 sections made from its scenes, in a random order. |
 | [`place.air`](#place-air) | Turns the effect of air on or off for the selected track. |
@@ -37,12 +32,9 @@ Table: Commands on this page
 | [`remix.hold`](#remix-hold) | Chooses how a transition pad works: while you hold it, or from one press to the next. |
 | [`remix.len`](#remix-len) | Sets the length of the transitions that the pads play. |
 | [`remix.mix`](#remix-mix) | Sets how much of the transition you hear against the sound without it. |
-| [`remix.pad`](#remix-pad) | Starts a transition on the music as it plays, as the pads on the PERFORM view do. |
 | [`remix.seed`](#remix-seed) | Sets the number that chooses the pattern of SHUFFLE, SCRATCH, AUTO, CHOPPER and SPLICER. |
 | [`remix.slice`](#remix-slice) | Sets the size of the pieces that STUTTER, SHUFFLE, CHOPPER and SPLICER cut. |
 | [`remix.target`](#remix-target) | Chooses what the transition pads act on: the whole mix or one track. |
-| [`scene.capture`](#scene-capture) | Makes a scene from the patterns that the tracks play now. |
-| [`scene.color`](#scene-color) | Changes the colour of a scene to the next colour in the list. |
 | [`scene.delete`](#scene-delete) | Deletes a scene and every section that plays it. |
 | [`scene.launch`](#scene-launch) | Plays a scene. |
 | [`scene.newProg`](#scene-newprog) | Gives a scene a chord sequence of its own. |
@@ -63,25 +55,6 @@ Table: Commands on this page
 | [`section.transition`](#section-transition) | Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. |
 | [`section.txLen`](#section-txlen) | Sets the length of a transition, and where in the section it starts. |
 | [`section.unlink`](#section-unlink) | Gives a section a scene of its own when several sections share one. |
-
-## arrange.follow
-
-```text
-arrange.follow
-```
-
-Makes the ARRANGE page scroll with the music, or stops it.
-
-Changes: the screen, not the song.
-
-```spl alone
-go.arrange
-arrange.follow
-```
-
-The song does not change.
-
-See also: [`arrange.scroll`](cmd-arrange.md#arrange-scroll), [`arrange.zoom`](cmd-arrange.md#arrange-zoom).
 
 ## arrange.locate
 
@@ -107,113 +80,13 @@ The song does not change.
 
 See also: [`section.launch`](cmd-arrange.md#section-launch), [`transport.play`](cmd-transport.md#transport-play).
 
-## arrange.picture
-
-```text
-arrange.picture [step=WHOLE]
-```
-
-Opens the VIDEO page at the same bars, with the score above the picture channels.
-
-Table: Arguments of arrange.picture
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `step` | whole number | No |  |  | The step of the song to show, counted from 0, when the song is stopped. There are 16 steps in a bar. Without it, the page shows the bars that ARRANGE showed. |
-
-Changes: the screen, not the song.
-
-```spl alone
-arrange.picture step=32
-```
-
-The song does not change.
-
-See also: [`arrange.scroll`](cmd-arrange.md#arrange-scroll), [Video](../video.md).
-
-## arrange.scroll
-
-```text
-arrange.scroll by=NUMBER
-```
-
-Moves the ARRANGE page earlier or later in the song.
-
-Table: Arguments of arrange.scroll
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `by` | number | Yes |  |  | The number of bars. A negative number goes earlier. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.arrange
-section.bars k=0 bars=64
-arrange.scroll by=16
-```
-
-The song does not change.
-
-See also: [`arrange.zoom`](cmd-arrange.md#arrange-zoom), [`arrange.follow`](cmd-arrange.md#arrange-follow), [`section.select`](cmd-arrange.md#section-select).
-
-## arrange.view
-
-```text
-arrange.view v=WHOLE
-```
-
-Chooses what the ARRANGE page shows: the song, the live controls or the form.
-
-Table: Arguments of arrange.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The view: 0 is ARRANGE, 1 is PERFORM and 2 is FORM. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.arrange
-arrange.view v=1
-```
-
-The song does not change.
-
-See also: [`arrange.zoom`](cmd-arrange.md#arrange-zoom), [Playing live](../live.md).
-
-## arrange.zoom
-
-```text
-arrange.zoom d=WHOLE
-```
-
-Makes the bars on the ARRANGE page wider or narrower.
-
-Table: Arguments of arrange.zoom
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The direction: 1 is wider and -1 is narrower. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.arrange
-arrange.zoom d=1
-```
-
-The song does not change.
-
-See also: [`arrange.scroll`](cmd-arrange.md#arrange-scroll), [`arrange.follow`](cmd-arrange.md#arrange-follow).
-
 ## form.go
 
 ```text
 form.go i=WHOLE
 ```
 
-Plays a scene from the FORM view. While `form.take` records, the scene also becomes a section of the song.
+Plays a scene. While `form.take` records, the scene also becomes a section of the song.
 
 Table: Arguments of form.go
 
@@ -262,7 +135,7 @@ Table: Arguments of form.wander
 Needs: at least 2 scenes.
 
 ```spl alone
-scene.capture
+section.copy k=0 vary=1
 form.wander seed=5
 say len(song.sections)
 ```
@@ -473,7 +346,6 @@ Changes: the pads, not the song.
 
 ```spl alone
 remix.amount value=80
-remix.pad mode="CHOPPER"
 ```
 
 The song does not change.
@@ -516,7 +388,6 @@ Changes: the pads, not the song.
 
 ```spl alone
 remix.edit value=4
-remix.pad mode="SPLICER"
 ```
 
 The song does not change.
@@ -545,8 +416,6 @@ remix.hold v=0
 
 The song does not change.
 
-See also: [`remix.pad`](cmd-arrange.md#remix-pad).
-
 ## remix.len
 
 ```text
@@ -569,7 +438,7 @@ remix.len value=1
 
 The song does not change.
 
-See also: [`remix.pad`](cmd-arrange.md#remix-pad), [`section.txLen`](cmd-arrange.md#section-txlen).
+See also: [`section.txLen`](cmd-arrange.md#section-txlen).
 
 ## remix.mix
 
@@ -593,31 +462,7 @@ remix.mix value=70
 
 The song does not change.
 
-See also: [`remix.pad`](cmd-arrange.md#remix-pad), [`remix.target`](cmd-arrange.md#remix-target).
-
-## remix.pad
-
-```text
-remix.pad mode=TEXT [on=TRUE]
-```
-
-Starts a transition on the music as it plays, as the pads on the PERFORM view do. The song stays as it is.
-
-Table: Arguments of remix.pad
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `mode` | string | Yes |  |  | The kind of transition, such as `"STUTTER"`. `section.transition` lists them all. |
-| `on` | true or false | No |  |  | Whether to start or stop. The value `false` stops the transition. |
-
-```spl alone
-remix.len value=2
-remix.pad mode="STUTTER"
-```
-
-The song does not change.
-
-See also: [`remix.hold`](cmd-arrange.md#remix-hold), [`remix.len`](cmd-arrange.md#remix-len), [`remix.target`](cmd-arrange.md#remix-target), [`section.transition`](cmd-arrange.md#section-transition).
+See also: [`remix.target`](cmd-arrange.md#remix-target).
 
 ## remix.seed
 
@@ -641,7 +486,7 @@ remix.seed value=42
 
 The song does not change.
 
-See also: [`remix.dice`](cmd-arrange.md#remix-dice), [`remix.pad`](cmd-arrange.md#remix-pad).
+See also: [`remix.dice`](cmd-arrange.md#remix-dice).
 
 ## remix.slice
 
@@ -661,7 +506,6 @@ Changes: the pads, not the song.
 
 ```spl alone
 remix.slice value=3
-remix.pad mode="SHUFFLE"
 ```
 
 The song does not change.
@@ -686,56 +530,11 @@ Changes: the pads, not the song.
 
 ```spl alone
 remix.target value=1
-remix.pad mode="SCRATCH"
 ```
 
 The song does not change.
 
-See also: [`remix.pad`](cmd-arrange.md#remix-pad), [`remix.mix`](cmd-arrange.md#remix-mix).
-
-## scene.capture
-
-```text
-scene.capture
-```
-
-Makes a scene from the patterns that the tracks play now. A muted track is silent in the scene. No section plays the new scene until you add one.
-
-```spl alone
-track.mute t=0
-scene.capture
-section.append i=1
-```
-
-```result
-song.sections length: was 1, now 2
-```
-
-See also: [`section.add`](cmd-arrange.md#section-add), [`section.append`](cmd-arrange.md#section-append), [Playing live](../live.md).
-
-## scene.color
-
-```text
-scene.color i=WHOLE
-```
-
-Changes the colour of a scene to the next colour in the list.
-
-Table: Arguments of scene.color
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The scene, counted from 0. |
-
-```spl alone
-scene.color i=0
-```
-
-```result
-song.scenes[0].color: was "t0", now "t1"
-```
-
-See also: [`scene.rename`](cmd-arrange.md#scene-rename).
+See also: [`remix.mix`](cmd-arrange.md#remix-mix).
 
 ## scene.delete
 
@@ -754,15 +553,16 @@ Table: Arguments of scene.delete
 Needs: at least 2 scenes. The last one cannot be deleted.
 
 ```spl alone
-scene.capture
+section.copy k=0 vary=1
 scene.delete i=1
+say len(song.scenes)
 ```
 
 ```result
-song.scenes length: was 2, now 1
+1
 ```
 
-See also: [`section.remove`](cmd-arrange.md#section-remove), [`scene.capture`](cmd-arrange.md#scene-capture).
+See also: [`section.remove`](cmd-arrange.md#section-remove).
 
 ## scene.launch
 
@@ -792,7 +592,7 @@ See also: [`section.launch`](cmd-arrange.md#section-launch), [`form.go`](cmd-arr
 scene.newProg k=WHOLE
 ```
 
-Gives a scene a chord sequence of its own. The new sequence is a copy of the one it plays now, and the CHORDS page opens to edit it.
+Gives a scene a chord sequence of its own. The new sequence is a copy of the one it plays now.
 
 Table: Arguments of scene.newProg
 
@@ -860,8 +660,6 @@ scene.rename i=0 value="VERSE"
 song.scenes[0].name: was "LOOP", now "VERSE"
 ```
 
-See also: [`scene.color`](cmd-arrange.md#scene-color), [`scene.capture`](cmd-arrange.md#scene-capture).
-
 ## section.add
 
 ```text
@@ -879,7 +677,7 @@ say len(song.sections)
 2
 ```
 
-See also: [`scene.capture`](cmd-arrange.md#scene-capture), [`section.append`](cmd-arrange.md#section-append), [`section.copy`](cmd-arrange.md#section-copy).
+See also: [`section.append`](cmd-arrange.md#section-append), [`section.copy`](cmd-arrange.md#section-copy).
 
 ## section.append
 
@@ -919,10 +717,9 @@ Needs: at least 2 sections.
 > **Note:** A BUILD goes before a chorus, peak, drop or hook. A FILTER DROP goes before a bridge or break, and a STUTTER before a solo. An ECHO OUT goes from a chorus to a verse or outro. The last section gets a SLOWDOWN.
 
 ```spl alone
+section.copy k=0 vary=1
 scene.rename i=0 value="VERSE"
-scene.capture
 scene.rename i=1 value="CHORUS"
-section.append i=1
 section.autoTx
 ```
 
@@ -971,7 +768,7 @@ Table: Arguments of section.copy
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The section, counted from 0. |
-| `vary` | whole number | No |  |  | A track, counted from 0, whose pattern is copied too. The NOTES page opens on that copy. Without it, both scenes use the same patterns. |
+| `vary` | whole number | No |  |  | A track, counted from 0, whose pattern is copied too. Without it, both scenes use the same patterns. |
 
 ```spl alone
 section.copy k=0 vary=1
@@ -1135,12 +932,12 @@ Table: Arguments of section.scene
 > **Note:** A new section is as long as the last use of the scene. If no section uses the scene, it is 4 bars.
 
 ```spl alone
-scene.capture
-section.scene k=1 i=1 add=true
+section.copy k=0 vary=1
+section.scene k=1 i=0
 ```
 
 ```result
-song.sections length: was 1, now 2
+song.sections[1].scene: was "s2", now "s1"
 ```
 
 See also: [`section.append`](cmd-arrange.md#section-append), [`section.copy`](cmd-arrange.md#section-copy), [`scene.prog`](cmd-arrange.md#scene-prog).
@@ -1158,7 +955,7 @@ Table: Arguments of section.select
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `k` | whole number | Yes |  |  | The section, counted from 0. |
-| `show` | true or false | No |  |  | Whether to open the ARRANGE page at the section. Without it, the page stays as it is. |
+| `show` | true or false | No |  |  | Whether to show the section. Without it, the page stays as it is. |
 
 Changes: the screen, not the song.
 
@@ -1169,7 +966,7 @@ section.select k=1 show=true
 
 The song does not change.
 
-See also: [`section.launch`](cmd-arrange.md#section-launch), [`arrange.scroll`](cmd-arrange.md#arrange-scroll).
+See also: [`section.launch`](cmd-arrange.md#section-launch).
 
 ## section.transition
 
@@ -1203,7 +1000,7 @@ section.transition k=0 mode="BUILD CUT" steps=[{op: "BUILD", parts: 6}, {op: "RE
 song.sections[0].transition: added a map
 ```
 
-See also: [`section.txLen`](cmd-arrange.md#section-txlen), [`section.autoTx`](cmd-arrange.md#section-autotx), [`remix.pad`](cmd-arrange.md#remix-pad).
+See also: [`section.txLen`](cmd-arrange.md#section-txlen), [`section.autoTx`](cmd-arrange.md#section-autotx).
 
 ## section.txLen
 

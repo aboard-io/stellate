@@ -10,6 +10,7 @@
 
 let data = {
   name: "INTERMEZZO IN A", bpm: 68, key: 9, scale: "MAJOR", id: "score-brahms-intermezzo",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 3, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

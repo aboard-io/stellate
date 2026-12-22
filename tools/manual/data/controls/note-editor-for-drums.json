@@ -1,0 +1,14 @@
+{
+ "title": "The note editor for drums",
+ "about": "Each row is a pad. The tools of the note editor work here too, without those for pitch.",
+ "address": "#/?over=notes/3/1/1",
+ "controls": [
+  {"name": "Grid", "about": "Shows the hits of every pad, with one column for each step.", "tip": "Drum pattern, 32 steps"},
+  {"name": "DOWN", "range": "24 to 88 pixels", "about": "Sets the height of a row on the screen.", "tip": "DOWN:"},
+  {"name": "Pad name", "about": "Plays the pad.", "tip": "Hear KICK"},
+  {"name": "M", "about": "Silences the pad.", "tip": "Mute KICK"},
+  {"name": "S", "about": "Plays only this pad and the others that have it on.", "tip": "Solo KICK"},
+  {"name": "Row menu", "about": "Opens a menu that sets the loop length of the pad, spreads hits evenly, fills the row or clears it.", "tip": "KICK: loop, fill, spread, clear"},
+  {"name": "Hit", "about": "Moves when you drag it. A double click removes it.", "tip": "KICK · step 1 · len 1 (dbl-click deletes)"}
+ ]
+}

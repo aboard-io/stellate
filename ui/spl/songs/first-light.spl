@@ -7,7 +7,7 @@ use "birdsong"
 
 let data = {
   name: "FIRST LIGHT", bpm: 76, swing: 50, key: 2, scale: "MAJOR", id: "demo-first-light",
-  mix: {gain: 3, monoHz: 90, glue: 20},
+  mix: {gain: 3, monoHz: 90, glue: 20, tape: 20},
   fx: [
     {type: "ECHO", p: [50, 45, 50, 60], ret: 40, sync: 1, div: 2, feed: 20},
     {type: "PLATE", p: [60, 40, 40, 80], ret: 50, sync: 0},

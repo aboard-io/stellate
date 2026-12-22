@@ -1,0 +1,14 @@
+{
+ "title": "The look",
+ "about": "Opens from \"Change the look\" in the top bar.",
+ "address": "#/?over=style",
+ "controls": [
+  {"name": "Colours", "about": "Chooses the colours: \"PAPER\", \"CHALK\", \"SLATE\" or \"OBSIDIAN\", which is dark.", "tip": "Warm paper"},
+  {"name": "Lines", "about": "Chooses how thick the lines are: \"THIN\", \"BOLD\" or \"HEAVY\".", "tip": "Lines of 1 pixel"},
+  {"name": "Size of the controls", "about": "Chooses the size of the controls: \"COMPACT\", \"STANDARD\" or \"ROOMY\", which is easier to hit.", "tip": "The usual size"},
+  {"name": "Effects", "about": "Chooses how the effects are coloured: \"TINTED\", \"PLAIN\" or \"DARK SCREEN\".", "tip": "Each on its family's colour"},
+  {"name": "MORE", "about": "Shows or hides the two sliders under it."},
+  {"name": "SLIDER COLOUR", "range": "20 to 75 %", "about": "Sets how strong the colour inside the sliders is.", "tip": "How strong the colour in a slider is"},
+  {"name": "EFFECT PICTURES", "range": "38 to 84 pixels", "about": "Sets the height of the picture on each effect.", "tip": "How tall an effect's picture is"}
+ ]
+}

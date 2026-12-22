@@ -20,7 +20,7 @@ Table: Functions of presets
 | [`voice`](#voice) | Returns a plain voice: four operators, two LFOs, six routes and the filter. |
 | [`patch`](#patch) | Returns a patch preset. |
 | [`op`](#op) | Returns the preset of one operator. |
-| [`entry`](#entry) | ---- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is called in the library, where it stands there, and ref, the name or number it has where it is kept. |
+| [`entry`](#entry) | Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument. |
 | [`pad`](#pad) | Returns a plain pad of a kit. |
 | [`hat_choke`](#hat-choke) | Returns the choke group of a pad. |
 | [`kit`](#kit) | Returns a drum kit preset with eight pads. |
@@ -207,13 +207,26 @@ See also: [`operator`](lib-presets.md#operator), [`patch`](lib-presets.md#patch)
 entry(e)
 ```
 
----- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is called in the library, where it stands there, and ref, the name or number it has where it is kept.
+Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument.
 
 Table: Parameters of entry
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `e` |  |  |
+| `e` | map | The fields: `name` is needed. `cat` and `group` say where it stands, `about` describes it, and `ref` is its name or number in the place where it is kept. |
+
+Returns: a map with those fields, where a missing one is an empty text.
+
+```spl alone
+use "presets"
+say entry({name: "Glass choir", cat: "Voice", ref: 12})
+```
+
+```result
+{name: "Glass choir", cat: "Voice", group: "", about: "", ref: 12}
+```
+
+See also: [`patch`](lib-presets.md#patch), [`kit`](lib-instrument.md#kit).
 
 ## pad
 

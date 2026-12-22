@@ -44,7 +44,7 @@ Table: Settings that a track lane can move
 
 To open the filter of a bass over 8 bars:
 
-1. Click the third of the four buttons under the name of the track, **Automation Lanes**.
+1. Click the third of the four small buttons under the volume of the track, **Automation Lanes**.
    A row with **LANE** opens under the track.
 2. Click **CUTOFF**.
    A lane appears, with a point at bar 1 and a point at bar 5.
@@ -55,11 +55,11 @@ To open the filter of a bass over 8 bars:
 5. Click **PLAY**.
    The cutoff rises until bar 9 and then stays.
 
-For a setting without a button, choose it from the **PARAM** menu. Double-click a point to remove it. A lane keeps at least two points.
+For a setting without a button, choose it from the **PARAM** menu or the **LANE** menu. Double-click a point to remove it. A lane keeps at least two points.
 
 ## Moving the mix
 
-The **FINAL MIX** row has buttons that make lanes for the mix.
+The **FINAL MIX** row has buttons that make lanes for the mix. **ALL** at its left shows every button in the table below.
 
 To fade the song out at the end:
 

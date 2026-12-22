@@ -10,6 +10,7 @@
 
 let data = {
   name: "ETUDE, OP. 35 NO. 14", bpm: 92, key: 9, id: "score-sor-etude-14", meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},

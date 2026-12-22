@@ -25,10 +25,9 @@ Table: Commands on this page
 | [`auto.preset`](#auto-preset) | Replaces the points of a song lane with a common shape over the whole song. |
 | [`auto.rec`](#auto-rec) | Turns the recording of movements on or off. |
 | [`auto.remove`](#auto-remove) | Deletes a song lane. |
-| [`auto.show`](#auto-show) | Shows the song lanes under the sections on the ARRANGE page, or hides them. |
 | [`auto.toggle`](#auto-toggle) | Turns a song lane off, or on again. |
 | [`lane.add`](#lane-add) | Adds a lane to the pattern of the selected track. |
-| [`lane.automate`](#lane-automate) | Opens the NOTES page at a lane for a setting of a track. |
+| [`lane.automate`](#lane-automate) | Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane. |
 | [`lane.clear`](#lane-clear) | Empties every step of a lane. |
 | [`lane.dst`](#lane-dst) | Changes the setting that a lane moves. |
 | [`lane.humanize`](#lane-humanize) | Moves each value of a lane a small random amount up or down. |
@@ -44,9 +43,6 @@ Table: Commands on this page
 | [`lane.set`](#lane-set) | Sets the value of one step in a lane. |
 | [`lane.shape`](#lane-shape) | Chooses how a lane moves from one step to the next. |
 | [`lane.smooth`](#lane-smooth) | Makes the differences between steps next to each other smaller. |
-| [`lane.tab`](#lane-tab) | Chooses the lane that the NOTES page shows under the notes. |
-| [`lane.tool`](#lane-tool) | Chooses how a drag draws in a lane: freely, or in a straight line. |
-| [`lane.zoom`](#lane-zoom) | Makes the lane on the NOTES page taller or shorter. |
 
 ## auto.add
 
@@ -266,7 +262,7 @@ auto.rec on=1
 
 The song does not change.
 
-See also: [`auto.add`](cmd-automation.md#auto-add), [`perform.record`](cmd-transport.md#perform-record), [Playing live](../live.md).
+See also: [`auto.add`](cmd-automation.md#auto-add), [Playing live](../live.md).
 
 ## auto.remove
 
@@ -292,31 +288,6 @@ song.automation length: was 1, now 0
 ```
 
 See also: [`auto.clear`](cmd-automation.md#auto-clear), [`auto.toggle`](cmd-automation.md#auto-toggle).
-
-## auto.show
-
-```text
-auto.show [on=WHOLE]
-```
-
-Shows the song lanes under the sections on the ARRANGE page, or hides them.
-
-Table: Arguments of auto.show
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No |  |  | The value 1 shows them and 0 hides them. Without it, the command changes from one to the other. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.arrange
-auto.show on=1
-```
-
-The song does not change.
-
-See also: [`auto.add`](cmd-automation.md#auto-add), [Automation](../automation.md).
 
 ## auto.toggle
 
@@ -381,7 +352,7 @@ See also: [`lane.set`](cmd-automation.md#lane-set), [`lane.line`](cmd-automation
 lane.automate dst=TEXT t=WHOLE
 ```
 
-Opens the NOTES page at a lane for a setting of a track. If the pattern has no such lane, the command adds one.
+Adds a lane for a setting of a track to its current pattern, if the pattern has no such lane, and selects the lane.
 
 Table: Arguments of lane.automate
 
@@ -608,7 +579,7 @@ say song.tracks[1].patterns[0].lanes[0].vals
 [20, 27, 33, 40, 47, 53, 60, 67, 73, 80, 87, 93, 100, 107, 113, 120]
 ```
 
-See also: [`lane.set`](cmd-automation.md#lane-set), [`lane.ramp`](cmd-automation.md#lane-ramp), [`lane.tool`](cmd-automation.md#lane-tool).
+See also: [`lane.set`](cmd-automation.md#lane-set), [`lane.ramp`](cmd-automation.md#lane-ramp).
 
 ## lane.on
 
@@ -837,83 +808,6 @@ and 11 more changes
 ```
 
 See also: [`lane.shape`](cmd-automation.md#lane-shape), [`lane.humanize`](cmd-automation.md#lane-humanize).
-
-## lane.tab
-
-```text
-lane.tab j=WHOLE
-```
-
-Chooses the lane that the NOTES page shows under the notes.
-
-Table: Arguments of lane.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `j` | whole number | Yes |  |  | The lane, counted from 0. The value -1 is velocity and -2 is release velocity. |
-
-Changes: the screen, not the song.
-
-```spl alone
-track.select t=2
-go.notes
-lane.add dst="CUTOFF"
-lane.tab j=-1
-```
-
-The song does not change.
-
-See also: [`lane.zoom`](cmd-automation.md#lane-zoom), [`lane.tool`](cmd-automation.md#lane-tool).
-
-## lane.tool
-
-```text
-lane.tool v=WHOLE
-```
-
-Chooses how a drag draws in a lane: freely, or in a straight line.
-
-Table: Arguments of lane.tool
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  | The tool: 0 draws freely and 1 draws a line. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.notes
-lane.tool v=1
-```
-
-The song does not change.
-
-See also: [`lane.line`](cmd-automation.md#lane-line), [`lane.zoom`](cmd-automation.md#lane-zoom).
-
-## lane.zoom
-
-```text
-lane.zoom d=WHOLE
-```
-
-Makes the lane on the NOTES page taller or shorter. It has 3 heights.
-
-Table: Arguments of lane.zoom
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | The direction: 1 is taller and -1 is shorter. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.notes
-lane.zoom d=1
-```
-
-The song does not change.
-
-See also: [`lane.tab`](cmd-automation.md#lane-tab).
 
 ## Related topics
 

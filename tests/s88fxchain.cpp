@@ -7,8 +7,8 @@
 //   5. FUZZ: dense harmonics, bounded, its TONE moves the centroid, quiet at rest (the expander), little aliasing
 //   6. DOUBLER: MIX 0 is the track; a mono part comes out wide (low correlation) at about the same loudness
 //   7. REVERSE: an impulse swells to the gate and stops
-//   8. SHIMMER and ENSEMBLE, rev C against rev B: wider, more movement, more octave
-//   9. the DSP-88's budget: the demo songs fit, a song of 24 FUZZes runs out and bypasses the rest, as the screen reckons
+//   8. SHIMMER and ENSEMBLE: wide, moving, level, the octave in the tail, no runaway
+//   9. the effects' budget: a limit of 1536 cycles bypasses the last of 24 FUZZes, without one they all load, as the screen reckons
 //  10. determinism: a song with every new effect twice, and the SIMD voices against the scalar reference
 //  11. the cost of each effect (ns a stereo sample), against its price in cycles
 #include "../src/stellate88/Studio.h"
@@ -76,7 +76,7 @@ double centroid(const std::vector<double>& p, size_t N) { double a = 0, b = 0; f
 
 // ---------------------------------------------------------------- the units alone
 struct Stereo { std::vector<float> L, R; };
-Stereo throughFx(int type, const float p[4], int rev, const Stereo& in) {
+Stereo throughFx(int type, const float p[4], const Stereo& in) {
     FxSlotProc fx;
     fx.prepare(SR);
     FxSlot s;
@@ -85,7 +85,7 @@ Stereo throughFx(int type, const float p[4], int rev, const Stereo& in) {
     Stereo o { std::vector<float>(in.L.size()), std::vector<float>(in.L.size()) };
     for (size_t i = 0; i < in.L.size(); i += BLOCK) {
         const int n = int(std::min<size_t>(BLOCK, in.L.size() - i));
-        fx.set(s, 120, rev);
+        fx.set(s, 120);
         fx.setClock(double(i) / SR * 8, 8 / SR);
         fx.process(&in.L[i], &in.R[i], &o.L[i], &o.R[i], n);
     }
@@ -199,7 +199,7 @@ int main() {
         check(a.fxOrder[0] == 0 && a.fxOrder[1] == 1 && a.fxOrder[2] == 2 && b.fxOrder[0] == 2 && b.fxOrder[1] == 0 && b.fxOrder[2] == 1 && b.fxPin == 1,
               "fxOrder: a permutation is read, anything else is A B C");
         const Song c = songFromJson(parsed("{\"v\":3,\"tracks\":[{}],\"fx\":[{\"type\":\"HALL\"},{\"type\":\"ECHO\",\"feed\":140},{\"type\":\"OFF\"}]}"));
-        check(c.fx[0].feed == 0 && c.fx[1].feed == 100 && c.machine.dsp == DSP_REV_B && c.tracks[0].width == 100, "missing: feed 0, rev B, width 100; a feed is clamped to 100");
+        check(c.fx[0].feed == 0 && c.fx[1].feed == 100 && c.tracks[0].width == 100, "missing: feed 0, width 100; a feed is clamped to 100");
     }
 
     Rig rig;
@@ -374,7 +374,7 @@ int main() {
         Stereo imp { std::vector<float>(size_t(1.5 * SR)), {} };
         imp.L[100] = 1;
         imp.R = imp.L;
-        const Stereo o = throughFx(FX_REVERSE, p, DSP_REV_B, imp);
+        const Stereo o = throughFx(FX_REVERSE, p, imp);
         const double T = 0.15 + 0.5 * 0.85;
         const double first = energy(o.L, 0, size_t(T / 4 * SR)) + energy(o.R, 0, size_t(T / 4 * SR));
         const double lastQ = energy(o.L, size_t(T * 3 / 4 * SR), size_t(T * SR)) + energy(o.R, size_t(T * 3 / 4 * SR), size_t(T * SR));
@@ -392,7 +392,7 @@ int main() {
         check(worst < 12, "REVERSE is a cloud, not echoes: the swell's 10 ms pieces drop at most " + f2(worst) + " dB");
     }
 
-    // ================================================================ 8. SHIMMER and ENSEMBLE: rev C against rev B
+    // ================================================================ 8. SHIMMER and ENSEMBLE
     {
         // ENSEMBLE on a held chord: how wide (L/R correlation), how smooth (the spread of its 10 ms levels: a chorus of few
         // lines beats; more lines, less), how far it bends the pitch (a 440 Hz sine's power off 440 +- 2 Hz), its level
@@ -405,67 +405,48 @@ int main() {
             double m = 0, q = 0; for (double e : v) m += e; m /= double(v.size()); for (double e : v) q += (e - m) * (e - m);
             return std::sqrt(q / double(v.size()));
         };
-        double eW[2], eR[2], eP[2], eL[2];
-        for (int rev : { DSP_REV_B, DSP_REV_C }) {
-            const Stereo o = throughFx(FX_ENSEMBLE, pe, rev, ch), t = throughFx(FX_ENSEMBLE, pe, rev, s440);
-            eW[rev] = corr(o.L, o.R, size_t(0.5 * SR), o.L.size());
-            eR[rev] = rough(o.L);
-            eP[rev] = 1 - harmonicShare(spectrum(t.L, size_t(0.5 * SR), N), N, 440, 2);
-            eL[rev] = db(energy(o.L, size_t(0.5 * SR), o.L.size()) + energy(o.R, size_t(0.5 * SR), o.L.size())) - db(2 * energy(ch.L, size_t(0.5 * SR), o.L.size()));
-            std::printf("     ENSEMBLE rev %c: L/R correlation %.2f, 10 ms levels spread %.2f dB, pitch %.0f%% off the note, level %+.1f dB\n", rev ? 'C' : 'B', eW[rev], eR[rev], eP[rev] * 100, eL[rev]);
-        }
-        check(eW[1] < eW[0] - 0.05, "ENSEMBLE rev C: wider (L/R correlation " + f2(eW[0]) + " -> " + f2(eW[1]) + ")");
-        check(eR[1] < 3 && eP[1] > 0.3, "ENSEMBLE rev C: it moves (" + f2(eP[1] * 100) + "% of a held note off its pitch) and shimmers without pumping (10 ms levels spread " + f2(eR[1]) + " dB, rev B " + f2(eR[0]) + ")");
-        check(std::fabs(eL[1] - eL[0]) < 1.5, "ENSEMBLE rev C: the level of rev B (" + f2(eL[1] - eL[0]) + " dB)");
+        const Stereo o = throughFx(FX_ENSEMBLE, pe, ch), t = throughFx(FX_ENSEMBLE, pe, s440);
+        const double eW = corr(o.L, o.R, size_t(0.5 * SR), o.L.size()), eR = rough(o.L), eP = 1 - harmonicShare(spectrum(t.L, size_t(0.5 * SR), N), N, 440, 2);
+        const double eL = db(energy(o.L, size_t(0.5 * SR), o.L.size()) + energy(o.R, size_t(0.5 * SR), o.L.size())) - db(2 * energy(ch.L, size_t(0.5 * SR), o.L.size()));
+        std::printf("     ENSEMBLE: L/R correlation %.2f, 10 ms levels spread %.2f dB, pitch %.0f%% off the note, level %+.1f dB\n", eW, eR, eP * 100, eL);
+        check(eW < 0.9, "ENSEMBLE: wide");
+        check(eR < 3 && eP > 0.3, "ENSEMBLE: it moves, and shimmers without pumping");
+        check(eL > 4.7 && eL < 7.7, "ENSEMBLE: its return is about 6 dB over what goes in"); // (as the type has always been levelled)
         // SHIMMER on a chord held half a second: the tail's octave-up content and its width, 1.5 .. 4 s
         const float ps[4] = { 80, 60, 40, 90 };
         const Stereo burst = [] { Stereo c = chord(4.5, 0.3); for (size_t i = size_t(0.5 * SR); i < c.L.size(); ++i) c.L[i] = c.R[i] = 0; return c; }();
-        double upB = 0, upC = 0, wB = 0, wC = 0, tB = 0, tC = 0;
-        for (int rev : { DSP_REV_B, DSP_REV_C }) {
-            const Stereo o = throughFx(FX_SHIMMER, ps, rev, burst);
-            const auto sp = spectrum(o.L, size_t(1.5 * SR), 65536);
-            double hi = 0, all = 0;
-            for (size_t i = 1; i < sp.size(); ++i) { all += sp[i]; if (double(i) * binHz(65536) > 1000) hi += sp[i]; }
-            const double up = hi / all, w = corr(o.L, o.R, size_t(1.5 * SR), o.L.size()), tail = db(energy(o.L, size_t(1.5 * SR), o.L.size())) - db(energy(o.L, size_t(0.1 * SR), size_t(0.6 * SR)));
-            std::printf("     SHIMMER rev %c: the tail's power over 1 kHz %.1f%%, L/R correlation %.2f, tail %.1f dB under the body\n", rev ? 'C' : 'B', up * 100, w, -tail);
-            (rev ? upC : upB) = up; (rev ? wC : wB) = w; (rev ? tC : tB) = tail;
-        }
-        check(upC > upB * 1.5 && std::fabs(wC) < 0.3, "SHIMMER rev C: more shimmer in the tail (" + f2(upB * 100) + "% -> " + f2(upC * 100) + "% over 1 kHz), as wide (L/R correlation " + f2(wB) + " -> " + f2(wC) + ")");
-        check(tC < tB + 6, "SHIMMER rev C: the loop does not run away (the tail " + f2(-tC) + " dB under the body)");
+        const Stereo sh = throughFx(FX_SHIMMER, ps, burst);
+        const auto sp = spectrum(sh.L, size_t(1.5 * SR), 65536);
+        double hi = 0, all = 0;
+        for (size_t i = 1; i < sp.size(); ++i) { all += sp[i]; if (double(i) * binHz(65536) > 1000) hi += sp[i]; }
+        const double up = hi / all, w = corr(sh.L, sh.R, size_t(1.5 * SR), sh.L.size()), tail = db(energy(sh.L, size_t(1.5 * SR), sh.L.size())) - db(energy(sh.L, size_t(0.1 * SR), size_t(0.6 * SR)));
+        std::printf("     SHIMMER: the tail's power over 1 kHz %.1f%%, L/R correlation %.2f, tail %.1f dB under the body\n", up * 100, w, -tail);
+        check(up > 0.05 && std::fabs(w) < 0.3, "SHIMMER: the octave in the tail, and wide");
+        check(tail < 0, "SHIMMER: the loop does not run away");
     }
 
     // ================================================================ 9. the DSP-88's budget
     {
-        Rig lib(true);
-        const std::string ui = S88_UI_DIR;
-        DIR* d = opendir((ui + "/songs").c_str());
-        int fit = 0, n = 0, most = 0;
-        for (dirent* en; d && (en = readdir(d));) {
-            std::string f = en->d_name;
-            if (f.size() < 6 || f.substr(f.size() - 5) != ".json" || f == "index.json") continue;
-            const Song s = songFromJson(parsed(readFile(ui + "/songs/" + f)));
-            int off = 0;
-            const int load = dspLoad(s, nullptr, &off);
-            most = std::max(most, load);
-            ++n;
-            if (off == 0 && load <= dspCapacity) ++fit;
-        }
-        if (d) closedir(d);
-        check(n > 0 && fit == n, "every demo song fits the DSP-88 (" + std::to_string(fit) + " of " + std::to_string(n) + ", the most " + std::to_string(most) + " of " + std::to_string(dspCapacity) + " cycles)");
-        // 8 tracks of 3 FUZZes and three big sends: some inserts do not load, the engine says how many
+        constexpr int cap = 1536;
+        // 8 tracks of 3 FUZZes and three big sends under a limit: some inserts do not load, the engine says how many; free, all do
         std::string tracks;
         for (int t = 0; t < 8; ++t) tracks += std::string(t ? "," : "") + "{\"name\":\"T" + std::to_string(t) + "\",\"mode\":0,\"patch\":" + SAW +
                                              ",\"inserts\":[{\"type\":\"FUZZ\"},{\"type\":\"FUZZ\"},{\"type\":\"FUZZ\"}],\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}";
         const Json big = parsed("{\"v\":3,\"tracks\":[" + tracks + "],\"scenes\":[{\"id\":\"s1\",\"pats\":[0,0,0,0,0,0,0,0]}],\"sections\":[{\"scene\":\"s1\",\"bars\":1}]," +
-                                "\"fx\":[{\"type\":\"SHIMMER\"},{\"type\":\"TAPE ECHO\"},{\"type\":\"HALL\"}]}");
+                                "\"fx\":[{\"type\":\"SHIMMER\"},{\"type\":\"TAPE ECHO\"},{\"type\":\"HALL\"}],\"limits\":{\"effects\":" + std::to_string(cap) + "}}");
         const Song s = songFromJson(big);
         int off = 0;
         bool fits[numTracks][maxInserts];
         const int load = dspLoad(s, fits, &off);
-        const int want = (24 * INS_COST[INS_FUZZ] + FX_COST[FX_SHIMMER] + FX_COST[FX_TAPE] + FX_COST[FX_HALL] - dspCapacity + INS_COST[INS_FUZZ] - 1) / INS_COST[INS_FUZZ];
-        check(off == want && load <= dspCapacity && fits[0][0] && !fits[7][2], "24 FUZZes and three big sends: " + std::to_string(off) + " inserts bypassed (the last ones), load " + std::to_string(load));
+        const int want = (24 * INS_COST[INS_FUZZ] + FX_COST[FX_SHIMMER] + FX_COST[FX_TAPE] + FX_COST[FX_HALL] - cap + INS_COST[INS_FUZZ] - 1) / INS_COST[INS_FUZZ];
+        check(off == want && load <= cap && fits[0][0] && !fits[7][2], "24 FUZZes and three big sends: " + std::to_string(off) + " inserts bypassed (the last ones), load " + std::to_string(load));
         rig.render(big, 0.1);
         check(rig.e().status().dspBypassed == off && rig.e().status().dspLoad == load, "the engine's status says the same");
+        Json open = big;
+        open.set("limits", Json::object());
+        int none = 0;
+        dspLoad(songFromJson(open), nullptr, &none);
+        check(none == 0, "without a limit every one of them loads");
     }
 
     // ================================================================ 10. determinism
@@ -476,7 +457,6 @@ int main() {
         Json& tr = s.find("tracks")->at(0);
         tr.set("inserts", parsed("[{\"type\":\"FUZZ\",\"p\":[80,40,30,60]},{\"type\":\"DOUBLER\",\"p\":[40,60,80,60]},{\"type\":\"COMPRESSOR\"}]"));
         tr.set("width", 160);
-        s.find("machine")->set("dsp", "C");
         const uint64_t a = hashOf(lib.render(s, 4)), b = hashOf(lib.render(s, 4)), c = hashOf(lib.render(s, 4, false));
         check(a == b, "a song with every new effect renders the same twice");
         check(a == c, "and the same through the scalar voices");
@@ -490,13 +470,11 @@ int main() {
         noise.R = noise.L;
         auto ns = [&](const std::function<void()>& f) { const auto t0 = std::chrono::steady_clock::now(); f(); return std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() / double(noise.L.size()); };
         const float p[4] = { 60, 50, 50, 70 };
-        std::printf("     cost, ns a stereo sample (native) and the price, cycles a sample of %d:\n", dspCapacity);
-        for (int t = 1; t < FX_COUNT; ++t)
-            for (int rev : { DSP_REV_B, DSP_REV_C }) {
-                if (rev == DSP_REV_C && t != FX_SHIMMER && t != FX_ENSEMBLE) continue;
-                const double v = ns([&] { throughFx(t, p, rev, noise); });
-                std::printf("       %-10s%s %6.1f ns  %4d cycles\n", FX_NAMES[t], rev ? " C" : "  ", v, FX_COST[t]);
-            }
+        std::printf("     cost, ns a stereo sample (native) and the price, cycles a sample:\n");
+        for (int t = 1; t < FX_COUNT; ++t) {
+            const double v = ns([&] { throughFx(t, p, noise); });
+            std::printf("       %-12s %6.1f ns  %4d cycles\n", FX_NAMES[t], v, FX_COST[t]);
+        }
         for (int t = 1; t < INS_COUNT; ++t) {
             const double v = ns([&] { throughInsert(t, p, 100, noise); });
             std::printf("       %-12s %6.1f ns  %4d cycles\n", INSERT_NAMES[t], v, INS_COST[t]);

@@ -1,30 +1,37 @@
 {
  "title": "The STELLATE manual",
  "parts": [
-  {"id": "about", "title": "About This Manual", "about": "How the manual is arranged, and how to use its pages.", "chapters": ["about-manual", "documents"]},
-  {"id": "start", "title": "Getting Started", "about": "Open STELLATE, make a first song, and learn the window.", "chapters": ["setting-up", "first-song", "studio-window", "making-changes", "grand-tour"]},
-  {"id": "guide", "title": "User's Guide", "about": "Each task, with its steps and its controls.", "groups": [
-   {"title": "Writing", "chapters": ["notes", "chords", "rhythm", "score", "scores", "counterpoint", "mangles", "generative", "genres", "tunings", "repl"]},
-   {"title": "Sounds", "chapters": ["tracks", "sound", "filters", "models", "voices", "samples", "drum-kits", "chips", "cubes", "racks"]},
-   {"title": "Arranging and Mixing", "chapters": ["timeline", "recording", "modulation", "automation", "mixing", "effects-rack", "aging", "live"]},
+  {"id": "intro", "title": "Introduction", "about": "What each of the seven products is for, and how to begin.", "chapters": ["products", "setting-up", "first-song", "grand-tour"]},
+  {"id": "composer", "title": "Composer", "about": "Pick a genre, turn its dials, and get a song.", "chapters": ["genres", "chords", "counterpoint", "generative"]},
+  {"id": "studio", "title": "Studio", "about": "Arrange, edit notes, record, mix, add pictures and export.", "groups": [
+   {"title": "The Window", "chapters": ["studio-window", "making-changes", "timeline", "tracks"]},
+   {"title": "Notes", "chapters": ["notes", "rhythm", "score", "scores", "mangles", "tunings"]},
+   {"title": "Recording and Playing", "chapters": ["recording", "midi", "live"]},
+   {"title": "Mixing", "chapters": ["automation", "mixing", "effects-rack", "aging"]},
    {"title": "Pictures", "chapters": ["pictures", "video"]},
-   {"title": "The System", "chapters": ["library", "files", "exporting", "midi", "studios", "memory", "phone", "access"]}
+   {"title": "Finishing", "chapters": ["exporting"]}
   ]},
-  {"id": "tutorials", "title": "Tutorials", "about": "Whole pieces of work, from an empty song to the end.", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
-  {"id": "reference", "title": "Reference", "about": "Every control, effect, filter, wave and shortcut, with its range and default.", "made": "ref-"},
-  {"id": "spl", "title": "SPL Language Reference", "about": "The language: its rules, its grammar, its errors and its style.", "groups": [
-   {"title": "Learning SPL", "chapters": ["spl", "commands", "spl-cookbook"]},
+  {"id": "modeler", "title": "Modeler", "about": "Build an instrument and play it.", "chapters": ["sound", "filters", "modulation", "models", "cubes", "samples", "drum-kits", "chips"]},
+  {"id": "rack", "title": "Rack", "about": "Join modules with cables.", "chapters": ["racks"]},
+  {"id": "voice", "title": "Voice", "about": "Type words, and get a singer or a speaker.", "chapters": ["voices"]},
+  {"id": "spl", "title": "SPL", "about": "Music as code: the language, the command line, documents, tutorials and lessons.", "groups": [
+   {"title": "Learning SPL", "chapters": ["spl", "repl", "commands", "documents", "spl-cookbook"]},
+   {"title": "Tutorials", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
    {"title": "The Language", "chapters": ["spl-lexical", "spl-types", "spl-expressions", "spl-statements", "spl-functions", "spl-evaluation", "spl-modules", "spl-song", "spl-commands", "spl-time", "spl-notation"]},
    {"title": "Blocks and Programs", "chapters": ["spl-blocks", "effects", "spl-mangles", "panels", "spl-pictures", "libraries"]},
    {"title": "Rules and Tools", "chapters": ["spl-errors", "spl-grammar", "spl-style", "spl-tools", "spl-stability"]}
   ]},
-  {"id": "library", "title": "SPL Library Reference", "about": "Every function, library and command, with an example of each.", "groups": [
+  {"id": "library", "title": "SPL Library Reference", "about": "Every function, library and command of SPL, with an example of each.", "groups": [
    {"title": "Built In", "chapters": ["functions"]},
    {"title": "Libraries", "made": "lib-"},
    {"title": "Commands", "made": "cmd-"},
    {"title": "Words Inside Blocks", "made": "words-"}
   ]},
-  {"id": "machine", "title": "Full Machine Guide", "about": "The pages of the full machine, one chapter each.", "made": "page-"},
-  {"id": "appendices", "title": "Appendices", "about": "Formats, limits, terms, trouble and the index.", "chapters": ["song-format", "limits", "troubleshooting", "glossary", "engineering", "index-a-z", "index-spl"]}
+  {"id": "play", "title": "Play", "about": "Pick it up and make a noise.", "chapters": ["studios"]},
+  {"id": "shared", "title": "Shared by All Products", "about": "The library, files and limits, the reference tables, the terms and the index.", "groups": [
+   {"title": "The System", "chapters": ["library", "files", "memory", "limits", "phone", "access"]},
+   {"title": "Reference Tables", "made": "ref-"},
+   {"title": "Formats and Terms", "chapters": ["song-format", "troubleshooting", "glossary", "engineering", "about-manual", "index-a-z", "index-spl"]}
+  ]}
  ]
 }

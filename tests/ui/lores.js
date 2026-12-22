@@ -3097,7 +3097,7 @@ module.exports = (H, assert) => {
     V.setSong(saved); H.frames(1);
   };
 
-  T['lo-res: MIX: the effects chain in its order, moved left and right, FEED, SYNC and its TIME, REVERB LAST, REV D, WIDTH'] = async () => {
+  T['lo-res: MIX: the effects chain in its order, moved left and right, FEED, SYNC and its TIME, REVERB LAST, WIDTH'] = async () => {
     const saved = M.songJSON ? M.songJSON() : JSON.stringify(M.song), slot = (type, feed) => ({ type, p: [50, 50, 50, 50], ret: 60, sync: 0, div: 0, feed: feed || 0 });
     V.setSong(Object.assign(JSON.parse(saved), { fx: [slot('HALL'), slot('ECHO', 25), slot('OFF')], fxOrder: [1, 0, 2], fxPin: 0 }));
     await lores(async () => {
@@ -3125,7 +3125,7 @@ module.exports = (H, assert) => {
       const dv = K.hits.find(h => h.cmd === 'fx.div' && h.w > 0); assert(dv, 'its TIME, synced'); tap(...H.center(dv)); assert.strictEqual(U.lo.sheet.kind, 'pick');
       const d0 = M.song.fx[1].div, rows = LO.sheetDef(U.lo.sheet).items.filter(x => !x.head), pickRow = rows.find((x, i) => i !== d0); row(pickRow.label);
       assert.notStrictEqual(M.song.fx[1].div, d0, 'a TIME picked'); assert(H.touched.has('fx.div'), 'the TIME by a finger');
-      LO.scrollBy('lo.mx.fx', 1000); H.frames(1); const rv = K.hits.find(h => h.cmd === 'machine.dsp'); assert(rv, 'the revision'); const r0 = (M.song.machine || {}).dsp || 'B'; tap(...H.center(rv)); assert.notStrictEqual(M.song.machine.dsp, r0);
+      LO.scrollBy('lo.mx.fx', 1000); H.frames(1);
       view('mix', 'strip'); H.frames(1); for (let k = 0; k < 30 && !K.hits.some(h => h.cmd === 'track.width' && h.h > 0); ++k) { LO.scrollBy('lo.mx.st', 20); H.frames(1); } assert(K.hits.some(h => h.cmd === 'track.width' && h.h > 0), 'WIDTH on the strip (THE STAGE under it)');
     });
     V.setSong(saved);

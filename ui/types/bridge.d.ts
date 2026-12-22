@@ -53,12 +53,11 @@ interface Tape { buf: Float32Array | null; pos: number; len: number; envelope: F
 
 /** the ISD-88's budget and the machine's memory (the 'budget' call, Studio::budgetJson: sections 22 and 45) */
 interface EngineBudget {
-  expanded: boolean | number; pool: number; poolPeriod: number; poolExpanded: number; slots: number; costs: Record<string, number>;
-  rom: number; romUsed: number; ram: number; ramUsed: number; disk: number; diskUsed: number; kinds: Record<string, number>;
+  pool: number; slots: number; costs: Record<string, number>;
+  rom: number; romUsed: number; ram: number; ramUsed: number; kinds: Record<string, number>;
   items: { kind: string; name: string; bytes: number; store: string }[];
   cards: { name: string; bytes: number; sets: number; samples: number; used: boolean | number }[];
   unloaded: { id: number; name: string; bytes: number }[];
-  period: { ram: number; ramUsed: number; pool: number; over: boolean | number; out: { kind: string; name: string; bytes: number; why: string }[] };
 }
 /** the browser's worklet's own timing, added to the cpu call's answer (ui/worklet.js): its whole process() */
 interface WorkletTiming { ms: number; peak: number; late: number; blocks: number; slow?: { cmd: string; ms: number } | null }

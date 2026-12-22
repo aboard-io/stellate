@@ -254,7 +254,7 @@
    ]
   },
   "mod.modulate": {
-   "about": "Adds a route from an LFO to a destination, and opens the MOD page on it. The amount is 25, or 10 cents for a pitch.",
+   "about": "Adds a route from an LFO to a destination. The amount is 25, or 10 cents for a pitch.",
    "args": {
     "dst": "The destination, by its name, such as `\"CUTOFF\"`.",
     "t": "The track, counted from 0. The command selects it.",
@@ -271,7 +271,7 @@
   "mod.add": {
    "about": "Adds a route from LFO 1 to the first destination of a group, with an amount of 0.",
    "args": {
-    "g": "The group of destinations, counted from 0, in the order of the list on the MOD page."
+    "g": "The group of destinations, counted from 0, in the order of [the list of destinations](ref-destinations.md)."
    },
    "needs": "a free route",
    "example": "track.select t=2\nmod.add g=6",
@@ -310,7 +310,7 @@
    "about": "Sets the destination of a route to the first one of a group.",
    "args": {
     "k": "The route, counted from 0.",
-    "value": "The group, counted from 0, in the order of the list on the MOD page."
+    "value": "The group, counted from 0, in the order of [the list of destinations](ref-destinations.md)."
    },
    "ranges": {
     "value": "a group in the list"

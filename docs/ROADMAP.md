@@ -237,7 +237,7 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 
 [Formant](../ui/spl/effects/filter/formant.spl) moves three resonances together. The chip updates the sweep every 16 samples even when the knobs stay still. Relative RMS error stayed below 0.0004% across 101 settings at 44.1, 48 and 96 kHz with and without resetting between settings.
 
-Ensemble opens [B](../ui/spl/effects/modulation/ensemble.spl) or [C](../ui/spl/effects/modulation/ensemble-c.spl) according to the song. Both use immediate knob changes. Relative RMS error stayed below 0.00001% during a sweep of 101 settings at three sample rates.
+[Ensemble](../ui/spl/effects/modulation/ensemble.spl) uses immediate knob changes. Relative RMS error stayed below 0.00001% during a sweep of 101 settings at three sample rates.
 
 [Sponsor Duck](../ui/spl/effects/dynamics/sponsor-duck.spl) uses the DSP clock to release the gain when playback stops. Its seven-beat preview starts on beat 28 and shows the end of bar eight at every setting. [Mixer tests](../tests/s88micro.cpp) cover all twelve period and length combinations, seeks, negative positions and stops.
 

@@ -60,6 +60,8 @@ song.swing value=50
 song.key value=9
 song.scale value="PENTA MINOR"
 mix.gain value=4.48
+mix.glue value=30
+mix.tape value=20
 # one chord the whole song: A minor, held (the wheels are the harmony)
 sequence(0, [["I", "MIN"]])
 preset.load for="fx" slot=2 name="Drum room"

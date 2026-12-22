@@ -25,7 +25,7 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         for (int i = 0; i < numVoices; ++i) {
             Voice& v = voices[size_t(t * numVoices + i)];
             v.t = t;
-            v.card = isd::VoiceCard::make(t, i); // rev B: this slot's own tolerances
+            v.card = isd::VoiceCard::make(t, i); // this slot's own tolerances
             Voice& l = voiceAt(t, numVoices + i); // (a layer's voices: their own slots on the chip)
             l.t = t;
             l.card = isd::VoiceCard::make(t, numVoices + i);
@@ -568,7 +568,7 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
             return i;
         }
     }
-    // rev B: a free voice, or else the least audible: released voices before held ones, the quietest first
+    // a free voice, or else the least audible: released voices before held ones, the quietest first
     // (a held voice still in its attack counts at the level it is heading for), the oldest on a tie
     int vi = 0;
     if (tr.mode == MODE_POLY) {
@@ -680,7 +680,7 @@ void Engine::makeRoom(int t, int need, int keep) {
         Voice& v = voices[size_t(q)];
         used -= patchOf(v).cost;
         --notes;
-        // rev B: it fades out where it is, over 4 ms (its slots leave the pool's count now)
+        // it fades out where it is, over 4 ms (its slots leave the pool's count now)
         v.fade = 1;
         v.fadeStep = float(1 / (0.004 * sr));
         if (v.gesture.slot>=0)
@@ -914,7 +914,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     bool any = false;
     const int padRoute = cur->song.tracks[size_t(t)].mode == MODE_DRUMS ? padSplit[t] | padKeyMask[t] : 0; // (section 35)
     int padAny = 0;
-    // rev B: a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
+    // a POLY track's voices share a patch: four at a time in SIMD lanes when its operators allow
     // (VoiceSimd.cpp), in the voices' order, so the sum comes out as the reference's
     const Track& tr = cur->song.tracks[size_t(t)];
     const bool para = paraOn(tr); // PARAPHONIC (section 65): the voices one at a time, then the shared filter and VCA
@@ -1067,7 +1067,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
 }
 
 void Engine::trackTail(int t, int i0, int i1, bool any) {
-    // rev B: the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
+    // the voices' DC blocker (a one-pole high-pass at 5 Hz: PD, ring, FM feedback and the AND-ed waves
     // carry DC), run while anything sounds and until its own tail is gone
     TrackRt& rt = trk[size_t(t)];
     float* bL = &trackBuf[size_t(t * 2 * maxBlock)];

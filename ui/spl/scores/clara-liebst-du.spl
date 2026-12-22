@@ -10,6 +10,7 @@
 
 let data = {
   name: "LIEBST DU UM SCHONHEIT", bpm: 84, key: 1, scale: "MAJOR", id: "score-clara-liebst-du",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 4, den: 4}, tempo: [{bar: 0, bpm: 84}, {bar: 26, bpm: 92.4}, {bar: 35, bpm: 84}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -555,7 +555,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
         for (int q = 0; q < 4; ++q) fs.p[q] = clampf(p[q], 0, 100);
         if (fxT == FX_ECHO || fxT == FX_PINGPONG || fxT == FX_TAPE) { fs.sync = 1; fs.div = std::clamp(int(std::lround(p[0])), 0, numEchoSync - 1); fs.p[0] = 50; }
         if (type == INS_SHOEBOX) { fs.p[0] = 60 + 0.4f * clampf(p[0], 0, 100); fs.p[1] = 0; fs.p[2] = clampf(p[3], 0, 100); fs.p[3] = 80; } // (the cathedral: a big hall, SIZE 60..100)
-        host->set(fs, clk.bpm, c.dspRev);
+        host->set(fs, clk.bpm);
         g = fxT == FX_FLANGER || fxT == FX_PHASER ? 0.7f : fxT == FX_ENSEMBLE ? 0.45f : 1.4f;
     }
     for (int i0 = 0; i0 < n; i0 += 256) {

@@ -10,6 +10,7 @@
 
 let data = {
   name: "LE CHANT DES OYSEAUX", bpm: 264, key: 7, scale: "DORIAN", id: "score-janequin-oyseaux",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 2},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

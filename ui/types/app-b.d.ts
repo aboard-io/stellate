@@ -211,10 +211,9 @@ interface S88AppApi {
   cubePatch(name: string): Patch; // (cube.js)
   budget(): BudgetNow; // (budget.js)
   budgetAsk(): void; // (budget.js)
-  limitsAsBefore(): void; // (limits.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
   mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (mpe.js)
-  budgetParts: { MB(b: number): string }; // (budget.js)
+  budgetParts: { MB(b: number): string; FREE: number }; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)
   stealFlash(t: number): boolean; // (budget.js)
@@ -225,7 +224,7 @@ interface S88ScreenApi {
 /** what the table pickers read of a song with cubes (cube.js: D.tableSets) */
 interface CubeSong { tables?: { name: string; frames: string[] }[]; cubes?: { name: string; media: number }[] }
 /** the ISD-88's budget now (A.budget): slots in use and the pool, the memory used and there */
-interface BudgetNow { slots: number; pool: number; expanded: boolean; rom: number; romUsed: number; ram: number; ramUsed: number; disk: number; diskUsed: number }
+interface BudgetNow { slots: number; pool: number; rom: number; romUsed: number; ram: number; ramUsed: number }
 
 /** the composer (M.band), or the stub without it (L.band) */
 type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' | 'parseTheme' | 'themeText'> & { stub?: boolean };

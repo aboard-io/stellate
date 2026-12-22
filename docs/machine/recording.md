@@ -59,7 +59,7 @@ You can also drop a file on the machine. See [section 29](screens.md#29-dropping
 
 ### 44.4 Memory
 
-Takes have a room of their own: 1 GB, 8 bytes a frame, which is 46 minutes at 48 kHz. They do not count against the machine's RAM or its disk ([section 22](song.md#22-the-budget) in [the song](song.md)). When there is no room, a recording, an import or an edit is refused. `budget` answers `takes`, with `used` and `room` in bytes.
+Takes have a room of their own: 1 GB, 8 bytes a frame, which is 46 minutes at 48 kHz. They do not count against the song's RAM ([section 22](song.md#22-the-budget) in [the song](song.md)). When there is no room, a recording, an import or an edit is refused. `budget` answers `takes`, with `used` and `room` in bytes.
 
 Takes are saved inside the song file.
 

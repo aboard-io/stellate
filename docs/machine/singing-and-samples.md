@@ -417,7 +417,7 @@ The work is done in small slices while the machine plays. `audioCube` starts it 
 
 ### 46.3 In the song
 
-`song.cubes` holds up to 16. Each has a `name` of up to 24 characters, a `media` id and `dims`, 1 to 8 each way. The frames are media of the kind CUBE, saved with the song's audio. They count in the RAM, or on the disk when the machine is expanded. A cube whose media is not loaded is silent. A cube takes its track's name with CUBE after it, and a number if that is taken.
+`song.cubes` holds up to 16. Each has a `name` of up to 24 characters, a `media` id and `dims`, 1 to 8 each way. The frames are media of the kind CUBE, saved with the song's audio. They count in the RAM. A cube whose media is not loaded is silent. A cube takes its track's name with CUBE after it, and a number if that is taken.
 
 The sound made for it reads the cube with MORPH on Z from the first moment to the last, KEY on TABLE X and VELOCITY on TABLE Y, with the filter off. It goes on an unused track, or on the source's when there is none left. It is one step to undo.
 

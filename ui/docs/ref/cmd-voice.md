@@ -97,7 +97,6 @@ Table: Commands on this page
 | [`voice.wavePos`](#voice-wavepos) | Sets the place in the wavetable set that the voice reads. |
 | [`voice.wharm`](#voice-wharm) | Chooses the harmonic that the whistle is on. |
 | [`voice.whistle`](#voice-whistle) | Adds a whistle on one harmonic above the note, as overtone singers do. |
-| [`voice.wide`](#voice-wide) | Opens a VOICE operator across the whole SOUND page, or puts the four cards back. |
 
 ## voice.aim
 
@@ -1906,7 +1905,7 @@ voice.show v=1
 
 The song does not change.
 
-See also: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.square`](cmd-voice.md#voice-square).
+See also: [`voice.square`](cmd-voice.md#voice-square).
 
 ## voice.singerEngine
 
@@ -2162,7 +2161,7 @@ voice.values
 
 The song does not change.
 
-See also: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.show`](cmd-voice.md#voice-show).
+See also: [`voice.show`](cmd-voice.md#voice-show).
 
 ## voice.vib
 
@@ -2418,32 +2417,6 @@ song.tracks[6].patch.ops[0].whistle: was 0, now 70
 ```
 
 See also: [`voice.wharm`](cmd-voice.md#voice-wharm), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle).
-
-## voice.wide
-
-```text
-voice.wide k=WHOLE
-```
-
-Opens a VOICE operator across the whole SOUND page, or puts the four cards back.
-
-Table: Arguments of voice.wide
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-
-Needs: a VOICE operator.
-
-```spl alone
-track.select t=6
-op.kind k=0 type="VOICE"
-voice.wide k=0
-```
-
-The song does not change.
-
-See also: [`voice.show`](cmd-voice.md#voice-show), [`voice.values`](cmd-voice.md#voice-values).
 
 ## Related topics
 

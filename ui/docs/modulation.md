@@ -18,7 +18,7 @@ Table: The kinds of source
 | --- | --- |
 | Low-frequency oscillator | Repeats a slow wave. The Studio shows three for each track, **L1** to **L3**. A script has a fourth. |
 | Envelope | Runs once for each note. |
-| Performance | Follows how a note is played, such as its velocity or the modulation wheel. |
+| Performance | Follows how a note is played: its velocity, its pressure, its slide along the key, its bend, or the modulation wheel. |
 | Path | Moves through a list of places, in three directions at once. |
 
 A destination is a control of the sound or the mix. A sound has up to 32 routes, and one source can have several. Several routes to one destination add up.

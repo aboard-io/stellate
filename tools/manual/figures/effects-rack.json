@@ -1,46 +1,7 @@
 {
- "effects-rack-inserts": {
-  "address": "#/track/2?rows=2.sound",
-  "part": [
-   236,
-   330,
-   1044,
-   226
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    250,
-    348
-   ],
-   [
-    252,
-    380
-   ],
-   [
-    262,
-    432
-   ],
-   [
-    252,
-    468
-   ],
-   [
-    252,
-    498
-   ],
-   [
-    449,
-    350
-   ],
-   [
-    565,
-    445
-   ],
-   [
-    698,
-    380
-   ]
-  ]
- }
+  "effects-rack-inserts": {
+    "address": "#/track/2?rows=2.sound",
+    "part": [212, 466, 1068, 428], "pad": 0,
+    "marks": ["Bypass insert FX", [300, 520], [226, 580], [226, 670], [226, 696], "Remove insert FX", "Choose an effect for insert 2", "Toggle Track EQ", [950, 560], [226, 794]]
+  }
 }

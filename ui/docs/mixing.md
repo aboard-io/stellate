@@ -24,7 +24,7 @@ The master adds the buses and the shared effects. Then it goes through its own e
 
 ## The final mix row
 
-![The final mix: 1 a track strip, 2 its equaliser and sends buttons, 3 the volume, 4 the pan and width, 5 the sends, 6 the scope, 7 the master equaliser, 8 the console, 9 the compressor and limiter, 10 the automation, 11 the button for the full strips](img/mixing-final.png)
+![The final mix: 1 the output menu, 2 the switches and buttons of a strip, 3 the volume, 4 the pan and width, 5 the sends, 6 the automation buttons, 7 the strip of a shared effect, 8 the scope, 9 the master equaliser, 10 the console, 11 the compressor and limiter, 12 the output, 13 the lanes of the master, 14 the button for the full strips](img/mixing-final.png)
 
 [Open the final mix](#/row/final) to fill the page with it. Click **ALL** to see every control of the strips. The button then says **TRIM**.
 
@@ -32,10 +32,10 @@ Table: Controls of a track strip
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **MST** | Menu | Master | Chooses the output of the track, its inserts and its equaliser. |
+| **MST** | Menu | Master | Adds an insert, chooses the output, sets the equaliser, or bypasses and removes an insert. |
 | **M** | ON, OFF | OFF | Silences the track. |
 | **S** | ON, OFF | OFF | Silences every track that has no **S**. |
-| **ST**, **MONO** | ST, MONO | ST | Plays the track in stereo, or the same in both speakers. |
+| **ST**, **MN** | ST, MN | ST | Plays the track in stereo, or the same in both speakers. |
 | Phase | ON, OFF | OFF | Turns the wave of the track upside down. |
 | **EQ** | ON, OFF | ON | Turns the equaliser of the track on or off. |
 | **SND** | Button | None | Shows the sound and the mix of the track in its own row. |
@@ -43,12 +43,15 @@ Table: Controls of a track strip
 | **PAN** | −100 to 100 | 0 | Places the track from left to right. |
 | **WID** | 0 to 200% | 100% | Narrows or widens the stereo image. |
 | Three sends | 0 to 100 | 0 | Sends a copy to each shared effect. Each one has the name of its effect. |
+| **A:V**, **A:P**, **A:W**, **A:S** | Button | None | Adds [an automation lane](automation.md) for the volume, the pan, the width or the first send. |
+
+After the tracks come the buses, and then the shared effects with **RET** and **FEED**. The buttons **A:RET** and **A:FD** add their lanes.
 
 Table: Controls at the head of the row
 
 | Control | Function |
 | --- | --- |
-| **MIX** | Opens a menu that balances the levels, sets the equalisers, adds a bus or opens the routing window. |
+| **MIX** | Opens a menu that balances the levels, sets the equalisers, adds a bus or opens the [routing window](#the-routing-window). |
 | **A-EQ** | Sets the equaliser of every track from its sound. |
 | **ALL**, **TRIM** | Shows every control of the strips, or only the volume. |
 | **OUT** | Sets the output level, 0 to 100%. |
@@ -104,7 +107,7 @@ To put two tracks in one room:
 
 1. Open [the effects row](#/row/fx).
 2. Click the name of the third effect and choose **HALL**.
-   The controls of the hall appear under its graph.
+   The controls of the hall appear under its picture.
 3. Click **EXIT ZOOM**.
 4. Raise **HALL** on the strips of both tracks in the final mix.
    Both tracks sound in the same room.
@@ -115,19 +118,19 @@ Table: Controls of a shared effect
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | Name | [The effects](ref/ref-effects.md) | None | Chooses the effect. |
-| **SYNC**, **FREE** | SYNC, FREE | FREE | Follows the tempo of the song, or keeps its own time. |
+| **SYNC** | ON, OFF | From the effect | Follows the tempo of the song, or keeps its own time. Only some effects have it. |
 | **RET** | 0 to 100% | 70% | Sets the level of the effect in the mix. |
 | **FEED** | 0 to 100% | 0% | Sends the effect on into the next one. |
 | **DIV** | A note value | 1/8 DOT | Sets the time of an effect that follows the tempo. |
 | Others | 0 to 100 | From the effect | Sets the effect. [The list](ref/ref-effects.md) describes them. |
 
-You can also drag the square in the graph, which moves two controls at once.
+The card shows [a picture of what the effect does](pictures.md#the-picture-on-an-effect). Drag the square in it to move two controls at once.
 
 ## Grouping tracks on a bus
 
 A bus adds several tracks and gives them one level, one pan, three sends and up to three effects.
 
-![The buses: 1 a bus with its number of tracks, 2 the output, 3 the level, 4 the sends, 5 the feedback, 6 an insert, 7 the menu for another insert](img/mixing-buses.png)
+![The buses: 1 the name of a bus and its number of tracks, 2 its output, 3 the level, 4 the sends, 5 the feedback, 6 an insert, 7 the menu for another insert](img/mixing-buses.png)
 
 To group the drums, the bass and the rest:
 
@@ -137,7 +140,7 @@ To group the drums, the bass and the rest:
 3. Drag **LVL** on **MUSIC**.
    All its tracks become softer or louder together.
 
-To make one bus yourself, click **BUS**. Then choose the bus as the output in the **MST** menu of each track. A song has up to four buses.
+**STUDIO** is there only when the song has no bus. To make one bus yourself, click **BUS**. Then choose the bus as the output in the **MST** menu of each track. A song has up to four buses.
 
 Table: Controls of a bus
 
@@ -149,9 +152,23 @@ Table: Controls of a bus
 | **PAN** | −100 to 100 | 0 | Places the bus from left to right. |
 | Three sends | 0 to 100 | 0 | Sends a copy to each shared effect. |
 | **FB** | 0 to 100 | 0 | Returns the output of the bus to its own input. |
+| **ADD EFFECT** | Menu | None | Adds an insert, up to three. |
 | **FX MIX** | 0 to 100% | 100% | Sets how much of an insert is heard. |
+| Cross | Button | None | Removes the bus, or the insert that it stands on. |
 
 > **Warning:** Raise **FB** slowly. A high value keeps the sound of the bus going round and distorts it. A limiter inside the loop holds the level.
+
+## The routing window
+
+The routing window shows where every sound goes. Choose **SONG > Routing**, or **MIX > Routing** in the final mix.
+
+Table: Parts of the routing window
+
+| Part | Function |
+| --- | --- |
+| Where each track goes | Has a row for each track, with a button for the mix and one for each bus. If the song has no bus, **BUS** adds one. |
+| Send effects, in the order they run | Shows the three shared effects. The arrows move an effect earlier or later. |
+| Effects that can listen to another track | Lists each **COMPRESSOR**, **NOISE GATE** and **VOCODER** of the song, and each effect written in SPL. The menu chooses the track that the effect listens to. |
 
 ## Lowering one track when another plays
 
@@ -160,19 +177,14 @@ A side chain is a second input of a compressor. The compressor then turns its ow
 To make the drums push a pad down:
 
 1. Open the Sound & Mix view of the pad.
-2. Click **INSERT 1** and choose **COMPRESSOR**.
+2. Click **INSERT 1** and choose **Dynamics > COMPRESSOR**.
    A card with the compressor appears.
 3. Choose **SONG > Routing**.
-   A window with the outputs, the effects and the side chains opens.
-4. Under the pad's compressor, click **T1**.
-   The button turns blue. The compressor now listens to track 1.
-5. Click **CLOSE**.
-6. Raise **THRESHOLD** and **RATIO** on the card.
+4. Click **ITS OWN SOUND** beside the compressor of the pad, and choose the track of the drums.
+   The button shows the name of that track.
+5. Close the window with the cross.
+6. Raise **RATIO** and lower **THRESHOLD** on the card.
    The pad drops each time the drums play.
-
-The same window sets the output of every track, and the order in which one shared effect feeds the next.
-
-> **Note:** The buttons **S1** to **S4** in the window choose a bus. Add the bus first with **ADD BUS**.
 
 ## Finishing on the master
 
@@ -183,20 +195,21 @@ Table: Controls of the master
 | **MASTER EQ** | The points of the track equaliser | Flat | Changes the tone of the whole song. |
 | **CONSOLE** | ON, OFF | ON | Adds the colour of a mixing desk. |
 | **DRIVE** | 0 to 100% | 0% | Sets how hard the desk is driven. |
-| **TAPE** | 0 to 100% | 20% | Adds the rounding of tape. |
+| **TAPE** | 0 to 100% | 0% | Adds the rounding of tape. |
 | **MONO** | ON, OFF | ON | Plays everything below **XOVER** the same in both speakers. |
 | **XOVER** | 40 to 300 Hz | 120 Hz | Sets the frequency for **MONO**. |
 | **COMP** | ON, OFF | ON | Turns the master compressor on or off. |
-| **Bus glue** | 0 to 100% | 30% | Sets how much it compresses. |
+| **GLUE** | 0 to 100% | 0% | Sets how much it compresses. |
 | **GAIN** | −24 to 24 dB | 0 dB | Sets the level into the limiter. |
 | **LIMIT** | ON, OFF | ON | Keeps the peaks below **CEIL**. |
 | **CEIL** | −12 to 0 dB | −1 dB | Sets the highest level that comes out. |
 | **DITH** | ON, OFF | ON | Adds a very soft noise that hides the steps of a low bit depth. |
 | **BITS** | 4 to 16 | 16 | Sets the bit depth. |
 | **OUTPUT** | 0 to 100% | 85% | Sets the level after everything. |
+| **A:OUT**, **A:GLUE**, **A:TAPE**, **A:DRV** | Button | None | Adds an automation lane for the control. |
 | **RST** | Button | None | Resets the master. |
 
-The scope shows the output. **DUAL** draws two traces, **WAVE** the wave, **SPEC** the spectrum and **X-Y** the stereo image. **HOLD** stops the picture, and **MAX** makes it larger.
+The scope shows the output. **DUAL** draws two traces, **WAVE** the wave, **SPEC** the spectrum and **X-Y** the stereo image. **HOLD** stops the picture, and **MAX** makes it larger. The strip **AUTOMATE** under the mix adds lanes for the output, **GLUE** and **TAPE**.
 
 To make a song louder:
 
@@ -204,7 +217,7 @@ To make a song louder:
 2. Raise **GAIN** by 1 dB at a time.
    The song becomes louder, and its peaks become flatter.
 3. Lower **GAIN** again when the kick drum loses its attack.
-4. Raise **Bus glue** a little if the parts seem apart from each other.
+4. Raise **GLUE** a little if the parts seem apart from each other.
 
 ## In SPL
 
@@ -354,7 +367,8 @@ end
 ## Notes
 
 - A track that plays to a bus keeps its own sends to the shared effects.
-- **FEED** passes a shared effect on to the next one. The routing window shows the order, and **UP** and **DN** change it.
+- **FEED** passes a shared effect on to the next one. The [routing window](#the-routing-window) shows the order.
+- A song has up to sixteen tracks and four buses. [The limits of the song](limits.md#what-a-song-may-use) can also set a budget for its effects.
 - A track whose output is a bus that does not exist plays to the master. Add the bus before you choose it.
 - [Commands for inserts](ref/cmd-insert.md) and [`mix.smartUndo`](ref/cmd-mix.md#mix-smartundo) work in scripts only.
 

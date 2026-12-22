@@ -5,7 +5,7 @@
 
 let data = {
   name: "RIVER", bpm: 104, swing: 56, key: 2, scale: "DORIAN", prog: {text: "i7 VI7 VII7 v7", bars: 1},
-  id: "demo-river", mix: {gain: 9.1}, machine: {expanded: 1},
+  id: "demo-river", mix: {gain: 9.1, glue: 30, tape: 20},
   fx: [
     {type: "PING-PONG", p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3},
     {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},

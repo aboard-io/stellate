@@ -10,6 +10,7 @@
 
 let data = {
   name: "AMERICAN QUARTET, LENTO", bpm: 46, key: 2, id: "score-dvorak-american-lento",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 6, den: 8}, tempo: [{bar: 0, bpm: 46}, {bar: 60.375, bpm: 41.07}, {bar: 60.75, bpm: 46}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

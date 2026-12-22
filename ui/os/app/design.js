@@ -198,9 +198,7 @@ A.designPatchIssue=(parsed,hints)=>{
 const FACTORY = A.DESIGN_FACTORY = /** @type {S88AppApi['DESIGN_FACTORY']} */ ([]);
 /** @param {string} name */
 function insertProgram(name) {
-  const revision=M.song.machine?.dsp;
-  const variant=revision==='C' || revision==='D' || revision===1 || revision===2 ? MC.REV_C?.[name] : undefined;
-  return variant || MC.PORTED?.[name];
+  return MC.PORTED?.[name];
 }
 // Factory effects open as editable SPL. Other inserts open as native
 // blocks wired to the insert's own control ranges and defaults.

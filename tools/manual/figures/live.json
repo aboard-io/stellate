@@ -1,118 +1,24 @@
 {
  "live-looper": {
-  "machine": true,
-  "address": "#looper",
+  "address": "#/?over=perform/looper",
   "do": [
-   "wait:2500",
-   "eval:S88C.exec('loop.length',{k:0,value:32})",
-   "wait:600"
+   "wait:500"
   ],
   "part": [
-   236,
-   140,
-   1008,
-   500
+   205,
+   14,
+   870,
+   284
   ],
   "pad": 0,
   "marks": [
-   [
-    600,
-    219
-   ],
-   [
-    1108,
-    206
-   ],
-   [
-    600,
-    264
-   ],
-   [
-    942,
-    276
-   ],
-   [
-    1029,
-    276
-   ],
-   [
-    580,
-    318
-   ],
-   [
-    900,
-    318
-   ],
-   [
-    1112,
-    332
-   ],
-   [
-    1100,
-    158
-   ]
-  ]
- },
- "live-perform": {
-  "machine": true,
-  "address": "#arrange",
-  "do": [
-   "wait:2500",
-   "eval:S88C.exec('arrange.view',{v:1})",
-   "wait:800"
-  ],
-  "part": [
-   36,
-   140,
-   1208,
-   612
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    46,
-    206
-   ],
-   [
-    640,
-    240
-   ],
-   [
-    42,
-    282
-   ],
-   [
-    276,
-    246
-   ],
-   [
-    802,
-    158
-   ],
-   [
-    1070,
-    197
-   ],
-   [
-    1064,
-    240
-   ],
-   [
-    1070,
-    279
-   ],
-   [
-    1064,
-    320
-   ],
-   [
-    1070,
-    400
-   ],
-   [
-    1064,
-    560
-   ]
+   "LOOPER",
+   "css=.dg-loops button",
+   "css=.dg-big",
+   "css=.perf-modal [role=slider]",
+   "KEEP OLD LAYERS",
+   "PLAYS THROUGH THE MIX",
+   "MICROPHONE OFF"
   ]
  }
 }

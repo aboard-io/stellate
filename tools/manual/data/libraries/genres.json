@@ -456,7 +456,7 @@
    },
    "returns": "`none`",
    "errors": "design.genre.member REFUSED for a patch that is not there",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nlead(\"PATCH:ACID BOX\", \"ACID BOX\", \"KEYS\", \"VARY\", \"NONE\", -18, 0)\ntune(\"....5-------4---\")",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nlead(\"PATCH:Kalimba, sampled\", \"ACID BOX\", \"KEYS\", \"VARY\", \"NONE\", -18, 0)\ntune(\"....5-------4---\")",
    "see": [
     "tune",
     "colour"

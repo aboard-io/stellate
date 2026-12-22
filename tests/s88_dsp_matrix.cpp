@@ -31,7 +31,7 @@ static std::string fmtCase(const char* prefix, const char* name, double sr, int 
 
 static Stereo runFx(FxSlotProc& fx, const FxSlot& slot, const Stereo& in, int blockSize, double bpm = 120.0, double sr = 48000.0) {
     Stereo out = silence(in.size());
-    fx.set(slot, bpm, DSP_REV_C);
+    fx.set(slot, bpm);
     const double inc16 = bpm / 60.0 * 4.0 / sr;
     double pos16 = 0.0;
     for (size_t i = 0; i < in.size(); i += size_t(blockSize)) {

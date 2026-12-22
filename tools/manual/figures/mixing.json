@@ -1,106 +1,14 @@
 {
- "mixing-final": {
-  "address": "#/row/final",
-  "do": [
-   "click:ALL",
-   "wait:400"
-  ],
-  "part": [
-   0,
-   86,
-   1280,
-   476
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    250,
-    100
-   ],
-   [
-    250,
-    160
-   ],
-   [
-    250,
-    186
-   ],
-   [
-    250,
-    212
-   ],
-   [
-    250,
-    238
-   ],
-   [
-    250,
-    348
-   ],
-   [
-    602,
-    346
-   ],
-   [
-    846,
-    348
-   ],
-   [
-    1130,
-    348
-   ],
-   [
-    250,
-    490
-   ],
-   [
-    228,
-    466
-   ]
-  ]
- },
- "mixing-buses": {
-  "address": "#/row/buses",
-  "do": [
-   "click:STUDIO",
-   "wait:600"
-  ],
-  "part": [
-   236,
-   90,
-   1044,
-   420
-  ],
-  "pad": 0,
-  "marks": [
-   [
-    250,
-    104
-   ],
-   [
-    424,
-    116
-   ],
-   [
-    250,
-    160
-   ],
-   [
-    250,
-    192
-   ],
-   [
-    570,
-    238
-   ],
-   [
-    250,
-    268
-   ],
-   [
-    250,
-    464
-   ]
-  ]
- }
+  "mixing-final": {
+    "address": "#/row/final", "size": [1280, 1090],
+    "do": ["click:ALL", "wait:500"],
+    "part": [0, 90, 1280, 920], "pad": 0,
+    "marks": ["Output routing & insert FX", "Mute", "css=.m-trlvl-0", "css=.m-trpan-0", "css=.m-trsnd-0-0", "Toggle volume automation lane", "Choose send effect 1", "Waveform + log spectrum", "Toggle Master EQ", "Console summing color", "Glue Compressor", "css=.raw-final-out", "Automate master output volume", "TRIM"]
+  },
+  "mixing-buses": {
+    "address": "#/row/buses",
+    "do": ["click:STUDIO", "wait:900"],
+    "part": [212, 90, 1068, 456], "pad": 0,
+    "marks": [[224, 120], "Route bus output", "css=.m-sub-0-level", "css=.m-subsnd-0-0", "css=.m-subfb-0", "Change effect 1", "Add an effect to this bus"]
+  }
 }

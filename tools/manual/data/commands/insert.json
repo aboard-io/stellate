@@ -1,6 +1,6 @@
 {
  "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
- "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | a loop on the LOOPER page |\n\nGive the `slot` too, in every command but `insert.add`. There are 60 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | one of the 4 loops |\n\nGive the `slot` too, in every command but `insert.add`. There are 60 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -51,7 +51,7 @@
   "insert.param": {
    "about": "Sets one setting of an insert.",
    "args": {
-    "k": "The setting, counted from 0 in the order that the MIX page shows them. For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO.",
+    "k": "The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO.",
     "value": "The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0."
    },
    "ranges": {
@@ -110,7 +110,7 @@
   "insert.key": {
    "about": "Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down.",
    "args": {
-    "value": "The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order that the MIX page lists them."
+    "value": "The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song."
    },
    "ranges": {
     "value": "0 to the end of the list"
@@ -171,7 +171,7 @@
    ]
   },
   "insert.prog": {
-   "about": "Chooses the design that a USER insert runs. A design is an effect made on the DESIGN page.",
+   "about": "Chooses the design that a USER insert runs. A design is an effect made with the `design` commands or an [`effect` block](../effects.md).",
    "args": {
     "value": "The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change."
    },

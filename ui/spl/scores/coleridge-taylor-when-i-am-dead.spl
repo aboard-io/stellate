@@ -10,6 +10,7 @@
 
 let data = {
   name: "WHEN I AM DEAD", bpm: 88, key: 4, id: "score-coleridge-taylor-when-i-am-dead",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 3, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

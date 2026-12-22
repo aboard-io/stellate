@@ -6,21 +6,24 @@ This manual describes STELLATE, a music studio that runs in a web browser. It ho
 
 ## The parts of the manual
 
+STELLATE is seven products in one window, and the manual has a part for each. [The seven products](products.md) says what each one is for.
+
 Table: The parts, and when to use each one
 
 | Part | Use it to |
 | --- | --- |
-| About This Manual | Learn how the pages are arranged and how [the runnable examples](documents.md) work. |
-| 1 Getting Started | [Open STELLATE](setting-up.md), [make a first song](first-song.md) and [learn the window](studio-window.md). |
-| 2 User's Guide | Do one task, with its steps and its controls. |
-| 3 Tutorials | Follow one whole piece of work from start to end. |
-| 4 Reference | Look up one control, effect, filter or key, with its range and default. |
-| 5 SPL Language Reference | Learn [SPL](spl.md), or settle a question about its rules. |
-| 6 SPL Library Reference | Look up one function, library or command. |
-| 7 Full Machine Guide | Use the full machine, a second set of pages with the same sound engine. |
-| 8 Appendices | Find [the cause of a problem](troubleshooting.md), [the meaning of a term](glossary.md) or an entry in [the index](ref/index-a-z.md). |
+| Introduction | Learn what the products are, [open STELLATE](setting-up.md) and [make a first song](first-song.md). |
+| Composer | Get a song from [a genre](genres.md), and work with chords. |
+| Studio | Arrange, write notes, record, mix, add pictures and export. It starts with [the window](studio-window.md). |
+| Modeler | Build an instrument and choose its sound. |
+| Rack | Join modules with cables. |
+| Voice | Make a singer or a speaker from typed words. |
+| SPL | Learn [the language](spl.md), follow a tutorial, or settle a question about a rule. |
+| SPL Library Reference | Look up one function, library or command. |
+| Play | Open a small [studio or room](studios.md) and make a sound at once. |
+| Shared by All Products | Find [the library](library.md), files, limits, reference tables, [the cause of a problem](troubleshooting.md) and [the index](ref/index-a-z.md). |
 
-Chapters in the User's Guide have the same shape. A definition comes first, then the purpose, the window, the procedures, the same work in SPL, the notes and the related topics.
+The chapters that describe a task have the same shape. A definition comes first, then the purpose, the window, the procedures, the same work in SPL, the notes and the related topics.
 
 The pages of the reference parts are made from the program itself. They hold the complete lists, so the other chapters link to them and do not repeat them.
 
@@ -46,7 +49,7 @@ Table: Words with one meaning in every chapter
 | Click | Press and let go with a mouse, or tap with a finger. |
 | Select | Click a thing so that the next command works on it. |
 | Drag | Press, move and let go. |
-| Studio | The first page of STELLATE, with the timeline. |
+| Studio | The window of STELLATE with the timeline. With a small first letter, a studio is one of the [small instruments](studios.md) of the Library. |
 | Step | A sixteenth note, one quarter of a beat in 4/4. |
 | Pattern, scene, section | The three levels of a song. [The timeline](timeline.md#patterns-scenes-and-sections) describes them. |
 
@@ -57,10 +60,11 @@ Tracks, bars and sections are counted from 1 on the screen and in the console. S
 To open the manual from the Studio:
 
 1. Click **LIBRARY** in the top bar.
-   The Library opens, with its categories at the left.
-2. Click **MANUAL**.
+   The Library opens, with its kinds at the left.
+2. Click **Learn**.
+3. Click **The manual** under it.
    The contents page opens. It lists every part, with its chapters.
-3. Click the name of a chapter.
+4. Click the name of a chapter.
 
 The tree at the left of a page opens and closes with its plus and minus signs. On a wide window, the list at the right holds the sections of the page. The links at the foot lead to the chapter before and the chapter after.
 

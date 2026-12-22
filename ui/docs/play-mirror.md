@@ -2,7 +2,7 @@
 
 <!-- tutorial -->
 
-This page makes a picture like the one of the [ONE PICTURE tutorial](#/open/tutorial/mirror) with scripts. A mark appears on the left, and its reflection appears later on the right. In the tutorial you paint the mark by hand.
+This page makes a picture with scripts. A mark appears on the left, and its reflection appears later on the right.
 
 ## What you make
 
@@ -83,12 +83,11 @@ Listen for the second bell, which is higher and comes with the reflection. Set t
 
 ## Reflect a finished picture
 
-The tutorial does not calculate the reflection. It shows the same painting a second time and changes that clip with **MANGLE** and **MIRROR**. A pixel program can also reflect a picture: read [Mirror](#/source/pictures/mirror).
+A script does not have to calculate the reflection. A pixel program can reflect a finished picture: read [Mirror](#/source/pictures/mirror).
 
 Run [the FOLD example](spl-pictures.md#changing-the-picture-that-is-there) to see a picture whose right half is the reflection of the left.
 
 ## Where to go next
 
-- [ONE PICTURE](#/open/tutorial/mirror): the tutorial, by hand.
 - [Pictures](pictures.md): scenes, shapes and pixel pictures.
 - [Picture programs](spl-pictures.md#change-one-clip): every change that a clip can have.

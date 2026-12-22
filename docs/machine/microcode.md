@@ -83,7 +83,7 @@ The price is a sum:
 - Instructions between BUP and BDOWN cost more, or less, with the rate ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)).
 - A native block costs what its insert costs.
 
-All of a song's sends and inserts share the engine's DSP capacity: 1536 cycles, and 1536 more for each group. An insert that does not fit is bypassed (`dspLoad` in `src/stellate88/Model.cpp`).
+Where a song sets `limits.effects`, all its sends and inserts share those cycles. An insert that does not fit is bypassed (`dspLoad` in `src/stellate88/Model.cpp`).
 
 ### Where a program plays
 

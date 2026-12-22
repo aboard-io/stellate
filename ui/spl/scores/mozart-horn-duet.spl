@@ -11,6 +11,7 @@
 
 let data = {
   name: "DUET FOR TWO HORNS", bpm: 92, key: 5, scale: "MAJOR", id: "score-mozart-horn-duet",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

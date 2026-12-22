@@ -10,11 +10,12 @@
 
 let data = {
   name: "MAPLE LEAF RAG", bpm: 102, key: 8, scale: "MAJOR",
+  mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
     {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
   ],
-  machine: {dsp: "C"}, prog: {text: "i VI III VII", bars: 2},
+  prog: {text: "i VI III VII", bars: 2},
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats

@@ -68,6 +68,9 @@ Table: Controls of OP A
 | **OP A ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP A ORIGIN X**. |
 | **OP A ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Y**. |
 | **OP A ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Z**. |
+| **OP A FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM B**. |
+| **OP A FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM C**. |
+| **OP A FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP A FROM D**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
 
@@ -110,6 +113,9 @@ Table: Controls of OP B
 | **OP B ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP B ORIGIN X**. |
 | **OP B ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Y**. |
 | **OP B ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Z**. |
+| **OP B FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM A**. |
+| **OP B FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM C**. |
+| **OP B FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP B FROM D**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
 
@@ -152,6 +158,9 @@ Table: Controls of OP C
 | **OP C ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP C ORIGIN X**. |
 | **OP C ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Y**. |
 | **OP C ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Z**. |
+| **OP C FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM A**. |
+| **OP C FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM B**. |
+| **OP C FROM D** | -100 to 100 | **MATRIX** operator | Moves **OP C FROM D**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
 
@@ -194,6 +203,9 @@ Table: Controls of OP D
 | **OP D ORIGIN X** | -127 to 127 | **TABLE** operator | Moves **OP D ORIGIN X**. |
 | **OP D ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Y**. |
 | **OP D ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Z**. |
+| **OP D FROM A** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM A**. |
+| **OP D FROM B** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM B**. |
+| **OP D FROM C** | -100 to 100 | **MATRIX** operator | Moves **OP D FROM C**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
 

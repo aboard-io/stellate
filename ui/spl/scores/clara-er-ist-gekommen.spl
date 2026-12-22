@@ -10,6 +10,7 @@
 
 let data = {
   name: "ER IST GEKOMMEN", bpm: 126, key: 5, id: "score-clara-er-ist-gekommen", meter: {"num": 4, den: 4},
+  mix: {glue: 30, tape: 20},
   tempo: [{bar: 0, bpm: 126}, {bar: 35, bpm: 115.5}, {bar: 35.5, bpm: 94.5}, {bar: 49.5, bpm: 105}],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -10,6 +10,7 @@
 
 let data = {
   name: "PATHETIQUE, ADAGIO", bpm: 30, key: 8, scale: "MAJOR", id: "score-beethoven-pathetique-2",
+  mix: {glue: 30, tape: 20},
   meter: {"num": 2, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

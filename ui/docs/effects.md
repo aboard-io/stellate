@@ -398,7 +398,38 @@ Read [Compressor](#/source/effects/compressor), [Noise gate](#/source/effects/no
 
 ## Functions and copies
 
-A `def` takes numbers or lines, and ends with a `return` and a value. A `def` and a `repeat` can declare states and lines on their first lines. Each call and each turn then has its own copies. `repeat` takes a fixed number from 0 to 64, and `as` names the count, which starts at 0.
+A `def` takes numbers or lines, and ends with a `return` and a value. It reads the values that you pass to it and the names that it makes. Pass `scaled(KNOB)` or a line of the effect as an argument.
+
+`repeat` writes its statements out a fixed number of times, from 0 to 64. `as` names the count, which starts at 0.
+
+A `def` can stand before or after the statements that call it. A function that calls others goes at most 8 deep.
+
+### States and lines of a copy
+
+A `def` and a `repeat` can declare a `state` or a `line` on their first lines. Each call and each turn then has its own copy, with a memory of its own. The same is true of `lag`, `follow`, the filters and the other functions that keep a memory.
+
+Here each turn of the `repeat` is a filter that takes 6 dB more from each octave. The four turns have four states on each side, and all of them are named `low`.
+
+```spl
+song.init
+bench("KEYS")
+effect "FOUR IN A ROW"
+  knob TONE = 20
+  let amount = 0.02 + TONE * 0.5
+  for x in stereo
+    repeat 4
+      state low = 0
+      low = low + (x - low) * amount
+      x = low
+    end
+  end
+end
+design.use
+```
+
+Listen for the high frequencies, which are softer. With one state outside the `repeat`, the four turns would share one memory.
+
+A function with a line of its own works the same way. Each call of `string` below has its own delay line and its own state.
 
 ```spl
 song.init
@@ -425,9 +456,65 @@ end
 design.use
 ```
 
-Listen for the three pitches that ring after each drum. A copy counts towards the limits: three calls of a function with one line use three lines. A function that calls others goes at most 8 deep. Read [Eight strings](#/source/effects/eight-strings).
+Listen for the three pitches that ring after each drum. Read [Eight strings](#/source/effects/eight-strings).
 
-This one is a wavefolder. When the wave passes the limit, it turns back.
+- A copy counts towards the limits. Three calls of a function with one line use three of the 8 lines, and their lengths add up.
+- A `state` starts at a fixed number, and a `line` has a fixed length.
+- A `state` or a `line` cannot be declared in an `if`.
+
+A declaration after the first statement of the function is an error:
+
+```text wrong
+effect A
+  left = one(left)
+  def one(x)
+    let y = x * 2
+    state z = 0
+    z = y
+    return z
+  end
+end
+```
+
+```result
+Line 5: Declare a state at the start of a function, a repeat or an oversample block, before its other lines.
+```
+
+The start value cannot be left out:
+
+```text wrong
+effect A
+  repeat 2
+    state z
+    left = left + z
+  end
+end
+```
+
+```result
+Line 3: Say where it starts, like state y = 0.
+```
+
+Nine turns with a line each need nine lines:
+
+```text wrong
+effect A
+  repeat 9
+    line loop = 0.1
+    let y = tap(loop, 0.05)
+    write(loop, left)
+    left = y
+  end
+end
+```
+
+```result
+Line 3: An effect has eight delay lines at most. Use fewer copies.
+```
+
+### Folding a wave with a function
+
+This effect is a wavefolder. When the wave passes the limit, it turns back.
 
 ```spl
 song.init
@@ -451,7 +538,9 @@ design.use
 
 ## Oversampling
 
-Distortion makes overtones above the highest frequency that the sample rate can hold. They fold back as other pitches, which is called aliasing. The block `oversample 4` runs its statements four times for each sample. It has a filter on the way in and on the way out. The rate is 2, 4 or 8.
+Distortion makes overtones above the highest frequency that the sample rate can hold. They fold back as other pitches, which is called aliasing. An `oversample` block runs its statements several times for each sample, so that there is room for the overtones. A filter on the way out then removes them.
+
+The block starts with `oversample 2`, `oversample 4` or `oversample 8`. A higher rate leaves less aliasing and costs more.
 
 ```spl
 song.init
@@ -469,13 +558,236 @@ end
 design.use
 ```
 
+Take out the line `oversample 4` and its `end`, and run the cell again. Listen for added tones that are not in tune with the bass.
+
+### The rules of a faster block
+
+- The block stands at the top level of the effect or of a `for x in stereo` loop. It cannot stand in an `if`, a `def` or another `oversample` block.
+- The block sets `left`, `right` or a name made before it. A name made inside it does not exist outside.
 - Inside the block, `sr` is the higher rate.
-- Keep delay lines, `write`, `glide` and the clocks of the song outside the block.
-- The filters delay the sound by 3 samples at 2, by 5 at 4 and by 6 at 8. The mixer delays the other tracks to match.
+- `state` can be declared on its first lines. The state then moves at the higher rate.
+- The filters, `lag`, `follow`, `noise` and `phaseHz` work inside. Delay lines, `write`, `glide`, `slideKnob`, `noiseHz`, `noiseBlock` and the clocks of the song stay outside.
 - To mix in the dry sound, do it before the `end` of the block. The dry sound then has the same delay.
-- A block sets `left`, `right` or a name made before it. An oversample block cannot stand inside another one.
+
+Table: The rates
+
+| Block | Cost of the statements inside | Delay of the sound |
+| --- | --- | --- |
+| `oversample 2` | 2 times | 3 samples |
+| `oversample 4` | 4 times | 5 samples |
+| `oversample 8` | 8 times | 6 samples |
+
+The mixer delays the other tracks to match.
+
+This block has a state of its own on each side: a low-pass filter that runs four times for each sample.
+
+```spl
+song.init
+bench("BASS")
+effect "ROUND DIRT"
+  knob DRIVE = 60
+  knob TONE = 40
+  for x in stereo
+    oversample 4
+      state low = 0
+      low = low + (saturate(x * (1 + 20 * DRIVE)) - low) * (0.02 + TONE * 0.4)
+      x = low
+    end
+  end
+end
+design.use
+```
+
+### Two rates in one effect
+
+An effect can have several blocks, one after another, and each block has its own rate. Use the higher rate only where there is more distortion. This effect divides the sound at 250 Hz. It drives the low part softly at twice the rate, and the high part hard at eight times the rate.
+
+```spl
+song.init
+bench("BASS")
+effect "TWO RATES"
+  knob DRIVE = 60
+  let low = lowpass((left + right) / 2, 250, 0.7)
+  let high = highpass((left + right) / 2, 250, 0.7)
+  oversample 2
+    low = softLimit(low * (1 + 4 * DRIVE))
+  end
+  oversample 8
+    high = saturate(high * (1 + 20 * DRIVE))
+  end
+  left = (low + high) * 0.4
+  right = left
+end
+design.use
+```
+
+Listen for the rough overtones above the low notes. The low part comes out 3 samples before the high part, because its block has the shorter delay. The mixer uses the longer delay, 6 samples.
+
+### Feedback around a faster block
+
+The sound that leaves a block cannot return to it at the next sample, because the filters of the block need a few samples. Put the whole loop inside the block. For a long echo, read the line with `blockTap` and write it after the block:
+
+```spl
+song.init
+bench("KEYS")
+effect "DRIVEN ECHO"
+  knob REPEATS = 60
+  line echo = 1
+  let back = blockTap(echo, 0.29 * sr)
+  let send = (left + right) / 2 + back * REPEATS
+  oversample 4
+    send = saturate(send * 1.5)
+  end
+  write(echo, send)
+  left = left + back * 0.6
+  right = right + back * 0.6
+end
+design.use
+```
+
+Listen for the repeats, which become rougher each time.
+
+### Errors of a faster block
+
+There are three rates.
+
+```text wrong
+effect A
+  oversample 3
+    left = saturate(left)
+  end
+end
+```
+
+```result
+Line 2: Use oversample 2, oversample 4 or oversample 8, with end after the lines it holds.
+```
+
+One block cannot hold another.
+
+```text wrong
+effect A
+  oversample 2
+    oversample 4
+      left = saturate(left)
+    end
+  end
+end
+```
+
+```result
+Line 3: This block already runs faster. Set the higher rate on the outer one.
+```
+
+A block has to change something outside it.
+
+```text wrong
+effect A
+  oversample 2
+    let hot = left * 2
+  end
+end
+```
+
+```result
+Line 2: Nothing leaves this block. Set left, right or a name made before it.
+```
+
+A delay line runs at the rate of the song.
+
+```text wrong
+effect A
+  oversample 2
+    line loop = 0.1
+    left = saturate(left)
+  end
+end
+```
+
+```result
+Line 3: Keep delay lines outside the faster block.
+```
+
+A loop that leaves the block and returns at the next sample is refused.
+
+```text wrong
+effect A
+  state again = 0
+  left = left + again * 0.5
+  oversample 2
+    left = saturate(left)
+  end
+  again = left
+end
+```
+
+```result
+Line 4: What leaves this block comes back into it, a sample or more later. Put that loop inside the block, or read the delay with blockTap.
+```
 
 `softClip(gain, bias, rate)` and `waveFold(gain, bias, rate)` have their own oversampling. Each stands on a line of its own before the first `let`, works on both sides, and takes a rate of 1, 2, 4 or 8. Read [Fuzz 2X](#/source/effects/fuzz-2x) and [Folder 2X](#/source/effects/folder-2x).
+
+## Grains
+
+A grain is a short piece of sound that fades in and out. An effect makes grains from a delay line. It chooses a new place in the line for each grain, and multiplies what it reads by a window. Two grains that overlap by half give an even level.
+
+This effect reads the last second in grains of 20 to 200 ms. `turn` rises from 0 to 1 during a grain. When it falls back to 0, `sampleHold` takes a new number from `noise`, which is the place of the next grain. The delay changes evenly during the grain, and that sets the pitch.
+
+```spl
+let size_ = slider("size_", "Size of a grain", 0, 100, 50)
+let scatter_ = slider("scatter_", "Scatter", 0, 100, 40)
+let pitch_ = slider("pitch_", "Pitch, 50 is none", 0, 100, 100)
+```
+
+```spl
+song.init
+bench("KEYS")
+effect "GRAINS"
+  about "Two overlapping pieces of the last second."
+  knob SIZE = 50
+  knob SCATTER = 40
+  knob PITCH = 100
+  control SIZE "Size" exp 20 200 "ms" "The length of a grain."
+  control SCATTER "Scatter" linear 0 700 "ms" "How far back a grain can start."
+  control PITCH "Pitch" linear -12 12 "st" "The pitch of the grains."
+  line past = 1.2
+  let size = scaled(SIZE) / 1000
+  let spread = scaled(SCATTER) / 1000
+  let ratio = exp2(scaled(PITCH) / 12)
+  let clock = phaseHz(1 / size)
+  let sum = 0
+  repeat 2 as i
+    sum = sum + grain(past, (clock + i / 2) % 1, size, spread, ratio, i)
+  end
+  write(past, (left + right) / 2)
+  left = left * 0.5 + sum * 0.7
+  right = right * 0.5 + sum * 0.7
+
+  def grain(tape, turn, size, spread, ratio, i)
+    state was = 0
+    let dice = noise(7 + i)
+    let place = sampleHold(dice, turn < was)
+    was = turn
+    let start = 0.001 + size * max(0, ratio - 1) + abs(place) * spread
+    let back = start + turn * size * (1 - ratio)
+    return tap(tape, back) * (0.5 - 0.5 * cosTurns(turn))
+  end
+end
+design.use
+turn("SIZE", size_.value)
+turn("SCATTER", scatter_.value)
+turn("PITCH", pitch_.value)
+```
+
+Listen for the chords an octave higher, in pieces that do not keep to the beat. Set "Scatter" to 0 for a plain change of pitch.
+
+- Each copy of `grain` has its own `was`, its own noise and its own held number.
+- The line is written once, outside the function, and both grains read it.
+- The line is longer than the farthest place that a grain reads: 0.7 seconds of scatter, and up to 0.2 seconds for the grain.
+- The delay is never shorter than 1 ms, because `start` includes the time that a raised grain catches up.
+- A grain is a use of the ordinary functions, so it has no errors and no limits of its own. Two more grains cost about as much again.
+
+The insert [GRANULAR](ref/ref-inserts.md#granular) makes grains without a script. Read [Chopper](#/source/effects/chopper) for slices that keep to the beat.
 
 ## Bands
 
@@ -545,7 +857,7 @@ Read [Second string](#/source/effects/string), [Key swell](#/source/effects/key-
 
 ## The front of the effect
 
-These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The effect editor and the mixer of the full machine show all of them. The track view of the Studio shows the knobs by their names, from 0 to 100.
+These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The card of the effect in the [Sound & Mix](effects-rack.md#the-inserts-of-a-track) view shows the picture, and the knobs by their names from 0 to 100.
 
 Table: The lines that describe the front
 
@@ -732,12 +1044,16 @@ Table: The limits of an effect
 | Delay lines | 8, with 25.6 seconds in all |
 | Filters | 16, each for both sides |
 | Turns of a `repeat` | 64 |
+| Functions that call each other | 8 deep |
+| Rate of an `oversample` block | 8 times |
 | Sets of bands in use at once | 4, each of up to 32 bands |
 | Clocks | 8, or 6 with `lookahead` |
 | Instructions after compiling | 1024 |
-| Cost | 1536 cycles |
+| Cost of one effect | 1536 cycles |
 
-The effect editor of the full machine shows the cost in cycles. An effect that does not fit is refused when the script runs, and the message says what ran out. The effects of a song share the processor with the voices: see [Memory and the budget](memory.md).
+An effect that does not fit is refused when the script runs, and the message says what ran out.
+
+These are the limits of one effect. A new song has no limit for all its effects together. The limit `effects` of [the song](limits.md#what-a-song-may-use) sets one, in cycles. An insert that does not fit in it then passes its sound through unchanged. [Memory and the budget](memory.md) shows what a song uses.
 
 ## Errors
 

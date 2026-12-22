@@ -1,0 +1,31 @@
+{
+ "title": "The rows of the timeline",
+ "about": "Each row has a heading at the left and its content, bar by bar, at the right.",
+ "address": "#/",
+ "controls": [
+  {"name": "Zoom row to fill screen", "about": "Shows one row alone on the whole screen.", "tip": "Zoom row to fill screen"},
+  {"name": "Previous row", "about": "Goes to the row above, while one row fills the screen.", "tip": "Previous row"},
+  {"name": "NEXT", "about": "Goes to the row below, while one row fills the screen.", "tip": "Next row"},
+  {"name": "EXIT ZOOM", "about": "Shows all the rows again.", "tip": "Exit Row Zoom (Esc)"},
+  {"name": "TEMPO", "about": "Shows or hides the row with the tempo curve.", "tip": "Tempo curve"},
+  {"name": "CLEAR", "about": "Removes every point of the tempo curve and the swell.", "tip": "Back to one tempo"},
+  {"name": "SWELL", "range": "-50 to 50 %", "about": "Bends the tempo inside each bar. Above 0 the bar hurries first, and below 0 it holds first.", "tip": "Each bar hurries and gives the time back"},
+  {"name": "All tracks: Arrange", "about": "Shows every track as its patterns.", "tip": "All tracks: Arrange"},
+  {"name": "All tracks: Ops / Transforms", "about": "Shows every track with its transform lanes.", "tip": "All tracks: Ops / Transforms"},
+  {"name": "All tracks: Automation Lanes", "about": "Shows every track with its automation lanes.", "tip": "All tracks: Automation Lanes"},
+  {"name": "All tracks: Sound & Mix", "about": "Shows every track with its sound and its part of the mix.", "tip": "All tracks: Sound & Mix"},
+  {"name": "Waveform tile", "about": "Is one LFO. Drag it onto a slider, a knob or the cube to make that value move, or click it to change its shape and speed.", "tip": "Drag waveform onto a slider or cube to modulate"},
+  {"name": "Bar number", "about": "Moves the song to that bar. A double click repeats the bar, and another ends the loop.", "tip": "Click to locate"},
+  {"name": "Add section", "about": "Adds a section after the selected one. The button after the last section does the same.", "tip": "Add section"},
+  {"name": "Section", "about": "Repeats the section after a double click. Drag its right edge to change its length.", "tip": "Double-click to loop scene"},
+  {"name": "-", "about": "Makes the section one bar shorter, or 4 with Shift.", "tip": "Decrease section length"},
+  {"name": "+", "about": "Makes the section one bar longer, or 4 with Shift.", "tip": "Increase section length"},
+  {"name": "DUP", "about": "Puts a copy of the section after it.", "tip": "Duplicate section"},
+  {"name": "Remove scene", "about": "Removes the section from the song, with no question first.", "tip": "Remove scene"},
+  {"name": "Chord", "about": "Opens the chord editor at that chord. The block shows the chord and its length in beats.", "tip": "Edit chord"},
+  {"name": "+ Trans", "about": "Chooses what happens at the end of the section and for how long.", "tip": "Set section transition mode & length"},
+  {"name": "Apply", "about": "Changes the song to follow the six curves.", "tip": "Apply: change the song to follow the curves"},
+  {"name": "Shape of the curves", "about": "Opens a menu with ready shapes, with applying as you draw, and with starting again.", "tip": "The curves' shape (wave), applying as you draw, and starting again"},
+  {"name": "ENERGY", "about": "Chooses which of the six curves you draw. The others are COMPLEXITY, TENSION, GROOVE, SPACE and WARMTH."}
+ ]
+}

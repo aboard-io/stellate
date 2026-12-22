@@ -175,8 +175,7 @@ private:
 
 // The edge of a saw or a pulse, band-limited by a windowed sinc 24 samples long (Kaiser, 70 dB; its half-way point at 0.448 of
 // the rate, 21.5 kHz at 48): flat to 17 kHz, and what folds back lands above 22. c[]: the kernel's integral up to |x| samples
-// before its middle, so the residual of a unit step is c before the step and -c after it. For the songs that ask (dsp D);
-// the others keep the four-sample one (VoiceDsp.h, blep4), 2.5 dB down at 10 kHz.
+// before its middle, so the residual of a unit step is c before the step and -c after it.
 struct FineStep {
     static constexpr int HALF = 12, OS = 128;
     float c[HALF * OS + 2] = {};

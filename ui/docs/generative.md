@@ -215,7 +215,7 @@ mangle.param i=0 k="rate" value=1
 mangle.add type="HUMANIZE"
 ```
 
-A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the **PROB** lane of the note editor.
+A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the **PROBABILITY** lane of the note editor.
 
 ## Notes
 

@@ -7,6 +7,18 @@
   "effects-rack"
  ],
  "functions": {
+  "entry": {
+   "about": "Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument.",
+   "params": {
+    "e": "(map) The fields: `name` is needed. `cat` and `group` say where it stands, `about` describes it, and `ref` is its name or number in the place where it is kept."
+   },
+   "returns": "a map with those fields, where a missing one is an empty text",
+   "example": "use \"presets\"\nsay entry({name: \"Glass choir\", cat: \"Voice\", ref: 12})",
+   "see": [
+    "patch",
+    "kit"
+   ]
+  },
   "operator": {
    "about": "Returns a plain operator, which is off.",
    "params": {},

@@ -3,7 +3,7 @@
   "address": "#/library/songs/song:init",
   "do": [
    "wait:1500",
-   "click:▶ LOAD SONG",
+   "click:OPEN SONG",
    "wait:2000",
    "click:css=#wb-repl-inp",
    "type:in 1",
@@ -12,31 +12,35 @@
    "key:Enter",
    "wait:400",
    "click:css=.track-cell[data-track=\"0\"]",
-   "wait:700"
+   "wait:900"
   ],
   "part": [
-   22,
-   22,
-   1236,
-   856
+   21,
+   21,
+   1238,
+   858
   ],
   "pad": 0,
   "marks": [
    [
-    192,
-    156
+    190,
+    150
    ],
    [
-    530,
-    214
+    500,
+    216
    ],
    [
-    408,
+    368,
     366
    ],
    [
-    1222,
+    96,
     30
+   ],
+   [
+    1222,
+    54
    ]
   ]
  }

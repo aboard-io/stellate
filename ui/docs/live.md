@@ -2,28 +2,26 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: starting sections, moving controls, recording loops and mixing two songs. The timeline plays on its own, and the tools in this chapter play over it or in place of it.
+Playing live means changing the music by hand while it plays: repeating a section, recording loops and mixing two songs. The timeline plays on its own, and the tools in this chapter play over it.
 
 ## Purpose
 
-Use these tools to perform a song in front of people, or to find an arrangement by playing it. Moves that you record become part of the song.
+Use these tools to perform in front of people, or to find an arrangement by playing it. The menu command **SONG > Perform: looper, decks and zones** opens the Perform window, which holds three of them.
 
 Table: The tools for playing live
 
-| Tool | Address | Use it for |
+| Tool | Where | Use it for |
 | --- | --- | --- |
-| Section loop | The Studio, at [the timeline](#/) | Holding one section while you work or play. |
-| Perform view | `machine.html#arrange` | Starting scenes, and moving the controls of every track. |
-| Looper | `machine.html#looper` | Recording a microphone or an instrument in layers. |
-| Decks | `machine.html#dj` | Mixing two songs. |
-| Key zones | `machine.html#zones` | Playing two or more tracks from one MIDI keyboard. |
-| Broadcast playlist | `machine.html#vid` | Showing pictures and words in turn for a long time. |
-
-The tools with an address that starts with `machine.html` are in the full machine, which is a page at the address of the Studio.
+| Section loop | [The timeline](#/) | Repeating one section while you work or play. |
+| Looper | [Perform, **LOOPER**](#/?over=perform/looper) | Recording a voice or an instrument in layers. |
+| Decks | [The DJ studio](#/open/room/dj) | Mixing two songs. |
+| Key zones | Perform, **KEY ZONES** | [Dividing a keyboard](midi.md#splitting-the-keyboard) between tracks. |
+| Keyboard | The top bar, "Show the keyboard" | Playing the selected track over the song. |
+| Picture | The head of the **VIDEO** row, "The video, full screen" | Showing [the picture](video.md) to an audience. |
 
 ## Holding a section
 
-To repeat one section of the song in the Studio:
+To repeat one section of the song:
 
 1. Open [the timeline](#/).
 2. Double-click the name of a section.
@@ -32,177 +30,74 @@ To repeat one section of the song in the Studio:
 
 [Timeline](timeline.md) describes the sections.
 
-## Performing scenes
-
-A scene chooses one pattern for each track. In the Perform view, a scene that you choose plays again and again until you choose another.
-
-![The Perform view: 1 the menu of scenes, 2 the sections, 3 a track, 4 its controls, 5 the choice of controls, 6 the record button, 7 how a move plays, 8 what happens on release, 9 the levels, 10 the transitions, 11 the settings of a transition](img/live-perform.png)
-
-To move from scene to scene:
-
-1. Open the full machine at the address `machine.html#arrange`.
-2. Click **PERFORM**.
-3. Click **SCENE** in the bar at the top.
-   The current scene plays in a loop, and the button shows its name.
-4. Click **SCENES** and choose another scene.
-   The new scene takes over, and the button shows its name.
-
-To record a move of a control:
-
-1. Click **SCENE** or **PLAY**.
-2. Click **RECORD** at the right of the Perform view.
-   The button turns red.
-3. Drag a control of a track, such as its cutoff.
-   The move becomes [an automation lane](automation.md) of the pattern that plays.
-4. Click **RECORD** again to stop recording.
-
-Table: Controls of the Perform view
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **TONE**, **MIX**, **EQ**, **ALL** | Button | **TONE** | Chooses which controls each track shows. |
-| **ONCE**, **LOOP**, **PING-PONG** | One of three | **ONCE** | Plays a move once, again and again, or forward and back. |
-| **JUMP**, **STEP**, 1/4 to 8 bars | One of eight | **STEP** | Sets how long a control takes to reach a new value. |
-| **LATCH**, **HOLD** | LATCH, HOLD | LATCH | Keeps the new value, or returns to the old one when you let go. |
-| **OUT** | 0 to 100 | From the song | Sets the level of the song. |
-| **RET A** to **RET C** | 0 to 100 | From the song | Sets the return level of a send effect. |
-| Transition buttons | 24 buttons | None | Plays an effect that leads to the next bar. |
-| **LEN** | Menu | 1 BAR | Sets the length of the transition. |
-| **ON** | Menu | MASTER | Chooses what the transition plays on. |
-| **MIX** | 0 to 100 | 100 | Sets the strength of the transition. |
-
 ## The looper
 
-The looper records the audio input into four loops, in time with the song. Each loop can take layers on top of the first recording.
+The looper records the microphone into four loops. Each loop can take layers on top of the first recording. When the song plays, a loop starts and ends on a bar, so it stays in time.
 
-![The looper: 1 the level of the input, 2 the button that lets you hear the input, 3 a loop, 4 its length, 5 the buttons of the loop, 6 its level, 7 the track whose inserts it plays through, 8 the button that keeps it in the song, 9 the footswitch](img/live-looper.png)
+![The looper: 1 the three tools, 2 a loop, 3 the large button, 4 the level of the loop, 5 how much of the older layers stays, 6 where the loop plays through, 7 plays the microphone](img/live-looper.png)
+
+The large button changes its name. It always does the next thing for the chosen loop: it records, plays or adds a layer.
+
+> **Warning:** Use headphones when **MICROPHONE** is on. The microphone can pick up the speakers and make a loud howl.
 
 To record a loop with two layers:
 
-1. Open the full machine at the address `machine.html#looper`.
-2. Choose a length for loop 1, or leave **FREE**.
-3. Click the red button of loop 1.
-   The browser asks for the microphone. The loop records from the next bar.
-4. Click the play button to end a **FREE** recording.
-   The loop plays from the next bar. A loop with a length does this without a click.
-5. Click the green plus.
-   The next layer records while the loop plays.
-6. Click the play button to stop adding.
-7. Click the back arrow to remove the last layer.
+1. Click **PLAY** in the top bar.
+2. Choose **SONG > Perform: looper, decks and zones**.
+3. Click **RECORD**.
+   The first time, the browser asks for the microphone. The loop records from the next bar, and the button says **FINISH AND PLAY**.
+4. Click **FINISH AND PLAY**.
+   The loop ends at the next bar and plays again and again. Its card shows its length in bars.
+5. Click **ADD A LAYER**.
+   What you play now goes on top of the loop.
+6. Click **KEEP AND PLAY** to stop adding.
+7. Click **UNDO** to remove the last layer.
 
-> **Warning:** Use headphones when **MONITOR** is on. The microphone can pick up the speakers and make a loud howl.
+To record another loop, click its card and click **RECORD**.
+
+> **Note:** When the song is stopped, the first loop records at once, and its length sets the tempo of the song. Start the song first to keep its tempo.
 
 Table: Controls of the looper
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| **MONITOR** | ON, OFF | OFF | Plays the input, so that you hear yourself. |
-| Length | 1 to 64 steps, or **FREE** | **FREE** | Sets the length of the first recording. |
-| **LEVEL** | 0 to 200% | 100% | Sets the level of the loop. |
-| **THROUGH** | OFF, or a track | OFF | Sends the loop through the inserts of a track. |
-| **KEEP** | Button | None | Puts the loop on the selected audio track as a clip. |
-| **FOOTSWITCH** | Button, F2 or a MIDI pedal | None | Records, then plays, then adds a layer. |
-
-**MORE** beside the input shows the settings that you change less often.
-
-Table: More controls of the looper
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **KEEP AT** | Bar number | 1 | Sets the bar where **KEEP** puts a loop. |
-| **TRIM** | −100 to 100 ms | 0 ms | Moves recordings earlier or later, to correct the delay of the input. |
-| **CC** | MIDI controller | 80 | Chooses the pedal that works as the footswitch. |
-| **LEARN** | Button | None | Waits for you to press the pedal, and uses that one. |
-| **FADE** | 0 to 100% | 100% | Sets how much of the older layers stays under a new one. |
-
-This view also adds buttons that make the loop half as long, make it twice as long, and play it backwards. **LOSS STUDIO** opens the machines in [Ageing and loss](aging.md).
+| Loop card | 1 to 4 | 1 | Chooses the loop, and shows what it does. |
+| **RECORD** | Button | None | Records from the next bar. **CANCEL** in its place gives up before that bar. |
+| **FINISH AND PLAY** | Button | None | Ends the recording and plays the loop. |
+| **ADD A LAYER** | Button | None | Records more on top of the loop. |
+| **KEEP AND PLAY** | Button | None | Ends the layer. |
+| **STOP** | Button | None | Stops the loop at the bar. |
+| **UNDO**, **REDO** | Button | None | Removes the last layer, and brings it back. |
+| **MORE > Half as long** | Command | None | Keeps the first half of the loop. |
+| **MORE > Twice as long** | Command | None | Doubles the length of the loop. |
+| **MORE > Backwards** | Command | None | Plays the loop backwards. |
+| **MORE > Clear the loop** | Command | None | Empties the loop. |
+| Level, with the number of the loop | 0 to 200% | 100% | Sets the level of the chosen loop. |
+| **KEEP OLD LAYERS** | 0 to 100% | 100% | Sets how much of the older layers stays under a new one. |
+| **PLAYS THROUGH** | The mix, or a track | The mix | Sends the loop through the effects of a track. |
+| **MICROPHONE OFF** | ON, OFF | OFF | Plays the microphone, so that you hear yourself. |
 
 ## Mixing two songs on the decks
 
-The decks play two songs that the machine makes from genres, or the song that you are writing. Each deck has its own tempo and place.
+The DJ studio has two records and a mixer. It teaches a mix in 8 steps: to start a record, to match the tempo, to change the bass and to cross over. Your own song stays as it is.
 
-To mix from one song to another:
+To make the first step of a mix:
 
-1. Open the full machine at the address `machine.html#dj`.
-2. Click **LOAD** on deck A and choose a genre.
-   The deck shows how much is loaded, and then the shape of the whole song.
-3. Load another song on deck B in the same way.
-4. Click **PLAY** on deck A.
-5. Click **SYNC** on deck B.
-   Deck B takes the tempo of deck A, as far as its pitch range allows.
-6. Click **PLAY** on deck B.
-7. Drag the point in the **MIXER** along **CROSSFADE** to go from A to B.
-8. Click **LEAVE** to go back to the song.
+1. Open the Perform window and click **DECKS**.
+2. Click **OPEN THE DJ STUDIO**.
+   Two bars show how much of the records is loaded.
+3. Click **PLAY A**.
+   The first record plays, and its beats move past the red line.
+4. Follow the text at the top of the studio.
+   A green line shows how many steps are done.
 
-Table: Controls of the decks
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **LOAD** | Menu | None | Puts a song on the deck. |
-| **PLAY** | Button | Stopped | Plays or stops the deck. |
-| **CUE** | Button | None | Stops the deck and goes back to its cue point. |
-| **SYNC** | Button | None | Sets the tempo to that of the other deck. |
-| **BACK**, **AHEAD** | Button | None | Moves the beat a little later or earlier. |
-| **PITCH** | −8 to 8% | 0% | Makes the deck slower or faster. |
-| Mixer point | Three directions | Deck A | Moves the crossfader, the bass and the high notes together. |
-| **REC**, **RETRACE** | Button | None | Records a move of the mixer point, and plays it again. |
-| **WANDER** | Button | None | Makes a random move from one deck to the other. |
-
-> **Note:** If two tempos differ by more than 8%, **SYNC** cannot make them equal. Choose songs with closer tempos.
-
-## Playing several tracks from one keyboard
-
-A key zone sends a range of keys to one track. Up to eight zones can divide the keyboard, and zones can overlap to play two sounds at once.
-
-To split a keyboard into a bass and a second sound:
-
-1. Open the full machine at the address `machine.html#zones`.
-2. Click the bass track at the left.
-3. Click **ADD ZONE**.
-   One zone covers the whole keyboard.
-4. Click the track for the upper keys.
-5. Click **ADD ZONE** again.
-   The keyboard divides at middle C.
-6. Change **HIGH** of the first zone and **LOW** of the second to move the split.
-
-**WEB MIDI** lets the browser use a MIDI keyboard. [MIDI](midi.md) describes the connection.
-
-Table: Controls of a key zone
-
-| Control | Range | Default | Function |
-| --- | --- | --- | --- |
-| **TRACK** | A track | The selected track | Chooses the track that plays. |
-| **LOW**, **HIGH** | C-1 to G9 | The whole keyboard | Sets the lowest and the highest key. |
-| **CHANNEL** | ALL, or 1 to 16 | ALL | Chooses the MIDI channel that the zone follows. |
-| **TRANSPOSE** | Semitones | 0 | Moves the notes up or down. |
-| **VEL LOW**, **VEL HIGH** | 1 to 127 | 1 and 127 | Sets the range of velocity that plays. |
-| **PEDAL** | ON, OFF | ON | Lets the sustain pedal hold the notes. |
-| **THRU** | Menu | OFF | Sends the notes to a MIDI output. |
-
-## Showing a playlist of pictures
-
-The broadcast playlist shows pictures and words in turn, with music, and starts again at the end. It can run without a song.
-
-To put a playlist on the air:
-
-1. Open the full machine and click **VID**.
-2. Choose **MORE > BROADCAST PLAYLIST**.
-   The list opens with a few items in it.
-3. Click the plus to add an item.
-   The settings of the new item appear under the list.
-4. Choose a picture beside **SCENE**, and type its words in the field below.
-5. Set the seconds, and choose the way in beside **IN BY**.
-6. Click **ON AIR**.
-   The list plays, and the button changes to **OFF AIR**.
-7. Click **OFF AIR** to stop.
-
-The playlist belongs to the browser and not to the song. [Pictures](pictures.md) and [Video](video.md) describe how to make the scenes.
+**SHOW ME** does a step for you, and **SKIP** goes to the next one. **TIMELINE** returns to your song. [Studios](studios.md) describes the other studios for playing.
 
 ## In SPL
 
 ### Layers, as a looper makes them
 
-These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer, as **FADE** does. Listen for one new part every two bars.
+These cells build a song in which each section adds a part, as each pass of a looper does. The first slider sets the number of passes. The second makes the older ones softer, as **KEEP OLD LAYERS** does. Listen for one new part every two bars.
 
 ```spl
 use "songs"
@@ -286,35 +181,15 @@ say "A at " + song.groups[0].level + ", B at " + song.groups[1].level
 
 The two levels follow a sine and a cosine. The loudness then stays about the same in the middle.
 
-### Zones in a script
-
-This cell divides the keyboard at middle C and prints the two zones.
-
-```spl
-song.init
-zone.add
-zone.add
-zone.hi z=0 value=59
-zone.track z=0 value=1
-zone.lo z=1 value=60
-zone.track z=1 value=2
-for z in song.zones as i
-  say "Zone " + str(i + 1) + ": keys " + z.lo + " to " + z.hi + ", track " + str(z.t + 1)
-end
-```
-
-[`zone.add`](ref/cmd-track.md#zone-add) and the commands beside it set every control of a zone.
-
 ## Notes
 
-- The looper, the decks and the playlist are not part of the song. Use **KEEP** to put a loop into the song.
-- The loops of the looper and of the Loss Studio are the same four loops.
-- The studios are instruments made for playing by touch, such as [Acid Line](#/open/room/acid) and [Pulse](#/open/room/pulse). [Studios](studios.md) describes them.
+- The Perform window can stay open while the song plays. Escape closes it, and the loops go on.
+- The loops are lost when you load the page again. A loop that you recorded while the song played is not in [an exported file](exporting.md). To keep what you play, [record it on an audio track](recording.md).
+- The looper has no control for a foot pedal.
 
 ## Related topics
 
 - [Timeline](timeline.md) describes sections, scenes and transitions.
-- [Recording](recording.md) puts audio on a track.
-- [Automation](automation.md) edits the moves that you record.
+- [Recording audio](recording.md) puts recordings on a track, where you can edit them.
+- [Studios](studios.md) describes the instruments made for playing by touch.
 - [Commands for loops and decks](ref/cmd-loop.md) lists the commands of the looper and the decks.
-- [Commands for playing](ref/cmd-transport.md) lists the commands of the Perform view.

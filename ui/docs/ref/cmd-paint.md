@@ -4,7 +4,7 @@
 
 The `paint` commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.
 
-The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. A few commands need the paint page to be open, which `go.vid` and then `vid.view value=8` do. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.
+The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.
 
 Table: Commands on this page
 
@@ -33,9 +33,7 @@ Table: Commands on this page
 | [`paint.cycleRange`](#paint-cyclerange) | Chooses which color cycle the cycle panel shows. |
 | [`paint.cycleSet`](#paint-cycleset) | Changes one setting of a color cycle. |
 | [`paint.delFrame`](#paint-delframe) | Deletes the shown frame from the picture. |
-| [`paint.exchange`](#paint-exchange) | Exchanges the drawing color and the background color. |
 | [`paint.fg`](#paint-fg) | Sets the color that the tools draw in. |
-| [`paint.focus`](#paint-focus) | Hides the tools on the paint page so that the picture fills it, or brings the tools back. |
 | [`paint.frame`](#paint-frame) | Chooses the frame of the picture that is shown and painted on. |
 | [`paint.freeMask`](#paint-freemask) | Releases every protected color, so that painting can change any pixel. |
 | [`paint.grab`](#paint-grab) | Copies a box of the picture and makes it the brush. |
@@ -79,12 +77,10 @@ Table: Commands on this page
 | [`paint.photo.set`](#paint-photo-set) | Changes one setting of how the photo is made into a picture. |
 | [`paint.photo.take`](#paint-photo-take) | Takes the shown frame as the photo, so that the photo settings can change it. |
 | [`paint.pick`](#paint-pick) | Takes the drawing color from a pixel of the picture. |
-| [`paint.pickup`](#paint-pickup) | Selects the tool that picks up part of the picture as a brush. |
 | [`paint.protect`](#paint-protect) | Protects every pixel that has the drawing color, so that painting cannot change it. |
 | [`paint.rampPreview`](#paint-ramppreview) | Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it. |
 | [`paint.slot`](#paint-slot) | Chooses the picture that the other `paint` commands work on. |
 | [`paint.spread`](#paint-spread) | Fills the palette places between two colors with an even gradient from one to the other. |
-| [`paint.step`](#paint-step) | Shows the next frame or the one before. |
 | [`paint.stroke`](#paint-stroke) | Draws on the shown frame with a tool, as a drag of the mouse does. |
 | [`paint.swap`](#paint-swap) | Exchanges two places of the palette, and the pixels that use them. |
 | [`paint.text.brush`](#paint-text-brush) | Picks the words up as the brush, to draw with, to turn or to fly in. |
@@ -199,7 +195,7 @@ paint.bg value=3
 
 The song does not change.
 
-See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.exchange`](cmd-paint.md#paint-exchange).
+See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.clear`](cmd-paint.md#paint-clear).
 
 ## paint.brush
 
@@ -657,27 +653,6 @@ song.video.clips[0].fd length: was 2, now 1
 
 See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.clear`](cmd-paint.md#paint-clear).
 
-## paint.exchange
-
-```text
-paint.exchange
-```
-
-Exchanges the drawing color and the background color.
-
-Needs: the paint page.
-
-```spl alone
-go.vid
-vid.view value=8
-paint.fg value=5
-paint.exchange
-```
-
-The song does not change.
-
-See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.bg`](cmd-paint.md#paint-bg), [`paint.swap`](cmd-paint.md#paint-swap).
-
 ## paint.fg
 
 ```text
@@ -699,26 +674,6 @@ paint.fg value=6
 The song does not change.
 
 See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.pick`](cmd-paint.md#paint-pick), [`paint.colour`](cmd-paint.md#paint-colour).
-
-## paint.focus
-
-```text
-paint.focus
-```
-
-Hides the tools on the paint page so that the picture fills it, or brings the tools back.
-
-Needs: the paint page.
-
-```spl alone
-go.vid
-vid.view value=8
-paint.focus
-```
-
-The song does not change.
-
-See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.panel`](cmd-paint.md#paint-panel).
 
 ## paint.frame
 
@@ -747,7 +702,7 @@ paint.frame value=0
 
 The song does not change.
 
-See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.step`](cmd-paint.md#paint-step).
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe).
 
 ## paint.freeMask
 
@@ -1167,7 +1122,7 @@ paint.move.play
 
 The song does not change.
 
-See also: [`paint.beats`](cmd-paint.md#paint-beats), [`paint.step`](cmd-paint.md#paint-step).
+See also: [`paint.beats`](cmd-paint.md#paint-beats).
 
 ## paint.move.preset
 
@@ -1700,26 +1655,6 @@ The song does not change.
 
 See also: [`paint.fg`](cmd-paint.md#paint-fg).
 
-## paint.pickup
-
-```text
-paint.pickup
-```
-
-Selects the tool that picks up part of the picture as a brush. The next drag on the picture marks the part.
-
-Needs: the paint page.
-
-```spl alone
-go.vid
-vid.view value=8
-paint.pickup
-```
-
-The song does not change.
-
-See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brush`](cmd-paint.md#paint-brush).
-
 ## paint.protect
 
 ```text
@@ -1822,35 +1757,6 @@ and 10 more changes
 
 See also: [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.colour`](cmd-paint.md#paint-colour).
 
-## paint.step
-
-```text
-paint.step d=WHOLE
-```
-
-Shows the next frame or the one before. After the last frame comes the first.
-
-Table: Arguments of paint.step
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | Below 0 goes back one frame. Above 0 goes forward one frame. |
-
-Needs: the paint page, and a picture with two frames or more.
-
-```spl alone
-go.vid
-vid.view value=8
-paint.slot value=0
-paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
-paint.addFrame
-paint.step d=1
-```
-
-The song does not change.
-
-See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.onion`](cmd-paint.md#paint-onion).
-
 ## paint.stroke
 
 ```text
@@ -1911,7 +1817,7 @@ song.video.clips[0].pal[33]: was 768, now 3840
 song.video.clips[0].fd[0]: was "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/..., now "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/...
 ```
 
-See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.exchange`](cmd-paint.md#paint-exchange).
+See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour).
 
 ## paint.text.brush
 

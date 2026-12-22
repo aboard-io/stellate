@@ -533,18 +533,18 @@ end
 ```
 
 ```result
-Init Clean Synth, 1 voices
-Cathedral Lyric Choir, 1 voices
-Concert Nylon Guitar, 1 voices
-Warm Brass Section, 3 voices
-Tenor Sax Solo, 1 voices
-String & Choir XY, 4 voices
-Ladder Sub Bass, 2 voices
-Poly Brass, 2 voices
-Lush Chorus Pad, 3 voices
-Acid Squelch, 1 voices
-6-Op Crystal E.Piano, 2 voices
-FM Metallic Bell, 3 voices
+Init, neural, 1 voices
+Cathedral choir, neural, 1 voices
+Nylon guitar, neural, 1 voices
+Warm brass, neural, 3 voices
+Tenor sax, neural, 1 voices
+Strings to choir, neural, 4 voices
+Ladder sub, neural, 2 voices
+Poly brass, neural, 2 voices
+Chorus pad, neural, 3 voices
+Squelch bass, neural, 1 voices
+Crystal piano, neural, 2 voices
+FM bell, neural, 3 voices
 ```
 
 See also: [`neural9_recipes`](lib-universal-gm.md#neural9-recipes).
