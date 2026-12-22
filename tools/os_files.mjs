@@ -1,6 +1,5 @@
-// The files of ui/os, in the order they load: read from ui/os/packages.json, the one list. The UI tests' harness, the
-// web build and the package checks import it; the page (ui/machine.html) and the native machine (src/machine/CpuA.cpp)
-// read the same JSON for themselves.
+// The files of ui/os, in the order they load: read from ui/os/packages.json, the one list. The web build and
+// the package checks import it; ui/script.html and tests/headless.js read the same JSON for themselves.
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 
@@ -17,5 +16,3 @@ export const loadList = packages.filter(p => !p.bootstrap).flatMap(filesOf);
 /** the files a build may go without */
 export const optional = packages.filter(p => p.optional).flatMap(filesOf);
 
-/** the files a phone studio (ui/studios) needs, a part of loadList in the same order */
-export const phone = /** @type {string[]} */ (manifest.phone);

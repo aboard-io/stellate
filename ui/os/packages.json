@@ -1,5 +1,5 @@
 {
- "about": "DMAOS, the STELLATE 88's system software, as packages (docs/STELLATE88.md 48; ui/os/README.md). Each package is a folder with a README: what it is, the globals it exports (its whole public API), the packages it may use, and its files in the order they load. ui/script.html, the web build and the tests all load from this list; tools/os_packages.mjs checks the rules (every file in one package, load order, no package using one it does not name). \"phone\" is the part of the list that a phone studio (ui/studios) needs, in the same order. The engine's side (ui/*.js) is listed so the map is whole; its files stay where the plugin, the native machine and the web build look for them.",
+ "about": "DMAOS, the STELLATE 88's system software, as packages (docs/STELLATE88.md 48; ui/os/README.md). Each package is a folder with a README: what it is, the globals it exports (its whole public API), the packages it may use, and its files in the order they load. ui/script.html, the web build and the tests all load from this list; tools/os_packages.mjs checks the rules (every file in one package, load order, no package using one it does not name). The engine's side (ui/*.js) is listed so the map is whole; its files stay where the plugin and the web build look for them.",
  "packages": [
   {
    "name": "engine",
@@ -348,6 +348,5 @@
     "driver.js"
    ]
   }
- ],
- "phone": []
+ ]
 }

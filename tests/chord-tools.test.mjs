@@ -21,7 +21,7 @@ const files = n => pk(n).files.map(f => pk(n).dir === '..' ? f : 'os/' + pk(n).d
 const CORE = files('engine').filter(f => f !== 'web-backend.js').concat(['os/host/host.js'], files('music'), files('doc'), files('core'), files('app'));
 const listeners = {};
 const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, atob, btoa, Uint8Array };
-ctx.window = ctx; ctx.globalThis = ctx; ctx.S88BootMode = 'off';
+ctx.window = ctx; ctx.globalThis = ctx;
 ctx.__JUCE__ = { backend: { addEventListener: (n, f) => { (listeners[n] = listeners[n] || []).push(f); }, emitEvent: (n, d) => {
   if (n !== '__juce__invoke') return;
   const result = d.params[0] === 'status' ? JSON.stringify({ transport: { playing: false } }) : d.params[0] === 'listPresets' ? '[]' : true;

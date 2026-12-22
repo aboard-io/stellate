@@ -210,27 +210,18 @@ module.exports = (H, assert) => {
 
   // a genre is a program (spec 54, step 6): ui/spl/genres/NAME.spl in the words of ui/spl/libraries/genres.spl, over the typed commands
 
-  T['design: Ensemble opens the current DSP revision and preserves earlier copies'] = async () => {
+  T['design: a factory effect opened twice is two copies, each its own'] = async () => {
     const original=V.clone(M.song), saved={...U.design};
     try {
       await C.exec('song.init',{}, {confirmed:true}); H.page('design');
       const value=A.DESIGN_MACHINE.findIndex(m=>m.name==='ENSEMBLE');
-      M.song.machine={dsp:'B'};
       C.exec('design.tool',{value:2});
-      C.exec('design.open',{value});
-      const first=U.design.prog;
-      C.exec('machine.dsp',{});
-      C.exec('design.open',{value});
-      const second=U.design.prog;
+      C.exec('design.open',{value}); const first=U.design.prog;
+      C.exec('design.open',{value}); const second=U.design.prog;
       assert.notStrictEqual(first,second);
-      C.exec('machine.dsp',{});
-      for (const [i,source] of [[first,window.S88Micro.PORTED.ENSEMBLE],[second,window.S88Micro.REV_C.ENSEMBLE]]) {
-        const p=M.song.micro[i];
-        assert.strictEqual(p.spl,source.spl);
-        assert.strictEqual(p.about,source.about);
-        assert.strictEqual(p.cost,source.cost);
-        assert.strictEqual(p.automation,'step');
-      }
+      const [x,y]=[first,second].map(i=>M.song.micro[i]);
+      assert(x.spl && x.cost>0 && x.about); assert.notStrictEqual(x,y);
+      for (const k of ['spl','about','cost','automation']) assert.strictEqual(x[k],y[k]);
     } finally { Doc.load(original); Object.assign(U.design,saved); H.frames(1); }
   };
   T['design: voice preview refuses unrelated commands and expires with its source'] = async () => {

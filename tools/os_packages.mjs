@@ -3,20 +3,19 @@
 //   node tools/os_packages.mjs --graph   the packages and what each uses, as text
 // The rules:
 //   1. every .js under ui/os is in exactly one package, and every file a package lists is there
-//   2. "phone", what a phone studio loads, is a part of the list in the same order
-//   3. a package uses only itself and the packages it names in "uses", and those come before it
-//   4. a package's "exports" are the window.S88* globals it defines, all of them, and no other package defines them
-//   5. every package has a README.md that names each of its exports
+//   2. a package uses only itself and the packages it names in "uses", and those come before it
+//   3. a package's "exports" are the window.S88* globals it defines, all of them, and no other package defines them
+//   4. every package has a README.md that names each of its exports
 // A global is used when a file names it (window.S88X or S88X, comments left out). The environment's own (set by the
 // page or the host before anything loads) are ENV.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadList, packages, phone } from './os_files.mjs';
+import { loadList, packages } from './os_files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const UI = path.join(ROOT, 'ui'), OS = path.join(UI, 'os');
-const ENV = new Set(['S88BootMode', 'S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']); // (machine.html, the native machine's host.js, the tests)
+const ENV = new Set(['S88Blitter', 'S88Trouble', 'S88Engine', 'S88Probe']); // (ui/script.html, the tests)
 const pkgs = packages, byName = new Map(pkgs.map(p => [p.name, p]));
 const fileOf = (p, f) => path.join(OS, p.dir, f);
 const rel = f => path.relative(UI, f).split(path.sep).join('/');
@@ -35,10 +34,7 @@ const check = () => {
   }
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []);
   for (const f of walk(OS)) if (!listed.has(f)) errors.push(rel(f) + ' is in no package (ui/os/packages.json)');
-  // 2. the phone studios' part of the list
-  let at = -1;
-  for (const f of phone) { const i = loadList.indexOf(f); if (i <= at) errors.push('phone: ' + f + (i < 0 ? ' is in no package' : ' is out of the packages\' order')); at = i; }
-  // 3 and 4. what each defines and uses
+  // 2 and 3. what each defines and uses
   const definer = new Map();
   for (const p of pkgs) for (const f of p.files) {
     const src = strip(fs.readFileSync(fileOf(p, f), 'utf8'));
@@ -64,7 +60,7 @@ const check = () => {
       }
     }
   }
-  // 5. a README each, naming its exports
+  // 4. a README each, naming its exports
   for (const p of pkgs.filter(q => q.dir !== '..')) {
     const r = path.join(OS, p.dir, 'README.md');
     if (!fs.existsSync(r)) { errors.push(p.name + ': no README.md'); continue; }

@@ -901,12 +901,12 @@ interface S88NoteApi {
 }
 declare var S88Note: S88NoteApi;
 /** SPL, the Stellate Programming Language (53): a host gives it the commands and the song */
-interface SplHost { suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
+interface SplHost { inspect?: SplCommandCheck; suggest?(id: string): string; song(): any; has(id: string): boolean; check(id: string, args: any): string[]; exec(id: string, args: any): any; whyNot(id: string, args: any): string; lib?(name: string): string | null | Promise<string | null>; here?(): Record<string, any>; /** the work a run may do, in steps (MAX_STEPS, or MAX_STEPS_LIVE in a session) */ steps?: number }
 interface SplResult { studio?:boolean; ok: boolean; error?: string; line?: number; out: string[]; cmds: number; steps: number }
 interface SplTransition { mode:string; steps:{op:string; parts:number}[] }
 interface SplMetadata { title?: string; icon?: string; about?: string; author?: string; pad?: string; gallery?: string; section?: string; factory?: string; insert?: string; revision?: string }
 type SplEditorMode = 'script' | 'design' | 'genre';
-type SplCommandCheck = (id: string, keys: string[], field?: "args"|"try") => string | undefined;
+type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
 interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
@@ -922,6 +922,7 @@ interface S88SplApi {
   scope(above: string): SplScope;
   nextIndent(line: string): string;
   nearby(name: string, pool: string[]): string;
+  commandCheck(argsOf: (id: string) => string[] | null, all: () => string[]): SplCommandCheck;
   metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
   transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string}|null;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;

@@ -93,7 +93,7 @@ function inspectExtra(src, parsed, mode) {
 A.splInspect = (src, mode = 'script') => {
   const last = lastDraft.get(mode);
   if (last?.src === src) return last.parsed;
-  const parsed = P.parse(src, mode === 'genre' ? noCommands : undefined);
+  const parsed = P.parse(src, mode === 'genre' ? noCommands : host.inspect);
   if (parsed.ok) {
     const extra = inspectExtra(src, parsed, mode);
     if (extra) Object.assign(parsed, { ok: false, ...extra });

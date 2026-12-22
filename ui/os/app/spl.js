@@ -32,6 +32,7 @@ const host = {
   song: () => M.song,
   suggest: id => P.nearby(id, C.all().map(c => c.id).filter(host.has)),
   has: id => !!C.get(id) && !/^(spl\.|menu\.|help\.|console\.)/.test(id), // (not SPL's own, a menu's or the manual's)
+  inspect: P.commandCheck(id => host.has(id) ? A.splArgs(id).map(([key]) => key) : null, () => A.splCommands()),
   check: (id, args) => {
     if (id==='loss.set' && typeof args.key==='string') {
       const error=A.lossIssue(args.key,args.value);

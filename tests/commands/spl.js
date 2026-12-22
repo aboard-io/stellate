@@ -191,6 +191,12 @@ module.exports = (H, assert) => {
       assert(!dynamic.ok && dynamic.line===2 && /3\.75 ips/i.test(dynamic.error),dynamic.error);
     } finally {Doc.load(song);Object.assign(U.spl,saved);}
   };
+  T['spl-editor: a command or an argument there is not is said as it is typed'] = () => {
+    for (const [src, line, pattern] of [['song.bpm value=90\nsong.bmp value=90', 2, /Did you mean song\.bpm/], ['song.bpm valeu=90', 1, /Try value= instead of valeu=/], ['if 0\n  no.such.thing\nend', 2, /./]]) {
+      const r = A.splInspect(src); assert(!r.ok && r.line === line && pattern.test(r.error), src + ': ' + r.line + ' ' + r.error);
+    }
+    assert(A.splInspect('song.bpm value=90').ok);
+  };
   T['spl-editor: capture lengths use the Record labels and catch mistakes before edits'] = async () => {
     const U=editor(), saved={...U.spl}, song=V.clone(M.song);
     const lead='loss.length k=0 tracks=1 value="';

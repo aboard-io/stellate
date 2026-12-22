@@ -327,6 +327,14 @@ function extractCallsFromText(text, selfName) {
   return calls;
 }
 
+// the commands and their arguments (ui/spl/commands.json, made by tools/spl_commands.mjs): until they are here, or in a
+// script with a host of its own, a command's name is not checked
+let commands = null, asked = false;
+const commandCheck = () => {
+  if (!asked && root.fetch) { asked = true; root.fetch('spl/commands.json').then(r => r.json()).then(j => { commands = j; }).catch(() => {}); }
+  return commands && root.S88Spl.commandCheck ? root.S88Spl.commandCheck(id => Object.hasOwn(commands, id) ? commands[id] : null, () => Object.keys(commands)) : undefined;
+};
+
 function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   const t0 = (root.performance && performance.now) ? performance.now() : Date.now();
   const buf = String(editBuf || '').replace(/\r\n/g, '\n');
@@ -366,7 +374,7 @@ function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
   // (an effect or a mangle is read by its chip's own compiler, which the browser fetches when one is opened)
   const unread = lang === 'spl' && !root.S88Mangle && /^\s*mangle\s+\S/m.test(candidate);
   if (!unread && (lang === 'spl' || (lang === 'dsp' && cat !== 'micro' && root.S88Effect)) && root.S88Spl && typeof root.S88Spl.parse === 'function') {
-    const pr = root.S88Spl.parse(candidate);
+    const pr = root.S88Spl.parse(candidate, commandCheck());
     if (pr && !pr.ok) {
       ok = false;
       fullLine = pr.line || 1;

@@ -1284,6 +1284,16 @@
   /** @param {{ title: string, about: string, panel: any[] }} d */
   function lossScript(d) { return '# @title '+d.title+'\n# @about '+d.about+'\nlet panel = '+literalText(d.panel)+'\n'; }
 
-  window.S88Spl = { controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  /** The check of a command's name and its arguments' names as a script is typed (parse's second argument): nothing is run
+   * and no song is read. argsOf: a command's arguments, or null for one there is not; all: every command's name
+   * @param {(id: string) => string[] | null} argsOf @param {() => string[]} all @returns {SplCommandCheck} */
+  const commandCheck = (argsOf, all) => (id, keys) => {
+    const allowed = argsOf(id);
+    if (!allowed) { const hint = nearby(id, all()); return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id; }
+    const key = keys.find(k => !allowed.includes(k)); if (!key) return undefined;
+    const hint = nearby(key, allowed);
+    return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
+  };
+  window.S88Spl = { commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, session, paint, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
   if (window.S88SongSpl) window.S88SongSpl.reserved = [...(window.S88Spl.KEYWORDS || []), ...(window.S88Spl.FUNCS || [])]; // (a script it writes names nothing after them)
 })();

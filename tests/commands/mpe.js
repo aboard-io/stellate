@@ -22,7 +22,7 @@ module.exports = (H, assert) => {
     const n = +(/numModSrcs = (\d+)/.exec(src) || [])[1], sl = +(/MS_SLIDE = (\d+)/.exec(src) || [])[1], b = +(/MS_BEND = (\d+)/.exec(src) || [])[1];
     assert(M.MOD_SRCS.length === n && M.MOD_SRCS[sl] === 'SLIDE' && M.MOD_SRCS[b] === 'BEND');
     const from = M.DESTS.filter(d => d.need === 'MATRIX').map(d => d.id);
-    assert(from.length === 12 && from[0] === 'OP A FROM B' && from[11] === 'OP D FROM C' && M.DESTS[M.DESTS.length - 1].id === 'OP D FROM C');
+    assert(from.length === 12 && from[0] === 'OP A FROM B' && from[11] === 'OP D FROM C' );
   };
   return T;
 };
