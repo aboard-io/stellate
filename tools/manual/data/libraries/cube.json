@@ -1,0 +1,288 @@
+{
+ "about": "The cube library makes wave cubes and moves the point inside them. A cube is a set of single-cycle waves placed on one, two or three axes, and the point between them sets the sound.",
+ "intro": "First make a cube with [`cube`](#cube). Its corners are frames: lists of 256 numbers, wave names or functions, as the [cube-frames](lib-cube-frames.md) library makes them. Give it to an oscillator or an LFO with [`play_on`](#play-on). Then move the point with [`drive`](#drive) and a path, an LFO or a list of values for the chip.\n\nA cube is a map, and the functions that change it change that map, so there is no need to keep what they return. A place is `[x, y, z]`, each from 0 to 127, or a name given with [`mark`](#mark). A song keeps the waves of the cube in its own wave sets.\n\nThe library also brings in paths, chords as places ([cube-harmony](lib-cube-harmony.md)) and rhythms as places ([cube-rhythm](lib-cube-rhythm.md)).",
+ "guide": [
+  "cubes",
+  "sound",
+  "modulation"
+ ],
+ "tableTitle": "Functions the library uses itself",
+ "tableIntro": "These check what a script gives and do the arithmetic of places.",
+ "tableExample": "use \"cube\"\nsay cube_dims([4, 2])\nsay cube_axis(1, 3)",
+ "functions": {
+  "cube": {
+   "about": "Makes a cube and writes its waves into the song as a wave set. The set is named CUBE 1, CUBE 2 and so on, by the first number that is free.",
+   "params": {
+    "kind": "(string) \"wave\" for an oscillator, or \"lfo\" for the slow shapes of an LFO",
+    "dims": "(list or number) How many frames each axis has, as `[4, 4, 2]`. With one axis the limit is 64 frames, with more it is 4 on each",
+    "corners": "(string, map or list) The frames. A string is the name of a function of yours, which takes x, y and z from 0 to 1 and returns a frame. A map has the places as keys, such as \"0 0\" and \"1 0\". A list has the frames in order, with x counting fastest"
+   },
+   "returns": "a map with the `name` of the wave set, `dims`, `frames` and the settings of the cube",
+   "errors": "a message that names the corner, when a corner gives no frame or a frame is not 256 numbers. `4 frames a side at most` when an axis is too long",
+   "notes": [
+    "If a frame goes past 1, the whole set is made quieter so that the loudest frame reaches 1"
+   ],
+   "example": "use \"cube\"\ndef corner(x, y, z)\n  return fold(blend(\"sine\", \"saw\", x), y * 2)\nend\nlet c = cube(\"wave\", [4, 2], \"corner\")\nsay c.name + \": \" + len(c.frames) + \" frames\"",
+   "see": [
+    "cube:cube_as",
+    "cube:play_on",
+    "cube-frames:blend",
+    "table.put"
+   ]
+  },
+  "cube_as": {
+   "about": "Makes a cube with a name of your own. A wave set of the song that has the name is replaced, so a script that runs again leaves one set.",
+   "params": {
+    "name": "(string) The name, up to 10 letters. The names of the factory wave sets are taken",
+    "kind": "(string) \"wave\" for an oscillator, or \"lfo\" for the slow shapes of an LFO",
+    "dims": "(list or number) How many frames each axis has, as `[4, 4, 2]`. With one axis the limit is 64 frames, with more it is 4 on each",
+    "corners": "(string, map or list) The frames, as for `cube`: the name of a function, a map of places or a list of frames"
+   },
+   "returns": "a map with the `name` of the wave set, `dims`, `frames` and the settings of the cube",
+   "errors": "`table.put REFUSED` when the name belongs to a factory set. Choose another name",
+   "example": "use \"cube\"\nlet c = cube_as(\"GLINT\", \"wave\", [2, 2], {\"0 0\": \"sine\", \"1 0\": \"saw\", \"0 1\": \"triangle\", \"1 1\": \"square\"})\nsay c.name + \": \" + len(c.frames) + \" frames\"",
+   "see": [
+    "cube:cube",
+    "cube:play_on"
+   ]
+  },
+  "play_on": {
+   "about": "Makes an oscillator or an LFO of the selected track play the cube. The cube remembers where it plays, for the functions that move it.",
+   "params": {
+    "where": "(string or number) An operator, \"A\" to \"D\" or 0 to 3, or an LFO, \"LFO 1\" to \"LFO 4\"",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "the cube",
+   "errors": "`play_on: choose a POLY or MONO track, one with a sound of its own` on a drum or audio track",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube_as(\"GLINT\", \"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\nsay song.tracks[2].patch.ops[0].type\nsay c.on",
+   "see": [
+    "cube:drive",
+    "cube:point",
+    "op.shape",
+    "lfo.table"
+   ]
+  },
+  "mark": {
+   "about": "Gives a place in the cube a name. Paths and the other functions then take the name.",
+   "params": {
+    "name": "(string) The name, which does not start with a digit",
+    "place": "(list) The place, `[x, y, z]`, each 0 to 127. Axes left out are 0",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "the cube",
+   "example": "use \"cube\"\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nmark(c, \"dark\", [0, 0, 0])\nmark(c, \"bright\", [120, 0, 0])\nsay c.marks",
+   "see": [
+    "cube:nearest",
+    "cube:drive",
+    "cube-paths:along"
+   ]
+  },
+  "read": {
+   "about": "Returns the wave that the cube gives at a place.",
+   "returns": "a frame, a list of 256 numbers",
+   "errors": "`no place called` for a name that the cube has not",
+   "example": "use \"cube\"\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nlet wave = read(c, [64, 0, 0])\nsay \"Quarter of the way round: \" + round(wave[64] * 100) + \"%\"",
+   "see": [
+    "cube:mark",
+    "cube:rule",
+    "cube-frames:blend"
+   ],
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`",
+    "place": "(list or string) The place: `[x, y, z]`, each 0 to 127, or a name given with `mark`"
+   }
+  },
+  "nearest": {
+   "about": "Returns the name of the marked place that is nearest to a place.",
+   "returns": "a string, or `none` when the cube has no marked places",
+   "example": "use \"cube\"\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nmark(c, \"dark\", [0, 0, 0])\nmark(c, \"bright\", [120, 0, 0])\nsay nearest(c, [90, 0, 0])",
+   "see": [
+    "cube:near",
+    "cube:mark"
+   ],
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`",
+    "place": "(list or string) The place: `[x, y, z]`, each 0 to 127, or a name given with `mark`"
+   }
+  },
+  "near": {
+   "about": "Returns the name of the marked place that is nearest to the point as it is set now.",
+   "returns": "a string, or `none` when the cube has no marked places",
+   "errors": "`point: play the cube first` when nothing plays the cube",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\nmark(c, \"dark\", [0, 0, 0])\nmark(c, \"bright\", [120, 0, 0])\nop.value k=0 key=\"pos\" value=30\nsay near(c)",
+   "see": [
+    "cube:nearest",
+    "cube:point"
+   ],
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   }
+  },
+  "point": {
+   "about": "Returns the place where the point is set, with the origin added. It is the setting of the oscillator or LFO, without the movement of a path or an LFO.",
+   "returns": "a list of three numbers",
+   "errors": "`point: play the cube first` when nothing plays the cube. Run `play_on` first",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\nop.value k=0 key=\"pos\" value=30\nsay point(c)",
+   "see": [
+    "cube:near",
+    "cube:play_on",
+    "op.value"
+   ],
+   "params": {
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   }
+  },
+  "wrap": {
+   "about": "Sets which axes are circles. A point that passes the last frame of a circle comes round to the first.",
+   "params": {
+    "axes": "(string or list) The letters of the axes, such as \"x\" or \"xz\". An empty string makes no axis a circle",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "the cube",
+   "errors": "`an LFO's cube has no wrap, rule or origin` when an LFO plays the cube",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [4], [\"sine\", \"triangle\", \"square\", \"saw\"])\nplay_on(c, \"A\")\nwrap(c, \"x\")\nsay song.tracks[2].patch.ops[0].wrapX",
+   "see": [
+    "cube:rule",
+    "cube:origin_at",
+    "op.value"
+   ]
+  },
+  "rule": {
+   "about": "Sets what is heard between the frames.",
+   "params": {
+    "how": "(string) \"mix\" blends the frames round the point. \"step\" plays the nearest frame alone",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "the cube",
+   "errors": "`an LFO's cube has no wrap, rule or origin` when an LFO plays the cube",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [4], [\"sine\", \"triangle\", \"square\", \"saw\"])\nplay_on(c, \"A\")\nrule(c, \"step\")\nsay song.tracks[2].patch.ops[0].rule",
+   "see": [
+    "cube:wrap",
+    "cube:read",
+    "op.value"
+   ]
+  },
+  "origin_at": {
+   "about": "Sets a place that is added to the point wherever it goes. It moves a whole path without changing the path.",
+   "params": {
+    "place": "(list or string) The amount to add on each axis, -127 to 127, or the name of a marked place",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "the cube",
+   "errors": "`an LFO's cube has no wrap, rule or origin` when an LFO plays the cube",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\nop.value k=0 key=\"pos\" value=30\norigin_at(c, [20, 0, 0])\nsay point(c)",
+   "see": [
+    "cube:point",
+    "cube-paths:slide_path",
+    "op.value"
+   ]
+  },
+  "axis": {
+   "about": "Names one axis of a cube, so that `drive` moves that axis alone.",
+   "params": {
+    "which": "(string) \"x\", \"y\" or \"z\"",
+    "c": "(map) The cube, made with `cube` or `cube_as`"
+   },
+   "returns": "a map for `drive`",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2, 2], [\"sine\", \"saw\", \"triangle\", \"square\"])\nplay_on(c, \"A\")\ndrive(axis(c, \"y\"), by_lfo(1))\nsay song.tracks[2].patch.mod[0]",
+   "see": [
+    "cube:drive",
+    "cube:by_lfo"
+   ]
+  },
+  "by_lfo": {
+   "about": "Names an LFO of the sound as what moves the point, for `drive`.",
+   "params": {
+    "n": "(whole number) The LFO, 1 to 4. LFOs count from 1 here, as on the screen"
+   },
+   "returns": "a map for `drive`",
+   "example": "use \"cube\"\nsay by_lfo(2)",
+   "see": [
+    "cube:drive",
+    "cube:axis",
+    "cube:chip_ticks"
+   ]
+  },
+  "chip_ticks": {
+   "about": "Names a list of values as what moves the point, for `drive`. The chip driver sets the point to the next value on each of its ticks, round and round, so the sound jumps.",
+   "params": {
+    "ticks": "(list) 1 to 64 values from 0 to 127, or places"
+   },
+   "returns": "a map for `drive`",
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\ndrive(axis(c, \"x\"), chip_ticks([0, 127, 42, 85]))\nsay song.tracks[2].patch.chip.cube",
+   "see": [
+    "cube:drive",
+    "cube-paths:euclid_walk",
+    "chip.set"
+   ]
+  },
+  "drive": {
+   "about": "Makes the point follow a path, an LFO or the ticks of the chip. The cube must be playing already.",
+   "params": {
+    "target": "(map) The cube, or one axis of it from `axis`. An LFO and ticks move X when the whole cube is given",
+    "mover": "(list, map or none) A path, `by_lfo(n)`, `chip_ticks(list)`, or `none` to stop the path of a whole cube"
+   },
+   "returns": "the cube",
+   "errors": "`drive: play the cube first` before `play_on`. `drive: the sound has four paths, its most` when the sound has no room for another",
+   "notes": [
+    "An LFO that plays a cube moves along X only. When one axis is driven, its own setting goes to 0, so that the path or LFO alone sets the place"
+   ],
+   "example": "use \"cube\"\ntrack.select t=2\nlet c = cube(\"wave\", [2], [\"sine\", \"saw\"])\nplay_on(c, \"A\")\nmark(c, \"dark\", [0, 0, 0])\nmark(c, \"bright\", [120, 0, 0])\ndrive(c, path([\"dark\", 1, \"bright\", 1, {loop: 0}]))\nsay song.tracks[2].patch.paths[0].places[1]",
+   "see": [
+    "cube-paths:path",
+    "cube:axis",
+    "cube:by_lfo",
+    "path.set",
+    "mod.wire"
+   ]
+  },
+  "cube_dims": {
+   "row": true,
+   "about": "Returns the sizes of a cube as three whole numbers, and stops the script if they are out of range"
+  },
+  "cube_corner": {
+   "row": true,
+   "about": "Returns the frame of one corner, from the function, map or list that `cube` was given. An error names the corner"
+  },
+  "cube_axis": {
+   "row": true,
+   "about": "Returns where frame `i` of `n` is on its axis, from 0 to 1"
+  },
+  "cube_key": {
+   "row": true,
+   "about": "Returns the frame that a map of places has for one corner. A flat axis can be left out of the key"
+  },
+  "cube_is": {
+   "row": true,
+   "about": "Stops the script with an error if `c` is not a cube"
+  },
+  "cube_place": {
+   "row": true,
+   "about": "Returns a place as three numbers, with a name looked up and each axis kept inside the cube"
+  },
+  "cube_corners": {
+   "row": true,
+   "about": "Returns the frames round a point, each with its share of the sound"
+  },
+  "cube_settings": {
+   "row": true,
+   "about": "Sends the wrap, rule and origin of the cube to the operator that plays it"
+  },
+  "cube_plain": {
+   "row": true,
+   "about": "Returns `true` if the cube has no wrap, no origin and the rule \"mix\""
+  },
+  "cube_track": {
+   "row": true,
+   "about": "Selects the track that the cube plays on"
+  },
+  "cube_slot": {
+   "row": true,
+   "about": "Returns the number of the path that `drive` writes, one of the four a sound has"
+  },
+  "cube_base": {
+   "row": true,
+   "about": "Sets the point to 0 on the axis `a`, before a path or an LFO moves it"
+  }
+ }
+}
