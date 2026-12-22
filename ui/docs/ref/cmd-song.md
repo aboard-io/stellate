@@ -2,37 +2,43 @@
 
 <!-- reference -->
 
-Song and file commands.
+These commands set what every track shares: the tempo, the key, the scale and the tuning. They also start, save, open and export songs, and take back changes.
+
+A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` change what the chords and the scale tools follow. The notes in the patterns stay where they are. `song.modulate` and `song.mode` move the notes and the chords too.
+
+Each command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
+
+The commands that start with `file`, `files` and `disk` belong to the full machine. The disk box holds the songs you saved, and the demos.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`disk.delete`](#disk-delete) | Throw this disk away. |
-| [`disk.open`](#disk-open) | Open a disk. |
-| [`edit.redo`](#edit-redo) | Redo (⌘⇧Z). |
-| [`edit.undo`](#edit-undo) | Undo (⌘Z). |
-| [`file.export`](#file-export) | Export the song as a floppy PNG. |
-| [`file.import`](#file-import) | Open a floppy PNG or a song file. |
-| [`file.new`](#file-new) | Start a song: the EMPTY SONG disk, first in the disk box. |
-| [`file.open`](#file-open) | Open a song you saved, or a demo. |
-| [`file.rename`](#file-rename) | Rename the song. |
-| [`file.save`](#file-save) | Save the song to the disk box. |
-| [`file.saveAs`](#file-saveas) | Save the song under a new name. |
-| [`files.tab`](#files-tab) | Files tab. |
-| [`init.part`](#init-part) | Init. |
-| [`memory.view`](#memory-view) | The memory, the CPU, or the whole machine reviewed. |
-| [`song.bpm`](#song-bpm) | Tempo in beats per minute. |
-| [`song.init`](#song-init) | Start an empty song at 120 BPM. |
-| [`song.key`](#song-key) | The song key. |
-| [`song.master`](#song-master) | Master level. |
-| [`song.mode`](#song-mode) | The song in D , its chords and notes moved into it. |
-| [`song.modulate`](#song-modulate) | Move the song to D DORIAN, every chord and note with it. |
-| [`song.name`](#song-name) | Song name. |
-| [`song.put`](#song-put) | The whole song from a script: its tempo, tracks, scenes and sounds (os/doc/song-spl.js). |
-| [`song.scale`](#song-scale) | The song scale. |
-| [`song.swing`](#song-swing) | Swing. 50% is straight, 66% a triplet shuffle. |
-| [`song.tuning`](#song-tuning) | The song's tuning: equal, just, meantone, maqam, gamelan or a Scala file. |
+| [`disk.delete`](#disk-delete) | Deletes a saved song from the disk box. |
+| [`disk.open`](#disk-open) | Opens a song from the disk box in place of the one that is open. |
+| [`edit.redo`](#edit-redo) | Makes the last change again after `edit.undo` took it back. |
+| [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
+| [`file.export`](#file-export) | Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it. |
+| [`file.import`](#file-import) | Asks for a file and opens the song in it: a floppy PNG, or a song in JSON format. |
+| [`file.new`](#file-new) | Opens the FILES page at the disk box, where the first disk is an empty song. |
+| [`file.open`](#file-open) | Opens the FILES page at the disk box, with your songs and the demos. |
+| [`file.rename`](#file-rename) | Changes the name of the song. |
+| [`file.save`](#file-save) | Saves the song in the disk box under its own name, in place of an older copy with that name. |
+| [`file.saveAs`](#file-saveas) | Saves the song in the disk box under a new name. |
+| [`files.tab`](#files-tab) | Chooses a tab of the FILES page. |
+| [`init.part`](#init-part) | Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement. |
+| [`memory.view`](#memory-view) | Chooses what the MEMORY page shows. |
+| [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
+| [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
+| [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
+| [`song.master`](#song-master) | Sets the level of the whole song. |
+| [`song.mode`](#song-mode) | Moves the song into another scale on the same key, with its chords and its notes. |
+| [`song.modulate`](#song-modulate) | Moves the song to another key or scale, with its chords and its notes. |
+| [`song.name`](#song-name) | Sets the name of the song. |
+| [`song.put`](#song-put) | Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. |
+| [`song.scale`](#song-scale) | Sets the scale of the song. |
+| [`song.swing`](#song-swing) | Plays every second step late, for a rhythm that swings. |
+| [`song.tuning`](#song-tuning) | Chooses the tuning of the whole song from the list that comes with STELLATE. |
 
 ## disk.delete
 
@@ -40,17 +46,26 @@ Table: Commands on this page
 disk.delete name=TEXT
 ```
 
-Throw this disk away.
+Deletes a saved song from the disk box. The song that is open stays open.
 
 Table: Arguments of disk.delete
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
+| `name` | string | Yes |  |  | The name of the saved song. |
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
-See also: [`disk.open`](cmd-song.md#disk-open).
+> **Note:** `edit.undo` does not bring the disk back.
+
+```spl alone
+file.saveAs value="SKETCH"
+disk.delete name="SKETCH"
+```
+
+The song does not change.
+
+See also: [`file.saveAs`](cmd-song.md#file-saveas), [`disk.open`](cmd-song.md#disk-open).
 
 ## disk.open
 
@@ -58,19 +73,33 @@ See also: [`disk.open`](cmd-song.md#disk-open).
 disk.open [file=TEXT] kind=TEXT name=TEXT
 ```
 
-Open a disk.
+Opens a song from the disk box in place of the one that is open.
 
 Table: Arguments of disk.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `file` | string | No |  |  |  |
-| `kind` | string | Yes |  |  |  |
-| `name` | string | Yes |  |  |  |
+| `file` | string | No |  |  | The file of a demo, such as `"river.json"`. A song you saved does not need it. |
+| `kind` | string | Yes | demo, song |  | `"demo"` for a song that comes with STELLATE, or `"song"` for one you saved. |
+| `name` | string | Yes |  |  | The name of the song. |
+
+Changes: the whole song, as one step of undo.
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
-See also: [`disk.delete`](cmd-song.md#disk-delete).
+```spl alone
+disk.open kind="demo" file="river.json" name="RIVER"
+```
+
+```result
+song.name: was "UNTITLED", now "RIVER"
+song.bpm: was 120, now 104
+song.swing: was 50, now 56
+song.key: was 0, now 2
+and 197 more changes
+```
+
+See also: [`file.save`](cmd-song.md#file-save), [`file.open`](cmd-song.md#file-open), [`song.put`](cmd-song.md#song-put).
 
 ## edit.redo
 
@@ -78,7 +107,19 @@ See also: [`disk.delete`](cmd-song.md#disk-delete).
 edit.redo
 ```
 
-Redo (⌘⇧Z).
+Makes the last change again after `edit.undo` took it back.
+
+Needs: a change that was undone, and no new change since.
+
+```spl alone
+song.bpm value=96
+edit.undo
+edit.redo
+```
+
+```result
+song.bpm: was 120, now 96
+```
 
 See also: [`edit.undo`](cmd-song.md#edit-undo).
 
@@ -88,9 +129,18 @@ See also: [`edit.undo`](cmd-song.md#edit-undo).
 edit.undo
 ```
 
-Undo (⌘Z).
+Takes back the last change to the song. Use it again to go further back.
 
-See also: [`edit.redo`](cmd-song.md#edit-redo).
+```spl alone
+song.bpm value=96
+edit.undo
+```
+
+```result
+song.bpm: was 96, now 120
+```
+
+See also: [`edit.redo`](cmd-song.md#edit-redo), [How these documents work](../documents.md).
 
 ## file.export
 
@@ -98,9 +148,16 @@ See also: [`edit.redo`](cmd-song.md#edit-redo).
 file.export
 ```
 
-Export the song as a floppy PNG.
+Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it.
 
-See also: [`file.import`](cmd-song.md#file-import), [`file.new`](cmd-song.md#file-new).
+```spl alone
+song.name value="NIGHT TRAIN"
+file.export
+```
+
+The song does not change.
+
+See also: [`file.import`](cmd-song.md#file-import), [`file.save`](cmd-song.md#file-save), [Files, sharing and exports](../files.md).
 
 ## file.import
 
@@ -108,9 +165,15 @@ See also: [`file.import`](cmd-song.md#file-import), [`file.new`](cmd-song.md#fil
 file.import
 ```
 
-Open a floppy PNG or a song file.
+Asks for a file and opens the song in it: a floppy PNG, or a song in JSON format.
 
-See also: [`file.export`](cmd-song.md#file-export), [`file.new`](cmd-song.md#file-new), [`file.open`](cmd-song.md#file-open).
+```spl alone
+file.import
+```
+
+The song does not change.
+
+See also: [`file.export`](cmd-song.md#file-export), [`disk.open`](cmd-song.md#disk-open).
 
 ## file.new
 
@@ -118,9 +181,15 @@ See also: [`file.export`](cmd-song.md#file-export), [`file.new`](cmd-song.md#fil
 file.new
 ```
 
-Start a song: the EMPTY SONG disk, first in the disk box.
+Opens the FILES page at the disk box, where the first disk is an empty song. The song does not change until you choose one.
 
-See also: [`file.export`](cmd-song.md#file-export), [`file.import`](cmd-song.md#file-import), [`file.open`](cmd-song.md#file-open), [`file.rename`](cmd-song.md#file-rename).
+```spl alone
+file.new
+```
+
+The song does not change.
+
+See also: [`song.init`](cmd-song.md#song-init), [`file.open`](cmd-song.md#file-open).
 
 ## file.open
 
@@ -128,9 +197,15 @@ See also: [`file.export`](cmd-song.md#file-export), [`file.import`](cmd-song.md#
 file.open
 ```
 
-Open a song you saved, or a demo.
+Opens the FILES page at the disk box, with your songs and the demos.
 
-See also: [`file.import`](cmd-song.md#file-import), [`file.new`](cmd-song.md#file-new), [`file.rename`](cmd-song.md#file-rename), [`file.save`](cmd-song.md#file-save).
+```spl alone
+file.open
+```
+
+The song does not change.
+
+See also: [`disk.open`](cmd-song.md#disk-open), [`file.import`](cmd-song.md#file-import).
 
 ## file.rename
 
@@ -138,15 +213,23 @@ See also: [`file.import`](cmd-song.md#file-import), [`file.new`](cmd-song.md#fil
 file.rename value=TEXT
 ```
 
-Rename the song.
+Changes the name of the song. A saved copy under the old name stays in the disk box.
 
 Table: Arguments of file.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The new name, up to 24 characters. A longer name changes nothing. |
 
-See also: [`file.new`](cmd-song.md#file-new), [`file.open`](cmd-song.md#file-open), [`file.save`](cmd-song.md#file-save), [`file.saveAs`](cmd-song.md#file-saveas).
+```spl alone
+file.rename value="NIGHT TRAIN"
+```
+
+```result
+song.name: was "UNTITLED", now "NIGHT TRAIN"
+```
+
+See also: [`song.name`](cmd-song.md#song-name), [`file.saveAs`](cmd-song.md#file-saveas).
 
 ## file.save
 
@@ -154,9 +237,16 @@ See also: [`file.new`](cmd-song.md#file-new), [`file.open`](cmd-song.md#file-ope
 file.save
 ```
 
-Save the song to the disk box.
+Saves the song in the disk box under its own name, in place of an older copy with that name.
 
-See also: [`file.open`](cmd-song.md#file-open), [`file.rename`](cmd-song.md#file-rename), [`file.saveAs`](cmd-song.md#file-saveas).
+```spl alone
+song.name value="NIGHT TRAIN"
+file.save
+```
+
+The song does not change.
+
+See also: [`file.saveAs`](cmd-song.md#file-saveas), [`file.export`](cmd-song.md#file-export), [Files, sharing and exports](../files.md).
 
 ## file.saveAs
 
@@ -164,16 +254,24 @@ See also: [`file.open`](cmd-song.md#file-open), [`file.rename`](cmd-song.md#file
 file.saveAs [checkName=TRUE] value=TEXT
 ```
 
-Save the song under a new name.
+Saves the song in the disk box under a new name. The open song takes that name.
 
 Table: Arguments of file.saveAs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `checkName` | true or false | No |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `checkName` | true or false | No |  |  | `true` asks before it replaces a saved song with the same name. Without it, the old copy is replaced. |
+| `value` | string | Yes |  |  | The new name, up to 24 characters. |
 
-See also: [`file.rename`](cmd-song.md#file-rename), [`file.save`](cmd-song.md#file-save).
+```spl alone
+file.saveAs value="NIGHT TRAIN SLOW"
+```
+
+```result
+song.name: was "UNTITLED", now "NIGHT TRAIN SLOW"
+```
+
+See also: [`file.save`](cmd-song.md#file-save), [`file.rename`](cmd-song.md#file-rename).
 
 ## files.tab
 
@@ -181,13 +279,22 @@ See also: [`file.rename`](cmd-song.md#file-rename), [`file.save`](cmd-song.md#fi
 files.tab v=WHOLE
 ```
 
-Files tab.
+Chooses a tab of the FILES page.
 
 Table: Arguments of files.tab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 1 to 3 |  | 1 is the disk box, 2 the presets, and 3 the parts of a song that can be started again. |
+
+```spl alone
+go.files
+files.tab v=2
+```
+
+The song does not change.
+
+See also: [`file.open`](cmd-song.md#file-open), [`init.part`](cmd-song.md#init-part), [`preset.load`](cmd-sound.md#preset-load).
 
 ## init.part
 
@@ -195,15 +302,29 @@ Table: Arguments of files.tab
 init.part i=WHOLE
 ```
 
-Init.
+Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement.
 
 Table: Arguments of init.part
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes | 0 to 13 |  | The part. 0 is the song, 1 the selected track, 2 its pattern, 3 all its patterns, 4 its sound or the selected pad, and 5 a kit of 8 plain pads. 6 is the operator, 7 the send effects, 8 the inserts of the track, 9 its mangles, 10 the arrangement and 11 the scenes. 12 is the levels, places and sends of every track, and 13 the drawn wavetables. |
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+> **Note:** Part 9 leaves the mangles of a pattern in place. Use `mangle.remove` for those.
+
+```spl alone
+track.select t=1
+phrase.put text="c2 eb g c3"
+init.part i=2
+```
+
+```result
+song.tracks[1].patterns[0].notes length: was 4, now 0
+```
+
+See also: [`song.init`](cmd-song.md#song-init), [`pattern.clear`](cmd-pattern.md#pattern-clear).
 
 ## memory.view
 
@@ -211,13 +332,22 @@ Table: Arguments of init.part
 memory.view value=WHOLE
 ```
 
-The memory, the CPU, or the whole machine reviewed.
+Chooses what the MEMORY page shows.
 
 Table: Arguments of memory.view
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 2 |  | 0 is the memory, 1 the work of the processor, and 2 the whole system. |
+
+```spl alone
+go.memory
+memory.view value=1
+```
+
+The song does not change.
+
+See also: [`go.memory`](cmd-view.md#go-memory), [`machine.expanded`](cmd-view.md#machine-expanded), [Memory and the budget](../memory.md).
 
 ## song.bpm
 
@@ -225,23 +355,23 @@ Table: Arguments of memory.view
 song.bpm value=NUMBER
 ```
 
-Tempo in beats per minute.
+Sets the tempo in beats per minute.
 
 Table: Arguments of song.bpm
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 40 to 240 | 120 |  |
+| `value` | number | Yes | 20 to 300 | 120 | The tempo. The control on the screen stops at 40 and 240, and a script can go from 20 to 300. Parts of a beat work, such as 92.5. |
 
 ```spl alone
-song.bpm value=207
+song.bpm value=92
 ```
 
 ```result
-song.bpm: was 120, now 207
+song.bpm: was 120, now 92
 ```
 
-See also: [`song.init`](cmd-song.md#song-init), [`song.key`](cmd-song.md#song-key).
+See also: [`song.swing`](cmd-song.md#song-swing), [`track.div`](cmd-track.md#track-div), [The clock shop](../clocks.md).
 
 ## song.init
 
@@ -249,21 +379,22 @@ See also: [`song.init`](cmd-song.md#song-init), [`song.key`](cmd-song.md#song-ke
 song.init
 ```
 
-Start an empty song at 120 BPM.
+Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor.
+
+Changes: the whole song, as one step of undo.
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
 ```spl alone
-track.select t=1
-note.add notes=[{s: 0, n: 48, l: 4, v: 100}, {s: 8, n: 55, l: 4, v: 90}]
 song.init
+say len(song.tracks)
 ```
 
 ```result
-song.tracks[1].patterns[0].notes length: was 2, now 0
+8
 ```
 
-See also: [`song.bpm`](cmd-song.md#song-bpm), [`song.key`](cmd-song.md#song-key), [`song.master`](cmd-song.md#song-master).
+See also: [`song.put`](cmd-song.md#song-put), [`init.part`](cmd-song.md#init-part), [`edit.undo`](cmd-song.md#edit-undo).
 
 ## song.key
 
@@ -271,23 +402,24 @@ See also: [`song.bpm`](cmd-song.md#song-bpm), [`song.key`](cmd-song.md#song-key)
 song.key value=NUMBER
 ```
 
-The song key.
+Sets the note that the scale and the chords start from. The notes of the patterns stay where they are.
 
 Table: Arguments of song.key
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 11 | 0 |  |
+| `value` | number | Yes | 0 to 11, or C to B | 0 | The key, by name or by number: 0 is C, 1 is C#, and 11 is B. |
 
 ```spl alone
-song.key value=10
+song.key value="D"
+song.scale value="DORIAN"
 ```
 
 ```result
-song.key: was 0, now 10
+song.scale: was "MINOR", now "DORIAN"
 ```
 
-See also: [`song.bpm`](cmd-song.md#song-bpm), [`song.init`](cmd-song.md#song-init), [`song.master`](cmd-song.md#song-master), [`song.mode`](cmd-song.md#song-mode).
+See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale), [Chords and voices](../chords.md).
 
 ## song.master
 
@@ -295,23 +427,23 @@ See also: [`song.bpm`](cmd-song.md#song-bpm), [`song.init`](cmd-song.md#song-ini
 song.master value=NUMBER
 ```
 
-Master level.
+Sets the level of the whole song.
 
 Table: Arguments of song.master
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 85 |  |
+| `value` | number | Yes | 0 to 100 | 85 | The level. 0 is silence. |
 
 ```spl alone
-song.master value=84
+song.master value=70
 ```
 
 ```result
-song.master: was 85, now 84
+song.master: was 85, now 70
 ```
 
-See also: [`song.init`](cmd-song.md#song-init), [`song.key`](cmd-song.md#song-key), [`song.mode`](cmd-song.md#song-mode), [`song.modulate`](cmd-song.md#song-modulate).
+See also: [`track.level`](cmd-track.md#track-level), [Mixing](../mixing.md).
 
 ## song.mode
 
@@ -319,27 +451,31 @@ See also: [`song.init`](cmd-song.md#song-init), [`song.key`](cmd-song.md#song-ke
 song.mode value=WHOLE
 ```
 
-The song in D , its chords and notes moved into it.
+Moves the song into another scale on the same key, with its chords and its notes.
 
 Table: Arguments of song.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 15 |  | The scale, by its place in the list of `song.scale`: 0 is MAJOR, 1 MINOR and 2 DORIAN. |
+
+Changes: the scale, the chords, and the notes of every melodic track.
 
 ```spl alone
-song.mode value=13
+track.select t=2
+phrase.put text="c4 eb g bb"
+song.mode value=0
 ```
 
 ```result
-song.scale: was "MINOR", now "CHAHARGAH"
-song.prog.text: was "i VI III VII", now "I VI+ iii viio"
-song.progs[0].chords[0].q: was "MIN", now "MAJ"
-song.progs[0].chords[1].q: was "MAJ", now "AUG"
-and 2 more changes
+song.scale: was "MINOR", now "MAJOR"
+song.tracks[2].patterns[0].notes[1].n: was 63, now 64
+song.tracks[2].patterns[0].notes[3].n: was 70, now 71
+song.prog.text: was "i VI III VII", now "I vi iii viio"
+and 4 more changes
 ```
 
-See also: [`song.key`](cmd-song.md#song-key), [`song.master`](cmd-song.md#song-master), [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.md#song-name).
+See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.scale`](cmd-song.md#song-scale).
 
 ## song.modulate
 
@@ -347,29 +483,33 @@ See also: [`song.key`](cmd-song.md#song-key), [`song.master`](cmd-song.md#song-m
 song.modulate [key=WHOLE] [move=TEXT] [scale=TEXT]
 ```
 
-Move the song to D DORIAN, every chord and note with it.
+Moves the song to another key or scale, with its chords and its notes. Drum and audio tracks stay as they are.
 
 Table: Arguments of song.modulate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | whole number | No |  |  |  |
-| `move` | string | No |  |  |  |
-| `scale` | string | No |  |  |  |
+| `key` | whole number | No | 0 to 11 |  | The new key: 0 is C and 11 is B. Without it, the key stays. |
+| `move` | string | No | UP, DOWN, RELATIVE, PARALLEL |  | A move in place of `key` and `scale`. `"UP"` and `"DOWN"` go a fifth up or down. `"RELATIVE"` goes to the relative major or minor, and `"PARALLEL"` changes between major and minor on the same key. |
+| `scale` | string | No |  |  | The name of the new scale. Without it, the scale stays. |
+
+Changes: the key, the scale, the chords, and the notes of every melodic track.
 
 ```spl alone
-song.modulate move="PARALLEL"
+track.select t=2
+phrase.put text="c4 eb g bb"
+song.modulate key=2 scale="MINOR"
 ```
 
 ```result
-song.scale: was "MINOR", now "MAJOR"
-song.prog.text: was "i VI III VII", now "I vi iii viio"
-song.progs[0].chords[0].q: was "MIN", now "MAJ"
-song.progs[0].chords[1].q: was "MAJ", now "MIN"
-and 2 more changes
+song.key: was 0, now 2
+song.tracks[2].patterns[0].notes[0].n: was 60, now 62
+song.tracks[2].patterns[0].notes[1].n: was 63, now 65
+song.tracks[2].patterns[0].notes[2].n: was 67, now 69
+and 1 more changes
 ```
 
-See also: [`song.master`](cmd-song.md#song-master), [`song.mode`](cmd-song.md#song-mode), [`song.name`](cmd-song.md#song-name), [`song.put`](cmd-song.md#song-put).
+See also: [`song.key`](cmd-song.md#song-key), [`song.mode`](cmd-song.md#song-mode), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
 ## song.name
 
@@ -377,23 +517,23 @@ See also: [`song.master`](cmd-song.md#song-master), [`song.mode`](cmd-song.md#so
 song.name value=NUMBER
 ```
 
-Song name.
+Sets the name of the song.
 
 Table: Arguments of song.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  | UNTITLED |  |
+| `value` | number | Yes | 24 characters | UNTITLED | The name, in double quotes, up to 24 characters. A longer name changes nothing. |
 
 ```spl alone
-song.name value="SONG 82"
+song.name value="NIGHT TRAIN"
 ```
 
 ```result
-song.name: was "UNTITLED", now "SONG 82"
+song.name: was "UNTITLED", now "NIGHT TRAIN"
 ```
 
-See also: [`song.mode`](cmd-song.md#song-mode), [`song.modulate`](cmd-song.md#song-modulate), [`song.put`](cmd-song.md#song-put), [`song.scale`](cmd-song.md#song-scale).
+See also: [`file.rename`](cmd-song.md#file-rename), [`file.save`](cmd-song.md#file-save).
 
 ## song.put
 
@@ -401,27 +541,28 @@ See also: [`song.mode`](cmd-song.md#song-mode), [`song.modulate`](cmd-song.md#so
 song.put value=MAP
 ```
 
-The whole song from a script: its tempo, tracks, scenes and sounds (os/doc/song-spl.js).
+Replaces the song with one written as a map: its tempo, tracks, scenes and sounds. A field that is left out takes its starting value.
 
 Table: Arguments of song.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | map | Yes |  |  |  |
+| `value` | map | Yes |  |  | The song: a map with a list of `tracks`, which is the one field it needs. |
+
+Changes: the whole song, as one step of undo.
+
+Errors: `song.put REFUSED` with the reason, such as `A SONG NEEDS A LIST OF TRACKS`.
 
 ```spl alone
-song.put value={name: "MINE", tracks: [{name: "BASS"}]}
+song.put value={name: "SKETCH", bpm: 90, tracks: [{name: "BASS", mode: "MONO"}, {name: "KEYS"}]}
+say song.tracks[0].name
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINE"
-song.sections length: was 1, now 0
-song.tracks length: was 8, now 1
-song.scenes[0].pats length: was 8, now 1
-and 18 more changes
+BASS
 ```
 
-See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.md#song-name), [`song.scale`](cmd-song.md#song-scale), [`song.swing`](cmd-song.md#song-swing).
+See also: [`song.init`](cmd-song.md#song-init), [Files, sharing and exports](../files.md#a-song-as-a-script), [`track.add`](cmd-track.md#track-add).
 
 ## song.scale
 
@@ -429,23 +570,24 @@ See also: [`song.modulate`](cmd-song.md#song-modulate), [`song.name`](cmd-song.m
 song.scale value=NUMBER
 ```
 
-The song scale.
+Sets the scale of the song. The notes of the patterns stay where they are.
 
 Table: Arguments of song.scale
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  | MINOR |  |
+| `value` | string | Yes | MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG, CHROMATIC | MINOR | The scale, by name or by its place in this list, counted from 0. |
 
 ```spl alone
-song.scale value="CHAHARGAH"
+song.key value="A"
+song.scale value="PENTA MINOR"
 ```
 
 ```result
-song.scale: was "MINOR", now "CHAHARGAH"
+song.scale: was "MINOR", now "PENTA MINOR"
 ```
 
-See also: [`song.name`](cmd-song.md#song-name), [`song.put`](cmd-song.md#song-put), [`song.swing`](cmd-song.md#song-swing), [`song.tuning`](cmd-song.md#song-tuning).
+See also: [`song.mode`](cmd-song.md#song-mode), [`song.modulate`](cmd-song.md#song-modulate), [`track.snap`](cmd-track.md#track-snap), [Tunings and scales](../tunings.md).
 
 ## song.swing
 
@@ -453,23 +595,24 @@ See also: [`song.name`](cmd-song.md#song-name), [`song.put`](cmd-song.md#song-pu
 song.swing value=NUMBER
 ```
 
-Swing. 50% is straight, 66% a triplet shuffle.
+Plays every second step late, for a rhythm that swings.
 
 Table: Arguments of song.swing
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 50 to 75 | 50 |  |
+| `value` | number | Yes | 50 to 75 | 50 | The part of each pair of steps that the first step takes, in percent. 50 is straight, and 66 is the feel of a triplet. |
 
 ```spl alone
-song.swing value=71
+song.bpm value=94
+song.swing value=58
 ```
 
 ```result
-song.swing: was 50, now 71
+song.swing: was 50, now 58
 ```
 
-See also: [`song.put`](cmd-song.md#song-put), [`song.scale`](cmd-song.md#song-scale), [`song.tuning`](cmd-song.md#song-tuning).
+See also: [`song.bpm`](cmd-song.md#song-bpm), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`track.human`](cmd-track.md#track-human).
 
 ## song.tuning
 
@@ -477,20 +620,28 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.scale`](cmd-song.md#song-sc
 song.tuning value=WHOLE
 ```
 
-The song's tuning: equal, just, meantone, maqam, gamelan or a Scala file.
+Chooses the tuning of the whole song from the list that comes with STELLATE.
 
 Table: Arguments of song.tuning
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 12 |  | The tuning: 0 is twelve equal steps, 1 pure intervals, 2 Pythagorean, 3 meantone. 4 and 5 are 19 and 24 equal steps. 6 is Rast, 7 Bayati, 8 Shur, 9 Homayun, 10 Chahargah, 11 slendro and 12 pelog. |
 
 ```spl alone
-song.tuning value=10
+song.tuning value=1
 ```
 
 ```result
 song.tuning: added a map
 ```
 
-See also: [`song.scale`](cmd-song.md#song-scale), [`song.swing`](cmd-song.md#song-swing).
+See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
+
+## Related topics
+
+- [A first song](../first-song.md)
+- [Chords and voices](../chords.md)
+- [Tunings and scales](../tunings.md)
+- [Files, sharing and exports](../files.md)
+- [How these documents work](../documents.md)

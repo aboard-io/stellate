@@ -2,18 +2,22 @@
 
 <!-- reference -->
 
-Lyric commands.
+Words are syllables on the notes of a pattern, and a VOICE operator sings them. These commands write the words, open the editors for them, and set how a word is pronounced.
+
+The commands act on the current pattern of the selected track, which must not be in DRUMS. Each note holds one syllable. A syllable with a hyphen at its end belongs to the same word as the next one. The word hello is `"hel-"` and `"lo"`. `"-"` carries the vowel of the note before on to a new pitch, and `"_"` is a breath.
+
+Notes are counted from 0 in the pattern's list of notes.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`words.edit`](#words-edit) | Type the word above this note. Space or a hyphen goes on to the next. |
-| [`words.open`](#words-open) | Type the words for the notes picked, or for the whole pattern. |
-| [`words.pick`](#words-pick) | Show how this note's word is sung, or put it away. |
-| [`words.pron`](#words-pron) | How this word sounds everywhere in this song, in sounds like R IY1 D. |
-| [`words.set`](#words-set) | Put the syllables typed onto the notes, one a note. |
-| [`words.unpron`](#words-unpron) | This word goes back to how the dictionary says it. |
+| [`words.edit`](#words-edit) | Opens a field above one note for its word. |
+| [`words.open`](#words-open) | Opens a field for the words of the whole pattern, or of the selected notes. |
+| [`words.pick`](#words-pick) | Shows how the word of a note is sung, sound by sound. |
+| [`words.pron`](#words-pron) | Sets how a word is pronounced everywhere in the song. |
+| [`words.set`](#words-set) | Writes syllables onto notes, one for each note. |
+| [`words.unpron`](#words-unpron) | Removes a pronunciation that `words.pron` set. |
 
 ## words.edit
 
@@ -21,15 +25,25 @@ Table: Commands on this page
 words.edit i=WHOLE
 ```
 
-Type the word above this note. Space or a hyphen goes on to the next.
+Opens a field above one note for its word. A space or a hyphen moves on to the next note.
 
 Table: Arguments of words.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
-See also: [`words.open`](cmd-words.md#words-open), [`words.pick`](cmd-words.md#words-pick).
+Needs: notes in the pattern.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+words.edit i=0
+```
+
+The song does not change.
+
+See also: [`words.open`](cmd-words.md#words-open), [`words.set`](cmd-words.md#words-set).
 
 ## words.open
 
@@ -37,9 +51,19 @@ See also: [`words.open`](cmd-words.md#words-open), [`words.pick`](cmd-words.md#w
 words.open
 ```
 
-Type the words for the notes picked, or for the whole pattern.
+Opens a field for the words of the whole pattern, or of the selected notes. You type the text, and it is divided over the notes.
 
-See also: [`words.edit`](cmd-words.md#words-edit), [`words.pick`](cmd-words.md#words-pick), [`words.pron`](cmd-words.md#words-pron).
+Needs: notes in the pattern.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+words.open
+```
+
+The song does not change.
+
+See also: [`words.set`](cmd-words.md#words-set), [`words.edit`](cmd-words.md#words-edit).
 
 ## words.pick
 
@@ -47,15 +71,24 @@ See also: [`words.edit`](cmd-words.md#words-edit), [`words.pick`](cmd-words.md#w
 words.pick i=WHOLE
 ```
 
-Show how this note's word is sung, or put it away.
+Shows how the word of a note is sung, sound by sound.
 
 Table: Arguments of words.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. -1 puts the picture away. |
 
-See also: [`words.edit`](cmd-words.md#words-edit), [`words.open`](cmd-words.md#words-open), [`words.pron`](cmd-words.md#words-pron), [`words.set`](cmd-words.md#words-set).
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+words.set idxs=[0, 1] syl=[{w: "hel-"}, {w: "lo"}]
+words.pick i=0
+```
+
+The song does not change.
+
+See also: [`words.pron`](cmd-words.md#words-pron), [`words.edit`](cmd-words.md#words-edit).
 
 ## words.pron
 
@@ -63,16 +96,24 @@ See also: [`words.edit`](cmd-words.md#words-edit), [`words.open`](cmd-words.md#w
 words.pron word=TEXT value=TEXT
 ```
 
-How this word sounds everywhere in this song, in sounds like R IY1 D.
+Sets how a word is pronounced everywhere in the song.
 
 Table: Arguments of words.pron
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `word` | string | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `word` | string | Yes |  |  | The word, in small letters. |
+| `value` | string | Yes |  |  | The sounds of the word, as the ARPAbet writes them, with a space between them. A 1 after a vowel is the stress. |
 
-See also: [`words.open`](cmd-words.md#words-open), [`words.pick`](cmd-words.md#words-pick), [`words.set`](cmd-words.md#words-set), [`words.unpron`](cmd-words.md#words-unpron).
+```spl alone
+words.pron word="live" value="L AY1 V"
+```
+
+```result
+song.pron: added {"live":"L AY1 V"}
+```
+
+See also: [`words.unpron`](cmd-words.md#words-unpron), [`words.pick`](cmd-words.md#words-pick).
 
 ## words.set
 
@@ -80,16 +121,29 @@ See also: [`words.open`](cmd-words.md#words-open), [`words.pick`](cmd-words.md#w
 words.set idxs=LIST syl=LIST
 ```
 
-Put the syllables typed onto the notes, one a note.
+Writes syllables onto notes, one for each note.
 
 Table: Arguments of words.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `idxs` | list | Yes |  |  |  |
-| `syl` | list | Yes |  |  |  |
+| `idxs` | list | Yes |  |  | The notes, as a list of numbers counted from 0, in the order in which they are sung. |
+| `syl` | list | Yes |  |  | The syllables, as a list of maps. `w` is the syllable as text, and `ph` its sounds if you want to give them. |
 
-See also: [`words.pick`](cmd-words.md#words-pick), [`words.pron`](cmd-words.md#words-pron), [`words.unpron`](cmd-words.md#words-unpron).
+Needs: notes in the pattern.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+words.set idxs=[0, 1] syl=[{w: "hel-"}, {w: "lo"}]
+```
+
+```result
+song.tracks[6].patterns[0].notes[0].w: added "hel-"
+song.tracks[6].patterns[0].notes[1].w: added "lo"
+```
+
+See also: [`words.open`](cmd-words.md#words-open), [`words.pron`](cmd-words.md#words-pron), [`note.word`](cmd-pattern.md#note-word), [`voice.say`](cmd-voice.md#voice-say).
 
 ## words.unpron
 
@@ -97,12 +151,28 @@ See also: [`words.pick`](cmd-words.md#words-pick), [`words.pron`](cmd-words.md#w
 words.unpron word=TEXT
 ```
 
-This word goes back to how the dictionary says it.
+Removes a pronunciation that `words.pron` set. The word is sung as the dictionary has it again.
 
 Table: Arguments of words.unpron
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `word` | string | Yes |  |  |  |
+| `word` | string | Yes |  |  | The word, in small letters. |
 
-See also: [`words.pron`](cmd-words.md#words-pron), [`words.set`](cmd-words.md#words-set).
+Needs: a word that `words.pron` changed.
+
+```spl alone
+words.pron word="live" value="L AY1 V"
+words.unpron word="live"
+```
+
+```result
+song.pron: removed
+```
+
+See also: [`words.pron`](cmd-words.md#words-pron).
+
+## Related topics
+
+- [The machine that sings](../voices.md)
+- [The machine that sings](../voices.md#a-sung-line)

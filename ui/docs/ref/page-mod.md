@@ -2,118 +2,187 @@
 
 <!-- reference -->
 
-A route takes a source and sends it to a destination by an amount. The sources are the LFOs, the mod envelope, the amp envelope, velocity, the key, the mod wheel, a random value, a lane and the singer. A destination is almost any control of the sound. A sound has up to thirty-two routes.,The page edits the selected track's sound, or on a drum track the selected pad's. Its name is at the top.,You can also start a route from a control on any page: right-click it and choose MODULATE. INIT, at the top right, resets the LFOs, the mod envelope and the routes.
+MOD is the page where the parts of a sound move by themselves. It holds four LFOs, a mod envelope, four paths and the routes that join them to the settings they move.
 
-## Add vibrato
+An LFO is a wave too slow to hear as a tone. It is used to move something else: the pitch for vibrato, the level for tremolo, the filter for a slow sweep.
 
-To do this:
+A route joins a source to a destination by an amount. The source is what moves, such as LFO 1 or the mod wheel. The destination is the setting that is moved, such as the pitch or the cutoff. A sound has 32 routes.
 
-1. Click + on the VOICE group. A new route appears, from LFO 1.
-2. Choose PITCH as its destination.
-3. Raise the amount a little: a few cents is enough.
-4. On LFO 1, set RATE, and DELAY so the vibrato comes in after the note starts.
+The sources are on the upper half of the page and the routes on the lower half. A source does nothing until a route uses it. The settings belong to the sound, so they are saved with it as a preset.
 
-## Blend two LFO shapes, and let the blend move
+The other ways to move a setting are a lane under the notes, which belongs to a pattern, and automation, which runs over the whole song.
 
-To do this:
+## Adding vibrato
 
-1. In an LFO panel, click SAW UP in the row of shapes under the cycle. The point goes there.
-2. Drag the point toward SQUARE. Between two shapes the LFO is a blend of them: the cycle over the row shows it.
-3. Press WANDER on the strip under the panels. The shape now wanders along the row as the song plays.
-4. Or press REC and drag the point: the gesture is the path, and it loops.
+To make the pitch of a held note move:
 
-## Make the filter wah in time
+1. Click ADD ROUTE and choose the VOICE group.
+   A route from LFO 1 appears.
+2. Set its destination to PITCH.
+3. Raise the amount to about 10 cents.
+   More than 50 cents sounds like a siren.
+4. Set RATE on LFO 1.
+   About 5 rounds a second is usual for a voice or a string.
+5. Set DELAY to 300 ms.
+   The note starts plain and the vibrato comes in after.
 
-To do this:
+## Sweeping the filter in time
 
-1. Click + on the FILTER group and choose CUTOFF.
-2. On LFO 1, set SYNC to a note length.
-3. Set the route's amount. Below zero it moves the other way.
+To make the filter open and close with the beat:
 
-## Let the mod wheel bring in the effect
+1. Click ADD ROUTE, choose the FILTER group and set the destination to CUTOFF.
+2. Set the source to LFO 1 and the SHAPE of LFO 1 to SINE.
+3. Set SYNC to 1/4.
+   The filter makes one round a beat at any tempo.
+4. Set the amount of the route.
+   Below 0 the filter closes first.
 
-To do this:
+## Bringing an effect in with the mod wheel
 
-1. Make a route as usual.
-2. Set its VIA to MOD WHEEL.
-3. The route now does nothing until the wheel moves up.
+To control how much vibrato there is while you play:
 
-## Draw your own LFO
+1. Make a route, for example LFO 1 to PITCH, and set its amount to the most you want.
+2. Set VIA to MOD WHEEL.
+   The route does nothing while the wheel is down.
+3. Raise the wheel.
+   The amount grows with it.
 
-To do this:
+## Routing by dragging
 
-1. Set an LFO's SHAPE to DRAWN.
+To join an LFO to a control without the matrix:
+
+1. Open SOUND and find L1 to L4 and ENV in the VOICE panel.
+2. Drag L1 onto a control, such as CUT.
+   The route is made at once.
+3. Open MOD.
+   The route is in the matrix. Set its amount there.
+
+## Blending two LFO shapes
+
+To use a wave between two shapes:
+
+1. Choose SAW UP as the SHAPE of an LFO.
+2. Drag the point in the cube toward SQUARE.
+   The cycle under the cube shows the blend.
+3. Click WANDER on the strip to make the shape drift.
+   A path appears under PATHS, and a route joins it to the LFO.
+
+## Drawing an LFO
+
+To write a rhythm of values:
+
+1. Set the SHAPE of the LFO to DRAWN.
 2. Drag across the steps to draw them.
-3. Raise GLIDE to smooth the steps.
+   High steps push the setting up, low steps push it down.
+3. Set SYNC to 1 BAR.
+   The sixteen steps are then sixteenth notes.
+4. Raise GLIDE to smooth the steps.
 
-## Areas and controls
+## Making harder notes brighter
 
-### INIT
+To let velocity open the filter:
 
-the top right of the page.
+1. Click ADD ROUTE, choose the FILTER group and set the destination to CUTOFF.
+2. Set the source to VELOCITY.
+3. Raise the amount.
+   A soft note stays dark and a hard note is bright.
 
-Resets the LFOs, the mod envelope and every route of this sound.
+## The parts of the page
 
-See also: [`mod.init`](cmd-modulation.md#mod-init).
+### Init
 
-### LFO 1 TO LFO 4
+Place: the top right of the page.
 
-the four panels across the top.
+Puts back the four LFOs and the mod envelope, and removes every route of this sound. Undo brings them back.
 
-Each LFO's face is its shape: a cube for most, a picture for S&H, SMOOTH RANDOM and GLIDE S&H, steps for DRAWN. Its title counts the routes that use it. SHAPE lists the shapes. SYNC is FREE, or a note length or bars at the tempo; when FREE, RATE sets the speed. DELAY fades it in after the note starts. DEPTH is how much the routes get. KEY restarts it on each note; UNI swings it from 0 to 1.
+Commands: [`mod.init`](cmd-modulation.md#mod-init).
 
-See also: [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.delay`](cmd-modulation.md#lfo-delay), [`lfo.depth`](cmd-modulation.md#lfo-depth), [`lfo.retrig`](cmd-modulation.md#lfo-retrig), [`lfo.uni`](cmd-modulation.md#lfo-uni).
+### Lfo 1 to lfo 4
 
-### DRAWN STEPS
+Place: the four panels across the top.
 
-an LFO panel whose SHAPE is DRAWN.
+SHAPE is one of fourteen waves, from SINE to DRAWN. SYNC is FREE or a length of the song, from 4 BARS to 1/32. RATE is the speed when FREE: -64 to 127, normally 50, from one round in 50 seconds to 80 a second. KEY starts the LFO again on each note. UNI makes it swing from 0 to 1 and not from -1 to 1.
 
-The picture becomes a row of steps: drag across them to draw. The third button switches between sixteen and thirty-two steps. GLIDE, beside DEPTH, smooths each step into the next; it is there for DRAWN and GLIDE S&H.
+Commands: [`lfo.shape`](cmd-modulation.md#lfo-shape), [`lfo.sync`](cmd-modulation.md#lfo-sync), [`lfo.rate`](cmd-modulation.md#lfo-rate), [`lfo.retrig`](cmd-modulation.md#lfo-retrig), [`lfo.uni`](cmd-modulation.md#lfo-uni).
 
-See also: [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.steps`](cmd-modulation.md#lfo-steps), [`lfo.glide`](cmd-modulation.md#lfo-glide).
+### Delay and depth
 
-### THE LFO'S CUBE
+Place: the lower part of each LFO panel.
 
-the top of each LFO panel, and REC and WANDER on the strip under the panels.
+DELAY fades the LFO in after the note starts: 0 to 5000 ms, normally 0. DEPTH is how much of the LFO reaches its routes: 0 to 100%, normally 100. The title of the panel counts the routes that use the LFO.
 
-Every shape but the random ones and DRAWN is a place in the LFO SHAPES cube: sine, triangle, saws, square, pulse, steps, bounce, expo. Click one to go there; drag between two to blend them. The cycle at the point is drawn over the row. SET puts the LFO in another set of waves. WANDER, REC or RETRACE makes a path its shape walks while the song plays, a route to LFO 1 SHAPE.
+Commands: [`lfo.delay`](cmd-modulation.md#lfo-delay), [`lfo.depth`](cmd-modulation.md#lfo-depth).
 
-See also: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.wander`](cmd-modulation.md#lfo-wander), [`lfo.record`](cmd-modulation.md#lfo-record).
+### Drawn steps
 
-### MOD ENVELOPE
+Place: an LFO panel whose SHAPE is DRAWN.
 
-the panel at the top right.
+The picture is a row of steps. Drag across it to draw them. The small button switches between sixteen and thirty-two steps. GLIDE smooths each step into the next: 0 to 100, normally 0. GLIDE S&H has the same control.
 
-An envelope for modulation, set as an operator's is: drag the corners, or set A, D, S and R. It moves nothing until a route uses MOD ENV as its source.
+Commands: [`lfo.step`](cmd-modulation.md#lfo-step), [`lfo.steps`](cmd-modulation.md#lfo-steps), [`lfo.glide`](cmd-modulation.md#lfo-glide).
 
-### MOD MATRIX
+### The lfo's cube
 
-the lower half of the page.
+Place: the top of each LFO panel, and the strip under the panels.
 
-The routes, gathered by what they move: an operator, the voice, the filter, the envelopes, the LFOs, the track's mix, the inserts and more. Only groups with a route are shown. ADD ROUTE adds one to any group, from LFO 1; the + on a group's header adds another there. On SOUND, drag an LFO from the VOICE panel onto a control to route it.
+Every shape but the random ones and DRAWN is a place in a cube of waves. Drag the point between two shapes to blend them. The cycle under the cube shows the result. SET takes the waves from another set. WANDER, REC and RETRACE, on the strip, make a path that moves the shape while the song plays.
 
-See also: [`mod.add`](cmd-modulation.md#mod-add).
+Commands: [`lfo.table`](cmd-modulation.md#lfo-table), [`lfo.pos`](cmd-modulation.md#lfo-pos), [`lfo.posY`](cmd-modulation.md#lfo-posy), [`lfo.wander`](cmd-modulation.md#lfo-wander), [`lfo.record`](cmd-modulation.md#lfo-record).
 
-### A ROUTE
+### Mod envelope
 
-each entry in the matrix.
+Place: the panel at the top right.
 
-First line: the source, an arrow, and the destination. Second line: the group, VIA, and the button that removes the route. Third line: the amount. VIA scales the route by a second source, as the mod wheel scales vibrato. The amount is in the destination's own unit where it has one: cents for pitch, semitones for the cutoff, dB for a level.
+An envelope with nothing of its own to move. It works when a route uses MOD ENV as its source. Drag the corners of the picture, or set A, D and R in milliseconds and S in percent. MSEG draws it as points in place of A, D, S and R.
 
-See also: [`mod.src`](cmd-modulation.md#mod-src), [`mod.dst`](cmd-modulation.md#mod-dst), [`mod.group`](cmd-modulation.md#mod-group), [`mod.via`](cmd-modulation.md#mod-via), [`mod.amt`](cmd-modulation.md#mod-amt), [`mod.remove`](cmd-modulation.md#mod-remove).
+### Paths
 
-### PATHS
+Place: PATHS, under the LFOs.
 
-PATHS under the LFOs; drawn through an oscillator's cube on SOUND; a script.
+A path moves a point from place to place, each leg in its own time. A sound has four paths, of up to 16 places each. NEW makes one. Drag a path onto a control and its X moves the control. Drag it onto the cube of an oscillator and the point walks the path. In a route the sources are PATH 1 X, Y and Z, and so on.
 
-A path moves a point through a cube by itself, place to place, each in its time. With a loop point it goes round; with a release point a held note waits. A sound has four; each is three sources, PATH n X, Y and Z. PATHS lists them, each with its cube: drag one onto a control and its X moves it, onto a cube oscillator's cube and the point walks it.
+Commands: [`path.add`](cmd-paths.md#path-add), [`path.remove`](cmd-paths.md#path-remove), [`path.place`](cmd-paths.md#path-place), [`path.addPlace`](cmd-paths.md#path-addplace), [`path.delPlace`](cmd-paths.md#path-delplace), [`path.point`](cmd-paths.md#path-point), [`path.set`](cmd-paths.md#path-set), [`path.tool`](cmd-paths.md#path-tool).
 
-See also: [`path.add`](cmd-paths.md#path-add), [`path.remove`](cmd-paths.md#path-remove), [`path.place`](cmd-paths.md#path-place), [`path.addPlace`](cmd-paths.md#path-addplace), [`path.delPlace`](cmd-paths.md#path-delplace), [`path.point`](cmd-paths.md#path-point), [`path.set`](cmd-paths.md#path-set), [`path.tool`](cmd-paths.md#path-tool).
+### Mod matrix
 
-### A ROUTE FROM A SCRIPT
+Place: ROUTES, the lower half of the page.
 
-no control: a script (SPL) or the console.
+The title counts the routes, for example 3 OF 32. They are grouped by what they move: an operator, the voice, the filter, the envelopes, the LFOs, the mix, the inserts and others. Only groups in use are shown. ADD ROUTE makes one in any group, from LFO 1. The + on the title of a group adds one there.
 
-mod.wire joins a source to a destination by an amount in one step: src="LFO 1" dst="CUTOFF" amt=60. If a route already joins the two, its amount changes; else the first free route is used. The cube library's drive() wires LFOs and paths to a cube's point this way.
+Commands: [`mod.add`](cmd-modulation.md#mod-add).
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire).
+### A route
+
+Place: each entry in the matrix.
+
+The first line is the source, then the destination. The second line is the group, VIA and the button that removes the route. The amount is last: -100 to 100, normally 0. It is written in the unit of the destination, such as cents for pitch or dB for a level. A value below 0 moves the other way. VIA scales the route by a second source.
+
+Commands: [`mod.src`](cmd-modulation.md#mod-src), [`mod.dst`](cmd-modulation.md#mod-dst), [`mod.group`](cmd-modulation.md#mod-group), [`mod.via`](cmd-modulation.md#mod-via), [`mod.amt`](cmd-modulation.md#mod-amt), [`mod.remove`](cmd-modulation.md#mod-remove).
+
+### The sources
+
+Place: the source menu of a route, and VIA.
+
+MOD ENV, LFO 1 to 4, GLOBAL LFO, VELOCITY, KEY, MOD WHEEL, RANDOM, AMP ENV, LANE, SINGER, RELEASE VEL, PRESSURE, and X, Y and Z of the four paths. VELOCITY, KEY and RANDOM keep one value for each note. The others move while the note sounds.
+
+### A route from a script
+
+Place: no control: a script (SPL) or the console.
+
+mod.wire joins a source to a destination by an amount in one line: src="LFO 1" dst="CUTOFF" amt=60. If a route already joins the two, its amount changes. If not, the first free route is used.
+
+Commands: [`mod.wire`](cmd-modulation.md#mod-wire).
+
+## Related topics
+
+- [Modulation](../modulation.md)
+- [The sound of a track](../sound.md)
+- [Filters](../filters.md)
+- [A sound with three directions](../cubes.md)
+- [Automation](../automation.md)
+- [LFO shapes and rates](ref-lfo.md)
+- [Modulation destinations](ref-destinations.md)
+- [Modulation sources](ref-sources.md)
+- [The SOUND page](page-sound.md)
+- [Envelope, LFO and modulation commands](cmd-modulation.md)
+- [Path commands](cmd-paths.md)

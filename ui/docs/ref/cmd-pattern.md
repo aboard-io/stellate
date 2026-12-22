@@ -2,55 +2,61 @@
 
 <!-- reference -->
 
-Pattern and note commands.
+A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.
+
+Most commands here act on the pattern shown now: the current pattern of the selected track. Use `track.select` first, and `pattern.launch` to choose another pattern of that track.
+
+Tracks, patterns, sections, steps and notes are counted from 0. A step is a sixteenth note while the track's division is 1/16, and a bar of 4/4 then has 16 steps. A note is a map. `s` is its first step, `l` its length in steps and `v` its velocity. `n` is its key, where 60 is middle C. On a drum track `n` is the pad, 0 to 7. [Notes and the note editor](../notes.md) lists every field.
+
+The commands that start with `roll` and `notes.view` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`cell.copyNotes`](#cell-copynotes) | Open a copy in Notes. Only this section will hear your edits. |
-| [`cell.editNotes`](#cell-editnotes) | Open this pattern in Notes. Edits follow it everywhere it plays. |
-| [`cell.newNotes`](#cell-newnotes) | New empty notes for DRUMS. |
-| [`cell.pad`](#cell-pad) | A pad in a section. |
-| [`cell.set`](#cell-set) | A track in a section. |
-| [`note.add`](#note-add) | Draw a note (or a chord). |
-| [`note.edit`](#note-edit) | Move the note, or lengthen it. |
-| [`note.lead`](#note-lead) | How early its consonants start before the beat. |
-| [`note.remove`](#note-remove) | Remove the note. |
-| [`note.word`](#note-word) | Retype what this note sings, or its sounds in slashes. |
-| [`notes.abc`](#notes-abc) | Copy this pattern as standard ABC 2.2 music notation. |
-| [`notes.svg`](#notes-svg) | Save this pattern as a drawn score, an SVG file. |
-| [`notes.transpose`](#notes-transpose) | Transpose every note up a semitone. |
-| [`notes.view`](#notes-view) | View. |
-| [`pattern.clear`](#pattern-clear) | Clear every note and lane. |
-| [`pattern.delete`](#pattern-delete) | Delete this pattern and its clips. |
-| [`pattern.dup`](#pattern-dup) | Duplicate this pattern. |
-| [`pattern.launch`](#pattern-launch) | Pattern. |
-| [`pattern.len`](#pattern-len) | Pattern length in steps. |
-| [`pattern.name`](#pattern-name) | Rename the pattern. |
-| [`pattern.new`](#pattern-new) | A new empty pattern. |
-| [`pattern.queue`](#pattern-queue) | DRUMS pattern, changes at the next bar. |
-| [`phrase.fugue`](#phrase-fugue) | A fugue from a bar's figure, a voice a melodic track. stage=N stops at N of 6. |
-| [`phrase.move`](#phrase-move) | Move a span of notes: how=up, down, oct, step, inv, rev, harm or del. |
-| [`phrase.put`](#phrase-put) | Notes as a line, into a track at a bar: text="c4 e g [a b]" bar=1. |
-| [`rhythm.density`](#rhythm-density) | A hit more in the row. The hits it has stay where they can. |
-| [`rhythm.feel`](#rhythm-feel) | Timing and level from a feel, . SWING plays on top. |
-| [`rhythm.make`](#rhythm-make) | Write the row's hits from a place in the rhythm cube. |
-| [`rhythm.path`](#rhythm-path) | The gesture laid over the row's bars: each bar the place the point was then. |
-| [`rhythm.show`](#rhythm-show) | Show the rhythm cube: drag its point and the row's bar is rewritten. |
-| [`roll.chord`](#roll-chord) | Draw one note. |
-| [`roll.draw`](#roll-draw) | Draw notes. Click a note to remove it (D). |
-| [`roll.fold`](#roll-fold) | Show every row. |
-| [`roll.scrollx`](#roll-scrollx) | Scroll along the pattern. |
-| [`roll.select`](#roll-select) | Select notes to move or edit them (S). |
-| [`roll.sub`](#roll-sub) | Draw SUBs: notes that change each time the pattern loops (B). |
-| [`roll.zoom`](#roll-zoom) | Zoom in: wider steps. |
-| [`step.accent`](#step-accent) | Play this step louder with a sharper attack. |
-| [`step.gate`](#step-gate) | Play or rest the step. |
-| [`step.pitch`](#step-pitch) | Set the step's note (drag up or down). |
-| [`step.slide`](#step-slide) | Glide into this note from the one before. |
-| [`step.tie`](#step-tie) | Tie the step into the next one. |
-| [`step.velocity`](#step-velocity) | How hard the step's note is struck (a rack's VELOCITY reads it). |
+| [`cell.copyNotes`](#cell-copynotes) | Copies the pattern that a track plays in a section, and opens the copy in the note editor. |
+| [`cell.editNotes`](#cell-editnotes) | Opens the pattern that a track plays in a section in the note editor, and selects the track. |
+| [`cell.newNotes`](#cell-newnotes) | Adds an empty pattern to a track, puts it in a section and opens it in the note editor. |
+| [`cell.pad`](#cell-pad) | Silences one pad of a drum track in a section, or plays it again if it was silent. |
+| [`cell.set`](#cell-set) | Chooses the pattern that a track plays in a section, or makes the track rest there. |
+| [`note.add`](#note-add) | Adds one or more notes to the pattern shown now. |
+| [`note.edit`](#note-edit) | Moves a note to another step or key, or changes its length. |
+| [`note.lead`](#note-lead) | Sets how long before its beat a sung note starts its consonants, so that the vowel falls on the beat. |
+| [`note.remove`](#note-remove) | Removes one note from the pattern shown now, and clears the selection of notes. |
+| [`note.word`](#note-word) | Sets the syllable that one note sings, or the exact sounds it sings. |
+| [`notes.abc`](#notes-abc) | Copies the pattern to the clipboard as music in ABC notation, with the tempo and key of the song. |
+| [`notes.svg`](#notes-svg) | Saves the pattern as a drawn score, in an SVG file with the name of the pattern. |
+| [`notes.transpose`](#notes-transpose) | Moves the selected notes up or down by a number of semitones. |
+| [`notes.view`](#notes-view) | Chooses how the note editor shows a melodic pattern. |
+| [`pattern.clear`](#pattern-clear) | Removes every note, automation lane and SUB from the pattern shown now. |
+| [`pattern.delete`](#pattern-delete) | Deletes the pattern shown now. |
+| [`pattern.dup`](#pattern-dup) | Copies the pattern shown now, puts the copy after it and makes the copy current. |
+| [`pattern.launch`](#pattern-launch) | Chooses the pattern that the selected track plays and that the note editor shows. |
+| [`pattern.len`](#pattern-len) | Sets the length of the pattern shown now. |
+| [`pattern.name`](#pattern-name) | Renames the pattern shown now. |
+| [`pattern.new`](#pattern-new) | Adds an empty pattern at the end of the track's list and makes it current. |
+| [`pattern.queue`](#pattern-queue) | Chooses the pattern that any track plays, without selecting the track. |
+| [`phrase.fugue`](#phrase-fugue) | Writes a fugue from a figure that is already in a track, with one voice on each of two to four melodic tracks. |
+| [`phrase.move`](#phrase-move) | Changes a span of notes as a whole: transposes it, turns it upside down or backwards, adds a voice above it, or removes it. |
+| [`phrase.put`](#phrase-put) | Writes a line of notes, typed as text, into a pattern. |
+| [`rhythm.density`](#rhythm-density) | Adds one hit to a pad or key, or takes one away. |
+| [`rhythm.feel`](#rhythm-feel) | Sets the timing and velocity of every note in the pattern from a feel, or from a mix of two feels. |
+| [`rhythm.make`](#rhythm-make) | Writes the hits of one pad, or of one key, from a place in the rhythm cube. |
+| [`rhythm.path`](#rhythm-path) | Writes the hits of one pad, or of one key, with a different place in the rhythm cube for each bar. |
+| [`rhythm.show`](#rhythm-show) | Shows the rhythm cube in the note editor of the full machine, or hides it if it shows. |
+| [`roll.chord`](#roll-chord) | Chooses what the drawing tool of the note editor adds at each click: one note or a chord. |
+| [`roll.draw`](#roll-draw) | Selects the drawing tool of the note editor. |
+| [`roll.fold`](#roll-fold) | Chooses which rows the note editor shows. |
+| [`roll.scrollx`](#roll-scrollx) | Scrolls the note editor along the pattern. |
+| [`roll.select`](#roll-select) | Selects the selection tool of the note editor. |
+| [`roll.sub`](#roll-sub) | Selects the SUB tool of the note editor. |
+| [`roll.zoom`](#roll-zoom) | Makes the steps of the note editor wider or narrower, or its rows taller or shorter. |
+| [`step.accent`](#step-accent) | Turns the accent of a step on or off. |
+| [`step.gate`](#step-gate) | Adds a note to an empty step, or removes the note of a step that has one. |
+| [`step.pitch`](#step-pitch) | Sets the key of a step, and adds a note if the step is empty. |
+| [`step.slide`](#step-slide) | Turns the slide of a step on or off. |
+| [`step.tie`](#step-tie) | Ties a step into the next one, so that its note is 2 steps long. |
+| [`step.velocity`](#step-velocity) | Sets the velocity of the note on a step: how hard it is played. |
 
 ## cell.copyNotes
 
@@ -58,16 +64,30 @@ Table: Commands on this page
 cell.copyNotes k=WHOLE t=WHOLE
 ```
 
-Open a copy in Notes. Only this section will hear your edits.
+Copies the pattern that a track plays in a section, and opens the copy in the note editor. The section plays the copy from then on, and the other sections keep the original.
 
 Table: Arguments of cell.copyNotes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.newNotes`](cmd-pattern.md#cell-newnotes).
+Needs: a pattern in that section, and fewer than 64 patterns on the track. An audio track has none to copy. Changes: the track's list of patterns, its current pattern, and the scene of the section.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+cell.copyNotes k=0 t=2
+```
+
+```result
+song.tracks[2].patterns length: was 1, now 2
+song.tracks[2].cur: was 0, now 1
+song.scenes[0].pats[2]: was 0, now 1
+```
+
+See also: [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`pattern.dup`](cmd-pattern.md#pattern-dup).
 
 ## cell.editNotes
 
@@ -75,18 +95,26 @@ See also: [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.newNotes`](c
 cell.editNotes k=WHOLE t=WHOLE [pad=WHOLE] [lane=WHOLE]
 ```
 
-Open this pattern in Notes. Edits follow it everywhere it plays.
+Opens the pattern that a track plays in a section in the note editor, and selects the track. A change to the notes is heard everywhere the pattern plays.
 
 Table: Arguments of cell.editNotes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
-| `pad` | whole number | No |  |  |  |
-| `lane` | whole number | No |  |  |  |
+| `k` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `pad` | whole number | No |  |  | The pad to select on a drum track, 0 to 7. Do not give it together with `lane`. |
+| `lane` | whole number | No |  |  | The automation lane of the pattern to show, counted from 0. Without it, the notes show. |
 
-See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`cell.pad`](cmd-pattern.md#cell-pad).
+Needs: a pattern in that section, on a track that is not an audio track.
+
+```spl alone
+cell.editNotes k=0 t=2
+```
+
+The song does not change.
+
+See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`pattern.launch`](cmd-pattern.md#pattern-launch).
 
 ## cell.newNotes
 
@@ -94,17 +122,29 @@ See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.newNotes`](c
 cell.newNotes [alone=TRUE] k=WHOLE t=WHOLE
 ```
 
-New empty notes for DRUMS.
+Adds an empty pattern to a track, puts it in a section and opens it in the note editor. The pattern is as long as the section, up to 64 steps, and repeats if the section is longer.
 
 Table: Arguments of cell.newNotes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `alone` | true or false | No |  |  |  |
-| `k` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
+| `alone` | true or false | No |  |  | `true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes. |
+| `k` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.pad`](cmd-pattern.md#cell-pad), [`cell.set`](cmd-pattern.md#cell-set).
+Needs: fewer than 64 patterns on the track, and room for a scene when `alone` is `true`. A song holds 64 scenes. Changes: the track's list of patterns, its current pattern, and the scene of the section.
+
+```spl alone
+cell.newNotes k=0 t=5
+```
+
+```result
+song.tracks[5].patterns length: was 1, now 2
+song.tracks[5].cur: was 0, now 1
+song.scenes[0].pats[5]: was 0, now 1
+```
+
+See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.set`](cmd-pattern.md#cell-set), [`pattern.new`](cmd-pattern.md#pattern-new).
 
 ## cell.pad
 
@@ -112,18 +152,28 @@ See also: [`cell.copyNotes`](cmd-pattern.md#cell-copynotes), [`cell.editNotes`](
 cell.pad alone=TRUE k=WHOLE pad=WHOLE t=WHOLE
 ```
 
-A pad in a section.
+Silences one pad of a drum track in a section, or plays it again if it was silent. The notes stay in the pattern.
 
 Table: Arguments of cell.pad
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `alone` | true or false | Yes |  |  |  |
-| `k` | whole number | Yes |  |  |  |
-| `pad` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
+| `alone` | true or false | Yes |  |  | `true` changes this section only: the section gets a scene of its own. `false` changes every section that plays the same scene. |
+| `k` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `pad` | whole number | Yes |  |  | The pad, 0 to 7. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`cell.set`](cmd-pattern.md#cell-set).
+Needs: a track in DRUMS. Changes: the scene's list of silent pads, `padMute`, where each pad is one bit.
+
+```spl alone
+cell.pad k=0 t=0 pad=3 alone=false
+```
+
+```result
+song.scenes[0].padMute: added [8]
+```
+
+See also: [`cell.set`](cmd-pattern.md#cell-set), [Drum kits and pads](../drum-kits.md).
 
 ## cell.set
 
@@ -131,18 +181,28 @@ See also: [`cell.editNotes`](cmd-pattern.md#cell-editnotes), [`cell.newNotes`](c
 cell.set [alone=TRUE] k=WHOLE p=WHOLE t=WHOLE
 ```
 
-A track in a section.
+Chooses the pattern that a track plays in a section, or makes the track rest there.
 
 Table: Arguments of cell.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `alone` | true or false | No |  |  |  |
-| `k` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
+| `alone` | true or false | No |  |  | `true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes. |
+| `k` | whole number | Yes |  |  | The section of the song, counted from 0. |
+| `p` | whole number | Yes | -1, or a pattern of the track |  | The pattern, counted from 0. -1 makes the track rest. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`cell.pad`](cmd-pattern.md#cell-pad).
+Changes: the scene of the section. With `alone=true`, the song gets a new scene.
+
+```spl alone
+cell.set k=0 t=5 p=-1
+```
+
+```result
+song.scenes[0].pats[5]: was 0, now -1
+```
+
+See also: [`cell.pad`](cmd-pattern.md#cell-pad), [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`pattern.queue`](cmd-pattern.md#pattern-queue).
 
 ## note.add
 
@@ -150,17 +210,32 @@ See also: [`cell.newNotes`](cmd-pattern.md#cell-newnotes), [`cell.pad`](cmd-patt
 note.add [mono=TRUE] notes=LIST [words=TEXT|LIST]
 ```
 
-Draw a note (or a chord).
+Adds one or more notes to the pattern shown now. The notes that are there stay, unless `mono` is `true`.
 
 Table: Arguments of note.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mono` | true or false | No |  |  |  |
-| `notes` | list | Yes |  |  |  |
-| `words` | string or list | No |  |  |  |
+| `mono` | true or false | No |  |  | `true` first removes the notes that start on the step of the first new note. Without it, nothing is removed. |
+| `notes` | list | Yes |  |  | The notes: a list of maps. Each needs `s`, 0 to 255, and `n`, 0 to 127. `l` is 1 and `v` is 100 when they are left out. |
+| `words` | string or list | No |  |  | The words the notes sing: one string with a space between syllables, or a list with a syllable for each note. Notes that start together share a syllable. |
 
-See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.lead`](cmd-pattern.md#note-lead).
+Changes: the pattern's list of notes.
+
+Errors: `note.add REFUSED` when the list is empty or a step or key is out of range. `DRUM HITS SING NO WORDS` when `words` is given on a drum track.
+
+> **Note:** A note past the end of the pattern is kept, and it plays only when the pattern is made longer.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 63, l: 4}, {s: 8, n: 67, l: 8, v: 80}]
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 3
+```
+
+See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.remove`](cmd-pattern.md#note-remove), [`phrase.put`](cmd-pattern.md#phrase-put), [Notes and the note editor](../notes.md#in-spl).
 
 ## note.edit
 
@@ -168,18 +243,31 @@ See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.lead`](cmd-pattern.md#
 note.edit i=WHOLE [l=WHOLE] [n=WHOLE] [s=WHOLE]
 ```
 
-Move the note, or lengthen it.
+Moves a note to another step or key, or changes its length. What is left out stays as it was.
 
 Table: Arguments of note.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `l` | whole number | No |  |  |  |
-| `n` | whole number | No |  |  |  |
-| `s` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `l` | whole number | No |  |  | The new length in steps, 1 or more. |
+| `n` | whole number | No |  |  | The new key, 0 to 127, or the pad, 0 to 7, on a drum track. |
+| `s` | whole number | No |  |  | The new first step. A step past the end of the pattern becomes the last step. |
 
-See also: [`note.add`](cmd-pattern.md#note-add), [`note.lead`](cmd-pattern.md#note-lead), [`note.remove`](cmd-pattern.md#note-remove).
+Errors: `note.edit REFUSED` when the pattern has no note `i`.
+
+```spl alone
+track.select t=1
+note.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]
+note.edit i=1 s=10 l=2
+```
+
+```result
+song.tracks[1].patterns[0].notes[1].s: was 8, now 10
+song.tracks[1].patterns[0].notes[1].l: was 4, now 2
+```
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`note.remove`](cmd-pattern.md#note-remove), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
 ## note.lead
 
@@ -187,16 +275,28 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`note.lead`](cmd-pattern.md#no
 note.lead i=WHOLE value=WHOLE
 ```
 
-How early its consonants start before the beat.
+Sets how long before its beat a sung note starts its consonants, so that the vowel falls on the beat.
 
 Table: Arguments of note.lead
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `value` | whole number | Yes | -1 to 400 ms |  | The time before the beat. -1 gives the consonants the time they need, which is the default. |
 
-See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#note-edit), [`note.remove`](cmd-pattern.md#note-remove), [`note.word`](cmd-pattern.md#note-word).
+Needs: a melodic track. Changes: the field `cl` of the note.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 8}] words="stay"
+note.lead i=0 value=80
+```
+
+```result
+song.tracks[6].patterns[0].notes[0].cl: added 80
+```
+
+See also: [`note.word`](cmd-pattern.md#note-word), [`note.add`](cmd-pattern.md#note-add), [`words.set`](cmd-words.md#words-set).
 
 ## note.remove
 
@@ -204,15 +304,27 @@ See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#no
 note.remove i=WHOLE
 ```
 
-Remove the note.
+Removes one note from the pattern shown now, and clears the selection of notes. The notes after it in the list move down by one place.
 
 Table: Arguments of note.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
 
-See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.lead`](cmd-pattern.md#note-lead), [`note.word`](cmd-pattern.md#note-word).
+Errors: `note.remove REFUSED` when the pattern has no note `i`.
+
+```spl alone
+track.select t=1
+note.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]
+note.remove i=1
+```
+
+```result
+song.tracks[1].patterns[0].notes length: was 2, now 1
+```
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`note.edit`](cmd-pattern.md#note-edit), [`pattern.clear`](cmd-pattern.md#pattern-clear).
 
 ## note.word
 
@@ -220,16 +332,29 @@ See also: [`note.edit`](cmd-pattern.md#note-edit), [`note.lead`](cmd-pattern.md#
 note.word i=WHOLE value=TEXT
 ```
 
-Retype what this note sings, or its sounds in slashes.
+Sets the syllable that one note sings, or the exact sounds it sings.
 
 Table: Arguments of note.word
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The note, counted from 0 in the pattern's list of notes. |
+| `value` | string | Yes |  |  | The syllable, up to 24 characters. A hyphen after it joins it to the next note. Sounds go between slashes as ARPAbet symbols: `"/HH AY1/"`. |
 
-See also: [`note.lead`](cmd-pattern.md#note-lead), [`note.remove`](cmd-pattern.md#note-remove).
+Needs: a melodic track. Changes: the field `w` of the note, or `ph` for sounds.
+
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}]
+note.word i=0 value="hel-"
+note.word i=1 value="lo"
+```
+
+```result
+song.tracks[6].patterns[0].notes[1].w: added "lo"
+```
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`note.lead`](cmd-pattern.md#note-lead), [`words.set`](cmd-words.md#words-set).
 
 ## notes.abc
 
@@ -237,9 +362,19 @@ See also: [`note.lead`](cmd-pattern.md#note-lead), [`note.remove`](cmd-pattern.m
 notes.abc
 ```
 
-Copy this pattern as standard ABC 2.2 music notation.
+Copies the pattern to the clipboard as music in ABC notation, with the tempo and key of the song.
 
-See also: [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+notes.abc
+```
+
+The song does not change.
+
+See also: [`notes.svg`](cmd-pattern.md#notes-svg), [Taking scores apart](../scores.md).
 
 ## notes.svg
 
@@ -247,9 +382,19 @@ See also: [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-patte
 notes.svg
 ```
 
-Save this pattern as a drawn score, an SVG file.
+Saves the pattern as a drawn score, in an SVG file with the name of the pattern.
 
-See also: [`notes.abc`](cmd-pattern.md#notes-abc), [`notes.transpose`](cmd-pattern.md#notes-transpose), [`notes.view`](cmd-pattern.md#notes-view).
+Needs: a melodic track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+notes.svg
+```
+
+The song does not change.
+
+See also: [`notes.abc`](cmd-pattern.md#notes-abc), [Taking scores apart](../scores.md).
 
 ## notes.transpose
 
@@ -257,15 +402,30 @@ See also: [`notes.abc`](cmd-pattern.md#notes-abc), [`notes.transpose`](cmd-patte
 notes.transpose d=WHOLE
 ```
 
-Transpose every note up a semitone.
+Moves the selected notes up or down by a number of semitones. With no selection, it moves every note of the pattern.
 
 Table: Arguments of notes.transpose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The number of semitones. A negative number moves the notes down. A key stops at 0 or 127. |
 
-See also: [`notes.abc`](cmd-pattern.md#notes-abc), [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.view`](cmd-pattern.md#notes-view).
+Errors: `DRUM HITS DO NOT TRANSPOSE` on a drum track.
+
+```spl alone
+track.select t=1
+phrase.put text="c2 eb g c3"
+notes.transpose d=5
+```
+
+```result
+song.tracks[1].patterns[0].notes[0].n: was 36, now 41
+song.tracks[1].patterns[0].notes[1].n: was 39, now 44
+song.tracks[1].patterns[0].notes[2].n: was 43, now 48
+song.tracks[1].patterns[0].notes[3].n: was 48, now 53
+```
+
+See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`note.edit`](cmd-pattern.md#note-edit).
 
 ## notes.view
 
@@ -273,15 +433,24 @@ See also: [`notes.abc`](cmd-pattern.md#notes-abc), [`notes.svg`](cmd-pattern.md#
 notes.view v=WHOLE
 ```
 
-View.
+Chooses how the note editor shows a melodic pattern.
 
 Table: Arguments of notes.view
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 to 2 |  | 0 is the piano roll, 1 is one column for each step with its note, slide and accent, and 2 is a staff. |
 
-See also: [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-pattern.md#notes-transpose).
+Errors: `THE STEPS VIEW IS FOR MONO TRACKS` when `v` is 1 on another kind of track. `DRUM TRACKS USE THE DRUM GRID` on a drum track.
+
+```spl alone
+track.select t=1
+notes.view v=1
+```
+
+The song does not change.
+
+See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.zoom`](cmd-pattern.md#roll-zoom).
 
 ## pattern.clear
 
@@ -289,9 +458,19 @@ See also: [`notes.svg`](cmd-pattern.md#notes-svg), [`notes.transpose`](cmd-patte
 pattern.clear
 ```
 
-Clear every note and lane.
+Removes every note, automation lane and SUB from the pattern shown now. The pattern keeps its name, its length and its mangles.
 
-See also: [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.dup`](cmd-pattern.md#pattern-dup).
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+pattern.clear
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 0
+```
+
+See also: [`pattern.delete`](cmd-pattern.md#pattern-delete), [`note.remove`](cmd-pattern.md#note-remove), [`phrase.move`](cmd-pattern.md#phrase-move).
 
 ## pattern.delete
 
@@ -299,9 +478,22 @@ See also: [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.dup`](cmd
 pattern.delete
 ```
 
-Delete this pattern and its clips.
+Deletes the pattern shown now. A section that played it has a rest for this track, and the pattern before it becomes the current one.
 
-See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.launch`](cmd-pattern.md#pattern-launch).
+Needs: a second pattern on the track, because a track keeps at least one.
+
+```spl alone
+track.select t=2
+pattern.new
+pattern.delete
+```
+
+```result
+song.tracks[2].patterns length: was 2, now 1
+song.tracks[2].cur: was 1, now 0
+```
+
+See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.new`](cmd-pattern.md#pattern-new).
 
 ## pattern.dup
 
@@ -309,9 +501,22 @@ See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.dup`](cmd-p
 pattern.dup
 ```
 
-Duplicate this pattern.
+Copies the pattern shown now, puts the copy after it and makes the copy current. The name of the copy is the old name with a plus sign.
 
-See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.len`](cmd-pattern.md#pattern-len).
+Needs: fewer than 64 patterns on the track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g bb"
+pattern.dup
+say song.tracks[2].patterns[1].name
+```
+
+```result
+A+
+```
+
+See also: [`pattern.new`](cmd-pattern.md#pattern-new), [`cell.copyNotes`](cmd-pattern.md#cell-copynotes).
 
 ## pattern.launch
 
@@ -319,15 +524,25 @@ See also: [`pattern.clear`](cmd-pattern.md#pattern-clear), [`pattern.delete`](cm
 pattern.launch i=WHOLE
 ```
 
-Pattern.
+Chooses the pattern that the selected track plays and that the note editor shows. While the song is stopped the pattern changes at once, and while it plays the pattern changes at the next bar.
 
 Table: Arguments of pattern.launch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The pattern of the selected track, counted from 0. |
 
-See also: [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.len`](cmd-pattern.md#pattern-len), [`pattern.name`](cmd-pattern.md#pattern-name).
+```spl alone
+track.select t=2
+pattern.dup
+pattern.launch i=0
+```
+
+```result
+song.tracks[2].cur: was 1, now 0
+```
+
+See also: [`pattern.queue`](cmd-pattern.md#pattern-queue), [`pattern.new`](cmd-pattern.md#pattern-new), [`cell.set`](cmd-pattern.md#cell-set).
 
 ## pattern.len
 
@@ -335,15 +550,28 @@ See also: [`pattern.delete`](cmd-pattern.md#pattern-delete), [`pattern.dup`](cmd
 pattern.len value=NUMBER
 ```
 
-Pattern length in steps.
+Sets the length of the pattern shown now. The pattern repeats when it reaches its end.
 
 Table: Arguments of pattern.len
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 1 to 256 | 16 |  |
+| `value` | number | Yes | 1 to 256 steps | 16 | The number of steps, a whole number. A number out of range becomes the nearest end of the range. |
 
-See also: [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.name`](cmd-pattern.md#pattern-name), [`pattern.new`](cmd-pattern.md#pattern-new).
+> **Note:** Notes past the new end stay in the pattern and do not play. They play again when the pattern is made longer.
+
+> **Note:** A SUB that goes past the new end is cut there, and one that starts past it is removed.
+
+```spl alone
+track.select t=1
+pattern.len value=12
+```
+
+```result
+song.tracks[1].patterns[0].len: was 16, now 12
+```
+
+See also: [`pattern.new`](cmd-pattern.md#pattern-new), [Rhythm from numbers](../rhythm.md).
 
 ## pattern.name
 
@@ -351,15 +579,26 @@ See also: [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.launch`](cmd-pa
 pattern.name value=NUMBER
 ```
 
-Rename the pattern.
+Renames the pattern shown now.
 
 Table: Arguments of pattern.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  | A |  |
+| `value` | number | Yes | 1 to 16 characters | A | The new name, a string of 1 to 16 characters. |
 
-See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.len`](cmd-pattern.md#pattern-len), [`pattern.new`](cmd-pattern.md#pattern-new), [`pattern.queue`](cmd-pattern.md#pattern-queue).
+> **Note:** A name longer than 16 characters changes nothing, and no error is given.
+
+```spl alone
+track.select t=1
+pattern.name value="VERSE"
+```
+
+```result
+song.tracks[1].patterns[0].name: was "A", now "VERSE"
+```
+
+See also: [`pattern.new`](cmd-pattern.md#pattern-new), [`track.rename`](cmd-track.md#track-rename).
 
 ## pattern.new
 
@@ -367,9 +606,21 @@ See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`pattern.len`](cmd
 pattern.new
 ```
 
-A new empty pattern.
+Adds an empty pattern at the end of the track's list and makes it current. It has the length of the pattern shown before, and the next free letter as its name.
 
-See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`pattern.name`](cmd-pattern.md#pattern-name), [`pattern.queue`](cmd-pattern.md#pattern-queue).
+Needs: fewer than 64 patterns on the track.
+
+```spl alone
+track.select t=2
+pattern.new
+```
+
+```result
+song.tracks[2].patterns length: was 1, now 2
+song.tracks[2].cur: was 0, now 1
+```
+
+See also: [`pattern.dup`](cmd-pattern.md#pattern-dup), [`pattern.name`](cmd-pattern.md#pattern-name), [`cell.newNotes`](cmd-pattern.md#cell-newnotes).
 
 ## pattern.queue
 
@@ -377,16 +628,27 @@ See also: [`pattern.len`](cmd-pattern.md#pattern-len), [`pattern.name`](cmd-patt
 pattern.queue t=WHOLE value=WHOLE
 ```
 
-DRUMS pattern, changes at the next bar.
+Chooses the pattern that any track plays, without selecting the track. While the song plays, the pattern changes at the next bar.
 
 Table: Arguments of pattern.queue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes | a pattern of the track |  | The pattern of that track, counted from 0. |
 
-See also: [`pattern.name`](cmd-pattern.md#pattern-name), [`pattern.new`](cmd-pattern.md#pattern-new).
+```spl alone
+track.select t=2
+pattern.new
+track.select t=0
+pattern.queue t=2 value=0
+```
+
+```result
+song.tracks[2].cur: was 1, now 0
+```
+
+See also: [`pattern.launch`](cmd-pattern.md#pattern-launch), [`cell.set`](cmd-pattern.md#cell-set).
 
 ## phrase.fugue
 
@@ -394,23 +656,43 @@ See also: [`pattern.name`](cmd-pattern.md#pattern-name), [`pattern.new`](cmd-pat
 phrase.fugue [voices=WHOLE] [develop=TRUE] [stage=WHOLE] [tracks=LIST] [t=WHOLE] [bar=WHOLE] [bars=WHOLE] [from=WHOLE] [steps=WHOLE]
 ```
 
-A fugue from a bar's figure, a voice a melodic track. stage=N stops at N of 6.
+Writes a fugue from a figure that is already in a track, with one voice on each of two to four melodic tracks. A fugue longer than four bars gets more patterns, named FUGUE 2, FUGUE 3 and so on, and a section for each.
 
 Table: Arguments of phrase.fugue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `voices` | whole number | No |  |  |  |
-| `develop` | true or false | No |  |  |  |
-| `stage` | whole number | No |  |  |  |
-| `tracks` | list | No |  |  |  |
-| `t` | whole number | No |  |  |  |
-| `bar` | whole number | No |  |  |  |
-| `bars` | whole number | No |  |  |  |
-| `from` | whole number | No |  |  |  |
-| `steps` | whole number | No |  |  |  |
+| `voices` | whole number | No | 2 to 4 |  | The number of voices. Without it, 3. |
+| `develop` | true or false | No |  |  | `true` adds the HUMANIZE mangle to each voice, and a DEVELOP mangle that varies the episode every second time. It acts only when `stage` is 6. |
+| `stage` | whole number | No | 1 to 6 |  | How far the fugue goes: 1 the subject, 2 the answer, 3 the countersubject, 4 the episode, 5 the stretto, 6 the close. Without it, 6. |
+| `tracks` | list | No | 2 to 4 tracks |  | The tracks of the voices, counted from 0, each once. The first one holds the figure. Without it, the track `t` and then the other melodic tracks in order. |
+| `t` | whole number | No |  |  | The track that holds the figure, counted from 0. Without it, the selected track. |
+| `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
+| `bars` | whole number | No |  |  | The length of the figure in bars. Without it, 1. |
+| `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
+| `steps` | whole number | No |  |  | The length of the span in steps. It is used in place of `bars`. |
 
-See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.put`](cmd-pattern.md#phrase-put).
+Changes: the patterns of the voices, whose old notes are removed, and the sections from the chosen one on.
+
+Errors: `HAS NO NOTES: A FUGUE WANTS A FIGURE THERE` when the span is empty. Write a figure first, for example with `phrase.put`.
+
+> **Note:** The transport stops first when the fugue is longer than four bars.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb d [g3 c4]"
+phrase.fugue voices=3
+```
+
+```result
+song.sections length: was 1, now 2
+song.tracks[1].patterns length: was 1, now 2
+song.tracks[2].patterns length: was 1, now 2
+song.tracks[3].patterns length: was 1, now 2
+and 1 more changes
+```
+
+See also: [`phrase.put`](cmd-pattern.md#phrase-put), [`phrase.move`](cmd-pattern.md#phrase-move), [Two tunes at once](../counterpoint.md).
 
 ## phrase.move
 
@@ -418,21 +700,33 @@ See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.put`](cmd-patter
 phrase.move how=TEXT [by=WHOLE] [t=WHOLE] [bar=WHOLE] [bars=WHOLE] [from=WHOLE] [steps=WHOLE]
 ```
 
-Move a span of notes: how=up, down, oct, step, inv, rev, harm or del.
+Changes a span of notes as a whole: transposes it, turns it upside down or backwards, adds a voice above it, or removes it.
 
 Table: Arguments of phrase.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `how` | string | Yes |  |  |  |
-| `by` | whole number | No |  |  |  |
-| `t` | whole number | No |  |  |  |
-| `bar` | whole number | No |  |  |  |
-| `bars` | whole number | No |  |  |  |
-| `from` | whole number | No |  |  |  |
-| `steps` | whole number | No |  |  |  |
+| `how` | string | Yes | up, down, oct, step, inv, rev, harm, del |  | `"up"` and `"down"` move by semitones, `"oct"` by octaves and `"step"` by steps of the scale. `"inv"` turns the line upside down, `"rev"` plays it backwards, `"harm"` adds a second voice above, and `"del"` removes the notes. |
+| `by` | whole number | No |  |  | How far to move. Without it, 1. For `"harm"` it is the interval of the second voice, where 3 is a third, and a third is the default. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
+| `bars` | whole number | No |  |  | The length of the span in bars. Without `bars` and `steps`, the span goes to the end of the pattern. |
+| `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
+| `steps` | whole number | No |  |  | The length of the span in steps. It is used in place of `bars`. |
 
-See also: [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`phrase.put`](cmd-pattern.md#phrase-put).
+Errors: `HAS NO NOTES` when the span is empty. `A DRUM TRACK: A PHRASE WANTS A MELODIC ONE` on a drum track.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g c5"
+phrase.move how="harm" by=3
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 4, now 8
+```
+
+See also: [`phrase.put`](cmd-pattern.md#phrase-put), [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`notes.transpose`](cmd-pattern.md#notes-transpose).
 
 ## phrase.put
 
@@ -440,21 +734,34 @@ See also: [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`phrase.put`](cmd-patt
 phrase.put text=TEXT [style=TEXT] [t=WHOLE] [bar=WHOLE] [bars=WHOLE] [from=WHOLE] [steps=WHOLE]
 ```
 
-Notes as a line, into a track at a bar: text="c4 e g [a b]" bar=1.
+Writes a line of notes, typed as text, into a pattern. The notes that were in the span are replaced, and the pattern grows by whole bars when the line needs more room.
 
 Table: Arguments of phrase.put
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `text` | string | Yes |  |  |  |
-| `style` | string | No |  |  |  |
-| `t` | whole number | No |  |  |  |
-| `bar` | whole number | No |  |  |  |
-| `bars` | whole number | No |  |  |  |
-| `from` | whole number | No |  |  |  |
-| `steps` | whole number | No |  |  |  |
+| `text` | string | Yes |  |  | The line. The places in a bar share its length equally, so `c4 eb g bb` is four beats. `[a b]` divides one place, `[c,eb,g]` sounds together, `~` rests, `c@2` takes two places, and a bar line starts the next bar. |
+| `style` | string | No | notes, intervals, tracker |  | How the line is written: `"notes"`, `"intervals"`, where each note is told from the one before, or `"tracker"`, one word for each step. Without it, the style that the REPL uses, which starts as `"notes"`. |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `bar` | whole number | No |  |  | The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1. |
+| `bars` | whole number | No |  |  | The length of the span in bars. Without `bars` and `steps`, the span is as long as the line. |
+| `from` | whole number | No |  |  | The step where the span starts, counted from 0. It is used in place of `bar`. |
+| `steps` | whole number | No |  |  | The length of the span in steps. It is used in place of `bars`. |
 
-See also: [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`phrase.move`](cmd-pattern.md#phrase-move).
+Changes: the notes in the span, and the length of a pattern that is too short.
+
+Errors: The message names the word that cannot be read, such as `WORD 3`. `A PATTERN HAS 64 STEPS (4 BARS) AT MOST` when the span ends past bar 4. Write the rest in a new pattern.
+
+```spl alone
+track.select t=2
+phrase.put text="c4 eb g [bb c5]" bar=1
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 5
+```
+
+See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`note.add`](cmd-pattern.md#note-add), [How the REPL thinks](../repl.md).
 
 ## rhythm.density
 
@@ -462,19 +769,30 @@ See also: [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`phrase.move`](cmd-pat
 rhythm.density [a=TEXT] [b=TEXT] d=WHOLE [n=WHOLE] [pad=WHOLE]
 ```
 
-A hit more in the row. The hits it has stay where they can.
+Adds one hit to a pad or key, or takes one away. The other hits stay where the rhythm cube allows.
 
 Table: Arguments of rhythm.density
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | string | No |  |  |  |
-| `b` | string | No |  |  |  |
-| `d` | whole number | Yes |  |  |  |
-| `n` | whole number | No |  |  |  |
-| `pad` | whole number | No |  |  |  |
+| `a` | string | No |  |  | The rhythm at the start of the syncopation axis: `"METRIC"`, `"SYNC"`, `"EUCLID 5"`, `"EUCLID 5 2"` with a turn of 2 steps, or `"PATTERN B"` for the hits of a pattern of this track. Without it, `"METRIC"`. |
+| `b` | string | No |  |  | The rhythm at the end of the syncopation axis, written as `a` is. Without it, `"SYNC"`. |
+| `d` | whole number | Yes | -1 or 1 |  | A negative number takes a hit away. Any other number adds one. The size does not matter: each call changes one hit. |
+| `n` | whole number | No |  |  | On a melodic track, the key whose hits are written. Without it, the lowest key in the pattern, or the root of the song's key near C3 when the pattern is empty. |
+| `pad` | whole number | No |  |  | The pad of a drum track, counted from 0. Without it, the command acts on the selected pad. |
 
-See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`rhythm.make`](cmd-pattern.md#rhythm-make).
+Errors: `THE ROW HAS NO HITS` when there is none to take away. `EVERY STEP OF THE ROW HITS` when there is no room for another.
+
+```spl alone
+rhythm.make x=32 pad=0
+rhythm.density d=1 pad=0
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 4, now 5
+```
+
+See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.feel`](cmd-pattern.md#rhythm-feel).
 
 ## rhythm.feel
 
@@ -482,17 +800,36 @@ See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`rhythm.make`](cmd-patte
 rhythm.feel a=TEXT [b=TEXT] [f=WHOLE]
 ```
 
-Timing and level from a feel, . SWING plays on top.
+Sets the timing and velocity of every note in the pattern from a feel, or from a mix of two feels.
 
 Table: Arguments of rhythm.feel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | string | Yes |  |  |  |
-| `b` | string | No |  |  |  |
-| `f` | whole number | No |  |  |  |
+| `a` | string | Yes | STRAIGHT, SWING, PUSH, LAID BACK, ACCENT |  | The feel: `"STRAIGHT"`, `"SWING"` with late and softer off-steps, `"PUSH"` with early ones, `"LAID BACK"` behind the beat, or `"ACCENT"` with louder strong steps. |
+| `b` | string | No | STRAIGHT, SWING, PUSH, LAID BACK, ACCENT |  | A second feel to mix with the first. Without it, only `a` is used. |
+| `f` | whole number | No | 0 to 100% |  | How much of `b` is in the mix. Without it, 0. |
 
-See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.path`](cmd-pattern.md#rhythm-path).
+Changes: the fields `o` and `v` of each note. The velocities that were there are lost.
+
+Errors: `THE PATTERN HAS NO NOTES` when the pattern is empty.
+
+> **Note:** The swing of the song is added to the feel.
+
+```spl alone
+rhythm.make x=127 pad=3
+rhythm.feel a="SWING"
+```
+
+```result
+song.tracks[0].patterns[0].notes[1].v: was 100, now 71
+song.tracks[0].patterns[0].notes[1].o: was 0, now 33
+song.tracks[0].patterns[0].notes[3].v: was 100, now 71
+song.tracks[0].patterns[0].notes[3].o: was 0, now 33
+and 12 more changes
+```
+
+See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`song.swing`](cmd-song.md#song-swing).
 
 ## rhythm.make
 
@@ -500,21 +837,32 @@ See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.make`](cmd
 rhythm.make [a=TEXT] [b=TEXT] [n=WHOLE] [pad=WHOLE] x=NUMBER [y=NUMBER] [z=NUMBER]
 ```
 
-Write the row's hits from a place in the rhythm cube.
+Writes the hits of one pad, or of one key, from a place in the rhythm cube. The hits that were there are replaced.
 
 Table: Arguments of rhythm.make
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | string | No |  |  |  |
-| `b` | string | No |  |  |  |
-| `n` | whole number | No |  |  |  |
-| `pad` | whole number | No |  |  |  |
-| `x` | number | Yes |  |  |  |
-| `y` | number | No |  |  |  |
-| `z` | number | No |  |  |  |
+| `a` | string | No |  |  | The rhythm at the start of the syncopation axis: `"METRIC"`, `"SYNC"`, `"EUCLID 5"`, `"EUCLID 5 2"` with a turn of 2 steps, or `"PATTERN B"` for the hits of a pattern of this track. Without it, `"METRIC"`. |
+| `b` | string | No |  |  | The rhythm at the end of the syncopation axis, written as `a` is. Without it, `"SYNC"`. |
+| `n` | whole number | No |  |  | On a melodic track, the key whose hits are written. Without it, the lowest key in the pattern, or the root of the song's key near C3 when the pattern is empty. |
+| `pad` | whole number | No |  |  | The pad of a drum track, counted from 0. Without it, the command acts on the selected pad. |
+| `x` | number | Yes | 0 to 127 |  | The density: 0 is no hits, 32 is 4 hits in 16 steps, and 127 is a hit on every step. |
+| `y` | number | No | 0 to 127 |  | The syncopation, from the rhythm `a` at 0 to the rhythm `b` at 127. Without it, 0. |
+| `z` | number | No | 0 to 127 |  | The turn: how far the rhythm is moved later, where 8 is one step of 16. Without it, 0. |
 
-See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.show`](cmd-pattern.md#rhythm-show).
+Errors: A message that starts `A CORNER IS METRIC, SYNC, EUCLID K (TURN)` when `a` or `b` is not a rhythm.
+
+```spl alone
+rhythm.make x=32 pad=0
+rhythm.make x=24 y=127 pad=2
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 4, now 7
+```
+
+See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [A sound with three directions](../cubes.md).
 
 ## rhythm.path
 
@@ -522,18 +870,30 @@ See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.feel`](cmd
 rhythm.path [places=LIST] [sweep=TRUE] [n=WHOLE] [pad=WHOLE]
 ```
 
-The gesture laid over the row's bars: each bar the place the point was then.
+Writes the hits of one pad, or of one key, with a different place in the rhythm cube for each bar. A pad shorter than two bars is made four bars long.
 
 Table: Arguments of rhythm.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `places` | list | No |  |  |  |
-| `sweep` | true or false | No |  |  |  |
-| `n` | whole number | No |  |  |  |
-| `pad` | whole number | No |  |  |  |
+| `places` | list | No |  |  | Two or more places, each a map with `x`, `y` and `z` from 0 to 127, and `time`, the milliseconds since the place before. They are spread over the bars. |
+| `sweep` | true or false | No |  |  | `true` moves from the density now to the far end, one place for each bar, and `places` is not used. |
+| `n` | whole number | No |  |  | On a melodic track, the key whose hits are written. Without it, the lowest key in the pattern, or the root of the song's key near C3 when the pattern is empty. |
+| `pad` | whole number | No |  |  | The pad of a drum track, counted from 0. Without it, the command acts on the selected pad. |
 
-See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.show`](cmd-pattern.md#rhythm-show).
+Needs: on a melodic track, a pattern of two bars or more.
+
+```spl alone
+rhythm.make x=32 pad=3
+rhythm.path pad=3 sweep=true
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 4, now 40
+song.tracks[0].patterns[0].padSteps: added [0,0,0,64,0,0,0,0]
+```
+
+See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.density`](cmd-pattern.md#rhythm-density).
 
 ## rhythm.show
 
@@ -541,9 +901,15 @@ See also: [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [`rhythm.make`](cmd-patte
 rhythm.show
 ```
 
-Show the rhythm cube: drag its point and the row's bar is rewritten.
+Shows the rhythm cube in the note editor of the full machine, or hides it if it shows.
 
-See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.path`](cmd-pattern.md#rhythm-path).
+```spl alone
+rhythm.show
+```
+
+The song does not change.
+
+See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [A sound with three directions](../cubes.md).
 
 ## roll.chord
 
@@ -551,15 +917,24 @@ See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [`rhythm.path`](cmd-patte
 roll.chord value=WHOLE
 ```
 
-Draw one note.
+Chooses what the drawing tool of the note editor adds at each click: one note or a chord. It also selects the drawing tool.
 
 Table: Arguments of roll.chord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 6 |  | 0 is one note, 1 a triad, 2 a seventh, 3 a suspended fourth, 4 an open triad, 5 an octave and 6 a power chord. |
 
-See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.fold`](cmd-pattern.md#roll-fold).
+> **Note:** A track in MONO draws one note, and the other choices do nothing there.
+
+```spl alone
+track.select t=2
+roll.chord value=1
+```
+
+The song does not change.
+
+See also: [`roll.draw`](cmd-pattern.md#roll-draw), [Chords and voices](../chords.md).
 
 ## roll.draw
 
@@ -567,9 +942,15 @@ See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.fold`](cmd-pattern.md#
 roll.draw
 ```
 
-Draw notes. Click a note to remove it (D).
+Selects the drawing tool of the note editor. A click then adds a note, or removes the note under it.
 
-See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.scrollx`](cmd-pattern.md#roll-scrollx).
+```spl alone
+roll.draw
+```
+
+The song does not change.
+
+See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub), [`roll.chord`](cmd-pattern.md#roll-chord).
 
 ## roll.fold
 
@@ -577,15 +958,22 @@ See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.fold`](cmd-pattern.m
 roll.fold value=WHOLE
 ```
 
-Show every row.
+Chooses which rows the note editor shows.
 
 Table: Arguments of roll.fold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 3 |  | 0 is every row, 1 the notes of the scale, 2 the notes of the chord track and 3 the rows that have notes. |
 
-See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.select`](cmd-pattern.md#roll-select).
+```spl alone
+track.select t=2
+roll.fold value=1
+```
+
+The song does not change.
+
+See also: [`roll.zoom`](cmd-pattern.md#roll-zoom), [`notes.view`](cmd-pattern.md#notes-view).
 
 ## roll.scrollx
 
@@ -593,15 +981,26 @@ See also: [`roll.chord`](cmd-pattern.md#roll-chord), [`roll.draw`](cmd-pattern.m
 roll.scrollx by=WHOLE
 ```
 
-Scroll along the pattern.
+Scrolls the note editor along the pattern.
 
 Table: Arguments of roll.scrollx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The number of steps. A negative number scrolls towards the start. The view stops at either end. |
 
-See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub).
+Needs: a view that is zoomed in along the steps.
+
+```spl alone
+roll.zoom axis="x" d=1
+roll.scrollx by=4
+roll.zoom axis="x" d=-1
+# The steps have their first width again.
+```
+
+The song does not change.
+
+See also: [`roll.zoom`](cmd-pattern.md#roll-zoom).
 
 ## roll.select
 
@@ -609,9 +1008,15 @@ See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`roll.fold`](cmd-pattern.md#
 roll.select
 ```
 
-Select notes to move or edit them (S).
+Selects the selection tool of the note editor. A drag then draws a box, and the notes in it are selected.
 
-See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.sub`](cmd-pattern.md#roll-sub), [`roll.zoom`](cmd-pattern.md#roll-zoom).
+```spl alone
+roll.select
+```
+
+The song does not change.
+
+See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sel.all`](cmd-select.md#sel-all).
 
 ## roll.sub
 
@@ -619,9 +1024,15 @@ See also: [`roll.fold`](cmd-pattern.md#roll-fold), [`roll.scrollx`](cmd-pattern.
 roll.sub
 ```
 
-Draw SUBs: notes that change each time the pattern loops (B).
+Selects the SUB tool of the note editor. A drag then makes a SUB, a part of the pattern with versions that take turns.
 
-See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.select`](cmd-pattern.md#roll-select), [`roll.zoom`](cmd-pattern.md#roll-zoom).
+```spl alone
+roll.sub
+```
+
+The song does not change.
+
+See also: [`roll.draw`](cmd-pattern.md#roll-draw), [`sub.add`](cmd-select.md#sub-add).
 
 ## roll.zoom
 
@@ -629,16 +1040,26 @@ See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.select`](cmd-pat
 roll.zoom axis=TEXT d=WHOLE
 ```
 
-Zoom in: wider steps.
+Makes the steps of the note editor wider or narrower, or its rows taller or shorter.
 
 Table: Arguments of roll.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `axis` | string | Yes |  |  |  |
-| `d` | whole number | Yes |  |  |  |
+| `axis` | string | Yes | x, y |  | `"x"` for the steps, or `"y"` for the rows. |
+| `d` | whole number | Yes | -1 or 1 |  | 1 zooms in and -1 zooms out. The steps have 3 sizes and the rows have 4. |
 
-See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.md#roll-sub).
+Errors: `roll.zoom REFUSED` at the largest or the smallest size.
+
+```spl alone
+roll.zoom axis="x" d=1
+roll.zoom axis="x" d=-1
+# The steps have their first width again.
+```
+
+The song does not change.
+
+See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx), [`roll.fold`](cmd-pattern.md#roll-fold).
 
 ## step.accent
 
@@ -646,15 +1067,27 @@ See also: [`roll.select`](cmd-pattern.md#roll-select), [`roll.sub`](cmd-pattern.
 step.accent s=WHOLE
 ```
 
-Play this step louder with a sharper attack.
+Turns the accent of a step on or off. An accent plays the step louder, with a sharper attack. An empty step gets a note with an accent, on the root of the key.
 
 Table: Arguments of step.accent
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
-See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.pitch`](cmd-pattern.md#step-pitch).
+Needs: a track in MONO. Changes: the field `a` of the note.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=36
+step.accent s=0
+```
+
+```result
+song.tracks[1].patterns[0].notes[0].a: was 0, now 1
+```
+
+See also: [`step.slide`](cmd-pattern.md#step-slide), [`step.velocity`](cmd-pattern.md#step-velocity), [`step.gate`](cmd-pattern.md#step-gate).
 
 ## step.gate
 
@@ -662,15 +1095,27 @@ See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.pitch`](cmd-pattern.md
 step.gate s=WHOLE
 ```
 
-Play or rest the step.
+Adds a note to an empty step, or removes the note of a step that has one. The new note takes the key of the note before it, or the root of the song's key when there is none.
 
 Table: Arguments of step.gate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
-See also: [`step.accent`](cmd-pattern.md#step-accent), [`step.pitch`](cmd-pattern.md#step-pitch), [`step.slide`](cmd-pattern.md#step-slide).
+Needs: a track in MONO.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=43
+step.gate s=4
+```
+
+```result
+song.tracks[1].patterns[0].notes length: was 1, now 2
+```
+
+See also: [`step.pitch`](cmd-pattern.md#step-pitch), [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent).
 
 ## step.pitch
 
@@ -678,16 +1123,28 @@ See also: [`step.accent`](cmd-pattern.md#step-accent), [`step.pitch`](cmd-patter
 step.pitch n=WHOLE s=WHOLE
 ```
 
-Set the step's note (drag up or down).
+Sets the key of a step, and adds a note if the step is empty.
 
 Table: Arguments of step.pitch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `s` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes | 24 to 84 |  | The key. 36 is C2, and a key out of range becomes the nearest end of the range. |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
-See also: [`step.accent`](cmd-pattern.md#step-accent), [`step.gate`](cmd-pattern.md#step-gate), [`step.slide`](cmd-pattern.md#step-slide), [`step.tie`](cmd-pattern.md#step-tie).
+Needs: a track in MONO.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=36
+step.pitch s=6 n=48
+```
+
+```result
+song.tracks[1].patterns[0].notes length: was 1, now 2
+```
+
+See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.slide`](cmd-pattern.md#step-slide), [`note.edit`](cmd-pattern.md#note-edit).
 
 ## step.slide
 
@@ -695,15 +1152,28 @@ See also: [`step.accent`](cmd-pattern.md#step-accent), [`step.gate`](cmd-pattern
 step.slide s=WHOLE
 ```
 
-Glide into this note from the one before.
+Turns the slide of a step on or off. A slide glides into the note from the one before. An empty step gets a note with a slide, on the root of the key.
 
 Table: Arguments of step.slide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
-See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.pitch`](cmd-pattern.md#step-pitch), [`step.tie`](cmd-pattern.md#step-tie), [`step.velocity`](cmd-pattern.md#step-velocity).
+Needs: a track in MONO. Changes: the field `g` of the note.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=36
+step.pitch s=1 n=48
+step.slide s=1
+```
+
+```result
+song.tracks[1].patterns[0].notes[1].g: was 0, now 1
+```
+
+See also: [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent), [An acid line from nothing](../acid.md).
 
 ## step.tie
 
@@ -711,15 +1181,27 @@ See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.pitch`](cmd-pattern.md
 step.tie s=WHOLE
 ```
 
-Tie the step into the next one.
+Ties a step into the next one, so that its note is 2 steps long. A note that is longer than 1 step is made 1 step long again.
 
 Table: Arguments of step.tie
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
 
-See also: [`step.pitch`](cmd-pattern.md#step-pitch), [`step.slide`](cmd-pattern.md#step-slide), [`step.velocity`](cmd-pattern.md#step-velocity).
+Needs: a track in MONO. Changes: the length of the note.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=36
+step.tie s=0
+```
+
+```result
+song.tracks[1].patterns[0].notes[0].l: was 1, now 2
+```
+
+See also: [`step.gate`](cmd-pattern.md#step-gate), [`step.slide`](cmd-pattern.md#step-slide).
 
 ## step.velocity
 
@@ -727,13 +1209,34 @@ See also: [`step.pitch`](cmd-pattern.md#step-pitch), [`step.slide`](cmd-pattern.
 step.velocity s=WHOLE v=WHOLE
 ```
 
-How hard the step's note is struck (a rack's VELOCITY reads it).
+Sets the velocity of the note on a step: how hard it is played.
 
 Table: Arguments of step.velocity
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
-| `v` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes |  |  | The step, counted from 0. It is inside the pattern. |
+| `v` | whole number | Yes | 1 to 127 |  | The velocity. |
 
-See also: [`step.slide`](cmd-pattern.md#step-slide), [`step.tie`](cmd-pattern.md#step-tie).
+Needs: a track in MONO, and a note on the step.
+
+Errors: `A MONO STEP WITH A NOTE` when the step is empty or the track is not in MONO.
+
+```spl alone
+track.select t=1
+step.pitch s=0 n=36
+step.velocity s=0 v=70
+```
+
+```result
+song.tracks[1].patterns[0].notes[0].v: was 100, now 70
+```
+
+See also: [`step.accent`](cmd-pattern.md#step-accent), [`note.add`](cmd-pattern.md#note-add).
+
+## Related topics
+
+- [Notes and the note editor](../notes.md)
+- [Rhythm from numbers](../rhythm.md)
+- [The timeline](../timeline.md)
+- [Two tunes at once](../counterpoint.md)

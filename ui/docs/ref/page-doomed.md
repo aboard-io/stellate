@@ -1,89 +1,125 @@
-# The THE KARAOKE EFFECTS page
+# The karaoke effects
 
 <!-- reference -->
 
-Each is an insert like any other: it goes in a slot on a strip, has four settings and a MIX, takes presets, and can be bypassed, moved, copied and removed. The MIX chapter says how. This chapter says what each one does to the track, and what its four settings are.,None of them is broken. Each does exactly what its sheet of 1989 promised, and SMART MIX allows for the level each adds or takes away. Use them where a song wants the sound of a small station signing off, or of a bar at closing time.,PING-PONG II, MAIL ECHO and VHS keep the last three seconds of the track to play back from. A pad's strip has no room for that, so on a pad's strip these three pass the sound through as it came, as TAPE does.
+Eight inserts that imitate the faults of old equipment, or bend a familiar effect: PING-PONG II, MAIL ECHO, WIDER, SPONSOR DUCK, LAUGH TRACK, VHS, AUTO-TALENT and SHOEBOX. They are on MIX, in the same list as the other inserts.
 
-## Put one on a track
+An insert is an effect in the path of one track. A track has room for three, in the slots under INSERTS on its strip. The panel at the bottom left of MIX shows the insert that you select, with its settings.
 
-To do this:
+Each of these eight has four settings and a MIX. The first three settings are also the axes of three small graphs at the left of the panel. Drag the point in a graph to change two settings at once. MIX blends the original sound with the effect, 0 to 100%. A setting without a unit runs from 0 to 100.
+
+The star button lists presets. Those of these effects have names such as DROPPED BALL, LOST IN THE MAIL and MALL ATRIUM. A preset replaces the type and all the settings of the slot.
+
+PING-PONG II, MAIL ECHO and VHS play from a recording of the last three seconds of the track. The strip of a single drum pad has no memory for one, so these three have no effect there.
+
+## Adding one of the effects to a track
+
+To put an effect in the path of a track:
 
 1. Open MIX.
-2. Click the empty + slot under INSERTS on the track's strip.
-3. In the insert editor below, open TYPE and pick one from the end of the list.
-4. Set its four settings and its MIX; use BYPASS to hear the track with and without it.
+2. Click the + under INSERTS on the strip of the track.
+   TRANCE GATE appears in the slot, and its settings show at the bottom left.
+3. Click the name TRANCE GATE in the panel.
+   The list of types opens.
+4. Choose an effect.
+5. Drag the points in the graphs and the bars to change its settings.
+6. Drag MIX to blend it with the original sound.
 
-## Hear what each was sold as
+## Starting from a preset
 
-To do this:
+To load a ready-made effect into a slot:
 
-1. With the insert in front in the insert editor, press PRESET.
-2. Hold the pointer over a preset to read what the company said of it.
-3. Pick one: DROPPED BALL, LOST IN THE MAIL, RENTAL COPY, MALL ATRIUM and the rest.
+1. Click the insert on the strip.
+   Its settings show at the bottom left.
+2. Click the star in the panel.
+   The list of presets opens.
+3. Choose DROPPED BALL, RENTAL COPY or another name.
+   The type and all the settings change.
 
-## Check a WIDER track in mono
+## Checking a wide track in mono
 
-To do this:
+To set WIDER so that the track also works on one speaker:
 
-1. Put WIDER on the track and turn WIDTH up.
-2. Set its MONO to ON and listen: most of the track goes.
-3. Turn WIDTH down until enough of it is left, then set MONO to OFF.
+1. Add WIDER to the track.
+2. Drag WIDTH up.
+3. Set MONO to ON.
+   The track plays as one speaker plays it.
+4. Drag WIDTH down until the track is loud enough.
+5. Set MONO to OFF.
 
-## Hear them all in a song
+## Correcting a voice to the key of the song
 
-To do this:
+To make AUTO-TALENT follow the key you work in:
 
-1. Open FILES, the DISK BOX tab, and scroll down to DEMOS.
-2. Click the disk CHANNEL 88 SIGN-OFF or KARAOKE AT THE MALL, and say OPEN when asked.
-3. Press PLAY.
-4. Open MIX and click a strip's insert slots to see which effect is on which track.
+1. Read the key and the scale in the bar at the top of the screen.
+2. Add AUTO-TALENT to the track of the voice.
+3. Set KEY to the same note.
+4. Set SCALE to MAJOR or MINOR, whichever is nearer.
+   The notes move to that scale.
+5. Drag RETUNE up for a slower and less mechanical correction.
 
-## Areas and controls
+## Comparing the track with and without the effect
 
-### PING-PONG II
+To switch an insert off for a moment:
 
-MIX, an insert's TYPE.
+1. Click the insert on the strip.
+2. Click the bypass button beside the star.
+   The track plays without the effect, and the settings stay.
+3. Click the button again.
+   The effect returns.
 
-Repeats that go left, right, left. BALL picks the game. BOUNCE: sixteen repeats, each sooner than the last, like a dropped ball, ending in a buzz. CLICK: twelve in time, each sharper and rougher than the one before. TABLE TENNIS: twelve in time, but some serves miss (silence) and some hit the net (a thud). TIME is the first gap, DECAY how fast they fade, SPREAD how far apart.
+## The parts of the page
 
-### MAIL ECHO
+### Ping-pong ii
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-An echo of six repeats that do not always come back in the order they were sent. A late repeat is quieter and duller, so you hear when a faint one arrives before a loud one. TIME is the gap, FEEDBACK how much each repeat keeps, LOST the chance a repeat changes places with a later one, TONE how bright they are. At LOST 0 it is a plain echo.
+An echo that goes from side to side. BALL is the pattern. BOUNCE, the default, repeats sooner each time, as a dropped ball does. CLICK makes each repeat sharper and rougher. TABLE TENNIS leaves some repeats out or makes them a thud. TIME is the first gap, 1/16 to 1 BAR, 1/8 DOT by default. DECAY, 60, is how long they last. SPREAD, 80, is how far apart.
 
-### WIDER
+### Mail echo
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-Makes a track sound wider than the room by taking from its middle and adding a late copy to its sides. It is as loud as before in stereo. Heard in mono, most of it is gone. WIDTH is how much, TIME how late the sides are (1 to 30 ms), TONE where the sides begin (40 to 400 Hz). MONO sums the two sides, so you hear what a mono cable feed would.
+An echo of six repeats in time with the song, which come in the wrong order. TIME is the gap between them, 1/16 to 1 BAR, 1/8 by default. FEEDBACK, 60 by default, is how loud the later repeats are. LOST, 80, is how mixed the order is, and at 0 the echo is an ordinary one. TONE, 60, is how bright the repeats are.
 
-### SPONSOR DUCK
+### Wider
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-Turns the track down to make room for an announcement, which never comes. While the song plays, the last LENGTH (1/4, 1/2 or 1 BAR) of every EVERY (1, 2, 4 or 8 BARS) is ducked by DEPTH (up to 30 dB). FADE is how fast it goes down and comes back (5 to 200 ms). It does nothing while the song is stopped.
+Makes a track wide: it takes from the middle and adds a late copy to the sides. In mono the track is then much quieter. WIDTH, 70 by default, is how much. TIME, 40, is how late the sides are, 1 to 30 ms. TONE, 30, is the frequency above which they begin, 40 to 400 Hz. MONO, OFF by default, adds the two sides together for a check.
 
-### LAUGH TRACK
+### Sponsor duck
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-Adds a studio audience to the track. ON says when they laugh: EVERY BAR, every 4 BARS, or on DROPS (when the track comes back loud after a quiet stretch). CROWD is how many laugh (1 to 16), CHANCE how often they find it funny, LEVEL how loud they are. They laugh only while the song plays.
+Turns the track down for a moment at regular places, as a radio station does for an announcement. EVERY is the distance, 1, 2, 4 or 8 bars, 4 BARS by default. LENGTH is the last 1/4, 1/2 or whole bar of it. DEPTH, 60 by default, is up to 30 dB. FADE, 30, is 5 to 200 ms. It works only while the song plays.
 
-### VHS
+### Laugh track
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-The track as a rented tape plays it. TRACKING makes the pitch sway, wander and flutter. TICKS is the tick of the head, thirty times a second. DROPOUTS are moments where the sound falls away and noise takes its place, up to one every two seconds. TONE is how much treble the tape has left (5 to 14 kHz). There is always some hiss.
+Adds the laughter of an audience to the track. ON says when: EVERY BAR, 4 BARS, the default, or DROPS, which is when the track is loud again after a quiet passage. CROWD, 50 by default, is 1 to 16 people. CHANCE, 60, is how often they laugh. LEVEL, 50, is how loud. On the bars, they laugh only while the song plays.
 
-### AUTO-TALENT
+### Vhs
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-Moves each note the track plays to the nearest note of the station's key: KEY (C to B) and SCALE (MAJOR, MINOR or PENTATONIC), which are the insert's own and not the song's. RETUNE is how fast a note slides there (1 to 200 ms), AMOUNT how far it goes. A note that is right for the song but not in the station's key is sung off it.
+The sound of a worn video cassette. TRACKING, 40 by default, makes the pitch waver. TICKS, 30, is the click of the video heads, about 30 a second. DROPOUTS, 20, replaces the sound with noise for a moment, at most about once in two seconds. TONE, 40, is the highest frequency left, 5 to 14 kHz.
 
-### SHOEBOX
+### Auto-talent
 
-MIX, an insert's TYPE.
+Place: MIX, the list of types of an insert.
 
-A cathedral in a shoebox: a hall that gets louder after each note instead of dying away. SIZE is the hall (60 to 100), SWELL how long the hall takes to rise (0.2 to 3 s), RISE how far over the note it goes (up to +12 dB), DAMPING how dull it is. In a long rest the swell is all there is to hear.
+Pitch correction to a key of its own, which does not follow the key of the song. KEY is C to B, C by default. SCALE is MAJOR, the default, MINOR or PENTATONIC. RETUNE, 5 by default, is the time a correction takes, 1 to 200 ms. AMOUNT, 100, is how far a note moves toward the nearest note of the scale.
+
+### Shoebox
+
+Place: MIX, the list of types of an insert.
+
+A hall whose sound grows after each note and becomes louder than the note. SIZE, 60 by default, is the size of the hall. SWELL, 30, is the time the sound takes to grow, 0.2 to 3 seconds. RISE, 60, is how loud it gets, up to 12 dB over the note. DAMPING, 40, takes away the highs.
+
+## Related topics
+
+- [Mixing](../mixing.md)
+- [The effects rack, one by one](../effects-rack.md)
+- [The effect block](../effects.md)

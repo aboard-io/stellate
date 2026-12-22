@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-THE WEST 200 modules, what shapes a sound: the 292 quad low pass gate (and the 208's pair), the 291 filter, the 285.
+The west200-shapers library holds what shapes a sound in the West Coast system: low-pass gates, a filter, a frequency shifter, a bank of bands, a delay and a mixer.
 
 ```text
 use "west200-shapers"
@@ -10,18 +10,20 @@ use "west200-shapers"
 
 It brings in [`racks`](lib-racks.md), [`sideband`](lib-sideband.md), and their functions work too.
 
+`use "west200"` brings this library with the others, and the examples here do that. A low-pass gate is the usual way out of a patch. A short pulse opens it, and the sound dies away in its own time, as struck wood does.
+
 Table: Functions of west200-shapers
 
 | Function | What it does |
 | --- | --- |
-| [`gatesbody`](#gatesbody) | N low pass gates in module M, each a lamp and its cell: CV plus OFFSET opens it at once and it lets go slowly, the lamp's slow fall (FALL ms), quick from the top and long at the bottom. |
-| [`gates292`](#gates292) | @module WEST 292 GATES The 292 quad low pass gate: four lamps and their cells. |
-| [`gates208`](#gates208) | @module WEST 208 GATES The 208's dual low pass gate: two of the 292's. |
-| [`filter291`](#filter291) | @module WEST 291 FILTER The 291 voltage controlled filter, a state-variable one: FREQUENCY in Hz, moved in octaves by FREQ CV, Q its sharpness (1 it rings). |
-| [`shifter285`](#shifter285) | @module WEST 285 SHIFTER The 285 frequency shifter and balanced modulator. |
-| [`spectral296`](#spectral296) | @module WEST 296 BANDS The 296 programmable spectral processor: sixteen filters fixed in Hz, the first a low pass under 100 Hz, the last a high pass over 10 kHz, the rest bands between. |
-| [`delay277`](#delay277) | @module WEST 277 DELAY The 277 signal delay. |
-| [`mixer207`](#mixer207) | @module WEST 207 MIXER The 207 mixer and reverberation: four inputs, a level each, OUT the whole. |
+| [`gatesbody`](#gatesbody) | Puts low-pass gates into a module of your own. |
+| [`gates292`](#gates292) | Adds four low-pass gates. |
+| [`gates208`](#gates208) | Adds two low-pass gates, the pair of the suitcase. |
+| [`filter291`](#filter291) | Adds a filter that gives a low pass, a band pass and a high pass at once. |
+| [`shifter285`](#shifter285) | Adds a frequency shifter and a ring modulator. |
+| [`spectral296`](#spectral296) | Adds sixteen fixed bands, each with a level, a control and a follower. |
+| [`delay277`](#delay277) | Adds a send to a delay, and puts a BBD insert on the selected track to make the repeats. |
+| [`mixer207`](#mixer207) | Adds a mixer of four signals, and puts a SPRING insert on the selected track for its reverb. |
 
 ## gatesbody
 
@@ -29,14 +31,30 @@ Table: Functions of west200-shapers
 gatesbody(m, n)
 ```
 
-N low pass gates in module M, each a lamp and its cell: CV plus OFFSET opens it at once and it lets go slowly, the lamp's slow fall (FALL ms), quick from the top and long at the bottom. MODE 0 opens a filter and the level together, 1 the level alone (a gate), 2 the filter alone (a low pass). Its filter's cutoff is a harmonic, so it opens as far up the keyboard at every key.
+Puts low-pass gates into a module of your own. `gates292` and `gates208` are made with it.
 
 Table: Parameters of gatesbody
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `m` |  |  |
-| `n` |  |  |
+| `m` | map | The module that `module` returned. |
+| `n` | whole number | How many gates. |
+
+Returns: (map) A map of jacks: `in1`, `cv1` and `out1` for the first gate, and so on up to the count.
+
+```spl alone
+use "west200"
+let r = rack("ONE GATE")
+let m = module(r, "ONE GATE")
+let g = gatesbody(m, 1)
+say keys(g)
+```
+
+```result
+["in1", "cv1", "out1"]
+```
+
+See also: [`gates292`](lib-west200-shapers.md#gates292), [`lpg`](lib-racks.md#lpg).
 
 ## gates292
 
@@ -44,14 +62,42 @@ Table: Parameters of gatesbody
 gates292(r, name)
 ```
 
-@module WEST 292 GATES The 292 quad low pass gate: four lamps and their cells. A pulse into CV and the sound is struck, as a mallet strikes a wooden bar, and dies away over FALL ms however short the pulse. MODE 0 both (tone and level close together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open. Jacks in: IN 1 to IN 4, CV 1 to CV 4. Out: OUT 1 to OUT 4. Knobs: OFFSET, MODE and FALL of each.
+Adds four low-pass gates. A pulse opens the tone and the level of a sound together, and both close slowly.
 
 Table: Parameters of gates292
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `in1` to `in4` and `cv1` to `cv4`, and outputs `out1` to `out4`.
+
+> **Note:** MODE 0 closes tone and level, 1 the level alone and 2 the tone alone. FALL is in milliseconds, 300 at first. OFFSET holds the gate partly open.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("WOOD")
+let keyb = keys218(r, "KEYS")
+let osc = complex259(r, "COMPLEX")
+let lp = gates292(r, "GATES")
+set("gates.lpg1", "fall", 150)
+patch(osc.out, lp.in1)
+patch(keyb.pulse, lp.cv1)
+patch(lp.out1, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "WOOD"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`gates208`](lib-west200-shapers.md#gates208), [`gate`](lib-west.md#gate), [`lpg`](lib-racks.md#lpg).
 
 ## gates208
 
@@ -59,14 +105,39 @@ Table: Parameters of gates292
 gates208(r, name)
 ```
 
-@module WEST 208 GATES The 208's dual low pass gate: two of the 292's. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT 1, OUT 2. Knobs: OFFSET, MODE and FALL of each.
+Adds two low-pass gates, the pair of the suitcase.
 
 Table: Parameters of gates208
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `in1`, `in2`, `cv1` and `cv2`, and outputs `out1` and `out2`.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("PLUCK")
+let osc = complex208(r, "OSC")
+let env = envelope208(r, "ENV", 0.001, 0.05)
+let lp = gates208(r, "GATES")
+patch(osc.out, lp.in1)
+patch(env.out, lp.cv1)
+patch(lp.out1, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "PLUCK"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`gates292`](lib-west200-shapers.md#gates292), [`suitcase208`](lib-west200-cabinet.md#suitcase208).
 
 ## filter291
 
@@ -74,14 +145,41 @@ Table: Parameters of gates208
 filter291(r, name)
 ```
 
-@module WEST 291 FILTER The 291 voltage controlled filter, a state-variable one: FREQUENCY in Hz, moved in octaves by FREQ CV, Q its sharpness (1 it rings). Its band pass is the one the panel is known for; LOW and HIGH come from the same circuit. Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q.
+Adds a filter that gives a low pass, a band pass and a high pass at once. Its frequency is in hertz and does not follow the key.
 
 Table: Parameters of filter291
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `input`, `freq` in octaves and `q`, and outputs `band`, `low` and `high`.
+
+> **Note:** FREQUENCY starts at 800 Hz and Q at 0.6. At Q 1 it rings.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("VOWEL SWEEP")
+let osc = complex259(r, "COMPLEX")
+let env = envelope208(r, "ENV", 0.4, 0.8)
+let filt = filter291(r, "FILTER")
+patch(osc.modsaw, filt.input)
+patch(env.out, filt.freq)
+patch(filt.band, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "VOWEL SWEEP"
+and 3 more changes
+```
+
+See also: [`filters291`](lib-west200-generators.md#filters291), [`ladder`](lib-east.md#ladder).
 
 ## shifter285
 
@@ -89,14 +187,40 @@ Table: Parameters of filter291
 shifter285(r, name)
 ```
 
-@module WEST 285 SHIFTER The 285 frequency shifter and balanced modulator. The shifter moves every partial of IN by SHIFT Hz, up at UP and down at DOWN, so a harmonic sound turns clangorous: two chains of all-passes a quarter cycle apart (90 degrees within 4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's sine until another is cabled), both sidebands at once. Jacks in: IN, SHIFT CV (500 Hz a unit), CARRIER. Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz).
+Adds a frequency shifter and a ring modulator. The shifter moves every harmonic by the same number of hertz.
 
 Table: Parameters of shifter285
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `input`, `shift` at 500 Hz a unit, and `carrier`. The outputs are `up`, `down` and `out`, the input multiplied by the carrier.
+
+> **Note:** SHIFT is in hertz, 100 at first. The carrier is the sine of the shifter until a cable goes in.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("BELL")
+let osc = complex259(r, "COMPLEX")
+let sh = shifter285(r, "SHIFTER")
+set("shifter.shift", "b", 37)
+patch(osc.out, sh.input)
+patch(sh.up, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "BELL"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`shifter1630`](lib-cabinet-filters.md#shifter1630), [`balanced`](lib-west.md#balanced).
 
 ## spectral296
 
@@ -104,14 +228,39 @@ Table: Parameters of shifter285
 spectral296(r, name)
 ```
 
-@module WEST 296 BANDS The 296 programmable spectral processor: sixteen filters fixed in Hz, the first a low pass under 100 Hz, the last a high pass over 10 kHz, the rest bands between. Each band has a LEVEL (or a voltage at its CV, a vocoder's when an ENV of another drives it) and an envelope follower, ENV, its size as a control voltage. ODD sums bands 1, 3, 5 ..., EVEN bands 2, 4, 6 ...; OUT them all. Jacks in: IN, CV 1 to CV 16. Out: OUT, ODD, EVEN, ENV 1 to ENV 16. Knobs: LEVEL 1 to LEVEL 16.
+Adds sixteen fixed bands, each with a level, a control and a follower. With two sounds it makes a vocoder.
 
 Table: Parameters of spectral296
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the outputs `out`, `odd` and `even`. The odd bands are 1, 3, 5 and so on. The entry `cv` is a list of sixteen inputs, one for each level. The entry `env` is a list of sixteen outputs, the loudness of each band.
+
+> **Note:** Bring it in with `use "west200"`. With only `use "west200-shapers"` it stops, because it uses `cvout` of west200.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("ODD BANDS")
+let osc = complex259(r, "COMPLEX")
+let spec = spectral296(r, "BANDS")
+patch(osc.modsaw, spec.input)
+patch(spec.odd, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "ODD BANDS"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`comb295`](lib-west200-generators.md#comb295), [`filterbank914`](lib-cabinet-filters.md#filterbank914).
 
 ## delay277
 
@@ -119,14 +268,43 @@ Table: Parameters of spectral296
 delay277(r, name)
 ```
 
-@module WEST 277 DELAY The 277 signal delay. A voice keeps no delay lines, so the repeats are the machine's BBD insert, a bucket brigade put on the rack's track after OUT when the 277 is made; here is what is sent to it. Jacks: IN; OUT. Knobs: LEVEL.
+Adds a send to a delay, and puts a BBD insert on the selected track to make the repeats.
 
 Table: Parameters of delay277
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the output `out`.
+
+> **Note:** The insert sounds after the whole rack, on everything the track plays. Set its time on the effects of the track.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("ECHO")
+let osc = complex259(r, "COMPLEX")
+let env = envelope208(r, "ENV", 0.001, 0.1)
+let lp = gates292(r, "GATES")
+let dly = delay277(r, "DELAY")
+patch(osc.out, lp.in1)
+patch(env.out, lp.cv1)
+patch(lp.out1, dly.input)
+patch(dly.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "ECHO"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 3 more changes
+```
+
+See also: [`norepeats`](lib-west200-cabinet.md#norepeats), [`insert.add`](cmd-insert.md#insert-add).
 
 ## mixer207
 
@@ -134,11 +312,39 @@ Table: Parameters of delay277
 mixer207(r, name)
 ```
 
-@module WEST 207 MIXER The 207 mixer and reverberation: four inputs, a level each, OUT the whole. Its springs are the machine's SPRING insert, put on the rack's track after OUT when the 207 is made. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4.
+Adds a mixer of four signals, and puts a SPRING insert on the selected track for its reverb.
 
 Table: Parameters of mixer207
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
+
+```spl alone
+use "west200"
+track.select t=2
+let r = rack("SPRING MIX")
+let duo = osc258(r, "DUAL")
+let mix = mixer207(r, "MIXER")
+patch(duo.outa, mix.in1)
+patch(duo.outb, mix.in2)
+patch(mix.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SPRING MIX"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 3 more changes
+```
+
+See also: [`reverb905`](lib-cabinet-filters.md#reverb905), [`mix3`](lib-west.md#mix3), [`insert.add`](cmd-insert.md#insert-add).
+
+## Related topics
+
+- [The filters, one by one](../filters.md)

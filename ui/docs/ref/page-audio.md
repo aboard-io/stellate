@@ -2,183 +2,253 @@
 
 <!-- reference -->
 
-An AUDIO track plays clips of recorded sound instead of notes. A take is one recording kept in the machine; a clip is a take placed on the track at a bar. The same take can sit on the track more than once.,Edits to a take do not destroy it. Each cut, fade or effect makes a new take and points the clip at it, so UNDO brings the old one back.,If the track in front is not an AUDIO track, the page says so. The AUDIO button at the top right makes it one.
+AUDIO is the page of a track that plays recordings. A recording is a take, and a take is placed on the bars of the song as a clip. The page records, imports and edits takes, and its second page, the LOOPER, records loops while the song plays.
 
-## Record a part
+A clip points to a take and says where it starts, how often it repeats, how loud it is and which part it plays. The same take can be in several clips. TRIM and the clip settings change the clip only, and the take stays whole.
 
-To do this:
+The tools under the waveform, such as CUT and REVERSE, change the sound itself. Undo brings the old sound back.
 
-1. Pick the track and press AUDIO at the top right if it is not an AUDIO track yet.
-2. Set IN to the bar to start on, and OUT to the bar to stop on (or leave it on STOP).
-3. Set COUNT to the bars of click you want first.
-4. Press RECORD and play. Press STOP when you are done; the take goes on the track at the IN bar.
+From the top the page has the bars with the clips, the waveform of the chosen clip and the tools. The settings of the clip, the recorder and the list of takes are below. A track of another kind shows one line in their place, and AUDIO turns it into an audio track.
 
-## Bring in a sound file
+The LOOPER opens from the loop button by the keyboard. It has four loops. LOSS STUDIO, its second tab, records tracks of the song into the loops and copies them again and again through a machine that wears the sound.
 
-To do this:
+## Recording a part
 
-1. Press IMPORT and choose a WAV, AIFF or FLAC file.
-2. The file becomes a take and a clip on the next free bar.
-3. Drag the clip along THE BARS to where it belongs.
+To record a microphone or an instrument:
 
-## Cut out a mistake
+1. Click the track.
+   If it is of another kind, click AUDIO at the top right.
+2. Set IN to the bar where you want to start, and COUNT to 1.
+3. Set OUT to the bar where you want to stop, or leave it on STOP.
+4. Click RECORD.
+   The browser asks for the microphone the first time. A bar of clicks plays, then the recording starts.
+5. Press STOP.
+   The take appears on the track at the IN bar.
 
-To do this:
+## Bringing in a sound file
 
-1. Click the clip to choose it.
-2. Drag across the waveform over the mistake.
-3. Press CUT to take it out, or SILENCE to leave a gap of the same length.
-4. Press UNDO if you want the old take back.
+To use a WAV, AIFF or FLAC file:
 
-## Play only part of a take
+1. Click IMPORT and choose the file.
+   It becomes a clip on the next free bar.
+2. Drag the clip to the beat where it belongs.
+3. Choose LOCKED if it has to follow the tempo, or FREE if it does not.
 
-To do this:
+## Removing a mistake
 
-1. Choose the clip and select the part you want in the waveform.
-2. Press TRIM. The clip plays the selection; the take is kept whole.
-3. Press WHOLE to hear all of it again.
+To take a noise or a wrong note out of a take:
 
-## Print an insert into the audio
+1. Click the clip, then drag across the mistake in the waveform.
+2. Click SILENCE to leave a gap of the same length, or CUT to close the gap.
+3. Press Cmd-Z if you want the old sound back.
 
-To do this:
+## Playing part of a take
 
-1. Set the insert on the track's strip on MIX.
-2. Back on AUDIO, choose the clip and select a part, or select nothing for the whole take.
-3. Pick the insert in EFFECT and press APPLY.
+To use four bars of a long recording:
 
-## Build a loop
+1. Click the clip and drag across the part you want.
+2. Click TRIM.
+   The clip plays the selection, and the rest of the take is dark.
+3. Raise LOOPS to repeat it.
+4. Click WHOLE to play all of the take again.
 
-To do this:
+## Writing an effect into the sound
 
-1. Press the loop button by the keyboard.
-2. Press FOOTSWITCH (F2) and play: the first loop sets the tempo.
-3. Press it again to close the loop, and again to overdub.
-4. Press KEEP on an AUDIO track to save the loop with the song.
+To make an insert a permanent part of a take:
 
-## Areas and controls
+1. Add the insert to the track on MIX and set it.
+2. Return to AUDIO and select a part of the waveform, or nothing for the whole take.
+3. Choose the insert in EFFECT and click APPLY.
+   The waveform changes.
+4. Remove the insert on MIX, or the effect sounds twice.
 
-### THE HEADER
+## Stretching a sound into a texture
 
-the top of the page.
+To turn a short sound into a long one:
 
-The track's name and kind, IMPORT, and the AUDIO button that makes the track an AUDIO track. IMPORT reads a WAV, AIFF or FLAC file as a new take and puts it on the next free bar.
+1. Click the clip and select nothing.
+2. Set STRETCH to 8 and WINDOW to LONG.
+3. Click the STRETCH tool.
+   A new sound eight times as long appears, at the same pitch.
 
-See also: [`audio.import`](cmd-audio.md#audio-import).
+## Building a loop
 
-### THE BARS
+To record a loop and add layers to it:
 
-the strip under the header.
+1. Click the loop button by the keyboard.
+2. Press F2 and play.
+   The first loop sets the tempo if the song is stopped.
+3. Press F2 again on the first beat.
+   The loop closes and repeats.
+4. Press F2 once more and play a second part over it.
+   UNDO takes the layer back.
+5. Click KEEP to put the loop on the audio track as a clip.
 
-The track's clips laid along the song's bars, each with its take's name and waveform. Click a clip to choose it; the chosen one is lit in the track's colour. Drag a clip left or right to move it; it moves by the beat. While the song plays, a white line shows where it is.
+## Wearing out a loop on tape
 
-See also: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.move`](cmd-audio.md#audio-move).
+To copy a part of the song until it decays:
 
-### THE WAVEFORM
+1. Open the LOOPER and click LOSS STUDIO.
+2. Raise the send of a track to loop 1, and click the capture button.
+   The next bar is recorded.
+3. Click DECK, then AGE TAPE.
+   The loop plays alone, and PASS counts the copies.
+4. Set COPY to Freeze when you like the sound.
+   No more copies are made.
+5. Raise SONG VOLUME to hear the song under it.
 
-the large box in the middle.
+## The parts of the page
 
-The chosen clip's whole take, drawn large. Drag across it to select part of it; the selection is shaded amber. The parts of the take the clip does not play are shaded dark. The line above names the take, its length, its size and the length of the selection.
+### The header
 
-See also: [`audio.select`](cmd-audio.md#audio-select).
+Place: the top of the page.
 
-### THE TOOLS
+The name and kind of the track. SAMPLE takes a sound from the sample library as a take. IMPORT reads a WAV, AIFF or FLAC file as a new take and puts it on the next free bar. AUDIO turns the track into an audio track.
 
-the row of buttons under the waveform.
+Commands: [`audio.import`](cmd-audio.md#audio-import).
 
-CUT, COPY, PASTE, SILENCE, REVERSE, NORMALISE, FADE IN, FADE OUT, GAIN, CROP and STRETCH work on the selection. REVERSE, NORMALISE, GAIN and STRETCH work on the whole take when nothing is selected. ALL selects the whole take; NONE clears the selection.
+### The bars
 
-See also: [`audio.edit`](cmd-audio.md#audio-edit), [`audio.selectAll`](cmd-audio.md#audio-selectall), [`audio.selectNone`](cmd-audio.md#audio-selectnone).
+Place: the strip under the header.
 
-### EFFECT, TRIM AND CUBE
+The clips of the track along the bars of the song, each with the name of its take and its waveform. Click a clip to choose it. Drag it to move it, a beat at a time. A white line shows where the song is.
 
-the row under the tools.
+Commands: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.move`](cmd-audio.md#audio-move).
 
-GAIN sets how many dB the GAIN tool adds or takes away. STRETCH and WINDOW set how much longer the STRETCH tool makes the sound, and how smooth. EFFECT picks one of the track's inserts or its EQ, and APPLY records it into the selection or the take. TRIM plays only the selection; WHOLE plays all of the take. REMOVE takes the clip off. CUBE makes it into a wave cube the song keeps.
+### The waveform
 
-See also: [`audio.gain`](cmd-audio.md#audio-gain), [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.window`](cmd-audio.md#audio-window), [`audio.fx`](cmd-audio.md#audio-fx), [`audio.effect`](cmd-audio.md#audio-effect), [`audio.trim`](cmd-audio.md#audio-trim), [`audio.untrim`](cmd-audio.md#audio-untrim), [`audio.remove`](cmd-audio.md#audio-remove).
+Place: the large box in the middle.
 
-### THE CLIP'S SETTINGS
+The whole take of the chosen clip. Drag across it to select a part, which is shaded amber. The parts that the clip does not play are dark. The line above gives the name of the take, its length, its size and the length of the selection.
 
-the row of fields under that.
+Commands: [`audio.select`](cmd-audio.md#audio-select).
 
-AT is where the clip starts, by the beat. LOOPS is how many times it plays end to end. GAIN is its level in dB; FADE IN and FADE OUT fade its start and end. LOCKED keeps the clip to its bars at any tempo; FREE lets it play at its own speed.
+### The tools
 
-See also: [`audio.value`](cmd-audio.md#audio-value).
+Place: the row of buttons under the waveform.
 
-### THE RECORDER
+CUT, COPY, PASTE, SILENCE, FADE IN, FADE OUT and CROP work on the selection. REVERSE, NORMALISE, GAIN and STRETCH work on the selection, or on the whole take if nothing is selected. NORMALISE raises the loudest point to full level. ALL selects the take and NONE clears the selection.
 
-the row near the foot.
+Commands: [`audio.edit`](cmd-audio.md#audio-edit), [`audio.selectAll`](cmd-audio.md#audio-selectall), [`audio.selectNone`](cmd-audio.md#audio-selectnone).
 
-IN is the bar the recording starts on, OUT the bar it stops on (STOP: it runs until you press STOP). COUNT is the bars of click before IN. RECORD starts it; STOP ends it and puts the take on the track from the IN bar. The meter shows the input level, and the line under it says INPUT, COUNTING IN or RECORDING.
+### Effect, trim and cube
 
-See also: [`audio.recIn`](cmd-audio.md#audio-recin), [`audio.recOut`](cmd-audio.md#audio-recout), [`audio.recCount`](cmd-audio.md#audio-reccount), [`audio.record`](cmd-audio.md#audio-record), [`audio.recStop`](cmd-audio.md#audio-recstop).
+Place: the row under the tools.
 
-### THE TAKES
+GAIN is the change that the GAIN tool makes, -48 to 24 dB. EFFECT chooses an insert of the track or its EQ, and APPLY writes it into the sound. TRIM makes the clip play the selection only, and WHOLE plays all of the take again. REMOVE takes the clip off the track. CUBE makes a wave cube from the sound.
 
-the list at the foot.
+Commands: [`audio.gain`](cmd-audio.md#audio-gain), [`audio.fx`](cmd-audio.md#audio-fx), [`audio.effect`](cmd-audio.md#audio-effect), [`audio.trim`](cmd-audio.md#audio-trim), [`audio.untrim`](cmd-audio.md#audio-untrim), [`audio.remove`](cmd-audio.md#audio-remove), [`audio.cube`](cmd-audio.md#audio-cube).
 
-Every audio take the machine holds, with its length and size. A take not used in the song says NOT IN THE SONG. Click a take to put it on the track after its last clip.
+### Stretch
 
-See also: [`audio.place`](cmd-audio.md#audio-place).
+Place: the row near the foot, under THE RAZOR BLADE.
 
-### THE LOOPER
+STRETCH is how much longer the STRETCH tool makes the sound: 1.5 to 1000 times. The pitch stays. WINDOW is how smooth the result is. SHORT keeps some of the movement of the sound, MEDIUM is between, and LONG melts it into a steady wash.
 
-the loop button under OCT, by the keyboard.
+Commands: [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.window`](cmd-audio.md#audio-window).
 
-Set Steps to 1 through 64 to record in time, or 0 for Free. When stopped, the first free take sets the tempo. During playback, REC starts at the next bar and PLAY closes a free take on a bar line. DUB adds a layer. UNDO and REDO work up to eight layers deep. STOP silences the loop at the bar. CLEAR empties it. The meter shows the input. Loops save with the song.
+### The clip's settings
 
-See also: [`go.looper`](cmd-view.md#go-looper), [`loop.pick`](cmd-loop.md#loop-pick), [`loop.length`](cmd-loop.md#loop-length), [`loop.rec`](cmd-loop.md#loop-rec), [`loop.play`](cmd-loop.md#loop-play), [`loop.dub`](cmd-loop.md#loop-dub), [`loop.stop`](cmd-loop.md#loop-stop), [`loop.undo`](cmd-loop.md#loop-undo).
+Place: the row of fields under the tools.
 
-### LOSS STUDIO
+AT is the beat where the clip starts. LOOPS is how many times it plays, 1 to 64, normally 1. GAIN is -60 to 24 dB, normally 0. FADE IN and FADE OUT are up to 30 seconds, normally 0. LOCKED, the normal choice, keeps the clip on its bars at any tempo. FREE plays it at its own speed.
 
-Looper, beside the loop controls.
+Commands: [`audio.value`](cmd-audio.md#audio-value).
 
-Send a track to two loops. Each send takes the sound after the track fader. Choose TRACKS for a mix or EXTERNAL for the input. Use INPUT and SOLO to check a blend before recording. BYPASS silences a return while its clock runs. STOP ALL stops the track loops, cancels unfinished captures and keeps finished takes. SONG sets how loud the song plays under the loops.
+### The recorder
 
-See also: [`loss.view`](cmd-loop.md#loss-view), [`loss.source`](cmd-loop.md#loss-source), [`loss.send`](cmd-loop.md#loss-send), [`loss.listen`](cmd-loop.md#loss-listen), [`loss.stopAll`](cmd-loop.md#loss-stopall), [`loss.dry`](cmd-loop.md#loss-dry).
+Place: the row near the foot.
 
-### TWO CLOCKS
+IN is the bar where the recording starts, and OUT the bar where it stops. OUT is normally STOP: it runs until you press STOP. COUNT is the bars of clicks before it, 0 to 4. RECORD starts, and STOP ends the take and puts it on the track at the IN bar. The meter shows the input.
 
-Loss Studio, above the sends.
+Commands: [`audio.recIn`](cmd-audio.md#audio-recin), [`audio.recOut`](cmd-audio.md#audio-recout), [`audio.recCount`](cmd-audio.md#audio-reccount), [`audio.record`](cmd-audio.md#audio-record), [`audio.recStop`](cmd-audio.md#audio-recstop).
 
-Choose Bar on both loops. Record three beats on one and a bar on the other. Raise a send on each loop. Choose REC 1+2 to start both together. Count the returns of the shorter loop. On its fourth return, both beginnings land together. Watch for Together after three bars. Try 15 steps against 16. How long does it take this time?
+### The takes
 
-See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.grid`](cmd-loop.md#loss-grid), [`loss.length`](cmd-loop.md#loss-length).
+Place: the list at the foot.
 
-### WHAT SURVIVES TEN COPIES?
+Every take in the song, with its length and size. NOT IN THE SONG marks one that no clip uses. Click a take to put it on the track after the last clip.
 
-Loss Studio, DECK.
+Commands: [`audio.place`](cmd-audio.md#audio-place).
 
-Record a pencil tap or a short word. Choose Digital, 12 kHz, 12 bit and Linear. Turn on RECOPY. Each pass records the previous copy. At ten passes, choose FREEZE. Compare ORIGINAL, FIRST and LATEST. Is the sharp edge of the sound still there? RESET discards the copies and keeps your recording. Try Tape or Room with the same sound.
+### The looper
 
-See also: [`loss.deck`](cmd-loop.md#loss-deck), [`loss.set`](cmd-loop.md#loss-set), [`loss.reset`](cmd-loop.md#loss-reset).
+Place: the loop button, under OCT, by the keyboard.
 
-### AGE TAPE
+Four loops, each with REC, PLAY, DUB, STOP, UNDO, REDO and CLEAR. STEPS is the length, 1 to 64, or 0 for FREE. With the song stopped, the first free loop sets the tempo. While it plays, REC starts at the next bar. DUB adds a layer, and UNDO takes back up to eight. The loops are saved with the song.
 
-Loss Studio, DECK, at the lower right.
+Commands: [`go.looper`](cmd-view.md#go-looper), [`loop.pick`](cmd-loop.md#loop-pick), [`loop.length`](cmd-loop.md#loop-length), [`loop.rec`](cmd-loop.md#loop-rec), [`loop.play`](cmd-loop.md#loop-play), [`loop.dub`](cmd-loop.md#loop-dub), [`loop.stop`](cmd-loop.md#loop-stop), [`loop.undo`](cmd-loop.md#loop-undo), [`loop.redo`](cmd-loop.md#loop-redo), [`loop.clear`](cmd-loop.md#loop-clear).
 
-Record a loop and open its DECK. AGE TAPE shows when the take is finished and has room for copies. Press it. The loop plays alone and each pass is copied through tape. You hear the latest copy. Listen for the top end going soft. Raise SONG to bring the song back under it.
+### Loop settings
 
-See also: [`loss.age`](cmd-loop.md#loss-age).
+Place: under each loop.
 
-### INSERTS ON A LOOP
+HALF and DOUBLE change the length, and REVERSE plays backwards. LEVEL is 0 to 200%, normally 100. FADE is how much of the old layers each overdub keeps, 0 to 100%, normally 100. THROUGH plays the loop through the inserts of a track. KEEP makes it a clip on the selected audio track, at the bar in KEEP AT.
 
-Loss Studio, Machine, under the settings.
+Commands: [`loop.half`](cmd-loop.md#loop-half), [`loop.double`](cmd-loop.md#loop-double), [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.level`](cmd-loop.md#loop-level), [`loop.fade`](cmd-loop.md#loop-fade), [`loop.track`](cmd-loop.md#loop-track), [`loop.keep`](cmd-loop.md#loop-keep), [`loop.bar`](cmd-loop.md#loop-bar).
 
-Each loop takes up to three inserts. They run on every copy, so a filter or a drive builds up pass by pass. The first one added to a loop on Freeze turns Recopy on. Choose None to take one off. Inserts run in recorded time, so their delays and LFOs are on the tape and follow its playback speed. A LIMITER's look-ahead is given back, so the loop does not drift.
+### The footswitch
 
-### A THREE-BEAT WAVE
+Place: the header of the LOOPER, and MORE.
 
-Loss Studio, LFO.
+FOOTSWITCH, or the F2 key, records, plays and overdubs the chosen loop in turn. CC is the MIDI controller that does the same, normally 80, and -1 is none. LEARN takes the next one you press. MONITOR lets you hear the input. TRIM moves new loops earlier or later, -100 to 100 ms, to correct the delay of the computer.
 
-Record a four-beat loop. Set the LFO to Feedback, 40% and three beats. Turn on RECOPY. Listen for the softest moment. On pass four the wave starts where it began, but the sound carries all three previous passes. FREEZE holds the sound. RESTART returns the clock to its starting phase and keeps the copies.
+Commands: [`loop.cycle`](cmd-loop.md#loop-cycle), [`loop.cc`](cmd-loop.md#loop-cc), [`loop.learn`](cmd-loop.md#loop-learn), [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.trim`](cmd-loop.md#loop-trim).
 
-See also: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.phase`](cmd-loop.md#loss-phase).
+### Loss studio
 
-### LOOP SETTINGS
+Place: the second tab of the LOOPER.
 
-under each loop, and at the top right.
+TRACK SENDS is a grid of the tracks and the four loops. Each send, 0 to 100, copies a track after its fader into a loop. TRACKS records the sends and EXTERNAL the input. INPUT lets you hear the source, SOLO only this loop, and BYPASS mutes it. STOP ALL stops every loop. SONG VOLUME is the level of the song under them, normally 100.
 
-HALF, DOUBLE (to overdub), REVERSE. LEVEL: how loud; FADE: what an overdub keeps below it. THROUGH: through a track's inserts. KEEP: a clip on the AUDIO track at KEEP AT. FOOTSWITCH (F2, CC 80, LEARN): record, play, overdub. MONITOR: hear the input through the picked loop. TRIM: record earlier or later, in ms, past the computer's delay.
+Commands: [`loss.view`](cmd-loop.md#loss-view), [`loss.source`](cmd-loop.md#loss-source), [`loss.send`](cmd-loop.md#loss-send), [`loss.listen`](cmd-loop.md#loss-listen), [`loss.stopAll`](cmd-loop.md#loss-stopall), [`loss.dry`](cmd-loop.md#loss-dry).
 
-See also: [`loop.half`](cmd-loop.md#loop-half), [`loop.double`](cmd-loop.md#loop-double), [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.level`](cmd-loop.md#loop-level), [`loop.fade`](cmd-loop.md#loop-fade), [`loop.track`](cmd-loop.md#loop-track), [`loop.keep`](cmd-loop.md#loop-keep), [`loop.bar`](cmd-loop.md#loop-bar).
+### Two clocks
+
+Place: LOSS STUDIO, above the sends.
+
+LENGTH is the length of the next capture, 1 to 64 sixteenths, normally 16. START is BAR or BEAT, the place where it begins. The capture button starts every empty loop that has a send, all at once. Loops of different lengths drift apart, and the line above says when they meet again.
+
+Commands: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.grid`](cmd-loop.md#loss-grid), [`loss.length`](cmd-loop.md#loss-length).
+
+### The deck
+
+Place: LOSS STUDIO, DECK.
+
+MACHINE is what the loop is copied through: Digital, Tape, Room, Film or Disc. The settings below belong to it, such as the rate and bits of Digital. COPY is Freeze (no copies), Once or Recopy (one on each pass). LISTEN chooses the Original, the First copy or the Latest. PASS counts the copies, and RESET discards them.
+
+Commands: [`loss.deck`](cmd-loop.md#loss-deck), [`loss.set`](cmd-loop.md#loss-set), [`loss.reset`](cmd-loop.md#loss-reset).
+
+### Age tape
+
+Place: LOSS STUDIO, DECK, at the lower right.
+
+Sets the machine to Tape and COPY to Recopy, and plays this loop alone. Each pass is a copy of the one before, so the treble fades and the hiss grows. It works when the take is finished and has room for more copies. Raise SONG VOLUME to bring the song back.
+
+Commands: [`loss.age`](cmd-loop.md#loss-age).
+
+### Inserts on a loop
+
+Place: LOSS STUDIO, DECK, under the settings.
+
+Up to three inserts for each loop. They act on every copy, so a filter or a drive builds up from pass to pass. The first insert on a loop set to Freeze turns Recopy on. Choose None to remove one.
+
+### The lfo of a loop
+
+Place: LOSS STUDIO, LFO.
+
+Moves one setting of the machine as each pass is recorded. Target is the setting: Feedback, Head, Drift, Filter, Colour or Playback. Amount is 0 to 100%. Cycle is 1/4 beat to 16 beats, or 0.05 to 8 Hz. Shape and Phase set the wave and where it starts. RESTART returns it to that start and keeps the copies.
+
+Commands: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.phase`](cmd-loop.md#loss-phase).
+
+## Related topics
+
+- [Recording audio](../recording.md)
+- [Samples and slices](../samples.md)
+- [Aging and loss](../aging.md)
+- [Mixing](../mixing.md)
+- [The timeline](../timeline.md)
+- [The SAMPLE page](page-sample.md)
+- [The MIX page](page-mix.md)
+- [Audio track commands](cmd-audio.md)
+- [Looper, tape and deck commands](cmd-loop.md)

@@ -2,77 +2,88 @@
 
 <!-- reference -->
 
-Looper, tape and deck commands.
+These commands work with recorded sound that goes round. They are for the LOOPER page, the Loss studio, the two DJ decks and the tape studio.
+
+There are four groups of commands here.
+
+- `loop`: the 4 loops on the LOOPER page. They record the audio input, such as a microphone or a guitar, in time with the song.
+- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.
+- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.
+- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name="tape"`. Only `tape.grab` works without it.
+
+The argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.
+
+The lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `"1/8"`, `"3 beats"` or `"2 bars"`.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`dj.blendGo`](#dj-blendgo) | THE BLEND's move, played through from its start (or stopped where it is). |
-| [`dj.blendPath`](#dj-blendpath) | The gesture on THE BLEND becomes its move, played now and with PLAY MOVE. |
-| [`dj.blendWander`](#dj-blendwander) | A move to the other deck, crossfade, then bass, then highs, a bar a step. |
-| [`dj.cue`](#dj-cue) | Deck  back to its cue and stopped, or its cue set here when stopped. |
-| [`dj.eq`](#dj-eq) | Eq. |
-| [`dj.fader`](#dj-fader) | Deck 's fader. |
-| [`dj.load`](#dj-load) | Load this song on deck. |
-| [`dj.nudge`](#dj-nudge) | Push deck  a little back. |
-| [`dj.pitch`](#dj-pitch) | Deck 's speed: its tempo and key, as a turntable's pitch fader. |
-| [`dj.play`](#dj-play) | Play or stop deck. |
-| [`dj.seek`](#dj-seek) | Move the deck to this place in its song. |
-| [`dj.sync`](#dj-sync) | Deck 's tempo to the other deck's. |
-| [`dj.xfade`](#dj-xfade) | Between deck A on the left and deck B on the right. |
-| [`loop.bar`](#loop-bar) | The bar KEEP puts the loop on. |
-| [`loop.cc`](#loop-cc) | The MIDI CC that works the footswitch (-1: none). |
-| [`loop.clear`](#loop-clear) | Empty the loop. |
-| [`loop.cycle`](#loop-cycle) | Record the selected loop (F2). |
-| [`loop.double`](#loop-double) | Twice as long, played twice: overdub the second half. |
-| [`loop.dub`](#loop-dub) | Layer the input over the loop. |
-| [`loop.fade`](#loop-fade) | What an overdub keeps of the layers under it, in %. |
-| [`loop.half`](#loop-half) | Keep its first half. |
-| [`loop.keep`](#loop-keep) | Put the loop on DRUMS as a clip, saved with the song. |
-| [`loop.learn`](#loop-learn) | Press a MIDI pedal to make it the footswitch. |
-| [`loop.length`](#loop-length) | Record 1 to 64 steps at song tempo. Set 0 for a free recording. |
-| [`loop.level`](#loop-level) | How loud it plays, in %. |
-| [`loop.monitor`](#loop-monitor) | Hear the input through the loop picked. |
-| [`loop.pick`](#loop-pick) | The loop the footswitch works. |
-| [`loop.play`](#loop-play) | Play it from the next bar. |
-| [`loop.rec`](#loop-rec) | Record now. The first free loop sets the tempo. |
-| [`loop.redo`](#loop-redo) | Put the layer back. |
-| [`loop.reverse`](#loop-reverse) | Play it backwards. |
-| [`loop.stop`](#loop-stop) | Silence it at the next bar. |
-| [`loop.track`](#loop-track) | The track whose inserts it plays through (OFF: the master's). |
-| [`loop.trim`](#loop-trim) | Loops earlier (+) or later, in ms. Now 0 ms early. |
-| [`loop.undo`](#loop-undo) | Take the recording off. |
-| [`loss.age`](#loss-age) | Solo this loop and copy each pass through tape. Listen to the latest copy. |
-| [`loss.capture`](#loss-capture) | Raise sends to at least two empty track loops. |
-| [`loss.deck`](#loss-deck) | Switch between track sends and machine settings. |
-| [`loss.dry`](#loss-dry) | Blend the song under the loops, raising it leaves Solo. |
-| [`loss.grid`](#loss-grid) | Start on the next beat or the next bar. |
-| [`loss.length`](#loss-length) | Record 1 to 64 sixteenth notes on the next capture, on the same start grid. |
-| [`loss.lfo`](#loss-lfo) | Move one control as each pass is recorded. |
-| [`loss.listen`](#loss-listen) | Mute this return and keep its clock running. |
-| [`loss.phase`](#loss-phase) | Restart the clock and keep every completed pass. |
-| [`loss.reset`](#loss-reset) | Discard the copy history and begin again from the recording. |
-| [`loss.send`](#loss-send) | Send. |
-| [`loss.set`](#loss-set) | Choose a machine control. |
-| [`loss.source`](#loss-source) | Use the track sends instead of the external input. |
-| [`loss.stopAll`](#loss-stopall) | Stop all track loops now. Cancel unfinished captures and turn off Input and Solo. |
-| [`loss.view`](#loss-view) | Route tracks to the four loops. |
-| [`tape.cut`](#tape-cut) | Put a blade through the tape here, or take a cut away. |
-| [`tape.feedback`](#tape-feedback) | How much of the playback goes back to the record head, round and round. |
-| [`tape.fresh`](#tape-fresh) | The phrase back as it was recorded: no cuts, no loops, nothing over it. |
-| [`tape.gap`](#tape-gap) | Seconds of tape between the record head and the playback head: the echo's delay. |
-| [`tape.grab`](#tape-grab) | The last 30 seconds of the mix. Drag across to keep a piece as a sample. |
-| [`tape.loop`](#tape-loop) | Join the ends of this stretch of tape so it goes round. |
-| [`tape.move`](#tape-move) | Splice this piece in at another place along the tape. |
-| [`tape.out`](#tape-out) | Lift this piece off the tape. The pieces either side join up. |
-| [`tape.play`](#tape-play) | Run the tape round, or stop the reels. |
-| [`tape.record`](#tape-record) | One pass of the tape as it plays now, recorded over what is there. |
-| [`tape.reel`](#tape-reel) | Turn a reel by hand: the other way round plays the tape backwards. |
-| [`tape.reverse`](#tape-reverse) | Run the tape the other way, every sound from its tail to its start. |
-| [`tape.speed`](#tape-speed) | How fast the tape runs: half is an octave down, double an octave up. |
-| [`tape.tool`](#tape-tool) | A click on the tape cuts it. |
-| [`tape.wear`](#tape-wear) | Old tape on a tired machine: saturation, wow and flutter, and hiss. |
+| [`dj.blendGo`](#dj-blendgo) | Plays the last move that you made between the decks, or stops it. |
+| [`dj.blendPath`](#dj-blendpath) | Moves the crossfader and the EQ together along a path, and starts to play the move. |
+| [`dj.blendWander`](#dj-blendwander) | Makes a random move from one deck to the other. |
+| [`dj.cue`](#dj-cue) | Stops a playing deck and sends it back to its cue point. |
+| [`dj.eq`](#dj-eq) | Sets one band of the EQ on a deck. |
+| [`dj.fader`](#dj-fader) | Sets the level of a deck. |
+| [`dj.load`](#dj-load) | Makes a song from a genre and puts it on a deck. |
+| [`dj.nudge`](#dj-nudge) | Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one. |
+| [`dj.pitch`](#dj-pitch) | Makes a deck play faster or slower. |
+| [`dj.play`](#dj-play) | Plays a deck, or stops it. |
+| [`dj.seek`](#dj-seek) | Moves a deck to another place in its song. |
+| [`dj.sync`](#dj-sync) | Sets the speed of a deck so that its tempo is the same as the other one. |
+| [`dj.xfade`](#dj-xfade) | Moves the crossfader between the two decks. |
+| [`loop.bar`](#loop-bar) | Sets the bar where `loop.keep` puts a loop. |
+| [`loop.cc`](#loop-cc) | Chooses the MIDI controller that works as the footswitch for `loop.cycle`. |
+| [`loop.clear`](#loop-clear) | Erases a loop, so that it can record again. |
+| [`loop.cycle`](#loop-cycle) | Does the next thing to the selected loop, as a footswitch does. |
+| [`loop.double`](#loop-double) | Makes a loop twice as long by repeating it, so that you can add a longer layer. |
+| [`loop.dub`](#loop-dub) | Records the audio input on top of a loop as it plays. |
+| [`loop.fade`](#loop-fade) | Sets how much of the older layers a loop keeps each time you record over it. |
+| [`loop.half`](#loop-half) | Makes a loop half as long by keeping its first half. |
+| [`loop.keep`](#loop-keep) | Puts a loop on the selected AUDIO track as a clip, so that the song keeps it. |
+| [`loop.learn`](#loop-learn) | Waits for a MIDI pedal, and makes the next one you press the footswitch. |
+| [`loop.length`](#loop-length) | Sets how long a loop records from the audio input before it starts to play. |
+| [`loop.level`](#loop-level) | Sets how loud a loop is. |
+| [`loop.monitor`](#loop-monitor) | Plays the audio input through the selected loop, so that you hear yourself. |
+| [`loop.pick`](#loop-pick) | Selects a loop. |
+| [`loop.play`](#loop-play) | Plays a loop from the next bar. |
+| [`loop.rec`](#loop-rec) | Records the audio input into an empty loop, from the next bar. |
+| [`loop.redo`](#loop-redo) | Puts back the layer that `loop.undo` took off. |
+| [`loop.reverse`](#loop-reverse) | Plays a loop backwards, or forwards again. |
+| [`loop.stop`](#loop-stop) | Stops a loop at the next bar. |
+| [`loop.track`](#loop-track) | Sends a loop through the inserts of a track. |
+| [`loop.trim`](#loop-trim) | Moves recordings earlier or later to correct the delay of the audio input. |
+| [`loop.undo`](#loop-undo) | Takes off the last layer that you added to a loop. |
+| [`loss.age`](#loss-age) | Starts to wear a loop out. |
+| [`loss.capture`](#loss-capture) | Records all the empty loops that the tracks feed at the same moment. |
+| [`loss.deck`](#loss-deck) | Shows the controls of the machine that copies a loop, or goes back to the track sends. |
+| [`loss.dry`](#loss-dry) | Sets how loud the song is under the loops. |
+| [`loss.grid`](#loss-grid) | Chooses whether a loop starts on the next beat or on the next bar. |
+| [`loss.length`](#loss-length) | Sets the length of a loop that the tracks feed. |
+| [`loss.lfo`](#loss-lfo) | Shows the LFO controls of a loop, or hides them. |
+| [`loss.listen`](#loss-listen) | Turns one way of listening to a loop on or off. |
+| [`loss.phase`](#loss-phase) | Starts the LFO of a loop again from the beginning of its cycle. |
+| [`loss.reset`](#loss-reset) | Throws away the copies of a loop and goes back to the first recording. |
+| [`loss.send`](#loss-send) | Sets how much of a track goes into a loop. |
+| [`loss.set`](#loss-set) | Sets the machine that copies a loop, or one of its controls. |
+| [`loss.source`](#loss-source) | Feeds a loop from the tracks, or from the audio input again. |
+| [`loss.stopAll`](#loss-stopall) | Stops every loop that the tracks feed, and any recording that is not finished. |
+| [`loss.view`](#loss-view) | Shows the Loss studio on the LOOPER page, or goes back to the loops. |
+| [`tape.cut`](#tape-cut) | Cuts the tape in two at a place. |
+| [`tape.feedback`](#tape-feedback) | Sets how much of the echo goes back on the tape, which sets how many times it repeats. |
+| [`tape.fresh`](#tape-fresh) | Puts a new copy of the phrase on the tape, with no cuts, loop or wear. |
+| [`tape.gap`](#tape-gap) | Sets the time between the record head and the play head, which is the time of the echo. |
+| [`tape.grab`](#tape-grab) | Keeps a piece of what you have heard as a sample. |
+| [`tape.loop`](#tape-loop) | Makes a part of the tape go round and round. |
+| [`tape.move`](#tape-move) | Moves a piece of the tape to another place and joins it there. |
+| [`tape.out`](#tape-out) | Takes a piece out of the tape and joins the ends. |
+| [`tape.play`](#tape-play) | Plays the tape in the tape studio, or stops it. |
+| [`tape.record`](#tape-record) | Records one pass of the tape on top of itself, with the echo and the wear that are set. |
+| [`tape.reel`](#tape-reel) | Turns a reel of the tape by hand. |
+| [`tape.reverse`](#tape-reverse) | Plays the tape backwards or forwards. |
+| [`tape.speed`](#tape-speed) | Sets the speed of the tape. |
+| [`tape.tool`](#tape-tool) | Chooses what a drag on the tape does. |
+| [`tape.wear`](#tape-wear) | Sets how worn the tape is. |
 
 ## dj.blendGo
 
@@ -80,7 +91,16 @@ Table: Commands on this page
 dj.blendGo
 ```
 
-THE BLEND's move, played through from its start (or stopped where it is).
+Plays the last move that you made between the decks, or stops it.
+
+Needs: a move, from `dj.blendPath` or `dj.blendWander`. Changes: the decks, not the song.
+
+```spl alone
+dj.blendWander seed=6
+dj.blendGo
+```
+
+The song does not change.
 
 See also: [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.blendWander`](cmd-loop.md#dj-blendwander).
 
@@ -90,15 +110,23 @@ See also: [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.blendWander`](cmd-loo
 dj.blendPath places=LIST
 ```
 
-The gesture on THE BLEND becomes its move, played now and with PLAY MOVE.
+Moves the crossfader and the EQ together along a path, and starts to play the move.
 
 Table: Arguments of dj.blendPath
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `places` | list | Yes |  |  |  |
+| `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x` is the crossfader, `y` is the swap of the bass and `z` is the swap of the highs, each from 0 for deck A to 127 for deck B. The `t` is the time in milliseconds. |
 
-See also: [`dj.blendGo`](cmd-loop.md#dj-blendgo), [`dj.blendWander`](cmd-loop.md#dj-blendwander), [`dj.cue`](cmd-loop.md#dj-cue).
+Changes: the decks, not the song.
+
+```spl alone
+dj.blendPath places=[{x: 0, y: 0, z: 0, t: 0}, {x: 64, y: 0, z: 127, t: 4000}, {x: 127, y: 127, z: 127, t: 8000}]
+```
+
+The song does not change.
+
+See also: [`dj.blendGo`](cmd-loop.md#dj-blendgo), [`dj.blendWander`](cmd-loop.md#dj-blendwander), [`dj.xfade`](cmd-loop.md#dj-xfade).
 
 ## dj.blendWander
 
@@ -106,15 +134,23 @@ See also: [`dj.blendGo`](cmd-loop.md#dj-blendgo), [`dj.blendWander`](cmd-loop.md
 dj.blendWander [seed=WHOLE]
 ```
 
-A move to the other deck, crossfade, then bass, then highs, a bar a step.
+Makes a random move from one deck to the other.
 
 Table: Arguments of dj.blendWander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `seed` | whole number | No |  |  |  |
+| `seed` | whole number | No |  |  | A number that chooses the move. The same seed gives the same move, and without it each call gives a new one. |
 
-See also: [`dj.blendGo`](cmd-loop.md#dj-blendgo), [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.cue`](cmd-loop.md#dj-cue), [`dj.eq`](cmd-loop.md#dj-eq).
+Changes: the decks, not the song.
+
+```spl alone
+dj.blendWander seed=6
+```
+
+The song does not change.
+
+See also: [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.blendGo`](cmd-loop.md#dj-blendgo).
 
 ## dj.cue
 
@@ -122,15 +158,19 @@ See also: [`dj.blendGo`](cmd-loop.md#dj-blendgo), [`dj.blendPath`](cmd-loop.md#d
 dj.cue deck=WHOLE
 ```
 
-Deck  back to its cue and stopped, or its cue set here when stopped.
+Stops a playing deck and sends it back to its cue point. When the deck is stopped, the command sets the cue point where the deck is.
 
 Table: Arguments of dj.cue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
 
-See also: [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.blendWander`](cmd-loop.md#dj-blendwander), [`dj.eq`](cmd-loop.md#dj-eq), [`dj.fader`](cmd-loop.md#dj-fader).
+Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.seek`](cmd-loop.md#dj-seek).
 
 ## dj.eq
 
@@ -138,17 +178,25 @@ See also: [`dj.blendPath`](cmd-loop.md#dj-blendpath), [`dj.blendWander`](cmd-loo
 dj.eq deck=WHOLE band=TEXT value=NUMBER
 ```
 
-Eq.
+Sets one band of the EQ on a deck. To swap the bass, turn it down on one deck and up on the other.
 
 Table: Arguments of dj.eq
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `band` | string | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `band` | string | Yes |  |  | The band: `"hi"`, `"mid"` or `"low"`. |
+| `value` | number | Yes |  |  | The gain, from -26 to 6. 0 makes no change. |
 
-See also: [`dj.blendWander`](cmd-loop.md#dj-blendwander), [`dj.cue`](cmd-loop.md#dj-cue), [`dj.fader`](cmd-loop.md#dj-fader), [`dj.load`](cmd-loop.md#dj-load).
+Changes: the deck, not the song.
+
+```spl alone
+dj.eq deck=1 band="low" value=-26
+```
+
+The song does not change.
+
+See also: [`dj.xfade`](cmd-loop.md#dj-xfade), [`dj.fader`](cmd-loop.md#dj-fader), [`dj.blendPath`](cmd-loop.md#dj-blendpath).
 
 ## dj.fader
 
@@ -156,16 +204,24 @@ See also: [`dj.blendWander`](cmd-loop.md#dj-blendwander), [`dj.cue`](cmd-loop.md
 dj.fader deck=WHOLE value=NUMBER
 ```
 
-Deck 's fader.
+Sets the level of a deck.
 
 Table: Arguments of dj.fader
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `value` | number | Yes |  |  | The level, from 0 to 100. |
 
-See also: [`dj.cue`](cmd-loop.md#dj-cue), [`dj.eq`](cmd-loop.md#dj-eq), [`dj.load`](cmd-loop.md#dj-load), [`dj.nudge`](cmd-loop.md#dj-nudge).
+Changes: the deck, not the song.
+
+```spl alone
+dj.fader deck=0 value=85
+```
+
+The song does not change.
+
+See also: [`dj.xfade`](cmd-loop.md#dj-xfade), [`dj.eq`](cmd-loop.md#dj-eq).
 
 ## dj.load
 
@@ -173,16 +229,27 @@ See also: [`dj.cue`](cmd-loop.md#dj-cue), [`dj.eq`](cmd-loop.md#dj-eq), [`dj.loa
 dj.load deck=WHOLE genre=TEXT
 ```
 
-Load this song on deck.
+Makes a song from a genre and puts it on a deck.
 
 Table: Arguments of dj.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `genre` | string | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `genre` | string | Yes |  |  | The genre, such as `"HOUSE"`. The value `""` puts the song you are working on there. |
 
-See also: [`dj.eq`](cmd-loop.md#dj-eq), [`dj.fader`](cmd-loop.md#dj-fader), [`dj.nudge`](cmd-loop.md#dj-nudge), [`dj.pitch`](cmd-loop.md#dj-pitch).
+Changes: the deck, not the song.
+
+> **Note:** The deck prepares the song in the background. The commands that play it are refused with STILL LOADING until it is ready.
+
+```spl alone
+dj.load deck=0 genre="HOUSE"
+dj.load deck=1 genre="TECHNO"
+```
+
+The song does not change.
+
+See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.sync`](cmd-loop.md#dj-sync), [Genres and the composer](../genres.md).
 
 ## dj.nudge
 
@@ -190,16 +257,20 @@ See also: [`dj.eq`](cmd-loop.md#dj-eq), [`dj.fader`](cmd-loop.md#dj-fader), [`dj
 dj.nudge deck=WHOLE dir=WHOLE
 ```
 
-Push deck  a little back.
+Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one.
 
 Table: Arguments of dj.nudge
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `dir` | whole number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `dir` | whole number | Yes |  |  | The direction: 1 is ahead and -1 is back. |
 
-See also: [`dj.fader`](cmd-loop.md#dj-fader), [`dj.load`](cmd-loop.md#dj-load), [`dj.pitch`](cmd-loop.md#dj-pitch), [`dj.play`](cmd-loop.md#dj-play).
+Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.sync`](cmd-loop.md#dj-sync), [`dj.pitch`](cmd-loop.md#dj-pitch).
 
 ## dj.pitch
 
@@ -207,16 +278,20 @@ See also: [`dj.fader`](cmd-loop.md#dj-fader), [`dj.load`](cmd-loop.md#dj-load), 
 dj.pitch deck=WHOLE value=NUMBER
 ```
 
-Deck 's speed: its tempo and key, as a turntable's pitch fader.
+Makes a deck play faster or slower.
 
 Table: Arguments of dj.pitch
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `value` | number | Yes |  |  | The change of speed in percent, from -8 to 8. |
 
-See also: [`dj.load`](cmd-loop.md#dj-load), [`dj.nudge`](cmd-loop.md#dj-nudge), [`dj.play`](cmd-loop.md#dj-play), [`dj.seek`](cmd-loop.md#dj-seek).
+Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.sync`](cmd-loop.md#dj-sync), [`dj.nudge`](cmd-loop.md#dj-nudge).
 
 ## dj.play
 
@@ -224,15 +299,19 @@ See also: [`dj.load`](cmd-loop.md#dj-load), [`dj.nudge`](cmd-loop.md#dj-nudge), 
 dj.play deck=WHOLE
 ```
 
-Play or stop deck.
+Plays a deck, or stops it.
 
 Table: Arguments of dj.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
 
-See also: [`dj.nudge`](cmd-loop.md#dj-nudge), [`dj.pitch`](cmd-loop.md#dj-pitch), [`dj.seek`](cmd-loop.md#dj-seek), [`dj.sync`](cmd-loop.md#dj-sync).
+Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.load`](cmd-loop.md#dj-load), [`dj.cue`](cmd-loop.md#dj-cue), [`dj.xfade`](cmd-loop.md#dj-xfade).
 
 ## dj.seek
 
@@ -240,16 +319,20 @@ See also: [`dj.nudge`](cmd-loop.md#dj-nudge), [`dj.pitch`](cmd-loop.md#dj-pitch)
 dj.seek deck=WHOLE at=NUMBER
 ```
 
-Move the deck to this place in its song.
+Moves a deck to another place in its song.
 
 Table: Arguments of dj.seek
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
-| `at` | number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
+| `at` | number | Yes |  |  | The place, from 0 at the start to 1 at the end. |
 
-See also: [`dj.pitch`](cmd-loop.md#dj-pitch), [`dj.play`](cmd-loop.md#dj-play), [`dj.sync`](cmd-loop.md#dj-sync), [`dj.xfade`](cmd-loop.md#dj-xfade).
+Needs: a song on the deck that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.cue`](cmd-loop.md#dj-cue), [`dj.nudge`](cmd-loop.md#dj-nudge).
 
 ## dj.sync
 
@@ -257,15 +340,19 @@ See also: [`dj.pitch`](cmd-loop.md#dj-pitch), [`dj.play`](cmd-loop.md#dj-play), 
 dj.sync deck=WHOLE
 ```
 
-Deck 's tempo to the other deck's.
+Sets the speed of a deck so that its tempo is the same as the other one.
 
 Table: Arguments of dj.sync
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deck` | whole number | Yes |  |  |  |
+| `deck` | whole number | Yes |  |  | The deck: 0 is A and 1 is B. |
 
-See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.seek`](cmd-loop.md#dj-seek), [`dj.xfade`](cmd-loop.md#dj-xfade).
+Needs: a song on both decks that has finished loading. Changes: the deck, not the song.
+
+This command has no example here. The deck takes a few seconds to load, and a script does not wait for it.
+
+See also: [`dj.pitch`](cmd-loop.md#dj-pitch), [`dj.nudge`](cmd-loop.md#dj-nudge).
 
 ## dj.xfade
 
@@ -273,15 +360,23 @@ See also: [`dj.play`](cmd-loop.md#dj-play), [`dj.seek`](cmd-loop.md#dj-seek), [`
 dj.xfade value=NUMBER
 ```
 
-Between deck A on the left and deck B on the right.
+Moves the crossfader between the two decks.
 
 Table: Arguments of dj.xfade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The position: 0 is only deck A, 50 is both, and 100 is only deck B. |
 
-See also: [`dj.seek`](cmd-loop.md#dj-seek), [`dj.sync`](cmd-loop.md#dj-sync).
+Changes: the decks, not the song.
+
+```spl alone
+dj.xfade value=50
+```
+
+The song does not change.
+
+See also: [`dj.fader`](cmd-loop.md#dj-fader), [`dj.eq`](cmd-loop.md#dj-eq), [`dj.blendPath`](cmd-loop.md#dj-blendpath).
 
 ## loop.bar
 
@@ -289,15 +384,23 @@ See also: [`dj.seek`](cmd-loop.md#dj-seek), [`dj.sync`](cmd-loop.md#dj-sync).
 loop.bar value=WHOLE
 ```
 
-The bar KEEP puts the loop on.
+Sets the bar where `loop.keep` puts a loop.
 
 Table: Arguments of loop.bar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The bar, counted from 1 as the page shows it. |
 
-See also: [`loop.cc`](cmd-loop.md#loop-cc), [`loop.clear`](cmd-loop.md#loop-clear).
+Changes: the looper, not the song.
+
+```spl alone
+loop.bar value=5
+```
+
+The song does not change.
+
+See also: [`loop.keep`](cmd-loop.md#loop-keep).
 
 ## loop.cc
 
@@ -305,15 +408,23 @@ See also: [`loop.cc`](cmd-loop.md#loop-cc), [`loop.clear`](cmd-loop.md#loop-clea
 loop.cc value=WHOLE
 ```
 
-The MIDI CC that works the footswitch (-1: none).
+Chooses the MIDI controller that works as the footswitch for `loop.cycle`.
 
 Table: Arguments of loop.cc
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The controller number. The value -1 is none. |
 
-See also: [`loop.bar`](cmd-loop.md#loop-bar), [`loop.clear`](cmd-loop.md#loop-clear), [`loop.cycle`](cmd-loop.md#loop-cycle).
+Changes: the looper, not the song.
+
+```spl alone
+loop.cc value=64
+```
+
+The song does not change.
+
+See also: [`loop.learn`](cmd-loop.md#loop-learn), [`loop.cycle`](cmd-loop.md#loop-cycle).
 
 ## loop.clear
 
@@ -321,15 +432,19 @@ See also: [`loop.bar`](cmd-loop.md#loop-bar), [`loop.clear`](cmd-loop.md#loop-cl
 loop.clear [k=WHOLE]
 ```
 
-Empty the loop.
+Erases a loop, so that it can record again.
 
 Table: Arguments of loop.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command erases the selected loop. |
 
-See also: [`loop.bar`](cmd-loop.md#loop-bar), [`loop.cc`](cmd-loop.md#loop-cc), [`loop.cycle`](cmd-loop.md#loop-cycle), [`loop.double`](cmd-loop.md#loop-double).
+Needs: a loop that is not empty. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.keep`](cmd-loop.md#loop-keep).
 
 ## loop.cycle
 
@@ -337,9 +452,18 @@ See also: [`loop.bar`](cmd-loop.md#loop-bar), [`loop.cc`](cmd-loop.md#loop-cc), 
 loop.cycle
 ```
 
-Record the selected loop (F2).
+Does the next thing to the selected loop, as a footswitch does. An empty loop records, a recording loop plays, and a playing loop takes another layer.
 
-See also: [`loop.cc`](cmd-loop.md#loop-cc), [`loop.clear`](cmd-loop.md#loop-clear), [`loop.double`](cmd-loop.md#loop-double), [`loop.dub`](cmd-loop.md#loop-dub).
+Changes: the looper, not the song.
+
+```spl alone
+loop.pick k=0
+loop.cycle
+```
+
+The song does not change.
+
+See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.dub`](cmd-loop.md#loop-dub), [`loop.cc`](cmd-loop.md#loop-cc).
 
 ## loop.double
 
@@ -347,15 +471,19 @@ See also: [`loop.cc`](cmd-loop.md#loop-cc), [`loop.clear`](cmd-loop.md#loop-clea
 loop.double [k=WHOLE]
 ```
 
-Twice as long, played twice: overdub the second half.
+Makes a loop twice as long by repeating it, so that you can add a longer layer.
 
 Table: Arguments of loop.double
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.clear`](cmd-loop.md#loop-clear), [`loop.cycle`](cmd-loop.md#loop-cycle), [`loop.dub`](cmd-loop.md#loop-dub), [`loop.fade`](cmd-loop.md#loop-fade).
+Needs: a loop that holds a recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.half`](cmd-loop.md#loop-half), [`loop.dub`](cmd-loop.md#loop-dub).
 
 ## loop.dub
 
@@ -363,15 +491,19 @@ See also: [`loop.clear`](cmd-loop.md#loop-clear), [`loop.cycle`](cmd-loop.md#loo
 loop.dub [k=WHOLE]
 ```
 
-Layer the input over the loop.
+Records the audio input on top of a loop as it plays.
 
 Table: Arguments of loop.dub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.cycle`](cmd-loop.md#loop-cycle), [`loop.double`](cmd-loop.md#loop-double), [`loop.fade`](cmd-loop.md#loop-fade), [`loop.half`](cmd-loop.md#loop-half).
+Needs: a loop that holds a recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.fade`](cmd-loop.md#loop-fade), [`loop.undo`](cmd-loop.md#loop-undo), [`loop.rec`](cmd-loop.md#loop-rec).
 
 ## loop.fade
 
@@ -379,16 +511,24 @@ See also: [`loop.cycle`](cmd-loop.md#loop-cycle), [`loop.double`](cmd-loop.md#lo
 loop.fade k=WHOLE value=NUMBER
 ```
 
-What an overdub keeps of the layers under it, in %.
+Sets how much of the older layers a loop keeps each time you record over it. With a low value, old layers fade away.
 
 Table: Arguments of loop.fade
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | number | Yes |  |  | The amount in percent. 100 keeps the old layers as they are. |
 
-See also: [`loop.double`](cmd-loop.md#loop-double), [`loop.dub`](cmd-loop.md#loop-dub), [`loop.half`](cmd-loop.md#loop-half), [`loop.keep`](cmd-loop.md#loop-keep).
+Changes: the looper, not the song.
+
+```spl alone
+loop.fade k=0 value=70
+```
+
+The song does not change.
+
+See also: [`loop.dub`](cmd-loop.md#loop-dub), [`loss.set`](cmd-loop.md#loss-set).
 
 ## loop.half
 
@@ -396,15 +536,19 @@ See also: [`loop.double`](cmd-loop.md#loop-double), [`loop.dub`](cmd-loop.md#loo
 loop.half [k=WHOLE]
 ```
 
-Keep its first half.
+Makes a loop half as long by keeping its first half.
 
 Table: Arguments of loop.half
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.dub`](cmd-loop.md#loop-dub), [`loop.fade`](cmd-loop.md#loop-fade), [`loop.keep`](cmd-loop.md#loop-keep), [`loop.learn`](cmd-loop.md#loop-learn).
+Needs: a loop that holds a recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.double`](cmd-loop.md#loop-double), [`loop.length`](cmd-loop.md#loop-length).
 
 ## loop.keep
 
@@ -412,15 +556,19 @@ See also: [`loop.dub`](cmd-loop.md#loop-dub), [`loop.fade`](cmd-loop.md#loop-fad
 loop.keep [k=WHOLE]
 ```
 
-Put the loop on DRUMS as a clip, saved with the song.
+Puts a loop on the selected AUDIO track as a clip, so that the song keeps it. `loop.bar` sets the place.
 
 Table: Arguments of loop.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command keeps the selected loop. |
 
-See also: [`loop.fade`](cmd-loop.md#loop-fade), [`loop.half`](cmd-loop.md#loop-half), [`loop.learn`](cmd-loop.md#loop-learn), [`loop.length`](cmd-loop.md#loop-length).
+Needs: an AUDIO track, selected, and a loop that holds a recording.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.bar`](cmd-loop.md#loop-bar), [`track.mode`](cmd-track.md#track-mode), [Samples](../samples.md).
 
 ## loop.learn
 
@@ -428,9 +576,17 @@ See also: [`loop.fade`](cmd-loop.md#loop-fade), [`loop.half`](cmd-loop.md#loop-h
 loop.learn
 ```
 
-Press a MIDI pedal to make it the footswitch.
+Waits for a MIDI pedal, and makes the next one you press the footswitch. The second call stops waiting.
 
-See also: [`loop.half`](cmd-loop.md#loop-half), [`loop.keep`](cmd-loop.md#loop-keep), [`loop.length`](cmd-loop.md#loop-length), [`loop.level`](cmd-loop.md#loop-level).
+Changes: the looper, not the song.
+
+```spl alone
+loop.learn
+```
+
+The song does not change.
+
+See also: [`loop.cc`](cmd-loop.md#loop-cc).
 
 ## loop.length
 
@@ -438,16 +594,24 @@ See also: [`loop.half`](cmd-loop.md#loop-half), [`loop.keep`](cmd-loop.md#loop-k
 loop.length k=WHOLE value=WHOLE
 ```
 
-Record 1 to 64 steps at song tempo. Set 0 for a free recording.
+Sets how long a loop records from the audio input before it starts to play.
 
 Table: Arguments of loop.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand. |
 
-See also: [`loop.keep`](cmd-loop.md#loop-keep), [`loop.learn`](cmd-loop.md#loop-learn), [`loop.level`](cmd-loop.md#loop-level), [`loop.monitor`](cmd-loop.md#loop-monitor).
+```spl alone
+loop.length k=0 value="2 bars"
+```
+
+```result
+song.loss: added [{"inputSteps":32},{},{},{}]
+```
+
+See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loss.length`](cmd-loop.md#loss-length).
 
 ## loop.level
 
@@ -455,16 +619,24 @@ See also: [`loop.keep`](cmd-loop.md#loop-keep), [`loop.learn`](cmd-loop.md#loop-
 loop.level k=WHOLE value=NUMBER
 ```
 
-How loud it plays, in %.
+Sets how loud a loop is.
 
 Table: Arguments of loop.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | number | Yes |  |  | The level in percent. 100 is as loud as it was recorded. |
 
-See also: [`loop.learn`](cmd-loop.md#loop-learn), [`loop.length`](cmd-loop.md#loop-length), [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.pick`](cmd-loop.md#loop-pick).
+Changes: the looper, not the song.
+
+```spl alone
+loop.level k=0 value=80
+```
+
+The song does not change.
+
+See also: [`loop.fade`](cmd-loop.md#loop-fade), [`loop.track`](cmd-loop.md#loop-track).
 
 ## loop.monitor
 
@@ -472,9 +644,17 @@ See also: [`loop.learn`](cmd-loop.md#loop-learn), [`loop.length`](cmd-loop.md#lo
 loop.monitor
 ```
 
-Hear the input through the loop picked.
+Plays the audio input through the selected loop, so that you hear yourself. The second call stops it.
 
-See also: [`loop.length`](cmd-loop.md#loop-length), [`loop.level`](cmd-loop.md#loop-level), [`loop.pick`](cmd-loop.md#loop-pick), [`loop.play`](cmd-loop.md#loop-play).
+Changes: what you hear, not the song.
+
+```spl alone
+loop.monitor
+```
+
+The song does not change.
+
+See also: [`loop.trim`](cmd-loop.md#loop-trim), [`loop.track`](cmd-loop.md#loop-track).
 
 ## loop.pick
 
@@ -482,15 +662,24 @@ See also: [`loop.length`](cmd-loop.md#loop-length), [`loop.level`](cmd-loop.md#l
 loop.pick k=WHOLE
 ```
 
-The loop the footswitch works.
+Selects a loop. The other `loop` commands act on it when they have no `k`.
 
 Table: Arguments of loop.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loop.level`](cmd-loop.md#loop-level), [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.play`](cmd-loop.md#loop-play), [`loop.rec`](cmd-loop.md#loop-rec).
+Changes: the looper, not the song.
+
+```spl alone
+go.looper
+loop.pick k=1
+```
+
+The song does not change.
+
+See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.cycle`](cmd-loop.md#loop-cycle).
 
 ## loop.play
 
@@ -498,15 +687,19 @@ See also: [`loop.level`](cmd-loop.md#loop-level), [`loop.monitor`](cmd-loop.md#l
 loop.play [k=WHOLE]
 ```
 
-Play it from the next bar.
+Plays a loop from the next bar. If the loop is recording, the recording ends at the bar and the loop plays.
 
 Table: Arguments of loop.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop plays. |
 
-See also: [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.pick`](cmd-loop.md#loop-pick), [`loop.rec`](cmd-loop.md#loop-rec), [`loop.redo`](cmd-loop.md#loop-redo).
+Needs: a loop that holds a recording, or that is recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.stop`](cmd-loop.md#loop-stop), [`loop.rec`](cmd-loop.md#loop-rec).
 
 ## loop.rec
 
@@ -514,15 +707,24 @@ See also: [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.pick`](cmd-loop.md#
 loop.rec [k=WHOLE]
 ```
 
-Record now. The first free loop sets the tempo.
+Records the audio input into an empty loop, from the next bar.
 
 Table: Arguments of loop.rec
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop records. |
 
-See also: [`loop.pick`](cmd-loop.md#loop-pick), [`loop.play`](cmd-loop.md#loop-play), [`loop.redo`](cmd-loop.md#loop-redo), [`loop.reverse`](cmd-loop.md#loop-reverse).
+Needs: an empty loop. Use `loop.clear` first if it holds a recording. Changes: the looper, not the song.
+
+```spl alone
+loop.length k=0 value="2 bars"
+loop.rec k=0
+```
+
+The song does not change.
+
+See also: [`loop.length`](cmd-loop.md#loop-length), [`loop.play`](cmd-loop.md#loop-play), [`loop.dub`](cmd-loop.md#loop-dub), [Playing live](../live.md).
 
 ## loop.redo
 
@@ -530,15 +732,19 @@ See also: [`loop.pick`](cmd-loop.md#loop-pick), [`loop.play`](cmd-loop.md#loop-p
 loop.redo [k=WHOLE]
 ```
 
-Put the layer back.
+Puts back the layer that `loop.undo` took off.
 
 Table: Arguments of loop.redo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.play`](cmd-loop.md#loop-play), [`loop.rec`](cmd-loop.md#loop-rec), [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.stop`](cmd-loop.md#loop-stop).
+Needs: a layer that `loop.undo` took off. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recorded layer, which is made in real time from the audio input.
+
+See also: [`loop.undo`](cmd-loop.md#loop-undo).
 
 ## loop.reverse
 
@@ -546,15 +752,19 @@ See also: [`loop.play`](cmd-loop.md#loop-play), [`loop.rec`](cmd-loop.md#loop-re
 loop.reverse [k=WHOLE]
 ```
 
-Play it backwards.
+Plays a loop backwards, or forwards again.
 
 Table: Arguments of loop.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.redo`](cmd-loop.md#loop-redo), [`loop.stop`](cmd-loop.md#loop-stop), [`loop.track`](cmd-loop.md#loop-track).
+Needs: a loop that holds a recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.half`](cmd-loop.md#loop-half), [`tape.reverse`](cmd-loop.md#tape-reverse).
 
 ## loop.stop
 
@@ -562,15 +772,19 @@ See also: [`loop.rec`](cmd-loop.md#loop-rec), [`loop.redo`](cmd-loop.md#loop-red
 loop.stop [k=WHOLE]
 ```
 
-Silence it at the next bar.
+Stops a loop at the next bar. The recording stays.
 
 Table: Arguments of loop.stop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the selected loop stops. |
 
-See also: [`loop.redo`](cmd-loop.md#loop-redo), [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.track`](cmd-loop.md#loop-track), [`loop.trim`](cmd-loop.md#loop-trim).
+Needs: a loop that plays or records. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recording, which is made in real time from the audio input.
+
+See also: [`loop.play`](cmd-loop.md#loop-play), [`loop.clear`](cmd-loop.md#loop-clear).
 
 ## loop.track
 
@@ -578,16 +792,25 @@ See also: [`loop.redo`](cmd-loop.md#loop-redo), [`loop.reverse`](cmd-loop.md#loo
 loop.track k=WHOLE value=WHOLE
 ```
 
-The track whose inserts it plays through (OFF: the master's).
+Sends a loop through the inserts of a track.
 
 Table: Arguments of loop.track
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | whole number | Yes |  |  | The track, counted from 0. The value -1 sends the loop to the master strip. |
 
-See also: [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.stop`](cmd-loop.md#loop-stop), [`loop.trim`](cmd-loop.md#loop-trim), [`loop.undo`](cmd-loop.md#loop-undo).
+Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
+
+```spl alone
+insert.add t=2 type="TAPE"
+loop.track k=0 value=2
+```
+
+The song does not change.
+
+See also: [`loop.level`](cmd-loop.md#loop-level), [`insert.add`](cmd-insert.md#insert-add).
 
 ## loop.trim
 
@@ -595,15 +818,23 @@ See also: [`loop.reverse`](cmd-loop.md#loop-reverse), [`loop.stop`](cmd-loop.md#
 loop.trim value=NUMBER
 ```
 
-Loops earlier (+) or later, in ms. Now 0 ms early.
+Moves recordings earlier or later to correct the delay of the audio input.
 
 Table: Arguments of loop.trim
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The time. A positive number moves loops earlier, and a negative one moves them later. |
 
-See also: [`loop.stop`](cmd-loop.md#loop-stop), [`loop.track`](cmd-loop.md#loop-track), [`loop.undo`](cmd-loop.md#loop-undo).
+Changes: the looper, not the song.
+
+```spl alone
+loop.trim value=12
+```
+
+The song does not change.
+
+See also: [`loop.monitor`](cmd-loop.md#loop-monitor), [`loop.rec`](cmd-loop.md#loop-rec).
 
 ## loop.undo
 
@@ -611,15 +842,19 @@ See also: [`loop.stop`](cmd-loop.md#loop-stop), [`loop.track`](cmd-loop.md#loop-
 loop.undo [k=WHOLE]
 ```
 
-Take the recording off.
+Takes off the last layer that you added to a loop. If it has no added layers, the recording itself comes off.
 
 Table: Arguments of loop.undo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The loop, counted from 0. Without it, the command acts on the selected loop. |
 
-See also: [`loop.track`](cmd-loop.md#loop-track), [`loop.trim`](cmd-loop.md#loop-trim).
+Needs: a loop that holds a recording. Changes: the looper, not the song.
+
+This command has no example here. The example needs a recorded layer, which is made in real time from the audio input.
+
+See also: [`loop.redo`](cmd-loop.md#loop-redo), [`loop.dub`](cmd-loop.md#loop-dub).
 
 ## loss.age
 
@@ -627,15 +862,19 @@ See also: [`loop.track`](cmd-loop.md#loop-track), [`loop.trim`](cmd-loop.md#loop
 loss.age k=WHOLE
 ```
 
-Solo this loop and copy each pass through tape. Listen to the latest copy.
+Starts to wear a loop out. You hear only this loop, and each pass is a tape copy of the one before.
 
 Table: Arguments of loss.age
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.deck`](cmd-loop.md#loss-deck).
+Needs: a loop that the tracks feed and that holds a recording. Changes: the loop and the song's settings for it.
+
+This command has no example here. The example needs a recording, which is made in real time from the tracks.
+
+See also: [`loss.reset`](cmd-loop.md#loss-reset), [`loss.set`](cmd-loop.md#loss-set), [Ageing and loss](../aging.md).
 
 ## loss.capture
 
@@ -643,9 +882,19 @@ See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.deck`](cmd-loop.md#
 loss.capture
 ```
 
-Raise sends to at least two empty track loops.
+Records all the empty loops that the tracks feed at the same moment.
 
-See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.deck`](cmd-loop.md#loss-deck), [`loss.dry`](cmd-loop.md#loss-dry).
+Needs: at least 2 empty loops with a send from a track. Changes: the looper, not the song.
+
+```spl alone
+loss.send k=0 t=1 value=100
+loss.send k=1 t=2 value=100
+loss.capture
+```
+
+The song does not change.
+
+See also: [`loss.send`](cmd-loop.md#loss-send), [`loop.rec`](cmd-loop.md#loop-rec), [`loss.stopAll`](cmd-loop.md#loss-stopall).
 
 ## loss.deck
 
@@ -653,15 +902,26 @@ See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.deck`](cmd-loop.md#loss-dec
 loss.deck k=WHOLE
 ```
 
-Switch between track sends and machine settings.
+Shows the controls of the machine that copies a loop, or goes back to the track sends.
 
 Table: Arguments of loss.deck
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.capture`](cmd-loop.md#loss-capture), [`loss.dry`](cmd-loop.md#loss-dry), [`loss.grid`](cmd-loop.md#loss-grid).
+Needs: a loop with a machine other than Digital. Changes: the screen, not the song.
+
+```spl alone
+go.looper
+loss.send k=0 t=2 value=100
+loss.set k=0 key="medium" value="Tape"
+loss.deck k=0
+```
+
+The song does not change.
+
+See also: [`loss.set`](cmd-loop.md#loss-set), [`loss.view`](cmd-loop.md#loss-view).
 
 ## loss.dry
 
@@ -669,15 +929,26 @@ See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.capture`](cmd-loop.md#loss-
 loss.dry value=WHOLE
 ```
 
-Blend the song under the loops, raising it leaves Solo.
+Sets how loud the song is under the loops. A value above 0 turns solo off.
 
 Table: Arguments of loss.dry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The level in percent. At 0 you hear only the loops. |
 
-See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.deck`](cmd-loop.md#loss-deck), [`loss.grid`](cmd-loop.md#loss-grid), [`loss.length`](cmd-loop.md#loss-length).
+Needs: a loop that the tracks feed.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.dry value=30
+```
+
+```result
+song.lossDry: added 30
+```
+
+See also: [`loss.listen`](cmd-loop.md#loss-listen), [`loop.level`](cmd-loop.md#loop-level).
 
 ## loss.grid
 
@@ -685,16 +956,27 @@ See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loss.deck`](cmd-loop.md#
 loss.grid k=WHOLE [tracks=WHOLE]
 ```
 
-Start on the next beat or the next bar.
+Chooses whether a loop starts on the next beat or on the next bar. Each call changes from one to the other.
 
 Table: Arguments of loss.grid
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `tracks` | whole number | No |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
-See also: [`loss.deck`](cmd-loop.md#loss-deck), [`loss.dry`](cmd-loop.md#loss-dry), [`loss.length`](cmd-loop.md#loss-length), [`loss.lfo`](cmd-loop.md#loss-lfo).
+Needs: a loop that the tracks feed, or `tracks=1`.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.grid k=0
+```
+
+```result
+song.loss[0].grid: added 4
+```
+
+See also: [`loss.length`](cmd-loop.md#loss-length), [`loss.capture`](cmd-loop.md#loss-capture).
 
 ## loss.length
 
@@ -702,17 +984,28 @@ See also: [`loss.deck`](cmd-loop.md#loss-deck), [`loss.dry`](cmd-loop.md#loss-dr
 loss.length k=WHOLE value=WHOLE [tracks=WHOLE]
 ```
 
-Record 1 to 64 sixteenth notes on the next capture, on the same start grid.
+Sets the length of a loop that the tracks feed.
 
 Table: Arguments of loss.length
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
-| `tracks` | whole number | No |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `value` | whole number | Yes |  |  | The length: a name such as `"2 bars"`, or a number of steps from 1 to 64. |
+| `tracks` | whole number | No |  |  | The value 1 also makes the loop take its sound from the tracks. |
 
-See also: [`loss.dry`](cmd-loop.md#loss-dry), [`loss.grid`](cmd-loop.md#loss-grid), [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.listen`](cmd-loop.md#loss-listen).
+Needs: a loop that the tracks feed, or `tracks=1`.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.length k=0 value="3 beats"
+```
+
+```result
+song.loss[0].length: added 12
+```
+
+See also: [`loss.grid`](cmd-loop.md#loss-grid), [`loop.length`](cmd-loop.md#loop-length).
 
 ## loss.lfo
 
@@ -720,15 +1013,25 @@ See also: [`loss.dry`](cmd-loop.md#loss-dry), [`loss.grid`](cmd-loop.md#loss-gri
 loss.lfo k=WHOLE
 ```
 
-Move one control as each pass is recorded.
+Shows the LFO controls of a loop, or hides them.
 
 Table: Arguments of loss.lfo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.grid`](cmd-loop.md#loss-grid), [`loss.length`](cmd-loop.md#loss-length), [`loss.listen`](cmd-loop.md#loss-listen), [`loss.phase`](cmd-loop.md#loss-phase).
+Changes: the screen, not the song.
+
+```spl alone
+go.looper
+loss.send k=0 t=2 value=100
+loss.lfo k=0
+```
+
+The song does not change.
+
+See also: [`loss.phase`](cmd-loop.md#loss-phase), [`loss.set`](cmd-loop.md#loss-set).
 
 ## loss.listen
 
@@ -736,16 +1039,27 @@ See also: [`loss.grid`](cmd-loop.md#loss-grid), [`loss.length`](cmd-loop.md#loss
 loss.listen k=WHOLE key=TEXT
 ```
 
-Mute this return and keep its clock running.
+Turns one way of listening to a loop on or off.
 
 Table: Arguments of loss.listen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `key` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `key` | string | Yes |  |  | The way: `"solo"` plays only this loop and needs a recording in it, `"monitor"` plays the sound that goes into the loop, and `"bypass"` silences the loop as it goes round. |
 
-See also: [`loss.length`](cmd-loop.md#loss-length), [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.phase`](cmd-loop.md#loss-phase), [`loss.reset`](cmd-loop.md#loss-reset).
+Needs: a loop that the tracks feed.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.listen k=0 key="monitor"
+```
+
+```result
+song.loss[0].monitor: added 1
+```
+
+See also: [`loss.dry`](cmd-loop.md#loss-dry), [`loss.set`](cmd-loop.md#loss-set).
 
 ## loss.phase
 
@@ -753,15 +1067,25 @@ See also: [`loss.length`](cmd-loop.md#loss-length), [`loss.lfo`](cmd-loop.md#los
 loss.phase k=WHOLE
 ```
 
-Restart the clock and keep every completed pass.
+Starts the LFO of a loop again from the beginning of its cycle.
 
 Table: Arguments of loss.phase
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.listen`](cmd-loop.md#loss-listen), [`loss.reset`](cmd-loop.md#loss-reset), [`loss.send`](cmd-loop.md#loss-send).
+Needs: an LFO with a target. Set one with `loss.set`. Changes: the looper, not the song.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.set k=0 key="target" value="Filter"
+loss.phase k=0
+```
+
+The song does not change.
+
+See also: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.set`](cmd-loop.md#loss-set).
 
 ## loss.reset
 
@@ -769,15 +1093,19 @@ See also: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.listen`](cmd-loop.md#loss-l
 loss.reset k=WHOLE
 ```
 
-Discard the copy history and begin again from the recording.
+Throws away the copies of a loop and goes back to the first recording.
 
 Table: Arguments of loss.reset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.listen`](cmd-loop.md#loss-listen), [`loss.phase`](cmd-loop.md#loss-phase), [`loss.send`](cmd-loop.md#loss-send), [`loss.set`](cmd-loop.md#loss-set).
+Needs: a loop that has made copies. Changes: the looper, not the song.
+
+This command has no example here. The example needs a loop with copies, which are made in real time.
+
+See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.set`](cmd-loop.md#loss-set).
 
 ## loss.send
 
@@ -785,17 +1113,26 @@ See also: [`loss.listen`](cmd-loop.md#loss-listen), [`loss.phase`](cmd-loop.md#l
 loss.send k=WHOLE t=WHOLE value=NUMBER
 ```
 
-Send.
+Sets how much of a track goes into a loop. The loop then takes its sound from the tracks.
 
 Table: Arguments of loss.send
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | number | Yes |  |  | The amount in percent. |
 
-See also: [`loss.phase`](cmd-loop.md#loss-phase), [`loss.reset`](cmd-loop.md#loss-reset), [`loss.set`](cmd-loop.md#loss-set), [`loss.source`](cmd-loop.md#loss-source).
+```spl alone
+loss.send k=0 t=2 value=100
+loss.send k=0 t=3 value=60
+```
+
+```result
+song.tracks[3].lossSends: added [60,0,0,0]
+```
+
+See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.capture`](cmd-loop.md#loss-capture), [`loss.length`](cmd-loop.md#loss-length).
 
 ## loss.set
 
@@ -803,17 +1140,38 @@ See also: [`loss.phase`](cmd-loop.md#loss-phase), [`loss.reset`](cmd-loop.md#los
 loss.set k=WHOLE key=TEXT value=WHOLE
 ```
 
-Choose a machine control.
+Sets the machine that copies a loop, or one of its controls. The machine decides what each copy loses.
 
 Table: Arguments of loss.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `key` | string | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
+| `key` | string | Yes |  |  | The control: `"medium"` is the machine, `"copy"` is how it copies, and `"listen"` is the copy that you hear. The notes list the others. |
+| `value` | whole number | Yes |  |  | The setting, by name as the page shows it or as a number. |
 
-See also: [`loss.reset`](cmd-loop.md#loss-reset), [`loss.send`](cmd-loop.md#loss-send), [`loss.source`](cmd-loop.md#loss-source), [`loss.stopAll`](cmd-loop.md#loss-stopall).
+Needs: a loop that the tracks feed, and the machine that has the control.
+
+> **Note:** The machines for `"medium"` are Digital, Tape, Room, Film and Disc. For `"copy"`, Freeze makes no copies, Once copies the first recording, and Recopy copies the last copy again. For `"listen"`, the choices are Original, First, Latest, Match 1 and Match now.
+
+> **Note:** Digital has `hz`, `bits` and `linear`. Tape has `playback`, `stock`, `speed`, `bias`, `drive`, `wear`, `hiss`, `wow`, `flutter`, `dropout` and `seed`.
+
+> **Note:** Room has `depth`, `width`, `height`, `axis`, `reflections` and `damping`. Film has `slit`, `contrast`, `filmRate`, `weave`, `grain` and `dust`. Disc has `rpm`, `groove`, `eccentric`, `bleed`, `scratch` and `crackle`.
+
+> **Note:** The LFO of every machine has `target`, `amount`, `period`, `shape` and `offset`.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.set k=0 key="medium" value="Tape"
+loss.set k=0 key="copy" value="Recopy"
+loss.set k=0 key="wow" value="25%"
+```
+
+```result
+song.loss[0].wow: added 25
+```
+
+See also: [`loss.age`](cmd-loop.md#loss-age), [`loss.deck`](cmd-loop.md#loss-deck), [`loss.lfo`](cmd-loop.md#loss-lfo), [Ageing and loss](../aging.md).
 
 ## loss.source
 
@@ -821,15 +1179,25 @@ See also: [`loss.reset`](cmd-loop.md#loss-reset), [`loss.send`](cmd-loop.md#loss
 loss.source k=WHOLE
 ```
 
-Use the track sends instead of the external input.
+Feeds a loop from the tracks, or from the audio input again.
 
 Table: Arguments of loss.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The loop, counted from 0. There are 4. |
 
-See also: [`loss.send`](cmd-loop.md#loss-send), [`loss.set`](cmd-loop.md#loss-set), [`loss.stopAll`](cmd-loop.md#loss-stopall), [`loss.view`](cmd-loop.md#loss-view).
+Needs: a loop that is not recording.
+
+```spl alone
+loss.source k=0
+```
+
+```result
+song.loss: added [{"on":1,"monitor":0,"solo":0,"bypass":0},{},{},{}]
+```
+
+See also: [`loss.send`](cmd-loop.md#loss-send), [`loop.rec`](cmd-loop.md#loop-rec), [Ageing and loss](../aging.md).
 
 ## loss.stopAll
 
@@ -837,9 +1205,18 @@ See also: [`loss.send`](cmd-loop.md#loss-send), [`loss.set`](cmd-loop.md#loss-se
 loss.stopAll
 ```
 
-Stop all track loops now. Cancel unfinished captures and turn off Input and Solo.
+Stops every loop that the tracks feed, and any recording that is not finished. Solo and monitor go off.
 
-See also: [`loss.set`](cmd-loop.md#loss-set), [`loss.source`](cmd-loop.md#loss-source), [`loss.view`](cmd-loop.md#loss-view).
+Needs: a loop that the tracks feed.
+
+```spl alone
+loss.send k=0 t=2 value=100
+loss.stopAll
+```
+
+The song does not change.
+
+See also: [`loss.capture`](cmd-loop.md#loss-capture), [`loop.stop`](cmd-loop.md#loop-stop).
 
 ## loss.view
 
@@ -847,9 +1224,18 @@ See also: [`loss.set`](cmd-loop.md#loss-set), [`loss.source`](cmd-loop.md#loss-s
 loss.view
 ```
 
-Route tracks to the four loops.
+Shows the Loss studio on the LOOPER page, or goes back to the loops.
 
-See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.stopAll`](cmd-loop.md#loss-stopall).
+Changes: the screen, not the song.
+
+```spl alone
+go.looper
+loss.view
+```
+
+The song does not change.
+
+See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.deck`](cmd-loop.md#loss-deck), [Ageing and loss](../aging.md).
 
 ## tape.cut
 
@@ -857,16 +1243,26 @@ See also: [`loss.source`](cmd-loop.md#loss-source), [`loss.stopAll`](cmd-loop.md
 tape.cut [strip=WHOLE] at=NUMBER
 ```
 
-Put a blade through the tape here, or take a cut away.
+Cuts the tape in two at a place. A cut near one that is there takes that one out and joins the pieces.
 
 Table: Arguments of tape.cut
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `strip` | whole number | No |  |  |  |
-| `at` | number | Yes |  |  |  |
+| `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
+| `at` | number | Yes |  |  | The place, from 0 at the start of the tape to 1 at the end. |
 
-See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.md#tape-fresh).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.cut at=0.25
+tape.cut at=0.5
+```
+
+The song does not change.
+
+See also: [`tape.move`](cmd-loop.md#tape-move), [`tape.out`](cmd-loop.md#tape-out), [`tape.fresh`](cmd-loop.md#tape-fresh).
 
 ## tape.feedback
 
@@ -874,15 +1270,24 @@ See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.
 tape.feedback value=NUMBER
 ```
 
-How much of the playback goes back to the record head, round and round.
+Sets how much of the echo goes back on the tape, which sets how many times it repeats.
 
 Table: Arguments of tape.feedback
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The amount, from 0 to 1.05. Above 1, the echo gets louder each time. |
 
-See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.fresh`](cmd-loop.md#tape-fresh), [`tape.gap`](cmd-loop.md#tape-gap).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.feedback value=0.6
+```
+
+The song does not change.
+
+See also: [`tape.gap`](cmd-loop.md#tape-gap), [`tape.wear`](cmd-loop.md#tape-wear).
 
 ## tape.fresh
 
@@ -890,9 +1295,19 @@ See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.fresh`](cmd-loop.md#tape-fr
 tape.fresh
 ```
 
-The phrase back as it was recorded: no cuts, no loops, nothing over it.
+Puts a new copy of the phrase on the tape, with no cuts, loop or wear.
 
-See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.gap`](cmd-loop.md#tape-gap), [`tape.grab`](cmd-loop.md#tape-grab).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.cut at=0.5
+tape.fresh
+```
+
+The song does not change.
+
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`room.fresh`](cmd-room.md#room-fresh).
 
 ## tape.gap
 
@@ -900,15 +1315,24 @@ See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.feedback`](cmd-loop.md#tape
 tape.gap value=NUMBER
 ```
 
-Seconds of tape between the record head and the playback head: the echo's delay.
+Sets the time between the record head and the play head, which is the time of the echo.
 
 Table: Arguments of tape.gap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The time, from 0.05 to 0.9. |
 
-See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.md#tape-fresh), [`tape.grab`](cmd-loop.md#tape-grab), [`tape.loop`](cmd-loop.md#tape-loop).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.gap value=0.375
+```
+
+The song does not change.
+
+See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.wear`](cmd-loop.md#tape-wear).
 
 ## tape.grab
 
@@ -916,16 +1340,24 @@ See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.
 tape.grab back=NUMBER len=NUMBER
 ```
 
-The last 30 seconds of the mix. Drag across to keep a piece as a sample.
+Keeps a piece of what you have heard as a sample. The program always remembers the last 30 seconds of the mix.
 
 Table: Arguments of tape.grab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `back` | number | Yes |  |  |  |
-| `len` | number | Yes |  |  |  |
+| `back` | number | Yes |  |  | How long ago the piece starts, in seconds. |
+| `len` | number | Yes |  |  | The length of the piece, in seconds. It must be more than 0.05. |
 
-See also: [`tape.fresh`](cmd-loop.md#tape-fresh), [`tape.gap`](cmd-loop.md#tape-gap), [`tape.loop`](cmd-loop.md#tape-loop), [`tape.move`](cmd-loop.md#tape-move).
+Changes: the sample library.
+
+```spl alone
+tape.grab back=8 len=2
+```
+
+The song does not change.
+
+See also: [Samples](../samples.md), [`loop.keep`](cmd-loop.md#loop-keep).
 
 ## tape.loop
 
@@ -933,17 +1365,26 @@ See also: [`tape.fresh`](cmd-loop.md#tape-fresh), [`tape.gap`](cmd-loop.md#tape-
 tape.loop [strip=WHOLE] from=NUMBER to=NUMBER
 ```
 
-Join the ends of this stretch of tape so it goes round.
+Makes a part of the tape go round and round.
 
 Table: Arguments of tape.loop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `strip` | whole number | No |  |  |  |
-| `from` | number | Yes |  |  |  |
-| `to` | number | Yes |  |  |  |
+| `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
+| `from` | number | Yes |  |  | The start of the loop, from 0 at the start of the tape to 1 at the end. |
+| `to` | number | Yes |  |  | The end of the loop. With `from=0`, the value 1 takes the loop out. |
 
-See also: [`tape.gap`](cmd-loop.md#tape-gap), [`tape.grab`](cmd-loop.md#tape-grab), [`tape.move`](cmd-loop.md#tape-move), [`tape.out`](cmd-loop.md#tape-out).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.loop from=0.25 to=0.5
+```
+
+The song does not change.
+
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.gap`](cmd-loop.md#tape-gap).
 
 ## tape.move
 
@@ -951,17 +1392,28 @@ See also: [`tape.gap`](cmd-loop.md#tape-gap), [`tape.grab`](cmd-loop.md#tape-gra
 tape.move [strip=WHOLE] i=WHOLE to=WHOLE
 ```
 
-Splice this piece in at another place along the tape.
+Moves a piece of the tape to another place and joins it there.
 
 Table: Arguments of tape.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `strip` | whole number | No |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `to` | whole number | Yes |  |  |  |
+| `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
+| `i` | whole number | Yes |  |  | The piece, counted from 0. |
+| `to` | whole number | Yes |  |  | The new place, counted from 0. |
 
-See also: [`tape.grab`](cmd-loop.md#tape-grab), [`tape.loop`](cmd-loop.md#tape-loop), [`tape.out`](cmd-loop.md#tape-out), [`tape.play`](cmd-loop.md#tape-play).
+Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.cut at=0.25
+tape.cut at=0.5
+tape.move i=2 to=0
+```
+
+The song does not change.
+
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.out`](cmd-loop.md#tape-out).
 
 ## tape.out
 
@@ -969,16 +1421,26 @@ See also: [`tape.grab`](cmd-loop.md#tape-grab), [`tape.loop`](cmd-loop.md#tape-l
 tape.out [strip=WHOLE] i=WHOLE
 ```
 
-Lift this piece off the tape. The pieces either side join up.
+Takes a piece out of the tape and joins the ends.
 
 Table: Arguments of tape.out
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `strip` | whole number | No |  |  |  |
-| `i` | whole number | Yes |  |  |  |
+| `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
+| `i` | whole number | Yes |  |  | The piece, counted from 0. |
 
-See also: [`tape.loop`](cmd-loop.md#tape-loop), [`tape.move`](cmd-loop.md#tape-move), [`tape.play`](cmd-loop.md#tape-play), [`tape.record`](cmd-loop.md#tape-record).
+Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.cut at=0.5
+tape.out i=1
+```
+
+The song does not change.
+
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.fresh`](cmd-loop.md#tape-fresh).
 
 ## tape.play
 
@@ -986,9 +1448,18 @@ See also: [`tape.loop`](cmd-loop.md#tape-loop), [`tape.move`](cmd-loop.md#tape-m
 tape.play
 ```
 
-Run the tape round, or stop the reels.
+Plays the tape in the tape studio, or stops it.
 
-See also: [`tape.move`](cmd-loop.md#tape-move), [`tape.out`](cmd-loop.md#tape-out), [`tape.record`](cmd-loop.md#tape-record), [`tape.reel`](cmd-loop.md#tape-reel).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.play
+```
+
+The song does not change.
+
+See also: [`tape.speed`](cmd-loop.md#tape-speed), [`room.open`](cmd-room.md#room-open).
 
 ## tape.record
 
@@ -996,9 +1467,18 @@ See also: [`tape.move`](cmd-loop.md#tape-move), [`tape.out`](cmd-loop.md#tape-ou
 tape.record
 ```
 
-One pass of the tape as it plays now, recorded over what is there.
+Records one pass of the tape on top of itself, with the echo and the wear that are set.
 
-See also: [`tape.out`](cmd-loop.md#tape-out), [`tape.play`](cmd-loop.md#tape-play), [`tape.reel`](cmd-loop.md#tape-reel), [`tape.reverse`](cmd-loop.md#tape-reverse).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.record
+```
+
+The song does not change.
+
+See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`tape.fresh`](cmd-loop.md#tape-fresh).
 
 ## tape.reel
 
@@ -1006,15 +1486,24 @@ See also: [`tape.out`](cmd-loop.md#tape-out), [`tape.play`](cmd-loop.md#tape-pla
 tape.reel dir=WHOLE
 ```
 
-Turn a reel by hand: the other way round plays the tape backwards.
+Turns a reel of the tape by hand. The tape starts to play if it is stopped.
 
 Table: Arguments of tape.reel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | whole number | Yes |  |  |  |
+| `dir` | whole number | Yes |  |  | The direction: 1 plays the tape forwards and -1 plays it backwards. |
 
-See also: [`tape.play`](cmd-loop.md#tape-play), [`tape.record`](cmd-loop.md#tape-record), [`tape.reverse`](cmd-loop.md#tape-reverse), [`tape.speed`](cmd-loop.md#tape-speed).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.reel dir=-1
+```
+
+The song does not change.
+
+See also: [`tape.speed`](cmd-loop.md#tape-speed).
 
 ## tape.reverse
 
@@ -1022,15 +1511,24 @@ See also: [`tape.play`](cmd-loop.md#tape-play), [`tape.record`](cmd-loop.md#tape
 tape.reverse [on=TRUE]
 ```
 
-Run the tape the other way, every sound from its tail to its start.
+Plays the tape backwards or forwards.
 
 Table: Arguments of tape.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | true or false | No |  |  |  |
+| `on` | true or false | No |  |  | Whether the tape runs backwards. Without it, the command changes from one to the other. |
 
-See also: [`tape.record`](cmd-loop.md#tape-record), [`tape.reel`](cmd-loop.md#tape-reel), [`tape.speed`](cmd-loop.md#tape-speed), [`tape.tool`](cmd-loop.md#tape-tool).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.reverse on=true
+```
+
+The song does not change.
+
+See also: [`tape.speed`](cmd-loop.md#tape-speed), [`loop.reverse`](cmd-loop.md#loop-reverse).
 
 ## tape.speed
 
@@ -1038,15 +1536,24 @@ See also: [`tape.record`](cmd-loop.md#tape-record), [`tape.reel`](cmd-loop.md#ta
 tape.speed value=NUMBER
 ```
 
-How fast the tape runs: half is an octave down, double an octave up.
+Sets the speed of the tape. A slower tape is also lower in pitch.
 
 Table: Arguments of tape.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The speed, from 0.25 to 2.5. 1 is the normal speed, and 0.5 is half speed and an octave down. |
 
-See also: [`tape.reel`](cmd-loop.md#tape-reel), [`tape.reverse`](cmd-loop.md#tape-reverse), [`tape.tool`](cmd-loop.md#tape-tool), [`tape.wear`](cmd-loop.md#tape-wear).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.speed value=0.5
+```
+
+The song does not change.
+
+See also: [`tape.reverse`](cmd-loop.md#tape-reverse), [`tape.reel`](cmd-loop.md#tape-reel).
 
 ## tape.tool
 
@@ -1054,15 +1561,24 @@ See also: [`tape.reel`](cmd-loop.md#tape-reel), [`tape.reverse`](cmd-loop.md#tap
 tape.tool tool=TEXT
 ```
 
-A click on the tape cuts it.
+Chooses what a drag on the tape does.
 
 Table: Arguments of tape.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tool` | string | Yes |  |  |  |
+| `tool` | string | Yes |  |  | The tool: `"cut"`, `"move"` or `"loop"`. |
 
-See also: [`tape.reverse`](cmd-loop.md#tape-reverse), [`tape.speed`](cmd-loop.md#tape-speed), [`tape.wear`](cmd-loop.md#tape-wear).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the screen, not the song.
+
+```spl alone
+room.open name="tape"
+tape.tool tool="loop"
+```
+
+The song does not change.
+
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`tape.move`](cmd-loop.md#tape-move), [`tape.loop`](cmd-loop.md#tape-loop).
 
 ## tape.wear
 
@@ -1070,12 +1586,28 @@ See also: [`tape.reverse`](cmd-loop.md#tape-reverse), [`tape.speed`](cmd-loop.md
 tape.wear value=NUMBER
 ```
 
-Old tape on a tired machine: saturation, wow and flutter, and hiss.
+Sets how worn the tape is. A worn tape distorts, goes in and out of tune, and hisses.
 
 Table: Arguments of tape.wear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes |  |  | The amount, from 0 for a new tape to 1 for a very old one. |
 
-See also: [`tape.speed`](cmd-loop.md#tape-speed), [`tape.tool`](cmd-loop.md#tape-tool).
+Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+
+```spl alone
+room.open name="tape"
+tape.wear value=0.7
+```
+
+The song does not change.
+
+See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`loss.set`](cmd-loop.md#loss-set), [Ageing and loss](../aging.md).
+
+## Related topics
+
+- [Playing live](../live.md)
+- [Samples](../samples.md)
+- [Ageing and loss](../aging.md)
+- [The timeline](../timeline.md)

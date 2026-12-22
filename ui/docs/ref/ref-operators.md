@@ -2,49 +2,152 @@
 
 <!-- reference -->
 
+Lists the operators, the sound sources that a sound is built from, with the models and the controls of each one.
+
+A sound has four operators, A to D. Each one is of one type from this page, and the algorithm of the sound decides which ones are heard. **Cost** counts how much of the shared pool a single note of the operator takes, so a high cost leaves fewer notes at once.
+
+A control with model names after it belongs to those models alone. The basic sources use the common controls of the operator editor, so their entries list no controls here.
+
 ## OSC
 
-Oscillator.
+Plays one repeating wave or a noise. It is the usual source for a sound that a filter shapes. When you choose it, the program puts a TABLE operator with the set BASICS there.
 
-Models: SINE, TRIANGLE, SAW, PULSE, TRI&SAW, PULSE&SAW, WHITE NOISE, METAL, , , , PULSE&TRI, PULSE&TRI&SAW, HALF SINE, ABS SINE, TRI TO SAW, PARABOLIC, EXPO, LOG, STEPS 4, STEPS 8, STEPS 16, ORGAN, FORMANT, BITWISE, ALU, FOLDED SINE, SUPERSAW, ADDITIVE, PINK NOISE, BROWN NOISE, BLUE NOISE, VIOLET NOISE, GREY NOISE, VELVET NOISE, CRACKLE, DIGITAL NOISE, LOOP NOISE, S&H NOISE.
+Models: SINE, TRIANGLE, SAW, PULSE, TRI&SAW, PULSE&SAW, WHITE NOISE, METAL, PULSE&TRI, PULSE&TRI&SAW, HALF SINE, ABS SINE, TRI TO SAW, PARABOLIC, EXPO, LOG, STEPS 4, STEPS 8, STEPS 16, ORGAN, FORMANT, BITWISE, ALU, FOLDED SINE, SUPERSAW, ADDITIVE, PINK NOISE, BROWN NOISE, BLUE NOISE, VIOLET NOISE, GREY NOISE, VELVET NOISE, CRACKLE, DIGITAL NOISE, LOOP NOISE, S&H NOISE.
+
+```spl alone
+track.select t=2
+op.kind k=1 type="OSC"
+```
+
+```result
+song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
+song.tracks[2].patch.ops[1].pos: was 0, now 85
+song.tracks[2].patch.ops[1].table: was "SAW", now "BASICS"
+song.tracks[2].patch.ops[1].posY: was 0, now 64
+and 2 more changes
+```
+
+See also: [`op.shape`](cmd-op.md#op-shape), [Oscillator waves](ref-waves.md), [Filters](ref-filters.md), [The sound of a track](../sound.md).
 
 ## FM
 
-Sine with feedback, for FM.
+Plays a sine that can feed back into itself, which adds harmonics up to a rough saw. It is the operator to use for changing another one, since a pure wave gives a clear result.
+
+```spl alone
+track.select t=2
+op.kind k=0 type="FM"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "FM"
+```
+
+See also: [`op.kind`](cmd-op.md#op-kind), [Operator algorithms](ref-algorithms.md), [`FM6`](ref-operators.md#fm6), [The sound of a track](../sound.md).
 
 ## TABLE
 
-Wavetable.
+Plays a wave set and moves through its frames as the note sounds.
+
+```spl alone
+track.select t=2
+op.kind k=1 type="TABLE"
+```
+
+```result
+song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
+```
+
+See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [A sound with three directions](../cubes.md).
 
 ## PD
 
-Phase distortion.
+Plays a sine read at an uneven speed, which bends it toward brighter waves. The three RESO models add a peak that sounds like a filter.
 
 Models: SAW, SQUARE, PULSE, DOUBLE SINE, SAW-PULSE, RESO 1, RESO 2, RESO 3.
 
+```spl alone
+track.select t=2
+op.kind k=0 type="PD"
+```
+
+```result
+song.tracks[2].patch.ops[0].pos: was 85, now 0
+song.tracks[2].patch.ops[0].table: was "BASICS", now "PD"
+song.tracks[2].patch.ops[0].posY: was 64, now 85
+```
+
+See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [The sound of a track](../sound.md).
+
 ## PLUCK
 
-Plucked string.
+Plays a string started by a burst of noise, a soft push, a pick or a bow, which then dies away.
 
 Models: NOISE, SOFT, PICK, BOWED.
 
+```spl alone
+track.select t=2
+op.kind k=0 type="PLUCK"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "PLUCK"
+```
+
+See also: [`op.kind`](cmd-op.md#op-kind), [`GUITAR`](ref-operators.md#guitar), [Instruments made of parts](../models.md).
+
 ## SAMPLE
 
-Sample from the library.
+Plays a recording from the library or one of your own at the pitch of the note.
+
+```spl alone
+track.select t=2
+op.kind k=0 type="SAMPLE"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
+```
+
+See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), [Samples and slices](../samples.md).
 
 ## VOICE
 
-Formant singer, 1 to 4 voices.
+Sings the words of the track with one to four singers.
+
+```spl alone
+track.select t=2
+op.kind k=0 type="VOICE"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "VOICE"
+song.tracks[2].patch.ops[0].breath: was 0, now 50
+```
+
+See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.type`](cmd-voice.md#voice-type), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
 
 ## DRUM
 
-Analog drum.
+Plays one of twelve synthesized drums.
 
 Models: BOOM KICK, CLUB KICK, BOOM SNARE, CLUB SNARE, TOM, CONGA, RIM, CLAP, CLOSED HAT, OPEN HAT, CYMBAL, COWBELL.
 
+```spl alone
+track.select t=2
+op.kind k=0 type="DRUM"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "DRUM"
+song.tracks[2].patch.ops[0].env.a: was 2, now 0
+song.tracks[2].patch.ops[0].env.s: was 80, now 0
+```
+
+See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [Drum kits and pads](../drum-kits.md).
+
 ## PHYS
 
-Blown, bowed and struck: physical models.
+Computes an instrument that is blown, bowed or struck: strings, reeds, bars, skins, organs and more. A held note keeps sounding as long as the player feeds it.
 
 Models: REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED, VIOLIN, VIOLA, CELLO, ARCO BASS, ACCORDION, HARMONICA, REED ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME DRUM, SHAKER, TAMBOURINE, MATERIAL, TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE, MELODICA, TONEWHEEL, PIPE ORGAN.
 
@@ -52,42 +155,55 @@ Table: Controls of PHYS
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **DRAWBARS** (TONEWHEEL) | 0 to 127 | The drawbars: ballad, jazz, shout, gospel, all out. |
-| **PERC** (TONEWHEEL) | 0 to 127 | Percussion as a note is struck. |
-| **ROTARY** (TONEWHEEL) | 0 to 127 | The speaker: braked, slow, fast. |
-| **CLICK** (TONEWHEEL) | 0 to 127 | The contacts of the keys, clean to dirty. |
-| **DRIVE** (TONEWHEEL) | 0 to 127 | How hard the valves are pushed. |
-| **HARMONIC** (TONEWHEEL) | 0 to 127 | Percussion: the third short, long, the second long, short. |
-| **SCANNER** (TONEWHEEL) | 0 to 127 | Vibrato, then chorus. |
-| **STOPS** (PIPE ORGAN) | 0 to 127 | From one soft flute through the principals to the full organ. |
-| **WIND** (PIPE ORGAN) | 0 to 127 | The pressure in the chest. |
-| **SHAKE** (PIPE ORGAN) | 0 to 127 | The tremulant: the wind shaken. |
-| **VOICING** (PIPE ORGAN) | 0 to 127 | The mouths cut low and dull to high and bright. |
-| **CHIP** (PIPE ORGAN) | 0 to 127 | The air at the mouth as a pipe speaks. |
-| **AIR** (PIPE ORGAN) | 0 to 127 | The wind heard in the tone. |
-| **TEMPER** (PIPE ORGAN) | 0 to 127 | Each pipe a hair out of tune. |
-| **PRESSURE** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Air pressure on the tongues. |
-| **GAP** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Tongue clearance and bend. |
-| **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Air direction between the two banks. |
-| **STRIKE** (15 models) | 0 to 127 | Contact hardness and force. |
-| **PLACE** (13 models) | 0 to 127 | From the rim to the center. |
-| **PRESS** (13 models) | 0 to 127 | Hand tension on the skin. |
-| **ROLL** (13 models) | 0 to 127 | Repeated strokes on a held note. |
-| **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keep collisions going on a held note. |
-| **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Bow direction and speed, still in the middle. |
-| **BREATH** (REED, JET) | 0 to 127 | How hard it is blown. |
-| **BOW** (5 models) | 0 to 127 | How hard the bow presses. |
-| **HARD** (6 models) | 0 to 127 | The mallet, soft felt to hard wood. |
-| **REED** (REED, JET) | 0 to 127 | The reed, soft to stiff. JET: the lip, far to near. |
-| **PLACE** (5 models) | 0 to 127 | Where the bow sits, from the bridge up the string. |
-| **PLACE** (6 models) | 0 to 127 | Where it is struck, the edge to the middle. |
-| **SPEED** (SCANNED) | 0 to 127 | How fast the string moves under the scan. |
-| **DAMP** (26 models) | 0 to 127 | How quickly it dies away. |
-| **NOISE** (REED, JET) | 0 to 127 | Breath in the tone. |
+| **DRAWBARS** (TONEWHEEL) | 0 to 127 | Moves through settings of the drawbars, from a soft ballad to all of them out. |
+| **PERC** (TONEWHEEL) | 0 to 127 | Sets the level of the percussion at the start of a note. |
+| **ROTARY** (TONEWHEEL) | 0 to 127 | Sets the speed of the turning speaker: still, slow or fast. |
+| **CLICK** (TONEWHEEL) | 0 to 127 | Sets how much click the key contacts make. |
+| **DRIVE** (TONEWHEEL) | 0 to 127 | Sets how hard the valve amplifier distorts. |
+| **HARMONIC** (TONEWHEEL) | 0 to 127 | Picks the harmonic of the percussion, the third or the second, and a short or a long fade. |
+| **SCANNER** (TONEWHEEL) | 0 to 127 | Sets the vibrato of the organ, then its chorus at higher values. |
+| **STOPS** (PIPE ORGAN) | 0 to 127 | Adds stops, from one soft flute to the full organ. |
+| **WIND** (PIPE ORGAN) | 0 to 127 | Sets the air pressure in the chest under the pipes. |
+| **SHAKE** (PIPE ORGAN) | 0 to 127 | Sets the depth of the tremulant, which shakes the wind. |
+| **VOICING** (PIPE ORGAN) | 0 to 127 | Sets the cut of the pipe mouths, from dull to bright. |
+| **CHIP** (PIPE ORGAN) | 0 to 127 | Sets the burst of air as each pipe starts to speak. |
+| **AIR** (PIPE ORGAN) | 0 to 127 | Sets how much wind is heard in the held tone. |
+| **TEMPER** (PIPE ORGAN) | 0 to 127 | Puts each pipe a little out of tune with the rest. |
+| **PRESSURE** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the air pressure on the reeds. More air is louder and brighter. |
+| **GAP** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the space between each reed and its frame, which changes how the pitch bends with pressure. |
+| **BANK** (ACCORDION, HARMONICA, REED ORGAN, MELODICA) | 0 to 127 | Sets the direction of the air, which moves between the two banks of reeds. |
+| **STRIKE** (15 models) | 0 to 127 | Sets how hard the hand hits and how firm it is. |
+| **PLACE** (13 models) | 0 to 127 | Sets where the hand lands, from the rim to the center. |
+| **PRESS** (13 models) | 0 to 127 | Sets how hard the other hand presses the skin. |
+| **ROLL** (13 models) | 0 to 127 | Repeats the stroke while the note is held. |
+| **SHAKE** (SHAKER, TAMBOURINE) | 0 to 127 | Keeps the instrument shaking while the note is held. |
+| **SPEED** (VIOLIN, VIOLA, CELLO, ARCO BASS) | 0 to 127 | Sets the direction and the speed of the bow. The middle stops it. |
+| **BREATH** (REED, JET) | 0 to 127 | Sets how hard the player blows. |
+| **BOW** (5 models) | 0 to 127 | Sets how hard the bow presses on the string. |
+| **HARD** (6 models) | 0 to 127 | Sets the hardness of the mallet, from soft felt to hard wood. A harder one is brighter. |
+| **REED** (REED, JET) | 0 to 127 | Sets the stiffness of the reed. For JET it sets the distance of the lip. |
+| **PLACE** (5 models) | 0 to 127 | Sets the place of the bow, from the bridge up the string. |
+| **PLACE** (6 models) | 0 to 127 | Sets where the object is struck, from the edge to the middle. |
+| **SPEED** (SCANNED) | 0 to 127 | Sets how fast the string moves while it is read as a wave. |
+| **DAMP** (26 models) | 0 to 127 | Sets how fast the sound dies away. |
+| **NOISE** (REED, JET) | 0 to 127 | Sets how much breath is in the tone. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="PHYS"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "PHYS"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].posY: was 64, now 40
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Instruments made of parts](../models.md).
 
 ## ADD
 
-Additive: partials with their own envelopes.
+Builds a tone from partials, each with its own level and its own fade. RESYNTH takes the partials from a recording.
 
 Models: DRAWN, RESYNTH.
 
@@ -95,16 +211,28 @@ Table: Controls of ADD
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **PARTIALS** | 0 to 127 | The sixteen partials, drawn. |
-| **TILT** | 0 to 127 | Partial envelopes: left the highs swell late, right they die first. |
-| **STRETCH** | 0 to 127 | The partials pulled apart, as a stiff string or a bell has them. |
-| **MORPH** (RESYNTH) | 0 to 127 | From the drawn partials to the ones found in the sample. |
-| **SAMPLE** (RESYNTH) | 0 to 127 | The sample analysed into partials. |
-| **SPEED** (RESYNTH) | 0 to 127 | How fast it moves through the sample. 0 holds one moment. |
+| **PARTIALS** | 0 to 127 | Sets the level of each of the sixteen partials. |
+| **TILT** | 0 to 127 | Sets how the partials fade over time. On the left the high ones arrive late, and on the right they die first. |
+| **STRETCH** | 0 to 127 | Moves the partials apart, as those of a stiff string or a bell are. |
+| **MORPH** (RESYNTH) | 0 to 127 | Moves from the partials you drew to the ones found in the sample. |
+| **SAMPLE** (RESYNTH) | 0 to 127 | Picks the recording that is analyzed. |
+| **SPEED** (RESYNTH) | 0 to 127 | Sets how fast the sound moves through the recording. At 0 it holds one moment. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="ADD"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "ADD"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+```
+
+See also: [`op.partial`](cmd-op.md#op-partial), [`op.resynth`](cmd-op.md#op-resynth), [`SPECTRA`](ref-operators.md#spectra), [The sound of a track](../sound.md).
 
 ## SPECTRA
 
-Phase vocoder and grains: stretch, hold, cross, scatter.
+Splits a recording into frequency bands or short grains, so that its time and its pitch move apart. It can stretch, hold, blur or scatter the sound.
 
 Models: STRETCH, FREEZE, SMEAR, GRAINS, HOLD, CROSS, PARTICLES, WAVE PARTICLES.
 
@@ -112,32 +240,43 @@ Table: Controls of SPECTRA
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SAMPLE** (7 models) | 0 to 127 | The sample the vocoder reads. |
-| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | The waves the grains are cut from, or the tone CROSS shapes. |
-| **PLACE** (6 models) | 0 to 127 | Where in the sample. Move it to scrub. |
-| **HOLD AT** (HOLD) | 0 to 127 | How far into the sample it plays before it is held. |
-| **SHAPE** (WAVE PARTICLES) | 0 to 127 | Which wave of the set the grains are cut from. |
-| **SPEED** (STRETCH, SMEAR, CROSS) | 0 to 127 | Time through the sample, pitch apart: 0 still, the middle as recorded. |
-| **DRIFT** (HOLD) | 0 to 127 | How far the held moment wanders through the sample. |
-| **BLUR** (5 models) | 0 to 127 | Each band slow to change: the sound smeared in time. |
-| **SIZE** (GRAINS) | 0 to 127 | How long each grain is, 5 ms to 400 ms. |
-| **DENSITY** (GRAINS) | 0 to 127 | Grains begun a second, 2 to 200. |
-| **SPRAY** (GRAINS) | 0 to 127 | The place and start of each grain, thrown by chance. |
-| **SPRD** (GRAINS) | 0 to 127 | The pitch of each grain, thrown up to this many cents. |
-| **SIZE** (PARTICLES, WAVE PARTICLES) | 0 to 127 | How long each grain is, 1 ms to 400 ms. |
-| **RATE** (PARTICLES, WAVE PARTICLES) | 0 to 127 | How often grains come: one a second, up to the pitch of the key. |
-| **SCATTER** (PARTICLES, WAVE PARTICLES) | 0 to 127 | When they come: 0 evenly, 100 by chance. |
-| **SPRD** (PARTICLES, WAVE PARTICLES) | 0 to 127 | The pitch of each grain, thrown: up to an octave. |
-| **WINDOW** (GRAINS, PARTICLES, WAVE PARTICLES) | 0 to 127 | The shape of each grain: square, smooth, or struck. |
-| **WIDTH** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Each grain its own place, left to right. |
-| **VARY** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Each grain its own place in the source, length, window and loudness. |
-| **WAVE** (CROSS) | 0 to 127 | Which wave of the set is the tone. |
-| **DETAIL** (CROSS) | 0 to 127 | How finely the shape of the sample is followed. |
-| **AMOUNT** (CROSS) | 0 to 127 | From the tone as it is to the shape of the sample on it. |
+| **SAMPLE** (7 models) | 0 to 127 | Picks the recording it reads. |
+| **SET** (CROSS, WAVE PARTICLES) | 0 to 127 | Picks the wave set that the grains are cut from, or the tone that CROSS shapes. |
+| **PLACE** (6 models) | 0 to 127 | Sets the place in the recording. Move it to scrub through the sound. |
+| **HOLD AT** (HOLD) | 0 to 127 | Sets how far the recording plays before it holds. |
+| **SHAPE** (WAVE PARTICLES) | 0 to 127 | Picks the wave of the set that the grains are cut from. |
+| **SPEED** (STRETCH, SMEAR, CROSS) | 0 to 127 | Sets how fast time moves through the recording, without a change of pitch. At 0 it stands still, and the middle is the recorded speed. |
+| **DRIFT** (HOLD) | 0 to 127 | Sets how far the held moment wanders through the recording. |
+| **BLUR** (5 models) | 0 to 127 | Slows the change of each band, which smears the sound in time. |
+| **SIZE** (GRAINS) | 0 to 127 | Sets the length of each grain, from 5 to 400 ms. |
+| **DENSITY** (GRAINS) | 0 to 127 | Sets how many grains start each second, from 2 to 200. |
+| **SPRAY** (GRAINS) | 0 to 127 | Scatters the place and the start of each grain. |
+| **SPRD** (GRAINS) | 0 to 127 | Scatters the pitch of each grain by up to this many cents. |
+| **SIZE** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Sets the length of each grain, from 1 to 400 ms. |
+| **RATE** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Sets how often grains come, from one a second up to the pitch of the key. |
+| **SCATTER** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Sets when the grains come, from evenly at 0 to at random at 100. |
+| **SPRD** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Scatters the pitch of each grain by up to an octave. |
+| **WINDOW** (GRAINS, PARTICLES, WAVE PARTICLES) | 0 to 127 | Sets the outline of each grain: square, smooth or struck. |
+| **WIDTH** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Gives each grain its own place from left to right. |
+| **VARY** (PARTICLES, WAVE PARTICLES) | 0 to 127 | Gives each grain its own place in the source, length, outline and level. |
+| **WAVE** (CROSS) | 0 to 127 | Picks the wave of the set that is the tone. |
+| **DETAIL** (CROSS) | 0 to 127 | Sets how closely the tone follows the shape of the recording. |
+| **AMOUNT** (CROSS) | 0 to 127 | Moves from the plain tone to the tone with the shape of the recording on it. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="SPECTRA"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "SPECTRA"
+```
+
+See also: [`op.sample`](cmd-op.md#op-sample), [`op.table`](cmd-op.md#op-table), [`ADD`](ref-operators.md#add), [Samples and slices](../samples.md).
 
 ## VECTOR
 
-Four waves by joystick, or in sequence.
+Mixes four waves of a set by a point you move, or plays the waves of the set one after another.
 
 Models: JOYSTICK, SEQUENCE, SHUFFLE.
 
@@ -145,16 +284,28 @@ Table: Controls of VECTOR
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **SET** | 0 to 127 | The wavetable set: its frames are the sources. |
-| **X** (JOYSTICK) | 0 to 127 | The joystick, left to right. |
-| **Y** (JOYSTICK) | 0 to 127 | The joystick, down to up. |
-| **SPRD** (JOYSTICK) | 0 to 127 | The four sources tuned apart. |
-| **STEP** (SEQUENCE, SHUFFLE) | 0 to 127 | How long each wave lasts, by the tempo: short to long. |
-| **BLEND** (SEQUENCE, SHUFFLE) | 0 to 127 | Steps cut hard, or each wave blending into the next. |
+| **SET** | 0 to 127 | Picks the wave set whose frames are the sources. |
+| **X** (JOYSTICK) | 0 to 127 | Moves the point left and right between the waves. |
+| **Y** (JOYSTICK) | 0 to 127 | Moves the point down and up between the waves. |
+| **SPRD** (JOYSTICK) | 0 to 127 | Puts the four waves out of tune with each other. |
+| **STEP** (SEQUENCE, SHUFFLE) | 0 to 127 | Sets how long each wave lasts, in time with the song. |
+| **BLEND** (SEQUENCE, SHUFFLE) | 0 to 127 | Sets how the steps change, from a hard cut to a smooth blend. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="VECTOR"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "VECTOR"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+```
+
+See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [A sound with three directions](../cubes.md).
 
 ## SPLICE
 
-A sampled attack, a synthesised sustain.
+Plays the start of a recording and then continues with a synthesized wave. The held note lasts as long as the key is down.
 
 Models: SAW, SQUARE, PULSE, TRIANGLE, SINE.
 
@@ -162,16 +313,29 @@ Table: Controls of SPLICE
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **ATTACK** | 0 to 127 | The sampled attack. |
-| **JOIN** | 0 to 127 | How long the attack plays before the sustain takes over. |
-| **TONE** | 0 to 127 | How bright the sustain is. |
-| **MIX** | 0 to 127 | How loud the attack is against the sustain. |
-| **PW** (PULSE) | 0 to 127 | Pulse width. |
-| **START** | 0 to 127 | Where in the sample the attack starts. |
+| **ATTACK** | 0 to 127 | Picks the recording for the attack. |
+| **JOIN** | 0 to 127 | Sets how long the recording plays before the wave takes over. |
+| **TONE** | 0 to 127 | Sets the brightness of the held wave. |
+| **MIX** | 0 to 127 | Sets the level of the attack against the held wave. |
+| **PW** (PULSE) | 0 to 127 | Sets the width of the pulse. |
+| **START** | 0 to 127 | Sets the place in the recording where the attack starts. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="SPLICE"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "SPLICE"
+song.tracks[2].patch.ops[0].pos: was 85, now 40
+song.tracks[2].patch.ops[0].posY: was 64, now 90
+```
+
+See also: [`op.sample`](cmd-op.md#op-sample), [`SAMPLE`](ref-operators.md#sample), [`OSC`](ref-operators.md#osc), [Samples and slices](../samples.md).
 
 ## SHAPER
 
-Waveshaping, and a complex oscillator that folds.
+Sends a sine through a curve, which adds harmonics as it gets louder. COMPLEX folds a wave that a second oscillator bends.
 
 Models: HARMONIC, CURVE, COMPLEX.
 
@@ -179,19 +343,31 @@ Table: Controls of SHAPER
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **CURVE** (HARMONIC, CURVE) | 0 to 127 | HARMONIC: a bar a harmonic. CURVE: the transfer curve, drawn. |
-| **DRIVE** (HARMONIC, CURVE) | 0 to 127 | How far the sine is pushed into the curve. |
-| **FOLD** (COMPLEX) | 0 to 127 | How far the wave is folded back on itself. |
-| **ENV** | 0 to 127 | The envelope pushes it further: brighter when louder. |
-| **BIAS** (HARMONIC, CURVE) | 0 to 127 | Pushed off centre: the even harmonics. |
-| **SYMMETRY** (COMPLEX) | 0 to 127 | The folds pushed off centre: the even harmonics. |
-| **FM** (COMPLEX) | 0 to 127 | How hard the modulation oscillator bends the wave. |
-| **RATIO** (COMPLEX) | 0 to 127 | The modulation oscillator against the note, a quarter to eight times. |
-| **TIMBRE** (COMPLEX) | 0 to 127 | The wave before the folder: sine, then triangle, then square. |
+| **CURVE** (HARMONIC, CURVE) | 0 to 127 | Sets the level of each harmonic in HARMONIC, or the curve itself in CURVE. |
+| **DRIVE** (HARMONIC, CURVE) | 0 to 127 | Sets how far the sine is pushed into the curve. |
+| **FOLD** (COMPLEX) | 0 to 127 | Sets how far the wave is folded back on itself. |
+| **ENV** | 0 to 127 | Lets the envelope push the wave further, so loud parts are brighter. |
+| **BIAS** (HARMONIC, CURVE) | 0 to 127 | Moves the sine off center, which adds even harmonics. |
+| **SYMMETRY** (COMPLEX) | 0 to 127 | Moves the folds off center, which adds even harmonics. |
+| **FM** (COMPLEX) | 0 to 127 | Sets how strongly the second oscillator bends the wave. |
+| **RATIO** (COMPLEX) | 0 to 127 | Sets the pitch of the second oscillator, from a quarter to eight times the note. |
+| **TIMBRE** (COMPLEX) | 0 to 127 | Sets the wave before the folder, from sine through triangle to square. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="SHAPER"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "SHAPER"
+song.tracks[2].patch.ops[0].pos: was 85, now 100
+```
+
+See also: [`op.partial`](cmd-op.md#op-partial), [`FM`](ref-operators.md#fm), [`OSC`](ref-operators.md#osc), [The sound of a track](../sound.md).
 
 ## FORMANT
 
-Formant waves: FOF, VOSIM, LPC.
+Plays a buzz with the resonances of a mouth, for tones like vowels. LPC SAMPLE follows the speech of a recording.
 
 Models: FOF, VOSIM, LPC, LPC SAMPLE.
 
@@ -199,19 +375,31 @@ Table: Controls of FORMANT
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **VOWEL** (FOF, LPC) | 0 to 127 | The vowel, A E I O U. |
-| **FORMANT** (VOSIM) | 0 to 127 | The formant, low to high. |
-| **PLACE** (LPC SAMPLE) | 0 to 127 | Where in the sample. Move it to scrub. |
-| **SIZE** (FOF, LPC) | 0 to 127 | The throat, big to small. |
-| **PULSES** (VOSIM) | 0 to 127 | Pulses a period, 1 to 8. |
-| **SPEED** (LPC SAMPLE) | 0 to 127 | How fast it moves through the sample. 0 holds one moment. |
-| **EDGE** (FOF, VOSIM) | 0 to 127 | Soft to buzzy. |
-| **BREATH** (LPC, LPC SAMPLE) | 0 to 127 | From a buzz to a whisper. |
-| **SAMPLE** (LPC SAMPLE) | 0 to 127 | The speech the predictor follows. |
+| **VOWEL** (FOF, LPC) | 0 to 127 | Moves through the vowels "A E I O U". |
+| **FORMANT** (VOSIM) | 0 to 127 | Sets the pitch of the resonance. |
+| **PLACE** (LPC SAMPLE) | 0 to 127 | Sets the place in the recording. Move it to scrub through the speech. |
+| **SIZE** (FOF, LPC) | 0 to 127 | Sets the size of the throat, from big to small. |
+| **PULSES** (VOSIM) | 0 to 127 | Sets how many pulses are in each cycle, from 1 to 8. |
+| **SPEED** (LPC SAMPLE) | 0 to 127 | Sets how fast the speech moves. At 0 it holds one moment. |
+| **EDGE** (FOF, VOSIM) | 0 to 127 | Sets the edge of the tone, from soft to buzzing. |
+| **BREATH** (LPC, LPC SAMPLE) | 0 to 127 | Moves from a buzz to a whisper. |
+| **SAMPLE** (LPC SAMPLE) | 0 to 127 | Picks the speech it follows. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="FORMANT"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "FORMANT"
+song.tracks[2].patch.ops[0].posZ: was 0, now 64
+```
+
+See also: [`op.sample`](cmd-op.md#op-sample), [`VOICE`](ref-operators.md#voice), [Filters](ref-filters.md), [`voices`](lib-course.md#voices).
 
 ## CHAOS
 
-Chaotic oscillators and maps.
+Plays equations that never quite repeat. A low **CHAOS** gives a steady tone, and a high one turns it into noise.
 
 Models: BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG.
 
@@ -219,12 +407,24 @@ Table: Controls of CHAOS
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **CHAOS** | 0 to 127 | From a steady orbit to chaos. |
-| **SMOOTH** (LOGISTIC, BOOMERANG) | 0 to 127 | The steps of the map glided. |
+| **CHAOS** | 0 to 127 | Moves from a steady cycle to an unstable one. |
+| **SMOOTH** (LOGISTIC, BOOMERANG) | 0 to 127 | Glides between the steps, which darkens the tone. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="CHAOS"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "CHAOS"
+song.tracks[2].patch.ops[0].pos: was 85, now 30
+```
+
+See also: [`op.kind`](cmd-op.md#op-kind), [`OSC`](ref-operators.md#osc), [Filters](ref-filters.md), [The sound of a track](../sound.md).
 
 ## FM6
 
-Six-operator FM: 32 algorithms, its banks read.
+Plays a complete voice of six sines that change each other, with 32 ways to connect them. It reads the voice banks of six-operator FM synthesizers.
 
 Models: CLEAN, VINTAGE.
 
@@ -232,13 +432,26 @@ Table: Controls of FM6
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **VOICE** | 0 to 127 | The six operators: algorithm, envelopes, ratios, levels. |
-| **BRIGHT** | 0 to 127 | The modulators louder or softer: brighter or darker. |
-| **TIME** | 0 to 127 | Every envelope slower or faster. |
+| **VOICE** | 0 to 127 | Opens the six sines: how they connect, their envelopes, pitches and levels. |
+| **BRIGHT** | 0 to 127 | Raises or lowers the modulators, which makes the voice brighter or darker. |
+| **TIME** | 0 to 127 | Makes every envelope of the voice slower or faster. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="FM6"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "FM6"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].fm: added a list of 155
+```
+
+See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM4`](ref-operators.md#fm4), [The sound of a track](../sound.md).
 
 ## FM4
 
-Four-operator FM: eight waves, its banks read.
+Plays a complete voice of four operators with eight waves to choose from. It reads the voice banks of four-operator FM synthesizers.
 
 Models: CLEAN, VINTAGE.
 
@@ -246,13 +459,26 @@ Table: Controls of FM4
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **VOICE** | 0 to 127 | The four operators: waves, envelopes, ratios, levels. |
-| **BRIGHT** | 0 to 127 | The modulators louder or softer: brighter or darker. |
-| **TIME** | 0 to 127 | Every envelope slower or faster. |
+| **VOICE** | 0 to 127 | Opens the four operators: their waves, envelopes, pitches and levels. |
+| **BRIGHT** | 0 to 127 | Raises or lowers the modulators, which makes the voice brighter or darker. |
+| **TIME** | 0 to 127 | Makes every envelope of the voice slower or faster. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="FM4"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "FM4"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].fm: added a list of 116
+```
+
+See also: [`fm.import`](cmd-op.md#fm-import), [`fm.op`](cmd-op.md#fm-op), [`FM6`](ref-operators.md#fm6), [The sound of a track](../sound.md).
 
 ## PIANO
 
-A grand piano, modelled: hammer, strings, board.
+Computes a grand piano from its hammers, strings and soundboard, with no recordings.
 
 Models: GRAND 3.
 
@@ -260,17 +486,32 @@ Table: Controls of PIANO
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **HAMMER** | 0 to 127 | The felt, soft to hard. Harder is brighter. |
-| **STRIKE** | 0 to 127 | Where the hammer meets the string, near the end or further in. |
-| **STIFF** | 0 to 127 | How stiff the strings are: their partials pulled sharp. |
-| **DETUNE** | 0 to 127 | The strings of a key tuned apart. 12 is as the grand was tuned. |
-| **DECAY** | 0 to 127 | How long the strings ring. |
-| **BODY** | 0 to 127 | The ring of the soundboard and the knock of the case. |
-| **LID** | 0 to 127 | The lid, open at 0, shut at 100. |
+| **HAMMER** | 0 to 127 | Sets the hardness of the felt. A harder hammer is brighter. |
+| **STRIKE** | 0 to 127 | Sets where the hammer meets the string, from near the end to further in. |
+| **STIFF** | 0 to 127 | Sets the stiffness of the strings, which pulls their partials sharp. |
+| **DETUNE** | 0 to 127 | Sets how far apart the strings of one key are tuned. A value of 12 is as the measured piano. |
+| **DECAY** | 0 to 127 | Sets how long the strings ring. |
+| **BODY** | 0 to 127 | Sets how much the soundboard rings and the case knocks. |
+| **LID** | 0 to 127 | Sets the lid, from open at 0 to shut at 100. A shut lid is darker. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="PIANO"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "PIANO"
+song.tracks[2].patch.ops[0].pos: was 85, now 58
+song.tracks[2].patch.ops[0].posY: was 64, now 66
+song.tracks[2].patch.ops[0].posZ: was 0, now 60
+and 2 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`STRUCK`](ref-operators.md#struck), [Instruments made of parts](../models.md).
 
 ## WIND
 
-Wind simulated: a reed, a cone, a player.
+Computes a saxophone, a woodwind or a flute from its reed or air jet, its tube and its player.
 
 Models: SOPRANO, ALTO, TENOR, BARITONE, OBOE, ENGLISH HORN, BASSOON, CONTRABASSOON, CLARINET, BASS CLARINET, FLUTE, PICCOLO, RECORDER, PAN PIPES, SHAKUHACHI, OCARINA.
 
@@ -278,21 +519,36 @@ Table: Controls of WIND
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **BREATH** | 0 to 127 | How hard it is blown. Too little and only air comes. |
-| **LIP** (10 models) | 0 to 127 | The embouchure: loose and dark to tight and thin, then bitten shut. |
-| **LIP** (6 models) | 0 to 127 | Where the jet aims: on the edge, hollow, to off it, full. |
-| **REED** (10 models) | 0 to 127 | The reed, soft to hard. |
-| **JET** (6 models) | 0 to 127 | How far the air travels to the edge: near and bright to far and dark. |
-| **TONGUE** | 0 to 127 | How each note starts, breath alone to a hard tongue. |
-| **NOISE** | 0 to 127 | Air in the tone. |
-| **GROWL** (10 models) | 0 to 127 | The player hums into the horn. |
-| **FLUTTER** (6 models) | 0 to 127 | The tongue rolls. |
-| **THROAT** (10 models) | 0 to 127 | The vocal tract: open, or tuned to the note for altissimo. |
-| **PULSE** (6 models) | 0 to 127 | Vibrato of the breath. |
+| **BREATH** | 0 to 127 | Sets how hard the player blows. Too little gives air with no note. |
+| **LIP** (10 models) | 0 to 127 | Sets how tight the lips are on the reed, from loose and dark to tight and thin. |
+| **LIP** (6 models) | 0 to 127 | Sets where the air meets the edge, from hollow to full. |
+| **REED** (10 models) | 0 to 127 | Sets the hardness of the reed. |
+| **JET** (6 models) | 0 to 127 | Sets how far the air travels to the edge, from near and bright to far and dark. |
+| **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
+| **NOISE** | 0 to 127 | Sets how much air is in the tone. |
+| **GROWL** (10 models) | 0 to 127 | Adds the hum of the player to the tone. |
+| **FLUTTER** (6 models) | 0 to 127 | Adds a roll of the tongue. |
+| **THROAT** (10 models) | 0 to 127 | Tunes the throat of the player to the note, which helps the highest notes speak. |
+| **PULSE** (6 models) | 0 to 127 | Sets the depth of a vibrato made by the breath. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="WIND"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "WIND"
+song.tracks[2].patch.ops[0].wave: was 0, now 2
+song.tracks[2].patch.ops[0].pos: was 85, now 80
+song.tracks[2].patch.ops[0].cons: was 100, now 60
+and 5 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`BRASS`](ref-operators.md#brass), [Instruments made of parts](../models.md).
 
 ## BRASS
 
-Brass simulated: lips, a mouthpiece, a bore, a bell.
+Computes a brass instrument from the lips of the player, the mouthpiece, the tube and the bell.
 
 Models: TRUMPET, FLUGEL, TROMBONE, HORN, TUBA.
 
@@ -300,19 +556,34 @@ Table: Controls of BRASS
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **BREATH** | 0 to 127 | How hard it is blown. Too little and the lips only buzz. |
-| **LIP** | 0 to 127 | Lip tension: on the note at the middle, a slot down or up at the ends. |
-| **VALVE** (TRUMPET, FLUGEL, HORN, TUBA) | 0 to 127 | Valves part way down: a choked, nasal tone. |
-| **SLIDE** (TROMBONE) | 0 to 127 | How the slide moves between notes: quick, or a smear. |
-| **BRASS** | 0 to 127 | How readily it blares when loud: none at 0, as built at the middle. |
-| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Open, then straight, cup and harmon mutes. |
-| **HAND** (HORN) | 0 to 127 | The hand in the bell: out, in, then stopped. |
-| **TONGUE** | 0 to 127 | How each note starts, breath alone to a hard tongue. |
-| **FLUTTER** | 0 to 127 | The tongue rolls: a flutter in the tone. |
+| **BREATH** | 0 to 127 | Sets how hard the player blows. Too little gives a buzz of the lips with no note. |
+| **LIP** | 0 to 127 | Sets the tension of the lips. The middle plays the note, and the ends jump to the next tone of the tube. |
+| **VALVE** (TRUMPET, FLUGEL, HORN, TUBA) | 0 to 127 | Presses the valves part way, for a choked, nasal tone. |
+| **SLIDE** (TROMBONE) | 0 to 127 | Sets how the slide moves between notes, from quick to a long smear. |
+| **BRASS** | 0 to 127 | Sets how much the tone blares when it is loud. At 0 it never does. |
+| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Moves from no mute through straight and cup to harmon mutes. |
+| **HAND** (HORN) | 0 to 127 | Moves the hand in the bell from out to in and then to fully stopped. |
+| **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
+| **FLUTTER** | 0 to 127 | Adds a roll of the tongue. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="BRASS"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "BRASS"
+song.tracks[2].patch.ops[0].pos: was 85, now 90
+song.tracks[2].patch.ops[0].cons: was 100, now 70
+song.tracks[2].patch.ops[0].damp: was 40, now 50
+and 1 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Instruments made of parts](../models.md).
 
 ## BUILT
 
-Instruments built of parts: a struck string, a saxoflute.
+Computes instruments joined from parts of others, such as a hammer that strikes a string which sings through a mouth. You can also describe one of your own.
 
 Models: STRUCK, PLUCKED, CLAVI, BOWED BAR, REED PIPE, FLUTEPIANO, HAMMER VOX, TROMBORGAN, SAXOFLUTE, KETTLE, PICKUP, SLAP TUBE, BOWED PLATE, WIND HARP, PREPARED.
 
@@ -320,64 +591,79 @@ Table: Controls of BUILT
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **HAMMER** (STRUCK) | 0 to 127 | The felt, soft to hard. Harder is brighter. |
-| **QUILL** (PLUCKED) | 0 to 127 | The plectrum, soft leather to hard quill. |
-| **TANGENT** (CLAVI) | 0 to 127 | How hard the tangent is, soft leather to brass. |
-| **BOW** (BOWED BAR, BOWED PLATE) | 0 to 127 | How hard the bow presses. |
-| **BITE** (REED PIPE) | 0 to 127 | The lip on the reed: open and loud to pinched and thin. |
-| **AIR** (FLUTEPIANO) | 0 to 127 | How far the jet travels before it meets the edge. |
-| **VOWEL** (HAMMER VOX) | 0 to 127 | The vowel the string sings through: A, I, U, E, then O. |
-| **LIP** (TROMBORGAN) | 0 to 127 | Lip tension: loose and dark to tight and bright. |
-| **REED** (SAXOFLUTE) | 0 to 127 | The reed, soft to stiff. |
-| **MALLET** (KETTLE) | 0 to 127 | The mallet, soft felt to hard wood. |
-| **HAMMER** (PICKUP) | 0 to 127 | The hammer, soft to hard. |
-| **SLAP** (SLAP TUBE) | 0 to 127 | How fast the paddle comes down. |
-| **WIND** (WIND HARP) | 0 to 127 | How strong the wind is. |
-| **HAMMER** (PREPARED) | 0 to 127 | How fast the hammer flies. |
-| **STRIKE** (STRUCK) | 0 to 127 | Where the hammer meets the strings, near the end or further in. |
-| **PLACE** (PLUCKED) | 0 to 127 | Where it is plucked, near the bridge or toward the middle. |
-| **PRESS** (CLAVI) | 0 to 127 | How far the key presses the tangent into the string. |
-| **SPEED** (BOWED BAR, BOWED PLATE) | 0 to 127 | How fast the bow moves. |
-| **REED** (REED PIPE) | 0 to 127 | The reed, soft to stiff. |
-| **RING** (FLUTEPIANO) | 0 to 127 | How long the strings ring on after the breath. |
-| **HAMMER** (HAMMER VOX) | 0 to 127 | The hammer, soft to hard. |
-| **BUZZ** (TROMBORGAN) | 0 to 127 | How hard the lips close: smooth to brassy. |
-| **JET** (SAXOFLUTE) | 0 to 127 | How hard the jet drives the bore beside the reed. |
-| **STRIKE** (KETTLE) | 0 to 127 | Where the mallet meets the head, the middle or near the rim. |
-| **PLACE** (PICKUP) | 0 to 127 | Where it is struck, near the bridge or toward the middle. |
-| **FOAM** (SLAP TUBE) | 0 to 127 | The paddle, soft foam to hard: how long it stays on the pipe. |
-| **SPREAD** (WIND HARP) | 0 to 127 | How many partials of the string the wind stirs. |
-| **SCREW** (PREPARED) | 0 to 127 | How heavy the screw is: further from a piano, nearer a bell. |
-| **DETUNE** (STRUCK) | 0 to 127 | The three strings of a key tuned apart. |
-| **DECAY** (PLUCKED, HAMMER VOX) | 0 to 127 | How long the string rings. |
-| **DAMP** (CLAVI) | 0 to 127 | The yarn on the strings: how quickly a note dies. |
-| **PLACE** (BOWED BAR) | 0 to 127 | Where the bow meets the bar, the end or further in. |
-| **MOUTH** (REED PIPE) | 0 to 127 | The mouth of the player, small to large. |
-| **EDGE** (FLUTEPIANO) | 0 to 127 | Where the jet meets the edge: breathy to hollow. |
-| **BITE** (SAXOFLUTE) | 0 to 127 | The lip on the reed: open and loud to pinched and thin. |
-| **KETTLE** (KETTLE) | 0 to 127 | The air in the kettle, a little to a lot. |
-| **STIFF** (PICKUP) | 0 to 127 | How stiff the string is: its partials pulled sharp. |
-| **WIDTH** (SLAP TUBE) | 0 to 127 | How wide the pipe is. A wide one is mellower. |
-| **GRAIN** (BOWED PLATE) | 0 to 127 | How rough the hair is. |
-| **GUST** (WIND HARP) | 0 to 127 | How far the wind rises and falls. |
-| **NUT** (PREPARED) | 0 to 127 | How loose the nut is, tight to barely touching. |
-| **DECAY** (STRUCK, PREPARED) | 0 to 127 | How long the strings ring. |
-| **BRIGHT** (PLUCKED, CLAVI) | 0 to 127 | How much of the top the bridge lets through. |
-| **RING** (BOWED BAR) | 0 to 127 | How long the bar rings after the bow lifts. |
-| **BORE** (REED PIPE) | 0 to 127 | The bore, narrow and reedy to wide and dark. |
-| **GLIDE** (HAMMER VOX) | 0 to 127 | How fast the tract moves between vowels. |
-| **EDGE** (SAXOFLUTE) | 0 to 127 | How far the jet travels before it meets the edge. |
-| **DECAY** (KETTLE) | 0 to 127 | How long the head rings. |
-| **DECAY** (PICKUP) | 0 to 127 | How long the string rings. |
-| **WALLS** (SLAP TUBE) | 0 to 127 | What the pipe is made of, cardboard to glass. |
-| **RING** (BOWED PLATE) | 0 to 127 | How long the plate rings after the bow lifts. |
-| **HISS** (WIND HARP) | 0 to 127 | The breath of the wind itself through the string. |
-| **BRIDGE** (STRUCK) | 0 to 127 | How much the bridge gives: the strings pass their ring between them. |
-| **ROOM** (SLAP TUBE, BOWED PLATE, WIND HARP, PREPARED) | 0 to 127 | How much of the room is heard. |
+| **HAMMER** (STRUCK) | 0 to 127 | Sets the hardness of the felt. A harder hammer is brighter. |
+| **QUILL** (PLUCKED) | 0 to 127 | Sets the hardness of the quill that plucks, from leather to hard. |
+| **TANGENT** (CLAVI) | 0 to 127 | Sets the hardness of the metal blade that hits the string. |
+| **BOW** (BOWED BAR, BOWED PLATE) | 0 to 127 | Sets how hard the bow presses. |
+| **BITE** (REED PIPE) | 0 to 127 | Sets the lip on the reed, from open and loud to pinched and thin. |
+| **AIR** (FLUTEPIANO) | 0 to 127 | Sets how far the air travels before it meets the edge. |
+| **VOWEL** (HAMMER VOX) | 0 to 127 | Moves through the vowels "A I U E O" that the string sings. |
+| **LIP** (TROMBORGAN) | 0 to 127 | Sets the tension of the lips, from loose and dark to tight and bright. |
+| **REED** (SAXOFLUTE) | 0 to 127 | Sets the stiffness of the reed. |
+| **MALLET** (KETTLE) | 0 to 127 | Sets the hardness of the mallet, from felt to wood. |
+| **HAMMER** (PICKUP) | 0 to 127 | Sets the hardness of the hammer. |
+| **SLAP** (SLAP TUBE) | 0 to 127 | Sets how fast the paddle comes down on the pipe. |
+| **WIND** (WIND HARP) | 0 to 127 | Sets the strength of the wind. |
+| **HAMMER** (PREPARED) | 0 to 127 | Sets how fast the hammer flies at the string. |
+| **STRIKE** (STRUCK) | 0 to 127 | Sets where the hammer meets the strings, from near the end to further in. |
+| **PLACE** (PLUCKED) | 0 to 127 | Sets where the string is plucked, from near the bridge toward the middle. |
+| **PRESS** (CLAVI) | 0 to 127 | Sets how far the key pushes the blade into the string. |
+| **SPEED** (BOWED BAR, BOWED PLATE) | 0 to 127 | Sets how fast the bow moves. |
+| **REED** (REED PIPE) | 0 to 127 | Sets the stiffness of the reed. |
+| **RING** (FLUTEPIANO) | 0 to 127 | Sets how long the strings ring after the breath stops. |
+| **HAMMER** (HAMMER VOX) | 0 to 127 | Sets the hardness of the hammer. |
+| **BUZZ** (TROMBORGAN) | 0 to 127 | Sets how hard the lips close, from smooth to brassy. |
+| **JET** (SAXOFLUTE) | 0 to 127 | Sets how strongly the air jet drives the tube beside the reed. |
+| **STRIKE** (KETTLE) | 0 to 127 | Sets where the mallet meets the skin, from the middle to near the rim. |
+| **PLACE** (PICKUP) | 0 to 127 | Sets where the string is struck, from near the bridge toward the middle. |
+| **FOAM** (SLAP TUBE) | 0 to 127 | Sets the hardness of the paddle, which changes how long it stays on the pipe. |
+| **SPREAD** (WIND HARP) | 0 to 127 | Sets how many partials of the string the wind stirs. |
+| **SCREW** (PREPARED) | 0 to 127 | Sets the weight of the screw on the string. A heavy one sounds more like a bell. |
+| **DETUNE** (STRUCK) | 0 to 127 | Sets how far apart the three strings of a key are tuned. |
+| **DECAY** (PLUCKED, HAMMER VOX) | 0 to 127 | Sets how long the string rings. |
+| **DAMP** (CLAVI) | 0 to 127 | Sets how fast the yarn on the strings stops a note. |
+| **PLACE** (BOWED BAR) | 0 to 127 | Sets where the bow meets the bar, from the end to further in. |
+| **MOUTH** (REED PIPE) | 0 to 127 | Sets the size of the mouth of the player. |
+| **EDGE** (FLUTEPIANO) | 0 to 127 | Sets where the air meets the edge, from breathy to hollow. |
+| **BITE** (SAXOFLUTE) | 0 to 127 | Sets the lip on the reed, from open and loud to pinched and thin. |
+| **KETTLE** (KETTLE) | 0 to 127 | Sets how much air the kettle holds. |
+| **STIFF** (PICKUP) | 0 to 127 | Sets the stiffness of the string, which pulls its partials sharp. |
+| **WIDTH** (SLAP TUBE) | 0 to 127 | Sets the width of the pipe. A wide one is mellower. |
+| **GRAIN** (BOWED PLATE) | 0 to 127 | Sets how rough the hair of the bow is. |
+| **GUST** (WIND HARP) | 0 to 127 | Sets how far the wind rises and falls. |
+| **NUT** (PREPARED) | 0 to 127 | Sets how loose the nut on the string is, from tight to barely touching. |
+| **DECAY** (STRUCK, PREPARED) | 0 to 127 | Sets how long the strings ring. |
+| **BRIGHT** (PLUCKED, CLAVI) | 0 to 127 | Sets how much treble the bridge lets through. |
+| **RING** (BOWED BAR) | 0 to 127 | Sets how long the bar rings after the bow lifts. |
+| **BORE** (REED PIPE) | 0 to 127 | Sets the width of the tube, from narrow and reedy to wide and dark. |
+| **GLIDE** (HAMMER VOX) | 0 to 127 | Sets how fast the mouth moves between vowels. |
+| **EDGE** (SAXOFLUTE) | 0 to 127 | Sets how far the air travels before it meets the edge. |
+| **DECAY** (KETTLE) | 0 to 127 | Sets how long the skin rings. |
+| **DECAY** (PICKUP) | 0 to 127 | Sets how long the string rings. |
+| **WALLS** (SLAP TUBE) | 0 to 127 | Sets the material of the pipe, from cardboard to glass. |
+| **RING** (BOWED PLATE) | 0 to 127 | Sets how long the plate rings after the bow lifts. |
+| **HISS** (WIND HARP) | 0 to 127 | Sets how much of the wind itself is heard. |
+| **BRIDGE** (STRUCK) | 0 to 127 | Sets how much the bridge moves, which passes the ring from string to string. |
+| **ROOM** (SLAP TUBE, BOWED PLATE, WIND HARP, PREPARED) | 0 to 127 | Sets how much of the room is heard. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="BUILT"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "BUILT"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].cons: was 100, now 50
+song.tracks[2].patch.ops[0].breath: was 0, now 50
+and 2 more changes
+```
+
+See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phys), [`STRUCK`](ref-operators.md#struck), [Instruments made of parts](../models.md).
 
 ## GUITAR
 
-Guitars modelled: strings, a pluck, a body or a pickup.
+Computes guitars, basses, a harp and other plucked strings, each with its own body or pickup.
 
 Models: NYLON, STEEL, ELECTRIC, BASS, PICKED BASS, UPRIGHT, HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO, DULCIMER.
 
@@ -385,17 +671,31 @@ Table: Controls of GUITAR
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **PICK** | 0 to 127 | What plucks: flesh, a nail, then a hard pick. |
-| **PLUCK** | 0 to 127 | Where it is plucked: near the bridge, or over the neck. |
-| **NECK** (11 models) | 0 to 127 | Where the hand plays: first position, or up the neck. |
-| **DECAY** | 0 to 127 | How long the strings ring. Low is muted. |
-| **BODY** (11 models) | 0 to 127 | How much the body rings, knocks and takes from the strings. |
-| **PICKUP** (ELECTRIC, BASS, PICKED BASS) | 0 to 127 | Where the pickup sits: by the bridge, thin, to the neck, full. |
-| **SYMPATHY** | 0 to 127 | The other open strings ringing along. |
+| **PICK** | 0 to 127 | Sets what plucks the string, from flesh through a nail to a hard pick. |
+| **PLUCK** | 0 to 127 | Sets where the string is plucked, from near the bridge to over the neck. |
+| **NECK** (11 models) | 0 to 127 | Sets where on the neck the hand plays the notes. |
+| **DECAY** | 0 to 127 | Sets how long the strings ring. A low value is muted. |
+| **BODY** (11 models) | 0 to 127 | Sets how much the body rings and knocks. |
+| **PICKUP** (ELECTRIC, BASS, PICKED BASS) | 0 to 127 | Sets the place of the pickup, from thin at the bridge to full at the neck. |
+| **SYMPATHY** | 0 to 127 | Sets how much the other open strings ring along. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="GUITAR"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "GUITAR"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].cons: was 100, now 50
+song.tracks[2].patch.ops[0].damp: was 40, now 50
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PLUCK`](ref-operators.md#pluck), [Instruments made of parts](../models.md).
 
 ## STRUCK
 
-Electric pianos, harpsichord, mallets and bells, modelled.
+Computes electric pianos, a harpsichord, mallet instruments and bells from the way each one vibrates.
 
 Models: TINE, REED, PIANET, CLAVINET, HARPSICHORD, STAGE GRAND, MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN, UPRIGHT, GRAND.
 
@@ -403,15 +703,36 @@ Table: Controls of STRUCK
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **HAMMER** (7 models) | 0 to 127 | What strikes: soft to hard. The middle is as it was measured. |
-| **PLECTRUM** (HARPSICHORD) | 0 to 127 | The quill, soft to hard. |
-| **MALLET** (10 models) | 0 to 127 | What strikes: soft yarn to hard plastic. |
-| **PLACE** | 0 to 127 | Where it is struck or plucked. |
-| **PICKUP** (TINE, REED, PIANET) | 0 to 127 | The pickup: level with the tine or reed, mellow; to one side, barking. |
-| **STIFF** (5 models) | 0 to 127 | How stiff the strings are: their partials pulled sharp. |
-| **TUBE** (MARIMBA, VIBES, XYLOPHONE, CELESTA) | 0 to 127 | The resonators under the bars, shut to open. |
-| **DECAY** | 0 to 127 | How long it rings. 50 as measured. |
-| **NOISE** | 0 to 127 | The knock of the blow and the thump of the frame. |
-| **MOTOR** (VIBES) | 0 to 127 | The fans in the resonators: still at 0, then slow to fast. |
-| **TREMOLO** (TINE, REED) | 0 to 127 | The tremolo built into the piano, off at 0, then deeper. |
-| **4 FOOT** (HARPSICHORD) | 0 to 127 | A second choir of strings an octave up. |
+| **HAMMER** (7 models) | 0 to 127 | Sets the hardness of the hammer. The middle is as measured. |
+| **PLECTRUM** (HARPSICHORD) | 0 to 127 | Sets the hardness of the quill that plucks the string. |
+| **MALLET** (10 models) | 0 to 127 | Sets the hardness of the mallet, from soft yarn to hard plastic. |
+| **PLACE** | 0 to 127 | Sets where the instrument is struck or plucked. |
+| **PICKUP** (TINE, REED, PIANET) | 0 to 127 | Sets the place of the pickup, from mellow in line with the tine or reed to barking beside it. |
+| **STIFF** (5 models) | 0 to 127 | Sets the stiffness of the strings, which pulls their partials sharp. |
+| **TUBE** (MARIMBA, VIBES, XYLOPHONE, CELESTA) | 0 to 127 | Opens the resonator tubes under the bars, from shut to open. |
+| **DECAY** | 0 to 127 | Sets how long the instrument rings. A value of 50 is as measured. |
+| **NOISE** | 0 to 127 | Sets how much of the knock of the blow and of the frame is heard. |
+| **MOTOR** (VIBES) | 0 to 127 | Sets the speed of the fans in the tubes, which gives the vibrato of a vibraphone. At 0 they stand still. |
+| **TREMOLO** (TINE, REED) | 0 to 127 | Sets the depth of the built-in tremolo. At 0 it is off. |
+| **4 FOOT** (HARPSICHORD) | 0 to 127 | Adds a second set of strings an octave higher. |
+
+```spl alone
+track.select t=2
+op.kind k=0 type="STRUCK"
+```
+
+```result
+song.tracks[2].patch.ops[0].type: was "TABLE", now "STRUCK"
+song.tracks[2].patch.ops[0].pos: was 85, now 64
+song.tracks[2].patch.ops[0].cons: was 100, now 0
+song.tracks[2].patch.ops[0].posZ: was 0, now 64
+and 1 more changes
+```
+
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PIANO`](ref-operators.md#piano), [Instruments made of parts](../models.md).
+
+## Related topics
+
+- [The sound of a track](../sound.md)
+- [Instruments made of parts](../models.md)
+- [Filters](../filters.md)

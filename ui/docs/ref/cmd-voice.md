@@ -2,96 +2,102 @@
 
 <!-- reference -->
 
-Voice commands.
+A VOICE operator sings the words of a pattern, with one to four singers. These commands choose who sings and how: the voice, the engine that makes it, the style, the vowels, the vibrato and the way the pitch moves.
+
+The commands act on one VOICE operator of the selected sound. It is the one that `voice.wide` opened, or the selected operator, or else the first VOICE operator. `op.kind` makes one.
+
+The commands that start with `voice.own` change the voice itself: the length of its throat, its range, its character. The first change copies the values of the voice type into the sound. `voice.type` puts the values of a type back, and `voice.keep` saves yours.
+
+The words come from the notes: see [Words commands](cmd-words.md).
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`voice.aim`](#voice-aim) | Aim a path. Each click in the square adds a point to sing through. |
-| [`voice.aimPoint`](#voice-aimpoint) | Add a point to the path the vowel moves along. |
-| [`voice.blend`](#voice-blend) | How alike the singers sound. At 100 they are one voice. |
-| [`voice.breath`](#voice-breath) | How much breath is in the voice. |
-| [`voice.coarse`](#voice-coarse) | Transposes the singers, in semitones. |
-| [`voice.cons`](#voice-cons) | How loud the consonants are. |
-| [`voice.diction`](#voice-diction) | How crisp the consonants are. |
-| [`voice.effort`](#voice-effort) | How hard they sing. Loud rings and soft is dark (velocity moves it). |
-| [`voice.engine`](#voice-engine) | How singers are made: chip, throat, glass, cube, neural, or SUNG (the default). |
-| [`voice.fine`](#voice-fine) | Tunes the singers, in cents. |
-| [`voice.fry`](#voice-fry) | The slow creak of the lowest notes. |
-| [`voice.glottis`](#voice-glottis) | The voice itself. PULSE a real glottis, WAVE a wavetable from the ROM. |
-| [`voice.growl`](#voice-growl) | A rough growl an octave down. |
-| [`voice.harmony`](#voice-harmony) | What the choir sings: unison, octaves, fifths, a triad or spread. |
-| [`voice.inhale`](#voice-inhale) | The singers breathe in together before each phrase. |
-| [`voice.just`](#voice-just) | Tunes the chord pure against its root so it stops beating. |
-| [`voice.keep`](#voice-keep) | Keep this voice's values as a voice preset of your own. |
-| [`voice.leg`](#voice-leg) | Drag across to make this leg of the path longer or shorter. |
-| [`voice.legato`](#voice-legato) | How slowly the pitch moves from note to note. |
-| [`voice.len`](#voice-len) | How long the throat is, in cm. Shorter sounds higher and younger. |
-| [`voice.nasal`](#voice-nasal) | How much of the voice goes through the nose. |
-| [`voice.open`](#voice-open) | How wide the jaw opens. |
-| [`voice.overshoot`](#voice-overshoot) | How far the pitch passes a new note before it settles. |
-| [`voice.own.apart`](#voice-own-apart) | The singers drifting apart, in cents a second. |
-| [`voice.own.bounce`](#voice-own-bounce) | A sing-song bounce, in semitones. |
-| [`voice.own.breath`](#voice-own-breath) | How much breath the glottis lets through. |
-| [`voice.own.buzz`](#voice-own-buzz) | ON: a steady buzz, no vibrato and no drift (the ROBOT's). |
-| [`voice.own.cackle`](#voice-own-cackle) | A cackle in the voice. |
-| [`voice.own.cubeReg`](#voice-own-cubereg) | On CUBE: the vowels of a singer this many semitones up or down. |
-| [`voice.own.fewest`](#voice-own-fewest) | The fewest singers the voice has, whatever SINGERS says. |
-| [`voice.own.flip`](#voice-own-flip) | Two quick turns up and back as each note starts, in semitones. |
-| [`voice.own.gain`](#voice-own-gain) | How loud the voice is against the others. |
-| [`voice.own.growl`](#voice-own-growl) | A growl of the voice's own, under the singer's GROWL. |
-| [`voice.own.hi`](#voice-own-hi) | The highest note of the voice's range. |
-| [`voice.own.jitter`](#voice-own-jitter) | How unsteady the pitch is, period to period. |
-| [`voice.own.keep`](#voice-own-keep) | ON: a note outside the range is sung an octave or more inside it. |
-| [`voice.own.len`](#voice-own-len) | The voice's own throat, in cm. Shorter sounds smaller and higher. |
-| [`voice.own.lo`](#voice-own-lo) | The lowest note of the voice's range. |
-| [`voice.own.nasal`](#voice-own-nasal) | A nose of the voice's own, on top of NASAL. |
-| [`voice.own.press`](#voice-own-press) | Pushed: the glottis pressed, the effort up. A belt, a shout, a scream. |
-| [`voice.own.round`](#voice-own-round) | Every vowel rounded toward OO. |
-| [`voice.own.scat`](#voice-own-scat) | ON: a note with no word sings scat (doo, bah, bi, da, bop). |
-| [`voice.own.sharp`](#voice-own-sharp) | Pushed sharp (or flat), in cents. |
-| [`voice.own.shimmer`](#voice-own-shimmer) | How unsteady the loudness is, period to period. |
-| [`voice.own.snap`](#voice-own-snap) | ON: each pitch snapped to the semitone, no vibrato, no scoop. |
-| [`voice.own.speed`](#voice-own-speed) | The words faster or slower, times SPEED. |
-| [`voice.own.swoop`](#voice-own-swoop) | A swoop up into each note, in semitones, on top of SCOOP. |
-| [`voice.own.tail`](#voice-own-tail) | The held vowel fading on after the key is let go. |
-| [`voice.own.unvoiced`](#voice-own-unvoiced) | ON: breath without voicing (the WHISPER's). |
-| [`voice.own.vibDepth`](#voice-own-vibdepth) | The vibrato's depth, times VIB DEPTH. |
-| [`voice.own.vibRate`](#voice-own-vibrate) | The vibrato's rate, times VIB RATE. |
-| [`voice.own.whistle`](#voice-own-whistle) | An overtone whistle of the voice's own, under the singer's WHISTLE. |
-| [`voice.own.wobble`](#voice-own-wobble) | An old voice's unsteadiness: the vibrato wanders, the pitch drifts. |
-| [`voice.pathClear`](#voice-pathclear) | Remove every point of the path. |
-| [`voice.pathLoop`](#voice-pathloop) | At the end of the path stop, start again, or go back and forth. |
-| [`voice.pathOn`](#voice-pathon) | The path on or off. It starts again at each note. |
-| [`voice.pull`](#voice-pull) | How far every vowel goes to the point in the square. |
-| [`voice.rate`](#voice-rate) | How fast the words go by. |
-| [`voice.rd`](#voice-rd) | The glottis, pressed at 0.3 to breathy at 2.7. |
-| [`voice.ring`](#voice-ring) | The bright ring of a trained voice. |
-| [`voice.say`](#voice-say) | Speak the words of this pattern once. |
-| [`voice.scatter`](#voice-scatter) | How far apart the singers come in. |
-| [`voice.scoop`](#voice-scoop) | Each note starts a little off the pitch and settles into it. |
-| [`voice.shape`](#voice-shape) | Effort, jaw and vibrato in one gesture. Draw it as a lane. |
-| [`voice.show`](#voice-show) | The vowel square: click or drag to the vowel to sing toward. |
-| [`voice.singerEngine`](#voice-singerengine) | How singer 1 is made, apart from the rest. |
-| [`voice.singers`](#voice-singers) | One to four singers in each voice. |
-| [`voice.spread`](#voice-spread) | How far off each singer starts before finding the note. |
-| [`voice.square`](#voice-square) | Click or drag to the vowel to sing toward. |
-| [`voice.stage`](#voice-stage) | How wide the singers stand, left to right. |
-| [`voice.style`](#voice-style) | How they sing, or FLAT and SPOKEN to speak the words. |
-| [`voice.tongue`](#voice-tongue) | The tongue forward or back. |
-| [`voice.type`](#voice-type) | Who sings: bass to soprano, robot, whisper, or a character with its own range. |
-| [`voice.values`](#voice-values) | The voice's own values, or THE SINGER. |
-| [`voice.vib`](#voice-vib) | How wide the vibrato swings. |
-| [`voice.vibDelay`](#voice-vibdelay) | How long a note takes to grow its full vibrato. |
-| [`voice.vibRate`](#voice-vibrate) | How fast the vibrato swings. |
-| [`voice.vibReg`](#voice-vibreg) | How steady the vibrato is. Lower and it wanders as a person does. |
-| [`voice.vowel`](#voice-vowel) | Moves every vowel along the line from EE to OO. |
-| [`voice.wave`](#voice-wave) | The wavetable the glottis plays. |
-| [`voice.wavePos`](#voice-wavepos) | Where in the wavetable the glottis reads. |
-| [`voice.wharm`](#voice-wharm) | Which harmonic the whistle sings. |
-| [`voice.whistle`](#voice-whistle) | Overtone singing. A whistle on one harmonic over the note. |
-| [`voice.wide`](#voice-wide) | The choir across the whole width: singers, throats and vowels. |
+| [`voice.aim`](#voice-aim) | Starts to aim a path in the vowel square, where each click adds a point. |
+| [`voice.aimPoint`](#voice-aimpoint) | Adds a point to the path of the vowel, and turns the path on. |
+| [`voice.blend`](#voice-blend) | Sets how alike the singers sound. |
+| [`voice.breath`](#voice-breath) | Sets how much breath is in the voice. |
+| [`voice.coarse`](#voice-coarse) | Transposes the singers in semitones. |
+| [`voice.cons`](#voice-cons) | Sets how loud the consonants are. |
+| [`voice.diction`](#voice-diction) | Sets how clearly the consonants are formed. |
+| [`voice.effort`](#voice-effort) | Sets how hard the singers sing. |
+| [`voice.engine`](#voice-engine) | Chooses how the voices are made. |
+| [`voice.fine`](#voice-fine) | Tunes the singers in cents. |
+| [`voice.fry`](#voice-fry) | Adds the slow creak that a voice has on its lowest notes. |
+| [`voice.glottis`](#voice-glottis) | Chooses what sounds in the throat before the mouth shapes it. |
+| [`voice.growl`](#voice-growl) | Adds a rough growl an octave below the note. |
+| [`voice.harmony`](#voice-harmony) | Sets what the singers sing together. |
+| [`voice.inhale`](#voice-inhale) | Makes the singers breathe in together before each phrase. |
+| [`voice.just`](#voice-just) | Tunes the singers of a chord pure against its root, so that the chord does not beat. |
+| [`voice.keep`](#voice-keep) | Saves the values of the voice in the library as a voice preset of your own. |
+| [`voice.leg`](#voice-leg) | Makes one leg of the path longer or shorter, in steps. |
+| [`voice.legato`](#voice-legato) | Sets how slowly the pitch moves from one note to the next. |
+| [`voice.len`](#voice-len) | Sets the length of the singer's throat. |
+| [`voice.nasal`](#voice-nasal) | Sets how much of the voice goes through the nose. |
+| [`voice.open`](#voice-open) | Opens or closes the jaw on every vowel. |
+| [`voice.overshoot`](#voice-overshoot) | Sets how far the pitch goes past a new note before it settles. |
+| [`voice.own.apart`](#voice-own-apart) | Makes the singers drift away from each other in pitch while a note is held. |
+| [`voice.own.bounce`](#voice-own-bounce) | Makes the pitch bounce within each note, as in sing-song speech. |
+| [`voice.own.breath`](#voice-own-breath) | Sets how much air this voice lets through, before `voice.breath` adds its own. |
+| [`voice.own.buzz`](#voice-own-buzz) | Gives the voice a steady buzz with no vibrato and no drift, as the ROBOT has. |
+| [`voice.own.cackle`](#voice-own-cackle) | Adds a cackle to the voice. |
+| [`voice.own.cubeReg`](#voice-own-cubereg) | Makes the CUBE engine take its vowels from a higher or a lower singer. |
+| [`voice.own.fewest`](#voice-own-fewest) | Sets the smallest number of singers that this voice has. |
+| [`voice.own.flip`](#voice-own-flip) | Turns the pitch up and back twice, fast, at the start of each note. |
+| [`voice.own.gain`](#voice-own-gain) | Sets how loud this voice is against the other voice types. |
+| [`voice.own.growl`](#voice-own-growl) | Gives the voice a growl of its own, which adds to `voice.growl`. |
+| [`voice.own.hi`](#voice-own-hi) | Sets the highest note of the voice's range. |
+| [`voice.own.jitter`](#voice-own-jitter) | Sets how much the pitch shakes from one vibration to the next, as in a rough or tired voice. |
+| [`voice.own.keep`](#voice-own-keep) | Chooses what happens to a note outside the voice's range. |
+| [`voice.own.len`](#voice-own-len) | Sets the length of the voice's own throat. |
+| [`voice.own.lo`](#voice-own-lo) | Sets the lowest note of the voice's range. |
+| [`voice.own.nasal`](#voice-own-nasal) | Gives the voice a nasal sound of its own, which adds to `voice.nasal`. |
+| [`voice.own.press`](#voice-own-press) | Pushes the voice as in a belt, a shout or a scream. |
+| [`voice.own.round`](#voice-own-round) | Rounds every vowel of the voice toward OO. |
+| [`voice.own.scat`](#voice-own-scat) | Chooses what a note with no word sings. |
+| [`voice.own.sharp`](#voice-own-sharp) | Makes the voice sing a little sharp or flat all the time. |
+| [`voice.own.shimmer`](#voice-own-shimmer) | Sets how much the loudness shakes from one vibration to the next. |
+| [`voice.own.snap`](#voice-own-snap) | Holds the pitch exactly on each semitone, with no vibrato and no scoop. |
+| [`voice.own.speed`](#voice-own-speed) | Multiplies the speed of the words for this voice. |
+| [`voice.own.swoop`](#voice-own-swoop) | Makes each note rise into its pitch from below. |
+| [`voice.own.tail`](#voice-own-tail) | Lets the held vowel fade on after the key goes up. |
+| [`voice.own.unvoiced`](#voice-own-unvoiced) | Makes the voice whisper: breath, with no pitch from the vocal folds. |
+| [`voice.own.vibDepth`](#voice-own-vibdepth) | Multiplies the width of the vibrato for this voice. |
+| [`voice.own.vibRate`](#voice-own-vibrate) | Multiplies the speed of the vibrato for this voice. |
+| [`voice.own.whistle`](#voice-own-whistle) | Gives the voice an overtone whistle of its own, which adds to `voice.whistle`. |
+| [`voice.own.wobble`](#voice-own-wobble) | Makes the voice unsteady, as an old voice is: the vibrato wanders and the pitch drifts. |
+| [`voice.pathClear`](#voice-pathclear) | Removes every point of the path and turns it off. |
+| [`voice.pathLoop`](#voice-pathloop) | Sets what happens at the end of the path of the vowel. |
+| [`voice.pathOn`](#voice-pathon) | Turns the path of the vowel on or off. |
+| [`voice.pull`](#voice-pull) | Sets how far every vowel moves toward the point in the vowel square. |
+| [`voice.rate`](#voice-rate) | Sets how fast the words go by. |
+| [`voice.rd`](#voice-rd) | Sets how the vocal folds close, from pressed to breathy. |
+| [`voice.ring`](#voice-ring) | Adds the bright ring that a trained voice has around 3 kHz. |
+| [`voice.say`](#voice-say) | Speaks the words of the selected track's pattern once, aloud. |
+| [`voice.scatter`](#voice-scatter) | Sets how far apart in time the singers start a note. |
+| [`voice.scoop`](#voice-scoop) | Sets how far off its pitch a note starts before the singer finds it. |
+| [`voice.shape`](#voice-shape) | Moves the effort, the jaw and the vibrato together, for one gesture that you can draw as a lane. |
+| [`voice.show`](#voice-show) | Chooses the picture beside the voice's settings. |
+| [`voice.singerEngine`](#voice-singerengine) | Gives one singer an engine of its own. |
+| [`voice.singers`](#voice-singers) | Sets how many singers each voice has. |
+| [`voice.spread`](#voice-spread) | Sets how far from the pitch each singer starts before it finds the note. |
+| [`voice.square`](#voice-square) | Chooses a point in the vowel square. |
+| [`voice.stage`](#voice-stage) | Sets how wide the singers stand from left to right. |
+| [`voice.style`](#voice-style) | Chooses the way of singing, or speech. |
+| [`voice.tongue`](#voice-tongue) | Moves the tongue on every vowel. |
+| [`voice.type`](#voice-type) | Chooses who sings. |
+| [`voice.values`](#voice-values) | Shows the voice's own values on the page, or the settings of the singer. |
+| [`voice.vib`](#voice-vib) | Sets how wide the vibrato swings. |
+| [`voice.vibDelay`](#voice-vibdelay) | Sets how long a note takes to reach its full vibrato. |
+| [`voice.vibRate`](#voice-vibrate) | Sets how fast the vibrato swings. |
+| [`voice.vibReg`](#voice-vibreg) | Sets how steady the vibrato is. |
+| [`voice.vowel`](#voice-vowel) | Moves every vowel along a line from EE to OO. |
+| [`voice.wave`](#voice-wave) | Chooses the wavetable set that the voice uses in place of its own pulse. |
+| [`voice.wavePos`](#voice-wavepos) | Sets the place in the wavetable set that the voice reads. |
+| [`voice.wharm`](#voice-wharm) | Chooses the harmonic that the whistle is on. |
+| [`voice.whistle`](#voice-whistle) | Adds a whistle on one harmonic above the note, as overtone singers do. |
+| [`voice.wide`](#voice-wide) | Opens a VOICE operator across the whole SOUND page, or puts the four cards back. |
 
 ## voice.aim
 
@@ -99,9 +105,19 @@ Table: Commands on this page
 voice.aim
 ```
 
-Aim a path. Each click in the square adds a point to sing through.
+Starts to aim a path in the vowel square, where each click adds a point. Used again, it ends.
 
-See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.blend`](cmd-voice.md#voice-blend).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aim
+```
+
+The song does not change.
+
+See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathOn`](cmd-voice.md#voice-pathon).
 
 ## voice.aimPoint
 
@@ -109,16 +125,31 @@ See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.blend`](cmd-v
 voice.aimPoint x=WHOLE y=WHOLE
 ```
 
-Add a point to the path the vowel moves along.
+Adds a point to the path of the vowel, and turns the path on. Each note moves through the points, 400 ms for each.
 
 Table: Arguments of voice.aimPoint
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `x` | whole number | Yes |  |  |  |
-| `y` | whole number | Yes |  |  |  |
+| `x` | whole number | Yes |  |  | The place from the left of the square, 0 to 127. |
+| `y` | whole number | Yes |  |  | The place from the bottom of the square, 0 to 127. |
 
-See also: [`voice.aim`](cmd-voice.md#voice-aim), [`voice.blend`](cmd-voice.md#voice-blend), [`voice.breath`](cmd-voice.md#voice-breath).
+Needs: a VOICE operator.
+
+> **Note:** A path has up to 8 points.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aimPoint x=30 y=100
+voice.aimPoint x=110 y=40
+```
+
+```result
+song.tracks[6].patch.ops[0].morph.stages length: was 1, now 2
+```
+
+See also: [`voice.leg`](cmd-voice.md#voice-leg), [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.square`](cmd-voice.md#voice-square).
 
 ## voice.blend
 
@@ -126,15 +157,28 @@ See also: [`voice.aim`](cmd-voice.md#voice-aim), [`voice.blend`](cmd-voice.md#vo
 voice.blend value=NUMBER
 ```
 
-How alike the singers sound. At 100 they are one voice.
+Sets how alike the singers sound.
 
 Table: Arguments of voice.blend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 % | 50 | The likeness. 100 makes them one voice. |
 
-See also: [`voice.aim`](cmd-voice.md#voice-aim), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.breath`](cmd-voice.md#voice-breath), [`voice.coarse`](cmd-voice.md#voice-coarse).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=4
+voice.blend value=20
+```
+
+```result
+song.tracks[6].patch.ops[0].blend: was 50, now 20
+```
+
+See also: [`voice.spread`](cmd-voice.md#voice-spread), [`voice.singers`](cmd-voice.md#voice-singers).
 
 ## voice.breath
 
@@ -142,15 +186,27 @@ See also: [`voice.aim`](cmd-voice.md#voice-aim), [`voice.aimPoint`](cmd-voice.md
 voice.breath value=NUMBER
 ```
 
-How much breath is in the voice.
+Sets how much breath is in the voice.
 
 Table: Arguments of voice.breath
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 10 |  |
+| `value` | number | Yes | 0 to 100 % | 10 | The amount. |
 
-See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.blend`](cmd-voice.md#voice-blend), [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.cons`](cmd-voice.md#voice-cons).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.breath value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].breath: was 50, now 40
+```
+
+See also: [`voice.rd`](cmd-voice.md#voice-rd), [`voice.own.breath`](cmd-voice.md#voice-own-breath).
 
 ## voice.coarse
 
@@ -158,15 +214,27 @@ See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.blend`](cmd-v
 voice.coarse value=NUMBER
 ```
 
-Transposes the singers, in semitones.
+Transposes the singers in semitones. The notes of the pattern stay.
 
 Table: Arguments of voice.coarse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -48 to 48 | 0 |  |
+| `value` | number | Yes | -48 to 48 semitones | 0 | The distance. |
 
-See also: [`voice.blend`](cmd-voice.md#voice-blend), [`voice.breath`](cmd-voice.md#voice-breath), [`voice.cons`](cmd-voice.md#voice-cons), [`voice.diction`](cmd-voice.md#voice-diction).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.coarse value=-12
+```
+
+```result
+song.tracks[6].patch.ops[0].singCoarse: added -12
+```
+
+See also: [`voice.fine`](cmd-voice.md#voice-fine), [`voice.own.keep`](cmd-voice.md#voice-own-keep).
 
 ## voice.cons
 
@@ -174,15 +242,27 @@ See also: [`voice.blend`](cmd-voice.md#voice-blend), [`voice.breath`](cmd-voice.
 voice.cons value=NUMBER
 ```
 
-How loud the consonants are.
+Sets how loud the consonants are.
 
 Table: Arguments of voice.cons
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 100 |  |
+| `value` | number | Yes | 0 to 100 % | 100 | The level. 100 is as the voice has them, and 0 leaves only vowels. |
 
-See also: [`voice.breath`](cmd-voice.md#voice-breath), [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.diction`](cmd-voice.md#voice-diction), [`voice.effort`](cmd-voice.md#voice-effort).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.cons value=60
+```
+
+```result
+song.tracks[6].patch.ops[0].cons: was 100, now 60
+```
+
+See also: [`voice.diction`](cmd-voice.md#voice-diction), [`voice.breath`](cmd-voice.md#voice-breath).
 
 ## voice.diction
 
@@ -190,15 +270,27 @@ See also: [`voice.breath`](cmd-voice.md#voice-breath), [`voice.coarse`](cmd-voic
 voice.diction value=NUMBER
 ```
 
-How crisp the consonants are.
+Sets how clearly the consonants are formed.
 
 Table: Arguments of voice.diction
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 % | 50 | The clarity. A low value runs the words together. |
 
-See also: [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.cons`](cmd-voice.md#voice-cons), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.engine`](cmd-voice.md#voice-engine).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.diction value=80
+```
+
+```result
+song.tracks[6].patch.ops[0].diction: was 50, now 80
+```
+
+See also: [`voice.cons`](cmd-voice.md#voice-cons), [`voice.rate`](cmd-voice.md#voice-rate).
 
 ## voice.effort
 
@@ -206,15 +298,27 @@ See also: [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.cons`](cmd-voice.
 voice.effort value=NUMBER
 ```
 
-How hard they sing. Loud rings and soft is dark (velocity moves it).
+Sets how hard the singers sing. A high effort is bright, and a low one is dark.
 
 Table: Arguments of voice.effort
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 % | 50 | The effort. The velocity of each note adds to it. |
 
-See also: [`voice.cons`](cmd-voice.md#voice-cons), [`voice.diction`](cmd-voice.md#voice-diction), [`voice.engine`](cmd-voice.md#voice-engine), [`voice.fine`](cmd-voice.md#voice-fine).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.effort value=75
+```
+
+```result
+song.tracks[6].patch.ops[0].effort: was 50, now 75
+```
+
+See also: [`voice.shape`](cmd-voice.md#voice-shape), [`voice.ring`](cmd-voice.md#voice-ring), [`voice.style`](cmd-voice.md#voice-style).
 
 ## voice.engine
 
@@ -222,16 +326,30 @@ See also: [`voice.cons`](cmd-voice.md#voice-cons), [`voice.diction`](cmd-voice.m
 voice.engine [k=WHOLE] value=NUMBER
 ```
 
-How singers are made: chip, throat, glass, cube, neural, or SUNG (the default).
+Chooses how the voices are made.
 
 Table: Arguments of voice.engine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
-| `value` | number | Yes | 0 to 5 |  |  |
+| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `value` | number | Yes | 0 to 5 |  | 0 RESON, a chip of filters. 1 TUBE, a model of the throat. 2 FOF, small grains of sound. 3 CUBE, a cube of vowels. 4 VOX-ML, a neural voice. 5 SUNG, fitted to recorded singers. |
 
-See also: [`voice.diction`](cmd-voice.md#voice-diction), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.fine`](cmd-voice.md#voice-fine), [`voice.fry`](cmd-voice.md#voice-fry).
+Needs: a VOICE operator.
+
+> **Note:** It clears the engines that `voice.singerEngine` gave to single singers.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.engine value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].engine: was 5, now 1
+```
+
+See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.style`](cmd-voice.md#voice-style), [Voices and lyrics](../voices.md#another-throat).
 
 ## voice.fine
 
@@ -239,15 +357,27 @@ See also: [`voice.diction`](cmd-voice.md#voice-diction), [`voice.effort`](cmd-vo
 voice.fine value=NUMBER
 ```
 
-Tunes the singers, in cents.
+Tunes the singers in cents.
 
 Table: Arguments of voice.fine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -50 to 50 | 0 |  |
+| `value` | number | Yes | -50 to 50 cents | 0 | The distance. |
 
-See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.engine`](cmd-voice.md#voice-engine), [`voice.fry`](cmd-voice.md#voice-fry), [`voice.glottis`](cmd-voice.md#voice-glottis).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.fine value=-10
+```
+
+```result
+song.tracks[6].patch.ops[0].singFine: added -10
+```
+
+See also: [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.own.sharp`](cmd-voice.md#voice-own-sharp).
 
 ## voice.fry
 
@@ -255,15 +385,27 @@ See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.engine`](cmd-voic
 voice.fry value=NUMBER
 ```
 
-The slow creak of the lowest notes.
+Adds the slow creak that a voice has on its lowest notes.
 
 Table: Arguments of voice.fry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.fine`](cmd-voice.md#voice-fine), [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.growl`](cmd-voice.md#voice-growl).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.fry value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].fry: was 0, now 40
+```
+
+See also: [`voice.growl`](cmd-voice.md#voice-growl), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter).
 
 ## voice.glottis
 
@@ -271,15 +413,27 @@ See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.fine`](cmd-voice.
 voice.glottis value=NUMBER
 ```
 
-The voice itself. PULSE a real glottis, WAVE a wavetable from the ROM.
+Chooses what sounds in the throat before the mouth shapes it.
 
 Table: Arguments of voice.glottis
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 0 PULSE, the pulse of a real voice, or 1 WAVE, a wavetable. |
 
-See also: [`voice.fine`](cmd-voice.md#voice-fine), [`voice.fry`](cmd-voice.md#voice-fry), [`voice.growl`](cmd-voice.md#voice-growl), [`voice.harmony`](cmd-voice.md#voice-harmony).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.glottis value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].glottis: was 0, now 1
+```
+
+See also: [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.rd`](cmd-voice.md#voice-rd).
 
 ## voice.growl
 
@@ -287,15 +441,27 @@ See also: [`voice.fine`](cmd-voice.md#voice-fine), [`voice.fry`](cmd-voice.md#vo
 voice.growl value=NUMBER
 ```
 
-A rough growl an octave down.
+Adds a rough growl an octave below the note.
 
 Table: Arguments of voice.growl
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.fry`](cmd-voice.md#voice-fry), [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.inhale`](cmd-voice.md#voice-inhale).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.growl value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].growl: was 0, now 40
+```
+
+See also: [`voice.fry`](cmd-voice.md#voice-fry), [`voice.own.growl`](cmd-voice.md#voice-own-growl).
 
 ## voice.harmony
 
@@ -303,15 +469,28 @@ See also: [`voice.fry`](cmd-voice.md#voice-fry), [`voice.glottis`](cmd-voice.md#
 voice.harmony value=NUMBER
 ```
 
-What the choir sings: unison, octaves, fifths, a triad or spread.
+Sets what the singers sing together.
 
 Table: Arguments of voice.harmony
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 4 | 0 |  |
+| `value` | number | Yes | 0 to 4 | 0 | 0 UNISON, 1 OCTAVES, 2 FIFTHS, 3 TRIAD, 4 SPREAD. |
 
-See also: [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.growl`](cmd-voice.md#voice-growl), [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.just`](cmd-voice.md#voice-just).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=3
+voice.harmony value=3
+```
+
+```result
+song.tracks[6].patch.ops[0].harmony: was 0, now 3
+```
+
+See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.just`](cmd-voice.md#voice-just).
 
 ## voice.inhale
 
@@ -319,15 +498,27 @@ See also: [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.growl`](cmd-voi
 voice.inhale value=NUMBER
 ```
 
-The singers breathe in together before each phrase.
+Makes the singers breathe in together before each phrase.
 
 Table: Arguments of voice.inhale
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | How loud the breath is. 0 is off. |
 
-See also: [`voice.growl`](cmd-voice.md#voice-growl), [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.just`](cmd-voice.md#voice-just), [`voice.keep`](cmd-voice.md#voice-keep).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.inhale value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].inhale: was 0, now 50
+```
+
+See also: [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.breath`](cmd-voice.md#voice-breath).
 
 ## voice.just
 
@@ -335,15 +526,29 @@ See also: [`voice.growl`](cmd-voice.md#voice-growl), [`voice.harmony`](cmd-voice
 voice.just value=NUMBER
 ```
 
-Tunes the chord pure against its root so it stops beating.
+Tunes the singers of a chord pure against its root, so that the chord does not beat.
 
 Table: Arguments of voice.just
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. 0 is equal temperament. |
 
-See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.keep`](cmd-voice.md#voice-keep), [`voice.leg`](cmd-voice.md#voice-leg).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=3
+voice.harmony value=3
+voice.just value=100
+```
+
+```result
+song.tracks[6].patch.ops[0].just: was 0, now 100
+```
+
+See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [Tunings and scales](../tunings.md).
 
 ## voice.keep
 
@@ -351,15 +556,26 @@ See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.inhale`](cmd-vo
 voice.keep value=TEXT
 ```
 
-Keep this voice's values as a voice preset of your own.
+Saves the values of the voice in the library as a voice preset of your own.
 
 Table: Arguments of voice.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name, up to 14 characters. Without it, the page asks for a name. |
 
-See also: [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.just`](cmd-voice.md#voice-just), [`voice.leg`](cmd-voice.md#voice-leg), [`voice.legato`](cmd-voice.md#voice-legato).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.len value=13
+voice.keep value="SMALL TENOR"
+```
+
+The song does not change.
+
+See also: [`preset.load`](cmd-sound.md#preset-load), [`voice.type`](cmd-voice.md#voice-type), [`sound.keep`](cmd-sound.md#sound-keep).
 
 ## voice.leg
 
@@ -367,16 +583,29 @@ See also: [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.just`](cmd-voice.
 voice.leg k=WHOLE steps=WHOLE
 ```
 
-Drag across to make this leg of the path longer or shorter.
+Makes one leg of the path longer or shorter, in steps.
 
 Table: Arguments of voice.leg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `steps` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The leg, counted from 0. |
+| `steps` | whole number | Yes |  |  | The number of steps, each 6 percent of the time. Less than 0 makes the leg shorter. |
 
-See also: [`voice.just`](cmd-voice.md#voice-just), [`voice.keep`](cmd-voice.md#voice-keep), [`voice.legato`](cmd-voice.md#voice-legato), [`voice.len`](cmd-voice.md#voice-len).
+Needs: a VOICE operator with a path.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aimPoint x=30 y=100
+voice.leg k=0 steps=6
+```
+
+```result
+song.tracks[6].patch.ops[0].morph.stages[0].time: was 400, now 570
+```
+
+See also: [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint).
 
 ## voice.legato
 
@@ -384,15 +613,27 @@ See also: [`voice.just`](cmd-voice.md#voice-just), [`voice.keep`](cmd-voice.md#v
 voice.legato value=NUMBER
 ```
 
-How slowly the pitch moves from note to note.
+Sets how slowly the pitch moves from one note to the next.
 
 Table: Arguments of voice.legato
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 % | 50 | The slowness. 0 moves at once. |
 
-See also: [`voice.keep`](cmd-voice.md#voice-keep), [`voice.leg`](cmd-voice.md#voice-leg), [`voice.len`](cmd-voice.md#voice-len), [`voice.nasal`](cmd-voice.md#voice-nasal).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.legato value=80
+```
+
+```result
+song.tracks[6].patch.ops[0].legato: was 50, now 80
+```
+
+See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.overshoot`](cmd-voice.md#voice-overshoot).
 
 ## voice.len
 
@@ -400,15 +641,27 @@ See also: [`voice.keep`](cmd-voice.md#voice-keep), [`voice.leg`](cmd-voice.md#vo
 voice.len value=NUMBER
 ```
 
-How long the throat is, in cm. Shorter sounds higher and younger.
+Sets the length of the singer's throat. A short one sounds small and young, a long one large.
 
 Table: Arguments of voice.len
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 19 | 0 |  |
+| `value` | number | Yes | 13 to 19, or 0 | 0 | The length. 0 is the length that the voice has. |
 
-See also: [`voice.leg`](cmd-voice.md#voice-leg), [`voice.legato`](cmd-voice.md#voice-legato), [`voice.nasal`](cmd-voice.md#voice-nasal), [`voice.open`](cmd-voice.md#voice-open).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.len value=14.5
+```
+
+```result
+song.tracks[6].patch.ops[0].len: was 0, now 14.5
+```
+
+See also: [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.nasal
 
@@ -416,15 +669,27 @@ See also: [`voice.leg`](cmd-voice.md#voice-leg), [`voice.legato`](cmd-voice.md#v
 voice.nasal value=NUMBER
 ```
 
-How much of the voice goes through the nose.
+Sets how much of the voice goes through the nose.
 
 Table: Arguments of voice.nasal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.legato`](cmd-voice.md#voice-legato), [`voice.len`](cmd-voice.md#voice-len), [`voice.open`](cmd-voice.md#voice-open), [`voice.overshoot`](cmd-voice.md#voice-overshoot).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.nasal value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].nasal: was 0, now 40
+```
+
+See also: [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.open`](cmd-voice.md#voice-open).
 
 ## voice.open
 
@@ -432,15 +697,27 @@ See also: [`voice.legato`](cmd-voice.md#voice-legato), [`voice.len`](cmd-voice.m
 voice.open value=NUMBER
 ```
 
-How wide the jaw opens.
+Opens or closes the jaw on every vowel.
 
 Table: Arguments of voice.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -100 to 100 | 0 |  |
+| `value` | number | Yes | -100 to 100 | 0 | 0 is as the vowel has it. More than 0 opens the jaw. |
 
-See also: [`voice.len`](cmd-voice.md#voice-len), [`voice.nasal`](cmd-voice.md#voice-nasal), [`voice.overshoot`](cmd-voice.md#voice-overshoot), [`voice.own.apart`](cmd-voice.md#voice-own-apart).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.open value=30
+```
+
+```result
+song.tracks[6].patch.ops[0].open: was 0, now 30
+```
+
+See also: [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.shape`](cmd-voice.md#voice-shape).
 
 ## voice.overshoot
 
@@ -448,15 +725,27 @@ See also: [`voice.len`](cmd-voice.md#voice-len), [`voice.nasal`](cmd-voice.md#vo
 voice.overshoot value=NUMBER
 ```
 
-How far the pitch passes a new note before it settles.
+Sets how far the pitch goes past a new note before it settles.
 
 Table: Arguments of voice.overshoot
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 40 |  |
+| `value` | number | Yes | 0 to 100 % | 40 | The amount. |
 
-See also: [`voice.nasal`](cmd-voice.md#voice-nasal), [`voice.open`](cmd-voice.md#voice-open), [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.bounce`](cmd-voice.md#voice-own-bounce).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.overshoot value=10
+```
+
+```result
+song.tracks[6].patch.ops[0].overshoot: was 40, now 10
+```
+
+See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.legato`](cmd-voice.md#voice-legato).
 
 ## voice.own.apart
 
@@ -464,15 +753,28 @@ See also: [`voice.nasal`](cmd-voice.md#voice-nasal), [`voice.open`](cmd-voice.md
 voice.own.apart value=NUMBER
 ```
 
-The singers drifting apart, in cents a second.
+Makes the singers drift away from each other in pitch while a note is held.
 
 Table: Arguments of voice.own.apart
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 cents a second | 0 | The speed of the drift. |
 
-See also: [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.breath`](cmd-voice.md#voice-own-breath).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=4
+voice.own.apart value=20
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.spread`](cmd-voice.md#voice-spread), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
 
 ## voice.own.bounce
 
@@ -480,15 +782,27 @@ See also: [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.breat
 voice.own.bounce value=NUMBER
 ```
 
-A sing-song bounce, in semitones.
+Makes the pitch bounce within each note, as in sing-song speech.
 
 Table: Arguments of voice.own.bounce
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 12 | 0 |  |
+| `value` | number | Yes | 0 to 12 semitones | 0 | The height of the bounce. |
 
-See also: [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.buzz`](cmd-voice.md#voice-own-buzz).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.bounce value=3
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.flip`](cmd-voice.md#voice-own-flip), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop).
 
 ## voice.own.breath
 
@@ -496,15 +810,27 @@ See also: [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.breath`
 voice.own.breath value=NUMBER
 ```
 
-How much breath the glottis lets through.
+Sets how much air this voice lets through, before `voice.breath` adds its own.
 
 Table: Arguments of voice.own.breath
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0.035 |  |
+| `value` | number | Yes | 0 to 1 | 0.035 | The amount, where 1 is the most. |
 
-See also: [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.own.cackle`](cmd-voice.md#voice-own-cackle).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.breath value=0.2
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.breath`](cmd-voice.md#voice-breath), [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced).
 
 ## voice.own.buzz
 
@@ -512,15 +838,27 @@ See also: [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.bounce`
 voice.own.buzz value=NUMBER
 ```
 
-ON: a steady buzz, no vibrato and no drift (the ROBOT's).
+Gives the voice a steady buzz with no vibrato and no drift, as the ROBOT has.
 
 Table: Arguments of voice.own.buzz
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 1 is on, 0 is off. |
 
-See also: [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.cackle`](cmd-voice.md#voice-own-cackle), [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.buzz value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.snap`](cmd-voice.md#voice-own-snap), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.own.cackle
 
@@ -528,15 +866,27 @@ See also: [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.breat
 voice.own.cackle value=NUMBER
 ```
 
-A cackle in the voice.
+Adds a cackle to the voice.
 
 Table: Arguments of voice.own.cackle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | The amount, where 1 is the most. |
 
-See also: [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg), [`voice.own.fewest`](cmd-voice.md#voice-own-fewest).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.cackle value=0.6
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.growl`](cmd-voice.md#voice-growl).
 
 ## voice.own.cubeReg
 
@@ -544,15 +894,28 @@ See also: [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.buzz`
 voice.own.cubeReg value=NUMBER
 ```
 
-On CUBE: the vowels of a singer this many semitones up or down.
+Makes the CUBE engine take its vowels from a higher or a lower singer.
 
 Table: Arguments of voice.own.cubeReg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -24 to 24 | 0 |  |
+| `value` | number | Yes | -24 to 24 semitones | 0 | The distance to that singer. |
 
-See also: [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.own.cackle`](cmd-voice.md#voice-own-cackle), [`voice.own.fewest`](cmd-voice.md#voice-own-fewest), [`voice.own.flip`](cmd-voice.md#voice-own-flip).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.engine value=3
+voice.own.cubeReg value=7
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.own.len`](cmd-voice.md#voice-own-len).
 
 ## voice.own.fewest
 
@@ -560,15 +923,27 @@ See also: [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.own.cackle`](
 voice.own.fewest value=NUMBER
 ```
 
-The fewest singers the voice has, whatever SINGERS says.
+Sets the smallest number of singers that this voice has.
 
 Table: Arguments of voice.own.fewest
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 1 to 4 | 1 |  |
+| `value` | number | Yes | 1 to 4 | 1 | The number. It wins when `voice.singers` is lower. |
 
-See also: [`voice.own.cackle`](cmd-voice.md#voice-own-cackle), [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg), [`voice.own.flip`](cmd-voice.md#voice-own-flip), [`voice.own.gain`](cmd-voice.md#voice-own-gain).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.fewest value=3
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.singers`](cmd-voice.md#voice-singers).
 
 ## voice.own.flip
 
@@ -576,15 +951,27 @@ See also: [`voice.own.cackle`](cmd-voice.md#voice-own-cackle), [`voice.own.cubeR
 voice.own.flip value=NUMBER
 ```
 
-Two quick turns up and back as each note starts, in semitones.
+Turns the pitch up and back twice, fast, at the start of each note.
 
 Table: Arguments of voice.own.flip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 7 | 0 |  |
+| `value` | number | Yes | 0 to 7 semitones | 0 | The height of the turn. |
 
-See also: [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg), [`voice.own.fewest`](cmd-voice.md#voice-own-fewest), [`voice.own.gain`](cmd-voice.md#voice-own-gain), [`voice.own.growl`](cmd-voice.md#voice-own-growl).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.flip value=2
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop).
 
 ## voice.own.gain
 
@@ -592,15 +979,27 @@ See also: [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg), [`voice.own.few
 voice.own.gain value=NUMBER
 ```
 
-How loud the voice is against the others.
+Sets how loud this voice is against the other voice types.
 
 Table: Arguments of voice.own.gain
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.1 to 2 | 1 |  |
+| `value` | number | Yes | 0.1 to 2 | 1 | The factor. 1 changes nothing. |
 
-See also: [`voice.own.fewest`](cmd-voice.md#voice-own-fewest), [`voice.own.flip`](cmd-voice.md#voice-own-flip), [`voice.own.growl`](cmd-voice.md#voice-own-growl), [`voice.own.hi`](cmd-voice.md#voice-own-hi).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.gain value=1.3
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.effort`](cmd-voice.md#voice-effort).
 
 ## voice.own.growl
 
@@ -608,15 +1007,27 @@ See also: [`voice.own.fewest`](cmd-voice.md#voice-own-fewest), [`voice.own.flip`
 voice.own.growl value=NUMBER
 ```
 
-A growl of the voice's own, under the singer's GROWL.
+Gives the voice a growl of its own, which adds to `voice.growl`.
 
 Table: Arguments of voice.own.growl
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.own.flip`](cmd-voice.md#voice-own-flip), [`voice.own.gain`](cmd-voice.md#voice-own-gain), [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.growl value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.growl`](cmd-voice.md#voice-growl), [`voice.own.press`](cmd-voice.md#voice-own-press).
 
 ## voice.own.hi
 
@@ -624,15 +1035,27 @@ See also: [`voice.own.flip`](cmd-voice.md#voice-own-flip), [`voice.own.gain`](cm
 voice.own.hi value=NUMBER
 ```
 
-The highest note of the voice's range.
+Sets the highest note of the voice's range.
 
 Table: Arguments of voice.own.hi
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 127 | 72 |  |
+| `value` | number | Yes | 0 to 127 | 72 | The key, where 60 is middle C. |
 
-See also: [`voice.own.gain`](cmd-voice.md#voice-own-gain), [`voice.own.growl`](cmd-voice.md#voice-own-growl), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.keep`](cmd-voice.md#voice-own-keep).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.hi value=79
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.keep`](cmd-voice.md#voice-own-keep).
 
 ## voice.own.jitter
 
@@ -640,15 +1063,27 @@ See also: [`voice.own.gain`](cmd-voice.md#voice-own-gain), [`voice.own.growl`](c
 voice.own.jitter value=NUMBER
 ```
 
-How unsteady the pitch is, period to period.
+Sets how much the pitch shakes from one vibration to the next, as in a rough or tired voice.
 
 Table: Arguments of voice.own.jitter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 0.1 | 0.0085 |  |
+| `value` | number | Yes | 0 to 0.1 | 0.0085 | The amount, as a part of the pitch. |
 
-See also: [`voice.own.growl`](cmd-voice.md#voice-own-growl), [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.len`](cmd-voice.md#voice-own-len).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.jitter value=0.03
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
 
 ## voice.own.keep
 
@@ -656,15 +1091,27 @@ See also: [`voice.own.growl`](cmd-voice.md#voice-own-growl), [`voice.own.hi`](cm
 voice.own.keep value=NUMBER
 ```
 
-ON: a note outside the range is sung an octave or more inside it.
+Chooses what happens to a note outside the voice's range.
 
 Table: Arguments of voice.own.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 1 moves the note by octaves until it is inside the range. 0 sings it as written. |
 
-See also: [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.lo`](cmd-voice.md#voice-own-lo).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.keep value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.hi`](cmd-voice.md#voice-own-hi).
 
 ## voice.own.len
 
@@ -672,15 +1119,27 @@ See also: [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.jitter`](cmd-
 voice.own.len value=NUMBER
 ```
 
-The voice's own throat, in cm. Shorter sounds smaller and higher.
+Sets the length of the voice's own throat. It reaches further than `voice.len`, down to a small animal and up to a giant.
 
 Table: Arguments of voice.own.len
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 8 to 30 | 17.5 |  |
+| `value` | number | Yes | 8 to 30 cm | 17.5 | The length. |
 
-See also: [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.nasal`](cmd-voice.md#voice-own-nasal).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.len value=13
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.len`](cmd-voice.md#voice-len), [`voice.type`](cmd-voice.md#voice-type).
 
 ## voice.own.lo
 
@@ -688,15 +1147,27 @@ See also: [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.keep`
 voice.own.lo value=NUMBER
 ```
 
-The lowest note of the voice's range.
+Sets the lowest note of the voice's range.
 
 Table: Arguments of voice.own.lo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 127 | 48 |  |
+| `value` | number | Yes | 0 to 127 | 48 | The key, where 60 is middle C. |
 
-See also: [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.own.press`](cmd-voice.md#voice-own-press).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.lo value=55
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.keep`](cmd-voice.md#voice-own-keep).
 
 ## voice.own.nasal
 
@@ -704,15 +1175,27 @@ See also: [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.len`](cmd
 voice.own.nasal value=NUMBER
 ```
 
-A nose of the voice's own, on top of NASAL.
+Gives the voice a nasal sound of its own, which adds to `voice.nasal`.
 
 Table: Arguments of voice.own.nasal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.press`](cmd-voice.md#voice-own-press), [`voice.own.round`](cmd-voice.md#voice-own-round).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.nasal value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.nasal`](cmd-voice.md#voice-nasal).
 
 ## voice.own.press
 
@@ -720,15 +1203,27 @@ See also: [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.lo`](cmd-vo
 voice.own.press value=NUMBER
 ```
 
-Pushed: the glottis pressed, the effort up. A belt, a shout, a scream.
+Pushes the voice as in a belt, a shout or a scream.
 
 Table: Arguments of voice.own.press
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | The amount, where 1 is the most. |
 
-See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.own.round`](cmd-voice.md#voice-own-round), [`voice.own.scat`](cmd-voice.md#voice-own-scat).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.press value=0.6
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.rd`](cmd-voice.md#voice-rd), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.own.growl`](cmd-voice.md#voice-own-growl).
 
 ## voice.own.round
 
@@ -736,15 +1231,27 @@ See also: [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.nasal`](cmd-v
 voice.own.round value=NUMBER
 ```
 
-Every vowel rounded toward OO.
+Rounds every vowel of the voice toward OO.
 
 Table: Arguments of voice.own.round
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | The amount, where 1 is the most. |
 
-See also: [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.own.press`](cmd-voice.md#voice-own-press), [`voice.own.scat`](cmd-voice.md#voice-own-scat), [`voice.own.sharp`](cmd-voice.md#voice-own-sharp).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.round value=0.5
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.vowel`](cmd-voice.md#voice-vowel).
 
 ## voice.own.scat
 
@@ -752,15 +1259,27 @@ See also: [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.own.press`]
 voice.own.scat value=NUMBER
 ```
 
-ON: a note with no word sings scat (doo, bah, bi, da, bop).
+Chooses what a note with no word sings.
 
 Table: Arguments of voice.own.scat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 1 sings scat syllables, such as doo, bah and bop. 0 sings an open vowel. |
 
-See also: [`voice.own.press`](cmd-voice.md#voice-own-press), [`voice.own.round`](cmd-voice.md#voice-own-round), [`voice.own.sharp`](cmd-voice.md#voice-own-sharp), [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.scat value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`words.set`](cmd-words.md#words-set), [`words.open`](cmd-words.md#words-open).
 
 ## voice.own.sharp
 
@@ -768,15 +1287,27 @@ See also: [`voice.own.press`](cmd-voice.md#voice-own-press), [`voice.own.round`]
 voice.own.sharp value=NUMBER
 ```
 
-Pushed sharp (or flat), in cents.
+Makes the voice sing a little sharp or flat all the time.
 
 Table: Arguments of voice.own.sharp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -100 to 100 | 0 |  |
+| `value` | number | Yes | -100 to 100 cents | 0 | The distance. Less than 0 is flat. |
 
-See also: [`voice.own.round`](cmd-voice.md#voice-own-round), [`voice.own.scat`](cmd-voice.md#voice-own-scat), [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.snap`](cmd-voice.md#voice-own-snap).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.sharp value=15
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.fine`](cmd-voice.md#voice-fine).
 
 ## voice.own.shimmer
 
@@ -784,15 +1315,27 @@ See also: [`voice.own.round`](cmd-voice.md#voice-own-round), [`voice.own.scat`](
 voice.own.shimmer value=NUMBER
 ```
 
-How unsteady the loudness is, period to period.
+Sets how much the loudness shakes from one vibration to the next.
 
 Table: Arguments of voice.own.shimmer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 0.5 | 0.03 |  |
+| `value` | number | Yes | 0 to 0.5 | 0.03 | The amount, as a part of the level. |
 
-See also: [`voice.own.scat`](cmd-voice.md#voice-own-scat), [`voice.own.sharp`](cmd-voice.md#voice-own-sharp), [`voice.own.snap`](cmd-voice.md#voice-own-snap), [`voice.own.speed`](cmd-voice.md#voice-own-speed).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.shimmer value=0.2
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.jitter`](cmd-voice.md#voice-own-jitter).
 
 ## voice.own.snap
 
@@ -800,15 +1343,27 @@ See also: [`voice.own.scat`](cmd-voice.md#voice-own-scat), [`voice.own.sharp`](c
 voice.own.snap value=NUMBER
 ```
 
-ON: each pitch snapped to the semitone, no vibrato, no scoop.
+Holds the pitch exactly on each semitone, with no vibrato and no scoop.
 
 Table: Arguments of voice.own.snap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 1 is on, 0 is off. |
 
-See also: [`voice.own.sharp`](cmd-voice.md#voice-own-sharp), [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.snap value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.style`](cmd-voice.md#voice-style).
 
 ## voice.own.speed
 
@@ -816,15 +1371,27 @@ See also: [`voice.own.sharp`](cmd-voice.md#voice-own-sharp), [`voice.own.shimmer
 voice.own.speed value=NUMBER
 ```
 
-The words faster or slower, times SPEED.
+Multiplies the speed of the words for this voice.
 
 Table: Arguments of voice.own.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.25 to 4 | 1 |  |
+| `value` | number | Yes | 0.25 to 4 | 1 | The factor. 1 leaves the speed of `voice.rate` as it is. |
 
-See also: [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.snap`](cmd-voice.md#voice-own-snap), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop), [`voice.own.tail`](cmd-voice.md#voice-own-tail).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.speed value=0.7
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.rate`](cmd-voice.md#voice-rate).
 
 ## voice.own.swoop
 
@@ -832,15 +1399,27 @@ See also: [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.sna
 voice.own.swoop value=NUMBER
 ```
 
-A swoop up into each note, in semitones, on top of SCOOP.
+Makes each note rise into its pitch from below. It adds to `voice.scoop`.
 
 Table: Arguments of voice.own.swoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 12 | 0 |  |
+| `value` | number | Yes | 0 to 12 semitones | 0 | How far below the note starts. |
 
-See also: [`voice.own.snap`](cmd-voice.md#voice-own-snap), [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.own.tail`](cmd-voice.md#voice-own-tail), [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.swoop value=5
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.own.bounce`](cmd-voice.md#voice-own-bounce).
 
 ## voice.own.tail
 
@@ -848,15 +1427,27 @@ See also: [`voice.own.snap`](cmd-voice.md#voice-own-snap), [`voice.own.speed`](c
 voice.own.tail value=NUMBER
 ```
 
-The held vowel fading on after the key is let go.
+Lets the held vowel fade on after the key goes up.
 
 Table: Arguments of voice.own.tail
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 4000 | 0 |  |
+| `value` | number | Yes | 0 to 4000 ms | 0 | How long the vowel takes to fade. |
 
-See also: [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop), [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced), [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.tail value=1500
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.breath`](cmd-voice.md#voice-breath).
 
 ## voice.own.unvoiced
 
@@ -864,15 +1455,27 @@ See also: [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.own.swoop`]
 voice.own.unvoiced value=NUMBER
 ```
 
-ON: breath without voicing (the WHISPER's).
+Makes the voice whisper: breath, with no pitch from the vocal folds.
 
 Table: Arguments of voice.own.unvoiced
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | 1 is on, 0 is off. |
 
-See also: [`voice.own.swoop`](cmd-voice.md#voice-own-swoop), [`voice.own.tail`](cmd-voice.md#voice-own-tail), [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth), [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.unvoiced value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.breath`](cmd-voice.md#voice-breath), [`voice.own.breath`](cmd-voice.md#voice-own-breath).
 
 ## voice.own.vibDepth
 
@@ -880,15 +1483,27 @@ See also: [`voice.own.swoop`](cmd-voice.md#voice-own-swoop), [`voice.own.tail`](
 voice.own.vibDepth value=NUMBER
 ```
 
-The vibrato's depth, times VIB DEPTH.
+Multiplies the width of the vibrato for this voice.
 
 Table: Arguments of voice.own.vibDepth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 4 | 1.62 |  |
+| `value` | number | Yes | 0 to 4 | 1.62 | The factor. 1 leaves the width of `voice.vib` as it is. |
 
-See also: [`voice.own.tail`](cmd-voice.md#voice-own-tail), [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced), [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.vibDepth value=2.5
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate).
 
 ## voice.own.vibRate
 
@@ -896,15 +1511,27 @@ See also: [`voice.own.tail`](cmd-voice.md#voice-own-tail), [`voice.own.unvoiced`
 voice.own.vibRate value=NUMBER
 ```
 
-The vibrato's rate, times VIB RATE.
+Multiplies the speed of the vibrato for this voice.
 
 Table: Arguments of voice.own.vibRate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.2 to 3 | 0.885 |  |
+| `value` | number | Yes | 0.2 to 3 | 0.885 | The factor. 1 leaves the speed of `voice.vibRate` as it is. |
 
-See also: [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced), [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.vibRate value=1.2
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth).
 
 ## voice.own.whistle
 
@@ -912,15 +1539,27 @@ See also: [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced), [`voice.own.v
 voice.own.whistle value=NUMBER
 ```
 
-An overtone whistle of the voice's own, under the singer's WHISTLE.
+Gives the voice an overtone whistle of its own, which adds to `voice.whistle`.
 
 Table: Arguments of voice.own.whistle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth), [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.whistle value=60
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.whistle`](cmd-voice.md#voice-whistle), [`voice.wharm`](cmd-voice.md#voice-wharm).
 
 ## voice.own.wobble
 
@@ -928,15 +1567,27 @@ See also: [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth), [`voice.own.v
 voice.own.wobble value=NUMBER
 ```
 
-An old voice's unsteadiness: the vibrato wanders, the pitch drifts.
+Makes the voice unsteady, as an old voice is: the vibrato wanders and the pitch drifts.
 
 Table: Arguments of voice.own.wobble
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 1 | 0 |  |
+| `value` | number | Yes | 0 to 1 | 0 | The amount, where 1 is the most. |
 
-See also: [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.own.wobble value=0.5
+```
+
+```result
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.vibReg`](cmd-voice.md#voice-vibreg).
 
 ## voice.pathClear
 
@@ -944,9 +1595,23 @@ See also: [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate), [`voice.own.whi
 voice.pathClear
 ```
 
-Remove every point of the path.
+Removes every point of the path and turns it off.
 
-See also: [`voice.own.whistle`](cmd-voice.md#voice-own-whistle), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble), [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.pathOn`](cmd-voice.md#voice-pathon).
+Needs: a VOICE operator with a path.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aimPoint x=30 y=100
+voice.pathClear
+```
+
+```result
+song.tracks[6].patch.ops[0].morph.on: was 1, now 0
+song.tracks[6].patch.ops[0].morph.stages length: was 1, now 0
+```
+
+See also: [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint).
 
 ## voice.pathLoop
 
@@ -954,15 +1619,28 @@ See also: [`voice.own.whistle`](cmd-voice.md#voice-own-whistle), [`voice.own.wob
 voice.pathLoop value=WHOLE
 ```
 
-At the end of the path stop, start again, or go back and forth.
+Sets what happens at the end of the path of the vowel.
 
 Table: Arguments of voice.pathLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 2 |  | 0 stops there. 1 starts again. 2 goes back and forth. |
 
-See also: [`voice.own.wobble`](cmd-voice.md#voice-own-wobble), [`voice.pathClear`](cmd-voice.md#voice-pathclear), [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.pull`](cmd-voice.md#voice-pull).
+Needs: a VOICE operator with a path.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aimPoint x=30 y=100
+voice.pathLoop value=2
+```
+
+```result
+song.tracks[6].patch.ops[0].morph.loop: was 0, now 2
+```
+
+See also: [`voice.leg`](cmd-voice.md#voice-leg), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint).
 
 ## voice.pathOn
 
@@ -970,9 +1648,22 @@ See also: [`voice.own.wobble`](cmd-voice.md#voice-own-wobble), [`voice.pathClear
 voice.pathOn
 ```
 
-The path on or off. It starts again at each note.
+Turns the path of the vowel on or off.
 
-See also: [`voice.pathClear`](cmd-voice.md#voice-pathclear), [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.pull`](cmd-voice.md#voice-pull), [`voice.rate`](cmd-voice.md#voice-rate).
+Needs: a VOICE operator with a path.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.aimPoint x=30 y=100
+voice.pathOn
+```
+
+```result
+song.tracks[6].patch.ops[0].morph.on: was 1, now 0
+```
+
+See also: [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathClear`](cmd-voice.md#voice-pathclear).
 
 ## voice.pull
 
@@ -980,15 +1671,28 @@ See also: [`voice.pathClear`](cmd-voice.md#voice-pathclear), [`voice.pathLoop`](
 voice.pull value=NUMBER
 ```
 
-How far every vowel goes to the point in the square.
+Sets how far every vowel moves toward the point in the vowel square.
 
 Table: Arguments of voice.pull
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. 0 sings the vowels of the words, and 100 sings only the point. |
 
-See also: [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.rate`](cmd-voice.md#voice-rate), [`voice.rd`](cmd-voice.md#voice-rd).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.square x=100 y=30
+voice.pull value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].vsq: was 100, now 50
+```
+
+See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint).
 
 ## voice.rate
 
@@ -996,15 +1700,27 @@ See also: [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.pathOn`](cmd-
 voice.rate value=NUMBER
 ```
 
-How fast the words go by.
+Sets how fast the words go by.
 
 Table: Arguments of voice.rate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 25 to 300 | 100 |  |
+| `value` | number | Yes | 25 to 300 % | 100 | The speed. 100 is normal, and 200 is twice as fast. |
 
-See also: [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.pull`](cmd-voice.md#voice-pull), [`voice.rd`](cmd-voice.md#voice-rd), [`voice.ring`](cmd-voice.md#voice-ring).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.rate value=80
+```
+
+```result
+song.tracks[6].patch.speech.rate: was 100, now 80
+```
+
+See also: [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.diction`](cmd-voice.md#voice-diction).
 
 ## voice.rd
 
@@ -1012,15 +1728,27 @@ See also: [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.pull`](cmd-voice.
 voice.rd value=NUMBER
 ```
 
-The glottis, pressed at 0.3 to breathy at 2.7.
+Sets how the vocal folds close, from pressed to breathy.
 
 Table: Arguments of voice.rd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.3 to 2.7 | 0.8 |  |
+| `value` | number | Yes | 0.3 to 2.7 | 0.8 | 0.3 is pressed and bright, and 2.7 is loose and breathy. |
 
-See also: [`voice.pull`](cmd-voice.md#voice-pull), [`voice.rate`](cmd-voice.md#voice-rate), [`voice.ring`](cmd-voice.md#voice-ring), [`voice.say`](cmd-voice.md#voice-say).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.rd value=1.8
+```
+
+```result
+song.tracks[6].patch.ops[0].rd: was 0.8, now 1.8
+```
+
+See also: [`voice.breath`](cmd-voice.md#voice-breath), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.own.press`](cmd-voice.md#voice-own-press).
 
 ## voice.ring
 
@@ -1028,15 +1756,27 @@ See also: [`voice.pull`](cmd-voice.md#voice-pull), [`voice.rate`](cmd-voice.md#v
 voice.ring value=NUMBER
 ```
 
-The bright ring of a trained voice.
+Adds the bright ring that a trained voice has around 3 kHz.
 
 Table: Arguments of voice.ring
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 15 |  |
+| `value` | number | Yes | 0 to 100 % | 15 | The amount. |
 
-See also: [`voice.rate`](cmd-voice.md#voice-rate), [`voice.rd`](cmd-voice.md#voice-rd), [`voice.say`](cmd-voice.md#voice-say), [`voice.scatter`](cmd-voice.md#voice-scatter).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.ring value=50
+```
+
+```result
+song.tracks[6].patch.ops[0].singRing: was 15, now 50
+```
+
+See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.style`](cmd-voice.md#voice-style).
 
 ## voice.say
 
@@ -1044,9 +1784,18 @@ See also: [`voice.rate`](cmd-voice.md#voice-rate), [`voice.rd`](cmd-voice.md#voi
 voice.say
 ```
 
-Speak the words of this pattern once.
+Speaks the words of the selected track's pattern once, aloud.
 
-See also: [`voice.rd`](cmd-voice.md#voice-rd), [`voice.ring`](cmd-voice.md#voice-ring), [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.scoop`](cmd-voice.md#voice-scoop).
+```spl alone
+track.select t=6
+note.add notes=[{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 62, l: 4, v: 100}]
+words.set idxs=[0, 1] syl=[{w: "hel-"}, {w: "lo"}]
+voice.say
+```
+
+The song does not change.
+
+See also: [`words.set`](cmd-words.md#words-set), [`voice.style`](cmd-voice.md#voice-style), [Voices and lyrics](../voices.md#speech).
 
 ## voice.scatter
 
@@ -1054,15 +1803,28 @@ See also: [`voice.rd`](cmd-voice.md#voice-rd), [`voice.ring`](cmd-voice.md#voice
 voice.scatter value=NUMBER
 ```
 
-How far apart the singers come in.
+Sets how far apart in time the singers start a note.
 
 Table: Arguments of voice.scatter
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 40 |  |
+| `value` | number | Yes | 0 to 100 % | 40 | The amount. 0 starts them together. |
 
-See also: [`voice.ring`](cmd-voice.md#voice-ring), [`voice.say`](cmd-voice.md#voice-say), [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.shape`](cmd-voice.md#voice-shape).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=4
+voice.scatter value=10
+```
+
+```result
+song.tracks[6].patch.ops[0].scatter: was 40, now 10
+```
+
+See also: [`voice.spread`](cmd-voice.md#voice-spread), [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.singers`](cmd-voice.md#voice-singers).
 
 ## voice.scoop
 
@@ -1070,15 +1832,27 @@ See also: [`voice.ring`](cmd-voice.md#voice-ring), [`voice.say`](cmd-voice.md#vo
 voice.scoop value=NUMBER
 ```
 
-Each note starts a little off the pitch and settles into it.
+Sets how far off its pitch a note starts before the singer finds it.
 
 Table: Arguments of voice.scoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 15 |  |
+| `value` | number | Yes | 0 to 100 % | 15 | The amount. 0 starts on the pitch. |
 
-See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.shape`](cmd-voice.md#voice-shape), [`voice.show`](cmd-voice.md#voice-show).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.scoop value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].scoop: was 15, now 40
+```
+
+See also: [`voice.overshoot`](cmd-voice.md#voice-overshoot), [`voice.legato`](cmd-voice.md#voice-legato), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop).
 
 ## voice.shape
 
@@ -1086,15 +1860,27 @@ See also: [`voice.say`](cmd-voice.md#voice-say), [`voice.scatter`](cmd-voice.md#
 voice.shape value=NUMBER
 ```
 
-Effort, jaw and vibrato in one gesture. Draw it as a lane.
+Moves the effort, the jaw and the vibrato together, for one gesture that you can draw as a lane.
 
 Table: Arguments of voice.shape
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 50 |  |
+| `value` | number | Yes | 0 to 100 % | 50 | The gesture. 50 changes nothing, less is smaller and more is larger. |
 
-See also: [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.show`](cmd-voice.md#voice-show), [`voice.singerEngine`](cmd-voice.md#voice-singerengine).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.shape value=70
+```
+
+```result
+song.tracks[6].patch.ops[0].shape: was 50, now 70
+```
+
+See also: [`voice.effort`](cmd-voice.md#voice-effort), [`voice.open`](cmd-voice.md#voice-open), [`voice.vib`](cmd-voice.md#voice-vib).
 
 ## voice.show
 
@@ -1102,15 +1888,25 @@ See also: [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.scoop`](cmd-voi
 voice.show v=WHOLE
 ```
 
-The vowel square: click or drag to the vowel to sing toward.
+Chooses the picture beside the voice's settings.
 
 Table: Arguments of voice.show
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 to 2 |  | 0 the vowel square, 1 the throat, 2 the cube. |
 
-See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.shape`](cmd-voice.md#voice-shape), [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.singers`](cmd-voice.md#voice-singers).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.show v=1
+```
+
+The song does not change.
+
+See also: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.square`](cmd-voice.md#voice-square).
 
 ## voice.singerEngine
 
@@ -1118,16 +1914,29 @@ See also: [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.shape`](cmd-voice.m
 voice.singerEngine s=WHOLE value=WHOLE
 ```
 
-How singer 1 is made, apart from the rest.
+Gives one singer an engine of its own.
 
 Table: Arguments of voice.singerEngine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `s` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `s` | whole number | Yes | 0 to 3 |  | The singer, counted from 0. |
+| `value` | whole number | Yes | 0 to 5 |  | The engine, 0 to 5, as in `voice.engine`. The number of the whole choir's engine makes the singer follow it again. |
 
-See also: [`voice.shape`](cmd-voice.md#voice-shape), [`voice.show`](cmd-voice.md#voice-show), [`voice.singers`](cmd-voice.md#voice-singers), [`voice.spread`](cmd-voice.md#voice-spread).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=2
+voice.singerEngine s=1 value=1
+```
+
+```result
+song.tracks[6].patch.ops[0].seng: added [-1,1,-1,-1]
+```
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.singers`](cmd-voice.md#voice-singers).
 
 ## voice.singers
 
@@ -1135,15 +1944,27 @@ See also: [`voice.shape`](cmd-voice.md#voice-shape), [`voice.show`](cmd-voice.md
 voice.singers value=NUMBER
 ```
 
-One to four singers in each voice.
+Sets how many singers each voice has.
 
 Table: Arguments of voice.singers
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 1 to 4 | 1 |  |
+| `value` | number | Yes | 1 to 4 | 1 | The number of singers. |
 
-See also: [`voice.show`](cmd-voice.md#voice-show), [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.square`](cmd-voice.md#voice-square).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=3
+```
+
+```result
+song.tracks[6].patch.ops[0].choir: was 1, now 3
+```
+
+See also: [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.stage`](cmd-voice.md#voice-stage), [Voices and lyrics](../voices.md#a-choir).
 
 ## voice.spread
 
@@ -1151,15 +1972,28 @@ See also: [`voice.show`](cmd-voice.md#voice-show), [`voice.singerEngine`](cmd-vo
 voice.spread value=NUMBER
 ```
 
-How far off each singer starts before finding the note.
+Sets how far from the pitch each singer starts before it finds the note.
 
 Table: Arguments of voice.spread
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 20 |  |
+| `value` | number | Yes | 0 to 100 % | 20 | The amount. |
 
-See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.singers`](cmd-voice.md#voice-singers), [`voice.square`](cmd-voice.md#voice-square), [`voice.stage`](cmd-voice.md#voice-stage).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=4
+voice.spread value=40
+```
+
+```result
+song.tracks[6].patch.ops[0].spread: was 20, now 40
+```
+
+See also: [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.blend`](cmd-voice.md#voice-blend).
 
 ## voice.square
 
@@ -1167,16 +2001,32 @@ See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.singe
 voice.square x=WHOLE y=WHOLE
 ```
 
-Click or drag to the vowel to sing toward.
+Chooses a point in the vowel square. Every vowel is pulled toward it.
 
 Table: Arguments of voice.square
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `x` | whole number | Yes |  |  |  |
-| `y` | whole number | Yes |  |  |  |
+| `x` | whole number | Yes |  |  | The place from the left of the square, 0 to 127. |
+| `y` | whole number | Yes |  |  | The place from the bottom of the square, 0 to 127. |
 
-See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.stage`](cmd-voice.md#voice-stage), [`voice.style`](cmd-voice.md#voice-style).
+Needs: a VOICE operator.
+
+> **Note:** When the pull is 0, the command sets it to 100.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.square x=100 y=30
+```
+
+```result
+song.tracks[6].patch.ops[0].pos: was 85, now 100
+song.tracks[6].patch.ops[0].posY: was 64, now 30
+song.tracks[6].patch.ops[0].vsq: was 0, now 100
+```
+
+See also: [`voice.pull`](cmd-voice.md#voice-pull), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.vowel`](cmd-voice.md#voice-vowel).
 
 ## voice.stage
 
@@ -1184,15 +2034,28 @@ See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.spread`](cmd-vo
 voice.stage value=NUMBER
 ```
 
-How wide the singers stand, left to right.
+Sets how wide the singers stand from left to right.
 
 Table: Arguments of voice.stage
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 40 |  |
+| `value` | number | Yes | 0 to 100 % | 40 | The width. 0 puts them all in the center. |
 
-See also: [`voice.spread`](cmd-voice.md#voice-spread), [`voice.square`](cmd-voice.md#voice-square), [`voice.style`](cmd-voice.md#voice-style), [`voice.tongue`](cmd-voice.md#voice-tongue).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.singers value=4
+voice.stage value=80
+```
+
+```result
+song.tracks[6].patch.ops[0].stage: was 40, now 80
+```
+
+See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.blend`](cmd-voice.md#voice-blend).
 
 ## voice.style
 
@@ -1200,16 +2063,28 @@ See also: [`voice.spread`](cmd-voice.md#voice-spread), [`voice.square`](cmd-voic
 voice.style [k=WHOLE] value=NUMBER
 ```
 
-How they sing, or FLAT and SPOKEN to speak the words.
+Chooses the way of singing, or speech.
 
 Table: Arguments of voice.style
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
-| `value` | number | Yes | 0 to 9 |  |  |
+| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `value` | number | Yes | 0 to 9 |  | 0 CLASSICAL, 1 POP, 2 INTIMATE, 3 BELT, 4 SOUL, 5 ROCK, 6 TUNED, 7 COUNTRY, 8 FLAT, 9 SPOKEN. FLAT and SPOKEN speak the words. |
 
-See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.stage`](cmd-voice.md#voice-stage), [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.type`](cmd-voice.md#voice-type).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.style value=3
+```
+
+```result
+song.tracks[6].patch.ops[0].style: was 0, now 3
+```
+
+See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.effort`](cmd-voice.md#voice-effort), [Voices and lyrics](../voices.md#speech).
 
 ## voice.tongue
 
@@ -1217,15 +2092,27 @@ See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.stage`](cmd-voice
 voice.tongue value=NUMBER
 ```
 
-The tongue forward or back.
+Moves the tongue on every vowel.
 
 Table: Arguments of voice.tongue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -100 to 100 | 0 |  |
+| `value` | number | Yes | -100 to 100 | 0 | 0 is as the vowel has it. More than 0 moves the tongue forward, toward EE, and less than 0 moves it back. |
 
-See also: [`voice.stage`](cmd-voice.md#voice-stage), [`voice.style`](cmd-voice.md#voice-style), [`voice.type`](cmd-voice.md#voice-type), [`voice.values`](cmd-voice.md#voice-values).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.tongue value=-20
+```
+
+```result
+song.tracks[6].patch.ops[0].tongue: was 0, now -20
+```
+
+See also: [`voice.open`](cmd-voice.md#voice-open), [`voice.vowel`](cmd-voice.md#voice-vowel).
 
 ## voice.type
 
@@ -1233,16 +2120,29 @@ See also: [`voice.stage`](cmd-voice.md#voice-stage), [`voice.style`](cmd-voice.m
 voice.type [k=WHOLE] value=NUMBER
 ```
 
-Who sings: bass to soprano, robot, whisper, or a character with its own range.
+Chooses who sings. [Singing voices](ref-voices.md) lists them.
 
 Table: Arguments of voice.type
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
-| `value` | number | Yes | 0 to 38 |  |  |
+| `k` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
+| `value` | number | Yes | 0 to 38 |  | The voice, by its number, counted from 0: 0 BASS, 1 TENOR, 2 ALTO, 3 SOPRANO, 4 ROBOT, 5 WHISPER, and so on. |
 
-See also: [`voice.style`](cmd-voice.md#voice-style), [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.values`](cmd-voice.md#voice-values), [`voice.vib`](cmd-voice.md#voice-vib).
+Needs: a VOICE operator. Changes: the voice type, the length of the throat, and every value that the `voice.own` commands set.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.type value=2
+```
+
+```result
+song.tracks[6].patch.ops[0].voiceType: was 1, now 2
+song.tracks[6].patch.ops[0].voice: added a map
+```
+
+See also: [`voice.engine`](cmd-voice.md#voice-engine), [`voice.style`](cmd-voice.md#voice-style), [`voice.own.len`](cmd-voice.md#voice-own-len), [`preset.load`](cmd-sound.md#preset-load).
 
 ## voice.values
 
@@ -1250,9 +2150,19 @@ See also: [`voice.style`](cmd-voice.md#voice-style), [`voice.tongue`](cmd-voice.
 voice.values
 ```
 
-The voice's own values, or THE SINGER.
+Shows the voice's own values on the page, or the settings of the singer.
 
-See also: [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.type`](cmd-voice.md#voice-type), [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.values
+```
+
+The song does not change.
+
+See also: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.show`](cmd-voice.md#voice-show).
 
 ## voice.vib
 
@@ -1260,15 +2170,27 @@ See also: [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.type`](cmd-voice.
 voice.vib value=NUMBER
 ```
 
-How wide the vibrato swings.
+Sets how wide the vibrato swings.
 
 Table: Arguments of voice.vib
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 30 |  |
+| `value` | number | Yes | 0 to 100 % | 30 | The width. 0 is a straight tone. |
 
-See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.values`](cmd-voice.md#voice-values), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibRate`](cmd-voice.md#voice-vibrate).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.vib value=50
+```
+
+```result
+song.tracks[6].patch.speech.vib: was 30, now 50
+```
+
+See also: [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibReg`](cmd-voice.md#voice-vibreg).
 
 ## voice.vibDelay
 
@@ -1276,15 +2198,27 @@ See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.values`](cmd-voice.md
 voice.vibDelay value=NUMBER
 ```
 
-How long a note takes to grow its full vibrato.
+Sets how long a note takes to reach its full vibrato.
 
 Table: Arguments of voice.vibDelay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 2000 | 250 |  |
+| `value` | number | Yes | 0 to 2000 ms | 250 | The time. |
 
-See also: [`voice.values`](cmd-voice.md#voice-values), [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vibReg`](cmd-voice.md#voice-vibreg).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.vibDelay value=600
+```
+
+```result
+song.tracks[6].patch.ops[0].vibDelay: was 250, now 600
+```
+
+See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibRate`](cmd-voice.md#voice-vibrate).
 
 ## voice.vibRate
 
@@ -1292,15 +2226,27 @@ See also: [`voice.values`](cmd-voice.md#voice-values), [`voice.vib`](cmd-voice.m
 voice.vibRate value=NUMBER
 ```
 
-How fast the vibrato swings.
+Sets how fast the vibrato swings.
 
 Table: Arguments of voice.vibRate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 3 to 9 | 5.5 |  |
+| `value` | number | Yes | 3 to 9 Hz | 5.5 | The number of swings in a second. |
 
-See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibReg`](cmd-voice.md#voice-vibreg), [`voice.vowel`](cmd-voice.md#voice-vowel).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.vibRate value=6.2
+```
+
+```result
+song.tracks[6].patch.ops[0].vibRate: was 5.5, now 6.2
+```
+
+See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay).
 
 ## voice.vibReg
 
@@ -1308,15 +2254,27 @@ See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.vibDelay`](cmd-voice.md
 voice.vibReg value=NUMBER
 ```
 
-How steady the vibrato is. Lower and it wanders as a person does.
+Sets how steady the vibrato is.
 
 Table: Arguments of voice.vibReg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 60 |  |
+| `value` | number | Yes | 0 to 100 % | 60 | The steadiness. A low value wanders, as a person does. |
 
-See also: [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.wave`](cmd-voice.md#voice-wave).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.vibReg value=30
+```
+
+```result
+song.tracks[6].patch.ops[0].vibReg: was 60, now 30
+```
+
+See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
 
 ## voice.vowel
 
@@ -1324,15 +2282,27 @@ See also: [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibRate`](cmd
 voice.vowel value=NUMBER
 ```
 
-Moves every vowel along the line from EE to OO.
+Moves every vowel along a line from EE to OO.
 
 Table: Arguments of voice.vowel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | -100 to 100 | 0 |  |
+| `value` | number | Yes | -100 to 100 | 0 | The distance. Less than 0 moves toward EE, and more than 0 toward OO. |
 
-See also: [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vibReg`](cmd-voice.md#voice-vibreg), [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wavePos`](cmd-voice.md#voice-wavepos).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.vowel value=-20
+```
+
+```result
+song.tracks[6].patch.ops[0].vowel: was 0, now -20
+```
+
+See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.open`](cmd-voice.md#voice-open), [`voice.tongue`](cmd-voice.md#voice-tongue).
 
 ## voice.wave
 
@@ -1340,15 +2310,28 @@ See also: [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vibReg`](cmd-vo
 voice.wave value=WHOLE
 ```
 
-The wavetable the glottis plays.
+Chooses the wavetable set that the voice uses in place of its own pulse.
 
 Table: Arguments of voice.wave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The place in the list of [wavetable sets](ref-wavetables.md), counted from 0. |
 
-See also: [`voice.vibReg`](cmd-voice.md#voice-vibreg), [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.wharm`](cmd-voice.md#voice-wharm).
+Needs: a VOICE operator with `voice.glottis` at 1.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.glottis value=1
+voice.wave value=13
+```
+
+```result
+song.tracks[6].patch.ops[0].table: was "BASICS", now "DRAWBARS"
+```
+
+See also: [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.glottis`](cmd-voice.md#voice-glottis).
 
 ## voice.wavePos
 
@@ -1356,15 +2339,28 @@ See also: [`voice.vibReg`](cmd-voice.md#voice-vibreg), [`voice.vowel`](cmd-voice
 voice.wavePos value=NUMBER
 ```
 
-Where in the wavetable the glottis reads.
+Sets the place in the wavetable set that the voice reads.
 
 Table: Arguments of voice.wavePos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 127 | 0 |  |
+| `value` | number | Yes | 0 to 127 | 0 | The place, where 0 is the first frame and 127 the last. |
 
-See also: [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wharm`](cmd-voice.md#voice-wharm), [`voice.whistle`](cmd-voice.md#voice-whistle).
+Needs: a VOICE operator with `voice.glottis` at 1.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.glottis value=1
+voice.wavePos value=60
+```
+
+```result
+song.tracks[6].patch.ops[0].posZ: was 0, now 60
+```
+
+See also: [`voice.wave`](cmd-voice.md#voice-wave), [`voice.glottis`](cmd-voice.md#voice-glottis).
 
 ## voice.wharm
 
@@ -1372,15 +2368,28 @@ See also: [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.wave`](cmd-voice.md
 voice.wharm value=NUMBER
 ```
 
-Which harmonic the whistle sings.
+Chooses the harmonic that the whistle is on.
 
 Table: Arguments of voice.wharm
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 2 to 16 | 8 |  |
+| `value` | number | Yes | 2 to 16 | 8 | The harmonic, where 2 is an octave above the note. |
 
-See also: [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.whistle`](cmd-voice.md#voice-whistle), [`voice.wide`](cmd-voice.md#voice-wide).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.whistle value=70
+voice.wharm value=10
+```
+
+```result
+song.tracks[6].patch.ops[0].wharm: was 8, now 10
+```
+
+See also: [`voice.whistle`](cmd-voice.md#voice-whistle).
 
 ## voice.whistle
 
@@ -1388,15 +2397,27 @@ See also: [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wavePos`](cmd-voice.m
 voice.whistle value=NUMBER
 ```
 
-Overtone singing. A whistle on one harmonic over the note.
+Adds a whistle on one harmonic above the note, as overtone singers do.
 
 Table: Arguments of voice.whistle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 |  |
+| `value` | number | Yes | 0 to 100 % | 0 | The amount. |
 
-See also: [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.wharm`](cmd-voice.md#voice-wharm), [`voice.wide`](cmd-voice.md#voice-wide).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.whistle value=70
+```
+
+```result
+song.tracks[6].patch.ops[0].whistle: was 0, now 70
+```
+
+See also: [`voice.wharm`](cmd-voice.md#voice-wharm), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle).
 
 ## voice.wide
 
@@ -1404,12 +2425,26 @@ See also: [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.wharm`](cmd-voi
 voice.wide k=WHOLE
 ```
 
-The choir across the whole width: singers, throats and vowels.
+Opens a VOICE operator across the whole SOUND page, or puts the four cards back.
 
 Table: Arguments of voice.wide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
 
-See also: [`voice.wharm`](cmd-voice.md#voice-wharm), [`voice.whistle`](cmd-voice.md#voice-whistle).
+Needs: a VOICE operator.
+
+```spl alone
+track.select t=6
+op.kind k=0 type="VOICE"
+voice.wide k=0
+```
+
+The song does not change.
+
+See also: [`voice.show`](cmd-voice.md#voice-show), [`voice.values`](cmd-voice.md#voice-values).
+
+## Related topics
+
+- [Voices and lyrics](../voices.md)

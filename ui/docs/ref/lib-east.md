@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-EAST COAST modules: the big cabinet modular of the late 1960s, a module a function. Oscillators rich in harmonics.
+The east library adds modules for a rack in the East Coast manner. Bright waves are carved by a filter, shaped by envelopes and opened by an amplifier.
 
 ```text
 use "east"
@@ -10,25 +10,29 @@ use "east"
 
 It brings in [`racks`](lib-racks.md), and their functions work too.
 
+Every module takes the rack and a name, and returns a map of its jacks. `rack`, `patch` and `play` come with this library from [racks](lib-racks.md). Call `style(r, "east")` first for the black panels.
+
+The usual path is an oscillator, a mixer, a filter and an amplifier, with one envelope on the filter and one on the amplifier. A pitch is a multiple of the note, and a pitch input counts in octaves. A cutoff is a harmonic of the note, so the tone stays even up the keyboard. Times are in milliseconds unless the page says seconds.
+
 Table: Functions of east
 
 | Function | What it does |
 | --- | --- |
-| [`oscillator`](#oscillator) | @module OSCILLATOR 1 A saw, pulse, triangle and sine at TUNE times the key, drifting a few cents the way a warm oscillator does. |
-| [`ladder`](#ladder) | @module LADDER FILTER The four-pole low-pass ladder, 24 dB an octave. |
-| [`highpass`](#highpass) | @module HIGH PASS A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. |
-| [`filterbank`](#filterbank) | @module FILTER BANK The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. |
-| [`diode`](#diode) | @module DIODE FILTER The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN is up. |
-| [`velocity`](#velocity) | @module VELOCITY How hard each key was struck, 0 to 1: an accented step strikes hardest. |
-| [`adsr`](#adsr) | @module ENVELOPE 2 300 0.6 ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go. |
-| [`amp`](#amp) | @module VCA The amplifier: the signal times its CV. |
-| [`mixer4`](#mixer4) | @module MIXER Four signals, a level each. |
-| [`noisesource`](#noisesource) | @module NOISE White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). |
-| [`lfo2`](#lfo2) | @module LFO 5 0.3 A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square. |
-| [`ringmod`](#ringmod) | @module RING MOD Two signals multiplied: the sum and difference of their pitches, bells and metal. |
-| [`samplehold`](#samplehold) | @module SAMPLE HOLD 20 2 Noise caught eight times a second, each step smoothed over SLEW ms. |
-| [`lag`](#lag) | @module LAG A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. |
-| [`attenuator`](#attenuator) | @module ATTENUATOR A level for a cable: turn it down, or past 0 upside down. |
+| [`oscillator`](#oscillator) | Adds an oscillator that wanders by a few cents, with four waves at once. |
+| [`ladder`](#ladder) | Adds a low-pass filter of 24 dB an octave, with three control inputs. |
+| [`highpass`](#highpass) | Adds a high-pass filter, which thins the bottom of a sound. |
+| [`filterbank`](#filterbank) | Adds four fixed bands with a level for each. |
+| [`diode`](#diode) | Adds a diode ladder filter, thin and squelchy, for acid bass lines. |
+| [`velocity`](#velocity) | Adds a jack that says how hard the key was struck. |
+| [`adsr`](#adsr) | Adds an envelope that follows the key: up, down to a held level, and down to nothing when the key lifts. |
+| [`amp`](#amp) | Adds an amplifier: the signal multiplied by a control. |
+| [`mixer4`](#mixer4) | Adds a mixer of four signals, each with its own level. |
+| [`noisesource`](#noisesource) | Adds white noise and a darker noise beside it. |
+| [`lfo2`](#lfo2) | Adds a slow oscillator at a speed in hertz, the same on every key. |
+| [`ringmod`](#ringmod) | Multiplies two signals, so that only the sums and differences of their pitches are heard. |
+| [`samplehold`](#samplehold) | Adds a random control that takes a new value eight times a second. |
+| [`lag`](#lag) | Slows the changes of a control, so that a jump becomes a slide. |
+| [`attenuator`](#attenuator) | Adds a level between the two ends of a cable. |
 
 ## oscillator
 
@@ -36,15 +40,40 @@ Table: Functions of east
 oscillator(r, name, tune)
 ```
 
-@module OSCILLATOR 1 A saw, pulse, triangle and sine at TUNE times the key, drifting a few cents the way a warm oscillator does. Jacks in: PITCH (octaves: an LFO here is vibrato), FM (through-zero, FM AMT deep), SYNC (hard sync), PWM. Knobs: TUNE, FINE (octaves), WIDTH, FM AMT.
+Adds an oscillator that wanders by a few cents, with four waves at once.
 
 Table: Parameters of oscillator
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
-| `tune` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+| `tune` | number | Its pitch as a multiple of the note: 1 is the note, 2 an octave up, 0.5 an octave down. |
+
+Returns: (map) A map of jacks: inputs `pitch` in octaves, `fm`, `sync` and `pwm`, and outputs `saw`, `pulse`, `tri` and `sine`.
+
+> **Note:** Knobs: TUNE, FINE in octaves, WIDTH for the pulse, and FM AMT.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("VIBRATO SAW")
+let osc = oscillator(r, "OSC", 1)
+let vib = lfo2(r, "LFO", 5.5, 0.01)
+patch(vib.tri, osc.pitch)
+patch(osc.saw, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "VIBRATO SAW"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`vco`](lib-racks.md#vco), [`vco921`](lib-cabinet.md#vco921), [`lfo2`](lib-east.md#lfo2).
 
 ## ladder
 
@@ -52,14 +81,42 @@ Table: Parameters of oscillator
 ladder(r, name)
 ```
 
-@module LADDER FILTER The four-pole low-pass ladder, 24 dB an octave. CUTOFF is a harmonic of the note. Two CV inputs, each with its own amount (harmonics a unit), and a third at full depth. REGEN past 1 and it sings on its own. Jacks in: IN, CV 1, CV 2, CV 3. Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT.
+Adds a low-pass filter of 24 dB an octave, with three control inputs.
 
 Table: Parameters of ladder
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `input`, `cv1`, `cv2` and `cv3`, and the output `out`. The entry `cut` is the id of the node that holds the cutoff, for `set`.
+
+> **Note:** CUTOFF starts at harmonic 8. `cv1` adds up to 24 harmonics and `cv2` up to 6, each with its own knob, and `cv3` adds what it is given. REGEN past 1 makes the filter sing.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("BASS")
+let osc = oscillator(r, "OSC", 1)
+let filter = ladder(r, "LADDER")
+let shape = adsr(r, "ENV", 2, 250, 0.1)
+set(filter.cut, "b", 3)
+patch(osc.saw, filter.input)
+patch(shape.out, filter.cv1)
+patch(filter.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "BASS 2"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`diode`](lib-east.md#diode), [`highpass`](lib-east.md#highpass), [`lowpass904a`](lib-cabinet-filters.md#lowpass904a).
 
 ## highpass
 
@@ -67,14 +124,40 @@ Table: Parameters of ladder
 highpass(r, name)
 ```
 
-@module HIGH PASS A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic. Jacks: IN; OUT. Knobs: CUTOFF, PEAK.
+Adds a high-pass filter, which thins the bottom of a sound.
 
 Table: Parameters of highpass
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the output `out`.
+
+> **Note:** CUTOFF starts at 1, the note itself. PEAK lifts the sound around it.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("THIN SAW")
+let osc = oscillator(r, "OSC", 1)
+let thin = highpass(r, "HIGH PASS")
+set("highpass.hp", "hz", 6)
+patch(osc.saw, thin.input)
+patch(thin.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "THIN SAW"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`ladder`](lib-east.md#ladder), [`highpass904b`](lib-cabinet-filters.md#highpass904b).
 
 ## filterbank
 
@@ -82,14 +165,39 @@ Table: Parameters of highpass
 filterbank(r, name)
 ```
 
-@module FILTER BANK The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR.
+Adds four fixed bands with a level for each. Raise one to give a plain wave a vowel.
 
 Table: Parameters of filterbank
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the output `out`.
+
+> **Note:** Its knobs are LOW, MID, HIGH and AIR. The bands are harmonics of the note, so they move with the key.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("NASAL")
+let osc = oscillator(r, "OSC", 1)
+let bank = filterbank(r, "BANK")
+patch(osc.pulse, bank.input)
+patch(bank.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "NASAL"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`filterbank914`](lib-cabinet-filters.md#filterbank914), [`fixedfilter907`](lib-cabinet-filters.md#fixedfilter907).
 
 ## diode
 
@@ -97,14 +205,43 @@ Table: Parameters of filterbank
 diode(r, name)
 ```
 
-@module DIODE FILTER The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT.
+Adds a diode ladder filter, thin and squelchy, for acid bass lines.
 
 Table: Parameters of diode
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `input`, `cv` for the envelope and `accent` for the velocity, and the output `out`.
+
+> **Note:** CUTOFF starts at harmonic 3, REGEN at 0.55, ENV MOD at 16 harmonics and ACCENT at 10.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("ACID")
+let osc = oscillator(r, "OSC", 1)
+let filter = diode(r, "DIODE")
+let shape = adsr(r, "ENV", 1, 200, 0)
+let hard = velocity(r, "ACCENT")
+patch(osc.saw, filter.input)
+patch(shape.out, filter.cv)
+patch(hard.out, filter.accent)
+patch(filter.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "ACID"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`ladder`](lib-east.md#ladder), [`velocity`](lib-east.md#velocity).
 
 ## velocity
 
@@ -112,14 +249,39 @@ Table: Parameters of diode
 velocity(r, name)
 ```
 
-@module VELOCITY How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes further; into a VCA's CV, they are louder. Jacks: OUT.
+Adds a jack that says how hard the key was struck.
 
 Table: Parameters of velocity
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the output `out`, 0 to 1.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("TOUCH")
+let osc = oscillator(r, "OSC", 1)
+let hard = velocity(r, "VELOCITY")
+let loud = amp(r, "VCA")
+patch(osc.tri, loud.input)
+patch(hard.out, loud.cv)
+patch(loud.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "TOUCH"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`diode`](lib-east.md#diode), [`amp`](lib-east.md#amp).
 
 ## adsr
 
@@ -127,17 +289,42 @@ Table: Parameters of velocity
 adsr(r, name, attack, decay, sustain)
 ```
 
-@module ENVELOPE 2 300 0.6 ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go. Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE.
+Adds an envelope that follows the key: up, down to a held level, and down to nothing when the key lifts.
 
 Table: Parameters of adsr
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
-| `attack` |  |  |
-| `decay` |  |  |
-| `sustain` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+| `attack` | number | The time to the top, in milliseconds. |
+| `decay` | number | The time down to the held level, in milliseconds. The release starts at the same length. |
+| `sustain` | number | The held level, 0 to 1. |
+
+Returns: (map) A map of jacks: the output `out`, 0 to 1.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("ORGAN SWELL")
+let osc = oscillator(r, "OSC", 1)
+let shape = adsr(r, "ENV", 60, 200, 0.8)
+let loud = amp(r, "VCA")
+patch(osc.pulse, loud.input)
+patch(shape.out, loud.cv)
+patch(loud.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "ORGAN SWELL"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`env`](lib-racks.md#env), [`envelope911`](lib-cabinet.md#envelope911), [`amp`](lib-east.md#amp).
 
 ## amp
 
@@ -145,14 +332,39 @@ Table: Parameters of adsr
 amp(r, name)
 ```
 
-@module VCA The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out. Jacks: IN, CV; OUT. Knobs: LEVEL.
+Adds an amplifier: the signal multiplied by a control. With nothing in the control it is silent.
 
 Table: Parameters of amp
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `input` and `cv`, and the output `out`.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("STAB")
+let osc = oscillator(r, "OSC", 1)
+let shape = adsr(r, "ENV", 1, 120, 0)
+let loud = amp(r, "VCA")
+patch(osc.saw, loud.input)
+patch(shape.out, loud.cv)
+patch(loud.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "STAB"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`vca`](lib-racks.md#vca), [`adsr`](lib-east.md#adsr), [`vca902`](lib-cabinet-filters.md#vca902).
 
 ## mixer4
 
@@ -160,14 +372,41 @@ Table: Parameters of amp
 mixer4(r, name)
 ```
 
-@module MIXER Four signals, a level each. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4.
+Adds a mixer of four signals, each with its own level.
 
 Table: Parameters of mixer4
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `in1` to `in4`, and the output `out`.
+
+> **Note:** To set a level from a script, name its node: `set("mixer.g3", "amt", 0.35)` turns the third input of MIXER down.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("TWO OSCS")
+let a = oscillator(r, "OSC 1", 1)
+let b = oscillator(r, "OSC 2", 1.004)
+let mix = mixer4(r, "MIXER")
+patch(a.saw, mix.in1)
+patch(b.saw, mix.in2)
+patch(mix.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "TWO OSCS"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`mixer`](lib-racks.md#mixer), [`mixercp3`](lib-cabinet-control.md#mixercp3), [`set`](lib-racks.md#set).
 
 ## noisesource
 
@@ -175,14 +414,41 @@ Table: Parameters of mixer4
 noisesource(r, name)
 ```
 
-@module NOISE White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR. Knobs: COLOR, LEVEL.
+Adds white noise and a darker noise beside it.
 
 Table: Parameters of noisesource
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: outputs `white` and `color`.
+
+> **Note:** COLOR sets how dark `color` is, as a harmonic of the note. LEVEL starts at 0.5.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("WIND")
+let hiss = noisesource(r, "NOISE")
+let shape = adsr(r, "ENV", 500, 800, 0.4)
+let loud = amp(r, "VCA")
+patch(hiss.color, loud.input)
+patch(shape.out, loud.cv)
+patch(loud.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "WIND"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`noise`](lib-racks.md#noise), [`noise903a`](lib-cabinet.md#noise903a).
 
 ## lfo2
 
@@ -190,16 +456,41 @@ Table: Parameters of noisesource
 lfo2(r, name, rate, depth)
 ```
 
-@module LFO 5 0.3 A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square. Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH.
+Adds a slow oscillator at a speed in hertz, the same on every key.
 
 Table: Parameters of lfo2
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
-| `rate` |  |  |
-| `depth` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+| `rate` | number | Cycles in a second. |
+| `depth` | number | How far it swings to each side of 0. Into a pitch input, 0.01 is a gentle vibrato. |
+
+Returns: (map) A map of jacks: outputs `tri` and `square`.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("SWEEP")
+let osc = oscillator(r, "OSC", 1)
+let filter = ladder(r, "LADDER")
+let slow = lfo2(r, "LFO", 2, 1)
+patch(osc.saw, filter.input)
+patch(slow.tri, filter.cv2)
+patch(filter.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SWEEP"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`lfo`](lib-racks.md#lfo), [`lfo901`](lib-cabinet.md#lfo901).
 
 ## ringmod
 
@@ -207,14 +498,39 @@ Table: Parameters of lfo2
 ringmod(r, name)
 ```
 
-@module RING MOD Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL.
+Multiplies two signals, so that only the sums and differences of their pitches are heard.
 
 Table: Parameters of ringmod
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: inputs `x` and `y`, and the output `out`.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("METAL")
+let a = oscillator(r, "OSC 1", 1)
+let b = oscillator(r, "OSC 2", 2.76)
+let ring = ringmod(r, "RING")
+patch(a.sine, ring.x)
+patch(b.sine, ring.y)
+patch(ring.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "METAL"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`balanced`](lib-west.md#balanced), [`shifter1630`](lib-cabinet-filters.md#shifter1630).
 
 ## samplehold
 
@@ -222,16 +538,41 @@ Table: Parameters of ringmod
 samplehold(r, name, slew, depth)
 ```
 
-@module SAMPLE HOLD 20 2 Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling. Jacks: OUT. Knobs: SLEW, DEPTH.
+Adds a random control that takes a new value eight times a second.
 
 Table: Parameters of samplehold
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
-| `slew` |  |  |
-| `depth` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+| `slew` | number | How long it slides to each new value, in milliseconds. 0 jumps. |
+| `depth` | number | How far the values reach to each side of 0. |
+
+Returns: (map) A map of jacks: the output `out`.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("BURBLE")
+let osc = oscillator(r, "OSC", 1)
+let filter = ladder(r, "LADDER")
+let dice = samplehold(r, "S AND H", 15, 2)
+patch(osc.saw, filter.input)
+patch(dice.out, filter.cv2)
+patch(filter.out, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "BURBLE"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`random`](lib-racks.md#random), [`lag`](lib-east.md#lag), [`uncertainty`](lib-west.md#uncertainty).
 
 ## lag
 
@@ -239,14 +580,41 @@ Table: Parameters of samplehold
 lag(r, name)
 ```
 
-@module LAG A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. On a pitch, a glide; on a gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL.
+Slows the changes of a control, so that a jump becomes a slide.
 
 Table: Parameters of lag
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the output `out`.
+
+> **Note:** RISE and FALL are in seconds, and both start at 0.08.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("SLIDING DICE")
+let osc = oscillator(r, "OSC", 1)
+let dice = samplehold(r, "DICE", 0, 1)
+let slide = lag(r, "LAG")
+patch(dice.out, slide.input)
+patch(slide.out, osc.pitch)
+patch(osc.tri, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SLIDING DICE"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`samplehold`](lib-east.md#samplehold), [`attenuator`](lib-east.md#attenuator).
 
 ## attenuator
 
@@ -254,11 +622,43 @@ Table: Parameters of lag
 attenuator(r, name)
 ```
 
-@module ATTENUATOR A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT.
+Adds a level between the two ends of a cable. Below 0 it turns the signal upside down.
 
 Table: Parameters of attenuator
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `r` |  |  |
-| `name` |  |  |
+| `r` | map | The rack that `rack` returned. |
+| `name` | string | The name on the faceplate, once in a rack. The names of the nodes start with it. |
+
+Returns: (map) A map of jacks: the input `input` and the output `out`.
+
+> **Note:** AMOUNT starts at 0.5.
+
+```spl alone
+use "east"
+track.select t=2
+let r = rack("SMALLER STEPS")
+let osc = oscillator(r, "OSC", 1)
+let dice = samplehold(r, "DICE", 0, 1)
+let less = attenuator(r, "LESS")
+set("less.g", "amt", 0.2)
+patch(dice.out, less.input)
+patch(less.out, osc.pitch)
+patch(osc.pulse, r.out)
+play(r, 300)
+```
+
+```result
+song.tracks[2].patch.ops[0].env.a: was 2, now 1
+song.tracks[2].patch.ops[0].env.s: was 80, now 100
+song.tracks[2].patch.ops[0].table: was "BASICS", now "SMALLER STEPS"
+song.tracks[2].patch.ops[0].live: was 0, now 1
+and 2 more changes
+```
+
+See also: [`attenuators995`](lib-cabinet-control.md#attenuators995), [`set`](lib-racks.md#set).
+
+## Related topics
+
+- [The filters, one by one](../filters.md)

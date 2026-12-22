@@ -1,12 +1,21 @@
 # Follow along: Minuet
 
-<!-- Follow along 2 -->
+<!-- tutorial -->
 
-The companion to the [MINUET tutorial](#/open/tutorial/minuet). A court dance counts in three, and the ruler counts in four. This page is about how they fit.
+This page makes the song of the [MINUET tutorial](#/open/tutorial/minuet) with scripts. A minuet is a court dance with three beats in a bar. The page shows how a pattern of three beats fits a song whose ruler counts four.
 
-## A turn of twelve steps
+## What you make
 
-A beat is four steps, so three beats are twelve. The harpsichord's pattern is twelve steps long and simply comes round again.
+You make a short dance for harpsichord, strings and cello, with a middle section. By the end you can set the length of a pattern and work out how many bars it needs to come out even.
+
+## Before you start
+
+- Run the cells in order.
+- Know that a beat has four steps. Three beats are 12 steps, and a bar of the ruler is 16.
+
+## Write a turn of twelve steps
+
+This cell gives the harpsichord a pattern of 12 steps with one note on each beat. The pattern starts again after its last step.
 
 ```spl
 use "songs"
@@ -21,11 +30,11 @@ pattern.len value=12
 note.add notes=line([[0, 74, 4], [4, 71, 4], [8, 79, 4]], 88)
 ```
 
-Count ONE two three. The pulse stays even wherever the bar lines fall.
+Count ONE two three. The highest note is on three.
 
-## Strings and a cello
+## Add strings and a cello
 
-One held note under all three beats, and one low note to each beat.
+The strings hold two notes for all three beats. The cello plays one low note on each beat. Both patterns have 12 steps too.
 
 ```spl
 track.select t=3
@@ -38,20 +47,22 @@ pattern.len value=12
 note.add notes=line([[0, 43, 4], [4, 50, 4], [8, 50, 4]], 84)
 ```
 
-## Three bars hold four turns
+Listen for the low G of the cello on ONE.
 
-Three bars of the ruler are 48 steps. Four turns of the dance are also 48. So a section three bars long ends exactly where the dance does.
+## Make the section fit
+
+Three bars of the ruler have 48 steps, and so do four turns of the dance. A section of three bars therefore ends where a turn ends.
 
 ```spl
 say "3 bars are " + 3 * 16 + " steps, and 4 turns are " + 4 * 12
 section.bars k=0 bars=3
 ```
 
-Try `bars=4`. The dance breaks off after a beat, and the count stumbles at the join.
+Count through the point where the section starts again. The count of three goes on. Change `bars=3` to `bars=4` and run the cell again. The section now ends one beat into a turn, and the count breaks at the join.
 
-## A dance with a middle
+## Add a middle section
 
-Real minuets change their minds. This version gives the harpsichord a second pattern and puts it in the middle.
+This cell gives the harpsichord a second pattern and puts it in a section of its own, between two sections with the first pattern.
 
 ```spl
 track.select t=2
@@ -64,4 +75,10 @@ part(2, "TURN AGAIN", 3, [-1, 0, 0, 0, -1, -1, -1, -1])
 section.select k=0
 ```
 
-Count three across the joins. Does the dance keep moving?
+Listen for the falling line of the middle section, and count three across the joins.
+
+## Where to go next
+
+- [MINUET](#/open/tutorial/minuet): the tutorial, by hand.
+- [Timeline](timeline.md): sections and how they repeat.
+- [Rhythm](rhythm.md): patterns of other lengths against a bar.

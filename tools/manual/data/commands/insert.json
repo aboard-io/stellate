@@ -1,7 +1,11 @@
 {
  "about": "An insert is an effect in the path of one track, pad, group or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
  "intro": "A track, a drum pad, a group and a loop each have 3 places for inserts, `slot` 0, 1 and 2. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a group |\n| `loss=0` | a loop on the LOOPER page |\n\nGive the `slot` too, in every command but `insert.add`. There are 60 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.",
- "guide": ["effects-rack", "mixing", "effects"],
+ "guide": [
+  "effects-rack",
+  "mixing",
+  "effects"
+ ],
  "args": {
   "t": "The track, counted from 0.",
   "slot": "The insert, counted from 0: 0, 1 or 2.",
@@ -12,22 +16,37 @@
  "commands": {
   "insert.add": {
    "about": "Adds an insert after the ones that are already there.",
-   "args": {"type": "The kind of insert, such as `\"COMPRESSOR\"` or `\"TAPE ECHO\"`."},
-   "errors": ["No track, group or loop is named. The message is SAY WHICH TRACK: T=2.", "All 3 places are full."],
+   "args": {
+    "type": "The kind of insert, such as `\"COMPRESSOR\"` or `\"TAPE ECHO\"`."
+   },
+   "errors": "No track, group or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.",
    "notes": "A pad cannot have a CHOPPER.",
    "example": "insert.add t=2 type=\"TAPE ECHO\"\ninsert.mix t=2 slot=0 value=45",
-   "see": ["insert.type", "insert.param", "insert.remove", "effects-rack"]
+   "see": [
+    "insert.type",
+    "insert.param",
+    "insert.remove",
+    "effects-rack"
+   ]
   },
   "insert.remove": {
    "about": "Takes an insert out. The ones after it move up a place.",
    "example": "insert.add t=2 type=\"DRIVE\"\ninsert.remove t=2 slot=0",
-   "see": ["insert.bypass", "insert.move"]
+   "see": [
+    "insert.bypass",
+    "insert.move"
+   ]
   },
   "insert.type": {
    "about": "Changes an insert to another kind in the same place. It keeps its mix, and its other settings go back to the start.",
-   "args": {"value": "The new kind, by name or by its place in the list, counted from 0."},
+   "args": {
+    "value": "The new kind, by name or by its place in the list, counted from 0."
+   },
    "example": "insert.add t=1 type=\"DRIVE\"\ninsert.type t=1 slot=0 value=\"FUZZ\"",
-   "see": ["insert.add", "insert.param"]
+   "see": [
+    "insert.add",
+    "insert.param"
+   ]
   },
   "insert.param": {
    "about": "Sets one setting of an insert.",
@@ -35,20 +54,34 @@
     "k": "The setting, counted from 0 in the order that the MIX page shows them. For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO.",
     "value": "The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0."
    },
-   "ranges": {"value": "depends on the setting"},
+   "ranges": {
+    "value": "depends on the setting"
+   },
    "example": "insert.add t=1 type=\"COMPRESSOR\"\ninsert.param t=1 slot=0 k=0 value=40\ninsert.param t=1 slot=0 k=1 value=60",
-   "see": ["insert.mix", "insert.mode", "insert.path"]
+   "see": [
+    "insert.mix",
+    "insert.mode",
+    "insert.path"
+   ]
   },
   "insert.mix": {
    "about": "Sets how much of the effect you hear against the sound that came in.",
-   "args": {"value": "The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds."},
+   "args": {
+    "value": "The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds."
+   },
    "example": "insert.add t=2 type=\"HALL\"\ninsert.mix t=2 slot=0 value=25",
-   "see": ["insert.param", "insert.bypass"]
+   "see": [
+    "insert.param",
+    "insert.bypass"
+   ]
   },
   "insert.bypass": {
    "about": "Turns an insert off, or on again. Its settings stay.",
    "example": "insert.add t=2 type=\"PHASER\"\ninsert.bypass t=2 slot=0",
-   "see": ["insert.mix", "insert.remove"]
+   "see": [
+    "insert.mix",
+    "insert.remove"
+   ]
   },
   "insert.copy": {
    "about": "Copies an insert to another place or another track.",
@@ -57,7 +90,10 @@
     "toT": "The track for the copy, counted from 0. Without it, the copy stays on the same track."
    },
    "example": "insert.add t=2 type=\"ENSEMBLE\"\ninsert.param t=2 slot=0 k=1 value=70\ninsert.copy t=2 slot=0 toT=3",
-   "see": ["insert.move", "insert.add"]
+   "see": [
+    "insert.move",
+    "insert.add"
+   ]
   },
   "insert.move": {
    "about": "Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.",
@@ -66,36 +102,61 @@
     "toT": "The new track, counted from 0. Without it, the insert stays on the same track."
    },
    "example": "insert.add t=2 type=\"ECHO\"\ninsert.add t=2 type=\"DRIVE\"\ninsert.move t=2 slot=1 to=0",
-   "see": ["insert.copy", "effects-rack"]
+   "see": [
+    "insert.copy",
+    "effects-rack"
+   ]
   },
   "insert.key": {
    "about": "Chooses the sound that controls an insert, such as the kick drum that makes a compressor turn the bass down.",
-   "args": {"value": "The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order that the MIX page lists them."},
-   "ranges": {"value": "0 to the end of the list"},
+   "args": {
+    "value": "The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order that the MIX page lists them."
+   },
+   "ranges": {
+    "value": "0 to the end of the list"
+   },
    "needs": "an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER",
    "example": "insert.add t=1 type=\"COMPRESSOR\"\ninsert.key t=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
-   "see": ["insert.keyHp", "insert.param", "mixing"]
+   "see": [
+    "insert.keyHp",
+    "insert.param",
+    "mixing"
+   ]
   },
   "insert.keyHp": {
    "about": "Takes the low sounds out of the control sound of an insert, so that bass does not set it off. What you hear does not lose its bass.",
-   "args": {"value": "The strength of the filter, from 0 to 127. 0 is no filter."},
+   "args": {
+    "value": "The strength of the filter, from 0 to 127. 0 is no filter."
+   },
    "needs": "an insert with a control input that measures how loud the sound is, such as a COMPRESSOR",
    "example": "insert.add t=2 type=\"COMPRESSOR\"\ninsert.keyHp t=2 slot=0 value=50",
-   "see": ["insert.key"]
+   "see": [
+    "insert.key"
+   ]
   },
   "insert.mode": {
    "about": "Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER.",
-   "args": {"value": "The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH."},
+   "args": {
+    "value": "The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH."
+   },
    "needs": "a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes",
    "example": "insert.add t=2 type=\"FILTER\"\ninsert.mode t=2 slot=0 value=\"HIGH\"",
-   "see": ["insert.param", "insert.fir"]
+   "see": [
+    "insert.param",
+    "insert.fir"
+   ]
   },
   "insert.gate": {
    "about": "Turns one step of a gate on or off. The 16 steps make the rhythm that the sound is cut to.",
-   "args": {"k": "The step, counted from 0 to 15."},
+   "args": {
+    "k": "The step, counted from 0 to 15."
+   },
    "needs": "an insert with steps, such as a TRANCE GATE",
    "example": "insert.add t=3 type=\"TRANCE GATE\"\ninsert.gate t=3 slot=0 k=1\ninsert.gate t=3 slot=0 k=5",
-   "see": ["insert.param", "effects-rack"]
+   "see": [
+    "insert.param",
+    "effects-rack"
+   ]
   },
   "insert.fir": {
    "about": "Sets one of the 8 numbers that shape the tone of a FIR ECHO. The mode becomes OWN.",
@@ -105,14 +166,21 @@
    },
    "needs": "a FIR ECHO",
    "example": "insert.add t=2 type=\"FIR ECHO\"\ninsert.fir t=2 slot=0 k=0 value=90",
-   "see": ["insert.mode"]
+   "see": [
+    "insert.mode"
+   ]
   },
   "insert.prog": {
    "about": "Chooses the design that a USER insert runs. A design is an effect made on the DESIGN page.",
-   "args": {"value": "The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change."},
+   "args": {
+    "value": "The design in the song, counted from 0. The value -1 is none, and the sound goes through with no change."
+   },
    "needs": "a USER insert",
    "example": "design.new factory=0\ninsert.add t=2 type=\"USER\"\ninsert.prog t=2 slot=0 value=-1",
-   "see": ["studio.put", "insert.add"]
+   "see": [
+    "studio.put",
+    "insert.add"
+   ]
   },
   "insert.duration": {
    "about": "Sets the length of the loop in a TAPE LOOP insert to a note length.",
@@ -122,28 +190,48 @@
    },
    "needs": "a TAPE LOOP insert, from `studio.put`",
    "example": "studio.put name=\"TAPE LOOP\" t=2\ninsert.duration t=2 slot=0 value=\"3 beats\"",
-   "see": ["studio.put", "insert.param"]
+   "see": [
+    "studio.put",
+    "insert.param"
+   ]
   },
   "insert.path": {
    "about": "Moves the first three settings of an insert along a path in each pass of the pattern. The movement is 3 lanes in the pattern.",
-   "args": {"places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds."},
+   "args": {
+    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds."
+   },
    "needs": "an insert on a track, with at least 3 settings",
    "example": "insert.add t=2 type=\"FILTER\"\ninsert.path t=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]",
-   "see": ["insert.wander", "insert.lay", "cubes"]
+   "see": [
+    "insert.wander",
+    "insert.lay",
+    "cubes"
+   ]
   },
   "insert.wander": {
    "about": "Moves the first three settings of an insert along a random path, once in each pass of the pattern.",
-   "args": {"seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."},
+   "args": {
+    "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
+   },
    "needs": "an insert on a track, with at least 3 settings",
    "example": "insert.add t=2 type=\"PHASER\"\ninsert.wander t=2 slot=0 seed=8",
-   "see": ["insert.path", "insert.lay"]
+   "see": [
+    "insert.path",
+    "insert.lay"
+   ]
   },
   "insert.lay": {
    "about": "Moves the first three settings of an insert along a path that the song keeps.",
-   "args": {"i": "The path in the song's list, counted from 0."},
+   "args": {
+    "i": "The path in the song's list, counted from 0."
+   },
    "needs": "a path in the song, and an insert on a track with at least 3 settings",
    "example": "prog.keep p=0\ninsert.add t=2 type=\"FILTER\"\ninsert.lay t=2 slot=0 i=0",
-   "see": ["insert.path", "prog.keep", "cubes"]
+   "see": [
+    "insert.path",
+    "prog.keep",
+    "cubes"
+   ]
   }
  }
 }

@@ -2,21 +2,31 @@
 
 <!-- reference -->
 
+Lists the nodes of a sound design, the boxes you wire together to make an effect or a voice.
+
+Sound runs through some wires and control numbers through others. Controls change once in every 64 samples, and sounds change on every sample. A signal is loud at 1 and -1. In a voice, a frequency is a multiple of the note, so 1 is its pitch.
+
+An input with a control of the same name takes the wire when there is one, and the control when there is none.
+
 ## IN
 
-The track, left and right.
+Gives the sound of the track, left and right.
 
 Outputs: `L`, `R`.
 
+See also: [`OUT`](words-dsp.md#out), [`KEY`](words-dsp.md#key).
+
 ## OUT
 
-What comes out, left and right.
+Ends the design. What is wired here goes on to the mixer.
 
 Inputs: `L`, `R`.
 
+See also: [`IN`](words-dsp.md#in), [`MIX`](words-dsp.md#mix).
+
 ## KNOB
 
-An insert knob (1 to 16: knob 0 to 15), from lo to hi (curve 1 is exponential); x cabled, x (0 to 1) turns it instead.
+Gives the value of one of the knobs, spread over a range.
 
 Inputs: `x`. Outputs: `v`.
 
@@ -24,14 +34,16 @@ Table: Parameters of KNOB
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `knob` | 0 to 15 | 0 |  |
-| `lo` | -100000 to 100000 | 0 |  |
-| `hi` | -100000 to 100000 | 1 |  |
-| `curve` | 0 to 1 | 0 |  |
+| `knob` | 0 to 15 | 0 | Sets which knob it reads, counted from 0. |
+| `lo` | -100000 to 100000 | 0 | Sets the value with the knob at its lowest. |
+| `hi` | -100000 to 100000 | 1 | Sets the value with the knob at its highest. |
+| `curve` | 0 to 1 | 0 | Sets the spacing. At 0 it is even, and at 1 it is exponential, which suits frequencies. |
+
+See also: [`NUMBER`](words-dsp.md#number), [`Cx`](words-dsp.md#cx).
 
 ## NUMBER
 
-A number.
+Gives a number that does not change.
 
 Outputs: `v`.
 
@@ -39,11 +51,13 @@ Table: Parameters of NUMBER
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `v` | -100000 to 100000 | 1 |  |
+| `v` | -100000 to 100000 | 1 | Sets the number. |
+
+See also: [`KNOB`](words-dsp.md#knob), [`C+`](words-dsp.md#c).
 
 ## BEATS
 
-A length in beats, in seconds at the song's tempo.
+Gives the length of a number of beats in seconds at the tempo of the song. Wire it to a delay to keep the echoes in time.
 
 Outputs: `secs`.
 
@@ -51,11 +65,13 @@ Table: Parameters of BEATS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `beats` | 0.0625 to 16 | 1 |  |
+| `beats` | 0.0625 to 16 | 1 | Sets the number of beats. A quarter note is 1. |
+
+See also: [`DELAY`](words-dsp.md#delay), [`CLOCK`](words-dsp.md#clock).
 
 ## C+
 
-A + b.
+Adds two controls.
 
 Inputs: `a`, `b`. Outputs: `v`.
 
@@ -63,12 +79,14 @@ Table: Parameters of C+
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `a` | -100000 to 100000 | 0 |  |
-| `b` | -100000 to 100000 | 0 |  |
+| `a` | -100000 to 100000 | 0 | Sets the first number when nothing is wired to it. |
+| `b` | -100000 to 100000 | 0 | Sets the second number when nothing is wired to it. |
+
+See also: [`Cx`](words-dsp.md#cx), [`C/`](words-dsp.md#c).
 
 ## Cx
 
-A x B.
+Multiplies two controls.
 
 Inputs: `a`, `b`. Outputs: `v`.
 
@@ -76,12 +94,14 @@ Table: Parameters of Cx
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `a` | -100000 to 100000 | 1 |  |
-| `b` | -100000 to 100000 | 1 |  |
+| `a` | -100000 to 100000 | 1 | Sets the first number when nothing is wired to it. |
+| `b` | -100000 to 100000 | 1 | Sets the second number when nothing is wired to it. |
+
+See also: [`C+`](words-dsp.md#c), [`C/`](words-dsp.md#c).
 
 ## C/
 
-A / b (0 when b is 0): a rate over a count, a frequency over a ratio.
+Divides the first control by the second. A division by 0 gives 0.
 
 Inputs: `a`, `b`. Outputs: `v`.
 
@@ -89,12 +109,14 @@ Table: Parameters of C/
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `a` | -100000 to 100000 | 1 |  |
-| `b` | -100000 to 100000 | 1 |  |
+| `a` | -100000 to 100000 | 1 | Sets the number that is divided. |
+| `b` | -100000 to 100000 | 1 | Sets the number it is divided by. |
+
+See also: [`C+`](words-dsp.md#c), [`Cx`](words-dsp.md#cx).
 
 ## GAIN
 
-The signal times amt.
+Multiplies a sound by a number, which changes its level.
 
 Inputs: `in`, `amt`. Outputs: `out`.
 
@@ -102,23 +124,29 @@ Table: Parameters of GAIN
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `amt` | -16 to 16 | 1 |  |
+| `amt` | -16 to 16 | 1 | Sets the number. At 1 the level stays, and below 0 the wave is turned over. |
+
+See also: [`MIX`](words-dsp.md#mix), [`VELOCITY`](words-dsp.md#velocity).
 
 ## ADD
 
-Two signals added.
+Adds two sounds.
 
 Inputs: `a`, `b`. Outputs: `out`.
+
+See also: [`MIX`](words-dsp.md#mix), [`MULT`](words-dsp.md#mult).
 
 ## MULT
 
-Two signals multiplied (a ring modulator).
+Multiplies two sounds. Two tones give ring modulation, and an envelope gives a change of level.
 
 Inputs: `a`, `b`. Outputs: `out`.
 
+See also: [`GAIN`](words-dsp.md#gain), [`FUNC`](words-dsp.md#func), [`SINE`](words-dsp.md#sine).
+
 ## MIX
 
-A to b by x.
+Fades from one sound to another.
 
 Inputs: `a`, `b`, `x`. Outputs: `out`.
 
@@ -126,11 +154,13 @@ Table: Parameters of MIX
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `x` | 0 to 1 | 0.5 |  |
+| `x` | 0 to 1 | 0.5 | Sets the balance, from only **a** at 0 to only **b** at 1. |
+
+See also: [`ADD`](words-dsp.md#add), [`GAIN`](words-dsp.md#gain).
 
 ## LOWPASS
 
-A low-pass filter.
+Removes the sound above a frequency.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -138,12 +168,14 @@ Table: Parameters of LOWPASS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 2000 |  |
-| `q` | 0.1 to 40 | 0.707 |  |
+| `hz` | 10 to 20000 | 2000 | Sets the frequency, in hertz. |
+| `q` | 0.1 to 40 | 0.707 | Sets how narrow or how sharp the filter is. |
+
+See also: [`HIGHPASS`](words-dsp.md#highpass), [`LADDER`](words-dsp.md#ladder), [`SVF`](words-dsp.md#svf).
 
 ## HIGHPASS
 
-A high-pass filter.
+Removes the sound below a frequency.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -151,12 +183,14 @@ Table: Parameters of HIGHPASS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 200 |  |
-| `q` | 0.1 to 40 | 0.707 |  |
+| `hz` | 10 to 20000 | 200 | Sets the frequency, in hertz. |
+| `q` | 0.1 to 40 | 0.707 | Sets how narrow or how sharp the filter is. |
+
+See also: [`LOWPASS`](words-dsp.md#lowpass), [`BANDPASS`](words-dsp.md#bandpass).
 
 ## ALLPASS
 
-An all-pass: the phase turned, the level kept.
+Turns the phase around a frequency and keeps the level. Mixed with the original it cuts a notch, as a phaser does.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -164,12 +198,14 @@ Table: Parameters of ALLPASS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 1000 |  |
-| `q` | 0.1 to 40 | 0.707 |  |
+| `hz` | 10 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `q` | 0.1 to 40 | 0.707 | Sets how narrow or how sharp the filter is. |
+
+See also: [`MIX`](words-dsp.md#mix), [`LFO`](words-dsp.md#lfo).
 
 ## BANDPASS
 
-A band-pass filter: the band round hz kept at its level, q its narrowness.
+Keeps the band around a frequency.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -177,12 +213,14 @@ Table: Parameters of BANDPASS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 1000 |  |
-| `q` | 0.1 to 40 | 2 |  |
+| `hz` | 10 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `q` | 0.1 to 40 | 2 | Sets how narrow or how sharp the filter is. |
+
+See also: [`BANK`](words-dsp.md#bank), [`SVF`](words-dsp.md#svf).
 
 ## BUTTER
 
-A butterworth filter of any order, 1 to 8 (6 db an octave each): flat, 3 db down at hz. high 1: a high-pass.
+Removes the sound past a frequency, with a flat response before it. The sound is 3 dB down at the frequency.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -190,13 +228,15 @@ Table: Parameters of BUTTER
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 1000 |  |
-| `order` | 1 to 8 | 4 |  |
-| `high` | 0 to 1 | 0 |  |
+| `hz` | 10 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `order` | 1 to 8 | 4 | Sets the steepness. Each one adds 6 dB an octave. |
+| `high` | 0 to 1 | 0 | Turns it into a high-pass filter at 1. |
+
+See also: [`ELLIPTIC`](words-dsp.md#elliptic), [`XOVER`](words-dsp.md#xover).
 
 ## ELLIPTIC
 
-The steepest filter of an order, 2 to 8: ripple db in the pass band to hz, the stop band stop db down, notches between. high 1: a high-pass.
+Removes the sound past a frequency with a sharper corner than **BUTTER** at the same order.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -204,15 +244,17 @@ Table: Parameters of ELLIPTIC
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 1000 |  |
-| `order` | 2 to 8 | 4 |  |
-| `ripple` | 0.05 to 3 | 0.5 |  |
-| `stop` | 20 to 100 | 60 |  |
-| `high` | 0 to 1 | 0 |  |
+| `hz` | 10 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `order` | 2 to 8 | 4 | Sets the steepness, from 2 to 8. |
+| `ripple` | 0.05 to 3 | 0.5 | Sets the ripple in the part that passes, in dB. |
+| `stop` | 20 to 100 | 60 | Sets how far down the rest goes, in dB. |
+| `high` | 0 to 1 | 0 | Turns it into a high-pass filter at 1. |
+
+See also: [`BUTTER`](words-dsp.md#butter), [`XOVER`](words-dsp.md#xover).
 
 ## XOVER
 
-A crossover: the signal split at hz into low and high that add back flat. slope 0 12 db an octave, 1 24, 2 48 (linkwitz-riley).
+Splits the sound at a frequency into a low part and a high part that add up to a flat response.
 
 Inputs: `in`, `hz`. Outputs: `low`, `high`.
 
@@ -220,12 +262,14 @@ Table: Parameters of XOVER
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 10 to 20000 | 1000 |  |
-| `slope` | 0 to 2 | 1 |  |
+| `hz` | 10 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `slope` | 0 to 2 | 1 | Sets the steepness: 0 is 12 dB an octave, 1 is 24 and 2 is 48. |
+
+See also: [`BANK`](words-dsp.md#bank), [`BUTTER`](words-dsp.md#butter).
 
 ## DELAY
 
-A delay line (max: its memory). a loop must go through one.
+Plays the sound again a time later. A loop of wires must pass through one, or through **Z1**, **TAPE** or **FEEDBACK**.
 
 Inputs: `in`, `secs`. Outputs: `out`.
 
@@ -233,12 +277,14 @@ Table: Parameters of DELAY
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `secs` | 0.0015 to 6.4 | 0.25 |  |
-| `max` | 0.01 to 6.4 | 1 |  |
+| `secs` | 0.0015 to 6.4 | 0.25 | Sets the delay, in seconds. |
+| `max` | 0.01 to 6.4 | 1 | Sets the longest time the line can hold, in seconds. |
+
+See also: [`BEATS`](words-dsp.md#beats), [`FEEDBACK`](words-dsp.md#feedback), [`TAPE`](words-dsp.md#tape).
 
 ## LFO
 
-A sine, -depth to depth.
+Gives a slow sine that goes both ways from 0.
 
 Inputs: `hz`, `depth`. Outputs: `out`.
 
@@ -246,24 +292,30 @@ Table: Parameters of LFO
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0 to 2000 | 1 |  |
-| `depth` | -16 to 16 | 1 |  |
+| `hz` | 0 to 2000 | 1 | Sets how many times a second it goes round. |
+| `depth` | -16 to 16 | 1 | Sets how far it goes each way. |
+
+See also: [`FUNC`](words-dsp.md#func), [`DRIFT`](words-dsp.md#drift), [`RAMP`](words-dsp.md#ramp).
 
 ## NOISE
 
-White noise.
+Gives white noise.
 
 Outputs: `out`.
 
+See also: [`SH`](words-dsp.md#sh), [`BANDPASS`](words-dsp.md#bandpass).
+
 ## KEY
 
-The second input: the track the insert's key names, mono (silent with none). on: 1 while it has one, else 0.
+Gives the sound of the key track of the insert as one channel. Its second output is 1 while there is a key track and 0 without one.
 
 Outputs: `key`, `on`.
 
+See also: [`FOLLOW`](words-dsp.md#follow), [`VOCODE`](words-dsp.md#vocode).
+
 ## DRIVE
 
-Driven into a soft clip (tanh).
+Pushes the sound into a smooth curve that rounds its peaks and adds harmonics.
 
 Inputs: `in`, `drive`. Outputs: `out`.
 
@@ -271,17 +323,21 @@ Table: Parameters of DRIVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `drive` | 0 to 100 | 2 |  |
+| `drive` | 0 to 100 | 2 | Sets how hard the sound is driven in. |
+
+See also: [`SATURATE`](words-dsp.md#saturate), [`CLIP`](words-dsp.md#clip), [`UP`](words-dsp.md#up).
 
 ## SATURATE
 
-The echo's gentle cubic.
+Rounds the peaks with a gentle curve, the one the echo effect uses in its loop.
 
 Inputs: `in`. Outputs: `out`.
 
+See also: [`DRIVE`](words-dsp.md#drive), [`DELAY`](words-dsp.md#delay).
+
 ## CLIP
 
-Clipped hard at level.
+Cuts the peaks off flat at a level, for a hard distortion.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -289,23 +345,29 @@ Table: Parameters of CLIP
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `level` | 0 to 16 | 1 |  |
+| `level` | 0 to 16 | 1 | Sets the level. |
+
+See also: [`DRIVE`](words-dsp.md#drive), [`UP`](words-dsp.md#up).
 
 ## SINE
 
-SIN(2 PI x IN): A CYCLE EACH TIME THE SIGNAL CLIMBS 1 (BHASKARA'S, WITHIN 0.2%).
+Turns a signal into a sine, one full wave for each rise of 1. With **RAMP** in front it is an oscillator.
 
 Inputs: `in`. Outputs: `out`.
+
+See also: [`RAMP`](words-dsp.md#ramp), [`TABLE`](words-dsp.md#table), [`FOLD`](words-dsp.md#fold).
 
 ## RECTIFY
 
-The signal's size (abs).
+Turns the lower half of the wave up, which gives the size of the signal.
 
 Inputs: `in`. Outputs: `out`.
 
+See also: [`FOLLOW`](words-dsp.md#follow), [`SMOOTH`](words-dsp.md#smooth).
+
 ## FOLLOW
 
-An envelope: the size, smoothed over ms.
+Gives the loudness of the sound as a smooth curve.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -313,17 +375,21 @@ Table: Parameters of FOLLOW
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `ms` | 0.1 to 2000 | 10 |  |
+| `ms` | 0.1 to 2000 | 10 | Sets how slowly it follows, in milliseconds. |
+
+See also: [`CONTROL`](words-dsp.md#control), [`RECTIFY`](words-dsp.md#rectify), [`KEY`](words-dsp.md#key).
 
 ## CONTROL
 
-A signal read as a control (its last value, every 64 samples): an envelope steering a filter.
+Turns a sound into a control, read once in every 64 samples. An envelope can then move an input that takes controls.
 
 Inputs: `in`. Outputs: `v`.
 
+See also: [`FOLLOW`](words-dsp.md#follow), [`LFO`](words-dsp.md#lfo).
+
 ## SMOOTH
 
-A one-pole low-pass over ms.
+Slows the changes of a signal.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -331,11 +397,13 @@ Table: Parameters of SMOOTH
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `ms` | 0.1 to 2000 | 10 |  |
+| `ms` | 0.1 to 2000 | 10 | Sets how slowly it moves, in milliseconds. |
+
+See also: [`SLEW`](words-dsp.md#slew), [`FOLLOW`](words-dsp.md#follow).
 
 ## ENCODE
 
-A sound placed in a field: az degrees round (90 left, -90 right, 180 behind), el up. out: w x y z (first-order ambisonics).
+Places a sound in a sound field of four channels, which can be turned and then heard in stereo.
 
 Inputs: `in`, `az`, `el`. Outputs: `w`, `x`, `y`, `z`.
 
@@ -343,12 +411,14 @@ Table: Parameters of ENCODE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `az` | -180 to 180 | 0 |  |
-| `el` | -90 to 90 | 0 |  |
+| `az` | -180 to 180 | 0 | Sets the direction in degrees. 90 is left, -90 is right and 180 is behind. |
+| `el` | -90 to 90 | 0 | Sets the height in degrees, with 90 for straight up. |
+
+See also: [`ROTATE`](words-dsp.md#rotate), [`DECODE`](words-dsp.md#decode).
 
 ## ROTATE
 
-The whole field turned: yaw degrees round (to the left), then tilt (the front up).
+Turns the whole sound field.
 
 Inputs: `w`, `x`, `y`, `z`, `yaw`, `tilt`. Outputs: `w`, `x`, `y`, `z`.
 
@@ -356,12 +426,14 @@ Table: Parameters of ROTATE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `yaw` | -360 to 360 | 0 |  |
-| `tilt` | -180 to 180 | 0 |  |
+| `yaw` | -360 to 360 | 0 | Sets the turn to the left, in degrees. |
+| `tilt` | -180 to 180 | 0 | Sets how far the front goes up, in degrees. |
+
+See also: [`ENCODE`](words-dsp.md#encode), [`DECODE`](words-dsp.md#decode).
 
 ## DECODE
 
-The field heard in stereo: two microphones at width degrees left and right. shape 0 all round, 0.5 a cardioid, 1 a figure of eight.
+Plays the sound field in stereo, as two microphones in it would hear it.
 
 Inputs: `w`, `x`, `y`, `z`. Outputs: `l`, `r`.
 
@@ -369,12 +441,14 @@ Table: Parameters of DECODE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `width` | 0 to 90 | 60 |  |
-| `shape` | 0 to 1 | 0.5 |  |
+| `width` | 0 to 90 | 60 | Sets how far each microphone points to its side, in degrees. |
+| `shape` | 0 to 1 | 0.5 | Sets what the microphones hear: all round at 0, the front at 0.5 and front and back at 1. |
+
+See also: [`ENCODE`](words-dsp.md#encode), [`ROTATE`](words-dsp.md#rotate).
 
 ## VCO
 
-AN OSCILLATOR WITHOUT ALIASING: SAW, PULSE (ITS WIDTH) AND TRIANGLE AT HZ, RAISED PITCH OCTAVES. SYNC STARTS ITS CYCLE OVER EACH TIME THAT SIGNAL RISES THROUGH 0; FM x FMAMT BENDS ITS FREQUENCY, THROUGH ZERO AND BACKWARDS.
+Plays a saw, a pulse and a triangle at one pitch, each at its own output, without the false tones of a digital wave.
 
 Inputs: `hz`, `pitch`, `fm`, `sync`, `width`. Outputs: `saw`, `pulse`, `tri`.
 
@@ -382,13 +456,17 @@ Table: Parameters of VCO
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0 to 20000 | 110 |  |
-| `width` | 0.02 to 0.98 | 0.5 |  |
-| `fmamt` | 0 to 16 | 1 |  |
+| `hz` | 0 to 20000 | 110 | Sets the frequency, in hertz. |
+| `width` | 0.02 to 0.98 | 0.5 | Sets the width of the pulse. |
+| `fmamt` | 0 to 16 | 1 | Sets how strongly the **fm** input bends the frequency. |
+
+> **Note:** The **sync** input starts the wave again each time its signal rises through 0.
+
+See also: [`LADDER`](words-dsp.md#ladder), [`HERTZ`](words-dsp.md#hertz), [`DRIFT`](words-dsp.md#drift), [`SINE`](words-dsp.md#sine).
 
 ## LADDER
 
-THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT.
+Removes the sound above a frequency at 24 dB an octave, with a resonance that is softly clipped.
 
 Inputs: `in`, `hz`, `res`. Outputs: `out`.
 
@@ -396,13 +474,15 @@ Table: Parameters of LADDER
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0.1 to 20000 | 1000 |  |
-| `res` | 0 to 1.2 | 0.5 |  |
-| `drive` | 0.1 to 16 | 1 |  |
+| `hz` | 0.1 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `res` | 0 to 1.2 | 0.5 | Sets the resonance. From 1 the filter plays a tone of its own. |
+| `drive` | 0.1 to 16 | 1 | Sets how hard the sound is driven in. |
+
+See also: [`DIODE`](words-dsp.md#diode), [`SVF`](words-dsp.md#svf), [`FUNC`](words-dsp.md#func).
 
 ## SVF
 
-THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS.
+Filters at 12 dB an octave as a low-pass, a band-pass, a high-pass or a notch.
 
 Inputs: `in`, `hz`, `res`. Outputs: `out`.
 
@@ -410,14 +490,16 @@ Table: Parameters of SVF
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0.1 to 20000 | 1000 |  |
-| `res` | 0 to 1 | 0.3 |  |
-| `mode` | 0 to 4 | 0 |  |
-| `morph` | 0 to 1 | 0.5 |  |
+| `hz` | 0.1 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `res` | 0 to 1 | 0.3 | Sets the resonance. |
+| `mode` | 0 to 4 | 0 | Sets the type: 0 low-pass, 1 band-pass, 2 high-pass, 3 notch, and 4 a move from low to high. |
+| `morph` | 0 to 1 | 0.5 | Sets the place between low-pass and high-pass in mode 4. |
+
+See also: [`LADDER`](words-dsp.md#ladder), [`LOWPASS`](words-dsp.md#lowpass).
 
 ## DIODE
 
-The diode ladder: four poles solved together, rubbery and squelchy, the input driven into its diodes. thin takes the bass out of its feedback. hz and res take signals.
+Removes the sound above a frequency with four stages that load each other, for a squelching resonance.
 
 Inputs: `in`, `hz`, `res`. Outputs: `out`.
 
@@ -425,14 +507,16 @@ Table: Parameters of DIODE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0.1 to 20000 | 1000 |  |
-| `res` | 0 to 1 | 0.5 |  |
-| `drive` | 0.1 to 16 | 1 |  |
-| `thin` | 0 to 1 | 0 |  |
+| `hz` | 0.1 to 20000 | 1000 | Sets the frequency, in hertz. |
+| `res` | 0 to 1 | 0.5 | Sets the resonance. |
+| `drive` | 0.1 to 16 | 1 | Sets how hard the sound is driven in. |
+| `thin` | 0 to 1 | 0 | Sets how much bass is taken out of the resonance. |
+
+See also: [`LADDER`](words-dsp.md#ladder), [`SVF`](words-dsp.md#svf).
 
 ## COMB
 
-A comb: the signal and itself 1/hz ago, fed back by res, so it rings at hz. mode 0 plus, 1 minus (hollow, odd harmonics), 2 flange (damp: the mix). damp darkens the ring.
+Adds the sound to itself one cycle later, so it rings at a pitch.
 
 Inputs: `in`, `hz`. Outputs: `out`.
 
@@ -440,14 +524,16 @@ Table: Parameters of COMB
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 20 to 20000 | 220 |  |
-| `res` | 0 to 1 | 0.7 |  |
-| `mode` | 0 to 2 | 0 |  |
-| `damp` | 0 to 1 | 0 |  |
+| `hz` | 20 to 20000 | 220 | Sets the frequency, in hertz. |
+| `res` | 0 to 1 | 0.7 | Sets how long it rings. |
+| `mode` | 0 to 2 | 0 | Sets the type: 0 rings on all harmonics, 1 on the odd ones, and 2 is a flanger. |
+| `damp` | 0 to 1 | 0 | Darkens the ring. In mode 2 it sets the mix. |
+
+See also: [`FEEDBACK`](words-dsp.md#feedback), [`DELAY`](words-dsp.md#delay).
 
 ## FOLD
 
-The wavefolder: the signal times fold, plus bias, turned back each time it passes 1 or -1. more fold, more harmonics.
+Turns the wave back each time it passes 1 or -1, which adds harmonics.
 
 Inputs: `in`, `fold`. Outputs: `out`.
 
@@ -455,12 +541,14 @@ Table: Parameters of FOLD
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `fold` | 0 to 16 | 2 |  |
-| `bias` | -1 to 1 | 0 |  |
+| `fold` | 0 to 16 | 2 | Sets how far the wave is pushed, and so how many folds it has. |
+| `bias` | -1 to 1 | 0 | Moves the wave off center, which adds even harmonics. |
+
+See also: [`DRIVE`](words-dsp.md#drive), [`SINE`](words-dsp.md#sine), [`UP`](words-dsp.md#up).
 
 ## LPG
 
-The low-pass gate: ctl (0 to 1) opens a filter and the level together, at once (attack ms), and lets go slowly (fall ms), quick from the top and long at the bottom: a pluck from a pulse. hz: fully open, range octaves down when shut. mode 0 both, 1 the level alone, 2 the filter alone.
+Opens a filter and the level together when **ctl** rises and closes them slowly after it. A short pulse gives a pluck.
 
 Inputs: `in`, `ctl`. Outputs: `out`.
 
@@ -468,15 +556,17 @@ Table: Parameters of LPG
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `mode` | 0 to 2 | 0 |  |
-| `attack` | 0.1 to 200 | 2 |  |
-| `fall` | 5 to 5000 | 250 |  |
-| `hz` | 1 to 20000 | 12000 |  |
-| `range` | 0 to 12 | 9 |  |
+| `mode` | 0 to 2 | 0 | Sets what it moves: 0 both, 1 the level alone, 2 the filter alone. |
+| `attack` | 0.1 to 200 | 2 | Sets the time to open, in milliseconds. |
+| `fall` | 5 to 5000 | 250 | Sets the time to close, in milliseconds. |
+| `hz` | 1 to 20000 | 12000 | Sets the frequency of the filter when it is open. |
+| `range` | 0 to 12 | 9 | Sets how many octaves the filter closes. |
+
+See also: [`FUNC`](words-dsp.md#func), [`GATE`](words-dsp.md#gate), [`STAGE`](words-dsp.md#stage).
 
 ## FUNC
 
-A function generator, 0 to 1: it rises (seconds) and falls. mode 0: fired each time trig rises over a half. mode 1: it cycles, an lfo. mode 2: held at the top while trig is high, a gate's envelope. shape bends it: -1 slow at first, 1 quick at first.
+Gives a curve that rises and falls between 0 and 1, as an envelope or as a repeating wave.
 
 Inputs: `trig`, `rise`, `fall`. Outputs: `out`.
 
@@ -484,20 +574,24 @@ Table: Parameters of FUNC
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `mode` | 0 to 2 | 0 |  |
-| `rise` | 0.0002 to 60 | 0.01 |  |
-| `fall` | 0.0002 to 60 | 0.3 |  |
-| `shape` | -1 to 1 | 0 |  |
+| `mode` | 0 to 2 | 0 | Sets how it starts: 0 once for each trigger, 1 over and over, 2 as an envelope that holds while the trigger is high. |
+| `rise` | 0.0002 to 60 | 0.01 | Sets the time to rise, in seconds. |
+| `fall` | 0.0002 to 60 | 0.3 | Sets the time to fall, in seconds. |
+| `shape` | -1 to 1 | 0 | Bends the curve, from slow at first at -1 to quick at first at 1. |
+
+See also: [`GATE`](words-dsp.md#gate), [`LFO`](words-dsp.md#lfo), [`LPG`](words-dsp.md#lpg).
 
 ## SH
 
-Sample and hold: the signal as it was when trig last rose over a half. noise in: a new random value each time.
+Holds the signal as it was when the trigger last rose. With noise in, each trigger gives a new random value.
 
 Inputs: `in`, `trig`. Outputs: `out`.
 
+See also: [`NOISE`](words-dsp.md#noise), [`STEPS`](words-dsp.md#steps), [`QUANT`](words-dsp.md#quant).
+
 ## SLEW
 
-A slew: the signal followed no faster than 1 in up seconds rising, down seconds falling. a glide between notes; a gate made an envelope. a knob in starts where the knob is.
+Follows a signal no faster than a set speed, for a glide between notes.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -505,12 +599,14 @@ Table: Parameters of SLEW
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `up` | 0 to 60 | 0.05 |  |
-| `down` | 0 to 60 | 0.05 |  |
+| `up` | 0 to 60 | 0.05 | Sets the seconds it takes to rise by 1. |
+| `down` | 0 to 60 | 0.05 | Sets the seconds it takes to fall by 1. |
+
+See also: [`SMOOTH`](words-dsp.md#smooth), [`STEPS`](words-dsp.md#steps).
 
 ## STEPS
 
-A sequencer's stages, up to sixteen: hz stages a cycle of the note (hertz in: a second), or a stage each time pulse rises over a half; reset back to the first. at: the stage and its place in it, into row and stage. play 0 skips a stage, once stops at the last. v: a knob a stage; timing, octaves of pace a unit of it.
+Runs through up to sixteen stages, each with a value of its own, as a sequencer does.
 
 Inputs: `hz`, `pulse`, `reset`. Outputs: `at`, `v`.
 
@@ -518,46 +614,50 @@ Table: Parameters of STEPS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0 to 1000 | 4 |  |
-| `stages` | 1 to 16 | 8 |  |
-| `once` | 0 to 1 | 0 |  |
-| `timing` | -4 to 4 | 0 |  |
-| `play1` | 0 to 1 | 1 |  |
-| `play2` | 0 to 1 | 1 |  |
-| `play3` | 0 to 1 | 1 |  |
-| `play4` | 0 to 1 | 1 |  |
-| `play5` | 0 to 1 | 1 |  |
-| `play6` | 0 to 1 | 1 |  |
-| `play7` | 0 to 1 | 1 |  |
-| `play8` | 0 to 1 | 1 |  |
-| `play9` | 0 to 1 | 1 |  |
-| `play10` | 0 to 1 | 1 |  |
-| `play11` | 0 to 1 | 1 |  |
-| `play12` | 0 to 1 | 1 |  |
-| `play13` | 0 to 1 | 1 |  |
-| `play14` | 0 to 1 | 1 |  |
-| `play15` | 0 to 1 | 1 |  |
-| `play16` | 0 to 1 | 1 |  |
-| `v1` | -5 to 5 | 0 |  |
-| `v2` | -5 to 5 | 0 |  |
-| `v3` | -5 to 5 | 0 |  |
-| `v4` | -5 to 5 | 0 |  |
-| `v5` | -5 to 5 | 0 |  |
-| `v6` | -5 to 5 | 0 |  |
-| `v7` | -5 to 5 | 0 |  |
-| `v8` | -5 to 5 | 0 |  |
-| `v9` | -5 to 5 | 0 |  |
-| `v10` | -5 to 5 | 0 |  |
-| `v11` | -5 to 5 | 0 |  |
-| `v12` | -5 to 5 | 0 |  |
-| `v13` | -5 to 5 | 0 |  |
-| `v14` | -5 to 5 | 0 |  |
-| `v15` | -5 to 5 | 0 |  |
-| `v16` | -5 to 5 | 0 |  |
+| `hz` | 0 to 1000 | 4 | Sets the speed in stages. In a voice it counts stages for each cycle of the note, unless **HERTZ** is wired in. |
+| `stages` | 1 to 16 | 8 | Sets how many stages there are, from 1 to 16. |
+| `once` | 0 to 1 | 0 | Stops at the last stage at 1, and repeats at 0. |
+| `timing` | -4 to 4 | 0 | Sets how much the value of a stage changes its speed, in octaves. |
+| `play1` | 0 to 1 | 1 | Plays stage 1 at 1 and skips it at 0. |
+| `play2` | 0 to 1 | 1 | Plays stage 2 at 1 and skips it at 0. |
+| `play3` | 0 to 1 | 1 | Plays stage 3 at 1 and skips it at 0. |
+| `play4` | 0 to 1 | 1 | Plays stage 4 at 1 and skips it at 0. |
+| `play5` | 0 to 1 | 1 | Plays stage 5 at 1 and skips it at 0. |
+| `play6` | 0 to 1 | 1 | Plays stage 6 at 1 and skips it at 0. |
+| `play7` | 0 to 1 | 1 | Plays stage 7 at 1 and skips it at 0. |
+| `play8` | 0 to 1 | 1 | Plays stage 8 at 1 and skips it at 0. |
+| `play9` | 0 to 1 | 1 | Plays stage 9 at 1 and skips it at 0. |
+| `play10` | 0 to 1 | 1 | Plays stage 10 at 1 and skips it at 0. |
+| `play11` | 0 to 1 | 1 | Plays stage 11 at 1 and skips it at 0. |
+| `play12` | 0 to 1 | 1 | Plays stage 12 at 1 and skips it at 0. |
+| `play13` | 0 to 1 | 1 | Plays stage 13 at 1 and skips it at 0. |
+| `play14` | 0 to 1 | 1 | Plays stage 14 at 1 and skips it at 0. |
+| `play15` | 0 to 1 | 1 | Plays stage 15 at 1 and skips it at 0. |
+| `play16` | 0 to 1 | 1 | Plays stage 16 at 1 and skips it at 0. |
+| `v1` | -5 to 5 | 0 | Sets the value of stage 1. |
+| `v2` | -5 to 5 | 0 | Sets the value of stage 2. |
+| `v3` | -5 to 5 | 0 | Sets the value of stage 3. |
+| `v4` | -5 to 5 | 0 | Sets the value of stage 4. |
+| `v5` | -5 to 5 | 0 | Sets the value of stage 5. |
+| `v6` | -5 to 5 | 0 | Sets the value of stage 6. |
+| `v7` | -5 to 5 | 0 | Sets the value of stage 7. |
+| `v8` | -5 to 5 | 0 | Sets the value of stage 8. |
+| `v9` | -5 to 5 | 0 | Sets the value of stage 9. |
+| `v10` | -5 to 5 | 0 | Sets the value of stage 10. |
+| `v11` | -5 to 5 | 0 | Sets the value of stage 11. |
+| `v12` | -5 to 5 | 0 | Sets the value of stage 12. |
+| `v13` | -5 to 5 | 0 | Sets the value of stage 13. |
+| `v14` | -5 to 5 | 0 | Sets the value of stage 14. |
+| `v15` | -5 to 5 | 0 | Sets the value of stage 15. |
+| `v16` | -5 to 5 | 0 | Sets the value of stage 16. |
+
+> **Note:** A signal at **pulse** moves to the next stage each time it rises, and one at **reset** goes back to the first.
+
+See also: [`ROW`](words-dsp.md#row), [`STAGE`](words-dsp.md#stage), [`QUANT`](words-dsp.md#quant), [`HERTZ`](words-dsp.md#hertz).
 
 ## ROW
 
-A row of knobs, one a stage of the sequencer cabled to at. v: the stage's. glide: each sloping to the next.
+Adds another row of values to a sequencer. Wire **at** from **STEPS** to it.
 
 Inputs: `at`. Outputs: `v`, `glide`.
 
@@ -565,27 +665,31 @@ Table: Parameters of ROW
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `stages` | 1 to 16 | 8 |  |
-| `v1` | -5 to 5 | 0 |  |
-| `v2` | -5 to 5 | 0 |  |
-| `v3` | -5 to 5 | 0 |  |
-| `v4` | -5 to 5 | 0 |  |
-| `v5` | -5 to 5 | 0 |  |
-| `v6` | -5 to 5 | 0 |  |
-| `v7` | -5 to 5 | 0 |  |
-| `v8` | -5 to 5 | 0 |  |
-| `v9` | -5 to 5 | 0 |  |
-| `v10` | -5 to 5 | 0 |  |
-| `v11` | -5 to 5 | 0 |  |
-| `v12` | -5 to 5 | 0 |  |
-| `v13` | -5 to 5 | 0 |  |
-| `v14` | -5 to 5 | 0 |  |
-| `v15` | -5 to 5 | 0 |  |
-| `v16` | -5 to 5 | 0 |  |
+| `stages` | 1 to 16 | 8 | Sets how many stages there are, from 1 to 16. |
+| `v1` | -5 to 5 | 0 | Sets the value of stage 1. |
+| `v2` | -5 to 5 | 0 | Sets the value of stage 2. |
+| `v3` | -5 to 5 | 0 | Sets the value of stage 3. |
+| `v4` | -5 to 5 | 0 | Sets the value of stage 4. |
+| `v5` | -5 to 5 | 0 | Sets the value of stage 5. |
+| `v6` | -5 to 5 | 0 | Sets the value of stage 6. |
+| `v7` | -5 to 5 | 0 | Sets the value of stage 7. |
+| `v8` | -5 to 5 | 0 | Sets the value of stage 8. |
+| `v9` | -5 to 5 | 0 | Sets the value of stage 9. |
+| `v10` | -5 to 5 | 0 | Sets the value of stage 10. |
+| `v11` | -5 to 5 | 0 | Sets the value of stage 11. |
+| `v12` | -5 to 5 | 0 | Sets the value of stage 12. |
+| `v13` | -5 to 5 | 0 | Sets the value of stage 13. |
+| `v14` | -5 to 5 | 0 | Sets the value of stage 14. |
+| `v15` | -5 to 5 | 0 | Sets the value of stage 15. |
+| `v16` | -5 to 5 | 0 | Sets the value of stage 16. |
+
+> **Note:** The **glide** output slopes from each value to the next.
+
+See also: [`STEPS`](words-dsp.md#steps), [`STAGE`](words-dsp.md#stage).
 
 ## STAGE
 
-A gate from a sequencer: 1 while stage plays, else 0. stage 0 is its clock, 1 for the first half of every stage.
+Gives 1 while one stage of a sequencer plays and 0 for the rest.
 
 Inputs: `at`. Outputs: `out`.
 
@@ -593,11 +697,13 @@ Table: Parameters of STAGE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `stage` | 0 to 16 | 0 |  |
+| `stage` | 0 to 16 | 0 | Sets the stage. At 0 it gives a clock that is 1 for the first half of every stage. |
+
+See also: [`STEPS`](words-dsp.md#steps), [`FUNC`](words-dsp.md#func), [`LPG`](words-dsp.md#lpg).
 
 ## QUANT
 
-A quantiser: a pitch in octaves moved to the nearest note of the song's key and scale (scale 0), or of your own: scale a sum of 1, 2, 4 ... 2048 for each semitone above key (major 2741).
+Moves a pitch to the nearest note of a scale. The pitch is counted in octaves.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -605,30 +711,38 @@ Table: Parameters of QUANT
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `scale` | 0 to 4095 | 0 |  |
-| `key` | 0 to 11 | 0 |  |
+| `scale` | 0 to 4095 | 0 | Sets the scale. At 0 it is the scale of the song. Any other number adds 1, 2, 4 and so on for each semitone it holds, so major is 2741. |
+| `key` | 0 to 11 | 0 | Sets the root of a scale of your own, from 0 for C to 11 for B. |
+
+See also: [`STEPS`](words-dsp.md#steps), [`SH`](words-dsp.md#sh), [`VCO`](words-dsp.md#vco).
 
 ## AND
 
-1 while a and b are both over a half, else 0.
+Gives 1 while both signals are over a half, and 0 if not.
 
 Inputs: `a`, `b`. Outputs: `out`.
+
+See also: [`OR`](words-dsp.md#or), [`GREATER`](words-dsp.md#greater).
 
 ## OR
 
-1 while a or b is over a half, else 0.
+Gives 1 while either signal is over a half, and 0 if not.
 
 Inputs: `a`, `b`. Outputs: `out`.
+
+See also: [`AND`](words-dsp.md#and), [`GREATER`](words-dsp.md#greater).
 
 ## GREATER
 
-1 while a is more than b, else 0: a comparator.
+Gives 1 while the first signal is above the second, and 0 if not. A wave against a level gives a pulse.
 
 Inputs: `a`, `b`. Outputs: `out`.
 
+See also: [`AND`](words-dsp.md#and), [`FOLLOW`](words-dsp.md#follow).
+
 ## DRIFT
 
-A slow random wander, -depth to depth, a new aim rate times a second, different in every note (mode 1: an old oscillator, starting off tune and wandering slower): into a vco's pitch, an oscillator never quite in tune.
+Gives a slow random movement that differs in every note. On the pitch of an oscillator it puts each note a little out of tune.
 
 Outputs: `out`.
 
@@ -636,25 +750,31 @@ Table: Parameters of DRIFT
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `rate` | 0.01 to 20 | 0.5 |  |
-| `depth` | 0 to 1 | 0.02 |  |
-| `mode` | 0 to 1 | 0 |  |
+| `rate` | 0.01 to 20 | 0.5 | Sets how often it picks a new aim, in times a second. |
+| `depth` | 0 to 1 | 0.02 | Sets how far it goes each way. |
+| `mode` | 0 to 1 | 0 | Sets the kind. At 1 it also starts out of tune and moves more slowly. |
+
+See also: [`VCO`](words-dsp.md#vco), [`LFO`](words-dsp.md#lfo).
 
 ## GATE
 
-The key: 1 while it is held, 0 once it is let go. into a func's trig (mode 2), an envelope that lets go with the key.
+Gives 1 while the key is held and 0 after it. It starts and ends an envelope.
 
 Outputs: `v`.
+
+See also: [`FUNC`](words-dsp.md#func), [`VELOCITY`](words-dsp.md#velocity).
 
 ## VELOCITY
 
-How hard the key was struck, 0 to 1: into a gain, a louder note; into a filter, a brighter one.
+Gives how hard the key was struck, from 0 to 1.
 
 Outputs: `v`.
 
+See also: [`GATE`](words-dsp.md#gate), [`GAIN`](words-dsp.md#gain).
+
 ## HERTZ
 
-A frequency in real hz. in a voice, the harmonic that sounds at it: into a vco, an lfo the same at every pitch.
+Gives a frequency in real hertz. In a voice it keeps an LFO at one speed for every note.
 
 Inputs: `hz`. Outputs: `v`.
 
@@ -662,11 +782,13 @@ Table: Parameters of HERTZ
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0 to 20000 | 1 |  |
+| `hz` | 0 to 20000 | 1 | Sets the frequency, in hertz. |
+
+See also: [`LFO`](words-dsp.md#lfo), [`VCO`](words-dsp.md#vco), [`STEPS`](words-dsp.md#steps).
 
 ## NATIVE
 
-One of the machine's own inserts, in its c++: p1..p4 its four settings.
+Runs one of the built-in inserts inside the design.
 
 Inputs: `L`, `R`, `p1`, `p2`, `p3`, `p4`. Outputs: `L`, `R`.
 
@@ -674,16 +796,18 @@ Table: Parameters of NATIVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `fx` | 0 to 57 | 0 |  |
-| `mode` | 0 to 9 | 0 |  |
-| `p1` | 0 to 100 | 50 |  |
-| `p2` | 0 to 100 | 50 |  |
-| `p3` | 0 to 100 | 50 |  |
-| `p4` | 0 to 100 | 50 |  |
+| `fx` | 0 to 57 | 0 | Sets which insert it is, by number. |
+| `mode` | 0 to 9 | 0 | Sets its mode, by number. |
+| `p1` | 0 to 100 | 50 | Sets the first control of the insert. |
+| `p2` | 0 to 100 | 50 | Sets the second control of the insert. |
+| `p3` | 0 to 100 | 50 | Sets the third control of the insert. |
+| `p4` | 0 to 100 | 50 | Sets the fourth control of the insert. |
+
+See also: [Insert effects](ref-inserts.md), [`BLOCK`](words-dsp.md#block).
 
 ## BLOCK
 
-A block of your own: a design saved as one. l and r its in and out, k1 to k4 its knobs.
+Runs another design of yours as one node.
 
 Inputs: `L`, `R`, `K1`, `K2`, `K3`, `K4`. Outputs: `L`, `R`.
 
@@ -691,20 +815,24 @@ Table: Parameters of BLOCK
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `K1` | 0 to 1 | 0.5 |  |
-| `K2` | 0 to 1 | 0.5 |  |
-| `K3` | 0 to 1 | 0.5 |  |
-| `K4` | 0 to 1 | 0.5 |  |
+| `K1` | 0 to 1 | 0.5 | Sets the first knob of that design. |
+| `K2` | 0 to 1 | 0.5 | Sets the second knob of that design. |
+| `K3` | 0 to 1 | 0.5 | Sets the third knob of that design. |
+| `K4` | 0 to 1 | 0.5 | Sets the fourth knob of that design. |
+
+See also: [`NATIVE`](words-dsp.md#native), [`EXPR`](words-dsp.md#expr).
 
 ## EXPR
 
-A formula over a, b and the knobs k1 to k4: a * (1 + lfo(5) * k1).
+Calculates a formula of its two inputs and the first four knobs, such as `a * (1 + lfo(5) * k1)`.
 
 Inputs: `a`, `b`. Outputs: `out`.
 
+See also: [Words in an effect block](words-effect.md), [`BLOCK`](words-dsp.md#block).
+
 ## RAMP
 
-A ramp from 0 to 1, hz times a second, starting at phase: into sine an oscillator, into a head's time a grain.
+Gives a line that rises from 0 to 1 and starts again. It drives a **SINE**, a **TABLE** or the head of a **TAPE**.
 
 Inputs: `hz`. Outputs: `out`.
 
@@ -712,18 +840,22 @@ Table: Parameters of RAMP
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hz` | 0 to 20000 | 1 |  |
-| `phase` | 0 to 1 | 0 |  |
+| `hz` | 0 to 20000 | 1 | Sets how many times a second it rises. |
+| `phase` | 0 to 1 | 0 | Sets the place where it starts. |
+
+See also: [`SINE`](words-dsp.md#sine), [`TABLE`](words-dsp.md#table), [`CLOCK`](words-dsp.md#clock).
 
 ## Z1
 
-One sample late. a loop may go through it: the nodes on the loop run a sample at a time (a hand-made filter, a string).
+Plays the sound one sample later, so that a loop of wires can be as short as one sample.
 
 Inputs: `in`. Outputs: `out`.
 
+See also: [`FEEDBACK`](words-dsp.md#feedback), [`DELAY`](words-dsp.md#delay).
+
 ## TAPE
 
-A tape with four heads: each plays what went in its t seconds ago, and t may move (max: its memory). a loop may go through it.
+Records the sound and plays it back at four places at once. The places can move, which bends the pitch.
 
 Inputs: `in`, `t1`, `t2`, `t3`, `t4`. Outputs: `h1`, `h2`, `h3`, `h4`.
 
@@ -731,15 +863,17 @@ Table: Parameters of TAPE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `t1` | 0.0015 to 6.4 | 0.25 |  |
-| `t2` | 0.0015 to 6.4 | 0.5 |  |
-| `t3` | 0.0015 to 6.4 | 0.75 |  |
-| `t4` | 0.0015 to 6.4 | 1 |  |
-| `max` | 0.01 to 6.4 | 1 |  |
+| `t1` | 0.0015 to 6.4 | 0.25 | Sets how far back the first head reads, in seconds. |
+| `t2` | 0.0015 to 6.4 | 0.5 | Sets how far back the second head reads, in seconds. |
+| `t3` | 0.0015 to 6.4 | 0.75 | Sets how far back the third head reads, in seconds. |
+| `t4` | 0.0015 to 6.4 | 1 | Sets how far back the fourth head reads, in seconds. |
+| `max` | 0.01 to 6.4 | 1 | Sets the longest time the line can hold, in seconds. |
+
+See also: [`DELAY`](words-dsp.md#delay), [`RAMP`](words-dsp.md#ramp).
 
 ## FFT
 
-The signal as a spectrum: size points (256, 512, 1024 or 2048), a new one every quarter.
+Splits the sound into a spectrum, the level and the phase of many narrow bands called bins. The spectral nodes work on it.
 
 Inputs: `in`. Outputs: `spec`.
 
@@ -747,17 +881,21 @@ Table: Parameters of FFT
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `size` | 256 to 2048 | 1024 |  |
+| `size` | 256 to 2048 | 1024 | Sets the number of points: 256, 512, 1024 or 2048. More points tell pitches apart better and blur time. |
+
+See also: [`IFFT`](words-dsp.md#ifft), [`FREEZE`](words-dsp.md#freeze), [`BLUR`](words-dsp.md#blur).
 
 ## IFFT
 
-A spectrum heard again, a frame late.
+Turns a spectrum back into sound.
 
 Inputs: `spec`. Outputs: `out`.
 
+See also: [`FFT`](words-dsp.md#fft).
+
 ## FREEZE
 
-While hold is over a half: the spectrum held, each bin still turning.
+Holds the spectrum, so the sound of a moment goes on.
 
 Inputs: `spec`, `hold`. Outputs: `spec`.
 
@@ -765,11 +903,13 @@ Table: Parameters of FREEZE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `hold` | 0 to 1 | 0 |  |
+| `hold` | 0 to 1 | 0 | Holds it when over a half. |
+
+See also: [`BLUR`](words-dsp.md#blur), [`FFT`](words-dsp.md#fft).
 
 ## BLUR
 
-Each bin's level smeared over time: by amt each hop, or over ms (the longer of the two).
+Slows the change of level in every bin, which smears the sound in time.
 
 Inputs: `spec`, `amt`, `ms`. Outputs: `spec`.
 
@@ -777,12 +917,14 @@ Table: Parameters of BLUR
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `amt` | 0 to 0.999 | 0.9 |  |
-| `ms` | 0 to 10000 | 0 |  |
+| `amt` | 0 to 0.999 | 0.9 | Sets how much of the last level stays each time. |
+| `ms` | 0 to 10000 | 0 | Sets the time of the smear, in milliseconds. The longer of the two controls counts. |
+
+See also: [`FREEZE`](words-dsp.md#freeze), [`FFT`](words-dsp.md#fft).
 
 ## SHIFT
 
-The spectrum moved up (or down) by bins plus hz (a bin is the rate over the size).
+Moves the whole spectrum up or down by the same number of hertz, so harmonics no longer line up.
 
 Inputs: `spec`, `bins`, `hz`. Outputs: `spec`.
 
@@ -790,12 +932,14 @@ Table: Parameters of SHIFT
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `bins` | -512 to 512 | 4 |  |
-| `hz` | -8000 to 8000 | 0 |  |
+| `bins` | -512 to 512 | 4 | Sets the move in bins. |
+| `hz` | -8000 to 8000 | 0 | Sets a further move in hertz. |
+
+See also: [`BINS`](words-dsp.md#bins), [`FFT`](words-dsp.md#fft).
 
 ## MORPH
 
-A toward b: the levels by mag, the phases by phase. b not cabled: the key's spectrum.
+Mixes two spectra. With nothing at **b** it takes the key track.
 
 Inputs: `a`, `b`, `mag`, `phase`. Outputs: `spec`.
 
@@ -803,12 +947,14 @@ Table: Parameters of MORPH
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `mag` | 0 to 1 | 0.5 |  |
-| `phase` | 0 to 1 | 0.5 |  |
+| `mag` | 0 to 1 | 0.5 | Sets how far the levels go from **a** to **b**. |
+| `phase` | 0 to 1 | 0.5 | Sets how far the phases go from **a** to **b**. |
+
+See also: [`VOCODE`](words-dsp.md#vocode), [`KEY`](words-dsp.md#key).
 
 ## KEEP
 
-The n loudest bins, the rest silent.
+Keeps the loudest bins and silences the rest, which leaves a few pure tones.
 
 Inputs: `spec`, `n`. Outputs: `spec`.
 
@@ -816,11 +962,13 @@ Table: Parameters of KEEP
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `n` | 0 to 1025 | 16 |  |
+| `n` | 0 to 1025 | 16 | Sets how many bins stay. |
+
+See also: [`BINS`](words-dsp.md#bins), [`FFT`](words-dsp.md#fft).
 
 ## ROBOT
 
-Every phase zero: a robot. whisper 1: every phase at random.
+Sets every phase to 0, which gives a voice one flat, buzzing pitch.
 
 Inputs: `spec`. Outputs: `spec`.
 
@@ -828,11 +976,13 @@ Table: Parameters of ROBOT
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `whisper` | 0 to 1 | 0 |  |
+| `whisper` | 0 to 1 | 0 | Gives every bin a random phase at 1, which turns a voice into a whisper. |
+
+See also: [`VOCODE`](words-dsp.md#vocode), [`FFT`](words-dsp.md#fft).
 
 ## VOCODE
 
-The carrier flattened, then shaped by mod's envelope (smoothed over width bins). mod not cabled: the key's spectrum.
+Puts the shape of one spectrum on another, so a voice can speak through a synthesizer. With nothing at **mod** it takes the key track.
 
 Inputs: `carrier`, `mod`, `width`. Outputs: `spec`.
 
@@ -840,11 +990,13 @@ Table: Parameters of VOCODE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `width` | 1 to 64 | 8 |  |
+| `width` | 1 to 64 | 8 | Sets over how many bins the shape is smoothed. A small number is clearer. |
+
+See also: [`MORPH`](words-dsp.md#morph), [`TIMES`](words-dsp.md#times), [`KEY`](words-dsp.md#key).
 
 ## BINS
 
-The bins from lo to hi times pass, the rest times stop.
+Changes the level of the part of the spectrum between two frequencies.
 
 Inputs: `spec`, `lo`, `hi`, `pass`, `stop`. Outputs: `spec`.
 
@@ -852,20 +1004,24 @@ Table: Parameters of BINS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `lo` | 0 to 24000 | 200 |  |
-| `hi` | 0 to 24000 | 2000 |  |
-| `pass` | 0 to 16 | 1 |  |
-| `stop` | 0 to 16 | 0 |  |
+| `lo` | 0 to 24000 | 200 | Sets the lower frequency, in hertz. |
+| `hi` | 0 to 24000 | 2000 | Sets the upper frequency, in hertz. |
+| `pass` | 0 to 16 | 1 | Sets the level between them. |
+| `stop` | 0 to 16 | 0 | Sets the level outside them. |
+
+See also: [`KEEP`](words-dsp.md#keep), [`CURVE`](words-dsp.md#curve).
 
 ## CURVE
 
-Each bin times a curve: curve's 64 samples spread across the bins, low to high.
+Multiplies the spectrum by a curve, spread from the lowest bin to the highest.
 
 Inputs: `spec`, `curve`. Outputs: `spec`.
 
+See also: [`BINS`](words-dsp.md#bins), [`FFT`](words-dsp.md#fft).
+
 ## CONV
 
-Through an impulse (ir: room, sheet, coil, box 1x12, box 4x12), its first ms. none late.
+Plays the sound through the recorded response of a space or a speaker, with no delay.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -873,12 +1029,14 @@ Table: Parameters of CONV
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `ir` | 0 to 4 | 3 |  |
-| `ms` | 1 to 50 | 20 |  |
+| `ir` | 0 to 4 | 3 | Sets the response: 0 room, 1 sheet, 2 coil, 3 small box, 4 large box. |
+| `ms` | 1 to 50 | 20 | Sets how much of the start of it is used, in milliseconds. |
+
+See also: [`CONVOLVER`](ref-inserts.md#convolver), [`DELAY`](words-dsp.md#delay).
 
 ## CLOCK
 
-The song's clock: a ramp from 0 to 1 every beats, locked to the bar. hold 1: it stops with the song.
+Gives a line that rises from 0 to 1 over a number of beats, in time with the bar.
 
 Inputs: `beats`. Outputs: `phase`.
 
@@ -886,12 +1044,14 @@ Table: Parameters of CLOCK
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `beats` | 0.0625 to 64 | 4 |  |
-| `hold` | 0 to 1 | 0 |  |
+| `beats` | 0.0625 to 64 | 4 | Sets the length in beats. |
+| `hold` | 0 to 1 | 0 | Stops the line when the song stops at 1. |
+
+See also: [`RAMP`](words-dsp.md#ramp), [`BEATS`](words-dsp.md#beats).
 
 ## FEEDBACK
 
-A loop through a line, a sample at a time: the signal plus what came out secs ago times fb (damp darkens it): a comb, a flanger. secs takes a signal. tap 1: the echo alone.
+Adds the sound to its own output from a short time ago, one sample at a time, as a comb or a flanger does.
 
 Inputs: `in`, `secs`, `fb`, `damp`. Outputs: `out`.
 
@@ -899,15 +1059,17 @@ Table: Parameters of FEEDBACK
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `secs` | 0.00005 to 1 | 0.005 |  |
-| `fb` | -0.999 to 0.999 | 0.5 |  |
-| `damp` | 0 to 0.99 | 0 |  |
-| `max` | 0.01 to 1 | 0.1 |  |
-| `tap` | 0 to 1 | 0 |  |
+| `secs` | 0.00005 to 1 | 0.005 | Sets the time, in seconds. |
+| `fb` | -0.999 to 0.999 | 0.5 | Sets how much comes back. A number below 0 comes back turned over. |
+| `damp` | 0 to 0.99 | 0 | Darkens what comes back. |
+| `max` | 0.01 to 1 | 0.1 | Sets the longest time the line can hold, in seconds. |
+| `tap` | 0 to 1 | 0 | Gives the echo alone at 1. |
+
+See also: [`COMB`](words-dsp.md#comb), [`DELAY`](words-dsp.md#delay), [`Z1`](words-dsp.md#z1).
 
 ## UP
 
-Another rate: the nodes from here to its down run at it. rate 0 x2, 1 x4, 2 x8 (a clip or a fold aliases less, at two, four, eight times the price), 3 /2, 4 /4 (a slow part at half or a quarter the price). a one-sample loop inside runs at it.
+Starts a part of the design that runs at another speed. A distortion inside it makes fewer false tones at a higher speed.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -915,17 +1077,21 @@ Table: Parameters of UP
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `rate` | 0 to 4 | 0 |  |
+| `rate` | 0 to 4 | 0 | Sets the speed: 0 twice, 1 four times, 2 eight times, 3 half, 4 a quarter. Twice the speed costs twice as much. |
+
+See also: [`DOWN`](words-dsp.md#down), [`CLIP`](words-dsp.md#clip), [`FOLD`](words-dsp.md#fold).
 
 ## DOWN
 
-Back to the song's rate from its up.
+Ends the part of the design that **UP** started.
 
 Inputs: `in`. Outputs: `out`.
 
+See also: [`UP`](words-dsp.md#up).
+
 ## TABLE
 
-A table read. mode 0: a wave played by a phase (a ramp in): sine, triangle, saw, square, half sine, pulse. mode 1: the signal (-1 to 1) through a curve: sine, tanh, fold, cube, steps, third harmonic.
+Reads a stored curve, as a wave played by a phase or as a shape the sound goes through.
 
 Inputs: `in`. Outputs: `out`.
 
@@ -933,12 +1099,16 @@ Table: Parameters of TABLE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `wave` | 0 to 5 | 0 |  |
-| `mode` | 0 to 1 | 0 |  |
+| `wave` | 0 to 5 | 0 | Sets which curve it is. |
+| `mode` | 0 to 1 | 0 | Sets the use. At 0 a phase plays a wave, and at 1 the sound goes through a curve. |
+
+> **Note:** The waves of mode 0 are sine, triangle, saw, square, half sine and pulse. The curves of mode 1 are sine, rounded, fold, cube, steps and third harmonic.
+
+See also: [`RAMP`](words-dsp.md#ramp), [`SINE`](words-dsp.md#sine), [`DRIVE`](words-dsp.md#drive).
 
 ## BANK
 
-A bank of band-passes, even in octaves from lo to hi: the signal as bands. steep 1: two a band.
+Splits the sound into bands of equal width in octaves.
 
 Inputs: `in`, `lo`, `hi`. Outputs: `bands`.
 
@@ -946,15 +1116,17 @@ Table: Parameters of BANK
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `bands` | 1 to 32 | 16 |  |
-| `lo` | 20 to 20000 | 100 |  |
-| `hi` | 20 to 20000 | 8000 |  |
-| `q` | 0.5 to 40 | 4 |  |
-| `steep` | 0 to 1 | 0 |  |
+| `bands` | 1 to 32 | 16 | Sets the number of bands. |
+| `lo` | 20 to 20000 | 100 | Sets the frequency of the lowest band, in hertz. |
+| `hi` | 20 to 20000 | 8000 | Sets the frequency of the highest band, in hertz. |
+| `q` | 0.5 to 40 | 4 | Sets how narrow or how sharp the filter is. |
+| `steep` | 0 to 1 | 0 | Filters each band twice at 1. |
+
+See also: [`SUM`](words-dsp.md#sum), [`ENVS`](words-dsp.md#envs), [`XOVER`](words-dsp.md#xover).
 
 ## ENVS
 
-Each band's level, rising in rise ms and falling in fall ms.
+Gives the loudness of each band.
 
 Inputs: `bands`, `fall`. Outputs: `bands`.
 
@@ -962,18 +1134,22 @@ Table: Parameters of ENVS
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `rise` | 0.1 to 1000 | 2 |  |
-| `fall` | 0.1 to 5000 | 50 |  |
+| `rise` | 0.1 to 1000 | 2 | Sets how slowly it rises, in milliseconds. |
+| `fall` | 0.1 to 5000 | 50 | Sets how slowly it falls, in milliseconds. |
+
+See also: [`BANK`](words-dsp.md#bank), [`TIMES`](words-dsp.md#times).
 
 ## TIMES
 
-Two banks multiplied band by band: one's levels on the other's bands, a vocoder.
+Multiplies two sets of bands one by one. The loudness of one on the sound of the other makes a vocoder.
 
 Inputs: `a`, `b`. Outputs: `bands`.
 
+See also: [`ENVS`](words-dsp.md#envs), [`SUM`](words-dsp.md#sum), [`VOCODE`](words-dsp.md#vocode).
+
 ## TURN
 
-The bands moved round: band i takes band i + by.
+Moves the bands round, so each one plays at the place of another.
 
 Inputs: `bands`, `by`. Outputs: `bands`.
 
@@ -981,17 +1157,21 @@ Table: Parameters of TURN
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `by` | -32 to 32 | 1 |  |
+| `by` | -32 to 32 | 1 | Sets how many places they move. |
+
+See also: [`BANK`](words-dsp.md#bank), [`SUM`](words-dsp.md#sum).
 
 ## SUM
 
-The bands added back into one signal.
+Adds the bands back into one sound.
 
 Inputs: `bands`. Outputs: `out`.
 
+See also: [`BANK`](words-dsp.md#bank), [`SPREAD`](words-dsp.md#spread).
+
 ## SPREAD
 
-The bands panned left and right in turn, by width.
+Adds the bands back into a stereo sound, with every other band to the left or the right.
 
 Inputs: `bands`, `width`. Outputs: `L`, `R`.
 
@@ -999,11 +1179,13 @@ Table: Parameters of SPREAD
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `width` | 0 to 1 | 0.5 |  |
+| `width` | 0 to 1 | 0.5 | Sets how far apart they are. |
+
+See also: [`SUM`](words-dsp.md#sum), [`BANK`](words-dsp.md#bank).
 
 ## BAND
 
-One band alone (0 the lowest).
+Gives one band alone.
 
 Inputs: `bands`. Outputs: `out`.
 
@@ -1011,4 +1193,13 @@ Table: Parameters of BAND
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `band` | 0 to 31 | 0 |  |
+| `band` | 0 to 31 | 0 | Sets which band it is, with 0 for the lowest. |
+
+See also: [`BANK`](words-dsp.md#bank), [`SUM`](words-dsp.md#sum).
+
+## Related topics
+
+- [The effects rack, one by one](../effects-rack.md)
+- [The effect block](../effects.md)
+- [A sound from four operators](../sound.md)
+- [The filters, one by one](../filters.md)

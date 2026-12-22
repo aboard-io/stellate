@@ -2,43 +2,49 @@
 
 <!-- reference -->
 
-Mangle commands.
+A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with `mangle` build a chain of mangles. The commands that start with `sdk` work the studio builder, a tool of the full machine for making a studio of your own.
+
+Mangles belong to the pattern shown now: the current pattern of the selected track. They act in order, and each one changes what the one before it gives. A pattern holds up to 16. An operator of the sound can have its own chain of 2, which changes the notes that this operator hears: give its number as `op`.
+
+[Mangles](ref-mangles.md) lists every kind with its settings.
+
+A studio is a page of panels, such as a mixer, a keyboard or a pad, described by an SPL script. Except for `sdk.list`, `sdk.copySpec` and `sdk.builder`, the `sdk` commands need the builder or a studio to be open, and answer `STUDIO BUILDER IS NOT OPEN` when it is not. They do not change the song, apart from the sounds that a studio brings with it.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`mangle.add`](#mangle-add) | A mangle. |
-| [`mangle.bypass`](#mangle-bypass) | Turn this mangle on. |
-| [`mangle.left`](#mangle-left) | Earlier in the chain. |
-| [`mangle.param`](#mangle-param) | A mangle setting. |
-| [`mangle.remove`](#mangle-remove) | Remove this mangle and its lanes. |
-| [`mangle.right`](#mangle-right) | Later in the chain. |
-| [`mangle.saveSet`](#mangle-saveset) | Keep this chain of mangles as a set of your own. |
-| [`mangle.select`](#mangle-select) | Edit this mangle. |
-| [`sdk.builder`](#sdk-builder) | Open the typed drag-and-drop Studio UI Builder & Live SPL Playground. |
-| [`sdk.builder.add`](#sdk-builder-add) | Add a typed SDK widget to the studio layout. |
-| [`sdk.builder.autofix`](#sdk-builder-autofix) | Automatically repair unknown widget, param, or color names in SPL. |
-| [`sdk.builder.close`](#sdk-builder-close) | Exit Studio Builder back to Stellate Studios. |
-| [`sdk.builder.codeApply`](#sdk-builder-codeapply) | Live-compile the SPL playground buffer into the studio preview. |
-| [`sdk.builder.delete`](#sdk-builder-delete) | Remove the selected widget from the studio. |
-| [`sdk.builder.generate`](#sdk-builder-generate) | Generate a live custom SPL studio cartridge from a natural-language description. |
-| [`sdk.builder.llmConfig`](#sdk-builder-llmconfig) | Give a language model of your own. The setting stays in this browser. |
-| [`sdk.builder.mode`](#sdk-builder-mode) | Switch between DESIGN, CODE + LIVE Playground, and FULL LIVE modes. |
-| [`sdk.builder.openSpl`](#sdk-builder-openspl) | Generate SPL script and open it in the SPL Editor. |
-| [`sdk.builder.paste`](#sdk-builder-paste) | Paste SPL code from clipboard (or LLM reply) and live-compile it immediately. |
-| [`sdk.builder.prompt`](#sdk-builder-prompt) | Copy complete LLM prototyping prompt (live spec + current SPL + diagnostics). |
-| [`sdk.builder.redo`](#sdk-builder-redo) | Redo layout change. |
-| [`sdk.builder.refine`](#sdk-builder-refine) | Iteratively mutate and extend the current studio from a natural-language prompt. |
-| [`sdk.builder.save`](#sdk-builder-save) | Save as SPL Studio on your shelf and launch it live. |
-| [`sdk.builder.slot`](#sdk-builder-slot) | Hot-swap between A / B / C live studio prototypes without stopping playback. |
-| [`sdk.builder.template`](#sdk-builder-template) | Load a starter Studio layout template. |
-| [`sdk.builder.undo`](#sdk-builder-undo) | Undo last layout change. |
-| [`sdk.copySpec`](#sdk-copyspec) | Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM. |
-| [`sdk.exportFloppy`](#sdk-exportfloppy) | Export this studio as a real drag-and-drop Studio Floppy PNG cartridge. |
-| [`sdk.list`](#sdk-list) | List all composable Stellate Studio SDK layout and musical UI components. |
-| [`sdk.shareUrl`](#sdk-shareurl) | Encode this studio into a shareable #studios/code/... URL and copy to clipboard. |
-| [`sdk.validate`](#sdk-validate) | Check the studio being built and show how to mend what is wrong. |
+| [`mangle.add`](#mangle-add) | Adds a mangle at the end of the chain, with its first settings. |
+| [`mangle.bypass`](#mangle-bypass) | Turns a mangle off, or on again if it was off. |
+| [`mangle.left`](#mangle-left) | Moves a mangle one place earlier in the chain. |
+| [`mangle.param`](#mangle-param) | Sets one setting of a mangle. |
+| [`mangle.remove`](#mangle-remove) | Removes a mangle from the chain, with the automation lanes that move it. |
+| [`mangle.right`](#mangle-right) | Moves a mangle one place later in the chain. |
+| [`mangle.saveSet`](#mangle-saveset) | Saves the chain of the pattern in your library as a mangle set, so that another pattern can use it. |
+| [`mangle.select`](#mangle-select) | Shows the settings of a mangle in the note editor of the full machine. |
+| [`sdk.builder`](#sdk-builder) | Opens the studio builder with a starting layout, a studio that is open, or one of the play studios. |
+| [`sdk.builder.add`](#sdk-builder-add) | Adds a widget to the studio, beside the panel that is selected. |
+| [`sdk.builder.autofix`](#sdk-builder-autofix) | Corrects the names of widgets, settings and colors that the script of the studio has wrong, and runs it again. |
+| [`sdk.builder.close`](#sdk-builder-close) | Closes the studio builder and returns to the list of studios. |
+| [`sdk.builder.codeApply`](#sdk-builder-codeapply) | Runs the script of the studio and shows the result in the builder. |
+| [`sdk.builder.delete`](#sdk-builder-delete) | Removes a widget from the studio. |
+| [`sdk.builder.generate`](#sdk-builder-generate) | Makes a new studio from a description in words. |
+| [`sdk.builder.llmConfig`](#sdk-builder-llmconfig) | Chooses the language model that writes studios for `sdk.builder.generate` and `sdk.builder.refine`. |
+| [`sdk.builder.mode`](#sdk-builder-mode) | Changes how the builder shows the studio. |
+| [`sdk.builder.openSpl`](#sdk-builder-openspl) | Closes the builder and opens the script of the studio in the SPL editor, where **RUN** starts it. |
+| [`sdk.builder.paste`](#sdk-builder-paste) | Replaces the studio in the builder with a script from the clipboard, and runs it. |
+| [`sdk.builder.prompt`](#sdk-builder-prompt) | Copies a text for a language model to the clipboard: the rules for a studio, the script as it is, and what is wrong with it. |
+| [`sdk.builder.redo`](#sdk-builder-redo) | Puts back the last change to the layout that was undone. |
+| [`sdk.builder.refine`](#sdk-builder-refine) | Changes the studio in the builder from a description in words, and keeps the rest of it. |
+| [`sdk.builder.save`](#sdk-builder-save) | Saves the studio with your other studios, closes the builder and opens the studio. |
+| [`sdk.builder.slot`](#sdk-builder-slot) | Changes to another of the three slots of the builder, to compare designs. |
+| [`sdk.builder.template`](#sdk-builder-template) | Replaces the studio in the builder with a starting layout. |
+| [`sdk.builder.undo`](#sdk-builder-undo) | Takes back the last change to the layout of the studio. |
+| [`sdk.copySpec`](#sdk-copyspec) | Copies the rules for writing a studio to the clipboard, with every widget and setting, to give to a language model. |
+| [`sdk.exportFloppy`](#sdk-exportfloppy) | Saves the open studio as a picture of a floppy disk, a PNG file that holds its script. |
+| [`sdk.list`](#sdk-list) | Shows a message with the names of the widgets that a studio can have. |
+| [`sdk.shareUrl`](#sdk-shareurl) | Copies a link to the clipboard that opens the studio. |
+| [`sdk.validate`](#sdk-validate) | Checks the studio, and shows how many mistakes it has and how to correct the first one. |
 
 ## mangle.add
 
@@ -46,16 +52,28 @@ Table: Commands on this page
 mangle.add [op=WHOLE] type=TEXT
 ```
 
-A mangle.
+Adds a mangle at the end of the chain, with its first settings.
 
 Table: Arguments of mangle.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `op` | whole number | No |  |  |  |
-| `type` | string | Yes |  |  |  |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `type` | string | Yes |  |  | The kind of mangle, in capitals, such as `"ARP"` or `"EUCLID"`. |
 
-See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.left`](cmd-mangle.md#mangle-left).
+Errors: `mangle.add REFUSED` when there is no such kind, when it does not work on this kind of track, or when the chain is full.
+
+```spl alone
+track.select t=2
+phrase.put text="[c4,eb,g]@2 [bb3,d,f]@2"
+mangle.add type="ARP"
+```
+
+```result
+song.tracks[2].patterns[0].mangles length: was 0, now 1
+```
+
+See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.remove`](cmd-mangle.md#mangle-remove), [Mangles](../mangles.md#all-of-them).
 
 ## mangle.bypass
 
@@ -63,16 +81,26 @@ See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.left`](cmd-ma
 mangle.bypass i=WHOLE [op=WHOLE]
 ```
 
-Turn this mangle on.
+Turns a mangle off, or on again if it was off. Its settings are kept.
 
 Table: Arguments of mangle.bypass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
-See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`mangle.left`](cmd-mangle.md#mangle-left), [`mangle.param`](cmd-mangle.md#mangle-param).
+```spl alone
+track.select t=0
+mangle.add type="THIN"
+mangle.bypass i=0
+```
+
+```result
+song.tracks[0].patterns[0].mangles[0].on: was 1, now 0
+```
+
+See also: [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.add`](cmd-mangle.md#mangle-add).
 
 ## mangle.left
 
@@ -80,16 +108,30 @@ See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`mangle.left`](cmd-mangle.m
 mangle.left i=WHOLE [op=WHOLE]
 ```
 
-Earlier in the chain.
+Moves a mangle one place earlier in the chain.
 
 Table: Arguments of mangle.left
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
-See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.remove`](cmd-mangle.md#mangle-remove).
+Needs: a mangle before it, so `i` is 1 or more.
+
+```spl alone
+track.select t=2
+mangle.add type="ARP"
+mangle.add type="HUMANIZE"
+mangle.left i=1
+say song.tracks[2].patterns[0].mangles[0].type
+```
+
+```result
+HUMANIZE
+```
+
+See also: [`mangle.right`](cmd-mangle.md#mangle-right).
 
 ## mangle.param
 
@@ -97,18 +139,31 @@ See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`mangle.bypass`](cmd-mangle
 mangle.param i=WHOLE k=TEXT [op=WHOLE] value=WHOLE|TEXT
 ```
 
-A mangle setting.
+Sets one setting of a mangle.
 
 Table: Arguments of mangle.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `k` | string | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
-| `value` | whole number or string | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `k` | string | Yes |  |  | The name of the setting, as the mangle stores it, such as `"density"`. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
+| `value` | whole number or string | Yes |  |  | The new value. A number out of range becomes the nearest end of the range. For a list of choices, give the place in the list, counted from 0. |
 
-See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.left`](cmd-mangle.md#mangle-left), [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.right`](cmd-mangle.md#mangle-right).
+> **Note:** To see the names, `say` the mangle: `say song.tracks[1].patterns[0].mangles[0]`. A name that the mangle does not have is stored and does nothing.
+
+```spl alone
+track.select t=1
+mangle.add type="ACID"
+mangle.param i=0 k="density" value=80
+mangle.param i=0 k="seed" value=303
+```
+
+```result
+song.tracks[1].patterns[0].mangles[0].p.seed: was 1, now 303
+```
+
+See also: [`mangle.add`](cmd-mangle.md#mangle-add), [Mangles](../mangles.md#all-of-them).
 
 ## mangle.remove
 
@@ -116,16 +171,26 @@ See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.left`](cmd-ma
 mangle.remove i=WHOLE [op=WHOLE]
 ```
 
-Remove this mangle and its lanes.
+Removes a mangle from the chain, with the automation lanes that move it.
 
 Table: Arguments of mangle.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
-See also: [`mangle.left`](cmd-mangle.md#mangle-left), [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.right`](cmd-mangle.md#mangle-right), [`mangle.saveSet`](cmd-mangle.md#mangle-saveset).
+```spl alone
+track.select t=0
+mangle.add type="THIN"
+mangle.remove i=0
+```
+
+```result
+song.tracks[0].patterns[0].mangles length: was 1, now 0
+```
+
+See also: [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.add`](cmd-mangle.md#mangle-add).
 
 ## mangle.right
 
@@ -133,16 +198,30 @@ See also: [`mangle.left`](cmd-mangle.md#mangle-left), [`mangle.param`](cmd-mangl
 mangle.right i=WHOLE [op=WHOLE]
 ```
 
-Later in the chain.
+Moves a mangle one place later in the chain.
 
 Table: Arguments of mangle.right
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
-See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.saveSet`](cmd-mangle.md#mangle-saveset), [`mangle.select`](cmd-mangle.md#mangle-select).
+Needs: a mangle after it.
+
+```spl alone
+track.select t=2
+mangle.add type="HUMANIZE"
+mangle.add type="ARP"
+mangle.right i=0
+say song.tracks[2].patterns[0].mangles[0].type
+```
+
+```result
+ARP
+```
+
+See also: [`mangle.left`](cmd-mangle.md#mangle-left).
 
 ## mangle.saveSet
 
@@ -150,15 +229,25 @@ See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.remove`](cmd-ma
 mangle.saveSet value=TEXT
 ```
 
-Keep this chain of mangles as a set of your own.
+Saves the chain of the pattern in your library as a mangle set, so that another pattern can use it.
 
 Table: Arguments of mangle.saveSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name of the set. A set of yours with the same name is replaced. |
 
-See also: [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.right`](cmd-mangle.md#mangle-right), [`mangle.select`](cmd-mangle.md#mangle-select).
+Needs: at least one mangle in the chain. Changes: the library of this browser, not the song.
+
+```spl alone
+track.select t=1
+mangle.add type="ACID"
+mangle.saveSet value="NIGHT ACID"
+```
+
+The song does not change.
+
+See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`preset.load`](cmd-sound.md#preset-load).
 
 ## mangle.select
 
@@ -166,16 +255,24 @@ See also: [`mangle.remove`](cmd-mangle.md#mangle-remove), [`mangle.right`](cmd-m
 mangle.select i=WHOLE [op=WHOLE]
 ```
 
-Edit this mangle.
+Shows the settings of a mangle in the note editor of the full machine. A second call for the same mangle hides them.
 
 Table: Arguments of mangle.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `op` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
+| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
 
-See also: [`mangle.right`](cmd-mangle.md#mangle-right), [`mangle.saveSet`](cmd-mangle.md#mangle-saveset).
+```spl alone
+track.select t=0
+mangle.add type="THIN"
+mangle.select i=0
+```
+
+The song does not change.
+
+See also: [`mangle.param`](cmd-mangle.md#mangle-param).
 
 ## sdk.builder
 
@@ -183,18 +280,24 @@ See also: [`mangle.right`](cmd-mangle.md#mangle-right), [`mangle.saveSet`](cmd-m
 sdk.builder [fromRoom=WHOLE] [fromPlay=TEXT] [template=TEXT] [mode=TEXT]
 ```
 
-Open the typed drag-and-drop Studio UI Builder & Live SPL Playground.
+Opens the studio builder with a starting layout, a studio that is open, or one of the play studios.
 
 Table: Arguments of sdk.builder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `fromRoom` | whole number | No |  |  |  |
-| `fromPlay` | string | No |  |  |  |
-| `template` | string | No |  |  |  |
-| `mode` | string | No |  |  |  |
+| `fromRoom` | whole number | No | 0 or 1 |  | 1 starts from the studio that is open, if the builder can edit it. Without it, a layout is used. |
+| `fromPlay` | string | No | solar, subway, duet, garden, storyboard, pocket, bandstand, jam |  | The play studio to start from, by its short name. |
+| `template` | string | No | HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK |  | The layout to start from. Without it, `"HARMONY"`. |
+| `mode` | string | No | code, live |  | `"code"` opens the script beside the running studio, and `"live"` opens the running studio alone. Without it, the builder opens for design. |
 
-See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix).
+```spl alone
+sdk.builder template="BLANK"
+```
+
+The song does not change.
+
+See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template), [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [Panels and controls](../panels.md).
 
 ## sdk.builder.add
 
@@ -202,16 +305,23 @@ See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.auto
 sdk.builder.add kind=TEXT [side=TEXT]
 ```
 
-Add a typed SDK widget to the studio layout.
+Adds a widget to the studio, beside the panel that is selected.
 
 Table: Arguments of sdk.builder.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `kind` | string | Yes |  |  |  |
-| `side` | string | No |  |  |  |
+| `kind` | string | Yes |  |  | The widget, such as `"mixer"`, `"keyboard"`, `"xy_pad"`, `"knobs"` or `"note_editor"`. A name that is not known adds a note editor. |
+| `side` | string | No | left, right, top, bottom, tab, replace |  | Where it goes: beside the panel, in a tab with it, or in its place. Without it, `"top"` for a bar and `"right"` for the rest. |
 
-See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix), [`sdk.builder.close`](cmd-mangle.md#sdk-builder-close).
+```spl alone
+sdk.builder template="BLANK"
+sdk.builder.add kind="xy_pad" side="right"
+```
+
+The song does not change.
+
+See also: [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.autofix
 
@@ -219,9 +329,16 @@ See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix), [`sdk.buil
 sdk.builder.autofix
 ```
 
-Automatically repair unknown widget, param, or color names in SPL.
+Corrects the names of widgets, settings and colors that the script of the studio has wrong, and runs it again.
 
-See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.close`](cmd-mangle.md#sdk-builder-close), [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply).
+```spl alone
+sdk.builder
+sdk.builder.autofix
+```
+
+The song does not change.
+
+See also: [`sdk.validate`](cmd-mangle.md#sdk-validate), [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply).
 
 ## sdk.builder.close
 
@@ -229,9 +346,16 @@ See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.clos
 sdk.builder.close
 ```
 
-Exit Studio Builder back to Stellate Studios.
+Closes the studio builder and returns to the list of studios. Work that was not saved is lost.
 
-See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix), [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply), [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete).
+```spl alone
+sdk.builder
+sdk.builder.close
+```
+
+The song does not change.
+
+See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder`](cmd-mangle.md#sdk-builder).
 
 ## sdk.builder.codeApply
 
@@ -239,15 +363,22 @@ See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.auto
 sdk.builder.codeApply [src=TEXT]
 ```
 
-Live-compile the SPL playground buffer into the studio preview.
+Runs the script of the studio and shows the result in the builder. A mistake in the script shows as a message, and the studio stays as it was.
 
 Table: Arguments of sdk.builder.codeApply
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `src` | string | No |  |  |  |
+| `src` | string | No |  |  | The SPL script to run. Without it, the script in the builder. |
 
-See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix), [`sdk.builder.close`](cmd-mangle.md#sdk-builder-close), [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate).
+```spl alone
+sdk.builder mode="code"
+sdk.builder.codeApply
+```
+
+The song does not change.
+
+See also: [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix).
 
 ## sdk.builder.delete
 
@@ -255,15 +386,23 @@ See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix), [`sdk.buil
 sdk.builder.delete [path=TEXT]
 ```
 
-Remove the selected widget from the studio.
+Removes a widget from the studio.
 
 Table: Arguments of sdk.builder.delete
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `path` | string | No |  |  |  |
+| `path` | string | No |  |  | The place of the widget in the layout: `"r"` is the whole studio, `"r.0"` its first part, `"r.0.1"` the second part of that. Without it, the widget that is selected. |
 
-See also: [`sdk.builder.close`](cmd-mangle.md#sdk-builder-close), [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply), [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig).
+```spl alone
+sdk.builder
+sdk.builder.add kind="mixer" side="bottom"
+sdk.builder.delete
+```
+
+The song does not change.
+
+See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.generate
 
@@ -271,15 +410,30 @@ See also: [`sdk.builder.close`](cmd-mangle.md#sdk-builder-close), [`sdk.builder.
 sdk.builder.generate [idea=TEXT]
 ```
 
-Generate a live custom SPL studio cartridge from a natural-language description.
+Makes a new studio from a description in words. Without a language model, a set of rules looks for words that it knows, such as mixer, pendulum or bass. With one, the model writes the script.
 
 Table: Arguments of sdk.builder.generate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `idea` | string | No |  |  |  |
+| `idea` | string | No |  |  | The description. Without it, the last one that was given. |
 
-See also: [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply), [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.builder.mode`](cmd-mangle.md#sdk-builder-mode).
+Changes: the studio in the builder, and the sounds and sends that the studio sets.
+
+```spl alone
+sdk.builder
+sdk.builder.generate idea="bass with a filter pad"
+```
+
+```result
+song.tracks[1].patch.cut: was 110, now 38
+song.tracks[1].patch.res: was 10, now 82
+song.tracks[1].patch.drive: was 0, now 64
+song.tracks[1].sends[0]: was 0, now 22
+and 2 more changes
+```
+
+See also: [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot).
 
 ## sdk.builder.llmConfig
 
@@ -287,19 +441,30 @@ See also: [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply), [`sdk.
 sdk.builder.llmConfig [endpoint=TEXT] [apiKey=TEXT] [model=TEXT] [preset=TEXT] [open=WHOLE]
 ```
 
-Give a language model of your own. The setting stays in this browser.
+Chooses the language model that writes studios for `sdk.builder.generate` and `sdk.builder.refine`. With no setting given, it shows or hides the setup.
 
 Table: Arguments of sdk.builder.llmConfig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `endpoint` | string | No |  |  |  |
-| `apiKey` | string | No |  |  |  |
-| `model` | string | No |  |  |  |
-| `preset` | string | No |  |  |  |
-| `open` | whole number | No |  |  |  |
+| `endpoint` | string | No |  |  | The address of the model. An empty string uses no model. |
+| `apiKey` | string | No |  |  | Your key for the service, if it needs one. It is kept in this browser, and sent to the address you gave. |
+| `model` | string | No |  |  | The name of the model. |
+| `preset` | string | No | OFFLINE, OLLAMA, OPENAI, GEMINI |  | An address and a model together. `"OFFLINE"` uses no model, and `"OLLAMA"` uses one on this computer. `"OPENAI"` and `"GEMINI"` need a key. |
+| `open` | whole number | No | 0 or 1 |  | 1 shows the setup and 0 hides it. |
 
-See also: [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.mode`](cmd-mangle.md#sdk-builder-mode), [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl).
+Changes: the setup of this browser, not the song.
+
+> **Note:** Type a key into the setup, and not into a script that you share.
+
+```spl alone
+sdk.builder
+sdk.builder.llmConfig preset="OFFLINE"
+```
+
+The song does not change.
+
+See also: [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine).
 
 ## sdk.builder.mode
 
@@ -307,15 +472,22 @@ See also: [`sdk.builder.delete`](cmd-mangle.md#sdk-builder-delete), [`sdk.builde
 sdk.builder.mode [mode=TEXT]
 ```
 
-Switch between DESIGN, CODE + LIVE Playground, and FULL LIVE modes.
+Changes how the builder shows the studio.
 
 Table: Arguments of sdk.builder.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | string | No |  |  |  |
+| `mode` | string | No | design, code, live |  | `"design"` is for moving panels, `"code"` shows the script beside the running studio, and `"live"` is the running studio alone. Without it, the next of the three. |
 
-See also: [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl), [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste).
+```spl alone
+sdk.builder
+sdk.builder.mode mode="code"
+```
+
+The song does not change.
+
+See also: [`sdk.builder`](cmd-mangle.md#sdk-builder), [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply).
 
 ## sdk.builder.openSpl
 
@@ -323,9 +495,16 @@ See also: [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.bu
 sdk.builder.openSpl
 ```
 
-Generate SPL script and open it in the SPL Editor.
+Closes the builder and opens the script of the studio in the SPL editor, where **RUN** starts it.
 
-See also: [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.builder.mode`](cmd-mangle.md#sdk-builder-mode), [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt).
+```spl alone
+sdk.builder
+sdk.builder.openSpl
+```
+
+The song does not change.
+
+See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl).
 
 ## sdk.builder.paste
 
@@ -333,15 +512,17 @@ See also: [`sdk.builder.llmConfig`](cmd-mangle.md#sdk-builder-llmconfig), [`sdk.
 sdk.builder.paste [src=TEXT]
 ```
 
-Paste SPL code from clipboard (or LLM reply) and live-compile it immediately.
+Replaces the studio in the builder with a script from the clipboard, and runs it.
 
 Table: Arguments of sdk.builder.paste
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `src` | string | No |  |  |  |
+| `src` | string | No |  |  | The SPL script to use. Without it, the text on the clipboard. |
 
-See also: [`sdk.builder.mode`](cmd-mangle.md#sdk-builder-mode), [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl), [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo).
+This command has no example here. It needs the script of a whole studio on the clipboard. `sdk.builder.openSpl` shows such a script.
+
+See also: [`sdk.builder.codeApply`](cmd-mangle.md#sdk-builder-codeapply), [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt).
 
 ## sdk.builder.prompt
 
@@ -349,9 +530,16 @@ See also: [`sdk.builder.mode`](cmd-mangle.md#sdk-builder-mode), [`sdk.builder.op
 sdk.builder.prompt
 ```
 
-Copy complete LLM prototyping prompt (live spec + current SPL + diagnostics).
+Copies a text for a language model to the clipboard: the rules for a studio, the script as it is, and what is wrong with it.
 
-See also: [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl), [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo), [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine).
+```spl alone
+sdk.builder
+sdk.builder.prompt
+```
+
+The song does not change.
+
+See also: [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec), [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste).
 
 ## sdk.builder.redo
 
@@ -359,9 +547,20 @@ See also: [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl), [`sdk.buil
 sdk.builder.redo
 ```
 
-Redo layout change.
+Puts back the last change to the layout that was undone.
 
-See also: [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save).
+Errors: `NOTHING TO REDO` when no change was undone.
+
+```spl alone
+sdk.builder
+sdk.builder.add kind="mixer" side="bottom"
+sdk.builder.undo
+sdk.builder.redo
+```
+
+The song does not change.
+
+See also: [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.refine
 
@@ -369,15 +568,22 @@ See also: [`sdk.builder.paste`](cmd-mangle.md#sdk-builder-paste), [`sdk.builder.
 sdk.builder.refine [idea=TEXT]
 ```
 
-Iteratively mutate and extend the current studio from a natural-language prompt.
+Changes the studio in the builder from a description in words, and keeps the rest of it.
 
 Table: Arguments of sdk.builder.refine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `idea` | string | No |  |  |  |
+| `idea` | string | No |  |  | What to change. Without it, the last description that was given. |
 
-See also: [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo), [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot).
+```spl alone
+sdk.builder
+sdk.builder.refine idea="add a mixer and a keyboard"
+```
+
+The song does not change.
+
+See also: [`sdk.builder.generate`](cmd-mangle.md#sdk-builder-generate), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.save
 
@@ -385,9 +591,16 @@ See also: [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.builde
 sdk.builder.save
 ```
 
-Save as SPL Studio on your shelf and launch it live.
+Saves the studio with your other studios, closes the builder and opens the studio.
 
-See also: [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo), [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot), [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template).
+```spl alone
+sdk.builder template="PENDULUM"
+sdk.builder.save
+```
+
+The song does not change.
+
+See also: [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl), [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl).
 
 ## sdk.builder.slot
 
@@ -395,15 +608,24 @@ See also: [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo), [`sdk.builder.re
 sdk.builder.slot slot=WHOLE
 ```
 
-Hot-swap between A / B / C live studio prototypes without stopping playback.
+Changes to another of the three slots of the builder, to compare designs. A slot that is empty starts as a copy of the studio shown.
 
 Table: Arguments of sdk.builder.slot
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes | 0 to 2 |  | The slot: 0 is A, 1 is B and 2 is C. |
 
-See also: [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
+```spl alone
+sdk.builder
+sdk.builder.slot slot=1
+sdk.builder.add kind="mixer" side="bottom"
+sdk.builder.slot slot=0
+```
+
+The song does not change.
+
+See also: [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
 
 ## sdk.builder.template
 
@@ -411,15 +633,22 @@ See also: [`sdk.builder.refine`](cmd-mangle.md#sdk-builder-refine), [`sdk.builde
 sdk.builder.template name=TEXT
 ```
 
-Load a starter Studio layout template.
+Replaces the studio in the builder with a starting layout.
 
 Table: Arguments of sdk.builder.template
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
+| `name` | string | Yes | HARMONY, CHIP, STAGE, TONNETZ, PENDULUM, BLANK |  | The layout. A name that is not known changes nothing. |
 
-See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo).
+```spl alone
+sdk.builder
+sdk.builder.template name="STAGE"
+```
+
+The song does not change.
+
+See also: [`sdk.builder`](cmd-mangle.md#sdk-builder), [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add).
 
 ## sdk.builder.undo
 
@@ -427,9 +656,19 @@ See also: [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save), [`sdk.builder.sl
 sdk.builder.undo
 ```
 
-Undo last layout change.
+Takes back the last change to the layout of the studio.
 
-See also: [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot), [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template).
+Errors: `NOTHING TO UNDO` when the layout has not changed.
+
+```spl alone
+sdk.builder
+sdk.builder.add kind="mixer" side="bottom"
+sdk.builder.undo
+```
+
+The song does not change.
+
+See also: [`sdk.builder.redo`](cmd-mangle.md#sdk-builder-redo), [`edit.undo`](cmd-song.md#edit-undo).
 
 ## sdk.copySpec
 
@@ -437,9 +676,15 @@ See also: [`sdk.builder.slot`](cmd-mangle.md#sdk-builder-slot), [`sdk.builder.te
 sdk.copySpec
 ```
 
-Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM.
+Copies the rules for writing a studio to the clipboard, with every widget and setting, to give to a language model.
 
-See also: [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template), [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo), [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.list`](cmd-mangle.md#sdk-list).
+```spl alone
+sdk.copySpec
+```
+
+The song does not change.
+
+See also: [`sdk.builder.prompt`](cmd-mangle.md#sdk-builder-prompt), [`sdk.list`](cmd-mangle.md#sdk-list).
 
 ## sdk.exportFloppy
 
@@ -447,9 +692,18 @@ See also: [`sdk.builder.template`](cmd-mangle.md#sdk-builder-template), [`sdk.bu
 sdk.exportFloppy
 ```
 
-Export this studio as a real drag-and-drop Studio Floppy PNG cartridge.
+Saves the open studio as a picture of a floppy disk, a PNG file that holds its script. Drop the file on STELLATE to open the studio.
 
-See also: [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo), [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec), [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl).
+Needs: the builder, or a studio that was made with it.
+
+```spl alone
+sdk.builder template="TONNETZ"
+sdk.exportFloppy
+```
+
+The song does not change.
+
+See also: [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl), [`sdk.builder.save`](cmd-mangle.md#sdk-builder-save).
 
 ## sdk.list
 
@@ -457,9 +711,15 @@ See also: [`sdk.builder.undo`](cmd-mangle.md#sdk-builder-undo), [`sdk.copySpec`]
 sdk.list
 ```
 
-List all composable Stellate Studio SDK layout and musical UI components.
+Shows a message with the names of the widgets that a studio can have.
 
-See also: [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec), [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl), [`sdk.validate`](cmd-mangle.md#sdk-validate).
+```spl alone
+sdk.list
+```
+
+The song does not change.
+
+See also: [`sdk.builder.add`](cmd-mangle.md#sdk-builder-add), [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec).
 
 ## sdk.shareUrl
 
@@ -467,9 +727,18 @@ See also: [`sdk.copySpec`](cmd-mangle.md#sdk-copyspec), [`sdk.exportFloppy`](cmd
 sdk.shareUrl
 ```
 
-Encode this studio into a shareable #studios/code/... URL and copy to clipboard.
+Copies a link to the clipboard that opens the studio. The link holds the whole script of the studio.
 
-See also: [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.validate`](cmd-mangle.md#sdk-validate).
+Needs: the builder, or a studio that was made with it.
+
+```spl alone
+sdk.builder template="STAGE"
+sdk.shareUrl
+```
+
+The song does not change.
+
+See also: [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.builder.openSpl`](cmd-mangle.md#sdk-builder-openspl).
 
 ## sdk.validate
 
@@ -477,6 +746,21 @@ See also: [`sdk.exportFloppy`](cmd-mangle.md#sdk-exportfloppy), [`sdk.list`](cmd
 sdk.validate
 ```
 
-Check the studio being built and show how to mend what is wrong.
+Checks the studio, and shows how many mistakes it has and how to correct the first one.
 
-See also: [`sdk.list`](cmd-mangle.md#sdk-list), [`sdk.shareUrl`](cmd-mangle.md#sdk-shareurl).
+Needs: the builder, or a studio that was made with it.
+
+```spl alone
+sdk.builder template="HARMONY"
+sdk.validate
+```
+
+The song does not change.
+
+See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix).
+
+## Related topics
+
+- [Mangles](../mangles.md)
+- [Music that writes itself](../generative.md)
+- [Panels and controls](../panels.md)

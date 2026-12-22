@@ -2,45 +2,51 @@
 
 <!-- reference -->
 
-Chip and driver commands.
+These commands make a sound work as a sound chip does. A chip gives the sound chip voices and macros, and a driver gives it tables. Both change the sound many times a second, a tick at a time.
+
+The commands act on the selected sound: the sound of the selected track, or the selected pad when the track is in DRUMS. Use `track.select` first.
+
+A tick is the clock of the chip, 50 or 60 times a second unless you change it. A macro, set with the `chip` commands, is a list with one value for each tick, up to 64. A table, set with the `drv` commands, is a list of up to 32 rows, and each row lasts one tick or more.
+
+Macros, ticks, tables and rows are counted from 0. `chip.add` and `drv.add` give a sound its chip and its driver. `chip.op`, `chip.start` and `drv.preset` add them when they are missing.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`chip.add`](#chip-add) | Give this sound a chip: macros and chip voices. |
-| [`chip.bar`](#chip-bar) | Draw the ticks: drag across the bars. |
-| [`chip.bus`](#chip-bus) | One console mixer across the tracks that join. |
-| [`chip.clear`](#chip-clear) | Clear ARP: no ticks. |
-| [`chip.mac`](#chip-mac) | Semitones over the note a tick, or a fixed note: fast arps fake chords. |
-| [`chip.mode`](#chip-mode) | Semitones over the note, or a fixed note. |
-| [`chip.op`](#chip-op) | Operator A as an old chip channel: pulse, triangle, drawn wave, noise or buzzer. |
-| [`chip.place`](#chip-place) | Move the tick's place in the cube: CUBE, CUBE Y and CUBE Z at once. |
-| [`chip.point`](#chip-point) | Where the macro goes back to at its end. |
-| [`chip.ratio`](#chip-ratio) | The buzzer's period: the note's times this. |
-| [`chip.record`](#chip-record) | Where the point went, tick by tick on CUBE, CUBE Y and CUBE Z, looping. |
-| [`chip.remove`](#chip-remove) | Take the chip off: the sound plays as before. |
-| [`chip.set`](#chip-set) | A whole macro at once, from a script. |
-| [`chip.start`](#chip-start) | A chip program. |
-| [`chip.tick`](#chip-tick) | A tick more on the macro, as the last. |
-| [`chip.unplace`](#chip-unplace) | Take the tick off the cube's path: CUBE, CUBE Y and CUBE Z at once. |
-| [`chip.value`](#chip-value) | A chip setting. |
-| [`chip.voice`](#chip-voice) | Operator A as a chip voice. |
-| [`chip.wander`](#chip-wander) | Sixteen ticks walked out and back on CUBE, CUBE Y and CUBE Z, new each press. |
-| [`chip.wave`](#chip-wave) | Show wave 0: DUTY picks it a tick. |
-| [`chip.wram`](#chip-wram) | Draw the wave: 32 steps, 0 to 15. |
-| [`drv.add`](#drv-add) | Give this sound a driver: four tick tables, all empty. |
-| [`drv.clear`](#drv-clear) | Clear the ARP table: no rows. |
-| [`drv.ops`](#drv-ops) | The operators it drives. |
-| [`drv.preset`](#drv-preset) | A driver program. |
-| [`drv.remove`](#drv-remove) | Take the driver off: the sound plays as it did before. |
-| [`drv.row.add`](#drv-row-add) | A row after the one picked: a tick of the same. |
-| [`drv.row.del`](#drv-row-del) | Delete the row picked. |
-| [`drv.row.flag`](#drv-row-flag) | A flag. |
-| [`drv.row.sel`](#drv-row-sel) | Row 00 of ARP: click to pick it. |
-| [`drv.row.value`](#drv-row-value) | A row setting. |
-| [`drv.scroll`](#drv-scroll) | Down the table. |
-| [`drv.value`](#drv-value) | A driver setting. |
+| [`chip.add`](#chip-add) | Gives the sound a chip, with eight empty macros. |
+| [`chip.bar`](#chip-bar) | Sets the value of one tick of a macro. |
+| [`chip.bus`](#chip-bus) | Joins the track to the console bus, or takes it off. |
+| [`chip.clear`](#chip-clear) | Deletes every tick of a macro. |
+| [`chip.mac`](#chip-mac) | Shows a macro on the CHIP page. |
+| [`chip.mode`](#chip-mode) | Chooses how the ARP or the PITCH macro counts. |
+| [`chip.op`](#chip-op) | Makes an operator a chip voice. |
+| [`chip.place`](#chip-place) | Sets where the operators stand in their cubes on one tick. |
+| [`chip.point`](#chip-point) | Sets where a macro loops, or where it waits for the key to go up. |
+| [`chip.ratio`](#chip-ratio) | Sets how fast the buzzer runs against the note. |
+| [`chip.record`](#chip-record) | Writes a movement into the three CUBE macros, tick by tick, as a loop. |
+| [`chip.remove`](#chip-remove) | Removes the chip and its macros from the sound. |
+| [`chip.set`](#chip-set) | Writes a whole macro at once. |
+| [`chip.start`](#chip-start) | Loads a ready chip onto the sound, with a chip voice on operator A. |
+| [`chip.tick`](#chip-tick) | Adds a tick at the end of a macro, a copy of the last one, or removes the last tick. |
+| [`chip.unplace`](#chip-unplace) | Removes one tick from the three CUBE macros. |
+| [`chip.value`](#chip-value) | Sets one value of the chip. |
+| [`chip.voice`](#chip-voice) | Chooses the chip voice of an operator, or turns it off. |
+| [`chip.wander`](#chip-wander) | Writes sixteen ticks into the three CUBE macros that wander through the cube and come back, as a loop. |
+| [`chip.wave`](#chip-wave) | Shows one of the drawn waves, or adds one. |
+| [`chip.wram`](#chip-wram) | Sets one step of the drawn wave that the page shows. |
+| [`drv.add`](#drv-add) | Gives the sound a driver, with four empty tables. |
+| [`drv.clear`](#drv-clear) | Deletes every row of a table. |
+| [`drv.ops`](#drv-ops) | Chooses whether a table changes an operator. |
+| [`drv.preset`](#drv-preset) | Loads a ready driver onto the sound. |
+| [`drv.remove`](#drv-remove) | Removes the driver and its tables from the sound. |
+| [`drv.row.add`](#drv-row-add) | Adds a row to a table, after the selected one. |
+| [`drv.row.del`](#drv-row-del) | Deletes the selected row of a table. |
+| [`drv.row.flag`](#drv-row-flag) | Turns a trick of the wave on or off for one row of the WAVE table. |
+| [`drv.row.sel`](#drv-row-sel) | Selects a row of a table. |
+| [`drv.row.value`](#drv-row-value) | Changes one value of a row. |
+| [`drv.scroll`](#drv-scroll) | Scrolls a table on the page by four rows. |
+| [`drv.value`](#drv-value) | Sets one value of the driver. |
 
 ## chip.add
 
@@ -48,9 +54,20 @@ Table: Commands on this page
 chip.add
 ```
 
-Give this sound a chip: macros and chip voices.
+Gives the sound a chip, with eight empty macros. The sound plays as before until an operator becomes a chip voice or a macro has a tick.
 
-See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.bus`](cmd-chip.md#chip-bus).
+Needs: a sound that has no chip yet.
+
+```spl alone
+track.select t=1
+chip.add
+```
+
+```result
+song.tracks[1].patch.chip: added a map
+```
+
+See also: [`chip.op`](cmd-chip.md#chip-op), [`chip.start`](cmd-chip.md#chip-start), [`chip.set`](cmd-chip.md#chip-set), [`chip.remove`](cmd-chip.md#chip-remove).
 
 ## chip.bar
 
@@ -58,17 +75,30 @@ See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.bus`](cmd-chip.md#chip-bus)
 chip.bar mac=WHOLE i=WHOLE value=NUMBER
 ```
 
-Draw the ticks: drag across the bars.
+Sets the value of one tick of a macro.
 
 Table: Arguments of chip.bar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `i` | whole number | Yes |  |  | The tick, counted from 0. |
+| `value` | number | Yes | as in `chip.set` |  | The new value, in the range of the macro. |
 
-See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.bus`](cmd-chip.md#chip-bus), [`chip.clear`](cmd-chip.md#chip-clear).
+Needs: a macro that has the tick.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+chip.bar mac=0 i=1 value=3
+```
+
+```result
+song.tracks[1].patch.chip.arp.v[1]: was 4, now 3
+```
+
+See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.tick`](cmd-chip.md#chip-tick).
 
 ## chip.bus
 
@@ -76,9 +106,20 @@ See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.bus`](cmd-chip.md#chip-bus)
 chip.bus
 ```
 
-One console mixer across the tracks that join.
+Joins the track to the console bus, or takes it off. The chip voices of all the tracks on the bus go through one mixer.
 
-See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.bar`](cmd-chip.md#chip-bar), [`chip.clear`](cmd-chip.md#chip-clear), [`chip.mac`](cmd-chip.md#chip-mac).
+Needs: a track that is not in AUDIO.
+
+```spl alone
+track.select t=1
+chip.bus
+```
+
+```result
+song.tracks[1].console: added 1
+```
+
+See also: [`chip.value`](cmd-chip.md#chip-value).
 
 ## chip.clear
 
@@ -86,15 +127,29 @@ See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.bar`](cmd-chip.md#chip-bar)
 chip.clear mac=WHOLE
 ```
 
-Clear ARP: no ticks.
+Deletes every tick of a macro. The three CUBE macros are cleared together.
 
 Table: Arguments of chip.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
 
-See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.bus`](cmd-chip.md#chip-bus), [`chip.mac`](cmd-chip.md#chip-mac), [`chip.mode`](cmd-chip.md#chip-mode).
+Needs: a macro with a tick.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+chip.clear mac=0
+```
+
+```result
+song.tracks[1].patch.chip.arp.v length: was 3, now 0
+song.tracks[1].patch.chip.arp.loop: was 0, now -1
+```
+
+See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.remove`](cmd-chip.md#chip-remove).
 
 ## chip.mac
 
@@ -102,15 +157,23 @@ See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.bus`](cmd-chip.md#chip-bus)
 chip.mac mac=WHOLE
 ```
 
-Semitones over the note a tick, or a fixed note: fast arps fake chords.
+Shows a macro on the CHIP page.
 
 Table: Arguments of chip.mac
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
 
-See also: [`chip.bus`](cmd-chip.md#chip-bus), [`chip.clear`](cmd-chip.md#chip-clear), [`chip.mode`](cmd-chip.md#chip-mode), [`chip.op`](cmd-chip.md#chip-op).
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.mac mac=3
+```
+
+The song does not change.
+
+See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.bar`](cmd-chip.md#chip-bar).
 
 ## chip.mode
 
@@ -118,16 +181,34 @@ See also: [`chip.bus`](cmd-chip.md#chip-bus), [`chip.clear`](cmd-chip.md#chip-cl
 chip.mode mac=WHOLE value=NUMBER
 ```
 
-Semitones over the note, or a fixed note.
+Chooses how the ARP or the PITCH macro counts.
 
 Table: Arguments of chip.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
-| `value` | number | Yes | 0 to 1 |  |  |
+| `mac` | whole number | Yes |  |  | 0 ARP or 1 PITCH. |
+| `value` | number | Yes | 0 REL, 1 FIXED |  | For ARP, 0 counts semitones over the note and 1 plays fixed keys. For PITCH, 0 adds the cents on each tick and 1 sets them. |
 
-See also: [`chip.clear`](cmd-chip.md#chip-clear), [`chip.mac`](cmd-chip.md#chip-mac), [`chip.op`](cmd-chip.md#chip-op), [`chip.place`](cmd-chip.md#chip-place).
+Needs: a chip on the sound.
+
+> **Note:** The ARP values move by 60, so that a 0 becomes middle C.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+chip.mode mac=0 value=1
+```
+
+```result
+song.tracks[1].patch.chip.arp.v[0]: was 0, now 60
+song.tracks[1].patch.chip.arp.v[1]: was 4, now 64
+song.tracks[1].patch.chip.arp.v[2]: was 7, now 67
+song.tracks[1].patch.chip.arp.mode: was 0, now 1
+```
+
+See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.bar`](cmd-chip.md#chip-bar).
 
 ## chip.op
 
@@ -135,16 +216,27 @@ See also: [`chip.clear`](cmd-chip.md#chip-clear), [`chip.mac`](cmd-chip.md#chip-
 chip.op k=WHOLE [value=WHOLE]
 ```
 
-Operator A as an old chip channel: pulse, triangle, drawn wave, noise or buzzer.
+Makes an operator a chip voice. A sound with no chip gets one.
 
 Table: Arguments of chip.op
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | No |  |  |  |
+| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `value` | whole number | No | 1 to 5 |  | The voice: 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ. Without it, 1. |
 
-See also: [`chip.mac`](cmd-chip.md#chip-mac), [`chip.mode`](cmd-chip.md#chip-mode), [`chip.place`](cmd-chip.md#chip-place), [`chip.point`](cmd-chip.md#chip-point).
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+```
+
+```result
+song.tracks[1].patch.ops[0].type: was "TABLE", now "OSC"
+song.tracks[1].patch.ops[0].wave: was 0, now 3
+song.tracks[1].patch.chip: added a map
+```
+
+See also: [`chip.voice`](cmd-chip.md#chip-voice), [`chip.start`](cmd-chip.md#chip-start), [Chip sounds and the music driver](../chips.md#four-voices).
 
 ## chip.place
 
@@ -152,19 +244,34 @@ See also: [`chip.mac`](cmd-chip.md#chip-mac), [`chip.mode`](cmd-chip.md#chip-mod
 chip.place i=WHOLE x=NUMBER y=NUMBER z=NUMBER [add=TRUE]
 ```
 
-Move the tick's place in the cube: CUBE, CUBE Y and CUBE Z at once.
+Sets where the operators stand in their cubes on one tick. It writes the CUBE, CUBE Y and CUBE Z macros together.
 
 Table: Arguments of chip.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `x` | number | Yes |  |  |  |
-| `y` | number | Yes |  |  |  |
-| `z` | number | Yes |  |  |  |
-| `add` | true or false | No |  |  |  |
+| `i` | whole number | Yes |  |  | The tick, counted from 0. |
+| `x` | number | Yes |  |  | The place along X, 0 to 127. |
+| `y` | number | Yes |  |  | The place along Y, 0 to 127. |
+| `z` | number | Yes |  |  | The place along Z, 0 to 127. |
+| `add` | true or false | No |  |  | `true` puts a new tick there. Without it, the tick that is there moves. |
 
-See also: [`chip.mode`](cmd-chip.md#chip-mode), [`chip.op`](cmd-chip.md#chip-op), [`chip.point`](cmd-chip.md#chip-point), [`chip.ratio`](cmd-chip.md#chip-ratio).
+Needs: a chip on the sound. It is heard with an operator on a cube.
+
+```spl alone
+track.select t=1
+chip.add
+chip.place i=0 x=0 y=0 z=0 add=true
+chip.place i=1 x=127 y=64 z=0 add=true
+```
+
+```result
+song.tracks[1].patch.chip.cube.v length: was 1, now 2
+song.tracks[1].patch.chip.cubeY.v length: was 1, now 2
+song.tracks[1].patch.chip.cubeZ.v length: was 1, now 2
+```
+
+See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.record`](cmd-chip.md#chip-record), [A sound with three directions](../cubes.md).
 
 ## chip.point
 
@@ -172,17 +279,30 @@ See also: [`chip.mode`](cmd-chip.md#chip-mode), [`chip.op`](cmd-chip.md#chip-op)
 chip.point mac=WHOLE key=TEXT value=NUMBER
 ```
 
-Where the macro goes back to at its end.
+Sets where a macro loops, or where it waits for the key to go up.
 
 Table: Arguments of chip.point
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
-| `key` | string | Yes |  |  |  |
-| `value` | number | Yes | -1 to -1 |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `key` | string | Yes |  |  | `"loop"` for the tick that the macro goes back to at its end. `"rel"` for the tick where it waits while the key is down. |
+| `value` | number | Yes | -1 to the last tick |  | The tick, counted from 0. -1 turns the point off. |
 
-See also: [`chip.op`](cmd-chip.md#chip-op), [`chip.place`](cmd-chip.md#chip-place), [`chip.ratio`](cmd-chip.md#chip-ratio), [`chip.record`](cmd-chip.md#chip-record).
+Needs: a macro with a tick.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=2 v=[15, 12, 9, 6, 3, 0]
+chip.point mac=2 key="rel" value=3
+```
+
+```result
+song.tracks[1].patch.chip.vol.rel: was -1, now 3
+```
+
+See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.clear`](cmd-chip.md#chip-clear).
 
 ## chip.ratio
 
@@ -190,15 +310,27 @@ See also: [`chip.op`](cmd-chip.md#chip-op), [`chip.place`](cmd-chip.md#chip-plac
 chip.ratio value=NUMBER
 ```
 
-The buzzer's period: the note's times this.
+Sets how fast the buzzer runs against the note.
 
 Table: Arguments of chip.ratio
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.125 to 8 | 1 |  |
+| `value` | number | Yes | 0.125 to 8 | 1 | The length of the buzzer's cycle as a multiple of the note's. 2 is an octave lower. |
 
-See also: [`chip.place`](cmd-chip.md#chip-place), [`chip.point`](cmd-chip.md#chip-point), [`chip.record`](cmd-chip.md#chip-record), [`chip.remove`](cmd-chip.md#chip-remove).
+Needs: a chip on the sound. It is heard with a BUZZ voice.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=5
+chip.ratio value=0.5
+```
+
+```result
+song.tracks[1].patch.chip.ratio: was 1, now 0.5
+```
+
+See also: [`chip.op`](cmd-chip.md#chip-op), [`chip.value`](cmd-chip.md#chip-value).
 
 ## chip.record
 
@@ -206,15 +338,31 @@ See also: [`chip.place`](cmd-chip.md#chip-place), [`chip.point`](cmd-chip.md#chi
 chip.record places=LIST
 ```
 
-Where the point went, tick by tick on CUBE, CUBE Y and CUBE Z, looping.
+Writes a movement into the three CUBE macros, tick by tick, as a loop. The page uses it when you record a drag.
 
 Table: Arguments of chip.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `places` | list | Yes |  |  |  |
+| `places` | list | Yes |  |  | The movement: a list of 2 or more maps with `x`, `y` and `z` from 0 to 127, and `t`, the time in milliseconds. |
 
-See also: [`chip.point`](cmd-chip.md#chip-point), [`chip.ratio`](cmd-chip.md#chip-ratio), [`chip.remove`](cmd-chip.md#chip-remove), [`chip.set`](cmd-chip.md#chip-set).
+Needs: a chip on the sound.
+
+```spl alone
+track.select t=1
+chip.add
+chip.record places=[{x: 0, y: 0, z: 0, t: 0}, {x: 127, y: 64, z: 0, t: 300}]
+```
+
+```result
+song.tracks[1].patch.chip.cube.v length: was 0, now 16
+song.tracks[1].patch.chip.cube.loop: was -1, now 0
+song.tracks[1].patch.chip.cubeY.v length: was 0, now 16
+song.tracks[1].patch.chip.cubeY.loop: was -1, now 0
+and 2 more changes
+```
+
+See also: [`chip.wander`](cmd-chip.md#chip-wander), [`chip.place`](cmd-chip.md#chip-place).
 
 ## chip.remove
 
@@ -222,9 +370,22 @@ See also: [`chip.point`](cmd-chip.md#chip-point), [`chip.ratio`](cmd-chip.md#chi
 chip.remove
 ```
 
-Take the chip off: the sound plays as before.
+Removes the chip and its macros from the sound.
 
-See also: [`chip.ratio`](cmd-chip.md#chip-ratio), [`chip.record`](cmd-chip.md#chip-record), [`chip.set`](cmd-chip.md#chip-set), [`chip.start`](cmd-chip.md#chip-start).
+Needs: a chip on the sound.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+chip.remove
+```
+
+```result
+song.tracks[1].patch.chip: removed
+```
+
+See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.clear`](cmd-chip.md#chip-clear).
 
 ## chip.set
 
@@ -232,19 +393,38 @@ See also: [`chip.ratio`](cmd-chip.md#chip-ratio), [`chip.record`](cmd-chip.md#ch
 chip.set mac=WHOLE v=LIST [loop=WHOLE] [rel=WHOLE] [mode=WHOLE]
 ```
 
-A whole macro at once, from a script.
+Writes a whole macro at once.
 
 Table: Arguments of chip.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
-| `v` | list | Yes |  |  |  |
-| `loop` | whole number | No |  |  |  |
-| `rel` | whole number | No |  |  |  |
-| `mode` | whole number | No |  |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `v` | list | Yes |  |  | The values, one for each tick, up to 64. |
+| `loop` | whole number | No |  |  | The tick that the macro goes back to at its end, counted from 0. Without it, the macro stops on the last value. |
+| `rel` | whole number | No |  |  | The tick where it waits while the key is down. Without it, there is no wait. |
+| `mode` | whole number | No | 0 or 1 |  | The mode of ARP or PITCH, as in `chip.mode`. Without it, 0. |
 
-See also: [`chip.record`](cmd-chip.md#chip-record), [`chip.remove`](cmd-chip.md#chip-remove), [`chip.start`](cmd-chip.md#chip-start), [`chip.tick`](cmd-chip.md#chip-tick).
+Needs: a chip on the sound.
+
+> **Note:** ARP is -24 to 24 semitones. PITCH is -100 to 100 cents. VOL is 0 to 15, and DUTY 0 to 7.
+
+> **Note:** NOISE is 0 for the sound of the voice, 1 for noise, and 2 for a short noise that has a pitch. The three CUBE macros are 0 to 127.
+
+> **Note:** For a WAVE voice, DUTY chooses the drawn wave.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+```
+
+```result
+song.tracks[1].patch.chip.arp.v length: was 0, now 3
+song.tracks[1].patch.chip.arp.loop: was -1, now 0
+```
+
+See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.point`](cmd-chip.md#chip-point), [`chip.op`](cmd-chip.md#chip-op), [Chip sounds and the music driver](../chips.md#a-chord-from-one-voice).
 
 ## chip.start
 
@@ -252,15 +432,26 @@ See also: [`chip.record`](cmd-chip.md#chip-record), [`chip.remove`](cmd-chip.md#
 chip.start name=TEXT
 ```
 
-A chip program.
+Loads a ready chip onto the sound, with a chip voice on operator A. It replaces the chip that was there.
 
 Table: Arguments of chip.start
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
+| `name` | string | Yes |  |  | `"MAJOR ARP"`, `"MINOR ARP"`, `"DUTY SWEEP"`, `"PLUCK FADE"`, `"NOISE SNARE"`, `"PITCH TOM"`, `"BUZZ BASS"`, `"WAVE BASS"` or `"VIBRATO"`. |
 
-See also: [`chip.remove`](cmd-chip.md#chip-remove), [`chip.set`](cmd-chip.md#chip-set), [`chip.tick`](cmd-chip.md#chip-tick), [`chip.unplace`](cmd-chip.md#chip-unplace).
+```spl alone
+track.select t=1
+chip.start name="MAJOR ARP"
+```
+
+```result
+song.tracks[1].patch.ops[0].type: was "TABLE", now "OSC"
+song.tracks[1].patch.ops[0].wave: was 0, now 3
+song.tracks[1].patch.chip: added a map
+```
+
+See also: [`chip.add`](cmd-chip.md#chip-add), [`chip.set`](cmd-chip.md#chip-set), [`drv.preset`](cmd-chip.md#drv-preset), [Chip sounds and the music driver](../chips.md).
 
 ## chip.tick
 
@@ -268,16 +459,30 @@ See also: [`chip.remove`](cmd-chip.md#chip-remove), [`chip.set`](cmd-chip.md#chi
 chip.tick mac=WHOLE d=WHOLE
 ```
 
-A tick more on the macro, as the last.
+Adds a tick at the end of a macro, a copy of the last one, or removes the last tick.
 
 Table: Arguments of chip.tick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mac` | whole number | Yes |  |  |  |
-| `d` | whole number | Yes |  |  |  |
+| `mac` | whole number | Yes |  |  | The macro: 0 ARP, 1 PITCH, 2 VOL, 3 DUTY, 4 NOISE, 5 CUBE, 6 CUBE Y, 7 CUBE Z. |
+| `d` | whole number | Yes |  |  | 1 adds a tick, -1 removes one. |
 
-See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.start`](cmd-chip.md#chip-start), [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.value`](cmd-chip.md#chip-value).
+Needs: a chip on the sound. A macro has up to 64 ticks.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.set mac=0 v=[0, 4, 7] loop=0
+chip.tick mac=0 d=1
+chip.bar mac=0 i=3 value=12
+```
+
+```result
+song.tracks[1].patch.chip.arp.v[3]: was 7, now 12
+```
+
+See also: [`chip.bar`](cmd-chip.md#chip-bar), [`chip.set`](cmd-chip.md#chip-set).
 
 ## chip.unplace
 
@@ -285,15 +490,31 @@ See also: [`chip.set`](cmd-chip.md#chip-set), [`chip.start`](cmd-chip.md#chip-st
 chip.unplace i=WHOLE
 ```
 
-Take the tick off the cube's path: CUBE, CUBE Y and CUBE Z at once.
+Removes one tick from the three CUBE macros.
 
 Table: Arguments of chip.unplace
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The tick, counted from 0. |
 
-See also: [`chip.start`](cmd-chip.md#chip-start), [`chip.tick`](cmd-chip.md#chip-tick), [`chip.value`](cmd-chip.md#chip-value), [`chip.voice`](cmd-chip.md#chip-voice).
+Needs: two ticks or more in the CUBE macros.
+
+```spl alone
+track.select t=1
+chip.add
+chip.place i=0 x=0 y=0 z=0 add=true
+chip.place i=1 x=127 y=64 z=0 add=true
+chip.unplace i=0
+```
+
+```result
+song.tracks[1].patch.chip.cube.v length: was 2, now 1
+song.tracks[1].patch.chip.cubeY.v length: was 2, now 1
+song.tracks[1].patch.chip.cubeZ.v length: was 2, now 1
+```
+
+See also: [`chip.place`](cmd-chip.md#chip-place), [`chip.clear`](cmd-chip.md#chip-clear).
 
 ## chip.value
 
@@ -301,16 +522,40 @@ See also: [`chip.start`](cmd-chip.md#chip-start), [`chip.tick`](cmd-chip.md#chip
 chip.value key=TEXT value=NUMBER
 ```
 
-A chip setting.
+Sets one value of the chip.
 
 Table: Arguments of chip.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
-| `value` | number | Yes | 0 to 1 |  |  |
+| `key` | string | Yes |  |  | The setting: `"rate"`, `"sync"`, `"clock"`, `"mix"`, `"buzz"`, `"sq"`, `"semi"`, `"blep"` or `"step"`. |
+| `value` | number | Yes | depends on the setting |  | The new value. |
 
-See also: [`chip.tick`](cmd-chip.md#chip-tick), [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.voice`](cmd-chip.md#chip-voice), [`chip.wander`](cmd-chip.md#chip-wander).
+Needs: a chip on the sound.
+
+> **Note:** `rate` is the clock of the macros: 0 is 50 ticks a second, 1 is 60, 2 is 100, and 3 is 200. At 4 it follows the tempo, and `sync` is the ticks in a sixteenth note, 1 to 24.
+
+> **Note:** `clock` chooses how a chip rounds its pitches, 0 to 4. 0 rounds nothing, and with the others high notes go out of tune.
+
+> **Note:** `mix` at 1 adds the voices as a console does, which squeezes them. `blep` at 1 smooths the steps of the triangle and the drawn wave.
+
+> **Note:** `buzz` is the shape of the buzzer, 0 to 7. `sq` is how much a square gates it, 0 to 100.
+
+> **Note:** `semi` is the pitch of that square, -24 to 24 semitones from the note.
+
+> **Note:** `step` at 1 makes the operators on a cube play the nearest frame, with no blend.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+chip.value key="rate" value=1
+```
+
+```result
+song.tracks[1].patch.chip.rate: was 0, now 1
+```
+
+See also: [`chip.ratio`](cmd-chip.md#chip-ratio), [`chip.bus`](cmd-chip.md#chip-bus), [`drv.value`](cmd-chip.md#drv-value).
 
 ## chip.voice
 
@@ -318,16 +563,30 @@ See also: [`chip.tick`](cmd-chip.md#chip-tick), [`chip.unplace`](cmd-chip.md#chi
 chip.voice k=WHOLE value=NUMBER
 ```
 
-Operator A as a chip voice.
+Chooses the chip voice of an operator, or turns it off.
 
 Table: Arguments of chip.voice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes | 0 to 5 |  |  |
+| `k` | whole number | Yes |  |  | The operator: 0 for A, 1 for B, 2 for C, 3 for D. |
+| `value` | number | Yes | 0 OFF, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ |  | 0 OFF, 1 PULSE, 2 TRI, 3 WAVE, 4 NOISE, 5 BUZZ. |
 
-See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.value`](cmd-chip.md#chip-value), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.wave`](cmd-chip.md#chip-wave).
+Needs: a chip on the sound.
+
+```spl alone
+track.select t=1
+chip.add
+chip.voice k=0 value=2
+```
+
+```result
+song.tracks[1].patch.ops[0].type: was "TABLE", now "OSC"
+song.tracks[1].patch.ops[0].wave: was 0, now 1
+song.tracks[1].patch.chip.voice[0]: was 0, now 2
+```
+
+See also: [`chip.op`](cmd-chip.md#chip-op), [`chip.wram`](cmd-chip.md#chip-wram).
 
 ## chip.wander
 
@@ -335,15 +594,31 @@ See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.value`](cmd-chip.md
 chip.wander [seed=WHOLE]
 ```
 
-Sixteen ticks walked out and back on CUBE, CUBE Y and CUBE Z, new each press.
+Writes sixteen ticks into the three CUBE macros that wander through the cube and come back, as a loop.
 
 Table: Arguments of chip.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `seed` | whole number | No |  |  |  |
+| `seed` | whole number | No |  |  | A number that chooses the walk. The same number gives the same walk. Without it, each use gives another. |
 
-See also: [`chip.value`](cmd-chip.md#chip-value), [`chip.voice`](cmd-chip.md#chip-voice), [`chip.wave`](cmd-chip.md#chip-wave), [`chip.wram`](cmd-chip.md#chip-wram).
+Needs: a chip on the sound.
+
+```spl alone
+track.select t=1
+chip.add
+chip.wander seed=7
+```
+
+```result
+song.tracks[1].patch.chip.cube.v length: was 0, now 16
+song.tracks[1].patch.chip.cube.loop: was -1, now 0
+song.tracks[1].patch.chip.cubeY.v length: was 0, now 16
+song.tracks[1].patch.chip.cubeY.loop: was -1, now 0
+and 2 more changes
+```
+
+See also: [`chip.record`](cmd-chip.md#chip-record), [`cube.wander`](cmd-op.md#cube-wander).
 
 ## chip.wave
 
@@ -351,15 +626,27 @@ See also: [`chip.value`](cmd-chip.md#chip-value), [`chip.voice`](cmd-chip.md#chi
 chip.wave w=WHOLE
 ```
 
-Show wave 0: DUTY picks it a tick.
+Shows one of the drawn waves, or adds one. The new wave is a copy of the one shown.
 
 Table: Arguments of chip.wave
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `w` | whole number | Yes |  |  |  |
+| `w` | whole number | Yes | 0 to 7 |  | The wave, counted from 0. One past the last adds a wave. |
 
-See also: [`chip.voice`](cmd-chip.md#chip-voice), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.wram`](cmd-chip.md#chip-wram).
+Needs: a chip on the sound.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=3
+chip.wave w=1
+```
+
+```result
+song.tracks[1].patch.chip.wram length: was 1, now 2
+```
+
+See also: [`chip.wram`](cmd-chip.md#chip-wram), [`chip.set`](cmd-chip.md#chip-set).
 
 ## chip.wram
 
@@ -367,16 +654,31 @@ See also: [`chip.voice`](cmd-chip.md#chip-voice), [`chip.wander`](cmd-chip.md#ch
 chip.wram i=WHOLE value=NUMBER
 ```
 
-Draw the wave: 32 steps, 0 to 15.
+Sets one step of the drawn wave that the page shows. The wave has 32 steps.
 
 Table: Arguments of chip.wram
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `i` | whole number | Yes | 0 to 31 |  | The step of the wave, counted from 0. |
+| `value` | number | Yes | 0 to 15 |  | The height. |
 
-See also: [`chip.wander`](cmd-chip.md#chip-wander), [`chip.wave`](cmd-chip.md#chip-wave).
+Needs: a chip on the sound. It is heard with a WAVE voice.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=3
+for i in range(32)
+  chip.wram i=i value=i < 8 ? 15 : 0
+end
+```
+
+```result
+song.tracks[1].patch.ops[0].type: was "TABLE", now "OSC"
+song.tracks[1].patch.chip: added a map
+```
+
+See also: [`chip.wave`](cmd-chip.md#chip-wave), [`chip.op`](cmd-chip.md#chip-op).
 
 ## drv.add
 
@@ -384,9 +686,20 @@ See also: [`chip.wander`](cmd-chip.md#chip-wander), [`chip.wave`](cmd-chip.md#ch
 drv.add
 ```
 
-Give this sound a driver: four tick tables, all empty.
+Gives the sound a driver, with four empty tables. The sound plays as before until a table has a row.
 
-See also: [`drv.clear`](cmd-chip.md#drv-clear), [`drv.ops`](cmd-chip.md#drv-ops).
+Needs: a sound that has no driver yet.
+
+```spl alone
+track.select t=1
+drv.add
+```
+
+```result
+song.tracks[1].patch.drv: added a map
+```
+
+See also: [`drv.preset`](cmd-chip.md#drv-preset), [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.remove`](cmd-chip.md#drv-remove), [Chip sounds and the music driver](../chips.md#the-driver).
 
 ## drv.clear
 
@@ -394,15 +707,27 @@ See also: [`drv.clear`](cmd-chip.md#drv-clear), [`drv.ops`](cmd-chip.md#drv-ops)
 drv.clear tab=WHOLE
 ```
 
-Clear the ARP table: no rows.
+Deletes every row of a table.
 
 Table: Arguments of drv.clear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tab` | whole number | Yes |  |  |  |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
-See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.ops`](cmd-chip.md#drv-ops), [`drv.preset`](cmd-chip.md#drv-preset).
+Needs: a row in the table.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.clear tab=0
+```
+
+```result
+song.tracks[1].patch.drv.arp.rows length: was 4, now 0
+```
+
+See also: [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.remove`](cmd-chip.md#drv-remove).
 
 ## drv.ops
 
@@ -410,16 +735,28 @@ See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.ops`](cmd-chip.md#drv-ops), [`
 drv.ops k=WHOLE tab=WHOLE
 ```
 
-The operators it drives.
+Chooses whether a table changes an operator. The command switches between the two.
 
 Table: Arguments of drv.ops
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `tab` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes | 0 to 4 |  | The operator: 0 for A to 3 for D, or 4 for every one that the table can change. |
+| `tab` | whole number | Yes | 1 or 2 |  | The table: 1 WAVE or 2 PULSE. |
 
-See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.clear`](cmd-chip.md#drv-clear), [`drv.preset`](cmd-chip.md#drv-preset), [`drv.remove`](cmd-chip.md#drv-remove).
+Needs: an operator that plays a plain chip wave, as `chip.op` makes it.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+drv.ops tab=1 k=0
+```
+
+```result
+song.tracks[1].patch.drv: added a map
+```
+
+See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`chip.op`](cmd-chip.md#chip-op).
 
 ## drv.preset
 
@@ -427,15 +764,24 @@ See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.clear`](cmd-chip.md#drv-clear)
 drv.preset name=TEXT
 ```
 
-A driver program.
+Loads a ready driver onto the sound. It replaces the driver that was there.
 
 Table: Arguments of drv.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
+| `name` | string | Yes |  |  | `"CHORD ARP"`, `"MINOR ARP"`, `"OCTAVE BOUNCE"`, `"S84 DRUM"`, `"S84 KICK"`, `"PWM SWEEP"`, `"FILTER PLUCK"`, `"FILTER SWEEP"` or `"VIBRATO"`. |
 
-See also: [`drv.clear`](cmd-chip.md#drv-clear), [`drv.ops`](cmd-chip.md#drv-ops), [`drv.remove`](cmd-chip.md#drv-remove), [`drv.row.add`](cmd-chip.md#drv-row-add).
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+```
+
+```result
+song.tracks[1].patch.drv: added a map
+```
+
+See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.value`](cmd-chip.md#drv-value), [`chip.start`](cmd-chip.md#chip-start).
 
 ## drv.remove
 
@@ -443,9 +789,21 @@ See also: [`drv.clear`](cmd-chip.md#drv-clear), [`drv.ops`](cmd-chip.md#drv-ops)
 drv.remove
 ```
 
-Take the driver off: the sound plays as it did before.
+Removes the driver and its tables from the sound.
 
-See also: [`drv.ops`](cmd-chip.md#drv-ops), [`drv.preset`](cmd-chip.md#drv-preset), [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.del`](cmd-chip.md#drv-row-del).
+Needs: a driver on the sound.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.remove
+```
+
+```result
+song.tracks[1].patch.drv: removed
+```
+
+See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.clear`](cmd-chip.md#drv-clear).
 
 ## drv.row.add
 
@@ -453,16 +811,30 @@ See also: [`drv.ops`](cmd-chip.md#drv-ops), [`drv.preset`](cmd-chip.md#drv-prese
 drv.row.add c=WHOLE tab=WHOLE
 ```
 
-A row after the one picked: a tick of the same.
+Adds a row to a table, after the selected one. A sound with no driver gets one.
 
 Table: Arguments of drv.row.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `c` | whole number | Yes |  |  |  |
-| `tab` | whole number | Yes |  |  |  |
+| `c` | whole number | Yes | 0 to 2 |  | 0 adds a row like the one before it. 1 adds a loop back to the first row. 2 adds an end, which holds the last row. |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
-See also: [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.row.flag`](cmd-chip.md#drv-row-flag).
+Needs: fewer than 32 rows in the table.
+
+```spl alone
+track.select t=1
+drv.row.add tab=0 c=0
+drv.row.add tab=0 c=0
+drv.row.value tab=0 i=1 key="v" value=12
+drv.row.add tab=0 c=1
+```
+
+```result
+song.tracks[1].patch.drv.arp.rows length: was 2, now 3
+```
+
+See also: [`drv.row.value`](cmd-chip.md#drv-row-value), [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.preset`](cmd-chip.md#drv-preset).
 
 ## drv.row.del
 
@@ -470,15 +842,28 @@ See also: [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.row.flag`](cmd-chip.md
 drv.row.del tab=WHOLE
 ```
 
-Delete the row picked.
+Deletes the selected row of a table.
 
 Table: Arguments of drv.row.del
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tab` | whole number | Yes |  |  |  |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
-See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`drv.row.sel`](cmd-chip.md#drv-row-sel).
+Needs: a row in the table.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.row.sel tab=0 i=1
+drv.row.del tab=0
+```
+
+```result
+song.tracks[1].patch.drv.arp.rows length: was 4, now 3
+```
+
+See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.clear`](cmd-chip.md#drv-clear).
 
 ## drv.row.flag
 
@@ -486,16 +871,29 @@ See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.flag`](cmd-chip.md
 drv.row.flag bit=WHOLE i=WHOLE
 ```
 
-A flag.
+Turns a trick of the wave on or off for one row of the WAVE table.
 
 Table: Arguments of drv.row.flag
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bit` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
+| `bit` | whole number | Yes | 1, 2, 4 or 8 |  | 1 syncs the wave to the operator before. 2 is ring modulation with the operator before. 4 holds the wave at zero. 8 mutes the row while the wave runs on. |
+| `i` | whole number | Yes |  |  | The row, counted from 0. |
 
-See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.row.sel`](cmd-chip.md#drv-row-sel), [`drv.row.value`](cmd-chip.md#drv-row-value).
+Needs: a row in the WAVE table.
+
+```spl alone
+track.select t=1
+chip.op k=0 value=1
+drv.row.add tab=1 c=0
+drv.row.flag i=0 bit=2
+```
+
+```result
+song.tracks[1].patch.drv.wave.rows[0].f: was 0, now 2
+```
+
+See also: [`drv.row.value`](cmd-chip.md#drv-row-value), [`op.trick`](cmd-op.md#op-trick).
 
 ## drv.row.sel
 
@@ -503,16 +901,26 @@ See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.del`](cmd-chip.md#
 drv.row.sel i=WHOLE tab=WHOLE
 ```
 
-Row 00 of ARP: click to pick it.
+Selects a row of a table.
 
 Table: Arguments of drv.row.sel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `tab` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The row, counted from 0. |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
-See also: [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`drv.row.value`](cmd-chip.md#drv-row-value).
+Needs: a row in the table.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.row.sel tab=0 i=1
+```
+
+The song does not change.
+
+See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.del`](cmd-chip.md#drv-row-del).
 
 ## drv.row.value
 
@@ -520,18 +928,40 @@ See also: [`drv.row.del`](cmd-chip.md#drv-row-del), [`drv.row.flag`](cmd-chip.md
 drv.row.value i=WHOLE key=TEXT tab=WHOLE value=NUMBER
 ```
 
-A row setting.
+Changes one value of a row.
 
 Table: Arguments of drv.row.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `key` | string | Yes |  |  |  |
-| `tab` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The row, counted from 0. |
+| `key` | string | Yes |  |  | `"v"` for the value, `"t"` for the number of ticks, `"m"` for the mode, or `"r"` for the resonance in the FILTER table. |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
+| `value` | number | Yes | depends on the key |  | The new value. |
 
-See also: [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`drv.row.sel`](cmd-chip.md#drv-row-sel).
+Needs: a row in the table.
+
+> **Note:** `"t"` is 1 to 64 ticks. `"r"` is 0 to 127, and -1 leaves the resonance as it is.
+
+> **Note:** In ARP, `"v"` is -48 to 48 semitones over the note. With `"m"` at 1, it is a key from 0 to 127.
+
+> **Note:** In WAVE, `"v"` is the number of a wave, and -1 changes nothing.
+
+> **Note:** In PULSE, `"v"` is a width from 0 to 4095, and in FILTER a cutoff from 0 to 127. With `"m"` at 1, it is added on each tick.
+
+> **Note:** In a loop row, `"v"` is the row to go back to.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.row.value tab=0 i=1 key="v" value=3
+```
+
+```result
+song.tracks[1].patch.drv.arp.rows[1].v: was 4, now 3
+```
+
+See also: [`drv.row.add`](cmd-chip.md#drv-row-add), [`drv.row.flag`](cmd-chip.md#drv-row-flag).
 
 ## drv.scroll
 
@@ -539,16 +969,26 @@ See also: [`drv.row.flag`](cmd-chip.md#drv-row-flag), [`drv.row.sel`](cmd-chip.m
 drv.scroll d=WHOLE tab=WHOLE
 ```
 
-Down the table.
+Scrolls a table on the page by four rows.
 
 Table: Arguments of drv.scroll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `tab` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | 1 for down, -1 for up. |
+| `tab` | whole number | Yes |  |  | The table: 0 ARP, 1 WAVE, 2 PULSE, 3 FILTER. |
 
-See also: [`drv.row.sel`](cmd-chip.md#drv-row-sel), [`drv.row.value`](cmd-chip.md#drv-row-value), [`drv.value`](cmd-chip.md#drv-value).
+Needs: more rows in that direction.
+
+```spl alone
+track.select t=1
+drv.preset name="CHORD ARP"
+drv.scroll tab=0 d=1
+```
+
+The song does not change.
+
+See also: [`drv.row.sel`](cmd-chip.md#drv-row-sel).
 
 ## drv.value
 
@@ -556,13 +996,36 @@ See also: [`drv.row.sel`](cmd-chip.md#drv-row-sel), [`drv.row.value`](cmd-chip.m
 drv.value key=TEXT value=NUMBER
 ```
 
-A driver setting.
+Sets one value of the driver. A sound with no driver gets one.
 
 Table: Arguments of drv.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
-| `value` | number | Yes | 0 to 1 |  |  |
+| `key` | string | Yes |  |  | The setting, such as `"rate"`, `"speed"`, `"vib.depth"`, `"porta"`, `"hr"` or `"chord"`. |
+| `value` | number | Yes | depends on the setting |  | The new value, in the unit of the setting. |
 
-See also: [`drv.row.value`](cmd-chip.md#drv-row-value), [`drv.scroll`](cmd-chip.md#drv-scroll).
+> **Note:** `rate` is the clock: 0 is 50 ticks a second, 1 is 60, 2 is 100, and 3 is 200. At 4 it follows the tempo, and `sync` is the ticks in a sixteenth note, 1 to 24.
+
+> **Note:** `speed` makes every tick faster or slower, 25 to 400 percent. `digi` at 1 plays at sixteen levels, 4 bits.
+
+> **Note:** `vib.depth` is the vibrato, 0 to 400 cents. `vib.speed` is the ticks in one cycle, 2 to 64, and `vib.delay` the ticks before it starts, 0 to 255.
+
+> **Note:** `porta` slides between notes, 0 to 400 cents a tick. `hr` lets go of the note before by 0 to 3 ticks early.
+
+> **Note:** `chord` lets notes struck together take turns on one voice. It is the ticks for each note, 0 to 8, and 0 is off.
+
+```spl alone
+track.select t=1
+drv.value key="vib.depth" value=30
+```
+
+```result
+song.tracks[1].patch.drv: added a map
+```
+
+See also: [`drv.preset`](cmd-chip.md#drv-preset), [`chip.value`](cmd-chip.md#chip-value).
+
+## Related topics
+
+- [Chip sounds and the music driver](../chips.md)

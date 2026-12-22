@@ -1,12 +1,21 @@
 # Follow along: Acid house
 
-<!-- Follow along 1 -->
+<!-- tutorial -->
 
-This is the companion to the [ACID HOUSE tutorial](#/open/tutorial/acid). The tutorial asks you to do each step by hand on the machine. Here each step is a line of SPL, so you can hear where it is going and see what your hands would have done.
+This page makes the song of the [ACID HOUSE tutorial](#/open/tutorial/acid) with scripts. In that tutorial you do each step by hand in the full machine, and it checks the step. Here a cell does each stage, so that you can hear the result first.
 
-## The beat
+## What you make
 
-An empty song at 124. Kicks on every beat, a clap on two and four, and a hat halfway between the kicks.
+You make a loop of one bar with a kick, a clap, a hat and an acid bass, and two knobs that move its filter. By the end you can place notes with a row of switches and tell a slide from an accent.
+
+## Before you start
+
+- Run the cells in order. **RUN** plays the song as well.
+- Know that a bar has 16 steps, and that a beat is four of them.
+
+## Make the beat
+
+This cell makes an empty song at 124 beats per minute. A kick falls on every beat, a clap on beats two and four, and a hat halfway between the kicks.
 
 ```spl
 use "songs"
@@ -18,11 +27,11 @@ preset.load for="kit" name="CLUB" t=0
 note.add notes=kit(0, {K: "x...x...x...x...", C: "....x.......x...", H: "..x...x...x...x."})
 ```
 
-Count the four kicks. Can you hear the hat on each AND?
+Listen for the four kicks, and for the hat between them.
 
-## Six gates
+## Choose six steps for the bass
 
-The bass is MONO, so a new note takes over from the last. Six steps are lit, with two side by side and gaps for the drums. Draw your own.
+The bass is on a track in **MONO**, so a new note takes over from the last one. This cell makes three rows of switches: which steps have a note, which notes slide, and which notes have an accent.
 
 ```spl
 use "widgets"
@@ -30,6 +39,8 @@ let gates = steps("gates", "Gates", [1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1
 let slides = steps("slides", "Slides", [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0])
 let accents = steps("accents", "Accents", [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0])
 ```
+
+This cell writes the notes.
 
 ```spl
 track.select t=1
@@ -43,14 +54,18 @@ for on in gates.value as s
 end
 ```
 
-A slide joins its note to the one before it. An accent hits harder and opens the filter.
+Listen for the slide on step 5, where the pitch glides from the note before. The two accents, on steps 1 and 11, are louder and brighter. Switch a gate on beside another one and give the second note a slide. A slide needs a note on the step before it.
 
-## Play the filter
+## Move the filter
+
+This cell makes two knobs.
 
 ```spl
 let cutoff = knob("cutoff", "Cutoff", 10, 120, 45)
 let ring = knob("ring", "Resonance", 0, 127, 95)
 ```
+
+This cell gives them to the sound of the bass.
 
 ```spl
 track.select t=1
@@ -58,4 +73,10 @@ patch.value key="cut" value=cutoff.value
 patch.value key="res" value=ring.value
 ```
 
-Run it, then turn the cutoff slowly over four bars. Does the bass pull against the beat or move with it? Now do it by hand in the [tutorial](#/open/tutorial/acid), or carry on with [An acid line from nothing](acid.md).
+Turn "Cutoff" slowly from low to high over four bars. The bass gets brighter and comes forward in the mix. Turn "Resonance" down to hear the filter without its whistle.
+
+## Where to go next
+
+- [ACID HOUSE](#/open/tutorial/acid): the tutorial, by hand.
+- [An acid line](acid.md): a longer line, with a lane for the filter and a second voice.
+- [Filters](filters.md): what cutoff and resonance do.

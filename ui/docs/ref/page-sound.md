@@ -2,297 +2,475 @@
 
 <!-- reference -->
 
-A sound is built from four operators, A, B, C and D. Each is a small sound source of its own kind: an oscillator (OSC), FM, a wavetable (TABLE), phase distortion (PD), a plucked string (PLUCK), a SAMPLE, a singer (VOICE) or a DRUM. The ALGORITHM decides which operators you hear and which only shape the others.,Sixteen more kinds, each with a MODEL to pick. PHYS: a reed or a jet on a pipe, a bowed string, bells and bars, a string scanned. ADD: sixteen drawn partials, each with its own envelope, or those found in a sample. SPECTRA: a sample held still, stretched or blurred, at the pitch you play. HOLD keeps what it hears at HOLD AT; CROSS puts its shape on another tone; PARTICLES are short grains.,VECTOR: four waves mixed by a joystick, or a row of waves in step with the tempo. FM6 and FM4: whole six- and four-operator FM voices in a single slot. SPLICE: a sampled attack spliced onto a plain synthesised sustain. SHAPER: a sine pushed through a curve, brighter as it gets louder.,FORMANT: vowels made from bursts of sound, or from a buzz through a filter that follows speech. CHAOS: oscillators that run from a steady tone into noise. PIANO: a grand built from a felt hammer, its strings and a soundboard, with no samples.,WIND: flutes, clarinets, oboes and saxophones blown through modelled bores. BRASS: lip-driven trumpets, horns, trombones and tubas with valves, slides and mutes. BUILT: instruments assembled from physical parts in SPL.,GUITAR: nylon, steel and electric guitars, two electric basses and a double bass, each modelled on recordings of a real one, with no samples. A note sounds on a string at a fret, as a player would find it. PICK, PLUCK and NECK say what plucks it, where, and how far up the neck. BODY sets how much the body rings, and on the electrics PICKUP moves the pickup.,STRUCK: electric pianos, a clavinet, a harpsichord, pianos, mallets, bells, a kalimba and a steel pan, modelled, with no samples. Knobs at the middle are the instrument as measured. HAMMER is how hard the striker is, PLACE where it lands, DECAY how long it rings, NOISE the knock. PICKUP goes from hollow to barking. TUBE opens the resonators, MOTOR turns the fans, 4 FOOT adds octave strings.,The page edits the selected track's sound. On a DRUMS track each of the eight pads has a sound of its own, and the page edits the pad you choose. An AUDIO track plays recorded clips: its sound is kept, but silent.,Beside the algorithm's name the page says how many slots a note of this sound takes from the machine's pool. Some kinds of operator take more than others, so a heavy sound leaves fewer notes for the rest of the song.,The LFOs, the mod envelope and the routes that move these controls are on MOD. Right-click a control and choose MODULATE to give it a route there.
+SOUND is the page where you make the sound that a track plays. A sound has four operators, a way of joining them, and one filter and output stage for the whole. On a DRUMS track each of the eight pads has a sound of its own.
 
-## Start a sound from nothing
+An operator is a source of sound with its own pitch, level and envelope. It can be an oscillator, a sample, a singer, a drum or a modelled instrument. An envelope is the course of a level over time, from the press of the key to silence.
 
-To do this:
+The algorithm joins the operators. An operator that you hear is a carrier. One that bends the wave of another is a modulator, and its level sets how bright the other becomes.
 
-1. Click INIT. The sound becomes a plain saw.
-2. Click a picture in the row of algorithms to choose how the operators are joined.
-3. Click an operator's picture and choose its kind.
-4. Set its LEVEL, then drag the corners of its envelope.
+The page goes from the source to the output. The name and presets are at the top. The twelve algorithms and the four operator cards follow, and the VOICE panel with the filter is at the foot. MORE on each row unfolds the settings that are used less often.
 
-## Load a preset and keep your own
+A preset fills the whole page. A change to it belongs to this track until you press SAVE. Other pages of the same sound are MOD, DRIVER, CHIP and CUBE.
 
-To do this:
+## Starting a sound from nothing
 
-1. Click PRESET and pick a sound from the list.
-2. Change it as you like.
-3. Click SAVE and give it a name. It is now a user preset in the list.
+To build a sound of your own:
 
-## Make a sound darker
+1. Click INIT.
+   Operator A plays a saw wave and the others are OFF.
+2. Click the picture on card B and choose a kind, for example FM.
+3. Click an algorithm.
+   With TWO PAIRS, B is heard and A bends it.
+4. Set the LEVEL of each operator.
+5. Drag the corners of each envelope.
+   A long A fades the sound in, and a short D makes it a pluck.
 
-To do this:
+## Loading a preset and keeping your own
 
-1. In the bottom panel, choose a FILTER such as LOW 24.
-2. Lower CUT. Raise RES for a ringing peak.
-3. Set ENV to let the filter's envelope open it on each note.
+To save a changed preset:
 
-## Play a wavetable
+1. Click PRESET and choose a sound.
+2. Change it.
+   The preset in the library does not change.
+3. Click SAVE and type a name.
+   The sound is in the list under USER.
 
-To do this:
+## Making a sound darker
 
-1. Make an operator a TABLE and choose a set from its list.
-2. Click the small picture beside the list to see the set on TABLE.
-3. Back on SOUND, turn the card to MORPH and set MORPH to ENV to move through the table on each note.
+To remove treble with the filter:
 
-## Make the track sing
+1. Set FILTER to a LOW type in the VOICE panel.
+   LOW 24 cuts more steeply than LOW 12.
+2. Drag the point of the cube to the left to lower CUT.
+   The sound loses its treble.
+3. Drag up to raise RES.
+   The sound rings at the cutoff.
+4. Raise ENV.
+   Each note starts bright and closes to CUT.
 
-To do this:
+## Making an electric piano
 
-1. Make an operator a VOICE.
-2. Type the words on NOTES.
-3. Click EXPAND THE CHOIR to see the choir, the singer and the vowel square.
+To hear what a modulator does:
 
-## Give a section another sound
+1. Click INIT and choose the algorithm TWO PAIRS.
+2. Set A and B to FM.
+   A bends B, and you hear B.
+3. Set the ratio of A to x14 and its LEVEL to 30.
+   A metallic edge appears.
+4. Shorten D on A to 300 ms.
+   The edge is now only at the start of each note, as a hammer makes it.
 
-To do this:
+## Playing a wavetable
 
-1. Click TRACK SOUNDS, then ADD A TRACK SOUND.
-2. Change the sound in front. The track keeps a copy of it as it was.
-3. A section can now switch to either sound where it starts.
+To move a tone through a set of waves:
 
-## Make a voice of your own
+1. Set an operator to OSC.
+   Open its wave menu and choose one of the wavetable sets.
+2. Drag the point in its cube while you hold a note.
+   The tone changes with the place.
+3. Click POSITION on the card and set MORPH to ENV.
+   The envelope now moves the point on every note.
+4. Click the button beside the set to see its waves on CUBE.
 
-To do this:
+## Making a track sing
 
-1. Expand the choir and choose a VOICE to start from.
-2. Press VOICE at the top of THE SINGER.
-3. Change TRACT, AIR, VIB X or any other value. One undo takes each back.
-4. Save the sound: the voice is kept with it.
-5. Or VOICES, SAVE THIS VOICE: it is on the VOICES menu of every singer from then on.
+To use a VOICE operator:
 
-## Areas and controls
+1. Set operator A to VOICE.
+2. Open NOTES, then WORDS and LYRIC, and type the words.
+3. Return to SOUND and click EXPAND THE CHOIR.
+4. Choose a VOICE and a STYLE.
+5. Set SINGERS to 4 and SING to TRIAD.
+   The track sings a chord from one note.
 
-### THE TOP ROW
+## Making a voice of your own
 
-the top of the page.
+To change a singer and keep it:
 
-The sound's name, then PRESET to load a ready-made sound (KITS on a drum track), INIT to start again from a plain saw, and SAVE to keep the sound in the library as a user preset. TRACK SOUNDS holds other sounds for this track, for a section to switch to where it starts. KIND, at the right, is the track's kind: POLY, MONO, DRUMS or AUDIO.
+1. Click EXPAND THE CHOIR and choose the nearest VOICE.
+2. Click VOICE at the top of THE SINGER.
+   The values of the voice appear.
+3. Raise TRACT for a larger body, or AIR for more breath.
+4. Click SAVE.
+   The voice is now in the VOICES menu of every song.
 
-See also: [`sound.name`](cmd-sound.md#sound-name), [`sound.init`](cmd-sound.md#sound-init), [`sound.keep`](cmd-sound.md#sound-keep), [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [`track.mode`](cmd-track.md#track-mode).
+## Loading a bank of FM voices
 
-### THE PADS
+To use a .syx file:
 
-under the top row, on a DRUMS track only.
+1. Set an operator to FM6 and click EDIT.
+2. Click LOAD and choose the file.
+   Its voices are added to your presets.
+3. Click BANK, pick a slot and click HEAR.
+4. Click SEND to put the voice on the track.
 
-Eight buttons, one a pad, each with its name. Click one to hear it and to edit its sound below. PAD SOUND, at the right, loads a drum sound into the selected pad.
+## Giving a section another sound
 
-See also: [`sound.pad`](cmd-sound.md#sound-pad).
+To change the sound of a track halfway through a song:
 
-### THE ALGORITHMS
+1. Click SOUNDS and choose ADD A TRACK SOUND.
+   A copy of the sound opens in front.
+2. Change the copy.
+   The first sound stays as it was.
+3. Open the cell of the track in ARRANGE, in the section that needs the new sound.
+4. Choose the sound there.
+   The track changes to it when the section starts.
 
-the row of twelve small pictures.
+## Using a new sound on one pad
 
-Each picture shows how the four operators are joined: which are heard and which shape the others. The one in use is lit; click another to choose it. Under the row are its number and name, the slots a note takes, and DRIVER and CHIP, lit when the sound has one, which open their pages.
+To change one drum of a kit:
 
-See also: [`sound.algo`](cmd-sound.md#sound-algo), [`sound.toDriver`](cmd-sound.md#sound-todriver), [`sound.toChip`](cmd-sound.md#sound-tochip).
+1. Click a DRUMS track and open SOUND.
+2. Click the pad in the row at the top.
+3. Click PAD SOUND and choose a drum.
+4. Change its LEVEL, pitch or DECAY.
+   The other pads stay as they are.
 
-### THE OPERATOR CARDS
+## The parts of the page
 
-the four cards across the middle.
+### The top row
 
-One card an operator, A to D. Click the picture at the top left to choose its kind; an empty card has CHOOSE A KIND. Click the name to select the operator. It says MODULATOR when you do not hear it directly. The two small buttons at the top right reset the operator, keeping its kind, and copy it to the next card.
+Place: the top of the page.
 
-See also: [`op.select`](cmd-op.md#op-select), [`pop.open`](cmd-chord.md#pop-open), [`pop.close`](cmd-chord.md#pop-close), [`op.kind`](cmd-op.md#op-kind), [`op.init`](cmd-op.md#op-init), [`op.copy`](cmd-op.md#op-copy).
+The name of the sound, and a picture of its wave in its envelope. KIND sets the track to POLY, MONO, DRUMS or AUDIO. PRESET loads a ready-made sound, and is KITS on a DRUMS track. INIT starts again from a plain saw wave. SAVE keeps the sound in the library under USER.
 
-### SOUND AND MANGLE
+Commands: [`sound.name`](cmd-sound.md#sound-name), [`sound.init`](cmd-sound.md#sound-init), [`sound.keep`](cmd-sound.md#sound-keep), [`track.mode`](cmd-track.md#track-mode).
 
-the two tabs under a card's name, on a pitched track.
+### Sounds
 
-SOUND shows the operator's settings. MANGLE shows the operator's own chain of mangles, with the count beside it. With any mangles there, the operator leaves the algorithm and plays the mangled notes as a layer of its own.
+Place: the last button of the top row.
 
-See also: [`op.tab`](cmd-op.md#op-tab).
+A track can hold more than one sound, and a section of the song can choose between them. ADD A TRACK SOUND copies the sound in front, so that you can change the copy. The menu also brings another sound to the front to edit it, and removes one.
 
-### THE CARD'S CONTROLS
+Commands: [`sound.add`](cmd-sound.md#sound-add), [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove).
 
-the body of each card.
+### The pads
 
-First the control that matters most: an OSC's wave (with its picture), an FM's RATIO, a PD's shape, what plucks a PLUCK, a DRUM's model. Then LEVEL: the operator's volume, or for a modulator how much it shapes the others. Then the rest: pitch, unison, pan, velocity. CHORUS tunes the unison by a ratio, not cents. The ADDITIVE wave shows sixteen bars, its partials: drag across them to draw.
+Place: under the top row, on a DRUMS track.
 
-See also: [`op.value`](cmd-op.md#op-value), [`op.chorus`](cmd-op.md#op-chorus), [`op.partial`](cmd-op.md#op-partial).
+Eight buttons, one for each pad. Click one to hear it and to edit its sound on the rest of the page. PAD SOUND, at the right, loads one drum sound into the chosen pad.
 
-### OPERATOR SOUNDS
+Commands: [`sound.pad`](cmd-sound.md#sound-pad).
 
-The star at the top of an operator's card lists sounds for that kind of operator alone: an ADD's drawn and resynthesised partials, a VECTOR's sweeps, a SHAPER's curves, and the operators of that kind in the factory's patches. One loads into that operator only. The rest of the patch and the operator's MANGLE chain stay. On a modelled kind the star sits over its radar.
+### The algorithms
 
-### THE RADAR
+Place: the row of twelve small pictures.
 
-a modelled kind's card: PIANO, WIND, BRASS and the others.
+From STACK, a chain of four, to LAYER, where all four are heard and none bends another. The picture in use is lit. A letter above another shapes it, and the letters at the foot are heard. A new sound uses LAYER.
 
-The kind's settings as one shape, a line each. Drag a corner along its line to set it. Shift drags in fine steps, a double-click resets it, and a click on a name types its value. The dotted outline is the sound it was loaded as, so a change shows. A cyan stretch is how far a route moves it. KEEP saves the operator as a sound of your own, listed under the star.
+Commands: [`sound.algo`](cmd-sound.md#sound-algo).
 
-See also: [`op.keep`](cmd-op.md#op-keep).
+### Driver and chip
 
-### BUILT INSTRUMENTS
+Place: the title of the VOICE panel: DRV and CHIP.
 
-an operator of kind BUILT, and SPL's INSTRUMENTS folder.
+DRV opens the DRIVER page, where tables change the pitch, wave, pulse and filter on each tick. CHIP opens the page of the chip voices and their macros. Each button is lit when the sound uses it.
 
-A BUILT operator plays an instrument made of parts: a hammer, a string, a reed, a pipe, a drumhead. Its model picks one of eleven, and its knobs are that instrument's own controls. Each knob at its middle is the instrument as it was tuned. Each instrument is an SPL script in the INSTRUMENTS folder. Change one and run it to put yours on the selected operator.
+Commands: [`sound.toDriver`](cmd-sound.md#sound-todriver), [`sound.toChip`](cmd-sound.md#sound-tochip).
 
-See also: [`design.instrument`](cmd-design.md#design-instrument), [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid).
+### The operator cards
 
-### ADD'S RESYNTH, KEPT
+Place: the four cards across the middle.
 
-the partials' box of an ADD operator on RESYNTH.
+One card an operator, A to D. The picture at the top left opens the list of kinds, such as OSC, FM, SAMPLE, VOICE or PIANO. Click the letter to select the operator. The two small buttons at the right reset the operator, keeping its kind, and copy it to the next card.
 
-ADD on RESYNTH keeps what it finds in its sample: each partial's pitch and its level moment by moment, and the noise between them. ANALYSE does it, and choosing a sample does it again. The box then shows a bar for each partial at its loudest and the noise in grey: draw them to change them. Until then it says LIVE and finds them as it plays.
+Commands: [`op.select`](cmd-op.md#op-select), [`pop.open`](cmd-chord.md#pop-open), [`pop.close`](cmd-chord.md#pop-close), [`op.kind`](cmd-op.md#op-kind), [`op.init`](cmd-op.md#op-init), [`op.copy`](cmd-op.md#op-copy).
 
-See also: [`op.resynth`](cmd-op.md#op-resynth), [`op.rsPartial`](cmd-op.md#op-rspartial).
+### Sound and mangle
 
-### A SAMPLE OPERATOR
+Place: the two tabs of a card, on a pitched track.
 
-a SAMPLE card.
+SOUND shows the settings of the operator. MANGLE shows a chain of mangles that belongs to this operator alone. An operator with mangles leaves the algorithm and plays the changed notes as a layer of its own.
 
-The button at the top opens the library by category: pick an instrument. PLAY says which take each hit plays. A chopped sample has a choice of WHOLE, BY KEY (a slice under each key) or one slice; otherwise START. KEYS makes the pitch follow the keys, REV plays it backwards, and ROOT is the key that plays it at its own pitch.
+Commands: [`op.tab`](cmd-op.md#op-tab).
 
-See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice).
+### The card's controls
 
-### THE OSCILLATOR
+Place: the body of each card.
 
-an OSC card.
+First the main setting of the kind, such as the wave of an OSC. LEVEL is 0 to 100. For a carrier it is the volume, and for a modulator the depth. The ratio multiplies the pitch of the note: x2 is an octave up. FIXED sets a pitch in hertz in its place. FINE tunes in cents. FB feeds an FM or OSC operator back to itself.
 
-One oscillator. Its menu holds the plain waves, the combined ones, the phase distortion shapes, then the wave sets. SHAPE moves between shapes: between two, both sound. WIDTH is the pulse's width; DCW bends a PD shape. MORPH lets an envelope or TABLE's path move them. A wave set's picture opens TABLE; LIVE plays a voice design itself.
+Commands: [`op.value`](cmd-op.md#op-value).
 
-See also: [`op.shape`](cmd-op.md#op-shape), [`op.table`](cmd-op.md#op-table), [`op.live`](cmd-op.md#op-live), [`op.toTable`](cmd-op.md#op-totable), [`op.face`](cmd-op.md#op-face), [`op.morphMode`](cmd-op.md#op-morphmode), [`op.morphDepth`](cmd-op.md#op-morphdepth), [`op.morphAxis`](cmd-op.md#op-morphaxis).
+### More on a card
 
-### THE CUBE
+Place: MORE, at the right above the cards.
 
-an OSC card, beside its envelope; its corner's EXPAND for the whole page.
+SUB adds a square an octave lower, 0 to 100. P MOD is how far pitch routes reach, 0 to 200%, normally 100. PAN is -100 to 100. UNI is 1 to 8 copies, and SPRD detunes them, 0 to 100, normally 12. CHORUS tunes the copies by a ratio. VEL is the effect of velocity, normally 50. The ADDITIVE wave has bars to draw, one for each partial.
 
-Where the oscillator reads its set, in X, Y and Z: the point is SHAPE and WIDTH, so the card shows no bars for them. Drag the point; the arrow keys move it. One strip over the cards speaks for the cube under the pointer: its view, WANDER, RETRACE, REC. Its corner's EXPAND lays it over the page with its wave set, PATH, MIX or STEP, WRAP, ORIGIN and the song's PATHS.
+Commands: [`op.chorus`](cmd-op.md#op-chorus), [`op.partial`](cmd-op.md#op-partial).
 
-### A RACK PLAYED LIVE
+### Operator sounds
 
-A TABLE operator playing a voice design LIVE (a rack from DESIGN, such as EAST or WEST) is an instrument like any other. Its card shows the design's four knobs, named as the design names them: the first moves the table's position, the other three are the design's own. The button beside the first knob opens the rack on DESIGN, where its modules, knobs and cables are.
+Place: the star at the top right of a card.
 
-See also: [`op.rack`](cmd-op.md#op-rack), [`op.rackKnob`](cmd-op.md#op-rackknob).
+Lists sounds for one operator of this kind, such as the partials of an ADD or the curves of a SHAPER. A choice loads into this operator only. The other operators and the MANGLE chain stay as they are.
 
-### THE ENVELOPE
+### The radar
 
-the foot of each card.
+Place: a card of a modelled kind: PIANO, WIND, BRASS and others.
 
-A picture of the operator's envelope, with A, D, S and R under it: attack, decay, sustain and release. Drag the corners of the picture, or set the numbers. A DRUM has only DECAY. On a TABLE card's MORPH face set to ENV, the box is the envelope that moves the table. The same box is the mod envelope on MOD.
+The settings of the model as one shape, with a line for each. Drag a corner along its line. Shift drags in fine steps, a double-click resets it, and a click on a name takes a number. The dotted outline is the sound as it was loaded. KEEP saves the operator as a sound of your own, under the star.
 
-See also: [`env.value`](cmd-modulation.md#env-value).
+Commands: [`op.keep`](cmd-op.md#op-keep).
 
-### EXPAND THE CHOIR
+### Built instruments
 
-a VOICE card.
+Place: an operator of kind BUILT; PRESET; the INSTRUMENTS scripts.
 
-A VOICE operator is a singer. Its main button widens the card across all four places; NARROW puts it back. Wide, the top line shows the words the track sings (typed on NOTES), with COARSE and FINE to tune the singers in semitones and cents.
+A BUILT operator plays an instrument made of parts: a hammer, a string, a reed, a pipe, a drumhead. Its model chooses the instrument and its knobs shape it. Each comes from a script in the INSTRUMENTS folder of the library, which you can change and run. PRESET also has UNIVERSAL GM (BUILT) and SURREAL HYBRIDS, which use no recordings.
 
-See also: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.fine`](cmd-voice.md#voice-fine).
+Commands: [`design.instrument`](cmd-design.md#design-instrument), [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid).
 
-### THE CHOIR
+### Add's resynth, kept
 
-the left panel of a wide VOICE card.
+Place: the bars of an ADD operator on RESYNTH.
 
-The heads at the top set how many singers there are, one to four, and each lit head has its own engine. Below: SINGERS, what they SING, the ENGINE that makes them, PURE tuning, SCATTER and SPREAD (how far apart they come in and start), BLEND, STAGE (how wide they stand), BREATH SYNC, SHAPE, DICTION, LEGATO, CONSONANTS and BREATH.
+ANALYSE finds the partials of a sample: the pitch and level of each over time, and the noise between them. The box then shows a bar for each partial, with the noise in grey, and you draw on the bars to change them. The result is saved in the song. Until then the box says LIVE, and the partials are found as the sound plays.
 
-See also: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.engine`](cmd-voice.md#voice-engine), [`voice.just`](cmd-voice.md#voice-just), [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.blend`](cmd-voice.md#voice-blend).
+Commands: [`op.resynth`](cmd-op.md#op-resynth), [`op.rsPartial`](cmd-op.md#op-rspartial).
 
-### THE SINGER
+### A sample operator
 
-the middle panel of a wide VOICE card.
+Place: a SAMPLE card.
 
-Who sings (VOICE), how (STYLE: CLASSICAL, POP or one of POP's six) and the GLOTTIS that makes the tone. STYLE sets vibrato timing, scoops, falls, fry and ring. The throat: TRACT LENGTH, RD, EFFORT, RING, OPEN, TONGUE, NASAL, GROWL, FRY and VOWEL. The pitch: VIB RATE, VIB EVEN, VIB DEPTH, SCOOP, OVERSHOOT, WHISTLE and its HARMONIC. SPEED paces the words. A WAVE glottis adds two more.
+The button at the top chooses an instrument from the library. PLAY sets which take each hit uses, normally ROUND ROBIN. A chopped sample plays WHOLE, BY KEY or one slice. START is 0 to 100%. COARSE is -48 to 48 semitones. KEYS makes the pitch follow the keys, REV plays backwards, and ROOT is the key that plays the sample at its own pitch.
 
-See also: [`voice.type`](cmd-voice.md#voice-type), [`voice.style`](cmd-voice.md#voice-style), [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.len`](cmd-voice.md#voice-len), [`voice.rd`](cmd-voice.md#voice-rd), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.ring`](cmd-voice.md#voice-ring), [`voice.open`](cmd-voice.md#voice-open).
+Commands: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice).
 
-### THE VOWEL SQUARE
+### The oscillator
 
-the right panel of a wide VOICE card.
+Place: an OSC card.
 
-The vowels laid out on a square. Click or drag to the vowel to sing toward; PULL is how far every vowel goes to it. AIM, then click points, to make a path the vowel follows on each note. ON plays the path, the box beside it says what happens at its end, CLEAR removes it. Drag a leg's time to change it. The tabs: THROAT is the throat as it sings, CUBE the sung vowel cube and the singer in it.
+The picture opens the list of waves: the plain ones, the combined ones, then the wavetable sets. SHAPE, 0 to 127, moves between the waves of the set, and between two it blends them. WIDTH, 0 to 127, sets the pulse. LIVE runs a voice design itself in place of the waves made from it. The button beside the set opens it on CUBE.
 
-See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.pull`](cmd-voice.md#voice-pull), [`voice.aim`](cmd-voice.md#voice-aim), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.leg`](cmd-voice.md#voice-leg), [`voice.pathClear`](cmd-voice.md#voice-pathclear).
+Commands: [`op.shape`](cmd-op.md#op-shape), [`op.table`](cmd-op.md#op-table), [`op.live`](cmd-op.md#op-live), [`op.toTable`](cmd-op.md#op-totable).
 
-### THE VOICE
+### Morph
 
-THE SINGER of an expanded VOICE card, turned with VOICE at its top.
+Place: an OSC card that plays a wave set, its POSITION side.
 
-Every value of the voice: its tract, range, breath and unsteadiness, its vibrato against THE SINGER's, and its quirks (a nose, a bounce, a swoop, a cackle, a tail). Choosing a VOICE writes its values here; change one and the voice is the sound's own. VOICES loads the factory's or yours; SAVE keeps this one as yours (FILES, PRESETS, VOICES has them too).
+AMP shows the envelope of the level and POSITION what moves the operator through its set. MORPH is OFF, ENV or a path drawn on CUBE. With ENV, DEPTH sets how far the envelope moves it, -100 to 100, normally 100, and the axis is the direction. The switch turns the path of an older song on or off.
 
-See also: [`voice.values`](cmd-voice.md#voice-values), [`voice.keep`](cmd-voice.md#voice-keep), [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter).
+Commands: [`op.face`](cmd-op.md#op-face), [`op.morphMode`](cmd-op.md#op-morphmode), [`op.morphDepth`](cmd-op.md#op-morphdepth), [`op.morphAxis`](cmd-op.md#op-morphaxis), [`op.morph`](cmd-op.md#op-morph).
 
-### AN FM VOICE
+### The cube
 
-an FM6 or FM4 card.
+Place: an OSC card, beside its envelope.
 
-FM6 is a six-operator FM voice of the early 80s, 32 algorithms; FM4 a four-operator one of the late 80s, 8 algorithms and 8 waves. Each card is a whole voice with its own envelopes. VOICE picks the preset, BRIGHT scales the modulators, TIME the envelopes. EDIT widens the card; NARROW puts it back.
+The place where the oscillator reads its set, in X, Y and Z. Drag the point or press the arrow keys. The strip above the cards acts on the cube under the pointer: its view, WANDER, RETRACE and REC. EXPAND, at the corner, opens it over the page with its set, its path, MIX or STEP, WRAP and ORIGIN.
 
-See also: [`fm.wide`](cmd-op.md#fm-wide).
+### A rack played live
 
-### THE FM EDITOR
+Place: an operator that plays a rack from DESIGN.
 
-a wide FM6 or FM4 card.
+The card shows four knobs with the names the rack gives them. The first moves the position in the table made from the rack, and the other three belong to the rack. The button beside the first knob opens the rack on DESIGN, with its modules and cables.
 
-Left: the voice's name, its algorithm drawn, feedback and the LFO. A row an operator: its level as a bar, its frequency, then its envelope (ENVELOPE) or its key scaling (KEYS). Type into a number or drag it; drag an envelope's corner. Click an operator's number to pick it.
+Commands: [`op.rack`](cmd-op.md#op-rack), [`op.rackKnob`](cmd-op.md#op-rackknob).
 
-See also: [`fm.value`](cmd-op.md#fm-value), [`fm.op`](cmd-op.md#fm-op), [`fm.view`](cmd-op.md#fm-view), [`fm.name`](cmd-op.md#fm-name).
+### The envelope
 
-### FM FILES
+Place: the foot of each card.
 
-the files row of a wide FM card.
+Attack, decay, sustain and release. A is the rise, 0 to 10000 ms, normally 2. D is the fall, 1 to 10000 ms, normally 400. S is the level held while the key is down, 0 to 100%, normally 80. R is the fade after the key goes up, 1 to 10000 ms, normally 300. Drag the corners, or press MORE for the numbers. A DRUM has only DECAY.
 
-LOAD BANK reads a six-operator bank or voice (.syx), or a four-operator one, into your presets, filed under the file's name; dropping the file does the same. SAVE VOICE and SAVE BANK write files the originals read. SEND VOICE sends it over MIDI; LISTEN reads a voice or bank sent to the machine.
+Commands: [`env.value`](cmd-modulation.md#env-value).
 
-See also: [`fm.import`](cmd-op.md#fm-import), [`fm.export`](cmd-op.md#fm-export), [`fm.exportBank`](cmd-op.md#fm-exportbank), [`fm.send`](cmd-op.md#fm-send), [`fm.listen`](cmd-op.md#fm-listen).
+### Mseg
 
-### FM BANK
+Place: MSEG, beside the fields of an envelope.
 
-BANK, beside ENVELOPE and KEYS in the FM editor.
+Draws the envelope as points. Drag a point across for its time and up for its level. T is 0 to 30000 ms, L 0 to 100 and C, the curve, -100 to 100. EDIT adds or removes a point, sets SUSTAIN HERE, LOOP START and LOOP END, and has INVERT. LOOP is NONE, REPEAT, ALTERNATE or HOLD.
 
-The 32 voices of the last bank loaded (else your presets of that kind). Pick one, HEAR it, SEND it to the selected track, move it UP or DOWN, NAME it, or STORE the sound in the slot. SAVE writes the bank, its performances and any dumps kept.
+Commands: [`env.mseg`](cmd-modulation.md#env-mseg), [`env.point`](cmd-modulation.md#env-point), [`env.pick`](cmd-modulation.md#env-pick), [`env.add`](cmd-modulation.md#env-add), [`env.remove`](cmd-modulation.md#env-remove), [`env.sus`](cmd-modulation.md#env-sus), [`env.ls`](cmd-modulation.md#env-ls), [`env.le`](cmd-modulation.md#env-le), [`env.loop`](cmd-modulation.md#env-loop), [`env.invert`](cmd-modulation.md#env-invert).
 
-See also: [`fm.slot`](cmd-op.md#fm-slot), [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotSend`](cmd-op.md#fm-slotsend), [`fm.slotMove`](cmd-op.md#fm-slotmove), [`fm.slotName`](cmd-op.md#fm-slotname), [`fm.slotStore`](cmd-op.md#fm-slotstore), [`fm.bankSave`](cmd-op.md#fm-banksave).
+### An fm voice
 
-### VOICE, GLIDE, FILTER, DAC
+Place: an FM6 or FM4 card.
 
-the panel at the bottom of the page.
+FM6 is an FM voice of six operators and 32 algorithms. FM4 has four operators, 8 algorithms and 8 waves. One card holds a whole voice with its own envelopes. VOICE picks a preset. BRIGHT scales the modulators and TIME the envelopes, both normally 64. VEL is normally 50. EDIT opens the voice over the page and KEEP saves it.
 
-What finishes the whole sound. The FILTER is a cube: CUT across, RES up, ENV (how far its envelope opens it) in depth; each place shows the response, and the envelope is drawn through it as a path. DRIVE, KEY, GLIDE, ACCENT and WIDE are bars in the rows beside it; drag one across. BITS, RATE, LAW, AGE and CARDS are under MORE. TUNING is in the title bar.
+Commands: [`fm.wide`](cmd-op.md#fm-wide).
 
-See also: [`patch.value`](cmd-view.md#patch-value), [`track.tuning`](cmd-track.md#track-tuning).
+### The fm editor
 
-### THE FILTER'S PATHS
+Place: a wide FM6 or FM4 card, at the left.
 
-the filter's cube; its corner's EXPAND for the whole page.
+The name, the algorithm (ALG), the feedback and the LFO are at the top. Each operator has a row: its level (LV), its frequency (CRS, FINE and DET), then its envelope or its key scaling. The tabs ENVELOPE, KEYS and BANK choose what the rows show. Drag a number or type one. Click the number of an operator to select it.
 
-The filter envelope is a path along CUT: rest, its height, its sustain, rest. Drag the height to set ENV, the sustain to set S, the ends to set CUT; the RIBBON drags A, D and R. REC, RETRACE and WANDER on the strip make a path the filter walks round: PATH to CUTOFF, RESONANCE and ENV on MOD. EXPAND lays it over the page beside the song's PATHS; drag one onto it.
+Commands: [`fm.value`](cmd-op.md#fm-value), [`fm.op`](cmd-op.md#fm-op), [`fm.view`](cmd-op.md#fm-view), [`fm.name`](cmd-op.md#fm-name).
 
-See also: [`filter.record`](cmd-modulation.md#filter-record), [`filter.wander`](cmd-modulation.md#filter-wander), [`filter.lay`](cmd-modulation.md#filter-lay).
+### Fm files
 
-### DAC
+Place: the row of files on a wide FM card.
 
-the last box of the bottom panel.
+LOAD reads a .syx bank or voice into your presets, under the name of the file. You can also drop the file on the window. SAVE writes one voice or a bank that the original instruments can read. SEND sends the voice over MIDI, and LISTEN waits for one sent to the computer.
 
-The track's converter: PERIOD (the machine's own, a little warm and grainy), CLEAN (a spotless card) or 8-BIT. SONG uses the song's converter, which is chosen as CHIPS on MIX.
+Commands: [`fm.import`](cmd-op.md#fm-import), [`fm.export`](cmd-op.md#fm-export), [`fm.exportBank`](cmd-op.md#fm-exportbank), [`fm.send`](cmd-op.md#fm-send), [`fm.listen`](cmd-op.md#fm-listen).
 
-See also: [`track.dac`](cmd-track.md#track-dac), [`machine.dac`](cmd-view.md#machine-dac).
+### Fm bank
 
-### A GM SOUND
+Place: BANK, on a wide FM card.
 
-SOUND, PRESET, ROM CARDS, THE GM CARD.
+The 32 voices of the last bank you loaded, or your own presets if you loaded none. Pick a slot, then HEAR it, SEND it to the selected track, move it UP or DOWN, or NAME it. STORE writes the sound of the track into the slot. SAVE BANK writes all 32 to a file.
 
-With THE GM CARD in, its 128 sounds and its kit open by family: pick one and the track plays it. A MIDI program change on a track's channel does the same, and channel 10 gives the kit.
+Commands: [`fm.slot`](cmd-op.md#fm-slot), [`fm.slotHear`](cmd-op.md#fm-slothear), [`fm.slotSend`](cmd-op.md#fm-slotsend), [`fm.slotMove`](cmd-op.md#fm-slotmove), [`fm.slotName`](cmd-op.md#fm-slotname), [`fm.slotStore`](cmd-op.md#fm-slotstore), [`fm.bankSave`](cmd-op.md#fm-banksave).
 
-See also: [`sound.gm`](cmd-sound.md#sound-gm).
+### Expand the choir
 
-### MSEG
+Place: a VOICE card.
 
-MSEG beside an envelope's fields.
+A VOICE operator is a singer made by calculation. Its card has VOICE, LEVEL, ENG, BREATH, SING, VOWEL and CONS. EXPAND THE CHOIR opens it over all four places, and NARROW puts it back. The wide card shows the words at the top. SAY IT speaks them. COARSE tunes -48 to 48 semitones and FINE -50 to 50 cents.
 
-MSEG draws the envelope as points instead of A D S R. Drag a point: across sets its time, up and down its level. T, L and C are the picked point's time, level and curve. EDIT adds or removes a point, holds at it while the key is down (SUSTAIN), marks a loop's START and END, or turns it upside down. LOOP repeats the loop, goes back and forth, or holds at the last point.
+Commands: [`voice.wide`](cmd-voice.md#voice-wide), [`voice.coarse`](cmd-voice.md#voice-coarse), [`voice.fine`](cmd-voice.md#voice-fine).
 
-See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`env.point`](cmd-modulation.md#env-point), [`env.pick`](cmd-modulation.md#env-pick), [`env.add`](cmd-modulation.md#env-add), [`env.remove`](cmd-modulation.md#env-remove), [`env.sus`](cmd-modulation.md#env-sus), [`env.ls`](cmd-modulation.md#env-ls), [`env.le`](cmd-modulation.md#env-le).
+### The choir
 
-### PARAPHONIC
+Place: the left panel of a wide VOICE card.
 
-PARA and TRIG, the bottom panel's title bar.
+The heads set SINGERS, 1 to 4. SING chooses UNISON, OCTAVES, FIFTHS, TRIAD or SPREAD. ENGINE is the method that makes the voices, for all or for one head. The others are 0 to 100. PURE tunes chords without beating, normally 0. BLEND makes the singers alike, normally 50. SCATTER (40) spreads their entries, SPREAD (20) their pitch, and STAGE (40) their places.
 
-PARA plays every key on a POLY track through one filter and one amp envelope, as the early paraphonic machines did. TRIG sets whether every new key starts the envelopes again, or only the first. DIVIDE is the organ way: all keys come from one top octave divided down, so they stay locked in phase.
+Commands: [`voice.singers`](cmd-voice.md#voice-singers), [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.harmony`](cmd-voice.md#voice-harmony), [`voice.engine`](cmd-voice.md#voice-engine), [`voice.just`](cmd-voice.md#voice-just), [`voice.scatter`](cmd-voice.md#voice-scatter), [`voice.spread`](cmd-voice.md#voice-spread), [`voice.blend`](cmd-voice.md#voice-blend), [`voice.stage`](cmd-voice.md#voice-stage).
 
-See also: [`track.para`](cmd-track.md#track-para), [`track.paraTrig`](cmd-track.md#track-paratrig).
+### The choir's words
+
+Place: the left panel, under MORE.
+
+All are 0 to 100. BREATH SYNC makes the singers breathe in together, normally 0. SHAPE moves effort, jaw and vibrato as one, normally 50. DICTION is how clear the consonants are and CONSONANTS how loud, normally 50 and 100. LEGATO is how slowly the pitch joins two notes, normally 50. BREATH adds air, normally 10.
+
+Commands: [`voice.inhale`](cmd-voice.md#voice-inhale), [`voice.shape`](cmd-voice.md#voice-shape), [`voice.diction`](cmd-voice.md#voice-diction), [`voice.legato`](cmd-voice.md#voice-legato), [`voice.cons`](cmd-voice.md#voice-cons), [`voice.breath`](cmd-voice.md#voice-breath).
+
+### The singer
+
+Place: the middle panel of a wide VOICE card.
+
+VOICE is who sings, from BASS to SOPRANO, and characters. STYLE is the way of singing, such as CLASSICAL or POP, or speech. GLOTTIS is the source of the tone: a pulse, or WAVE, a wavetable with WAVE POS 0 to 127. SPEED paces the words, 25 to 300, normally 100.
+
+Commands: [`voice.type`](cmd-voice.md#voice-type), [`voice.style`](cmd-voice.md#voice-style), [`voice.glottis`](cmd-voice.md#voice-glottis), [`voice.wave`](cmd-voice.md#voice-wave), [`voice.wavePos`](cmd-voice.md#voice-wavepos), [`voice.rate`](cmd-voice.md#voice-rate).
+
+### The throat
+
+Place: the middle panel, its throat settings.
+
+LENGTH is up to 19 cm, and 0 is that of the VOICE. RD goes from pressed, 0.3, to breathy, 2.7. EFFORT (50), RING (15), NASAL, GROWL and FRY are 0 to 100. OPEN moves the jaw and TONGUE the tongue on every vowel, -100 to 100. VOWEL moves every vowel between EE and OO, -100 to 100.
+
+Commands: [`voice.len`](cmd-voice.md#voice-len), [`voice.rd`](cmd-voice.md#voice-rd), [`voice.effort`](cmd-voice.md#voice-effort), [`voice.ring`](cmd-voice.md#voice-ring), [`voice.open`](cmd-voice.md#voice-open), [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.nasal`](cmd-voice.md#voice-nasal), [`voice.growl`](cmd-voice.md#voice-growl), [`voice.fry`](cmd-voice.md#voice-fry), [`voice.vowel`](cmd-voice.md#voice-vowel).
+
+### The pitch
+
+Place: the middle panel, its pitch settings.
+
+For the vibrato, RATE is 3 to 9 Hz, normally 5.5, and DEPTH 0 to 100, normally 30. MORE has its delay, 0 to 2000 ms, normally 250, and how even it is, normally 60. SCOOP starts a note off its pitch, and OVERSHOOT passes it. WHISTLE adds an overtone on the HARMONIC you set, 2 to 16.
+
+Commands: [`voice.vibRate`](cmd-voice.md#voice-vibrate), [`voice.vibDelay`](cmd-voice.md#voice-vibdelay), [`voice.vibReg`](cmd-voice.md#voice-vibreg), [`voice.vib`](cmd-voice.md#voice-vib), [`voice.scoop`](cmd-voice.md#voice-scoop), [`voice.overshoot`](cmd-voice.md#voice-overshoot), [`voice.whistle`](cmd-voice.md#voice-whistle), [`voice.wharm`](cmd-voice.md#voice-wharm).
+
+### The vowel square
+
+Place: the right panel of a wide VOICE card.
+
+The vowels laid out on a square. Click a place, then raise PULL, 0 to 100, to draw every vowel toward it. AIM, then clicks, make a path that each note follows. ON plays the path, the field beside it sets what happens at its end, and CLEAR removes it. Drag a leg to change its time. The tabs CUBE and THROAT show other pictures.
+
+Commands: [`voice.square`](cmd-voice.md#voice-square), [`voice.pull`](cmd-voice.md#voice-pull), [`voice.aim`](cmd-voice.md#voice-aim), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.pathOn`](cmd-voice.md#voice-pathon), [`voice.pathLoop`](cmd-voice.md#voice-pathloop), [`voice.leg`](cmd-voice.md#voice-leg), [`voice.pathClear`](cmd-voice.md#voice-pathclear), [`voice.show`](cmd-voice.md#voice-show).
+
+### The voice
+
+Place: the middle panel, turned with VOICE at its top.
+
+The values of the singer. A choice of VOICE writes them, and a change makes the voice your own. TRACT is 8 to 30 cm. LOWEST and HIGHEST are the range, and KEEP what happens to a note outside it. VOICES loads a voice, and SAVE keeps yours. GAIN, SHARP, SPEED X, FEWEST singers, CUBE REG and SCAT complete the set.
+
+Commands: [`voice.values`](cmd-voice.md#voice-values), [`voice.keep`](cmd-voice.md#voice-keep), [`voice.own.len`](cmd-voice.md#voice-own-len), [`voice.own.lo`](cmd-voice.md#voice-own-lo), [`voice.own.hi`](cmd-voice.md#voice-own-hi), [`voice.own.keep`](cmd-voice.md#voice-own-keep), [`voice.own.gain`](cmd-voice.md#voice-own-gain), [`voice.own.sharp`](cmd-voice.md#voice-own-sharp), [`voice.own.speed`](cmd-voice.md#voice-own-speed), [`voice.own.fewest`](cmd-voice.md#voice-own-fewest), [`voice.own.cubeReg`](cmd-voice.md#voice-own-cubereg), [`voice.own.scat`](cmd-voice.md#voice-own-scat).
+
+### How steady the voice is
+
+Place: THE VOICE, its values for air and pitch.
+
+AIR is the breath of this voice. JITTER shakes its pitch and SHIMMER its loudness, from one vibration to the next. WOBBLE makes it unsteady, as an old voice is. VIB X multiplies the depth of the vibrato, 0 to 4, and RATE X its speed, 0.2 to 3. BUZZ takes away all movement, and SNAP holds each semitone exactly.
+
+Commands: [`voice.own.breath`](cmd-voice.md#voice-own-breath), [`voice.own.jitter`](cmd-voice.md#voice-own-jitter), [`voice.own.shimmer`](cmd-voice.md#voice-own-shimmer), [`voice.own.vibDepth`](cmd-voice.md#voice-own-vibdepth), [`voice.own.vibRate`](cmd-voice.md#voice-own-vibrate), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble), [`voice.own.buzz`](cmd-voice.md#voice-own-buzz), [`voice.own.snap`](cmd-voice.md#voice-own-snap).
+
+### The character of the voice
+
+Place: THE VOICE, the rest of its values.
+
+NOSE and ROUND colour the vowels. WHISPER removes the pitch, and PRESS pushes the voice toward a shout. GROWL and WHISTLE add to those of THE SINGER. BOUNCE, SWOOP and FLIP move the pitch at the start of a note or within it. APART lets the singers drift. CACKLE adds a cackle. TAIL holds the vowel after the key, up to 4000 ms.
+
+Commands: [`voice.own.nasal`](cmd-voice.md#voice-own-nasal), [`voice.own.round`](cmd-voice.md#voice-own-round), [`voice.own.bounce`](cmd-voice.md#voice-own-bounce), [`voice.own.swoop`](cmd-voice.md#voice-own-swoop), [`voice.own.apart`](cmd-voice.md#voice-own-apart), [`voice.own.cackle`](cmd-voice.md#voice-own-cackle), [`voice.own.tail`](cmd-voice.md#voice-own-tail), [`voice.own.unvoiced`](cmd-voice.md#voice-own-unvoiced), [`voice.own.press`](cmd-voice.md#voice-own-press), [`voice.own.growl`](cmd-voice.md#voice-own-growl), [`voice.own.whistle`](cmd-voice.md#voice-own-whistle), [`voice.own.flip`](cmd-voice.md#voice-own-flip).
+
+### The filter
+
+Place: the left of the VOICE panel, and FILTER beside it.
+
+A filter removes part of the sound. The cube holds three settings. CUT, across, is where it starts to remove, 0 to 127, normally 110. RES, up, is a peak at that place, normally 10. ENV, in depth, is how far the envelope moves the cutoff, -127 to 127. FILTER is the type, normally LOW 12, SHAPE a setting of the type, and DRIVE overloads the input.
+
+Commands: [`patch.value`](cmd-view.md#patch-value).
+
+### The filter's paths
+
+Place: the strip above the cards, and the corner of the filter's cube.
+
+The envelope of the filter is drawn as a path along CUT. Drag its height for ENV and its sustain for S. REC, RETRACE and WANDER make a path that moves the filter round and round, with routes on MOD. EXPAND opens the cube over the page beside the PATHS of the song. Drag one onto the cube and the filter follows it.
+
+Commands: [`filter.record`](cmd-modulation.md#filter-record), [`filter.wander`](cmd-modulation.md#filter-wander), [`filter.lay`](cmd-modulation.md#filter-lay).
+
+### Glide, accent and level
+
+Place: the rows beside the filter.
+
+KEY makes the cutoff follow the keys, 0 to 100%, normally 30. GLIDE slides between notes, 0 to 1000 ms: ALWAYS, on LEGATO notes, or on notes marked SLIDE. ACCENT is the strength of an accent, normally 50%. WIDE is the stereo width, normally 30%. PAN spreads the voices: CENTRE, ALTERNATE, RANDOM or BY KEY. LEVEL is normally 90.
+
+### Body and choke
+
+Place: the last row of the VOICE panel.
+
+BOARD adds the short resonance of a wooden body, 0 to 100%. STRINGS lets open strings ring with the notes. HAMMER adds the knock of a piano hammer. All three are normally 0. On a pad, CHOKE puts it in a group, 1 to 4: a pad of the group silences the others, as a closed hat does an open one.
+
+### Age, tuning and word length
+
+Place: MORE, in the VOICE panel.
+
+AGE adds drift and noise, 0 to 127, normally 0. CARDS is how much the voices differ, normally 15. BITS is 8 to 16, normally 16. RATE is FULL, 32K, 22K or 11K. LAW is LINEAR or COMPAND, which keeps quiet sounds cleaner at few bits. TUNING gives the track a tuning of its own, and SCL loads one from a file.
+
+Commands: [`track.tuning`](cmd-track.md#track-tuning).
+
+### Dac
+
+Place: MORE, in the VOICE panel.
+
+The converter that colours the output of the track. PERIOD is 16 bits at 39 kHz, a little warm. CLEAN adds nothing. 8-BIT is 8 bits at 32 kHz, with steps on quiet notes and less treble. SONG, the normal choice, uses the converter set as CHIPS on MIX.
+
+Commands: [`track.dac`](cmd-track.md#track-dac), [`machine.dac`](cmd-view.md#machine-dac).
+
+### Paraphonic
+
+Place: MORE, in the VOICE panel, on a POLY track.
+
+PARA plays all the notes of the track through one filter and one envelope, as early string machines did. DIVIDE takes every note from one top octave, so the notes keep the same phase. OFF, the normal choice, gives each note its own filter. TRIG sets whether ANY new key starts the envelopes again, or the FIRST only.
+
+Commands: [`track.para`](cmd-track.md#track-para), [`track.paraTrig`](cmd-track.md#track-paratrig).
+
+### A gm sound
+
+Place: PRESET, ROM CARDS, THE GM CARD.
+
+The 128 sounds of General MIDI and its drum kit, by family. Pick one and the track plays it. A MIDI program change on the channel of the track does the same, and channel 10 gives the kit. The other ROM CARDS hold guitars, winds, brass, voices, piano and strings.
+
+Commands: [`sound.gm`](cmd-sound.md#sound-gm).
+
+## Related topics
+
+- [The sound of a track](../sound.md)
+- [Filters](../filters.md)
+- [Models of instruments](../models.md)
+- [The machine that sings](../voices.md)
+- [Samples and slices](../samples.md)
+- [Drum kits and pads](../drum-kits.md)
+- [Tunings and scales](../tunings.md)
+- [Operators](ref-operators.md)
+- [Operator algorithms](ref-algorithms.md)
+- [Filters](ref-filters.md)
+- [The MOD page](page-mod.md)
+- [The CUBE page](page-table.md)
+- [The DRIVER page](page-driver.md)
+- [Sound commands](cmd-sound.md)
+- [Operator commands](cmd-op.md)
+- [Voice commands](cmd-voice.md)

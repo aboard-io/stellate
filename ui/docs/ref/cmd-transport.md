@@ -2,74 +2,84 @@
 
 <!-- reference -->
 
-Transport and performance commands.
+These commands start and stop the music, play notes and record. They also hold the moves of the PERFORM view, the small studios that you play by hand, and the jam room for several players.
+
+PLAY plays the song, section after section. **LOOP SCENE** plays one scene again and again, and recording goes into that scene. A change that is made while the music plays starts at the next bar, so that nothing stops on the way.
+
+The other commands come in groups:
+
+- `keys` plays notes on the selected track, as the keys of the computer do.
+- `follow` chooses whether the tracks move with the chords of the song.
+- `perform` moves the controls of the PERFORM view of ARRANGE. A move can be recorded as an automation lane.
+- `play` works the play studios, such as the orbits, the garden and the duet. Most of these change only their studio, until a command such as `play.gardenCapture` writes the music into the song.
+- `jam` connects several players.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`follow.adopt`](#follow-adopt) | Every pitched track follows the chords. |
-| [`follow.all`](#follow-all) | Every pitched track follows the chords, sounding as it does now. |
-| [`follow.none`](#follow-none) | No track follows the chords: each plays its notes as written. |
-| [`groove.save`](#groove-save) | Keep this pattern as a groove preset. |
-| [`jam.accept`](#jam-accept) | Paste a peer P2P invite or answer code to link directly. |
-| [`jam.join`](#jam-join) | Start or join a live multiuser OST jam room. |
-| [`jam.leave`](#jam-leave) | Disconnect from the current multiuser jam room. |
-| [`jam.name`](#jam-name) | Set your musician nickname shown to other players in the jam. |
-| [`jam.offer`](#jam-offer) | Create a serverless WebRTC invite code to jam across the internet. |
-| [`jam.sync`](#jam-sync) | Send your current song snapshot to everyone in the jam room. |
-| [`jam.syncPlay`](#jam-syncplay) | Toggle playback and broadcast Play or Stop to every peer in the room. |
-| [`keys.modwheel`](#keys-modwheel) | Mod wheel, a source in the mod matrix. |
-| [`keys.note`](#keys-note) | Play notes on the selected track (A, W). |
-| [`keys.octDown`](#keys-octdown) | Keyboard down an octave (Z). |
-| [`keys.octUp`](#keys-octup) | Keyboard up an octave (X). |
-| [`keys.play`](#keys-play) | Play the note. Lower on the key is louder. |
-| [`perform.clearLane`](#perform-clearlane) | Clear this lane. |
-| [`perform.clearTrack`](#perform-cleartrack) | Clear every recorded lane of DRUMS in this pattern. |
-| [`perform.expand`](#perform-expand) | Show every control of DRUMS. |
-| [`perform.gesture`](#perform-gesture) | DRUMS level. |
-| [`perform.hold`](#perform-hold) | A move stays where you let go. |
-| [`perform.master`](#perform-master) | Master. |
-| [`perform.play`](#perform-play) | Gestures play. |
-| [`perform.record`](#perform-record) | Record moves into the playing pattern as lanes. |
-| [`perform.set`](#perform-set) | Cutoff, resonance, drive, envelope, decay. |
-| [`perform.slide`](#perform-slide) | Controls to the right. |
-| [`perform.smooth`](#perform-smooth) | Smoothing. |
-| [`perform.stop`](#perform-stop) | Stop every moving gesture. |
-| [`play.duetAnswer`](#play-duetanswer) | Hear Stellate improvise a live musical answer to your Call phrase. |
-| [`play.duetClear`](#play-duetclear) | Clear your Call phrase to play a fresh idea. |
-| [`play.duetKeep`](#play-duetkeep) | Stamp both your Call and Stellate's Answer into the active track pattern. |
-| [`play.duetNote`](#play-duetnote) | Play a scale note into your Call phrase. |
-| [`play.duetStyle`](#play-duetstyle) | Pick how Stellate replies: ECHO, ANSWER, HARMONY, or JAZZ. |
-| [`play.gardenCapture`](#play-gardencapture) | Stamp the Sound Garden melody into the selected track pattern. |
-| [`play.gardenClear`](#play-gardenclear) | Clear the Sound Garden and grow a fresh balanced grove. |
-| [`play.gardenTool`](#play-gardentool) | Pick what to place in the Sound Garden: STONE, REED, FIREFLY, or ERASE. |
-| [`play.gardenWeather`](#play-gardenweather) | Set the Sound Garden weather, tuning the song key, scale, and tempo. |
-| [`play.pocketMode`](#play-pocketmode) | Switch Pocket Instrument between HARP, RIBBON, and PADS. |
-| [`play.pocketOct`](#play-pocketoct) | Shift the Pocket Instrument range up or down one octave. |
-| [`play.pocketVoice`](#play-pocketvoice) | Load a physically modeled instrument voice onto the active track. |
-| [`play.run`](#play-run) | Start or stop this studio playing by itself, without the song. |
-| [`play.solarChord`](#play-solarchord) | Walk the Sun to the next chord in your sequence and hear it. |
-| [`play.solarCommit`](#play-solarcommit) | Stamp the active planetary orbits as Euclidean patterns in the song. |
-| [`play.solarOrbit`](#play-solarorbit) | Move a planet orbit to adjust pitch register, rhythm density, and room depth. |
-| [`play.stageCue`](#play-stagecue) | Conduct the whole ensemble with an instant stage cue. |
-| [`play.stageEnergy`](#play-stageenergy) | Cycle a player through REST, SPARSE, POCKET, and SOLO energy. |
-| [`play.stagePos`](#play-stagepos) | Place a musician on the stage for stereo pan, level, and hall depth. |
-| [`play.storyCaption`](#play-storycaption) | Write a lyric or story cue on this Storyboard panel. |
-| [`play.storyKeep`](#play-storykeep) | Write all four Storyboard chords and scene names into your song. |
-| [`play.storyMood`](#play-storymood) | Change a Storyboard panel chord: BRIGHTER, DARKER, or TWIST. |
-| [`play.storySelect`](#play-storyselect) | Select a Storyboard panel and hear its chord. |
-| [`play.subwayClear`](#play-subwayclear) | Clear the plotted Subway chord stops to start a fresh route. |
-| [`play.subwayCommit`](#play-subwaycommit) | Write the plotted Harmonic Subway stops into your song chord sequence. |
-| [`play.subwayLine`](#play-subwayline) | Load a signature transit chord progression line onto the Subway map. |
-| [`play.subwayStop`](#play-subwaystop) | Hear this chord station and add it to your Harmonic Subway route. |
-| [`transport.fill`](#transport-fill) | Hold to play the fill steps. |
-| [`transport.loop`](#transport-loop) | Loop INTRO B from its start. |
-| [`transport.metro`](#transport-metro) | Metronome on or off. |
-| [`transport.play`](#transport-play) | Play the song from here. |
-| [`transport.rec`](#transport-rec) | Record into the looping scene. |
-| [`transport.stop`](#transport-stop) | Stop, and release every note. |
-| [`transport.toggle`](#transport-toggle) | Play or stop (SPACE). |
+| [`follow.adopt`](#follow-adopt) | Makes a track follow the chords of the song, and rewrites its notes so that it sounds the same as before where it can. |
+| [`follow.all`](#follow-all) | Makes every melodic track follow the chords of the song. |
+| [`follow.none`](#follow-none) | Makes every track play its notes as they are written, whatever the chords of the song are. |
+| [`groove.save`](#groove-save) | Saves the current pattern of the selected track as a groove in the presets. |
+| [`jam.accept`](#jam-accept) | Uses a code from another player to connect the two computers. |
+| [`jam.join`](#jam-join) | Opens a jam room, or enters one with the same name. |
+| [`jam.leave`](#jam-leave) | Leaves the jam room. |
+| [`jam.name`](#jam-name) | Sets the name that the other players see. |
+| [`jam.offer`](#jam-offer) | Makes an invite code that connects two computers directly. |
+| [`jam.sync`](#jam-sync) | Sends your song to every player in the jam room. |
+| [`jam.syncPlay`](#jam-syncplay) | Starts or stops the song for every player in the jam room. |
+| [`keys.modwheel`](#keys-modwheel) | Moves the modulation wheel. |
+| [`keys.note`](#keys-note) | Plays a note on the selected track, as a key of the computer keyboard does. |
+| [`keys.octDown`](#keys-octdown) | Moves the computer keyboard down an octave, to 3 octaves below its usual place at most. |
+| [`keys.octUp`](#keys-octup) | Moves the computer keyboard up an octave, to 3 octaves above its usual place at most. |
+| [`keys.play`](#keys-play) | Plays a note on the selected track with the velocity you give, as the keyboard on the screen does. |
+| [`perform.clearLane`](#perform-clearlane) | Removes the automation lane of one control from the current pattern of a track. |
+| [`perform.clearTrack`](#perform-cleartrack) | Removes from the current pattern of a track every lane that a PERFORM control can record. |
+| [`perform.expand`](#perform-expand) | Opens the row of a track in the PERFORM view, to show all of its controls. |
+| [`perform.gesture`](#perform-gesture) | Moves a control of a track, as a drag in the PERFORM view does. |
+| [`perform.hold`](#perform-hold) | Chooses what happens when you let go of a control in the PERFORM view. |
+| [`perform.master`](#perform-master) | Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. |
+| [`perform.play`](#perform-play) | Chooses how a move in the PERFORM view plays after you let go. |
+| [`perform.record`](#perform-record) | Turns the recording of moves in the PERFORM view on or off. |
+| [`perform.set`](#perform-set) | Chooses which controls each row of the PERFORM view shows. |
+| [`perform.slide`](#perform-slide) | Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time. |
+| [`perform.smooth`](#perform-smooth) | Sets how long a control takes to reach a new value in the PERFORM view. |
+| [`perform.stop`](#perform-stop) | Stops every move that is still playing in the PERFORM view. |
+| [`play.duetAnswer`](#play-duetanswer) | Plays an answer to your phrase in the duet studio, in the style that is chosen. |
+| [`play.duetClear`](#play-duetclear) | Empties your phrase and the answer in the duet studio. |
+| [`play.duetKeep`](#play-duetkeep) | Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. |
+| [`play.duetNote`](#play-duetnote) | Plays a note of the scale and adds it to your phrase in the duet studio. |
+| [`play.duetStyle`](#play-duetstyle) | Chooses how the duet studio answers your phrase. |
+| [`play.gardenCapture`](#play-gardencapture) | Writes the melody of the garden studio into the current pattern of the selected track, in place of its notes. |
+| [`play.gardenClear`](#play-gardenclear) | Replaces the plants of the garden studio with a new set. |
+| [`play.gardenTool`](#play-gardentool) | Chooses what a click puts in the garden studio. |
+| [`play.gardenWeather`](#play-gardenweather) | Sets the key, the scale and the tempo of the song together, as a weather of the garden studio. |
+| [`play.pocketMode`](#play-pocketmode) | Chooses the surface of the pocket studio. |
+| [`play.pocketOct`](#play-pocketoct) | Moves the notes of the pocket studio by an octave, up to 2 octaves from their usual place. |
+| [`play.pocketVoice`](#play-pocketvoice) | Gives the selected track one of the instruments of the pocket studio. |
+| [`play.run`](#play-run) | Starts or stops a studio that makes its own notes, the orbits or the garden. |
+| [`play.solarChord`](#play-solarchord) | Goes to another chord of the song in the orbits studio, and plays it. |
+| [`play.solarCommit`](#play-solarcommit) | Writes the orbits into the song: each track that is not muted gets a rhythm of evenly spread hits, on the notes of the chord. |
+| [`play.solarOrbit`](#play-solarorbit) | Moves the orbit of a track in the orbits studio. |
+| [`play.stageCue`](#play-stagecue) | Changes the whole band at once in the bandstand studio. |
+| [`play.stageEnergy`](#play-stageenergy) | Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. |
+| [`play.stagePos`](#play-stagepos) | Places a player on the stage of the bandstand studio. |
+| [`play.storyCaption`](#play-storycaption) | Writes the line of text on a panel of the storyboard studio. |
+| [`play.storyKeep`](#play-storykeep) | Writes the four panels of the storyboard studio into the song: four chords, four scenes with the names of the panels, and four sections. |
+| [`play.storyMood`](#play-storymood) | Changes the chord of a panel in the storyboard studio, and plays it. |
+| [`play.storySelect`](#play-storyselect) | Chooses a panel of the storyboard studio and plays its chord. |
+| [`play.subwayClear`](#play-subwayclear) | Removes every stop from the route in the subway studio. |
+| [`play.subwayCommit`](#play-subwaycommit) | Writes the route of the subway studio into the song: each stop becomes one chord of 4 beats. |
+| [`play.subwayLine`](#play-subwayline) | Fills the route of the subway studio with a known chord sequence, and plays its first chord. |
+| [`play.subwayStop`](#play-subwaystop) | Plays the chord of a station and adds it to the end of the route. |
+| [`transport.fill`](#transport-fill) | Turns the fill on or off. |
+| [`transport.loop`](#transport-loop) | Plays the current scene again and again. |
+| [`transport.metro`](#transport-metro) | Turns the metronome on or off. |
+| [`transport.play`](#transport-play) | Plays the song from the chosen section, or stops it if it is playing. |
+| [`transport.rec`](#transport-rec) | Turns recording on or off. |
+| [`transport.stop`](#transport-stop) | Stops the music and ends every note. |
+| [`transport.toggle`](#transport-toggle) | Stops the music if it plays. |
 
 ## follow.adopt
 
@@ -77,15 +87,26 @@ Table: Commands on this page
 follow.adopt [t=WHOLE]
 ```
 
-Every pitched track follows the chords.
+Makes a track follow the chords of the song, and rewrites its notes so that it sounds the same as before where it can.
 
 Table: Arguments of follow.adopt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | No |  |  |  |
+| `t` | whole number | No |  |  | The track, counted from 0. Without it, every melodic track that does not follow. |
 
-See also: [`follow.all`](cmd-transport.md#follow-all), [`follow.none`](cmd-transport.md#follow-none).
+Needs: a track that does not follow the chords.
+
+```spl alone
+follow.none
+follow.adopt t=2
+```
+
+```result
+song.tracks[2].follow: was "OFF", now "DEGREE"
+```
+
+See also: [`follow.all`](cmd-transport.md#follow-all), [`track.follow`](cmd-track.md#track-follow), [Chords and voices](../chords.md).
 
 ## follow.all
 
@@ -93,9 +114,24 @@ See also: [`follow.all`](cmd-transport.md#follow-all), [`follow.none`](cmd-trans
 follow.all
 ```
 
-Every pitched track follows the chords, sounding as it does now.
+Makes every melodic track follow the chords of the song. The notes are rewritten so that the tracks sound the same as before where they can.
 
-See also: [`follow.adopt`](cmd-transport.md#follow-adopt), [`follow.none`](cmd-transport.md#follow-none).
+Errors: `EVERY PITCHED TRACK FOLLOWS ALREADY` when there is nothing to change.
+
+```spl alone
+follow.none
+follow.all
+```
+
+```result
+song.tracks[1].follow: was "OFF", now "DEGREE"
+song.tracks[2].follow: was "OFF", now "DEGREE"
+song.tracks[3].follow: was "OFF", now "DEGREE"
+song.tracks[5].follow: was "OFF", now "DEGREE"
+and 2 more changes
+```
+
+See also: [`follow.none`](cmd-transport.md#follow-none), [`follow.adopt`](cmd-transport.md#follow-adopt), [`track.follow`](cmd-track.md#track-follow).
 
 ## follow.none
 
@@ -103,9 +139,20 @@ See also: [`follow.adopt`](cmd-transport.md#follow-adopt), [`follow.none`](cmd-t
 follow.none
 ```
 
-No track follows the chords: each plays its notes as written.
+Makes every track play its notes as they are written, whatever the chords of the song are.
 
-See also: [`follow.adopt`](cmd-transport.md#follow-adopt), [`follow.all`](cmd-transport.md#follow-all).
+Errors: `NO TRACK FOLLOWS THE CHORDS` when there is nothing to change.
+
+```spl alone
+follow.none
+say song.tracks[2].follow
+```
+
+```result
+OFF
+```
+
+See also: [`follow.all`](cmd-transport.md#follow-all), [`track.follow`](cmd-track.md#track-follow).
 
 ## groove.save
 
@@ -113,13 +160,25 @@ See also: [`follow.adopt`](cmd-transport.md#follow-adopt), [`follow.all`](cmd-tr
 groove.save value=TEXT
 ```
 
-Keep this pattern as a groove preset.
+Saves the current pattern of the selected track as a groove in the presets.
 
 Table: Arguments of groove.save
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name of the groove. A groove of yours with the same name is replaced. |
+
+Changes: the presets of this browser, not the song.
+
+```spl alone
+track.select t=0
+note.add notes=[{s: 0, n: 36}, {s: 4, n: 38}, {s: 8, n: 36}, {s: 12, n: 38}]
+groove.save value="PLAIN BEAT"
+```
+
+The song does not change.
+
+See also: [`library.keep`](cmd-view.md#library-keep), [`preset.load`](cmd-sound.md#preset-load).
 
 ## jam.accept
 
@@ -127,15 +186,21 @@ Table: Arguments of groove.save
 jam.accept [code=TEXT]
 ```
 
-Paste a peer P2P invite or answer code to link directly.
+Uses a code from another player to connect the two computers. For an invite it makes the answer to send back, and for an answer it completes the connection.
 
 Table: Arguments of jam.accept
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `code` | string | No |  |  |  |
+| `code` | string | No |  |  | The code. Without it, a window asks for it. |
 
-See also: [`jam.join`](cmd-transport.md#jam-join), [`jam.leave`](cmd-transport.md#jam-leave).
+```spl alone
+jam.accept
+```
+
+The song does not change.
+
+See also: [`jam.offer`](cmd-transport.md#jam-offer), [`jam.join`](cmd-transport.md#jam-join).
 
 ## jam.join
 
@@ -143,17 +208,23 @@ See also: [`jam.join`](cmd-transport.md#jam-join), [`jam.leave`](cmd-transport.m
 jam.join [room=TEXT] [mode=TEXT] [url=TEXT]
 ```
 
-Start or join a live multiuser OST jam room.
+Opens a jam room, or enters one with the same name. Notes and changes then pass between the players in it.
 
 Table: Arguments of jam.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `room` | string | No |  |  |  |
-| `mode` | string | No |  |  |  |
-| `url` | string | No |  |  |  |
+| `room` | string | No |  |  | The name of the room, up to 20 characters. Without it, the last one, or `"STELLATE-1"`. |
+| `mode` | string | No | local, relay, p2p |  | `"local"` connects windows of the same browser. `"relay"` connects through a server, and `"p2p"` waits for a code. Without it, `"local"`. |
+| `url` | string | No |  |  | The address of the server for `"relay"`. |
 
-See also: [`jam.accept`](cmd-transport.md#jam-accept), [`jam.leave`](cmd-transport.md#jam-leave), [`jam.name`](cmd-transport.md#jam-name).
+```spl alone
+jam.join room="KITCHEN" mode="local"
+```
+
+The song does not change.
+
+See also: [`jam.leave`](cmd-transport.md#jam-leave), [`jam.sync`](cmd-transport.md#jam-sync), [`jam.offer`](cmd-transport.md#jam-offer).
 
 ## jam.leave
 
@@ -161,9 +232,18 @@ See also: [`jam.accept`](cmd-transport.md#jam-accept), [`jam.leave`](cmd-transpo
 jam.leave
 ```
 
-Disconnect from the current multiuser jam room.
+Leaves the jam room. The song stays as it is.
 
-See also: [`jam.accept`](cmd-transport.md#jam-accept), [`jam.join`](cmd-transport.md#jam-join), [`jam.name`](cmd-transport.md#jam-name), [`jam.offer`](cmd-transport.md#jam-offer).
+Errors: `NOT CONNECTED TO A JAM ROOM` when there is no room.
+
+```spl alone
+jam.join room="KITCHEN"
+jam.leave
+```
+
+The song does not change.
+
+See also: [`jam.join`](cmd-transport.md#jam-join).
 
 ## jam.name
 
@@ -171,15 +251,21 @@ See also: [`jam.accept`](cmd-transport.md#jam-accept), [`jam.join`](cmd-transpor
 jam.name [value=TEXT]
 ```
 
-Set your musician nickname shown to other players in the jam.
+Sets the name that the other players see.
 
 Table: Arguments of jam.name
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  |  |
+| `value` | string | No |  |  | The name, up to 14 characters. Without it, a window asks for it. |
 
-See also: [`jam.join`](cmd-transport.md#jam-join), [`jam.leave`](cmd-transport.md#jam-leave), [`jam.offer`](cmd-transport.md#jam-offer), [`jam.sync`](cmd-transport.md#jam-sync).
+```spl alone
+jam.name value="BASS PLAYER"
+```
+
+The song does not change.
+
+See also: [`jam.join`](cmd-transport.md#jam-join).
 
 ## jam.offer
 
@@ -187,9 +273,15 @@ See also: [`jam.join`](cmd-transport.md#jam-join), [`jam.leave`](cmd-transport.m
 jam.offer
 ```
 
-Create a serverless WebRTC invite code to jam across the internet.
+Makes an invite code that connects two computers directly. Send it to the other player, who gives it to `jam.accept`.
 
-See also: [`jam.leave`](cmd-transport.md#jam-leave), [`jam.name`](cmd-transport.md#jam-name), [`jam.sync`](cmd-transport.md#jam-sync), [`jam.syncPlay`](cmd-transport.md#jam-syncplay).
+```spl alone
+jam.offer
+```
+
+The song does not change.
+
+See also: [`jam.accept`](cmd-transport.md#jam-accept), [`jam.join`](cmd-transport.md#jam-join).
 
 ## jam.sync
 
@@ -197,9 +289,18 @@ See also: [`jam.leave`](cmd-transport.md#jam-leave), [`jam.name`](cmd-transport.
 jam.sync
 ```
 
-Send your current song snapshot to everyone in the jam room.
+Sends your song to every player in the jam room.
 
-See also: [`jam.name`](cmd-transport.md#jam-name), [`jam.offer`](cmd-transport.md#jam-offer), [`jam.syncPlay`](cmd-transport.md#jam-syncplay).
+Errors: `JOIN A JAM ROOM FIRST` when there is no room.
+
+```spl alone
+jam.join room="KITCHEN"
+jam.sync
+```
+
+The song does not change.
+
+See also: [`jam.syncPlay`](cmd-transport.md#jam-syncplay), [`jam.join`](cmd-transport.md#jam-join).
 
 ## jam.syncPlay
 
@@ -207,9 +308,19 @@ See also: [`jam.name`](cmd-transport.md#jam-name), [`jam.offer`](cmd-transport.m
 jam.syncPlay
 ```
 
-Toggle playback and broadcast Play or Stop to every peer in the room.
+Starts or stops the song for every player in the jam room.
 
-See also: [`jam.offer`](cmd-transport.md#jam-offer), [`jam.sync`](cmd-transport.md#jam-sync).
+Errors: `JOIN A JAM ROOM FIRST` when there is no room.
+
+```spl alone
+jam.join room="KITCHEN"
+jam.syncPlay
+jam.syncPlay
+```
+
+The song does not change.
+
+See also: [`jam.sync`](cmd-transport.md#jam-sync), [`transport.toggle`](cmd-transport.md#transport-toggle).
 
 ## keys.modwheel
 
@@ -217,15 +328,22 @@ See also: [`jam.offer`](cmd-transport.md#jam-offer), [`jam.sync`](cmd-transport.
 keys.modwheel value=NUMBER
 ```
 
-Mod wheel, a source in the mod matrix.
+Moves the modulation wheel. It changes a sound that has the wheel as a source on the MOD page.
 
 Table: Arguments of keys.modwheel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 1 |  | The place of the wheel, from 0 to 1. Parts such as 0.5 work. |
 
-See also: [`keys.note`](cmd-transport.md#keys-note), [`keys.octDown`](cmd-transport.md#keys-octdown).
+```spl alone
+keys.modwheel value=0.5
+keys.modwheel value=0
+```
+
+The song does not change.
+
+See also: [`go.mod`](cmd-view.md#go-mod), [Modulation](../modulation.md).
 
 ## keys.note
 
@@ -233,18 +351,25 @@ See also: [`keys.note`](cmd-transport.md#keys-note), [`keys.octDown`](cmd-transp
 keys.note [key=TEXT] n=WHOLE [on=TRUE] [tap=TRUE]
 ```
 
-Play notes on the selected track (A, W).
+Plays a note on the selected track, as a key of the computer keyboard does.
 
 Table: Arguments of keys.note
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | No |  |  |  |
-| `n` | whole number | Yes |  |  |  |
-| `on` | true or false | No |  |  |  |
-| `tap` | true or false | No |  |  |  |
+| `key` | string | No |  |  | The key that was pressed, which the keyboard on the screen shows as down. |
+| `n` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
+| `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
+| `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
 
-See also: [`keys.modwheel`](cmd-transport.md#keys-modwheel), [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.octUp`](cmd-transport.md#keys-octup).
+```spl alone
+track.select t=2
+keys.note n=60 tap=true
+```
+
+The song does not change.
+
+See also: [`keys.play`](cmd-transport.md#keys-play), [`keys.octUp`](cmd-transport.md#keys-octup), [`note.add`](cmd-pattern.md#note-add).
 
 ## keys.octDown
 
@@ -252,9 +377,17 @@ See also: [`keys.modwheel`](cmd-transport.md#keys-modwheel), [`keys.octDown`](cm
 keys.octDown
 ```
 
-Keyboard down an octave (Z).
+Moves the computer keyboard down an octave, to 3 octaves below its usual place at most.
 
-See also: [`keys.modwheel`](cmd-transport.md#keys-modwheel), [`keys.note`](cmd-transport.md#keys-note), [`keys.octUp`](cmd-transport.md#keys-octup), [`keys.play`](cmd-transport.md#keys-play).
+```spl alone
+keys.octDown
+keys.note n=48 tap=true
+keys.octUp
+```
+
+The song does not change.
+
+See also: [`keys.octUp`](cmd-transport.md#keys-octup), [`keys.note`](cmd-transport.md#keys-note).
 
 ## keys.octUp
 
@@ -262,9 +395,17 @@ See also: [`keys.modwheel`](cmd-transport.md#keys-modwheel), [`keys.note`](cmd-t
 keys.octUp
 ```
 
-Keyboard up an octave (X).
+Moves the computer keyboard up an octave, to 3 octaves above its usual place at most.
 
-See also: [`keys.note`](cmd-transport.md#keys-note), [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.play`](cmd-transport.md#keys-play).
+```spl alone
+keys.octUp
+keys.note n=72 tap=true
+keys.octDown
+```
+
+The song does not change.
+
+See also: [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.note`](cmd-transport.md#keys-note).
 
 ## keys.play
 
@@ -272,19 +413,26 @@ See also: [`keys.note`](cmd-transport.md#keys-note), [`keys.octDown`](cmd-transp
 keys.play n=WHOLE [on=TRUE] [tap=TRUE] [vel=WHOLE] [own=TRUE]
 ```
 
-Play the note. Lower on the key is louder.
+Plays a note on the selected track with the velocity you give, as the keyboard on the screen does.
 
 Table: Arguments of keys.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `on` | true or false | No |  |  |  |
-| `tap` | true or false | No |  |  |  |
-| `vel` | whole number | No |  |  |  |
-| `own` | true or false | No |  |  |  |
+| `n` | whole number | Yes |  |  | The note as a MIDI number: 60 is middle C. |
+| `on` | true or false | No |  |  | `true` starts the note and `false` ends it. |
+| `tap` | true or false | No |  |  | `true` starts and ends the note at once. |
+| `vel` | whole number | No | 1 to 127 |  | The velocity. Without it, 100. |
+| `own` | true or false | No |  |  | `true` plays the selected track alone and passes over the key zones of the MIDI page. |
 
-See also: [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.octUp`](cmd-transport.md#keys-octup).
+```spl alone
+track.select t=2
+keys.play n=64 vel=70 tap=true
+```
+
+The song does not change.
+
+See also: [`keys.note`](cmd-transport.md#keys-note), [`go.zones`](cmd-view.md#go-zones).
 
 ## perform.clearLane
 
@@ -292,16 +440,27 @@ See also: [`keys.octDown`](cmd-transport.md#keys-octdown), [`keys.octUp`](cmd-tr
 perform.clearLane k=TEXT t=WHOLE
 ```
 
-Clear this lane.
+Removes the automation lane of one control from the current pattern of a track.
 
 Table: Arguments of perform.clearLane
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | string | Yes |  |  |  |
-| `t` | whole number | Yes |  |  |  |
+| `k` | string | Yes |  |  | The control, such as `"CUTOFF"`. The names are those of `perform.gesture`. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform.expand`](cmd-transport.md#perform-expand).
+Errors: `NO LANE MOVES THIS CONTROL IN THIS PATTERN` when there is no such lane.
+
+```spl alone
+perform.gesture t=1 k="CUTOFF" value=40 final=true record=1
+perform.clearLane t=1 k="CUTOFF"
+```
+
+```result
+song.tracks[1].patterns[0].lanes length: was 1, now 0
+```
+
+See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform.gesture`](cmd-transport.md#perform-gesture), [Automation](../automation.md).
 
 ## perform.clearTrack
 
@@ -309,15 +468,27 @@ See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform
 perform.clearTrack t=WHOLE
 ```
 
-Clear every recorded lane of DRUMS in this pattern.
+Removes from the current pattern of a track every lane that a PERFORM control can record.
 
 Table: Arguments of perform.clearTrack
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`perform.expand`](cmd-transport.md#perform-expand), [`perform.gesture`](cmd-transport.md#perform-gesture).
+Errors: `THE TRACK HAS NO RECORDED LANES IN THIS PATTERN` when there are none.
+
+```spl alone
+perform.gesture t=1 k="CUTOFF" value=40 final=true record=1
+perform.gesture t=1 k="PAN" value=-30 final=true record=1
+perform.clearTrack t=1
+```
+
+```result
+song.tracks[1].patterns[0].lanes length: was 2, now 0
+```
+
+See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [Automation](../automation.md).
 
 ## perform.expand
 
@@ -325,15 +496,22 @@ See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`perform.e
 perform.expand t=WHOLE
 ```
 
-Show every control of DRUMS.
+Opens the row of a track in the PERFORM view, to show all of its controls. A second call closes it.
 
 Table: Arguments of perform.expand
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.hold`](cmd-transport.md#perform-hold).
+```spl alone
+go.arrange
+perform.expand t=2
+```
+
+The song does not change.
+
+See also: [`perform.set`](cmd-transport.md#perform-set), [`perform.gesture`](cmd-transport.md#perform-gesture).
 
 ## perform.gesture
 
@@ -341,21 +519,31 @@ See also: [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`perform.c
 perform.gesture final=TRUE k=TEXT [play=WHOLE] [record=WHOLE] [smooth=TEXT] t=WHOLE value=WHOLE
 ```
 
-DRUMS level.
+Moves a control of a track, as a drag in the PERFORM view does. The control glides to the value in the time that `smooth` gives.
 
 Table: Arguments of perform.gesture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `final` | true or false | Yes |  |  |  |
-| `k` | string | Yes |  |  |  |
-| `play` | whole number | No |  |  |  |
-| `record` | whole number | No |  |  |  |
-| `smooth` | string | No |  |  |  |
-| `t` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `final` | true or false | Yes |  |  | `true` ends the move, as letting go does. `false` is a point on the way. |
+| `k` | string | Yes |  |  | The control: `"LEVEL"`, `"PAN"`, `"CUTOFF"`, `"RES"`, `"DRIVE"`, `"ENV"`, `"DECAY"`, `"AGE"`, `"SENDA"`, `"SENDB"` or `"SENDC"`. For the equalizer, `"EQLO"`, `"EQMID"`, `"EQMIDF"` or `"EQHI"`. |
+| `play` | whole number | No | 0 to 2 |  | How the move plays: 0 once, 1 again and again, 2 forward and then back. Without it, the choice of `perform.play`. |
+| `record` | whole number | No | 0 or 1 |  | 1 writes the move into the current pattern as an automation lane, and 0 does not. Without it, the choice of `perform.record`. |
+| `smooth` | string | No | JUMP, STEP, 1/4, 1/2, 1 BAR, 2 BARS, 4 BARS, 8 BARS |  | The time of the glide. Without it, the choice of `perform.smooth`. |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `value` | whole number | Yes |  |  | The new value, in the range of that control. `"PAN"` and `"ENV"` go from -100 to 100, `"CUTOFF"` and the equalizer from 0 to 127, and the rest from 0 to 100. |
 
-See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform.expand`](cmd-transport.md#perform-expand), [`perform.hold`](cmd-transport.md#perform-hold), [`perform.master`](cmd-transport.md#perform-master).
+Changes: the setting of the track, or a lane of its pattern when it records.
+
+```spl alone
+perform.gesture t=1 k="CUTOFF" value=40 final=true smooth="JUMP"
+```
+
+```result
+song.tracks[1].patch.cut: was 110, now 40
+```
+
+See also: [`perform.record`](cmd-transport.md#perform-record), [`perform.smooth`](cmd-transport.md#perform-smooth), [`perform.stop`](cmd-transport.md#perform-stop), [Automation](../automation.md).
 
 ## perform.hold
 
@@ -363,15 +551,22 @@ See also: [`perform.clearTrack`](cmd-transport.md#perform-cleartrack), [`perform
 perform.hold v=WHOLE
 ```
 
-A move stays where you let go.
+Chooses what happens when you let go of a control in the PERFORM view.
 
 Table: Arguments of perform.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 or 1 |  | 1 returns the control to where it was, and 0 leaves it where you let go. |
 
-See also: [`perform.expand`](cmd-transport.md#perform-expand), [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.master`](cmd-transport.md#perform-master), [`perform.play`](cmd-transport.md#perform-play).
+```spl alone
+perform.hold v=1
+perform.hold v=0
+```
+
+The song does not change.
+
+See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.play`](cmd-transport.md#perform-play).
 
 ## perform.master
 
@@ -379,17 +574,27 @@ See also: [`perform.expand`](cmd-transport.md#perform-expand), [`perform.gesture
 perform.master final=TRUE k=TEXT value=WHOLE
 ```
 
-Master.
+Moves the level of the whole song, or the return of a send effect, as a drag in the PERFORM view does. The move is not recorded.
 
 Table: Arguments of perform.master
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `final` | true or false | Yes |  |  |  |
-| `k` | string | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `final` | true or false | Yes |  |  | `true` ends the move, as letting go does. `false` is a point on the way. |
+| `k` | string | Yes | MASTER, RETURNA, RETURNB, RETURNC |  | The control: `"MASTER"`, or `"RETURNA"`, `"RETURNB"` or `"RETURNC"` for the send effects. |
+| `value` | whole number | Yes | 0 to 100 |  | The new level. |
 
-See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.hold`](cmd-transport.md#perform-hold), [`perform.play`](cmd-transport.md#perform-play), [`perform.record`](cmd-transport.md#perform-record).
+```spl alone
+perform.smooth v=0
+perform.master k="MASTER" value=60 final=true
+say song.master
+```
+
+```result
+85
+```
+
+See also: [`song.master`](cmd-song.md#song-master), [`perform.gesture`](cmd-transport.md#perform-gesture), [Mixing](../mixing.md).
 
 ## perform.play
 
@@ -397,15 +602,22 @@ See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.hold`
 perform.play v=WHOLE
 ```
 
-Gestures play.
+Chooses how a move in the PERFORM view plays after you let go.
 
 Table: Arguments of perform.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 to 2 |  | 0 plays it once and holds the end, 1 repeats it, and 2 plays it forward and then back. |
 
-See also: [`perform.hold`](cmd-transport.md#perform-hold), [`perform.master`](cmd-transport.md#perform-master), [`perform.record`](cmd-transport.md#perform-record), [`perform.set`](cmd-transport.md#perform-set).
+```spl alone
+perform.play v=2
+perform.play v=0
+```
+
+The song does not change.
+
+See also: [`perform.smooth`](cmd-transport.md#perform-smooth), [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.stop`](cmd-transport.md#perform-stop).
 
 ## perform.record
 
@@ -413,9 +625,20 @@ See also: [`perform.hold`](cmd-transport.md#perform-hold), [`perform.master`](cm
 perform.record
 ```
 
-Record moves into the playing pattern as lanes.
+Turns the recording of moves in the PERFORM view on or off. A recorded move becomes an automation lane in the current pattern.
 
-See also: [`perform.master`](cmd-transport.md#perform-master), [`perform.play`](cmd-transport.md#perform-play), [`perform.set`](cmd-transport.md#perform-set), [`perform.slide`](cmd-transport.md#perform-slide).
+```spl alone
+perform.record
+perform.gesture t=1 k="RES" value=60 final=true
+perform.record
+say song.tracks[1].patterns[0].lanes[0].dst
+```
+
+```result
+RESONANCE
+```
+
+See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.clearLane`](cmd-transport.md#perform-clearlane), [`transport.rec`](cmd-transport.md#transport-rec).
 
 ## perform.set
 
@@ -423,15 +646,21 @@ See also: [`perform.master`](cmd-transport.md#perform-master), [`perform.play`](
 perform.set v=WHOLE
 ```
 
-Cutoff, resonance, drive, envelope, decay.
+Chooses which controls each row of the PERFORM view shows.
 
 Table: Arguments of perform.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 to 3 |  | 0 is the tone: cutoff, resonance, drive, envelope and decay. 1 is the level, the place and the sends, 2 the equalizer, and 3 all of them. |
 
-See also: [`perform.play`](cmd-transport.md#perform-play), [`perform.record`](cmd-transport.md#perform-record), [`perform.slide`](cmd-transport.md#perform-slide), [`perform.smooth`](cmd-transport.md#perform-smooth).
+```spl alone
+perform.set v=1
+```
+
+The song does not change.
+
+See also: [`perform.slide`](cmd-transport.md#perform-slide), [`perform.expand`](cmd-transport.md#perform-expand).
 
 ## perform.slide
 
@@ -439,15 +668,24 @@ See also: [`perform.play`](cmd-transport.md#perform-play), [`perform.record`](cm
 perform.slide by=WHOLE
 ```
 
-Controls to the right.
+Moves along the controls when each row of the PERFORM view shows all of them, 5 at a time.
 
 Table: Arguments of perform.slide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  |  |
+| `by` | whole number | Yes |  |  | The number of controls to move. A negative number goes to the left. |
 
-See also: [`perform.record`](cmd-transport.md#perform-record), [`perform.set`](cmd-transport.md#perform-set), [`perform.smooth`](cmd-transport.md#perform-smooth), [`perform.stop`](cmd-transport.md#perform-stop).
+Errors: `ONLY ALL HAS MORE CONTROLS THAN A ROW SHOWS` when another set is chosen.
+
+```spl alone
+perform.set v=3
+perform.slide by=5
+```
+
+The song does not change.
+
+See also: [`perform.set`](cmd-transport.md#perform-set).
 
 ## perform.smooth
 
@@ -455,15 +693,23 @@ See also: [`perform.record`](cmd-transport.md#perform-record), [`perform.set`](c
 perform.smooth v=WHOLE
 ```
 
-Smoothing.
+Sets how long a control takes to reach a new value in the PERFORM view. The song keeps the choice.
 
 Table: Arguments of perform.smooth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes | 0 to 7 |  | 0 jumps at once, 1 waits for the next step, and 2 glides over a beat. 3 is half a bar, and 4 to 7 are 1, 2, 4 and 8 bars. |
 
-See also: [`perform.set`](cmd-transport.md#perform-set), [`perform.slide`](cmd-transport.md#perform-slide), [`perform.stop`](cmd-transport.md#perform-stop).
+```spl alone
+perform.smooth v=4
+```
+
+```result
+song.perform.smooth: was "STEP", now "1 BAR"
+```
+
+See also: [`perform.play`](cmd-transport.md#perform-play), [`perform.gesture`](cmd-transport.md#perform-gesture).
 
 ## perform.stop
 
@@ -471,9 +717,15 @@ See also: [`perform.set`](cmd-transport.md#perform-set), [`perform.slide`](cmd-t
 perform.stop
 ```
 
-Stop every moving gesture.
+Stops every move that is still playing in the PERFORM view. Automation lanes go on.
 
-See also: [`perform.slide`](cmd-transport.md#perform-slide), [`perform.smooth`](cmd-transport.md#perform-smooth).
+```spl alone
+perform.stop
+```
+
+The song does not change.
+
+See also: [`perform.gesture`](cmd-transport.md#perform-gesture), [`perform.clearTrack`](cmd-transport.md#perform-cleartrack).
 
 ## play.duetAnswer
 
@@ -481,9 +733,18 @@ See also: [`perform.slide`](cmd-transport.md#perform-slide), [`perform.smooth`](
 play.duetAnswer
 ```
 
-Hear Stellate improvise a live musical answer to your Call phrase.
+Plays an answer to your phrase in the duet studio, in the style that is chosen.
 
-See also: [`play.duetClear`](cmd-transport.md#play-duetclear), [`play.duetKeep`](cmd-transport.md#play-duetkeep).
+```spl alone
+track.select t=2
+play.duetNote deg=0
+play.duetNote deg=2
+play.duetAnswer
+```
+
+The song does not change.
+
+See also: [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [Two tunes at once](../counterpoint.md).
 
 ## play.duetClear
 
@@ -491,9 +752,16 @@ See also: [`play.duetClear`](cmd-transport.md#play-duetclear), [`play.duetKeep`]
 play.duetClear
 ```
 
-Clear your Call phrase to play a fresh idea.
+Empties your phrase and the answer in the duet studio.
 
-See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [`play.duetNote`](cmd-transport.md#play-duetnote).
+```spl alone
+play.duetClear
+play.duetNote deg=4
+```
+
+The song does not change.
+
+See also: [`play.duetNote`](cmd-transport.md#play-duetnote).
 
 ## play.duetKeep
 
@@ -501,9 +769,24 @@ See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer), [`play.duetKeep
 play.duetKeep
 ```
 
-Stamp both your Call and Stellate's Answer into the active track pattern.
+Writes your phrase and its answer into the current pattern of the selected track, in place of its notes. The phrase starts at step 0 and the answer at step 8.
 
-See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer), [`play.duetClear`](cmd-transport.md#play-duetclear), [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.duetStyle`](cmd-transport.md#play-duetstyle).
+Needs: a track that is not an audio track.
+
+```spl alone
+track.select t=2
+play.duetClear
+play.duetNote deg=0
+play.duetNote deg=2
+play.duetNote deg=4
+play.duetKeep
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 6
+```
+
+See also: [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.duetAnswer`](cmd-transport.md#play-duetanswer).
 
 ## play.duetNote
 
@@ -511,15 +794,24 @@ See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer), [`play.duetClea
 play.duetNote deg=WHOLE
 ```
 
-Play a scale note into your Call phrase.
+Plays a note of the scale and adds it to your phrase in the duet studio. After 6 notes, the next one starts a new phrase.
 
 Table: Arguments of play.duetNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `deg` | whole number | Yes |  |  |  |
+| `deg` | whole number | Yes | 0 to 12 |  | The note, counted in steps of the scale from the key: 0 is the key and 7 the octave in a scale of seven notes. |
 
-See also: [`play.duetClear`](cmd-transport.md#play-duetclear), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.gardenCapture`](cmd-transport.md#play-gardencapture).
+```spl alone
+track.select t=2
+play.duetClear
+play.duetNote deg=0
+play.duetNote deg=4
+```
+
+The song does not change.
+
+See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [`play.duetClear`](cmd-transport.md#play-duetclear).
 
 ## play.duetStyle
 
@@ -527,15 +819,22 @@ See also: [`play.duetClear`](cmd-transport.md#play-duetclear), [`play.duetKeep`]
 play.duetStyle style=TEXT
 ```
 
-Pick how Stellate replies: ECHO, ANSWER, HARMONY, or JAZZ.
+Chooses how the duet studio answers your phrase.
 
 Table: Arguments of play.duetStyle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `style` | string | Yes |  |  |  |
+| `style` | string | Yes | ECHO, ANSWER, HARMONY, JAZZ |  | `"ECHO"` stays near your notes, `"ANSWER"` turns them upside down, `"HARMONY"` plays a third above, and `"JAZZ"` plays them backward with changes. |
 
-See also: [`play.duetKeep`](cmd-transport.md#play-duetkeep), [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.gardenCapture`](cmd-transport.md#play-gardencapture), [`play.gardenClear`](cmd-transport.md#play-gardenclear).
+```spl alone
+play.duetStyle style="HARMONY"
+play.duetAnswer
+```
+
+The song does not change.
+
+See also: [`play.duetAnswer`](cmd-transport.md#play-duetanswer).
 
 ## play.gardenCapture
 
@@ -543,9 +842,20 @@ See also: [`play.duetKeep`](cmd-transport.md#play-duetkeep), [`play.duetNote`](c
 play.gardenCapture
 ```
 
-Stamp the Sound Garden melody into the selected track pattern.
+Writes the melody of the garden studio into the current pattern of the selected track, in place of its notes. A plant further right plays later, and a higher one plays a higher note.
 
-See also: [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.gardenClear`](cmd-transport.md#play-gardenclear), [`play.gardenTool`](cmd-transport.md#play-gardentool).
+Needs: a track that is not an audio track.
+
+```spl alone
+track.select t=2
+play.gardenCapture
+```
+
+```result
+song.tracks[2].patterns[0].notes length: was 0, now 5
+```
+
+See also: [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.gardenClear`](cmd-transport.md#play-gardenclear).
 
 ## play.gardenClear
 
@@ -553,9 +863,15 @@ See also: [`play.duetNote`](cmd-transport.md#play-duetnote), [`play.duetStyle`](
 play.gardenClear
 ```
 
-Clear the Sound Garden and grow a fresh balanced grove.
+Replaces the plants of the garden studio with a new set.
 
-See also: [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.gardenCapture`](cmd-transport.md#play-gardencapture), [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.gardenWeather`](cmd-transport.md#play-gardenweather).
+```spl alone
+play.gardenClear
+```
+
+The song does not change.
+
+See also: [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.gardenCapture`](cmd-transport.md#play-gardencapture).
 
 ## play.gardenTool
 
@@ -563,15 +879,21 @@ See also: [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.gardenCapt
 play.gardenTool tool=TEXT
 ```
 
-Pick what to place in the Sound Garden: STONE, REED, FIREFLY, or ERASE.
+Chooses what a click puts in the garden studio.
 
 Table: Arguments of play.gardenTool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tool` | string | Yes |  |  |  |
+| `tool` | string | Yes | STONE, REED, FIREFLY, ERASE |  | `"STONE"` plays a short, loud note and `"REED"` a long, soft one an octave lower. `"FIREFLY"` moves about and sounds the plants, and `"ERASE"` removes one. |
 
-See also: [`play.gardenCapture`](cmd-transport.md#play-gardencapture), [`play.gardenClear`](cmd-transport.md#play-gardenclear), [`play.gardenWeather`](cmd-transport.md#play-gardenweather), [`play.pocketMode`](cmd-transport.md#play-pocketmode).
+```spl alone
+play.gardenTool tool="REED"
+```
+
+The song does not change.
+
+See also: [`play.gardenCapture`](cmd-transport.md#play-gardencapture), [`play.gardenWeather`](cmd-transport.md#play-gardenweather).
 
 ## play.gardenWeather
 
@@ -579,15 +901,27 @@ See also: [`play.gardenCapture`](cmd-transport.md#play-gardencapture), [`play.ga
 play.gardenWeather preset=TEXT
 ```
 
-Set the Sound Garden weather, tuning the song key, scale, and tempo.
+Sets the key, the scale and the tempo of the song together, as a weather of the garden studio.
 
 Table: Arguments of play.gardenWeather
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `preset` | string | Yes |  |  |  |
+| `preset` | string | Yes | DAWN, RAIN, DUSK, BLOOM |  | `"DAWN"` is C major at 104 beats per minute, `"RAIN"` D Dorian at 88, `"DUSK"` A minor at 96, and `"BLOOM"` F Lydian at 116. |
 
-See also: [`play.gardenClear`](cmd-transport.md#play-gardenclear), [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`play.pocketOct`](cmd-transport.md#play-pocketoct).
+Changes: `song.key`, `song.scale` and `song.bpm`.
+
+```spl alone
+play.gardenWeather preset="RAIN"
+```
+
+```result
+song.bpm: was 120, now 88
+song.key: was 0, now 2
+song.scale: was "MINOR", now "DORIAN"
+```
+
+See also: [`song.key`](cmd-song.md#song-key), [`song.bpm`](cmd-song.md#song-bpm), [`play.gardenCapture`](cmd-transport.md#play-gardencapture).
 
 ## play.pocketMode
 
@@ -595,15 +929,21 @@ See also: [`play.gardenClear`](cmd-transport.md#play-gardenclear), [`play.garden
 play.pocketMode mode=TEXT
 ```
 
-Switch Pocket Instrument between HARP, RIBBON, and PADS.
+Chooses the surface of the pocket studio.
 
 Table: Arguments of play.pocketMode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `mode` | string | Yes |  |  |  |
+| `mode` | string | Yes | HARP, RIBBON, PADS |  | `"HARP"` has strings, `"RIBBON"` a strip to slide along, and `"PADS"` squares to press. |
 
-See also: [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.gardenWeather`](cmd-transport.md#play-gardenweather), [`play.pocketOct`](cmd-transport.md#play-pocketoct), [`play.pocketVoice`](cmd-transport.md#play-pocketvoice).
+```spl alone
+play.pocketMode mode="PADS"
+```
+
+The song does not change.
+
+See also: [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.pocketOct`](cmd-transport.md#play-pocketoct).
 
 ## play.pocketOct
 
@@ -611,15 +951,22 @@ See also: [`play.gardenTool`](cmd-transport.md#play-gardentool), [`play.gardenWe
 play.pocketOct d=WHOLE
 ```
 
-Shift the Pocket Instrument range up or down one octave.
+Moves the notes of the pocket studio by an octave, up to 2 octaves from their usual place.
 
 Table: Arguments of play.pocketOct
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes | -1 or 1 |  | 1 goes up an octave and -1 goes down. |
 
-See also: [`play.gardenWeather`](cmd-transport.md#play-gardenweather), [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.run`](cmd-transport.md#play-run).
+```spl alone
+play.pocketOct d=1
+play.pocketOct d=-1
+```
+
+The song does not change.
+
+See also: [`play.pocketMode`](cmd-transport.md#play-pocketmode).
 
 ## play.pocketVoice
 
@@ -627,15 +974,19 @@ See also: [`play.gardenWeather`](cmd-transport.md#play-gardenweather), [`play.po
 play.pocketVoice preset=TEXT
 ```
 
-Load a physically modeled instrument voice onto the active track.
+Gives the selected track one of the instruments of the pocket studio. A drum track becomes a melodic one.
 
 Table: Arguments of play.pocketVoice
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `preset` | string | Yes |  |  |  |
+| `preset` | string | Yes | PIANO, MARIMBA, GUITAR, STRINGS, BRASS, FLUTE |  | The instrument. |
 
-See also: [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`play.pocketOct`](cmd-transport.md#play-pocketoct), [`play.run`](cmd-transport.md#play-run), [`play.solarChord`](cmd-transport.md#play-solarchord).
+Needs: a track that is not an audio track.
+
+This command has no example here. It loads its instruments with `sound.builtGm`, which the program refuses at present, so the sound of the track stays as it was.
+
+See also: [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`sound.gm`](cmd-sound.md#sound-gm).
 
 ## play.run
 
@@ -643,15 +994,23 @@ See also: [`play.pocketMode`](cmd-transport.md#play-pocketmode), [`play.pocketOc
 play.run [on=WHOLE]
 ```
 
-Start or stop this studio playing by itself, without the song.
+Starts or stops a studio that makes its own notes, the orbits or the garden. The song stops, because the studio plays in its place.
 
 Table: Arguments of play.run
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No |  |  |  |
+| `on` | whole number | No | 0 or 1 |  | 1 starts it and 0 stops it. Without it, the command changes from one to the other. |
 
-See also: [`play.pocketOct`](cmd-transport.md#play-pocketoct), [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.solarChord`](cmd-transport.md#play-solarchord), [`play.solarCommit`](cmd-transport.md#play-solarcommit).
+```spl alone
+go.studios
+play.run on=1
+play.run on=0
+```
+
+The song does not change.
+
+See also: [`transport.toggle`](cmd-transport.md#transport-toggle), [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`play.gardenCapture`](cmd-transport.md#play-gardencapture).
 
 ## play.solarChord
 
@@ -659,15 +1018,21 @@ See also: [`play.pocketOct`](cmd-transport.md#play-pocketoct), [`play.pocketVoic
 play.solarChord [dir=WHOLE]
 ```
 
-Walk the Sun to the next chord in your sequence and hear it.
+Goes to another chord of the song in the orbits studio, and plays it.
 
 Table: Arguments of play.solarChord
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dir` | whole number | No |  |  |  |
+| `dir` | whole number | No | -1 or 1 |  | 1 is the next chord and -1 the one before. Without it, the next. |
 
-See also: [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.run`](cmd-transport.md#play-run), [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`play.solarOrbit`](cmd-transport.md#play-solarorbit).
+```spl alone
+play.solarChord dir=1
+```
+
+The song does not change.
+
+See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [Chords and voices](../chords.md).
 
 ## play.solarCommit
 
@@ -675,9 +1040,24 @@ See also: [`play.pocketVoice`](cmd-transport.md#play-pocketvoice), [`play.run`](
 play.solarCommit
 ```
 
-Stamp the active planetary orbits as Euclidean patterns in the song.
+Writes the orbits into the song: each track that is not muted gets a rhythm of evenly spread hits, on the notes of the chord.
 
-See also: [`play.run`](cmd-transport.md#play-run), [`play.solarChord`](cmd-transport.md#play-solarchord), [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.stageCue`](cmd-transport.md#play-stagecue).
+Changes: the notes in the current pattern of each track that has an orbit, in place of the old ones.
+
+```spl alone
+play.solarOrbit t=1 radius=0.8 steps=5
+play.solarCommit
+```
+
+```result
+song.tracks[0].patterns[0].notes length: was 0, now 4
+song.tracks[1].patterns[0].notes length: was 0, now 5
+song.tracks[2].patterns[0].notes length: was 0, now 3
+song.tracks[3].patterns[0].notes length: was 0, now 7
+and 2 more changes
+```
+
+See also: [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.solarChord`](cmd-transport.md#play-solarchord), [Rhythm from numbers](../rhythm.md).
 
 ## play.solarOrbit
 
@@ -685,17 +1065,27 @@ See also: [`play.run`](cmd-transport.md#play-run), [`play.solarChord`](cmd-trans
 play.solarOrbit t=WHOLE [radius=NUMBER] [steps=WHOLE]
 ```
 
-Move a planet orbit to adjust pitch register, rhythm density, and room depth.
+Moves the orbit of a track in the orbits studio. A wide orbit is lower and has more of send effect A.
 
 Table: Arguments of play.solarOrbit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
-| `radius` | number | No |  |  |  |
-| `steps` | whole number | No |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `radius` | number | No | 0.22 to 0.94 |  | The size of the orbit. Under 0.4 the notes go up an octave, and over 0.72 they go down one. Without it, the size stays. |
+| `steps` | whole number | No | 1 to 12 |  | The number of notes in one turn. Without it, the size decides: a small orbit has more. |
 
-See also: [`play.solarChord`](cmd-transport.md#play-solarchord), [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`play.stageCue`](cmd-transport.md#play-stagecue), [`play.stageEnergy`](cmd-transport.md#play-stageenergy).
+Changes: the send of the track to effect A. The notes change with `play.solarCommit`.
+
+```spl alone
+play.solarOrbit t=2 radius=0.8 steps=5
+```
+
+```result
+song.tracks[2].sends[0]: was 0, now 54
+```
+
+See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`track.send`](cmd-track.md#track-send).
 
 ## play.stageCue
 
@@ -703,15 +1093,30 @@ See also: [`play.solarChord`](cmd-transport.md#play-solarchord), [`play.solarCom
 play.stageCue cue=TEXT
 ```
 
-Conduct the whole ensemble with an instant stage cue.
+Changes the whole band at once in the bandstand studio.
 
 Table: Arguments of play.stageCue
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `cue` | string | Yes |  |  |  |
+| `cue` | string | Yes | POCKET, BREAK, SWELL, SOLO, FILL |  | `"POCKET"` plays every track at an even level. `"BREAK"` leaves only the drums and the first track. `"SWELL"` makes everyone louder, with more of send effect A, and `"SOLO"` brings the selected track forward. `"FILL"` turns the fill steps on or off. |
 
-See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`play.stagePos`](cmd-transport.md#play-stagepos).
+Changes: the mute, the level and the first send of the tracks.
+
+```spl alone
+track.select t=5
+play.stageCue cue="SOLO"
+```
+
+```result
+song.tracks[0].level: was 80, now 48
+song.tracks[1].level: was 80, now 48
+song.tracks[2].level: was 80, now 48
+song.tracks[3].level: was 80, now 48
+and 4 more changes
+```
+
+See also: [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`track.mute`](cmd-track.md#track-mute), [`transport.fill`](cmd-transport.md#transport-fill).
 
 ## play.stageEnergy
 
@@ -719,15 +1124,26 @@ See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`play.solarO
 play.stageEnergy t=WHOLE
 ```
 
-Cycle a player through REST, SPARSE, POCKET, and SOLO energy.
+Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.
 
 Table: Arguments of play.stageEnergy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
 
-See also: [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.stageCue`](cmd-transport.md#play-stagecue), [`play.stagePos`](cmd-transport.md#play-stagepos), [`play.storyCaption`](cmd-transport.md#play-storycaption).
+Changes: the mute and the level of the track.
+
+```spl alone
+play.stageEnergy t=2
+say song.tracks[2].level
+```
+
+```result
+82
+```
+
+See also: [`play.stageCue`](cmd-transport.md#play-stagecue), [`track.level`](cmd-track.md#track-level).
 
 ## play.stagePos
 
@@ -735,17 +1151,29 @@ See also: [`play.solarOrbit`](cmd-transport.md#play-solarorbit), [`play.stageCue
 play.stagePos t=WHOLE x=NUMBER y=NUMBER
 ```
 
-Place a musician on the stage for stereo pan, level, and hall depth.
+Places a player on the stage of the bandstand studio. A player at the back is softer and has more of send effect A.
 
 Table: Arguments of play.stagePos
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `t` | whole number | Yes |  |  |  |
-| `x` | number | Yes |  |  |  |
-| `y` | number | Yes |  |  |  |
+| `t` | whole number | Yes |  |  | The track, counted from 0. |
+| `x` | number | Yes | -1 to 1 |  | The place from left to right: -1 is the left, 0 the middle and 1 the right. |
+| `y` | number | Yes | 0.04 to 0.96 |  | The distance: 0.04 is the front of the stage and 0.96 the back. |
 
-See also: [`play.stageCue`](cmd-transport.md#play-stagecue), [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`play.storyCaption`](cmd-transport.md#play-storycaption), [`play.storyKeep`](cmd-transport.md#play-storykeep).
+Changes: the pan, the level and the first send of the track.
+
+```spl alone
+play.stagePos t=2 x=-0.5 y=0.3
+```
+
+```result
+song.tracks[2].level: was 80, now 70
+song.tracks[2].pan: was 0, now -50
+song.tracks[2].sends[0]: was 0, now 23
+```
+
+See also: [`track.pan`](cmd-track.md#track-pan), [`go.place`](cmd-view.md#go-place), [`play.stageCue`](cmd-transport.md#play-stagecue).
 
 ## play.storyCaption
 
@@ -753,16 +1181,22 @@ See also: [`play.stageCue`](cmd-transport.md#play-stagecue), [`play.stageEnergy`
 play.storyCaption k=WHOLE [text=TEXT]
 ```
 
-Write a lyric or story cue on this Storyboard panel.
+Writes the line of text on a panel of the storyboard studio.
 
 Table: Arguments of play.storyCaption
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `text` | string | No |  |  |  |
+| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
+| `text` | string | No |  |  | The text, up to 64 characters. Without it, a window asks for it. |
 
-See also: [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`play.stagePos`](cmd-transport.md#play-stagepos), [`play.storyKeep`](cmd-transport.md#play-storykeep), [`play.storyMood`](cmd-transport.md#play-storymood).
+```spl alone
+play.storyCaption k=0 text="The street before anyone is awake"
+```
+
+The song does not change.
+
+See also: [`play.storyMood`](cmd-transport.md#play-storymood), [`play.storyKeep`](cmd-transport.md#play-storykeep).
 
 ## play.storyKeep
 
@@ -770,9 +1204,21 @@ See also: [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`play.stageP
 play.storyKeep
 ```
 
-Write all four Storyboard chords and scene names into your song.
+Writes the four panels of the storyboard studio into the song: four chords, four scenes with the names of the panels, and four sections.
 
-See also: [`play.stagePos`](cmd-transport.md#play-stagepos), [`play.storyCaption`](cmd-transport.md#play-storycaption), [`play.storyMood`](cmd-transport.md#play-storymood), [`play.storySelect`](cmd-transport.md#play-storyselect).
+Changes: the first chord sequence, the scenes and the sections. Scenes and sections that are missing are added.
+
+```spl alone
+play.storyMood k=2 mood="TWIST"
+play.storyKeep
+```
+
+```result
+song.sections length: was 1, now 4
+song.scenes length: was 1, now 4
+```
+
+See also: [`play.storyMood`](cmd-transport.md#play-storymood), [`go.arrange`](cmd-view.md#go-arrange), [The timeline](../timeline.md).
 
 ## play.storyMood
 
@@ -780,16 +1226,26 @@ See also: [`play.stagePos`](cmd-transport.md#play-stagepos), [`play.storyCaption
 play.storyMood k=WHOLE mood=TEXT
 ```
 
-Change a Storyboard panel chord: BRIGHTER, DARKER, or TWIST.
+Changes the chord of a panel in the storyboard studio, and plays it.
 
 Table: Arguments of play.storyMood
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `mood` | string | Yes |  |  |  |
+| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. It has the chord at that place in the first sequence. |
+| `mood` | string | Yes | BRIGHTER, DARKER, TWIST |  | `"BRIGHTER"` makes the chord major, or adds a note to a major one. `"DARKER"` makes it minor, and `"TWIST"` replaces it with a chord from outside the usual ones. |
 
-See also: [`play.storyCaption`](cmd-transport.md#play-storycaption), [`play.storyKeep`](cmd-transport.md#play-storykeep), [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.subwayClear`](cmd-transport.md#play-subwayclear).
+Changes: one chord of the first chord sequence of the song.
+
+```spl alone
+play.storyMood k=1 mood="DARKER"
+```
+
+```result
+song.progs[0].chords[1].q: was "MAJ", now "M7"
+```
+
+See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.storyKeep`](cmd-transport.md#play-storykeep), [Chords and voices](../chords.md).
 
 ## play.storySelect
 
@@ -797,15 +1253,21 @@ See also: [`play.storyCaption`](cmd-transport.md#play-storycaption), [`play.stor
 play.storySelect k=WHOLE
 ```
 
-Select a Storyboard panel and hear its chord.
+Chooses a panel of the storyboard studio and plays its chord.
 
 Table: Arguments of play.storySelect
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes | 0 to 3 |  | The panel, counted from 0. |
 
-See also: [`play.storyKeep`](cmd-transport.md#play-storykeep), [`play.storyMood`](cmd-transport.md#play-storymood), [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subwayCommit`](cmd-transport.md#play-subwaycommit).
+```spl alone
+play.storySelect k=2
+```
+
+The song does not change.
+
+See also: [`play.storyMood`](cmd-transport.md#play-storymood).
 
 ## play.subwayClear
 
@@ -813,9 +1275,15 @@ See also: [`play.storyKeep`](cmd-transport.md#play-storykeep), [`play.storyMood`
 play.subwayClear
 ```
 
-Clear the plotted Subway chord stops to start a fresh route.
+Removes every stop from the route in the subway studio. The chords of the song stay as they are.
 
-See also: [`play.storyMood`](cmd-transport.md#play-storymood), [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayLine`](cmd-transport.md#play-subwayline).
+```spl alone
+play.subwayClear
+```
+
+The song does not change.
+
+See also: [`play.subwayStop`](cmd-transport.md#play-subwaystop), [`play.subwayLine`](cmd-transport.md#play-subwayline).
 
 ## play.subwayCommit
 
@@ -823,9 +1291,24 @@ See also: [`play.storyMood`](cmd-transport.md#play-storymood), [`play.storySelec
 play.subwayCommit
 ```
 
-Write the plotted Harmonic Subway stops into your song chord sequence.
+Writes the route of the subway studio into the song: each stop becomes one chord of 4 beats.
 
-See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subwayLine`](cmd-transport.md#play-subwayline), [`play.subwayStop`](cmd-transport.md#play-subwaystop).
+Needs: a route with at least one stop. Changes: the first chord sequence of the song, in place of its chords.
+
+```spl alone
+play.subwayLine line="BLUE"
+play.subwayCommit
+```
+
+```result
+song.progs[0].chords[0].deg: was "I", now "II"
+song.progs[0].chords[0].q: was "MIN", now "M7"
+song.progs[0].chords[0].beats: was 8, now 4
+song.progs[0].chords[1].deg: was "VI", now "V"
+and 8 more changes
+```
+
+See also: [`play.subwayLine`](cmd-transport.md#play-subwayline), [`play.subwayStop`](cmd-transport.md#play-subwaystop), [Chords and voices](../chords.md).
 
 ## play.subwayLine
 
@@ -833,15 +1316,21 @@ See also: [`play.storySelect`](cmd-transport.md#play-storyselect), [`play.subway
 play.subwayLine line=TEXT
 ```
 
-Load a signature transit chord progression line onto the Subway map.
+Fills the route of the subway studio with a known chord sequence, and plays its first chord.
 
 Table: Arguments of play.subwayLine
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `line` | string | Yes |  |  |  |
+| `line` | string | Yes | GOLD, BLUE, CORAL, GREEN |  | The line. `"GOLD"` is the chords on steps 1, 5, 6 and 4 of the scale, and `"BLUE"` on 2, 5, 1 and 6. `"CORAL"` is 1, a flat 6, a flat 7 and 1, and `"GREEN"` is 6, 4, 1 and 3. |
 
-See also: [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayStop`](cmd-transport.md#play-subwaystop).
+```spl alone
+play.subwayLine line="GOLD"
+```
+
+The song does not change.
+
+See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayStop`](cmd-transport.md#play-subwaystop).
 
 ## play.subwayStop
 
@@ -849,15 +1338,27 @@ See also: [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subway
 play.subwayStop i=WHOLE
 ```
 
-Hear this chord station and add it to your Harmonic Subway route.
+Plays the chord of a station and adds it to the end of the route. A route holds 8 stops, and the ninth removes the first.
 
 Table: Arguments of play.subwayStop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes | 0 to 9 |  | The station, counted from 0. In order, their chords stand on steps 1, 6, 4, 5, 2 and 3 of the scale. Then come a flat 6, a flat 7, a minor 4, and the first chord again with an added ninth. |
 
-See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayLine`](cmd-transport.md#play-subwayline).
+```spl alone
+play.subwayClear
+play.subwayStop i=0
+play.subwayStop i=8
+play.subwayStop i=3
+play.subwayCommit
+```
+
+```result
+song.progs[0].chords length: was 4, now 3
+```
+
+See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subwayClear`](cmd-transport.md#play-subwayclear), [`play.subwayLine`](cmd-transport.md#play-subwayline).
 
 ## transport.fill
 
@@ -865,15 +1366,22 @@ See also: [`play.subwayCommit`](cmd-transport.md#play-subwaycommit), [`play.subw
 transport.fill on=TRUE
 ```
 
-Hold to play the fill steps.
+Turns the fill on or off. While it is on, notes with the condition FILL play, and notes with NOT FILL are silent.
 
 Table: Arguments of transport.fill
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | true or false | Yes |  |  |  |
+| `on` | true or false | Yes |  |  | `true` starts the fill and `false` ends it. |
 
-See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro`](cmd-transport.md#transport-metro).
+```spl alone
+transport.fill on=true
+transport.fill on=false
+```
+
+The song does not change.
+
+See also: [`sel.field`](cmd-select.md#sel-field), [`play.stageCue`](cmd-transport.md#play-stagecue), [Playing live](../live.md).
 
 ## transport.loop
 
@@ -881,9 +1389,16 @@ See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro
 transport.loop
 ```
 
-Loop INTRO B from its start.
+Plays the current scene again and again. If the song is playing, the scene that sounds now starts to loop at the next bar. A scene that loops already goes on.
 
-See also: [`transport.fill`](cmd-transport.md#transport-fill), [`transport.metro`](cmd-transport.md#transport-metro), [`transport.play`](cmd-transport.md#transport-play).
+```spl alone
+transport.loop
+transport.stop
+```
+
+The song does not change.
+
+See also: [`transport.play`](cmd-transport.md#transport-play), [`scene.launch`](cmd-arrange.md#scene-launch), [`transport.rec`](cmd-transport.md#transport-rec).
 
 ## transport.metro
 
@@ -891,9 +1406,16 @@ See also: [`transport.fill`](cmd-transport.md#transport-fill), [`transport.metro
 transport.metro
 ```
 
-Metronome on or off.
+Turns the metronome on or off.
 
-See also: [`transport.fill`](cmd-transport.md#transport-fill), [`transport.loop`](cmd-transport.md#transport-loop), [`transport.play`](cmd-transport.md#transport-play), [`transport.rec`](cmd-transport.md#transport-rec).
+```spl alone
+transport.metro
+transport.metro
+```
+
+The song does not change.
+
+See also: [`transport.rec`](cmd-transport.md#transport-rec), [`song.bpm`](cmd-song.md#song-bpm).
 
 ## transport.play
 
@@ -901,9 +1423,16 @@ See also: [`transport.fill`](cmd-transport.md#transport-fill), [`transport.loop`
 transport.play
 ```
 
-Play the song from here.
+Plays the song from the chosen section, or stops it if it is playing. If a scene loops, the song takes over at the next bar.
 
-See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro`](cmd-transport.md#transport-metro), [`transport.rec`](cmd-transport.md#transport-rec), [`transport.stop`](cmd-transport.md#transport-stop).
+```spl alone
+transport.play
+transport.stop
+```
+
+The song does not change.
+
+See also: [`transport.toggle`](cmd-transport.md#transport-toggle), [`transport.loop`](cmd-transport.md#transport-loop), [`section.launch`](cmd-arrange.md#section-launch).
 
 ## transport.rec
 
@@ -911,9 +1440,16 @@ See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro
 transport.rec
 ```
 
-Record into the looping scene.
+Turns recording on or off. What you play goes into the patterns of the scene that loops. With the music stopped, recording starts at the next **LOOP SCENE**.
 
-See also: [`transport.metro`](cmd-transport.md#transport-metro), [`transport.play`](cmd-transport.md#transport-play), [`transport.stop`](cmd-transport.md#transport-stop), [`transport.toggle`](cmd-transport.md#transport-toggle).
+```spl alone
+transport.rec
+transport.rec
+```
+
+The song does not change.
+
+See also: [`transport.loop`](cmd-transport.md#transport-loop), [`transport.metro`](cmd-transport.md#transport-metro), [`perform.record`](cmd-transport.md#perform-record).
 
 ## transport.stop
 
@@ -921,9 +1457,17 @@ See also: [`transport.metro`](cmd-transport.md#transport-metro), [`transport.pla
 transport.stop
 ```
 
-Stop, and release every note.
+Stops the music and ends every note. The song stays at the section where it stopped, and a second call returns to the first section.
 
-See also: [`transport.play`](cmd-transport.md#transport-play), [`transport.rec`](cmd-transport.md#transport-rec), [`transport.toggle`](cmd-transport.md#transport-toggle).
+```spl alone
+transport.play
+transport.stop
+transport.stop
+```
+
+The song does not change.
+
+See also: [`transport.play`](cmd-transport.md#transport-play), [`transport.toggle`](cmd-transport.md#transport-toggle).
 
 ## transport.toggle
 
@@ -931,6 +1475,20 @@ See also: [`transport.play`](cmd-transport.md#transport-play), [`transport.rec`]
 transport.toggle
 ```
 
-Play or stop (SPACE).
+Stops the music if it plays. If not, starts the song or the scene, whichever played last. The space bar does this.
 
-See also: [`transport.rec`](cmd-transport.md#transport-rec), [`transport.stop`](cmd-transport.md#transport-stop).
+```spl alone
+transport.toggle
+transport.toggle
+```
+
+The song does not change.
+
+See also: [`transport.play`](cmd-transport.md#transport-play), [`transport.loop`](cmd-transport.md#transport-loop), [`transport.stop`](cmd-transport.md#transport-stop).
+
+## Related topics
+
+- [A first song in five minutes](../first-song.md)
+- [Playing live](../live.md)
+- [Automation](../automation.md)
+- [Chords and voices](../chords.md)

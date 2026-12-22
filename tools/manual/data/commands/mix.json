@@ -179,7 +179,7 @@
    "see": ["mix.path", "place.orbit"]
   },
   "fx.type": {
-   "about": "Chooses a shared effect. Its settings go back to the ones that the effect starts with.",
+   "about": "Chooses a shared effect. The return level, FEED and most settings keep their numbers, which can mean something else in the new effect. Set them again with `fx.param`.",
    "args": {"value": "The effect, by name or by its place in the list, counted from 0."},
    "example": "track.send t=2 k=2 value=40\nfx.type k=2 value=\"PLATE\"",
    "see": ["fx.param", "fx.ret", "track.send", "effects"]

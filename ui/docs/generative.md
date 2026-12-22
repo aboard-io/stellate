@@ -1,12 +1,42 @@
-# Music that writes itself
+# Generative music
 
-<!-- Writing 8 -->
+<!-- guide -->
 
-Give a script some rules and some dice and it will play all day. The dice here start from the same number every time a box runs, so a piece you like is a piece you can keep.
+Generative music comes from a set of rules. You write the rules, and a script works out the notes. Many rules use chance, and a seed makes the same chances come out again.
 
-## A walk
+## Purpose
 
-Each step goes up or down a little. That is all. `randint(a, b)` is a whole number from a to b, and `rand()` is a number from 0 to 1.
+Use these methods to find material that you would not write by hand, or to make long pieces from a few numbers. The result is an ordinary pattern, so you can keep a good one and change it in [the note editor](notes.md).
+
+To get a whole song in a style, use [the composer](genres.md). To vary a pattern from bar to bar, use [mangles](mangles.md), which work while the song plays.
+
+Table: The methods on this page
+
+| Method | Where the notes come from | Character |
+| --- | --- | --- |
+| Random walk | Each note is a small step from the last | A wandering tune |
+| Weighted choice | A table says which note may follow which | A tune with habits |
+| Cellular automaton | A row of cells grows by a rule | Textures that repeat and break |
+| Phasing | Two copies of a figure move apart | Slow change with no new notes |
+| Mangles with chance | The program decides as the pattern plays | Small variation |
+
+## Chance and seeds
+
+`randint(a, b)` gives a whole number from a to b, and `rand()` gives a number from 0 to 1. [`seed`](ref/functions.md#seed) sets where the numbers start. A cell starts from the same numbers each time it runs, so a piece that you like comes out the same again.
+
+To look for a version that you like:
+
+1. Click the run button of a cell with a slider named **Seed**.
+   The slider appears.
+2. Click the run button of the cell below it.
+   The piece plays.
+3. Drag the slider to another number.
+   The cell runs again with other numbers.
+4. Write the number down when you hear a version to keep.
+
+## In SPL
+
+This function makes a random walk. Each step goes up or down by at most `stride`. `clamp` keeps the line inside a range of 14 scale steps. The cell shows the walk as a list of numbers.
 
 ```spl
 def walk(steps, stride)
@@ -21,16 +51,20 @@ end
 walk(64, 2)
 ```
 
-## Give it a scale and a band
+### A walk in a scale
+
+[`degree`](ref/lib-theory.md#degree) turns a scale step into a key, so the walk never leaves the scale. The sliders set the size of the steps, the share of silence and the seed.
 
 ```spl
 use "widgets"
 let stride = slider("stride", "Biggest step", 1, 5, 2)
-let gaps = slider("gaps", "Silence", 0, 90, 35)
-let dice = slider("dice", "Which dice", 0, 60, 8)
+let gaps = slider("gaps", "Silence, percent", 0, 90, 35)
+let dice = slider("dice", "Seed", 0, 60, 8)
 ```
 
-```spl
+Listen to how small steps give a tune, and large steps give scattered notes.
+
+```spl staff
 use "songs"
 use "theory"
 song.init
@@ -39,10 +73,7 @@ song.bpm value=96
 song.key value=4
 song.scale value="PENTA MINOR"
 seed(1 + dice.value)
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=2 name="BIG HALL"
 setup(2, 0, "WALKER", 70, [35, 0, 40])
-preset.load for="patch" name="FM PLUCK" t=2
 pattern.len value=64
 let steps_ = walk(64, stride.value)
 let notes = []
@@ -53,15 +84,41 @@ for d in steps_ as i
 end
 note.add notes=notes
 setup(3, 0, "GROUND", 60, [0, 0, 50])
-preset.load for="patch" name="GLASS PAD" t=3
 phrase.put t=3 bar=1 bars=4 text="[e2,b2,g3]@16 | [e2,b2,a3]@16 | [d2,a2,g3]@16 | [e2,b2,d4]@16"
 ```
 
-`seed` starts the dice somewhere else. Change **Which dice** and you get another walk with the same manners.
+### A table of what follows
 
-## A row of cells
+In a table of weights, each scale step has a list of steps that may follow it. A step that appears twice in a list is twice as likely. This is a Markov chain: the next note depends only on the present one. The slider sets the seed.
 
-A line of cells is on or off. Each new line is made from the one above: a cell looks at itself and its two neighbours, and a rule says what comes next. The rules are numbered 0 to 255, and rule 30 has never been seen to repeat.
+```spl
+let chain = slider("chain", "Seed", 1, 99, 5)
+```
+
+```spl staff
+song.init
+song.name value="HABITS"
+song.bpm value=104
+song.key value=0
+seed(chain.value)
+let follows = [[2, 4, 4, 1], [0, 2, 2], [1, 3, 4, 0], [2, 2, 4], [5, 3, 2, 0], [4, 4, 6], [7, 5], [4, 5, 4]]
+let now = 0
+let tune_ = []
+for i in range(32)
+  push(tune_, {s: i * 2, n: degree("C4", "MAJOR", now), l: 2, v: i % 4 == 0 ? 100 : 78})
+  let next_ = follows[now]
+  now = next_[randint(0, len(next_) - 1)]
+end
+setup(2, 0, "HABITS", 70, [0, 0, 20])
+pattern.len value=64
+note.add notes=tune_
+```
+
+Step 1 often goes to step 5, and step 7 goes to the octave. Listen for these two moves, which return again and again. Change a list in the table to give the tune other habits.
+
+### A row of cells
+
+In a cellular automaton, each cell in a row is on or off. The next row comes from the one above it: a cell looks at itself and its two neighbours, and a rule gives its new state. There are 256 rules, numbered 0 to 255. This cell draws rule 30 as text.
 
 ```spl
 def grow(rule, width, rows)
@@ -90,20 +147,18 @@ for row in grow(30, 31, 14)
 end
 ```
 
-Turn it on its side and each line is a moment. Where a cell is on, a key sounds.
+The next cell turns each row into a moment of time. Where a cell is on, a key of the scale plays. Choose another rule in the first cell, and listen for the point where the pattern starts to repeat.
 
 ```spl
 let rule = choice("rule", "Rule", ["30", "54", "60", "90", "110", "150"], 3)
-let grain = choice("grain", "Sound", ["KALIMBA", "FM6 VIBRAPHONE", "TABLE BELLS", "KS PLUCK"], 0)
+let speed_ = slider("speed_", "Tempo", 60, 160, 116)
 ```
 
 ```spl
 song.init
 song.name value="CELLS"
-song.bpm value=116
-preset.load for="fx" slot=2 name="BIG HALL"
+song.bpm value=speed_.value
 setup(2, 0, "CELLS", 54, [20, 0, 40])
-preset.load for="patch" name=["KALIMBA", "FM6 VIBRAPHONE", "TABLE BELLS", "KS PLUCK"][grain.value] t=2
 pattern.len value=64
 let cells = []
 for row in grow([30, 54, 60, 90, 110, 150][rule.value], 13, 32) as i
@@ -116,9 +171,9 @@ end
 note.add notes=cells
 ```
 
-## Phasing
+### Two players who move apart
 
-Two players repeat the same twelve notes. One of them slips a step ahead now and then. No note is ever changed, yet new tunes keep falling out of the gap between them.
+Two tracks repeat the same twelve notes. After every second time through, the second track starts one step later in the figure. No note changes, but the pairs of notes do. Listen for tunes that neither track plays alone.
 
 ```spl
 song.init
@@ -135,18 +190,16 @@ for bar in range(16)
 end
 for x in [[2, one, -60], [3, two, 60]]
   setup(x[0], 0, x[0] == 2 ? "STEADY" : "SLIPPING", 66, [0, 0, 20])
-  preset.load for="patch" name="WOOD BAR" t=x[0]
   track.pan t=x[0] value=x[2]
   pattern.len value=192
   note.add notes=x[1]
 end
-preset.load for="fx" slot=2 name="SMALL HALL"
 section.bars k=0 bars=12
 ```
 
-## Mangles: dice inside the pattern
+### Chance inside a pattern
 
-Everything above worked its notes out once. A mangle works them out as the pattern plays, so the written part stays simple. Here four held notes go through two of them.
+The methods above work out the notes once. A mangle works them out while the pattern plays, so the written part stays plain. Here a held chord goes through an arpeggio and a change of timing.
 
 ```spl
 song.init
@@ -155,12 +208,24 @@ song.bpm value=120
 song.key value=0
 song.scale value="DORIAN"
 setup(2, 0, "ARP", 64, [30, 0, 35])
-preset.load for="patch" name="SYNTH PLUCK" t=2
-preset.load for="fx" slot=0 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="BIG HALL"
 phrase.put t=2 bar=1 bars=1 text="[c3,eb3,g3,d4]@16"
 mangle.add type="ARP"
 mangle.param i=0 k="oct" value=2
 mangle.param i=0 k="rate" value=1
 mangle.add type="HUMANIZE"
 ```
+
+A single note can also have a chance to play, from 0 to 100%. It is the field `p` of [a note](notes.md#in-spl), and the **PROB** lane of the note editor.
+
+## Notes
+
+- A pattern holds up to 256 steps. For a longer piece, write several patterns and give each one a section.
+- A script with no `seed` still gives the same result each time, because every run starts from the same number.
+- A mangle uses the seed of the song, and its chances are the same each time you play the same bar.
+
+## Related topics
+
+- [Mangles and transform lanes](mangles.md): variation that happens as the song plays.
+- [Rhythm from numbers](rhythm.md): Euclidean rhythms and patterns of different lengths.
+- [Counterpoint](counterpoint.md): how to search for notes that obey rules.
+- [SPL](spl.md): the language of the cells.

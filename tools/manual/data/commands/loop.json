@@ -56,9 +56,9 @@
    "see": ["loop.rec", "loop.dub", "loop.cc"]
   },
   "loop.undo": {
-   "about": "Takes off the last layer that you added to a loop.",
+   "about": "Takes off the last layer that you added to a loop. If it has no added layers, the recording itself comes off.",
    "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
-   "needs": "a loop with a layer from `loop.dub`",
+   "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recorded layer, which is made in real time from the audio input.",
    "example": "loop.undo k=0",
@@ -83,7 +83,7 @@
    "see": ["loop.rec", "loop.keep"]
   },
   "loop.half": {
-   "about": "Makes a loop half as long.",
+   "about": "Makes a loop half as long by keeping its first half.",
    "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",

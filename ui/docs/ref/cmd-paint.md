@@ -2,98 +2,100 @@
 
 <!-- reference -->
 
-Paint commands.
+The `paint` commands draw the pictures that the video layers show. A picture is 320 by 200 pixels in 256 colors, and it can hold up to 64 frames for an animation.
+
+The commands work on the picture in the selected slot, on the frame that is shown, with the selected tool and colors. There are eight shared slots, counted from 0, and `paint.new` makes more paintings after them. Points are lists of x and y in pixels from the top left corner, so `[160, 100]` is the middle. Color 0 is the key: on a layer whose blend is KEY, the layer below shows through it. A few commands need the paint page to be open, which `go.vid` and then `vid.view value=8` do. The first picture of a song stores its whole video at once, and an example then shows `song.video: added a map`.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`paint.addFrame`](#paint-addframe) | A copy of this frame after it: the next page of the animation. |
-| [`paint.air`](#paint-air) |  |
-| [`paint.beats`](#paint-beats) | How many beats the picture lasts. FREE follows the video clock. |
-| [`paint.bg`](#paint-bg) | The colour the other button draws in, and CLEAR fills with. |
-| [`paint.brush`](#paint-brush) | A brush: round 1. |
-| [`paint.brushColour`](#paint-brushcolour) | Every pixel of your brush but its background in the colour you draw in. |
-| [`paint.brushDouble`](#paint-brushdouble) | Your brush twice as wide and twice as tall. |
-| [`paint.brushFlipX`](#paint-brushflipx) | Flip your brush left to right. |
-| [`paint.brushFlipY`](#paint-brushflipy) | Flip your brush upside down. |
-| [`paint.brushHalve`](#paint-brushhalve) | Your brush half as wide and half as tall. |
-| [`paint.brushHandle`](#paint-brushhandle) | Where you hold your brush: the middle, then each corner in turn. |
-| [`paint.brushOutline`](#paint-brushoutline) | A line one pixel wide round your brush, in the colour you draw in. |
-| [`paint.brushTurn`](#paint-brushturn) | Turn your brush a quarter turn clockwise. |
-| [`paint.clear`](#paint-clear) | The frame filled with the background colour. |
-| [`paint.colour`](#paint-colour) | One of the picture's 256 colours set to a 12-bit red, green and blue. |
-| [`paint.copyColour`](#paint-copycolour) | The drawing colour copied into the background colour's place. |
-| [`paint.cycleAdd`](#paint-cycleadd) | A new cycle over the colours from the background to the drawing colour. |
-| [`paint.cycleDel`](#paint-cycledel) | Take the cycle shown out of the picture. |
-| [`paint.cycleFrom`](#paint-cyclefrom) | The cycle shown set to run from the background to the drawing colour. |
-| [`paint.cyclePreview`](#paint-cyclepreview) | The canvas turns the colours as the picture will play, while it is lit. |
-| [`paint.cycleRange`](#paint-cyclerange) | Which of the picture's cycles the panel shows. |
-| [`paint.cycleSet`](#paint-cycleset) | A setting of the cycle. |
-| [`paint.delFrame`](#paint-delframe) | Take this frame out of the picture. |
-| [`paint.exchange`](#paint-exchange) | Exchange the drawing and background colours (X). |
-| [`paint.fg`](#paint-fg) | The colour you draw in. |
-| [`paint.focus`](#paint-focus) | Hide the tools or bring them back (V). |
-| [`paint.frame`](#paint-frame) | The frame of the picture shown and painted on. |
-| [`paint.freeMask`](#paint-freemask) | Release all protected colours. |
-| [`paint.grab`](#paint-grab) | The box from corner to corner picked up as your brush. |
-| [`paint.guides`](#paint-guides) | Guides over the picture for the edges a TV crops. |
-| [`paint.gun`](#paint-gun) | How much red the drawing colour has, 0 to 15. |
-| [`paint.invertMask`](#paint-invertmask) | Swap protected and paintable colours. |
-| [`paint.key`](#paint-key) | Colour 0, the key, shown as a checker where the picture under will show. |
-| [`paint.magnify`](#paint-magnify) | Twice as big about the point pressed, and from 4X back to the whole picture. |
-| [`paint.makeSafe`](#paint-makesafe) | Each colour too bright or too strong for TV pulled toward its own grey. |
-| [`paint.mode`](#paint-mode) | The brush in the colour, in its own colours, or all of it. |
-| [`paint.move.cyclic`](#paint-move-cyclic) | The last step one short of the end, so the frames loop without a seam. |
-| [`paint.move.draw`](#paint-move-draw) | The brush drawn at every step of the fly, a frame a step from this one. |
-| [`paint.move.dx`](#paint-move-dx) | How far the move goes across, in pixels. |
-| [`paint.move.dy`](#paint-move-dy) | How far the move goes down, in pixels. |
-| [`paint.move.dz`](#paint-move-dz) | How far the move goes into the picture. Below 0 it comes toward you. |
-| [`paint.move.ease`](#paint-move-ease) | How the steps are spaced: evenly, slow away, slow to a stop, or both. |
-| [`paint.move.eye`](#paint-move-eye) | How far the eye is from the picture. Nearer, the perspective is deeper. |
-| [`paint.move.hold`](#paint-move-hold) | Frames after the last step with the brush at rest where it ends, its trail gone. |
-| [`paint.move.place`](#paint-move-place) | HERE, where the move starts or lands, put at a press on the picture. |
-| [`paint.move.play`](#paint-move-play) | The picture's frames flipped through at the beat length or video frame rate. |
-| [`paint.move.preset`](#paint-move-preset) | A ready-made move to start from. |
-| [`paint.move.ramp`](#paint-move-ramp) | A run of this many colours from the colour, a step each (0 is off). |
-| [`paint.move.steps`](#paint-move-steps) | Steps in the move, a frame each (STILL puts them all in one). |
-| [`paint.move.still`](#paint-move-still) | Every step drawn into this frame, a trail on a still picture. |
-| [`paint.move.trails`](#paint-move-trails) | How many steps before each one are drawn with it (64 is every one). |
-| [`paint.move.turnX`](#paint-move-turnx) | Degrees it turns about the across axis, its top tipping toward you. |
-| [`paint.move.turnY`](#paint-move-turny) | Degrees it turns about the upright axis, its right side toward you. |
-| [`paint.move.turnZ`](#paint-move-turnz) | Degrees it spins in its own plane, clockwise. |
-| [`paint.move.way`](#paint-move-way) | From HERE along the move, or the move backwards to land at HERE. |
-| [`paint.move.x`](#paint-move-x) | Where the move starts across the picture, or lands with TO HERE. |
-| [`paint.move.y`](#paint-move-y) | Where the move starts down the picture, or lands with TO HERE. |
-| [`paint.new`](#paint-new) | Make an independent painting for the sequence. |
-| [`paint.onion`](#paint-onion) | Show the previous frame in blue and the next in pink, looping round. |
-| [`paint.opt`](#paint-opt) | A setting of the tool. |
-| [`paint.palette`](#paint-palette) | The palette a new picture has. |
-| [`paint.pan`](#paint-pan) | Move the magnified view down. |
-| [`paint.panel`](#paint-panel) | What the panel under the colours shows. |
-| [`paint.photo.drop`](#paint-photo-drop) | The photo let go, the picture left as it is. |
-| [`paint.photo.import`](#paint-photo-import) | A PNG or JPEG from a file, shown as the picture will have it. |
-| [`paint.photo.keep`](#paint-photo-keep) | The photo as shown becomes this frame of the picture: one undo step. |
-| [`paint.photo.set`](#paint-photo-set) | A setting of the photo. |
-| [`paint.photo.take`](#paint-photo-take) | The frame shown taken up as the photo, to retouch and keep again. |
-| [`paint.pick`](#paint-pick) | The colour under the pointer becomes the one you draw in. |
-| [`paint.pickup`](#paint-pickup) | Drag over a shape to use it as a brush (B). |
-| [`paint.protect`](#paint-protect) | Keep pixels of the selected colour as you paint, press again to release it. |
-| [`paint.rampPreview`](#paint-ramppreview) | Preview a gradient. |
-| [`paint.slot`](#paint-slot) | Choose a painting or a sprite slot. |
-| [`paint.spread`](#paint-spread) | Fill the colours between the drawing colour and background with a gradient. |
-| [`paint.step`](#paint-step) | Go forward one frame ([, ]). |
-| [`paint.stroke`](#paint-stroke) | Draw on the picture with the tool. |
-| [`paint.swap`](#paint-swap) | The two colours exchanged, and their pixels, so the picture looks the same. |
-| [`paint.text.brush`](#paint-text-brush) | The words picked up as your brush, to draw with, turn, or fly in with MOVE. |
-| [`paint.text.face`](#paint-text-face) | The face for the words, from the type ROM, the cartridge or the disk. |
-| [`paint.text.outline`](#paint-text-outline) | A line this many pixels wide round the letters, in the background colour. |
-| [`paint.text.shadow`](#paint-text-shadow) | A shadow this many pixels down and right, in the background colour. |
-| [`paint.text.size`](#paint-text-size) | How tall the capitals are, in pixels. |
-| [`paint.text.words`](#paint-text-words) | What TEXT sets: one line, 40 letters at most. |
-| [`paint.tool`](#paint-tool) | Choose a tool. |
-| [`paint.twitter`](#paint-twitter) | Mark the rows a line one pixel high would flicker on an interlaced TV. |
-| [`paint.zoom`](#paint-zoom) | How much the picture is magnified. |
+| [`paint.addFrame`](#paint-addframe) | Adds a copy of the shown frame after it, and shows the copy. |
+| [`paint.air`](#paint-air) | Shows the picture on a video layer all the time, as the picture the layer plays when no cue changes it. |
+| [`paint.beats`](#paint-beats) | Sets how long the picture takes to play all of its frames. |
+| [`paint.bg`](#paint-bg) | Sets the background color. |
+| [`paint.brush`](#paint-brush) | Chooses the brush that the tools draw with. |
+| [`paint.brushColour`](#paint-brushcolour) | Turns every pixel of the picked-up brush to the drawing color, except its background. |
+| [`paint.brushDouble`](#paint-brushdouble) | Makes the picked-up brush twice as wide and twice as tall. |
+| [`paint.brushFlipX`](#paint-brushflipx) | Mirrors the picked-up brush from left to right. |
+| [`paint.brushFlipY`](#paint-brushflipy) | Turns the picked-up brush upside down as a mirror does. |
+| [`paint.brushHalve`](#paint-brushhalve) | Makes the picked-up brush half as wide and half as tall. |
+| [`paint.brushHandle`](#paint-brushhandle) | Moves the point by which the pointer holds the brush. |
+| [`paint.brushOutline`](#paint-brushoutline) | Adds a line one pixel wide around the picked-up brush, in the drawing color. |
+| [`paint.brushTurn`](#paint-brushturn) | Turns the picked-up brush a quarter turn clockwise. |
+| [`paint.clear`](#paint-clear) | Fills the shown frame with the background color. |
+| [`paint.colour`](#paint-colour) | Sets one color of the picture's palette. |
+| [`paint.copyColour`](#paint-copycolour) | Copies the red, green and blue of one color to another place of the palette. |
+| [`paint.cycleAdd`](#paint-cycleadd) | Adds a color cycle: a run of colors that move along by one place again and again, so that still pixels seem to flow. |
+| [`paint.cycleDel`](#paint-cycledel) | Removes a color cycle from the picture. |
+| [`paint.cycleFrom`](#paint-cyclefrom) | Moves a color cycle to the run between the background color and the drawing color. |
+| [`paint.cyclePreview`](#paint-cyclepreview) | Runs the color cycles on the paint page while the song is stopped, or stops them. |
+| [`paint.cycleRange`](#paint-cyclerange) | Chooses which color cycle the cycle panel shows. |
+| [`paint.cycleSet`](#paint-cycleset) | Changes one setting of a color cycle. |
+| [`paint.delFrame`](#paint-delframe) | Deletes the shown frame from the picture. |
+| [`paint.exchange`](#paint-exchange) | Exchanges the drawing color and the background color. |
+| [`paint.fg`](#paint-fg) | Sets the color that the tools draw in. |
+| [`paint.focus`](#paint-focus) | Hides the tools on the paint page so that the picture fills it, or brings the tools back. |
+| [`paint.frame`](#paint-frame) | Chooses the frame of the picture that is shown and painted on. |
+| [`paint.freeMask`](#paint-freemask) | Releases every protected color, so that painting can change any pixel. |
+| [`paint.grab`](#paint-grab) | Copies a box of the picture and makes it the brush. |
+| [`paint.guides`](#paint-guides) | Shows guide lines over the picture for the edges that a television hides. |
+| [`paint.gun`](#paint-gun) | Sets how much red, green or blue the drawing color has. |
+| [`paint.invertMask`](#paint-invertmask) | Protects the colors that were free, and frees the colors that were protected. |
+| [`paint.key`](#paint-key) | Shows color 0 as a checker pattern on the paint page, to mark where the layer below shows through, or shows it as black again. |
+| [`paint.magnify`](#paint-magnify) | Shows the picture twice as large around a point. |
+| [`paint.makeSafe`](#paint-makesafe) | Moves each color that is too bright or too strong for television toward gray until it is legal. |
+| [`paint.mode`](#paint-mode) | Sets how a picked-up brush puts its pixels on the picture. |
+| [`paint.move.cyclic`](#paint-move-cyclic) | Sets whether the flight stops one step before its end, so that the frames repeat without a pause. |
+| [`paint.move.draw`](#paint-move-draw) | Draws the flight of the brush into the picture. |
+| [`paint.move.dx`](#paint-move-dx) | Sets how far the brush flies across the picture. |
+| [`paint.move.dy`](#paint-move-dy) | Sets how far the brush flies down the picture. |
+| [`paint.move.dz`](#paint-move-dz) | Sets how far the brush flies away into the picture, where it looks smaller. |
+| [`paint.move.ease`](#paint-move-ease) | Sets how the steps of the flight are spaced. |
+| [`paint.move.eye`](#paint-move-eye) | Sets how far the viewer is from the picture. |
+| [`paint.move.hold`](#paint-move-hold) | Sets how many frames the brush rests where it lands, with its trail gone. |
+| [`paint.move.place`](#paint-move-place) | Sets the place where the flight starts or lands, both x and y at once. |
+| [`paint.move.play`](#paint-move-play) | Plays the frames of the picture on the paint page, or stops them. |
+| [`paint.move.preset`](#paint-move-preset) | Sets every number of the flight to a ready-made move. |
+| [`paint.move.ramp`](#paint-move-ramp) | Draws the steps of the flight in a run of colors that begins at the drawing color. |
+| [`paint.move.steps`](#paint-move-steps) | Sets how many times the brush is drawn along the flight. |
+| [`paint.move.still`](#paint-move-still) | Sets whether all steps of the flight are drawn into the shown frame, as a trail on a still picture. |
+| [`paint.move.trails`](#paint-move-trails) | Sets how many earlier steps are drawn again behind the brush in each frame. |
+| [`paint.move.turnX`](#paint-move-turnx) | Sets how far the brush tumbles during the flight, its top edge coming toward the viewer. |
+| [`paint.move.turnY`](#paint-move-turny) | Sets how far the brush turns like a door during the flight, its right edge coming toward the viewer. |
+| [`paint.move.turnZ`](#paint-move-turnz) | Sets how far the brush spins like a wheel during the flight, clockwise. |
+| [`paint.move.way`](#paint-move-way) | Sets whether the brush leaves from the chosen place or lands on it. |
+| [`paint.move.x`](#paint-move-x) | Sets the horizontal place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
+| [`paint.move.y`](#paint-move-y) | Sets the vertical place where the flight of the brush starts, or where it lands when `paint.move.way` is 1. |
+| [`paint.new`](#paint-new) | Makes a painting of its own beside the eight shared slots, and selects it. |
+| [`paint.onion`](#paint-onion) | Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them. |
+| [`paint.opt`](#paint-opt) | Changes one setting of the selected tool. |
+| [`paint.palette`](#paint-palette) | Replaces the whole palette of the picture with a ready-made one. |
+| [`paint.pan`](#paint-pan) | Moves the enlarged view over the picture. |
+| [`paint.panel`](#paint-panel) | Chooses the panel that the paint page shows under the colors. |
+| [`paint.photo.drop`](#paint-photo-drop) | Lets the photo go and leaves the picture as it was. |
+| [`paint.photo.import`](#paint-photo-import) | Asks for a PNG or JPEG file and shows it as the picture could look in 256 colors. |
+| [`paint.photo.keep`](#paint-photo-keep) | Puts the photo, as it is shown, into the frame of the picture. |
+| [`paint.photo.set`](#paint-photo-set) | Changes one setting of how the photo is made into a picture. |
+| [`paint.photo.take`](#paint-photo-take) | Takes the shown frame as the photo, so that the photo settings can change it. |
+| [`paint.pick`](#paint-pick) | Takes the drawing color from a pixel of the picture. |
+| [`paint.pickup`](#paint-pickup) | Selects the tool that picks up part of the picture as a brush. |
+| [`paint.protect`](#paint-protect) | Protects every pixel that has the drawing color, so that painting cannot change it. |
+| [`paint.rampPreview`](#paint-ramppreview) | Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it. |
+| [`paint.slot`](#paint-slot) | Chooses the picture that the other `paint` commands work on. |
+| [`paint.spread`](#paint-spread) | Fills the palette places between two colors with an even gradient from one to the other. |
+| [`paint.step`](#paint-step) | Shows the next frame or the one before. |
+| [`paint.stroke`](#paint-stroke) | Draws on the shown frame with a tool, as a drag of the mouse does. |
+| [`paint.swap`](#paint-swap) | Exchanges two places of the palette, and the pixels that use them. |
+| [`paint.text.brush`](#paint-text-brush) | Picks the words up as the brush, to draw with, to turn or to fly in. |
+| [`paint.text.face`](#paint-text-face) | Chooses the typeface of the words. |
+| [`paint.text.outline`](#paint-text-outline) | Draws a line around the letters in the background color. |
+| [`paint.text.shadow`](#paint-text-shadow) | Draws a shadow below and to the right of the letters in the background color. |
+| [`paint.text.size`](#paint-text-size) | Sets the height of the words. |
+| [`paint.text.words`](#paint-text-words) | Sets the words that the TEXT tool draws and that `paint.text.brush` picks up. |
+| [`paint.tool`](#paint-tool) | Chooses the tool that draws. |
+| [`paint.twitter`](#paint-twitter) | Marks the rows where a line one pixel high flickers on an interlaced television, or removes the marks. |
+| [`paint.zoom`](#paint-zoom) | Sets how large the paint page shows the picture. |
 
 ## paint.addFrame
 
@@ -101,9 +103,22 @@ Table: Commands on this page
 paint.addFrame
 ```
 
-A copy of this frame after it: the next page of the animation.
+Adds a copy of the shown frame after it, and shows the copy. Changing each copy a little makes an animation.
 
-See also: [`paint.air`](cmd-paint.md#paint-air), [`paint.beats`](cmd-paint.md#paint-beats).
+Needs: a picture with fewer than 64 frames, and room in the clip memory.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+```
+
+```result
+song.video.clips[0].n: was 1, now 2
+song.video.clips[0].fd length: was 1, now 2
+```
+
+See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.onion`](cmd-paint.md#paint-onion).
 
 ## paint.air
 
@@ -111,13 +126,28 @@ See also: [`paint.air`](cmd-paint.md#paint-air), [`paint.beats`](cmd-paint.md#pa
 paint.air ch=WHOLE
 ```
 
+Shows the picture on a video layer all the time, as the picture the layer plays when no cue changes it.
+
 Table: Arguments of paint.air
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The video layer, counted from 0. There are four. |
 
-See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.bg`](cmd-paint.md#paint-bg).
+Needs: a picture in the selected slot. Changes: the layer's generator becomes CLIP, its slot becomes the selected slot, and its fader goes to 255.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.air ch=2
+```
+
+```result
+song.video.channels[2].gen: was "CYCLE", now "CLIP"
+song.video.channels[2].fader: was 0, now 255
+```
+
+See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.place`](cmd-video.md#vid-place), [`motion.air`](cmd-motion.md#motion-air).
 
 ## paint.beats
 
@@ -125,16 +155,29 @@ See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.beats`](cmd-p
 paint.beats value=WHOLE [slot=WHOLE]
 ```
 
-How many beats the picture lasts. FREE follows the video clock.
+Sets how long the picture takes to play all of its frames.
 
 Table: Arguments of paint.beats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
-| `slot` | whole number | No |  |  |  |
+| `value` | whole number | Yes | 1 to 16 |  | The length in beats. 0 is FREE: the frames follow the video speed and not the song. |
+| `slot` | whole number | No |  |  | The slot of the picture, counted from 0. Left out, the selected slot. |
 
-See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.air`](cmd-paint.md#paint-air), [`paint.bg`](cmd-paint.md#paint-bg), [`paint.brush`](cmd-paint.md#paint-brush).
+Needs: a picture in the slot.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+paint.beats value=2
+```
+
+```result
+song.video.clips[0].beats: added 2
+```
+
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`vid.fps`](cmd-video.md#vid-fps).
 
 ## paint.bg
 
@@ -142,15 +185,21 @@ See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.air`](cmd-pai
 paint.bg value=WHOLE
 ```
 
-The colour the other button draws in, and CLEAR fills with.
+Sets the background color. The other mouse button draws in it, and `paint.clear` fills with it.
 
 Table: Arguments of paint.bg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 255 |  | The color. It starts at 0, the key. |
 
-See also: [`paint.air`](cmd-paint.md#paint-air), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.brush`](cmd-paint.md#paint-brush), [`paint.brushColour`](cmd-paint.md#paint-brushcolour).
+```spl alone
+paint.bg value=3
+```
+
+The song does not change.
+
+See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.exchange`](cmd-paint.md#paint-exchange).
 
 ## paint.brush
 
@@ -158,15 +207,23 @@ See also: [`paint.air`](cmd-paint.md#paint-air), [`paint.beats`](cmd-paint.md#pa
 paint.brush value=WHOLE
 ```
 
-A brush: round 1.
+Chooses the brush that the tools draw with.
 
 Table: Arguments of paint.brush
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 to 5 are round, 1, 2, 3, 5, 7 and 9 pixels wide. 6 to 9 are square, 2, 4, 6 and 8 pixels wide. -1 is the brush that was picked up. |
 
-See also: [`paint.beats`](cmd-paint.md#paint-beats), [`paint.bg`](cmd-paint.md#paint-bg), [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushDouble`](cmd-paint.md#paint-brushdouble).
+Errors: -1 is refused when no brush has been picked up.
+
+```spl alone
+paint.brush value=4
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.mode`](cmd-paint.md#paint-mode), [`paint.tool`](cmd-paint.md#paint-tool).
 
 ## paint.brushColour
 
@@ -174,9 +231,22 @@ See also: [`paint.beats`](cmd-paint.md#paint-beats), [`paint.bg`](cmd-paint.md#p
 paint.brushColour
 ```
 
-Every pixel of your brush but its background in the colour you draw in.
+Turns every pixel of the picked-up brush to the drawing color, except its background.
 
-See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.brush`](cmd-paint.md#paint-brush), [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.fg value=6
+paint.brushColour
+```
+
+The song does not change.
+
+See also: [`paint.mode`](cmd-paint.md#paint-mode), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline).
 
 ## paint.brushDouble
 
@@ -184,9 +254,21 @@ See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.brush`](cmd-paint.md#pain
 paint.brushDouble
 ```
 
-Your brush twice as wide and twice as tall.
+Makes the picked-up brush twice as wide and twice as tall.
 
-See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy).
+Needs: a picked-up brush that stays within 320 pixels when it is doubled.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushDouble
+```
+
+The song does not change.
+
+See also: [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.brushFlipX
 
@@ -194,9 +276,21 @@ See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.brushColour`](cmd-p
 paint.brushFlipX
 ```
 
-Flip your brush left to right.
+Mirrors the picked-up brush from left to right.
 
-See also: [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushHalve`](cmd-paint.md#paint-brushhalve).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushFlipX
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushTurn`](cmd-paint.md#paint-brushturn).
 
 ## paint.brushFlipY
 
@@ -204,9 +298,21 @@ See also: [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushDo
 paint.brushFlipY
 ```
 
-Flip your brush upside down.
+Turns the picked-up brush upside down as a mirror does.
 
-See also: [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushHandle`](cmd-paint.md#paint-brushhandle).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushFlipY
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushTurn`](cmd-paint.md#paint-brushturn).
 
 ## paint.brushHalve
 
@@ -214,9 +320,21 @@ See also: [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushFl
 paint.brushHalve
 ```
 
-Your brush half as wide and half as tall.
+Makes the picked-up brush half as wide and half as tall.
 
-See also: [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushHandle`](cmd-paint.md#paint-brushhandle), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushHalve
+```
+
+The song does not change.
+
+See also: [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.brushHandle
 
@@ -224,9 +342,21 @@ See also: [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushFlip
 paint.brushHandle
 ```
 
-Where you hold your brush: the middle, then each corner in turn.
+Moves the point by which the pointer holds the brush. It starts in the middle, and each use goes to the next corner and then back to the middle.
 
-See also: [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline), [`paint.brushTurn`](cmd-paint.md#paint-brushturn).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushHandle
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.brushOutline
 
@@ -234,9 +364,22 @@ See also: [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushHalv
 paint.brushOutline
 ```
 
-A line one pixel wide round your brush, in the colour you draw in.
+Adds a line one pixel wide around the picked-up brush, in the drawing color.
 
-See also: [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushHandle`](cmd-paint.md#paint-brushhandle), [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.clear`](cmd-paint.md#paint-clear).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.fg value=2
+paint.brushOutline
+```
+
+The song does not change.
+
+See also: [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.text.outline`](cmd-paint.md#paint-text-outline).
 
 ## paint.brushTurn
 
@@ -244,9 +387,21 @@ See also: [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushHand
 paint.brushTurn
 ```
 
-Turn your brush a quarter turn clockwise.
+Turns the picked-up brush a quarter turn clockwise.
 
-See also: [`paint.brushHandle`](cmd-paint.md#paint-brushhandle), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.colour`](cmd-paint.md#paint-colour).
+Needs: a picked-up brush.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[40, 30], [70, 50]] tool="DRAW" fg=1
+paint.grab pts=[[40, 30], [71, 53]]
+paint.brushTurn
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz).
 
 ## paint.clear
 
@@ -254,9 +409,21 @@ See also: [`paint.brushHandle`](cmd-paint.md#paint-brushhandle), [`paint.brushOu
 paint.clear
 ```
 
-The frame filled with the background colour.
+Fills the shown frame with the background color. Pixels in a protected color stay as they are.
 
-See also: [`paint.brushOutline`](cmd-paint.md#paint-brushoutline), [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.colour`](cmd-paint.md#paint-colour), [`paint.copyColour`](cmd-paint.md#paint-copycolour).
+> **Note:** In an empty slot it makes a new picture with one plain frame.
+
+```spl alone
+paint.slot value=0
+paint.bg value=4
+paint.clear
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.protect`](cmd-paint.md#paint-protect).
 
 ## paint.colour
 
@@ -264,16 +431,25 @@ See also: [`paint.brushOutline`](cmd-paint.md#paint-brushoutline), [`paint.brush
 paint.colour k=WHOLE value=WHOLE
 ```
 
-One of the picture's 256 colours set to a 12-bit red, green and blue.
+Sets one color of the picture's palette. Every pixel in that color changes with it.
 
 Table: Arguments of paint.colour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes | 0 to 255 |  | The place in the palette. |
+| `value` | whole number | Yes | 0 to 4095 |  | Red times 256, plus green times 16, plus blue, each from 0 to 15. |
 
-See also: [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
+```spl alone
+paint.slot value=0
+paint.colour k=6 value=15 * 256 + 8 * 16 + 2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.spread`](cmd-paint.md#paint-spread), [`paint.palette`](cmd-paint.md#paint-palette).
 
 ## paint.copyColour
 
@@ -281,16 +457,27 @@ See also: [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.clear`](cmd
 paint.copyColour [from=WHOLE] [to=WHOLE]
 ```
 
-The drawing colour copied into the background colour's place.
+Copies the red, green and blue of one color to another place of the palette.
 
 Table: Arguments of paint.copyColour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | No |  |  |  |
-| `to` | whole number | No |  |  |  |
+| `from` | whole number | No | 0 to 255 |  | The color to copy. Left out, the drawing color. |
+| `to` | whole number | No | 0 to 255 |  | The place that takes the copy. Left out, the background color. |
 
-See also: [`paint.clear`](cmd-paint.md#paint-clear), [`paint.colour`](cmd-paint.md#paint-colour), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleDel`](cmd-paint.md#paint-cycledel).
+Errors: Refused when both are the same place.
+
+```spl alone
+paint.slot value=0
+paint.copyColour from=1 to=20
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.swap`](cmd-paint.md#paint-swap), [`paint.colour`](cmd-paint.md#paint-colour).
 
 ## paint.cycleAdd
 
@@ -298,9 +485,24 @@ See also: [`paint.clear`](cmd-paint.md#paint-clear), [`paint.colour`](cmd-paint.
 paint.cycleAdd
 ```
 
-A new cycle over the colours from the background to the drawing colour.
+Adds a color cycle: a run of colors that move along by one place again and again, so that still pixels seem to flow. It runs between the background color and the drawing color, eight steps a second.
 
-See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom).
+Needs: a picture with fewer than four cycles.
+
+> **Note:** When both colors are the same, the cycle takes 16 colors.
+
+```spl alone
+paint.slot value=0
+paint.bg value=32
+paint.fg value=47
+paint.cycleAdd
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.spread`](cmd-paint.md#paint-spread).
 
 ## paint.cycleDel
 
@@ -308,15 +510,27 @@ See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.copyColour`](cmd-
 paint.cycleDel [k=WHOLE]
 ```
 
-Take the cycle shown out of the picture.
+Removes a color cycle from the picture. The colors stay where they are.
 
 Table: Arguments of paint.cycleDel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
 
-See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview).
+Needs: a picture with a color cycle.
+
+```spl alone
+paint.slot value=0
+paint.cycleAdd
+paint.cycleDel k=0
+```
+
+```result
+song.video.clips[0].cycle length: was 1, now 0
+```
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd).
 
 ## paint.cycleFrom
 
@@ -324,15 +538,27 @@ See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.cycleAdd`
 paint.cycleFrom [k=WHOLE]
 ```
 
-The cycle shown set to run from the background to the drawing colour.
+Moves a color cycle to the run between the background color and the drawing color.
 
 Table: Arguments of paint.cycleFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
 
-See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview), [`paint.cycleRange`](cmd-paint.md#paint-cyclerange).
+Needs: a picture with a color cycle, and two different colors.
+
+```spl alone
+paint.slot value=0
+paint.cycleAdd
+paint.bg value=64
+paint.fg value=79
+paint.cycleFrom k=0
+```
+
+The song does not change.
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleSet`](cmd-paint.md#paint-cycleset).
 
 ## paint.cyclePreview
 
@@ -340,9 +566,16 @@ See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleDel`](cm
 paint.cyclePreview
 ```
 
-The canvas turns the colours as the picture will play, while it is lit.
+Runs the color cycles on the paint page while the song is stopped, or stops them.
 
-See also: [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cycleRange`](cmd-paint.md#paint-cyclerange), [`paint.cycleSet`](cmd-paint.md#paint-cycleset).
+```spl alone
+paint.slot value=0
+paint.cyclePreview
+```
+
+The song does not change.
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.move.play`](cmd-paint.md#paint-move-play).
 
 ## paint.cycleRange
 
@@ -350,15 +583,25 @@ See also: [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.cycleFrom`](c
 paint.cycleRange value=WHOLE
 ```
 
-Which of the picture's cycles the panel shows.
+Chooses which color cycle the cycle panel shows. The other cycle commands use it when `k` is left out.
 
 Table: Arguments of paint.cycleRange
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The cycle, counted from 0. |
 
-See also: [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview), [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.delFrame`](cmd-paint.md#paint-delframe).
+Needs: a picture with a color cycle.
+
+```spl alone
+paint.slot value=0
+paint.cycleAdd
+paint.cycleRange value=0
+```
+
+The song does not change.
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleSet`](cmd-paint.md#paint-cycleset).
 
 ## paint.cycleSet
 
@@ -366,17 +609,29 @@ See also: [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cyclePrevie
 paint.cycleSet [k=WHOLE] key=TEXT value=WHOLE
 ```
 
-A setting of the cycle.
+Changes one setting of a color cycle.
 
 Table: Arguments of paint.cycleSet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
-| `key` | string | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | No |  |  | The color cycle, counted from 0. Left out, the one the panel shows. |
+| `key` | string | Yes |  |  | "lo" the first color, "hi" the last color, "rate" the speed, "beat" what the speed counts, "rev" the direction or "on". |
+| `value` | whole number | Yes |  |  | "lo", "hi" and "rate" run from 0 to 255. "beat" is 0 for steps a second or 1 for steps a beat. "rev" is 0 for up or 1 for down. "on" is 0 or 1. |
 
-See also: [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview), [`paint.cycleRange`](cmd-paint.md#paint-cyclerange), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.exchange`](cmd-paint.md#paint-exchange).
+Needs: a picture with a color cycle.
+
+```spl alone
+paint.slot value=0
+paint.cycleAdd
+paint.cycleSet k=0 key="rate" value=4
+```
+
+```result
+song.video.clips[0].cycle[0].rate: was 8, now 4
+```
+
+See also: [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview).
 
 ## paint.delFrame
 
@@ -384,9 +639,23 @@ See also: [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview), [`paint.cycle
 paint.delFrame
 ```
 
-Take this frame out of the picture.
+Deletes the shown frame from the picture.
 
-See also: [`paint.cycleRange`](cmd-paint.md#paint-cyclerange), [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.fg`](cmd-paint.md#paint-fg).
+Needs: a picture with two frames or more.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+paint.delFrame
+```
+
+```result
+song.video.clips[0].n: was 2, now 1
+song.video.clips[0].fd length: was 2, now 1
+```
+
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.clear`](cmd-paint.md#paint-clear).
 
 ## paint.exchange
 
@@ -394,9 +663,20 @@ See also: [`paint.cycleRange`](cmd-paint.md#paint-cyclerange), [`paint.cycleSet`
 paint.exchange
 ```
 
-Exchange the drawing and background colours (X).
+Exchanges the drawing color and the background color.
 
-See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.focus`](cmd-paint.md#paint-focus).
+Needs: the paint page.
+
+```spl alone
+go.vid
+vid.view value=8
+paint.fg value=5
+paint.exchange
+```
+
+The song does not change.
+
+See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.bg`](cmd-paint.md#paint-bg), [`paint.swap`](cmd-paint.md#paint-swap).
 
 ## paint.fg
 
@@ -404,15 +684,21 @@ See also: [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.delFrame`](cm
 paint.fg value=WHOLE
 ```
 
-The colour you draw in.
+Sets the color that the tools draw in.
 
 Table: Arguments of paint.fg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 255 |  | The color. It starts at 1, which is white. |
 
-See also: [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.focus`](cmd-paint.md#paint-focus), [`paint.frame`](cmd-paint.md#paint-frame).
+```spl alone
+paint.fg value=6
+```
+
+The song does not change.
+
+See also: [`paint.bg`](cmd-paint.md#paint-bg), [`paint.pick`](cmd-paint.md#paint-pick), [`paint.colour`](cmd-paint.md#paint-colour).
 
 ## paint.focus
 
@@ -420,9 +706,19 @@ See also: [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.exchange`](cm
 paint.focus
 ```
 
-Hide the tools or bring them back (V).
+Hides the tools on the paint page so that the picture fills it, or brings the tools back.
 
-See also: [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.frame`](cmd-paint.md#paint-frame), [`paint.freeMask`](cmd-paint.md#paint-freemask).
+Needs: the paint page.
+
+```spl alone
+go.vid
+vid.view value=8
+paint.focus
+```
+
+The song does not change.
+
+See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.panel`](cmd-paint.md#paint-panel).
 
 ## paint.frame
 
@@ -430,15 +726,28 @@ See also: [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.fg`](cmd-pain
 paint.frame value=WHOLE
 ```
 
-The frame of the picture shown and painted on.
+Chooses the frame of the picture that is shown and painted on.
 
 Table: Arguments of paint.frame
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The frame, counted from 0. |
 
-See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.focus`](cmd-paint.md#paint-focus), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.grab`](cmd-paint.md#paint-grab).
+Needs: a picture with two frames or more.
+
+Errors: A number past the last frame is taken as the last frame.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+paint.frame value=0
+```
+
+The song does not change.
+
+See also: [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.step`](cmd-paint.md#paint-step).
 
 ## paint.freeMask
 
@@ -446,9 +755,17 @@ See also: [`paint.fg`](cmd-paint.md#paint-fg), [`paint.focus`](cmd-paint.md#pain
 paint.freeMask
 ```
 
-Release all protected colours.
+Releases every protected color, so that painting can change any pixel.
 
-See also: [`paint.focus`](cmd-paint.md#paint-focus), [`paint.frame`](cmd-paint.md#paint-frame), [`paint.grab`](cmd-paint.md#paint-grab), [`paint.guides`](cmd-paint.md#paint-guides).
+```spl alone
+paint.fg value=1
+paint.protect
+paint.freeMask
+```
+
+The song does not change.
+
+See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.invertMask`](cmd-paint.md#paint-invertmask).
 
 ## paint.grab
 
@@ -456,15 +773,25 @@ See also: [`paint.focus`](cmd-paint.md#paint-focus), [`paint.frame`](cmd-paint.m
 paint.grab pts=LIST
 ```
 
-The box from corner to corner picked up as your brush.
+Copies a box of the picture and makes it the brush. The brush keeps its own colors and leaves out the background.
 
 Table: Arguments of paint.grab
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
+| `pts` | list | Yes |  |  | Two opposite corners of the box, each a list of x and y in pixels. |
 
-See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.guides`](cmd-paint.md#paint-guides), [`paint.gun`](cmd-paint.md#paint-gun).
+Needs: a picture in the selected slot.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
+paint.grab pts=[[55, 55], [95, 85]]
+```
+
+The song does not change.
+
+See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.mode`](cmd-paint.md#paint-mode), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
 ## paint.guides
 
@@ -472,15 +799,21 @@ See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.freeMask`](cmd-pain
 paint.guides value=WHOLE
 ```
 
-Guides over the picture for the edges a TV crops.
+Shows guide lines over the picture for the edges that a television hides.
 
 Table: Arguments of paint.guides
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 OFF, 1 ACTION for the area where movement is seen, 2 TITLE for the smaller area where words are safe, or 3 BOTH. |
 
-See also: [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.grab`](cmd-paint.md#paint-grab), [`paint.gun`](cmd-paint.md#paint-gun), [`paint.invertMask`](cmd-paint.md#paint-invertmask).
+```spl alone
+paint.guides value=2
+```
+
+The song does not change.
+
+See also: [`paint.twitter`](cmd-paint.md#paint-twitter), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
 
 ## paint.gun
 
@@ -488,16 +821,26 @@ See also: [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.grab`](cmd-pa
 paint.gun gun=WHOLE value=WHOLE
 ```
 
-How much red the drawing colour has, 0 to 15.
+Sets how much red, green or blue the drawing color has. Every pixel in that color changes with it.
 
 Table: Arguments of paint.gun
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `gun` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `gun` | whole number | Yes |  |  | 0 red, 1 green or 2 blue. |
+| `value` | whole number | Yes | 0 to 15 |  | The amount. |
 
-See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.guides`](cmd-paint.md#paint-guides), [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.key`](cmd-paint.md#paint-key).
+```spl alone
+paint.slot value=0
+paint.fg value=6
+paint.gun gun=0 value=15
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.fg`](cmd-paint.md#paint-fg).
 
 ## paint.invertMask
 
@@ -505,9 +848,17 @@ See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.guides`](cmd-paint.md
 paint.invertMask
 ```
 
-Swap protected and paintable colours.
+Protects the colors that were free, and frees the colors that were protected.
 
-See also: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.gun`](cmd-paint.md#paint-gun), [`paint.key`](cmd-paint.md#paint-key), [`paint.magnify`](cmd-paint.md#paint-magnify).
+```spl alone
+paint.fg value=1
+paint.protect
+paint.invertMask
+```
+
+The song does not change.
+
+See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.freeMask`](cmd-paint.md#paint-freemask).
 
 ## paint.key
 
@@ -515,9 +866,15 @@ See also: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.gun`](cmd-paint.m
 paint.key
 ```
 
-Colour 0, the key, shown as a checker where the picture under will show.
+Shows color 0 as a checker pattern on the paint page, to mark where the layer below shows through, or shows it as black again.
 
-See also: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
+```spl alone
+paint.key
+```
+
+The song does not change.
+
+See also: [`vid.blend`](cmd-video.md#vid-blend), [`paint.bg`](cmd-paint.md#paint-bg).
 
 ## paint.magnify
 
@@ -525,15 +882,21 @@ See also: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.invertMask`](cmd-paint.
 paint.magnify pts=LIST
 ```
 
-Twice as big about the point pressed, and from 4X back to the whole picture.
+Shows the picture twice as large around a point. From four times as large it goes back to the whole picture.
 
 Table: Arguments of paint.magnify
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
+| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
 
-See also: [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.key`](cmd-paint.md#paint-key), [`paint.makeSafe`](cmd-paint.md#paint-makesafe), [`paint.mode`](cmd-paint.md#paint-mode).
+```spl alone
+paint.magnify pts=[[160, 100]]
+```
+
+The song does not change.
+
+See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.pan`](cmd-paint.md#paint-pan).
 
 ## paint.makeSafe
 
@@ -541,9 +904,20 @@ See also: [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.key`](cmd
 paint.makeSafe
 ```
 
-Each colour too bright or too strong for TV pulled toward its own grey.
+Moves each color that is too bright or too strong for television toward gray until it is legal.
 
-See also: [`paint.key`](cmd-paint.md#paint-key), [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.mode`](cmd-paint.md#paint-mode), [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic).
+Errors: Refused when every color is legal already.
+
+```spl alone
+paint.slot value=0
+paint.makeSafe
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.palette`](cmd-paint.md#paint-palette), [`paint.guides`](cmd-paint.md#paint-guides).
 
 ## paint.mode
 
@@ -551,15 +925,21 @@ See also: [`paint.key`](cmd-paint.md#paint-key), [`paint.magnify`](cmd-paint.md#
 paint.mode value=WHOLE
 ```
 
-The brush in the colour, in its own colours, or all of it.
+Sets how a picked-up brush puts its pixels on the picture.
 
 Table: Arguments of paint.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 COLOUR draws its shape in the drawing color. 1 MATTE keeps its own colors and leaves out the background. 2 REPLACE puts down the whole box, background included. |
 
-See also: [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.makeSafe`](cmd-paint.md#paint-makesafe), [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
+```spl alone
+paint.mode value=1
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brush`](cmd-paint.md#paint-brush).
 
 ## paint.move.cyclic
 
@@ -567,15 +947,21 @@ See also: [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.makeSafe`](cmd-
 paint.move.cyclic value=WHOLE
 ```
 
-The last step one short of the end, so the frames loop without a seam.
+Sets whether the flight stops one step before its end, so that the frames repeat without a pause.
 
 Table: Arguments of paint.move.cyclic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 1 for on or 0 for off. |
 
-See also: [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.dx`](cmd-paint.md#paint-move-dx).
+```spl alone
+paint.move.cyclic value=1
+```
+
+The song does not change.
+
+See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.play`](cmd-paint.md#paint-move-play).
 
 ## paint.move.draw
 
@@ -583,9 +969,27 @@ See also: [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.dx`](c
 paint.move.draw
 ```
 
-The brush drawn at every step of the fly, a frame a step from this one.
+Draws the flight of the brush into the picture. It starts on the shown frame and adds frames as it needs them.
 
-See also: [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-paint.md#paint-move-dy).
+Errors: Refused when the flight needs more than 64 frames or more clip memory than is free.
+
+> **Note:** The numbers come from the `paint.move` commands. `edit.undo` takes the whole flight back.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
+paint.grab pts=[[55, 55], [95, 85]]
+paint.move.preset value=1
+paint.move.steps value=8
+paint.move.draw
+```
+
+```result
+song.video.clips[0].n: was 1, now 8
+song.video.clips[0].fd length: was 1, now 8
+```
+
+See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.grab`](cmd-paint.md#paint-grab).
 
 ## paint.move.dx
 
@@ -593,15 +997,21 @@ See also: [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.dx
 paint.move.dx value=WHOLE
 ```
 
-How far the move goes across, in pixels.
+Sets how far the brush flies across the picture.
 
 Table: Arguments of paint.move.dx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -1024 to 1024 |  | The distance in pixels. Below 0 it flies to the left. |
 
-See also: [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-paint.md#paint-move-dz).
+```spl alone
+paint.move.dx value=240
+```
+
+The song does not change.
+
+See also: [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
 ## paint.move.dy
 
@@ -609,15 +1019,21 @@ See also: [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.dr
 paint.move.dy value=WHOLE
 ```
 
-How far the move goes down, in pixels.
+Sets how far the brush flies down the picture.
 
 Table: Arguments of paint.move.dy
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -1024 to 1024 |  | The distance in pixels. Below 0 it flies up. |
 
-See also: [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.ease`](cmd-paint.md#paint-move-ease).
+```spl alone
+paint.move.dy value=-80
+```
+
+The song does not change.
+
+See also: [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
 ## paint.move.dz
 
@@ -625,15 +1041,21 @@ See also: [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.dx`](c
 paint.move.dz value=WHOLE
 ```
 
-How far the move goes into the picture. Below 0 it comes toward you.
+Sets how far the brush flies away into the picture, where it looks smaller.
 
 Table: Arguments of paint.move.dz
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -1024 to 4096 |  | The distance. It starts at 2048. Below 0 the brush comes toward the viewer. |
 
-See also: [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.eye`](cmd-paint.md#paint-move-eye).
+```spl alone
+paint.move.dz value=1024
+```
+
+The song does not change.
+
+See also: [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.eye`](cmd-paint.md#paint-move-eye).
 
 ## paint.move.ease
 
@@ -641,15 +1063,21 @@ See also: [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-p
 paint.move.ease value=WHOLE
 ```
 
-How the steps are spaced: evenly, slow away, slow to a stop, or both.
+Sets how the steps of the flight are spaced.
 
 Table: Arguments of paint.move.ease
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 evenly, 1 slow at the start, 2 slow at the end, or 3 slow at both ends. It starts at 2. |
 
-See also: [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.eye`](cmd-paint.md#paint-move-eye), [`paint.move.hold`](cmd-paint.md#paint-move-hold).
+```spl alone
+paint.move.ease value=3
+```
+
+The song does not change.
+
+See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps).
 
 ## paint.move.eye
 
@@ -657,15 +1085,21 @@ See also: [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-p
 paint.move.eye value=WHOLE
 ```
 
-How far the eye is from the picture. Nearer, the perspective is deeper.
+Sets how far the viewer is from the picture. A near viewer sees a deep perspective, and a far one sees almost none.
 
 Table: Arguments of paint.move.eye
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 64 to 1024 |  | The distance. |
 
-See also: [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.hold`](cmd-paint.md#paint-move-hold), [`paint.move.place`](cmd-paint.md#paint-move-place).
+```spl alone
+paint.move.eye value=128
+```
+
+The song does not change.
+
+See also: [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`vid.eye`](cmd-video.md#vid-eye).
 
 ## paint.move.hold
 
@@ -673,15 +1107,24 @@ See also: [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.ease`](cmd
 paint.move.hold value=WHOLE
 ```
 
-Frames after the last step with the brush at rest where it ends, its trail gone.
+Sets how many frames the brush rests where it lands, with its trail gone.
 
 Table: Arguments of paint.move.hold
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 63 |  | The number of frames. |
 
-See also: [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.eye`](cmd-paint.md#paint-move-eye), [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.play`](cmd-paint.md#paint-move-play).
+Needs: `paint.move.still` at 0.
+
+```spl alone
+paint.move.still value=0
+paint.move.hold value=12
+```
+
+The song does not change.
+
+See also: [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.steps`](cmd-paint.md#paint-move-steps).
 
 ## paint.move.place
 
@@ -689,15 +1132,21 @@ See also: [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.eye`](
 paint.move.place pts=LIST
 ```
 
-HERE, where the move starts or lands, put at a press on the picture.
+Sets the place where the flight starts or lands, both x and y at once.
 
 Table: Arguments of paint.move.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
+| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
 
-See also: [`paint.move.eye`](cmd-paint.md#paint-move-eye), [`paint.move.hold`](cmd-paint.md#paint-move-hold), [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.move.preset`](cmd-paint.md#paint-move-preset).
+```spl alone
+paint.move.place pts=[[160, 100]]
+```
+
+The song does not change.
+
+See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.move.way`](cmd-paint.md#paint-move-way).
 
 ## paint.move.play
 
@@ -705,9 +1154,20 @@ See also: [`paint.move.eye`](cmd-paint.md#paint-move-eye), [`paint.move.hold`](c
 paint.move.play
 ```
 
-The picture's frames flipped through at the beat length or video frame rate.
+Plays the frames of the picture on the paint page, or stops them. The song stays where it is.
 
-See also: [`paint.move.hold`](cmd-paint.md#paint-move-hold), [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.ramp`](cmd-paint.md#paint-move-ramp).
+Needs: a picture with two frames or more.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+paint.move.play
+```
+
+The song does not change.
+
+See also: [`paint.beats`](cmd-paint.md#paint-beats), [`paint.step`](cmd-paint.md#paint-step).
 
 ## paint.move.preset
 
@@ -715,15 +1175,21 @@ See also: [`paint.move.hold`](cmd-paint.md#paint-move-hold), [`paint.move.place`
 paint.move.preset value=WHOLE
 ```
 
-A ready-made move to start from.
+Sets every number of the flight to a ready-made move.
 
 Table: Arguments of paint.move.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 SPIN IN, 1 FLY ACROSS, 2 TUMBLE, 3 CARD FLIP, 4 ZOOM AWAY, 5 REVOLVE, 6 SPIRAL or 7 SWOOP IN. |
 
-See also: [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.move.ramp`](cmd-paint.md#paint-move-ramp), [`paint.move.steps`](cmd-paint.md#paint-move-steps).
+```spl alone
+paint.move.preset value=3
+```
+
+The song does not change.
+
+See also: [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.steps`](cmd-paint.md#paint-move-steps).
 
 ## paint.move.ramp
 
@@ -731,15 +1197,24 @@ See also: [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.play
 paint.move.ramp value=WHOLE
 ```
 
-A run of this many colours from the colour, a step each (0 is off).
+Draws the steps of the flight in a run of colors that begins at the drawing color. With a color cycle over the same run, the trail seems to flow.
 
 Table: Arguments of paint.move.ramp
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 32 |  | The number of colors in the run. 0 or 1 keeps one color. |
 
-See also: [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.still`](cmd-paint.md#paint-move-still).
+Needs: `paint.mode` at 0, so that the brush takes the drawing color.
+
+```spl alone
+paint.mode value=0
+paint.move.ramp value=16
+```
+
+The song does not change.
+
+See also: [`paint.mode`](cmd-paint.md#paint-mode), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.move.still`](cmd-paint.md#paint-move-still).
 
 ## paint.move.steps
 
@@ -747,15 +1222,21 @@ See also: [`paint.move.play`](cmd-paint.md#paint-move-play), [`paint.move.preset
 paint.move.steps value=WHOLE
 ```
 
-Steps in the move, a frame each (STILL puts them all in one).
+Sets how many times the brush is drawn along the flight. Each step is a frame, except when `paint.move.still` puts them all in one.
 
 Table: Arguments of paint.move.steps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 1 to 64 |  | The number of steps. It starts at 24. |
 
-See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.ramp`](cmd-paint.md#paint-move-ramp), [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.trails`](cmd-paint.md#paint-move-trails).
+```spl alone
+paint.move.steps value=16
+```
+
+The song does not change.
+
+See also: [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
 ## paint.move.still
 
@@ -763,15 +1244,22 @@ See also: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.ra
 paint.move.still value=WHOLE
 ```
 
-Every step drawn into this frame, a trail on a still picture.
+Sets whether all steps of the flight are drawn into the shown frame, as a trail on a still picture.
 
 Table: Arguments of paint.move.still
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 1 draws every step in one frame. 0 gives each step a frame of its own. |
 
-See also: [`paint.move.ramp`](cmd-paint.md#paint-move-ramp), [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.turnX`](cmd-paint.md#paint-move-turnx).
+```spl alone
+paint.move.still value=1
+paint.move.still value=0
+```
+
+The song does not change.
+
+See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.ramp`](cmd-paint.md#paint-move-ramp).
 
 ## paint.move.trails
 
@@ -779,15 +1267,24 @@ See also: [`paint.move.ramp`](cmd-paint.md#paint-move-ramp), [`paint.move.steps`
 paint.move.trails value=WHOLE
 ```
 
-How many steps before each one are drawn with it (64 is every one).
+Sets how many earlier steps are drawn again behind the brush in each frame.
 
 Table: Arguments of paint.move.trails
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 64 |  | The number of steps. 64 leaves every step behind. |
 
-See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnY`](cmd-paint.md#paint-move-turny).
+Needs: `paint.move.still` at 0.
+
+```spl alone
+paint.move.still value=0
+paint.move.trails value=6
+```
+
+The song does not change.
+
+See also: [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.hold`](cmd-paint.md#paint-move-hold).
 
 ## paint.move.turnX
 
@@ -795,15 +1292,21 @@ See also: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.stil
 paint.move.turnX value=WHOLE
 ```
 
-Degrees it turns about the across axis, its top tipping toward you.
+Sets how far the brush tumbles during the flight, its top edge coming toward the viewer.
 
 Table: Arguments of paint.move.turnX
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -3600 to 3600 |  | The turn in degrees. 360 is once around. |
 
-See also: [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz).
+```spl alone
+paint.move.turnX value=360
+```
+
+The song does not change.
+
+See also: [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.eye`](cmd-paint.md#paint-move-eye).
 
 ## paint.move.turnY
 
@@ -811,15 +1314,21 @@ See also: [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.trai
 paint.move.turnY value=WHOLE
 ```
 
-Degrees it turns about the upright axis, its right side toward you.
+Sets how far the brush turns like a door during the flight, its right edge coming toward the viewer.
 
 Table: Arguments of paint.move.turnY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -3600 to 3600 |  | The turn in degrees. 180 shows its back. |
 
-See also: [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.way`](cmd-paint.md#paint-move-way).
+```spl alone
+paint.move.turnY value=180
+```
+
+The song does not change.
+
+See also: [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.eye`](cmd-paint.md#paint-move-eye).
 
 ## paint.move.turnZ
 
@@ -827,15 +1336,21 @@ See also: [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.tu
 paint.move.turnZ value=WHOLE
 ```
 
-Degrees it spins in its own plane, clockwise.
+Sets how far the brush spins like a wheel during the flight, clockwise.
 
 Table: Arguments of paint.move.turnZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -3600 to 3600 |  | The turn in degrees. It starts at 720, twice around. |
 
-See also: [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.way`](cmd-paint.md#paint-move-way), [`paint.move.x`](cmd-paint.md#paint-move-x).
+```spl alone
+paint.move.turnZ value=360
+```
+
+The song does not change.
+
+See also: [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.brushTurn`](cmd-paint.md#paint-brushturn).
 
 ## paint.move.way
 
@@ -843,15 +1358,21 @@ See also: [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turn
 paint.move.way value=WHOLE
 ```
 
-From HERE along the move, or the move backwards to land at HERE.
+Sets whether the brush leaves from the chosen place or lands on it.
 
 Table: Arguments of paint.move.way
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 FROM HERE or 1 TO HERE. It starts at 1. |
 
-See also: [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y).
+```spl alone
+paint.move.way value=0
+```
+
+The song does not change.
+
+See also: [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.x`](cmd-paint.md#paint-move-x).
 
 ## paint.move.x
 
@@ -859,15 +1380,21 @@ See also: [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turn
 paint.move.x value=WHOLE
 ```
 
-Where the move starts across the picture, or lands with TO HERE.
+Sets the horizontal place where the flight of the brush starts, or where it lands when `paint.move.way` is 1.
 
 Table: Arguments of paint.move.x
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -320 to 639 |  | The place in pixels from the left edge. It starts at 160. |
 
-See also: [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.way`](cmd-paint.md#paint-move-way), [`paint.move.y`](cmd-paint.md#paint-move-y).
+```spl alone
+paint.move.x value=40
+```
+
+The song does not change.
+
+See also: [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.way`](cmd-paint.md#paint-move-way).
 
 ## paint.move.y
 
@@ -875,15 +1402,21 @@ See also: [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.way`
 paint.move.y value=WHOLE
 ```
 
-Where the move starts down the picture, or lands with TO HERE.
+Sets the vertical place where the flight of the brush starts, or where it lands when `paint.move.way` is 1.
 
 Table: Arguments of paint.move.y
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | -200 to 399 |  | The place in pixels from the top edge. It starts at 100. |
 
-See also: [`paint.move.way`](cmd-paint.md#paint-move-way), [`paint.move.x`](cmd-paint.md#paint-move-x).
+```spl alone
+paint.move.y value=150
+```
+
+The song does not change.
+
+See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.place`](cmd-paint.md#paint-move-place), [`paint.move.way`](cmd-paint.md#paint-move-way).
 
 ## paint.new
 
@@ -891,15 +1424,23 @@ See also: [`paint.move.way`](cmd-paint.md#paint-move-way), [`paint.move.x`](cmd-
 paint.new [copy=WHOLE]
 ```
 
-Make an independent painting for the sequence.
+Makes a painting of its own beside the eight shared slots, and selects it. No other picture can take its place.
 
 Table: Arguments of paint.new
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `copy` | whole number | No |  |  |  |
+| `copy` | whole number | No |  |  | 1 starts it with every frame of the selected picture. Left out, it starts empty. |
 
-See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.onion`](cmd-paint.md#paint-onion), [`paint.opt`](cmd-paint.md#paint-opt).
+```spl alone
+paint.new
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.slot`](cmd-paint.md#paint-slot), [`vid.place`](cmd-video.md#vid-place).
 
 ## paint.onion
 
@@ -907,9 +1448,17 @@ See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-pain
 paint.onion
 ```
 
-Show the previous frame in blue and the next in pink, looping round.
+Shows the frame before in blue and the next frame in pink under the frame being painted, or stops showing them.
 
-See also: [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.new`](cmd-paint.md#paint-new), [`paint.opt`](cmd-paint.md#paint-opt), [`paint.palette`](cmd-paint.md#paint-palette).
+> **Note:** Only the paint page looks different. The picture does not change.
+
+```spl alone
+paint.onion
+```
+
+The song does not change.
+
+See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe).
 
 ## paint.opt
 
@@ -917,16 +1466,25 @@ See also: [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.new`](cmd-paint.m
 paint.opt key=TEXT value=WHOLE
 ```
 
-A setting of the tool.
+Changes one setting of the selected tool. Each tool has its own settings.
 
 Table: Arguments of paint.opt
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `key` | string | Yes |  |  | DRAW has "spacing" and "back". AIRBRUSH has "size" and "flow". GRADIENT has "range", "dir" and "dither". BRUSH has "frames" and "cut". DITHER has "level", and SOLIDOVAL has "tv". |
+| `value` | whole number | Yes |  |  | "spacing" runs from 1 to 128, "size" from 2 to 40, "flow" from 1 to 32, "level" from 0 to 16, "range" from 2 to 32 and "frames" from 1 to 64. "back" is 0 FORWARD, 1 REVERSE or 2 BOUNCE. "dir" is 0 down, 1 up, 2 right, 3 left, 4 out or 5 in. "cut", "tv" and the "dither" of GRADIENT are 0 or 1. |
 
-See also: [`paint.new`](cmd-paint.md#paint-new), [`paint.onion`](cmd-paint.md#paint-onion), [`paint.palette`](cmd-paint.md#paint-palette), [`paint.pan`](cmd-paint.md#paint-pan).
+Needs: a tool that has the setting.
+
+```spl alone
+paint.tool key="AIRBRUSH"
+paint.opt key="size" value=24
+```
+
+The song does not change.
+
+See also: [`paint.tool`](cmd-paint.md#paint-tool).
 
 ## paint.palette
 
@@ -934,15 +1492,24 @@ See also: [`paint.new`](cmd-paint.md#paint-new), [`paint.onion`](cmd-paint.md#pa
 paint.palette value=WHOLE
 ```
 
-The palette a new picture has.
+Replaces the whole palette of the picture with a ready-made one. The pixels keep their numbers and take the new colors.
 
 Table: Arguments of paint.palette
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 DEFAULT, 1 GREYS or 2 TV SAFE. |
 
-See also: [`paint.onion`](cmd-paint.md#paint-onion), [`paint.opt`](cmd-paint.md#paint-opt), [`paint.pan`](cmd-paint.md#paint-pan), [`paint.panel`](cmd-paint.md#paint-panel).
+```spl alone
+paint.slot value=0
+paint.palette value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.colour`](cmd-paint.md#paint-colour), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
 
 ## paint.pan
 
@@ -950,16 +1517,25 @@ See also: [`paint.onion`](cmd-paint.md#paint-onion), [`paint.opt`](cmd-paint.md#
 paint.pan dx=WHOLE dy=WHOLE
 ```
 
-Move the magnified view down.
+Moves the enlarged view over the picture.
 
 Table: Arguments of paint.pan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `dx` | whole number | Yes |  |  |  |
-| `dy` | whole number | Yes |  |  |  |
+| `dx` | whole number | Yes |  |  | The number of pixels to the right. A number below 0 goes left. |
+| `dy` | whole number | Yes |  |  | The number of pixels down. A number below 0 goes up. |
 
-See also: [`paint.opt`](cmd-paint.md#paint-opt), [`paint.palette`](cmd-paint.md#paint-palette), [`paint.panel`](cmd-paint.md#paint-panel), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop).
+Needs: a view that is enlarged.
+
+```spl alone
+paint.zoom value=2
+paint.pan dx=40 dy=20
+```
+
+The song does not change.
+
+See also: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.magnify`](cmd-paint.md#paint-magnify).
 
 ## paint.panel
 
@@ -967,15 +1543,21 @@ See also: [`paint.opt`](cmd-paint.md#paint-opt), [`paint.palette`](cmd-paint.md#
 paint.panel key=TEXT
 ```
 
-What the panel under the colours shows.
+Chooses the panel that the paint page shows under the colors.
 
 Table: Arguments of paint.panel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
+| `key` | string | Yes |  |  | "TOOL", "BRUSH", "TEXT", "MOVE", "PALETTE", "CYCLE", "TV" or "PHOTO". |
 
-See also: [`paint.palette`](cmd-paint.md#paint-palette), [`paint.pan`](cmd-paint.md#paint-pan), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop), [`paint.photo.import`](cmd-paint.md#paint-photo-import).
+```spl alone
+paint.panel key="PALETTE"
+```
+
+The song does not change.
+
+See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.palette`](cmd-paint.md#paint-palette).
 
 ## paint.photo.drop
 
@@ -983,9 +1565,20 @@ See also: [`paint.palette`](cmd-paint.md#paint-palette), [`paint.pan`](cmd-paint
 paint.photo.drop
 ```
 
-The photo let go, the picture left as it is.
+Lets the photo go and leaves the picture as it was.
 
-See also: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep).
+Needs: a photo from `paint.photo.import` or `paint.photo.take`.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.photo.take
+paint.photo.drop
+```
+
+The song does not change.
+
+See also: [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.import`](cmd-paint.md#paint-photo-import).
 
 ## paint.photo.import
 
@@ -993,9 +1586,17 @@ See also: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo
 paint.photo.import
 ```
 
-A PNG or JPEG from a file, shown as the picture will have it.
+Asks for a PNG or JPEG file and shows it as the picture could look in 256 colors.
 
-See also: [`paint.photo.drop`](cmd-paint.md#paint-photo-drop), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.set`](cmd-paint.md#paint-photo-set).
+> **Note:** The browser opens its own window to choose the file. Nothing reaches the picture until `paint.photo.keep`.
+
+```spl alone
+paint.photo.import
+```
+
+The song does not change.
+
+See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.take`](cmd-paint.md#paint-photo-take).
 
 ## paint.photo.keep
 
@@ -1003,9 +1604,27 @@ See also: [`paint.photo.drop`](cmd-paint.md#paint-photo-drop), [`paint.photo.kee
 paint.photo.keep
 ```
 
-The photo as shown becomes this frame of the picture: one undo step.
+Puts the photo, as it is shown, into the frame of the picture.
 
-See also: [`paint.photo.drop`](cmd-paint.md#paint-photo-drop), [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.take`](cmd-paint.md#paint-photo-take).
+Needs: a photo from `paint.photo.import` or `paint.photo.take`.
+
+> **Note:** One `edit.undo` takes it back.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.photo.take
+paint.photo.set key="bright" value=-20
+paint.photo.keep
+```
+
+```result
+song.video.clips[0].pal[1]: was 4095, now 0
+song.video.clips[0].pal[2]: was 3840, now 3328
+song.video.clips[0].fd[0]: was "wgJ+AMUCewDIAngAygJ2AM0CcwDPAnEA0QJvANMCbQDWAmoA2AJo..., now "wgJ+AcUCewHIAngBygJ2Ac0CcwHPAnEB0QJvAdMCbQHWAmoB2AJo...
+```
+
+See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop).
 
 ## paint.photo.set
 
@@ -1013,16 +1632,27 @@ See also: [`paint.photo.drop`](cmd-paint.md#paint-photo-drop), [`paint.photo.imp
 paint.photo.set key=TEXT value=WHOLE
 ```
 
-A setting of the photo.
+Changes one setting of how the photo is made into a picture.
 
 Table: Arguments of paint.photo.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `key` | string | Yes |  |  | "fit", "zoom", "x", "y", "bright", "contrast", "poster", "colours", "dither" or "own". |
+| `value` | whole number | Yes |  |  | "bright", "contrast", "x" and "y" run from -100 to 100, "zoom" from 100 to 800 percent, "colours" from 2 to 255 and "poster" from 2 to 16. "fit" is 0 FILL, 1 FIT or 2 STRETCH. "dither" is 0 NONE, 1 a pattern of 4 by 4, 2 a pattern of 8 by 8 or 3 DIFFUSE. "own" is 0 for the colors of the picture or 1 for a palette made from the photo. |
 
-See also: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.take`](cmd-paint.md#paint-photo-take).
+Needs: a photo from `paint.photo.import` or `paint.photo.take`.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.photo.take
+paint.photo.set key="contrast" value=40
+```
+
+The song does not change.
+
+See also: [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.import`](cmd-paint.md#paint-photo-import).
 
 ## paint.photo.take
 
@@ -1030,9 +1660,19 @@ See also: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo
 paint.photo.take
 ```
 
-The frame shown taken up as the photo, to retouch and keep again.
+Takes the shown frame as the photo, so that the photo settings can change it.
 
-See also: [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.set`](cmd-paint.md#paint-photo-set).
+Needs: a picture in the selected slot.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [260, 140]] tool="SOLIDOVAL" fg=2
+paint.photo.take
+```
+
+The song does not change.
+
+See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep).
 
 ## paint.pick
 
@@ -1040,15 +1680,25 @@ See also: [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.set
 paint.pick pts=LIST
 ```
 
-The colour under the pointer becomes the one you draw in.
+Takes the drawing color from a pixel of the picture.
 
 Table: Arguments of paint.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
+| `pts` | list | Yes |  |  | A list with one point, `[[x, y]]`, in pixels. |
 
-See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.take`](cmd-paint.md#paint-photo-take), [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.protect`](cmd-paint.md#paint-protect).
+Needs: a picture in the selected slot.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
+paint.pick pts=[[75, 70]]
+```
+
+The song does not change.
+
+See also: [`paint.fg`](cmd-paint.md#paint-fg).
 
 ## paint.pickup
 
@@ -1056,9 +1706,19 @@ See also: [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.take`
 paint.pickup
 ```
 
-Drag over a shape to use it as a brush (B).
+Selects the tool that picks up part of the picture as a brush. The next drag on the picture marks the part.
 
-See also: [`paint.photo.take`](cmd-paint.md#paint-photo-take), [`paint.pick`](cmd-paint.md#paint-pick), [`paint.protect`](cmd-paint.md#paint-protect), [`paint.rampPreview`](cmd-paint.md#paint-ramppreview).
+Needs: the paint page.
+
+```spl alone
+go.vid
+vid.view value=8
+paint.pickup
+```
+
+The song does not change.
+
+See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brush`](cmd-paint.md#paint-brush).
 
 ## paint.protect
 
@@ -1066,9 +1726,16 @@ See also: [`paint.photo.take`](cmd-paint.md#paint-photo-take), [`paint.pick`](cm
 paint.protect
 ```
 
-Keep pixels of the selected colour as you paint, press again to release it.
+Protects every pixel that has the drawing color, so that painting cannot change it. A second use with the same color releases it.
 
-See also: [`paint.pick`](cmd-paint.md#paint-pick), [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.slot`](cmd-paint.md#paint-slot).
+```spl alone
+paint.fg value=1
+paint.protect
+```
+
+The song does not change.
+
+See also: [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.clear`](cmd-paint.md#paint-clear).
 
 ## paint.rampPreview
 
@@ -1076,15 +1743,25 @@ See also: [`paint.pick`](cmd-paint.md#paint-pick), [`paint.pickup`](cmd-paint.md
 paint.rampPreview value=WHOLE
 ```
 
-Preview a gradient.
+Shows on the paint page how a gradient between the drawing color and the background color looks, before `paint.spread` makes it.
 
 Table: Arguments of paint.rampPreview
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 hides it, 1 shows the gradient and 2 shows it moving as a color cycle. |
 
-See also: [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.protect`](cmd-paint.md#paint-protect), [`paint.slot`](cmd-paint.md#paint-slot), [`paint.spread`](cmd-paint.md#paint-spread).
+Needs: a drawing color and a background color at least two places apart.
+
+```spl alone
+paint.fg value=48
+paint.bg value=32
+paint.rampPreview value=1
+```
+
+The song does not change.
+
+See also: [`paint.spread`](cmd-paint.md#paint-spread).
 
 ## paint.slot
 
@@ -1092,15 +1769,23 @@ See also: [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.protect`](cmd-pai
 paint.slot value=WHOLE
 ```
 
-Choose a painting or a sprite slot.
+Chooses the picture that the other `paint` commands work on.
 
 Table: Arguments of paint.slot
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The slot, counted from 0. The eight shared slots come first, then the paintings from `paint.new`. |
 
-See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.spread`](cmd-paint.md#paint-spread), [`paint.step`](cmd-paint.md#paint-step).
+> **Note:** The choice belongs to the screen, so the song does not change.
+
+```spl alone
+paint.slot value=2
+```
+
+The song does not change.
+
+See also: [`paint.new`](cmd-paint.md#paint-new), [`paint.frame`](cmd-paint.md#paint-frame).
 
 ## paint.spread
 
@@ -1108,17 +1793,34 @@ See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.rampPreview`](c
 paint.spread [from=WHOLE] [to=WHOLE] [cycle=WHOLE]
 ```
 
-Fill the colours between the drawing colour and background with a gradient.
+Fills the palette places between two colors with an even gradient from one to the other.
 
 Table: Arguments of paint.spread
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `from` | whole number | No |  |  |  |
-| `to` | whole number | No |  |  |  |
-| `cycle` | whole number | No |  |  |  |
+| `from` | whole number | No | 0 to 255 |  | The first color. Left out, the drawing color. |
+| `to` | whole number | No | 0 to 255 |  | The last color. Left out, the background color. |
+| `cycle` | whole number | No |  |  | 1 also adds a color cycle over the gradient. Left out, only the colors change. |
 
-See also: [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.slot`](cmd-paint.md#paint-slot), [`paint.step`](cmd-paint.md#paint-step), [`paint.stroke`](cmd-paint.md#paint-stroke).
+Needs: two colors at least two places apart.
+
+```spl alone
+paint.slot value=0
+paint.colour k=32 value=0
+paint.colour k=47 value=15 * 256 + 12 * 16
+paint.spread from=32 to=47
+```
+
+```result
+song.video.clips[0].pal[33]: was 768, now 272
+song.video.clips[0].pal[34]: was 1280, now 544
+song.video.clips[0].pal[35]: was 1536, now 800
+song.video.clips[0].pal[36]: was 2048, now 1072
+and 10 more changes
+```
+
+See also: [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.colour`](cmd-paint.md#paint-colour).
 
 ## paint.step
 
@@ -1126,15 +1828,28 @@ See also: [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.slot`](
 paint.step d=WHOLE
 ```
 
-Go forward one frame ([, ]).
+Shows the next frame or the one before. After the last frame comes the first.
 
 Table: Arguments of paint.step
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | Below 0 goes back one frame. Above 0 goes forward one frame. |
 
-See also: [`paint.slot`](cmd-paint.md#paint-slot), [`paint.spread`](cmd-paint.md#paint-spread), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.swap`](cmd-paint.md#paint-swap).
+Needs: the paint page, and a picture with two frames or more.
+
+```spl alone
+go.vid
+vid.view value=8
+paint.slot value=0
+paint.stroke pts=[[40, 100], [280, 100]] tool="LINE" fg=1
+paint.addFrame
+paint.step d=1
+```
+
+The song does not change.
+
+See also: [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.onion`](cmd-paint.md#paint-onion).
 
 ## paint.stroke
 
@@ -1142,18 +1857,30 @@ See also: [`paint.slot`](cmd-paint.md#paint-slot), [`paint.spread`](cmd-paint.md
 paint.stroke pts=LIST [tool=TEXT] [fg=WHOLE] [frame=WHOLE]
 ```
 
-Draw on the picture with the tool.
+Draws on the shown frame with a tool, as a drag of the mouse does.
 
 Table: Arguments of paint.stroke
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
-| `tool` | string | No |  |  |  |
-| `fg` | whole number | No |  |  |  |
-| `frame` | whole number | No |  |  |  |
+| `pts` | list | Yes |  |  | A list of points, each a list of x and y in pixels. DRAW follows them all. Shapes such as BOX and LINE use the first and the last. |
+| `tool` | string | No |  |  | The tool, as in `paint.tool`. Left out, the selected tool. |
+| `fg` | whole number | No | 0 to 255 |  | The color to draw in. Left out, the drawing color. |
+| `frame` | whole number | No |  |  | The frame to draw on, counted from 0. Left out, the shown frame. |
 
-See also: [`paint.spread`](cmd-paint.md#paint-spread), [`paint.step`](cmd-paint.md#paint-step), [`paint.swap`](cmd-paint.md#paint-swap), [`paint.text.brush`](cmd-paint.md#paint-text-brush).
+> **Note:** In an empty slot it makes a new picture. An oval is drawn out from its middle.
+
+```spl alone
+paint.slot value=0
+paint.brush value=3
+paint.stroke pts=[[20, 150], [80, 90], [150, 130], [300, 40]] tool="DRAW" fg=6
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.clear`](cmd-paint.md#paint-clear), [`paint.addFrame`](cmd-paint.md#paint-addframe).
 
 ## paint.swap
 
@@ -1161,16 +1888,30 @@ See also: [`paint.spread`](cmd-paint.md#paint-spread), [`paint.step`](cmd-paint.
 paint.swap [a=WHOLE] [b=WHOLE]
 ```
 
-The two colours exchanged, and their pixels, so the picture looks the same.
+Exchanges two places of the palette, and the pixels that use them. The picture looks the same.
 
 Table: Arguments of paint.swap
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `a` | whole number | No |  |  |  |
-| `b` | whole number | No |  |  |  |
+| `a` | whole number | No | 0 to 255 |  | The first color. Left out, the drawing color. |
+| `b` | whole number | No | 0 to 255 |  | The second color. Left out, the background color. |
 
-See also: [`paint.step`](cmd-paint.md#paint-step), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.text.brush`](cmd-paint.md#paint-text-brush), [`paint.text.face`](cmd-paint.md#paint-text-face).
+Needs: a picture in the selected slot, and two different colors.
+
+```spl alone
+paint.slot value=0
+paint.stroke pts=[[60, 60], [90, 80]] tool="SOLIDBOX" fg=2
+paint.swap a=2 b=33
+```
+
+```result
+song.video.clips[0].pal[2]: was 3840, now 768
+song.video.clips[0].pal[33]: was 768, now 3840
+song.video.clips[0].fd[0]: was "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/..., now "/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/AP8A/wD/...
+```
+
+See also: [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.exchange`](cmd-paint.md#paint-exchange).
 
 ## paint.text.brush
 
@@ -1178,9 +1919,18 @@ See also: [`paint.step`](cmd-paint.md#paint-step), [`paint.stroke`](cmd-paint.md
 paint.text.brush
 ```
 
-The words picked up as your brush, to draw with, turn, or fly in with MOVE.
+Picks the words up as the brush, to draw with, to turn or to fly in.
 
-See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.outline`](cmd-paint.md#paint-text-outline).
+Needs: words from `paint.text.words`.
+
+```spl alone
+paint.text.words value="SIDE TWO"
+paint.text.brush
+```
+
+The song does not change.
+
+See also: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.move.draw`](cmd-paint.md#paint-move-draw).
 
 ## paint.text.face
 
@@ -1188,15 +1938,21 @@ See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.outlin
 paint.text.face value=WHOLE
 ```
 
-The face for the words, from the type ROM, the cartridge or the disk.
+Chooses the typeface of the words.
 
 Table: Arguments of paint.text.face
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 SANS, 1 WIDE, 2 SERIF, 3 PIXEL, 4 NEWS, 5 ROUND, 6 SCRIPT, 7 TECHNO, 8 SLAB, 9 TERMINAL, 10 SPORT or 11 STENCIL. 12 to 19 are BLOCK, DOTS, OUTLINE, STRIPES, SLANT, SHADOW, BUBBLE and TALL. |
 
-See also: [`paint.text.brush`](cmd-paint.md#paint-text-brush), [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.shadow`](cmd-paint.md#paint-text-shadow).
+```spl alone
+paint.text.face value=2
+```
+
+The song does not change.
+
+See also: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.text.size`](cmd-paint.md#paint-text-size), [`vid.font`](cmd-video.md#vid-font).
 
 ## paint.text.outline
 
@@ -1204,15 +1960,21 @@ See also: [`paint.text.brush`](cmd-paint.md#paint-text-brush), [`paint.text.outl
 paint.text.outline value=WHOLE
 ```
 
-A line this many pixels wide round the letters, in the background colour.
+Draws a line around the letters in the background color.
 
 Table: Arguments of paint.text.outline
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 3 |  | The width of the line in pixels. 0 draws none. |
 
-See also: [`paint.text.brush`](cmd-paint.md#paint-text-brush), [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.size`](cmd-paint.md#paint-text-size).
+```spl alone
+paint.text.outline value=1
+```
+
+The song does not change.
+
+See also: [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.bg`](cmd-paint.md#paint-bg).
 
 ## paint.text.shadow
 
@@ -1220,15 +1982,21 @@ See also: [`paint.text.brush`](cmd-paint.md#paint-text-brush), [`paint.text.face
 paint.text.shadow value=WHOLE
 ```
 
-A shadow this many pixels down and right, in the background colour.
+Draws a shadow below and to the right of the letters in the background color.
 
 Table: Arguments of paint.text.shadow
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 8 |  | The distance in pixels. 0 draws none. |
 
-See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.words`](cmd-paint.md#paint-text-words).
+```spl alone
+paint.text.shadow value=3
+```
+
+The song does not change.
+
+See also: [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.bg`](cmd-paint.md#paint-bg).
 
 ## paint.text.size
 
@@ -1236,15 +2004,21 @@ See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.outlin
 paint.text.size value=WHOLE
 ```
 
-How tall the capitals are, in pixels.
+Sets the height of the words.
 
 Table: Arguments of paint.text.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 7 to 100 |  | The height of a capital letter in pixels. It starts at 24. |
 
-See also: [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.words`](cmd-paint.md#paint-text-words).
+```spl alone
+paint.text.size value=48
+```
+
+The song does not change.
+
+See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.outline`](cmd-paint.md#paint-text-outline).
 
 ## paint.text.words
 
@@ -1252,15 +2026,21 @@ See also: [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.
 paint.text.words value=TEXT
 ```
 
-What TEXT sets: one line, 40 letters at most.
+Sets the words that the TEXT tool draws and that `paint.text.brush` picks up.
 
 Table: Arguments of paint.text.words
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | One line, up to 40 characters. |
 
-See also: [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.size`](cmd-paint.md#paint-text-size).
+```spl alone
+paint.text.words value="NIGHT TRAIN"
+```
+
+The song does not change.
+
+See also: [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.brush`](cmd-paint.md#paint-text-brush).
 
 ## paint.tool
 
@@ -1268,15 +2048,21 @@ See also: [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.si
 paint.tool key=TEXT
 ```
 
-Choose a tool.
+Chooses the tool that draws.
 
 Table: Arguments of paint.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
+| `key` | string | Yes |  |  | "DRAW", "AIRBRUSH", "LINE", "CURVE", "BOX", "SOLIDBOX", "OVAL", "SOLIDOVAL", "SHAPE", "TEXT", "DITHER", "BRUSH", "PICK", "MAGNIFY", "GRADIENT", "FILL" or "MOVE". |
 
-See also: [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.twitter`](cmd-paint.md#paint-twitter), [`paint.zoom`](cmd-paint.md#paint-zoom).
+```spl alone
+paint.tool key="AIRBRUSH"
+```
+
+The song does not change.
+
+See also: [`paint.opt`](cmd-paint.md#paint-opt), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.brush`](cmd-paint.md#paint-brush).
 
 ## paint.twitter
 
@@ -1284,9 +2070,15 @@ See also: [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.words`
 paint.twitter
 ```
 
-Mark the rows a line one pixel high would flicker on an interlaced TV.
+Marks the rows where a line one pixel high flickers on an interlaced television, or removes the marks.
 
-See also: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.tool`](cmd-paint.md#paint-tool), [`paint.zoom`](cmd-paint.md#paint-zoom).
+```spl alone
+paint.twitter
+```
+
+The song does not change.
+
+See also: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
 
 ## paint.zoom
 
@@ -1294,12 +2086,23 @@ See also: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.tool`](cm
 paint.zoom value=WHOLE
 ```
 
-How much the picture is magnified.
+Sets how large the paint page shows the picture.
 
 Table: Arguments of paint.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 1 for the whole picture, 2 for twice as large or 4 for four times as large. |
 
-See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.twitter`](cmd-paint.md#paint-twitter).
+```spl alone
+paint.zoom value=2
+```
+
+The song does not change.
+
+See also: [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.pan`](cmd-paint.md#paint-pan).
+
+## Related topics
+
+- [Pictures that hear the music](../pictures.md)
+- [Scenes, layers and transitions](../video.md)

@@ -2,109 +2,161 @@
 
 <!-- reference -->
 
-The library holds instruments, sorted into categories. An instrument may be one sample or several, each covering a range of keys (a zone).,A sample is played by a SAMPLE operator. USE puts the chosen instrument on the selected operator of the track's sound, or on the selected pad of a drum track.,Your own samples go in the USER category: the ones you import and the pieces you keep from the tape.
+SAMPLE is the page of the sound library: recorded instruments, drums and sounds of your own. You search it, listen, put a sound on a track, cut a loop into slices, and import or record new samples.
 
-## Put a sampled instrument on a track
+A sample is a short recording that a track plays as notes. An instrument can hold several recordings, called zones, for different keys and strengths. The program plays the zone nearest to each note.
 
-To do this:
+The page reads from left to right: the categories, the instruments in the category, and the chosen instrument with its waveform. Under the waveform are the controls that use it, chop it and change how it is read.
 
-1. Select the track, and on SOUND the operator to play it.
-2. On SAMPLE, choose a category and click instruments to hear them.
-3. Click USE. The operator becomes a SAMPLE playing that instrument.
+A sample is played by a SAMPLE operator. USE makes the selected operator on SOUND into one, or the selected pad of a DRUMS track. After that the envelope, the filter and the rest of SOUND apply to it.
 
-## Chop a loop onto the keys
+The computer always keeps the last thirty seconds of the mix. The strip at the foot turns any part of them into a sample.
 
-To do this:
+## Putting an instrument on a track
 
-1. Choose the loop in the list.
-2. Set CHOP BY, for example GRID 1/8, and click CHOP.
-3. Click TO KEYS. Each key from C4 up plays the next slice.
+To play a recorded instrument from the keys:
 
-## Make a drum kit from a break
+1. Click the track, open SOUND and select the operator that is to play it.
+2. Open SAMPLE, click a category and click an instrument to hear it.
+3. Press the down arrow to hear the next one.
+4. Click USE.
+   The operator becomes a SAMPLE and the track plays the instrument.
 
-To do this:
+## Playing a loop from the keys
 
-1. Choose the break and set CHOP BY to TRANSIENTS.
-2. Click CHOP, then TO PADS.
-3. The slices are now the track's kit, one a pad.
+To cut a loop and play its pieces:
 
-## Keep something you just played
+1. Click a loop in the list.
+2. Set CHOP BY to GRID 1/8 and click CHOP.
+   Amber lines mark the slices.
+3. Click TO KEYS.
+   Each key from C4 up plays the next slice.
+4. Write the slices in a new order on NOTES.
 
-To do this:
+## Making a drum kit from a break
 
-1. Look at the TAPE strip at the bottom: it holds the last thirty seconds.
-2. Drag across the piece you want.
-3. It is now a sample in the USER category.
+To put each hit of a drum loop on a pad:
 
-## Bring in your own sounds
+1. Click a DRUMS track, then the loop in the list.
+2. Set CHOP BY to TRANSIENTS and click CHOP.
+   There is a line at each hit.
+3. Click TO PADS.
+   The first eight slices are now the kit of the track.
+4. Open NOTES and write a beat with them.
 
-To do this:
+## Keeping something you played
 
-1. Click IMPORT and choose WAV files, an SFZ or a SoundFont, or drop them on the machine.
-2. Find them in the USER category.
+To turn the last thirty seconds into a sample:
 
-## Areas and controls
+1. Press STOP after you play something you like.
+2. Drag across that part of the TAPE strip.
+3. Click USER in the categories.
+   The sample is there, ready to use.
 
-### THE TOP ROW
+## Bringing in your own sounds
 
-the top of the page.
+To import a file:
 
-The search box finds instruments by name across every category; the small button beside it clears the search. At the right, IMPORT brings in WAV files (several named by note make one instrument), an SFZ or a SoundFont; you can also drop them on the machine. RESAMPLE records two bars of the whole mix into a new sample, from the next bar.
+1. Click IMPORT and choose WAV files, an SFZ or a SoundFont.
+   You can also drop them on the window.
+2. Name several WAV files by their notes, such as Horn C3, to make one instrument of them.
+3. Click USER in the categories to find it.
 
-See also: [`sample.search`](cmd-sample.md#sample-search), [`sample.clearSearch`](cmd-sample.md#sample-clearsearch), [`sample.import`](cmd-sample.md#sample-import), [`sample.resample`](cmd-sample.md#sample-resample).
+## Making a sample hold
 
-### THE CATEGORIES
+To let your own sample sound as long as the key is down:
 
-the narrow column at the left.
+1. Click the sample under USER.
+2. Click FIND LOOP.
+   The waveform shades the part that repeats.
+3. Hold a key.
+   If you hear a click at each turn, click NEXT for another pair of points.
+4. Raise XFADE to about 50 ms to smooth the turn.
 
-The library's categories, each with how many instruments it holds. Click one to list its instruments. Choosing a category clears the search.
+## Making a sample sound old
 
-See also: [`sample.cat`](cmd-sample.md#sample-cat).
+To play a clean sample as an early sampler did:
 
-### THE LIST
+1. Click USE to put the sample on an operator.
+2. Click MORE and choose an ERA.
+   INTERP, CODEC, BITS and RATE change together.
+3. Play low notes.
+   The rough edge is strongest where the sample is slowed down.
+4. Choose CLEAN to go back.
 
-the column beside the categories.
+## The parts of the page
 
-The instruments of the category, or those the search found, with their zones and key range. Click one to hear it: the zone nearest middle C, or the note you played last. The up and down arrow keys walk the list and play each one. Double-click an instrument to USE it.
+### The top row
 
-See also: [`sample.audition`](cmd-sample.md#sample-audition), [`sample.next`](cmd-sample.md#sample-next), [`sample.prev`](cmd-sample.md#sample-prev).
+Place: the top of the page.
 
-### THE WAVEFORM
+The search box finds instruments by name in every category, and the button beside it clears the search. RESAMPLE TO CUBE makes a wave cube from the chosen sample. AUDIO puts it on an audio track as a clip. IMPORT reads WAV files, an SFZ or a SoundFont. RESAMPLE records two bars of the mix from the next bar.
 
-the large picture at the right.
+Commands: [`sample.search`](cmd-sample.md#sample-search), [`sample.clearSearch`](cmd-sample.md#sample-clearsearch), [`sample.import`](cmd-sample.md#sample-import), [`sample.resample`](cmd-sample.md#sample-resample).
 
-The chosen instrument's wave, with its name, root note, rate and length. Amber lines mark slices; a white line shows where a playing voice reads it. Click it to listen. Under it, USE puts the instrument on the selected operator (or pad), and PLAY does the same and plays a note. On a SAMPLE operator, ROOT is the key that plays it at its own pitch.
+### The categories
 
-See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.play`](cmd-sample.md#sample-play).
+Place: the narrow column at the left.
 
-### CHOP
+DRUM, PERC, KEYS, PIANO, GUITAR, BASS, STRINGS, BRASS, WIND, VOX, SYNTH, FOUND and USER, each with a count of its instruments. USER holds what you imported or recorded. A click lists a category and clears the search.
 
-the row under USE and PLAY.
+Commands: [`sample.cat`](cmd-sample.md#sample-cat).
 
-CHOP BY chooses how to cut the sample: where each hit starts, every beat, eighth or sixteenth at the song's tempo, or into 4 to 32 equal parts. CHOP cuts it. TO KEYS (on a pitched track) puts the slices on the selected operator, one a key from C4 up. TO PADS makes the slices the track's kit, one a pad. Below, ON THIS TRACK lists the samples the track plays now.
+### The list
 
-See also: [`sample.chopBy`](cmd-sample.md#sample-chopby), [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit).
+Place: the column beside the categories.
 
-### VINTAGE
+The instruments of the category, or those that the search found, with their zones and range of keys. Click one to hear it at the note you played last. The up and down arrow keys move through the list and play each one. Double-click to USE it.
 
-the rows under CHOP (LO-RES: the VINTAGE view).
+Commands: [`sample.audition`](cmd-sample.md#sample-audition), [`sample.next`](cmd-sample.md#sample-next), [`sample.prev`](cmd-sample.md#sample-prev).
 
-How a SAMPLE operator plays its sample, as older machines did. INTERP reads between frames: NONE holds each (hard aliasing), LINEAR, CUBIC (the default), GAUSS (a soft bell). CODEC stores it coded: BLOCK 4, ADPCM 4, MU-LAW 8, LINEAR 8. XFADE fades the loop's end into its start. ERA sets these with BITS and RATE at once. IMPORT ERA: the era your own samples take on USE.
+### The waveform
 
-See also: [`sample.era`](cmd-sample.md#sample-era), [`sample.interp`](cmd-sample.md#sample-interp), [`sample.codec`](cmd-sample.md#sample-codec), [`sample.importEra`](cmd-sample.md#sample-importera).
+Place: the large picture at the right.
 
-### THE LOOP FINDER
+The wave of the chosen instrument, with its name, root note, sample rate and length. Click it to hear the sound. Amber lines mark the slices, and a white line shows what is playing. USE puts the instrument on the selected operator or pad. PLAY does the same and plays a note. ROOT is the key that plays it at its own pitch.
 
-under VINTAGE.
+Commands: [`sample.use`](cmd-sample.md#sample-use), [`sample.play`](cmd-sample.md#sample-play).
 
-FIND LOOP looks for loop points at upward zero crossings near the loop's start and end, where the wave around them matches, and puts the best on your own sample. NEXT tries the next. The waveform shades the loop, the crossfade in amber, and ticks the points found. Library samples keep their loops.
+### Chop
 
-See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind), [`sample.loopNext`](cmd-sample.md#sample-loopnext).
+Place: the row under USE and PLAY.
 
-### TAPE
+CHOP BY sets where to cut: TRANSIENTS (at each hit), GRID 1/4, 1/8 or 1/16 at the tempo of the song, or 4 to 32 equal PARTS. CHOP makes the slices. TO KEYS plays them from the keys, from C4 up, on the selected operator. TO PADS makes them the kit of the track, one on each pad.
 
-the strip at the bottom right.
+Commands: [`sample.chopBy`](cmd-sample.md#sample-chopby), [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit).
 
-The machine always keeps the last thirty seconds of the mix. Drag across a piece of it to keep that piece as a sample in the USER category.
+### The loop finder
 
-See also: [`tape.grab`](cmd-loop.md#tape-grab).
+Place: beside CHOP.
+
+A sample loops so that it can sound as long as the key is down. FIND LOOP looks for two points where the wave matches, and puts the best pair on your sample. NEXT tries another pair. XFADE blends the end into the start, 0 to 1000 ms, normally 0. The waveform shades the loop. Samples of the library keep their own loops.
+
+Commands: [`sample.loopFind`](cmd-sample.md#sample-loopfind), [`sample.loopNext`](cmd-sample.md#sample-loopnext).
+
+### Vintage
+
+Place: MORE, under CHOP.
+
+These settings read the sample as older samplers did. ERA sets them all, normally CLEAN. INTERP is how the values between two samples are found: NONE is rough, then LINEAR, GAUSS (soft) and CUBIC, the normal one. CODEC stores the sound with loss, normally NONE. IMPORT ERA is the ERA that your own samples get on USE.
+
+Commands: [`sample.era`](cmd-sample.md#sample-era), [`sample.interp`](cmd-sample.md#sample-interp), [`sample.codec`](cmd-sample.md#sample-codec), [`sample.importEra`](cmd-sample.md#sample-importera).
+
+### Tape
+
+Place: TAPE LAST 30 S, the strip at the bottom right.
+
+The last thirty seconds of the mix, always recorded. Drag across a part to keep it as a sample in the USER category.
+
+Commands: [`tape.grab`](cmd-loop.md#tape-grab).
+
+## Related topics
+
+- [Samples and slices](../samples.md)
+- [Drum kits and pads](../drum-kits.md)
+- [Recording audio](../recording.md)
+- [Aging and loss](../aging.md)
+- [The SOUND page](page-sound.md)
+- [The AUDIO page](page-audio.md)
+- [The CUBE page](page-table.md)
+- [Sample commands](cmd-sample.md)

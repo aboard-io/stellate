@@ -1,0 +1,1847 @@
+# Index
+
+<!-- appendix -->
+
+This index lists every chapter and section by its title, from A to Z. The [index of SPL words](index-spl.md) lists the functions and commands.
+
+## Signs and numbers
+
+- [1. A sound that was a formula](../grand-tour.md#1-a-sound-that-was-a-formula), The grand tour
+- [1. The round of chords](../river.md#1-the-round-of-chords), River
+- [2. An instrument that was a list](../grand-tour.md#2-an-instrument-that-was-a-list), The grand tour
+- [2. Drums and a bass that move at different speeds](../river.md#2-drums-and-a-bass-that-move-at-different-speeds), River
+- [3. An effect that was a few lines](../grand-tour.md#3-an-effect-that-was-a-few-lines), The grand tour
+- [3. The call and the answer](../river.md#3-the-call-and-the-answer), River
+- [3d: camera and light](page-vid.md#3d-camera-and-light), The VID page
+- [3d: chart](page-vid.md#3d-chart), The VID page
+- [3d: the solids](page-vid.md#3d-the-solids), The VID page
+- [4. A floor](../grand-tour.md#4-a-floor), The grand tour
+- [4. The form](../river.md#4-the-form), River
+- [5. Someone to sing it](../grand-tour.md#5-someone-to-sing-it), The grand tour
+- [5. The breakdown makes the peak](../river.md#5-the-breakdown-makes-the-peak), River
+- [6. A picture of the same notes](../grand-tour.md#6-a-picture-of-the-same-notes), The grand tour
+- [6. The shape for another band](../river.md#6-the-shape-for-another-band), River
+- [7. The desk](../grand-tour.md#7-the-desk), The grand tour
+- [8. A shape](../grand-tour.md#8-a-shape), The grand tour
+
+## A
+
+- [A bar of seven](../rhythm.md#a-bar-of-seven), Rhythm from numbers
+- [A bar that you draw](../rhythm.md#a-bar-that-you-draw), Rhythm from numbers
+- [A big rack](page-design.md#a-big-rack), The DESIGN page
+- [A branch as a note](../tree.md#a-branch-as-a-note), A tree in four seasons
+- [A break from anything](../samples.md#a-break-from-anything), Samples and slices
+- [A bus](../mixing.md#a-bus), Mixing
+- [A choir](../voices.md#a-choir), The machine that sings
+- [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
+- [A COMMAND'S ARGUMENTS ARE NAME=VALUE](../spl-errors.md#a-command-s-arguments-are-name-value), Error messages
+- [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
+- [A copy of a copy](../aging.md#a-copy-of-a-copy), Aging and loss
+- [A CUBE](page-cubes.md#a-cube), The CUBES page
+- [A cycle of variations](../panels.md#a-cycle-of-variations), Panels and controls
+- [A dance with a middle](../play-minuet.md#a-dance-with-a-middle), Follow along: Minuet
+- [A different ending](../play-return.md#a-different-ending), Follow along: The return
+- [A division, and a unit](../repl.md#a-division-and-a-unit), How the REPL thinks
+- [A drum that plays a tune](../drum-kits.md#a-drum-that-plays-a-tune), Drum kits and pads
+- [A felt mallet and a kettle of air](../models.md#a-felt-mallet-and-a-kettle-of-air), Instruments made of parts
+- [A first song](../first-song.md)
+- [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
+- [A fugue from two bars](../counterpoint.md#a-fugue-from-two-bars), Counterpoint
+- [A FUNCTION IS MADE AT THE TOP](../spl-errors.md#a-function-is-made-at-the-top), Error messages
+- [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
+- [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
+- [A genre as a script](page-genre.md#a-genre-as-a-script), The GENRE DESIGN page
+- [A gm sound](page-sound.md#a-gm-sound), The SOUND page
+- [A groove to begin with](../drum-kits.md#a-groove-to-begin-with), Drum kits and pads
+- [A hand that is written down](../acid.md#a-hand-that-is-written-down), An acid line from nothing
+- [A lane's buttons](page-arrange.md#a-lane-s-buttons), The ARRANGE page
+- [A lane's settings](page-notes.md#a-lane-s-settings), The NOTES page
+- [A lane's tools](page-notes.md#a-lane-s-tools), The NOTES page
+- [A larger function](../libraries.md#a-larger-function), Writing a library
+- [A LIST OF 0 TO 65536](../spl-errors.md#a-list-of-0-to-65536), Error messages
+- [A LIST OF 65536 AT MOST](../spl-errors.md#a-list-of-65536-at-most), Error messages
+- [A list you can see](../spl.md#a-list-you-can-see), SPL, a tour
+- [A LIST'S PLACES ARE WHOLE NUMBERS](../spl-errors.md#a-list-s-places-are-whole-numbers), Error messages
+- [A loop to mix](../mixing.md#a-loop-to-mix), Mixing
+- [A machine that plays for you](../repl.md#a-machine-that-plays-for-you), How the REPL thinks
+- [A mangle that makes notes](../spl-mangles.md#a-mangle-that-makes-notes), The mangle block
+- [A MAP'S NAMES ARE WORDS OR STRINGS](../spl-errors.md#a-map-s-names-are-words-or-strings), Error messages
+- [A new song in this genre](page-band.md#a-new-song-in-this-genre), The COMPOSE page
+- [A note tool](../panels.md#a-note-tool), Panels and controls
+- [A part that is not there](../spl-expressions.md#a-part-that-is-not-there), Expressions
+- [A part's own clock](page-notes.md#a-part-s-own-clock), The NOTES page
+- [A patch instead of a program](../effects.md#a-patch-instead-of-a-program), The effect block
+- [A PATH](page-cubes.md#a-path), The CUBES page
+- [A PATH'S CLOCK](page-cubes.md#a-path-s-clock), The CUBES page
+- [A pick, a string and a body](../models.md#a-pick-a-string-and-a-body), Instruments made of parts
+- [A picture for each part](../video.md#a-picture-for-each-part), Scenes, layers and transitions
+- [A picture from arithmetic](../pictures.md#a-picture-from-arithmetic), Pictures that hear the music
+- [A power chord](../play-rock.md#a-power-chord), Follow along: Rock
+- [A rack played live](page-sound.md#a-rack-played-live), The SOUND page
+- [A record](../aging.md#a-record), Aging and loss
+- [A report on the song](../spl-song.md#a-report-on-the-song), The song in a script
+- [A room of things that ring](../models.md#a-room-of-things-that-ring), Instruments made of parts
+- [A round](../counterpoint.md#a-round), Counterpoint
+- [A route](page-mod.md#a-route), The MOD page
+- [A route from a script](page-mod.md#a-route-from-a-script), The MOD page
+- [A route on a route](../modulation.md#a-route-on-a-route), Modulation
+- [A row of cells](../generative.md#a-row-of-cells), Music that writes itself
+- [A sample operator](page-sound.md#a-sample-operator), The SOUND page
+- [A silence in the middle](../play-return.md#a-silence-in-the-middle), Follow along: The return
+- [A sketch song](page-genre.md#a-sketch-song), The GENRE DESIGN page
+- [A song as a script](../files.md#a-song-as-a-script), Files, sharing and exports
+- [A song to listen with](../effects.md#a-song-to-listen-with), The effect block
+- [A sound that holds still](../modulation.md#a-sound-that-holds-still), Modulation
+- [A sound with three directions](../cubes.md)
+- [A STRING OF 65536 AT MOST](../spl-errors.md#a-string-of-65536-at-most), Error messages
+- [A strip for each pad](../drum-kits.md#a-strip-for-each-pad), Drum kits and pads
+- [A subject](../scores.md#a-subject), Taking scores apart
+- [A sung line](../voices.md#a-sung-line), The machine that sings
+- [A table's tools](page-driver.md#a-table-s-tools), The DRIVER page
+- [A thing that moves on the beat](../pictures.md#a-thing-that-moves-on-the-beat), Pictures that hear the music
+- [A THREE-BEAT WAVE](page-audio.md#a-three-beat-wave), The AUDIO page
+- [A tone from partials](../sound.md#a-tone-from-partials), The sound of a track
+- [A track heading](ref-controls.md#a-track-heading), Controls of the Studio
+- [A tree in four seasons](../tree.md)
+- [A tune in five steps](../tunings.md#a-tune-in-five-steps), Tunings and scales
+- [A turn of twelve steps](../play-minuet.md#a-turn-of-twelve-steps), Follow along: Minuet
+- [A user insert](page-mix.md#a-user-insert), The MIX page
+- [A value in place of none](../spl-expressions.md#a-value-in-place-of-none), Expressions
+- [A walk](../generative.md#a-walk), Music that writes itself
+- [A walk through it](../cubes.md#a-walk-through-it), A sound with three directions
+- [A walk through places](../modulation.md#a-walk-through-places), Modulation
+- [A wave from numbers](../sound.md#a-wave-from-numbers), The sound of a track
+- [A wave that repeats](../modulation.md#a-wave-that-repeats), Modulation
+- [A wipe](../spl-pictures.md#a-wipe), Picture programs
+- [A year](../tree.md#a-year), A tree in four seasons
+- [ABC](../spl-notation.md#abc), Notation in strings
+- [About](page-genre.md#about), The GENRE DESIGN page
+- [About this manual](../about-manual.md)
+- [ACID](ref-mangles.md#acid), Mangles
+- [ADD](ref-operators.md#add), Operators
+- [Add " at the end of the text](../spl-errors.md#add-at-the-end-of-the-text), Error messages
+- [Add ) to close (](../spl-errors.md#add-to-close), Error messages
+- [Add a track](page-machine.md#add-a-track), The machine
+- [Add a watch step](../spl-errors.md#add-a-watch-step), Error messages
+- [Add to arrangement](page-chords.md#add-to-arrangement), The CHORDS page
+- [Add's resynth, kept](page-sound.md#add-s-resynth-kept), The SOUND page
+- [Adding a file to STELLATE](../libraries.md#adding-a-file-to-stellate), Writing a library
+- [Adding a lane to a track](../automation.md#adding-a-lane-to-a-track), Automation
+- [Adding a ready-made backdrop](page-vid.md#adding-a-ready-made-backdrop), The VID page
+- [Adding a transition](../timeline.md#adding-a-transition), The timeline
+- [Adding a transition](page-arrange.md#adding-a-transition), The ARRANGE page
+- [Adding an arpeggio](page-notes.md#adding-an-arpeggio), The NOTES page
+- [Adding and removing a track](../tracks.md#adding-and-removing-a-track), Tracks
+- [Adding chords](../first-song.md#adding-chords), A first song
+- [Adding controls](../first-song.md#adding-controls), A first song
+- [Adding one of the effects to a track](page-doomed.md#adding-one-of-the-effects-to-a-track), The karaoke effects
+- [Adding reverb to a track](page-mix.md#adding-reverb-to-a-track), The MIX page
+- [Adding the bass and the chords in SPL](../first-song.md#adding-the-bass-and-the-chords-in-spl), A first song
+- [Adding vibrato](page-mod.md#adding-vibrato), The MOD page
+- [Adding vibrato to a lead](page-driver.md#adding-vibrato-to-a-lead), The DRIVER page
+- [Additive](ref-wavetables.md#additive), Wave sets
+- [Again and again](../spl.md#again-and-again), SPL, a tour
+- [AGE TAPE](page-audio.md#age-tape), The AUDIO page
+- [Age, tuning and word length](page-sound.md#age-tuning-and-word-length), The SOUND page
+- [Aging and loss](../aging.md)
+- [Air, reeds and pipes](../models.md#air-reeds-and-pipes), Instruments made of parts
+- [All of it](../clocks.md#all-of-it), The clock shop
+- [All of them](../mangles.md#all-of-them), Mangles
+- [Amp](page-library.md#amp), The library effects
+- [AMP](ref-destinations.md#amp), Modulation destinations
+- [AMP](ref-inserts.md#amp), Insert effects
+- [An acid line from nothing](../acid.md)
+- [An ad](page-vid.md#an-ad), The VID page
+- [An expression as a statement](../spl-statements.md#an-expression-as-a-statement), Statements
+- [AN EXPRESSION ENDS TOO SOON](../spl-errors.md#an-expression-ends-too-soon), Error messages
+- [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
+- [An fm voice](page-sound.md#an-fm-voice), The SOUND page
+- [Analysis](../song-format.md#analysis), The song format
+- [Animate](page-paint.md#animate), The Paint a picture that plays page
+- [Another throat](../voices.md#another-throat), The machine that sings
+- [Anywhere in the Studio](ref-keys.md#anywhere-in-the-studio), Keyboard shortcuts
+- [arco](ref-articulations.md#arco), Articulations
+- [Arithmetic](../spl-expressions.md#arithmetic), Expressions
+- [ARP](ref-mangles.md#arp), Mangles
+- [Arrangement commands](cmd-arrange.md)
+- [Articulations](ref-articulations.md)
+- [As spl](page-design.md#as-spl), The DESIGN page
+- [AS WANTS A NAME](../spl-errors.md#as-wants-a-name), Error messages
+- [Ask for one](../genres.md#ask-for-one), Genres and the composer
+- [Ask the console](../commands.md#ask-the-console), Finding a command
+- [Asking about a control](../about-manual.md#asking-about-a-control), About this manual
+- [Assignment](../spl-statements.md#assignment), Statements
+- [Audio clip](../song-format.md#audio-clip), The song format
+- [Audio track commands](cmd-audio.md)
+- [Auto-talent](page-doomed.md#auto-talent), The karaoke effects
+- [AUTO-TALENT](ref-inserts.md#auto-talent), Insert effects
+- [Automation](../automation.md)
+- [Automation commands](cmd-automation.md)
+- [Automation curve](../song-format.md#automation-curve), The song format
+- [Automation lanes](page-arrange.md#automation-lanes), The ARRANGE page
+- [Automation lanes](ref-lanes.md)
+- [AUTOMORPH](page-table.md#automorph), The CUBE page
+- [AUTOPAN](ref-inserts.md#autopan), Insert effects
+- [Autumn](../tree.md#autumn), A tree in four seasons
+
+## B
+
+- [Backdrops](../spl-pictures.md#backdrops), Picture programs
+- [Balancing the tracks](page-mix.md#balancing-the-tracks), The MIX page
+- [Band and composer commands](cmd-band.md)
+- [Bands](../effects.md#bands), The effect block
+- [Bar](page-arrange.md#bar), The ARRANGE page
+- [Basic](ref-wavetables.md#basic), Wave sets
+- [BBD](ref-inserts.md#bbd), Insert effects
+- [Blend](page-vid.md#blend), The VID page
+- [Blending two LFO shapes](page-mod.md#blending-two-lfo-shapes), The MOD page
+- [Blocks and end](../spl-statements.md#blocks-and-end), Statements
+- [Body and choke](page-sound.md#body-and-choke), The SOUND page
+- [Booleans](../spl-types.md#booleans), Types and values
+- [both](ref-articulations.md#both), Articulations
+- [Both sides at once](../effects.md#both-sides-at-once), The effect block
+- [Brass](ref-articulations.md#brass), Articulations
+- [BRASS](ref-operators.md#brass), Operators
+- [Brass](ref-wavetables.md#brass), Wave sets
+- [Break and continue](../spl-statements.md#break-and-continue), Statements
+- [BREAK OUTSIDE A LOOP](../spl-errors.md#break-outside-a-loop), Error messages
+- [Bring in a sound file](page-audio.md#bring-in-a-sound-file), The AUDIO page
+- [Bring in your own sounds](page-sample.md#bring-in-your-own-sounds), The SAMPLE page
+- [Bringing an effect in with the mod wheel](page-mod.md#bringing-an-effect-in-with-the-mod-wheel), The MOD page
+- [Broadcast playlist](page-vid.md#broadcast-playlist), The VID page
+- [Brushes and draw mode](page-paint.md#brushes-and-draw-mode), The Paint a picture that plays page
+- [Build a frame from harmonics](page-table.md#build-a-frame-from-harmonics), The CUBE page
+- [Build a loop](page-audio.md#build-a-loop), The AUDIO page
+- [Build on it](../libraries.md#build-on-it), Writing a library
+- [Build your own](../cubes.md#build-your-own), A sound with three directions
+- [Building a library](../libraries.md#building-a-library), Writing a library
+- [Building a studio](page-studios.md#building-a-studio), The studios
+- [Building an arpeggio by hand](page-driver.md#building-an-arpeggio-by-hand), The DRIVER page
+- [Building the form of a song](../timeline.md#building-the-form-of-a-song), The timeline
+- [BUILT](ref-operators.md#built), Operators
+- [Built instruments](page-sound.md#built-instruments), The SOUND page
+- [Built-in functions](functions.md)
+- [Buzzer](page-chip.md#buzzer), The CHIP page
+
+## C
+
+- [Call and response](page-studios.md#call-and-response), The studios
+- [CALL RUNS NO FUNCTION THAT RUNS A COMMAND: F](../spl-errors.md#call-runs-no-function-that-runs-a-command-f), Error messages
+- [CALL WANTS A FUNCTION](../spl-errors.md#call-wants-a-function), Error messages
+- [CALL WANTS A FUNCTION'S NAME, NOT X](../spl-errors.md#call-wants-a-function-s-name-not-x), Error messages
+- [Calls](../spl-expressions.md#calls), Expressions
+- [CALLS 256 DEEP AT MOST](../spl-errors.md#calls-256-deep-at-most), Error messages
+- [Cartridge and disk](page-vid.md#cartridge-and-disk), The VID page
+- [Chain](page-mix.md#chain), The MIX page
+- [Chance](../spl-mangles.md#chance), The mangle block
+- [Chance](../spl.md#chance), SPL, a tour
+- [Change one clip](../spl-pictures.md#change-one-clip), Picture programs
+- [Change the chord under a returning tune](page-genre.md#change-the-chord-under-a-returning-tune), The GENRE DESIGN page
+- [Change the chords of the chorus](page-genre.md#change-the-chords-of-the-chorus), The GENRE DESIGN page
+- [Change the walls of a tunnel](page-design.md#change-the-walls-of-a-tunnel), The DESIGN page
+- [Changing a cell](../documents.md#changing-a-cell), How these documents work
+- [Changing a clip of video](../spl-mangles.md#changing-a-clip-of-video), The mangle block
+- [Changing notes](../panels.md#changing-notes), Panels and controls
+- [Changing notes by a rule](../notes.md#changing-notes-by-a-rule), Notes and the note editor
+- [Changing one clip and not its scene](page-vid.md#changing-one-clip-and-not-its-scene), The VID page
+- [Changing one section only](page-notes.md#changing-one-section-only), The NOTES page
+- [Changing several notes at once](../notes.md#changing-several-notes-at-once), Notes and the note editor
+- [Changing the key](../chords.md#changing-the-key), Chords and voices
+- [Changing the key of the song](page-chords.md#changing-the-key-of-the-song), The CHORDS page
+- [Changing the length of a pattern](../notes.md#changing-the-length-of-a-pattern), Notes and the note editor
+- [Changing the meter and the swing](../timeline.md#changing-the-meter-and-the-swing), The timeline
+- [Changing the notes in one section](page-arrange.md#changing-the-notes-in-one-section), The ARRANGE page
+- [Changing the order of the tracks](../tracks.md#changing-the-order-of-the-tracks), Tracks
+- [Changing the picture that is there](../spl-pictures.md#changing-the-picture-that-is-there), Picture programs
+- [Changing the tempo during a song](../timeline.md#changing-the-tempo-during-a-song), The timeline
+- [Changing words from bar to bar](page-vid.md#changing-words-from-bar-to-bar), The VID page
+- [CHAOS](ref-operators.md#chaos), Operators
+- [Character](ref-filters.md#character), Filters
+- [Characters and lines](../spl-lexical.md#characters-and-lines), Lexical structure
+- [Chase it](../scores.md#chase-it), Taking scores apart
+- [Checking a wide track in mono](page-doomed.md#checking-a-wide-track-in-mono), The karaoke effects
+- [Checking of arguments](../spl-commands.md#checking-of-arguments), Commands in a script
+- [Checking the mix in mono](page-mix.md#checking-the-mix-in-mono), The MIX page
+- [Checking the rules](../counterpoint.md#checking-the-rules), Counterpoint
+- [Chip](../song-format.md#chip), The song format
+- [Chip and driver commands](cmd-chip.md)
+- [Chip pictures](page-vid.md#chip-pictures), The VID page
+- [Chip sounds and the music driver](../chips.md)
+- [Chip tricks](page-driver.md#chip-tricks), The DRIVER page
+- [Chips](ref-filters.md#chips), Filters
+- [CHOIR](ref-destinations.md#choir), Modulation destinations
+- [Choose the sections in code](page-genre.md#choose-the-sections-in-code), The GENRE DESIGN page
+- [Choosing](../spl.md#choosing), SPL, a tour
+- [Choosing a sound](../tracks.md#choosing-a-sound), Tracks
+- [Choosing a steep filter for a voice](page-library.md#choosing-a-steep-filter-for-a-voice), The library effects
+- [Choosing a tuning](../tunings.md#choosing-a-tuning), Tunings and scales
+- [Choosing an algorithm and operators](../sound.md#choosing-an-algorithm-and-operators), The sound of a track
+- [Choosing and setting a filter](../filters.md#choosing-and-setting-a-filter), Filters
+- [Choosing what a track shows](../timeline.md#choosing-what-a-track-shows), The timeline
+- [CHOP](page-sample.md#chop), The SAMPLE page
+- [Chop a break into drum and bass](page-studios.md#chop-a-break-into-drum-and-bass), The studios
+- [Chop a loop onto the keys](page-sample.md#chop-a-loop-onto-the-keys), The SAMPLE page
+- [CHOPPER](ref-inserts.md#chopper), Insert effects
+- [Chord](../song-format.md#chord), The song format
+- [CHORD](ref-mangles.md#chord), Mangles
+- [Chord and progression commands](cmd-chord.md)
+- [Chord qualities](../spl-notation.md#chord-qualities), Notation in strings
+- [Chord qualities](ref-chords.md)
+- [Chord sequence](../song-format.md#chord-sequence), The song format
+- [Chord symbols](../spl-notation.md#chord-symbols), Notation in strings
+- [Chords](page-arrange.md#chords), The ARRANGE page
+- [Chords](page-genre.md#chords), The GENRE DESIGN page
+- [Chords and tuning](../limits.md#chords-and-tuning), Limits
+- [Chords and voices](../chords.md)
+- [Classic](ref-filters.md#classic), Filters
+- [Clearing a part of the song](page-files.md#clearing-a-part-of-the-song), The FILES page
+- [Clip](../song-format.md#clip), The song format
+- [Clip](page-vid.md#clip), The VID page
+- [Clip art](page-vid.md#clip-art), The VID page
+- [Clip start and length](page-vid.md#clip-start-and-length), The VID page
+- [Clips](page-vid.md#clips), The VID page
+- [Clock](page-mix.md#clock), The MIX page
+- [Cloud](page-library.md#cloud), The library effects
+- [CLOUD](ref-inserts.md#cloud), Insert effects
+- [Code](page-genre.md#code), The GENRE DESIGN page
+- [Colourways](page-design.md#colourways), The DESIGN page
+- [Comb/reson](ref-filters.md#comb-reson), Filters
+- [Combs and resonators](../filters.md#combs-and-resonators), Filters
+- [Command browser](page-design.md#command-browser), The DESIGN page
+- [Commands](../spl-statements.md#commands), Statements
+- [Commands](../spl.md#commands), SPL, a tour
+- [Commands in a script](../spl-commands.md)
+- [Commands of the screen only](cmd-screen.md)
+- [Commands that ask](../spl-commands.md#commands-that-ask), Commands in a script
+- [Commands that need a page](../spl-commands.md#commands-that-need-a-page), Commands in a script
+- [Commands that take time](../spl-commands.md#commands-that-take-time), Commands in a script
+- [Commands that work on the selection](../spl-commands.md#commands-that-work-on-the-selection), Commands in a script
+- [Commands with a dot](../commands.md#commands-with-a-dot), Finding a command
+- [Comments](../spl-lexical.md#comments), Lexical structure
+- [Comments that people read](../libraries.md#comments-that-people-read), Writing a library
+- [Comparing the track with and without the effect](page-doomed.md#comparing-the-track-with-and-without-the-effect), The karaoke effects
+- [Comparing two mixes](page-mix.md#comparing-two-mixes), The MIX page
+- [Comparison](../spl-expressions.md#comparison), Expressions
+- [Complete a word](page-design.md#complete-a-word), The DESIGN page
+- [Compose](ref-repl.md#compose), REPL commands
+- [Compose from a genre](ref-controls.md#compose-from-a-genre), Controls of the Studio
+- [Compressing a drum track in three bands](page-library.md#compressing-a-drum-track-in-three-bands), The library effects
+- [COMPRESSOR](ref-inserts.md#compressor), Insert effects
+- [contact](ref-articulations.md#contact), Articulations
+- [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
+- [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
+- [Controls and scales](../effects.md#controls-and-scales), The effect block
+- [Controls from a loop](../panels.md#controls-from-a-loop), Panels and controls
+- [Controls in a document](../panels.md#controls-in-a-document), Panels and controls
+- [Controls of the Studio](ref-controls.md)
+- [Controls on a design](../panels.md#controls-on-a-design), Panels and controls
+- [Controls on a picture](../panels.md#controls-on-a-picture), Panels and controls
+- [Controls on a picture](../spl-pictures.md#controls-on-a-picture), Picture programs
+- [Controls that depend on a choice](../panels.md#controls-that-depend-on-a-choice), Panels and controls
+- [Conventions](../about-manual.md#conventions), About this manual
+- [Conversion](../spl-types.md#conversion), Types and values
+- [CONVOLVER](ref-inserts.md#convolver), Insert effects
+- [Copies](../spl-mangles.md#copies), The mangle block
+- [Copy, swap and ready palettes](page-paint.md#copy-swap-and-ready-palettes), The Paint a picture that plays page
+- [Copying a phrase](page-notes.md#copying-a-phrase), The NOTES page
+- [Copying and sharing](../spl-types.md#copying-and-sharing), Types and values
+- [Correcting a voice to the key of the song](page-doomed.md#correcting-a-voice-to-the-key-of-the-song), The karaoke effects
+- [Count a song](../memory.md#count-a-song), Memory and the budget
+- [Counterpoint](../counterpoint.md)
+- [Courses](page-machine.md#courses), The machine
+- [CRUSHER](ref-effects.md#crusher), Send effects
+- [CRUSHER](ref-inserts.md#crusher), Insert effects
+- [Cube](page-chip.md#cube), The CHIP page
+- [CUBE](page-table.md#cube), The CUBE page
+- [Cube](ref-wavetables.md#cube), Wave sets
+- [Cue](../song-format.md#cue), The song format
+- [Cues](page-vid.md#cues), The VID page
+- [Cut a sound up and put it back in another order](page-studios.md#cut-a-sound-up-and-put-it-back-in-another-order), The studios
+- [Cut in time](../effects-rack.md#cut-in-time), The effects rack, one by one
+- [Cut it up](../samples.md#cut-it-up), Samples and slices
+- [Cut out a mistake](page-audio.md#cut-out-a-mistake), The AUDIO page
+- [Cut, dissolve and wipe](page-vid.md#cut-dissolve-and-wipe), The VID page
+- [Cycle](page-paint.md#cycle), The Paint a picture that plays page
+
+## D
+
+- [Dac](page-sound.md#dac), The SOUND page
+- [DAC](ref-destinations.md#dac), Modulation destinations
+- [damped](ref-articulations.md#damped), Articulations
+- [DE-ESSER](ref-inserts.md#de-esser), Insert effects
+- [DEF F(A, B)](../spl-errors.md#def-f-a-b), Error messages
+- [DEF WANTS A NAME](../spl-errors.md#def-wants-a-name), Error messages
+- [Delay and depth](page-mod.md#delay-and-depth), The MOD page
+- [Deleting a saved song](page-files.md#deleting-a-saved-song), The FILES page
+- [Describe a studio](page-studios.md#describe-a-studio), The studios
+- [Design commands](cmd-design.md)
+- [Design, effect and own wipe](page-vid.md#design-effect-and-own-wipe), The VID page
+- [DEVELOP](ref-mangles.md#develop), Mangles
+- [Did you mean X?](../spl-errors.md#did-you-mean-x), Error messages
+- [Digital](ref-wavetables.md#digital), Wave sets
+- [Diode clip](page-library.md#diode-clip), The library effects
+- [DIODE CLIP](ref-inserts.md#diode-clip), Insert effects
+- [Dirt](../effects-rack.md#dirt), The effects rack, one by one
+- [Disk box](page-files.md#disk-box), The FILES page
+- [Dissolving from one scene to the next](page-vid.md#dissolving-from-one-scene-to-the-next), The VID page
+- [Dither and bits](page-mix.md#dither-and-bits), The MIX page
+- [DIVIDED BY 0](../spl-errors.md#divided-by-0), Error messages
+- [Divisions of an LFO](ref-lfo.md#divisions-of-an-lfo), LFO shapes and rates
+- [Documents and scripts](../files.md#documents-and-scripts), Files, sharing and exports
+- [Doing an exercise](../counterpoint.md#doing-an-exercise), Counterpoint
+- [DOUBLER](ref-inserts.md#doubler), Insert effects
+- [Drag through one](../cubes.md#drag-through-one), A sound with three directions
+- [DRAW](page-table.md#draw), The CUBE page
+- [Draw a path through a wave cube](page-cubes.md#draw-a-path-through-a-wave-cube), The CUBES page
+- [Draw a wavetable of your own](page-table.md#draw-a-wavetable-of-your-own), The CUBE page
+- [Draw an icon](page-machine.md#draw-an-icon), The machine
+- [Draw and film](../video.md#draw-and-film), Scenes, layers and transitions
+- [Draw the wave](../modulation.md#draw-the-wave), Modulation
+- [Drawing a filter sweep](page-notes.md#drawing-a-filter-sweep), The NOTES page
+- [Drawing a picture for a layer](page-paint.md#drawing-a-picture-for-a-layer), The Paint a picture that plays page
+- [Drawing an LFO](page-mod.md#drawing-an-lfo), The MOD page
+- [Drawing automation](page-arrange.md#drawing-automation), The ARRANGE page
+- [Drawing notes](../notes.md#drawing-notes), Notes and the note editor
+- [Drawing the bass](../first-song.md#drawing-the-bass), A first song
+- [Drawing the drums](../first-song.md#drawing-the-drums), A first song
+- [Drawn steps](page-mod.md#drawn-steps), The MOD page
+- [DRIVE](ref-effects.md#drive), Send effects
+- [DRIVE](ref-inserts.md#drive), Insert effects
+- [DRIVER](ref-destinations.md#driver), Modulation destinations
+- [Driver and chip](page-sound.md#driver-and-chip), The SOUND page
+- [Dropping the kick for a breakdown](page-arrange.md#dropping-the-kick-for-a-breakdown), The ARRANGE page
+- [DRUM](ref-operators.md#drum), Operators
+- [Drum and bass](page-studios.md#drum-and-bass), The studios
+- [Drum and pad commands](cmd-drum.md)
+- [Drum kits and pads](../drum-kits.md)
+- [Drum models](ref-drums.md)
+- [Drum rows](../spl-notation.md#drum-rows), Notation in strings
+- [Drums](page-genre.md#drums), The GENRE DESIGN page
+- [Drums are drawn](../repl.md#drums-are-drawn), How the REPL thinks
+- [Drums from the same chip](../chips.md#drums-from-the-same-chip), Chip sounds and the music driver
+- [Durations written as text](../spl-time.md#durations-written-as-text), Time in a script
+
+## E
+
+- [ECHO](ref-effects.md#echo), Send effects
+- [ECHO](ref-inserts.md#echo), Insert effects
+- [ECHO](ref-mangles.md#echo), Mangles
+- [Echoes](../effects-rack.md#echoes), The effects rack, one by one
+- [Edit scene and linked clips](page-vid.md#edit-scene-and-linked-clips), The VID page
+- [Effect preview](page-design.md#effect-preview), The DESIGN page
+- [EFFECT, TRIM AND CUBE](page-audio.md#effect-trim-and-cube), The AUDIO page
+- [EFFECTS](ref-destinations.md#effects), Modulation destinations
+- [Effects a, b and c](page-mix.md#effects-a-b-and-c), The MIX page
+- [Effects as functions](../spl-modules.md#effects-as-functions), Modules
+- [Eighths underneath](../play-rock.md#eighths-underneath), Follow along: Rock
+- [ELIF WITHOUT IF](../spl-errors.md#elif-without-if), Error messages
+- [ELSE WITHOUT IF](../spl-errors.md#else-without-if), Error messages
+- [END WITH NOTHING TO END](../spl-errors.md#end-with-nothing-to-end), Error messages
+- [Engineering notes](../engineering.md)
+- [ENSEMBLE](ref-effects.md#ensemble), Send effects
+- [ENSEMBLE](ref-inserts.md#ensemble), Insert effects
+- [Envelope](../song-format.md#envelope), The song format
+- [Envelope, LFO and modulation commands](cmd-modulation.md)
+- [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
+- [Eq, level and sends](page-mix.md#eq-level-and-sends), The MIX page
+- [Equality](../spl-types.md#equality), Types and values
+- [Equalizer](../song-format.md#equalizer), The song format
+- [Error messages](../spl-errors.md)
+- [Errors](../effects.md#errors), The effect block
+- [Errors](../libraries.md#errors), Writing a library
+- [Errors](../panels.md#errors), Panels and controls
+- [Errors](../spl-mangles.md#errors), The mangle block
+- [Errors](../spl-pictures.md#errors), Picture programs
+- [Errors about limits](../spl-errors.md#errors-about-limits), Error messages
+- [Errors about names and functions](../spl-errors.md#errors-about-names-and-functions), Error messages
+- [Errors about values](../spl-errors.md#errors-about-values), Error messages
+- [Errors in expressions](../spl-errors.md#errors-in-expressions), Error messages
+- [Errors in reading words](../spl-errors.md#errors-in-reading-words), Error messages
+- [Errors in reading words](../spl-lexical.md#errors-in-reading-words), Lexical structure
+- [Errors in statements](../spl-errors.md#errors-in-statements), Error messages
+- [Errors of a tutorial file](../spl-errors.md#errors-of-a-tutorial-file), Error messages
+- [Errors of commands](../spl-commands.md#errors-of-commands), Commands in a script
+- [Errors of commands](../spl-errors.md#errors-of-commands), Error messages
+- [Errors of functions](../spl-functions.md#errors-of-functions), Functions
+- [Errors of modules](../spl-modules.md#errors-of-modules), Modules
+- [Errors while loading libraries](../spl-errors.md#errors-while-loading-libraries), Error messages
+- [EUCLID](ref-mangles.md#euclid), Mangles
+- [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
+- [EXCITER](ref-inserts.md#exciter), Insert effects
+- [Expand the choir](page-sound.md#expand-the-choir), The SOUND page
+- [Expected watch here](../spl-errors.md#expected-watch-here), Error messages
+- [Experimental](ref-filters.md#experimental), Filters
+- [Explore a cube](page-table.md#explore-a-cube), The CUBE page
+- [Expressions](../spl-expressions.md)
+
+## F
+
+- [F TAKES 2, GOT 1](../spl-errors.md#f-takes-2-got-1), Error messages
+- [Fail](../spl-statements.md#fail), Statements
+- [Fake a chord with a fast arp](page-chip.md#fake-a-chord-with-a-fast-arp), The CHIP page
+- [Faster, higher, more of them](../scores.md#faster-higher-more-of-them), Taking scores apart
+- [Feel, settings and sounds](page-genre.md#feel-settings-and-sounds), The GENRE DESIGN page
+- [Fewer bits, fewer samples](../aging.md#fewer-bits-fewer-samples), Aging and loss
+- [Files, sharing and exports](../files.md)
+- [FILL GOES 32 DEEP AT MOST](../spl-errors.md#fill-goes-32-deep-at-most), Error messages
+- [Fills](page-paint.md#fills), The Paint a picture that plays page
+- [FILTER](ref-destinations.md#filter), Modulation destinations
+- [FILTER](ref-inserts.md#filter), Insert effects
+- [Filters](../effects.md#filters), The effect block
+- [Filters](../filters.md)
+- [Filters](ref-filters.md)
+- [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
+- [Filters with distortion](../filters.md#filters-with-distortion), Filters
+- [Find a song you heard before](page-band.md#find-a-song-you-heard-before), The COMPOSE page
+- [Find the fold in a moving picture](page-design.md#find-the-fold-in-a-moving-picture), The DESIGN page
+- [Find the name of something](../commands.md#find-the-name-of-something), Finding a command
+- [Find what makes the sound click](page-memory.md#find-what-makes-the-sound-click), The MEMORY page
+- [Finding a command](../commands.md)
+- [Finding a pattern](../spl-song.md#finding-a-pattern), The song in a script
+- [Finding a section](../spl-song.md#finding-a-section), The song in a script
+- [Finding a subject](../about-manual.md#finding-a-subject), About this manual
+- [Finding a track](../spl-song.md#finding-a-track), The song in a script
+- [Fir echo](page-mix.md#fir-echo), The MIX page
+- [FIR ECHO](ref-inserts.md#fir-echo), Insert effects
+- [Fitting reports](../engineering.md#fitting-reports), Engineering notes
+- [FLANGER](ref-effects.md#flanger), Send effects
+- [FLANGER](ref-inserts.md#flanger), Insert effects
+- [Fly](page-paint.md#fly), The Paint a picture that plays page
+- [Fly: the path](page-paint.md#fly-the-path), The Paint a picture that plays page
+- [Fly: the steps](page-paint.md#fly-the-steps), The Paint a picture that plays page
+- [Flying in a title](page-paint.md#flying-in-a-title), The Paint a picture that plays page
+- [FM](ref-operators.md#fm), Operators
+- [FM](ref-wavetables.md#fm), Wave sets
+- [Fm bank](page-sound.md#fm-bank), The SOUND page
+- [Fm files](page-sound.md#fm-files), The SOUND page
+- [FM4](ref-operators.md#fm4), Operators
+- [FM6](ref-operators.md#fm6), Operators
+- [Fold, chords and scale](page-notes.md#fold-chords-and-scale), The NOTES page
+- [FOLLOW](ref-mangles.md#follow), Mangles
+- [Follow a mark](page-machine.md#follow-a-mark), The machine
+- [Follow along: Acid house](../play-acid.md)
+- [Follow along: Minuet](../play-minuet.md)
+- [Follow along: One picture](../play-mirror.md)
+- [Follow along: Rock](../play-rock.md)
+- [Follow along: The return](../play-return.md)
+- [Follow one wave through Plasma](page-design.md#follow-one-wave-through-plasma), The DESIGN page
+- [Following a path](../spl-pictures.md#following-a-path), Picture programs
+- [For](../spl-statements.md#for), Statements
+- [FOR WANTS A LIST, A STRING OR A MAP](../spl-errors.md#for-wants-a-list-a-string-or-a-map), Error messages
+- [FOR WANTS A NAME](../spl-errors.md#for-wants-a-name), Error messages
+- [FOR X IN XS](../spl-errors.md#for-x-in-xs), Error messages
+- [FOR X IN XS, OR FOR X IN XS AS I](../spl-errors.md#for-x-in-xs-or-for-x-in-xs-as-i), Error messages
+- [FORMANT](ref-inserts.md#formant), Insert effects
+- [FORMANT](ref-operators.md#formant), Operators
+- [FORMAT WANTS A STRING AND A MAP](../spl-errors.md#format-wants-a-string-and-a-map), Error messages
+- [Formula](page-design.md#formula), The DESIGN page
+- [Four layers](../video.md#four-layers), Scenes, layers and transitions
+- [Four pads, four counts](../rhythm.md#four-pads-four-counts), Rhythm from numbers
+- [Four voices](../chips.md#four-voices), Chip sounds and the music driver
+- [Frame rate, size and screen](page-vid.md#frame-rate-size-and-screen), The VID page
+- [free](ref-articulations.md#free), Articulations
+- [Freq shift](page-library.md#freq-shift), The library effects
+- [FREQ SHIFT](ref-inserts.md#freq-shift), Insert effects
+- [From a script](page-chords.md#from-a-script), The CHORDS page
+- [FROM A SCRIPT](page-table.md#from-a-script), The CUBE page
+- [From one scene to the next](../video.md#from-one-scene-to-the-next), Scenes, layers and transitions
+- [From the library](page-genre.md#from-the-library), The GENRE DESIGN page
+- [Functions](../spl-functions.md)
+- [Functions](../spl-mangles.md#functions), The mangle block
+- [Functions](../spl.md#functions), SPL, a tour
+- [Functions and copies](../effects.md#functions-and-copies), The effect block
+- [Functions as names](../spl-types.md#functions-as-names), Types and values
+- [Functions given to functions](../spl-functions.md#functions-given-to-functions), Functions
+- [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
+- [Functions that call themselves](../spl-functions.md#functions-that-call-themselves), Functions
+- [Functions that run commands](../spl-functions.md#functions-that-run-commands), Functions
+- [FUZZ](ref-inserts.md#fuzz), Insert effects
+
+## G
+
+- [GALLERY](page-table.md#gallery), The CUBE page
+- [GATED](ref-effects.md#gated), Send effects
+- [GATED](ref-inserts.md#gated), Insert effects
+- [Genre design commands](cmd-design-genre.md)
+- [Genres and the composer](../genres.md)
+- [Get a new song to start from](page-band.md#get-a-new-song-to-start-from), The COMPOSE page
+- [Getting a quick mix](page-mix.md#getting-a-quick-mix), The MIX page
+- [Getting older as it plays](../aging.md#getting-older-as-it-plays), Aging and loss
+- [Give it a scale and a band](../generative.md#give-it-a-scale-and-a-band), Music that writes itself
+- [Give the singer your own words](page-band.md#give-the-singer-your-own-words), The COMPOSE page
+- [Give tutorial a name and an options map](../spl-errors.md#give-tutorial-a-name-and-an-options-map), Error messages
+- [Giving a section another sound](page-sound.md#giving-a-section-another-sound), The SOUND page
+- [Giving a singer words](page-notes.md#giving-a-singer-words), The NOTES page
+- [Giving one drum its own length](page-notes.md#giving-one-drum-its-own-length), The NOTES page
+- [Giving part of a pattern several versions](../notes.md#giving-part-of-a-pattern-several-versions), Notes and the note editor
+- [Giving the chorus its own chords](page-chords.md#giving-the-chorus-its-own-chords), The CHORDS page
+- [Glide, accent and level](page-sound.md#glide-accent-and-level), The SOUND page
+- [Granular](page-library.md#granular), The library effects
+- [GRANULAR](ref-inserts.md#granular), Insert effects
+- [GRID](page-table.md#grid), The CUBE page
+- [GROOVE](ref-mangles.md#groove), Mangles
+- [Group](../song-format.md#group), The song format
+- [Group strips](page-mix.md#group-strips), The MIX page
+- [Grouping tracks](page-mix.md#grouping-tracks), The MIX page
+- [Groups](../repl.md#groups), How the REPL thinks
+- [GUITAR](ref-operators.md#guitar), Operators
+- [Guitars](ref-wavetables.md#guitars), Wave sets
+
+## H
+
+- [HALL](ref-effects.md#hall), Send effects
+- [HALL](ref-inserts.md#hall), Insert effects
+- [Hall 16](page-library.md#hall-16), The library effects
+- [HALL 16](ref-inserts.md#hall-16), Insert effects
+- [hand](ref-articulations.md#hand), Articulations
+- [Hand transition](../song-format.md#hand-transition), The song format
+- [HARMONICS](page-table.md#harmonics), The CUBE page
+- [HARMONIZER](ref-effects.md#harmonizer), Send effects
+- [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
+- [HARMONY](ref-mangles.md#harmony), Mangles
+- [Hear a design](page-design.md#hear-a-design), The DESIGN page
+- [Hear a tape loop](page-studios.md#hear-a-tape-loop), The studios
+- [Hear it and save](page-genre.md#hear-it-and-save), The GENRE DESIGN page
+- [Hear the harmonics in one note](page-design.md#hear-the-harmonics-in-one-note), The DESIGN page
+- [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
+- [Help and the tutorials](page-machine.md#help-and-the-tutorials), The machine
+- [Hold a note at the release point](page-chip.md#hold-a-note-at-the-release-point), The CHIP page
+- [Holding a moment of a track](page-library.md#holding-a-moment-of-a-track), The library effects
+- [Holding a pedal](page-chords.md#holding-a-pedal), The CHORDS page
+- [How a script runs](../spl-evaluation.md)
+- [How a song is stored](../song-format.md#how-a-song-is-stored), The song format
+- [How a track follows the chords](../chords.md#how-a-track-follows-the-chords), Chords and voices
+- [How a value is shown](../spl-types.md#how-a-value-is-shown), Types and values
+- [How hard it is working](../memory.md#how-hard-it-is-working), Memory and the budget
+- [How steady the voice is](page-sound.md#how-steady-the-voice-is), The SOUND page
+- [How the REPL thinks](../repl.md)
+- [How these documents work](../documents.md)
+- [How to read a message](../spl-errors.md#how-to-read-a-message), Error messages
+- [How to read the tables](../song-format.md#how-to-read-the-tables), The song format
+- [How you play it](../modulation.md#how-you-play-it), Modulation
+- [HUMANIZE](ref-mangles.md#humanize), Mangles
+
+## I
+
+- [If](../spl-statements.md#if), Statements
+- [IF WITHOUT END](../spl-errors.md#if-without-end), Error messages
+- [In the full machine](ref-keys.md#in-the-full-machine), Keyboard shortcuts
+- [In the Studio](../modulation.md#in-the-studio), Modulation
+- [Init](page-files.md#init), The FILES page
+- [Init](page-mod.md#init), The MOD page
+- [Insert](../song-format.md#insert), The song format
+- [Insert commands](cmd-insert.md)
+- [Insert effects](ref-inserts.md)
+- [Inserts](page-mix.md#inserts), The MIX page
+- [INSERTS](ref-destinations.md#inserts), Modulation destinations
+- [INSERTS ON A LOOP](page-audio.md#inserts-on-a-loop), The AUDIO page
+- [Inside a song](../files.md#inside-a-song), Files, sharing and exports
+- [Installing STELLATE as an app](../setting-up.md#installing-stellate-as-an-app), Setting up
+- [Instruments and voices](../engineering.md#instruments-and-voices), Engineering notes
+- [Instruments made of parts](../models.md)
+- [is the number of the row. TICKS is how long it lasts, 1 to 64, normally 1. The value comes next. Turn the wheel over a long table to scroll it. CLEAR empties the table.](page-driver.md#is-the-number-of-the-row-ticks-is-how-long-it-lasts-1-to-64-normally-1-the-value-comes-next-turn-the-wheel-over-a-long-table-to-scroll-it-clear-empties-the-table), The DRIVER page
+- [Its reflection, later](../play-mirror.md#its-reflection-later), Follow along: One picture
+
+## J
+
+- [JOIN](ref-mangles.md#join), Mangles
+- [JOIN WANTS A LIST](../spl-errors.md#join-wants-a-list), Error messages
+
+## K
+
+- [Karaoke](page-vid.md#karaoke), The VID page
+- [Keep something you just played](page-sample.md#keep-something-you-just-played), The SAMPLE page
+- [Keeping a sequence for other songs](page-chords.md#keeping-a-sequence-for-other-songs), The CHORDS page
+- [Key zone](../song-format.md#key-zone), The song format
+- [Key zones](page-mix.md#key-zones), The MIX page
+- [Keyboard shortcuts](ref-keys.md)
+- [KEYS WANTS A MAP](../spl-errors.md#keys-wants-a-map), Error messages
+- [Knobs](../effects.md#knobs), The effect block
+- [Knobs](../spl-mangles.md#knobs), The mangle block
+- [Knobs](ref-keys.md#knobs), Keyboard shortcuts
+
+## L
+
+- [Ladder filters](../filters.md#ladder-filters), Filters
+- [Ladders](ref-filters.md#ladders), Filters
+- [Lane](../song-format.md#lane), The song format
+- [Lanes](../spl-time.md#lanes), Time in a script
+- [LARGER](page-cubes.md#larger), The CUBES page
+- [Late and early](../spl-time.md#late-and-early), Time in a script
+- [Latency](page-mix.md#latency), The MIX page
+- [Laugh track](page-doomed.md#laugh-track), The karaoke effects
+- [LAUGH TRACK](ref-inserts.md#laugh-track), Insert effects
+- [Layer](../song-format.md#layer), The song format
+- [Learn the cubes step by step](page-cubes.md#learn-the-cubes-step-by-step), The CUBES page
+- [Learn to beatmatch](page-studios.md#learn-to-beatmatch), The studios
+- [Lesson commands](cmd-lesson.md)
+- [Lessons](../libraries.md#lessons), Writing a library
+- [Let](../spl-statements.md#let), Statements
+- [Let it start for you](../mixing.md#let-it-start-for-you), Mixing
+- [Let the bells reply](page-genre.md#let-the-bells-reply), The GENRE DESIGN page
+- [LET WANTS =](../spl-errors.md#let-wants), Error messages
+- [LET WANTS A NAME](../spl-errors.md#let-wants-a-name), Error messages
+- [Levels](../effects.md#levels), The effect block
+- [Levels and sides](../mixing.md#levels-and-sides), Mixing
+- [Lexical structure](../spl-lexical.md)
+- [LFO](../song-format.md#lfo), The song format
+- [LFO](ref-wavetables.md#lfo), Wave sets
+- [Lfo 1 to lfo 4](page-mod.md#lfo-1-to-lfo-4), The MOD page
+- [LFO shapes and rates](ref-lfo.md)
+- [LFOS](ref-destinations.md#lfos), Modulation destinations
+- [Libraries](../spl.md#libraries), SPL, a tour
+- [Libraries that use libraries](../spl-modules.md#libraries-that-use-libraries), Modules
+- [Library](page-files.md#library), The FILES page
+- [Library films](page-vid.md#library-films), The VID page
+- [Library path](../song-format.md#library-path), The song format
+- [Limiter](page-library.md#limiter), The library effects
+- [LIMITER](ref-inserts.md#limiter), Insert effects
+- [Limiting the level of a track](page-library.md#limiting-the-level-of-a-track), The library effects
+- [Limits](../effects.md#limits), The effect block
+- [Limits](../limits.md)
+- [Limits](../panels.md#limits), Panels and controls
+- [Limits](../spl-evaluation.md#limits), How a script runs
+- [Limits](../spl-mangles.md#limits), The mangle block
+- [Limits](../spl-pictures.md#limits), Picture programs
+- [Lines of notes as words](../spl-notation.md#lines-of-notes-as-words), Notation in strings
+- [List and map expressions](../spl-expressions.md#list-and-map-expressions), Expressions
+- [Lists](../spl-types.md#lists), Types and values
+- [Lists](../spl.md#lists), SPL, a tour
+- [Lists and menus](ref-keys.md#lists-and-menus), Keyboard shortcuts
+- [LO-FI](ref-inserts.md#lo-fi), Insert effects
+- [Loading a bank of FM voices](page-sound.md#loading-a-bank-of-fm-voices), The SOUND page
+- [Loading a pattern from the library](page-files.md#loading-a-pattern-from-the-library), The FILES page
+- [Loading a preset and keeping your own](page-sound.md#loading-a-preset-and-keeping-your-own), The SOUND page
+- [Loading a sound into a track](page-files.md#loading-a-sound-into-a-track), The FILES page
+- [Locking the driver to the tempo](page-driver.md#locking-the-driver-to-the-tempo), The DRIVER page
+- [Logic](../spl-expressions.md#logic), Expressions
+- [Look round](../commands.md#look-round), Finding a command
+- [Looking ahead](../effects.md#looking-ahead), The effect block
+- [Loop](../song-format.md#loop), The song format
+- [Loop](page-chords.md#loop), The CHORDS page
+- [Loop](page-machine.md#loop), The machine
+- [LOOP SETTINGS](page-audio.md#loop-settings), The AUDIO page
+- [Loop, rel, mode](page-chip.md#loop-rel-mode), The CHIP page
+- [Looper, tape and deck commands](cmd-loop.md)
+- [Loops and tools](page-studios.md#loops-and-tools), The studios
+- [Loops that write music](../spl.md#loops-that-write-music), SPL, a tour
+- [loose](ref-articulations.md#loose), Articulations
+- [Loss loop](../song-format.md#loss-loop), The song format
+- [LOSS STUDIO](page-audio.md#loss-studio), The AUDIO page
+- [Louder, softer](../effects-rack.md#louder-softer), The effects rack, one by one
+- [Low-pass, high-pass and band filters](../filters.md#low-pass-high-pass-and-band-filters), Filters
+- [Lyric commands](cmd-words.md)
+
+## M
+
+- [Machine](../song-format.md#machine), The song format
+- [Macros](page-chip.md#macros), The CHIP page
+- [Magnify](page-paint.md#magnify), The Paint a picture that plays page
+- [Mail echo](page-doomed.md#mail-echo), The karaoke effects
+- [MAIL ECHO](ref-inserts.md#mail-echo), Insert effects
+- [Make a chip snare](page-chip.md#make-a-chip-snare), The CHIP page
+- [Make a drum kit from a break](page-sample.md#make-a-drum-kit-from-a-break), The SAMPLE page
+- [Make a genre from one you like](page-genre.md#make-a-genre-from-one-you-like), The GENRE DESIGN page
+- [Make a song without a singer, or shorter](page-band.md#make-a-song-without-a-singer-or-shorter), The COMPOSE page
+- [Make a track follow the chords](page-machine.md#make-a-track-follow-the-chords), The machine
+- [Make a tremolo](page-design.md#make-a-tremolo), The DESIGN page
+- [Make every song build up](page-genre.md#make-every-song-build-up), The GENRE DESIGN page
+- [Make it wait](../play-rock.md#make-it-wait), Follow along: Rock
+- [Make room for long samples](page-memory.md#make-room-for-long-samples), The MEMORY page
+- [Make the tone move by itself](page-table.md#make-the-tone-move-by-itself), The CUBE page
+- [Making a beat in SPL](../first-song.md#making-a-beat-in-spl), A first song
+- [Making a drum from waves](page-driver.md#making-a-drum-from-waves), The DRIVER page
+- [Making a Euclidean rhythm](../rhythm.md#making-a-euclidean-rhythm), Rhythm from numbers
+- [Making a film of the song](page-vid.md#making-a-film-of-the-song), The VID page
+- [Making a function](../spl-functions.md#making-a-function), Functions
+- [Making a gradient in the palette](page-paint.md#making-a-gradient-in-the-palette), The Paint a picture that plays page
+- [Making a layer follow a track](page-vid.md#making-a-layer-follow-a-track), The VID page
+- [Making a shape move](page-vid.md#making-a-shape-move), The VID page
+- [Making a song from a loop](page-arrange.md#making-a-song-from-a-loop), The ARRANGE page
+- [Making a sound darker](page-sound.md#making-a-sound-darker), The SOUND page
+- [Making a SUB](../notes.md#making-a-sub), Notes and the note editor
+- [Making a track follow the chords](page-chords.md#making-a-track-follow-the-chords), The CHORDS page
+- [Making a track sing](page-sound.md#making-a-track-sing), The SOUND page
+- [Making a tuning from text](../tunings.md#making-a-tuning-from-text), Tunings and scales
+- [Making a voice of your own](page-sound.md#making-a-voice-of-your-own), The SOUND page
+- [Making an animation](page-paint.md#making-an-animation), The Paint a picture that plays page
+- [Making an electric piano](page-sound.md#making-an-electric-piano), The SOUND page
+- [Making harder notes brighter](page-mod.md#making-harder-notes-brighter), The MOD page
+- [Making the bass give way to the kick](page-mix.md#making-the-bass-give-way-to-the-kick), The MIX page
+- [Making the form in SPL](../first-song.md#making-the-form-in-spl), A first song
+- [Making the form of the song](../first-song.md#making-the-form-of-the-song), A first song
+- [Mangle](../song-format.md#mangle), The song format
+- [Mangle](page-vid.md#mangle), The VID page
+- [Mangle commands](cmd-mangle.md)
+- [Mangles](../mangles.md)
+- [Mangles](ref-mangles.md)
+- [Mangles: dice inside the pattern](../generative.md#mangles-dice-inside-the-pattern), Music that writes itself
+- [Many at once](../commands.md#many-at-once), Finding a command
+- [Many commands or one](../spl-commands.md#many-commands-or-one), Commands in a script
+- [MAP RUNS NO FUNCTION THAT RUNS A COMMAND: F](../spl-errors.md#map-runs-no-function-that-runs-a-command-f), Error messages
+- [MAP WANTS (LIST, FN)](../spl-errors.md#map-wants-list-fn), Error messages
+- [MAP WANTS A FUNCTION'S NAME](../spl-errors.md#map-wants-a-function-s-name), Error messages
+- [MAP WANTS A LIST](../spl-errors.md#map-wants-a-list), Error messages
+- [Maps](../spl-types.md#maps), Types and values
+- [Maps](../spl.md#maps), SPL, a tour
+- [Master](page-mix.md#master), The MIX page
+- [Master eq, listen](page-mix.md#master-eq-listen), The MIX page
+- [Master strip](../song-format.md#master-strip), The song format
+- [Memory and the budget](../memory.md)
+- [Messages without an example](../spl-errors.md#messages-without-an-example), Error messages
+- [Meter](../song-format.md#meter), The song format
+- [Meter](../spl-time.md#meter), Time in a script
+- [MIDI](../limits.md#midi), Limits
+- [Midi out](page-mix.md#midi-out), The MIX page
+- [MINUS WANTS A NUMBER](../spl-errors.md#minus-wants-a-number), Error messages
+- [Mistakes](../spl.md#mistakes), SPL, a tour
+- [Mix](page-vid.md#mix), The VID page
+- [Mix](ref-repl.md#mix), REPL commands
+- [Mix from one record to the next](page-studios.md#mix-from-one-record-to-the-next), The studios
+- [Mix it into this song](page-band.md#mix-it-into-this-song), The COMPOSE page
+- [MIX OR STEP](page-cubes.md#mix-or-step), The CUBES page
+- [Mixer and effects](../limits.md#mixer-and-effects), Limits
+- [Mixer commands](cmd-mix.md)
+- [Mixing](../mixing.md)
+- [Mod envelope](page-mod.md#mod-envelope), The MOD page
+- [Mod matrix](page-mod.md#mod-matrix), The MOD page
+- [Modular](page-design.md#modular), The DESIGN page
+- [Modulation](../modulation.md)
+- [Modulation destinations](ref-destinations.md)
+- [Modulation sources](ref-sources.md)
+- [Modules](../spl-modules.md)
+- [Mono, poly and glide](../tracks.md#mono-poly-and-glide), Tracks
+- [More in the header](page-arrange.md#more-in-the-header), The ARRANGE page
+- [More on a card](page-sound.md#more-on-a-card), The SOUND page
+- [More on the master](page-mix.md#more-on-the-master), The MIX page
+- [MORE THAN 5000 COMMANDS](../spl-errors.md#more-than-5000-commands), Error messages
+- [MORE THAN 50000000 STEPS](../spl-errors.md#more-than-50000000-steps), Error messages
+- [MORE THAN WANTED](../spl-errors.md#more-than-wanted), Error messages
+- [Morph](../song-format.md#morph), The song format
+- [Morph](page-sound.md#morph), The SOUND page
+- [Motion commands](cmd-motion.md)
+- [Motion scene](../song-format.md#motion-scene), The song format
+- [Motion: keys](page-vid.md#motion-keys), The VID page
+- [Motion: layer](page-vid.md#motion-layer), The VID page
+- [Motion: shape](page-vid.md#motion-shape), The VID page
+- [Motion: the pose](page-vid.md#motion-the-pose), The VID page
+- [Motion: the scene](page-vid.md#motion-the-scene), The VID page
+- [Motion: the shapes](page-vid.md#motion-the-shapes), The VID page
+- [Move the song](page-chords.md#move-the-song), The CHORDS page
+- [Moving](../effects-rack.md#moving), The effects rack, one by one
+- [Moving a delay without a click](../effects.md#moving-a-delay-without-a-click), The effect block
+- [Moving and repeating](../timeline.md#moving-and-repeating), The timeline
+- [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
+- [Moving the accent without moving the beat](page-notes.md#moving-the-accent-without-moving-the-beat), The NOTES page
+- [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
+- [Moving the mix](../automation.md#moving-the-mix), Automation
+- [Moving to a neighbour chord](../chords.md#moving-to-a-neighbour-chord), Chords and voices
+- [Mseg](page-sound.md#mseg), The SOUND page
+- [Multiband](page-library.md#multiband), The library effects
+- [MULTIBAND](ref-inserts.md#multiband), Insert effects
+- [MULTIMODE](ref-inserts.md#multimode), Insert effects
+- [Music and the composer](../engineering.md#music-and-the-composer), Engineering notes
+- [Music driver](../song-format.md#music-driver), The song format
+- [Music that writes itself](../generative.md)
+- [Muting and soloing](../tracks.md#muting-and-soloing), Tracks
+
+## N
+
+- [Names](../spl-lexical.md#names), Lexical structure
+- [Names made in a loop](../spl-statements.md#names-made-in-a-loop), Statements
+- [Names without an octave](../spl-notation.md#names-without-an-octave), Notation in strings
+- [Naming a track](../tracks.md#naming-a-track), Tracks
+- [New title and new backdrop](page-vid.md#new-title-and-new-backdrop), The VID page
+- [Night train](../night-train.md)
+- [Night train](../night-train.md#night-train), Night train
+- [NO ARGUMENT X](../spl-errors.md#no-argument-x), Error messages
+- [No chip yet](page-chip.md#no-chip-yet), The CHIP page
+- [NO COMMAND X](../spl-errors.md#no-command-x), Error messages
+- [No driver yet](page-driver.md#no-driver-yet), The DRIVER page
+- [NO FUNCTION X](../spl-errors.md#no-function-x), Error messages
+- [NO LIBRARY X](../spl-errors.md#no-library-x), Error messages
+- [NO NAME __proto__](../spl-errors.md#no-name-proto), Error messages
+- [NO NAME X](../spl-errors.md#no-name-x), Error messages
+- [NO NAME X here](../spl-errors.md#no-name-x-here), Error messages
+- [NO NAME X: LET MAKES ONE](../spl-errors.md#no-name-x-let-makes-one), Error messages
+- [NO PLACE 2 IN A LIST OF 2](../spl-errors.md#no-place-2-in-a-list-of-2), Error messages
+- [NO SUCH PART: X](../spl-errors.md#no-such-part-x), Error messages
+- [Noise](ref-wavetables.md#noise), Wave sets
+- [NOISE GATE](ref-inserts.md#noise-gate), Insert effects
+- [None](../spl-types.md#none), Types and values
+- [NOT A NUMBER: X](../spl-errors.md#not-a-number-x), Error messages
+- [Not only waves](../cubes.md#not-only-waves), A sound with three directions
+- [Notation in strings](../spl-notation.md)
+- [Note](../song-format.md#note), The song format
+- [Note names](../spl-notation.md#note-names), Notation in strings
+- [Note program nodes](words-note.md)
+- [Notes and a second input](../effects.md#notes-and-a-second-input), The effect block
+- [Notes and the note editor](../notes.md)
+- [NOTHING AT X](../spl-errors.md#nothing-at-x), Error messages
+- [Number literals](../spl-lexical.md#number-literals), Lexical structure
+- [Numbers](../spl-types.md#numbers), Types and values
+- [Numerals](../spl-notation.md#numerals), Notation in strings
+
+## O
+
+- [OCTAVE](ref-mangles.md#octave), Mangles
+- [OFF](ref-destinations.md#off), Modulation destinations
+- [On a track](page-studios.md#on-a-track), The studios
+- [On every page](page-machine.md#on-every-page), The machine
+- [ON LO-RES](page-cubes.md#on-lo-res), The CUBES page
+- [One after another](../mangles.md#one-after-another), Mangles
+- [One control for several settings](../panels.md#one-control-for-several-settings), Panels and controls
+- [One keyboard, two sounds](../live.md#one-keyboard-two-sounds), Playing live
+- [One mark](../play-mirror.md#one-mark), Follow along: One picture
+- [One pad's sound](../drum-kits.md#one-pad-s-sound), Drum kits and pads
+- [One part making room for another](../mixing.md#one-part-making-room-for-another), Mixing
+- [One step around the circle](page-chords.md#one-step-around-the-circle), The CHORDS page
+- [One thing at a time](page-studios.md#one-thing-at-a-time), The studios
+- [One track speaking through another](../effects-rack.md#one-track-speaking-through-another), The effects rack, one by one
+- [One tune in every scale](../tunings.md#one-tune-in-every-scale), Tunings and scales
+- [One wave](../sound.md#one-wave), The sound of a track
+- [One wave that bends another](../sound.md#one-wave-that-bends-another), The sound of a track
+- [Ones that take a chord](../mangles.md#ones-that-take-a-chord), Mangles
+- [Ones that take a line](../mangles.md#ones-that-take-a-line), Mangles
+- [Ones that write their own](../mangles.md#ones-that-write-their-own), Mangles
+- [ONLY A LIST OR A MAP HAS PARTS TO SET](../spl-errors.md#only-a-list-or-a-map-has-parts-to-set), Error messages
+- [OP A](ref-destinations.md#op-a), Modulation destinations
+- [OP B](ref-destinations.md#op-b), Modulation destinations
+- [OP C](ref-destinations.md#op-c), Modulation destinations
+- [OP D](ref-destinations.md#op-d), Modulation destinations
+- [Opening a song](page-files.md#opening-a-song), The FILES page
+- [Opening STELLATE](../setting-up.md#opening-stellate), Setting up
+- [Opening the manual](../about-manual.md#opening-the-manual), About this manual
+- [Opening the note editor](../notes.md#opening-the-note-editor), Notes and the note editor
+- [Operator](../song-format.md#operator), The song format
+- [OPERATOR](page-table.md#operator), The CUBE page
+- [Operator algorithms](ref-algorithms.md)
+- [Operator commands](cmd-op.md)
+- [Operator sounds](page-sound.md#operator-sounds), The SOUND page
+- [Operators](../spl-mangles.md#operators), The mangle block
+- [Operators](ref-operators.md)
+- [Operators and signs](../spl-lexical.md#operators-and-signs), Lexical structure
+- [Order of evaluation](../spl-evaluation.md#order-of-evaluation), How a script runs
+- [OSC](ref-operators.md#osc), Operators
+- [OSC](ref-wavetables.md#osc), Wave sets
+- [Oscillator waves](ref-waves.md)
+- [Other notes](../effects-rack.md#other-notes), The effects rack, one by one
+- [Other players](../scores.md#other-players), Taking scores apart
+- [Output and social format](page-vid.md#output-and-social-format), The VID page
+- [Oversampling](../effects.md#oversampling), The effect block
+
+## P
+
+- [Pad strip](../song-format.md#pad-strip), The song format
+- [Pad strips](page-mix.md#pad-strips), The MIX page
+- [PADS](ref-destinations.md#pads), Modulation destinations
+- [Pads and sounds in a cell](page-arrange.md#pads-and-sounds-in-a-cell), The ARRANGE page
+- [Paint commands](cmd-paint.md)
+- [Painting behind a shape](page-paint.md#painting-behind-a-shape), The Paint a picture that plays page
+- [Palette](page-paint.md#palette), The Paint a picture that plays page
+- [Panels and controls](../panels.md)
+- [Parameters](../spl-functions.md#parameters), Functions
+- [Paraphonic](page-sound.md#paraphonic), The SOUND page
+- [Patch](../song-format.md#patch), The song format
+- [Path](../song-format.md#path), The song format
+- [Path commands](cmd-paths.md)
+- [Paths](../spl-song.md#paths), The song in a script
+- [Paths](page-mod.md#paths), The MOD page
+- [Pattern](../song-format.md#pattern), The song format
+- [Pattern and note commands](cmd-pattern.md)
+- [Pattern lanes](../automation.md#pattern-lanes), Automation
+- [Patterns and notes](../limits.md#patterns-and-notes), Limits
+- [Patterns of different lengths](../rhythm.md#patterns-of-different-lengths), Rhythm from numbers
+- [Patterns of different lengths](../spl-time.md#patterns-of-different-lengths), Time in a script
+- [Patterns, scenes and sections](../timeline.md#patterns-scenes-and-sections), The timeline
+- [PD](ref-operators.md#pd), Operators
+- [Perform](../song-format.md#perform), The song format
+- [Perform](ref-controls.md#perform), Controls of the Studio
+- [Performing with moves](page-arrange.md#performing-with-moves), The ARRANGE page
+- [PHASER](ref-effects.md#phaser), Send effects
+- [PHASER](ref-inserts.md#phaser), Insert effects
+- [Phases and the beat](../effects.md#phases-and-the-beat), The effect block
+- [Phasing](../generative.md#phasing), Music that writes itself
+- [Photo](page-paint.md#photo), The Paint a picture that plays page
+- [Photos](page-vid.md#photos), The VID page
+- [Phrases](../spl-notation.md#phrases), Notation in strings
+- [Phrases of intervals](../spl-notation.md#phrases-of-intervals), Notation in strings
+- [PHYS](ref-operators.md#phys), Operators
+- [Piano](ref-articulations.md#piano), Articulations
+- [PIANO](ref-operators.md#piano), Operators
+- [Piano](ref-wavetables.md#piano), Wave sets
+- [PICK WANTS A LIST WITH SOMETHING IN IT](../spl-errors.md#pick-wants-a-list-with-something-in-it), Error messages
+- [pickup](ref-articulations.md#pickup), Articulations
+- [Picture](page-arrange.md#picture), The ARRANGE page
+- [Picture colours](page-design.md#picture-colours), The DESIGN page
+- [Picture effects](../song-format.md#picture-effects), The song format
+- [Picture preview](page-design.md#picture-preview), The DESIGN page
+- [Picture program nodes](words-pixel.md)
+- [Picture programs](../spl-pictures.md)
+- [Pictures that hear the music](../pictures.md)
+- [PING-PONG](ref-effects.md#ping-pong), Send effects
+- [PING-PONG](ref-inserts.md#ping-pong), Insert effects
+- [Ping-pong ii](page-doomed.md#ping-pong-ii), The karaoke effects
+- [PING-PONG II](ref-inserts.md#ping-pong-ii), Insert effects
+- [Place](../song-format.md#place), The song format
+- [Place](page-mix.md#place), The MIX page
+- [Places and numbers of bars](../spl-time.md#places-and-numbers-of-bars), Time in a script
+- [PLATE](ref-effects.md#plate), Send effects
+- [PLATE](ref-inserts.md#plate), Insert effects
+- [Play a recording from the keys as grains](page-studios.md#play-a-recording-from-the-keys-as-grains), The studios
+- [Play and stop](page-machine.md#play-and-stop), The machine
+- [Play one](../samples.md#play-one), Samples and slices
+- [Play only part of a take](page-audio.md#play-only-part-of-a-take), The AUDIO page
+- [Play the filter](../play-acid.md#play-the-filter), Follow along: Acid house
+- [Playing a chord on one voice](page-driver.md#playing-a-chord-on-one-voice), The DRIVER page
+- [Playing a film on a layer](page-vid.md#playing-a-film-on-a-layer), The VID page
+- [PLAYING A PATH](page-cubes.md#playing-a-path), The CUBES page
+- [Playing a transition by hand](page-arrange.md#playing-a-transition-by-hand), The ARRANGE page
+- [Playing a wavetable](page-sound.md#playing-a-wavetable), The SOUND page
+- [Playing four chords](../chords.md#playing-four-chords), Chords and voices
+- [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
+- [Playing live](../live.md)
+- [Playing scenes in any order](page-arrange.md#playing-scenes-in-any-order), The ARRANGE page
+- [PLUCK](ref-operators.md#pluck), Operators
+- [Plug a cable](page-design.md#plug-a-cable), The DESIGN page
+- [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
+- [Precedence](../spl-expressions.md#precedence), Expressions
+- [Presets and settings](page-vid.md#presets-and-settings), The VID page
+- [Presets: the chosen one](page-files.md#presets-the-chosen-one), The FILES page
+- [Presets: the lists](page-files.md#presets-the-lists), The FILES page
+- [Print an insert into the audio](page-audio.md#print-an-insert-into-the-audio), The AUDIO page
+- [Printing a chapter](../about-manual.md#printing-a-chapter), About this manual
+- [Programming a drum beat](page-notes.md#programming-a-drum-beat), The NOTES page
+- [PROGRESSION](ref-mangles.md#progression), Mangles
+- [Pulse, smear and stutter](page-vid.md#pulse-smear-and-stutter), The VID page
+- [PUSH WANTS A LIST](../spl-errors.md#push-wants-a-list), Error messages
+- [Push your song toward a genre](page-band.md#push-your-song-toward-a-genre), The COMPOSE page
+- [Put a sampled instrument on a track](page-sample.md#put-a-sampled-instrument-on-a-track), The SAMPLE page
+- [Putting a compressor on a track](page-mix.md#putting-a-compressor-on-a-track), The MIX page
+- [Putting a picture in a section](page-vid.md#putting-a-picture-in-a-section), The VID page
+- [Putting a title over a moving picture](page-vid.md#putting-a-title-over-a-moving-picture), The VID page
+- [Putting another bass note under a chord](page-chords.md#putting-another-bass-note-under-a-chord), The CHORDS page
+- [PWM](ref-wavetables.md#pwm), Wave sets
+
+## R
+
+- [RANDINT WANTS NUMBERS](../spl-errors.md#randint-wants-numbers), Error messages
+- [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
+- [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
+- [Rate and speed](page-driver.md#rate-and-speed), The DRIVER page
+- [Read two voices](page-machine.md#read-two-voices), The machine
+- [Reading a part](../spl-expressions.md#reading-a-part), Expressions
+- [Reading a section on staves](../score.md#reading-a-section-on-staves), The score
+- [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
+- [Record a part](page-audio.md#record-a-part), The AUDIO page
+- [Record spl](page-machine.md#record-spl), The machine
+- [Recorded cube](../song-format.md#recorded-cube), The song format
+- [Recording a move](page-arrange.md#recording-a-move), The ARRANGE page
+- [Recording automation](page-arrange.md#recording-automation), The ARRANGE page
+- [Recordings and memory](../limits.md#recordings-and-memory), Limits
+- [Refusal](../spl-commands.md#refusal), Commands in a script
+- [Remove the extra )](../spl-errors.md#remove-the-extra), Error messages
+- [Repeat](../spl-statements.md#repeat), Statements
+- [REPEAT 1048576 AT MOST](../spl-errors.md#repeat-1048576-at-most), Error messages
+- [REPEAT N, OR REPEAT N AS A NAME](../spl-errors.md#repeat-n-or-repeat-n-as-a-name), Error messages
+- [REPEAT WANTS A NUMBER, 0 OR MORE](../spl-errors.md#repeat-wants-a-number-0-or-more), Error messages
+- [Repeating a part of the picture](page-paint.md#repeating-a-part-of-the-picture), The Paint a picture that plays page
+- [Repeating a section with a change](page-arrange.md#repeating-a-section-with-a-change), The ARRANGE page
+- [REPL commands](ref-repl.md)
+- [Reserved words](../spl-lexical.md#reserved-words), Lexical structure
+- [RESONATOR](ref-effects.md#resonator), Send effects
+- [RESONATOR](ref-inserts.md#resonator), Insert effects
+- [Return](../spl-functions.md#return), Functions
+- [Return data and not music](../libraries.md#return-data-and-not-music), Writing a library
+- [RETURN OUTSIDE A FUNCTION](../spl-errors.md#return-outside-a-function), Error messages
+- [REVERSE](ref-effects.md#reverse), Send effects
+- [REVERSE](ref-inserts.md#reverse), Insert effects
+- [Rhythm from numbers](../rhythm.md)
+- [RING MOD](ref-inserts.md#ring-mod), Insert effects
+- [Rings, wherever the finger is](../pictures.md#rings-wherever-the-finger-is), Pictures that hear the music
+- [River](../river.md)
+- [ROLL](ref-mangles.md#roll), Mangles
+- [Rom, ram and disk](page-memory.md#rom-ram-and-disk), The MEMORY page
+- [ROOM](ref-effects.md#room), Send effects
+- [ROOM](ref-inserts.md#room), Insert effects
+- [Room and studio commands](cmd-room.md)
+- [Room for recordings](../memory.md#room-for-recordings), Memory and the budget
+- [Rooms](../effects-rack.md#rooms), The effects rack, one by one
+- [Rooms that are not places](../effects-rack.md#rooms-that-are-not-places), The effects rack, one by one
+- [ROTARY](ref-effects.md#rotary), Send effects
+- [ROTARY](ref-inserts.md#rotary), Insert effects
+- [Route](../song-format.md#route), The song format
+- [Routing by dragging](page-mod.md#routing-by-dragging), The MOD page
+- [Rules](page-genre.md#rules), The GENRE DESIGN page
+- [Run a study](page-studios.md#run-a-study), The studios
+- [Running a cell](../documents.md#running-a-cell), How these documents work
+
+## S
+
+- [SAMPLE](ref-operators.md#sample), Operators
+- [Sample commands](cmd-sample.md)
+- [Sampled](ref-wavetables.md#sampled), Wave sets
+- [Samples and slices](../samples.md)
+- [Save scene](page-design.md#save-scene), The DESIGN page
+- [Save variation](page-vid.md#save-variation), The VID page
+- [Save your song](page-machine.md#save-your-song), The machine
+- [Saving a score](../score.md#saving-a-score), The score
+- [Saving a song](page-files.md#saving-a-song), The FILES page
+- [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
+- [Say](../spl-statements.md#say), Statements
+- [SCALE](ref-mangles.md#scale), Mangles
+- [Scales](ref-scales.md)
+- [Scene](../song-format.md#scene), The song format
+- [Scenes](page-arrange.md#scenes), The ARRANGE page
+- [Scenes, layers and transitions](../video.md)
+- [Scope of names](../spl-evaluation.md#scope-of-names), How a script runs
+- [Scores](page-band.md#scores), The COMPOSE page
+- [Scream 12](page-library.md#scream-12), The library effects
+- [Screens, pictures and other hosts](../engineering.md#screens-pictures-and-other-hosts), Engineering notes
+- [Script](page-design.md#script), The DESIGN page
+- [Script controls](page-design.md#script-controls), The DESIGN page
+- [Script icons](page-design.md#script-icons), The DESIGN page
+- [Scripts](../limits.md#scripts), Limits
+- [Search and any](page-band.md#search-and-any), The COMPOSE page
+- [Searching for a line](../counterpoint.md#searching-for-a-line), Counterpoint
+- [Section](../song-format.md#section), The song format
+- [Section transitions](ref-transitions.md)
+- [Sections](../spl-time.md#sections), Time in a script
+- [See what moves](../scores.md#see-what-moves), Taking scores apart
+- [See what takes up the memory](page-memory.md#see-what-takes-up-the-memory), The MEMORY page
+- [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
+- [Seed, speed and move](page-vid.md#seed-speed-and-move), The VID page
+- [Selection commands](cmd-select.md)
+- [Send effect](../song-format.md#send-effect), The song format
+- [Send effects](ref-effects.md)
+- [Sending an echo into a reverb](page-mix.md#sending-an-echo-into-a-reverb), The MIX page
+- [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual
+- [Sending tracks through a group](../tracks.md#sending-tracks-through-a-group), Tracks
+- [Separate forward motion from spin](page-design.md#separate-forward-motion-from-spin), The DESIGN page
+- [Session](ref-repl.md#session), REPL commands
+- [Sets](page-chords.md#sets), The CHORDS page
+- [Setting how a note is played](../notes.md#setting-how-a-note-is-played), Notes and the note editor
+- [Setting the meter and swing](../rhythm.md#setting-the-meter-and-swing), Rhythm from numbers
+- [Setting up](../setting-up.md)
+- [Shape the water in Sundown](page-design.md#shape-the-water-in-sundown), The DESIGN page
+- [SHAPER](ref-operators.md#shaper), Operators
+- [Shapes](page-paint.md#shapes), The Paint a picture that plays page
+- [Shapes that move](../spl-pictures.md#shapes-that-move), Picture programs
+- [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
+- [Shaping the song with the energy curves](../timeline.md#shaping-the-song-with-the-energy-curves), The timeline
+- [Share a song](page-machine.md#share-a-song), The machine
+- [SHIMMER](ref-effects.md#shimmer), Send effects
+- [SHIMMER](ref-inserts.md#shimmer), Insert effects
+- [Shoebox](page-doomed.md#shoebox), The karaoke effects
+- [SHOEBOX](ref-inserts.md#shoebox), Insert effects
+- [Short forms in SPL](../song-format.md#short-forms-in-spl), The song format
+- [Shorter, slid, struck](../repl.md#shorter-slid-struck), How the REPL thinks
+- [Showing staves on the timeline](../score.md#showing-staves-on-the-timeline), The score
+- [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
+- [SINGER](ref-destinations.md#singer), Modulation destinations
+- [Singing voices](ref-voices.md)
+- [Six gates](../play-acid.md#six-gates), Follow along: Acid house
+- [Sixteen steps](../acid.md#sixteen-steps), An acid line from nothing
+- [skin](ref-articulations.md#skin), Articulations
+- [SLICE WANTS A LIST OR A STRING](../spl-errors.md#slice-wants-a-list-or-a-string), Error messages
+- [Slicing](../spl-expressions.md#slicing), Expressions
+- [SLIDE](ref-mangles.md#slide), Mangles
+- [Sliders](ref-keys.md#sliders), Keyboard shortcuts
+- [Slides and accents](../acid.md#slides-and-accents), An acid line from nothing
+- [Slow the harmony](../scores.md#slow-the-harmony), Taking scores apart
+- [Small screen commands](cmd-lores.md)
+- [Solar](page-studios.md#solar), The studios
+- [Solid shapes](../spl-pictures.md#solid-shapes), Picture programs
+- [Solid things](../video.md#solid-things), Scenes, layers and transitions
+- [Someone to sing over](../voices.md#someone-to-sing-over), The machine that sings
+- [Something clean](../aging.md#something-clean), Aging and loss
+- [Something that happens once](../modulation.md#something-that-happens-once), Modulation
+- [Something to change](../mangles.md#something-to-change), Mangles
+- [Song](../limits.md#song), Limits
+- [Song](../song-format.md#song), The song format
+- [Song](page-genre.md#song), The GENRE DESIGN page
+- [Song and file commands](cmd-song.md)
+- [Song lanes on the timeline](../automation.md#song-lanes-on-the-timeline), Automation
+- [SORT WANTS A LIST](../spl-errors.md#sort-wants-a-list), Error messages
+- [Sound](ref-repl.md#sound), REPL commands
+- [Sound and mangle](page-sound.md#sound-and-mangle), The SOUND page
+- [Sound commands](cmd-sound.md)
+- [Sound program nodes](words-dsp.md)
+- [Sounds](../limits.md#sounds), Limits
+- [Sounds](page-sound.md#sounds), The SOUND page
+- [SPACE](ref-effects.md#space), Send effects
+- [SPACE](ref-inserts.md#space), Insert effects
+- [SPECTRA](ref-operators.md#spectra), Operators
+- [Speech](../song-format.md#speech), The song format
+- [Speech](../voices.md#speech), The machine that sings
+- [SPEECH](ref-destinations.md#speech), Modulation destinations
+- [Spl](ref-repl.md#spl), REPL commands
+- [SPL, a tour](../spl.md)
+- [SPLICE](ref-operators.md#splice), Operators
+- [SPLIT](ref-mangles.md#split), Mangles
+- [Splitting the keyboard](page-mix.md#splitting-the-keyboard), The MIX page
+- [Splitting the keyboard with zones](../tracks.md#splitting-the-keyboard-with-zones), Tracks
+- [Sponsor duck](page-doomed.md#sponsor-duck), The karaoke effects
+- [SPONSOR DUCK](ref-inserts.md#sponsor-duck), Insert effects
+- [Spring](../tree.md#spring), A tree in four seasons
+- [SPRING](ref-effects.md#spring), Send effects
+- [SPRING](ref-inserts.md#spring), Insert effects
+- [Start with the smallest function](../libraries.md#start-with-the-smallest-function), Writing a library
+- [Start with these](../engineering.md#start-with-these), Engineering notes
+- [Starting a new song](page-files.md#starting-a-new-song), The FILES page
+- [Starting a sound from nothing](page-sound.md#starting-a-sound-from-nothing), The SOUND page
+- [Starting from a known progression](page-chords.md#starting-from-a-known-progression), The CHORDS page
+- [Starting from a preset](page-doomed.md#starting-from-a-preset), The karaoke effects
+- [Starting with an empty song](../first-song.md#starting-with-an-empty-song), A first song
+- [State var](ref-filters.md#state-var), Filters
+- [State variable filters](../filters.md#state-variable-filters), Filters
+- [Statements](../spl-statements.md)
+- [States and delay lines](../effects.md#states-and-delay-lines), The effect block
+- [Steep](ref-filters.md#steep), Filters
+- [Steep filters](../filters.md#steep-filters), Filters
+- [String literals](../spl-lexical.md#string-literals), Lexical structure
+- [Strings](../spl-types.md#strings), Types and values
+- [strings](ref-articulations.md#strings), Articulations
+- [Strings](ref-wavetables.md#strings), Wave sets
+- [Strings and a cello](../play-minuet.md#strings-and-a-cello), Follow along: Minuet
+- [Strings from other places](../models.md#strings-from-other-places), Instruments made of parts
+- [STRUCK](ref-operators.md#struck), Operators
+- [STRUM](ref-mangles.md#strum), Mangles
+- [Sub](../song-format.md#sub), The song format
+- [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
+- [Summer](../tree.md#summer), A tree in four seasons
+- [Sweeping a pulse](page-driver.md#sweeping-a-pulse), The DRIVER page
+- [Sweeping the filter in time](page-mod.md#sweeping-the-filter-in-time), The MOD page
+- [Sync](ref-wavetables.md#sync), Wave sets
+
+## T
+
+- [TABLE](ref-operators.md#table), Operators
+- [Tags](../libraries.md#tags), Writing a library
+- [Take a part of one song to another](../files.md#take-a-part-of-one-song-to-another), Files, sharing and exports
+- [Take the counterpoint course](page-machine.md#take-the-counterpoint-course), The machine
+- [Take the pick away, bring a bow](../models.md#take-the-pick-away-bring-a-bow), Instruments made of parts
+- [Taking away what is not needed](../mixing.md#taking-away-what-is-not-needed), Mixing
+- [Taking scores apart](../scores.md)
+- [Tank](page-library.md#tank), The library effects
+- [TANK](ref-inserts.md#tank), Insert effects
+- [Tape](../aging.md#tape), Aging and loss
+- [TAPE](page-sample.md#tape), The SAMPLE page
+- [TAPE](ref-inserts.md#tape), Insert effects
+- [TAPE ECHO](ref-effects.md#tape-echo), Send effects
+- [TAPE ECHO](ref-inserts.md#tape-echo), Insert effects
+- [Tape loop](page-mix.md#tape-loop), The MIX page
+- [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
+- [Tempo point](../song-format.md#tempo-point), The song format
+- [Tempo, key and the rest](page-machine.md#tempo-key-and-the-rest), The machine
+- [Test an spl effect](page-design.md#test-an-spl-effect), The DESIGN page
+- [Testing a library](../libraries.md#testing-a-library), Writing a library
+- [Text](../spl.md#text), SPL, a tour
+- [Text](page-paint.md#text), The Paint a picture that plays page
+- [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
+- [The algorithms](page-sound.md#the-algorithms), The SOUND page
+- [The archive card](page-memory.md#the-archive-card), The MEMORY page
+- [The ARRANGE page](page-arrange.md)
+- [The AUDIO page](page-audio.md)
+- [The automation lanes](ref-controls.md#the-automation-lanes), Controls of the Studio
+- [The backbeat](../play-rock.md#the-backbeat), Follow along: Rock
+- [THE BARS](page-audio.md#the-bars), The AUDIO page
+- [The beat](../play-acid.md#the-beat), Follow along: Acid house
+- [The bench](../effects-rack.md#the-bench), The effects rack, one by one
+- [The blend's move](page-studios.md#the-blend-s-move), The studios
+- [The blocks](page-machine.md#the-blocks), The machine
+- [The boxes of the documents](ref-keys.md#the-boxes-of-the-documents), Keyboard shortcuts
+- [The broadcast library](lib-broadcast.md)
+- [The brush you pick up](page-paint.md#the-brush-you-pick-up), The Paint a picture that plays page
+- [The buses](ref-controls.md#the-buses), Controls of the Studio
+- [The cabinet library](lib-cabinet.md)
+- [The cabinet-control library](lib-cabinet-control.md)
+- [The cabinet-filters library](lib-cabinet-filters.md)
+- [The cabinet-sequence library](lib-cabinet-sequence.md)
+- [The cabinet-systems library](lib-cabinet-systems.md)
+- [The card's controls](page-sound.md#the-card-s-controls), The SOUND page
+- [THE CATEGORIES](page-sample.md#the-categories), The SAMPLE page
+- [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
+- [The character of the voice](page-sound.md#the-character-of-the-voice), The SOUND page
+- [THE CHIP](page-cubes.md#the-chip), The CUBES page
+- [The CHIP page](page-chip.md)
+- [The choir](page-sound.md#the-choir), The SOUND page
+- [The choir's words](page-sound.md#the-choir-s-words), The SOUND page
+- [The chord](page-chords.md#the-chord), The CHORDS page
+- [The chord editor](ref-controls.md#the-chord-editor), Controls of the Studio
+- [The chord window](../chords.md#the-chord-window), Chords and voices
+- [The chord's moves](page-chords.md#the-chord-s-moves), The CHORDS page
+- [The chords on arrange](page-chords.md#the-chords-on-arrange), The CHORDS page
+- [The CHORDS page](page-chords.md)
+- [The circle's operations](page-chords.md#the-circle-s-operations), The CHORDS page
+- [The clip panel](page-vid.md#the-clip-panel), The VID page
+- [THE CLIP'S SETTINGS](page-audio.md#the-clip-s-settings), The AUDIO page
+- [The clock shop](../clocks.md)
+- [The clocks](../clocks.md#the-clocks), The clock shop
+- [The coach](page-studios.md#the-coach), The studios
+- [The code of a studio](page-studios.md#the-code-of-a-studio), The studios
+- [THE COLOUR CUBE](page-cubes.md#the-colour-cube), The CUBES page
+- [The colours](page-paint.md#the-colours), The Paint a picture that plays page
+- [The COMPOSE page](page-band.md)
+- [The computer keys](page-machine.md#the-computer-keys), The machine
+- [The conditional](../spl-expressions.md#the-conditional), Expressions
+- [The console](page-machine.md#the-console), The machine
+- [The console](ref-controls.md#the-console), Controls of the Studio
+- [The console](ref-keys.md#the-console), Keyboard shortcuts
+- [The console session](../spl-evaluation.md#the-console-session), How a script runs
+- [The console's scripts](page-machine.md#the-console-s-scripts), The machine
+- [The controls library](lib-controls.md)
+- [The controls of the filter](../filters.md#the-controls-of-the-filter), Filters
+- [The counterpoint course](../counterpoint.md#the-counterpoint-course), Counterpoint
+- [The course library](lib-course.md)
+- [The cpu view](page-memory.md#the-cpu-view), The MEMORY page
+- [The crossing](../night-train.md#the-crossing), Night train
+- [The cube](page-sound.md#the-cube), The SOUND page
+- [The cube library](lib-cube.md)
+- [The cube of a sound](ref-keys.md#the-cube-of-a-sound), Keyboard shortcuts
+- [The CUBE page](page-table.md)
+- [The cube-frames library](lib-cube-frames.md)
+- [The cube-harmony library](lib-cube-harmony.md)
+- [The cube-paths library](lib-cube-paths.md)
+- [The cube-rhythm library](lib-cube-rhythm.md)
+- [The CUBES page](page-cubes.md)
+- [The DESIGN page](page-design.md)
+- [The display](page-machine.md#the-display), The machine
+- [The dj decks](page-studios.md#the-dj-decks), The studios
+- [The drawing](../tree.md#the-drawing), A tree in four seasons
+- [The driver](../chips.md#the-driver), Chip sounds and the music driver
+- [The DRIVER page](page-driver.md)
+- [The drum grid](page-notes.md#the-drum-grid), The NOTES page
+- [The east library](lib-east.md)
+- [The edge of a wipe](page-vid.md#the-edge-of-a-wipe), The VID page
+- [The effect block](../effects.md)
+- [The effects library](lib-effects.md)
+- [The effects rack, one by one](../effects-rack.md)
+- [The end of the chain](../mixing.md#the-end-of-the-chain), Mixing
+- [The envelope](page-sound.md#the-envelope), The SOUND page
+- [The envelope](page-vid.md#the-envelope), The VID page
+- [The eq by band](page-mix.md#the-eq-by-band), The MIX page
+- [The euclid library](lib-euclid.md)
+- [The faces library](lib-faces.md)
+- [THE FEEL OF A GENRE](page-cubes.md#the-feel-of-a-genre), The CUBES page
+- [The FILES page](page-files.md)
+- [The filter](page-sound.md#the-filter), The SOUND page
+- [The filter's paths](page-sound.md#the-filter-s-paths), The SOUND page
+- [The final mix](ref-controls.md#the-final-mix), Controls of the Studio
+- [The fm editor](page-sound.md#the-fm-editor), The SOUND page
+- [The fm library](lib-fm.md)
+- [The form](page-arrange.md#the-form), The ARRANGE page
+- [The form of a command](../spl-commands.md#the-form-of-a-command), Commands in a script
+- [The form of a mangle](../spl-mangles.md#the-form-of-a-mangle), The mangle block
+- [The form of an effect](../effects.md#the-form-of-an-effect), The effect block
+- [The four models of a Neural 9 sound](ref-controls.md#the-four-models-of-a-neural-9-sound), Controls of the Studio
+- [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
+- [The front panel](page-machine.md#the-front-panel), The machine
+- [The genre](page-band.md#the-genre), The COMPOSE page
+- [The GENRE DESIGN page](page-genre.md)
+- [The genre qualities](ref-controls.md#the-genre-qualities), Controls of the Studio
+- [The genre-ears library](lib-genre-ears.md)
+- [The genre-room library](lib-genre-room.md)
+- [The genres](page-genre.md#the-genres), The GENRE DESIGN page
+- [The genres library](lib-genres.md)
+- [The gm card](page-memory.md#the-gm-card), The MEMORY page
+- [The gm-bank library](lib-gm-bank.md)
+- [The gm-bank-ext library](lib-gm-bank-ext.md)
+- [The grand tour](../grand-tour.md)
+- [The grooves library](lib-grooves.md)
+- [The hand on the filter](../acid.md#the-hand-on-the-filter), An acid line from nothing
+- [The harmonic subway](page-studios.md#the-harmonic-subway), The studios
+- [THE HARMONY CUBE](page-cubes.md#the-harmony-cube), The CUBES page
+- [The head of a track](../tracks.md#the-head-of-a-track), Tracks
+- [The header](page-arrange.md#the-header), The ARRANGE page
+- [THE HEADER](page-audio.md#the-header), The AUDIO page
+- [The header](page-chords.md#the-header), The CHORDS page
+- [The header](page-mix.md#the-header), The MIX page
+- [The hour](../clocks.md#the-hour), The clock shop
+- [The insert editor](page-mix.md#the-insert-editor), The MIX page
+- [The instrument library](lib-instrument.md)
+- [The intervals library](lib-intervals.md)
+- [The jam room](page-studios.md#the-jam-room), The studios
+- [The karaoke effects](page-doomed.md)
+- [The keyboard](page-machine.md#the-keyboard), The machine
+- [The keyboard](ref-controls.md#the-keyboard), Controls of the Studio
+- [The kinds of track](../tracks.md#the-kinds-of-track), Tracks
+- [The layer and its type](page-vid.md#the-layer-and-its-type), The VID page
+- [The layer bar](page-vid.md#the-layer-bar), The VID page
+- [The layers](page-vid.md#the-layers), The VID page
+- [THE LEGS](page-table.md#the-legs), The CUBE page
+- [The length of a step on a track](../spl-time.md#the-length-of-a-step-on-a-track), Time in a script
+- [The lesson library](lib-lesson.md)
+- [The lfo's cube](page-mod.md#the-lfo-s-cube), The MOD page
+- [The libraries for scripts](../spl-modules.md#the-libraries-for-scripts), Modules
+- [The library](ref-controls.md#the-library), Controls of the Studio
+- [The library effects](page-library.md)
+- [The list](page-band.md#the-list), The COMPOSE page
+- [THE LIST](page-sample.md#the-list), The SAMPLE page
+- [The lists library](lib-lists.md)
+- [The look](ref-controls.md#the-look), Controls of the Studio
+- [THE LOOP FINDER](page-sample.md#the-loop-finder), The SAMPLE page
+- [The loop machines](../aging.md#the-loop-machines), Aging and loss
+- [The looper](../live.md#the-looper), Playing live
+- [THE LOOPER](page-audio.md#the-looper), The AUDIO page
+- [The lyrics of a voice](ref-keys.md#the-lyrics-of-a-voice), Keyboard shortcuts
+- [The machine](page-machine.md)
+- [The machine that sings](../voices.md)
+- [The mangle block](../spl-mangles.md)
+- [The mangle settings](page-vid.md#the-mangle-settings), The VID page
+- [The mangles](page-notes.md#the-mangles), The NOTES page
+- [The mangles library](lib-mangles.md)
+- [The manual](ref-keys.md#the-manual), Keyboard shortcuts
+- [The map](page-arrange.md#the-map), The ARRANGE page
+- [The melody room](page-studios.md#the-melody-room), The studios
+- [The MEMORY page](page-memory.md)
+- [The meter window](../rhythm.md#the-meter-window), Rhythm from numbers
+- [The meter window](ref-controls.md#the-meter-window), Controls of the Studio
+- [The MIX page](page-mix.md)
+- [The mix part of a track](ref-controls.md#the-mix-part-of-a-track), Controls of the Studio
+- [The MOD page](page-mod.md)
+- [The motif builder](ref-controls.md#the-motif-builder), Controls of the Studio
+- [The motif-ops library](lib-motif-ops.md)
+- [The motif-pitch library](lib-motif-pitch.md)
+- [The motif-scale library](lib-motif-scale.md)
+- [The motif-time library](lib-motif-time.md)
+- [The moves](page-arrange.md#the-moves), The ARRANGE page
+- [The music and length of an item](page-vid.md#the-music-and-length-of-an-item), The VID page
+- [The music library](lib-music.md)
+- [The neon library](lib-neon.md)
+- [The node, the knobs, the microcode](page-design.md#the-node-the-knobs-the-microcode), The DESIGN page
+- [The nodes](../spl-pictures.md#the-nodes), Picture programs
+- [The note editor](ref-controls.md#the-note-editor), Controls of the Studio
+- [The note editor](ref-keys.md#the-note-editor), Keyboard shortcuts
+- [The note editor for drums](ref-controls.md#the-note-editor-for-drums), Controls of the Studio
+- [The note editor window](../notes.md#the-note-editor-window), Notes and the note editor
+- [The note panel](page-notes.md#the-note-panel), The NOTES page
+- [The notes library](lib-notes.md)
+- [The NOTES page](page-notes.md)
+- [The notes themselves](../pictures.md#the-notes-themselves), Pictures that hear the music
+- [The ones already built](../models.md#the-ones-already-built), Instruments made of parts
+- [The operator cards](page-sound.md#the-operator-cards), The SOUND page
+- [The operators and the algorithms](../sound.md#the-operators-and-the-algorithms), The sound of a track
+- [THE ORIGIN](page-cubes.md#the-origin), The CUBES page
+- [The oscillator](page-sound.md#the-oscillator), The SOUND page
+- [The other way to get it](../play-mirror.md#the-other-way-to-get-it), Follow along: One picture
+- [The pads](../drum-kits.md#the-pads), Drum kits and pads
+- [The pads](page-sound.md#the-pads), The SOUND page
+- [The page tabs](page-machine.md#the-page-tabs), The machine
+- [The Paint a picture that plays page](page-paint.md)
+- [The palettes library](lib-palettes.md)
+- [The panels](page-paint.md#the-panels), The Paint a picture that plays page
+- [The panels library](lib-panels.md)
+- [The parts library](lib-parts.md)
+- [The parts of the manual](../about-manual.md#the-parts-of-the-manual), About this manual
+- [The parts of the page](page-arrange.md#the-parts-of-the-page), The ARRANGE page
+- [The parts of the page](page-band.md#the-parts-of-the-page), The COMPOSE page
+- [The parts of the page](page-chip.md#the-parts-of-the-page), The CHIP page
+- [The parts of the page](page-chords.md#the-parts-of-the-page), The CHORDS page
+- [The parts of the page](page-design.md#the-parts-of-the-page), The DESIGN page
+- [The parts of the page](page-doomed.md#the-parts-of-the-page), The karaoke effects
+- [The parts of the page](page-driver.md#the-parts-of-the-page), The DRIVER page
+- [The parts of the page](page-files.md#the-parts-of-the-page), The FILES page
+- [The parts of the page](page-genre.md#the-parts-of-the-page), The GENRE DESIGN page
+- [The parts of the page](page-library.md#the-parts-of-the-page), The library effects
+- [The parts of the page](page-machine.md#the-parts-of-the-page), The machine
+- [The parts of the page](page-memory.md#the-parts-of-the-page), The MEMORY page
+- [The parts of the page](page-mix.md#the-parts-of-the-page), The MIX page
+- [The parts of the page](page-mod.md#the-parts-of-the-page), The MOD page
+- [The parts of the page](page-notes.md#the-parts-of-the-page), The NOTES page
+- [The parts of the page](page-paint.md#the-parts-of-the-page), The Paint a picture that plays page
+- [The parts of the page](page-sound.md#the-parts-of-the-page), The SOUND page
+- [The parts of the page](page-studios.md#the-parts-of-the-page), The studios
+- [The parts of the page](page-vid.md#the-parts-of-the-page), The VID page
+- [The patch](page-design.md#the-patch), The DESIGN page
+- [THE PATHS](page-cubes.md#the-paths), The CUBES page
+- [The patterns](page-notes.md#the-patterns), The NOTES page
+- [The perform rows](page-arrange.md#the-perform-rows), The ARRANGE page
+- [The perform rows](page-machine.md#the-perform-rows), The machine
+- [The photo settings](page-paint.md#the-photo-settings), The Paint a picture that plays page
+- [The picture](../clocks.md#the-picture), The clock shop
+- [The picture](page-driver.md#the-picture), The DRIVER page
+- [The picture](page-mix.md#the-picture), The MIX page
+- [The picture](page-paint.md#the-picture), The Paint a picture that plays page
+- [The picture](page-vid.md#the-picture), The VID page
+- [The picture of an item](page-vid.md#the-picture-of-an-item), The VID page
+- [The pitch](page-sound.md#the-pitch), The SOUND page
+- [The pitch library](lib-pitch.md)
+- [The plan](../grand-tour.md#the-plan), The grand tour
+- [The pocket instrument](page-studios.md#the-pocket-instrument), The studios
+- [THE POINT](page-cubes.md#the-point), The CUBES page
+- [The presets library](lib-presets.md)
+- [The pro-compose library](lib-pro-compose.md)
+- [The rack](page-design.md#the-rack), The DESIGN page
+- [The rack](ref-controls.md#the-rack), Controls of the Studio
+- [The rack](ref-keys.md#the-rack), Keyboard shortcuts
+- [The racks library](lib-racks.md)
+- [The radar](page-sound.md#the-radar), The SOUND page
+- [The razor blade](page-studios.md#the-razor-blade), The studios
+- [THE RECORDER](page-audio.md#the-recorder), The AUDIO page
+- [THE RHYTHM CUBE](page-cubes.md#the-rhythm-cube), The CUBES page
+- [The rhythm cube](page-notes.md#the-rhythm-cube), The NOTES page
+- [The rhythm library](lib-rhythm.md)
+- [The rhythm path](page-notes.md#the-rhythm-path), The NOTES page
+- [The river-form library](lib-river-form.md)
+- [The roll](page-notes.md#the-roll), The NOTES page
+- [The room it is played in](../acid.md#the-room-it-is-played-in), An acid line from nothing
+- [The room library](lib-room.md)
+- [The rooms](page-studios.md#the-rooms), The studios
+- [The rows](../timeline.md#the-rows), The timeline
+- [The rows](page-driver.md#the-rows), The DRIVER page
+- [The rows of the timeline](ref-controls.md#the-rows-of-the-timeline), Controls of the Studio
+- [The rule](../tree.md#the-rule), A tree in four seasons
+- [The ruler](page-vid.md#the-ruler), The VID page
+- [The rules](../counterpoint.md#the-rules), Counterpoint
+- [The rules of a library](../libraries.md#the-rules-of-a-library), Writing a library
+- [The same thing in SPL](../repl.md#the-same-thing-in-spl), How the REPL thinks
+- [The SAMPLE page](page-sample.md)
+- [The scale and the chord](../spl-mangles.md#the-scale-and-the-chord), The mangle block
+- [The scales](page-chords.md#the-scales), The CHORDS page
+- [The scene buttons](page-arrange.md#the-scene-buttons), The ARRANGE page
+- [The scene preview](page-vid.md#the-scene-preview), The VID page
+- [The score](../score.md)
+- [The score](ref-controls.md#the-score), Controls of the Studio
+- [The score window](../score.md#the-score-window), The score
+- [The screen and the layers](../spl-pictures.md#the-screen-and-the-layers), Picture programs
+- [The sdk library](lib-sdk.md)
+- [The selection](../spl-song.md#the-selection), The song in a script
+- [The selection](page-notes.md#the-selection), The NOTES page
+- [The send effects](ref-controls.md#the-send-effects), Controls of the Studio
+- [The sequence](page-chords.md#the-sequence), The CHORDS page
+- [The sequence as a path](page-chords.md#the-sequence-as-a-path), The CHORDS page
+- [The setting cube](page-mix.md#the-setting-cube), The MIX page
+- [The shape of a song](../spl-song.md#the-shape-of-a-song), The song in a script
+- [The short words by what they do](../commands.md#the-short-words-by-what-they-do), Finding a command
+- [The sideband library](lib-sideband.md)
+- [The singer](page-sound.md#the-singer), The SOUND page
+- [The six types](../spl-types.md#the-six-types), Types and values
+- [The slices](page-arrange.md#the-slices), The ARRANGE page
+- [The slots](page-memory.md#the-slots), The MEMORY page
+- [The smart mix report](page-mix.md#the-smart-mix-report), The MIX page
+- [The song](page-machine.md#the-song), The machine
+- [THE SONG CHANGES BY ITS COMMANDS, NOT BY =](../spl-errors.md#the-song-changes-by-its-commands-not-by), Error messages
+- [The song format](../song-format.md)
+- [The song holds](page-memory.md#the-song-holds), The MEMORY page
+- [The song in a script](../spl-song.md)
+- [The songs library](lib-songs.md)
+- [The sound garden](page-studios.md#the-sound-garden), The studios
+- [The sound in the Studio](../sound.md#the-sound-in-the-studio), The sound of a track
+- [The sound of a drum track](ref-controls.md#the-sound-of-a-drum-track), Controls of the Studio
+- [The sound of a melodic track](ref-controls.md#the-sound-of-a-melodic-track), Controls of the Studio
+- [The sound of a track](../sound.md)
+- [The sound of a voice track](ref-controls.md#the-sound-of-a-voice-track), Controls of the Studio
+- [The SOUND page](page-sound.md)
+- [The source browser](ref-controls.md#the-source-browser), Controls of the Studio
+- [The source browser](ref-keys.md#the-source-browser), Keyboard shortcuts
+- [The sources](page-mod.md#the-sources), The MOD page
+- [The specification](../engineering.md#the-specification), Engineering notes
+- [The stage](page-mix.md#the-stage), The MIX page
+- [The stage](page-studios.md#the-stage), The studios
+- [The stages of a run](../spl-evaluation.md#the-stages-of-a-run), How a script runs
+- [The statements](../spl-statements.md#the-statements), Statements
+- [The status line](page-machine.md#the-status-line), The machine
+- [The steep filters](page-library.md#the-steep-filters), The library effects
+- [The step-compose library](lib-step-compose.md)
+- [The steps](page-notes.md#the-steps), The NOTES page
+- [The storyboard](page-studios.md#the-storyboard), The studios
+- [THE STRIP OF FRAMES](page-table.md#the-strip-of-frames), The CUBE page
+- [The strips](page-mix.md#the-strips), The MIX page
+- [The studio builder](page-studios.md#the-studio-builder), The studios
+- [The studio library](lib-studio.md)
+- [The studios](../live.md#the-studios), Playing live
+- [The studios](page-studios.md)
+- [The studios](page-studios.md#the-studios), The studios
+- [The studios library](lib-studios.md)
+- [The sub chain](page-notes.md#the-sub-chain), The NOTES page
+- [The SUB of a pattern](ref-controls.md#the-sub-of-a-pattern), Controls of the Studio
+- [The system view](page-memory.md#the-system-view), The MEMORY page
+- [The tabs](page-files.md#the-tabs), The FILES page
+- [THE TAKES](page-audio.md#the-takes), The AUDIO page
+- [The tape lesson](page-studios.md#the-tape-lesson), The studios
+- [The text of the source browser](ref-keys.md#the-text-of-the-source-browser), Keyboard shortcuts
+- [The theory library](lib-theory.md)
+- [The theory-tables library](lib-theory-tables.md)
+- [The throat](page-sound.md#the-throat), The SOUND page
+- [The ticking](../clocks.md#the-ticking), The clock shop
+- [The timeline](../timeline.md)
+- [The timeline](ref-keys.md#the-timeline), Keyboard shortcuts
+- [THE TOOLS](page-audio.md#the-tools), The AUDIO page
+- [The tools](page-notes.md#the-tools), The NOTES page
+- [The tools](page-paint.md#the-tools), The Paint a picture that plays page
+- [The top bar](../timeline.md#the-top-bar), The timeline
+- [The top bar](page-chip.md#the-top-bar), The CHIP page
+- [The top bar](page-driver.md#the-top-bar), The DRIVER page
+- [The top bar](ref-controls.md#the-top-bar), Controls of the Studio
+- [THE TOP ROW](page-sample.md#the-top-row), The SAMPLE page
+- [The top row](page-sound.md#the-top-row), The SOUND page
+- [THE TOP ROW](page-table.md#the-top-row), The CUBE page
+- [The track's feel](page-notes.md#the-track-s-feel), The NOTES page
+- [The tracks](page-arrange.md#the-tracks), The ARRANGE page
+- [The tracks](page-machine.md#the-tracks), The machine
+- [The transform lanes](ref-controls.md#the-transform-lanes), Controls of the Studio
+- [The transform-lanes library](lib-transform-lanes.md)
+- [The transforms window](ref-controls.md#the-transforms-window), Controls of the Studio
+- [The tune inside](../clocks.md#the-tune-inside), The clock shop
+- [The tuning window](../tunings.md#the-tuning-window), Tunings and scales
+- [The tv](page-paint.md#the-tv), The Paint a picture that plays page
+- [The universal-gm library](lib-universal-gm.md)
+- [The values of a row](page-driver.md#the-values-of-a-row), The DRIVER page
+- [The VID page](page-vid.md)
+- [The video row](ref-controls.md#the-video-row), Controls of the Studio
+- [The views](page-chords.md#the-views), The CHORDS page
+- [THE VIEWS](page-cubes.md#the-views), The CUBES page
+- [THE VIEWS](page-table.md#the-views), The CUBE page
+- [The views](page-vid.md#the-views), The VID page
+- [The voice](page-sound.md#the-voice), The SOUND page
+- [The voices](page-chords.md#the-voices), The CHORDS page
+- [The vowel square](page-sound.md#the-vowel-square), The SOUND page
+- [THE WAVEFORM](page-audio.md#the-waveform), The AUDIO page
+- [THE WAVEFORM](page-sample.md#the-waveform), The SAMPLE page
+- [The west library](lib-west.md)
+- [The west200 library](lib-west200.md)
+- [The west200-cabinet library](lib-west200-cabinet.md)
+- [The west200-control library](lib-west200-control.md)
+- [The west200-generators library](lib-west200-generators.md)
+- [The west200-shapers library](lib-west200-shapers.md)
+- [The wheels](../night-train.md#the-wheels), Night train
+- [The whistle](../night-train.md#the-whistle), Night train
+- [The widgets library](lib-widgets.md)
+- [The window](../night-train.md#the-window), Night train
+- [The words](../night-train.md#the-words), Night train
+- [The workspace](page-machine.md#the-workspace), The machine
+- [The writing library](lib-writing.md)
+- [THEME](ref-mangles.md#theme), Mangles
+- [Themes](page-genre.md#themes), The GENRE DESIGN page
+- [Themes and variations](page-genre.md#themes-and-variations), The GENRE DESIGN page
+- [They follow the chords](../mangles.md#they-follow-the-chords), Mangles
+- [Thicker](../effects-rack.md#thicker), The effects rack, one by one
+- [THIN](ref-mangles.md#thin), Mangles
+- [Three bars hold four turns](../play-minuet.md#three-bars-hold-four-turns), Follow along: Minuet
+- [Three in a row](../effects-rack.md#three-in-a-row), The effects rack, one by one
+- [Three rooms to share](../mixing.md#three-rooms-to-share), Mixing
+- [Time in a script](../spl-time.md)
+- [Titles](../spl-pictures.md#titles), Picture programs
+- [Tools](page-notes.md#tools), The NOTES page
+- [Tools and designs](page-design.md#tools-and-designs), The DESIGN page
+- [Trace the edge of a lava lamp](page-design.md#trace-the-edge-of-a-lava-lamp), The DESIGN page
+- [Track](../song-format.md#track), The song format
+- [Track sound](../song-format.md#track-sound), The song format
+- [Track, group and zone commands](cmd-track.md)
+- [TRACK/MIX](ref-destinations.md#track-mix), Modulation destinations
+- [Tracker rows](../spl-notation.md#tracker-rows), Notation in strings
+- [Tracks](../tracks.md)
+- [TRANCE GATE](ref-inserts.md#trance-gate), Insert effects
+- [TRANSIENT](ref-inserts.md#transient), Insert effects
+- [Transition](../song-format.md#transition), The song format
+- [Transition](page-arrange.md#transition), The ARRANGE page
+- [Transitions](page-arrange.md#transitions), The ARRANGE page
+- [Transport and performance commands](cmd-transport.md)
+- [Transpose and follow](page-notes.md#transpose-and-follow), The NOTES page
+- [TREMOLO](ref-inserts.md#tremolo), Insert effects
+- [trombone](ref-articulations.md#trombone), Articulations
+- [Truth](../spl-types.md#truth), Types and values
+- [Try this](../aging.md#try-this), Aging and loss
+- [Try this](../chips.md#try-this), Chip sounds and the music driver
+- [Try this](../clocks.md#try-this), The clock shop
+- [Try this](../commands.md#try-this), Finding a command
+- [Try this](../drum-kits.md#try-this), Drum kits and pads
+- [Try this](../effects-rack.md#try-this), The effects rack, one by one
+- [Try this](../files.md#try-this), Files, sharing and exports
+- [Try this](../live.md#try-this), Playing live
+- [Try this](../mangles.md#try-this), Mangles
+- [Try this](../memory.md#try-this), Memory and the budget
+- [Try this](../mixing.md#try-this), Mixing
+- [Try this](../modulation.md#try-this), Modulation
+- [Try this](../night-train.md#try-this), Night train
+- [Try this](../samples.md#try-this), Samples and slices
+- [Try this](../scores.md#try-this), Taking scores apart
+- [Try this](../spl.md#try-this), SPL, a tour
+- [Try this](../tree.md#try-this), A tree in four seasons
+- [Try this](../video.md#try-this), Scenes, layers and transitions
+- [Trying a change to a library](../libraries.md#trying-a-change-to-a-library), Writing a library
+- [Tuning](../song-format.md#tuning), The song format
+- [Tuning](page-chords.md#tuning), The CHORDS page
+- [Tuning, ensemble and tradition](page-genre.md#tuning-ensemble-and-tradition), The GENRE DESIGN page
+- [Tunings](ref-tunings.md)
+- [Tunings and scales](../tunings.md)
+- [Turn it over](../scores.md#turn-it-over), Taking scores apart
+- [Turn the dial](../genres.md#turn-the-dial), Genres and the composer
+- [Turning a chord into bells](page-library.md#turning-a-chord-into-bells), The library effects
+- [Turning a knob from a script](../effects.md#turning-a-knob-from-a-script), The effect block
+- [Turning the sound on](../setting-up.md#turning-the-sound-on), Setting up
+- [TWO CLOCKS](page-audio.md#two-clocks), The AUDIO page
+- [Two decks](../live.md#two-decks), Playing live
+- [Two voices](../play-return.md#two-voices), Follow along: The return
+- [Two, one over another](../video.md#two-one-over-another), Scenes, layers and transitions
+- [Types and values](../spl-types.md)
+
+## U
+
+- [Undo](../spl-evaluation.md#undo), How a script runs
+- [Undo and arrange](page-band.md#undo-and-arrange), The COMPOSE page
+- [Undo of commands](../spl-commands.md#undo-of-commands), Commands in a script
+- [Units of time](../spl-time.md#units-of-time), Time in a script
+- [Units used by commands](../spl-types.md#units-used-by-commands), Types and values
+- [Unknown tutorial option X](../spl-errors.md#unknown-tutorial-option-x), Error messages
+- [Use](../spl-modules.md#use), Modules
+- [USE "A-LIBRARY"](../spl-errors.md#use-a-library), Error messages
+- [Use ] instead of )](../spl-errors.md#use-instead-of), Error messages
+- [Use a whole number from 0 to 100 for this knob](../spl-errors.md#use-a-whole-number-from-0-to-100-for-this-knob), Error messages
+- [USE GOES AT THE TOP](../spl-errors.md#use-goes-at-the-top), Error messages
+- [Use LOW to HIGH in quotes](../spl-errors.md#use-low-to-high-in-quotes), Error messages
+- [Use the functions](../libraries.md#use-the-functions), Writing a library
+- [USER](ref-inserts.md#user), Insert effects
+- [USER](ref-mangles.md#user), Mangles
+- [Uses](page-notes.md#uses), The NOTES page
+- [Using a mangle](../spl-mangles.md#using-a-mangle), The mangle block
+- [Using a new sound on one pad](page-sound.md#using-a-new-sound-on-one-pad), The SOUND page
+- [Using a photograph](page-paint.md#using-a-photograph), The Paint a picture that plays page
+- [Using STELLATE with no network](../setting-up.md#using-stellate-with-no-network), Setting up
+- [Using the controls of a page](../documents.md#using-the-controls-of-a-page), How these documents work
+- [Using the other fields](../notes.md#using-the-other-fields), Notes and the note editor
+
+## V
+
+- [Values](../spl.md#values), SPL, a tour
+- [Values and ranges](../spl-commands.md#values-and-ranges), Commands in a script
+- [Values at the edges](../effects.md#values-at-the-edges), The effect block
+- [Variation](../song-format.md#variation), The song format
+- [Vary a theme across a song](page-genre.md#vary-a-theme-across-a-song), The GENRE DESIGN page
+- [Varying the end of a pattern](page-notes.md#varying-the-end-of-a-pattern), The NOTES page
+- [VECTOR](ref-operators.md#vector), Operators
+- [VELOCITY](ref-mangles.md#velocity), Mangles
+- [Velocity and the lanes](page-notes.md#velocity-and-the-lanes), The NOTES page
+- [Vhs](page-doomed.md#vhs), The karaoke effects
+- [VHS](ref-inserts.md#vhs), Insert effects
+- [Vibrato, glide and chord](page-driver.md#vibrato-glide-and-chord), The DRIVER page
+- [Video](../limits.md#video), Limits
+- [Video](../song-format.md#video), The song format
+- [VIDEO](ref-destinations.md#video), Modulation destinations
+- [Video commands](cmd-video.md)
+- [View](ref-repl.md#view), REPL commands
+- [View and card](page-memory.md#view-and-card), The MEMORY page
+- [View and page commands](cmd-view.md)
+- [VINTAGE](page-sample.md#vintage), The SAMPLE page
+- [VINYL](ref-inserts.md#vinyl), Insert effects
+- [Vocal](ref-filters.md#vocal), Filters
+- [Vocal](ref-wavetables.md#vocal), Wave sets
+- [VOCODER](ref-inserts.md#vocoder), Insert effects
+- [Voice](../song-format.md#voice), The song format
+- [VOICE](ref-destinations.md#voice), Modulation destinations
+- [VOICE](ref-operators.md#voice), Operators
+- [Voice commands](cmd-voice.md)
+- [Voice preview](page-design.md#voice-preview), The DESIGN page
+- [Voices](page-chip.md#voices), The CHIP page
+- [Voices](ref-wavetables.md#voices), Wave sets
+- [Voices that sound at once](../limits.md#voices-that-sound-at-once), Limits
+- [Voicing](page-chords.md#voicing), The CHORDS page
+- [Voicing a chord by hand](page-chords.md#voicing-a-chord-by-hand), The CHORDS page
+- [Vowel filters](../filters.md#vowel-filters), Filters
+
+## W
+
+- [WAH](ref-inserts.md#wah), Insert effects
+- [Waiting](../spl-evaluation.md#waiting), How a script runs
+- [Walk the lattice](page-chords.md#walk-the-lattice), The CHORDS page
+- [WANTED A NAME OR [ AFTER ?.](../spl-errors.md#wanted-a-name-or-after), Error messages
+- [WANTED X](../spl-errors.md#wanted-x), Error messages
+- [Wave ram](page-chip.md#wave-ram), The CHIP page
+- [Wave sets](ref-wavetables.md)
+- [Wavetable](../song-format.md#wavetable), The song format
+- [Wavetable commands](cmd-table.md)
+- [Wavetables and cubes](../limits.md#wavetables-and-cubes), Limits
+- [What a box runs after](../documents.md#what-a-box-runs-after), How these documents work
+- [What a cell shows](../documents.md#what-a-cell-shows), How these documents work
+- [What a function sees](../spl-functions.md#what-a-function-sees), Functions
+- [What a genre file says](../genres.md#what-a-genre-file-says), Genres and the composer
+- [What a library may hold](../spl-modules.md#what-a-library-may-hold), Modules
+- [What a mangle reads](../spl-mangles.md#what-a-mangle-reads), The mangle block
+- [What a mangle sets](../spl-mangles.md#what-a-mangle-sets), The mangle block
+- [What a note costs](../memory.md#what-a-note-costs), Memory and the budget
+- [What a note tool can see](../panels.md#what-a-note-tool-can-see), Panels and controls
+- [What a panel can hold](../panels.md#what-a-panel-can-hold), Panels and controls
+- [What an effect costs](../memory.md#what-an-effect-costs), Memory and the budget
+- [What does not fit](page-memory.md#what-does-not-fit), The MEMORY page
+- [What is a copy](../spl-song.md#what-is-a-copy), The song in a script
+- [WHAT IS X?](../spl-errors.md#what-is-x), Error messages
+- [What makes the spiral turn?](page-design.md#what-makes-the-spiral-turn), The DESIGN page
+- [WHAT SURVIVES TEN COPIES?](page-audio.md#what-survives-ten-copies), The AUDIO page
+- [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
+- [What you need](../setting-up.md#what-you-need), Setting up
+- [Wheels of different sizes](../drum-kits.md#wheels-of-different-sizes), Drum kits and pads
+- [When a script fails](../spl-evaluation.md#when-a-script-fails), How a script runs
+- [When a tune returns](page-genre.md#when-a-tune-returns), The GENRE DESIGN page
+- [When it refuses](../commands.md#when-it-refuses), Finding a command
+- [When two functions have one name](../spl-modules.md#when-two-functions-have-one-name), Modules
+- [Where a comma may stand](../spl-lexical.md#where-a-comma-may-stand), Lexical structure
+- [Where a script can make controls](../panels.md#where-a-script-can-make-controls), Panels and controls
+- [Where files go](../libraries.md#where-files-go), Writing a library
+- [Where it starts, and which way it goes](../samples.md#where-it-starts-and-which-way-it-goes), Samples and slices
+- [Where libraries are kept](../spl-modules.md#where-libraries-are-kept), Modules
+- [Where you are](../repl.md#where-you-are), How the REPL thinks
+- [Where your song is](../files.md#where-your-song-is), Files, sharing and exports
+- [Which distances work?](../scores.md#which-distances-work), Taking scores apart
+- [Which reader takes which form](../spl-notation.md#which-reader-takes-which-form), Notation in strings
+- [While](../spl-statements.md#while), Statements
+- [Who follows](page-chords.md#who-follows), The CHORDS page
+- [Who gets the pause?](page-genre.md#who-gets-the-pause), The GENRE DESIGN page
+- [Wider](page-doomed.md#wider), The karaoke effects
+- [WIDER](ref-inserts.md#wider), Insert effects
+- [Wind](ref-articulations.md#wind), Articulations
+- [WIND](ref-operators.md#wind), Operators
+- [Winds](ref-wavetables.md#winds), Wave sets
+- [Wipes](page-vid.md#wipes), The VID page
+- [Words](../limits.md#words), Limits
+- [Words](../video.md#words), Scenes, layers and transitions
+- [Words](page-notes.md#words), The NOTES page
+- [Words](page-vid.md#words), The VID page
+- [Words cues](page-vid.md#words-cues), The VID page
+- [Words for people](../libraries.md#words-for-people), Writing a library
+- [Words in a mangle block](words-mangle.md)
+- [Words in an effect block](words-effect.md)
+- [Words to sing](../spl-notation.md#words-to-sing), Notation in strings
+- [Work that is finished](../engineering.md#work-that-is-finished), Engineering notes
+- [Worn out](../effects-rack.md#worn-out), The effects rack, one by one
+- [WRAP](page-cubes.md#wrap), The CUBES page
+- [Write a bass line](page-genre.md#write-a-bass-line), The GENRE DESIGN page
+- [Write a drum pattern](page-genre.md#write-a-drum-pattern), The GENRE DESIGN page
+- [Write a mangle](page-design.md#write-a-mangle), The DESIGN page
+- [Write a tune](page-studios.md#write-a-tune), The studios
+- [Write one](../mangles.md#write-one), Mangles
+- [Write over the band](../genres.md#write-over-the-band), Genres and the composer
+- [Writing a bass line](page-notes.md#writing-a-bass-line), The NOTES page
+- [Writing a document](../documents.md#writing-a-document), How these documents work
+- [Writing a library](../libraries.md)
+- [Writing a part as text](../score.md#writing-a-part-as-text), The score
+- [Writing a progression](../chords.md#writing-a-progression), Chords and voices
+- [Writing a sequence](page-chords.md#writing-a-sequence), The CHORDS page
+- [Writing four voices](../chords.md#writing-four-voices), Chords and voices
+- [Writing notes as text](../notes.md#writing-notes-as-text), Notes and the note editor
+
+## X
+
+- [X ASKS FOR A VALUE: GIVE IT VALUE=](../spl-errors.md#x-asks-for-a-value-give-it-value), Error messages
+- [X IS A RESERVED WORD, NOT A NAME](../spl-errors.md#x-is-a-reserved-word-not-a-name), Error messages
+- [X IS A RESERVED WORD: PICK ANOTHER NAME](../spl-errors.md#x-is-a-reserved-word-pick-another-name), Error messages
+- [X IS ALREADY A NAME: SET IT WITHOUT LET](../spl-errors.md#x-is-already-a-name-set-it-without-let), Error messages
+- [X IS MADE TWICE](../spl-errors.md#x-is-made-twice), Error messages
+- [X IS RESERVED (ONE OF SPL'S OWN FUNCTIONS)](../spl-errors.md#x-is-reserved-one-of-spl-s-own-functions), Error messages
+- [X REFUSED](../spl-errors.md#x-refused), Error messages
+- [X TWICE](../spl-errors.md#x-twice), Error messages
+- [X WANTS NUMBERS](../spl-errors.md#x-wants-numbers), Error messages
+- [X: NEEDS Y](../spl-errors.md#x-needs-y), Error messages
+- [X: TAKES NO Y](../spl-errors.md#x-takes-no-y), Error messages
+- [X: Y IS V, NOT T](../spl-errors.md#x-y-is-v-not-t), Error messages
+
+## Y
+
+- [Your blocks](page-design.md#your-blocks), The DESIGN page
+- [Your journey](../night-train.md#your-journey), Night train
+- [Your own](../samples.md#your-own), Samples and slices
+- [Your own words](../commands.md#your-own-words), Finding a command
+
+## Z
+
+- [Zoom](page-notes.md#zoom), The NOTES page

@@ -2,86 +2,145 @@
 
 <!-- reference -->
 
-FILES has three tabs at the top: DISK BOX, PRESETS and INIT. Saving, exporting and importing a song are in the SONGS menu at the top left of the screen, not here.,Every song is kept as a 3.5 inch floppy disk: a picture of a disk with the song inside it. Its plastic and the band on its label are coloured by the song, so songs of a kind look alike.,Opening a song or an INIT replaces what you have. The machine asks first: save before you say yes if you want to keep it.
+FILES is the page for songs, presets and starting points. It opens a saved song or a demo, loads a sound, a kit or a pattern into the song, and puts any part of the song back to a plain state.
 
-## Start a new song
+The page has three tabs at the top: DISK BOX, PRESETS and INIT. The icon of a disk with a folder, beside the name of the song, opens the menu with SAVE AS, RENAME, EXPORT PNG and IMPORT.
 
-To do this:
+A song is shown as a floppy disk. The colours of the disk and its label come from the contents of the song. Saved songs stay in the browser on this device. EXPORT PNG writes a copy as a picture file, which IMPORT reads.
 
-1. Open the DISK BOX tab.
-2. Click the EMPTY SONG disk, the first one.
-3. Say REPLACE when asked (save your song first if you want it).
+To open a song or start an empty one replaces the song you have. STELLATE asks first. Save the song before you answer, to keep it.
 
-## Open a demo
+## Saving a song
 
-To do this:
+To keep the song on this device:
 
-1. Open the DISK BOX tab and scroll down to DEMOS.
-2. Click a disk, and say OPEN when asked.
+1. Click the name of the song at the top left.
+2. Type a name.
+3. Click the disk beside the name.
+   The song appears under YOUR SONGS on FILES.
 
-## Load a sound onto a track
+## Starting a new song
 
-To do this:
+To begin with an empty song:
 
-1. Select the track in the track list.
-2. Open the PRESETS tab and click SOUNDS.
-3. Click a category, then a preset.
-4. Click LOAD, or double-click the preset.
+1. Save the song you have, to keep it.
+2. Click the DISK BOX tab on FILES.
+3. Click EMPTY SONG.
+   STELLATE asks before it replaces the song.
+4. Click REPLACE.
+   The new song has a tempo of 120 BPM.
 
-## Clear a pattern and start again
+## Opening a song
 
-To do this:
+To open a saved song or a demo:
 
-1. Select the track and pattern you want to clear.
-2. Open the INIT tab.
-3. Click INIT PATTERN and say INIT when asked.
+1. Click the DISK BOX tab on FILES.
+2. Click a disk under YOUR SONGS or DEMOS.
+   STELLATE asks before it replaces the song.
+3. Click OPEN.
+   The song opens.
 
-## Throw a saved song away
+## Loading a sound into a track
 
-To do this:
+To change the instrument of a track:
 
-1. Point at its disk in the DISK BOX.
-2. Click the small trash button on the disk.
-3. Say DELETE when asked.
+1. Select the track in the list on the left.
+2. Click the PRESETS tab.
+3. Click SOUNDS.
+4. Click a category.
+5. Click a preset.
+   The panel on the right says where it goes.
+6. Click LOAD.
+   The track plays with the new sound.
 
-## Areas and controls
+## Loading a pattern from the library
 
-### THE TABS
+To put ready-made notes into a pattern:
 
-the top of the page.
+1. Select the track and open the pattern to fill.
+2. Click the PRESETS tab on FILES.
+3. Click LIBRARY.
+4. Choose a feel in the list over the presets.
+   The list shows only those.
+5. Click a drum pattern for a drum track, or a theme for another track.
+6. Click HEAR IT.
+   The preset plays once on the track.
+7. Click LOAD.
+   The notes replace those of the pattern.
 
-DISK BOX holds the songs, PRESETS the sounds, kits and effects, INIT the plain starting points.
+## Clearing a part of the song
 
-See also: [`files.tab`](cmd-song.md#files-tab).
+To put a part back to a plain state:
 
-### DISK BOX
+1. Select the track that has the part.
+2. Click the INIT tab on FILES.
+3. Click the button of the part, such as INIT PATTERN.
+   STELLATE asks first.
+4. Click INIT.
+   The part is empty, and Undo brings it back.
 
-the page, with the DISK BOX tab.
+## Deleting a saved song
 
-YOUR SONGS first, starting with the EMPTY SONG disk, then the DEMOS. A disk lifts when you point at it; click it to open it (the EMPTY SONG starts a new song at 120 BPM). A saved disk shows a small trash button as you point at it, to throw it away. The wheel or the scroll bar shows more disks.
+To remove a song from this device:
 
-See also: [`song.init`](cmd-song.md#song-init), [`song.put`](cmd-song.md#song-put), [`disk.open`](cmd-song.md#disk-open), [`disk.delete`](cmd-song.md#disk-delete).
+1. Click the DISK BOX tab on FILES.
+2. Point at the disk under YOUR SONGS.
+   A trash button appears on it.
+3. Click the trash button.
+4. Click DELETE.
+   The song is removed, and Undo does not bring it back.
 
-### PRESETS
+## The parts of the page
 
-the page, with the PRESETS tab.
+### The tabs
 
-Along the top, the kinds: SOUNDS, KITS, EFFECTS, INSERTS, MANGLES, GROOVES, LIBRARY and VOICES. Under them, the categories on the left and the presets of the chosen one in the middle; USER marks your own; type in the box above the list to find a name, or a genre. On the right, where the chosen preset goes, LOAD (or SLOT A, B or C for an effect) and, for your own, DELETE.
+Place: The top of the page.
 
-See also: [`presets.kind`](cmd-sound.md#presets-kind), [`presets.cat`](cmd-sound.md#presets-cat), [`presets.search`](cmd-sound.md#presets-search), [`presets.pick`](cmd-sound.md#presets-pick), [`preset.delete`](cmd-sound.md#preset-delete).
+DISK BOX shows the songs. PRESETS shows the ready-made sounds, kits, effects and patterns. INIT shows the parts of the song that you can clear.
 
-### LIBRARY
+Commands: [`files.tab`](cmd-song.md#files-tab).
 
-the page, with the PRESETS tab and the LIBRARY kind.
+### Disk box
 
-The factory's drum patterns, each once, and every genre's BASS, KEYS and LEAD themes, in the song's key and scale. LOAD puts one in the pattern you see: drums on a drum track, a theme elsewhere; the tempo stays. FEEL narrows it: straight, swung, in 3, slow, mid or fast. The picked one shows its genre, feel and colour. HEAR IT plays it once on the track's sound first (a GROOVE too).
+Place: The page, on the DISK BOX tab.
 
-See also: [`presets.feel`](cmd-sound.md#presets-feel), [`preset.hear`](cmd-sound.md#preset-hear).
+YOUR SONGS comes first and starts with EMPTY SONG, a new song at 120 BPM. DEMOS follows. Click a disk to open its song. A saved disk shows a trash button while you point at it, which deletes the song. The wheel and the scroll bar show more disks.
 
-### INIT
+Commands: [`song.init`](cmd-song.md#song-init), [`song.put`](cmd-song.md#song-put), [`disk.open`](cmd-song.md#disk-open), [`disk.delete`](cmd-song.md#disk-delete).
 
-the page, with the INIT tab.
+### Presets: the lists
 
-A button for each part of the song: SONG, TRACK, PATTERN, ALL PATTERNS, SOUND, KIT, OPERATOR, EFFECTS, INSERT, MANGLES, ARRANGEMENT, SCENES, MIX and TABLES. Point at one to see what it clears. Each works on the selected track, pattern or sound where it says so.
+Place: The page, on the PRESETS tab.
 
-See also: [`init.part`](cmd-song.md#init-part).
+The row of buttons chooses SOUNDS, KITS, EFFECTS, INSERTS, MANGLES, GROOVES, LIBRARY or VOICES. The list on the left holds the categories, and ALL shows every one. The list in the middle holds the presets. The field over it finds a part of a name, or a genre. USER marks a preset you saved.
+
+Commands: [`presets.kind`](cmd-sound.md#presets-kind), [`presets.cat`](cmd-sound.md#presets-cat), [`presets.search`](cmd-sound.md#presets-search), [`presets.pick`](cmd-sound.md#presets-pick).
+
+### Presets: the chosen one
+
+Place: The right side, on the PRESETS tab.
+
+The panel names the preset and says where it goes, such as the sound of the selected track, or the selected pad of a drum track. LOAD puts it there. An effect has SLOT A, SLOT B and SLOT C instead. DELETE removes a preset you saved. A double click in the list also loads.
+
+Commands: [`preset.delete`](cmd-sound.md#preset-delete).
+
+### Library
+
+Place: The PRESETS tab, with LIBRARY chosen.
+
+Drum patterns, and themes for BASS, KEYS and LEAD, from each genre. A list over the presets narrows them by feel or tempo. LOAD replaces the notes of the pattern that is open. A theme takes the key and scale of the song, and the tempo stays. HEAR IT plays the preset once before you load it, and also plays a groove.
+
+Commands: [`presets.feel`](cmd-sound.md#presets-feel), [`preset.hear`](cmd-sound.md#preset-hear).
+
+### Init
+
+Place: The page, on the INIT tab.
+
+Fourteen buttons, each for one part: SONG, TRACK, PATTERN, ALL PATTERNS, SOUND, KIT, OPERATOR, EFFECTS, INSERT, MANGLES, ARRANGEMENT, SCENES, MIX and TABLES. Point at a button to read what it clears. The parts of a track are those of the selected track. STELLATE asks before it clears.
+
+Commands: [`init.part`](cmd-song.md#init-part).
+
+## Related topics
+
+- [Files, sharing and exports](../files.md)
+- [The song format](../song-format.md)

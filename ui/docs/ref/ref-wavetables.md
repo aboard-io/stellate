@@ -2,7 +2,13 @@
 
 <!-- reference -->
 
+Lists the wave sets that a table operator reads, by family, with the number of frames in each.
+
+A wave set is a series of short waves, called frames. The operator reads the set at a place, and moving the place changes the tone as the note sounds. A set with one number is a row and moves along **TABLE X**. A set with two or three numbers is a cube and moves along X, Y and Z.
+
 ## Basic
+
+Holds plain waves that go from few harmonics to many, for a sweep that opens as a filter does.
 
 Table: Basic sets
 
@@ -14,7 +20,11 @@ Table: Basic sets
 | OCTAVES | 8 |
 | DRAWN | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`PWM`](ref-wavetables.md#pwm), [`Additive`](ref-wavetables.md#additive).
+
 ## PWM
+
+Holds pulses that go from wide to narrow, for the moving, hollow tone of pulse width.
 
 Table: PWM sets
 
@@ -23,7 +33,11 @@ Table: PWM sets
 | PWM | 8 |
 | PULSE TRAIN | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Basic`](ref-wavetables.md#basic), [`Sync`](ref-wavetables.md#sync).
+
 ## Sync
+
+Holds a wave restarted by another one, with the ratio between them rising along the row. A sweep gives the tearing lead tone of oscillator sync.
 
 Table: Sync sets
 
@@ -33,7 +47,11 @@ Table: Sync sets
 | SYNC SQUARE | 8 |
 | SYNC SINE | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`PWM`](ref-wavetables.md#pwm), [`Cube`](ref-wavetables.md#cube).
+
 ## Additive
+
+Holds sums of sines: odd, even and full series, bell partials and organ drawbars.
 
 Table: Additive sets
 
@@ -46,7 +64,11 @@ Table: Additive sets
 | DRAWBARS | 8 |
 | ADDITIVE SWEEP | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [Oscillator waves](ref-waves.md), [`Basic`](ref-wavetables.md#basic).
+
 ## Vocal
+
+Holds tones with the resonances of vowels, for sounds that seem to speak.
 
 Table: Vocal sets
 
@@ -56,7 +78,11 @@ Table: Vocal sets
 | FORMANT SWEEP | 8 |
 | CHOIR | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [The filters, one by one](../filters.md).
+
 ## FM
+
+Holds pairs of sines that modulate each other. A move along the row makes the modulation stronger.
 
 Table: FM sets
 
@@ -68,7 +94,11 @@ Table: FM sets
 | FM BASS | 8 |
 | FM EP | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Digital`](ref-wavetables.md#digital), [`Cube`](ref-wavetables.md#cube).
+
 ## Digital
+
+Holds rough waves of low resolution that differ from frame to frame, so a sweep steps through changes of tone. The two RESO sets sweep a resonance.
 
 Table: Digital sets
 
@@ -86,7 +116,11 @@ Table: Digital sets
 | RESO SQUARE | 8 |
 | FOLD | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`FM`](ref-wavetables.md#fm), [`Noise`](ref-wavetables.md#noise).
+
 ## Noise
+
+Holds short loops of noise in different bands, which have a pitch and a rough edge.
 
 Table: Noise sets
 
@@ -95,7 +129,11 @@ Table: Noise sets
 | NOISE BANDS | 8 |
 | GRIT | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [Oscillator waves](ref-waves.md), [`Digital`](ref-wavetables.md#digital).
+
 ## Cube
+
+Holds cubes made by formula, with a different change on each axis. In VOWEL CUBE, X is the vowel, Y is darker and Z is higher in the head.
 
 Table: Cube sets
 
@@ -110,7 +148,15 @@ Table: Cube sets
 | SYNC CUBE | 4 x 4 x 2 |
 | SAMPLED CUBE | 4 x 2 x 2 |
 
+> **Note:** The axes of the others: ANALOG CUBE has shape, darker, width. DIGITAL CUBE has harmonics, grit, spread. FM CUBE has ratio, brighter, grit.
+
+> **Note:** ORGAN CUBE has low, middle and high drawbars. FORMANT CUBE has the three resonances of the mouth. SYNC CUBE has ratio, shape, softness. SAMPLED CUBE has instrument, sustain, register.
+
+See also: [`op.table`](cmd-op.md#op-table), [`cube.make`](cmd-op.md#cube-make), [`Voices`](ref-wavetables.md#voices), [A sound with three directions](../cubes.md).
+
 ## Sampled
+
+Holds single waves taken from recordings of instruments, in order from the attack into the held note.
 
 Table: Sampled sets
 
@@ -131,7 +177,11 @@ Table: Sampled sets
 | SYNTH | 8 |
 | PLUCKED | 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Piano`](ref-wavetables.md#piano), [`Strings`](ref-wavetables.md#strings).
+
 ## Piano
+
+Holds cubes measured from pianos, electric pianos, harpsichord and clavinet. X is the register, Y is how hard the key is struck, and Z is time from the strike to the decay.
 
 Table: Piano sets
 
@@ -145,7 +195,11 @@ Table: Piano sets
 | HARPSI CUBE | 8 x 4 x 8 |
 | CLAV CUBE | 8 x 4 x 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Guitars`](ref-wavetables.md#guitars), [Instruments made of parts](../models.md).
+
 ## Guitars
+
+Holds cubes measured from guitars and basses. X is the register, Y is how hard the string is played, and Z is time from the pluck to the decay.
 
 Table: Guitars sets
 
@@ -161,7 +215,11 @@ Table: Guitars sets
 | FRETLESS CUBE | 8 x 4 x 8 |
 | SLAP BASS CUBE | 8 x 4 x 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Piano`](ref-wavetables.md#piano), [Instruments made of parts](../models.md).
+
 ## Winds
+
+Holds cubes measured from saxophones and woodwinds. X is the register, Y is how hard the note is played, and Z is breath, from soft and dark to pushed.
 
 Table: Winds sets
 
@@ -174,7 +232,11 @@ Table: Winds sets
 | CLARINET CUBE | 8 x 4 x 8 |
 | OBOE CUBE | 8 x 4 x 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Brass`](ref-wavetables.md#brass), [Instruments made of parts](../models.md).
+
 ## Brass
+
+Holds cubes measured from brass instruments. X is the register, Y is how hard the note is played, and Z is breath, from soft and dark to pushed.
 
 Table: Brass sets
 
@@ -187,7 +249,11 @@ Table: Brass sets
 | MUTED TPT CUBE | 8 x 4 x 8 |
 | BRASS SEC CUBE | 8 x 4 x 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Winds`](ref-wavetables.md#winds), [Instruments made of parts](../models.md).
+
 ## Strings
+
+Holds cubes measured from bowed strings. X is the register, Y is how hard the note is played, and Z is the push of the bow. In PIZZ CUBE, Z is time from the pluck.
 
 Table: Strings sets
 
@@ -198,7 +264,11 @@ Table: Strings sets
 | STRING SEC CUBE | 8 x 4 x 8 |
 | PIZZ CUBE | 8 x 4 x 8 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [Instruments made of parts](../models.md).
+
 ## Voices
+
+Holds cubes measured from singers. In SUNG VOWEL CUBE, X is the register, Y goes through the vowels and Z is the effort, from breathy to belted.
 
 Table: Voices sets
 
@@ -208,7 +278,11 @@ Table: Voices sets
 | VOICE OOH CUBE | 8 x 4 x 8 |
 | SUNG VOWEL CUBE | 8 x 5 x 5 |
 
+See also: [`op.table`](cmd-op.md#op-table), [`Vocal`](ref-wavetables.md#vocal), [`voices`](lib-course.md#voices).
+
 ## OSC
+
+Holds the plain waves of the oscillator as sets, so that an operator can move between them. In NOISE, X goes from noise to a wave, Y is the color of the noise and Z picks the wave.
 
 Table: OSC sets
 
@@ -219,10 +293,21 @@ Table: OSC sets
 | PD | 8 x 2 |
 | NOISE | 2 x 4 x 4 |
 
+See also: [`op.table`](cmd-op.md#op-table), [Oscillator waves](ref-waves.md), [`Basic`](ref-wavetables.md#basic).
+
 ## LFO
+
+Holds the nine regular shapes of an LFO as frames, so that an LFO can move from one shape to another.
 
 Table: LFO sets
 
 | Name | Frames |
 | --- | --- |
 | LFO SHAPES | 9 |
+
+See also: [`lfo.table`](cmd-modulation.md#lfo-table), [LFO shapes and rates](ref-lfo.md), [Modulation](../modulation.md).
+
+## Related topics
+
+- [A sound with three directions](../cubes.md)
+- [A sound from four operators](../sound.md)

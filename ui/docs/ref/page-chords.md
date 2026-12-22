@@ -2,212 +2,270 @@
 
 <!-- reference -->
 
-A song has as many chord sequences as you like. Each scene plays one of them; a scene that has not chosen one plays the first. The tracks that follow the chords move their notes to fit whatever chord is playing.,A chord is written as a degree of the song's key (I, IV, V ...) with a quality (major, minor, a seventh ...), so a sequence moves with the key. A chord can instead have a fixed ROOT that stays put when the key changes.,The page shows one sequence. SEQUENCE draws it on the circle of fifths, with every scale beside it and its operations under it, and lists it in a table you edit in place. VOICES shows each chord's notes. LOOP plays it round and round.
+CHORDS is the page where you write the chord sequences of the song. A sequence is a list of chords, each with its length in beats, and every section of the song plays one. Tracks that follow the chords move their notes to fit.
 
-## Write a sequence
+A song has up to 64 sequences, each with a name. ADD TO SONG gives one to a section of the song. A verse and a chorus can use different sequences.
 
-To do this:
+SEQUENCE, the first view, has the circle of fifths at the left and a table of the chords at the right. VOICES, the second view, shows the notes of each chord and lets you move them.
 
-1. Click the new sequence button in the header: it starts as I IV V I.
-2. Click a chord on the circle to add it after the one chosen.
-3. Drag round a dot's ring for how long it lasts.
-4. Press LOOP to hear it round and round.
+The circle of fifths puts next to each other the keys that share most of their notes. Major chords are on the outside and their relative minors inside. The key of the song is at the top, at HOME. A short step on the circle sounds smooth, and a long one sounds like a change.
 
-## Start from a known progression
+A chord is written as a degree of the key, such as "V", or as a fixed root, such as G. A degree moves with the key. The table shows both the degree and the name.
 
-To do this:
+## Writing a sequence
 
-1. Open SETS in the header.
-2. Click a sequence: a new one in the song's key.
-3. Change any chord you like.
+To write a chord sequence from nothing:
 
-## Give the chorus its own chords
+1. Click the new button in the header.
+   A sequence of four chords appears.
+2. Drag a dot on the circle to another chord to change it.
+3. Click a chord on the circle to add it after the chosen one.
+4. Set how long each lasts under BEATS in the table.
+5. Click LOOP.
+   The sequence plays round and round, and changes are heard at once.
 
-To do this:
+## Starting from a known progression
 
-1. Open ADD TO SONG in the header.
-2. Choose the chorus's scene.
-
-## Put a slash chord in
-
-To do this:
-
-1. Find the chord's row in the table.
-2. Choose a note under BASS.
-3. Choose the first, empty choice under BASS to take it away again.
-
-## Try another tuning
-
-To do this:
-
-1. Click MORE on WHO FOLLOWS THE CHORDS, and open the TUNING list.
-2. Choose one, and play the keyboard to hear it.
-3. Or click LOAD SCALA to load a Scala file.
-
-## Hold a pedal under a few chords
-
-To do this:
-
-1. Open VOICES.
-2. Double-click the bass lane under the first chord.
-3. Drag the pedal's right edge across the chords it holds under.
-
-## Keep a sequence for other songs
-
-To do this:
+To begin with a sequence from the library:
 
 1. Open SETS in the header.
-2. Choose KEEP IN A SET and name the set.
-3. In any song, open SETS and choose it by name.
+2. Click a sequence, for example "I V vi IV".
+   A copy in the key of the song opens.
+3. Change any chord in the table.
 
-## Areas and controls
+## Giving the chorus its own chords
 
-### THE VIEWS
+To make a section play another sequence:
 
-the header.
+1. Choose the sequence in the header, or write a new one.
+2. Open ADD TO SONG.
+3. Choose the chorus.
+   The title of the table now names it.
 
-SEQUENCE shows the circle of fifths with the sequence drawn on it, and a table of its chords beside it. VOICES shows each chord's notes over a keyboard: drag a note to voice the chord.
+## Making a track follow the chords
 
-See also: [`chords.view`](cmd-chord.md#chords-view).
+To let the chords move the notes of a track:
 
-### LOOP
+1. Find the button of the track under WHO FOLLOWS THE CHORDS.
+2. Choose CHORD TONES for an accompaniment, or DEGREE for a melody.
+3. Change a chord.
+   The track plays different notes, and the notes on its NOTES page stay as you wrote them.
 
-the header, the green button.
+## Changing the key of the song
 
-LOOP plays the sequence round and round on a plain keys sound, at the song's tempo, with no scene needed. The song does not change. The chord sounding is lit on the circle and in the table. STOP, Escape, another page or LOOP again ends it.
+To move the whole song to another key:
 
-See also: [`prog.loop`](cmd-chord.md#prog-loop).
+1. Open the KEY menu beside the circle and choose the key.
+2. Press PLAY.
+   Chords, melodies and bass all move together. Drums do not change.
+3. Press Cmd-Z to go back.
 
-### THE CIRCLE'S OPERATIONS
+## Putting another bass note under a chord
 
-under the circle, the ALL row.
+To write a slash chord such as C over E:
 
-Move the whole sequence a semitone or a fifth down or up, turn each chord to its relative (REL) or its parallel (PAR), reverse it (REV), rotate it (ROT: the first chord goes to the end), or play it in double (DBL) or half time. Each is one undo step. A script can also move it a scale step, or write every chord at once.
+1. Find the row of the chord in the table.
+2. Choose the note under BASS.
+   The name of the chord now shows both.
+3. Choose the first, empty line under BASS to remove it.
 
-See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.relative`](cmd-chord.md#prog-relative), [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate), [`prog.time`](cmd-chord.md#prog-time), [`prog.chords`](cmd-chord.md#prog-chords).
+## Holding a pedal
 
-### THE CHORD'S MOVES
+To hold one bass note under several chords:
 
-under the circle, the row with the chosen chord's number.
+1. Click VOICES.
+2. Double-click in the bass lane under the first chord.
+   The pedal appears there.
+3. Drag its right end across the chords it holds under.
 
-Move the chord chosen a semitone or a fifth down or up, in place. Its voicing moves with it.
+## Voicing a chord by hand
 
-See also: [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
+To choose which octave each note is in:
 
-### VOICING
+1. Click VOICES.
+2. Drag a note of the chord up or down.
+   It moves to the next tone of the chord, and you hear it.
+3. Hold Shift to reach a note outside the chord.
+4. Click RESET to return to the automatic voicing.
 
-VOICES, and the table.
+## Keeping a sequence for other songs
 
-Drag a note of a chord to another chord tone or octave: the chord keeps it, as an inversion where it is one, else as its own voicing. RESET VOICING goes back to the voice leading. ADD BASS doubles the root below. A PEDAL holds a bass note under this chord and the ones after it.
+To use a sequence again later:
 
-See also: [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.pedal`](cmd-chord.md#chord-pedal).
+1. Open SETS and choose KEEP THIS SEQUENCE IN A SET.
+2. Type the name of the set.
+3. Open SETS in another song and click the sequence.
+   It opens in the key of that song.
 
-### WHO FOLLOWS
+## The parts of the page
 
-under the table.
+### The header
 
-Each pitched track and how it follows the chords: amber if the chords move it, click it to choose how. ALL FOLLOW makes every track follow, sounding as it does now. NONE FOLLOW makes each play its notes as written. It says how many do not follow.
+Place: the top of the page.
 
-See also: [`follow.all`](cmd-transport.md#follow-all), [`follow.none`](cmd-transport.md#follow-none).
+The sequence you edit, by name. Click it to choose another. At the right are the buttons for a new sequence, a duplicate, a new name, and delete. A new sequence has four chords, "I IV V I".
 
-### THE SCALES
+Commands: [`chords.pick`](cmd-chord.md#chords-pick), [`prog.new`](cmd-chord.md#prog-new), [`prog.dup`](cmd-chord.md#prog-dup), [`prog.rename`](cmd-chord.md#prog-rename), [`prog.remove`](cmd-chord.md#prog-remove).
 
-beside the circle.
+### The views
 
-Every scale and mode the song can be in, all shown, the one it is in lit. Click another and every chord and note moves into it, in one undo step. The circle lights the new key's chords.
+Place: the header.
 
-See also: [`song.mode`](cmd-song.md#song-mode).
+SEQUENCE shows the circle of fifths and the table of chords. VOICES shows the notes of each chord over a keyboard.
 
-### ADD TO ARRANGEMENT
+Commands: [`chords.view`](cmd-chord.md#chords-view).
 
-the header, ADD TO SONG.
+### Loop
 
-Give the sequence to a scene of the song by name, or to every scene. Each scene says what it plays now. The table's title names the scenes that play this sequence.
+Place: the header.
 
-See also: [`prog.toArrange`](cmd-chord.md#prog-toarrange).
+Plays the sequence round and round on a plain keyboard sound, at the tempo of the song. The song does not change. The chord that sounds is lit on the circle and in the table. LOOP again, STOP or Escape ends it.
 
-### SETS
+Commands: [`prog.loop`](cmd-chord.md#prog-loop).
 
-the header.
+### Sets
 
-KEEP THIS SEQUENCE IN A SET keeps it in a set of yours, for every song. Under it, sequences to start from: the song's own genres', then the general library, then your sets, each with RENAME and DELETE. Click a sequence to add it to the song, in its key.
+Place: the header.
 
-See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`](cmd-chord.md#prog-set-rename), [`prog.library`](cmd-chord.md#prog-library).
+KEEP THIS SEQUENCE IN A SET stores it for every song. The list below has sequences to start from: those of the song's genres, then the general ones, such as "ii V I", 12-BAR BLUES and PACHELBEL, then your own sets. A click adds one to the song in its key. Each of your sets has RENAME and DELETE.
 
-### ONE STEP AROUND THE CIRCLE
+Commands: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`](cmd-chord.md#prog-set-rename), [`prog.library`](cmd-chord.md#prog-library).
 
-LO-RES CHORDS, FIFTHS.
+### Add to arrangement
 
-How far can you travel by changing one note? Open FIFTHS. Move one place clockwise and look for the six notes the two major scales share. In C major, the move to G replaces F with F sharp. Move another place and find the new note. Click the centre to come home. Your song stays in its original key. Choose VOICES to return to the keyboard.
+Place: the header, ADD TO SONG.
 
-See also: [`chords.inspect`](cmd-chord.md#chords-inspect).
+Lists the scenes of the song by name. Choose one and it plays this sequence. TO EVERY SCENE gives it to them all. The title of the table names the scenes that play the sequence now.
 
-### THE HEADER
+Commands: [`prog.toArrange`](cmd-chord.md#prog-toarrange).
 
-the top of the page.
+### The sequence
 
-The sequence you are editing, by name: click to choose another. LOOP, SETS and ADD TO SONG come next. On the right: a new sequence, duplicate, rename and delete it.
+Place: the circle of fifths, on the left.
 
-See also: [`chords.pick`](cmd-chord.md#chords-pick), [`prog.new`](cmd-chord.md#prog-new), [`prog.dup`](cmd-chord.md#prog-dup), [`prog.rename`](cmd-chord.md#prog-rename), [`prog.remove`](cmd-chord.md#prog-remove).
+The chords of the sequence are numbered dots joined by arrows. Click a chord on the circle to add it after the chosen one. Drag a dot to change its chord. Drag round its ring, or turn the wheel over it, for its beats. Double-click a dot to remove it. The chords of the key are lit.
 
-### TUNING
+Commands: [`chord.select`](cmd-chord.md#chord-select), [`chord.add`](cmd-chord.md#chord-add), [`chord.move`](cmd-chord.md#chord-move).
 
-WHO FOLLOWS' MORE.
+### Move the song
 
-The song's tuning: equal temperament, or just, meantone, maqam, gamelan and others. SCL imports a Scala file: a scale, or a keyboard map laid over the tuning already there. The keyboard at the foot of the screen marks keys that sound sharp or flat of equal temperament.
+Place: beside the circle: KEY, the fifths and HOME.
 
-See also: [`song.tuning`](cmd-song.md#song-tuning), [`tuning.import`](cmd-track.md#tuning-import), [`tuning.set`](cmd-track.md#tuning-set).
+KEY sets the key of the song. The two 5TH buttons move the song a fifth down or up. You can also drag HOME, the tab at the top of the circle, onto another chord. Every chord written as a degree moves too, and so does every note of a pitched track. One undo takes it all back.
 
-### THE SEQUENCE
+Commands: [`song.modulate`](cmd-song.md#song-modulate).
 
-the circle of fifths, on the left.
+### The scales
 
-Major chords round the outside, their relative minors inside, home at the top, the key's chords lit. Your chords are numbered dots joined by arrows. Click a chord to add it after the one chosen. Drag a dot to change its chord. Drag round its ring, or wheel on it, for its beats. Double-click a dot to take it out.
+Place: beside the circle, under KEY.
 
-See also: [`chord.select`](cmd-chord.md#chord-select), [`chord.add`](cmd-chord.md#chord-add), [`chord.move`](cmd-chord.md#chord-move).
+MAJOR, MINOR, the modes DORIAN, PHRYGIAN, LYDIAN and MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG and CHROMATIC. The one in use is lit. Click another and every chord and note moves into it, in one undo step.
 
-### THE CHORD
+Commands: [`song.mode`](cmd-song.md#song-mode).
 
-the table, on the right.
+### The circle's operations
 
-A row a chord: its number, its name, DEGREE (or a fixed root), QUALITY, INV, BASS (a slash note), +B (the root doubled below), PEDAL (a bass note held on) and BEATS. Each cell changes in place and the chord plays. Drag a row to move it. + CHORD adds one at the end.
+Place: under the circle, the ALL row.
 
-See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.root`](cmd-chord.md#chord-root), [`chord.q`](cmd-chord.md#chord-q), [`chord.inv`](cmd-chord.md#chord-inv), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.beats`](cmd-chord.md#chord-beats), [`chord.dup`](cmd-chord.md#chord-dup), [`chord.remove`](cmd-chord.md#chord-remove).
+Each button changes every chord. SEMITONE and 5TH move them down or up. REL changes each to its relative, such as C to A minor. PAR changes major to minor on the same root. REV reverses the order. ROT moves the first chord to the end. DBL halves every length and HALF doubles it.
 
-### WALK THE LATTICE
+Commands: [`prog.semitone`](cmd-chord.md#prog-semitone), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.relative`](cmd-chord.md#prog-relative), [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate), [`prog.time`](cmd-chord.md#prog-time).
 
-under the circle: P, L, R and the chords after THEN.
+### The chord's moves
 
-P, L and R add, after the chord chosen, its neighbour that keeps two notes: the parallel (C to C minor), the leading tone (C to E minor) and the relative (C to A minor). The chords beside them often come next: click one to add it. A script reads a sequence as a path of places and writes one back.
+Place: under the circle, the row with the chosen chord's number.
 
-See also: [`chord.walk`](cmd-chord.md#chord-walk), [`prog.path`](cmd-chord.md#prog-path).
+SEMITONE and 5TH move the chosen chord down or up. Its voicing moves with it.
 
-### THE SEQUENCE AS A PATH
+Commands: [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth).
 
-the harmony cube, on CUBE's GALLERY and in the rooms.
+### Walk the lattice
 
-Every major and minor chord has a place on the harmony cube. The sequence is a path through it. WANDER writes four chords walked from home. REC, then drag the point: the chords it passes are the sequence. KEEP puts it in the PATHS library. A library path dropped on the cube becomes the sequence. A script reads and writes a sequence as places.
+Place: the same row: P, L, R and the chords after THEN.
 
-See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
+Each adds a chord after the chosen one. P, L and R add a neighbour that keeps two of its three notes. From C, P gives C minor, L gives E minor and R gives A minor. The chords after THEN often follow the chosen one. Click one to add it.
 
-### MOVE THE SONG
+Commands: [`chord.walk`](cmd-chord.md#chord-walk).
 
-beside the circle: KEY, the fifths and HOME.
+### The chord
 
-Drag HOME, the tab at the top of the circle, onto another chord and the song moves there (onto the other ring: the other mode). KEY picks the key, the two 5TH buttons move it a fifth. Every chord written as a degree and every note of a pitched track goes with it. One undo takes it all back.
+Place: the table, on the right.
 
-See also: [`song.modulate`](cmd-song.md#song-modulate).
+A row a chord. DEGREE is a degree or A FIXED ROOT. QUALITY lists major, minor, sevenths, suspended and others, those of the key first. INV is ROOT POS or 1ST to 3RD INV: which note is lowest. BASS puts another note under the chord. BEATS is the length, 1 to 64, normally 4. Drag a row to move it. + CHORD adds one at the end.
 
-### THE VOICES
+Commands: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.root`](cmd-chord.md#chord-root), [`chord.q`](cmd-chord.md#chord-q), [`chord.inv`](cmd-chord.md#chord-inv), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.beats`](cmd-chord.md#chord-beats), [`chord.dup`](cmd-chord.md#chord-dup), [`chord.remove`](cmd-chord.md#chord-remove), [`chord.close`](cmd-chord.md#chord-close), [`chord.suggest`](cmd-chord.md#chord-suggest).
 
-VOICES.
+### Voicing
 
-Each chord a column as wide as its beats, its notes as bars over a keyboard. Lines join each voice to where it goes next. Drag a note to another chord tone, Shift for any note. AUTO chords follow the voice leading, MINE keep yours: RESET takes it back. Under the roll, the bass lane: click for ADD BASS, double-click for a PEDAL, drag its end to hold it longer.
+Place: the table's +B and PEDAL, and VOICES.
 
-### THE CHORDS ON ARRANGE
++B doubles the root an octave lower. PEDAL holds one bass note under this chord and the ones after it. In VOICES, drag a note of the chord to another place and the chord keeps it. RESET gives the choice back to the program, which moves each note as little as it can.
 
-ARRANGE, the chord row under the scenes.
+Commands: [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.pedal`](cmd-chord.md#chord-pedal).
 
-Each section's chords along the song. Click a chord to edit it there. The menu at the head of the row, or a section's own menu, chooses the sequence the chosen section's scene plays, by name. NEW SEQUENCE FROM HERE copies what it plays into a new sequence for it alone and opens it here.
+### The voices
 
-See also: [`scene.prog`](cmd-arrange.md#scene-prog), [`scene.newProg`](cmd-arrange.md#scene-newprog).
+Place: the second view.
+
+Each chord is a column as wide as its beats, over a keyboard. Lines join each note to the next chord. Drag a note to another tone of the chord, or with Shift to any note. AUTO marks a chord the program voices and MINE one you moved. In the bass lane, click for ADD BASS, double-click for a PEDAL, and drag its end to hold it longer.
+
+### Who follows
+
+Place: under the table.
+
+A button for each pitched track, lit if the chords move it. Click one to choose OFF, DEGREE, SEMITONE or CHORD TONES. ALL FOLLOW makes every track follow and keeps its sound as it is now. NONE FOLLOW makes each play its notes as written. The line beside them counts the tracks that do not follow.
+
+Commands: [`follow.all`](cmd-transport.md#follow-all), [`follow.none`](cmd-transport.md#follow-none).
+
+### Tuning
+
+Place: MORE, beside WHO FOLLOWS THE CHORDS.
+
+The tuning of the song. It is normally EQUAL. The others are pure intervals, PYTHAGOREAN, MEANTONE, 19 EQUAL, 24 EQUAL, RAST, BAYATI, SHUR, HOMAYUN, CHAHARGAH, SLENDRO and PELOG. LOAD SCALA reads a Scala file: a scale (.scl), or a keyboard map laid over the tuning in use. The keyboard marks the keys that differ from equal temperament.
+
+Commands: [`song.tuning`](cmd-song.md#song-tuning), [`tuning.import`](cmd-track.md#tuning-import), [`tuning.set`](cmd-track.md#tuning-set).
+
+### The chords on arrange
+
+Place: ARRANGE, the chord row under the scenes.
+
+The chords of each section along the song. Click one to edit it in a strip there. The menu at the head of the row chooses the sequence of the chosen section, by name. NEW SEQUENCE FROM HERE copies what it plays into a new sequence for it alone.
+
+Commands: [`scene.prog`](cmd-arrange.md#scene-prog), [`scene.newProg`](cmd-arrange.md#scene-newprog).
+
+### The sequence as a path
+
+Place: the harmony cube, in the GALLERY of CUBE.
+
+Every major and minor chord has a place on the harmony cube, and the sequence is a path through it. WANDER writes four chords from home. With REC on, drag the point: the chords it passes become the sequence. KEEP puts the path in PATHS. A path dropped on the cube becomes the sequence.
+
+Commands: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
+
+### One step around the circle
+
+Place: the small display (LO-RES): CHORDS, FIFTHS.
+
+Shows two neighbouring keys and the notes they share. A step clockwise changes one note of the seven: from C major to G major, F becomes F sharp. The centre returns to the key of the song. The song does not change.
+
+Commands: [`chords.inspect`](cmd-chord.md#chords-inspect).
+
+### From a script
+
+Place: no control: a script (SPL) or the console.
+
+The command prog.chords writes every chord of a sequence at once. The command prog.transpose moves a sequence by steps of the scale. The command prog.path writes a sequence from a list of places on the harmony cube.
+
+Commands: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.path`](cmd-chord.md#prog-path).
+
+## Related topics
+
+- [Chords and voices](../chords.md)
+- [Tunings and scales](../tunings.md)
+- [The timeline](../timeline.md)
+- [A sound with three directions](../cubes.md)
+- [Counterpoint](../counterpoint.md)
+- [Scales](ref-scales.md)
+- [Tunings](ref-tunings.md)
+- [The ARRANGE page](page-arrange.md)
+- [The CUBES page](page-cubes.md)
+- [Chord and progression commands](cmd-chord.md)

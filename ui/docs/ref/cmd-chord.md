@@ -2,61 +2,77 @@
 
 <!-- reference -->
 
-Chord and progression commands.
+A chord sequence is a list of chords with a length for each one. These commands write sequences, change their chords, and choose which scenes play them. Tracks that follow the chords change their notes with the sequence.
+
+A song holds up to 64 sequences, and a sequence holds up to 512 chords. Both are counted from 0. A new song has one sequence, `p=0`, with four chords of 8 beats: `i VI III VII`.
+
+A chord is a map with these keys:
+
+| Key | Meaning |
+| --- | --- |
+| `deg` | The step of the scale as a Roman numeral, from `"I"` to `"VII"`. The chord follows the key of the song. |
+| `root` | The name of a note, such as `"F"`. Give it in place of `deg` for a chord that does not follow the key. |
+| `q` | The quality, such as `"MIN"` or `"MAJ7"`. |
+| `inv` | The inversion, from 0 to 3. |
+| `bass` | The name of a separate bass note, such as `"C"`. |
+| `beats` | The length in beats, from 1 to 64. |
+| `pedal` | The name of a bass note that is held under the chord. |
+
+A scene plays one sequence. Use `prog.toArrange` or `scene.prog` to choose it. How a track follows the chords is set by the track, not here.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`chord.add`](#chord-add) | Add a chord after this one. |
-| [`chord.addBass`](#chord-addbass) | Double the root an octave below the chord. |
-| [`chord.bass`](#chord-bass) | A bass note under the chord (a slash chord), or none. |
-| [`chord.beats`](#chord-beats) | How many beats the chord lasts. |
-| [`chord.close`](#chord-close) | Close the chord editor. |
-| [`chord.deg`](#chord-deg) | The chord's degree in the song's key, or a fixed ROOT. |
-| [`chord.dup`](#chord-dup) | The same chord again, after it. |
-| [`chord.fifth`](#chord-fifth) | Move this chord a fifth up, a step clockwise. |
-| [`chord.inv`](#chord-inv) | Which tone is lowest: root position, first, second, third inversion. |
-| [`chord.move`](#chord-move) | Drag a chord to another place in the sequence. |
-| [`chord.pedal`](#chord-pedal) | Take the held bass away from under this chord. |
-| [`chord.q`](#chord-q) | The chord's quality: major, minor, sevenths, suspended ... |
-| [`chord.remove`](#chord-remove) | Take the chord out of the sequence. |
-| [`chord.root`](#chord-root) | A fixed root note (it does not follow the key). |
-| [`chord.select`](#chord-select) | A chord. |
-| [`chord.semitone`](#chord-semitone) | Move this chord up a semitone, its voicing with it. |
-| [`chord.suggest`](#chord-suggest) | What comes next. |
-| [`chord.voicing`](#chord-voicing) | Back to the voice leading: AUTO. |
-| [`chord.walk`](#chord-walk) | One step on the lattice from this chord, added after it. |
-| [`chords.inspect`](#chords-inspect) | Compare this key signature with the song. The song stays as it is. |
-| [`chords.pick`](#chords-pick) | The sequence to edit. |
-| [`chords.view`](#chords-view) | A view. |
-| [`pop.close`](#pop-close) | Close. |
-| [`pop.open`](#pop-open) | Open. |
-| [`prog.chords`](#prog-chords) | Write every chord of the sequence at once. |
-| [`prog.dup`](#prog-dup) | Copy this sequence. |
-| [`prog.fifth`](#prog-fifth) | Move every chord a fifth up round the circle. |
-| [`prog.keep`](#prog-keep) | The sequence as a path in the library, each chord a place, for any cube. |
-| [`prog.lay`](#prog-lay) | The chords from a path: each place the nearest triad, its time the beats. |
-| [`prog.library`](#prog-library) | A sequence. |
-| [`prog.loop`](#prog-loop) | Hear the sequence round and round on keys. The song is not changed. |
-| [`prog.new`](#prog-new) | A new chord sequence (I IV V I to start). |
-| [`prog.parallel`](#prog-parallel) | Each chord major for minor and minor for major on its root. |
-| [`prog.path`](#prog-path) | Set the chords from a path through the harmony cube, a chord a place. |
-| [`prog.record`](#prog-record) | The triads the point passed, each held as long as the point stayed. |
-| [`prog.relative`](#prog-relative) | Each chord to its relative: C to A minor, D minor to F. |
-| [`prog.remove`](#prog-remove) | Delete the sequence. |
-| [`prog.rename`](#prog-rename) | Rename the sequence. |
-| [`prog.reverse`](#prog-reverse) | The chords in the opposite order. |
-| [`prog.rotate`](#prog-rotate) | The first chord moves to the end. |
-| [`prog.semitone`](#prog-semitone) | Move every chord up a semitone, pedals too. |
-| [`prog.set.add`](#prog-set-add) | A sequence. |
-| [`prog.set.keep`](#prog-set-keep) | Keep this sequence in a set of yours, for any song. |
-| [`prog.set.remove`](#prog-set-remove) | Delete this set of yours from the library. |
-| [`prog.set.rename`](#prog-set-rename) | Give this set of yours a new name. |
-| [`prog.time`](#prog-time) | Every chord half as long. |
-| [`prog.toArrange`](#prog-toarrange) | The scene plays this sequence. |
-| [`prog.transpose`](#prog-transpose) | Every chord of the sequence a step up. |
-| [`prog.wander`](#prog-wander) | Four chords walked from home by P, L, R or fifths, a new walk each press. |
+| [`chord.add`](#chord-add) | Adds a chord after another one in the sequence. |
+| [`chord.addBass`](#chord-addbass) | Adds the root of a chord below it as a bass note, or takes the bass note out. |
+| [`chord.bass`](#chord-bass) | Puts a different note in the bass of a chord, as in C/G. |
+| [`chord.beats`](#chord-beats) | Sets how long a chord lasts. |
+| [`chord.close`](#chord-close) | Closes the chord editor. |
+| [`chord.deg`](#chord-deg) | Sets a chord to a step of the scale, from `I` to `VII`. |
+| [`chord.dup`](#chord-dup) | Copies a chord and puts the copy after it. |
+| [`chord.fifth`](#chord-fifth) | Moves one chord a step round the circle of fifths. |
+| [`chord.inv`](#chord-inv) | Sets the inversion of a chord: which of its notes is the lowest. |
+| [`chord.move`](#chord-move) | Moves a chord to another place in the sequence. |
+| [`chord.pedal`](#chord-pedal) | Holds one bass note under a chord and the chords after it. |
+| [`chord.q`](#chord-q) | Sets the quality of a chord: major, minor, a seventh and so on. |
+| [`chord.remove`](#chord-remove) | Takes a chord out of the sequence. |
+| [`chord.root`](#chord-root) | Sets the root of a chord to a fixed note. |
+| [`chord.select`](#chord-select) | Opens the editor of one chord on the CHORDS page and plays the chord. |
+| [`chord.semitone`](#chord-semitone) | Moves one chord up or down a semitone. |
+| [`chord.suggest`](#chord-suggest) | Adds a chord that the CHORDS page suggested. |
+| [`chord.voicing`](#chord-voicing) | Sets the exact notes of a chord. |
+| [`chord.walk`](#chord-walk) | Adds a chord that shares notes with the one it follows, so the change is smooth. |
+| [`chords.inspect`](#chords-inspect) | Turns the circle of fifths on the CHORDS page to show the chords of another key. |
+| [`chords.pick`](#chords-pick) | Chooses the sequence that the CHORDS page edits. |
+| [`chords.view`](#chords-view) | Chooses what the CHORDS page shows. |
+| [`pop.close`](#pop-close) | Closes the list that `pop.open` opened. |
+| [`pop.open`](#pop-open) | Opens the list of kinds for an operator on the SOUND page. |
+| [`prog.chords`](#prog-chords) | Replaces all the chords of a sequence. |
+| [`prog.dup`](#prog-dup) | Copies a sequence and adds the copy to the song. |
+| [`prog.fifth`](#prog-fifth) | Moves every chord of a sequence a step round the circle of fifths. |
+| [`prog.keep`](#prog-keep) | Saves the chords of a sequence as a path in the song. |
+| [`prog.lay`](#prog-lay) | Replaces the chords of a sequence with a path that the song keeps. |
+| [`prog.library`](#prog-library) | Adds a sequence from the list of common ones. |
+| [`prog.loop`](#prog-loop) | Plays a sequence in a loop on a keyboard sound, or stops it. |
+| [`prog.new`](#prog-new) | Adds a sequence with the chords `I IV V I`, 4 beats each. |
+| [`prog.parallel`](#prog-parallel) | Changes each major chord to minor and each minor chord to major, on the same root. |
+| [`prog.path`](#prog-path) | Writes the sequence from a path through the cube of chords. |
+| [`prog.record`](#prog-record) | Writes the sequence from a movement recorded in the cube of chords. |
+| [`prog.relative`](#prog-relative) | Changes each major chord to its relative minor, and each minor chord to its relative major. |
+| [`prog.remove`](#prog-remove) | Deletes a sequence. |
+| [`prog.rename`](#prog-rename) | Names a sequence. |
+| [`prog.reverse`](#prog-reverse) | Puts the chords of a sequence in the opposite order. |
+| [`prog.rotate`](#prog-rotate) | Moves the chord at one end of a sequence to the other end. |
+| [`prog.semitone`](#prog-semitone) | Moves every chord of a sequence up or down a semitone. |
+| [`prog.set.add`](#prog-set-add) | Adds a sequence from a set to the song. |
+| [`prog.set.keep`](#prog-set-keep) | Saves a sequence in a set of your own, for use in other songs. |
+| [`prog.set.remove`](#prog-set-remove) | Deletes a sequence from a set of your own, or the whole set. |
+| [`prog.set.rename`](#prog-set-rename) | Names a sequence in a set of your own, or names the set. |
+| [`prog.time`](#prog-time) | Makes a sequence play twice as fast or twice as slow by changing the length of every chord. |
+| [`prog.toArrange`](#prog-toarrange) | Makes one scene, or every scene, play a sequence. |
+| [`prog.transpose`](#prog-transpose) | Moves every chord of a sequence up or down the scale. |
+| [`prog.wander`](#prog-wander) | Writes four chords by a random walk from the home chord, each sharing notes with the last. |
 
 ## chord.add
 
@@ -64,17 +80,26 @@ Table: Commands on this page
 chord.add i=WHOLE p=WHOLE [chord=MAP]
 ```
 
-Add a chord after this one.
+Adds a chord after another one in the sequence.
 
 Table: Arguments of chord.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `chord` | map | No |  |  |  |
+| `i` | whole number | Yes |  |  | The chord to add after, counted from 0. The value -1 adds at the start. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `chord` | map | No |  |  | The chord to add, as a map with the keys in the table above. Without it, the command adds the first chord that the CHORDS page suggests for this place. |
 
-See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.bass`](cmd-chord.md#chord-bass).
+```spl alone
+chord.add p=0 i=3 chord={deg: "V", q: "7", beats: 4}
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i VI III VII V7"
+song.progs[0].chords length: was 4, now 5
+```
+
+See also: [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.dup`](cmd-chord.md#chord-dup), [`chord.remove`](cmd-chord.md#chord-remove), [`prog.chords`](cmd-chord.md#prog-chords).
 
 ## chord.addBass
 
@@ -82,17 +107,25 @@ See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.bass`](cmd-chor
 chord.addBass i=WHOLE p=WHOLE [on=TRUE]
 ```
 
-Double the root an octave below the chord.
+Adds the root of a chord below it as a bass note, or takes the bass note out.
 
 Table: Arguments of chord.addBass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `on` | true or false | No |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `on` | true or false | No |  |  | Whether the chord has the bass note. Without it, the command changes from one to the other. |
 
-See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.beats`](cmd-chord.md#chord-beats).
+```spl alone
+chord.addBass p=0 i=0 on=true
+```
+
+```result
+song.progs[0].chords[0].addBass: added 1
+```
+
+See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.pedal`](cmd-chord.md#chord-pedal).
 
 ## chord.bass
 
@@ -100,17 +133,25 @@ See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.bass`](cmd-chord.md#cho
 chord.bass i=WHOLE p=WHOLE value=WHOLE
 ```
 
-A bass note under the chord (a slash chord), or none.
+Puts a different note in the bass of a chord, as in C/G.
 
 Table: Arguments of chord.bass
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | Yes |  |  | The bass note in semitones above C, or -1 for no separate bass note. |
 
-See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.beats`](cmd-chord.md#chord-beats), [`chord.close`](cmd-chord.md#chord-close).
+```spl alone
+chord.bass p=0 i=1 value=7
+```
+
+```result
+song.progs[0].chords[1].bass: added "G"
+```
+
+See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.inv`](cmd-chord.md#chord-inv).
 
 ## chord.beats
 
@@ -118,18 +159,27 @@ See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.addBass`](cmd-chord.md#
 chord.beats [beats=WHOLE] i=WHOLE p=WHOLE [value=WHOLE]
 ```
 
-How many beats the chord lasts.
+Sets how long a chord lasts. The sequence gets longer or shorter, because the other chords keep their lengths.
 
 Table: Arguments of chord.beats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `beats` | whole number | No |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | No |  |  |  |
+| `beats` | whole number | No |  |  | The length in beats, from 1 to 64. Use this or `value`. |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | No |  |  | The same length in beats. If both are given, `value` is used. |
 
-See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.close`](cmd-chord.md#chord-close), [`chord.deg`](cmd-chord.md#chord-deg).
+```spl alone
+chord.beats p=0 i=0 beats=4
+chord.beats p=0 i=1 beats=4
+```
+
+```result
+song.progs[0].chords[1].beats: was 8, now 4
+```
+
+See also: [`prog.time`](cmd-chord.md#prog-time), [`chord.add`](cmd-chord.md#chord-add).
 
 ## chord.close
 
@@ -137,9 +187,19 @@ See also: [`chord.addBass`](cmd-chord.md#chord-addbass), [`chord.bass`](cmd-chor
 chord.close
 ```
 
-Close the chord editor.
+Closes the chord editor.
 
-See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.beats`](cmd-chord.md#chord-beats), [`chord.deg`](cmd-chord.md#chord-deg), [`chord.dup`](cmd-chord.md#chord-dup).
+Needs: an open chord editor. Without one, the command is refused. Changes: the screen, not the song.
+
+```spl alone
+go.chords
+chord.select p=0 i=2
+chord.close
+```
+
+The song does not change.
+
+See also: [`chord.select`](cmd-chord.md#chord-select).
 
 ## chord.deg
 
@@ -147,17 +207,26 @@ See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.beats`](cmd-chord.md#
 chord.deg i=WHOLE p=WHOLE value=WHOLE
 ```
 
-The chord's degree in the song's key, or a fixed ROOT.
+Sets a chord to a step of the scale, from `I` to `VII`. The chord then follows the key of the song.
 
 Table: Arguments of chord.deg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | Yes |  |  | The step: 0 is `I` and 6 is `VII`. The value 7 is ROOT, which keeps the root as it sounds now and stops it following the key. |
 
-See also: [`chord.beats`](cmd-chord.md#chord-beats), [`chord.close`](cmd-chord.md#chord-close), [`chord.dup`](cmd-chord.md#chord-dup), [`chord.fifth`](cmd-chord.md#chord-fifth).
+```spl alone
+chord.deg p=0 i=1 value=3
+say song.progs[0].chords[1].deg
+```
+
+```result
+IV
+```
+
+See also: [`chord.root`](cmd-chord.md#chord-root), [`chord.q`](cmd-chord.md#chord-q), [`prog.transpose`](cmd-chord.md#prog-transpose).
 
 ## chord.dup
 
@@ -165,16 +234,25 @@ See also: [`chord.beats`](cmd-chord.md#chord-beats), [`chord.close`](cmd-chord.m
 chord.dup i=WHOLE p=WHOLE
 ```
 
-The same chord again, after it.
+Copies a chord and puts the copy after it.
 
 Table: Arguments of chord.dup
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.close`](cmd-chord.md#chord-close), [`chord.deg`](cmd-chord.md#chord-deg), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.inv`](cmd-chord.md#chord-inv).
+```spl alone
+chord.dup p=0 i=0
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i i VI III VII"
+song.progs[0].chords length: was 4, now 5
+```
+
+See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.move`](cmd-chord.md#chord-move), [`prog.dup`](cmd-chord.md#prog-dup).
 
 ## chord.fifth
 
@@ -182,17 +260,26 @@ See also: [`chord.close`](cmd-chord.md#chord-close), [`chord.deg`](cmd-chord.md#
 chord.fifth d=WHOLE i=WHOLE p=WHOLE
 ```
 
-Move this chord a fifth up, a step clockwise.
+Moves one chord a step round the circle of fifths.
 
 Table: Arguments of chord.fifth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The direction: a negative number is down a fifth, and any other is up a fifth. |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.dup`](cmd-chord.md#chord-dup), [`chord.inv`](cmd-chord.md#chord-inv), [`chord.move`](cmd-chord.md#chord-move).
+```spl alone
+chord.fifth p=0 i=2 d=1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i VI VII VII"
+song.progs[0].chords[2].deg: was "III", now "VII"
+```
+
+See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.walk`](cmd-chord.md#chord-walk).
 
 ## chord.inv
 
@@ -200,17 +287,25 @@ See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.dup`](cmd-chord.md#chor
 chord.inv i=WHOLE p=WHOLE value=WHOLE
 ```
 
-Which tone is lowest: root position, first, second, third inversion.
+Sets the inversion of a chord: which of its notes is the lowest.
 
 Table: Arguments of chord.inv
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | Yes |  |  | The inversion. 0 has the root at the bottom, 1 the third, 2 the fifth and 3 the seventh. |
 
-See also: [`chord.dup`](cmd-chord.md#chord-dup), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal).
+```spl alone
+chord.inv p=0 i=1 value=1
+```
+
+```result
+song.progs[0].chords[1].inv: was 0, now 1
+```
+
+See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.q`](cmd-chord.md#chord-q).
 
 ## chord.move
 
@@ -218,17 +313,28 @@ See also: [`chord.dup`](cmd-chord.md#chord-dup), [`chord.fifth`](cmd-chord.md#ch
 chord.move i=WHOLE p=WHOLE to=WHOLE
 ```
 
-Drag a chord to another place in the sequence.
+Moves a chord to another place in the sequence.
 
 Table: Arguments of chord.move
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `to` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `to` | whole number | Yes |  |  | The new place, counted from 0. It must not be the place the chord is in now. |
 
-See also: [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.inv`](cmd-chord.md#chord-inv), [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.q`](cmd-chord.md#chord-q).
+```spl alone
+chord.move p=0 i=3 to=1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i VII VI III"
+song.progs[0].chords[1].deg: was "VI", now "VII"
+song.progs[0].chords[2].deg: was "III", now "VI"
+song.progs[0].chords[3].deg: was "VII", now "III"
+```
+
+See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate), [`chord.dup`](cmd-chord.md#chord-dup).
 
 ## chord.pedal
 
@@ -236,18 +342,26 @@ See also: [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.inv`](cmd-chord.md#
 chord.pedal i=WHOLE p=WHOLE note=TEXT|WHOLE|NULL [span=WHOLE]
 ```
 
-Take the held bass away from under this chord.
+Holds one bass note under a chord and the chords after it.
 
 Table: Arguments of chord.pedal
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `note` | string or whole number or `none` | Yes |  |  |  |
-| `span` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `note` | string or whole number or `none` | Yes |  |  | The note, by name such as `"C"` or in semitones above C from 0 to 11. The value `none` takes the pedal out. |
+| `span` | whole number | No |  |  | The number of chords that the note lasts for. Without it, a pedal that is already there keeps its length, and a new one lasts 1 chord. |
 
-See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.move`](cmd-chord.md#chord-move), [`chord.q`](cmd-chord.md#chord-q), [`chord.remove`](cmd-chord.md#chord-remove).
+```spl alone
+chord.pedal p=0 i=0 note="C" span=4
+```
+
+```result
+song.progs[0].chords[0].pedal: added {"note":"C","span":4}
+```
+
+See also: [`chord.bass`](cmd-chord.md#chord-bass), [`chord.addBass`](cmd-chord.md#chord-addbass).
 
 ## chord.q
 
@@ -255,17 +369,27 @@ See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chord.move`](cmd-chord.md#cho
 chord.q i=WHOLE p=WHOLE value=WHOLE
 ```
 
-The chord's quality: major, minor, sevenths, suspended ...
+Sets the quality of a chord: major, minor, a seventh and so on.
 
 Table: Arguments of chord.q
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | Yes |  |  | The quality, by name or by its place in the list. |
 
-See also: [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.remove`](cmd-chord.md#chord-remove), [`chord.root`](cmd-chord.md#chord-root).
+```spl alone
+chord.q p=0 i=0 value="MIN9"
+chord.q p=0 i=1 value="MAJ7"
+```
+
+```result
+song.prog.text: was "i9 VI III VII", now "i9 VImaj7 III VII"
+song.progs[0].chords[1].q: was "MAJ", now "MAJ7"
+```
+
+See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.inv`](cmd-chord.md#chord-inv), [Chords and voices](../chords.md).
 
 ## chord.remove
 
@@ -273,16 +397,25 @@ See also: [`chord.move`](cmd-chord.md#chord-move), [`chord.pedal`](cmd-chord.md#
 chord.remove i=WHOLE p=WHOLE
 ```
 
-Take the chord out of the sequence.
+Takes a chord out of the sequence. The chords after it move earlier.
 
 Table: Arguments of chord.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.q`](cmd-chord.md#chord-q), [`chord.root`](cmd-chord.md#chord-root), [`chord.select`](cmd-chord.md#chord-select).
+```spl alone
+chord.remove p=0 i=3
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i VI III"
+song.progs[0].chords length: was 4, now 3
+```
+
+See also: [`chord.add`](cmd-chord.md#chord-add), [`prog.remove`](cmd-chord.md#prog-remove).
 
 ## chord.root
 
@@ -290,17 +423,27 @@ See also: [`chord.pedal`](cmd-chord.md#chord-pedal), [`chord.q`](cmd-chord.md#ch
 chord.root i=WHOLE p=WHOLE value=WHOLE
 ```
 
-A fixed root note (it does not follow the key).
+Sets the root of a chord to a fixed note. The chord no longer follows the key of the song.
 
 Table: Arguments of chord.root
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | whole number | Yes |  |  | The note, in semitones above C or by name, such as `"F"`. |
 
-See also: [`chord.q`](cmd-chord.md#chord-q), [`chord.remove`](cmd-chord.md#chord-remove), [`chord.select`](cmd-chord.md#chord-select), [`chord.semitone`](cmd-chord.md#chord-semitone).
+```spl alone
+chord.root p=0 i=3 value="F"
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i VI III F"
+song.progs[0].chords[3].deg: removed
+song.progs[0].chords[3].root: added "F"
+```
+
+See also: [`chord.deg`](cmd-chord.md#chord-deg), [`chord.bass`](cmd-chord.md#chord-bass), [`chord.semitone`](cmd-chord.md#chord-semitone).
 
 ## chord.select
 
@@ -308,16 +451,25 @@ See also: [`chord.q`](cmd-chord.md#chord-q), [`chord.remove`](cmd-chord.md#chord
 chord.select i=WHOLE p=WHOLE
 ```
 
-A chord.
+Opens the editor of one chord on the CHORDS page and plays the chord.
 
 Table: Arguments of chord.select
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.remove`](cmd-chord.md#chord-remove), [`chord.root`](cmd-chord.md#chord-root), [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.suggest`](cmd-chord.md#chord-suggest).
+Changes: the screen, not the song.
+
+```spl alone
+go.chords
+chord.select p=0 i=2
+```
+
+The song does not change.
+
+See also: [`chord.close`](cmd-chord.md#chord-close), [`chords.pick`](cmd-chord.md#chords-pick), [`chord.voicing`](cmd-chord.md#chord-voicing).
 
 ## chord.semitone
 
@@ -325,17 +477,26 @@ See also: [`chord.remove`](cmd-chord.md#chord-remove), [`chord.root`](cmd-chord.
 chord.semitone d=WHOLE i=WHOLE p=WHOLE
 ```
 
-Move this chord up a semitone, its voicing with it.
+Moves one chord up or down a semitone.
 
 Table: Arguments of chord.semitone
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The direction: a negative number is down, and any other is up. The chord moves 1 semitone each time. |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.root`](cmd-chord.md#chord-root), [`chord.select`](cmd-chord.md#chord-select), [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.voicing`](cmd-chord.md#chord-voicing).
+```spl alone
+chord.semitone p=0 i=1 d=1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i BVII III VII"
+song.progs[0].chords[1].deg: was "VI", now "bVII"
+```
+
+See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chord.root`](cmd-chord.md#chord-root).
 
 ## chord.suggest
 
@@ -343,17 +504,26 @@ See also: [`chord.root`](cmd-chord.md#chord-root), [`chord.select`](cmd-chord.md
 chord.suggest chord=MAP i=WHOLE p=WHOLE
 ```
 
-What comes next.
+Adds a chord that the CHORDS page suggested. A script can give any chord.
 
 Table: Arguments of chord.suggest
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `chord` | map | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `chord` | map | Yes |  |  | The chord to add, as a map with the keys in the table above. |
+| `i` | whole number | Yes |  |  | The chord to add after, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.select`](cmd-chord.md#chord-select), [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.voicing`](cmd-chord.md#chord-voicing), [`chord.walk`](cmd-chord.md#chord-walk).
+```spl alone
+chord.suggest p=0 i=0 chord={deg: "IV", q: "MIN", beats: 4}
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i iv VI III VII"
+song.progs[0].chords length: was 4, now 5
+```
+
+See also: [`chord.add`](cmd-chord.md#chord-add), [`chord.walk`](cmd-chord.md#chord-walk).
 
 ## chord.voicing
 
@@ -361,17 +531,25 @@ See also: [`chord.select`](cmd-chord.md#chord-select), [`chord.semitone`](cmd-ch
 chord.voicing i=WHOLE p=WHOLE notes=LIST|NULL
 ```
 
-Back to the voice leading: AUTO.
+Sets the exact notes of a chord. They are stored as distances from the root, so they move with the chord.
 
 Table: Arguments of chord.voicing
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
-| `notes` | list or `none` | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord in the sequence, counted from 0. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `notes` | list or `none` | Yes |  |  | A list of 1 to 8 key numbers from 0 to 127, where 60 is middle C. The value `none` goes back to the usual notes of the chord. |
 
-See also: [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.walk`](cmd-chord.md#chord-walk).
+```spl alone
+chord.voicing p=0 i=0 notes=[48, 55, 63, 70]
+```
+
+```result
+song.progs[0].chords[0].voicing: added [-12,-5,3,10]
+```
+
+See also: [`chord.inv`](cmd-chord.md#chord-inv), [`chords.view`](cmd-chord.md#chords-view), [`chord.q`](cmd-chord.md#chord-q).
 
 ## chord.walk
 
@@ -379,17 +557,27 @@ See also: [`chord.semitone`](cmd-chord.md#chord-semitone), [`chord.suggest`](cmd
 chord.walk i=WHOLE move=TEXT p=WHOLE
 ```
 
-One step on the lattice from this chord, added after it.
+Adds a chord that shares notes with the one it follows, so the change is smooth. The new chord lasts 4 beats.
 
 Table: Arguments of chord.walk
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `move` | string | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The chord to start from, counted from 0. The new chord goes after it. |
+| `move` | string | Yes |  |  | The change: `"P"`, `"L"` and `"R"` keep two notes, and `"UP"` and `"DOWN"` move by a fifth and keep one. P changes major to minor on the same root, L goes to the chord a major third away, and R goes to the relative chord. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.voicing`](cmd-chord.md#chord-voicing).
+```spl alone
+chord.walk p=0 i=3 move="R"
+chord.walk p=0 i=4 move="L"
+```
+
+```result
+song.prog.text: was "i VI III VII v", now "i VI III VII v III"
+song.progs[0].chords length: was 5, now 6
+```
+
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.path`](cmd-chord.md#prog-path), [A sound with three directions](../cubes.md).
 
 ## chords.inspect
 
@@ -397,15 +585,24 @@ See also: [`chord.suggest`](cmd-chord.md#chord-suggest), [`chord.voicing`](cmd-c
 chords.inspect step=WHOLE
 ```
 
-Compare this key signature with the song. The song stays as it is.
+Turns the circle of fifths on the CHORDS page to show the chords of another key. The song keeps its own key.
 
 Table: Arguments of chords.inspect
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The number of fifths clockwise from the key of the song. The circle has 12 places, so 12 is the same as 0. |
 
-See also: [`chords.pick`](cmd-chord.md#chords-pick), [`chords.view`](cmd-chord.md#chords-view).
+Changes: the screen, not the song.
+
+```spl alone
+go.chords
+chords.inspect step=1
+```
+
+The song does not change.
+
+See also: [`chords.view`](cmd-chord.md#chords-view), [`prog.fifth`](cmd-chord.md#prog-fifth), [`song.key`](cmd-song.md#song-key).
 
 ## chords.pick
 
@@ -413,15 +610,25 @@ See also: [`chords.pick`](cmd-chord.md#chords-pick), [`chords.view`](cmd-chord.m
 chords.pick value=WHOLE
 ```
 
-The sequence to edit.
+Chooses the sequence that the CHORDS page edits. A number past the last sequence chooses the last one.
 
 Table: Arguments of chords.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`chords.inspect`](cmd-chord.md#chords-inspect), [`chords.view`](cmd-chord.md#chords-view).
+Changes: the screen, not the song.
+
+```spl alone
+go.chords
+prog.new
+chords.pick value=1
+```
+
+The song does not change.
+
+See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`chord.select`](cmd-chord.md#chord-select).
 
 ## chords.view
 
@@ -429,15 +636,24 @@ See also: [`chords.inspect`](cmd-chord.md#chords-inspect), [`chords.view`](cmd-c
 chords.view v=WHOLE
 ```
 
-A view.
+Chooses what the CHORDS page shows. SEQUENCE shows the circle of fifths and the table of chords, and VOICES shows the notes of each chord.
 
 Table: Arguments of chords.view
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes |  |  |  |
+| `v` | whole number | Yes |  |  | The view: 0 is SEQUENCE and 1 is VOICES. |
 
-See also: [`chords.inspect`](cmd-chord.md#chords-inspect), [`chords.pick`](cmd-chord.md#chords-pick).
+Changes: the screen, not the song.
+
+```spl alone
+go.chords
+chords.view v=1
+```
+
+The song does not change.
+
+See also: [`chord.voicing`](cmd-chord.md#chord-voicing), [`chords.inspect`](cmd-chord.md#chords-inspect), [Chords and voices](../chords.md).
 
 ## pop.close
 
@@ -445,7 +661,17 @@ See also: [`chords.inspect`](cmd-chord.md#chords-inspect), [`chords.pick`](cmd-c
 pop.close
 ```
 
-Close.
+Closes the list that `pop.open` opened.
+
+Needs: an open list. Without one, the command is refused. Changes: the screen, not the song.
+
+```spl alone
+go.sound
+pop.open id="kind0"
+pop.close
+```
+
+The song does not change.
 
 See also: [`pop.open`](cmd-chord.md#pop-open).
 
@@ -455,13 +681,22 @@ See also: [`pop.open`](cmd-chord.md#pop-open).
 pop.open id=TEXT
 ```
 
-Open.
+Opens the list of kinds for an operator on the SOUND page. If the list is open, the command closes it.
 
 Table: Arguments of pop.open
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  |  |
+| `id` | string | Yes |  |  | The list: `"kind0"` is for operator A, `"kind1"` for B, `"kind2"` for C and `"kind3"` for D. |
+
+Changes: the screen, not the song.
+
+```spl alone
+go.sound
+pop.open id="kind0"
+```
+
+The song does not change.
 
 See also: [`pop.close`](cmd-chord.md#pop-close).
 
@@ -471,16 +706,26 @@ See also: [`pop.close`](cmd-chord.md#pop-close).
 prog.chords p=WHOLE chords=LIST
 ```
 
-Write every chord of the sequence at once.
+Replaces all the chords of a sequence.
 
 Table: Arguments of prog.chords
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `chords` | list | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `chords` | list | Yes |  |  | A list of chords, each a map with the keys in the table above. |
 
-See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-fifth).
+```spl alone
+prog.chords p=0 chords=[{deg: "II", q: "M7", beats: 4}, {deg: "V", q: "7", beats: 4}, {deg: "I", q: "MAJ7", beats: 8}]
+```
+
+```result
+song.prog.text: was "i VI III VII", now "ii7 V7 Imaj7"
+song.prog.bars: was 2, now 1
+song.progs[0].chords length: was 4, now 3
+```
+
+See also: [`chord.add`](cmd-chord.md#chord-add), [`prog.path`](cmd-chord.md#prog-path), [Chords and voices](../chords.md).
 
 ## prog.dup
 
@@ -488,15 +733,28 @@ See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-
 prog.dup p=WHOLE
 ```
 
-Copy this sequence.
+Copies a sequence and adds the copy to the song.
 
 Table: Arguments of prog.dup
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#prog-keep).
+```spl alone
+prog.dup p=0
+prog.reverse p=1
+```
+
+```result
+song.progs[1].chords[0].deg: was "I", now "VII"
+song.progs[1].chords[0].q: was "MIN", now "MAJ"
+song.progs[1].chords[1].deg: was "VI", now "III"
+song.progs[1].chords[2].deg: was "III", now "VI"
+and 2 more changes
+```
+
+See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.remove`](cmd-chord.md#prog-remove), [`chord.dup`](cmd-chord.md#chord-dup).
 
 ## prog.fifth
 
@@ -504,16 +762,28 @@ See also: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.fifth`](cmd-chord.md
 prog.fifth d=WHOLE p=WHOLE
 ```
 
-Move every chord a fifth up round the circle.
+Moves every chord of a sequence a step round the circle of fifths.
 
 Table: Arguments of prog.fifth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The direction: a negative number is down a fifth, and any other is up a fifth. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.dup`](cmd-chord.md#prog-dup), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay).
+```spl alone
+prog.fifth p=0 d=-1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "iv BII VI III"
+song.progs[0].chords[0].deg: was "I", now "IV"
+song.progs[0].chords[1].deg: was "VI", now "bII"
+song.progs[0].chords[2].deg: was "III", now "VI"
+and 1 more changes
+```
+
+See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`chord.fifth`](cmd-chord.md#chord-fifth), [`chords.inspect`](cmd-chord.md#chords-inspect).
 
 ## prog.keep
 
@@ -521,15 +791,28 @@ See also: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.dup`](cmd-chord.md#p
 prog.keep p=WHOLE
 ```
 
-The sequence as a path in the library, each chord a place, for any cube.
+Saves the chords of a sequence as a path in the song. The path has the name of the sequence, and `prog.lay` puts it on another one.
 
 Table: Arguments of prog.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.lay`](cmd-chord.md#prog-lay), [`prog.library`](cmd-chord.md#prog-library).
+Changes: the song's list of paths.
+
+Errors: The song has 32 paths, which is the most it holds.
+
+```spl alone
+prog.keep p=0
+say song.paths[0].name
+```
+
+```result
+CHORDS
+```
+
+See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.path`](cmd-chord.md#prog-path), [A sound with three directions](../cubes.md).
 
 ## prog.lay
 
@@ -537,16 +820,32 @@ See also: [`prog.dup`](cmd-chord.md#prog-dup), [`prog.fifth`](cmd-chord.md#prog-
 prog.lay p=WHOLE i=WHOLE
 ```
 
-The chords from a path: each place the nearest triad, its time the beats.
+Replaces the chords of a sequence with a path that the song keeps.
 
 Table: Arguments of prog.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `i` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `i` | whole number | Yes |  |  | The path in the song's list, counted from 0. |
 
-See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#prog-keep), [`prog.library`](cmd-chord.md#prog-library), [`prog.loop`](cmd-chord.md#prog-loop).
+Needs: a path in the song. Save one with `prog.keep`.
+
+```spl alone
+prog.keep p=0
+prog.new
+prog.lay p=1 i=0
+```
+
+```result
+song.progs[1].chords[0].q: was "MAJ", now "MIN"
+song.progs[1].chords[0].beats: was 4, now 8
+song.progs[1].chords[1].deg: was "IV", now "VI"
+song.progs[1].chords[1].beats: was 4, now 8
+and 4 more changes
+```
+
+See also: [`prog.keep`](cmd-chord.md#prog-keep), [`prog.path`](cmd-chord.md#prog-path).
 
 ## prog.library
 
@@ -554,15 +853,24 @@ See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.keep`](cmd-chord.md#pr
 prog.library lib=WHOLE
 ```
 
-A sequence.
+Adds a sequence from the list of common ones. In a song made from a genre, the sequences of that genre come first in the list.
 
 Table: Arguments of prog.library
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lib` | whole number | Yes |  |  |  |
+| `lib` | whole number | Yes |  |  | The place in the list, counted from 0. In a new song, 2 is `ii V I`. |
 
-See also: [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-lay), [`prog.loop`](cmd-chord.md#prog-loop), [`prog.new`](cmd-chord.md#prog-new).
+```spl alone
+prog.library lib=2
+say song.progs[1].name
+```
+
+```result
+ii V I
+```
+
+See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.new`](cmd-chord.md#prog-new), [Genres and the composer](../genres.md).
 
 ## prog.loop
 
@@ -570,15 +878,21 @@ See also: [`prog.keep`](cmd-chord.md#prog-keep), [`prog.lay`](cmd-chord.md#prog-
 prog.loop p=WHOLE
 ```
 
-Hear the sequence round and round on keys. The song is not changed.
+Plays a sequence in a loop on a keyboard sound, or stops it. The song stays as it is.
 
 Table: Arguments of prog.loop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.library`](cmd-chord.md#prog-library), [`prog.new`](cmd-chord.md#prog-new), [`prog.parallel`](cmd-chord.md#prog-parallel).
+```spl alone
+prog.loop p=0
+```
+
+The song does not change.
+
+See also: [`chord.select`](cmd-chord.md#chord-select), [`transport.play`](cmd-transport.md#transport-play).
 
 ## prog.new
 
@@ -586,9 +900,20 @@ See also: [`prog.lay`](cmd-chord.md#prog-lay), [`prog.library`](cmd-chord.md#pro
 prog.new
 ```
 
-A new chord sequence (I IV V I to start).
+Adds a sequence with the chords `I IV V I`, 4 beats each.
 
-See also: [`prog.library`](cmd-chord.md#prog-library), [`prog.loop`](cmd-chord.md#prog-loop), [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.path`](cmd-chord.md#prog-path).
+Errors: The song has 64 sequences, which is the most it holds.
+
+```spl alone
+prog.new
+say len(song.progs)
+```
+
+```result
+2
+```
+
+See also: [`prog.library`](cmd-chord.md#prog-library), [`prog.dup`](cmd-chord.md#prog-dup), [`prog.chords`](cmd-chord.md#prog-chords), [`prog.toArrange`](cmd-chord.md#prog-toarrange).
 
 ## prog.parallel
 
@@ -596,15 +921,27 @@ See also: [`prog.library`](cmd-chord.md#prog-library), [`prog.loop`](cmd-chord.m
 prog.parallel p=WHOLE
 ```
 
-Each chord major for minor and minor for major on its root.
+Changes each major chord to minor and each minor chord to major, on the same root. C major becomes C minor.
 
 Table: Arguments of prog.parallel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.loop`](cmd-chord.md#prog-loop), [`prog.new`](cmd-chord.md#prog-new), [`prog.path`](cmd-chord.md#prog-path), [`prog.record`](cmd-chord.md#prog-record).
+```spl alone
+prog.parallel p=0
+```
+
+```result
+song.prog.text: was "i VI III VII", now "I vi iii vii"
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[1].q: was "MAJ", now "MIN"
+song.progs[0].chords[2].q: was "MAJ", now "MIN"
+and 1 more changes
+```
+
+See also: [`prog.relative`](cmd-chord.md#prog-relative), [`chord.q`](cmd-chord.md#chord-q).
 
 ## prog.path
 
@@ -612,16 +949,30 @@ See also: [`prog.loop`](cmd-chord.md#prog-loop), [`prog.new`](cmd-chord.md#prog-
 prog.path p=WHOLE path=LIST
 ```
 
-Set the chords from a path through the harmony cube, a chord a place.
+Writes the sequence from a path through the cube of chords. Each place on the path is one major or minor chord.
 
 Table: Arguments of prog.path
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `path` | list | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `path` | list | Yes |  |  | A list of 1 to 512 places. A place is `{at: [x, y, z], beats: 4}` or `[x, y, z]`, which lasts 4 beats. The `x` is 0 to 2, `y` is 0 to 3, and `z` is 0 for major or 1 for minor. |
 
-See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.record`](cmd-chord.md#prog-record), [`prog.relative`](cmd-chord.md#prog-relative).
+Changes: all the chords of the sequence.
+
+```spl alone
+prog.path p=0 path=[[0, 0, 0], [1, 0, 0], [1, 1, 1], {at: [0, 1, 0], beats: 8}]
+```
+
+```result
+song.prog.text: was "i VI III VII", now "I BIV v III"
+song.prog.bars: was 2, now 1
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[0].beats: was 8, now 4
+and 6 more changes
+```
+
+See also: [`prog.wander`](cmd-chord.md#prog-wander), [`prog.record`](cmd-chord.md#prog-record), [`prog.lay`](cmd-chord.md#prog-lay), [A sound with three directions](../cubes.md).
 
 ## prog.record
 
@@ -629,16 +980,30 @@ See also: [`prog.new`](cmd-chord.md#prog-new), [`prog.parallel`](cmd-chord.md#pr
 prog.record p=WHOLE places=LIST
 ```
 
-The triads the point passed, each held as long as the point stayed.
+Writes the sequence from a movement recorded in the cube of chords. The times become whole numbers of beats at the tempo of the song.
 
 Table: Arguments of prog.record
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `places` | list | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `places` | list | Yes |  |  | A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` are 0 to 127, and `t` is the time in milliseconds. |
 
-See also: [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.path`](cmd-chord.md#prog-path), [`prog.relative`](cmd-chord.md#prog-relative), [`prog.remove`](cmd-chord.md#prog-remove).
+Changes: all the chords of the sequence.
+
+> **Note:** A chord gets 1 to 16 beats, and the last one gets 4. The command writes at most 64 chords.
+
+```spl alone
+prog.record p=0 places=[{x: 0, y: 0, z: 0, t: 0}, {x: 64, y: 0, z: 127, t: 2000}, {x: 64, y: 40, z: 0, t: 4000}]
+```
+
+```result
+song.prog.text: was "i VI III VII", now "I vi BI"
+song.prog.bars: was 2, now 1
+song.progs[0].chords length: was 4, now 3
+```
+
+See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.wander`](cmd-chord.md#prog-wander), [A sound with three directions](../cubes.md).
 
 ## prog.relative
 
@@ -646,15 +1011,27 @@ See also: [`prog.parallel`](cmd-chord.md#prog-parallel), [`prog.path`](cmd-chord
 prog.relative p=WHOLE
 ```
 
-Each chord to its relative: C to A minor, D minor to F.
+Changes each major chord to its relative minor, and each minor chord to its relative major. C major becomes A minor.
 
 Table: Arguments of prog.relative
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.record`](cmd-chord.md#prog-record), [`prog.remove`](cmd-chord.md#prog-remove), [`prog.rename`](cmd-chord.md#prog-rename).
+```spl alone
+prog.relative p=0
+```
+
+```result
+song.prog.text: was "i VI III VII", now "III iv i v"
+song.progs[0].chords[0].deg: was "I", now "III"
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[1].deg: was "VI", now "IV"
+and 5 more changes
+```
+
+See also: [`prog.parallel`](cmd-chord.md#prog-parallel), [`chord.walk`](cmd-chord.md#chord-walk).
 
 ## prog.remove
 
@@ -662,15 +1039,26 @@ See also: [`prog.path`](cmd-chord.md#prog-path), [`prog.record`](cmd-chord.md#pr
 prog.remove p=WHOLE
 ```
 
-Delete the sequence.
+Deletes a sequence. Scenes that played it play the first sequence.
 
 Table: Arguments of prog.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.record`](cmd-chord.md#prog-record), [`prog.relative`](cmd-chord.md#prog-relative), [`prog.rename`](cmd-chord.md#prog-rename), [`prog.reverse`](cmd-chord.md#prog-reverse).
+Needs: at least 2 sequences. The last one cannot be deleted.
+
+```spl alone
+prog.new
+prog.remove p=1
+```
+
+```result
+song.progs length: was 2, now 1
+```
+
+See also: [`chord.remove`](cmd-chord.md#chord-remove), [`prog.new`](cmd-chord.md#prog-new).
 
 ## prog.rename
 
@@ -678,16 +1066,24 @@ See also: [`prog.record`](cmd-chord.md#prog-record), [`prog.relative`](cmd-chord
 prog.rename p=WHOLE value=TEXT
 ```
 
-Rename the sequence.
+Names a sequence.
 
 Table: Arguments of prog.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. |
 
-See also: [`prog.relative`](cmd-chord.md#prog-relative), [`prog.remove`](cmd-chord.md#prog-remove), [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate).
+```spl alone
+prog.rename p=0 value="BRIDGE"
+```
+
+```result
+song.progs[0].name: was "CHORDS", now "BRIDGE"
+```
+
+See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.new`](cmd-chord.md#prog-new).
 
 ## prog.reverse
 
@@ -695,15 +1091,27 @@ See also: [`prog.relative`](cmd-chord.md#prog-relative), [`prog.remove`](cmd-cho
 prog.reverse p=WHOLE
 ```
 
-The chords in the opposite order.
+Puts the chords of a sequence in the opposite order. Each chord keeps its length.
 
 Table: Arguments of prog.reverse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.remove`](cmd-chord.md#prog-remove), [`prog.rename`](cmd-chord.md#prog-rename), [`prog.rotate`](cmd-chord.md#prog-rotate), [`prog.semitone`](cmd-chord.md#prog-semitone).
+```spl alone
+prog.reverse p=0
+```
+
+```result
+song.prog.text: was "i VI III VII", now "VII III VI i"
+song.progs[0].chords[0].deg: was "I", now "VII"
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[1].deg: was "VI", now "III"
+and 3 more changes
+```
+
+See also: [`prog.rotate`](cmd-chord.md#prog-rotate), [`chord.move`](cmd-chord.md#chord-move).
 
 ## prog.rotate
 
@@ -711,16 +1119,28 @@ See also: [`prog.remove`](cmd-chord.md#prog-remove), [`prog.rename`](cmd-chord.m
 prog.rotate d=WHOLE p=WHOLE
 ```
 
-The first chord moves to the end.
+Moves the chord at one end of a sequence to the other end.
 
 Table: Arguments of prog.rotate
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The direction: a positive number moves the first chord to the end, and a negative one moves the last chord to the start. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.rename`](cmd-chord.md#prog-rename), [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.semitone`](cmd-chord.md#prog-semitone), [`prog.set.add`](cmd-chord.md#prog-set-add).
+```spl alone
+prog.rotate p=0 d=1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "VI III VII i"
+song.progs[0].chords[0].deg: was "I", now "VI"
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[1].deg: was "VI", now "III"
+and 3 more changes
+```
+
+See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`chord.move`](cmd-chord.md#chord-move).
 
 ## prog.semitone
 
@@ -728,16 +1148,28 @@ See also: [`prog.rename`](cmd-chord.md#prog-rename), [`prog.reverse`](cmd-chord.
 prog.semitone d=WHOLE p=WHOLE
 ```
 
-Move every chord up a semitone, pedals too.
+Moves every chord of a sequence up or down a semitone.
 
 Table: Arguments of prog.semitone
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The direction: a negative number is down, and any other is up. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord.md#prog-rotate), [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.keep`](cmd-chord.md#prog-set-keep).
+```spl alone
+prog.semitone p=0 d=1
+```
+
+```result
+song.prog.text: was "i VI III VII", now "bii BVII BIV BI"
+song.progs[0].chords[0].deg: was "I", now "bII"
+song.progs[0].chords[1].deg: was "VI", now "bVII"
+song.progs[0].chords[2].deg: was "III", now "bIV"
+and 1 more changes
+```
+
+See also: [`prog.fifth`](cmd-chord.md#prog-fifth), [`prog.transpose`](cmd-chord.md#prog-transpose), [`chord.semitone`](cmd-chord.md#chord-semitone).
 
 ## prog.set.add
 
@@ -745,17 +1177,26 @@ See also: [`prog.reverse`](cmd-chord.md#prog-reverse), [`prog.rotate`](cmd-chord
 prog.set.add i=WHOLE set=TEXT [scene=WHOLE]
 ```
 
-A sequence.
+Adds a sequence from a set to the song. A set is a named list of sequences: the general one, those of the genres, and the ones you keep.
 
 Table: Arguments of prog.set.add
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  |  |
-| `set` | string | Yes |  |  |  |
-| `scene` | whole number | No |  |  |  |
+| `i` | whole number | Yes |  |  | The sequence in the set, counted from 0. |
+| `set` | string | Yes |  |  | The name of the set, such as `"GENERAL"`. |
+| `scene` | whole number | No |  |  | A scene to play the new sequence, counted from 0. Without it, no scene changes. |
 
-See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove).
+```spl alone
+prog.set.add set="GENERAL" i=2 scene=0
+```
+
+```result
+song.scenes[0].prog: added "p2"
+song.progs length: was 1, now 2
+```
+
+See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.library`](cmd-chord.md#prog-library), [`prog.toArrange`](cmd-chord.md#prog-toarrange).
 
 ## prog.set.keep
 
@@ -763,14 +1204,23 @@ See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd
 prog.set.keep p=WHOLE [set=TEXT]
 ```
 
-Keep this sequence in a set of yours, for any song.
+Saves a sequence in a set of your own, for use in other songs. A sequence of the same name in the set is replaced.
 
 Table: Arguments of prog.set.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `set` | string | No |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `set` | string | No |  |  | The name of the set, which is stored in capitals. A new name makes a new set. Without it, the screen asks for one. |
+
+Changes: the sets on this computer, not the song.
+
+```spl alone
+prog.rename p=0 value="VERSE"
+prog.set.keep p=0 set="MY SONGS"
+```
+
+The song does not change.
 
 See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`](cmd-chord.md#prog-set-rename).
 
@@ -780,18 +1230,27 @@ See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.remove`](cmd-c
 prog.set.remove [i=WHOLE] set=TEXT
 ```
 
-Delete this set of yours from the library.
+Deletes a sequence from a set of your own, or the whole set.
 
 Table: Arguments of prog.set.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | No |  |  |  |
-| `set` | string | Yes |  |  |  |
+| `i` | whole number | No |  |  | The sequence in the set, counted from 0. Without it, the whole set is deleted. |
+| `set` | string | Yes |  |  | The name of the set. |
+
+Needs: a set that you made. The other sets cannot change. Changes: the sets on this computer, not the song.
 
 > **Note:** On the screen this command asks before it acts. In a script it acts at once.
 
-See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.rename`](cmd-chord.md#prog-set-rename).
+```spl alone
+prog.set.keep p=0 set="MY SONGS"
+prog.set.remove set="MY SONGS" i=0
+```
+
+The song does not change.
+
+See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.rename`](cmd-chord.md#prog-set-rename).
 
 ## prog.set.rename
 
@@ -799,15 +1258,24 @@ See also: [`prog.set.add`](cmd-chord.md#prog-set-add), [`prog.set.keep`](cmd-cho
 prog.set.rename [i=WHOLE] set=TEXT value=TEXT
 ```
 
-Give this set of yours a new name.
+Names a sequence in a set of your own, or names the set.
 
 Table: Arguments of prog.set.rename
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `i` | whole number | No |  |  |  |
-| `set` | string | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `i` | whole number | No |  |  | The sequence in the set, counted from 0. Without it, the set gets the new name. |
+| `set` | string | Yes |  |  | The name of the set now. |
+| `value` | string | Yes |  |  | The new name. |
+
+Needs: a set that you made. The other sets cannot change. Changes: the sets on this computer, not the song.
+
+```spl alone
+prog.set.keep p=0 set="MY SONGS"
+prog.set.rename set="MY SONGS" i=0 value="SLOW ONE"
+```
+
+The song does not change.
 
 See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd-chord.md#prog-set-remove).
 
@@ -817,16 +1285,28 @@ See also: [`prog.set.keep`](cmd-chord.md#prog-set-keep), [`prog.set.remove`](cmd
 prog.time how=TEXT p=WHOLE
 ```
 
-Every chord half as long.
+Makes a sequence play twice as fast or twice as slow by changing the length of every chord.
 
 Table: Arguments of prog.time
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `how` | string | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `how` | string | Yes |  |  | The change of speed: `"double"` halves the lengths, and `"half"` doubles them. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`](cmd-chord.md#prog-set-rename), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`prog.transpose`](cmd-chord.md#prog-transpose).
+```spl alone
+prog.time p=0 how="double"
+```
+
+```result
+song.prog.bars: was 2, now 1
+song.progs[0].chords[0].beats: was 8, now 4
+song.progs[0].chords[1].beats: was 8, now 4
+song.progs[0].chords[2].beats: was 8, now 4
+and 1 more changes
+```
+
+See also: [`chord.beats`](cmd-chord.md#chord-beats), [`song.bpm`](cmd-song.md#song-bpm).
 
 ## prog.toArrange
 
@@ -834,16 +1314,25 @@ See also: [`prog.set.remove`](cmd-chord.md#prog-set-remove), [`prog.set.rename`]
 prog.toArrange k=WHOLE p=WHOLE
 ```
 
-The scene plays this sequence.
+Makes one scene, or every scene, play a sequence.
 
 Table: Arguments of prog.toArrange
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The scene, counted from 0. The value -1 is every scene. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.set.rename`](cmd-chord.md#prog-set-rename), [`prog.time`](cmd-chord.md#prog-time), [`prog.transpose`](cmd-chord.md#prog-transpose), [`prog.wander`](cmd-chord.md#prog-wander).
+```spl alone
+prog.new
+prog.toArrange p=1 k=-1
+```
+
+```result
+song.scenes[0].prog: added "p2"
+```
+
+See also: [`scene.prog`](cmd-arrange.md#scene-prog), [`scene.newProg`](cmd-arrange.md#scene-newprog), [`prog.new`](cmd-chord.md#prog-new).
 
 ## prog.transpose
 
@@ -851,16 +1340,28 @@ See also: [`prog.set.rename`](cmd-chord.md#prog-set-rename), [`prog.time`](cmd-c
 prog.transpose d=WHOLE p=WHOLE
 ```
 
-Every chord of the sequence a step up.
+Moves every chord of a sequence up or down the scale. Chords that follow the key move by steps of the scale, and chords with a fixed root move by semitones.
 
 Table: Arguments of prog.transpose
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  |  |
-| `p` | whole number | Yes |  |  |  |
+| `d` | whole number | Yes |  |  | The number of steps. A negative number is down. |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
 
-See also: [`prog.time`](cmd-chord.md#prog-time), [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`prog.wander`](cmd-chord.md#prog-wander).
+```spl alone
+prog.transpose p=0 d=2
+```
+
+```result
+song.prog.text: was "i VI III VII", now "III i v II"
+song.progs[0].chords[0].deg: was "I", now "III"
+song.progs[0].chords[0].q: was "MIN", now "MAJ"
+song.progs[0].chords[1].deg: was "VI", now "I"
+and 4 more changes
+```
+
+See also: [`prog.semitone`](cmd-chord.md#prog-semitone), [`prog.fifth`](cmd-chord.md#prog-fifth), [`chord.deg`](cmd-chord.md#chord-deg).
 
 ## prog.wander
 
@@ -868,13 +1369,33 @@ See also: [`prog.time`](cmd-chord.md#prog-time), [`prog.toArrange`](cmd-chord.md
 prog.wander p=WHOLE [seed=WHOLE]
 ```
 
-Four chords walked from home by P, L, R or fifths, a new walk each press.
+Writes four chords by a random walk from the home chord, each sharing notes with the last. Each chord lasts 4 beats.
 
 Table: Arguments of prog.wander
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `p` | whole number | Yes |  |  |  |
-| `seed` | whole number | No |  |  |  |
+| `p` | whole number | Yes |  |  | The sequence, counted from 0. |
+| `seed` | whole number | No |  |  | A number that chooses the walk. The same seed gives the same chords, and without it each call gives a new walk. |
 
-See also: [`prog.toArrange`](cmd-chord.md#prog-toarrange), [`prog.transpose`](cmd-chord.md#prog-transpose).
+Changes: all the chords of the sequence.
+
+```spl alone
+prog.wander p=0 seed=7
+```
+
+```result
+song.prog.text: was "i VI III VII", now "i I IV bvii"
+song.prog.bars: was 2, now 1
+song.progs[0].chords[0].beats: was 8, now 4
+song.progs[0].chords[1].deg: was "VI", now "I"
+and 6 more changes
+```
+
+See also: [`chord.walk`](cmd-chord.md#chord-walk), [`prog.path`](cmd-chord.md#prog-path), [`prog.keep`](cmd-chord.md#prog-keep).
+
+## Related topics
+
+- [Chords and voices](../chords.md)
+- [A sound with three directions](../cubes.md)
+- [Counterpoint](../counterpoint.md)

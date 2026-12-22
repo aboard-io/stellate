@@ -2,166 +2,278 @@
 
 <!-- reference -->
 
-In Video, choose a layer and a bar. Open Scenes and choose New Paint. Draw a shape and name the painting above the tools. Choose Try in Sequence, or Try Clip on touch. Place Scene adds the painting at your bar.,Each painting can hold 64 frames. The eight numbered slots also supply sprites to Motion. Use COPY to give a picture its own frames and colours before changing it.,With KEY blending, colour 0 lets the picture underneath show through. Try writing a title over a moving sky. The palette number matters, even if two swatches look identical.,Every stroke is one step of UNDO. A press with the other button draws in the background colour.
+PAINT is the drawing editor of the VID page. It makes pictures of 320 by 200 pixels, with 1 to 64 frames and a palette of 256 colours. A painting plays on a layer of the picture, or serves as a sprite in MOTION.
+
+Use PAINT to draw a still picture, a title or a short animation, to retouch a photograph, or to make a sprite. Open it with NEW PAINT under SCENES, or with PAINT in the CREATE view. For shapes that move along a timeline, use MOTION.
 
-## Make a beat visible
+The canvas is on the left, with the strip of frames under it. The right side has the name of the picture, the tools, the brushes, the colours, and one panel at a time. The names of the panels stand in a row under the colours.
+
+Two colours are in use at any time: the drawing colour and the background colour. A press with the main mouse button draws in the first, and a press with the other button in the second. CLEAR and the shapes cut from the picture use the background colour.
+
+The palette holds 256 colours, each chosen from 4096. All frames of a picture share it. Colour 0 is the key: on a layer with the blend KEY, the layers below show through it. It is the number that counts, so another black in the palette covers what is below.
+
+Every stroke is one step of undo. A painting is part of the song and uses clip memory: 64,000 bytes for a frame.
+
+## Drawing a picture for a layer
+
+To draw a painting and place it in the song:
+
+1. Stop playback.
+2. Choose NEW PAINT under SCENES on the VID page.
+   An empty canvas opens.
+3. Click a tool.
+4. Click a colour in the palette.
+   The large swatch shows it.
+5. Draw on the canvas.
+6. Type a name in the field at the top.
+7. Click TRY IN SEQUENCE.
+   STAGE opens with the painting as a preview.
+8. Click PLACE SCENE.
+   A clip appears on the layer and bar shown.
 
-To do this:
+## Making an animation
 
-1. For a playable example, open LEARN and choose MAKE A BEAT VISIBLE. Save your song first. To make your own bounce, follow these steps.
-2. Choose an empty slot. Draw a small yellow disc near the bottom with SOLID OVAL.
-3. Choose + FRAME and CLEAR. Turn on ONION. Draw the disc above the blue guide.
-4. Add two more frames. Move the disc higher, then halfway back down. Use the thumbnails to check the spacing.
-5. Set LOOP to 1 BEAT, choose VIDEO 1 and play the song. Open CHANNELS to see the bounce.
-6. Try 2 BEATS. Which landing makes the bass feel heavier?
+To make a picture that moves with the beat:
 
-## Paint a rhythm with a brush
+1. Draw the first position of the figure.
+2. Turn on ONION.
+3. Click + FRAME.
+   A copy of the frame follows it.
+4. Click CLEAR.
+   The canvas is empty, and the first position shows in a tint.
+5. Draw the next position.
+6. Repeat steps 3 to 5 for each position.
+7. Set LOOP to 1 BEAT.
+8. Click PLAY.
+   The frames loop on the canvas.
 
-To do this:
+## Painting behind a shape
 
-1. Open a picture with several frames. Choose its first frame and press B or choose BRUSH.
-2. On TOOL, set FRAMES to the number of poses to pick up. Drag a box around the movement.
-3. Choose an empty slot. In DRAW set SPACING wider than your brush. Draw a long line.
-4. Change FORWARD to BOUNCE. Draw another line below the first and compare their rhythms.
+To paint around something without covering it:
 
-## Paint behind a sun
+1. Click the colour of the shape in the palette.
+2. Click PROTECT.
+   A dot marks the colour in the palette.
+3. Click another colour.
+4. Paint across the shape.
+   The shape stays, and the paint goes behind it.
+5. Click FREE ALL.
+   All colours can be painted again.
 
-To do this:
+## Repeating a part of the picture
 
-1. Open an empty slot. Pick a warm yellow. Choose SOLID OVAL and drag out from the centre of the sun.
-2. Press PROTECT. Look for the dot on your yellow swatch.
-3. Choose a deep blue. Draw a SOLID BOX right across the sun. The sky slips behind it.
-4. Press INVERT. Paint a pink stripe across the horizon. Where did the stripe appear?
-5. Press FREE ALL to paint anywhere again.
+To use a part of the picture as a brush:
 
-## A title over the picture
+1. Press B.
+2. Drag a box around the part.
+   It becomes the brush, and DRAW MODE changes to MATTE.
+3. Click the canvas where you want a copy.
+   The part appears there.
+4. Click COLOUR to draw its outline shape in one colour.
 
-To do this:
+## Flying in a title
 
-1. On VID, choose PAINT at the top.
-2. Choose an empty slot, then DRAW, a brush and a colour, and write over the black.
-3. On CHANNELS, give a channel the CLIP source, that slot, and the blend KEY: the black lets the channels under it show.
+To animate words that arrive from a distance:
 
-## A title flown in with a trail
+1. Click TEXT in the row of panels.
+2. Type the words in the field.
+3. Click AS A BRUSH.
+   The words become the brush.
+4. Click FLY in the row of panels.
+5. Click SWOOP IN.
+   Outlines on the canvas show the path.
+6. Click DRAW THE FLY.
+   The frames appear in the strip.
+7. Click PLAY.
+   The words fly in.
 
-To do this:
+## Making a gradient in the palette
 
-1. Write the title on black in an empty slot, pick it up as a brush, then CLEAR the frame.
-2. Choose DRAW MODE COLOUR and the first colour of a run of the palette, such as 32.
-3. Open FLY and press SWOOP IN; set TRAILS to 6 and RAMP to 16. The outlines show its path; the FLY tool puts where it lands, inside TITLE SAFE.
-4. Press DRAW THE FLY: the title flies in over 24 frames, its trail down the run of colours, then rests.
-5. Cycle that run of colours so the trail shimmers, and play the slot on a channel whose blend is KEY.
+To fill a run of the palette with colours between two others:
 
-## A photo as 1988 would show it
+1. Click the first colour of the run with the other mouse button.
+   It becomes the background colour.
+2. Click the last colour of the run.
+   It becomes the drawing colour.
+3. Click PALETTE in the row of panels.
+4. Click TRY RAMP.
+   The canvas shows the new colours.
+5. Click SPREAD.
+   The gradient replaces the colours between the two.
 
-To do this:
+## Using a photograph
 
-1. On VID, choose PAINT, an empty slot, and the PHOTO panel.
-2. Press IMPORT A PHOTO and choose a PNG or a JPEG. It is shown in 32 colours of its own, dithered 4 X 4.
-3. Try COLOURS at 16, DIFFUSE for a softer grain, and CONTRAST up a little. Drag the photo, or turn ZOOM up, to frame it.
-4. Press KEEP: it is the picture, 64,000 bytes of the clip memory. The colours it left are still there for a title.
-5. On CHANNELS, give a channel the CLIP source and that slot, and it plays under the music.
+To turn a photograph into a frame of the picture:
 
-## Areas and controls
+1. Click PHOTO in the row of panels.
+2. Click IMPORT A PHOTO.
+3. Choose a PNG or JPEG file.
+   The canvas shows it in the colours of the picture.
+4. Drag the photograph to frame it.
+5. Set COLOURS and CONTRAST.
+   The canvas shows each change.
+6. Click KEEP.
+   The photograph becomes the frame.
 
-### ANIMATE
+## The parts of the page
 
-The strip of frames under the picture.
+### Animate
 
-Use + FRAME to copy a pose, then CLEAR to redraw it. ONION shows the previous pose in blue and the next in pink. Pick a thumbnail to edit. PLAY hides the guides and flips through the frames. Set LOOP to 1 BEAT to keep time with your song. Choose Try in Sequence, then In Mix to see it with the other layers. Set Default assigns the painting to a whole layer.
+Place: The strip of frames under the picture.
 
-See also: [`paint.onion`](cmd-paint.md#paint-onion), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.air`](cmd-paint.md#paint-air).
+PLAY flips through the frames, and works when there are two or more. LOOP is how long all the frames last: FREE, the default, follows the frame rate, and 1 BEAT to 16 BEATS follow the song. ONION shows the frame before in blue and the frame after in pink. SET DEFAULT shows the painting on a layer that has no clip. A thumbnail selects its frame.
 
-### THE PICTURE
+Commands: [`paint.onion`](cmd-paint.md#paint-onion), [`paint.beats`](cmd-paint.md#paint-beats), [`paint.air`](cmd-paint.md#paint-air).
 
-The top of the right side.
+### The picture
 
-The arrow opens your paintings and sprite slots. The plus starts a painting. + FRAME copies the pose and - FRAME removes it. CLEAR paints the background colour. Use [ and ] to step through the frames. Press B to pick up a brush. Press X or click the overlapping swatches to swap inks. Press V or click CANVAS to hide the tools. Press V again or choose TOOLS to bring them back.
+Place: The top of the right side.
 
-See also: [`paint.focus`](cmd-paint.md#paint-focus), [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.step`](cmd-paint.md#paint-step), [`paint.new`](cmd-paint.md#paint-new), [`paint.slot`](cmd-paint.md#paint-slot), [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe).
+CANVAS, or the V key, hides the tools, and TOOLS brings them back. The field is the name. Beside it are the list of paintings, + for a new one, a copy, and delete. The arrows, or [ and ], go from frame to frame. + FRAME copies the frame, up to 64, and - FRAME removes it. CLEAR fills the frame with the background colour.
 
-### THE TOOLS
+Commands: [`paint.focus`](cmd-paint.md#paint-focus), [`paint.step`](cmd-paint.md#paint-step), [`paint.new`](cmd-paint.md#paint-new), [`paint.slot`](cmd-paint.md#paint-slot), [`paint.frame`](cmd-paint.md#paint-frame), [`paint.addFrame`](cmd-paint.md#paint-addframe), [`paint.delFrame`](cmd-paint.md#paint-delframe), [`paint.clear`](cmd-paint.md#paint-clear).
 
-On the toolbar or beside PAINT on the touch screen.
+### The tools
 
-On the touch screen, tap the current tool beside PAINT to see the whole toolbox. Try BOX and drag out a frame. Pick FILL and tap inside the frame, then outside. The outline keeps the two areas apart. Undo the last fill and try DITHER to mix the two selected colours.
+Place: On the toolbar or beside PAINT on the touch screen.
 
-See also: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.stroke`](cmd-paint.md#paint-stroke).
+Seventeen buttons choose what a press on the canvas does. Point at one to read its name. DRAW follows the pointer. AIRBRUSH sprays dots, more of them while the pointer rests. TEXT puts down the words of the TEXT panel. PICK takes the colour under the pointer. MAGNIFY enlarges twice at each press, and at 4X returns to the whole picture.
 
-### BRUSHES AND DRAW MODE
+Commands: [`paint.tool`](cmd-paint.md#paint-tool), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.pick`](cmd-paint.md#paint-pick), [`paint.magnify`](cmd-paint.md#paint-magnify).
 
-Under the tools.
+### Shapes
 
-The brushes, round and square, each drawn as it is, and the one you picked up. DRAW MODE: COLOUR draws the brush's shape in the colour, MATTE in its own colours, REPLACE all of it, its background too.
+Place: THE TOOLS.
 
-See also: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.mode`](cmd-paint.md#paint-mode).
+LINE, CURVE, BOX and OVAL draw an outline with the brush. SOLID BOX, SOLID OVAL and SHAPE fill the shape with the drawing colour. An oval grows from its middle. SHAPE closes a line that you draw by hand. TV ROUND, in the TOOL panel of the ovals, makes a circle look round on a television.
 
-### THE COLOURS
+### Fills
 
-Under the brushes.
+Place: THE TOOLS.
 
-Pick a colour and press PROTECT. A dot marks its place in the palette. Paint across the picture and that colour stays put, even when you clear the frame or draw a move. Protect more colours to add them to the stencil. INVERT lets you paint only the colours you chose. FREE ALL releases them. Changing slots also releases them. Right-click a colour to set the background.
+FILL colours the area of one colour that you press. DITHER fills it with dots of the drawing colour on the background colour, and LEVEL, 0 to 16, is how many. GRADIENT fills it with colours of the palette in order. RANGE is 2 to 32 colours, 8 by default. The direction is DOWN, UP, RIGHT, LEFT, OUT or IN. DITHER blends the steps.
 
-See also: [`paint.protect`](cmd-paint.md#paint-protect), [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.bg`](cmd-paint.md#paint-bg).
+### Brushes and draw mode
 
-### THE PANELS
+Place: Under the tools.
 
-At the bottom of the right side.
+Six round brushes, of 1 to 9 pixels, and four square ones, of 2 to 8. A brush that you pick up joins the row. COLOUR draws the shape of the brush in the drawing colour. MATTE draws the brush in its own colours, without its background. REPLACE draws all of it, background included.
 
-More of PAINT, a panel at a time: press a panel's name to show it. TOOL shows the tool's own settings, when it has any.
+Commands: [`paint.brush`](cmd-paint.md#paint-brush), [`paint.mode`](cmd-paint.md#paint-mode).
 
-See also: [`paint.panel`](cmd-paint.md#paint-panel), [`paint.opt`](cmd-paint.md#paint-opt).
+### The colours
 
-### SHAPES
+Place: Under the brushes.
 
-PAINT.
+Click a colour to draw in it. Click with the other mouse button to set the background. The two swatches, or the X key, exchange them. PROTECT keeps the pixels of the drawing colour safe from every tool, and CLEAR. You can protect several colours. INVERT makes only the protected colours paintable. FREE ALL ends the protection.
 
-Press, drag, let go. LINE, CURVE (bent through the point dragged farthest out), BOX and OVAL (from its middle; TV ROUND: a circle round on the TV) draw with the brush; SOLID BOX, SOLID OVAL and SHAPE (drawn round) fill with the colour. AIRBRUSH sprays dots as you move. DITHER and GRADIENT fill the area you press: dots of the colour on the background, or shades from the colour on. Settings: TOOL.
+Commands: [`paint.exchange`](cmd-paint.md#paint-exchange), [`paint.protect`](cmd-paint.md#paint-protect), [`paint.invertMask`](cmd-paint.md#paint-invertmask), [`paint.freeMask`](cmd-paint.md#paint-freemask), [`paint.fg`](cmd-paint.md#paint-fg), [`paint.bg`](cmd-paint.md#paint-bg).
 
-### THE BRUSH YOU PICK UP
+### The panels
 
-PAINT.
+Place: At the bottom of the right side.
 
-BRUSH: drag a box over the picture and it is your brush, drawn with DRAW in its own colours (MATTE) or as a shape in the colour (COLOUR). CUT OUT leaves the box in the background colour. The BRUSH panel flips, turns, doubles, halves, colours and outlines it and moves its handle. PICK takes the colour you press on. MAGNIFY: each press twice as big there, at 4X the whole picture.
+TOOL, BRUSH, TEXT, FLY, PALETTE, CYCLE, TV and PHOTO show one panel at a time. TOOL has the settings of the tool in use. For DRAW it has SPACING, 1 to 128 pixels between stamps. A brush of several frames adds FORWARD, REVERSE and BOUNCE. For the airbrush it has SIZE, 2 to 40 pixels, and FLOW, 1 to 32 dots.
 
-See also: [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline).
+Commands: [`paint.panel`](cmd-paint.md#paint-panel), [`paint.opt`](cmd-paint.md#paint-opt).
 
-### TEXT
+### The brush you pick up
 
-PAINT.
+Place: BRUSH in the tools, or the B key, and the BRUSH panel.
 
-TEXT sets words in the video chip's own faces: the type ROM's four, and TYPE CARTRIDGE 1's eight while it is in. Type the words, choose the FACE and the SIZE, and an OUTLINE and a SHADOW in the background colour. The TEXT tool puts them down where you press. AS A BRUSH picks them up, to draw with, turn, or fly in with MOVE.
+Drag a box over the picture, and that part becomes the brush. FRAMES, 1 to 64 in the TOOL panel, picks up a moving brush. CUT OUT leaves the background colour behind. The BRUSH panel flips the brush, turns it, doubles or halves it, colours it and outlines it. HANDLE says where you hold it. CLIP ART opens the icons of the library.
 
-See also: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.brush`](cmd-paint.md#paint-text-brush).
+Commands: [`paint.pickup`](cmd-paint.md#paint-pickup), [`paint.grab`](cmd-paint.md#paint-grab), [`paint.brushFlipX`](cmd-paint.md#paint-brushflipx), [`paint.brushFlipY`](cmd-paint.md#paint-brushflipy), [`paint.brushTurn`](cmd-paint.md#paint-brushturn), [`paint.brushDouble`](cmd-paint.md#paint-brushdouble), [`paint.brushHalve`](cmd-paint.md#paint-brushhalve), [`paint.brushColour`](cmd-paint.md#paint-brushcolour), [`paint.brushOutline`](cmd-paint.md#paint-brushoutline), [`paint.brushHandle`](cmd-paint.md#paint-brushhandle).
 
-### FLY
+### Magnify
 
-PAINT.
+Place: The BRUSH panel.
 
-FLY flies the brush and turns it in three dimensions, a frame a step. Press a ready-made move or set your own: how far across, down and into the picture, the turns in degrees, the steps, the easing, TRAILS, STILL, a HOLD and a RAMP. HERE is where it starts, or lands with TO HERE; the FLY tool puts it. Outlines show each step. DRAW THE FLY draws it from this frame on, one UNDO.
+1X shows the whole picture, 2X half of its width and 4X a quarter. The scale changes the view and not the picture. At 2X and 4X four arrows beside the scale move the view.
 
-See also: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz).
+Commands: [`paint.zoom`](cmd-paint.md#paint-zoom), [`paint.pan`](cmd-paint.md#paint-pan).
 
-### THE PALETTE AND CYCLING
+### Text
 
-PAINT.
+Place: The TEXT panel.
 
-The drawing colour is a point in a cube: RED, GREEN, BLUE. Drag it; MORE gives the three bars. The line is the run to the background colour. TRY RAMP makes it straight, TRY CYCLE turns it eight places a beat; KEEP it, one undo. In CYCLE, the speed and way of up to four runs. COPY replaces the background swatch. SWAP exchanges two colours and their pixels, so the picture looks the same.
+Sets one line of up to 40 characters. FACE is the typeface. SIZE is the height of the capitals, 7 to 100 pixels, 24 by default. OUTLINE, 0 to 3 pixels, and SHADOW, 0 to 8, are in the background colour. The TEXT tool puts the words down where you press. AS A BRUSH turns them into the brush.
 
-See also: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.colour`](cmd-paint.md#paint-colour), [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.spread`](cmd-paint.md#paint-spread), [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.swap`](cmd-paint.md#paint-swap), [`paint.palette`](cmd-paint.md#paint-palette), [`paint.cycleRange`](cmd-paint.md#paint-cyclerange).
+Commands: [`paint.text.words`](cmd-paint.md#paint-text-words), [`paint.text.face`](cmd-paint.md#paint-text-face), [`paint.text.size`](cmd-paint.md#paint-text-size), [`paint.text.outline`](cmd-paint.md#paint-text-outline), [`paint.text.shadow`](cmd-paint.md#paint-text-shadow), [`paint.text.brush`](cmd-paint.md#paint-text-brush).
 
-### THE TV
+### Fly
 
-PAINT.
+Place: The FLY panel.
 
-SAFE AREAS frames what every set shows (ACTION SAFE, 90%) and where words are safe (TITLE SAFE, 80%). SHOW THE KEY draws colour 0 as a checker. TWITTER marks the rows where a line one pixel high would flicker on an interlaced set. The colours too bright or too strong for a composite signal are marked and counted; MAKE SAFE pulls each toward its own grey until it is legal.
+Moves the brush through three dimensions and draws it at each step, a frame a step. SPIN IN, FLY ACROSS, TUMBLE, CARD FLIP, ZOOM AWAY, REVOLVE, SPIRAL and SWOOP IN set all the controls at once. Outlines on the canvas show the path. DRAW THE FLY draws it from the frame shown, as one step of undo. The play button shows the result.
 
-See also: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.key`](cmd-paint.md#paint-key), [`paint.twitter`](cmd-paint.md#paint-twitter), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
+Commands: [`paint.move.preset`](cmd-paint.md#paint-move-preset), [`paint.move.draw`](cmd-paint.md#paint-move-draw), [`paint.move.play`](cmd-paint.md#paint-move-play).
 
-### PHOTO
+### Fly: the path
 
-PAINT.
+Place: The FLY panel, the rows of numbers.
 
-IMPORT A PHOTO brings in a PNG or JPEG, shown as the picture will have it. DITHER: none, a pattern, or scattered. PALETTE: the picture's, or ITS OWN, made from the photo, COLOURS of them. BRIGHT, CONTRAST and POSTER retouch it; FIT, ZOOM and a drag choose the part shown. KEEP makes it this frame, one UNDO; CANCEL lets it go. THIS FRAME takes up what is painted, to retouch.
+X and Y are the point HERE. FROM HERE starts the move there, and TO HERE ends it there. PLACE lets you click the point on the canvas. DX and DY are the distance in pixels, and DZ the depth: below 0 is nearer. EYE, 64 to 1024, sets the perspective. TURN X tips the brush, TURN Y turns it and TURN Z spins it, up to 3600 degrees.
 
-See also: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo.take`](cmd-paint.md#paint-photo-take), [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop).
+Commands: [`paint.move.x`](cmd-paint.md#paint-move-x), [`paint.move.y`](cmd-paint.md#paint-move-y), [`paint.move.dx`](cmd-paint.md#paint-move-dx), [`paint.move.dy`](cmd-paint.md#paint-move-dy), [`paint.move.dz`](cmd-paint.md#paint-move-dz), [`paint.move.turnX`](cmd-paint.md#paint-move-turnx), [`paint.move.turnY`](cmd-paint.md#paint-move-turny), [`paint.move.turnZ`](cmd-paint.md#paint-move-turnz), [`paint.move.eye`](cmd-paint.md#paint-move-eye), [`paint.move.way`](cmd-paint.md#paint-move-way), [`paint.move.place`](cmd-paint.md#paint-move-place).
+
+### Fly: the steps
+
+Place: The FLY panel, the lower rows.
+
+STEPS is 1 to 64, 24 by default. TRAILS draws up to 64 earlier steps with each one. HOLD adds up to 63 frames at rest. RAMP uses up to 32 palette colours in turn, with DRAW MODE at COLOUR. EVEN, IN, OUT and BOTH set the easing. CYCLIC makes the frames loop without a seam. STILL draws every step in one frame.
+
+Commands: [`paint.move.steps`](cmd-paint.md#paint-move-steps), [`paint.move.ease`](cmd-paint.md#paint-move-ease), [`paint.move.cyclic`](cmd-paint.md#paint-move-cyclic), [`paint.move.trails`](cmd-paint.md#paint-move-trails), [`paint.move.still`](cmd-paint.md#paint-move-still), [`paint.move.hold`](cmd-paint.md#paint-move-hold), [`paint.move.ramp`](cmd-paint.md#paint-move-ramp).
+
+### Palette
+
+Place: The PALETTE panel.
+
+Sets the drawing colour as a point in a cube of RED, GREEN and BLUE, each 0 to 15. MORE shows the three bars. SPREAD fills the colours between the drawing colour and the background with a gradient. TRY RAMP and TRY CYCLE show it first, and ORIGINAL returns.
+
+Commands: [`paint.gun`](cmd-paint.md#paint-gun), [`paint.colour`](cmd-paint.md#paint-colour), [`paint.rampPreview`](cmd-paint.md#paint-ramppreview), [`paint.spread`](cmd-paint.md#paint-spread).
+
+### Copy, swap and ready palettes
+
+Place: The PALETTE panel.
+
+COPY puts the drawing colour in the place of the background colour. SWAP exchanges the two and their pixels, so the picture looks the same. DEFAULT is the palette of a new picture. GREYS has 16 greys, 16 of each. TV SAFE is the default palette with colours that a television signal can carry.
+
+Commands: [`paint.copyColour`](cmd-paint.md#paint-copycolour), [`paint.swap`](cmd-paint.md#paint-swap), [`paint.palette`](cmd-paint.md#paint-palette).
+
+### Cycle
+
+Place: The CYCLE panel.
+
+Turns a run of the palette round while the picture plays, so that still pixels seem to move. ADD A CYCLE makes one from the background colour to the drawing colour, and a number selects one. FROM and TO are the ends of the run. RATE is the steps in A SECOND or A BEAT. UP and DOWN set the direction. PREVIEW shows the cycle on the canvas.
+
+Commands: [`paint.cycleRange`](cmd-paint.md#paint-cyclerange), [`paint.cycleAdd`](cmd-paint.md#paint-cycleadd), [`paint.cycleDel`](cmd-paint.md#paint-cycledel), [`paint.cycleSet`](cmd-paint.md#paint-cycleset), [`paint.cycleFrom`](cmd-paint.md#paint-cyclefrom), [`paint.cyclePreview`](cmd-paint.md#paint-cyclepreview).
+
+### The tv
+
+Place: The TV panel.
+
+SAFE AREAS draws frames for what every set shows: ACTION, 90%, TITLE, 80%, or BOTH. SHOW THE KEY draws colour 0 as a checker. TWITTER marks rows where a line one pixel high flickers on an interlaced set. Colours too bright or too strong for a television signal have a mark. MAKE SAFE moves each of them toward its own grey.
+
+Commands: [`paint.guides`](cmd-paint.md#paint-guides), [`paint.key`](cmd-paint.md#paint-key), [`paint.twitter`](cmd-paint.md#paint-twitter), [`paint.makeSafe`](cmd-paint.md#paint-makesafe).
+
+### Photo
+
+Place: The PHOTO panel.
+
+IMPORT A PHOTO reads a PNG or JPEG file. RETOUCH THIS FRAME takes up the frame that is shown, and PHOTO DISK opens the photographs of the library. KEEP makes the photograph this frame, as one step of undo, and CANCEL drops it. Drag the photograph to choose the part that shows.
+
+Commands: [`paint.photo.import`](cmd-paint.md#paint-photo-import), [`paint.photo.take`](cmd-paint.md#paint-photo-take), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep), [`paint.photo.drop`](cmd-paint.md#paint-photo-drop).
+
+### The photo settings
+
+Place: The PHOTO panel, once a photograph is in.
+
+DITHER is NONE, 4 X 4, 8 X 8 or DIFFUSE. PICTURE'S uses the palette as it is, and ITS OWN makes one of 2 to 255 COLOURS, 32 by default. BRIGHT and CONTRAST are -100 to 100. POSTER leaves 2 to 16 levels. ZOOM is 100 to 800%. FILL cuts what does not fit, FIT shows it all and STRETCH distorts it.
+
+Commands: [`paint.photo.set`](cmd-paint.md#paint-photo-set).
+
+## Related topics
+
+- [Pictures that hear the music](../pictures.md)
+- [Scenes, layers and transitions](../video.md)

@@ -1,10 +1,90 @@
 # Automation
 
-<!-- Arranging and mixing 4 -->
+<!-- guide -->
 
-Automation is a setting that moves by itself as the song plays. There are two kinds here: a lane, which belongs to a pattern and goes round with it, and a point lane, which runs the length of the song.
+Automation is a control that moves by itself while the song plays. A song lane moves a control along the whole song. A pattern lane belongs to one pattern and repeats with it.
 
-## Something to move
+## Purpose
+
+Use a song lane for a change that belongs to the form: a filter that opens over 16 bars, a fade, a louder chorus. Use a pattern lane for a change that belongs to a phrase, such as a filter that opens on every fourth note.
+
+For a movement that is part of the sound and repeats whatever the notes are, use [modulation](modulation.md). To change the loudness or the chance of single notes, use the lanes of [the note editor](notes.md).
+
+## Song lanes on the timeline
+
+![The lanes of a track: 1 the button that shows them, 2 on and off, 3 the ready shapes, 4 the curve, 5 a new lane, 6 the common settings](img/automation-lanes.png)
+
+A song lane has points at bars, and each point has a value from 0 to 100% of the range of the control. The control moves in a straight line from one point to the next. After the last point it keeps its value.
+
+Table: Controls of a song lane
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **ON**, **OFF** | ON, OFF | ON | Turns the lane on or off, and keeps its points. |
+| **RISE** | Button | None | Replaces the points with a rise over the first 8 bars. |
+| **FALL** | Button | None | Replaces the points with a fall over the first 8 bars. |
+| **WAVE** | Button | None | Replaces the points with a wave over the first 8 bars. |
+| Cross | Button | None | Removes the lane. |
+| Point | 0 to 100%, on quarter bars | 40% at bar 1, 80% at bar 5 | Sets the value of the control at a place in the song. |
+
+Table: Settings that a track lane can move
+
+| Setting | Range of the lane |
+| --- | --- |
+| Cutoff | 0 to 127 |
+| Resonance | 0 to 127 |
+| Level | 0 to 100 |
+| Pan | −100 to 100 |
+| Drive | 0 to 100 |
+| Send A, Send B, Send C | 0 to 100 |
+
+> **Note:** A lane sets the control itself. When the song stops, the control stays at the last value that the lane gave it.
+
+## Adding a lane to a track
+
+To open the filter of a bass over 8 bars:
+
+1. Click the third of the four buttons under the name of the track, **Automation Lanes**.
+   A row with **LANE** opens under the track.
+2. Click **CUTOFF**.
+   A lane appears, with a point at bar 1 and a point at bar 5.
+3. Drag the first point down.
+   The value follows in steps of 1%.
+4. Click the lane at bar 9, near the top.
+   A third point appears.
+5. Click **PLAY**.
+   The cutoff rises until bar 9 and then stays.
+
+For a setting without a button, choose it from the **PARAM** menu. Double-click a point to remove it. A lane keeps at least two points.
+
+## Moving the mix
+
+The **FINAL MIX** row has buttons that make lanes for the mix.
+
+To fade the song out at the end:
+
+1. Open [the final mix](#/row/final).
+2. Click **MASTER OUT** in the box at the bottom.
+   A lane for the output level appears.
+3. Drag its last point to the bar where the fade starts, at the height of the first point.
+   The level stays the same until that bar.
+4. Click the lane at the bar where the fade ends, at the bottom.
+   A new point appears. The level falls to 0% between the two points.
+
+Table: Buttons that make a lane for the mix
+
+| Button | Function |
+| --- | --- |
+| **A:V**, **A:P**, **A:W**, **A:S** | Makes a lane for the volume, pan, width or sends of a track. |
+| **A:LVL**, **A:PAN** | Makes a lane for the level or pan of a bus. |
+| **A:RET**, **A:FD** | Makes a lane for the return or feedback of a shared effect. |
+| **A:OUT**, **A:GLUE**, **A:TAPE**, **A:DRV** | Makes a lane for the output, glue, tape or drive of the master. |
+
+## Pattern lanes
+
+A pattern lane has a value from 0 to 127 for each step, or no value. It names the setting that it moves. The names are those of [the modulation destinations](ref/ref-destinations.md). [The list of lanes](ref/ref-lanes.md) has the other options.
+
+The Studio has no window for pattern lanes, so a script makes them. The first cell makes a loop with drums and a bass riff.
 
 ```spl
 use "songs"
@@ -21,9 +101,7 @@ preset.load for="patch" name="ACID SQUELCH" t=1
 phrase.put t=1 bar=1 bars=1 text="f1@1 f1@1 f2@1 ~@1 f1@1 ab1@1 ~@1 f1@1 c2@1 f1@1 ~@1 eb2@1 f1@1 ~@1 ab1@1 c2@1"
 ```
 
-## A lane
-
-A lane has a value for each step, from 0 to 127. It says what it moves by name. `lane` in the `songs` library makes one from a list, so a lane can be a sum.
+`lane` from [the songs library](ref/lib-songs.md#lane) makes a lane from a list. These controls set the lowest and the highest cutoff, and how many times the filter opens in the pattern.
 
 ```spl
 let low = slider("low", "Lowest", 0, 127, 20)
@@ -36,20 +114,22 @@ end
 moved
 ```
 
+The next cell gives the lane to the bass. Listen for the filter as it opens and closes.
+
 ```spl
 track.select t=1
 lane("CUTOFF", moved)
 say song.tracks[1].patterns[0].lanes[0]
 ```
 
-## Between the steps
-
-A lane can jump from one value to the next, or glide. `lane.shape` sets which.
+[`lane.shape`](ref/cmd-automation.md#lane-shape) sets how the lane moves from one step to the next. Choose a shape and the steps that have a value.
 
 ```spl
 let how = choice("how", "Between steps", ["STEP", "LINEAR", "S-CURVE", "EXPO", "LOG"], 1)
 let few = steps("few", "Which steps say something", [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1])
 ```
+
+A step with the value -1 is empty. With **STEP**, the setting returns to its own value there. The other shapes move from the last value to the next one.
 
 ```spl
 track.select t=1
@@ -66,11 +146,7 @@ def spoken(v)
 end
 ```
 
--1 is a step that says nothing. At STEP the sound's own setting is heard there. The other shapes hold the value before it, then glide to the next.
-
-## Two lanes of two lengths
-
-Lanes need not be as long as the pattern. This riff is 16 steps, its filter goes round in 12 and its delay send in 20. They all start together again after fifteen bars.
+A lane can be shorter or longer than its pattern. This riff has 16 steps. Its filter repeats after 12 steps and its delay send after 20, so the three start together again after 15 bars.
 
 ```spl
 track.select t=1
@@ -97,11 +173,7 @@ for x in song.tracks[1].patterns[0].lanes
 end
 ```
 
-## Once through, and stay
-
-A lane can play once and hold its last value. That is a fade. `fade` in the `songs` library makes one, and `ramp` gives evenly spaced values.
-
-Here the pad comes up over four bars and then stays.
+[`fade`](ref/lib-songs.md#fade) makes a lane that plays once and keeps its last value. The pad in this cell rises for 4 bars and then stays.
 
 ```spl
 setup(3, 0, "PAD", 58, [0, 30, 40])
@@ -111,9 +183,9 @@ fade("LEVEL", ramp(64, 0, 110))
 fade("CUTOFF", ramp(64, 20, 100))
 ```
 
-## The length of the song
+## In SPL
 
-A point lane has points at bars, with a value from 0 to 1 and a curve to the next point. The timeline plays these, so you do not hear them on this page. Run the box, press OPEN IN THE TIMELINE, and look at track 2 in its automation view.
+`auto.add` makes a song lane, and `auto.point` adds points to it. The values run from 0 to 1. The timeline plays song lanes, and this page does not. Run the cell, click **OPEN IN THE TIMELINE** and show the lanes of track 2.
 
 ```spl
 part(0, "START", 8, [0, 0, -1, -1, -1, -1, -1, -1])
@@ -129,17 +201,26 @@ for p in song.automation[0].points
 end
 ```
 
-The shapes that come ready are RISE, FALL, SWELL, DROP and WAVE. The curves are linear, exp, log, smooth and step.
+Table: Commands for song lanes
 
-On the timeline, the third button under [a track's name](#/?rows=2.lanes) shows its lanes. Click to add a point, and drag to move one.
+| Command | Function |
+| --- | --- |
+| [`auto.add`](ref/cmd-automation.md#auto-add) | Adds a lane for a setting. |
+| [`auto.point`](ref/cmd-automation.md#auto-point) | Adds or moves a point. |
+| [`auto.preset`](ref/cmd-automation.md#auto-preset) | Replaces the points with RISE, FALL, SWELL, DROP or WAVE. |
+| [`auto.curve`](ref/cmd-automation.md#auto-curve) | Sets the shape of the line after a point. |
+| [`auto.mode`](ref/cmd-automation.md#auto-mode) | Makes the lane replace the setting or add to it. |
+| [`auto.remove`](ref/cmd-automation.md#auto-remove) | Removes a lane. |
 
-## Which to use
+## Notes
 
-Use a pattern's lane for something that is part of the riff. Use a point lane for something that is part of the song. Use an [LFO](modulation.md) for something that is part of the sound, and should be there whatever the notes are.
+- A song lane that you turn off leaves the control where it is.
+- Two lanes for the same control on one track both write to it. Turn one of them off.
+- [Modulation](modulation.md) adds its movement to the value that a lane sets.
 
-## Try this
+## Related topics
 
-In [A lane](#a-lane), change `"CUTOFF"` to `"PAN"`, then to `"TABLE X"`, `"DRIVE"` or `"BEND"`. Then write your own sum: `rand() * 127` is a fine place to begin.
-
-- [Modulation](modulation.md) moves a sound from inside.
-- [Mixing](mixing.md) has the settings worth moving.
+- [Modulation](modulation.md) moves a control with oscillators and envelopes.
+- [Mixing](mixing.md) describes the controls of the strips and the master.
+- [The timeline](timeline.md) describes the energy curves, which change the notes.
+- [Commands for automation](ref/cmd-automation.md) lists every command for both kinds of lane.

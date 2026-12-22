@@ -2,271 +2,328 @@
 
 <!-- reference -->
 
-Follow a signal from IN to OUT. A cable carries it between boxes called nodes. Try adding a filter. As you connect it, the DSP-88 compiles the patch. The cycle count shows how much of the chip's budget it needs for each sample.,Choose Use to put a music effect on the selected track. In Mix, look for the USER insert. Its controls come from the design. In an SPL effect, inputB reads the selected track as mono audio. With no track connected it reads zero. Test if hasInputB to tell a quiet track from an empty socket. If the patch fails to compile, the track plays dry while you fix it.,Open Munching Squares in Script under Pictures. Preview it, then change XOR to OR and preview again. Watch where the squares meet. Run puts the new pattern on channel 1. Undo restores the channel.,Open Rings in Video Effect Design. In Microcode, read down the Each column. Width stays the same for the whole frame. X changes with each column and Y with each row. Distance needs both, so the chip works it out for every pixel. Point at a step to trace its inputs.,A mangle can change a note or make a new one. Open Euclid in Mangler Design. Watch the hits in the preview as you change their number. Choose Use to add the mangle to the pattern.,Try Drawbar organ in Script under Voices. Tap Preview if you see only the code. Press Hear. Lower the 16-foot drawbar and listen again. Can you still hear the low pitch when its bar disappears?,In Voice Design, IN travels from 0 to 1 over one cycle. OUT supplies the wave. A voice with a Shape control prints sixteen waves along its range. Use puts the set on the selected operator. Deleting the design leaves its waves in Table.
+DESIGN is the page for making parts of the program itself: effects, mangles, pictures, wipes, voices and scripts. A design is a drawing of boxes and cables, a rack of modules, or a script in SPL. It belongs to the song.
+
+The buttons at the top choose what you make. GENRE has a chapter of its own. VIDEO FX makes pictures and picture effects, MUSIC FX inserts, MANGLER mangles, WIPE transitions, VOICE waves and live voices, and SCRIPT anything that SPL can do.
+
+The designs of the song are listed on the left, the design you work on is in the middle, and its settings are on the right. Every tool starts with a page of factory designs. To open one makes a copy, so you can change it without harm.
+
+In a drawing, each box is a node, with inputs on its left and outputs on its right. A cable carries a value from an output to an input. Amber cables carry sound, and blue ones carry control values. The signal runs from the node IN to the node OUT.
+
+Each design has a cost in cycles, shown beside its name. The cycles of all the effects in a song share one budget. If a design does not compile, the track plays without it until you correct it.
+
+USE puts the design into the song. An effect goes in a slot of the selected track, a mangle in the pattern, a voice in the selected operator and a picture on a layer. Several tracks can use one design, each with settings of its own.
+
+## Putting a factory effect on a track
+
+To use and change an effect that comes with the program:
+
+1. Select the track.
+2. Click MUSIC FX at the top of DESIGN.
+   A page of effects opens.
+3. Click FILTER.
+   A copy opens, with its text in the middle and its controls on the right.
+4. Click EFFECT.
+   The keyboard plays the test sound through the effect.
+5. Drag Cutoff on the right.
+   The curve and the sound change.
+6. Click USE.
+   The effect takes a slot of the track.
+
+## Connecting two nodes
+
+To change the way of the signal in a patch:
+
+1. Open TAPE DELAY under NEW on MUSIC FX.
+   The rack opens.
+2. Click BOARD.
+   The nodes show as boxes.
+3. Click ADD.
+4. Choose LFO.
+   A new box appears.
+5. Drag from the output of the box to the input of another.
+   A cable joins them.
+6. Click HEAR.
+   The test sound plays through the patch.
+7. Click the input to remove the cable.
+
+## Making a tremolo from a script
+
+To change an effect as text and put it on a track:
+
+1. Click SCRIPT at the top of DESIGN.
+2. Click OPEN.
+3. Choose Tremolo.
+   The script opens, with a preview on the right.
+4. Click EFFECT.
+   The test sound swells once in each beat.
+5. Drag Depth to 100%.
+   The sound falls to silence between the swells.
+6. Click ADD TO.
+   The effect goes on the selected track.
 
-## Hear the harmonics in one note
+## Making an organ for an operator
 
-To do this:
+To print a wave from a voice design:
 
-1. Choose a melodic track. In Script, open Voices and choose Drawbar organ. On the small display, tap Preview.
-2. Press Hear. Read the bars below the wave from left to right. The first is the fundamental. The next two vibrate twice and three times as fast.
-3. Lower the 8-foot drawbar to zero. Press Hear again. Which bar went quiet? Put the drawbar back, then try the same thing with the 16-foot drawbar.
-4. Raise Upper and listen again. The new bars show harmonics 4, 6 and 8. Which setting would leave more space for a singer?
-5. Reset to compare with the starting sound. Run keeps the settings in Design. Use puts the organ on the selected operator.
+1. Select a track that is not a drum track.
+2. Click SCRIPT at the top of DESIGN.
+3. Choose Drawbar organ under OPEN.
+   The wave and its harmonics show on the right.
+4. Drag Upper to the right.
+   More harmonics appear.
+5. Click HEAR.
+   A note plays with the new wave.
+6. Click A beside OPERATOR.
+7. Click USE ON.
+   The organ replaces operator A of the track.
 
-## Follow one wave through Plasma
+## Building a sound in a rack
 
-To do this:
+To give an operator a modular synthesizer:
 
-1. In Script, open Pictures and choose Four waves. Press Preview.
-2. Pause on a bright patch. Raise Slant to 128 to shift the diagonal wave half a turn.
-3. Reset the picture. Try Bend instead. Which colour bands curve around the others?
-4. Choose another layer to try its seed. Save Scene keeps this version in Video. Run replaces the picture on that layer.
+1. Open SOUND.
+2. Click the picture of the kind of an operator.
+   The list of kinds opens.
+3. Click MODULAR.
+4. Choose a rack.
+   It opens on DESIGN with LIVE on.
+5. Play a key.
+   The rack sounds.
+6. Drag the knob CUTOFF.
+   The sound changes as you turn it.
+7. Click ADD MODULE to add another module.
 
-## Trace the edge of a lava lamp
+## Previewing a picture and keeping it
 
-To do this:
+To make a scene for the video from a script:
 
-1. In Script, open Pictures and choose Lava. Preview, then pause.
-2. Set Swirl to zero. Pick one pool. Bring Swirl back up and watch how the waves bend its edges.
-3. Move Rim from 250 to 128. Which part of the pool changes colour?
-4. Find the RAMP named inside near the end of the script. Change its start from 150 to 175. Preview again. The rim covers more of the pool.
-5. Choose Save Scene to keep this version. For a lighter background, Lava Lamp in Scenes uses three chip cycles per pixel. Lava uses four.
+1. Click SCRIPT at the top of DESIGN.
+2. Click OPEN.
+3. Choose RINGS under PICTURES.
+4. Click PREVIEW.
+   The rings play on the right.
+5. Drag Density.
+   The bands move closer.
+6. Click SAVE SCENE.
+   The picture is kept under SCENES on VID.
 
-## Shape the water in Sundown
+## Changing a mangle
 
-To do this:
+To make a mangle that adds octaves by chance:
 
-1. Open Script, choose Pictures, then Sundown. Press Preview. Pause with the sun reflected in the water.
-2. Turn Swell down to zero. Do the strips line up with the sun? Raise Swell slowly and watch the edge break up.
-3. Play the picture. Switch Reflection off and back on. Which parts of the picture move?
-4. On the small display, tap the code icon. Find the design.control lines and change the group named Water to Sea in both places. Preview again.
-5. Choose Save Scene. In Video, choose a bar in Sequence and place Sundown there. Undo the placement. Can you still find Sundown in Scenes?
+1. Open the pattern to change.
+2. Click MANGLER at the top of DESIGN.
+3. Click OCTAVE.
+   The design opens, with a preview of the notes on the right.
+4. Click SPL.
+5. Change the number after CHANCE to 80.
+6. Click APPLY.
+   The preview shows more notes an octave up.
+7. Click USE.
+   The mangle is added to the pattern.
 
-## What makes the spiral turn?
+## Writing a command into a script
 
-To do this:
+To find a command without its name:
 
-1. In Script, open Pictures and choose Spiral. Press Preview and pause. Trace one stripe with your finger.
-2. Switch Spiral off. Can you follow that stripe back to where you started?
-3. Press Play. Raise Drift and watch the centre. Set Bands to one, then four. Which would you put behind a title?
-4. Open Marble and press Preview. Switch Hold colour on. Move Slant slowly, then release Hold colour. What moves each time?
+1. Click SCRIPT at the top of DESIGN.
+2. Click a topic under COMMANDS.
+   The browser opens.
+3. Click a section, such as CUES.
+4. Click a command.
+   The line under the columns says what it does.
+5. Click INSERT.
+   The command is in the script, with its arguments.
+6. Click RUN.
+   The song changes, and Undo takes it back.
 
-## Separate forward motion from spin
+## The parts of the page
 
-To do this:
+### Tools and designs
 
-1. Open Through the tube in Script under Pictures. Press Preview.
-2. Turn up Twist and follow a single check from the centre to the edge.
-3. Switch Rings on. What still moves? Try Twist again.
-4. Turn Rings off and pause. Widen the opening. Where are the checks packed closest together?
+Place: The top of the page, and the list on the left.
 
-## Change the walls of a tunnel
+NEW starts an empty design, or one from a short list. FACTORY opens a copy of a design that comes with the program. USE puts the design into the song. RENAME and DELETE are two icons, or items under MORE. After DELETE the slots that used the design play dry. The list on the left shows the cost of each design.
 
-To do this:
+Commands: [`design.tool`](cmd-design.md#design-tool), [`design.prog`](cmd-design.md#design-prog), [`design.newMenu`](cmd-design.md#design-newmenu), [`design.new`](cmd-design.md#design-new), [`design.openMenu`](cmd-design.md#design-openmenu), [`design.open`](cmd-design.md#design-open), [`design.rename`](cmd-design.md#design-rename), [`design.remove`](cmd-design.md#design-remove), [`design.use`](cmd-design.md#design-use), [`go.design`](cmd-view.md#go-design).
 
-1. Open Script, choose Pictures and preview Petals. Widen the opening until you can count the petals. Switch Rings on. Which way does your eye travel now?
-2. Open Marquee. Switch Diamond on and raise Bulb until the lights meet. Lower it until you can see four corners again.
-3. Pause Brickwork. Set Twist and Stagger to zero. Raise Stagger to 16 and watch every other row shift half a brick. Resume the preview.
-4. Save a scene and put it under a title in Sequence. Lower the picture layer's opacity until the lettering is easy to read.
-5. Each design costs five cycles per pixel before mixing. If the motion starts to skip, the built-in Tunnel uses three.
+### Rack, board and spl
 
-## Find the fold in a moving picture
+Place: Over the design, on the right.
 
-To do this:
+BOARD shows every node as a box. RACK shows a sound design as modules with knobs, sockets and coloured cables, and is the default for one. SPL shows the design as text. A change in one view is a change in all. TO SCRIPT opens the text on SCRIPT.
 
-1. In Script, open Pictures and choose Mirror. Press Preview.
-2. Use the channel button to find a picture with movement. Try PLASMA. The button changes the channel in the script.
-3. Pause. Switch between Source and Effect, or tap FX on the small display. Which half of the picture stayed still?
-4. Compare the cycle counts. Mirror adds one cycle for each pixel it reflects or keeps.
-5. Run puts Mirror on that channel. Undo brings the previous effect back.
+Commands: [`design.view`](cmd-design.md#design-view), [`design.script`](cmd-design.md#design-script).
 
-## Make a tremolo
+### The patch
 
-To do this:
+Place: The middle of the page, on BOARD.
 
-1. In Script, open Effects and choose Tremolo. Tap Preview on the small display.
-2. Press Dry. Now raise Depth to 100% and press Effect. Listen for the buzz fading to silence once a beat.
-3. Turn Pulse to 2x. Press Effect again. What doubled, the pitch or the number of swells?
-4. Press Run, then Use to put that pulse on the selected track.
+Drag a box by its title to move it. Click an output and then an input to connect them, or drag from one to the other. Click an input that has a cable to remove the cable. ADD lists the nodes. The trash button removes the selected node. The command design.dsp makes a whole patch from lists.
 
-## Plug a cable
+Commands: [`design.addMenu`](cmd-design.md#design-addmenu), [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design.md#design-select), [`design.move`](cmd-design.md#design-move), [`design.removeNode`](cmd-design.md#design-removenode), [`design.wire`](cmd-design.md#design-wire), [`design.unwire`](cmd-design.md#design-unwire), [`design.dsp`](cmd-design.md#design-dsp).
 
-To do this:
+### The rack
 
-1. Click an output on the right of a box.
-2. Click an input on the left of another box.
+Place: The middle of the page, on RACK.
 
-## Write a mangle
+Drag a knob to turn it. Drag from an output, on a dark plate, to an input to connect them. Click a connected input to remove its cable, or drag the plug to another place. Point at a cable to light it. ADD MODULE lists oscillators, filters, envelopes and other modules. A new module is not connected.
 
-To do this:
+Commands: [`design.module`](cmd-design.md#design-module), [`design.rackTake`](cmd-design.md#design-racktake).
 
-1. On SCRIPT, write a first line: mangle OCTAVES. Write a last line: end.
-2. Between them, name a knob and where it starts: knob CHANCE = 50.
-3. Then say what the note becomes: note = pick(dice(index) < CHANCE, note + 12, note).
-4. A formula reads note, vel, start, len, index, bar and root, and your knobs. A note of -1 is no note.
-5. RUN makes the design. On MANGLER DESIGN it is a patch, shown AS WRITTEN IN SPL, and USE plays it.
+### A big rack
 
-## Areas and controls
+Place: The bar over the rack.
 
-### VOICE PREVIEW
+FIND goes to a module by its name. Minus and plus change the size, FIT shows the whole rack, and 100% returns to full size. WIDE gives the rack the width of the page. The wheel scrolls. Ctrl or Cmd with the wheel changes the size. Drag the panel to move the rack.
 
-Script, Open, Voices.
+Commands: [`design.rackZoom`](cmd-design.md#design-rackzoom), [`design.rackFit`](cmd-design.md#design-rackfit), [`design.rackFind`](cmd-design.md#design-rackfind), [`design.rackFindMenu`](cmd-design.md#design-rackfindmenu), [`design.rackWide`](cmd-design.md#design-rackwide).
 
-Open Drawbar organ. On the small display, tap Preview. The line shows one cycle of sound. Each bar below it measures one harmonic. Turn Upper up and press Hear. Which bars appear? Choose an operator letter. USE ON replaces that operator and opens the new wave in Table. Undo restores the previous sound. On the small display choose Run, then Use.
+### Colourways
 
-### EFFECT PREVIEW
+Place: The right end of the bar over some racks.
 
-Script, Open, Effects.
+Chooses the colours of the panels, knobs and sockets. The script of the rack names those it can have, and a rack without any has no list. The choice stays with the design and changes nothing in the sound. A script declares one with design.look.
 
-Open Echo. On touch, tap Preview. Compare Dry and Effect. The lines mark beats. Move Delay from 4/16 to 3/16. Does the echo arrive before the beat? In Duck, press B HIT. Watch the lower trace dip. Raise Release to stretch the dip. Switch B off to compare. ADD TO saves the effect and opens it on the chosen track in Mix. On touch, choose Run, then Use. Undo reverses both edits.
+Commands: [`design.look`](cmd-design.md#design-look), [`design.rackLook`](cmd-design.md#design-racklook).
 
-### SCRIPT CONTROLS
+### Hear
 
-the preview in SCRIPT.
+Place: Over the design, on RACK and BOARD.
 
-Open Pictures in Script and preview Sundown. Switch Reflection off. The sun stays in the sky while the water goes dark. Find the three design.control lines. Each names a control, puts it in a group and connects it to a chip setting by number. Try moving Swell above Reflection. Preview again to see the new order.
+HEAR plays the design alone. A voice plays a note, and an effect plays a test sound through it. The button beside it, with TURN in its name, plays the design again each time you turn a knob or move a cable. It is off by default.
 
-See also: [`design.control`](cmd-design.md#design-control).
+Commands: [`design.hear`](cmd-design.md#design-hear), [`design.hearOn`](cmd-design.md#design-hearon).
 
-### TOOLS AND DESIGNS
+### The node and the knobs
 
-the left.
+Place: The right of the page.
 
-Open Effects in Script and run Tremolo. Run builds the design. Use adds it to the selected track. In Mix, change Depth and try bypass to compare the pulses with the original sound. You can use one design on several tracks, pads and groups. Each copy has its own settings. Deleting the design leaves those slots dry. Undo restores them together.
+Shows the settings of the selected node, each with its range on a bar. Double-click the value to type one. With MORE and no node selected, the panel lists the four knobs of the design. Click a knob to rename it. A design with a panel of its own shows those controls instead.
 
-See also: [`design.tool`](cmd-design.md#design-tool), [`design.prog`](cmd-design.md#design-prog), [`design.newMenu`](cmd-design.md#design-newmenu), [`design.new`](cmd-design.md#design-new), [`design.openMenu`](cmd-design.md#design-openmenu), [`design.open`](cmd-design.md#design-open), [`design.rename`](cmd-design.md#design-rename), [`design.remove`](cmd-design.md#design-remove).
+Commands: [`design.param`](cmd-design.md#design-param), [`design.knob`](cmd-design.md#design-knob), [`design.setting`](cmd-design.md#design-setting), [`design.edit`](cmd-design.md#design-edit).
 
-### THE PATCH
+### The microcode
 
-the middle.
+Place: The right of the page, under MORE.
 
-The boxes and their cables. Drag a box by its title. Click an output, then an input, to plug a cable; click a plugged input to pull its cable. Amber cables carry signal, blue ones carry control. ADD adds a box; the bin removes the one picked. In SPL, design.dsp builds a patch like this from lists of nodes and wires.
+Lists the instructions that the design becomes, with the number of steps and cycles. HIDE folds it away. In an effect written in SPL, each instruction has the number of its line. PATH, over such an effect, draws the way of the sound. Click a box in it to find its line.
 
-See also: [`design.addMenu`](cmd-design.md#design-addmenu), [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design.md#design-select), [`design.move`](cmd-design.md#design-move), [`design.removeNode`](cmd-design.md#design-removenode), [`design.wire`](cmd-design.md#design-wire), [`design.unwire`](cmd-design.md#design-unwire), [`design.dsp`](cmd-design.md#design-dsp).
+Commands: [`design.code`](cmd-design.md#design-code), [`design.path`](cmd-design.md#design-path).
 
-### THE NODE, THE KNOBS, THE MICROCODE
+### Your blocks
 
-the right.
+Place: ADD, on MUSIC FX.
 
-Open an effect with the pencil in Mix. ON shows the insert you picked: choose another copy to adjust or bypass it. For shared SPL effects, choose This insert or All. For a pad or group, play the song and try Solo. Below are the instructions the DSP runs and how much time they take: HIDE folds them away, MICROCODE brings them back. PATH draws the way the sound goes.
+SAVE BLOCK keeps a whole effect as one node, under a name you type. The block then comes first in the ADD list of every sound design, with four knobs. A design keeps a copy of the block, so to delete the block later does not change it.
 
-See also: [`design.param`](cmd-design.md#design-param), [`design.knob`](cmd-design.md#design-knob), [`design.setting`](cmd-design.md#design-setting), [`design.edit`](cmd-design.md#design-edit), [`design.code`](cmd-design.md#design-code), [`design.path`](cmd-design.md#design-path).
+Commands: [`design.block.save`](cmd-design.md#design-block-save), [`design.block.add`](cmd-design.md#design-block-add), [`design.block.remove`](cmd-design.md#design-block-remove).
 
-### YOUR BLOCKS
+### Formula
 
-ADD, at the top.
+Place: ADD, then EXPR.
 
-Keep a music effect design as a block of your own: SAVE BLOCK names it. It then heads ADD in every sound design, one box with four knobs wired to the insert knobs inside. A design using a block keeps its own copy, so deleting the block changes nothing already made.
+A node that calculates what you type. A and B are its inputs, and K1 to K4 the knobs, 0 to 1. It reads the signs of arithmetic, brackets, and functions such as LOWPASS(A, HZ, Q), DELAY, LFO, SINE, DRIVE, CLIP, FOLLOW, LADDER and SVF. In a voice, GATE() and VELOCITY() read the note.
 
-See also: [`design.block.save`](cmd-design.md#design-block-save), [`design.block.add`](cmd-design.md#design-block-add), [`design.block.remove`](cmd-design.md#design-block-remove).
+Commands: [`design.formula`](cmd-design.md#design-formula).
 
-### FORMULA
+### As spl
 
-ADD, then the picked box.
+Place: The middle of the page, on SPL.
 
-A FORMULA box is the nodes its formula spells. A and B are what is cabled in, K1 to K4 the knobs (0 to 1); + - * / and brackets; LOWPASS(A, HZ, Q), HIGHPASS, ALLPASS, DELAY, LFO, SINE, DRIVE, CLIP, ABS, SMOOTH, FOLLOW, MIX, NOISE(); the rack blocks LADDER, SVF, DIODE, COMB, FOLD, SLEW, QUANT, SH, LPG, FUNC, VCO, DRIFT; in a voice GATE() and VELOCITY(). It compiles to what patching by hand makes.
+APPLY makes the design from the text, and REVERT returns to the design as it was. Until APPLY the text is a draft and the song does not change. When several slots use one effect, a choice of This insert or All says which of them to change. Lines that start with control name the knobs.
 
-See also: [`design.formula`](cmd-design.md#design-formula).
+Commands: [`design.textDraft`](cmd-design.md#design-textdraft), [`design.text`](cmd-design.md#design-text), [`design.textRevert`](cmd-design.md#design-textrevert).
 
-### THE RACK
+### Test an spl effect
 
-over the patch, at the right.
+Place: The right of the page, on an effect in SPL.
 
-A sound design drawn a second way. BOARD is every node and cable. RACK is the same patch as modules: a faceplate each, with its knobs, its jacks (outputs on dark plates) and coloured cables. Drag a knob to turn it; click an output jack, then an input, to plug a cable; click a cabled input to pull it. TO SCRIPT writes the patch as the SPL that makes it. In the console, rack reads the cables.
+Shows the test sound before and after the effect. BUZZ plays a steady sound, or a short HIT. DRY and EFFECT compare the two. With the effect in use on a track, TEST exchanges the track for the test sound, and LIVE returns. At the keyboard, LOOP repeats the sound, and SWEEP runs a sine from 40 Hz to 10 kHz.
 
-See also: [`design.view`](cmd-design.md#design-view), [`design.script`](cmd-design.md#design-script).
+Commands: [`design.listen`](cmd-design.md#design-listen), [`design.preview`](cmd-design.md#design-preview), [`design.signal`](cmd-design.md#design-signal).
 
-### A BIG RACK
+### Picture colours
 
-RACK, the bar over a big rack.
+Place: Over the preview, on VIDEO FX.
 
-A big rack gets a bar: FIND goes to a module by name, minus and plus zoom, FIT shows it whole, 100% its own size, WIDE gives it the page. The wheel scrolls, a drag on the panel moves it, Ctrl or Cmd with the wheel zooms. Point at a cable to light it. A tag at the edge goes to an end off the view. Hold a cable at an edge to scroll. On LO-RES tap an output, then an input.
+Chooses the palette of the picture, such as RAINBOW, ICE, SUNSET or MONO. OWN makes the colours from the seed of the layer. The preview shows the picture in motion. On WIPE the preview is a map: the dark parts change first.
 
-See also: [`design.rackZoom`](cmd-design.md#design-rackzoom), [`design.rackFit`](cmd-design.md#design-rackfit), [`design.rackFind`](cmd-design.md#design-rackfind), [`design.rackFindMenu`](cmd-design.md#design-rackfindmenu), [`design.rackWide`](cmd-design.md#design-rackwide), [`design.rackTake`](cmd-design.md#design-racktake).
+Commands: [`design.palette`](cmd-design.md#design-palette).
 
-### COLOURWAYS
+### Modular
 
-RACK, the right end of the bar over the rack.
+Place: SOUND, the kind of an operator.
 
-A rack wears its style's colours: the big black cabinet's silver knobs and jacks, the cream cabinet's coloured caps and banana jacks. Its script declares the colourways it may wear, and the pick on the bar chooses one, kept with the rack. Cables keep their colours on every one. On LO-RES the colourway shows over the list of modules, a button each.
+MODULAR gives an operator a rack for its sound. The rack opens as a design under VOICE, and LIVE is on, so the track plays the rack itself and each knob is heard at once. With LIVE off, the operator plays waves printed from the design. NOTE, ARP and PHRASE play the track for a test.
 
-See also: [`design.look`](cmd-design.md#design-look), [`design.rackLook`](cmd-design.md#design-racklook).
+Commands: [`op.modular`](cmd-op.md#op-modular).
 
-### HEAR A DESIGN
+### Script
 
-over the patch, beside RACK and BOARD.
+Place: The last button at the top.
 
-HEAR plays a sound design as it stands, with no track. A voice design plays a note, as a track would. An effect design gets the test buzz. Turn on AS I TURN and the design plays again each time you turn a knob or move a cable. Both buttons show on BOARD and RACK, not on SPL.
+A page for text in SPL, with the commands on the left and the result on the right. RUN runs the script, as one step of undo. OPEN lists the scripts that come with the program, in folders. EXAMPLE writes a short one. The field finds a word. A rhythm made with SPL on NOTES keeps its source here.
 
-See also: [`design.hear`](cmd-design.md#design-hear), [`design.hearOn`](cmd-design.md#design-hearon).
+Commands: [`design.source`](cmd-design.md#design-source), [`design.program`](cmd-design.md#design-program).
 
-### MODULAR
+### Commands
 
-SOUND, an operator; then RACK, ADD MODULE.
+Place: The left of SCRIPT.
 
-On SOUND, click an operator's kind and choose MODULAR, then a rack. The rack is built as a voice design and the operator plays it LIVE, so you hear each knob and cable as it moves. On DESIGN, in RACK view, ADD MODULE lists oscillators, filters and envelopes. Pick one and it lands at the right of the rack, unpatched. Cable it in to hear it.
+Fifteen topics hold every command. Click a topic to open the browser, with its sections, commands and arguments in columns. The line under them shows the command as text and says what it does. INSERT writes it into the script and does not run it. The arrow keys move, and Escape closes.
 
-See also: [`op.modular`](cmd-op.md#op-modular), [`design.module`](cmd-design.md#design-module).
+### Completing a word
 
-### AS SPL
+Place: SCRIPT and SPL.
 
-In Mix, open the pencil beside an SPL effect. Change a control label. On touch, OK keeps the draft. For shared effects, This insert (This one on touch) saves a separate program. All updates every copy. Each takes one undo step. Revert drops your edits. To rearrange the panel, move the control lines. Moving knob lines changes which sounds the controls affect.
+Type the start of a command, a knob or a function, and press Tab to finish the word. Tab indents selected lines, and Shift-Tab moves them back. One step of undo removes a completion. On the small screen, a TAB key stands beside SPACE.
 
-See also: [`design.textDraft`](cmd-design.md#design-textdraft), [`design.text`](cmd-design.md#design-text), [`design.textRevert`](cmd-design.md#design-textrevert).
+### Voice preview
 
-### TEST AN SPL EFFECT
+Place: The right of SCRIPT, for a script from VOICES.
 
-DESIGN, with an SPL effect open.
+Shows one period of the wave, with a bar for each harmonic. HEAR plays it, and the bars under it change the settings. The arrow restores those of the script. OPERATOR chooses A to D. USE ON replaces that operator of the selected track.
 
-Open an SPL effect with the pencil in MIX. TEST swaps the live insert for a separate test signal. LIVE swaps back. The knobs under the preview change the draft before you apply it. On the keyboard strip, LOOP repeats the test sound. SWEEP runs a sine from 40 Hz to 10 kHz and back. Play a key to hold one pitch. With a voice open, HOLD sustains a note while you adjust it.
+### Effect preview
 
-See also: [`design.listen`](cmd-design.md#design-listen), [`design.preview`](cmd-design.md#design-preview), [`design.signal`](cmd-design.md#design-signal).
+Place: The right of SCRIPT, for a script from EFFECTS.
 
-### COMPLETE A WORD
+Shows the test sound before and after the effect, with lines on the beats. DRY and EFFECT play the two. The picture and the bars change the settings. ADD TO saves the effect under MUSIC FX and puts it on the selected track. Undo takes back both.
 
-Script or SPL.
+### Picture preview
 
-Type song.bp and press TAB to finish song.bpm. On the small display, tap TAB beside SPACE. Try the first few letters of a knob or a function from a library you use. TAB also indents selected lines. Shift-Tab moves them back. Undo removes a completion in one step.
+Place: The right of SCRIPT, for a script from PICTURES.
 
-### COMMAND BROWSER
+PREVIEW plays the picture without a change to the song, and PAUSE stops it. TO LAYER chooses the layer that RUN writes to. The bars change the settings. The line under the picture shows how much of the budget it uses.
 
-Design, Script, Commands.
+### Save scene
 
-Choose Video, then Cues, then vid.cueAdd. Check bar and watch the line below change. Insert writes it without running it. Use the arrow keys to browse and Escape to leave. The down arrow shrinks the browser. The columns beside the X show all sections. Drag the bottom scrollbar to see more. On the small display choose Open, then Insert command.
+Place: The right of SCRIPT, during a picture preview.
 
-### PICTURE COLOURS
+Keeps the picture, with its settings, under SCENES on VID. It does not place the picture in the song. Save it again with other settings for a second scene. The command design.pixel makes the picture from a list of nodes.
 
-Design, Script, Open, Pictures, Munching Squares.
+Commands: [`design.pixel`](cmd-design.md#design-pixel).
 
-Preview the squares. Change RAINBOW to ICE and preview again. Which edges stand out now? On the Design board, pick colours above the picture. Try SUNSET for warm bands or MONO to judge light and shade. OWN makes colours from the layer seed.
+### Script controls
 
-See also: [`design.palette`](cmd-design.md#design-palette).
+Place: The text of a script.
 
-### SAVE SCENE
+A line with design.control describes one knob of the panel: its number, its label, its group, its range, its unit and its tip. The order of the lines is the order on the panel. A script without such lines shows its knobs by number.
 
-Design, Script, Open, Pictures, Rings.
+Commands: [`design.control`](cmd-design.md#design-control).
 
-Preview Rings. Pause the picture and raise Density. Where do the bands turn back? Each row in design.pixel adds an operation. Follow X and Y down to DIST, which measures how far a pixel lies from the centre. Choose Save Scene (Save on the small display). Try a different density and save again. Find both takes in Video, Scenes. Run replaces the picture on the selected layer.
+### Script icons
 
-See also: [`design.pixel`](cmd-design.md#design-pixel).
+Place: The pencil at the top of SCRIPT.
 
-### PICTURE PREVIEW
+Chooses a picture for the script. The name of the icon goes into the first lines of the text, with the title and the author. The icon then shows in the lists of scripts.
 
-Design, Script, Open, Pictures.
+## Related topics
 
-Preview Four corners. Count one beat per edge. Set Bars to 2 and count again. Drag Step to pause, or drag the picture on the small screen. Run keeps the scene. In Motion, choose Script to bring back the controls. Update keeps your changes. If you moved a shape by hand, choose Copy and then Run to keep both scenes.
-
-### SCRIPT ICONS
-
-Script, top right.
-
-Choose the pencil in the Script title bar, then a group and a picture. On a small screen tap OPEN, then Choose script icon. The first lines of the script hold its icon name and optional title, author and listening tip. Open Help and choose Icons to redraw the picture on this device.
-
-### SCRIPT
-
-the tool at the foot of TOOLS.
-
-Select a few hits in Notes and try Drifting rhythm from SPL. Hear the cycle, then make a SUB. The first loop keeps your rhythm. Each variation moves the selected hits. Open the source beside Repeats. On the small display, open MORE then SCRIPT. Tap a line to edit. Use #+= for symbols and LINE for a new line. OK keeps the edit. CANCEL drops it. RUN plays the script.
-
-See also: [`design.source`](cmd-design.md#design-source), [`design.program`](cmd-design.md#design-program).
+- [The effects rack](../effects-rack.md)
+- [Modular racks](../racks.md)
+- [SPL, a tour](../spl.md)
+- [Picture programs](../spl-pictures.md)
+- [The mangle block](../spl-mangles.md)

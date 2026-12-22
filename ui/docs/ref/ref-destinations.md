@@ -2,15 +2,36 @@
 
 <!-- reference -->
 
-## 
+Lists every control that a route or a lane can move, by group.
 
-Table: Controls of 
+A destination is the control at the far end of a route. The source adds to its setting, and the amount sets how far. The range in the table is the range of the control, and the result stays inside it. A control with a word under **Needs** does something only when the sound has that part.
+
+```spl alone
+mod.wire src="LFO 1" dst="CUTOFF" amt=40
+mod.wire src="VELOCITY" dst="OP A LEVEL" amt=60
+```
+
+```result
+song.tracks[0].kit[0].mod[1].src: was 0, now 5
+song.tracks[0].kit[0].mod[1].dst: was "OFF", now "OP A LEVEL"
+song.tracks[0].kit[0].mod[1].amt: was 0, now 60
+```
+
+## OFF
+
+Moves nothing. A route set to OFF stays in its slot and does no work.
+
+Table: Controls of OFF
 
 | Control | Range | Function |
 | --- | --- | --- |
 | **OFF** | 0 to 127 | Moves **OFF**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`mod.remove`](cmd-modulation.md#mod-remove), [Modulation sources](ref-sources.md).
+
 ## OP A
+
+Moves the controls of operator A alone.
 
 Table: Controls of OP A
 
@@ -48,7 +69,11 @@ Table: Controls of OP A
 | **OP A ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Y**. |
 | **OP A ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP A ORIGIN Z**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
 ## OP B
+
+Moves the controls of operator B alone.
 
 Table: Controls of OP B
 
@@ -86,7 +111,11 @@ Table: Controls of OP B
 | **OP B ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Y**. |
 | **OP B ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP B ORIGIN Z**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
 ## OP C
+
+Moves the controls of operator C alone.
 
 Table: Controls of OP C
 
@@ -124,7 +153,11 @@ Table: Controls of OP C
 | **OP C ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Y**. |
 | **OP C ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP C ORIGIN Z**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
 ## OP D
+
+Moves the controls of operator D alone.
 
 Table: Controls of OP D
 
@@ -162,7 +195,11 @@ Table: Controls of OP D
 | **OP D ORIGIN Y** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Y**. |
 | **OP D ORIGIN Z** | -127 to 127 | **CUBE** operator | Moves **OP D ORIGIN Z**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Operators](ref-operators.md), [The sound of a track](../sound.md).
+
 ## VOICE
+
+Moves the whole note, every operator at once.
 
 Table: Controls of VOICE
 
@@ -187,7 +224,11 @@ Table: Controls of VOICE
 | **ACCENT** | 0 to 100 | **ACCENT** operator | Moves **ACCENT**. |
 | **SLOP** | 0 to 100 |  | Moves **SLOP**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [Modulation](../modulation.md).
+
 ## FILTER
+
+Moves the controls of the filter of each note.
 
 Table: Controls of FILTER
 
@@ -201,7 +242,11 @@ Table: Controls of FILTER
 | **GRIT** | 0 to 127 |  | Moves **GRIT** in whole steps. |
 | **FILTER SHAPE** | 0 to 127 | **SHAPE** operator | Moves **FILTER SHAPE**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Filters](ref-filters.md), [Filters](../filters.md).
+
 ## AMP
+
+Moves the level of the whole sound.
 
 Table: Controls of AMP
 
@@ -209,7 +254,11 @@ Table: Controls of AMP
 | --- | --- | --- |
 | **PATCH LEVEL** | 0 to 127 | Moves **PATCH LEVEL**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Modulation sources](ref-sources.md), [The sound of a track](../sound.md).
+
 ## ENVELOPES
+
+Moves the times and the levels of the two envelopes. A route from VELOCITY or KEY sets them for each note.
 
 Table: Controls of ENVELOPES
 
@@ -224,7 +273,11 @@ Table: Controls of ENVELOPES
 | **MOD ENV S** | 0 to 100 | **MENV** operator | Moves **MOD ENV S**. |
 | **MOD ENV R** | 0 to 60000 | **MENV** operator | Moves **MOD ENV R**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`env.value`](cmd-modulation.md#env-value), [Modulation](../modulation.md).
+
 ## LFOS
+
+Moves the LFOs themselves. LFO 1 on the rate of LFO 2 speeds it up and slows it down.
 
 Table: Controls of LFOS
 
@@ -251,7 +304,11 @@ Table: Controls of LFOS
 | **LFO 3 GLIDE** | 0 to 100 | **LFO3G** operator | Moves **LFO 3 GLIDE**. |
 | **LFO 4 GLIDE** | 0 to 100 | **LFO4G** operator | Moves **LFO 4 GLIDE**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [LFO shapes and rates](ref-lfo.md), [Modulation](../modulation.md).
+
 ## DAC
+
+Moves the converters of the track, which make it sound older.
 
 Table: Controls of DAC
 
@@ -262,7 +319,11 @@ Table: Controls of DAC
 | **RATE** | 0 to 3 | Moves **RATE** in whole steps. |
 | **CRUSH** | 0 to 100 | Moves **CRUSH**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Aging and loss](../aging.md).
+
 ## SPEECH
+
+Moves the speech of a voice operator: its speed, its size, its vibrato and its glide.
 
 Table: Controls of SPEECH
 
@@ -273,7 +334,11 @@ Table: Controls of SPEECH
 | **SPEECH VIB** | 0 to 100 | **SING** operator | Moves **SPEECH VIB**. |
 | **SPEECH GLIDE** | 0 to 100 | **SING** operator | Moves **SPEECH GLIDE**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
+
 ## SINGER
+
+Moves the throat and the manner of a singing voice.
 
 Table: Controls of SINGER
 
@@ -302,7 +367,11 @@ Table: Controls of SINGER
 | **WHISTLE** | 0 to 100 | **SING** operator | Moves **WHISTLE**. |
 | **WHISTLE N** | 2 to 16 | **WHISTLE** operator | Moves **WHISTLE N**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Singing voices](ref-voices.md), [`voices`](lib-course.md#voices).
+
 ## CHOIR
+
+Moves how the singers of a choir differ from each other and where they stand.
 
 Table: Controls of CHOIR
 
@@ -314,7 +383,11 @@ Table: Controls of CHOIR
 | **BLEND** | 0 to 100 | **CHOIR** operator | Moves **BLEND**. |
 | **STAGE** | 0 to 100 | **CHOIR** operator | Moves **STAGE**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`voice.singers`](cmd-voice.md#voice-singers), [`voices`](lib-course.md#voices).
+
 ## TRACK/MIX
+
+Moves the mixer channel of the track.
 
 Table: Controls of TRACK/MIX
 
@@ -337,7 +410,11 @@ Table: Controls of TRACK/MIX
 | **TRACK ELEVATION** | -90 to 90 | Moves **TRACK ELEVATION**. |
 | **TRACK DISTANCE** | 0.5 to 50 | Moves **TRACK DISTANCE**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [Mixing](../mixing.md).
+
 ## INSERTS
+
+Moves the controls of the three inserts by number. What P1 does depends on the insert, and the pages of the inserts list them in this order.
 
 Table: Controls of INSERTS
 
@@ -398,7 +475,11 @@ Table: Controls of INSERTS
 | **INSERT 3 P15** | 0 to 100 | **USER** operator | Moves **INSERT 3 P15**. |
 | **INSERT 3 P16** | 0 to 100 | **USER** operator | Moves **INSERT 3 P16**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [The effects rack, one by one](../effects-rack.md).
+
 ## PADS
+
+Moves the level, the place and the sends of each drum pad, or mutes it. A lane can mute a pad, and a route cannot.
 
 Table: Controls of PADS
 
@@ -453,7 +534,11 @@ Table: Controls of PADS
 | **PAD 8 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND B**. |
 | **PAD 8 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND C**. |
 
+See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits and pads](../drum-kits.md).
+
 ## DRIVER
+
+Moves the player of a chip track: its speed, its vibrato and its slides between notes.
 
 Table: Controls of DRIVER
 
@@ -465,7 +550,11 @@ Table: Controls of DRIVER
 | **VIB DELAY** | 0 to 255 | **DRIVER** operator | Moves **VIB DELAY**. |
 | **PORTAMENTO** | 0 to 400 | **DRIVER** operator | Moves **PORTAMENTO**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Chip sounds and the music driver](../chips.md).
+
 ## EFFECTS
+
+Moves the controls of the three effect slots that all tracks share. P1 to P4 are the controls in the order the effect shows them.
 
 Table: Controls of EFFECTS
 
@@ -484,7 +573,11 @@ Table: Controls of EFFECTS
 | **FX C P3** | 0 to 100 | Moves **FX C P3**. |
 | **FX C P4** | 0 to 100 | Moves **FX C P4**. |
 
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Send effects](ref-effects.md), [Mixing](../mixing.md).
+
 ## VIDEO
+
+Moves the four pictures of the video, so that a track can move an image. The range is how far the control moves from its own setting.
 
 Table: Controls of VIDEO
 
@@ -522,3 +615,11 @@ Table: Controls of VIDEO
 | **VID 4 ROT Y** | -360 to 360 | Moves **VID 4 ROT Y**. |
 | **VID 4 ROT Z** | -360 to 360 | Moves **VID 4 ROT Z**. |
 | **VID 4 SPEED** | -128 to 128 | Moves **VID 4 SPEED**. |
+
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Scenes, layers and transitions](../video.md), [Modulation](../modulation.md).
+
+## Related topics
+
+- [Modulation](../modulation.md)
+- [Automation](../automation.md)
+- [The sound of a track](../sound.md)

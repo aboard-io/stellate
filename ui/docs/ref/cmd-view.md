@@ -2,55 +2,61 @@
 
 <!-- reference -->
 
-View and page commands.
+These commands choose what the screen shows and set the options of the machine as a whole. The commands that start with `go` open the pages of the full machine.
+
+A command that opens a page changes the screen and not the song. In a script it is useful before a command that needs its page.
+
+The commands that start with `machine` change the song: the choice is kept in it, so the song sounds the same on another computer. All but `machine.dac` turn an option on, or off again if it was on.
+
+The commands that start with `icon` belong to the icon editor. All but `icon.edit` need an open icon.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`app.about`](#app-about) | Keys and credits. |
-| [`dialog.answer`](#dialog-answer) | Answer the question. |
-| [`go.arrange`](#go-arrange) | Arrange the song as a chain of scenes, or perform it live. |
-| [`go.audio`](#go-audio) | Clips of recorded audio on the bars: record, import, edit. |
-| [`go.band`](#go-band) | Make a song from a genre, or mix a genre into this one. |
-| [`go.chip`](#go-chip) | Chip voices and tracker macros, a tick at a time. |
-| [`go.chords`](#go-chords) | Edit the song's chord sequences. |
-| [`go.design`](#go-design) | Effects, mangles, voices, scripts. |
-| [`go.dj`](#go-dj) | Two decks and a mixer: beatmatch, crossfade, swap the bass. |
-| [`go.driver`](#go-driver) | The music driver: arps, waves, pulse and filter, a tick at a time. |
-| [`go.files`](#go-files) | Songs, presets and init. |
-| [`go.help`](#go-help) | The manual: every page, control and icon explained. |
-| [`go.looper`](#go-looper) | Four loops from the input, locked to the bars. |
-| [`go.memory`](#go-memory) | The ROM, the RAM and the card's disk as they fill. |
-| [`go.mix`](#go-mix) | Levels, sends, inserts, effects and the master. |
-| [`go.mod`](#go-mod) | LFOs, mod envelope and mod matrix. |
-| [`go.notes`](#go-notes) | Write a pattern: piano roll, drum grid or steps. |
-| [`go.place`](#go-place) | Where each track sits around you: ears or speakers. |
-| [`go.sample`](#go-sample) | Browse, chop, import and record samples. |
-| [`go.sound`](#go-sound) | The track's sound: algorithm, operators, filter. |
-| [`go.studios`](#go-studios) | Small rooms with chosen instruments, a surface to play them and a lesson. |
-| [`go.table`](#go-table) | Build wave cubes, see them every way at once and draw paths through them. |
-| [`go.vid`](#go-vid) | Make a picture, layer it over the music and time the transitions. |
-| [`go.zones`](#go-zones) | Key zones, MIDI out and the clock. |
-| [`icon.action`](#icon-action) | Edit this icon. |
-| [`icon.edit`](#icon-edit) | Draw this icon and try it on a button. |
-| [`icon.ink`](#icon-ink) | Paint with this colour. |
-| [`icon.stroke`](#icon-stroke) | Draw on the grid. Right-click to erase. |
-| [`icon.tool`](#icon-tool) | Choose a drawing tool. |
-| [`library.keep`](#library-keep) | Keep this pattern in THE LIBRARY, with the factory's drum patterns and themes. |
-| [`library.open`](#library-open) | Drum patterns and themes from every genre, and yours: pick one for this pattern. |
-| [`list.choose`](#list-choose) | Choose a row. |
-| [`machine.archive`](#machine-archive) | Put THE ARCHIVE CARD in: old voices and dance hits, as samples. |
-| [`machine.dac`](#machine-dac) | The song's converter, for every track whose own is SONG. |
-| [`machine.dsp`](#machine-dsp) | DSP-88 rev B, as older songs sounded: rev C is a lusher SHIMMER and ENSEMBLE. |
-| [`machine.expanded`](#machine-expanded) | EXPANDED is in: twice the slots, 8 MB of RAM and a disk. |
-| [`machine.gm`](#machine-gm) | Put THE GM CARD in: the 128 General MIDI sounds and a drum kit. |
-| [`machine.led`](#machine-led) | A fixed 3.3 kHz low-pass on the output, as an old computer's. |
-| [`patch.value`](#patch-value) | A voice setting. |
-| [`text.type`](#text-type) | Type. Enter keeps it, Escape cancels. |
-| [`view.lores`](#view-lores) | Switch to LO-RES. |
-| [`view.more`](#view-more) | Show what is set less often. |
-| [`view.scroll`](#view-scroll) | Scroll. |
+| [`app.about`](#app-about) | Shows the main keys of the computer keyboard, and the credits. |
+| [`dialog.answer`](#dialog-answer) | The button that answers a question on the screen. |
+| [`go.arrange`](#go-arrange) | Opens the ARRANGE page, where the scenes and sections of the song are put in order. |
+| [`go.audio`](#go-audio) | Opens the AUDIO page, where recordings are placed on the bars of an audio track. |
+| [`go.band`](#go-band) | Opens the COMPOSE page, which makes a song from a genre or adds parts of a genre to this song. |
+| [`go.chip`](#go-chip) | Opens the CHIP page, for the voices of old sound chips and their macros. |
+| [`go.chords`](#go-chords) | Opens the CHORDS page, where the chord sequences of the song are written. |
+| [`go.design`](#go-design) | Opens the DESIGN page, for building effects, mangles, voices and scripts of your own. |
+| [`go.dj`](#go-dj) | Opens the DJ page: two decks and a mixer, for playing songs into each other. |
+| [`go.driver`](#go-driver) | Opens the DRIVER page, which moves the pitch, wave, pulse width and filter of a track many times in each step. |
+| [`go.files`](#go-files) | Opens the FILES page, with the disk box, the presets and the parts that can be started again. |
+| [`go.help`](#go-help) | Opens the HELP page, with the manual. |
+| [`go.looper`](#go-looper) | Opens the LOOPER page: four loops that you record from the input, in time with the bars. |
+| [`go.memory`](#go-memory) | Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk. |
+| [`go.mix`](#go-mix) | Opens the MIX page: the levels, places, sends, inserts and effects of the tracks. |
+| [`go.mod`](#go-mod) | Opens the MOD page, where low frequency oscillators and envelopes are connected to the settings of a sound. |
+| [`go.notes`](#go-notes) | Opens the NOTES page, to write the pattern of the selected track. |
+| [`go.place`](#go-place) | Opens the PLACE page, which sets where each track sounds around the listener. |
+| [`go.sample`](#go-sample) | Opens the SAMPLE page, to browse, cut, import and record sounds. |
+| [`go.sound`](#go-sound) | Opens the SOUND page, with the operators, the envelope and the filter of the selected track. |
+| [`go.studios`](#go-studios) | Opens the STUDIOS page: small studios, each with a few instruments, a surface to play and a lesson. |
+| [`go.table`](#go-table) | Opens the CUBE page, where the wavetables of an operator are built and a path is drawn through them. |
+| [`go.vid`](#go-vid) | Opens the VID page, for pictures that play with the music. |
+| [`go.zones`](#go-zones) | Opens the MIDI page, for key zones, MIDI out and the clock. |
+| [`icon.action`](#icon-action) | Changes the whole drawing in the icon editor, or takes a drawing back or into use. |
+| [`icon.edit`](#icon-edit) | Opens an icon in the icon editor, a page of the manual. |
+| [`icon.ink`](#icon-ink) | Chooses the color for drawing in the icon editor. |
+| [`icon.stroke`](#icon-stroke) | Draws on the open icon with the chosen tool and color. |
+| [`icon.tool`](#icon-tool) | Chooses the drawing tool of the icon editor. |
+| [`library.keep`](#library-keep) | Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE. |
+| [`library.open`](#library-open) | Opens the library on the FILES page: drum patterns and themes from every genre, and your own. |
+| [`list.choose`](#list-choose) | The act of choosing a row in a list. |
+| [`machine.archive`](#machine-archive) | Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. |
+| [`machine.dac`](#machine-dac) | Sets the converter of the song, the stage that gives a sound its last color. |
+| [`machine.dsp`](#machine-dsp) | Changes between two versions of the effects SHIMMER and ENSEMBLE. |
+| [`machine.expanded`](#machine-expanded) | Gives the song 512 places for notes and 8 MB for samples, or goes back to 256 and 2 MB. |
+| [`machine.gm`](#machine-gm) | Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. |
+| [`machine.led`](#machine-led) | Turns a filter on the output on or off. |
+| [`patch.value`](#patch-value) | Sets one value of the sound of the selected track, or of the selected pad on a drum track. |
+| [`text.type`](#text-type) | The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. |
+| [`view.lores`](#view-lores) | Changes between the large display and the LO-RES display, which has fewer and larger controls for a small screen or a finger. |
+| [`view.more`](#view-more) | Opens or closes a group of controls that are used less often, as **MORE** and **LESS** do. |
+| [`view.scroll`](#view-scroll) | The act of moving a page or a list that is longer than the screen. |
 
 ## app.about
 
@@ -58,7 +64,15 @@ Table: Commands on this page
 app.about
 ```
 
-Keys and credits.
+Shows the main keys of the computer keyboard, and the credits.
+
+```spl alone
+app.about
+```
+
+The song does not change.
+
+See also: [`go.help`](cmd-view.md#go-help).
 
 ## dialog.answer
 
@@ -66,7 +80,15 @@ Keys and credits.
 dialog.answer
 ```
 
-Answer the question.
+The button that answers a question on the screen. Alone in a script it does nothing.
+
+```spl alone
+dialog.answer
+```
+
+The song does not change.
+
+See also: [`list.choose`](cmd-view.md#list-choose).
 
 ## go.arrange
 
@@ -74,9 +96,15 @@ Answer the question.
 go.arrange
 ```
 
-Arrange the song as a chain of scenes, or perform it live.
+Opens the ARRANGE page, where the scenes and sections of the song are put in order.
 
-See also: [`go.audio`](cmd-view.md#go-audio), [`go.band`](cmd-view.md#go-band).
+```spl alone
+go.arrange
+```
+
+The song does not change.
+
+See also: [`section.add`](cmd-arrange.md#section-add), [The timeline](../timeline.md).
 
 ## go.audio
 
@@ -84,9 +112,15 @@ See also: [`go.audio`](cmd-view.md#go-audio), [`go.band`](cmd-view.md#go-band).
 go.audio
 ```
 
-Clips of recorded audio on the bars: record, import, edit.
+Opens the AUDIO page, where recordings are placed on the bars of an audio track.
 
-See also: [`go.arrange`](cmd-view.md#go-arrange), [`go.band`](cmd-view.md#go-band), [`go.chip`](cmd-view.md#go-chip).
+```spl alone
+go.audio
+```
+
+The song does not change.
+
+See also: [`go.sample`](cmd-view.md#go-sample), [`go.looper`](cmd-view.md#go-looper).
 
 ## go.band
 
@@ -94,9 +128,15 @@ See also: [`go.arrange`](cmd-view.md#go-arrange), [`go.band`](cmd-view.md#go-ban
 go.band
 ```
 
-Make a song from a genre, or mix a genre into this one.
+Opens the COMPOSE page, which makes a song from a genre or adds parts of a genre to this song.
 
-See also: [`go.arrange`](cmd-view.md#go-arrange), [`go.audio`](cmd-view.md#go-audio), [`go.chip`](cmd-view.md#go-chip), [`go.chords`](cmd-view.md#go-chords).
+```spl alone
+go.band
+```
+
+The song does not change.
+
+See also: [Genres and the composer](../genres.md), [`go.arrange`](cmd-view.md#go-arrange).
 
 ## go.chip
 
@@ -104,9 +144,16 @@ See also: [`go.arrange`](cmd-view.md#go-arrange), [`go.audio`](cmd-view.md#go-au
 go.chip
 ```
 
-Chip voices and tracker macros, a tick at a time.
+Opens the CHIP page, for the voices of old sound chips and their macros.
 
-See also: [`go.audio`](cmd-view.md#go-audio), [`go.band`](cmd-view.md#go-band), [`go.chords`](cmd-view.md#go-chords), [`go.design`](cmd-view.md#go-design).
+```spl alone
+track.select t=2
+go.chip
+```
+
+The song does not change.
+
+See also: [`go.driver`](cmd-view.md#go-driver), [Chip sounds and the music driver](../chips.md).
 
 ## go.chords
 
@@ -114,9 +161,15 @@ See also: [`go.audio`](cmd-view.md#go-audio), [`go.band`](cmd-view.md#go-band), 
 go.chords
 ```
 
-Edit the song's chord sequences.
+Opens the CHORDS page, where the chord sequences of the song are written.
 
-See also: [`go.band`](cmd-view.md#go-band), [`go.chip`](cmd-view.md#go-chip), [`go.design`](cmd-view.md#go-design), [`go.dj`](cmd-view.md#go-dj).
+```spl alone
+go.chords
+```
+
+The song does not change.
+
+See also: [`song.key`](cmd-song.md#song-key), [Chords and voices](../chords.md).
 
 ## go.design
 
@@ -124,9 +177,15 @@ See also: [`go.band`](cmd-view.md#go-band), [`go.chip`](cmd-view.md#go-chip), [`
 go.design
 ```
 
-Effects, mangles, voices, scripts.
+Opens the DESIGN page, for building effects, mangles, voices and scripts of your own.
 
-See also: [`go.chip`](cmd-view.md#go-chip), [`go.chords`](cmd-view.md#go-chords), [`go.dj`](cmd-view.md#go-dj), [`go.driver`](cmd-view.md#go-driver).
+```spl alone
+go.design
+```
+
+The song does not change.
+
+See also: [`go.sound`](cmd-view.md#go-sound), [Panels and controls](../panels.md).
 
 ## go.dj
 
@@ -134,9 +193,15 @@ See also: [`go.chip`](cmd-view.md#go-chip), [`go.chords`](cmd-view.md#go-chords)
 go.dj
 ```
 
-Two decks and a mixer: beatmatch, crossfade, swap the bass.
+Opens the DJ page: two decks and a mixer, for playing songs into each other.
 
-See also: [`go.chords`](cmd-view.md#go-chords), [`go.design`](cmd-view.md#go-design), [`go.driver`](cmd-view.md#go-driver), [`go.files`](cmd-view.md#go-files).
+```spl alone
+go.dj
+```
+
+The song does not change.
+
+See also: [`go.mix`](cmd-view.md#go-mix), [Playing live](../live.md#two-decks).
 
 ## go.driver
 
@@ -144,9 +209,16 @@ See also: [`go.chords`](cmd-view.md#go-chords), [`go.design`](cmd-view.md#go-des
 go.driver
 ```
 
-The music driver: arps, waves, pulse and filter, a tick at a time.
+Opens the DRIVER page, which moves the pitch, wave, pulse width and filter of a track many times in each step.
 
-See also: [`go.design`](cmd-view.md#go-design), [`go.dj`](cmd-view.md#go-dj), [`go.files`](cmd-view.md#go-files), [`go.help`](cmd-view.md#go-help).
+```spl alone
+track.select t=1
+go.driver
+```
+
+The song does not change.
+
+See also: [`go.chip`](cmd-view.md#go-chip), [Chip sounds and the music driver](../chips.md).
 
 ## go.files
 
@@ -154,9 +226,15 @@ See also: [`go.design`](cmd-view.md#go-design), [`go.dj`](cmd-view.md#go-dj), [`
 go.files
 ```
 
-Songs, presets and init.
+Opens the FILES page, with the disk box, the presets and the parts that can be started again.
 
-See also: [`go.dj`](cmd-view.md#go-dj), [`go.driver`](cmd-view.md#go-driver), [`go.help`](cmd-view.md#go-help), [`go.looper`](cmd-view.md#go-looper).
+```spl alone
+go.files
+```
+
+The song does not change.
+
+See also: [`file.open`](cmd-song.md#file-open), [`files.tab`](cmd-song.md#files-tab), [Files, sharing and exports](../files.md).
 
 ## go.help
 
@@ -164,9 +242,15 @@ See also: [`go.dj`](cmd-view.md#go-dj), [`go.driver`](cmd-view.md#go-driver), [`
 go.help
 ```
 
-The manual: every page, control and icon explained.
+Opens the HELP page, with the manual.
 
-See also: [`go.driver`](cmd-view.md#go-driver), [`go.files`](cmd-view.md#go-files), [`go.looper`](cmd-view.md#go-looper), [`go.memory`](cmd-view.md#go-memory).
+```spl alone
+go.help
+```
+
+The song does not change.
+
+See also: [A first song in five minutes](../first-song.md), [`app.about`](cmd-view.md#app-about).
 
 ## go.looper
 
@@ -174,9 +258,15 @@ See also: [`go.driver`](cmd-view.md#go-driver), [`go.files`](cmd-view.md#go-file
 go.looper
 ```
 
-Four loops from the input, locked to the bars.
+Opens the LOOPER page: four loops that you record from the input, in time with the bars.
 
-See also: [`go.files`](cmd-view.md#go-files), [`go.help`](cmd-view.md#go-help), [`go.memory`](cmd-view.md#go-memory), [`go.mix`](cmd-view.md#go-mix).
+```spl alone
+go.looper
+```
+
+The song does not change.
+
+See also: [`go.audio`](cmd-view.md#go-audio), [Playing live](../live.md#the-looper).
 
 ## go.memory
 
@@ -184,9 +274,15 @@ See also: [`go.files`](cmd-view.md#go-files), [`go.help`](cmd-view.md#go-help), 
 go.memory
 ```
 
-The ROM, the RAM and the card's disk as they fill.
+Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk.
 
-See also: [`go.help`](cmd-view.md#go-help), [`go.looper`](cmd-view.md#go-looper), [`go.mix`](cmd-view.md#go-mix), [`go.mod`](cmd-view.md#go-mod).
+```spl alone
+go.memory
+```
+
+The song does not change.
+
+See also: [`memory.view`](cmd-song.md#memory-view), [`machine.expanded`](cmd-view.md#machine-expanded), [Memory and the budget](../memory.md).
 
 ## go.mix
 
@@ -194,9 +290,15 @@ See also: [`go.help`](cmd-view.md#go-help), [`go.looper`](cmd-view.md#go-looper)
 go.mix
 ```
 
-Levels, sends, inserts, effects and the master.
+Opens the MIX page: the levels, places, sends, inserts and effects of the tracks.
 
-See also: [`go.looper`](cmd-view.md#go-looper), [`go.memory`](cmd-view.md#go-memory), [`go.mod`](cmd-view.md#go-mod), [`go.notes`](cmd-view.md#go-notes).
+```spl alone
+go.mix
+```
+
+The song does not change.
+
+See also: [`track.level`](cmd-track.md#track-level), [`go.place`](cmd-view.md#go-place), [Mixing](../mixing.md).
 
 ## go.mod
 
@@ -204,9 +306,16 @@ See also: [`go.looper`](cmd-view.md#go-looper), [`go.memory`](cmd-view.md#go-mem
 go.mod
 ```
 
-LFOs, mod envelope and mod matrix.
+Opens the MOD page, where low frequency oscillators and envelopes are connected to the settings of a sound.
 
-See also: [`go.memory`](cmd-view.md#go-memory), [`go.mix`](cmd-view.md#go-mix), [`go.notes`](cmd-view.md#go-notes), [`go.place`](cmd-view.md#go-place).
+```spl alone
+track.select t=2
+go.mod
+```
+
+The song does not change.
+
+See also: [`go.sound`](cmd-view.md#go-sound), [Modulation](../modulation.md).
 
 ## go.notes
 
@@ -214,9 +323,16 @@ See also: [`go.memory`](cmd-view.md#go-memory), [`go.mix`](cmd-view.md#go-mix), 
 go.notes
 ```
 
-Write a pattern: piano roll, drum grid or steps.
+Opens the NOTES page, to write the pattern of the selected track.
 
-See also: [`go.mix`](cmd-view.md#go-mix), [`go.mod`](cmd-view.md#go-mod), [`go.place`](cmd-view.md#go-place), [`go.sample`](cmd-view.md#go-sample).
+```spl alone
+track.select t=1
+go.notes
+```
+
+The song does not change.
+
+See also: [`note.add`](cmd-pattern.md#note-add), [`pattern.new`](cmd-pattern.md#pattern-new), [`notes`](lib-genres.md#notes).
 
 ## go.place
 
@@ -224,9 +340,15 @@ See also: [`go.mix`](cmd-view.md#go-mix), [`go.mod`](cmd-view.md#go-mod), [`go.p
 go.place
 ```
 
-Where each track sits around you: ears or speakers.
+Opens the PLACE page, which sets where each track sounds around the listener.
 
-See also: [`go.mod`](cmd-view.md#go-mod), [`go.notes`](cmd-view.md#go-notes), [`go.sample`](cmd-view.md#go-sample), [`go.sound`](cmd-view.md#go-sound).
+```spl alone
+go.place
+```
+
+The song does not change.
+
+See also: [`go.mix`](cmd-view.md#go-mix), [`play.stagePos`](cmd-transport.md#play-stagepos).
 
 ## go.sample
 
@@ -234,9 +356,15 @@ See also: [`go.mod`](cmd-view.md#go-mod), [`go.notes`](cmd-view.md#go-notes), [`
 go.sample
 ```
 
-Browse, chop, import and record samples.
+Opens the SAMPLE page, to browse, cut, import and record sounds.
 
-See also: [`go.notes`](cmd-view.md#go-notes), [`go.place`](cmd-view.md#go-place), [`go.sound`](cmd-view.md#go-sound), [`go.studios`](cmd-view.md#go-studios).
+```spl alone
+go.sample
+```
+
+The song does not change.
+
+See also: [`go.audio`](cmd-view.md#go-audio), [Samples and slices](../samples.md).
 
 ## go.sound
 
@@ -244,9 +372,16 @@ See also: [`go.notes`](cmd-view.md#go-notes), [`go.place`](cmd-view.md#go-place)
 go.sound
 ```
 
-The track's sound: algorithm, operators, filter.
+Opens the SOUND page, with the operators, the envelope and the filter of the selected track.
 
-See also: [`go.place`](cmd-view.md#go-place), [`go.sample`](cmd-view.md#go-sample), [`go.studios`](cmd-view.md#go-studios), [`go.table`](cmd-view.md#go-table).
+```spl alone
+track.select t=2
+go.sound
+```
+
+The song does not change.
+
+See also: [`patch.value`](cmd-view.md#patch-value), [`go.mod`](cmd-view.md#go-mod), [The sound of a track](../sound.md).
 
 ## go.studios
 
@@ -254,9 +389,15 @@ See also: [`go.place`](cmd-view.md#go-place), [`go.sample`](cmd-view.md#go-sampl
 go.studios
 ```
 
-Small rooms with chosen instruments, a surface to play them and a lesson.
+Opens the STUDIOS page: small studios, each with a few instruments, a surface to play and a lesson.
 
-See also: [`go.sample`](cmd-view.md#go-sample), [`go.sound`](cmd-view.md#go-sound), [`go.table`](cmd-view.md#go-table), [`go.vid`](cmd-view.md#go-vid).
+```spl alone
+go.studios
+```
+
+The song does not change.
+
+See also: [`play.run`](cmd-transport.md#play-run), [`sdk.builder`](cmd-mangle.md#sdk-builder), [Playing live](../live.md#the-studios).
 
 ## go.table
 
@@ -264,9 +405,21 @@ See also: [`go.sample`](cmd-view.md#go-sample), [`go.sound`](cmd-view.md#go-soun
 go.table
 ```
 
-Build wave cubes, see them every way at once and draw paths through them.
+Opens the CUBE page, where the wavetables of an operator are built and a path is drawn through them.
 
-See also: [`go.sound`](cmd-view.md#go-sound), [`go.studios`](cmd-view.md#go-studios), [`go.vid`](cmd-view.md#go-vid), [`go.zones`](cmd-view.md#go-zones).
+Needs: an operator of the type TABLE in the selected sound.
+
+Errors: `go.table REFUSED` when no operator of the sound is a TABLE.
+
+```spl alone
+track.select t=2
+op.kind k=0 type="TABLE"
+go.table
+```
+
+The song does not change.
+
+See also: [`go.sound`](cmd-view.md#go-sound), [A sound with three directions](../cubes.md).
 
 ## go.vid
 
@@ -274,9 +427,15 @@ See also: [`go.sound`](cmd-view.md#go-sound), [`go.studios`](cmd-view.md#go-stud
 go.vid
 ```
 
-Make a picture, layer it over the music and time the transitions.
+Opens the VID page, for pictures that play with the music.
 
-See also: [`go.studios`](cmd-view.md#go-studios), [`go.table`](cmd-view.md#go-table), [`go.zones`](cmd-view.md#go-zones).
+```spl alone
+go.vid
+```
+
+The song does not change.
+
+See also: [Scenes, layers and transitions](../video.md), [`go.arrange`](cmd-view.md#go-arrange).
 
 ## go.zones
 
@@ -284,9 +443,15 @@ See also: [`go.studios`](cmd-view.md#go-studios), [`go.table`](cmd-view.md#go-ta
 go.zones
 ```
 
-Key zones, MIDI out and the clock.
+Opens the MIDI page, for key zones, MIDI out and the clock.
 
-See also: [`go.table`](cmd-view.md#go-table), [`go.vid`](cmd-view.md#go-vid).
+```spl alone
+go.zones
+```
+
+The song does not change.
+
+See also: [`midi.port`](cmd-track.md#midi-port), [Playing live](../live.md#one-keyboard-two-sounds).
 
 ## icon.action
 
@@ -294,15 +459,24 @@ See also: [`go.table`](cmd-view.md#go-table), [`go.vid`](cmd-view.md#go-vid).
 icon.action action=TEXT
 ```
 
-Edit this icon.
+Changes the whole drawing in the icon editor, or takes a drawing back or into use.
 
 Table: Arguments of icon.action
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `action` | string | Yes |  |  |  |
+| `action` | string | Yes | UNDO, REDO, FLIP, TURN, CLEAR, ORIGINAL, REVERT, APPLY, DONE |  | `"FLIP"` turns the icon left to right, `"TURN"` a quarter clockwise, and `"CLEAR"` empties it. `"UNDO"` and `"REDO"` go through your changes. `"REVERT"` returns to your last kept drawing, and `"ORIGINAL"` to the one that came with STELLATE. `"APPLY"` puts the drawing on the buttons, and `"DONE"` closes the editor. |
 
-See also: [`icon.edit`](cmd-view.md#icon-edit), [`icon.ink`](cmd-view.md#icon-ink).
+Needs: an icon opened with `icon.edit`. Changes: the icon editor. `"APPLY"` keeps the icon in this browser.
+
+```spl alone
+icon.edit name="play"
+icon.action action="FLIP"
+```
+
+The song does not change.
+
+See also: [`icon.edit`](cmd-view.md#icon-edit), [`icon.stroke`](cmd-view.md#icon-stroke).
 
 ## icon.edit
 
@@ -310,16 +484,24 @@ See also: [`icon.edit`](cmd-view.md#icon-edit), [`icon.ink`](cmd-view.md#icon-in
 icon.edit name=TEXT [size=WHOLE]
 ```
 
-Draw this icon and try it on a button.
+Opens an icon in the icon editor, a page of the manual.
 
 Table: Arguments of icon.edit
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
-| `size` | whole number | No |  |  |  |
+| `name` | string | Yes |  |  | The name of the icon, such as `"play"`, `"stop"` or `"rec"`. |
+| `size` | whole number | No |  |  | The width of the drawing in pixels, if the icon has more than one. Without it, the smallest. |
 
-See also: [`icon.action`](cmd-view.md#icon-action), [`icon.ink`](cmd-view.md#icon-ink), [`icon.stroke`](cmd-view.md#icon-stroke).
+Errors: `icon.edit REFUSED` when there is no such icon, or none of that size.
+
+```spl alone
+icon.edit name="play"
+```
+
+The song does not change.
+
+See also: [`icon.stroke`](cmd-view.md#icon-stroke), [`icon.action`](cmd-view.md#icon-action).
 
 ## icon.ink
 
@@ -327,15 +509,25 @@ See also: [`icon.action`](cmd-view.md#icon-action), [`icon.ink`](cmd-view.md#ico
 icon.ink colour=TEXT
 ```
 
-Paint with this colour.
+Chooses the color for drawing in the icon editor.
 
 Table: Arguments of icon.ink
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `colour` | string | Yes |  |  |  |
+| `colour` | string | Yes |  |  | A color as `"#FF8800"`. `"ink"` is the color of the words on a button, `"accent"` the color of the button's accent, and `"."` erases. |
 
-See also: [`icon.action`](cmd-view.md#icon-action), [`icon.edit`](cmd-view.md#icon-edit), [`icon.stroke`](cmd-view.md#icon-stroke), [`icon.tool`](cmd-view.md#icon-tool).
+Needs: an icon opened with `icon.edit`.
+
+```spl alone
+icon.edit name="play"
+icon.ink colour="accent"
+icon.stroke pts=[[2, 2]]
+```
+
+The song does not change.
+
+See also: [`icon.tool`](cmd-view.md#icon-tool), [`icon.stroke`](cmd-view.md#icon-stroke).
 
 ## icon.stroke
 
@@ -343,16 +535,26 @@ See also: [`icon.action`](cmd-view.md#icon-action), [`icon.edit`](cmd-view.md#ic
 icon.stroke pts=LIST [erase=TRUE]
 ```
 
-Draw on the grid. Right-click to erase.
+Draws on the open icon with the chosen tool and color.
 
 Table: Arguments of icon.stroke
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `pts` | list | Yes |  |  |  |
-| `erase` | true or false | No |  |  |  |
+| `pts` | list | Yes |  |  | The points: a list of `[x, y]`, counted from 0 at the top left. |
+| `erase` | true or false | No |  |  | `true` erases in place of drawing. |
 
-See also: [`icon.edit`](cmd-view.md#icon-edit), [`icon.ink`](cmd-view.md#icon-ink), [`icon.tool`](cmd-view.md#icon-tool).
+Needs: an icon opened with `icon.edit`.
+
+```spl alone
+icon.edit name="play"
+icon.tool tool="LINE"
+icon.stroke pts=[[1, 1], [6, 6]]
+```
+
+The song does not change.
+
+See also: [`icon.tool`](cmd-view.md#icon-tool), [`icon.ink`](cmd-view.md#icon-ink), [`icon.action`](cmd-view.md#icon-action).
 
 ## icon.tool
 
@@ -360,15 +562,25 @@ See also: [`icon.edit`](cmd-view.md#icon-edit), [`icon.ink`](cmd-view.md#icon-in
 icon.tool tool=TEXT
 ```
 
-Choose a drawing tool.
+Chooses the drawing tool of the icon editor.
 
 Table: Arguments of icon.tool
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `tool` | string | Yes |  |  |  |
+| `tool` | string | Yes | DRAW, LINE, FILL, PICK |  | `"DRAW"` draws freely, `"LINE"` a straight line, and `"FILL"` fills an area of one color. `"PICK"` takes a color from the drawing. |
 
-See also: [`icon.ink`](cmd-view.md#icon-ink), [`icon.stroke`](cmd-view.md#icon-stroke).
+Needs: an icon opened with `icon.edit`.
+
+```spl alone
+icon.edit name="play"
+icon.tool tool="FILL"
+icon.stroke pts=[[0, 0]]
+```
+
+The song does not change.
+
+See also: [`icon.stroke`](cmd-view.md#icon-stroke), [`icon.ink`](cmd-view.md#icon-ink).
 
 ## library.keep
 
@@ -376,15 +588,25 @@ See also: [`icon.ink`](cmd-view.md#icon-ink), [`icon.stroke`](cmd-view.md#icon-s
 library.keep value=TEXT
 ```
 
-Keep this pattern in THE LIBRARY, with the factory's drum patterns and themes.
+Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE.
 
 Table: Arguments of library.keep
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  |  |
+| `value` | string | Yes |  |  | The name, up to 32 characters. It is kept in capitals, and a pattern of yours with that name is replaced. |
 
-See also: [`library.open`](cmd-view.md#library-open).
+Needs: a pattern with notes, on a track that is not an audio track. Changes: the library of this browser, not the song.
+
+```spl alone
+track.select t=1
+phrase.put text="c2 . eb . g . bb ."
+library.keep value="NIGHT BASS"
+```
+
+The song does not change.
+
+See also: [`library.open`](cmd-view.md#library-open), [`groove.save`](cmd-transport.md#groove-save).
 
 ## library.open
 
@@ -392,9 +614,16 @@ See also: [`library.open`](cmd-view.md#library-open).
 library.open
 ```
 
-Drum patterns and themes from every genre, and yours: pick one for this pattern.
+Opens the library on the FILES page: drum patterns and themes from every genre, and your own.
 
-See also: [`library.keep`](cmd-view.md#library-keep).
+```spl alone
+track.select t=0
+library.open
+```
+
+The song does not change.
+
+See also: [`library.keep`](cmd-view.md#library-keep), [Genres and the composer](../genres.md).
 
 ## list.choose
 
@@ -402,7 +631,15 @@ See also: [`library.keep`](cmd-view.md#library-keep).
 list.choose
 ```
 
-Choose a row.
+The act of choosing a row in a list. Alone in a script it does nothing.
+
+```spl alone
+list.choose
+```
+
+The song does not change.
+
+See also: [`dialog.answer`](cmd-view.md#dialog-answer).
 
 ## machine.archive
 
@@ -410,9 +647,20 @@ Choose a row.
 machine.archive
 ```
 
-Put THE ARCHIVE CARD in: old voices and dance hits, as samples.
+Adds a set of old recorded voices and dance hits to the samples of the song, or takes it out. Without it, tracks that use those samples are silent.
 
-See also: [`machine.dac`](cmd-view.md#machine-dac), [`machine.dsp`](cmd-view.md#machine-dsp).
+Changes: the field `machine.archive` of the song.
+
+```spl alone
+machine.archive
+say song.machine.archive
+```
+
+```result
+1
+```
+
+See also: [`machine.gm`](cmd-view.md#machine-gm), [`go.sample`](cmd-view.md#go-sample), [Samples and slices](../samples.md).
 
 ## machine.dac
 
@@ -420,15 +668,23 @@ See also: [`machine.dac`](cmd-view.md#machine-dac), [`machine.dsp`](cmd-view.md#
 machine.dac value=NUMBER
 ```
 
-The song's converter, for every track whose own is SONG.
+Sets the converter of the song, the stage that gives a sound its last color. A track with a converter of its own keeps it.
 
 Table: Arguments of machine.dac
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  | CLEAN |  |
+| `value` | number | Yes | PERIOD, CLEAN, 8-BIT | CLEAN | `"CLEAN"` adds nothing. `"PERIOD"` is a 16-bit converter with a little noise and dulled highs, and `"8-BIT"` is rough and darker. |
 
-See also: [`machine.archive`](cmd-view.md#machine-archive), [`machine.dsp`](cmd-view.md#machine-dsp), [`machine.expanded`](cmd-view.md#machine-expanded).
+```spl alone
+machine.dac value="8-BIT"
+```
+
+```result
+song.machine: added {"dac":"8-BIT"}
+```
+
+See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#machine-led), [Aging and loss](../aging.md).
 
 ## machine.dsp
 
@@ -436,9 +692,20 @@ See also: [`machine.archive`](cmd-view.md#machine-archive), [`machine.dsp`](cmd-
 machine.dsp
 ```
 
-DSP-88 rev B, as older songs sounded: rev C is a lusher SHIMMER and ENSEMBLE.
+Changes between two versions of the effects SHIMMER and ENSEMBLE. Version C is wider and softer than version B, which is the one a song starts with.
 
-See also: [`machine.archive`](cmd-view.md#machine-archive), [`machine.dac`](cmd-view.md#machine-dac), [`machine.expanded`](cmd-view.md#machine-expanded), [`machine.gm`](cmd-view.md#machine-gm).
+Changes: the field `machine.dsp` of the song, `"B"` or `"C"`.
+
+```spl alone
+machine.dsp
+say song.machine.dsp
+```
+
+```result
+C
+```
+
+See also: [`fx.type`](cmd-mix.md#fx-type), [The effect block](../effects.md).
 
 ## machine.expanded
 
@@ -446,9 +713,20 @@ See also: [`machine.archive`](cmd-view.md#machine-archive), [`machine.dac`](cmd-
 machine.expanded
 ```
 
-EXPANDED is in: twice the slots, 8 MB of RAM and a disk.
+Gives the song 512 places for notes and 8 MB for samples, or goes back to 256 and 2 MB.
 
-See also: [`machine.dac`](cmd-view.md#machine-dac), [`machine.dsp`](cmd-view.md#machine-dsp), [`machine.gm`](cmd-view.md#machine-gm), [`machine.led`](cmd-view.md#machine-led).
+Changes: the field `machine.expanded` of the song.
+
+```spl alone
+machine.expanded
+say song.machine.expanded
+```
+
+```result
+1
+```
+
+See also: [`go.memory`](cmd-view.md#go-memory), [`memory.view`](cmd-song.md#memory-view), [Memory and the budget](../memory.md).
 
 ## machine.gm
 
@@ -456,9 +734,20 @@ See also: [`machine.dac`](cmd-view.md#machine-dac), [`machine.dsp`](cmd-view.md#
 machine.gm
 ```
 
-Put THE GM CARD in: the 128 General MIDI sounds and a drum kit.
+Adds the 128 General MIDI sounds and a drum kit to the song, or takes them out. Without them, tracks that use those sounds are silent.
 
-See also: [`machine.dsp`](cmd-view.md#machine-dsp), [`machine.expanded`](cmd-view.md#machine-expanded), [`machine.led`](cmd-view.md#machine-led).
+Changes: the field `machine.gm` of the song.
+
+```spl alone
+machine.gm
+say song.machine.gm
+```
+
+```result
+1
+```
+
+See also: [`machine.archive`](cmd-view.md#machine-archive), [`sound.gm`](cmd-sound.md#sound-gm).
 
 ## machine.led
 
@@ -466,9 +755,20 @@ See also: [`machine.dsp`](cmd-view.md#machine-dsp), [`machine.expanded`](cmd-vie
 machine.led
 ```
 
-A fixed 3.3 kHz low-pass on the output, as an old computer's.
+Turns a filter on the output on or off. It takes away the sound above 3.3 kHz, for the dull tone of an old home computer.
 
-See also: [`machine.expanded`](cmd-view.md#machine-expanded), [`machine.gm`](cmd-view.md#machine-gm).
+Changes: the field `machine.led` of the song.
+
+```spl alone
+machine.led
+say song.machine.led
+```
+
+```result
+1
+```
+
+See also: [`machine.dac`](cmd-view.md#machine-dac), [Aging and loss](../aging.md), [The filters, one by one](../filters.md).
 
 ## patch.value
 
@@ -476,14 +776,26 @@ See also: [`machine.expanded`](cmd-view.md#machine-expanded), [`machine.gm`](cmd
 patch.value key=TEXT value=NUMBER
 ```
 
-A voice setting.
+Sets one value of the sound of the selected track, or of the selected pad on a drum track.
 
 Table: Arguments of patch.value
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `key` | string | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `key` | string | Yes | glide, glideMode, accent, filter, fshape, cut, res, fenv, drive, keytrack, level, width, panMode, bits, rate, law, choke, age, board, hammerNoise, sympathy, handling, player, slop |  | The name of the setting, such as `"cut"` for the filter cutoff, `"res"` for its resonance, or `"drive"`. |
+| `value` | number | Yes |  |  | The new value. A number out of range becomes the nearest end of the range of that setting. |
+
+```spl alone
+track.select t=1
+patch.value key="cut" value=60
+patch.value key="res" value=45
+```
+
+```result
+song.tracks[1].patch.res: was 10, now 45
+```
+
+See also: [`go.sound`](cmd-view.md#go-sound), [`op.kind`](cmd-op.md#op-kind), [The sound of a track](../sound.md).
 
 ## text.type
 
@@ -491,7 +803,15 @@ Table: Arguments of patch.value
 text.type
 ```
 
-Type. Enter keeps it, Escape cancels.
+The act of typing in a field, where Enter keeps the text and Escape leaves it as it was. Alone in a script it does nothing.
+
+```spl alone
+text.type
+```
+
+The song does not change.
+
+See also: [`list.choose`](cmd-view.md#list-choose).
 
 ## view.lores
 
@@ -499,15 +819,23 @@ Type. Enter keeps it, Escape cancels.
 view.lores [on=WHOLE]
 ```
 
-Switch to LO-RES.
+Changes between the large display and the LO-RES display, which has fewer and larger controls for a small screen or a finger.
 
 Table: Arguments of view.lores
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `on` | whole number | No |  |  |  |
+| `on` | whole number | No | 0 or 1 |  | 1 is LO-RES and 0 is the large display. Without it, the display changes to the other one. |
 
-See also: [`view.more`](cmd-view.md#view-more), [`view.scroll`](cmd-view.md#view-scroll).
+Changes: the display in this browser, not the song.
+
+```spl alone
+view.lores on=0
+```
+
+The song does not change.
+
+See also: [`view.more`](cmd-view.md#view-more).
 
 ## view.more
 
@@ -515,15 +843,24 @@ See also: [`view.more`](cmd-view.md#view-more), [`view.scroll`](cmd-view.md#view
 view.more id=TEXT
 ```
 
-Show what is set less often.
+Opens or closes a group of controls that are used less often, as **MORE** and **LESS** do.
 
 Table: Arguments of view.more
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  |  |
+| `id` | string | Yes |  |  | The name of the group, such as `"chip.clock"` on the CHIP page or `"drv.set"` on the DRIVER page. |
 
-See also: [`view.lores`](cmd-view.md#view-lores), [`view.scroll`](cmd-view.md#view-scroll).
+Changes: the display in this browser, not the song.
+
+```spl alone
+view.more id="chip.clock"
+view.more id="chip.clock"
+```
+
+The song does not change.
+
+See also: [`view.lores`](cmd-view.md#view-lores).
 
 ## view.scroll
 
@@ -531,6 +868,18 @@ See also: [`view.lores`](cmd-view.md#view-lores), [`view.scroll`](cmd-view.md#vi
 view.scroll
 ```
 
-Scroll.
+The act of moving a page or a list that is longer than the screen. Alone in a script it does nothing.
 
-See also: [`view.lores`](cmd-view.md#view-lores), [`view.more`](cmd-view.md#view-more).
+```spl alone
+view.scroll
+```
+
+The song does not change.
+
+See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx).
+
+## Related topics
+
+- [The grand tour](../grand-tour.md)
+- [Memory and the budget](../memory.md)
+- [How the REPL thinks](../repl.md)

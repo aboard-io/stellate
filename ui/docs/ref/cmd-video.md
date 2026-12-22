@@ -2,166 +2,168 @@
 
 <!-- reference -->
 
-Video commands.
+The `vid` commands make the picture that plays with a song. Four layers are drawn one over the other, and cues in the sequence change what a layer shows from bar to bar.
+
+Each layer has a generator that draws it, a fader, and a place in space. Layers are counted from 0 at the back to 3 in front. A new song has WORDS on layer 0, PLASMA on layer 1, CYCLE on layer 2 and BARS on layer 3. The faders of the last two start at 0. A command that names a layer also selects it. Bars, cues, scenes and clip slots are counted from 0. A **scene** is a saved picture that cues can place again and again, and a **clip slot** holds a film or a picture. Commands that only change what the page shows leave the song as it is. The first command that changes the picture of a song stores all four layers at once, and an example then shows `song.video: added a map`.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`vid.a`](#vid-a) | Frames from a note to its peak (layer 1). |
-| [`vid.aa`](#vid-aa) | Smooths the picture's jagged edges. HIGH smooths more and costs more chip. |
-| [`vid.artBrush`](#vid-artbrush) | The icon as PAINT's brush, on slot 1: each press stamps it. |
-| [`vid.artCat`](#vid-artcat) | Which of the clip art disk's drawers is shown. |
-| [`vid.artPick`](#vid-artpick) | An icon from the clip art disk. |
-| [`vid.artPut`](#vid-artput) | The icon as a picture in clip slot 1, for a SPRITE or a CLIP source. |
-| [`vid.artSize`](#vid-artsize) | How big the icon comes: as drawn, twice or four times. |
-| [`vid.backdrop`](#vid-backdrop) | Save a chip picture in Scenes without placing a clip. |
-| [`vid.blend`](#vid-blend) | Choose how this layer blends with the ones beneath it (layer 1). |
-| [`vid.blocksAir`](#vid-blocksair) | Loop the playlist. Stop to return to your song. |
-| [`vid.boxAd`](#vid-boxad) | Which ad the item plays: a short clip for a made-up business. |
-| [`vid.boxAdd`](#vid-boxadd) | A new item at the end: a picture, words and music. |
-| [`vid.boxBars`](#vid-boxbars) | How many bars the item is on, at its music's tempo. |
-| [`vid.boxBg`](#vid-boxbg) | Choose a generator or copy a scene from your song into the playlist. |
-| [`vid.boxCrawl`](#vid-boxcrawl) | A line crawling along the bottom. Empty: none. |
-| [`vid.boxDel`](#vid-boxdel) | Delete the item. |
-| [`vid.boxDup`](#vid-boxdup) | A copy of the item, after it. |
-| [`vid.boxEvery`](#vid-boxevery) | Played every loop, or only every so many. |
-| [`vid.boxFont`](#vid-boxfont) | The face the words are set in. |
-| [`vid.boxKind`](#vid-boxkind) | Your words, the time, the temperature, none, or an AD. |
-| [`vid.boxLen`](#vid-boxlen) | The item on for its seconds, its bars, or the length of its song. |
-| [`vid.boxLook`](#vid-boxlook) | How the words are finished. |
-| [`vid.boxMove`](#vid-boxmove) | Move the item later. |
-| [`vid.boxMusic`](#vid-boxmusic) | What plays: your song, a scene, the band, or silence. |
-| [`vid.boxPage`](#vid-boxpage) | A page of the items. |
-| [`vid.boxPick`](#vid-boxpick) | Open item 1. |
-| [`vid.boxPre`](#vid-boxpre) | One of the picture's presets. |
-| [`vid.boxRandom`](#vid-boxrandom) | A new random picture for the item. |
-| [`vid.boxSecs`](#vid-boxsecs) | How long the item is on the air. |
-| [`vid.boxSkip`](#vid-boxskip) | Skip this item without deleting it. |
-| [`vid.boxText`](#vid-boxtext) | What the item says. / starts line 2. |
-| [`vid.boxWipe`](#vid-boxwipe) | How the item comes in over the one before. |
-| [`vid.capture`](#vid-capture) | Save the layer generator as a scene and link its entrances. |
-| [`vid.cart`](#vid-cart) | Eject Type Cartridge 1. Its eight faces will appear in Sans. |
-| [`vid.clip`](#vid-clip) | The clip slot a CLIP source plays (layer 1). |
-| [`vid.clipCat`](#vid-clipcat) | Its number in the film library's catalogue. |
-| [`vid.clipDel`](#vid-clipdel) | Empty clip slot 1. |
-| [`vid.clipFill`](#vid-clipfill) | Choose a film for clip slot 1. |
-| [`vid.clipImport`](#vid-clipimport) | A picture or a film into clip slot 1. |
-| [`vid.clipLength`](#vid-cliplength) | Length in bars, up to the next cut or wipe, or open to play on. |
-| [`vid.clipLicence`](#vid-cliplicence) | Whose it is, and how it may be used. |
-| [`vid.clipName`](#vid-clipname) | The clip's name, as its slot shows it. |
-| [`vid.clipNote`](#vid-clipnote) | What the clip is, in your words. |
-| [`vid.clipPick`](#vid-clippick) | Clip slot 1: its name, note and source below. |
-| [`vid.clipTest`](#vid-cliptest) | Fill slot 1 with moving colour bars. |
-| [`vid.clipTitle`](#vid-cliptitle) | The film it came from. |
-| [`vid.clipYear`](#vid-clipyear) | When the film was made. |
-| [`vid.cueAdd`](#vid-cueadd) | Add a cut or wipe on this layer. |
-| [`vid.cueBar`](#vid-cuebar) | The bar the cue starts on. |
-| [`vid.cueBcol`](#vid-cuebcol) | The colour of the band along the edge. |
-| [`vid.cueBeats`](#vid-cuebeats) | How many beats a wipe takes. |
-| [`vid.cueBorder`](#vid-cueborder) | A band of colour along the wipe's edge. 0 is none. |
-| [`vid.cueCh`](#vid-cuech) | The layer this cue changes. |
-| [`vid.cueDel`](#vid-cuedel) | Delete the cue. |
-| [`vid.cueDo`](#vid-cuedo) | In or out, cut or wiped over its beats, or WORDS: new text. |
-| [`vid.cuePlay`](#vid-cueplay) | Play from the bar before cue 1, to see it. |
-| [`vid.cueRev`](#vid-cuerev) | The wipe run the other way. An iris closes instead. |
-| [`vid.cueSoft`](#vid-cuesoft) | How soft the wipe's edge is. 0 is a hard line. |
-| [`vid.cueText`](#vid-cuetext) | Use / for a second line. Clear the text to restore the original words. |
-| [`vid.cueWipe`](#vid-cuewipe) | The cue's wipe, one of 372. |
-| [`vid.cueWords`](#vid-cuewords) | Change the text on a Words layer from this bar on. |
-| [`vid.d`](#vid-d) | Frames from the peak to the sustain (layer 1). |
-| [`vid.depth`](#vid-depth) | How far PULSE lifts the picture. At most a quarter: never a flash. |
-| [`vid.disk`](#vid-disk) | Eight pixel faces for WORDS, on a disk. Out, they are drawn as SANS. |
-| [`vid.echo`](#vid-echo) | A picture held every so many frames and mixed back: it stutters. |
-| [`vid.echoMix`](#vid-echomix) | How much of the held picture comes back. |
-| [`vid.env`](#vid-env) | Let notes shape layer opacity. Pick a track in Notes From (layer 1). |
-| [`vid.eye`](#vid-eye) | Move the camera closer to exaggerate perspective (layer 1). |
-| [`vid.fader`](#vid-fader) | Set the opacity of this layer (layer 1). |
-| [`vid.findClip`](#vid-findclip) | Go to this appearance in Sequence. |
-| [`vid.font`](#vid-font) | The typeface WORDS is set in (layer 1). |
-| [`vid.fps`](#vid-fps) | The chip's frame rate. 25 in Europe, with more cycles a frame. |
-| [`vid.from`](#vid-from) | Choose which track plays this layer (layer 1). |
-| [`vid.full`](#vid-full) | The picture alone, filling the screen. Escape leaves (F). |
-| [`vid.fullOff`](#vid-fulloff) | Back to the VID page (ESC). |
-| [`vid.fx`](#vid-fx) | Apply a picture effect to this layer (layer 1). |
-| [`vid.gen`](#vid-gen) | What the layer draws between scene changes (layer 1). |
-| [`vid.generatorName`](#vid-generatorname) | Rename this scene everywhere it appears. |
-| [`vid.independent`](#vid-independent) | Copy this scene for this clip only, keeping the timing and wipe. |
-| [`vid.join`](#vid-join) | Cut, dissolve or wipe from the previous scene on this layer. |
-| [`vid.kara`](#vid-kara) | The singer's lines over the picture, sung a syllable at a time. |
-| [`vid.karaBars`](#vid-karabars) | The singer's notes as bars by pitch, over the lines. |
-| [`vid.karaFrom`](#vid-karafrom) | The track whose words the lines show. |
-| [`vid.karaSing`](#vid-karasing) | Sing into the microphone: your pitch as a line on the bars, and a score. |
-| [`vid.knob`](#vid-knob) | How the words move (layer 1). |
-| [`vid.layer`](#vid-layer) | Layer default. |
-| [`vid.level`](#vid-level) | Let track loudness control layer opacity (layer 1). |
-| [`vid.libCat`](#vid-libcat) | Its number in the film library's catalogue. |
-| [`vid.libKind`](#vid-libkind) | Show films, clip art or photos. |
-| [`vid.libLen`](#vid-liblen) | How many of its 64 frames the film brings. MOST: what fits. |
-| [`vid.libLicence`](#vid-liblicence) | Whose it is, and how it may be used. |
-| [`vid.libName`](#vid-libname) | The film's name in the library. Kept on this machine. |
-| [`vid.libNote`](#vid-libnote) | What the film is, in your words. Kept on this machine. |
-| [`vid.libOpen`](#vid-libopen) | The film library. |
-| [`vid.libPick`](#vid-libpick) | A film from the library: its note and where it came from below. |
-| [`vid.libPut`](#vid-libput) | The film into clip slot 1, its note and source with it. |
-| [`vid.libSlot`](#vid-libslot) | The clip slot the film goes into. |
-| [`vid.libTitle`](#vid-libtitle) | The film it came from. Kept on this machine. |
-| [`vid.libYear`](#vid-libyear) | When the film was made. Kept on this machine. |
-| [`vid.look`](#vid-look) | How WORDS is finished. Chrome, airbrushed, neon or flat (layer 1). |
-| [`vid.loopA`](#vid-loopa) | The clip's loop starts at this frame (layer 1). |
-| [`vid.loopB`](#vid-loopb) | The clip's loop ends at this frame. 0 is its end (layer 1). |
-| [`vid.mangle`](#vid-mangle) | Change this clip without editing its scene. Timing uses sixteenths. |
-| [`vid.more`](#vid-more) | Clip storage, cue list, generator settings and broadcast tools. |
-| [`vid.mute`](#vid-mute) | Hide this picture and keep the fader setting (layer 1). |
-| [`vid.photoCat`](#vid-photocat) | Which of the photo disk's drawers is shown. |
-| [`vid.photoPaint`](#vid-photopaint) | The photo to PAINT's PHOTO panel, for slot 1: KEEP stores it. |
-| [`vid.photoPick`](#vid-photopick) | A stock photo: its card below. Put it in a slot, or retouch it in PAINT. |
-| [`vid.photoPut`](#vid-photoput) | The photo as a picture in clip slot 1, its card with it. |
-| [`vid.ping`](#vid-ping) | The clip's loop runs back and forth (layer 1). |
-| [`vid.place`](#vid-place) | Place scene. |
-| [`vid.preset`](#vid-preset) | The source set as POP (layer 1). |
-| [`vid.previewLoop`](#vid-previewloop) | Loop up to four seconds from the selected cut or ruler. |
-| [`vid.previewMix`](#vid-previewmix) | Try this scene with all layers at the chosen bar. Switch off to see it alone. |
-| [`vid.prog`](#vid-prog) | Which of the song's picture designs the USER source draws (layer 1). |
-| [`vid.pulse`](#vid-pulse) | A soft swell of light on the beat. Never a flash, at most 3 a second. |
-| [`vid.r`](#vid-r) | Frames from the note's end to nothing (layer 1). |
-| [`vid.random`](#vid-random) | New settings and seed, within sensible limits (layer 1). |
-| [`vid.render`](#vid-render) | The song and its picture as a film file, from the first bar to the last. |
-| [`vid.rotX`](#vid-rotx) | Rotation around X: tilts toward or away from you, in degrees (layer 1). |
-| [`vid.rotY`](#vid-roty) | Rotation around Y: turns left or right, in degrees (layer 1). |
-| [`vid.rotZ`](#vid-rotz) | Rotation around Z: spins on the screen, in degrees (layer 1). |
-| [`vid.s`](#vid-s) | Set layer opacity while a note is held (layer 1). |
-| [`vid.saveVariation`](#vid-savevariation) | Give this clip its own scene. New appearances start with these Mangle settings. |
-| [`vid.scan`](#vid-scan) | The odd lines darkened, as a tube shows them. |
-| [`vid.scenes`](#vid-scenes) | Open a picture or start a new scene. |
-| [`vid.screen`](#vid-screen) | How the picture is drawn. Square pixels, smoothed, or with a TV's lines. |
-| [`vid.scrub`](#vid-scrub) | Drag to inspect a clean frame, Smear and Stutter wait for playback. |
-| [`vid.seed`](#vid-seed) | The generator's seed, which sets its colours and shapes (layer 1). |
-| [`vid.sel`](#vid-sel) | Show the layer settings (layer 1). |
-| [`vid.showMusic`](#vid-showmusic) | Show the music above the layers to line up cuts with notes. |
-| [`vid.snapshot`](#vid-snapshot) | Save a framed PNG cover image for YouTube, Reels, or album art. |
-| [`vid.social`](#vid-social) | Frame the picture wide, tall or square for where the video is going. |
-| [`vid.solo`](#vid-solo) | Show only the layers with Solo on (layer 1). |
-| [`vid.source`](#vid-source) | Open settings and presets for WORDS (layer 1). |
-| [`vid.speed`](#vid-speed) | How fast the generator moves. 64 is its own speed (layer 1). |
-| [`vid.text`](#vid-text) | Words to show. / starts line 2. Empty: the words a track sings (layer 1). |
-| [`vid.timeMenu`](#vid-timemenu) | Choose how many bars to show. |
-| [`vid.timeZoom`](#vid-timezoom) | Zoom around the selected cue or preview. Fit shows the whole sequence. |
-| [`vid.title`](#vid-title) | Save a title in Scenes. Use a slash for a second line. |
-| [`vid.titleCard`](#vid-titlecard) | Overlay song title, key, and BPM inside the social video frame. |
-| [`vid.trails`](#vid-trails) | How much of the last picture stays, fading: movement smears. |
-| [`vid.trig`](#vid-trig) | Starts the envelope on notes, or on syllables too (layer 1). |
-| [`vid.view`](#vid-view) | Choose a video view. |
-| [`vid.visible`](#vid-visible) | Hide this layer and keep its opacity. |
-| [`vid.wide`](#vid-wide) | 320 by 200, or WIDE 384 by 216. WIDE takes STUTTER's memory. |
-| [`vid.wipeFam`](#vid-wipefam) | Which family of wipes the sheet shows. |
-| [`vid.wipePage`](#vid-wipepage) | A page of the family's wipes. |
-| [`vid.wipeSheet`](#vid-wipesheet) | Pick cue 1's wipe from the sheet. |
-| [`vid.wipeTry`](#vid-wipetry) | Run LEFT once on the picture. |
-| [`vid.wprog`](#vid-wprog) | The wipe design a cue's ITS OWN wipe uses, or none (layer 1). |
-| [`vid.x`](#vid-x) | Move the layer left or right in pixels (layer 1). |
-| [`vid.y`](#vid-y) | Move the layer up or down in pixels (layer 1). |
-| [`vid.zoom`](#vid-zoom) | Scale the layer around its centre (layer 1). |
+| [`vid.a`](#vid-a) | Sets the attack of the layer's envelope: the time from the start of a note to full strength. |
+| [`vid.aa`](#vid-aa) | Sets how much the slanted edges in the picture are smoothed. |
+| [`vid.artBrush`](#vid-artbrush) | Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`. |
+| [`vid.artCat`](#vid-artcat) | Chooses which group of clip art the library shows, and selects its first icon. |
+| [`vid.artPick`](#vid-artpick) | Selects an icon of the clip art. |
+| [`vid.artPut`](#vid-artput) | Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE. |
+| [`vid.artSize`](#vid-artsize) | Sets how large the selected icon is when it is used. |
+| [`vid.backdrop`](#vid-backdrop) | Saves a scene drawn by a generator among the scenes of the song. |
+| [`vid.blend`](#vid-blend) | Sets how a layer mixes with the layers behind it. |
+| [`vid.blocksAir`](#vid-blocksair) | Runs the playlist around and around with its pictures and music, or stops it. |
+| [`vid.boxAd`](#vid-boxad) | Chooses the advertisement that an item plays. |
+| [`vid.boxAdd`](#vid-boxadd) | Adds an item to the end of the playlist: a picture with words over it and music under it. |
+| [`vid.boxBars`](#vid-boxbars) | Sets how many bars an item lasts, when `vid.boxLen` counts bars. |
+| [`vid.boxBg`](#vid-boxbg) | Chooses the picture of an item. |
+| [`vid.boxCrawl`](#vid-boxcrawl) | Sets a line of words that runs along the bottom of the picture while an item shows. |
+| [`vid.boxDel`](#vid-boxdel) | Deletes an item of the playlist. |
+| [`vid.boxDup`](#vid-boxdup) | Adds a copy of an item after it. |
+| [`vid.boxEvery`](#vid-boxevery) | Sets how often an item plays as the playlist goes around. |
+| [`vid.boxFont`](#vid-boxfont) | Chooses the typeface of an item's words. |
+| [`vid.boxKind`](#vid-boxkind) | Chooses what an item shows over its picture. |
+| [`vid.boxLen`](#vid-boxlen) | Chooses how the length of an item is counted. |
+| [`vid.boxLook`](#vid-boxlook) | Chooses how the letters of an item are finished. |
+| [`vid.boxMove`](#vid-boxmove) | Moves an item one place earlier or later in the playlist. |
+| [`vid.boxMusic`](#vid-boxmusic) | Chooses the music of an item. |
+| [`vid.boxPage`](#vid-boxpage) | Chooses which page of the playlist is shown. |
+| [`vid.boxPick`](#vid-boxpick) | Selects an item of the playlist, so that its settings are shown. |
+| [`vid.boxPre`](#vid-boxpre) | Sets the picture of an item to one of its ready-made looks. |
+| [`vid.boxRandom`](#vid-boxrandom) | Gives an item a new picture by chance: another generator with other settings. |
+| [`vid.boxSecs`](#vid-boxsecs) | Sets how many seconds an item lasts, when `vid.boxLen` counts seconds. |
+| [`vid.boxSkip`](#vid-boxskip) | Leaves an item out when the playlist runs, or takes it in again. |
+| [`vid.boxText`](#vid-boxtext) | Sets the words of an item. |
+| [`vid.boxWipe`](#vid-boxwipe) | Chooses the wipe with which an item comes in over the one before. |
+| [`vid.capture`](#vid-capture) | Saves what a layer draws now as a scene of the song, and makes the cues of the layer use that scene. |
+| [`vid.cart`](#vid-cart) | Takes out the cartridge with the typefaces 4 to 11, or puts it back. |
+| [`vid.clip`](#vid-clip) | Chooses the clip slot that a CLIP layer plays. |
+| [`vid.clipCat`](#vid-clipcat) | Writes down the number that the film of a clip has in the catalogue it comes from. |
+| [`vid.clipDel`](#vid-clipdel) | Empties a clip slot. |
+| [`vid.clipFill`](#vid-clipfill) | Opens the film library to choose a film for a clip slot. |
+| [`vid.clipImport`](#vid-clipimport) | Asks for a picture or a film file and puts it into a clip slot. |
+| [`vid.clipLength`](#vid-cliplength) | Sets how many bars a scene stays on its layer. |
+| [`vid.clipLicence`](#vid-cliplicence) | Writes down who owns the film of a clip and how it may be used. |
+| [`vid.clipName`](#vid-clipname) | Names the clip in a slot. |
+| [`vid.clipNote`](#vid-clipnote) | Writes a note about the clip in a slot. |
+| [`vid.clipPick`](#vid-clippick) | Selects a clip slot, so that its name, its note and its source are shown. |
+| [`vid.clipTest`](#vid-cliptest) | Fills a clip slot with a short film of moving color bars, to try a layer or a cue with. |
+| [`vid.clipTitle`](#vid-cliptitle) | Writes down the film that a clip comes from. |
+| [`vid.clipYear`](#vid-clipyear) | Writes down when the film of a clip was made. |
+| [`vid.cueAdd`](#vid-cueadd) | Adds a cue to the sequence: a moment at which a layer comes in or goes out. |
+| [`vid.cueBar`](#vid-cuebar) | Moves a cue to another bar. |
+| [`vid.cueBcol`](#vid-cuebcol) | Sets the color of the band along the edge of a wipe. |
+| [`vid.cueBeats`](#vid-cuebeats) | Sets how long the wipe of a cue takes. |
+| [`vid.cueBorder`](#vid-cueborder) | Sets how wide the band of color along the edge of a wipe is. |
+| [`vid.cueCh`](#vid-cuech) | Moves a cue to another layer. |
+| [`vid.cueDel`](#vid-cuedel) | Deletes a cue. |
+| [`vid.cueDo`](#vid-cuedo) | Sets what a cue does to its layer. |
+| [`vid.cuePlay`](#vid-cueplay) | Moves the song to the bar before a cue, so that playing shows the cue. |
+| [`vid.cueRev`](#vid-cuerev) | Runs the wipe of a cue the other way, or the normal way again. |
+| [`vid.cueSoft`](#vid-cuesoft) | Sets how soft the edge of a wipe is. |
+| [`vid.cueText`](#vid-cuetext) | Changes the words that a WORDS cue shows. |
+| [`vid.cueWipe`](#vid-cuewipe) | Chooses the pattern of the wipe that a cue uses. |
+| [`vid.cueWords`](#vid-cuewords) | Changes the text of a WORDS layer from a bar on. |
+| [`vid.d`](#vid-d) | Sets the decay of the layer's envelope: the time from full strength to the sustain level. |
+| [`vid.depth`](#vid-depth) | Sets how much brighter `vid.pulse` makes the picture on the beat. |
+| [`vid.disk`](#vid-disk) | Puts in the disk with the typefaces 12 to 19, or takes it out. |
+| [`vid.echo`](#vid-echo) | Holds a picture from time to time and mixes it over the moving one, so that the picture stutters. |
+| [`vid.echoMix`](#vid-echomix) | Sets how strongly the held picture from `vid.echo` shows. |
+| [`vid.env`](#vid-env) | Lets notes shape how strongly a layer shows, or stops that. |
+| [`vid.eye`](#vid-eye) | Sets how far the viewer is from a layer. |
+| [`vid.fader`](#vid-fader) | Sets how strongly a layer shows over the layers behind it. |
+| [`vid.findClip`](#vid-findclip) | Opens the sequence at a cue and selects it. |
+| [`vid.font`](#vid-font) | Chooses the typeface of a WORDS layer. |
+| [`vid.fps`](#vid-fps) | Sets how many frames the video draws in a second. |
+| [`vid.from`](#vid-from) | Chooses the track whose notes and loudness drive a layer. |
+| [`vid.full`](#vid-full) | Fills the window with the picture, or goes back. |
+| [`vid.fullOff`](#vid-fulloff) | Goes back from the full picture to the page. |
+| [`vid.fx`](#vid-fx) | Puts a picture effect from the design page on a layer, or takes it off. |
+| [`vid.gen`](#vid-gen) | Chooses the generator that draws a layer when no cue has given it a scene. |
+| [`vid.generatorName`](#vid-generatorname) | Renames a saved scene, everywhere it appears. |
+| [`vid.independent`](#vid-independent) | Gives a cue its own copy of its scene. |
+| [`vid.join`](#vid-join) | Sets how a scene follows the scene before it on the same layer. |
+| [`vid.kara`](#vid-kara) | Shows the words that a track sings over the picture, each syllable lit as it is sung, or hides them. |
+| [`vid.karaBars`](#vid-karabars) | Shows the notes of the singer as bars above the words, higher for a higher note, or hides them. |
+| [`vid.karaFrom`](#vid-karafrom) | Chooses the track whose words are shown. |
+| [`vid.karaSing`](#vid-karasing) | Listens to the microphone and draws the sung pitch as a line on the note bars, with a score. |
+| [`vid.knob`](#vid-knob) | Sets one of the settings that belong to the generator of a layer. |
+| [`vid.layer`](#vid-layer) | Sets what a layer shows when no cue changes it, from a saved scene or a slot. |
+| [`vid.level`](#vid-level) | Lets the loudness of a track set how strongly a layer shows, or stops that. |
+| [`vid.libCat`](#vid-libcat) | Changes the catalogue number that the library gives for a film. |
+| [`vid.libKind`](#vid-libkind) | Chooses what the library shows. |
+| [`vid.libLen`](#vid-liblen) | Sets how many frames of a film the library brings into a slot. |
+| [`vid.libLicence`](#vid-liblicence) | Changes what the library says about who owns a film and how it may be used. |
+| [`vid.libName`](#vid-libname) | Renames a film of the library. |
+| [`vid.libNote`](#vid-libnote) | Writes a note about a film of the library. |
+| [`vid.libOpen`](#vid-libopen) | Opens the library of films, clip art and photos. |
+| [`vid.libPick`](#vid-libpick) | Selects a film of the library, so that its note and its source are shown. |
+| [`vid.libPut`](#vid-libput) | Puts the selected film of the library into a clip slot, with its note and its source. |
+| [`vid.libSlot`](#vid-libslot) | Chooses the clip slot that films, icons and photos from the library go into. |
+| [`vid.libTitle`](#vid-libtitle) | Changes the title of the film that a library clip comes from. |
+| [`vid.libYear`](#vid-libyear) | Changes the year that the library gives for a film. |
+| [`vid.look`](#vid-look) | Chooses how the letters of a WORDS layer are finished. |
+| [`vid.loopA`](#vid-loopa) | Sets the frame at which the loop of a clip starts. |
+| [`vid.loopB`](#vid-loopb) | Sets the frame at which the loop of a clip ends. |
+| [`vid.mangle`](#vid-mangle) | Changes how a scene plays at one cue, without changing the scene. |
+| [`vid.more`](#vid-more) | Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist. |
+| [`vid.mute`](#vid-mute) | Hides a layer and keeps its fader where it is, or shows it again. |
+| [`vid.photoCat`](#vid-photocat) | Chooses which group of photos the library shows. |
+| [`vid.photoPaint`](#vid-photopaint) | Opens the selected photo on the paint page, where its colors can be changed. |
+| [`vid.photoPick`](#vid-photopick) | Selects a photo of the library, so that its card is shown. |
+| [`vid.photoPut`](#vid-photoput) | Puts the selected photo into the clip slot from `vid.libSlot`, with its card. |
+| [`vid.ping`](#vid-ping) | Makes the loop of a clip run forward and then backward, or forward only. |
+| [`vid.place`](#vid-place) | Puts a scene or a clip on a layer from a bar on. |
+| [`vid.preset`](#vid-preset) | Sets the generator of a layer to one of its ready-made looks. |
+| [`vid.previewLoop`](#vid-previewloop) | Plays a scene in a short loop on the video page, without placing it in the song. |
+| [`vid.previewMix`](#vid-previewmix) | Shows the scene that is being tried together with all layers, or shows it alone again. |
+| [`vid.prog`](#vid-prog) | Chooses which picture design of the song a USER layer draws. |
+| [`vid.pulse`](#vid-pulse) | Makes the whole picture a little brighter in time with the song. |
+| [`vid.r`](#vid-r) | Sets the release of the layer's envelope: the time from the end of a note until the layer is gone. |
+| [`vid.random`](#vid-random) | Gives the generator of a layer new settings and a new seed by chance. |
+| [`vid.render`](#vid-render) | Makes a film file of the whole song with its picture. |
+| [`vid.rotX`](#vid-rotx) | Tilts a layer toward the viewer or away, around a line across the screen. |
+| [`vid.rotY`](#vid-roty) | Turns a layer to the left or the right like a door, around an upright line. |
+| [`vid.rotZ`](#vid-rotz) | Turns a layer on the screen like a wheel. |
+| [`vid.s`](#vid-s) | Sets the sustain of the layer's envelope: how strongly the layer shows while a note is held. |
+| [`vid.saveVariation`](#vid-savevariation) | Saves the scene of a cue, with the changes from `vid.mangle`, as a new scene. |
+| [`vid.scan`](#vid-scan) | Darkens every second line of the picture, as a television tube shows it. |
+| [`vid.scenes`](#vid-scenes) | Opens the menu of the song's scenes on the video page, where a new scene can be started too. |
+| [`vid.screen`](#vid-screen) | Chooses how the pixels of the picture are drawn on the screen. |
+| [`vid.scrub`](#vid-scrub) | Shows the picture as it is at one moment of the song. |
+| [`vid.seed`](#vid-seed) | Sets the number from which a generator draws its colors and shapes. |
+| [`vid.sel`](#vid-sel) | Selects a layer, so that its settings are shown. |
+| [`vid.showMusic`](#vid-showmusic) | Shows the notes of the song above the layers in the sequence, or hides them. |
+| [`vid.snapshot`](#vid-snapshot) | Saves the picture that is shown as a PNG file. |
+| [`vid.social`](#vid-social) | Frames the picture for the place where the film is shown. |
+| [`vid.solo`](#vid-solo) | Shows a layer alone, or ends that. |
+| [`vid.source`](#vid-source) | Opens the settings and the ready-made looks of a layer's generator. |
+| [`vid.speed`](#vid-speed) | Sets how fast the generator of a layer moves. |
+| [`vid.text`](#vid-text) | Sets the words that a WORDS layer shows from the start of the song. |
+| [`vid.timeMenu`](#vid-timemenu) | Opens the menu for the number of bars that the sequence shows. |
+| [`vid.timeZoom`](#vid-timezoom) | Sets how many bars of the sequence fit in the window. |
+| [`vid.title`](#vid-title) | Saves a scene of words among the scenes of the song. |
+| [`vid.titleCard`](#vid-titlecard) | Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them. |
+| [`vid.trails`](#vid-trails) | Sets how much of the last picture stays while the next is drawn, so that movement leaves a smear. |
+| [`vid.trig`](#vid-trig) | Chooses what starts the envelope of a layer. |
+| [`vid.view`](#vid-view) | Chooses which part of the video page is shown. |
+| [`vid.visible`](#vid-visible) | Shows or hides a layer. |
+| [`vid.wide`](#vid-wide) | Sets the size of the picture. |
+| [`vid.wipeFam`](#vid-wipefam) | Chooses the family of wipes that the sheet of wipes shows. |
+| [`vid.wipePage`](#vid-wipepage) | Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one. |
+| [`vid.wipeSheet`](#vid-wipesheet) | Opens the sheet of all wipes to choose one for a cue. |
+| [`vid.wipeTry`](#vid-wipetry) | Runs a wipe once over the picture, to see it. |
+| [`vid.wprog`](#vid-wprog) | Chooses the wipe design that a layer uses for cues whose wipe is -2. |
+| [`vid.x`](#vid-x) | Moves a layer to the left or the right. |
+| [`vid.y`](#vid-y) | Moves a layer up or down. |
+| [`vid.zoom`](#vid-zoom) | Sets the size of a layer around its middle. |
 
 ## vid.a
 
@@ -169,16 +171,24 @@ Table: Commands on this page
 vid.a ch=WHOLE value=NUMBER
 ```
 
-Frames from a note to its peak (layer 1).
+Sets the attack of the layer's envelope: the time from the start of a note to full strength.
 
 Table: Arguments of vid.a
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 120 |  | The time in frames of the video. There are 30 in a second, or 25 with `vid.fps value=1`. |
 
-See also: [`vid.aa`](cmd-video.md#vid-aa), [`vid.artBrush`](cmd-video.md#vid-artbrush).
+```spl alone
+vid.a ch=1 value=15
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.d`](cmd-video.md#vid-d), [`vid.s`](cmd-video.md#vid-s), [`vid.r`](cmd-video.md#vid-r), [`vid.env`](cmd-video.md#vid-env).
 
 ## vid.aa
 
@@ -186,15 +196,23 @@ See also: [`vid.aa`](cmd-video.md#vid-aa), [`vid.artBrush`](cmd-video.md#vid-art
 vid.aa value=WHOLE
 ```
 
-Smooths the picture's jagged edges. HIGH smooths more and costs more chip.
+Sets how much the slanted edges in the picture are smoothed.
 
 Table: Arguments of vid.aa
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 OFF, 1 LOW or 2 HIGH. More smoothing takes more of the time there is for each frame. |
 
-See also: [`vid.a`](cmd-video.md#vid-a), [`vid.artBrush`](cmd-video.md#vid-artbrush), [`vid.artCat`](cmd-video.md#vid-artcat).
+```spl alone
+vid.aa value=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.fps`](cmd-video.md#vid-fps).
 
 ## vid.artBrush
 
@@ -202,9 +220,18 @@ See also: [`vid.a`](cmd-video.md#vid-a), [`vid.artBrush`](cmd-video.md#vid-artbr
 vid.artBrush
 ```
 
-The icon as PAINT's brush, on slot 1: each press stamps it.
+Makes the selected icon the brush of the paint page, and opens that page on the clip slot from `vid.libSlot`.
 
-See also: [`vid.a`](cmd-video.md#vid-a), [`vid.aa`](cmd-video.md#vid-aa), [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.artPick`](cmd-video.md#vid-artpick).
+```spl alone
+vid.artCat value=1
+vid.artSize value=1
+vid.artPick k=17
+vid.artBrush
+```
+
+The song does not change.
+
+See also: [`vid.artPut`](cmd-video.md#vid-artput), [`paint.stroke`](cmd-paint.md#paint-stroke), [`paint.brush`](cmd-paint.md#paint-brush).
 
 ## vid.artCat
 
@@ -212,15 +239,21 @@ See also: [`vid.a`](cmd-video.md#vid-a), [`vid.aa`](cmd-video.md#vid-aa), [`vid.
 vid.artCat value=WHOLE
 ```
 
-Which of the clip art disk's drawers is shown.
+Chooses which group of clip art the library shows, and selects its first icon.
 
 Table: Arguments of vid.artCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The group, counted from 0. |
 
-See also: [`vid.aa`](cmd-video.md#vid-aa), [`vid.artBrush`](cmd-video.md#vid-artbrush), [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.artPut`](cmd-video.md#vid-artput).
+```spl alone
+vid.artCat value=1
+```
+
+The song does not change.
+
+See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.libOpen`](cmd-video.md#vid-libopen).
 
 ## vid.artPick
 
@@ -228,15 +261,21 @@ See also: [`vid.aa`](cmd-video.md#vid-aa), [`vid.artBrush`](cmd-video.md#vid-art
 vid.artPick k=WHOLE
 ```
 
-An icon from the clip art disk.
+Selects an icon of the clip art.
 
 Table: Arguments of vid.artPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The icon, counted from 0 across all groups. |
 
-See also: [`vid.artBrush`](cmd-video.md#vid-artbrush), [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artSize`](cmd-video.md#vid-artsize).
+```spl alone
+vid.artPick k=17
+```
+
+The song does not change.
+
+See also: [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artBrush`](cmd-video.md#vid-artbrush).
 
 ## vid.artPut
 
@@ -244,9 +283,20 @@ See also: [`vid.artBrush`](cmd-video.md#vid-artbrush), [`vid.artCat`](cmd-video.
 vid.artPut
 ```
 
-The icon as a picture in clip slot 1, for a SPRITE or a CLIP source.
+Puts the selected icon into the clip slot from `vid.libSlot` as a picture, for a CLIP layer or a SPRITE.
 
-See also: [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.backdrop`](cmd-video.md#vid-backdrop).
+```spl alone
+vid.artCat value=1
+vid.artSize value=1
+vid.artPick k=17
+vid.artPut
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.libSlot`](cmd-video.md#vid-libslot), [`motion.add`](cmd-motion.md#motion-add).
 
 ## vid.artSize
 
@@ -254,15 +304,21 @@ See also: [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.artPick`](cmd-video.md#
 vid.artSize value=WHOLE
 ```
 
-How big the icon comes: as drawn, twice or four times.
+Sets how large the selected icon is when it is used.
 
 Table: Arguments of vid.artSize
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 for 16 by 16 pixels, 1 for 32 by 32 or 2 for 64 by 64. |
 
-See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.blend`](cmd-video.md#vid-blend).
+```spl alone
+vid.artSize value=2
+```
+
+The song does not change.
+
+See also: [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artBrush`](cmd-video.md#vid-artbrush).
 
 ## vid.backdrop
 
@@ -270,19 +326,27 @@ See also: [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.artPut`](cmd-video.md
 vid.backdrop name=TEXT gen=TEXT speed=WHOLE knobs=LIST [seed=WHOLE]
 ```
 
-Save a chip picture in Scenes without placing a clip.
+Saves a scene drawn by a generator among the scenes of the song. `vid.place` puts it into the sequence.
 
 Table: Arguments of vid.backdrop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  |  |
-| `gen` | string | Yes |  |  |  |
-| `speed` | whole number | Yes |  |  |  |
-| `knobs` | list | Yes |  |  |  |
-| `seed` | whole number | No |  |  |  |
+| `name` | string | Yes |  |  | The name, up to 24 characters. |
+| `gen` | string | Yes |  |  | The generator by name, such as "STARS" or "PLASMA". |
+| `speed` | whole number | Yes | 0 to 255 |  | How fast it moves. 64 is normal. |
+| `knobs` | list | Yes |  |  | The settings of the generator, in the order of `vid.knob`. An empty list keeps them all at their own. |
+| `seed` | whole number | No | 1 to 9999 |  | The seed of the colors and shapes. Left out, 1. |
 
-See also: [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.blend`](cmd-video.md#vid-blend), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
+```spl alone
+vid.backdrop name="NIGHT SKY" gen="STARS" speed=40 knobs=[]
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.place`](cmd-video.md#vid-place), [`vid.layer`](cmd-video.md#vid-layer), [`vid.capture`](cmd-video.md#vid-capture), [`vid.title`](cmd-video.md#vid-title).
 
 ## vid.blend
 
@@ -290,16 +354,24 @@ See also: [`vid.artPut`](cmd-video.md#vid-artput), [`vid.artSize`](cmd-video.md#
 vid.blend ch=WHOLE value=WHOLE
 ```
 
-Choose how this layer blends with the ones beneath it (layer 1).
+Sets how a layer mixes with the layers behind it.
 
 Table: Arguments of vid.blend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 ADD brightens, 1 MULTIPLY darkens, 2 SCREEN brightens gently, 3 DIFFERENCE inverts, and 4 KEY lets the layer behind show through black. |
 
-See also: [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.blocksAir`](cmd-video.md#vid-blocksair), [`vid.boxAd`](cmd-video.md#vid-boxad).
+```spl alone
+vid.blend ch=1 value=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.fader`](cmd-video.md#vid-fader), [`paint.key`](cmd-paint.md#paint-key).
 
 ## vid.blocksAir
 
@@ -307,9 +379,15 @@ See also: [`vid.artSize`](cmd-video.md#vid-artsize), [`vid.backdrop`](cmd-video.
 vid.blocksAir
 ```
 
-Loop the playlist. Stop to return to your song.
+Runs the playlist around and around with its pictures and music, or stops it. The open song comes back when it stops.
 
-See also: [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.blend`](cmd-video.md#vid-blend), [`vid.boxAd`](cmd-video.md#vid-boxad), [`vid.boxAdd`](cmd-video.md#vid-boxadd).
+```spl alone
+vid.blocksAir
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxEvery`](cmd-video.md#vid-boxevery).
 
 ## vid.boxAd
 
@@ -317,16 +395,23 @@ See also: [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.blend`](cmd-video.m
 vid.boxAd n=WHOLE value=WHOLE
 ```
 
-Which ad the item plays: a short clip for a made-up business.
+Chooses the advertisement that an item plays. The businesses are made up, and the item lasts as long as the advertisement.
 
 Table: Arguments of vid.boxAd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | The advertisement, counted from 0. |
 
-See also: [`vid.blend`](cmd-video.md#vid-blend), [`vid.blocksAir`](cmd-video.md#vid-blocksair), [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxBars`](cmd-video.md#vid-boxbars).
+```spl alone
+vid.boxKind n=0 value=4
+vid.boxAd n=0 value=1
+```
+
+The song does not change.
+
+See also: [`vid.boxKind`](cmd-video.md#vid-boxkind).
 
 ## vid.boxAdd
 
@@ -334,9 +419,19 @@ See also: [`vid.blend`](cmd-video.md#vid-blend), [`vid.blocksAir`](cmd-video.md#
 vid.boxAdd
 ```
 
-A new item at the end: a picture, words and music.
+Adds an item to the end of the playlist: a picture with words over it and music under it. The playlist runs on its own, as the screen in a shop or a lobby does.
 
-See also: [`vid.blocksAir`](cmd-video.md#vid-blocksair), [`vid.boxAd`](cmd-video.md#vid-boxad), [`vid.boxBars`](cmd-video.md#vid-boxbars), [`vid.boxBg`](cmd-video.md#vid-boxbg).
+Needs: a playlist of fewer than 24 items.
+
+> **Note:** The playlist is kept on this computer and not in the song.
+
+```spl alone
+vid.boxAdd
+```
+
+The song does not change.
+
+See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
 
 ## vid.boxBars
 
@@ -344,16 +439,23 @@ See also: [`vid.blocksAir`](cmd-video.md#vid-blocksair), [`vid.boxAd`](cmd-video
 vid.boxBars n=WHOLE value=NUMBER
 ```
 
-How many bars the item is on, at its music's tempo.
+Sets how many bars an item lasts, when `vid.boxLen` counts bars.
 
 Table: Arguments of vid.boxBars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | number | Yes | 1 to 128 |  | The length in bars, at the tempo of the item's music. |
 
-See also: [`vid.boxAd`](cmd-video.md#vid-boxad), [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl).
+```spl alone
+vid.boxLen n=0 value=1
+vid.boxBars n=0 value=16
+```
+
+The song does not change.
+
+See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxSecs`](cmd-video.md#vid-boxsecs).
 
 ## vid.boxBg
 
@@ -361,16 +463,22 @@ See also: [`vid.boxAd`](cmd-video.md#vid-boxad), [`vid.boxAdd`](cmd-video.md#vid
 vid.boxBg n=WHOLE value=WHOLE
 ```
 
-Choose a generator or copy a scene from your song into the playlist.
+Chooses the picture of an item.
 
 Table: Arguments of vid.boxBg
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | 0 PLASMA, 1 BARS, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 GRID, 8 SWOOP, 9 GLOBE, 10 FLARE or 11 LASER. Higher numbers copy the scenes of the open song. |
 
-See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxBars`](cmd-video.md#vid-boxbars), [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxDel`](cmd-video.md#vid-boxdel).
+```spl alone
+vid.boxBg n=0 value=9
+```
+
+The song does not change.
+
+See also: [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.gen`](cmd-video.md#vid-gen).
 
 ## vid.boxCrawl
 
@@ -378,16 +486,22 @@ See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxBars`](cmd-video.md#
 vid.boxCrawl n=WHOLE value=TEXT
 ```
 
-A line crawling along the bottom. Empty: none.
+Sets a line of words that runs along the bottom of the picture while an item shows.
 
 Table: Arguments of vid.boxCrawl
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | string | Yes |  |  | The words, up to 120 characters. An empty string shows no line. |
 
-See also: [`vid.boxBars`](cmd-video.md#vid-boxbars), [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxDel`](cmd-video.md#vid-boxdel), [`vid.boxDup`](cmd-video.md#vid-boxdup).
+```spl alone
+vid.boxCrawl n=0 value="The bar is open until midnight"
+```
+
+The song does not change.
+
+See also: [`vid.boxText`](cmd-video.md#vid-boxtext).
 
 ## vid.boxDel
 
@@ -395,15 +509,22 @@ See also: [`vid.boxBars`](cmd-video.md#vid-boxbars), [`vid.boxBg`](cmd-video.md#
 vid.boxDel n=WHOLE
 ```
 
-Delete the item.
+Deletes an item of the playlist. One item always stays.
 
 Table: Arguments of vid.boxDel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
-See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxDup`](cmd-video.md#vid-boxdup), [`vid.boxEvery`](cmd-video.md#vid-boxevery).
+```spl alone
+vid.boxAdd
+vid.boxDel n=1
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxSkip`](cmd-video.md#vid-boxskip).
 
 ## vid.boxDup
 
@@ -411,15 +532,23 @@ See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxCrawl`](cmd-video.md#v
 vid.boxDup n=WHOLE
 ```
 
-A copy of the item, after it.
+Adds a copy of an item after it.
 
 Table: Arguments of vid.boxDup
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
-See also: [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxDel`](cmd-video.md#vid-boxdel), [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxFont`](cmd-video.md#vid-boxfont).
+Needs: a playlist of fewer than 24 items.
+
+```spl alone
+vid.boxDup n=0
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxMove`](cmd-video.md#vid-boxmove).
 
 ## vid.boxEvery
 
@@ -427,16 +556,22 @@ See also: [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxDel`](cmd-video.
 vid.boxEvery n=WHOLE value=NUMBER
 ```
 
-Played every loop, or only every so many.
+Sets how often an item plays as the playlist goes around.
 
 Table: Arguments of vid.boxEvery
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | number | Yes | 1 to 8 |  | 1 plays it every time, 2 every second time, and so on. |
 
-See also: [`vid.boxDel`](cmd-video.md#vid-boxdel), [`vid.boxDup`](cmd-video.md#vid-boxdup), [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.boxKind`](cmd-video.md#vid-boxkind).
+```spl alone
+vid.boxEvery n=0 value=2
+```
+
+The song does not change.
+
+See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
 
 ## vid.boxFont
 
@@ -444,16 +579,22 @@ See also: [`vid.boxDel`](cmd-video.md#vid-boxdel), [`vid.boxDup`](cmd-video.md#v
 vid.boxFont n=WHOLE value=WHOLE
 ```
 
-The face the words are set in.
+Chooses the typeface of an item's words.
 
 Table: Arguments of vid.boxFont
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | The place in the list of typefaces that are in the machine, counted from 0. The first four are SANS, WIDE, SERIF and PIXEL. |
 
-See also: [`vid.boxDup`](cmd-video.md#vid-boxdup), [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxKind`](cmd-video.md#vid-boxkind), [`vid.boxLen`](cmd-video.md#vid-boxlen).
+```spl alone
+vid.boxFont n=0 value=2
+```
+
+The song does not change.
+
+See also: [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.cart`](cmd-video.md#vid-cart), [`vid.disk`](cmd-video.md#vid-disk).
 
 ## vid.boxKind
 
@@ -461,16 +602,22 @@ See also: [`vid.boxDup`](cmd-video.md#vid-boxdup), [`vid.boxEvery`](cmd-video.md
 vid.boxKind n=WHOLE value=WHOLE
 ```
 
-Your words, the time, the temperature, none, or an AD.
+Chooses what an item shows over its picture.
 
 Table: Arguments of vid.boxKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | 0 the words from `vid.boxText`, 1 the time, 2 the weather, 3 nothing or 4 a short advertisement. |
 
-See also: [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxLook`](cmd-video.md#vid-boxlook).
+```spl alone
+vid.boxKind n=0 value=1
+```
+
+The song does not change.
+
+See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxAd`](cmd-video.md#vid-boxad).
 
 ## vid.boxLen
 
@@ -478,16 +625,22 @@ See also: [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxFont`](cmd-video
 vid.boxLen n=WHOLE value=WHOLE
 ```
 
-The item on for its seconds, its bars, or the length of its song.
+Chooses how the length of an item is counted.
 
 Table: Arguments of vid.boxLen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | 0 in seconds, 1 in bars of its music or 2 for as long as its song. |
 
-See also: [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.boxKind`](cmd-video.md#vid-boxkind), [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxMove`](cmd-video.md#vid-boxmove).
+```spl alone
+vid.boxLen n=0 value=1
+```
+
+The song does not change.
+
+See also: [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
 ## vid.boxLook
 
@@ -495,16 +648,22 @@ See also: [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.boxKind`](cmd-video.m
 vid.boxLook n=WHOLE value=WHOLE
 ```
 
-How the words are finished.
+Chooses how the letters of an item are finished.
 
 Table: Arguments of vid.boxLook
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
-See also: [`vid.boxKind`](cmd-video.md#vid-boxkind), [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxMove`](cmd-video.md#vid-boxmove), [`vid.boxMusic`](cmd-video.md#vid-boxmusic).
+```spl alone
+vid.boxLook n=0 value=2
+```
+
+The song does not change.
+
+See also: [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.look`](cmd-video.md#vid-look).
 
 ## vid.boxMove
 
@@ -512,16 +671,25 @@ See also: [`vid.boxKind`](cmd-video.md#vid-boxkind), [`vid.boxLen`](cmd-video.md
 vid.boxMove n=WHOLE d=WHOLE
 ```
 
-Move the item later.
+Moves an item one place earlier or later in the playlist.
 
 Table: Arguments of vid.boxMove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `d` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `d` | whole number | Yes |  |  | Below 0 moves it earlier. 0 or more moves it later. |
 
-See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.boxPage`](cmd-video.md#vid-boxpage).
+Errors: Refused when the item is at that end already.
+
+```spl alone
+vid.boxAdd
+vid.boxMove n=0 d=1
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.boxDup`](cmd-video.md#vid-boxdup).
 
 ## vid.boxMusic
 
@@ -529,16 +697,22 @@ See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxLook`](cmd-video.md#
 vid.boxMusic n=WHOLE value=WHOLE
 ```
 
-What plays: your song, a scene, the band, or silence.
+Chooses the music of an item.
 
 Table: Arguments of vid.boxMusic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes |  |  | 0 for the open song. The scenes of the song follow, then a genre for the band to play, and silence comes last. |
 
-See also: [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxMove`](cmd-video.md#vid-boxmove), [`vid.boxPage`](cmd-video.md#vid-boxpage), [`vid.boxPick`](cmd-video.md#vid-boxpick).
+```spl alone
+vid.boxMusic n=0 value=0
+```
+
+The song does not change.
+
+See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
 ## vid.boxPage
 
@@ -546,15 +720,27 @@ See also: [`vid.boxLook`](cmd-video.md#vid-boxlook), [`vid.boxMove`](cmd-video.m
 vid.boxPage value=WHOLE
 ```
 
-A page of the items.
+Chooses which page of the playlist is shown. A page holds six items.
 
 Table: Arguments of vid.boxPage
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The page, counted from 0. |
 
-See also: [`vid.boxMove`](cmd-video.md#vid-boxmove), [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxPre`](cmd-video.md#vid-boxpre).
+Needs: a playlist of more than six items.
+
+```spl alone
+vid.boxAdd
+vid.boxAdd
+vid.boxAdd
+vid.boxAdd
+vid.boxPage value=0
+```
+
+The song does not change.
+
+See also: [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxAdd`](cmd-video.md#vid-boxadd).
 
 ## vid.boxPick
 
@@ -562,15 +748,21 @@ See also: [`vid.boxMove`](cmd-video.md#vid-boxmove), [`vid.boxMusic`](cmd-video.
 vid.boxPick n=WHOLE
 ```
 
-Open item 1.
+Selects an item of the playlist, so that its settings are shown.
 
 Table: Arguments of vid.boxPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
-See also: [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.boxPage`](cmd-video.md#vid-boxpage), [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxRandom`](cmd-video.md#vid-boxrandom).
+```spl alone
+vid.boxPick n=0
+```
+
+The song does not change.
+
+See also: [`vid.boxAdd`](cmd-video.md#vid-boxadd), [`vid.blocksAir`](cmd-video.md#vid-blocksair).
 
 ## vid.boxPre
 
@@ -578,16 +770,22 @@ See also: [`vid.boxMusic`](cmd-video.md#vid-boxmusic), [`vid.boxPage`](cmd-video
 vid.boxPre n=WHOLE value=WHOLE
 ```
 
-One of the picture's presets.
+Sets the picture of an item to one of its ready-made looks.
 
 Table: Arguments of vid.boxPre
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes | 0 to 3 |  | The look, counted from 0, as in `vid.preset`. |
 
-See also: [`vid.boxPage`](cmd-video.md#vid-boxpage), [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.boxSecs`](cmd-video.md#vid-boxsecs).
+```spl alone
+vid.boxPre n=0 value=1
+```
+
+The song does not change.
+
+See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.preset`](cmd-video.md#vid-preset).
 
 ## vid.boxRandom
 
@@ -595,15 +793,21 @@ See also: [`vid.boxPage`](cmd-video.md#vid-boxpage), [`vid.boxPick`](cmd-video.m
 vid.boxRandom n=WHOLE
 ```
 
-A new random picture for the item.
+Gives an item a new picture by chance: another generator with other settings.
 
 Table: Arguments of vid.boxRandom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
-See also: [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxSkip`](cmd-video.md#vid-boxskip).
+```spl alone
+vid.boxRandom n=0
+```
+
+The song does not change.
+
+See also: [`vid.boxBg`](cmd-video.md#vid-boxbg), [`vid.boxPre`](cmd-video.md#vid-boxpre).
 
 ## vid.boxSecs
 
@@ -611,16 +815,22 @@ See also: [`vid.boxPick`](cmd-video.md#vid-boxpick), [`vid.boxPre`](cmd-video.md
 vid.boxSecs n=WHOLE value=NUMBER
 ```
 
-How long the item is on the air.
+Sets how many seconds an item lasts, when `vid.boxLen` counts seconds.
 
 Table: Arguments of vid.boxSecs
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | number | Yes | 2 to 600 |  | The time in seconds. |
 
-See also: [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.boxText`](cmd-video.md#vid-boxtext).
+```spl alone
+vid.boxSecs n=0 value=20
+```
+
+The song does not change.
+
+See also: [`vid.boxLen`](cmd-video.md#vid-boxlen), [`vid.boxBars`](cmd-video.md#vid-boxbars).
 
 ## vid.boxSkip
 
@@ -628,15 +838,21 @@ See also: [`vid.boxPre`](cmd-video.md#vid-boxpre), [`vid.boxRandom`](cmd-video.m
 vid.boxSkip n=WHOLE
 ```
 
-Skip this item without deleting it.
+Leaves an item out when the playlist runs, or takes it in again.
 
 Table: Arguments of vid.boxSkip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
 
-See also: [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxWipe`](cmd-video.md#vid-boxwipe).
+```spl alone
+vid.boxSkip n=1
+```
+
+The song does not change.
+
+See also: [`vid.boxEvery`](cmd-video.md#vid-boxevery), [`vid.boxDel`](cmd-video.md#vid-boxdel).
 
 ## vid.boxText
 
@@ -644,16 +860,22 @@ See also: [`vid.boxRandom`](cmd-video.md#vid-boxrandom), [`vid.boxSecs`](cmd-vid
 vid.boxText n=WHOLE value=TEXT
 ```
 
-What the item says. / starts line 2.
+Sets the words of an item.
 
 Table: Arguments of vid.boxText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. |
 
-See also: [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.boxWipe`](cmd-video.md#vid-boxwipe), [`vid.capture`](cmd-video.md#vid-capture).
+```spl alone
+vid.boxText n=0 value="DOORS AT EIGHT/LIVE TONIGHT"
+```
+
+The song does not change.
+
+See also: [`vid.boxCrawl`](cmd-video.md#vid-boxcrawl), [`vid.boxFont`](cmd-video.md#vid-boxfont), [`vid.boxKind`](cmd-video.md#vid-boxkind).
 
 ## vid.boxWipe
 
@@ -661,16 +883,22 @@ See also: [`vid.boxSecs`](cmd-video.md#vid-boxsecs), [`vid.boxSkip`](cmd-video.m
 vid.boxWipe n=WHOLE value=WHOLE
 ```
 
-How the item comes in over the one before.
+Chooses the wipe with which an item comes in over the one before.
 
 Table: Arguments of vid.boxWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `n` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `n` | whole number | Yes |  |  | The item of the playlist, counted from 0. |
+| `value` | whole number | Yes | 0 to 32 |  | 0 is a cut. 1 to 32 are the wipes 0 to 31 of `vid.cueWipe`. |
 
-See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.capture`](cmd-video.md#vid-capture), [`vid.cart`](cmd-video.md#vid-cart).
+```spl alone
+vid.boxWipe n=0 value=9
+```
+
+The song does not change.
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.wipeTry`](cmd-video.md#vid-wipetry).
 
 ## vid.capture
 
@@ -678,16 +906,26 @@ See also: [`vid.boxSkip`](cmd-video.md#vid-boxskip), [`vid.boxText`](cmd-video.m
 vid.capture ch=WHOLE [name=TEXT]
 ```
 
-Save the layer generator as a scene and link its entrances.
+Saves what a layer draws now as a scene of the song, and makes the cues of the layer use that scene. If no cue opens the layer, one is added at bar 0.
 
 Table: Arguments of vid.capture
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `name` | string | No |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `name` | string | No |  |  | The name of the scene, up to 24 characters. Left out, the scene is named after its generator. |
 
-See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxWipe`](cmd-video.md#vid-boxwipe), [`vid.cart`](cmd-video.md#vid-cart), [`vid.clip`](cmd-video.md#vid-clip).
+Needs: a layer whose generator is not CLIP.
+
+```spl alone
+vid.capture ch=1 name="OPENING"
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.place`](cmd-video.md#vid-place), [`vid.generatorName`](cmd-video.md#vid-generatorname).
 
 ## vid.cart
 
@@ -695,9 +933,15 @@ See also: [`vid.boxText`](cmd-video.md#vid-boxtext), [`vid.boxWipe`](cmd-video.m
 vid.cart
 ```
 
-Eject Type Cartridge 1. Its eight faces will appear in Sans.
+Takes out the cartridge with the typefaces 4 to 11, or puts it back. Without it, words in those faces are drawn in SANS.
 
-See also: [`vid.boxWipe`](cmd-video.md#vid-boxwipe), [`vid.capture`](cmd-video.md#vid-capture), [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipCat`](cmd-video.md#vid-clipcat).
+```spl alone
+vid.cart
+```
+
+The song does not change.
+
+See also: [`vid.font`](cmd-video.md#vid-font), [`vid.disk`](cmd-video.md#vid-disk).
 
 ## vid.clip
 
@@ -705,16 +949,26 @@ See also: [`vid.boxWipe`](cmd-video.md#vid-boxwipe), [`vid.capture`](cmd-video.m
 vid.clip ch=WHOLE value=WHOLE
 ```
 
-The clip slot a CLIP source plays (layer 1).
+Chooses the clip slot that a CLIP layer plays.
 
 Table: Arguments of vid.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes | 0 to 7 |  | The slot, counted from 0. |
 
-See also: [`vid.capture`](cmd-video.md#vid-capture), [`vid.cart`](cmd-video.md#vid-cart), [`vid.clipCat`](cmd-video.md#vid-clipcat), [`vid.clipDel`](cmd-video.md#vid-clipdel).
+```spl alone
+vid.clipTest slot=1
+vid.gen ch=2 value=8
+vid.clip ch=2 value=1
+```
+
+```result
+song.video.channels[2].clip: was 0, now 1
+```
+
+See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.loopA`](cmd-video.md#vid-loopa).
 
 ## vid.clipCat
 
@@ -722,16 +976,27 @@ See also: [`vid.capture`](cmd-video.md#vid-capture), [`vid.cart`](cmd-video.md#v
 vid.clipCat slot=WHOLE value=TEXT
 ```
 
-Its number in the film library's catalogue.
+Writes down the number that the film of a clip has in the catalogue it comes from.
 
 Table: Arguments of vid.clipCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The number as text, up to 24 characters. |
 
-See also: [`vid.cart`](cmd-video.md#vid-cart), [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.clipFill`](cmd-video.md#vid-clipfill).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipCat slot=0 value="A-1931-07"
+```
+
+```result
+song.video.clips[0].cat: added "A-1931-07"
+```
+
+See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-video.md#vid-clipyear).
 
 ## vid.clipDel
 
@@ -739,15 +1004,24 @@ See also: [`vid.cart`](cmd-video.md#vid-cart), [`vid.clip`](cmd-video.md#vid-cli
 vid.clipDel slot=WHOLE
 ```
 
-Empty clip slot 1.
+Empties a clip slot.
 
 Table: Arguments of vid.clipDel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
 
-See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipCat`](cmd-video.md#vid-clipcat), [`vid.clipFill`](cmd-video.md#vid-clipfill), [`vid.clipImport`](cmd-video.md#vid-clipimport).
+```spl alone
+vid.clipTest slot=0
+vid.clipDel slot=0
+```
+
+```result
+song.video.clips length: was 1, now 0
+```
+
+See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipImport`](cmd-video.md#vid-clipimport).
 
 ## vid.clipFill
 
@@ -755,15 +1029,21 @@ See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipCat`](cmd-video.md#vid-
 vid.clipFill slot=WHOLE
 ```
 
-Choose a film for clip slot 1.
+Opens the film library to choose a film for a clip slot.
 
 Table: Arguments of vid.clipFill
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
 
-See also: [`vid.clipCat`](cmd-video.md#vid-clipcat), [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.clipImport`](cmd-video.md#vid-clipimport), [`vid.clipLength`](cmd-video.md#vid-cliplength).
+```spl alone
+vid.clipFill slot=1
+```
+
+The song does not change.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libPut`](cmd-video.md#vid-libput).
 
 ## vid.clipImport
 
@@ -771,15 +1051,23 @@ See also: [`vid.clipCat`](cmd-video.md#vid-clipcat), [`vid.clipDel`](cmd-video.m
 vid.clipImport slot=WHOLE
 ```
 
-A picture or a film into clip slot 1.
+Asks for a picture or a film file and puts it into a clip slot.
 
 Table: Arguments of vid.clipImport
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
 
-See also: [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.clipFill`](cmd-video.md#vid-clipfill), [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.clipLicence`](cmd-video.md#vid-cliplicence).
+> **Note:** The browser opens its own window to choose the file.
+
+```spl alone
+vid.clipImport slot=1
+```
+
+The song does not change.
+
+See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipFill`](cmd-video.md#vid-clipfill), [`vid.clip`](cmd-video.md#vid-clip).
 
 ## vid.clipLength
 
@@ -787,16 +1075,25 @@ See also: [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.clipFill`](cmd-video.
 vid.clipLength k=WHOLE value=WHOLE
 ```
 
-Length in bars, up to the next cut or wipe, or open to play on.
+Sets how many bars a scene stays on its layer. It moves the next cue of the layer, or adds a cue that takes the scene out.
 
 Table: Arguments of vid.clipLength
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes |  |  | The length in bars, from 1 up to where the cue after the next one stands. |
 
-See also: [`vid.clipFill`](cmd-video.md#vid-clipfill), [`vid.clipImport`](cmd-video.md#vid-clipimport), [`vid.clipLicence`](cmd-video.md#vid-cliplicence), [`vid.clipName`](cmd-video.md#vid-clipname).
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.clipLength k=0 value=4
+```
+
+```result
+song.video.cues length: was 1, now 2
+```
+
+See also: [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.place`](cmd-video.md#vid-place), [`vid.join`](cmd-video.md#vid-join).
 
 ## vid.clipLicence
 
@@ -804,16 +1101,27 @@ See also: [`vid.clipFill`](cmd-video.md#vid-clipfill), [`vid.clipImport`](cmd-vi
 vid.clipLicence slot=WHOLE value=TEXT
 ```
 
-Whose it is, and how it may be used.
+Writes down who owns the film of a clip and how it may be used.
 
 Table: Arguments of vid.clipLicence
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The licence, up to 40 characters. |
 
-See also: [`vid.clipImport`](cmd-video.md#vid-clipimport), [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipNote`](cmd-video.md#vid-clipnote).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipLicence slot=0 value="Public domain"
+```
+
+```result
+song.video.clips[0].licence: added "Public domain"
+```
+
+See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-video.md#vid-clipyear).
 
 ## vid.clipName
 
@@ -821,16 +1129,27 @@ See also: [`vid.clipImport`](cmd-video.md#vid-clipimport), [`vid.clipLength`](cm
 vid.clipName slot=WHOLE value=TEXT
 ```
 
-The clip's name, as its slot shows it.
+Names the clip in a slot.
 
 Table: Arguments of vid.clipName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals, and an empty name becomes "CLIP". |
 
-See also: [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.clipLicence`](cmd-video.md#vid-cliplicence), [`vid.clipNote`](cmd-video.md#vid-clipnote), [`vid.clipPick`](cmd-video.md#vid-clippick).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipName slot=0 value="INTRO BARS"
+```
+
+```result
+song.video.clips[0].name: was "TEST CARD", now "INTRO BARS"
+```
+
+See also: [`vid.clipNote`](cmd-video.md#vid-clipnote), [`vid.clipTitle`](cmd-video.md#vid-cliptitle).
 
 ## vid.clipNote
 
@@ -838,16 +1157,27 @@ See also: [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.clipLicence`](c
 vid.clipNote slot=WHOLE value=TEXT
 ```
 
-What the clip is, in your words.
+Writes a note about the clip in a slot.
 
 Table: Arguments of vid.clipNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The note, up to 200 characters. |
 
-See also: [`vid.clipLicence`](cmd-video.md#vid-cliplicence), [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipPick`](cmd-video.md#vid-clippick), [`vid.clipTest`](cmd-video.md#vid-cliptest).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipNote slot=0 value="Behind the first verse"
+```
+
+```result
+song.video.clips[0].note: added "Behind the first verse"
+```
+
+See also: [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipTitle`](cmd-video.md#vid-cliptitle).
 
 ## vid.clipPick
 
@@ -855,15 +1185,21 @@ See also: [`vid.clipLicence`](cmd-video.md#vid-cliplicence), [`vid.clipName`](cm
 vid.clipPick slot=WHOLE
 ```
 
-Clip slot 1: its name, note and source below.
+Selects a clip slot, so that its name, its note and its source are shown.
 
 Table: Arguments of vid.clipPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
 
-See also: [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipNote`](cmd-video.md#vid-clipnote), [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipTitle`](cmd-video.md#vid-cliptitle).
+```spl alone
+vid.clipPick slot=1
+```
+
+The song does not change.
+
+See also: [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipFill`](cmd-video.md#vid-clipfill).
 
 ## vid.clipTest
 
@@ -871,15 +1207,23 @@ See also: [`vid.clipName`](cmd-video.md#vid-clipname), [`vid.clipNote`](cmd-vide
 vid.clipTest slot=WHOLE
 ```
 
-Fill slot 1 with moving colour bars.
+Fills a clip slot with a short film of moving color bars, to try a layer or a cue with.
 
 Table: Arguments of vid.clipTest
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
 
-See also: [`vid.clipNote`](cmd-video.md#vid-clipnote), [`vid.clipPick`](cmd-video.md#vid-clippick), [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-video.md#vid-clipyear).
+```spl alone
+vid.clipTest slot=0
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.clip`](cmd-video.md#vid-clip), [`vid.clipDel`](cmd-video.md#vid-clipdel), [`vid.place`](cmd-video.md#vid-place).
 
 ## vid.clipTitle
 
@@ -887,16 +1231,27 @@ See also: [`vid.clipNote`](cmd-video.md#vid-clipnote), [`vid.clipPick`](cmd-vide
 vid.clipTitle slot=WHOLE value=TEXT
 ```
 
-The film it came from.
+Writes down the film that a clip comes from.
 
 Table: Arguments of vid.clipTitle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The title, up to 60 characters. |
 
-See also: [`vid.clipPick`](cmd-video.md#vid-clippick), [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipYear`](cmd-video.md#vid-clipyear), [`vid.cueAdd`](cmd-video.md#vid-cueadd).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipTitle slot=0 value="Harbor at Dawn"
+```
+
+```result
+song.video.clips[0].title: added "Harbor at Dawn"
+```
+
+See also: [`vid.clipYear`](cmd-video.md#vid-clipyear), [`vid.clipLicence`](cmd-video.md#vid-cliplicence), [`vid.clipCat`](cmd-video.md#vid-clipcat).
 
 ## vid.clipYear
 
@@ -904,16 +1259,27 @@ See also: [`vid.clipPick`](cmd-video.md#vid-clippick), [`vid.clipTest`](cmd-vide
 vid.clipYear slot=WHOLE value=TEXT
 ```
 
-When the film was made.
+Writes down when the film of a clip was made.
 
 Table: Arguments of vid.clipYear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
+| `value` | string | Yes |  |  | The year as text, up to 12 characters. |
 
-See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueBar`](cmd-video.md#vid-cuebar).
+Needs: a clip in the slot.
+
+```spl alone
+vid.clipTest slot=0
+vid.clipYear slot=0 value="1931"
+```
+
+```result
+song.video.clips[0].year: added "1931"
+```
+
+See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipLicence`](cmd-video.md#vid-cliplicence).
 
 ## vid.cueAdd
 
@@ -921,18 +1287,28 @@ See also: [`vid.clipTest`](cmd-video.md#vid-cliptest), [`vid.clipTitle`](cmd-vid
 vid.cueAdd [bar=WHOLE] [ch=WHOLE] [do=TEXT] [wipe=WHOLE]
 ```
 
-Add a cut or wipe on this layer.
+Adds a cue to the sequence: a moment at which a layer comes in or goes out.
 
 Table: Arguments of vid.cueAdd
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bar` | whole number | No |  |  |  |
-| `ch` | whole number | No |  |  |  |
-| `do` | string | No |  |  |  |
-| `wipe` | whole number | No |  |  |  |
+| `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue, or the next bar while the song plays. |
+| `ch` | whole number | No |  |  | The layer, counted from 0. Left out, the layer after the one of the last cue. |
+| `do` | string | No |  |  | "CUT IN", "CUT OUT", "WIPE IN" or "WIPE OUT". Left out, "WIPE IN". |
+| `wipe` | whole number | No |  |  | The wipe, from 0 to 371, as in `vid.cueWipe`. Left out, 0. |
 
-See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-video.md#vid-clipyear), [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueBcol`](cmd-video.md#vid-cuebcol).
+> **Note:** A cue that brings in a layer whose fader is at 0 raises the fader to 255.
+
+```spl alone
+vid.cueAdd bar=4 ch=2 do="WIPE IN" wipe=8
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.place`](cmd-video.md#vid-place), [`vid.cueWords`](cmd-video.md#vid-cuewords).
 
 ## vid.cueBar
 
@@ -940,16 +1316,27 @@ See also: [`vid.clipTitle`](cmd-video.md#vid-cliptitle), [`vid.clipYear`](cmd-vi
 vid.cueBar k=WHOLE value=NUMBER
 ```
 
-The bar the cue starts on.
+Moves a cue to another bar.
 
 Table: Arguments of vid.cueBar
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | number | Yes | 0 to 999 |  | The bar, counted from 0. |
 
-See also: [`vid.clipYear`](cmd-video.md#vid-clipyear), [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueBeats`](cmd-video.md#vid-cuebeats).
+> **Note:** The list stays in the order of the bars, so the cue can get another number.
+
+```spl alone
+vid.cueAdd bar=4 ch=0 do="CUT IN"
+vid.cueBar k=0 value=8
+```
+
+```result
+song.video.cues[0].bar: was 4, now 8
+```
+
+See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueCh`](cmd-video.md#vid-cuech), [`vid.clipLength`](cmd-video.md#vid-cliplength).
 
 ## vid.cueBcol
 
@@ -957,16 +1344,25 @@ See also: [`vid.clipYear`](cmd-video.md#vid-clipyear), [`vid.cueAdd`](cmd-video.
 vid.cueBcol k=WHOLE value=WHOLE
 ```
 
-The colour of the band along the edge.
+Sets the color of the band along the edge of a wipe. `vid.cueBorder` sets its width.
 
 Table: Arguments of vid.cueBcol
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes |  |  | 0 WHITE, 1 BLACK, 2 GOLD, 3 RED, 4 CYAN, 5 MAGENTA, 6 GREEN or 7 BLUE. |
 
-See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueBorder`](cmd-video.md#vid-cueborder).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
+vid.cueBcol k=0 value=2
+```
+
+```result
+song.video.cues[0].bcol: added 2
+```
+
+See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.cueBeats
 
@@ -974,16 +1370,25 @@ See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueBar`](cmd-video.md#v
 vid.cueBeats k=WHOLE value=NUMBER
 ```
 
-How many beats a wipe takes.
+Sets how long the wipe of a cue takes.
 
 Table: Arguments of vid.cueBeats
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | number | Yes | 1 to 64 |  | The time in beats. |
 
-See also: [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueCh`](cmd-video.md#vid-cuech).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=0
+vid.cueBeats k=0 value=8
+```
+
+```result
+song.video.cues[0].beats: was 4, now 8
+```
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.cueSoft`](cmd-video.md#vid-cuesoft), [`vid.join`](cmd-video.md#vid-join).
 
 ## vid.cueBorder
 
@@ -991,16 +1396,25 @@ See also: [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueBcol`](cmd-video.md#
 vid.cueBorder k=WHOLE value=NUMBER
 ```
 
-A band of colour along the wipe's edge. 0 is none.
+Sets how wide the band of color along the edge of a wipe is.
 
 Table: Arguments of vid.cueBorder
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | number | Yes | 0 to 32 |  | The width. 0 is no band. |
 
-See also: [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueCh`](cmd-video.md#vid-cuech), [`vid.cueDel`](cmd-video.md#vid-cuedel).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
+vid.cueBorder k=0 value=6
+```
+
+```result
+song.video.cues[0].border: added 6
+```
+
+See also: [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueSoft`](cmd-video.md#vid-cuesoft).
 
 ## vid.cueCh
 
@@ -1008,16 +1422,25 @@ See also: [`vid.cueBcol`](cmd-video.md#vid-cuebcol), [`vid.cueBeats`](cmd-video.
 vid.cueCh k=WHOLE value=WHOLE
 ```
 
-The layer this cue changes.
+Moves a cue to another layer.
 
 Table: Arguments of vid.cueCh
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes | 0 to 3 |  | The layer, counted from 0. |
 
-See also: [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueDel`](cmd-video.md#vid-cuedel), [`vid.cueDo`](cmd-video.md#vid-cuedo).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="CUT IN"
+vid.cueCh k=0 value=1
+```
+
+```result
+song.video.cues[0].ch: was 0, now 1
+```
+
+See also: [`vid.cueBar`](cmd-video.md#vid-cuebar), [`vid.cueDo`](cmd-video.md#vid-cuedo).
 
 ## vid.cueDel
 
@@ -1025,15 +1448,24 @@ See also: [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueBorder`](cmd-vid
 vid.cueDel k=WHOLE
 ```
 
-Delete the cue.
+Deletes a cue.
 
 Table: Arguments of vid.cueDel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueCh`](cmd-video.md#vid-cuech), [`vid.cueDo`](cmd-video.md#vid-cuedo), [`vid.cuePlay`](cmd-video.md#vid-cueplay).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="CUT IN"
+vid.cueDel k=0
+```
+
+```result
+song.video.cues length: was 1, now 0
+```
+
+See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd).
 
 ## vid.cueDo
 
@@ -1041,16 +1473,25 @@ See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueCh`](cmd-video
 vid.cueDo k=WHOLE value=WHOLE
 ```
 
-In or out, cut or wiped over its beats, or WORDS: new text.
+Sets what a cue does to its layer.
 
 Table: Arguments of vid.cueDo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes |  |  | 0 CUT IN, 1 CUT OUT, 2 WIPE IN, 3 WIPE OUT or 4 WORDS. WORDS changes the text of the layer. |
 
-See also: [`vid.cueCh`](cmd-video.md#vid-cuech), [`vid.cueDel`](cmd-video.md#vid-cuedel), [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.cueRev`](cmd-video.md#vid-cuerev).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="CUT IN"
+vid.cueDo k=0 value=2
+```
+
+```result
+song.video.cues[0].do: was "CUT IN", now "WIPE IN"
+```
+
+See also: [`vid.cueAdd`](cmd-video.md#vid-cueadd), [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.cuePlay
 
@@ -1058,15 +1499,22 @@ See also: [`vid.cueCh`](cmd-video.md#vid-cuech), [`vid.cueDel`](cmd-video.md#vid
 vid.cuePlay k=WHOLE
 ```
 
-Play from the bar before cue 1, to see it.
+Moves the song to the bar before a cue, so that playing shows the cue.
 
 Table: Arguments of vid.cuePlay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.cueDel`](cmd-video.md#vid-cuedel), [`vid.cueDo`](cmd-video.md#vid-cuedo), [`vid.cueRev`](cmd-video.md#vid-cuerev), [`vid.cueSoft`](cmd-video.md#vid-cuesoft).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="CUT IN"
+vid.cuePlay k=0
+```
+
+The song does not change.
+
+See also: [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.findClip`](cmd-video.md#vid-findclip).
 
 ## vid.cueRev
 
@@ -1074,15 +1522,24 @@ See also: [`vid.cueDel`](cmd-video.md#vid-cuedel), [`vid.cueDo`](cmd-video.md#vi
 vid.cueRev k=WHOLE
 ```
 
-The wipe run the other way. An iris closes instead.
+Runs the wipe of a cue the other way, or the normal way again. An iris that opens then closes.
 
 Table: Arguments of vid.cueRev
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.cueDo`](cmd-video.md#vid-cuedo), [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.cueSoft`](cmd-video.md#vid-cuesoft), [`vid.cueText`](cmd-video.md#vid-cuetext).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=8
+vid.cueRev k=0
+```
+
+```result
+song.video.cues[0].rev: added 1
+```
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.cueSoft
 
@@ -1090,16 +1547,25 @@ See also: [`vid.cueDo`](cmd-video.md#vid-cuedo), [`vid.cuePlay`](cmd-video.md#vi
 vid.cueSoft k=WHOLE value=NUMBER
 ```
 
-How soft the wipe's edge is. 0 is a hard line.
+Sets how soft the edge of a wipe is.
 
 Table: Arguments of vid.cueSoft
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | number | Yes | 0 to 64 |  | 0 is a hard line and 64 is the softest. |
 
-See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.cueRev`](cmd-video.md#vid-cuerev), [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN" wipe=0
+vid.cueSoft k=0 value=24
+```
+
+```result
+song.video.cues[0].soft: added 24
+```
+
+See also: [`vid.cueBorder`](cmd-video.md#vid-cueborder), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.cueText
 
@@ -1107,16 +1573,27 @@ See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.cueRev`](cmd-video.md
 vid.cueText k=WHOLE value=TEXT
 ```
 
-Use / for a second line. Clear the text to restore the original words.
+Changes the words that a WORDS cue shows.
 
 Table: Arguments of vid.cueText
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string goes back to the first words of the layer. |
 
-See also: [`vid.cueRev`](cmd-video.md#vid-cuerev), [`vid.cueSoft`](cmd-video.md#vid-cuesoft), [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.cueWords`](cmd-video.md#vid-cuewords).
+Needs: a cue from `vid.cueWords`.
+
+```spl alone
+vid.cueWords bar=8 ch=0 value="CHORUS"
+vid.cueText k=0 value="CHORUS/ONE MORE TIME"
+```
+
+```result
+song.video.cues[0].text: was "CHORUS", now "CHORUS/ONE MORE TIME"
+```
+
+See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.text`](cmd-video.md#vid-text).
 
 ## vid.cueWipe
 
@@ -1124,16 +1601,27 @@ See also: [`vid.cueRev`](cmd-video.md#vid-cuerev), [`vid.cueSoft`](cmd-video.md#
 vid.cueWipe k=WHOLE value=WHOLE
 ```
 
-The cue's wipe, one of 372.
+Chooses the pattern of the wipe that a cue uses.
 
 Table: Arguments of vid.cueWipe
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes | -2 to 371 |  | 0 LEFT, 1 RIGHT, 2 DOWN, 3 UP, 4 and 5 diagonal, 6 BOX OUT, 7 BOX IN, 8 IRIS OUT, 9 IRIS IN, 10 DIAMOND OUT, 20 DISSOLVE, and so on. -2 is the wipe design of the layer. |
 
-See also: [`vid.cueSoft`](cmd-video.md#vid-cuesoft), [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.d`](cmd-video.md#vid-d).
+> **Note:** `vid.wipeSheet` shows all of them.
+
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN"
+vid.cueWipe k=0 value=8
+```
+
+```result
+song.video.cues[0].wipe: was 0, now 8
+```
+
+See also: [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.wprog`](cmd-video.md#vid-wprog).
 
 ## vid.cueWords
 
@@ -1141,17 +1629,27 @@ See also: [`vid.cueSoft`](cmd-video.md#vid-cuesoft), [`vid.cueText`](cmd-video.m
 vid.cueWords [bar=WHOLE] [ch=WHOLE] [value=TEXT]
 ```
 
-Change the text on a Words layer from this bar on.
+Changes the text of a WORDS layer from a bar on.
 
 Table: Arguments of vid.cueWords
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bar` | whole number | No |  |  |  |
-| `ch` | whole number | No |  |  |  |
-| `value` | string | No |  |  |  |
+| `bar` | whole number | No |  |  | The bar, counted from 0. Left out, four bars after the last cue of this kind, or bar 0. |
+| `ch` | whole number | No |  |  | The layer, counted from 0. Left out, a layer that shows words. |
+| `value` | string | No |  |  | The words, up to 49 characters. A "/" starts the second line. Left out, "TITLE" and a number. |
 
-See also: [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.d`](cmd-video.md#vid-d), [`vid.depth`](cmd-video.md#vid-depth).
+> **Note:** A cue of this kind at the same bar and layer is replaced.
+
+```spl alone
+vid.cueWords bar=8 ch=0 value="CHORUS"
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.text`](cmd-video.md#vid-text), [`vid.title`](cmd-video.md#vid-title).
 
 ## vid.d
 
@@ -1159,16 +1657,24 @@ See also: [`vid.cueText`](cmd-video.md#vid-cuetext), [`vid.cueWipe`](cmd-video.m
 vid.d ch=WHOLE value=NUMBER
 ```
 
-Frames from the peak to the sustain (layer 1).
+Sets the decay of the layer's envelope: the time from full strength to the sustain level.
 
 Table: Arguments of vid.d
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
-See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.depth`](cmd-video.md#vid-depth), [`vid.disk`](cmd-video.md#vid-disk).
+```spl alone
+vid.d ch=1 value=20
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.a`](cmd-video.md#vid-a), [`vid.s`](cmd-video.md#vid-s), [`vid.r`](cmd-video.md#vid-r), [`vid.env`](cmd-video.md#vid-env).
 
 ## vid.depth
 
@@ -1176,15 +1682,24 @@ See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.cueWords`](cmd-video.
 vid.depth value=NUMBER
 ```
 
-How far PULSE lifts the picture. At most a quarter: never a flash.
+Sets how much brighter `vid.pulse` makes the picture on the beat.
 
 Table: Arguments of vid.depth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 64 |  | The amount. 64 lifts the picture by a quarter, which is the most. |
 
-See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.d`](cmd-video.md#vid-d), [`vid.disk`](cmd-video.md#vid-disk), [`vid.echo`](cmd-video.md#vid-echo).
+```spl alone
+vid.pulse value=3
+vid.depth value=24
+```
+
+```result
+song.video.master.depth: was 32, now 24
+```
+
+See also: [`vid.pulse`](cmd-video.md#vid-pulse).
 
 ## vid.disk
 
@@ -1192,9 +1707,15 @@ See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.d`](cmd-video.md#vi
 vid.disk
 ```
 
-Eight pixel faces for WORDS, on a disk. Out, they are drawn as SANS.
+Puts in the disk with the typefaces 12 to 19, or takes it out. Without it, words in those faces are drawn in SANS.
 
-See also: [`vid.d`](cmd-video.md#vid-d), [`vid.depth`](cmd-video.md#vid-depth), [`vid.echo`](cmd-video.md#vid-echo), [`vid.echoMix`](cmd-video.md#vid-echomix).
+```spl alone
+vid.disk
+```
+
+The song does not change.
+
+See also: [`vid.font`](cmd-video.md#vid-font), [`vid.cart`](cmd-video.md#vid-cart).
 
 ## vid.echo
 
@@ -1202,15 +1723,25 @@ See also: [`vid.d`](cmd-video.md#vid-d), [`vid.depth`](cmd-video.md#vid-depth), 
 vid.echo value=NUMBER
 ```
 
-A picture held every so many frames and mixed back: it stutters.
+Holds a picture from time to time and mixes it over the moving one, so that the picture stutters.
 
 Table: Arguments of vid.echo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 60 |  | The time between held pictures in frames. 0 turns it off. |
 
-See also: [`vid.depth`](cmd-video.md#vid-depth), [`vid.disk`](cmd-video.md#vid-disk), [`vid.echoMix`](cmd-video.md#vid-echomix), [`vid.env`](cmd-video.md#vid-env).
+Needs: the normal size of picture. The wide size uses the memory that the held picture needs.
+
+```spl alone
+vid.echo value=12
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.echoMix`](cmd-video.md#vid-echomix), [`vid.trails`](cmd-video.md#vid-trails), [`vid.wide`](cmd-video.md#vid-wide).
 
 ## vid.echoMix
 
@@ -1218,15 +1749,24 @@ See also: [`vid.depth`](cmd-video.md#vid-depth), [`vid.disk`](cmd-video.md#vid-d
 vid.echoMix value=NUMBER
 ```
 
-How much of the held picture comes back.
+Sets how strongly the held picture from `vid.echo` shows.
 
 Table: Arguments of vid.echoMix
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 255 |  | 128 is half. |
 
-See also: [`vid.disk`](cmd-video.md#vid-disk), [`vid.echo`](cmd-video.md#vid-echo), [`vid.env`](cmd-video.md#vid-env), [`vid.eye`](cmd-video.md#vid-eye).
+```spl alone
+vid.echo value=12
+vid.echoMix value=200
+```
+
+```result
+song.video.master.echoMix: was 128, now 200
+```
+
+See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.trails`](cmd-video.md#vid-trails).
 
 ## vid.env
 
@@ -1234,15 +1774,26 @@ See also: [`vid.disk`](cmd-video.md#vid-disk), [`vid.echo`](cmd-video.md#vid-ech
 vid.env ch=WHOLE
 ```
 
-Let notes shape layer opacity. Pick a track in Notes From (layer 1).
+Lets notes shape how strongly a layer shows, or stops that. With it on, the layer shows only while the notes and the envelope let it.
 
 Table: Arguments of vid.env
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.echoMix`](cmd-video.md#vid-echomix), [`vid.eye`](cmd-video.md#vid-eye), [`vid.fader`](cmd-video.md#vid-fader).
+Needs: a track chosen with `vid.from`.
+
+```spl alone
+vid.from ch=1 value=1
+vid.env ch=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.from`](cmd-video.md#vid-from), [`vid.trig`](cmd-video.md#vid-trig), [`vid.a`](cmd-video.md#vid-a), [`vid.level`](cmd-video.md#vid-level).
 
 ## vid.eye
 
@@ -1250,16 +1801,25 @@ See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.echoMix`](cmd-video.md#vid-
 vid.eye ch=WHOLE value=NUMBER
 ```
 
-Move the camera closer to exaggerate perspective (layer 1).
+Sets how far the viewer is from a layer. It shows when the layer is tilted or turned.
 
 Table: Arguments of vid.eye
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 64 to 1024 |  | The distance. A near viewer sees a stronger perspective. |
 
-See also: [`vid.echoMix`](cmd-video.md#vid-echomix), [`vid.env`](cmd-video.md#vid-env), [`vid.fader`](cmd-video.md#vid-fader), [`vid.findClip`](cmd-video.md#vid-findclip).
+```spl alone
+vid.rotY ch=0 value=40
+vid.eye ch=0 value=96
+```
+
+```result
+song.video.channels[0].eye: was 256, now 96
+```
+
+See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-roty), [`paint.move.eye`](cmd-paint.md#paint-move-eye).
 
 ## vid.fader
 
@@ -1267,16 +1827,24 @@ See also: [`vid.echoMix`](cmd-video.md#vid-echomix), [`vid.env`](cmd-video.md#vi
 vid.fader ch=WHOLE value=NUMBER
 ```
 
-Set the opacity of this layer (layer 1).
+Sets how strongly a layer shows over the layers behind it.
 
 Table: Arguments of vid.fader
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 255 |  | 255 is full strength and 0 hides the layer. |
 
-See also: [`vid.env`](cmd-video.md#vid-env), [`vid.eye`](cmd-video.md#vid-eye), [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.font`](cmd-video.md#vid-font).
+```spl alone
+vid.fader ch=1 value=140
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.visible`](cmd-video.md#vid-visible), [`vid.mute`](cmd-video.md#vid-mute), [`vid.blend`](cmd-video.md#vid-blend).
 
 ## vid.findClip
 
@@ -1284,16 +1852,23 @@ See also: [`vid.env`](cmd-video.md#vid-env), [`vid.eye`](cmd-video.md#vid-eye), 
 vid.findClip k=WHOLE ch=WHOLE
 ```
 
-Go to this appearance in Sequence.
+Opens the sequence at a cue and selects it.
 
 Table: Arguments of vid.findClip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `ch` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0. -1 is the picture the layer opens with. |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.eye`](cmd-video.md#vid-eye), [`vid.fader`](cmd-video.md#vid-fader), [`vid.font`](cmd-video.md#vid-font), [`vid.fps`](cmd-video.md#vid-fps).
+```spl alone
+vid.place ch=1 bar=4 backdrop="SUNRISE"
+vid.findClip k=0 ch=1
+```
+
+The song does not change.
+
+See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.view`](cmd-video.md#vid-view).
 
 ## vid.font
 
@@ -1301,16 +1876,26 @@ See also: [`vid.eye`](cmd-video.md#vid-eye), [`vid.fader`](cmd-video.md#vid-fade
 vid.font ch=WHOLE value=WHOLE
 ```
 
-The typeface WORDS is set in (layer 1).
+Chooses the typeface of a WORDS layer.
 
 Table: Arguments of vid.font
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 SANS, 1 WIDE, 2 SERIF, 3 PIXEL, 4 NEWS, 5 ROUND, 6 SCRIPT, 7 TECHNO, 8 SLAB, 9 TERMINAL, 10 SPORT, 11 STENCIL, 12 BLOCK, 13 DOTS, 14 OUTLINE, 15 STRIPES, 16 SLANT, 17 SHADOW, 18 BUBBLE or 19 TALL. |
 
-See also: [`vid.fader`](cmd-video.md#vid-fader), [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.fps`](cmd-video.md#vid-fps), [`vid.from`](cmd-video.md#vid-from).
+> **Note:** 4 to 11 need the type cartridge in, and 12 to 19 need the faces disk in. Without them the words are drawn in SANS.
+
+```spl alone
+vid.font ch=0 value=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.look`](cmd-video.md#vid-look), [`vid.text`](cmd-video.md#vid-text), [`vid.cart`](cmd-video.md#vid-cart), [`vid.disk`](cmd-video.md#vid-disk).
 
 ## vid.fps
 
@@ -1318,15 +1903,23 @@ See also: [`vid.fader`](cmd-video.md#vid-fader), [`vid.findClip`](cmd-video.md#v
 vid.fps value=WHOLE
 ```
 
-The chip's frame rate. 25 in Europe, with more cycles a frame.
+Sets how many frames the video draws in a second.
 
 Table: Arguments of vid.fps
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 for 30, or 1 for 25. Fewer frames leave more time to draw each one. |
 
-See also: [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.font`](cmd-video.md#vid-font), [`vid.from`](cmd-video.md#vid-from), [`vid.full`](cmd-video.md#vid-full).
+```spl alone
+vid.fps value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.aa`](cmd-video.md#vid-aa).
 
 ## vid.from
 
@@ -1334,16 +1927,24 @@ See also: [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.font`](cmd-video.md
 vid.from ch=WHOLE value=WHOLE
 ```
 
-Choose which track plays this layer (layer 1).
+Chooses the track whose notes and loudness drive a layer.
 
 Table: Arguments of vid.from
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 for no track, 1 for track 0, 2 for track 1, and so on. |
 
-See also: [`vid.font`](cmd-video.md#vid-font), [`vid.fps`](cmd-video.md#vid-fps), [`vid.full`](cmd-video.md#vid-full), [`vid.fullOff`](cmd-video.md#vid-fulloff).
+```spl alone
+vid.from ch=1 value=1
+```
+
+```result
+song.tracks[0].vid: added 2
+```
+
+See also: [`vid.env`](cmd-video.md#vid-env), [`vid.level`](cmd-video.md#vid-level), [`vid.trig`](cmd-video.md#vid-trig).
 
 ## vid.full
 
@@ -1351,9 +1952,15 @@ See also: [`vid.font`](cmd-video.md#vid-font), [`vid.fps`](cmd-video.md#vid-fps)
 vid.full
 ```
 
-The picture alone, filling the screen. Escape leaves (F).
+Fills the window with the picture, or goes back. The Escape key also goes back.
 
-See also: [`vid.fps`](cmd-video.md#vid-fps), [`vid.from`](cmd-video.md#vid-from), [`vid.fullOff`](cmd-video.md#vid-fulloff), [`vid.fx`](cmd-video.md#vid-fx).
+```spl alone
+vid.full
+```
+
+The song does not change.
+
+See also: [`vid.fullOff`](cmd-video.md#vid-fulloff).
 
 ## vid.fullOff
 
@@ -1361,9 +1968,18 @@ See also: [`vid.fps`](cmd-video.md#vid-fps), [`vid.from`](cmd-video.md#vid-from)
 vid.fullOff
 ```
 
-Back to the VID page (ESC).
+Goes back from the full picture to the page.
 
-See also: [`vid.from`](cmd-video.md#vid-from), [`vid.full`](cmd-video.md#vid-full), [`vid.fx`](cmd-video.md#vid-fx), [`vid.gen`](cmd-video.md#vid-gen).
+Needs: the picture filling the window.
+
+```spl alone
+vid.full
+vid.fullOff
+```
+
+The song does not change.
+
+See also: [`vid.full`](cmd-video.md#vid-full).
 
 ## vid.fx
 
@@ -1371,16 +1987,27 @@ See also: [`vid.from`](cmd-video.md#vid-from), [`vid.full`](cmd-video.md#vid-ful
 vid.fx ch=WHOLE value=WHOLE
 ```
 
-Apply a picture effect to this layer (layer 1).
+Puts a picture effect from the design page on a layer, or takes it off.
 
 Table: Arguments of vid.fx
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 for none, 1 for the first effect design of the song, 2 for the second, and so on. |
 
-See also: [`vid.full`](cmd-video.md#vid-full), [`vid.fullOff`](cmd-video.md#vid-fulloff), [`vid.gen`](cmd-video.md#vid-gen), [`vid.generatorName`](cmd-video.md#vid-generatorname).
+Needs: a design that changes a picture, made on the design page.
+
+```spl alone
+design.open tool=1 value=13
+vid.fx ch=1 value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.prog`](cmd-video.md#vid-prog), [`vid.wprog`](cmd-video.md#vid-wprog), [`design.open`](cmd-design.md#design-open).
 
 ## vid.gen
 
@@ -1388,16 +2015,24 @@ See also: [`vid.full`](cmd-video.md#vid-full), [`vid.fullOff`](cmd-video.md#vid-
 vid.gen ch=WHOLE value=WHOLE
 ```
 
-What the layer draws between scene changes (layer 1).
+Chooses the generator that draws a layer when no cue has given it a scene.
 
 Table: Arguments of vid.gen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 BARS, 1 PLASMA, 2 CYCLE, 3 TUNNEL, 4 STARS, 5 NOISE, 6 CUBE, 7 WORDS, 8 CLIP, 9 GRID, 10 SWOOP, 11 GLOBE, 12 FLARE, 13 LASER or 14 USER. USER draws a picture design of the song. |
 
-See also: [`vid.fullOff`](cmd-video.md#vid-fulloff), [`vid.fx`](cmd-video.md#vid-fx), [`vid.generatorName`](cmd-video.md#vid-generatorname), [`vid.independent`](cmd-video.md#vid-independent).
+```spl alone
+vid.gen ch=1 value=4
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.preset`](cmd-video.md#vid-preset), [`vid.knob`](cmd-video.md#vid-knob), [`vid.clip`](cmd-video.md#vid-clip), [`vid.prog`](cmd-video.md#vid-prog).
 
 ## vid.generatorName
 
@@ -1405,16 +2040,25 @@ See also: [`vid.fullOff`](cmd-video.md#vid-fulloff), [`vid.fx`](cmd-video.md#vid
 vid.generatorName generator=WHOLE value=TEXT
 ```
 
-Rename this scene everywhere it appears.
+Renames a saved scene, everywhere it appears.
 
 Table: Arguments of vid.generatorName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `generator` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `generator` | whole number | Yes |  |  | The scene, counted from 0. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
 
-See also: [`vid.fx`](cmd-video.md#vid-fx), [`vid.gen`](cmd-video.md#vid-gen), [`vid.independent`](cmd-video.md#vid-independent), [`vid.join`](cmd-video.md#vid-join).
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.generatorName generator=0 value="HARBOR"
+```
+
+```result
+song.video.generators[0].name: was "WAVES", now "HARBOR"
+```
+
+See also: [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.capture`](cmd-video.md#vid-capture).
 
 ## vid.independent
 
@@ -1422,15 +2066,28 @@ See also: [`vid.fx`](cmd-video.md#vid-fx), [`vid.gen`](cmd-video.md#vid-gen), [`
 vid.independent k=WHOLE
 ```
 
-Copy this scene for this clip only, keeping the timing and wipe.
+Gives a cue its own copy of its scene. A change to the scene then stays with this cue and leaves the other cues alone.
 
 Table: Arguments of vid.independent
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.generatorName`](cmd-video.md#vid-generatorname), [`vid.join`](cmd-video.md#vid-join), [`vid.kara`](cmd-video.md#vid-kara).
+Needs: a cue that brings in a scene.
+
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.place ch=0 bar=4 generator=0
+vid.independent k=1
+```
+
+```result
+song.video.cues[1].generator: was 0, now 1
+song.video.generators length: was 1, now 2
+```
+
+See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.place`](cmd-video.md#vid-place).
 
 ## vid.join
 
@@ -1438,17 +2095,29 @@ See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.generatorName`](cmd-video.md#
 vid.join k=WHOLE value=WHOLE [beats=WHOLE]
 ```
 
-Cut, dissolve or wipe from the previous scene on this layer.
+Sets how a scene follows the scene before it on the same layer.
 
 Table: Arguments of vid.join
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
-| `beats` | whole number | No |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
+| `value` | whole number | Yes |  |  | 0 CUT, 1 DISSOLVE or 2 WIPE. |
+| `beats` | whole number | No |  |  | How long the change takes, in beats. Left out, the time the cue has already. |
 
-See also: [`vid.generatorName`](cmd-video.md#vid-generatorname), [`vid.independent`](cmd-video.md#vid-independent), [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaBars`](cmd-video.md#vid-karabars).
+Needs: a scene that ends on the same layer where this one starts.
+
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.place ch=0 bar=2 backdrop="SUNRISE"
+vid.join k=1 value=1 beats=4
+```
+
+```result
+song.video.cues[1].join: added 1
+```
+
+See also: [`vid.cueBeats`](cmd-video.md#vid-cuebeats), [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.place`](cmd-video.md#vid-place).
 
 ## vid.kara
 
@@ -1456,9 +2125,17 @@ See also: [`vid.generatorName`](cmd-video.md#vid-generatorname), [`vid.independe
 vid.kara
 ```
 
-The singer's lines over the picture, sung a syllable at a time.
+Shows the words that a track sings over the picture, each syllable lit as it is sung, or hides them. When no singer is chosen it takes the first track with sung words.
 
-See also: [`vid.independent`](cmd-video.md#vid-independent), [`vid.join`](cmd-video.md#vid-join), [`vid.karaBars`](cmd-video.md#vid-karabars), [`vid.karaFrom`](cmd-video.md#vid-karafrom).
+```spl alone
+vid.kara
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.karaFrom`](cmd-video.md#vid-karafrom), [`vid.karaBars`](cmd-video.md#vid-karabars), [`vid.karaSing`](cmd-video.md#vid-karasing).
 
 ## vid.karaBars
 
@@ -1466,9 +2143,17 @@ See also: [`vid.independent`](cmd-video.md#vid-independent), [`vid.join`](cmd-vi
 vid.karaBars
 ```
 
-The singer's notes as bars by pitch, over the lines.
+Shows the notes of the singer as bars above the words, higher for a higher note, or hides them.
 
-See also: [`vid.join`](cmd-video.md#vid-join), [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaFrom`](cmd-video.md#vid-karafrom), [`vid.karaSing`](cmd-video.md#vid-karasing).
+```spl alone
+vid.karaBars
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaSing`](cmd-video.md#vid-karasing).
 
 ## vid.karaFrom
 
@@ -1476,15 +2161,23 @@ See also: [`vid.join`](cmd-video.md#vid-join), [`vid.kara`](cmd-video.md#vid-kar
 vid.karaFrom value=WHOLE
 ```
 
-The track whose words the lines show.
+Chooses the track whose words are shown.
 
 Table: Arguments of vid.karaFrom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 for none, 1 for track 0, 2 for track 1, and so on. |
 
-See also: [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaBars`](cmd-video.md#vid-karabars), [`vid.karaSing`](cmd-video.md#vid-karasing), [`vid.knob`](cmd-video.md#vid-knob).
+```spl alone
+vid.karaFrom value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.kara`](cmd-video.md#vid-kara).
 
 ## vid.karaSing
 
@@ -1492,9 +2185,13 @@ See also: [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaBars`](cmd-video.md#vid
 vid.karaSing
 ```
 
-Sing into the microphone: your pitch as a line on the bars, and a score.
+Listens to the microphone and draws the sung pitch as a line on the note bars, with a score. A second use stops it.
 
-See also: [`vid.karaBars`](cmd-video.md#vid-karabars), [`vid.karaFrom`](cmd-video.md#vid-karafrom), [`vid.knob`](cmd-video.md#vid-knob), [`vid.layer`](cmd-video.md#vid-layer).
+Needs: the words shown with `vid.kara`, and a microphone the browser may use.
+
+This command has no example here. It needs a microphone, and the machine that made this page has none.
+
+See also: [`vid.kara`](cmd-video.md#vid-kara), [`vid.karaBars`](cmd-video.md#vid-karabars).
 
 ## vid.knob
 
@@ -1502,17 +2199,27 @@ See also: [`vid.karaBars`](cmd-video.md#vid-karabars), [`vid.karaFrom`](cmd-vide
 vid.knob ch=WHOLE j=WHOLE value=NUMBER
 ```
 
-How the words move (layer 1).
+Sets one of the settings that belong to the generator of a layer. Each generator has its own list.
 
 Table: Arguments of vid.knob
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `j` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `j` | whole number | Yes |  |  | The setting, counted from 0 in the order of the generator settings. For PLASMA they are 0 waves, 1 scale, 2 swirl, 3 palette and 4 lava. For STARS they are 0 count, 1 depth speed, 2 warp, 3 colors, 4 size and 5 jump. |
+| `value` | number | Yes |  |  | The setting. 0 leaves most of them at the generator's own. Choices are counted from 0. The top differs from setting to setting. |
 
-See also: [`vid.karaFrom`](cmd-video.md#vid-karafrom), [`vid.karaSing`](cmd-video.md#vid-karasing), [`vid.layer`](cmd-video.md#vid-layer), [`vid.level`](cmd-video.md#vid-level).
+Errors: Refused when the generator has no such setting. A number past the top is taken as the top.
+
+```spl alone
+vid.knob ch=1 j=2 value=120
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.preset`](cmd-video.md#vid-preset), [`vid.random`](cmd-video.md#vid-random), [`vid.source`](cmd-video.md#vid-source).
 
 ## vid.layer
 
@@ -1520,17 +2227,31 @@ See also: [`vid.karaFrom`](cmd-video.md#vid-karafrom), [`vid.karaSing`](cmd-vide
 vid.layer ch=WHOLE [slot=WHOLE] [generator=WHOLE]
 ```
 
-Layer default.
+Sets what a layer shows when no cue changes it, from a saved scene or a slot. The layer takes a copy, so later changes to it leave the scene alone.
 
 Table: Arguments of vid.layer
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `slot` | whole number | No |  |  |  |
-| `generator` | whole number | No |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. |
+| `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
 
-See also: [`vid.karaSing`](cmd-video.md#vid-karasing), [`vid.knob`](cmd-video.md#vid-knob), [`vid.level`](cmd-video.md#vid-level), [`vid.libCat`](cmd-video.md#vid-libcat).
+> **Note:** Give either `slot` or `generator`.
+
+```spl alone
+vid.backdrop name="NIGHT SKY" gen="STARS" speed=40 knobs=[]
+vid.layer ch=2 generator=0
+```
+
+```result
+song.video.channels[2].gen: was "CYCLE", now "STARS"
+song.video.channels[2].seed: was 3, now 1
+song.video.channels[2].speed: was 64, now 40
+song.video.channels[2].fader: was 0, now 255
+```
+
+See also: [`vid.place`](cmd-video.md#vid-place), [`vid.gen`](cmd-video.md#vid-gen), [`vid.capture`](cmd-video.md#vid-capture).
 
 ## vid.level
 
@@ -1538,15 +2259,26 @@ See also: [`vid.karaSing`](cmd-video.md#vid-karasing), [`vid.knob`](cmd-video.md
 vid.level ch=WHOLE
 ```
 
-Let track loudness control layer opacity (layer 1).
+Lets the loudness of a track set how strongly a layer shows, or stops that.
 
 Table: Arguments of vid.level
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.layer`](cmd-video.md#vid-layer), [`vid.libCat`](cmd-video.md#vid-libcat), [`vid.libKind`](cmd-video.md#vid-libkind).
+Needs: a track chosen with `vid.from`.
+
+```spl alone
+vid.from ch=1 value=1
+vid.level ch=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.from`](cmd-video.md#vid-from), [`vid.env`](cmd-video.md#vid-env).
 
 ## vid.libCat
 
@@ -1554,16 +2286,20 @@ See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.layer`](cmd-video.md#vid-la
 vid.libCat k=WHOLE value=TEXT
 ```
 
-Its number in the film library's catalogue.
+Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.
 
 Table: Arguments of vid.libCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The number as text, up to 24 characters. It turns into capitals. |
 
-See also: [`vid.layer`](cmd-video.md#vid-layer), [`vid.level`](cmd-video.md#vid-level), [`vid.libKind`](cmd-video.md#vid-libkind), [`vid.libLen`](cmd-video.md#vid-liblen).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libTitle`](cmd-video.md#vid-libtitle).
 
 ## vid.libKind
 
@@ -1571,15 +2307,21 @@ See also: [`vid.layer`](cmd-video.md#vid-layer), [`vid.level`](cmd-video.md#vid-
 vid.libKind value=WHOLE
 ```
 
-Show films, clip art or photos.
+Chooses what the library shows.
 
 Table: Arguments of vid.libKind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 films, 1 clip art or 2 photos. |
 
-See also: [`vid.level`](cmd-video.md#vid-level), [`vid.libCat`](cmd-video.md#vid-libcat), [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libLicence`](cmd-video.md#vid-liblicence).
+```spl alone
+vid.libKind value=1
+```
+
+The song does not change.
+
+See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.artCat`](cmd-video.md#vid-artcat), [`vid.photoCat`](cmd-video.md#vid-photocat).
 
 ## vid.libLen
 
@@ -1587,15 +2329,21 @@ See also: [`vid.level`](cmd-video.md#vid-level), [`vid.libCat`](cmd-video.md#vid
 vid.libLen value=WHOLE
 ```
 
-How many of its 64 frames the film brings. MOST: what fits.
+Sets how many frames of a film the library brings into a slot.
 
 Table: Arguments of vid.libLen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 as many as there is room for, 1 for 8 frames, 2 for 16, 3 for 32 or 4 for 64. |
 
-See also: [`vid.libCat`](cmd-video.md#vid-libcat), [`vid.libKind`](cmd-video.md#vid-libkind), [`vid.libLicence`](cmd-video.md#vid-liblicence), [`vid.libName`](cmd-video.md#vid-libname).
+```spl alone
+vid.libLen value=2
+```
+
+The song does not change.
+
+See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libPick`](cmd-video.md#vid-libpick).
 
 ## vid.libLicence
 
@@ -1603,16 +2351,20 @@ See also: [`vid.libCat`](cmd-video.md#vid-libcat), [`vid.libKind`](cmd-video.md#
 vid.libLicence k=WHOLE value=TEXT
 ```
 
-Whose it is, and how it may be used.
+Changes what the library says about who owns a film and how it may be used. The text is kept on this computer and not in the song.
 
 Table: Arguments of vid.libLicence
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The licence, up to 40 characters. |
 
-See also: [`vid.libKind`](cmd-video.md#vid-libkind), [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libName`](cmd-video.md#vid-libname), [`vid.libNote`](cmd-video.md#vid-libnote).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.clipLicence`](cmd-video.md#vid-cliplicence).
 
 ## vid.libName
 
@@ -1620,16 +2372,20 @@ See also: [`vid.libKind`](cmd-video.md#vid-libkind), [`vid.libLen`](cmd-video.md
 vid.libName k=WHOLE value=TEXT
 ```
 
-The film's name in the library. Kept on this machine.
+Renames a film of the library. The name is kept on this computer and not in the song.
 
 Table: Arguments of vid.libName
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
 
-See also: [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libLicence`](cmd-video.md#vid-liblicence), [`vid.libNote`](cmd-video.md#vid-libnote), [`vid.libOpen`](cmd-video.md#vid-libopen).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libNote`](cmd-video.md#vid-libnote).
 
 ## vid.libNote
 
@@ -1637,16 +2393,20 @@ See also: [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libLicence`](cmd-video.
 vid.libNote k=WHOLE value=TEXT
 ```
 
-What the film is, in your words. Kept on this machine.
+Writes a note about a film of the library. The note is kept on this computer and not in the song.
 
 Table: Arguments of vid.libNote
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The note, up to 200 characters. |
 
-See also: [`vid.libLicence`](cmd-video.md#vid-liblicence), [`vid.libName`](cmd-video.md#vid-libname), [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.libPick`](cmd-video.md#vid-libpick).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libName`](cmd-video.md#vid-libname).
 
 ## vid.libOpen
 
@@ -1654,15 +2414,21 @@ See also: [`vid.libLicence`](cmd-video.md#vid-liblicence), [`vid.libName`](cmd-v
 vid.libOpen value=WHOLE
 ```
 
-The film library.
+Opens the library of films, clip art and photos.
 
 Table: Arguments of vid.libOpen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 films, 1 clip art or 2 photos. |
 
-See also: [`vid.libName`](cmd-video.md#vid-libname), [`vid.libNote`](cmd-video.md#vid-libnote), [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libPut`](cmd-video.md#vid-libput).
+```spl alone
+vid.libOpen value=2
+```
+
+The song does not change.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.artPick`](cmd-video.md#vid-artpick), [`vid.photoPick`](cmd-video.md#vid-photopick).
 
 ## vid.libPick
 
@@ -1670,15 +2436,21 @@ See also: [`vid.libName`](cmd-video.md#vid-libname), [`vid.libNote`](cmd-video.m
 vid.libPick k=WHOLE
 ```
 
-A film from the library: its note and where it came from below.
+Selects a film of the library, so that its note and its source are shown.
 
 Table: Arguments of vid.libPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
 
-See also: [`vid.libNote`](cmd-video.md#vid-libnote), [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#vid-libslot).
+```spl alone
+vid.libPick k=2
+```
+
+The song does not change.
+
+See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libOpen`](cmd-video.md#vid-libopen).
 
 ## vid.libPut
 
@@ -1686,9 +2458,15 @@ See also: [`vid.libNote`](cmd-video.md#vid-libnote), [`vid.libOpen`](cmd-video.m
 vid.libPut
 ```
 
-The film into clip slot 1, its note and source with it.
+Puts the selected film of the library into a clip slot, with its note and its source. It goes into the slot that was picked, or into the first empty one.
 
-See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libTitle`](cmd-video.md#vid-libtitle).
+Needs: the film library loaded.
+
+> **Note:** The film is fetched, so it stands in the slot a moment later.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libLen`](cmd-video.md#vid-liblen), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.clip`](cmd-video.md#vid-clip).
 
 ## vid.libSlot
 
@@ -1696,15 +2474,21 @@ See also: [`vid.libOpen`](cmd-video.md#vid-libopen), [`vid.libPick`](cmd-video.m
 vid.libSlot value=WHOLE
 ```
 
-The clip slot the film goes into.
+Chooses the clip slot that films, icons and photos from the library go into.
 
 Table: Arguments of vid.libSlot
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 7 |  | The slot, counted from 0. |
 
-See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libTitle`](cmd-video.md#vid-libtitle), [`vid.libYear`](cmd-video.md#vid-libyear).
+```spl alone
+vid.libSlot value=2
+```
+
+The song does not change.
+
+See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.artPut`](cmd-video.md#vid-artput), [`vid.photoPut`](cmd-video.md#vid-photoput).
 
 ## vid.libTitle
 
@@ -1712,16 +2496,20 @@ See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libPut`](cmd-video.md
 vid.libTitle k=WHOLE value=TEXT
 ```
 
-The film it came from. Kept on this machine.
+Changes the title of the film that a library clip comes from. The title is kept on this computer and not in the song.
 
 Table: Arguments of vid.libTitle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The title, up to 60 characters. |
 
-See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libYear`](cmd-video.md#vid-libyear), [`vid.look`](cmd-video.md#vid-look).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libYear`](cmd-video.md#vid-libyear).
 
 ## vid.libYear
 
@@ -1729,16 +2517,20 @@ See also: [`vid.libPut`](cmd-video.md#vid-libput), [`vid.libSlot`](cmd-video.md#
 vid.libYear k=WHOLE value=TEXT
 ```
 
-When the film was made. Kept on this machine.
+Changes the year that the library gives for a film. The year is kept on this computer and not in the song.
 
 Table: Arguments of vid.libYear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The film, counted from 0. |
+| `value` | string | Yes |  |  | The year as text, up to 12 characters. |
 
-See also: [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libTitle`](cmd-video.md#vid-libtitle), [`vid.look`](cmd-video.md#vid-look), [`vid.loopA`](cmd-video.md#vid-loopa).
+Needs: the film library loaded.
+
+This command has no example here. The film library loads a moment after a script first asks for it, and the command is refused until then.
+
+See also: [`vid.libPick`](cmd-video.md#vid-libpick), [`vid.libTitle`](cmd-video.md#vid-libtitle).
 
 ## vid.look
 
@@ -1746,16 +2538,24 @@ See also: [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.libTitle`](cmd-video.
 vid.look ch=WHOLE value=WHOLE
 ```
 
-How WORDS is finished. Chrome, airbrushed, neon or flat (layer 1).
+Chooses how the letters of a WORDS layer are finished.
 
 Table: Arguments of vid.look
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 CHROME, 1 AIRBRUSH, 2 NEON or 3 SOLID. |
 
-See also: [`vid.libTitle`](cmd-video.md#vid-libtitle), [`vid.libYear`](cmd-video.md#vid-libyear), [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.loopB`](cmd-video.md#vid-loopb).
+```spl alone
+vid.look ch=0 value=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.font`](cmd-video.md#vid-font), [`vid.text`](cmd-video.md#vid-text).
 
 ## vid.loopA
 
@@ -1763,16 +2563,26 @@ See also: [`vid.libTitle`](cmd-video.md#vid-libtitle), [`vid.libYear`](cmd-video
 vid.loopA ch=WHOLE value=NUMBER
 ```
 
-The clip's loop starts at this frame (layer 1).
+Sets the frame at which the loop of a clip starts.
 
 Table: Arguments of vid.loopA
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 63 |  | The frame, counted from 0. |
 
-See also: [`vid.libYear`](cmd-video.md#vid-libyear), [`vid.look`](cmd-video.md#vid-look), [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.mangle`](cmd-video.md#vid-mangle).
+> **Note:** It counts on a layer whose generator is CLIP.
+
+```spl alone
+vid.loopA ch=2 value=8
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.ping`](cmd-video.md#vid-ping), [`vid.clip`](cmd-video.md#vid-clip).
 
 ## vid.loopB
 
@@ -1780,16 +2590,26 @@ See also: [`vid.libYear`](cmd-video.md#vid-libyear), [`vid.look`](cmd-video.md#v
 vid.loopB ch=WHOLE value=NUMBER
 ```
 
-The clip's loop ends at this frame. 0 is its end (layer 1).
+Sets the frame at which the loop of a clip ends.
 
 Table: Arguments of vid.loopB
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 64 |  | The frame. 0 is the end of the clip. |
 
-See also: [`vid.look`](cmd-video.md#vid-look), [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.mangle`](cmd-video.md#vid-mangle), [`vid.more`](cmd-video.md#vid-more).
+> **Note:** It counts on a layer whose generator is CLIP.
+
+```spl alone
+vid.loopB ch=2 value=24
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.ping`](cmd-video.md#vid-ping), [`vid.clip`](cmd-video.md#vid-clip).
 
 ## vid.mangle
 
@@ -1797,29 +2617,40 @@ See also: [`vid.look`](cmd-video.md#vid-look), [`vid.loopA`](cmd-video.md#vid-lo
 vid.mangle [k=WHOLE] [value=WHOLE] [reset=WHOLE] [stride=WHOLE] [alternate=WHOLE] [flip=WHOLE] [rate=WHOLE] [offset=WHOLE] [repeat=WHOLE] [reverse=WHOLE] [hold=WHOLE] [mirror=WHOLE] [crop=WHOLE] [cycle=WHOLE] [bypass=WHOLE]
 ```
 
-Change this clip without editing its scene. Timing uses sixteenths.
+Changes how a scene plays at one cue, without changing the scene. It can run at another speed, repeat, stand still, play backward, or be mirrored and cropped.
 
 Table: Arguments of vid.mangle
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | No |  |  |  |
-| `value` | whole number | No |  |  |  |
-| `reset` | whole number | No |  |  |  |
-| `stride` | whole number | No |  |  |  |
-| `alternate` | whole number | No |  |  |  |
-| `flip` | whole number | No |  |  |  |
-| `rate` | whole number | No |  |  |  |
-| `offset` | whole number | No |  |  |  |
-| `repeat` | whole number | No |  |  |  |
-| `reverse` | whole number | No |  |  |  |
-| `hold` | whole number | No |  |  |  |
-| `mirror` | whole number | No |  |  |  |
-| `crop` | whole number | No |  |  |  |
-| `cycle` | whole number | No |  |  |  |
-| `bypass` | whole number | No |  |  |  |
+| `k` | whole number | No |  |  | The cue. Left out, the selected cue. |
+| `value` | whole number | No |  |  | A ready-made change, from 1 to 23: 1 half speed, 3 double speed, 4 reverse, 9 hold, 11 mirror, 12 crop, 13 cycle the colors, 14 backspin, 16 bounce. 0 takes the change away. |
+| `reset` | whole number | No |  |  | 1 takes every change away. |
+| `stride` | whole number | No | -256 to 256 |  | How far the scene moves for each step of the song. 1 is normal, 2 is double and -1 is backward. |
+| `alternate` | whole number | No |  |  | 1 plays forward and then backward in turn. |
+| `flip` | whole number | No |  |  | 1 turns the direction around. |
+| `rate` | whole number | No | 25 to 400 |  | The speed in percent. |
+| `offset` | whole number | No | 0 to 255 |  | How far into the scene it starts, in sixteenth notes. |
+| `repeat` | whole number | No | 0 to 256 |  | The length of the part that repeats, in sixteenth notes. 0 repeats nothing. |
+| `reverse` | whole number | No |  |  | 1 plays each repeat backward. |
+| `hold` | whole number | No |  |  | The time that each picture stands still, in sixteenth notes. |
+| `mirror` | whole number | No |  |  | 1 mirrors the picture from left to right. |
+| `crop` | whole number | No | 100 to 400 |  | How far the picture is enlarged, in percent. |
+| `cycle` | whole number | No | 0 to 64 |  | How many colors the palette moves in a beat. |
+| `bypass` | whole number | No |  |  | 1 keeps the settings and plays the scene without them. |
 
-See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.more`](cmd-video.md#vid-more), [`vid.mute`](cmd-video.md#vid-mute).
+Needs: a cue that brings in a scene or a clip.
+
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.mangle k=0 rate=50 mirror=1
+```
+
+```result
+song.video.cues[0].mangle: added a map
+```
+
+See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.independent`](cmd-video.md#vid-independent), [`vid.previewLoop`](cmd-video.md#vid-previewloop).
 
 ## vid.more
 
@@ -1827,9 +2658,16 @@ See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.loopB`](cmd-video.md#vid-
 vid.more
 ```
 
-Clip storage, cue list, generator settings and broadcast tools.
+Opens the menu of the video page that leads to the clip slots, the cue list, the generator settings and the playlist.
 
-See also: [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.mangle`](cmd-video.md#vid-mangle), [`vid.mute`](cmd-video.md#vid-mute), [`vid.photoCat`](cmd-video.md#vid-photocat).
+```spl alone
+go.vid
+vid.more
+```
+
+The song does not change.
+
+See also: [`vid.view`](cmd-video.md#vid-view), [`vid.scenes`](cmd-video.md#vid-scenes).
 
 ## vid.mute
 
@@ -1837,15 +2675,23 @@ See also: [`vid.loopB`](cmd-video.md#vid-loopb), [`vid.mangle`](cmd-video.md#vid
 vid.mute ch=WHOLE
 ```
 
-Hide this picture and keep the fader setting (layer 1).
+Hides a layer and keeps its fader where it is, or shows it again.
 
 Table: Arguments of vid.mute
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.mangle`](cmd-video.md#vid-mangle), [`vid.more`](cmd-video.md#vid-more), [`vid.photoCat`](cmd-video.md#vid-photocat), [`vid.photoPaint`](cmd-video.md#vid-photopaint).
+```spl alone
+vid.mute ch=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.solo`](cmd-video.md#vid-solo), [`vid.visible`](cmd-video.md#vid-visible), [`vid.fader`](cmd-video.md#vid-fader).
 
 ## vid.photoCat
 
@@ -1853,15 +2699,21 @@ See also: [`vid.mangle`](cmd-video.md#vid-mangle), [`vid.more`](cmd-video.md#vid
 vid.photoCat value=WHOLE
 ```
 
-Which of the photo disk's drawers is shown.
+Chooses which group of photos the library shows.
 
 Table: Arguments of vid.photoCat
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The group, counted from 0. |
 
-See also: [`vid.more`](cmd-video.md#vid-more), [`vid.mute`](cmd-video.md#vid-mute), [`vid.photoPaint`](cmd-video.md#vid-photopaint), [`vid.photoPick`](cmd-video.md#vid-photopick).
+```spl alone
+vid.photoCat value=1
+```
+
+The song does not change.
+
+See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.libOpen`](cmd-video.md#vid-libopen).
 
 ## vid.photoPaint
 
@@ -1869,9 +2721,13 @@ See also: [`vid.more`](cmd-video.md#vid-more), [`vid.mute`](cmd-video.md#vid-mut
 vid.photoPaint
 ```
 
-The photo to PAINT's PHOTO panel, for slot 1: KEEP stores it.
+Opens the selected photo on the paint page, where its colors can be changed. `paint.photo.keep` stores it in the slot.
 
-See also: [`vid.mute`](cmd-video.md#vid-mute), [`vid.photoCat`](cmd-video.md#vid-photocat), [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.photoPut`](cmd-video.md#vid-photoput).
+Needs: the photos loaded.
+
+This command has no example here. The photos load a moment after a script first asks for them, and the command is refused until then.
+
+See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`paint.photo.set`](cmd-paint.md#paint-photo-set), [`paint.photo.keep`](cmd-paint.md#paint-photo-keep).
 
 ## vid.photoPick
 
@@ -1879,15 +2735,21 @@ See also: [`vid.mute`](cmd-video.md#vid-mute), [`vid.photoCat`](cmd-video.md#vid
 vid.photoPick k=WHOLE
 ```
 
-A stock photo: its card below. Put it in a slot, or retouch it in PAINT.
+Selects a photo of the library, so that its card is shown.
 
 Table: Arguments of vid.photoPick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The photo, counted from 0 across all groups. |
 
-See also: [`vid.photoCat`](cmd-video.md#vid-photocat), [`vid.photoPaint`](cmd-video.md#vid-photopaint), [`vid.photoPut`](cmd-video.md#vid-photoput), [`vid.ping`](cmd-video.md#vid-ping).
+```spl alone
+vid.photoPick k=3
+```
+
+The song does not change.
+
+See also: [`vid.photoPut`](cmd-video.md#vid-photoput), [`vid.photoPaint`](cmd-video.md#vid-photopaint).
 
 ## vid.photoPut
 
@@ -1895,9 +2757,13 @@ See also: [`vid.photoCat`](cmd-video.md#vid-photocat), [`vid.photoPaint`](cmd-vi
 vid.photoPut
 ```
 
-The photo as a picture in clip slot 1, its card with it.
+Puts the selected photo into the clip slot from `vid.libSlot`, with its card.
 
-See also: [`vid.photoPaint`](cmd-video.md#vid-photopaint), [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.ping`](cmd-video.md#vid-ping), [`vid.place`](cmd-video.md#vid-place).
+Needs: the photos loaded.
+
+This command has no example here. The photos load a moment after a script first asks for them, and the command is refused until then.
+
+See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.libSlot`](cmd-video.md#vid-libslot), [`vid.photoPaint`](cmd-video.md#vid-photopaint).
 
 ## vid.ping
 
@@ -1905,15 +2771,25 @@ See also: [`vid.photoPaint`](cmd-video.md#vid-photopaint), [`vid.photoPick`](cmd
 vid.ping ch=WHOLE
 ```
 
-The clip's loop runs back and forth (layer 1).
+Makes the loop of a clip run forward and then backward, or forward only.
 
 Table: Arguments of vid.ping
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.photoPut`](cmd-video.md#vid-photoput), [`vid.place`](cmd-video.md#vid-place), [`vid.preset`](cmd-video.md#vid-preset).
+> **Note:** It counts on a layer whose generator is CLIP.
+
+```spl alone
+vid.ping ch=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.loopA`](cmd-video.md#vid-loopa), [`vid.loopB`](cmd-video.md#vid-loopb).
 
 ## vid.place
 
@@ -1921,19 +2797,31 @@ See also: [`vid.photoPick`](cmd-video.md#vid-photopick), [`vid.photoPut`](cmd-vi
 vid.place [backdrop=TEXT] ch=WHOLE bar=WHOLE [slot=WHOLE] [generator=WHOLE]
 ```
 
-Place scene.
+Puts a scene or a clip on a layer from a bar on.
 
 Table: Arguments of vid.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `backdrop` | string | No |  |  |  |
-| `ch` | whole number | Yes |  |  |  |
-| `bar` | whole number | Yes |  |  |  |
-| `slot` | whole number | No |  |  |  |
-| `generator` | whole number | No |  |  |  |
+| `backdrop` | string | No |  |  | A ready-made scene: "THE NEWS", "SUNRISE", "SNOWFALL", "SUNSET DRIVE", "WAVES", "LAVA LAMP", "TEST CARD", "WORN TAPE", "HYPNO SPIRAL", "DIAMOND", "FLOWER", "STADIUM" or "NIGHT ORBIT". |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `bar` | whole number | Yes |  |  | The bar, counted from 0. |
+| `slot` | whole number | No |  |  | A clip, a painting or a motion scene, by its slot. -1 is the layer's own picture. |
+| `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
 
-See also: [`vid.photoPut`](cmd-video.md#vid-photoput), [`vid.ping`](cmd-video.md#vid-ping), [`vid.preset`](cmd-video.md#vid-preset), [`vid.previewLoop`](cmd-video.md#vid-previewloop).
+> **Note:** Give one of `backdrop`, `slot` and `generator`.
+
+> **Note:** A ready-made scene is saved among the scenes of the song. The first scene on a layer whose fader is at 0 raises the fader to 255.
+
+```spl alone
+vid.place ch=1 bar=4 backdrop="SUNRISE"
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.clipLength`](cmd-video.md#vid-cliplength), [`vid.join`](cmd-video.md#vid-join), [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.layer`](cmd-video.md#vid-layer).
 
 ## vid.preset
 
@@ -1941,16 +2829,24 @@ See also: [`vid.photoPut`](cmd-video.md#vid-photoput), [`vid.ping`](cmd-video.md
 vid.preset ch=WHOLE k=WHOLE
 ```
 
-The source set as POP (layer 1).
+Sets the generator of a layer to one of its ready-made looks. Its settings and its speed change.
 
 Table: Arguments of vid.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `k` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `k` | whole number | Yes |  |  | The look, counted from 0. PLASMA has 0 OWN, 1 LAVA LAMP, 2 ACID and 3 MIAMI. WORDS has 0 POP, 1 CREDITS, 2 TELETYPE, 3 LOWER THIRD, 4 NEWS, 5 SPORTS, 6 IDENT and 7 LATE SHOW. The others have four. |
 
-See also: [`vid.ping`](cmd-video.md#vid-ping), [`vid.place`](cmd-video.md#vid-place), [`vid.previewLoop`](cmd-video.md#vid-previewloop), [`vid.previewMix`](cmd-video.md#vid-previewmix).
+```spl alone
+vid.preset ch=1 k=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.random`](cmd-video.md#vid-random), [`vid.gen`](cmd-video.md#vid-gen).
 
 ## vid.previewLoop
 
@@ -1958,20 +2854,29 @@ See also: [`vid.ping`](cmd-video.md#vid-ping), [`vid.place`](cmd-video.md#vid-pl
 vid.previewLoop [backdrop=TEXT] [slot=WHOLE] [generator=WHOLE] [k=WHOLE] [value=WHOLE] [before=WHOLE]
 ```
 
-Loop up to four seconds from the selected cut or ruler.
+Plays a scene in a short loop on the video page, without placing it in the song. With no arguments it loops up to four seconds of the sequence from the selected cut, and a second use stops it.
 
 Table: Arguments of vid.previewLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `backdrop` | string | No |  |  |  |
-| `slot` | whole number | No |  |  |  |
-| `generator` | whole number | No |  |  |  |
-| `k` | whole number | No |  |  |  |
-| `value` | whole number | No |  |  |  |
-| `before` | whole number | No |  |  |  |
+| `backdrop` | string | No |  |  | The name of a ready-made scene, such as "THE NEWS", "SUNRISE" or "WAVES". |
+| `slot` | whole number | No |  |  | A painting, a motion scene or a clip, by its slot. |
+| `generator` | whole number | No |  |  | A saved scene of the song, counted from 0. |
+| `k` | whole number | No |  |  | A cue to try a change on. |
+| `value` | whole number | No |  |  | The ready-made change to try on the cue, from 1 to 23, as in `vid.mangle`. |
+| `before` | whole number | No |  |  | 1 shows the cue without the change, to compare. 0 shows it with the change. |
 
-See also: [`vid.place`](cmd-video.md#vid-place), [`vid.preset`](cmd-video.md#vid-preset), [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.prog`](cmd-video.md#vid-prog).
+Needs: the video page, with the song stopped.
+
+```spl alone
+go.vid
+vid.previewLoop backdrop="THE NEWS"
+```
+
+The song does not change.
+
+See also: [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.place`](cmd-video.md#vid-place), [`vid.mangle`](cmd-video.md#vid-mangle).
 
 ## vid.previewMix
 
@@ -1979,9 +2884,19 @@ See also: [`vid.place`](cmd-video.md#vid-place), [`vid.preset`](cmd-video.md#vid
 vid.previewMix
 ```
 
-Try this scene with all layers at the chosen bar. Switch off to see it alone.
+Shows the scene that is being tried together with all layers, or shows it alone again.
 
-See also: [`vid.preset`](cmd-video.md#vid-preset), [`vid.previewLoop`](cmd-video.md#vid-previewloop), [`vid.prog`](cmd-video.md#vid-prog), [`vid.pulse`](cmd-video.md#vid-pulse).
+Needs: a scene that `vid.previewLoop` is trying, with the song stopped.
+
+```spl alone
+go.vid
+vid.previewLoop backdrop="SUNRISE"
+vid.previewMix
+```
+
+The song does not change.
+
+See also: [`vid.previewLoop`](cmd-video.md#vid-previewloop).
 
 ## vid.prog
 
@@ -1989,16 +2904,28 @@ See also: [`vid.preset`](cmd-video.md#vid-preset), [`vid.previewLoop`](cmd-video
 vid.prog ch=WHOLE value=WHOLE
 ```
 
-Which of the song's picture designs the USER source draws (layer 1).
+Chooses which picture design of the song a USER layer draws.
 
 Table: Arguments of vid.prog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | The design, counted from 0 among the designs that draw a picture. |
 
-See also: [`vid.previewLoop`](cmd-video.md#vid-previewloop), [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.pulse`](cmd-video.md#vid-pulse), [`vid.r`](cmd-video.md#vid-r).
+Needs: a picture design in the song.
+
+```spl alone
+design.open tool=1 value=0
+vid.gen ch=0 value=14
+vid.prog ch=0 value=0
+```
+
+```result
+song.video.channels[0].prog: was -1, now 0
+```
+
+See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.fx`](cmd-video.md#vid-fx), [`design.open`](cmd-design.md#design-open).
 
 ## vid.pulse
 
@@ -2006,15 +2933,25 @@ See also: [`vid.previewLoop`](cmd-video.md#vid-previewloop), [`vid.previewMix`](
 vid.pulse value=WHOLE
 ```
 
-A soft swell of light on the beat. Never a flash, at most 3 a second.
+Makes the whole picture a little brighter in time with the song.
 
 Table: Arguments of vid.pulse
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 OFF, 1 every bar, 2 every two beats or 3 every beat. |
 
-See also: [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.prog`](cmd-video.md#vid-prog), [`vid.r`](cmd-video.md#vid-r), [`vid.random`](cmd-video.md#vid-random).
+> **Note:** The change is a soft swell, never a flash, and there are three in a second at most.
+
+```spl alone
+vid.pulse value=3
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.depth`](cmd-video.md#vid-depth).
 
 ## vid.r
 
@@ -2022,16 +2959,24 @@ See also: [`vid.previewMix`](cmd-video.md#vid-previewmix), [`vid.prog`](cmd-vide
 vid.r ch=WHOLE value=NUMBER
 ```
 
-Frames from the note's end to nothing (layer 1).
+Sets the release of the layer's envelope: the time from the end of a note until the layer is gone.
 
 Table: Arguments of vid.r
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 120 |  | The time in frames of the video. |
 
-See also: [`vid.prog`](cmd-video.md#vid-prog), [`vid.pulse`](cmd-video.md#vid-pulse), [`vid.random`](cmd-video.md#vid-random), [`vid.render`](cmd-video.md#vid-render).
+```spl alone
+vid.r ch=1 value=30
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.a`](cmd-video.md#vid-a), [`vid.d`](cmd-video.md#vid-d), [`vid.s`](cmd-video.md#vid-s), [`vid.env`](cmd-video.md#vid-env).
 
 ## vid.random
 
@@ -2039,15 +2984,23 @@ See also: [`vid.prog`](cmd-video.md#vid-prog), [`vid.pulse`](cmd-video.md#vid-pu
 vid.random ch=WHOLE
 ```
 
-New settings and seed, within sensible limits (layer 1).
+Gives the generator of a layer new settings and a new seed by chance.
 
 Table: Arguments of vid.random
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.pulse`](cmd-video.md#vid-pulse), [`vid.r`](cmd-video.md#vid-r), [`vid.render`](cmd-video.md#vid-render), [`vid.rotX`](cmd-video.md#vid-rotx).
+```spl alone
+vid.random ch=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.seed`](cmd-video.md#vid-seed), [`vid.preset`](cmd-video.md#vid-preset), [`vid.knob`](cmd-video.md#vid-knob).
 
 ## vid.render
 
@@ -2055,9 +3008,17 @@ See also: [`vid.pulse`](cmd-video.md#vid-pulse), [`vid.r`](cmd-video.md#vid-r), 
 vid.render
 ```
 
-The song and its picture as a film file, from the first bar to the last.
+Makes a film file of the whole song with its picture. A second use stops it.
 
-See also: [`vid.r`](cmd-video.md#vid-r), [`vid.random`](cmd-video.md#vid-random), [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-roty).
+> **Note:** The browser puts the file in its folder of downloads.
+
+```spl alone
+vid.render
+```
+
+The song does not change.
+
+See also: [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.social`](cmd-video.md#vid-social).
 
 ## vid.rotX
 
@@ -2065,16 +3026,24 @@ See also: [`vid.r`](cmd-video.md#vid-r), [`vid.random`](cmd-video.md#vid-random)
 vid.rotX ch=WHOLE value=NUMBER
 ```
 
-Rotation around X: tilts toward or away from you, in degrees (layer 1).
+Tilts a layer toward the viewer or away, around a line across the screen.
 
 Table: Arguments of vid.rotX
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
-See also: [`vid.random`](cmd-video.md#vid-random), [`vid.render`](cmd-video.md#vid-render), [`vid.rotY`](cmd-video.md#vid-roty), [`vid.rotZ`](cmd-video.md#vid-rotz).
+```spl alone
+vid.rotX ch=0 value=45
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.rotY`](cmd-video.md#vid-roty), [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.eye`](cmd-video.md#vid-eye).
 
 ## vid.rotY
 
@@ -2082,16 +3051,24 @@ See also: [`vid.random`](cmd-video.md#vid-random), [`vid.render`](cmd-video.md#v
 vid.rotY ch=WHOLE value=NUMBER
 ```
 
-Rotation around Y: turns left or right, in degrees (layer 1).
+Turns a layer to the left or the right like a door, around an upright line.
 
 Table: Arguments of vid.rotY
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
-See also: [`vid.render`](cmd-video.md#vid-render), [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.s`](cmd-video.md#vid-s).
+```spl alone
+vid.rotY ch=0 value=-30
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.eye`](cmd-video.md#vid-eye).
 
 ## vid.rotZ
 
@@ -2099,16 +3076,24 @@ See also: [`vid.render`](cmd-video.md#vid-render), [`vid.rotX`](cmd-video.md#vid
 vid.rotZ ch=WHOLE value=NUMBER
 ```
 
-Rotation around Z: spins on the screen, in degrees (layer 1).
+Turns a layer on the screen like a wheel.
 
 Table: Arguments of vid.rotZ
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | -360 to 360 |  | The angle in degrees. |
 
-See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-roty), [`vid.s`](cmd-video.md#vid-s), [`vid.saveVariation`](cmd-video.md#vid-savevariation).
+```spl alone
+vid.rotZ ch=0 value=10
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-roty), [`motion.home`](cmd-motion.md#motion-home).
 
 ## vid.s
 
@@ -2116,16 +3101,24 @@ See also: [`vid.rotX`](cmd-video.md#vid-rotx), [`vid.rotY`](cmd-video.md#vid-rot
 vid.s ch=WHOLE value=NUMBER
 ```
 
-Set layer opacity while a note is held (layer 1).
+Sets the sustain of the layer's envelope: how strongly the layer shows while a note is held.
 
 Table: Arguments of vid.s
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 255 |  | 255 is full strength. |
 
-See also: [`vid.rotY`](cmd-video.md#vid-roty), [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.scan`](cmd-video.md#vid-scan).
+```spl alone
+vid.s ch=1 value=120
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.a`](cmd-video.md#vid-a), [`vid.d`](cmd-video.md#vid-d), [`vid.r`](cmd-video.md#vid-r), [`vid.env`](cmd-video.md#vid-env).
 
 ## vid.saveVariation
 
@@ -2133,15 +3126,29 @@ See also: [`vid.rotY`](cmd-video.md#vid-roty), [`vid.rotZ`](cmd-video.md#vid-rot
 vid.saveVariation k=WHOLE
 ```
 
-Give this clip its own scene. New appearances start with these Mangle settings.
+Saves the scene of a cue, with the changes from `vid.mangle`, as a new scene. The cue then plays the new scene and holds no changes of its own.
 
 Table: Arguments of vid.saveVariation
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.s`](cmd-video.md#vid-s), [`vid.scan`](cmd-video.md#vid-scan), [`vid.scenes`](cmd-video.md#vid-scenes).
+Needs: a cue with changes from `vid.mangle` that are not bypassed.
+
+```spl alone
+vid.place ch=0 bar=0 backdrop="WAVES"
+vid.mangle k=0 value=1
+vid.saveVariation k=0
+```
+
+```result
+song.video.cues[0].generator: was 0, now 1
+song.video.cues[0].mangle: removed
+song.video.generators length: was 1, now 2
+```
+
+See also: [`vid.mangle`](cmd-video.md#vid-mangle), [`vid.independent`](cmd-video.md#vid-independent).
 
 ## vid.scan
 
@@ -2149,15 +3156,23 @@ See also: [`vid.rotZ`](cmd-video.md#vid-rotz), [`vid.s`](cmd-video.md#vid-s), [`
 vid.scan value=NUMBER
 ```
 
-The odd lines darkened, as a tube shows them.
+Darkens every second line of the picture, as a television tube shows it.
 
 Table: Arguments of vid.scan
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 255 |  | 0 is off and 255 is darkest. |
 
-See also: [`vid.s`](cmd-video.md#vid-s), [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.scenes`](cmd-video.md#vid-scenes), [`vid.screen`](cmd-video.md#vid-screen).
+```spl alone
+vid.scan value=80
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.aa`](cmd-video.md#vid-aa).
 
 ## vid.scenes
 
@@ -2165,9 +3180,16 @@ See also: [`vid.s`](cmd-video.md#vid-s), [`vid.saveVariation`](cmd-video.md#vid-
 vid.scenes
 ```
 
-Open a picture or start a new scene.
+Opens the menu of the song's scenes on the video page, where a new scene can be started too.
 
-See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.scan`](cmd-video.md#vid-scan), [`vid.screen`](cmd-video.md#vid-screen), [`vid.scrub`](cmd-video.md#vid-scrub).
+```spl alone
+go.vid
+vid.scenes
+```
+
+The song does not change.
+
+See also: [`vid.place`](cmd-video.md#vid-place), [`vid.more`](cmd-video.md#vid-more).
 
 ## vid.screen
 
@@ -2175,15 +3197,23 @@ See also: [`vid.saveVariation`](cmd-video.md#vid-savevariation), [`vid.scan`](cm
 vid.screen value=WHOLE
 ```
 
-How the picture is drawn. Square pixels, smoothed, or with a TV's lines.
+Chooses how the pixels of the picture are drawn on the screen.
 
 Table: Arguments of vid.screen
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 SHARP squares, 1 SOFT edges or 2 TV, with the lines of a tube. |
 
-See also: [`vid.scan`](cmd-video.md#vid-scan), [`vid.scenes`](cmd-video.md#vid-scenes), [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.seed`](cmd-video.md#vid-seed).
+```spl alone
+vid.screen value=2
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.scan`](cmd-video.md#vid-scan), [`vid.aa`](cmd-video.md#vid-aa).
 
 ## vid.scrub
 
@@ -2191,15 +3221,21 @@ See also: [`vid.scan`](cmd-video.md#vid-scan), [`vid.scenes`](cmd-video.md#vid-s
 vid.scrub step=WHOLE
 ```
 
-Drag to inspect a clean frame, Smear and Stutter wait for playback.
+Shows the picture as it is at one moment of the song. A song that plays is stopped.
 
 Table: Arguments of vid.scrub
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  |  |
+| `step` | whole number | Yes |  |  | The moment in sixteenth notes from the start of the song. Below 0 goes back to the normal picture. |
 
-See also: [`vid.scenes`](cmd-video.md#vid-scenes), [`vid.screen`](cmd-video.md#vid-screen), [`vid.seed`](cmd-video.md#vid-seed), [`vid.sel`](cmd-video.md#vid-sel).
+```spl alone
+vid.scrub step=64
+```
+
+The song does not change.
+
+See also: [`vid.cuePlay`](cmd-video.md#vid-cueplay), [`vid.timeZoom`](cmd-video.md#vid-timezoom).
 
 ## vid.seed
 
@@ -2207,16 +3243,24 @@ See also: [`vid.scenes`](cmd-video.md#vid-scenes), [`vid.screen`](cmd-video.md#v
 vid.seed ch=WHOLE value=NUMBER
 ```
 
-The generator's seed, which sets its colours and shapes (layer 1).
+Sets the number from which a generator draws its colors and shapes. The same number gives the same picture each time.
 
 Table: Arguments of vid.seed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 1 to 9999 |  | The seed. |
 
-See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.sel`](cmd-video.md#vid-sel), [`vid.showMusic`](cmd-video.md#vid-showmusic).
+```spl alone
+vid.seed ch=1 value=303
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.random`](cmd-video.md#vid-random), [`vid.preset`](cmd-video.md#vid-preset), [`vid.gen`](cmd-video.md#vid-gen).
 
 ## vid.sel
 
@@ -2224,15 +3268,21 @@ See also: [`vid.screen`](cmd-video.md#vid-screen), [`vid.scrub`](cmd-video.md#vi
 vid.sel ch=WHOLE
 ```
 
-Show the layer settings (layer 1).
+Selects a layer, so that its settings are shown.
 
 Table: Arguments of vid.sel
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.seed`](cmd-video.md#vid-seed), [`vid.showMusic`](cmd-video.md#vid-showmusic), [`vid.snapshot`](cmd-video.md#vid-snapshot).
+```spl alone
+vid.sel ch=2
+```
+
+The song does not change.
+
+See also: [`vid.source`](cmd-video.md#vid-source), [`vid.view`](cmd-video.md#vid-view).
 
 ## vid.showMusic
 
@@ -2240,9 +3290,15 @@ See also: [`vid.scrub`](cmd-video.md#vid-scrub), [`vid.seed`](cmd-video.md#vid-s
 vid.showMusic
 ```
 
-Show the music above the layers to line up cuts with notes.
+Shows the notes of the song above the layers in the sequence, or hides them. They help to line up cuts with the music.
 
-See also: [`vid.seed`](cmd-video.md#vid-seed), [`vid.sel`](cmd-video.md#vid-sel), [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.social`](cmd-video.md#vid-social).
+```spl alone
+vid.showMusic
+```
+
+The song does not change.
+
+See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.view`](cmd-video.md#vid-view).
 
 ## vid.snapshot
 
@@ -2250,9 +3306,18 @@ See also: [`vid.seed`](cmd-video.md#vid-seed), [`vid.sel`](cmd-video.md#vid-sel)
 vid.snapshot
 ```
 
-Save a framed PNG cover image for YouTube, Reels, or album art.
+Saves the picture that is shown as a PNG file. Its shape follows `vid.social`: 1280 by 720, 720 by 1280 or 1080 by 1080 pixels.
 
-See also: [`vid.sel`](cmd-video.md#vid-sel), [`vid.showMusic`](cmd-video.md#vid-showmusic), [`vid.social`](cmd-video.md#vid-social), [`vid.solo`](cmd-video.md#vid-solo).
+> **Note:** The browser puts the file in its folder of downloads.
+
+```spl alone
+vid.social format="1:1"
+vid.snapshot
+```
+
+The song does not change.
+
+See also: [`vid.social`](cmd-video.md#vid-social), [`vid.render`](cmd-video.md#vid-render).
 
 ## vid.social
 
@@ -2260,15 +3325,21 @@ See also: [`vid.sel`](cmd-video.md#vid-sel), [`vid.showMusic`](cmd-video.md#vid-
 vid.social format=TEXT
 ```
 
-Frame the picture wide, tall or square for where the video is going.
+Frames the picture for the place where the film is shown.
 
 Table: Arguments of vid.social
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `format` | string | Yes |  |  |  |
+| `format` | string | Yes |  |  | "16:9" wide, "9:16" tall, "1:1" square or "OFF". "16:9" also sets the wide size of the picture. |
 
-See also: [`vid.showMusic`](cmd-video.md#vid-showmusic), [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.solo`](cmd-video.md#vid-solo), [`vid.source`](cmd-video.md#vid-source).
+```spl alone
+vid.social format="9:16"
+```
+
+The song does not change.
+
+See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.snapshot`](cmd-video.md#vid-snapshot).
 
 ## vid.solo
 
@@ -2276,15 +3347,23 @@ See also: [`vid.showMusic`](cmd-video.md#vid-showmusic), [`vid.snapshot`](cmd-vi
 vid.solo ch=WHOLE
 ```
 
-Show only the layers with Solo on (layer 1).
+Shows a layer alone, or ends that. When several layers are soloed, all of them show.
 
 Table: Arguments of vid.solo
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.social`](cmd-video.md#vid-social), [`vid.source`](cmd-video.md#vid-source), [`vid.speed`](cmd-video.md#vid-speed).
+```spl alone
+vid.solo ch=0
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.mute`](cmd-video.md#vid-mute), [`vid.visible`](cmd-video.md#vid-visible).
 
 ## vid.source
 
@@ -2292,15 +3371,21 @@ See also: [`vid.snapshot`](cmd-video.md#vid-snapshot), [`vid.social`](cmd-video.
 vid.source ch=WHOLE
 ```
 
-Open settings and presets for WORDS (layer 1).
+Opens the settings and the ready-made looks of a layer's generator.
 
 Table: Arguments of vid.source
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
 
-See also: [`vid.social`](cmd-video.md#vid-social), [`vid.solo`](cmd-video.md#vid-solo), [`vid.speed`](cmd-video.md#vid-speed), [`vid.text`](cmd-video.md#vid-text).
+```spl alone
+vid.source ch=1
+```
+
+The song does not change.
+
+See also: [`vid.knob`](cmd-video.md#vid-knob), [`vid.preset`](cmd-video.md#vid-preset), [`vid.view`](cmd-video.md#vid-view).
 
 ## vid.speed
 
@@ -2308,16 +3393,24 @@ See also: [`vid.social`](cmd-video.md#vid-social), [`vid.solo`](cmd-video.md#vid
 vid.speed ch=WHOLE value=NUMBER
 ```
 
-How fast the generator moves. 64 is its own speed (layer 1).
+Sets how fast the generator of a layer moves.
 
 Table: Arguments of vid.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 0 to 255 |  | 64 is the speed the generator was made for, 128 is twice as fast and 0 stands still. |
 
-See also: [`vid.solo`](cmd-video.md#vid-solo), [`vid.source`](cmd-video.md#vid-source), [`vid.text`](cmd-video.md#vid-text), [`vid.timeMenu`](cmd-video.md#vid-timemenu).
+```spl alone
+vid.speed ch=1 value=32
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.preset`](cmd-video.md#vid-preset).
 
 ## vid.text
 
@@ -2325,16 +3418,24 @@ See also: [`vid.solo`](cmd-video.md#vid-solo), [`vid.source`](cmd-video.md#vid-s
 vid.text ch=WHOLE value=TEXT
 ```
 
-Words to show. / starts line 2. Empty: the words a track sings (layer 1).
+Sets the words that a WORDS layer shows from the start of the song.
 
 Table: Arguments of vid.text
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | string | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. An empty string shows the words that a track sings. |
 
-See also: [`vid.source`](cmd-video.md#vid-source), [`vid.speed`](cmd-video.md#vid-speed), [`vid.timeMenu`](cmd-video.md#vid-timemenu), [`vid.timeZoom`](cmd-video.md#vid-timezoom).
+```spl alone
+vid.text ch=0 value="NIGHT TRAIN/SIDE TWO"
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.cueWords`](cmd-video.md#vid-cuewords), [`vid.font`](cmd-video.md#vid-font), [`vid.look`](cmd-video.md#vid-look), [`vid.title`](cmd-video.md#vid-title).
 
 ## vid.timeMenu
 
@@ -2342,9 +3443,18 @@ See also: [`vid.source`](cmd-video.md#vid-source), [`vid.speed`](cmd-video.md#vi
 vid.timeMenu
 ```
 
-Choose how many bars to show.
+Opens the menu for the number of bars that the sequence shows.
 
-See also: [`vid.speed`](cmd-video.md#vid-speed), [`vid.text`](cmd-video.md#vid-text), [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.title`](cmd-video.md#vid-title).
+> **Note:** The menu opens on the video page. A script uses `vid.timeZoom`.
+
+```spl alone
+go.vid
+vid.timeMenu
+```
+
+The song does not change.
+
+See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom).
 
 ## vid.timeZoom
 
@@ -2352,16 +3462,22 @@ See also: [`vid.speed`](cmd-video.md#vid-speed), [`vid.text`](cmd-video.md#vid-t
 vid.timeZoom bars=WHOLE [k=WHOLE]
 ```
 
-Zoom around the selected cue or preview. Fit shows the whole sequence.
+Sets how many bars of the sequence fit in the window.
 
 Table: Arguments of vid.timeZoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bars` | whole number | Yes |  |  |  |
-| `k` | whole number | No |  |  |  |
+| `bars` | whole number | Yes |  |  | 8, 16, 32 or 64. 0 shows the whole song. |
+| `k` | whole number | No |  |  | The cue that the view stays around. Left out, the selected cue. |
 
-See also: [`vid.text`](cmd-video.md#vid-text), [`vid.timeMenu`](cmd-video.md#vid-timemenu), [`vid.title`](cmd-video.md#vid-title), [`vid.titleCard`](cmd-video.md#vid-titlecard).
+```spl alone
+vid.timeZoom bars=16
+```
+
+The song does not change.
+
+See also: [`vid.findClip`](cmd-video.md#vid-findclip), [`vid.showMusic`](cmd-video.md#vid-showmusic).
 
 ## vid.title
 
@@ -2369,20 +3485,28 @@ See also: [`vid.text`](cmd-video.md#vid-text), [`vid.timeMenu`](cmd-video.md#vid
 vid.title text=TEXT font=TEXT look=TEXT speed=WHOLE knobs=LIST [seed=WHOLE]
 ```
 
-Save a title in Scenes. Use a slash for a second line.
+Saves a scene of words among the scenes of the song. `vid.place` puts it into the sequence.
 
 Table: Arguments of vid.title
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `text` | string | Yes |  |  |  |
-| `font` | string | Yes |  |  |  |
-| `look` | string | Yes |  |  |  |
-| `speed` | whole number | Yes |  |  |  |
-| `knobs` | list | Yes |  |  |  |
-| `seed` | whole number | No |  |  |  |
+| `text` | string | Yes |  |  | The words, up to 49 characters. A "/" starts the second line. |
+| `font` | string | Yes |  |  | The typeface by name: "SANS", "WIDE", "SERIF", "PIXEL" and the others of `vid.font`. |
+| `look` | string | Yes |  |  | "CHROME", "AIRBRUSH", "NEON" or "SOLID". |
+| `speed` | whole number | Yes | 0 to 255 |  | How fast the words move. 64 is normal. |
+| `knobs` | list | Yes |  |  | The settings of the WORDS generator, in the order of `vid.knob`. An empty list keeps them all at their own. |
+| `seed` | whole number | No | 1 to 9999 |  | The seed of the colors. Left out, 1. |
 
-See also: [`vid.timeMenu`](cmd-video.md#vid-timemenu), [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.trails`](cmd-video.md#vid-trails).
+```spl alone
+vid.title text="NIGHT TRAIN/SIDE TWO" font="SERIF" look="NEON" speed=64 knobs=[1]
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.place`](cmd-video.md#vid-place), [`vid.backdrop`](cmd-video.md#vid-backdrop), [`vid.cueWords`](cmd-video.md#vid-cuewords).
 
 ## vid.titleCard
 
@@ -2390,9 +3514,16 @@ See also: [`vid.timeMenu`](cmd-video.md#vid-timemenu), [`vid.timeZoom`](cmd-vide
 vid.titleCard
 ```
 
-Overlay song title, key, and BPM inside the social video frame.
+Shows the title, the key and the tempo of the song in the frame from `vid.social`, or hides them.
 
-See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.title`](cmd-video.md#vid-title), [`vid.trails`](cmd-video.md#vid-trails), [`vid.trig`](cmd-video.md#vid-trig).
+```spl alone
+vid.social format="9:16"
+vid.titleCard
+```
+
+The song does not change.
+
+See also: [`vid.social`](cmd-video.md#vid-social), [`vid.snapshot`](cmd-video.md#vid-snapshot).
 
 ## vid.trails
 
@@ -2400,15 +3531,23 @@ See also: [`vid.timeZoom`](cmd-video.md#vid-timezoom), [`vid.title`](cmd-video.m
 vid.trails value=NUMBER
 ```
 
-How much of the last picture stays, fading: movement smears.
+Sets how much of the last picture stays while the next is drawn, so that movement leaves a smear.
 
 Table: Arguments of vid.trails
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  |  |
+| `value` | number | Yes | 0 to 255 |  | 0 is off. Higher numbers leave a longer smear. |
 
-See also: [`vid.title`](cmd-video.md#vid-title), [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.trig`](cmd-video.md#vid-trig), [`vid.view`](cmd-video.md#vid-view).
+```spl alone
+vid.trails value=90
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.echo`](cmd-video.md#vid-echo), [`vid.pulse`](cmd-video.md#vid-pulse).
 
 ## vid.trig
 
@@ -2416,16 +3555,24 @@ See also: [`vid.title`](cmd-video.md#vid-title), [`vid.titleCard`](cmd-video.md#
 vid.trig ch=WHOLE value=WHOLE
 ```
 
-Starts the envelope on notes, or on syllables too (layer 1).
+Chooses what starts the envelope of a layer.
 
 Table: Arguments of vid.trig
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 NOTES starts it on each note. 1 SYLLABLES also starts it on each syllable that is sung. |
 
-See also: [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.trails`](cmd-video.md#vid-trails), [`vid.view`](cmd-video.md#vid-view), [`vid.visible`](cmd-video.md#vid-visible).
+```spl alone
+vid.trig ch=0 value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.env`](cmd-video.md#vid-env), [`vid.from`](cmd-video.md#vid-from).
 
 ## vid.view
 
@@ -2433,15 +3580,22 @@ See also: [`vid.titleCard`](cmd-video.md#vid-titlecard), [`vid.trails`](cmd-vide
 vid.view value=WHOLE
 ```
 
-Choose a video view.
+Chooses which part of the video page is shown.
 
 Table: Arguments of vid.view
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 the layers, 1 the settings of the whole picture, 2 clip slots, 3 cue list, 4 wipes, 5 playlist, 6 generator settings, 7 film library, 8 paint, 9 motion, 10 solids or 11 the sequence. |
 
-See also: [`vid.trails`](cmd-video.md#vid-trails), [`vid.trig`](cmd-video.md#vid-trig), [`vid.visible`](cmd-video.md#vid-visible), [`vid.wide`](cmd-video.md#vid-wide).
+```spl alone
+go.vid
+vid.view value=3
+```
+
+The song does not change.
+
+See also: [`vid.source`](cmd-video.md#vid-source), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.libOpen`](cmd-video.md#vid-libopen).
 
 ## vid.visible
 
@@ -2449,16 +3603,24 @@ See also: [`vid.trails`](cmd-video.md#vid-trails), [`vid.trig`](cmd-video.md#vid
 vid.visible ch=WHOLE on=WHOLE
 ```
 
-Hide this layer and keep its opacity.
+Shows or hides a layer. Showing it also releases its mute, raises a fader that is at 0 to 255, and adds it to the soloed layers if there are any.
 
 Table: Arguments of vid.visible
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `on` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `on` | whole number | Yes |  |  | 1 shows the layer and 0 hides it. |
 
-See also: [`vid.trig`](cmd-video.md#vid-trig), [`vid.view`](cmd-video.md#vid-view), [`vid.wide`](cmd-video.md#vid-wide), [`vid.wipeFam`](cmd-video.md#vid-wipefam).
+```spl alone
+vid.visible ch=2 on=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.mute`](cmd-video.md#vid-mute), [`vid.solo`](cmd-video.md#vid-solo), [`vid.fader`](cmd-video.md#vid-fader).
 
 ## vid.wide
 
@@ -2466,15 +3628,25 @@ See also: [`vid.trig`](cmd-video.md#vid-trig), [`vid.view`](cmd-video.md#vid-vie
 vid.wide value=WHOLE
 ```
 
-320 by 200, or WIDE 384 by 216. WIDE takes STUTTER's memory.
+Sets the size of the picture.
 
 Table: Arguments of vid.wide
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | 0 is 320 by 200 pixels. 1 is 384 by 216, the wide shape of a modern screen. |
 
-See also: [`vid.view`](cmd-video.md#vid-view), [`vid.visible`](cmd-video.md#vid-visible), [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipePage`](cmd-video.md#vid-wipepage).
+> **Note:** The wide size takes the memory that `vid.echo` uses, so the echo is off with it.
+
+```spl alone
+vid.wide value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.social`](cmd-video.md#vid-social), [`vid.fps`](cmd-video.md#vid-fps), [`vid.echo`](cmd-video.md#vid-echo).
 
 ## vid.wipeFam
 
@@ -2482,15 +3654,21 @@ See also: [`vid.view`](cmd-video.md#vid-view), [`vid.visible`](cmd-video.md#vid-
 vid.wipeFam value=WHOLE
 ```
 
-Which family of wipes the sheet shows.
+Chooses the family of wipes that the sheet of wipes shows.
 
 Table: Arguments of vid.wipeFam
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes | 0 to 16 |  | The family, counted from 0. |
 
-See also: [`vid.visible`](cmd-video.md#vid-visible), [`vid.wide`](cmd-video.md#vid-wide), [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet).
+```spl alone
+vid.wipeFam value=2
+```
+
+The song does not change.
+
+See also: [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.cueWipe`](cmd-video.md#vid-cuewipe).
 
 ## vid.wipePage
 
@@ -2498,15 +3676,21 @@ See also: [`vid.visible`](cmd-video.md#vid-visible), [`vid.wide`](cmd-video.md#v
 vid.wipePage value=WHOLE
 ```
 
-A page of the family's wipes.
+Chooses the page of the sheet of wipes, for a family that has more wipes than fit on one.
 
 Table: Arguments of vid.wipePage
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
+| `value` | whole number | Yes |  |  | The page, counted from 0. |
 
-See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.wipeTry`](cmd-video.md#vid-wipetry).
+```spl alone
+vid.wipePage value=1
+```
+
+The song does not change.
+
+See also: [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet).
 
 ## vid.wipeSheet
 
@@ -2514,15 +3698,22 @@ See also: [`vid.wide`](cmd-video.md#vid-wide), [`vid.wipeFam`](cmd-video.md#vid-
 vid.wipeSheet k=WHOLE
 ```
 
-Pick cue 1's wipe from the sheet.
+Opens the sheet of all wipes to choose one for a cue.
 
 Table: Arguments of vid.wipeSheet
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  |  |
+| `k` | whole number | Yes |  |  | The cue, counted from 0 in the order of the sequence: by bar, and within a bar by layer. |
 
-See also: [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.wprog`](cmd-video.md#vid-wprog).
+```spl alone
+vid.cueAdd bar=4 ch=0 do="WIPE IN"
+vid.wipeSheet k=0
+```
+
+The song does not change.
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.wipeTry`](cmd-video.md#vid-wipetry).
 
 ## vid.wipeTry
 
@@ -2530,16 +3721,22 @@ See also: [`vid.wipeFam`](cmd-video.md#vid-wipefam), [`vid.wipePage`](cmd-video.
 vid.wipeTry value=WHOLE [k=WHOLE]
 ```
 
-Run LEFT once on the picture.
+Runs a wipe once over the picture, to see it. The song does not change.
 
 Table: Arguments of vid.wipeTry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  |  |
-| `k` | whole number | No |  |  |  |
+| `value` | whole number | Yes | -2 to 371 |  | The wipe, counted from 0. -2 is the wipe design of the layer. |
+| `k` | whole number | No |  |  | A cue whose layer, edge and color the trial uses. Left out, the selected layer. |
 
-See also: [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.wprog`](cmd-video.md#vid-wprog), [`vid.x`](cmd-video.md#vid-x).
+```spl alone
+vid.wipeTry value=8
+```
+
+The song does not change.
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.wipeSheet`](cmd-video.md#vid-wipesheet).
 
 ## vid.wprog
 
@@ -2547,16 +3744,27 @@ See also: [`vid.wipePage`](cmd-video.md#vid-wipepage), [`vid.wipeSheet`](cmd-vid
 vid.wprog ch=WHOLE value=WHOLE
 ```
 
-The wipe design a cue's ITS OWN wipe uses, or none (layer 1).
+Chooses the wipe design that a layer uses for cues whose wipe is -2.
 
 Table: Arguments of vid.wprog
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | whole number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | whole number | Yes |  |  | 0 for none, 1 for the first wipe design of the song, 2 for the second, and so on. |
 
-See also: [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.x`](cmd-video.md#vid-x), [`vid.y`](cmd-video.md#vid-y).
+Needs: a wipe design in the song.
+
+```spl alone
+design.open tool=4 value=0
+vid.wprog ch=0 value=1
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.cueWipe`](cmd-video.md#vid-cuewipe), [`vid.fx`](cmd-video.md#vid-fx), [`design.open`](cmd-design.md#design-open).
 
 ## vid.x
 
@@ -2564,16 +3772,24 @@ See also: [`vid.wipeSheet`](cmd-video.md#vid-wipesheet), [`vid.wipeTry`](cmd-vid
 vid.x ch=WHOLE value=NUMBER
 ```
 
-Move the layer left or right in pixels (layer 1).
+Moves a layer to the left or the right.
 
 Table: Arguments of vid.x
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | -320 to 320 |  | The distance from the middle in pixels. Below 0 is left. |
 
-See also: [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.wprog`](cmd-video.md#vid-wprog), [`vid.y`](cmd-video.md#vid-y), [`vid.zoom`](cmd-video.md#vid-zoom).
+```spl alone
+vid.x ch=0 value=-40
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.y`](cmd-video.md#vid-y), [`vid.zoom`](cmd-video.md#vid-zoom), [`motion.home`](cmd-motion.md#motion-home).
 
 ## vid.y
 
@@ -2581,16 +3797,24 @@ See also: [`vid.wipeTry`](cmd-video.md#vid-wipetry), [`vid.wprog`](cmd-video.md#
 vid.y ch=WHOLE value=NUMBER
 ```
 
-Move the layer up or down in pixels (layer 1).
+Moves a layer up or down.
 
 Table: Arguments of vid.y
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | -200 to 200 |  | The distance from the middle in pixels. Below 0 is up. |
 
-See also: [`vid.wprog`](cmd-video.md#vid-wprog), [`vid.x`](cmd-video.md#vid-x), [`vid.zoom`](cmd-video.md#vid-zoom).
+```spl alone
+vid.y ch=0 value=60
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.x`](cmd-video.md#vid-x), [`vid.zoom`](cmd-video.md#vid-zoom), [`motion.home`](cmd-motion.md#motion-home).
 
 ## vid.zoom
 
@@ -2598,13 +3822,26 @@ See also: [`vid.wprog`](cmd-video.md#vid-wprog), [`vid.x`](cmd-video.md#vid-x), 
 vid.zoom ch=WHOLE value=NUMBER
 ```
 
-Scale the layer around its centre (layer 1).
+Sets the size of a layer around its middle.
 
 Table: Arguments of vid.zoom
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `ch` | whole number | Yes |  |  |  |
-| `value` | number | Yes |  |  |  |
+| `ch` | whole number | Yes |  |  | The layer, counted from 0 at the back to 3 in front. |
+| `value` | number | Yes | 32 to 1024 |  | 256 is its own size, 128 is half and 512 is twice as large. |
 
-See also: [`vid.x`](cmd-video.md#vid-x), [`vid.y`](cmd-video.md#vid-y).
+```spl alone
+vid.zoom ch=0 value=384
+```
+
+```result
+song.video: added a map
+```
+
+See also: [`vid.x`](cmd-video.md#vid-x), [`vid.y`](cmd-video.md#vid-y), [`motion.home`](cmd-motion.md#motion-home).
+
+## Related topics
+
+- [Scenes, layers and transitions](../video.md)
+- [Pictures that hear the music](../pictures.md)

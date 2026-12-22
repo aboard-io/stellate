@@ -1,12 +1,21 @@
 # Night train
 
-<!-- Pieces 2 -->
+<!-- tutorial -->
 
-This is a song about a train, sixteen bars long, with the view from the window. You set the speed, name the town it goes through, and choose if there is a tunnel and if it snows.
+Night train is a song of sixteen bars with a picture of the view from a carriage window. You set the speed, the name of the town, and whether there is a tunnel and snow. This tutorial builds the parts and then joins them.
 
-## Your journey
+## What you make
 
-A hyphen after part of a word says that the word goes on, so `Lan- cas- ter` is three syllables and is sung as three notes.
+You make a song with drums, bass, an engine, a whistle, a crossing bell and a singing voice, and a picture of four layers. By the end you can write words for a voice, move a sound across the stereo field, and draw layers that move at different speeds.
+
+## Before you start
+
+- Run the cells in order.
+- Read [Voices](voices.md) for how words become notes, and [Video](video.md) for layers.
+
+## Set the journey
+
+This cell makes the controls. In the name of the town, a hyphen and a space stand between two syllables. `Lan- cas- ter` has three syllables and is sung on three notes.
 
 ```spl
 use "songs"
@@ -21,9 +30,11 @@ let snow = toggle("snow", "Snow", true)
 let whistle = xypad("whistle", "Far to near", "Low to high", 60, 40)
 ```
 
-## The wheels
+Type another town if you want one. The name has at most 32 characters.
 
-The sound of a train on old rails is the gaps between the rails. Each carriage has a pair of wheels at both ends. So you hear two knocks, a space, two knocks. Over it a brush plays sixteenths, leaning on the second eighth of each beat. Drummers have called that a train beat for as long as there have been trains.
+## Make the wheels
+
+On rails with joints, the two axles at each end of a carriage strike a joint one after the other. The kick plays this as two hits, a gap and two hits. A brush plays sixteenth notes with an accent on the third of each beat. `ground` adds the bass and the chords of the engine.
 
 ```spl
 def wheels()
@@ -48,9 +59,11 @@ ground()
 section.bars k=0 bars=4
 ```
 
-## The whistle
+Listen for the two kicks at the start of beats one and three. Move **Speed** to change the tempo.
 
-An American engine's whistle is several pipes blown at once, tuned to a chord. The chord that people remember has a sixth in it, and it is neither glad nor sad. Two long, one short, one long is what it blows before a crossing.
+## Blow the whistle
+
+The whistle of a North American locomotive sounds several pipes at once. This one plays a minor chord with an added sixth. The rhythm is long, long, short, long, which is the signal before a road crossing.
 
 ```spl
 def blow(at, far, high)
@@ -78,9 +91,11 @@ whistle_track(blow(4, whistle.x, whistle.y), whistle.x)
 section.bars k=0 bars=4
 ```
 
-## The crossing
+Move the pad to the right to bring the whistle nearer, and up to make it higher.
 
-A bell at a road crossing always rings the same note. From a train it does not. While you come nearer it sounds a little high, and as you pass it drops. It also goes from ahead to behind, which is here from right to left.
+## Pass the crossing
+
+A bell at a crossing keeps its pitch. A person on the train hears a higher pitch while the train comes nearer, and a lower pitch after it has passed. This is the Doppler effect. `crossing` lowers the pitch by a semitone halfway and makes the notes loudest there. The lane moves the bell from right to left.
 
 ```spl
 def crossing(at)
@@ -111,9 +126,11 @@ crossing_track(16)
 section.bars k=0 bars=4
 ```
 
-## The words
+Listen for the bell in bars 2 and 3.
 
-The guard calls the town on one note and lets the last syllable fall, however many there are. The verse is written out.
+## Sing the words
+
+The voice first calls the name of the town. All the syllables have one pitch, except the last, which falls. Then it sings a verse. Each syllable has a note of its own.
 
 ```spl
 def calling(town, at)
@@ -150,7 +167,7 @@ def voice(town, at, from)
   singer(6, "GUARD", 2, 88, 0, [16, 0, 34])
   track.select t=6
   pattern.len value=256
-  sing(concat_(call_.notes, verse(from)), call_.words + " all the lights are go- ing by some- bo- dy's still a- wake I will be there when the morn- ing comes back")
+  sing(concat_(call_.notes, verse(from)), call_.words + " lights are go- ing by some- bo- dy is a- wake I will be there when the morn- ing comes back")
 end
 song.init
 song.name value="THE GUARD"
@@ -161,9 +178,11 @@ voice(town.value, 0, 48)
 section.bars k=0 bars=8
 ```
 
-## The window
+Listen to the call in the first bar and to the verse from bar 4.
 
-There are four layers, from the back: the hills and the town, the poles by the line, the snow, and the carriage you sit in. The nearer a thing is, the faster it goes by. That is all there is to it, and the eye believes it.
+## Draw the window
+
+The picture has four layers. From the back they are the hills with the town, the poles beside the line, the snow, and the carriage with its window. A layer that is nearer moves faster. The poles repeat every bar, and the hills take sixteen bars.
 
 ```spl
 # little squares in one shape: W by H at each place, each joined to one corner by a line too thin to see
@@ -287,9 +306,11 @@ def out_of_the_window(town, cross, stop, dark, snow)
 end
 ```
 
-## Night train
+This cell makes the functions. The next one uses them.
 
-The tunnel takes the high sounds away from the wheels and the engine, and brings the walls nearer. In the bar before it, the whistle blows.
+## Put the song together
+
+In the tunnel, a lane lowers the high frequencies of the wheels and the engine. The whistle blows a second time before it.
 
 ```spl
 def muffled(t)
@@ -331,10 +352,13 @@ voice(town.value, 80, 194)
 out_of_the_window(town.value, 40, 84, tunnel.value, snow.value)
 ```
 
-## Try this
+Listen for the whistle in bar 1, the bell from bar 3, the call from bar 6, the tunnel from bar 10 and the verse from bar 13. In the picture the crossing lights, the sign and the town pass at the same bars as their sounds.
 
-Send it to a place you know. Type its name with a hyphen and a space where the syllables join. Then change the verse in [The words](#the-words): a syllable for each note, and there are 21 notes.
+To sing other words, change the verse in the cell under [Sing the words](#sing-the-words). It has 21 notes and needs 21 syllables.
 
-- [The machine that sings](voices.md) for the voice.
-- [Scenes, layers and transitions](video.md) for the four layers.
-- [A tree in four seasons](tree.md) and [The clock shop](clocks.md) are the other two pieces.
+## Where to go next
+
+- [Voices](voices.md): singers, languages and pronunciation.
+- [Video](video.md): layers, cues and wipes.
+- [Automation](automation.md): lanes such as the one of the tunnel.
+- [The clock shop](clocks.md) and [A tree in four seasons](tree.md): two more pieces with pictures.

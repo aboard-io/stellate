@@ -1,0 +1,2807 @@
+# Index of SPL words
+
+<!-- appendix -->
+
+This index lists every function, library function, command and block word of SPL. The [general index](index-a-z.md) lists the subjects.
+
+## Signs and numbers
+
+- [_b2](lib-gm-bank-ext.md#b2), The gm-bank-ext library
+- [_gm_fx_ethnic_perc](lib-gm-bank-ext.md#gm-fx-ethnic-perc), The gm-bank-ext library
+- [_gm_reed_pipe](lib-gm-bank-ext.md#gm-reed-pipe), The gm-bank-ext library
+- [_gm_synth_lead](lib-gm-bank-ext.md#gm-synth-lead), The gm-bank-ext library
+- [_gm_synth_pad](lib-gm-bank-ext.md#gm-synth-pad), The gm-bank-ext library
+- [_n9_circuit](lib-universal-gm.md#n9-circuit), The universal-gm library
+- [_ugm_profile](lib-universal-gm.md#ugm-profile), The universal-gm library
+
+## A
+
+- [abs](functions.md#abs), Built-in functions
+- [ABS](words-note.md#abs), Note program nodes
+- [ABS](words-pixel.md#abs), Picture program nodes
+- [ACCENT](words-note.md#accent), Note program nodes
+- [accenton](lib-room.md#accenton), The room library
+- [accents](lib-room.md#accents), The room library
+- [acoustic_drum_presets](lib-universal-gm.md#acoustic-drum-presets), The universal-gm library
+- [act_all](lib-sdk.md#act-all), The sdk library
+- [act_chord](lib-sdk.md#act-chord), The sdk library
+- [act_chord_move](lib-sdk.md#act-chord-move), The sdk library
+- [act_chord_set](lib-sdk.md#act-chord-set), The sdk library
+- [act_clear_pat](lib-sdk.md#act-clear-pat), The sdk library
+- [act_cmd](lib-sdk.md#act-cmd), The sdk library
+- [act_commit_grid](lib-sdk.md#act-commit-grid), The sdk library
+- [act_cycle](lib-sdk.md#act-cycle), The sdk library
+- [act_evolve_grid](lib-sdk.md#act-evolve-grid), The sdk library
+- [act_note](lib-sdk.md#act-note), The sdk library
+- [act_param](lib-sdk.md#act-param), The sdk library
+- [act_scale](lib-sdk.md#act-scale), The sdk library
+- [act_set](lib-sdk.md#act-set), The sdk library
+- [act_toggle](lib-sdk.md#act-toggle), The sdk library
+- [act_transpose](lib-sdk.md#act-transpose), The sdk library
+- [act_write_auto](lib-sdk.md#act-write-auto), The sdk library
+- [act_write_chord](lib-sdk.md#act-write-chord), The sdk library
+- [act_write_note](lib-sdk.md#act-write-note), The sdk library
+- [action_bar](lib-sdk.md#action-bar), The sdk library
+- [action_btn](lib-sdk.md#action-btn), The sdk library
+- [action_btn_args](lib-sdk.md#action-btn-args), The sdk library
+- [ADD](words-dsp.md#add), Sound program nodes
+- [ADD](words-note.md#add), Note program nodes
+- [ADD](words-pixel.md#add), Picture program nodes
+- [adsr](lib-east.md#adsr), The east library
+- [again](lib-songs.md#again), The songs library
+- [air](lib-parts.md#air), The parts library
+- [all](functions.md#all), Built-in functions
+- [ALLPASS](words-dsp.md#allpass), Sound program nodes
+- [along](lib-cube-paths.md#along), The cube-paths library
+- [amp](lib-east.md#amp), The east library
+- [AND](words-dsp.md#and), Sound program nodes
+- [AND](words-note.md#and), Note program nodes
+- [AND](words-pixel.md#and), Picture program nodes
+- [ANGLE](words-pixel.md#angle), Picture program nodes
+- [another](lib-room.md#another), The room library
+- [answer](lib-course.md#answer), The course library
+- [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
+- [any](functions.md#any), Built-in functions
+- [app.about](cmd-view.md#app-about), View and page commands
+- [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
+- [arp](lib-songs.md#arp), The songs library
+- [arrange](lib-room.md#arrange), The room library
+- [arrange.follow](cmd-arrange.md#arrange-follow), Arrangement commands
+- [arrange.locate](cmd-arrange.md#arrange-locate), Arrangement commands
+- [arrange.picture](cmd-arrange.md#arrange-picture), Arrangement commands
+- [arrange.scroll](cmd-arrange.md#arrange-scroll), Arrangement commands
+- [arrange.view](cmd-arrange.md#arrange-view), Arrangement commands
+- [arrange.zoom](cmd-arrange.md#arrange-zoom), Arrangement commands
+- [ask_for](lib-genre-room.md#ask-for), The genre-room library
+- [atan2](functions.md#atan2), Built-in functions
+- [atspeed](lib-room.md#atspeed), The room library
+- [attenuator](lib-east.md#attenuator), The east library
+- [attenuators995](lib-cabinet-control.md#attenuators995), The cabinet-control library
+- [aud.kind](cmd-audio.md#aud-kind), Audio track commands
+- [aud.loop](cmd-audio.md#aud-loop), Audio track commands
+- [aud.stop](cmd-audio.md#aud-stop), Audio track commands
+- [audio_scope](lib-sdk.md#audio-scope), The sdk library
+- [audio.angle](cmd-audio.md#audio-angle), Audio track commands
+- [audio.clip](cmd-audio.md#audio-clip), Audio track commands
+- [audio.cube](cmd-audio.md#audio-cube), Audio track commands
+- [audio.edit](cmd-audio.md#audio-edit), Audio track commands
+- [audio.effect](cmd-audio.md#audio-effect), Audio track commands
+- [audio.fx](cmd-audio.md#audio-fx), Audio track commands
+- [audio.gain](cmd-audio.md#audio-gain), Audio track commands
+- [audio.import](cmd-audio.md#audio-import), Audio track commands
+- [audio.join](cmd-audio.md#audio-join), Audio track commands
+- [audio.move](cmd-audio.md#audio-move), Audio track commands
+- [audio.place](cmd-audio.md#audio-place), Audio track commands
+- [audio.recCount](cmd-audio.md#audio-reccount), Audio track commands
+- [audio.recIn](cmd-audio.md#audio-recin), Audio track commands
+- [audio.record](cmd-audio.md#audio-record), Audio track commands
+- [audio.recOut](cmd-audio.md#audio-recout), Audio track commands
+- [audio.recStop](cmd-audio.md#audio-recstop), Audio track commands
+- [audio.remove](cmd-audio.md#audio-remove), Audio track commands
+- [audio.sample](cmd-audio.md#audio-sample), Audio track commands
+- [audio.select](cmd-audio.md#audio-select), Audio track commands
+- [audio.selectAll](cmd-audio.md#audio-selectall), Audio track commands
+- [audio.selectNone](cmd-audio.md#audio-selectnone), Audio track commands
+- [audio.split](cmd-audio.md#audio-split), Audio track commands
+- [audio.stretchBy](cmd-audio.md#audio-stretchby), Audio track commands
+- [audio.trim](cmd-audio.md#audio-trim), Audio track commands
+- [audio.untrim](cmd-audio.md#audio-untrim), Audio track commands
+- [audio.value](cmd-audio.md#audio-value), Audio track commands
+- [audio.window](cmd-audio.md#audio-window), Audio track commands
+- [auto_curve](lib-sdk.md#auto-curve), The sdk library
+- [auto_lane](lib-sdk.md#auto-lane), The sdk library
+- [auto_lanes](lib-sdk.md#auto-lanes), The sdk library
+- [auto.add](cmd-automation.md#auto-add), Automation commands
+- [auto.clear](cmd-automation.md#auto-clear), Automation commands
+- [auto.curve](cmd-automation.md#auto-curve), Automation commands
+- [auto.mode](cmd-automation.md#auto-mode), Automation commands
+- [auto.point](cmd-automation.md#auto-point), Automation commands
+- [auto.pointDel](cmd-automation.md#auto-pointdel), Automation commands
+- [auto.preset](cmd-automation.md#auto-preset), Automation commands
+- [auto.rec](cmd-automation.md#auto-rec), Automation commands
+- [auto.remove](cmd-automation.md#auto-remove), Automation commands
+- [auto.show](cmd-automation.md#auto-show), Automation commands
+- [auto.toggle](cmd-automation.md#auto-toggle), Automation commands
+- [AVG](words-pixel.md#avg), Picture program nodes
+- [axis](lib-cube.md#axis), The cube library
+- [axis_wrapped](lib-room.md#axis-wrapped), The room library
+
+## B
+
+- [back_words](lib-genre-room.md#back-words), The genre-room library
+- [backbeat](lib-genres.md#backbeat), The genres library
+- [backwards](lib-room.md#backwards), The room library
+- [backwards](lib-studios.md#backwards), The studios library
+- [balanced](lib-west.md#balanced), The west library
+- [BAND](words-dsp.md#band), Sound program nodes
+- [band.another](cmd-band.md#band-another), Band and composer commands
+- [band.any](cmd-band.md#band-any), Band and composer commands
+- [band.dice](cmd-band.md#band-dice), Band and composer commands
+- [band.hand](cmd-band.md#band-hand), Band and composer commands
+- [band.hold](cmd-band.md#band-hold), Band and composer commands
+- [band.length](cmd-band.md#band-length), Band and composer commands
+- [band.lyric](cmd-band.md#band-lyric), Band and composer commands
+- [band.member](cmd-band.md#band-member), Band and composer commands
+- [band.mixAmount](cmd-band.md#band-mixamount), Band and composer commands
+- [band.mixIn](cmd-band.md#band-mixin), Band and composer commands
+- [band.newSong](cmd-band.md#band-newsong), Band and composer commands
+- [band.pick](cmd-band.md#band-pick), Band and composer commands
+- [band.play](cmd-band.md#band-play), Band and composer commands
+- [band.search](cmd-band.md#band-search), Band and composer commands
+- [band.seed](cmd-band.md#band-seed), Band and composer commands
+- [band.sort](cmd-band.md#band-sort), Band and composer commands
+- [band.toArrange](cmd-band.md#band-toarrange), Band and composer commands
+- [band.undo](cmd-band.md#band-undo), Band and composer commands
+- [BANDPASS](words-dsp.md#bandpass), Sound program nodes
+- [bands](lib-broadcast.md#bands), The broadcast library
+- [BANK](words-dsp.md#bank), Sound program nodes
+- [bank921b](lib-cabinet.md#bank921b), The cabinet library
+- [bar](lib-parts.md#bar), The parts library
+- [BAR](words-note.md#bar), Note program nodes
+- [bar_place](lib-cube-rhythm.md#bar-place), The cube-rhythm library
+- [bar_steps](lib-genre-room.md#bar-steps), The genre-room library
+- [bass](lib-genres.md#bass), The genres library
+- [bass_ask](lib-genre-room.md#bass-ask), The genre-room library
+- [bass_line](lib-presets.md#bass-line), The presets library
+- [bass_words](lib-genre-room.md#bass-words), The genre-room library
+- [bassline](lib-genres.md#bassline), The genres library
+- [bassline](lib-songs.md#bassline), The songs library
+- [bassline](lib-writing.md#bassline), The writing library
+- [beat](lib-songs.md#beat), The songs library
+- [beat_steps](lib-genre-room.md#beat-steps), The genre-room library
+- [beats](lib-genre-room.md#beats), The genre-room library
+- [beats](lib-music.md#beats), The music library
+- [BEATS](words-dsp.md#beats), Sound program nodes
+- [before](lib-room.md#before), The room library
+- [began](lib-genres.md#began), The genres library
+- [bell](lib-parts.md#bell), The parts library
+- [between](lib-instrument.md#between), The instrument library
+- [between](lib-room.md#between), The room library
+- [bigknob](lib-room.md#bigknob), The room library
+- [BINS](words-dsp.md#bins), Sound program nodes
+- [blend](lib-cube-frames.md#blend), The cube-frames library
+- [BLOCK](words-dsp.md#block), Sound program nodes
+- [blocks](lib-room.md#blocks), The room library
+- [BLUR](words-dsp.md#blur), Sound program nodes
+- [board](lib-parts.md#board), The parts library
+- [body](lib-parts.md#body), The parts library
+- [bolt](lib-parts.md#bolt), The parts library
+- [both](lib-room.md#both), The room library
+- [bounce_ball](lib-sdk.md#bounce-ball), The sdk library
+- [bow](lib-parts.md#bow), The parts library
+- [box](lib-neon.md#box), The neon library
+- [BOX2](words-pixel.md#box2), Picture program nodes
+- [breath](lib-parts.md#breath), The parts library
+- [bridge](lib-genres.md#bridge), The genres library
+- [bridge](lib-instrument.md#bridge), The instrument library
+- [build](lib-parts.md#build), The parts library
+- [BUTTER](words-dsp.md#butter), Sound program nodes
+- [button](lib-panels.md#button), The panels library
+- [by_lfo](lib-cube.md#by-lfo), The cube library
+- [by_weight](lib-genre-room.md#by-weight), The genre-room library
+
+## C
+
+- [C/](words-dsp.md#c-2), Sound program nodes
+- [C+](words-dsp.md#c), Sound program nodes
+- [cabdrift](lib-cabinet-systems.md#cabdrift), The cabinet-systems library
+- [cabinet15](lib-cabinet-systems.md#cabinet15), The cabinet-systems library
+- [cabinet200](lib-west200-cabinet.md#cabinet200), The west200-cabinet library
+- [cabinet35](lib-cabinet-systems.md#cabinet35), The cabinet-systems library
+- [cabinet55](lib-cabinet-systems.md#cabinet55), The cabinet-systems library
+- [cable](lib-room.md#cable), The room library
+- [cabnode](lib-cabinet-systems.md#cabnode), The cabinet-systems library
+- [call](functions.md#call), Built-in functions
+- [call_response](lib-sdk.md#call-response), The sdk library
+- [cannot_play](lib-parts.md#cannot-play), The parts library
+- [cantus](lib-course.md#cantus), The course library
+- [canvas_view](lib-sdk.md#canvas-view), The sdk library
+- [caption](lib-faces.md#caption), The faces library
+- [caption](lib-neon.md#caption), The neon library
+- [caption](lib-panels.md#caption), The panels library
+- [card](lib-course.md#card), The course library
+- [ceil](functions.md#ceil), Built-in functions
+- [cell.copyNotes](cmd-pattern.md#cell-copynotes), Pattern and note commands
+- [cell.editNotes](cmd-pattern.md#cell-editnotes), Pattern and note commands
+- [cell.newNotes](cmd-pattern.md#cell-newnotes), Pattern and note commands
+- [cell.pad](cmd-pattern.md#cell-pad), Pattern and note commands
+- [cell.set](cmd-pattern.md#cell-set), Pattern and note commands
+- [chain](lib-instrument.md#chain), The instrument library
+- [chain](lib-presets.md#chain), The presets library
+- [chained](lib-cabinet-sequence.md#chained), The cabinet-sequence library
+- [chair3](lib-genres.md#chair3), The genres library
+- [chance](lib-west200-generators.md#chance), The west200-generators library
+- [changed](lib-room.md#changed), The room library
+- [changes](lib-genres.md#changes), The genres library
+- [changes](lib-songs.md#changes), The songs library
+- [changes](lib-writing.md#changes), The writing library
+- [changes_named](lib-songs.md#changes-named), The songs library
+- [channel](lib-west200-control.md#channel), The west200-control library
+- [char_code](lib-fm.md#char-code), The fm library
+- [check](lib-course.md#check), The course library
+- [chest](lib-instrument.md#chest), The instrument library
+- [chip_macros](lib-sdk.md#chip-macros), The sdk library
+- [chip_of](lib-presets.md#chip-of), The presets library
+- [chip_ticked](lib-room.md#chip-ticked), The room library
+- [chip_ticks](lib-cube.md#chip-ticks), The cube library
+- [chip.add](cmd-chip.md#chip-add), Chip and driver commands
+- [chip.bar](cmd-chip.md#chip-bar), Chip and driver commands
+- [chip.bus](cmd-chip.md#chip-bus), Chip and driver commands
+- [chip.clear](cmd-chip.md#chip-clear), Chip and driver commands
+- [chip.mac](cmd-chip.md#chip-mac), Chip and driver commands
+- [chip.mode](cmd-chip.md#chip-mode), Chip and driver commands
+- [chip.op](cmd-chip.md#chip-op), Chip and driver commands
+- [chip.place](cmd-chip.md#chip-place), Chip and driver commands
+- [chip.point](cmd-chip.md#chip-point), Chip and driver commands
+- [chip.ratio](cmd-chip.md#chip-ratio), Chip and driver commands
+- [chip.record](cmd-chip.md#chip-record), Chip and driver commands
+- [chip.remove](cmd-chip.md#chip-remove), Chip and driver commands
+- [chip.set](cmd-chip.md#chip-set), Chip and driver commands
+- [chip.start](cmd-chip.md#chip-start), Chip and driver commands
+- [chip.tick](cmd-chip.md#chip-tick), Chip and driver commands
+- [chip.unplace](cmd-chip.md#chip-unplace), Chip and driver commands
+- [chip.value](cmd-chip.md#chip-value), Chip and driver commands
+- [chip.voice](cmd-chip.md#chip-voice), Chip and driver commands
+- [chip.wander](cmd-chip.md#chip-wander), Chip and driver commands
+- [chip.wave](cmd-chip.md#chip-wave), Chip and driver commands
+- [chip.wram](cmd-chip.md#chip-wram), Chip and driver commands
+- [choice](lib-controls.md#choice), The controls library
+- [chorale](lib-writing.md#chorale), The writing library
+- [chord](lib-theory.md#chord), The theory library
+- [chord_at](lib-cube-harmony.md#chord-at), The cube-harmony library
+- [chord_at_bar_index](lib-step-compose.md#chord-at-bar-index), The step-compose library
+- [chord_editor](lib-sdk.md#chord-editor), The sdk library
+- [chord_lane](lib-sdk.md#chord-lane), The sdk library
+- [chord_name](lib-theory.md#chord-name), The theory library
+- [chord_qualities](lib-theory-tables.md#chord-qualities), The theory-tables library
+- [chord_quality](lib-theory.md#chord-quality), The theory library
+- [chord_symbol](lib-theory.md#chord-symbol), The theory library
+- [chord_symbols](lib-theory-tables.md#chord-symbols), The theory-tables library
+- [chord_table](lib-theory-tables.md#chord-table), The theory-tables library
+- [chord_tones](lib-theory.md#chord-tones), The theory library
+- [chord_voices](lib-sdk.md#chord-voices), The sdk library
+- [chord_words](lib-genre-room.md#chord-words), The genre-room library
+- [chord.add](cmd-chord.md#chord-add), Chord and progression commands
+- [chord.addBass](cmd-chord.md#chord-addbass), Chord and progression commands
+- [chord.bass](cmd-chord.md#chord-bass), Chord and progression commands
+- [chord.beats](cmd-chord.md#chord-beats), Chord and progression commands
+- [chord.close](cmd-chord.md#chord-close), Chord and progression commands
+- [chord.deg](cmd-chord.md#chord-deg), Chord and progression commands
+- [chord.dup](cmd-chord.md#chord-dup), Chord and progression commands
+- [chord.fifth](cmd-chord.md#chord-fifth), Chord and progression commands
+- [chord.inv](cmd-chord.md#chord-inv), Chord and progression commands
+- [chord.move](cmd-chord.md#chord-move), Chord and progression commands
+- [chord.pedal](cmd-chord.md#chord-pedal), Chord and progression commands
+- [chord.q](cmd-chord.md#chord-q), Chord and progression commands
+- [chord.remove](cmd-chord.md#chord-remove), Chord and progression commands
+- [chord.root](cmd-chord.md#chord-root), Chord and progression commands
+- [chord.select](cmd-chord.md#chord-select), Chord and progression commands
+- [chord.semitone](cmd-chord.md#chord-semitone), Chord and progression commands
+- [chord.suggest](cmd-chord.md#chord-suggest), Chord and progression commands
+- [chord.voicing](cmd-chord.md#chord-voicing), Chord and progression commands
+- [chord.walk](cmd-chord.md#chord-walk), Chord and progression commands
+- [chords_walked](lib-room.md#chords-walked), The room library
+- [chords.inspect](cmd-chord.md#chords-inspect), Chord and progression commands
+- [chords.pick](cmd-chord.md#chords-pick), Chord and progression commands
+- [chords.view](cmd-chord.md#chords-view), Chord and progression commands
+- [chordstep](lib-room.md#chordstep), The room library
+- [chorus](lib-genres.md#chorus), The genres library
+- [clamp](functions.md#clamp), Built-in functions
+- [CLIP](words-dsp.md#clip), Sound program nodes
+- [CLOCK](words-dsp.md#clock), Sound program nodes
+- [colour](lib-genres.md#colour), The genres library
+- [colourways](lib-racks.md#colourways), The racks library
+- [COMB](words-dsp.md#comb), Sound program nodes
+- [comb295](lib-west200-generators.md#comb295), The west200-generators library
+- [command](lib-faces.md#command), The faces library
+- [commandwith](lib-faces.md#commandwith), The faces library
+- [comp](lib-genres.md#comp), The genres library
+- [comp](lib-songs.md#comp), The songs library
+- [compact_sections](lib-step-compose.md#compact-sections), The step-compose library
+- [complex](lib-racks.md#complex), The racks library
+- [complex208](lib-west200.md#complex208), The west200 library
+- [complex259](lib-west200.md#complex259), The west200 library
+- [complex261](lib-west200-generators.md#complex261), The west200-generators library
+- [complexbody](lib-west200.md#complexbody), The west200 library
+- [complexosc](lib-west.md#complexosc), The west library
+- [control](lib-instrument.md#control), The instrument library
+- [CONTROL](words-dsp.md#control), Sound program nodes
+- [CONV](words-dsp.md#conv), Sound program nodes
+- [copy](functions.md#copy), Built-in functions
+- [COPY](words-note.md#copy), Note program nodes
+- [cos](functions.md#cos), Built-in functions
+- [COUNT](words-note.md#count), Note program nodes
+- [count_aloud](lib-rhythm.md#count-aloud), The rhythm library
+- [counted](lib-genre-room.md#counted), The genre-room library
+- [counts](lib-genre-room.md#counts), The genre-room library
+- [coupler904c](lib-cabinet-filters.md#coupler904c), The cabinet-filters library
+- [course](lib-course.md#course), The course library
+- [course.back](cmd-lesson.md#course-back), Lesson commands
+- [course.cantus](cmd-lesson.md#course-cantus), Lesson commands
+- [course.card](cmd-lesson.md#course-card), Lesson commands
+- [course.check](cmd-lesson.md#course-check), Lesson commands
+- [course.find](cmd-lesson.md#course-find), Lesson commands
+- [course.forget](cmd-lesson.md#course-forget), Lesson commands
+- [course.hear](cmd-lesson.md#course-hear), Lesson commands
+- [course.map](cmd-lesson.md#course-map), Lesson commands
+- [course.mark](cmd-lesson.md#course-mark), Lesson commands
+- [course.mend](cmd-lesson.md#course-mend), Lesson commands
+- [course.next](cmd-lesson.md#course-next), Lesson commands
+- [course.open](cmd-lesson.md#course-open), Lesson commands
+- [course.place](cmd-lesson.md#course-place), Lesson commands
+- [course.read](cmd-lesson.md#course-read), Lesson commands
+- [course.restore](cmd-lesson.md#course-restore), Lesson commands
+- [course.resume](cmd-lesson.md#course-resume), Lesson commands
+- [course.show](cmd-lesson.md#course-show), Lesson commands
+- [course.skip](cmd-lesson.md#course-skip), Lesson commands
+- [course.staff](cmd-lesson.md#course-staff), Lesson commands
+- [course.stop](cmd-lesson.md#course-stop), Lesson commands
+- [course.visit](cmd-lesson.md#course-visit), Lesson commands
+- [crossed](lib-room.md#crossed), The room library
+- [crossfader](lib-room.md#crossfader), The room library
+- [cube](lib-cube.md#cube), The cube library
+- [cube_as](lib-cube.md#cube-as), The cube library
+- [cube.focus](cmd-op.md#cube-focus), Operator commands
+- [cube.make](cmd-op.md#cube-make), Operator commands
+- [cube.path](cmd-op.md#cube-path), Operator commands
+- [cube.rec](cmd-op.md#cube-rec), Operator commands
+- [cube.try](cmd-op.md#cube-try), Operator commands
+- [cube.view](cmd-op.md#cube-view), Operator commands
+- [cube.wander](cmd-op.md#cube-wander), Operator commands
+- [cubeshow](lib-room.md#cubeshow), The room library
+- [cubestep](lib-room.md#cubestep), The room library
+- [cue](lib-course.md#cue), The course library
+- [cue](lib-songs.md#cue), The songs library
+- [cued](lib-room.md#cued), The room library
+- [curve](lib-cube-frames.md#curve), The cube-frames library
+- [CURVE](words-dsp.md#curve), Sound program nodes
+- [cutout](lib-room.md#cutout), The room library
+- [cvknob](lib-west200.md#cvknob), The west200 library
+- [cvleave](lib-west200-control.md#cvleave), The west200-control library
+- [cvmixer256](lib-west200-control.md#cvmixer256), The west200-control library
+- [cvout](lib-west200.md#cvout), The west200 library
+- [Cx](words-dsp.md#cx), Sound program nodes
+- [cycle](lib-grooves.md#cycle), The grooves library
+
+## D
+
+- [damp_after](lib-parts.md#damp-after), The parts library
+- [deck_defs](lib-transform-lanes.md#deck-defs), The transform-lanes library
+- [DECODE](words-dsp.md#decode), Sound program nodes
+- [degree](lib-theory.md#degree), The theory library
+- [DEGREES](words-note.md#degrees), Note program nodes
+- [DELAY](words-dsp.md#delay), Sound program nodes
+- [delay_path](lib-cube-paths.md#delay-path), The cube-paths library
+- [delay277](lib-west200-shapers.md#delay277), The west200-shapers library
+- [density_swept](lib-room.md#density-swept), The room library
+- [design.add](cmd-design.md#design-add), Design commands
+- [design.addMenu](cmd-design.md#design-addmenu), Design commands
+- [design.block.add](cmd-design.md#design-block-add), Design commands
+- [design.block.remove](cmd-design.md#design-block-remove), Design commands
+- [design.block.save](cmd-design.md#design-block-save), Design commands
+- [design.code](cmd-design.md#design-code), Design commands
+- [design.control](cmd-design.md#design-control), Design commands
+- [design.dsp](cmd-design.md#design-dsp), Design commands
+- [design.edit](cmd-design.md#design-edit), Design commands
+- [design.formula](cmd-design.md#design-formula), Design commands
+- [design.genre.bars](cmd-design-genre.md#design-genre-bars), Genre design commands
+- [design.genre.beat.add](cmd-design-genre.md#design-genre-beat-add), Genre design commands
+- [design.genre.beat.hit](cmd-design-genre.md#design-genre-beat-hit), Genre design commands
+- [design.genre.beat.remove](cmd-design-genre.md#design-genre-beat-remove), Genre design commands
+- [design.genre.beat.rename](cmd-design-genre.md#design-genre-beat-rename), Genre design commands
+- [design.genre.beat.set](cmd-design-genre.md#design-genre-beat-set), Genre design commands
+- [design.genre.blank](cmd-design-genre.md#design-genre-blank), Genre design commands
+- [design.genre.cell](cmd-design-genre.md#design-genre-cell), Genre design commands
+- [design.genre.chords](cmd-design-genre.md#design-genre-chords), Genre design commands
+- [design.genre.code](cmd-design-genre.md#design-genre-code), Genre design commands
+- [design.genre.codeExample](cmd-design-genre.md#design-genre-codeexample), Genre design commands
+- [design.genre.colour](cmd-design-genre.md#design-genre-colour), Genre design commands
+- [design.genre.curve](cmd-design-genre.md#design-genre-curve), Genre design commands
+- [design.genre.cycle](cmd-design-genre.md#design-genre-cycle), Genre design commands
+- [design.genre.density](cmd-design-genre.md#design-genre-density), Genre design commands
+- [design.genre.drum](cmd-design-genre.md#design-genre-drum), Genre design commands
+- [design.genre.drums](cmd-design-genre.md#design-genre-drums), Genre design commands
+- [design.genre.each](cmd-design-genre.md#design-genre-each), Genre design commands
+- [design.genre.flag](cmd-design-genre.md#design-genre-flag), Genre design commands
+- [design.genre.fromSong](cmd-design-genre.md#design-genre-fromsong), Genre design commands
+- [design.genre.hear](cmd-design-genre.md#design-genre-hear), Genre design commands
+- [design.genre.hearStop](cmd-design-genre.md#design-genre-hearstop), Genre design commands
+- [design.genre.hit](cmd-design-genre.md#design-genre-hit), Genre design commands
+- [design.genre.kin](cmd-design-genre.md#design-genre-kin), Genre design commands
+- [design.genre.lane](cmd-design-genre.md#design-genre-lane), Genre design commands
+- [design.genre.length](cmd-design-genre.md#design-genre-length), Genre design commands
+- [design.genre.lift](cmd-design-genre.md#design-genre-lift), Genre design commands
+- [design.genre.listen](cmd-design-genre.md#design-genre-listen), Genre design commands
+- [design.genre.make](cmd-design-genre.md#design-genre-make), Genre design commands
+- [design.genre.map](cmd-design-genre.md#design-genre-map), Genre design commands
+- [design.genre.member](cmd-design-genre.md#design-genre-member), Genre design commands
+- [design.genre.motion](cmd-design-genre.md#design-genre-motion), Genre design commands
+- [design.genre.must](cmd-design-genre.md#design-genre-must), Genre design commands
+- [design.genre.name](cmd-design-genre.md#design-genre-name), Genre design commands
+- [design.genre.norep](cmd-design-genre.md#design-genre-norep), Genre design commands
+- [design.genre.note](cmd-design-genre.md#design-genre-note), Genre design commands
+- [design.genre.notes](cmd-design-genre.md#design-genre-notes), Genre design commands
+- [design.genre.num](cmd-design-genre.md#design-genre-num), Genre design commands
+- [design.genre.open](cmd-design-genre.md#design-genre-open), Genre design commands
+- [design.genre.origin](cmd-design-genre.md#design-genre-origin), Genre design commands
+- [design.genre.pick](cmd-design-genre.md#design-genre-pick), Genre design commands
+- [design.genre.place](cmd-design-genre.md#design-genre-place), Genre design commands
+- [design.genre.practice](cmd-design-genre.md#design-genre-practice), Genre design commands
+- [design.genre.prog.add](cmd-design-genre.md#design-genre-prog-add), Genre design commands
+- [design.genre.prog.chord](cmd-design-genre.md#design-genre-prog-chord), Genre design commands
+- [design.genre.prog.chordAdd](cmd-design-genre.md#design-genre-prog-chordadd), Genre design commands
+- [design.genre.prog.chordRemove](cmd-design-genre.md#design-genre-prog-chordremove), Genre design commands
+- [design.genre.prog.remove](cmd-design-genre.md#design-genre-prog-remove), Genre design commands
+- [design.genre.prog.rename](cmd-design-genre.md#design-genre-prog-rename), Genre design commands
+- [design.genre.prog.set](cmd-design-genre.md#design-genre-prog-set), Genre design commands
+- [design.genre.range](cmd-design-genre.md#design-genre-range), Genre design commands
+- [design.genre.record](cmd-design-genre.md#design-genre-record), Genre design commands
+- [design.genre.redo](cmd-design-genre.md#design-genre-redo), Genre design commands
+- [design.genre.remove](cmd-design-genre.md#design-genre-remove), Genre design commands
+- [design.genre.reseed](cmd-design-genre.md#design-genre-reseed), Genre design commands
+- [design.genre.rows](cmd-design-genre.md#design-genre-rows), Genre design commands
+- [design.genre.rule](cmd-design-genre.md#design-genre-rule), Genre design commands
+- [design.genre.save](cmd-design-genre.md#design-genre-save), Genre design commands
+- [design.genre.score](cmd-design-genre.md#design-genre-score), Genre design commands
+- [design.genre.script](cmd-design-genre.md#design-genre-script), Genre design commands
+- [design.genre.search](cmd-design-genre.md#design-genre-search), Genre design commands
+- [design.genre.sec.add](cmd-design-genre.md#design-genre-sec-add), Genre design commands
+- [design.genre.sec.bars](cmd-design-genre.md#design-genre-sec-bars), Genre design commands
+- [design.genre.sec.beat](cmd-design-genre.md#design-genre-sec-beat), Genre design commands
+- [design.genre.sec.clear](cmd-design-genre.md#design-genre-sec-clear), Genre design commands
+- [design.genre.sec.copy](cmd-design-genre.md#design-genre-sec-copy), Genre design commands
+- [design.genre.sec.fill](cmd-design-genre.md#design-genre-sec-fill), Genre design commands
+- [design.genre.sec.keep](cmd-design-genre.md#design-genre-sec-keep), Genre design commands
+- [design.genre.sec.move](cmd-design-genre.md#design-genre-sec-move), Genre design commands
+- [design.genre.sec.parts](cmd-design-genre.md#design-genre-sec-parts), Genre design commands
+- [design.genre.sec.pick](cmd-design-genre.md#design-genre-sec-pick), Genre design commands
+- [design.genre.sec.prog](cmd-design-genre.md#design-genre-sec-prog), Genre design commands
+- [design.genre.sec.remove](cmd-design-genre.md#design-genre-sec-remove), Genre design commands
+- [design.genre.sec.reps](cmd-design-genre.md#design-genre-sec-reps), Genre design commands
+- [design.genre.sec.role](cmd-design-genre.md#design-genre-sec-role), Genre design commands
+- [design.genre.sec.size](cmd-design-genre.md#design-genre-sec-size), Genre design commands
+- [design.genre.sec.to](cmd-design-genre.md#design-genre-sec-to), Genre design commands
+- [design.genre.sec.tune](cmd-design-genre.md#design-genre-sec-tune), Genre design commands
+- [design.genre.sec.use](cmd-design-genre.md#design-genre-sec-use), Genre design commands
+- [design.genre.seed](cmd-design-genre.md#design-genre-seed), Genre design commands
+- [design.genre.seq](cmd-design-genre.md#design-genre-seq), Genre design commands
+- [design.genre.sound](cmd-design-genre.md#design-genre-sound), Genre design commands
+- [design.genre.span](cmd-design-genre.md#design-genre-span), Genre design commands
+- [design.genre.tags](cmd-design-genre.md#design-genre-tags), Genre design commands
+- [design.genre.take](cmd-design-genre.md#design-genre-take), Genre design commands
+- [design.genre.tradition](cmd-design-genre.md#design-genre-tradition), Genre design commands
+- [design.genre.tune.add](cmd-design-genre.md#design-genre-tune-add), Genre design commands
+- [design.genre.tune.cell](cmd-design-genre.md#design-genre-tune-cell), Genre design commands
+- [design.genre.tune.length](cmd-design-genre.md#design-genre-tune-length), Genre design commands
+- [design.genre.tune.remove](cmd-design-genre.md#design-genre-tune-remove), Genre design commands
+- [design.genre.tune.rename](cmd-design-genre.md#design-genre-tune-rename), Genre design commands
+- [design.genre.tune.set](cmd-design-genre.md#design-genre-tune-set), Genre design commands
+- [design.genre.tuning](cmd-design-genre.md#design-genre-tuning), Genre design commands
+- [design.genre.type](cmd-design-genre.md#design-genre-type), Genre design commands
+- [design.genre.undo](cmd-design-genre.md#design-genre-undo), Genre design commands
+- [design.genre.var.add](cmd-design-genre.md#design-genre-var-add), Genre design commands
+- [design.genre.var.kind](cmd-design-genre.md#design-genre-var-kind), Genre design commands
+- [design.genre.var.n](cmd-design-genre.md#design-genre-var-n), Genre design commands
+- [design.genre.var.remove](cmd-design-genre.md#design-genre-var-remove), Genre design commands
+- [design.genre.var.w](cmd-design-genre.md#design-genre-var-w), Genre design commands
+- [design.genre.vary](cmd-design-genre.md#design-genre-vary), Genre design commands
+- [design.genre.view](cmd-design-genre.md#design-genre-view), Genre design commands
+- [design.genre.wander](cmd-design-genre.md#design-genre-wander), Genre design commands
+- [design.genre.year](cmd-design-genre.md#design-genre-year), Genre design commands
+- [design.genre.zoom](cmd-design-genre.md#design-genre-zoom), Genre design commands
+- [design.hear](cmd-design.md#design-hear), Design commands
+- [design.hearOn](cmd-design.md#design-hearon), Design commands
+- [design.instrument](cmd-design.md#design-instrument), Design commands
+- [design.knob](cmd-design.md#design-knob), Design commands
+- [design.listen](cmd-design.md#design-listen), Design commands
+- [design.look](cmd-design.md#design-look), Design commands
+- [design.module](cmd-design.md#design-module), Design commands
+- [design.move](cmd-design.md#design-move), Design commands
+- [design.new](cmd-design.md#design-new), Design commands
+- [design.newMenu](cmd-design.md#design-newmenu), Design commands
+- [design.open](cmd-design.md#design-open), Design commands
+- [design.openMenu](cmd-design.md#design-openmenu), Design commands
+- [design.palette](cmd-design.md#design-palette), Design commands
+- [design.param](cmd-design.md#design-param), Design commands
+- [design.path](cmd-design.md#design-path), Design commands
+- [design.pixel](cmd-design.md#design-pixel), Design commands
+- [design.preview](cmd-design.md#design-preview), Design commands
+- [design.prog](cmd-design.md#design-prog), Design commands
+- [design.program](cmd-design.md#design-program), Design commands
+- [design.rackFind](cmd-design.md#design-rackfind), Design commands
+- [design.rackFindMenu](cmd-design.md#design-rackfindmenu), Design commands
+- [design.rackFit](cmd-design.md#design-rackfit), Design commands
+- [design.rackLook](cmd-design.md#design-racklook), Design commands
+- [design.rackTake](cmd-design.md#design-racktake), Design commands
+- [design.rackWide](cmd-design.md#design-rackwide), Design commands
+- [design.rackZoom](cmd-design.md#design-rackzoom), Design commands
+- [design.remove](cmd-design.md#design-remove), Design commands
+- [design.removeNode](cmd-design.md#design-removenode), Design commands
+- [design.rename](cmd-design.md#design-rename), Design commands
+- [design.script](cmd-design.md#design-script), Design commands
+- [design.select](cmd-design.md#design-select), Design commands
+- [design.setting](cmd-design.md#design-setting), Design commands
+- [design.signal](cmd-design.md#design-signal), Design commands
+- [design.source](cmd-design.md#design-source), Design commands
+- [design.studio](cmd-design.md#design-studio), Design commands
+- [design.studioMenu](cmd-design.md#design-studiomenu), Design commands
+- [design.studioPiece](cmd-design.md#design-studiopiece), Design commands
+- [design.text](cmd-design.md#design-text), Design commands
+- [design.textDraft](cmd-design.md#design-textdraft), Design commands
+- [design.textRevert](cmd-design.md#design-textrevert), Design commands
+- [design.tool](cmd-design.md#design-tool), Design commands
+- [design.unwire](cmd-design.md#design-unwire), Design commands
+- [design.use](cmd-design.md#design-use), Design commands
+- [design.view](cmd-design.md#design-view), Design commands
+- [design.wire](cmd-design.md#design-wire), Design commands
+- [detector](lib-west200-generators.md#detector), The west200-generators library
+- [detector208](lib-west200-generators.md#detector208), The west200-generators library
+- [detectors230](lib-west200-generators.md#detectors230), The west200-generators library
+- [dialog.answer](cmd-view.md#dialog-answer), View and page commands
+- [DICE](words-note.md#dice), Note program nodes
+- [dice_score](lib-genres.md#dice-score), The genres library
+- [DIGIT](words-note.md#digit), Note program nodes
+- [diode](lib-east.md#diode), The east library
+- [DIODE](words-dsp.md#diode), Sound program nodes
+- [disc](lib-neon.md#disc), The neon library
+- [disk.delete](cmd-song.md#disk-delete), Song and file commands
+- [disk.open](cmd-song.md#disk-open), Song and file commands
+- [DIST](words-pixel.md#dist), Picture program nodes
+- [DIV](words-note.md#div), Note program nodes
+- [DIV](words-pixel.md#div), Picture program nodes
+- [dj.blendGo](cmd-loop.md#dj-blendgo), Looper, tape and deck commands
+- [dj.blendPath](cmd-loop.md#dj-blendpath), Looper, tape and deck commands
+- [dj.blendWander](cmd-loop.md#dj-blendwander), Looper, tape and deck commands
+- [dj.cue](cmd-loop.md#dj-cue), Looper, tape and deck commands
+- [dj.eq](cmd-loop.md#dj-eq), Looper, tape and deck commands
+- [dj.fader](cmd-loop.md#dj-fader), Looper, tape and deck commands
+- [dj.load](cmd-loop.md#dj-load), Looper, tape and deck commands
+- [dj.nudge](cmd-loop.md#dj-nudge), Looper, tape and deck commands
+- [dj.pitch](cmd-loop.md#dj-pitch), Looper, tape and deck commands
+- [dj.play](cmd-loop.md#dj-play), Looper, tape and deck commands
+- [dj.seek](cmd-loop.md#dj-seek), Looper, tape and deck commands
+- [dj.sync](cmd-loop.md#dj-sync), Looper, tape and deck commands
+- [dj.xfade](cmd-loop.md#dj-xfade), Looper, tape and deck commands
+- [djshow](lib-room.md#djshow), The room library
+- [djstep](lib-room.md#djstep), The room library
+- [dnb.block](cmd-drum.md#dnb-block), Drum and pad commands
+- [dnb.note](cmd-drum.md#dnb-note), Drum and pad commands
+- [dnb.pitch](cmd-drum.md#dnb-pitch), Drum and pad commands
+- [dnb.put](cmd-drum.md#dnb-put), Drum and pad commands
+- [dnb.slice](cmd-drum.md#dnb-slice), Drum and pad commands
+- [dodeca212](lib-west200-generators.md#dodeca212), The west200-generators library
+- [DOWN](words-dsp.md#down), Sound program nodes
+- [drag_dot](lib-sdk.md#drag-dot), The sdk library
+- [draw_line](lib-sdk.md#draw-line), The sdk library
+- [draw_ring](lib-sdk.md#draw-ring), The sdk library
+- [draw_text](lib-sdk.md#draw-text), The sdk library
+- [draw248](lib-west200-generators.md#draw248), The west200-generators library
+- [DRIFT](words-dsp.md#drift), Sound program nodes
+- [drift921](lib-cabinet.md#drift921), The cabinet library
+- [drifting](lib-room.md#drifting), The room library
+- [drive](lib-cube.md#drive), The cube library
+- [DRIVE](words-dsp.md#drive), Sound program nodes
+- [driver921a](lib-cabinet.md#driver921a), The cabinet library
+- [dropprog](lib-genres.md#dropprog), The genres library
+- [drum_circuit_presets](lib-universal-gm.md#drum-circuit-presets), The universal-gm library
+- [drum_grid](lib-notes.md#drum-grid), The notes library
+- [drum.accent](cmd-drum.md#drum-accent), Drum and pad commands
+- [drum.accentStep](cmd-drum.md#drum-accentstep), Drum and pad commands
+- [drum.hit](cmd-drum.md#drum-hit), Drum and pad commands
+- [drum.length](cmd-drum.md#drum-length), Drum and pad commands
+- [drum.pad](cmd-drum.md#drum-pad), Drum and pad commands
+- [drum.sound](cmd-drum.md#drum-sound), Drum and pad commands
+- [drum.velocity](cmd-drum.md#drum-velocity), Drum and pad commands
+- [drumbar](lib-genres.md#drumbar), The genres library
+- [drumbars](lib-songs.md#drumbars), The songs library
+- [drumhit](lib-room.md#drumhit), The room library
+- [drummer](lib-genres.md#drummer), The genres library
+- [drumrow](lib-room.md#drumrow), The room library
+- [drums](lib-faces.md#drums), The faces library
+- [drums](lib-genres.md#drums), The genres library
+- [drums](lib-songs.md#drums), The songs library
+- [drums_ask](lib-genre-room.md#drums-ask), The genre-room library
+- [drums_ballad](lib-grooves.md#drums-ballad), The grooves library
+- [drums_bigroom](lib-grooves.md#drums-bigroom), The grooves library
+- [drums_bleep_techno](lib-grooves.md#drums-bleep-techno), The grooves library
+- [drums_blues](lib-grooves.md#drums-blues), The grooves library
+- [drums_bolero](lib-grooves.md#drums-bolero), The grooves library
+- [drums_boom_bap](lib-grooves.md#drums-boom-bap), The grooves library
+- [drums_breakbeat](lib-grooves.md#drums-breakbeat), The grooves library
+- [drums_chip](lib-grooves.md#drums-chip), The grooves library
+- [drums_coastrock](lib-grooves.md#drums-coastrock), The grooves library
+- [drums_death_metal](lib-grooves.md#drums-death-metal), The grooves library
+- [drums_doom_metal](lib-grooves.md#drums-doom-metal), The grooves library
+- [drums_dramascore](lib-grooves.md#drums-dramascore), The grooves library
+- [drums_electro_body](lib-grooves.md#drums-electro-body), The grooves library
+- [drums_fantasyscore](lib-grooves.md#drums-fantasyscore), The grooves library
+- [drums_filmi](lib-grooves.md#drums-filmi), The grooves library
+- [drums_firqa](lib-grooves.md#drums-firqa), The grooves library
+- [drums_folk_rock](lib-grooves.md#drums-folk-rock), The grooves library
+- [drums_girl_group](lib-grooves.md#drums-girl-group), The grooves library
+- [drums_j_jazz](lib-grooves.md#drums-j-jazz), The grooves library
+- [drums_jangle_pop](lib-grooves.md#drums-jangle-pop), The grooves library
+- [drums_klezmer](lib-grooves.md#drums-klezmer), The grooves library
+- [drums_kunqu](lib-grooves.md#drums-kunqu), The grooves library
+- [drums_mandopop](lib-grooves.md#drums-mandopop), The grooves library
+- [drums_mtn_ctry](lib-grooves.md#drums-mtn-ctry), The grooves library
+- [drums_new_wave](lib-grooves.md#drums-new-wave), The grooves library
+- [drums_nu_jazz](lib-grooves.md#drums-nu-jazz), The grooves library
+- [drums_pop__punk](lib-grooves.md#drums-pop-punk), The grooves library
+- [drums_psych_funk](lib-grooves.md#drums-psych-funk), The grooves library
+- [drums_punk](lib-grooves.md#drums-punk), The grooves library
+- [drums_rap_rock](lib-grooves.md#drums-rap-rock), The grooves library
+- [drums_reggae](lib-grooves.md#drums-reggae), The grooves library
+- [drums_rock](lib-grooves.md#drums-rock), The grooves library
+- [drums_shidaiqu](lib-grooves.md#drums-shidaiqu), The grooves library
+- [drums_ska_punk](lib-grooves.md#drums-ska-punk), The grooves library
+- [drums_sludge_metal](lib-grooves.md#drums-sludge-metal), The grooves library
+- [drums_speed_metal](lib-grooves.md#drums-speed-metal), The grooves library
+- [drums_synth_soul](lib-grooves.md#drums-synth-soul), The grooves library
+- [drums_tango](lib-grooves.md#drums-tango), The grooves library
+- [drums_vaporwave](lib-grooves.md#drums-vaporwave), The grooves library
+- [drums_west_swing](lib-grooves.md#drums-west-swing), The grooves library
+- [drv.add](cmd-chip.md#drv-add), Chip and driver commands
+- [drv.clear](cmd-chip.md#drv-clear), Chip and driver commands
+- [drv.ops](cmd-chip.md#drv-ops), Chip and driver commands
+- [drv.preset](cmd-chip.md#drv-preset), Chip and driver commands
+- [drv.remove](cmd-chip.md#drv-remove), Chip and driver commands
+- [drv.row.add](cmd-chip.md#drv-row-add), Chip and driver commands
+- [drv.row.del](cmd-chip.md#drv-row-del), Chip and driver commands
+- [drv.row.flag](cmd-chip.md#drv-row-flag), Chip and driver commands
+- [drv.row.sel](cmd-chip.md#drv-row-sel), Chip and driver commands
+- [drv.row.value](cmd-chip.md#drv-row-value), Chip and driver commands
+- [drv.scroll](cmd-chip.md#drv-scroll), Chip and driver commands
+- [drv.value](cmd-chip.md#drv-value), Chip and driver commands
+
+## E
+
+- [each](lib-genres.md#each), The genres library
+- [earstep](lib-room.md#earstep), The room library
+- [edit.redo](cmd-song.md#edit-redo), Song and file commands
+- [edit.undo](cmd-song.md#edit-undo), Song and file commands
+- [edited](lib-genres.md#edited), The genres library
+- [editorstudios](lib-studios.md#editorstudios), The studios library
+- [effect_build](lib-effects.md#effect-build), The effects library
+- [effect_insert](lib-sdk.md#effect-insert), The sdk library
+- [effect_spl](lib-sdk.md#effect-spl), The sdk library
+- [eighths](lib-genres.md#eighths), The genres library
+- [ELLIPTIC](words-dsp.md#elliptic), Sound program nodes
+- [ENCODE](words-dsp.md#encode), Sound program nodes
+- [ends](lib-room.md#ends), The room library
+- [energy](lib-genres.md#energy), The genres library
+- [env](lib-racks.md#env), The racks library
+- [env.add](cmd-modulation.md#env-add), Envelope, LFO and modulation commands
+- [env.invert](cmd-modulation.md#env-invert), Envelope, LFO and modulation commands
+- [env.le](cmd-modulation.md#env-le), Envelope, LFO and modulation commands
+- [env.loop](cmd-modulation.md#env-loop), Envelope, LFO and modulation commands
+- [env.ls](cmd-modulation.md#env-ls), Envelope, LFO and modulation commands
+- [env.mseg](cmd-modulation.md#env-mseg), Envelope, LFO and modulation commands
+- [env.pick](cmd-modulation.md#env-pick), Envelope, LFO and modulation commands
+- [env.point](cmd-modulation.md#env-point), Envelope, LFO and modulation commands
+- [env.remove](cmd-modulation.md#env-remove), Envelope, LFO and modulation commands
+- [env.sus](cmd-modulation.md#env-sus), Envelope, LFO and modulation commands
+- [env.value](cmd-modulation.md#env-value), Envelope, LFO and modulation commands
+- [envelope208](lib-west200-control.md#envelope208), The west200-control library
+- [envelope280](lib-west200-control.md#envelope280), The west200-control library
+- [envelope911](lib-cabinet.md#envelope911), The cabinet library
+- [envpanel](lib-studio.md#envpanel), The studio library
+- [ENVS](words-dsp.md#envs), Sound program nodes
+- [euclid](lib-euclid.md#euclid), The euclid library
+- [euclid_poly](lib-sdk.md#euclid-poly), The sdk library
+- [euclid_walk](lib-cube-paths.md#euclid-walk), The cube-paths library
+- [example](lib-course.md#example), The course library
+- [example](lib-room.md#example), The room library
+- [excite](lib-instrument.md#excite), The instrument library
+- [exp](functions.md#exp), Built-in functions
+- [EXPR](words-dsp.md#expr), Sound program nodes
+
+## F
+
+- [fade](lib-songs.md#fade), The songs library
+- [FADE](words-note.md#fade), Note program nodes
+- [fader](lib-room.md#fader), The room library
+- [faster](lib-room.md#faster), The room library
+- [featured_section_index](lib-step-compose.md#featured-section-index), The step-compose library
+- [FEEDBACK](words-dsp.md#feedback), Sound program nodes
+- [feedingback](lib-room.md#feedingback), The room library
+- [feel_mix](lib-cube-rhythm.md#feel-mix), The cube-rhythm library
+- [FFT](words-dsp.md#fft), Sound program nodes
+- [field](lib-controls.md#field), The controls library
+- [fifths](lib-sdk.md#fifths), The sdk library
+- [fifths_walk](lib-theory.md#fifths-walk), The theory library
+- [file.export](cmd-song.md#file-export), Song and file commands
+- [file.import](cmd-song.md#file-import), Song and file commands
+- [file.new](cmd-song.md#file-new), Song and file commands
+- [file.open](cmd-song.md#file-open), Song and file commands
+- [file.rename](cmd-song.md#file-rename), Song and file commands
+- [file.save](cmd-song.md#file-save), Song and file commands
+- [file.saveAs](cmd-song.md#file-saveas), Song and file commands
+- [files.tab](cmd-song.md#files-tab), Song and file commands
+- [fill](functions.md#fill), Built-in functions
+- [filter](functions.md#filter), Built-in functions
+- [filter.lay](cmd-modulation.md#filter-lay), Envelope, LFO and modulation commands
+- [filter.record](cmd-modulation.md#filter-record), Envelope, LFO and modulation commands
+- [filter.wander](cmd-modulation.md#filter-wander), Envelope, LFO and modulation commands
+- [filter291](lib-west200-shapers.md#filter291), The west200-shapers library
+- [filterbank](lib-east.md#filterbank), The east library
+- [filterbank914](lib-cabinet-filters.md#filterbank914), The cabinet-filters library
+- [filters291](lib-west200-generators.md#filters291), The west200-generators library
+- [find](functions.md#find), Built-in functions
+- [find_part](lib-parts.md#find-part), The parts library
+- [find_sibling_genres](lib-step-compose.md#find-sibling-genres), The step-compose library
+- [firstpitch](lib-music.md#firstpitch), The music library
+- [FIT](words-pixel.md#fit), Picture program nodes
+- [fits](lib-room.md#fits), The room library
+- [fittedheadline](lib-broadcast.md#fittedheadline), The broadcast library
+- [fittedline](lib-broadcast.md#fittedline), The broadcast library
+- [fix](lib-parts.md#fix), The parts library
+- [fixedbank](lib-cabinet-filters.md#fixedbank), The cabinet-filters library
+- [fixedfilter907](lib-cabinet-filters.md#fixedfilter907), The cabinet-filters library
+- [flatten](lib-lists.md#flatten), The lists library
+- [float32](functions.md#float32), Built-in functions
+- [floor](functions.md#floor), Built-in functions
+- [flue](lib-parts.md#flue), The parts library
+- [fm_patch](lib-fm.md#fm-patch), The fm library
+- [fm.bankSave](cmd-op.md#fm-banksave), Operator commands
+- [fm.export](cmd-op.md#fm-export), Operator commands
+- [fm.exportBank](cmd-op.md#fm-exportbank), Operator commands
+- [fm.import](cmd-op.md#fm-import), Operator commands
+- [fm.listen](cmd-op.md#fm-listen), Operator commands
+- [fm.name](cmd-op.md#fm-name), Operator commands
+- [fm.op](cmd-op.md#fm-op), Operator commands
+- [fm.send](cmd-op.md#fm-send), Operator commands
+- [fm.slot](cmd-op.md#fm-slot), Operator commands
+- [fm.slotHear](cmd-op.md#fm-slothear), Operator commands
+- [fm.slotMove](cmd-op.md#fm-slotmove), Operator commands
+- [fm.slotName](cmd-op.md#fm-slotname), Operator commands
+- [fm.slotSend](cmd-op.md#fm-slotsend), Operator commands
+- [fm.slotStore](cmd-op.md#fm-slotstore), Operator commands
+- [fm.value](cmd-op.md#fm-value), Operator commands
+- [fm.view](cmd-op.md#fm-view), Operator commands
+- [fm.wide](cmd-op.md#fm-wide), Operator commands
+- [fm4](lib-fm.md#fm4), The fm library
+- [fm6](lib-fm.md#fm6), The fm library
+- [fold](lib-cube-frames.md#fold), The cube-frames library
+- [FOLD](words-dsp.md#fold), Sound program nodes
+- [folder](lib-racks.md#folder), The racks library
+- [FOLLOW](words-dsp.md#follow), Sound program nodes
+- [follow_path](lib-cube-paths.md#follow-path), The cube-paths library
+- [follow.adopt](cmd-transport.md#follow-adopt), Transport and performance commands
+- [follow.all](cmd-transport.md#follow-all), Transport and performance commands
+- [follow.none](cmd-transport.md#follow-none), Transport and performance commands
+- [follower912](lib-cabinet.md#follower912), The cabinet library
+- [form](lib-genres.md#form), The genres library
+- [form.go](cmd-arrange.md#form-go), Arrangement commands
+- [form.take](cmd-arrange.md#form-take), Arrangement commands
+- [form.wander](cmd-arrange.md#form-wander), Arrangement commands
+- [format](functions.md#format), Built-in functions
+- [formstep](lib-room.md#formstep), The room library
+- [formula](lib-racks.md#formula), The racks library
+- [four](lib-genres.md#four), The genres library
+- [four](lib-songs.md#four), The songs library
+- [fraction](lib-rhythm.md#fraction), The rhythm library
+- [fraction_add](lib-rhythm.md#fraction-add), The rhythm library
+- [fraction_steps](lib-rhythm.md#fraction-steps), The rhythm library
+- [FREEZE](words-dsp.md#freeze), Sound program nodes
+- [fresh](lib-writing.md#fresh), The writing library
+- [fromsong](lib-genres.md#fromsong), The genres library
+- [func](lib-racks.md#func), The racks library
+- [FUNC](words-dsp.md#func), Sound program nodes
+- [function](lib-west.md#function), The west library
+- [Functions](words-mangle.md#functions), Words in a mangle block
+- [Functions the library uses itself](lib-cube-frames.md#functions-the-library-uses-itself), The cube-frames library
+- [Functions the library uses itself](lib-cube-harmony.md#functions-the-library-uses-itself), The cube-harmony library
+- [Functions the library uses itself](lib-cube-paths.md#functions-the-library-uses-itself), The cube-paths library
+- [Functions the library uses itself](lib-cube-rhythm.md#functions-the-library-uses-itself), The cube-rhythm library
+- [Functions the library uses itself](lib-cube.md#functions-the-library-uses-itself), The cube library
+- [Functions the library uses itself](lib-genre-room.md#functions-the-library-uses-itself), The genre-room library
+- [functions248](lib-west200-generators.md#functions248), The west200-generators library
+- [functions281](lib-west200-control.md#functions281), The west200-control library
+- [fx](lib-presets.md#fx), The presets library
+- [fx.div](cmd-mix.md#fx-div), Mixer commands
+- [fx.feed](cmd-mix.md#fx-feed), Mixer commands
+- [fx.init](cmd-mix.md#fx-init), Mixer commands
+- [fx.order](cmd-mix.md#fx-order), Mixer commands
+- [fx.param](cmd-mix.md#fx-param), Mixer commands
+- [fx.ret](cmd-mix.md#fx-ret), Mixer commands
+- [fx.reverbLast](cmd-mix.md#fx-reverblast), Mixer commands
+- [fx.sync](cmd-mix.md#fx-sync), Mixer commands
+- [fx.type](cmd-mix.md#fx-type), Mixer commands
+
+## G
+
+- [gain](lib-cube-frames.md#gain), The cube-frames library
+- [GAIN](words-dsp.md#gain), Sound program nodes
+- [gate](lib-west.md#gate), The west library
+- [GATE](words-dsp.md#gate), Sound program nodes
+- [gates208](lib-west200-shapers.md#gates208), The west200-shapers library
+- [gates292](lib-west200-shapers.md#gates292), The west200-shapers library
+- [gatesbody](lib-west200-shapers.md#gatesbody), The west200-shapers library
+- [genre](lib-genres.md#genre), The genres library
+- [genre_room](lib-genre-room.md#genre-room), The genre-room library
+- [glide](lib-neon.md#glide), The neon library
+- [glide](lib-studios.md#glide), The studios library
+- [gm_names](lib-gm-bank.md#gm-names), The gm-bank library
+- [gm_program](lib-gm-bank.md#gm-program), The gm-bank library
+- [go.arrange](cmd-view.md#go-arrange), View and page commands
+- [go.audio](cmd-view.md#go-audio), View and page commands
+- [go.band](cmd-view.md#go-band), View and page commands
+- [go.chip](cmd-view.md#go-chip), View and page commands
+- [go.chords](cmd-view.md#go-chords), View and page commands
+- [go.design](cmd-view.md#go-design), View and page commands
+- [go.dj](cmd-view.md#go-dj), View and page commands
+- [go.driver](cmd-view.md#go-driver), View and page commands
+- [go.files](cmd-view.md#go-files), View and page commands
+- [go.help](cmd-view.md#go-help), View and page commands
+- [go.looper](cmd-view.md#go-looper), View and page commands
+- [go.memory](cmd-view.md#go-memory), View and page commands
+- [go.mix](cmd-view.md#go-mix), View and page commands
+- [go.mod](cmd-view.md#go-mod), View and page commands
+- [go.notes](cmd-view.md#go-notes), View and page commands
+- [go.place](cmd-view.md#go-place), View and page commands
+- [go.sample](cmd-view.md#go-sample), View and page commands
+- [go.sound](cmd-view.md#go-sound), View and page commands
+- [go.studios](cmd-view.md#go-studios), View and page commands
+- [go.table](cmd-view.md#go-table), View and page commands
+- [go.vid](cmd-view.md#go-vid), View and page commands
+- [go.zones](cmd-view.md#go-zones), View and page commands
+- [GREATER](words-dsp.md#greater), Sound program nodes
+- [grid_hits](lib-rhythm.md#grid-hits), The rhythm library
+- [groove](lib-presets.md#groove), The presets library
+- [groove](lib-writing.md#groove), The writing library
+- [groove.save](cmd-transport.md#groove-save), Transport and performance commands
+- [group.add](cmd-track.md#group-add), Track, group and zone commands
+- [group.eq](cmd-track.md#group-eq), Track, group and zone commands
+- [group.eqOn](cmd-track.md#group-eqon), Track, group and zone commands
+- [group.level](cmd-track.md#group-level), Track, group and zone commands
+- [group.mute](cmd-track.md#group-mute), Track, group and zone commands
+- [group.pan](cmd-track.md#group-pan), Track, group and zone commands
+- [group.remove](cmd-track.md#group-remove), Track, group and zone commands
+- [group.rename](cmd-track.md#group-rename), Track, group and zone commands
+- [group.select](cmd-track.md#group-select), Track, group and zone commands
+- [group.send](cmd-track.md#group-send), Track, group and zone commands
+- [group.sendPre](cmd-track.md#group-sendpre), Track, group and zone commands
+- [group.solo](cmd-track.md#group-solo), Track, group and zone commands
+- [guide](lib-course.md#guide), The course library
+- [guide_steps](lib-step-compose.md#guide-steps), The step-compose library
+
+## H
+
+- [hammer](lib-parts.md#hammer), The parts library
+- [harmonics](lib-cube-frames.md#harmonics), The cube-frames library
+- [harmony](lib-genres.md#harmony), The genres library
+- [harmony_move](lib-cube-harmony.md#harmony-move), The cube-harmony library
+- [has](functions.md#has), Built-in functions
+- [HASH](words-pixel.md#hash), Picture program nodes
+- [HASHLOW](words-pixel.md#hashlow), Picture program nodes
+- [HASHMOD](words-pixel.md#hashmod), Picture program nodes
+- [hasnotes](lib-room.md#hasnotes), The room library
+- [haspitches](lib-room.md#haspitches), The room library
+- [hat_choke](lib-presets.md#hat-choke), The presets library
+- [hat_words](lib-genre-room.md#hat-words), The genre-room library
+- [headline](lib-broadcast.md#headline), The broadcast library
+- [headmoved](lib-room.md#headmoved), The room library
+- [hear](lib-room.md#hear), The room library
+- [hearchoices](lib-room.md#hearchoices), The room library
+- [heard](lib-room.md#heard), The room library
+- [hearing](lib-room.md#hearing), The room library
+- [HEIGHT](words-pixel.md#height), Picture program nodes
+- [HERTZ](words-dsp.md#hertz), Sound program nodes
+- [highpass](lib-east.md#highpass), The east library
+- [HIGHPASS](words-dsp.md#highpass), Sound program nodes
+- [highpass904b](lib-cabinet-filters.md#highpass904b), The cabinet-filters library
+- [hits](lib-genre-room.md#hits), The genre-room library
+- [hitson](lib-room.md#hitson), The room library
+- [hold](lib-room.md#hold), The room library
+
+## I
+
+- [icon.action](cmd-view.md#icon-action), View and page commands
+- [icon.edit](cmd-view.md#icon-edit), View and page commands
+- [icon.ink](cmd-view.md#icon-ink), View and page commands
+- [icon.stroke](cmd-view.md#icon-stroke), View and page commands
+- [icon.tool](cmd-view.md#icon-tool), View and page commands
+- [if_air](lib-parts.md#if-air), The parts library
+- [IFFT](words-dsp.md#ifft), Sound program nodes
+- [IN](words-dsp.md#in), Sound program nodes
+- [in_scale](lib-theory.md#in-scale), The theory library
+- [index](functions.md#index), Built-in functions
+- [INDEX](words-note.md#index), Note program nodes
+- [init.part](cmd-song.md#init-part), Song and file commands
+- [insert](lib-presets.md#insert), The presets library
+- [insert.add](cmd-insert.md#insert-add), Insert commands
+- [insert.bypass](cmd-insert.md#insert-bypass), Insert commands
+- [insert.copy](cmd-insert.md#insert-copy), Insert commands
+- [insert.duration](cmd-insert.md#insert-duration), Insert commands
+- [insert.fir](cmd-insert.md#insert-fir), Insert commands
+- [insert.gate](cmd-insert.md#insert-gate), Insert commands
+- [insert.key](cmd-insert.md#insert-key), Insert commands
+- [insert.keyHp](cmd-insert.md#insert-keyhp), Insert commands
+- [insert.lay](cmd-insert.md#insert-lay), Insert commands
+- [insert.mix](cmd-insert.md#insert-mix), Insert commands
+- [insert.mode](cmd-insert.md#insert-mode), Insert commands
+- [insert.move](cmd-insert.md#insert-move), Insert commands
+- [insert.param](cmd-insert.md#insert-param), Insert commands
+- [insert.path](cmd-insert.md#insert-path), Insert commands
+- [insert.prog](cmd-insert.md#insert-prog), Insert commands
+- [insert.remove](cmd-insert.md#insert-remove), Insert commands
+- [insert.type](cmd-insert.md#insert-type), Insert commands
+- [insert.wander](cmd-insert.md#insert-wander), Insert commands
+- [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library
+- [Inside the library](lib-motif-ops.md#inside-the-library), The motif-ops library
+- [Inside the library](lib-motif-time.md#inside-the-library), The motif-time library
+- [Inside the library](lib-pro-compose.md#inside-the-library), The pro-compose library
+- [Inside the library](lib-step-compose.md#inside-the-library), The step-compose library
+- [Inside the library](lib-theory.md#inside-the-library), The theory library
+- [Inside the library](lib-transform-lanes.md#inside-the-library), The transform-lanes library
+- [instrument](lib-instrument.md#instrument), The instrument library
+- [interface227](lib-west200-generators.md#interface227), The west200-generators library
+- [interface961](lib-cabinet-control.md#interface961), The cabinet-control library
+- [interval](lib-pitch.md#interval), The pitch library
+- [invert](lib-theory.md#invert), The theory library
+
+## J
+
+- [jack](lib-racks.md#jack), The racks library
+- [jam_bar](lib-sdk.md#jam-bar), The sdk library
+- [jam.accept](cmd-transport.md#jam-accept), Transport and performance commands
+- [jam.join](cmd-transport.md#jam-join), Transport and performance commands
+- [jam.leave](cmd-transport.md#jam-leave), Transport and performance commands
+- [jam.name](cmd-transport.md#jam-name), Transport and performance commands
+- [jam.offer](cmd-transport.md#jam-offer), Transport and performance commands
+- [jam.sync](cmd-transport.md#jam-sync), Transport and performance commands
+- [jam.syncPlay](cmd-transport.md#jam-syncplay), Transport and performance commands
+- [join](functions.md#join), Built-in functions
+- [json](lib-instrument.md#json), The instrument library
+
+## K
+
+- [KEEP](words-dsp.md#keep), Sound program nodes
+- [keep_progression](lib-songs.md#keep-progression), The songs library
+- [key](lib-genres.md#key), The genres library
+- [KEY](words-dsp.md#key), Sound program nodes
+- [keyboard](lib-studios.md#keyboard), The studios library
+- [keyboard951](lib-cabinet.md#keyboard951), The cabinet library
+- [keychange](lib-genres.md#keychange), The genres library
+- [keylights](lib-panels.md#keylights), The panels library
+- [keyplayer](lib-genres.md#keyplayer), The genres library
+- [keys](functions.md#keys), Built-in functions
+- [keys_ask](lib-genre-room.md#keys-ask), The genre-room library
+- [keys_for](lib-instrument.md#keys-for), The instrument library
+- [keys.modwheel](cmd-transport.md#keys-modwheel), Transport and performance commands
+- [keys.note](cmd-transport.md#keys-note), Transport and performance commands
+- [keys.octDown](cmd-transport.md#keys-octdown), Transport and performance commands
+- [keys.octUp](cmd-transport.md#keys-octup), Transport and performance commands
+- [keys.play](cmd-transport.md#keys-play), Transport and performance commands
+- [keys218](lib-west200.md#keys218), The west200 library
+- [kick_words](lib-genre-room.md#kick-words), The genre-room library
+- [kit](lib-instrument.md#kit), The instrument library
+- [kit](lib-presets.md#kit), The presets library
+- [kit](lib-songs.md#kit), The songs library
+- [knob](lib-parts.md#knob), The parts library
+- [knob](lib-widgets.md#knob), The widgets library
+- [KNOB](words-dsp.md#knob), Sound program nodes
+- [knob_strip](lib-sdk.md#knob-strip), The sdk library
+- [knobrange](lib-room.md#knobrange), The room library
+- [knobvalue](functions.md#knobvalue), Built-in functions
+
+## L
+
+- [ladder](lib-east.md#ladder), The east library
+- [LADDER](words-dsp.md#ladder), Sound program nodes
+- [ladderalone](lib-cabinet-systems.md#ladderalone), The cabinet-systems library
+- [lag](lib-east.md#lag), The east library
+- [lane](lib-genre-room.md#lane), The genre-room library
+- [lane](lib-genres.md#lane), The genres library
+- [lane](lib-instrument.md#lane), The instrument library
+- [lane](lib-songs.md#lane), The songs library
+- [lane_defs](lib-transform-lanes.md#lane-defs), The transform-lanes library
+- [lane_f2v](lib-transform-lanes.md#lane-f2v), The transform-lanes library
+- [lane_fmt_val](lib-transform-lanes.md#lane-fmt-val), The transform-lanes library
+- [lane_levels](lib-songs.md#lane-levels), The songs library
+- [lane_render_view](lib-transform-lanes.md#lane-render-view), The transform-lanes library
+- [lane_repeat_cycle](lib-transform-lanes.md#lane-repeat-cycle), The transform-lanes library
+- [lane_surprise_recipes](lib-motif-ops.md#lane-surprise-recipes), The motif-ops library
+- [lane_v2f](lib-transform-lanes.md#lane-v2f), The transform-lanes library
+- [lane.add](cmd-automation.md#lane-add), Automation commands
+- [lane.automate](cmd-automation.md#lane-automate), Automation commands
+- [lane.clear](cmd-automation.md#lane-clear), Automation commands
+- [lane.dst](cmd-automation.md#lane-dst), Automation commands
+- [lane.humanize](cmd-automation.md#lane-humanize), Automation commands
+- [lane.intensity](cmd-automation.md#lane-intensity), Automation commands
+- [lane.invert](cmd-automation.md#lane-invert), Automation commands
+- [lane.length](cmd-automation.md#lane-length), Automation commands
+- [lane.line](cmd-automation.md#lane-line), Automation commands
+- [lane.on](cmd-automation.md#lane-on), Automation commands
+- [lane.play](cmd-automation.md#lane-play), Automation commands
+- [lane.ramp](cmd-automation.md#lane-ramp), Automation commands
+- [lane.randomize](cmd-automation.md#lane-randomize), Automation commands
+- [lane.remove](cmd-automation.md#lane-remove), Automation commands
+- [lane.set](cmd-automation.md#lane-set), Automation commands
+- [lane.shape](cmd-automation.md#lane-shape), Automation commands
+- [lane.smooth](cmd-automation.md#lane-smooth), Automation commands
+- [lane.tab](cmd-automation.md#lane-tab), Automation commands
+- [lane.tool](cmd-automation.md#lane-tool), Automation commands
+- [lane.zoom](cmd-automation.md#lane-zoom), Automation commands
+- [lanes](lib-presets.md#lanes), The presets library
+- [lattice_point](lib-cube-harmony.md#lattice-point), The cube-harmony library
+- [layer](lib-cube-frames.md#layer), The cube-frames library
+- [lead](lib-genres.md#lead), The genres library
+- [lead_ask](lib-genre-room.md#lead-ask), The genre-room library
+- [leading_tone](lib-theory.md#leading-tone), The theory library
+- [len](functions.md#len), Built-in functions
+- [LENGTH](words-note.md#length), Note program nodes
+- [lerp](lib-lists.md#lerp), The lists library
+- [LESS](words-note.md#less), Note program nodes
+- [LESS](words-pixel.md#less), Picture program nodes
+- [lesson](lib-lesson.md#lesson), The lesson library
+- [lettering](lib-broadcast.md#lettering), The broadcast library
+- [level_for](lib-parts.md#level-for), The parts library
+- [levels](lib-panels.md#levels), The panels library
+- [lfo](lib-presets.md#lfo), The presets library
+- [lfo](lib-racks.md#lfo), The racks library
+- [LFO](words-dsp.md#lfo), Sound program nodes
+- [lfo_bent](lib-room.md#lfo-bent), The room library
+- [lfo.delay](cmd-modulation.md#lfo-delay), Envelope, LFO and modulation commands
+- [lfo.depth](cmd-modulation.md#lfo-depth), Envelope, LFO and modulation commands
+- [lfo.glide](cmd-modulation.md#lfo-glide), Envelope, LFO and modulation commands
+- [lfo.pos](cmd-modulation.md#lfo-pos), Envelope, LFO and modulation commands
+- [lfo.posY](cmd-modulation.md#lfo-posy), Envelope, LFO and modulation commands
+- [lfo.rate](cmd-modulation.md#lfo-rate), Envelope, LFO and modulation commands
+- [lfo.record](cmd-modulation.md#lfo-record), Envelope, LFO and modulation commands
+- [lfo.retrig](cmd-modulation.md#lfo-retrig), Envelope, LFO and modulation commands
+- [lfo.shape](cmd-modulation.md#lfo-shape), Envelope, LFO and modulation commands
+- [lfo.step](cmd-modulation.md#lfo-step), Envelope, LFO and modulation commands
+- [lfo.steps](cmd-modulation.md#lfo-steps), Envelope, LFO and modulation commands
+- [lfo.sync](cmd-modulation.md#lfo-sync), Envelope, LFO and modulation commands
+- [lfo.table](cmd-modulation.md#lfo-table), Envelope, LFO and modulation commands
+- [lfo.uni](cmd-modulation.md#lfo-uni), Envelope, LFO and modulation commands
+- [lfo.wander](cmd-modulation.md#lfo-wander), Envelope, LFO and modulation commands
+- [lfo2](lib-east.md#lfo2), The east library
+- [lfo901](lib-cabinet.md#lfo901), The cabinet library
+- [library.keep](cmd-view.md#library-keep), View and page commands
+- [library.open](cmd-view.md#library-open), View and page commands
+- [line](lib-songs.md#line), The songs library
+- [lips](lib-parts.md#lips), The parts library
+- [list](functions.md#list), Built-in functions
+- [list.choose](cmd-view.md#list-choose), View and page commands
+- [listen](lib-room.md#listen), The room library
+- [listen_room](lib-genre-ears.md#listen-room), The genre-ears library
+- [listened](lib-room.md#listened), The room library
+- [lo.alone](cmd-lores.md#lo-alone), Small screen commands
+- [lo.card](cmd-lores.md#lo-card), Small screen commands
+- [lo.drv.tab](cmd-lores.md#lo-drv-tab), Small screen commands
+- [lo.explain](cmd-lores.md#lo-explain), Small screen commands
+- [lo.fx](cmd-lores.md#lo-fx), Small screen commands
+- [lo.len](cmd-lores.md#lo-len), Small screen commands
+- [lo.lfo](cmd-lores.md#lo-lfo), Small screen commands
+- [lo.melody.bar](cmd-lores.md#lo-melody-bar), Small screen commands
+- [lo.page](cmd-lores.md#lo-page), Small screen commands
+- [lo.scroll](cmd-lores.md#lo-scroll), Small screen commands
+- [lo.set](cmd-lores.md#lo-set), Small screen commands
+- [lo.sheet](cmd-lores.md#lo-sheet), Small screen commands
+- [lo.sheetClose](cmd-lores.md#lo-sheetclose), Small screen commands
+- [lo.tab](cmd-lores.md#lo-tab), Small screen commands
+- [lo.tipClose](cmd-lores.md#lo-tipclose), Small screen commands
+- [lo.tool](cmd-lores.md#lo-tool), Small screen commands
+- [lo.track](cmd-lores.md#lo-track), Small screen commands
+- [lo.view](cmd-lores.md#lo-view), Small screen commands
+- [lo.zoom](cmd-lores.md#lo-zoom), Small screen commands
+- [locked](lib-room.md#locked), The room library
+- [log](functions.md#log), Built-in functions
+- [log2](functions.md#log2), Built-in functions
+- [loop.bar](cmd-loop.md#loop-bar), Looper, tape and deck commands
+- [loop.cc](cmd-loop.md#loop-cc), Looper, tape and deck commands
+- [loop.clear](cmd-loop.md#loop-clear), Looper, tape and deck commands
+- [loop.cycle](cmd-loop.md#loop-cycle), Looper, tape and deck commands
+- [loop.double](cmd-loop.md#loop-double), Looper, tape and deck commands
+- [loop.dub](cmd-loop.md#loop-dub), Looper, tape and deck commands
+- [loop.fade](cmd-loop.md#loop-fade), Looper, tape and deck commands
+- [loop.half](cmd-loop.md#loop-half), Looper, tape and deck commands
+- [loop.keep](cmd-loop.md#loop-keep), Looper, tape and deck commands
+- [loop.learn](cmd-loop.md#loop-learn), Looper, tape and deck commands
+- [loop.length](cmd-loop.md#loop-length), Looper, tape and deck commands
+- [loop.level](cmd-loop.md#loop-level), Looper, tape and deck commands
+- [loop.monitor](cmd-loop.md#loop-monitor), Looper, tape and deck commands
+- [loop.pick](cmd-loop.md#loop-pick), Looper, tape and deck commands
+- [loop.play](cmd-loop.md#loop-play), Looper, tape and deck commands
+- [loop.rec](cmd-loop.md#loop-rec), Looper, tape and deck commands
+- [loop.redo](cmd-loop.md#loop-redo), Looper, tape and deck commands
+- [loop.reverse](cmd-loop.md#loop-reverse), Looper, tape and deck commands
+- [loop.stop](cmd-loop.md#loop-stop), Looper, tape and deck commands
+- [loop.track](cmd-loop.md#loop-track), Looper, tape and deck commands
+- [loop.trim](cmd-loop.md#loop-trim), Looper, tape and deck commands
+- [loop.undo](cmd-loop.md#loop-undo), Looper, tape and deck commands
+- [loopbutton](lib-panels.md#loopbutton), The panels library
+- [looped](lib-room.md#looped), The room library
+- [looppad](lib-studio.md#looppad), The studio library
+- [looppart](lib-studio.md#looppart), The studio library
+- [loss.age](cmd-loop.md#loss-age), Looper, tape and deck commands
+- [loss.capture](cmd-loop.md#loss-capture), Looper, tape and deck commands
+- [loss.deck](cmd-loop.md#loss-deck), Looper, tape and deck commands
+- [loss.dry](cmd-loop.md#loss-dry), Looper, tape and deck commands
+- [loss.grid](cmd-loop.md#loss-grid), Looper, tape and deck commands
+- [loss.length](cmd-loop.md#loss-length), Looper, tape and deck commands
+- [loss.lfo](cmd-loop.md#loss-lfo), Looper, tape and deck commands
+- [loss.listen](cmd-loop.md#loss-listen), Looper, tape and deck commands
+- [loss.phase](cmd-loop.md#loss-phase), Looper, tape and deck commands
+- [loss.reset](cmd-loop.md#loss-reset), Looper, tape and deck commands
+- [loss.send](cmd-loop.md#loss-send), Looper, tape and deck commands
+- [loss.set](cmd-loop.md#loss-set), Looper, tape and deck commands
+- [loss.source](cmd-loop.md#loss-source), Looper, tape and deck commands
+- [loss.stopAll](cmd-loop.md#loss-stopall), Looper, tape and deck commands
+- [loss.view](cmd-loop.md#loss-view), Looper, tape and deck commands
+- [lowat](lib-room.md#lowat), The room library
+- [lowcut](lib-room.md#lowcut), The room library
+- [lower](functions.md#lower), Built-in functions
+- [LOWPASS](words-dsp.md#lowpass), Sound program nodes
+- [lowpass904a](lib-cabinet-filters.md#lowpass904a), The cabinet-filters library
+- [lpg](lib-racks.md#lpg), The racks library
+- [LPG](words-dsp.md#lpg), Sound program nodes
+
+## M
+
+- [machine.archive](cmd-view.md#machine-archive), View and page commands
+- [machine.dac](cmd-view.md#machine-dac), View and page commands
+- [machine.dsp](cmd-view.md#machine-dsp), View and page commands
+- [machine.expanded](cmd-view.md#machine-expanded), View and page commands
+- [machine.gm](cmd-view.md#machine-gm), View and page commands
+- [machine.led](cmd-view.md#machine-led), View and page commands
+- [macro](lib-presets.md#macro), The presets library
+- [MAKE](words-note.md#make), Note program nodes
+- [make_part](lib-parts.md#make-part), The parts library
+- [mangle_build](lib-mangles.md#mangle-build), The mangles library
+- [mangle_knob](lib-mangles.md#mangle-knob), The mangles library
+- [mangle_new](lib-mangles.md#mangle-new), The mangles library
+- [mangle_node](lib-mangles.md#mangle-node), The mangles library
+- [mangle_set](lib-mangles.md#mangle-set), The mangles library
+- [mangle_socket](lib-mangles.md#mangle-socket), The mangles library
+- [mangle_wire](lib-mangles.md#mangle-wire), The mangles library
+- [mangle.add](cmd-mangle.md#mangle-add), Mangle commands
+- [mangle.bypass](cmd-mangle.md#mangle-bypass), Mangle commands
+- [mangle.left](cmd-mangle.md#mangle-left), Mangle commands
+- [mangle.param](cmd-mangle.md#mangle-param), Mangle commands
+- [mangle.remove](cmd-mangle.md#mangle-remove), Mangle commands
+- [mangle.right](cmd-mangle.md#mangle-right), Mangle commands
+- [mangle.saveSet](cmd-mangle.md#mangle-saveset), Mangle commands
+- [mangle.select](cmd-mangle.md#mangle-select), Mangle commands
+- [manglebutton](lib-studio.md#manglebutton), The studio library
+- [mangles](lib-presets.md#mangles), The presets library
+- [map](functions.md#map), Built-in functions
+- [mark](lib-cube.md#mark), The cube library
+- [matrix984](lib-cabinet-control.md#matrix984), The cabinet-control library
+- [max](functions.md#max), Built-in functions
+- [MAX](words-note.md#max), Note program nodes
+- [MAX](words-pixel.md#max), Picture program nodes
+- [melody](lib-music.md#melody), The music library
+- [membrane](lib-parts.md#membrane), The parts library
+- [memory.view](cmd-song.md#memory-view), Song and file commands
+- [Menus](cmd-screen.md#menus), Commands of the screen only
+- [meter](lib-genres.md#meter), The genres library
+- [meter_words](lib-genre-room.md#meter-words), The genre-room library
+- [midi.clock](cmd-track.md#midi-clock), Track, group and zone commands
+- [midi.clockIn](cmd-track.md#midi-clockin), Track, group and zone commands
+- [midi.offset](cmd-track.md#midi-offset), Track, group and zone commands
+- [midi.port](cmd-track.md#midi-port), Track, group and zone commands
+- [midi.source](cmd-track.md#midi-source), Track, group and zone commands
+- [midi.tab](cmd-track.md#midi-tab), Track, group and zone commands
+- [midi.web](cmd-track.md#midi-web), Track, group and zone commands
+- [min](functions.md#min), Built-in functions
+- [MIN](words-note.md#min), Note program nodes
+- [MIN](words-pixel.md#min), Picture program nodes
+- [mirror_path](lib-cube-paths.md#mirror-path), The cube-paths library
+- [mistake](lib-course.md#mistake), The course library
+- [MIX](words-dsp.md#mix), Sound program nodes
+- [mix.ab](cmd-mix.md#mix-ab), Mixer commands
+- [mix.abForget](cmd-mix.md#mix-abforget), Mixer commands
+- [mix.bits](cmd-mix.md#mix-bits), Mixer commands
+- [mix.ceiling](cmd-mix.md#mix-ceiling), Mixer commands
+- [mix.comp](cmd-mix.md#mix-comp), Mixer commands
+- [mix.dither](cmd-mix.md#mix-dither), Mixer commands
+- [mix.eq](cmd-mix.md#mix-eq), Mixer commands
+- [mix.eqOn](cmd-mix.md#mix-eqon), Mixer commands
+- [mix.flat](cmd-mix.md#mix-flat), Mixer commands
+- [mix.gain](cmd-mix.md#mix-gain), Mixer commands
+- [mix.glue](cmd-mix.md#mix-glue), Mixer commands
+- [mix.limiter](cmd-mix.md#mix-limiter), Mixer commands
+- [mix.mono](cmd-mix.md#mix-mono), Mixer commands
+- [mix.monoBass](cmd-mix.md#mix-monobass), Mixer commands
+- [mix.monoHz](cmd-mix.md#mix-monohz), Mixer commands
+- [mix.pads](cmd-mix.md#mix-pads), Mixer commands
+- [mix.path](cmd-mix.md#mix-path), Mixer commands
+- [mix.pdc](cmd-mix.md#mix-pdc), Mixer commands
+- [mix.scroll](cmd-mix.md#mix-scroll), Mixer commands
+- [mix.slot](cmd-mix.md#mix-slot), Mixer commands
+- [mix.smart](cmd-mix.md#mix-smart), Mixer commands
+- [mix.smartClose](cmd-mix.md#mix-smartclose), Mixer commands
+- [mix.smartUndo](cmd-mix.md#mix-smartundo), Mixer commands
+- [mix.tape](cmd-mix.md#mix-tape), Mixer commands
+- [mix.view](cmd-mix.md#mix-view), Mixer commands
+- [mix.wander](cmd-mix.md#mix-wander), Mixer commands
+- [mix3](lib-west.md#mix3), The west library
+- [mixer](lib-racks.md#mixer), The racks library
+- [mixer_strip](lib-sdk.md#mixer-strip), The sdk library
+- [mixer207](lib-west200-shapers.md#mixer207), The west200-shapers library
+- [mixer4](lib-east.md#mixer4), The east library
+- [mixercp3](lib-cabinet-control.md#mixercp3), The cabinet-control library
+- [mixstep](lib-room.md#mixstep), The room library
+- [MOD](words-note.md#mod), Note program nodes
+- [MOD](words-pixel.md#mod), Picture program nodes
+- [mod.add](cmd-modulation.md#mod-add), Envelope, LFO and modulation commands
+- [mod.amt](cmd-modulation.md#mod-amt), Envelope, LFO and modulation commands
+- [mod.dst](cmd-modulation.md#mod-dst), Envelope, LFO and modulation commands
+- [mod.group](cmd-modulation.md#mod-group), Envelope, LFO and modulation commands
+- [mod.init](cmd-modulation.md#mod-init), Envelope, LFO and modulation commands
+- [mod.modulate](cmd-modulation.md#mod-modulate), Envelope, LFO and modulation commands
+- [mod.remove](cmd-modulation.md#mod-remove), Envelope, LFO and modulation commands
+- [mod.src](cmd-modulation.md#mod-src), Envelope, LFO and modulation commands
+- [mod.via](cmd-modulation.md#mod-via), Envelope, LFO and modulation commands
+- [mod.wire](cmd-modulation.md#mod-wire), Envelope, LFO and modulation commands
+- [modulate](lib-cube-harmony.md#modulate), The cube-harmony library
+- [module](lib-racks.md#module), The racks library
+- [MORPH](words-dsp.md#morph), Sound program nodes
+- [morph.aimPoint](cmd-sound.md#morph-aimpoint), Sound commands
+- [morph.clear](cmd-sound.md#morph-clear), Sound commands
+- [morph.delLeg](cmd-sound.md#morph-delleg), Sound commands
+- [morph.from](cmd-sound.md#morph-from), Sound commands
+- [morph.leg](cmd-sound.md#morph-leg), Sound commands
+- [morph.loop](cmd-sound.md#morph-loop), Sound commands
+- [morph.move](cmd-sound.md#morph-move), Sound commands
+- [morph.on](cmd-sound.md#morph-on), Sound commands
+- [morph.point](cmd-sound.md#morph-point), Sound commands
+- [morph.sync](cmd-sound.md#morph-sync), Sound commands
+- [morph.time](cmd-sound.md#morph-time), Sound commands
+- [motif_apply_op](lib-motif-ops.md#motif-apply-op), The motif-ops library
+- [motif_at_midi](lib-motif-scale.md#motif-at-midi), The motif-scale library
+- [motif_ct_above](lib-motif-scale.md#motif-ct-above), The motif-scale library
+- [motif_ct_below](lib-motif-scale.md#motif-ct-below), The motif-scale library
+- [motif_ctx](lib-motif-scale.md#motif-ctx), The motif-scale library
+- [motif_def_args](lib-motif-ops.md#motif-def-args), The motif-ops library
+- [motif_expand_bars](lib-motif-scale.md#motif-expand-bars), The motif-scale library
+- [motif_fit](lib-motif-scale.md#motif-fit), The motif-scale library
+- [motif_fmt_v](lib-motif-scale.md#motif-fmt-v), The motif-scale library
+- [motif_frac](lib-motif-scale.md#motif-frac), The motif-scale library
+- [motif_from_midi](lib-motif-scale.md#motif-from-midi), The motif-scale library
+- [motif_from_stellate](lib-motif-scale.md#motif-from-stellate), The motif-scale library
+- [motif_is_ct](lib-motif-scale.md#motif-is-ct), The motif-scale library
+- [motif_iv_name](lib-motif-scale.md#motif-iv-name), The motif-scale library
+- [motif_keep_rhythm](lib-motif-scale.md#motif-keep-rhythm), The motif-scale library
+- [motif_near_ct](lib-motif-scale.md#motif-near-ct), The motif-scale library
+- [motif_nn](lib-motif-scale.md#motif-nn), The motif-scale library
+- [motif_note_midi](lib-motif-scale.md#motif-note-midi), The motif-scale library
+- [motif_op_is_pitch](lib-motif-ops.md#motif-op-is-pitch), The motif-ops library
+- [motif_op_label](lib-motif-ops.md#motif-op-label), The motif-ops library
+- [motif_op_labels](lib-motif-ops.md#motif-op-labels), The motif-ops library
+- [motif_root_below](lib-motif-scale.md#motif-root-below), The motif-scale library
+- [motif_run_ops](lib-motif-ops.md#motif-run-ops), The motif-ops library
+- [motif_sort_t](lib-motif-scale.md#motif-sort-t), The motif-scale library
+- [motif_to_midi](lib-motif-scale.md#motif-to-midi), The motif-scale library
+- [motif_to_stellate](lib-motif-scale.md#motif-to-stellate), The motif-scale library
+- [motion_insert](lib-genres.md#motion-insert), The genres library
+- [motion.add](cmd-motion.md#motion-add), Motion commands
+- [motion.air](cmd-motion.md#motion-air), Motion commands
+- [motion.at](cmd-motion.md#motion-at), Motion commands
+- [motion.bars](cmd-motion.md#motion-bars), Motion commands
+- [motion.bg](cmd-motion.md#motion-bg), Motion commands
+- [motion.del](cmd-motion.md#motion-del), Motion commands
+- [motion.ease](cmd-motion.md#motion-ease), Motion commands
+- [motion.home](cmd-motion.md#motion-home), Motion commands
+- [motion.key](cmd-motion.md#motion-key), Motion commands
+- [motion.keyDel](cmd-motion.md#motion-keydel), Motion commands
+- [motion.keyGo](cmd-motion.md#motion-keygo), Motion commands
+- [motion.layer](cmd-motion.md#motion-layer), Motion commands
+- [motion.loop](cmd-motion.md#motion-loop), Motion commands
+- [motion.name](cmd-motion.md#motion-name), Motion commands
+- [motion.new](cmd-motion.md#motion-new), Motion commands
+- [motion.path](cmd-motion.md#motion-path), Motion commands
+- [motion.pick](cmd-motion.md#motion-pick), Motion commands
+- [motion.points](cmd-motion.md#motion-points), Motion commands
+- [motion.pose](cmd-motion.md#motion-pose), Motion commands
+- [motion.raise](cmd-motion.md#motion-raise), Motion commands
+- [motion.remove](cmd-motion.md#motion-remove), Motion commands
+- [motion.scene](cmd-motion.md#motion-scene), Motion commands
+- [motion.set](cmd-motion.md#motion-set), Motion commands
+- [motion.slot](cmd-motion.md#motion-slot), Motion commands
+- [motion.tab](cmd-motion.md#motion-tab), Motion commands
+- [motion.text](cmd-motion.md#motion-text), Motion commands
+- [motion.tool](cmd-motion.md#motion-tool), Motion commands
+- [motion.track](cmd-motion.md#motion-track), Motion commands
+- [motion.wait](cmd-motion.md#motion-wait), Motion commands
+- [move](lib-instrument.md#move), The instrument library
+- [MULT](words-dsp.md#mult), Sound program nodes
+- [MULT](words-note.md#mult), Note program nodes
+- [MULT](words-pixel.md#mult), Picture program nodes
+- [multiple](lib-cabinet-control.md#multiple), The cabinet-control library
+- [multiples994](lib-cabinet-sequence.md#multiples994), The cabinet-sequence library
+- [must](lib-genres.md#must), The genres library
+
+## N
+
+- [n](lib-songs.md#n), The songs library
+- [name10](lib-fm.md#name10), The fm library
+- [named](lib-faces.md#named), The faces library
+- [named](lib-genres.md#named), The genres library
+- [NATIVE](words-dsp.md#native), Sound program nodes
+- [near](lib-cube.md#near), The cube library
+- [nearest](lib-cube.md#nearest), The cube library
+- [neural9_core_voices](lib-universal-gm.md#neural9-core-voices), The universal-gm library
+- [neural9_cores](lib-universal-gm.md#neural9-cores), The universal-gm library
+- [neural9_drum_kit_defaults](lib-universal-gm.md#neural9-drum-kit-defaults), The universal-gm library
+- [neural9_instrument](lib-universal-gm.md#neural9-instrument), The universal-gm library
+- [neural9_recipes](lib-universal-gm.md#neural9-recipes), The universal-gm library
+- [neural9_sound_presets](lib-universal-gm.md#neural9-sound-presets), The universal-gm library
+- [newnote](lib-panels.md#newnote), The panels library
+- [next_chord](lib-theory.md#next-chord), The theory library
+- [next_fifth](lib-theory.md#next-fifth), The theory library
+- [next_scale_step](lib-theory.md#next-scale-step), The theory library
+- [next_semitone](lib-theory.md#next-semitone), The theory library
+- [node](lib-racks.md#node), The racks library
+- [noise](lib-racks.md#noise), The racks library
+- [NOISE](words-dsp.md#noise), Sound program nodes
+- [noise_wave](lib-cube-frames.md#noise-wave), The cube-frames library
+- [noise903a](lib-cabinet.md#noise903a), The cabinet library
+- [noisesource](lib-east.md#noisesource), The east library
+- [norepeat](lib-genres.md#norepeat), The genres library
+- [norepeats](lib-west200-cabinet.md#norepeats), The west200-cabinet library
+- [note](lib-room.md#note), The room library
+- [NOTE](words-note.md#note), Note program nodes
+- [NOTE](words-pixel.md#note), Picture program nodes
+- [note_at](lib-notes.md#note-at), The notes library
+- [note_editor](lib-sdk.md#note-editor), The sdk library
+- [note_number](lib-theory.md#note-number), The theory library
+- [note_rows](lib-notes.md#note-rows), The notes library
+- [note.add](cmd-pattern.md#note-add), Pattern and note commands
+- [note.edit](cmd-pattern.md#note-edit), Pattern and note commands
+- [note.lead](cmd-pattern.md#note-lead), Pattern and note commands
+- [note.remove](cmd-pattern.md#note-remove), Pattern and note commands
+- [note.word](cmd-pattern.md#note-word), Pattern and note commands
+- [notename](lib-pitch.md#notename), The pitch library
+- [notes](lib-genres.md#notes), The genres library
+- [notes_between](lib-notes.md#notes-between), The notes library
+- [notes.abc](cmd-pattern.md#notes-abc), Pattern and note commands
+- [notes.svg](cmd-pattern.md#notes-svg), Pattern and note commands
+- [notes.transpose](cmd-pattern.md#notes-transpose), Pattern and note commands
+- [notes.view](cmd-pattern.md#notes-view), Pattern and note commands
+- [notesof](lib-lesson.md#notesof), The lesson library
+- [num](functions.md#num), Built-in functions
+- [NUMBER](words-dsp.md#number), Sound program nodes
+- [NUMBER](words-note.md#number), Note program nodes
+- [NUMBER](words-pixel.md#number), Picture program nodes
+- [numeral](lib-theory.md#numeral), The theory library
+- [numeral_root](lib-theory.md#numeral-root), The theory library
+
+## O
+
+- [offbeat](lib-room.md#offbeat), The room library
+- [offbeats](lib-genres.md#offbeats), The genres library
+- [omitnote](lib-panels.md#omitnote), The panels library
+- [on_beat](lib-sdk.md#on-beat), The sdk library
+- [on_beat_action](lib-sdk.md#on-beat-action), The sdk library
+- [on_beat_chord](lib-sdk.md#on-beat-chord), The sdk library
+- [on_beat_cycle](lib-sdk.md#on-beat-cycle), The sdk library
+- [on_beat_euclid](lib-sdk.md#on-beat-euclid), The sdk library
+- [on_beat_note](lib-sdk.md#on-beat-note), The sdk library
+- [on_beats](lib-genre-room.md#on-beats), The genre-room library
+- [on_cc](lib-sdk.md#on-cc), The sdk library
+- [on_chord](lib-sdk.md#on-chord), The sdk library
+- [on_key](lib-sdk.md#on-key), The sdk library
+- [on_note](lib-sdk.md#on-note), The sdk library
+- [on_section](lib-sdk.md#on-section), The sdk library
+- [oneafter](lib-room.md#oneafter), The room library
+- [onpart](lib-room.md#onpart), The room library
+- [onsets](lib-euclid.md#onsets), The euclid library
+- [ontheone](lib-room.md#ontheone), The room library
+- [op](lib-presets.md#op), The presets library
+- [op_accent](lib-motif-time.md#op-accent), The motif-time library
+- [op_arp](lib-motif-pitch.md#op-arp), The motif-pitch library
+- [op_canon](lib-motif-pitch.md#op-canon), The motif-pitch library
+- [op_chroma](lib-motif-pitch.md#op-chroma), The motif-pitch library
+- [op_dedupe](lib-motif-time.md#op-dedupe), The motif-time library
+- [op_dense](lib-motif-ops.md#op-dense), The motif-ops library
+- [op_dot](lib-motif-time.md#op-dot), The motif-time library
+- [op_dropevery](lib-motif-time.md#op-dropevery), The motif-time library
+- [op_echo](lib-motif-time.md#op-echo), The motif-time library
+- [op_fold](lib-motif-time.md#op-fold), The motif-time library
+- [op_frag](lib-motif-pitch.md#op-frag), The motif-pitch library
+- [op_gate](lib-motif-time.md#op-gate), The motif-time library
+- [op_glide](lib-motif-time.md#op-glide), The motif-time library
+- [op_harm](lib-motif-time.md#op-harm), The motif-time library
+- [op_human](lib-motif-time.md#op-human), The motif-time library
+- [op_invert](lib-motif-pitch.md#op-invert), The motif-pitch library
+- [op_keepevery](lib-motif-time.md#op-keepevery), The motif-time library
+- [op_legato](lib-motif-time.md#op-legato), The motif-time library
+- [op_liquid](lib-motif-pitch.md#op-liquid), The motif-pitch library
+- [op_loop](lib-motif-pitch.md#op-loop), The motif-pitch library
+- [op_neighbor](lib-motif-pitch.md#op-neighbor), The motif-pitch library
+- [op_oct](lib-motif-pitch.md#op-oct), The motif-pitch library
+- [op_palin](lib-motif-time.md#op-palin), The motif-time library
+- [op_passing](lib-motif-pitch.md#op-passing), The motif-pitch library
+- [op_pedal](lib-motif-pitch.md#op-pedal), The motif-pitch library
+- [op_penta](lib-motif-pitch.md#op-penta), The motif-pitch library
+- [op_prob](lib-motif-time.md#op-prob), The motif-time library
+- [op_quant](lib-motif-time.md#op-quant), The motif-time library
+- [op_ratchet](lib-motif-time.md#op-ratchet), The motif-time library
+- [op_rev](lib-motif-time.md#op-rev), The motif-time library
+- [op_revp](lib-motif-time.md#op-revp), The motif-time library
+- [op_rotp](lib-motif-time.md#op-rotp), The motif-time library
+- [op_seqs](lib-motif-pitch.md#op-seqs), The motif-pitch library
+- [op_shift](lib-motif-time.md#op-shift), The motif-time library
+- [op_shuffle](lib-motif-time.md#op-shuffle), The motif-time library
+- [op_simplify](lib-motif-pitch.md#op-simplify), The motif-pitch library
+- [op_slice](lib-motif-time.md#op-slice), The motif-time library
+- [op_snap](lib-motif-pitch.md#op-snap), The motif-pitch library
+- [op_sortdn](lib-motif-time.md#op-sortdn), The motif-time library
+- [op_sortup](lib-motif-time.md#op-sortup), The motif-time library
+- [op_stacc](lib-motif-time.md#op-stacc), The motif-time library
+- [op_stretch](lib-motif-time.md#op-stretch), The motif-time library
+- [op_stretch_end](lib-motif-time.md#op-stretch-end), The motif-time library
+- [op_strum](lib-motif-time.md#op-strum), The motif-time library
+- [op_stutter](lib-motif-time.md#op-stutter), The motif-time library
+- [op_swing](lib-motif-time.md#op-swing), The motif-time library
+- [op_tie](lib-motif-time.md#op-tie), The motif-time library
+- [op_trans](lib-motif-pitch.md#op-trans), The motif-pitch library
+- [op_trill](lib-motif-pitch.md#op-trill), The motif-pitch library
+- [op_vel](lib-motif-time.md#op-vel), The motif-time library
+- [op_vel_ramp](lib-motif-time.md#op-vel-ramp), The motif-time library
+- [op_warp](lib-motif-time.md#op-warp), The motif-time library
+- [op_widen](lib-motif-pitch.md#op-widen), The motif-pitch library
+- [op.chorus](cmd-op.md#op-chorus), Operator commands
+- [op.copy](cmd-op.md#op-copy), Operator commands
+- [op.face](cmd-op.md#op-face), Operator commands
+- [op.init](cmd-op.md#op-init), Operator commands
+- [op.keep](cmd-op.md#op-keep), Operator commands
+- [op.kind](cmd-op.md#op-kind), Operator commands
+- [op.live](cmd-op.md#op-live), Operator commands
+- [op.modular](cmd-op.md#op-modular), Operator commands
+- [op.morph](cmd-op.md#op-morph), Operator commands
+- [op.morphAxis](cmd-op.md#op-morphaxis), Operator commands
+- [op.morphDepth](cmd-op.md#op-morphdepth), Operator commands
+- [op.morphMode](cmd-op.md#op-morphmode), Operator commands
+- [op.partial](cmd-op.md#op-partial), Operator commands
+- [op.rack](cmd-op.md#op-rack), Operator commands
+- [op.rackKnob](cmd-op.md#op-rackknob), Operator commands
+- [op.resynth](cmd-op.md#op-resynth), Operator commands
+- [op.rsPartial](cmd-op.md#op-rspartial), Operator commands
+- [op.sample](cmd-op.md#op-sample), Operator commands
+- [op.select](cmd-op.md#op-select), Operator commands
+- [op.shape](cmd-op.md#op-shape), Operator commands
+- [op.slice](cmd-op.md#op-slice), Operator commands
+- [op.tab](cmd-op.md#op-tab), Operator commands
+- [op.table](cmd-op.md#op-table), Operator commands
+- [op.toTable](cmd-op.md#op-totable), Operator commands
+- [op.trick](cmd-op.md#op-trick), Operator commands
+- [op.value](cmd-op.md#op-value), Operator commands
+- [op4](lib-fm.md#op4), The fm library
+- [op6](lib-fm.md#op6), The fm library
+- [opens](lib-room.md#opens), The room library
+- [operator](lib-presets.md#operator), The presets library
+- [OR](words-dsp.md#or), Sound program nodes
+- [OR](words-note.md#or), Note program nodes
+- [OR](words-pixel.md#or), Picture program nodes
+- [orbit_dot](lib-sdk.md#orbit-dot), The sdk library
+- [origin](lib-genre-room.md#origin), The genre-room library
+- [origin_at](lib-cube.md#origin-at), The cube library
+- [osc258](lib-west200.md#osc258), The west200 library
+- [osc921b](lib-cabinet.md#osc921b), The cabinet library
+- [oscillator](lib-east.md#oscillator), The east library
+- [OUT](words-dsp.md#out), Sound program nodes
+- [OUT](words-note.md#out), Note program nodes
+- [OUT](words-pixel.md#out), Picture program nodes
+- [outline](lib-neon.md#outline), The neon library
+- [overdubbed](lib-room.md#overdubbed), The room library
+
+## P
+
+- [paced](lib-cabinet-sequence.md#paced), The cabinet-sequence library
+- [pad](lib-presets.md#pad), The presets library
+- [pad_circle](lib-sdk.md#pad-circle), The sdk library
+- [pad_left](lib-lists.md#pad-left), The lists library
+- [pad_rect](lib-sdk.md#pad-rect), The sdk library
+- [pad_right](lib-lists.md#pad-right), The lists library
+- [pad_toggle](lib-sdk.md#pad-toggle), The sdk library
+- [pad_tri](lib-sdk.md#pad-tri), The sdk library
+- [pad.eq](cmd-drum.md#pad-eq), Drum and pad commands
+- [pad.eqOn](cmd-drum.md#pad-eqon), Drum and pad commands
+- [pad.level](cmd-drum.md#pad-level), Drum and pad commands
+- [pad.mute](cmd-drum.md#pad-mute), Drum and pad commands
+- [pad.pan](cmd-drum.md#pad-pan), Drum and pad commands
+- [pad.reset](cmd-drum.md#pad-reset), Drum and pad commands
+- [pad.select](cmd-drum.md#pad-select), Drum and pad commands
+- [pad.send](cmd-drum.md#pad-send), Drum and pad commands
+- [pad.sendPre](cmd-drum.md#pad-sendpre), Drum and pad commands
+- [pad.solo](cmd-drum.md#pad-solo), Drum and pad commands
+- [padbutton](lib-studio.md#padbutton), The studio library
+- [paint.addFrame](cmd-paint.md#paint-addframe), Paint commands
+- [paint.air](cmd-paint.md#paint-air), Paint commands
+- [paint.beats](cmd-paint.md#paint-beats), Paint commands
+- [paint.bg](cmd-paint.md#paint-bg), Paint commands
+- [paint.brush](cmd-paint.md#paint-brush), Paint commands
+- [paint.brushColour](cmd-paint.md#paint-brushcolour), Paint commands
+- [paint.brushDouble](cmd-paint.md#paint-brushdouble), Paint commands
+- [paint.brushFlipX](cmd-paint.md#paint-brushflipx), Paint commands
+- [paint.brushFlipY](cmd-paint.md#paint-brushflipy), Paint commands
+- [paint.brushHalve](cmd-paint.md#paint-brushhalve), Paint commands
+- [paint.brushHandle](cmd-paint.md#paint-brushhandle), Paint commands
+- [paint.brushOutline](cmd-paint.md#paint-brushoutline), Paint commands
+- [paint.brushTurn](cmd-paint.md#paint-brushturn), Paint commands
+- [paint.clear](cmd-paint.md#paint-clear), Paint commands
+- [paint.colour](cmd-paint.md#paint-colour), Paint commands
+- [paint.copyColour](cmd-paint.md#paint-copycolour), Paint commands
+- [paint.cycleAdd](cmd-paint.md#paint-cycleadd), Paint commands
+- [paint.cycleDel](cmd-paint.md#paint-cycledel), Paint commands
+- [paint.cycleFrom](cmd-paint.md#paint-cyclefrom), Paint commands
+- [paint.cyclePreview](cmd-paint.md#paint-cyclepreview), Paint commands
+- [paint.cycleRange](cmd-paint.md#paint-cyclerange), Paint commands
+- [paint.cycleSet](cmd-paint.md#paint-cycleset), Paint commands
+- [paint.delFrame](cmd-paint.md#paint-delframe), Paint commands
+- [paint.exchange](cmd-paint.md#paint-exchange), Paint commands
+- [paint.fg](cmd-paint.md#paint-fg), Paint commands
+- [paint.focus](cmd-paint.md#paint-focus), Paint commands
+- [paint.frame](cmd-paint.md#paint-frame), Paint commands
+- [paint.freeMask](cmd-paint.md#paint-freemask), Paint commands
+- [paint.grab](cmd-paint.md#paint-grab), Paint commands
+- [paint.guides](cmd-paint.md#paint-guides), Paint commands
+- [paint.gun](cmd-paint.md#paint-gun), Paint commands
+- [paint.invertMask](cmd-paint.md#paint-invertmask), Paint commands
+- [paint.key](cmd-paint.md#paint-key), Paint commands
+- [paint.magnify](cmd-paint.md#paint-magnify), Paint commands
+- [paint.makeSafe](cmd-paint.md#paint-makesafe), Paint commands
+- [paint.mode](cmd-paint.md#paint-mode), Paint commands
+- [paint.move.cyclic](cmd-paint.md#paint-move-cyclic), Paint commands
+- [paint.move.draw](cmd-paint.md#paint-move-draw), Paint commands
+- [paint.move.dx](cmd-paint.md#paint-move-dx), Paint commands
+- [paint.move.dy](cmd-paint.md#paint-move-dy), Paint commands
+- [paint.move.dz](cmd-paint.md#paint-move-dz), Paint commands
+- [paint.move.ease](cmd-paint.md#paint-move-ease), Paint commands
+- [paint.move.eye](cmd-paint.md#paint-move-eye), Paint commands
+- [paint.move.hold](cmd-paint.md#paint-move-hold), Paint commands
+- [paint.move.place](cmd-paint.md#paint-move-place), Paint commands
+- [paint.move.play](cmd-paint.md#paint-move-play), Paint commands
+- [paint.move.preset](cmd-paint.md#paint-move-preset), Paint commands
+- [paint.move.ramp](cmd-paint.md#paint-move-ramp), Paint commands
+- [paint.move.steps](cmd-paint.md#paint-move-steps), Paint commands
+- [paint.move.still](cmd-paint.md#paint-move-still), Paint commands
+- [paint.move.trails](cmd-paint.md#paint-move-trails), Paint commands
+- [paint.move.turnX](cmd-paint.md#paint-move-turnx), Paint commands
+- [paint.move.turnY](cmd-paint.md#paint-move-turny), Paint commands
+- [paint.move.turnZ](cmd-paint.md#paint-move-turnz), Paint commands
+- [paint.move.way](cmd-paint.md#paint-move-way), Paint commands
+- [paint.move.x](cmd-paint.md#paint-move-x), Paint commands
+- [paint.move.y](cmd-paint.md#paint-move-y), Paint commands
+- [paint.new](cmd-paint.md#paint-new), Paint commands
+- [paint.onion](cmd-paint.md#paint-onion), Paint commands
+- [paint.opt](cmd-paint.md#paint-opt), Paint commands
+- [paint.palette](cmd-paint.md#paint-palette), Paint commands
+- [paint.pan](cmd-paint.md#paint-pan), Paint commands
+- [paint.panel](cmd-paint.md#paint-panel), Paint commands
+- [paint.photo.drop](cmd-paint.md#paint-photo-drop), Paint commands
+- [paint.photo.import](cmd-paint.md#paint-photo-import), Paint commands
+- [paint.photo.keep](cmd-paint.md#paint-photo-keep), Paint commands
+- [paint.photo.set](cmd-paint.md#paint-photo-set), Paint commands
+- [paint.photo.take](cmd-paint.md#paint-photo-take), Paint commands
+- [paint.pick](cmd-paint.md#paint-pick), Paint commands
+- [paint.pickup](cmd-paint.md#paint-pickup), Paint commands
+- [paint.protect](cmd-paint.md#paint-protect), Paint commands
+- [paint.rampPreview](cmd-paint.md#paint-ramppreview), Paint commands
+- [paint.slot](cmd-paint.md#paint-slot), Paint commands
+- [paint.spread](cmd-paint.md#paint-spread), Paint commands
+- [paint.step](cmd-paint.md#paint-step), Paint commands
+- [paint.stroke](cmd-paint.md#paint-stroke), Paint commands
+- [paint.swap](cmd-paint.md#paint-swap), Paint commands
+- [paint.text.brush](cmd-paint.md#paint-text-brush), Paint commands
+- [paint.text.face](cmd-paint.md#paint-text-face), Paint commands
+- [paint.text.outline](cmd-paint.md#paint-text-outline), Paint commands
+- [paint.text.shadow](cmd-paint.md#paint-text-shadow), Paint commands
+- [paint.text.size](cmd-paint.md#paint-text-size), Paint commands
+- [paint.text.words](cmd-paint.md#paint-text-words), Paint commands
+- [paint.tool](cmd-paint.md#paint-tool), Paint commands
+- [paint.twitter](cmd-paint.md#paint-twitter), Paint commands
+- [paint.zoom](cmd-paint.md#paint-zoom), Paint commands
+- [palettes](lib-palettes.md#palettes), The palettes library
+- [panel](lib-racks.md#panel), The racks library
+- [panel](lib-sdk.md#panel), The sdk library
+- [panel_col](lib-sdk.md#panel-col), The sdk library
+- [panned](lib-room.md#panned), The room library
+- [panto](lib-room.md#panto), The room library
+- [paper](lib-neon.md#paper), The neon library
+- [parallel](lib-theory.md#parallel), The theory library
+- [parse_line](lib-notes.md#parse-line), The notes library
+- [part](lib-instrument.md#part), The instrument library
+- [part](lib-songs.md#part), The songs library
+- [part](lib-studio.md#part), The studio library
+- [part_clock](lib-cube-rhythm.md#part-clock), The cube-rhythm library
+- [part_words](lib-parts.md#part-words), The parts library
+- [passage](lib-room.md#passage), The room library
+- [passes](lib-room.md#passes), The room library
+- [patch](lib-presets.md#patch), The presets library
+- [patch](lib-racks.md#patch), The racks library
+- [patch.value](cmd-view.md#patch-value), View and page commands
+- [patched](lib-room.md#patched), The room library
+- [path](lib-cube-paths.md#path), The cube-paths library
+- [path_drawn](lib-room.md#path-drawn), The room library
+- [path_named](lib-cube-paths.md#path-named), The cube-paths library
+- [path.add](cmd-paths.md#path-add), Path commands
+- [path.addPlace](cmd-paths.md#path-addplace), Path commands
+- [path.delPlace](cmd-paths.md#path-delplace), Path commands
+- [path.place](cmd-paths.md#path-place), Path commands
+- [path.point](cmd-paths.md#path-point), Path commands
+- [path.remove](cmd-paths.md#path-remove), Path commands
+- [path.set](cmd-paths.md#path-set), Path commands
+- [path.tool](cmd-paths.md#path-tool), Path commands
+- [paths.addPlace](cmd-paths.md#paths-addplace), Path commands
+- [paths.clock](cmd-paths.md#paths-clock), Path commands
+- [paths.colour](cmd-paths.md#paths-colour), Path commands
+- [paths.copy](cmd-paths.md#paths-copy), Path commands
+- [paths.delete](cmd-paths.md#paths-delete), Path commands
+- [paths.delPlace](cmd-paths.md#paths-delplace), Path commands
+- [paths.derive](cmd-paths.md#paths-derive), Path commands
+- [paths.edit](cmd-paths.md#paths-edit), Path commands
+- [paths.free](cmd-paths.md#paths-free), Path commands
+- [paths.fromMorph](cmd-paths.md#paths-frommorph), Path commands
+- [paths.keep](cmd-paths.md#paths-keep), Path commands
+- [paths.lay](cmd-paths.md#paths-lay), Path commands
+- [paths.name](cmd-paths.md#paths-name), Path commands
+- [paths.new](cmd-paths.md#paths-new), Path commands
+- [paths.pick](cmd-paths.md#paths-pick), Path commands
+- [paths.place](cmd-paths.md#paths-place), Path commands
+- [paths.point](cmd-paths.md#paths-point), Path commands
+- [paths.record](cmd-paths.md#paths-record), Path commands
+- [paths.save](cmd-paths.md#paths-save), Path commands
+- [paths.tool](cmd-paths.md#paths-tool), Path commands
+- [pattern](lib-songs.md#pattern), The songs library
+- [pattern.clear](cmd-pattern.md#pattern-clear), Pattern and note commands
+- [pattern.delete](cmd-pattern.md#pattern-delete), Pattern and note commands
+- [pattern.dup](cmd-pattern.md#pattern-dup), Pattern and note commands
+- [pattern.launch](cmd-pattern.md#pattern-launch), Pattern and note commands
+- [pattern.len](cmd-pattern.md#pattern-len), Pattern and note commands
+- [pattern.name](cmd-pattern.md#pattern-name), Pattern and note commands
+- [pattern.new](cmd-pattern.md#pattern-new), Pattern and note commands
+- [pattern.queue](cmd-pattern.md#pattern-queue), Pattern and note commands
+- [pc](lib-theory.md#pc), The theory library
+- [pendulum_arm](lib-sdk.md#pendulum-arm), The sdk library
+- [perform.clearLane](cmd-transport.md#perform-clearlane), Transport and performance commands
+- [perform.clearTrack](cmd-transport.md#perform-cleartrack), Transport and performance commands
+- [perform.expand](cmd-transport.md#perform-expand), Transport and performance commands
+- [perform.gesture](cmd-transport.md#perform-gesture), Transport and performance commands
+- [perform.hold](cmd-transport.md#perform-hold), Transport and performance commands
+- [perform.master](cmd-transport.md#perform-master), Transport and performance commands
+- [perform.play](cmd-transport.md#perform-play), Transport and performance commands
+- [perform.record](cmd-transport.md#perform-record), Transport and performance commands
+- [perform.set](cmd-transport.md#perform-set), Transport and performance commands
+- [perform.slide](cmd-transport.md#perform-slide), Transport and performance commands
+- [perform.smooth](cmd-transport.md#perform-smooth), Transport and performance commands
+- [perform.stop](cmd-transport.md#perform-stop), Transport and performance commands
+- [phase](lib-course.md#phase), The course library
+- [phasestep](lib-room.md#phasestep), The room library
+- [phrase.fugue](cmd-pattern.md#phrase-fugue), Pattern and note commands
+- [phrase.move](cmd-pattern.md#phrase-move), Pattern and note commands
+- [phrase.put](cmd-pattern.md#phrase-put), Pattern and note commands
+- [physical_model_presets](lib-universal-gm.md#physical-model-presets), The universal-gm library
+- [physical_program](lib-universal-gm.md#physical-program), The universal-gm library
+- [pick](functions.md#pick), Built-in functions
+- [PICK](words-note.md#pick), Note program nodes
+- [PICK](words-pixel.md#pick), Picture program nodes
+- [picture](lib-euclid.md#picture), The euclid library
+- [pipe](lib-parts.md#pipe), The parts library
+- [pitch](lib-pitch.md#pitch), The pitch library
+- [pitch_class](lib-theory.md#pitch-class), The theory library
+- [pitch_words](lib-genre-room.md#pitch-words), The genre-room library
+- [pitched](lib-faces.md#pitched), The faces library
+- [pitched](lib-room.md#pitched), The room library
+- [pitches](lib-music.md#pitches), The music library
+- [place_of](lib-cube-harmony.md#place-of), The cube-harmony library
+- [place.air](cmd-arrange.md#place-air), Arrangement commands
+- [place.doppler](cmd-arrange.md#place-doppler), Arrangement commands
+- [place.orbit](cmd-arrange.md#place-orbit), Arrangement commands
+- [place.path](cmd-arrange.md#place-path), Arrangement commands
+- [place.render](cmd-arrange.md#place-render), Arrangement commands
+- [place.reset](cmd-arrange.md#place-reset), Arrangement commands
+- [place.still](cmd-arrange.md#place-still), Arrangement commands
+- [place.value](cmd-arrange.md#place-value), Arrangement commands
+- [placed](lib-genres.md#placed), The genres library
+- [plate](lib-parts.md#plate), The parts library
+- [play](lib-instrument.md#play), The instrument library
+- [play](lib-lesson.md#play), The lesson library
+- [play](lib-racks.md#play), The racks library
+- [play_keys](lib-sdk.md#play-keys), The sdk library
+- [play_on](lib-cube.md#play-on), The cube library
+- [play.duetAnswer](cmd-transport.md#play-duetanswer), Transport and performance commands
+- [play.duetClear](cmd-transport.md#play-duetclear), Transport and performance commands
+- [play.duetKeep](cmd-transport.md#play-duetkeep), Transport and performance commands
+- [play.duetNote](cmd-transport.md#play-duetnote), Transport and performance commands
+- [play.duetStyle](cmd-transport.md#play-duetstyle), Transport and performance commands
+- [play.gardenCapture](cmd-transport.md#play-gardencapture), Transport and performance commands
+- [play.gardenClear](cmd-transport.md#play-gardenclear), Transport and performance commands
+- [play.gardenTool](cmd-transport.md#play-gardentool), Transport and performance commands
+- [play.gardenWeather](cmd-transport.md#play-gardenweather), Transport and performance commands
+- [play.pocketMode](cmd-transport.md#play-pocketmode), Transport and performance commands
+- [play.pocketOct](cmd-transport.md#play-pocketoct), Transport and performance commands
+- [play.pocketVoice](cmd-transport.md#play-pocketvoice), Transport and performance commands
+- [play.run](cmd-transport.md#play-run), Transport and performance commands
+- [play.solarChord](cmd-transport.md#play-solarchord), Transport and performance commands
+- [play.solarCommit](cmd-transport.md#play-solarcommit), Transport and performance commands
+- [play.solarOrbit](cmd-transport.md#play-solarorbit), Transport and performance commands
+- [play.stageCue](cmd-transport.md#play-stagecue), Transport and performance commands
+- [play.stageEnergy](cmd-transport.md#play-stageenergy), Transport and performance commands
+- [play.stagePos](cmd-transport.md#play-stagepos), Transport and performance commands
+- [play.storyCaption](cmd-transport.md#play-storycaption), Transport and performance commands
+- [play.storyKeep](cmd-transport.md#play-storykeep), Transport and performance commands
+- [play.storyMood](cmd-transport.md#play-storymood), Transport and performance commands
+- [play.storySelect](cmd-transport.md#play-storyselect), Transport and performance commands
+- [play.subwayClear](cmd-transport.md#play-subwayclear), Transport and performance commands
+- [play.subwayCommit](cmd-transport.md#play-subwaycommit), Transport and performance commands
+- [play.subwayLine](cmd-transport.md#play-subwayline), Transport and performance commands
+- [play.subwayStop](cmd-transport.md#play-subwaystop), Transport and performance commands
+- [played](lib-room.md#played), The room library
+- [players](lib-river-form.md#players), The river-form library
+- [players_of](lib-parts.md#players-of), The parts library
+- [pluck](lib-parts.md#pluck), The parts library
+- [plusbeats](lib-music.md#plusbeats), The music library
+- [pocket_play](lib-sdk.md#pocket-play), The sdk library
+- [point](lib-cube.md#point), The cube library
+- [point_moved](lib-room.md#point-moved), The room library
+- [pop](functions.md#pop), Built-in functions
+- [pop.close](cmd-chord.md#pop-close), Chord and progression commands
+- [pop.open](cmd-chord.md#pop-open), Chord and progression commands
+- [pose](lib-neon.md#pose), The neon library
+- [pow](functions.md#pow), Built-in functions
+- [practice](lib-genres.md#practice), The genres library
+- [practice_words](lib-genre-room.md#practice-words), The genre-room library
+- [preset.delete](cmd-sound.md#preset-delete), Sound commands
+- [preset.hear](cmd-sound.md#preset-hear), Sound commands
+- [preset.load](cmd-sound.md#preset-load), Sound commands
+- [presetbutton](lib-panels.md#presetbutton), The panels library
+- [presets.cat](cmd-sound.md#presets-cat), Sound commands
+- [presets.feel](cmd-sound.md#presets-feel), Sound commands
+- [presets.kind](cmd-sound.md#presets-kind), Sound commands
+- [presets.pick](cmd-sound.md#presets-pick), Sound commands
+- [presets.search](cmd-sound.md#presets-search), Sound commands
+- [prev_fifth](lib-theory.md#prev-fifth), The theory library
+- [prev_scale_step](lib-theory.md#prev-scale-step), The theory library
+- [prev_semitone](lib-theory.md#prev-semitone), The theory library
+- [pro_arc_presets](lib-pro-compose.md#pro-arc-presets), The pro-compose library
+- [pro_build_section_notes](lib-pro-compose.md#pro-build-section-notes), The pro-compose library
+- [pro_find_recipe](lib-pro-compose.md#pro-find-recipe), The pro-compose library
+- [pro_role_recipes](lib-pro-compose.md#pro-role-recipes), The pro-compose library
+- [pro_starter_motif](lib-pro-compose.md#pro-starter-motif), The pro-compose library
+- [pro_steps](lib-pro-compose.md#pro-steps), The pro-compose library
+- [processor257](lib-west200-control.md#processor257), The west200-control library
+- [prog](lib-genres.md#prog), The genres library
+- [prog.chords](cmd-chord.md#prog-chords), Chord and progression commands
+- [prog.dup](cmd-chord.md#prog-dup), Chord and progression commands
+- [prog.fifth](cmd-chord.md#prog-fifth), Chord and progression commands
+- [prog.keep](cmd-chord.md#prog-keep), Chord and progression commands
+- [prog.lay](cmd-chord.md#prog-lay), Chord and progression commands
+- [prog.library](cmd-chord.md#prog-library), Chord and progression commands
+- [prog.loop](cmd-chord.md#prog-loop), Chord and progression commands
+- [prog.new](cmd-chord.md#prog-new), Chord and progression commands
+- [prog.parallel](cmd-chord.md#prog-parallel), Chord and progression commands
+- [prog.path](cmd-chord.md#prog-path), Chord and progression commands
+- [prog.record](cmd-chord.md#prog-record), Chord and progression commands
+- [prog.relative](cmd-chord.md#prog-relative), Chord and progression commands
+- [prog.remove](cmd-chord.md#prog-remove), Chord and progression commands
+- [prog.rename](cmd-chord.md#prog-rename), Chord and progression commands
+- [prog.reverse](cmd-chord.md#prog-reverse), Chord and progression commands
+- [prog.rotate](cmd-chord.md#prog-rotate), Chord and progression commands
+- [prog.semitone](cmd-chord.md#prog-semitone), Chord and progression commands
+- [prog.set.add](cmd-chord.md#prog-set-add), Chord and progression commands
+- [prog.set.keep](cmd-chord.md#prog-set-keep), Chord and progression commands
+- [prog.set.remove](cmd-chord.md#prog-set-remove), Chord and progression commands
+- [prog.set.rename](cmd-chord.md#prog-set-rename), Chord and progression commands
+- [prog.time](cmd-chord.md#prog-time), Chord and progression commands
+- [prog.toArrange](cmd-chord.md#prog-toarrange), Chord and progression commands
+- [prog.transpose](cmd-chord.md#prog-transpose), Chord and progression commands
+- [prog.wander](cmd-chord.md#prog-wander), Chord and progression commands
+- [progression](lib-room.md#progression), The room library
+- [progression](lib-songs.md#progression), The songs library
+- [progression_named](lib-songs.md#progression-named), The songs library
+- [progression_path](lib-cube-harmony.md#progression-path), The cube-harmony library
+- [pt](lib-sdk.md#pt), The sdk library
+- [pulse](lib-music.md#pulse), The music library
+- [pulse_wave](lib-cube-frames.md#pulse-wave), The cube-frames library
+- [pulser208](lib-west200-control.md#pulser208), The west200-control library
+- [push](functions.md#push), Built-in functions
+- [put_part](lib-parts.md#put-part), The parts library
+
+## Q
+
+- [quality](lib-writing.md#quality), The writing library
+- [QUANT](words-dsp.md#quant), Sound program nodes
+- [quick_genres](lib-step-compose.md#quick-genres), The step-compose library
+
+## R
+
+- [rack](lib-racks.md#rack), The racks library
+- [rack_view](lib-sdk.md#rack-view), The sdk library
+- [radiate](lib-instrument.md#radiate), The instrument library
+- [ramp](lib-songs.md#ramp), The songs library
+- [RAMP](words-dsp.md#ramp), Sound program nodes
+- [RAMP](words-pixel.md#ramp), Picture program nodes
+- [ran](lib-room.md#ran), The room library
+- [rand](functions.md#rand), Built-in functions
+- [randint](functions.md#randint), Built-in functions
+- [random](lib-racks.md#random), The racks library
+- [random208](lib-west200-generators.md#random208), The west200-generators library
+- [range](functions.md#range), Built-in functions
+- [rank_euclid](lib-cube-rhythm.md#rank-euclid), The cube-rhythm library
+- [rank_hits](lib-cube-rhythm.md#rank-hits), The cube-rhythm library
+- [rank_metric](lib-cube-rhythm.md#rank-metric), The cube-rhythm library
+- [rank_mix](lib-cube-rhythm.md#rank-mix), The cube-rhythm library
+- [rank_sync](lib-cube-rhythm.md#rank-sync), The cube-rhythm library
+- [rank_turn](lib-cube-rhythm.md#rank-turn), The cube-rhythm library
+- [ratios4](lib-fm.md#ratios4), The fm library
+- [rattle](lib-parts.md#rattle), The parts library
+- [read](lib-cube.md#read), The cube library
+- [READ](words-pixel.md#read), Picture program nodes
+- [read_stepped](lib-room.md#read-stepped), The room library
+- [Reads](words-mangle.md#reads), Words in a mangle block
+- [recap_for](lib-genre-room.md#recap-for), The genre-room library
+- [record](lib-cube-paths.md#record), The cube-paths library
+- [recording](lib-studios.md#recording), The studios library
+- [RECTIFY](words-dsp.md#rectify), Sound program nodes
+- [reed](lib-parts.md#reed), The parts library
+- [relative](lib-theory.md#relative), The theory library
+- [remix.amount](cmd-arrange.md#remix-amount), Arrangement commands
+- [remix.dice](cmd-arrange.md#remix-dice), Arrangement commands
+- [remix.edit](cmd-arrange.md#remix-edit), Arrangement commands
+- [remix.hold](cmd-arrange.md#remix-hold), Arrangement commands
+- [remix.len](cmd-arrange.md#remix-len), Arrangement commands
+- [remix.mix](cmd-arrange.md#remix-mix), Arrangement commands
+- [remix.pad](cmd-arrange.md#remix-pad), Arrangement commands
+- [remix.seed](cmd-arrange.md#remix-seed), Arrangement commands
+- [remix.slice](cmd-arrange.md#remix-slice), Arrangement commands
+- [remix.target](cmd-arrange.md#remix-target), Arrangement commands
+- [Results](words-mangle.md#results), Words in a mangle block
+- [reverb905](lib-cabinet-filters.md#reverb905), The cabinet-filters library
+- [reverse](functions.md#reverse), Built-in functions
+- [rhythm_corner](lib-cube-rhythm.md#rhythm-corner), The cube-rhythm library
+- [rhythm_garden](lib-sdk.md#rhythm-garden), The sdk library
+- [rhythm_make](lib-cube-rhythm.md#rhythm-make), The cube-rhythm library
+- [rhythm_make_from](lib-cube-rhythm.md#rhythm-make-from), The cube-rhythm library
+- [rhythm_place](lib-cube-rhythm.md#rhythm-place), The cube-rhythm library
+- [rhythm_read](lib-cube-rhythm.md#rhythm-read), The cube-rhythm library
+- [rhythm.density](cmd-pattern.md#rhythm-density), Pattern and note commands
+- [rhythm.feel](cmd-pattern.md#rhythm-feel), Pattern and note commands
+- [rhythm.make](cmd-pattern.md#rhythm-make), Pattern and note commands
+- [rhythm.path](cmd-pattern.md#rhythm-path), Pattern and note commands
+- [rhythm.show](cmd-pattern.md#rhythm-show), Pattern and note commands
+- [ribbon956](lib-cabinet.md#ribbon956), The cabinet library
+- [ribbons](lib-broadcast.md#ribbons), The broadcast library
+- [ring_on](lib-parts.md#ring-on), The parts library
+- [ringmod](lib-east.md#ringmod), The east library
+- [rising_lift_curve](lib-step-compose.md#rising-lift-curve), The step-compose library
+- [ROBOT](words-dsp.md#robot), Sound program nodes
+- [role](lib-racks.md#role), The racks library
+- [role_track_index](lib-step-compose.md#role-track-index), The step-compose library
+- [roll](lib-panels.md#roll), The panels library
+- [ROLL](words-pixel.md#roll), Picture program nodes
+- [roll.chord](cmd-pattern.md#roll-chord), Pattern and note commands
+- [roll.draw](cmd-pattern.md#roll-draw), Pattern and note commands
+- [roll.fold](cmd-pattern.md#roll-fold), Pattern and note commands
+- [roll.scrollx](cmd-pattern.md#roll-scrollx), Pattern and note commands
+- [roll.select](cmd-pattern.md#roll-select), Pattern and note commands
+- [roll.sub](cmd-pattern.md#roll-sub), Pattern and note commands
+- [roll.zoom](cmd-pattern.md#roll-zoom), Pattern and note commands
+- [room](lib-parts.md#room), The parts library
+- [room.another](cmd-room.md#room-another), Room and studio commands
+- [room.apply](cmd-room.md#room-apply), Room and studio commands
+- [room.back](cmd-room.md#room-back), Room and studio commands
+- [room.backtrack](cmd-room.md#room-backtrack), Room and studio commands
+- [room.block](cmd-room.md#room-block), Room and studio commands
+- [room.block.take](cmd-room.md#room-block-take), Room and studio commands
+- [room.chord](cmd-room.md#room-chord), Room and studio commands
+- [room.chord.clear](cmd-room.md#room-chord-clear), Room and studio commands
+- [room.chords.play](cmd-room.md#room-chords-play), Room and studio commands
+- [room.coach](cmd-room.md#room-coach), Room and studio commands
+- [room.compare](cmd-room.md#room-compare), Room and studio commands
+- [room.copy](cmd-room.md#room-copy), Room and studio commands
+- [room.counts](cmd-room.md#room-counts), Room and studio commands
+- [room.ear.pick](cmd-room.md#room-ear-pick), Room and studio commands
+- [room.ear.play](cmd-room.md#room-ear-play), Room and studio commands
+- [room.edit](cmd-room.md#room-edit), Room and studio commands
+- [room.example](cmd-room.md#room-example), Room and studio commands
+- [room.floppy](cmd-room.md#room-floppy), Room and studio commands
+- [room.form.play](cmd-room.md#room-form-play), Room and studio commands
+- [room.fresh](cmd-room.md#room-fresh), Room and studio commands
+- [room.genre](cmd-room.md#room-genre), Room and studio commands
+- [room.hearFix](cmd-room.md#room-hearfix), Room and studio commands
+- [room.leave](cmd-room.md#room-leave), Room and studio commands
+- [room.lesson](cmd-room.md#room-lesson), Room and studio commands
+- [room.melody.bars](cmd-room.md#room-melody-bars), Room and studio commands
+- [room.melody.bed](cmd-room.md#room-melody-bed), Room and studio commands
+- [room.melody.clear](cmd-room.md#room-melody-clear), Room and studio commands
+- [room.melody.copy](cmd-room.md#room-melody-copy), Room and studio commands
+- [room.melody.half](cmd-room.md#room-melody-half), Room and studio commands
+- [room.melody.len](cmd-room.md#room-melody-len), Room and studio commands
+- [room.melody.minor](cmd-room.md#room-melody-minor), Room and studio commands
+- [room.melody.pick](cmd-room.md#room-melody-pick), Room and studio commands
+- [room.melody.roll](cmd-room.md#room-melody-roll), Room and studio commands
+- [room.melody.step](cmd-room.md#room-melody-step), Room and studio commands
+- [room.melody.tap](cmd-room.md#room-melody-tap), Room and studio commands
+- [room.mix.set](cmd-room.md#room-mix-set), Room and studio commands
+- [room.next](cmd-room.md#room-next), Room and studio commands
+- [room.open](cmd-room.md#room-open), Room and studio commands
+- [room.part](cmd-room.md#room-part), Room and studio commands
+- [room.pick](cmd-room.md#room-pick), Room and studio commands
+- [room.play](cmd-room.md#room-play), Room and studio commands
+- [room.roll](cmd-room.md#room-roll), Room and studio commands
+- [room.show](cmd-room.md#room-show), Room and studio commands
+- [room.step](cmd-room.md#room-step), Room and studio commands
+- [room.tab](cmd-room.md#room-tab), Room and studio commands
+- [room.try](cmd-room.md#room-try), Room and studio commands
+- [ROOT](words-note.md#root), Note program nodes
+- [ROTATE](words-dsp.md#rotate), Sound program nodes
+- [rotate_list](lib-lists.md#rotate-list), The lists library
+- [round](functions.md#round), Built-in functions
+- [route](lib-presets.md#route), The presets library
+- [row](lib-racks.md#row), The racks library
+- [ROW](words-dsp.md#row), Sound program nodes
+- [rowknobs](lib-cabinet-sequence.md#rowknobs), The cabinet-sequence library
+- [rubber](lib-parts.md#rubber), The parts library
+- [rule](lib-cube.md#rule), The cube library
+- [rules](lib-genres.md#rules), The genres library
+- [rulescode](lib-genres.md#rulescode), The genres library
+
+## S
+
+- [SAME](words-note.md#same), Note program nodes
+- [sametempo](lib-room.md#sametempo), The room library
+- [sample.audition](cmd-sample.md#sample-audition), Sample commands
+- [sample.cat](cmd-sample.md#sample-cat), Sample commands
+- [sample.chop](cmd-sample.md#sample-chop), Sample commands
+- [sample.chopBy](cmd-sample.md#sample-chopby), Sample commands
+- [sample.clearSearch](cmd-sample.md#sample-clearsearch), Sample commands
+- [sample.codec](cmd-sample.md#sample-codec), Sample commands
+- [sample.era](cmd-sample.md#sample-era), Sample commands
+- [sample.import](cmd-sample.md#sample-import), Sample commands
+- [sample.importEra](cmd-sample.md#sample-importera), Sample commands
+- [sample.interp](cmd-sample.md#sample-interp), Sample commands
+- [sample.loopFind](cmd-sample.md#sample-loopfind), Sample commands
+- [sample.loopNext](cmd-sample.md#sample-loopnext), Sample commands
+- [sample.next](cmd-sample.md#sample-next), Sample commands
+- [sample.play](cmd-sample.md#sample-play), Sample commands
+- [sample.prev](cmd-sample.md#sample-prev), Sample commands
+- [sample.resample](cmd-sample.md#sample-resample), Sample commands
+- [sample.search](cmd-sample.md#sample-search), Sample commands
+- [sample.toKeys](cmd-sample.md#sample-tokeys), Sample commands
+- [sample.toKit](cmd-sample.md#sample-tokit), Sample commands
+- [sample.use](cmd-sample.md#sample-use), Sample commands
+- [samplehold](lib-east.md#samplehold), The east library
+- [SATURATE](words-dsp.md#saturate), Sound program nodes
+- [save_path](lib-cube-paths.md#save-path), The cube-paths library
+- [saw](lib-cube-frames.md#saw), The cube-frames library
+- [scale](lib-theory.md#scale), The theory library
+- [SCALE](words-pixel.md#scale), Picture program nodes
+- [scale_names](lib-theory.md#scale-names), The theory library
+- [scale_notes](lib-theory.md#scale-notes), The theory library
+- [scale_run](lib-theory.md#scale-run), The theory library
+- [scale_table](lib-theory-tables.md#scale-table), The theory-tables library
+- [scene.capture](cmd-arrange.md#scene-capture), Arrangement commands
+- [scene.color](cmd-arrange.md#scene-color), Arrangement commands
+- [scene.delete](cmd-arrange.md#scene-delete), Arrangement commands
+- [scene.launch](cmd-arrange.md#scene-launch), Arrangement commands
+- [scene.newProg](cmd-arrange.md#scene-newprog), Arrangement commands
+- [scene.prog](cmd-arrange.md#scene-prog), Arrangement commands
+- [scene.rename](cmd-arrange.md#scene-rename), Arrangement commands
+- [score](lib-music.md#score), The music library
+- [score](lib-studios.md#score), The studios library
+- [sdk_step](lib-sdk.md#sdk-step), The sdk library
+- [sdk.builder](cmd-mangle.md#sdk-builder), Mangle commands
+- [sdk.builder.add](cmd-mangle.md#sdk-builder-add), Mangle commands
+- [sdk.builder.autofix](cmd-mangle.md#sdk-builder-autofix), Mangle commands
+- [sdk.builder.close](cmd-mangle.md#sdk-builder-close), Mangle commands
+- [sdk.builder.codeApply](cmd-mangle.md#sdk-builder-codeapply), Mangle commands
+- [sdk.builder.delete](cmd-mangle.md#sdk-builder-delete), Mangle commands
+- [sdk.builder.generate](cmd-mangle.md#sdk-builder-generate), Mangle commands
+- [sdk.builder.llmConfig](cmd-mangle.md#sdk-builder-llmconfig), Mangle commands
+- [sdk.builder.mode](cmd-mangle.md#sdk-builder-mode), Mangle commands
+- [sdk.builder.openSpl](cmd-mangle.md#sdk-builder-openspl), Mangle commands
+- [sdk.builder.paste](cmd-mangle.md#sdk-builder-paste), Mangle commands
+- [sdk.builder.prompt](cmd-mangle.md#sdk-builder-prompt), Mangle commands
+- [sdk.builder.redo](cmd-mangle.md#sdk-builder-redo), Mangle commands
+- [sdk.builder.refine](cmd-mangle.md#sdk-builder-refine), Mangle commands
+- [sdk.builder.save](cmd-mangle.md#sdk-builder-save), Mangle commands
+- [sdk.builder.slot](cmd-mangle.md#sdk-builder-slot), Mangle commands
+- [sdk.builder.template](cmd-mangle.md#sdk-builder-template), Mangle commands
+- [sdk.builder.undo](cmd-mangle.md#sdk-builder-undo), Mangle commands
+- [sdk.copySpec](cmd-mangle.md#sdk-copyspec), Mangle commands
+- [sdk.exportFloppy](cmd-mangle.md#sdk-exportfloppy), Mangle commands
+- [sdk.list](cmd-mangle.md#sdk-list), Mangle commands
+- [sdk.shareUrl](cmd-mangle.md#sdk-shareurl), Mangle commands
+- [sdk.validate](cmd-mangle.md#sdk-validate), Mangle commands
+- [section](lib-genres.md#section), The genres library
+- [section_start_bar](lib-step-compose.md#section-start-bar), The step-compose library
+- [section_words](lib-genre-room.md#section-words), The genre-room library
+- [section.add](cmd-arrange.md#section-add), Arrangement commands
+- [section.append](cmd-arrange.md#section-append), Arrangement commands
+- [section.autoTx](cmd-arrange.md#section-autotx), Arrangement commands
+- [section.bars](cmd-arrange.md#section-bars), Arrangement commands
+- [section.copy](cmd-arrange.md#section-copy), Arrangement commands
+- [section.ghost](cmd-arrange.md#section-ghost), Arrangement commands
+- [section.launch](cmd-arrange.md#section-launch), Arrangement commands
+- [section.move](cmd-arrange.md#section-move), Arrangement commands
+- [section.pc](cmd-arrange.md#section-pc), Arrangement commands
+- [section.remove](cmd-arrange.md#section-remove), Arrangement commands
+- [section.scene](cmd-arrange.md#section-scene), Arrangement commands
+- [section.select](cmd-arrange.md#section-select), Arrangement commands
+- [section.transition](cmd-arrange.md#section-transition), Arrangement commands
+- [section.txLen](cmd-arrange.md#section-txlen), Arrangement commands
+- [section.unlink](cmd-arrange.md#section-unlink), Arrangement commands
+- [sectiondrums](lib-genres.md#sectiondrums), The genres library
+- [sectionplays](lib-genres.md#sectionplays), The genres library
+- [sections](lib-river-form.md#sections), The river-form library
+- [seed](functions.md#seed), Built-in functions
+- [SEED](words-pixel.md#seed), Picture program nodes
+- [sel.all](cmd-select.md#sel-all), Selection commands
+- [sel.copy](cmd-select.md#sel-copy), Selection commands
+- [sel.cut](cmd-select.md#sel-cut), Selection commands
+- [sel.delete](cmd-select.md#sel-delete), Selection commands
+- [sel.dup](cmd-select.md#sel-dup), Selection commands
+- [sel.field](cmd-select.md#sel-field), Selection commands
+- [sel.flip](cmd-select.md#sel-flip), Selection commands
+- [sel.join](cmd-select.md#sel-join), Selection commands
+- [sel.length](cmd-select.md#sel-length), Selection commands
+- [sel.move](cmd-select.md#sel-move), Selection commands
+- [sel.none](cmd-select.md#sel-none), Selection commands
+- [sel.nudge](cmd-select.md#sel-nudge), Selection commands
+- [sel.paste](cmd-select.md#sel-paste), Selection commands
+- [sel.quantize](cmd-select.md#sel-quantize), Selection commands
+- [sel.reverse](cmd-select.md#sel-reverse), Selection commands
+- [sel.set](cmd-select.md#sel-set), Selection commands
+- [sel.split](cmd-select.md#sel-split), Selection commands
+- [sel.toggle](cmd-select.md#sel-toggle), Selection commands
+- [sel.velocity](cmd-select.md#sel-velocity), Selection commands
+- [sendbar](lib-studio.md#sendbar), The studio library
+- [seq208](lib-west200-control.md#seq208), The west200-control library
+- [seq245](lib-west200-control.md#seq245), The west200-control library
+- [seq246](lib-west200-control.md#seq246), The west200-control library
+- [seq960](lib-cabinet-control.md#seq960), The cabinet-control library
+- [seqrow](lib-cabinet-systems.md#seqrow), The cabinet-systems library
+- [seqtune](lib-cabinet-systems.md#seqtune), The cabinet-systems library
+- [sequence](lib-songs.md#sequence), The songs library
+- [sequencer960](lib-cabinet-sequence.md#sequencer960), The cabinet-sequence library
+- [set](lib-racks.md#set), The racks library
+- [set_progression](lib-cube-harmony.md#set-progression), The cube-harmony library
+- [setstep](lib-room.md#setstep), The room library
+- [setting](lib-controls.md#setting), The controls library
+- [setting](lib-faces.md#setting), The faces library
+- [SETTING](words-note.md#setting), Note program nodes
+- [SETTING](words-pixel.md#setting), Picture program nodes
+- [settle](lib-broadcast.md#settle), The broadcast library
+- [setup](lib-songs.md#setup), The songs library
+- [setup.boot](cmd-room.md#setup-boot), Room and studio commands
+- [setup.look](cmd-room.md#setup-look), Room and studio commands
+- [setup.workspace](cmd-room.md#setup-workspace), Room and studio commands
+- [seventh](lib-theory.md#seventh), The theory library
+- [SH](words-dsp.md#sh), Sound program nodes
+- [shape](lib-instrument.md#shape), The instrument library
+- [shapes](lib-instrument.md#shapes), The instrument library
+- [SHIFT](words-dsp.md#shift), Sound program nodes
+- [SHIFT](words-note.md#shift), Note program nodes
+- [SHIFT](words-pixel.md#shift), Picture program nodes
+- [shift_notes](lib-notes.md#shift-notes), The notes library
+- [shift962](lib-cabinet-sequence.md#shift962), The cabinet-sequence library
+- [shifter1630](lib-cabinet-filters.md#shifter1630), The cabinet-filters library
+- [shifter285](lib-west200-shapers.md#shifter285), The west200-shapers library
+- [sideband](lib-sideband.md#sideband), The sideband library
+- [sign](functions.md#sign), Built-in functions
+- [silence](lib-course.md#silence), The course library
+- [sin](functions.md#sin), Built-in functions
+- [SIN](words-pixel.md#sin), Picture program nodes
+- [sine](lib-cube-frames.md#sine), The cube-frames library
+- [SINE](words-dsp.md#sine), Sound program nodes
+- [sing](lib-songs.md#sing), The songs library
+- [singer](lib-songs.md#singer), The songs library
+- [sixteenths](lib-genres.md#sixteenths), The genres library
+- [slap](lib-parts.md#slap), The parts library
+- [SLEW](words-dsp.md#slew), Sound program nodes
+- [slice](functions.md#slice), Built-in functions
+- [slide](lib-songs.md#slide), The songs library
+- [slide_path](lib-cube-paths.md#slide-path), The cube-paths library
+- [slideon](lib-room.md#slideon), The room library
+- [slider](lib-controls.md#slider), The controls library
+- [sliderrange](lib-room.md#sliderrange), The room library
+- [slides](lib-room.md#slides), The room library
+- [slower](lib-room.md#slower), The room library
+- [slowly](lib-room.md#slowly), The room library
+- [SMOOTH](words-dsp.md#smooth), Sound program nodes
+- [snap](lib-theory.md#snap), The theory library
+- [SNAP](words-note.md#snap), Note program nodes
+- [solar_orbits](lib-sdk.md#solar-orbits), The sdk library
+- [solid.add](cmd-sound.md#solid-add), Sound commands
+- [solid.amb](cmd-sound.md#solid-amb), Sound commands
+- [solid.cam](cmd-sound.md#solid-cam), Sound commands
+- [solid.camEase](cmd-sound.md#solid-camease), Sound commands
+- [solid.camKey](cmd-sound.md#solid-camkey), Sound commands
+- [solid.camKeyDel](cmd-sound.md#solid-camkeydel), Sound commands
+- [solid.data](cmd-sound.md#solid-data), Sound commands
+- [solid.find](cmd-sound.md#solid-find), Sound commands
+- [solid.folder](cmd-sound.md#solid-folder), Sound commands
+- [solid.grow](cmd-sound.md#solid-grow), Sound commands
+- [solid.import](cmd-sound.md#solid-import), Sound commands
+- [solid.lib](cmd-sound.md#solid-lib), Sound commands
+- [solid.light](cmd-sound.md#solid-light), Sound commands
+- [solid.spin](cmd-sound.md#solid-spin), Sound commands
+- [song_form](lib-sdk.md#song-form), The sdk library
+- [song_knob](lib-sdk.md#song-knob), The sdk library
+- [song.bpm](cmd-song.md#song-bpm), Song and file commands
+- [song.init](cmd-song.md#song-init), Song and file commands
+- [song.key](cmd-song.md#song-key), Song and file commands
+- [song.master](cmd-song.md#song-master), Song and file commands
+- [song.mode](cmd-song.md#song-mode), Song and file commands
+- [song.modulate](cmd-song.md#song-modulate), Song and file commands
+- [song.name](cmd-song.md#song-name), Song and file commands
+- [song.put](cmd-song.md#song-put), Song and file commands
+- [song.scale](cmd-song.md#song-scale), Song and file commands
+- [song.swing](cmd-song.md#song-swing), Song and file commands
+- [song.tuning](cmd-song.md#song-tuning), Song and file commands
+- [songlength](lib-genres.md#songlength), The genres library
+- [sort](functions.md#sort), Built-in functions
+- [sound_stage](lib-sdk.md#sound-stage), The sdk library
+- [sound.add](cmd-sound.md#sound-add), Sound commands
+- [sound.algo](cmd-sound.md#sound-algo), Sound commands
+- [sound.audition](cmd-sound.md#sound-audition), Sound commands
+- [sound.builtGm](cmd-sound.md#sound-builtgm), Sound commands
+- [sound.builtHybrid](cmd-sound.md#sound-builthybrid), Sound commands
+- [sound.edit](cmd-sound.md#sound-edit), Sound commands
+- [sound.gm](cmd-sound.md#sound-gm), Sound commands
+- [sound.init](cmd-sound.md#sound-init), Sound commands
+- [sound.keep](cmd-sound.md#sound-keep), Sound commands
+- [sound.name](cmd-sound.md#sound-name), Sound commands
+- [sound.pad](cmd-sound.md#sound-pad), Sound commands
+- [sound.remove](cmd-sound.md#sound-remove), Sound commands
+- [sound.toChip](cmd-sound.md#sound-tochip), Sound commands
+- [sound.toDriver](cmd-sound.md#sound-todriver), Sound commands
+- [spaced](lib-room.md#spaced), The room library
+- [spacing](lib-room.md#spacing), The room library
+- [spectral296](lib-west200-shapers.md#spectral296), The west200-shapers library
+- [SPEED](words-pixel.md#speed), Picture program nodes
+- [spelling](lib-pitch.md#spelling), The pitch library
+- [spin](lib-room.md#spin), The room library
+- [spinning](lib-room.md#spinning), The room library
+- [spliced](lib-room.md#spliced), The room library
+- [split](functions.md#split), Built-in functions
+- [split_h](lib-sdk.md#split-h), The sdk library
+- [split_hw](lib-sdk.md#split-hw), The sdk library
+- [split_v](lib-sdk.md#split-v), The sdk library
+- [split_vw](lib-sdk.md#split-vw), The sdk library
+- [spread](lib-genres.md#spread), The genres library
+- [SPREAD](words-dsp.md#spread), Sound program nodes
+- [sqrt](functions.md#sqrt), Built-in functions
+- [square](lib-cube-frames.md#square), The cube-frames library
+- [stage](lib-studios.md#stage), The studios library
+- [STAGE](words-dsp.md#stage), Sound program nodes
+- [stagegates](lib-cabinet-sequence.md#stagegates), The cabinet-sequence library
+- [START](words-note.md#start), Note program nodes
+- [startpart](lib-studio.md#startpart), The studio library
+- [starts](lib-room.md#starts), The room library
+- [step](lib-lesson.md#step), The lesson library
+- [step](lib-room.md#step), The room library
+- [step_grid](lib-sdk.md#step-grid), The sdk library
+- [step_scale](lib-theory.md#step-scale), The theory library
+- [step_variation_plan](lib-step-compose.md#step-variation-plan), The step-compose library
+- [step.accent](cmd-pattern.md#step-accent), Pattern and note commands
+- [step.gate](cmd-pattern.md#step-gate), Pattern and note commands
+- [step.pitch](cmd-pattern.md#step-pitch), Pattern and note commands
+- [step.slide](cmd-pattern.md#step-slide), Pattern and note commands
+- [step.tie](cmd-pattern.md#step-tie), Pattern and note commands
+- [step.velocity](cmd-pattern.md#step-velocity), Pattern and note commands
+- [stepbutton](lib-studio.md#stepbutton), The studio library
+- [stepgrid](lib-widgets.md#stepgrid), The widgets library
+- [stepper](lib-west200-control.md#stepper), The west200-control library
+- [steps](lib-controls.md#steps), The controls library
+- [steps](lib-presets.md#steps), The presets library
+- [STEPS](words-dsp.md#steps), Sound program nodes
+- [STEPS](words-note.md#steps), Note program nodes
+- [steps_path](lib-cube-paths.md#steps-path), The cube-paths library
+- [storyboard](lib-sdk.md#storyboard), The sdk library
+- [str](functions.md#str), Built-in functions
+- [strap](lib-broadcast.md#strap), The broadcast library
+- [stretch](lib-music.md#stretch), The music library
+- [stretch_path](lib-cube-paths.md#stretch-path), The cube-paths library
+- [strike](lib-parts.md#strike), The parts library
+- [string](lib-parts.md#string), The parts library
+- [studio.fresh](cmd-room.md#studio-fresh), Room and studio commands
+- [studio.keep](cmd-room.md#studio-keep), Room and studio commands
+- [studio.keys](cmd-room.md#studio-keys), Room and studio commands
+- [studio.leave](cmd-room.md#studio-leave), Room and studio commands
+- [studio.open](cmd-room.md#studio-open), Room and studio commands
+- [studio.put](cmd-room.md#studio-put), Room and studio commands
+- [study_room](lib-genre-room.md#study-room), The genre-room library
+- [style](lib-racks.md#style), The racks library
+- [sub](lib-songs.md#sub), The songs library
+- [SUB](words-note.md#sub), Note program nodes
+- [SUB](words-pixel.md#sub), Picture program nodes
+- [sub.add](cmd-select.md#sub-add), Selection commands
+- [sub.addVar](cmd-select.md#sub-addvar), Selection commands
+- [sub.delVar](cmd-select.md#sub-delvar), Selection commands
+- [sub.dissolve](cmd-select.md#sub-dissolve), Selection commands
+- [sub.dupVar](cmd-select.md#sub-dupvar), Selection commands
+- [sub.move](cmd-select.md#sub-move), Selection commands
+- [sub.moveVar](cmd-select.md#sub-movevar), Selection commands
+- [sub.pick](cmd-select.md#sub-pick), Selection commands
+- [sub.rep](cmd-select.md#sub-rep), Selection commands
+- [sub.resize](cmd-select.md#sub-resize), Selection commands
+- [sub.show](cmd-select.md#sub-show), Selection commands
+- [subway_map](lib-sdk.md#subway-map), The sdk library
+- [suitcase208](lib-west200-cabinet.md#suitcase208), The west200-cabinet library
+- [sum](functions.md#sum), Built-in functions
+- [SUM](words-dsp.md#sum), Sound program nodes
+- [SVF](words-dsp.md#svf), Sound program nodes
+- [sweep](lib-studios.md#sweep), The studios library
+- [sweep_density](lib-cube-rhythm.md#sweep-density), The cube-rhythm library
+- [swing](lib-room.md#swing), The room library
+- [switch962](lib-cabinet-control.md#switch962), The cabinet-control library
+- [swung](lib-room.md#swung), The room library
+- [synth_face](lib-sdk.md#synth-face), The sdk library
+
+## T
+
+- [tab](lib-sdk.md#tab), The sdk library
+- [TABLE](words-dsp.md#table), Sound program nodes
+- [table.addFrame](cmd-table.md#table-addframe), Wavetable commands
+- [table.aim](cmd-table.md#table-aim), Wavetable commands
+- [table.aimAt](cmd-table.md#table-aimat), Wavetable commands
+- [table.back](cmd-table.md#table-back), Wavetable commands
+- [table.copy](cmd-table.md#table-copy), Wavetable commands
+- [table.cube](cmd-table.md#table-cube), Wavetable commands
+- [table.delete](cmd-table.md#table-delete), Wavetable commands
+- [table.delFrame](cmd-table.md#table-delframe), Wavetable commands
+- [table.draw](cmd-table.md#table-draw), Wavetable commands
+- [table.drawFrame](cmd-table.md#table-drawframe), Wavetable commands
+- [table.dupFrame](cmd-table.md#table-dupframe), Wavetable commands
+- [table.frame](cmd-table.md#table-frame), Wavetable commands
+- [table.frameOp](cmd-table.md#table-frameop), Wavetable commands
+- [table.harmonics](cmd-table.md#table-harmonics), Wavetable commands
+- [table.layer](cmd-table.md#table-layer), Wavetable commands
+- [table.morphTo](cmd-table.md#table-morphto), Wavetable commands
+- [table.moveFrame](cmd-table.md#table-moveframe), Wavetable commands
+- [table.new](cmd-table.md#table-new), Wavetable commands
+- [table.newCube](cmd-table.md#table-newcube), Wavetable commands
+- [table.open](cmd-table.md#table-open), Wavetable commands
+- [table.page](cmd-table.md#table-page), Wavetable commands
+- [table.place](cmd-table.md#table-place), Wavetable commands
+- [table.playFrom](cmd-table.md#table-playfrom), Wavetable commands
+- [table.put](cmd-table.md#table-put), Wavetable commands
+- [table.rename](cmd-table.md#table-rename), Wavetable commands
+- [table.set](cmd-table.md#table-set), Wavetable commands
+- [table.shape](cmd-table.md#table-shape), Wavetable commands
+- [table.tool](cmd-table.md#table-tool), Wavetable commands
+- [table.use](cmd-table.md#table-use), Wavetable commands
+- [table.view](cmd-table.md#table-view), Wavetable commands
+- [tabs](lib-sdk.md#tabs), The sdk library
+- [tags](lib-genres.md#tags), The genres library
+- [takebar](lib-studio.md#takebar), The studio library
+- [tally](lib-lists.md#tally), The lists library
+- [tan](functions.md#tan), Built-in functions
+- [TAPE](words-dsp.md#tape), Sound program nodes
+- [tape.cut](cmd-loop.md#tape-cut), Looper, tape and deck commands
+- [tape.feedback](cmd-loop.md#tape-feedback), Looper, tape and deck commands
+- [tape.fresh](cmd-loop.md#tape-fresh), Looper, tape and deck commands
+- [tape.gap](cmd-loop.md#tape-gap), Looper, tape and deck commands
+- [tape.grab](cmd-loop.md#tape-grab), Looper, tape and deck commands
+- [tape.loop](cmd-loop.md#tape-loop), Looper, tape and deck commands
+- [tape.move](cmd-loop.md#tape-move), Looper, tape and deck commands
+- [tape.out](cmd-loop.md#tape-out), Looper, tape and deck commands
+- [tape.play](cmd-loop.md#tape-play), Looper, tape and deck commands
+- [tape.record](cmd-loop.md#tape-record), Looper, tape and deck commands
+- [tape.reel](cmd-loop.md#tape-reel), Looper, tape and deck commands
+- [tape.reverse](cmd-loop.md#tape-reverse), Looper, tape and deck commands
+- [tape.speed](cmd-loop.md#tape-speed), Looper, tape and deck commands
+- [tape.tool](cmd-loop.md#tape-tool), Looper, tape and deck commands
+- [tape.wear](cmd-loop.md#tape-wear), Looper, tape and deck commands
+- [tapehear](lib-room.md#tapehear), The room library
+- [tapelisten](lib-room.md#tapelisten), The room library
+- [tapeshow](lib-room.md#tapeshow), The room library
+- [tapestep](lib-room.md#tapestep), The room library
+- [task](lib-course.md#task), The course library
+- [temperament](lib-genres.md#temperament), The genres library
+- [tempo](lib-genres.md#tempo), The genres library
+- [tempo](lib-room.md#tempo), The room library
+- [tempo_words](lib-genre-room.md#tempo-words), The genre-room library
+- [tempomatched](lib-room.md#tempomatched), The room library
+- [tempos](lib-genres.md#tempos), The genres library
+- [text_block](lib-sdk.md#text-block), The sdk library
+- [text.type](cmd-view.md#text-type), View and page commands
+- [The full machine](cmd-screen.md#the-full-machine), Commands of the screen only
+- [theme](lib-genres.md#theme), The genres library
+- [themes](lib-genres.md#themes), The genres library
+- [themes_afrobeat](lib-grooves.md#themes-afrobeat), The grooves library
+- [themes_ambient](lib-grooves.md#themes-ambient), The grooves library
+- [themes_bachata](lib-grooves.md#themes-bachata), The grooves library
+- [themes_ballad](lib-grooves.md#themes-ballad), The grooves library
+- [themes_barbershop](lib-grooves.md#themes-barbershop), The grooves library
+- [themes_big_beat](lib-grooves.md#themes-big-beat), The grooves library
+- [themes_bluegrass](lib-grooves.md#themes-bluegrass), The grooves library
+- [themes_blues](lib-grooves.md#themes-blues), The grooves library
+- [themes_boom_bap](lib-grooves.md#themes-boom-bap), The grooves library
+- [themes_chip](lib-grooves.md#themes-chip), The grooves library
+- [themes_chorale](lib-grooves.md#themes-chorale), The grooves library
+- [themes_city_pop](lib-grooves.md#themes-city-pop), The grooves library
+- [themes_country](lib-grooves.md#themes-country), The grooves library
+- [themes_cumbia](lib-grooves.md#themes-cumbia), The grooves library
+- [themes_disco](lib-grooves.md#themes-disco), The grooves library
+- [themes_dream_pop](lib-grooves.md#themes-dream-pop), The grooves library
+- [themes_dub](lib-grooves.md#themes-dub), The grooves library
+- [themes_fado](lib-grooves.md#themes-fado), The grooves library
+- [themes_funk](lib-grooves.md#themes-funk), The grooves library
+- [themes_g__funk](lib-grooves.md#themes-g-funk), The grooves library
+- [themes_gamelan](lib-grooves.md#themes-gamelan), The grooves library
+- [themes_garage](lib-grooves.md#themes-garage), The grooves library
+- [themes_gospel](lib-grooves.md#themes-gospel), The grooves library
+- [themes_grunge](lib-grooves.md#themes-grunge), The grooves library
+- [themes_highlife](lib-grooves.md#themes-highlife), The grooves library
+- [themes_house](lib-grooves.md#themes-house), The grooves library
+- [themes_jazz](lib-grooves.md#themes-jazz), The grooves library
+- [themes_klezmer](lib-grooves.md#themes-klezmer), The grooves library
+- [themes_kraut](lib-grooves.md#themes-kraut), The grooves library
+- [themes_mariachi](lib-grooves.md#themes-mariachi), The grooves library
+- [themes_merengue](lib-grooves.md#themes-merengue), The grooves library
+- [themes_new_jack](lib-grooves.md#themes-new-jack), The grooves library
+- [themes_polka](lib-grooves.md#themes-polka), The grooves library
+- [themes_prog_rock](lib-grooves.md#themes-prog-rock), The grooves library
+- [themes_punk](lib-grooves.md#themes-punk), The grooves library
+- [themes_ragtime](lib-grooves.md#themes-ragtime), The grooves library
+- [themes_reggaeton](lib-grooves.md#themes-reggaeton), The grooves library
+- [themes_rock](lib-grooves.md#themes-rock), The grooves library
+- [themes_salsa](lib-grooves.md#themes-salsa), The grooves library
+- [themes_samba](lib-grooves.md#themes-samba), The grooves library
+- [themes_ska](lib-grooves.md#themes-ska), The grooves library
+- [themes_swing](lib-grooves.md#themes-swing), The grooves library
+- [themes_synthpop](lib-grooves.md#themes-synthpop), The grooves library
+- [themes_tango](lib-grooves.md#themes-tango), The grooves library
+- [themes_techno](lib-grooves.md#themes-techno), The grooves library
+- [themes_trap](lib-grooves.md#themes-trap), The grooves library
+- [themes_trip_hop](lib-grooves.md#themes-trip-hop), The grooves library
+- [themes_waltz](lib-grooves.md#themes-waltz), The grooves library
+- [themes_yacht_rock](lib-grooves.md#themes-yacht-rock), The grooves library
+- [then](lib-cube-paths.md#then), The cube-paths library
+- [tie](lib-instrument.md#tie), The instrument library
+- [TIME](words-pixel.md#time), Picture program nodes
+- [timebar](lib-studio.md#timebar), The studio library
+- [TIMES](words-dsp.md#times), Sound program nodes
+- [together](lib-room.md#together), The room library
+- [toggle](lib-widgets.md#toggle), The widgets library
+- [tonalquality](lib-intervals.md#tonalquality), The intervals library
+- [tone](lib-studio.md#tone), The studio library
+- [TONE](words-note.md#tone), Note program nodes
+- [tool](lib-studios.md#tool), The studios library
+- [touch](lib-parts.md#touch), The parts library
+- [track_knob](lib-sdk.md#track-knob), The sdk library
+- [track.add](cmd-track.md#track-add), Track, group and zone commands
+- [track.addPreset](cmd-track.md#track-addpreset), Track, group and zone commands
+- [track.clock](cmd-track.md#track-clock), Track, group and zone commands
+- [track.dac](cmd-track.md#track-dac), Track, group and zone commands
+- [track.div](cmd-track.md#track-div), Track, group and zone commands
+- [track.dup](cmd-track.md#track-dup), Track, group and zone commands
+- [track.eq](cmd-track.md#track-eq), Track, group and zone commands
+- [track.eqCut](cmd-track.md#track-eqcut), Track, group and zone commands
+- [track.eqOn](cmd-track.md#track-eqon), Track, group and zone commands
+- [track.follow](cmd-track.md#track-follow), Track, group and zone commands
+- [track.groove](cmd-track.md#track-groove), Track, group and zone commands
+- [track.human](cmd-track.md#track-human), Track, group and zone commands
+- [track.lang](cmd-track.md#track-lang), Track, group and zone commands
+- [track.level](cmd-track.md#track-level), Track, group and zone commands
+- [track.midiCh](cmd-track.md#track-midich), Track, group and zone commands
+- [track.midiLocal](cmd-track.md#track-midilocal), Track, group and zone commands
+- [track.midiOutCh](cmd-track.md#track-midioutch), Track, group and zone commands
+- [track.midiPort](cmd-track.md#track-midiport), Track, group and zone commands
+- [track.mode](cmd-track.md#track-mode), Track, group and zone commands
+- [track.move](cmd-track.md#track-move), Track, group and zone commands
+- [track.mute](cmd-track.md#track-mute), Track, group and zone commands
+- [track.out](cmd-track.md#track-out), Track, group and zone commands
+- [track.pan](cmd-track.md#track-pan), Track, group and zone commands
+- [track.para](cmd-track.md#track-para), Track, group and zone commands
+- [track.paraTrig](cmd-track.md#track-paratrig), Track, group and zone commands
+- [track.phase](cmd-track.md#track-phase), Track, group and zone commands
+- [track.remove](cmd-track.md#track-remove), Track, group and zone commands
+- [track.rename](cmd-track.md#track-rename), Track, group and zone commands
+- [track.role](cmd-track.md#track-role), Track, group and zone commands
+- [track.select](cmd-track.md#track-select), Track, group and zone commands
+- [track.send](cmd-track.md#track-send), Track, group and zone commands
+- [track.sendPre](cmd-track.md#track-sendpre), Track, group and zone commands
+- [track.snap](cmd-track.md#track-snap), Track, group and zone commands
+- [track.solo](cmd-track.md#track-solo), Track, group and zone commands
+- [track.tuning](cmd-track.md#track-tuning), Track, group and zone commands
+- [track.width](cmd-track.md#track-width), Track, group and zone commands
+- [track.wordsFrom](cmd-track.md#track-wordsfrom), Track, group and zone commands
+- [tracks](lib-songs.md#tracks), The songs library
+- [tradition](lib-genres.md#tradition), The genres library
+- [transform_pattern_notes](lib-transform-lanes.md#transform-pattern-notes), The transform-lanes library
+- [transport.fill](cmd-transport.md#transport-fill), Transport and performance commands
+- [transport.loop](cmd-transport.md#transport-loop), Transport and performance commands
+- [transport.metro](cmd-transport.md#transport-metro), Transport and performance commands
+- [transport.play](cmd-transport.md#transport-play), Transport and performance commands
+- [transport.rec](cmd-transport.md#transport-rec), Transport and performance commands
+- [transport.stop](cmd-transport.md#transport-stop), Transport and performance commands
+- [transport.toggle](cmd-transport.md#transport-toggle), Transport and performance commands
+- [transpose](lib-music.md#transpose), The music library
+- [transpose](lib-theory.md#transpose), The theory library
+- [transpose_notes](lib-notes.md#transpose-notes), The notes library
+- [triad](lib-theory.md#triad), The theory library
+- [triangle](lib-cube-frames.md#triangle), The cube-frames library
+- [trigdelay911a](lib-cabinet.md#trigdelay911a), The cabinet library
+- [triggers993](lib-cabinet-sequence.md#triggers993), The cabinet-sequence library
+- [trim](functions.md#trim), Built-in functions
+- [tritone_sub](lib-theory.md#tritone-sub), The theory library
+- [tube](lib-parts.md#tube), The parts library
+- [tune](lib-genres.md#tune), The genres library
+- [tune](lib-room.md#tune), The room library
+- [tune_by_fundamental](lib-parts.md#tune-by-fundamental), The parts library
+- [tune_by_harmonics](lib-parts.md#tune-by-harmonics), The parts library
+- [tuned](lib-instrument.md#tuned), The instrument library
+- [tuned](lib-room.md#tuned), The room library
+- [tuned_as](lib-room.md#tuned-as), The room library
+- [tunehear](lib-room.md#tunehear), The room library
+- [tuneshow](lib-room.md#tuneshow), The room library
+- [tunestep](lib-room.md#tunestep), The room library
+- [tuning.import](cmd-track.md#tuning-import), Track, group and zone commands
+- [tuning.set](cmd-track.md#tuning-set), Track, group and zone commands
+- [turn](lib-effects.md#turn), The effects library
+- [turn](lib-neon.md#turn), The neon library
+- [turn](lib-room.md#turn), The room library
+- [TURN](words-dsp.md#turn), Sound program nodes
+- [turn_on](lib-effects.md#turn-on), The effects library
+- [turned](lib-room.md#turned), The room library
+- [tutorial.skip](cmd-lesson.md#tutorial-skip), Lesson commands
+- [tutorial.start](cmd-lesson.md#tutorial-start), Lesson commands
+- [tutorial.stop](cmd-lesson.md#tutorial-stop), Lesson commands
+- [twice](lib-room.md#twice), The room library
+- [type](functions.md#type), Built-in functions
+
+## U
+
+- [uncable](lib-room.md#uncable), The room library
+- [uncertainty](lib-west.md#uncertainty), The west library
+- [uncertainty266](lib-west200.md#uncertainty266), The west200 library
+- [under](lib-room.md#under), The room library
+- [unique](lib-lists.md#unique), The lists library
+- [unison](lib-instrument.md#unison), The instrument library
+- [universal_gm_chip](lib-universal-gm.md#universal-gm-chip), The universal-gm library
+- [universal_gm_continuum](lib-universal-gm.md#universal-gm-continuum), The universal-gm library
+- [universal_gm_families](lib-universal-gm.md#universal-gm-families), The universal-gm library
+- [universal_gm_instrument](lib-universal-gm.md#universal-gm-instrument), The universal-gm library
+- [universal_gm_names](lib-universal-gm.md#universal-gm-names), The universal-gm library
+- [unpatch](lib-cabinet-systems.md#unpatch), The cabinet-systems library
+- [unpatched](lib-room.md#unpatched), The room library
+- [UP](words-dsp.md#up), Sound program nodes
+- [upper](functions.md#upper), Built-in functions
+
+## V
+
+- [variation](lib-genres.md#variation), The genres library
+- [variation](lib-studio.md#variation), The studio library
+- [vary](lib-genres.md#vary), The genres library
+- [vca](lib-racks.md#vca), The racks library
+- [vca902](lib-cabinet-filters.md#vca902), The cabinet-filters library
+- [vcf](lib-racks.md#vcf), The racks library
+- [vco](lib-racks.md#vco), The racks library
+- [VCO](words-dsp.md#vco), Sound program nodes
+- [vco_free](lib-racks.md#vco-free), The racks library
+- [vco921](lib-cabinet.md#vco921), The cabinet library
+- [velocity](lib-east.md#velocity), The east library
+- [VELOCITY](words-dsp.md#velocity), Sound program nodes
+- [VELOCITY](words-note.md#velocity), Note program nodes
+- [verse](lib-genres.md#verse), The genres library
+- [vid.a](cmd-video.md#vid-a), Video commands
+- [vid.aa](cmd-video.md#vid-aa), Video commands
+- [vid.artBrush](cmd-video.md#vid-artbrush), Video commands
+- [vid.artCat](cmd-video.md#vid-artcat), Video commands
+- [vid.artPick](cmd-video.md#vid-artpick), Video commands
+- [vid.artPut](cmd-video.md#vid-artput), Video commands
+- [vid.artSize](cmd-video.md#vid-artsize), Video commands
+- [vid.backdrop](cmd-video.md#vid-backdrop), Video commands
+- [vid.blend](cmd-video.md#vid-blend), Video commands
+- [vid.blocksAir](cmd-video.md#vid-blocksair), Video commands
+- [vid.boxAd](cmd-video.md#vid-boxad), Video commands
+- [vid.boxAdd](cmd-video.md#vid-boxadd), Video commands
+- [vid.boxBars](cmd-video.md#vid-boxbars), Video commands
+- [vid.boxBg](cmd-video.md#vid-boxbg), Video commands
+- [vid.boxCrawl](cmd-video.md#vid-boxcrawl), Video commands
+- [vid.boxDel](cmd-video.md#vid-boxdel), Video commands
+- [vid.boxDup](cmd-video.md#vid-boxdup), Video commands
+- [vid.boxEvery](cmd-video.md#vid-boxevery), Video commands
+- [vid.boxFont](cmd-video.md#vid-boxfont), Video commands
+- [vid.boxKind](cmd-video.md#vid-boxkind), Video commands
+- [vid.boxLen](cmd-video.md#vid-boxlen), Video commands
+- [vid.boxLook](cmd-video.md#vid-boxlook), Video commands
+- [vid.boxMove](cmd-video.md#vid-boxmove), Video commands
+- [vid.boxMusic](cmd-video.md#vid-boxmusic), Video commands
+- [vid.boxPage](cmd-video.md#vid-boxpage), Video commands
+- [vid.boxPick](cmd-video.md#vid-boxpick), Video commands
+- [vid.boxPre](cmd-video.md#vid-boxpre), Video commands
+- [vid.boxRandom](cmd-video.md#vid-boxrandom), Video commands
+- [vid.boxSecs](cmd-video.md#vid-boxsecs), Video commands
+- [vid.boxSkip](cmd-video.md#vid-boxskip), Video commands
+- [vid.boxText](cmd-video.md#vid-boxtext), Video commands
+- [vid.boxWipe](cmd-video.md#vid-boxwipe), Video commands
+- [vid.capture](cmd-video.md#vid-capture), Video commands
+- [vid.cart](cmd-video.md#vid-cart), Video commands
+- [vid.clip](cmd-video.md#vid-clip), Video commands
+- [vid.clipCat](cmd-video.md#vid-clipcat), Video commands
+- [vid.clipDel](cmd-video.md#vid-clipdel), Video commands
+- [vid.clipFill](cmd-video.md#vid-clipfill), Video commands
+- [vid.clipImport](cmd-video.md#vid-clipimport), Video commands
+- [vid.clipLength](cmd-video.md#vid-cliplength), Video commands
+- [vid.clipLicence](cmd-video.md#vid-cliplicence), Video commands
+- [vid.clipName](cmd-video.md#vid-clipname), Video commands
+- [vid.clipNote](cmd-video.md#vid-clipnote), Video commands
+- [vid.clipPick](cmd-video.md#vid-clippick), Video commands
+- [vid.clipTest](cmd-video.md#vid-cliptest), Video commands
+- [vid.clipTitle](cmd-video.md#vid-cliptitle), Video commands
+- [vid.clipYear](cmd-video.md#vid-clipyear), Video commands
+- [vid.cueAdd](cmd-video.md#vid-cueadd), Video commands
+- [vid.cueBar](cmd-video.md#vid-cuebar), Video commands
+- [vid.cueBcol](cmd-video.md#vid-cuebcol), Video commands
+- [vid.cueBeats](cmd-video.md#vid-cuebeats), Video commands
+- [vid.cueBorder](cmd-video.md#vid-cueborder), Video commands
+- [vid.cueCh](cmd-video.md#vid-cuech), Video commands
+- [vid.cueDel](cmd-video.md#vid-cuedel), Video commands
+- [vid.cueDo](cmd-video.md#vid-cuedo), Video commands
+- [vid.cuePlay](cmd-video.md#vid-cueplay), Video commands
+- [vid.cueRev](cmd-video.md#vid-cuerev), Video commands
+- [vid.cueSoft](cmd-video.md#vid-cuesoft), Video commands
+- [vid.cueText](cmd-video.md#vid-cuetext), Video commands
+- [vid.cueWipe](cmd-video.md#vid-cuewipe), Video commands
+- [vid.cueWords](cmd-video.md#vid-cuewords), Video commands
+- [vid.d](cmd-video.md#vid-d), Video commands
+- [vid.depth](cmd-video.md#vid-depth), Video commands
+- [vid.disk](cmd-video.md#vid-disk), Video commands
+- [vid.echo](cmd-video.md#vid-echo), Video commands
+- [vid.echoMix](cmd-video.md#vid-echomix), Video commands
+- [vid.env](cmd-video.md#vid-env), Video commands
+- [vid.eye](cmd-video.md#vid-eye), Video commands
+- [vid.fader](cmd-video.md#vid-fader), Video commands
+- [vid.findClip](cmd-video.md#vid-findclip), Video commands
+- [vid.font](cmd-video.md#vid-font), Video commands
+- [vid.fps](cmd-video.md#vid-fps), Video commands
+- [vid.from](cmd-video.md#vid-from), Video commands
+- [vid.full](cmd-video.md#vid-full), Video commands
+- [vid.fullOff](cmd-video.md#vid-fulloff), Video commands
+- [vid.fx](cmd-video.md#vid-fx), Video commands
+- [vid.gen](cmd-video.md#vid-gen), Video commands
+- [vid.generatorName](cmd-video.md#vid-generatorname), Video commands
+- [vid.independent](cmd-video.md#vid-independent), Video commands
+- [vid.join](cmd-video.md#vid-join), Video commands
+- [vid.kara](cmd-video.md#vid-kara), Video commands
+- [vid.karaBars](cmd-video.md#vid-karabars), Video commands
+- [vid.karaFrom](cmd-video.md#vid-karafrom), Video commands
+- [vid.karaSing](cmd-video.md#vid-karasing), Video commands
+- [vid.knob](cmd-video.md#vid-knob), Video commands
+- [vid.layer](cmd-video.md#vid-layer), Video commands
+- [vid.level](cmd-video.md#vid-level), Video commands
+- [vid.libCat](cmd-video.md#vid-libcat), Video commands
+- [vid.libKind](cmd-video.md#vid-libkind), Video commands
+- [vid.libLen](cmd-video.md#vid-liblen), Video commands
+- [vid.libLicence](cmd-video.md#vid-liblicence), Video commands
+- [vid.libName](cmd-video.md#vid-libname), Video commands
+- [vid.libNote](cmd-video.md#vid-libnote), Video commands
+- [vid.libOpen](cmd-video.md#vid-libopen), Video commands
+- [vid.libPick](cmd-video.md#vid-libpick), Video commands
+- [vid.libPut](cmd-video.md#vid-libput), Video commands
+- [vid.libSlot](cmd-video.md#vid-libslot), Video commands
+- [vid.libTitle](cmd-video.md#vid-libtitle), Video commands
+- [vid.libYear](cmd-video.md#vid-libyear), Video commands
+- [vid.look](cmd-video.md#vid-look), Video commands
+- [vid.loopA](cmd-video.md#vid-loopa), Video commands
+- [vid.loopB](cmd-video.md#vid-loopb), Video commands
+- [vid.mangle](cmd-video.md#vid-mangle), Video commands
+- [vid.more](cmd-video.md#vid-more), Video commands
+- [vid.mute](cmd-video.md#vid-mute), Video commands
+- [vid.photoCat](cmd-video.md#vid-photocat), Video commands
+- [vid.photoPaint](cmd-video.md#vid-photopaint), Video commands
+- [vid.photoPick](cmd-video.md#vid-photopick), Video commands
+- [vid.photoPut](cmd-video.md#vid-photoput), Video commands
+- [vid.ping](cmd-video.md#vid-ping), Video commands
+- [vid.place](cmd-video.md#vid-place), Video commands
+- [vid.preset](cmd-video.md#vid-preset), Video commands
+- [vid.previewLoop](cmd-video.md#vid-previewloop), Video commands
+- [vid.previewMix](cmd-video.md#vid-previewmix), Video commands
+- [vid.prog](cmd-video.md#vid-prog), Video commands
+- [vid.pulse](cmd-video.md#vid-pulse), Video commands
+- [vid.r](cmd-video.md#vid-r), Video commands
+- [vid.random](cmd-video.md#vid-random), Video commands
+- [vid.render](cmd-video.md#vid-render), Video commands
+- [vid.rotX](cmd-video.md#vid-rotx), Video commands
+- [vid.rotY](cmd-video.md#vid-roty), Video commands
+- [vid.rotZ](cmd-video.md#vid-rotz), Video commands
+- [vid.s](cmd-video.md#vid-s), Video commands
+- [vid.saveVariation](cmd-video.md#vid-savevariation), Video commands
+- [vid.scan](cmd-video.md#vid-scan), Video commands
+- [vid.scenes](cmd-video.md#vid-scenes), Video commands
+- [vid.screen](cmd-video.md#vid-screen), Video commands
+- [vid.scrub](cmd-video.md#vid-scrub), Video commands
+- [vid.seed](cmd-video.md#vid-seed), Video commands
+- [vid.sel](cmd-video.md#vid-sel), Video commands
+- [vid.showMusic](cmd-video.md#vid-showmusic), Video commands
+- [vid.snapshot](cmd-video.md#vid-snapshot), Video commands
+- [vid.social](cmd-video.md#vid-social), Video commands
+- [vid.solo](cmd-video.md#vid-solo), Video commands
+- [vid.source](cmd-video.md#vid-source), Video commands
+- [vid.speed](cmd-video.md#vid-speed), Video commands
+- [vid.text](cmd-video.md#vid-text), Video commands
+- [vid.timeMenu](cmd-video.md#vid-timemenu), Video commands
+- [vid.timeZoom](cmd-video.md#vid-timezoom), Video commands
+- [vid.title](cmd-video.md#vid-title), Video commands
+- [vid.titleCard](cmd-video.md#vid-titlecard), Video commands
+- [vid.trails](cmd-video.md#vid-trails), Video commands
+- [vid.trig](cmd-video.md#vid-trig), Video commands
+- [vid.view](cmd-video.md#vid-view), Video commands
+- [vid.visible](cmd-video.md#vid-visible), Video commands
+- [vid.wide](cmd-video.md#vid-wide), Video commands
+- [vid.wipeFam](cmd-video.md#vid-wipefam), Video commands
+- [vid.wipePage](cmd-video.md#vid-wipepage), Video commands
+- [vid.wipeSheet](cmd-video.md#vid-wipesheet), Video commands
+- [vid.wipeTry](cmd-video.md#vid-wipetry), Video commands
+- [vid.wprog](cmd-video.md#vid-wprog), Video commands
+- [vid.x](cmd-video.md#vid-x), Video commands
+- [vid.y](cmd-video.md#vid-y), Video commands
+- [vid.zoom](cmd-video.md#vid-zoom), Video commands
+- [video_view](lib-sdk.md#video-view), The sdk library
+- [view.lores](cmd-view.md#view-lores), View and page commands
+- [view.more](cmd-view.md#view-more), View and page commands
+- [view.scroll](cmd-view.md#view-scroll), View and page commands
+- [VOCODE](words-dsp.md#vocode), Sound program nodes
+- [voice](lib-course.md#voice), The course library
+- [voice](lib-presets.md#voice), The presets library
+- [voice_lead](lib-theory.md#voice-lead), The theory library
+- [voice_patch](lib-sdk.md#voice-patch), The sdk library
+- [voice_spl](lib-sdk.md#voice-spl), The sdk library
+- [voice.aim](cmd-voice.md#voice-aim), Voice commands
+- [voice.aimPoint](cmd-voice.md#voice-aimpoint), Voice commands
+- [voice.blend](cmd-voice.md#voice-blend), Voice commands
+- [voice.breath](cmd-voice.md#voice-breath), Voice commands
+- [voice.coarse](cmd-voice.md#voice-coarse), Voice commands
+- [voice.cons](cmd-voice.md#voice-cons), Voice commands
+- [voice.diction](cmd-voice.md#voice-diction), Voice commands
+- [voice.effort](cmd-voice.md#voice-effort), Voice commands
+- [voice.engine](cmd-voice.md#voice-engine), Voice commands
+- [voice.fine](cmd-voice.md#voice-fine), Voice commands
+- [voice.fry](cmd-voice.md#voice-fry), Voice commands
+- [voice.glottis](cmd-voice.md#voice-glottis), Voice commands
+- [voice.growl](cmd-voice.md#voice-growl), Voice commands
+- [voice.harmony](cmd-voice.md#voice-harmony), Voice commands
+- [voice.inhale](cmd-voice.md#voice-inhale), Voice commands
+- [voice.just](cmd-voice.md#voice-just), Voice commands
+- [voice.keep](cmd-voice.md#voice-keep), Voice commands
+- [voice.leg](cmd-voice.md#voice-leg), Voice commands
+- [voice.legato](cmd-voice.md#voice-legato), Voice commands
+- [voice.len](cmd-voice.md#voice-len), Voice commands
+- [voice.nasal](cmd-voice.md#voice-nasal), Voice commands
+- [voice.open](cmd-voice.md#voice-open), Voice commands
+- [voice.overshoot](cmd-voice.md#voice-overshoot), Voice commands
+- [voice.own.apart](cmd-voice.md#voice-own-apart), Voice commands
+- [voice.own.bounce](cmd-voice.md#voice-own-bounce), Voice commands
+- [voice.own.breath](cmd-voice.md#voice-own-breath), Voice commands
+- [voice.own.buzz](cmd-voice.md#voice-own-buzz), Voice commands
+- [voice.own.cackle](cmd-voice.md#voice-own-cackle), Voice commands
+- [voice.own.cubeReg](cmd-voice.md#voice-own-cubereg), Voice commands
+- [voice.own.fewest](cmd-voice.md#voice-own-fewest), Voice commands
+- [voice.own.flip](cmd-voice.md#voice-own-flip), Voice commands
+- [voice.own.gain](cmd-voice.md#voice-own-gain), Voice commands
+- [voice.own.growl](cmd-voice.md#voice-own-growl), Voice commands
+- [voice.own.hi](cmd-voice.md#voice-own-hi), Voice commands
+- [voice.own.jitter](cmd-voice.md#voice-own-jitter), Voice commands
+- [voice.own.keep](cmd-voice.md#voice-own-keep), Voice commands
+- [voice.own.len](cmd-voice.md#voice-own-len), Voice commands
+- [voice.own.lo](cmd-voice.md#voice-own-lo), Voice commands
+- [voice.own.nasal](cmd-voice.md#voice-own-nasal), Voice commands
+- [voice.own.press](cmd-voice.md#voice-own-press), Voice commands
+- [voice.own.round](cmd-voice.md#voice-own-round), Voice commands
+- [voice.own.scat](cmd-voice.md#voice-own-scat), Voice commands
+- [voice.own.sharp](cmd-voice.md#voice-own-sharp), Voice commands
+- [voice.own.shimmer](cmd-voice.md#voice-own-shimmer), Voice commands
+- [voice.own.snap](cmd-voice.md#voice-own-snap), Voice commands
+- [voice.own.speed](cmd-voice.md#voice-own-speed), Voice commands
+- [voice.own.swoop](cmd-voice.md#voice-own-swoop), Voice commands
+- [voice.own.tail](cmd-voice.md#voice-own-tail), Voice commands
+- [voice.own.unvoiced](cmd-voice.md#voice-own-unvoiced), Voice commands
+- [voice.own.vibDepth](cmd-voice.md#voice-own-vibdepth), Voice commands
+- [voice.own.vibRate](cmd-voice.md#voice-own-vibrate), Voice commands
+- [voice.own.whistle](cmd-voice.md#voice-own-whistle), Voice commands
+- [voice.own.wobble](cmd-voice.md#voice-own-wobble), Voice commands
+- [voice.pathClear](cmd-voice.md#voice-pathclear), Voice commands
+- [voice.pathLoop](cmd-voice.md#voice-pathloop), Voice commands
+- [voice.pathOn](cmd-voice.md#voice-pathon), Voice commands
+- [voice.pull](cmd-voice.md#voice-pull), Voice commands
+- [voice.rate](cmd-voice.md#voice-rate), Voice commands
+- [voice.rd](cmd-voice.md#voice-rd), Voice commands
+- [voice.ring](cmd-voice.md#voice-ring), Voice commands
+- [voice.say](cmd-voice.md#voice-say), Voice commands
+- [voice.scatter](cmd-voice.md#voice-scatter), Voice commands
+- [voice.scoop](cmd-voice.md#voice-scoop), Voice commands
+- [voice.shape](cmd-voice.md#voice-shape), Voice commands
+- [voice.show](cmd-voice.md#voice-show), Voice commands
+- [voice.singerEngine](cmd-voice.md#voice-singerengine), Voice commands
+- [voice.singers](cmd-voice.md#voice-singers), Voice commands
+- [voice.spread](cmd-voice.md#voice-spread), Voice commands
+- [voice.square](cmd-voice.md#voice-square), Voice commands
+- [voice.stage](cmd-voice.md#voice-stage), Voice commands
+- [voice.style](cmd-voice.md#voice-style), Voice commands
+- [voice.tongue](cmd-voice.md#voice-tongue), Voice commands
+- [voice.type](cmd-voice.md#voice-type), Voice commands
+- [voice.values](cmd-voice.md#voice-values), Voice commands
+- [voice.vib](cmd-voice.md#voice-vib), Voice commands
+- [voice.vibDelay](cmd-voice.md#voice-vibdelay), Voice commands
+- [voice.vibRate](cmd-voice.md#voice-vibrate), Voice commands
+- [voice.vibReg](cmd-voice.md#voice-vibreg), Voice commands
+- [voice.vowel](cmd-voice.md#voice-vowel), Voice commands
+- [voice.wave](cmd-voice.md#voice-wave), Voice commands
+- [voice.wavePos](cmd-voice.md#voice-wavepos), Voice commands
+- [voice.wharm](cmd-voice.md#voice-wharm), Voice commands
+- [voice.whistle](cmd-voice.md#voice-whistle), Voice commands
+- [voice.wide](cmd-voice.md#voice-wide), Voice commands
+- [voicepart](lib-room.md#voicepart), The room library
+- [voices](lib-course.md#voices), The course library
+
+## W
+
+- [walk_chord](lib-cube-harmony.md#walk-chord), The cube-harmony library
+- [wander](lib-cube-paths.md#wander), The cube-paths library
+- [wavecube](lib-widgets.md#wavecube), The widgets library
+- [wavefolder](lib-west.md#wavefolder), The west library
+- [WIDTH](words-pixel.md#width), Picture program nodes
+- [wind](lib-parts.md#wind), The parts library
+- [WIPE](words-pixel.md#wipe), Picture program nodes
+- [wire](lib-racks.md#wire), The racks library
+- [word_of](lib-parts.md#word-of), The parts library
+- [wordlen](lib-writing.md#wordlen), The writing library
+- [wordnotes](lib-writing.md#wordnotes), The writing library
+- [words.edit](cmd-words.md#words-edit), Lyric commands
+- [words.open](cmd-words.md#words-open), Lyric commands
+- [words.pick](cmd-words.md#words-pick), Lyric commands
+- [words.pron](cmd-words.md#words-pron), Lyric commands
+- [words.set](cmd-words.md#words-set), Lyric commands
+- [words.unpron](cmd-words.md#words-unpron), Lyric commands
+- [worn](lib-room.md#worn), The room library
+- [wrap](lib-cube.md#wrap), The cube library
+- [wrap_at](lib-lists.md#wrap-at), The lists library
+- [write](lib-room.md#write), The room library
+- [writestep](lib-room.md#writestep), The room library
+
+## X
+
+- [XOR](words-note.md#xor), Note program nodes
+- [XOR](words-pixel.md#xor), Picture program nodes
+- [XOVER](words-dsp.md#xover), Sound program nodes
+- [xy_pad](lib-sdk.md#xy-pad), The sdk library
+- [xypad](lib-widgets.md#xypad), The widgets library
+
+## Z
+
+- [Z1](words-dsp.md#z1), Sound program nodes
+- [zone](lib-instrument.md#zone), The instrument library
+- [zone.add](cmd-track.md#zone-add), Track, group and zone commands
+- [zone.ch](cmd-track.md#zone-ch), Track, group and zone commands
+- [zone.clear](cmd-track.md#zone-clear), Track, group and zone commands
+- [zone.hi](cmd-track.md#zone-hi), Track, group and zone commands
+- [zone.learn](cmd-track.md#zone-learn), Track, group and zone commands
+- [zone.lo](cmd-track.md#zone-lo), Track, group and zone commands
+- [zone.pedal](cmd-track.md#zone-pedal), Track, group and zone commands
+- [zone.remove](cmd-track.md#zone-remove), Track, group and zone commands
+- [zone.thru](cmd-track.md#zone-thru), Track, group and zone commands
+- [zone.tr](cmd-track.md#zone-tr), Track, group and zone commands
+- [zone.track](cmd-track.md#zone-track), Track, group and zone commands
+- [zone.vhi](cmd-track.md#zone-vhi), Track, group and zone commands
+- [zone.vlo](cmd-track.md#zone-vlo), Track, group and zone commands
