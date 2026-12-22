@@ -50,7 +50,7 @@ def onset(x, within=None):
     k = len(y) // n
     e = np.sqrt(np.mean(y[:k * n].reshape(k, n).astype(float) ** 2, axis=1) + 1e-20)
     pk = int(np.argmax(e))
-    floor = np.median(e[:max(8, pk // 4)]) if pk > 60 else 0
+    floor = min(np.percentile(e[:pk], 15), .08 * e[pk]) if pk > 60 else 0  # (a flat ring's loudest moment may be long after its strike)
     thr = max(e[pk] * 10 ** (-26 / 20), 3 * floor)
     i = pk
     lo = max(0, pk - int(0.25 * SR / n))
@@ -127,14 +127,16 @@ def run_notes(path, keys, lead=0.0):
 def note(row, seconds=6.0):
     """A row's audio from its strike on, seconds long at most."""
     os.makedirs(CACHE, exist_ok=True)
-    tag = hashlib.sha1(f"{row['path']}|{row.get('start', 0):.4f}|{row.get('dur')}|{seconds}|6".encode()).hexdigest()[:16]
+    tag = hashlib.sha1(f"{row['path']}|{row.get('start', 0):.4f}|{row.get('dur')}|{seconds}|8".encode()).hexdigest()[:16]
     p = os.path.join(CACHE, tag + '.npy')
     if os.path.exists(p):
         return np.load(p)
-    x = decode(row['path'], row.get('start', 0), min(row['dur'], seconds + 1) if row.get('dur') else seconds + 2)
+    lead = min(.3, row.get('start') or 0)  # (the filter below settles before the note)
+    x = decode(row['path'], (row.get('start') or 0) - lead, lead + min(row['dur'], seconds + 1) if row.get('dur') else seconds + 2)
     # (the room's rumble, under what is played: cut across, it leaks over the whole strike)
     fc = max(14., min(35., .6 * 440 * 2 ** ((row['key'] - 69) / 12)))
-    x = signal.sosfilt(signal.butter(4, fc, 'hp', fs=SR, output='sos'), x).astype(np.float32)
+    hp = signal.butter(4, fc, 'hp', fs=SR, output='sos')
+    x = signal.sosfilt(hp, x, zi=signal.sosfilt_zi(hp) * x[0])[0].astype(np.float32)[int(lead * SR):]
     a = onset(x, int(0.6 * SR) if row.get('start') is not None else None)
     x = x[max(0, a - 24):][:int(seconds * SR)]
     np.save(p, x)
@@ -247,6 +249,10 @@ def rows(name):
         for p in _files('keys/upright-vsco2-player', 'Player_dyn1*.wav'):
             m = re.search(r'_(\d+)\.wav', os.path.basename(p))
             R.append(dict(path=p, key=21 + 2 * int(m[1]), layer='v0', vel=.2))
+    elif name == 'grand':
+        for p in _files('keys/grand-salamander/Samples', '*v*.flac'):
+            m = re.fullmatch(r'([A-G]#?\d)v(\d+)\.flac', os.path.basename(p))
+            R.append(dict(path=p, key=key_of(m[1]), layer='v' + m[2], vel={1: .2, 4: .37, 8: .54, 12: .75, 16: 1.0}[int(m[2])]))
     elif name in ('marimba', 'marimba-rubber'):
         R = _runs('mallets/marimba-iowa/dynamics', ('rubber' if 'rubber' in name else 'yarn') + r'\.(?P<d>\w+)\.(?P<a>[A-G]b?\d)(?P<b>[A-G]b?\d)?\.aif', dict(pp=.25, mf=.6, ff=1.0))
     elif name in ('vibes', 'vibes-damp'):

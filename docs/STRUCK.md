@@ -1,9 +1,9 @@
 # STRUCK: struck and plucked keyboards, bars and bells by physical model, fitted to recordings
 
-2026-12-22. The operator kind STRUCK (`src/stellate88/Struck.cpp`, `Struck.h`, its tables `StruckTables.inc`) plays seventeen
+2026-12-22. The operator kind STRUCK (`src/stellate88/Struck.cpp`, `Struck.h`, its tables `StruckTables.inc`) plays eighteen
 instruments with no samples. Its MODEL is the instrument: TINE, REED and PIANET (electric pianos), CLAVINET, HARPSICHORD,
-STAGE GRAND (an electric grand), MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN
-and UPRIGHT. Each has a factory patch, MODEL ..., and an operator preset. Neural9's tine, reed, clavinet, marimba and
+STAGE GRAND (an electric grand), MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN,
+UPRIGHT and GRAND. Each has a factory patch, MODEL ... (the grand's is STRUCK GRAND), and an operator preset. Neural9's tine, reed, clavinet, marimba and
 vibraphone (programs 171 to 173, 181 and 182) are the same voice.
 
     sh tools/fit/struck/build.sh                    the voice alone, as a library the fit calls

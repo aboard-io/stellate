@@ -5,8 +5,8 @@ import numpy as np
 import model
 from instruments import RELEASE, LETGO, INSTRUMENTS
 HERE = os.path.dirname(os.path.abspath(__file__))
-ORDER = ['tine', 'reed', 'pianet', 'clav', 'harpsi', 'egrand', 'marimba', 'vibes', 'xylo', 'glock', 'celesta', 'crotale', 'chimes', 'musicbox', 'kalimba', 'pan', 'upright']
-STANDIN = dict(reed='tine', pianet='reed', clav='harpsi', egrand='upright', xylo='marimba', glock='vibes', celesta='vibes', crotale='glock', chimes='glock', musicbox='celesta', kalimba='marimba', pan='marimba', upright='harpsi', tine='vibes', harpsi='marimba')
+ORDER = ['tine', 'reed', 'pianet', 'clav', 'harpsi', 'egrand', 'marimba', 'vibes', 'xylo', 'glock', 'celesta', 'crotale', 'chimes', 'musicbox', 'kalimba', 'pan', 'upright', 'grand']
+STANDIN = dict(reed='tine', pianet='reed', clav='harpsi', egrand='upright', xylo='marimba', glock='vibes', celesta='vibes', crotale='glock', chimes='glock', musicbox='celesta', kalimba='marimba', pan='marimba', upright='harpsi', grand='upright', tine='vibes', harpsi='marimba')
 
 
 def loudness(S, key, vel=.79):
@@ -31,14 +31,24 @@ def main():
         S.line['DAMPT'] = np.interp(np.linspace(0, 1, model.NK), [0, 1], RELEASE[name])
         S.line['OFFDB'] = np.full(model.NK, float(LETGO.get(name, -99)))
         ks = np.linspace(S.lo + .2 * (S.hi - S.lo), S.lo + .8 * (S.hi - S.lo), 5)
-        peak = max(20 * np.log10(np.abs(model.note(S, int(k), 1.0, .3)).max() + 1e-9) for k in np.linspace(S.lo, S.hi, 9))
         if INSTRUMENTS[name].get('levels') in ('each', 'layer') and n == name:  # (recorded note by note at no known level: evened out)
             at = np.linspace(S.lo, S.hi, model.NK)
-            l = np.array([loudness(S, int(round(k))) for k in at])
-            S.line['LOUD'] = S.line['LOUD'] + np.clip(.85 * (np.median(l) - 3 * (at - at.mean()) / 24 * .3 - l), -14, 14)
-        by = min(TARGET - np.median([loudness(S, int(k)) for k in ks]), PEAK - peak)
-        S.line['LOUD'] = S.line['LOUD'] + by
-        print(f"{name:10} {n:10} LOUD {S.line['LOUD'][2]:+.1f} dB, peak {peak + by:+.1f}")
+            for _ in range(4):
+                l = np.array([loudness(S, int(round(k))) for k in at])
+                S.line['LOUD'] = S.line['LOUD'] + np.clip(.85 * (np.median(l[1:-1]) - (at - at.mean()) / 24 - l), -20, 20)
+        elif n == name:  # (recorded at one setting: the register's own slope is kept, up to 5 dB an octave, and most of what jumps from key to key is taken out)
+            at = np.linspace(S.lo, S.hi, model.NK)
+            for _ in range(2):
+                l = np.array([loudness(S, int(round(k))) for k in at])
+                slope = np.clip(np.polyfit(at, l, 1)[0], -5 / 12, 5 / 12)
+                line = np.median(l - slope * at) + slope * at
+                S.line['LOUD'] = S.line['LOUD'] + np.clip(.7 * (line - l), -12, 12)
+        S.line['LOUD'] = S.line['LOUD'] + TARGET - np.median([loudness(S, int(k)) for k in ks])
+        at = np.linspace(S.lo, S.hi, model.NK)
+        top = lambda: np.array([20 * np.log10(np.abs(model.note(S, int(round(k)), 1.0, .3)).max() + 1e-9) for k in at])
+        for _ in range(2): S.line['LOUD'] = S.line['LOUD'] + np.minimum(0, PEAK - top())  # (only where it is over)
+        peak = top().max()
+        print(f"{name:10} {n:10} LOUD {S.line['LOUD'][2]:+.1f} dB, peak {peak:+.1f}")
         out.append((name, n, S.flat()))
     with open(os.path.join(model.ROOT, 'src/stellate88/StruckTables.inc'), 'w') as f:
         f.write('// Written by tools/fit/struck/tables.py from tools/fit/struck/fitted: do not edit. An instrument is a Spec (Struck.h), in its order.\n')
@@ -58,6 +68,6 @@ def main():
         f.write('};\n')
 
 
-TARGET, PEAK = -20, 8  # (a hard mallet's click stands 20 to 40 dB over the note: it may pass full scale at the hardest blow)
+TARGET, PEAK = -20, 12  # (a hard mallet's click stands 20 to 40 dB over the note: it may pass full scale at the hardest blow)
 if __name__ == '__main__':
     main()

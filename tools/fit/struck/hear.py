@@ -26,7 +26,7 @@ def cells(x, edges=EDGES):
         P = np.abs(np.fft.rfft(w * env, N)) ** 2
         c = np.concatenate([[0], np.cumsum(P)])
         e = np.interp(BANDS * N / SR, np.arange(len(c)), c)
-        out[i] = 10 * np.log10(np.maximum(np.diff(e), 0) / N / n * 2 + 1e-14)
+        out[i] = 10 * np.log10(np.maximum(np.diff(e), 0) / N / n * 2 + 1e-24)
     return out
 
 

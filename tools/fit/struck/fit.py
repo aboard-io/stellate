@@ -161,7 +161,7 @@ def tracks(rows, M, D, want):
         if len(out) < len(first) and ok.sum() < 6:
             q = first[len(out)]
         keys = P[ok, 0]
-        out.append(dict(q=q, keys=keys, t=P[ok, 3], db=P[ok, 2], score=float(s), span=(float(keys.min()), float(keys.max())) if ok.any() and len(out) >= len(first) else (lo, hi), n=len(set(P[ok, 4]))))
+        out.append(dict(q=q, keys=keys, t=P[ok, 3], db=P[ok, 2], score=float(s), span=(float(keys.min()), float(keys.max())) if ok.sum() >= 3 else (lo, hi), n=len(set(P[ok, 4]))))
         r = np.abs(P[:, 1] - (q[0] + q[1] * u + q[2] * u * u))
         free &= r >= .02
     return out, lo, hi
@@ -298,10 +298,10 @@ class Judge:
             v, w = [], []
             for c, i in zip(cells, which):
                 if self.group[i] != k: continue
-                a = 10 * np.log10(np.nansum(10 ** (self.T[i]['L'] / 10)[:6]) + 1e-12)
+                a = 10 * np.log10(np.nansum(10 ** (self.T[i]['L'] / 10)[:6]) + 1e-22)
                 n = min(6, c.shape[0])
                 ok = ~np.isnan(self.T[i]['L'][:6])
-                b = 10 * np.log10(np.nansum((10 ** (c[:6] / 10))[ok]) + 1e-12)
+                b = 10 * np.log10(np.nansum((10 ** (c[:6] / 10))[ok]) + 1e-22)
                 v.append(a - b)
             g[k] = float(np.median(v)) if v else 0.0
         return g
@@ -463,7 +463,7 @@ def main():
                     S.ratio[0] = 1
                 if len(t['keys']) >= 3:
                     S.t60[m] = np.exp(onto([q[0] for q in t['ring']], [q[1] for q in t['ring']], [q[2] for q in t['ring']], lo, hi, .6))
-                    S.gain[m] = np.clip(onto(t['keys'], t['db'], np.clip((t['db'] + 55) / 30, .1, 1), lo, hi, .3) - 2, -50, 20)
+                    S.gain[m] = np.clip(onto(t['keys'], t['db'], np.clip((t['db'] + 55) / 30, .1, 1), lo, hi, .3) - 2, -50, float(np.max(t['db'])))
                     x = (np.linspace(lo, hi, NK) < t['span'][0] - 9) | (np.linspace(lo, hi, NK) > t['span'][1] + 9)
                     S.gain[m][x] = -60
                 else:
@@ -483,6 +483,9 @@ def main():
     for st in ([{}] if a.start else [{}] + D.get('starts', [])):  # (the blow has more than one valley: a few steps down each)
         S1 = S.copy()
         for k, v in st.items():
+            if k == 'HUSH':  # (the upper modes that much weaker than measured: the bend is to make them)
+                S1.gain[2:7] -= v
+                continue
             S1.line[k][:] = v if np.isscalar(v) else np.interp(np.linspace(0, 1, NK), np.linspace(0, 1, len(v)), v)
         P = Params(S1, D)
         y = fit(pool, J, P, P.x0.copy(), FIT, lo, hi, a.seconds, lambda s: None, 99 if a.start else 5)

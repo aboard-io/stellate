@@ -41,7 +41,8 @@ struct Voice {
     float level, relTo, quiet;
     float damp, dampGoal, dampStep;
     float freed; // a pluck let go: the knock's blow, once
-    float bent, feed, was, off0;
+    float bent, feed, was, off0, rise, riseBy;
+    bool plain; // struck, or heard by a pickup: no turning by the board
     kind::Rng rng;
     bool held, over;
 };
@@ -68,6 +69,13 @@ float boardDb(const Spec& s, double hz) {
     const int i = std::min(NBOARD - 2, int(x));
     return float(s.board[i] + (s.board[i + 1] - s.board[i]) * (x - i));
 }
+// (how late the board sends out each frequency: many modes between the bridge and the air, a phase of its own every 60 Hz or so)
+float boardTurn(int model, double hz) {
+    const double x = hz / 60;
+    const int i = int(x);
+    const float a = scatter(model, 999, i), b = scatter(model, 999, i + 1);
+    return (a + (b - a) * float(x - i)) * 1.6f;
+}
 double db(double d) { return s88m::pow(10., d / 20); }
 
 void turn(Voice& v, double bend) {
@@ -78,7 +86,7 @@ void turn(Voice& v, double bend) {
         v.ci[i] = float(r * s88m::sin(w / v.sr));
     }
     if (v.tOut != 0) {
-        const double w = double(v.tIn) * bend, r = s88m::exp(-double(v.dry) / v.sr);
+        const double w = double(v.tIn) * bend, r = s88m::exp(-double(v.dry + v.damp) / v.sr);
         v.tcr = float(r * s88m::cos(w / v.sr));
         v.tci = float(r * s88m::sin(w / v.sr));
     }
@@ -92,7 +100,11 @@ void add(Voice& v, double hz, double t60, double gain, double reach) {
     v.phi[i] = float(v.light * reach / v.w[i]);
     v.push[i] = float(reach);
     v.out[i] = float(v.shape == BAR ? gain * v.sr / v.w[i] : gain); // (a bar is heard by its acceleration: tick takes the difference)
-    v.swing[i] = float(gain * 6283.185 / v.w[i]);
+    if (v.shape == STRING) {
+        const double turned = v.plain ? 0 : std::min(1., hz / 250) * boardTurn(v.model, hz);
+        v.out[i] = float(gain * s88m::cos(turned));
+        v.swing[i] = float(gain * s88m::sin(turned));
+    } else v.swing[i] = float(gain * 6283.185 / v.w[i]);
 }
 
 void start(Mem m, const Ctl& c, int model) {
@@ -115,13 +127,16 @@ void start(Mem m, const Ctl& c, int model) {
     const double f0 = c.hz * s88m::pow(2., L(TUNE) / 1200);
     const double longer = s88m::pow(4., double(ring));
     const float vary = L(VARY);
+    v.plain = L(PLUCK) < 0.5f || L(EAR) > 0;
     // the blow
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
     const double speed = s88m::pow(lo, double(1 - touch));
     v.p = std::max(1.05f, L(FELT));
     v.mu = L(HYST);
-    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + 0.03 * v.rng.bi()));
+    // (past the ends of the keyboard that was measured the whole instrument is stretched, its hammer with it)
+    const double past = key < s.lo ? key - s.lo : key > s.hi ? key - s.hi : 0;
+    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + 0.03 * v.rng.bi()));
     // (a mass of one thrown at one: the contact lasts I(p) times (K)^(-1/(p+1)); I from the energy integral)
     const double q = 1.0 / (v.p + 1);
     const double I = 2 * s88m::pow((v.p + 1) / 2, q) * (1 + 0.2146 * q * 2) * 1.02; // (Beta function's fit, 1 % from p 1 to 5)
@@ -211,10 +226,20 @@ void start(Mem m, const Ctl& c, int model) {
         v.hA1 = float(w);
     }
     v.level = float(db(L(LOUD)));
+    if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
+        const double as = tau * s88m::pow(3., double(hard)); // as measured
+        double e0 = 1e-12, e1 = 1e-12;
+        for (int i = 0; i < v.n; ++i) {
+            const double g = std::hypot(double(v.out[i]), v.shape == STRING ? double(v.swing[i]) : 0.) * v.push[i] * (v.shape == BAR ? v.w[i] / v.sr : 1), x0 = v.w[i] * as / 5, x1 = v.w[i] * tau / 5; // (a half sine's spectrum, near enough)
+            e0 += g * g / ((1 + x0 * x0) * (1 + x0 * x0));
+            e1 += g * g / ((1 + x1 * x1) * (1 + x1 * x1));
+        }
+        v.level *= float(std::clamp(s88m::pow(e0 / e1, 0.5), 0.003, 3.));
+    }
     v.touching = 1;
     v.off0 = L(OFFDB) > -80 ? float(db(L(OFFDB))) * noise : 0;
     v.quiet = 1; // (until the first block has looked)
-    v.feed = v.shape == BAR ? L(FEED) * 0.001f * v.w[1] : 0;
+    v.feed = v.shape == BAR ? L(FEED) * 1e-5f : 0;
     v.freed = 0;
     if (L(PLUCK) > 0.5f) { // drawn aside and let go: every mode starts at its place, blunted by the time the edge takes to leave
         const double away = tau * s88m::pow(speed, -0.35); // (a quicker hand, a sharper edge)
@@ -226,6 +251,8 @@ void start(Mem m, const Ctl& c, int model) {
         v.touching = 0;
         v.freed = float(speed);
     }
+    v.rise = v.shape == STRING && L(RISE) > 0.02f ? 0.f : 1.f;
+    v.riseBy = float(1 - s88m::exp(-1 / (std::max(0.02, double(L(RISE))) * 1e-3 * c.sr)));
     v.relTo = 0;
 }
 
@@ -246,7 +273,7 @@ void block(Mem m, const Ctl& c) {
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
-    for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * std::abs(v.out[i]) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
+    for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
     v.quiet = v.touching ? 1.f : e;
 }
 
@@ -289,7 +316,15 @@ float tick(Mem m, float pm) {
                 v.zr[j] = r;
             }
     }
-    if (v.feed != 0) v.zr[1] += v.feed * v.zi[0] * v.zi[0]; // (quadratic: twice the pitch, and four times as much for twice the blow)
+    if (v.feed != 0) { // (quadratic: sums and doubles of what is there, and four times as much for twice the blow)
+        const int n = std::min(v.n, 7);
+        float bend = v.zi[0]; // (each mode by the bending of those under it, never by its own: what comes back would run away)
+        for (int i = 1; i < n; ++i) {
+            const float under = std::clamp(bend, -8.f, 8.f);
+            bend += v.zi[i] * v.w[0] / v.w[i];
+            v.zr[i] += v.feed * under * under;
+        }
+    }
     const float drive = pm * 0.02f + m.reaction * 0.0004f;
     if (drive != 0) for (int i = 0; i < v.n; ++i) v.zr[i] += drive * v.push[i];
     float sum[LANES] = {}, dis[LANES] = {};
@@ -305,6 +340,10 @@ float tick(Mem m, float pm) {
         float g = v.tOut;
         if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
         y += g * v.tr;
+    }
+    if (v.shape == STRING) {
+        y += x;
+        if (v.rise < 0.9999f) { v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
     }
     if (v.shape == BAR) { const float was = v.was; v.was = y; y -= was; } // (what a small thing throws into the air: nothing of the push itself, all of its edge)
     for (auto& z : v.knock) {
@@ -365,6 +404,7 @@ extern const Model STRUCK_MUSIC_BOX { "MUSIC BOX", struck::begin<struck::MUSIC_B
 extern const Model STRUCK_KALIMBA { "KALIMBA", struck::begin<struck::KALIMBA>, struck::block, struck::tick, false, struck::done };
 extern const Model STRUCK_STEEL_PAN { "STEEL PAN", struck::begin<struck::STEEL_PAN>, struck::block, struck::tick, false, struck::done };
 extern const Model STRUCK_UPRIGHT { "UPRIGHT", struck::begin<struck::UPRIGHT>, struck::block, struck::tick, false, struck::done };
+extern const Model STRUCK_GRAND { "GRAND", struck::begin<struck::GRAND>, struck::block, struck::tick, false, struck::done };
 } // namespace kind
 } // namespace s88
 

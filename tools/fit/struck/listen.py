@@ -31,9 +31,10 @@ PAGE = dict(
     reed=('Reed electric piano', 'MODEL REED PIANO', ['CUBE REED EP', '#44'], 'reed', EP, 11, ''),
     pianet=('Plucked-reed electric piano', 'MODEL PIANET', ['SAMPLED EP'], 'pianet', EP, 11, ''),
     clav=('Clavinet', 'MODEL CLAVINET', ['CLAV', '#45'], None, CLAV, 5, ''),
-    harpsi=('Harpsichord', 'MODEL HARPSICHORD', ['HARPSICHORD', 'BUILT PLUCKED'], 'harpsi-unk', HARPSI, 7.5, ''),
+    harpsi=('Harpsichord', 'MODEL HARPSICHORD', ['HARPSICHORD', 'PLUCKED STRINGS'], 'harpsi-unk', HARPSI, 7.5, ''),
     egrand=('Electric grand', 'MODEL STAGE GRAND', ['CUBE ELEC GRAND'], 'egrand', PIANO, 10, ''),
     upright=('Upright piano', 'MODEL UPRIGHT', ['UPRIGHT PIANO', 'MODEL GRAND'], 'upright', PIANO, 10, ''),
+    grand=('Grand piano', 'STRUCK GRAND', ['MODEL GRAND', 'CONCERT GRAND'], 'grand', PIANO, 10, ''),
     marimba=('Marimba', 'MODEL MARIMBA', ['MARIMBA', '#53'], 'marimba', mallet(48), 6, ''),
     vibes=('Vibraphone', 'MODEL VIBRAPHONE', ['VIBES', '#54'], 'vibes', mallet(53, .22, .6), 8, ''),
     xylo=('Xylophone', 'MODEL XYLOPHONE', ['XYLOPHONE'], 'xylo', mallet(72, .14), 5, ''),
@@ -58,6 +59,11 @@ def loud(x):
     e = np.array([np.mean(np.sum(y[i:i + k] ** 2, 1)) for i in range(0, len(y) - k, k // 4)])
     e = e[e > e.max() * .03]
     return 10 * np.log10(np.mean(e) + 1e-12)
+
+
+def blocks(x):
+    """The engine's own order: 32 samples of the left, 32 of the right."""
+    return x[:len(x) // 64 * 64].reshape(-1, 2, 32).transpose(0, 2, 1).reshape(-1, 2)
 
 
 def save(name, x, to=-20):
@@ -108,7 +114,7 @@ def main():
                 r = subprocess.run([model.ROOT + '/build/struckplay', model.ROOT + '/ui'], input=line.encode())
                 if r.returncode: print('   no', p); continue
                 w = f'{name}-{"after" if p == now else "before" + str(i + 1)}.wav'
-                save(w, np.fromfile(f, np.float32).reshape(-1, 2) if p[0] != '#' else np.fromfile(f, np.float32))
+                save(w, blocks(np.fromfile(f, np.float32)) if p[0] != '#' else np.fromfile(f, np.float32))
                 files.append(('After: ' + p if p == now else 'Before: ' + (p if p[0] != '#' else 'the voice Neural9 had'), w))
         if rec:
             w = f'{name}-recording.wav'

@@ -46,7 +46,8 @@ constexpr int NBOARD = 20; // the board's (or the pickup chain's) response, half
     X(OCTAVE)  /* a second choir an octave up: its share */ \
     X(PLUCK)   /* 1: drawn aside and let go (TAU is then how long the edge takes to leave), 0: struck */ \
     X(EAR)     /* a pickup's place along the string, 0: a bridge and a board */ \
-    X(FEED)    /* a pan's dent: what the lowest mode's bending gives the next, an octave up, which so swells in */ \
+    X(FEED)    /* a pan's dent: how its bending, squared, drives its modes: those at the octave and the twelfth swell in */ \
+    X(RISE)    /* ms: how long a string's board takes to fill (its many modes are not heard at once) */ \
     X(OFFDB)   /* the key let go: a jack falling back past its string, dB against the pluck */
 
 enum Line {
@@ -55,7 +56,7 @@ enum Line {
 #undef X
     NLINE
 };
-enum Instrument { TINES, REEDS, PIANET, CLAVINET, HARPSICHORD, STAGE_GRAND, MARIMBA, VIBRAPHONE, XYLOPHONE, GLOCKENSPIEL, CELESTA, CROTALES, CHIMES, MUSIC_BOX, KALIMBA, STEEL_PAN, UPRIGHT, NINSTRUMENTS };
+enum Instrument { TINES, REEDS, PIANET, CLAVINET, HARPSICHORD, STAGE_GRAND, MARIMBA, VIBRAPHONE, XYLOPHONE, GLOCKENSPIEL, CELESTA, CROTALES, CHIMES, MUSIC_BOX, KALIMBA, STEEL_PAN, UPRIGHT, GRAND, NINSTRUMENTS };
 enum Shape { BAR, TINE, REED, STRING }; // how the modes are made and how they are heard
 struct Spec {
     float shape, lo, hi, modes;     // the shape; the keys its lines run over; the modes described
