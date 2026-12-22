@@ -515,6 +515,29 @@ window.S88Web = {
       n.port.close();
     };
   },
+  // An engine of its own beside the project's, wavetables and all, for a lab that plays (the Drone Lab). Its sound goes
+  // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
+  /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
+  async engine(o = {}) {
+    await window.S88Web?.ready();
+    const ac = /** @type {AudioContext} */ (ctx);
+    start();
+    const [json, rom] = await Promise.all([M.bankIndex('tables.json'), M.tableBytes()]), bytes = rom.slice(0);
+    const n = new AudioWorkletNode(ac, 's88', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { wasm: wasmBytes } });
+    let id = 0, gone = false;
+    /** @type {Map<number, (x: any) => void>} */ const waiting = new Map();
+    const dispose = () => { if (gone) return; gone = true; n.onprocessorerror = n.port.onmessage = null; n.port.postMessage({ type: 'dispose' }); n.disconnect(); n.port.close(); for (const f of waiting.values()) f(null); waiting.clear(); };
+    const fail = (/** @type {string} */ why) => { if (gone) return; dispose(); if (o.failed) o.failed(why); };
+    const ask = (/** @type {any} */ m, /** @type {Transferable[]} */ t = []) => new Promise(done => { if (gone) return done(null); m.id = ++id; waiting.set(m.id, done); n.port.postMessage(m, t); });
+    n.onprocessorerror = () => fail('The engine stopped');
+    n.port.onmessage = ({ data }) => {
+      if (data.type === 'error') fail(data.message);
+      else if (data.type === 'result') { const f = waiting.get(data.id); waiting.delete(data.id); if (f) f(JSON.parse(data.json)); }
+      else if (data.type === 'status' && o.status) o.status(JSON.parse(data.json));
+    };
+    ask({ type: 'tables', json, bytes }, [bytes]);
+    return { node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+  },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
     if (scope?.source!==node) initScopeTap();

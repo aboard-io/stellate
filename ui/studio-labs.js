@@ -5,12 +5,10 @@
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
-const FFB_FREQS = [125, 175, 250, 350, 500, 700, 1000, 1400, 2000, 2800, 4000, 5600];
-const FFB_LABELS = ['125', '175', '250', '350', '500', '700', '1k', '1.4k', '2k', '2.8k', '4k', '5.6k'];
 
 const APPS = [
   { id: 'gallery', title: 'ALL STUDIOS', cat: 'INDEX', col: 'amber', about: 'Launchpad for every lab, visual experiment, play studio, and modular rack.' },
-  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: '4-voice harmonic + pink-noise drone through a 12-band Fixed Filter Bank with live scope.' },
+  { id: 'drone', title: 'DRONE LAB', cat: 'LABS', col: 'amber', about: 'Four voices, each a wave cube with its own feedback and inserts, through a 12-band filter bank.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: '10 real-time generative shaders, 32×20 Pixel Paint + 3D DVE, and 47 SPL picture scripts.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Orbital Euclidean rhythm planets around a chord-cycling Sun.' },
   { id: 'life', title: 'LIFE SEQUENCER', cat: 'PLAY', col: 'green', about: 'Conway Game of Life 8×16 toroidal scale-locked cellular sequencer.' },
@@ -19,15 +17,6 @@ const APPS = [
   { id: 'subway', title: 'HARMONIC SUBWAY', cat: 'PLAY', col: 'amber', about: '10-station chord transit map with 4 colored progression lines.' },
   { id: 'bandstand', title: 'THE BANDSTAND', cat: 'PLAY', col: 'blue', about: '2D acoustic stage controlling real stereo pan, level, and reverb depth.' },
   { id: 'racks', title: 'TAPE & RACKS', cat: 'RACKS', col: 'red', about: '4-loop generation-loss / tape wear lab and modular rack launcher.' },
-];
-
-const DRONE_PRESETS = [
-  { id: 'cab55', name: 'CABINET 55 DRONE', root: 2, oct: 2, voices: [1.0, 0.7, 0.85, 0.25], noise: 0.16, detune: 9, lfoRate: 0.15, lfoDepth: 0.28, drive: 0.18, space: 0.72, bands: [0.12, 0.22, 0.92, 0.24, 0.22, 1.0, 0.22, 0.22, 0.9, 0.2, 0.12, 0.08] },
-  { id: 'tanpura', name: 'TANPURA / RAGA', root: 0, oct: 2, voices: [1.0, 0.92, 0.65, 0.55], noise: 0.06, detune: 14, lfoRate: 0.24, lfoDepth: 0.35, drive: 0.34, space: 0.58, bands: [0.2, 0.35, 0.65, 0.5, 0.85, 0.75, 0.95, 0.55, 0.8, 0.6, 0.45, 0.35] },
-  { id: 'west', name: 'WEST COAST DRIFT', root: 7, oct: 2, voices: [0.8, 0.6, 0.9, 0.68], noise: 0.22, detune: 19, lfoRate: 0.11, lfoDepth: 0.42, drive: 0.52, space: 0.8, bands: [0.4, 0.85, 0.3, 0.9, 0.25, 0.55, 0.9, 0.3, 0.7, 0.85, 0.35, 0.2] },
-  { id: 'glass', name: 'GLASS CATHEDRAL', root: 4, oct: 3, voices: [0.72, 0.85, 0.35, 0.95], noise: 0.08, detune: 6, lfoRate: 0.09, lfoDepth: 0.22, drive: 0.08, space: 0.92, bands: [0.05, 0.08, 0.18, 0.32, 0.45, 0.7, 0.88, 0.95, 0.92, 0.84, 0.72, 0.55] },
-  { id: 'sub', name: 'SUBTERRANEAN SUB', root: 2, oct: 1, voices: [0.95, 0.3, 1.0, 0.08], noise: 0.28, detune: 4, lfoRate: 0.07, lfoDepth: 0.18, drive: 0.42, space: 0.45, bands: [1.0, 0.92, 0.75, 0.45, 0.22, 0.14, 0.08, 0.06, 0.05, 0.04, 0.03, 0.02] },
-  { id: 'choir', name: 'SPECTRAL CHOIR', root: 9, oct: 2, voices: [0.9, 0.55, 0.5, 0.75], noise: 0.12, detune: 12, lfoRate: 0.19, lfoDepth: 0.32, drive: 0.16, space: 0.84, bands: [0.1, 0.15, 0.25, 0.95, 0.35, 0.98, 0.2, 0.18, 0.82, 0.7, 0.25, 0.12] },
 ];
 
 const VISUAL_MODES = [
@@ -98,7 +87,6 @@ function esc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-function midiToHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
 function euclidSteps(hits, steps, rot = 0) {
   const n = Math.max(1, Math.round(steps || 8));
@@ -158,24 +146,6 @@ const runtime = {
   raf: 0,
   timers: [],
   activeApp: '',
-  // Web Audio Drone engine
-  drone: {
-    ctx: null,
-    nodes: null,
-    running: false,
-    presetId: 'cab55',
-    root: 2, // D
-    oct: 2,
-    voices: [1.0, 0.7, 0.85, 0.25],
-    noise: 0.16,
-    detune: 9,
-    lfoRate: 0.15,
-    lfoDepth: 0.28,
-    drive: 0.18,
-    space: 0.72,
-    bands: DRONE_PRESETS[0].bands.slice(),
-    phase: 0,
-  },
   vis: {
     sub: 'shaders', // shaders | paint | pictures
     mode: 'plasma',
@@ -271,192 +241,15 @@ function clearRafAndTimers() {
   runtime.timers = [];
 }
 
-function stopDroneAudio() {
-  const d = runtime.drone;
-  d.running = false;
-  if (d.nodes && d.ctx) {
-    try {
-      const now = d.ctx.currentTime;
-      d.nodes.master.gain.cancelScheduledValues(now);
-      d.nodes.master.gain.setTargetAtTime(0.0001, now, 0.04);
-      const oldNodes = d.nodes;
-      setTimeout(() => {
-        try { oldNodes.oscs.forEach(o => o.stop()); } catch (_) {}
-        try { oldNodes.noise.stop(); } catch (_) {}
-        try { oldNodes.lfo.stop(); } catch (_) {}
-        try { oldNodes.master.disconnect(); } catch (_) {}
-      }, 220);
-    } catch (_) {}
-  }
-  d.nodes = null;
-}
-
 function stopAll() {
   clearRafAndTimers();
-  stopDroneAudio();
+  if (root.S88DroneLab) root.S88DroneLab.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   runtime.solar.playing = false;
   runtime.life.playing = false;
   runtime.life.step = -1;
 }
 
-function makeNoiseBuffer(ctx, secs = 3) {
-  const len = Math.max(1024, Math.floor(ctx.sampleRate * secs));
-  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-  const data = buf.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
-  for (let i = 0; i < len; i++) {
-    const w = Math.random() * 2 - 1;
-    b0 = 0.99886 * b0 + w * 0.0555179;
-    b1 = 0.99332 * b1 + w * 0.0750759;
-    b2 = 0.96900 * b2 + w * 0.1538520;
-    b3 = 0.86650 * b3 + w * 0.3104856;
-    b4 = 0.55000 * b4 + w * 0.5329522;
-    b5 = -0.7616 * b5 - w * 0.0168980;
-    data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.05;
-    b6 = w * 0.115926;
-  }
-  return buf;
-}
-
-function makeDriveCurve(amount) {
-  const k = Math.max(1, amount * 40);
-  const n = 512;
-  const curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / n - 1;
-    curve[i] = Math.tanh(x * (1 + k * 0.12));
-  }
-  return curve;
-}
-
-function makeImpulse(ctx, secs = 2.6) {
-  const len = Math.floor(ctx.sampleRate * secs);
-  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
-    }
-  }
-  return buf;
-}
-
-function startDroneAudio() {
-  const AC = root.AudioContext || root.webkitAudioContext;
-  if (!AC) return false;
-  const d = runtime.drone;
-  if (!d.ctx) d.ctx = new AC();
-  if (d.ctx.state === 'suspended') {
-    d.ctx.resume().catch(() => {});
-  }
-  stopDroneAudio();
-  const ctx = d.ctx;
-  const baseMidi = (d.oct + 1) * 12 + d.root;
-  const ratios = [0, 7, -12, 19]; // fundamental, fifth, sub, shimmer
-
-  const sum = ctx.createGain();
-  sum.gain.value = 0.25;
-  const shaper = ctx.createWaveShaper();
-  shaper.curve = makeDriveCurve(d.drive);
-  sum.connect(shaper);
-
-  const bankMix = ctx.createGain();
-  bankMix.gain.value = 0.9;
-  const filters = FFB_FREQS.map((freq, i) => {
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass';
-    bp.frequency.value = freq;
-    bp.Q.value = 3.2;
-    const g = ctx.createGain();
-    g.gain.value = d.bands[i] * 0.65;
-    shaper.connect(bp);
-    bp.connect(g);
-    g.connect(bankMix);
-    return { bp, g };
-  });
-
-  const vca = ctx.createGain();
-  vca.gain.value = 0.72;
-  bankMix.connect(vca);
-
-  const lfo = ctx.createOscillator();
-  lfo.type = 'sine';
-  lfo.frequency.value = Math.max(0.03, d.lfoRate);
-  const lfoGain = ctx.createGain();
-  lfoGain.gain.value = d.lfoDepth * 0.35;
-  lfo.connect(lfoGain);
-  lfoGain.connect(vca.gain);
-  lfo.start();
-
-  const dry = ctx.createGain();
-  const wet = ctx.createGain();
-  const conv = ctx.createConvolver();
-  conv.buffer = makeImpulse(ctx, 2.8);
-  dry.gain.value = 1 - d.space * 0.5;
-  wet.gain.value = d.space * 0.85;
-  vca.connect(dry);
-  vca.connect(conv);
-  conv.connect(wet);
-
-  const master = ctx.createGain();
-  master.gain.value = 0.001;
-  const analyser = ctx.createAnalyser();
-  analyser.fftSize = 512;
-  dry.connect(master);
-  wet.connect(master);
-  master.connect(analyser);
-  analyser.connect(ctx.destination);
-  master.gain.setTargetAtTime(0.45, ctx.currentTime, 0.25);
-
-  const oscGains = [];
-  const oscs = ratios.map((semi, i) => {
-    const o = ctx.createOscillator();
-    o.type = i === 2 ? 'triangle' : 'sawtooth';
-    o.frequency.value = midiToHz(baseMidi + semi);
-    o.detune.value = (i % 2 ? 1 : -1) * d.detune * (i === 0 ? 0.2 : 0.7);
-    const g = ctx.createGain();
-    g.gain.value = d.voices[i] * 0.35;
-    o.connect(g);
-    g.connect(sum);
-    o.start();
-    oscGains.push(g);
-    return o;
-  });
-
-  const noise = ctx.createBufferSource();
-  noise.buffer = makeNoiseBuffer(ctx, 3);
-  noise.loop = true;
-  const noiseGain = ctx.createGain();
-  noiseGain.gain.value = d.noise * 0.8;
-  noise.connect(noiseGain);
-  noiseGain.connect(sum);
-  noise.start();
-
-  d.nodes = { oscs, oscGains, noise, noiseGain, filters, shaper, lfo, lfoGain, dry, wet, master, analyser };
-  d.running = true;
-  return true;
-}
-
-function syncDroneParams() {
-  const d = runtime.drone;
-  if (!d.nodes || !d.ctx) return;
-  const now = d.ctx.currentTime;
-  const baseMidi = (d.oct + 1) * 12 + d.root;
-  const ratios = [0, 7, -12, 19];
-  d.nodes.oscs.forEach((o, i) => {
-    o.frequency.setTargetAtTime(midiToHz(baseMidi + ratios[i]), now, 0.08);
-    o.detune.setTargetAtTime((i % 2 ? 1 : -1) * d.detune * (i === 0 ? 0.2 : 0.7), now, 0.08);
-    d.nodes.oscGains[i].gain.setTargetAtTime(d.voices[i] * 0.35, now, 0.08);
-  });
-  d.nodes.noiseGain.gain.setTargetAtTime(d.noise * 0.8, now, 0.08);
-  d.nodes.filters.forEach((f, i) => f.g.gain.setTargetAtTime(d.bands[i] * 0.65, now, 0.06));
-  d.nodes.shaper.curve = makeDriveCurve(d.drive);
-  d.nodes.lfo.frequency.setTargetAtTime(Math.max(0.03, d.lfoRate), now, 0.08);
-  d.nodes.lfoGain.gain.setTargetAtTime(d.lfoDepth * 0.35, now, 0.08);
-  d.nodes.dry.gain.setTargetAtTime(1 - d.space * 0.5, now, 0.08);
-  d.nodes.wet.gain.setTargetAtTime(d.space * 0.85, now, 0.08);
-}
 
 // ============================================================================
 // 1. ALL STUDIOS GALLERY
@@ -565,200 +358,6 @@ function mountGallery(container, host) {
       if (btn.getAttribute('data-st-ext') === 'fux' && host && host.openFux) host.openFux();
     });
   });
-}
-
-// ============================================================================
-// 2. DRONE LAB (12-Band Fixed Filter Bank + Live Oscilloscope & Spectrum)
-// ============================================================================
-function mountDroneLab(container, host) {
-  const d = runtime.drone;
-  const presetBtns = DRONE_PRESETS.map(p => `<button type="button" class="p-btn ${d.presetId === p.id ? 'active t-amber' : ''}" data-dr-preset="${p.id}">${esc(p.name)}</button>`).join('');
-  const pitchBtns = NOTE_NAMES.map((nm, i) => `<button type="button" class="p-btn ${d.root === i ? 'active t-blue' : ''}" data-dr-root="${i}">${nm}</button>`).join('');
-  const octBtns = [1, 2, 3, 4].map(o => `<button type="button" class="p-btn ${d.oct === o ? 'active t-cyan' : ''}" data-dr-oct="${o}">OCT ${o}</button>`).join('');
-  const ffbCols = FFB_LABELS.map((lbl, i) => `
-    <div class="st-ffb-col" data-dr-band="${i}" title="${FFB_FREQS[i]} Hz — drag or click">
-      <div class="st-ffb-track"><div class="st-ffb-fill" style="height:${Math.round(d.bands[i] * 100)}%"></div></div>
-      <span class="st-ffb-lbl">${lbl}</span>
-    </div>`).join('');
-
-  const sliderRow = (key, label, val, min, max, step, fmt) => `
-    <div class="st-param-row">
-      <span class="st-param-lbl">${label}</span>
-      <div class="st-param-bar" data-dr-bar="${key}" data-min="${min}" data-max="${max}" data-step="${step}">
-        <div class="st-param-fill" style="width:${Math.round(((val - min) / (max - min)) * 100)}%"></div>
-      </div>
-      <span class="st-param-val" data-dr-val="${key}">${fmt(val)}</span>
-    </div>`;
-
-  container.innerHTML = `
-    <div class="st-wrap">
-      <div class="raw-fux-banner">
-        <div class="raw-fux-goal">
-          <div class="raw-card-title">DRONE LAB · 4-VOICE SPECTRAL ENGINE + 12-BAND FIXED FILTER BANK</div>
-          <div class="raw-fux-ask">Root: ${NOTE_NAMES[d.root]}${d.oct} (${midiToHz((d.oct + 1) * 12 + d.root).toFixed(1)} Hz) — Shifting the pitch moves the drone across the stationary filter bands.</div>
-        </div>
-        <div class="raw-cluster">
-          <button type="button" class="p-btn ${d.running ? 'active t-red' : 't-green'}" data-dr-act="toggle">${d.running ? 'STOP DRONE' : 'DRONE ON'}</button>
-          <button type="button" class="p-btn t-blue" data-dr-act="commit">COMMIT TO TIMELINE</button>
-        </div>
-      </div>
-      <div class="raw-cluster">${presetBtns}</div>
-      <div class="st-drone-grid">
-        <div class="raw-card">
-          <div class="raw-card-title">LIVE OSCILLOSCOPE & SPECTRUM</div>
-          <canvas id="st-drone-cvs" class="st-canvas" width="600" height="190"></canvas>
-          <div class="raw-card-title">ROOT PITCH & OCTAVE</div>
-          <div class="raw-cluster">${pitchBtns}</div>
-          <div class="raw-cluster">${octBtns}</div>
-        </div>
-        <div class="raw-card">
-          <div class="raw-card-title">VOICE MIX & MODULATION</div>
-          ${sliderRow('v0', 'FUND', d.voices[0], 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('v1', 'FIFTH', d.voices[1], 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('v2', 'SUB -1', d.voices[2], 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('v3', 'SHIMMER', d.voices[3], 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('noise', 'PINK NOISE', d.noise, 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('detune', 'BEATING', d.detune, 0, 40, 0.5, v => v.toFixed(1) + 'ct')}
-          ${sliderRow('lfoRate', 'SWELL HZ', d.lfoRate, 0.04, 1.5, 0.01, v => v.toFixed(2) + 'Hz')}
-          ${sliderRow('lfoDepth', 'SWELL AMT', d.lfoDepth, 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('drive', 'DRIVE', d.drive, 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-          ${sliderRow('space', 'SPACE', d.space, 0, 1, 0.01, v => Math.round(v * 100) + '%')}
-        </div>
-      </div>
-      <div class="raw-card">
-        <div class="raw-card-title">914 FIXED FILTER BANK (125 Hz — 5.6 kHz) · CLICK OR DRAG BANDS</div>
-        <div class="st-ffbank">${ffbCols}</div>
-      </div>
-    </div>`;
-
-  // Bind preset / root / oct / actions
-  container.querySelectorAll('[data-dr-preset]').forEach(btn => btn.addEventListener('click', () => {
-    const p = DRONE_PRESETS.find(x => x.id === btn.getAttribute('data-dr-preset'));
-    if (!p) return;
-    d.presetId = p.id; d.root = p.root; d.oct = p.oct; d.voices = p.voices.slice();
-    d.noise = p.noise; d.detune = p.detune; d.lfoRate = p.lfoRate; d.lfoDepth = p.lfoDepth;
-    d.drive = p.drive; d.space = p.space; d.bands = p.bands.slice();
-    syncDroneParams();
-    mountDroneLab(container, host);
-  }));
-  container.querySelectorAll('[data-dr-root]').forEach(btn => btn.addEventListener('click', () => {
-    d.root = Number(btn.getAttribute('data-dr-root')) || 0;
-    syncDroneParams();
-    mountDroneLab(container, host);
-  }));
-  container.querySelectorAll('[data-dr-oct]').forEach(btn => btn.addEventListener('click', () => {
-    d.oct = Number(btn.getAttribute('data-dr-oct')) || 2;
-    syncDroneParams();
-    mountDroneLab(container, host);
-  }));
-  container.querySelectorAll('[data-dr-act]').forEach(btn => btn.addEventListener('click', () => {
-    const act = btn.getAttribute('data-dr-act');
-    if (act === 'toggle') {
-      if (d.running) stopDroneAudio(); else startDroneAudio();
-      mountDroneLab(container, host);
-    } else if (act === 'commit' && host && host.commitNotes) {
-      const m = (d.oct + 1) * 12 + d.root;
-      const notes = [{ s: 0, n: m, l: 64, v: 98 }];
-      if (d.voices[1] > 0.2) notes.push({ s: 0, n: m + 7, l: 64, v: Math.round(d.voices[1] * 92) });
-      if (d.voices[2] > 0.2) notes.push({ s: 0, n: Math.max(24, m - 12), l: 64, v: Math.round(d.voices[2] * 96) });
-      host.commitNotes('DRONE ' + NOTE_NAMES[d.root], notes, 64);
-    }
-  }));
-
-  // Click/drag 12-band Fixed Filter Bank
-  const setBandFromEvent = (col, ev) => {
-    const i = Number(col.getAttribute('data-dr-band'));
-    const trk = col.querySelector('.st-ffb-track');
-    const r = trk.getBoundingClientRect();
-    const val = clamp(1 - (ev.clientY - r.top) / Math.max(1, r.height), 0.02, 1);
-    d.bands[i] = val;
-    const fill = col.querySelector('.st-ffb-fill');
-    if (fill) fill.style.height = Math.round(val * 100) + '%';
-    syncDroneParams();
-  };
-  container.querySelectorAll('.st-ffb-col').forEach(col => {
-    let down = false;
-    col.addEventListener('pointerdown', ev => { down = true; col.setPointerCapture(ev.pointerId); setBandFromEvent(col, ev); });
-    col.addEventListener('pointermove', ev => { if (down) setBandFromEvent(col, ev); });
-    col.addEventListener('pointerup', () => { down = false; });
-  });
-
-  // Click/drag horizontal parameter bars (flat minimal sliders — zero <input type="range">)
-  const setParamFromEvent = (bar, ev) => {
-    const k = bar.getAttribute('data-dr-bar');
-    const min = Number(bar.getAttribute('data-min'));
-    const max = Number(bar.getAttribute('data-max'));
-    const r = bar.getBoundingClientRect();
-    const t = clamp((ev.clientX - r.left) / Math.max(1, r.width), 0, 1);
-    const val = min + (max - min) * t;
-    if (k === 'v0') d.voices[0] = val;
-    else if (k === 'v1') d.voices[1] = val;
-    else if (k === 'v2') d.voices[2] = val;
-    else if (k === 'v3') d.voices[3] = val;
-    else d[k] = val;
-    const fill = bar.querySelector('.st-param-fill');
-    if (fill) fill.style.width = Math.round(t * 100) + '%';
-    const lbl = container.querySelector(`[data-dr-val="${k}"]`);
-    if (lbl) lbl.textContent = k === 'detune' ? val.toFixed(1) + 'ct' : k === 'lfoRate' ? val.toFixed(2) + 'Hz' : Math.round(val * 100) + '%';
-    syncDroneParams();
-  };
-  container.querySelectorAll('.st-param-bar').forEach(bar => {
-    let down = false;
-    bar.addEventListener('pointerdown', ev => { down = true; bar.setPointerCapture(ev.pointerId); setParamFromEvent(bar, ev); });
-    bar.addEventListener('pointermove', ev => { if (down) setParamFromEvent(bar, ev); });
-    bar.addEventListener('pointerup', () => { down = false; });
-  });
-
-  // Start 60fps scope/spectrum loop
-  const cvs = container.querySelector('#st-drone-cvs');
-  const ctx2d = cvs ? cvs.getContext('2d') : null;
-  const waveBuf = new Uint8Array(256);
-  const draw = () => {
-    if (!container.isConnected || runtime.activeApp !== 'drone') return;
-    if (ctx2d) {
-      const w = cvs.width, h = cvs.height;
-      ctx2d.fillStyle = '#0E141A';
-      ctx2d.fillRect(0, 0, w, h);
-      ctx2d.strokeStyle = '#25313D';
-      ctx2d.lineWidth = 1;
-      for (let gx = 0; gx < w; gx += 60) { ctx2d.beginPath(); ctx2d.moveTo(gx, 0); ctx2d.lineTo(gx, h); ctx2d.stroke(); }
-      ctx2d.beginPath(); ctx2d.moveTo(0, h / 2); ctx2d.lineTo(w, h / 2); ctx2d.stroke();
-
-      // Background filter bank envelope bars
-      const bw = w / 12;
-      d.bands.forEach((b, i) => {
-        ctx2d.fillStyle = d.running ? 'rgba(255,184,0,0.18)' : 'rgba(130,150,170,0.12)';
-        const bh = b * (h - 24);
-        ctx2d.fillRect(i * bw + 4, h - bh, bw - 8, bh);
-      });
-
-      ctx2d.strokeStyle = d.running ? '#3FE07D' : '#FFB800';
-      ctx2d.lineWidth = 2.5;
-      ctx2d.beginPath();
-      if (d.running && d.nodes && d.nodes.analyser) {
-        d.nodes.analyser.getByteTimeDomainData(waveBuf);
-        for (let i = 0; i < waveBuf.length; i++) {
-          const x = (i / (waveBuf.length - 1)) * w;
-          const y = (waveBuf[i] / 255) * h;
-          if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
-        }
-      } else {
-        d.phase += 0.04 + d.lfoRate * 0.05;
-        for (let i = 0; i <= 120; i++) {
-          const x = (i / 120) * w;
-          const ph = (i / 120) * Math.PI * 6 + d.phase;
-          const y = h / 2 + (Math.sin(ph) * d.voices[0] + Math.sin(ph * 1.5 + 0.4) * d.voices[1] * 0.6 + Math.sin(ph * 0.5) * d.voices[2] * 0.7) * (h * 0.16);
-          if (i === 0) ctx2d.moveTo(x, y); else ctx2d.lineTo(x, y);
-        }
-      }
-      ctx2d.stroke();
-      ctx2d.fillStyle = d.running ? '#3FE07D' : '#9AA7B4';
-      ctx2d.font = 'bold 11px monospace';
-      ctx2d.fillText(d.running ? 'LIVE AUDIO ACTIVE' : 'PREVIEW (PRESS DRONE ON)', 12, 18);
-    }
-    runtime.raf = requestAnimationFrame(draw);
-  };
-  runtime.raf = requestAnimationFrame(draw);
 }
 
 // ============================================================================
@@ -1644,7 +1243,7 @@ function mountStudioStage(container, appId, host) {
   const id = appId || 'gallery';
   if (runtime.activeApp !== id) {
     clearRafAndTimers();
-    if (id !== 'drone') stopDroneAudio();
+    if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
     if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   } else {
     clearRafAndTimers();
@@ -1653,7 +1252,7 @@ function mountStudioStage(container, appId, host) {
   if (id === 'room' && root.S88StudioRunner && root.S88StudioRunner.mountRoom) {
     root.S88StudioRunner.mountRoom(container, (host && host.getActiveRoom) ? host.getActiveRoom() : {}, host);
   }
-  else if (id === 'drone') mountDroneLab(container, host);
+  else if (id === 'drone') root.S88DroneLab.mount(container, host); // (ui/drone-lab.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);
   else if (id === 'life') mountLife(container, host);
@@ -1667,7 +1266,6 @@ function mountStudioStage(container, appId, host) {
 
 root.S88StudioLabs = {
   APPS,
-  DRONE_PRESETS,
   VISUAL_MODES,
   VISUAL_PALETTES,
   SUBWAY_STATIONS,

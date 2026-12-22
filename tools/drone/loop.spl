@@ -1,0 +1,98 @@
+# The Drone Lab's feedback loop: one voice into itself, through a delay tuned to its note and through a ringing filter.
+# Both paths meet in one rounded limit, so whatever the knobs say the loop adds at most one full scale.
+effect "DRONE LOOP"
+  about "A voice fed back through a tuned delay and a ringing filter."
+  knob DELAY = 0
+  knob TUNE = 50
+  knob TONE = 60
+  knob HOWL = 0
+  knob CUTOFF = 50
+  faceplate "Drone loop"
+  meter level
+  control DELAY "Delay" linear 0 100 "%" "How much of the tuned delay comes back."
+  control TUNE "Tune" linear -24 24 "st" "The delay's pitch, from the voice's note."
+  control TONE "Tone" exp 200 12000 "Hz" "Darkens what goes round."
+  control HOWL "Filter" linear 0 100 "%" "How hard the filter rings on its own output."
+  control CUTOFF "Cutoff" exp 60 6000 "Hz" "Where the filter rings."
+  picture response
+  handle TUNE across
+  handle DELAY up
+
+  line loopL = 0.25
+  line loopR = 0.25
+  state amount = 0
+  state ring = 0
+  state period = 0
+  state note = 45
+  state dark1 = 0
+  state dark2 = 0
+  state old1 = 0
+  state old2 = 0
+  state a1 = 0
+  state a2 = 0
+  state b1 = 0
+  state b2 = 0
+  state dc1 = 0
+  state dc2 = 0
+
+  def bend(x)
+    return x / sqrt(1 + x * x)
+  end
+
+  # The amounts and the pitch glide, and with no note held the loop is let go.
+  let slow = 40 / sr
+  let ease = slow
+  if trackGate < 0.5
+    ease = 4 / sr
+  end
+  if trackNote >= 0
+    note = trackNote
+  end
+  amount = amount + (DELAY * trackGate * 1.15 - amount) * ease
+  ring = ring + (HOWL * trackGate - ring) * ease
+  let hz = 440 * pow(2, (note + 48 * TUNE - 24 - 69) / 12)
+  let want = sr / hz
+  if period < 1
+    period = want
+  end
+  period = period + (want - period) * slow
+
+  # The tone control's own delay comes off the line, so the loop stays in tune.
+  let a = 1 - exp(-6.2831853 * 200 * pow(2, 5.907 * TONE) / sr)
+  let lag = (1 - a) / a
+  let g = prewarp(60 * pow(2, 6.644 * CUTOFF))
+  let damping = 0.12
+  let loss = g + damping
+  let solve = 1 / (1 + g * loss)
+  let settle = 50 / sr
+  let trim = 1 / (1 + 1.1 * (amount + ring))
+
+  let backL = tapSamples(loopL, clamp(period - lag, 2, 11000))
+  let backR = tapSamples(loopR, clamp(period * 1.0017 - lag, 2, 11000))
+  dark1 = dark1 + (backL - dark1) * a
+  dark2 = dark2 + (backR - dark2) * a
+
+  let highL = (old1 - a1 * loss - a2) * solve
+  let bandL = highL * g + a1
+  a1 = bandL + highL * g
+  let lowL = bandL * g + a2
+  a2 = lowL + bandL * g
+  let highR = (old2 - b1 * loss - b2) * solve
+  let bandR = highR * g + b1
+  b1 = bandR + highR * g
+  let lowR = bandR * g + b2
+  b2 = lowR + bandR * g
+
+  let sumL = bend(dark1 * amount + bandL * damping * ring * 1.6)
+  let sumR = bend(dark2 * amount + bandR * damping * ring * 1.6)
+  dc1 = dc1 + (sumL - dc1) * settle
+  dc2 = dc2 + (sumR - dc2) * settle
+  let outL = left + sumL - dc1
+  let outR = right + sumR - dc2
+  old1 = outL
+  old2 = outR
+  write(loopL, bend(outL))
+  write(loopR, bend(outR))
+  left = outL * trim
+  right = outR * trim
+end

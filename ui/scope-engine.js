@@ -9,7 +9,9 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 const LOG_MIN_HZ = 20;
 const LOG_MAX_HZ = 20000;
 const LOG_SPAN = Math.log10(LOG_MAX_HZ / LOG_MIN_HZ);
-const MAX_BINS = 1024;
+// One analyzer: its settings, peaks and trails are its own. MAX_BINS is the finest spectrum it draws (S88Scope draws 1024;
+// S88Scope.make(n) is another beside it).
+function make(MAX_BINS) {
 const GHOST_CAP = 3;
 const GHOST_LEN = 512;
 const MODES = ['dual', 'wave', 'spec', 'xy', 'quad'];
@@ -621,8 +623,14 @@ function drawSpectrum(g, rect, data, info, pal, compact, asBackdrop) {
     const innerH = Math.max(4, h - padB - 4);
     const baseY = y + h - padB;
 
+    const fine = nb > 1024, stepUp = Math.pow(10, LOG_SPAN / steps); // (a fine spectrum: a step shows the strongest bin it covers)
     const sampleBinAtHz = (arr, hz) => {
       const fIdx = hz / binHz;
+      if (fine && fIdx * (stepUp - 1) > 1) {
+        let m = 0;
+        for (let i = clamp(Math.floor(fIdx), 1, nb - 1), to = Math.min(nb - 1, Math.floor(fIdx * stepUp)); i <= to; ++i) if (arr[i] > m) m = arr[i];
+        return m;
+      }
       const i0 = clamp(Math.floor(fIdx), 1, nb - 1);
       const i1 = Math.min(nb - 1, i0 + 1);
       const frac = clamp(fIdx - i0, 0, 1);
@@ -717,7 +725,7 @@ function drawGoniometer(g, rect, data, info, pal, compact) {
   g.textAlign = 'center';
   g.fillText('L', cx - rad * 0.84, cy - rad * 0.78);
   g.fillText('R', cx + rad * 0.84, cy - rad * 0.78);
-  if (!compact) g.fillText('M', cx, cy - rad - 6);
+  if (!compact) g.fillText('M', cx, Math.max(y + 5, cy - rad - 6));
 
   // 45° rotated M/S Lissajous trace
   const l = data && (data.l || data.mono);
@@ -941,7 +949,7 @@ function updateModalTelemetry(info) {
   set('dyn', 'GLUE -' + glueSum.toFixed(1) + 'dB' + (info.limGr > 0.05 ? ' · LIM -' + info.limGr.toFixed(1) : ''), glueSum > 4 ? 'warn' : '');
 }
 
-window.S88Scope = {
+return {
   state,
   MODES,
   MINI_MODES,
@@ -956,4 +964,6 @@ window.S88Scope = {
   fmtDb,
   getPalette,
 };
+}
+window.S88Scope = Object.assign(make(1024), { make });
 })();

@@ -1,0 +1,338 @@
+// THE DRONE LAB: four voices held on an engine of their own (S88Web.engine), so the project plays on and keeps its tracks.
+// The sound is ui/drone-voices.js; this is its page: the pictures, a card a voice (its wave cube, its feedback cube, two
+// inserts), the bank of bands, and KEEP, which puts the four voices in the song as tracks.
+// The cube is the Studio's own (the Sound page's, drawn from the song there), here for any three values.
+// Defines window.S88DroneLab {mount, stop, runtime}.
+'use strict';
+(function (root) {
+const D = root.S88DroneVoices;
+const COLORS = ['#1D5BFF', '#E52521', '#00A859', '#7B2CBF'];
+const FONT = 'ui-monospace, SFMono-Regular, Menlo, monospace';
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const pct = v => Math.round(v) + '%', signed = (v, u = '') => (v > 0 ? '+' : '') + v + u;
+const lab = { state: D ? D.preset('cab55') : null, run: null, busy: false, say: '', box: null, host: null, timer: 0, raf: 0 };
+const st = () => lab.state;
+
+// ============================================================================ the sound
+async function start() {
+  if (lab.run || lab.busy) return;
+  const job = lab.busy = {}; lab.say = ''; head();
+  let engine = null;
+  try {
+    const run = { status: null, sent: D.allValues(st()), notes: st().voices.map(v => D.pitch(st(), v).note), pending: 0 };
+    engine = await root.S88Web.engine({ status: s => { run.status = s; }, failed: () => { if (lab.run === run) { lab.run = null; lab.say = 'THE SOUND STOPPED'; head(); } } });
+    if (lab.busy !== job) { engine.dispose(); return; } // (left, or stopped, while it loaded)
+    const ac = engine.context, song = D.song(st()); song.bpm = (root.S88.song && root.S88.song.bpm) || 120;
+    run.sent = D.allValues(st()); run.notes = st().voices.map(v => D.pitch(st(), v).note);
+    const gain = ac.createGain(), split = ac.createChannelSplitter(2), tap = (size, smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; };
+    gain.gain.value = 0; engine.node.connect(gain); gain.connect(ac.destination); gain.connect(split);
+    Object.assign(run, { engine, gain, ac, whole: tap(32768, 0.55), left: tap(4096, 0), right: tap(4096, 0) });
+    gain.connect(run.whole); split.connect(run.left, 0); split.connect(run.right, 1);
+    run.db = new Float32Array(run.whole.frequencyBinCount); run.bins = new Uint8Array(run.whole.frequencyBinCount);
+    run.l = new Float32Array(4096); run.r = new Float32Array(4096); run.mono = new Float32Array(4096);
+    if ((await engine.call('setSong', JSON.stringify(song))) !== true) throw new Error('song');
+    if (lab.busy !== job) { engine.dispose(); return; }
+    engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); // (the clock, for the inserts that keep time)
+    run.notes.forEach((n, k) => engine.call('noteOn', k, n, 100));
+    gain.gain.setTargetAtTime(1, ac.currentTime, 0.12);
+    lab.run = run; lab.busy = false; push();
+  } catch (e) {
+    if (engine) engine.dispose();
+    if (lab.busy === job) { lab.busy = false; lab.say = 'THE SOUND DID NOT START'; }
+    if (root.console) root.console.error(e);
+  }
+  head();
+}
+function stop() {
+  lab.busy = false;
+  const r = lab.run; lab.run = null;
+  if (r) {
+    clearTimeout(r.pending);
+    r.gain.gain.cancelScheduledValues(r.ac.currentTime); r.gain.gain.setTargetAtTime(0, r.ac.currentTime, 0.06);
+    setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 500);
+  }
+  head();
+}
+// the state moved: the engine told, about 30 times a second at most. A cube's waves are swapped with the voice down (dip)
+function push() { const r = lab.run; if (r && !r.pending) r.pending = setTimeout(send, 30); }
+function send() {
+  const r = lab.run, s = st(); if (!r) return;
+  r.pending = 0;
+  const now = D.allValues(s), moved = D.changes(r.sent, now), swapped = [...new Set(moved.filter(([p]) => p[p.length - 1] === 'table').map(([p]) => p[1]))];
+  if (swapped.length && !r.dipped) { r.dipped = swapped; r.engine.call('setValues', swapped.map(k => [['tracks', k, 'level'], 0])); r.pending = setTimeout(send, 90); return; }
+  const back = (r.dipped || []).map(k => now.find(([p]) => p[0] === 'tracks' && p[1] === k && p[2] === 'level')); r.dipped = null;
+  if (moved.length || back.length) r.engine.call('setValues', moved.concat(back));
+  r.sent = now;
+  s.voices.forEach((v, k) => { const n = D.pitch(s, v).note, was = r.notes[k]; if (n === was) return; r.engine.call('noteOn', k, n, 100); r.engine.call('noteOff', k, was, 64); r.notes[k] = n; });
+}
+function keep() {
+  const Doc = root.S88Doc, song = root.S88.song; if (!Doc || !song) return;
+  const n = song.tracks.length, k = D.keep(st(), song, root.S88Ops, root.S88Edits);
+  lab.full = !!k.full;
+  if (k.error) lab.say = k.error;
+  else if (Doc.dispatch(k.ops, { label: 'KEEP DRONE' })) { lab.say = 'KEPT ON TRACKS ' + (n + 1) + ' TO ' + (n + 4); if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender(); }
+  else lab.say = 'THE SONG DID NOT TAKE IT';
+  head();
+}
+
+function asSong() { // (one undo step: the song before comes back)
+  const Doc = root.S88Doc, was = root.S88.song; lab.full = false;
+  lab.say = Doc.load(D.newSong(st(), root.S88Edits, was ? was.bpm : 120), { undoable: true, label: 'DRONE SONG' }) ? 'OPENED. UNDO BRINGS YOUR SONG BACK' : 'THE SONG DID NOT OPEN';
+  if (lab.host && lab.host.scheduleRender) lab.host.scheduleRender();
+  head();
+}
+
+// ============================================================================ controls
+function el(parent, tag, cls, text) { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; if (parent) parent.append(x); return x; }
+function button(parent, text, tone, on, act) { const b = el(parent, 'button', 'p-btn' + (on ? ' active' : '') + (tone ? ' ' + tone : ''), text); b.type = 'button'; b.onclick = act; return b; }
+// the Studio's infoslider on one value of an object
+function slider(parent, label, o, key, lo, hi, show, { step = 1, def, color = '#FFB800', spread, done } = {}) {
+  const x = el(parent, 'div', 'p-slider isl' + (spread ? ' spread' : ''));
+  x.setAttribute('role', 'slider'); x.tabIndex = 0; x.setAttribute('aria-label', label); x.setAttribute('aria-valuemin', lo); x.setAttribute('aria-valuemax', hi);
+  el(x, 'div', 'isl-fill').style.background = color;
+  const m = el(x, 'div', 'p-slider-meta'); el(m, 'span', 'isl-txt', label); el(m, 'span', 'isl-val');
+  root.S88Studio.attachInfoSlider(x, { lbl: label, val: o[key], lo, hi, step, def: def == null ? o[key] : def, format: show, update: v => { o[key] = v; if (done) done(v); push(); } });
+  return x;
+}
+function menu(parent, label, items, at, pick) {
+  const s = el(parent, 'select', 'p-menu dl-menu'); s.setAttribute('aria-label', label);
+  s.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(''); s.value = String(at);
+  s.onchange = () => pick(s.value); return s;
+}
+function fit(cvs) {
+  const w = cvs.clientWidth, h = cvs.clientHeight, k = Math.min(2, root.devicePixelRatio || 1); if (!w || !h) return null;
+  if (cvs.width !== Math.round(w * k) || cvs.height !== Math.round(h * k)) { cvs.width = Math.round(w * k); cvs.height = Math.round(h * k); }
+  const g = cvs.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return { g, w, h };
+}
+// A cube for three values 0..1: drag the square across the slice it stands on, the rail for the slice's height. Arrow keys
+// move X and Y, with Shift Z; a double click puts it in the middle. pane(g, w, h, at, live) draws the right side.
+function cube(parent, { label, axes, color, get, set, live, pane }) {
+  const box = el(parent, 'div', 'dl-cube'), cvs = el(box, 'canvas', 'dl-cube-3d'), side = pane && el(box, 'canvas', 'dl-cube-pane');
+  cvs.tabIndex = 0; cvs.setAttribute('role', 'group');
+  cvs.title = 'Drag in the cube: ' + axes[0] + ' and ' + axes[1] + '. Drag the rail: ' + axes[2] + '. Double-click: the middle';
+  const RAIL = 18;
+  const shape = (w, h) => { const cw = w - RAIL, edge = Math.max(14, Math.min((cw - 14) / 1.732, (h - 30) / 2)), sx = edge * 0.866, sy = edge * 0.5, cx = cw / 2, cy = h / 2;
+    return { cw, sx, sy, sz: edge, cx, cy, at: (x, y, z) => [cx + (x - y) * sx, cy + (x + y - 1) * sy - (z - 0.5) * edge] }; };
+  const name = () => { const v = get(); cvs.setAttribute('aria-label', label + ': ' + axes.map((a, i) => a + ' ' + pct(v[i] * 100)).join(', ')); };
+  let key = '';
+  const paint = () => {
+    const at = get(), now = (live && live()) || at, f = fit(cvs), next = [...at, ...now].map(v => v.toFixed(3)).join() + (f ? f.w + 'x' + f.h : '');
+    const p2 = side && fit(side); if (p2 && (next !== key || pane.always)) { p2.g.fillStyle = '#FFF'; p2.g.fillRect(0, 0, p2.w, p2.h); pane(p2.g, p2.w, p2.h, at, now); }
+    if (!f || next === key) return; key = next;
+    const { g, w, h } = f, S = shape(w, h), P = S.at, line = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+    const c = [P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)];
+    g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#B8B4A8'; g.lineWidth = 1.2; g.setLineDash([2, 2]); for (const [a, b] of [[0, 1], [0, 3], [0, 4]]) line(c[a], c[b]); g.setLineDash([]);
+    const z = now[2], q = [P(0, 0, z), P(1, 0, z), P(1, 1, z), P(0, 1, z)];
+    g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.globalAlpha = 0.2; g.fillStyle = color; g.fill(); g.globalAlpha = 1; g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
+    line(P(now[0], 0, z), P(now[0], 1, z)); line(P(0, now[1], z), P(1, now[1], z));
+    g.strokeStyle = '#111'; for (const [a, b] of [[1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 4], [1, 5], [2, 6], [3, 7]]) line(c[a], c[b]);
+    const o = P(...now), fl = P(now[0], now[1], 0); g.strokeStyle = '#4A4A44'; g.lineWidth = 1; g.setLineDash([2, 2]); line(o, fl); g.setLineDash([]);
+    if (live && now !== at) { const s = P(...at); g.strokeStyle = '#111'; g.lineWidth = 1.4; g.strokeRect(s[0] - 4, s[1] - 4, 8, 8); }
+    g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.8; g.fillRect(o[0] - 4.5, o[1] - 4.5, 9, 9); g.strokeRect(o[0] - 4.5, o[1] - 4.5, 9, 9);
+    g.font = '800 9px ' + FONT; g.fillStyle = '#111'; g.textAlign = 'left'; g.fillText(axes[1], 4, h - 4); g.textAlign = 'right'; g.fillText(axes[0], S.cw - 4, h - 4); g.fillText(axes[2], S.cw - 4, 10); g.textAlign = 'left';
+    const rx = S.cw + RAIL / 2, top = 9, bot = h - 9, ty = bot - z * (bot - top);
+    g.fillStyle = '#E8E5DC'; g.fillRect(S.cw, 0, RAIL, h); g.strokeStyle = '#111'; g.lineWidth = 1.5; line([S.cw, 0], [S.cw, h]); g.strokeStyle = '#8C887C'; g.lineWidth = 2; line([rx, top], [rx, bot]);
+    g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.6; g.fillRect(rx - 6, ty - 4, 12, 8); g.strokeRect(rx - 6, ty - 4, 12, 8);
+  };
+  const put = v => { set(v.map(x => clamp(x, 0, 1))); name(); paint(); push(); };
+  let drag = null;
+  const move = e => { const r = cvs.getBoundingClientRect(), S = shape(r.width, r.height), v = get(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (drag === 'rail') v[2] = (r.height - 9 - py) / (r.height - 18);
+    else { const u = (px - S.cx) / S.sx, t = (py - S.cy + (v[2] - 0.5) * S.sz) / S.sy; v[0] = (u + t + 1) / 2; v[1] = (t - u + 1) / 2; }
+    put(v); };
+  cvs.onpointerdown = e => { if (e.button) return; e.preventDefault(); cvs.focus({ preventScroll: true }); cvs.setPointerCapture(e.pointerId); drag = e.clientX - cvs.getBoundingClientRect().left > cvs.clientWidth - RAIL - 4 ? 'rail' : 'cube'; move(e); };
+  cvs.onpointermove = e => { if (drag) move(e); };
+  cvs.onpointerup = cvs.onpointercancel = () => { drag = null; };
+  cvs.ondblclick = () => put([0.5, 0.5, 0.5]);
+  cvs.onkeydown = e => { const x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowUp') - Number(e.key === 'ArrowDown'); if (!x && !y) return;
+    e.preventDefault(); e.stopPropagation(); const v = get(); if (e.shiftKey) v[2] += (x || y) * 0.04; else { v[0] += x * 0.04; v[1] += y * 0.04; } put(v); };
+  name(); lab.paint.push(paint);
+  return box;
+}
+
+// ============================================================================ a voice
+// the wave where the voice stands in its cube, two cycles; where it moves, the wave as it is now
+const wavePane = v => (g, w, h, at, now) => {
+  const M = root.S88, draw = (p, ink, thick) => { g.beginPath(); for (let i = 0; i <= w - 12; ++i) { const y = M.cubeAt(v.cube, p[0] * 127, p[1] * 127, (i / (w - 12) * 2) % 1, p[2] * 127); g[i ? 'lineTo' : 'moveTo'](6 + i, h / 2 - y * h * 0.38); } g.strokeStyle = ink; g.lineWidth = thick; g.stroke(); };
+  g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.stroke();
+  if (now !== at) draw(at, '#B8B4A8', 1.2);
+  draw(now, '#111', 2);
+};
+// what the delay and the filter bring out: the loop's response, 30 Hz to 12 kHz
+const loopPane = (v, color) => (g, w, h) => {
+  const f0 = D.pitch(st(), v).hz * Math.pow(2, v.tune / 12), a = 1 - Math.exp(-2 * Math.PI * 200 * Math.pow(2, 5.907 * v.tone / 100) / 48000), fc = 60 * Math.pow(2, 6.644 * v.cutoff / 100), amt = v.fbDelay * 0.0115, ring = v.fbFilter * 0.016;
+  g.strokeStyle = '#D4D1C7'; g.lineWidth = 1; g.beginPath(); for (const hz of [100, 1000, 10000]) { const x = Math.log(hz / 30) / Math.log(400) * w; g.moveTo(x, 0); g.lineTo(x, h); } g.moveTo(0, h * 0.72); g.lineTo(w, h * 0.72); g.stroke();
+  g.beginPath();
+  for (let i = 0; i <= w * 2; ++i) {
+    const hz = 30 * Math.pow(400, i / (w * 2)), om = 2 * Math.PI * hz / 48000, dr = 1 - (1 - a) * Math.cos(om), di = (1 - a) * Math.sin(om), dd = dr * dr + di * di, lr = a * dr / dd, li = -a * di / dd;
+    const lag = (1 - a) / a, ph = -om * Math.max(2, 48000 / f0 - lag), cr = Math.cos(ph), ci = Math.sin(ph), x = hz / fc - fc / hz, q = x / 0.12, bd = 1 + q * q;
+    const re = 1 - amt * (lr * cr - li * ci) - ring / bd, im = -amt * (lr * ci + li * cr) + ring * q / bd, db = clamp(-10 * Math.log10(re * re + im * im + 1e-3), -12, 27);
+    g[i ? 'lineTo' : 'moveTo'](i / 2, h * 0.72 - db * h * 0.024);
+  }
+  g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
+  g.font = '800 9px ' + FONT; g.fillStyle = '#6E6A5F'; g.fillText('100', Math.log(100 / 30) / Math.log(400) * w + 2, h - 4); g.fillText('1k', Math.log(1000 / 30) / Math.log(400) * w + 2, h - 4);
+};
+function insertSlot(card, v, i, color) {
+  const M = root.S88, x = v.ins[i], type = M.INSERT_TYPES.find(t => t.name === x.type) || M.INSERT_TYPES[0], box = el(card, 'div', 'dl-ins'), top = el(box, 'div', 'dl-row');
+  menu(top, 'Insert ' + (i + 1), M.INSERT_TYPES.filter(t => t.name !== 'USER' && t.name !== 'VOCODER').map(t => [t.name, t.name === 'OFF' ? 'INSERT ' + (i + 1) : t.name]), x.type, name => {
+    const t = M.INSERT_TYPES.find(q => q.name === name); v.ins[i] = D.slot({ type: name, mix: t.mix ?? 100, p: t.params.map(q => q.def) }); push(); draw(); });
+  if (x.type === 'OFF') return;
+  const on = button(top, x.on ? 'ON' : 'BYPASSED', x.on ? 't-green' : '', x.on, () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on);
+  if (Array.isArray(type.modes)) menu(top, 'Mode', type.modes.map((n, k) => [k, n]), x.mode, m => { x.mode = +m; push(); });
+  const P = type.params, show = (p, val) => p.list ? p.list[clamp(Math.round(val), 0, p.list.length - 1)] : Math.round(val), span = k => P[k].max - P[k].min;
+  if (P.length >= 3) cube(box, { label: x.type, axes: P.slice(0, 3).map(p => p.label.slice(0, 11)), color, get: () => [0, 1, 2].map(k => (x.p[k] - P[k].min) / span(k)),
+    set: n => n.forEach((q, k) => { const r = P[k].min + q * span(k); x.p[k] = P[k].list ? Math.round(r) : r; }),
+    pane: (g, w, h) => { g.font = '800 10px ' + FONT; P.slice(0, 3).forEach((p, k) => { const y = 16 + k * (h - 8) / 3; g.fillStyle = '#6E6A5F'; g.fillText(p.label, 6, y, w - 12); g.fillStyle = '#111'; g.fillText(String(show(p, x.p[k])), 6, y + 13, w - 12); }); } });
+  const row = el(box, 'div', 'dl-two');
+  P.slice(P.length >= 3 ? 3 : 0).forEach((p, k) => slider(row, p.label, x.p, (P.length >= 3 ? 3 : 0) + k, p.min, p.max, q => String(show(p, q)), { def: p.def, color }));
+  slider(row, 'MIX', x, 'mix', 0, 100, pct, { def: type.mix ?? 100, color });
+}
+function voiceCard(parent, k) {
+  const s = st(), v = s.voices[k], color = COLORS[k], card = el(parent, 'section', 'raw-card dl-voice'), nextName = 'TO ' + ((k + 1) % 4 + 1);
+  card.setAttribute('aria-label', 'Voice ' + (k + 1)); card.style.setProperty('--dl', color);
+  const top = el(card, 'div', 'dl-row dl-head'); el(top, 'span', 'dl-num', k + 1); const pitch = el(top, 'span', 'dl-pitch'), meter = el(el(top, 'span', 'dl-meter'), 'i');
+  const label = () => { const p = D.pitch(s, v), n = D.noteName(p.hz); pitch.textContent = n.name + ' ' + p.hz.toFixed(1) + ' Hz'; };
+  label(); lab.labels.push(label); lab.meters.push(meter);
+  const mute = button(top, 'MUTE', 't-red', v.mute, () => { v.mute = v.mute ? 0 : 1; push(); draw(); }), solo = button(top, 'SOLO', 't-amber', v.solo, () => { v.solo = v.solo ? 0 : 1; push(); draw(); });
+  mute.setAttribute('aria-pressed', !!v.mute); solo.setAttribute('aria-pressed', !!v.solo);
+  menu(card, 'Wave cube', D.CUBES.map(n => [n, n]), v.cube, n => { v.cube = n; push(); draw(); });
+  cube(card, { label: 'Wave', axes: ['X', 'Y', 'Z'], color, get: () => [v.x / 127, v.y / 127, v.z / 127], set: n => { [v.x, v.y, v.z] = n.map(q => q * 127); },
+    live: () => { const p = lab.run && lab.run.status && lab.run.status.tablePos && lab.run.status.tablePos[k]; return p ? p.map(q => q / 127) : null; }, pane: wavePane(v) });
+  const a = el(card, 'div', 'dl-two');
+  slider(a, 'RATIO', v, 'ratio', 0, D.RATIOS.length - 1, i => D.RATIOS[i][0], { def: 4, color, done: labels });
+  slider(a, 'FINE', v, 'fine', -50, 50, q => signed(q, 'ct'), { step: 0.5, def: 0, color, spread: false, done: labels });
+  slider(a, 'LEVEL', v, 'level', 0, 100, pct, { def: 80, color });
+  slider(a, 'PAN', v, 'pan', -100, 100, q => q ? (q < 0 ? 'L' : 'R') + Math.abs(q) : 'C', { def: 0, color });
+  slider(a, 'MOVE', v, 'move', 0, 100, pct, { def: 25, color });
+  slider(a, 'RATE', v, 'rate', 0, 100, q => (0.02 * Math.pow(2, 12 * q * 0.74 / 127)).toFixed(2) + 'Hz', { def: 30, color });
+  slider(a, 'SWELL', v, 'swell', 0, 100, pct, { def: 20, color });
+  slider(a, 'NOISE', v, 'noise', 0, 100, pct, { def: 0, color });
+  el(card, 'div', 'dl-sub', 'FEEDBACK');
+  const pane = loopPane(v, color); pane.always = true;
+  cube(card, { label: 'Feedback', axes: ['PITCH', 'DELAY', 'FILTER'], color, get: () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100], set: n => { [v.fbPitch, v.fbDelay, v.fbFilter] = n.map(q => q * 100); }, pane });
+  const b = el(card, 'div', 'dl-two');
+  slider(b, 'TUNE', v, 'tune', -24, 24, q => signed(q, 'st'), { def: 0, color });
+  slider(b, 'TONE', v, 'tone', 0, 100, q => Math.round(200 * Math.pow(2, 5.907 * q / 100)) + 'Hz', { def: 60, color });
+  slider(b, 'CUTOFF', v, 'cutoff', 0, 100, q => Math.round(60 * Math.pow(2, 6.644 * q / 100)) + 'Hz', { def: 50, color });
+  slider(b, nextName, v, 'next', 0, 100, pct, { def: 0, color: COLORS[(k + 1) % 4] });
+  menu(b, 'How it goes into the next voice', D.NEXT_MODES.map(([n], i) => [i, nextName + ': ' + n]), v.nextMode, m => { v.nextMode = +m; push(); }).classList.add('dl-wide');
+  el(card, 'div', 'dl-sub', 'INSERTS');
+  insertSlot(card, v, 0, color); insertSlot(card, v, 1, color);
+}
+function bank(parent) {
+  const s = st(), card = el(parent, 'section', 'raw-card'); el(card, 'div', 'raw-card-title', 'FILTER BANK');
+  const row = el(card, 'div', 'st-ffbank');
+  D.BANDS.forEach((hz, i) => {
+    const name = hz < 1000 ? hz + '' : hz / 1000 + 'k', c = el(row, 'div', 'st-ffb-col'), fill = el(el(c, 'div', 'st-ffb-track'), 'div', 'st-ffb-fill'); el(c, 'span', 'st-ffb-lbl', name);
+    c.setAttribute('role', 'slider'); c.tabIndex = 0; c.setAttribute('aria-label', hz + ' Hz'); c.setAttribute('aria-orientation', 'vertical'); c.setAttribute('aria-valuemin', 0); c.setAttribute('aria-valuemax', 100);
+    const set = v => { s.bands[i] = clamp(v, 0, 1); fill.style.height = pct(s.bands[i] * 100); c.setAttribute('aria-valuenow', Math.round(s.bands[i] * 100)); push(); };
+    let down = false; const move = e => { const r = c.firstChild.getBoundingClientRect(); set(1 - (e.clientY - r.top) / r.height); };
+    c.onpointerdown = e => { down = true; c.setPointerCapture(e.pointerId); move(e); }; c.onpointermove = e => { if (down) move(e); }; c.onpointerup = c.onpointercancel = () => { down = false; };
+    c.onkeydown = e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); e.stopPropagation(); set(s.bands[i] + d * 0.05); } };
+    set(s.bands[i]);
+  });
+  const out = el(card, 'div', 'dl-three'), hundred = key => ({ get v() { return s[key] * 100; }, set v(x) { s[key] = x / 100; } });
+  slider(out, 'DRIVE', hundred('drive'), 'v', 0, 100, pct, { def: 0 }); slider(out, 'SPACE', hundred('space'), 'v', 0, 100, pct, { def: 50 }); slider(out, 'LEVEL', s, 'level', 0, 100, pct, { def: 80 });
+}
+
+// ============================================================================ the pictures
+const HEAT = (() => { const stops = [[11, 16, 20], [24, 44, 92], [29, 91, 255], [255, 184, 0], [255, 250, 235]]; return Array.from({ length: 256 }, (_, i) => { const u = i / 255 * 4, k = Math.min(3, Math.floor(u)), f = u - k; return stops[k].map((c, j) => Math.round(c + (stops[k + 1][j] - c) * f)); }); })();
+const LOW = 20, SPAN = Math.log(1000); // (20 Hz to 20 kHz)
+function scroll(p, r, t) { // the spectrogram: 20 columns a second, the newest at the right (a page drawn seldom catches up)
+  const c = p.cvs, f = fit(c); if (!f) return;
+  const W = Math.round(f.w), H = Math.round(f.h);
+  if (!p.mem || p.mem.width !== W || p.mem.height !== H) { p.mem = document.createElement('canvas'); p.mem.width = W; p.mem.height = H; const m = p.mem.getContext('2d'); m.fillStyle = '#0B1014'; m.fillRect(0, 0, W, H); }
+  const m = p.mem.getContext('2d');
+  if (r) {
+    const n = clamp(Math.round((t - (p.at || t - 50)) / 50), 1, 200); p.at = t;
+    m.drawImage(p.mem, -n, 0); const col = m.createImageData(n, H), hzBin = r.ac.sampleRate / r.whole.fftSize;
+    for (let y = 0; y < H; ++y) { const a = LOW * Math.exp(SPAN * (H - 1 - y) / H) / hzBin, b = LOW * Math.exp(SPAN * (H - y) / H) / hzBin; let v = -200; for (let i = Math.floor(a); i <= b && i < r.db.length; ++i) v = Math.max(v, r.db[i]);
+      const k = HEAT[clamp(Math.round((v + 98) * 3.6), 0, 255)]; for (let x = 0; x < n; ++x) col.data.set([k[0], k[1], k[2], 255], (y * n + x) * 4); }
+    m.putImageData(col, W - n, 0);
+  } else p.at = 0;
+  f.g.drawImage(p.mem, 0, 0, f.w, f.h); f.g.font = '700 9px ' + FONT; f.g.fillStyle = '#D8E3EC'; f.g.textBaseline = 'middle';
+  for (const hz of [100, 1000, 10000]) f.g.fillText(hz < 1000 ? hz + '' : hz / 1000 + 'k', 3, f.h * (1 - Math.log(hz / LOW) / SPAN));
+}
+function partials(p, r, pal) { // the strongest partials: the note each is nearest, how far off, in the colour of the voice it belongs to
+  const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h); if (!r) return;
+  const n = Math.max(3, Math.floor(h / 15)), list = D.partials(r.db, r.ac.sampleRate / r.whole.fftSize, n), s = st(), row = h / n;
+  const f0 = s.voices.map(v => D.heard(s, v) && v.level > 0 ? D.pitch(s, v).hz : 0);
+  g.font = '700 10px ' + FONT; g.textBaseline = 'middle';
+  list.reverse().forEach((q, i) => {
+    let who = -1, near = 30; f0.forEach((z, k) => { if (!z) return; const m = Math.max(1, Math.round(q.hz / z)); if (m > 24) return; const c = Math.abs(1200 * Math.log2(q.hz / (m * z))) + m * 0.4; if (c < near) { near = c; who = k; } });
+    const y = i * row, name = D.noteName(q.hz); g.fillStyle = who < 0 ? pal.muted : COLORS[who]; g.globalAlpha = 0.35; g.fillRect(0, y + 1, w * clamp((q.db + 80) / 70, 0.02, 1), row - 2); g.globalAlpha = 1; g.fillRect(0, y + 1, 3, row - 2);
+    g.fillStyle = pal.text; g.textAlign = 'left'; g.fillText(name.name, 8, y + row / 2); g.fillText(signed(name.cents), 38, y + row / 2); g.textAlign = 'right'; g.fillText(q.hz.toFixed(1), w - 4, y + row / 2); g.textAlign = 'left';
+  });
+}
+function beating(p, r, pal, t) { // each pair of voices: how fast they beat, as the swell it makes
+  const f = fit(p.cvs); if (!f) return; const { g, w, h } = f; g.fillStyle = pal.bg; g.fillRect(0, 0, w, h);
+  const s = st(), pairs = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], row = h / 6; g.font = '700 10px ' + FONT; g.textBaseline = 'middle';
+  pairs.forEach(([a, b], i) => {
+    const y = i * row + row / 2, on = [a, b].every(k => D.heard(s, s.voices[k]) && s.voices[k].level > 0), z = on && D.beats(D.pitch(s, s.voices[a]).hz, D.pitch(s, s.voices[b]).hz);
+    g.fillStyle = COLORS[a]; g.fillRect(4, y - 5, 5, 10); g.fillStyle = COLORS[b]; g.fillRect(10, y - 5, 5, 10); g.fillStyle = z ? pal.text : pal.muted; g.fillText((a + 1) + '·' + (b + 1), 20, y); g.textAlign = 'right'; g.fillText(z ? z.hz.toFixed(2) + ' Hz' : '—', w - 4, y); g.textAlign = 'left';
+    const x0 = 46, x1 = w - 62; if (!z || x1 - x0 < 20) return;
+    g.fillStyle = COLORS[a]; g.globalAlpha = 0.75; g.beginPath(); g.moveTo(x0, y); for (const d of [1, -1]) for (let j = 0; j <= 60; ++j) { const u = d > 0 ? j / 60 : 1 - j / 60, e = Math.abs(Math.cos(Math.PI * z.hz * ((r ? t : 0) - (1 - u) * 4))); g.lineTo(x0 + u * (x1 - x0), y - d * e * row * 0.36); } g.fill(); g.globalAlpha = 1;
+  });
+}
+function pictures(parent) {
+  const row = el(parent, 'div', 'dl-pics'), pic = (name, cls) => { const b = el(row, 'figure', 'dl-pic ' + cls), cvs = el(b, 'canvas'); el(b, 'figcaption', '', name); cvs.setAttribute('role', 'img'); cvs.setAttribute('aria-label', name); return { cvs }; };
+  lab.pics = { wave: pic('WAVEFORM', 'w5'), spec: pic('SPECTRUM', 'w7'), roll: pic('SPECTROGRAM', 'w5'), xy: pic('STEREO', 'w2'), part: pic('PARTIALS', 'w3'), beat: pic('BEATING', 'w2') };
+}
+const NONE = { mono: new Float32Array(1024), l: new Float32Array(1024), r: new Float32Array(1024), bins: new Uint8Array(1024), sampleRate: 48000 };
+let last = 0, slow = 0;
+function frame(t) {
+  lab.raf = root.requestAnimationFrame(frame);
+  if (!lab.box || !lab.box.isConnected || t - last < 30) return; last = t;
+  const r = lab.run, p = lab.pics, S = lab.scope || (lab.scope = root.S88Scope.make(16384)), pal = S.getPalette(), due = t - slow >= 50;
+  let data = NONE;
+  if (r) {
+    r.left.getFloatTimeDomainData(r.l); r.right.getFloatTimeDomainData(r.r); for (let i = 0; i < r.l.length; ++i) r.mono[i] = (r.l[i] + r.r[i]) / 2;
+    if (due) { r.whole.getFloatFrequencyData(r.db); for (let i = 0; i < r.db.length; ++i) r.bins[i] = clamp((r.db[i] + 100) * 2.9, 0, 255); }
+    data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate };
+  }
+  const info = S.analyzeFrame(data, 120, { nowMs: t });
+  S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
+  if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
+  beating(p.beat, r, pal, t / 1000);
+  for (const f of lab.paint) f();
+  const m = r && r.status && r.status.meters; lab.meters.forEach((e, k) => { e.style.width = pct(m ? clamp(Math.sqrt(m[k] || 0) * 110, 0, 100) : 0); });
+}
+
+// ============================================================================ the page
+function labels() { for (const f of lab.labels) f(); }
+function head() {
+  const h = lab.top; if (!h || !h.isConnected) return; h.textContent = '';
+  const on = !!lab.run;
+  button(h, lab.busy ? 'STARTING' : on ? 'STOP DRONE' : 'DRONE ON', on ? 't-red' : 't-green', on, () => lab.run || lab.busy ? stop() : start()).setAttribute('aria-pressed', on);
+  button(h, 'KEEP IN SONG', 't-blue', false, keep).title = 'Adds the four voices to the song as tracks';
+  const say = el(h, 'span', 'dl-say', lab.say); say.setAttribute('role', 'status');
+  if (lab.full) button(h, 'OPEN AS A NEW SONG', 't-blue', false, asSong);
+}
+function draw() {
+  const box = lab.box, s = st(); if (!box) return;
+  const focus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : null, card = focus && document.activeElement.closest('.dl-voice');
+  box.textContent = ''; lab.paint = []; lab.labels = []; lab.meters = [];
+  const wrap = el(box, 'div', 'st-wrap dl');
+  lab.top = el(wrap, 'div', 'raw-cluster dl-top'); head();
+  const pre = el(wrap, 'div', 'raw-cluster');
+  D.PRESETS.forEach(p => button(pre, p.name, 't-amber', s.preset === p.id, () => { lab.state = D.preset(p.id); push(); draw(); }));
+  const root12 = el(wrap, 'div', 'raw-cluster');
+  D.NOTES.forEach((n, i) => button(root12, n, 't-blue', s.root === i, () => { s.root = i; push(); draw(); }));
+  [1, 2, 3, 4].forEach(o => button(root12, 'OCT ' + o, 't-cyan', s.oct === o, () => { s.oct = o; push(); draw(); }));
+  pictures(wrap);
+  const four = el(wrap, 'div', 'dl-voices'); for (let k = 0; k < 4; ++k) voiceCard(four, k);
+  bank(wrap);
+  if (focus) { const name = card && card.getAttribute('aria-label'), at = name ? box.querySelector(`[aria-label="${name}"]`) : box, back = at && [...at.querySelectorAll('[aria-label]')].find(x => x.getAttribute('aria-label') === focus); if (back) back.focus({ preventScroll: true }); }
+}
+function mount(container, host) {
+  lab.box = container; lab.host = host || null; draw();
+  const M = root.S88;
+  if (!M.TABLE_ROM.some(x => x.name === 'VOWEL CUBE') && !lab.tables) lab.tables = M.loadTables().then(() => { if (lab.box === container && container.isConnected) draw(); }, () => { lab.tables = null; }); // (the waves the cubes show)
+  if (!lab.raf) lab.raf = root.requestAnimationFrame(frame);
+  if (!lab.timer) lab.timer = root.setInterval(() => { if (lab.box && !lab.box.isConnected && ++lab.gone > 2) unmount(); else if (lab.box && lab.box.isConnected) lab.gone = 0; }, 200); // (the page left without a word: silent)
+}
+function unmount() { stop(); root.cancelAnimationFrame(lab.raf); root.clearInterval(lab.timer); lab.raf = lab.timer = 0; lab.box = lab.top = null; lab.say = ''; lab.full = false; }
+root.S88DroneLab = { mount, stop: unmount, runtime: lab };
+})(typeof window !== 'undefined' ? window : globalThis);

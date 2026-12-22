@@ -101,6 +101,8 @@ interface S88BootScreenApi {
 // ======================================================================= the browser's backend (ui/web-backend.js; the native machine's src/machine/js/host.js): window.S88Web
 interface S88WebApi {
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
+  /** an engine of its own beside the project's, the wavetables in it, unconnected (web-backend.js) */
+  engine?(o?: { status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
