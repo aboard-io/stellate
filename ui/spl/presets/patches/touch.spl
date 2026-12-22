@@ -1,0 +1,73 @@
+# PATCHES: TOUCH, sounds each finger shapes for itself on an MPE controller (src/stellate88/Mpe.h). SLIDE (28) is about its
+# rest, PRESSURE (15) from none, BEND (29) in octaves: on a plain keyboard each plays as it is written, and answers the
+# channel's pressure and CC 74. Made into ui/presets/patches.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# The cube under one finger: slide goes across its Y, pressure into its Z and opens the filter.
+push(presets, patch({
+  name: "TOUCH CUBE", cat: "PAD",
+  patch: {
+    filter: 2, cut: 84, res: 14, width: 60,
+    ops: [{type: "TABLE", table: "ANALOG CUBE", pos: 48, posY: 64, posZ: 8, unison: 2, detune: 8, vel: 40, env: {a: 40, d: 1500, s: 88, r: 700}}],
+    mod: [
+      {src: 28, dst: "OP A TABLE Y", amt: 50},
+      {src: 15, dst: "OP A TABLE Z", amt: 90},
+      {src: 15, dst: "CUTOFF", amt: 28},
+      {src: 29, dst: "OP A TABLE X", amt: 40},
+    ],
+  },
+}))
+
+# A choir a finger opens: slide moves the vowel, pressure leans the singers in.
+push(presets, patch({
+  name: "TOUCH CHOIR", cat: "PAD",
+  patch: {
+    filter: 0,
+    ops: [{type: "TABLE", table: "CHOIR AAH CUBE", pos: 65, posY: 40, posZ: 30, unison: 2, detune: 7, vel: 50, env: {a: 180, d: 1000, s: 92, r: 600}}],
+    lfo: [{rate: 85, delay: 350}],
+    mod: [
+      {src: 28, dst: "OP A TABLE X", amt: 45},
+      {src: 15, dst: "OP A TABLE Y", amt: 65},
+      {src: 15, dst: "OP A TABLE Z", amt: 55},
+      {src: 2, dst: "PITCH", amt: 0.6, via: 15},
+    ],
+  },
+}))
+
+# Neural 9's matrix as the bow: pressure lets B into A as FM, slide folds C into it. B and C are heard only there.
+push(presets, patch({
+  name: "TOUCH MATRIX", cat: "LEAD",
+  patch: {
+    filter: 1, cut: 100, res: 8,
+    ops: [
+      {type: "OSC", wave: 0, ratio: 3, level: 90, vel: 40, env: {a: 8, d: 900, s: 85, r: 260}},
+      {type: "OSC", wave: 0, ratio: 5, level: 0, env: {a: 4, d: 700, s: 80, r: 260}},
+      {type: "OSC", wave: 0, ratio: 7, level: 0, env: {a: 4, d: 700, s: 80, r: 260}},
+    ],
+    n9Mat: [[1, 0, 1, 12], [2, 0, 5, 30]],
+    mod: [
+      {src: 15, dst: "OP A FROM B", amt: 45},
+      {src: 28, dst: "OP A FROM C", amt: 30},
+      {src: 5, dst: "OP A FROM B", amt: 10},
+    ],
+  },
+}))
+
+# Two strings of metal that excite each other: press to couple them, slide to detune the pair.
+push(presets, patch({
+  name: "TOUCH COUPLED", cat: "TEXTURE",
+  patch: {
+    filter: 2, cut: 92, res: 10,
+    ops: [
+      {type: "OSC", wave: 1, ratio: 3, level: 80, vel: 50, env: {a: 5, d: 2200, s: 70, r: 900}},
+      {type: "OSC", wave: 0, ratio: 9, level: 25, vel: 50, env: {a: 5, d: 1600, s: 60, r: 900}},
+    ],
+    n9Mat: [[0, 1, 1, 10], [1, 0, 2, 0]],
+    mod: [
+      {src: 15, dst: "OP A FROM B", amt: 70},
+      {src: 15, dst: "OP B FROM A", amt: 30},
+      {src: 28, dst: "OP B FINE", amt: 25},
+    ],
+  },
+}))

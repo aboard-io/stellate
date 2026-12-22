@@ -19,7 +19,7 @@
   "six-op",
   "four-op",
   "built",
-  "struck", "winds"
+  "struck", "winds", "touch"
  ],
  "kits": [
   "init",
