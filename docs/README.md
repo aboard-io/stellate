@@ -51,7 +51,7 @@ These are not part of the manual. They say how the program is built, and why.
 | [Listening tests](LISTENING-TESTS.md) | Compare models with recordings by ear, and the score that goes with it |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
 | [Study sources](STUDY-SOURCES.md) | Recordings worth measuring, with their licences weighed |
-| [The modeller, rebuilt](MODELLER.md) | One interface for every model, joints in Neural 9, and state that lasts past a note |
+| [The modeller, rebuilt](MODELLER.md) | One interface for every model, joints in NEURON, and state that lasts past a note |
 
 ### Fitting reports and measurements
 

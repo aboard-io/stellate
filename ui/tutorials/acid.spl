@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      ask: "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Electronic kit, then Club kit.",
+      ask: "Open the sound of the first track with the last of the four small buttons in its head. Press NEURON, then the name under the six buttons, and choose Electronic kit, then Club kit.",
       at: "#/?track=1&rows=1.sound", focus: ["sound 1", "sound menu"],
       check: {track: 1, sound: "Club kit"},
       recap: "A track takes the name of its sound. The kit has eight drums, and each has its own row.",
@@ -50,7 +50,7 @@ let tutorial = {
     },
     {
       goal: "Choose the bass",
-      ask: "Open the sound of the second track. Press INIT, choose Bass, then Acid bass, then Acid bass again.",
+      ask: "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Acid bass, then Acid bass again.",
       at: "#/?track=2&rows=2.sound", focus: ["sound 2", "sound menu"],
       check: {track: 2, sound: "Acid bass"},
       recap: "This track plays one note at a time (MONO), which is what lets one note slide into the next.",

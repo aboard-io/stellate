@@ -29,6 +29,7 @@
   "del": "Removes every note of the current place.",
   "add": "Adds one note by its MIDI number, where 60 is middle C, and plays it.",
   "chord": "Sets the chords of the current section, one bar of four beats each.",
+  "kind": "Shows the kind of sound of the current track, or changes it. The track gets the last sound it had of that kind, and its notes stay.",
   "preset": "Loads the first sound whose name is or contains the text, on the current track.",
   "bpm": "Sets the tempo in beats per minute.",
   "tempo": "Sets the tempo at a bar and how it moves on to the next point. `swell` bends the tempo inside every bar, and `off` removes all changes.",

@@ -50,7 +50,7 @@ def op(p)
   return fill({name: p.name, cat: "", op: operator()}, p)
 end
 
-# ---- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is
+# ---- a sound kept somewhere else (a NEURON program, a model of the kit, a General MIDI program, a drone): what it is
 # called in the library, where it stands there, and ref, the name or number it has where it is kept
 def entry(e)
   return fill({name: e.name, cat: "", group: "", about: ""}, e)

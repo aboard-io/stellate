@@ -103,9 +103,9 @@ The cutoff runs 0 to 127, from 20 Hz up 9.8 octaves, and never passes 0.45 of th
 
 AGE wears the voice: fewer bits, some crush, wandering pitch and envelopes that leak.
 
-### Neural9
+### NEURON
 
-Neural9 is the renderer. Every operator, in an instrument, a layer or a kit pad, is compiled to one of the programs in `src/stellate88/Neural9.h`. A compile-time check fails the build if a playable kind has none. Nothing is allocated on the audio thread. More in [architecture](../ARCHITECTURE.md).
+NEURON is the renderer. Every operator, in an instrument, a layer or a kit pad, is compiled to one of the programs in `src/stellate88/Neural9.h`. A compile-time check fails the build if a playable kind has none. Nothing is allocated on the audio thread. More in [architecture](../ARCHITECTURE.md).
 
 It also has a patch bay between operators, before the filter:
 

@@ -1422,7 +1422,7 @@ window.S88App.splModules = [
     "fn": "slotsin",
     "title": "EURO SLOTS",
     "args": [],
-    "about": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
+    "about": "The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.",
     "group": "UTILITY"
   },
   {
@@ -1831,7 +1831,7 @@ window.S88App.splModules = [
     "fn": "neural9",
     "title": "EURO NEURAL",
     "args": [],
-    "about": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+    "about": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
   },
   {
     "lib": "euro-voices",
@@ -2488,7 +2488,7 @@ window.S88App.splLibraries = {
   "ui-modals-hub": {"funcs":{"genre_families":[],"genre_pick":["title","options","chosen","field"],"genre_amount":["title","field","value","lo","hi","unit","start","color","tip"],"genre_row":["genre","i"],"render_raw_genre":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-prim": {"funcs":{"p_f1":["x"],"p_el":["tag","cls","ch"],"p_el_s":["tag","cls","st","ch"],"p_el_a":["tag","cls","attrs","ch"],"p_txt":["tag","cls","text_val"],"p_svg_el":["tag","attrs","ch"],"p_modal":["cls","aria_label","close_act","body_nodes"],"raw_track_color":["ti"],"raw_ink_on":["ti"],"p_btn":["ico","lbl","active","tone","tip","act"],"p_slider":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_menu":["ico","lbl","menu_id","meta","active","tone","tip"],"p_cube":["ti","pad","col","w","h","tip","dbl_act","cube_idx"],"p_wave":["cls","ch","attrs"],"p_vu_track":["ti","col"],"p_vu_master":["ch_lbl","col"],"p_lfo_wave":["ti","li","w","h","mod_cnt","is_cube"],"p_grid":["cls","ch","attrs"],"p_field":["id","val","placeholder","act_in","act_key","multiline","cls"],"_p_in_list":["items","val"],"p_fx_meta":["fx_type"],"p_fx_vis":["vis_id","fx_type"],"p_fx_unit":["variant","fx_type","slot_lbl","is_on","hdr_left","hdr_right","pick_node","vis_node","deck_nodes","foot_txt","tags"],"p_panel_control":["kind","lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_knob":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader":["lbl","lo","hi","step_sz","val","fmt_txt","act","opts"],"p_fader_bank":["faders"],"p_toggle":["lbl","is_on","off_lbl","on_lbl","act","opts"],"p_spinner":["lbl","options","idx","act","opts"]},"fields":{"p_el":["t","c","ch"],"p_el_s":["t","c","s","ch"],"p_el_a":["t","c","a","ch"],"p_txt":["t","c","txt"],"p_svg_el":["t","svg","a","ch"],"p_modal":["t","ch"]},"uses":["ui-icons"]},
   "ui-sound-drums": {"funcs":{"_render_drum_sound_bay":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
-  "ui-sound-src": {"funcs":{"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
+  "ui-sound-src": {"funcs":{"_sound_kind_btns":["tr","ti"],"_render_sound_model_bay":["tr","ti","col"],"_render_sound_sample_bay":["tr","ti"],"_render_sound_n9_bay":["tr","ti","col","pch","sd","uml","n9_op","op_lets","op_let"],"_render_sound_vox_bay":["tr","ti","v_eng","v_lbl","v_choir","v_spoken"],"_render_sound_cube_bay":["ti","col","pch","cube_nm","cube_i"]},"fields":{},"uses":["ui-prim"]},
   "ui-timeline": {"funcs":{"_render_tl_track_rows":["song_d","st","ctx","show_staff","bar_w","display_bars","gbanks","zr"],"render_raw_timeline":["song_d","st","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-tl-head": {"funcs":{"render_raw_topbar":["song_d","st","ctx"],"_render_ops_sublanes":["song_d","tr","ti","st","col","bar_w","display_bars","ctx"],"_render_auto_sublanes":["song_d","tr","ti","display_bars","bar_w","col"],"_render_genre_qual_svg":["gq","display_bars","bar_w","sections"]},"fields":{},"uses":["ui-prim","transform-lanes"]},
   "ui-tl-top": {"funcs":{"_render_tl_tempo_row":["tc"],"_render_tl_top_rows":["song_d","st","ctx","bar_w","display_bars","gbanks","zr"]},"fields":{},"uses":["ui-prim"]},
@@ -3610,7 +3610,7 @@ window.S88App.splMetadata = {
   "racks/eurorack-nine-in-a-case": {
     "icon": "T_OSC",
     "title": "Nine in a case",
-    "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another."
+    "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another."
   },
   "racks/eurorack-pipes": {
     "icon": "T_OSC",

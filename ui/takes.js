@@ -42,7 +42,9 @@ const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, n
 const kept = new Set(), busy = new Map(); let known = null, trouble = '';
 const listKept = async () => { try { const l = await tx('readonly', t => t.getAll()); known = new Map(l.map(x => [x.id, x])); for (const x of l) kept.add(x.id); } catch (e) { known = known || new Map(); trouble = String(e && e.message || e); } return known; };
 /** the takes a song plays, its comps' lanes too */
-const idsOf = s => { const out = new Set(); for (const t of s && s.tracks || []) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } return out; };
+/** a song's tracks, and what each was as an audio track (ui/sound-kinds.js) */
+const sounding = s => (s && s.tracks || []).flatMap(t => (t.kindWas && t.kindWas.AUDIO ? [t, t.kindWas.AUDIO] : [t]));
+const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } return out; };
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
   await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(x.slice(), [id, at / PART])); });
@@ -88,7 +90,7 @@ async function open(song) {
   if (!song || !Array.isArray(song.media)) return song;
   await first;
   const map = await M.audioIn(song.media), { media, ...s } = song; void media;
-  for (const t of s.tracks || []) { for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (map[l.media]) l.media = map[l.media]; }
+  for (const t of sounding(s)) { for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (map[l.media]) l.media = map[l.media]; }
   for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
   for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];
   return s;

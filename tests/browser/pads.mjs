@@ -15,7 +15,7 @@ try {
   }
   const after = await pad();
   assert.notDeepEqual(after.d, before.d, 'DECAY moves the operators\' decay'); assert.notEqual(after.c, before.c, 'TUNE moves the pitch'); assert(!after.extra, 'nothing kept that no engine reads');
-  await p.getByText('MAKE IT WITH', { exact: true }).first().click(); await p.getByText('A Neural 9 model', { exact: true }).click();
+  await p.getByText('MAKE IT WITH', { exact: true }).first().click(); await p.getByText('A NEURON model', { exact: true }).click();
   await p.waitForFunction(i => window.S88.song.tracks[i].kit[0].ops[0].type === 'BUILT', ti);
   assert.deepEqual(errors, []); console.log('the controls of the pads: ok');
 } finally { await b.close(); }

@@ -67,7 +67,7 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
 for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
                        {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
     put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
-# MPE (src/stellate88/Mpe.h): notes with curves, Neural 9's matrix opened by a route
+# MPE (src/stellate88/Mpe.h): notes with curves, NEURON's matrix opened by a route
 put('song', song([track(patch={'name': 'X', 'algo': 11, 'ops': [{'type': 'OSC', 'wave': 0}, {'type': 'FM', 'ratio': 2}], 'n9Mat': [[1, 0, 1, 0], [0, 1, 5, 40]],
                                'mod': [{'src': 15, 'dst': 'OP A FROM B', 'amt': 100}, {'src': 28, 'dst': 'CUTOFF', 'amt': 50}, {'src': 29, 'dst': 'OP B FROM A', 'amt': -50}]},
                         patterns=[{'name': 'A', 'len': 16, 'mangles': [{'type': 'CHORD', 'on': 1}], 'notes': [

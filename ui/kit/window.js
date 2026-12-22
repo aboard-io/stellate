@@ -1,4 +1,4 @@
-// A window over the timeline, for an instrument a track plays: a rack, a studio, Neural 9 (docs/HIG.md 18). It is not a
+// A window over the timeline, for an instrument a track plays: a rack, a studio, NEURON (docs/HIG.md 18). It is not a
 // dialog: the song goes on under it, and the timeline can be seen and worked. One frame holds every instrument that is
 // open, a tab each.
 //   S88Window.open({id, title, icon, track, colour, mount(body) -> {resize?(w, h), show?(), hide?(), close?()}})

@@ -3,9 +3,12 @@
  "about": "The first part holds the controls of the selected pad. Under it is a strip for each pad with its own insert, EQ and sends.",
  "address": "#/track/1?rows=1.sound",
  "controls": [
+  {"name": "NEURON", "about": "Makes the drum track NEURON, with the last sound of that kind it had, or the first of the kind. The notes stay.", "tip": "NEURON: Models, FM, grains, and four voices mixed"},
+  {"name": "SAMPLE", "about": "Makes the drum track SAMPLE, with the last sound of that kind it had, or the first of the kind. The notes stay.", "tip": "SAMPLE: Recordings played by the notes"},
+  {"name": "AUDIO", "about": "Makes the drum track AUDIO, with the last sound of that kind it had, or the first of the kind. The notes stay.", "tip": "AUDIO: Recordings and sound files on the timeline"},
   {"name": "Kit", "about": "Chooses the sounds of all the pads.", "tip": "Pick Drum Kit"},
   {"name": "HIT PAD", "about": "Plays the selected pad.", "tip": "Audition selected pad"},
-  {"name": "MAKE IT WITH", "about": "Replaces the pad with a recorded drum or a Neural 9 model.", "tip": "Make the selected pad's sound another way"},
+  {"name": "MAKE IT WITH", "about": "Replaces the pad with a recorded drum or a NEURON model.", "tip": "Make the selected pad's sound another way"},
   {"name": "Pad name", "about": "Selects the pad and plays it.", "tip": "Select & audition"},
   {"name": "TUNE", "range": "-24 to 24 semitones", "about": "Moves the pitch of the pad.", "tip": "TUNE:"},
   {"name": "DECAY", "range": "10 to 4000 ms", "about": "Sets how long the pad rings.", "tip": "DECAY:"},

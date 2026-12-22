@@ -1,5 +1,5 @@
-// STELLATE 88 — Compact Binary Neural9 Preset Codec (N9P1) & URL-Shareable Song Encoder
-// 6-op FM voice style fixed/sparse binary packing for Neural9 voices, modulators (LFOs),
+// STELLATE 88 — Compact Binary NEURON Preset Codec (N9P1) & URL-Shareable Song Encoder
+// 6-op FM voice style fixed/sparse binary packing for NEURON voices, modulators (LFOs),
 // mod matrix routes (including LFO->LFO), filter/menv, Vector XY, split routing, and VOX.
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
@@ -83,10 +83,10 @@ function choPartOf(op) {
   return op.inst.parts.find(p => p && (p.kind === 'chorus.ens' || p.kind === 'chorus')) || null;
 }
 
-// Build canonical OP_BUILT Neural9 graph from unpacked params (matches Instrument.h / universal-gm.spl)
+// Build canonical OP_BUILT NEURON graph from unpacked params (matches Instrument.h / universal-gm.spl)
 function buildN9Inst(d, svf, cho, name) {
   return {
-    instrument: name || 'NEURAL9',
+    instrument: name || 'NEURON',
     parts: [
       { id: 'b', kind: 'bus', set: { gain: 1 }, fit: [] },
       {
@@ -145,7 +145,7 @@ function buildN9Inst(d, svf, cho, name) {
   };
 }
 
-// Pack a single OP_BUILT Neural9 operator into exactly 44 bytes
+// Pack a single OP_BUILT NEURON operator into exactly 44 bytes
 function encodeOpVoice(op) {
   const b = new Uint8Array(VOICE_BYTES);
   const dd = ddspPartOf(op);
@@ -175,7 +175,7 @@ function encodeOpVoice(op) {
   b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 182);
   b[i++] = encLin8(op.pos != null ? op.pos : (ds.morph != null ? ds.morph * 127 : 0), 0, 127);
 
-  // 10 Neural9 sculpt macros (preserving exact UI knob state)
+  // 10 NEURON sculpt macros (preserving exact UI knob state)
   b[i++] = encLin8(ds.bright != null ? ds.bright : 0.54, 0, 1);
   b[i++] = encLin8(ds.breath != null ? ds.breath : 0.05, 0, 1);
   b[i++] = encLin8(ds.warmth != null ? ds.warmth : 0.5, 0, 1);
@@ -319,7 +319,7 @@ function decodeOpVoice(b, offset, opName) {
       },
       { mode: svfMode, cutoff, res, drive },
       { rate: choRate, depth: choDepth, mix: choMix },
-      opName || 'NEURAL9'
+      opName || 'NEURON'
     ),
   };
 }
@@ -377,7 +377,7 @@ function encodePreset(track) {
   out[i++] = (tr.vecOn ? 1 : 0) | (hasVox ? 2 : 0) | ((tr.mode === 3 ? 1 : 0) << 2) | (extension ? 8 : 0);
 
   // 12-char ASCII patch name
-  const nm = String(P.name || tr.name || 'NEURAL9').slice(0, 12);
+  const nm = String(P.name || tr.name || 'NEURON').slice(0, 12);
   for (let c = 0; c < 12; c++) out[i++] = c < nm.length ? (nm.charCodeAt(c) & 0x7F) : 0x20;
 
   // Patch filter, menv, glide, width, DAC, level (14 B)
@@ -407,7 +407,7 @@ function encodePreset(track) {
   out[i++] = nLfos;
   out[i++] = nRoutes;
 
-  // Neural9 instances (1 + 44 B each)
+  // NEURON instances (1 + 44 B each)
   for (const { slot, op } of activeOps) {
     out[i++] = slot & 3;
     out.set(encodeOpVoice(op), i);
@@ -481,7 +481,7 @@ function decodePreset(bytes) {
 
   let name = '';
   for (let c = 0; c < 12; c++) name += String.fromCharCode(bytes[i++]);
-  name = name.trim() || 'NEURAL9';
+  name = name.trim() || 'NEURON';
 
   const algo = bytes[i++];
   const filter = bytes[i++];
@@ -697,7 +697,7 @@ function unpackSongFromUrl(s) {
     for (let k = 0; k < p.ops.length; k++) {
       const o = p.ops[k];
       if (o && typeof o.__n9 === 'string') {
-        p.ops[k] = decodeOpVoice(fromB64u(o.__n9), 0, p.name || 'NEURAL9');
+        p.ops[k] = decodeOpVoice(fromB64u(o.__n9), 0, p.name || 'NEURON');
       }
     }
   };

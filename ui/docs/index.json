@@ -1917,8 +1917,8 @@
     "text": "Winds, reeds and pipes"
    },
    {
-    "id": "neural-9",
-    "text": "Neural 9"
+    "id": "neuron",
+    "text": "NEURON"
    },
    {
     "id": "shouts-birds-and-machines",
@@ -2001,8 +2001,8 @@
     "text": "Drag through one"
    },
    {
-    "id": "a-cube-in-a-neural-9-voice",
-    "text": "A cube in a Neural 9 voice"
+    "id": "a-cube-in-a-neuron-voice",
+    "text": "A cube in a NEURON voice"
    },
    {
     "id": "making-the-point-move",
@@ -6694,7 +6694,7 @@
  {
   "name": "lib-euro-units",
   "title": "The euro-units library",
-  "about": "EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole Neural 9 patch as one.",
+  "about": "EURORACK modules that are the engine's models: a bow, a string, a reed, a wooden body, and a whole NEURON patch as one.",
   "part": "library",
   "group": "Libraries",
   "number": "7.27",
@@ -18065,8 +18065,8 @@
     "text": "The sound of a melodic track"
    },
    {
-    "id": "the-four-models-of-a-neural-9-sound",
-    "text": "The four models of a Neural 9 sound"
+    "id": "the-four-models-of-a-neuron-sound",
+    "text": "The four models of a NEURON sound"
    },
    {
     "id": "the-sound-of-a-drum-track",

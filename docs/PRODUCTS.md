@@ -8,7 +8,7 @@ The list of who owns what is [products/products.json](../products/products.json)
 | --- | --- |
 | Composer | Pick a genre, turn the dials, get a song |
 | Studio | Arrange, edit notes, record, mix, export. Video belongs here |
-| Modeler | Build an instrument and play it: Neural 9, cubes, the physical models, joints |
+| Modeler | Build an instrument and play it: NEURON, cubes, the physical models, joints |
 | Rack | Patch cables: the 2500, the System 55, the Buchla, a Eurorack of your own |
 | Voice | Type words, get a singer or a speaker |
 | SPL | Music as code: the language, the command line, notebooks, the manual, courses |

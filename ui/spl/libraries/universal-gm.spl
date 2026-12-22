@@ -92,7 +92,7 @@ def _ugm_profile(prog)
   return {atk: 0.008, dec: 0.25, sus: 0.92, rel: 0.18, vib: 0.15, breath: 0.16, space: 0.20}
 end
 
-# NEURAL9 COPROCESSOR: 12 unified synthesis cores (including PCM Sampler, Additive & Organ, and All 93 Wavecubes!).
+# NEURON COPROCESSOR: 12 unified synthesis cores (including PCM Sampler, Additive & Organ, and All 93 Wavecubes!).
 def neural9_cores()
   return [
     {id: 0,  tag: "ACU",  name: "Acoustic ROM",      cat: "Physical-Neural", sub: "128-GM Bark continuum + 43 C++ physical models"},
@@ -169,7 +169,7 @@ def acoustic_drum_presets()
   ]
 end
 
-# All 12 real C++ analog drum circuits embedded inside Neural9 (program 147..158 on Core 0 ACU)
+# All 12 real C++ analog drum circuits embedded inside NEURON (program 147..158 on Core 0 ACU)
 def drum_circuit_presets()
   return [
     {id: "dr_kick808",  name: "Boom Kick",     cat: "★ Drum Circuits", sub: "Bridged-T sub kick with pitch drop & click",   prog: 147, matter: 64, drive: 56, uni: 62, strike: 72, bright: 50, space: 10},
@@ -202,7 +202,7 @@ def neural9_drum_kit_defaults()
   return kit
 end
 
-# Core-specific voice archetypes for Neural9 cores 1..11 (Core 0 ACU uses physical_model_presets + drum_circuit_presets + acoustic_drum_presets + 128 GM ROM)
+# Core-specific voice archetypes for NEURON cores 1..11 (Core 0 ACU uses physical_model_presets + drum_circuit_presets + acoustic_drum_presets + 128 GM ROM)
 def neural9_core_voices(core_idx)
   let c = clamp(round(core_idx), 0, 11)
   if c == 1
@@ -416,7 +416,7 @@ def neural9_recipes()
   return recipes
 end
 
-# Build ONE Neural9 CoProcessor instrument morphing continuously between CORE_A/PROG_A and CORE_B/PROG_B.
+# Build ONE NEURON CoProcessor instrument morphing continuously between CORE_A/PROG_A and CORE_B/PROG_B.
 def neural9_instrument(core_a, core_b, prog_a, prog_b)
   let ca = clamp(round(core_a), 0, 11)
   let cb = clamp(round(core_b), 0, 11)
@@ -430,25 +430,25 @@ def neural9_instrument(core_a, core_b, prog_a, prog_b)
   let phys_list = physical_model_presets()
   let drum_list = drum_circuit_presets()
   let adrum_list = acoustic_drum_presets()
-  let nm = "N9 " + cores[ca].tag + "-" + cores[cb].tag
+  let nm = "NEURON " + cores[ca].tag + "-" + cores[cb].tag
   if ca == cb
     if ca == 0 and pa >= 128 and pa <= 146
-      nm = "N9 " + physical_program(phys_list, pa).name
+      nm = "NEURON " + physical_program(phys_list, pa).name
     else
       if ca == 0 and pa >= 147 and pa <= 158
-        nm = "N9 " + drum_list[pa - 147].name
+        nm = "NEURON " + drum_list[pa - 147].name
       else
         if ca == 0 and pa >= 159 and pa <= 170
-          nm = "N9 " + adrum_list[pa - 159].name
+          nm = "NEURON " + adrum_list[pa - 159].name
         else
           if ca == 0 and pa >= 171 and pa <= 182
-            nm = "N9 " + physical_program(phys_list, pa).name
+            nm = "NEURON " + physical_program(phys_list, pa).name
           else
             let names = universal_gm_names()
             if ca == 0
-              nm = "N9 " + names[clamp(pa, 0, 127)]
+              nm = "NEURON " + names[clamp(pa, 0, 127)]
             else
-              nm = "N9 " + cores[ca].name
+              nm = "NEURON " + cores[ca].name
             end
           end
         end

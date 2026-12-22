@@ -1,4 +1,4 @@
-# MODELS: the parts of the Material engine and the Neural 9 editor (ui/model-kit.js), by id. The names there are the
+# MODELS: the parts of the Material engine and the NEURON editor (ui/model-kit.js), by id. The names there are the
 # engine's; here is what each is called in the library and where it stands.
 use "presets"
 let presets = []

@@ -1,4 +1,4 @@
-# RECIPES: the parts a Neural 9 voice starts from (neural9_recipes in ui/spl/libraries/universal-gm.spl, where the sounds are
+# RECIPES: the parts a NEURON voice starts from (neural9_recipes in ui/spl/libraries/universal-gm.spl, where the sounds are
 # kept). ref: the name there.
 use "presets"
 let presets = []

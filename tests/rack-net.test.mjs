@@ -1,5 +1,5 @@
 // A rack among the engine's models (ui/os/core/rack-net.js, src/stellate88/UnitRack.cpp, docs/RACK-CUBE.md): a rack as one slot
-// of a Neural 9 patch, and a model as a module of a rack.
+// of a NEURON patch, and a model as a module of a rack.
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Doc, Hosts, M, MC, R, SR, clone, engine, file, init, lib, pitchOf, rms } from './hosts-kit.mjs';
@@ -70,10 +70,10 @@ test('several players in one joint: two folds share a tube, and pulling one out 
   assert.deepEqual(into(), ['fold.k_mouth', 'fold2.k_mouth']); assert.equal(compiled(g).net.joints.length, 2); R.unwire(g, MC.NODES, { to: 'tube.j_mouth', in: 0, from: 'fold.k_mouth' }); assert.deepEqual(into(), ['fold2.k_mouth']);
 });
 test('a rack with models comes back from its script', async () => {
-  const x = await make('let p = bow(r, "BOW")\nlet m = string(r, "STRING")\nlet n = neural9(r, "NEURAL 9")\ncords([[p.hair, m.contact], [m.bridge_out, n.in], [n.sound, v.in1]])'), b = await R.run(window.S88App.rackScript({ ...x.entry, name: 'T' }), { lib }); assert(b.ok, b.line + ': ' + b.error);
+  const x = await make('let p = bow(r, "BOW")\nlet m = string(r, "STRING")\nlet n = neural9(r, "NEURON")\ncords([[p.hair, m.contact], [m.bridge_out, n.in], [n.sound, v.in1]])'), b = await R.run(window.S88App.rackScript({ ...x.entry, name: 'T' }), { lib }); assert(b.ok, b.line + ': ' + b.error);
   assert.deepEqual(Net.netOf(b.built[0].entry), Net.netOf(x.entry));
 });
-test('a Neural 9 patch names a rack of the song, in one slot or in every corner of a cube, and the song keeps the name', async () => {
+test('a NEURON patch names a rack of the song, in one slot or in every corner of a cube, and the song keeps the name', async () => {
   const b = await R.run(file('eurorack'), { lib }); assert(b.ok, b.error); await mount(b.built[0]);
   const name = M.song.micro[0].name, slots = [{ name: 'mine', unit: 'rack', config: { design: name }, level: 1 }], one = { v: 2, slots, cables: [] }, eight = { v: 2, cube: Array.from({ length: 8 }, (_, k) => ({ slots: k ? [{ name: 'mine', unit: 'rack', level: 1 }] : slots, cables: [] })), place: [0, 0, 0], paths: [['knob.x', 'x', 1]] };
   for (const net of [one, eight]) {

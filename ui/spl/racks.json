@@ -193,7 +193,7 @@
    "id": "eurorack-nine-in-a-case",
    "title": "Nine in a case",
    "design": "NINE IN A CASE",
-   "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
+   "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
    "cabinet": "eurorack"
   },
   {
@@ -876,7 +876,7 @@
    "fn": "slotsin",
    "title": "EURO SLOTS",
    "args": [],
-   "about": "The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.",
+   "about": "The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.",
    "group": "UTILITY"
   },
   {
@@ -1285,7 +1285,7 @@
    "fn": "neural9",
    "title": "EURO NEURAL",
    "args": [],
-   "about": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+   "about": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
   },
   {
    "lib": "euro-voices",

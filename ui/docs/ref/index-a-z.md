@@ -25,7 +25,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A control is a map](../panels.md#a-control-is-a-map), Panels and controls
 - [A control that does nothing](../troubleshooting.md#a-control-that-does-nothing), Troubleshooting
 - [A copy of a copy](../aging.md#a-copy-of-a-copy), Ageing and loss
-- [A cube in a Neural 9 voice](../cubes.md#a-cube-in-a-neural-9-voice), Cubes
+- [A cube in a NEURON voice](../cubes.md#a-cube-in-a-neuron-voice), Cubes
 - [A cube of patches](../models.md#a-cube-of-patches), Models of instruments
 - [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
@@ -741,7 +741,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Names without an octave](../spl-notation.md#names-without-an-octave), Notation in strings
 - [Naming a track](../tracks.md#naming-a-track), Tracks
 - [NET](ref-operators.md#net), Operators
-- [Neural 9](../models.md#neural-9), Models of instruments
+- [NEURON](../models.md#neuron), Models of instruments
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
 - [Night train](../night-train.md)
 - [NO ARGUMENT X](../spl-errors.md#no-argument-x), Error messages
@@ -1165,7 +1165,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The form of a mangle](../spl-mangles.md#the-form-of-a-mangle), The mangle block
 - [The form of an effect](../effects.md#the-form-of-an-effect), The effect block
 - [The form of the piece](../grand-tour.md#the-form-of-the-piece), The grand tour
-- [The four models of a Neural 9 sound](ref-controls.md#the-four-models-of-a-neural-9-sound), Controls of the Studio
+- [The four models of a NEURON sound](ref-controls.md#the-four-models-of-a-neuron-sound), Controls of the Studio
 - [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
 - [The genre page](../genres.md#the-genre-page), Genres and the composer
 - [The genre page](ref-controls.md#the-genre-page), Controls of the Studio

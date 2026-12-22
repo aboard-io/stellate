@@ -18,7 +18,7 @@ Table: Functions of euro-cube
 | [`cubemix`](#cubemix) | @module EURO CUBE MIX Eight inputs at the corners of a cube, and what is heard at the point between them. |
 | [`touch`](#touch) | @module EURO TOUCH How the key is played, each voice its own, 0 to 1: PRESSURE as it is leant on, WHEEL the mod wheel, LIFT how fast it was let go. |
 | [`trackin`](#trackin) | @module EURO TRACK IN Another track's sound, chosen under Slots, taken before its fader and its mute. |
-| [`slotsin`](#slotsin) | @module EURO SLOTS The other three slots of this track's Neural 9, as one signal. |
+| [`slotsin`](#slotsin) | @module EURO SLOTS The other three slots of this track's NEURON, as one signal. |
 
 ## cubed
 
@@ -86,7 +86,7 @@ Table: Parameters of trackin
 slotsin(r, name)
 ```
 
-@module EURO SLOTS The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.
+@module EURO SLOTS The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.
 
 Table: Parameters of slotsin
 

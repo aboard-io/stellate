@@ -1171,12 +1171,12 @@ describe('Layer 2B: Real Pointer, Keyboard & Live Controls', () => {
     assertCleanErrors(daw, 'Expanded 8-pad drums, EQ, inserts & auto DRUMS bus');
   });
 
-  it('allows assigning LFOs to the Neural9 Vector XY pad via drag-and-drop and X/Y buttons', async () => {
+  it('allows assigning LFOs to the NEURON Vector XY pad via drag-and-drop and X/Y buttons', async () => {
     const { page } = daw;
     const t1 = page.locator('.row-track[data-track="1"]');
     await t1.locator('button[title*="Sound"]').click();
     await waitFrames(page, 3);
-    const n9Btn = t1.locator('button', { hasText: /N9 SYNTH/i });
+    const n9Btn = t1.locator('button', { hasText: /^NEURON$/ });
     if (await n9Btn.count()) {
       await n9Btn.click();
       await waitFrames(page, 4);
@@ -1242,6 +1242,6 @@ describe('Layer 2B: Real Pointer, Keyboard & Live Controls', () => {
 
     await t1.locator('button[title*="Arrange"]').click();
     await waitFrames(page, 2);
-    assertCleanErrors(daw, 'Neural9 XY LFO assignment');
+    assertCleanErrors(daw, 'NEURON XY LFO assignment');
   });
 });

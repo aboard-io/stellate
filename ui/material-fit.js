@@ -1,4 +1,4 @@
-// Local multi-note fitting. Compare references with isolated Neural9 renders.
+// Local multi-note fitting. Compare references with isolated NEURON renders.
 // GPU predictions only shortlist positions. Every accepted edit is rerendered.
 (() => {
 'use strict';

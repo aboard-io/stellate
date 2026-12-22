@@ -27,10 +27,27 @@ The words after the comma are fixed:
 | synth | Plain synthesis, named for what it is like |
 | sung, spoken | The singer or the reader: type the words |
 | built | Parts joined at their ports ([INSTRUMENT.md](INSTRUMENT.md)) |
-| neural | A whole Neural 9 sound |
+| neural | A whole NEURON sound |
 
 `node tools/library.js` checks all of it: names, places, tags, that each name is used once, and that a preset saying "model" or "6-op" has such an operator. `tools/presets.js` runs the same check and stops on a
 fault, so a preset that breaks the rule cannot be written.
+
+## The kinds of sound
+
+A track has one kind of sound: NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. The buttons are at the start of its sound row,
+and the menu beside them has that kind's sounds only. The rule is in [`ui/sound-kinds.js`](../ui/sound-kinds.js), under
+THE RULE, and nowhere else:
+
+- A sound is filed by its loudest source. Waves, cubes, phase distortion and vector sounds are CUBE, a recording that notes
+  play is SAMPLE, and one that says words is VOICE.
+- Every other source is worked out by a model or a formula, and is NEURON: the physical models, FM, grains, noise.
+- Four mixed voices are NEURON whatever is in them.
+- A kit is SAMPLE when most of its pads are recordings, else NEURON. There are no kits of the other kinds.
+- A rack, a drone or a studio is STUDIO.
+- A recording with a pitch is SAMPLE. A drum hit or a found sound is AUDIO, and goes on the timeline as a clip.
+
+`tests/sound-kinds.test.mjs` fails if a sound in the library has no kind, or a list is neither a kind's nor known not to be
+a sound.
 
 ## The tree
 
@@ -76,11 +93,11 @@ and previewed at its family's.
 | chains | 8 | `ui/spl/presets/chains` | `ui/presets/chains.json` |
 | mangles, grooves | 28, 20 | `ui/spl/presets/mangles`, `grooves` | `ui/presets/*.json` |
 | ops (one operator) | 132 | `ui/spl/presets/ops` | `ui/presets/ops.json` |
-| programs (Neural 9) | 32 | `ui/spl/libraries/universal-gm.spl` | the Neural 9 engine, by number |
-| models (Neural 9) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
+| programs (NEURON) | 32 | `ui/spl/libraries/universal-gm.spl` | the NEURON engine, by number |
+| models (NEURON) | 85 | the engine; listed in `ui/spl/presets/models` | by the engine's name |
 | gm (General MIDI card) | 128 | `ui/os/app/gm.js`, `ui/cards/gm.json`; listed in `ui/spl/presets/gm` | the card, by number |
 | drones | 6 | the drone lab; listed in `ui/spl/presets/drones` | the lab |
-| recipes (Neural 9) | 84 | the Neural 9 editor; listed in `ui/spl/presets/recipes` | the editor |
+| recipes (NEURON) | 84 | the NEURON editor; listed in `ui/spl/presets/recipes` | the editor |
 | waves | 93 | `ui/tables.json` | table name |
 | recordings | 242 | `ui/samples.json` | sample name |
 | racks | 32 | `ui/spl/racks` | rack id |

@@ -2,7 +2,7 @@
 // rack or a whole studio, as a plug-in is in another DAW. Each says what it is once, with define(): its state, whether
 // notes and sound go in, its knobs with their units and reach, its page, its cost. Then the song holds it like any sound:
 //   a rack      IS the track's voice: its patch is in song.micro and the engine plays it LIVE. A rack with models among
-//               its modules, or a second rack in one sound, is given to the engine as a Neural 9 patch (S88RackNet.netOf)
+//               its modules, or a second rack in one sound, is given to the engine as a NEURON patch (S88RackNet.netOf)
 //   a studio    of several parts (the Drone Lab's four voices, STELLATE 85's three) is kept whole at track.host
 //               { id, v, name, notes: KEYS | OWN, state }. The song has one track; expand() gives the engine the parts it
 //               stands for, and strip() takes them away from what the engine gives back
@@ -102,7 +102,7 @@ const DEFAULT_LEVEL = 80;
 const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
 /** a lane sent to one of the twelve, sent to what a part has there instead; the rest as they are */
 const lanesFor = (/** @type {any[]} */ lanes, /** @type {any} */ def) => (lanes || []).flatMap(l => { const m = /^RACK (\d+)$/.exec(l.dst); if (!m) return [l]; const s = def.slots[+m[1] - 1]; return s && s.dst ? [{ ...l, dst: s.dst }] : []; });
-// ---- a rack the engine plays as a Neural 9 patch: one with models in it, and any live rack of a sound after the first (a
+// ---- a rack the engine plays as a NEURON patch: one with models in it, and any live rack of a sound after the first (a
 // voice has one rack's machine: KindVoice.cpp). Its text is kept until its design changes
 /** the compiler and the racks' own words, fetched the first time a song needs them (a page that only plays has neither), and the song sent again */
 /** @type {Promise<any> | null} */ let fetching = null;
@@ -122,7 +122,7 @@ const textOf = (/** @type {any} */ song, /** @type {any} */ e, effect = false) =
   let t = had.get(k); if (t == null) { const net = N().netOf(e, o); t = net ? JSON.stringify(net) : ''; had.set(k, t); } return t;
 };
 const designOf = (/** @type {any} */ song, /** @type {any} */ op) => { if (!op || op.type !== 'TABLE' || !op.live) return null; const s = (song.tables || []).find((/** @type {any} */ q) => q.name === op.table), e = s && s.design >= 0 && (song.micro || [])[s.design]; return e && e.graph && e.wave ? e : null; };
-/** a Neural 9 patch that names racks of the song, with those racks in it. Kept until one of the song's designs changes */
+/** a NEURON patch that names racks of the song, with those racks in it. Kept until one of the song's designs changes */
 /** @type {WeakMap<object, any>} */ const fills = new WeakMap();
 const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
   if (!String(op.net || '').includes('"design"') || !compiler()) return op;
@@ -199,7 +199,9 @@ const studios = song => {
   return out;
 };
 /** what the engine gives back (notes recorded), as the song keeps it: the parts gone, the first part's notes as they were played @param {any} got @param {any} song */
-const strip = (got, song) => asRacks(unstudio(got, song), song);
+const strip = (got, song) => kept(asRacks(unstudio(got, song), song), song);
+/** what the engine is not sent, still there: each track's other kinds (ui/sound-kinds.js) */
+const kept = (/** @type {any} */ got, /** @type {any} */ song) => (got && got.tracks && song && (song.tracks || []).some((/** @type {any} */ t) => t && t.kindWas) ? { ...got, tracks: got.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => (song.tracks[t] && song.tracks[t].kindWas ? { ...x, kindWas: song.tracks[t].kindWas } : x)) } : got);
 const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   if (!hosted(song) || !got || !got.tracks || got.tracks.length < song.tracks.length) return got;
   const n = song.tracks.length, count = (/** @type {string} */ k) => (song[k] || []).length;

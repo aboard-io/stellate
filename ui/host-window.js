@@ -203,7 +203,7 @@ function hands(el) {
 }
 /** the name of what track T plays, if it is one ('' when it is an ordinary sound) */
 const nameOn = t => { const a = H() && song() && H().at(song(), t); return a ? a.name : ''; };
-root.S88HostWindow = { open, close, items, laneItems, automate, midi, nameOn, load, save, saved, putRack, putStudio, get track() { return W.t; }, state: W };
+root.S88HostWindow = { open, close, items, racks: loadRacks, laneItems, automate, midi, nameOn, load, save, saved, putRack, putStudio, get track() { return W.t; }, state: W };
 // (a controller learned in a song that was saved works before a window is opened)
 const arm = setInterval(() => { if (M() && M().song && !M().onMidiIn) M().onMidiIn = midi; if (M() && M().onMidiIn) clearInterval(arm); }, 500);
 })(window);

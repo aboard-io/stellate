@@ -1,4 +1,4 @@
-// Instrument definitions compile to ordinary Neural9 patches. A graph owns
+// Instrument definitions compile to ordinary NEURON patches. A graph owns
 // its control bindings so a song remains editable without the factory catalog.
 (() => {
 'use strict';
@@ -46,7 +46,7 @@ const graphs={
 };
 
 // A family describes the gesture, vibrating structure and output separately.
-// The same recipe is available as a standalone sound and as a Neural9 slot.
+// The same recipe is available as a standalone sound and as a NEURON slot.
 const families={
   classic:['Classic oscillator','Phase','Wave shape','Width'],
   PIANO:['Keys','Hammer','Strings','Soundboard'],
@@ -113,7 +113,7 @@ function build(meta,makeGraph){
   function register(id,name,family,create){
     models.push({id,name:name.replace(/^Model /,'').replace(' (Modeled)',''),family,create});
   }
-  // Four positions on one continuous Neural9 source, available as cube corners.
+  // Four positions on one continuous NEURON source, available as cube corners.
   ['Sine','Triangle','Saw','Pulse'].forEach((name,i)=>
     register('classic'+i,name,'classic',()=>({type:'TABLE',table:'BASICS',pos:Math.round(i*127/3),posY:64,posZ:0,ratio:3,level:50})));
   const physical=(wave,pos,posY,posZ,damp,level,env)=>({

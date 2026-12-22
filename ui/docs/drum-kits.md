@@ -110,13 +110,13 @@ Table: The sources of MAKE IT WITH
 | Choice | What it does |
 | --- | --- |
 | **A recorded drum** | Puts a recording in the pad. The name of the pad chooses it: a pad named SNARE takes a recorded snare. A name that the program does not know takes a kick. |
-| **A Neural 9 model** | Puts a voice of [Neural 9](models.md#neural-9) in the pad, set as a drum that fits the name of the pad. |
+| **A NEURON model** | Puts a voice of [NEURON](models.md#neuron) in the pad, set as a drum that fits the name of the pad. |
 
 To change the source of a pad:
 
 1. Click the pad in the row of the kit.
 2. Click **MAKE IT WITH**.
-3. Click **A recorded drum** or **A Neural 9 model**.
+3. Click **A recorded drum** or **A NEURON model**.
    The pad plays its new sound.
 4. Drag **DECAY** to set its length. It starts at 350 ms for a recording, and at 280 ms for a model.
 

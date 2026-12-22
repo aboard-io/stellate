@@ -15,7 +15,7 @@ let tutorial = {
     },
     {
       goal: "Choose the drums",
-      ask: "Open the sound of the first track with the last of the four small buttons in its head. Press INIT and choose Acoustic kit, then Power kit, sampled.",
+      ask: "Open the sound of the first track with the last of the four small buttons in its head. Press SAMPLE, then the name under the six buttons, and choose Acoustic kit, then Power kit, sampled.",
       at: "#/?track=1&rows=1.sound", focus: ["sound 1", "sound menu"],
       check: {track: 1, sound: "Power kit, sampled"},
       recap: "These are recordings of real drums, one for each row.",
@@ -50,7 +50,7 @@ let tutorial = {
     },
     {
       goal: "Choose the guitar",
-      ask: "Open the sound of the third track. Press INIT, choose Guitar, then Electric guitar, then Driven guitar, sampled.",
+      ask: "Open the sound of the third track. Press SAMPLE, then the name under the six buttons, and choose Guitar, then Electric guitar, then Driven guitar, sampled.",
       at: "#/?track=3&rows=3.sound", focus: ["sound 3", "sound menu"],
       check: {track: 3, sound: "Driven guitar, sampled"},
       recap: "A driven amplifier makes notes long and thick, so a few of them go a long way.",
@@ -64,7 +64,7 @@ let tutorial = {
     },
     {
       goal: "Choose the bass",
-      ask: "Open the sound of the second track. Press INIT, choose Bass, then Synth bass, then Fat saw bass.",
+      ask: "Open the sound of the second track. Press CUBE, then the name under the six buttons, and choose Bass, then Synth bass, then Fat saw bass.",
       at: "#/?track=2&rows=2.sound", focus: ["sound 2", "sound menu"],
       check: {track: 2, sound: "Fat saw bass"},
       recap: "The bass joins the kick below and the guitar above.",

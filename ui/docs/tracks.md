@@ -181,19 +181,34 @@ note.add notes=[{s: 0, n: 48, l: 5, v: 100}, {s: 4, n: 55, l: 3, v: 100}, {s: 8,
 
 ## Choosing a sound
 
-A preset is a sound that is ready to use. The menu of presets has 12 families, such as **Keys**, **Bass** and **Synth**. Most families have groups in them, such as **Lead** and **Pad**. The number after a name says how many presets it holds.
+A preset is a sound that is ready to use. Every preset is one of six kinds. The buttons at the left of the row **Sound & Mix** show the kind of the track, and the menu under them has the presets of that kind only.
+
+Table: The kinds of sound
+
+| Kind | Its sounds |
+| --- | --- |
+| **NEURON** | Up to four mixed voices, and the models that work out how an instrument moves |
+| **CUBE** | Waves, and cubes of waves |
+| **SAMPLE** | Recordings that notes play |
+| **AUDIO** | Recordings that stand on the timeline as clips |
+| **STUDIO** | Racks and studios, which open on a page of their own |
+| **VOICE** | Voices that sing or speak words |
+
+To change the kind, click another button. The track gets a sound of that kind, and its notes stay. If the track had a sound of that kind before, that sound comes back. Undo returns the track to what it was.
+
+A drum track can be **NEURON**, **SAMPLE** or **AUDIO**. There are no kits of the other kinds.
 
 To give a track another preset:
 
 1. Click **Sound & Mix** on the track.
-2. Click the name of the sound, at the left of the row.
-   The families appear.
-3. Point at a family.
-4. Point at a group in it.
+2. Click a kind of sound, if you want another.
+3. Click the name of the sound, under the kinds.
+   The families of that kind appear.
+4. Point at a family, and at a group in it.
 5. Click a preset.
    The track plays one note with the new sound, and takes the name of the preset.
 
-A drum track shows [kits](drum-kits.md#choosing-a-kit) in the same place. The family **Init** has empty sounds to start from. In the REPL, `preset` and a name does this for the active track. [The commands of the REPL](ref/ref-repl.md) lists the other words.
+A drum track shows [kits](drum-kits.md#choosing-a-kit) in the same place. The family **Init** has empty sounds to start from. In the REPL, `preset` and a name does this for the active track, and `kind` and a kind changes the kind. [The commands of the REPL](ref/ref-repl.md) lists the other words.
 
 ## Saving your own sound
 

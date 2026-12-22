@@ -8,7 +8,7 @@
  ],
  "functions": {
   "entry": {
-   "about": "Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument.",
+   "about": "Returns the entry in the library for a sound that is kept somewhere else, such as a program of NEURON or a General MIDI instrument.",
    "params": {
     "e": "(map) The fields: `name` is needed. `cat` and `group` say where it stands, `about` describes it, and `ref` is its name or number in the place where it is kept."
    },

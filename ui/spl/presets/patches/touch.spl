@@ -37,7 +37,7 @@ push(presets, patch({
   },
 }))
 
-# Neural 9's matrix as the bow: pressure lets B into A as FM, slide folds C into it. B and C are heard only there.
+# NEURON's matrix as the bow: pressure lets B into A as FM, slide folds C into it. B and C are heard only there.
 push(presets, patch({
   name: "Touch matrix", cat: "Synth", group: "Lead", tags: ["held", "mpe"],
   about: "Pressure brightens it, slide folds a third wave in.",

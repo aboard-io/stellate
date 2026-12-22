@@ -13,7 +13,7 @@ Updated: **2026-12-19T13:51:36.794Z** · Models in catalog: **24** · Last run: 
 | WIND | **72** / 100 |
 | MALLETS | **47.6** / 100 |
 
-## Individual Fitted Models (`physId 31..54`, Neural9 `prog 159..182`)
+## Individual Fitted Models (`physId 31..54`, NEURON `prog 159..182`)
 | ID | Prog | Model | Family | Ref Sample | Before | After | Δ | RMS dB | NaNs |
 |---|---|---|---|---|---|---|---|---|---|
 | 31 | 159 | **Jazz Kick** | DRUMS | `JAZZ KICK` | 59.8 | **63.9** | +4.1 | -27.7 dB | 0 |

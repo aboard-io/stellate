@@ -241,7 +241,7 @@ function nameOf(o) {
   const d=part(o);
   if(o.type==='TABLE'&&o.table==='BASICS')return M.GEN.BASICS[Math.round(o.pos*3/127)];
   if(o.type==='VOICE')return M.VOICE_TYPES[o.voiceType]||'Voice';
-  if(o.inst?.instrument&&(!d||d.coreA===0&&d.program>=128))return o.inst.instrument.replace(/^N9 (Model )?/,'').replace(' (Modeled)','');
+  if(o.inst?.instrument&&(!d||d.coreA===0&&d.program>=128))return o.inst.instrument.replace(/^(?:N9|NEURON) (Model )?/,'').replace(' (Modeled)','');
   if(d)return d.pcmA>=0?'Sampler':catalog.n9Cores[d.coreA||0]?.name || 'Instrument';
   return o.type==='SAMPLE'?o.sample:o.type==='TABLE'?o.table:M.WAVE_NAMES[o.type]?.[o.wave] || o.type;
 }

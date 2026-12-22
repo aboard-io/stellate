@@ -1729,7 +1729,7 @@
    "id": "eurorack-nine-in-a-case",
    "name": "NINE IN A CASE",
    "path": "spl/racks/eurorack-nine-in-a-case.spl",
-   "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
+   "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
    "icon": "T_OSC"
   },
   {

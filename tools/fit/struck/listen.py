@@ -115,7 +115,7 @@ def main():
                 if r.returncode: print('   no', p); continue
                 w = f'{name}-{"after" if p == now else "before" + str(i + 1)}.wav'
                 save(w, blocks(np.fromfile(f, np.float32)) if p[0] != '#' else np.fromfile(f, np.float32))
-                files.append(('After: ' + p if p == now else 'Before: ' + (p if p[0] != '#' else 'the voice Neural9 had'), w))
+                files.append(('After: ' + p if p == now else 'Before: ' + (p if p[0] != '#' else 'the voice NEURON had'), w))
         if rec:
             w = f'{name}-recording.wav'
             save(w, from_recordings(rec, passage, secs, rec not in ('chimes', 'crotale', 'glock', 'xylo', 'marimba', 'pan', 'kalimba')))

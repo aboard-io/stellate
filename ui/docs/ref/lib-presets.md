@@ -20,7 +20,7 @@ Table: Functions of presets
 | [`voice`](#voice) | Returns a plain voice: four operators, two LFOs, six routes and the filter. |
 | [`patch`](#patch) | Returns a patch preset. |
 | [`op`](#op) | Returns the preset of one operator. |
-| [`entry`](#entry) | Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument. |
+| [`entry`](#entry) | Returns the entry in the library for a sound that is kept somewhere else, such as a program of NEURON or a General MIDI instrument. |
 | [`pad`](#pad) | Returns a plain pad of a kit. |
 | [`hat_choke`](#hat-choke) | Returns the choke group of a pad. |
 | [`kit`](#kit) | Returns a drum kit preset with eight pads. |
@@ -207,7 +207,7 @@ See also: [`operator`](lib-presets.md#operator), [`patch`](lib-presets.md#patch)
 entry(e)
 ```
 
-Returns the entry in the library for a sound that is kept somewhere else, such as a program of Neural 9 or a General MIDI instrument.
+Returns the entry in the library for a sound that is kept somewhere else, such as a program of NEURON or a General MIDI instrument.
 
 Table: Parameters of entry
 

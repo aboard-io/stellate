@@ -23,7 +23,7 @@ Table: The controls of the sound row
 | Name of the sound | | | Opens the menu of presets. |
 | **PLAY** | | | Plays one note. |
 | **MONO**, **POLY** | | | Changes between one note at a time and chords. |
-| **N9 SYNTH** | | | Makes operator A a Neural 9 model, and the algorithm LAYER. See [Models](models.md#neural-9). |
+| **NEURON**, **CUBE**, **SAMPLE**, **AUDIO**, **STUDIO**, **VOICE** | | | Changes the [kind of sound](tracks.md#choosing-a-sound). The notes stay. |
 | Wave set | | | Chooses the wave set of operator A, which becomes a wavetable. |
 | **X**, **Y**, **Z**, **3D** | On, reversed, off | Off | Connects LFO 1, 2 or 3, or all three, to a direction of the cube. |
 | Cube | 0 to 127 | | Sets the place in the wave set. See [Cubes](cubes.md). |
@@ -43,7 +43,7 @@ Drag a knob up or down to turn it, or click it and type a number. Hold Shift for
 
 ## The operators and the algorithms
 
-The four operators have the letters A, B, C and D. The row **Sound & Mix** shows operator A. The others are heard, and they are in [the script of the song](#choosing-an-algorithm-and-operators). A [Neural 9](models.md#neural-9) sound is the exception: its row shows all four as voices.
+The four operators have the letters A, B, C and D. The row **Sound & Mix** shows operator A. The others are heard, and they are in [the script of the song](#choosing-an-algorithm-and-operators). A [NEURON](models.md#neuron) sound is the exception: its row shows all four as voices.
 
 An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12, with their numbers.
 

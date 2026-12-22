@@ -308,6 +308,7 @@ vecOn = The vector stick, which balances the four operators
 vecX = The stick from left to right
 vecY = The stick from bottom to top
 vecOrbit = Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side
+kindWas = The last sound the track had of each other kind, by the name of the kind. The Studio writes it, and the engine does not read it
 vid = The video layer that the notes play: 0 none
 clips = The recordings of an AUDIO track: see [Audio clip](#audio-clip)
 comps = The comps of an AUDIO track: see [Comp](#comp)

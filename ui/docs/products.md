@@ -90,7 +90,7 @@ Read next: [The Studio window](studio-window.md), [The timeline](timeline.md) an
 
 ## Modeler
 
-The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves. Neural 9 joins up to four models and moves between them.
+The Modeler makes the sound of a track. A sound can be a wave, a cube of waves, a recording, or a model that works out how a string, a pipe or a drum moves. NEURON joins up to four models and moves between them.
 
 Use it when a preset is close to what you want, or when you want an instrument that does not exist. You make instruments and kits.
 
@@ -99,7 +99,8 @@ To open the Modeler on a track:
 1. Move the pointer to the head of a melodic track on the timeline.
 2. Click the button for sound and mix, the last of the four small buttons under **VOL**.
    The sound of the track opens in its row.
-3. Click **N9 SYNTH** to use Neural 9, or click the name of the sound to choose a preset.
+3. Click the kind of sound you want, such as **NEURON** or **CUBE**.
+4. Click the name of the sound to choose a preset of that kind.
 
 It gives the others an instrument. The sound belongs to the track, so the Composer's notes play it, and the Rack can stand in its place. In a script, the `instrument` libraries build one from parts.
 

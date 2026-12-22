@@ -86,7 +86,7 @@ A browser's decoder resamples a file to the output rate, so the engine now reads
 - Each finger has its own bend, pressure and slide (CC 74). A zone's notes go to the tracks on its master channel, or to the selected track.
 - Recording keeps each note's curves with the note, as `x: { b, p, y }`, thinned to the fewest points that hold their shape.
 - `SLIDE` and `BEND` are new modulation sources beside `PRESSURE`. They reach every destination, including CUBE X, Y and Z.
-- Neural 9's matrix has twelve new destinations, `OP A FROM B` to `OP D FROM C`. A connection written at 0 can be opened by a finger.
+- NEURON's matrix has twelve new destinations, `OP A FROM B` to `OP D FROM C`. A connection written at 0 can be opened by a finger.
 - Four presets use it: Touch cube, Touch choir, Touch matrix and Touch coupled.
 
 A player or a physical model reads a note's values as one set (`Expr.h`, the modeller's header). `Engine::noteValues` fills it:

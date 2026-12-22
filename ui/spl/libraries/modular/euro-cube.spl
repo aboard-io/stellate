@@ -102,7 +102,7 @@ def trackin(r, name)
 end
 
 # @module EURO SLOTS
-# The other three slots of this track's Neural 9, as one signal. Slots says what they are and how much of each comes in.
+# The other three slots of this track's NEURON, as one signal. Slots says what they are and how much of each comes in.
 def slotsin(r, name)
   let m = unit(r, name, "UTILITY", 25, 30, 30, "#c9cdd2")
   # (they come on the voice's phase: what is there past an even ramp is theirs)

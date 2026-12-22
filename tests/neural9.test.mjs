@@ -1,4 +1,4 @@
-// Neural9 catalog and engine routing. No UI conversion, one held key or pad at a time.
+// NEURON catalog and engine routing. No UI conversion, one held key or pad at a time.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -34,7 +34,7 @@ assert.equal(n9DrumKit[5].uni, 30);
 assert.equal(n9DrumKit[7].space, 20);
 for (const r of n9Recipes.filter(r => r.pa >= 128 && r.pa <= 146 && r.pa === r.pb))
   assert.equal(r.name, physPresets.find(p=>p.prog===r.pa).name);
-console.log('Unique Neural9 recipes and whole sounds, kit variants preserved');
+console.log('Unique NEURON recipes and whole sounds, kit variants preserved');
 
 const createEngine = createRequire(import.meta.url)('../ui/s88engine.js');
 const wasmBinary = read('s88engine.wasm');
@@ -95,7 +95,7 @@ for (const op of [{type:'OSC'}, {type:'FM'}, {type:'PD'}, {type:'PLUCK'}, {type:
   init();
   const silent = peak(op, pad, true), audible = peak(op, pad, false);
   assert.ok(silent < 1e-6 && audible > 1e-4 && Number.isFinite(audible), op.type + ' masked ' + silent + ', unmasked ' + audible);
-  console.log('Neural9 matrix controls ' + op.type);
+  console.log('NEURON matrix controls ' + op.type);
 }
 
 e = await createEngine({ wasmBinary });
@@ -103,7 +103,7 @@ init();
 assert.ok(peak({type:'OSC'}, false, false, true) < 1e-6);
 const followed = peak({type:'OSC'}, false, false, true, true);
 assert.ok(Number.isFinite(followed) && followed > 1e-4);
-console.log('Neural9 follows a pre-fader track feed');
+console.log('NEURON follows a pre-fader track feed');
 
 const codec = createRequire(import.meta.url)('../ui/n9-pack.js');
 const patch = {
@@ -118,7 +118,7 @@ for (const loaded of [preset, shared]) {
   for (const key of ['n9Mat','n9Input','mod','lfo']) assert.deepEqual(loaded[key], patch[key]);
   assert.deepEqual(loaded.ops[1], sample);
 }
-console.log('Mixed Neural9 preset and song links retain routes and native samples');
+console.log('Mixed NEURON preset and song links retain routes and native samples');
 
 for (const file of ['model.js','model-tuning.js','model-kit.js'])
   runInNewContext(read(file).toString(), {window, performance, console, structuredClone, TextEncoder, TextDecoder});

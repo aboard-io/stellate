@@ -2961,7 +2961,7 @@ python tools/model_lab/fit_grand3.py baseline /tmp/grand3-check
 python tools/model_lab/fit_grand3.py baseline
 ```
 
-### Capture in Neural9
+### Capture in NEURON
 
 In Sound, load Grand Piano 3 and open Capture. Direct keeps the existing
 bench view. Stereo enables a downward-facing pair. Drag either letter or
@@ -2978,7 +2978,7 @@ Moving a mic changes path delay, attenuation and pickup angle. The
 delay line caps each path at 254 samples. The common sympathetic bank
 is driven before pickup, then captured along with pedal noise. The fixed
 bench reflections are bypassed in this view. The mic pair does not feed
-the Neural9 modulation matrix. With matrix processing or ring modulation
+the NEURON modulation matrix. With matrix processing or ring modulation
 the key uses the processed body alone to keep the dry action from leaking.
 
 Other single-copy physical operators approximate contact and body with
