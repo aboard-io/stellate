@@ -1,55 +1,128 @@
 {
   "key": "studios",
   "title": "THE STUDIOS",
-  "lead": "THE STUDIOS are cards of tools for making music the way it was made before the keyboard synthesizer: from tape, from test oscillators, and from grains of sound. Each tool is a design you can open, hear, change and put on a track.",
+  "lead": "STUDIOS is a shelf of small programs, each made for one kind of work: to play, to learn, to make loops, or to treat sound. A studio has a song of its own, and your song returns when you leave.",
   "about": [
-    "Tape music began in the late 1940s, when recorded sound first became a material you could hold. A sound on tape can be played at another speed, backwards, in a loop, or cut out with a razor blade and joined to another. Composers after the Paris school of musique concrete built whole pieces from recordings of bells, trains and voices treated this way.",
-    "VARISPEED: a tape played at half speed sounds an octave lower and lasts twice as long, and the two cannot be parted. A recording played from a keyboard at many speeds becomes an instrument. VARISPEED on the cards makes the track a SAMPLE operator that follows the keys, playing the recording chosen on SAMPLE, in one pick.",
-    "THE LOOP: a length of tape joined end to end goes round for ever. With the machine recording on the loop as it plays, each round lies under the next and fades by what AGAIN says, and more playback heads along the tape's path give echoes at their distances. TAPE LOOP has four heads on one tape.",
-    "BACKWARDS: a tape turned over plays its sounds from the tail to the attack, so a bell swells and stops dead. REVERSE on a clip of the AUDIO track, or on a SAMPLE operator, does it.",
-    "THE SPLICE: tape is cut on a block with a blade and joined with sticky tape. A cut straight across clicks, so the blade is held at an angle, and the longer the angle the longer one sound fades into the next. CUT HERE on AUDIO is the blade, SPLICE THE NEXT ON the join, and ANGLE the fade, in milliseconds.",
-    "GENERATION LOSS: every copy from tape to tape adds hiss, dulls the top and squashes the loud parts. Layering by copying was the only way to mix many sounds, so a piece's oldest layers sound furthest away. GENERATION LOSS is three copies in a row.",
-    "WOW AND FLUTTER: no tape runs at a perfectly even speed. Slow drift is wow, from a reel off centre; fast shake is flutter, from the tape rubbing. Both bend the pitch. WOW AND FLUTTER is a short tape whose head moves.",
-    "The oscillator studio came in the 1950s, in radio stations, from test gear nobody had meant for music: sine and square wave generators, noise sources, filters, a ring modulator. A tone was tuned by a dial, recorded, and cut to length. OSCILLATOR BANK is nine such sources, tuned as you like and not to any keyboard, and KEYED lets a track's notes open and close it.",
-    "A RING MODULATOR multiplies two signals: out come the sums and differences of their frequencies and neither original, which makes bells from sines. A WOBBULATOR is an oscillator swept by a slower one. OCTAVE FILTERS cut the sound into bands, each with its own level. Space came from a loudspeaker and a microphone in a tiled room (ECHO CHAMBER) or a steel sheet on springs (PLATE).",
-    "Granular synthesis came from a physicist's idea of 1947 that any sound can be built from very short grains, and from composers who tried it with hundreds of tape splices before computers did it in the 1970s. GRAIN CLOUD reads four grains at a time from the last seconds of what it hears: SIZE is a grain's length, PITCH its speed, POSITION how far back it reads, and SPRAY spreads the four apart.",
-    "GRAINS on the card makes grains a keyboard: the recording chosen on SAMPLE as grains at the pitch of the key. On the operator's card, SIZE is each grain's length, DENSITY how many a second, PLACE where in the recording, SPRAY how far each is thrown by chance, SPRD its pitch thrown, WINDOW its shape.",
-    "Every tool is an ordinary MUSIC EFFECT design, written in the blocks THE BLOCKS lists (TAPE and RAMP are the two these tools added). Change one and it is yours. Each card also has pieces: scripts that build a short study from an empty song, which you can read, change and run again."
+    "Each tile opens one studio, and its label says what kind it is. PLAY studios are surfaces to improvise on. LESSON studios teach one skill in steps. LOOPS and TOOLS open on one instrument or effect with a few controls. The tile STELLATE 88 DAW returns to the full machine.",
+    "While a studio is open, it takes the whole page. LEAVE closes it and brings your song back, and the studio keeps what you made for the next time. OPEN IN EDITOR makes the song of the studio your open song, so that you can work on it with every page.",
+    "Some studios write into your song when you ask, with a button such as COMMIT TO SONG or USE ON SONG. Undo takes that back.",
+    "A studio is a script in SPL. STUDIO BUILDER makes one from parts, without code, and DESIGN has the sound tools of the tape, oscillator and grain studios as designs to change."
   ],
   "areas": [
     {
-      "name": "THE STUDIOS",
-      "where": "DESIGN, MUSIC EFFECT, above the list of designs",
-      "text": "The menu lists the cards, each with its tools, its keyboards and its pieces. A TOOL opens as a new design of yours, drawn as boxes and cables. USE puts it on the track as a USER insert with four knobs. A KEYS item makes the track play the recording chosen on SAMPLE from the keys. A SCRIPT opens the piece in SCRIPT. RUN there starts a new song and builds the piece.",
+      "name": "THE SHELF",
+      "where": "STUDIOS",
+      "text": "One tile for each studio, with its name, its kind and a line about it. ALL, PLAY, LESSONS, LOOPS and TOOLS filter the tiles. STELLATE 88 DAW returns to the full machine, STUDIO BUILDER opens the builder, and BUILD IN SPL opens SCRIPT on DESIGN.",
       "cmds": [
-        "design.studioMenu",
-        "design.studio",
-        "design.studioPiece",
-        "studio.keys"
+        "go.studios",
+        "room.tab"
       ]
     },
     {
-      "name": "ON A TRACK",
-      "where": "LO-RES: MORE, then STUDIOS",
-      "text": "The same cards for a finger. A tool's button puts it straight on the track in front as a USER insert, and its four knobs are then the insert's, on MIX. A keyboard's button makes the track play the recording chosen on SAMPLE from the keys. A piece's button opens its script at THE CONSOLE, where RUN builds it and SHOW reads it out a line at a time.",
+      "name": "AN OPEN STUDIO",
+      "where": "The top right of a studio",
+      "text": "LEAVE returns to the shelf with your song, and keeps the studio as it is. OPEN IN EDITOR keeps its song as yours. START FRESH, on LOOPS and TOOLS, builds the studio again from its first pattern. EDIT IN BUILDER opens its layout. THE SONG, in a PLAY studio, has PLAY, BPM, KEY and SCALE.",
       "cmds": [
-        "studio.put"
+        "studio.open",
+        "studio.leave",
+        "studio.keep",
+        "studio.fresh"
       ]
     },
     {
-      "name": "THE RAZOR BLADE",
-      "where": "AUDIO, under the recorder",
-      "text": "SAMPLE puts the sample picked on the AUDIO track as a take. CUT HERE cuts the clip picked where the selection starts, and nothing moves or sounds different until you move a piece; or drag in from a clip's edge and let go where the cut goes. SPLICE THE NEXT ON pulls the next clip up against this one, overlapped by ANGLE, fading one out as the other fades in; or drag one clip onto another.",
+      "name": "SOLAR SYSTEM",
+      "where": "The tile SOLAR SYSTEM",
+      "text": "The sun is the chord, and each planet is a track. Click the sun, or NEXT CHORD and PREV CHORD, to change the chord. Drag a planet to another orbit to set its register, how much it plays and its depth. Double-click it to mute it. COMMIT TO SONG writes the orbits as patterns.",
       "cmds": [
-        "audio.sample",
-        "audio.split",
-        "audio.join",
-        "audio.angle"
+        "play.run",
+        "play.solarChord",
+        "play.solarOrbit",
+        "play.solarCommit"
       ]
     },
     {
-      "name": "THE ROOMS",
-      "where": "STUDIOS, the tiles marked LESSON",
+      "name": "THE BANDSTAND",
+      "where": "The tile THE BANDSTAND",
+      "text": "Each track is a player on a stage. Drag a player to the side for its pan, and to the front or back for its level and its reverb. Click a player to go through REST, SPARSE, POCKET and SOLO. The cues POCKET, BREAK, SWELL, SOLO and FILL change the whole band.",
+      "cmds": [
+        "play.stagePos",
+        "play.stageEnergy",
+        "play.stageCue"
+      ]
+    },
+    {
+      "name": "SOUND GARDEN",
+      "where": "The tile SOUND GARDEN",
+      "text": "Choose STONE, REED or FIREFLY, and click the ground to plant a sound. A higher place is a higher pitch. ERASE removes a plant. WEATHER sets key, scale and tempo: DAWN, RAIN, DUSK or BLOOM. REPLANT GROVE makes a new garden. CAPTURE LOOP writes the melody into the pattern of the selected track.",
+      "cmds": [
+        "play.gardenTool",
+        "play.gardenWeather",
+        "play.gardenClear",
+        "play.gardenCapture"
+      ]
+    },
+    {
+      "name": "STORYBOARD",
+      "where": "The tile STORYBOARD",
+      "text": "Four scenes: OPENING, THE RISE, THE TURN and HOME. Click a scene to hear its chord. BRIGHTER, DARKER and TWIST change the chord. EDIT CAPTION changes the text under it. WRITE TO SONG puts the four chords and the names of the scenes into the song.",
+      "cmds": [
+        "play.storySelect",
+        "play.storyMood",
+        "play.storyCaption",
+        "play.storyKeep"
+      ]
+    },
+    {
+      "name": "POCKET PLAY",
+      "where": "The tile POCKET PLAY",
+      "text": "A surface for one hand, always in the key of the song. HARP, RIBBON and PADS are three layouts, and the height of the pointer is the expression. PIANO, MARIMBA, GUITAR, STRINGS, BRASS and FLUTE load a voice on the selected track. OCT- and OCT+ move the range. REC LOOP records.",
+      "cmds": [
+        "play.pocketMode",
+        "play.pocketVoice",
+        "play.pocketOct"
+      ]
+    },
+    {
+      "name": "JAM ROOM",
+      "where": "The tile JAM ROOM",
+      "text": "Several people play one session. START JAM opens a room for the tabs of this browser. CREATE P2P INVITE makes a code for a person elsewhere, and PASTE P2P CODE takes theirs. NAME is what the others see. In a room, SYNC SONG sends your song, SYNC PLAY starts or stops everybody, and LEAVE JAM leaves.",
+      "cmds": [
+        "jam.join",
+        "jam.leave",
+        "jam.sync",
+        "jam.syncPlay",
+        "jam.name",
+        "jam.offer",
+        "jam.accept"
+      ]
+    },
+    {
+      "name": "HARMONIC SUBWAY",
+      "where": "The tile HARMONIC SUBWAY",
+      "text": "Chords are stations on a map. Click a station to hear its chord and add it to the route. GOLD POP, BLUE JAZZ, CORAL FILM and GREEN LIFT load a progression. CLEAR ROUTE empties the route. COMMIT ROUTE writes it as the chords of the song.",
+      "cmds": [
+        "play.subwayStop",
+        "play.subwayLine",
+        "play.subwayClear",
+        "play.subwayCommit"
+      ]
+    },
+    {
+      "name": "CALL & RESPONSE",
+      "where": "The tile CALL & RESPONSE",
+      "text": "Play a phrase on the eight notes of the scale, and ANSWER ME plays a reply. ECHO repeats the phrase, ANSWER completes it, HARMONY adds a line to it, and JAZZ varies it. NEW CALL empties the phrase. KEEP DUET IN SONG writes both into the pattern of the selected track.",
+      "cmds": [
+        "play.duetNote",
+        "play.duetStyle",
+        "play.duetAnswer",
+        "play.duetClear",
+        "play.duetKeep"
+      ]
+    },
+    {
+      "name": "A LESSON",
+      "where": "The tiles marked LESSON",
+      "text": "The top says which step this is, what to do and how much is done. The music plays on. SHOW ME does the step while you watch. SKIP goes to the next step. USE ON SONG, where there is one, copies the sound to your track. MAKE YOUR OWN opens the script, and FLOPPY saves the studio as a picture.",
       "cmds": [
         "room.open",
         "room.leave",
@@ -70,28 +143,15 @@
         "room.genre",
         "room.example",
         "room.another",
-        "go.studios",
-        "room.tab",
         "room.compare",
         "room.apply",
         "room.floppy"
-      ],
-      "text": "A room is a small studio with a lesson. Its music keeps playing while the lesson says one thing to do and how far you have got. Once it is done the room says GOOD and asks the next. SHOW ME does a step while you watch. SKIP passes a step and BACK goes back. LEAVE, at the header's right end, puts your song back and keeps what you made. FUX keeps its own turns: MY TURN, CHECK and NEXT."
+      ]
     },
     {
-      "name": "LOOPS AND TOOLS",
-      "where": "STUDIOS, the tiles marked LOOPS and TOOLS",
-      "cmds": [
-        "studio.open",
-        "studio.leave",
-        "studio.keep",
-        "studio.fresh"
-      ],
-      "text": "Each opens on one surface and a few controls, with a song of its own ready to play. ACID and PULSE draw their steps as a grid to click. TAPE, OSCILLATOR and GRAINS draw the tool on the track as a picture with a point to drag. LOSS draws its four loops and their copies. LEAVE goes back with your song. OPEN IN EDITOR keeps the studio's song to work on. START FRESH builds it anew."
-    },
-    {
-      "name": "ONE THING AT A TIME",
-      "where": "STUDIOS, in EAR TRAINING, MIX, CHORDS and FORM",
+      "name": "EAR TRAINING, MIX, CHORDS AND FORM",
+      "where": "Four of the lessons",
+      "text": "EAR TRAINING plays a sound and takes your answer, and PLAY IT repeats it. MIX gives one fader, pan or send at a time. CHORDS puts chords in four places and plays them. FORM adds sections such as VERSE and CHORUS to the end of a song. Click a placed chord or section to remove it.",
       "cmds": [
         "room.ear.play",
         "room.ear.pick",
@@ -102,12 +162,12 @@
         "room.block",
         "room.block.take",
         "room.form.play"
-      ],
-      "text": "Some rooms draw one big control and dim the rest. EAR TRAINING plays a sound and asks which it was, and the next plays by itself. MIX gives you one fader, pan or reverb send while the band plays. CHORDS puts a numeral in the next of four places and plays them round. FORM adds a section to the end of your song and plays it in your order. A tap on a chord or a block you placed takes it out."
+      ]
     },
     {
-      "name": "THE MELODY ROOM",
-      "where": "STUDIOS, the MELODY tile",
+      "name": "MELODY",
+      "where": "The tile MELODY",
+      "text": "A tune on a grid of the notes of the scale, over four chords. A cell is an eighth note. Click for a note, drag along a row for a longer one, and click a note to remove it. Lit rows are the notes of the chord. ROLL A MOTIF writes a start, SHORTER and LONGER change a note, and CLEAR empties the grid.",
       "cmds": [
         "room.melody.tap",
         "room.melody.len",
@@ -120,24 +180,55 @@
         "room.melody.half",
         "room.melody.bed",
         "room.melody.minor"
-      ],
-      "text": "Four chords go round while you write a tune on a grid of the scale's notes, an eighth a cell. A tap puts a note in, a drag along a row a longer one, a tap on a note takes it out. Each bar's chord is lit on its rows. The motif is amber wherever it comes back, and a line shows the tune's shape and its peak. ROLL A MOTIF gives you a start. NEW BED and MINOR change what is under the tune."
+      ]
     },
     {
-      "name": "THE BLEND'S MOVE",
-      "where": "DJ, THE BLEND's strip and the mixer's title",
-      "text": "THE BLEND's move is a path through the mixer. WANDER makes a blend over to the other deck: the crossfade across, the bass swapped on the way, the highs after, a bar a step. REC, then a drag of the point, makes the drag the move. Each is played through once when made; PLAY MOVE in the mixer's title plays it again, or stops it.",
-      "cmds": ["dj.blendWander", "dj.blendPath", "dj.blendGo"]
+      "name": "TAPE",
+      "where": "The tile TAPE, a lesson",
+      "text": "A phrase on a loop of tape. SPEED changes pitch and time together, and half speed is an octave lower. REVERSE, or a drag of a reel, turns the direction. Cut the tape with a click, and drag a piece away or to another place. The distance of the record head is the echo, FEEDBACK its length, and WEAR the ageing.",
+      "cmds": [
+        "tape.play",
+        "tape.speed",
+        "tape.reverse",
+        "tape.reel",
+        "tape.cut",
+        "tape.out",
+        "tape.move",
+        "tape.loop",
+        "tape.gap",
+        "tape.feedback",
+        "tape.wear",
+        "tape.record",
+        "tape.tool",
+        "tape.fresh"
+      ]
     },
     {
-      "name": "THE TAPE LESSON",
-      "where": "STUDIOS, the TAPE lesson tile",
-      "cmds": ["tape.play", "tape.speed", "tape.reverse", "tape.reel", "tape.cut", "tape.out", "tape.move", "tape.loop", "tape.gap", "tape.feedback", "tape.wear", "tape.record", "tape.tool", "tape.fresh"],
-      "text": "A phrase on a loop of tape, by hand. SPEED is varispeed: half is an octave down. REVERSE, or a reel dragged the other way, runs it backwards. With CUT a click cuts the tape and a piece dragged off is gone. MOVE splices a piece elsewhere. LOOP joins the ends of a stretch. The REC head dragged sets the echo, FEEDBACK how long it lasts. WEAR is an old machine. RECORD lays a pass over the tape."
+      "name": "DRUM AND BASS",
+      "where": "The tile DRUM AND BASS",
+      "text": "A break in eight slices, A to H, at 172 beats per minute. Click a slice to hear and choose it, and click a cell of the grid to place it. PITCH moves the whole break. The bass parts have grids in F minor: drag for a long note, click a note to remove it. THE SWITCH sets eight blocks to ROLL or HALF.",
+      "cmds": [
+        "dnb.slice",
+        "dnb.put",
+        "dnb.pitch",
+        "dnb.note",
+        "dnb.block"
+      ]
     },
     {
-      "name": "THE DJ DECKS",
-      "where": "STUDIOS, the DJ DECKS tile, and the DJ lesson",
+      "name": "FUX",
+      "where": "The tile FUX, a lesson",
+      "text": "Two-voice counterpoint, one note against one. The coach button has GUIDE, which draws where the line can go, HINT, which speaks only at a fault, and OFF. BACKTRACK returns to the earliest bar with a correct way on. HEAR FIX plays your note and a correct one, and does not change your line.",
+      "cmds": [
+        "room.coach",
+        "room.backtrack",
+        "room.hearFix"
+      ]
+    },
+    {
+      "name": "DJ DECKS",
+      "where": "The tiles DJ DECKS and DJ",
+      "text": "Two decks. LOAD puts a song of a genre, or your song, on a deck. PLAY starts it, and CUE marks a place while stopped and returns to it. SYNC takes the tempo of the other deck. BACK and AHEAD move the beat a little. PITCH changes speed and pitch by up to 8%. The two lanes at the top show the beats.",
       "cmds": [
         "go.dj",
         "dj.load",
@@ -147,127 +238,63 @@
         "dj.seek",
         "dj.pitch",
         "dj.nudge",
-        "dj.sync",
+        "dj.sync"
+      ]
+    },
+    {
+      "name": "THE MIXER OF THE DECKS",
+      "where": "DJ DECKS, the middle",
+      "text": "A cube with a point. To the right is CROSSFADE, from deck A to deck B. Up is BASS, and the depth is HIGHS: each gives its band to one deck or the other. MORE shows HI, MID, LOW and the fader of each deck, and the crossfader.",
+      "cmds": [
         "dj.eq",
         "dj.fader",
         "dj.xfade"
-      ],
-      "text": "Two decks and a mixer. LOAD puts any dance genre, or your song, on a deck. CUE marks a place, or goes back to it. PITCH is the record's speed, 8 percent either way; SYNC matches the other deck. BACK and AHEAD nudge the beat. The mixer is a cube: across, the crossfade from A to B; up, whose bass; deep, whose highs. Drag the point to mix. Each deck's EQ and fader are under MORE."
-    },
-    {
-      "name": "DRUM AND BASS",
-      "where": "STUDIOS, the DRUM AND BASS tile",
-      "cmds": [
-        "dnb.slice",
-        "dnb.put",
-        "dnb.pitch",
-        "dnb.note",
-        "dnb.block"
-      ],
-      "text": "A break cut into its hits, eight slices on its waveform. A tap on a slice hears it and chooses it, and a tap on a cell of the grid puts it there. PITCH takes the whole break up or down. Each bass part has a small roll in F minor: press and drag for a long note, tap one to take it out. THE SWITCH is eight blocks of two bars, each ROLL or HALF."
-    },
-    {
-      "name": "THE COACH",
-      "where": "STUDIOS, the counterpoint lesson rooms",
-      "text": "COACH has three settings. GUIDE draws ghost paths for where the line can go next. HINT speaks up only when the line is in trouble. OFF says nothing. BACKTRACK takes you to the earliest bar that still has a clean way forward. HEAR FIX plays your note beside a clean resolution and leaves your line as it is.",
-      "cmds": [
-        "room.coach",
-        "room.backtrack",
-        "room.hearFix"
       ]
     },
     {
-      "name": "SOLAR",
-      "where": "STUDIOS, the SOLAR tile",
-      "text": "PLAY here starts the orbits alone, without the song. The sun is the chord and each planet is a part. NEXT CHORD walks the sun to the next chord in your sequence and plays it. Drag a planet to another orbit to change how high it plays, how busy it is and how far back it sits. COMMIT TO SONG writes the orbits into the song as patterns.",
+      "name": "A RECORDED MOVE",
+      "where": "DJ DECKS, the title of the mixer",
+      "text": "WANDER makes a move to the other deck: first the crossfade, then the bass, then the highs, one bar for each step. REC records the next drag of the point as the move. RETRACE makes the last drag the move. PLAY MOVE plays it again, or stops it.",
       "cmds": [
-        "play.run",
-        "play.solarChord",
-        "play.solarOrbit",
-        "play.solarCommit"
+        "dj.blendWander",
+        "dj.blendPath",
+        "dj.blendGo"
       ]
     },
     {
-      "name": "THE STAGE",
-      "where": "STUDIOS, the STAGE tile",
-      "text": "Each track is a player on a stage. Drag a player left or right to pan, forward to be louder and back to be deeper in the hall. Tap a player to step through REST, SPARSE, POCKET and SOLO. A cue button conducts the whole band at once.",
+      "name": "STUDIO TOOLS ON DESIGN",
+      "where": "DESIGN, MUSIC FX, the button STUDIOS",
+      "text": "A menu of the sound tools of the studios, as designs. THE TAPE STUDIO has loops, wow and flutter, and speed. THE OSCILLATOR STUDIO has oscillators, a ring modulator, filters, echo and plate. THE GRANULAR OSCILLATOR has grains. GRAIN KEYS plays the sample of SAMPLE from the keys. A study opens as a script.",
       "cmds": [
-        "play.stagePos",
-        "play.stageEnergy",
-        "play.stageCue"
+        "design.studioMenu",
+        "design.studio",
+        "design.studioPiece",
+        "studio.keys"
       ]
     },
     {
-      "name": "THE SOUND GARDEN",
-      "where": "STUDIOS, the SOUND GARDEN tile",
-      "text": "Pick STONE, REED or FIREFLY and tap the ground to plant a sound. ERASE takes one out. The weather sets the key, scale and tempo of the song. REPLANT clears the garden and grows a new one. CAPTURE LOOP writes the melody you hear into the pattern of the track in front.",
+      "name": "STUDIO TOOLS ON THE SMALL SCREEN",
+      "where": "LO-RES: MORE, then STUDIOS",
+      "text": "The same tools on cards. A tool goes straight into a slot of the selected track, with its four knobs on MIX. A keyboard makes the track play the chosen sample. A piece opens its script at the console.",
       "cmds": [
-        "play.gardenTool",
-        "play.gardenWeather",
-        "play.gardenClear",
-        "play.gardenCapture"
+        "studio.put"
       ]
     },
     {
-      "name": "THE STORYBOARD",
-      "where": "STUDIOS, the STORYBOARD tile",
-      "text": "Four panels, each with a chord and a caption. Tap a panel to hear its chord. BRIGHTER, DARKER and TWIST change that chord. EDIT CAPTION writes a lyric or a cue on the panel. WRITE TO SONG puts the four chords and the scene names into your song.",
+      "name": "CUTTING AND SPLICING",
+      "where": "AUDIO, under the recorder",
+      "text": "SAMPLE puts the chosen sample on the audio track as a take. CUT HERE divides the selected clip where the selection starts. SPLICE THE NEXT ON moves the next clip against this one, with a crossfade. ANGLE is the length of the crossfade, 20 ms by default. You can also drag one clip onto another.",
       "cmds": [
-        "play.storySelect",
-        "play.storyMood",
-        "play.storyCaption",
-        "play.storyKeep"
+        "audio.sample",
+        "audio.split",
+        "audio.join",
+        "audio.angle"
       ]
     },
     {
-      "name": "THE POCKET INSTRUMENT",
-      "where": "STUDIOS, the POCKET tile",
-      "text": "An instrument for one hand, always in the key of the song. HARP, RIBBON and PADS are three ways to play it. The voice buttons load a modelled instrument on the track in front. OCT moves the range down or up an octave.",
-      "cmds": [
-        "play.pocketMode",
-        "play.pocketVoice",
-        "play.pocketOct"
-      ]
-    },
-    {
-      "name": "THE HARMONIC SUBWAY",
-      "where": "STUDIOS, the SUBWAY tile",
-      "text": "Chords are stations on a map. Tap a station to hear its chord and add it to your route. A line button loads a ready progression. CLEAR ROUTE starts again. COMMIT ROUTE writes the stops into the chord sequence of your song.",
-      "cmds": [
-        "play.subwayStop",
-        "play.subwayLine",
-        "play.subwayClear",
-        "play.subwayCommit"
-      ]
-    },
-    {
-      "name": "CALL AND RESPONSE",
-      "where": "STUDIOS, the DUET tile",
-      "text": "Play a short phrase on the scale notes. Choose how the reply is made with ECHO, ANSWER, HARMONY or JAZZ. ANSWER ME plays a reply to your phrase. NEW CALL clears the phrase. KEEP DUET writes your call and the answer into the pattern of the track in front.",
-      "cmds": [
-        "play.duetNote",
-        "play.duetStyle",
-        "play.duetAnswer",
-        "play.duetClear",
-        "play.duetKeep"
-      ]
-    },
-    {
-      "name": "BUILDING A STUDIO",
-      "where": "STUDIOS, the builder and the SDK page",
-      "text": "SDK COMPONENTS lists every part a studio can be made of. LLM SPEC copies a one page description of the SDK to paste into a language model. VALIDATE SDK checks the studio you are building and says how to mend what is wrong. COPY LINK copies an address that opens this studio. FLOPPY PNG saves the studio as a picture you can drop back in.",
-      "cmds": [
-        "sdk.list",
-        "sdk.copySpec",
-        "sdk.validate",
-        "sdk.shareUrl",
-        "sdk.exportFloppy"
-      ]
-    },
-    {
-      "name": "THE STUDIO BUILDER",
-      "where": "STUDIOS, the STUDIO BUILDER button",
-      "text": "Build a studio of your own by placing parts. TEMPLATE starts from a ready layout. ADD WIDGET puts a part in and REMOVE takes the chosen one out. UNDO and REDO step through your changes. MODE switches between the layout, the code beside a live preview, and the studio running alone. SAVE AND RUN keeps it on your shelf and opens it. LEAVE goes back to STUDIOS.",
+      "name": "STUDIO BUILDER",
+      "where": "The button STUDIO BUILDER",
+      "text": "WIDGET PALETTE lists parts under COMP, CHIP, PLAY and JAM. Click a part, or drag it to the edge of a panel to divide the panel. INSPECTOR has the settings of the chosen part, with PANEL, + TAB, REMOVE and TEMPLATE. TEST LIVE runs the studio, and SAVE & RUN puts it on the shelf. Undo is under MORE.",
       "cmds": [
         "sdk.builder",
         "sdk.builder.close",
@@ -282,8 +309,8 @@
     },
     {
       "name": "THE CODE OF A STUDIO",
-      "where": "the STUDIO BUILDER, in CODE mode",
-      "text": "A studio is an SPL script. APPLY SPL runs the script in the editor as the preview. AUTO-FIX mends names the SDK does not know. PASTE SPL takes a script from the clipboard and runs it. VIEW SPL opens the script in the SPL editor. The slots A, B and C hold three versions to switch between while the music plays.",
+      "where": "STUDIO BUILDER, CODE+LIVE",
+      "text": "The script beside a preview of the studio. APPLY runs the text. FIX corrects names that the program does not know. PASTE takes a script from the clipboard, and VIEW SPL opens the script on DESIGN. A, B and C hold three versions, and you can change between them while the music plays.",
       "cmds": [
         "sdk.builder.codeApply",
         "sdk.builder.autofix",
@@ -293,9 +320,9 @@
       ]
     },
     {
-      "name": "DESCRIBE A STUDIO",
-      "where": "the STUDIO BUILDER, the describe drawer",
-      "text": "Write what you want and a language model writes the studio. LLM SETUP is where you give it a model of your own, a key or one running on this computer. The setting stays in this browser. GENERATE makes a new studio from your words and REFINE changes the one you have. LLM PROMPT copies the whole request so you can paste it into any model yourself.",
+      "name": "DESCRIBING A STUDIO",
+      "where": "STUDIO BUILDER, CODE+LIVE, the top",
+      "text": "Type what you want, and a language model writes the script. NEW makes a studio and REFINE changes the open one. LLM sets the address and the key of the model, which stay in this browser. PROMPT copies the whole request, to use with a model elsewhere.",
       "cmds": [
         "sdk.builder.llmConfig",
         "sdk.builder.generate",
@@ -304,91 +331,121 @@
       ]
     },
     {
-      "name": "THE JAM ROOM",
-      "where": "STUDIOS, the BANDSTAND and jam tiles",
-      "text": "Play with other people. START JAM opens or joins a room and LEAVE JAM leaves it. SET NAME is the name the others see. SYNC SONG sends your song to everyone in the room. SYNC PLAY starts or stops playback for all of you. P2P INVITE makes a code for someone far away, and PASTE INVITE takes theirs.",
+      "name": "SHARING A STUDIO",
+      "where": "STUDIO BUILDER, under MORE",
+      "text": "COPY LINK copies an address that opens the studio. FLOPPY PNG saves it as a picture that opens it when dropped on the program. VALIDATE SDK checks the script and says how to correct it. SDK COMPONENTS lists the parts, and LLM SPEC copies their description for a language model.",
       "cmds": [
-        "jam.join",
-        "jam.leave",
-        "jam.sync",
-        "jam.syncPlay",
-        "jam.name",
-        "jam.offer",
-        "jam.accept"
+        "sdk.list",
+        "sdk.copySpec",
+        "sdk.validate",
+        "sdk.shareUrl",
+        "sdk.exportFloppy"
       ]
     }
   ],
   "howto": [
     {
-      "title": "Hear a tape loop",
+      "title": "Following a lesson",
+      "to": "To learn a skill in steps:",
       "steps": [
-        "On DESIGN, click MUSIC EFFECT in the tools.",
-        "Click THE STUDIOS and pick TAPE LOOP.",
-        "Click USE: the track now plays through the loop.",
-        "Play the song and turn the insert's AGAIN knob up."
+        "Click LESSONS on STUDIOS.",
+        "Click the tile MELODY. The chords play, and the first step shows at the top.",
+        "Do what the step says. The bar under it fills, and the next step follows.",
+        "Click SHOW ME when a step is not clear. The studio does it once.",
+        "Click LEAVE. Your song returns, and the studio keeps your tune."
       ]
     },
     {
-      "title": "Play a recording from the keys as grains",
+      "title": "Putting storyboard chords in your song",
+      "to": "To choose four chords by their mood:",
       "steps": [
-        "On SAMPLE, pick a sound, such as CHOIR AAH.",
-        "On DESIGN, MUSIC EFFECT, click THE STUDIOS and pick GRAINS.",
-        "Play the keys. On SOUND, move SIZE, DENSITY and SPRAY."
+        "Click the tile STORYBOARD.",
+        "Click a scene to hear its chord.",
+        "Click BRIGHTER, DARKER or TWIST under it. The chord changes.",
+        "Click WRITE TO SONG. The four chords and the names of the scenes go into the song.",
+        "Click OPEN IN EDITOR to go on with that song."
       ]
     },
     {
-      "title": "Cut a sound up and put it back in another order",
+      "title": "Mixing from one song to another",
+      "to": "To mix two songs with the decks:",
       "steps": [
-        "On SAMPLE, pick a sound. On AUDIO, click SAMPLE.",
-        "Drag in from the clip's edge to where you want the cut, and let go.",
-        "Drag the pieces into a new order, and click REVERSE on one.",
-        "Set ANGLE, then drag each piece onto the one it should follow."
+        "Click the tile DJ DECKS.",
+        "Click LOAD on deck A and choose a song.",
+        "Click LOAD on deck B and choose another.",
+        "Click PLAY on deck A.",
+        "Click SYNC on deck B. Its tempo becomes that of deck A.",
+        "Click PLAY on deck B.",
+        "Click BACK or AHEAD until the beats of the two lanes agree.",
+        "Drag the point of the mixer to the right. Deck B takes over from deck A."
       ]
     },
     {
-      "title": "Run a study",
+      "title": "Playing a song through a tape loop",
+      "to": "To add a loop that repeats and wears:",
       "steps": [
-        "On DESIGN, click THE STUDIOS and pick a piece, such as TAPE STUDY.",
-        "Read the script: each line is a command.",
-        "Click RUN. A new song is built. Play it."
+        "Select the track.",
+        "Click MUSIC FX on DESIGN.",
+        "Click STUDIOS.",
+        "Choose TAPE LOOP. The design opens as a rack.",
+        "Click USE. The track now plays through the loop.",
+        "Turn the knob AGAIN on MIX to have more repeats."
       ]
     },
     {
-      "title": "Mix from one record to the next",
+      "title": "Cutting a recording and changing its order",
+      "to": "To rearrange a sound by its pieces:",
       "steps": [
-        "On STUDIOS, click the DJ DECKS tile.",
-        "LOAD a song on deck A and another on deck B, then PLAY deck A.",
-        "Click SYNC on deck B, and PLAY it as a bright line on A reaches the middle.",
-        "Nudge B BACK or AHEAD until the beat lines of the two decks meet.",
-        "Take the LOW of A down, bring the LOW of B up, and slide the CROSSFADER to B."
+        "Select an audio track.",
+        "Click SAMPLE on AUDIO. The chosen sample goes on the track as a clip.",
+        "Drag over the clip to the place of the cut.",
+        "Click CUT HERE. The clip is now two clips.",
+        "Drag the pieces to a new order.",
+        "Click SPLICE THE NEXT ON. The next clip joins this one with a short crossfade."
       ]
     },
     {
-      "title": "Learn to beatmatch",
+      "title": "Capturing a melody from the garden",
+      "to": "To make a pattern with the sound garden:",
       "steps": [
-        "On STUDIOS, click the DJ tile.",
-        "Read the step, then click SHOW ME to watch it done once.",
-        "Do it yourself: the line under the beats says what is still off.",
-        "Click NEXT. There are eight steps, the last a whole mix."
+        "Click the tile SOUND GARDEN.",
+        "Click STONE under GARDEN BRUSH.",
+        "Click several places on the ground. The garden plays each plant in turn.",
+        "Click DUSK under WEATHER. The key, the scale and the tempo change.",
+        "Click CAPTURE LOOP. The melody goes into the pattern of the selected track."
       ]
     },
     {
-      "title": "Chop a break into drum and bass",
+      "title": "Building a studio from parts",
+      "to": "To make a studio of your own:",
       "steps": [
-        "On STUDIOS, click the DRUM AND BASS tile. The break plays at 172.",
-        "Tap slices on the waveform to hear them, then tap cells of the grid to put them back as the two-step.",
-        "Draw the sub and the reese on their rolls, and turn the reese's DETUNE and CUTOFF.",
-        "Make two blocks of THE SWITCH half-time, then listen to the whole thing and click NEXT."
+        "Click STUDIO BUILDER on STUDIOS.",
+        "Click a part under WIDGET PALETTE to add it.",
+        "Drag another part to the edge of a panel. The panel divides and holds both.",
+        "Click a part you do not need.",
+        "Click REMOVE in INSPECTOR.",
+        "Click TEST LIVE. The studio runs, and its controls work.",
+        "Click SAVE & RUN. It opens, and has a tile on the shelf."
       ]
     },
     {
-      "title": "Write a tune",
+      "title": "Playing with another person",
+      "to": "To share a jam over the network:",
       "steps": [
-        "On STUDIOS, click the MELODY tile.",
-        "Listen to the chords go round, then tap two to four notes into bar 1.",
-        "Do what each step asks. SHOW ME writes a good answer and puts yours back.",
-        "Thirteen steps take you to eight bars with two endings, then into minor."
+        "Click the tile JAM ROOM.",
+        "Click NAME to say what the other person sees.",
+        "Click CREATE P2P INVITE. The program makes a code.",
+        "Send the code to the other person, who clicks PASTE P2P CODE.",
+        "Click SYNC SONG once you are joined. Both have the same song.",
+        "Click SYNC PLAY. The song starts for both."
       ]
     }
+  ],
+  "guide": [
+    "studios",
+    "counterpoint",
+    "aging",
+    "effects-rack",
+    "libraries"
   ]
 }

@@ -1,326 +1,404 @@
 {
- "key": "machine",
- "title": "THE MACHINE",
- "lead": "Play a few notes, choose a sound and build a piece one part at a time.",
- "about": [
-  "Choose a track on the left. Play the keyboard along the bottom to hear its instrument. Open NOTES to write a melody or beat, then SOUND to change its tone.",
-  "Press PLAY to hear the parts together. The top row sets the tempo and key. Use Undo to try another idea.",
-  "Point to a control for a short explanation. Double-click a value to reset it or right-click to make it change over time."
- ],
- "areas": [
-  {
-   "name": "THE FRONT PANEL",
-   "where": "the top row",
-   "text": "Click the STELLATE 88 name for keys and credits. PLAY plays the song from here, SCENE loops the scene you are on (it shows the scene's name while it loops), STOP stops and lets go of every note, RECORD records into the looping scene. The window beside them shows bar, beat and sixteenth.",
-   "cmds": [
-    "app.about",
-    "transport.play",
-    "transport.loop",
-    "transport.stop",
-    "transport.rec"
-   ]
-  },
-  {
-   "name": "TEMPO, KEY AND THE REST",
-   "where": "the top row, right of the transport",
-   "text": "BPM is the tempo, SWING how much the off-beats lag (50% is straight, 66% a triplet shuffle). KEY and the scale beside it set the song's key: chords and following tracks use them. Then the METRONOME, FILL (hold it to play the patterns' fill steps), UNDO and REDO, and the output meter.",
-   "cmds": [
-    "song.bpm",
-    "song.swing",
-    "song.key",
-    "song.scale",
-    "transport.metro",
-    "transport.fill",
-    "edit.undo",
-    "edit.redo"
-   ]
-  },
-  {
-   "name": "THE SONG",
-   "where": "the second row, on the left",
-   "text": "The song's name: click it to type a new one. The disk button saves the song to the disk box. The folder button opens the SONGS menu: NEW SONG, OPEN, SAVE AS, RENAME, EXPORT PNG, IMPORT, then the display settings.",
-   "cmds": [
-    "song.name",
-    "file.save",
-    "menu.song",
-    "file.new",
-    "file.open",
-    "file.saveAs",
-    "file.rename",
-    "file.export",
-    "file.import"
-   ]
-  },
-  {
-   "name": "THE DISPLAY",
-   "where": "the foot of the SONGS menu; in LO-RES, MORE",
-   "text": "LO-RES switches to a small screen made for a phone (HI-RES in MORE switches back). START-UP SCREEN is FULL, SHORT or OFF, from the next start. LOOK is PIXEL, the machine's pixel type and lines on the dot grid, or SMOOTH, the system's type at a size that reads, with smooth lines and curves. Each press the next; each is kept.",
-   "cmds": [
-    "view.lores",
-    "setup.boot",
-    "setup.look"
-   ]
-  },
-  {
-   "name": "THE PAGE TABS",
-   "where": "the second row, across the screen",
-   "text": "One tab a page. The page you are on is lit and runs down into it. A tab that cannot open now is grey: point at it and the status line says why (TABLE opens once a sound has a TABLE operator).",
-   "cmds": [
-    "go.arrange",
-    "go.chords",
-    "go.notes",
-    "go.sound",
-    "go.table",
-    "go.driver",
-    "go.chip",
-    "go.mod",
-    "go.sample",
-    "go.audio",
-    "go.memory",
-    "go.mix",
-    "go.vid",
-    "go.band",
-    "go.files"
-   ]
-  },
-  {
-   "name": "THE TRACKS",
-   "where": "down the left side",
-   "text": "Each track in its colour: its kind, name, pattern, eight lights for the notes sounding and a level meter. Click a track to edit it, drag it to reorder, double-click to rename. The amber button is FOLLOW, then MUTE and SOLO. Under the list: + TRACK, duplicate, remove, and how many tracks there are.",
-   "cmds": [
-    "track.select",
-    "track.move",
-    "track.rename",
-    "track.mute",
-    "track.solo",
-    "menu.follow",
-    "track.follow",
-    "follow.adopt",
-    "menu.addTrack",
-    "track.add",
-    "track.addPreset",
-    "track.dup",
-    "track.remove"
-   ]
-  },
-  {
-   "name": "THE PERFORM ROWS",
-   "where": "ARRANGE's PERFORM view, one row a track",
-   "text": "Each row has the track's name, MUTE, SOLO, its pattern and FOLLOW. A drum track has a PADS button instead of FOLLOW: it lists the eight pads to mute or solo while the song plays. A track with a TABLE operator shows a little cube: click it to open its wavetable. Open a row and EQ switches the track's EQ on or off.",
-   "cmds": [
-    "menu.pads",
-    "pad.mute",
-    "pad.solo",
-    "table.open",
-    "track.eqOn"
-   ]
-  },
-  {
-   "name": "THE KEYBOARD",
-   "where": "along the bottom",
-   "text": "Play the selected track. Lower down a key is louder. The arrows move it an octave down or up, and the strip beside them is the mod wheel (drag it; double-click puts it back to 0). Keys outside the song's scale have a grey mark; on a drum track the keys play its pads.",
-   "cmds": [
-    "keys.octDown",
-    "keys.octUp",
-    "keys.modwheel",
-    "keys.play"
-   ]
-  },
-  {
-   "name": "LOOP",
-   "where": "left of the keyboard",
-   "text": "LOOP plays a phrase on the track over and over, so a knob you turn is heard at once: a held NOTE, an ARP up and down the chord, or the track's PATTERN (the button under it picks). It goes through the track's inserts and sends. LOOP again, STOP, Escape or another page stops it. LO-RES has LOOP and a row of keys on the operator, voice and insert views.",
-   "cmds": [
-    "aud.loop",
-    "aud.kind",
-    "aud.stop"
-   ]
-  },
-  {
-   "name": "THE COMPUTER KEYS",
-   "where": "your computer's keyboard",
-   "text": "Space plays or stops. A, W, S, E, D, F, T, G, Y, H, U, J, K, O, L and P play notes like a piano's keys, white and black. Z and X move them an octave. Cmd-Z undoes, Shift-Cmd-Z redoes.",
-   "cmds": [
-    "transport.toggle",
-    "keys.note"
-   ]
-  },
-  {
-   "name": "ON EVERY PAGE",
-   "where": "on the controls of any page",
-   "text": "Right-click a value to MODULATE it (an LFO moves it, and MOD opens) or AUTOMATE it (a lane for it, and NOTES opens). MORE opens what a panel folds away or a header has no room for; LESS shuts it. Presets load wherever a preset list is shown. RESAMPLE TO CUBE, on SAMPLE and TABLE, records a POLY or MONO track's sound at 8 keys and 4 velocities as a cube.",
-   "cmds": [
-    "menu.dest",
-    "mod.modulate",
-    "lane.automate",
-    "preset.load",
-    "table.cube",
+  "key": "machine",
+  "title": "THE MACHINE",
+  "lead": "The full machine is one window with everything a song needs: eight tracks, their notes and sounds, a mixer, video, and tools to make new parts. A frame of controls surrounds the page you work on, and stays the same on every page.",
+  "about": [
+    "The frame has five parts. The top row plays the song and sets its tempo and key. The second row has the name of the song and the tabs of the pages. The tracks are on the left, the keyboard is along the bottom, and the status line is under it.",
+    "One track is always selected, and has a light background. NOTES, SOUND, MOD and other pages show that track, and the keyboard plays it. Click another track to change what the page shows.",
+    "Point at a control to read what it does in the status line. Drag a value up or down to change it, double-click it to return to its default, and right-click it to change it over time. Undo takes back every change to the song.",
+    "A song is a list of sections in a row, and each section plays one pattern on each track. ARRANGE has the sections, NOTES the patterns, and SOUND the instrument of the track. MIX balances the tracks."
+  ],
+  "areas": [
+    {
+      "name": "THE FRONT PANEL",
+      "where": "The top row, on the left",
+      "text": "The logo opens the keys and the credits. PLAY plays the song from the position. SCENE repeats the current section, and shows its name. The square stops, and releases every note. The red circle records into the repeated section. The window shows bar, beat and sixteenth note.",
+      "cmds": [
+        "app.about",
+        "transport.play",
+        "transport.loop",
+        "transport.stop",
+        "transport.rec"
+      ]
+    },
+    {
+      "name": "TEMPO AND KEY",
+      "where": "The top row, after the transport",
+      "text": "BPM is the tempo in beats per minute. SWING delays every second step: 50% is straight and 66% is a triplet feel. KEY and the scale beside it are the key of the song, which chords and following tracks use.",
+      "cmds": [
+        "song.bpm",
+        "song.swing",
+        "song.key",
+        "song.scale"
+      ]
+    },
+    {
+      "name": "METRONOME, FILL AND UNDO",
+      "where": "The top row, on the right",
+      "text": "The metronome clicks on every beat. Hold FILL to play the steps of the patterns that are marked for a fill. The two arrows are Undo and Redo. After them come the console, a gauge of the memory in use, and VOL, the volume of the program.",
+      "cmds": [
+        "transport.metro",
+        "transport.fill",
+        "edit.undo",
+        "edit.redo"
+      ]
+    },
+    {
+      "name": "THE SONG",
+      "where": "The second row, on the left",
+      "text": "Click the name to type another. The disk saves the song, which then has a disk on FILES. The second disk opens a menu with NEW SONG, OPEN, SAVE, SAVE AS, RENAME, EXPORT PNG and IMPORT. EXPORT PNG writes the song as a picture of a disk, and IMPORT opens such a picture.",
+      "cmds": [
+        "song.name",
+        "file.save",
+        "menu.song",
+        "file.new",
+        "file.open",
+        "file.saveAs",
+        "file.rename",
+        "file.export",
+        "file.import"
+      ]
+    },
+    {
+      "name": "DISPLAY SETTINGS",
+      "where": "The foot of the song menu",
+      "text": "LO-RES changes to the small screen, made for a phone, and HI-RES under MORE changes back. START-UP SCREEN is FULL, SHORT or OFF, from the next start. LOOK is PIXEL, with pixel type, or SMOOTH, with the type of the system. These settings stay in this browser.",
+      "cmds": [
+        "view.lores",
+        "setup.boot",
+        "setup.look"
+      ]
+    },
+    {
+      "name": "THE WORKSPACE",
+      "where": "The song menu, and the foot of the window",
+      "text": "WORKSPACE chooses how the tabs are laid out. CLASSIC, the default, shows twelve tabs, and the button in the status line is ALL TABS. 5-LENS groups the pages under PLAY, COMPOSE, SOUND, MIX and VIDEO. The song does not change.",
+      "cmds": [
+        "setup.workspace"
+      ]
+    },
+    {
+      "name": "PAGE TABS",
+      "where": "The second row",
+      "text": "One tab for each page, and the open one joins the page under it. A grey tab cannot open now, and the status line says why. Some pages open from another page: TABLE, DRIVER and CHIP from SOUND, AUDIO from SAMPLE, and MEMORY from the gauge at the top.",
+      "cmds": [
+        "go.arrange",
+        "go.chords",
+        "go.notes",
+        "go.sound",
+        "go.table",
+        "go.driver",
+        "go.chip",
+        "go.mod",
+        "go.sample",
+        "go.audio",
+        "go.memory",
+        "go.mix",
+        "go.vid",
+        "go.band",
+        "go.files"
+      ]
+    },
+    {
+      "name": "TRACKS",
+      "where": "The left side",
+      "text": "Each track shows its name, its pattern, its kind, eight lights for the notes that sound, and a level. Click a track to select it, drag it to move it, and double-click the name to rename it. The speaker is MUTE and the headphones are SOLO. Below are + TRACK, duplicate, remove and the count, up to 8.",
+      "cmds": [
+        "track.select",
+        "track.move",
+        "track.rename",
+        "track.mute",
+        "track.solo",
+        "menu.addTrack",
+        "track.add",
+        "track.addPreset",
+        "track.dup",
+        "track.remove"
+      ]
+    },
+    {
+      "name": "FOLLOW",
+      "where": "The first button of a track",
+      "text": "Sets how the notes of the track move with the chords of the song. OFF plays them as written. DEGREE moves them within the scale, SEMITONE moves them by the root of the chord, and CHORD TONES moves them to notes of the chord. The last item follows, and keeps the notes that sound now.",
+      "cmds": [
+        "menu.follow",
+        "track.follow",
+        "follow.adopt"
+      ]
+    },
+    {
+      "name": "PERFORM ROWS",
+      "where": "ARRANGE, the view PERFORM",
+      "text": "One row for each track, with its name, MUTE, SOLO, pattern and FOLLOW. A drum track has PADS in place of FOLLOW, a list of the eight pads to mute or solo while the song plays. A small cube opens the wavetable of a track that has one. In an open row, EQ turns the equalizer of the track on or off.",
+      "cmds": [
+        "menu.pads",
+        "pad.mute",
+        "pad.solo",
+        "table.open",
+        "track.eqOn"
+      ]
+    },
+    {
+      "name": "KEYBOARD",
+      "where": "Along the bottom",
+      "text": "Plays the selected track. A click near the front edge of a key is louder. The two arrows move the keyboard by an octave. The strip beside them is the mod wheel, and a double-click returns it to 0. Keys outside the scale have a grey mark. On a drum track, the keys play the pads.",
+      "cmds": [
+        "keys.octDown",
+        "keys.octUp",
+        "keys.modwheel",
+        "keys.play"
+      ]
+    },
+    {
+      "name": "LOOP",
+      "where": "Beside the keyboard",
+      "text": "Repeats a phrase on the track while you change its sound. The button under it chooses the phrase: NOTE holds one note, ARP plays a chord up and down, and PATTERN plays the pattern of the track. The phrase goes through the effects of the track. LOOP, STOP, Escape or another page ends it.",
+      "cmds": [
+        "aud.loop",
+        "aud.kind",
+        "aud.stop"
+      ]
+    },
+    {
+      "name": "COMPUTER KEYS",
+      "where": "The keyboard of the computer",
+      "text": "Space plays or stops. The rows from A and W play notes, as the white and black keys of a piano. Z and X move them by an octave. Cmd-Z or Ctrl-Z is Undo, and with Shift it is Redo.",
+      "cmds": [
+        "transport.toggle",
+        "keys.note"
+      ]
+    },
+    {
+      "name": "CONTROLS ON EVERY PAGE",
+      "where": "Any page",
+      "text": "Right-click a value for MODULATE, which gives it an LFO on MOD, and AUTOMATE, which gives it a lane on NOTES. MORE shows the settings that a panel hides, and LESS hides them. Presets load from the list with a star. RESAMPLE TO CUBE records the sound of a track at 8 keys and 4 velocities.",
+      "cmds": [
+        "menu.dest",
+        "mod.modulate",
+        "lane.automate",
+        "preset.load",
+        "table.cube",
         "view.more",
         "menu.more"
-   ]
-  },
-  {
-   "name": "THE STATUS LINE",
-   "where": "the very bottom",
-   "text": "What you point at, in words, or what the machine just did. On the right, OUT shows the level leaving the machine, left and right.",
-   "cmds": []
-  },
-  {
-   "name": "HELP AND THE TUTORIALS",
-   "where": "the book on the top bar, and the status line",
-   "text": "Click the book to open the manual. Point at a control and press F1 or ? to find its entry. BACK or ESC returns to your work. Start THE RETURN in LEARN to build a piece from two notes. The strip at the bottom shows the next step. Click a page name there to go to it. In ARRANGE, look for the amber outline. Use the arrow to skip a step or X to end the tutorial and keep your song.",
-   "cmds": [
-    "help.open",
-    "go.help",
-    "tutorial.skip",
-    "tutorial.stop",
-    "help.chapter",
-    "help.back",
-    "help.show",
-    "tutorial.start"
-   ]
-  },
-  {
-   "name": "DRAW AN ICON",
-   "where": "Help, The Icons",
-   "text": "Choose a picture and a size. Draw on the grid or pick a colour from the picture. Ink follows the button lettering. Erase leaves the button showing through. Apply saves this size on this device. To put the factory drawing back, choose Original and Apply. Done keeps your drafts until you close Stellate.",
-   "cmds": ["icon.edit", "icon.tool", "icon.ink", "icon.stroke", "icon.action"]
-  },
-  {
-   "name": "THE BLOCKS",
-   "where": "a chapter of the manual",
-   "text": "Every kind of block a design is made of, for the sound, the notes and the pictures, has a page in THE BLOCKS: what it does, its sockets in and out, and its settings. A sound block's page has HEAR: four plucked notes through a small patch round the block, made on the screen. No track is touched.",
-   "cmds": [
-    "help.hear"
-   ]
-  },
-  {
-   "name": "THE CONSOLE",
-   "where": "Design, SPL Console or the backtick key. On small screens choose More, Console.",
-   "text": "Try let bars = 4 and press Enter. Type say bars * 2 to see 8. Type lesson one save to keep a copy and begin. SHOW opens the notes. SOURCE reveals the program. Choose LEAVE to keep your music or return to your previous song. If undo history runs out, choose RESTORE. Try trace 1 to hear a pattern before and after each transformation. Press Tab to complete a name.",
-   "cmds": [
-    "console.open",
-    "console.line",
-    "phrase.put",
-    "phrase.move",
-    "phrase.fugue",
-    "console.clear"
-   ]
-  },
-  {
-   "name": "RECORD SPL",
-   "where": "Console, then Sequence",
-   "text": "Select a clip. Type macro start turn. Close the console and choose Mirror and Bounce in Mangle. Return to the console and type macro stop. Select a different clip and type turn(). Undo restores it. Open Script to edit the steps, or type macro save turn for a file. Recordings last until you reload. Type macro cancel to stop recording and keep your edits.",
-   "cmds": []
-  },
-  {
-   "name": "THE CONSOLE'S SCRIPTS",
-   "where": "the ` key: open",
-   "text": "Type open to browse scripts. Try open effects/tremolo, then open show to read the source. Type open chip to see the controls, memory and cost of the first effect in the script. To use it, select a track, enter open run to build the design, then design.use to hear it.",
-   "cmds": [
-    "spl.open"
-   ]
-  },
-  {
-   "name": "READ TWO VOICES",
-   "where": "Counterpoint, in Notes",
-   "text": "Choose STAFF to see the two lines together. Pick a place in the score. Find the same moment on the roll and look at the keys. Follow the cello through a long note. How many times does the oboe move before the cello moves again? On the small screen, use the arrows to turn the page one bar at a time. Drag across the staff to read the pitches and interval. Tap GRID to edit the selected note.",
-   "cmds": [
-    "course.staff",
-    "course.read"
-   ]
-  },
-  {
-   "name": "FOLLOW A MARK",
-   "where": "Counterpoint, after Check",
-   "text": "Choose a numbered mark and press FIND. Look one note before it. Did the two voices move in the same direction or apart? Try changing the approach, then check again. If you changed the fixed melody by accident, RESTORE CELLO keeps your oboe line. Undo brings the cello edit back.",
-   "cmds": [
-    "course.mark",
-    "course.find",
-    "course.restore"
-   ]
-  },
-  {
-   "name": "COURSES",
-   "where": "the course word in the console, or COURSES in LO-RES's MORE",
-   "text": "In Counterpoint, follow the cello and write the oboe part through five species after Fux. Choose Map for all 36 exercises. A tick records a past pass. Hear plays the example. Show reveals intervals. Write opens your line. Check marks notes to revisit. New Cantus changes the melody. Stop keeps drafts on this device. Save the song for a separate copy. FUX writes on a grid, each tap checked at once.",
-   "cmds": [
-    "course.open",
-    "course.map",
-    "course.visit",
-    "course.next",
-    "course.back",
-    "course.hear",
-    "course.show",
-    "course.check",
-    "course.skip",
-    "course.stop",
-    "course.card",
-    "course.resume",
-    "course.forget",
-    "course.cantus",
-    "course.mend",
-    "course.place"
-   ]
-  },
-  {
-   "name": "THE WORKSPACE",
-   "where": "SETUP, the WORKSPACE button",
-   "text": "WORKSPACE picks how the page tabs are laid out. 5-LENS groups the pages under PLAY, COMPOSE, SOUND, MIX and VIDEO. CLASSIC shows all twelve tabs at once. Nothing in the song changes.",
-   "cmds": [
-    "setup.workspace"
-   ]
-  }
- ],
- "howto": [
-  {
-   "title": "Play and stop",
-   "steps": [
-    "Press PLAY, or the space bar.",
-    "Press SCENE to loop the scene you are on instead of playing the whole song.",
-    "Press STOP, or the space bar again."
-   ]
-  },
-  {
-   "title": "Save your song",
-   "steps": [
-    "Click the song's name and type a name.",
-    "Click the disk button beside it.",
-    "The song is now a floppy in the disk box on FILES."
-   ]
-  },
-  {
-   "title": "Add a track",
-   "steps": [
-    "Click + TRACK under the track list.",
-    "Choose POLY TRACK, MONO TRACK or DRUM TRACK, or a preset from the list below them.",
-    "Double-click the new track's name to rename it."
-   ]
-  },
-  {
-   "title": "Make a track follow the chords",
-   "steps": [
-    "Click the track's amber FOLLOW button.",
-    "Choose DEGREE, SEMITONE or CHORD TONES; OFF plays the notes as written.",
-    "Or choose FOLLOW, KEEPING THE SOUND to follow while sounding as it does now."
-   ]
-  },
-  {
-   "title": "Share a song",
-   "steps": [
-    "Open the SONGS menu (the folder button).",
-    "Choose EXPORT PNG: the song is written as a picture of a floppy disk.",
-    "To open one, choose IMPORT and pick the PNG."
-   ]
-  },
-  {
-   "title": "Take the counterpoint course",
-   "steps": [
-    "Open the console with the ` key and type course counterpoint (in LO-RES: MORE, then COURSES).",
-    "Follow the pointer. Each number tells you how far apart the two pitches are. HEAR plays the example.",
-    "Choose WRITE and draw the oboe above the cello. Follow the highlighted note. Choose NEXT when the bar fills.",
-    "Choose CHECK for details. MOVE NOTE applies a suggested change. CARD opens the lesson and its map."
-   ]
-  }
- ]
+      ]
+    },
+    {
+      "name": "STATUS LINE",
+      "where": "The foot of the window",
+      "text": "Shows what the control under the pointer does, or what the last command did. LEARN opens the lessons. ALL TABS and PIXEL change the workspace and the look. OUT shows the level of the left and right channels, and red is too loud.",
+      "cmds": []
+    },
+    {
+      "name": "HELP AND TUTORIALS",
+      "where": "The book at the right of the tabs",
+      "text": "Opens this help. F1 or ? opens it at the control under the pointer. BACK or Escape returns to your work, and SHOW ME opens the page of a chapter. LEARN lists lessons that build a piece step by step. A strip at the bottom shows the step. Its arrow skips a step, and its X ends the lesson.",
+      "cmds": [
+        "help.open",
+        "go.help",
+        "tutorial.skip",
+        "tutorial.stop",
+        "help.chapter",
+        "help.back",
+        "help.show",
+        "tutorial.start"
+      ]
+    },
+    {
+      "name": "EDIT ICON",
+      "where": "HELP, the chapter THE ICONS",
+      "text": "Click an icon to draw your own. 12 and 24 are its two sizes. DRAW, LINE, FILL and PICK are the tools. INK follows the colour of the lettering, ACCENT that of the button, and ERASE makes a cell clear. APPLY saves the size on this device. ORIGINAL brings back the first drawing. DONE returns.",
+      "cmds": [
+        "icon.edit",
+        "icon.tool",
+        "icon.ink",
+        "icon.stroke",
+        "icon.action"
+      ]
+    },
+    {
+      "name": "THE BLOCKS",
+      "where": "HELP, a chapter",
+      "text": "One entry for each kind of node in a design, for sound, notes and pictures, with its inputs, outputs and settings. HEAR, on a sound block, plays four notes through a small patch with the block. No track changes.",
+      "cmds": [
+        "help.hear"
+      ]
+    },
+    {
+      "name": "CONSOLE",
+      "where": "The button with a prompt at the top, or the ` key",
+      "text": "A line to type commands and SPL. Return runs the line, as one step of undo. Tab completes a name, and Up recalls a line. Type help to list the topics, and help with a name for one command. Type lesson for the lessons, and trace 1 to see a pattern before and after each of its mangles.",
+      "cmds": [
+        "console.open",
+        "console.line",
+        "phrase.put",
+        "phrase.move",
+        "phrase.fugue",
+        "console.clear"
+      ]
+    },
+    {
+      "name": "RECORDING A MACRO",
+      "where": "The console",
+      "text": "Type macro start turn, close the console and make some changes. Type macro stop to end. Then turn() repeats the changes on what is selected. The command macro save turn writes a file, and macro cancel ends without a macro. A macro lasts until you reload the program, unless you save it.",
+      "cmds": []
+    },
+    {
+      "name": "SCRIPTS IN THE CONSOLE",
+      "where": "The console",
+      "text": "Type open to list the scripts that come with the program. Type open effects/tremolo to choose one, open show to read it, and open chip to see its controls and its cost. Type open run to make the design, and design.use to put it on the selected track.",
+      "cmds": [
+        "spl.open"
+      ]
+    },
+    {
+      "name": "COURSES",
+      "where": "The console, or COURSES under MORE in LO-RES",
+      "text": "Type course counterpoint for a course in nine phases, after Fux. You write a line for the oboe over a fixed line for the cello. HEAR plays the example, WRITE opens your line, and CHECK marks what to correct. NEXT goes on. STOP keeps your work, and a new start goes on from there.",
+      "cmds": [
+        "course.open",
+        "course.visit",
+        "course.next",
+        "course.back",
+        "course.hear",
+        "course.show",
+        "course.check",
+        "course.skip",
+        "course.stop",
+        "course.card",
+        "course.resume",
+        "course.forget",
+        "course.cantus",
+        "course.place"
+      ]
+    },
+    {
+      "name": "THE COURSE MAP",
+      "where": "MAP, on the card of a course",
+      "text": "Lists the nine phases with four fixed melodies each, which makes 36 exercises. A tick marks one you have passed. Click a number to go to it. NEW CANTUS, on the card, changes the fixed melody and starts your line again.",
+      "cmds": [
+        "course.map"
+      ]
+    },
+    {
+      "name": "THE STAFF OF A COURSE",
+      "where": "A course, on NOTES",
+      "text": "STAFF shows both voices as notation, and LANES returns to the lanes of the pattern. Drag over the staff to read the notes and the interval. The same place lights on the grid and on the keyboard. On the small screen, the arrows move by one bar.",
+      "cmds": [
+        "course.staff",
+        "course.read"
+      ]
+    },
+    {
+      "name": "THE MARKS OF A CHECK",
+      "where": "A course, after CHECK",
+      "text": "Each number marks a place to correct, with the reason. FIND shows it on the grid and selects the note. MOVE NOTE moves the note as suggested, and checks again. RESTORE CELLO brings back the fixed melody and keeps your line.",
+      "cmds": [
+        "course.mark",
+        "course.find",
+        "course.restore",
+        "course.mend"
+      ]
+    }
+  ],
+  "howto": [
+    {
+      "title": "Playing and stopping",
+      "to": "To hear the song or one section:",
+      "steps": [
+        "Click PLAY, or press Space. The song plays from the position.",
+        "Click SCENE. The current section repeats.",
+        "Press Space again. The song stops."
+      ]
+    },
+    {
+      "title": "Saving a song",
+      "to": "To keep the song in this browser:",
+      "steps": [
+        "Click the name of the song in the second row.",
+        "Type a name and press Return.",
+        "Click the disk beside the name. The song has a disk on FILES."
+      ]
+    },
+    {
+      "title": "Adding a track",
+      "to": "To add an instrument to the song:",
+      "steps": [
+        "Click + TRACK under the tracks.",
+        "Choose POLY TRACK, MONO TRACK or DRUM TRACK. The track appears at the end of the list and is selected.",
+        "Double-click its name.",
+        "Type a name and press Return.",
+        "Play the keyboard to hear the track."
+      ]
+    },
+    {
+      "title": "Making a track follow the chords",
+      "to": "To move a part with the harmony:",
+      "steps": [
+        "Click the first button of the track.",
+        "Choose DEGREE. The button lights, and the notes move with each chord.",
+        "Click PLAY to hear the change.",
+        "Choose OFF to return to the notes as written."
+      ]
+    },
+    {
+      "title": "Changing a sound while it plays",
+      "to": "To adjust a control and hear it at once:",
+      "steps": [
+        "Select the track.",
+        "Click the button under LOOP until it says ARP.",
+        "Click LOOP. The track repeats a chord.",
+        "Drag a control on SOUND. The next notes have the change.",
+        "Click LOOP again to stop."
+      ]
+    },
+    {
+      "title": "Moving a value over time",
+      "to": "To let an LFO turn a control:",
+      "steps": [
+        "Right-click the value.",
+        "Choose MODULATE. MOD opens with an LFO on that value.",
+        "Drag its depth. The value moves further.",
+        "Click PLAY to hear it."
+      ]
+    },
+    {
+      "title": "Sending a song to another person",
+      "to": "To give a song as one file:",
+      "steps": [
+        "Click the second disk in the second row.",
+        "Choose EXPORT PNG. The browser saves a picture of a disk that holds the song.",
+        "Send the file as it is, since a copy made by a photo program loses the song.",
+        "Choose IMPORT in the same menu to open a file you receive."
+      ]
+    },
+    {
+      "title": "Finding what a control does",
+      "to": "To read about one control:",
+      "steps": [
+        "Point at the control. The status line says what it does.",
+        "Press F1. HELP opens at the control.",
+        "Press Escape. The page you were on returns."
+      ]
+    },
+    {
+      "title": "Taking the counterpoint course",
+      "to": "To write a second voice with a check of each step:",
+      "steps": [
+        "Press the ` key. The console opens.",
+        "Type course counterpoint and press Return. NOTES opens with an example and its intervals.",
+        "Click HEAR. The two voices play.",
+        "Click WRITE. The fixed line shows, with room for yours above it.",
+        "Click the grid to write a note for each bar.",
+        "Click CHECK. A number marks each place to correct.",
+        "Click NEXT when the line passes."
+      ]
+    }
+  ],
+  "guide": [
+    "documents",
+    "making-changes",
+    "tracks",
+    "commands",
+    "access"
+  ]
 }
