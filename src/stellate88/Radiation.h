@@ -9,7 +9,7 @@
 namespace s88 {
 namespace radiation {
 struct Band { int type; float hz, db, q; }; // type: 0 peak, 1 low shelf, 2 high shelf, 3 low-pass (db ignored)
-constexpr int BANDS = 6;
+constexpr int BANDS = 10; // (the most a table holds; the winds use six)
 struct Table { int n; float gain; Band b[BANDS]; };
 #include "RadiationTables.h"
 
@@ -21,16 +21,17 @@ inline void design(wind::Biquad& q, const Band& d, double sr) {
     else if (d.type == 2) q.set(A * ((A + 1) + (A - 1) * c + r), -2 * A * ((A - 1) + (A + 1) * c), A * ((A + 1) + (A - 1) * c - r), (A + 1) - (A - 1) * c + r, 2 * ((A - 1) - (A + 1) * c), (A + 1) - (A - 1) * c - r);
     else q.lowpass(f, double(d.q), sr);
 }
-struct Radiator {
-    wind::Biquad q[BANDS];
+template <int M> struct RadiatorOf {
+    wind::Biquad q[M];
     int n = 0;
     float g = 1;
     void set(const Table& t, double sr) {
         if (FITP("radoff", 0) > 0.5) { n = 0; g = 1; return; } // (the fitter solves the bands itself)
-        n = t.n; g = t.gain;
+        n = t.n < M ? t.n : M; g = t.gain;
         for (int i = 0; i < n; ++i) design(q[i], t.b[i], sr);
     }
     float run(float x) { for (int i = 0; i < n; ++i) x = q[i].run(x); return x * g; }
 };
+using Radiator = RadiatorOf<6>;
 } // namespace radiation
 } // namespace s88
