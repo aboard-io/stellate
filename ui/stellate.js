@@ -2204,7 +2204,7 @@ B.smartProfile = g => {
 };
 // what a scene is called (ui/os/doc/names.js: loaded after this file on the screen, beside it in node)
 /** the melody engine (generators/melody.js): what a genre's `melody` calls */
-const generators = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return { bassline: W.S88Bassline || require('./generators/bassline.js'), comping: W.S88Comping || require('./generators/comping.js'), beat: W.S88Beat || require('./generators/beat.js'), flow: W.S88Flow || require('./generators/flow.js') }; };
+const generators = () => { const W = /** @type {any} */ (typeof window !== 'undefined' ? window : {}); return { bassline: W.S88Bassline || require('./generators/bassline.js'), comping: W.S88Comping || require('./generators/comping.js'), beat: W.S88Beat || require('./generators/beat.js'), flow: W.S88Flow || require('./generators/flow.js'), company: W.S88Company || require('./generators/company.js') }; };
 const melody88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88Melody) || require('./generators/melody.js');
 /** the genres' dials (genre-dials.js) */
 const dials88 = () => (typeof window !== 'undefined' && /** @type {any} */ (window).S88GenreDials) || require('./genre-dials.js');
@@ -3385,6 +3385,7 @@ B.build = (song, o) => {
   const reach = g => m => { const [lo, hi] = B.castRange(g, m); return [lo, m === 3 && !B.HIGH.has(B.soundFor(g, m)) ? Math.min(hi, 84 - Math.max(0, lift?.by || 0)) : hi]; };
   turning.play(dialled(res.bars, reach(g)), dials);
   if (ch) ch.lyrics = res.bars.map(rows => rows.flat().map(x => x.tok).filter(Boolean).join(' '));
+  const before = res.bars.map(l => l.map(b => (b || []).map(x => ({ ...x }))));   // (what the players beside the four listen to: company.js)
   if (lift) applyLift(res.bars, lift, [1, 2, 3], m => B.castRange(g, m));
   if (!ch) castPlaying(res.bars, form, H, K);
   const out = B.initSong(0);
@@ -3415,19 +3416,21 @@ B.build = (song, o) => {
     tr.cur = Math.max(0, /** @type {number[]} */ (perTrack.get(t)).find(p => p >= 0) || 0);
   }
   const added = /** @type {NonNullable<BandRecord['added']>} */ ([]);
-  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], trim: x.trim || 0 }));   // (a texture, another voice)
-  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number })[]} */ (gx.rules?.players || [])]) {
+  const extras = ch ? [] : (g.extras || []).map((x, i) => ({ ...B.players([x], K.BN)[0], trim: x.trim ?? (x.theme ? 0 : generators().company.SEATS[x.name.toLowerCase()]?.level ?? 0), plays: x.plays || '' }));   // (a texture, another voice)
+  for (const player of [...extras, .../** @type {(BandPlayer & { trim?: number, plays?: string })[]} */ (gx.rules?.players || [])]) {
     const m = PART_NAMES.indexOf(player.role.toUpperCase());
     if (!want.includes(m)) continue;
     // Each player gets a separate theme and random stream. Adding one leaves earlier lines intact.
     const sd = [...player.name].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, seed);
     const themes = gx.texts.slice(); if (player.theme) themes[m] = player.theme;
-    const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : g;   // (written for its own sound's range)
+    const pg = m && player.sound ? { ...g, sounds: g.sounds.map((x, i) => i === m ? /** @type {string} */ (player.sound) : x) } : { ...g };   // (written for its own sound's range)
+    const company = generators().company, seat = company.SEATS[player.name.toLowerCase()], way = seat && !player.theme ? player.plays || seat.plays : '', listens = way && way !== 'own' && company.WAYS[player.role.toUpperCase()][way];
+    if (way && !listens && m === 2) pg.comping = { style: way, seed: sd };
     const own = genreCtx(pg, themes, K.BN);
     if (!m) { own.forceKit = true; own.flags.delete('NOKIT'); }
     const score = { ...form, secs: form.secs.map(s => ({ ...s, gx: own, vars: [0, 0, 0, 0], vb: undefined, tx: undefined })) };
-    const music = composer(K, score, H, sd)([m], res.bars);
-    turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
+    const music = listens ? { bars: [0, 1, 2, 3].map(i => i === m ? company.compose(player.role.toUpperCase(), way, { seed: sd, bars: before, secs: form.secs, total: form.total, N: K.BN, BT: K.BT, starts: B.pulse(K.meter).starts, key: K.key, scale: gx.subj, chords: H.map(h => [h.pc, h.split ? h.pc2 : h.pc]), range: reach(pg)(m) }) : []) } : composer(K, score, H, sd)([m], res.bars);
+    if (!listens) turning.play(dialled([0, 1, 2, 3].map(i => i === m ? music.bars[m] : []), reach(pg)), dials, ['TIME', 'LOUDNESS']);
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
     const cued = units.secs.some(s => s.parts?.[player.name] != null);
     const t = newTrack(out, { name: player.name }), tr = out.tracks[t];
@@ -3439,7 +3442,7 @@ B.build = (song, o) => {
     if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
     perTrack.set(t, line);
     dress(out, t, m, player.trim == null ? g : { ...g, trim: g.trim.map((x, i) => i === m ? /** @type {number} */ (player.trim) : x) }, own, o, player.sound);
-    tr.name = player.name; tr.follow = written ? 'DEGREE' : 'OFF';
+    tr.name = player.name; tr.follow = written ? 'DEGREE' : 'OFF'; if (seat && !tr.pan) tr.pan = seat.pan;
     tr.cur = Math.max(0, line.find(p => p >= 0) || 0);
     added.push({ role: player.role, genre: g.name, track: t, seed: sd });
   }

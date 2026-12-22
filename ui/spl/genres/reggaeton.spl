@@ -23,5 +23,6 @@ let genre = {
   bassline: {style: "dembow"},
   comping: {style: "dembow"},
   melody: {style: "dembow voice"},
+  voice: {sound: "Alto, sung", plays: "answers"},
   style: {mix: "REGGAETON"},
 }

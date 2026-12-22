@@ -29,5 +29,7 @@ let genre = {
     style: "aria", solo: {line: 2, arpeggio: 1}, notes: [3, 7], offbeat: 12, triplets: 4,
     leaps: 42, chorus: "higher",
   },
+  texture: {sound: "String section, sampled", plays: "held"},
+  counter: {sound: "Wide choir, sung", plays: "counter"},
   style: {glue: 4},
 }

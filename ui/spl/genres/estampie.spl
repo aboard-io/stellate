@@ -29,4 +29,6 @@ let genre = {
   },
   bassline: {style: "drone"},
   melody: {style: "estampie"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  drone: {sound: "Harmonium, sampled", plays: "drone"},
 }

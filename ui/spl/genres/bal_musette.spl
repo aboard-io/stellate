@@ -26,5 +26,6 @@ let genre = {
     grows: none,
   },
   melody: {style: "musette"},
+  rhythm: {sound: "Steel guitar, sampled", plays: "gypsy pump"},
   style: {sound: "folk", mix: "CHANSON"},
 }

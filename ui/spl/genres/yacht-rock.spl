@@ -29,4 +29,6 @@ let genre = {
   bassline: {style: "melodic pop"},
   comping: {style: "smooth keys"},
   melody: {style: "city lights", held: 70, rests: 32, leaps: 26, repeats: 28},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
 }

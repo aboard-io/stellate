@@ -29,4 +29,6 @@ let genre = {
     rhythms: [[0, 3, 6, 7, 10, 14], [2, 3, 6, 8, 11, 14], [0, 3, 6, 10, 12, 14], [0, 2, 3, 6, 7, 10, 11]],
     offbeat: 72, repeats: 14, chromatic: 26,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Trumpet, sampled", plays: "thirds"},
 }

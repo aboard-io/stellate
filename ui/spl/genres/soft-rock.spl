@@ -32,5 +32,8 @@ let genre = {
     pan: 3, chorus: 30, echo: 15, reverb: 39, effect: none,
   },
   melody: {style: "ballad", notes: [4, 7], offbeat: 38, held: 84, leaps: 26},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "String section, sampled", plays: "held"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {mix: "SOFT ROCK", glue: 4},
 }

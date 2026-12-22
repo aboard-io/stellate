@@ -17,5 +17,8 @@ let genre = {
   bassline: {style: "romantic"},
   comping: {style: "romantic chords"},
   melody: {style: "romantic"},
+  drone: {sound: "French horn, sampled", plays: "held"},
+  counter: {sound: "Cello, sampled", plays: "counter"},
+  voice: {sound: "Clarinet, sampled", plays: "answers"},
   style: {sound: "classical"},
 }

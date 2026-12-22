@@ -21,4 +21,6 @@ let genre = {
     style: "romantic", by: {song: 2, sequence: 2, unfold: 1},
     shape: {leap: 2, rises: 2, wave: 1}, chromatic: 30, phrases: "abcd",
   },
+  counter: {sound: "French horn, sampled", plays: "counter"},
+  voice: {sound: "Flute, sampled", plays: "answers"},
 }

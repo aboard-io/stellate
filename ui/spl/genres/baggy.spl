@@ -22,4 +22,5 @@ let genre = {
     style: "quiet song", offbeat: 46, held: 80, rests: 26, leaps: 22,
     phrases: {aaba: 2, abab: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
 }

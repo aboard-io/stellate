@@ -31,5 +31,7 @@ let genre = {
   bassline: {style: "walk"},
   comping: {style: "skank"},
   melody: {style: "ska horns"},
+  counter: {sound: "Trombone, sampled", plays: "stabs"},
+  voice: {sound: "Tenor sax, sampled", plays: "thirds"},
   style: {mix: "SKA", glue: 5},
 }

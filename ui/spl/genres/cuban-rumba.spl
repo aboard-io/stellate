@@ -31,5 +31,7 @@ let genre = {
     style: "clave song", by: {answer: 4, recite: 1}, triplets: 20, rests: 45, shape: "falls",
     repeats: 36,
   },
+  percussion: {sound: "World kit, sampled", plays: "clave"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {sound: "latin", mix: "LATIN"},
 }

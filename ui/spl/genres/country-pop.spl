@@ -37,6 +37,7 @@ let genre = {
     style: "pop hook", pickups: 55, leaps: 28, figures: [[1, -1, -2], [-1, -1, -2]],
     chorus: {higher: 4, new: 1},
   },
-  voice: {sound: none, line: none},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {glue: 5},
 }

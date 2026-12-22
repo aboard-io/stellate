@@ -23,5 +23,5 @@ let genre = {
   chords: {plays: "chords", level: 20, pan: -14, reverb: 13},
   lead: {level: -12, pan: 17, reverb: 27},
   melody: {by: {riff: 2, sequence: 2}, notes: [9, 15], range: [1, 11], leaps: 34},
-  voice: {sound: none, line: none},
+  counter: {sound: "Clean guitar, sampled", plays: "answers"},
 }

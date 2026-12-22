@@ -38,6 +38,8 @@ let genre = {
   bassline: {style: "soul"},
   comping: {style: "soul"},
   melody: {style: "soul"},
-  voice: {sound: none, line: none},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {sound: "soul", mix: "SOUL"},
 }

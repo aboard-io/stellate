@@ -22,5 +22,6 @@ let genre = {
   bassline: {style: "classical"},
   comping: {style: "romantic chords"},
   melody: {style: "fado"},
+  counter: {sound: "Mandolin, sampled", plays: "answers"},
   style: {sound: "folk", mix: "FADO", glue: 3},
 }

@@ -32,5 +32,6 @@ let genre = {
   melody: {
     style: "crooner", by: "song", offbeat: 24, rests: 14, chorus: {higher: 2, new: 2},
   },
-  voice: {sound: none, line: none},
+  counter: {sound: "Alto sax, sampled", plays: "thirds"},
+  voice: {sound: "Muted trumpet, sampled", plays: "answers"},
 }

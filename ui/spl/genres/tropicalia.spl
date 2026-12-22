@@ -37,5 +37,7 @@ let genre = {
   melody: {
     style: "samba", notes: [4, 8], offbeat: 50, leaps: 34, chromatic: 10, chorus: "new",
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  counter: {sound: "String section, sampled", plays: "counter"},
   style: {sound: "latin", mix: "BRAZIL"},
 }

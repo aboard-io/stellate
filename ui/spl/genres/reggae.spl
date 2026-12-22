@@ -44,5 +44,8 @@ let genre = {
   bassline: {style: "roots reggae"},
   comping: {style: "skank"},
   melody: {style: "roots reggae"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  rhythm: {sound: "Muted guitar, sampled", plays: "skank"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {sound: "reggae", mix: "REGGAE"},
 }

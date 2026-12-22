@@ -37,4 +37,7 @@ let genre = {
   melody: {
     triplets: 10, held: 88, range: [-3, 10], leaps: 32, chorus: {higher: 3, new: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "String section, sampled", plays: "counter"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
 }

@@ -1,7 +1,7 @@
 // @ts-nocheck
 // STELLATE 88: the generators, and what they share. A generator writes one thing a band needs: melody.js the tunes,
 // bassline.js the bass, comping.js how the chords are struck, beat.js what a drummer does with the groove, flow.js a rapper's
-// words. Each is a model of its own with the same shape, so that one can be made better without touching the rest, or a genre:
+// words; company.js the players beside the four, over what those wrote. Each is a model of its own with the same shape, so that one can be made better without touching the rest, or a genre:
 //   STYLES    the ways it knows by name; a genre names one and says only what it does differently
 //   FIELDS    its parameters: {name: [kind, about, words]}. The genre's script, its page and completion are made from these
 //   params(m, N)     a genre's words over its style over PLAIN, for a bar of N steps

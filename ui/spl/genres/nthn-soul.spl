@@ -36,5 +36,7 @@ let genre = {
   bassline: {style: "disco"},
   comping: {style: "disco"},
   melody: {notes: [5, 9], offbeat: 40, triplets: 4, leaps: 30, chorus: "higher"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
   style: {glue: 5},
 }

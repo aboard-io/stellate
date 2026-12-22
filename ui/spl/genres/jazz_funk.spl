@@ -33,4 +33,6 @@ let genre = {
     style: "fusion", by: {riff: 3, line: 1}, notes: [4, 9], rests: 28, repeats: 22,
     chromatic: 10,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
 }

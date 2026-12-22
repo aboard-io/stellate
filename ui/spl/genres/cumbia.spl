@@ -36,5 +36,7 @@ let genre = {
   bassline: {style: "cumbia"},
   comping: {style: "cumbia"},
   melody: {style: "cumbia"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  counter: {sound: "Accordion, sampled", plays: "answers"},
   style: {sound: "latin", mix: "LATIN"},
 }

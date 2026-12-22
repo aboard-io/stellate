@@ -30,5 +30,7 @@ let genre = {
   melody: {
     style: "swing riff", by: {riff: 4, answer: 1}, triplets: 14, range: [-1, 8], repeats: 46,
   },
+  counter: {sound: "Tenor sax, sampled", plays: "stabs"},
+  voice: {sound: "Trumpet, sampled", plays: "stabs"},
   style: {mix: "SWING"},
 }

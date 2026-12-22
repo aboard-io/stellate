@@ -31,5 +31,7 @@ let genre = {
   melody: {
     style: "ranch song", notes: [5, 9], offbeat: 24, triplets: 24, repeats: 30,
   },
+  counter: {sound: "Clarinet, sampled", plays: "thirds"},
+  voice: {sound: "Trombone, sampled", plays: "answers"},
   style: {sound: "latin", mix: "MEXICAN"},
 }

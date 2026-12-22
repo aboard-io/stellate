@@ -30,5 +30,8 @@ let genre = {
   bassline: {style: "drone and pulse"},
   comping: {style: "strum"},
   melody: {style: "reel"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "Fiddle, sampled", plays: "unison"},
   style: {glue: 2},
 }

@@ -34,5 +34,7 @@ let genre = {
   },
   bassline: {style: "tango"},
   melody: {style: "tango"},
+  counter: {sound: "Cello, sampled", plays: "counter"},
+  voice: {sound: "Violin, sampled", plays: "thirds"},
   style: {mix: "TANGO", glue: 3},
 }

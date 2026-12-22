@@ -36,5 +36,8 @@ let genre = {
   bassline: {style: "samba"},
   comping: {style: "samba"},
   melody: {style: "samba"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "second drum"},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "samba"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {glue: 3},
 }

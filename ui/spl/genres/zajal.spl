@@ -19,5 +19,7 @@ let genre = {
   melody: {
     style: "tarab", by: {answer: 3, song: 1}, notes: [5, 9], repeats: 34, chorus: "same",
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  voice: {sound: "Bass choir, sung", plays: "answers"},
   style: {sound: "world"},
 }

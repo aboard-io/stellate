@@ -33,5 +33,6 @@ let genre = {
   bassline: {style: "deep house"},
   comping: {style: "deep chords"},
   melody: {by: {song: 2, riff: 2}, held: 84, rests: 52, leaps: 30, chromatic: 8},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
   style: {glue: 4},
 }

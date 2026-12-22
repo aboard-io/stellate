@@ -31,5 +31,6 @@ let genre = {
   melody: {
     style: "opera china", held: 92, range: [1, 12], shape: {falls: 5, late: 1}, leaps: 38,
   },
+  counter: {sound: "Violin, sampled", plays: "unison"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

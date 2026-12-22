@@ -28,5 +28,6 @@ let genre = {
     style: "roots reggae", notes: [4, 8], held: 82, rests: 32, shape: {arch: 2, falls: 2},
     leaps: 28,
   },
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {mix: "REGGAE"},
 }

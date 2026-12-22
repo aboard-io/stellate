@@ -42,5 +42,7 @@ let genre = {
   bassline: {style: "funk"},
   comping: {style: "funk"},
   melody: {style: "horn riff", by: {riff: 3, recite: 1}},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
   style: {sound: "funk", mix: "FUNK"},
 }

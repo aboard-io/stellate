@@ -41,5 +41,6 @@ let genre = {
   melody: {
     style: "long tones", by: {song: 2, riff: 2}, notes: [2, 6], offbeat: 40, leaps: 34,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
   style: {sound: "chill", glue: 4},
 }

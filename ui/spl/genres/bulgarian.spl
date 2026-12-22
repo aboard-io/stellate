@@ -32,5 +32,7 @@ let genre = {
     style: "brass dance", notes: [5, 10], range: [-1, 5], leaps: 10,
     phrases: {aabb: 3, abab: 1},
   },
+  drone: {sound: "Harmonium, sampled", plays: "drone"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

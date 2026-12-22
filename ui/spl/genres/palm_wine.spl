@@ -29,5 +29,7 @@ let genre = {
   melody: {
     style: "highlife guitar", by: {sequence: 2, song: 2}, notes: [5, 9], offbeat: 44, leaps: 34,
   },
+  percussion: {sound: "World kit, sampled", plays: "clave"},
+  counter: {sound: "Nylon guitar, sampled", plays: "answers"},
   style: {sound: "world", mix: "AFRO"},
 }

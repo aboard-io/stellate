@@ -23,4 +23,6 @@ let genre = {
   melody: {
     style: "classical", by: {song: 2, line: 2, arpeggio: 2}, notes: [5, 14], range: [-3, 13],
   },
+  counter: {sound: "Clarinet, sampled", plays: "answers"},
+  voice: {sound: "Cello, sampled", plays: "counter"},
 }

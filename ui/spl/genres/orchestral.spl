@@ -29,5 +29,8 @@ let genre = {
   bassline: {style: "romantic"},
   comping: {style: "tremolo strings"},
   melody: {style: "romantic", by: {song: 3, sequence: 2}, leaps: 36, chromatic: 12},
+  drone: {sound: "Low cello, sampled", plays: "held"},
+  counter: {sound: "Cello, sampled", plays: "counter"},
+  voice: {sound: "Clarinet, sampled", plays: "answers"},
   style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
 }

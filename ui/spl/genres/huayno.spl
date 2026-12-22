@@ -31,5 +31,6 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "strum"},
   melody: {style: "andean"},
+  counter: {sound: "Pan flute, sampled", plays: "thirds"},
   style: {sound: "latin", mix: "LATIN", glue: 3},
 }

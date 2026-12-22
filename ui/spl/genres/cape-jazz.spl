@@ -32,4 +32,6 @@ let genre = {
     rhythms: [[0, 3, 6, 8, 12], [0, 4, 6, 10, 12], [0, 3, 4, 8, 11]], offbeat: 40, held: 90,
     repeats: 26,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  voice: {sound: "Tenor sax, sampled", plays: "thirds"},
 }

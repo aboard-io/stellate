@@ -35,5 +35,7 @@ let genre = {
   bassline: {style: "melodic pop"},
   comping: {style: "jangle"},
   melody: {style: "jangle"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  rhythm: {sound: "Twelve-string, model", plays: "strum"},
   style: {sound: "rock", mix: "INDIE ROCK", glue: 6},
 }

@@ -36,5 +36,6 @@ let genre = {
     style: "guitar haze", by: {riff: 2, tones: 1, recite: 1}, notes: [3, 8], repeats: 34,
     phrases: {aaaa: 2, aaab: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
   style: {mix: "KRAUTROCK", glue: 5},
 }

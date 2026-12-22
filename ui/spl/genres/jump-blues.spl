@@ -33,5 +33,7 @@ let genre = {
   melody: {
     style: "swing riff", by: {riff: 3, answer: 2}, triplets: 18, rests: 32, repeats: 44,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
+  counter: {sound: "Tenor sax, sampled", plays: "stabs"},
   style: {mix: "SWING", glue: 3},
 }

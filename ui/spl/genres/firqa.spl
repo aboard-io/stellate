@@ -24,9 +24,7 @@ let genre = {
   melody: {
     style: "arab pop", by: {song: 3, sequence: 2}, notes: [7, 13], held: 72, rests: 10,
   },
-  voice: {
-    sound: "Accordion, sampled",
-    line: [[13, 5, 1], [14, 4, 1], [15, 3, 1]],
-    level: -10,
-  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "String section, sampled", plays: "unison"},
+  voice: {sound: "Accordion, sampled", plays: "answers", level: -10},
 }

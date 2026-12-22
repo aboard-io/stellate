@@ -23,5 +23,7 @@ let genre = {
     style: "kriti", by: {line: 3, unfold: 1}, notes: [9, 15],
     figures: [[1, 1, -1, -1], [-1, 1, -1], [1, -1, 1, -1]], phrases: {abab: 2, abac: 2},
   },
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
+  counter: {sound: "Harmonium, sampled", plays: "answers"},
   style: {glue: 4},
 }

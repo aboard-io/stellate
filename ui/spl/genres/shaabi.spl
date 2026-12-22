@@ -34,5 +34,7 @@ let genre = {
   melody: {
     style: "arab pop", by: {answer: 3, riff: 2}, triplets: 10, range: [-2, 6], repeats: 34,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  voice: {sound: "Tenor duet, sung", plays: "answers"},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

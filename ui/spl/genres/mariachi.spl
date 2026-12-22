@@ -29,5 +29,8 @@ let genre = {
   bassline: {style: "waltz"},
   comping: {style: "waltz"},
   melody: {style: "ranch song", notes: [3, 6], held: 86, shape: {arch: 2, late: 2}},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "strum"},
+  counter: {sound: "Violin, sampled", plays: "thirds"},
+  voice: {sound: "Trumpet, sampled", plays: "answers"},
   style: {sound: "latin", mix: "MEXICAN", glue: 3},
 }

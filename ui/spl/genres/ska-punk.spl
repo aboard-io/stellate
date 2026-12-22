@@ -38,5 +38,6 @@ let genre = {
     by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
     chorus: {simpler: 2, higher: 2},
   },
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
   style: {sound: "punk", mix: "PUNK", glue: 6},
 }

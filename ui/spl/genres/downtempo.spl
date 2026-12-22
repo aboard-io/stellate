@@ -36,4 +36,5 @@ let genre = {
   melody: {
     style: "sampled loop", by: {riff: 2, tones: 1, song: 1}, held: 90, rests: 40,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
 }

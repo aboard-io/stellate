@@ -29,5 +29,6 @@ let genre = {
     style: "shape note", notes: [3, 6], held: 98, range: [-1, 6], shape: {arch: 2, falls: 3},
     leaps: 20,
   },
+  drone: {sound: "Bass choir, sung", plays: "held"},
   style: {sound: "choral", mix: "BALKAN", glue: 2},
 }

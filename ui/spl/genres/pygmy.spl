@@ -29,10 +29,8 @@ let genre = {
   bassline: {style: "drone"},
   comping: {style: "mbira"},
   melody: {style: "forest voices"},
-  voice: {
-    sound: "Soprano, sung",
-    line: [[0, 5, 1], [2, 6, 1], [4, 8, 2], [8, 6, 1], [10, 5, 1]],
-    level: -6,
-  },
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "Alto, sung", plays: "running"},
+  voice: {sound: "Soprano, sung", plays: "answers", level: -6},
   style: {sound: "choral", mix: "AFRO", glue: 3},
 }

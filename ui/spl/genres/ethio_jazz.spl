@@ -34,4 +34,6 @@ let genre = {
     by: {riff: 2, song: 2}, notes: [4, 9], triplets: 20, leaps: 28, repeats: 24,
     figures: [[-1, -1, 1], [1, -1, -1]],
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Tenor sax, sampled", plays: "unison"},
 }

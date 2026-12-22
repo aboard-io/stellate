@@ -31,6 +31,8 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "boom chick"},
   melody: {style: "country"},
-  voice: {sound: "Fiddle, sampled", line: [[10, 8, 2], [12, 9, 2], [14, 8, 2]]},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "Tremolo guitar, sampled", plays: "answers"},
+  voice: {sound: "Fiddle, sampled", plays: "answers"},
   style: {glue: 4},
 }

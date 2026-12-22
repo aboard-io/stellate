@@ -26,5 +26,7 @@ let genre = {
     reverb: 26,
   },
   melody: {notes: [5, 9], triplets: 16, pickups: 50, range: [-1, 9], leaps: 32},
+  rhythm: {sound: "Twelve-string, model", plays: "strum"},
+  counter: {sound: "Accordion, sampled", plays: "answers"},
   style: {sound: "latin", mix: "MEXICAN"},
 }

@@ -18,5 +18,6 @@ let genre = {
   melody: {
     style: "hymn", by: {answer: 3, song: 1}, notes: [3, 7], offbeat: 14, rests: 30, leaps: 24,
   },
+  counter: {sound: "Trombone, sampled", plays: "answers"},
   style: {mix: "CHORAL"},
 }

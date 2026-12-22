@@ -27,5 +27,6 @@ let genre = {
   melody: {
     by: {song: 3, sequence: 1}, notes: [4, 6], held: 92, pickups: 45, chromatic: 10,
   },
-  voice: {sound: none, line: none},
+  counter: {sound: "String section, sampled", plays: "held"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
 }

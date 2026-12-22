@@ -30,5 +30,7 @@ let genre = {
     sound: "Trumpet, sampled", player: "TRUMPET", sings: "JAZZ", level: 7, pan: 17, grows: none,
   },
   melody: {style: "hot jazz"},
+  counter: {sound: "Clarinet, sampled", plays: "running"},
+  voice: {sound: "Trombone, sampled", plays: "counter"},
   style: {mix: "JAZZ"},
 }

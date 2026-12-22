@@ -38,5 +38,7 @@ let genre = {
     rhythms: [[0, 3, 6, 8, 11, 14], [0, 2, 3, 6, 7, 10, 12], [2, 3, 6, 8, 10, 11, 14]],
     shape: {falls: 3, level: 1}, leaps: 14, figures: [[-1, -1, -1], [1, -1, -1]],
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {mix: "LATIN", glue: 3},
 }

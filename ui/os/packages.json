@@ -126,6 +126,7 @@
     "generators/comping.js",
     "generators/beat.js",
     "generators/flow.js",
+    "generators/company.js",
     "genre-spl.js",
     "stellate.js"
    ]

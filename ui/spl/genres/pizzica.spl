@@ -38,5 +38,6 @@ let genre = {
     style: "jig", range: [-1, 7], shape: {falls: 4, wave: 1}, leaps: 18, repeats: 24,
     phrases: {aabb: 3, abab: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
   style: {sound: "folk", mix: "FOLK"},
 }

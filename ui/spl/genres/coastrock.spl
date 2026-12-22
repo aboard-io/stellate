@@ -30,5 +30,7 @@ let genre = {
     style: "city lights", notes: [4, 7], offbeat: 34, held: 90, range: [-3, 7], leaps: 22,
     repeats: 26,
   },
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {glue: 6},
 }

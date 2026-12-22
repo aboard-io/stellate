@@ -32,5 +32,7 @@ let genre = {
   melody: {
     style: "ballad", by: {song: 3, answer: 2}, notes: [4, 8], repeats: 24, phrases: "aaba",
   },
+  counter: {sound: "Bass choir, sung", plays: "held"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {sound: "soul", mix: "DOO-WOP", glue: 3},
 }

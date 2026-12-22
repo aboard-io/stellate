@@ -38,5 +38,7 @@ let genre = {
   bassline: {style: "bossa"},
   comping: {style: "bossa"},
   melody: {style: "bossa"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  counter: {sound: "String section, sampled", plays: "held"},
   style: {sound: "jazz"},
 }

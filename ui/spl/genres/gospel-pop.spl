@@ -40,6 +40,7 @@ let genre = {
     style: "smooth soul", by: {song: 2, answer: 2}, shape: {rises: 1, falls: 2, late: 1},
     chorus: {higher: 4, busier: 1},
   },
-  voice: {sound: none, line: none},
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
+  voice: {sound: "Wide choir, sung", plays: "answers"},
   style: {glue: 5},
 }

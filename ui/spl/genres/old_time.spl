@@ -21,6 +21,7 @@ let genre = {
   melody: {
     style: "reel", range: [-2, 8], leaps: 26, repeats: 18, phrases: {aabb: 2, abac: 3},
   },
+  counter: {sound: "Banjo, sampled", plays: "running"},
   voice: {sound: "Fiddle, sampled", line: [[0, 8, 8], [8, 5, 8]], level: -24},
   style: {mix: "BLUEGRASS"},
 }

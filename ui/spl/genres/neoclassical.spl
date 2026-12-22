@@ -26,5 +26,4 @@ let genre = {
   bassline: {style: "romantic"},
   comping: {style: "minimal"},
   melody: {style: "soft piano"},
-  texture: {sound: none, level: none},
 }

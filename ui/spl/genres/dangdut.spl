@@ -39,5 +39,7 @@ let genre = {
     style: "film song", offbeat: 48, range: [-2, 8], leaps: 16, repeats: 28,
     figures: [[1, -1, 1, -1], [-1, -1, 1]],
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  voice: {sound: "Flute, sampled", plays: "answers"},
   style: {glue: 6},
 }

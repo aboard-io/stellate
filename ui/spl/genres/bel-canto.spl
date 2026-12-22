@@ -26,5 +26,6 @@ let genre = {
   bassline: {style: "classical"},
   comping: {style: "oompah"},
   melody: {style: "aria"},
+  counter: {sound: "Flute, sampled", plays: "answers"},
   style: {sound: "opera", mix: "OPERA", glue: 3},
 }

@@ -24,4 +24,7 @@ let genre = {
   melody: {
     style: "tarab", notes: [4, 8], pickups: 40, leaps: 26, chorus: {higher: 3, new: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "String section, sampled", plays: "answers"},
+  voice: {sound: "Flute, sampled", plays: "answers"},
 }

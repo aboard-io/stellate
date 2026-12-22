@@ -27,6 +27,5 @@ let genre = {
     style: "anthem", by: {song: 2, tones: 1}, notes: [2, 5], held: 100, range: [-3, 8],
     shape: {falls: 3, arch: 1}, leaps: 30,
   },
-  texture: {sound: none, level: none},
   style: {mix: "SCORE"},
 }

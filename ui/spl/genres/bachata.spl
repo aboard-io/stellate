@@ -34,4 +34,6 @@ let genre = {
     notes: [5, 9], offbeat: 52, triplets: 8, leaps: 18, repeats: 32,
     chorus: {higher: 2, new: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio"},
 }

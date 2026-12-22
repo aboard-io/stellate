@@ -39,5 +39,8 @@ let genre = {
     style: "pop hook", by: {song: 2, answer: 2}, offbeat: 14, pickups: 50, repeats: 30,
     phrases: {aaba: 3, abab: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "String section, sampled", plays: "counter"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {mix: "SOUL", glue: 5},
 }

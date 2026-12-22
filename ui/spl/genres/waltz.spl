@@ -32,6 +32,8 @@ let genre = {
   bassline: {style: "waltz"},
   comping: {style: "waltz"},
   melody: {style: "waltz"},
+  counter: {sound: "Violin, sampled", plays: "thirds"},
+  voice: {sound: "Cello, sampled", plays: "counter"},
   style: {sound: "classical", mix: "WALTZ", glue: 3},
   score: "waltz-1793",
 }

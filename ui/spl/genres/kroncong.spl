@@ -28,5 +28,7 @@ let genre = {
     style: "bolero", notes: [3, 7], triplets: 30, rests: 20, leaps: 36,
     figures: [[1, -1, -1, 1], [-1, -1, 1]],
   },
+  rhythm: {sound: "Ukulele, model", plays: "arpeggio"},
+  counter: {sound: "Flute, sampled", plays: "running"},
   style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }

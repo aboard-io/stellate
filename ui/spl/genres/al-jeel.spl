@@ -35,5 +35,7 @@ let genre = {
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   melody: {style: "arab pop", by: {riff: 2, song: 3}, notes: [5, 9], repeats: 34},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "String section, sampled", plays: "answers"},
   style: {sound: "dance-pop", glue: 5},
 }

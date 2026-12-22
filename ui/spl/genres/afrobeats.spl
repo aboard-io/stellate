@@ -32,5 +32,7 @@ let genre = {
   bassline: {style: "dembow"},
   comping: {style: "smooth keys"},
   melody: {style: "afropop voice"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  voice: {sound: "Alto, sung", plays: "answers"},
   style: {sound: "dance-pop"},
 }

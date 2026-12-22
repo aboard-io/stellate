@@ -38,5 +38,6 @@ let genre = {
     style: "club voice", by: {riff: 2, song: 2}, notes: [4, 8], offbeat: 70, held: 60,
     rests: 36, leaps: 28,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
   style: {glue: 5},
 }

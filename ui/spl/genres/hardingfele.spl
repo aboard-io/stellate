@@ -24,5 +24,6 @@ let genre = {
   bassline: {style: "drone"},
   comping: {style: "drone"},
   melody: {style: "drone fiddle", notes: [4, 8]},
+  drone: {sound: "Fiddle, sampled", plays: "drone and fifth"},
   style: {mix: "NORDIC"},
 }

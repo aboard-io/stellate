@@ -29,5 +29,6 @@ let genre = {
   melody: {
     by: {riff: 3, line: 2}, solo: {line: 3, riff: 2}, notes: [5, 11], leaps: 34,
   },
-  voice: {sound: none, line: none},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Trumpet, sampled", plays: "answers"},
 }

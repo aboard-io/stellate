@@ -34,4 +34,7 @@ let genre = {
     style: "montuno", by: {riff: 4, answer: 1}, held: 40, rests: 24, range: [-1, 10],
     shape: {level: 2, wave: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "Alto sax, sampled", plays: "answers"},
 }

@@ -35,5 +35,6 @@ let genre = {
   bassline: {style: "oompah"},
   comping: {style: "polka"},
   melody: {style: "polka"},
+  counter: {sound: "Clarinet, sampled", plays: "thirds"},
   style: {sound: "folk", mix: "POLKA"},
 }

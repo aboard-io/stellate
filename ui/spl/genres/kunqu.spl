@@ -30,5 +30,6 @@ let genre = {
     style: "opera china", notes: [3, 8], rests: 18, shape: {arch: 2, wave: 2, falls: 1},
     leaps: 24,
   },
+  counter: {sound: "Flute, sampled", plays: "unison"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

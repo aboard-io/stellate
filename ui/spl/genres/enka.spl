@@ -32,5 +32,7 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "film strings"},
   melody: {style: "enka"},
+  texture: {sound: "String section, sampled", plays: "held"},
+  counter: {sound: "Shakuhachi, sampled", plays: "answers"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

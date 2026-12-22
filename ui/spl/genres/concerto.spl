@@ -21,5 +21,7 @@ let genre = {
   melody: {
     style: "baroque run", by: {sequence: 3, arpeggio: 2, line: 1}, notes: [9, 16], leaps: 42,
   },
+  counter: {sound: "String section, sampled", plays: "answers"},
+  voice: {sound: "Oboe, sampled", plays: "held"},
   style: {mix: "CLASSICAL"},
 }

@@ -1,0 +1,100 @@
+// @ts-nocheck
+// STELLATE 88: the company, the players beside the four. They write last, over what the band already plays: one doubles
+// the tune, one sings under it, one answers where it breathes, one holds a drone, one shakes a pattern. Each has a seat with
+// a name and `plays`, the way it joins in; a seat with chords may name any of comping.js's styles instead.
+(function (root) {
+'use strict';
+const { dice, one } = root.S88Generators || require('./core.js');
+/** the seats: the chair each borrows its range and mix from, what it does unless told, its side, its first sound */
+const SEATS = {
+  percussion: { role: 'DRUMS', plays: 'shaker', pan: 24, level: -14, sound: 'Hand drum kit, sampled', about: 'A second drummer: small instruments over the groove' },
+  drone: { role: 'BASS', plays: 'drone', pan: 0, level: -14, sound: 'Harmonium, sampled', about: 'A note held under everything' },
+  rhythm: { role: 'KEYS', plays: 'strum', pan: -34, level: -14, sound: 'Steel guitar, sampled', about: 'More chords: a second guitar or keyboard' },
+  texture: { role: 'KEYS', plays: 'held', pan: 0, level: -14, sound: 'Warm pad, sampled', about: 'A layer behind the band' },
+  counter: { role: 'LEAD', plays: 'counter', pan: 34, level: -14, sound: 'Cello, sampled', about: 'Another line against the tune' },
+  voice: { role: 'LEAD', plays: 'answers', pan: -16, level: -14, sound: 'Alto, sung', about: 'Another voice beside the lead' },
+};
+const TUNES = {
+  unison: 'The tune, where it lies best', thirds: 'The tune a third below', sixths: 'The tune a sixth below', answers: 'A reply where the lead breathes', counter: 'Long notes that move against the tune',
+  skeleton: 'Only the notes of the tune that fall on a beat', running: 'Quick notes that fill the tune in', held: 'One long note a chord', stabs: 'Short hits with the kick', own: 'A tune of its own',
+};
+const CHORDS = { held: 'The chord, held', stabs: 'The chord, hit short with the kick', arpeggio: 'The chord, a note at a time' };
+const LOW = { drone: 'The key note, held', 'drone and fifth': 'The key note and its fifth, in turn', pulse: 'The key note on every beat', held: 'The root of each chord, held' };
+const DRUMS = {
+  shaker: 'Even and quiet, the beat a little louder', tambourine: 'With the backbeat, and between', claps: 'Hands on the backbeat', congas: 'Open and closed strokes around the beat', bells: 'A bell that keeps the time line',
+  clave: 'Two sticks, three and two', 'hand drums': 'Low on one, light strokes between', cajon: 'A low stroke and an answer', gongs: 'One stroke where the cycle ends', 'second drum': 'Off the first drummer\'s beats',
+};
+const WAYS = { DRUMS, BASS: LOW, KEYS: CHORDS, LEAD: TUNES };
+const mod = (a, n) => ((a % n) + n) % n, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), BUSY = ['VERSE', 'CHORUS', 'HEAD', 'SOLO', 'DROP', 'BRIDGE'];
+const [K, S, C, H, O, T, R, B] = [0, 1, 2, 3, 4, 5, 6, 7];
+
+/** the notes of one player. c: {seed, bars: the four's bars, secs: [{role, start, bars}], total, N, BT, starts, key, scale: semitones of
+ * the tune's scale, chords: a bar's [first half, second half] of pitch classes, range: [low, high]}. Bars of {s, n, l, v} */
+function compose(role, plays, c) {
+  const out = Array.from({ length: c.total }, () => []), lead = b => (c.bars[3][b] || []).filter((x, i, l) => !l.some((y, k) => y.s === x.s && (y.n > x.n || (y.n === x.n && k < i)))).sort((p, q) => p.s - q.s);
+  const add = (b, s, n, l, v, o) => { if (b < c.total && s < c.N) out[b].push(Object.assign({ s, n, l: Math.max(1, Math.min(l, c.N - s)), v: clamp(Math.round(v), 20, 118) }, o ? { o } : {})); };
+  const sec = b => c.secs.find(s => b >= s.start && b < s.start + s.bars) || c.secs[0], half = s => (s >= c.N / 2 ? 1 : 0), pcs = (b, s) => c.chords[b][half(s)].map(p => mod(p + c.key, 12));
+  const [lo, hi] = c.range, mid = Math.round((lo + hi) / 2), fit = n => { while (n < lo) n += 12; while (n > hi) n -= 12; return n; }, close = (pc, to) => { let n = to + mod(pc - to, 12); if (n - to > 6) n -= 12; return fit(n); };
+  const inKey = n => c.scale.includes(mod(n - c.key, 12)), step = (n, by) => { let k = Math.abs(by), d = Math.sign(by); while (k) { n += d; if (inKey(n)) --k; } return n; };
+  const kicks = b => [...new Set((c.bars[0][b] || []).filter(x => x.n === K).map(x => x.s))].sort((x, y) => x - y);
+  if (role === 'DRUMS') return percussion();
+  /** the tune, all of it an octave or two away if that is where the instrument sings */
+  const all = []; for (let b = 0; b < c.total; ++b) all.push(...lead(b)); const mean = all.length ? all.reduce((a, x) => a + x.n, 0) / all.length : mid, lift = Math.round((mid - mean) / 12) * 12;
+  /** n notes of the scale under a tune's note, one further where that would rub against the chord */
+  const under = (b, x, by) => { let n = step(x.n, -by); const P = pcs(b, x.s); if (x.l >= c.BT && !P.includes(mod(n, 12)) && P.some(p => [1, 11].includes(mod(n - p, 12)))) n = step(n, -1); return n; };
+  if (role === 'LEAD') {
+    if (plays === 'unison') for (let b = 0; b < c.total; ++b) for (const x of lead(b)) add(b, x.s, fit(x.n + lift), x.l, x.v * 0.86, x.o);
+    if (plays === 'thirds' || plays === 'sixths') for (let b = 0; b < c.total; ++b) if (sec(b).role !== 'INTRO') for (const x of lead(b)) { const n = under(b, x, plays === 'thirds' ? 2 : 5); add(b, x.s, fit(n), x.l, x.v * 0.82, x.o); }
+    if (plays === 'skeleton') for (let b = 0; b < c.total; ++b) { const l = lead(b); let was = null; c.starts.forEach((s, i) => { const x = l.filter(y => y.s <= s).pop() || l.find(y => y.s < (c.starts[i + 1] ?? c.N)); if (x) was = x.n + lift; if (was != null && l.length) add(b, s, fit(was), (c.starts[i + 1] ?? c.N) - s, 84); }); }
+    if (plays === 'running') for (let b = 0; b < c.total; ++b) { const l = lead(b), d = Math.max(1, c.BT >> 1), r = dice(c.seed + ' run ' + sec(b).role + (b - sec(b).start) % 4); if (!l.length) continue; for (let s = 0; s < c.N; s += d) { const x = l.filter(y => y.s <= s).pop() || l[0], k = s / d; add(b, s, fit(step(x.n + lift, [0, 1, 0, -1, 2, 1][(k + (r() < 0.2 ? 1 : 0)) % 6])), d, 70 + (s % c.BT === 0 ? 10 : 0)); } }
+    if (plays === 'answers') { // where the lead has stopped for a good while: the tail of what it said, turned to land on the chord
+      for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b), l = lead(b); if (!BUSY.includes(w) || w === 'SOLO') continue; const end = l.length ? Math.max(...l.map(x => x.s + Math.min(x.l, c.BT))) : 0, from = Math.ceil(end / (c.BT / 2)) * (c.BT / 2); if (c.N - from < c.N * ((b - start) % 4 === 3 ? 0.18 : 0.25)) continue;
+        const said = l.length ? l : lead(b - 1), r = dice(c.seed + ' answer ' + w + (b - start) % 8), tail = (said.length ? said : [{ s: 0, n: mid, l: 2, v: 80 }]).slice(-(2 + Math.floor(r() * 3))), first = tail[0].s, room = c.N - from; let last = null;
+        const turn = r() < 0.5 ? 0 : r() < 0.5 ? 1 : -1; tail.forEach((x, i) => { const s = from + (x.s - first); if (s >= c.N) return; const end1 = i === tail.length - 1 || from + (tail[i + 1].s - first) >= c.N; let n = turn ? step(inKey(x.n) ? x.n : x.n + 1, turn * (i + 1)) : x.n; n = fit(n + lift); if (end1) n = close(pcs(b, s).reduce((p, q) => Math.abs(mod(q - n + 6, 12) - 6) < Math.abs(mod(p - n + 6, 12) - 6) ? q : p), n); last = n; add(b, s, n, end1 ? Math.min(room - (s - from), 2 * c.BT) : Math.max(1, tail[i + 1].s - x.s), 84 - 3 * i); }); } }
+    if (plays === 'counter') { let was = Math.round(mid), dir = -1; // a chord note each half bar or bar, the nearest that is not the tune's, moving where the tune does not
+      for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b); if (w === 'INTRO' || (w === 'VERSE' && b - start < 4 && sec(b).bars > 4)) continue; const l = lead(b), P0 = pcs(b, 0), P1 = pcs(b, c.N - 1), two = P0.join() !== P1.join() || (b - start) % 2 === 1, at = two ? [0, c.starts.find(s => s >= c.N / 2) ?? 0] : [0];
+        [...new Set(at)].forEach((s, i, a) => { const x = l.find(y => y.s >= s) || l[l.length - 1], prev = l.filter(y => y.s < s).pop(); if (x && prev) dir = x.n > prev.n ? -1 : 1; const P = pcs(b, s), can = []; for (let n = lo; n <= hi; ++n) if (P.includes(mod(n, 12)) && !(x && mod(n - x.n, 12) === 0)) can.push(n);
+          const n = (can.length ? can : [fit(was)]).reduce((p, q) => cost(q) < cost(p) ? q : p); function cost(q) { const d = q - was; return Math.abs(d) + (d === 0 ? 2.2 : Math.sign(d) !== dir ? 1.5 : 0) + Math.abs(q - mid) * 0.15; } add(b, s, n, (a[i + 1] ?? c.N) - s, 78); was = n; }); } }
+    if (plays === 'held') hold([mid], 76);
+    if (plays === 'stabs') stabs(b => [close(pcs(b, 0)[0], mid)]);
+    return out;
+  }
+  if (role === 'KEYS') { const chord = (b, s) => { let n = mid - 5; return pcs(b, s).slice(0, 4).map(p => { let q = Math.ceil(n); while (mod(q, 12) !== p) ++q; return fit(q); }).filter((x, i, l) => l.indexOf(x) === i).sort((x, y) => x - y); };
+    if (plays === 'held') for (let b = 0; b < c.total; ++b) for (const [s, l] of parts(b)) for (const n of chord(b, s)) add(b, s, n, l, 70);
+    if (plays === 'stabs') stabs(b => chord(b, 0));
+    if (plays === 'arpeggio') for (let b = 0; b < c.total; ++b) { const d = Math.max(1, c.BT >> 1); for (let s = 0, k = 0; s < c.N; s += d, ++k) { const l = chord(b, s), up = [...l, ...l.slice(1, -1).reverse()]; add(b, s, up[k % up.length], d, 72 + (s % c.BT ? 0 : 8)); } }
+    return out; }
+  const home = close(c.key, mid - 6), fifth = [7, 5, 0].find(x => c.scale.includes(x)); // (a scale with no fifth over its key note: the fourth, or the key note)
+  for (let b = 0; b < c.total; ++b) {
+    if (plays === 'drone') add(b, 0, home, c.N, 74);
+    if (plays === 'drone and fifth') c.starts.forEach((s, i) => add(b, s, i % 2 ? fit(home + fifth) : home, (c.starts[i + 1] ?? c.N) - s, 74 - (i % 2) * 6));
+    if (plays === 'pulse') for (let s = 0; s < c.N; s += c.BT) add(b, s, home, Math.max(1, c.BT - 1), s ? 70 : 82);
+    if (plays === 'held') for (const [s, l] of parts(b)) add(b, s, close(pcs(b, s)[0], home), l, 76);
+  }
+  return out;
+
+  function parts(b) { const at = c.starts.find(s => s >= c.N / 2); return at && pcs(b, 0).join() !== pcs(b, c.N - 1).join() ? [[0, at], [at, c.N - at]] : [[0, c.N]]; }
+  function hold(from, v) { let was = from[0]; for (let b = 0; b < c.total; ++b) for (const [s, l] of parts(b)) { was = pcs(b, s).map(p => close(p, Math.round(was))).reduce((p, q) => Math.abs(q - was) + Math.abs(q - mid) * 0.2 < Math.abs(p - was) + Math.abs(p - mid) * 0.2 ? q : p); add(b, s, was, l, v); } }
+  /** two to four of the kick's moments, the same ones each time a section comes back */
+  function stabs(notes) { for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b); if (!BUSY.includes(w)) continue; const k = kicks(b), r = dice(c.seed + ' stab ' + w + (b - start) % 4), at = k.length ? k : c.starts, put = at.filter((s, i) => i === 0 ? r() < 0.6 : r() < 0.5).slice(0, 4); if (!put.length) put.push(one(r, at)); for (const s of put) for (const n of notes(b)) add(b, s, n, Math.max(1, c.BT >> 1), 96); } }
+  function percussion() {
+    const { N, BT, starts } = c, h = Math.max(1, BT >> 1), beats = BT === 4 ? starts : starts.length > 1 ? starts : [0, h], back = beats.filter((_, i) => i % 2 === 1);
+    for (let b = 0; b < c.total; ++b) { const { role: w, start } = sec(b), k = b - start, r = dice(c.seed + ' ' + plays + ' ' + w + k % 4); if ((w === 'INTRO' && k < 2) || w === 'BREAK') continue; const loud = w === 'CHORUS' || w === 'DROP' ? 8 : 0, hit = (s, n, v, l = 1) => { if (s < N && !out[b].some(x => x.s === s && x.n === n)) add(b, s, n, l, v + loud + Math.floor(r() * 7)); };
+      if (plays === 'shaker') { const d = BT === 4 && N <= 16 && r() < 0.8 ? 1 : h; for (let s = 0; s < N; s += d) hit(s, H, beats.includes(s) ? 74 : s % h === 0 ? 60 : 44); }
+      if (plays === 'tambourine') { for (const s of back) hit(s, O, 88); for (let s = 0; s < N; s += h) if (!back.includes(s) && r() < 0.75) hit(s, H, 56); }
+      if (plays === 'claps') { for (const s of back) hit(s, C, 90); if (k % 4 === 3 && r() < 0.6 && back.length) hit(back[back.length - 1] + h, C, 78); }
+      if (plays === 'congas') { for (let s = 0; s < N; s += h) hit(s, R, s % BT === 0 ? 58 : 50); for (const s of back) hit(s, S, 78); const last = beats[beats.length - 1]; hit(last + h, T, 84); hit(Math.min(N - 1, last + h + (h >> 1 || 1)), T, 78); if (r() < 0.35) hit(h + 1, T, 66); }
+      if (plays === 'bells') { const line = N === 16 ? [0, 3, 6, 8, 11, 14] : N === 12 ? [0, 2, 4, 5, 7, 9, 11] : starts.flatMap(s => [s, s + h]); for (const s of line) hit(s, B, starts.includes(s) ? 84 : 70); }
+      if (plays === 'clave') { const line = N === 16 ? (k % 2 ? [4, 8] : [0, 6, 12]) : N === 12 ? (k % 2 ? [3, 6] : [0, 4, 9]) : starts; for (const s of line) hit(s, R, 92); }
+      if (plays === 'hand drums') { hit(0, K, 90); for (const s of starts.slice(1)) hit(s, r() < 0.5 ? S : T, 78); for (let s = h; s < N; s += h) if (!starts.includes(s) && r() < 0.6) hit(s, R, 56); if (r() < 0.4) hit(N - 1, R, 50); }
+      if (plays === 'cajon') { hit(0, K, 90); for (const s of back) hit(s, S, 84); if (r() < 0.6) hit(Math.floor(N / 2) + h, K, 76); for (let s = h; s < N; s += h) if (r() < 0.3) hit(s, S, 46); }
+      if (plays === 'gongs') { if (k % 4 === 0) hit(0, K, 92, N); if (k % 2 === 1) hit(starts[starts.length >> 1] || 0, T, 72, BT); if (k % 4 === 2) hit(0, T, 66, BT); }
+      if (plays === 'second drum') { const taken = new Set((c.bars[0][b] || []).map(x => x.s)); for (let s = 0; s < N; s += 1) if (!taken.has(s) && r() < (s % h === 0 ? 0.6 : 0.3)) hit(s, r() < 0.5 ? T : R, 66); }
+    }
+    return out;
+  }
+}
+const Company = { SEATS, WAYS, compose };
+root.S88Company = Company;
+if (typeof module !== 'undefined') module.exports = Company;
+})(typeof window !== 'undefined' ? window : globalThis);

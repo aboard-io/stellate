@@ -32,5 +32,7 @@ let genre = {
   bassline: {style: "jig"},
   comping: {style: "jig"},
   melody: {style: "jig"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "Tin whistle, sampled", plays: "unison"},
   style: {sound: "folk", mix: "CELTIC"},
 }

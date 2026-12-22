@@ -27,4 +27,6 @@ let genre = {
     by: "song", shape: {arch: 2, falls: 2}, leaps: 28, chromatic: 8,
     phrases: {aaba: 2, abac: 2},
   },
+  counter: {sound: "Clarinet, sampled", plays: "thirds"},
+  voice: {sound: "Oboe, sampled", plays: "answers"},
 }

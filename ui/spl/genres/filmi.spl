@@ -31,5 +31,8 @@ let genre = {
   bassline: {style: "cumbia"},
   comping: {style: "film strings"},
   melody: {style: "film song"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "String section, sampled", plays: "answers"},
+  voice: {sound: "Flute, sampled", plays: "answers"},
   style: {sound: "world", mix: "INDIAN"},
 }

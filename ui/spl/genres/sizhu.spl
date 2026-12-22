@@ -32,5 +32,8 @@ let genre = {
     style: "five notes", by: {line: 2, song: 2}, notes: [6, 11], held: 76,
     figures: [[1, -1, -1], [-1, 1, 1], [2, -1, -1]],
   },
+  percussion: {sound: "World kit, sampled", plays: "clave"},
+  counter: {sound: "Dulcimer, sampled", plays: "running"},
+  voice: {sound: "Flute, sampled", plays: "unison"},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

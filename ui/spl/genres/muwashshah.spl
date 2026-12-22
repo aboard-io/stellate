@@ -29,5 +29,7 @@ let genre = {
     style: "tarab", by: "song", notes: [4, 8], phrases: {abab: 2, aabb: 2},
     chorus: {higher: 2, new: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "Violin, sampled", plays: "unison"},
   style: {glue: 2},
 }

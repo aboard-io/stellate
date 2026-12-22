@@ -27,5 +27,6 @@ let genre = {
   melody: {
     style: "metal song", notes: [2, 5], range: [-5, 6], shape: {arch: 3, falls: 1}, leaps: 24,
   },
+  texture: {sound: "String section, sampled", plays: "held"},
   style: {sound: "metal"},
 }

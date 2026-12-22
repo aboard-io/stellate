@@ -31,5 +31,6 @@ let genre = {
     style: "film song", offbeat: 34, triplets: 14, range: [-2, 7], leaps: 14,
     figures: [[1, -1, -1], [-1, -1, 1]],
   },
+  counter: {sound: "Oud, sampled", plays: "answers"},
   style: {sound: "world", mix: "PERSIAN"},
 }

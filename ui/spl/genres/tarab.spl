@@ -36,5 +36,8 @@ let genre = {
   melody: {
     style: "tarab", by: {song: 3, unfold: 1, answer: 1}, triplets: 22, rests: 38,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  drone: {sound: "Low cello, sampled", plays: "drone"},
+  counter: {sound: "String section, sampled", plays: "answers"},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

@@ -31,4 +31,5 @@ let genre = {
     style: "folk song", held: 94, range: [-3, 7], leaps: 34, figures: [[-1, -2], [1, -1]],
     phrases: {abcd: 3, abba: 1},
   },
+  counter: {sound: "Banjo, sampled", plays: "running"},
 }

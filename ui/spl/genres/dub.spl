@@ -30,5 +30,6 @@ let genre = {
   bassline: {style: "dub"},
   comping: {style: "dub chords"},
   melody: {style: "dub"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
   style: {sound: "dub", mix: "DUB"},
 }

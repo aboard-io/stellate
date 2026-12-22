@@ -27,4 +27,5 @@ let genre = {
     style: "mbaqanga", by: {riff: 3, line: 1}, offbeat: 40, triplets: 14, range: [1, 12],
     figures: [[1, -1, -1], [2, -1, -1]],
   },
+  counter: {sound: "Tin whistle, sampled", plays: "thirds"},
 }

@@ -32,6 +32,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
   melody: {style: "swing riff"},
-  voice: {sound: "Clarinet, sampled", line: [[8, 8, 2], [10, 6, 2], [12, 5, 3]]},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "Clarinet, sampled", plays: "answers"},
   style: {glue: 3},
 }

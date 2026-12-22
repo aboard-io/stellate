@@ -34,5 +34,8 @@ let genre = {
   bassline: {style: "oompah"},
   comping: {style: "polka"},
   melody: {style: "brass dance"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "second drum"},
+  counter: {sound: "Trumpet, sampled", plays: "thirds"},
+  voice: {sound: "Clarinet, sampled", plays: "answers"},
   style: {sound: "world", mix: "BALKAN", glue: 3},
 }

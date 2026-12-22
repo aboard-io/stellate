@@ -28,4 +28,6 @@ let genre = {
   melody: {
     style: "danza", notes: [5, 10], held: 84, pickups: 45, leaps: 38, chromatic: 16,
   },
+  percussion: {sound: "World kit, sampled", plays: "clave"},
+  voice: {sound: "Violin, sampled", plays: "thirds"},
 }

@@ -32,5 +32,6 @@ let genre = {
   bassline: {style: "oompah"},
   comping: {style: "polka"},
   melody: {style: "klezmer"},
+  counter: {sound: "Violin, sampled", plays: "thirds"},
   style: {sound: "world", mix: "KLEZMER", glue: 3},
 }

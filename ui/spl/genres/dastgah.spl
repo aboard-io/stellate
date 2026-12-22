@@ -29,5 +29,6 @@ let genre = {
   },
   comping: {style: "drone"},
   melody: {style: "radif"},
+  counter: {sound: "Violin, sampled", plays: "answers"},
   style: {sound: "world", mix: "PERSIAN", glue: 2},
 }

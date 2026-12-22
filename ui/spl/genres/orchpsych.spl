@@ -28,4 +28,6 @@ let genre = {
     style: "song", notes: [4, 7], held: 90, shape: {falls: 2, arch: 2, late: 1}, leaps: 40,
     chromatic: 14, phrases: {abcd: 1, abac: 2},
   },
+  texture: {sound: "String section, sampled", plays: "held"},
+  counter: {sound: "Cello, sampled", plays: "counter"},
 }

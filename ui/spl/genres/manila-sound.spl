@@ -43,5 +43,7 @@ let genre = {
   melody: {
     style: "ballad", notes: [5, 8], offbeat: 44, leaps: 26, chorus: "higher",
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {mix: "SE ASIAN", glue: 4},
 }

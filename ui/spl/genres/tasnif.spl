@@ -30,5 +30,7 @@ let genre = {
   melody: {
     by: {song: 3, unfold: 1}, rests: 24, repeats: 22, phrases: {abab: 2, abac: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "Violin, sampled", plays: "unison"},
   style: {glue: 3},
 }

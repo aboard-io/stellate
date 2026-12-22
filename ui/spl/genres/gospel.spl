@@ -44,6 +44,8 @@ let genre = {
   bassline: {style: "busy soul"},
   comping: {style: "gospel"},
   melody: {style: "gospel"},
-  voice: {sound: "Lead singer, sung", line: [[8, 5, 2], [10, 6, 2], [12, 8, 4]]},
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
+  counter: {sound: "Gospel organ, sampled", plays: "answers"},
+  voice: {sound: "Wide choir, sung", plays: "answers"},
   style: {glue: 4},
 }

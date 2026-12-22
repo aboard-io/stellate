@@ -41,5 +41,7 @@ let genre = {
     style: "pop hook", by: {song: 2, recite: 1}, rests: 30, range: [-4, 5],
     shape: {level: 3, falls: 1}, leaps: 14,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  rhythm: {sound: "Wah guitar, sampled", plays: "strum"},
   style: {sound: "house", mix: "ROCK", glue: 5},
 }

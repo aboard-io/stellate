@@ -21,4 +21,5 @@ let genre = {
   },
   comping: {style: "counterpoint"},
   melody: {by: {song: 3, sequence: 2, answer: 2}, leaps: 32, chromatic: 14},
+  counter: {sound: "Viola, model", plays: "counter"},
 }

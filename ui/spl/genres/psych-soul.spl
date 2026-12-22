@@ -36,4 +36,6 @@ let genre = {
   melody: {
     by: {answer: 3, riff: 1}, rests: 34, shape: {falls: 2, level: 2}, repeats: 28,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  rhythm: {sound: "Wah guitar, sampled", plays: "clav"},
 }

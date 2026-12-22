@@ -40,5 +40,7 @@ let genre = {
     notes: [5, 9], rests: 16, repeats: 46, phrases: {aaab: 3, abab: 2},
     chorus: {simpler: 3, new: 2},
   },
+  percussion: {sound: "World kit, sampled", plays: "bells"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
   style: {glue: 5},
 }

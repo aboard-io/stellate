@@ -29,5 +29,6 @@ let genre = {
   melody: {
     style: "music hall", notes: [4, 7], held: 92, pickups: 55, chromatic: 20,
   },
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {sound: "choral", mix: "BARBERSHOP", glue: 3},
 }

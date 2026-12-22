@@ -24,3 +24,13 @@ ok('half the genres and more give ' + kinds.join(', ') + ' different drum, bass 
 { const a = B.build(null, { genre: 'FUNK', seed: 4 }), b = B.build(null, { genre: 'FUNK', seed: 4, themes: [null, '1---5---1---5---', null, null] }); assert.notDeepEqual(part(a, 1).patterns, part(b, 1).patterns); assert.deepEqual(part(a, 0).patterns, part(b, 0).patterns); }
 { const a = B.build(null, { genre: 'FUNK', seed: 4 }), b = B.build(null, { genre: 'FUNK', seed: 4, takes: { bassline: 9 } }); assert.notDeepEqual(part(a, 1).patterns, part(b, 1).patterns); for (const m of [0, 2]) assert.deepEqual(part(a, m).patterns, part(b, m).patterns); }
 ok('a bass line typed plays in place of the one made, and another can be had under the same band');
+
+// the company: every seat, every way, over a song's bars; in key or in the chord, inside its range, the same for the same seed
+{ const Co = require('../ui/generators/company.js'), N = 16, scale = [0, 2, 4, 5, 7, 9, 11], chords = [[0, 4, 7], [5, 9, 0], [7, 11, 2], [0, 4, 7]].map(c => [c, c]);
+  const lead = [[[0, 72, 4], [4, 74, 2], [6, 76, 4]], [[0, 77, 4]], [], [[0, 74, 2], [2, 71, 6]]].map(b => b.map(([s, n, l]) => ({ s, n, l, v: 90 }))), kicks = [0, 1, 2, 3].map(() => [0, 8, 10].map(s => ({ s, n: 0, l: 1, v: 100 })));
+  for (const [seat, { role, plays }] of Object.entries(Co.SEATS)) { assert(Co.WAYS[role][plays] || M.comping.STYLES[plays], seat);
+    for (const way of Object.keys(Co.WAYS[role]).filter(w => w !== 'own')) for (const tune of [lead, [[], [], [], []]]) for (const range of [[36, 61], [48, 72], [55, 80]]) {
+      const c = { seed: 7, bars: [kicks, [], [], tune], secs: [{ role: 'VERSE', start: 0, bars: 4 }], total: 4, N, BT: 4, starts: [0, 4, 8, 12], key: 0, scale, chords, range }, out = Co.compose(role, way, c); assert.deepEqual(out, Co.compose(role, way, c), 'the same again');
+      out.forEach((bar, b) => bar.forEach(x => { assert(x.s >= 0 && x.s < N && x.l >= 1 && x.s + x.l <= N && Number.isInteger(x.n), seat + ' ' + way); if (role === 'DRUMS') assert(x.n >= 0 && x.n < 8); else assert(x.n >= range[0] - 12 && x.n <= range[1] && (scale.includes(x.n % 12) || chords[b][0].includes(x.n % 12)), seat + ' ' + way + ' ' + x.n); }));
+      if (tune === lead && way !== 'answers') assert(out.flat().length, way + ' plays something'); } }
+  console.log('ok   the company: ' + Object.values(Co.WAYS).reduce((a, w) => a + Object.keys(w).length, 0) + ' ways, in key and in range'); }

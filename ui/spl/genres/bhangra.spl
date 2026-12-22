@@ -33,5 +33,7 @@ let genre = {
   bassline: {style: "bhangra"},
   comping: {style: "bhangra"},
   melody: {style: "bhangra"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "second drum"},
+  voice: {sound: "Tenor duet, sung", plays: "answers"},
   style: {sound: "world", mix: "INDIAN"},
 }

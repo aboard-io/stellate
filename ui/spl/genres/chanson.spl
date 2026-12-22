@@ -27,4 +27,5 @@ let genre = {
     style: "recitative", by: {recite: 1, song: 3}, rests: 26,
     shape: {arch: 2, rises: 2, falls: 1}, repeats: 34, phrases: {aabc: 2, abab: 2},
   },
+  counter: {sound: "Accordion, sampled", plays: "answers"},
 }

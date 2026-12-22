@@ -22,4 +22,6 @@ let genre = {
   bassline: {style: "two then walk"},
   comping: {style: "film strings"},
   melody: {style: "crooner"},
+  counter: {sound: "String section, sampled", plays: "counter"},
+  voice: {sound: "Muted trumpet, sampled", plays: "answers"},
 }

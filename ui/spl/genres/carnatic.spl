@@ -17,4 +17,7 @@ let genre = {
   melody: {
     by: {unfold: 3, line: 1}, notes: [4, 13], rests: 30, phrases: {abcd: 2, "ab-c": 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
+  counter: {sound: "Violin, sampled", plays: "answers"},
 }

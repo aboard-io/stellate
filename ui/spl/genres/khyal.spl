@@ -22,4 +22,6 @@ let genre = {
     style: "raga", by: {unfold: 3, line: 2}, notes: [5, 14],
     figures: [[1, 1, 1, -1], [-1, -1, -1, 1], [1, -1]],
   },
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
+  counter: {sound: "Harmonium, sampled", plays: "answers"},
 }

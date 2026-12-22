@@ -40,5 +40,7 @@ let genre = {
     style: "synth hook", by: {sequence: 3, riff: 1}, offbeat: 34, held: 80,
     shape: {rises: 2, falls: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "String section, sampled", plays: "counter"},
   style: {glue: 4},
 }

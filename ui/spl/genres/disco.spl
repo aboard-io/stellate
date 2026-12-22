@@ -42,5 +42,8 @@ let genre = {
   melody: {
     style: "strings", by: {song: 3, sequence: 1}, rests: 25, chorus: {new: 3, higher: 2},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "String section, sampled", plays: "answers"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {sound: "dance-pop", mix: "DISCO", glue: 5},
 }

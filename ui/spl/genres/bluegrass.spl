@@ -29,6 +29,8 @@ let genre = {
     style: "reel", by: {song: 2, line: 2, arpeggio: 1}, solo: {line: 2, arpeggio: 2}, rests: 10,
     leaps: 40, chromatic: 10,
   },
-  voice: {sound: none, line: none, level: none},
+  rhythm: {sound: "Mandolin, sampled", plays: "skank"},
+  counter: {sound: "Banjo, sampled", plays: "running"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {glue: 2},
 }

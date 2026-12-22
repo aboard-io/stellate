@@ -31,5 +31,6 @@ let genre = {
     style: "metal song", by: {song: 2, riff: 1}, range: [-1, 8],
     shape: {falls: 2, late: 1, arch: 1}, repeats: 28,
   },
+  counter: {sound: "Driven guitar, sampled", plays: "thirds"},
   style: {sound: "metal", mix: "METAL"},
 }

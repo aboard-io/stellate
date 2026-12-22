@@ -28,5 +28,8 @@ let genre = {
     style: "classical", by: {riff: 2, sequence: 2, song: 2}, notes: [3, 9], offbeat: 20,
     leaps: 42,
   },
+  drone: {sound: "French horn, sampled", plays: "held"},
+  counter: {sound: "Viola, model", plays: "counter"},
+  voice: {sound: "Oboe, sampled", plays: "answers"},
   style: {glue: 3},
 }

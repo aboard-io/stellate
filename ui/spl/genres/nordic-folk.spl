@@ -20,4 +20,6 @@ let genre = {
   melody: {
     by: {song: 3, riff: 1}, notes: [3, 7], shape: {falls: 3, arch: 1}, leaps: 26,
   },
+  drone: {sound: "Fiddle, sampled", plays: "drone"},
+  counter: {sound: "Fiddle, sampled", plays: "thirds"},
 }

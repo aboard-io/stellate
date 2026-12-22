@@ -33,4 +33,6 @@ let genre = {
   melody: {
     style: "brass dance", by: {line: 3, song: 2}, range: [-3, 12], leaps: 24, chromatic: 22,
   },
+  rhythm: {sound: "Dulcimer, sampled", plays: "arpeggio"},
+  counter: {sound: "Flute, sampled", plays: "unison"},
 }

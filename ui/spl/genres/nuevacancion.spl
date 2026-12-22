@@ -31,5 +31,7 @@ let genre = {
     rhythms: [[0, 3, 4, 6, 8, 12], [2, 4, 6, 8, 10, 12], [0, 4, 6, 7, 8, 12]], offbeat: 34,
     shape: {falls: 3, arch: 2}, leaps: 30, chorus: {higher: 3, new: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  counter: {sound: "Pan flute, sampled", plays: "thirds"},
   style: {glue: 4},
 }

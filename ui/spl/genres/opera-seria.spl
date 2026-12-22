@@ -28,5 +28,7 @@ let genre = {
   melody: {
     style: "aria", by: {song: 3, sequence: 3}, notes: [5, 12], phrases: {abac: 2, aaab: 1},
   },
+  counter: {sound: "Violin, sampled", plays: "answers"},
+  voice: {sound: "Oboe, sampled", plays: "answers"},
   style: {sound: "opera", mix: "OPERA", glue: 2},
 }

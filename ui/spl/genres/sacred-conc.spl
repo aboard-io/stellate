@@ -24,5 +24,6 @@ let genre = {
     style: "aria", by: {song: 2, answer: 2}, notes: [3, 8], triplets: 0, leaps: 26,
     phrases: {abab: 1, abcd: 2},
   },
+  counter: {sound: "Violin, sampled", plays: "answers"},
   style: {sound: "choral", mix: "BAROQUE", glue: 2},
 }

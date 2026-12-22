@@ -36,5 +36,9 @@ let genre = {
   bassline: {style: "afrobeat"},
   comping: {style: "afrobeat"},
   melody: {style: "afrobeat horns"},
+  percussion: {sound: "World kit, sampled", plays: "shaker"},
+  rhythm: {sound: "Muted guitar, sampled", plays: "afrobeat"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {mix: "AFRO"},
 }

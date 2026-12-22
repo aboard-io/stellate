@@ -31,4 +31,6 @@ let genre = {
     style: "show tune", by: {song: 4, recite: 1}, solo: "line", offbeat: 22, leaps: 42,
     chorus: {higher: 3, new: 2},
   },
+  texture: {sound: "Rock organ, sampled", plays: "held"},
+  voice: {sound: "Wide choir, sung", plays: "answers"},
 }

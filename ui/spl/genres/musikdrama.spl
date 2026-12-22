@@ -29,5 +29,7 @@ let genre = {
   melody: {
     style: "romantic", notes: [2, 6], rests: 6, chromatic: 38, phrases: {abcd: 3, aabc: 1},
   },
+  counter: {sound: "French horn, sampled", plays: "counter"},
+  voice: {sound: "English horn, model", plays: "answers"},
   style: {sound: "opera", mix: "OPERA", glue: 3},
 }

@@ -33,5 +33,7 @@ let genre = {
   bassline: {style: "mbaqanga"},
   comping: {style: "highlife"},
   melody: {style: "mbaqanga"},
+  counter: {sound: "Clean guitar, sampled", plays: "thirds"},
+  voice: {sound: "Alto trio, sung", plays: "answers"},
   style: {glue: 4},
 }

@@ -40,5 +40,8 @@ let genre = {
     style: "pop hook", notes: [4, 7], offbeat: 18, pickups: 45, leaps: 32, repeats: 20,
     phrases: "aaba",
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {sound: "rock", mix: "ROCK"},
 }

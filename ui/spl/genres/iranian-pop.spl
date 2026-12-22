@@ -34,5 +34,7 @@ let genre = {
     style: "film song", triplets: 26, held: 80, leaps: 8, repeats: 32,
     figures: [[1, -1, 1, -1], [1, -1, -1]], chorus: {higher: 3, new: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "String section, sampled", plays: "answers"},
   style: {sound: "world", mix: "PERSIAN"},
 }

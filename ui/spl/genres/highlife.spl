@@ -33,4 +33,7 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
   melody: {style: "highlife guitar"},
+  percussion: {sound: "World kit, sampled", plays: "bells"},
+  counter: {sound: "Clean guitar, sampled", plays: "thirds"},
+  voice: {sound: "Trumpet, sampled", plays: "answers"},
 }

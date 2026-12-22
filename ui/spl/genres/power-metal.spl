@@ -23,4 +23,6 @@ let genre = {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [4, 9], range: [1, 12], leaps: 40,
     figures: [[1, 1, 1], [-1, -1, -1]],
   },
+  texture: {sound: "Wide choir, sung", plays: "held"},
+  counter: {sound: "Driven guitar, sampled", plays: "thirds"},
 }

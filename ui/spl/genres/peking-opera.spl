@@ -18,4 +18,6 @@ let genre = {
   lead: {pan: 1, reverb: 42},
   bassline: {style: "drone and pulse"},
   melody: {style: "opera china", notes: [5, 13], rests: 34, leaps: 34},
+  rhythm: {sound: "Shamisen, sampled", plays: "heterophony"},
+  counter: {sound: "Shehnai, sampled", plays: "unison"},
 }

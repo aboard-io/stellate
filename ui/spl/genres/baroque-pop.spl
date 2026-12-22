@@ -35,5 +35,7 @@ let genre = {
     style: "classical", by: {song: 4, sequence: 1}, offbeat: 24, rests: 18,
     chorus: {higher: 2, new: 2},
   },
+  texture: {sound: "String section, sampled", plays: "held"},
+  counter: {sound: "Oboe, sampled", plays: "counter"},
   style: {sound: "pop", mix: "INDIE POP"},
 }

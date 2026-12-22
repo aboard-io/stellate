@@ -32,5 +32,8 @@ let genre = {
   bassline: {style: "gong"},
   comping: {style: "gamelan"},
   melody: {style: "gong cycle"},
+  percussion: {sound: "World kit, sampled", plays: "gongs"},
+  counter: {sound: "Marimba, model", plays: "skeleton"},
+  voice: {sound: "Glockenspiel, model", plays: "running"},
   style: {sound: "world", mix: "GAMELAN", glue: 2},
 }

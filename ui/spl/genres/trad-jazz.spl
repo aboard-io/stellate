@@ -22,5 +22,7 @@ let genre = {
   bassline: {style: "two beat walks"},
   comping: {style: "four to the bar"},
   melody: {by: "song", notes: [4, 8], repeats: 24, chromatic: 12},
+  counter: {sound: "Clarinet, sampled", plays: "running"},
+  voice: {sound: "Trombone, sampled", plays: "counter"},
   style: {sound: "jazz"},
 }

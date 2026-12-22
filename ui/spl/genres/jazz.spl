@@ -33,6 +33,6 @@ let genre = {
   bassline: {style: "two then walk"},
   comping: {style: "jazz comping"},
   melody: {style: "bebop"},
-  voice: {sound: none, line: none},
+  voice: {sound: "Tenor sax, sampled", plays: "thirds"},
   style: {sound: "jazz", mix: "JAZZ"},
 }

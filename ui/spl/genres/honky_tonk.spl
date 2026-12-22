@@ -32,6 +32,7 @@ let genre = {
     style: "country", triplets: 12, rests: 36, range: [-3, 7], shape: {falls: 4, arch: 1},
     repeats: 30,
   },
-  voice: {sound: none, line: none, level: none},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "Fiddle, sampled", plays: "answers"},
   style: {mix: "COUNTRY"},
 }

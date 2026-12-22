@@ -37,5 +37,8 @@ let genre = {
     style: "clave song", by: {song: 3, riff: 2}, solo: "riff", offbeat: 54, held: 74,
     range: [-1, 8],
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "clave"},
+  counter: {sound: "Clean guitar, sampled", plays: "thirds"},
+  voice: {sound: "Alto sax, sampled", plays: "answers"},
   style: {sound: "world", mix: "AFRO"},
 }

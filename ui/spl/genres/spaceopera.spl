@@ -25,4 +25,7 @@ let genre = {
   bassline: {style: "film low"},
   comping: {style: "romantic chords"},
   melody: {style: "film theme"},
+  percussion: {sound: "Orchestral kit, sampled", plays: "second drum"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "French horn, sampled", plays: "counter"},
 }

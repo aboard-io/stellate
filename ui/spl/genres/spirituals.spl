@@ -27,5 +27,6 @@ let genre = {
   bassline: {style: "hymn"},
   comping: {style: "inner voices"},
   melody: {style: "spiritual"},
+  voice: {sound: "Wide choir, sung", plays: "answers"},
   style: {sound: "gospel", mix: "GOSPEL", glue: 3},
 }

@@ -36,5 +36,7 @@ let genre = {
   bassline: {style: "calypso"},
   comping: {style: "strum"},
   melody: {style: "calypso"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
   style: {sound: "reggae", mix: "CARIBBEAN"},
 }

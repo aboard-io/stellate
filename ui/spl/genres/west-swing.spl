@@ -30,5 +30,6 @@ let genre = {
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   melody: {by: {song: 3, riff: 2}, triplets: 12, rests: 18, leaps: 38},
-  voice: {sound: none, line: none},
+  counter: {sound: "Fiddle, sampled", plays: "thirds"},
+  voice: {sound: "Trumpet, sampled", plays: "answers"},
 }

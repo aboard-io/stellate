@@ -27,5 +27,7 @@ let genre = {
     style: "country", offbeat: 32, held: 88, rests: 22, pickups: 40,
     figures: [[1, -1, -1], [-1, -1]],
   },
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {mix: "COUNTRY"},
 }

@@ -20,4 +20,6 @@ let genre = {
   },
   lead: {sings: "RAGA", level: -7, pan: 24, reverb: 47},
   melody: {style: "raga", notes: [3, 9], triplets: 14, rests: 38},
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
+  counter: {sound: "Harmonium, sampled", plays: "answers"},
 }

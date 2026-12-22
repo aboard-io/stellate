@@ -36,5 +36,8 @@ let genre = {
   melody: {
     style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 8], leaps: 48, chromatic: 24,
   },
+  percussion: {sound: "Orchestral kit, sampled", plays: "gongs"},
+  counter: {sound: "French horn, sampled", plays: "counter"},
+  voice: {sound: "Violin, sampled", plays: "thirds"},
   style: {sound: "orchestral", mix: "SCORE"},
 }

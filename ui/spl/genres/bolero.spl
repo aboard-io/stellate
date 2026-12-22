@@ -29,5 +29,8 @@ let genre = {
   bassline: {style: "bolero"},
   comping: {style: "guitar bolero"},
   melody: {style: "bolero"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {sound: "latin", mix: "LATIN"},
 }

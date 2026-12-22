@@ -31,5 +31,7 @@ let genre = {
     style: "polka", notes: [5, 9], range: [-1, 8], shape: {falls: 3, level: 1}, leaps: 26,
     repeats: 36,
   },
+  percussion: {sound: "World kit, sampled", plays: "bells"},
+  counter: {sound: "Fiddle, sampled", plays: "unison"},
   style: {sound: "folk", mix: "CAJUN", glue: 3},
 }

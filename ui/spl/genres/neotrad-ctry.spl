@@ -26,5 +26,6 @@ let genre = {
   melody: {
     triplets: 14, range: [-4, 8], leaps: 36, figures: [[1, -1, -1], [-1, 1, -2]],
   },
-  voice: {sound: none, line: none},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "Fiddle, sampled", plays: "answers"},
 }

@@ -27,5 +27,6 @@ let genre = {
     style: "medieval dance", by: "song", held: 95, rests: 24, shape: "arch", leaps: 14,
     phrases: {abab: 2, abac: 2},
   },
+  drone: {sound: "Harmonium, sampled", plays: "drone and fifth"},
   style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
 }

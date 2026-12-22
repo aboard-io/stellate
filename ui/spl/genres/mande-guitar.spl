@@ -33,5 +33,7 @@ let genre = {
   bassline: {style: "highlife"},
   comping: {style: "soukous"},
   melody: {style: "mande"},
+  drone: {sound: "Upright bass, sampled", plays: "pulse"},
+  counter: {sound: "Kalimba, sampled", plays: "running"},
   style: {sound: "world", mix: "AFRO"},
 }

@@ -27,4 +27,7 @@ let genre = {
   bassline: {style: "romantic"},
   comping: {style: "tremolo strings"},
   melody: {notes: [3, 8], leaps: 44, chorus: {simpler: 1, higher: 3}},
+  percussion: {sound: "Orchestral kit, sampled", plays: "second drum"},
+  counter: {sound: "Violin, sampled", plays: "unison"},
+  voice: {sound: "French horn, sampled", plays: "counter"},
 }

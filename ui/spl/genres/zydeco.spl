@@ -35,5 +35,7 @@ let genre = {
     style: "cumbia", triplets: 18, range: [-2, 7], shape: {level: 2, falls: 2}, repeats: 40,
     phrases: {aaab: 2, aaba: 2},
   },
+  percussion: {sound: "World kit, sampled", plays: "shaker"},
+  voice: {sound: "Tenor sax, sampled", plays: "answers"},
   style: {glue: 4},
 }

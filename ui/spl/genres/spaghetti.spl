@@ -26,4 +26,7 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "strum"},
   melody: {style: "desert whistle"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "cajon"},
+  texture: {sound: "Wide choir, sung", plays: "held"},
+  counter: {sound: "Trumpet, sampled", plays: "answers"},
 }

@@ -31,5 +31,6 @@ let genre = {
   bassline: {style: "two beat"},
   comping: {style: "stride"},
   melody: {style: "mbaqanga", by: "riff", notes: [5, 8], offbeat: 34, repeats: 30},
+  voice: {sound: "Alto sax, sampled", plays: "thirds"},
   style: {sound: "world", mix: "AFRO", glue: 2},
 }

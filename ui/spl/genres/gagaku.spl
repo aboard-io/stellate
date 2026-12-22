@@ -18,4 +18,6 @@ let genre = {
   bassline: {style: "gong"},
   comping: {style: "slow pads"},
   melody: {style: "court winds"},
+  percussion: {sound: "World kit, sampled", plays: "gongs"},
+  counter: {sound: "Shehnai, sampled", plays: "unison"},
 }

@@ -34,5 +34,7 @@ let genre = {
   melody: {
     by: {song: 3, answer: 1}, triplets: 14, rests: 38, figures: [[-1, -1, 1], [1, -1, -2]],
   },
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
+  counter: {sound: "Driven guitar, sampled", plays: "thirds"},
   style: {sound: "hard-rock", glue: 4},
 }

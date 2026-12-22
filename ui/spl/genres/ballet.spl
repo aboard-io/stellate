@@ -36,5 +36,7 @@ let genre = {
     style: "romantic", by: {song: 3, sequence: 2, arpeggio: 1}, notes: [4, 10], held: 84,
     leaps: 38, phrases: {abac: 3, aaba: 1},
   },
+  counter: {sound: "Cello, sampled", plays: "counter"},
+  voice: {sound: "Flute, sampled", plays: "answers"},
   style: {glue: 3},
 }

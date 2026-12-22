@@ -36,5 +36,7 @@ let genre = {
     style: "maqam", by: {song: 3, unfold: 2}, notes: [4, 9], rests: 16,
     phrases: {abac: 2, abcd: 2},
   },
+  drone: {sound: "Low cello, sampled", plays: "drone"},
+  counter: {sound: "Violin, sampled", plays: "unison"},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

@@ -36,5 +36,6 @@ let genre = {
   bassline: {style: "house"},
   comping: {style: "house piano"},
   melody: {style: "club voice"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
   style: {sound: "house", mix: "HOUSE"},
 }

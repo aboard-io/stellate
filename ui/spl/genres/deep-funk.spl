@@ -24,4 +24,6 @@ let genre = {
     sound: "Lead singer, sung", player: "SINGER", level: -7, pan: 0, reverb: 16,
   },
   melody: {style: "horn riff", notes: [4, 8], rests: 38, repeats: 50},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
 }

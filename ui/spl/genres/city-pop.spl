@@ -31,5 +31,8 @@ let genre = {
     grows: {type: "TAPE", low: 6, high: 18},
   },
   melody: {style: "city lights"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {sound: "dance-pop", mix: "CITY POP"},
 }

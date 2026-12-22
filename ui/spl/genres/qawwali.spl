@@ -32,5 +32,8 @@ let genre = {
   bassline: {style: "drone and pulse"},
   comping: {style: "cumbia"},
   melody: {style: "qawwali"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
+  drone: {sound: "Harmonium, sampled", plays: "drone"},
+  voice: {sound: "Bass choir, sung", plays: "answers"},
   style: {sound: "world", mix: "INDIAN"},
 }

@@ -36,5 +36,6 @@ let genre = {
     style: "quiet song", by: {song: 3, riff: 1}, rests: 45, shape: {falls: 4, dips: 1},
     chromatic: 10,
   },
+  counter: {sound: "String section, sampled", plays: "counter"},
   style: {sound: "chill", mix: "TRIP HOP", glue: 4},
 }

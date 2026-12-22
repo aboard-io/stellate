@@ -32,4 +32,6 @@ let genre = {
     style: "rock riff", offbeat: 62, triplets: 10, rests: 24, range: [-2, 8],
     phrases: {aaab: 2, aaaa: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
 }

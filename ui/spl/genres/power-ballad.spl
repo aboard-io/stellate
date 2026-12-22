@@ -39,5 +39,7 @@ let genre = {
     style: "ballad", solo: {song: 2, line: 1}, range: [-4, 12], shape: {late: 3, arch: 2},
     leaps: 38, chorus: "higher",
   },
+  texture: {sound: "String section, sampled", plays: "held"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
   style: {glue: 4},
 }

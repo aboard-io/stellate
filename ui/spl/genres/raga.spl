@@ -31,5 +31,6 @@ let genre = {
   bassline: {style: "drone"},
   comping: {style: "plucked drone"},
   melody: {style: "raga"},
+  drone: {sound: "Harmonium, sampled", plays: "drone and fifth"},
   style: {sound: "world", mix: "INDIAN", glue: 3},
 }

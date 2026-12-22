@@ -35,5 +35,6 @@ let genre = {
   bassline: {style: "blues shuffle"},
   comping: {style: "boogie"},
   melody: {style: "blues"},
+  counter: {sound: "Harmonica, model", plays: "answers"},
   style: {glue: 4},
 }

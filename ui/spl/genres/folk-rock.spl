@@ -35,4 +35,7 @@ let genre = {
     style: "folk song", offbeat: 28, held: 82, rests: 26, phrases: {abab: 2, abac: 2},
     chorus: {higher: 3, new: 1},
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  rhythm: {sound: "Twelve-string, model", plays: "strum"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds"},
 }

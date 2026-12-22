@@ -23,4 +23,5 @@ let genre = {
     style: "klezmer", notes: [6, 12], rests: 8, figures: [[1, -1, -1], [1, 1, -1]],
     phrases: {aabb: 3, abab: 2},
   },
+  counter: {sound: "Violin, sampled", plays: "thirds"},
 }

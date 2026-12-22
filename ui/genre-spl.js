@@ -38,7 +38,7 @@ const METERS = { '4/4': 16, '3/4': 12, '12/8': 12, '2/4': 8, '6/8': 12, '5/4': 2
   '3+2+2/8': 14, '2+2+2+3/8': 18, '3+2+2+3/8': 20, '2+2+3+2+2/8': 22 };
 /** a metre's id in the band: 4/4 is 44, 2+2+2+3/8 is 2223 */
 const meterId = v => v.includes('+') ? v.replace(/\/8|\+/g, '') : v.replace('/', ''), METER_OF = Object.fromEntries(Object.keys(METERS).map(k => [meterId(k), k]));
-const MEMBERS = ['drums', 'bass', 'chords', 'lead'], EXTRAS = { texture: 'KEYS', voice: 'LEAD' };
+const MEMBERS = ['drums', 'bass', 'chords', 'lead'], Company = root.S88Company || require('./generators/company.js'), EXTRAS = Object.fromEntries(Object.entries(Company.SEATS).map(([k, s]) => [k, s.role]));
 const meterOf = r => METER_OF[r.meter];
 const LIFTS = [0, -1, 1, 2, 3];
 
@@ -183,10 +183,13 @@ MEMBERS.forEach((who, m) => {
   part('grows', ['type', 'insert'], { low: whole(0, 100), high: whole(0, 100) }, 'An effect that opens with the part: {type: "BBD", low: 6, high: 20}', v => typeof v.type === 'string' ? '' : 'needs a type', r => { const x = (r.motion || []).find(q => q.m === m); return x && { type: x.type, low: x.low, high: x.high }; }, (r, v) => { (r.motion ||= []).push({ m, type: v.type.toUpperCase(), low: v.low ?? 0, high: v.high ?? 20 }); });
 });
 const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': '2 bars', '4BAR': '4 bars' };
-// two more players, silent unless they have a sound
+// the players beside the four (generators/company.js), silent unless they have a sound
 for (const [who, role] of Object.entries(EXTRAS)) {
   const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
-  F(who + '.sound', (v, f, c) => text(v) || names(v, c.sound, 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, who === 'voice' ? 'Another voice beside the lead' : 'A layer behind the band', 'sound');
+  F(who + '.sound', (v, f, c) => text(v) || names(v, role === 'DRUMS' ? c.kit : c.sound, role === 'DRUMS' ? 'kit' : 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, Company.SEATS[who].about, role === 'DRUMS' ? 'kit' : 'sound');
+  const ways = { ...Company.WAYS[role], ...(role === 'KEYS' ? MAKERS.comping.STYLES : {}) };
+  F(who + '.plays', v => typeof v === 'string' && Object.hasOwn(ways, v) ? '' : 'needs ' + says(Object.keys(ways)), r => of(r)?.plays, (r, v) => { to(r).plays = v; }, 'How it joins in', ways);
+  if (role !== 'DRUMS')
   F(who + '.line', line, r => of(r)?.theme ? lineOf(of(r).theme, METERS[meterOf(r)]) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
   F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
 }
@@ -217,7 +220,7 @@ function read(r) { r = Object.assign({ flags: [] }, r); if (!r.feel) r.feel = { 
 const over = (a, b) => { const o = copy(a) || {}; for (const g in MAKERS) { const w = WRITTEN[g]; if (b?.[g]?.style) delete o[g]; if (w && isMap(b?.[g]) && o[w]) delete o[w].line; if (w && b?.[w]?.line && !b[g]) delete o[g]; } for (const k of Object.keys(b || {})) { if (GROUPS.includes(k) && isMap(b[k])) { o[k] = isMap(o[k]) ? o[k] : {}; for (const q of Object.keys(b[k])) if (b[k][q] === null) delete o[k][q]; else o[k][q] = copy(b[k][q]); } else if (b[k] === null) delete o[k]; else o[k] = copy(b[k]); } return o; };
 /** what b says that a does not: over(a, differ(a, b)) is b */
 const differ = (a, b) => { const o = {}; a = copy(a); b = copy(b); for (const g in MAKERS) { const w = WRITTEN[g]; if (!same(a[g]?.style, b[g]?.style)) delete a[g]; if (w && b[g]) { if (a[w]) delete a[w].line; if (b[w]) delete b[w].line; } else if (w && b[w]?.line) delete a[g]; } for (const f of FIELDS) { const x = get(a, f.path), y = get(b, f.path); if (!same(x, y)) set(o, f.path, y === undefined ? null : copy(y)); } for (const g in MAKERS) if (b[g] && o[g] && Object.values(o[g]).includes(null)) o[g] = copy(b[g]); return o; };
-const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score'];   // (a child does not take these from its parent)
+const OWN = ['name', 'from', 'blend', 'about', 'tags', 'score', ...Object.keys(EXTRAS)];   // (a child does not take these from its parent: who else is in the room is its own business)
 /** a map with everything its parent and its blends give it. of(name) is another genre's whole map */
 function resolve(m, of) {
   const from = typeof m.from === 'string' && m.from ? m.from.toUpperCase() : '', P = from && from !== String(m.name || '').toUpperCase() ? of(from) : null;
@@ -369,7 +372,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, OWN, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

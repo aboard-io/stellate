@@ -26,5 +26,7 @@ let genre = {
   bassline: {style: "vocal bass"},
   comping: {style: "inner voices"},
   melody: {style: "mbube choir"},
+  counter: {sound: "Bass choir, sung", plays: "held"},
+  voice: {sound: "Alto trio, sung", plays: "thirds"},
   style: {sound: "choral", mix: "AFRO", glue: 3},
 }

@@ -32,4 +32,6 @@ let genre = {
   },
   comping: {style: "horn stabs"},
   melody: {notes: [4, 7], triplets: 8, rests: 38, range: [-4, 6], repeats: 26},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
+  counter: {sound: "Brass section, sampled", plays: "stabs"},
 }

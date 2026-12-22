@@ -20,4 +20,6 @@ let genre = {
   melody: {
     style: "raga", by: {unfold: 2, line: 2}, notes: [4, 11], rests: 36, leaps: 28,
   },
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
 }
