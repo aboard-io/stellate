@@ -20,18 +20,18 @@ let genre = {
     level: 18, reverb: 23, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "FINGER BASS", player: "UPRIGHT",
+    sound: "Finger bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 6], [6, 1, 2], [8, 1, 2], [12, 5, 2], [16, 1, 6], [22, 1, 2], [24, 6, 2], [28, 5, 2]],
     level: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "GOSPEL ORGAN", player: "STRINGS",
+    sound: "Gospel organ, sampled", player: "STRINGS",
     line: [[6, 3, 1]],
     amp: none, level: -12, pan: -17, reverb: 26, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [5, 2, 1], [6, 3, 1], [8, 2, 1], [13, 2, 1], [14, 1, 1]],
     phrases: "hold", in_thirds: true, sings: "ARENA", level: -20, dark: 1, pan: -6, chorus: 20,
     echo: 0, reverb: 48, effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"},

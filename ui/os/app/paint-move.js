@@ -1,4 +1,4 @@
-// STELLATE 88 core: PAINT's MOVE (docs/STELLATE88.md 43.18), the animation requester of the 1988 paint programs and the
+// STELLATE 88 core: PAINT's MOVE (docs/STELLATE88.md 43.18), the animation requester of the old paint programs and the
 // broadcast DVE's move: the brush flown from HERE (X, Y) by DX, DY and DZ and turned TURN X, TURN Y and TURN Z degrees
 // over STEPS frames, evenly or eased, with TRAILS (the steps before each drawn with it), STILL (every step in one frame)
 // and a RAMP (step k in the colour k along a run of the palette, so colour cycling makes the trail run). The poses and

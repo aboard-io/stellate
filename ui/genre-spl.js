@@ -50,7 +50,7 @@ const says = l => l.length < 3 ? l.join(' or ') : l.slice(0, -1).join(', ') + ' 
 const word = words => v => typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : 'needs ' + says(Object.keys(words));
 // one name, or several with how often each is chosen: {"TINE EP": 3, "GRAND PIANO": 1}
 const names = (v, has, what) => { const l = typeof v === 'string' ? [v] : isMap(v) && Object.keys(v).length ? Object.keys(v) : null; if (!l) return 'needs a ' + what + ', or several with how often each is chosen';
-  if (isMap(v) && !Object.values(v).every(w => num(w) && w > 0)) return 'needs a number above 0 after each ' + what; const no = has && l.find(x => !has(x.toUpperCase())); return no ? 'has no ' + what + ' called ' + no : ''; };
+  if (isMap(v) && !Object.values(v).every(w => num(w) && w > 0)) return 'needs a number above 0 after each ' + what; const no = has && l.find(x => !has(x)); return no ? 'has no ' + what + ' called ' + no : ''; };
 const steps = (v, f, c) => { const bad = list(v, 'of steps, counted from 0'); if (bad) return bad;
   for (const h of v) { const at = isMap(h) ? h.at : h; if (!Number.isInteger(at) || at < 0) return 'needs steps counted from 0'; if (at >= c.steps) return 'has step ' + at + ', and a bar of ' + c.meter + ' ends at ' + (c.steps - 1);
     if (isMap(h)) { const k = Object.keys(h).find(q => !['at', 'hard', 'chance'].includes(q)); if (k) return 'has a hit with ' + k + '. A hit takes at, hard and chance'; if (h.chance !== undefined && !(num(h.chance) && h.chance > 0 && h.chance <= 100)) return 'needs a chance from 1 to 100'; } } return ''; };
@@ -142,9 +142,9 @@ flagged('drums.steady', 'STEADY', 'No small fill every fourth bar');
 flagged('drums.with_bass', 'LOCK', 'The hat keeps eighths while the bass is sparse');
 
 // the players
-F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ? Object.fromEntries(r.choose.sounds[0]) : r.sounds[0].slice(4), (r, v) => { r.sounds[0] = 'KIT:' + heaviest(v).toUpperCase(); const l = caps(v); if (l) (choose(r).sounds ||= {})[0] = l; }, 'The kit', 'kit');
+F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ? Object.fromEntries(r.choose.sounds[0]) : r.sounds[0].slice(4), (r, v) => { r.sounds[0] = 'KIT:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[0] = l; }, 'The kit', 'kit');
 ['bass', 'chords', 'lead'].forEach((who, i) => { const m = i + 1;
-  F(who + '.sound', (v, f, c) => names(v, c.sound, 'sound'), r => r.choose?.sounds?.[m] ? Object.fromEntries(r.choose.sounds[m]) : r.sounds[m].slice(6), (r, v) => { r.sounds[m] = 'PATCH:' + heaviest(v).toUpperCase(); const l = caps(v); if (l) (choose(r).sounds ||= {})[m] = l; }, 'Its sound, or several and how often each is chosen', 'sound');
+  F(who + '.sound', (v, f, c) => names(v, c.sound, 'sound'), r => r.choose?.sounds?.[m] ? Object.fromEntries(r.choose.sounds[m]) : r.sounds[m].slice(6), (r, v) => { r.sounds[m] = 'PATCH:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[m] = l; }, 'Its sound, or several and how often each is chosen', 'sound');
   F(who + '.player', text, r => r.who[i], (r, v) => { r.who[i] = v.toUpperCase(); }, 'Who plays it');
   F(who + '.line', line, r => r.choose?.themes?.[i]?.map(t => lineOf(t, METERS[meterOf(r)])) || lineOf(r.themes[i], METERS[meterOf(r)]), (r, v, c) => { const l = deep(v) ? v : [v]; r.themes[i] = lineText(l[0], c.steps); if (l.length > 1) (choose(r).themes ||= {})[i] = l.map(x => lineText(x, c.steps)); }, 'Its line: notes as [step, degree, length]');
 });
@@ -174,7 +174,7 @@ const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': 
 // two more players, silent unless they have a sound
 for (const [who, role] of Object.entries(EXTRAS)) {
   const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
-  F(who + '.sound', (v, f, c) => text(v) || names(v, c.sound, 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v.toUpperCase(); }, who === 'voice' ? 'Another voice beside the lead' : 'A layer behind the band', 'sound');
+  F(who + '.sound', (v, f, c) => text(v) || names(v, c.sound, 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, who === 'voice' ? 'Another voice beside the lead' : 'A layer behind the band', 'sound');
   F(who + '.line', line, r => of(r)?.theme ? lineOf(of(r).theme, METERS[meterOf(r)]) : undefined, (r, v, c) => { to(r).theme = lineText(v, c.steps); }, 'Its line: notes as [step, degree, length]');
   F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
 }
@@ -190,10 +190,10 @@ const AT = new Map(FIELDS.map(f => [f.path, f])), GROUPS = [...new Set(FIELDS.fi
 const PLAIN = { dated: 'stellate', tempo: 120, meter: '4/4', feel: { swing: 50, on: 16, loose: false }, key: 'C', scale: 'major', tune_scale: 'major',
   harmony: { voicing: 'triads', follow: 'degree', verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4], bridge: [6, 4, 1, 5], held: false, settle: false, lean: false, split: false, blues: false, major_home: false },
   form: { plan: 'song', bars: 8, energy: 'auto', even: false, key_change: 0 },
-  drums: Object.assign({ plays: true, kit: 'STANDARD', rolls: false, steady: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
-  bass: { sound: 'FINGER BASS', player: 'BASS', line: [], walks: false, slides: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  chords: { sound: 'GRAND PIANO', player: 'KEYS', line: [], plays: 'chords', level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  lead: { sound: 'SAW LEAD', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { glue: 4 } };
+  drums: Object.assign({ plays: true, kit: 'Standard kit, sampled', rolls: false, steady: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
+  bass: { sound: 'Finger bass, sampled', player: 'BASS', line: [], walks: false, slides: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  chords: { sound: 'Grand piano, sampled', player: 'KEYS', line: [], plays: 'chords', level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { glue: 4 } };
 
 // ---- maps
 const get = (m, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], m);

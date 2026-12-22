@@ -10,19 +10,19 @@ let genre = {
   dials: {
     tremolo: 10, imitation: 15, pauses: 15, slows: 25, swells: 35, contrast: 45, touch: 65,
   },
-  drums: {plays: false, kit: "PERC", reverb: 24},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 24},
   bass: {
-    sound: "CONTRABASS", player: "UPRIGHT",
+    sound: "Low cello, sampled", player: "UPRIGHT",
     line: [[0, 1, 2], [4, 1, 2], [8, 5, 2], [12, 5, 2]],
     level: 15, reverb: 44,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[2, 3, 2], [6, 3, 2], [10, 3, 2], [14, 3, 2]],
     level: -19, pan: -6, reverb: 51,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[[0, 1, 4], [4, 2, 2], [6, 3, 2], [8, 2, 6]], [[0, 5, 6], [6, 4, 1], [7, 3, 1], [8, 2, 2], [10, 1, 6]]],
     phrases: "pairs", in_thirds: true, sings: "CHORAL", level: -20, pan: 11, chorus: 10,
     reverb: 57, moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},

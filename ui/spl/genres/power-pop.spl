@@ -12,15 +12,15 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
-    with_bass: true, kit: "POWER", reverb: 18, effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, kit: "Power kit, sampled", reverb: 18, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "PICK BASS", player: "BASS",
+    sound: "Picked bass, sampled", player: "BASS",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 6, 1], [30, 7, 1]],
     level: 6, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "CRUNCH GUITAR",
+    sound: "Crunch guitar, sampled",
     line: [[0, 1, 1], [4, 4, 1], [6, 5, 1], [8, 4, 1], [12, 3, 1]],
     amp: "crunch", level: 13, dark: 0, pan: -9, chorus: 40, echo: 0, reverb: 27,
     effect: {type: "warm", amount: 75, mix: 100},

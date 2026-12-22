@@ -14,14 +14,14 @@ let genre = {
   drums: {
     kick: [0, 8, 11],
     open_hat: [14],
-    kit: "12-BIT", level: 12, dark: 1, reverb: 12,
+    kit: "Twelve-bit kit, sampled", level: 12, dark: 1, reverb: 12,
   },
   bass: {
     line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
     level: 26,
   },
   chords: {
-    sound: {"EP 86": 3, "STRING SECTION": 2}, player: "PAD",
+    sound: {"Bell piano, FM": 3, "String section, sampled": 2}, player: "PAD",
     line: [[0, 3, 8], [8, 5, 8]],
     pan: -8, echo: 13, reverb: 30, grows: none,
   },

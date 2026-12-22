@@ -40,7 +40,7 @@ A genre says only what differs from the one it starts from:
 let genre = {
   name: "PORCH HOUSE", from: "HOUSE", tempo: [112, 118],
   drums: {clap: [4, 12], tom: none},
-  bass: {sound: "UPRIGHT BASS"},
+  bass: {sound: "Upright bass, sampled"},
   dials: {layers: none, swells: 30},
 }
 ```

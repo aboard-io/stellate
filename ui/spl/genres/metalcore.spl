@@ -19,7 +19,7 @@ let genre = {
     reverb: 2,
   },
   chords: {
-    sound: "FUZZ GUITAR", player: "GUITAR",
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
     line: [[0, 1, 1], [4, 3, 1], [10, 3, 2]],
     plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 16,
   },

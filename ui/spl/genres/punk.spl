@@ -21,7 +21,7 @@ let genre = {
     level: 7, effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
-    sound: "FUZZ GUITAR", player: "GUITAR",
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
     line: [[0, 1, 2], [2, 1, 2], [4, 1, 2], [6, 1, 2], [8, 1, 2], [10, 1, 2], [12, 1, 2], [14, 1, 2]],
     amp: "fuzz", level: 1, pan: -15, chorus: 0, reverb: 15,
     effect: {type: "hard", amount: 75, mix: 100}, grows: none,

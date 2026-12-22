@@ -19,14 +19,14 @@ let genre = {
     open_hat: [],
     rim: [2, 6, 10, 14],
     then: none,
-    kit: "STANDARD", reverb: 20,
+    kit: "Standard kit, sampled", reverb: 20,
   },
   bass: {
     line: [[0, 1, 1], [8, 5, 1], [16, 1, 1], [24, 3, 1], [28, 2, 1]],
     level: 7, effect: none,
   },
   chords: {
-    sound: "ACCORDION", player: "SQUEEZE",
+    sound: "Accordion, sampled", player: "SQUEEZE",
     line: [[0, 3, 1], [10, 3, 1]],
     level: -5, pan: -13, reverb: 21, effect: none, moves: none,
     grows: {type: "TAPE", low: 4, high: 12},

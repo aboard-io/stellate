@@ -26,13 +26,13 @@ let genre = {
     level: 7, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "JAZZ ORGAN", player: "ORGAN",
+    sound: "Jazz organ, synth", player: "ORGAN",
     line: [[5, 1, 1], [9, 4, 1], [13, 4, 1]],
     amp: none, level: -1, pan: -7, reverb: 5, effect: none, moves: none,
     grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [7, 1, 1], [11, 3, 2], [13, 4, 2]],
     in_thirds: true, level: -12, pan: -4, echo: 15, reverb: 19,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,

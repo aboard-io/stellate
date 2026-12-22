@@ -26,10 +26,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "On SOUND, open KITS and pick POWER.",
+      "say": "On SOUND, open KITS and pick Power kit, sampled.",
       "page": "sound",
-      "args": {"for": "kit", "name": "POWER"},
-      "miss": "Choose POWER."
+      "args": {"for": "kit", "name": "Power kit, sampled"},
+      "miss": "Choose Power kit, sampled."
     },
     {
       "watch": "drum.hit",
@@ -69,10 +69,10 @@
     },
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick CUBE DRIVE GTR, under PLUCK.",
+      "say": "Open PRESET on SOUND and pick Driven guitar, sampled, under Guitar.",
       "page": "sound",
-      "args": {"for": "patch", "name": "CUBE DRIVE GTR"},
-      "miss": "Choose CUBE DRIVE GTR."
+      "args": {"for": "patch", "name": "Driven guitar, sampled"},
+      "miss": "Choose Driven guitar, sampled."
     },
     {
       "watch": "note.add",
@@ -86,10 +86,10 @@
     {"watch": "track.select", "say": "Choose BASS in the track list.", "page": "sound", "args": {"t": 1}},
     {
       "watch": "preset.load",
-      "say": "Open PRESET on SOUND and pick FAT BASS.",
+      "say": "Open PRESET on SOUND and pick Fat saw bass, under Bass.",
       "page": "sound",
-      "args": {"for": "patch", "name": "FAT BASS"},
-      "miss": "Choose FAT BASS."
+      "args": {"for": "patch", "name": "Fat saw bass"},
+      "miss": "Choose Fat saw bass."
     },
     {
       "watch": "note.add",

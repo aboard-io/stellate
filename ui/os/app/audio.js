@@ -12,8 +12,6 @@ const E = window.S88Edits;
 const clamp = Host.clamp;
 const A = window.S88App;
  // (no tab: SAMPLE's, SOUND's and ARRANGE's way in)
-const RATE = 44100;
- // a take's frames a second (the engine's audioRate)
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 // the editor's tools, in the engine's names (Audio.h AUDIO_EDIT_NAMES); sel: needs a selection
 /** @type {AudioTool[]} */
@@ -27,7 +25,7 @@ A.AUDIO_TOOLS = TOOLS;
 const FX_SRC = ['INSERT 1', 'INSERT 2', 'INSERT 3', 'EQ'];
 A.AUDIO_FX = FX_SRC;
 // STRETCH's window: how much of the sound each moment of it blurs together (frames; the engine's stretchTake)
-const WINDOWS = [4096, 16384, 65536], WINDOW_NAMES = ['SHORT', 'MEDIUM', 'LONG'], STRETCH_FRAMES = RATE * 300;
+const WINDOWS = [4096, 16384, 65536], WINDOW_NAMES = ['SHORT', 'MEDIUM', 'LONG'], STRETCH_SECS = 1200;
 A.AUDIO_WINDOWS = WINDOW_NAMES;
 const stretchBy = () => { const v = st().by; return v == null ? 8 : v; };
 const st = () => { if (!U.audio) U.audio = { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 }; return U.audio; };
@@ -35,15 +33,17 @@ const isAudio = (/** @type {CommandCtx} */ c) => c.tr.mode === 4;
 const clips = (/** @type {CommandCtx} */ c) => /** @type {AudioClip[]} */ (c.tr.clips || []);
 const clipOf = (/** @type {CommandCtx} */ c) => clips(c)[st().clip];
 const takeOf = (/** @type {number} */ id) => (M.takes || []).find(x => x.id === id);
+// a take's frames a second (none there: any)
+const rateOf = (/** @type {{ media: number } | null | undefined} */ cl) => { const t = cl && takeOf(cl.media); return (t && t.rate) || 48000; };
 const takeFrames = (/** @type {{ media: number } | null | undefined} */ cl) => { const t = cl && takeOf(cl.media); return t ? t.frames : 0; };
 const selOk = () => { const s = st().sel; return !!(s && s[1] > s[0]); };
 // a clip's length on the song in sixteenths (locked: its bars at its bpm; free: its seconds at the song's tempo)
 A.clipSteps = (/** @type {AudioClip} */ cl, /** @type {number} */ bpm) => {
-  const fr = Math.max(0, (cl.len && cl.len > 0 ? cl.len : Math.max(0, takeFrames(cl) - (cl.from || 0)))) * Math.max(1, cl.loops || 1), secs = fr / RATE;
+  const fr = Math.max(0, (cl.len && cl.len > 0 ? cl.len : Math.max(0, takeFrames(cl) - (cl.from || 0)))) * Math.max(1, cl.loops || 1), secs = fr / rateOf(cl);
   return secs / (60 / (cl.lock === 0 ? bpm : (cl.bpm || 120)) / 4);
 };
 const fmtStep = (/** @type {number} */ v) => { const b = Math.floor(v / 16), q = Math.floor((v % 16) / 4), r = Math.floor(v % 4); return (b + 1) + '.' + (q + 1) + (r ? '.' + (r + 1) : ''); }; // (a splice leaves a clip between the steps: the step it starts in)
-const fmtSecs = (/** @type {number} */ f) => (f / RATE).toFixed(f < RATE * 10 ? 2 : 1) + ' S';
+const fmtSecs = (/** @type {number} */ f, /** @type {number} */ rate) => (f / rate).toFixed(f < rate * 10 ? 2 : 1) + ' S';
 A.fmtTakeLen = fmtSecs;
 // where a new clip goes: after the track's last clip, on the next bar
 const nextAt = (/** @type {CommandCtx} */ c) => { let e = 0; for (const cl of clips(c)) e = Math.max(e, (cl.at || 0) + A.clipSteps(cl, c.s.bpm || 120)); return Math.ceil(e / 16) * 16; };
@@ -67,27 +67,27 @@ async function edit(c, op, opts) {
   const n = takeFrames(cl), from = s ? clamp(s[0], 0, n) : 0, to = s ? clamp(s[1], 0, n) : (op === 'PASTE' ? 0 : n);
   if (op === 'STRETCH') {
     const long = (to - from) * stretchBy();
-    if (long > STRETCH_FRAMES) { Host.say('That would last ' + Math.round(long / RATE / 60) + ' minutes, and 5 is the most. Stretch it less, or select less'); return []; }
+    if (long > STRETCH_SECS * rateOf(cl)) { Host.say('That would last ' + Math.round(long / rateOf(cl) / 60) + ' minutes, and ' + STRETCH_SECS / 60 + ' is the most. Stretch it less, or select less'); return []; }
     opts = { by: stretchBy(), window: WINDOWS[st().window ?? 1] };
   }
   const id = await M.audioEdit(cl.media, op, from, to, Object.assign({ gain: st().gain, track: c.t, at: cl.at || 0 }, opts || {}));
   if (!(id > 0)) { Host.say(op === 'PASTE' ? 'Nothing to paste, or no room for it' : op === 'STRETCH' ? 'No room for it. Stretch it less, or select less' : 'That edit was refused'); return []; }
   await M.refreshTakes();
-  if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from)); return []; }
+  if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from, rateOf(cl))); return []; }
   const n2 = takeFrames({ media: id }), T = ['tracks', c.t, 'clips', k], ops = [O.set(T.concat('media'), id)];
   if (op === 'CROP') { ops.push(O.set(T.concat('from'), 0), O.set(T.concat('len'), 0)); st().sel = null; }
   else if ((cl.len || 0) > 0 || (cl.from || 0) > 0) { const f2 = Math.min(cl.from || 0, Math.max(0, n2 - 1)); if (f2 !== cl.from) ops.push(O.set(T.concat('from'), f2)); if (cl.len && cl.len > 0 && f2 + cl.len > n2) ops.push(O.set(T.concat('len'), Math.max(0, n2 - f2))); }
   if (op === 'STRETCH') { if (cl.len && cl.len > 0) ops.push(O.set(T.concat('len'), Math.min(n2 - (cl.from || 0), cl.len + n2 - n))); if (s) st().sel = [from, to + n2 - n]; }
   if (op === 'CUT') st().sel = null;
   if (op === 'PASTE') { const got = n2 - n + (to - from); st().sel = [from, from + Math.max(0, got)]; }
-  Host.say(op + (s ? ' ' + fmtSecs(to - from) : '') + ': a new take. UNDO brings the old one back');
+  Host.say(op + (s ? ' ' + fmtSecs(to - from, rateOf(cl)) : '') + ': a new take. UNDO brings the old one back');
   return ops;
 }
 /** @param {CommandCtx} c @returns {Promise<Op[]>} */
 async function importTake(c) {
   const f = await L.api('importFile', ['wav', 'aif', 'aiff', 'flac', 'mp3', 'ogg', 'm4a']);
   if (!f || !f.base64) return [];
-  const name = String(f.name || 'TAKE').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 16);
+  const name = String(f.name || 'TAKE').replace(/\.[^.]*$/, '').toUpperCase().slice(0, 40);
   const id = await M.audioImport(f.base64, name);
   if (!(id > 0)) { Host.say("Couldn't read " + (f.name || 'that file') + ', or there is no room for it'); return []; }
   await M.refreshTakes();
@@ -96,8 +96,8 @@ async function importTake(c) {
 const hasTake = (/** @type {CommandCtx} */ c) => !!(clipOf(c) && takeOf(clipOf(c).media));
 /** @type {Record<string, AudioClipField>} */
 const CLIPF = { at: ['AT', 0, 1 << 20, 0, 4, 'Where the clip starts, by the beat'], loops: ['LOOPS', 1, 64, 1, 1, 'How many times the clip plays, end to end'],
-  gain: ['GAIN', -60, 24, 0, 0.5, 'The clip\'s level, in dB'], fadeIn: ['FADE IN', 0, RATE * 30, 0, 441, 'A fade in from the clip\'s start'],
-  fadeOut: ['FADE OUT', 0, RATE * 30, 0, 441, 'A fade out to the clip\'s end'], lock: ['LOCK', 0, 1, 1, 1, 'Locked, the clip keeps its bars at any tempo. Free, it plays at its own speed'] };
+  gain: ['GAIN', -60, 24, 0, 0.5, 'The clip\'s level, in dB'], fadeIn: ['FADE IN', 0, 48000 * 30, 0, 480, 'A fade in from the clip\'s start'],
+  fadeOut: ['FADE OUT', 0, 48000 * 30, 0, 480, 'A fade out to the clip\'s end'], lock: ['LOCK', 0, 1, 1, 1, 'Locked, the clip keeps its bars at any tempo. Free, it plays at its own speed'] };
 A.AUDIO_CLIPF = CLIPF;
 // needs (the walk's way in, tests/ui/walk.js): an AUDIO track first, then a clip on it (a take recorded)
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
@@ -108,7 +108,7 @@ C.need('audio.track', isAudio, 'an AUDIO track in front');
 C.defs('audio', [
   { id: 'audio.import', writes: ['tracks.*.clips'], needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: {}, label: 'IMPORT AUDIO', short: 'IMPORT', icon: 'import', requires: ['audio.track'], whyNot: 'Make this an AUDIO track first', tip: 'Import a WAV, AIFF or FLAC as a take, a clip on the next bar', gen: () => ({}), run: c => importTake(c) },
   { id: 'audio.place', writes: ['tracks.*.clips'], needs: audNeeds, args: { id: 'int', at: 'num?' }, label: 'PUT THE TAKE ON THE TRACK', icon: 'plus', when: (c, a) => { const t = takeOf(a.id); return isAudio(c) && !!t && t.kind === 'AUDIO' && clips(c).length < 256; },
-    tip: (c, a) => { const t = takeOf(a.id); return t ? 'Put ' + t.name + ' (' + fmtSecs(t.frames) + ') on the track, after its last clip' : ''; },
+    tip: (c, a) => { const t = takeOf(a.id); return t ? 'Put ' + t.name + ' (' + fmtSecs(t.frames, t.rate) + ') on the track, after its last clip' : ''; },
     gen: (c, r) => { const ts = (M.takes || []).filter(t => t.kind === 'AUDIO'); return ts.length ? { id: ts[rnd(r, ts.length)].id } : null; }, run: (c, a) => place(c, a.id, a.at) },
   { id: 'audio.clip', writes: [], needs: audNeeds, args: { k: 'int' }, label: 'A CLIP', icon: 'mAUDIO', when: (c, a) => !!clips(c)[a.k], tip: (c, a) => { const cl = clips(c)[a.k], t = cl && takeOf(cl.media); return cl ? 'Choose the clip on ' + fmtStep(cl.at || 0) + (t ? ', ' + t.name : '') : ''; },
     gen: (c, r) => clips(c).length ? { k: rnd(r, clips(c).length) } : null, run: (c, a) => { if (st().clip !== a.k) st().sel = null; st().clip = a.k; } },
@@ -120,7 +120,7 @@ C.defs('audio', [
   { id: 'audio.value', needs: audNeeds, args: { key: 'str' }, label: 'A CLIP SETTING', noIcon: 'a field', when: (c, a) => !!clipOf(c) && !!CLIPF[a.key], tip: (c, a) => (CLIPF[a.key] || [])[5] || '',
     value: { path: (c, a) => ['tracks', c.t, 'clips', st().clip, a.key], step: 1 },
     gen: (c, r) => { const keys = Object.keys(CLIPF), key = keys[rnd(r, keys.length)], f = CLIPF[key]; return clipOf(c) ? { key, value: key === 'gain' ? -6 + rnd(r, 12) : f[1] + rnd(r, Math.min(64, f[2] - f[1] + 1)) * f[4] } : null; } },
-  { id: 'audio.select', writes: [], needs: audNeeds, args: { from: 'int', to: 'int' }, label: 'SELECT', icon: 'ruler', when: c => hasTake(c), tip: 'Drag across the waveform to select', gen: (c, r) => { const n = takeFrames(clipOf(c)); if (!n) return null; const a = rnd(r, n); return { from: a, to: Math.min(n, a + 1 + rnd(r, RATE)) }; },
+  { id: 'audio.select', writes: [], needs: audNeeds, args: { from: 'int', to: 'int' }, label: 'SELECT', icon: 'ruler', when: c => hasTake(c), tip: 'Drag across the waveform to select', gen: (c, r) => { const n = takeFrames(clipOf(c)); if (!n) return null; const a = rnd(r, n); return { from: a, to: Math.min(n, a + 1 + rnd(r, 48000)) }; },
     run: (c, a) => { const n = takeFrames(clipOf(c)), x = clamp(Math.min(a.from, a.to), 0, n), y = clamp(Math.max(a.from, a.to), 0, n); st().sel = y > x ? [x, y] : null; } },
   { id: 'audio.selectAll', writes: [], needs: audNeeds, args: {}, label: 'SELECT ALL', short: 'ALL', icon: 'check', when: c => hasTake(c), tip: 'Select the whole take', gen: () => ({}), run: c => { st().sel = [0, takeFrames(clipOf(c))]; } },
   { id: 'audio.selectNone', writes: [], needs: audNeeds, args: {}, label: 'SELECT NOTHING', short: 'NONE', icon: 'del', when: () => !!st().sel, tip: 'Clear the selection', gen: () => ({}), run: () => { st().sel = null; } },
@@ -165,5 +165,5 @@ function peaksOf(id, from, to, cols) {
 }
 A.audioPeaksOf = peaksOf;
 // what the page's drawing reads
-A.audioParts = { RATE, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf };
+A.audioParts = { rateOf, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf };
 })();

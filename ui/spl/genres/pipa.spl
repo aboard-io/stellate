@@ -14,12 +14,12 @@ let genre = {
     level: -16, reverb: 14,
   },
   chords: {
-    sound: "LUTE", player: "LUTE",
+    sound: "Lute, synth", player: "LUTE",
     line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
     level: 38, reverb: 23,
   },
   lead: {
-    sound: "LUTE", player: "LUTE",
+    sound: "Lute, synth", player: "LUTE",
     line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
     level: 22, pan: 22, chorus: 0, reverb: 29, moves: none,
   },

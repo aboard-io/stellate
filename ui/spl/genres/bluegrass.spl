@@ -19,12 +19,12 @@ let genre = {
     level: 3, reverb: 20,
   },
   chords: {
-    sound: {MANDOLIN: 4, "STEEL GUITAR": 3}, player: "STEEL GUITAR",
+    sound: {"Mandolin, sampled": 4, "Steel guitar, sampled": 3}, player: "STEEL GUITAR",
     line: [[[4, 3, 1], [12, 3, 1]], [[4, 3, 1], [6, 3, 1], [12, 3, 1], [14, 3, 1]]],
     plays: "chords", level: 18, dark: 1, pan: -14, reverb: 25, grows: none,
   },
   lead: {
-    sound: {BANJO: 4, FIDDLE: 4, MANDOLIN: 2}, player: "BANJO",
+    sound: {"Banjo, sampled": 4, "Fiddle, sampled": 4, "Mandolin, sampled": 2}, player: "BANJO",
     line: [[[0, 1, 1], [1, 3, 1], [2, 5, 1], [3, 1, 1], [4, 3, 1], [5, 5, 1], [6, 1, 1], [7, 3, 1], [8, 5, 1], [9, 1, 1], [10, 3, 1], [11, 5, 1], [12, 8, 1], [13, 5, 1], [14, 3, 1], [15, 5, 1]], [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 8, 1], [10, 5, 1], [12, 3, 1], [14, 1, 1]]],
     level: 12, dark: 2, pan: 14, echo: 0, reverb: 25, moves: none,
     grows: {type: "TAPE", low: 4, high: 12},

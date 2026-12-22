@@ -2,11 +2,11 @@
 
 An effect can show what it does: an echo's repeats on the beat, a filter's curve, a compressor's knee. The picture has handles on it, and dragging one turns the knob. It is measured by running the effect, so it is right for an effect you wrote yourself, and it changes as you edit.
 
-This is for people who write effects or work on the machine. To make video, see [Drawing pictures in SPL](../ui/spl/PICTURES.md).
+This is for people who write effects or work on the machine. To make video, see [Drawing pictures in SPL](../ui/docs/spl-pictures.md).
 
 ## Give an effect one
 
-Two lines, among the effect's other interface lines ([Writing effects](../ui/spl/EFFECTS.md)):
+Two lines, among the effect's other interface lines ([Writing effects](../ui/docs/effects.md)):
 
 ```spl
 effect "SLAP"
@@ -61,7 +61,7 @@ The answer depends only on the program, the knobs and the tempo, and the last 64
 
 ## Where it is drawn
 
-[picture.js](../ui/os/toolkit/picture.js) draws it, in the full machine's MIX page and its effect editor. The Studio does not show these yet.
+[picture.js](../ui/os/toolkit/picture.js) draws it, in the full machine's MIX page and its effect editor. The Studio draws its own, [fx-pictures.js](../ui/kit/fx-pictures.js): a test sound is played through the effect in a second engine, in a Worker ([fx-measure.js](../ui/kit/fx-measure.js)), so every insert and send has one at any settings. The ones at the settings an effect starts with are kept in `ui/kit/fx-start.json`; after a change to an effect's sound, write them again with `node tools/make_fx_pictures.mjs`. AUTO-TALENT follows notes, so its map is worked out from its settings.
 
 - A drag across the whole picture is the knob's whole range. Shift moves a tenth as fast, and a double click goes back to the start.
 - One drag is one Undo.

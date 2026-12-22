@@ -13,19 +13,19 @@ let genre = {
   dials: {
     trills: 15, graces: 25, runs: 15, hands: 15, walking: 20, hurries: 5, accents: 15,
   },
-  drums: {plays: false, kit: "PERC", reverb: 12},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},
   bass: {
-    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
     line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1]],
     walks: true, level: 17, reverb: 17,
   },
   chords: {
-    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
     line: [[2, 1, 1], [6, 6, 1], [10, 6, 1], [14, 5, 1]],
     level: -5, pan: -20, reverb: 23, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO",
     line: [[2, 6, 1], [4, 3, 1], [6, 5, 1], [13, 6, 1], [14, 3, 1]],
     phrases: "pairs", sings: "BLUES", level: -8, pan: -6, reverb: 20,
   },

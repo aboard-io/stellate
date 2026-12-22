@@ -129,7 +129,7 @@ async function render({ song, media }, secs, mode = 'SONG') {
   m._s88_init(sr, block); load(m._s88_load_library, 'samples'); load(m._s88_load_tables, 'tables');
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
   const s = JSON.parse(JSON.stringify(song)), map = {};
-  for (const t of media || []) { const id = call('audioPut', 0, { kind: t.kind, name: t.name, bpm: t.bpm }, t.pcm); if (id > 0) map[t.id] = id; }
+  for (const t of media || []) { let id = 0; for (const [m, pcm] of M.mediaPuts(t)) id = call('audioPut', id, m, pcm); if (id > 0) map[t.id] = id; }
   window.S88L.remapMedia(s, map);
   call('setSong', JSON.stringify(s)); call('transport', { mode }); call('play');
   const n = Math.floor(secs * sr / block) * block, out = new Float32Array(n);
@@ -185,13 +185,13 @@ const run = async src => { await C.exec('song.init', {}, { confirmed: true }); H
 {
   const top = 'use "studios"\nsong.bpm value=120\nstage(1, 2)\ntrack.select t=0\ntrack.mode v=3\ntrack.level t=0 value=100\naudio.sample group="GONG"\n';
   await run(top); const whole = await render(await held(), 2.5);
-  await run(top + 'audio.select from=30000 to=40000\naudio.split\n'); const cut = await render(await held(), 2.5), cl = M.song.tracks[0].clips;
+  await run(top + 'audio.select from=8000 to=10000\naudio.split\n'); const cut = await render(await held(), 2.5), cl = M.song.tracks[0].clips;
   let d = 0; for (let i = 0; i < whole.length; ++i) d = Math.max(d, Math.abs(whole[i] - cut[i]));
-  check(rms(whole) > 0.01 && cl.length === 2 && cl[0].len === 30000 && cl[1].from === 30000 && d < 1e-4, 'the cut: the gong on tape cut in two plays as it did uncut (apart by ' + d.toExponential(1) + ' at most)');
+  check(rms(whole) > 0.01 && cl.length === 2 && cl[0].len === 8000 && cl[1].from === 8000 && d < 1e-4, 'the cut: the gong on tape cut in two plays as it did uncut (apart by ' + d.toExponential(1) + ' at most)');
   await C.exec('audio.clip', { k: 0 }); await C.exec('audio.angle', { value: 50 }); await C.exec('audio.join', {}); H.frames(1);
-  const j = M.song.tracks[0].clips, n = Math.round(0.05 * 44100), stepsOf = fr => fr / 44100 / (60 / 120 / 4);
-  check(j[0].fadeOut === n && j[1].fadeIn === n && Math.abs(j[1].at - stepsOf(30000 - n)) < 1e-6, 'the splice: the next clip butted on ' + n + ' frames early, the one fading out as the other fades in');
-  const joined = await render(await held(), 2.5); let click = 0; const k0 = Math.round((30000 - n) / 44100 * sr); for (let i = k0 - 200; i < k0 + n + 400; ++i) click = Math.max(click, Math.abs(joined[i] - joined[i - 1]));
+  const j = M.song.tracks[0].clips, rate = M.takes.find(t => t.id === j[0].media).rate, n = Math.round(0.05 * rate), stepsOf = fr => fr / rate / (60 / 120 / 4);
+  check(j[0].fadeOut === n && j[1].fadeIn === n && Math.abs(j[1].at - stepsOf(8000 - n)) < 1e-6, 'the splice: the next clip butted on ' + n + ' frames early, the one fading out as the other fades in');
+  const joined = await render(await held(), 2.5); let click = 0; const k0 = Math.round((8000 - n) / rate * sr); for (let i = k0 - 200; i < k0 + n + 400; ++i) click = Math.max(click, Math.abs(joined[i] - joined[i - 1]));
   let usual = 0; for (let i = 2000; i < 20000; ++i) usual = Math.max(usual, Math.abs(whole[i] - whole[i - 1]));
   check(rms(joined) > 0.01 && click < usual * 1.5, 'the splice: no click across the join');
 }

@@ -21,7 +21,7 @@ let genre = {
     rim: [],
     grooves: none,
     then: [{snare: [3, 6, 11, 14]}],
-    with_bass: true, kit: "BOOM", level: 6, echo: 0, reverb: 15,
+    with_bass: true, kit: "Boom kit", level: 6, echo: 0, reverb: 15,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
@@ -29,12 +29,12 @@ let genre = {
     level: -6, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: {"SYNTH PLUCK": 3, "DIGITAL PAD": 1, "PERC ORGAN": 2}, player: "SYNTH",
+    sound: {"Synth pluck": 3, "Digital pad": 1, "Jazz organ, synth": 2}, player: "SYNTH",
     line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: none, level: -1, dark: 0, echo: 30, reverb: 30, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 2], [2, 5, 2], [5, 4, 2], [7, 3, 2], [11, 1, 2], [13, 3, 2]],
     sings: "RAP", level: -13, pan: 8, echo: 30, reverb: 35,
     grows: {type: "BBD", low: 8, high: 24},

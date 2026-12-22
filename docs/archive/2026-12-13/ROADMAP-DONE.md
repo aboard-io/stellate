@@ -862,14 +862,14 @@ feed of generated synth music plus scrolling text and ads. Therefore we should s
   or a mode on one we have, in the house manner:
   - PING PONG **BOUNCE**: each repeat comes sooner than the last, as a dropped ball settles, ending in a buzz roll;
     and **CLICK**: each repeat clickier than the last (its attack sharpened, its bits fewer).
-  - PING PONG **TABLE TENNIS**: the ball now and then misses the table (a repeat lost) or hits the net (a dull thud).
-  - ECHO **LOST IN THE MAIL**: the repeats come back in the wrong order.
-  - **WIDER THAN THE ROOM**: a stereo widener that vanishes on a mono cable feed, with a MONO button to prove it.
+  - PING PONG **Missing ping-pong**: the ball now and then misses the table (a repeat lost) or hits the net (a dull thud).
+  - ECHO **Shuffled echo**: the repeats come back in the wrong order.
+  - **Extra wide**: a stereo widener that vanishes on a mono cable feed, with a MONO button to prove it.
   - **SPONSOR DUCK**: the music ducks every few bars for an announcement that never comes.
   - **LAUGH TRACK**: a studio audience on the downbeats, or on the drops.
   - **VHS**: tracking wobble, head-switch ticks, a dropout now and then.
   - **AUTO-TALENT**: pitch correction that snaps to the station's key, not the song's.
-  - **CATHEDRAL IN A SHOEBOX**: a reverb whose tail swells louder than the note.
+  - **Boxed cathedral**: a reverb whose tail swells louder than the note.
 - Done: the story in the spec; the voices levelled and tested; each effect with its spec, its test and a demo;
   the cable channel running a night unattended.
 - *Done (2026-12-08), all but the cable channel (the VSE-88's own track): the story at the head of docs/STELLATE88.md,

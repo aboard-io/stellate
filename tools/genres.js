@@ -6,6 +6,7 @@
 //   node tools/genres.js --map            place the genres again by how alike they are (ui/spl/genres/map.json), then write
 //   node tools/genres.js NAME             one genre ("HOUSE", or its file's name), printed as data
 'use strict';
+const { named } = require('../ui/library.js');
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), DIR = path.join(UI, 'spl', 'genres'), OUT = path.join(UI, 'genres.json');
 
@@ -31,7 +32,7 @@ const slug = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_
 function compileStudy(study, band) {
   const { steps, block, id, transport, starts } = band.pulse(study.meter);
   if (study.accents?.length !== starts.length || id !== study.meter || transport !== steps ||
-      !band.SCALE_NAME[study.mode] || !band.presets().patches.some(p => p.name === study.instrument))
+      !band.SCALE_NAME[study.mode] || !named(band.presets().patches, study.instrument))
     throw Error('Check meter, accents, mode and patch for ' + study.name);
   if (!Number.isInteger(study.pickup ?? 0) || study.pickup < 0 || study.pickup >= steps ||
       (study.related && !band.stellateGenre(study.related))) throw Error('Check pickup or related genre for ' + study.name);
@@ -77,7 +78,7 @@ const looks = who => { const of = (w, own) => /SINGER|CHOIR|VOX|MC|CANTE|BARITON
 async function run(names, need) {
   const W = loadSpl(), Spl = W.S88Spl, D = W.S88D, read = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f), 'utf8'));
   const list = d => (Array.isArray(d) ? d : d.presets || d.patches || d.kits || Object.values(d)).map(p => String(p.name).toUpperCase());
-  const have = f => { const s = new Set(list(read(f))), alias = read(f).aliases || {}; return n => s.has(n) || Object.hasOwn(alias, n); };
+  const have = f => { const s = new Set(list(read(f)).map(n => n.toLowerCase())); return n => s.has(n.toLowerCase()); };
   const o = { Spl, host: HOST, sound: have('patches.json'), kit: have('kits.json'), tuning: n => (D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t };
   const maps = new Map(), wholes = new Map(), genres = new Map(), src = new Map();
   for (const id of names) {

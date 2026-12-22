@@ -8,7 +8,7 @@ let genre = {
   },
   drums: {reverb: 17},
   bass: {
-    sound: "HARP",
+    sound: "Harp, sampled",
     line: [[0, 1, 2], [2, 1, 2], [4, 1, 4], [8, 3, 2], [10, 3, 2], [12, 2, 4]],
     reverb: 23,
   },

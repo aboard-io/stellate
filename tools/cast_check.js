@@ -39,12 +39,12 @@ const K = {
   rap: ex(/HIP-HOP$|^RAP$|CRUNK|GRIME|DRILL|TRAP|CONSCIOUS|JAZZ RAP|MIAMI BASS|FUNK CARIOCA|REGGAETON|DANCEHALL|BLOCKPARTY/),
   rockLegacy: ex(/^ROCK & ROLL$|ROCKABILLY|SKIFFLE/),
 };
-const UPRIGHT = /^(UPRIGHT BASS|CONTRABASS)$/, ELECTRIC = /^(PICK|FINGER|SLAP|FRETLESS) BASS$/;
-const SYNTHBASS = /^(ACID|BOOM SUB|SUB BASS|FAT BASS|SQUARE BASS|LADDER BASS|FM BASS|WAVE BASS|REESE BASS|PD BASS|PLUCK BASS|SYNTH BASS|WOW BASS)/;
-const ACOUSTIC_KITS = ['STANDARD', 'ROOM', 'POWER', 'JAZZ', 'BRUSH', 'ORCHESTRA', 'PERC', 'ACOUSTIC', 'WORLD PERC'];
-const MACHINE_KITS = ['BOOM', 'CLUB', '12-BIT', 'ELECTRO', 'ELECTRONIC', 'RHYTHM BOX', 'BOOM SAMPLES', 'LO-FI'];
-const DRIVEN_GTR = /^(DIST GUITAR|FUZZ GUITAR|CRUNCH GUITAR|LEAD GUITAR|SHOEGAZE WALL)$/;
-const GUITARISH = /GUITAR|KS PLUCK|STEEL|NYLON|SHOEGAZE/;
+const UPRIGHT = /^(Upright bass|Low cello), /, ELECTRIC = /^(Picked|Finger|Slap|Fretless) bass, /;
+const SYNTHBASS = /acid bass|^(Boom sub|Sub|Fat saw|Square|Ladder|FM|Digital wave|Reese|Phase-distortion|String|Synth|Talking) bass/i;
+const ACOUSTIC_KITS = ['Standard kit, sampled', 'Room kit, sampled', 'Power kit, sampled', 'Jazz kit, sampled', 'Brush kit, sampled', 'Orchestral kit, sampled', 'Hand drum kit, sampled', 'Acoustic kit, sampled', 'World kit, sampled'];
+const MACHINE_KITS = ['Boom kit', 'Club kit', 'Twelve-bit kit, sampled', 'Electro kit', 'Electronic kit, sampled', 'Rhythm box kit', 'Boom kit, sampled', 'Lo-fi kit, sampled'];
+const DRIVEN_GTR = /^(Driven|Fuzz|Crunch) guitar, |^Gliding lead guitar$|^Guitar wall$/;
+const GUITARISH = /guitar|^Plucked string|twelve-string/i;
 
 function featuresOf(song, g) {
   const mem = song.band.members, tr = m => mem[m] >= 0 ? song.tracks[mem[m]] : null;
@@ -53,7 +53,7 @@ function featuresOf(song, g) {
   const ln = notes(3), drive = t => t ? Math.max(t.patch ? t.patch.drive || 0 : 0, ...(t.inserts || []).filter(i => i.type === 'DRIVE' && (i.mix == null || i.mix >= 50)).map(i => i.p[0] || 0)) : 0;
   return {
     kit: tr(0) ? tr(0).sound : null, bass: tr(1) ? tr(1).sound : null, keys: tr(2) ? tr(2).sound : null, leadSnd: lead ? lead.sound : null,
-    keysDrive: drive(tr(2)), keysAmp: !!tr(2) && (tr(2).inserts || []).some(i => i.type === 'DRIVE'), sings: !!vop && !/WHISPER|ROBOT|VOCODER/.test(lead.sound || ''), vop, speech: lead && lead.patch && lead.patch.speech || {},
+    keysDrive: drive(tr(2)), keysAmp: !!tr(2) && (tr(2).inserts || []).some(i => i.type === 'DRIVE'), sings: !!vop && !/whisper|robot|vocoder/i.test(lead.sound || ''), vop, speech: lead && lead.patch && lead.patch.speech || {},
     leadMed: ln.length ? ln[ln.length >> 1] : null, leadDrive: drive(lead), cast: song.band.cast || null,
   };
 }
@@ -62,9 +62,9 @@ function score(name, f) {
   const isMachine = MACHINE_KITS.includes(f.kit), isAcoustic = ACOUSTIC_KITS.includes(f.kit);
   // bass
   if (f.bass) {
-    if (K.heavy(name) && (UPRIGHT.test(f.bass) || f.bass === 'TUBA')) add(3, 'metal/punk with an upright bass (' + f.bass + ')');
+    if (K.heavy(name) && (UPRIGHT.test(f.bass) || f.bass === 'Tuba, sampled')) add(3, 'metal/punk with an upright bass (' + f.bass + ')');
     else if (K.heavy(name) && SYNTHBASS.test(f.bass) && !/INDUS|NU METAL/.test(name)) add(2, 'metal/punk with a synth bass (' + f.bass + ')');
-    else if (K.rock(name) && !K.heavy(name) && (UPRIGHT.test(f.bass) || f.bass === 'TUBA')) add(2, 'rock with an upright bass (' + f.bass + ')');
+    else if (K.rock(name) && !K.heavy(name) && (UPRIGHT.test(f.bass) || f.bass === 'Tuba, sampled')) add(2, 'rock with an upright bass (' + f.bass + ')');
     if (K.dance(name) && UPRIGHT.test(f.bass)) add(3, 'dance music with an upright bass');
     if (K.hiphop(name) && UPRIGHT.test(f.bass) && !/JAZZ RAP/.test(name)) add(2, 'hip hop with an upright bass');
     if (K.jazz(name) && SYNTHBASS.test(f.bass)) add(2, 'acoustic jazz with a synth bass (' + f.bass + ')');
@@ -76,20 +76,20 @@ function score(name, f) {
   // drums
   if (f.kit) {
     if (K.dance(name) && !K.breaks(name) && isAcoustic) add(3, 'dance music on an acoustic kit (' + f.kit + ')');
-    if (K.hiphop(name) && ['POWER', 'JAZZ', 'BRUSH', 'ORCHESTRA', 'PERC'].includes(f.kit)) add(3, 'hip hop on an acoustic kit (' + f.kit + ')');
-    if (K.heavy(name) && (isMachine || ['JAZZ', 'BRUSH', 'PERC', 'ORCHESTRA', 'WORLD PERC'].includes(f.kit)) && !/INDUS|NU METAL/.test(name)) add(3, 'metal/punk on a ' + f.kit + ' kit');
+    if (K.hiphop(name) && ['Power kit, sampled', 'Jazz kit, sampled', 'Brush kit, sampled', 'Orchestral kit, sampled', 'Hand drum kit, sampled'].includes(f.kit)) add(3, 'hip hop on an acoustic kit (' + f.kit + ')');
+    if (K.heavy(name) && (isMachine || ['Jazz kit, sampled', 'Brush kit, sampled', 'Hand drum kit, sampled', 'Orchestral kit, sampled', 'World kit, sampled'].includes(f.kit)) && !/INDUS|NU METAL/.test(name)) add(3, 'metal/punk on a ' + f.kit + ' kit');
     if (K.jazz(name) && isMachine) add(2, 'acoustic jazz on a drum machine (' + f.kit + ')');
-    if (K.jazz(name) && f.kit === 'POWER') add(1, 'jazz on the power kit');
-    if (K.synth(name) && ['POWER', 'JAZZ', 'BRUSH', 'ORCHESTRA', 'PERC'].includes(f.kit)) add(2, 'synth music on an acoustic kit (' + f.kit + ')');
+    if (K.jazz(name) && f.kit === 'Power kit, sampled') add(1, 'jazz on the power kit');
+    if (K.synth(name) && ['Power kit, sampled', 'Jazz kit, sampled', 'Brush kit, sampled', 'Orchestral kit, sampled', 'Hand drum kit, sampled'].includes(f.kit)) add(2, 'synth music on an acoustic kit (' + f.kit + ')');
     if (K.trad(name) && isMachine && f.kit !== 'LO-FI') add(2, 'a folk or trad genre on a drum machine (' + f.kit + ')');
-    if (K.classical(name) && (isMachine || f.kit === 'POWER')) add(2, 'an orchestra on a ' + f.kit + ' kit');
-    if (K.arabic(name) && f.kit === 'PERC') add(1, 'Arabic music on congas and bongos (the darbuka and frame drum unused)');
+    if (K.classical(name) && (isMachine || f.kit === 'Power kit, sampled')) add(2, 'an orchestra on a ' + f.kit + ' kit');
+    if (K.arabic(name) && f.kit === 'Hand drum kit, sampled') add(1, 'Arabic music on congas and bongos (the darbuka and frame drum unused)');
   }
   // guitars
   if (K.distGuitar(name) && f.keys && GUITARISH.test(f.keys) && !DRIVEN_GTR.test(f.keys) && f.keysDrive < 40) add(3, 'heavy music with an undriven guitar (' + f.keys + ')');
-  if (K.distGuitar(name) && f.keys && !GUITARISH.test(f.keys) && !/SYMPH|GOTHIC|INDUS|NU METAL|SHOEGAZE|PROTO-PUNK/.test(name) && !/GUITAR|WALL/.test(f.leadSnd || '')) add(2, 'heavy music without a guitar (' + f.keys + ')');
+  if (K.distGuitar(name) && f.keys && !GUITARISH.test(f.keys) && !/SYMPH|GOTHIC|INDUS|NU METAL|SHOEGAZE|PROTO-PUNK/.test(name) && !/guitar/i.test(f.leadSnd || '')) add(2, 'heavy music without a guitar (' + f.keys + ')');
   if (f.keys && DRIVEN_GTR.test(f.keys) && !f.keysAmp) add(2, 'a ' + f.keys + ' played without its amp (no drive insert, no power chords)');
-  if (K.dance(name) && f.keys && /STEEL GUITAR|NYLON GUITAR|KS PLUCK|ACCORDION/.test(f.keys)) add(1, 'dance music with an acoustic ' + f.keys);
+  if (K.dance(name) && f.keys && /steel guitar|nylon guitar|^Plucked string|accordion/i.test(f.keys)) add(1, 'dance music with an acoustic ' + f.keys);
   // the singer
   if (f.sings && f.vop) {
     const vt = f.vop.voiceType, vib = f.speech.vib == null ? 30 : f.speech.vib, br = f.vop.breath || 0, med = f.leadMed;

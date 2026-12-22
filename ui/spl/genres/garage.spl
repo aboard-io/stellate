@@ -22,17 +22,17 @@ let genre = {
     with_bass: true, level: 2, reverb: 20, effect: {type: "hard", amount: 50, mix: 70},
   },
   bass: {
-    sound: {"PERC ORGAN": 3, "SUB BASS": 3}, player: "SYNTH BASS",
+    sound: {"Jazz organ, synth": 3, "Sub bass": 3}, player: "SYNTH BASS",
     line: [[[2, 1, 1], [3, 1, 1], [6, 8, 1], [10, 1, 1], [12, 7, 1], [14, 5, 1], [18, 1, 1], [19, 1, 1], [22, 8, 1], [26, 4, 1], [28, 5, 1], [30, 7, 1]], [[0, 1, 1], [3, 1, 1], [6, 5, 1], [10, 7, 1], [13, 8, 1]]],
     level: 0, effect: {type: "fuzz", amount: 50, mix: 60},
   },
   chords: {
-    sound: "TINE EP", player: "TINE EP",
+    sound: "Tine piano, FM", player: "TINE EP",
     line: [[2, 7, 1], [6, 1, 1]],
     level: 9, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 1], [4, 5, 1], [8, 5, 1]],
     level: -15, dark: 1, pan: 10, echo: 25, reverb: 30,
     effect: {type: "hard", amount: 60, mix: 60}, grows: {type: "DIODE CLIP", low: 4, high: 16},

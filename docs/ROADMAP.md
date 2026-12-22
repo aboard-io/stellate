@@ -31,7 +31,7 @@ Open Learn in the Studio toolbar for Fux, guided practice and the four courses. 
 
 ### Next work, in order
 
-1. **Cello transitions and timbre.** The latest Bach BWV 1007 Prelude excerpt has less bow hiss, but the upper line still sounds nasal. On A3 and B3 the fundamental dominates where the Philharmonia references have a stronger second harmonic. Compare matched bow strokes at the same loudness before changing the overall spectral balance again. Measure onset, sustain and release separately. Carry the travelling wave through same-string slurs and test open-string crossings separately. See [bow motion and bridge measurements](BOWED-STRINGS.md).
+1. **Cello transitions and timbre.** The latest Bach BWV 1007 Prelude excerpt has less bow hiss, but the upper line still sounds nasal. On A3 and B3 the fundamental dominates where the Philharmonia references have a stronger second harmonic. Compare matched bow strokes at the same loudness before changing the overall spectral balance again. Measure onset, sustain and release separately. The first same-string wave transfer and open-string crossing checks are in place. Next compare fingered and open versions of the same note and check audible transitions under overlapping MIDI notes. See [bow motion and bridge measurements](BOWED-STRINGS.md).
 2. **Piano repeatability.** Reproduce the intermittent sample mismatch at MIDI key 100 in the direct Grand Piano path after changing keys. Compare a fresh engine with a silent gap and a hard reset. Check tails, voice reuse and capture history before changing tolerances.
 3. **Shared body.** Check coupling on unison copies and mixed-family Material patches. The current track takes its body profile from the first enabled string operator. Validate independent damping and energy transfer with simultaneous notes.
 4. **Learn and Energy.** Verify audible preview, lesson switching, saving progress and audio teardown on phones. The focused browser checks used silent fixtures for the band. The lessons still use the original canvas interface. Adapt the lesson controls and grid to the shared Studio components, especially in portrait.
@@ -205,7 +205,7 @@ sixth of its size); `FULL=1` keeps them.
 
 All eight [factory voices](../ui/spl/voices) play from the keyboard before installation. Hold a key while changing the controls to compare the printed waveform with its first sixteen harmonics. Factory boards and shipped scripts have separate links. [Editor tests](../tests/ui/design.js) check pitch, gain, control order, draft protection and release when leaving the page.
 
-[Drum panels](SPL-PANELS.md#follow-each-drum) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
+[Drum panels](../ui/docs/panels.md#changing-notes) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
 
 [Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/ui/spl.js) check that each displayed value returns to the same position across 33 controls.
 
@@ -215,7 +215,7 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match across both display sizes. Keep native Plasma for its lower chip cost and wider range of settings.
 
-[Note edit diagnostics](SPL-PANELS.md#find-a-broken-control) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
+[Note edit diagnostics](../ui/docs/panels.md#errors) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
 [Effect controls](../ui/spl/README.md#follow-an-effect-into-the-dsp) link to the SPL lines that read them. The compiler records reads before it combines calculations and counts a line once even when the chip runs it on both channels. The Design and Script editors follow these links without applying the draft.
 

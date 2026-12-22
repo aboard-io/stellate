@@ -1,0 +1,126 @@
+{
+ "about": "The neon library draws and moves flat shapes on a motion scene in short calls. Each function runs one or two `motion` commands on the scene that is open.",
+ "intro": "The stage is 320 pixels wide and 200 pixels high. A position is the centre of a shape, with `x` from the left edge and `y` from the top. A colour is an entry of the palette, from 0 to 255.\n\nA new shape has one key, at time 0. Time is counted in sixteenths of a bar: bar 2 starts at 16, and a scene of four bars ends at 64. A time past the end of the scene is moved to its end. `motion.new` makes a scene, and must run before the first shape. The functions that set keys act on the selected shape, and a new shape becomes the selected one.",
+ "guide": [
+  "video",
+  "pictures"
+ ],
+ "functions": {
+  "box": {
+   "about": "Adds a rectangle to the open scene.",
+   "params": {
+    "w": "(whole number) The width in pixels, 1 to 640",
+    "h": "(whole number) The height in pixels, 1 to 400",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "errors": "`motion.add REFUSED` when there is no scene, or when the scene holds 16 shapes. Run `motion.new` first",
+   "example": "use \"neon\"\nmotion.new\nbox(160, 100, 120, 60, 7)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.kind + \" \" + shape.w + \" x \" + shape.h",
+   "see": [
+    "neon:disc",
+    "neon:outline",
+    "motion.add"
+   ]
+  },
+  "disc": {
+   "about": "Adds an oval to the open scene. A disc has the same width and height.",
+   "params": {
+    "w": "(whole number) The width in pixels, 1 to 640",
+    "h": "(whole number) The height in pixels, 1 to 400",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "example": "use \"neon\"\nmotion.new\ndisc(160, 90, 80, 80, 6)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.kind + \" \" + shape.w + \" x \" + shape.h",
+   "see": [
+    "neon:box",
+    "neon:outline",
+    "motion.add"
+   ]
+  },
+  "caption": {
+   "about": "Adds a line of text to the open scene.",
+   "params": {
+    "words": "(string) The text, up to 24 letters. The rest is left off",
+    "size": "(whole number) The height of the letters in pixels, 1 to 400",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "example": "use \"neon\"\nmotion.new\ncaption(\"TONIGHT\", 160, 100, 30, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay shape.text + \" \" + shape.h",
+   "see": [
+    "broadcast:headline",
+    "broadcast:fittedline",
+    "motion.text"
+   ]
+  },
+  "paper": {
+   "about": "Adds a filled polygon to the open scene, as if cut from paper.",
+   "params": {
+    "corners": "(list) The corners in order round the shape, each `[x, y]` in pixels from the centre. 3 to 64 corners",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+   },
+   "example": "use \"neon\"\nmotion.new\npaper(160, 100, [[0, -40], [40, 30], [-40, 30]], 5)\nsay song.video.motion[0].shapes[0].pts",
+   "see": [
+    "neon:box",
+    "broadcast:strap",
+    "motion.points"
+   ]
+  },
+  "outline": {
+   "about": "Changes the selected box, disc or polygon from a filled shape to its outline.",
+   "errors": "`motion.set REFUSED` when no shape is selected, or when the selected shape is text",
+   "example": "use \"neon\"\nmotion.new\nbox(160, 100, 120, 60, 7)\noutline()\nsay song.video.motion[0].shapes[0].fill",
+   "see": [
+    "motion.set"
+   ]
+  },
+  "pose": {
+   "about": "Sets a key of the selected shape at a time: its position, size and rotation. Between two keys the shape moves from one to the other.",
+   "params": {
+    "scale": "(number) The size in percent, 1 to 800. 100 is the actual size",
+    "t": "(number) The time of the key, in sixteenths of a bar from the start of the scene",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "angle": "(number) The rotation, in degrees clockwise"
+   },
+   "example": "use \"neon\"\nmotion.new\ndisc(40, 100, 30, 30, 6)\npose(32, 280, 60, 150, 90)\nfor k in song.video.motion[0].shapes[0].keys\n  say \"\" + k.t + \": \" + k.x + \", \" + k.y + \", \" + k.s + \"%\"\nend",
+   "see": [
+    "neon:glide",
+    "neon:turn",
+    "motion.key",
+    "motion.ease"
+   ]
+  },
+  "glide": {
+   "about": "Sets a key of the selected shape at a time, with a new position. Its size and rotation stay as they are at that time.",
+   "example": "use \"neon\"\nmotion.new\nbox(-60, 100, 100, 40, 7)\nglide(16, 160, 100)\nfor k in song.video.motion[0].shapes[0].keys\n  say \"\" + k.t + \": \" + k.x\nend",
+   "see": [
+    "neon:pose",
+    "neon:turn",
+    "broadcast:settle"
+   ],
+   "params": {
+    "t": "(number) The time of the key, in sixteenths of a bar from the start of the scene",
+    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the centre, in pixels from the top edge"
+   }
+  },
+  "turn": {
+   "about": "Sets a key of the selected shape at a time, with a new rotation. Its position and size stay as they are at that time.",
+   "example": "use \"neon\"\nmotion.new bars=4\nbox(160, 100, 80, 80, 7)\nturn(64, 360)\nfor k in song.video.motion[0].shapes[0].keys\n  say \"\" + k.t + \": \" + k.r + \" degrees\"\nend",
+   "see": [
+    "neon:pose",
+    "neon:glide",
+    "motion.key"
+   ],
+   "params": {
+    "t": "(number) The time of the key, in sixteenths of a bar from the start of the scene",
+    "angle": "(number) The rotation, in degrees clockwise"
+   }
+  }
+ }
+}

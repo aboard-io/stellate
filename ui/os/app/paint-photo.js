@@ -203,7 +203,7 @@ PP.OWN = ['THE PICTURE\'S', 'ITS OWN'];
 PP.SETTINGS = [
   { key: 'dither', label: 'DITHER', tip: 'Colours the palette lacks: left out, a pattern of two, or scattered', min: 0, max: PH.DITHERS.length - 1, list: PH.DITHERS },
   { key: 'own', label: 'PALETTE', tip: 'The picture\'s colours as they are, or a palette made from the photo', min: 0, max: 1, list: PP.OWN },
-  { key: 'colours', label: 'COLOURS', tip: 'How many colours a palette of its own has: 16 or 32 is 1988', min: 2, max: 255 },
+  { key: 'colours', label: 'COLOURS', tip: 'How many colours a palette of its own has: 16 or 32 looks like pixel art', min: 2, max: 255 },
   { key: 'bright', label: 'BRIGHT', tip: 'Brightness: the photo lighter or darker before its colours are chosen', min: -100, max: 100 },
   { key: 'contrast', label: 'CONTRAST', tip: 'Contrast: the lights and darks pushed apart, or pulled together', min: -100, max: 100 },
   { key: 'poster', label: 'POSTER', tip: 'Posterise: how many levels each of red, green and blue keeps (16 is all)', min: 2, max: 16 },

@@ -26,16 +26,16 @@ let genre = {
     level: 14, reverb: 0, effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {
-    sound: {"GRAND PIANO": 3, "JAZZ GUITAR": 3}, player: "PIANO",
+    sound: {"Grand piano, sampled": 3, "Jazz guitar, sampled": 3}, player: "PIANO",
     line: [[[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1]], [[0, 3, 3], [5, 3, 1], [10, 3, 3]]],
     level: -10, pan: -12, reverb: 30,
   },
   lead: {
-    sound: "BRASS SECTION", player: "HORNS",
+    sound: "Brass section, sampled", player: "HORNS",
     line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 1, 4], [12, 2, 2], [14, 3, 2]],
     phrases: "vary", in_thirds: true, sings: "JAZZ", level: 7, pan: 12, echo: 10, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
-  voice: {sound: "CLARINET", line: [[8, 8, 2], [10, 6, 2], [12, 5, 3]]},
+  voice: {sound: "Clarinet, sampled", line: [[8, 8, 2], [10, 6, 2], [12, 5, 3]]},
   style: {glue: 3},
 }

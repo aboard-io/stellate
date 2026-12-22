@@ -22,14 +22,14 @@ if (!process.env.ONLY_EDIT) for (const f of readdirSync(join(root,'ui/spl/songs'
 
 // ---- opened from its address (the old one, too), changed, and heard as changed
 const area = '#wb-code-area', message = '.wb-msg-bar', button = name => page.locator('button', {has:page.locator('.p-lbl', {hasText:new RegExp('^'+name+'$')})});
-await page.goto(studio('#/source/songs/river.json')); await page.reload(); await started();
+await page.goto(studio('#/source/songs/river')); await page.reload(); await started();
 await page.waitForFunction(a => /song\.put value=data/.test(document.querySelector(a)?.value||''), area);
 const text = await page.inputValue(area);
 assert(text.startsWith('# RIVER: 104 BPM'));
 await page.fill(area, text.replace('bpm: 104','bpm: 97'));
-await button('APPLY LIVE').click();
+await button('APPLY').click();
 await page.waitForFunction(() => S88.song.bpm === 97 && S88.song.name === 'RIVER');
-await page.fill(area, text.replace('[0, "D2", 3]','[0, "H2", 3]')); await button('APPLY LIVE').click();
+await page.fill(area, text.replace('[0, "D2", 3]','[0, "H2", 3]')); await button('APPLY').click();
 await page.waitForFunction(m => /"H2" is not a pitch/.test([...document.querySelectorAll(m)].map(x => x.textContent).join()), message);
 assert.equal(await page.evaluate(() => S88.song.bpm), 97, 'a script that fails changes nothing');
 await page.reload(); await started();
@@ -42,9 +42,9 @@ assert.equal(await page.evaluate(() => S88Songs.edited('river')), false);
 await page.goto(studio('#/source/songs/this-song')); await page.reload(); await started();
 await page.waitForFunction(a => /^# RIVER: 97 BPM/.test(document.querySelector(a)?.value||''), area);
 await page.fill(area, (await page.inputValue(area)).replace('name: "RIVER", bpm: 97','name: "MINE", bpm: 140'));
-await button('RUN / OPEN').click();
+await button('OPEN SONG').click();
 await page.waitForFunction(() => S88.song.name === 'MINE' && S88.song.bpm === 140);
-assert(!/\/source\//.test(page.url()), 'RUN / OPEN goes to the song');
+assert(!/\/source\//.test(page.url()), 'OPEN SONG goes to the song');
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('songs in SPL: ok');

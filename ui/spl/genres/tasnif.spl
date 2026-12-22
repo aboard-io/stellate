@@ -16,7 +16,7 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 7, chance: 30}],
     rim: [{at: 3, chance: 30}, 4, 6, {at: 9, chance: 30}, 10],
     then: [{kick: [{at: 0, hard: true}], rim: [2, 4, 6, 8, 10]}],
-    plays: true, kit: "MODELED WORLD", level: -14, reverb: 9,
+    plays: true, kit: "World kit, model", level: -14, reverb: 9,
   },
   bass: {line: [[0, 1, 6], [6, 5, 6]], level: 16, reverb: 14},
   chords: {

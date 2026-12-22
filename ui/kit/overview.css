@@ -1,0 +1,33 @@
+/* The whole song on one screen (overview.js). */
+.raw-overview { flex: 1 1 auto; height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.k-ov { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 236px minmax(0, 1fr); align-content: start; overflow: hidden auto; background: var(--bg); }
+.k-ov-heads { border-right: var(--b2); background: var(--surf); }
+.k-ov-top { height: 74px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: 11px 10px 12px; border-bottom: var(--b2); background: var(--rec); font: 600 11px var(--mono); position: sticky; top: 0; z-index: 3; }
+.k-ov-head { height: var(--ov-h); box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 6px 0 0; border-bottom: var(--b1); border-left: 6px solid var(--c); }
+.k-ov-name { flex: 1 1 auto; min-width: 0; align-self: stretch; display: flex; align-items: center; gap: 7px; padding: 0 4px 0 6px; border: 0; background: none; color: var(--ink); font: 700 11px var(--mono); text-align: left; cursor: pointer; overflow: hidden; }
+.k-ov-name b { min-width: 2ch; text-align: right; color: var(--mut); font-weight: 600; } .k-ov-name span { white-space: nowrap; }
+.k-ov-name:hover { background: var(--rec); }
+.k-ov-lvl { position: relative; flex: 0 0 44px; height: 9px; border: 1px solid var(--ink); background: var(--rec); overflow: hidden; }
+.k-ov-lvl i { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--ink); }
+.k-ov-lvl u { position: absolute; left: 0; top: 0; height: 4px; background: var(--c); }
+.k-ov-ms { flex: 0 0 24px; height: 24px; border: var(--b2); background: var(--surf); color: var(--ink); font: 700 11px var(--mono); padding: 0; cursor: pointer; }
+.k-ov-ms.on { background: #C71C18; color: #fff; } .k-ov-ms.solo.on { background: var(--amber); color: #111; }
+.k-ov-side { position: relative; min-width: 0; }
+.k-ov-strip { display: flex; height: 34px; box-sizing: border-box; border-bottom: var(--b2); position: sticky; top: 0; z-index: 3; background: var(--rec); }
+.k-ov-sec { flex: none; box-sizing: border-box; border: 0; border-right: 1px solid var(--ink); border-top: 5px solid var(--c); background: var(--surf); color: var(--ink); font: 700 10.5px var(--mono); padding: 0 4px; text-align: left; overflow: hidden; white-space: nowrap; cursor: pointer; }
+.k-ov-sec:hover { background: var(--rec); }
+.k-ov-top small { font: 400 11px var(--sans); color: var(--mut); }
+.k-ov-power { display: block; height: 40px; box-sizing: border-box; border-bottom: var(--b2); background: var(--bg); position: sticky; top: 34px; z-index: 3; }
+.k-ov-row { position: relative; height: var(--ov-h); box-sizing: border-box; border-bottom: var(--b1); }
+.k-ov-row canvas { position: absolute; inset: 0; pointer-events: none; }
+.k-ov-row.off canvas, .k-ov-head.off .k-ov-name { opacity: .62; } .k-ov-row.off { background: var(--rec); } .k-ov-row.off canvas { opacity: .3; }
+.k-ov-cell { position: absolute; top: 0; bottom: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.k-ov-cell:hover { box-shadow: inset 0 0 0 2px var(--blue); }
+.k-ov-cell:focus-visible { outline-offset: -2px; z-index: 2; }
+.k-ov-now { position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--blue); pointer-events: none; z-index: 4; }
+@media (max-width: 720px) {
+  .k-ov { grid-template-columns: 118px minmax(0, 1fr); }
+  .k-ov-lvl { display: none; } .k-ov-name { gap: 4px; font-size: 10.5px; padding: 0 2px; } .k-ov-head { gap: 2px; padding-right: 2px; }
+  .k-ov-ms.solo { display: none; }
+}
+.k-ov-scene { position: absolute; top: 3px; bottom: 3px; box-sizing: border-box; border: 1px solid var(--violet); background: var(--surf); color: var(--ink); font: 600 10.5px var(--mono); padding: 0 4px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }

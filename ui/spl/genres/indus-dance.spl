@@ -19,12 +19,12 @@ let genre = {
     level: 10, dark: 1, reverb: 20, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "LADDER BASS",
+    sound: "Ladder bass",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 7, 1], [26, 7, 1], [28, 5, 1], [30, 5, 1]],
     level: 5, reverb: 1, effect: {type: "warm", amount: 40, mix: 90}, moves: none,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[1, 1, 1], [5, 4, 1], [13, 5, 1]],
     plays: "chords", level: -15, pan: -3, chorus: 30, echo: 28, reverb: 31,
     effect: {type: "chorus", amount: 60, mix: 100},

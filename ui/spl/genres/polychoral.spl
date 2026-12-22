@@ -10,9 +10,9 @@ let genre = {
     thirds: none, answers: 0, imitation: 15, slows: 15, swells: none, echoes: 35, contrast: 30,
     touch: none, space: 70,
   },
-  drums: {kit: "PERC", reverb: 22},
+  drums: {kit: "Hand drum kit, sampled", reverb: 22},
   bass: {
-    sound: "CHURCH ORGAN",
+    sound: "Church organ, sampled",
     line: [[0, 1, 1], [1, 4, 2], [9, 3, 1]],
     reverb: 34,
   },

@@ -8,19 +8,19 @@ let genre = {
   },
   form: {plan: "arc", even: true},
   dials: {thirds: 0, broken: 0, pauses: 35, slows: 30, swells: 20, touch: 62},
-  drums: {plays: false, kit: "PERC", reverb: 16},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 16},
   bass: {
-    sound: "BASS SINGERS", player: "BASS SINGERS",
+    sound: "Bass choir, sung", player: "BASS SINGERS",
     line: [[0, 1, 1], [8, 1, 1]],
     level: -12, reverb: 28,
   },
   chords: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 1, 1], [9, 1, 1]],
     level: -29, pan: -26, reverb: 43,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 5, 3], [8, 1, 1], [9, 3, 1], [12, 1, 1], [13, 3, 1], [14, 6, 1]],
     phrases: "hold", sings: "CHORAL", level: -22, pan: 17, reverb: 40,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},

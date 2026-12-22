@@ -17,7 +17,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     then: [{kick: [0, 3, 6, 10], clap: [8, 14]}],
-    kit: "STANDARD", level: 3, dark: 0, effect: {type: "warm", amount: 40, mix: 70},
+    kit: "Standard kit, sampled", level: 3, dark: 0, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
     player: "UPRIGHT",

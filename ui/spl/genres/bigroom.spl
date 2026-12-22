@@ -19,17 +19,17 @@ let genre = {
     level: 24, dark: 1,
   },
   bass: {
-    sound: "SYNTH BASS", player: "SYNTH BASS",
+    sound: "Synth bass, sampled", player: "SYNTH BASS",
     line: [[2, 1, 1], [6, 1, 1], [10, 1, 1], [14, 1, 1], [18, 1, 1], [22, 1, 1], [26, 5, 1], [30, 5, 1]],
     slides: true, level: 9,
   },
   chords: {
-    sound: "RAVE STAB", player: "RAVE STAB",
+    sound: "Rave chord stab", player: "RAVE STAB",
     line: [[2, 3, 1], [6, 1, 1], [14, 1, 1]],
     level: 4, pan: 3, echo: 15, reverb: 36, grows: none,
   },
   lead: {
-    sound: "SAW LEAD", player: "SAW LEAD",
+    sound: "Saw lead", player: "SAW LEAD",
     line: [[0, 1, 1], [3, 2, 1], [14, 2, 1]],
     level: -8, pan: 15, echo: 40, reverb: 41, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },

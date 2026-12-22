@@ -21,7 +21,7 @@ let genre = {
     level: 18,
   },
   chords: {
-    sound: "DIST GUITAR", player: "PAD",
+    sound: "Driven guitar, sampled", player: "PAD",
     line: [[0, 1, 1], [4, 5, 1], [6, 5, 2], [8, 4, 1], [10, 5, 1], [12, 1, 1], [14, 5, 1]],
     amp: none, level: -19, pan: 13, reverb: 5, grows: {type: "TAPE", low: 5, high: 16},
   },

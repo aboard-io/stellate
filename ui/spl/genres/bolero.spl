@@ -14,21 +14,21 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 2, 3, 5, 8, 10, 11, 13],
-    kit: "ROOM", level: 10, dark: 1, reverb: 15,
+    kit: "Room kit, sampled", level: 10, dark: 1, reverb: 15,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[2, 3, 1], [3, 1, 1], [4, 1, 1], [7, 3, 1], [8, 5, 1], [9, 6, 1], [12, 5, 1]],
     level: 16,
   },
   chords: {
-    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
     line: [[2, 5, 1], [6, 1, 1], [10, 1, 1], [14, 3, 1]],
     amp: "nylon", level: 32, dark: 1, pan: 11, reverb: 13,
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 2, 1], [1, 3, 1], [2, 3, 2], [13, 3, 1], [15, 2, 1]],
     in_thirds: true, sings: "LATIN", level: -16, dark: 1, pan: 8, echo: 15, reverb: 33,
     moves: {shape: "vibrato", depth: 1},

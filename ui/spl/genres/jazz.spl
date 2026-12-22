@@ -24,12 +24,12 @@ let genre = {
     level: 16,
   },
   chords: {
-    sound: {"CONCERT GRAND": 5, "JAZZ GUITAR": 2, VIBES: 1}, player: "CONCERT GRAND",
+    sound: {"Layered grand, sampled": 5, "Jazz guitar, sampled": 2, "Vibraphone, FM": 1}, player: "CONCERT GRAND",
     line: [[[0, 3, 6], [6, 5, 2]], [[3, 3, 2], [10, 5, 3]], [[6, 5, 1], [11, 3, 3]]],
     level: -11, reverb: 35, effect: {type: "chorus", amount: 35, mix: 50}, grows: none,
   },
   lead: {
-    sound: {"TENOR SAX PLAYED": 3, "ALTO SAX PLAYED": 3, TRUMPET: 3}, player: "TENOR SAX",
+    sound: {"Scooped tenor, sampled": 3, "Scooped alto, sampled": 3, "Trumpet, sampled": 3}, player: "TENOR SAX",
     line: [[0, 5, 1], [3, 4, 1], [4, 3, 4], [8, 4, 1], [11, 3, 1], [12, 2, 4]],
     in_thirds: false, level: 5, echo: 15, reverb: 45, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},

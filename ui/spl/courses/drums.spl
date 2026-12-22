@@ -16,13 +16,13 @@ track.select t=0
 track.rename t=0 value="DRUMS"
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="FINGER BASS" t=1
+preset.load for="patch" name="Finger bass, sampled" t=1
 track.rename t=1 value="BASS"
 track.select t=4
 track.rename t=4 value="EX DRUMS"
 track.select t=5
 track.mode v=1
-preset.load for="patch" name="FINGER BASS" t=5
+preset.load for="patch" name="Finger bass, sampled" t=5
 track.rename t=5 value="EX BASS"
 # a bass to play against: the same bar four times, C minor
 let vamp = "c2@3 c2@3 ~@2 eb2@2 ~@2 g1@2 bb1@2 "
@@ -35,8 +35,8 @@ card("Count to four with the kick. Clap on two and four. Keep both going for a b
 card("Listen for an open hi-hat halfway between each pair of kicks. Try singing only the hats.")
 card("In Notes, each row plays one drum. Tap to add or remove a hit. Four steps make one beat here.")
 song.bpm value=124
-preset.load for="kit" name="ELECTRONIC" t=0
-preset.load for="kit" name="ELECTRONIC" t=4
+preset.load for="kit" name="Electronic kit, sampled" t=0
+preset.load for="kit" name="Electronic kit, sampled" t=4
 example("drums:floor")
 groove(4, {K: "x...x...x...x...", C: "....x.......x...", O: "..x...x...x...x.", H: "xx.xxx.xxx.xxx.x"})
 guide("Kick on each beat, clap on two and four, hats halfway between kicks.", 4, 1)
@@ -51,8 +51,8 @@ card("Clap on two and four. Those snare hits are the backbeat.")
 card("Tap your foot on one and three. Clap on two and four. The snare plays those claps, the backbeat.")
 card("Count two hats per beat. In the example, listen for an extra kick just after three. Does it pull you forward?")
 song.bpm value=110
-preset.load for="kit" name="STANDARD" t=0
-preset.load for="kit" name="STANDARD" t=4
+preset.load for="kit" name="Standard kit, sampled" t=0
+preset.load for="kit" name="Standard kit, sampled" t=4
 example("drums:backbeat")
 groove(4, {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 guide("Kick on one and three, snare on two and four, hats every two steps.", 4, 1)
@@ -67,8 +67,8 @@ card("Count four hats per beat. Which sounds carry the pulse?")
 card("Listen to sixteen hi-hat hits. Can you group them into four beats by ear?")
 card("Velocity controls how hard each hit lands. In the lane below the hats, try strong, soft, medium, soft.")
 song.bpm value=118
-preset.load for="kit" name="ROOM" t=0
-preset.load for="kit" name="ROOM" t=4
+preset.load for="kit" name="Room kit, sampled" t=0
+preset.load for="kit" name="Room kit, sampled" t=4
 example("drums:contour")
 groove(4, {K: "x...x...x...x...", S: "....X.......X...", H: "XsxsXsxsXsxsXsxs"})
 guide("Fill the hats. Emphasize each beat. Kick on one, snare on two and four.", 4, 1)
@@ -83,8 +83,8 @@ card("Listen between backbeats for the soft snare hits called ghost notes.")
 card("Listen between the loud snare hits. The quiet taps are ghost notes. Try taking them out for a bar.")
 card("For this exercise, give each ghost a velocity of 50 or less. Keep beats two and four strong.")
 song.bpm value=96
-preset.load for="kit" name="STANDARD" t=0
-preset.load for="kit" name="STANDARD" t=4
+preset.load for="kit" name="Standard kit, sampled" t=0
+preset.load for="kit" name="Standard kit, sampled" t=4
 example("drums:ghost")
 groove(4, {K: "x.x.......x..x..", S: "....X..g.g..X..g", H: "x.x.x.x.x.x.x.x."})
 guide("Add two quiet snare hits per bar between the loud backbeats.", 4, 1)
@@ -101,8 +101,8 @@ card("The example delays individual hats. The Swing control moves alternate sixt
 card("Try song.swing value=62 or drag Swing beside the tempo. Listen to the spaces between hits.")
 song.bpm value=88
 song.swing value=50
-preset.load for="kit" name="LO-FI" t=0
-preset.load for="kit" name="LO-FI" t=4
+preset.load for="kit" name="Lo-fi kit, sampled" t=0
+preset.load for="kit" name="Lo-fi kit, sampled" t=4
 example("drums:swing")
 groove(4, {K: "x.........x.....", S: "....x.......x...", H: "xlxlxlxlxlxlxlxl"})
 guide("Use hats on each step. Set Swing between 56% and 72%.", 4, 1)
@@ -119,8 +119,8 @@ card("Move the snare to beat three. The tempo stays put. Does the music feel hal
 card("Keep the hats moving quickly. Set Repeat to two or more on a single hit to hear a roll.")
 song.bpm value=140
 song.swing value=50
-preset.load for="kit" name="ELECTRO" t=0
-preset.load for="kit" name="ELECTRO" t=4
+preset.load for="kit" name="Electro kit" t=0
+preset.load for="kit" name="Electro kit" t=4
 example("drums:halftime")
 groove(4, {K: "x.....x.x.......", S: "........X.......", H: "x.x.x.r.x.x.x.r."})
 guide("Kick on one, snare on three. Roll a hat with Repeat.", 4, 1)
@@ -135,8 +135,8 @@ card("Clap along with the rim. The pattern takes two bars to repeat.")
 card("Clap this two-bar son clave. Count one, the and of two, four. In the next bar clap on two and three.")
 card("That order is called 3-2. Swap the bars for 2-3. Listen for the rim against the toms in this kit.")
 song.bpm value=100
-preset.load for="kit" name="PERC" t=0
-preset.load for="kit" name="PERC" t=4
+preset.load for="kit" name="Hand drum kit, sampled" t=0
+preset.load for="kit" name="Hand drum kit, sampled" t=4
 example("drums:clave")
 groove(4, {R: "x.....x.....x.......x...x.......", T: "..x...x.x.x...x.", K: "x..x....x..x...."})
 guide("Reverse the example to play 2-3 clave. Add two tom hits per bar.", 4, 1)
@@ -151,8 +151,8 @@ card("Count the empty beats. Where does the kick arrive between beats?")
 card("Keep clapping on two and four while the kick skips beats and lands between them.")
 card("The first kick still marks the start of each bar. Try moving just the second kick.")
 song.bpm value=120
-preset.load for="kit" name="ROOM" t=0
-preset.load for="kit" name="ROOM" t=4
+preset.load for="kit" name="Room kit, sampled" t=0
+preset.load for="kit" name="Room kit, sampled" t=4
 example("drums:broken")
 groove(4, {K: "x......x..x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."})
 guide("Start with a kick. Move another kick off the beat. Keep the backbeat.", 4, 1)
@@ -167,8 +167,8 @@ card("A fill signals a change. Listen for the run at the end of bar four.")
 card("Listen for the run across the snare and toms. A fill can tell the other players when a new phrase starts.")
 card("Repeat the groove for three bars. What do you expect to happen at the end of bar four?")
 song.bpm value=110
-preset.load for="kit" name="POWER" t=0
-preset.load for="kit" name="POWER" t=4
+preset.load for="kit" name="Power kit, sampled" t=0
+preset.load for="kit" name="Power kit, sampled" t=4
 example("drums:fill")
 groove(4, {K: "x.......x.x.....|x.......x.x.....|x.......x.x.....|x.......x.......", S: "....x.......x...|....x.......x...|....x.......x...|....x...x.xx....", T: "................|................|................|............xxxx", H: "x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x.x.x.x.x.|x.x.x.x........."})
 guide("Repeat three bars. Fill the last two beats with four snare or tom hits.", 4, 1)

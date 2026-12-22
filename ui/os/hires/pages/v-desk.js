@@ -1,5 +1,5 @@
 // STELLATE 88: the MXA-88 desk (docs/STELLATE88.md section 35), for MIX (v-mix.js draws the page) and LO-RES's MIX.
-// What a 1988 console and its rack had that the mixer lacked: a KEY on the COMPRESSOR and the NOISE GATE (another
+// What a studio console and its rack have that the mixer lacked: a KEY on the COMPRESSOR and the NOISE GATE (another
 // track, a kit's pad, a high-pass), sends taken before the fader, the polarity, two GROUP buses, a DRUMS track's
 // pads each on a strip of its own (the drum track is the kit's bus), the master EQ, MONO, a phase meter, and an A/B of
 // two mixes. The commands are here, and the pad and GROUP strips; the strips' own additions are drawn by v-mix.js.

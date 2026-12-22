@@ -3,7 +3,7 @@ let study = {
   name: "SLIP JIG", family: "FIDDLE DANCE", title: "Teetotal", author: "A. Gunn",
   edition: "Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136",
   url: "https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136",
-  year: 1883, place: "Boston", key: 0, mode: "ION", meter: "98", bpm: 138, instrument: "FIDDLE",
+  year: 1883, place: "Boston", key: 0, mode: "ION", meter: "98", bpm: 138, instrument: "Fiddle, sampled",
   accents: [8, 3, 3],
   listen: "Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.",
   cue: 17, returnCue: "The high phrase starts in a new register. Both halves settle on the same rising figure.",

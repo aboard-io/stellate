@@ -79,7 +79,7 @@ const RULES = [
   ['funk', (st, n) => st === 'funk' && /FUNK|GO-GO/.test(n), [['a sixteenth-note groove', f => [].concat(...f.groove).filter(x => x.s % 2 === 1).length + f.bass.filter(x => x.s % 2 === 1).length >= 8]]],
   ['dub', (st, n) => st === 'dub', [['echo throws', f => f.s.tracks.some(t => t.patterns.some(q => (q.lanes || []).some(l => l.dst === 'SEND ' + 'ABC'[band.BAND_SLOTS.indexOf(1)])))], ['the bass up front of a one drop or steppers', f => f.bass.length > 0]]],
   ['classical', (st, n) => ['classical', 'orchestral'].includes(st) && !/SCORE|TRAILER|SUSPENSE|HORROR|DRAMA|EPIC|NEWS|STING/.test(n), [['a cadence (V to I)', f => f.seq.some((c, i) => /^V7?$/i.test(c.deg) && f.seq[i + 1] && /^I$/i.test(f.seq[i + 1].deg)) || f.seq.some((c, i) => /^V$/i.test(c.deg) && /^i$/.test((f.seq[i + 1] || {}).deg || ''))]]],
-  ['synthpop', (st, n) => st === 'synthpop', [['a drum machine', f => ['BOOM', 'CLUB', '12-BIT', 'ELECTRO', 'ELECTRONIC', 'RHYTHM BOX', 'LO-FI', 'BOOM SAMPLES'].includes(f.s.tracks[f.s.band.members[0]] ? f.s.tracks[f.s.band.members[0]].sound : 'BOOM')]]],
+  ['synthpop', (st, n) => st === 'synthpop', [['a drum machine', f => ['Boom kit', 'Club kit', 'Twelve-bit kit, sampled', 'Electro kit', 'Electronic kit, sampled', 'Rhythm box kit', 'Lo-fi kit, sampled', 'Boom kit, sampled'].includes(f.s.tracks[f.s.band.members[0]] ? f.s.tracks[f.s.band.members[0]].sound : 'Boom kit')]]],
   ['chant', (st, n) => st === 'chant' && !/ZEMA/.test(n), [['no drummer', f => f.s.band.members[0] < 0 || !f.drums.some(b => b && b.length)]]],
   ['changes', (st, n) => !(band.ONE_IS_RIGHT || /^$/).test(n) && !['chant', 'techno'].includes(st), [['more than one chord', f => !f.ones]]],
 ];

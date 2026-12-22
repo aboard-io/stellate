@@ -17,15 +17,15 @@ let genre = {
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],
     rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     then: [{kick: [0, 3, 8, 11], snare: [4, 12, 15]}],
-    kit: "STANDARD", level: 1, reverb: 13, effect: {type: "warm", amount: 50, mix: 90},
+    kit: "Standard kit, sampled", level: 1, reverb: 13, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "SLAP BASS", player: "UPRIGHT",
+    sound: "Slap bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 2], [3, 1, 1], [6, 5, 1], [8, 8, 2], [11, 7, 1], [13, 5, 1], [16, 1, 2], [19, 1, 1], [22, 5, 1], [24, 4, 2], [27, 3, 1], [29, 2, 1]],
     level: 13, effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
+    sound: "Tine piano, FM", player: "TINES",
     line: [[6, 5, 1], [10, 7, 1], [14, 7, 1]],
     level: 6, dark: 1, pan: -1, chorus: 0, reverb: 24,
     effect: {type: "phaser", amount: 45, mix: 90},

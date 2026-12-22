@@ -13,14 +13,14 @@ let genre = {
     trills: 40, graces: 25, rolls: none, slides: none, varies: 20, drone: 50, stomp: 0,
     lilt: 55, hurries: none, accents: none,
   },
-  drums: {kit: "PERC", reverb: 4},
+  drums: {kit: "Hand drum kit, sampled", reverb: 4},
   bass: {
-    sound: "DRONE STRING", player: "DRONE STRING",
+    sound: "Swelling string drone", player: "DRONE STRING",
     line: [[0, 1, 12]],
     level: 14, reverb: 9,
   },
   chords: {
-    sound: "FIDDLE", player: "FIDDLE",
+    sound: "Fiddle, sampled", player: "FIDDLE",
     line: [[0, 1, 12]],
     plays: "line", pan: -20, reverb: 22,
   },

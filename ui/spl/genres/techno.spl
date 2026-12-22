@@ -22,19 +22,19 @@ let genre = {
     level: 6, reverb: 8, effect: {type: "warm", amount: 55, mix: 100},
   },
   bass: {
-    sound: {"SUB BASS": 4, "SQUARE BASS": 3, "ACID BOX": 2}, player: "SYNTH BASS",
+    sound: {"Sub bass": 4, "Square bass": 3, "Acid bass": 2}, player: "SYNTH BASS",
     line: [[[1, 1, 1], [2, 1, 1], [3, 1, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [9, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [14, 1, 1], [15, 1, 1]], [[2, 1, 2], [6, 1, 2], [10, 1, 2], [14, 1, 2]], [[2, 1, 1], [3, 1, 1], [6, 1, 1], [10, 1, 1], [11, 3, 1], [14, 1, 1]]],
     level: 6, effect: {type: "hard", amount: 60, mix: 80},
     moves: {shape: "wobble", depth: 30, every: "2 bars"},
   },
   chords: {
-    sound: {"RAVE STAB": 3, "SYNTH PLUCK": 3, "8-BIT ARP": 1}, player: "ARP",
+    sound: {"Rave chord stab": 3, "Synth pluck": 3, "Crushed arp pluck": 1}, player: "ARP",
     line: [[[0, 1, 1], [3, 1, 1], [6, 1, 1], [9, 1, 1], [12, 1, 1]], [[2, 1, 1], [5, 1, 1], [8, 3, 1], [11, 1, 1], [14, 1, 1]], [[3, 1, 1], [11, 1, 1]]],
     plays: "line", level: -10, pan: -15, chorus: 0, echo: 50, reverb: 20,
     effect: {type: "crush", amount: 70, mix: 60}, moves: none, grows: none,
   },
   lead: {
-    sound: {"SYNC LEAD": 2, "BOWED METAL": 2, "FM BELL": 1},
+    sound: {"Sync lead": 2, "Bowed metal, sampled": 2, "FM bell": 1},
     line: [[[4, 5, 8], [12, 4, 4]], [[0, 1, 1], [3, 5, 1], [6, 1, 1], [9, 5, 1], [12, 1, 1], [15, 5, 1]], [[7, 1, 1], [15, 2, 1]]],
     sings: "DEADPAN", level: -2, pan: 10, echo: 40, reverb: 50,
     effect: {type: "flanger", amount: 40, mix: 90}, moves: {shape: "vibrato", depth: 1},

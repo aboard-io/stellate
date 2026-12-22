@@ -8,12 +8,14 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { analyse, brightness } from '../tools/piano_measure.mjs';
 import { modelEngine, modelRelease, modelPedal } from '../tools/piano_release.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
 const wasmBinary = read('s88engine.wasm'), block = 128, rate = 48000;
 const patches = JSON.parse(read('presets/patches.json'));
-const GRAND = patches.find(p => p.name === 'MODEL GRAND').patch;
+const GRAND = named(patches, 'Grand piano, model').patch;
 assert(GRAND, 'MODEL GRAND is a factory patch');
 assert.deepEqual(GRAND.ops.filter(o => o.type !== 'OFF').map(o => o.type), ['PIANO'], 'MODEL GRAND is the PIANO kind alone');
 assert(GRAND.ops.every(o => !o.sample), 'MODEL GRAND plays no samples');

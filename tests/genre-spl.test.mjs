@@ -66,7 +66,7 @@ ok('every record reads back as its script\'s map (' + genres.size + ')');
   assert.deepEqual(made.errors, undefined, JSON.stringify(made.errors));
   assert.deepEqual(G.differ(h, G.blend(h, h, 40)), {}, 'a genre blended with itself is itself');
   assert.ok(G.likeness(h, m) < G.likeness(h, j)); assert.equal(G.likeness(h, h), 0);
-  const r = await G.run('let genre = {name: "MIX", from: "HOUSE", blend: {JAZZ: 30}, tempo: [110, 130], drums: {never: {clap: [4, 12]}, always: {rim: [3]}}, form: {energy: [10, 90, 30]}, texture: {sound: "GLASS PAD", line: [[0, 1, 16]]}, chords: {sound: {"FM ORGAN": 1, "GRAND PIANO": 1}}}', o);
+  const r = await G.run('let genre = {name: "MIX", from: "HOUSE", blend: {JAZZ: 30}, tempo: [110, 130], drums: {never: {clap: [4, 12]}, always: {rim: [3]}}, form: {energy: [10, 90, 30]}, texture: {sound: "Glass pad", line: [[0, 1, 16]]}, chords: {sound: {"FM organ": 1, "Grand piano, sampled": 1}}}', o);
   assert.deepEqual(r.errors, []); B.setOwnGenres([Object.assign(r.genre, { family: 'HOUSE', x: 0, y: 0, kin: [] })]);
   const songs = Array.from({ length: 12 }, (_, s) => B.build(null, { genre: 'MIX', seed: s + 1 }));
   assert.ok(new Set(songs.map(s => s.bpm)).size > 4); assert.equal(new Set(songs.map(s => s.tracks[s.band.members[2]].sound)).size, 2);

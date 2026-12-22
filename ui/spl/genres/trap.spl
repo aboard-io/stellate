@@ -27,14 +27,14 @@ let genre = {
     level: -8, effect: {type: "warm", amount: 50, mix: 70},
   },
   chords: {
-    sound: {"TUBULAR BELLS": 3, "MUSIC BOX": 2, "UPRIGHT PIANO": 3, PIZZICATO: 2},
+    sound: {"Tubular bells, sampled": 3, "Music box, sampled": 2, "Upright piano, sampled": 3, "Pizzicato, sampled": 2},
     player: "BELLS",
     line: [[[0, 5, 1], [6, 5, 1], [10, 7, 2]], [[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 3, 2], [8, 6, 2], [10, 5, 2], [12, 3, 4]], [[0, 8, 3], [3, 7, 3], [6, 5, 10]]],
     plays: "line", level: -2, pan: -12, echo: 40, reverb: 40, effect: none, moves: none,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {
-    sound: {FLUTE: 3, "VOX LEAD": 5}, player: "FLUTE",
+    sound: {"Flute, sampled": 3, "Lead singer, sung": 5}, player: "FLUTE",
     line: [[0, 5, 1], [1, 5, 1], [7, 4, 1], [8, 1, 1], [9, 1, 1], [13, 3, 1], [14, 4, 2]],
     level: -27, pan: 12, echo: 30, reverb: 45, grows: none,
   },

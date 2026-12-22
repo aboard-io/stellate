@@ -17,7 +17,7 @@ let genre = {
     level: 5, reverb: 2,
   },
   chords: {
-    sound: "CHORUS PAD", player: "PAD",
+    sound: "Chorus pad", player: "PAD",
     line: [[2, 1, 1], [6, 5, 1], [10, 6, 1], [14, 1, 1]],
     level: 9, pan: 0, reverb: 34,
   },

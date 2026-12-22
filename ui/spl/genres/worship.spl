@@ -19,12 +19,12 @@ let genre = {
     level: 7, reverb: 27, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "FAT BASS",
+    sound: "Fat saw bass",
     line: [[0, 1, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [24, 3, 2], [28, 2, 2]],
     level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
+    sound: "Clean guitar, sampled", player: "GUITAR",
     line: [[6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: "clean", level: 27, dark: 1, pan: -2, chorus: 15, echo: 0, effect: none, grows: none,
   },

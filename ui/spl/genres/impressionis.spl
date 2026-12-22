@@ -14,17 +14,17 @@ let genre = {
   },
   drums: {reverb: 19},
   bass: {
-    sound: "CONTRABASS", player: "UPRIGHT",
+    sound: "Low cello, sampled", player: "UPRIGHT",
     line: [[0, 1, 1], [2, 1, 1], [7, 5, 1], [8, 2, 1], [13, 2, 1], [14, 2, 1]],
     reverb: 26,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[0, 1, 1], [4, 3, 1]],
     level: -8, pan: -1, reverb: 34, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: "Flute, sampled", player: "FLUTE",
     line: [[0, 4, 1], [5, 3, 1], [6, 2, 1], [8, 3, 1], [10, 3, 1], [11, 2, 4], [15, 1, 1]],
     level: -27, pan: 20, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
   },

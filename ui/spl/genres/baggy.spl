@@ -21,7 +21,7 @@ let genre = {
     walks: true, level: 13, reverb: 0,
   },
   chords: {
-    sound: "FM ORGAN", player: "STRINGS",
+    sound: "FM organ", player: "STRINGS",
     line: [[2, 7, 1], [10, 7, 1], [14, 1, 1]],
     level: 6, pan: 0, reverb: 32,
   },

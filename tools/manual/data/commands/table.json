@@ -1,0 +1,348 @@
+{
+ "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
+ "intro": "The commands act on the set that the TABLE page shows. `table.set` chooses it by its number in the list of [wavetable sets](ref-wavetables.md), counted from 0. The song's own sets come after the sets of the program.\n\nA set of the program does not change. A command that edits a frame first copies the set to a set of the song, called USER 1, USER 2 and so on, and edits the copy. A song holds 64 sets.\n\nFrames are counted from 0. A frame has 256 numbers. The operator that `table.use` and the path commands act on is the one that `op.select` selected.",
+ "guide": [
+  "cubes",
+  "sound",
+  "sound#draw-the-wave"
+ ],
+ "args": {
+  "f": "The frame, counted from 0."
+ },
+ "commands": {
+  "table.set": {
+   "about": "Chooses the wavetable set that the TABLE page shows and the other commands act on. It does not change the operator.",
+   "args": {
+    "value": "The place in the list of sets, counted from 0. A number past the end gives the last set."
+   },
+   "example": "track.select t=2\ntable.set value=36",
+   "see": [
+    "table.use",
+    "op.table",
+    "table.new"
+   ]
+  },
+  "table.new": {
+   "about": "Adds a set to the song with one frame, a sine, and shows it.",
+   "needs": "fewer than 64 sets in the song",
+   "example": "table.new",
+   "see": [
+    "table.addFrame",
+    "table.newCube",
+    "table.put",
+    "table.copy"
+   ]
+  },
+  "table.copy": {
+   "about": "Copies the set shown to a new set of the song, which you can then edit.",
+   "needs": "a cube of up to 4 frames a side, or a row of up to 4 frames",
+   "notes": "To edit a longer row, use the command that changes it. It makes the copy itself.",
+   "example": "table.set value=36\ntable.copy",
+   "see": [
+    "table.new",
+    "table.rename",
+    "table.delete"
+   ]
+  },
+  "table.rename": {
+   "about": "Names the set shown. Every operator that plays the set follows the new name.",
+   "args": {
+    "value": "The new name, up to 10 characters. A name that another set of the song has changes nothing."
+   },
+   "needs": "a set of the song. The sets of the program keep their names",
+   "example": "table.new\ntable.rename value=\"GLASS\"",
+   "see": [
+    "table.new",
+    "table.copy"
+   ]
+  },
+  "table.delete": {
+   "about": "Deletes the set shown from the song.",
+   "needs": "a set of the song",
+   "example": "table.new\ntable.delete",
+   "see": [
+    "table.new",
+    "table.delFrame"
+   ]
+  },
+  "table.use": {
+   "about": "Puts the set shown on the selected operator. An operator of another kind becomes a TABLE operator.",
+   "example": "track.select t=2\ntable.set value=36\ntable.use",
+   "see": [
+    "op.table",
+    "op.shape",
+    "table.place"
+   ]
+  },
+  "table.view": {
+   "about": "Chooses how the TABLE page shows the set.",
+   "args": {
+    "v": "0 DRAW, where you draw a frame. 1 3D, the frames one behind another. 2 CUBE. 3 GRID, the frames flat, one layer at a time. 4 GALLERY, ready cubes to try."
+   },
+   "ranges": {
+    "v": "0 to 4"
+   },
+   "example": "table.set value=36\ntable.view v=2",
+   "see": [
+    "cube.view",
+    "table.layer",
+    "table.drawFrame"
+   ]
+  },
+  "table.tool": {
+   "about": "Chooses the brush that draws on a frame.",
+   "args": {
+    "v": "0 is a smooth brush, 1 draws sixteen flat steps, and 2 is a pencil."
+   },
+   "ranges": {
+    "v": "0 to 2"
+   },
+   "example": "table.view v=0\ntable.tool v=1",
+   "see": [
+    "table.draw",
+    "table.view"
+   ]
+  },
+  "table.shape": {
+   "about": "Replaces the selected frame with a plain wave.",
+   "args": {
+    "name": "`\"SINE\"`, `\"SAW\"`, `\"SQUARE\"`, `\"TRIANGLE\"` or `\"NOISE\"`."
+   },
+   "example": "table.new\ntable.shape name=\"SQUARE\"",
+   "see": [
+    "table.harmonics",
+    "table.draw",
+    "table.frameOp"
+   ]
+  },
+  "table.frameOp": {
+   "about": "Changes the whole of the selected frame in one step.",
+   "args": {
+    "kind": "`\"NORM\"` centers the wave and makes it as loud as it can be. `\"INV\"` turns it upside down. `\"REV\"` plays it backward."
+   },
+   "example": "table.new\ntable.shape name=\"SAW\"\ntable.frameOp kind=\"REV\"",
+   "see": [
+    "table.shape",
+    "table.draw"
+   ]
+  },
+  "table.frame": {
+   "about": "Selects a frame of the set. The drawing commands act on it.",
+   "example": "table.set value=30\ntable.frame f=3",
+   "see": [
+    "table.drawFrame",
+    "table.page"
+   ]
+  },
+  "table.page": {
+   "about": "Shows the next or the previous page of frames, and selects the first frame on it.",
+   "args": {
+    "d": "1 for the next page, -1 for the previous one.",
+    "per": "The number of frames on a page. The TABLE page uses 16."
+   },
+   "needs": "a set with more frames than one page",
+   "example": "table.set value=36\ntable.page d=1 per=16",
+   "see": [
+    "table.frame",
+    "table.layer"
+   ]
+  },
+  "table.addFrame": {
+   "about": "Adds a frame at the end of the set, a copy of the last one, and selects it.",
+   "needs": "a set of the song with fewer than 8 frames",
+   "example": "table.new\ntable.addFrame\ntable.shape name=\"SAW\"",
+   "see": [
+    "table.dupFrame",
+    "table.delFrame",
+    "table.new"
+   ]
+  },
+  "table.dupFrame": {
+   "about": "Puts a copy of the selected frame after it, and selects the copy.",
+   "needs": "a row of fewer than 8 frames",
+   "example": "table.new\ntable.dupFrame",
+   "see": [
+    "table.addFrame",
+    "table.moveFrame"
+   ]
+  },
+  "table.delFrame": {
+   "about": "Deletes the selected frame.",
+   "needs": "a row of 2 frames or more. A cube keeps all its frames",
+   "example": "table.set value=30\ntable.delFrame",
+   "see": [
+    "table.dupFrame",
+    "table.delete"
+   ]
+  },
+  "table.moveFrame": {
+   "about": "Moves the selected frame one place later. It changes places with the frame after it.",
+   "needs": "a row, with the selected frame not the last",
+   "example": "table.set value=30\ntable.frame f=0\ntable.moveFrame",
+   "see": [
+    "table.frame",
+    "table.dupFrame"
+   ]
+  },
+  "table.draw": {
+   "about": "Replaces a frame with 256 numbers given as text. The page uses it when you draw with the mouse.",
+   "args": {
+    "data": "The 256 numbers in base64, each one a byte from -127 to 127."
+   },
+   "notes": "From a script, `table.put` is simpler to use: it takes numbers.",
+   "example": "table.new\nlet high = join(list(42, \"f39/\"))\nlet low = join(list(42, \"gYGB\"))\ntable.draw f=0 data=high + \"f3+B\" + low + \"gQ==\"",
+   "see": [
+    "table.put",
+    "table.harmonics",
+    "table.tool"
+   ]
+  },
+  "table.harmonics": {
+   "about": "Replaces a frame with a wave made of harmonics, each at a level you give.",
+   "args": {
+    "hs": "The levels of up to 16 harmonics, 0 to 1. The first is the note itself, the second an octave up, and so on."
+   },
+   "example": "table.new\ntable.harmonics f=0 hs=[1, 0, 0.33, 0, 0.2]",
+   "see": [
+    "table.shape",
+    "table.put",
+    "op.partial"
+   ]
+  },
+  "table.put": {
+   "about": "Writes a whole set from a script. A set of the song that has the name already is replaced.",
+   "args": {
+    "name": "The name of the set, 1 to 10 characters. It cannot be the name of a set of the program.",
+    "frames": "The frames, 1 to 64 of them. Each is a list of 256 numbers from -1 to 1.",
+    "dims": "The sides of a cube, as `[x, y, z]`, with at most 4 frames a side. Without it, the frames are a row."
+   },
+   "example": "def saw(i)\n  return 1 - i / 128\nend\ndef square(i)\n  return i < 128 ? 1 : -1\nend\ntable.put name=\"TWO WAVES\" frames=[map(range(256), saw), map(range(256), square)]",
+   "see": [
+    "table.new",
+    "table.harmonics",
+    "cube.make",
+    "cubes#build-your-own"
+   ]
+  },
+  "table.newCube": {
+   "about": "Makes a cube from the frames of the set shown, and shows it. When the frames run out, they start again. A TABLE operator that is selected plays the cube.",
+   "args": {
+    "size": "The number of frames along each side. Without it, 2, which takes the first 8 frames."
+   },
+   "ranges": {
+    "size": "2 to 4"
+   },
+   "needs": "fewer than 64 sets in the song",
+   "example": "track.select t=2\ntable.set value=30\ntable.newCube size=2",
+   "see": [
+    "table.put",
+    "morph.aimPoint",
+    "cubes"
+   ]
+  },
+  "table.drawFrame": {
+   "about": "Selects a frame and opens it in the DRAW view.",
+   "example": "table.set value=30\ntable.drawFrame f=2",
+   "see": [
+    "table.frame",
+    "table.view",
+    "table.tool"
+   ]
+  },
+  "table.morphTo": {
+   "about": "Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. Outside AIM it starts a new path.",
+   "example": "track.select t=2\ntable.set value=30\ntable.use\ntable.morphTo f=7",
+   "see": [
+    "table.aimAt",
+    "morph.on",
+    "table.playFrom"
+   ]
+  },
+  "table.playFrom": {
+   "about": "Sets the place in the set where the selected operator starts, on a frame.",
+   "example": "track.select t=2\ntable.set value=30\ntable.playFrom f=3",
+   "see": [
+    "table.place",
+    "table.morphTo"
+   ]
+  },
+  "table.aim": {
+   "about": "Starts AIM, where each click on a frame adds a leg to the path of the selected operator. Used again, it ends AIM.",
+   "example": "track.select t=2\ntable.set value=30\ntable.aim",
+   "see": [
+    "table.aimAt",
+    "morph.clear",
+    "table.back"
+   ]
+  },
+  "table.back": {
+   "about": "Ends AIM if it is on. If not, it goes to the SOUND page, as the Escape key does.",
+   "example": "track.select t=2\ngo.table\ntable.back",
+   "see": [
+    "table.aim",
+    "op.toTable"
+   ]
+  },
+  "table.aimAt": {
+   "about": "Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.",
+   "example": "track.select t=2\ntable.set value=30\ntable.use\ntable.aimAt f=7\ntable.aimAt f=2",
+   "see": [
+    "morph.aimPoint",
+    "table.morphTo",
+    "morph.time"
+   ]
+  },
+  "table.place": {
+   "about": "Moves the selected operator to a place between the frames. An operator that does not play the set starts to play it.",
+   "args": {
+    "x": "The place along X, where 0 is the first frame and 127 the last.",
+    "y": "The place along Y in a cube. Without it, Y stays."
+   },
+   "ranges": {
+    "x": "0 to 127",
+    "y": "0 to 127"
+   },
+   "example": "track.select t=2\ntable.set value=36\ntable.place x=64 y=20",
+   "see": [
+    "table.playFrom",
+    "op.value",
+    "table.use"
+   ]
+  },
+  "table.layer": {
+   "about": "Chooses the layer of a cube that the GRID view shows.",
+   "args": {
+    "value": "The layer along Z, counted from 0."
+   },
+   "needs": "a cube",
+   "example": "table.set value=36\ntable.layer value=2",
+   "see": [
+    "table.view",
+    "table.page"
+   ]
+  },
+  "table.open": {
+   "about": "Selects a track and opens the set of its first TABLE operator on the TABLE page.",
+   "args": {
+    "t": "The track, counted from 0."
+   },
+   "needs": "a track with a TABLE operator that is not in DRUMS",
+   "example": "table.open t=2",
+   "see": [
+    "op.toTable",
+    "table.view"
+   ]
+  },
+  "table.cube": {
+   "about": "Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. A new track plays the cube, or the same track when the song has no room for another.",
+   "needs": "a track in POLY or MONO, and fewer than 16 recorded cubes in the song",
+   "changes": "the song's list `cubes`",
+   "example": "track.select t=2\ntable.cube",
+   "see": [
+    "audio.cube",
+    "sample.resample",
+    "cubes"
+   ]
+  }
+ }
+}

@@ -21,12 +21,12 @@ let genre = {
     level: 8, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "SUB BASS", player: "SUB BASS",
+    sound: "Sub bass", player: "SUB BASS",
     line: [[0, 1, 8], [8, 1, 4], [12, 5, 2], [16, 1, 8], [24, 7, 4], [28, 5, 2]],
     level: 15, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "SOFT PAD", player: "PAD",
+    sound: "Soft saw pad", player: "PAD",
     line: [[0, 3, 10], [10, 5, 6]],
     level: -21, pan: -23, chorus: 30, echo: 15, reverb: 24, effect: none,
     moves: {shape: "tremolo", depth: 15, every: "1/8"},

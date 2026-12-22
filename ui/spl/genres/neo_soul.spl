@@ -21,12 +21,12 @@ let genre = {
     level: 1, dark: 0, reverb: 20, effect: {type: "crush", amount: 75, mix: 40},
   },
   bass: {
-    sound: "FINGER BASS", player: "BASS",
+    sound: "Finger bass, sampled", player: "BASS",
     line: [[0, 1, 2], [4, 5, 2], [7, 3, 1], [10, 1, 2], [13, 6, 1], [16, 1, 2], [20, 5, 2], [23, 7, 1], [26, 5, 2], [29, 3, 1]],
     slides: false, reverb: 0, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
+    sound: "Tine piano, FM", player: "TINES",
     line: [[0, 3, 4], [4, 5, 4], [8, 3, 4], [12, 4, 4]],
     level: -11, pan: -12, chorus: 30, echo: 15, reverb: 40, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},

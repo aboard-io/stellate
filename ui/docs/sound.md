@@ -1,12 +1,107 @@
-# A sound from four operators
+# The sound of a track
 
-<!-- Sounds 1 -->
+<!-- guide -->
 
-Every sound in the Studio starts as four operators: small sources of tone that you hear, or that bend one another. This page builds one up, draws its waves with a few lines of arithmetic, and shapes a note from start to end.
+The sound of a track is four operators, a filter, and envelopes that shape each note. An operator is a source of tone, such as a wave, a string model or a recording. A sound can also have LFOs, a chip and a driver, which move its values.
 
-## One wave
+## Purpose
 
-The plainest operator is an oscillator. It repeats one shape as many times a second as the note asks. SHAPE changes some of the waves as they play, and UNISON plays several, a little out of tune.
+This chapter covers the parts that every sound has. It describes the row **Sound & Mix** in the Studio, then the SOUND page of the full machine, where the operators are.
+
+To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
+
+## The sound in the Studio
+
+![The row Sound & Mix of a track: 1 the sound, 2 the wave set and the cube, 3 the filter, 4 the envelope of operator A, 5 the envelope of the filter, 6 the effects and the mix](img/sound-row.png)
+
+The first line shapes the sound. The second line has the effects, the EQ, the pan and the sends, which [Mixing](mixing.md) describes.
+
+Table: The controls of the sound row
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| Name of the sound | | | Opens the menu of presets. |
+| **PLAY** | | | Plays one note. |
+| **MONO**, **POLY** | | | Changes between one note at a time and chords. |
+| **N9 SYNTH** | | | Makes operator A a Neural 9 model, and the algorithm LAYER. See [Models](models.md#neural-9). |
+| Wave set | | | Chooses the wave set of operator A. It becomes a table operator. |
+| **X**, **Y**, **Z**, **3D** | On, off | Off | Connects LFO 1, 2 or 3, or all three, to an axis of the cube. |
+| Cube | 0 to 127 | | Sets the place in the wave set. See [Cubes](cubes.md). |
+| **CUT** | 0 to 127 | 100 | Sets the cutoff of the filter. |
+| **RES** | 0 to 127 | 20 | Sets the resonance of the filter. |
+| **DRIVE** | 0 to 100% | 0% | Drives the signal into the filter. |
+| **GRIT** | 0 to 100% | 0% | Adds rough distortion. |
+| **AMP** | | | Shapes the level of operator A over the note. |
+| **FLT** | | | Shapes the cutoff over the note. |
+| **AMT** | −127 to 127 | 0 | Sets how far the filter envelope moves the cutoff. A negative value closes it. |
+| **KEY** | 0 to 100% | 30% | Makes high notes brighter than low ones. |
+
+Drag a knob up or down to turn it. Hold Shift for fine steps, and double-click to go back to the default.
+
+> **Note:** The defaults are those of a control that you double-click. A preset sets values of its own.
+
+## The operators and the algorithms
+
+![The SOUND page of the full machine: 1 the presets and SAVE, 2 the algorithms, 3 the card of operator A, 4 the kind of the operator, 5 its envelope, 6 the filter and the voice](img/sound-machine.png)
+
+The four operators have the letters A, B, C and D. The Studio shows operator A. To see all four, open the full machine, which is the page `machine.html` at the address of the Studio, and click the tab **SOUND**.
+
+An algorithm says how the operators are joined. An operator is either heard or used as a modulator, which means that it bends the wave of another operator. In TWO PAIRS, A bends B, and C bends D, so B and D are heard. In LAYER, all four are heard side by side. [The algorithms](ref/ref-algorithms.md) shows all 12.
+
+Table: The card of an operator
+
+| Control | Range | Function |
+| --- | --- | --- |
+| Picture at the left | | Opens the kinds of operator. [Operators](ref/ref-operators.md) describes each one. |
+| Star | | Opens sounds for this operator alone. |
+| **LEVEL** | 0 to 100 | Sets the level. On a modulator, sets how strongly it bends the other wave. |
+| Ratio | ×0.25 to ×16 | Sets the pitch of the operator as a multiple of the note. |
+| **FIXED** | On, off | Keeps the operator at one pitch in Hz for every key. |
+| **FINE** | | Changes the pitch by small steps. |
+| **MORPH** | | Moves the place in the wave set during the note. |
+| **MANGLE** | | Opens the [mangles](mangles.md) of this operator. |
+
+Table: The VOICE panel
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **FILTER** | | Chooses the [filter](filters.md). |
+| **SHAPE** | 0 to 127 | Changes the character of a filter that has a shape. |
+| **DRIVE** | 0 to 100 | Drives the signal into the filter. |
+| **KEY** | 0 to 100% | Makes the cutoff follow the key. |
+| **GLIDE** | 0 to 1000 ms | Sets the slide between notes. See [Mono, poly and glide](tracks.md#mono-poly-and-glide). |
+| **ACCENT** | 0 to 100% | Sets how much more an accented note does. |
+| **WIDE** | 0 to 100% | Spreads the voices from left to right. |
+| **LEVEL** | 0 to 100 | Sets the level of the whole sound. |
+
+## Shaping a note with an envelope
+
+An envelope has four stages. The attack is the rise to full level, the decay is the fall to the sustain level, and the release is the fall after the key goes up.
+
+To shape the envelope in the Studio:
+
+1. Click **Sound & Mix** on the track.
+2. Drag the amber handle, in the picture with **AMP**, to the right for a slower attack.
+   The line under the picture shows the time.
+3. Drag the blue handle to set the decay and the sustain level.
+4. Drag the red handle to set the release.
+5. Click **PLAY** to hear one note.
+
+The AMP envelope is that of operator A. In an algorithm where A is a modulator, it changes the tone and not the level. The other operators have their envelopes on their cards in the full machine.
+
+**MSEG** changes the four stages into a line of 2 to 16 points.
+
+To draw an envelope of points:
+
+1. Click **MSEG** over the envelope.
+2. Double-click an empty place in the picture to add a point.
+   The line goes through the new point.
+3. Drag a point to move it.
+4. Right-click a point to remove it.
+
+**PLK** and **SWL** set the points to a pluck and to a swell, and **+PT** adds one point.
+
+The next two cells compare five envelopes on one wave. The menu chooses the envelope.
 
 ```spl
 use "songs"
@@ -22,129 +117,6 @@ let wave_ = choice("wave_", "Wave", ["SINE", "TRIANGLE", "SAW", "PULSE", "TRIANG
 let many = slider("many", "How many", 1, 7, 1)
 let apart = slider("apart", "How far apart", 0, 60, 14)
 ```
-
-```spl scope
-song.init
-song.name value="ONE WAVE"
-song.bpm value=104
-bench()
-op.kind k=0 type="OSC"
-op.value k=0 key="wave" value=wave_.value
-op.value k=0 key="unison" value=many.value
-op.value k=0 key="detune" value=apart.value
-tune()
-```
-
-## One wave bending another
-
-In frequency modulation one operator is not heard. It pushes the pitch of another back and forth, faster than you can follow, and that makes new tones. The RATIO between them sets which. LEVEL sets how many.
-
-The operators are joined by an algorithm. This is the one called TWO PAIRS: A bends B, and C bends D. You hear B and D.
-
-```spl
-let r1 = slider("r1", "Ratio of A, by its place in the list", 0, 19, 3)
-let l1 = slider("l1", "Level of A", 0, 100, 55)
-let r2 = slider("r2", "Ratio of C, by its place in the list", 0, 19, 12)
-let l2 = slider("l2", "Level of C", 0, 100, 30)
-let die = slider("die", "How fast A and C die away, ms", 30, 3000, 600)
-let own = slider("own", "A bends itself", 0, 100, 0)
-```
-
-```spl scope
-song.init
-song.name value="TWO PAIRS"
-song.bpm value=104
-bench()
-sound.algo value=2
-for k in range(4)
-  op.kind k=k type="FM"
-  env.value where="op" k=k key="a" value=0
-  env.value where="op" k=k key="s" value=k % 2 == 0 ? 0 : 30
-  env.value where="op" k=k key="d" value=k % 2 == 0 ? die.value : 1800
-end
-op.value k=0 key="ratio" value=r1.value
-op.value k=0 key="level" value=l1.value
-op.value k=0 key="fb" value=own.value
-op.value k=2 key="ratio" value=r2.value
-op.value k=2 key="level" value=l2.value
-tune()
-let list_ = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]
-say "A runs at " + list_[r1.value] + " times the note, C at " + list_[r2.value]
-```
-
-Whole numbers sound like instruments. The ones between sound like bells and bits of metal.
-
-## Sixteen sines
-
-Any steady tone is a sum of sines at one, two, three times the note and so on. An ADD operator lets you draw how much of each. Here a rule draws them.
-
-```spl
-let slope = slider("slope", "How fast they fall away", 0, 30, 10)
-let odd = slider("odd", "Even ones, percent", 0, 100, 100)
-let bump = slider("bump", "A bump at", 1, 16, 5)
-let partials = []
-for h in range(1, 17)
-  let v = 100 / pow(h, slope.value / 10)
-  if h % 2 == 0
-    v = v * odd.value / 100
-  end
-  push(partials, round(min(100, v + (abs(h - bump.value) < 1 ? 60 : 0))))
-end
-partials
-```
-
-```spl scope
-song.init
-song.name value="SIXTEEN SINES"
-song.bpm value=104
-bench()
-op.kind k=0 type="ADD"
-for v in partials as h
-  op.partial k=0 h=h value=v
-end
-tune()
-```
-
-## Draw the wave
-
-A wave is a list of numbers between -1 and 1, and you can work out any list you like. A table holds several waves in a row and the operator can stand between two of them. This one goes from a sine to something you fold.
-
-```spl
-let fold_ = slider("fold_", "Folds in the last wave", 1, 9, 4)
-let lean = slider("lean", "Lean", 0, 100, 30)
-let frames = []
-for f in range(8)
-  let w = []
-  for i in range(256)
-    let p = pow(i / 256, 1 + lean.value / 100)
-    push(w, sin(sin(p * 6.2832) * (1 + (fold_.value - 1) * f / 7) * 1.5708))
-  end
-  push(frames, w)
-end
-frames[7]
-```
-
-```spl scope
-song.init
-song.name value="MY OWN TABLE"
-song.bpm value=104
-table.put name="FOLDED" frames=frames
-bench()
-op.shape k=0 table="FOLDED" x=0
-lfo.shape k=0 value=1
-lfo.sync k=0 value=15
-mod.wire src="LFO 1" dst="TABLE X" amt=60
-op.value k=0 key="pos" value=60
-patch.value key="filter" value=1
-patch.value key="cut" value=110
-tune()
-```
-
-The table is part of the song now, under the name FOLDED, and any track can use it. A table can also have three directions; that is [a cube](cubes.md).
-
-## The life of a note
-
-Every operator has an envelope: how long the note takes to arrive, to settle, where it settles, and how long it takes to go. The same wave can be a harp or an organ.
 
 ```spl
 let life = choice("life", "Like", ["A PLUCK", "AN ORGAN", "A BOW", "A BREATH", "YOUR OWN"], 0)
@@ -171,9 +143,161 @@ tune()
 say "attack " + e[0] + ", decay " + e[1] + ", sustain " + e[2] + ", release " + e[3]
 ```
 
-## Layers
+Listen to the start and the end of each note. A PLUCK stops while the key is still down, and A BREATH is slow to arrive and to go.
 
-With the algorithm LAYER you hear all four operators side by side, and each can be of another kind. This is a pluck, a pad, a low sine and a little air.
+## Choosing an algorithm and operators
+
+To build a sound from operators in the full machine:
+
+1. Click the tab **SOUND**.
+2. Click the track in the list at the left.
+3. Click **INIT** to start from one plain operator.
+4. Click a picture in the row of algorithms.
+   The name of the algorithm appears under the row.
+5. Click the picture at the left of a card.
+   The kinds of operator appear. The small number is the cost in voice slots.
+6. Click a kind.
+   The card shows the controls of that kind.
+7. Drag **LEVEL** on each card to balance them.
+
+## One wave
+
+An oscillator repeats one shape at the pitch of the note. The next cell plays the wave that you choose. `unison` plays several copies, and `detune` sets how far apart their pitches are.
+
+```spl
+let wave_ = choice("wave_", "Wave", ["SINE", "TRIANGLE", "SAW", "PULSE", "TRIANGLE & SAW", "PULSE & SAW", "WHITE NOISE", "METAL"], 2)
+let many = slider("many", "Copies", 1, 7, 1)
+let apart = slider("apart", "Detune", 0, 60, 14)
+```
+
+```spl scope
+song.init
+song.name value="ONE WAVE"
+song.bpm value=104
+bench()
+op.kind k=0 type="OSC"
+op.value k=0 key="wave" value=wave_.value
+op.value k=0 key="unison" value=many.value
+op.value k=0 key="detune" value=apart.value
+tune()
+```
+
+Listen for the number of harmonics: a sine has one, a saw has them all. With several copies the level beats slowly. [Oscillator waves](ref/ref-waves.md) lists every wave.
+
+## One wave that bends another
+
+In frequency modulation (FM), a modulator moves the pitch of another operator very fast. The ear hears new harmonics and not a moving pitch. The ratio of the two pitches sets which harmonics, and the level of the modulator sets how many.
+
+The next cells use TWO PAIRS. The ratio sliders count places in the list of ratios, and the cell says which ratio you have.
+
+```spl
+let r1 = slider("r1", "Ratio of A, its place in the list", 0, 19, 3)
+let l1 = slider("l1", "Level of A", 0, 100, 55)
+let r2 = slider("r2", "Ratio of C, its place in the list", 0, 19, 12)
+let l2 = slider("l2", "Level of C", 0, 100, 30)
+let die = slider("die", "Decay of A and C, ms", 30, 3000, 600)
+let own = slider("own", "Feedback of A", 0, 100, 0)
+```
+
+```spl scope
+song.init
+song.name value="TWO PAIRS"
+song.bpm value=104
+bench()
+sound.algo value=2
+for k in range(4)
+  op.kind k=k type="FM"
+  env.value where="op" k=k key="a" value=0
+  env.value where="op" k=k key="s" value=k % 2 == 0 ? 0 : 30
+  env.value where="op" k=k key="d" value=k % 2 == 0 ? die.value : 1800
+end
+op.value k=0 key="ratio" value=r1.value
+op.value k=0 key="level" value=l1.value
+op.value k=0 key="fb" value=own.value
+op.value k=2 key="ratio" value=r2.value
+op.value k=2 key="level" value=l2.value
+tune()
+let list_ = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16]
+say "A runs at " + list_[r1.value] + " times the note, C at " + list_[r2.value]
+```
+
+Whole ratios give a clear pitch. Ratios such as 2.5 and 3.5 give the uneven partials of a bell.
+
+## A tone from partials
+
+An ADD operator makes a tone from 16 sines at 1, 2, 3 and more times the note. The first cell works out their levels, and the second plays them.
+
+```spl
+let slope = slider("slope", "Fall of the levels", 0, 30, 10)
+let odd = slider("odd", "Even partials, percent", 0, 100, 100)
+let bump = slider("bump", "Louder partial", 1, 16, 5)
+let partials = []
+for h in range(1, 17)
+  let v = 100 / pow(h, slope.value / 10)
+  if h % 2 == 0
+    v = v * odd.value / 100
+  end
+  push(partials, round(min(100, v + (abs(h - bump.value) < 1 ? 60 : 0))))
+end
+partials
+```
+
+```spl scope
+song.init
+song.name value="SIXTEEN SINES"
+song.bpm value=104
+bench()
+op.kind k=0 type="ADD"
+for v in partials as h
+  op.partial k=0 h=h value=v
+end
+tune()
+```
+
+With no even partials the tone is hollow. The louder partial is heard as a pitch of its own when you move its slider.
+
+## A wave from numbers
+
+A wave is a list of numbers from −1 to 1. A table holds up to 8 waves in a row, and the operator plays any place between two of them. The next cell makes 8 waves that go from a sine to a folded sine, and shows the last.
+
+```spl
+let fold_ = slider("fold_", "Folds in the last wave", 1, 9, 4)
+let lean = slider("lean", "Lean", 0, 100, 30)
+let frames = []
+for f in range(8)
+  let w = []
+  for i in range(256)
+    let p = pow(i / 256, 1 + lean.value / 100)
+    push(w, sin(sin(p * 6.2832) * (1 + (fold_.value - 1) * f / 7) * 1.5708))
+  end
+  push(frames, w)
+end
+frames[7]
+```
+
+The next cell stores the waves in the song as the table FOLDED, and an LFO moves the place.
+
+```spl scope
+song.init
+song.name value="MY OWN TABLE"
+song.bpm value=104
+table.put name="FOLDED" frames=frames
+bench()
+op.shape k=0 table="FOLDED" x=0
+lfo.shape k=0 value=1
+lfo.sync k=0 value=15
+mod.wire src="LFO 1" dst="TABLE X" amt=60
+op.value k=0 key="pos" value=60
+patch.value key="filter" value=1
+patch.value key="cut" value=110
+tune()
+```
+
+Listen for harmonics that come and go slowly. [Cubes](cubes.md) covers tables with two and three directions.
+
+## Playing four operators as layers
+
+With LAYER, each operator is a layer of a different kind. The next cells play a plucked string, a wide saw, a low sine and noise.
 
 ```spl
 let pluck_ = slider("pluck_", "Pluck", 0, 100, 80)
@@ -203,12 +327,34 @@ end
 tune()
 ```
 
-There are many more kinds of operator: a string that is bowed, a reed, a piano, a singer. [Models](models.md) and [voices](voices.md) are about those.
+Move one slider at a time to hear what each layer adds.
 
-## Try this
+## In SPL
 
-In [Draw the wave](#draw-the-wave) replace the line that starts `push(w,` with one of your own. `push(w, i < 128 + f * 14 ? 1 : -1)` is a pulse that gets thinner. `push(w, floor(sin(p * 6.2832) * (9 - f)) / (9 - f))` is a sine made of steps.
+The cells of this chapter use these commands. The number `k` is the operator, 0 to 3 for A to D.
 
-- [A track's sound in the Studio](#/track/2?rows=2.sound).
-- [The filters](filters.md) come after the operators.
-- [Modulation](modulation.md) makes all of it move.
+Table: The commands of a sound
+
+| Command | Function |
+| --- | --- |
+| [`sound.init`](ref/cmd-sound.md#sound-init) | Starts the sound of the track from one plain operator. |
+| [`sound.algo`](ref/cmd-sound.md#sound-algo) | Chooses the algorithm, 0 to 11. |
+| [`op.kind`](ref/cmd-op.md#op-kind) | Chooses the kind of an operator. |
+| [`op.value`](ref/cmd-op.md#op-value) | Sets one value of an operator. |
+| [`patch.value`](ref/cmd-view.md#patch-value) | Sets one value of the whole sound, such as `cut`. |
+| [`env.value`](ref/cmd-modulation.md#env-value) | Sets one stage of an envelope. |
+| [`sound.keep`](ref/cmd-sound.md#sound-keep) | Saves the sound under a name. |
+
+## Notes
+
+- An operator costs from 1 to 12 voice slots a note. A sound that costs a lot plays fewer notes at once: see [Memory and the budget](memory.md).
+- An LFO, an envelope or a key can move almost every value here: see [Modulation](modulation.md).
+
+## Related topics
+
+- [Filters](filters.md): the kinds of filter and their controls.
+- [Models of instruments](models.md): operators that copy a string, a pipe or a drum.
+- [Voices and lyrics](voices.md): operators that sing and speak.
+- [Samples](samples.md): operators that play recordings.
+- [Cubes](cubes.md): wave sets with three directions.
+- [The SOUND page](ref/page-sound.md): every part of the page in the full machine.

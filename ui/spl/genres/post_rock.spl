@@ -21,7 +21,7 @@ let genre = {
     player: "STRINGS", level: -21, pan: -20, grows: {type: "CLOUD", low: 6, high: 22},
   },
   lead: {
-    sound: "GLASS PAD", player: "SINGER",
+    sound: "Glass pad", player: "SINGER",
     line: [[3, 3, 4], [7, 2, 1], [8, 2, 1]],
     level: -21, pan: 23,
   },

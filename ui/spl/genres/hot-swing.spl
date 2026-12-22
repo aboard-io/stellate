@@ -24,12 +24,12 @@ let genre = {
     level: 16,
   },
   chords: {
-    sound: "GRAND PIANO",
+    sound: "Grand piano, sampled",
     line: [[0, 3, 3], [6, 5, 1]],
     level: -9, pan: -13, reverb: 23, grows: none,
   },
   lead: {
-    sound: "CLARINET", player: "CLARINET",
+    sound: "Clarinet, sampled", player: "CLARINET",
     line: [[2, 5, 1], [7, 6, 1], [8, 5, 1], [9, 5, 1], [14, 3, 1]],
     level: -7, pan: 6, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
   },

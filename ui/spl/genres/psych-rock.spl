@@ -16,15 +16,15 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
     open_hat: [],
     then: [{snare: [4, 12, 15]}],
-    kit: "POWER", level: 1, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Power kit, sampled", level: 1, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "PICK BASS",
+    sound: "Picked bass, sampled",
     line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 7, 1], [11, 7, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 4, 1], [30, 5, 1]],
     level: 29, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "DIST GUITAR",
+    sound: "Driven guitar, sampled",
     line: [[2, 1, 1], [6, 5, 1], [10, 4, 1]],
     amp: "drive", level: 18, dark: 0, pan: -5, chorus: 15, echo: 0, effect: none, moves: none,
     grows: none,

@@ -11,22 +11,22 @@ let genre = {
   dials: {unison: 40, drone: 15, pauses: 15, slows: 15, echoes: 0, touch: 60},
   drums: {
     rim: [0],
-    kit: "PERC", level: 13, echo: 60, reverb: 58,
+    kit: "Hand drum kit, sampled", level: 13, echo: 60, reverb: 58,
   },
   bass: {
-    sound: "DRONE STRING", player: "DRONE",
+    sound: "Swelling string drone", player: "DRONE",
     line: [[0, 1, 4], [4, 1, 4], [8, 5, 4], [12, 1, 4]],
     level: -12, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "PAN FLUTE", player: "PANPIPE",
+    sound: "Pan flute, sampled", player: "PANPIPE",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
     plays: "line", level: -37, pan: -28, chorus: 40, echo: 30, reverb: 55,
     effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "TUBULAR BELLS", player: "BELLS",
+    sound: "Tubular bells, sampled", player: "BELLS",
     line: [[0, 1, 2], [2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 4], [14, 2, 2]],
     phrases: "long", sings: "ENKA", level: 11, dark: 2, pan: 12, echo: 75, reverb: 60,
     moves: {shape: "vibrato", depth: 1},

@@ -15,7 +15,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 6],
     then: [{snare: [4, 7, 12]}],
-    with_bass: true, kit: "ACOUSTIC", reverb: 13, effect: {type: "warm", amount: 40, mix: 70},
+    with_bass: true, kit: "Acoustic kit, sampled", reverb: 13, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
     player: "UPRIGHT",
@@ -23,13 +23,13 @@ let genre = {
     level: 19, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
+    sound: "Clean guitar, sampled", player: "GUITAR",
     line: [[2, 3, 1], [14, 3, 1]],
     amp: "clean", level: 22, dark: 1, pan: 11, reverb: 13,
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 5, 1], [7, 4, 1], [11, 5, 1], [14, 1, 1], [15, 5, 1]],
     phrases: "hold", in_thirds: true, sings: "AFRO", level: -9, pan: 10, echo: 15, reverb: 32,
     effect: {type: "warm", amount: 40, mix: 60},

@@ -7,19 +7,19 @@ let genre = {
   },
   form: {plan: "arc", even: true},
   dials: {graces: 10, melisma: 10, unison: 35, drone: 10, pauses: 15, accents: 20},
-  drums: {plays: false, kit: "WORLD PERC", reverb: 20},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 20},
   bass: {
-    sound: "DRONE STRING", player: "DRONE STRING",
+    sound: "Swelling string drone", player: "DRONE STRING",
     line: [[0, 1, 10]],
     level: -14, reverb: 25,
   },
   chords: {
-    sound: "REED PIPE", player: "HARP",
+    sound: "Clarinet, model", player: "HARP",
     line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 2]]],
     plays: "line", level: -14, pan: -19, reverb: 32,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 4]]],
     sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
   },

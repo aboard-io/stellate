@@ -17,19 +17,19 @@ let genre = {
     kick: [0, 6, 8],
     snare: [3, 9],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    plays: true, kit: "ROOM", level: 8, reverb: 30, effect: {type: "warm", amount: 30, mix: 60},
+    plays: true, kit: "Room kit, sampled", level: 8, reverb: 30, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     line: [[0, 1, 1], [2, 3, 1], [3, 5, 1], [5, 6, 1], [6, 8, 1], [8, 6, 1], [9, 5, 1], [11, 3, 1]],
     level: 28, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "CRUNCH GUITAR",
+    sound: "Crunch guitar, sampled",
     line: [[3, 5, 2], [9, 5, 2]],
     plays: "chords", amp: "crunch", level: 11, dark: 0, pan: 0, reverb: 0, grows: none,
   },
   lead: {
-    sound: "TENOR SAX", player: "SAX",
+    sound: "Tenor sax, sampled", player: "SAX",
     line: [[0, 5, 8], [8, 4, 1], [9, 3, 1], [10, 2, 1], [11, 1, 1]],
     phrases: "vary", level: 10, pan: 10, echo: 20, reverb: 50,
     effect: {type: "warm", amount: 40, mix: 60},

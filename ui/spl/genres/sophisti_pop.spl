@@ -16,14 +16,14 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15],
     tom: [],
     rim: [11],
-    with_bass: true, kit: "12-BIT", reverb: 12, effect: {type: "hard", amount: 45, mix: 60},
+    with_bass: true, kit: "Twelve-bit kit, sampled", reverb: 12, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
     line: [[0, 1, 1], [1, 1, 1], [5, 4, 1], [6, 6, 1], [7, 5, 1], [8, 8, 1], [11, 8, 1], [12, 1, 1], [13, 1, 1], [14, 6, 1]],
     walks: true, level: 19, reverb: 2, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "ROCK ORGAN",
+    sound: "Rock organ, sampled",
     line: [[0, 1, 1], [2, 5, 1], [4, 4, 1], [6, 3, 1]],
     level: -11, pan: 1, chorus: 40, reverb: 21, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},

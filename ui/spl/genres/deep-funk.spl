@@ -23,12 +23,12 @@ let genre = {
     level: 1,
   },
   chords: {
-    sound: "CLAV",
+    sound: "Clav, sampled",
     line: [[2, 5, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     amp: "clean", level: 32, pan: -4, reverb: 12,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [10, 1, 1], [15, 1, 1]],
     level: -7, pan: 0, reverb: 16,
   },

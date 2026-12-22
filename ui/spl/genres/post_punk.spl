@@ -13,7 +13,7 @@ let genre = {
   drums: {
     kick: [0, 4, 10, 12],
     then: [{kick: [0, 4, 7, 10, 12]}],
-    kit: "STANDARD", level: 0, reverb: 14,
+    kit: "Standard kit, sampled", level: 0, reverb: 14,
   },
   bass: {
     player: "UPRIGHT",
@@ -21,7 +21,7 @@ let genre = {
     level: 13, chorus: 10,
   },
   chords: {
-    sound: "CLEAN GUITAR",
+    sound: "Clean guitar, sampled",
     line: [[0, 5, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 3, 1], [12, 4, 1], [14, 5, 1]],
     amp: "clean", level: 23, dark: 1, pan: -22, chorus: 15, echo: 10, reverb: 31,
     grows: {type: "TAPE", low: 5, high: 16},

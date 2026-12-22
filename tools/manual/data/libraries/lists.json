@@ -1,0 +1,118 @@
+{
+ "about": "The `lists` library holds small functions for lists and text that are not built in: counting, turning, flattening and padding.",
+ "guide": [
+  "spl",
+  "spl-types"
+ ],
+ "functions": {
+  "unique": {
+   "about": "Returns the list with each value once, in the order in which each first comes.",
+   "params": {
+    "xs": "(list) The list. It is not changed."
+   },
+   "returns": "a new list",
+   "notes": "Two lists or maps with the same content count as different values.",
+   "example": "use \"lists\"\nsay unique([67, 60, 67, 64, 60])\nsay unique([])",
+   "see": [
+    "tally",
+    "has"
+   ]
+  },
+  "tally": {
+   "about": "Returns how many times a value is in a list.",
+   "params": {
+    "xs": "(list) The list. It is not changed.",
+    "v": "(any value) The value to count. The type counts too: 5 is not `\"5\"`."
+   },
+   "returns": "a whole number, 0 or more",
+   "example": "use \"lists\"\nlet bar = split(\"x..x..x.\")\nsay tally(bar, \"x\")\nsay tally(bar, \"o\")",
+   "see": [
+    "unique",
+    "len"
+   ]
+  },
+  "wrap_at": {
+   "about": "Returns the item at a place, going round the list. A place past the end starts again from the first item, and -1 is the last.",
+   "params": {
+    "xs": "(list) The list. It is not changed.",
+    "i": "(number) The place, counted from 0. Any whole number works."
+   },
+   "returns": "the item, or `none` when `i` is not whole",
+   "errors": "`Give wrap_at a list with something in it.` when the list is empty",
+   "example": "use \"lists\"\nlet chord = [60, 64, 67]\nfor i in range(5)\n  say wrap_at(chord, i)\nend\nsay wrap_at(chord, -1)",
+   "see": [
+    "rotate_list",
+    "flatten"
+   ]
+  },
+  "rotate_list": {
+   "about": "Returns the list turned to the left. The items that leave the front come back at the end.",
+   "params": {
+    "xs": "(list) The list. It is not changed.",
+    "k": "(number) How many places, a whole number. Below 0 it turns to the right."
+   },
+   "returns": "a new list of the same length",
+   "example": "use \"lists\"\nsay rotate_list([1, 2, 3, 4], 1)\nsay rotate_list([1, 2, 3, 4], -1)\nsay rotate_list([1, 2, 3, 4], 5)",
+   "see": [
+    "wrap_at",
+    "reverse"
+   ]
+  },
+  "flatten": {
+   "about": "Returns one list from the lists inside a list, laid end to end. It opens one level: a list deeper inside stays a list.",
+   "params": {
+    "xs": "(list) The list. It is not changed."
+   },
+   "returns": "a new list",
+   "example": "use \"lists\"\nsay flatten([[60, 64], 67, [72]])\nsay flatten([1, [2, [3]], []])",
+   "see": [
+    "unique",
+    "push"
+   ]
+  },
+  "lerp": {
+   "about": "Returns a value on the way from one number to another.",
+   "params": {
+    "a": "(number) The value at 0.",
+    "b": "(number) The value at 1.",
+    "t": "(number) How far along the way: 0.5 is halfway. Below 0 and above 1 it goes past the ends."
+   },
+   "returns": "a number, not rounded",
+   "example": "use \"lists\"\nfor i in range(5)\n  say lerp(40, 100, i / 4)\nend\nsay lerp(0, 10, 2)",
+   "see": [
+    "songs:ramp",
+    "clamp"
+   ]
+  },
+  "pad_left": {
+   "about": "Returns a value as text, with a character put before it until it is long enough.",
+   "params": {
+    "x": "(any value) The value to write.",
+    "n": "(number) The length to reach, in characters. A text that is already as long stays whole.",
+    "ch": "(string) The character to add. One with more letters can make the result longer than `n`."
+   },
+   "returns": "a string",
+   "errors": "`Pad with a letter, such as \"0\" or \" \".` when `ch` is empty",
+   "example": "use \"lists\"\nsay pad_left(7, 3, \"0\")\nsay pad_left(\"1234\", 3, \"0\")",
+   "see": [
+    "pad_right",
+    "str"
+   ]
+  },
+  "pad_right": {
+   "about": "Returns a value as text, with a character put after it until it is long enough.",
+   "params": {
+    "x": "(any value) The value to write.",
+    "n": "(number) The length to reach, in characters. A text that is already as long stays whole.",
+    "ch": "(string) The character to add. One with more letters can make the result longer than `n`."
+   },
+   "returns": "a string",
+   "errors": "`Pad with a letter, such as \"0\" or \" \".` when `ch` is empty",
+   "example": "use \"lists\"\nfor name in [\"KICK\", \"HAT\"]\n  say pad_right(name, 6, \".\") + \"x..x\"\nend",
+   "see": [
+    "pad_left",
+    "join"
+   ]
+  }
+ }
+}

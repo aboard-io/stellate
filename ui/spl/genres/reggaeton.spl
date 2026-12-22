@@ -14,12 +14,12 @@ let genre = {
     level: 5, reverb: 10, effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {
-    sound: "BOOM SUB", player: "BOOM",
+    sound: "Boom sub bass", player: "BOOM",
     line: [[[0, 1, 3], [3, 1, 3], [6, 1, 4], [11, 5, 3], [16, 1, 3], [19, 1, 3], [22, 1, 4], [27, 7, 3]], [[0, 1, 6], [8, 1, 3], [11, 1, 3]]],
     level: -9,
   },
   chords: {
-    sound: {"SYNTH PLUCK": 3, "NYLON GUITAR": 2, "SOFT PAD": 2},
+    sound: {"Synth pluck": 3, "Nylon guitar, sampled": 2, "Soft saw pad": 2},
     line: [[2, 5, 1], [6, 3, 1], [10, 6, 1], [14, 5, 1]],
     level: 5, echo: 25, reverb: 25, effect: {type: "chorus", amount: 50, mix: 80},
   },

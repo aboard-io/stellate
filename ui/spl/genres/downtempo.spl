@@ -25,14 +25,14 @@ let genre = {
     level: 10, reverb: 2, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: "COMBO ORGAN", player: "PAD",
+    sound: "Combo organ, synth", player: "PAD",
     line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
     level: -3, pan: -19, echo: 43, reverb: 41, effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "VOX LEAD",
+    sound: "Lead singer, sung",
     line: [[0, 5, 8], [8, 4, 4], [12, 3, 4]],
     sings: "AIRY", level: -11, pan: 19, chorus: 0, echo: 60, reverb: 52,
     moves: {shape: "vibrato", depth: 1},

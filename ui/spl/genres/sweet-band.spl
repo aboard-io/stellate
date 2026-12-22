@@ -17,19 +17,19 @@ let genre = {
     snare: [0, 4, 8, 12],
     hat: [0, 4, 7, 8, 12, 15],
     rim: [12],
-    kit: "BRUSH", level: -5, reverb: 21,
+    kit: "Brush kit, sampled", level: -5, reverb: 21,
   },
   bass: {
     line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 3, 1], [28, 5, 1]],
     walks: false, level: 29,
   },
   chords: {
-    sound: "ALTO SAX PLAYED", player: "ALTO SAX",
+    sound: "Scooped alto, sampled", player: "ALTO SAX",
     line: [[0, 3, 1], [6, 3, 2], [10, 3, 2]],
     level: 5, pan: -10, reverb: 27, grows: none,
   },
   lead: {
-    sound: "CLARINET", player: "CLARINET",
+    sound: "Clarinet, sampled", player: "CLARINET",
     line: [[3, 5, 1], [4, 5, 1], [6, 3, 1], [7, 1, 1], [8, 5, 1], [9, 6, 1], [10, 3, 1], [12, 2, 1], [15, 2, 1]],
     sings: "CROONER", level: -6, pan: 7, reverb: 32, grows: {type: "HALL 16", low: 4, high: 14},
   },

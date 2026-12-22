@@ -12,17 +12,17 @@ let genre = {
   },
   drums: {reverb: 15},
   bass: {
-    sound: "CELLO",
+    sound: "Cello, sampled",
     line: [[0, 1, 2], [4, 1, 1], [6, 5, 1], [13, 1, 1]],
     reverb: 20,
   },
   chords: {
-    sound: "SOLO VIOLIN", player: "VIOLIN",
+    sound: "Violin, sampled", player: "VIOLIN",
     line: [[0, 1, 1], [12, 1, 1]],
     level: -15, pan: -9, reverb: 34, grows: none,
   },
   lead: {
-    sound: "SOLO VIOLIN", player: "VIOLA",
+    sound: "Violin, sampled", player: "VIOLA",
     line: [[0, 5, 1], [2, 4, 3], [5, 5, 1], [13, 1, 2], [15, 3, 1]],
     phrases: "long", level: -12, pan: 12, echo: 10, reverb: 38,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},

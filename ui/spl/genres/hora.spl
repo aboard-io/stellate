@@ -15,7 +15,7 @@ let genre = {
   },
   bass: {level: 16, reverb: 20},
   chords: {
-    sound: "ACCORDION", player: "ACCORDION",
+    sound: "Accordion, sampled", player: "ACCORDION",
     line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
     level: 14, pan: -17, reverb: 37,
   },

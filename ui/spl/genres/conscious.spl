@@ -15,14 +15,14 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14, 15],
     then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12, 15]}],
-    kit: "STANDARD", reverb: 10,
+    kit: "Standard kit, sampled", reverb: 10,
   },
   bass: {
     line: [[0, 1, 1], [3, 1, 1], [6, 8, 1], [8, 7, 1], [11, 5, 1], [16, 1, 1], [19, 1, 1], [22, 8, 1], [24, 4, 1], [27, 5, 1], [29, 7, 1]],
     reverb: 3,
   },
   chords: {
-    sound: "WAH GUITAR", player: "GUITAR",
+    sound: "Wah guitar, sampled", player: "GUITAR",
     line: [[2, 7, 1], [6, 1, 2], [10, 7, 1], [14, 5, 1]],
     amp: "wah", level: 34, pan: -10, reverb: 14, grows: none,
   },

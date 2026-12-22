@@ -1,0 +1,126 @@
+{
+ "items": {
+  "BASS": {
+   "about": "Sings low and dark, from about E2 to E4."
+  },
+  "TENOR": {
+   "about": "Sings a high male part, from about C3 to C5."
+  },
+  "ALTO": {
+   "about": "Sings a low female part, from about F3 to F5."
+  },
+  "SOPRANO": {
+   "about": "Sings a high female part, from about C4 to C6, with the widest vibrato of the four."
+  },
+  "ROBOT": {
+   "about": "Sings with a steady buzz and no vibrato or drift, from C2 to C6."
+  },
+  "WHISPER": {
+   "about": "Whispers the words with breath alone, so it has no clear pitch."
+  },
+  "CHILD": {
+   "about": "Sings high and light with little vibrato, from C4 to C6."
+  },
+  "OLD MAN": {
+   "about": "Sings low with a rough, breathy tone and a slow wobble, from G2 to E4."
+  },
+  "OLD WOMAN": {
+   "about": "Sings with a wide quaver and an unsteady pitch, from G3 to F5."
+  },
+  "GIANT": {
+   "about": "Sings from a very long throat, from D1 to C3."
+  },
+  "CHIPMUNK": {
+   "about": "Sings from a very short throat, from C5 to G6."
+  },
+  "DIVA": {
+   "about": "Sings high with a wide vibrato, from D4 to A6."
+  },
+  "MONK": {
+   "about": "Chants low and straight with no vibrato, from D2 to A3."
+  },
+  "GHOST CHOIR": {
+   "about": "Sings with at least three breathy singers who drift out of tune with each other, with a tail of 0.9 seconds."
+  },
+  "BREATHER": {
+   "about": "Sings low and slowly with more breath than tone, from A1 to F3."
+  },
+  "GOBLINS": {
+   "about": "Sings with at least four small, fast voices that cackle."
+  },
+  "COCAINE": {
+   "about": "Sings fast and tense, a little sharp, with no breath."
+  },
+  "LUTEFISK": {
+   "about": "Sings with rounded vowels and a pitch that bounces on each syllable."
+  },
+  "PRIMA SOW": {
+   "about": "Sings high through the nose, with a wide vibrato and a long slide up into each note."
+  },
+  "POND TENOR": {
+   "about": "Sings a tenor part very much through the nose."
+  },
+  "SCREAMER": {
+   "about": "Sings pressed and rough, with a growl."
+  },
+  "YELLER": {
+   "about": "Shouts the notes, pressed and a little sharp."
+  },
+  "SCATTER": {
+   "about": "Sings nonsense syllables of its own in place of the words, and fast."
+  },
+  "CROONER": {
+   "about": "Sings low and breathy, slides into notes and has a slow vibrato."
+  },
+  "HOT LADY": {
+   "about": "Sings breathy and slowly in a low female range, with a short tail."
+  },
+  "ENCHANTRESS": {
+   "about": "Sings with at least two singers and a tail of 1.2 seconds."
+  },
+  "PERSIAN CAT": {
+   "about": "Sings with breaks in the voice, breathy and slightly through the nose."
+  },
+  "BELTER": {
+   "about": "Sings loud and pressed with little breath."
+  },
+  "FALSETTO": {
+   "about": "Sings high and breathy, from E4 to D6."
+  },
+  "SOUL SHOUTER": {
+   "about": "Sings pressed with some growl and slides into notes."
+  },
+  "YODELER": {
+   "about": "Flips between a low and a high register as it sings."
+  },
+  "THROAT SINGER": {
+   "about": "Sings a low, straight note with a whistle above it, from C2 to G3."
+  },
+  "DEATH GROWL": {
+   "about": "Growls the words with much breath and no vibrato."
+  },
+  "PUNK SNEER": {
+   "about": "Sings fast, through the nose and a little flat."
+  },
+  "CHANTEUSE": {
+   "about": "Sings with a wide, quick vibrato, slightly through the nose."
+  },
+  "FLAMENCO": {
+   "about": "Sings pressed, with flips in the voice and a slight growl."
+  },
+  "BLUES MOAN": {
+   "about": "Sings slowly with deep slides, a slight growl and a tail of half a second."
+  },
+  "LULLABY": {
+   "about": "Sings slowly and softly with rounded vowels and a tail of 0.6 seconds."
+  },
+  "AUTOTUNE": {
+   "about": "Sings with the pitch snapped to the notes and no vibrato, from C2 to C6."
+  }
+ },
+ "about": "Lists the singers of the voice engine, with the range and the manner of each one.",
+ "intro": "The first four are plain singers and sing any note. A character has a range of its own and sings a note outside it an octave or more nearer, so its words stay in its voice. Notes are written with middle C as C4.\n\nThe number of a singer in `voice.type` is its place in this table, counted from 0.",
+ "guide": [
+  "voices"
+ ]
+}

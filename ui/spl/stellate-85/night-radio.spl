@@ -1,0 +1,18 @@
+# @title Night Radio
+# @about Slow bells, a flute with a late vibrato, and a whisper reading the weather
+use "s85"
+
+let bells = "e4,b4 ~ g4 ~ d5 ~ b4 ~ | c4,g4 ~ e4 ~ b4 ~ g4 ~ | a3,e4 ~ c4 ~ g4 ~ e4 ~ | b3,f#4 ~ d4 ~ a4 ~ f#4 ~"
+let deep = "e2@4 | c2@4 | a2@4 | b2@2 b1@2"
+
+let piece = piece85("NIGHT RADIO", 76,
+  [sound85("FLUTE", 12), sound85("BELL", 12), sound85("WHISPER", 15), sound85("PAPER", 15)],
+  [
+    pattern85(64, [], notes85(2, bells) + notes85(4, deep), [], hits85(64, "h... .... h... ..h.")),
+    pattern85(64, notes85(4, "b4@3 g4 | e5@2 d5 b4 | c5@3 a4 | f#4@4"), notes85(2, bells) + notes85(4, deep), [], hits85(64, "h... .... h... ..h.")),
+    pattern85(64, notes85(16, "e4 g4 e4 d4"), notes85(2, bells) + notes85(4, deep),
+      said85(notes85(2, "e3@2 e3 e3 e3@2 ~@2 | e3 e3 e3@3 ~@3 | e3@2 e3 e3 e3@2 ~@2 | e3 e3 e3 e3@3 ~@2"), "rain in the north then clear sky wind from the sea and no news yet"), hits85(64, "h... .... h... ..h.")),
+    pattern85(64, notes85(4, "g5@2 f#5 e5 | d5 b4 g4@2 | a4 c5 e5 g5 | f#5@2 d#5@2") + notes85(8, "b4 g4 | g4 d4 | e4 c5 | d5 b4"), notes85(2, bells) + notes85(4, deep), [], []),
+    pattern85(32, notes85(32, "e4,b4,g5"), notes85(32, "e2,b3,e4,g4"), said85(notes85(8, "e3 e3@2"), "good night"), [])
+  ],
+  [0, 1, 2, 3, 2, 4])

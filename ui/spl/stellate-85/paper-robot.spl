@@ -1,0 +1,25 @@
+# @title Paper Robot
+# @about A song for the singing voice, in two parts at the end, with reed answers and soft FM keys
+use "s85"
+
+let beat = "k..h h..h s..h h.o."
+let keys1 = "f2 ~ a3,c4,e4@2 ~ c3 a3,c4,e4@2 | d2 ~ f3,a3,c4@2 ~ a2 f3,a3,c4@2 | g2 ~ bb3,d4,f4@2 ~ d3 bb3,d4,f4@2 | c2 ~ g3,bb3,e4@2 ~ g2 g3,bb3,e4@2"
+let keys2 = "bb2 ~ d4,f4,a4@2 ~ f3 d4,f4,a4@2 | a2 ~ c4,e4,g4@2 ~ e3 c4,e4,g4@2 | g2 ~ bb3,d4,f4@2 ~ d3 bb3,d4,f4@2 | c3 ~ g3,bb3,e4@2 ~ c3 bb3,d4,e4@2"
+
+let piece = piece85("PAPER ROBOT", 104,
+  [sound85("REED", 11), sound85("ELECTRIC KEYS", 13), sound85("SINGER", 14), sound85("SMALL KIT", 12)],
+  [
+    pattern85(64, notes85(2, "~@4 c5 d5 f5@2 | ~@4 a4 c5 d5@2 | ~@4 d5 f5 g5@2 | e5@2 d5@2 c5@4"), notes85(2, keys1), [], hits85(64, beat)),
+    pattern85(64, notes85(2, "~@14 a5 g5 | ~@14 bb5 g5"), notes85(2, keys1),
+      said85(notes85(2, "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@3 bb3 g3@2 ~@2"),
+        "pa- per ro- bot fold your arms - - no one taught you how to dance - -"), hits85(64, beat)),
+    pattern85(64, notes85(2, "~@14 c6 a5 | ~@16"), notes85(2, keys1),
+      said85(notes85(2, "c4@2 a3 c4 f4@2 e4@2 | d4@2 c4 a3 a3@2 ~@2 | bb3 c4 d4@2 f4 d4 bb3@2 | c4@2 e4@2 f4@3 ~"),
+        "wires of rib- bon legs of string - - turn a- round and round a- gain and sing"), hits85(64, beat)),
+    pattern85(64, notes85(4, "~@15 g5/2 a5/2"), notes85(2, keys2),
+      said85(notes85(2, "d4,f4@4 f4,a4@4 | e4,g4@3 c4,e4 c4,e4@2 ~@2 | d4,f4@2 d4,f4@2 bb3,d4@2 d4,f4@2 | e4,g4@6 ~@2"),
+        "one step two step - do not tear a- long"), hits85(64, "k..h s..h k.kh s.hh")),
+    pattern85(32, notes85(4, "a4,c5@4 f4,a4@4"), notes85(8, "f2,a3,c4,e4 bb2,d4,f4 | f2,a3,c4,f4@2"),
+      said85(notes85(8, "c4 d4 f3,c4@2"), "good night night"), hits85(32, "k... .... k... ...."))
+  ],
+  [0, 1, 2, 3, 1, 3, 4])

@@ -22,7 +22,7 @@ let genre = {
     reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "DIST GUITAR", player: "PAD",
+    sound: "Driven guitar, sampled", player: "PAD",
     line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 4, 1]],
     amp: none, level: -14, pan: -7, reverb: 27, grows: none,
   },

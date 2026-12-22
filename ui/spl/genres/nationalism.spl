@@ -14,7 +14,7 @@ let genre = {
     graces: 20, runs: none, tremolo: none, rubato: 25, hurries: none, slows: 25, swells: 35,
     accents: 20, contrast: 30,
   },
-  drums: {kit: "PERC", level: -3, reverb: 22},
+  drums: {kit: "Hand drum kit, sampled", level: -3, reverb: 22},
   bass: {line: [[2, 5, 1], [7, 4, 1]], level: 18, reverb: 25},
   chords: {
     line: [[2, 3, 1], [6, 1, 1], [10, 5, 1]],

@@ -939,14 +939,14 @@ function updateModalTelemetry(info) {
   set('pitch', pitchTxt, info.note !== '--' ? 'good' : '');
   const peakTxt = info.clipLit
     ? 'CLIP ' + fmtDb(info.peakDb)
-    : fmtDb(info.peakDb) + (info.peakHoldDb > -85 ? ' / H ' + fmtDb(info.peakHoldDb) : '');
+    : fmtDb(info.peakDb) + (info.peakHoldDb > -85 ? ', held ' + fmtDb(info.peakHoldDb) : '');
   set('peak', peakTxt, info.clipLit ? 'bad' : (info.peakDb > -3 ? 'warn' : ''));
-  set('rms', fmtDb(info.rmsDb) + (info.crestDb > 0 ? ' · CR ' + info.crestDb.toFixed(1) : ''), '');
-  set('lufs', info.lufsM > -90 ? info.lufsM.toFixed(1) + ' M / ' + (info.lufsS > -90 ? info.lufsS.toFixed(1) : '--') + ' S' : '--', '');
-  const corrTxt = (info.corr >= 0 ? '+' : '') + info.corr.toFixed(2) + ' · W ' + Math.round(info.widthPct) + '%';
+  set('rms', fmtDb(info.rmsDb) + (info.crestDb > 0 ? ', peaks +' + info.crestDb.toFixed(1) : ''), '');
+  set('lufs', info.lufsM > -90 ? info.lufsM.toFixed(1) + (info.lufsS > -90 ? ', 3 s ' + info.lufsS.toFixed(1) : '') : '--', '');
+  const corrTxt = (info.corr >= 0 ? '+' : '') + info.corr.toFixed(2) + ', width ' + Math.round(info.widthPct) + '%';
   set('corr', corrTxt, info.corr < -0.15 ? 'bad' : (info.corr < 0.25 ? 'warn' : 'good'));
   const glueSum = info.glue ? (Math.max(info.glue[0] || 0, info.glue[1] || 0, info.glue[2] || 0)) : 0;
-  set('dyn', 'GLUE -' + glueSum.toFixed(1) + 'dB' + (info.limGr > 0.05 ? ' · LIM -' + info.limGr.toFixed(1) : ''), glueSum > 4 ? 'warn' : '');
+  set('dyn', glueSum.toFixed(1) + ' dB' + (info.limGr > 0.05 ? ', limiter ' + info.limGr.toFixed(1) : ''), glueSum > 4 ? 'warn' : '');
 }
 
 return {

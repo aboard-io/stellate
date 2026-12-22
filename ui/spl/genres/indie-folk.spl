@@ -19,7 +19,7 @@ let genre = {
     level: -5, dark: 1, reverb: 21, effect: none,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 5, 4]],
     level: 11, reverb: 0, effect: none,
   },

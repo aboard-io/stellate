@@ -1,0 +1,1508 @@
+# Design commands
+
+<!-- reference -->
+
+The `design` commands make instruments, sound effects, pictures, wipes and pattern changes from small parts joined by cables. A finished design belongs to the song.
+
+A design is a board of **nodes**. Each node does one thing, such as a filter or a sum, and has inputs and outputs that are counted from 0. A **cable** carries a signal from an output to an input. There are five kinds of design, each made with its own design tool: 1 video effect, 2 music effect, 3 mangler, 4 wipe and 5 voice. Tool 0 designs genres, which [has its own page](cmd-design-genre.md), and tool 6 is the script editor. Make a design with `design.new`, or take a ready-made one with `design.open`; the other commands then change the design that is open. A song holds up to 64 designs, counted from 0.
+
+Table: Commands on this page
+
+| Command | What it does |
+| --- | --- |
+| [`design.add`](#design-add) | Adds a node to the open design and selects it. |
+| [`design.addMenu`](#design-addmenu) | Opens the menu of nodes on the design page. |
+| [`design.block.add`](#design-block-add) | Adds a saved block to the open design as one node. |
+| [`design.block.remove`](#design-block-remove) | Deletes a block from this computer. |
+| [`design.block.save`](#design-block-save) | Keeps the open sound design on this computer as a block, which other designs can use as one node. |
+| [`design.code`](#design-code) | Shows or hides the chip instructions that the script of an effect was compiled to. |
+| [`design.control`](#design-control) | Describes a knob as the panel of the design shows it: its label, its group, its range and its unit. |
+| [`design.dsp`](#design-dsp) | Makes a music effect from a list of nodes and a list of cables, all at once. |
+| [`design.edit`](#design-edit) | Opens the design page on a design of the song, with the tool it was made with. |
+| [`design.formula`](#design-formula) | Sets the sum that an EXPR node works out. |
+| [`design.hear`](#design-hear) | Plays the open design. |
+| [`design.hearOn`](#design-hearon) | Plays the open design again after each change to a knob or a cable, or stops doing so. |
+| [`design.instrument`](#design-instrument) | Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. |
+| [`design.knob`](#design-knob) | Names a knob of the open design. |
+| [`design.listen`](#design-listen) | Switches the design page between the effect on the track and a test sound of its own. |
+| [`design.look`](#design-look) | Gives the rack of the open design a set of colors that it can wear. |
+| [`design.module`](#design-module) | Adds a module from a library to the rack of the open voice design. |
+| [`design.move`](#design-move) | Moves a node to another place on the board. |
+| [`design.new`](#design-new) | Makes a design of the chosen tool and opens it. |
+| [`design.newMenu`](#design-newmenu) | Opens the menu for a new design on the design page. |
+| [`design.open`](#design-open) | Copies a ready-made design into the song and opens it. |
+| [`design.openMenu`](#design-openmenu) | Opens the menu of ready-made designs on the design page. |
+| [`design.palette`](#design-palette) | Chooses the colors that a picture design draws in. |
+| [`design.param`](#design-param) | Sets one of a node's own numbers. |
+| [`design.path`](#design-path) | Shows or hides a drawing of the way the sound takes through an effect. |
+| [`design.pixel`](#design-pixel) | Makes a picture design from a list of nodes. |
+| [`design.preview`](#design-preview) | Plays a test sound through a music effect that is written in SPL, before the effect goes on a track. |
+| [`design.prog`](#design-prog) | Opens another design of the song, for the other commands to change. |
+| [`design.program`](#design-program) | Adds a music effect that a script has already compiled to the instructions of the effect chip. |
+| [`design.rackFind`](#design-rackfind) | Scrolls the rack to a module and opens its knobs and jacks. |
+| [`design.rackFindMenu`](#design-rackfindmenu) | Opens the list of modules on the design page, to go to one of them. |
+| [`design.rackFit`](#design-rackfit) | Sizes the rack so that all of it fits in the window. |
+| [`design.rackLook`](#design-racklook) | Chooses the set of colors that the rack wears. |
+| [`design.rackTake`](#design-racktake) | Takes hold of a cable at an output, so that the next press on an input joins the two. |
+| [`design.rackWide`](#design-rackwide) | Gives the rack the full width of the design page, or gives the space back to the panels beside it. |
+| [`design.rackZoom`](#design-rackzoom) | Sets how large the rack is drawn. |
+| [`design.remove`](#design-remove) | Deletes the open design. |
+| [`design.removeNode`](#design-removenode) | Deletes a node and its cables. |
+| [`design.rename`](#design-rename) | Names the open design. |
+| [`design.script`](#design-script) | Copies the open design as a script into the script editor and opens the editor. |
+| [`design.select`](#design-select) | Selects a node, so that the design page shows its settings. |
+| [`design.setting`](#design-setting) | Sets where a knob of a voice design stands. |
+| [`design.signal`](#design-signal) | Repeats the test sound of an effect or a voice through the chip, or stops it. |
+| [`design.source`](#design-source) | Stores a script with the open design, as the text that the SPL view shows. |
+| [`design.studio`](#design-studio) | Adds a tool from one of the studios to the song as a music effect, and opens it. |
+| [`design.studioMenu`](#design-studiomenu) | Opens the menu of studio tools and pieces on the design page. |
+| [`design.studioPiece`](#design-studiopiece) | Loads a piece from one of the studios into the script editor. |
+| [`design.text`](#design-text) | Makes the open design from its script. |
+| [`design.textDraft`](#design-textdraft) | Changes the script in the SPL view without applying it. |
+| [`design.textRevert`](#design-textrevert) | Throws away the changes to the script in the SPL view and shows the design as it is. |
+| [`design.tool`](#design-tool) | Chooses the design tool, and so the kind of design that `design.new` makes. |
+| [`design.unwire`](#design-unwire) | Pulls the cable out of an input. |
+| [`design.use`](#design-use) | Puts the open design to work in the song. |
+| [`design.view`](#design-view) | Chooses how the design page shows the open design. |
+| [`design.wire`](#design-wire) | Joins an output of one node to an input of another with a cable. |
+
+## design.add
+
+```text
+design.add type=TEXT [x=WHOLE] [y=WHOLE] [id=TEXT] [mod=TEXT] [ins=MAP|TEXT] [outs=MAP|TEXT] [knobs=MAP|TEXT] [face=TEXT] [row=WHOLE]
+```
+
+Adds a node to the open design and selects it.
+
+Table: Arguments of design.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `type` | string | Yes |  |  | The type of node, such as "LOWPASS", "DELAY", "LFO", "MIX" or "EXPR" in a sound design. Pictures and manglers have types of their own. |
+| `x` | whole number | No | 0 to 2000 |  | The place from the left edge of the board. Left out, near the middle. |
+| `y` | whole number | No | 0 to 2000 |  | The place from the top edge of the board. Left out, near the middle. |
+| `id` | string | No |  |  | A name for the node, up to 24 letters, digits, dots and underscores. Left out, a name made from its type. |
+| `mod` | string | No |  |  | The module of the rack that the node belongs to. Up to 16 characters. Left out, a module of its own. |
+| `ins` | map or string | No |  |  | The inputs that show as jacks on the module, a map from each input to the name on its jack, such as `{in: "AUDIO"}`. Left out, none. |
+| `outs` | map or string | No |  |  | The outputs that show as jacks on the module, as a map of the same kind. Left out, none. |
+| `knobs` | map or string | No |  |  | The settings that show as knobs on the module, as a map of the same kind. Left out, none. |
+| `face` | string | No |  |  | The style in which the rack draws the module, such as "east". Left out, a plain face. |
+| `row` | whole number | No |  |  | The row of the rack that the module stands in, up to 32. Left out, the first row. |
+
+Needs: an open design with a board. A few ready-made effects are written as a script and have none.
+
+Errors: Refused when the tool has no such type of node.
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="LOWPASS" id="tone" x=130 y=150
+```
+
+```result
+song.micro[0].graph.nodes length: was 2, now 3
+```
+
+See also: [`design.wire`](cmd-design.md#design-wire), [`design.param`](cmd-design.md#design-param), [`design.removeNode`](cmd-design.md#design-removenode), [`design.module`](cmd-design.md#design-module).
+
+## design.addMenu
+
+```text
+design.addMenu
+```
+
+Opens the menu of nodes on the design page. A script uses `design.add`.
+
+Needs: an open design with a board.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.addMenu
+```
+
+The song does not change.
+
+See also: [`design.add`](cmd-design.md#design-add).
+
+## design.block.add
+
+```text
+design.block.add name=TEXT [x=WHOLE] [y=WHOLE]
+```
+
+Adds a saved block to the open design as one node.
+
+Table: Arguments of design.block.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the block. |
+| `x` | whole number | No |  |  | The place from the left edge of the board. Left out, 200. |
+| `y` | whole number | No |  |  | The place from the top edge of the board. Left out, below the others. |
+
+Needs: an open voice or music effect with a board.
+
+```spl alone
+design.tool value=2
+design.new
+design.block.save value="PLAIN PATH"
+design.block.add name="PLAIN PATH" x=140 y=60
+```
+
+```result
+song.micro[0].graph.nodes length: was 2, now 3
+```
+
+See also: [`design.block.save`](cmd-design.md#design-block-save), [`design.add`](cmd-design.md#design-add).
+
+## design.block.remove
+
+```text
+design.block.remove name=TEXT
+```
+
+Deletes a block from this computer. Designs that use it keep their copy.
+
+Table: Arguments of design.block.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the block. |
+
+> **Note:** On the screen this command asks before it acts. In a script it acts at once.
+
+```spl alone
+design.tool value=2
+design.new
+design.block.save value="PLAIN PATH"
+design.block.remove name="PLAIN PATH"
+```
+
+The song does not change.
+
+See also: [`design.block.save`](cmd-design.md#design-block-save).
+
+## design.block.save
+
+```text
+design.block.save value=TEXT
+```
+
+Keeps the open sound design on this computer as a block, which other designs can use as one node.
+
+Table: Arguments of design.block.save
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The name of the block, up to 24 characters. It turns into capitals. |
+
+Needs: an open voice or music effect with a board and no error.
+
+> **Note:** The block is not part of the song, but a design that uses it holds a copy.
+
+```spl alone
+design.tool value=2
+design.new
+design.block.save value="PLAIN PATH"
+```
+
+The song does not change.
+
+See also: [`design.block.add`](cmd-design.md#design-block-add), [`design.block.remove`](cmd-design.md#design-block-remove).
+
+## design.code
+
+```text
+design.code
+```
+
+Shows or hides the chip instructions that the script of an effect was compiled to.
+
+```spl alone
+go.design
+design.open tool=2 value=0
+design.code
+```
+
+The song does not change.
+
+See also: [`design.path`](cmd-design.md#design-path).
+
+## design.control
+
+```text
+design.control k=WHOLE [start=WHOLE] label=TEXT [group=TEXT] [scale=TEXT] [low=NUMBER] [high=NUMBER] [unit=TEXT] [tip=TEXT]
+```
+
+Describes a knob as the panel of the design shows it: its label, its group, its range and its unit. The sound does not change.
+
+Table: Arguments of design.control
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `start` | whole number | No | 0 to 255 |  | Where the knob of a picture design starts. Left out, it stays. Other designs refuse it. |
+| `label` | string | Yes |  |  | The label, up to 16 characters. |
+| `group` | string | No |  |  | The name of the group the knob stands in. Up to 16 characters. Left out, none. |
+| `scale` | string | No |  |  | How the numbers run from `low` to `high`: "linear" evenly, "exp" on a curve for frequencies, "steps" in whole numbers, "powers" in doublings, "choice" or "switch". Left out, "linear". |
+| `low` | number | No |  |  | The number shown at the bottom of the knob. Left out, 0. |
+| `high` | number | No |  |  | The number shown at the top of the knob. Left out, 100. |
+| `unit` | string | No |  |  | The unit shown after the number, such as "Hz", up to 5 characters. Left out, none. |
+| `tip` | string | No |  |  | One sentence about what the knob does, up to 140 characters. Left out, none. |
+
+Needs: an open voice, music effect or video effect with a board.
+
+Errors: Refused when `high` is not above `low`, or when an "exp" range starts at 0 or below. A "switch" takes no range and no unit.
+
+```spl alone
+design.open tool=5 value=0
+design.control k=0 label="Bend" group="Shape" low=0 high=100 unit="%"
+```
+
+```result
+song.micro[0].graph.controls: added a map
+```
+
+See also: [`design.knob`](cmd-design.md#design-knob), [`design.param`](cmd-design.md#design-param).
+
+## design.dsp
+
+```text
+design.dsp name=TEXT [about=TEXT] knobs=LIST [defaults=LIST] nodes=LIST wires=LIST
+```
+
+Makes a music effect from a list of nodes and a list of cables, all at once.
+
+Table: Arguments of design.dsp
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the effect, up to 24 characters. |
+| `about` | string | No |  |  | One sentence about what it does. Left out, none. |
+| `knobs` | list | Yes |  |  | The names of its knobs, a list of 4 to 16 labels of up to 10 characters. |
+| `defaults` | list | No | 0 to 100 |  | A list of where each knob starts. Left out, every knob starts at 50. |
+| `nodes` | list | Yes |  |  | A list of nodes. Each is a list of the node's name, its type, its x and its y. A map of settings can follow. |
+| `wires` | list | Yes |  |  | A list of cables. Each is a list of a node, its output, a node and its input, by name. |
+
+```spl alone
+design.dsp name="DARKER" knobs=["TONE", "K2", "K3", "K4"] nodes=[["in", "IN", 30, 150], ["low", "LOWPASS", 130, 150, {hz: 900}], ["out", "OUT", 240, 150]] wires=[["in", "L", "low", "in"], ["low", "out", "out", "L"], ["low", "out", "out", "R"]]
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.new`](cmd-design.md#design-new), [`design.add`](cmd-design.md#design-add), [`design.wire`](cmd-design.md#design-wire), [`design.use`](cmd-design.md#design-use).
+
+## design.edit
+
+```text
+design.edit value=WHOLE
+```
+
+Opens the design page on a design of the song, with the tool it was made with.
+
+Table: Arguments of design.edit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The design, counted from 0. |
+
+```spl alone
+design.open tool=2 value=16
+design.edit value=0
+```
+
+The song does not change.
+
+See also: [`design.prog`](cmd-design.md#design-prog), [`design.view`](cmd-design.md#design-view).
+
+## design.formula
+
+```text
+design.formula id=TEXT value=TEXT
+```
+
+Sets the sum that an EXPR node works out.
+
+Table: Arguments of design.formula
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `value` | string | Yes |  |  | The formula, up to 200 characters. `A` and `B` are its inputs, and `K1` to `K4` are the knobs of the design. |
+
+Needs: a node of the type "EXPR".
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="EXPR" id="level"
+design.formula id="level" value="A * K1"
+```
+
+```result
+song.micro[0].graph.nodes[2].f: was "A", now "A * K1"
+```
+
+See also: [`design.add`](cmd-design.md#design-add), [`design.wire`](cmd-design.md#design-wire).
+
+## design.hear
+
+```text
+design.hear [note=WHOLE]
+```
+
+Plays the open design. A voice plays one note, and an effect plays a test sound through itself.
+
+Table: Arguments of design.hear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `note` | whole number | No | 24 to 96 |  | The note of a voice, where 60 is middle C. Left out, the last note heard this way, or 48 the first time. |
+
+Needs: an open voice or music effect without an error.
+
+```spl alone
+design.open tool=5 value=7
+design.hear note=48
+```
+
+The song does not change.
+
+See also: [`design.hearOn`](cmd-design.md#design-hearon), [`design.preview`](cmd-design.md#design-preview).
+
+## design.hearOn
+
+```text
+design.hearOn
+```
+
+Plays the open design again after each change to a knob or a cable, or stops doing so.
+
+```spl alone
+design.hearOn
+```
+
+The song does not change.
+
+See also: [`design.hear`](cmd-design.md#design-hear).
+
+## design.instrument
+
+```text
+design.instrument inst=MAP [k=WHOLE]
+```
+
+Gives an operator an instrument that a script has built from parts: a bow and a plate, a reed and a tube. The operator then plays by the physics of those parts.
+
+Table: Arguments of design.instrument
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `inst` | map | Yes |  |  | The instrument, a map made with the `instrument` or the `parts` library. |
+| `k` | whole number | No | 0 to 3 |  | The operator, counted from 0. Left out, the selected operator. |
+
+Needs: a selected synth track.
+
+Errors: Refused with the reason when the parts cannot be built, for example when there are more than 32.
+
+```spl alone
+use "parts"
+let i = build("BOWED PLATE", [bow({force: 1}), plate({}), air({})])
+touch(i, 0.02, 1)
+knob(i, "BOW", "How hard the bow presses", "bow.force", 0.6, 1.6)
+track.select t=1
+design.instrument inst=i
+```
+
+```result
+song.tracks[1].patch.ops[0].type: was "TABLE", now "BUILT"
+song.tracks[1].patch.ops[0].pos: was 85, now 64
+song.tracks[1].patch.ops[0].cons: was 100, now 50
+song.tracks[1].patch.ops[0].breath: was 0, now 50
+and 3 more changes
+```
+
+See also: [`design.use`](cmd-design.md#design-use), [`instrument`](lib-instrument.md#instrument), [`part`](lib-instrument.md#part).
+
+## design.knob
+
+```text
+design.knob k=WHOLE [start=WHOLE] value=TEXT
+```
+
+Names a knob of the open design.
+
+Table: Arguments of design.knob
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The knob, counted from 0. |
+| `start` | whole number | No | 0 to 127 |  | Where the knob starts in a mangler. Left out, it stays. Other designs leave it unused. |
+| `value` | string | Yes |  |  | The name, up to 10 characters. It turns into capitals. |
+
+Needs: an open design with a board.
+
+```spl alone
+design.open tool=5 value=0
+design.knob k=0 value="BEND"
+```
+
+```result
+song.micro[0].knobs[0]: was "SHAPE", now "BEND"
+song.micro[0].graph.knobs[0]: was "SHAPE", now "BEND"
+song.micro[0].wave.name: was "X", now "SINE"
+```
+
+See also: [`design.control`](cmd-design.md#design-control), [`design.setting`](cmd-design.md#design-setting).
+
+## design.listen
+
+```text
+design.listen
+```
+
+Switches the design page between the effect on the track and a test sound of its own.
+
+Needs: an open design that holds a script.
+
+```spl alone
+go.design
+design.open tool=2 value=0
+design.listen
+```
+
+The song does not change.
+
+See also: [`design.signal`](cmd-design.md#design-signal), [`design.preview`](cmd-design.md#design-preview).
+
+## design.look
+
+```text
+design.look name=TEXT style=TEXT value=MAP|TEXT [wear=TRUE]
+```
+
+Gives the rack of the open design a set of colors that it can wear.
+
+Table: Arguments of design.look
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the set, up to 12 letters, digits and spaces. |
+| `style` | string | Yes |  |  | The style of drawing, in up to 8 small letters, such as "east". |
+| `value` | map or string | Yes |  |  | A map of colors, such as `{plate: "#223", ink: "#fff"}`. |
+| `wear` | true or false | No |  |  | `true` puts the colors on at once. Left out, `design.rackLook` does it later. |
+
+Needs: an open design with a board.
+
+```spl alone
+design.open tool=5 value=0
+design.look name="NIGHT" style="east" value={plate: "#223", ink: "#fff"} wear=true
+```
+
+```result
+song.micro[0].graph.looks: added a list of 1
+song.micro[0].graph.look: added "NIGHT"
+song.micro[0].wave.name: was "X", now "SINE"
+```
+
+See also: [`design.rackLook`](cmd-design.md#design-racklook), [`design.view`](cmd-design.md#design-view).
+
+## design.module
+
+```text
+design.module lib=TEXT fn=TEXT
+```
+
+Adds a module from a library to the rack of the open voice design. A second module of the same kind gets a number after its name.
+
+Table: Arguments of design.module
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `lib` | string | Yes |  |  | The library, such as "east". |
+| `fn` | string | Yes |  |  | The function of that library that makes the module, such as "oscillator". |
+
+Needs: an open voice design.
+
+```spl alone
+design.open tool=5 value=0
+design.module lib="east" fn="oscillator"
+```
+
+```result
+song.micro[0].graph.nodes length: was 3, now 12
+song.micro[0].graph.wires length: was 2, now 10
+song.micro[0].wave.name: was "X", now "SINE"
+```
+
+See also: [`design.rackFind`](cmd-design.md#design-rackfind), [`design.view`](cmd-design.md#design-view), [`design.wire`](cmd-design.md#design-wire).
+
+## design.move
+
+```text
+design.move id=TEXT x=WHOLE y=WHOLE
+```
+
+Moves a node to another place on the board. The sound stays the same.
+
+Table: Arguments of design.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `x` | whole number | Yes |  |  | The place from the left edge of the board, from 0 to 2000. |
+| `y` | whole number | Yes |  |  | The place from the top edge of the board, from 0 to 2000. |
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="LOWPASS" id="tone"
+design.move id="tone" x=140 y=60
+```
+
+```result
+song.micro[0].graph.nodes[2].x: was 240, now 140
+song.micro[0].graph.nodes[2].y: was 120, now 60
+```
+
+See also: [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design.md#design-select).
+
+## design.new
+
+```text
+design.new [factory=WHOLE]
+```
+
+Makes a design of the chosen tool and opens it. A music effect starts with its input joined to its output, and a voice starts with a sine wave.
+
+Table: Arguments of design.new
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `factory` | whole number | No |  |  | For the mangler, 0 makes a design that changes notes and 1 makes one that writes them. For any other tool, the number of a ready-made music effect to copy, from 0 to 16. Left out, a plain start. |
+
+Needs: fewer than 64 designs in the song.
+
+```spl alone
+design.tool value=2
+design.new
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.open`](cmd-design.md#design-open), [`design.tool`](cmd-design.md#design-tool), [`design.add`](cmd-design.md#design-add), [`design.wire`](cmd-design.md#design-wire).
+
+## design.newMenu
+
+```text
+design.newMenu
+```
+
+Opens the menu for a new design on the design page. A script uses `design.new`.
+
+```spl alone
+go.design
+design.newMenu
+```
+
+The song does not change.
+
+See also: [`design.new`](cmd-design.md#design-new).
+
+## design.open
+
+```text
+design.open value=WHOLE [tool=WHOLE]
+```
+
+Copies a ready-made design into the song and opens it. The copy can be changed freely.
+
+Table: Arguments of design.open
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The design, counted from 0 in the menu of the tool. Voices run from 0 SINE and 1 SAW to 7 ORGAN. Music effects begin with 0 TRANCE GATE, 1 CHOPPER and 2 FILTER. |
+| `tool` | whole number | No |  |  | 1 video effect, 2 music effect, 3 mangler, 4 wipe or 5 voice. Left out, the chosen tool. |
+
+Needs: fewer than 64 designs in the song.
+
+Errors: A number past the last design opens the last one.
+
+```spl alone
+design.open tool=2 value=34
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.new`](cmd-design.md#design-new), [`design.use`](cmd-design.md#design-use), [`design.text`](cmd-design.md#design-text).
+
+## design.openMenu
+
+```text
+design.openMenu
+```
+
+Opens the menu of ready-made designs on the design page. A script uses `design.open`.
+
+```spl alone
+go.design
+design.openMenu
+```
+
+The song does not change.
+
+See also: [`design.open`](cmd-design.md#design-open).
+
+## design.palette
+
+```text
+design.palette value=WHOLE
+```
+
+Chooses the colors that a picture design draws in.
+
+Table: Arguments of design.palette
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | 0 OWN, 1 FIRE, 2 ICE, 3 ACID, 4 MONO, 5 SUNSET, 6 RAINBOW, 7 MIAMI or 8 EARTH. |
+
+Needs: an open design that draws a picture of its own. A design that changes a picture has no palette.
+
+```spl alone
+design.open tool=1 value=2
+design.palette value=5
+```
+
+```result
+song.micro[0].graph.pal: was 0, now 5
+song.micro[0].pal: was 0, now 5
+```
+
+See also: [`design.pixel`](cmd-design.md#design-pixel), [`vid.prog`](cmd-video.md#vid-prog).
+
+## design.param
+
+```text
+design.param id=TEXT name=TEXT value=NUMBER
+```
+
+Sets one of a node's own numbers.
+
+Table: Arguments of design.param
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+| `name` | string | Yes |  |  | The setting, such as "hz" and "q" of a LOWPASS, "secs" of a DELAY or "depth" of an LFO. |
+| `value` | number | Yes |  |  | The number. Its range depends on the setting: "hz" of a LOWPASS runs from 10 to 20000. |
+
+Errors: Refused when the node has no such setting.
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="LOWPASS" id="tone"
+design.param id="tone" name="hz" value=900
+```
+
+```result
+song.micro[0].graph.nodes[2].p.hz: added 900
+```
+
+See also: [`design.add`](cmd-design.md#design-add), [`design.select`](cmd-design.md#design-select), [`design.knob`](cmd-design.md#design-knob).
+
+## design.path
+
+```text
+design.path
+```
+
+Shows or hides a drawing of the way the sound takes through an effect. A press on a box goes to its line in the script.
+
+```spl alone
+go.design
+design.open tool=2 value=0
+design.path
+```
+
+The song does not change.
+
+See also: [`design.code`](cmd-design.md#design-code), [`design.view`](cmd-design.md#design-view).
+
+## design.pixel
+
+```text
+design.pixel name=TEXT nodes=LIST [palette=WHOLE|TEXT] [black=TRUE] [knobs=LIST] [wipe=TRUE]
+```
+
+Makes a picture design from a list of nodes. The program works out the color of each point of the picture.
+
+Table: Arguments of design.pixel
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name of the design. |
+| `nodes` | list | Yes |  |  | A list of nodes. Each is a list of the node's name, its type, its x and its y, then a map of its inputs. An input names another node or holds a number. |
+| `palette` | whole number or string | No |  |  | The palette by name or number, as in `design.palette`. Left out, OWN. |
+| `black` | true or false | No |  |  | `true` keeps color 0 black. Left out, the palette decides. |
+| `knobs` | list | No |  |  | The names of its knobs, a list of up to eight. |
+| `wipe` | true or false | No |  |  | `true` makes a wipe and not a picture. Left out, a picture. |
+
+```spl alone
+design.pixel name="WEAVE" palette="ICE" nodes=[["x", "X", 30, 30], ["y", "Y", 30, 90], ["mix", "XOR", 95, 60, {a: "x", b: "y"}], ["out", "OUT", 160, 60, {v: "mix"}]]
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.palette`](cmd-design.md#design-palette), [`design.new`](cmd-design.md#design-new), [`vid.prog`](cmd-video.md#vid-prog).
+
+## design.preview
+
+```text
+design.preview [k=WHOLE] [value=WHOLE] [hit=TRUE] [side=TRUE] [note=WHOLE] [hold=WHOLE] [velocity=WHOLE] [dry=TRUE] [band=WHOLE]
+```
+
+Plays a test sound through a music effect that is written in SPL, before the effect goes on a track. A knob that is turned at the same time changes the script of the design.
+
+Table: Arguments of design.preview
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | No |  |  | The knob to turn, counted from 0. Left out, none. |
+| `value` | whole number | No | 0 to 100 |  | Where to turn the knob. |
+| `hit` | true or false | No |  |  | `true` sends one short hit. `false` sends a sound that lasts. Left out, the one that suits the effect. |
+| `side` | true or false | No |  |  | `true` also feeds the side input of the effect. Left out, as before. |
+| `note` | whole number | No | 0 to 127 |  | The note of the test sound. Left out, as before. |
+| `hold` | whole number | No | 0 to 100 |  | How long the note is held, in percent of the test sound. Left out, as before. |
+| `velocity` | whole number | No | 1 to 127 |  | How hard the note is struck. Left out, as before. |
+| `dry` | true or false | No |  |  | `true` plays the test sound without the effect, to compare. |
+| `band` | whole number | No |  |  | The band of a many-band effect to listen to, counted from 0. Left out, all of them. |
+
+Needs: the test sound of the open effect on the design page.
+
+This command has no example here. The test sound opens only when the design page is drawn, and the machine that made this page has no screen.
+
+See also: [`design.hear`](cmd-design.md#design-hear), [`design.signal`](cmd-design.md#design-signal), [`design.use`](cmd-design.md#design-use).
+
+## design.prog
+
+```text
+design.prog value=WHOLE
+```
+
+Opens another design of the song, for the other commands to change.
+
+Table: Arguments of design.prog
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The design, counted from 0 in the order they were made. |
+
+Needs: a design in the song.
+
+```spl alone
+design.open tool=2 value=16
+design.open tool=2 value=32
+design.prog value=0
+```
+
+The song does not change.
+
+See also: [`design.edit`](cmd-design.md#design-edit), [`design.open`](cmd-design.md#design-open).
+
+## design.program
+
+```text
+design.program prog=MAP
+```
+
+Adds a music effect that a script has already compiled to the instructions of the effect chip.
+
+Table: Arguments of design.program
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `prog` | map | Yes |  |  | The program, a map with `name`, `knobs`, `defaults`, `lines`, `init` and `code`. |
+
+Errors: Refused with the reason when the program does not pass the check of the chip.
+
+> **Note:** An `effect` block in a script makes such a program. Few scripts write one by hand.
+
+```spl alone
+design.program prog={mc: 4, name: "HALF", knobs: ["LEVEL", "P2", "P3", "P4"], defaults: [50, 50, 50, 50], lines: [], init: [0, 0, 0, 0, 0, 0, 0, 0], code: []}
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.dsp`](cmd-design.md#design-dsp), [`design.open`](cmd-design.md#design-open).
+
+## design.rackFind
+
+```text
+design.rackFind name=TEXT
+```
+
+Scrolls the rack to a module and opens its knobs and jacks.
+
+Table: Arguments of design.rackFind
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The name on the module, in capitals or not. |
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.module lib="east" fn="oscillator"
+design.view value=1
+design.rackFind name="OSCILLATOR"
+```
+
+The song does not change.
+
+See also: [`design.rackFindMenu`](cmd-design.md#design-rackfindmenu), [`design.module`](cmd-design.md#design-module).
+
+## design.rackFindMenu
+
+```text
+design.rackFindMenu
+```
+
+Opens the list of modules on the design page, to go to one of them.
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.rackFindMenu
+```
+
+The song does not change.
+
+See also: [`design.rackFind`](cmd-design.md#design-rackfind).
+
+## design.rackFit
+
+```text
+design.rackFit
+```
+
+Sizes the rack so that all of it fits in the window.
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.rackFit
+```
+
+The song does not change.
+
+See also: [`design.rackZoom`](cmd-design.md#design-rackzoom), [`design.rackWide`](cmd-design.md#design-rackwide).
+
+## design.rackLook
+
+```text
+design.rackLook value=TEXT
+```
+
+Chooses the set of colors that the rack wears.
+
+Table: Arguments of design.rackLook
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The name of a set from `design.look`. |
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.look name="NIGHT" style="east" value={plate: "#223", ink: "#fff"}
+design.rackLook value="NIGHT"
+```
+
+```result
+song.micro[0].graph.look: added "NIGHT"
+```
+
+See also: [`design.look`](cmd-design.md#design-look).
+
+## design.rackTake
+
+```text
+design.rackTake from=TEXT out=WHOLE
+```
+
+Takes hold of a cable at an output, so that the next press on an input joins the two. A second use at the same output lets go.
+
+Table: Arguments of design.rackTake
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | The node of the output, by its name. |
+| `out` | whole number | Yes |  |  | The output, counted from 0. |
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.rackTake from="s" out=0
+```
+
+The song does not change.
+
+See also: [`design.wire`](cmd-design.md#design-wire).
+
+## design.rackWide
+
+```text
+design.rackWide
+```
+
+Gives the rack the full width of the design page, or gives the space back to the panels beside it.
+
+Needs: the rack showing on the design page.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.rackWide
+```
+
+The song does not change.
+
+See also: [`design.rackFit`](cmd-design.md#design-rackfit), [`design.rackZoom`](cmd-design.md#design-rackzoom).
+
+## design.rackZoom
+
+```text
+design.rackZoom value=WHOLE
+```
+
+Sets how large the rack is drawn.
+
+Table: Arguments of design.rackZoom
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | The size in percent. |
+
+Needs: the rack showing.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+design.rackZoom value=75
+```
+
+The song does not change.
+
+See also: [`design.rackFit`](cmd-design.md#design-rackfit), [`design.rackWide`](cmd-design.md#design-rackwide).
+
+## design.remove
+
+```text
+design.remove
+```
+
+Deletes the open design. Tracks, layers and patterns that used it let go of it.
+
+Needs: an open design.
+
+> **Note:** The designs after it move up by one, and what used them follows.
+
+```spl alone
+design.open tool=2 value=0
+design.remove
+```
+
+```result
+song.micro length: was 1, now 0
+```
+
+See also: [`design.prog`](cmd-design.md#design-prog), [`design.new`](cmd-design.md#design-new).
+
+## design.removeNode
+
+```text
+design.removeNode id=TEXT
+```
+
+Deletes a node and its cables.
+
+Table: Arguments of design.removeNode
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. |
+
+Errors: The input and the output of a design stay: "IN", "OUT" and "MAKE" nodes are refused.
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="LOWPASS" id="tone"
+design.removeNode id="tone"
+```
+
+```result
+song.micro[0].graph.nodes length: was 3, now 2
+```
+
+See also: [`design.add`](cmd-design.md#design-add), [`design.unwire`](cmd-design.md#design-unwire).
+
+## design.rename
+
+```text
+design.rename [about=TEXT] value=TEXT
+```
+
+Names the open design.
+
+Table: Arguments of design.rename
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `about` | string | No |  |  | One sentence about the design, up to 160 characters. It turns into capitals. Left out, the sentence stays. |
+| `value` | string | Yes |  |  | The name, up to 24 characters. It turns into capitals. |
+
+Needs: an open design.
+
+```spl alone
+design.open tool=5 value=0
+design.rename value="NIGHT FLUTE" about="A soft sine for the verse"
+```
+
+```result
+song.micro[0].name: was "SINE", now "NIGHT FLUTE"
+song.micro[0].about: was "Hold a note and listen to a single steady pitch.", now "A SOFT SINE FOR THE VERSE"
+```
+
+See also: [`design.new`](cmd-design.md#design-new), [`design.knob`](cmd-design.md#design-knob).
+
+## design.script
+
+```text
+design.script
+```
+
+Copies the open design as a script into the script editor and opens the editor.
+
+Needs: an open design that can be shown as SPL.
+
+```spl alone
+design.open tool=5 value=0
+design.script
+```
+
+The song does not change.
+
+See also: [`design.text`](cmd-design.md#design-text), [`design.tool`](cmd-design.md#design-tool).
+
+## design.select
+
+```text
+design.select id=TEXT
+```
+
+Selects a node, so that the design page shows its settings.
+
+Table: Arguments of design.select
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `id` | string | Yes |  |  | The node, by its name. An empty string selects none. |
+
+```spl alone
+design.open tool=5 value=0
+design.select id="s"
+```
+
+The song does not change.
+
+See also: [`design.param`](cmd-design.md#design-param), [`design.move`](cmd-design.md#design-move).
+
+## design.setting
+
+```text
+design.setting k=WHOLE value=WHOLE
+```
+
+Sets where a knob of a voice design stands. The first knob is the shape a note starts with, and the other three are built into the wave.
+
+Table: Arguments of design.setting
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes | 0 to 3 |  | The knob, counted from 0. |
+| `value` | whole number | Yes |  |  | The place of the knob. |
+
+Needs: an open voice design.
+
+```spl alone
+design.open tool=5 value=0
+design.setting k=0 value=70
+```
+
+```result
+song.micro[0].graph.defaults[0]: was 0, now 70
+song.micro[0].defaults[0]: was 0, now 70
+song.micro[0].wave.name: was "X", now "SINE"
+```
+
+See also: [`design.knob`](cmd-design.md#design-knob), [`design.use`](cmd-design.md#design-use).
+
+## design.signal
+
+```text
+design.signal [n=WHOLE] [sweep=TRUE]
+```
+
+Repeats the test sound of an effect or a voice through the chip, or stops it.
+
+Table: Arguments of design.signal
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `n` | whole number | No | 0 to 127 |  | The note to play. Left out, the test sound as it is. |
+| `sweep` | true or false | No |  |  | `true` slides the pitch from low to high. Left out, one pitch. |
+
+Needs: a test sound open on the design page.
+
+This command has no example here. A test sound opens only when the design page is drawn, and the machine that made this page has no screen.
+
+See also: [`design.preview`](cmd-design.md#design-preview), [`design.listen`](cmd-design.md#design-listen), [`design.hear`](cmd-design.md#design-hear).
+
+## design.source
+
+```text
+design.source value=TEXT
+```
+
+Stores a script with the open design, as the text that the SPL view shows. The design itself does not change; `design.text` changes both.
+
+Table: Arguments of design.source
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The script, up to 20,000 characters. |
+
+Needs: an open design.
+
+```spl alone
+design.open tool=2 value=0
+design.source value="# The gate from the second verse"
+```
+
+```result
+song.micro[0].spl: was "# @title Trance Gate\n# @insert TRANCE GATE\n# @icon..., now "# The gate from the second verse"
+```
+
+See also: [`design.text`](cmd-design.md#design-text), [`design.textDraft`](cmd-design.md#design-textdraft).
+
+## design.studio
+
+```text
+design.studio [name=TEXT] [card=WHOLE] [tool=WHOLE]
+```
+
+Adds a tool from one of the studios to the song as a music effect, and opens it.
+
+Table: Arguments of design.studio
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | No |  |  | The tool: "TAPE LOOP", "WOW AND FLUTTER", "GENERATION LOSS", "OSCILLATOR BANK", "WOBBULATOR", "RING MODULATOR", "OCTAVE FILTERS", "ECHO CHAMBER", "PLATE" or "GRAIN CLOUD". |
+| `card` | whole number | No |  |  | The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. It is used when there is no `name`. |
+| `tool` | whole number | No |  |  | The tool of that studio, counted from 0. |
+
+```spl alone
+design.studio name="TAPE LOOP"
+```
+
+```result
+song.micro: added a list of 1
+```
+
+See also: [`design.studioPiece`](cmd-design.md#design-studiopiece), [`design.use`](cmd-design.md#design-use).
+
+## design.studioMenu
+
+```text
+design.studioMenu
+```
+
+Opens the menu of studio tools and pieces on the design page. A script uses `design.studio` and `design.studioPiece`.
+
+```spl alone
+go.design
+design.studioMenu
+```
+
+The song does not change.
+
+See also: [`design.studio`](cmd-design.md#design-studio), [`design.studioPiece`](cmd-design.md#design-studiopiece).
+
+## design.studioPiece
+
+```text
+design.studioPiece card=WHOLE k=WHOLE
+```
+
+Loads a piece from one of the studios into the script editor. Running the script builds the piece on an empty song.
+
+Table: Arguments of design.studioPiece
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `card` | whole number | Yes |  |  | The studio, counted from 0: 0 tape, 1 oscillators or 2 grains. |
+| `k` | whole number | Yes |  |  | The piece of that studio, counted from 0. |
+
+```spl alone
+design.studioPiece card=0 k=0
+```
+
+The song does not change.
+
+See also: [`design.studio`](cmd-design.md#design-studio), [`design.tool`](cmd-design.md#design-tool).
+
+## design.text
+
+```text
+design.text [value=TEXT] [only=TRUE]
+```
+
+Makes the open design from its script. On an error the design stays as it was, and the page marks the line.
+
+Table: Arguments of design.text
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | No |  |  | The script. Left out, the text in the SPL view. |
+| `only` | true or false | No |  |  | `true` accepts only a script of one music effect. Left out, any script that makes a design is taken. |
+
+Needs: an open design that can be shown as SPL.
+
+```spl alone
+design.open tool=2 value=0
+design.view value=2
+design.text
+```
+
+```result
+song.micro[0].ported: removed
+```
+
+See also: [`design.textDraft`](cmd-design.md#design-textdraft), [`design.textRevert`](cmd-design.md#design-textrevert), [`design.script`](cmd-design.md#design-script).
+
+## design.textDraft
+
+```text
+design.textDraft value=TEXT
+```
+
+Changes the script in the SPL view without applying it. `design.text` makes the design from it.
+
+Table: Arguments of design.textDraft
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | The script, up to 20,000 characters. |
+
+Needs: an open design that can be shown as SPL.
+
+```spl alone
+design.open tool=5 value=0
+design.textDraft value="# A quieter reed"
+```
+
+The song does not change.
+
+See also: [`design.text`](cmd-design.md#design-text), [`design.textRevert`](cmd-design.md#design-textrevert).
+
+## design.textRevert
+
+```text
+design.textRevert
+```
+
+Throws away the changes to the script in the SPL view and shows the design as it is.
+
+Needs: a script with changes that are not applied.
+
+```spl alone
+design.open tool=5 value=0
+design.textDraft value="# A quieter reed"
+design.textRevert
+```
+
+The song does not change.
+
+See also: [`design.textDraft`](cmd-design.md#design-textdraft), [`design.text`](cmd-design.md#design-text).
+
+## design.tool
+
+```text
+design.tool value=WHOLE
+```
+
+Chooses the design tool, and so the kind of design that `design.new` makes.
+
+Table: Arguments of design.tool
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | 0 genre, 1 video effect, 2 music effect, 3 mangler, 4 wipe, 5 voice or 6 script. |
+
+```spl alone
+design.tool value=5
+```
+
+The song does not change.
+
+See also: [`design.new`](cmd-design.md#design-new), [`design.open`](cmd-design.md#design-open), [`design.genre.blank`](cmd-design-genre.md#design-genre-blank).
+
+## design.unwire
+
+```text
+design.unwire to=TEXT in=WHOLE
+```
+
+Pulls the cable out of an input.
+
+Table: Arguments of design.unwire
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `to` | string | Yes |  |  | The node, by its name. |
+| `in` | whole number | Yes |  |  | The input, counted from 0. |
+
+Needs: a cable in that input.
+
+```spl alone
+design.tool value=2
+design.new
+design.unwire to="out" in=1
+```
+
+```result
+song.micro[0].code length: was 0, now 2
+song.micro[0].graph.wires length: was 2, now 1
+song.micro[0].cost: was 0, now 4
+```
+
+See also: [`design.wire`](cmd-design.md#design-wire).
+
+## design.use
+
+```text
+design.use
+```
+
+Puts the open design to work in the song. A music effect goes on the selected track, a voice on the selected operator, a mangler on the shown pattern, and a picture on the selected video layer.
+
+Needs: an open design without an error, and room for it. A track holds three inserts and a pattern holds 16 mangles.
+
+```spl alone
+design.open tool=2 value=16
+track.select t=1
+design.use
+```
+
+```result
+song.tracks[1].inserts length: was 0, now 1
+```
+
+See also: [`design.open`](cmd-design.md#design-open), [`design.edit`](cmd-design.md#design-edit), [`vid.prog`](cmd-video.md#vid-prog).
+
+## design.view
+
+```text
+design.view value=WHOLE
+```
+
+Chooses how the design page shows the open design.
+
+Table: Arguments of design.view
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | 0 the board of nodes, 1 a rack of modules with jacks and knobs, or 2 the design as an SPL script. |
+
+Needs: a voice or a music effect for the rack.
+
+```spl alone
+go.design
+design.open tool=5 value=0
+design.view value=1
+```
+
+The song does not change.
+
+See also: [`design.rackZoom`](cmd-design.md#design-rackzoom), [`design.text`](cmd-design.md#design-text).
+
+## design.wire
+
+```text
+design.wire from=TEXT out=WHOLE to=TEXT in=WHOLE
+```
+
+Joins an output of one node to an input of another with a cable.
+
+Table: Arguments of design.wire
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | string | Yes |  |  | The node that the cable leaves, by its name. |
+| `out` | whole number | Yes |  |  | The output, counted from 0. |
+| `to` | string | Yes |  |  | The node that the cable reaches, by its name. |
+| `in` | whole number | Yes |  |  | The input, counted from 0. |
+
+Errors: Refused when a node has no such output or input, or when both ends are the same node.
+
+> **Note:** A cable that is in the input already is replaced.
+
+```spl alone
+design.tool value=2
+design.new
+design.add type="LOWPASS" id="tone"
+design.wire from="in" out=0 to="tone" in=0
+```
+
+```result
+song.micro[0].graph.wires length: was 2, now 3
+```
+
+See also: [`design.unwire`](cmd-design.md#design-unwire), [`design.add`](cmd-design.md#design-add), [`design.dsp`](cmd-design.md#design-dsp).
+
+## Related topics
+
+- [The effect block](../effects.md)
+- [Voices and lyrics](../voices.md)
+- [The mangle block](../spl-mangles.md)
+- [Picture programs](../spl-pictures.md)

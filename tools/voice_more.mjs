@@ -216,7 +216,7 @@ function refItems() {
 // the engine's: as tools/voice_survey.mjs sings them (VOX LEAD, one singer, the reference's pitches by type)
 const PITCH = { BASS: [48, 55, 64], TENOR: [48, 60, 65], ALTO: [60, 65, 77], SOPRANO: [60, 67, 77] };
 const ROW = { lyric: 'row row row your boat gent- ly down the stream', steps: [0, 0, 0, 2, 4, 4, 2, 4, 5, 7], durs: [0.6, 0.6, 0.45, 0.15, 0.6, 0.45, 0.15, 0.45, 0.15, 1.2] };
-function engItems(engines = [0, 1, 2, 3], preset = 'VOX LEAD') {
+function engItems(engines = [0, 1, 2, 3], preset = 'Lead singer, sung') {
   const items = [], SCALE = [0, 2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0];
   for (const e of engines) for (let t = 0; t < 4; ++t) {
     const T = TYPES[t], [lo, mid, hi] = PITCH[T], singer = `E${e}-${T}`, set = { engine: e, voiceType: t, choir: 1, harmony: 0 };
@@ -317,7 +317,7 @@ function table(ref, engs) {
 if (isMainThread && process.argv[1] === fileURLToPath(import.meta.url)) {
   const [cmd, a, b, c] = process.argv.slice(2), ji = process.argv.indexOf('--jobs'), jobs = ji > 0 ? +process.argv[ji + 1] : Math.max(1, availableParallelism() - 2);
   const ei = process.argv.indexOf('--engines'), engines = ei > 0 ? process.argv[ei + 1].split(',').map(Number) : [0, 1, 2, 3];
-  const pi = process.argv.indexOf('--preset'), preset = pi > 0 ? process.argv[pi + 1] : 'VOX LEAD';
+  const pi = process.argv.indexOf('--preset'), preset = pi > 0 ? process.argv[pi + 1] : 'Lead singer, sung';
   if (cmd === 'ref') writeFileSync(a, JSON.stringify(await run(refItems(), jobs)));
   else if (cmd === 'eng') writeFileSync(a, JSON.stringify(await run(engItems(engines, preset), jobs)));
   else if (cmd === 'table') console.log(table(JSON.parse(readFileSync(a, 'utf8')), [b, c].filter(Boolean).map(f => JSON.parse(readFileSync(f, 'utf8')))));

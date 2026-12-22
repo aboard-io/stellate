@@ -14,18 +14,18 @@ let genre = {
     level: 7, reverb: 44,
   },
   bass: {
-    sound: "FINGER BASS", player: "FINGER BASS",
+    sound: "Finger bass, sampled", player: "FINGER BASS",
     line: [[0, 1, 1], [1, 4, 1], [4, 5, 2], [6, 1, 1], [7, 1, 1], [8, 1, 2], [10, 5, 2], [12, 1, 1]],
     level: 24, chorus: 5,
   },
   chords: {
-    sound: "CHORUS PAD", player: "PAD",
+    sound: "Chorus pad", player: "PAD",
     line: [[0, 1, 1]],
     amp: none, level: -22, pan: -3, chorus: 20, reverb: 28,
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "GLASS PAD",
+    sound: "Glass pad",
     line: [[0, 3, 1], [2, 1, 2], [4, 2, 1], [5, 1, 4]],
     level: -22, pan: 11, chorus: 30, reverb: 60,
   },

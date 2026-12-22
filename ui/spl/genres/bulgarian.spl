@@ -14,20 +14,20 @@ let genre = {
   drums: {
     kick: [0, 8],
     rim: [4, 12],
-    kit: "WORLD PERC", level: 1, reverb: 17,
+    kit: "World kit, sampled", level: 1, reverb: 17,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 8], [8, 5, 8]],
     level: 19,
   },
   chords: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
     plays: "line", level: -13, pan: 1, echo: 10, reverb: 30,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 3, 4], [4, 2, 2], [6, 1, 2], [8, 2, 4], [12, 5, 4]],
     phrases: "long", sings: "THROAT", level: -21, dark: 1, pan: 20, chorus: 20, echo: 20,
     reverb: 35, moves: {shape: "vibrato", depth: 1},

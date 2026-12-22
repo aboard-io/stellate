@@ -12,11 +12,11 @@ let genre = {
   drums: {
     kick: [],
     rim: [],
-    plays: false, kit: "WORLD PERC", level: -4, reverb: 8,
+    plays: false, kit: "World kit, sampled", level: -4, reverb: 8,
   },
-  bass: {sound: "DRONE STRING", line: [[0, 1, 12]], level: 17, reverb: 16},
+  bass: {sound: "Swelling string drone", line: [[0, 1, 12]], level: 17, reverb: 16},
   chords: {
-    sound: {OUD: 3, FIDDLE: 2},
+    sound: {"Oud, sampled": 3, "Fiddle, sampled": 2},
     line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4]],
     level: 26, pan: -9, reverb: 30,
   },

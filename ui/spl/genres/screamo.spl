@@ -22,7 +22,7 @@ let genre = {
     level: 8,
   },
   chords: {
-    sound: {"CLEAN GUITAR": 2, "DIST GUITAR": 3}, player: "PAD",
+    sound: {"Clean guitar, sampled": 2, "Driven guitar, sampled": 3}, player: "PAD",
     line: [[[0, 1, 1], [2, 5, 1], [4, 8, 1], [6, 5, 1], [8, 2, 1], [10, 5, 1], [12, 8, 1], [14, 3, 1]], [[0, 1, 2], [3, 1, 2], [6, 2, 2], [10, 8, 2], [12, 5, 2]]],
     plays: "line", amp: none, level: -6, pan: -17, reverb: 19,
   },

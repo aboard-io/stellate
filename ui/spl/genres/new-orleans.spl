@@ -18,11 +18,11 @@ let genre = {
     hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
     rim: [0, 3, 6],
     then: [{kick: [0, 3, 7, 10, 13], snare: [2, 4, 8, 10, 12, 15]}],
-    plays: true, with_bass: true, kit: "JAZZ", reverb: 8,
+    plays: true, with_bass: true, kit: "Jazz kit, sampled", reverb: 8,
     effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "FINGER BASS", player: "BASS",
+    sound: "Finger bass, sampled", player: "BASS",
     line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 8, 1], [27, 6, 1], [29, 5, 1]],
     walks: false, level: -1, reverb: 0, effect: {type: "warm", amount: 65, mix: 100},
   },
@@ -32,7 +32,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "LEAD GUITAR", player: "LEAD GTR",
+    sound: "Gliding lead guitar", player: "LEAD GTR",
     line: [[0, 1, 1], [2, 3, 1], [3, 5, 1], [4, 3, 1], [5, 1, 1], [6, 4, 1], [7, 5, 1], [15, 4, 1]],
     phrases: "hold", sings: "JAZZ", level: 27, dark: 2, pan: 14, echo: 25,
     effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},

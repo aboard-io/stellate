@@ -1,5 +1,5 @@
-// The scripts the Studio's library lists by folder: ui/spl/scripts.json, { kind: [{ id, name, path, about, makes }] }, made
-// from the scripts themselves. `makes` is the effect or mangle a script defines.
+// The scripts the Studio's library lists by folder: ui/spl/scripts.json, { kind: [{ id, name, path, about, makes, icon, gallery }] },
+// made from the scripts themselves. `makes` is the effect or mangle a script defines; `icon` and `gallery` its @ lines.
 //   node tools/spl_scripts.mjs           write it
 //   node tools/spl_scripts.mjs --check   say if it is out of date
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ const entry = path => {
   const makes = (/^(?:effect|mangle)\s+(.+?)(?:\s+(?:makes|on|for)\b.*)?$/m.exec(src) || [])[1], said = (/^\s+about\s+"([^"]+)"/m.exec(src) || [])[1];
   const first = (/^#\s+(?!@)(.+)$/m.exec(src) || [])[1];
   const folder = path.split('/').slice(1, -1).join(' ');
-  return { id, name: (tag('title') || makes || plain(id)).toUpperCase(), path: 'spl/' + path, about: (tag('about') || tag('study') || said || first || '').replace(/^\d+ (?=[A-Z])/, ''), ...(folder && { folder }), ...(makes && { makes: makes.replace(/^"|"$/g, '') }) };
+  return { id, name: (tag('title') || makes || plain(id)).toUpperCase(), path: 'spl/' + path, about: (tag('about') || tag('study') || said || first || '').replace(/^\d+ (?=[A-Z])/, ''), ...(folder && { folder }), ...(makes && { makes: makes.replace(/^"|"$/g, '') }), ...(tag('icon') && { icon: tag('icon') }), ...(tag('gallery') && { gallery: tag('gallery') }) };
 };
 const text = JSON.stringify(Object.fromEntries(KINDS.map(k => [k, files(k).map(entry)])), null, 1) + '\n';
 if (process.argv.includes('--check')) {

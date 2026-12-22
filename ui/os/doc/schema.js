@@ -204,7 +204,14 @@ function build(M) {
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
-      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120) }, { req: ['media'] }), 0, 256),
+      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120),
+      // (44.9: turned, transposed, warped; only what a clip has is written. comp: the comp that made it, 44.11; passes: a recording round a loop, where each later pass begins)
+      mute: bit(0), rev: bit(0), pitch: num(-48, 48, 0), curve: int(0, 2, 0), mode: oneOf(['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'], 'FULL'), grain: num(10, 500, 100), flux: num(0, 100, 25),
+      marks: arr(arr(num(-1e6, 1e9, 0), 2, 2), 0, 4096), hits: arr(num(0, 1e9, 0), 0, 20000), passes: arr(num(0, 1e9, 0), 0, 256), name: str(40, ''), col: int(0, 7, 0), comp: str(16, '') }, { req: ['media'] }), 0, 256),
+    // comps (44.11): parts chosen from lanes, each lane a take from one of its frames; the clips it plays carry its id
+    comps: arr(obj({ id: str(16, 'comp'), name: str(24, 'Comp'), at: num(0, 1 << 20, 0), len: num(0.02, 1 << 20, 16), fade: num(0, 500, 10), lock: bit(1), bpm: num(20, 300, 120),
+      lanes: arr(obj({ media: int(1, 0x7FFFFFFF, 1), from: int(0, 0x7FFFFFFF, 0), name: str(24, 'Take'), col: int(0, 7, 0) }, { req: ['media'] }), 1, 64),
+      parts: arr(obj({ lane: int(0, 63, 0), q: num(0, 1 << 20, 0) }), 1, 1024) }, { req: ['id', 'lanes', 'parts'] }), 0, 64),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),
@@ -312,6 +319,7 @@ function build(M) {
     micro: arr(obj({ name: str(24, 'USER') }, { open: true }), 0, 64),
     pron: obj({}, { open: true }), // the song's own pronunciations: a word to ARPAbet ({ read: 'R IY1 D' })
     sampleLoops: obj({}, { open: true }), importEra: int(0, 4, 0), // (62.5) library loops moved for this song (a name to [start, end]); the ERA an imported sample takes (0 none)
+    s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more than eight tracks (section 22; ui/os/doc/fold.js)
     machine: obj({ expanded: int(0, 2, 0), gm: bit(0), archive: bit(0), dac: oneOf(['PERIOD', 'CLEAN', '8-BIT'], 'CLEAN'), dsp: oneOf(['B', 'C'], 'B'), led: bit(0) }), // expanded: 0=Period 256, 1=Expanded 512, 2=Ultra 2048
     // MXA-88 (src/stellate88/Mix.h, Master.h): the master section; every field optional (an old arbiter is ignored)
@@ -780,45 +788,18 @@ function build(M) {
     return s;
   };
   // values renamed in the fiction, read from an older song under their new names (tools/real_names.js keeps the old
-  // ones from coming back): a SOLID's shading, a factory sound's name on a track, its other sounds and its kit's pads; an
+  // ones from coming back): a SOLID's shading, an
   // operator's kind and an effect's or insert's program (`type`, wherever it is), a SAMPLE's sample, a TABLE's set
   // real-names: off (the old names, read once more)
   S.RENAMED = { shade: { GOURAUD: 'SMOOTH' }, type: /** @type {Record<string, string>} */ ({ LA: 'SPLICE', DIMENSION: 'SPACE' }),
-    sample: /** @type {Record<string, string>} */ ({ CLAVINET: 'CLAV', 'KAWAI GRAND': 'WARM GRAND' }), table: /** @type {Record<string, string>} */ ({ 'CP-70 CUBE': 'ELEC GRAND CUBE' }), patch: /** @type {Record<string, string>} */ ({ 'MOOG BASS': 'LADDER BASS', 'PROPHET POLY': 'POLY SYNTH',
-    'JUNO PAD': 'CHORUS PAD', CLAVINET: 'CLAV', 'CUBE CP-70': 'CUBE ELEC GRAND', 'KAWAI GRAND': 'WARM GRAND', 'HUBBARD LEAD': 'S84 VIBRATO LEAD',
-    'LORENZ DRONE': 'BUTTERFLY DRONE', 'HENON STORM': 'BOOMERANG STORM', 'CZ RESO': 'PD RESO' }) };
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'COWBELL']) S.RENAMED.patch['LINN ' + p] = '12-BIT ' + p; // (the kits' pads)
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'CYMBAL', 'BONGO', 'RIM', 'GUIRO']) S.RENAMED.patch['CR ' + p] = 'BOX ' + p;
+    sample: /** @type {Record<string, string>} */ ({ CLAVINET: 'CLAV', 'KAWAI GRAND': 'WARM GRAND' }), table: /** @type {Record<string, string>} */ ({ 'CP-70 CUBE': 'ELEC GRAND CUBE' }) };
   // the drum machines' and the bass machine's model numbers (2026-12-11): the sounds, the kits' pads, the samples
-  Object.assign(S.RENAMED.patch, { '303 ACID': 'ACID BOX', '303 SQUELCH': 'ACID SQUELCH', '303 RUBBER': 'ACID RUBBER', '303 DEEP': 'ACID DEEP',
-    '303 SCREAM': 'ACID SCREAM', 'ACID 303': 'ACID BASS', '808 SUB': 'BOOM SUB' });
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'OPEN HAT', 'TOM', 'RIM', 'COWBELL', 'RIDE']) S.RENAMED.patch['808 ' + p] = 'BOOM ' + p;
-  for (const p of ['KICK', 'SNARE', 'CLAP', 'HAT', 'OPEN', 'TOM', 'RIM', 'RIDE']) S.RENAMED.patch['909 ' + p] = 'CLUB ' + p;
   for (const p of ['KICK', 'SNARE', 'RIM', 'CLAP', 'HAT', 'OPEN HAT', 'TOM MID', 'CRASH', 'RIDE', 'COWBELL', 'TAMB']) S.RENAMED.sample['808 ' + p] = 'BOOM ' + p;
-  // the Universal's and NEURAL9's banks (2026-12-21)
-  Object.assign(S.RENAMED.patch, {
-    'DX7 6-Op FM': '6-Op FM', 'Karplus / Bow': 'Pluck / Bow', 'Model Rhodes MkI': 'Model Tine EP', 'Model Wurlitzer 200A': 'Model Reed EP',
-    'Model Clavinet D6': 'Model Clav', 'Hammond B3 Tonewheel': 'Tonewheel Organ', '808 Kick': 'Boom Kick', '909 Kick': 'Club Kick',
-    '808 Snare': 'Boom Snare', '909 Snare': 'Club Snare', 'Alg-5 Rhodes E.Piano': 'Alg-5 Tine E.Piano', 'CZ Resonant Lead': 'PD Resonant Lead',
-    'Buchla Fold Pluck': 'West Coast Fold Pluck', 'Buchla Bongo LPG': 'West Coast Bongo LPG', 'Hammond Jazz 888': 'Tonewheel Jazz 888', 'Gospel Full B3': 'Gospel Full Drawbar',
-    'Vox/Farfisa Combo': 'Transistor Combo', '808 Kick ↔ Buchla Fold': 'Boom Kick ↔ West Coast F', 'DX7 Rhodes E.Piano': 'FM Tine E.Piano', 'Wurlitzer Bark EP': 'Reed Bark EP',
-    'Funk Clavinet': 'Funk Clav', 'Sub Analog Moog Bass': 'Sub Analog Ladder Bass', 'DX7 Solid FM Bass': '6-Op Solid FM Bass', 'Acid Buchla Fold Bass': 'Acid West Coast Fold Bas',
-    'CZ Phase Dist Lead': 'Phase Dist Lead', 'DX7 Dual-Stack Lead': '6-Op Dual-Stack Lead', 'Buchla West Coast Lead': 'Pure West Coast Lead', 'Model Nylon Guitar ↔ Buchla': 'Model Nylon Guitar ↔ Wes',
-    'Model Nylon Guitar ↔ Buc': 'Model Nylon Guitar ↔ Wes', 'DX7 Tine ↔ Shimmer Grains': '6-Op Tine ↔ Shimmer Grai', 'DX7 Tine ↔ Shimmer Grain': '6-Op Tine ↔ Shimmer Grai', 'Karplus Guitar ↔ Grain Cloud': 'Plucked Guitar ↔ Grain C',
-    'Karplus Guitar ↔ Grain C': 'Plucked Guitar ↔ Grain C', 'Moog Sub Bass': 'Ladder Sub Bass', 'Prophet Poly Brass': 'Poly Brass', 'Juno Lush Pad': 'Lush Chorus Pad',
-    'Acid 303 Squelch': 'Acid Squelch', 'DX7 Crystal E.Piano': '6-Op Crystal E.Piano', 'Buchla Excite Pluck': 'West Coast Excite Pluck', 'Hammond B3 Jazz': 'Tonewheel Jazz',
-    'Modeled Rhodes MkI': 'Modeled Tine EP', 'Modeled Wurlitzer 200A': 'Modeled Reed EP', 'Modeled Clavinet D6': 'Modeled Clav' });
   // real-names: on
   // and a name changed for what the thing now does: the TRANSITION's (it was the REMIX) AUTO REMIX, AUTO (2026-12-11)
   S.RENAMED.mode = /** @type {Record<string, string>} */ ({ 'AUTO REMIX': 'AUTO' });
   S.renamed = (/** @type {any} */ s) => {
-    const R = S.RENAMED, nm = (/** @type {any} */ p) => { if (isObj(p) && typeof p.name === 'string' && R.patch[p.name]) p.name = R.patch[p.name]; };
-    const kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach(nm); };
-    for (const t of Array.isArray(s.tracks) ? s.tracks : []) {
-      if (!isObj(t)) continue;
-      nm(t.patch); kit(t.kit);
-      for (const g of Array.isArray(t.sounds) ? t.sounds : []) if (isObj(g)) { nm(g.patch); kit(g.kit); }
-    }
+    const R = S.RENAMED;
     for (const sc of isObj(s.video) && Array.isArray(s.video.motion) ? s.video.motion : [])
       for (const sh of isObj(sc) && Array.isArray(sc.shapes) ? sc.shapes : []) if (isObj(sh) && R.shade[sh.shade]) sh.shade = R.shade[sh.shade];
     // (an old kind or program is no other `type`'s value, nor an old sample's or set's name a user's: the whole song)

@@ -1,0 +1,256 @@
+# UI-DIALOGS: the Studio's smaller dialogs: meter, tuning, look, oscilloscope, processor load. Pictures: ui/kit/dialogs.js.
+use "ui-prim"
+use "ui-kit"
+
+# a dialog: a head of one row, then its body. size: s, m, l
+def dg_modal(cls, size, title, close_act, head_nodes, body)
+  let head = [p_txt("span", "ne-title", title)]
+  for n in head_nodes
+    push(head, n)
+  end
+  push(head, p_btn("close", "", false, "", "Close", close_act))
+  return p_modal(cls + " dg dg-" + size, title, close_act, [p_el("div", "ne-head", head), p_el("div", "dg-body", body)])
+end
+
+def dg_gap()
+  return p_el("div", "ne-head-gap", [])
+end
+
+# a choice drawn as a picture with its name under it
+def dg_tile(pic, label, on, tip, act)
+  return {t: "button", c: "dg-tile" + (on ? " active" : ""), a: {type: "button", role: "radio", "aria-checked": on ? "true" : "false", title: tip}, on: {click: act}, ch: [pic, p_txt("span", "p-lbl", label)]}
+end
+def dg_tiles(name, tiles)
+  return p_el("div", "k-group dg-set", [p_txt("span", "k-group-lbl", name), p_el_a("div", "dg-tiles k-rove", {role: "radiogroup", "aria-label": name}, tiles)])
+end
+def dg_named(name, node)
+  return p_el("div", "k-group", [p_txt("span", "k-group-lbl", name), node])
+end
+
+# ---- METER: how the bar is counted, and how the sixteenths swing
+def render_raw_meter_modal(song_d, st, ctx)
+  if st.meter_open != true
+    return none
+  end
+  let num = ctx.meter_num ?? 4
+  let den = ctx.meter_den ?? 4
+  let steps = max(1, ctx.bar_steps ?? 16)
+  let sets = []
+  for g in [["In twos, threes and fours", [[2, 4], [3, 4], [4, 4], [6, 4]]], ["Beats of three", [[6, 8], [9, 8], [12, 8]]], ["Uneven", [[5, 4], [7, 4], [5, 8], [7, 8], [11, 8], [13, 16], [15, 16]]]]
+    let tiles = []
+    for m in g[1]
+      let nm = str(m[0]) + "/" + str(m[1])
+      push(tiles, dg_tile(p_kit("dg-beats", "dg-pic", {num: m[0], den: m[1]}), nm, num == m[0] and den == m[1], "Count the song in " + nm, {do: "set_song_meter", num: m[0], den: m[1]}))
+    end
+    push(sets, dg_tiles(g[0], tiles))
+  end
+  let dens = []
+  for d in [1, 2, 4, 8, 16]
+    push(dens, [d, str(d), "", "The beat is written as 1/" + str(d)])
+  end
+  # patterns of this section that do not fill whole bars of the meter
+  let odd = 0
+  let sc = _raw_scene_of(song_d, clamp(st.selected_sec ?? 0, 0, max(0, len(song_d.sections) - 1)))
+  if sc != none and type(sc.pats) == "list"
+    for pi in sc.pats as ti
+      if pi != none and pi >= 0 and ti < len(song_d.tracks) and pi < len(song_d.tracks[ti].patterns)
+        let pat = song_d.tracks[ti].patterns[pi]
+        if pat != none and (pat.len ?? 16) % steps != 0
+          odd = odd + 1
+        end
+      end
+    end
+  end
+  let body = [
+    p_kit("dg-meter", "dg-meter", {num: num, den: den, steps: steps}),
+    p_slider("SWING", 50, 75, 1, round(song_d.swing ?? 50), str(round(song_d.swing ?? 50)) + "%", {do: "set_swing", quiet: true}, {col: "#1D5BFF", def: 50, tip: "How late every second sixteenth comes. 50 is even"})
+  ]
+  if odd > 0
+    push(body, p_el("div", "dg-note", [p_txt("span", "", str(odd) + (odd == 1 ? " pattern" : " patterns") + " in this section " + (odd == 1 ? "does" : "do") + " not fill whole bars of " + str(num) + "/" + str(den) + "."), p_btn("", "MAKE THEM ONE BAR", false, "", "Every pattern of this section becomes one bar of " + str(num) + "/" + str(den), {do: "snap_patterns_to_meter"})]))
+  end
+  push(body, p_el("div", "dg-sets", sets))
+  push(body, dg_named("Any other", p_el("div", "dg-any", [
+    p_el("div", "ne-len", [
+      p_btn("", "−", false, "", "One beat fewer", {do: "set_song_meter", delta_num: -1}),
+      {t: "input", c: "ne-len-inp", a: {type: "number", min: "1", max: "32", step: "1", value: str(num), "aria-label": "Beats in a bar"}, on: {change: {do: "set_song_meter"}, keydown: {do: "meter_num_keydown"}}},
+      p_btn("", "+", false, "", "One beat more", {do: "set_song_meter", delta_num: 1})
+    ]),
+    p_txt("span", "dg-over", "over"),
+    p_seg("The beat's note", dens, den, {do: "set_song_meter"}, "den", "blue")
+  ])))
+  return p_modal("meter-modal dg dg-s", "Meter and swing", {do: "close_meter_modal"}, [
+    p_el("div", "ne-head", [p_txt("span", "ne-title", "METER " + str(num) + "/" + str(den)), dg_gap(), p_btn("", "DONE", true, "blue", "Close", {do: "close_meter_modal"})]),
+    p_el("div", "dg-body meter-modal-body", body)
+  ])
+end
+
+# ---- TUNING: which pitches the keys play, against the piano's
+def render_raw_tuning(song_d, st, ctx)
+  if st.tuning_open != true
+    return none
+  end
+  let ti = clamp(st.active_track ?? 0, 0, max(0, len(song_d.tracks) - 1))
+  let tr = song_d.tracks[ti]
+  let tr_nm = str(tr.name ?? "") != "" ? str(tr.name) : ("TRACK " + str(ti + 1))
+  let on_track = st.tuning_target == "track"
+  let own = on_track ? (tr.tuning ?? song_d.tuning) : song_d.tuning
+  let now = (own != none and own.name != none) ? upper(str(own.name)) : "EQUAL"
+  let same = on_track and tr.tuning == none
+  let pick = on_track ? "set_track_tuning" : "set_song_tuning"
+  let sets = []
+  let known = now == "EQUAL"
+  for g in [["HISTORICAL / JUST", "Twelve notes"], ["EDO / XEN", "Other numbers of equal steps"], ["MAQAM / DASTGAH", "Maqam and dastgah"], ["GAMELAN", "Gamelan"]]
+    let tiles = []
+    if on_track and g[0] == "HISTORICAL / JUST"
+      push(tiles, dg_tile(p_icon("back", 18), "THE SONG'S", same, "This track plays in the song's tuning", {do: "set_track_tuning", name: "INHERIT", track: ti}))
+    end
+    for b in ctx.tuning_builtins ?? []
+      if str(b.group ?? "") == g[0]
+        let on = not same and upper(str(b.name)) == now
+        known = known or on
+        push(tiles, dg_tile(p_kit("dg-steps", "dg-pic", {scale: b.scale}), str(b.name), on, str(b.tip ?? b.name), {do: pick, name: b.name, track: ti}))
+      end
+    end
+    push(sets, dg_tiles(g[1], tiles))
+  end
+  let err = str(ctx.tuning_err ?? "")
+  let file = p_more("SCALA FILE", [
+    p_txt("p", "dg-say", "A Scala file lists the steps as ratios (3/2) or cents (386.3). Open one, or write it here."),
+    p_field("tuning-scl-area", st.tuning_scl_draft ?? "", "! Paste a .scl file here", {do: "tuning_scl_input"}, none, true, "tuning-scl-area"),
+    p_btn("", "USE THIS TEXT", false, "blue", "Tune to the steps written here", {do: "tuning_apply_scl", target: on_track ? "track" : "song", track: ti}),
+    p_btn("", "OPEN A FILE", false, "", "Open a .scl scale or a .kbm keyboard map", {do: "tuning_import_file", target: on_track ? "track" : "song", track: ti}),
+    p_btn("export", "SAVE AS A FILE", false, "", "Save this tuning as a .scl file", {do: "tuning_export_scl", target: on_track ? "track" : "song", track: ti})
+  ], err != "" or (not known and not same))
+  let body = [p_kit("dg-tuning", "dg-tuning", {degs: ctx.tuning_degrees ?? [], names: ctx.key_names ?? ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"], key: song_d.key ?? 0, map: own != none ? own.map : none, track: ti, title: now})]
+  if err != ""
+    push(body, p_error(err, "Check the count on the second line, and one step on each line after it."))
+  end
+  push(body, p_el("div", "dg-sets", sets))
+  push(body, file)
+  return dg_modal("tuning-modal", "l", "TUNING", {do: "close_tuning_lab"}, [
+    p_seg("What is tuned", [["song", "SONG", "", "Tune the whole song"], ["track", tr_nm, "", "Tune this track by itself"]], on_track ? "track" : "song", {do: "tuning_set_target", track: ti}, "target", "blue"),
+    dg_gap()
+  ], body)
+end
+
+# ---- LOOK: how the Studio is drawn
+def render_raw_style_modal(st)
+  if st.style_open != true
+    return none
+  end
+  let sp = type(st.style_prefs) == "map" ? st.style_prefs : {}
+  let fill_a = clamp(round(sp.fillAlpha ?? 36), 20, 75)
+  let vis_h = clamp(round(sp.fxVisH ?? 56), 38, 84)
+  let own = fill_a != 36 or vis_h != 56
+  let sets = []
+  for g in [
+    ["Colours", "theme", "paper", [["paper", "PAPER", "Warm paper"], ["chalk", "CHALK", "White, with the most contrast"], ["slate", "SLATE", "Cool grey"], ["obsidian", "OBSIDIAN", "Dark"]]],
+    ["Lines", "lines", "thin", [["thin", "THIN", "Lines of 1 pixel"], ["bold", "BOLD", "Lines of 2 pixels"], ["heavy", "HEAVY", "Lines of 3 pixels"]]],
+    ["Size of the controls", "density", "std", [["compact", "COMPACT", "Smaller, to see more at once"], ["std", "STANDARD", "The usual size"], ["roomy", "ROOMY", "Larger, easier to hit"]]],
+    ["Effects", "fxLook", "tinted", [["tinted", "TINTED", "Each on its family's colour"], ["mono", "PLAIN", "Colour in the title only"], ["solid", "DARK SCREEN", "Their pictures on black"]]]
+  ]
+    let cur = str(sp[g[1]] ?? g[2])
+    own = own or cur != g[2]
+    let tiles = []
+    for o in g[3]
+      push(tiles, dg_tile(p_kit("dg-look", "dg-pic", {kind: g[1], value: o[0]}), o[1], cur == o[0], o[2], {do: "style_set", key: g[1], value: o[0]}))
+    end
+    push(sets, dg_tiles(g[0], tiles))
+  end
+  push(sets, p_more("MORE", [
+    p_slider("SLIDER COLOUR", 20, 75, 1, fill_a, str(fill_a) + "%", {do: "style_set", key: "fillAlpha", quiet: true}, {col: "#1D5BFF", def: 36, tip: "How strong the colour in a slider is"}),
+    p_slider("EFFECT PICTURES", 38, 84, 1, vis_h, str(vis_h) + " px", {do: "style_set", key: "fxVisH", quiet: true}, {col: "#1D5BFF", def: 56, tip: "How tall an effect's picture is"})
+  ], fill_a != 36 or vis_h != 56))
+  let head = [dg_gap()]
+  if own
+    push(head, p_btn("undo", "RESET", false, "", "Back to how it came", {do: "style_reset"}))
+  end
+  return dg_modal("raw-style-modal", "x", "LOOK", {do: "toggle_style_pop"}, head, sets)
+end
+
+# ---- OSCILLOSCOPE: the sound going out, drawn and measured
+def render_raw_scope_modal(song_d, st, ctx)
+  if st.scope_open != true
+    return none
+  end
+  let sm = st.scope_mode ?? "dual"
+  let tools = []
+  if sm != "spec" and sm != "xy"
+    push(tools, dg_named("How much of the wave", p_seg("How much of the wave", [["auto", "AUTO", "", "Two turns of the note, held still"], ["1cyc", "1 TURN", "", "One turn of the note"], ["5ms", "5 MS", "", "5 milliseconds"], ["20ms", "20 MS", "", "20 milliseconds"], ["beat", "BEAT", "", "One beat"]], st.scope_time ?? "auto", {do: "scope_time"}, "time", "blue")))
+  end
+  if sm != "xy"
+    push(tools, dg_named("Channels", p_seg("Channels", [["lr", "L+R", "", "Left and right"], ["ms", "M/S", "", "The middle and the sides"], ["mono", "MONO", "", "Both together"]], st.scope_ch ?? "lr", {do: "scope_ch"}, "ch", "blue")))
+  end
+  push(tools, dg_named("Drawing", p_el("div", "k-group-row", [
+    p_btn("", "TRAIL", st.scope_persist != false, "blue", "Leave the last pictures behind, fading", {do: "scope_toggle_persist"}),
+    p_btn("", "FORGET PEAKS", false, "", "Start the held peaks and the clip light again", {do: "scope_reset_peaks"})
+  ])))
+  let vals = []
+  for m in [["pitch", "Note", "The note heard, or the strongest pitch in the sound"], ["peak", "Peak", "The highest level now, and the highest held"], ["rms", "Average", "The average level, and how far the peaks stand over it"], ["lufs", "Loudness", "In LUFS, now and over 3 seconds. Streaming services play at about -14"], ["corr", "Stereo", "+1 is the same on both sides. Under 0 the sound thins out in mono"], ["dyn", "Turned down by", "What the mix compressor and the limiter take off"]]
+    push(vals, p_el_a("div", "scope-kpi-chip", {title: m[2]}, [p_txt("span", "scope-kpi-lbl", m[1]), p_el_a("span", "scope-kpi-val", {"data-scope-m": m[0]}, [{t: "text", txt: "--"}])]))
+  end
+  return dg_modal("scope-modal", "l", "OSCILLOSCOPE", {do: "close_scope_modal"}, [
+    p_seg("Picture", [["dual", "BOTH", "sndmix", "The wave over its frequencies"], ["wave", "WAVE", "wave", "The wave"], ["spec", "FREQUENCIES", "eq", "How much of each frequency"], ["xy", "STEREO", "phase", "Left against right: a line is mono, a cloud is wide"], ["quad", "QUAD", "sections", "All of them at once"]], sm, {do: "scope_mode"}, "mode", "blue"),
+    dg_gap(),
+    p_btn(st.scope_hold == true ? "play" : "", st.scope_hold == true ? "GO ON" : "HOLD", st.scope_hold == true, "amber", st.scope_hold == true ? "The picture is held. Press to go on" : "Hold the picture still", {do: "scope_toggle_hold"})
+  ], [
+    p_el("div", "scope-big-wrap", [{t: "canvas", c: "scope-big-cvs", a: {id: "big-scope-cvs", width: "780", height: "320", role: "img", "aria-label": "The sound going out"}}]),
+    p_el("div", "scope-kpi-strip", vals),
+    p_el("div", "dg-tools", tools)
+  ])
+end
+
+# a number spl-ui.js writes (updateCpuMonitorDom)
+def dg_hook(cls, id, first)
+  return p_el_a("span", cls, {"data-cpu-m": id}, [{t: "text", txt: first}])
+end
+
+# ---- PROCESSOR LOAD: does the computer keep up, and which track asks the most
+def render_raw_cpu(song_d, st, ctx)
+  if st.cpu_open != true
+    return none
+  end
+  let tier = (song_d.machine != none and song_d.machine.expanded != none) ? song_d.machine.expanded : 0
+  let stages = []
+  for sl in ["Voices", "Tracks and their effects", "Send effects", "Mix and limiter", "Notes and timing", "The browser"] as si
+    push(stages, p_el("div", "cpu-stage-row", [
+      p_txt("span", "cpu-stage-name", sl),
+      p_el("div", "cpu-bar-track", [p_el_a("div", "cpu-bar-fill", {"data-cpu-stage-bar": str(si)}, [])]),
+      p_el_a("span", "cpu-stage-val", {"data-cpu-stage-val": str(si)}, [{t: "text", txt: "--"}])
+    ]))
+  end
+  let mem = []
+  for m in [["rom", "Built-in sounds"], ["ram", "Samples and recordings"]]
+    push(mem, p_el("div", "cpu-stage-row", [
+      p_txt("span", "cpu-stage-name", m[1]),
+      p_el("div", "cpu-bar-track", [p_el_a("div", "cpu-bar-fill chip", {"data-cpu-mem-bar": m[0]}, [])]),
+      p_el_a("span", "cpu-stage-val", {"data-cpu-mem-val": m[0]}, [{t: "text", txt: "--"}])
+    ]))
+  end
+  return dg_modal("cpu-modal", "m", "PROCESSOR LOAD", {do: "close_cpu"}, [dg_hook("cpu-verdict-pill", "verdict", "Stopped"), dg_gap()], [
+    p_el("div", "dg-load", [
+      p_el("div", "dg-load-now", [dg_hook("cpu-kpi-val", "host-load", "--"), p_txt("span", "", "of the time there is to make the sound")]),
+      p_el("div", "dg-load-graph", [{t: "canvas", c: "", a: {id: "cpu-hist-cvs", role: "img", "aria-label": "The load over the last minute"}}, p_txt("span", "", "The last minute. Over the red line the sound breaks up")]),
+      p_el("div", "dg-load-more", [
+        p_el("div", "", [p_txt("span", "", "Highest"), dg_hook("cpu-kpi-val", "host-peak", "--")]),
+        p_el("div", "", [p_txt("span", "", "Breaks in the sound"), dg_hook("cpu-kpi-val", "host-late", "0")]),
+        p_btn("undo", "COUNT AGAIN", false, "", "Start the highest and the breaks from nothing", {do: "cpu_reset"})
+      ])
+    ]),
+    p_el("div", "dg-two", [
+      p_el("section", "", [p_txt("h3", "k-group-lbl", "Which track asks the most"), p_el_a("div", "cpu-track-list", {id: "cpu-host-tracks"}, [])]),
+      p_el("section", "", [
+        p_txt("h3", "k-group-lbl", "Voices"),
+        p_el("div", "dg-voices", [p_el("div", "cpu-bar-track lg", [p_el_a("div", "cpu-bar-fill chip", {"data-cpu-m": "isd-bar"}, [])]), dg_hook("", "isd-slots", "0")]),
+        dg_named("The most at once", p_seg("The most voices at once", [[0, "256", "", "The lightest"], [1, "512", "", "Room for a full song"], [2, "2048", "", "Room for anything, on a fast computer"]], tier, {do: "toggle_machine_expanded"}, "tier", "blue")),
+        p_txt("p", "dg-say", "Past the limit the oldest notes stop early. A big sound takes several voices for each note.")
+      ])
+    ]),
+    p_more("DETAILS", [
+      p_el("div", "dg-two", [
+        p_el("section", "", [p_txt("h3", "k-group-lbl", "Where the time goes"), p_el("div", "cpu-stage-list", stages)]),
+        p_el("section", "", [p_txt("h3", "k-group-lbl", "Memory"), p_el("div", "cpu-stage-list", mem), p_el_a("div", "cpu-specs-grid", {id: "cpu-host-specs"}, [])])
+      ])
+    ], false)
+  ])
+end

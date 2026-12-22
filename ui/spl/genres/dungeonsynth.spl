@@ -13,20 +13,20 @@ let genre = {
   },
   drums: {
     rim: [],
-    kit: "ORCHESTRA", echo: 30, reverb: 60,
+    kit: "Orchestral kit, sampled", echo: 30, reverb: 60,
   },
   bass: {
-    sound: "LADDER BASS", player: "UPRIGHT",
+    sound: "Ladder bass", player: "UPRIGHT",
     line: [[0, 1, 1], [1, 4, 1], [5, 6, 1], [11, 4, 3]],
     level: 32, reverb: 44,
   },
   chords: {
-    sound: "SOFT PAD",
+    sound: "Soft saw pad",
     line: [[0, 1, 1]],
     level: -18, pan: -18, reverb: 60, grows: none,
   },
   lead: {
-    sound: "GLASS PAD", player: "SINGER",
+    sound: "Glass pad", player: "SINGER",
     line: [[0, 3, 5], [5, 2, 1], [8, 3, 1], [9, 2, 2], [11, 3, 1], [12, 5, 1], [15, 2, 1]],
     sings: "OPERA SOPRANO", level: -20, pan: 24, echo: 58, reverb: 60,
     grows: {type: "HALL 16", low: 8, high: 20},

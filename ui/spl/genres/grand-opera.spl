@@ -13,7 +13,7 @@ let genre = {
     kick: [0],
     tom: [0, 8, 10],
     rim: [3],
-    plays: true, kit: "ORCHESTRA", level: -10, reverb: 29,
+    plays: true, kit: "Orchestral kit, sampled", level: -10, reverb: 29,
   },
   bass: {line: [[0, 1, 1], [10, 6, 1], [12, 5, 3]], reverb: 9},
   chords: {

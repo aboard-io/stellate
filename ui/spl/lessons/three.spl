@@ -17,14 +17,14 @@ song.name value="THREE AGAINST TWO"
 song.bpm value=68
 track.select t=2
 track.rename t=2 value="TWO"
-preset.load for="patch" name="UPRIGHT PIANO" t=2
+preset.load for="patch" name="Upright piano, sampled" t=2
 note.add notes=pulse(list(8, 48), 0, 2, 1, 82)
 say "Tap twice with your left hand for each beat. Count ONE and TWO and THREE and FOUR and."
 
 step("Three")
 track.select t=3
 track.rename t=3 value="THREE"
-preset.load for="patch" name="HARPSICHORD" t=3
+preset.load for="patch" name="Harpsichord, sampled" t=3
 let thirds = list(12, beats(1, 3))
 note.add notes=score(melody(list(12, 67), thirds), beats(0, 1), 76)
 track.mute t=2

@@ -1,0 +1,126 @@
+{
+ "about": "The `writing` library writes parts from short lines of text: chords by name, a bass, a chorale in four voices, and drums. Each function replaces the pattern that a track shows and makes it 64 steps long.",
+ "guide": [
+  "chords",
+  "rhythm",
+  "counterpoint"
+ ],
+ "functions": {
+  "fresh": {
+   "about": "Selects a track, empties the pattern it shows and makes it 64 steps long.",
+   "params": {
+    "t": "(number) The track, counted from 0."
+   },
+   "returns": "`none`",
+   "errors": "track.select REFUSED for a track that is not there",
+   "example": "use \"writing\"\nfresh(1)\nnote.add notes=[{s: 0, n: 36, l: 16, v: 100}]",
+   "see": [
+    "bassline",
+    "course:silence"
+   ]
+  },
+  "wordlen": {
+   "about": "Returns the length of a written note in steps, from the `/` and the `@` at its end.",
+   "params": {
+    "w": "(string) The word, such as `\"c4/2\"`.",
+    "unit": "(number) The length of a plain note in steps."
+   },
+   "returns": "a number, 1 or more",
+   "example": "use \"writing\"\nsay wordlen(\"c4\", 8)\nsay wordlen(\"c4/2\", 8)\nsay wordlen(\"c4@3\", 8)",
+   "see": [
+    "wordnotes",
+    "chorale"
+   ]
+  },
+  "wordnotes": {
+   "about": "Returns the note names in a word, without the length at its end.",
+   "params": {
+    "w": "(string) The word, with commas between the notes of a chord."
+   },
+   "returns": "a list of strings",
+   "example": "use \"writing\"\nsay wordnotes(\"c3,e4,g4,c5/2\")",
+   "see": [
+    "wordlen",
+    "chorale"
+   ]
+  },
+  "chorale": {
+   "about": "Writes chords in four voices on two tracks. The first two notes of each word go to the lower track, and the rest to the upper one.",
+   "params": {
+    "lo": "(number) The track of the bass and tenor, counted from 0.",
+    "hi": "(number) The track of the alto and soprano, counted from 0.",
+    "text": "(string) A word for each chord, its notes from low to high with commas between them.",
+    "unit": "(number) The length of a plain chord in steps."
+   },
+   "returns": "`none`",
+   "example": "use \"writing\"\nchorale(2, 3, \"c3,g3,e4,c5 f3,a3,f4,c5 g3,b3,d4,g4 c3,g3,e4,c5\", 16)",
+   "see": [
+    "changes",
+    "course:voice",
+    "theory:voice_lead"
+   ]
+  },
+  "quality": {
+   "about": "Returns the quality that the end of a chord name stands for.",
+   "params": {
+    "rest": "(string) What follows the root, such as `\"m7\"`. An empty string is a major chord."
+   },
+   "returns": "a list of two: the number of the quality, as `chord.q` takes it, and its notes in semitones above the root. An ending that is not known counts as major",
+   "example": "use \"writing\"\nsay quality(\"m7\")\nsay quality(\"\")\nsay quality(\"nothing\")",
+   "see": [
+    "changes",
+    "chord.q"
+   ]
+  },
+  "changes": {
+   "about": "Writes chords on a track, one for each bar, and makes them the first chord sequence of the song.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "text": "(string) Chord names with spaces between them, such as `\"Cm Ab Eb Bb\"`. A small letter for the root works too."
+   },
+   "returns": "`none`",
+   "notes": "The chords last 16 steps each. Their root lies between the keys 48 and 59.",
+   "example": "use \"writing\"\nchanges(2, \"Cm Ab Eb Bb\")\nsay song.prog.text",
+   "see": [
+    "quality",
+    "bassline",
+    "prog.chords"
+   ]
+  },
+  "bassline": {
+   "about": "Writes a bass line on a track.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "text": "(string) Note names with spaces between them. A `~` is a rest, `/2` halves a note, and `@2` makes it twice as long. Put `!` after a note for an accent and `^` for a slide into it.",
+    "unit": "(number) The length of a plain note in steps, 4 for a beat."
+   },
+   "returns": "`none`",
+   "errors": "track.select REFUSED for a track that is not there",
+   "example": "use \"writing\"\nbassline(1, \"c2! ~ c2^ eb2/2 f2/2\", 4)\nfor note in song.tracks[1].patterns[0].notes\n  say {s: note.s, n: note.n, a: note.a, g: note.g}\nend",
+   "see": [
+    "groove",
+    "changes",
+    "songs:bassline"
+   ]
+  },
+  "groove": {
+   "about": "Writes a drum part on a track from lines of text. A line shorter than four bars repeats until they are full.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "lines": "(map) A line for each pad by its letter: K kick, S snare, C clap, H hat, O open hat, T tom, R rim, B bell. Each character is a step, and any that is not in the notes below is a rest."
+   },
+   "returns": "`none`",
+   "notes": [
+    "`X` is a hit with an accent, at velocity 120, and `x` a plain one at 96.",
+    "`s` is a soft hit at 64, and `g` a ghost note at 36.",
+    "`l` is a soft hit that comes late, and `r` is a roll of three."
+   ],
+   "example": "use \"writing\"\ngroove(0, {K: \"x...x...x...x...\", S: \"....X..g....X..g\", H: \"l.x.l.x.l.x.l.xr\"})",
+   "see": [
+    "notes:drum_grid",
+    "songs:beat",
+    "bassline"
+   ]
+  }
+ }
+}

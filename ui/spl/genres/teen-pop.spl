@@ -18,15 +18,15 @@ let genre = {
     snare: [4, 12],
     rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     then: [{kick: [0, 3, 6, 8, 11, 14]}],
-    kit: "12-BIT", level: 7, dark: 0, reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Twelve-bit kit, sampled", level: 7, dark: 0, reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "LADDER BASS",
+    sound: "Ladder bass",
     line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 6, 1], [11, 6, 1], [14, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 3, 1], [27, 4, 1], [30, 5, 1]],
     level: 24, effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "SAW LEAD", player: "SYNTH",
+    sound: "Saw lead", player: "SYNTH",
     line: [[0, 1, 1], [4, 5, 1], [8, 3, 1], [12, 5, 1]],
     level: -15, pan: -24, echo: 23, reverb: 32, grows: {type: "BBD", low: 8, high: 24},
   },

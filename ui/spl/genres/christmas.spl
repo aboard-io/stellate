@@ -12,7 +12,7 @@ let genre = {
   },
   drums: {
     rim: [2, 6, 10, 14],
-    kit: "ROOM", level: 1, reverb: 11,
+    kit: "Room kit, sampled", level: 1, reverb: 11,
   },
   bass: {
     line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 3, 1], [24, 5, 1], [28, 6, 1]],

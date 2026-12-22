@@ -43,7 +43,7 @@ data.sections = [
 ]
 
 # ---- 1 FIDDLE
-let fiddle = {name: "FIDDLE", mode: "POLY", level: 74, sends: [0, 0, 14], follow: "OFF", sound: "FIDDLE"}
+let fiddle = {name: "FIDDLE", mode: "POLY", level: 74, sends: [0, 0, 14], follow: "OFF", sound: "Fiddle, sampled"}
 fiddle.patterns = [
   {name: "A", "len": 144, notes: [
     [0, "C5", 3, 91], [3, "A4", 1, 80], [4, "G4", 2, 80], [6, "G4", 2, 86], [8, "E4", 2, 80], [10, "C4", 2, 80],

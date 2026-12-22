@@ -22,12 +22,12 @@ let genre = {
     level: 32, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "DIST GUITAR",
+    sound: "Driven guitar, sampled",
     line: [[2, 5, 1], [6, 4, 1], [10, 4, 1], [14, 5, 1]],
     amp: "drive", level: 17, pan: 3, chorus: 15, reverb: 26, grows: none,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 4, 1], [3, 3, 1], [4, 2, 1], [6, 3, 1], [13, 3, 1], [14, 2, 1], [15, 1, 1]],
     level: -16, pan: 13, echo: 15, reverb: 32, effect: {type: "warm", amount: 45, mix: 60},
     grows: {type: "HALL 16", low: 4, high: 12},

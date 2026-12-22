@@ -1,0 +1,28 @@
+# @title Launch Window
+# @about A count down, a square-wave tune over octave bass, and drums that open up in the second half
+use "s85"
+
+let beat = "K.hh s.ho k.kh S.ho"
+let low = "a2 a2 a3 a2 a2 a2 a3 g2 | f2 f2 f3 f2 f2 f2 f3 e2 | c3 c3 c4 c3 c3 c3 c4 c3 | g2 g2 g3 g2 g2 g2 b2 g#2"
+let stabs = "~ c4,e4,a4 ~@2 c4,e4,a4 ~@3 | ~ c4,f4,a4 ~@2 c4,f4,a4 ~@3 | ~ e4,g4,c5 ~@2 e4,g4,c5 ~@3 | ~ d4,g4,b4 ~@2 d4,g4,b4 ~ d4,g4,b4 ~"
+let tune = "e5 ~ c5 d5 e5@2 a4 ~ | f5 ~ e5 d5 c5@2 a4 ~ | g5 ~ e5 f5 g5@2 c6 b5 | d5@3 b4 d5@2 g#4@2"
+let answer = "a5! ~ e5 a5 c6@2 b5 a5 | a5 g5 f5 ~ c5@2 f5 a5 | g5 ~ c6 g5 e5@2 g5 e5 | b5! a5 g5 d5 e5@2 g#5@2"
+let under = "e5 ~ c5 e5 a5@2 g5 e5 | f5 e5 c5 ~ a4@2 c5 f5 | e5 ~ g5 e5 c5@2 e5 c5 | g5 f5 d5 b4 b4@2 e5@2"
+
+let count = pattern85(32,
+  [],
+  notes85(2, "a2 a2 a3 a2 a2 a2 a3 a2 | e2 e2 e3 e2 e2 e2 e3 g#2"),
+  said85(notes85(4, "a2@2 a2@2 a2@2 e3@2"), "three two one go"), hits85(32, "k...h... k...h... k...h... s.s.s.ss"))
+
+let piece = piece85("LAUNCH WINDOW", 138,
+  [sound85("LEAD", 12), sound85("CLAV", 14), sound85("ROBOT", 13), sound85("PLAIN KIT", 13)],
+  [
+    count,
+    pattern85(64, notes85(2, tune), notes85(2, low) + notes85(2, stabs), [], hits85(64, beat)),
+    pattern85(64, notes85(2, answer) + notes85(2, under), notes85(2, low) + notes85(2, stabs),
+      said85(notes85(4, "~@12 e3 e3 g#3 b3"), "all sys- tems up"), hits85(64, beat) + hits85(64, "m... c... .... c... .... c... .... c... .... c... .... c... .... c... .... c.tt")),
+    pattern85(32, [], notes85(8, "a2,e3,a3,c4 f2,c3,f3,a3 c3,g3,c4,e4 e2,e3,g#3,b3"),
+      said85(notes85(4, "a3 c4 e4@2 e4 d4 b3@2"), "out of the at- mos- phere"), hits85(32, "K... .... k... ....")),
+    pattern85(16, notes85(16, "a4,e5,a5"), notes85(16, "a2,e3,a3,c4"), said85(notes85(16, "a2,e3"), "home"), hits85(16, "M"))
+  ],
+  [0, 1, 1, 2, 3, 1, 2, 2, 4])

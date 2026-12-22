@@ -1,0 +1,166 @@
+{
+ "about": "The cube-frames library makes and mixes single cycles of a wave. A frame is a list of 256 numbers from -1 to 1, and the frames are the corners of a wave cube.",
+ "intro": "The [cube](lib-cube.md) library brings this one in, so a script that uses \"cube\" has these functions too. Give a frame to [`cube`](lib-cube.md#cube) as a corner, or write a set of frames with `table.put`.\n\nA function that takes a frame also takes a name for one. The names are \"sine\", \"saw\", \"triangle\" and \"square\". The name of a function of your own works too, if it takes nothing and returns a frame.",
+ "guide": [
+  "cubes",
+  "sound"
+ ],
+ "tableTitle": "Functions the library uses itself",
+ "tableIntro": "These two check and scale a frame for the others.",
+ "tableExample": "use \"cube-frames\"\nsay len(cube_frame(\"triangle\", \"my frame\"))",
+ "functions": {
+  "sine": {
+   "about": "Returns one cycle of a sine wave.",
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = sine()\nsay \"Quarter \" + round(wave[64]) + \", three quarters \" + round(wave[192])",
+   "see": [
+    "cube-frames:harmonics",
+    "cube-frames:saw",
+    "cube:cube"
+   ]
+  },
+  "saw": {
+   "about": "Returns one cycle of a sawtooth wave that falls from 1 to near -1.",
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = saw()\nsay [wave[0], wave[64], wave[128], wave[192]]",
+   "see": [
+    "cube-frames:square",
+    "cube-frames:triangle",
+    "cube:cube"
+   ]
+  },
+  "triangle": {
+   "about": "Returns one cycle of a triangle wave. It rises from 0 to 1, falls to -1 and comes back to 0.",
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = triangle()\nsay [wave[0], wave[64], wave[128], wave[192]]",
+   "see": [
+    "cube-frames:sine",
+    "cube-frames:saw"
+   ]
+  },
+  "square": {
+   "about": "Returns one cycle of a square wave: 1 for the first half and -1 for the second.",
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = square()\nsay [wave[0], wave[127], wave[128], wave[255]]",
+   "see": [
+    "cube-frames:pulse_wave",
+    "cube-frames:saw"
+   ]
+  },
+  "pulse_wave": {
+   "about": "Returns one cycle of a pulse wave: 1 for part of the cycle and -1 for the rest.",
+   "params": {
+    "width": "(number) The part of the cycle that is high, from 0 to 1. The function keeps it between 0.01 and 0.99"
+   },
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = pulse_wave(0.25)\nsay [wave[0], wave[63], wave[64], wave[255]]",
+   "see": [
+    "cube-frames:square"
+   ]
+  },
+  "noise_wave": {
+   "about": "Returns a cycle of noise. The same `dice` gives the same noise every time.",
+   "params": {
+    "amount": "(number) The greatest level, 0 to 1",
+    "dice": "(number) A whole number that picks the noise. Another number gives another noise"
+   },
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet rough = layer(\"sine\", noise_wave(0.2, 7))\ntable.put name=\"ROUGH\" frames=[sine(), gain(rough, 0.8)] dims=[2, 1, 1]\nsay song.tables[0].name + \": \" + len(song.tables[0].frames) + \" frames\"",
+   "see": [
+    "cube-frames:layer",
+    "cube-frames:blend"
+   ]
+  },
+  "blend": {
+   "about": "Returns a mix of two frames, point by point.",
+   "params": {
+    "t": "(number) How far from the first frame to the second. 0 gives the first, 1 the second and 0.5 the middle",
+    "a": "(list or string) The first frame, or a name for it",
+    "b": "(list or string) The second frame, or a name for it"
+   },
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = blend(\"sine\", \"saw\", 0.5)\nsay \"Sine \" + round(sine()[64]) + \", saw \" + saw()[64] + \", between \" + wave[64]",
+   "see": [
+    "cube-frames:layer",
+    "cube-frames:gain"
+   ]
+  },
+  "fold": {
+   "about": "Returns a frame turned up and folded back each time it passes 1 or -1, as a wavefolder does. The result has more overtones.",
+   "params": {
+    "amount": "(number) How much to turn the frame up. The level is multiplied by 1 plus this number, and a number below 0 counts as 0",
+    "w": "(list or string) The frame, or a name for it"
+   },
+   "returns": "a list of 256 numbers from -1 to 1",
+   "example": "use \"cube-frames\"\nlet wave = fold(\"sine\", 1)\nsay \"The top of the sine folds down to \" + round(wave[64])\nsay \"Its new top is \" + round(wave[21])",
+   "see": [
+    "cube-frames:gain",
+    "cube-frames:harmonics"
+   ]
+  },
+  "harmonics": {
+   "about": "Returns a frame added up from sine waves, scaled so that its highest point is 1 or its lowest is -1.",
+   "params": {
+    "levels": "(list) 1 to 64 levels, the fundamental first, then the second harmonic and so on"
+   },
+   "returns": "a list of 256 numbers",
+   "errors": "`harmonics: a list of 1 to 64 levels, the fundamental first` when the list is empty, too long or no list",
+   "example": "use \"cube-frames\"\nlet organ = harmonics([1, 0.8, 0.6, 0.5, 0, 0.3])\ntable.put name=\"PIPES\" frames=[sine(), organ] dims=[2, 1, 1]\nsay len(organ)",
+   "see": [
+    "cube-frames:fold",
+    "cube-frames:sine",
+    "table.put"
+   ]
+  },
+  "curve": {
+   "about": "Returns a frame drawn from points or worked out by a function.",
+   "params": {
+    "spec": "(list, string) The points, spread evenly over the frame and joined by straight lines: `[0, 1, 0.5]` or \"0 1 0.5\". A name without spaces is a function of yours, which takes a number from 0 to 1 and returns the level there"
+   },
+   "returns": "a list of 256 numbers",
+   "errors": "`curve: breakpoints, as [0, .5, 1], or a function's name` when there are no points",
+   "notes": [
+    "The points are not scaled. Keep them between -1 and 1 for a wave"
+   ],
+   "example": "use \"cube-frames\"\nlet ramp = curve([0, 1, 0])\nsay \"Start \" + ramp[0] + \", end \" + ramp[255]\ndef bend(t)\n  return t * t\nend\nlet slow = curve(\"bend\")\nsay \"Halfway \" + slow[128]",
+   "see": [
+    "cube-frames:harmonics",
+    "cube:cube_as"
+   ]
+  },
+  "layer": {
+   "about": "Returns the sum of two frames, point by point. The sum can pass 1, and `cube` then scales the whole set down.",
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet wave = layer(\"square\", \"sine\")\nsay \"Quarter \" + wave[64]",
+   "see": [
+    "cube-frames:blend",
+    "cube-frames:gain"
+   ],
+   "params": {
+    "a": "(list or string) The first frame, or a name for it",
+    "b": "(list or string) The second frame, or a name for it"
+   }
+  },
+  "gain": {
+   "about": "Returns a frame with every point multiplied by a number.",
+   "params": {
+    "k": "(number) The number to multiply by. 0.5 is half as loud and -1 turns the wave upside down",
+    "w": "(list or string) The frame, or a name for it"
+   },
+   "returns": "a list of 256 numbers",
+   "example": "use \"cube-frames\"\nlet quiet = gain(\"square\", 0.5)\nsay [quiet[0], quiet[255]]",
+   "see": [
+    "cube-frames:layer",
+    "cube-frames:fold"
+   ]
+  },
+  "cube_frame": {
+   "row": true,
+   "about": "Returns a frame from `v`, which is a frame, a wave name or the name of a function. It stops the script with an error that starts with `where` if `v` is none of these"
+  },
+  "cube_scaled": {
+   "row": true,
+   "about": "Returns the frame `f` scaled so that its furthest point from 0 is 1 or -1. A silent frame comes back as it was"
+  }
+ }
+}

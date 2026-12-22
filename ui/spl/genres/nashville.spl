@@ -17,17 +17,17 @@ let genre = {
     level: -2, reverb: 18,
   },
   bass: {
-    sound: "UPRIGHT BASS",
+    sound: "Upright bass, sampled",
     line: [[0, 1, 3], [8, 5, 3], [16, 1, 3], [21, 5, 1], [24, 3, 3], [28, 2, 1]],
     level: 12, reverb: 3,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[2, 3, 1], [6, 5, 1], [10, 4, 1], [14, 5, 1]],
     level: -14, pan: -12, reverb: 9,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[1, 1, 1], [5, 1, 1], [7, 2, 2], [13, 1, 1]],
     level: -21, reverb: 30,
   },

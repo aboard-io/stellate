@@ -20,7 +20,7 @@ let genre = {
     level: 10, reverb: 3,
   },
   chords: {
-    sound: "HARMONIUM",
+    sound: "Harmonium, sampled",
     line: [[4, 5, 2], [12, 5, 2]],
     level: 26, dark: 1, pan: 13, reverb: 11,
   },

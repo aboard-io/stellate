@@ -1,0 +1,124 @@
+{
+ "about": "The panels library makes the parts of a note tool: captions, pictures of the notes, buttons and the edits themselves. A panel script sets `title`, `panel` and `changes`, and the program draws the panel beside the notes.",
+ "intro": "The library brings in the controls library, so `slider`, `choice`, `steps` and `field` work too. Each function returns a map. Put the maps of the controls in the list `panel`, and the maps of the edits in the list `changes`. The pattern stays as it is until a person presses the button made with `button(\"apply\", ...)`.\n\nIn an ordinary script these functions only make maps, so the examples say the maps.",
+ "guide": [
+  "panels",
+  "notes",
+  "mangles"
+ ],
+ "functions": {
+  "caption": {
+   "about": "Makes a line of words in the panel.",
+   "params": {
+    "label": "(string) The words to show"
+   },
+   "example": "use \"panels\"\nsay caption(\"Try the other steps.\")",
+   "see": [
+    "panels:roll",
+    "panels:button"
+   ]
+  },
+  "roll": {
+   "about": "Makes a picture of the notes before and after the change. Old notes are grey, new ones are green, and notes that are removed are red.",
+   "params": {
+    "label": "(string) The words over the picture"
+   },
+   "example": "use \"panels\"\nsay roll(\"Listen to the offbeats\")",
+   "see": [
+    "panels:levels",
+    "panels:keylights"
+   ]
+  },
+  "button": {
+   "about": "Makes a button that plays or keeps the change.",
+   "params": {
+    "action": "(string) What the button does: \"before\" plays the original, \"after\" plays the change, \"sequence\" plays a cycle made with `loopbutton`, \"stop\" stops, and \"apply\" writes the change to the pattern",
+    "label": "(string) The words on the control"
+   },
+   "example": "use \"panels\"\nlet panel = [button(\"before\", \"Original\"), button(\"after\", \"New\"), button(\"apply\", \"Keep\")]\nfor b in panel\n  say b.kind + \": \" + b.label\nend",
+   "see": [
+    "panels:presetbutton",
+    "panels:loopbutton"
+   ]
+  },
+  "presetbutton": {
+   "about": "Makes a button that sets another control of the panel to a value. The panel then runs again.",
+   "params": {
+    "key": "(string) The key of the control to set",
+    "value": "(any value) The new value, one that the control can take: a whole number for a slider, a list of 1 and 0 for steps, a string for a field",
+    "label": "(string) The words on the control"
+   },
+   "example": "use \"panels\"\nlet turn = slider(\"turn\", \"Rotation\", -8, 8, 1)\nlet panel = [turn, presetbutton(\"turn\", \"Reverse\", -turn.value)]\nsay panel[1]",
+   "see": [
+    "controls:slider",
+    "panels:button"
+   ]
+  },
+  "loopbutton": {
+   "about": "Makes a button that keeps the original notes and stores variations of them, to play on later times round. A panel takes one.",
+   "params": {
+    "first": "(whole number) How many times the original plays first, 1 to 16",
+    "passes": "(list) 1 to 15 variations, each `{rep: times, changes: edits}`. `rep` is 1 to 16, and each list of edits starts from the original notes",
+    "label": "(string) The words on the control"
+   },
+   "example": "use \"panels\"\nlet answer = {rep: 1, changes: [omitnote(0)]}\nsay loopbutton(\"Leave a gap every fourth time\", 3, [answer])",
+   "see": [
+    "panels:button",
+    "panels:omitnote"
+   ]
+  },
+  "newnote": {
+   "about": "Makes an edit that adds a note.",
+   "params": {
+    "start": "(whole number) The step where the note starts, counted from 0",
+    "pitch": "(whole number) The key number, 0 to 127. On a drum track, the pad, 0 to 7",
+    "duration": "(number) The length in steps, 0.01 to 256",
+    "velocity": "(whole number) How hard the note is, 1 to 127"
+   },
+   "returns": "a map for the list `changes`",
+   "example": "use \"panels\"\nlet changes = [newnote(2, 64, 1, 72), newnote(6, 67, 1, 90)]\nsay changes",
+   "see": [
+    "panels:omitnote",
+    "note.add"
+   ]
+  },
+  "omitnote": {
+   "about": "Makes an edit that removes a note.",
+   "params": {
+    "i": "(whole number) The place of the note in `here.notes`, counted from 0"
+   },
+   "returns": "a map for the list `changes`",
+   "notes": [
+    "A note that carries words cannot be removed by a panel"
+   ],
+   "example": "use \"panels\"\nlet changes = [omitnote(0), omitnote(3)]\nsay changes",
+   "see": [
+    "panels:newnote",
+    "note.remove"
+   ]
+  },
+  "levels": {
+   "about": "Makes a chart of how hard each note is, a bar for each note. A white mark on a bar shows the original velocity.",
+   "params": {
+    "label": "(string) The words over the chart"
+   },
+   "example": "use \"panels\"\nsay levels(\"White marks the original\")",
+   "see": [
+    "panels:roll"
+   ]
+  },
+  "keylights": {
+   "about": "Makes a keyboard of one octave with some keys lit. The first key in the list is the reference.",
+   "params": {
+    "label": "(string) The words over the keyboard",
+    "low": "(whole number) The key number of the lowest key, a C: 0, 12, 24 and so on to 108",
+    "notes": "(list) The key numbers to light, each from `low` to the C above it. Up to 13"
+   },
+   "example": "use \"panels\"\nsay keylights(\"C and G\", 48, [48, 55])",
+   "see": [
+    "panels:roll",
+    "pitch:interval"
+   ]
+  }
+ }
+}

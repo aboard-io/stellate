@@ -14,15 +14,15 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [],
     then: [{kick: [0, 3, 7, 10, 14, 15]}],
-    kit: "ELECTRONIC", level: 2, reverb: 10, effect: {type: "hard", amount: 55, mix: 80},
+    kit: "Electronic kit, sampled", level: 2, reverb: 10, effect: {type: "hard", amount: 55, mix: 80},
   },
   bass: {
-    sound: "RAVE STAB", player: "BASS",
+    sound: "Rave chord stab", player: "BASS",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 6, 1], [10, 6, 1], [12, 4, 1], [14, 4, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 6, 1], [26, 6, 1], [28, 5, 1], [30, 5, 1]],
     slides: false, level: -6, reverb: 0, effect: {type: "fuzz", amount: 50, mix: 60},
   },
   chords: {
-    sound: "8-BIT ARP", player: "ARP",
+    sound: "Crushed arp pluck", player: "ARP",
     line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 5, 1], [14, 8, 1]],
     plays: "line", level: -4, pan: -12, chorus: 0, echo: 30, reverb: 20,
     effect: {type: "crush", amount: 75, mix: 60}, grows: {type: "CLOUD", low: 12, high: 30},

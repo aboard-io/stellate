@@ -44,7 +44,7 @@ try {
     [src.replace('drums:', 'drmus:'),'drmus:',/Use hints.drums/],
     [src.replace('part(1, "303 A")','looppart(1, "303 A", 256 + 1)'),'looppart(',/1 to 256/],
     [src.replace('manglebutton("ROLL"','manglebutton("OCT" + "AVE"'),'manglebutton("OCT" +',/drumMangles.*OCTAVE/],
-    [src.replace('"ACID BOX"','"ACID BXO"'),'ACID BXO',/Try "ACID BOX"/],
+    [src.replace('"Acid bass"','"Acid bsas"'),'Acid bsas',/Try "Acid bass"/],
     [src.replace('"BOOM"','"BOMO"'),'BOMO',/Try "BOOM"/],
     [src.replace('padbutton(7, "Cowbell")','looppad(7, "Cowbell", 8 * 33)'),'looppad(',/pads\[7\].*1 to 256/],
     [src.replace('padbutton(0, "Kick")','{pad:0,label:"Kick",icon:"missing"}'),'icon:"missing"',/pads\[0\].*12 and 24/],

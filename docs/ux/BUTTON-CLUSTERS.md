@@ -1,6 +1,127 @@
 # Where buttons are packed together
 
-Measured on 22 December 2026 by [ui_clusters.mjs](../../tools/ui_clusters.mjs) at 1280 by 900: controls whose edges are within 10 px, eight or more different labels. The studios opened from the library were missed in this run; run the tool again for them.
+A cluster is eight or more differently labelled controls with edges within 10 px, at 1280 by 900, found by
+[ui_clusters.mjs](../../tools/ui_clusters.mjs). Below: each one that was rebuilt, with pictures; what the tool finds now;
+and what it found before any of this. The rules that came out of it are in [HIG.md](../HIG.md), section 18.
+
+## Rebuilt
+
+| Where | Before | After | On a phone |
+| --- | --- | --- | --- |
+| Buses | [picture](clusters/buses-before.png) | [picture](clusters/buses-after.png) | [picture](clusters/buses-after-390.png) |
+| Chord editor | [picture](clusters/chord-editor-before.png) | [picture](clusters/chord-editor-after.png) | [picture](clusters/chord-editor-after-390.png) |
+| Compose | [picture](clusters/compose-before.png) | [picture](clusters/compose-after.png) | [picture](clusters/compose-after-390.png) |
+| Course counterpoint | [picture](clusters/course-counterpoint-before.png) | [picture](clusters/course-counterpoint-after.png) | [picture](clusters/course-counterpoint-after-390.png) |
+| Course drums | [picture](clusters/course-drums-before.png) | [picture](clusters/course-drums-after.png) | [picture](clusters/course-drums-after-390.png) |
+| Drum editor | [picture](clusters/drum-editor-before.png) | [picture](clusters/drum-editor-after.png) | [picture](clusters/drum-editor-after-390.png) |
+| Effects | [picture](clusters/effects-before.png) | [picture](clusters/effects-after.png) | [picture](clusters/effects-after-390.png) |
+| Last mix | [picture](clusters/final-mix-before.png) | [picture](clusters/final-mix-after.png) | [picture](clusters/final-mix-after-390.png) |
+| Lab bandstand | [picture](clusters/lab-bandstand-before.png) | [picture](clusters/lab-bandstand-after.png) | [picture](clusters/lab-bandstand-after-390.png) |
+| Lab drone | [picture](clusters/lab-drone-before.png) | [picture](clusters/lab-drone-after.png) | [picture](clusters/lab-drone-after-390.png) |
+| Lab garden | [picture](clusters/lab-garden-before.png) | [picture](clusters/lab-garden-after.png) | [picture](clusters/lab-garden-after-390.png) |
+| Lab gravity | [picture](clusters/lab-gravity-before.png) | [picture](clusters/lab-gravity-after.png) | [picture](clusters/lab-gravity-after-390.png) |
+| Lab life | [picture](clusters/lab-life-before.png) | [picture](clusters/lab-life-after.png) | [picture](clusters/lab-life-after-390.png) |
+| Lab racks | [picture](clusters/lab-racks-before.png) | [picture](clusters/lab-racks-after.png) | [picture](clusters/lab-racks-after-390.png) |
+| Lab solar | [picture](clusters/lab-solar-before.png) | [picture](clusters/lab-solar-after.png) | [picture](clusters/lab-solar-after-390.png) |
+| Lab subway | [picture](clusters/lab-subway-before.png) | [picture](clusters/lab-subway-after.png) | [picture](clusters/lab-subway-after-390.png) |
+| Visual lab | [picture](clusters/lab-visuals-before.png) | [picture](clusters/lab-visuals-after.png) | [picture](clusters/lab-visuals-after-390.png) |
+| Component library | [picture](clusters/library-before.png) | [picture](clusters/library-after.png) |  |
+| Library | [picture](clusters/library-lists-before.png) | [picture](clusters/library-lists-after.png) | [picture](clusters/library-lists-after-390.png) |
+| Style | [picture](clusters/look-before.png) | [picture](clusters/look-after.png) | [picture](clusters/look-after-390.png) |
+| Meter | [picture](clusters/meter-before.png) | [picture](clusters/meter-after.png) | [picture](clusters/meter-after-390.png) |
+| Motif | [picture](clusters/motif-before.png) | [picture](clusters/motif-after.png) | [picture](clusters/motif-after-390.png) |
+| Note editor | [picture](clusters/note-editor-before.png) | [picture](clusters/note-editor-after.png) | [picture](clusters/note-editor-after-390.png) |
+| Velocity on the note |  | [picture](clusters/note-velocity-after.png) |  |
+| Perform | [picture](clusters/perform-before.png) | [picture](clusters/perform-after.png) | [picture](clusters/perform-after-390.png) |
+| Processor load | [picture](clusters/processor-load-before.png) | [picture](clusters/processor-load-after.png) | [picture](clusters/processor-load-after-390.png) |
+| Rack | [picture](clusters/rack-before.png) | [picture](clusters/rack-after.png) | [picture](clusters/rack-after-390.png) |
+| Cabinet racks | [picture](clusters/rack-cabinet-before.png) | [picture](clusters/rack-cabinet-after.png) | [picture](clusters/rack-cabinet-after-390.png) |
+| West racks | [picture](clusters/rack-west-before.png) | [picture](clusters/rack-west-after.png) | [picture](clusters/rack-west-after-390.png) |
+| Routing | [picture](clusters/routing-before.png) | [picture](clusters/routing-after.png) | [picture](clusters/routing-after-390.png) |
+| Scope | [picture](clusters/scope-before.png) | [picture](clusters/scope-after.png) | [picture](clusters/scope-after-390.png) |
+| Curves over the song | [picture](clusters/song-picture-before.png) | [picture](clusters/song-picture-after.png) | [picture](clusters/song-picture-after-390.png) |
+| Source browser | [picture](clusters/source-browser-before.png) | [picture](clusters/source-browser-after.png) | [picture](clusters/source-browser-after-390.png) |
+| Timeline | [picture](clusters/timeline-before.png) | [picture](clusters/timeline-after.png) | [picture](clusters/timeline-after-390.png) |
+| Track sound | [picture](clusters/track-sound-before.png) | [picture](clusters/track-sound-after.png) | [picture](clusters/track-sound-after-390.png) |
+| Transforms | [picture](clusters/transforms-before.png) | [picture](clusters/transforms-after.png) | [picture](clusters/transforms-after-390.png) |
+| Tuning | [picture](clusters/tuning-before.png) | [picture](clusters/tuning-after.png) | [picture](clusters/tuning-after-390.png) |
+| Video page | [picture](clusters/video-page-before.png) | [picture](clusters/video-page-after.png) | [picture](clusters/video-page-after-390.png) |
+| Video picker | [picture](clusters/video-picker-before.png) | [picture](clusters/video-picker-after.png) | [picture](clusters/video-picker-after-390.png) |
+| Video row | [picture](clusters/video-row-before.png) | [picture](clusters/video-row-after.png) | [picture](clusters/video-row-after-390.png) |
+
+## Now
+
+The tool counts closeness, not confusion, so what is left is mostly meant: keys, pads, steps and jacks are played; the
+timeline and the overview are maps; a picker's shelves and a course's lessons are one choice. The one mixed group is the
+source browser's eight actions on a file, which is at the limit.
+
+| Labels | Page | Where | It is |
+| --- | --- | --- | --- |
+| 155 | overview | `.k-ov` | a map |
+| 128 | lab-life | `.lab-life` | an instrument |
+| 128 | course-drums | `.crs-drums` | an instrument |
+| 59 | view-ops | `.timeline` | a map |
+| 56 | view-lanes | `.timeline` | a map |
+| 55 | home | `.timeline` | a map |
+| 54 | rows | `.timeline` | a map |
+| 35 | view-sound | `.timeline` | a map |
+| 34 | overview | `#app.app` | a map |
+| 28 | studio-cabinet | `.rk-keys` | an instrument |
+| 28 | studio-east-coast | `.rk-keys` | an instrument |
+| 28 | studio-west-200 | `.rk-keys` | an instrument |
+| 28 | studio-west-coast | `.rk-keys` | an instrument |
+| 27 | over-motif | `.cw-body.cw-genre-step` | a picker or a list |
+| 22 | over-transforms-1-2-lanes | `.tf-tiles` | a picker or a list |
+| 21 | over-chords-5-1 | `.cof-svg` | an instrument |
+| 20 | source | `.wb-st-list` | a picker or a list |
+| 19 | video-add | `.k-pick-groups.k-rove` | a picker or a list |
+| 17 | over-compose | `.k-pick-groups.k-rove` | a picker or a list |
+| 16 | studio-cabinet | `.rk-table.is-many` | an instrument |
+| 16 | studio-west-200 | `.rk-row.is-jack` | an instrument |
+| 13 | studio-east-coast | `.rk-rail` | a picker or a list |
+| 13 | video | `.vd-list` | a picker or a list |
+| 13 | video-change | `.vd-list` | a picker or a list |
+| 13 | video-thing | `.vd-list` | a picker or a list |
+| 12 | track | `.arrange-wrap.raw-home-timeline` | a map |
+| 12 | row-genre | `.lane-head-card.raw-row-head` | a map |
+| 12 | over-tuning | `.dg-degs.k-rove` | an instrument |
+| 12 | rack | `.er-jack-grid` | an instrument |
+| 12 | lab-drone | `.lab-piano.k-rove` | an instrument |
+| 11 | over-notes-1-1-1 | `.ne-rows-wrap` | an instrument |
+| 10 | video-change | `.vd-sw.k-rove` | a picker or a list |
+| 10 | video-thing | `.vd-sw.k-rove` | a picker or a list |
+| 10 | score | `.raw-col` | a map |
+| 10 | lab-visuals | `.lab-pick.k-rove` | a picker or a list |
+| 9 | course-drums | `.k-steps.crs-steps` | steps |
+| 9 | studio-cabinet | `.rk-table.is-many` | an instrument |
+| 9 | studio-cabinet | `.rk-rail` | a picker or a list |
+| 9 | rack | `.rk-page` | a picker or a list |
+| 9 | course-counterpoint | `.k-steps.crs-steps` | steps |
+| 9 | course-harmony | `.k-steps.crs-steps` | steps |
+| 9 | course-bass | `.k-steps.crs-steps` | steps |
+| 8 | view-sound | `.raw-drum-pads` | an instrument |
+| 8 | studio-cabinet | `.rk-page` | a picker or a list |
+| 8 | studio-east-coast | `.rk-page` | a picker or a list |
+| 8 | studio-west-200 | `.rk-page` | a picker or a list |
+| 8 | studio-west-200 | `.rk-rail` | a picker or a list |
+| 8 | studio-west-coast | `.rk-page` | a picker or a list |
+| 8 | studio-west-coast | `.rk-rail` | a picker or a list |
+| 8 | over-motif | `.cw-part` | a picker or a list |
+| 8 | source | `.src-do` | mixed |
+| 8 | video | `.vd-sw.k-rove` | a picker or a list |
+| 8 | rack | `.er-jack-grid` | an instrument |
+| 8 | list-genres | `.shelf-near` | a picker or a list |
+| 8 | studio-gravity-arp | `.raw-cluster` | an instrument |
+| 8 | studio-pendulum-clock | `.raw-cluster` | an instrument |
+| 8 | studio-perform-desk | `.raw-cluster` | an instrument |
+| 8 | studio-synth-drop-lab | `.raw-cluster` | an instrument |
+| 8 | studio-harmony-lab | `.raw-cluster` | an instrument |
+| 8 | studio-tonnetz-lattice | `.raw-cluster` | an instrument |
+| 6 | rows | `.timeline` | a map |
+
+## Before
+
+Measured on 22 December 2026, without the studios opened from the Library, which this run missed.
 
 | Labels | Page | Where | Size | Some of them |
 | --- | --- | --- | --- | --- |

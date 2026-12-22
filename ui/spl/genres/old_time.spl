@@ -10,14 +10,14 @@ let genre = {
     trills: none, graces: 15, rolls: none, slides: 20, varies: 10, unison: 45, drone: 25,
     stomp: 0, lilt: 15, hurries: none, accents: none,
   },
-  drums: {kit: "PERC", reverb: 5},
+  drums: {kit: "Hand drum kit, sampled", reverb: 5},
   bass: {
-    sound: "UPRIGHT BASS",
+    sound: "Upright bass, sampled",
     line: [[0, 1, 3], [8, 5, 3]],
     level: 10, reverb: 14,
   },
   chords: {
-    sound: "BANJO", player: "BANJO",
+    sound: "Banjo, sampled", player: "BANJO",
     line: [[[0, 1, 2], [4, 3, 1], [6, 5, 1], [8, 1, 2], [12, 3, 1], [14, 5, 1]], [[0, 5, 2], [4, 3, 1], [6, 5, 1], [8, 1, 2], [12, 3, 1], [14, 5, 1]]],
     plays: "line", level: -2, pan: -19, reverb: 21, grows: {type: "HALL 16", low: 4, high: 12},
   },
@@ -25,6 +25,6 @@ let genre = {
     line: [[[0, 5, 2], [2, 6, 1], [3, 5, 1], [4, 3, 2], [6, 2, 1], [7, 3, 1], [8, 1, 2], [10, 2, 1], [11, 3, 1], [12, 5, 4]], [[0, 8, 2], [2, 8, 1], [3, 8, 1], [4, 6, 2], [6, 5, 1], [7, 6, 1], [8, 5, 2], [10, 3, 1], [11, 2, 1], [12, 1, 4]]],
     sings: "COUNTRY", level: -13, pan: 18, reverb: 32, grows: none,
   },
-  voice: {sound: "FIDDLE", line: [[0, 8, 8], [8, 5, 8]], level: -24},
+  voice: {sound: "Fiddle, sampled", line: [[0, 8, 8], [8, 5, 8]], level: -24},
   style: {mix: "BLUEGRASS"},
 }

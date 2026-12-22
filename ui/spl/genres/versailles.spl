@@ -15,7 +15,7 @@ let genre = {
     snare: [4, 12],
     hat: [2, 6, 10, 14],
     rim: [5, 13],
-    kit: "12-BIT", level: 11, dark: 1, reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Twelve-bit kit, sampled", level: 11, dark: 1, reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
     player: "UPRIGHT",
@@ -23,14 +23,14 @@ let genre = {
     level: 26, chorus: 10, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "CHORUS PAD", player: "PAD",
+    sound: "Chorus pad", player: "PAD",
     line: [[2, 3, 1], [6, 5, 1], [10, 3, 1], [14, 1, 1]],
     level: -4, pan: -15, chorus: 30, echo: 15, reverb: 38,
     effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "VOX LEAD", player: "VOX",
+    sound: "Lead singer, sung", player: "VOX",
     line: [[4, 3, 1], [5, 3, 1], [6, 5, 1], [7, 3, 1], [9, 5, 1], [10, 3, 1], [12, 5, 1], [13, 3, 1], [15, 2, 1]],
     sings: "GOTH", level: -5, dark: 1, pan: 1, chorus: 20, echo: 20, reverb: 46,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},

@@ -7,15 +7,15 @@ let genre = {
     trills: 20, varies: none, drone: 35, stomp: none, lilt: none, rubato: 30, slows: 20,
     touch: 60,
   },
-  drums: {kit: "STANDARD", level: 1, reverb: 13},
+  drums: {kit: "Standard kit, sampled", level: 1, reverb: 13},
   bass: {player: "BASS", line: [[0, 1, 16]], level: 23, reverb: 3},
   chords: {
-    sound: "DULCIMER", player: "HARP",
+    sound: "Dulcimer, sampled", player: "HARP",
     line: [[0, 1, 1], [4, 5, 1], [8, 8, 1], [12, 5, 1]],
     level: -10, pan: -22, echo: 10,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[[0, 8, 6], [6, 9, 1], [7, 8, 1], [8, 5, 8]], [[0, 5, 1], [1, 8, 5], [6, 7, 1], [7, 6, 1], [8, 5, 2], [10, 3, 6]]],
     sings: "FOLK", level: -21, dark: 1, pan: -8, chorus: 20, echo: 20, reverb: 27,
     moves: {shape: "vibrato", depth: 1},

@@ -14,20 +14,20 @@ let genre = {
   },
   drums: {
     snare: [0, 8, 12],
-    kit: "WORLD PERC", level: 3, reverb: 30,
+    kit: "World kit, sampled", level: 3, reverb: 30,
   },
   bass: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[0, 1, 1], [4, 1, 1], [8, 1, 1], [12, 5, 1], [14, 4, 1]],
     level: 19, reverb: 13,
   },
   chords: {
-    sound: "LUTE", player: "LUTE",
+    sound: "Lute, synth", player: "LUTE",
     line: [[0, 3, 1], [4, 3, 1], [8, 3, 1], [12, 3, 1], [14, 3, 1]],
     level: 24, dark: 1, pan: -17, reverb: 36,
   },
   lead: {
-    sound: "RECORDER", player: "RECORDER",
+    sound: "Recorder, sampled", player: "RECORDER",
     line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 4], [12, 3, 4]],
     phrases: "pairs", sings: "CHORAL", level: -20, pan: 4, chorus: 20, reverb: 38,
     effect: {type: "warm", amount: 30, mix: 50},

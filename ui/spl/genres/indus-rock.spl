@@ -14,7 +14,7 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14],
     rim: [],
     then: [{kick: [0, 4, 8, 10, 12, 14]}],
-    with_bass: true, kit: "ELECTRONIC", level: 3, dark: 0, reverb: 17,
+    with_bass: true, kit: "Electronic kit, sampled", level: 3, dark: 0, reverb: 17,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
@@ -22,7 +22,7 @@ let genre = {
     level: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "LADDER BASS", player: "SYNTH",
+    sound: "Ladder bass", player: "SYNTH",
     line: [[5, 5, 1], [10, 1, 1], [13, 1, 1]],
     amp: none, level: -3, pan: -16, chorus: 40, reverb: 20,
     effect: {type: "warm", amount: 75, mix: 100},

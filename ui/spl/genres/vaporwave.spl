@@ -23,18 +23,18 @@ let genre = {
     with_bass: false, level: -4, echo: 30, reverb: 57, effect: none,
   },
   bass: {
-    sound: "FAT BASS",
+    sound: "Fat saw bass",
     line: [[0, 1, 6], [8, 5, 2], [12, 6, 2], [16, 1, 6], [24, 3, 2], [28, 5, 2]],
     level: 10, reverb: 27, effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[0, 1, 1], [8, 3, 1]],
     level: -20, pan: -23, echo: 28, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
   },
   lead: {
-    sound: "TINE EP",
+    sound: "Tine piano, FM",
     line: [[0, 3, 1], [4, 3, 1], [6, 3, 3], [9, 3, 3]],
     sings: "SMOKY", level: 15, dark: 2, pan: 19, echo: 53, reverb: 60, effect: none,
     grows: {type: "VHS", low: 14, high: 32},

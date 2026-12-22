@@ -18,7 +18,7 @@ let genre = {
     level: 10, effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
-    sound: "DIST GUITAR",
+    sound: "Driven guitar, sampled",
     line: [[2, 7, 1], [6, 7, 1], [10, 1, 1], [14, 7, 1]],
     amp: "drive", level: 13, pan: -20, reverb: 13,
   },

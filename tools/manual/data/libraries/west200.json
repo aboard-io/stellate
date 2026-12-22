@@ -1,0 +1,125 @@
+{
+ "about": "The west200 library adds the numbered modules of a large West Coast system. This page holds its oscillators, its source of random voltages and its touch keyboard.",
+ "intro": "The library brings the rest of the system with it: [gates, filters and mixers](lib-west200-shapers.md), [envelopes and sequencers](lib-west200-control.md) and [more generators](lib-west200-generators.md). It brings [west](lib-west.md) and [racks](lib-racks.md) too, so one `use \"west200\"` is enough. To get a whole system at once, use [west200-cabinet](lib-west200-cabinet.md).\n\nA cable carries one of three things: a sound from -1 to 1, a control from 0 to 1, or a pulse that is 0 or 1. A pitch input counts in octaves. Times are in seconds here, where the other racks use milliseconds.",
+ "guide": [
+  "racks",
+  "racks#west"
+ ],
+ "functions": {
+  "cvout": {
+   "about": "Adds an output to a module of your own that carries a control.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the new node inside the module",
+    "src": "(string) The id of the node to read",
+    "port": "(whole number) Which of its outputs, counted from 0",
+    "name": "(string) The name on the jack"
+   },
+   "returns": "(string) The id of the new node",
+   "example": "use \"west200\"\nlet r = rack(\"WOBBLE\")\nlet m = module(r, \"WOBBLE\")\nlet osc = node(m, \"osc\", \"VCO\", {}, {}, {hz: \"RATE\"})\nlet out = cvout(m, \"out\", osc, 2, \"WOBBLE\")\nsay out",
+   "see": [
+    "west200:cvknob",
+    "west200-control:cvleave",
+    "racks:node"
+   ]
+  },
+  "cvknob": {
+   "about": "Adds a knob to a module of your own, with an input that adds to it.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "part": "(string) The name of the new node inside the module",
+    "name": "(string) The name on the jack",
+    "knob": "(string) The name on the knob",
+    "value": "(number) Where the knob starts"
+   },
+   "returns": "(map) `cv`, the id of the node with the jack, and `sum`, the id of the node that gives the knob and the input together",
+   "example": "use \"west200\"\nlet r = rack(\"DRIVER\")\nlet m = module(r, \"DRIVER\")\nlet amount = cvknob(m, \"amount\", \"AMOUNT CV\", \"AMOUNT\", 0.5)\nlet g = node(m, \"g\", \"GAIN\", {in: \"IN\"}, {out: \"OUT\"}, {})\nwire(amount.sum, g, 1)\nsay amount",
+   "see": [
+    "west200:cvout",
+    "racks:wire"
+   ]
+  },
+  "osc258": {
+   "about": "Adds two oscillators on one panel. The first bends from a sine to a saw, the second from a sine to a square.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pitcha`, `fma` and `shapea`, the output `outa`, and the same four with a `b`",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"PAIR\")\nlet duo = osc258(r, \"DUAL\")\nlet mix = mix3(r, \"MIX\")\nset(\"dual.shapea\", \"b\", 0.6)\npatch(duo.outa, mix.in1)\npatch(duo.outb, mix.in2)\npatch(mix.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200:complex259",
+    "west:complexosc"
+   ],
+   "notes": "FREQ A starts at 1, the note, and FREQ B at 1.5, a fifth above."
+  },
+  "complexbody": {
+   "about": "Puts the complex oscillator into a module of your own. `complex259` and `complex208` are made with it.",
+   "params": {
+    "m": "(map) The module that `module` returned"
+   },
+   "returns": "(map) A map of jacks: the same as `complex259` returns",
+   "example": "use \"west200\"\nlet r = rack(\"MY COMPLEX\")\nlet m = module(r, \"MY COMPLEX\")\nlet osc = complexbody(m)\npatch(osc.out, r.out)",
+   "see": [
+    "west200:complex259",
+    "west200:complex208"
+   ]
+  },
+  "complex259": {
+   "about": "Adds a complex oscillator. One oscillator pushes the pitch and the level of the other, and a folder turns the result into a bright wave.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pitch` in octaves, `fm`, `am`, `timbre` and `symmetry`. The outputs are `out`, the folded wave, `sine`, the round one, and `modsaw`, `modsquare` and `modtri` from the pushing oscillator",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"FOLDING\")\nlet osc = complex259(r, \"COMPLEX\")\nlet env = envelope208(r, \"ENV\", 0.3, 1.5)\npatch(env.out, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-generators:complex261",
+    "west200:complex208",
+    "west:complexosc"
+   ],
+   "notes": "Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER, which folds a second time, and DRIFT in cents."
+  },
+  "complex208": {
+   "about": "Adds the complex oscillator under the name it has in the suitcase. It works as `complex259` does.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: the same as `complex259` returns",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"SUITCASE VOICE\")\nlet osc = complex208(r, \"OSC\")\nlet lp = gates208(r, \"GATES\")\nlet env = envelope208(r, \"ENV\", 0.002, 0.2)\npatch(osc.out, lp.in1)\npatch(env.out, lp.cv1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "west200:complex259",
+    "west200-cabinet:suitcase208"
+   ]
+  },
+  "uncertainty266": {
+   "about": "Adds a panel of random voltages: noise, two that wander, and three that change at each pulse.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `pulsein` and `sample`. The outputs are `noise`, `fluct1`, `fluct2`, `stored`, `quantised`, `held` and `pulse`",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"CHANCE\")\nlet osc = complex259(r, \"COMPLEX\")\nlet dice = uncertainty266(r, \"DICE\")\npatch(dice.quantised, osc.pitch)\npatch(dice.fluct1, osc.timbre)\npatch(osc.out, r.out)\nplay(r, 300)",
+   "see": [
+    "west:uncertainty",
+    "west200-generators:random208"
+   ],
+   "notes": "CLOCK, 4 a second at first, runs the pulses until a cable goes into `pulsein`. SPREAD sets how far `stored` reaches from the middle. STATES is the number of levels of `quantised`. `held` keeps the value of `sample` at each pulse."
+  },
+  "keys218": {
+   "about": "Adds the touch keyboard as four controls.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: outputs `pitch`, `pressure`, `pulse` and `gate`. The first carries the TRANSPOSE knob in octaves. The `pressure` is how hard the key was struck. The `pulse` lasts a few milliseconds, and `gate` lasts while the key is held",
+   "example": "use \"west200\"\ntrack.select t=2\nlet r = rack(\"STRUCK\")\nlet keyb = keys218(r, \"KEYS\")\nlet osc = complex259(r, \"COMPLEX\")\nlet lp = gates292(r, \"GATES\")\npatch(keyb.pressure, osc.timbre)\npatch(keyb.pulse, lp.cv1)\npatch(osc.out, lp.in1)\npatch(lp.out1, r.out)\nplay(r, 300)",
+   "see": [
+    "west200-shapers:gates292",
+    "cabinet:keyboard951"
+   ],
+   "notes": "The oscillators follow the key without it."
+  }
+ }
+}

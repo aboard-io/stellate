@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Listening</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f3ef; --card: #fff; --ink: #1c1c1a; --dim: #66645e; --line: #d3d0c7; --on: #14614f; --onink: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161715; --card: #212320; --ink: #eceae3; --dim: #a19e95; --line: #3b3d38; --on: #7fd1b9; --onink: #10231d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.4 system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 640px; margin: 0 auto; padding: 14px max(14px, env(safe-area-inset-left)) 28px; }
+  [hidden] { display: none !important; }
+  header { display: flex; justify-content: space-between; align-items: center; color: var(--dim); font-size: 14px; min-height: 44px; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 6px 0 2px; }
+  p { margin: 0 0 12px; } .dim { color: var(--dim); }
+  button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; min-height: 48px; padding: 8px 12px; touch-action: manipulation; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--on); outline-offset: 2px; }
+  button[aria-pressed=true], .go { background: var(--on); border-color: var(--on); color: var(--onink); }
+  header button { min-height: 44px; background: none; border: 0; padding: 8px 0; text-decoration: underline; }
+  .plays { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin: 12px 0; }
+  .plays button { min-height: 76px; font-weight: 600; position: relative; overflow: hidden; }
+  .plays i { position: absolute; left: 0; bottom: 0; height: 5px; width: 0; background: currentColor; }
+  fieldset { border: 0; padding: 0; margin: 14px 0 0; } legend { padding: 0; margin-bottom: 6px; font-weight: 600; }
+  .three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .waiting { opacity: .45; }
+  details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; } summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--dim); }
+  .marks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; align-items: center; } .marks b { width: 20px; } .marks button { min-height: 44px; padding: 6px 11px; font-size: 15px; }
+  kbd { font: 12px ui-monospace, monospace; color: inherit; opacity: .65; margin-left: 5px; } @media (hover: none) { kbd, .keys { display: none; } }
+  .big { width: 100%; min-height: 56px; font-weight: 600; margin-top: 10px; }
+</style>
+<main>
+  <header><span id="count"></span><button id="back" hidden>Back</button></header>
+  <section id="start">
+    <h1>Which is nearer to the real thing?</h1>
+    <p>You hear two sounds, A and B. Sometimes the recording of a real instrument is there to compare with; sometimes one of the two is the recording.</p>
+    <p>Listen as often as you like. Some pairs may be alike, and "can't tell" is a real answer. Headphones help.</p>
+    <button class="go big" id="begin">Start</button>
+    <p class="dim keys" style="margin-top:14px">Keys: 1 A, 2 B, 3 recording, space all in turn. Answer with the arrows: left A, right B, down can't tell. Backspace goes back.</p>
+  </section>
+  <section id="trial" hidden>
+    <h1 id="label"></h1><p class="dim" id="what"></p>
+    <div class="plays" id="plays"></div>
+    <fieldset id="q1"><legend id="ask1"></legend><div class="three"></div></fieldset>
+    <fieldset id="q2"><legend>Which do you prefer?</legend><div class="three"></div></fieldset>
+    <details id="wrong"><summary>What is wrong with it? (optional, before you answer)</summary><div id="marks"></div></details>
+    <p id="trouble" role="alert"></p>
+  </section>
+  <section id="rest" hidden><h1 id="resttitle"></h1><p id="resttext"></p><button class="go big" id="more">Go on</button></section>
+</main>
+<script>
+const $ = id => document.getElementById(id), KEYS = { a: 'qwertyu', b: 'asdfghj' };
+let S, at = 0, ans, ctx, clips = {}, playing = [], begun = 0, plays = 0, sat = 0, busy = false, turn = 0;
+const show = id => { for (const s of ['start', 'trial', 'rest']) $(s).hidden = s !== id; };
+const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const key = k => el('kbd', { textContent: k });
+
+const load = f => clips[f] ??= fetch('/audio/' + f).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { delete clips[f]; throw e; });
+function hush() { for (const p of playing) { p.onended = null; try { p.stop(); } catch {} } playing = []; for (const i of document.querySelectorAll('.plays i')) { i.getAnimations().forEach(a => a.cancel()); } for (const b of $('plays').children) b.ariaPressed = 'false'; }
+async function play(...sides) {
+  const mine = ++turn; hush(); if (ctx.state !== 'running') ctx.resume();
+  const t = S.trials[at];
+  let B; try { B = await Promise.all(sides.map(s => load(t[s]))); } catch { $('trouble').textContent = 'A sound did not load. Is the command still running?'; return; }
+  if (mine !== turn) return;
+  let when = ctx.currentTime + .03; plays += sides.length;
+  B.forEach((b, i) => {
+    const n = ctx.createBufferSource(), btn = $('play-' + sides[i]), wait = (when - ctx.currentTime) * 1000; n.buffer = b; n.connect(ctx.destination); n.start(when); playing.push(n);
+    setTimeout(() => { if (mine === turn) { for (const x of $('plays').children) x.ariaPressed = x === btn; btn.querySelector('i').animate([{ width: 0 }, { width: '100%' }], { duration: b.duration * 1000 }); } }, wait);
+    if (i === B.length - 1) n.onended = () => { if (mine === turn) hush(); };
+    when += b.duration + .35;
+  });
+}
+const all = () => S.trials[at].ref ? ['ref', 'a', 'b'] : ['a', 'b'];
+
+function draw() {
+  const t = S.trials[at]; hush(); show('trial'); ans = { near: null, like: null, marks: { a: [], b: [] } }; begun = performance.now(); plays = 0; $('trouble').textContent = '';
+  $('count').textContent = `${at + 1} of ${S.trials.length}`; $('back').hidden = at === 0;
+  $('label').textContent = t.label; $('what').textContent = t.what + '.' + (t.ref ? '' : ' One of these is a recording.');
+  $('plays').replaceChildren(...all().map(s => { const b = el('button', { id: 'play-' + s, ariaPressed: 'false', onclick: () => play(s) }, { ref: 'Recording', a: 'A', b: 'B' }[s], key({ a: 1, b: 2, ref: 3 }[s]), el('i')); return b; }));
+  $('ask1').textContent = t.ref ? 'Which is nearer to the recording?' : 'Which is the real instrument?';
+  for (const [f, q] of [['q1', 'near'], ['q2', 'like']]) $(f).lastElementChild.replaceChildren(...[['a', 'A', '←'], ['?', "Can't tell", '↓'], ['b', 'B', '→']].map(([v, n, k]) => { const b = el('button', { ariaPressed: 'false', onclick: () => pick(q, v) }, q === 'like' && v === '?' ? 'Neither' : n, key(k)); b.dataset.v = v; return b; }));
+  $('marks').replaceChildren(...['a', 'b'].map(s => { const d = el('div', { className: 'marks' }, el('b', { textContent: s.toUpperCase() }), ...S.marks.map((m, i) => { const b = el('button', { ariaPressed: 'false', onclick: () => mark(s, i) }, m, key(KEYS[s][i])); b.ariaLabel = `${s.toUpperCase()}: ${m}`; return b; })); return d; }));
+  paint(); play(...all());
+  const next = S.trials[at + 1]; if (next) for (const s of ['ref', 'a', 'b']) if (next[s]) load(next[s]).catch(() => {});
+}
+function paint() {
+  for (const [f, q] of [['q1', 'near'], ['q2', 'like']]) for (const b of $(f).lastElementChild.children) b.ariaPressed = ans[q] === b.dataset.v;
+  $('q2').classList.toggle('waiting', !ans.near);
+  ['a', 'b'].forEach((s, r) => S.marks.forEach((m, i) => { $('marks').children[r].children[i + 1].ariaPressed = ans.marks[s].includes(m); }));
+}
+function mark(s, i) { const m = S.marks[i], L = ans.marks[s]; L.includes(m) ? L.splice(L.indexOf(m), 1) : L.push(m); $('wrong').open = true; paint(); }
+async function pick(q, v) {
+  if (busy) return; ans[q] = v; paint(); if (!ans.near || !ans.like) return;
+  busy = true; const t = S.trials[at];
+  try {
+    const r = await fetch('/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: t.id, ...ans, seconds: (performance.now() - begun) / 1000, plays }) });
+    if (!r.ok) throw Error(r.status);
+  } catch { $('trouble').textContent = 'That answer was not kept. Is the command still running? Choose again to retry.'; ans.like = null; busy = false; return paint(); }
+  t.done = true; sat++; await new Promise(r => setTimeout(r, 160)); busy = false; next();
+}
+function next() {
+  hush(); turn++; for (const s of ['ref', 'a', 'b']) delete clips[S.trials[at][s]];
+  const i = S.trials.findIndex((t, i) => i > at && !t.done), j = i >= 0 ? i : S.trials.findIndex(t => !t.done), done = S.trials.filter(t => t.done).length;
+  if (j < 0) return rest('That was the last one', 'Every answer is kept. In the terminal: node tools/listen.mjs report', false);
+  at = j;
+  if (sat && sat % S.stop === 0) return rest('A good place to stop', `${done} of ${S.trials.length} answered, all kept. Close the page, or go on for another two minutes.`, true);
+  draw();
+}
+function rest(title, text, more) { show('rest'); $('resttitle').textContent = title; $('resttext').textContent = text; $('more').hidden = !more; $('back').hidden = true; if (more) $('more').focus(); }
+$('more').onclick = draw;
+$('back').onclick = () => { if (at && !busy) { at--; turn++; draw(); } };
+$('begin').onclick = () => { ctx = new (window.AudioContext || webkitAudioContext)(); ctx.resume(); draw(); };
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || $('trial').hidden) return;
+  const k = e.key.toLowerCase(), go = f => { e.preventDefault(); if (!e.repeat) f(); }, v = { arrowleft: 'a', arrowright: 'b', arrowdown: '?' }[k];
+  if (k === '1' || k === '2' || k === '3') { const s = ['a', 'b', 'ref'][k - 1]; if (S.trials[at][s]) go(() => play(s)); }
+  else if (k === ' ' && !(document.activeElement.matches('button, summary') && document.activeElement.matches(':focus-visible'))) go(() => play(...all()));
+  else if (v) go(() => pick(ans.near ? 'like' : 'near', v));
+  else if (k === 'backspace') go(() => $('back').click());
+  else for (const s of ['a', 'b']) { const i = KEYS[s].indexOf(k); if (i >= 0 && i < S.marks.length) go(() => mark(s, i)); }
+});
+fetch('/session').then(r => r.json()).then(s => {
+  S = s; const left = s.trials.filter(t => !t.done).length; at = Math.max(0, s.trials.findIndex(t => !t.done)); $('count').textContent = `${s.trials.length - left} of ${s.trials.length} answered`;
+  if (!left) rest('All answered', 'In the terminal: node tools/listen.mjs report', false); else if (left < s.trials.length) $('begin').textContent = 'Go on';
+}).catch(() => { $('count').textContent = 'The session did not load. Is the command still running?'; });
+</script>
+</html>

@@ -32,7 +32,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 16, every: "1/8"}, grows: none,
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: "Flute, sampled", player: "FLUTE",
     line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 2], [10, 7, 2], [12, 1, 4]],
     phrases: "pairs", in_thirds: false, level: -25, pan: 8, reverb: 38,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},

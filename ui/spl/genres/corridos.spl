@@ -16,12 +16,12 @@ let genre = {
     plays: false, level: -5, reverb: 11,
   },
   bass: {
-    sound: "TUBA", player: "TUBA",
+    sound: "Tuba, sampled", player: "TUBA",
     line: [[4, 5, 1], [5, 4, 1], [6, 2, 1], [7, 6, 1], [8, 4, 1], [9, 4, 1], [14, 4, 1], [15, 2, 1]],
     level: 2, reverb: 0,
   },
   chords: {
-    sound: "NYLON GUITAR", player: "GUITAR",
+    sound: "Nylon guitar, sampled", player: "GUITAR",
     line: [[2, 1, 1], [6, 3, 1], [10, 5, 1], [14, 6, 1]],
     amp: "nylon", level: 27, pan: 1, reverb: 19,
   },

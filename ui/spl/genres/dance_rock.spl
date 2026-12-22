@@ -20,18 +20,18 @@ let genre = {
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "FINGER BASS", player: "ACID",
+    sound: "Finger bass, sampled", player: "ACID",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 8, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 5, 1], [26, 5, 1], [28, 7, 1], [30, 7, 1]],
     slides: true, level: 3, effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: "STRING MACHINE", player: "PAD",
+    sound: "String machine", player: "PAD",
     line: [[2, 1, 1], [6, 1, 1], [10, 1, 2], [14, 1, 1]],
     amp: none, level: -2, dark: 0, pan: -6, chorus: 30, echo: 8,
     effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "VOX",
+    sound: "Lead singer, sung", player: "VOX",
     line: [[2, 4, 2], [4, 5, 1], [7, 3, 1], [8, 3, 1], [9, 4, 1], [12, 5, 1], [14, 5, 1]],
     phrases: "hold", in_thirds: true, sings: "ROCK", level: 0, pan: -1, chorus: 8, echo: 23,
     reverb: 29, effect: {type: "warm", amount: 50, mix: 80},

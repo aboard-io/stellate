@@ -12,14 +12,14 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 12, 14, 15],
     open_hat: [],
     rim: [3],
-    kit: "STANDARD", reverb: 11,
+    kit: "Standard kit, sampled", reverb: 11,
   },
   bass: {
     line: [[0, 1, 6], [6, 5, 2], [8, 1, 4], [12, 5, 4], [16, 1, 6], [22, 5, 2], [24, 3, 4], [28, 2, 4]],
     reverb: 1,
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
+    sound: "Tine piano, FM", player: "TINES",
     line: [[2, 3, 1], [6, 5, 1], [10, 5, 1], [14, 1, 1]],
     pan: -19, reverb: 33,
   },

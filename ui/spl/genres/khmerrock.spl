@@ -14,7 +14,7 @@ let genre = {
     kick: [0, 6, 8],
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
     then: [{kick: [0, 6, 8, 10]}],
-    with_bass: true, kit: "STANDARD", level: 0, reverb: 17,
+    with_bass: true, kit: "Standard kit, sampled", level: 0, reverb: 17,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
@@ -22,7 +22,7 @@ let genre = {
     level: 19, reverb: 4, effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "JAZZ ORGAN", player: "ORGAN",
+    sound: "Jazz organ, synth", player: "ORGAN",
     line: [[4, 5, 1], [6, 5, 1], [10, 1, 1], [14, 5, 1]],
     amp: none, level: -4, pan: -6, chorus: 40, reverb: 22,
     effect: {type: "warm", amount: 75, mix: 100},

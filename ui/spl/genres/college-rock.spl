@@ -23,7 +23,7 @@ let genre = {
     level: 26, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "CLEAN GUITAR",
+    sound: "Clean guitar, sampled",
     line: [[2, 4, 1], [6, 3, 1], [10, 4, 1]],
     plays: "chords", level: 29, pan: -17, chorus: 15, reverb: 29, effect: none, moves: none,
   },

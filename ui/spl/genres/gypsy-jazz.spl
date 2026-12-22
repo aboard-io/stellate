@@ -25,12 +25,12 @@ let genre = {
     level: 15, reverb: 10, effect: none,
   },
   chords: {
-    sound: "JAZZ GUITAR", player: "GUITAR",
+    sound: "Jazz guitar, sampled", player: "GUITAR",
     line: [[6, 3, 1], [10, 5, 1], [14, 3, 1]],
     amp: "jazz", level: 40, dark: 1, pan: -13, reverb: 23, grows: none,
   },
   lead: {
-    sound: "JAZZ GUITAR", player: "JAZZ GUITAR",
+    sound: "Jazz guitar, sampled", player: "JAZZ GUITAR",
     line: [[0, 1, 1], [4, 1, 1], [6, 5, 1], [9, 3, 1], [11, 1, 1], [12, 1, 1], [13, 3, 1], [15, 8, 1]],
     phrases: "pairs", in_thirds: false, level: 13, dark: 2, pan: 27, echo: 0, reverb: 23,
     effect: none, moves: none, grows: {type: "HALL 16", low: 4, high: 14},

@@ -22,7 +22,7 @@ let genre = {
     pan: -11, reverb: 36, grows: {type: "HALL 16", low: 5, high: 14},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 1], [4, 1, 3], [7, 3, 2], [10, 1, 1]],
     sings: "BASS LEAD", level: -21, pan: 1, reverb: 42, grows: none,
   },

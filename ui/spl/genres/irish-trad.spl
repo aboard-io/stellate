@@ -23,13 +23,13 @@ let genre = {
     level: -3, reverb: 18,
   },
   chords: {
-    sound: "HARP", player: "HARP",
+    sound: "Harp, sampled", player: "HARP",
     line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],
     plays: "line", level: 28, pan: -6, chorus: 20, echo: 10, reverb: 36,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: {FIDDLE: 4, "TIN WHISTLE": 3, FLUTE: 2}, player: "FIDDLE",
+    sound: {"Fiddle, sampled": 4, "Tin whistle, sampled": 3, "Flute, sampled": 2}, player: "FIDDLE",
     line: [[[0, 1, 2], [2, 3, 2], [4, 5, 2], [6, 3, 2], [8, 8, 2], [10, 5, 2], [12, 3, 2], [14, 1, 2]], [[0, 4, 2], [2, 2, 2], [4, 2, 2], [6, 4, 2], [8, 6, 2], [10, 4, 2], [12, 2, 2], [14, 1, 2]], [[0, 5, 2], [2, 5, 1], [3, 5, 1], [4, 3, 2], [6, 1, 2], [8, 2, 2], [10, 3, 2], [12, 4, 2], [14, 2, 2]]],
     level: -11, dark: 2, pan: 0, echo: 15, reverb: 36, moves: none, grows: none,
   },

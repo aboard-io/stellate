@@ -16,7 +16,7 @@ let genre = {
     hat: [0, 1, 2, 4, 6, 8, 9, 10, 12, 14],
     rim: [15],
     then: [{kick: [0, 3, 8, 10], snare: [4, 12, 15]}],
-    with_bass: false, kit: "STANDARD", level: 0, reverb: 23,
+    with_bass: false, kit: "Standard kit, sampled", level: 0, reverb: 23,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
@@ -24,12 +24,12 @@ let genre = {
     level: 13, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "ROCK ORGAN", player: "ORGAN",
+    sound: "Rock organ, sampled", player: "ORGAN",
     line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 1, 1]],
     amp: none, level: -9, pan: -18, chorus: 15, reverb: 28, effect: none, moves: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 1], [7, 4, 1], [9, 5, 2]],
     sings: "BLUES", level: -13, pan: -4, echo: 15, reverb: 33,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},

@@ -14,15 +14,15 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     tom: [14],
     then: [{tom: [12, 13, 14, 15]}],
-    kit: "STANDARD", reverb: 22,
+    kit: "Standard kit, sampled", reverb: 22,
   },
   bass: {
-    sound: "FAT BASS", player: "BASS",
+    sound: "Fat saw bass", player: "BASS",
     line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [22, 3, 1], [24, 8, 1], [26, 6, 1], [28, 5, 1], [30, 3, 1]],
     level: 12, reverb: 4,
   },
   chords: {
-    sound: "JAZZ ORGAN", player: "ORGAN",
+    sound: "Jazz organ, synth", player: "ORGAN",
     line: [[10, 1, 1], [14, 1, 1]],
     amp: none, level: -4, pan: -17, reverb: 28, grows: {type: "TAPE", low: 5, high: 16},
   },

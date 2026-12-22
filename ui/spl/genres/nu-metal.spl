@@ -18,7 +18,7 @@ let genre = {
     level: 12, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "SAW LEAD", player: "SYNTH",
+    sound: "Saw lead", player: "SYNTH",
     line: [[0, 1, 1], [4, 5, 1], [6, 4, 1], [8, 4, 2], [10, 3, 1], [12, 4, 1], [14, 1, 1]],
     amp: none, level: -3, pan: -4, chorus: 0, reverb: 17,
     effect: {type: "hard", amount: 75, mix: 100}, grows: {type: "TAPE", low: 5, high: 16},

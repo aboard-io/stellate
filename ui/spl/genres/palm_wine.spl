@@ -11,20 +11,20 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 6, 8, 11, 14],
-    kit: "PERC", level: 6, dark: 1, reverb: 20,
+    kit: "Hand drum kit, sampled", level: 6, dark: 1, reverb: 20,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 5, 2]],
     level: 13,
   },
   chords: {
-    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
     line: [[6, 1, 1], [10, 1, 1], [14, 1, 1]],
     amp: "nylon", level: 29, dark: 1, pan: -10, reverb: 13,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [4, 2, 1], [5, 1, 1], [6, 2, 1], [7, 3, 2], [9, 3, 1], [12, 2, 1]],
     in_thirds: true, sings: "AFRO", level: -14, dark: 1, pan: 9, echo: 15, reverb: 37,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},

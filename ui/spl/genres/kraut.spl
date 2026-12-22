@@ -23,12 +23,12 @@ let genre = {
     level: 6, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "CRUNCH GUITAR", player: "GUITAR",
+    sound: "Crunch guitar, sampled", player: "GUITAR",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
     amp: "crunch", level: 13, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none,
   },
   lead: {
-    sound: "FULL ORGAN", player: "ORGAN",
+    sound: "Drawbar and pipe organ", player: "ORGAN",
     line: [[0, 5, 8], [8, 6, 8]],
     phrases: "long", sings: "DEADPAN", level: 3, dark: 2, chorus: 40, echo: 30, reverb: 40,
     effect: {type: "warm", amount: 40, mix: 60},

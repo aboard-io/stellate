@@ -8,7 +8,7 @@ let genre = {
     space: none,
   },
   bass: {
-    sound: "ORGANALIS",
+    sound: "Organum pair, sung",
     line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 2, 6], [12, 1, 4]],
   },
   chords: {line: [], pan: -20},

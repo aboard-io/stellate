@@ -20,12 +20,12 @@ let genre = {
     level: 7,
   },
   chords: {
-    sound: "POLY SYNTH", player: "SYNTH",
+    sound: "Poly synth", player: "SYNTH",
     line: [[0, 1, 1], [2, 1, 1], [8, 3, 1], [10, 4, 1]],
     level: -13, pan: -2, reverb: 28, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[4, 6, 1], [5, 6, 2], [8, 3, 1], [10, 6, 1]],
     level: -17, pan: 11, reverb: 37, grows: {type: "HALL 16", low: 4, high: 12},
   },

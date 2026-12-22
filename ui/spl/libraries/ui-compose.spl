@@ -1,0 +1,142 @@
+# COMPOSE (#/?over=compose) and MOTIF (#/?over=motif): a song made in six steps. The genre is chosen with the picker
+# (ui/kit/picker.js, genre-picks.js); the motif steps are drawn by ui/motif-builder.js into #pro-motif-stage.
+use "ui-prim"
+use "ui-kit"
+
+# the window's frame: name, steps, the work, and one row of actions at the foot with the main one last
+def cw_window(cls, name, genre, close_act, steps, at, jump, body, playing, play_act, quiet, main)
+  return p_modal("cw-modal " + cls, name, close_act, [
+    p_el("div", "ne-head cw-head", [
+      p_el("h2", "cw-title", [p_txt("span", "", name), p_txt("span", "cw-genre", genre)]),
+      p_btn("close", "", false, "", "Close. What you chose stays as your song, and Undo brings the last one back", close_act)
+    ]),
+    p_steps("Steps", steps, at, jump, "step"),
+    body,
+    p_el("div", "cw-foot", [
+      p_btn(playing ? "stop" : "play", playing ? "STOP" : "PLAY", playing, "green", playing ? "Stop" : "Hear it", play_act),
+      p_el("div", "cw-foot-quiet", quiet),
+      main
+    ])
+  ])
+end
+
+# CANDIDATES: a card each, its picture filled in by S88MotifBuilder. The arrows go from one to the next and play it
+def cw_cands(cands, sel, name, building, cls)
+  if building == true
+    return p_el_a("div", "cw-cands " + cls, {"aria-busy": "true"}, [p_txt("p", "cw-wait", "Writing them")])
+  end
+  let cards = []
+  for c in cands as ci
+    let on = ci == sel
+    push(cards, {t: "button", c: "cw-cand" + (on ? " active" : ""), a: {type: "button", role: "radio", "aria-checked": on ? "true" : "false"}, on: {click: {do: "guide_select_cand", idx: ci}}, ch: [
+      p_el_a("span", "raw-cand-preview", {"data-cand-idx": str(ci), "aria-hidden": "true"}, []),
+      p_txt("span", "cw-cand-name", str(c.label ?? "")),
+      p_txt("span", "cw-cand-sub", str(c.badge ?? "") == "Edited" ? "Edited by you" : str(c.sub ?? ""))
+    ]})
+  end
+  return p_el_a("div", "cw-cands k-rove " + cls, {role: "radiogroup", "aria-label": name}, cards)
+end
+
+def render_raw_guide(song_d, st, ctx)
+  let g = st.guide
+  if g == none or g.suspended == true
+    return none
+  end
+  let step = clamp(round(g.step ?? 0), 0, 5)
+  let steps = [[0, "Genre"], [1, "Drums"], [2, "Bass"], [3, "Chords"], [4, "Melody"], [5, "Arrange"]]
+  let cands = type(ctx.guide_cands) == "list" ? ctx.guide_cands : []
+  let more = p_btn("", "MORE IDEAS", false, "", "Write another set to choose from", {do: "guide_more"})
+  let body = none
+  if step == 0
+    body = p_el("div", "cw-body cw-genre-step", [
+      (ctx.genre_count ?? 0) > 0 ? p_kit("picker", "cw-picker", {label: "Genre", source: "genres", value: g.genre ?? "", act: {do: "guide_pick_genre"}, key: "genre", any: "ANY GENRE", recent: "genres", fold: "after"}) : p_txt("p", "cw-wait", "Loading the genres"),
+      p_el("section", "cw-part", [
+        p_el("div", "cw-part-head", [p_txt("h3", "cw-h", "Start from"), more]),
+        cw_cands(cands, g.sel, "Start from", g.building, "is-row")
+      ])
+    ])
+  else
+    let ask = ["", "Choose the drums", "Choose the bass", "Choose the chords", "Choose the melody", "Choose a shape for the song"][step]
+    let tools = [more]
+    if step == 3 or step == 5
+      push(tools, p_btn("", "EDIT CHORDS", false, "", "Change these chords by hand", {do: "guide_open_cof"}))
+    end
+    if step < 5
+      push(tools, p_btn("keys", "EDIT NOTES", false, "", "Change these notes by hand", {do: "guide_open_ne"}))
+    end
+    body = p_el("div", "cw-body", [
+      p_el("div", "cw-part-head", [p_txt("h3", "cw-h", ask), p_el("div", "cw-tools", tools)]),
+      cw_cands(cands, g.sel, ask, g.building, step == 1 ? "is-drums" : "")
+    ])
+  end
+  let main = step >= 5 ? p_btn("", "KEEP THIS SONG", true, "blue", "Finish, with this as your song", {do: "guide_close", keep: true}) : p_btn("", "NEXT: " + upper(steps[step + 1][1]), true, "blue", "On to the next step", {do: "guide_next"})
+  return cw_window("guide-modal", "Compose", str(g.genre ?? ""), {do: "guide_close", keep: true}, steps, step, {do: "guide_jump_step"}, body, ctx.playing == true, {do: "guide_toggle_play"}, [step > 0 ? p_btn("back", "BACK", false, "", "The step before", {do: "guide_back"}) : none], main)
+end
+
+# the twelve keys as an octave of a piano: one Tab stop, the arrows go up and down it
+def cw_key_octave(names, key, act_name)
+  let cells = []
+  let white = 0
+  for n in names as i
+    let black = i == 1 or i == 3 or i == 6 or i == 8 or i == 10
+    let left = black ? white * 100.0 / 7 - 4.6 : white * 100.0 / 7
+    push(cells, {t: "button", c: "cw-key" + (black ? " is-black" : "") + (i == key ? " active" : ""), a: {type: "button", role: "radio", "aria-checked": i == key ? "true" : "false", style: "left:" + str(round(left * 100) / 100) + "%"}, on: {click: {do: act_name, key: i}}, ch: [p_txt("span", "", n)]})
+    if not black
+      white = white + 1
+    end
+  end
+  return p_el_a("div", "cw-octave k-rove", {role: "radiogroup", "aria-label": "Key"}, cells)
+end
+
+# a progression's chords, a block each: the chord in this key, and its numeral
+def cw_chords(chords)
+  let out = []
+  for c in chords
+    push(out, p_el("span", "cw-chord", [p_txt("b", "", str(c[0])), p_txt("span", "", str(c[1]))]))
+  end
+  return p_el("span", "cw-chords", out)
+end
+
+def render_raw_pro(song_d, st, ctx)
+  let p = st.pro
+  if p == none or p.suspended == true
+    return none
+  end
+  let step = clamp(round(p.step ?? 0), 0, 5)
+  let steps = [[0, "Genre"], [1, "Bass"], [2, "Melody"], [3, "Drums"], [4, "Sections"], [5, "Finish"]]
+  let body = none
+  if step == 0
+    let names = type(ctx.key_names) == "list" and len(ctx.key_names) == 12 ? ctx.key_names : ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+    let scale = upper(str(song_d.scale ?? "MAJOR"))
+    let scales = []
+    for sn in (type(ctx.scale_names) == "list" ? ctx.scale_names : ["MAJOR", "MINOR"])
+      push(scales, {t: "option", a: {value: sn, selected: sn == scale ? "selected" : none}, txt: sn})
+    end
+    let progs = []
+    for po in (type(ctx.pro_prog_options) == "list" ? ctx.pro_prog_options : []) as pi
+      let on = pi == (p.prog_pick ?? 0)
+      push(progs, {t: "button", c: "cw-prog" + (on ? " active" : ""), a: {type: "button", role: "radio", "aria-checked": on ? "true" : "false"}, on: {click: {do: "pro_set_prog", idx: pi}}, ch: [p_txt("span", "cw-prog-name", str(po.name ?? "")), cw_chords(po.chords ?? [])]})
+    end
+    body = p_el("div", "cw-body cw-genre-step", [
+      (ctx.genre_count ?? 0) > 0 ? p_kit("picker", "cw-picker", {label: "Genre", source: "genres", value: p.genre ?? "", act: {do: "pro_pick_genre"}, key: "genre", any: "ANY GENRE", recent: "genres", fold: "start"}) : p_txt("p", "cw-wait", "Loading the genres"),
+      p_el("div", "cw-setup", [
+        p_el("section", "cw-part", [
+          p_el("div", "cw-part-head", [p_txt("h3", "cw-h", "Key"), {t: "select", c: "p-field cw-scale", a: {"aria-label": "Scale"}, v: scale, on: {change: {do: "pro_set_scale"}}, ch: scales}]),
+          cw_key_octave(names, round(song_d.key ?? 0), "pro_set_key")
+        ]),
+        p_el("section", "cw-part", [
+          p_el("div", "cw-part-head", [p_txt("h3", "cw-h", "Chords"), p_btn("", "EDIT CHORDS", false, "", "Change these chords by hand", {do: "pro_open_cof"})]),
+          p_el_a("div", "cw-progs k-rove", {role: "radiogroup", "aria-label": "Chords"}, progs)
+        ])
+      ])
+    ])
+  else
+    body = p_el("div", "cw-body", [p_el_a("div", "mb-stage", {id: "pro-motif-stage"}, [])])
+  end
+  let quiet = [step > 0 ? p_btn("back", "BACK", false, "", "The step before", {do: "pro_back"}) : none]
+  if step == 5
+    push(quiet, p_btn("lanes", "LANES", false, "", "Keep this song and open its melody in the transform lanes", {do: "pro_finish_transforms"}))
+  end
+  let main = step >= 5 ? p_btn("", "KEEP THIS SONG", true, "blue", "Finish, with this as your song", {do: "pro_close", keep: true}) : p_btn("", "NEXT: " + upper(steps[step + 1][1]), true, "blue", "On to the next step", {do: "pro_next"})
+  return cw_window("pro-modal", "Compose from a motif", str(p.genre ?? ""), {do: "pro_close", keep: true}, steps, step, {do: "pro_jump_step"}, body, ctx.playing == true, {do: "pro_toggle_play"}, quiet, main)
+end

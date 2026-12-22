@@ -21,7 +21,7 @@ let genre = {
     level: -9, pan: -10, reverb: 29, grows: none,
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: "Flute, sampled", player: "FLUTE",
     line: [[0, 5, 1], [1, 4, 1], [6, 5, 2], [8, 3, 1], [9, 4, 3], [12, 3, 1], [13, 2, 1], [14, 4, 1], [15, 4, 1]],
     phrases: "long", level: -27, pan: 16, echo: 10, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TANK", low: 6, high: 16},

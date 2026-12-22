@@ -9,14 +9,14 @@ let genre = {
     trills: 20, answers: 20, imitation: 25, strum: none, clusters: none, rubato: 15,
     pauses: none, swells: none, echoes: 20,
   },
-  drums: {kit: "PERC", reverb: 16},
+  drums: {kit: "Hand drum kit, sampled", reverb: 16},
   bass: {
-    sound: "CONTRABASS", player: "UPRIGHT",
+    sound: "Low cello, sampled", player: "UPRIGHT",
     line: [[0, 1, 2], [2, 6, 1], [9, 2, 2], [12, 6, 1]],
     level: 14, reverb: 37,
   },
   chords: {
-    sound: "FULL ORGAN", player: "ORGAN",
+    sound: "Drawbar and pipe organ", player: "ORGAN",
     line: [[4, 3, 1], [12, 1, 1]],
     level: -10, pan: -2, reverb: 51, grows: {type: "HALL 16", low: 6, high: 18},
   },

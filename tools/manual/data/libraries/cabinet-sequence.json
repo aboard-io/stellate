@@ -1,0 +1,121 @@
+{
+ "about": "The cabinet-sequence library holds the step sequencer of the cabinet modules, its switch, and the panels that send triggers around.",
+ "intro": "`use \"cabinet\"` brings this library with the others, and the examples here do that. A row of the sequencer counts in octaves: into the FREQ input of an oscillator it plays a tune from the key you hold. A semitone is 0.083, a fifth is 0.583 and an octave is 1.\n\n`rowknobs`, `stagegates` and `paced` are for building a sequencer of your own.",
+ "guide": [
+  "racks",
+  "rhythm"
+ ],
+ "functions": {
+  "rowknobs": {
+   "about": "Names the knobs of a row of steps, for the `knobs` of a node.",
+   "params": {
+    "letter": "(string) The letter of the row, such as \"A\"",
+    "stages": "(whole number) How many steps, 1 to 8"
+   },
+   "returns": "(map) A name for each setting, such as `{v1: \"A1\", v2: \"A2\"}`",
+   "example": "use \"cabinet\"\nsay rowknobs(\"A\", 4)",
+   "see": [
+    "racks:node",
+    "cabinet-sequence:stagegates"
+   ]
+  },
+  "stagegates": {
+   "about": "Adds a gate for each step of a sequencer, on while that step plays.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "seq": "(string) The id of the STEPS node",
+    "stages": "(whole number) How many steps, 1 to 8"
+   },
+   "returns": "(list) One output jack for each step",
+   "example": "use \"cabinet\"\nlet r = rack(\"FOUR GATES\")\nlet m = module(r, \"GATES\")\nlet pace = paced(m, 4)\nlet seq = node(m, \"seq\", \"STEPS\", {}, {v: \"ROW\"}, rowknobs(\"A\", 4))\nwire(pace.hz, seq, 0)\nsay stagegates(m, seq, 4)",
+   "see": [
+    "cabinet-sequence:paced",
+    "cabinet-sequence:sequencer960"
+   ]
+  },
+  "paced": {
+   "about": "Adds the clock of a sequencer, with an input that speeds it up or slows it down.",
+   "params": {
+    "m": "(map) The module that `module` returned",
+    "rate": "(number) Steps in a second"
+   },
+   "returns": "(map) `hz`, the id of the node that gives the speed, and `cv`, an input jack that counts in octaves",
+   "example": "use \"cabinet\"\nlet r = rack(\"CLOCK\")\nlet m = module(r, \"CLOCK\")\nlet pace = paced(m, 4)\nsay pace",
+   "see": [
+    "cabinet-sequence:stagegates",
+    "cabinet-sequence:sequencer960"
+   ]
+  },
+  "sequencer960": {
+   "about": "Adds a sequencer of eight steps with three rows of knobs. It runs while a note sounds.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it",
+    "rate": "(number) Steps in a second"
+   },
+   "returns": "(map) A map of jacks: inputs `ratecv` in octaves, `shift` and `reset`. The outputs are `rowa`, `rowb`, `rowc`, `clock` and the list `stages`, one gate for each step. The entry `seq` is the id of its STEPS node",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"ARPEGGIO\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nfor v in [0, 0.25, 0.583, 1, 0, 0.583, 0.25, 1] as k\n  set(\"seq.a\", \"v\" + str(k + 1), v)\nend\npatch(seq.rowa, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-sequence:shift962",
+    "cabinet-systems:seqtune",
+    "west200-control:seq245"
+   ],
+   "notes": [
+    "The knobs are A1 to C8, in octaves. PLAY 1 to PLAY 8 at 0 skip a step. RUN at 0 stops the clock, and each pulse at `shift` then moves one step.",
+    "TIMING at 1 turns row C into time: a step plays twice as fast for each octave its C knob is up.",
+    "From a script, the settings of rows A and B are on the nodes \"a\" and \"b\" of the module, and those of row C on \"seq\"."
+   ]
+  },
+  "shift962": {
+   "about": "Adds a switch that passes one of three inputs at a time and moves on at each pulse.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `in1`, `in2`, `in3`, `shift`, `reset` and `wrap`, a second pulse input that `chained` uses. The outputs are `out` and the list `stages`, one gate for each input",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"THREE ROWS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"seq.b\", \"v1\", 1)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.saw, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-sequence:chained",
+    "cabinet-sequence:sequencer960"
+   ],
+   "notes": "STAGES at 2 leaves the third input out."
+  },
+  "chained": {
+   "about": "Moves the switch on each time the sequencer starts over, so that its rows play one after another.",
+   "params": {
+    "sw": "(map) The switch that `shift962` returned",
+    "seq": "(map) The sequencer that `sequencer960` returned"
+   },
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"16 STEPS\")\nlet osc = vco921(r, \"VCO\", 1)\nlet seq = sequencer960(r, \"SEQ\", 8)\nlet sw = shift962(r, \"SWITCH\")\nset(\"switch.seq\", \"stages\", 2)\nchained(sw, seq)\npatch(seq.rowa, sw.in1)\npatch(seq.rowb, sw.in2)\npatch(sw.out, osc.freq1)\npatch(osc.pulse, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-sequence:shift962"
+   ]
+  },
+  "triggers993": {
+   "about": "Adds a panel of switches that sends two triggers and three envelopes to where they are wanted.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `trig1`, `trig2` and `env1` to `env3`, and outputs `tout1` to `tout3`, `cv1` and `cv2`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"ROUTED\")\nlet osc = vco921(r, \"VCO\", 1)\nlet pan = triggers993(r, \"TRIGGERS\")\nlet env1 = envelope911(r, \"ENV\", 5, 200, 0.4, 200)\nlet amp1 = vca902(r, \"VCA\")\npatch(pan.tout1, env1.trigger)\npatch(env1.out, pan.env1)\npatch(pan.cv1, amp1.cv1)\npatch(osc.saw, amp1.in1)\npatch(amp1.out, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet:trigdelay911a",
+    "cabinet:envelope911"
+   ],
+   "notes": "The key fires `trig1` until a cable goes in. FROM 1 to FROM 3 pick the trigger for each output, 0 the first and 1 the second. The knobs named E1 TO V1 and so on send each envelope to a control output."
+  },
+  "multiples994": {
+   "about": "Adds two splitters: each input goes to three jacks.",
+   "params": {
+    "r": "(map) The rack that `rack` returned",
+    "name": "(string) The name on the faceplate, once in a rack. The names of the nodes start with it"
+   },
+   "returns": "(map) A map of jacks: inputs `ina` and `inb`, and outputs `a1` to `a3` and `b1` to `b3`",
+   "example": "use \"cabinet\"\ntrack.select t=2\nlet r = rack(\"SPLIT\")\nlet osc = vco921(r, \"VCO\", 1)\nlet many = multiples994(r, \"MULTIPLES\")\npatch(osc.saw, many.ina)\npatch(many.a2, r.out)\nplay(r, 300)",
+   "see": [
+    "cabinet-control:multiple"
+   ]
+  }
+ }
+}

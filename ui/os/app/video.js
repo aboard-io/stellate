@@ -547,7 +547,7 @@ vid.libEdit = (id, key, value) => {
   const own = libNotes(); own[id] = Object.assign({}, own[id], { [key]: v });
   try { if (typeof localStorage === 'undefined') throw 0; localStorage.setItem(LIBKEY, JSON.stringify(own)); } catch (e) { libMem = own; }
 };
-// where it came from, as a film library's catalogue card says it (its page is kept with it, never shown: 1988 had no URLs)
+// where it came from, as a film library's catalogue card says it (its page is kept with it, not shown)
 vid.clipInfo = c => [c.title, c.year, c.item || c.cat ? 'CAT. ' + (c.item || c.cat) : '', c.licence].filter(Boolean).join(' · ');
 // the frames that fit: what's free in the clip memory (the slot's own clip given back), as one of LIB_FRAMES
 vid.libFit = (s, slot) => {

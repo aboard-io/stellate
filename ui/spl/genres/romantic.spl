@@ -10,14 +10,14 @@ let genre = {
     trills: none, slides: 15, tremolo: none, imitation: none, broken: 25, rubato: 45, slows: 30,
     swells: 50, accents: none, touch: 68,
   },
-  drums: {kit: "PERC", reverb: 13},
+  drums: {kit: "Hand drum kit, sampled", reverb: 13},
   bass: {line: [[0, 1, 1], [9, 1, 1]], level: 16, reverb: 22},
   chords: {
     line: [[0, 1, 1], [4, 1, 1], [12, 5, 1]],
     level: -9, pan: -14, reverb: 32,
   },
   lead: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[0, 5, 1], [1, 4, 1], [2, 3, 2], [4, 2, 1], [10, 1, 1], [12, 5, 1], [15, 1, 1]],
     pan: 22, reverb: 41,
   },

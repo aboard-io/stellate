@@ -11,10 +11,10 @@ let genre = {
     kick: [0, 8],
     hat: [0, 2, 5, 8, 10, 13],
     rim: [],
-    kit: "WORLD PERC", level: 1, reverb: 8,
+    kit: "World kit, sampled", level: 1, reverb: 8,
   },
   bass: {
-    sound: "DRONE STRING",
+    sound: "Swelling string drone",
     line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
     level: 18, reverb: 11,
   },

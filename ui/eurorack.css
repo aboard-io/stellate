@@ -17,43 +17,6 @@
   font-family: var(--mono);
 }
 
-.er-topbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 7px 10px;
-  background: #0F1114;
-  border-bottom: 3px solid #111111;
-  flex: 0 0 auto;
-  z-index: 20;
-}
-
-.er-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  background: #E52521;
-  color: #FFFFFF;
-  border: 2px solid #F4F1EA;
-  font-size: 11px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-}
-
-.er-top-sel {
-  min-height: 28px;
-  padding: 2px 6px;
-  background: #1E2025;
-  color: #F4F1EA;
-  border: 2px solid #454B57;
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 800;
-}
-
 .er-top-isl {
   width: 92px;
   min-width: 80px;
@@ -106,14 +69,7 @@
   pointer-events: none;
 }
 
-.er-cable-hint {
-  padding: 3px 8px;
-  background: #FFB800;
-  color: #111111;
-  border: 2px solid #111111;
-  font-size: 10px;
-  font-weight: 900;
-}
+.er-cable-hint { font: 400 12px var(--sans); color: var(--ink); }
 
 /* ---- Rack Module Unit Frame & Rails ---- */
 .er-module {
@@ -125,16 +81,14 @@
   color: var(--er-ink, #F4F1EA);
 }
 
-.er-module.is-muted {
-  opacity: 0.56;
-}
+.er-module.is-muted .er-mod-body { opacity: 0.56; }
 
-.er-mod-master  { --er-bg: #F5F2E8; --er-panel: #E6E0D0; --er-ink: #111111; --er-acc: #E52521; --er-acc2: #1D5BFF; --er-rail: #23262B; }
-.er-mod-dfam    { --er-bg: #1A1C20; --er-panel: #252930; --er-ink: #F4F1EA; --er-acc: #E52521; --er-acc2: #FFB800; --er-rail: #0E0F12; }
-.er-mod-subh    { --er-bg: #0F213D; --er-panel: #173056; --er-ink: #F0F6FC; --er-acc: #00C2FF; --er-acc2: #FFB800; --er-rail: #071120; }
-.er-mod-m32     { --er-bg: #25211D; --er-panel: #332D27; --er-ink: #F5EFE6; --er-acc: #F07C00; --er-acc2: #00A859; --er-rail: #14110E; }
-.er-mod-acid303 { --er-bg: #E0E3E8; --er-panel: #CCD1D9; --er-ink: #111111; --er-acc: #1D5BFF; --er-acc2: #FFB800; --er-rail: #3F4652; }
-.er-mod-tr808   { --er-bg: #1D1E22; --er-panel: #292B31; --er-ink: #F5F1E3; --er-acc: #E52521; --er-acc2: #F07C00; --er-rail: #0D0E10; }
+.er-mod-master  { --er-on: #C71C18; --er-on-ink: #FFFFFF; --er-bg: #F5F2E8; --er-panel: #E6E0D0; --er-ink: #111111; --er-acc: #E52521; --er-acc2: #1D5BFF; --er-rail: #23262B; }
+.er-mod-dfam    { --er-on: #C71C18; --er-on-ink: #FFFFFF; --er-bg: #1A1C20; --er-panel: #252930; --er-ink: #F4F1EA; --er-acc: #E52521; --er-acc2: #FFB800; --er-rail: #0E0F12; }
+.er-mod-subh    { --er-on: #00C2FF; --er-on-ink: #111111; --er-bg: #0F213D; --er-panel: #173056; --er-ink: #F0F6FC; --er-acc: #00C2FF; --er-acc2: #FFB800; --er-rail: #071120; }
+.er-mod-m32     { --er-on: #F07C00; --er-on-ink: #111111; --er-bg: #25211D; --er-panel: #332D27; --er-ink: #F5EFE6; --er-acc: #F07C00; --er-acc2: #00A859; --er-rail: #14110E; }
+.er-mod-acid303 { --er-on: #1D5BFF; --er-on-ink: #FFFFFF; --er-bg: #E0E3E8; --er-panel: #CCD1D9; --er-ink: #111111; --er-acc: #1D5BFF; --er-acc2: #FFB800; --er-rail: #3F4652; }
+.er-mod-tr808   { --er-on: #C71C18; --er-on-ink: #FFFFFF; --er-bg: #1D1E22; --er-panel: #292B31; --er-ink: #F5F1E3; --er-acc: #E52521; --er-acc2: #F07C00; --er-rail: #0D0E10; }
 
 .er-rail {
   background: var(--er-rail);
@@ -193,22 +147,6 @@
   flex-wrap: wrap;
 }
 
-.er-mod-tag {
-  padding: 2px 6px;
-  background: var(--er-acc);
-  color: #111111;
-  border: 2px solid #000000;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.05em;
-}
-
-.er-mod-dfam .er-mod-tag,
-.er-mod-tr808 .er-mod-tag,
-.er-mod-acid303 .er-mod-tag {
-  color: #FFFFFF;
-}
-
 .er-mod-name {
   font-size: 13px;
   font-weight: 900;
@@ -217,10 +155,8 @@
 }
 
 .er-mod-sub {
-  font-size: 9.5px;
-  font-weight: 700;
-  opacity: 0.72;
-  letter-spacing: 0.04em;
+  font: 400 12px var(--sans);
+  letter-spacing: 0;
 }
 
 .er-mod-btns {
@@ -231,20 +167,21 @@
 }
 
 .er-mini-btn {
-  min-height: 22px;
+  min-width: 26px;
+  min-height: 26px;
   padding: 1px 6px;
   background: var(--er-bg);
   color: var(--er-ink);
   border: 2px solid #000000;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
 }
 
 .er-mini-btn.active {
-  background: var(--er-acc);
-  color: #111111;
+  background: var(--er-on);
+  color: var(--er-on-ink);
 }
 
 .er-mini-btn.danger:hover {
@@ -299,7 +236,7 @@
 }
 
 .er-scope-lbl {
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   padding: 2px 5px;
   background: #1D5BFF;
@@ -345,7 +282,7 @@
 .er-isl-val {
   position: relative;
   z-index: 1;
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -360,7 +297,7 @@
   color: var(--er-ink);
   border: 2px solid #000000;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -383,7 +320,7 @@
 }
 
 .er-pb-title {
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.05em;
   display: flex;
@@ -417,12 +354,13 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  min-height: 26px;
   padding: 2px 4px;
   background: var(--er-bg);
   color: var(--er-ink);
   border: 1px solid #000000;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
   text-align: left;
@@ -438,7 +376,7 @@
 
 .er-jack-btn.is-selected {
   outline: 2px solid #FFB800;
-  background: #3B3210;
+  background: #3B3210 !important;
   color: #FFFFFF;
 }
 
@@ -472,24 +410,19 @@
 .er-jack-lbl {
   white-space: nowrap;
   overflow: hidden;
-  font-size: 8px;
+  font-size: 10px;
 }
 
 .er-mod-rear .er-jack-lbl {
-  font-size: 9.5px;
-}
-
-.er-jack-dir {
-  margin-left: auto;
-  font-size: 7px;
-  opacity: 0.72;
+  font-size: 10px;
 }
 
 .er-jack-cnt {
+  margin-left: auto;
   padding: 0 3px;
-  font-size: 7.5px;
+  font-size: 10px;
   font-weight: 900;
-  background: var(--er-acc2);
+  background: #FFB800;
   color: #111111;
   border: 1px solid #000000;
   line-height: 1.25;
@@ -510,7 +443,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.05em;
 }
@@ -575,9 +508,9 @@
 
 .er-route-btn {
   flex: 1 1 0;
-  min-height: 20px;
+  min-height: 26px;
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   border: 1.5px solid #000000;
   background: var(--er-panel);
@@ -586,8 +519,8 @@
 }
 
 .er-route-btn.on {
-  background: var(--er-acc);
-  color: #111111;
+  background: var(--er-on);
+  color: var(--er-on-ink);
 }
 
 .er-16-row {
@@ -613,7 +546,7 @@
   color: var(--er-ink);
   border: 2px solid #000000;
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -624,8 +557,8 @@
 }
 
 .er-16-btn.is-sel {
-  background: var(--er-acc);
-  color: #111111;
+  background: var(--er-on);
+  color: var(--er-on-ink);
 }
 
 .er-16-btn.is-now {
@@ -662,7 +595,7 @@
   color: #111111;
   border: 2px solid #000000;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
 }
@@ -673,8 +606,8 @@
 }
 
 .er-kb-key.active {
-  background: var(--er-acc);
-  color: #111111;
+  background: var(--er-on);
+  color: var(--er-on-ink);
 }
 
 /* TR-808P classic 4-color 16-step stripe */
@@ -684,7 +617,7 @@
   gap: 3px;
 }
 
-.er-808-btn-0 { background: #E52521 !important; color: #FFFFFF !important; }
+.er-808-btn-0 { background: #C71C18 !important; color: #FFFFFF !important; }
 .er-808-btn-1 { background: #F07C00 !important; color: #111111 !important; }
 .er-808-btn-2 { background: #FFB800 !important; color: #111111 !important; }
 .er-808-btn-3 { background: #F5F1E3 !important; color: #111111 !important; }
@@ -693,7 +626,7 @@
   min-height: 36px;
   border: 2px solid #000000;
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 900;
   cursor: pointer;
   display: flex;
@@ -709,6 +642,15 @@
 
 .er-808-step.on .er-led {
   background: #111111;
+}
+
+/* ---- the rack by hand and by keyboard (ui/kit/rack.js) ---- */
+.sys-eurorack-stage :focus-visible { outline: 2px solid #6EA8FF; outline-offset: 1px; box-shadow: 0 0 0 1px #111111; }
+.is-holding-out .er-jack-btn.dir-in, .is-holding-in .er-jack-btn.dir-out { border-color: #FFB800; }
+@media (pointer: coarse) {
+  .er-mini-btn, .er-route-btn, .er-jack-btn, .er-kb-key, .er-vpb-item, .er-seqm .er-mini-btn { min-height: 36px; min-width: 36px; }
+  .er-jack-btn, .er-route-btn { min-width: 0; }
+  .er-vpb-filter { height: 44px; font-size: 16px; }
 }
 
 .er-vert-isl {
@@ -771,7 +713,7 @@
 }
 
 .er-vpb-sub {
-  font-size: 8.5px;
+  font-size: 10px;
   font-weight: 800;
   color: #A9AEB8;
   display: flex;
@@ -781,13 +723,13 @@
 
 .er-vpb-sig {
   padding: 0 4px;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 900;
   color: #111111;
   background: #FFB800;
 }
 
-.er-vpb-sig.sig-audio { background: #E52521; color: #FFFFFF; }
+.er-vpb-sig.sig-audio { background: #C71C18; color: #FFFFFF; }
 .er-vpb-sig.sig-cv    { background: #FFB800; color: #111111; }
 .er-vpb-sig.sig-trig  { background: #00C2FF; color: #111111; }
 
@@ -823,7 +765,7 @@
 }
 
 .er-vpb-sec-lbl {
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 900;
   letter-spacing: 0.06em;
   color: #A9AEB8;
@@ -838,7 +780,7 @@
   padding: 3px 5px;
   background: #111317;
   border: 1px solid #3A3F4A;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 800;
 }
 
@@ -872,7 +814,7 @@
   background: #121418;
   border-top: 1px solid #2C303A;
   border-bottom: 1px solid #2C303A;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 900;
   color: #E4E6EC;
 }
@@ -889,7 +831,7 @@
   border: 0;
   border-bottom: 1px solid #23262E;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 800;
   text-align: left;
   cursor: pointer;
@@ -932,7 +874,7 @@
 
 .er-vpb-status {
   padding: 1px 4px;
-  font-size: 7.5px;
+  font-size: 10px;
   font-weight: 900;
   border: 1px solid #3A3F4A;
   color: #A9AEB8;
@@ -946,7 +888,7 @@
 
 .er-vpb-empty {
   padding: 14px 10px;
-  font-size: 9.5px;
+  font-size: 10px;
   color: #A9AEB8;
   text-align: center;
 }
@@ -974,8 +916,9 @@
 .er-seqm { width: min(330px, calc(100vw - 16px)); max-height: min(392px, calc(100dvh - 16px)); }
 .er-seqm-body { overflow-y: auto; padding: 6px 8px; }
 .er-seqm-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-.er-seqm-lbl { flex: 0 0 58px; font-size: 9.5px; font-weight: 900; }
+.er-seqm-lbl { flex: 0 0 58px; font-size: 10px; font-weight: 900; }
 .er-seqm-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.er-vpb-pop { --er-bg: #272B34; --er-ink: #F4F1EA; --er-on: #F07C00; --er-on-ink: #111111; }
 .er-seqm .er-mini-btn { min-width: 28px; min-height: 26px; background: #272B34; color: #F4F1EA; }
 .er-seqm .er-mini-btn.active { background: #F07C00; color: #111111; }
 .er-seqm .er-mini-btn:disabled { opacity: .35; cursor: default; }

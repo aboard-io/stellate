@@ -17,14 +17,14 @@ let genre = {
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14],
-    with_bass: false, kit: "ROOM", level: -1, dark: 1, reverb: 19, effect: none,
+    with_bass: false, kit: "Room kit, sampled", level: -1, dark: 1, reverb: 19, effect: none,
   },
   bass: {
     line: [[3, 6, 1], [8, 5, 1], [13, 6, 1], [14, 3, 2]],
     level: 9, effect: none,
   },
   chords: {
-    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
     line: [[2, 3, 1], [6, 3, 1], [10, 5, 1], [14, 5, 1]],
     amp: "nylon", level: 29, pan: -5, reverb: 9, effect: none, moves: none,
   },

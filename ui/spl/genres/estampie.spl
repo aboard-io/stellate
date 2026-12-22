@@ -16,18 +16,18 @@ let genre = {
     plays: true, level: -2, reverb: 32,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 16]],
     level: 19, reverb: 30,
   },
   chords: {
-    sound: "LUTE",
+    sound: "Lute, synth",
     line: [[0, 1, 8], [8, 5, 8]],
     level: -32, dark: 1, pan: -13, chorus: 20, echo: 10, reverb: 47,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "DULCIMER", player: "DULCIMER",
+    sound: "Dulcimer, sampled", player: "DULCIMER",
     line: [[0, 3, 2], [2, 3, 2], [4, 4, 2], [6, 5, 2], [8, 4, 2], [10, 3, 4], [14, 1, 2]],
     phrases: "long", in_thirds: false, sings: "CHORAL", level: 16, dark: 2, pan: -1, chorus: 0,
     echo: 15, reverb: 41, moves: none,

@@ -1,0 +1,189 @@
+{
+ "about": "The `course` library holds the words that a course for THE CONSOLE is written in: phases, cards, examples, tasks and checks. Run whole, a course script writes the examples and the model answers into the song and says its texts.",
+ "intro": "Run by itself, as on this page, each of these functions says its text or returns what it was given. The console gives them their full meaning when a learner takes the course.",
+ "guide": [
+  "counterpoint",
+  "repl",
+  "spl"
+ ],
+ "functions": {
+  "course": {
+   "about": "Gives the course its title and says it.",
+   "params": {
+    "title": "(string) The title."
+   },
+   "returns": "`none`",
+   "example": "use \"course\"\ncourse(\"BASS LINES\")\nphase(\"THE ROOT\")\ncard(\"Listen for the note that gives each chord its name.\")",
+   "see": [
+    "phase",
+    "lesson:lesson"
+   ]
+  },
+  "voices": {
+   "about": "Names the four tracks that the course writes on.",
+   "params": {
+    "cantus": "(number) The track of the given line, counted from 0.",
+    "line": "(number) The track of the line that the learner writes.",
+    "excantus": "(number) The track of the given line in the examples.",
+    "exline": "(number) The track of the other line in the examples."
+   },
+   "returns": "the four numbers as a list",
+   "example": "use \"course\"\nsay voices(2, 1, 3, 5)",
+   "see": [
+    "voice",
+    "cantus"
+   ]
+  },
+  "phase": {
+   "about": "Starts a phase of the course and says its title after two dashes.",
+   "params": {
+    "title": "(string) What the phase is about."
+   },
+   "returns": "`none`",
+   "example": "use \"course\"\nphase(\"NOTE AGAINST NOTE\")\ncard(\"Each note of the melody gets one note above it.\")",
+   "see": [
+    "course",
+    "card"
+   ]
+  },
+  "card": {
+   "about": "Shows the learner a card of text.",
+   "params": {
+    "text": "(string) The text."
+   },
+   "returns": "`none`",
+   "example": "use \"course\"\ncard(\"C is the root of C major. A is the root of A minor.\")",
+   "see": [
+    "cue",
+    "task"
+   ]
+  },
+  "cue": {
+   "about": "Shows a short remark while an example plays.",
+   "params": {
+    "text": "(string) The text."
+   },
+   "returns": "`none`",
+   "example": "use \"course\"\ncue(\"The two lines move apart here.\")",
+   "see": [
+    "card",
+    "example"
+   ]
+  },
+  "guide": {
+   "about": "Asks the learner to copy a line, a segment at a time.",
+   "params": {
+    "prompt": "(string) What the learner has to do.",
+    "segments": "(number) How many segments the line has.",
+    "duration": "(number) The length of a segment in steps."
+   },
+   "returns": "`none`. In a script that runs whole it says the prompt",
+   "example": "use \"course\"\nguide(\"Hold each root for 16 steps. Start near A1.\", 4, 16)",
+   "see": [
+    "task",
+    "check"
+   ]
+  },
+  "example": {
+   "about": "Marks what was written last on the example tracks as an example to play and check.",
+   "params": {
+    "species": "(number) The species of counterpoint: 1 note against note, 2 two notes against one, 3 four against one, 4 tied notes, 5 all of them. Other courses give the name of their own check."
+   },
+   "returns": "`species`",
+   "example": "use \"course\"\nvoice(5, \"c5 b4 c5\", 16)\nsay example(1)",
+   "see": [
+    "mistake",
+    "voice"
+   ]
+  },
+  "mistake": {
+   "about": "Marks what was written last on the example tracks as an example with a mistake in it.",
+   "params": {
+    "species": "(number) The species of counterpoint: 1 note against note, 2 two notes against one, 3 four against one, 4 tied notes, 5 all of them. Other courses give the name of their own check."
+   },
+   "returns": "`species`",
+   "example": "use \"course\"\nvoice(3, \"c4 d4\", 16)\nvoice(5, \"g4 a4\", 16)\nsay mistake(1)",
+   "see": [
+    "example",
+    "check"
+   ]
+  },
+  "task": {
+   "about": "Gives the learner something to write.",
+   "params": {
+    "text": "(string) The task."
+   },
+   "returns": "`none`. In a script that runs whole it says the text after `TASK:`",
+   "example": "use \"course\"\ntask(\"Write a line above the cantus. End on C.\")",
+   "see": [
+    "guide",
+    "answer",
+    "check"
+   ]
+  },
+  "cantus": {
+   "about": "Gives the line that the learner writes against, with a model answer.",
+   "params": {
+    "given": "(string) The given line, as `voice` reads it.",
+    "model": "(string) The model answer to it.",
+    "mend": "(string) A line with a mistake to repair, or an empty string."
+   },
+   "returns": "`given`",
+   "example": "use \"course\"\nlet line = cantus(\"c4 d4 e4 d4 c4\", \"c5 b4 c5 b4 c5\", \"\")\nvoice(2, line, 16)",
+   "see": [
+    "voice",
+    "answer"
+   ]
+  },
+  "answer": {
+   "about": "Marks the lines after it, up to `check`, as the model answer.",
+   "params": {},
+   "returns": "`none`",
+   "example": "use \"course\"\ntask(\"Write the root of each chord.\")\nsay answer()\nvoice(1, \"c2 f2 g2 c2\", 16)\nsay check(\"bass:roots\")",
+   "see": [
+    "check",
+    "cantus"
+   ]
+  },
+  "check": {
+   "about": "Checks what the learner wrote against the rules of the phase.",
+   "params": {
+    "species": "(number) The species of counterpoint: 1 note against note, 2 two notes against one, 3 four against one, 4 tied notes, 5 all of them. Other courses give the name of their own check."
+   },
+   "returns": "`species`. In a script that runs whole nothing is checked",
+   "example": "use \"course\"\ntask(\"Write a line above the cantus.\")\nsay check(1)",
+   "see": [
+    "answer",
+    "mistake"
+   ]
+  },
+  "voice": {
+   "about": "Writes a line of notes on a track, in place of the pattern it shows. The pattern becomes 64 steps long.",
+   "params": {
+    "t": "(number) The track, counted from 0.",
+    "text": "(string) Note names with spaces between them. A `~` is a rest, `/2` halves a note, and `@2` makes it twice as long. An empty string empties the pattern.",
+    "unit": "(number) The length of a plain note in steps, 16 for a whole bar of 4/4."
+   },
+   "returns": "`none`",
+   "errors": "track.select REFUSED for a track that is not there",
+   "example": "use \"course\"\nvoice(2, \"c5 d5 e5/2 ~/2 c5@2\", 16)\nfor note in song.tracks[2].patterns[0].notes\n  say [note.s, note.n, note.l]\nend",
+   "see": [
+    "silence",
+    "cantus",
+    "notes:note_rows"
+   ]
+  },
+  "silence": {
+   "about": "Empties the pattern that a track shows and makes it 64 steps long.",
+   "params": {
+    "t": "(number) The track, counted from 0."
+   },
+   "returns": "`none`",
+   "example": "use \"course\"\nvoice(2, \"c5 d5\", 16)\nsilence(2)\nsay len(song.tracks[2].patterns[0].notes)",
+   "see": [
+    "voice",
+    "pattern.clear"
+   ]
+  }
+ }
+}

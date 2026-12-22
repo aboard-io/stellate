@@ -1,14 +1,14 @@
-# Voices: the ISD-88 and its patches
+# Voices: the sound engine and its patches
 
 How a note becomes sound: the voice engine, its operators, oscillators, filters, envelopes and modulation, and the kinds of synthesis an operator can be. The fields of a patch and an operator are listed in [section 1](song.md#1-the-song).
 
 ## 12. The voice engine
 
-The ISD-88 is the part that plays notes. It takes a track's patch and a note, and adds the voice's sound to that track.
+The sound engine is the part that plays notes. It takes a track's patch and a note, and adds the voice's sound to that track.
 
-The DSP-88 is the effects: the inserts and the three send slots. Sections [3](mix.md#3-the-dsp-88-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe where they sit.
+The effects processor is the effects: the inserts and the three send slots. Sections [3](mix.md#3-the-effects-processor-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe where they sit.
 
-The MXA-88 is the mix: strips, groups, sends and the master. Sections [3](mix.md#3-the-dsp-88-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
+The mixer is what follows: strips, groups, sends and the master. Sections [3](mix.md#3-the-effects-processor-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
 
 ### A patch in sound
 
@@ -159,7 +159,7 @@ The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left` an
 
 ```spl
 song.init
-preset.load for="patch" name="POLY SYNTH" t=1
+preset.load for="patch" name="Poly synth" t=1
 track.select t=1
 mangle.add type="ARP" op=0
 phrase.put t=1 bar=1 bars=1 text="[a3,c4,e4]@16"
@@ -539,7 +539,7 @@ A POLY track can play its notes through one shared filter, as string machines di
 
 ```spl
 song.init
-preset.load for="patch" name="POLY SYNTH" t=2
+preset.load for="patch" name="Poly synth" t=2
 track.select t=2
 track.para value="PARA"
 phrase.put t=2 bar=1 bars=1 text="[a3,c4,e4]@8 [f3,a3,c4]@8"

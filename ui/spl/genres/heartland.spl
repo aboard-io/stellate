@@ -16,7 +16,7 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
     open_hat: [2],
     then: none,
-    with_bass: false, kit: "ACOUSTIC", level: 5, reverb: 22,
+    with_bass: false, kit: "Acoustic kit, sampled", level: 5, reverb: 22,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
@@ -24,12 +24,12 @@ let genre = {
     level: 13, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "TENOR SAX PLAYED", player: "TENOR SAX",
+    sound: "Scooped tenor, sampled", player: "TENOR SAX",
     line: [[2, 5, 1], [6, 4, 1], [10, 5, 1], [14, 4, 1]],
     amp: none, level: -2, pan: -1, chorus: 15, reverb: 34, effect: none, moves: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 1], [1, 5, 1], [6, 4, 1]],
     sings: "ARENA", level: -14, pan: -2, echo: 15, reverb: 37,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},

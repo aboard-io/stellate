@@ -404,7 +404,7 @@ void engineTests() {
     const Json& clips = st.song()["tracks"][size_t(1)]["clips"];
     check(id.num(-1) > 0 && clips.size() == 1 && clips[size_t(0)]["at"].num(-1) == 32, "KEEP: the loop a take, a clip on bar 3 of the AUDIO track");
     const Media* m = st.media().find(int(id.num(-1)));
-    check(m != nullptr && std::labs(m->frames() - long(audioRate * 2.4)) <= 2 && std::fabs(clips[size_t(0)]["bpm"].num(0) - 100) < 0.05, "... 2.4 s at 44.1 kHz, its tempo 100");
+    check(m != nullptr && std::labs(m->frames() - long(st.engine().sampleRate() * 2.4)) <= 2 && std::fabs(clips[size_t(0)]["bpm"].num(0) - 100) < 0.05, "... 2.4 s at the engine's rate, its tempo 100");
     // ---- (61.5) saved with the song: loop 1 a take of its own, in song.loops (the plugin's state, getSong)
     Json clr = Json::array();
     clr.push(1); clr.push("CLEAR");
@@ -412,7 +412,7 @@ void engineTests() {
     run(BLOCK * 4, false);
     const Json loops = st.loopsJson();
     const Media* lm = loops.size() == 1 ? st.media().find(int(loops[size_t(0)]["media"].integer(-1))) : nullptr;
-    check(lm != nullptr && lm->name == "LOOP 1" && std::labs(lm->frames() - long(audioRate * 2.4)) <= 2 && loops[size_t(0)]["steps"].num(0) == 16 && loops[size_t(0)]["track"].integer(-9) == 0,
+    check(lm != nullptr && lm->name == "LOOP 1" && std::labs(lm->frames() - long(st.engine().sampleRate() * 2.4)) <= 2 && loops[size_t(0)]["steps"].num(0) == 16 && loops[size_t(0)]["track"].integer(-9) == 0,
           "song.loops: loop 1 a take of its own (LOOP 1, 2.4 s), its steps and its track");
     const int mv = st.mediaVersion();
     run(BLOCK * 4, false);

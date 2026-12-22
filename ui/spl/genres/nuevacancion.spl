@@ -22,7 +22,7 @@ let genre = {
     level: 5, reverb: 4,
   },
   chords: {
-    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
     line: [[2, 5, 1], [6, 5, 1], [10, 1, 1], [14, 3, 1]],
     amp: "nylon", level: 30, dark: 1, pan: 12, reverb: 9, effect: none, moves: none,
   },

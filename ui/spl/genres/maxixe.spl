@@ -16,7 +16,7 @@ let genre = {
     level: -3,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 3, 2], [28, 2, 2]],
     level: 12,
   },
@@ -25,7 +25,7 @@ let genre = {
     amp: none, level: -34, pan: -4, reverb: 13,
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: "Flute, sampled", player: "FLUTE",
     line: [[0, 1, 1], [4, 2, 1], [6, 3, 1], [10, 3, 2], [12, 3, 1], [14, 3, 1], [15, 2, 1]],
     level: -30, pan: 9, reverb: 31,
   },

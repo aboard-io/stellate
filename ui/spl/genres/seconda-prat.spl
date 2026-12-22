@@ -11,19 +11,19 @@ let genre = {
   dials: {
     trills: 25, strum: 35, clusters: 10, rubato: 45, pauses: 15, slows: 20, swells: 20,
   },
-  drums: {plays: false, kit: "WORLD PERC", reverb: 18},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 18},
   bass: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[0, 1, 1], [10, 1, 1], [15, 1, 1]],
     level: 11, reverb: 21,
   },
   chords: {
-    sound: "HARPSICHORD", player: "HARPSI",
+    sound: "Harpsichord, sampled", player: "HARPSI",
     line: [[0, 1, 1], [12, 1, 1]],
     level: 6, pan: -19, reverb: 34,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 6, 1], [2, 5, 1], [3, 5, 1], [4, 1, 1], [6, 1, 1], [10, 3, 2], [12, 1, 1], [13, 3, 1]],
     phrases: "hold", sings: "CHORAL", level: -17, pan: 22, reverb: 36,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},

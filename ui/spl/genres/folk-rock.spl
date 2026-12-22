@@ -15,7 +15,7 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [2, 6, 10, 14],
-    plays: true, kit: "ACOUSTIC", level: 1, dark: 0, reverb: 20,
+    plays: true, kit: "Acoustic kit, sampled", level: 1, dark: 0, reverb: 20,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {

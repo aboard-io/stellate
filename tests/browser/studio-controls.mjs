@@ -7,7 +7,8 @@ const browser = await chromium.launch();
 try {
   const p = await browser.newPage({viewport:{width:1440,height:900}}), errors = [];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(studio('components.html'));
+  const part = async (q,id) => { await q.locator('.lib-nav a[data-id="'+id+'"]').evaluate(a=>a.click()); await q.waitForSelector('.lib-main[data-part="'+id+'"] .cl-hw-family'); };
+  await p.goto(studio('components.html?c=knob'));
   await p.waitForSelector('.cl-hw-family .hw-knob');
   const family = p.locator('.cl-hw-family');
   const ctl = (kind,name,n=0) => family.locator(`.hw-${kind}[aria-label="${name}"]`).nth(n);
@@ -71,6 +72,7 @@ try {
   assert.equal(await now(ctl('knob','MIX')),35);
 
   // ---- a slider: the cap keeps under the pointer, and comes to a press on the slot
+  await part(p,'fader'); await ctl('slider','SUSTAIN').waitFor();
   const sustain = ctl('slider','SUSTAIN'), rail = await sustain.locator('.hw-sl-rail').boundingBox();
   const at = async v => { const c = await sustain.locator('.hw-sl-cap').boundingBox(), r = await sustain.locator('.hw-sl-rail').boundingBox(); assert(Math.abs(c.y+c.height/2-(r.y+r.height*(1-v/100)))<1.5,'the cap is at '+v); };
   await at(62);
@@ -82,14 +84,14 @@ try {
   await p.mouse.click(r.x+r.width/2,r.y+r.height*.75);
   assert(Math.abs(await now(sustain)-25)<=2);
   assert.equal(await sustain.getAttribute('aria-orientation'),'vertical');
-  await drag(ctl('slider','A TO B'),40,0,'.hw-sl-cap');
-  assert((await now(ctl('slider','A TO B')))>5,'an across slider goes across');
+  const aToB = ctl('slider','A TO B'); await drag(aToB,(await aToB.locator('.hw-sl-rail').boundingBox()).width*.3,0,'.hw-sl-cap');
+  assert((await now(aToB))>5,'an across slider goes across');
   await p.close();
 
   // ---- a finger turns a knob and the page stays
   const c = await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), t = await c.newPage();
   t.on('pageerror',e=>errors.push(e.message));
-  await t.goto(studio('components.html')); await t.waitForSelector('.cl-hw-family .hw-knob');
+  await t.goto(studio('components.html?c=knob')); await t.waitForSelector('.cl-hw-family .hw-knob');
   const k = t.locator('.cl-hw-family .hw-knob[aria-label="DRIVE"]').first();
   await k.evaluate(e=>e.scrollIntoView({block:'center',behavior:'instant'})); await t.waitForTimeout(200);
   const b = await k.boundingBox(), x = b.x+b.width/2, y = b.y+b.height/2, cdp = await c.newCDPSession(t);

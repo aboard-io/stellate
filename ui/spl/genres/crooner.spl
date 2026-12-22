@@ -13,15 +13,15 @@ let genre = {
     kick: [0, 8],
     hat: [0, 4, 8, 12],
     rim: [8],
-    plays: true, kit: "BRUSH", level: 2, reverb: 8,
+    plays: true, kit: "Brush kit, sampled", level: 2, reverb: 8,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 4], [8, 5, 4], [16, 1, 4], [24, 6, 4], [28, 5, 4]],
     level: 18,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[2, 3, 1], [10, 7, 1], [14, 5, 1]],
     level: -11, pan: 4,
   },

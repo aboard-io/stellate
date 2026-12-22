@@ -15,10 +15,10 @@ let genre = {
     snare: [4, 12],
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    plays: true, kit: "JAZZ", level: -8, reverb: 18,
+    plays: true, kit: "Jazz kit, sampled", level: -8, reverb: 18,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT", level: 15, reverb: 0,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 15, reverb: 0,
     effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {
@@ -26,7 +26,7 @@ let genre = {
     level: -9, pan: 2, reverb: 22, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[4, 3, 1], [9, 1, 1], [10, 1, 1], [11, 2, 1], [14, 2, 1], [15, 1, 1]],
     phrases: "vary", in_thirds: true, sings: "JAZZ", level: -14, pan: 8, echo: 10, reverb: 28,
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},

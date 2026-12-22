@@ -1,14 +1,49 @@
-# Drum kits and pads
+# Drum kits
 
-<!-- Sounds 9 -->
+<!-- guide -->
 
-A drum track has eight pads, and each pad is a whole sound of its own. This page plays the kits, turns the knobs of one pad, and gives each pad its own length and its own effect.
+A drum kit is a set of 8 pads on one drum track. Each pad is a whole sound, with its own operators, filter, level and effect. A row of the drum pattern plays one pad.
 
-[Rhythm from numbers](rhythm.md) is about what to play. This page is about what to play it on.
+## Purpose
 
-## The pads
+This chapter covers the choice of a kit, the sound and the mix of one pad, and pads with a length of their own. For what the pads play, see [Rhythm](rhythm.md). To draw hits by hand, see [Notes and the note editor](notes.md).
 
-| Pad | Letter | Usually |
+## The row of a drum kit
+
+![The sound row of a drum track: 1 the kit, 2 hearing the pad, 3 the eight pads, 4 the values of the chosen pad, 5 the envelope of its filter, 6 the effects and the mix of the whole kit](img/drum-kits-row.png)
+
+The first line belongs to the pad that you choose, and the second line to the whole kit. Under them, each pad has a row of its own.
+
+Table: The values of a pad
+
+| Control | Range | Default | Function |
+| --- | --- | --- | --- |
+| **TUNE** | −24 to 24 semitones | 0 | Moves the pitch of the pad. |
+| **DECAY** | 10 to 4000 ms | 220 ms | Sets how long the pad rings. |
+| **CUT** | 0 to 127 | 110 | Sets the cutoff of the filter of the pad. |
+| **RES** | 0 to 127 | 15 | Sets the resonance of the filter. |
+| **DRV** | 0 to 100% | 0% | Adds drive. |
+| **LVL** | 0 to 100% | 100% | Sets the level of the sound. |
+| **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
+| **KEY** | 0 to 100% | 30% | Makes the cutoff follow the pitch. |
+
+Table: The row of one pad
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **M**, **S** | On, off | Mutes or solos the pad. |
+| **VOL**, **LEVEL** | 0 to 127 | Sets the level of the pad in the kit. Both are the same value. |
+| **PAN** | Left to right | Sets the place of the pad. |
+| Filter menu | | Chooses the [filter](filters.md) of the pad. |
+| **INSERT** | | Adds one effect to this pad alone. |
+| **EQ ON**, **FLAT** | | Turns the EQ of the pad on, and sets it flat. |
+| Three sends | 0 to 100 | Sends the pad to the three shared effects of the song. |
+
+The pads of a kit usually have this order. Scripts give each pad a letter.
+
+Table: The pads
+
+| Pad | Letter | Usual sound |
 | --- | --- | --- |
 | 1 | K | Kick |
 | 2 | S | Snare |
@@ -17,9 +52,20 @@ A drum track has eight pads, and each pad is a whole sound of its own. This page
 | 5 | O | Open hat |
 | 6 | T | Tom |
 | 7 | R | Rim |
-| 8 | B | Bell, or ride |
+| 8 | B | Bell or ride |
 
-Draw a bar for the first five and choose a kit.
+## Choosing a kit
+
+To give a drum track another kit:
+
+1. Click **Sound & Mix** on the drum track.
+2. Click the name of the kit, at the left of the row.
+   The families of kits appear.
+3. Move the pointer to a family, for example **Analog & Electronic**.
+4. Click a name in capitals, for example ELECTRO. The other names are single drums.
+   The pads show the names of the new drums. The pattern stays as it was.
+
+The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.
 
 ```spl
 use "songs"
@@ -39,11 +85,31 @@ for p in song.tracks[0].kit as i
 end
 ```
 
-Some kits are made of recordings, some are drum synths and some are models of the drum itself. They play alike.
+The list under the cell gives the names of the pads. Some kits are recordings, some are drum synthesizers, and some are models of drums. They all have the same controls.
 
-## One pad's sound
+## Changing one pad
 
-A pad has everything a track's sound has: four operators, a filter, envelopes, routes. `pad.select` chooses a pad, and then the sound commands work on it. This is a drum operator: a wave that falls in pitch, with some noise.
+To change the sound of one pad:
+
+1. Click the pad in the row of the kit.
+   The pad plays, and its values appear at the right.
+2. Drag **TUNE** to the pitch that you want.
+3. Drag **DECAY** to the left for a shorter sound.
+4. Click **HIT PAD** to hear the pad again.
+
+To replace the drum on a pad in the full machine:
+
+1. Click the tab **SOUND**.
+2. Click the drum track in the list at the left.
+3. Click the pad in the row at the top.
+4. Click **PAD SOUND**.
+   The drums of every kit appear.
+5. Click a drum.
+   The pad has the new drum, and the other pads stay as they are.
+
+<!-- to write: MAKE IT WITH: a recorded drum or a Neural 9 model on a pad -->
+
+In a script, `pad.select` chooses a pad, and the sound commands then work on it. The next cells change the kick of the kit BOOM. Its sound is a DRUM operator, which is a wave that falls in pitch with some noise.
 
 ```spl
 let pitch_ = choice("pitch_", "Pitch", ["1/2", "3/4", "1", "3/2", "2"], 2)
@@ -66,9 +132,20 @@ patch.value key="drive" value=push_.value
 say song.tracks[0].kit[0].name + ", " + length_.value + " ms"
 ```
 
-## A strip for each pad
+Listen to the click at the start with **Snap**, and to the length of the low note after it.
 
-Each pad has a level, a side, sends and its own equaliser. The kit is mixed inside its track, and then the track is mixed with the others.
+## Mixing the pads
+
+To mix one pad in the Studio:
+
+1. Click **Sound & Mix** on the drum track.
+2. Scroll down to the row of the pad.
+3. Drag **LEVEL** and **PAN** to place it.
+4. Drag a send to add a shared effect to this pad alone.
+5. Click **INSERT** to choose an effect for the pad.
+   The effect appears in the row, with its controls.
+
+The next cells do the same in a script. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 
 ```spl
 let snare_room = slider("snare_room", "Snare to the hall", 0, 100, 60)
@@ -84,11 +161,9 @@ insert.add t=0 pad=1 type="GATED"
 say song.tracks[0].kit[1].strip
 ```
 
-A pad can have one effect to itself. The snare above goes through a gated room, and nothing else does.
+## Pads with lengths of their own
 
-## Wheels of different sizes
-
-A pad need not go round with the others. `drum.length` gives one pad its own number of steps. The pattern stays a bar long; that pad comes round when it is done.
+Every pad normally repeats with the pattern. `drum.length` gives one pad its own number of steps, so it comes round at another time than the others. The next cells give three pads one hit each and a length.
 
 ```spl
 let l1 = slider("l1", "Rim", 2, 16, 7)
@@ -109,9 +184,11 @@ end
 say song.tracks[0].patterns[0].padSteps
 ```
 
-## A groove to begin with
+Listen for the rim, the bell and the tom, which move against the kick and the snare. With lengths of 3, 4 and 5, the three meet again after 60 steps.
 
-There are whole beats ready, each with its kit and its genre. Load one, then change it.
+## Ready grooves
+
+A groove is a pattern for a kit, with the [mangles](mangles.md) that belong to it. The next cells load one. The number of mangles is the number of rules that change the hits as they play.
 
 ```spl
 let groove_ = choice("groove_", "Groove", ["DEEP BOOM-BAP", "CLUB FOUR ON THE FLOOR", "TECHNO DRIVE", "BREAKBEAT", "ELECTRO", "DEMBOW", "AFROBEAT", "ONE DROP", "BOSSA NOVA", "TRAP", "DISCO", "FUNK", "ROCK", "SHUFFLE BLUES", "DUB STEPPERS", "NEW WAVE"], 5)
@@ -128,9 +205,9 @@ let p = song.tracks[0].patterns[here.pattern]
 say p.name + ": " + len(p.notes) + " hits, " + len(p.mangles) + " mangles"
 ```
 
-## A drum that plays a tune
+## A drum that plays a melody
 
-A pad's sound can go on any track. On a track with keys it plays a note for each. This takes a tom from one kit, lets it follow the keys, and gives it a tune.
+A pad does not follow the keys, but its sound can. The next cells copy a pad to a melodic track, turn on the key tracking of its operator, and play a line with it.
 
 ```spl
 let from_ = choice("from_", "Pad", ["KICK", "SNARE", "CLAP", "HAT", "OPEN HAT", "TOM", "RIM", "COWBELL"], 5)
@@ -156,10 +233,31 @@ song.put value=many
 phrase.put t=2 bar=1 bars=2 text="d4@2 f4@2 a4@2 d5@2 c5@2 a4@2 g4@2 a4@2 | bb4@2 a4@2 g4@2 f4@2 e4@4 d4@4"
 ```
 
-## Try this
+Listen for the line of toms over the beat.
 
-In [Wheels of different sizes](#wheels-of-different-sizes) set the three to 3, 4 and 5 and count how many bars it takes to start again. Then put the wheels on another kit.
+## In SPL
 
-- [Rhythm from numbers](rhythm.md) for even spreads, swing and tuplets.
-- [Mangles](mangles.md) for rolls and hits left out.
-- [Samples and slices](samples.md) for a kit made out of anything.
+Table: The commands of a kit
+
+| Command | Function |
+| --- | --- |
+| `preset.load for="kit"` | Loads a kit on a track. |
+| [`pad.select`](ref/cmd-drum.md#pad-select) | Chooses the pad that the sound commands change. |
+| [`pad.level`](ref/cmd-drum.md#pad-level), [`pad.pan`](ref/cmd-drum.md#pad-pan), [`pad.send`](ref/cmd-drum.md#pad-send) | Mixes one pad. |
+| [`drum.hit`](ref/cmd-drum.md#drum-hit) | Adds or removes a hit. |
+| [`drum.length`](ref/cmd-drum.md#drum-length) | Gives a pad its own number of steps. |
+
+`beat` in the library [`songs`](ref/lib-songs.md) reads a bar from lines of text. In a line, `x` is a hit and `.` is a rest.
+
+## Notes
+
+- **CHOKE** on the SOUND page of the full machine puts pads in a group, 1 to 4. A pad stops the others of its group, as a closed hat stops an open one.
+- A drum track does not follow the chords, the key or the tuning of the song.
+
+## Related topics
+
+- [Drum sounds](ref/ref-drums.md): the drums that a DRUM operator makes.
+- [Rhythm](rhythm.md): grooves, swing and patterns from numbers.
+- [Samples](samples.md): a kit from the pieces of a recording.
+- [Mixing](mixing.md): the drum track among the others.
+- [The drum commands](ref/cmd-drum.md): every command for hits and pads.

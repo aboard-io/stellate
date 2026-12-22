@@ -9,13 +9,13 @@ let genre = {
   form: {plan: "arc", even: true},
   practice: "flexible",
   dials: {trills: 15, bends: 25, room: 20, rubato: 40, pauses: 35, echo: 15},
-  drums: {plays: false, kit: "WORLD PERC", reverb: 22},
-  bass: {sound: "DRONE STRING", player: "DRONE STRING", level: -13, reverb: 26},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 22},
+  bass: {sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 26},
   chords: {
-    sound: "SHAKUHACHI", player: "SHAKU", plays: "line", level: -35, reverb: 37,
+    sound: "Shakuhachi, sampled", player: "SHAKU", plays: "line", level: -35, reverb: 37,
   },
   lead: {
-    sound: "BREATHY WIND", player: "SHAKU",
+    sound: "Breath and sine", player: "SHAKU",
     line: [[[0, 1, 5], [5, 3, 1], [6, 2, 4]], [[3, 5, 6], [9, 4, 1], [10, 3, 4]], [[0, 3, 3], [8, 1, 6]]],
     sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
   },

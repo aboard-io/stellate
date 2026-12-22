@@ -14,7 +14,7 @@ song.name value="BELL"
 song.bpm value=80
 track.select t=2
 track.rename t=2 value="BELL"
-preset.load for="patch" name="FM BELL" t=2
+preset.load for="patch" name="FM bell" t=2
 op.value k=3 key="level" value=0
 op.value k=2 key="level" value=0
 op.value k=0 key="level" value=0

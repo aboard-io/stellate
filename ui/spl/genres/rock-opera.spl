@@ -17,18 +17,18 @@ let genre = {
     hat: [2, 6, 10, 14],
     open_hat: [14],
     then: none,
-    kit: "POWER", level: 6, reverb: 17,
+    kit: "Power kit, sampled", level: 6, reverb: 17,
   },
   bass: {
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [18, 1, 1], [20, 1, 1], [22, 1, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
   },
   chords: {
-    sound: "STRING MACHINE", player: "PAD",
+    sound: "String machine", player: "PAD",
     line: [[0, 1, 1], [4, 4, 1]],
     level: -13, pan: -15, reverb: 28, grows: none,
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 5, 1], [5, 6, 1], [9, 5, 2], [11, 5, 1], [12, 2, 1]],
     sings: "ARENA", level: -20, pan: 17, grows: {type: "TANK", low: 6, high: 16},
   },

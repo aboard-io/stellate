@@ -20,12 +20,12 @@ let genre = {
     level: 24,
   },
   bass: {
-    sound: "FINGER BASS", player: "UPRIGHT",
+    sound: "Finger bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 6], [8, 5, 2], [12, 7, 2], [16, 1, 6], [24, 8, 2], [28, 5, 2]],
     slides: false, level: 26, reverb: 3,
   },
   chords: {
-    sound: "CHORUS PAD", player: "PAD",
+    sound: "Chorus pad", player: "PAD",
     line: [[2, 3, 1], [14, 3, 1]],
     level: -12, pan: -10, reverb: 26, grows: {type: "TAPE", low: 5, high: 16},
   },

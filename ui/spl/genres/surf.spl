@@ -19,17 +19,17 @@ let genre = {
     level: 2, dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "FINGER BASS", player: "BASS",
+    sound: "Finger bass, sampled", player: "BASS",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 5, 1], [10, 5, 1], [12, 5, 1], [14, 5, 1]],
     level: 0, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
+    sound: "Clean guitar, sampled", player: "GUITAR",
     line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [8, 1, 2], [11, 1, 2], [14, 1, 2]],
     amp: "clean", level: 4, pan: 0, chorus: 0, reverb: 0, grows: none,
   },
   lead: {
-    sound: "SURF GUITAR", player: "LEAD GTR",
+    sound: "Tremolo guitar, sampled", player: "LEAD GTR",
     line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 4, 2], [8, 5, 4], [12, 4, 2], [14, 3, 2]],
     tremolo: true, sings: "ROCK", level: 4, dark: 2, pan: 10, echo: 30, reverb: 110,
     effect: {type: "warm", amount: 35, mix: 60}, moves: {shape: "vibrato", depth: 1},

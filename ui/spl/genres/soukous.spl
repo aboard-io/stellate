@@ -33,7 +33,7 @@ let genre = {
     level: -15, pan: 24, reverb: 26,
   },
   voice: {
-    sound: "MODEL ELECTRIC GUITAR",
+    sound: "Electric guitar, model",
     line: [[0, 5, 1], [1, 6, 1], [2, 8, 1], [4, 6, 1], [6, 5, 1], [8, 5, 1], [9, 6, 1], [10, 8, 1], [12, 6, 1], [14, 5, 1]],
   },
 }

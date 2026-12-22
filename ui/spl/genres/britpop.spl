@@ -22,7 +22,7 @@ let genre = {
     walks: false, level: 29, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "JAZZ ORGAN", player: "PAD",
+    sound: "Jazz organ, synth", player: "PAD",
     line: [[2, 5, 1], [6, 1, 1], [10, 1, 2], [14, 4, 1]],
     plays: "chords", amp: none, level: -11, dark: 0, pan: -4, chorus: 15, reverb: 31,
     effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},

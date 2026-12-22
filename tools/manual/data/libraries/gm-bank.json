@@ -1,0 +1,77 @@
+{
+ "about": "The gm-bank library has an instrument built from physical parts for each of the 128 General MIDI programs.",
+ "intro": "Call `gm_program` with a program number and give the result to `design.instrument`. The selected operator becomes that instrument, with up to seven knobs of its own. Programs count from 0, so a MIDI file that says program 1 means 0 here.\n\nThe 128 programs are 16 families of eight. This page has the first eight families, and [gm-bank-ext](lib-gm-bank-ext.md) the others. `gm_program` finds the right one, so you need only this library.",
+ "guide": [
+  "models",
+  "sound"
+ ],
+ "functions": {
+  "gm_names": {
+   "about": "Lists the names of the 128 programs in order.",
+   "returns": "(list of strings) 128 names, from \"Acoustic Grand Piano\" to \"Gunshot\"",
+   "example": "use \"gm-bank\"\nsay gm_names()[73]",
+   "see": [
+    "gm-bank:gm_program",
+    "universal-gm:universal_gm_names"
+   ]
+  },
+  "gm_program": {
+   "about": "Builds the instrument of a program.",
+   "params": {
+    "p": "(number) The program, 0 to 127. A number outside goes to the nearest end, and a fraction is dropped"
+   },
+   "returns": "(map) The instrument, ready for `design.instrument`",
+   "example": "use \"gm-bank\"\ntrack.select t=3\ndesign.instrument inst=gm_program(40)",
+   "see": [
+    "design.instrument",
+    "gm-bank:gm_names",
+    "universal-gm:universal_gm_instrument",
+    "instrument:instrument"
+   ],
+   "notes": "The families are piano 0, chromatic percussion 8, organ 16, guitar 24, bass 32, strings 40, ensemble 48 and brass 56. Then come reed 64, pipe 72, synth lead 80, synth pad 88, synth effects 96, world 104, percussive 112 and sound effects 120."
+  },
+  "_gm_name": {
+   "row": true,
+   "about": "Gives the name of one program. `p` is the number, held to 0 to 127."
+  },
+  "_b": {
+   "row": true,
+   "about": "Turns true into 1 and false into 0, for a setting that wants a number."
+  },
+  "_gm_piano": {
+   "row": true,
+   "about": "Builds programs 0 to 7: grand, bright, electric grand and honky-tonk pianos, two electric pianos, harpsichord and clav."
+  },
+  "_gm_chromatic": {
+   "row": true,
+   "about": "Builds programs 8 to 15, tuned percussion from the celesta to the dulcimer."
+  },
+  "_gm_organ": {
+   "row": true,
+   "about": "Builds programs 16 to 23, from the drawbar organ to the tango accordion."
+  },
+  "_gm_guitar": {
+   "row": true,
+   "about": "Builds programs 24 to 31, from the nylon guitar to guitar harmonics."
+  },
+  "_gm_bass": {
+   "row": true,
+   "about": "Builds programs 32 to 39, from the acoustic bass to the second synth bass."
+  },
+  "_gm_strings": {
+   "row": true,
+   "about": "Builds programs 40 to 47: the four bowed strings, tremolo, pizzicato, harp and timpani."
+  },
+  "_gm_ensemble": {
+   "row": true,
+   "about": "Builds programs 48 to 55, string ensembles, choirs and the orchestra hit."
+  },
+  "_gm_brass": {
+   "row": true,
+   "about": "Builds programs 56 to 63, from the trumpet to the second synth brass."
+  }
+ },
+ "tableTitle": "Inside the library",
+ "tableIntro": "`gm_program` uses these. Each family function takes `sub`, the number of the sound in its family from 0 to 7, and `name`, the name to show.",
+ "tableExample": "use \"gm-bank\"\nlet i = _gm_piano(3, \"SALOON\")\nsay i.instrument + \", \" + str(len(i.parts)) + \" parts\"\ndesign.instrument inst=i"
+}

@@ -19,17 +19,17 @@ let genre = {
     level: 6, reverb: 9,
   },
   bass: {
-    sound: "SLAP BASS", player: "UPRIGHT",
+    sound: "Slap bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 1], [2, 1, 1], [3, 8, 1], [6, 7, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1], [14, 7, 1], [16, 1, 1], [18, 1, 1], [19, 8, 1], [22, 7, 1], [24, 4, 1], [26, 4, 1], [28, 5, 1], [30, 5, 1]],
     level: 13,
   },
   chords: {
-    sound: "WAH GUITAR",
+    sound: "Wah guitar, sampled",
     line: [[2, 7, 1], [6, 5, 1], [10, 5, 1], [14, 7, 1]],
     level: 34, pan: -20, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[0, 1, 1], [4, 5, 1], [5, 4, 1], [8, 4, 1], [11, 5, 1], [12, 1, 1]],
     level: -10, pan: 2, reverb: 22, grows: none,
   },

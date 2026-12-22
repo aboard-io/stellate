@@ -21,7 +21,7 @@ let genre = {
     walks: true, reverb: 4,
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
+    sound: "Clean guitar, sampled", player: "GUITAR",
     line: [[6, 1, 1], [10, 1, 1], [14, 3, 1]],
     amp: "clean", level: 27, dark: 1, pan: 2, reverb: 31, grows: none,
   },

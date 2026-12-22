@@ -18,17 +18,17 @@ let genre = {
     level: 10, dark: 1, reverb: 16,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 8], [8, 6, 4], [12, 4, 4]],
     level: 27,
   },
   chords: {
-    sound: "SOFT PAD", player: "PAD",
+    sound: "Soft saw pad", player: "PAD",
     line: [[0, 3, 16]],
     level: -20, pan: 1, echo: 23, reverb: 46, grows: none,
   },
   lead: {
-    sound: "VOX LEAD",
+    sound: "Lead singer, sung",
     line: [[0, 5, 4], [4, 4, 2], [6, 3, 6], [12, 2, 4]],
     level: -21, reverb: 43, grows: {type: "TANK", low: 10, high: 26},
   },

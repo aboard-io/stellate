@@ -1,0 +1,43 @@
+{
+ "first-song-drums": {
+  "address": "#/library/songs/song:init",
+  "do": [
+   "wait:1500",
+   "click:▶ LOAD SONG",
+   "wait:2000",
+   "click:css=#wb-repl-inp",
+   "type:in 1",
+   "key:Enter",
+   "type:drums kick x...x...x...x... snare ....x.......x... hat ..x...x...x...xx",
+   "key:Enter",
+   "wait:400",
+   "click:css=.track-cell[data-track=\"0\"]",
+   "wait:700"
+  ],
+  "part": [
+   22,
+   22,
+   1236,
+   856
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    192,
+    156
+   ],
+   [
+    530,
+    214
+   ],
+   [
+    408,
+    366
+   ],
+   [
+    1222,
+    30
+   ]
+  ]
+ }
+}

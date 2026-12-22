@@ -18,7 +18,7 @@ let genre = {
   },
   chords: {line: [[0, 1, 1]], level: 6, pan: -5, reverb: 32},
   lead: {
-    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    sound: "Layered grand, sampled", player: "CONCERT GRAND",
     line: [[0, 5, 3], [3, 4, 1], [5, 2, 1], [6, 1, 1], [7, 1, 1], [10, 5, 1], [12, 4, 1], [13, 5, 1]],
     sings: "ART SONG", level: -15, pan: 2, echo: 0, reverb: 42, moves: none,
   },

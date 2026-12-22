@@ -1,0 +1,87 @@
+{
+ "cubes-row": {
+  "address": "#/track/2?rows=2.sound",
+  "size": [
+   1500,
+   900
+  ],
+  "do": [
+   "wait:800"
+  ],
+  "part": [
+   440,
+   86,
+   330,
+   204
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    600,
+    115
+   ],
+   [
+    500,
+    235
+   ],
+   [
+    596,
+    265
+   ],
+   [
+    660,
+    200
+   ],
+   [
+    668,
+    97
+   ]
+  ]
+ },
+ "cubes-large": {
+  "address": "",
+  "machine": true,
+  "do": [
+   "wait:600",
+   "eval:(S88C.exec('track.select',{t:3}),S88C.exec('go.sound'),1)",
+   "wait:700",
+   "eval:(S88C.exec('cube.wander',{k:0}),1)",
+   "wait:500",
+   "eval:(S88C.exec('cube.focus',{id:'op0.cube'}),1)",
+   "wait:900"
+  ],
+  "part": [
+   246,
+   150,
+   990,
+   596
+  ],
+  "pad": 0,
+  "marks": [
+   [
+    300,
+    250
+   ],
+   [
+    850,
+    215
+   ],
+   [
+    600,
+    680
+   ],
+   [
+    1000,
+    166
+   ],
+   [
+    1110,
+    474
+   ],
+   [
+    1125,
+    576
+   ]
+  ]
+ }
+}

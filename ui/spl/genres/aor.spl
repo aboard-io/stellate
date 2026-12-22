@@ -23,7 +23,7 @@ let genre = {
     level: 29, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[0, 3, 4], [4, 5, 4], [8, 3, 4], [12, 4, 4]],
     level: -20, pan: -13, chorus: 40, echo: 15, reverb: 26, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},

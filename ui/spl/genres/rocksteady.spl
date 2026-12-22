@@ -16,17 +16,17 @@ let genre = {
     level: 12, echo: 5, reverb: 18,
   },
   bass: {
-    sound: "FINGER BASS",
+    sound: "Finger bass, sampled",
     line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [16, 1, 1], [18, 3, 1], [20, 5, 1], [24, 4, 1], [26, 3, 1], [28, 2, 1]],
     walks: false, level: 18, reverb: 1,
   },
   chords: {
-    sound: "JAZZ ORGAN", player: "ORGAN",
+    sound: "Jazz organ, synth", player: "ORGAN",
     line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
     amp: none, level: -2, pan: -4, echo: 25, reverb: 31,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 1, 4]],
     level: -4, pan: 0, echo: 25, reverb: 37,
   },

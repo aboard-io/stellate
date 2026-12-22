@@ -14,22 +14,22 @@ let genre = {
   drums: {
     hat: [0, 3, 4, 7, 8, 11, 12],
     rim: [],
-    kit: "ORCHESTRA", level: 0, reverb: 15, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Orchestral kit, sampled", level: 0, reverb: 15, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "FINGER BASS",
+    sound: "Finger bass, sampled",
     line: [[0, 1, 1], [4, 5, 1], [6, 6, 1], [8, 7, 1], [12, 6, 1], [14, 5, 1], [16, 1, 1], [20, 5, 1], [22, 6, 1], [24, 8, 1], [28, 7, 1], [30, 5, 1]],
     level: 23, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "CLEAN GUITAR", player: "GUITAR",
+    sound: "Clean guitar, sampled", player: "GUITAR",
     line: [[2, 3, 1], [6, 5, 1], [14, 3, 1]],
     amp: "clean", level: 36, dark: 1, pan: 2, chorus: 30, echo: 10,
     effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "LEAD GUITAR", player: "LEAD GTR",
+    sound: "Gliding lead guitar", player: "LEAD GTR",
     line: [[0, 3, 1], [1, 3, 1], [2, 3, 1], [5, 5, 1], [6, 3, 1], [11, 3, 1], [13, 6, 1], [15, 2, 1]],
     in_thirds: false, sings: "OPERA SOPRANO", level: 17, dark: 2, pan: 3, chorus: 30, echo: 15,
     reverb: 36, effect: none, grows: {type: "TAPE", low: 6, high: 18},

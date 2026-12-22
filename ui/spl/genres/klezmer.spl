@@ -15,20 +15,20 @@ let genre = {
     kick: [0, 8],
     rim: [0, 4, 8, 12],
     then: [{rim: [0, 3, 6, 8, 12]}],
-    kit: "PERC", level: -1, reverb: 15,
+    kit: "Hand drum kit, sampled", level: -1, reverb: 15,
   },
   bass: {
     line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1], [16, 1, 1], [20, 5, 1], [24, 4, 1], [28, 2, 1]],
     level: 18,
   },
   chords: {
-    sound: "ACCORDION", player: "SQUEEZE",
+    sound: "Accordion, sampled", player: "SQUEEZE",
     line: [[2, 1, 1], [10, 5, 1], [14, 6, 1]],
     level: -16, pan: -10, reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "CLARINET", player: "CLARINET",
+    sound: "Clarinet, sampled", player: "CLARINET",
     line: [[0, 1, 1], [5, 1, 2], [10, 1, 1], [13, 2, 1]],
     phrases: "pairs", sings: "FOLK", level: -11, pan: 10, echo: 10, reverb: 30,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},

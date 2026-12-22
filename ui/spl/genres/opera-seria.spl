@@ -15,12 +15,12 @@ let genre = {
   },
   drums: {level: 0, reverb: 12},
   bass: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[9, 4, 1], [12, 6, 1], [13, 5, 2], [15, 6, 1]],
     walks: true, level: 17, reverb: 24,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[2, 5, 1], [14, 7, 1]],
     plays: "chords", level: -3, pan: -11, reverb: 28, grows: none,
   },

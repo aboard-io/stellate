@@ -240,5 +240,5 @@
 },
 "crash": { "about": "a rock kit's clap pad is a crash cymbal, struck on each section's downbeat (the genre's own clap lane must be empty)",
   "styles": ["METAL", "PUNK", "GRUNGE", "ROCK", "PROG ROCK", "PSYCH ROCK", "POST-ROCK", "INDIE ROCK", "SOFT ROCK", "ROCKABILLY", "KRAUTROCK", "GOTH"],
-  "kits": { "POWER": "POWER CRASH", "STANDARD": "STD CRASH", "ROOM": "ROOM CRASH", "ACOUSTIC": "CYMBAL", "JAZZ": "JAZZ CRASH", "BRUSH": "BRUSH CRASH" } }
+  "kits": { "Power kit, sampled": "POWER CRASH", "Standard kit, sampled": "STD CRASH", "Room kit, sampled": "ROOM CRASH", "Acoustic kit, sampled": "CYMBAL", "Jazz kit, sampled": "JAZZ CRASH", "Brush kit, sampled": "BRUSH CRASH" } }
 }

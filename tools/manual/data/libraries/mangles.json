@@ -1,0 +1,114 @@
+{
+ "about": "The `mangles` library builds a mangle as a design, node by node. A mangle changes the notes of a pattern while it plays.",
+ "intro": "Start with `mangle_new`, add nodes and cables, and run `design.use` to put the mangle on the pattern shown.\n\nA `mangle` block does the same from formulas and is shorter to write. The program turns it into a call of `mangle_build`.",
+ "guide": [
+  "mangles",
+  "spl"
+ ],
+ "functions": {
+  "mangle_new": {
+   "about": "Opens a new mangle with nothing in it but its end. The end is a node with the name `out`.",
+   "params": {
+    "name": "(string) The name.",
+    "makes": "(true or false) True for a mangle that makes notes of its own, false for one that changes the notes of the pattern.",
+    "about": "(string) What it does, in one line."
+   },
+   "returns": "`none`",
+   "example": "use \"mangles\"\nmangle_new(\"FIFTH UP\", false, \"MOVES EACH NOTE UP A FIFTH\")\nsay song.micro[0].graph.nodes",
+   "see": [
+    "mangle_node",
+    "mangle_wire",
+    "design.use"
+   ]
+  },
+  "mangle_knob": {
+   "about": "Names one of the four knobs and sets where it starts.",
+   "params": {
+    "k": "(number) The knob, from 1 to 4.",
+    "name": "(string) The name on the screen.",
+    "start": "(number) The value it starts at, from 0 to 127."
+   },
+   "returns": "`none`",
+   "errors": "design.knob REFUSED: HAND-WRITTEN: NO PATCH, for a knob above 4",
+   "example": "use \"mangles\"\nmangle_new(\"LIFT\", false, \"MOVES EACH NOTE UP\")\nmangle_knob(1, \"SEMIS\", 7)\nsay song.micro[0].graph.knobs",
+   "see": [
+    "mangle_new",
+    "mangle_set"
+   ]
+  },
+  "mangle_node": {
+   "about": "Adds a node. For the kinds `\"OUT\"` and `\"MAKE\"` it moves the end that is already there.",
+   "params": {
+    "id": "(string) The name of the node.",
+    "kind": "(string) The kind, such as `\"NOTE\"`, `\"ADD\"`, `\"PICK\"`, `\"DICE\"` or `\"SETTING\"`, which reads a knob.",
+    "x": "(number) The place on the board from the left.",
+    "y": "(number) The place on the board from the top."
+   },
+   "returns": "`none`",
+   "errors": "design.add REFUSED: NO SUCH NODE",
+   "example": "use \"mangles\"\nmangle_new(\"LIFT\", false, \"MOVES EACH NOTE UP\")\nmangle_node(\"note\", \"NOTE\", 30, 40)\nmangle_node(\"up\", \"ADD\", 150, 40)\nsay len(song.micro[0].graph.nodes)",
+   "see": [
+    "mangle_set",
+    "mangle_wire",
+    "design.add"
+   ]
+  },
+  "mangle_set": {
+   "about": "Sets a value of a node, for an input that has no cable.",
+   "params": {
+    "id": "(string) The name of the node.",
+    "name": "(string) `\"a\"`, `\"b\"` or `\"if\"` for an input, `\"v\"` for the value of a NUMBER, or `\"k\"` for the knob of a SETTING.",
+    "value": "(number) The value. The knobs count from 0 to 3 here."
+   },
+   "returns": "`none`",
+   "errors": "design.param REFUSED for a node that is not there",
+   "example": "use \"mangles\"\nmangle_new(\"OCTAVE\", false, \"UP AN OCTAVE\")\nmangle_node(\"up\", \"ADD\", 150, 40)\nmangle_set(\"up\", \"b\", 12)\nsay song.micro[0].graph.nodes[1]",
+   "see": [
+    "mangle_node",
+    "mangle_wire"
+   ]
+  },
+  "mangle_socket": {
+   "about": "Returns the place of an input among the inputs of a kind of node.",
+   "params": {
+    "kind": "(string) The kind of node.",
+    "input": "(string) The name of the input."
+   },
+   "returns": "a number counted from 0, or -1 when there is no such input",
+   "example": "use \"mangles\"\nsay mangle_socket(\"PICK\", \"a\")\nsay mangle_socket(\"OUT\", \"len\")\nsay mangle_socket(\"ADD\", \"if\")",
+   "see": [
+    "mangle_wire"
+   ]
+  },
+  "mangle_wire": {
+   "about": "Joins the output of a node to an input of another.",
+   "params": {
+    "from": "(string) The node that the cable comes from.",
+    "to": "(string) The node that it goes to.",
+    "input": "(string) The input: `\"a\"`, `\"b\"` or `\"if\"`. The end `out` has `\"note\"`, `\"vel\"`, `\"shift\"`, `\"len\"` and `\"copies\"`."
+   },
+   "returns": "`none`",
+   "errors": "design.wire REFUSED for a node or an input that is not there",
+   "example": "use \"mangles\"\ntrack.select t=2\nmangle_new(\"FIFTH UP\", false, \"MOVES EACH NOTE UP A FIFTH\")\nmangle_node(\"note\", \"NOTE\", 30, 40)\nmangle_node(\"up\", \"ADD\", 150, 40)\nmangle_set(\"up\", \"b\", 7)\nmangle_wire(\"note\", \"up\", \"a\")\nmangle_wire(\"up\", \"out\", \"note\")\ndesign.use",
+   "see": [
+    "mangle_node",
+    "mangle_socket",
+    "design.wire"
+   ]
+  },
+  "mangle_build": {
+   "about": "Builds a whole mangle from one map.",
+   "params": {
+    "name": "(string) The name.",
+    "g": "(map) `makes` and `about` as in `mangle_new`, `knobs` and `starts` with four values each, `nodes` as `[id, kind, x, y, settings]`, and `wires` as `[from, to, input]`. `spl` is the text to show as its source, and can be left out."
+   },
+   "returns": "`none`",
+   "example": "use \"mangles\"\nlet g = {makes: false, about: \"MOVES EACH NOTE UP\", knobs: [\"SEMIS\", \"K2\", \"K3\", \"K4\"], starts: [7, 0, 0, 0]}\ng.nodes = [[\"note\", \"NOTE\", 30, 40, {}], [\"knob\", \"SETTING\", 30, 100, {k: 0}], [\"sum\", \"ADD\", 150, 40, {}]]\ng.wires = [[\"note\", \"sum\", \"a\"], [\"knob\", \"sum\", \"b\"], [\"sum\", \"out\", \"note\"]]\ntrack.select t=2\nmangle_build(\"LIFT\", g)\ndesign.use",
+   "see": [
+    "mangle_new",
+    "mangle_node",
+    "mangles"
+   ]
+  }
+ }
+}

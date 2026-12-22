@@ -23,7 +23,7 @@ let genre = {
     reverb: 10,
   },
   chords: {
-    sound: "SOFT PAD", player: "PAD",
+    sound: "Soft saw pad", player: "PAD",
     line: [[0, 1, 1], [6, 1, 1]],
     level: 15, pan: -19, reverb: 22,
   },

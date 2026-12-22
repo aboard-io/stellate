@@ -1,64 +1,148 @@
 {
   "key": "files",
   "title": "FILES",
-  "lead": "Start a song, open one you saved or a demo, load presets, and put any part of the song back to its plain start.",
+  "lead": "FILES is the page for songs, presets and starting points. It opens a saved song or a demo, and loads sounds, kits and patterns into the song. It also puts any part of the song back to a plain state.",
   "about": [
-    "FILES has three tabs at the top: DISK BOX, PRESETS and INIT. Saving, exporting and importing a song are in the SONGS menu at the top left of the screen, not here.",
-    "Every song is kept as a 3.5 inch floppy disk: a picture of a disk with the song inside it. Its plastic and the band on its label are coloured by the song, so songs of a kind look alike.",
-    "Opening a song or an INIT replaces what you have. The machine asks first: save before you say yes if you want to keep it."
+    "The page has three tabs at the top: DISK BOX, PRESETS and INIT. The icon of a disk with a folder, beside the name of the song, opens the menu with SAVE AS, RENAME, EXPORT PNG and IMPORT.",
+    "A song is shown as a floppy disk. The colours of the disk and its label come from the contents of the song. Saved songs stay in the browser on this device. EXPORT PNG writes a copy as a picture file, which IMPORT reads.",
+    "To open a song or start an empty one replaces the song you have. STELLATE asks first. Save the song before you answer, to keep it."
   ],
   "areas": [
     {
       "name": "THE TABS",
-      "where": "the top of the page",
-      "text": "DISK BOX holds the songs, PRESETS the sounds, kits and effects, INIT the plain starting points.",
-      "cmds": ["files.tab"]
+      "where": "The top of the page",
+      "text": "DISK BOX shows the songs. PRESETS shows the ready-made sounds, kits, effects and patterns. INIT shows the parts of the song that you can clear.",
+      "cmds": [
+        "files.tab"
+      ]
     },
     {
       "name": "DISK BOX",
-      "where": "the page, with the DISK BOX tab",
-      "text": "YOUR SONGS first, starting with the EMPTY SONG disk, then the DEMOS. A disk lifts when you point at it; click it to open it (the EMPTY SONG starts a new song at 120 BPM). A saved disk shows a small trash button as you point at it, to throw it away. The wheel or the scroll bar shows more disks.",
-      "cmds": ["song.init", "song.put", "disk.open", "disk.delete"]
+      "where": "The page, on the DISK BOX tab",
+      "text": "YOUR SONGS comes first and starts with EMPTY SONG, a new song at 120 BPM. DEMOS follows. Click a disk to open its song. A saved disk shows a trash button while you point at it, which deletes the song. The wheel and the scroll bar show more disks.",
+      "cmds": [
+        "song.init",
+        "song.put",
+        "disk.open",
+        "disk.delete"
+      ]
     },
     {
-      "name": "PRESETS",
-      "where": "the page, with the PRESETS tab",
-      "text": "Along the top, the kinds: SOUNDS, KITS, EFFECTS, INSERTS, MANGLES, GROOVES, LIBRARY and VOICES. Under them, the categories on the left and the presets of the chosen one in the middle; USER marks your own; type in the box above the list to find a name, or a genre. On the right, where the chosen preset goes, LOAD (or SLOT A, B or C for an effect) and, for your own, DELETE.",
-      "cmds": ["presets.kind", "presets.cat", "presets.search", "presets.pick", "preset.delete"]
+      "name": "PRESETS: THE LISTS",
+      "where": "The page, on the PRESETS tab",
+      "text": "The row of buttons chooses SOUNDS, KITS, EFFECTS, INSERTS, MANGLES, GROOVES, LIBRARY or VOICES. The list on the left holds the categories, and ALL shows every one. The list in the middle holds the presets. The field over it finds a part of a name, or a genre. USER marks a preset you saved.",
+      "cmds": [
+        "presets.kind",
+        "presets.cat",
+        "presets.search",
+        "presets.pick"
+      ]
+    },
+    {
+      "name": "PRESETS: THE CHOSEN ONE",
+      "where": "The right side, on the PRESETS tab",
+      "text": "The panel names the preset and says where it goes, such as the sound of the selected track, or the selected pad of a drum track. LOAD puts it there. An effect has SLOT A, SLOT B and SLOT C instead. DELETE removes a preset you saved. A double click in the list also loads.",
+      "cmds": [
+        "preset.delete"
+      ]
     },
     {
       "name": "LIBRARY",
-      "where": "the page, with the PRESETS tab and the LIBRARY kind",
-      "text": "The factory's drum patterns, each once, and every genre's BASS, KEYS and LEAD themes, in the song's key and scale. LOAD puts one in the pattern you see: drums on a drum track, a theme elsewhere; the tempo stays. FEEL narrows it: straight, swung, in 3, slow, mid or fast. The picked one shows its genre, feel and colour. HEAR IT plays it once on the track's sound first (a GROOVE too).",
-      "cmds": ["presets.feel", "preset.hear"]
+      "where": "The PRESETS tab, with LIBRARY chosen",
+      "text": "Drum patterns, and themes for BASS, KEYS and LEAD, from each genre. A list over the presets narrows them by feel or tempo. LOAD replaces the notes of the pattern that is open. A theme takes the key and scale of the song, and the tempo stays. HEAR IT plays the preset once before you load it, and also plays a groove.",
+      "cmds": [
+        "presets.feel",
+        "preset.hear"
+      ]
     },
     {
       "name": "INIT",
-      "where": "the page, with the INIT tab",
-      "text": "A button for each part of the song: SONG, TRACK, PATTERN, ALL PATTERNS, SOUND, KIT, OPERATOR, EFFECTS, INSERT, MANGLES, ARRANGEMENT, SCENES, MIX and TABLES. Point at one to see what it clears. Each works on the selected track, pattern or sound where it says so.",
-      "cmds": ["init.part"]
+      "where": "The page, on the INIT tab",
+      "text": "Fourteen buttons, each for one part: SONG, TRACK, PATTERN, ALL PATTERNS, SOUND, KIT, OPERATOR, EFFECTS, INSERT, MANGLES, ARRANGEMENT, SCENES, MIX and TABLES. Point at a button to read what it clears. The parts of a track are those of the selected track. STELLATE asks before it clears.",
+      "cmds": [
+        "init.part"
+      ]
     }
   ],
   "howto": [
     {
-      "title": "Start a new song",
-      "steps": ["Open the DISK BOX tab.", "Click the EMPTY SONG disk, the first one.", "Say REPLACE when asked (save your song first if you want it)."]
+      "title": "Saving a song",
+      "to": "To keep the song on this device:",
+      "steps": [
+        "Click the name of the song at the top left.",
+        "Type a name.",
+        "Click the disk beside the name. The song appears under YOUR SONGS on FILES."
+      ]
     },
     {
-      "title": "Open a demo",
-      "steps": ["Open the DISK BOX tab and scroll down to DEMOS.", "Click a disk, and say OPEN when asked."]
+      "title": "Starting a new song",
+      "to": "To begin with an empty song:",
+      "steps": [
+        "Save the song you have, to keep it.",
+        "Click the DISK BOX tab on FILES.",
+        "Click EMPTY SONG. STELLATE asks before it replaces the song.",
+        "Click REPLACE. The new song has a tempo of 120 BPM."
+      ]
     },
     {
-      "title": "Load a sound onto a track",
-      "steps": ["Select the track in the track list.", "Open the PRESETS tab and click SOUNDS.", "Click a category, then a preset.", "Click LOAD, or double-click the preset."]
+      "title": "Opening a song",
+      "to": "To open a saved song or a demo:",
+      "steps": [
+        "Click the DISK BOX tab on FILES.",
+        "Click a disk under YOUR SONGS or DEMOS. STELLATE asks before it replaces the song.",
+        "Click OPEN. The song opens."
+      ]
     },
     {
-      "title": "Clear a pattern and start again",
-      "steps": ["Select the track and pattern you want to clear.", "Open the INIT tab.", "Click INIT PATTERN and say INIT when asked."]
+      "title": "Loading a sound into a track",
+      "to": "To change the instrument of a track:",
+      "steps": [
+        "Select the track in the list on the left.",
+        "Click the PRESETS tab.",
+        "Click SOUNDS.",
+        "Click a category.",
+        "Click a preset. The panel on the right says where it goes.",
+        "Click LOAD. The track plays with the new sound."
+      ]
     },
     {
-      "title": "Throw a saved song away",
-      "steps": ["Point at its disk in the DISK BOX.", "Click the small trash button on the disk.", "Say DELETE when asked."]
+      "title": "Loading a pattern from the library",
+      "to": "To put ready-made notes into a pattern:",
+      "steps": [
+        "Select the track and open the pattern to fill.",
+        "Click the PRESETS tab on FILES.",
+        "Click LIBRARY.",
+        "Choose a feel in the list over the presets. The list shows only those.",
+        "Click a drum pattern for a drum track, or a theme for another track.",
+        "Click HEAR IT. The preset plays once on the track.",
+        "Click LOAD. The notes replace those of the pattern."
+      ]
+    },
+    {
+      "title": "Clearing a part of the song",
+      "to": "To put a part back to a plain state:",
+      "steps": [
+        "Select the track that has the part.",
+        "Click the INIT tab on FILES.",
+        "Click the button of the part, such as INIT PATTERN. STELLATE asks first.",
+        "Click INIT. The part is empty, and Undo brings it back."
+      ]
+    },
+    {
+      "title": "Deleting a saved song",
+      "to": "To remove a song from this device:",
+      "steps": [
+        "Click the DISK BOX tab on FILES.",
+        "Point at the disk under YOUR SONGS. A trash button appears on it.",
+        "Click the trash button.",
+        "Click DELETE. The song is removed, and Undo does not bring it back."
+      ]
     }
+  ],
+  "guide": [
+    "files",
+    "library",
+    "exporting",
+    "song-format"
   ]
 }

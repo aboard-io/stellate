@@ -21,12 +21,12 @@ let genre = {
     slides: true, level: -15, effect: {type: "warm", amount: 55, mix: 80},
   },
   chords: {
-    sound: {"UPRIGHT PIANO": 3, "STRING SECTION": 3, "CHOIR 4": 1}, player: "PIANO",
+    sound: {"Upright piano, sampled": 3, "String section, sampled": 3, "Soprano quartet, sung": 1}, player: "PIANO",
     line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
     plays: "chords", level: -19, echo: 20, reverb: 35,
   },
   lead: {
-    sound: "FLUTE",
+    sound: "Flute, sampled",
     line: [[0, 5, 1], [2, 5, 1], [4, 4, 1], [6, 3, 1], [9, 1, 1], [11, 3, 1], [13, 4, 1]],
     level: -26, echo: 25, reverb: 35,
   },

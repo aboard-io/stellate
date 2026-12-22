@@ -16,20 +16,20 @@ let genre = {
     kick: [0],
     hat: [0, 6, 12],
     rim: [5, 10],
-    kit: "JAZZ", level: 2, dark: 0, reverb: 20,
+    kit: "Jazz kit, sampled", level: 2, dark: 0, reverb: 20,
   },
   bass: {
     line: [[2, 1, 4], [6, 2, 4], [10, 3, 4], [14, 5, 2]],
     walks: false, level: 22, reverb: 16, effect: none,
   },
   chords: {
-    sound: "GLASS HARMONICA", player: "GLASS",
+    sound: "Glass harmonica", player: "GLASS",
     line: [[2, 1, 2], [10, 1, 2]],
     plays: "line", level: 22, dark: 1, pan: -18, chorus: 20, echo: 10, reverb: 36, effect: none,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "TENOR SAX PLAYED",
+    sound: "Scooped tenor, sampled",
     line: [[0, 5, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 6, 2], [10, 5, 2], [12, 4, 4]],
     level: 8, dark: 2, pan: 6, reverb: 37, moves: none,
   },

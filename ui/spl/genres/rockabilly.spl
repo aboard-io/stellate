@@ -21,12 +21,12 @@ let genre = {
     walks: true, level: 15, effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    sound: "CRUNCH GUITAR", player: "GUITAR",
+    sound: "Crunch guitar, sampled", player: "GUITAR",
     line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
     amp: "crunch", level: 1, pan: -12, chorus: 0, echo: 40, reverb: 20, grows: none,
   },
   lead: {
-    sound: "LEAD GUITAR", player: "LEAD GTR",
+    sound: "Gliding lead guitar", player: "LEAD GTR",
     line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 6]],
     level: 11, dark: 2, pan: 12, echo: 45, reverb: 25, effect: none, moves: none,
     grows: {type: "HALL 16", low: 4, high: 12},

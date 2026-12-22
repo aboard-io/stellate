@@ -23,7 +23,7 @@ let genre = {
     level: 3, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
+    sound: "Tine piano, FM", player: "TINES",
     line: [[0, 1, 1], [8, 4, 3]],
     level: -14, pan: -12, chorus: 40, echo: 15, reverb: 35, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: none,

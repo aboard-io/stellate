@@ -1,0 +1,119 @@
+{
+ "about": "The `motif-ops` library runs changes on the notes of a bar by a short name. A change is a map, such as `{op: \"trans\", v: 1}`, so a list of them can be kept, shown and run in order.",
+ "intro": "A bar goes through `motif_run_ops` with a list of changes. A value that is left out takes its default. `off: true` in a change skips it. On a drum track a change of pitch does nothing.\n\nTable: The changes\n\n| Name | Values and their defaults | Function |\n| --- | --- | --- |\n| `stretch` | `v` 2 | [`op_stretch`](lib-motif-time.md#op-stretch) |\n| `stretchEnd` | `v` 2 | [`op_stretch_end`](lib-motif-time.md#op-stretch-end) |\n| `shift` | `v` 2 | [`op_shift`](lib-motif-time.md#op-shift) |\n| `swing` | `v` 0.33 | [`op_swing`](lib-motif-time.md#op-swing) |\n| `warp` | `v` 1.6 | [`op_warp`](lib-motif-time.md#op-warp) |\n| `dot` | None | [`op_dot`](lib-motif-time.md#op-dot) |\n| `quant` | `v` 2 | [`op_quant`](lib-motif-time.md#op-quant) |\n| `legato` | None | [`op_legato`](lib-motif-time.md#op-legato) |\n| `stacc` | `v` 0.5 | [`op_stacc`](lib-motif-time.md#op-stacc) |\n| `slice` | `v` 2 | [`op_slice`](lib-motif-time.md#op-slice) |\n| `gate` | `v` 1 | [`op_gate`](lib-motif-time.md#op-gate) |\n| `vel` | `v` 1 | [`op_vel`](lib-motif-time.md#op-vel) |\n| `velRamp` | `v` 1 | [`op_vel_ramp`](lib-motif-time.md#op-vel-ramp) |\n| `prob` | `v` 75 | [`op_prob`](lib-motif-time.md#op-prob) |\n| `ratchet` | `v` 2 | [`op_ratchet`](lib-motif-time.md#op-ratchet) |\n| `accent` | `v` 1 | [`op_accent`](lib-motif-time.md#op-accent) |\n| `glide` | `v` 1 | [`op_glide`](lib-motif-time.md#op-glide) |\n| `human` | `v` 0.45 | [`op_human`](lib-motif-time.md#op-human) |\n| `harm` | `v` 3 | [`op_harm`](lib-motif-time.md#op-harm) |\n| `echo` | `v` 2, `delay` 3 | [`op_echo`](lib-motif-time.md#op-echo) |\n| `strum` | `v` 1 | [`op_strum`](lib-motif-time.md#op-strum) |\n| `fold` | None | [`op_fold`](lib-motif-time.md#op-fold) |\n| `stutter` | `v` 2 | [`op_stutter`](lib-motif-time.md#op-stutter) |\n| `tie` | None | [`op_tie`](lib-motif-time.md#op-tie) |\n| `rev` | None | [`op_rev`](lib-motif-time.md#op-rev) |\n| `revp` | None | [`op_revp`](lib-motif-time.md#op-revp) |\n| `rotp` | `v` 1 | [`op_rotp`](lib-motif-time.md#op-rotp) |\n| `sortup` | None | [`op_sortup`](lib-motif-time.md#op-sortup) |\n| `sortdn` | None | [`op_sortdn`](lib-motif-time.md#op-sortdn) |\n| `shuffle` | `v` 7 | [`op_shuffle`](lib-motif-time.md#op-shuffle) |\n| `keepevery` | `v` 2, `o` 0 | [`op_keepevery`](lib-motif-time.md#op-keepevery) |\n| `dropevery` | `v` 2, `o` 1 | [`op_dropevery`](lib-motif-time.md#op-dropevery) |\n| `palin` | None | [`op_palin`](lib-motif-time.md#op-palin) |\n| `dedupe` | None | [`op_dedupe`](lib-motif-time.md#op-dedupe) |\n| `trans` | `v` 1 | [`op_trans`](lib-motif-pitch.md#op-trans) |\n| `chroma` | `v` 1 | [`op_chroma`](lib-motif-pitch.md#op-chroma) |\n| `oct` | `v` 1 | [`op_oct`](lib-motif-pitch.md#op-oct) |\n| `invert` | `axis` \"first note\" | [`op_invert`](lib-motif-pitch.md#op-invert) |\n| `widen` | `v` 2 | [`op_widen`](lib-motif-pitch.md#op-widen) |\n| `snap` | `who` \"all notes\" | [`op_snap`](lib-motif-pitch.md#op-snap) |\n| `penta` | None | [`op_penta`](lib-motif-pitch.md#op-penta) |\n| `pedal` | None | [`op_pedal`](lib-motif-pitch.md#op-pedal) |\n| `frag` | `part` \"head\" | [`op_frag`](lib-motif-pitch.md#op-frag) |\n| `seqs` | `v` -1 | [`op_seqs`](lib-motif-pitch.md#op-seqs) |\n| `liquid` | None | [`op_liquid`](lib-motif-pitch.md#op-liquid) |\n| `simplify` | None | [`op_simplify`](lib-motif-pitch.md#op-simplify) |\n| `passing` | None | [`op_passing`](lib-motif-pitch.md#op-passing) |\n| `neighbor` | `v` 1 | [`op_neighbor`](lib-motif-pitch.md#op-neighbor) |\n| `trill` | None | [`op_trill`](lib-motif-pitch.md#op-trill) |\n| `arp` | None | [`op_arp`](lib-motif-pitch.md#op-arp) |\n| `canon` | `delay` 3, `v` 2 | [`op_canon`](lib-motif-pitch.md#op-canon) |\n| `loop` | None | [`op_loop`](lib-motif-pitch.md#op-loop) |\n| `dense` | `v` 0 | [`op_dense`](#op-dense) |",
+ "guide": [
+  "notes",
+  "generative",
+  "mangles"
+ ],
+ "functions": {
+  "op_dense": {
+   "about": "Makes a bar busier or sparser.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`. They are not changed. They are in motif form.",
+    "v": "(number) From -2 to 2, rounded. -2 keeps the notes on the beats and holds them, and -1 leaves out some of the others. 1 adds passing notes, or soft extra hits on a drum track. 2 repeats every note twice as fast.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a new list of notes in motif form. With 0 it is a copy",
+   "example": "use \"motif-ops\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}]\nsay op_dense(bar, 1, c)\nsay len(op_dense(bar, 2, c))",
+   "see": [
+    "motif-pitch:op_passing",
+    "motif-pitch:op_simplify",
+    "motif-time:op_stutter"
+   ]
+  },
+  "motif_op_is_pitch": {
+   "about": "Tells whether a change works on pitch. Such a change is skipped on a drum track.",
+   "params": {
+    "name": "(string) The short name of the change."
+   },
+   "returns": "`true` or `false`. A name that is not known gives `false`",
+   "example": "use \"motif-ops\"\nsay motif_op_is_pitch(\"trans\")\nsay motif_op_is_pitch(\"shift\")",
+   "see": [
+    "motif_apply_op"
+   ]
+  },
+  "motif_def_args": {
+   "about": "Returns the default values of a change.",
+   "params": {
+    "name": "(string) The short name of the change."
+   },
+   "returns": "a map. It is empty for a change without values and for a name that is not known",
+   "example": "use \"motif-ops\"\nsay motif_def_args(\"echo\")\nsay motif_def_args(\"rev\")",
+   "see": [
+    "motif_apply_op"
+   ]
+  },
+  "_with_defaults": {
+   "row": true,
+   "about": "Returns a change with its default values filled in. `motif_apply_op` and `motif_op_label` call it"
+  },
+  "motif_op_label": {
+   "about": "Returns a change as a few words to show on a screen.",
+   "params": {
+    "spec": "(map) The change: `op` is its short name, and the other parts are its values."
+   },
+   "returns": "a string. For a name that is not known it is the name",
+   "example": "use \"motif-ops\"\nsay motif_op_label({op: \"oct\", v: 1})\nsay motif_op_label({op: \"swing\"})\nsay motif_op_label({op: \"zigzag\"})",
+   "see": [
+    "motif_op_labels",
+    "motif_def_args"
+   ]
+  },
+  "motif_op_labels": {
+   "about": "Returns the words for each change in a list.",
+   "params": {
+    "ops": "(list) Changes, each a map with `op`."
+   },
+   "returns": "a list of strings",
+   "example": "use \"motif-ops\"\nsay motif_op_labels([{op: \"rev\"}, {op: \"quant\", v: 4}])\nsay motif_op_labels([])",
+   "see": [
+    "motif_op_label"
+   ]
+  },
+  "motif_apply_op": {
+   "about": "Runs one change on notes in motif form.",
+   "params": {
+    "ns": "(list) The notes of one bar in motif form, each with `t`, `d` and `st`.",
+    "spec": "(map) The change: `op` is its short name, and the other parts are its values. `none` is no change.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a list of notes in motif form. When the name is not known, or the change is off, it is the same list with no error",
+   "example": "use \"motif-ops\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}]\nsay motif_apply_op(bar, {op: \"trans\", v: 2}, c)\nsay motif_apply_op(bar, {op: \"trans\", v: 2, off: true}, c)",
+   "see": [
+    "motif_run_ops",
+    "motif-scale:motif_ctx"
+   ]
+  },
+  "motif_run_ops": {
+   "about": "Runs a list of changes on one bar of notes of the song, in order. It turns the notes into motif form and back.",
+   "params": {
+    "bar_notes": "(list) Notes of one bar, each with `s`, `n`, `l` and `v`. The first step of the bar is 0.",
+    "ops": "(list) The changes, each a map with `op`.",
+    "ctx": "(map) The scale, the chord and the length of the bar, from `motif_ctx`."
+   },
+   "returns": "a list of notes for `note.add`. With no notes or no changes it is a copy",
+   "example": "use \"motif-ops\"\nlet c = motif_ctx(0, \"MAJOR\", none, none, false, 16)\nlet bar = [{s: 0, n: 60, l: 4, v: 100}, {s: 4, n: 64, l: 4, v: 100}, {s: 8, n: 67, l: 8, v: 100}]\nfor note in motif_run_ops(bar, [{op: \"invert\"}, {op: \"rev\"}], c)\n  say note\nend",
+   "see": [
+    "motif_apply_op",
+    "transform-lanes:transform_pattern_notes",
+    "note.add"
+   ]
+  },
+  "lane_surprise_recipes": {
+   "about": "Returns lists of changes that work well together, to choose one from at random.",
+   "params": {
+    "is_drums": "(true or false) True for the lists for a drum track."
+   },
+   "returns": "a list of 10 lists for drums, or of 14 for other tracks. Each is a list of changes for `motif_run_ops`",
+   "example": "use \"motif-ops\"\nseed(3)\nsay motif_op_labels(pick(lane_surprise_recipes(false)))\nsay len(lane_surprise_recipes(true))",
+   "see": [
+    "motif_run_ops",
+    "pick"
+   ]
+  }
+ },
+ "tableTitle": "Inside the library",
+ "tableIntro": "This function serves the others. A script has no need to call it.",
+ "tableExample": "use \"motif-ops\"\nsay _with_defaults({op: \"echo\", v: 4})"
+}

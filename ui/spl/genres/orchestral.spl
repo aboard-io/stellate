@@ -13,20 +13,20 @@ let genre = {
   drums: {
     kick: [0],
     tom: [0, 8],
-    kit: "ORCHESTRA", level: 1, reverb: 55,
+    kit: "Orchestral kit, sampled", level: 1, reverb: 55,
   },
   bass: {
-    sound: "CONTRABASS", player: "TUBA",
+    sound: "Low cello, sampled", player: "TUBA",
     line: [[0, 1, 8], [8, 5, 8]],
     level: -2, reverb: 50,
   },
   chords: {
-    sound: "STRING SECTION", player: "STRINGS",
+    sound: "String section, sampled", player: "STRINGS",
     line: [[0, 3, 8], [8, 4, 8]],
     level: -21, pan: -10, chorus: 20, reverb: 60, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    sound: "BRASS SECTION", player: "HORNS",
+    sound: "Brass section, sampled", player: "HORNS",
     line: [[0, 5, 4], [4, 3, 4], [8, 4, 4], [12, 1, 4]],
     phrases: "long", in_thirds: true, sings: "ART SONG", level: 5, pan: 10, echo: 10,
     reverb: 60, moves: {shape: "vibrato", depth: 1},

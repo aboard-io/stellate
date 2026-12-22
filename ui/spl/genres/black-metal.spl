@@ -20,7 +20,7 @@ let genre = {
     level: 13, reverb: 3,
   },
   chords: {
-    sound: "FUZZ GUITAR", player: "GUITAR",
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
     line: [[8, 5, 1]],
     plays: "chords", amp: "fuzz", level: 16, pan: -24, reverb: 17, grows: none,
   },

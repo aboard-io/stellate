@@ -11,12 +11,12 @@ let genre = {
   drums: {reverb: 17},
   bass: {line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]], reverb: 28},
   chords: {
-    sound: "LUTE", player: "LUTE",
+    sound: "Lute, synth", player: "LUTE",
     line: [[0, 3, 8], [8, 3, 8]],
     level: -30, pan: -12, reverb: 37,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 4]],
     phrases: "hold", level: -15, pan: -3, reverb: 35, moves: {shape: "vibrato", depth: 1},
   },

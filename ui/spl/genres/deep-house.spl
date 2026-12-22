@@ -25,13 +25,13 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: {"TINE EP": 5, "MODEL TINE PIANO": 3, "CHORUS PAD": 2}, player: "TINES",
+    sound: {"Tine piano, FM": 5, "Tine piano, model": 3, "Chorus pad": 2}, player: "TINES",
     line: [[[0, 3, 4], [6, 5, 2], [12, 3, 4]], [[3, 3, 3], [10, 3, 3]], [[0, 3, 3], [3, 3, 3], [11, 5, 3]]],
     level: -9, pan: -12, chorus: 30, echo: 25, reverb: 40, effect: none,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: {WHISPER: 3, "VOX LEAD": 2, FLUTE: 1}, player: "SINGER",
+    sound: {"Whisper": 3, "Lead singer, sung": 2, "Flute, sampled": 1}, player: "SINGER",
     line: [[4, 5, 2], [6, 4, 2], [8, 3, 8]],
     phrases: "long", level: 2, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
   },

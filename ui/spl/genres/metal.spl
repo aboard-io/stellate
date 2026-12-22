@@ -25,7 +25,7 @@ let genre = {
     level: 9, pan: 0, chorus: 0, reverb: 0,
   },
   lead: {
-    sound: "LEAD GUITAR", player: "LEAD GTR",
+    sound: "Gliding lead guitar", player: "LEAD GTR",
     line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 8]],
     level: 17, pan: 14, echo: 30, reverb: 30, effect: {type: "fuzz", amount: 95, mix: 100},
   },

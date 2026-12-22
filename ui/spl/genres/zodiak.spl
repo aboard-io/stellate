@@ -9,12 +9,12 @@ let genre = {
   },
   bass: {line: [[0, 1, 5], [6, 1, 1], [7, 5, 1], [9, 1, 1]], reverb: 41},
   chords: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[8, 3, 1]],
     level: -22, pan: -24, grows: none,
   },
   lead: {
-    sound: "GLASS PAD", player: "SINGER",
+    sound: "Glass pad", player: "SINGER",
     line: [[0, 3, 1], [1, 2, 1], [6, 3, 1], [8, 2, 1], [12, 3, 1], [13, 2, 1]],
     level: -20, pan: 16, grows: {type: "TANK", low: 10, high: 26},
   },

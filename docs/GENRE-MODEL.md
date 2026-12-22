@@ -23,11 +23,11 @@ What mattered to the sound, in the order that it separated songs: the instrument
 | | Before | Genres reworked | With dials | Longer grooves, more changes |
 | --- | --- | --- | --- | --- |
 | Nearest neighbour, median | .280 | .293 | .290 | .281 |
-| Nearest neighbour, mean | .274 | .296 | .294 | .286 |
+| Nearest neighbour, mean | .274 | .296 | .294 | .285 |
 | Nearest neighbour, lowest | .007 | .114 | .114 | .114 |
 | Genres closer than .10 to another | 21 | 0 | 0 | 0 |
 | Genres closer than .15 to another | 33 | 4 | 4 | 4 |
-| How far a genre's own songs are apart | .03 | .043 | .050 | .060 |
+| How far a genre's own songs are apart | .03 | .043 | .050 | .059 |
 | Different tempos | 71 | 91 | 91 | 91 |
 | Different forms | 33 | 47 | 47 | 47 |
 | Different sets of instruments | 370 | 381 | 382 | 382 |

@@ -21,12 +21,12 @@ let genre = {
     level: 18, reverb: 9,
   },
   chords: {
-    sound: "BRASS SECTION", player: "HORNS",
+    sound: "Brass section, sampled", player: "HORNS",
     line: [[2, 5, 1], [6, 3, 1], [10, 2, 1], [14, 3, 1]],
     level: 6, pan: -22, reverb: 23,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 6, 1], [5, 3, 1], [10, 1, 1], [13, 3, 3]],
     sings: "CROONER", level: -14, pan: 8, reverb: 26,
   },

@@ -13,7 +13,7 @@ let genre = {
   },
   bass: {line: [[0, 1, 16]], level: -3, reverb: 17},
   chords: {
-    sound: "ERHU", player: "ERHU",
+    sound: "Erhu, synth", player: "ERHU",
     line: [[0, 1, 3], [3, 2, 1], [4, 4, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
     level: -9, pan: 0, reverb: 37,
   },

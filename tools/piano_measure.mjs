@@ -2,7 +2,7 @@
 // The numbers behind docs/PIANO.md. Not a test: a measure (its own test is tests/piano-measure.test.mjs).
 //
 //   node tools/piano_measure.mjs FILE.wav [--key 60 | --f0 261.6] [--from S] [--to S] [--release S] [--json OUT]
-//   node tools/piano_measure.mjs --preset "CONCERT GRAND" --key 60 --vel 96 [--seconds 10] [--release 3]
+//   node tools/piano_measure.mjs --preset "Layered grand, sampled" --key 60 --vel 96 [--seconds 10] [--release 3]
 //   node tools/piano_measure.mjs --sample "WARM GRAND" --zone 60 --layer 4      (a zone of ui/samples.wav)
 //   node tools/piano_measure.mjs --survey [OUT.json]                             (every source docs/PIANO.md reads)
 //   node tools/piano_measure.mjs --ref DIR [--out docs/piano-survey.json] [--source NAME]   (the recorded grand's takes, AIFF)
@@ -30,6 +30,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const TWO_PI = 2 * Math.PI;
 
@@ -161,7 +163,7 @@ async function engine() {
 }
 export async function renderNote(preset, key, vel, seconds = 3, release = null, patchEdit = null) {
   const { m, call, patches } = await engine(), block = 128, rate = 48000;
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = patchEdit ? { ...found.patch, ...patchEdit } : found.patch;
   call('setSong', JSON.stringify({ tracks: [{ patch, sends: [0, 0, 0] }] }));
@@ -594,7 +596,7 @@ export async function survey() {
     const z = libraryZone('WARM GRAND', root, layer);
     wg.push({ key: root, layer, ...say(`WARM GRAND ${root} v${layer}`, brief(analyse(z.x, z.rate, { f0: z.f0, key: root }))) });
   }
-  for (const name of ['CONCERT GRAND', 'MODEL GRAND']) { // (the sampled grand, and the modelled one: Piano.cpp)
+  for (const name of ['Layered grand, sampled', 'Grand piano, model']) { // (the sampled grand, and the modelled one: Piano.cpp)
     const cg = out.sources[`${name} (engine)`] = [];
     for (const key of KEYS) for (const vel of VELS) {
       const { x, rate } = await renderNote(name, key, vel, 10);

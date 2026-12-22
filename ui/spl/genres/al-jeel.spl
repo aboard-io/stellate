@@ -16,15 +16,15 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [],
     then: [{snare: [2, 6, 10, 12, 14, 15]}],
-    kit: "12-BIT", level: 16, dark: 1, reverb: 12, effect: {type: "warm", amount: 35, mix: 80},
+    kit: "Twelve-bit kit, sampled", level: 16, dark: 1, reverb: 12, effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "FINGER BASS",
+    sound: "Finger bass, sampled",
     line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 5, 1], [12, 1, 1], [16, 1, 1], [19, 1, 1], [22, 1, 1], [24, 4, 1], [28, 3, 1], [30, 2, 1]],
     level: 18, reverb: 0, effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: "SAW LEAD", player: "SYNTH",
+    sound: "Saw lead", player: "SYNTH",
     line: [[2, 1, 1], [6, 1, 1], [10, 1, 1]],
     plays: "chords", level: -4, dark: 0, pan: -3, chorus: 30, echo: 8, reverb: 37,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none,

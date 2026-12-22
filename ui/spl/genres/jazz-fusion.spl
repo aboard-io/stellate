@@ -24,13 +24,13 @@ let genre = {
     walks: true, level: 29, reverb: 1, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "TINE EP", player: "TINES",
+    sound: "Tine piano, FM", player: "TINES",
     line: [[0, 3, 1], [6, 3, 1]],
     level: -14, chorus: 40, echo: 15, reverb: 29,
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: "ALTO SAX PLAYED", player: "ALTO SAX",
+    sound: "Scooped alto, sampled", player: "ALTO SAX",
     line: [[2, 5, 1], [5, 3, 1], [6, 5, 1], [12, 3, 1]],
     phrases: "hold", sings: "JAZZ", level: -19, pan: 22, chorus: 20, echo: 15, reverb: 27,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 14},

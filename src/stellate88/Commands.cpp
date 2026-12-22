@@ -222,56 +222,63 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             const Media& m = kv.second;
             Json o = Json::object();
             o.set("id", m.id); o.set("kind", m.kind == MEDIA_CUBE ? "CUBE" : "AUDIO"); o.set("name", m.name);
-            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); o.set("rate", m.rate);
+            o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); if (m.take) o.set("rate", m.rate());
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
             o.set("used", used.count(m.id) > 0);
-            o.set("loaded", used.count(m.id) > 0 && !off.count(m.id));
+            o.set("loaded", !off.count(m.id));
             out.push(std::move(o));
         }
         return out;
     }
+    if (cmd == "audioNext") { med.next = std::max(med.next, std::clamp(I(0, 1), 1, 0x3FFFFFFF)); return med.next; } // (the ids of takes to come from here on: takes kept elsewhere have the others)
     if (cmd == "audioPeaks") { // (id, from, to, cols) -> [lo, hi, ...] a column each (both sides' extremes, -1..1)
         const Media* m = media().find(I(0, -1));
         Json out = Json::array();
-        if (m == nullptr || m->kind != MEDIA_AUDIO || !m->pcm) return out;
+        if (m == nullptr || !m->take) return out;
         const long N = m->frames(), f0 = std::clamp(long(D(1, 0)), 0L, N), f1 = std::clamp(long(D(2, double(N))), f0, N);
         const int cols = std::clamp(I(3, 256), 1, 4096);
-        const int16_t* d = m->pcm->data();
         for (int c = 0; c < cols; ++c) {
             const long a0 = f0 + (f1 - f0) * c / cols, a1 = std::max(a0 + 1, f0 + (f1 - f0) * (c + 1) / cols);
-            int lo = 0, hi = 0;
+            float lo = 0, hi = 0;
             const long stride = std::max(1L, (a1 - a0) / 512); // (a wide column is read sparsely)
-            for (long i = a0; i < std::min(a1, N); i += stride) for (int k = 0; k < 2; ++k) { const int v = d[size_t(i * 2 + k)]; lo = std::min(lo, v); hi = std::max(hi, v); }
-            out.push(double(lo) / 32768); out.push(double(hi) / 32768);
+            for (long i = a0; i < std::min(a1, N); i += stride) for (int k = 0; k < 2; ++k) { const float v = m->take->at(i, k); lo = std::min(lo, v); hi = std::max(hi, v); }
+            out.push(double(lo)); out.push(double(hi));
         }
         return out;
     }
-    if (cmd == "audioPcm") { // (id, from?, to?) -> base64 of the frames, stereo 16-bit little endian (a cube: its frames)
+    if (cmd == "audioPcm") { // (id, from?, to?) -> base64 of the frames, stereo float32 little endian: a long one in pieces (a cube: its frames, 16-bit)
         const Media* m = media().find(I(0, -1));
-        if (m == nullptr || !m->pcm) return Json();
-        const long per = m->kind == MEDIA_CUBE ? m->pts : 2, N = m->frames();
+        if (m == nullptr || m->empty()) return Json();
+        const long N = m->frames();
         const long f0 = std::clamp(long(D(1, 0)), 0L, N), f1 = std::clamp(long(D(2, double(N))), f0, N);
-        return base64Encode(reinterpret_cast<const uint8_t*>(m->pcm->data() + f0 * per), size_t((f1 - f0) * per) * 2);
+        if (m->take) {
+            std::vector<float> x(size_t(f1 - f0) * 2);
+            const float* p = nullptr;
+            for (long i = f0; i < f1;) { const long n = m->take->run(i, f1 - i, p); std::copy_n(p, n * 2, x.data() + (i - f0) * 2); i += n; }
+            return base64Encode(reinterpret_cast<const uint8_t*>(x.data()), x.size() * 4);
+        }
+        return base64Encode(reinterpret_cast<const uint8_t*>(m->cube->data() + f0 * m->pts), size_t((f1 - f0) * m->pts) * 2);
     }
-    if (cmd == "audioPut") { // (id, {name, kind, bpm, pts, dims}, base64) -> its id: a saved take or cube back with its id
+    if (cmd == "audioPut") { // (id, {name, bpm, rate; more, open: a piece of it} or {kind: CUBE, name, pts, dims}, base64) -> its id: a saved take or cube back with its id
         // (the plugin's state), or (0) under a new one (a song file opened: the screen points its clips at it)
         const int id = I(0, -1);
         const std::vector<uint8_t> b = base64Decode(a[2].str(""));
+        if (a[1]["kind"].str("AUDIO") != "CUBE") { // (float32, stereo interleaved: 44.12)
+            std::vector<float> x(b.size() / 4);
+            if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
+            return takePut(id, a[1], x.data(), x.size() / 2);
+        }
         if (id < 0 || b.size() < 4) return -1;
         Media m;
         m.id = id;
-        m.kind = a[1]["kind"].str("AUDIO") == "CUBE" ? MEDIA_CUBE : MEDIA_AUDIO;
-        m.name = a[1]["name"].str("TAKE").substr(0, 16);
-        m.bpm = a[1]["bpm"].num(0);
-        if (m.kind == MEDIA_CUBE) {
-            m.pts = std::clamp(int(a[1]["pts"].integer(1024)), 64, 2048);
-            for (int k = 0; k < 3; ++k) m.dims[k] = std::clamp(int(a[1]["dims"][size_t(k)].integer(1)), 1, 8);
-        }
+        m.kind = MEDIA_CUBE;
+        m.name = a[1]["name"].str("CUBE").substr(0, 16);
+        m.pts = std::clamp(int(a[1]["pts"].integer(1024)), 64, 2048);
+        for (int k = 0; k < 3; ++k) m.dims[k] = std::clamp(int(a[1]["dims"][size_t(k)].integer(1)), 1, 8);
         auto v = std::make_shared<std::vector<int16_t>>(b.size() / 2);
         std::memcpy(v->data(), b.data(), v->size() * 2);
-        if (m.kind == MEDIA_AUDIO && v->size() % 2) v->pop_back();
-        m.pcm = std::move(v);
+        m.cube = std::move(v);
         const int got = id > 0 ? (mediaForRestore().put(std::move(m)), id) : mediaForRestore().add(std::move(m));
         ++mediaVer;
         publish();
@@ -318,7 +325,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return out;
     }
     if (cmd == "audioCubeTake") return cubeFromTake(I(0, -1), long(D(1, 0)), long(D(2, 0)), a[3].str("")); // (id, from, to, name) -> the cube's id, -1
-    if (cmd == "audioClipboard") return double(clipboard.size() / 2); // frames on the editor's clipboard
+    if (cmd == "audioClipboard") return double(clipboard ? clipboard->n : 0); // frames on the editor's clipboard
     if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1));
     if (cmd == "audioRecStop") { command({ C::AudioRecStop }); return true; }
     // ---- THE LOOPER (section 60)
@@ -495,7 +502,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const Json& d = other.isObject() ? other : doc;
         if (!d.isObject()) return Json();
         Song s = songFromJson(d);
-        { const std::set<int> out = unloaded(); resolveAudio(s, med, &out); } // (section 44: where the AUDIO tracks' clips are)
+        resolveAudio(s, med); // (section 44: where the AUDIO tracks' clips are)
         return smart::smartMix(s, d, opts);
     }
     if (cmd == "setModelFit") { // (physId, [p0..p7]) or ("reset") -> {ok}: live physical model fit parameter override

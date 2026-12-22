@@ -13,19 +13,19 @@ let genre = {
   dials: {
     trills: 20, leaps: 10, thirds: 40, answers: 25, strum: 35, slows: 25, swells: 20,
   },
-  drums: {plays: false, kit: "PERC", level: -3},
+  drums: {plays: false, kit: "Hand drum kit, sampled", level: -3},
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT BASS",
+    sound: "Upright bass, sampled", player: "UPRIGHT BASS",
     line: [[0, 1, 2], [8, 5, 1], [12, 1, 2], [20, 3, 1], [22, 2, 1]],
     level: 10, reverb: 25,
   },
   chords: {
-    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR",
     line: [[4, 3, 2], [8, 3, 2]],
     amp: "nylon", level: 23, pan: -12, reverb: 30,
   },
   lead: {
-    sound: "BRASS SECTION", player: "TRUMPETS",
+    sound: "Brass section, sampled", player: "TRUMPETS",
     line: [[0, 5, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 1, 2]],
     phrases: "pairs", in_thirds: true, sings: "LATIN", pan: 12, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},

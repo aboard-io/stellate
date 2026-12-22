@@ -13,6 +13,8 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyse, fft, releaseClick } from '../tools/wind_measure.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -24,12 +26,12 @@ const block = 128;
 
 /** Plays `notes` ([{t, key, vel, off}], seconds) on a fresh engine, patch `preset` with operator A's fields `op`
  * changed; the track MONO if `mono`. Returns the left channel. */
-async function play({ preset = 'MODEL TENOR', op = {}, notes, secs, mono = false, mod = null }) {
+async function play({ preset = 'Tenor sax, model', op = {}, notes, secs, mono = false, mod = null }) {
   const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   assert(found, 'a preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   Object.assign(patch.ops[0], op);
@@ -95,7 +97,7 @@ const check = (what, ok, detail) => { results.push([what, detail]); assert(ok, `
 
 // 4. The sizes: each preset's middle note in tune, each a different colour
 {
-  const sizes = [['MODEL SOPRANO', 68], ['MODEL ALTO', 61], ['MODEL TENOR', 56], ['MODEL BARI', 49]];
+  const sizes = [['Soprano sax, model', 68], ['Alto sax, model', 61], ['Tenor sax, model', 56], ['Baritone sax, model', 49]];
   for (const [preset, key] of sizes) {
     const s = sustain(await note(key, { preset }), key);
     check(preset + ' in tune', Math.abs(cents(s.f0, key)) < 10, `${key}: ${Math.round(cents(s.f0, key))} c, centroid ${s.centroid?.hz} Hz, level ${s.level}`);
@@ -193,7 +195,7 @@ for (const rate of [44100, 96000]) {
 }
 sr = 48000;
 
-const MIDS = [['MODEL SOPRANO', 72], ['MODEL ALTO', 65], ['MODEL TENOR', 60], ['MODEL BARI', 53]];
+const MIDS = [['Soprano sax, model', 72], ['Alto sax, model', 65], ['Tenor sax, model', 60], ['Baritone sax, model', 53]];
 
 // RELEASE. No click at the note off (docs/WIND.md 10.0): every model at pp, mf and ff (BREATH 45, 85, 125), a short note
 // (0.3 s), a long one (1.2 s) and one let go in its attack (30 ms), in the middle of its range, measured by

@@ -12,14 +12,14 @@ let genre = {
     thirds: none, imitation: none, broken: 0, rich: 0, pauses: 40, slows: 25, swells: 20,
     touch: 62, space: none,
   },
-  drums: {kit: "PERC", reverb: 0},
+  drums: {kit: "Hand drum kit, sampled", reverb: 0},
   bass: {
-    sound: "CONTRABASS", player: "BASSES",
+    sound: "Low cello, sampled", player: "BASSES",
     line: [[0, 1, 1], [4, 1, 1], [7, 5, 1], [10, 6, 1], [13, 3, 1]],
     reverb: 50,
   },
   chords: {
-    sound: "FULL ORGAN", player: "ORGAN",
+    sound: "Drawbar and pipe organ", player: "ORGAN",
     line: [[0, 1, 1], [8, 1, 2], [12, 1, 1]],
     plays: "chords", level: -13, pan: -12, reverb: 55, grows: none,
   },

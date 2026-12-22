@@ -16,14 +16,14 @@ let genre = {
     snare: [8],
     hat: [],
     then: none,
-    kit: "ROOM", level: 18, reverb: 23,
+    kit: "Room kit, sampled", level: 18, reverb: 23,
   },
   bass: {
     line: [[0, 1, 8], [8, 5, 8], [16, 1, 8], [24, 3, 4], [28, 2, 4]],
     walks: false, level: 32, reverb: 2,
   },
   chords: {
-    sound: "SOFT PAD", player: "PAD",
+    sound: "Soft saw pad", player: "PAD",
     line: [[2, 1, 1], [6, 1, 1], [10, 1, 1], [14, 5, 1]],
     amp: none, level: -15, dark: 0, pan: -9, reverb: 32,
   },

@@ -31,7 +31,7 @@ try {
 
   // SYS fills the window to the bottom in every tab
   await press('Songs, sounds, rooms');
-  for (const [tab,part] of [['MODULES','.sys-mod-pane'],['RACK','#sys-eurorack-stage'],['SYSTEM','.wb-st-browser'],['COMPONENTS','#sys-components-frame']]) {
+  for (const [tab,part] of [['LIBRARY','.sys-mod-pane'],['SOURCE','.wb-st-browser']]) {
     await page.locator('.sys-drawer-bar button',{hasText:tab}).click();
     await page.locator(part).first().waitFor();
     const gap=await page.locator(part).first().evaluate(el=>innerHeight-el.getBoundingClientRect().bottom);

@@ -19,12 +19,12 @@ let genre = {
     level: 4, dark: 0,
   },
   bass: {
-    sound: "FINGER BASS", player: "UPRIGHT",
+    sound: "Finger bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 3, 1], [13, 5, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 7, 1], [27, 5, 1], [29, 3, 1]],
     slides: false, level: 19, reverb: 3,
   },
   chords: {
-    sound: "GOSPEL ORGAN", player: "PAD",
+    sound: "Gospel organ, sampled", player: "PAD",
     line: [[0, 3, 1]],
     level: -9, pan: 1, reverb: 29,
   },

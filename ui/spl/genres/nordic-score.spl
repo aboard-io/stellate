@@ -17,12 +17,12 @@ let genre = {
   },
   bass: {line: [[0, 1, 1]], level: 33, reverb: 39},
   chords: {
-    sound: "STRING SECTION", player: "STRING SECTION",
+    sound: "String section, sampled", player: "STRING SECTION",
     line: [[8, 3, 1]],
     level: -20, pan: -6,
   },
   lead: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[3, 3, 4], [7, 3, 2]],
     level: -14, pan: 29, moves: {shape: "vibrato", depth: 1},
   },

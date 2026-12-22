@@ -18,13 +18,13 @@ let genre = {
   },
   bass: {line: [[0, 1, 10], [10, 5, 10]], level: 22, reverb: 20},
   chords: {
-    sound: "OUD",
+    sound: "Oud, sampled",
     line: [[0, 1, 2], [2, 2, 2], [4, 3, 2], [6, 5, 4], [10, 4, 2], [12, 3, 2], [14, 2, 2], [16, 1, 4]],
     level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: {"CHOIR 4": 3, "VOX LEAD": 3},
+    sound: {"Soprano quartet, sung": 3, "Lead singer, sung": 3},
     line: [[[0, 5, 6], [6, 4, 4], [10, 5, 2], [12, 6, 2], [14, 5, 6]], [[2, 1, 2], [4, 3, 2], [6, 4, 4], [10, 3, 2], [12, 2, 2], [14, 1, 6]]],
     level: -9, dark: 2, pan: -2, echo: 15, reverb: 34, moves: none,
   },

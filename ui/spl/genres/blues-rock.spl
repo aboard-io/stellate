@@ -11,16 +11,16 @@ let genre = {
   },
   drums: {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
-    kit: "POWER", level: 2, reverb: 16,
+    kit: "Power kit, sampled", level: 2, reverb: 16,
   },
-  bass: {sound: "PICK BASS", player: "BASS", level: 13},
+  bass: {sound: "Picked bass, sampled", player: "BASS", level: 13},
   chords: {
-    sound: "ROCK ORGAN", player: "ORGAN",
+    sound: "Rock organ, sampled", player: "ORGAN",
     line: [[2, 1, 1], [6, 1, 1], [10, 5, 1], [14, 1, 1]],
     amp: none, level: -10, pan: -22, reverb: 26, grows: none,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 5, 1], [1, 5, 1], [3, 4, 3], [8, 5, 1], [9, 4, 3], [12, 4, 1], [13, 3, 1], [14, 2, 1], [15, 3, 1]],
     level: -8, pan: 21, reverb: 34,
   },

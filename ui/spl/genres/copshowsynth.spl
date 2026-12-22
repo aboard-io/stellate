@@ -31,7 +31,7 @@ let genre = {
     moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "POLY SYNTH", player: "SYNTH",
+    sound: "Poly synth", player: "SYNTH",
     line: [[3, 4, 1], [4, 3, 1], [10, 2, 1], [11, 2, 1], [12, 5, 1], [15, 4, 1]],
     sings: "OPERA SOPRANO", level: -5, dark: 0, pan: 14, chorus: 8, echo: 33, reverb: 32,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,

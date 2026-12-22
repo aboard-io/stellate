@@ -18,7 +18,7 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [13],
     then: [{snare: [4, 12, 15]}],
-    kit: "STANDARD", level: -4, dark: 0, reverb: 16,
+    kit: "Standard kit, sampled", level: -4, dark: 0, reverb: 16,
   },
   bass: {
     line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [14, 3, 1], [16, 1, 1], [19, 1, 1], [22, 5, 1], [24, 6, 1], [27, 5, 1], [30, 3, 1]],
@@ -29,7 +29,7 @@ let genre = {
     level: -15, pan: -16, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "ALTO SAX PLAYED", player: "ALTO SAX",
+    sound: "Scooped alto, sampled", player: "ALTO SAX",
     line: [[0, 5, 1], [1, 4, 1], [5, 3, 1], [6, 2, 1], [8, 5, 1], [10, 4, 1]],
     phrases: "vary", pan: 24,
   },

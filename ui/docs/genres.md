@@ -1,14 +1,29 @@
 # Genres and the composer
 
-<!-- Writing 7 -->
+<!-- guide -->
 
-The machine knows several hundred styles. Each is a short SPL file that says how fast it goes, what the drummer plays, which chords come round, who is in the band and what they are allowed to do. The composer reads that and writes a song.
+A genre is a short script that describes a style of music. It gives the tempo, the meter, the chords, the drum patterns and the players. The composer reads a genre and writes a whole song from it.
 
-## Ask for one
+## Purpose
+
+Use the composer to get a song to start from. The result is an ordinary song, with notes on tracks that you can change.
+
+To write each part by hand, use [the note editor](notes.md) and [chords](chords.md). To make music from rules of your own, use [Generative music](generative.md).
+
+## In SPL
+
+[`band.newSong`](ref/cmd-band.md#band-newsong) writes a song in a genre. [`band.seed`](ref/cmd-band.md#band-seed) sets the number that every choice starts from. The same genre and the same seed give the same song.
+
+```spl
+use "widgets"
+let seed_ = slider("seed_", "Seed", 1, 200, 7)
+```
+
+This cell writes a song and lists its tracks. Move the slider, and listen for what changes while the style stays the same.
 
 ```spl
 song.init
-band.seed value=88
+band.seed value=seed_.value
 band.newSong genre="HOUSE"
 say song.name + ", " + song.bpm + " beats a minute, " + len(song.sections) + " sections"
 for t in song.tracks
@@ -16,79 +31,83 @@ for t in song.tracks
 end
 ```
 
-A seed is a starting number for the dice. The same seed and the same genre give the same song. That means a song can be written down as two words.
+To write a song from this page:
 
-## Turn the dial
+1. Click the run button of the first cell.
+   A slider for the seed appears.
+2. Drag the slider to a number.
+3. Click the run button of the second cell.
+   The composer writes the song, and the list of its tracks appears.
 
-```spl
-use "widgets"
-let styles = ["HOUSE", "ACID HOUSE", "JAZZ", "BOSSA", "DUB", "FUNK", "GAMELAN", "WALTZ", "CHORALE", "RAGTIME", "AMBIENT", "SYNTHWAVE"]
-let style = choice("style", "Genre", styles, 4)
-let seed = slider("seed", "Seed", 1, 200, 7)
-```
+<!-- to write: Finding a genre: LIBRARY, GENRES, the filter field, the inspector, AUDITION GROOVE, MAKE A SONG -->
 
-```spl
-song.init
-band.seed value=seed.value
-band.newSong genre=styles[style.value]
-say styles[style.value] + " " + seed.value + " in " + song.scale + " at " + song.bpm
-```
+<!-- to write: Composing step by step: the compose window, its six steps, the cards, ROLL VARIATIONS, KEEP THIS SONG -->
 
-Leave it on one style and move the seed. The style stays and the tune changes.
+<!-- to write: Building a song from motifs: the motif composer, its six steps, the arcs and the recipes -->
 
-## What a genre file says
+## The genre page
 
-This is a whole genre. It starts from House and says what differs. It makes nothing by itself: it describes.
+The genre page shows one genre as a script and as pictures of that script. A change to a picture is written into the script, and a change to the script redraws the pictures. [House](#/open/genre/house) is one to look at.
 
-```
+Table: Panels of the genre page
+
+| Panel | What it shows |
+| --- | --- |
+| **DIALS** | How the genre is played. Each dial changes one thing. |
+| **GROOVE** | The steps of each drum, for up to four bars. |
+| **FEEL** | The tempo and the swing, with how far each can vary. |
+| **HARMONY** | The chords of the verse, the chorus and the bridge. |
+| **FORM** | The sections of the song and how full each is. |
+| **BAND** | The sound, the line and the level of each player. |
+
+## Making a genre of your own
+
+To make a genre from one that is there:
+
+1. Open the page of a genre that is close to the one you want.
+2. Click **NEW FROM THIS**.
+   A new genre opens that starts from the first.
+3. Type a name in the name field.
+4. Change the dials, the groove or the script.
+5. Click **PLAY**.
+   A song in your genre plays.
+6. Click **ANOTHER SONG** to hear a different song in the same genre.
+
+## What a genre file holds
+
+A genre file sets one variable, `genre`. It names the genre that it starts from and says only what differs. The value `none` takes away a part that the first genre had.
+
+```text
 let genre = {
   name: "PORCH HOUSE", from: "HOUSE", tempo: [112, 118],
   drums: {clap: [4, 12], tom: none},
-  bass: {sound: "UPRIGHT BASS"},
+  bass: {sound: "Upright bass, sampled"},
   dials: {swells: 30},
 }
 ```
 
-A range lets the seed choose. `none` takes something away. Open [house](#/open/genre/house) to see its script beside pictures of it, and change either.
+Table: Fields of a genre
 
-Read a real one in the Library: [house](#/source/genres/house), [bossa](#/source/genres/bossa), [gamelan](#/source/genres/gamelan).
+| Field | What it sets |
+| --- | --- |
+| `tempo`, `meter`, `feel` | The speed, the meter and the swing. A range such as `[112, 118]` lets the seed choose. |
+| `key`, `scale`, `tuning` | The notes that the genre uses. |
+| `harmony` | The chords of each kind of section. |
+| `form` | The plan of the song and the sections that every song has. |
+| `drums` | The steps of each drum, numbered from 0. The field `then` adds up to three more bars. |
+| `bass`, `chords`, `lead` | The sound, the line and the level of each player. |
+| `dials` | How the genre is played, each from 0 to 100. |
 
-## Its dials
+<!-- to write: Composing from an energy curve: the Energy window and its three modes -->
 
-Each genre has a few dials for how it is played. They come first on its page. [Minuet](#/open/genre/minuet) has trills, turns, hands, lilt, rubato, echoes and touch. HANDS gives the tune to the low part for a phrase. A dial does one thing: the rest of the song stays, and turning it up adds to what was there.
+## Notes
 
-In the REPL:
+- Every genre has four players: drums, a low part, a middle part and a lead. Some add one or two more.
+- The seed chooses between the sounds, tempos, chords and lines that the genre allows. Some genres allow few.
+- A dial that changes a player has no effect in a genre where that player is silent.
 
-```
-genre minuet
-genre dials.trills 60
-genre hear
-```
+## Related topics
 
-## Write over the band
-
-The song is ordinary notes on ordinary tracks, so a script can go on from where the band stopped. This one thins the drums and adds a bell on the off-beats of the first section.
-
-```spl
-song.init
-band.seed value=12
-band.newSong genre="AMBIENT"
-let first = song.sections[0].scene
-say "The band wrote " + len(song.tracks) + " tracks."
-track.add mode=0
-let t = len(song.tracks) - 1
-preset.load for="patch" name="TABLE BELLS" t=t
-track.level t=t value=46
-track.send t=t k=0 value=35
-for k in range(len(song.sections))
-  section.select k=k
-  track.select t=t
-  if k == 0
-    pattern.len value=64
-    for bar in range(4)
-      note.add notes=[{s: bar * 16 + 6, n: 72 + song.key, l: 2, v: 70}, {s: bar * 16 + 10, n: 79 + song.key, l: 2, v: 56}]
-    end
-  end
-end
-section.select k=0
-```
+- [Band and composer commands](ref/cmd-band.md): the commands that write songs.
+- [The genres library](ref/lib-genres.md): the words of a genre file.
+- [Generative music](generative.md): music from rules and chance.

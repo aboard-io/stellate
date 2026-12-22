@@ -15,19 +15,19 @@ song.key value=0
 song.scale value="MAJOR"
 track.select t=1
 track.mode v=1
-preset.load for="patch" name="FINGER BASS" t=1
+preset.load for="patch" name="Finger bass, sampled" t=1
 track.rename t=1 value="BASS"
 track.select t=2
 track.mode v=0
-preset.load for="patch" name="TINE EP" t=2
+preset.load for="patch" name="Tine piano, FM" t=2
 track.rename t=2 value="KEYS"
 track.select t=3
 track.mode v=0
-preset.load for="patch" name="TINE EP" t=3
+preset.load for="patch" name="Tine piano, FM" t=3
 track.rename t=3 value="EX KEYS"
 track.select t=5
 track.mode v=1
-preset.load for="patch" name="FINGER BASS" t=5
+preset.load for="patch" name="Finger bass, sampled" t=5
 track.rename t=5 value="EX BASS"
 
 phase("THE ROOT")
@@ -154,9 +154,9 @@ card("Put a note just before a slide. Try step.slide s=2 on the third step and s
 song.bpm value=126
 song.scale value="MINOR"
 track.select t=1
-preset.load for="patch" name="ACID BOX" t=1
+preset.load for="patch" name="Acid bass" t=1
 track.select t=5
-preset.load for="patch" name="ACID BOX" t=5
+preset.load for="patch" name="Acid bass" t=5
 example("bass:acid")
 changes(3, "cm cm ab bb")
 bassline(5, "c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 c2 c2 c3^ c2 ~ c2! eb2 c2 g1 c2 c3^ c2 ~ bb1 c2! g1 ab1 ab1 ab2^ ab1 ~ ab1! c2 ab1 eb2 ab1 ab2^ ab1 ~ g1 ab1! eb2 bb1 bb1 bb2^ bb1 ~ bb1! d2 bb1 f2 bb1 bb2^ bb1 ~ f1 bb1! c2^", 1)

@@ -28,17 +28,17 @@ Updated: **2026-12-19T13:51:36.794Z** · Models in catalog: **24** · Last run: 
 | 40 | 168 | **Jazz Open Hat** | CYMBALS | `JAZZ OPEN HAT` | 43.3 | **68.8** | +25.5 | -30.2 dB | 0 |
 | 41 | 169 | **Jazz Ride** | CYMBALS | `JAZZ RIDE` | 66.8 | **68** | +1.2 | -31.1 dB | 0 |
 | 42 | 170 | **Acoustic Crash** | CYMBALS | `JAZZ CRASH` | 59.1 | **62.1** | +3 | -30.1 dB | 0 |
-| 43 | 171 | **Rhodes MkI** | EP | `TINE EP` | 40.8 | **53.4** | +12.6 | -16.5 dB | 0 |
-| 44 | 172 | **Wurlitzer 200A** | EP | `FM EP` | 38 | **52.1** | +14.1 | -16 dB | 0 |
-| 45 | 173 | **Clavinet D6** | EP | `CLAV` | 64.1 | **68.6** | +4.5 | -17 dB | 0 |
-| 46 | 174 | **Cathedral Pipe Organ** | ORGAN | `CHURCH ORGAN` | 42 | **43.1** | +1.1 | -19.4 dB | 0 |
+| 43 | 171 | **Rhodes MkI** | EP | `Tine piano, FM` | 40.8 | **53.4** | +12.6 | -16.5 dB | 0 |
+| 44 | 172 | **Wurlitzer 200A** | EP | `FM piano, sampled` | 38 | **52.1** | +14.1 | -16 dB | 0 |
+| 45 | 173 | **Clavinet D6** | EP | `Clav, sampled` | 64.1 | **68.6** | +4.5 | -17 dB | 0 |
+| 46 | 174 | **Cathedral Pipe Organ** | ORGAN | `Church organ, sampled` | 42 | **43.1** | +1.1 | -19.4 dB | 0 |
 | 47 | 175 | **Hammond B3 Tonewheel** | ORGAN | `DRAWBAR ORGAN` | 28.9 | **31.2** | +2.3 | -18.8 dB | 0 |
 | 48 | 176 | **Baroque Positive** | ORGAN | `REED ORGAN` | 45.1 | **46.1** | +1 | -18.4 dB | 0 |
 | 49 | 177 | **Solo Violin** | STRINGS | `VIOLIN` | 55.6 | **66.2** | +10.6 | -20.2 dB | 0 |
-| 50 | 178 | **Solo Cello** | STRINGS | `CELLO` | 55.9 | **56.8** | +0.9 | -17 dB | 0 |
+| 50 | 178 | **Solo Cello** | STRINGS | `Cello, sampled` | 55.9 | **56.8** | +0.9 | -17 dB | 0 |
 | 51 | 179 | **Chamber Strings** | STRINGS | `STRINGS` | 50 | **52.6** | +2.6 | -26 dB | 0 |
-| 52 | 180 | **Concert Flute** | WIND | `FLUTE` | 72 | **72** | +0 | -18.3 dB | 0 |
-| 53 | 181 | **Concert Marimba** | MALLETS | `MARIMBA` | 39 | **41.4** | +2.4 | -19 dB | 0 |
+| 52 | 180 | **Concert Flute** | WIND | `Flute, sampled` | 72 | **72** | +0 | -18.3 dB | 0 |
+| 53 | 181 | **Concert Marimba** | MALLETS | `Marimba, sampled` | 39 | **41.4** | +2.4 | -19 dB | 0 |
 | 54 | 182 | **Motor Vibraphone** | MALLETS | `VIBRAPHONE` | 47.5 | **53.8** | +6.3 | -17.8 dB | 0 |
 
 Re-run fitting anytime with:

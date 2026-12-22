@@ -8,12 +8,12 @@ let genre = {
   },
   drums: {reverb: 19},
   bass: {
-    sound: "BASS SINGERS", player: "BASS SINGERS",
+    sound: "Bass choir, sung", player: "BASS SINGERS",
     line: [],
     level: -12, reverb: 38,
   },
   chords: {
-    sound: "CHOIR 4", player: "CHOIR 4",
+    sound: "Soprano quartet, sung", player: "CHOIR 4",
     line: [],
     level: -10, pan: 0, reverb: 49,
   },

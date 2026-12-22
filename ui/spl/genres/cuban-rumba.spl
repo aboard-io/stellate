@@ -13,19 +13,19 @@ let genre = {
     kick: [0, 6, 10],
     hat: [2, 4, 7, 10, 12, 15],
     rim: [0, 3, 6, 9, 12],
-    kit: "PERC", level: -2, dark: 1, reverb: 16,
+    kit: "Hand drum kit, sampled", level: -2, dark: 1, reverb: 16,
   },
   bass: {
     line: [[2, 3, 1], [5, 1, 2], [7, 4, 1], [10, 1, 1], [11, 3, 1], [13, 1, 1]],
     level: 11,
   },
   chords: {
-    sound: "CHOIR 4", player: "CHOIR",
+    sound: "Soprano quartet, sung", player: "CHOIR",
     line: [[10, 6, 1]],
     level: -13, dark: 1, pan: -1, reverb: 15,
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [4, 1, 1]],
     in_thirds: true, sings: "LATIN", level: -13, dark: 1, pan: -5, echo: 15, reverb: 27,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},

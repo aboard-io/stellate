@@ -5,7 +5,7 @@
 /** the worklet's port to the page (a MessagePort, as much of it as is used) */
 interface WorkletPort {
   onmessage: ((e: { data: any }) => void) | null;
-  postMessage(message: any): void;
+  postMessage(message: any, transfer?: Transferable[]): void;
   close(): void;
 }
 declare class AudioWorkletProcessor {
@@ -30,6 +30,7 @@ interface S88EngineModule {
   _s88_load_library(json: number, p: number, n: number): number | boolean;
   _s88_load_card(name: number, json: number, p: number, n: number): number;
   _s88_load_tables(json: number, p: number, n: number): number | boolean;
+  _s88_take_part(id: number, k: number): number; _s88_take_part_frames(id: number, k: number): number; _s88_take_put(id: number, meta: number, x: number, frames: number): number; // (44.12)
   _s88_midi(port: number, status: number, d1: number, d2: number): void;
   _s88_input?: (on: number) => void; _s88_in_left(): number; _s88_in_right(): number;
   _s88_process(n: number): void; _s88_out_left(): number; _s88_out_right(): number;

@@ -14,21 +14,21 @@ let genre = {
   drums: {
     kick: [0, 6, 8, 14],
     rim: [2, 4, 10, 12],
-    kit: "PERC", level: -4, reverb: 18,
+    kit: "Hand drum kit, sampled", level: -4, reverb: 18,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 1], [4, 5, 1], [6, 1, 1], [8, 1, 1], [12, 5, 1], [14, 1, 1], [16, 1, 1], [20, 5, 1], [22, 1, 1], [24, 3, 1], [28, 5, 1]],
     level: 18, reverb: 3,
   },
   chords: {
-    sound: "HARP", player: "HARP",
+    sound: "Harp, sampled", player: "HARP",
     line: [[2, 3, 1], [6, 1, 1], [10, 3, 1]],
     level: 22, pan: 3, reverb: 19, effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "VOX LEAD", player: "SINGER",
+    sound: "Lead singer, sung", player: "SINGER",
     line: [[0, 1, 1], [4, 2, 3], [7, 1, 3], [10, 1, 2], [12, 1, 1], [15, 1, 1]],
     phrases: "pairs", sings: "LATIN", level: -19, pan: -1, echo: 10, reverb: 28,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},

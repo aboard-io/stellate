@@ -16,10 +16,10 @@ let genre = {
     kick: [],
     tom: [],
     rim: [],
-    plays: false, kit: "PERC", level: -4, reverb: 15,
+    plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 15,
   },
   bass: {
-    sound: "CELLO", player: "CELLO",
+    sound: "Cello, sampled", player: "CELLO",
     line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
     level: 15, reverb: 25,
   },

@@ -17,10 +17,10 @@ let genre = {
     rim: [],
     bell: [0, 4, 8, 12],
     then: [{tom: [0, 2, 4, 6, 8, 10, 12, 13, 14, 15]}],
-    kit: "PERC", level: -12, dark: 0, reverb: 20,
+    kit: "Hand drum kit, sampled", level: -12, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "FINGER BASS", player: "BASS",
+    sound: "Finger bass, sampled", player: "BASS",
     line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2], [16, 1, 2], [20, 5, 2], [24, 8, 2], [28, 5, 2], [30, 3, 1]],
     level: 13, effect: {type: "warm", amount: 30, mix: 50},
   },

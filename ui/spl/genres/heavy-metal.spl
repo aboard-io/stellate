@@ -24,7 +24,7 @@ let genre = {
     walks: false, level: 32,
   },
   chords: {
-    sound: "FUZZ GUITAR", player: "GUITAR",
+    sound: "Fuzz guitar, sampled", player: "GUITAR",
     line: [[2, 5, 1], [6, 1, 1], [10, 5, 1], [14, 1, 1]],
     amp: "fuzz", level: 18, pan: -23, reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
   },

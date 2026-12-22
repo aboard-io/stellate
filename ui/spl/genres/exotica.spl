@@ -13,22 +13,22 @@ let genre = {
   drums: {
     tom: [0, 6, 14],
     rim: [0, 3, 7, 10, 12],
-    kit: "JAZZ", level: -5, echo: 20, reverb: 40,
+    kit: "Jazz kit, sampled", level: -5, echo: 20, reverb: 40,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
     level: 15, reverb: 30,
   },
   chords: {
-    sound: "VIBES", player: "VIBES",
+    sound: "Vibraphone, FM", player: "VIBES",
     line: [[0, 3, 2], [4, 5, 2], [8, 3, 2], [12, 6, 2]],
     level: -37, pan: -12, echo: 25, reverb: 50,
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "FLUTE", player: "FLUTE",
+    sound: "Flute, sampled", player: "FLUTE",
     line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
     phrases: "long", sings: "CROONER", level: -27, pan: 12, echo: 30, reverb: 55,
     moves: {shape: "vibrato", depth: 2},

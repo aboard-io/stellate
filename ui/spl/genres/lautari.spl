@@ -17,18 +17,18 @@ let genre = {
     plays: true, level: -7, reverb: 23,
   },
   bass: {
-    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    sound: "Upright bass, sampled", player: "UPRIGHT",
     line: [[0, 1, 8], [8, 5, 8]],
     level: 18, reverb: 23,
   },
   chords: {
-    sound: "FIDDLE", player: "FIDDLE",
+    sound: "Fiddle, sampled", player: "FIDDLE",
     line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
     level: -1, dark: 1, pan: 1, chorus: 20, echo: 10, reverb: 31,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "VOX LEAD",
+    sound: "Lead singer, sung",
     line: [[0, 8, 2], [2, 9, 2], [4, 8, 2], [6, 6, 2], [8, 5, 2], [10, 4, 2], [12, 5, 2], [14, 6, 2]],
     phrases: "long", in_thirds: false, sings: "THROAT", level: -11, dark: 2, pan: 12, chorus: 0,
     echo: 15, reverb: 35, moves: none,

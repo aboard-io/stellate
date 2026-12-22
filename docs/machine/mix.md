@@ -1,10 +1,10 @@
 # Effects and the mix
 
-This page covers what happens to a track after its voices: the inserts, the strip, the groups, the three send effects and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the DSP-88, and the desk with its master section is the MXA-88.
+This page covers what happens to a track after its voices: the inserts, the strip, the groups, the three send effects and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
 
 To write an effect of your own, open [Write an effect](../../ui/docs/effects.md).
 
-## 3. The DSP-88: three send effects
+## 3. The effects processor: three send effects
 
 A song has three send slots, A, B and C, in `song.fx`. Every track, group and drum pad has a send level to each. A slot's output goes to the master through its RETURN.
 
@@ -13,7 +13,7 @@ A song has three send slots, A, B and C, in `song.fx`. Every track, group and dr
 | `type` | the list below | OFF | which effect |
 | `p` | four values, 0 to 100 | 50 | the effect's settings |
 | `ret` | 0 to 100 | set by the preset | RETURN, a gain of 1.4 at 100 |
-| `feed` | 0 to 100 | 0 | how much goes into the next slot ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) |
+| `feed` | 0 to 100 | 0 | how much goes into the next slot ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) |
 | `sync` | 0 or 1 | 1 for the echoes, else 0 | take the time or rate from the tempo |
 | `div` | a place in the list | 1/8 for the echoes, 1/4 for the others | the synced time |
 
@@ -30,7 +30,7 @@ The echoes sync to 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 or 1 BAR.
 | ECHO | TIME | FEEDBACK | TONE | WOW | 60 to 960 ms free, feedback to 85%, tone 1.5 to 15.5 kHz |
 | PING-PONG | TIME | FEEDBACK | TONE | SPREAD | as ECHO |
 | TAPE ECHO | TIME | FEEDBACK | TONE | WOW | feedback to 95%, tone 1.2 to 8.2 kHz |
-| ENSEMBLE | RATE | DEPTH | WIDTH | TONE | tone 2 to 18 kHz; rate by revision ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) |
+| ENSEMBLE | RATE | DEPTH | WIDTH | TONE | tone 2 to 18 kHz; rate by revision ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) |
 | FLANGER | RATE | DEPTH | FEEDBACK | MANUAL | rate 0.05 to 3.05 Hz, depth 0.5 to 3.5 ms, manual 1 to 7 ms, feedback to 90% |
 | PHASER | RATE | DEPTH | FEEDBACK | STAGES | rate 0.05 to 4.05 Hz, 2 to 10 stages, feedback to 70% |
 | CRUSHER | BITS | RATE | DRIVE | TONE | 12 to 2 bits, each sample held up to 25 samples, drive 1 to 11 times, tone 1.2 to 17.2 kHz |
@@ -45,7 +45,7 @@ Presets for a slot are in `ui/presets/fx.json`. Whole chains, with a sound, inse
 
 Code: `Fx.cpp`, `Reverb.cpp` and `FxPack.cpp` in `src/stellate88`; the names and settings are `M.FX_TYPES` and `M.FX_PARAMS` in `ui/model.js`. Tests: `tests/s88fxchain.cpp`, `tests/s88fxcost.mjs`, `tests/s88fxpack.cpp`.
 
-### 3.1 The chain, WIDTH and the DSP-88's revisions
+### 3.1 The chain, WIDTH and the effects processor's revisions
 
 **The chain.** `song.fxOrder` lists the slots in the order they run; without it they run A, B, C. A slot sends FEED of its output into the next slot that is on. A slot that is OFF is passed over, and the last slot feeds nothing. FEED is taken before the RETURN, so an effect with its RETURN at 0 can still feed the next one.
 
@@ -204,7 +204,7 @@ Each track is one chip, and the converter is the last thing the chip does before
 | value | what it is |
 |---|---|
 | CLEAN | no converter; the default |
-| PERIOD | the ISD-88's 16-bit converter |
+| PERIOD | the sound engine's 16-bit converter |
 | 8-BIT | the older ISD-86's 8-bit converter |
 
 ```spl
@@ -259,7 +259,7 @@ A track's sound goes through its strip in this order:
 | 7 | trim: the patch's own gain, -24 to +24 dB, and loudness compensation | `patch.gain`, `mix.comp` |
 | 8 | a TRANSITION, when it is on this track alone | |
 | 9 | PLACE ([section 67](#67-place-a-track-in-the-space-around-you)) | `place` |
-| 10 | WIDTH ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) | `width` |
+| 10 | WIDTH ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) | `width` |
 | 11 | level, pan, mute and the sends | `level`, `pan`, `mute`, `sends`, `sendPre` |
 | 12 | out, to the master or a group | `out` |
 
@@ -287,7 +287,7 @@ A track holds three inserts, a group holds three, and a pad strip holds one. A L
 
 Settings glide across a block, and a change of type fades in from dry. An insert that needs memory plays dry until the memory is ready. A song with a single `insert` field loads it as the first insert.
 
-A track's inserts and the three sends share the DSP-88's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
+A track's inserts and the three sends share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
 The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a group, `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
 
@@ -416,7 +416,7 @@ A song that names DIMENSION gets SPACE.
 
 ### The send effects as inserts
 
-Twelve of the send types also work as inserts, with the settings of [section 3](#3-the-dsp-88-three-send-effects) and a MIX. An echo's TIME is always a synced division, 1/4 by default.
+Twelve of the send types also work as inserts, with the settings of [section 3](#3-the-effects-processor-three-send-effects) and a MIX. An echo's TIME is always a synced division, 1/4 by default.
 
 | insert | mix | settings |
 |---|---|---|
@@ -437,7 +437,7 @@ Twelve of the send types also work as inserts, with the settings of [section 3](
 
 | insert | settings | ranges | more |
 |---|---|---|---|
-| USER | P1 to P16, 50 each | the program's own | [section 49](microcode.md#49-the-dsp-88s-microcode) |
+| USER | P1 to P16, 50 each | the program's own | [section 49](microcode.md#49-the-effects-processors-microcode) |
 | CONVOLVER, mix 30 | PRE-DELAY 0, DECAY 100, LOW CUT 0, HIGH CUT 100 | HOLLOW ROOM, SHEET, COIL, BOX 1X12, BOX 4X12, or a sample up to 8 s; pre-delay to 250 ms; cuts 20 Hz to 1 kHz and 1 to 20 kHz | [section 49.6](microcode.md#496-spectra-and-convolution) |
 | FIR ECHO | DELAY 96 MS, FEEDBACK 50, LEVEL 60, INVERT OFF | CLEAR, DARK, WARM, THIN, HOLLOW, OWN; 16 to 240 ms in steps of 16 | [section 62](voices.md#62-the-vintage-sample-path) |
 

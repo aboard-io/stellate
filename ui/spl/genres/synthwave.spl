@@ -26,12 +26,12 @@ let genre = {
     level: 2,
   },
   chords: {
-    sound: {"POLY SYNTH": 3, "CHORUS PAD": 2, "STRING MACHINE": 2}, player: "POLY",
+    sound: {"Poly synth": 3, "Chorus pad": 2, "String machine": 2}, player: "POLY",
     line: [[0, 3, 8], [8, 4, 8]],
     level: -16, chorus: 40, echo: 30, reverb: 55, moves: none,
   },
   lead: {
-    sound: {"SAW LEAD": 4, "SQUARE LEAD": 1, "POLY BRASS": 1},
+    sound: {"Saw lead": 4, "Square lead": 1, "Poly brass": 1},
     line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 2, 4]],
     phrases: "long", level: -6, dark: 0, pan: 12, chorus: 0, echo: 45, reverb: 50,
     effect: {type: "chorus", amount: 40, mix: 60}, grows: {type: "BBD", low: 8, high: 19},

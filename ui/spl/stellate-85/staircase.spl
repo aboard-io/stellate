@@ -1,0 +1,26 @@
+# @title Staircase
+# @about Two tracks chase each other up and down in D minor, a bar apart. Only a wood block keeps time, and there is one word
+use "s85"
+
+let climb = "d4 e4 f4 g4 a4 f4 d5 a4 bb4 g4 e5 bb4 a4 g4 f4 e4"
+let turn = "f4 a4 d5 f5 e5 c#5 a4 g4 f4 g4 a4 f4 e4 a4 g4 e4"
+let fall = "d5 c5 bb4 a4 bb4 a4 g4 f4 g4 f4 e4 d4 c#4 e4 a4 g4"
+let up = "f4 g4 a4 bb4 c5 a4 f5 c5 d5 bb4 g5 d5 c5 bb4 a4 g4"
+let sky = "a4 c5 f5 a5 g5 e5 c5 bb4 a4 bb4 c5 a4 g4 c5 bb4 g4"
+let climb2 = "d3 e3 f3 g3 a3 f3 d4 a3 bb3 g3 e4 bb3 a3 g3 f3 e3"
+let turn2 = "f3 a3 d4 f4 e4 c#4 a3 g3 f3 g3 a3 f3 e3 a3 g3 e3"
+let fall2 = "d4 c4 bb3 a3 bb3 a3 g3 f3 g3 f3 e3 d3 c#3 e3 a3 g3"
+let up2 = "f3 g3 a3 bb3 c4 a3 f4 c4 d4 bb3 g4 d4 c4 bb3 a3 g3"
+let sky2 = "a3 c4 f4 a4 g4 e4 c4 bb3 a3 bb3 c4 a3 g3 c4 bb3 g3"
+
+let piece = piece85("STAIRCASE", 96,
+  [sound85("PLUCK", 14), sound85("HARP", 13), sound85("CHOIR", 9), sound85("WOOD SHOP", 11)],
+  [
+    pattern85(64, notes85(1, climb + " " + turn + " " + fall + " " + climb), notes85(1, "~@16 " + climb2 + " " + turn2 + " " + fall2), [], hits85(64, "b... .... b... ....")),
+    pattern85(64, notes85(1, up + " " + sky + " " + fall + " " + turn), notes85(1, climb2 + " " + up2 + " " + sky2 + " " + fall2) + notes85(8, "d2 a2 | f2 c3 | f2 c2 | g2 a2"),
+      said85(notes85(16, "a3 c4 a3 c#4"), "ah - ah -"), hits85(64, "b...b.b.")),
+    pattern85(64, notes85(1, climb + " " + turn + " " + up + " " + fall) + notes85(16, "f5 a5 a5 f5"), notes85(4, "d3 a2 f2 g2 | a2 d3 c#3 a2 | f2 a2 bb2 c3 | bb2 g2 a2 a2"),
+      said85(notes85(16, "d3,a3 a2,a3 f3,c4 g3,bb3"), "high- er high- er"), hits85(64, "b...b.b. b..bb.b.")),
+    pattern85(16, notes85(16, "d4,a4,d5,f#5"), notes85(16, "d2,a2,d3,f#3"), said85(notes85(16, "d3,a3"), "ah"), hits85(16, "m..............."))
+  ],
+  [0, 1, 0, 2, 3])

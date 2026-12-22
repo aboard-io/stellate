@@ -1,0 +1,366 @@
+{
+ "about": "A pattern is a list of notes that a track plays, step by step. These commands make, name and divide patterns, write and change their notes, and choose which pattern plays in each section.",
+ "intro": "Most commands here act on the pattern shown now: the current pattern of the selected track. Use `track.select` first, and `pattern.launch` to choose another pattern of that track.\n\nTracks, patterns, sections, steps and notes are counted from 0. A step is a sixteenth note while the track's division is 1/16, and a bar of 4/4 then has 16 steps. A note is a map. `s` is its first step, `l` its length in steps and `v` its velocity. `n` is its key, where 60 is middle C. On a drum track `n` is the pad, 0 to 7. [Notes and the note editor](../notes.md) lists every field.\n\nThe commands that start with `roll` and `notes.view` change what the note editor shows. They do not change the song. The commands that start with `step` need a track in MONO. The commands that start with `phrase` need a melodic track, and they count bars from 1.",
+ "guide": ["notes", "rhythm", "timeline", "counterpoint"],
+ "args": {
+  "t": "The track, counted from 0.",
+  "k": "The section of the song, counted from 0.",
+  "i": "The note, counted from 0 in the pattern's list of notes.",
+  "s": "The step, counted from 0. It is inside the pattern.",
+  "pad": "The pad of a drum track, counted from 0. Without it, the command acts on the selected pad.",
+  "alone": "`true` changes this section only: the section gets a scene of its own. `false`, or leaving it out, changes the scene, so every section that plays it changes.",
+  "bar": "The bar of the pattern where the span starts, counted from 1. Without it, the span starts at bar 1.",
+  "from": "The step where the span starts, counted from 0. It is used in place of `bar`.",
+  "steps": "The length of the span in steps. It is used in place of `bars`.",
+  "a": "The rhythm at the start of the syncopation axis: `\"METRIC\"`, `\"SYNC\"`, `\"EUCLID 5\"`, `\"EUCLID 5 2\"` with a turn of 2 steps, or `\"PATTERN B\"` for the hits of a pattern of this track. Without it, `\"METRIC\"`.",
+  "b": "The rhythm at the end of the syncopation axis, written as `a` is. Without it, `\"SYNC\"`.",
+  "n": "On a melodic track, the key whose hits are written. Without it, the lowest key in the pattern, or the root of the song's key near C3 when the pattern is empty."
+ },
+ "commands": {
+  "cell.copyNotes": {
+   "about": "Copies the pattern that a track plays in a section, and opens the copy in the note editor. The section plays the copy from then on, and the other sections keep the original.",
+   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
+   "needs": "a pattern in that section, and fewer than 64 patterns on the track. An audio track has none to copy",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\ncell.copyNotes k=0 t=2",
+   "see": ["cell.editNotes", "cell.newNotes", "pattern.dup"]
+  },
+  "cell.editNotes": {
+   "about": "Opens the pattern that a track plays in a section in the note editor, and selects the track. A change to the notes is heard everywhere the pattern plays.",
+   "args": { "pad": "The pad to select on a drum track, 0 to 7. Do not give it together with `lane`.", "lane": "The automation lane of the pattern to show, counted from 0. Without it, the notes show." },
+   "needs": "a pattern in that section, on a track that is not an audio track",
+   "example": "cell.editNotes k=0 t=2",
+   "see": ["cell.copyNotes", "cell.newNotes", "pattern.launch"]
+  },
+  "cell.newNotes": {
+   "about": "Adds an empty pattern to a track, puts it in a section and opens it in the note editor. The pattern is as long as the section, up to 64 steps, and repeats if the section is longer.",
+   "changes": "the track's list of patterns, its current pattern, and the scene of the section",
+   "needs": "fewer than 64 patterns on the track, and room for a scene when `alone` is `true`. A song holds 64 scenes",
+   "example": "cell.newNotes k=0 t=5",
+   "see": ["cell.copyNotes", "cell.set", "pattern.new"]
+  },
+  "cell.pad": {
+   "about": "Silences one pad of a drum track in a section, or plays it again if it was silent. The notes stay in the pattern.",
+   "args": { "alone": "`true` changes this section only: the section gets a scene of its own. `false` changes every section that plays the same scene.", "pad": "The pad, 0 to 7." },
+   "changes": "the scene's list of silent pads, `padMute`, where each pad is one bit",
+   "needs": "a track in DRUMS",
+   "example": "cell.pad k=0 t=0 pad=3 alone=false",
+   "see": ["cell.set", "drum-kits"]
+  },
+  "cell.set": {
+   "about": "Chooses the pattern that a track plays in a section, or makes the track rest there.",
+   "args": { "p": "The pattern, counted from 0. -1 makes the track rest." },
+   "ranges": { "p": "-1, or a pattern of the track" },
+   "changes": "the scene of the section. With `alone=true`, the song gets a new scene",
+   "example": "cell.set k=0 t=5 p=-1",
+   "see": ["cell.pad", "cell.newNotes", "pattern.queue"]
+  },
+  "note.add": {
+   "about": "Adds one or more notes to the pattern shown now. The notes that are there stay, unless `mono` is `true`.",
+   "args": {
+    "notes": "The notes: a list of maps. Each needs `s`, 0 to 255, and `n`, 0 to 127. `l` is 1 and `v` is 100 when they are left out.",
+    "mono": "`true` first removes the notes that start on the step of the first new note. Without it, nothing is removed.",
+    "words": "The words the notes sing: one string with a space between syllables, or a list with a syllable for each note. Notes that start together share a syllable."
+   },
+   "changes": "the pattern's list of notes",
+   "errors": "`note.add REFUSED` when the list is empty or a step or key is out of range. `DRUM HITS SING NO WORDS` when `words` is given on a drum track",
+   "notes": "A note past the end of the pattern is kept, and it plays only when the pattern is made longer.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 63, l: 4}, {s: 8, n: 67, l: 8, v: 80}]",
+   "see": ["note.edit", "note.remove", "phrase.put", "notes#in-spl"]
+  },
+  "note.edit": {
+   "about": "Moves a note to another step or key, or changes its length. What is left out stays as it was.",
+   "args": {
+    "s": "The new first step. A step past the end of the pattern becomes the last step.",
+    "n": "The new key, 0 to 127, or the pad, 0 to 7, on a drum track.",
+    "l": "The new length in steps, 1 or more."
+   },
+   "errors": "`note.edit REFUSED` when the pattern has no note `i`",
+   "example": "track.select t=1\nnote.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]\nnote.edit i=1 s=10 l=2",
+   "see": ["note.add", "note.remove", "notes.transpose"]
+  },
+  "note.lead": {
+   "about": "Sets how long before its beat a sung note starts its consonants, so that the vowel falls on the beat.",
+   "args": { "value": "The time before the beat. -1 gives the consonants the time they need, which is the default." },
+   "ranges": { "value": "-1 to 400 ms" },
+   "changes": "the field `cl` of the note",
+   "needs": "a melodic track",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 8}] words=\"stay\"\nnote.lead i=0 value=80",
+   "see": ["note.word", "note.add", "words.set"]
+  },
+  "note.remove": {
+   "about": "Removes one note from the pattern shown now, and clears the selection of notes. The notes after it in the list move down by one place.",
+   "errors": "`note.remove REFUSED` when the pattern has no note `i`",
+   "example": "track.select t=1\nnote.add notes=[{s: 0, n: 36, l: 4}, {s: 8, n: 43, l: 4}]\nnote.remove i=1",
+   "see": ["note.add", "note.edit", "pattern.clear"]
+  },
+  "note.word": {
+   "about": "Sets the syllable that one note sings, or the exact sounds it sings.",
+   "args": { "value": "The syllable, up to 24 characters. A hyphen after it joins it to the next note. Sounds go between slashes as ARPAbet symbols: `\"/HH AY1/\"`." },
+   "changes": "the field `w` of the note, or `ph` for sounds",
+   "needs": "a melodic track",
+   "example": "track.select t=6\nnote.add notes=[{s: 0, n: 60, l: 4}, {s: 4, n: 62, l: 4}]\nnote.word i=0 value=\"hel-\"\nnote.word i=1 value=\"lo\"",
+   "see": ["note.add", "note.lead", "words.set"]
+  },
+  "notes.abc": {
+   "about": "Copies the pattern to the clipboard as music in ABC notation, with the tempo and key of the song.",
+   "needs": "a melodic track",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nnotes.abc",
+   "see": ["notes.svg", "scores"]
+  },
+  "notes.svg": {
+   "about": "Saves the pattern as a drawn score, in an SVG file with the name of the pattern.",
+   "needs": "a melodic track",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nnotes.svg",
+   "see": ["notes.abc", "scores"]
+  },
+  "notes.transpose": {
+   "about": "Moves the selected notes up or down by a number of semitones. With no selection, it moves every note of the pattern.",
+   "args": { "d": "The number of semitones. A negative number moves the notes down. A key stops at 0 or 127." },
+   "errors": "`DRUM HITS DO NOT TRANSPOSE` on a drum track",
+   "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\nnotes.transpose d=5",
+   "see": ["phrase.move", "note.edit"]
+  },
+  "notes.view": {
+   "about": "Chooses how the note editor shows a melodic pattern.",
+   "args": { "v": "0 is the piano roll, 1 is one column for each step with its note, slide and accent, and 2 is a staff." },
+   "ranges": { "v": "0 to 2" },
+   "errors": "`THE STEPS VIEW IS FOR MONO TRACKS` when `v` is 1 on another kind of track. `DRUM TRACKS USE THE DRUM GRID` on a drum track",
+   "example": "track.select t=1\nnotes.view v=1",
+   "see": ["roll.fold", "roll.zoom"]
+  },
+  "pattern.clear": {
+   "about": "Removes every note, automation lane and SUB from the pattern shown now. The pattern keeps its name, its length and its mangles.",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\npattern.clear",
+   "see": ["pattern.delete", "note.remove", "phrase.move"]
+  },
+  "pattern.delete": {
+   "about": "Deletes the pattern shown now. A section that played it has a rest for this track, and the pattern before it becomes the current one.",
+   "needs": "a second pattern on the track, because a track keeps at least one",
+   "example": "track.select t=2\npattern.new\npattern.delete",
+   "see": ["pattern.clear", "pattern.new"]
+  },
+  "pattern.dup": {
+   "about": "Copies the pattern shown now, puts the copy after it and makes the copy current. The name of the copy is the old name with a plus sign.",
+   "needs": "fewer than 64 patterns on the track",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\npattern.dup\nsay song.tracks[2].patterns[1].name",
+   "see": ["pattern.new", "cell.copyNotes"]
+  },
+  "pattern.launch": {
+   "about": "Chooses the pattern that the selected track plays and that the note editor shows. While the song is stopped the pattern changes at once, and while it plays the pattern changes at the next bar.",
+   "args": { "i": "The pattern of the selected track, counted from 0." },
+   "example": "track.select t=2\npattern.dup\npattern.launch i=0",
+   "see": ["pattern.queue", "pattern.new", "cell.set"]
+  },
+  "pattern.len": {
+   "about": "Sets the length of the pattern shown now. The pattern repeats when it reaches its end.",
+   "args": { "value": "The number of steps, a whole number. A number out of range becomes the nearest end of the range." },
+   "units": { "value": "steps" },
+   "notes": ["Notes past the new end stay in the pattern and do not play. They play again when the pattern is made longer.", "A SUB that goes past the new end is cut there, and one that starts past it is removed."],
+   "example": "track.select t=1\npattern.len value=12",
+   "see": ["pattern.new", "rhythm"]
+  },
+  "pattern.name": {
+   "about": "Renames the pattern shown now.",
+   "args": { "value": "The new name, a string of 1 to 16 characters." },
+   "ranges": { "value": "1 to 16 characters" },
+   "notes": "A name longer than 16 characters changes nothing, and no error is given.",
+   "example": "track.select t=1\npattern.name value=\"VERSE\"",
+   "see": ["pattern.new", "track.rename"]
+  },
+  "pattern.new": {
+   "about": "Adds an empty pattern at the end of the track's list and makes it current. It has the length of the pattern shown before, and the next free letter as its name.",
+   "needs": "fewer than 64 patterns on the track",
+   "example": "track.select t=2\npattern.new",
+   "see": ["pattern.dup", "pattern.name", "cell.newNotes"]
+  },
+  "pattern.queue": {
+   "about": "Chooses the pattern that any track plays, without selecting the track. While the song plays, the pattern changes at the next bar.",
+   "args": { "value": "The pattern of that track, counted from 0." },
+   "ranges": { "value": "a pattern of the track" },
+   "example": "track.select t=2\npattern.new\ntrack.select t=0\npattern.queue t=2 value=0",
+   "see": ["pattern.launch", "cell.set"]
+  },
+  "phrase.fugue": {
+   "about": "Writes a fugue from a figure that is already in a track, with one voice on each of two to four melodic tracks. A fugue longer than four bars gets more patterns, named FUGUE 2, FUGUE 3 and so on, and a section for each.",
+   "args": {
+    "voices": "The number of voices. Without it, 3.",
+    "stage": "How far the fugue goes: 1 the subject, 2 the answer, 3 the countersubject, 4 the episode, 5 the stretto, 6 the close. Without it, 6.",
+    "tracks": "The tracks of the voices, counted from 0, each once. The first one holds the figure. Without it, the track `t` and then the other melodic tracks in order.",
+    "develop": "`true` adds the HUMANIZE mangle to each voice, and a DEVELOP mangle that varies the episode every second time. It acts only when `stage` is 6.",
+    "t": "The track that holds the figure, counted from 0. Without it, the selected track.",
+    "bars": "The length of the figure in bars. Without it, 1."
+   },
+   "ranges": { "voices": "2 to 4", "stage": "1 to 6", "tracks": "2 to 4 tracks" },
+   "changes": "the patterns of the voices, whose old notes are removed, and the sections from the chosen one on",
+   "errors": "`HAS NO NOTES: A FUGUE WANTS A FIGURE THERE` when the span is empty. Write a figure first, for example with `phrase.put`",
+   "notes": "The transport stops first when the fugue is longer than four bars.",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb d [g3 c4]\"\nphrase.fugue voices=3",
+   "see": ["phrase.put", "phrase.move", "counterpoint"]
+  },
+  "phrase.move": {
+   "about": "Changes a span of notes as a whole: transposes it, turns it upside down or backwards, adds a voice above it, or removes it.",
+   "args": {
+    "how": "`\"up\"` and `\"down\"` move by semitones, `\"oct\"` by octaves and `\"step\"` by steps of the scale. `\"inv\"` turns the line upside down, `\"rev\"` plays it backwards, `\"harm\"` adds a second voice above, and `\"del\"` removes the notes.",
+    "by": "How far to move. Without it, 1. For `\"harm\"` it is the interval of the second voice, where 3 is a third, and a third is the default.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "bars": "The length of the span in bars. Without `bars` and `steps`, the span goes to the end of the pattern."
+   },
+   "ranges": { "how": "up, down, oct, step, inv, rev, harm, del" },
+   "errors": "`HAS NO NOTES` when the span is empty. `A DRUM TRACK: A PHRASE WANTS A MELODIC ONE` on a drum track",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g c5\"\nphrase.move how=\"harm\" by=3",
+   "see": ["phrase.put", "phrase.fugue", "notes.transpose"]
+  },
+  "phrase.put": {
+   "about": "Writes a line of notes, typed as text, into a pattern. The notes that were in the span are replaced, and the pattern grows by whole bars when the line needs more room.",
+   "args": {
+    "text": "The line. The places in a bar share its length equally, so `c4 eb g bb` is four beats. `[a b]` divides one place, `[c,eb,g]` sounds together, `~` rests, `c@2` takes two places, and a bar line starts the next bar.",
+    "style": "How the line is written: `\"notes\"`, `\"intervals\"`, where each note is told from the one before, or `\"tracker\"`, one word for each step. Without it, the style that the REPL uses, which starts as `\"notes\"`.",
+    "t": "The track, counted from 0. Without it, the selected track.",
+    "bars": "The length of the span in bars. Without `bars` and `steps`, the span is as long as the line."
+   },
+   "ranges": { "style": "notes, intervals, tracker" },
+   "changes": "the notes in the span, and the length of a pattern that is too short",
+   "errors": "The message names the word that cannot be read, such as `WORD 3`. `A PATTERN HAS 64 STEPS (4 BARS) AT MOST` when the span ends past bar 4. Write the rest in a new pattern",
+   "example": "track.select t=2\nphrase.put text=\"c4 eb g [bb c5]\" bar=1",
+   "see": ["phrase.move", "phrase.fugue", "note.add", "repl"]
+  },
+  "rhythm.density": {
+   "about": "Adds one hit to a pad or key, or takes one away. The other hits stay where the rhythm cube allows.",
+   "args": { "d": "A negative number takes a hit away. Any other number adds one. The size does not matter: each call changes one hit." },
+   "ranges": { "d": "-1 or 1" },
+   "errors": "`THE ROW HAS NO HITS` when there is none to take away. `EVERY STEP OF THE ROW HITS` when there is no room for another",
+   "example": "rhythm.make x=32 pad=0\nrhythm.density d=1 pad=0",
+   "see": ["rhythm.make", "rhythm.feel"]
+  },
+  "rhythm.feel": {
+   "about": "Sets the timing and velocity of every note in the pattern from a feel, or from a mix of two feels.",
+   "args": {
+    "a": "The feel: `\"STRAIGHT\"`, `\"SWING\"` with late and softer off-steps, `\"PUSH\"` with early ones, `\"LAID BACK\"` behind the beat, or `\"ACCENT\"` with louder strong steps.",
+    "b": "A second feel to mix with the first. Without it, only `a` is used.",
+    "f": "How much of `b` is in the mix. Without it, 0."
+   },
+   "ranges": { "a": "STRAIGHT, SWING, PUSH, LAID BACK, ACCENT", "b": "STRAIGHT, SWING, PUSH, LAID BACK, ACCENT", "f": "0 to 100%" },
+   "changes": "the fields `o` and `v` of each note. The velocities that were there are lost",
+   "errors": "`THE PATTERN HAS NO NOTES` when the pattern is empty",
+   "notes": "The swing of the song is added to the feel.",
+   "example": "rhythm.make x=127 pad=3\nrhythm.feel a=\"SWING\"",
+   "see": ["rhythm.make", "song.swing"]
+  },
+  "rhythm.make": {
+   "about": "Writes the hits of one pad, or of one key, from a place in the rhythm cube. The hits that were there are replaced.",
+   "args": {
+    "x": "The density: 0 is no hits, 32 is 4 hits in 16 steps, and 127 is a hit on every step.",
+    "y": "The syncopation, from the rhythm `a` at 0 to the rhythm `b` at 127. Without it, 0.",
+    "z": "The turn: how far the rhythm is moved later, where 8 is one step of 16. Without it, 0."
+   },
+   "ranges": { "x": "0 to 127", "y": "0 to 127", "z": "0 to 127" },
+   "errors": "A message that starts `A CORNER IS METRIC, SYNC, EUCLID K (TURN)` when `a` or `b` is not a rhythm",
+   "example": "rhythm.make x=32 pad=0\nrhythm.make x=24 y=127 pad=2",
+   "see": ["rhythm.density", "rhythm.path", "rhythm.feel", "cubes"]
+  },
+  "rhythm.path": {
+   "about": "Writes the hits of one pad, or of one key, with a different place in the rhythm cube for each bar. A pad shorter than two bars is made four bars long.",
+   "args": {
+    "places": "Two or more places, each a map with `x`, `y` and `z` from 0 to 127, and `time`, the milliseconds since the place before. They are spread over the bars.",
+    "sweep": "`true` moves from the density now to the far end, one place for each bar, and `places` is not used."
+   },
+   "needs": "on a melodic track, a pattern of two bars or more",
+   "example": "rhythm.make x=32 pad=3\nrhythm.path pad=3 sweep=true",
+   "see": ["rhythm.make", "rhythm.density"]
+  },
+  "rhythm.show": {
+   "about": "Shows the rhythm cube in the note editor of the full machine, or hides it if it shows.",
+   "example": "rhythm.show",
+   "see": ["rhythm.make", "cubes"]
+  },
+  "roll.chord": {
+   "about": "Chooses what the drawing tool of the note editor adds at each click: one note or a chord. It also selects the drawing tool.",
+   "args": { "value": "0 is one note, 1 a triad, 2 a seventh, 3 a suspended fourth, 4 an open triad, 5 an octave and 6 a power chord." },
+   "ranges": { "value": "0 to 6" },
+   "notes": "A track in MONO draws one note, and the other choices do nothing there.",
+   "example": "track.select t=2\nroll.chord value=1",
+   "see": ["roll.draw", "chords"]
+  },
+  "roll.draw": {
+   "about": "Selects the drawing tool of the note editor. A click then adds a note, or removes the note under it.",
+   "example": "roll.draw",
+   "see": ["roll.select", "roll.sub", "roll.chord"]
+  },
+  "roll.fold": {
+   "about": "Chooses which rows the note editor shows.",
+   "args": { "value": "0 is every row, 1 the notes of the scale, 2 the notes of the chord track and 3 the rows that have notes." },
+   "ranges": { "value": "0 to 3" },
+   "example": "track.select t=2\nroll.fold value=1",
+   "see": ["roll.zoom", "notes.view"]
+  },
+  "roll.scrollx": {
+   "about": "Scrolls the note editor along the pattern.",
+   "args": { "by": "The number of steps. A negative number scrolls towards the start. The view stops at either end." },
+   "needs": "a view that is zoomed in along the steps",
+   "example": "roll.zoom axis=\"x\" d=1\nroll.scrollx by=4\nroll.zoom axis=\"x\" d=-1\n# The steps have their first width again.",
+   "see": ["roll.zoom"]
+  },
+  "roll.select": {
+   "about": "Selects the selection tool of the note editor. A drag then draws a box, and the notes in it are selected.",
+   "example": "roll.select",
+   "see": ["roll.draw", "sel.all"]
+  },
+  "roll.sub": {
+   "about": "Selects the SUB tool of the note editor. A drag then makes a SUB, a part of the pattern with versions that take turns.",
+   "example": "roll.sub",
+   "see": ["roll.draw", "sub.add"]
+  },
+  "roll.zoom": {
+   "about": "Makes the steps of the note editor wider or narrower, or its rows taller or shorter.",
+   "args": { "axis": "`\"x\"` for the steps, or `\"y\"` for the rows.", "d": "1 zooms in and -1 zooms out. The steps have 3 sizes and the rows have 4." },
+   "ranges": { "axis": "x, y", "d": "-1 or 1" },
+   "errors": "`roll.zoom REFUSED` at the largest or the smallest size",
+   "example": "roll.zoom axis=\"x\" d=1\nroll.zoom axis=\"x\" d=-1\n# The steps have their first width again.",
+   "see": ["roll.scrollx", "roll.fold"]
+  },
+  "step.accent": {
+   "about": "Turns the accent of a step on or off. An accent plays the step louder, with a sharper attack. An empty step gets a note with an accent, on the root of the key.",
+   "needs": "a track in MONO",
+   "changes": "the field `a` of the note",
+   "example": "track.select t=1\nstep.pitch s=0 n=36\nstep.accent s=0",
+   "see": ["step.slide", "step.velocity", "step.gate"]
+  },
+  "step.gate": {
+   "about": "Adds a note to an empty step, or removes the note of a step that has one. The new note takes the key of the note before it, or the root of the song's key when there is none.",
+   "needs": "a track in MONO",
+   "example": "track.select t=1\nstep.pitch s=0 n=43\nstep.gate s=4",
+   "see": ["step.pitch", "step.tie", "step.accent"]
+  },
+  "step.pitch": {
+   "about": "Sets the key of a step, and adds a note if the step is empty.",
+   "args": { "n": "The key. 36 is C2, and a key out of range becomes the nearest end of the range." },
+   "ranges": { "n": "24 to 84" },
+   "needs": "a track in MONO",
+   "example": "track.select t=1\nstep.pitch s=0 n=36\nstep.pitch s=6 n=48",
+   "see": ["step.gate", "step.slide", "note.edit"]
+  },
+  "step.slide": {
+   "about": "Turns the slide of a step on or off. A slide glides into the note from the one before. An empty step gets a note with a slide, on the root of the key.",
+   "needs": "a track in MONO",
+   "changes": "the field `g` of the note",
+   "example": "track.select t=1\nstep.pitch s=0 n=36\nstep.pitch s=1 n=48\nstep.slide s=1",
+   "see": ["step.tie", "step.accent", "acid"]
+  },
+  "step.tie": {
+   "about": "Ties a step into the next one, so that its note is 2 steps long. A note that is longer than 1 step is made 1 step long again.",
+   "needs": "a track in MONO",
+   "changes": "the length of the note",
+   "example": "track.select t=1\nstep.pitch s=0 n=36\nstep.tie s=0",
+   "see": ["step.gate", "step.slide"]
+  },
+  "step.velocity": {
+   "about": "Sets the velocity of the note on a step: how hard it is played.",
+   "args": { "v": "The velocity." },
+   "ranges": { "v": "1 to 127" },
+   "needs": "a track in MONO, and a note on the step",
+   "errors": "`A MONO STEP WITH A NOTE` when the step is empty or the track is not in MONO",
+   "example": "track.select t=1\nstep.pitch s=0 n=36\nstep.velocity s=0 v=70",
+   "see": ["step.accent", "note.add"]
+  }
+ }
+}
