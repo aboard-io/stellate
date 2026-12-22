@@ -256,8 +256,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.note0 = c.note;
     }
     const HornDef& H = *S.h;
-    // the fitted constants (FitTables.h, docs/FIT.md): lines over the model's range, read at the note's start key
-    const double fx = double(S.note0 - H.lo) / double(H.hi - H.lo);
+    // the fitted constants (FitTables.h, docs/FIT.md): lines over the range, read at the key sounding
+    const double fx = double(c.note - H.lo) / double(H.hi - H.lo);
     const auto fit = [&](const fitted::Line (&t)[5]) { return fitted::at(t[model], fx); };
     const double fPm = FITP("pm", fit(fitted::BRASS_PM)), fSteep = FITP("steep", fit(fitted::BRASS_STEEP));
     const double fPop = FITP("pop", fit(fitted::BRASS_POP)), fLipQ = FITP("lipq", fit(fitted::BRASS_LIPQ));
@@ -455,7 +455,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.kickK = rate(kT, fsR);
         S.lose = float(FITP("lose", 0.9)); S.loseK = rate(FITP("loset", H.slide ? .03 : .015), fsR);
         // (a trombonist's legato: a soft tongue between the notes, less as the slide smears)
-        if (H.slide && SL < 0.6f) { S.tau = 0.6f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
+        if (H.slide && SL < 0.6f) { S.tau = 0.95f * (1 - SL / 0.6f); S.tauT = 0; S.tauK = rate(0.012, fsR); }
     }
     // ---- the mute (MUTE: open, straight, cup, harmon) or the hand (the horn: out, in, stopped)
     const float MU = c.brassMute >= 0 ? c.brassMute : clip(o.snap / 100, 0, 1);

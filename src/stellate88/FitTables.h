@@ -7,29 +7,29 @@ namespace fitted {
 struct Line { float lo, hi; };
 
 // BRASS (Brass.cpp): trumpet, flugelhorn, trombone, horn, tuba
-constexpr Line BRASS_PM[5] = { { 0.7356f, 1.551f }, { 1.f, 1.f }, { 0.6997f, 1.363f }, { 1.176f, 1.27f }, { 1.f, 1.f } };
-constexpr Line BRASS_STEEP[5] = { { 0.6646f, 0.436f }, { 1.f, 1.f }, { 0.9712f, 0.3045f }, { 1.333f, 0.8575f }, { 1.f, 1.f } };
+constexpr Line BRASS_PM[5] = { { 0.7356f, 1.551f }, { 1.f, 1.f }, { 0.6997f, 1.363f }, { 1.273f, 1.183f }, { 1.f, 1.f } };
+constexpr Line BRASS_STEEP[5] = { { 0.6646f, 0.436f }, { 1.f, 1.f }, { 0.9712f, 0.3045f }, { 1.355f, 1.291f }, { 1.f, 1.f } };
 constexpr Line BRASS_POP[5] = { { 1.074f, 1.074f }, { 1.f, 1.f }, { 1.f, 1.f }, { 0.8601f, 0.8601f }, { 1.f, 1.f } };
-constexpr Line BRASS_LIPQ[5] = { { 1.977f, 1.977f }, { 1.f, 1.f }, { 2.515f, 2.515f }, { 1.932f, 1.932f }, { 1.f, 1.f } };
-constexpr Line BRASS_WIDTH[5] = { { 1.808f, 1.122f }, { 1.f, 1.f }, { 2.237f, 0.5069f }, { 1.887f, 1.887f }, { 1.f, 1.f } };
+constexpr Line BRASS_LIPQ[5] = { { 1.977f, 1.977f }, { 1.f, 1.f }, { 2.515f, 2.515f }, { 1.841f, 1.841f }, { 1.f, 1.f } };
+constexpr Line BRASS_WIDTH[5] = { { 1.808f, 1.122f }, { 1.f, 1.f }, { 2.237f, 0.5069f }, { 2.494f, 2.467f }, { 1.f, 1.f } };
 constexpr Line BRASS_BEAM[5] = { { 3.98f, 3.98f }, { 4.f, 4.f }, { 4.f, 4.f }, { 1.594f, 1.594f }, { 2.f, 2.f } };
 constexpr Line BRASS_HP[5] = { { 1.182f, 1.182f }, { 1.f, 1.f }, { 1.f, 1.f }, { 1.618f, 0.5f }, { 1.f, 1.f } };
-constexpr Line BRASS_AIR[5] = { { 2.979f, 2.979f }, { 1.f, 1.f }, { 2.38f, 2.38f }, { 1.839f, 1.839f }, { 1.f, 1.f } };
+constexpr Line BRASS_AIR[5] = { { 2.979f, 2.979f }, { 1.f, 1.f }, { 2.38f, 2.38f }, { 2.665f, 2.665f }, { 1.f, 1.f } };
 constexpr Line BRASS_HOLD[5] = { { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f }, { 1.843f, 1.843f }, { 1.f, 1.f } };
 constexpr Line BRASS_ACCENT[5] = { { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f }, { 3.f, 3.f }, { 1.f, 1.f } };
 constexpr Line BRASS_LENV[5] = { { 0.5525f, 0.5525f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.5151f, 0.5151f }, { 0.f, 0.f } };
-constexpr Line BRASS_AREAP[5] = { { 1.161f, 1.161f }, { 1.f, 1.f }, { 1.787f, 1.787f }, { 1.f, 1.f }, { 1.f, 1.f } };
-constexpr Line BRASS_CLOSE[5] = { { 0.007785f, 0.007785f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.7418f, 0.08429f }, { 0.f, 0.f } };
-constexpr Line BRASS_LEAK[5] = { { 1.489f, 1.489f }, { 0.f, 0.f }, { 1.157f, 1.157f }, { 0.0085f, 0.0085f }, { 0.f, 0.f } };
+constexpr Line BRASS_AREAP[5] = { { 1.161f, 1.161f }, { 1.f, 1.f }, { 1.787f, 1.787f }, { 1.249f, 1.249f }, { 1.f, 1.f } };
+constexpr Line BRASS_CLOSE[5] = { { 0.007785f, 0.007785f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.004023f, 0.004023f }, { 0.f, 0.f } };
+constexpr Line BRASS_LEAK[5] = { { 1.489f, 1.489f }, { 0.f, 0.f }, { 1.157f, 1.157f }, { 1.206f, 1.206f }, { 0.f, 0.f } };
 constexpr Line BRASS_LIPHOLD[5] = { { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.3821f, 0.3821f }, { 0.f, 0.f } };
 constexpr Line BRASS_RADS[5] = { { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { -0.07128f, -0.07128f }, { 0.f, 0.f } };
-constexpr Line BRASS_PMV[5] = { { 2.f, 2.f }, { 0.f, 0.f }, { 2.479f, 2.479f }, { 0.f, 0.f }, { 0.f, 0.f } };
-constexpr Line BRASS_LVLV[5] = { { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f } };
+constexpr Line BRASS_PMV[5] = { { 2.f, 2.f }, { 0.f, 0.f }, { 2.479f, 2.479f }, { 1.194f, 1.194f }, { 0.f, 0.f } };
+constexpr Line BRASS_LVLV[5] = { { 0.f, 0.f }, { 0.f, 0.f }, { 0.f, 0.f }, { 0.4792f, 0.4792f }, { 0.f, 0.f } };
 constexpr float BRASS_TUNE[5][48] = {
     { -15.7f, -15.f, -14.8f, -13.8f, -12.6f, -12.1f, -12.f, -8.5f, -8.6f, -7.8f, -7.5f, -7.2f, -6.4f, -5.6f, -4.5f, -4.5f, -4.1f, -3.9f, -4.f, -1.4f, -3.6f, -2.6f, -4.4f, -4.4f, -4.7f, -6.5f, -5.6f, -6.1f, -7.4f, -8.f, -8.f, -2.f, 5.8f, 6.6f, 12.5f, 13.2f, 10.7f, 8.7f, 1.7f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f, 0.1f },
     { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f },
     { -22.4f, -22.7f, -21.6f, -20.7f, -20.f, -21.1f, -20.2f, -14.3f, -14.3f, -14.7f, -14.4f, -14.3f, -14.9f, -14.4f, -11.7f, -11.1f, -10.9f, -10.6f, -10.3f, -8.8f, -9.1f, -8.9f, -9.2f, -8.3f, -8.7f, -10.f, -7.5f, -7.7f, -8.3f, -9.f, -11.1f, -10.7f, -11.2f, -12.5f, -13.4f, -15.3f, -14.6f, -12.1f, -12.9f, -11.9f, -7.2f, -6.3f, -3.3f, 68.5f, 68.5f, 68.5f, 68.5f, 68.5f },
-    { 15.7f, 15.3f, 15.f, 14.8f, 14.8f, 15.f, 15.f, 9.7f, 10.1f, 10.3f, 10.1f, 10.f, 10.2f, 10.2f, 8.3f, 7.9f, 8.2f, 7.8f, 8.2f, 8.7f, 8.6f, 8.6f, 8.1f, 8.4f, 7.f, 7.1f, 7.7f, 7.6f, 6.6f, 7.f, 7.4f, 6.f, 6.5f, 6.5f, 7.4f, 7.6f, 8.5f, 8.3f, 8.3f, 9.7f, 6.4f, 6.8f, 5.5f, 2.f, -0.9f, -0.9f, -3.6f, -2.6f },
+    { -7.8f, -8.f, -8.3f, -0.2f, 3.7f, 3.8f, 6.1f, 7.5f, 9.6f, 9.6f, 9.6f, 9.6f, 9.7f, 9.6f, 8.7f, 8.1f, 7.7f, 7.1f, 6.8f, 7.3f, 6.6f, 6.1f, 5.4f, 5.2f, 4.6f, 4.5f, 4.6f, 4.6f, 4.2f, 4.3f, 4.2f, 3.1f, 3.2f, 2.1f, 2.7f, 2.9f, 3.2f, 2.6f, 1.3f, 1.3f, -0.9f, 0.1f, -0.2f, -94.5f, -0.7f, 1.2f, 0.5f, -0.1f },
     { 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f },
 };
 
