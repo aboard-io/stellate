@@ -129,4 +129,4 @@ beat("BROKEN", {K: "x.....x...x.....", S: "....x.......x..x", H: "x.x.x.xxx.x.x.
 
 ## The ones that ship
 
-Every effect in the machine's list is a script like these. Read [the tape](#/source/micro/tape), [the ring modulator](#/source/micro/ring-mod) or [three combs](#/source/micro/three-combs) in the Library, and change them.
+Every effect in the machine's list is a script like these. Read [the tape](#/source/effects/tape), [the ring modulator](#/source/effects/ring-mod) or [three combs](#/source/effects/three-combs) in the Library, and change them.
