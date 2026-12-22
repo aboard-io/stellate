@@ -215,6 +215,13 @@ const Field BRASS_FIELDS[] = {
 // is a control of the instruments that have it (bit m: model m)
 const Field BUILT_FIELDS[] = { S88_BUILT_FIELDS };
 
+// ---- NET (Net.h): Neural 9's graph. The model is a shipped patch; the operator's own is its "net". The knobs are the patch's
+const Field NET_FIELDS[] = {
+    { "pos", "X", "The first knob, wherever the cables of the patch take it", 0 },
+    { "posY", "Y", "The second knob", 0 },
+    { "posZ", "Z", "The third knob", 0 },
+};
+
 // ---- GUITAR (docs/GUITAR.md, Guitar.h): plucked strings by physical model, each instrument fitted to recordings of a
 // real one. The model is the instrument. Bits: 0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS (fingered), 4 PICKED BASS (another
 // electric bass, picked), 5 UPRIGHT (a double bass, plucked), 6 HARP, 7 UKULELE, 8 BANJO, 9 SITAR, 10 MANDOLIN, 11 OUD,
@@ -343,6 +350,7 @@ const Def DEFS[] = {
     S88_KIND("BUILT", "Instruments built of parts: a struck string, a saxoflute", 8, BUILT_MODELS, BUILT_FIELDS), // (BuiltKind.cpp)
     S88_KIND("GUITAR", "Guitars modelled: strings, a pluck, a body or a pickup", 4, GUITAR_MODELS, GUITAR_FIELDS), // (Guitar.cpp)
     S88_KIND("STRUCK", "Electric pianos, harpsichord, mallets and bells, modelled", 4, STRUCK_MODELS, STRUCK_FIELDS), // (StruckKeys.cpp)
+    S88_KIND("NET", "Units joined two-way: anything playing anything", 8, NET_MODELS, NET_FIELDS), // (NetKind.cpp)
     S88_KIND("WILD", "Shouts, birds, machines and strange bodies, all synthesis", 6, WILD_MODELS, WILD_FIELDS), // (Wild.h)
 };
 #undef S88_KIND

@@ -1267,7 +1267,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             ++st.healed;
         }
     }
-    if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass, last)
+    if (S.machine.led) led.process(mainL, mainR, n); // (section 68: the LED low-pass)
+    if (S.limits.rate > 0 || S.limits.bits > 0) outLimit.process(mainL, mainR, n, S.limits.rate, S.limits.bits, S.mix.dither != 0, S.machine.dac == DAC_CLEAN);
     if (monitorMono) for (int i = 0; i < n; ++i) { const float m = (mainL[i] + mainR[i]) * 0.5f; mainL[i] = mainR[i] = m; } // (section 35: MONO, a listen)
     prof.acc.master += profNowMs() - tp;
 }
@@ -1601,7 +1602,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.hostTuned = hostTuned && !S.retuned;
     st.hostClock = host.valid && syncToHost.load(std::memory_order_relaxed);
     std::snprintf(st.hostTuning, sizeof st.hostTuning, "%s", st.hostTuned ? hostTuneName : "");
-    st.slots = 0;
+    st.slots = st.voices = 0;
     st.slotsMax = poolSize();
     for (int t = 0; t < numTracks; ++t) { // (section 35: the pad strips' and the groups' meters)
         for (int p = 0; p < 8; ++p) { st.mix.padPeak[t][p] = (padSplit[t] >> p) & 1 ? std::max(st.mix.padPeak[t][p] * decay, padPeaks[t][p]) : 0.f; padPeaks[t][p] = 0; }

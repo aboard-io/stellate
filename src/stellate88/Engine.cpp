@@ -70,6 +70,7 @@ void Engine::prepare(double rate, int block) {
     for (auto& tk : inserts) for (auto& f : tk) f.prepare(sr, true, true, true); // (the ring and the pack's programs made when a song asks: provisionRing, provisionPack)
     for (auto& e : eqs) e.prepare(sr);
     for (auto& p : places) p.prepare(sr); // (PLACE, section 67)
+    outLimit.prepare(sr);
     led.prepare(sr);                       // (the LED low-pass, section 68)
     for (int t = 0; t < numTracks; ++t) { convs[t].prepare(sr, &ladders[t], t); convMode[t] = -1; }
     remixer.prepare(sr);
@@ -167,6 +168,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
     if (s) builtPools.provision(s->song, sr);
+    if (s) netPools.provision(s->song, sr); // (Net.h)
     // Lazily allocate Choir state only on tracks/ops that actually sing (saves ~389 MB of RAM on 256-voice builds!)
     if (s) {
         for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
@@ -406,6 +408,7 @@ uint32_t Engine::glides(int t) const { return t >= 0 && t < int(trk.size()) ? tr
 
 int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
+    if (!trackOpen(cur->song.limits, t)) return -1;
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_AUDIO) return -1; // (an AUDIO track plays its clips, no notes: section 44)
     TrackRt& rtp = trk[size_t(t)];
@@ -635,14 +638,15 @@ int Engine::slotsInUse(int t, int keep) const {
     return used;
 }
 
-// section 22: the machine's voices share the ISD-88's pool of operator slots. A note that would go past it takes the
-// slots of the least audible voice anywhere (as a POLY track picks its voice: released before held, the quietest first,
+// the voices share a pool of operator slots (and, by song.limits, a number of notes). A note that would go past either takes the
+// place of the least audible voice anywhere (as a POLY track picks its voice: released before held, the quietest first,
 // the oldest on a tie), which fades out where it is over 4 ms; its track is flashed. A note bigger than the whole pool
 // still plays, alone.
 void Engine::makeRoom(int t, int need, int keep) {
-    const int pool = poolSize();
-    int used = slotsInUse(t, keep);
-    for (int guard = 0; guard < int(voices.size()) && used + need > pool; ++guard) {
+    const int pool = poolSize(), most = voiceLimit();
+    int used = slotsInUse(t, keep), notes = 0;
+    if (most > 0) for (int i = 0; i < int(voices.size()); ++i) notes += voices[size_t(i)].on && voices[size_t(i)].fadeStep <= 0 && i != keep;
+    for (int guard = 0; guard < int(voices.size()) && (used + need > pool || (most > 0 && notes + 1 > most)); ++guard) {
         int q = -1;
         double best = 1e300;
         for (int i = 0; i < int(voices.size()); ++i) {
@@ -654,6 +658,7 @@ void Engine::makeRoom(int t, int need, int keep) {
         if (q < 0) return;
         Voice& v = voices[size_t(q)];
         used -= patchOf(v).cost;
+        --notes;
         // rev B: it fades out where it is, over 4 ms (its slots leave the pool's count now)
         v.fade = 1;
         v.fadeStep = float(1 / (0.004 * sr));
@@ -718,6 +723,7 @@ void Engine::noteOff(int t, int note, int rvel) {
 // rings over itself; the pool counts its slots and its notes steal and are stolen as any note
 int Engine::noteOnLayer(int t, int j, int note, int vel, int flags, int snd, int u, int ut, int lead) {
     if (cur == nullptr || t < 0 || t >= numTracks || j < 0) return -1;
+    if (!trackOpen(cur->song.limits, t)) return -1;
     const Track& tr = cur->song.tracks[size_t(t)];
     if (tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) return -1;
     TrackRt& rt = trk[size_t(t)];
@@ -957,7 +963,21 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             else renderVoice(v, begin, end);
         }
     };
-    if(!family)renderSpan(i0,i1);
+    // a NET operator's shared units (Net.h): sixteen samples of the voices, then the instrument they all play
+    if(!tr.nets.empty() || trk[size_t(t)].nets.at[0].pool) {
+        auto& nets=trk[size_t(t)].nets;
+        for(int begin=i0;begin<i1;begin+=graph::lag) {
+            const int end=std::min(i1,begin+graph::lag);
+            const uint64_t now=sampleClock+uint64_t(begin);
+            nets.before(tr.nets,t,now,end-begin);
+            plate.start=begin;
+            renderSpan(begin,end);
+            if(family)plate.finish(end-begin);
+            float* left=&trackBuf[size_t(t*2*maxBlock+begin)];
+            any|=nets.after(tr.nets,t,now,end-begin,tr.sound(tr.soundOk(trk[size_t(t)].snd)).level/100*.3f,left,left+maxBlock);
+        }
+    }
+    else if(!family)renderSpan(i0,i1);
     else for(int begin=i0;begin<i1;begin+=strings::Body::span) {
         const int end=std::min(i1,begin+strings::Body::span);
         plate.start=begin;
@@ -1093,14 +1113,14 @@ void Engine::voiceStatus(int t, float decay) {
         const Voice& v = voices[size_t(t * numVoices + vi)];
         st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
         float a = 0;
-        if (v.on) { if (v.fadeStep <= 0) used += patchOf(v).cost; a = 0.15f; /* (a voice fading out has given its slots back) */ for (const auto& s : v.ops) a = std::max(a, s.env); }
+        if (v.on) { if (v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; } a = 0.15f; /* (a voice fading out has given its slots back) */ for (const auto& s : v.ops) a = std::max(a, s.env); }
         else a = st.activity[t][vi] * decay;
         st.activity[t][vi] = a;
     }
     for (int vi = numVoices; vi < 2 * numVoices; ++vi) { // (the layers' voices take slots too)
         const Voice& v = voiceAt(t, vi);
         st.heldNotes[t][vi] = v.on && v.held && v.fadeStep <= 0 ? uint8_t(v.note + 1) : 0;
-        if (v.on && v.fadeStep <= 0) used += patchOf(v).cost;
+        if (v.on && v.fadeStep <= 0) { used += patchOf(v).cost; ++st.voices; }
     }
     st.pool[t] = used;
     // ---- the music driver (section 24): the rows its newest sounding voice plays (the screen's cursor), and its pad

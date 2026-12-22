@@ -104,6 +104,17 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
     } else if (o.type==OP_PHYS && o.wave>=9 && o.wave<=12) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(o.wave-9)+.035f*touch-.075f*c.shift),0,1);
+        // No bowed note is held still (tools/model_lab/bow_score.py): the level and the pitch drift, and once the finger is
+        // settled it rocks, five and a half times a second. The lowest open string has no finger on it.
+        const int low[]={55,48,36,28};
+        const double t=double(c.now)/c.sr;
+        const float hold=amount*kind::clip((time-.05f)*5,0,1);
+        c.bowMotion=1+hold*(.16f*restless(c.seed,1.3*t)+.05f*restless(c.seed^0x5bd1u,7*t));
+        c.hz*=s88m::exp2(hold*.0024f*(restless(c.seed^0x77u,1.4*t)+.5f*restless(c.seed^0xa11u,8*t)));
+        if(c.note>low[o.wave-9]){
+            const float rock=amount*kind::clip((time-.22f)*2.6f,0,1)*(.55f+.45f*c.vel);
+            c.hz*=s88m::exp2((o.wave==12?.011f:.0155f)*rock*s88m::sin(6.2831853f*(5.4f*time+.4f*restless(c.seed^0x3c1u,.8*t))));
+        }
     }
     if (o.type==OP_PHYS && lanes[LD_BOW_SPEED]<0) {
         // Reverse over the last fraction of each stroke. A slur consumes
@@ -111,7 +122,8 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Gesture& g
         const float path=g.bowPath(time);
         const int pass=int(path);
         const float edge=std::min(path-pass,1-(path-pass));
-        c.bowMotion=g.stroke*(pass%2 ? -1.f:1.f)*
+        const float steady=o.wave>=9 && o.wave<=12 ? c.bowMotion : 1.f;
+        c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
             (1-amount*(1-kind::clip(edge*45,0,1)));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
@@ -207,6 +219,16 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
         c.posY = kind::clip(c.posY + .12f*lanes[LD_VIBRATO]/127.f*float(s88m::sin(33.3*double(c.now)/c.sr)),0,1);
 }
 
+// the note's finger (Expr.h): the track's bend, the greater of the channel's and the key's pressure, the key's release. With the
+// engine's per-note curves (Mpe.h, VoiceExpr) this is where they come in: bend and pressure added, SLIDE's 0..127 over 127
+ExprValues Engine::expression(const Voice& v) const {
+    ExprValues x;
+    if (v.t < 0 || v.t >= numTracks) return x;
+    const auto& rt = trk[size_t(v.t)];
+    x.bend = rt.bend; x.press = std::max(rt.pressure, rt.polyPressure[v.note & 127]); x.lift = v.held ? 0.f : v.relVel;
+    return x;
+}
+
 void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float vel, uint32_t seed, uint64_t now) {
     kind::Ctl c;
     c.lfo = kindLfo(s, o, v);
@@ -228,6 +250,8 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     c.posY = kind::clip(o.posY / 127, 0, 1);
     c.posZ = kind::clip(o.posZ / 127, 0, 1);
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];
@@ -236,6 +260,28 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
     }
     spread(c, o, unisonOf(o), 0);
     kind::noteOn(s.kind, s.pl.buf, c);
+    if(o.type==OP_PHYS && c.wave>=9 && c.wave<=12 && c.connection>0 && c.previous>=0 &&
+       v.gesture.connection>.86f && v.layer<0 && !c.drum && s.kind.nu==1){
+        // Only borrow from the most recent released note of this sound.
+        // A double stop must keep its own independent travelling waves.
+        Voice* prior=nullptr;
+        for(int i=0;i<numVoices;i++){
+            auto& q=voices[size_t(v.t*numVoices+i)];
+            if(q.on && q.age<v.age && q.layer<0 && q.snd==v.snd &&
+               (!prior || q.age>prior->age)) prior=&q;
+        }
+        if(!prior || !prior->released || prior->note!=c.previous)return;
+        auto& old=prior->ops[&s-v.ops];
+        if(old.done || old.fast || old.kind.opType!=OP_PHYS || old.kind.model!=c.wave || old.kind.nu!=1)return;
+        const int family=c.wave-8;
+        const bool same=strings::Body::notch(family,note)==strings::Body::notch(family,prior->note);
+        if(kind::connectBow({s.pl.buf,s.kind.st},{old.pl.buf,old.kind.st},same)){
+            // The finger stops the old pitch on this string. Leave other
+            // courses ringing under their individual release envelopes.
+            old.fast=true;
+            if(!o.env.m.n)s.env=old.env*c.connection;
+        }
+    }
 }
 
 void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n, float pos, float posY, float posZ, int nu, float det, uint64_t now, double key, bool fed) {
@@ -262,6 +308,8 @@ void Engine::kindBlock(OpState& s, const Op& o, const Voice& v, double hz, int n
     c.env = s.env;
     c.held = s.st == 1 || s.st == 2;
     c.drum = (v.pad >= 0);
+    c.track = v.t;
+    c.x = expression(v);
     if (patchOf(v).body.anchored) qualities(c,o,patchOf(v).body);
     if (v.t >= 0 && v.t < numTracks) {
         const auto& rt=trk[size_t(v.t)];

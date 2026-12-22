@@ -8,6 +8,8 @@ The score is the mean difference, harmonic by harmonic, on held notes. The best 
 
 ## In order
 
+The foundation comes first: [the modeller, rebuilt](MODELLER.md). It carries items 2, 3, 5, 6 and 7 below, and no more instruments are added until its ports are open.
+
 1. **Judge better.** A blind listening page. A second score made of attack, each harmonic's course, noise, release and joins, weighted by what people can hear. Then find which figures agree with the listener.
 2. **One body engine.** Many modes, measured at the bridge, shared by strings, guitars and pianos. It must be passive: a body never gives back more than it took. Starts when the strings and engine streams are merged.
 3. **Unbroken state.** A new note starts from what the instrument was doing, in every family, as the cello now does. Fit phrases as well as notes.

@@ -202,10 +202,10 @@ A.chordNotes = sym => {
 // ======================================================================= tracks: 1 to 16, as composed edits
 A.maxTracks = () => M.MAX_TRACKS || 16;
 A.addTrack = (o) => {
-  const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say('Eight tracks is the most');
+  const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(A.maxTracks() + ' tracks is the most');
   if (Doc.dispatch(E.addTrack(s, o), { label: 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); Host.say('Added ' + A.tr().name); }
 };
-A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say('Eight tracks is the most'); };
+A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(A.maxTracks() + ' tracks is the most'); };
 A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };
 A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) A.selectTrack(to); };
 // ======================================================================= presets, by where you are (one rule)

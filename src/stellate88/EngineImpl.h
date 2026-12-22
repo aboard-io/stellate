@@ -277,6 +277,7 @@ struct Engine::TrackRt : LiveRt {
     int nSung = 0;
     double lastFollow[8] = { -1, -1, -1, -1, -1, -1, -1, -1 }; // (a part singing another's words: the note each place in a chord last took a syllable from)
     Seg lastVowel; bool haveVowel = false; // the vowel it last held (a melisma on a new voice sings it)
+    graph::TrackNets nets;         // (Net.h: the shared units of its NET operators)
     float bend = 0, modWheel = 0;
     float pressure = 0;            // the channel's pressure (MIDI's aftertouch), 0..1 (section 57.3)
     float polyPressure[128] = {};  // each key's own

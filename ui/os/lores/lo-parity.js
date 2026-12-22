@@ -42,6 +42,7 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'vid.fx': "a channel's effect design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
   'vid.wprog': "a channel's own wipe design: LO-RES picks it on the source page once the song has one, made on HI-RES's DESIGN",
   'tuning.set': 'run by the Scala import (tuning.import), which LO-RES has on SETUP',
+  'limits.*': 'LIMITS has no page yet, on either screen: a script or the console sets them (docs/ENGINE-MODERN.md)',
   'memory.view': "HI-RES's MEMORY, CPU and SYSTEM switch: LO-RES has them as views of its own (lo.view)",
   'transport.toggle': 'the space bar: PLAY and STOP are on the transport',
   'list.choose': "HI-RES's list rows: each row of LO-RES's lists names the command it runs",

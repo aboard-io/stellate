@@ -1634,6 +1634,20 @@
         "writestep"
       ]
     },
+    "s85": {
+      "uses": [
+        "notes"
+      ],
+      "exports": [
+        "hits85",
+        "key85",
+        "notes85",
+        "pattern85",
+        "piece85",
+        "said85",
+        "sound85"
+      ]
+    },
     "sdk": {
       "uses": [],
       "exports": [
@@ -3478,6 +3492,11 @@
       "y",
       "value"
     ],
+    "design.net": [
+      "net",
+      "k",
+      "value"
+    ],
     "design.new": [
       "factory",
       "value"
@@ -4520,6 +4539,17 @@
       "value"
     ],
     "library.open": [
+      "value"
+    ],
+    "limits.converter": [
+      "value"
+    ],
+    "limits.preset": [
+      "name",
+      "value"
+    ],
+    "limits.set": [
+      "key",
       "value"
     ],
     "list.choose": [

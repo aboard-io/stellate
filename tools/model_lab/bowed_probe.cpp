@@ -6,6 +6,11 @@
 extern "C" double s88m_sin(double x) { return std::sin(x); }
 extern "C" double s88m_cos(double x) { return std::cos(x); }
 extern "C" double s88m_exp(double x) { return std::exp(x); }
+extern "C" double s88m_exp2(double x) { return std::exp2(x); }
+extern "C" double s88m_log2(double x) { return std::log2(x); }
+extern "C" double s88m_atan2(double y, double x) { return std::atan2(y, x); }
+extern "C" double s88m_pow(double x, double y) { return std::pow(x, y); }
+extern "C" float s88m_expf(float x) { return std::exp(x); }
 
 int main(int argc, char** argv) {
     using namespace s88::kind;

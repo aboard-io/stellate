@@ -57,6 +57,7 @@ The other pages that run are in the Library, under Docs to play. They cover [cho
 | [The model kit](MODEL_KIT.md), [fitting](FIT.md) | Match a model to a recording |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
 | [Study sources](STUDY-SOURCES.md) | Recordings worth measuring, with their licences weighed |
+| [The modeller, rebuilt](MODELLER.md) | One interface for every model, joints in Neural 9, and state that lasts past a note |
 | [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
 
 ## See where it stands

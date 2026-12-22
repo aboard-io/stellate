@@ -63,6 +63,10 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
           'morph': {'on': 1, 'from': 0, 'loop': i % 3, 'stages': [{'to': t['frames'] - 1, 'time': 300}, {'x': 1, 'y': 0.5, 'z': 2, 'time': 200, 'sync': i % 2}]}}
     put('song', song([track(patch={'name': 'C', 'algo': 11, 'ops': [op], 'mod': [{'src': 2, 'dst': 21, 'amt': 50}, {'src': 1, 'dst': 22, 'amt': -40}]})],
                      tables=[{'name': 'USER 1', 'dims': [2, 2, 1], 'frames': ['AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=' * 8] * 4}]))
+# LIMITS (src/stellate88/Limits.h), and a song of sixteen tracks
+for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
+                       {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
+    put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
 for d in ('song',):
     for f in os.listdir(os.path.join(OUT, d))[:40]:
         open(os.path.join(OUT, 'json', 'from_' + f), 'wb').write(open(os.path.join(OUT, d, f), 'rb').read())
@@ -84,7 +88,8 @@ put('loaders', loader(2, json.dumps({'name': 'USER 1', 'dims': [2, 1, 2], 'frame
 put('loaders', loader(3, '', wav16(frames[:500])))
 
 # commands: the name, a newline, the arguments as JSON
-cmds = [('setSong', [json.dumps(small or song([track()]))]), ('getSong', []), ('status', []), ('play', []), ('stop', []), ('allOff', []), ('allOffSoft', []),
+cmds = [('limits', []), ('limits', [{'voices': 4, 'bits': 8, 'rate': 8000}]), ('limits', ['12 BIT 26 KHZ']), ('limits', [{'memory': 0, 'converter': 'CLEAN'}]),
+        ('setSong', [json.dumps(small or song([track()]))]), ('getSong', []), ('status', []), ('play', []), ('stop', []), ('allOff', []), ('allOffSoft', []),
         ('noteOn', [0, 60, 100]), ('noteOff', [0, 60]), ('liveNoteOn', [2, 64, 90]), ('liveNoteOff', [2, 64]), ('queuePattern', [1, 2]), ('say', [0]),
         ('transport', {'mode': 'SONG', 'rec': True, 'metro': True, 'quant': 50}), ('fill', [True]), ('modWheel', [0.5]), ('select', [3]),
         ('settings', [{'follow': True, 'syncToHost': False, 'selected': 2}]), ('startResample', [-1, 1]), ('finishResample', []), ('grabTape', [2, 1]),
@@ -107,6 +112,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
+words.update(['limits', 'tracks', 'voices', 'operators', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:
     for w in sorted(words):

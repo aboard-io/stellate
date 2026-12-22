@@ -1,0 +1,127 @@
+// A UNIT (docs/MODELLER.md 2, docs/MODELLER-GUIDE.md): one model, with everything about it said in one declaration. The
+// engine, Neural 9's graph (Graph.h), the editor, SPL, the fitter and the tests read the declaration; none of them knows a
+// model by name. A new model is one file that ends in S88_UNIT(...) and its line in S88_UNITS below.
+//
+// A sample of a unit with ports is two steps. begin() runs the unit freely and leaves each port's line,
+//     flow = f0 + Y effort        (Port.h's convention: effort * flow * dt is the energy that crosses, exactly)
+// the joints are then solved all at once (Joint.h), and end() finds the efforts that came of it in effort[]. A LAW port (a reed, a
+// bow, a hammer: something that is not a straight line) solves itself against the line it is shown. A unit without ports
+// does everything in end().
+//
+// Real-time rules: make() and prepare() may allocate and run off the audio thread; everything else may not, loops a bounded
+// number of times and uses Maths.h's s88m:: functions, so the plugin and the browser compute alike.
+#pragma once
+#include "Expr.h"
+#include "Json.h"
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace s88 {
+namespace unit {
+
+constexpr int maxIn = 24, maxOut = 6, maxPort = 4;
+
+enum class Rate : uint8_t { Control, Audio };
+enum class Curve : uint8_t { Lin, Log };        // Log: even steps are even ratios (lo must be above 0)
+enum class Domain : uint8_t { Mech, Acoustic }; // force and velocity; pressure and volume flow
+enum class Role : uint8_t { Line, Law };
+enum class Life : uint8_t { Note, Player, Instrument }; // docs/MODELLER.md 3
+
+struct In {
+    const char* name; const char* unit;
+    float lo, hi, def;
+    Rate rate = Rate::Control;
+    Curve curve = Curve::Lin;
+    const char* tip = "";
+};
+struct Out { const char* name; const char* tip = ""; };
+struct Port { const char* name; Domain domain; Role role; const char* tip = ""; };
+struct Need {
+    int slots = 2;       // its price in the pool (section 22: a slot is about 10 ns a sample)
+    int over = 1;        // the oversampling it wants at HIGH quality (Graph.h: Quality)
+    bool unison = true;  // copies of it may be stacked
+    bool heard = true;   // its first output is a sound (false: a control or a player, whose level starts at nothing)
+};
+
+struct Unit;
+struct Decl {
+    const char* name; const char* tip;
+    std::vector<In> in; std::vector<Out> out; std::vector<Port> port;
+    Need need;
+    Life life;
+    // config: the slot's own data (a model's name, a rack, a nested patch). null and a sentence when it cannot be made
+    std::unique_ptr<Unit> (*make)(const Decl&, const Json& config, double sr, std::string* why);
+    const Json* preset = nullptr; // what config must hold for this declaration (a kind's model), if anything
+    int findIn(const std::string& n) const { for (size_t i = 0; i < in.size(); ++i) if (n == in[i].name) return int(i); return -1; }
+    int findOut(const std::string& n) const { for (size_t i = 0; i < out.size(); ++i) if (n == out[i].name) return int(i); return -1; }
+    int findPort(const std::string& n) const { for (size_t i = 0; i < port.size(); ++i) if (n == port[i].name) return int(i); return -1; }
+};
+
+struct Line { double f0 = 0, Y = 0; };
+
+struct NoteOn {
+    double hz = 440;
+    int key = 69;
+    float vel = 1;
+    uint32_t seed = 1;
+    bool slur = false; // the player goes on: what it was doing is not reset
+};
+struct Block {
+    const float* in = nullptr; // each input's value now, in its own unit
+    const Expr* expr = nullptr;
+    double hz = 440;           // the note's pitch now (key, bend, glide, tuning)
+    float vel = 1;
+    bool held = true;
+    int n = 16;                // the samples until the next one
+};
+
+struct Unit {
+    const Decl* decl = nullptr;
+    double sr = 48000;
+    Line line[maxPort];                         // begin() leaves each Line port's here
+    double effort[maxPort] = {};                // and the joints leave what they found here, for end()
+    double cross[maxPort][maxPort] = {};        // flow at p for a unit effort at q (p != q)
+    bool lineMoved = true;                      // a Y or a cross changed since the joints were last solved for
+    virtual ~Unit() = default;
+    virtual void reset() = 0;                   // at rest, as made
+    virtual void start(const NoteOn&) = 0;
+    virtual void control(const Block&) = 0;     // once a control block, and once straight after start()
+    virtual void begin(const float* in) { (void)in; } // in: every input, the audio ones as they are this sample
+    virtual double law(int port, Line seen) { (void)port; (void)seen; return 0; } // a Law port's effort against the line
+    virtual void end(const float* in, float* out) = 0;
+    virtual double nominalY(int port) const { (void)port; return 1; } // the port's own admittance: what joints are matched by
+    virtual double energy() const { return 0; } // stored, J
+    virtual double work() const { return 0; }   // put in by a player or an audio input since reset(), J
+    virtual double lost() const { return 0; }   // given up as heat or sound since reset(), J (when books is on)
+    virtual bool done() const { return true; }  // nothing more to hear once the key is up
+    bool books = false;
+    unsigned joinedPorts = 0; // the ports a joint holds now, a bit each (set by the graph)
+};
+
+// ---- the list. A model's file defines `const Decl& NAME()`; its line here puts it in the editor, SPL, Neural 9, the
+// fitter and the tests.
+#define S88_UNITS(X) \
+    X(osc) X(noise) X(envelope) X(lfo) X(filter) X(drive) X(gain) X(delay) \
+    X(string) X(body) X(tube) X(open_strings) \
+    X(hammer) X(bow) X(reed) X(lips) X(fold) X(jet) \
+    X(crowd) X(cello) X(nest) X(doorstop)
+#define S88_UNIT_DECL(name) const Decl& name();
+S88_UNITS(S88_UNIT_DECL)
+#undef S88_UNIT_DECL
+
+// every unit: the list above, then one for each model of each kind of Kinds.h ("PIANO:GRAND", "WIND:TENOR SAX")
+const std::vector<const Decl*>& all();
+const Decl* find(const std::string& name);
+// the declarations as JSON: what the editor, SPL and the fitter read
+Json describe();
+// a value between an input's ends, 0..1, and back
+float toNorm(const In&, float value);
+float fromNorm(const In&, float norm);
+
+// maths the units share: exact on both builds (only + - * / and s88m::)
+double tanPi(double cycles); // tan(pi x), 0 <= x < .5
+
+} // namespace unit
+} // namespace s88

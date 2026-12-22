@@ -1187,7 +1187,7 @@ module.exports = (H, assert) => {
     const pair = build({ members: ['keys'] });
     assert.deepStrictEqual(pair.band.added.map(a => pair.tracks[a.track].name), ['AIR']);
     assert.deepStrictEqual(S.validate(pair), []);
-    assert.match((await read([...list, list[0]])).error, /Eight tracks/);
+    assert.match((await read(Array(13).fill(list[0]))).error, /Sixteen tracks/);
     assert.match((await read([list[0], list[0]])).error, /Two players/);
     assert.match((await read(['{name:"AIR",role:"KEYS",sound:"BAD PATCH"}'])).error, /BAD PATCH/);
   };

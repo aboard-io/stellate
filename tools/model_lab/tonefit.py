@@ -47,10 +47,16 @@ org = lambda i: {n + i: v for n, v in {'jg': (.8, 6, 1), 'tj': (.03, .2, 0), 'of
 INST |= {'organ8': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0')), 'organ4': dict(table='ORGAN', rad='ORGAN_RAD', row=0, radrow=0, low=36, hi=108, params=org('0'))}
 # (the principals: the chorus of them alone, against a church organ's open diapasons)
 INST |= {'principal': dict(table='ORGAN', rad='ORGAN_RAD', row=1, radrow=1, low=36, hi=108, params=org('1'), ref='churchloud', const={'only': 10}, tuned={'only': 1})}
+# (the bowed strings: recordings from stringkit.py; a wooden body is lumpier than a horn, so its curve has more knots and bands)
+BOW = dict(table='BOWED', rad='BOWED_RAD', bow=1, knots=30, bands=8, params={
+    'beta': (.045, .2, 1), 'betav': (-.1, .6, 0), 'phi': (.1, .55, 1), 'phiv': (-.4, .8, 0), 'pacev': (-.2, .7, 0), 'lvlv': (-.3, .8, 0), 'v0': (.02, .5, 0),
+    'slide': (.1, .6, 0), 'twist': (0, .5, 0), 'cut': (3, 60, 1), 'climb': (-1.2, .6, 0), 'loss': (.001, .03, 1), 'shine': (-.2, 1.4, 0), 'knee': (400, 5000, 1), 'grit': (0, .25, 0), 'hiss': (0, .15, 1)})
+INST |= {n: dict(BOW, row=i, low=lo, hi=lo + span) for i, (n, lo, span) in enumerate((('violin', 55, 43), ('viola', 48, 38), ('cello', 36, 45), ('doublebass', 28, 39)))}
 KNOTS = np.log2(np.geomspace(60, 14000, 13))
 
 
 LEVEL = .012
+SMOOTH = 0
 KEYS = {'leakw': 'LEAK'}  # (FITP names that are not their table's)
 
 
@@ -61,6 +67,11 @@ def basis(f):
     """Linear B-splines over log frequency, held flat past the ends."""
     x = np.clip(np.log2(f), KNOTS[0], KNOTS[-1]); s = KNOTS[1] - KNOTS[0]
     return np.maximum(0, 1 - np.abs(x[:, None] - KNOTS[None]) / s)
+
+
+def set_knots(c):
+    global KNOTS
+    if c.get('bow'): KNOTS = np.log2(np.geomspace(45, 14000, c['knots']))
 
 
 def quick(x, key, sr=w.SR, t0=.05, a=.55, b=1.0):
@@ -93,7 +104,7 @@ def rungs(a):
     x = np.frombuffer(r.stdout, np.float32).astype(float).reshape(len(jobs), -1); o = []
     for y, j in zip(x, jobs):
         y = y[int(.35 * w.SR):int(.6 * w.SR)]; l = 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9); hz = w.hz(j['notes'][0][1])
-        o.append((l, 1200 * np.log2(max(1., w.pitch(y, hz, w.SR)[0]) / hz)) if l > -90 else None)
+        f, q = w.pitch(y, hz, w.SR); o.append((l, 1200 * np.log2(max(1., f) / hz), q) if l > -90 else None)
     return o
 
 
@@ -113,9 +124,11 @@ def settled(a):
 class Fit:
     def __init__(s, inst, pool, bin_=BIN):
         s.inst, s.c, s.pool, s.bin = inst, INST[inst], pool, bin_
-        s.patch = json.load(open(PATCHES))[ws.PRESETS[inst]]
+        set_knots(s.c)
+        import stringkit as sk
+        s.patch = json.load(open(PATCHES))[sk.PRESET[inst] if s.c.get('bow') else ws.PRESETS[inst]]
         for k, v in s.c.get('op', {}).items(): s.patch['ops'][0][k] = v  # (the recording's registration: one bank of an accordion's two)
-        s.refs = [r for r in ws.notes_of(s.c.get('ref', inst), w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
+        s.refs = sk.level(inst) if s.c.get('bow') else [r for r in ws.notes_of(s.c.get('ref', inst), w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
         keys = sorted({r['key'] for r in s.refs})
         s.train_keys = set(keys[1::3]) | {keys[0], keys[-1], keys[-2]}  # (and the ends, where a note first fails to speak)
         s.train = [r for r in s.refs if r['key'] in s.train_keys]
@@ -159,6 +172,7 @@ class Fit:
             for j in range(len(K)):
                 q = [m for m in flat[(i * len(K) + j) * len(LADDER):][:len(LADDER)] if m]
                 t += sum(max(0, a[0] - b[0]) + .1 * max(0, abs(a[1] - b[1]) - 6) + .3 * max(0, b[0] - a[0] - 6) for a, b in zip(q, q[1:]))
+            if s.c.get('bow'): t += sum(4 + 30 * (.93 - q[2]) for q in flat[i * len(K) * len(LADDER):][:len(K) * len(LADDER)] if q and q[2] < .93) + sum(10 for q in flat[i * len(K) * len(LADDER):][:len(K) * len(LADDER)] if not q)
             out.append(t / len(K))
         if s.c['table'] == 'WIND':  # (a reed slurred to can stay in the way of moving it came from)
             K = [(lo + round((hi - lo) * a) + (1 if held else 0), d) for a, d in ((.1, 12), (.2, 5), (.3, 10), (.42, 8), (.5, -5), (.65, 3), (.8, -7))]
@@ -199,7 +213,7 @@ class Fit:
             M[range(K, K + n), range(K, K + n)] = np.bincount(I, ww, n) + 1e-3
             t = D - G
             v[:K] = Bw.T @ t; v[K:] = np.bincount(I, ww * t, n)
-            M[:K, :K] += n * (.0015 * S.T @ S + .0002 * np.eye(K))
+            M[:K, :K] += n * (.0015 * (K / 13) ** SMOOTH * S.T @ S + .0002 * 13 / K * np.eye(K))
             if lev is None: z = np.linalg.solve(M, v)
             else: # (off_i = lev_i + a constant a dynamic, with weight LEVEL)
                 dy = sorted(set(lev[1])); J = np.array([dy.index(q) for q in lev[1]]); m = len(dy); N = K + n + m; A = np.zeros((N, N)); A[:K + n, :K + n] = M; V = np.zeros(N); V[:K + n] = v
@@ -237,6 +251,7 @@ class Fit:
             lev[i] = 10 * np.log10(np.sum(10 ** ((m['harm'] + resp(fr)) / 10)) + 1e-12)
             nb = m['noise'] + resp(w.THIRD) - lev[i]; rb = r['noise'] - r['total']
             ok = np.isfinite(nb) & np.isfinite(rb) & (w.THIRD > max(250, r['f0'] * .7)) & (w.THIRD < 12000)
+            if s.c.get('bow') and r['src'] != 'iowa': ok[:] = False  # (the other's noise is its room's)
             if ok.any(): nz[i] = np.mean(np.maximum(nb[ok], -75) - np.maximum(rb[ok], -75))
             cents[i] = m['cents']; late[i] = max(0, m['speak'] - max(.16, min(.35, 1.2 * r['speak']))); wob[i] = max(0, m['wob'] - .8)
         rng = 0; un = 0; ts = 0; import warnings; warnings.simplefilter('ignore')
@@ -361,7 +376,7 @@ def main():
         x = full(y)
         ms = F.render([x], F.refs)[0]
         _, eq, _ = sc(F.train, pick(ms, F.train))
-        bands, err = bands_of(eq, F.rows(F.train, pick(ms, F.train))[0])
+        bands, err = bands_of(eq, F.rows(F.train, pick(ms, F.train))[0], F.c.get('bands', 6) - 2)
         eqf = lambda q: shelf(bands, q)
         tr, _, _ = sc(F.train, pick(ms, F.train), eqf=eqf); he, _, lev = sc(F.held, pick(ms, F.held), eqf=eqf)
         he['ladder'] = round(float(F.ladder([x], True)[0]), 2); he['loss'] = round(he['loss'] + LAD * he['ladder'], 2)
@@ -398,13 +413,14 @@ def apply(o):
 def tune(insts, play, patches, passes=1, level=-27.):
     """Each key of a built engine measured (velocity 80) and its cents taken off in the TUNE tables; `level`: the
     loudness (dB, the harmonics' power at mf over the middle of the range) a new instrument is brought to."""
+    import stringkit as sk
     P = json.load(open(patches)); R = json.load(open(FITTED.parent / 'radiation.json'))
     with ProcessPoolExecutor(6) as pool:
         for inst in insts:
             c = INST[inst]; step = 2 if c['table'] == 'ORGAN' else 1; first = 24 if step == 2 else c['low']
             p = FITTED / (c['table'] + '.json'); t = json.load(open(p)); K = t.get('keys', {}).get('TUNE', {}).get('keys', [[]] * 9)[c['row']]
             ks = [first + step * i for i in range(max(1, len(K)))] if K else list(range(c['low'], c['hi'], 4)); ks = [k for k in ks if k <= min(c['hi'] + 6, 112)]
-            jobs = [{'patch': P[ws.PRESETS[inst]], 'notes': [[.05, k, v, 1.0]], 'secs': 1.03, 'set': c.get('tuned', {})} for k in ks for v in (60, 80, 110)]
+            jobs = [{'patch': P[sk.PRESET[inst] if c.get('bow') else ws.PRESETS[inst]], 'notes': [[.05, k, v, 1.0]], 'secs': 1.03, 'set': c.get('tuned', {})} for k in ks for v in (60, 80, 110)]
             m = [q for g in pool.map(chunk, [(jobs[i:i + 8], play) for i in range(0, len(jobs), 8)]) for q in g]
             c3 = [[q['cents'] for q in m[3 * i:3 * i + 3] if q and q['clear'] > .85 and abs(q['cents']) < 90] for i in range(len(ks))]
             good = [i for i in range(len(ks)) if c3[i]]; ce = np.array([np.median(c3[i]) for i in good])

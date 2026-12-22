@@ -1,5 +1,7 @@
 # Arco cello calibration
 
+This is the record of an earlier model. The present one is in [Bowed strings](../../docs/BOWED-STRINGS.md).
+
 The original Philharmonia fit supplies the starting body and the isolated-note
 onsets. The second pass measures Pablo Casals transfers on Internet Archive.
 Only per-pitch statistics enter the fit. No audio or performance timing is stored.

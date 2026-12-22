@@ -129,7 +129,7 @@ right); flat VGA colours. Where a size names another icon, the two share a drawi
 | `check` | 12, 24 | a green tick: done | audio.selectAll, str, course.mark, course.check, design.text, mix.abForget, ... |
 | `power` | 12, 24 | the power switch sign: on and off | group.eqOn, pad.eqOn, mix.eqOn, lane.on, mangle.bypass, morph.on, ... |
 | `gear` | 12, 24 | a steel cog: settings | sdk.builder.llmConfig, kit:1560, dialog title (kit) |
-| `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.dsp, design.wire, design.use, design.rackTake, ... |
+| `link` | 12, 16, 24 | two links of a chain: joined | prog.lay, design:17, design.net, design.dsp, design.wire, design.use, ... |
 | `random` | 12, 24 | two arrows crossing: shuffled | form.wander, chip.wander, prog.wander, design.genre.wander, mix.wander, insert.wander, ... |
 | `dice` | 12, 24 | a die showing five: at random | vid.boxRandom, course.cantus, design.genre.reseed, band.dice, band.any, band.another, ... |
 | `bake` | 12, 24 | a loaf of bread: bake into notes | audio.effect |

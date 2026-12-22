@@ -1,0 +1,620 @@
+// The graph of Graph.h: a patch read, made into a Program and Numbers, and run.
+#include "Graph.h"
+#include "Maths.h"
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+namespace s88 {
+namespace graph {
+using namespace unit;
+
+const char* const sourceNames[S_COUNT] = { "note.vel", "note.key", "note.bend", "note.press", "note.slide", "note.lift", "note.dbend", "note.dpress", "note.dslide",
+                                           "note.gate", "note.age", "note.random", "in.audio", "knob.x", "knob.y", "knob.z" };
+namespace {
+const char* const kindNames[3] = { "hold", "spring", "turn" };
+const char* const lifeNames[3] = { "note", "player", "instrument" };
+const In levelIn { "level", "", 0, 1, 1, Rate::Audio, Curve::Lin, "How loud it is" };
+const In panIn { "pan", "", -1, 1, 0, Rate::Audio, Curve::Lin, "Left to right" };
+bool fail(std::string* why, const std::string& s) { if (why) *why = s; return false; }
+float finite(double v, double d) { return std::isfinite(v) ? float(v) : float(d); }
+int sourceOf(const std::string& s) { for (int i = 0; i < S_COUNT; ++i) if (s == sourceNames[i]) return i; return -1; }
+// what a cable's amount of 1 does to an input: half its span when it goes both ways, all of it when it does not
+float spanOf(const In& i) { return i.curve == Curve::Lin && i.lo < 0 ? .5f : 1.f; }
+} // namespace
+
+// ---------------------------------------------------------------- the patch as written
+bool Patch::read(const Json& j, Patch& o, std::string* why) {
+    o = Patch {};
+    if (!j.isObject()) return fail(why, "A patch is an object with slots");
+    if (j["v"].integer(2) != 2) return fail(why, "This patch is of a version this Neural 9 does not read");
+    o.name = j["name"].str("");
+    const Json& sl = j["slots"];
+    if (int(sl.size()) > maxSlots) return fail(why, "A patch has at most " + std::to_string(maxSlots) + " slots");
+    for (size_t i = 0; i < sl.size(); ++i) {
+        const Json& q = sl[i];
+        Slot s;
+        s.unit = q["unit"].str(""); s.name = q["name"].str(s.unit); s.config = q["config"];
+        const Decl* d = unit::find(s.unit);
+        if (!d) return fail(why, "There is no unit called " + s.unit);
+        if (s.name.empty() || s.name.find('.') != std::string::npos || s.name == "note" || s.name == "knob" || s.name == "in") return fail(why, "A slot needs a name without a dot that is not note, knob or in");
+        for (const Slot& e : o.slots) if (e.name == s.name) return fail(why, "Two slots are called " + s.name);
+        s.life = d->life;
+        if (q["life"].isString()) {
+            bool found = false;
+            for (int k = 0; k < 3; ++k) if (q["life"].str() == lifeNames[k]) { s.life = Life(k); s.lifeSet = found = true; }
+            if (!found) return fail(why, s.name + "'s life is note, player or instrument");
+        }
+        s.level = finite(q["level"].num(d->need.heard ? 1 : 0), 0); s.pan = finite(q["pan"].num(0), 0);
+        const Json& set = q["set"];
+        if (set.isObject()) for (const auto& kv : set.members()) {
+            const int in = d->findIn(kv.first);
+            if (in < 0) return fail(why, s.name + " has no input called " + kv.first);
+            const In& I = d->in[size_t(in)];
+            s.set.push_back({ kv.first, std::min(I.hi, std::max(I.lo, finite(kv.second.num(I.def), I.def))) });
+        }
+        o.slots.push_back(std::move(s));
+    }
+    const Json& ca = j["cables"];
+    if (int(ca.size()) > maxCables) return fail(why, "A patch has at most " + std::to_string(maxCables) + " cables");
+    for (size_t i = 0; i < ca.size(); ++i) o.cables.push_back({ ca[i][0].str(""), ca[i][1].str(""), std::min(16.f, std::max(-16.f, finite(ca[i][2].num(1), 1))) });
+    const Json& jo = j["joints"];
+    if (int(jo.size()) > Joints::maxJoints) return fail(why, "A patch has at most " + std::to_string(Joints::maxJoints) + " joints");
+    for (size_t i = 0; i < jo.size(); ++i) {
+        const Json& q = jo[i]; const Json& s = q[3];
+        Bond b; b.a = q[0].str(""); b.b = q[1].str("");
+        const std::string k = q[2].str("hold"); bool found = false;
+        for (int n = 0; n < 3; ++n) if (k == kindNames[n]) { b.kind = JointKind(n); found = true; }
+        if (!found) return fail(why, "A joint is hold, spring or turn");
+        auto in = [&](const char* n, double lo, double hi, double d) { return float(std::min(hi, std::max(lo, double(finite(s[n].num(d), d))))); };
+        b.s = { in("amount", 0, 1, 1), in("ratio", .01, 100, 1), in("stiff", 0, 1, .5), in("loss", 0, 1, .1) };
+        o.joints.push_back(std::move(b));
+    }
+    return true;
+}
+
+Json Patch::write() const {
+    Json j = Json::object(); j.set("v", 2); if (!name.empty()) j.set("name", name);
+    Json sl = Json::array(), ca = Json::array(), jo = Json::array();
+    for (const Slot& s : slots) {
+        Json q = Json::object(); q.set("name", s.name); q.set("unit", s.unit);
+        if (!s.config.isNull()) q.set("config", s.config);
+        if (s.lifeSet) q.set("life", lifeNames[int(s.life)]);
+        if (!s.set.empty()) { Json v = Json::object(); for (const auto& kv : s.set) v.set(kv.first, double(kv.second)); q.set("set", v); }
+        q.set("level", double(s.level)); if (s.pan != 0) q.set("pan", double(s.pan));
+        sl.push(q);
+    }
+    for (const Cable& c : cables) { Json q = Json::array(); q.push(c.from); q.push(c.to); q.push(double(c.amount)); ca.push(q); }
+    for (const Bond& b : joints) {
+        Json q = Json::array(), s = Json::object(); q.push(b.a); q.push(b.b); q.push(kindNames[int(b.kind)]);
+        s.set("amount", double(b.s.amount)); s.set("ratio", double(b.s.ratio));
+        if (b.kind == JointKind::Spring) { s.set("stiff", double(b.s.stiff)); s.set("loss", double(b.s.loss)); }
+        q.push(s); jo.push(q);
+    }
+    j.set("slots", sl); j.set("cables", ca); j.set("joints", jo);
+    return j;
+}
+
+bool Cube::read(const Json& j, Cube& o, std::string* why) {
+    o = Cube {};
+    if (!j["cube"].isArray()) { o.corner.resize(1); return Patch::read(j, o.corner[0], why); }
+    const size_t n = j["cube"].size();
+    if (n != 1 && n != 2 && n != 4 && n != 8) return fail(why, "A cube has 1, 2, 4 or 8 patches");
+    o.corner.resize(n);
+    for (size_t i = 0; i < n; ++i) { std::string w; if (!Patch::read(j["cube"][i], o.corner[i], &w)) return fail(why, "Corner " + std::to_string(i + 1) + ": " + w); }
+    for (int a = 0; a < 3; ++a) o.place[a] = std::min(1.f, std::max(0.f, finite(j["place"][a].num(0), 0)));
+    const Json& p = j["paths"];
+    for (size_t i = 0; i < p.size() && i < 16; ++i) {
+        const int s = sourceOf(p[i][0].str("")); const std::string ax = p[i][1].str("x");
+        if (s < 0 || s == S_IN) return fail(why, "A path starts from a note's value or a knob");
+        o.paths.push_back({ s, ax == "y" ? 1 : ax == "z" ? 2 : 0, finite(p[i][2].num(1), 1) });
+    }
+    return true;
+}
+Json Cube::write() const {
+    if (corner.size() == 1 && paths.empty()) return corner[0].write();
+    Json j = Json::object(), c = Json::array(), p = Json::array(), q = Json::array();
+    j.set("v", 2);
+    for (const Patch& k : corner) c.push(k.write());
+    for (float v : place) p.push(double(v));
+    for (const Path& k : paths) { Json w = Json::array(); w.push(sourceNames[k.source]); w.push(k.axis == 0 ? "x" : k.axis == 1 ? "y" : "z"); w.push(double(k.amount)); q.push(w); }
+    j.set("cube", c); j.set("place", p); j.set("paths", q);
+    return j;
+}
+
+// ---------------------------------------------------------------- made into a program
+In Program::input(int slot, int in) const {
+    const auto& d = *slots[size_t(slot)].d; const int n = int(d.in.size());
+    return in < n ? d.in[size_t(in)] : in == n ? levelIn : panIn;
+}
+
+bool compile(const Cube& cube, Program& P, Numbers& N, std::string* why) {
+    P = Program {}; N = Numbers {};
+    if (cube.corner.empty()) return fail(why, "There is no patch");
+    // the slots any corner has: one slot when its name, unit, config and life are the same
+    auto keyOf = [](const Slot& s) { return s.name + "|" + s.unit + "|" + s.config.dump() + "|" + lifeNames[int(s.life)]; };
+    std::map<std::string, int> at;
+    for (const Patch& p : cube.corner) for (const Slot& s : p.slots) {
+        const std::string k = keyOf(s);
+        if (at.count(k)) continue;
+        Program::S q; q.d = unit::find(s.unit); q.config = s.config; q.name = s.name; q.key = k; q.life = s.life; q.shared = s.life == Life::Instrument;
+        if (q.d == nullptr) return fail(why, "There is no unit called " + s.unit);
+        at[k] = int(P.slots.size()); P.slots.push_back(q);
+        if (int(P.slots.size()) > maxSlots) return fail(why, "The corners have more than " + std::to_string(maxSlots) + " different slots between them");
+        if (!q.shared) P.cost += q.d->need.slots;
+        P.anyShared = P.anyShared || q.shared;
+    }
+    for (auto& s : P.slots) { s.num = P.nums; P.nums += int(s.d->in.size()) + 2; }
+    auto split = [](const std::string& s, std::string& a, std::string& b) { const size_t d = s.find('.'); if (d == std::string::npos) { a = s; b.clear(); } else { a = s.substr(0, d); b = s.substr(d + 1); } };
+    auto slotIn_ = [&](const Patch& p, const std::string& name) { for (const Slot& s : p.slots) if (s.name == name) return at[keyOf(s)]; return -1; };
+    struct Found { int id; float v; };
+    std::vector<std::vector<Found>> cableOf(cube.corner.size()), jointOf(cube.corner.size());
+    std::vector<std::vector<JointSetting>> settings(cube.corner.size());
+    for (size_t c = 0; c < cube.corner.size(); ++c) {
+        const Patch& p = cube.corner[c];
+        for (const Cable& k : p.cables) {
+            Program::C q; std::string a, b;
+            const int src = sourceOf(k.from);
+            if (src >= 0) { q.from = -1; q.out = src; }
+            else {
+                split(k.from, a, b); q.from = slotIn_(p, a);
+                if (q.from < 0) return fail(why, "A cable starts from " + k.from + ", which is not a slot or a note's value");
+                const Decl& d = *P.slots[size_t(q.from)].d;
+                q.out = b.empty() ? 0 : d.findOut(b);
+                if (q.out < 0) return fail(why, a + " has no output called " + b);
+            }
+            split(k.to, a, b); q.to = slotIn_(p, a);
+            if (q.to < 0) return fail(why, "A cable goes to " + k.to + ", which is not a slot");
+            const Decl& d = *P.slots[size_t(q.to)].d;
+            q.in = b == "level" && d.findIn(b) < 0 ? int(d.in.size()) : b == "pan" && d.findIn(b) < 0 ? int(d.in.size()) + 1 : d.findIn(b);
+            if (q.in < 0) return fail(why, a + " has no input called " + b);
+            q.audio = P.input(q.to, q.in).rate == Rate::Audio && (q.from >= 0 || q.out == S_IN);
+            int id = -1;
+            for (size_t i = 0; i < P.cables.size(); ++i) { const auto& e = P.cables[i]; if (e.from == q.from && e.out == q.out && e.to == q.to && e.in == q.in) id = int(i); }
+            if (id < 0) { id = int(P.cables.size()); P.cables.push_back(q); if (id >= maxCables) return fail(why, "The corners have more than " + std::to_string(maxCables) + " different cables between them"); }
+            cableOf[c].push_back({ id, k.amount });
+        }
+        for (const Bond& k : p.joints) {
+            Program::J q; std::string a, b; q.kind = k.kind;
+            split(k.a, a, b); q.a = slotIn_(p, a); if (q.a >= 0) q.ap = P.slots[size_t(q.a)].d->findPort(b);
+            if (q.a < 0 || q.ap < 0) return fail(why, "There is no port called " + k.a);
+            split(k.b, a, b); q.b = slotIn_(p, a); if (q.b >= 0) q.bp = P.slots[size_t(q.b)].d->findPort(b);
+            if (q.b < 0 || q.bp < 0) return fail(why, "There is no port called " + k.b);
+            const auto &A = P.slots[size_t(q.a)], &B = P.slots[size_t(q.b)];
+            const bool la = A.d->port[size_t(q.ap)].role == Role::Law, lb = B.d->port[size_t(q.bp)].role == Role::Law;
+            if (la && lb) return fail(why, k.a + " and " + k.b + " both play: one of them must be something that is played");
+            if (q.a == q.b && q.ap == q.bp) return fail(why, k.a + " cannot be joined to itself");
+            int id = -1;
+            for (size_t i = 0; i < P.joints.size(); ++i) { const auto& e = P.joints[i]; if (e.a == q.a && e.ap == q.ap && e.b == q.b && e.bp == q.bp && e.kind == q.kind) id = int(i); }
+            if (id < 0) {
+                for (const auto& e : P.joints) for (const auto& x : { std::make_pair(e.a, e.ap), std::make_pair(e.b, e.bp) })
+                    if ((la && x.first == q.a && x.second == q.ap) || (lb && x.first == q.b && x.second == q.bp)) return fail(why, (la ? k.a : k.b) + " can play one thing at a time");
+                id = int(P.joints.size()); P.joints.push_back(q);
+                if (id >= Joints::maxJoints) return fail(why, "The corners have more than " + std::to_string(Joints::maxJoints) + " different joints between them");
+            }
+            jointOf[c].push_back({ id, k.s.amount }); settings[c].push_back(k.s);
+        }
+    }
+    for (auto& c : P.cables) c.num = P.nums++;
+    for (auto& j : P.joints) { j.num = P.nums; P.nums += 4; }
+    // each corner's row; what it has not, it holds at nothing, with the settings of a corner that has it
+    N.corners = int(cube.corner.size());
+    for (int a = 0; a < 3; ++a) N.place[a] = cube.place[a];
+    N.paths = cube.paths;
+    for (size_t c = 0; c < cube.corner.size(); ++c) {
+        auto& row = N.row[c]; row.assign(size_t(P.nums), 0.f);
+        for (size_t s = 0; s < P.slots.size(); ++s) {
+            const auto& q = P.slots[s]; const Slot* mine = nullptr; const Slot* any = nullptr;
+            for (size_t e = 0; e < cube.corner.size(); ++e) for (const Slot& w : cube.corner[(c + e) % cube.corner.size()].slots) if (keyOf(w) == q.key) { if (e == 0) mine = &w; if (!any) any = &w; }
+            const int n = int(q.d->in.size());
+            for (int i = 0; i < n; ++i) row[size_t(q.num + i)] = toNorm(q.d->in[size_t(i)], q.d->in[size_t(i)].def);
+            for (const auto& kv : any->set) { const int i = q.d->findIn(kv.first); row[size_t(q.num + i)] = toNorm(q.d->in[size_t(i)], kv.second); }
+            row[size_t(q.num + n)] = mine ? std::min(4.f, std::max(0.f, mine->level)) : 0.f;
+            row[size_t(q.num + n + 1)] = toNorm(panIn, std::min(1.f, std::max(-1.f, any->pan)));
+        }
+        for (const Found& f : cableOf[c]) row[size_t(P.cables[size_t(f.id)].num)] += f.v;
+        for (size_t k = 0; k < P.joints.size(); ++k) { // (settings from any corner that has it; the amount only from this one)
+            const int n = P.joints[k].num; JointSetting s; s.amount = 0; bool have = false;
+            for (size_t e = 0; e < cube.corner.size() && !have; ++e) { const size_t w = (c + e) % cube.corner.size(); for (size_t i = 0; i < jointOf[w].size(); ++i) if (jointOf[w][i].id == int(k)) { s = settings[w][i]; if (e) s.amount = 0; have = true; } }
+            row[size_t(n)] = s.amount; row[size_t(n + 1)] = s88m::log2(s.ratio); row[size_t(n + 2)] = s.stiff; row[size_t(n + 3)] = s.loss;
+        }
+    }
+    // the order: each slot after what feeds it; a ring of cables is cut where the walk meets it again (one sample late)
+    std::vector<int> mark(P.slots.size(), 0);
+    struct Walk { static void go(int s, const Program& P, std::vector<int>& m, std::vector<int>& out) { if (m[size_t(s)]) return; m[size_t(s)] = 1; for (const auto& c : P.cables) if (c.to == s && c.from >= 0) go(c.from, P, m, out); out.push_back(s); } };
+    for (size_t s = 0; s < P.slots.size(); ++s) Walk::go(int(s), P, mark, P.order);
+    P.key.clear();
+    for (const auto& s : P.slots) P.key += s.key + "\n";
+    for (const auto& c : P.cables) P.key += std::to_string(c.from) + "." + std::to_string(c.out) + ">" + std::to_string(c.to) + "." + std::to_string(c.in) + "\n";
+    for (const auto& j : P.joints) P.key += std::to_string(j.a) + "." + std::to_string(j.ap) + "=" + std::to_string(int(j.kind)) + "=" + std::to_string(j.b) + "." + std::to_string(j.bp) + "\n";
+    return true;
+}
+
+// ---------------------------------------------------------------- the ends of the line between a voice and the instrument
+// Waves a sample, in the root of a watt: effort = (out + in) / sqrt Y, flow = (out - in) sqrt Y, so effort * flow = out^2 - in^2.
+struct Runtime::LinkEnd : Unit { // a voice's end
+    Shared* to = nullptr; int joint = 0, bus = 0, age = 0; double Y = 1, rY = 1, A = 0; float sent[ring] = {}; uint64_t* clock = nullptr; bool on = true;
+    void reset() override { age = 0; A = 0; effort[0] = 0; for (float& x : sent) x = 0; line[0] = { 0, Y }; }
+    void start(const NoteOn&) override {}
+    void control(const Block&) override {}
+    double nominalY(int) const override { return Y; }
+    void begin(const float*) override {
+        const size_t n = size_t((*clock - lag) & (ring - 1));
+        A = to != nullptr && age >= lag ? double(sent[n]) - to->bus[size_t(bus)].back[n] : 0;
+        line[0].f0 = -2 * A * rY;
+    }
+    void end(const float*, float*) override {
+        const size_t n = size_t(*clock & (ring - 1));
+        const double b = effort[0] * rY - A; // effort = (b + A) / sqrt Y
+        sent[n] = float(b); ++age;
+        if (to != nullptr) { auto& B = to->bus[size_t(bus)]; B.sum[n] += sent[n]; if (B.n[n] < 255) ++B.n[n]; }
+    }
+};
+struct Runtime::BundleEnd : Unit { // the instrument's: every voice's line at one port, as one
+    Shared* at = nullptr; int bus = 0, n = 0; double Y = 1, rY = 1; uint64_t* clock = nullptr;
+    void reset() override { n = 0; effort[0] = 0; line[0] = { 0, Y * 1e6 }; lineMoved = true; }
+    void start(const NoteOn&) override {}
+    void control(const Block&) override {}
+    double nominalY(int) const override { return Y; }
+    void begin(const float*) override {
+        auto& B = at->bus[size_t(bus)]; const size_t i = size_t(*clock & (ring - 1));
+        const int now = B.n[i];
+        if (now != n) { // (nobody there: a free end, nothing drawn from it)
+            n = now; line[0].Y = n > 0 ? Y / n : Y * 1e6; lineMoved = true; }
+        line[0].f0 = n > 0 ? 2 * rY * B.sum[i] / n : 0;
+        B.sum[i] = 0; B.n[i] = 0;
+    }
+    void end(const float*, float*) override { at->bus[size_t(bus)].back[size_t(*clock & (ring - 1))] = n > 0 ? float((line[0].f0 + line[0].Y * effort[0]) / rY) : 0.f; }
+};
+namespace {
+const Decl& lineDecl() { static const Decl d { "line", "", {}, {}, { { "end", unit::Domain::Mech, Role::Line, "" } }, {}, Life::Note, nullptr }; return d; }
+const Json none;
+}
+
+// ---------------------------------------------------------------- a voice
+bool Runtime::build(const Program& prog, double rate, bool whose, std::string* why) {
+    P = &prog; sr = rate; side = whose;
+    const size_t nS = prog.slots.size();
+    st = std::vector<St>(nS);
+    cur.assign(size_t(prog.nums), 0.f); to = cur; mask.assign(size_t(prog.nums), 0);
+    ampl.assign(prog.cables.size(), 0.f); amplStep = ampl;
+    for (size_t s = 0; s < nS; ++s) {
+        St& q = st[s]; const auto& d = prog.slots[s];
+        q.mine = d.shared == whose;
+        if (!q.mine) continue;
+        std::string w;
+        q.u = d.d->make(*d.d, d.config, sr, &w);
+        if (!q.u) return fail(why, d.name + " cannot be made: " + (w.empty() ? "its settings are not understood" : w));
+        q.ported = !d.d->port.empty();
+        for (int i = 0; i < int(d.d->in.size()) + 2; ++i) if (prog.input(int(s), i).rate == Rate::Audio) q.audio.push_back(i);
+        for (size_t c = 0; c < prog.cables.size(); ++c) if (prog.cables[c].to == int(s)) q.cables.push_back(int(c));
+    }
+    for (int s : prog.order) { // what is fed by a unit with ports runs after the joints
+        St& q = st[size_t(s)]; if (!q.mine) continue;
+        if (q.ported) { begun.push_back(s); continue; }
+        for (int c : q.cables) { const int f = prog.cables[size_t(c)].from; if (f >= 0 && st[size_t(f)].mine && (st[size_t(f)].ported || st[size_t(f)].after)) q.after = true; }
+    }
+    joints.clear(); joints.prepare(sr);
+    jointOf.assign(prog.joints.size(), -1);
+    if (whose) return true; // (the instrument's joints and lines are made by Shared, which has the buses)
+    for (size_t k = 0; k < prog.joints.size(); ++k) {
+        const auto& j = prog.joints[k];
+        const bool sa = prog.slots[size_t(j.a)].shared, sb = prog.slots[size_t(j.b)].shared;
+        if (sa && sb) continue;
+        Unit *a = st[size_t(j.a)].u.get(), *b = st[size_t(j.b)].u.get();
+        int ap = j.ap, bp = j.bp;
+        if (sa || sb) {
+            auto e = std::make_unique<LinkEnd>(); e->decl = &lineDecl(); e->sr = sr; e->clock = &clock;
+            e->joint = int(k); // (which bus: known when the voice is attached)
+            (sa ? a : b) = e.get(); (sa ? ap : bp) = 0;
+            ends.push_back(std::move(e));
+        }
+        a->joinedPorts |= 1u << ap; b->joinedPorts |= 1u << bp;
+        if ((jointOf[k] = joints.add(j.kind, { a, ap }, { b, bp })) < 0) return fail(why, "The patch has more joints than a voice can hold");
+    }
+    return true;
+}
+
+void Runtime::attach(Shared* s) {
+    shared = s;
+    if (side) return;
+    for (auto& e : ends) { // each line to the bus its joint reaches
+        auto* l = static_cast<LinkEnd*>(e.get());
+        const auto& j = P->joints[size_t(l->joint)]; const bool sa = P->slots[size_t(j.a)].shared;
+        const int slot = sa ? j.a : j.b, port = sa ? j.ap : j.bp;
+        l->bus = s->busOf[size_t(slot * maxPort + port)]; l->to = s;
+        l->Y = s->run.st[size_t(slot)].u->nominalY(port); l->rY = std::sqrt(l->Y); l->reset(); l->lineMoved = true;
+    }
+}
+
+void Runtime::reset() {
+    for (auto& s : st) { if (s.u) s.u->reset(); s.dead = s.awake = false; for (float& o : s.out) o = 0; }
+    for (auto& e : ends) e->reset();
+    joints.rest(); joints.touch();
+    fresh = 1; leaving = false; fade = 0; age = 0; peak = 0; tail = 1; still.start({});
+}
+
+void Runtime::start(const NoteOn& n, const Context& c) {
+    note = n;
+    if (!n.slur) { age = 0; peak = 0; }
+    tail = 1; fresh = n.slur ? 0 : 1;
+    if (!n.slur) { uint32_t x = n.seed * 2654435761u; x ^= x >> 15; src[S_RANDOM] = float(x >> 8) / 8388608.f - 1; }
+    if (shared) shared->quiet = 0;
+    for (size_t s = 0; s < st.size(); ++s) if (st[s].mine) { St& q = st[s]; q.dead = false; NoteOn m = n; m.slur = n.slur && P->slots[s].life != Life::Note; q.u->start(m); q.awake = n.slur && q.awake; }
+    rows(c, fresh != 0);
+}
+
+void Runtime::leave(const Program& next) {
+    // the numbers of what the next program has not: they go to nothing
+    std::fill(mask.begin(), mask.end(), uint8_t(0));
+    auto place = [&](int s) { if (s < 0) return -1; for (size_t i = 0; i < next.slots.size(); ++i) if (next.slots[i].key == P->slots[size_t(s)].key) return int(i); return -2; };
+    for (size_t s = 0; s < P->slots.size(); ++s) if (place(int(s)) < 0) mask[size_t(P->slots[s].num) + P->slots[s].d->in.size()] = 1;
+    for (const auto& c : P->cables) {
+        const int f = place(c.from), t = place(c.to); bool kept = false;
+        for (const auto& e : next.cables) if (e.from == f && e.to == t && e.out == c.out && e.in == c.in) kept = true;
+        if (!kept) mask[size_t(c.num)] = 1;
+    }
+    for (const auto& j : P->joints) {
+        const int a = place(j.a), b = place(j.b); bool kept = false;
+        for (const auto& e : next.joints) if (e.a == a && e.b == b && e.ap == j.ap && e.bp == j.bp && e.kind == j.kind) kept = true;
+        if (!kept) mask[size_t(j.num)] = 1;
+    }
+    leaving = true; fade = int(.010 * sr);
+}
+
+void Runtime::take(Runtime& w, const Context& at) {
+    const Program &A = *w.P, &B = *P;
+    auto was = [&](int s) { if (s < 0) return -1; for (size_t i = 0; i < A.slots.size(); ++i) if (A.slots[i].key == B.slots[size_t(s)].key) return int(i); return -2; };
+    leaving = false; rows(at, true);
+    for (size_t s = 0; s < B.slots.size(); ++s) {
+        const int o = was(int(s)); const size_t n = B.slots[s].d->in.size() + 2, num = size_t(B.slots[s].num);
+        if (o < 0) { cur[num + n - 2] = 0; continue; }
+        for (size_t i = 0; i < n; ++i) cur[num + i] = w.cur[size_t(A.slots[size_t(o)].num) + i];
+        St &q = st[s], &p = w.st[size_t(o)];
+        if (!q.mine) continue;
+        std::swap(q.u, p.u);
+        std::swap(q.u->joinedPorts, p.u->joinedPorts);
+        joints.rewire(p.u.get(), q.u.get()); w.joints.rewire(q.u.get(), p.u.get());
+        for (int i = 0; i < slotIn; ++i) { q.val[i] = p.val[i]; q.base[i] = p.base[i]; q.norm[i] = p.norm[i]; q.to_[i] = p.to_[i]; q.step[i] = 0; }
+        for (int i = 0; i < maxOut; ++i) q.out[i] = p.out[i];
+        q.awake = p.awake; q.dead = p.dead;
+    }
+    for (size_t k = 0; k < B.cables.size(); ++k) {
+        const auto& c = B.cables[k]; const int f = was(c.from), t = was(c.to); cur[size_t(c.num)] = 0; ampl[k] = 0;
+        for (size_t i = 0; i < A.cables.size(); ++i) { const auto& e = A.cables[i]; if (e.from == f && e.to == t && e.out == c.out && e.in == c.in) { cur[size_t(c.num)] = w.cur[size_t(e.num)]; ampl[k] = w.ampl[i]; } }
+    }
+    for (size_t k = 0; k < B.joints.size(); ++k) {
+        const auto& j = B.joints[k]; const int a = was(j.a), b = was(j.b); cur[size_t(j.num)] = 0;
+        for (size_t i = 0; i < A.joints.size(); ++i) { const auto& e = A.joints[i]; if (e.a != a || e.b != b || e.ap != j.ap || e.bp != j.bp || e.kind != j.kind) continue;
+            for (int n = 0; n < 4; ++n) cur[size_t(j.num + n)] = w.cur[size_t(e.num + n)];
+            if (jointOf[k] >= 0 && w.jointOf[i] >= 0) joints.keep(jointOf[k], w.joints.kept(w.jointOf[i])); }
+    }
+    if (!side) for (auto& e : ends) for (auto& f : w.ends) { // what is on its way along the lines goes on
+        auto *n = static_cast<LinkEnd*>(e.get()), *o = static_cast<LinkEnd*>(f.get());
+        const auto &j = B.joints[size_t(n->joint)], &i = A.joints[size_t(o->joint)];
+        if (i.a == was(j.a) && i.b == was(j.b) && i.ap == j.ap && i.bp == j.bp) { std::copy(o->sent, o->sent + ring, n->sent); n->age = o->age; n->A = o->A; }
+    }
+    for (int i = 0; i < S_COUNT; ++i) src[i] = w.src[i];
+    note = w.note; still = w.still; age = w.age; clock = w.clock; peak = w.peak; fresh = 0; tail = w.tail;
+    w.leaving = false;
+}
+
+void Runtime::rows(const Context& c, bool now) {
+    const ExprValues& e = c.expr ? c.expr->now : still.now; const ExprValues& r = c.expr ? c.expr->rate : still.rate;
+    src[S_VEL] = c.vel; src[S_KEY] = float(c.key - 60) / 60; src[S_BEND] = e.bend / 48; src[S_PRESS] = e.press; src[S_SLIDE] = 2 * e.slide - 1; src[S_LIFT] = e.lift;
+    src[S_DBEND] = std::min(1.f, std::max(-1.f, r.bend / 200)); src[S_DPRESS] = std::min(1.f, std::max(-1.f, r.press / 10)); src[S_DSLIDE] = std::min(1.f, std::max(-1.f, r.slide / 10));
+    src[S_GATE] = c.held ? 1.f : 0.f; src[S_AGE] = float(std::min(1.0, age / sr / 4)); src[S_X] = c.knob[0]; src[S_Y] = c.knob[1]; src[S_Z] = c.knob[2];
+    const Numbers* N = c.num;
+    if (leaving) { // (what stays, stays where it is; what goes, goes to nothing in a straight line)
+        const float k = fade > c.n ? 1 - float(c.n) / float(fade) : 0.f; fade -= c.n;
+        for (size_t i = 0; i < cur.size(); ++i) if (mask[i]) cur[i] *= k;
+        return;
+    }
+    if (N == nullptr || N->corners < 1 || int(N->row[0].size()) != P->nums) return;
+    if (N->corners == 1) { const float* row = N->row[0].data(); for (size_t i = 0; i < to.size(); ++i) to[i] = row[i]; }
+    else {
+        float at[3]; for (int a = 0; a < 3; ++a) at[a] = N->place[a];
+        for (const Path& p : N->paths) at[p.axis] += p.amount * src[p.source];
+        for (float& a : at) a = std::isfinite(a) ? std::min(1.f, std::max(0.f, a)) : 0.f;
+        std::fill(to.begin(), to.end(), 0.f);
+        for (int k = 0; k < N->corners; ++k) {
+            const float w = (k & 1 ? at[0] : N->corners > 1 ? 1 - at[0] : 1) * (k & 2 ? at[1] : N->corners > 2 ? 1 - at[1] : 1) * (k & 4 ? at[2] : N->corners > 4 ? 1 - at[2] : 1);
+            if (w <= 0) continue;
+            const float* row = N->row[k].data(); float* t = to.data(); const size_t n = to.size();
+            for (size_t i = 0; i < n; ++i) t[i] += w * row[i];
+        }
+    }
+    if (now) { cur = to; return; }
+    const float k = float(c.n) / float(c.n + .004 * sr);
+    for (size_t i = 0; i < cur.size(); ++i) { const float d = to[i] - cur[i]; cur[i] = std::fabs(d) < 1e-6f ? to[i] : cur[i] + d * k; }
+}
+
+void Runtime::inputs(const Context& c, bool now) {
+    const float per = 1.f / float(std::max(1, c.n));
+    for (size_t k = 0; k < P->cables.size(); ++k) { const float a = cur[size_t(P->cables[k].num)]; amplStep[k] = now ? 0 : (a - ampl[k]) * per; if (now) ampl[k] = a; }
+    for (size_t s = 0; s < st.size(); ++s) {
+        St& q = st[s]; if (!q.mine || !q.awake) continue;
+        const int n = int(P->slots[s].d->in.size()) + 2; const float* set = &cur[size_t(P->slots[s].num)];
+        float norm[slotIn]; for (int i = 0; i < n; ++i) norm[i] = set[i];
+        const bool snap = now || q.snap; q.snap = false;
+        for (int k : q.cables) { const auto& w = P->cables[size_t(k)]; if (w.audio) continue;
+            const float x = w.from < 0 ? src[w.out] : st[size_t(w.from)].mine ? st[size_t(w.from)].out[w.out] : shared ? shared->run.st[size_t(w.from)].out[w.out] : 0.f;
+            norm[w.in] += cur[size_t(w.num)] * x * (w.in < n - 2 ? spanOf(P->slots[s].d->in[size_t(w.in)]) : w.in == n - 1 ? .5f : 1.f); }
+        for (int i = 0; i < n; ++i) {
+            const bool level = i == n - 2, pan = i == n - 1;
+            const bool audio = level || pan || P->slots[s].d->in[size_t(i)].rate == Rate::Audio;
+            const bool same = q.norm[i] == norm[i] && !snap; float v = q.val[i];
+            if (!same) { const float x = std::isfinite(norm[i]) ? norm[i] : 0.f; v = level ? std::min(4.f, std::max(0.f, x)) : pan ? std::min(1.f, std::max(-1.f, 2 * x - 1)) : fromNorm(P->slots[s].d->in[size_t(i)], x); q.norm[i] = norm[i]; }
+            if (!audio) q.val[i] = v;
+            else if (snap) { q.base[i] = q.val[i] = v; q.step[i] = 0; q.to_[i] = v; }
+            else { if (!same) q.to_[i] = v; q.step[i] = (q.to_[i] - q.base[i]) * per; }
+        }
+    }
+}
+
+void Runtime::control(const Context& c) {
+    clock = c.now; const bool now = fresh != 0;
+    rows(c, now);
+    if (shared && !side) shared->quiet = 0;
+    // which slots are played at this place: heard, or feeding or joined to something
+    for (size_t s = 0; s < st.size(); ++s) {
+        St& q = st[s]; if (!q.mine || q.dead) continue;
+        const size_t lv = size_t(P->slots[s].num) + P->slots[s].d->in.size();
+        bool on = cur[lv] > 1e-5f || (to[lv] > 1e-5f && !leaving);
+        for (const auto& w : P->cables) if (!on && ((w.from == int(s) && std::fabs(cur[size_t(w.num)]) > 1e-5f) || (w.to == int(s) && w.in == int(P->slots[s].d->in.size()) && std::fabs(cur[size_t(w.num)]) > 1e-5f))) on = true;
+        for (const auto& j : P->joints) if (!on && (j.a == int(s) || j.b == int(s)) && (cur[size_t(j.num)] > 1e-4f)) on = true;
+        if (on && !q.awake) { // (it joins in under a sounding note)
+            q.awake = true;
+            if (!now) { NoteOn m = note; m.slur = false; q.u->start(m); q.snap = true; }
+        } else if (!on && q.awake && !leaving) { q.awake = false; for (float& o : q.out) o = 0; }
+    }
+    inputs(c, now);
+    Block b; b.expr = c.expr; b.hz = c.hz; b.vel = c.vel; b.held = c.held; b.n = c.n;
+    for (St& q : st) if (q.mine && q.awake && !q.dead) { b.in = q.val; q.u->control(b); }
+    for (size_t k = 0; k < P->joints.size(); ++k) if (jointOf[k] >= 0) {
+        const float* v = &cur[size_t(P->joints[k].num)];
+        const auto &A = st[size_t(P->joints[k].a)], &B = st[size_t(P->joints[k].b)];
+        const bool there = !(A.mine && (A.dead || !A.awake)) && !(B.mine && (B.dead || !B.awake));
+        joints.set(jointOf[k], { there ? v[0] : 0.f, float(s88m::exp2(v[1])), v[2], v[3] });
+    }
+    fresh = 0;
+    age += c.n;
+}
+
+void Runtime::gather(int s) {
+    St& q = st[size_t(s)]; const auto& S = P->slots[size_t(s)];
+    for (int i : q.audio) { q.base[i] += q.step[i]; q.val[i] = q.base[i]; }
+    const int n = int(S.d->in.size());
+    for (int k : q.cables) {
+        const auto& w = P->cables[size_t(k)]; if (!w.audio) continue;
+        float x;
+        if (w.from < 0) x = ampl[size_t(k)] * src[S_IN];
+        else if (st[size_t(w.from)].mine) x = ampl[size_t(k)] * st[size_t(w.from)].out[w.out];
+        else if (side) { float& f = shared->feed[size_t(k)][size_t(clock & (ring - 1))]; x = f; f = 0; } // (a voice's cable to the instrument, its amount already in it)
+        else x = shared ? ampl[size_t(k)] * shared->run.st[size_t(w.from)].gone[w.out][size_t((clock - lag) & (ring - 1))] : 0.f;
+        if (w.in >= n) { q.val[w.in] += x; continue; }
+        const In& I = S.d->in[size_t(w.in)];
+        if (I.curve == Curve::Log) { const float e = x * s88m::log2(I.hi / I.lo); q.val[w.in] = std::min(I.hi, std::max(I.lo, q.val[w.in] * s88m::exp2(std::min(40.f, std::max(-40.f, e))))); }
+        else if (I.lo < 0) { const float v = q.val[w.in] + x * I.hi, m = 16 * I.hi; q.val[w.in] = v > m ? m : v < -m ? -m : v; }
+        else q.val[w.in] = std::min(I.hi, std::max(I.lo, q.val[w.in] + x * (I.hi - I.lo)));
+    }
+}
+
+void Runtime::run(int s) {
+    St& q = st[size_t(s)];
+    float o[maxOut] = {};
+    q.u->end(q.val, o);
+    const size_t n = P->slots[size_t(s)].d->out.size();
+    bool ok = true;
+    for (size_t i = 0; i < n; ++i) ok = ok && std::fabs(o[i]) < 1e5f;
+    if (!ok) { q.u->reset(); q.dead = true; ++faults; for (float& x : q.out) x = 0; joints.touch(); return; } // (it alone falls silent)
+    for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : o[i];
+}
+
+void Runtime::tick(float in, float& L, float& R) {
+    src[S_IN] = std::isfinite(in) ? std::min(8.f, std::max(-8.f, in)) : 0.f;
+    for (size_t k = 0; k < ampl.size(); ++k) ampl[k] += amplStep[k];
+    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && !q.after) { gather(s); run(s); } }
+    if (!begun.empty()) {
+        for (int s : begun) {
+            St& q = st[size_t(s)];
+            for (double& e : q.u->effort) e = 0;
+            if (!q.awake || q.dead) { for (auto& l : q.u->line) l.f0 = 0; continue; }
+            gather(s); q.u->begin(q.val);
+            if (q.u->lineMoved) { q.u->lineMoved = false; joints.touch(); }
+        }
+        for (auto& e : ends) { e->effort[0] = 0; e->begin(nullptr); if (e->lineMoved) { e->lineMoved = false; joints.touch(); } }
+        joints.solve();
+        for (int s : begun) { St& q = st[size_t(s)]; if (q.awake && !q.dead) run(s); }
+        for (auto& e : ends) e->end(nullptr, nullptr);
+    }
+    for (int s : P->order) { St& q = st[size_t(s)]; if (q.mine && q.awake && !q.dead && !q.ported && q.after) { gather(s); run(s); } }
+    if (!side && shared) // the voice's cables into the instrument
+        for (size_t k = 0; k < P->cables.size(); ++k) { const auto& w = P->cables[k]; if (w.audio && !st[size_t(w.to)].mine && w.from >= 0 && st[size_t(w.from)].mine) shared->feed[k][size_t(clock & (ring - 1))] += ampl[k] * st[size_t(w.from)].out[w.out]; }
+    float l = 0, r = 0;
+    for (size_t s = 0; s < st.size(); ++s) {
+        St& q = st[s];
+        if (!q.mine) continue;
+        if (side) for (size_t o = 0; o < P->slots[s].d->out.size(); ++o) q.gone[o][size_t(clock & (ring - 1))] = q.out[o];
+        if (!q.awake || q.dead) continue;
+        const int n = int(P->slots[s].d->in.size()); const float g = std::min(8.f, std::max(-8.f, q.val[n]));
+        if (g == 0) continue;
+        const float p = std::min(1.f, std::max(-1.f, q.val[n + 1]));
+        const bool wide = P->slots[s].d->out.size() > 1 && P->slots[s].d->out[1].name[0] == 'o' && P->slots[s].d->out[1].name[1] == 't'; // ("other": the unit is stereo by itself)
+        l += q.out[0] * g * (1 - p); r += (wide ? q.out[1] : q.out[0]) * g * (1 + p);
+    }
+    ++clock;
+    const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
+    if (src[S_GATE] == 0 && !side) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
+    L = l * tail; R = r * tail;
+}
+
+bool Runtime::done() const { return tail <= 0 || (src[S_GATE] == 0 && peak < 2e-5f && age > .05 * sr); }
+double Runtime::energy() const { double e = joints.energy(); for (const St& q : st) if (q.mine) e += q.u->energy(); return e; }
+double Runtime::work() const { double e = 0; for (const St& q : st) if (q.mine) e += q.u->work(); return e; }
+double Runtime::lost() const { double e = joints.heat(); for (const St& q : st) if (q.mine) e += q.u->lost(); return e; }
+
+// ---------------------------------------------------------------- the instrument
+bool Shared::build(const Program& prog, double sr, std::string* why) {
+    P = &prog;
+    if (!run.build(prog, sr, true, why)) return false;
+    run.attach(this);
+    feed.assign(prog.cables.size(), {});
+    busOf.assign(prog.slots.size() * maxPort, -1);
+    for (size_t k = 0; k < prog.joints.size(); ++k) { // the ports the voices reach get a bus each and a bundle on it
+        const auto& j = prog.joints[k];
+        const bool sa = prog.slots[size_t(j.a)].shared, sb = prog.slots[size_t(j.b)].shared;
+        if (sa == sb) continue;
+        const int s = sa ? j.a : j.b, p = sa ? j.ap : j.bp;
+        int& at = busOf[size_t(s * maxPort + p)];
+        if (at >= 0) continue;
+        at = int(bus.size()); bus.push_back({});
+    }
+    for (size_t s = 0; s < prog.slots.size(); ++s) for (int p = 0; p < maxPort; ++p) {
+        const int at = busOf[s * maxPort + size_t(p)]; if (at < 0) continue;
+        if (prog.slots[s].d->port[size_t(p)].role == Role::Law) return fail(why, prog.slots[s].name + " plays, so it belongs to a note or a player and not to the instrument");
+        Unit* u = run.st[s].u.get();
+        auto e = std::make_unique<Runtime::BundleEnd>(); e->decl = &lineDecl(); e->sr = sr; e->at = this; e->bus = at; e->clock = &run.clock; e->Y = u->nominalY(p); e->rY = std::sqrt(e->Y); e->reset();
+        u->joinedPorts |= 1u << p;
+        const int id = run.joints.add(JointKind::Hold, { e.get(), 0 }, { u, p });
+        if (id < 0) return fail(why, "The instrument has more joints than it can hold");
+        run.joints.set(id, { 1, 1, 0, 0 });
+        run.ends.push_back(std::move(e));
+    }
+    for (size_t k = 0; k < prog.joints.size(); ++k) {
+        const auto& j = prog.joints[k];
+        if (!prog.slots[size_t(j.a)].shared || !prog.slots[size_t(j.b)].shared) continue;
+        Unit *a = run.st[size_t(j.a)].u.get(), *b = run.st[size_t(j.b)].u.get();
+        a->joinedPorts |= 1u << j.ap; b->joinedPorts |= 1u << j.bp;
+        if ((run.jointOf[k] = run.joints.add(j.kind, { a, j.ap }, { b, j.bp })) < 0) return fail(why, "The instrument has more joints than it can hold");
+    }
+    run.reset(); quiet = 1 << 30;
+    return true;
+}
+
+void Shared::take(Shared& was, const Context& c) {
+    run.reset(); run.take(was.run, c);
+    for (size_t s = 0; s < P->slots.size(); ++s) for (size_t o = 0; o < was.P->slots.size(); ++o) {
+        if (P->slots[s].key != was.P->slots[o].key || !run.st[s].mine) continue;
+        for (int k = 0; k < unit::maxOut; ++k) std::copy(was.run.st[o].gone[k], was.run.st[o].gone[k] + ring, run.st[s].gone[k]);
+        for (size_t p = 0; p < size_t(maxPort); ++p) {
+            const int a = busOf[s * size_t(maxPort) + p], b = was.busOf[o * size_t(maxPort) + p];
+            if (a >= 0 && b >= 0) { bus[size_t(a)] = was.bus[size_t(b)]; was.bus[size_t(b)] = {}; }
+        }
+    }
+    quiet = was.quiet; level = was.level; was.quiet = 1 << 30; was.run.reset();
+}
+
+void Shared::render(const Context& c, float* L, float* R, int n) {
+    if (quiet >= 48000) { return; }
+    if (run.fresh) { NoteOn on; on.hz = c.hz; on.key = c.key; on.vel = 1; run.start(on, c); }
+    Context k = c; k.n = n;
+    run.control(k);
+    float most = 0;
+    for (int i = 0; i < n; ++i) { float l = 0, r = 0; run.tick(0, l, r); L[i] += l; R[i] += r; most = std::max(most, std::fabs(l) + std::fabs(r)); }
+    level = most;
+    if (most < 1e-5f) quiet += n; else quiet = 0;
+}
+
+} // namespace graph
+} // namespace s88

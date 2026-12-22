@@ -1,4 +1,4 @@
-// The fold-down (docs/STELLATE88.md section 22): a song of more than eight tracks folded into eight as it loads. The same
+// The fold-down (docs/STELLATE88.md section 22): a song of more tracks than the engine has, folded into that many as it loads. The same
 // as ui/os/doc/fold.js, step for step (tests/fixtures/fold holds what both make; tests/s88budget.cpp and
 // tests/ui/kernel.js check them):
 //   PADS     a drum track whose pads fit in another drum track's free pads plays from there;
@@ -14,7 +14,7 @@
 
 namespace s88 {
 namespace {
-constexpr int MAX = numTracks, MAX_PATS = 64, MAX_SOUNDS = Track::maxSounds;
+constexpr int MAX_PATS = 64, MAX_SOUNDS = Track::maxSounds;
 int gcdi(int a, int b) { return b ? gcdi(b, a % b) : a; }
 int lcmi(int a, int b) { return a / gcdi(a, b) * b; }
 double round1(double x) { return std::floor(x * 10 + 0.5) / 10; } // (JavaScript's Math.round)
@@ -293,15 +293,15 @@ struct Folder {
 };
 } // namespace
 
-Json foldTracks(const Json& song) {
-    if (!song["tracks"].isArray() || int(song["tracks"].size()) <= MAX) return song;
+Json foldTracks(const Json& song, int most) {
+    if (!song["tracks"].isArray() || int(song["tracks"].size()) <= most) return song;
     for (const Json& t : song["tracks"].items()) if (!t.isObject()) return song; // (not a track: the reader makes do with what it can, unfolded)
     Folder F;
     F.s = song;
     if (!F.s["scenes"].isArray()) F.s.set("scenes", Json::array());
     if (!F.s["sections"].isArray()) F.s.set("sections", Json::array());
     for (auto& t : F.tracks().items()) if (!t["patterns"].isArray()) t.set("patterns", Json::array()); // (pats() needs one)
-    while (F.nT() > MAX) {
+    while (F.nT() > most) {
         const int n = F.nT();
         bool done = false;
         for (int b = n - 1; b >= 0 && !done; --b)
