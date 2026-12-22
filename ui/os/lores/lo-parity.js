@@ -22,6 +22,8 @@ LO.EXCLUDE = Object.assign(LO.EXCLUDE || {}, { // (a page's file may add its own
   'rhythm.show': "HI-RES NOTES's switch for its rhythm cube panel; LO-RES PATTERN always leads with the cube (LO.cube)",
   'loss.lfo': 'The small display keeps LOOP LFO in the scrolling machine controls.',
   'loss.deck': 'The small display keeps TRACK SENDS below the machine controls.',
+  'song.put': "a script's (SPL): the whole song at once, what a song saved as SPL runs; opening one from the disk box does it by touch",
+  'notes.svg': "HI-RES NOTES's SAVE SVG: a score to print, drawn wide; the small staff is for reading",
   'console.open': "HI-RES's ` key; LO-RES opens THE CONSOLE as a card of MORE (lo.card)",
   'spl.applyVoice': 'Use Run followed by Use to put the voice on an operator in the small editor.',
   'spl.applyEffect': 'Use Run followed by Use to put the effect on a track in the small editor.',
