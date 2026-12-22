@@ -33,5 +33,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "FOLK", level: -12, dark: 2, pan: -4, echo: 10,
     reverb: 32, moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "folk", mix: "FOLK", band: "folk country blues"},
+  style: {sound: "folk", mix: "FOLK"},
 }

@@ -24,5 +24,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "ANCIENT", level: -11, pan: 9, chorus: 10,
     reverb: 53, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "early", mix: "EARLY MUSIC", band: "classical orch", glue: 2},
+  style: {sound: "early", mix: "EARLY MUSIC", glue: 2},
 }

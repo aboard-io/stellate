@@ -1326,7 +1326,7 @@ module.exports = (H, assert) => {
       const r = await window.S88Spl.run(fs.readFileSync(path.join(root, 'spl', 'genres', file + '.spl'), 'utf8'), A.splHost);
       assert(r.ok, file + '.spl, line ' + r.line + ': ' + r.error); same(g(), band.stellateGenre(name));
     }
-    assert.strictEqual(A.designGenreFile('MUSIC HALL'), 'music-hall'); assert.strictEqual(A.designGenreFile('R&B 2'), 'r_b-2');
+    assert.strictEqual(A.designGenreFile('MUSIC HALL'), 'music-hall'); assert.strictEqual(A.designGenreFile('CLUB R&B'), 'club-r_b');
     // the typed commands, as the script and the screen both run them
     C.exec('design.tool', { value: 0 }); H.page('design'); C.exec('design.genre.blank'); H.frames(2);
     C.exec('design.genre.name', { value: 'night bus', family: 'house' }); assert.deepStrictEqual([g().name, g().family, g().parent], ['NIGHT BUS', 'HOUSE', 'HOUSE']);

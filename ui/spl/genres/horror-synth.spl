@@ -32,5 +32,5 @@ let genre = {
     sings: "DEADPAN", level: 18, dark: 2, pan: 9, chorus: 23, echo: 20, reverb: 36,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
   },
-  style: {sound: "synthpop", mix: "SYNTHWAVE", band: "synth pop wave"},
+  style: {sound: "synthpop", mix: "SYNTHWAVE"},
 }

@@ -33,5 +33,5 @@ let genre = {
     phrases: "long", sings: "SMOKY", level: -3, chorus: 20, echo: 30, reverb: 55,
     moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
   },
-  style: {sound: "chill", mix: "TRIP HOP", band: "ambient dream", glue: 4},
+  style: {sound: "chill", mix: "TRIP HOP", glue: 4},
 }

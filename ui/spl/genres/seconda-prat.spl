@@ -27,5 +27,5 @@ let genre = {
     phrases: "hold", sings: "CHORAL", level: -17, pan: 22, reverb: 36,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {sound: "opera", mix: "EARLY MUSIC", band: "classical orch", glue: 3},
+  style: {sound: "opera", mix: "EARLY MUSIC", glue: 3},
 }

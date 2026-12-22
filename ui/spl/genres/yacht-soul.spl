@@ -34,5 +34,5 @@ let genre = {
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "HALL 16", low: 5, high: 14},
   },
-  style: {sound: "soul", band: "soul funk rnb"},
+  style: {sound: "soul"},
 }

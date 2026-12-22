@@ -32,5 +32,4 @@ let genre = {
     line: [[0, 1, 1], [3, 1, 1], [6, 3, 1], [8, 1, 1], [10, 1, 1], [14, 3, 2]],
     sings: "POP", pan: 1, reverb: 23, grows: none,
   },
-  style: {band: "synth pop wave"},
 }

@@ -37,5 +37,5 @@ let genre = {
     effect: {type: "flanger", amount: 40, mix: 90},
     grows: {type: "DIODE CLIP", low: 3, high: 10},
   },
-  style: {sound: "techno", mix: "INDUSTRIAL", band: "experimental idm", glue: 5},
+  style: {sound: "techno", mix: "INDUSTRIAL", glue: 5},
 }

@@ -27,5 +27,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "BASS LEAD", level: -18, pan: 1, chorus: 10,
     reverb: 59, moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {sound: "choral", mix: "BALKAN", band: "classical orch", glue: 2},
+  style: {sound: "choral", mix: "BALKAN", glue: 2},
 }

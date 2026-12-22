@@ -28,5 +28,5 @@ let genre = {
     phrases: "hold", sings: "BARBERSHOP", level: -16, pan: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "choral", mix: "BARBERSHOP", band: "world trad", glue: 3},
+  style: {sound: "choral", mix: "BARBERSHOP", glue: 3},
 }

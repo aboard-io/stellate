@@ -36,5 +36,5 @@ let genre = {
     sings: "DIVA", level: 0, pan: 6, echo: 38, reverb: 31,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none, grows: none,
   },
-  style: {sound: "house", mix: "ROCK", band: "house acid", glue: 5},
+  style: {sound: "house", mix: "ROCK", glue: 5},
 }

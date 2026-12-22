@@ -34,5 +34,5 @@ let genre = {
     effect: {type: "warm", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
-  style: {sound: "dance-pop", band: "house acid", glue: 5},
+  style: {sound: "dance-pop", glue: 5},
 }

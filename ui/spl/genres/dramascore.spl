@@ -35,5 +35,5 @@ let genre = {
     line: [[6, 3, 1], [9, 3, 1], [13, 3, 3]],
     phrases: "long", level: -6, dark: 2, pan: 25, chorus: 0, echo: 75, reverb: 60, moves: none,
   },
-  style: {band: "ambient dream", glue: 2},
+  style: {glue: 2},
 }

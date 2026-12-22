@@ -35,5 +35,5 @@ let genre = {
     effect: {type: "chorus", amount: 50, mix: 70},
     moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
-  style: {sound: "latin", mix: "LATIN", band: "dub reggae latin"},
+  style: {sound: "latin", mix: "LATIN"},
 }

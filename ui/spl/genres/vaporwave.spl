@@ -36,5 +36,5 @@ let genre = {
     sings: "SMOKY", level: 15, dark: 2, pan: 19, echo: 53, reverb: 60, effect: none,
     grows: {type: "VHS", low: 14, high: 32},
   },
-  style: {sound: "chill", mix: "LO-FI", band: "ambient dream", glue: 2},
+  style: {sound: "chill", mix: "LO-FI", glue: 2},
 }

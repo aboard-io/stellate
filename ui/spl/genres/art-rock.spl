@@ -32,5 +32,5 @@ let genre = {
     phrases: "long", sings: "ROCK", level: -21, dark: 2, pan: 11, echo: 75, reverb: 60,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 10, high: 26},
   },
-  style: {sound: "rock", mix: "ROCK", band: "ambient dream", glue: 2},
+  style: {sound: "rock", mix: "ROCK", glue: 2},
 }

@@ -34,5 +34,5 @@ let genre = {
     moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
   },
   voice: {sound: "MUTED TRUMPET", line: [[8, 8, 2], [10, 9, 1], [12, 8, 4]]},
-  style: {sound: "latin", mix: "LATIN", band: "dub reggae latin"},
+  style: {sound: "latin", mix: "LATIN"},
 }

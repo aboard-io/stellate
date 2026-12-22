@@ -32,5 +32,5 @@ let genre = {
     phrases: "long", sings: "THROAT", level: -21, dark: 1, pan: 20, chorus: 20, echo: 20,
     reverb: 35, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "BALKAN", band: "folk country blues", glue: 3},
+  style: {sound: "world", mix: "BALKAN", glue: 3},
 }

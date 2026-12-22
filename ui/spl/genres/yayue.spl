@@ -31,5 +31,5 @@ let genre = {
     phrases: "long", sings: "ENKA", level: 11, dark: 2, pan: 12, echo: 75, reverb: 60,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "EAST ASIAN", band: "ambient dream", glue: 2},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

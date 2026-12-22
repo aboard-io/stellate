@@ -35,5 +35,5 @@ let genre = {
     level: 18, dark: 0, pan: 12, chorus: 0, echo: 35, reverb: 30,
     effect: {type: "fuzz", amount: 80, mix: 100},
   },
-  style: {band: "rock indie metal", glue: 6},
+  style: {glue: 6},
 }

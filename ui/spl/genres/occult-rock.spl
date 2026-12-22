@@ -1,6 +1,6 @@
-# GOTHIC ROC 2
+# OCCULT ROCK: heavy organ and fuzz guitar over a stalking bass, on themes of witches and rites.
 let genre = {
-  name: "GOTHIC ROC 2", from: "PROTO-PUNK", group: "GOTH", year: 1969, place: "London",
+  name: "OCCULT ROCK", from: "PROTO-PUNK", group: "GOTH", year: 1969, place: "London",
   dated: "parent", tempo: 118, key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
     voicing: "triads", follow: "semitone", verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5],

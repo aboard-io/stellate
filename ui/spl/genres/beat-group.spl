@@ -33,5 +33,5 @@ let genre = {
     sings: "ROCK", level: -21, dark: 1, pan: 2, chorus: 30, reverb: 33, effect: none,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {mix: "ROCK", band: "synth pop wave"},
+  style: {mix: "ROCK"},
 }

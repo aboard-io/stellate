@@ -35,5 +35,5 @@ let genre = {
     phrases: "vary", sings: "JAZZ", level: 12, pan: 9, echo: 38, reverb: 31,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
   },
-  style: {sound: "chill", mix: "JAZZ", band: "house acid", glue: 5},
+  style: {sound: "chill", mix: "JAZZ", glue: 5},
 }

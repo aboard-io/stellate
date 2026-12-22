@@ -115,9 +115,9 @@ B.presets = () => PRESETS;
 const LANES = 'KSCHOTRB';           // kick, snare, clap, hat, open hat, tom, rim, bell: pads 0..7 of a band kit
 const LK = 1, LS = 2, LC = 4, LH = 8, LO = 16, LT = 32, LR = 64;
 B.LANES = LANES;
-// (a theme may run past one bar, to two (THEME_BARS): bar is its steps a bar, 12 or 16, where the meter says; without
+// (a theme may run past one bar, to four (THEME_BARS): bar is its steps a bar, 12 or 16, where the meter says; without
 // it, 12 or 24 cells are bars of 12, anything else bars of 16)
-const THEME_BARS = 2;
+const THEME_BARS = 4;
 B.THEME_BARS = THEME_BARS;
 // Steps are local to a track. The 12/8 grid is triplets, the others sixteenths.
 // block is the smallest whole count of musical bars on the transport grid.
@@ -342,119 +342,16 @@ const CHANT = /^(GREGORIAN|ORGANUM|ANTIPHON|STICHERON|WINCHESTER|SEQUENCE|ZEMA|C
 const CHANT_KIND = { ORGANUM: 'organum', WINCHESTER: 'organum', STICHERON: 'ison', BYZANTINE: 'ison' };
 B.isChant = name => CHANT.test(name);
 B.chantKind = name => CHANT.test(name) ? CHANT_KIND[name] || 'plain' : null;
-// THE KITS. Stellate's `kit` is the character of its synthesised kit (STD, TIGHT, DEEP, 80, 10, PERC), not a drum machine,
-// so the kit comes from what the genre is: rock and metal a big acoustic kit, jazz a jazz kit or brushes, hip hop the BOOM kit,
-// house and techno the CLUB kit, the 80s a 12-bit drum machine, lo-fi (and only lo-fi) the dusty one ... and the genre's own kit field only where its name
-// says nothing. Machine kits: BOOM CLUB 12-BIT ELECTRO ELECTRONIC RHYTHM BOX; acoustic: STANDARD ROOM POWER JAZZ BRUSH ORCHESTRA PERC.
-/** @type {[RegExp, string][]} */
-const KIT_RULES = [   // in order; the first that names the genre wins
-  [/^(ACID JAZZ|JAZZ-FUNK|JAZZ FUSION|ETHIO-JAZZ|CAPE JAZZ|INDO JAZZ|POST-PUNK|ART PUNK|WORSHIP|SHOEGAZE|JANGLE POP|DANGDUT|RETROFUNKPOP|J-POP|MANDOPOP|LATIN POP|SMOOTH JAZZ)$/, 'STANDARD'], [/^NU JAZZ$/, 'JAZZ'], [/^JAZZ RAP$/, 'ROOM'], [/SCORE|TRAILER|EPICHYBRID/, 'ORCHESTRA'],
-  // the dusty LO-FI kit is very scratchy (Paul, 2026-12-09): lo-fi itself only; its neighbours a kit of their own
-  [/^LO-FI$|LOFI|CHILLHOP/, 'LO-FI'],
-  [/WHISPER RAP|CHOPPED|WITCH HOUSE/, 'BOOM'], [/TRIP HOP|BRISTOL|TORCH BREAKS|NOIR-HOP|INSTR HIP/, 'ROOM'],
-  [/CHILL-OUT/, 'STANDARD'], [/DOWNTEMPO/, 'ROOM'], [/^CHIP$|NEWS THEME/, 'ELECTRONIC'], [/VAPORWAVE/, '12-BIT'], [/DUNGEONSYNTH/, 'ORCHESTRA'],
-  [/METAL|THRASH|GRUNGE|PUNK|HARDCORE$|^EMO$|SCREAMO|GREBO|NWOBHM|GARAGE ROCK|SLUDGE|ARENA|STADIUM|POWER BALLAD|HEAVY|GLAM|RAP ROCK|ROCK OPERA|POWER POP|^ROCK$|BLUES ROCK|ACID ROCK|PSYCH ROCK|BOOGIE ROCK|DEATHROCK|INDUS ROCK/, 'POWER'],
-  [/BRUSH|BALLAD|CROONER|QUIET STORM|BOSSA|TORCH|SHIDAIQU|SWEET BAND|JAZZ WALTZ|MODAL JAZZ|J JAZZ|CRIME JAZZ|KWELA|TSABA/, 'BRUSH'],
-  [/JAZZ|SWING|BEBOP|BIG BAND|TERRITORY|JUMP BLUES|GYPSY|DESCARGA|EXOTICA|BALKAN BRASS|NEWORLEANS|NEW ORLEANS/, 'JAZZ'],
-  [/TRAP|DRILL|CRUNK|HIP|RAP$|BOOM BAP|G-FUNK|GRIME|MIAMI|FUNK CARIOCA|DANCEHALL|REGGAETON|MAHRAGANAT|FOOTWORK|PHONK|BAILE|BLOCKPARTY/, 'BOOM'],
-  [/DUBSTEP/, 'BOOM SAMPLES'],
-  [/KIZOMBA/, 'PERC'],
-  [/^ELECTRO$|ELECTRO BODY|INDUS DANCE|ELECTRO-INDU|^INDUS$|BATCAVE|LEEDS GOTH|COLD WAVE|ROBOT POP|DUSSELDORF|ANALOGUE|GOTHSYNTH/, 'ELECTRO'],
-  [/HOUSE|TECHNO$|TRANCE|GARAGE|RAVE|BIGROOM|^MELODIC$|KWAITO|GQOM|AMAPIANO|EURODANCE|HI-NRG|BLEEP|^IDM$|HYPERPOP|BALEARIC|TROMSO|ALT DANCE|K-POP|DANCE-POP|EURODISCO|ITALO|COUPE-DECALE|SYNTHDUO/, 'CLUB'],
-  [/DRUM\+BASS|JUNGLE|BREAKBEAT|AMENBREAK|BIG BEAT|MADCHESTER|BAGGY/, 'ROOM'],
-  [/QAWWALI|TAPPA|THUMRI|KRITI|VARNAM|CARNATIC|RAGA|KHYAL|DHRUPAD|TARAB|MUWASHSHAH|NUBA|FIRQA|SHAABI|ARABESQUE|ZAJAL|LAUTARI|SIZHU|QINQIANG|KUNQU|HUI OPERA|PEKING OPERA|YAYUE|GAGAKU|ESTAMPIE|IRISH TRAD|BEIRUT|LUNDU|CHORO|SON CUBANO|CUBAN RUMBA|MAMBO|HABANERA|DANZON|MAXIXE|PALM-WINE|NUEVACANCION|HUAYNO|FILMI|AFGHAN|LUK THUNG|NHAC VANG|CALYPSO|MENTO/, 'PERC'],
-  [/ORCHESTRAL|SPACEOPERA|GRAND OPERA|BALLET|^MARCH$|WEST FILM|SPAGHETTI|SPY|GOLDEN AGE|SUSPENSE|PHOTOPLAY|BANDA|SYMPH|HORRORSCORE/, 'ORCHESTRA'],
-  [/SYNTH|NEW WAVE|NEW POP|CITY POP|TECHNO-POP|OUTRUN|HORROR|J-POP|CANTOPOP|MANDOPOP|VERSAILLES|NEW JACK|R&B|BOY BAND|TEEN POP|FM SOUL|FM POP|MINNEAPOLIS|COPSHOW|CHASE THEME|SOPHISTI|DANCE-ROCK|^BOOGIE$|AL JEEL|^RAI$|NEO-SOUL|SITCOM STING|INDIETRONICA|GOSPEL POP|ELECTROPOP|RETROFUNKPOP|NEWWAVE PROG|SYNTH PROG|LATIN POP|PUNJABI POP|^DREAM POP$|AMBIENT POP|HIPLIFE/, '12-BIT'],
-  [/ROCK|BRITPOP|PROG|POP$|FOLK|BEAT$|PSYCH|SOFT/, 'STANDARD'],
-];
-/** @type {[RegExp, string][]} */
-const KIT_LATE = [[/BLUES|ROCK & ROLL|ROCKABILLY|DOO-WOP|SKIFFLE|MERSEYBEAT|BEAT GROUP|TAMBOURINE|GIRL GROUP|SOUL|GOSPEL|RAGTIME|TRAD JAZZ|SURF|HONKY|OUTLAW|COUNTRY|CTRY|BLUEGRASS|HAMBONE|ZYDECO|CAJUN|POLKA|MUSIC-HALL|ENKA|TROT|MARABI|CHRISTMAS|CORRIDOS|NORTENO|SCHLAGER|PIZZICA/, 'ROOM']];
 B.MACHINE_KITS = ['BOOM', 'CLUB', '12-BIT', 'ELECTRO', 'ELECTRONIC', 'RHYTHM BOX', 'BOOM SAMPLES'];
-// The kit: the casting overlay's name rules (ui/cast.json kits: an entry that names the genre), else Stellate's own
-B.kitFor = g => {
-  if (g.sounds?.[0]?.startsWith('KIT:')) return g.sounds[0].slice(4);   // (its own, by name)
-  for (const [re, kit] of castRules().kits) if (re.test(g.name)) return kit;   // (the casting overlay first: ui/cast.json)
-  return B.ownKit(g);
-};
-// Stellate's own kit, the overlay aside: KIT_RULES on the genre's name, its PERC kit, then its family (its template's
-// lineage, a weak hint)
-B.ownKit = g => {
-  for (const [re, kit] of KIT_RULES) if (re.test(g.name)) return kit;
-  if ((g.sounds[0] || '') === 'DRUM:PERC KIT' || g.kit === 'PERC') return 'PERC';
-  for (const [re, kit] of KIT_LATE) if (re.test(g.name)) return kit;
-  const fam = g.family || '';
-  for (const [re, kit] of KIT_RULES.concat(KIT_LATE)) if (re.test(fam)) {   // (its family, where its own name says nothing)
-    if (kit === 'POWER') return 'STANDARD';
-    if (B.MACHINE_KITS.includes(kit) && !['80', '10', 'TIGHT'].includes(g.kit)) return 'STANDARD';
-    return kit;
-  }
-  return /** @type {Record<string, string>} */ ({ '80': '12-BIT', '10': 'CLUB' })[g.kit] || 'STANDARD';
-};
-// A producer's ear over the genre's own sounds: where a family's band came out generic or wrong (an upright bass in punk,
-// a sitar in country, a pad where the genre has an organ or a clav), the instrument that family would pick.
-// [genre or family pattern, member, sounds it replaces (null: any), the sound]
-/** @type {[RegExp, number, string[] | null, string][]} */
-const FAMILY_SOUNDS = [
-  [/PUNK|METAL|GRUNGE|KRAUT|^ROCK$|PROG ROCK|ROCKABILLY|NEW WAVE|GARAGE ROCK|SURF/, 1, ['UPRIGHT BASS', 'FAT BASS', 'ACID BOX'], 'PICK BASS'],
-  [/^FUNK$|G-FUNK/, 1, ['UPRIGHT BASS', 'FAT BASS'], 'SLAP BASS'],
-  [/DISCO|TAMBOURINE|SOUL|NEO-SOUL|AFROBEAT|HIGHLIFE|GOSPEL|REGGAETON|CITY POP|SALSA|CUMBIA/, 1, ['UPRIGHT BASS', 'ACID BOX', 'FAT BASS'], 'FINGER BASS'],
-  [/^HOUSE$|GARAGE|EURODANCE|K-POP|HYPERPOP/, 1, ['UPRIGHT BASS', 'FAT BASS'], 'SYNTH BASS'],
-  [/DEEP HOUSE|DUB|REGGAE|DRUM\+BASS|DANCEHALL/, 1, ['UPRIGHT BASS', 'FAT BASS'], 'SUB BASS'],
-  [/SYNTHPOP|SYNTHWAVE|NEW JACK/, 1, ['UPRIGHT BASS', 'ACID BOX', 'FAT BASS'], 'LADDER BASS'],
-  [/COUNTRY|BLUEGRASS/, 2, ['SITAR', 'SOFT PAD'], 'STEEL GUITAR'],
-  [/BARBERSHOP/, 2, ['BARI SAX', 'RECORDER'], 'CHOIR 4'],
-  [/CHORALE/, 2, ['SITAR'], 'FULL ORGAN'],
-  [/PUNK|GRUNGE|METAL/, 2, ['SOFT PAD', 'STRING SECTION', 'GRAND PIANO'], 'DIST GUITAR'],
-  [/^ROCK$|KRAUT/, 2, ['SOFT PAD', 'STRING SECTION'], 'ROCK ORGAN'],
-  [/PROG ROCK/, 2, ['SOFT PAD'], 'STRING MACHINE'],
-  [/BLUES/, 2, ['SOFT PAD'], 'JAZZ ORGAN'],
-  [/^FUNK$/, 2, ['SOFT PAD', 'CLEAN GUITAR'], 'CLAV'],
-  [/DISCO/, 2, ['SOFT PAD'], 'STRING MACHINE'],
-  [/GOSPEL/, 2, ['SOFT PAD', 'STRING SECTION'], 'GOSPEL ORGAN'],
-  [/^HOUSE$/, 2, ['SOFT PAD', 'STRING SECTION'], 'FM ORGAN'],
-  [/DUB|REGGAE/, 2, ['SOFT PAD'], 'COMBO ORGAN'],
-  [/SYNTHPOP|CITY POP/, 2, ['SOFT PAD'], 'CHORUS PAD'],
-  [/POST-ROCK|SPACE ROCK|MATH ROCK|SHOEGAZE|NOISE POP/, 1, ['UPRIGHT BASS', 'FAT BASS', 'SUB BASS'], 'PICK BASS'],
-  [/POST-ROCK|SPACE ROCK|MATH ROCK/, 2, ['STRING SECTION', 'SOFT PAD', 'GLASS PAD'], 'CLEAN GUITAR'],
-  [/SHOEGAZE|NOISE POP/, 2, ['SOFT PAD', 'STRING SECTION'], 'SHOEGAZE WALL'],
-  [/AMBIENT/, 3, ['VOX LEAD'], 'GLASS PAD'],
-  [/GAMELAN/, 3, ['VOX LEAD'], 'GAMELAN'],
-  [/PUNK|METAL|GRUNGE/, 3, ['SAW LEAD'], 'LEAD GUITAR'],
-];
-B.FAMILY_SOUNDS = FAMILY_SOUNDS;
-// THE CAST (docs/STELLATE88.md 27.7): Stellate's own choice wins. B.ownSound is what the composer makes of the genre's
-// data with no overlay (its who, sounds and amp; FAMILY_SOUNDS on its name and its family); the casting overlay
-// changes a chair only by an entry of ui/cast.json's `sounds` that names the genre (and, where it lists sounds, lists
-// the one Stellate chose). The overlay's style tag never recasts a chair on its own: a FUNK tag once turned
-// MINNEAPOLIS's synth stabs into a clav.
-// A named patch is a deliberate instrument choice, even if the template, amp
-// or casting rules usually put a different instrument in that chair.
+// the kit a genre names; one that names none has hand drums where its drummer has them, else a plain kit
+B.kitFor = g => (g.sounds?.[0]?.startsWith('KIT:') ? g.sounds[0].slice(4) : g.kit === 'PERC' || g.sounds?.[0] === 'DRUM:PERC KIT' ? 'PERC' : 'STANDARD');
+// a chair's sound: the one the genre names (PATCH:), else what its player and its older sound words stand for
 /** @param {BandGenre} g @param {number} m */
 const patchOf = (g, m) => m > 0 && g.sounds[m]?.startsWith('PATCH:') ? g.sounds[m].slice(6) : '';
-B.ownSound = (g, member) => {
-  const patch = patchOf(g, member);
-  if (patch) return patch;
-  const base = baseSound(g, member, true);
-  if (member === 0 || CHANT.test(idiom(g))) return base;
-  for (const [re, m, from, to] of FAMILY_SOUNDS)
-    if (m === member && (re.test(g.name) || re.test(g.family || '')) && (!from || from.includes(base)) && PRESETS.patches.some(p => p.name === to)) return to;
-  return base;
-};
-// the cast.json `sounds` entry that recasts the chair (null: Stellate's own stands)
-B.castSoundRule = (g, member) => {
-  if (!CAST || member === 0 || patchOf(g, member) || CHANT.test(idiom(g))) return null;
-  const own = B.ownSound(g, member), rules = castRules().sounds;
-  for (let i = 0; i < rules.length; ++i) { const [re, m, from] = rules[i]; if (m === member && re.test(g.name) && (!from || from.includes(own))) return /** @type {BandCastSound[]} */ (CAST.sounds)[i]; }
-  return null;
-};
-B.soundFor = (g, member) => {
+B.soundFor = (g, member) => patchOf(g, member) || baseSound(g, member);
+/** @param {BandGenre} g @param {number} member @returns {string} */
+function baseSound(g, member) {
   if (member === 0) return B.kitFor(g);
-  const r = B.castSoundRule(g, member);
-  return r ? r[3] : B.ownSound(g, member);
-};
-/** @param {BandGenre} g @param {number} member @param {boolean} [own] @returns {string} */
-function baseSound(g, member, own) {
-  if (member === 0) return own ? B.ownKit(g) : B.kitFor(g);
   if (CHANT.test(idiom(g))) return String(g.sounds[member] || '').startsWith('PATCH:') ? String(g.sounds[member]).slice(6) : ['', B.chantKind(idiom(g)) === 'organum' ? 'ORGANALIS' : 'CHANT BASSES', 'SCHOLA', 'CANTOR'][member];
   const who = (g.who || [])[member - 1], snd = g.sounds[member] || '';
   if (member === 2 && g.amp && g.amp !== 'NONE' && B.AMPS[g.amp]) return B.AMPS[g.amp];
@@ -487,37 +384,21 @@ B.lyricFor = (g, member) => {
 // vocal style per genre (the singer's voice type, register, colour, vibrato, breath, choir and harmony, and named
 // targets for the singing voice's controls of section 21), and instrument and kit rules that go before the composer's
 // own. B.setCast(doc) sets it; in node it loads itself from beside this file, in a browser B.ready fetches it.
-let CAST = /** @type {BandCast | null} */ (null), CAST_RULES = /** @type {BandCastRules | null} */ (null);
+let CAST = /** @type {BandCast | null} */ (null);
 // a genre's style tag (cast.json styles: what kind of music it is); without the overlay, Stellate's family
-B.tagOf = g => (g && /** @type {{ tag?: string }} */ (g).tag) || (g && CAST && CAST.styles && CAST.styles[g.name]) || (g && g.family) || '';
+B.tagOf = g => (g && /** @type {{ tag?: string }} */ (g).tag) || (g && g.family) || '';
 // a genre's coarse production style (cast.json: the genre's own where its records sound unlike its tag's, else the tag's);
 // null without the overlay
-B.productionStyleOf = g => {
-  if (!g || !CAST || !CAST.styles || !CAST.styles[g.name]) return null;
-  return (CAST.productionStyleNames || {})[g.name] || (CAST.productionStyle || {})[CAST.styles[g.name]] || null;
-};
+B.productionStyleOf = g => (g && (g.style || (CAST?.productionStyle || {})[B.tagOf(g)])) || null;
 // what the producer's patterns read: the genre's name and its kind (never the family's lineage)
 /** @param {BandGenreRef} g */
 function kindName(g) { return idiom(g) + ' ' + B.tagOf(g); }
-B.setCast = doc => { listedGenres = null; CAST = doc || null; CAST_RULES = null; return !!CAST; };
+B.setCast = doc => { listedGenres = null; CAST = doc || null; return !!CAST; };
 B.cast = () => CAST;
-/** @param {string} s */
-const reOf = s => new RegExp(s);
-/** @returns {BandCastRules} */
-function castRules() {
-  if (CAST_RULES) return CAST_RULES;
-  const c = /** @type {BandCast} */ (CAST || {});
-  CAST_RULES = {
-    singers: (c.singers || []).map(([re, st]) => [reOf(re), st]),
-    sounds: (c.sounds || []).map(([re, m, from, to]) => [reOf(re), m, from, to]),
-    kits: (c.kits || []).map(([re, kit]) => [reOf(re), kit]),
-  };
-  return CAST_RULES;
-}
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
 B.vocalStyleFor = g => {
   if (!CAST || !CAST.voices || !g) return null;
-  const name = g.voice && CAST.voices[g.voice] ? g.voice : CHANT.test(idiom(g)) ? 'CHANT' : (castRules().singers.find(([re]) => re.test(g.name)) || [])[1] || (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
+  const name = g.voice && CAST.voices[g.voice] ? g.voice : CHANT.test(idiom(g)) ? 'CHANT' : (CAST.singerStyles || {})[B.tagOf(g)] || 'LEAD';
   const v = CAST.voices[name] || CAST.voices.LEAD;
   return v ? Object.assign({ style: CAST.voices[name] ? name : 'LEAD' }, clone(v)) : null;
 };
@@ -653,6 +534,21 @@ function genreCtx(g, given, N) {
 /** @param {string} t @param {number} N */
 const lineOf = (t, N) => { const th = /** @type {BandLineTheme} */ (B.parseTheme(t, N)); const bars = Array.from({ length: th.bars || 1 }, (_, k) => th.notes.filter(x => x.s >= k * N && x.s < (k + 1) * N).map(x => ({ at: x.s - k * N, len: Math.min(x.l, (k + 1) * N - x.s), deg: x.d }))); return { n: bars[0], bars }; };
 // the drums' and the three themes' texts parsed (TH), and their variations (VT): what a section plays
+// the drummer's bars where they go round (then: the bars after the first, each the lanes that differ, with how often a
+// hit plays): bars, or nothing where every bar is the first
+/** @param {BandGenre} g @param {string} text @param {number} N */
+function round(g, text, N) {
+  if (!g.then?.length || text !== lanesText(g.drums)) return null;
+  const own = /** @type {BandDrumTheme} */ (B.parseTheme(text || 'K', N));
+  return { bars: [{}, ...g.then].map(d => {
+    const hit = new Array(N).fill(0), acc = new Array(N).fill(0), p = /** @type {Record<string, Record<number, number>>} */ ({});
+    for (const [k, ln] of [...LANES].entries()) {
+      const l = d[ln] || (own.lanes[ln] || []).map(h => ({ at: h.s, hard: !!h.acc, chance: g.chance?.[ln]?.[h.s] }));
+      for (const h of l) { hit[h.at] |= 1 << k; if (h.hard) acc[h.at] |= 1 << k; if (h.chance) (p[ln] ||= {})[h.at] = h.chance; }
+    }
+    return { hit, acc, p };
+  }) };
+}
 /** @param {BandGenre} g @param {string[]} texts @param {number} N @returns {{ TH: BandThemes, VT: { w: number, th: any }[][] }} */
 function themesOf(g, texts, N) {
   const TH = /** @type {BandThemes} */ (texts.map((t, i) => {
@@ -660,7 +556,7 @@ function themesOf(g, texts, N) {
     if (i === 0) {                                     // drums: a hit mask and an accent mask a step
       const hit = new Array(N).fill(0), acc = new Array(N).fill(0);
       if (th.drums) for (const k in th.lanes) th.lanes[k].forEach(h => { if (h.s < N) { hit[h.s] |= 1 << LANES.indexOf(k); if (h.acc) acc[h.s] |= 1 << LANES.indexOf(k); } });
-      return { hit, acc };
+      return Object.assign({ hit, acc }, round(g, t, N));
     }
     // (a theme of two bars: each bar its own notes, a note held over the bar line cut there; n is the first bar's)
     const bars = th.drums ? [[]] : Array.from({ length: th.bars || 1 }, (_, k) => th.notes.filter(x => x.s >= k * N && x.s < (k + 1) * N).map(x => ({ at: x.s - k * N, len: Math.min(x.l, (k + 1) * N - x.s), deg: x.d })));
@@ -743,12 +639,15 @@ const barBeats = meter => B.pulse(/** @type {BandMeter} */ (meter)).transport / 
 B.barBeats = barBeats;
 /** @param {any} x @param {number} n */
 const partIx = (x, n) => { const v = Number(x); return Number.isInteger(v) && (v === -2 || (v >= 0 && v < n)) ? v : -1; };
+// a genre's changes as chords: a bar's degree, or {d, q, d2, q2}: its quality, and another chord from the bar's middle
+/** @param {BandChange[]} l @param {number} bpb @returns {{ deg: number, q: string, beats: number }[]} */
+const changesOf = (l, bpb) => l.flatMap(x => typeof x === 'number' ? [{ deg: x, q: '', beats: bpb }] : x.d2 == null ? [{ deg: x.d, q: x.q || '', beats: bpb }] : [{ deg: x.d, q: x.q || '', beats: bpb / 2 }, { deg: x.d2, q: x.q2 || '', beats: bpb / 2 }]);
 B.genreParts = g => {
   const bpb = barBeats(g.meter), mine = (/** @type {unknown} */ x) => Array.isArray(x) && x.length > 0;
   /** @type {BandGenreParts['progs']} */
   const progs = mine(g.progs) ? /** @type {BandGenreProg[]} */ (g.progs).map((p, i) => ({ name: String(p && p.name || PROG_NAMES[i] || 'P' + (i + 1)),
     chords: (p && mine(p.chords) ? p.chords : [{ deg: 0 }]).map(c => ({ deg: clamp(Number(c.deg) | 0, 0, 6), q: c.q && QTONES[c.q] ? String(c.q) : '', beats: Number(c.beats) > 0 ? Number(c.beats) : bpb })) }))
-    : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: (c && c.length ? c : [0]).map(d => ({ deg: d, q: '', beats: bpb })) }));
+    : (mine(g.cycles) ? /** @type {number[][]} */ (g.cycles) : [[0]]).map((c, i) => ({ name: (g.cycleNames || [])[i] || PROG_NAMES[i] || 'P' + (i + 1), chords: changesOf(g.changes?.[i] || (c && c.length ? c : [0]), bpb) }));
   const T = /** @type {(BandGenreTune[] | undefined)[]} */ (g.tunes || []);
   const tunes = [0, 1, 2].map(c => { const l = T[c]; return mine(l) ? /** @type {BandGenreTune[]} */ (l).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), text: String(x && x.text || '') })) : [{ name: 'A', text: String((g.themes || [])[c] || '') }]; });
   const beats = mine(g.beats) ? /** @type {BandGenreBeat[]} */ (g.beats).map((x, k) => ({ name: String(x && x.name || String.fromCharCode(65 + k)), lanes: Object.assign({}, x && x.lanes || {}) }))
@@ -1427,7 +1326,7 @@ function composer(K, form, H, seed) {
     const s = s0.fade ? Object.assign({}, s0, { role: 'CHORUS' }) : s0;   // (a fading outro plays the chorus out)
     if (gx.flags.has('NOKIT') && !gx.forceKit) return { notes: [], w: 'OUT' };
     const D = gx.dr || drummerOf('pop');
-    const t = /** @type {{ hit: number[], acc: number[] }} */ (seqAt(s0, 0, inn)), hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
+    const t0 = /** @type {BandDrumMask} */ (seqAt(s0, 0, inn)), t = t0.bars ? t0.bars[inn % t0.bars.length] : t0, hit = t.hit.slice(0, BN), acc = t.acc.slice(0, BN), rat = new Array(BN).fill(null);   // (the bar's drum variation, or the drums)
     while (hit.length < BN) { hit.push(0); acc.push(0); }
     if (!hit.some(Boolean)) return { notes: [], w: 'OUT' };
     let fill = last && (s.fill || s.stop === 'BREAK'), w = 'GROOVE', ghosts = true;
@@ -1507,13 +1406,13 @@ function composer(K, form, H, seed) {
       w = 'FILL'; ghosts = false;
       if (f) layFill(f, BN / 2);
       else for (let i = BN / 2; i < BN; ++i) { const r = i - BN / 2; hit[i] &= LK | LH; if (BN === 16 ? (0xDD >> r) & 1 : (0x2D >> r) & 1) hit[i] |= LS; if (r === 1 || r === BN / 2 - 3) hit[i] |= LT; }
-    } else if (inn % 4 === 3 && ['VERSE', 'CHORUS', 'HEAD', 'DROP'].includes(s.role)) {
+    } else if (inn % 4 === 3 && t0.bars?.length !== 4 && D.answer !== 'NONE' && !gx.flags.has('STEADY') && ['VERSE', 'CHORUS', 'HEAD', 'DROP'].includes(s.role)) {
       w = 'ANSWER'; const f = D.answer !== 'DEFAULT' ? fillOf(D.answer) : null;
       if (f) layFill(f, BN - BT);
       else { const lb = BN - BT; hit[lb - 2] |= LK; hit[lb] &= ~LS; hit[lb] |= LT; if (lb + 2 < BN) hit[lb + 2] |= LT; }
     }
     // what the genre says always and never happens, and how often a hit of its groove plays
-    const G = gx.g, plays = w !== 'OUT' && w !== 'COUNT', often = G.chance;
+    const G = gx.g, plays = w !== 'OUT' && w !== 'COUNT', often = t.p || G.chance;
     if (plays && G.always) for (const ln in G.always) for (const i of G.always[ln]) hit[i] |= L(ln);
     if (G.never) for (const ln in G.never) for (const i of G.never[ln]) hit[i] &= ~L(ln);
     const notes = /** @type {BandNote[]} */ ([]), vel = D.vel || [104, 88, 72];
@@ -1869,7 +1768,7 @@ function dress(song, t, m, g, gx, o, sound) {
   // (a kit through a drive insert: the insert's own level is down, so nothing clips before the fader; the fader makes it up)
   const padChair = m === 2 && isPad(snd) && !gx.chant, softKit = m === 0 && /JAZZ|BRUSH|PERC/.test(snd), c0 = (g.colour || [])[0];
   const drumDrive = m === 0 && c0 && ['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(c0[0]) && !gx.chant ? 1.5 : 1;
-  const archD = classifyGenreArchetype(g);
+  const archD = B.classifyArchetype(g);
   const softArch = archD === 'JAZZ_BOSSA' || archD === 'FOLK_COUNTRY_BLUES' || archD === 'CLASSICAL_ORCH' || archD === 'AMBIENT_DREAM';
   const clubArch = archD === 'HOUSE_ACID' || archD === 'TECHNO_RAVE' || archD === 'HIPHOP_LOFI' || archD === 'BREAKS_DNB';
   const drumBase = softArch ? 0.56 : (clubArch ? 0.66 : 0.62);
@@ -3339,65 +3238,14 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   B.chainFx(song);
   return song;
 };
-/** @type {BandApi['classifyArchetype']} */
-function classifyGenreArchetype(g) {
-  if (g.archetype) return g.archetype;
-  const txt = `${g.name || ''} ${g.family || ''} ${g.tradition || ''} ${(g.flags || []).join(' ')}`.toUpperCase();
-  if (/EXPERIMENTAL|IDM|GLITCH|NOISE|AVANT|CONCRETE|MODULAR|HYPERPOP|DECONSTRUCT|INDUSTRIAL/.test(txt) && !/ROCK|METAL/.test(txt)) return 'EXPERIMENTAL_IDM';
-  if (/DRUM\+BASS|JUNGLE|BREAKBEAT|AMEN|BIG BEAT|FOOTWORK|UK BASS|BROKEN BEAT|BREAKS/.test(txt)) return 'BREAKS_DNB';
-  if (/AMBIENT|DRONE|DOWNTEMPO|CHILL|DREAM POP|SHOEGAZE|NEW AGE|ETHEREAL|SPACE ROCK|VAPORWAVE|DUNGEON|EXOTICA|POST-ROCK/.test(txt)) return 'AMBIENT_DREAM';
-  if (/ACID HOUSE|DEEP HOUSE|HOUSE|UK GARAGE|AMAPIANO|KWAITO|GQOM|DISCO|NU DISCO|MADCHESTER|BAGGY|BALEARIC/.test(txt)) return 'HOUSE_ACID';
-  if (/TECHNO|TRANCE|RAVE|EURODANCE|HI-NRG|GABBER|HARDSTYLE|HARDCORE|GOA|PSYTRANCE|ELECTRO BODY|INDUS/.test(txt)) return 'TECHNO_RAVE';
-  if (/SYNTHWAVE|SYNTHPOP|NEW WAVE|CITY POP|ITALO|BOOGIE|RETRO|OUTRUN|DARKWAVE|COLDWAVE|ELECTROPOP|K-POP|J-POP/.test(txt)) return 'SYNTH_POP_WAVE';
-  if (/JAZZ|BOSSA|BEBOP|SWING|BIG BAND|RAGTIME|NU JAZZ|ACID JAZZ|SMOOTH JAZZ|FUSION|COOL|HARD BOP|MODAL|MANOUCHE|TANGO/.test(txt)) return 'JAZZ_BOSSA';
-  if (/DUB|REGGAE|DANCEHALL|SKA|ROCKSTEADY|CALYPSO|SOCA|SALSA|AFRO-CUBAN|SON|MAMBO|RUMBA|CUMBIA|SAMBA|BOLERO|CHA-CHA|MERENGUE/.test(txt)) return 'DUB_REGGAE_LATIN';
-  if (/HIP-HOP|HIP HOP|BOOM BAP|LO-FI|TRAP|DRILL|GRIME|TRIP HOP|CRUNK|G-FUNK|PHONK|RAP|WHISPER|NOIR-HOP|BEAT MUSIC/.test(txt)) return 'HIPHOP_LOFI';
-  if (/SOUL|FUNK|R&B|NEO-SOUL|GOSPEL|DISCO|QUIET STORM|NEW JACK|DOO-WOP|AFROBEAT/.test(txt)) return 'SOUL_FUNK_RNB';
-  if (/ORCHESTRAL|SYMPHONIC|FILM SCORE|CLASSICAL|BAROQUE|ROMANTIC|CHAMBER|CHORALE|OPERA|MINUET|WALTZ|MARCH|MEDIEVAL|RENAISSANCE|GREGORIAN|TRAILER|EPIC/.test(txt)) return 'CLASSICAL_ORCH';
-  if (/METAL|PUNK|ROCK|GRUNGE|EMO|GARAGE|SURF|PSYCH|PROG|BLUES ROCK|HARD-ROCK|GLAM|SHOEGAZE|INDIE/.test(txt)) return 'ROCK_INDIE_METAL';
-  if (/FOLK|COUNTRY|BLUEGRASS|BLUES|AMERICANA|CELTIC|JIG|REEL|APPALACHIAN|SINGER|ACOUSTIC|BALLAD|FADO|FLAMENCO|IBERIAN/.test(txt)) return 'FOLK_COUNTRY_BLUES';
-  return 'WORLD_TRAD';
-}
-B.classifyArchetype = classifyGenreArchetype;
 
-/** @param {BandSong} out @param {BandGenre} g @param {string} arch @param {number} seed */
-function addDrumTurnaroundSubs(out, g, arch, seed) {
-  if (!out || !Array.isArray(out.tracks)) return;
-  if (arch === 'AMBIENT_DREAM' || B.isChant(idiom(g))) return;
-  const isJazz = arch === 'JAZZ_BOSSA' || arch === 'FOLK_COUNTRY_BLUES';
-  const isClub = arch === 'HOUSE_ACID' || arch === 'TECHNO_RAVE' || arch === 'BREAKS_DNB';
-  for (const tr of out.tracks) {
-    if (!tr || tr.mode !== 3 || !Array.isArray(tr.patterns)) continue;
-    for (let pi = 0; pi < tr.patterns.length; ++pi) {
-      const p = tr.patterns[pi];
-      if (!p || p.len !== 16 || !Array.isArray(p.notes) || !p.notes.length) continue;
-      if (Array.isArray(p.subs) && p.subs.length) continue;
-      if (/INTRO|OUTRO|BREAK|FILL/i.test(p.name || '')) continue;
-      // Keep first 3 beats, replace/augment last beat with tasteful turnaround fill
-      const fill = p.notes.filter(n => n && n.s < 12).map(n => Object.assign({}, n));
-      if (isJazz) {
-        fill.push({ s: 12, n: 1, l: 1, v: 64, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 14, n: 5, l: 1, v: 82, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 15, n: 1, l: 1, v: 94, p: 100, c: 0, r: 1, o: 0 });
-      } else if (isClub) {
-        fill.push({ s: 12, n: 1, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 13, n: 1, l: 1, v: 78, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 14, n: 1, l: 1, v: 98, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 15, n: 4, l: 1, v: 90, p: 100, c: 0, r: 1, o: 0 });
-      } else if ((seed + pi) % 2 === 0) {
-        fill.push({ s: 12, n: 1, l: 1, v: 86, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 14, n: 5, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 15, n: 1, l: 1, v: 96, p: 100, c: 0, r: 1, o: 0 });
-      } else {
-        fill.push({ s: 12, n: 5, l: 1, v: 84, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 14, n: 5, l: 1, v: 92, p: 100, c: 0, r: 1, o: 0 });
-        fill.push({ s: 15, n: 0, l: 1, v: 96, p: 100, c: 0, r: 1, o: 0 });
-      }
-      fill.sort((a, b) => a.s - b.s || a.n - b.n);
-      p.subs = [{ s: 0, len: 16, lo: 0, hi: 7, sel: 0, vars: [{ rep: 3, notes: [] }, { rep: 1, notes: fill }] }];
-    }
-  }
-}
+// the broad kind of band a genre has, by its production style: how hard the kit, the faders and the master are pushed
+const BAND_KINDS = Object.fromEntries(Object.entries({
+  AMBIENT_DREAM: 'ambient shoegaze post-rock chill', BREAKS_DNB: 'breakbeat', CLASSICAL_ORCH: 'classical orchestral opera choral chant early minimalism',
+  DUB_REGGAE_LATIN: 'dub reggae latin', FOLK_COUNTRY_BLUES: 'folk blues', HIPHOP_LOFI: 'hip-hop trap', HOUSE_ACID: 'house', JAZZ_BOSSA: 'jazz vintage',
+  ROCK_INDIE_METAL: 'extreme-metal metal hard-rock punk grunge goth rock', SOUL_FUNK_RNB: 'soul gospel funk', SYNTH_POP_WAVE: 'pop dance-pop synthpop chip', TECHNO_RAVE: 'techno trance',
+}).flatMap(([kind, styles]) => styles.split(' ').map(st => [st, kind])));
+B.classifyArchetype = g => BAND_KINDS[g.style || styleOfG(g)] || 'WORLD_TRAD';
 
 B.build = (song, o) => {
   o = o || {};
@@ -3406,7 +3254,6 @@ B.build = (song, o) => {
   const baseG = B.rollGenre(found, (o.seed == null ? 1 : o.seed) >>> 0);
   const g = Object.assign({}, baseG);
   if (typeof o.curve==="string" && CURVES.includes(o.curve)) g.curve = o.curve;
-  const arch = classifyGenreArchetype(g);
   const palette = o.palette || 'classic';
   if (o.key != null && Number.isFinite(Number(o.key))) g.key = ((Math.round(Number(o.key)) % 12) + 12) % 12;
   if (o.mode && MODES[o.mode]) { g.mode = o.mode; g.subj = o.mode; delete g.scale; }
@@ -3524,21 +3371,20 @@ B.build = (song, o) => {
   out.band.units = units.secs.map(u => ({ start: u.start, bars: u.bars, si: u.si }));
   out.band.style = gx.style;
   out.band.palette = palette;
-  out.band.archetype = arch;
   if (added.length) out.band.added = added;
-  if (!ch) addDrumTurnaroundSubs(out, g, arch, seed);
   finishV3(out);
   if (!ch) { wordsOfBuild(out, g, gx, units, o); fillOnCall(out, gx, units); }
   produceSong(out, g);
   profileSong(out, g);
   spaceSong(out, g);   // (the style's production, docs/STELLATE88.md 25: its space and its doubled chair; its loudness goes to SMART MIX)
-  // Archetype-aware master dynamics polish
+  const arch = B.classifyArchetype(g);
+  // the master's hand on each production style: light on acoustic music, firm on the dance floor
   if (out.mix) {
     if (arch === 'JAZZ_BOSSA' || arch === 'CLASSICAL_ORCH' || arch === 'FOLK_COUNTRY_BLUES') {
       out.mix.glue = Math.min(out.mix.glue || 20, 24);
       out.mix.tape = Math.min(out.mix.tape || 14, 18);
       out.mix.monoHz = 95;
-    } else if (arch === 'AMBIENT_DREAM' || arch === 'EXPERIMENTAL_IDM') {
+    } else if (arch === 'AMBIENT_DREAM') {
       out.mix.glue = Math.min(out.mix.glue || 22, 24);
       out.mix.tape = Math.max(out.mix.tape || 20, 24);
       out.mix.monoHz = 85;
@@ -4204,13 +4050,13 @@ const DRUMMERS = {
   shoegaze: DR({ fills: ['TOMS', 'SNARE8'], back: 6 }), 'post-rock': DR({ fills: ['TOMS', 'SNARE8'], bridge: 'TOMS', outro: 'FADE' }),
   pop: DR({ fills: ['ROCK', 'SNARE8'], outro: 'FADE', back: 8 }), 'dance-pop': DR({ fills: ['CLAPROLL', 'SNARE8'], bridge: 'BREAKDOWN', outro: 'FADE', vel: [104, 92, 80], hatOff: 8 }),
   synthpop: DR({ fills: ['SNARE8', 'TOMS'], bridge: 'BREAKDOWN', outro: 'FADE', vel: [100, 92, 86] }),
-  house: DR({ fills: ['CLAPROLL', 'HOUSE'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 92, 78], hatOff: 12 }),
-  techno: DR({ fills: ['CLAPROLL', 'DROP'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 96, 86], hatOff: 10, crash: 0 }),
-  trance: DR({ fills: ['SNAREROLL', 'CLAPROLL'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 94, 84], hatOff: 10 }),
+  house: DR({ answer: 'NONE', fills: ['CLAPROLL', 'HOUSE'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 92, 78], hatOff: 12 }),
+  techno: DR({ answer: 'NONE', fills: ['CLAPROLL', 'DROP'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 96, 86], hatOff: 10, crash: 0 }),
+  trance: DR({ answer: 'NONE', fills: ['SNAREROLL', 'CLAPROLL'], bridge: 'BREAKDOWN', outro: 'HATS', vel: [104, 94, 84], hatOff: 10 }),
   breakbeat: DR({ fills: ['DNB', 'SNARE8', 'DROP'], bridge: 'DROP', intro: 'DRUMS', off: { H: -6 }, ghosts: [['S', [7, 10], 36, 0, 1]] }),
-  trap: DR({ fills: ['TRAP', 'DROP', 'SNAREROLL'], bridge: 'DROP', intro: 'HATS', vel: [100, 88, 80], off: { H: -2 }, crash: 0 }),
-  'hip-hop': DR({ fills: ['DROP', 'FUNK'], bridge: 'DROP', intro: 'DRUMS', vel: [106, 86, 70], off: { S: 8, C: 8 }, ghosts: [['S', [7, 14], 30, 70, 0]], crash: 0 }),
-  chill: DR({ fills: ['DROP', 'BRUSH'], bridge: 'DROP', outro: 'FADE', vel: [96, 80, 66], off: { S: 10, C: 10, H: 4 }, ghosts: [['S', [7], 28, 60, 0]], crash: 0 }),
+  trap: DR({ answer: 'NONE', fills: ['TRAP', 'DROP', 'SNAREROLL'], bridge: 'DROP', intro: 'HATS', vel: [100, 88, 80], off: { H: -2 }, crash: 0 }),
+  'hip-hop': DR({ answer: 'NONE', fills: ['DROP', 'FUNK'], bridge: 'DROP', intro: 'DRUMS', vel: [106, 86, 70], off: { S: 8, C: 8 }, ghosts: [['S', [7, 14], 30, 70, 0]], crash: 0 }),
+  chill: DR({ answer: 'NONE', fills: ['DROP', 'BRUSH'], bridge: 'DROP', outro: 'FADE', vel: [96, 80, 66], off: { S: 10, C: 10, H: 4 }, ghosts: [['S', [7], 28, 60, 0]], crash: 0 }),
   dub: DR({ fills: ['REGGAE', 'DROP'], answer: 'REGGAE', bridge: 'ONEDROP', intro: 'DRUMS', outro: 'FADE', off: { S: 4, R: 4 } }),
   reggae: DR({ fills: ['REGGAE'], answer: 'REGGAE', bridge: 'ONEDROP', intro: 'DRUMS', outro: 'FADE', off: { S: 4, R: 4 }, ghosts: [['R', [6, 14], 40, 0, 1]] }),
   soul: DR({ fills: ['FUNK', 'ROCK'], intro: 'DRUMS', outro: 'FADE', back: 8, ghosts: [['S', [3, 10, 15], 30, 0, 1]] }),
@@ -4221,11 +4067,11 @@ const DRUMMERS = {
   blues: DR({ fills: ['ROCK', 'JAZZ'], bridge: 'TWO', intro: 'RIFF', back: 6, ghosts: [['S', [7], 30, 0, 1]] }),
   latin: DR({ fills: ['LATIN', 'PERC'], answer: 'LATIN', bridge: 'CASCARA', intro: 'DRUMS', outro: 'FADE' }),
   folk: DR({ fills: ['BRUSH', 'MARCH'], bridge: 'RIM', intro: 'COLD', vel: [96, 84, 72], crash: 0 }),
-  world: DR({ fills: ['PERC', 'TOMS'], bridge: 'TOMS', intro: 'DRUMS', vel: [100, 86, 74], crash: 0 }),
-  classical: DR({ fills: ['MARCH', 'TOMS'], intro: 'COLD', crash: 0 }), orchestral: DR({ fills: ['TOMS', 'SNAREROLL'], bridge: 'TOMS' }),
-  opera: DR({ fills: ['TOMS'], intro: 'COLD', crash: 0 }), choral: DR({ fills: ['TOMS'], intro: 'COLD', crash: 0 }),
-  ambient: DR({ fills: ['TOMS'], bridge: 'SAME', outro: 'FADE', crash: 0 }), minimalism: DR({ fills: ['PERC'], bridge: 'SAME', crash: 0 }),
-  early: DR({ fills: ['PERC'], bridge: 'TOMS', intro: 'COLD', crash: 0 }), chip: DR({ fills: ['SNARE8', 'TOMS'], intro: 'COUNT', crash: 0 }),
+  world: DR({ answer: 'NONE', fills: ['PERC', 'TOMS'], bridge: 'TOMS', intro: 'DRUMS', vel: [100, 86, 74], crash: 0 }),
+  classical: DR({ answer: 'NONE', fills: ['MARCH', 'TOMS'], intro: 'COLD', crash: 0 }), orchestral: DR({ fills: ['TOMS', 'SNAREROLL'], bridge: 'TOMS' }),
+  opera: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }), choral: DR({ answer: 'NONE', fills: ['TOMS'], intro: 'COLD', crash: 0 }),
+  ambient: DR({ answer: 'NONE', fills: ['TOMS'], bridge: 'SAME', outro: 'FADE', crash: 0 }), minimalism: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'SAME', crash: 0 }),
+  early: DR({ answer: 'NONE', fills: ['PERC'], bridge: 'TOMS', intro: 'COLD', crash: 0 }), chip: DR({ fills: ['SNARE8', 'TOMS'], intro: 'COUNT', crash: 0 }),
 };
 B.DRUMMERS = DRUMMERS;
 /** @param {string} st */
@@ -4251,9 +4097,6 @@ const RAP_STYLES = new Set(['hip-hop', 'trap']);
 /** @param {BandGenre} g @returns {BandGenre} */
 const deepen = g => {
   g.styleTag = styleOfG(g);
-  if (g.feel || (g.swing | 0) || g.meter !== '44') return g;
-  const nf = NAME_FEEL.find(([re]) => re.test(g.name)), f = nf ? nf[1] : STYLE_FEEL[g.styleTag];
-  if (f) g.feel = { swing: f[0], div: f[1] };
   return g;
 };
 // what a song at a seed takes where the genre gives a choice: its sounds, plan, key, swing, changes, lines and groove, each
@@ -4270,7 +4113,7 @@ B.rollGenre = (g, seed) => {
   if (c.plan) { const [plan, form] = B.PLAN_WORDS[pick(c.plan, 4)]; g.plan = plan; if (form) g.form = form; else delete g.form; }
   if (c.key) g.key = one(c.key, 5);
   if (c.swing && g.feel) g.feel.swing = Math.round(c.swing[0] + die(6) * (c.swing[1] - c.swing[0]));
-  for (const [i, l] of Object.entries(c.cycles || {})) { g.cycles[+i] = one(l, 7 + +i); g.cycleNames[+i] = null; }
+  for (const [i, l] of Object.entries(c.cycles || {})) { const x = one(l, 7 + +i); g.cycles[+i] = x.map(c => typeof c === 'number' ? c : c.d); if (x.some(c => typeof c !== 'number')) (g.changes ||= [])[+i] = x; else if (g.changes) g.changes[+i] = null; g.cycleNames[+i] = null; }
   for (const [i, l] of Object.entries(c.themes || {})) g.themes[+i] = one(l, 10 + +i);
   if (c.drums) { let x = die(13) * 100; for (const { chance, lanes } of c.drums) if ((x -= chance) < 0) { const n = B.pulse(g.meter).steps;
     for (const [name, steps] of Object.entries(lanes)) { const k = B.LANE_WORDS[name], a = Array(n).fill('.'); if (g.chance) delete g.chance[k]; for (const h of steps) { const at = typeof h === 'number' ? h : h.at; a[at] = typeof h !== 'number' && h.hard ? 'X' : 'x'; if (typeof h !== 'number' && h.chance) ((g.chance ||= {})[k] ||= {})[at] = h.chance; } if (steps.length) g.drums[k] = a.join(''); else delete g.drums[k]; } break; } }
@@ -4430,7 +4273,7 @@ function fillOnCall(out, gx, units) {
     const from = pat.len - BN / 4;
     pat.notes.forEach(n => { if (n.s >= from && (n.n === 3 || n.n === 4)) n.c = 5; });
     const H = BN / 2;
-    for (const ln of 'STKC') { const row = f[/** @type {BandLane} */ (ln)]; if (!row) continue; for (let j = 0; j < 8; ++j) { const s = H + Math.floor(j * H / 8); if (s < BN - BN / 4 || '.'.includes(row[j])) continue;
+    for (const ln of 'STKC') { const row = f[/** @type {BandLane} */ (ln)]; if (!row) continue; for (let j = 0; j < 8; ++j) { const s = H + Math.floor(j * H / 8); if (s < BN - BN / 4 || '.'.includes(row[j]) || gx.g.never?.[/** @type {BandLane} */ (ln)]?.includes(s)) continue;
       const at = pat.len - BN + s; if (pat.notes.some(n => n.s === at && n.n === LANES.indexOf(ln))) continue;
       pat.notes.push({ s: at, n: LANES.indexOf(ln), l: 1, v: 96, p: 100, c: 4, r: /\d/.test(row[j]) ? +row[j] : 1, o: 0 }); } }
     pat.notes.sort((a, b) => a.s - b.s || a.n - b.n);

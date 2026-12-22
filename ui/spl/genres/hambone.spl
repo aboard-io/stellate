@@ -33,5 +33,5 @@ let genre = {
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "blues", mix: "BLUES", band: "folk country blues"},
+  style: {sound: "blues", mix: "BLUES"},
 }

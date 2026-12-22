@@ -31,5 +31,5 @@ let genre = {
     sings: "SOFT ROCK", level: -17, dark: 1, pan: 3, chorus: 30, echo: 15, reverb: 39,
     effect: none,
   },
-  style: {mix: "SOFT ROCK", band: "synth pop wave", glue: 4},
+  style: {mix: "SOFT ROCK", glue: 4},
 }

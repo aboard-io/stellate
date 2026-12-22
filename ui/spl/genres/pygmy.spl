@@ -35,5 +35,5 @@ let genre = {
     line: [[0, 5, 1], [2, 6, 1], [4, 8, 2], [8, 6, 1], [10, 5, 1]],
     level: -6,
   },
-  style: {sound: "choral", mix: "AFRO", band: "world trad", glue: 3},
+  style: {sound: "choral", mix: "AFRO", glue: 3},
 }

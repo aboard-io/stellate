@@ -27,5 +27,5 @@ let genre = {
     phrases: "hold", sings: "BASS LEAD", level: -15, pan: -2, reverb: 44,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "choral", mix: "AFRO", band: "world trad", glue: 3},
+  style: {sound: "choral", mix: "AFRO", glue: 3},
 }

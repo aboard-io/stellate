@@ -33,5 +33,5 @@ let genre = {
     phrases: "vary", in_thirds: false, sings: "DEADPAN", level: -14, pan: 1, chorus: 8,
     echo: 33, reverb: 39, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
-  style: {sound: "synthpop", mix: "SYNTHPOP", band: "synth pop wave"},
+  style: {sound: "synthpop", mix: "SYNTHPOP"},
 }

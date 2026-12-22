@@ -29,5 +29,5 @@ let genre = {
     phrases: "vary", in_thirds: true, level: -17, dark: 1, pan: -5, echo: 15, reverb: 32,
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
-  style: {band: "folk country blues", glue: 4},
+  style: {glue: 4},
 }

@@ -40,5 +40,5 @@ let genre = {
     sings: "RAP", level: 3, dark: 0, pan: -2, chorus: 0, echo: 30, reverb: 32,
     effect: {type: "flanger", amount: 40, mix: 70}, moves: none,
   },
-  style: {sound: "breakbeat", mix: "ELECTRO", band: "breaks dnb", glue: 6},
+  style: {sound: "breakbeat", mix: "ELECTRO", glue: 6},
 }

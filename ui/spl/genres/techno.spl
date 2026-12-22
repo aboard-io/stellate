@@ -39,5 +39,5 @@ let genre = {
     effect: {type: "flanger", amount: 40, mix: 90}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "DIODE CLIP", low: 6, high: 20},
   },
-  style: {sound: "techno", mix: "TECHNO", band: "techno rave"},
+  style: {sound: "techno", mix: "TECHNO"},
 }

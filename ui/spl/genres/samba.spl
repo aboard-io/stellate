@@ -36,5 +36,5 @@ let genre = {
     in_thirds: false, level: -26, dark: 0, pan: 12, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {band: "dub reggae latin", glue: 3},
+  style: {glue: 3},
 }

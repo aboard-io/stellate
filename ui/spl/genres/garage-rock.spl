@@ -35,5 +35,5 @@ let genre = {
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
-  style: {sound: "hard-rock", mix: "PUNK", band: "rock indie metal"},
+  style: {sound: "hard-rock", mix: "PUNK"},
 }

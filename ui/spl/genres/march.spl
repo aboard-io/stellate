@@ -29,5 +29,5 @@ let genre = {
     line: [[0, 5, 2], [2, 5, 2], [4, 5, 2], [6, 3, 2], [8, 1, 4], [12, 3, 2], [14, 5, 2]],
     phrases: "pairs", in_thirds: true, sings: "FOLK", level: 2, pan: 12, reverb: 35,
   },
-  style: {sound: "vintage", mix: "MARCH", band: "classical orch", glue: 3},
+  style: {sound: "vintage", mix: "MARCH", glue: 3},
 }

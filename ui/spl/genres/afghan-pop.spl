@@ -29,5 +29,5 @@ let genre = {
     in_thirds: true, sings: "MAQAM", level: -18, dark: 1, pan: 13, echo: 15, reverb: 30,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "world", mix: "PERSIAN", band: "folk country blues"},
+  style: {sound: "world", mix: "PERSIAN"},
 }

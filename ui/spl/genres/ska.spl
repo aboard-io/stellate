@@ -32,5 +32,5 @@ let genre = {
     sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
-  style: {mix: "SKA", band: "dub reggae latin", glue: 5},
+  style: {mix: "SKA", glue: 5},
 }

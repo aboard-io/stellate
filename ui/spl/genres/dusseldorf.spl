@@ -33,5 +33,5 @@ let genre = {
     sings: "ROBOT", level: -5, dark: 1, pan: 22, chorus: 23, echo: 20, reverb: 38,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "synthpop", mix: "SYNTHPOP", band: "synth pop wave"},
+  style: {sound: "synthpop", mix: "SYNTHPOP"},
 }

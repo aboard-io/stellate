@@ -34,5 +34,5 @@ let genre = {
     line: [[0, 5, 1], [2, 3, 1], [4, 2, 1], [6, 1, 1], [8, 2, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1]],
     phrases: "long", sings: "ANCIENT", level: 5, dark: 2, pan: 12, echo: 15, reverb: 45,
   },
-  style: {sound: "world", mix: "GAMELAN", band: "world trad", glue: 2},
+  style: {sound: "world", mix: "GAMELAN", glue: 2},
 }

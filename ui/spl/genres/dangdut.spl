@@ -36,5 +36,5 @@ let genre = {
     phrases: "vary", sings: "ENKA", level: 0, pan: 3, echo: 35, reverb: 28,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
-  style: {band: "rock indie metal", glue: 6},
+  style: {glue: 6},
 }

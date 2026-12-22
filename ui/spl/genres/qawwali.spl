@@ -34,5 +34,5 @@ let genre = {
     in_thirds: true, sings: "QAWWALI", level: -16, dark: 1, pan: 13, echo: 15, reverb: 29,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "INDIAN", band: "folk country blues"},
+  style: {sound: "world", mix: "INDIAN"},
 }

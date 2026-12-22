@@ -27,5 +27,5 @@ let genre = {
     phrases: "long", sings: "FADO", level: -24, pan: 17, echo: 10, reverb: 36,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {sound: "world", mix: "SE ASIAN", band: "folk country blues", glue: 3},
+  style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }

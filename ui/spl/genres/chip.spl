@@ -29,5 +29,5 @@ let genre = {
     effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "chip", mix: "CHIP", band: "world trad"},
+  style: {sound: "chip", mix: "CHIP"},
 }

@@ -34,5 +34,4 @@ let genre = {
     level: -25, dark: 1, pan: 15, chorus: 30, reverb: 37, effect: none,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
   },
-  style: {band: "synth pop wave"},
 }

@@ -33,5 +33,5 @@ let genre = {
     phrases: "hold", sings: "LATIN", level: -18, pan: -1, chorus: 15, echo: 25, reverb: 37,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "reggae", mix: "CARIBBEAN", band: "dub reggae latin"},
+  style: {sound: "reggae", mix: "CARIBBEAN"},
 }

@@ -33,5 +33,5 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
-  style: {sound: "world", mix: "ARABIC", band: "synth pop wave", glue: 5},
+  style: {sound: "world", mix: "ARABIC", glue: 5},
 }

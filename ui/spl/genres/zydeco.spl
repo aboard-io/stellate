@@ -30,5 +30,5 @@ let genre = {
     phrases: "vary", level: -11, pan: 7, echo: 15, reverb: 36,
     effect: {type: "warm", amount: 45, mix: 60}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {band: "folk country blues", glue: 4},
+  style: {glue: 4},
 }

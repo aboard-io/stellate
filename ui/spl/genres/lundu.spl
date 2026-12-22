@@ -29,5 +29,5 @@ let genre = {
     in_thirds: true, sings: "LATIN", level: -18, dark: 1, pan: 8, echo: 15, reverb: 34,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "latin", mix: "BRAZIL", band: "folk country blues"},
+  style: {sound: "latin", mix: "BRAZIL"},
 }

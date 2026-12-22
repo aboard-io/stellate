@@ -31,5 +31,5 @@ let genre = {
     phrases: "long", in_thirds: true, sings: "ART SONG", level: 5, pan: 10, echo: 10,
     reverb: 60, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "orchestral", mix: "CLASSICAL", band: "classical orch", glue: 2},
+  style: {sound: "orchestral", mix: "CLASSICAL", glue: 2},
 }

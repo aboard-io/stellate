@@ -30,5 +30,5 @@ let genre = {
     phrases: "hold", level: -5, pan: 5, reverb: 18, effect: {type: "warm", amount: 60, mix: 90},
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
-  style: {band: "jazz bossa", glue: 4},
+  style: {glue: 4},
 }

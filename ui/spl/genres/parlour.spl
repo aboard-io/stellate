@@ -27,5 +27,5 @@ let genre = {
     phrases: "pairs", sings: "ART SONG", level: -19, pan: 9, reverb: 28,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {sound: "vintage", mix: "CLASSICAL", band: "jazz bossa", glue: 2},
+  style: {sound: "vintage", mix: "CLASSICAL", glue: 2},
 }

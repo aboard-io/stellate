@@ -32,5 +32,4 @@ let genre = {
     in_thirds: true, level: -18, dark: 1, pan: 22, reverb: 30, effect: none,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {band: "folk country blues"},
 }

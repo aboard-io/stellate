@@ -28,5 +28,5 @@ let genre = {
     phrases: "pairs", sings: "OPERA SOPRANO", level: -15, pan: -1, echo: 0, reverb: 31,
     moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {sound: "opera", mix: "OPERA", band: "jazz bossa", glue: 2},
+  style: {sound: "opera", mix: "OPERA", glue: 2},
 }

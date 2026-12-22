@@ -24,5 +24,4 @@ let genre = {
     line: [[0, 5, 1], [1, 4, 1], [5, 4, 1]],
     phrases: "long", level: -8, pan: 8, reverb: 35,
   },
-  style: {band: "dub reggae latin"},
 }

@@ -28,5 +28,5 @@ let genre = {
     moves: {shape: "vibrato", depth: 2},
   },
   voice: {sound: "CHOIR 3", line: [[5, 5, 2], [7, 3, 3]], level: -14},
-  style: {sound: "early", mix: "ARABIC", band: "folk country blues", glue: 3},
+  style: {sound: "early", mix: "ARABIC", glue: 3},
 }

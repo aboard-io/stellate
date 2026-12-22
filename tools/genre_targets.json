@@ -117,7 +117,7 @@
     "SLOW BLUES": {"style": "blues", "members": {"blues": 1}},
     "SOCA": {"style": "reggae", "members": {"reggae": 1}},
     "SOUL": {"style": "soul", "members": {"soul": 1}},
-    "SPY": {"style": "jazz", "members": {"jazz": 1}},
+    "SPY THEME": {"style": "jazz", "members": {"jazz": 1}},
     "SURF": {"style": "rock", "members": {"rock": 1}},
     "SWING": {"style": "vintage", "members": {"vintage": 6, "world": 2, "jazz": 1}},
     "SYNTHPOP": {"style": "synthpop", "members": {"synthpop": 10, "gospel": 2, "techno": 2, "folk": 1, "world": 1, "trance": 1, "dance-pop": 1}},

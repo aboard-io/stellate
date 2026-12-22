@@ -33,5 +33,5 @@ let genre = {
     phrases: "hold", sings: "JAZZ", level: -19, pan: 22, chorus: 20, echo: 15, reverb: 27,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {sound: "jazz", mix: "JAZZ", band: "jazz bossa"},
+  style: {sound: "jazz", mix: "JAZZ"},
 }

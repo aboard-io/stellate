@@ -31,5 +31,5 @@ let genre = {
     line: [[0, 4, 2], [2, 5, 2], [4, 4, 2], [6, 2, 2], [8, 1, 2], [10, -1, 2], [12, 1, 2], [14, 2, 2]],
     phrases: "long", sings: "MAQAM", level: -11, dark: 2, pan: 14, echo: 15, reverb: 36,
   },
-  style: {sound: "world", mix: "ARABIC", band: "world trad", glue: 2},
+  style: {sound: "world", mix: "ARABIC", glue: 2},
 }

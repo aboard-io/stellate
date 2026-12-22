@@ -33,5 +33,5 @@ let genre = {
     in_thirds: true, sings: "IDOL", level: -12, pan: 7, echo: 10, reverb: 25,
     effect: {type: "warm", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "vintage", mix: "EAST ASIAN", band: "jazz bossa", glue: 3},
+  style: {sound: "vintage", mix: "EAST ASIAN", glue: 3},
 }

@@ -30,5 +30,4 @@ let genre = {
     phrases: "vary", in_thirds: true, sings: "LATIN", level: -19, dark: 1, pan: 9, echo: 15,
     reverb: 30, effect: none, grows: none,
   },
-  style: {band: "folk country blues"},
 }

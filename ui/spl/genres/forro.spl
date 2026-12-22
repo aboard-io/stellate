@@ -33,5 +33,5 @@ let genre = {
     in_thirds: true, sings: "LATIN", level: -21, pan: 20, echo: 10, reverb: 24,
     grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {sound: "latin", mix: "BRAZIL", band: "dub reggae latin"},
+  style: {sound: "latin", mix: "BRAZIL"},
 }

@@ -29,5 +29,5 @@ let genre = {
     phrases: "hold", sings: "RAP", level: -8, dark: 1, pan: 11, chorus: 20, echo: 35,
     reverb: 35, moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {sound: "dub", mix: "REGGAE", band: "dub reggae latin", glue: 5},
+  style: {sound: "dub", mix: "REGGAE", glue: 5},
 }

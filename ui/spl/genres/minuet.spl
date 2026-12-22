@@ -30,5 +30,5 @@ let genre = {
     phrases: "pairs", sings: "OPERA TENOR", level: -26, pan: 10, reverb: 45,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {sound: "classical", mix: "BAROQUE", band: "classical orch", glue: 2},
+  style: {sound: "classical", mix: "BAROQUE", glue: 2},
 }

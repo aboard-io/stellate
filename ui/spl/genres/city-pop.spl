@@ -28,5 +28,5 @@ let genre = {
     phrases: "vary", sings: "POP", level: -20, dark: 1, pan: 10, chorus: 30, reverb: 40,
     grows: {type: "TAPE", low: 6, high: 18},
   },
-  style: {sound: "dance-pop", mix: "CITY POP", band: "synth pop wave"},
+  style: {sound: "dance-pop", mix: "CITY POP"},
 }

@@ -36,5 +36,5 @@ let genre = {
     reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
-  style: {mix: "SOUL", band: "house acid", glue: 5},
+  style: {mix: "SOUL", glue: 5},
 }

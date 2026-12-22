@@ -32,5 +32,5 @@ let genre = {
     phrases: "hold", sings: "BELT", level: -17, pan: 17, chorus: 20, echo: 15, reverb: 25,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 4, high: 12},
   },
-  style: {sound: "vintage", mix: "POP", band: "rock indie metal"},
+  style: {sound: "vintage", mix: "POP"},
 }

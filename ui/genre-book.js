@@ -62,7 +62,7 @@ const differences = (parent, whole) => (parent ? G.FIELDS : []).filter(f => !['n
 /** the names a script may use, for completion */
 function words() {
   const B = band(), P = B ? B.presets() : { patches: [], kits: [] }, all = [...book.factory.values()], pick = f => [...new Set(all.map(f).filter(Boolean))].sort();
-  return { genres: ids().map(k => record(k).name), sounds: P.patches.map(p => p.name), kits: P.kits.map(k => k.name), styles: pick(g => g.style), mixes: pick(g => g.tag), bands: pick(g => g.archetype && g.archetype.toLowerCase().replace(/_/g, ' ')), voices: pick(g => g.voice), inserts: (root.S88 && root.S88.INSERT_TYPES || []).map(t => t.name), tunings: (root.S88D && root.S88D.TUNINGS || []).map(t => t.name) };
+  return { genres: ids().map(k => record(k).name), sounds: P.patches.map(p => p.name), kits: P.kits.map(k => k.name), styles: pick(g => g.style), mixes: pick(g => g.tag), voices: pick(g => g.voice), inserts: (root.S88 && root.S88.INSERT_TYPES || []).map(t => t.name), tunings: (root.S88D && root.S88D.TUNINGS || []).map(t => t.name) };
 }
 
 /** a script typed somewhere: kept if it runs. {id, name, differs} or {error, line} */

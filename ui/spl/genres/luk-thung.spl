@@ -31,5 +31,5 @@ let genre = {
     in_thirds: true, sings: "ENKA", level: -14, dark: 1, pan: 8, echo: 15, reverb: 30,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "world", mix: "SE ASIAN", band: "folk country blues"},
+  style: {sound: "world", mix: "SE ASIAN"},
 }

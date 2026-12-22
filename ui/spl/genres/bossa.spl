@@ -37,5 +37,5 @@ let genre = {
     line: [[6, 5, 1], [7, 3, 2], [9, 2, 7]],
     phrases: "hold", level: -27, echo: 30, reverb: 45, grows: none,
   },
-  style: {sound: "jazz", band: "jazz bossa"},
+  style: {sound: "jazz"},
 }

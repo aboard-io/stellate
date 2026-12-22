@@ -31,5 +31,5 @@ let genre = {
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
     grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {sound: "latin", mix: "LATIN", band: "jazz bossa", glue: 3},
+  style: {sound: "latin", mix: "LATIN", glue: 3},
 }

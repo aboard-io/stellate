@@ -28,5 +28,5 @@ let genre = {
     phrases: "pairs", sings: "FOLK", level: -26, pan: 10, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "folk", mix: "CELTIC", band: "folk country blues"},
+  style: {sound: "folk", mix: "CELTIC"},
 }

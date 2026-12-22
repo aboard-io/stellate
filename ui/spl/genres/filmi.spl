@@ -32,5 +32,5 @@ let genre = {
     in_thirds: true, sings: "RAGA", level: -18, dark: 1, pan: 4, echo: 15, reverb: 37,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "INDIAN", band: "folk country blues"},
+  style: {sound: "world", mix: "INDIAN"},
 }

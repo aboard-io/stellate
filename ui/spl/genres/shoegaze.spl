@@ -27,5 +27,5 @@ let genre = {
     phrases: "long", sings: "AIRY", level: -25, dark: 1, pan: 16, chorus: 30, echo: 30,
     reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
   },
-  style: {sound: "shoegaze", mix: "SHOEGAZE", band: "ambient dream"},
+  style: {sound: "shoegaze", mix: "SHOEGAZE"},
 }

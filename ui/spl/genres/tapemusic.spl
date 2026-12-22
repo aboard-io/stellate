@@ -30,5 +30,5 @@ let genre = {
     phrases: "long", sings: "AIRY", level: 3, dark: 2, pan: 6, echo: 58, reverb: 60,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "ambient", mix: "AMBIENT", band: "ambient dream", glue: 2},
+  style: {sound: "ambient", mix: "AMBIENT", glue: 2},
 }

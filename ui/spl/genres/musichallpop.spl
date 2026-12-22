@@ -1,6 +1,6 @@
-# MUSIC-HALL
+# MUSICHALLPOP: a beat group playing an old music-hall two-step, with piano and brass.
 let genre = {
-  name: "MUSIC-HALL", from: "MUSIC HALL", year: 1966, place: "Muswell Hill", tempo: 118,
+  name: "MUSICHALLPOP", from: "MUSIC HALL", year: 1966, place: "Muswell Hill", tempo: 118,
   feel: {swing: 62, on: 8, loose: true},
   key: "E",
   harmony: {
@@ -34,5 +34,5 @@ let genre = {
     phrases: "vary", level: -13, echo: 15, reverb: 24,
     effect: {type: "warm", amount: 40, mix: 60},
   },
-  style: {band: "dub reggae latin", glue: 6},
+  style: {glue: 6},
 }

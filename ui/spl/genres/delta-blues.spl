@@ -30,5 +30,5 @@ let genre = {
     phrases: "long", in_thirds: false, level: -21, pan: -3, chorus: 0, echo: 10, reverb: 29,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {band: "folk country blues", glue: 3},
+  style: {glue: 3},
 }

@@ -32,5 +32,5 @@ let genre = {
     line: [[[0, 8, 4], [4, 7, 2], [6, 5, 2], [8, 4, 1], [9, 5, 1], [10, 7, 2], [12, 5, 4]], [[0, 5, 1], [1, 7, 1], [2, 8, 6], [8, 7, 1], [9, 5, 1], [10, 4, 2], [12, 1, 4]]],
     phrases: "long", sings: "ENKA", level: -12, dark: 2, pan: 25, echo: 15, reverb: 41,
   },
-  style: {sound: "world", mix: "EAST ASIAN", band: "classical orch", glue: 2},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

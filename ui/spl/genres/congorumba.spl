@@ -30,5 +30,5 @@ let genre = {
     phrases: "hold", in_thirds: true, sings: "AFRO", level: -9, pan: 10, echo: 15, reverb: 32,
     effect: {type: "warm", amount: 40, mix: 60},
   },
-  style: {sound: "world", mix: "AFRO", band: "dub reggae latin"},
+  style: {sound: "world", mix: "AFRO"},
 }

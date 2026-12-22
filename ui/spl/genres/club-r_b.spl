@@ -1,6 +1,6 @@
-# R&B 2
+# CLUB R&B: quick hats, handclaps and stacked voices over a finger bass, made for dancing.
 let genre = {
-  name: "R&B 2", from: "R&B", tempo: 93,
+  name: "CLUB R&B", from: "R&B", tempo: 93,
   feel: {swing: 56},
   scale: "minor", tune_scale: "minor",
   harmony: {voicing: "sevenths", verse: [3, 5, 1, 6], chorus: [3, 5, 1, 6]},

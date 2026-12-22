@@ -32,5 +32,5 @@ let genre = {
     sings: "OPERA SOPRANO", level: -6, dark: 1, pan: -1, chorus: 30, echo: 15, reverb: 47,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
   },
-  style: {sound: "orchestral", mix: "SCORE", band: "synth pop wave"},
+  style: {sound: "orchestral", mix: "SCORE"},
 }

@@ -37,5 +37,5 @@ let genre = {
     line: [[0, 5, 1], [2, 5, 1], [4, 5, 1], [6, 4, 1], [8, 5, 1], [10, 5, 1], [12, 3, 1]],
     sings: "RAP", level: -18, pan: 8, chorus: 0, echo: 20, reverb: 25, grows: none,
   },
-  style: {sound: "hip-hop", mix: "HIP HOP", band: "breaks dnb", glue: 6},
+  style: {sound: "hip-hop", mix: "HIP HOP", glue: 6},
 }

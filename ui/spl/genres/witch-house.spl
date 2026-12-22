@@ -33,5 +33,5 @@ let genre = {
     phrases: "hold", sings: "WHISPERED", level: -17, pan: 18, echo: 25, reverb: 32,
     moves: {shape: "vibrato", depth: 3}, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
-  style: {mix: "INDUSTRIAL", band: "house acid", glue: 5},
+  style: {mix: "INDUSTRIAL", glue: 5},
 }

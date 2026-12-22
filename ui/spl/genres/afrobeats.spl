@@ -32,5 +32,5 @@ let genre = {
     line: [[0, 1, 3], [3, 1, 1], [6, 5, 1], [7, 1, 1], [10, 5, 1]],
     sings: "AFRO", pan: 7, echo: 20, reverb: 28,
   },
-  style: {sound: "dance-pop", band: "soul funk rnb"},
+  style: {sound: "dance-pop"},
 }

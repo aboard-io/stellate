@@ -29,5 +29,5 @@ let genre = {
     sings: "TUNED", level: -16, pan: 10, chorus: 0, echo: 30, reverb: 30,
     effect: {type: "chorus", amount: 50, mix: 70}, moves: {shape: "vibrato", depth: 2},
   },
-  style: {mix: "POP", band: "experimental idm", glue: 6},
+  style: {mix: "POP", glue: 6},
 }

@@ -23,5 +23,5 @@ let genre = {
     line: [[0, 5, 1], [1, 5, 1], [3, 4, 3], [8, 5, 1], [9, 4, 3], [12, 4, 1], [13, 3, 1], [14, 2, 1], [15, 3, 1]],
     level: -8, pan: 21, reverb: 34,
   },
-  style: {sound: "hard-rock", mix: "ROCK", band: "rock indie metal"},
+  style: {sound: "hard-rock", mix: "ROCK"},
 }

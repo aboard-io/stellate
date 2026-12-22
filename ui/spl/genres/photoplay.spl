@@ -28,5 +28,5 @@ let genre = {
     phrases: "long", sings: "OPERA SOPRANO", level: -7, pan: 11, echo: 10, reverb: 27,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {sound: "vintage", mix: "SCORE", band: "classical orch", glue: 3},
+  style: {sound: "vintage", mix: "SCORE", glue: 3},
 }

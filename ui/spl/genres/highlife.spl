@@ -36,5 +36,4 @@ let genre = {
     phrases: "hold", level: 4, dark: 0, pan: 10, reverb: 30,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none,
   },
-  style: {band: "world trad"},
 }

@@ -30,5 +30,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "CHANT", level: -18, pan: 19, chorus: 10,
     reverb: 65, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "chant", mix: "CHANT", band: "classical orch", glue: 2},
+  style: {sound: "chant", mix: "CHANT", glue: 2},
 }

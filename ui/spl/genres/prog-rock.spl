@@ -33,5 +33,5 @@ let genre = {
     line: [[0, 5, 3], [6, 6, 1], [8, 3, 1], [9, 2, 1], [15, 3, 1]],
     level: -8, dark: 0, pan: 12, chorus: 0, echo: 25, reverb: 35, grows: none,
   },
-  style: {mix: "PROG ROCK", band: "rock indie metal"},
+  style: {mix: "PROG ROCK"},
 }

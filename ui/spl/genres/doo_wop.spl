@@ -32,5 +32,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "BARBERSHOP", level: -15, dark: 1, pan: 8,
     chorus: 20, echo: 10, reverb: 50, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "soul", mix: "DOO-WOP", band: "soul funk rnb", glue: 3},
+  style: {sound: "soul", mix: "DOO-WOP", glue: 3},
 }

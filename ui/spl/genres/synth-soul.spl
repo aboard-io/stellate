@@ -36,5 +36,5 @@ let genre = {
     reverb: 35, effect: {type: "warm", amount: 40, mix: 70},
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "synthpop", band: "synth pop wave", glue: 5},
+  style: {sound: "synthpop", glue: 5},
 }

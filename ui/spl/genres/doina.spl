@@ -29,5 +29,5 @@ let genre = {
     in_thirds: true, sings: "MAQAM", level: -16, pan: 16, chorus: 10, reverb: 44,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "BALKAN", band: "classical orch", glue: 2},
+  style: {sound: "world", mix: "BALKAN", glue: 2},
 }

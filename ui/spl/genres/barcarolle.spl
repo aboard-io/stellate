@@ -32,5 +32,4 @@ let genre = {
     phrases: "long", level: -22, pan: 9, chorus: 0, echo: 10, reverb: 39, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: none,
   },
-  style: {band: "classical orch"},
 }

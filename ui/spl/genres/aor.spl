@@ -29,5 +29,4 @@ let genre = {
     line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
     phrases: "hold", sings: "ARENA", dark: 0, pan: -1, chorus: 20, reverb: 33,
   },
-  style: {band: "rock indie metal"},
 }

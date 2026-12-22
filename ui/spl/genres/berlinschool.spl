@@ -28,5 +28,5 @@ let genre = {
     phrases: "pairs", sings: "CHORAL", level: -15, dark: 0, pan: 2, echo: 20, reverb: 41,
     moves: none, grows: none,
   },
-  style: {mix: "SYNTH", band: "jazz bossa"},
+  style: {mix: "SYNTH"},
 }

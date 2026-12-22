@@ -41,5 +41,5 @@ let genre = {
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   voice: {sound: none, line: none},
-  style: {sound: "house", band: "house acid", glue: 5},
+  style: {sound: "house", glue: 5},
 }

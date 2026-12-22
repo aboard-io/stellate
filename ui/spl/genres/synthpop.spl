@@ -29,5 +29,5 @@ let genre = {
     sings: "DEADPAN", level: -5, dark: 0, pan: 12, chorus: 0, echo: 40, reverb: 40,
     effect: {type: "warm", amount: 40, mix: 70}, grows: {type: "BBD", low: 7, high: 18},
   },
-  style: {band: "synth pop wave", glue: 5},
+  style: {glue: 5},
 }

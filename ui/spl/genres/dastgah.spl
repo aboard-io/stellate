@@ -29,5 +29,5 @@ let genre = {
     sings: "MAQAM", level: -13, pan: 14, chorus: 10, reverb: 50,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "PERSIAN", band: "classical orch", glue: 2},
+  style: {sound: "world", mix: "PERSIAN", glue: 2},
 }

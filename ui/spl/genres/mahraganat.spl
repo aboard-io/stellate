@@ -31,5 +31,5 @@ let genre = {
     phrases: "vary", in_thirds: false, sings: "RAP", level: -12, pan: 6, echo: 25, reverb: 34,
     effect: none, moves: {shape: "vibrato", depth: 2}, grows: none,
   },
-  style: {sound: "trap", band: "hiphop lofi", glue: 6},
+  style: {sound: "trap", glue: 6},
 }

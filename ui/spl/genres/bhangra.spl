@@ -32,5 +32,5 @@ let genre = {
     line: [[0, 5, 2], [2, 6, 2], [4, 5, 2], [6, 3, 2], [8, 1, 2], [10, 2, 2], [12, 3, 4]],
     in_thirds: true, sings: "RAGA", level: -22, pan: -4, echo: 10, reverb: 32,
   },
-  style: {sound: "world", mix: "INDIAN", band: "dub reggae latin"},
+  style: {sound: "world", mix: "INDIAN"},
 }

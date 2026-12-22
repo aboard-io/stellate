@@ -29,5 +29,5 @@ let genre = {
     phrases: "pairs", sings: "FOLK", level: -11, pan: 10, echo: 10, reverb: 30,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "world", mix: "KLEZMER", band: "world trad", glue: 3},
+  style: {sound: "world", mix: "KLEZMER", glue: 3},
 }

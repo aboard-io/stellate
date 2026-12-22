@@ -32,5 +32,5 @@ let genre = {
     sings: "GOSPEL", level: -11, pan: 19, echo: 40, reverb: 44,
     effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "gospel", mix: "GOSPEL", band: "synth pop wave", glue: 5},
+  style: {sound: "gospel", mix: "GOSPEL", glue: 5},
 }

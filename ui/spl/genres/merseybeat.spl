@@ -34,5 +34,5 @@ let genre = {
     line: [[0, 3, 1], [1, 5, 1], [3, 6, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [11, 1, 1], [13, 2, 1], [14, 1, 1]],
     in_thirds: false, sings: "ROCK", level: -21, pan: -3, chorus: 30, reverb: 32, grows: none,
   },
-  style: {sound: "rock", mix: "ROCK", band: "synth pop wave"},
+  style: {sound: "rock", mix: "ROCK"},
 }

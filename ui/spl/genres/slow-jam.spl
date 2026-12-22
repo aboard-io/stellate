@@ -1,6 +1,6 @@
-# NEW JACK 2
+# SLOW JAM: a very slow new jack groove, a held organ and a choir that answers.
 let genre = {
-  name: "NEW JACK 2", from: "NEW JACK", tempo: 74,
+  name: "SLOW JAM", from: "NEW JACK", tempo: 74,
   feel: {swing: 68},
   key: "F", scale: "dorian", tune_scale: "dorian",
   harmony: {

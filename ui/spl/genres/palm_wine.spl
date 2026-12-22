@@ -28,5 +28,5 @@ let genre = {
     in_thirds: true, sings: "AFRO", level: -14, dark: 1, pan: 9, echo: 15, reverb: 37,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "world", mix: "AFRO", band: "folk country blues"},
+  style: {sound: "world", mix: "AFRO"},
 }

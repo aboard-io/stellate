@@ -31,5 +31,5 @@ let genre = {
     phrases: "long", sings: "FOLK", level: -21, dark: 1, pan: 6, chorus: 20, echo: 20,
     reverb: 32, moves: {shape: "vibrato", depth: 1}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {sound: "folk", mix: "FOLK", band: "dub reggae latin", glue: 3},
+  style: {sound: "folk", mix: "FOLK", glue: 3},
 }

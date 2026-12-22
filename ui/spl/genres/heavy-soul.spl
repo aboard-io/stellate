@@ -1,6 +1,6 @@
-# PSYCH SOUL 2
+# HEAVY SOUL: one chord, fuzz, phased organ and drums in sixteenths.
 let genre = {
-  name: "PSYCH SOUL 2", from: "SOUL", year: 1968, place: "Detroit", dated: "stellate",
+  name: "HEAVY SOUL", from: "SOUL", year: 1968, place: "Detroit", dated: "stellate",
   tempo: 120, key: "E", scale: "dorian", tune_scale: "dorian",
   harmony: {
     voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 4, 1, 7],

@@ -29,5 +29,5 @@ let genre = {
     phrases: "hold", sings: "GOSPEL", level: -25, pan: -4, reverb: 40,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "gospel", mix: "GOSPEL", band: "world trad", glue: 3},
+  style: {sound: "gospel", mix: "GOSPEL", glue: 3},
 }

@@ -32,5 +32,4 @@ let genre = {
     line: [[0, 3, 1], [2, 2, 1], [8, 2, 1], [9, 1, 1], [10, 3, 1], [11, 3, 1]],
     level: -15, pan: 16, reverb: 23,
   },
-  style: {band: "techno rave"},
 }

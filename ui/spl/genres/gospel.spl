@@ -43,5 +43,5 @@ let genre = {
     grows: {type: "HALL 16", low: 5, high: 14},
   },
   voice: {sound: "VOX LEAD", line: [[8, 5, 2], [10, 6, 2], [12, 8, 4]]},
-  style: {band: "soul funk rnb", glue: 4},
+  style: {glue: 4},
 }

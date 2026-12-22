@@ -29,5 +29,5 @@ let genre = {
     phrases: "long", sings: "AIRY", level: -5, dark: 1, pan: 10, chorus: 40, echo: 30,
     reverb: 90, moves: {shape: "wobble", depth: 10, every: "2 bars"},
   },
-  style: {sound: "shoegaze", mix: "DREAM POP", band: "ambient dream"},
+  style: {sound: "shoegaze", mix: "DREAM POP"},
 }

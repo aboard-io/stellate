@@ -22,5 +22,5 @@ let genre = {
     line: [[3, 5, 2], [5, 5, 1], [8, 5, 2], [10, 5, 1], [13, 1, 1], [14, 3, 2]],
     phrases: "pairs", sings: "ART SONG", level: -7, pan: -3, reverb: 28,
   },
-  style: {sound: "minimalism", mix: "CLASSICAL", band: "jazz bossa", glue: 2},
+  style: {sound: "minimalism", mix: "CLASSICAL", glue: 2},
 }

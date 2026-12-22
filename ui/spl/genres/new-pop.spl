@@ -31,5 +31,4 @@ let genre = {
     line: [[0, 3, 1], [1, 5, 1], [2, 3, 1], [6, 2, 1], [9, 3, 1], [13, 3, 1], [14, 1, 1]],
     sings: "DEADPAN", level: -15, pan: 15, reverb: 38, grows: none,
   },
-  style: {band: "synth pop wave"},
 }

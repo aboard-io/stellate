@@ -23,5 +23,4 @@ let genre = {
     line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
     level: 22, pan: 22, chorus: 0, reverb: 29, moves: none,
   },
-  style: {band: "jazz bossa"},
 }

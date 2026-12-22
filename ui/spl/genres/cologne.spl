@@ -28,5 +28,5 @@ let genre = {
     phrases: "pairs", sings: "CROONER", level: -15, dark: 0, pan: -3, echo: 20, reverb: 40,
     moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {mix: "SYNTH", band: "jazz bossa"},
+  style: {mix: "SYNTH"},
 }

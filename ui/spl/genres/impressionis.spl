@@ -26,5 +26,4 @@ let genre = {
     line: [[0, 4, 1], [5, 3, 1], [6, 2, 1], [8, 3, 1], [10, 3, 1], [11, 2, 4], [15, 1, 1]],
     level: -27, pan: 20, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
   },
-  style: {band: "classical orch"},
 }

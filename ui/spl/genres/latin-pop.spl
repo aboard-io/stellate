@@ -36,5 +36,5 @@ let genre = {
     phrases: "vary", sings: "LATIN", level: -22, pan: 23, echo: 18, effect: none, moves: none,
     grows: none,
   },
-  style: {mix: "LATIN", band: "dub reggae latin", glue: 3},
+  style: {mix: "LATIN", glue: 3},
 }

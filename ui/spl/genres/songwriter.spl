@@ -31,5 +31,4 @@ let genre = {
     phrases: "hold", in_thirds: false, level: -7, dark: 0, pan: 14, echo: 25, reverb: 29,
     effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {band: "dub reggae latin"},
 }

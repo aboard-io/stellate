@@ -28,5 +28,5 @@ let genre = {
     phrases: "long", sings: "ART SONG", level: -19, pan: 15, echo: 10, reverb: 42,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {sound: "opera", mix: "CLASSICAL", band: "dub reggae latin", glue: 3},
+  style: {sound: "opera", mix: "CLASSICAL", glue: 3},
 }

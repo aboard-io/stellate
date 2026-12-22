@@ -29,5 +29,5 @@ let genre = {
     phrases: "pairs", sings: "ENKA", level: 28, dark: 2, pan: 4, chorus: 10, reverb: 47,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "EAST ASIAN", band: "classical orch", glue: 2},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

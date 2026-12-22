@@ -32,6 +32,6 @@ let genre = {
     grows: {type: "TAPE", low: 4, high: 12},
   },
   style: {
-    sound: "classical", mix: "CLASSICAL", band: "folk country blues", glue: 3,
+    sound: "classical", mix: "CLASSICAL", glue: 3,
   },
 }

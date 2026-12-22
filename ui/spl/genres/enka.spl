@@ -34,5 +34,5 @@ let genre = {
     phrases: "pairs", sings: "ENKA", level: -13, dark: 2, pan: -4, reverb: 24,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
-  style: {sound: "world", mix: "EAST ASIAN", band: "jazz bossa", glue: 2},
+  style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

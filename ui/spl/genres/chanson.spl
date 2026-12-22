@@ -24,5 +24,4 @@ let genre = {
     phrases: "long", level: -24, pan: 22, chorus: 0, echo: 10, reverb: 29, effect: none,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
   },
-  style: {band: "dub reggae latin"},
 }

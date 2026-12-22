@@ -33,5 +33,5 @@ let genre = {
     phrases: "long", sings: "RAGA", level: 18, dark: 2, pan: 12, echo: 15, reverb: 40,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {sound: "world", mix: "INDIAN", band: "techno rave", glue: 3},
+  style: {sound: "world", mix: "INDIAN", glue: 3},
 }

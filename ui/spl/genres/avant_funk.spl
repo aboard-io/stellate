@@ -33,5 +33,4 @@ let genre = {
     in_thirds: true, level: -12, pan: -4, echo: 15, reverb: 19,
     effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
   },
-  style: {band: "experimental idm"},
 }

@@ -32,5 +32,5 @@ let genre = {
     effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
   },
-  style: {band: "jazz bossa", glue: 3},
+  style: {glue: 3},
 }

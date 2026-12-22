@@ -39,5 +39,5 @@ let genre = {
     phrases: "long", sings: "AIRY", level: 16, dark: 2, pan: 14, echo: 45, reverb: 40,
     effect: {type: "flanger", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
   },
-  style: {mix: "IDM", band: "experimental idm", glue: 4},
+  style: {mix: "IDM", glue: 4},
 }

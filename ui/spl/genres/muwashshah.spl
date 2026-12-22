@@ -28,5 +28,5 @@ let genre = {
     line: [[[0, 5, 6], [6, 4, 4], [10, 5, 2], [12, 6, 2], [14, 5, 6]], [[2, 1, 2], [4, 3, 2], [6, 4, 4], [10, 3, 2], [12, 2, 2], [14, 1, 6]]],
     level: -9, dark: 2, pan: -2, echo: 15, reverb: 34, moves: none,
   },
-  style: {band: "world trad", glue: 2},
+  style: {glue: 2},
 }

@@ -32,5 +32,5 @@ let genre = {
     effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "orchestral", mix: "SCORE", band: "world trad"},
+  style: {sound: "orchestral", mix: "SCORE"},
 }

@@ -26,5 +26,5 @@ let genre = {
     in_thirds: true, sings: "OPERA TENOR", level: -17, pan: 24, chorus: 10, reverb: 52,
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
-  style: {mix: "CHORAL", band: "classical orch"},
+  style: {mix: "CHORAL"},
 }

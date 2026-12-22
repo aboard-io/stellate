@@ -25,5 +25,5 @@ let genre = {
     line: [[[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 3, 2]], [[0, 5, 2], [4, 5, 2], [8, 4, 1], [10, 3, 2]]],
     sings: "SCREAM", level: -16, pan: 22, reverb: 23, grows: none,
   },
-  style: {sound: "extreme-metal", band: "techno rave"},
+  style: {sound: "extreme-metal"},
 }

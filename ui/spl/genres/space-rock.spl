@@ -37,5 +37,5 @@ let genre = {
     phrases: "long", level: 23, dark: 2, pan: 24, echo: 53, reverb: 60, effect: none,
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
-  style: {sound: "post-rock", mix: "POST-ROCK", band: "ambient dream", glue: 2},
+  style: {sound: "post-rock", mix: "POST-ROCK", glue: 2},
 }

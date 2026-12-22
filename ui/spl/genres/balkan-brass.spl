@@ -33,5 +33,5 @@ let genre = {
     sings: "THROAT", level: -20, pan: -1, echo: 15, reverb: 40,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {sound: "world", mix: "BALKAN", band: "jazz bossa", glue: 3},
+  style: {sound: "world", mix: "BALKAN", glue: 3},
 }

@@ -33,5 +33,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "CROONER", level: -16, dark: 2, pan: 11, echo: 10,
     reverb: 27, moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "folk", mix: "SCHLAGER", band: "dub reggae latin"},
+  style: {sound: "folk", mix: "SCHLAGER"},
 }

@@ -23,5 +23,5 @@ let genre = {
     line: [[[0, 1, 4], [4, 5, 2], [6, 4, 4]], [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 4, 2]], [[0, 8, 4], [4, 7, 2], [6, 5, 4]]],
     sings: "ANCIENT", level: -14, pan: 1, reverb: 36,
   },
-  style: {sound: "early", mix: "ANCIENT", band: "jazz bossa", glue: 2},
+  style: {sound: "early", mix: "ANCIENT", glue: 2},
 }

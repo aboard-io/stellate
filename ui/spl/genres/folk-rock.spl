@@ -33,5 +33,4 @@ let genre = {
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
   },
-  style: {band: "rock indie metal"},
 }

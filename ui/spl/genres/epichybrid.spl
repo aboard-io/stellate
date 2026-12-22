@@ -32,5 +32,5 @@ let genre = {
     phrases: "vary", level: -11, dark: 1, pan: 15, chorus: 30, echo: 15, reverb: 45,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {band: "synth pop wave", glue: 4},
+  style: {glue: 4},
 }

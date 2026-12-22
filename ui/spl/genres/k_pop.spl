@@ -30,5 +30,5 @@ let genre = {
     phrases: "vary", in_thirds: false, sings: "IDOL", level: -19, pan: 8, chorus: 20, echo: 25,
     reverb: 35, effect: none, grows: none,
   },
-  style: {mix: "POP", band: "synth pop wave"},
+  style: {mix: "POP"},
 }

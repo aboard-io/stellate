@@ -27,5 +27,5 @@ let genre = {
     phrases: "pairs", level: -25, pan: 5, chorus: 0, echo: 10, reverb: 31,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {band: "folk country blues", glue: 3},
+  style: {glue: 3},
 }

@@ -30,5 +30,5 @@ let genre = {
     phrases: "pairs", sings: "COUNTRY", level: -17, pan: 19, echo: 10, reverb: 30,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {sound: "folk", mix: "CAJUN", band: "world trad", glue: 3},
+  style: {sound: "folk", mix: "CAJUN", glue: 3},
 }

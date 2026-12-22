@@ -31,5 +31,5 @@ let genre = {
     sings: "GRUNGE", level: -15, pan: 10, echo: 15, reverb: 25,
     effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "HALL 16", low: 4, high: 12},
   },
-  style: {sound: "grunge", mix: "GRUNGE", band: "rock indie metal", glue: 6},
+  style: {sound: "grunge", mix: "GRUNGE", glue: 6},
 }

@@ -27,5 +27,5 @@ let genre = {
     effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"}, grows: none,
   },
-  style: {sound: "extreme-metal", band: "rock indie metal", glue: 6},
+  style: {sound: "extreme-metal", glue: 6},
 }

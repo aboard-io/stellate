@@ -28,5 +28,5 @@ let genre = {
     phrases: "long", sings: "BELT", level: -23, pan: 18, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {mix: "SHOW TUNE", band: "dub reggae latin", glue: 3},
+  style: {mix: "SHOW TUNE", glue: 3},
 }

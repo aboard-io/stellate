@@ -34,5 +34,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "THROAT", level: -12, dark: 0, pan: 9, chorus: 10,
     echo: 0, reverb: 48, grows: none,
   },
-  style: {mix: "CELTIC", band: "classical orch", glue: 2},
+  style: {mix: "CELTIC", glue: 2},
 }

@@ -42,5 +42,5 @@ let genre = {
     in_thirds: false, sings: "REGGAE", level: -24, dark: 0, pan: 12, echo: 70, reverb: 50,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "reggae", mix: "REGGAE", band: "dub reggae latin"},
+  style: {sound: "reggae", mix: "REGGAE"},
 }

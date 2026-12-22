@@ -38,5 +38,5 @@ let genre = {
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 12},
   },
-  style: {band: "rock indie metal", glue: 6},
+  style: {glue: 6},
 }

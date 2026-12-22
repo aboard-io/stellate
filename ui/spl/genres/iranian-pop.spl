@@ -31,5 +31,5 @@ let genre = {
     phrases: "hold", sings: "MAQAM", level: -19, pan: 16, chorus: 20, echo: 15, reverb: 30,
     moves: {shape: "vibrato", depth: 1},
   },
-  style: {sound: "world", mix: "PERSIAN", band: "rock indie metal"},
+  style: {sound: "world", mix: "PERSIAN"},
 }

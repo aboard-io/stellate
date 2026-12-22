@@ -23,5 +23,4 @@ let genre = {
     level: -14, pan: 14, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {band: "classical orch"},
 }

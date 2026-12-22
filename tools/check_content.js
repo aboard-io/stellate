@@ -149,9 +149,9 @@ try {
   const cast = band.cast && band.cast();
   if (!cast) err('cast.json', 'not loaded');
   else {
-    band.genres().forEach(({ name }) => { if (!cast.styles[name]) err('cast.json', 'no style tag for ' + name); });
-    new Set(Object.values(cast.styles)).forEach(t => { if (!cast.singerStyles[t]) err('cast.json', 'no vocal style for the tag ' + t); });
-    Object.values(cast.singerStyles).concat(cast.singers.map(x => x[1])).forEach(v => { if (!cast.voices[v]) err('cast.json', 'no voice ' + v); });
+    band.genres().forEach(({ name }) => { const g = band.genre(name); if (!g.tag) err(name, 'no style tag'); if (g.voice && !cast.voices[g.voice]) err(name, 'no voice ' + g.voice); });
+    new Set(band.genres().map(({ name }) => band.genre(name).tag)).forEach(t => { if (!cast.singerStyles[t]) err('cast.json', 'no vocal style for the tag ' + t); });
+    Object.values(cast.singerStyles).forEach(v => { if (!cast.voices[v]) err('cast.json', 'no voice ' + v); });
     Object.values(cast.crash.kits).forEach(s => { if (!SAMPLES.has(s)) err('cast.json', 'no crash sample ' + s); });
   }
 } catch (e) { err('band', e.message); }

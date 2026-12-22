@@ -31,5 +31,5 @@ let genre = {
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
   voice: {sound: none, line: none},
-  style: {band: "synth pop wave", glue: 5},
+  style: {glue: 5},
 }

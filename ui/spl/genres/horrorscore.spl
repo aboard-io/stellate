@@ -33,5 +33,4 @@ let genre = {
     phrases: "hold", level: -13, dark: 0, pan: 2, chorus: 20, reverb: 37,
     grows: {type: "TANK", low: 6, high: 16},
   },
-  style: {band: "classical orch"},
 }

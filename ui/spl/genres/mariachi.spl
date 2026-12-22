@@ -26,5 +26,5 @@ let genre = {
     phrases: "pairs", in_thirds: true, sings: "LATIN", pan: 12, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },
-  style: {sound: "latin", mix: "MEXICAN", band: "world trad", glue: 3},
+  style: {sound: "latin", mix: "MEXICAN", glue: 3},
 }

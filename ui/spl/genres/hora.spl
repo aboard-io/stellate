@@ -1,6 +1,6 @@
-# LAUTARI 2
+# HORA: a band's round dance, the accordion running under the tune.
 let genre = {
-  name: "LAUTARI 2", from: "LAUTARI", tempo: 138,
+  name: "HORA", from: "LAUTARI", tempo: 138,
   feel: {swing: 56},
   scale: "phrygian", tune_scale: "phrygian",
   form: {plan: "song"},

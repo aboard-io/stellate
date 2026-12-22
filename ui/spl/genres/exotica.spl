@@ -32,5 +32,5 @@ let genre = {
     phrases: "long", sings: "CROONER", level: -27, pan: 12, echo: 30, reverb: 55,
     moves: {shape: "vibrato", depth: 2},
   },
-  style: {sound: "jazz", mix: "EXOTICA", band: "ambient dream", glue: 2},
+  style: {sound: "jazz", mix: "EXOTICA", glue: 2},
 }
