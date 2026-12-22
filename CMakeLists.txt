@@ -38,6 +38,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/Grain
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Piano.cpp) # PIANO, the modelled grand (docs/PIANO.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/StruckKeys.cpp) # STRUCK, struck keyboards, bars and bells (docs/STRUCK.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Struck.cpp) # drums, cymbals and small percussion, a stroke's modes and its noise
+list(APPEND S88_ENGINE_SOURCES src/stellate88/Unit.cpp src/stellate88/Joint.cpp src/stellate88/Graph.cpp src/stellate88/UnitsBody.cpp src/stellate88/UnitsPlay.cpp src/stellate88/UnitsSignal.cpp src/stellate88/UnitsKind.cpp src/stellate88/UnitsPart.cpp src/stellate88/UnitNest.cpp src/stellate88/UnitDoorstop.cpp) # Neural 9's graph (docs/MODELLER-GUIDE.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Guitar.cpp) # GUITAR, the modelled guitars (docs/GUITAR.md)
 # Only the Surge adapter needs C++20 concepts.
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Scala.cpp)
@@ -233,6 +234,9 @@ add_test(NAME s88kinds COMMAND s88kinds WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) #
 add_executable(s88built tests/s88built.cpp)
 target_link_libraries(s88built PRIVATE s88_engine)
 add_test(NAME s88built COMMAND s88built WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (BUILT: docs/INSTRUMENT.md 11, the instruments through the engine)
+add_executable(s88graph tests/s88graph.cpp)
+target_link_libraries(s88graph PRIVATE s88_engine)
+add_test(NAME s88graph COMMAND s88graph WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (Neural 9's graph: docs/MODELLER.md 7)
 add_executable(s88built_v2 tests/s88built_v2.cpp)
 target_link_libraries(s88built_v2 PRIVATE s88_engine)
 add_test(NAME s88built_v2 COMMAND s88built_v2 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}) # (BUILT v2: synth parts, Neural-DDSP, GM-128, multi-zone kits, hybrids)
