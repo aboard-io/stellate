@@ -3061,7 +3061,7 @@ function previewTrackIndex(s) {
   return Math.max(0, s.tracks.findIndex(t => t && t.mode !== 3 && t.mode !== 4));
 }
 
-function previewNote(track, midi, ms = 260) {
+function previewNote(track, midi, ms = 260, vel = 104) {
   try {
     if (M.start) M.start();
     const sNow = song();
@@ -3070,7 +3070,7 @@ function previewNote(track, midi, ms = 260) {
       ? zones.filter(z => midi >= (z.lo || 0) && midi <= (z.hi == null ? 127 : z.hi)).map(z => z.t)
       : [track];
     const finalTargets = targets.length ? Array.from(new Set(targets)) : [track];
-    if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, 104));
+    if (M.noteOn) finalTargets.forEach(t => M.noteOn(t, midi, vel));
     setTimeout(() => { try { if (M.noteOff) finalTargets.forEach(t => M.noteOff(t, midi)); } catch (e) {} }, ms);
   } catch (e) {}
 }
@@ -6812,10 +6812,7 @@ function attachDrag(el, spec) {
           }
         }
         if (mode === 'a' || mode === 'g') stEl.classList.toggle('off', !val);
-        if (mode === 'v') {
-          const noteEl = document.querySelector('.ne-note[data-note-idx="' + idx + '"]');
-          if (noteEl) noteEl.style.opacity = (0.42 + (val / 127) * 0.58).toFixed(2);
-        }
+        window.S88Editors.showValue(idx, mode, val);
       };
 
       const applyAt = (ev, isInitialClick) => {
@@ -6830,11 +6827,16 @@ function attachDrag(el, spec) {
           }
         }
         if (!targetIdxs.length) return;
+        // notes that start together each have a value of their own: what is selected of them moves, and they keep their differences
+        const chosen = targetIdxs.filter(i => ui.editor && (ui.editor.sel || []).includes(i));
+        if (chosen.length && targetIdxs.length > 1) targetIdxs.splice(0, targetIdxs.length, ...chosen);
+        const dflt = mode === 'v' || mode === 'p' ? 100 : (mode === 'r' ? 1 : 0), first = i => Number(pat0.notes[i][mode] ?? dflt);
+        const together = targetIdxs.length > 1 && 'vpor'.includes(mode) ? Math.max(...targetIdxs.map(first)) : null;
         let lastVal = null;
         for (const ni of targetIdxs) {
           const curNote = workingNotes[ni];
           const prev = curNote[mode] != null ? Number(curNote[mode]) : (mode === 'v' ? 100 : (mode === 'p' ? 100 : (mode === 'r' ? 1 : (mode === 'rv' ? 64 : 0))));
-          const nextVal = computeVal(ev.clientY, isInitialClick, prev);
+          const aim = computeVal(ev.clientY, isInitialClick, prev), nextVal = together == null ? aim : window.S88Editors.fit(mode, first(ni) + aim - together);
           if (curNote[mode] !== nextVal) {
             curNote[mode] = nextVal;
             changed = true;
@@ -7035,6 +7037,7 @@ function attachDrag(el, spec) {
       const ed = ui.editor;
       if (!ed) return;
       if (ed.tool === 'erase' || ed.tool === 'slice') return;
+      if (spec.setting || e.metaKey || e.ctrlKey) { window.S88Editors.dragValue(e, spec, bindPointerDrag); return; } // (the note's own velocity, or what the lane shows)
       const idx = spec.note_idx;
       if (!e.shiftKey) {
         const nowT = performance.now();
@@ -7192,7 +7195,7 @@ function attachDrag(el, spec) {
       if (e.button != null && e.button !== 0 && e.pointerType !== 'touch') return;
       const ed = ui.editor;
       if (!ed) return;
-      const tool = spec.tool || ed.tool || 'draw';
+      const tool = (spec.tool || ed.tool || 'draw').replace('value', 'select'); // (beside the notes, a box round some)
       if (e.target && e.target.closest && e.target.closest('.ne-key, .ne-step-head, .ne-sub-tag, .ne-sub-edge')) return;
       if (tool !== 'erase' && tool !== 'slice' && e.target && e.target.closest && e.target.closest('.ne-note')) return;
       e.preventDefault();

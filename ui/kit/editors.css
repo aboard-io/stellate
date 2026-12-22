@@ -49,6 +49,16 @@
 .ne-modal .ne-drum-pad-ctrl .p-btn, .ne-modal .ne-drum-pad-ctrl .p-menu { min-width: 26px; min-height: 26px; padding: 0 4px; justify-content: center; }
 .ne-modal .ne-row-menu { border-color: transparent; background: transparent; }
 .ne-modal .ne-row:hover .ne-row-menu, .ne-modal .ne-row-menu:focus-visible, .ne-modal .ne-row-menu[aria-expanded="true"] { border-color: var(--ink); background: var(--surf); }
+/* a note is as strong in colour as it is loud, and carries its own value as a line along its foot */
+.ne-modal .ne-note { background: color-mix(in srgb, var(--col) calc(35% + 65% * var(--lv, 1)), #fff); }
+.ne-modal .ne-note-val { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #fff; border-top: 1px solid #111; pointer-events: none; }
+.ne-modal .ne-note-val::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(100% * var(--v, 1)); background: #111; }
+.ne-modal .ne-note.m-o .ne-note-val::after { left: calc(100% * min(var(--v), .5)); width: max(2px, calc(100% * max(var(--v) - .5, .5 - var(--v)))); }
+.ne-modal .is-drums .ne-note-val { height: 6px; }
+.ne-modal .ne-note.is-pale .ne-note-lbl, .ne-modal .ne-note-num { color: #111; text-shadow: none; }
+.ne-modal .ne-note.is-setting { cursor: ns-resize; } .ne-modal .ne-note.is-setting.m-o { cursor: ew-resize; }
+.ne-modal .ne-note-num { margin: 0 auto 3px; padding: 0 2px; background: #fff; font: 700 10px/13px var(--mono); pointer-events: none; white-space: nowrap; }
+.ne-modal .ne-note:has(.ne-note-num) { padding: 0 1px; justify-content: center; } .ne-modal .ne-note.is-held { z-index: 8; overflow: visible; }
 .ne-modal .ne-note-lbl { font-size: 10px; } .ne-modal .ne-note-lbl.on-light { color: #111; text-shadow: none; }
 .ne-modal .ne-key-name { font-size: 10px; }
 .ne-modal .ne-sub-tag { white-space: nowrap; overflow: hidden; max-width: 100%; box-sizing: border-box; }
@@ -168,3 +178,5 @@ html[data-theme="obsidian"] .cof-row { color: var(--ink); }
   .ne-modal > .ne-head .p-btn, .ne-modal > .ne-head .p-menu, .ne-modal > .ne-toolbar .p-btn, .ne-modal .ed-pop-sum, .ne-modal .ed-pop-body .p-btn { min-height: 44px; }
   .ne-modal .ne-drum-pad-ctrl .p-btn, .ne-modal .ne-drum-pad-ctrl .p-menu { min-height: 36px; min-width: 32px; }
 }
+
+@media (max-width: 480px) { .ne-modal > .ne-toolbar { gap: 5px; } .ne-modal > .ne-toolbar .p-seg-btn { min-width: 0; padding: 0 9px; } .ne-modal > .ne-toolbar > .p-menu { flex: none; } }

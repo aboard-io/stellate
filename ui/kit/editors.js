@@ -82,18 +82,50 @@ const MENUS = {
   },
 };
 
+// ---- a note's own values: the lane shows one of them for every note, and each note shows and sets its own
+const FIELD = { v: [1, 127, 100], p: [0, 100, 100], o: [-50, 50, 0], r: [1, 8, 1] };
+const fit = (f, x) => clamp(Math.round(x), FIELD[f][0], FIELD[f][1]);
+const said = (f, x) => (f === 'p' ? x + '%' : f === 'r' ? x + 'x' : (f === 'o' && x > 0 ? '+' : '') + x);
+/** a value on its note, before the page is drawn again */
+function showValue(i, f, x) {
+  const el = doc.querySelector('.ne-note[data-note-idx="' + i + '"]'); if (!el || !FIELD[f]) return;
+  const [lo, hi] = FIELD[f]; el.style.setProperty('--v', String(f === 'v' ? x / 127 : (x - lo) / (hi - lo)));
+  if (f === 'v') { el.style.setProperty('--lv', String(x / 127)); el.classList.toggle('is-pale', x < 114); }
+  const num = el.querySelector('.ne-note-num'); if (num) num.textContent = said(f, x);
+  const stem = doc.querySelector('.ne-adj-stem[data-note-idx="' + i + '"]'), bar = stem && stem.querySelector('.ne-adj-bar'), txt = stem && stem.querySelector('.ne-adj-val');
+  if (bar) bar.style.height = (f === 'p' ? x : f === 'o' ? clamp(Math.abs(x) * 1.6, 4, 90) : f === 'r' ? (x - 1) / 7 * 85 + 15 : x / 127 * 100) + '%';
+  if (txt) txt.textContent = said(f, x);
+}
+/** a drag on a note: up is more (timing: to the right is later). A selected note takes the rest of the selection with it */
+function dragValue(e, spec, follow) {
+  const ed = S.ui.editor, pat = pattern(), i0 = spec.note_idx; if (!pat || !pat.notes[i0]) return;
+  e.preventDefault(); e.stopPropagation();
+  const f = FIELD[spec.mode] ? spec.mode : 'v', sel = (ed.sel || []).filter(i => pat.notes[i]), those = sel.includes(i0) ? sel : [i0], from = new Map(those.map(i => [i, Number(pat.notes[i][f] ?? FIELD[f][2])]));
+  const merge = 'noteval:' + f + ':' + Date.now(), x0 = e.clientX, y0 = e.clientY, per = { v: 1, p: 1, o: 1, r: 1 / 14 }[f]; let by = 0;
+  ed.sel = those;
+  for (const i of those) { const el = doc.querySelector('.ne-note[data-note-idx="' + i + '"]'); if (el) el.classList.add('is-held'); }
+  const move = ev => {
+    const next = Math.round((f === 'o' ? ev.clientX - x0 : y0 - ev.clientY) * per * (ev.shiftKey ? .25 : 1)); if (next === by) return; by = next;
+    const ops = S.E.setNotes(S.song(), ed.track, ed.pat, those, (nt, i) => ({ [f]: fit(f, from.get(i) + by) }));
+    if (ops.length) S.dispatchQuiet(ops, { label: 'NOTE ' + f.toUpperCase(), merge });
+    for (const i of those) showValue(i, f, fit(f, from.get(i) + by));
+    const read = doc.querySelector('.ne-adj-readout'); if (read) read.textContent = said(f, fit(f, from.get(i0) + by));
+  };
+  follow(e, move, () => { const n = pattern().notes[i0]; if (root.S88.flush) root.S88.flush(); if (n && f === 'v') S.previewNote(ed.track, n.n | 0, 200, n.v ?? 100); S.render(); });
+}
+
 // ---- one action of our own: a value for every selected note
 function run(a, ev, el) {
   const ed = S.ui.editor, pat = pattern();
   if (a.do !== 'ne_sel_set' || !pat) return;
   const sel = (ed.sel || []).filter(i => pat.notes[i]); if (!sel.length) return;
-  const f = a.field === 'l' ? 'l' : 'v', was = f === 'l' ? 1 : 100, steps = pat.len || 16;
+  const f = a.field === 'l' || FIELD[a.field] ? a.field : 'v', was = f === 'l' ? 1 : FIELD[f][2], steps = pat.len || 16;
   const mean = sel.reduce((t, i) => t + Number(pat.notes[i][f] ?? was), 0) / sel.length;
   const by = a.delta != null ? Number(a.delta) : Number(el ? el.value : a.value) - mean; // (they keep their differences)
   if (!Number.isFinite(by)) return;
   const ops = S.E.setNotes(S.song(), ed.track, ed.pat, sel, nt => { const x = Number(nt[f] ?? was) + by;
-    return f === 'l' ? { l: clamp(Math.round(x * 100) / 100, 0.05, Math.max(1, steps - (nt.s | 0))) } : { v: clamp(Math.round(x), 1, 127) }; });
-  const say = { label: f === 'l' ? 'NOTE LENGTH' : 'NOTE V', merge: 'selset:' + f + ':' + sel.join() };
+    return f === 'l' ? { l: clamp(Math.round(x * 100) / 100, 0.05, Math.max(1, steps - (nt.s | 0))) } : { [f]: fit(f, x) }; });
+  const say = { label: f === 'l' ? 'NOTE LENGTH' : 'NOTE ' + f.toUpperCase(), merge: 'selset:' + f + ':' + sel.join() };
   if (!ops.length) return;
   if (a.quiet) S.dispatchQuiet(ops, say); else { S.Doc.dispatch(ops, say); S.render(); }
 }
@@ -219,5 +251,5 @@ function drawMode(el, s, api) {
 }
 K.define('ed-mode', { mount: drawMode, update: drawMode });
 
-root.S88Editors = { host: s => { S = s; if (root.S88NoteKeys) root.S88NoteKeys.host(s, { pattern, drums, act }); }, menu: (name, a) => (MENUS[name] ? MENUS[name](a || {}) : null), run, transformed };
+root.S88Editors = { host: s => { S = s; if (root.S88NoteKeys) root.S88NoteKeys.host(s, { pattern, drums, act }); }, menu: (name, a) => (MENUS[name] ? MENUS[name](a || {}) : null), run, dragValue, showValue, fit, transformed };
 })(window);

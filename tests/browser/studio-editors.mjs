@@ -22,6 +22,16 @@ try {
   await p.locator('.ne-head .ed-pop-sum').click(); await p.keyboard.press('Escape'); assert.equal(await p.locator('.ed-pop[open]').count(),0); assert.equal(await p.locator('.ne-modal').count(),1,'Escape closes the fold, not the editor');
   await p.context().close();
 
+  // each note of a chord has a velocity of its own, set on the note, in the lane, or by key; one drag is one undo
+  p=await open('#/?over=notes/3/3/1'); const vel=()=>p.evaluate(()=>{const e=S88SplHome.ui.editor;return S88.song.tracks[e.track].patterns[e.pat].notes.slice(0,4).map(n=>n.v??100);});
+  const drag=async(q,dy,mod)=>{const r=await p.locator(q).boundingBox(),x=r.x+r.width/2,y=r.y+Math.min(8,r.height/2);if(mod)await p.keyboard.down(mod);await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y+dy,{steps:5});await p.mouse.up();if(mod)await p.keyboard.up(mod);await p.waitForTimeout(300);};
+  const v0=await vel(); await drag('.ne-note[data-note-idx="1"]',30,'Meta'); let v1=await vel(); assert.deepEqual(v1,[v0[0],v0[1]-30,v0[2],v0[3]],'Cmd and a drag: that note alone');
+  await p.evaluate(()=>document.querySelector('#ne-grid').focus()); await p.keyboard.press('Meta+z'); await p.waitForTimeout(300); assert.deepEqual(await vel(),v0,'one undo');
+  await p.keyboard.press('v'); await p.waitForTimeout(200); await drag('.ne-note[data-note-idx="2"]',-20); v1=await vel(); assert.deepEqual(v1,[v0[0],v0[1],v0[2]+20,v0[3]],'the velocity tool');
+  assert.equal(await p.locator('.ne-note[data-note-idx="2"] .ne-note-num').textContent(),String(v1[2]));
+  await drag('.ne-adj-stem[data-note-idx="3"]',12); const v2=await vel(); assert.deepEqual(v2.slice(0,3),v1.slice(0,3),'the lane moves one note of the chord'); assert.notEqual(v2[3],v1[3]);
+  await p.context().close();
+
   p=await open('#/?over=notes/1/1/1'); const row=()=>p.locator('.ne-row').nth(1).locator('.ne-note').count();
   await pick(p,'.ne-row-menu >> nth=1','Fill every step'); assert.equal(await row(),32); await pick(p,'.ne-row-menu >> nth=1','Clear the row'); assert.equal(await row(),0);
   await p.context().close();

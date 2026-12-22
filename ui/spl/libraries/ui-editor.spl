@@ -97,13 +97,15 @@ def render_raw_editor(song_d, st, ctx)
   if not is_drums
     push(tools, ["chord", "CHORD", p_art("noteDrawTriad", 16), "Draw three notes of the scale at once"])
   end
+  let lane_nm = adj_mode == "p" ? "PROBABILITY" : (adj_mode == "o" ? "TIMING" : (adj_mode == "r" ? "RATCHET" : "VELOCITY"))
+  push(tools, ["value", lane_nm, p_art(adj_mode == "p" ? "noteDrift" : (adj_mode == "o" ? "noteLater" : (adj_mode == "r" ? "noteRepeat" : "noteVelocity")), 16), "Drag a note up or down to set its own " + lower(lane_nm) + " (V). With any tool: hold Cmd or Ctrl and drag"])
   push(tools, ["sub", "SUB", p_art("sub", 16), "Draw a Sub: a box of steps that changes each time round (B)"])
   let bar = [p_seg("Tool", tools, tool, {do: "ne_set_tool"}, "tool", "blue")]
   if len(sel) > 0
     let v_sum = 0
     let l_sum = 0
     for si in sel
-      v_sum = v_sum + (pat.notes[si].v ?? 100)
+      v_sum = v_sum + _ed_val_of(pat.notes[si], adj_mode)
       l_sum = l_sum + (pat.notes[si].l ?? 1)
     end
     let v_avg = round(v_sum / len(sel))
@@ -111,14 +113,14 @@ def render_raw_editor(song_d, st, ctx)
     let one = pat.notes[sel[0]]
     let what = len(sel) == 1 ? ((is_drums ? _raw_drum_name(one.n ?? 0) : _raw_note_name(one.n ?? 60)) + " · " + str((one.s ?? 0) + 1)) : (str(len(sel)) + " NOTES")
     if narrow
-      push(bar, p_menu("", what, "ne_sel", none, true, "blue", "Change what is selected"))
+      push(bar, p_menu("", len(sel) == 1 ? what : "×" + str(len(sel)), "ne_sel", none, true, "blue", "Change what is selected"))
     else
       let move = [p_tool("noteEarlier", "Move one step earlier", {do: "ne_nudge", delta: -1}), p_tool("noteLater", "Move one step later", {do: "ne_nudge", delta: 1})]
       if not is_drums
         push(move, p_tool("noteLower", "Down a semitone", {do: "ne_transpose", semi: -1}))
         push(move, p_tool("noteRaise", "Up a semitone", {do: "ne_transpose", semi: 1}))
       end
-      push(move, p_slider("VEL", 1, 127, 1, v_avg, str(v_avg), {do: "ne_sel_set", field: "v", quiet: false}, {col: col, def: 100, cls: "ne-sel-isl", tip: "How hard the selected notes are played"}))
+      push(move, p_slider({v: "VEL", p: "PROB", o: "TIME", r: "RATCH"}[adj_mode], {v: 1, p: 0, o: -50, r: 1}[adj_mode], {v: 127, p: 100, o: 50, r: 8}[adj_mode], 1, v_avg, _ed_val_txt(v_avg, adj_mode), {do: "ne_sel_set", field: adj_mode, quiet: false}, {col: col, def: {v: 100, p: 100, o: 0, r: 1}[adj_mode], cls: "ne-sel-isl", tip: "The selected notes' " + lower(lane_nm) + ": they keep their differences"}))
       push(move, p_slider("LENGTH", 1, plen, 1, l_avg, str(l_avg), {do: "ne_sel_set", field: "l", quiet: false}, {col: col, def: 1, cls: "ne-sel-isl", tip: "How many steps the selected notes last"}))
       push(move, p_tool("noteCopy", "Duplicate (Cmd D)", {do: "ne_dup_notes"}))
       push(move, p_tool("trash", "Delete (Del)", {do: "ne_del_selected"}))
@@ -136,7 +138,7 @@ def render_raw_editor(song_d, st, ctx)
   let key_w = ctx.ne_key_w ?? (is_drums ? 168 : 68)
   let cells_w = plen * step_w
   let grid_w = key_w + cells_w
-  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx.drum_pad_mutes ?? [], ctx.drum_pad_solos ?? [], narrow)
+  let body_ch = _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, ctx.drum_pad_mutes ?? [], ctx.drum_pad_solos ?? [], narrow)
   let sub_dock = _render_editor_sub_dock(ed, pat, plen, narrow)
   let adj_dock = _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_mode, sel, narrow)
   let modal_ch = [head, toolbar, p_el("div", "ne-body", body_ch)]

@@ -141,6 +141,17 @@ def _render_editor_adj_dock(ti, pi, pat, plen, step_w, key_w, cells_w, col, adj_
           end
         end
         let full_w = max(12, step_w - 4)
+        if len(together) > 1
+          # a chord's bars take the room up to the next notes, so each is wide enough to hold
+          let next_s = plen
+          for sk in keys(at_step)
+            let sv = num(sk)
+            if sv > ns and sv < next_s
+              next_s = sv
+            end
+          end
+          full_w = max(full_w, min((next_s - ns) * step_w - 4, 18 * len(together)))
+        end
         let nw = max(3, full_w / len(together))
         nx = nx + k * nw
         let val_num = 100

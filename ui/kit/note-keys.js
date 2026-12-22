@@ -1,6 +1,6 @@
 // The note grid by keyboard. Tab reaches it; then a cursor stands on one step of one row. Arrows move it (Home, End: the
 // pattern's ends; Page Up, Page Down: an octave), Enter puts a note there or takes it away, Shift with left or right changes
-// the note's length, + and - its velocity, Alt with the arrows moves it. What the cursor stands on is spoken. The keys the
+// the note's length, + and - its velocity (or what the lane shows), V takes the tool that sets it by hand, Alt with the arrows moves it. What the cursor stands on is spoken. The keys the
 // editor always had (Delete, D, S, B, Cmd A C V D Z, Shift with up or down) are spl-ui.js's and are left to it.
 (function (root) {
 'use strict';
@@ -69,7 +69,7 @@ function onKey(ev) {
     at.step = n && S.ui.editor.sel.length === 1 ? n.s | 0 : at.step;
   } else if (ev.shiftKey && down) { return; // (an octave: the editor's own)
   } else if (k === '+' || k === '=' || k === '-' || k === '_') {
-    pick(); ed.act({ do: 'ne_sel_set', field: 'v', delta: k === '-' || k === '_' ? -8 : 8 });
+    pick(); const f = S.ui.editor.adj_mode || 'v'; ed.act({ do: 'ne_sel_set', field: f, delta: ({ v: 8, p: 5, o: 5, r: 1 }[f] || 8) * (k === '-' || k === '_' ? -1 : 1) });
   } else if (side) at.step = clamp(at.step + side, 0, stepsOf() - 1);
   else if (down) at.pitch = list[clamp(r + down, 0, list.length - 1)];
   else if (k === 'Home') at.step = 0;
@@ -83,6 +83,10 @@ function onKey(ev) {
 function done(ev) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 
 root.addEventListener('keydown', onKey, true);
+root.addEventListener('keydown', ev => { // (V: the tool that sets a note's own value, and back to drawing)
+  if (!S || !S.ui.editor || !/^v$/i.test(ev.key) || ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest('input,textarea,select,[contenteditable]')) return;
+  ev.preventDefault(); ev.stopImmediatePropagation(); ed.act({ do: 'ne_set_tool', tool: S.ui.editor.tool === 'value' ? 'draw' : 'value' });
+}, true);
 doc.addEventListener('focusin', ev => { if (S && S.ui.editor && ev.target.id === 'ne-grid' && ev.target.matches(':focus-visible')) { home(); show(true); } });
 doc.addEventListener('focusout', ev => { if (ev.target.id === 'ne-grid') { const c = doc.getElementById('ne-cursor'); if (c) c.classList.remove('on'); } });
 

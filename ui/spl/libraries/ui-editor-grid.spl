@@ -1,7 +1,23 @@
 # Stellate 88 UI module (split from ui-home.spl under the 20k editor limit).
 use "ui-prim"
 
-def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, mutes, solos, narrow)
+# a note's own value in the lane being worked on (v velocity, p probability, o timing, r ratchet), and how it is said
+def _ed_val_of(nt, mode)
+  if mode == "p"
+    return clamp(nt.p ?? 100, 0, 100)
+  elif mode == "o"
+    return clamp(nt.o ?? 0, -50, 50)
+  elif mode == "r"
+    return clamp(nt.r ?? 1, 1, 8)
+  end
+  return clamp(nt.v ?? 100, 1, 127)
+end
+
+def _ed_val_txt(v, mode)
+  return mode == "p" ? str(v) + "%" : (mode == "r" ? str(v) + "x" : ((mode == "o" and v > 0 ? "+" : "") + str(v)))
+end
+
+def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, beat_steps, step_w, row_h, key_w, cells_w, grid_w, col, tool, adj_mode, snap_on, fold_on, root_pc, scale_pcs, chord_pcs, mutes, solos, narrow)
   let body_ch = []
   let head_h = narrow ? 36 : 24
   if is_staff
@@ -122,24 +138,32 @@ def _render_editor_grid(ed, ti, pi, pat, is_drums, is_staff, plen, bar_steps, be
             let vis_l = min(nt.l ?? 1, max(0.05, plen - pos))
             let nw = max(8, vis_l * step_w - 2)
             let is_sel = _raw_list_has(sel_list, ni)
-            let n_cls = (is_drums ? "ne-note ne-drum-hit-bar" : "ne-note") + (is_sel ? " sel" : "") + (no != 0 ? " is-offgrid" : "")
+            let val = _ed_val_of(nt, adj_mode)
+            let val_f = adj_mode == "p" ? val / 100 : (adj_mode == "o" ? (val + 50) / 100 : (adj_mode == "r" ? (val - 1) / 7 : val / 127))
+            let setting = tool == "value"
+            let n_cls = "m-" + adj_mode + (setting ? " is-setting " : " ") + ((nt.v ?? 100) < 114 ? "is-pale " : "") + (is_drums ? "ne-note ne-drum-hit-bar" : "ne-note") + (is_sel ? " sel" : "") + (no != 0 ? " is-offgrid" : "")
             let n_ch = []
-            if not is_drums
+            if not is_drums and not setting
               push(n_ch, {t: "div", c: "ne-note-resize l", drag: {kind: "note_resize", track: ti, pat: pi, note_idx: ni, edge: "l", step0: ns, off0: no, len0: nt.l ?? 1, step_w: step_w, steps: plen, snap: snap_on}})
               push(n_ch, {t: "div", c: "ne-note-resize r", drag: {kind: "note_resize", track: ti, pat: pi, note_idx: ni, edge: "r", step0: ns, off0: no, len0: nt.l ?? 1, step_w: step_w, steps: plen, snap: snap_on}})
             end
-            let n_lbl = (nt.w != none and nt.w != "") ? str(nt.w) : ((not is_drums and nw >= 28) ? _raw_note_name(pitch) : "")
+            let n_lbl = (setting and nw < 64) ? "" : (nt.w != none and nt.w != "") ? str(nt.w) : ((not is_drums and nw >= 28) ? _raw_note_name(pitch) : "")
             if n_lbl != ""
               push(n_ch, p_txt("span", "ne-note-lbl" + ((ti % 8 >= 1 and ti % 8 <= 4) ? " on-light" : ""), n_lbl))
+            end
+            # the value on the note: a line as long as it is great, and its number while that is the tool
+            push(n_ch, p_el_s("span", "ne-note-val", {}, []))
+            if setting
+              push(n_ch, p_txt("span", "ne-note-num", _ed_val_txt(val, adj_mode)))
             end
             let off_txt = no != 0 ? (" · off " + (no > 0 ? "+" : "") + str(round(no)) + "%") : ""
             push(note_els, {
               t: "div",
               c: n_cls,
-              s: {left: str(x) + "px", width: str(nw) + "px", background: col},
-              a: {"data-note-idx": str(ni), role: "gridcell", "aria-colindex": str(ns + 1), "aria-selected": is_sel ? "true" : "false", "aria-label": (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + ", step " + str(ns + 1) + ", velocity " + str(nt.v ?? 100) + ", length " + str(nt.l ?? 1), title: (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + " · step " + str(ns + 1) + off_txt + " · len " + str(nt.l ?? 1) + " (dbl-click deletes)"},
-              drag: {kind: "note_move", track: ti, pat: pi, note_idx: ni, step_w: step_w, row_h: row_h, steps: plen, is_drums: is_drums, pitch0: pitch, lo_p: lo_p, hi_p: hi_p, snap: snap_on},
-              on: {dblclick: {do: "ne_del_note_idx", idx: ni, stop: true}},
+              s: {left: str(x) + "px", width: str(nw) + "px", "--col": col, "--v": str(round(val_f * 1000) / 1000), "--lv": str(round((nt.v ?? 100) / 127 * 1000) / 1000)},
+              a: {"data-note-idx": str(ni), role: "gridcell", "aria-colindex": str(ns + 1), "aria-selected": is_sel ? "true" : "false", "aria-label": (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + ", step " + str(ns + 1) + ", velocity " + str(nt.v ?? 100) + ", length " + str(nt.l ?? 1) + (adj_mode == "v" ? "" : ", " + ({p: "probability", o: "timing", r: "ratchet"}[adj_mode]) + " " + _ed_val_txt(val, adj_mode)), title: (is_drums ? _raw_drum_name(pitch) : _raw_note_name(pitch)) + " · step " + str(ns + 1) + off_txt + " · len " + str(nt.l ?? 1) + " (dbl-click deletes)"},
+              drag: {kind: "note_move", track: ti, pat: pi, note_idx: ni, step_w: step_w, row_h: row_h, steps: plen, is_drums: is_drums, pitch0: pitch, lo_p: lo_p, hi_p: hi_p, snap: snap_on, mode: adj_mode, setting: setting},
+              on: setting ? {} : {dblclick: {do: "ne_del_note_idx", idx: ni, stop: true}},
               ch: n_ch
             })
           end
