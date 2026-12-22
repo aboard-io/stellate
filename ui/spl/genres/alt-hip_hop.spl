@@ -17,19 +17,19 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
     then: [{kick: [0, 3, 10, 11], snare: [4, 12, 15]}],
-    level: 3, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
+    reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Slap bass, sampled", player: "UPRIGHT", level: 14,
+    sound: "Slap bass, sampled", player: "UPRIGHT", level: 1,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Tine piano, FM", level: 4, dark: 1, pan: -9, reverb: 21,
+    sound: "Tine piano, FM", dark: 1, pan: -9, reverb: 21,
     effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -6, pan: 0,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -1, pan: 0,
     reverb: 21, effect: {type: "warm", amount: 60, mix: 90},
     moves: {shape: "vibrato", depth: 1},
   },

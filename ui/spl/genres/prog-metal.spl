@@ -15,14 +15,12 @@ let genre = {
     kick: [0, 4, {at: 6, chance: 40}, 8, 11],
     snare: [4, 10],
     hat: [0, 2, 4, 6, 8, 10, 12],
-    level: 3, reverb: 8,
+    reverb: 8,
   },
-  bass: {
-    player: "BASS", level: 10, reverb: 2, effect: {type: "warm", amount: 30, mix: 60},
-  },
+  bass: {player: "BASS", reverb: 2, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {plays: "chords", pan: -11},
   lead: {
-    sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -13,
+    sound: {"Lead singer, sung": 3, "Soaring sync lead": 2}, sings: "METAL TENOR", level: -1,
     pan: 11, reverb: 21,
   },
   comping: {style: "heavy riff"},
@@ -30,6 +28,6 @@ let genre = {
     style: "prog theme", by: {sequence: 2, riff: 2, line: 1}, solo: {line: 2, arpeggio: 2},
     notes: [6, 12], chromatic: 14,
   },
-  texture: {sound: "String machine", level: -16},
+  texture: {sound: "String machine", level: -23},
   style: {sound: "metal"},
 }

@@ -19,14 +19,14 @@ let genre = {
     with_bass: true, kit: "Twelve-bit kit, sampled", reverb: 12,
     effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {level: 19, reverb: 2, effect: {type: "fuzz", amount: 55, mix: 60}},
+  bass: {reverb: 2, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Rock organ, sampled", level: -11, pan: 1, chorus: 40, reverb: 21,
+    sound: "Rock organ, sampled", pan: 1, chorus: 40, reverb: 21,
     effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sings: "SOFT ROCK", level: -5, pan: 1, echo: 28, reverb: 26,
+    sings: "SOFT ROCK", level: 0, pan: 1, echo: 28, reverb: 26,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
     grows: none,
   },

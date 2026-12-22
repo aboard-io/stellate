@@ -13,14 +13,14 @@ let genre = {
     trills: 30, graces: none, turns: 20, runs: 20, varies: 35, broken: none, strum: none,
     rubato: 20, pauses: 15, slows: none, echoes: 15,
   },
-  drums: {level: 0, reverb: 12},
-  bass: {sound: "Cello, sampled", player: "CELLO", level: 17, reverb: 24},
+  drums: {reverb: 12},
+  bass: {sound: "Cello, sampled", player: "CELLO", reverb: 24},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: -3, pan: -11,
+    sound: "String section, sampled", player: "STRINGS", plays: "chords", level: 0, pan: -11,
     reverb: 28, grows: none,
   },
   lead: {
-    phrases: "pairs", sings: "OPERA SOPRANO", level: -15, pan: -1, echo: 0, reverb: 31,
+    phrases: "pairs", sings: "OPERA SOPRANO", level: -1, pan: -1, echo: 0, reverb: 31,
     moves: none, grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "classical"},

@@ -13,11 +13,11 @@ let genre = {
   drums: {kit: "Hand drum kit, sampled", reverb: 22},
   bass: {sound: "Church organ, sampled", reverb: 34},
   chords: {plays: "chords", pan: -17, reverb: 39},
-  lead: {phrases: "hold", level: -22, pan: 4},
+  lead: {phrases: "hold", pan: 4},
   comping: {style: "inner voices"},
   melody: {
     style: "hymn", by: {answer: 3, song: 1}, notes: [3, 7], offbeat: 14, rests: 30, leaps: 24,
   },
-  counter: {sound: "Trombone, sampled", plays: "answers"},
+  counter: {sound: "Trombone, sampled", plays: "answers", level: -13},
   style: {mix: "CHORAL"},
 }

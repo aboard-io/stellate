@@ -21,16 +21,16 @@ let genre = {
     rim: [{at: 9, chance: 50}, {at: 14, chance: 35}],
     grooves: [{chance: 25, kick: [0, 4, 8, 12]}],
     then: [{kick: [0, 10], snare: [{at: 4, hard: true}, {at: 12, hard: true}, 14], rim: [3, 9]}],
-    level: 7, reverb: 15, effect: {type: "warm", amount: 40, mix: 80},
+    level: 1, reverb: 15, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Sub bass", player: "BASS", level: -2, effect: {type: "warm", amount: 45, mix: 80},
+    sound: "Sub bass", player: "BASS", effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: {"FM organ": 4, "Tine piano, FM": 3, "Synth pluck": 2}, player: "ORGAN", level: -1,
+    sound: {"FM organ": 4, "Tine piano, FM": 3, "Synth pluck": 2}, player: "ORGAN", level: 0,
     pan: -12, chorus: 20, echo: 25, reverb: 30,
   },
-  lead: {level: -12, dark: 0, chorus: 20, echo: 30, reverb: 40, effect: none},
+  lead: {dark: 0, chorus: 20, echo: 30, reverb: 40, effect: none},
   melody: {
     style: "club voice", by: {riff: 3, song: 1}, notes: [4, 9], triplets: 18, held: 56,
     rests: 36,

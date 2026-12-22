@@ -16,19 +16,17 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [2, 3, 5, 7, 10, 11, 13, 14, 15],
     then: [{kick: [0, 3, 8, 10]}],
-    kit: "World kit, sampled", level: -3, reverb: 27,
+    kit: "World kit, sampled", reverb: 27,
   },
   beat: {style: "hand drums"},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 24, reverb: 24,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 24},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -11, dark: 1,
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, dark: 1,
     pan: -8, chorus: 20, echo: 10, reverb: 32,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: -14,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: -1,
     dark: 2, pan: 14, echo: 15, reverb: 34,
   },
   bassline: {style: "arab pop"},
@@ -37,7 +35,7 @@ let genre = {
     style: "tarab", triplets: 10, rests: 26, shape: "falls", repeats: 30,
     chorus: {higher: 3, new: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
-  counter: {sound: "Violin, sampled", plays: "unison"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -1},
+  counter: {sound: "Violin, sampled", plays: "unison", level: -6},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

@@ -11,21 +11,21 @@ let genre = {
     leaps: 35, room: 30, dropouts: 10, clusters: 15, contrast: 35, echo: 40, wear: 30,
   },
   drums: {
-    plays: false, kit: "Hand drum kit, sampled", level: 9, echo: 30, reverb: 60,
+    plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 30, reverb: 60,
   },
   bass: {
-    sound: "Swelling string drone", player: "DRONE", level: -13, reverb: 44,
+    sound: "Swelling string drone", player: "DRONE", level: -1, reverb: 44,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "FM pad", player: "PAD", level: -4, pan: -11, chorus: 40, echo: 30, reverb: 60,
+    sound: "FM pad", player: "PAD", pan: -11, chorus: 40, echo: 30, reverb: 60,
     effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
     grows: {type: "TAPE", low: 24, high: 47},
   },
   lead: {
-    sound: "Tubular bells, sampled", player: "BELLS", phrases: "long", sings: "AIRY", level: 3,
-    dark: 2, pan: 6, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
+    sound: "Tubular bells, sampled", player: "BELLS", phrases: "long", sings: "AIRY", dark: 2,
+    pan: 6, echo: 58, reverb: 60, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "fragments"},
   comping: {style: "sparse"},

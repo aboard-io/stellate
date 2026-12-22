@@ -17,20 +17,20 @@ let genre = {
   drums: {
     kick: [],
     rim: [],
-    kit: "World kit, sampled", level: 0, reverb: 9,
+    kit: "World kit, sampled", reverb: 9,
   },
   bass: {
     sound: "Bass choir, sung", player: "BASS SINGERS",
     line: [],
-    level: -12, reverb: 23,
+    level: -1, reverb: 23,
   },
   chords: {
     sound: "Soprano quartet, sung", player: "CHOIR 4",
     line: [],
-    level: -10, pan: -23, echo: 0, reverb: 34,
+    pan: -23, echo: 0, reverb: 34,
   },
   lead: {
-    phrases: "pairs", in_thirds: true, sings: "THROAT", level: -12, dark: 0, pan: 9, chorus: 10,
+    phrases: "pairs", in_thirds: true, sings: "THROAT", level: -1, dark: 0, pan: 9, chorus: 10,
     echo: 0, reverb: 48, grows: none,
   },
   melody: {style: "slow air"},

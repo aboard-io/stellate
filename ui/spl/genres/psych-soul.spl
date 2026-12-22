@@ -18,11 +18,11 @@ let genre = {
     kit: "Standard kit, sampled", reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 18, reverb: 2,
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2, reverb: 2,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: -4, pan: -5, reverb: 33,
+    sound: "Tine piano, FM", player: "TINES", level: 0, pan: -5, reverb: 33,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
@@ -36,6 +36,6 @@ let genre = {
   melody: {
     by: {answer: 3, riff: 1}, rests: 34, shape: {falls: 2, level: 2}, repeats: 28,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  rhythm: {sound: "Wah guitar, sampled", plays: "clav"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -9},
+  rhythm: {sound: "Wah guitar, sampled", plays: "clav", level: -23},
 }

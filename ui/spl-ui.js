@@ -3973,7 +3973,7 @@ async function buildGuideCandidates() {
     if (item.kind === 'build') {
       let built;
       const gBase = B.genre(item.genre);
-      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic' };
+      const buildOpts = { genre: item.genre, curve:studioHost.composerCurve(item.genre), seed: item.seed, palette: item.palette || 'classic', dials: window.S88GenreStrip?.of(item.genre) };
       if (gBase) {
         if (item.keyShift) buildOpts.key = ((gBase.key || 0) + item.keyShift + 12) % 12;
         if (item.bpmScale && item.bpmScale !== 1) buildOpts.bpm = clamp(Math.round((gBase.bpm || 120) * item.bpmScale), 48, 210);
@@ -4203,7 +4203,7 @@ function extractGenreBar1Motif(genreSong, trackIdx, isDrums) {
 }
 
 async function composerSong(genre,curve,seed,takes){
-  const built=M.band.build(null,{genre,curve,seed,takes});
+  const built=M.band.build(null,{genre,curve,seed,takes,dials:window.S88GenreStrip?.of(genre)});
   await applyBandPalette(built);
   return built;
 }
@@ -13614,6 +13614,7 @@ async function renderNow() {
     }
     if (ui.pro) hydrateProMotifBuilder();
     if (ui.guide) hydrateGuidePreviews();
+    { const strip = document.getElementById('genre-strip'); if (strip && window.S88GenreStrip) window.S88GenreStrip.draw(strip, (ui.pro || ui.guide).genre, () => { if (ui.pro) initProGenre(ui.pro.genre, true); else if (ui.guide) buildGuideCandidates(); }); }
     if (ui.zoom_row === 'video') {
       ensureVizLoaded();
       ensureVseStarted();

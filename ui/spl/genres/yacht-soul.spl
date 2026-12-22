@@ -19,14 +19,14 @@ let genre = {
     with_bass: true, kit: "Room kit, sampled", reverb: 24,
   },
   beat: {style: "soul"},
-  bass: {level: 20, effect: {type: "warm", amount: 35, mix: 70}},
+  bass: {effect: {type: "warm", amount: 35, mix: 70}},
   chords: {
-    sound: "Tine piano, FM", player: "TINES", level: -3, pan: -18, chorus: 40, echo: 0,
-    reverb: 32, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Tine piano, FM", player: "TINES", pan: -18, chorus: 40, echo: 0, reverb: 32,
+    effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: none,
   },
   lead: {
-    phrases: "hold", in_thirds: true, level: -19, pan: 9, chorus: 20, echo: 0, reverb: 46,
+    phrases: "hold", in_thirds: true, pan: 9, chorus: 20, echo: 0, reverb: 46,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
     grows: {type: "HALL 16", low: 5, high: 14},
   },

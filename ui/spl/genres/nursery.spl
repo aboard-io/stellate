@@ -16,9 +16,9 @@ let genre = {
     reverb: 14,
   },
   bass: {sound: "Finger bass, sampled"},
-  chords: {sound: "Grand piano, sampled", level: -11, pan: -11, reverb: 27},
+  chords: {sound: "Grand piano, sampled", pan: -11, reverb: 27},
   lead: {
-    sings: "CHILD", level: -18, pan: -3, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
+    sings: "CHILD", pan: -3, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "two beat"},
   melody: {style: "nursery"},

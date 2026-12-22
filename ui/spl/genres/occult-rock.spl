@@ -20,16 +20,14 @@ let genre = {
     with_bass: true, kit: "Standard kit, sampled", reverb: 20,
     effect: {type: "hard", amount: 45, mix: 60},
   },
-  bass: {
-    level: 18, chorus: 10, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60},
-  },
+  bass: {chorus: 10, reverb: 1, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    sound: "Rock organ, sampled", player: "STRINGS", level: -10, pan: -13, chorus: 35, echo: 10,
-    reverb: 34, effect: {type: "warm", amount: 75, mix: 100},
+    sound: "Rock organ, sampled", player: "STRINGS", pan: -13, chorus: 35, echo: 10, reverb: 34,
+    effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    sings: "GOTH", level: -3, pan: 17, chorus: 5, echo: 30, reverb: 36,
+    sings: "GOTH", level: 0, pan: 17, chorus: 5, echo: 30, reverb: 36,
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "rock riff"},

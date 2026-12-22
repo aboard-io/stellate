@@ -14,19 +14,18 @@ let genre = {
     kick: [],
     tom: [0, 3, 8, 15],
     rim: [13],
-    level: 6, reverb: 26,
+    level: 1, reverb: 26,
   },
   bass: {
-    sound: "Upright bass, sampled", level: 29, reverb: 10,
-    effect: {type: "warm", amount: 35, mix: 60},
+    sound: "Upright bass, sampled", reverb: 10, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
     sound: "Tubular bells, sampled", player: "BELLS", pan: -17, chorus: 40, echo: 15,
     reverb: 40, effect: none, moves: {shape: "tremolo", depth: 18, every: "1/8"},
   },
   lead: {
-    sound: "String section, sampled", player: "STRINGS", phrases: "hold", level: -13, dark: 0,
-    pan: 2, chorus: 20, reverb: 37, grows: {type: "TANK", low: 6, high: 16},
+    sound: "String section, sampled", player: "STRINGS", phrases: "hold", dark: 0, pan: 2,
+    chorus: 20, reverb: 37, grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "film low"},
   comping: {style: "tremolo strings"},

@@ -20,14 +20,14 @@ let genre = {
     then: [{kick: [0, 3, 8, 14], snare: [4, 12, 15]}],
     level: 0, reverb: 12, effect: {type: "warm", amount: 40, mix: 70},
   },
-  bass: {player: "BASS", level: 7, effect: {type: "warm", amount: 50, mix: 80}},
+  bass: {player: "BASS", level: 1, effect: {type: "warm", amount: 50, mix: 80}},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: -1, pan: -7, reverb: 5,
+    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -7, reverb: 5,
     effect: none, moves: none, grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, level: -12, pan: -4,
-    echo: 15, reverb: 19, effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, pan: -4, echo: 15,
+    reverb: 19, effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
   },
   bassline: {style: "afrobeat"},
   comping: {style: "afrobeat"},

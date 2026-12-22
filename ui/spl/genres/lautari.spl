@@ -14,25 +14,23 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    plays: true, level: -7, reverb: 23,
+    plays: true, level: -1, reverb: 23,
   },
   beat: {style: "hand drums"},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 18, reverb: 23,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 23},
   chords: {
-    sound: "Fiddle, sampled", player: "FIDDLE", level: -1, dark: 1, pan: 1, chorus: 20,
-    echo: 10, reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Fiddle, sampled", player: "FIDDLE", level: 0, dark: 1, pan: 1, chorus: 20, echo: 10,
+    reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", phrases: "long", in_thirds: false, sings: "THROAT", level: -11,
-    dark: 2, pan: 12, chorus: 0, echo: 15, reverb: 35, moves: none,
+    sound: "Lead singer, sung", phrases: "long", in_thirds: false, sings: "THROAT", dark: 2,
+    pan: 12, chorus: 0, echo: 15, reverb: 35, moves: none,
   },
   bassline: {style: "oompah"},
   comping: {style: "polka"},
   melody: {
     style: "brass dance", by: {line: 3, song: 2}, range: [-3, 12], leaps: 24, chromatic: 22,
   },
-  rhythm: {sound: "Dulcimer, sampled", plays: "arpeggio"},
-  counter: {sound: "Flute, sampled", plays: "unison"},
+  rhythm: {sound: "Dulcimer, sampled", plays: "arpeggio", level: -9},
+  counter: {sound: "Flute, sampled", plays: "unison", level: 1},
 }

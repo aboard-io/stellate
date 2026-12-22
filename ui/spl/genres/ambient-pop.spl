@@ -11,16 +11,16 @@ let genre = {
     kick: [0, 10],
     snare: [8],
     hat: [0, 6, 8, 14],
-    level: 7, reverb: 44,
+    level: 1, reverb: 44,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "FINGER BASS", level: 24, chorus: 5,
+    sound: "Finger bass, sampled", player: "FINGER BASS", level: 2, chorus: 5,
   },
   chords: {
-    sound: "Chorus pad", player: "PAD", amp: none, level: -22, pan: -3, chorus: 20, reverb: 28,
+    sound: "Chorus pad", player: "PAD", amp: none, level: -2, pan: -3, chorus: 20, reverb: 28,
     grows: {type: "CLOUD", low: 10, high: 28},
   },
-  lead: {sound: "Glass pad", level: -22, pan: 11, chorus: 30, reverb: 60},
+  lead: {sound: "Glass pad", level: -2, pan: 11, chorus: 30, reverb: 60},
   comping: {style: "slow pads"},
   melody: {
     style: "guitar haze", by: {song: 2, tones: 2}, range: [1, 12], leaps: 40,

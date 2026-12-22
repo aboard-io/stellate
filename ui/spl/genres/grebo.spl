@@ -12,15 +12,15 @@ let genre = {
   drums: {
     kick: [0, 3, 6, 8, 11, 14],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
-    level: 4, reverb: 8,
+    reverb: 8,
   },
   beat: {style: "funk"},
-  bass: {player: "UPRIGHT", level: 13},
+  bass: {player: "UPRIGHT"},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -5, pan: -28, reverb: 11,
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, pan: -28, reverb: 11,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {level: -13, pan: 23, reverb: 22, grows: none},
+  lead: {pan: 23, reverb: 22, grows: none},
   bassline: {style: "rock riff"},
   comping: {style: "funk"},
   melody: {

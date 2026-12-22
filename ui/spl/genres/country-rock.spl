@@ -16,18 +16,17 @@ let genre = {
     then: [{kick: [0, 7, 8, 14]}],
     reverb: 16,
   },
-  bass: {sound: "Picked bass, sampled", player: "UPRIGHT", level: 29, reverb: 0},
-  chords: {level: -11, pan: -8, reverb: 27},
+  bass: {sound: "Picked bass, sampled", player: "UPRIGHT", level: 2, reverb: 0},
+  chords: {pan: -8, reverb: 27},
   lead: {
-    sound: "Fiddle, sampled", player: "FIDDLE", sings: "COUNTRY", level: -15, pan: 16,
-    reverb: 37,
+    sound: "Fiddle, sampled", player: "FIDDLE", sings: "COUNTRY", pan: 16, reverb: 37,
   },
   bassline: {style: "two beat walks"},
   melody: {
     style: "country", offbeat: 32, held: 88, rests: 22, pickups: 40,
     figures: [[1, -1, -1], [-1, -1]],
   },
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
-  voice: {sound: "Alto trio, sung", plays: "thirds"},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -5},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: -3},
   style: {mix: "COUNTRY"},
 }

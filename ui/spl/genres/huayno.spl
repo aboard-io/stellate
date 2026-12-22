@@ -14,23 +14,23 @@ let genre = {
   drums: {
     kick: [0, 6, 8, 14],
     rim: [2, 4, 10, 12],
-    kit: "Hand drum kit, sampled", level: -4, reverb: 18,
+    kit: "Hand drum kit, sampled", reverb: 18,
   },
   beat: {style: "latin"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 18, reverb: 3},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 3},
   chords: {
-    sound: "Harp, sampled", player: "HARP", level: 22, pan: 3, reverb: 19,
+    sound: "Harp, sampled", player: "HARP", level: 2, pan: 3, reverb: 19,
     effect: {type: "chorus", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 16, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: -19,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "LATIN", level: -2,
     pan: -1, echo: 10, reverb: 28, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "two beat"},
   comping: {style: "strum"},
   melody: {style: "andean"},
-  counter: {sound: "Pan flute, sampled", plays: "thirds"},
+  counter: {sound: "Pan flute, sampled", plays: "thirds", level: -1},
   style: {sound: "latin", mix: "LATIN", glue: 3},
 }

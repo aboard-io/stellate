@@ -13,13 +13,13 @@ let genre = {
   drums: {reverb: 15},
   bass: {sound: "Cello, sampled", reverb: 20},
   chords: {
-    sound: "Violin, sampled", player: "VIOLIN", level: -15, pan: -9, reverb: 34, grows: none,
+    sound: "Violin, sampled", player: "VIOLIN", level: -1, pan: -9, reverb: 34, grows: none,
   },
   lead: {
-    sound: "Violin, sampled", player: "VIOLA", phrases: "long", level: -12, pan: 12, echo: 10,
-    reverb: 38, moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
+    sound: "Violin, sampled", player: "VIOLA", phrases: "long", pan: 12, echo: 10, reverb: 38,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
   comping: {style: "counterpoint"},
   melody: {by: {song: 3, sequence: 2, answer: 2}, leaps: 32, chromatic: 14},
-  counter: {sound: "Viola, model", plays: "counter"},
+  counter: {sound: "Viola, model", plays: "counter", level: -3},
 }

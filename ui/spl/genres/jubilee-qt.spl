@@ -13,11 +13,11 @@ let genre = {
     lilt: 20, rubato: none, pauses: none, hurries: 10, slows: none, swells: none,
   },
   drums: {reverb: 14},
-  bass: {level: -13, reverb: 16},
+  bass: {reverb: 16},
   chords: {pan: -11, reverb: 36, grows: {type: "HALL 16", low: 5, high: 14}},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "BASS LEAD", level: -21, pan: 1,
-    reverb: 42, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", sings: "BASS LEAD", pan: 1, reverb: 42,
+    grows: none,
   },
   bassline: {style: "vocal bass"},
   melody: {

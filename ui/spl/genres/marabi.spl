@@ -14,23 +14,21 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
     rim: [11],
-    kit: "Room kit, sampled", level: -2, dark: 1, reverb: 5,
+    kit: "Room kit, sampled", dark: 1, reverb: 5,
   },
   beat: {style: "hand drums"},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 15, reverb: 15,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 15},
   chords: {
-    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", level: -5, pan: -2, reverb: 22,
+    sound: "Upright piano, sampled", player: "UPRIGHT PIANO", pan: -2, reverb: 22,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "JAZZ", level: -13,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "JAZZ", level: -1,
     pan: 18, reverb: 26,
   },
   bassline: {style: "two beat"},
   comping: {style: "stride"},
   melody: {style: "mbaqanga", by: "riff", notes: [5, 8], offbeat: 34, repeats: 30},
-  voice: {sound: "Alto sax, sampled", plays: "thirds"},
+  voice: {sound: "Alto sax, sampled", plays: "thirds", level: -3},
   style: {sound: "world", mix: "AFRO", glue: 2},
 }

@@ -9,13 +9,13 @@ let genre = {
   dials: {graces: 10, melisma: 10, unison: 35, drone: 10, pauses: 15, accents: 20},
   drums: {plays: false, kit: "World kit, sampled", reverb: 20},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -14, reverb: 25,
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 25,
   },
   chords: {
-    sound: "Clarinet, model", player: "HARP", plays: "line", level: -14, pan: -19, reverb: 32,
+    sound: "Clarinet, model", player: "HARP", plays: "line", level: -1, pan: -19, reverb: 32,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ANCIENT", level: -14, pan: 1,
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "ANCIENT", level: -1, pan: 1,
     reverb: 36,
   },
   bassline: {style: "drone and pulse"},

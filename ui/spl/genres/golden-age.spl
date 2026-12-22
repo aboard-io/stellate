@@ -13,21 +13,20 @@ let genre = {
   drums: {
     kick: [0, 8],
     tom: [0, 8, 14],
-    kit: "Orchestral kit, sampled", level: -1, reverb: 31,
-    effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Orchestral kit, sampled", reverb: 31, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "march"},
   bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT", level: 24, reverb: 17,
+    sound: "Low cello, sampled", player: "UPRIGHT", level: 2, reverb: 17,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -3, pan: 1, chorus: 30,
-    echo: 10, reverb: 37, effect: {type: "chorus", amount: 60, mix: 90},
+    sound: "String section, sampled", player: "STRINGS", pan: 1, chorus: 30, echo: 10,
+    reverb: 37, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Brass section, sampled", player: "HORNS", sings: "OPERA SOPRANO", level: -6,
+    sound: "Brass section, sampled", player: "HORNS", sings: "OPERA SOPRANO", level: -1,
     dark: 1, pan: -1, chorus: 30, echo: 15, reverb: 47, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
@@ -36,8 +35,8 @@ let genre = {
   melody: {
     style: "film theme", by: {song: 4, sequence: 1}, notes: [3, 8], leaps: 48, chromatic: 24,
   },
-  percussion: {sound: "Orchestral kit, sampled", plays: "gongs"},
-  counter: {sound: "French horn, sampled", plays: "counter"},
-  voice: {sound: "Violin, sampled", plays: "thirds"},
+  percussion: {sound: "Orchestral kit, sampled", plays: "gongs", level: -3},
+  counter: {sound: "French horn, sampled", plays: "counter", level: -5},
+  voice: {sound: "Violin, sampled", plays: "thirds", level: -2},
   style: {sound: "orchestral", mix: "SCORE"},
 }

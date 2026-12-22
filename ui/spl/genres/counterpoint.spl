@@ -12,12 +12,12 @@ let genre = {
   drums: {reverb: 16},
   bass: {sound: "Cello, sampled", player: "CELLO", reverb: 43},
   chords: {
-    sound: "Harpsichord, sampled", player: "HARPSI", plays: "chords", level: 8, pan: -14,
+    sound: "Harpsichord, sampled", player: "HARPSI", plays: "chords", level: 1, pan: -14,
     reverb: 53, grows: none,
   },
   lead: {
     sound: "Harpsichord, sampled", player: "HARPSI", phrases: "pairs", in_thirds: true,
-    level: 11, pan: 21, chorus: 10, reverb: 57, grows: {type: "TANK", low: 6, high: 16},
+    level: 1, pan: 21, chorus: 10, reverb: 57, grows: {type: "TANK", low: 6, high: 16},
   },
   melody: {notes: [3, 8], offbeat: 18, shape: "arch", leaps: 26},
   style: {glue: 2},

@@ -18,19 +18,19 @@ let genre = {
     hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
     open_hat: [2],
     rim: [2, 6, 10, 14],
-    kit: "Power kit, sampled", level: 4, dark: 1, reverb: 4,
+    kit: "Power kit, sampled", level: 0, dark: 1, reverb: 4,
     effect: {type: "hard", amount: 55, mix: 70},
   },
   beat: {style: "hard and simple"},
   bass: {
-    sound: "Picked bass, sampled", level: 14, effect: {type: "fuzz", amount: 60, mix: 70},
+    sound: "Picked bass, sampled", effect: {type: "fuzz", amount: 60, mix: 70},
   },
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -6, dark: 0, pan: -7,
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -1, dark: 0, pan: -7,
     echo: 0, reverb: 10, effect: {type: "hard", amount: 75, mix: 100},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "PUNK", level: -12,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: false, sings: "PUNK", level: -1,
     dark: 1, pan: 15, echo: 15, reverb: 22, effect: {type: "warm", amount: 50, mix: 60},
     moves: {shape: "wobble", depth: 15, every: "1 bar"},
   },
@@ -38,6 +38,6 @@ let genre = {
     by: {song: 2, riff: 2}, notes: [6, 9], rests: 14, repeats: 34,
     chorus: {simpler: 2, higher: 2},
   },
-  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: -13},
   style: {sound: "punk", mix: "PUNK", glue: 6},
 }

@@ -17,17 +17,16 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     rim: [],
     then: [{kick: [0, 6, 11], snare: [8, 15]}],
-    level: 24,
   },
   beat: {style: "trap"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 26, reverb: 3,
+    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
   },
   chords: {
-    sound: "Chorus pad", player: "PAD", level: -12, pan: -10, reverb: 26,
+    sound: "Chorus pad", player: "PAD", level: -1, pan: -10, reverb: 26,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {sings: "SMOOTH", level: -21, pan: 6, grows: none},
+  lead: {sings: "SMOOTH", pan: 6, grows: none},
   melody: {
     notes: [3, 7], rests: 50, range: [-4, 9], shape: {falls: 3, dips: 1}, repeats: 32,
     chromatic: 8,

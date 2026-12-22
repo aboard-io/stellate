@@ -9,13 +9,13 @@ let genre = {
   },
   form: {plan: "strophic"},
   dials: {thirds: 30, broken: 35, strum: 30, rubato: 15, slows: 15, swells: 15},
-  drums: {plays: false, level: -6, dark: 1, reverb: 22},
-  bass: {player: "FINGER BASS", level: 9, reverb: 3},
+  drums: {plays: false, level: -1, dark: 1, reverb: 22},
+  bass: {player: "FINGER BASS", level: 1, reverb: 3},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 25, dark: 1, pan: 6, reverb: 8,
+    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: 6, reverb: 8,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "FOLK", level: -19,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "FOLK", level: -2,
     dark: 1, pan: 21, echo: 15, reverb: 34, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },

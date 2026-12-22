@@ -12,14 +12,14 @@ let genre = {
   },
   drums: {kit: "Rhythm box kit", level: 0, echo: 0, reverb: 23},
   bass: {
-    sound: "Ladder bass", player: "UPRIGHT", level: 19, reverb: 30, effect: none,
+    sound: "Ladder bass", player: "UPRIGHT", level: 2, reverb: 30, effect: none,
   },
   chords: {
-    sound: "Poly synth", player: "POLY SYNTH", level: -3, pan: -15, chorus: 0, echo: 15,
+    sound: "Poly synth", player: "POLY SYNTH", level: 0, pan: -15, chorus: 0, echo: 15,
     reverb: 37, effect: none, moves: none, grows: {type: "BBD", low: 12, high: 26},
   },
   lead: {
-    sound: "Saw lead", player: "SAW LEAD", phrases: "pairs", sings: "CHORAL", level: -15,
+    sound: "Saw lead", player: "SAW LEAD", phrases: "pairs", sings: "CHORAL", level: -1,
     dark: 0, pan: 2, echo: 20, reverb: 41, moves: none, grows: none,
   },
   comping: {style: "arpeggiator"},

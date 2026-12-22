@@ -14,9 +14,8 @@ let genre = {
     plays: true, level: 0,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 13, reverb: 2},
-  chords: {level: 28, pan: -1, reverb: 12},
-  lead: {level: -17},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", reverb: 2},
+  chords: {pan: -1, reverb: 12},
   comping: {style: "strum"},
   melody: {
     style: "folk song", notes: [4, 6], held: 94, rests: 28, range: [-2, 6], leaps: 18,

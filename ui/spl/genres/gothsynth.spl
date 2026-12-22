@@ -14,20 +14,20 @@ let genre = {
   drums: {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 13, 14],
     rim: [7],
-    kit: "Rhythm box kit", level: 11, dark: 1, reverb: 14,
+    kit: "Rhythm box kit", level: 1, dark: 1, reverb: 14,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Ladder bass", player: "ACID", slides: true, level: 3, reverb: 2,
+    sound: "Ladder bass", player: "ACID", slides: true, reverb: 2,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Crunch guitar, sampled", player: "GUITAR", amp: "crunch", level: 25, pan: -19,
+    sound: "Crunch guitar, sampled", player: "GUITAR", amp: "crunch", level: 2, pan: -19,
     echo: 13, reverb: 29, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "GOTH", level: -16, dark: 1, pan: 0,
+    sound: "Lead singer, sung", player: "SINGER", sings: "GOTH", level: -1, dark: 1, pan: 0,
     chorus: 23, echo: 20, reverb: 38, effect: none, grows: {type: "TAPE", low: 6, high: 18},
   },
   bassline: {style: "sequencer"},

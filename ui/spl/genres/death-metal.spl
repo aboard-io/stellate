@@ -16,10 +16,9 @@ let genre = {
   },
   bass: {reverb: 4},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 16, pan: -1,
-    reverb: 17,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -1, reverb: 17,
   },
-  lead: {sings: "GROWL", level: -15, pan: 12, reverb: 23},
+  lead: {sings: "GROWL", level: -1, pan: 12, reverb: 23},
   melody: {
     style: "harsh voice", solo: {line: 3, row: 1}, notes: [7, 13], range: [-3, 2],
     chromatic: 16,

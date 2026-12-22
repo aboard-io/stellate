@@ -17,18 +17,15 @@ let genre = {
     snare: [],
     hat: [0, 4, 7, 8, 12, 15],
     tom: [0, 3, 4, 7, 8, 11, 12, 15],
-    level: -14, reverb: 26,
+    reverb: 26,
   },
   beat: {style: "brushes"},
-  bass: {level: 16},
-  chords: {
-    sound: "Grand piano, sampled", level: -9, pan: -13, reverb: 23, grows: none,
-  },
+  chords: {sound: "Grand piano, sampled", pan: -13, reverb: 23, grows: none},
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET", level: -7, pan: 6, reverb: 27,
+    sound: "Clarinet, sampled", player: "CLARINET", level: -1, pan: 6, reverb: 27,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   melody: {by: {riff: 2, line: 2}, solo: "line", notes: [5, 8]},
-  counter: {sound: "Trombone, sampled", plays: "stabs"},
-  voice: {sound: "Clarinet, sampled", plays: "answers"},
+  counter: {sound: "Trombone, sampled", plays: "stabs", level: -8},
+  voice: {sound: "Clarinet, sampled", plays: "answers", level: -13},
 }

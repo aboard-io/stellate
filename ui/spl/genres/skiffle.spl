@@ -13,15 +13,15 @@ let genre = {
   drums: {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     rim: [4, 12],
-    kit: "Room kit, sampled", level: 7, dark: 1, reverb: 21,
+    kit: "Room kit, sampled", level: 1, dark: 1, reverb: 21,
   },
   beat: {style: "dance"},
-  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 9},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 25, dark: 1, pan: -10, reverb: 8,
+    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: -10, reverb: 8,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "COUNTRY", level: -15,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "COUNTRY", level: -1,
     dark: 1, pan: -2, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },

@@ -18,14 +18,14 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
     then: [{snare: [4, 12, 15]}],
-    kit: "Electronic kit, sampled", level: 6, reverb: 11,
+    kit: "Electronic kit, sampled", level: 1, reverb: 11,
   },
-  bass: {sound: "Synth bass, sampled", level: 7, reverb: 3},
+  bass: {sound: "Synth bass, sampled", level: 1, reverb: 3},
   chords: {
-    sound: "FM organ", player: "STRINGS", level: -6, pan: -16, echo: 8, reverb: 31,
+    sound: "FM organ", player: "STRINGS", level: -1, pan: -16, echo: 8, reverb: 31,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 2, echo: 38, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", level: 0, pan: 2, echo: 38, reverb: 37,
   },
   bassline: {style: "synth eighths"},
   comping: {style: "rave stab"},

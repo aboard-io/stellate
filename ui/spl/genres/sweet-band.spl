@@ -17,21 +17,21 @@ let genre = {
     snare: [0, 4, 8, 12],
     hat: [0, 4, 7, 8, 12, 15],
     rim: [12],
-    kit: "Brush kit, sampled", level: -5, reverb: 21,
+    kit: "Brush kit, sampled", level: 0, reverb: 21,
   },
   beat: {style: "brushes"},
-  bass: {level: 29},
+  bass: {level: 2},
   chords: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX", level: 5, pan: -10, reverb: 27,
+    sound: "Scooped alto, sampled", player: "ALTO SAX", level: 0, pan: -10, reverb: 27,
     grows: none,
   },
   lead: {
-    sound: "Clarinet, sampled", player: "CLARINET", sings: "CROONER", level: -6, pan: 7,
+    sound: "Clarinet, sampled", player: "CLARINET", sings: "CROONER", level: -1, pan: 7,
     reverb: 32, grows: {type: "HALL 16", low: 4, high: 14},
   },
   melody: {
     style: "crooner", by: "song", offbeat: 24, rests: 14, chorus: {higher: 2, new: 2},
   },
-  counter: {sound: "Alto sax, sampled", plays: "thirds"},
-  voice: {sound: "Muted trumpet, sampled", plays: "answers"},
+  counter: {sound: "Alto sax, sampled", plays: "thirds", level: -17},
+  voice: {sound: "Muted trumpet, sampled", plays: "answers", level: -17},
 }

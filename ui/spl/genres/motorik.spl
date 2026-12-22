@@ -13,14 +13,13 @@ let genre = {
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     open_hat: [],
     then: none,
-    level: 6, reverb: 21,
+    reverb: 21,
   },
-  bass: {level: 9},
   chords: {
-    sound: "Rock organ, sampled", player: "PAD", amp: none, level: -5, pan: 10, reverb: 11,
+    sound: "Rock organ, sampled", player: "PAD", amp: none, level: 0, pan: 10, reverb: 11,
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR", level: 40, pan: 4, reverb: 38,
+    sound: "Gliding lead guitar", player: "LEAD GTR", level: 3, pan: 4, reverb: 38,
   },
   melody: {
     style: "guitar haze", by: {tones: 2, sequence: 1}, notes: [2, 5],

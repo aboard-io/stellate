@@ -11,10 +11,10 @@ let genre = {
     echoes: 15, contrast: none, touch: none,
   },
   drums: {reverb: 12},
-  bass: {player: "UPRIGHT", level: 16, reverb: 20},
-  chords: {level: -9, pan: -10, reverb: 29, grows: none},
+  bass: {player: "UPRIGHT", reverb: 20},
+  chords: {level: -1, pan: -10, reverb: 29, grows: none},
   lead: {
-    sound: "Flute, sampled", player: "FLUTE", phrases: "long", level: -27, pan: 16, echo: 10,
+    sound: "Flute, sampled", player: "FLUTE", phrases: "long", level: -3, pan: 16, echo: 10,
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TANK", low: 6, high: 16},
   },
   comping: {style: "arpeggiator"},

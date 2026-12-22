@@ -13,24 +13,24 @@ let genre = {
   drums: {
     clap: [0, 3, 6, 9],
     tom: [{at: 2, chance: 60}, 5, {at: 8, chance: 60}, 11],
-    kit: "Hand drum kit, model", level: -14, reverb: 20,
+    kit: "Hand drum kit, model", level: -1, reverb: 20,
   },
   beat: {style: "sparse"},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -13, reverb: 31,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 31,
   },
   chords: {
-    sound: "Alto trio, sung", player: "CHOIR", plays: "line", level: -29, pan: 2, reverb: 41,
+    sound: "Alto trio, sung", player: "CHOIR", plays: "line", level: -3, pan: 2, reverb: 41,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "SACRED HARP", level: -24, pan: 24,
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "SACRED HARP", level: -2, pan: 24,
     reverb: 37, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone"},
   comping: {style: "mbira"},
   melody: {style: "forest voices"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
-  counter: {sound: "Alto, sung", plays: "running"},
-  voice: {sound: "Soprano, sung", plays: "answers", level: -6},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -14},
+  counter: {sound: "Alto, sung", plays: "running", level: -9},
+  voice: {sound: "Soprano, sung", plays: "answers", level: -13},
   style: {sound: "choral", mix: "AFRO", glue: 3},
 }

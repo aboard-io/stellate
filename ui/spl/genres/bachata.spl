@@ -17,23 +17,22 @@ let genre = {
     rim: [],
     bell: [0, 4, 8, 12],
     then: [{tom: [0, 2, 4, 6, 8, 10, 12, 13, 14, 15]}],
-    kit: "Hand drum kit, sampled", level: -12, dark: 0, reverb: 20,
+    kit: "Hand drum kit, sampled", level: -1, dark: 0, reverb: 20,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 13,
-    effect: {type: "warm", amount: 30, mix: 50},
+    sound: "Finger bass, sampled", player: "BASS", effect: {type: "warm", amount: 30, mix: 50},
   },
   chords: {
-    plays: "line", level: 18, dark: 0, pan: -12, echo: 20, reverb: 30, grows: none,
+    plays: "line", level: 2, dark: 0, pan: -12, echo: 20, reverb: 30, grows: none,
   },
   lead: {
-    phrases: "hold", in_thirds: false, level: -24, dark: 0, chorus: 15, echo: 20, reverb: 35,
+    phrases: "hold", in_thirds: false, level: -2, dark: 0, chorus: 15, echo: 20, reverb: 35,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   melody: {
     notes: [5, 9], offbeat: 52, triplets: 8, leaps: 18, repeats: 32,
     chorus: {higher: 2, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "arpeggio", level: 0},
 }

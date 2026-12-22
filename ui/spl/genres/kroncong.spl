@@ -10,25 +10,23 @@ let genre = {
   dials: {
     trills: 10, slides: 15, walking: 10, broken: 45, lilt: 15, rubato: 15, swells: 15,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 7},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 14, reverb: 16,
-  },
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 7},
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 16},
   chords: {
     sound: "Ringing nylon guitar", player: "NYLON GUITAR", plays: "line", amp: "nylon",
-    level: 21, reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
+    level: 2, reverb: 28, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -24,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
     pan: 17, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "walk"},
-  comping: {style: "cumbia"},
+  comping: {style: "four to the bar"},
   melody: {
     style: "bolero", notes: [3, 7], triplets: 30, rests: 20, leaps: 36,
     figures: [[1, -1, -1, 1], [-1, -1, 1]],
   },
-  rhythm: {sound: "Ukulele, model", plays: "arpeggio"},
-  counter: {sound: "Flute, sampled", plays: "running"},
+  rhythm: {sound: "Ukulele, model", plays: "skank", level: -10},
+  counter: {sound: "Flute, sampled", plays: "running", level: -10},
   style: {sound: "world", mix: "SE ASIAN", glue: 3},
 }

@@ -16,9 +16,9 @@ let genre = {
   },
   bass: {player: "UPRIGHT"},
   chords: {
-    sound: "Driven guitar, sampled", amp: "drive", level: 14, pan: -20, reverb: 11,
+    sound: "Driven guitar, sampled", amp: "drive", level: 1, pan: -20, reverb: 11,
   },
-  lead: {in_thirds: true, level: -13, pan: 20, reverb: 21},
+  lead: {in_thirds: true, pan: 20, reverb: 21},
   bassline: {style: "rock eighths"},
   comping: {style: "rock chords"},
   melody: {style: "pop punk"},

@@ -18,14 +18,12 @@ let genre = {
     kick: [],
     tom: [],
     then: none,
-    plays: false, level: -4, reverb: 12,
+    plays: false, reverb: 12,
   },
-  bass: {sound: "Cello, sampled", player: "UPRIGHT", level: 13, reverb: 13},
-  chords: {
-    sound: "Upright piano, sampled", level: -3, dark: 0, pan: -4, reverb: 28,
-  },
+  bass: {sound: "Cello, sampled", player: "UPRIGHT", level: 1, reverb: 13},
+  chords: {sound: "Upright piano, sampled", level: 0, dark: 0, pan: -4, reverb: 28},
   lead: {
-    sound: "Fiddle, sampled", player: "FIDDLE", level: -14, pan: 2, reverb: 31,
+    sound: "Fiddle, sampled", player: "FIDDLE", level: -1, pan: 2, reverb: 31,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "two beat"},
@@ -35,6 +33,6 @@ let genre = {
     rhythms: [[0, 1, 4, 6, 8, 11, 12, 14], [0, 3, 4, 6, 8, 9, 12, 14], [0, 2, 4, 6, 8, 11, 12, 15]],
     range: [-3, 10], leaps: 44,
   },
-  counter: {sound: "Cello, sampled", plays: "counter"},
+  counter: {sound: "Cello, sampled", plays: "counter", level: 3},
   style: {glue: 3},
 }

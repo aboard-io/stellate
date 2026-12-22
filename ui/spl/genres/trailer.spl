@@ -15,11 +15,11 @@ let genre = {
     tom: [0, 6, 8, 14],
     reverb: 25,
   },
-  bass: {level: 24, reverb: 12},
-  chords: {level: 11, pan: 0, reverb: 34},
+  bass: {reverb: 12},
+  chords: {pan: 0, reverb: 34},
   lead: {
-    sound: "Brass section, sampled", player: "BRASS SECTION", sings: "MAQAM", level: 18,
-    dark: 2, pan: 10, reverb: 42,
+    sound: "Brass section, sampled", player: "BRASS SECTION", sings: "MAQAM", level: 2, dark: 2,
+    pan: 10, reverb: 42,
   },
   melody: {
     by: {riff: 2, tones: 2}, notes: [3, 8], rests: 24, shape: "rises", chorus: "higher",

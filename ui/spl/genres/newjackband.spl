@@ -12,14 +12,14 @@ let genre = {
     kick: [0, 3, 8, 10],
     rim: [7, 15],
     then: [{kick: [0, 3, 10, 11], snare: [4, 7, 12]}],
-    kit: "Standard kit, sampled", level: 2, reverb: 9,
+    kit: "Standard kit, sampled", reverb: 9,
   },
-  bass: {sound: "Ladder bass", level: 11},
+  bass: {sound: "Ladder bass"},
   chords: {
-    sound: "Soft saw pad", player: "PAD", level: -4, pan: 0, reverb: 15, grows: none,
+    sound: "Soft saw pad", player: "PAD", level: 0, pan: 0, reverb: 15, grows: none,
   },
   lead: {
-    sings: "SMOOTH", level: -16, pan: 0, reverb: 21, grows: {type: "HALL 16", low: 5, high: 14},
+    sings: "SMOOTH", level: -1, pan: 0, reverb: 21, grows: {type: "HALL 16", low: 5, high: 14},
   },
   melody: {
     style: "horn riff", by: {song: 2, answer: 2}, notes: [4, 9], triplets: 12, held: 60,

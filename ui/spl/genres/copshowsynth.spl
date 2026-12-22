@@ -19,15 +19,15 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 3, 7, 10]}],
-    level: 14, dark: 1, reverb: 21, effect: {type: "warm", amount: 40, mix: 80},
+    dark: 1, reverb: 21, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {reverb: 1, effect: {type: "warm", amount: 40, mix: 90}},
   chords: {
-    level: -15, pan: -13, echo: 23, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
+    level: -1, pan: -13, echo: 23, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
     moves: none, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Poly synth", player: "SYNTH", sings: "OPERA SOPRANO", level: -5, dark: 0, pan: 14,
+    sound: "Poly synth", player: "SYNTH", sings: "OPERA SOPRANO", level: 0, dark: 0, pan: 14,
     chorus: 8, echo: 33, reverb: 32, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
   bassline: {style: "synth eighths"},

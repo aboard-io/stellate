@@ -13,7 +13,7 @@ let genre = {
   drums: {reverb: 11},
   bass: {reverb: 20},
   chords: {pan: -2, reverb: 29, grows: {type: "HALL 16", low: 4, high: 12}},
-  lead: {level: -7, pan: 17, reverb: 38},
+  lead: {pan: 17, reverb: 38},
   bassline: {style: "romantic"},
   comping: {style: "arpeggiator"},
   melody: {style: "etude"},

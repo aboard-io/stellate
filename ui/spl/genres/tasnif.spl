@@ -16,13 +16,13 @@ let genre = {
     kick: [{at: 0, hard: true}, {at: 7, chance: 30}],
     rim: [{at: 3, chance: 30}, 4, 6, {at: 9, chance: 30}, 10],
     then: [{kick: [{at: 0, hard: true}], rim: [2, 4, 6, 8, 10]}],
-    plays: true, kit: "World kit, model", level: -14, reverb: 9,
+    plays: true, kit: "World kit, model", level: -1, reverb: 9,
   },
   beat: {style: "hand drums"},
-  bass: {level: 16, reverb: 14},
-  chords: {level: 22, pan: -11, reverb: 31},
+  bass: {level: 1, reverb: 14},
+  chords: {pan: -11, reverb: 31},
   lead: {
-    phrases: "pairs", level: -25, pan: 5, chorus: 0, echo: 10, reverb: 31,
+    phrases: "pairs", level: -2, pan: 5, chorus: 0, echo: 10, reverb: 31,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "drone and pulse"},
@@ -30,7 +30,7 @@ let genre = {
   melody: {
     by: {song: 3, unfold: 1}, rests: 24, repeats: 22, phrases: {abab: 2, abac: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
-  counter: {sound: "Violin, sampled", plays: "unison"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: 1},
+  counter: {sound: "Violin, sampled", plays: "unison", level: -3},
   style: {glue: 3},
 }

@@ -14,19 +14,19 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 12},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -14, reverb: 19,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 19,
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "BARITONE", level: -30, pan: -25, reverb: 35,
+    sound: "Soprano quartet, sung", player: "BARITONE", level: -3, pan: -25, reverb: 35,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", phrases: "hold", sings: "GOSPEL",
-    level: -25, pan: -4, reverb: 40, moves: {shape: "vibrato", depth: 1},
+    level: -2, pan: -4, reverb: 40, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "hymn"},
   comping: {style: "inner voices"},
   melody: {style: "spiritual"},
-  voice: {sound: "Wide choir, sung", plays: "answers"},
+  voice: {sound: "Wide choir, sung", plays: "answers", level: -1},
   style: {sound: "gospel", mix: "GOSPEL", glue: 3},
 }

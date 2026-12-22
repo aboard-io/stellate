@@ -11,13 +11,13 @@ let genre = {
     tremolo: 10, imitation: 15, pauses: 15, slows: 25, swells: 35, contrast: 45, touch: 65,
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 24},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 15, reverb: 44},
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 1, reverb: 44},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -19, pan: -6, reverb: 51,
+    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -6, reverb: 51,
   },
   lead: {
     sound: "Soprano quartet, sung", player: "CHOIR", phrases: "pairs", in_thirds: true,
-    sings: "CHORAL", level: -20, pan: 11, chorus: 10, reverb: 57,
+    sings: "CHORAL", level: -2, pan: 11, chorus: 10, reverb: 57,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "low voices"},

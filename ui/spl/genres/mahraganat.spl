@@ -19,14 +19,14 @@ let genre = {
   },
   beat: {style: "electro"},
   bass: {
-    sound: "Boom sub bass", level: 14, reverb: 1, effect: {type: "warm", amount: 50, mix: 70},
+    sound: "Boom sub bass", level: 1, reverb: 1, effect: {type: "warm", amount: 50, mix: 70},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", plays: "line", level: -1, pan: -13, chorus: 0,
-    echo: 25, reverb: 33, effect: none,
+    sound: "Soft saw pad", player: "PAD", plays: "line", pan: -13, chorus: 0, echo: 25,
+    reverb: 33, effect: none,
   },
   lead: {
-    phrases: "vary", in_thirds: false, sings: "RAP", level: -12, pan: 6, echo: 25, reverb: 34,
+    phrases: "vary", in_thirds: false, sings: "RAP", level: -1, pan: 6, echo: 25, reverb: 34,
     effect: none, moves: {shape: "vibrato", depth: 2}, grows: none,
   },
   bassline: {style: "808"},

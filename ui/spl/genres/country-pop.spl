@@ -19,16 +19,16 @@ let genre = {
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Finger bass, sampled", player: "FINGER BASS", level: 19,
+    sound: "Finger bass, sampled", player: "FINGER BASS", level: 2,
     effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Steel guitar, sampled", player: "PAD", level: -15, dark: 0, pan: -14, chorus: 30,
+    sound: "Steel guitar, sampled", player: "PAD", level: -1, dark: 0, pan: -14, chorus: 30,
     echo: 30, reverb: 32, effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    in_thirds: false, level: -11, dark: 0, pan: 7, echo: 40, reverb: 37,
+    in_thirds: false, level: -1, dark: 0, pan: 7, echo: 40, reverb: 37,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
   bassline: {style: "pop bass"},
@@ -37,7 +37,7 @@ let genre = {
     style: "pop hook", pickups: 55, leaps: 28, figures: [[1, -1, -2], [-1, -1, -2]],
     chorus: {higher: 4, new: 1},
   },
-  rhythm: {sound: "Steel guitar, sampled", plays: "strum"},
-  voice: {sound: "Alto trio, sung", plays: "thirds"},
+  rhythm: {sound: "Steel guitar, sampled", plays: "strum", level: -9},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: -5},
   style: {glue: 5},
 }

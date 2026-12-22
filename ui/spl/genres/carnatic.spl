@@ -13,11 +13,11 @@ let genre = {
     reverb: 18,
   },
   chords: {pan: -13, reverb: 17},
-  lead: {phrases: "vary", level: -15, pan: 5, reverb: 33},
+  lead: {phrases: "vary", pan: 5, reverb: 33},
   melody: {
     by: {unfold: 3, line: 1}, notes: [4, 13], rests: 30, phrases: {abcd: 2, "ab-c": 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
-  drone: {sound: "Sitar, sampled", plays: "drone and fifth"},
-  counter: {sound: "Violin, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 4},
+  drone: {sound: "Sitar, sampled", plays: "drone and fifth", level: -10},
+  counter: {sound: "Violin, sampled", plays: "answers", level: -8},
 }

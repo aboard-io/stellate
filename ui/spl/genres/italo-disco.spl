@@ -17,14 +17,14 @@ let genre = {
     open_hat: [],
     tom: [],
     then: none,
-    kit: "Club kit", level: 13, dark: 1, reverb: 18,
+    kit: "Club kit", level: 1, dark: 1, reverb: 18,
   },
-  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 18},
+  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 2},
   chords: {
-    sound: "String machine", player: "PAD", level: -6, pan: 3, echo: 8, reverb: 34, grows: none,
+    sound: "String machine", player: "PAD", pan: 3, echo: 8, reverb: 34, grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 22, chorus: 8, echo: 23,
+    sound: "Lead singer, sung", player: "SINGER", level: 0, pan: 22, chorus: 8, echo: 23,
     reverb: 27, grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   bassline: {style: "synth octaves"},

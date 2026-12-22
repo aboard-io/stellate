@@ -7,19 +7,19 @@ let genre = {
     trills: 20, varies: none, drone: 35, stomp: none, lilt: none, rubato: 30, slows: 20,
     touch: 60,
   },
-  drums: {kit: "Standard kit, sampled", level: 1, reverb: 13},
-  bass: {player: "BASS", level: 23, reverb: 3},
+  drums: {kit: "Standard kit, sampled", reverb: 13},
+  bass: {player: "BASS", level: 2, reverb: 3},
   chords: {
-    sound: "Dulcimer, sampled", player: "HARP", level: -10, pan: -22, echo: 10,
+    sound: "Dulcimer, sampled", player: "HARP", level: -1, pan: -22, echo: 10,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -21, dark: 1, pan: -8,
+    sound: "Lead singer, sung", player: "SINGER", sings: "FOLK", level: -2, dark: 1, pan: -8,
     chorus: 20, echo: 20, reverb: 27, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone and pulse"},
   melody: {
     by: {song: 3, riff: 1}, notes: [3, 7], shape: {falls: 3, arch: 1}, leaps: 26,
   },
-  drone: {sound: "Fiddle, sampled", plays: "drone"},
-  counter: {sound: "Fiddle, sampled", plays: "thirds"},
+  drone: {sound: "Fiddle, sampled", plays: "drone", level: -13},
+  counter: {sound: "Fiddle, sampled", plays: "thirds", level: -6},
 }

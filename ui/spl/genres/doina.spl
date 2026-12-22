@@ -14,15 +14,15 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 6},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 26,
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 26,
   },
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION", plays: "line", level: -24, pan: -24,
+    sound: "Accordion, sampled", player: "ACCORDION", plays: "line", level: -2, pan: -24,
     reverb: 41,
   },
   lead: {
     sound: {"Lead singer, sung": 3, "Pan flute, sampled": 2}, player: "SINGER", in_thirds: true,
-    sings: "MAQAM", level: -16, pan: 16, chorus: 10, reverb: 44,
+    sings: "MAQAM", level: -1, pan: 16, chorus: 10, reverb: 44,
     moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone"},

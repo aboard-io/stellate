@@ -13,12 +13,12 @@ let genre = {
   dials: {
     trills: 20, leaps: 10, thirds: 40, answers: 25, strum: 35, slows: 25, swells: 20,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -3},
+  drums: {plays: false, kit: "Hand drum kit, sampled"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: 10, reverb: 25,
+    sound: "Upright bass, sampled", player: "UPRIGHT BASS", level: 1, reverb: 25,
   },
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 23, pan: -12,
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, pan: -12,
     reverb: 30,
   },
   lead: {
@@ -29,8 +29,8 @@ let genre = {
   bassline: {style: "waltz"},
   comping: {style: "waltz"},
   melody: {style: "ranch song", notes: [3, 6], held: 86, shape: {arch: 2, late: 2}},
-  rhythm: {sound: "Nylon guitar, sampled", plays: "strum"},
-  counter: {sound: "Violin, sampled", plays: "thirds"},
-  voice: {sound: "Trumpet, sampled", plays: "answers"},
+  rhythm: {sound: "Nylon guitar, sampled", plays: "strum", level: -4},
+  counter: {sound: "Violin, sampled", plays: "thirds", level: -4},
+  voice: {sound: "Trumpet, sampled", plays: "answers", level: -5},
   style: {sound: "latin", mix: "MEXICAN", glue: 3},
 }

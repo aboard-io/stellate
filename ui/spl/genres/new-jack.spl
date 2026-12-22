@@ -18,18 +18,18 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     then: [{kick: [0, 3, 8, 9], snare: [4, 12, 15]}],
-    kit: "Twelve-bit kit, sampled", level: 5, reverb: 15,
+    kit: "Twelve-bit kit, sampled", level: 0, reverb: 15,
     effect: {type: "hard", amount: 45, mix: 70},
   },
   bass: {
-    sound: "Square bass", player: "BASS", level: 6, effect: {type: "warm", amount: 45, mix: 80},
+    sound: "Square bass", player: "BASS", level: 1, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Poly brass", player: "SYNTH", amp: none, level: -6, dark: 0, chorus: 20, echo: 20,
+    sound: "Poly brass", player: "SYNTH", amp: none, level: -1, dark: 0, chorus: 20, echo: 20,
     reverb: 25, effect: none, moves: none, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", level: -18, pan: 8,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", level: -2, pan: 8,
     chorus: 15, echo: 20, reverb: 30, effect: none, grows: none,
   },
   bassline: {style: "synth funk"},

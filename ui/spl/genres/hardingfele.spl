@@ -14,9 +14,7 @@ let genre = {
     lilt: 55, hurries: none, accents: none,
   },
   drums: {kit: "Hand drum kit, sampled", reverb: 4},
-  bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: 14, reverb: 9,
-  },
+  bass: {sound: "Swelling string drone", player: "DRONE STRING", reverb: 9},
   chords: {
     sound: "Fiddle, sampled", player: "FIDDLE", plays: "line", pan: -20, reverb: 22,
   },
@@ -24,6 +22,6 @@ let genre = {
   bassline: {style: "drone"},
   comping: {style: "drone"},
   melody: {style: "drone fiddle", notes: [4, 8]},
-  drone: {sound: "Fiddle, sampled", plays: "drone and fifth"},
+  drone: {sound: "Fiddle, sampled", plays: "drone and fifth", level: -6},
   style: {mix: "NORDIC"},
 }

@@ -17,19 +17,19 @@ let genre = {
     snare: [8],
     hat: [0, 3, 4, 7, 8, 11, 12, 15],
     rim: [5, 13],
-    kit: "Rhythm box kit", level: 13, dark: 1, echo: 35, reverb: 24,
+    kit: "Rhythm box kit", level: 1, dark: 1, echo: 35, reverb: 24,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Sub bass", player: "UPRIGHT", level: 8, effect: {type: "warm", amount: 55, mix: 90},
+    sound: "Sub bass", player: "UPRIGHT", level: 1, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: "Combo organ, synth", player: "PAD", level: -2, pan: -6, chorus: 15, echo: 38,
+    sound: "Combo organ, synth", player: "PAD", level: 0, pan: -6, chorus: 15, echo: 38,
     reverb: 33, effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -13, pan: 13,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", level: -1, pan: 13,
     chorus: 8, echo: 60, reverb: 54, effect: none, grows: none,
   },
   comping: {style: "cold synth"},

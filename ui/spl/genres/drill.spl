@@ -14,14 +14,14 @@ let genre = {
     snare: [{at: 3, chance: 15}, {at: 7, hard: true}, {at: 12, chance: 20}, {at: 14, hard: true}],
     hat: [0, 3, 6, 8, 11, 14],
     then: [{kick: [0, 6, 10], snare: [3, {at: 8, hard: true}, {at: 14, hard: true}]}],
-    level: 5, effect: {type: "warm", amount: 45, mix: 80},
+    effect: {type: "warm", amount: 45, mix: 80},
   },
-  bass: {slides: true, level: -15, effect: {type: "warm", amount: 55, mix: 80}},
+  bass: {slides: true, effect: {type: "warm", amount: 55, mix: 80}},
   chords: {
     sound: {"Upright piano, sampled": 3, "String section, sampled": 3, "Soprano quartet, sung": 1},
-    player: "PIANO", plays: "chords", level: -19, echo: 20, reverb: 35,
+    player: "PIANO", plays: "chords", level: -2, echo: 20, reverb: 35,
   },
-  lead: {sound: "Flute, sampled", level: -26, echo: 25, reverb: 35},
+  lead: {sound: "Flute, sampled", level: -2, echo: 25, reverb: 35},
   bassline: {style: "drill"},
   melody: {
     by: {riff: 2, recite: 3},

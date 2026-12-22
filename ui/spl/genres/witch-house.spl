@@ -16,19 +16,19 @@ let genre = {
     snare: [8],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
     then: none,
-    rolls: false, with_bass: true, level: 9, dark: 1,
+    rolls: false, with_bass: true, level: 1, dark: 1,
   },
   bass: {
-    sound: "Sub bass", player: "UPRIGHT", level: 16, reverb: 3,
+    sound: "Sub bass", player: "UPRIGHT", level: 1, reverb: 3,
     effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", plays: "chords", level: -19, pan: -19, chorus: 30,
+    sound: "Soft saw pad", player: "PAD", plays: "chords", level: -2, pan: -19, chorus: 30,
     echo: 13, reverb: 24, moves: {shape: "tremolo", depth: 15, every: "1/8"}, grows: none,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "WHISPERED",
-    level: -17, pan: 18, echo: 25, reverb: 32, moves: {shape: "vibrato", depth: 3},
+    level: -2, pan: 18, echo: 25, reverb: 32, moves: {shape: "vibrato", depth: 3},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   comping: {style: "cold synth"},

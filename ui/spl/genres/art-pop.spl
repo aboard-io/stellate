@@ -17,15 +17,14 @@ let genre = {
     reverb: 17, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled", level: 29, reverb: 3,
-    effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, sampled", reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Soft saw pad", player: "PAD", level: -8, pan: -14, chorus: 15, echo: 5,
-    effect: none, moves: none,
+    sound: "Soft saw pad", player: "PAD", pan: -14, chorus: 15, echo: 5, effect: none,
+    moves: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -8, dark: 0, pan: 15,
+    sound: "Lead singer, sung", player: "SINGER", sings: "POP", level: -1, dark: 0, pan: 15,
     chorus: 0, reverb: 37, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
   },

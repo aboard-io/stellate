@@ -14,14 +14,13 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
     rim: [3],
     then: [{kick: [0, 3, 8, 10]}],
-    level: 3,
   },
-  bass: {level: 12, reverb: 2},
+  bass: {reverb: 2},
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 22, dark: 1, reverb: 17,
+    sound: "Clean guitar, sampled", amp: "clean", level: 2, dark: 1, reverb: 17,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {in_thirds: false, level: -15, pan: 24, grows: none},
+  lead: {in_thirds: false, pan: 24, grows: none},
   bassline: {style: "melodic pop"},
   comping: {style: "jangle"},
   melody: {

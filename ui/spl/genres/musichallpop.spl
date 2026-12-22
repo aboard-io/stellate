@@ -19,19 +19,16 @@ let genre = {
     snare: [4, 12],
     hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
     open_hat: [14],
-    plays: true, with_bass: true, kit: "Room kit, sampled", level: 1, reverb: 15,
+    plays: true, with_bass: true, kit: "Room kit, sampled", reverb: 15,
     effect: {type: "hard", amount: 50, mix: 70},
   },
   beat: {style: "drummer"},
-  bass: {
-    player: "BASS", level: 6, reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60},
-  },
+  bass: {player: "BASS", reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60}},
   chords: {
-    level: -20, pan: 9, reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
+    level: -2, pan: 9, reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    phrases: "vary", level: -13, echo: 15, reverb: 24,
-    effect: {type: "warm", amount: 40, mix: 60},
+    phrases: "vary", echo: 15, reverb: 24, effect: {type: "warm", amount: 40, mix: 60},
   },
   melody: {offbeat: 26, leaps: 40, chromatic: 12, phrases: {aaba: 2, abac: 2}},
   style: {glue: 6},

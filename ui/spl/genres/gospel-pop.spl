@@ -18,19 +18,19 @@ let genre = {
     clap: [4, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{clap: [4, 12, 14]}],
-    with_bass: false, kit: "Twelve-bit kit, sampled", level: 11, dark: 1, reverb: 26,
+    with_bass: false, kit: "Twelve-bit kit, sampled", level: 1, dark: 1, reverb: 26,
     effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass", player: "BASS", level: 3, effect: {type: "warm", amount: 40, mix: 90},
+    sound: "Ladder bass", player: "BASS", effect: {type: "warm", amount: 40, mix: 90},
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -25, pan: -2, chorus: 30, echo: 30,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -2, pan: -2, chorus: 30, echo: 30,
     reverb: 42, effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -10,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -1,
     dark: 0, pan: 1, chorus: 0, echo: 40, reverb: 39,
     effect: {type: "warm", amount: 40, mix: 70}, moves: {shape: "vibrato", depth: 1},
     grows: none,
@@ -40,7 +40,7 @@ let genre = {
     style: "smooth soul", by: {song: 2, answer: 2}, shape: {rises: 1, falls: 2, late: 1},
     chorus: {higher: 4, busier: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "claps"},
-  voice: {sound: "Wide choir, sung", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "claps", level: 3},
+  voice: {sound: "Wide choir, sung", plays: "answers", level: 2},
   style: {glue: 5},
 }

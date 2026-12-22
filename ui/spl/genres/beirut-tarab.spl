@@ -16,15 +16,14 @@ let genre = {
     then: none,
     reverb: 23,
   },
-  bass: {level: 20},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -10, pan: -21, reverb: 36,
+    sound: "String section, sampled", player: "STRINGS", level: -1, pan: -21, reverb: 36,
   },
   lead: {phrases: "long", pan: 2, reverb: 34},
   melody: {
     style: "tarab", notes: [4, 8], pickups: 40, leaps: 26, chorus: {higher: 3, new: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  counter: {sound: "String section, sampled", plays: "answers"},
-  voice: {sound: "Flute, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 7},
+  counter: {sound: "String section, sampled", plays: "answers", level: -5},
+  voice: {sound: "Flute, sampled", plays: "answers", level: -6},
 }

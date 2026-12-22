@@ -19,19 +19,19 @@ let genre = {
     hat: [2, 6, 10, 14],
     open_hat: [14],
     then: [{clap: [4, 12, 14]}],
-    kit: "Power kit, sampled", level: 4, reverb: 8, effect: {type: "hard", amount: 45, mix: 60},
+    kit: "Power kit, sampled", level: 0, reverb: 8, effect: {type: "hard", amount: 45, mix: 60},
   },
   bass: {
-    sound: "Picked bass, sampled", player: "BASS", level: 9, reverb: 2,
+    sound: "Picked bass, sampled", player: "BASS", reverb: 2,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
-    sound: "Poly synth", player: "SYNTH", amp: none, level: -8, dark: 0, pan: -23, chorus: 40,
+    sound: "Poly synth", player: "SYNTH", amp: none, level: -1, dark: 0, pan: -23, chorus: 40,
     reverb: 21, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "ARENA", level: -4,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", sings: "ARENA", level: 0,
     pan: 5, echo: 35, reverb: 25, effect: {type: "fuzz", amount: 80, mix: 100},
   },
   comping: {style: "clav"},

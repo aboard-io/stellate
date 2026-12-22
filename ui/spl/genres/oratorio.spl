@@ -13,12 +13,12 @@ let genre = {
     trills: 20, turns: none, varies: none, imitation: 20, rubato: 15, pauses: 10, slows: 30,
     echoes: none, contrast: 30,
   },
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 11, reverb: 34},
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", reverb: 34},
   chords: {
-    level: -20, pan: -19, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
+    level: -2, pan: -19, reverb: 42, grows: {type: "HALL 16", low: 6, high: 18},
   },
   lead: {
-    in_thirds: true, sings: "OPERA TENOR", level: -17, pan: 24, chorus: 10, reverb: 52,
+    in_thirds: true, sings: "OPERA TENOR", level: -2, pan: 24, chorus: 10, reverb: 52,
     moves: {shape: "vibrato", depth: 1}, grows: none,
   },
   bassline: {style: "walking continuo"},

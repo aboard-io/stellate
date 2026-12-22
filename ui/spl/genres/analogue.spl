@@ -13,14 +13,12 @@ let genre = {
     kick: [0, 8],
     hat: [2, 6, 10, 14],
     rim: [],
-    kit: "Rhythm box kit", level: 12, reverb: 17,
+    kit: "Rhythm box kit", reverb: 17,
   },
-  bass: {level: 5, reverb: 3},
-  chords: {
-    sound: "Chorus pad", player: "PAD", level: 9, pan: -24, reverb: 33, grows: none,
-  },
+  bass: {level: 0, reverb: 3},
+  chords: {sound: "Chorus pad", player: "PAD", pan: -24, reverb: 33, grows: none},
   lead: {
-    player: "SINGER", level: -20, pan: 3, reverb: 37, grows: {type: "TAPE", low: 6, high: 18},
+    player: "SINGER", level: -2, pan: 3, reverb: 37, grows: {type: "TAPE", low: 6, high: 18},
   },
   melody: {
     style: "synth hook", by: {riff: 2, sequence: 1, tones: 1}, notes: [3, 7], rests: 24,

@@ -19,14 +19,12 @@ let genre = {
     tom: [2, 5, 8, 11, 14],
     rim: [0, 3, 6, 10, 12],
     then: [{tom: [2, 5, 7, 11, 14]}],
-    kit: "Standard kit, sampled", level: -7, dark: 0, reverb: 24,
+    kit: "Standard kit, sampled", level: -1, dark: 0, reverb: 24,
   },
-  bass: {level: 23, reverb: 0},
-  chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", level: -4, pan: -18, reverb: 25,
-  },
+  bass: {reverb: 0},
+  chords: {sound: "Jazz organ, synth", player: "ORGAN", pan: -18, reverb: 25},
   lead: {
-    sound: "Vibraphone, FM", player: "VIBES", phrases: "vary", level: -28, pan: 2, reverb: 35,
+    sound: "Vibraphone, FM", player: "VIBES", phrases: "vary", level: -3, pan: 2, reverb: 35,
     grows: {type: "HALL 16", low: 4, high: 14},
   },
   bassline: {style: "afrobeat"},
@@ -34,6 +32,6 @@ let genre = {
     by: {riff: 2, song: 2}, notes: [4, 9], triplets: 20, leaps: 28, repeats: 24,
     figures: [[-1, -1, 1], [1, -1, -1]],
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  voice: {sound: "Tenor sax, sampled", plays: "unison"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -1},
+  voice: {sound: "Tenor sax, sampled", plays: "unison", level: -12},
 }

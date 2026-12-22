@@ -15,14 +15,12 @@ let genre = {
     kick: [0, 10],
     hat: [0, 3, 4, 6, 8, 11, 12, 14],
     rim: [7],
-    kit: "Standard kit, sampled", level: 4, reverb: 17,
+    kit: "Standard kit, sampled", reverb: 17,
   },
   beat: {style: "dance"},
   bass: {reverb: 2},
-  chords: {level: -9, pan: -12, grows: none},
-  lead: {
-    level: -9, pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12},
-  },
+  chords: {pan: -12, grows: none},
+  lead: {pan: 8, reverb: 35, grows: {type: "HALL 16", low: 4, high: 12}},
   bassline: {style: "melodic pop"},
   comping: {style: "fingerpicked"},
   melody: {

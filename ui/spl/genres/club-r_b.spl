@@ -16,16 +16,16 @@ let genre = {
     hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 14, 15],
     rim: [0, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15],
     then: [{kick: [0, 3, 9, 10], clap: [4, 12, 15]}],
-    level: 4, dark: 0,
+    level: 0, dark: 0,
   },
   beat: {style: "electro"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 19, reverb: 3,
+    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 2, reverb: 3,
   },
   chords: {
-    sound: "Gospel organ, sampled", player: "PAD", level: -9, pan: 1, reverb: 29,
+    sound: "Gospel organ, sampled", player: "PAD", level: -1, pan: 1, reverb: 29,
   },
-  lead: {sings: "SMOOTH", level: -16, pan: 18, reverb: 53},
+  lead: {sings: "SMOOTH", level: -1, pan: 18, reverb: 53},
   bassline: {style: "synth funk"},
   comping: {style: "synth pop"},
   melody: {

@@ -13,19 +13,19 @@ let genre = {
     snare: [6],
     hat: [0, 2, 4, 6, 8, 10],
     rim: [2, 3, 4, 8, 9, 10],
-    level: 2, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
+    reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "hand drums"},
   bass: {
-    player: "UPRIGHT", level: 27, reverb: 3, effect: {type: "warm", amount: 35, mix: 60},
+    player: "UPRIGHT", level: 2, reverb: 3, effect: {type: "warm", amount: 35, mix: 60},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -22, pan: -21, chorus: 40,
+    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -21, chorus: 40,
     echo: 15, reverb: 26, moves: {shape: "tremolo", depth: 18, every: "1/8"},
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: -19,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", sings: "MAQAM", level: -2,
     pan: 16, chorus: 20, echo: 15, reverb: 30, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "pop bass"},
@@ -34,7 +34,7 @@ let genre = {
     style: "film song", triplets: 26, held: 80, leaps: 8, repeats: 32,
     figures: [[1, -1, 1, -1], [1, -1, -1]], chorus: {higher: 3, new: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  counter: {sound: "String section, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "String section, sampled", plays: "answers", level: 0},
   style: {sound: "world", mix: "PERSIAN"},
 }

@@ -15,18 +15,18 @@ let genre = {
     clap: [4, 12],
     hat: [],
     open_hat: [2, 3, 6, 10, 12, 14],
-    level: 8, reverb: 15, effect: {type: "warm", amount: 45, mix: 80},
+    level: 1, reverb: 15, effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {
-    sound: "Square bass", player: "BASS", slides: false, level: 3, reverb: 0,
+    sound: "Square bass", player: "BASS", slides: false, reverb: 0,
     effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Poly brass", level: -4, pan: -12, chorus: 40, echo: 25, reverb: 30, effect: none,
+    sound: "Poly brass", level: 0, pan: -12, chorus: 40, echo: 25, reverb: 30, effect: none,
     grows: {type: "HALL 16", low: 8, high: 22},
   },
   lead: {
-    level: -20, dark: 1, pan: 8, chorus: 20, echo: 25, reverb: 35, effect: none, grows: none,
+    level: -2, dark: 1, pan: 8, chorus: 20, echo: 25, reverb: 35, effect: none, grows: none,
   },
   comping: {style: "rave stab"},
   melody: {

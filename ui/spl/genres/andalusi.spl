@@ -12,17 +12,15 @@ let genre = {
   drums: {
     kick: [],
     rim: [],
-    plays: false, kit: "World kit, sampled", level: -4, reverb: 8,
+    plays: false, kit: "World kit, sampled", level: 0, reverb: 8,
   },
-  bass: {sound: "Swelling string drone", level: 17, reverb: 16},
-  chords: {
-    sound: {"Oud, sampled": 3, "Fiddle, sampled": 2}, level: 26, pan: -9, reverb: 30,
-  },
-  lead: {level: -23, pan: 16, reverb: 36},
+  bass: {sound: "Swelling string drone", level: 1, reverb: 16},
+  chords: {sound: {"Oud, sampled": 3, "Fiddle, sampled": 2}, pan: -9, reverb: 30},
+  lead: {pan: 16, reverb: 36},
   melody: {
     style: "tarab", notes: [4, 8], triplets: 0, leaps: 16, phrases: {abab: 2, abac: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  counter: {sound: "Violin, sampled", plays: "unison"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "Violin, sampled", plays: "unison", level: -2},
   style: {sound: "world"},
 }

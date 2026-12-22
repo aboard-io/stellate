@@ -20,10 +20,10 @@ let genre = {
   beat: {style: "boom bap"},
   bass: {reverb: 3},
   chords: {
-    sound: "Wah guitar, sampled", player: "GUITAR", amp: "wah", level: 34, pan: -10, reverb: 14,
+    sound: "Wah guitar, sampled", player: "GUITAR", amp: "wah", level: 3, pan: -10, reverb: 14,
     grows: none,
   },
-  lead: {level: -8, pan: 10, reverb: 22, grows: {type: "TAPE", low: 8, high: 22}},
+  lead: {pan: 10, reverb: 22, grows: {type: "TAPE", low: 8, high: 22}},
   bassline: {style: "boom bap"},
   comping: {style: "smooth keys"},
   melody: {

@@ -16,17 +16,15 @@ let genre = {
     kick: [{at: 0, hard: true}, 8],
     rim: [4, 6, 10, 12, 14, 16],
     then: [{kick: [{at: 0, hard: true}, 8, 14], rim: [4, 6, 10, 12, 16]}],
-    plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 13,
+    plays: false, kit: "Hand drum kit, sampled", reverb: 13,
   },
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 13, reverb: 13,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 1, reverb: 13},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", plays: "line", level: 26, dark: 1,
+    sound: "Steel guitar, sampled", player: "GUITAR", plays: "line", level: 2, dark: 1,
     pan: -21, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -24,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "FADO", level: -2,
     pan: 11, echo: 10, reverb: 36, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "asymmetric"},

@@ -17,11 +17,9 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     reverb: 21,
   },
-  bass: {level: 12, reverb: 3},
-  chords: {
-    sound: "Crunch guitar, sampled", player: "SYNTH", level: -9, pan: 1, reverb: 31,
-  },
-  lead: {level: -4, pan: 6, reverb: 32},
+  bass: {reverb: 3},
+  chords: {sound: "Crunch guitar, sampled", player: "SYNTH", pan: 1, reverb: 31},
+  lead: {level: 0, pan: 6, reverb: 32},
   melody: {
     style: "rock riff", by: {riff: 2, recite: 1}, triplets: 24, range: [-2, 4], repeats: 40,
   },

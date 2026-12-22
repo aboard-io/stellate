@@ -16,12 +16,12 @@ let genre = {
     kick: [0, {at: 3, chance: 25}, {at: 6, chance: 30}, 8, 10],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 7, 8, 10], snare: [4, 12, 14]}],
-    level: 9,
+    level: 1,
   },
   beat: {style: "metal"},
-  bass: {player: "UPRIGHT", level: 32},
+  bass: {player: "UPRIGHT", level: 3},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 18, pan: -23,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 2, pan: -23,
     reverb: 32, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {sings: "METAL TENOR", reverb: 35},
@@ -31,6 +31,6 @@ let genre = {
     style: "metal song", by: {song: 2, riff: 1}, range: [-1, 8],
     shape: {falls: 2, late: 1, arch: 1}, repeats: 28,
   },
-  counter: {sound: "Driven guitar, sampled", plays: "thirds"},
+  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -18},
   style: {sound: "metal", mix: "METAL"},
 }

@@ -16,12 +16,10 @@ let genre = {
     hat: [2, 6, 10, 14],
     rim: [],
     then: [{snare: [4, 12], tom: [0, 2, 6, 8, 14]}],
-    kit: "Electro kit", level: 12, dark: 1, reverb: 23,
+    kit: "Electro kit", level: 1, dark: 1, reverb: 23,
   },
-  bass: {level: 32, reverb: 3},
-  chords: {
-    sound: "Saw lead", player: "SYNTH", level: -9, pan: -16, reverb: 38, grows: none,
-  },
-  lead: {level: -8, pan: 15, reverb: 42, grows: {type: "TAPE", low: 4, high: 12}},
+  bass: {level: 3, reverb: 3},
+  chords: {sound: "Saw lead", player: "SYNTH", pan: -16, reverb: 38, grows: none},
+  lead: {pan: 15, reverb: 42, grows: {type: "TAPE", low: 4, high: 12}},
   melody: {by: {recite: 2, riff: 2}, offbeat: 34, rests: 24, leaps: 28},
 }

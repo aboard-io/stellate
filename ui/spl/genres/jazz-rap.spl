@@ -15,21 +15,21 @@ let genre = {
     hat: [0, 4, 6, 8, 12, 14],
     open_hat: [],
     then: [{kick: [0, 7, 10, 11], snare: [4, 12]}],
-    kit: "Room kit, sampled", level: 4, reverb: 6, effect: {type: "warm", amount: 50, mix: 90},
+    kit: "Room kit, sampled", reverb: 6, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 15,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 1,
     effect: {type: "warm", amount: 65, mix: 100},
   },
   chords: {
-    sound: "Jazz guitar, sampled", player: "GUITAR", amp: "jazz", level: 34, dark: 1, pan: -26,
+    sound: "Jazz guitar, sampled", player: "GUITAR", amp: "jazz", level: 3, dark: 1, pan: -26,
     reverb: 15, effect: {type: "phaser", amount: 45, mix: 90},
     moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -5, pan: 5,
-    reverb: 18, effect: {type: "warm", amount: 60, mix: 90},
-    moves: {shape: "vibrato", depth: 1}, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: 0, pan: 5, reverb: 18,
+    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
+    grows: none,
   },
   comping: {style: "smooth keys"},
   melody: {

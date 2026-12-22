@@ -15,18 +15,16 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [2, 3, 5, 7, 10, 11, 13, 15],
     then: [{snare: [2, 4, 6, 10, 12, 14]}],
-    kit: "World kit, sampled", level: -6, reverb: 21,
+    kit: "World kit, sampled", level: -1, reverb: 21,
   },
   beat: {style: "hand drums"},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 20, reverb: 24,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 24},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", plays: "line", level: 1, dark: 1, pan: -7,
+    sound: "Brass section, sampled", player: "HORNS", plays: "line", dark: 1, pan: -7,
     chorus: 20, echo: 10, reverb: 33, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: -11,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "MAQAM", level: -1,
     dark: 2, pan: 14, echo: 15, reverb: 36,
   },
   bassline: {style: "arab pop"},
@@ -34,7 +32,7 @@ let genre = {
   melody: {
     style: "arab pop", by: {answer: 3, riff: 2}, triplets: 10, range: [-2, 6], repeats: 34,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  voice: {sound: "Tenor duet, sung", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 3},
+  voice: {sound: "Tenor duet, sung", plays: "answers", level: -6},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

@@ -18,13 +18,13 @@ let genre = {
     kit: "Standard kit, sampled", echo: 20, reverb: 41,
     effect: {type: "warm", amount: 30, mix: 60},
   },
-  bass: {level: 17, chorus: 5, reverb: 6},
+  bass: {level: 1, chorus: 5, reverb: 6},
   chords: {
-    sound: "Guitar wall", player: "PAD", amp: none, level: -21, pan: 3, chorus: 20, reverb: 31,
+    sound: "Guitar wall", player: "PAD", amp: none, level: -2, pan: 3, chorus: 20, reverb: 31,
     grows: {type: "BBD", low: 12, high: 30},
   },
   lead: {
-    phrases: "long", sings: "AIRY", level: -25, dark: 1, pan: 16, chorus: 30, echo: 30,
+    phrases: "long", sings: "AIRY", level: -2, dark: 1, pan: 16, chorus: 30, echo: 30,
     reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
   },
   bassline: {style: "rock eighths"},

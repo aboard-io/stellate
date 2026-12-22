@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {sound: "Sub bass", effect: {type: "warm", amount: 40, mix: 70}},
   chords: {
-    sound: "Tine piano, FM", level: -4, pan: -10, echo: 10, reverb: 35,
+    sound: "Tine piano, FM", pan: -10, echo: 10, reverb: 35,
     moves: {shape: "vibrato", depth: 3}, grows: {type: "VINYL", low: 12, high: 26},
   },
   lead: {

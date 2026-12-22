@@ -10,10 +10,10 @@ let genre = {
   },
   drums: {reverb: 17},
   bass: {reverb: 28},
-  chords: {sound: "Lute, synth", player: "LUTE", level: -30, pan: -12, reverb: 37},
+  chords: {sound: "Lute, synth", player: "LUTE", level: -3, pan: -12, reverb: 37},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", level: -15, pan: -3,
-    reverb: 35, moves: {shape: "vibrato", depth: 1},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "hold", pan: -3, reverb: 35,
+    moves: {shape: "vibrato", depth: 1},
   },
   melody: {
     style: "folk song", rhythms: [[0, 6, 8, 12], [0, 4, 6, 12], [0, 2, 4, 8, 12]], pickups: 20,

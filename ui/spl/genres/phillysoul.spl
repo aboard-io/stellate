@@ -18,26 +18,26 @@ let genre = {
     hat: [0, 4, 8, 12],
     open_hat: [2, 6, 10, 14],
     then: [{open_hat: [2, 6, 10, 14, 15]}],
-    level: 0, reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
+    reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 17, reverb: 4,
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 1, reverb: 4,
     effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -13, pan: 0, reverb: 29,
+    sound: "String section, sampled", player: "STRINGS", pan: 0, reverb: 29,
     effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
   },
   lead: {
-    level: -17, pan: 0, chorus: 20, echo: 0, reverb: 50,
+    pan: 0, chorus: 20, echo: 0, reverb: 50,
     moves: {shape: "wobble", depth: 12, every: "1 bar"},
   },
   comping: {style: "disco"},
   melody: {
     triplets: 10, held: 88, range: [-3, 10], leaps: 32, chorus: {higher: 3, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  counter: {sound: "String section, sampled", plays: "counter"},
-  voice: {sound: "Alto trio, sung", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -6},
+  counter: {sound: "String section, sampled", plays: "counter", level: 7},
+  voice: {sound: "Alto trio, sung", plays: "answers", level: 1},
 }

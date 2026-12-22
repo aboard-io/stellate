@@ -17,13 +17,11 @@ let genre = {
     rim: [],
     reverb: 14,
   },
-  bass: {sound: "Bass choir, sung", player: "BASS SINGERS", level: 19},
-  chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR 4", level: -10, pan: -4, reverb: 20,
-  },
+  bass: {sound: "Bass choir, sung", player: "BASS SINGERS"},
+  chords: {sound: "Soprano quartet, sung", player: "CHOIR 4", pan: -4, reverb: 20},
   lead: {
-    sings: "SHANTY", level: -22, pan: 5, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
+    sings: "SHANTY", pan: 5, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
   },
   melody: {style: "shanty"},
-  voice: {sound: "Bass choir, sung", plays: "answers"},
+  voice: {sound: "Bass choir, sung", plays: "answers", level: -16},
 }

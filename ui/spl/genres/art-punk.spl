@@ -13,14 +13,13 @@ let genre = {
   drums: {
     kick: [0, 8],
     then: [{snare: [4, 12, 14]}],
-    kit: "Standard kit, sampled", level: 0, reverb: 2,
+    kit: "Standard kit, sampled", reverb: 2,
   },
-  bass: {level: 12},
   chords: {
-    sound: "Clean guitar, sampled", amp: "clean", level: 22, dark: 1, pan: -3, reverb: 16,
+    sound: "Clean guitar, sampled", amp: "clean", level: 2, dark: 1, pan: -3, reverb: 16,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {level: -13, reverb: 14, grows: none},
+  lead: {reverb: 14, grows: none},
   bassline: {style: "post-punk"},
   comping: {style: "post-punk guitar"},
   melody: {

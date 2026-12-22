@@ -18,12 +18,12 @@ let genre = {
     rim: [2, 4, 8, 11, 14],
     bell: [0, 4, {at: 6, chance: 70}, 8, {at: 10, chance: 70}, 12, {at: 14, chance: 70}],
     then: [{tom: [6, 7, 10, 14, 15]}],
-    level: -8, reverb: 17,
+    level: -1, reverb: 17,
   },
-  bass: {level: 6, reverb: 0},
+  bass: {reverb: 0},
   chords: {
-    sound: {"Baritone sax, sampled": 2, "Brass section, sampled": 3}, player: "HORNS",
-    level: -6, pan: 2, reverb: 10,
+    sound: {"Baritone sax, sampled": 2, "Brass section, sampled": 3}, player: "HORNS", pan: 2,
+    reverb: 10,
   },
   lead: {
     sound: "Trumpet, sampled", player: "TRUMPET", level: 0, pan: 17, reverb: 28,
@@ -34,7 +34,7 @@ let genre = {
     style: "montuno", by: {riff: 4, answer: 1}, held: 40, rests: 24, range: [-1, 10],
     shape: {level: 2, wave: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  counter: {sound: "Brass section, sampled", plays: "stabs"},
-  voice: {sound: "Alto sax, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -10},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: -5},
+  voice: {sound: "Alto sax, sampled", plays: "answers", level: -11},
 }

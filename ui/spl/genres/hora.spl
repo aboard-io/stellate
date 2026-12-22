@@ -11,17 +11,17 @@ let genre = {
   drums: {
     kick: [],
     hat: [],
-    plays: false, level: -3, reverb: 21,
+    plays: false, level: 0, reverb: 21,
   },
-  bass: {level: 16, reverb: 20},
+  bass: {level: 1, reverb: 20},
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION", level: 14, pan: -17, reverb: 37,
+    sound: "Accordion, sampled", player: "ACCORDION", level: 1, pan: -17, reverb: 37,
   },
-  lead: {level: -15, pan: 17, reverb: 40},
+  lead: {pan: 17, reverb: 40},
   comping: {style: "oompah"},
   melody: {
     style: "klezmer", notes: [6, 12], rests: 8, figures: [[1, -1, -1], [1, 1, -1]],
     phrases: {aabb: 3, abab: 2},
   },
-  counter: {sound: "Violin, sampled", plays: "thirds"},
+  counter: {sound: "Violin, sampled", plays: "thirds", level: 4},
 }

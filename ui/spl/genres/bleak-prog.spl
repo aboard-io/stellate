@@ -15,13 +15,11 @@ let genre = {
     hat: [0, 4, 8, 12],
     open_hat: [],
     then: none,
-    level: 3, reverb: 23,
+    reverb: 23,
   },
-  bass: {level: 7, reverb: 4},
-  chords: {sound: "String machine", player: "PAD", level: -13, pan: -9, reverb: 25},
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -12, pan: 11, reverb: 34,
-  },
+  bass: {reverb: 4},
+  chords: {sound: "String machine", player: "PAD", pan: -9, reverb: 25},
+  lead: {sound: "Lead singer, sung", player: "SINGER", pan: 11, reverb: 34},
   bassline: {style: "minimal"},
   comping: {style: "slow pads"},
   melody: {

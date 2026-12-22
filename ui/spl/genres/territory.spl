@@ -14,15 +14,15 @@ let genre = {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
     rim: [],
-    level: -8, reverb: 6,
+    level: -1, reverb: 6,
   },
   beat: {style: "jazz"},
-  bass: {level: 18, reverb: 9},
+  bass: {level: 2, reverb: 9},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", level: 6, pan: -22, reverb: 23,
+    sound: "Brass section, sampled", player: "HORNS", level: 1, pan: -22, reverb: 23,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "CROONER", level: -14, pan: 8,
+    sound: "Lead singer, sung", player: "SINGER", sings: "CROONER", level: -1, pan: 8,
     reverb: 26,
   },
   bassline: {style: "walk"},
@@ -30,7 +30,7 @@ let genre = {
   melody: {
     style: "swing riff", by: {riff: 4, answer: 1}, triplets: 14, range: [-1, 8], repeats: 46,
   },
-  counter: {sound: "Tenor sax, sampled", plays: "stabs"},
-  voice: {sound: "Trumpet, sampled", plays: "stabs"},
+  counter: {sound: "Tenor sax, sampled", plays: "stabs", level: -7},
+  voice: {sound: "Trumpet, sampled", plays: "stabs", level: -7},
   style: {mix: "SWING"},
 }

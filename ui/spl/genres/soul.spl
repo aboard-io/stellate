@@ -20,15 +20,15 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     then: [{kick: [0, 2, 8, 10], snare: [4, 12, 15]}],
-    level: 2, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
     sound: {"Finger bass, sampled": 5, "Upright bass, sampled": 1}, player: "FINGER BASS",
-    level: 5, effect: {type: "warm", amount: 40, mix: 80},
+    effect: {type: "warm", amount: 40, mix: 80},
   },
   chords: {
     sound: {"Gospel organ, sampled": 4, "Clean guitar, sampled": 3, "Brass section, sampled": 2, "Upright piano, sampled": 2},
-    level: -7, reverb: 30, effect: {type: "warm", amount: 40, mix: 60},
+    reverb: 30, effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
@@ -38,8 +38,8 @@ let genre = {
   bassline: {style: "soul"},
   comping: {style: "soul"},
   melody: {style: "soul"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  counter: {sound: "Brass section, sampled", plays: "stabs"},
-  voice: {sound: "Alto trio, sung", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: 8},
+  voice: {sound: "Alto trio, sung", plays: "answers", level: 8},
   style: {sound: "soul", mix: "SOUL"},
 }

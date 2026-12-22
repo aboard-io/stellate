@@ -14,19 +14,19 @@ let genre = {
     snare: [4, 12],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     tom: [],
-    kit: "Standard kit, sampled", level: -5, reverb: 15,
+    kit: "Standard kit, sampled", reverb: 15,
   },
-  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 18, reverb: 4},
+  bass: {sound: "Finger bass, sampled", player: "UPRIGHT", level: 2, reverb: 4},
   chords: {
-    sound: "Accordion, sampled", player: "ACCORDION", amp: none, level: 6, pan: -23,
+    sound: "Accordion, sampled", player: "ACCORDION", amp: none, level: 1, pan: -23,
     grows: none,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -8, pan: 3, reverb: 25,
+    sound: "Lead singer, sung", player: "SINGER", pan: 3, reverb: 25,
     grows: {type: "BBD", low: 8, high: 24},
   },
   melody: {
     by: {song: 3, line: 1}, notes: [6, 10], triplets: 12, pickups: 45, leaps: 32,
   },
-  percussion: {sound: "World kit, sampled", plays: "shaker"},
+  percussion: {sound: "World kit, sampled", plays: "shaker", level: 8},
 }

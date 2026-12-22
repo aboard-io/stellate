@@ -14,22 +14,22 @@ let genre = {
     kick: [{at: 0, hard: true}, 10, 12],
     hat: [{at: 4, chance: 30}, {at: 18, chance: 40}],
     rim: [6, 14],
-    plays: true, level: 14, dark: 1, reverb: 23,
+    plays: true, level: 1, dark: 1, reverb: 23,
   },
-  bass: {level: 22, reverb: 20},
+  bass: {level: 2, reverb: 20},
   chords: {
-    sound: "Oud, sampled", level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
+    sound: "Oud, sampled", pan: -23, chorus: 20, echo: 10, reverb: 34,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: {"Soprano quartet, sung": 3, "Lead singer, sung": 3}, level: -9, dark: 2, pan: -2,
+    sound: {"Soprano quartet, sung": 3, "Lead singer, sung": 3}, level: -1, dark: 2, pan: -2,
     echo: 15, reverb: 34, moves: none,
   },
   melody: {
     style: "tarab", by: "song", notes: [4, 8], phrases: {abab: 2, aabb: 2},
     chorus: {higher: 2, new: 2},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  counter: {sound: "Violin, sampled", plays: "unison"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 8},
+  counter: {sound: "Violin, sampled", plays: "unison", level: -4},
   style: {glue: 2},
 }

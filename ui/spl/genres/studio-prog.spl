@@ -17,12 +17,11 @@ let genre = {
     then: none,
     reverb: 16,
   },
-  bass: {level: 6},
   chords: {
-    sound: "String machine", player: "PAD", level: -14, pan: -24, reverb: 25, grows: none,
+    sound: "String machine", player: "PAD", pan: -24, reverb: 25, grows: none,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -24, pan: 9, reverb: 34,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -2, pan: 9, reverb: 34,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},

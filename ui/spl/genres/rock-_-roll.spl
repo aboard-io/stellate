@@ -16,15 +16,15 @@ let genre = {
   drums: {
     kick: [0, 8, 14],
     clap: [],
-    kit: "Room kit, sampled", level: 1, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    kit: "Room kit, sampled", level: 0, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   beat: {style: "rock"},
-  bass: {level: 32, effect: {type: "warm", amount: 30, mix: 60}},
+  bass: {level: 3, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
-    level: -13, pan: -2, chorus: 15, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
+    pan: -2, chorus: 15, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    in_thirds: false, sings: "BLUES", level: -11, pan: 6, echo: 15, reverb: 39,
+    in_thirds: false, sings: "BLUES", pan: 6, echo: 15, reverb: 39,
     effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
     grows: none,
   },

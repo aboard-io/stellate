@@ -18,18 +18,14 @@ let genre = {
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT BASS",
     line: [],
-    level: 23, reverb: 3,
+    reverb: 3,
   },
-  chords: {
-    sound: "Banjo, sampled", player: "BANJO", level: -11, pan: 2, reverb: 22,
-  },
-  lead: {
-    level: -19, pan: 16, reverb: 29, grows: {type: "TAPE", low: 4, high: 12},
-  },
+  chords: {sound: "Banjo, sampled", player: "BANJO", pan: 2, reverb: 22},
+  lead: {pan: 16, reverb: 29, grows: {type: "TAPE", low: 4, high: 12}},
   comping: {style: "plucked drone"},
   melody: {
     style: "folk song", held: 94, range: [-3, 7], leaps: 34, figures: [[-1, -2], [1, -1]],
     phrases: {abcd: 3, abba: 1},
   },
-  counter: {sound: "Banjo, sampled", plays: "running"},
+  counter: {sound: "Banjo, sampled", plays: "running", level: -6},
 }

@@ -12,15 +12,15 @@ let genre = {
   dials: {
     trills: 30, turns: 30, runs: 25, broken: 35, rubato: 40, pauses: 20, slows: 30, swells: 25,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 15},
-  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 17, reverb: 21},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 15},
+  bass: {sound: "Low cello, sampled", player: "UPRIGHT", level: 1, reverb: 21},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -10, pan: -8,
+    sound: "String section, sampled", player: "STRINGS", plays: "line", level: -1, pan: -8,
     reverb: 32,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "OPERA SOPRANO",
-    level: -22, pan: 9, echo: 10, reverb: 37, moves: {shape: "vibrato", depth: 2},
+    level: -2, pan: 9, echo: 10, reverb: 37, moves: {shape: "vibrato", depth: 2},
     grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "classical"},

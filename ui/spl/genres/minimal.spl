@@ -12,20 +12,20 @@ let genre = {
     varies: 10, imitation: 15, layers: 45, broken: 30, swells: 15, accents: 15, touch: 45,
   },
   drums: {
-    plays: false, kit: "Hand drum kit, sampled", level: 9, echo: 60, reverb: 58,
+    plays: false, kit: "Hand drum kit, sampled", level: 1, echo: 60, reverb: 58,
   },
   bass: {
-    sound: "Low cello, sampled", player: "UPRIGHT", level: 30, reverb: 44,
+    sound: "Low cello, sampled", player: "UPRIGHT", level: 2, reverb: 44,
     effect: {type: "chorus", amount: 60, mix: 100},
   },
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -22, pan: -16, chorus: 40,
+    sound: "String section, sampled", player: "STRINGS", level: -2, pan: -16, chorus: 40,
     echo: 30, reverb: 60, effect: {type: "flanger", amount: 30, mix: 80},
     moves: {shape: "wobble", depth: 25, every: "4 bars"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Glass pad", player: "SINGER", phrases: "long", sings: "AIRY", level: -23, dark: 2,
+    sound: "Glass pad", player: "SINGER", phrases: "long", sings: "AIRY", level: -2, dark: 2,
     pan: 20, echo: 75, reverb: 60, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "minimal"},

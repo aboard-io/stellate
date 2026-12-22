@@ -14,17 +14,15 @@ let genre = {
   drums: {
     hat: [],
     rim: [0, 2, 4, 6, 8, 10, 12, 14],
-    level: 0, reverb: 11,
+    reverb: 11,
   },
   beat: {style: "hard and simple"},
-  bass: {level: 29, effect: {type: "warm", amount: 25, mix: 50}},
+  bass: {level: 2, effect: {type: "warm", amount: 25, mix: 50}},
   chords: {
-    sound: "Violin, sampled", player: "VIOLA", amp: none, level: -12, pan: -6, reverb: 24,
+    sound: "Violin, sampled", player: "VIOLA", amp: none, level: -1, pan: -6, reverb: 24,
     grows: {type: "TAPE", low: 5, high: 16},
   },
-  lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -9, reverb: 25, grows: none,
-  },
+  lead: {sound: "Lead singer, sung", player: "SINGER", reverb: 25, grows: none},
   comping: {style: "punk chords"},
   melody: {
     style: "punk shout", notes: [4, 8], offbeat: 28, rests: 30, range: [-1, 6], leaps: 20,

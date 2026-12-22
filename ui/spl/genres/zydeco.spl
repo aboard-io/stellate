@@ -19,14 +19,13 @@ let genre = {
   },
   beat: {style: "latin"},
   bass: {
-    sound: "Picked bass, sampled", level: 29, reverb: 1,
-    effect: {type: "warm", amount: 30, mix: 60},
+    sound: "Picked bass, sampled", reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    level: -4, pan: -17, chorus: 15, reverb: 32, effect: none, moves: none, grows: none,
+    pan: -17, chorus: 15, reverb: 32, effect: none, moves: none, grows: none,
   },
   lead: {
-    phrases: "vary", level: -11, pan: 7, echo: 15, reverb: 36,
+    phrases: "vary", level: -1, pan: 7, echo: 15, reverb: 36,
     effect: {type: "warm", amount: 45, mix: 60}, grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "blues shuffle"},
@@ -35,7 +34,7 @@ let genre = {
     style: "cumbia", triplets: 18, range: [-2, 7], shape: {level: 2, falls: 2}, repeats: 40,
     phrases: {aaab: 2, aaba: 2},
   },
-  percussion: {sound: "World kit, sampled", plays: "shaker"},
-  voice: {sound: "Tenor sax, sampled", plays: "answers"},
+  percussion: {sound: "World kit, sampled", plays: "shaker", level: 8},
+  voice: {sound: "Tenor sax, sampled", plays: "answers", level: -15},
   style: {glue: 4},
 }

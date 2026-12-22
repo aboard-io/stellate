@@ -12,15 +12,15 @@ let genre = {
   },
   drums: {
     rim: [2, 6, 10, 14],
-    kit: "Room kit, sampled", level: 1, reverb: 11,
+    kit: "Room kit, sampled", reverb: 11,
   },
-  bass: {level: 20, reverb: 9},
-  chords: {level: -13, pan: -15, reverb: 20},
+  bass: {reverb: 9},
+  chords: {pan: -15, reverb: 20},
   lead: {pan: 9, reverb: 21},
   melody: {
     offbeat: 20, leaps: 38, repeats: 24, chromatic: 10, phrases: {aaba: 3, abab: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  texture: {sound: "String section, sampled", plays: "held"},
-  voice: {sound: "Alto trio, sung", plays: "thirds"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 6},
+  texture: {sound: "String section, sampled", plays: "held", level: -24},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: -10},
 }

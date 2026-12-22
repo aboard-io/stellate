@@ -13,14 +13,13 @@ let genre = {
     snare: [],
     hat: [],
     rim: [],
-    plays: false, level: -5, reverb: 11,
+    plays: false, level: 0, reverb: 11,
   },
-  bass: {sound: "Tuba, sampled", player: "TUBA", level: 2, reverb: 0},
+  bass: {sound: "Tuba, sampled", player: "TUBA", level: 0, reverb: 0},
   chords: {
-    sound: "Nylon guitar, sampled", player: "GUITAR", amp: "nylon", level: 27, pan: 1,
-    reverb: 19,
+    sound: "Nylon guitar, sampled", player: "GUITAR", amp: "nylon", pan: 1, reverb: 19,
   },
-  lead: {level: -22, pan: 6, reverb: 28},
+  lead: {pan: 6, reverb: 28},
   bassline: {style: "two beat"},
   comping: {style: "strum"},
   melody: {

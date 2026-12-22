@@ -21,11 +21,11 @@ let genre = {
     hat: [0, 4, 8, 12, 15],
     tom: [],
     then: none,
-    level: 1, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
+    reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "drummer"},
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", level: 24,
+    sound: "Finger bass, sampled", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
@@ -35,7 +35,7 @@ let genre = {
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false,
-    sings: "IDOL", level: -16, dark: 1, chorus: 30, reverb: 31, effect: none,
+    sings: "IDOL", level: -1, dark: 1, chorus: 30, reverb: 31, effect: none,
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
   bassline: {style: "ballad"},
@@ -43,7 +43,7 @@ let genre = {
   melody: {
     style: "ballad", notes: [5, 8], offbeat: 44, leaps: 26, chorus: "higher",
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  voice: {sound: "Alto trio, sung", plays: "thirds"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -10},
+  voice: {sound: "Alto trio, sung", plays: "thirds", level: 1},
   style: {mix: "SE ASIAN", glue: 4},
 }

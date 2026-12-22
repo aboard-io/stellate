@@ -13,11 +13,9 @@ let genre = {
     hat: [0, 4, 8, 12],
     dark: 1,
   },
-  bass: {level: 32, reverb: 33},
-  chords: {
-    player: "STRINGS", level: -21, pan: -20, grows: {type: "CLOUD", low: 6, high: 22},
-  },
-  lead: {sound: "Glass pad", player: "SINGER", level: -21, pan: 23},
+  bass: {reverb: 33},
+  chords: {player: "STRINGS", pan: -20, grows: {type: "CLOUD", low: 6, high: 22}},
+  lead: {sound: "Glass pad", player: "SINGER", level: -2, pan: 23},
   bassline: {style: "ballad"},
   comping: {style: "tremolo"},
   melody: {

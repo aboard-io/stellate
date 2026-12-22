@@ -16,17 +16,17 @@ let genre = {
     trills: 15, turns: 25, melisma: 25, broken: 50, rubato: 50, slows: 25, swells: 35,
     touch: 66,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 11},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 11},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 17, reverb: 20,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 1, reverb: 20,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -9,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -1,
     pan: -26, reverb: 34,
   },
   lead: {
     sound: "Layered grand, sampled", player: "CONCERT GRAND", phrases: "long",
-    sings: "ART SONG", level: -6, pan: 3, reverb: 42, grows: {type: "TAPE", low: 4, high: 12},
+    sings: "ART SONG", level: -1, pan: 3, reverb: 42, grows: {type: "TAPE", low: 4, high: 12},
   },
   bassline: {style: "romantic"},
   comping: {style: "nocturne hand"},

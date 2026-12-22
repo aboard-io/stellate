@@ -16,15 +16,15 @@ let genre = {
     open_hat: [2, 6, 10, 14],
     rim: [],
     then: [{kick: [0, 4, 8, 10, 12]}],
-    with_bass: false, level: 10, dark: 1, reverb: 17,
+    with_bass: false, level: 1, dark: 1, reverb: 17,
     effect: {type: "warm", amount: 35, mix: 80},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "ACID", slides: true, level: 3,
+    sound: "Finger bass, sampled", player: "ACID", slides: true,
     effect: {type: "warm", amount: 45, mix: 90},
   },
   chords: {
-    sound: "String machine", player: "PAD", amp: none, level: -2, dark: 0, pan: -6, chorus: 30,
+    sound: "String machine", player: "PAD", amp: none, level: 0, dark: 0, pan: -6, chorus: 30,
     echo: 8, effect: {type: "chorus", amount: 60, mix: 100}, grows: none,
   },
   lead: {

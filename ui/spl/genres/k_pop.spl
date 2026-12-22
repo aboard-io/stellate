@@ -16,18 +16,17 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
-    with_bass: true, level: 7, dark: 0, reverb: 15, effect: {type: "warm", amount: 45, mix: 80},
+    with_bass: true, dark: 0, reverb: 15, effect: {type: "warm", amount: 45, mix: 80},
   },
   bass: {
-    sound: "Square bass", player: "BASS", level: -1,
-    effect: {type: "warm", amount: 45, mix: 80},
+    sound: "Square bass", player: "BASS", level: 0, effect: {type: "warm", amount: 45, mix: 80},
   },
   chords: {
-    sound: "Poly synth", player: "SYNTH", level: 2, pan: -12, echo: 25, reverb: 30,
-    effect: none, grows: {type: "BBD", low: 8, high: 24},
+    sound: "Poly synth", player: "SYNTH", pan: -12, echo: 25, reverb: 30, effect: none,
+    grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    phrases: "vary", in_thirds: false, sings: "IDOL", level: -19, pan: 8, chorus: 20, echo: 25,
+    phrases: "vary", in_thirds: false, sings: "IDOL", level: -2, pan: 8, chorus: 20, echo: 25,
     reverb: 35, effect: none, grows: none,
   },
   melody: {

@@ -9,11 +9,11 @@ let genre = {
   drums: {
     kick: [0, 8],
     hat: [6, 14],
-    level: 13, reverb: 18,
+    reverb: 18,
   },
-  bass: {level: 26, reverb: 4},
-  chords: {level: 4, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17}},
-  lead: {sings: "OPERA SOPRANO", level: 17, reverb: 39, grows: none},
+  bass: {reverb: 4},
+  chords: {level: 0, pan: -3, reverb: 33, grows: {type: "VHS", low: 6, high: 17}},
+  lead: {sings: "OPERA SOPRANO", level: 1, reverb: 39, grows: none},
   bassline: {style: "synth eighths"},
   comping: {style: "film strings"},
   melody: {

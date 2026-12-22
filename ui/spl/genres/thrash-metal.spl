@@ -13,11 +13,11 @@ let genre = {
   drums: {
     kick: [0, 2, 4, 6, 8, 10, 12, 14],
     snare: [2, 6, 10, 14],
-    level: 1, reverb: 2,
+    reverb: 2,
   },
   bass: {reverb: 0, effect: {type: "warm", amount: 40, mix: 70}},
-  chords: {plays: "line", level: -5, pan: -6, reverb: 15},
-  lead: {in_thirds: false, sings: "THRASH", level: -17, pan: 15, reverb: 19},
+  chords: {plays: "line", level: 0, pan: -6, reverb: 15},
+  lead: {in_thirds: false, sings: "THRASH", level: -2, pan: 15, reverb: 19},
   bassline: {style: "hard riff"},
   comping: {style: "fast riff"},
   melody: {

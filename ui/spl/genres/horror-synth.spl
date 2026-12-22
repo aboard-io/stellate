@@ -12,21 +12,21 @@ let genre = {
   drums: {
     kick: [0, 4, 8, 12],
     hat: [2, 6, 10, 13, 14],
-    kit: "Twelve-bit kit, sampled", level: 6, reverb: 14,
+    kit: "Twelve-bit kit, sampled", level: 1, reverb: 14,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "machine"},
   bass: {
-    sound: "Ladder bass", player: "UPRIGHT", level: 24,
+    sound: "Ladder bass", player: "UPRIGHT", level: 2,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Chorus pad", player: "PAD", level: 11, pan: -9, chorus: 30, echo: 13, reverb: 37,
+    sound: "Chorus pad", player: "PAD", level: 1, pan: -9, chorus: 30, echo: 13, reverb: 37,
     effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Gliding lead guitar", player: "LEAD GTR", sings: "DEADPAN", level: 18, dark: 2,
+    sound: "Gliding lead guitar", player: "LEAD GTR", sings: "DEADPAN", level: 2, dark: 2,
     pan: 9, chorus: 23, echo: 20, reverb: 36, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },

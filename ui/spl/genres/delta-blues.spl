@@ -15,14 +15,14 @@ let genre = {
     melisma: none, slides: 35, leaps: none, answers: 25, drone: 15, stomp: 0, rubato: 25,
     pauses: none, hurries: 10,
   },
-  drums: {level: -4, reverb: 9},
-  bass: {sound: "Finger bass, sampled", player: "BASS", level: 14, reverb: 11},
+  drums: {reverb: 9},
+  bass: {sound: "Finger bass, sampled", player: "BASS", level: 1, reverb: 11},
   chords: {
-    sound: "Steel guitar, sampled", player: "GUITAR", level: 26, dark: 1, pan: -16, reverb: 24,
+    sound: "Steel guitar, sampled", player: "GUITAR", level: 2, dark: 1, pan: -16, reverb: 24,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   lead: {
-    phrases: "long", in_thirds: false, level: -21, pan: -3, chorus: 0, echo: 10, reverb: 29,
+    phrases: "long", in_thirds: false, level: -2, pan: -3, chorus: 0, echo: 10, reverb: 29,
     moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "boogie"},

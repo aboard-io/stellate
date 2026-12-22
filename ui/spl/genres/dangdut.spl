@@ -17,17 +17,17 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 6, 8, 11, 14],
     then: [{kick: [6, 14]}],
-    plays: true, with_bass: true, kit: "Standard kit, sampled", level: 2, reverb: 21,
+    plays: true, with_bass: true, kit: "Standard kit, sampled", reverb: 21,
     effect: {type: "hard", amount: 45, mix: 60},
   },
   beat: {style: "hand drums"},
   bass: {
-    sound: "Finger bass, sampled", player: "FINGER BASS", level: 17, reverb: 1,
+    sound: "Finger bass, sampled", player: "FINGER BASS", reverb: 1,
     effect: {type: "fuzz", amount: 55, mix: 60},
   },
   chords: {
     sound: "Clean guitar, sampled", player: "CLEAN GUITAR", plays: "chords", amp: none,
-    level: -12, pan: -11, chorus: 40, reverb: 23, effect: {type: "warm", amount: 75, mix: 100},
+    level: -1, pan: -11, chorus: 40, reverb: 23, effect: {type: "warm", amount: 75, mix: 100},
     moves: {shape: "tremolo", depth: 30, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
@@ -35,11 +35,12 @@ let genre = {
     effect: {type: "fuzz", amount: 80, mix: 100}, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "bhangra"},
+  comping: {style: "cumbia"},
   melody: {
     style: "film song", offbeat: 48, range: [-2, 8], leaps: 16, repeats: 28,
     figures: [[1, -1, 1, -1], [-1, -1, 1]],
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums"},
-  voice: {sound: "Flute, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "hand drums", level: -8},
+  voice: {sound: "Flute, sampled", plays: "answers", level: -18},
   style: {glue: 6},
 }

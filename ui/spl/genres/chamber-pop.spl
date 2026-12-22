@@ -10,15 +10,15 @@ let genre = {
   },
   drums: {
     kick: [0, 8],
-    level: 3, reverb: 15,
+    reverb: 15,
   },
-  bass: {player: "BASS", level: 7},
+  bass: {player: "BASS", level: 1},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -5, pan: -24, reverb: 27,
+    sound: "String section, sampled", player: "STRINGS", level: 0, pan: -24, reverb: 27,
     grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -17, pan: 21, reverb: 35, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", pan: 21, reverb: 35, grows: none,
   },
   bassline: {style: "ballad"},
   comping: {style: "film strings"},
@@ -26,6 +26,6 @@ let genre = {
     style: "ballad", notes: [4, 7], pickups: 40, leaps: 38, chromatic: 6,
     phrases: {aaba: 2, abac: 2},
   },
-  counter: {sound: "Cello, sampled", plays: "counter"},
-  voice: {sound: "French horn, sampled", plays: "answers"},
+  counter: {sound: "Cello, sampled", plays: "counter", level: 5},
+  voice: {sound: "French horn, sampled", plays: "answers", level: -3},
 }

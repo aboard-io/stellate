@@ -14,7 +14,7 @@ let genre = {
   drums: {reverb: 7},
   bass: {reverb: 17},
   chords: {pan: -17, reverb: 26, grows: {type: "TAPE", low: 4, high: 12}},
-  lead: {sings: "CROONER", level: -16, pan: 16, reverb: 27, grows: none},
+  lead: {sings: "CROONER", level: -1, pan: 16, reverb: 27, grows: none},
   bassline: {style: "two beat walks"},
   comping: {style: "stride"},
   melody: {

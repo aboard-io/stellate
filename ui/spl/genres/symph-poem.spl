@@ -10,17 +10,14 @@ let genre = {
     swells: 45, accents: none, contrast: 45,
   },
   drums: {reverb: 18},
-  bass: {level: 14},
-  chords: {level: -13, pan: -26, reverb: 34, grows: none},
-  lead: {
-    level: -12, pan: 10, reverb: 45, grows: {type: "TANK", low: 6, high: 16},
-  },
+  chords: {pan: -26, reverb: 34, grows: none},
+  lead: {pan: 10, reverb: 45, grows: {type: "TANK", low: 6, high: 16}},
   bassline: {style: "romantic"},
   comping: {style: "romantic chords"},
   melody: {
     style: "romantic", by: {song: 2, sequence: 2, unfold: 1},
     shape: {leap: 2, rises: 2, wave: 1}, chromatic: 30, phrases: "abcd",
   },
-  counter: {sound: "French horn, sampled", plays: "counter"},
-  voice: {sound: "Flute, sampled", plays: "answers"},
+  counter: {sound: "French horn, sampled", plays: "counter", level: -14},
+  voice: {sound: "Flute, sampled", plays: "answers", level: -13},
 }

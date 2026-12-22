@@ -14,16 +14,16 @@ let genre = {
     rim: [8],
     echo: 60, reverb: 90,
   },
-  bass: {player: "DRONE", level: -13, reverb: 60},
+  bass: {player: "DRONE", level: -1, reverb: 60},
   chords: {
     sound: {"FM pad": 3, "Soft saw pad": 3, "Space choir pad, sampled": 2, "Warm pad, sampled": 2},
-    player: "PAD", level: -5, pan: -15, reverb: 90, grows: {type: "CLOUD", low: 8, high: 24},
+    player: "PAD", level: 0, pan: -15, reverb: 90, grows: {type: "CLOUD", low: 8, high: 24},
   },
   lead: {
     sound: {"Tubular bells, sampled": 2, "Felt piano, sampled": 4, "Glass pad": 2},
-    player: "BELLS", level: 8, pan: 15, echo: 75, reverb: 100, grows: none,
+    player: "BELLS", level: 1, pan: 15, echo: 75, reverb: 100, grows: none,
   },
   comping: {style: "slow pads"},
   melody: {style: "ambient"},
-  texture: {sound: "Worn piano pad", level: -20},
+  texture: {sound: "Worn piano pad", level: -29},
 }

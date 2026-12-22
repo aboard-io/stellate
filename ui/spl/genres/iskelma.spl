@@ -21,13 +21,13 @@ let genre = {
     then: none,
     kit: "Standard kit, sampled", reverb: 20,
   },
-  bass: {level: 7, effect: none},
+  bass: {effect: none},
   chords: {
-    sound: "Accordion, sampled", player: "SQUEEZE", level: -5, pan: -13, reverb: 21,
-    effect: none, moves: none, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Accordion, sampled", player: "SQUEEZE", pan: -13, reverb: 21, effect: none,
+    moves: none, grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    in_thirds: false, level: -15, dark: 0, pan: 22, chorus: 20, echo: 0,
+    in_thirds: false, dark: 0, pan: 22, chorus: 20, echo: 0,
     effect: {type: "warm", amount: 30, mix: 50},
     moves: {shape: "tremolo", depth: 14, every: "1/8"},
   },

@@ -18,10 +18,10 @@ let genre = {
     tom: [],
     rim: [{at: 3, chance: 30}, {at: 6, chance: 20}, {at: 10, chance: 30}],
     then: [{clap: [{at: 4, hard: true}, {at: 12, hard: true}, 14], rim: [3, 6, 11, 14]}],
-    kit: "Club kit", level: 4, reverb: 10, effect: {type: "warm", amount: 45, mix: 90},
+    kit: "Club kit", reverb: 10, effect: {type: "warm", amount: 45, mix: 90},
   },
   bass: {
-    sound: "Sub bass", player: "BASS", level: -8, effect: {type: "warm", amount: 55, mix: 100},
+    sound: "Sub bass", player: "BASS", level: -1, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
     sound: {"FM organ": 5, "Tine piano, FM": 3, "Grand piano, sampled": 3}, player: "ORGAN",
@@ -30,12 +30,12 @@ let genre = {
   },
   lead: {
     sound: {"Synth pluck": 3, "Lead singer, sung": 3, "Saw lead": 1}, player: "SYNTH",
-    phrases: "vary", in_thirds: false, level: 18, pan: 12, echo: 45, reverb: 35,
+    phrases: "vary", in_thirds: false, level: 2, pan: 12, echo: 45, reverb: 35,
     effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
   },
   bassline: {style: "house"},
   comping: {style: "house piano"},
   melody: {style: "club voice"},
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 0},
   style: {sound: "house", mix: "HOUSE"},
 }

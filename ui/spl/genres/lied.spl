@@ -11,17 +11,17 @@ let genre = {
   dials: {
     turns: 10, broken: 45, rubato: 35, pauses: 10, slows: 25, swells: 35, contrast: 20,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 17},
+  drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 17},
   bass: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 16, reverb: 23,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: 1, reverb: 23,
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -9,
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", plays: "line", level: -1,
     pan: -16, reverb: 36,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG",
-    level: -19, pan: 15, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ART SONG", level: -2,
+    pan: 15, echo: 10, reverb: 42, moves: {shape: "vibrato", depth: 2},
     grows: {type: "BBD", low: 8, high: 24},
   },
   bassline: {style: "romantic"},

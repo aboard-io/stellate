@@ -20,15 +20,15 @@ let genre = {
     open_hat: [],
     rim: [0, 2, 3, 5, 6, 8, 10, 11, 13, 14, 15],
     then: [{kick: [0, 4, 8, 11, 12, 14], snare: [6, 8]}],
-    with_bass: false, kit: "Club kit", level: 8, dark: 0, reverb: 10,
+    with_bass: false, kit: "Club kit", level: 1, dark: 0, reverb: 10,
     effect: {type: "warm", amount: 45, mix: 90},
   },
   beat: {style: "broken machine"},
   bass: {
-    sound: "Synth bass, sampled", level: 12, effect: {type: "warm", amount: 55, mix: 100},
+    sound: "Synth bass, sampled", effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
-    sound: "Poly synth", player: "POLY SYNTH", plays: "chords", amp: none, level: -1, dark: 0,
+    sound: "Poly synth", player: "POLY SYNTH", plays: "chords", amp: none, level: 0, dark: 0,
     pan: -1, chorus: 20, echo: 8, reverb: 27, effect: {type: "phaser", amount: 50, mix: 80},
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: none,
   },

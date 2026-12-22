@@ -10,14 +10,14 @@ let genre = {
   },
   form: {plan: "strophic"},
   dials: {trills: 25, graces: 20, melisma: 25, varies: 25, unison: 35, rubato: 15},
-  drums: {plays: false, kit: "World kit, sampled", level: -4, reverb: 14},
-  bass: {sound: "Oud, sampled", player: "DRONE STRING", level: -14, reverb: 28},
+  drums: {plays: false, kit: "World kit, sampled", reverb: 14},
+  bass: {sound: "Oud, sampled", player: "DRONE STRING", level: -1, reverb: 28},
   chords: {
-    sound: "Oud, sampled", player: "OUD", plays: "line", level: 27, dark: 1, pan: -26,
+    sound: "Oud, sampled", player: "OUD", plays: "line", level: 2, dark: 1, pan: -26,
     reverb: 35,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "MAQAM", level: -20,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", sings: "MAQAM", level: -2,
     pan: 21, echo: 10, reverb: 38, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "drone and pulse"},
@@ -26,6 +26,6 @@ let genre = {
     style: "tarab", notes: [4, 9], leaps: 10, phrases: {abac: 3, abab: 1},
     chorus: {same: 2, new: 1},
   },
-  voice: {sound: "Alto trio, sung", line: [[5, 5, 2], [7, 3, 3]], level: -14},
+  voice: {sound: "Alto trio, sung", line: [[5, 5, 2], [7, 3, 3]], level: -2},
   style: {sound: "early", mix: "ARABIC", glue: 3},
 }

@@ -17,7 +17,7 @@ let genre = {
     hat: [0, {at: 1, hard: true}, 2, 3, 4, {at: 5, hard: true}, 6, 7, 8, {at: 9, hard: true}, 10, 11, 12, {at: 13, hard: true}, 14, 15],
     rim: [3, {at: 6, chance: 60}, 11, {at: 14, chance: 60}],
     then: [{clap: [4, 12], rim: [2, 6, 9, 11, 14]}, {rim: [3, 6, 11, 14]}, {kick: [0, 4, 8], rim: [3, 6, 8, 10, 12, 13, 14]}],
-    level: 5, reverb: 20, effect: {type: "warm", amount: 30, mix: 60},
+    level: 0, reverb: 20, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "broken machine"},
   bass: {
@@ -31,13 +31,13 @@ let genre = {
   },
   lead: {
     sound: {"Lead singer, sung": 5, "Flute, sampled": 2, "Tin whistle, sampled": 1},
-    phrases: "hold", sings: "AFRO", level: -2, echo: 25, moves: {shape: "vibrato", depth: 1},
+    phrases: "hold", sings: "AFRO", echo: 25, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "log drum"},
   melody: {
     style: "club voice", by: {riff: 2, song: 2}, notes: [4, 8], offbeat: 70, held: 60,
     rests: 36, leaps: 28,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 1},
   style: {glue: 5},
 }

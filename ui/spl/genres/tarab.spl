@@ -16,19 +16,17 @@ let genre = {
     hat: [{at: 4, chance: 40}],
     rim: [{at: 3, chance: 25}, 6, 10, 12, {at: 14, chance: 35}],
     then: [{kick: [{at: 0, hard: true}, 6, 8], rim: [3, 4, 10, 11, 12, 14]}],
-    kit: "World kit, sampled", level: -2, reverb: 26,
+    kit: "World kit, sampled", reverb: 26,
   },
   beat: {style: "hand drums"},
-  bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 21, reverb: 17,
-  },
+  bass: {sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 17},
   chords: {
-    sound: {"Harp, sampled": 3, "Oud, sampled": 2}, player: "OUD", plays: "line", level: 19,
+    sound: {"Harp, sampled": 3, "Oud, sampled": 2}, player: "OUD", plays: "line", level: 2,
     dark: 1, pan: -25, chorus: 20, echo: 10, reverb: 39,
     moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "MAQAM", level: -8, dark: 2, pan: 1,
+    sound: "Lead singer, sung", player: "SINGER", sings: "MAQAM", level: -1, dark: 2, pan: 1,
     echo: 15, reverb: 36,
   },
   bassline: {style: "drone and pulse"},
@@ -36,8 +34,8 @@ let genre = {
   melody: {
     style: "tarab", by: {song: 3, unfold: 1, answer: 1}, triplets: 22, rests: 38,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine"},
-  drone: {sound: "Low cello, sampled", plays: "drone"},
-  counter: {sound: "String section, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "tambourine", level: 6},
+  drone: {sound: "Low cello, sampled", plays: "drone", level: -18},
+  counter: {sound: "String section, sampled", plays: "answers", level: -11},
   style: {sound: "world", mix: "ARABIC", glue: 2},
 }

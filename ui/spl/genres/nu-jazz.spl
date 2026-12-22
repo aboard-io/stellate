@@ -15,13 +15,12 @@ let genre = {
     hat: [2, 3, 6, 10, 14],
     rim: [11],
     then: [{snare: [4, 12, 15]}],
-    with_bass: false, kit: "Jazz kit, sampled", level: 8, dark: 1, reverb: 12,
+    with_bass: false, kit: "Jazz kit, sampled", level: 1, dark: 1, reverb: 12,
     effect: {type: "warm", amount: 45, mix: 90},
   },
   beat: {style: "boom bap"},
   bass: {
-    sound: "Synth bass, sampled", level: 11, reverb: 0,
-    effect: {type: "warm", amount: 55, mix: 100},
+    sound: "Synth bass, sampled", reverb: 0, effect: {type: "warm", amount: 55, mix: 100},
   },
   chords: {
     sound: "FM organ", player: "PAD", level: 0, dark: 0, pan: -16, chorus: 20, echo: 13,
@@ -29,7 +28,7 @@ let genre = {
     moves: {shape: "tremolo", depth: 25, every: "1/8"}, grows: {type: "BBD", low: 6, high: 20},
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", sings: "JAZZ", level: 12,
+    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", sings: "JAZZ", level: 1,
     pan: 9, echo: 38, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100}, moves: none,
   },
   melody: {

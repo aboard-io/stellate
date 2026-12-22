@@ -15,14 +15,14 @@ let genre = {
     snare: [4, 12],
     hat: [0, 3, 4, 6, 7, 8, 12, 15],
     rim: [3],
-    kit: "Brush kit, sampled", level: -6, reverb: 21,
+    kit: "Brush kit, sampled", level: -1, reverb: 21,
   },
-  bass: {level: 20, reverb: 4},
+  bass: {level: 2, reverb: 4},
   chords: {
-    sound: "Vibraphone, FM", player: "VIBES", level: -31, pan: -6, reverb: 28, effect: none,
+    sound: "Vibraphone, FM", player: "VIBES", level: -3, pan: -6, reverb: 28, effect: none,
   },
   lead: {
-    sound: "Muted trumpet, sampled", player: "MUTED TRUMPET", in_thirds: true, level: 7, pan: 0,
+    sound: "Muted trumpet, sampled", player: "MUTED TRUMPET", in_thirds: true, level: 1, pan: 0,
     echo: 10, reverb: 32, effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "vibrato", depth: 1},
   },

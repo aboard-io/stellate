@@ -16,15 +16,11 @@ let genre = {
     open_hat: [],
     rim: [7, 15],
     then: [{kick: [0, 3, 8, 10]}],
-    kit: "Twelve-bit kit, sampled", level: 12, dark: 1,
+    kit: "Twelve-bit kit, sampled", dark: 1,
   },
-  bass: {
-    sound: "Ladder bass", player: "BASS", slides: false, level: 2, reverb: 3,
-  },
-  chords: {level: -14, pan: -24, reverb: 35, grows: none},
-  lead: {
-    level: -12, pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18},
-  },
+  bass: {sound: "Ladder bass", player: "BASS", slides: false, reverb: 3},
+  chords: {pan: -24, reverb: 35, grows: none},
+  lead: {pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18}},
   melody: {
     style: "smooth soul", triplets: 10, held: 82, shape: {arch: 2, falls: 2}, leaps: 28,
     chorus: "higher",

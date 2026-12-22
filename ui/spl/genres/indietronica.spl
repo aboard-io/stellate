@@ -12,14 +12,12 @@ let genre = {
     kick: [0, 6, 10],
     hat: [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15],
     then: [{kick: [0, 3, 10]}],
-    kit: "Electronic kit, sampled", level: 12, dark: 1, reverb: 20,
+    kit: "Electronic kit, sampled", level: 1, dark: 1, reverb: 20,
   },
-  bass: {sound: "Ladder bass", level: 2, reverb: 3},
-  chords: {
-    level: -14, pan: -19, echo: 23, reverb: 34, grows: {type: "BBD", low: 8, high: 24},
-  },
+  bass: {sound: "Ladder bass", reverb: 3},
+  chords: {pan: -19, echo: 23, reverb: 34, grows: {type: "BBD", low: 8, high: 24}},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -16, pan: 17, chorus: 8, echo: 33,
+    sound: "Lead singer, sung", player: "SINGER", level: -1, pan: 17, chorus: 8, echo: 33,
     reverb: 34, grows: none,
   },
   bassline: {style: "electro"},

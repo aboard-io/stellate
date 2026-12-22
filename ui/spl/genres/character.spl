@@ -13,10 +13,8 @@ let genre = {
     touch: 58,
   },
   drums: {reverb: 17},
-  bass: {level: 15, reverb: 19},
-  chords: {
-    level: -10, pan: -4, reverb: 30, grows: {type: "HALL 16", low: 4, high: 12},
-  },
+  bass: {reverb: 19},
+  chords: {pan: -4, reverb: 30, grows: {type: "HALL 16", low: 4, high: 12}},
   lead: {pan: -2, reverb: 35, grows: none},
   melody: {
     by: {song: 3, sequence: 2}, notes: [3, 7], triplets: 10, leaps: 34,

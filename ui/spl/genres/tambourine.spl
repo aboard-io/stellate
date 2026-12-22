@@ -15,18 +15,18 @@ let genre = {
     snare: [0, 4, 8, 12],
     clap: [0, 4, 8, 12],
     then: none,
-    with_bass: false, level: -4, reverb: 25, effect: {type: "warm", amount: 30, mix: 60},
+    with_bass: false, reverb: 25, effect: {type: "warm", amount: 30, mix: 60},
   },
   bass: {
-    sound: "Finger bass, sampled", player: "BASS", level: 18,
+    sound: "Finger bass, sampled", player: "BASS", level: 2,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", level: -17, chorus: 0, echo: 10,
+    sound: "Grand piano, sampled", player: "PIANO", level: -2, chorus: 0, echo: 10,
     effect: none, moves: none, grows: none,
   },
   lead: {
-    level: -22, chorus: 15, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 1},
+    chorus: 15, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 5, high: 14},
   },
   melody: {

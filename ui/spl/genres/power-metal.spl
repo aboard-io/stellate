@@ -8,21 +8,18 @@ let genre = {
   dials: {runs: 20, stops: none, gallop: 35, fills: 30, double_time: 30, dirt: 15},
   drums: {
     kick: [0, 2, 3, 6, 8, 10, 11, 14],
-    level: 3,
   },
-  bass: {level: 13, reverb: 0},
+  bass: {reverb: 0},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 15, pan: -4,
-    reverb: 16, grows: none,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -4, reverb: 16,
+    grows: none,
   },
-  lead: {
-    in_thirds: false, level: -16, pan: 4, grows: {type: "HALL 16", low: 4, high: 12},
-  },
+  lead: {in_thirds: false, pan: 4, grows: {type: "HALL 16", low: 4, high: 12}},
   comping: {style: "fast riff"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [4, 9], range: [1, 12], leaps: 40,
     figures: [[1, 1, 1], [-1, -1, -1]],
   },
-  texture: {sound: "Wide choir, sung", plays: "held"},
-  counter: {sound: "Driven guitar, sampled", plays: "thirds"},
+  texture: {sound: "Wide choir, sung", plays: "held", level: -19},
+  counter: {sound: "Driven guitar, sampled", plays: "thirds", level: -19},
 }

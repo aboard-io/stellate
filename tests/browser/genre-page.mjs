@@ -90,5 +90,13 @@ try {
   await say('genre house', /HOUSE from DISCO/); await say('genre tempo [119, 127]', /HOUSE tempo: \[119, 127\]/); assert.deepEqual(await now(() => window.S88GenreBook.of('HOUSE').tempo), [119, 127]);
   await say('genre dials.claps 60', /HOUSE dials claps: 60/); await say('genre dials.clap 60', /No genre or field called dials.clap.*Try dials.claps/); await say('genre tempo 9', /tempo needs a number/); await say('genre differs', /style mix: "HOUSE"/); await say('genre drums.kick', /drums kick: \[0, 4, 8, 12\]/); await say('genre hear', /A song of HOUSE/); assert.equal(await now(() => window.S88.song.band.form[0].genre), 'HOUSE'); await say('genre back', /HOUSE from DISCO/);
   ok('the REPL: pick, change, a mistake, what differs, hear, and back');
+
+  await now("location.hash='#/open/genre/house'"); await page.waitForFunction(() => window.S88GenrePage.now?.whole?.name === 'HOUSE' && window.S88GenrePage.now.song); await k('counteradd').click(); await page.waitForFunction(() => window.S88GenrePage.now.song.tracks.some(t => t.name === 'COUNTER'));
+  await k('counterplays').selectOption('thirds'); await page.waitForFunction(() => /counter: \{[^}]*plays: "thirds"/.test(window.S88GenrePage.now.src)); await k('counteroff').click(); await page.waitForFunction(() => !window.S88GenrePage.now.song.tracks.some(t => t.name === 'COUNTER'));
+  ok('another player called in, told how to join, and sent home');
+
+  await page.goto(page.url().split('#')[0] + '#/?over=compose'); const dial = page.locator('#genre-strip input').first(), song = () => now(() => (window.zzNotes = () => JSON.stringify(window.S88.song.tracks.map(t => t.patterns.map(q => q.notes))))()); await dial.waitFor(); await page.waitForFunction(() => document.querySelectorAll('.cw-cand').length > 1 && window.S88.song.band?.genre === document.querySelector('.cw-genre').textContent);
+  await page.waitForTimeout(500); const before = await song(); await dial.focus(); await dial.fill('100'); await page.waitForFunction(was => window.zzNotes() !== was, before); assert.equal(await now(() => document.activeElement.closest('#genre-strip') !== null), true);
+  await page.locator('#genre-strip button').click(); await page.waitForFunction(was => window.zzNotes() === was, before); ok('COMPOSE: a dial turned makes the ideas anew, and as it comes brings the first ones back');
   assert.deepEqual(thrown, []);
 } finally { await browser.close(); }

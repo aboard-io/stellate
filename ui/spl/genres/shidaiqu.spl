@@ -16,19 +16,19 @@ let genre = {
     kick: [0, 8],
     snare: [4, 12],
     hat: [0, 3, 4, 7, 8, 11, 12, 15],
-    kit: "Brush kit, sampled", level: -2, reverb: 25,
+    kit: "Brush kit, sampled", reverb: 25,
   },
   beat: {style: "brushes"},
   bass: {
-    sound: "Upright bass, sampled", player: "UPRIGHT", level: 19, reverb: 3,
+    sound: "Upright bass, sampled", player: "UPRIGHT", level: 2, reverb: 3,
     effect: {type: "warm", amount: 25, mix: 50},
   },
   chords: {
-    sound: "Scooped alto, sampled", player: "ALTO SAX", level: 5, pan: -5, reverb: 26,
+    sound: "Scooped alto, sampled", player: "ALTO SAX", pan: -5, reverb: 26,
     grows: {type: "TAPE", low: 4, high: 12},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "IDOL", level: -12,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "IDOL", level: -1,
     pan: 7, echo: 10, reverb: 25, effect: {type: "warm", amount: 40, mix: 60},
     moves: {shape: "vibrato", depth: 1},
   },

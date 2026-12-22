@@ -17,19 +17,19 @@ let genre = {
     open_hat: [10],
     rim: [],
     then: [{kick: [0, 3, 8, 11], snare: [4, 12, 14]}, {}, {kick: [0, 6, 10], snare: [4, 9, 12, 15]}],
-    level: 1, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+    reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled", player: "BASS", level: 8, reverb: 0,
+    sound: "Picked bass, sampled", player: "BASS", level: 1, reverb: 0,
     effect: {type: "warm", amount: 45, mix: 70},
   },
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", amp: none, level: -7, dark: 0, pan: -12,
+    sound: "Drawbar and pipe organ", player: "ORGAN", amp: none, level: -1, dark: 0, pan: -12,
     chorus: 20, echo: 0, effect: {type: "warm", amount: 40, mix: 60},
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Saw lead", player: "SYNTH", level: -8, dark: 0, pan: 12, chorus: 0, echo: 25,
+    sound: "Saw lead", player: "SYNTH", level: -1, dark: 0, pan: 12, chorus: 0, echo: 25,
     reverb: 35, grows: none,
   },
   bassline: {style: "rock riff"},

@@ -13,14 +13,13 @@ let genre = {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14],
     rim: [3],
-    level: -1, reverb: 1,
+    reverb: 1,
   },
-  bass: {player: "BASS", level: 13},
+  bass: {player: "BASS"},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 16, pan: -8,
-    reverb: 18,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", amp: "fuzz", level: 1, pan: -8, reverb: 18,
   },
-  lead: {level: -16, pan: 4},
+  lead: {level: -1, pan: 4},
   bassline: {style: "rock eighths"},
   melody: {
     style: "metal song", by: {song: 3, sequence: 1}, notes: [5, 9], offbeat: 14, range: [1, 11],

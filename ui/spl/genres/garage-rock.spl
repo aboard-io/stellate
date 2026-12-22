@@ -19,15 +19,15 @@ let genre = {
     kit: "Power kit, sampled", reverb: 18, effect: {type: "warm", amount: 35, mix: 70},
   },
   bass: {
-    sound: "Picked bass, sampled", level: 32, reverb: 0,
+    sound: "Picked bass, sampled", level: 3, reverb: 0,
     effect: {type: "warm", amount: 30, mix: 60},
   },
   chords: {
-    sound: "Crunch guitar, sampled", amp: "crunch", level: 18, dark: 0, pan: -9, chorus: 15,
+    sound: "Crunch guitar, sampled", amp: "crunch", level: 2, dark: 0, pan: -9, chorus: 15,
     echo: 0, reverb: 25, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "PUNK", level: -15, dark: 0, pan: 1,
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "PUNK", level: -1, dark: 0, pan: 1,
     chorus: 0, reverb: 31, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
   },

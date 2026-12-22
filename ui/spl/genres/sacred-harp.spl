@@ -11,10 +11,8 @@ let genre = {
     slides: 15, thirds: none, imitation: 20, unison: 15, broken: none, stomp: 0, pauses: none,
     hurries: 5, slows: none, swells: none, accents: 40, touch: 48,
   },
-  bass: {level: -13, reverb: 32},
-  chords: {
-    level: -30, pan: 0, reverb: 40, grows: {type: "HALL 16", low: 5, high: 14},
-  },
+  bass: {reverb: 32},
+  chords: {pan: 0, reverb: 40, grows: {type: "HALL 16", low: 5, high: 14}},
   lead: {sings: "SACRED HARP", pan: -1, reverb: 37, grows: none},
   melody: {style: "shape note"},
 }

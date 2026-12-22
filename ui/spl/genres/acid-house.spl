@@ -16,19 +16,19 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [],
     then: none,
-    level: 6, effect: {type: "warm", amount: 50, mix: 90},
+    level: 1, effect: {type: "warm", amount: 50, mix: 90},
   },
   bass: {
-    sound: "Acid bass", player: "ACID", slides: true, level: 6, echo: 25,
+    sound: "Acid bass", player: "ACID", slides: true, level: 1, echo: 25,
     effect: {type: "hard", amount: 55, mix: 70},
     moves: {shape: "wobble", depth: 45, every: "4 bars"},
   },
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", level: -15, pan: -12, chorus: 0, echo: 20,
+    sound: "Grand piano, sampled", player: "PIANO", level: -1, pan: -12, chorus: 0, echo: 20,
     reverb: 25, effect: none, moves: none, grows: none,
   },
   lead: {
-    sound: "Acid bass", player: "ACID BOX", level: -18, pan: 10, echo: 40, reverb: 40,
+    sound: "Acid bass", player: "ACID BOX", level: -2, pan: 10, echo: 40, reverb: 40,
     effect: none, grows: {type: "DIODE CLIP", low: 5, high: 16},
   },
   bassline: {style: "acid"},

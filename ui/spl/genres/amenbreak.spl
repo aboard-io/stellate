@@ -20,13 +20,13 @@ let genre = {
     kit: "Room kit, sampled", level: 0,
   },
   beat: {style: "breaks"},
-  bass: {sound: "Sub bass", player: "UPRIGHT", level: 12, reverb: 4},
+  bass: {sound: "Sub bass", player: "UPRIGHT", level: 1, reverb: 4},
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", amp: none, level: 7, pan: -7, reverb: 24,
+    sound: "Brass section, sampled", player: "HORNS", amp: none, level: 1, pan: -7, reverb: 24,
     grows: {type: "FIR ECHO", low: 8, high: 22},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", level: -8, pan: 11, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", sings: "RAP", pan: 11, grows: none,
   },
   bassline: {style: "reese"},
   comping: {style: "horn stabs"},

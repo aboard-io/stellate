@@ -7,18 +7,14 @@ let genre = {
     melisma: none, unison: 0, drone: 0, rubato: 15, pauses: 20, slows: 10, accents: none,
   },
   drums: {reverb: 19},
-  bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS",
-    line: [],
-    level: -12, reverb: 38,
-  },
+  bass: {sound: "Bass choir, sung", player: "BASS SINGERS", line: [], reverb: 38},
   chords: {
     sound: "Soprano quartet, sung", player: "CHOIR 4",
     line: [],
-    level: -10, pan: 0, reverb: 49,
+    pan: 0, reverb: 49,
   },
   lead: {
-    phrases: "long", level: -19, pan: 19, chorus: 10, reverb: 56,
+    phrases: "long", level: -2, pan: 19, chorus: 10, reverb: 56,
     moves: {shape: "vibrato", depth: 1},
   },
   melody: {

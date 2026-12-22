@@ -15,11 +15,11 @@ let genre = {
   drums: {kit: "Hand drum kit, sampled", reverb: 0},
   bass: {sound: "Low cello, sampled", player: "BASSES", reverb: 50},
   chords: {
-    sound: "Drawbar and pipe organ", player: "ORGAN", plays: "chords", level: -13, pan: -12,
+    sound: "Drawbar and pipe organ", player: "ORGAN", plays: "chords", level: -1, pan: -12,
     reverb: 55, grows: none,
   },
   lead: {
-    phrases: "pairs", in_thirds: true, level: -17, pan: 12, chorus: 10, reverb: 65,
+    phrases: "pairs", in_thirds: true, pan: 12, chorus: 10, reverb: 65,
     grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "hymn"},

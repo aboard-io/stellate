@@ -11,14 +11,12 @@ let genre = {
     snare: [4, 7, 10, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: [{kick: [0, 3, 6, 9, 14], snare: [4, 10, 12, 13]}],
-    level: 4, dark: 1, reverb: 9,
+    dark: 1, reverb: 9,
   },
   bass: {reverb: 1},
-  chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -8, reverb: 17,
-  },
+  chords: {sound: "String section, sampled", player: "STRINGS", reverb: 17},
   lead: {
-    sound: "Sync lead", player: "SYNTH", level: -1, pan: 3, reverb: 39,
+    sound: "Sync lead", player: "SYNTH", pan: 3, reverb: 39,
     grows: {type: "DIODE CLIP", low: 8, high: 23},
   },
   melody: {style: "machine pattern", held: 60, rests: 40, leaps: 34, chromatic: 26},

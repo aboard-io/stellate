@@ -13,19 +13,19 @@ let genre = {
     hat: [0, 3, 4, 7, 8, 11, 12, 15],
     rim: [],
     then: [{kick: [0, 3, 10]}],
-    with_bass: true, kit: "Standard kit, sampled", level: 10, echo: 0, reverb: 15,
+    with_bass: true, kit: "Standard kit, sampled", echo: 0, reverb: 15,
     effect: {type: "crush", amount: 70, mix: 50},
   },
   bass: {
-    sound: "Upright bass, sampled", level: 26, reverb: 0,
+    sound: "Upright bass, sampled", level: 2, reverb: 0,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "FM piano, sampled", player: "E.PIANO", level: -8, pan: 1, echo: 23, reverb: 45,
+    sound: "FM piano, sampled", player: "E.PIANO", level: -1, pan: 1, echo: 23, reverb: 45,
     effect: none, moves: none,
   },
   lead: {
-    level: -20, pan: 10, chorus: 20, echo: 30, reverb: 48,
+    level: -2, pan: 10, chorus: 20, echo: 30, reverb: 48,
     moves: {shape: "wobble", depth: 10, every: "2 bars"},
   },
   comping: {style: "smooth keys"},

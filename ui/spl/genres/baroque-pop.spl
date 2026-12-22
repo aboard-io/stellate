@@ -13,19 +13,19 @@ let genre = {
     kick: [0, 6, 8],
     snare: [4, 12],
     rim: [2, 6, 10, 14],
-    level: 1, reverb: 21, effect: {type: "warm", amount: 30, mix: 60},
+    reverb: 21, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "drummer"},
   bass: {
-    player: "UPRIGHT", level: 26, effect: {type: "warm", amount: 40, mix: 70},
+    player: "UPRIGHT", level: 2, effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -7, pan: -21, chorus: 30, echo: 10,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -1, pan: -21, chorus: 30, echo: 10,
     reverb: 32, effect: {type: "chorus", amount: 60, mix: 90},
     moves: {shape: "tremolo", depth: 20, every: "1/8"},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", sings: "AIRY", level: -22, dark: 1, pan: 3,
+    sound: "Soprano quartet, sung", player: "CHOIR", sings: "AIRY", level: -2, dark: 1, pan: 3,
     chorus: 30, echo: 18, reverb: 38, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 6, high: 18},
   },
@@ -35,7 +35,7 @@ let genre = {
     style: "classical", by: {song: 4, sequence: 1}, offbeat: 24, rests: 18,
     chorus: {higher: 2, new: 2},
   },
-  texture: {sound: "String section, sampled", plays: "held"},
-  counter: {sound: "Oboe, sampled", plays: "counter"},
+  texture: {sound: "String section, sampled", plays: "held", level: -14},
+  counter: {sound: "Oboe, sampled", plays: "counter", level: 8},
   style: {sound: "pop", mix: "INDIE POP"},
 }

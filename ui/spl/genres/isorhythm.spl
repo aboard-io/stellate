@@ -13,10 +13,10 @@ let genre = {
   drums: {reverb: 24},
   bass: {reverb: 34},
   chords: {
-    player: "BARITONE", level: -29, pan: -7, reverb: 43,
+    player: "BARITONE", level: -3, pan: -7, reverb: 43,
     grows: {type: "HALL 16", low: 6, high: 18},
   },
-  lead: {level: -25, pan: 23, reverb: 41, grows: none},
+  lead: {pan: 23, reverb: 41, grows: none},
   melody: {
     style: "old polyphony", by: {riff: 2, song: 2}, notes: [2, 6], offbeat: 28, phrases: "abab",
   },

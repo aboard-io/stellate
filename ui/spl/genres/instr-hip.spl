@@ -15,11 +15,11 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
     open_hat: [],
     then: [{kick: [0, 7, 9], snare: [4, 12, 15]}, {kick: [0, 3, 6, 9, 12]}, {kick: [0, 10, 11], snare: [4, 7, 12, 14]}],
-    kit: "Room kit, sampled", level: 5, dark: 1, reverb: 4,
+    kit: "Room kit, sampled", dark: 1, reverb: 4,
   },
-  bass: {sound: "Boom sub bass", player: "UPRIGHT", level: 19, reverb: 2},
+  bass: {sound: "Boom sub bass", player: "UPRIGHT", level: 2, reverb: 2},
   chords: {
-    sound: "String section, sampled", player: "STRINGS", level: -15, pan: -7, reverb: 23,
+    sound: "String section, sampled", player: "STRINGS", level: -1, pan: -7, reverb: 23,
     grows: {type: "VINYL", low: 10, high: 26},
   },
   lead: {

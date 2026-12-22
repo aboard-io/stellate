@@ -12,16 +12,16 @@ let genre = {
   drums: {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     rim: [0, 3, 5, 8, 11, 13],
-    kit: "Hand drum kit, sampled", level: 7, dark: 1, reverb: 22,
+    kit: "Hand drum kit, sampled", level: 1, dark: 1, reverb: 22,
   },
   beat: {style: "latin"},
-  bass: {sound: "Nylon guitar, sampled", level: 14, reverb: 3},
+  bass: {sound: "Nylon guitar, sampled", level: 1, reverb: 3},
   chords: {
-    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 30, dark: 1,
+    sound: "Ringing nylon guitar", player: "NYLON GUITAR", amp: "nylon", level: 2, dark: 1,
     pan: -14, reverb: 11,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -18,
+    sound: "Lead singer, sung", player: "SINGER", in_thirds: true, sings: "LATIN", level: -2,
     dark: 1, pan: 8, echo: 15, reverb: 34, moves: {shape: "vibrato", depth: 1},
     grows: {type: "TAPE", low: 4, high: 12},
   },

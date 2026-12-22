@@ -14,18 +14,18 @@ let genre = {
     snare: [4, 7, 10, 12],
     hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
     then: [{kick: [0, 3, 8, 10, 14]}],
-    level: 3, reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
+    reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass", level: 6, effect: {type: "warm", amount: 40, mix: 90}, moves: none,
+    sound: "Ladder bass", effect: {type: "warm", amount: 40, mix: 90}, moves: none,
   },
   chords: {
-    sound: "Bowed metal, sampled", plays: "chords", level: 13, pan: -28, chorus: 30, echo: 28,
+    sound: "Bowed metal, sampled", plays: "chords", level: 1, pan: -28, chorus: 30, echo: 28,
     reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
     grows: {type: "CLOUD", low: 12, high: 30},
   },
   lead: {
-    sound: "Soprano quartet, sung", player: "CHOIR", level: -11, pan: -2, reverb: 36,
+    sound: "Soprano quartet, sung", player: "CHOIR", level: -1, pan: -2, reverb: 36,
     effect: {type: "warm", amount: 40, mix: 70}, grows: none,
   },
   comping: {style: "cold synth"},

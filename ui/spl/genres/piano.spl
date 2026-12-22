@@ -16,20 +16,20 @@ let genre = {
   drums: {
     kick: [0, 8],
     hat: [0, 6, 8, 14],
-    kit: "Room kit, sampled", level: 7, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
+    kit: "Room kit, sampled", level: 1, reverb: 24, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "soul"},
   bass: {
-    sound: "Finger bass, sampled", level: 20, effect: {type: "warm", amount: 35, mix: 70},
+    sound: "Finger bass, sampled", level: 2, effect: {type: "warm", amount: 35, mix: 70},
   },
   chords: {
-    sound: "Layered grand, sampled", player: "CONCERT GRAND", level: -5, dark: 0, pan: -6,
-    chorus: 40, reverb: 26, effect: {type: "warm", amount: 45, mix: 60},
+    sound: "Layered grand, sampled", player: "CONCERT GRAND", dark: 0, pan: -6, chorus: 40,
+    reverb: 26, effect: {type: "warm", amount: 45, mix: 60},
     moves: {shape: "tremolo", depth: 22, every: "1/8"},
     grows: {type: "FIR ECHO", low: 8, high: 26},
   },
   lead: {
-    in_thirds: true, sings: "SOUL", level: -21, dark: 1, chorus: 20, echo: 0, reverb: 46,
+    in_thirds: true, sings: "SOUL", level: -2, dark: 1, chorus: 20, echo: 0, reverb: 46,
     effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"}, grows: none,
   },
   bassline: {style: "ballad"},

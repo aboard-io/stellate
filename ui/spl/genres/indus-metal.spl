@@ -15,14 +15,14 @@ let genre = {
     snare: [4, 12],
     hat: [0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15],
     rim: [15],
-    level: 7, reverb: 1,
+    level: 1, reverb: 1,
   },
-  bass: {player: "ACID", slides: true, level: 11},
+  bass: {player: "ACID", slides: true},
   chords: {
-    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 16,
+    sound: "Fuzz guitar, sampled", player: "GUITAR", plays: "chords", amp: "fuzz", level: 1,
     pan: -28, reverb: 19, grows: {type: "HALL 16", low: 8, high: 22},
   },
-  lead: {level: -15, pan: 16, reverb: 23},
+  lead: {level: -1, pan: 16, reverb: 23},
   bassline: {style: "gallop"},
   comping: {style: "heavy riff"},
   melody: {

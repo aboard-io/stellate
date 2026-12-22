@@ -18,12 +18,12 @@ let genre = {
     open_hat: [],
     rim: [],
     then: [{snare: [4, 12, 15]}],
-    level: 17, dark: 1, reverb: 9,
+    level: 1, dark: 1, reverb: 9,
   },
-  bass: {sound: "Synth bass, sampled", player: "UPRIGHT", level: 11, reverb: 4},
-  chords: {sound: "FM organ", player: "PAD", level: -4, pan: -11, echo: 8},
+  bass: {sound: "Synth bass, sampled", player: "UPRIGHT", level: 1, reverb: 4},
+  chords: {sound: "FM organ", player: "PAD", pan: -11, echo: 8},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -5, pan: 14, echo: 38, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", level: 0, pan: 14, echo: 38, reverb: 37,
   },
   comping: {style: "deep chords"},
   melody: {

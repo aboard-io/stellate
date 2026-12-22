@@ -8,16 +8,16 @@ let genre = {
   },
   drums: {
     rim: [],
-    plays: false, level: 9, reverb: 52,
+    plays: false, reverb: 52,
   },
   bass: {reverb: 27},
   chords: {
-    sound: "Harmonium, sampled", player: "HARMONIUM", level: -17, pan: -29, reverb: 60,
+    sound: "Harmonium, sampled", player: "HARMONIUM", level: -2, pan: -29, reverb: 60,
   },
-  lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -14, pan: 4},
+  lead: {sound: "Shehnai, sampled", player: "SHENAI", level: -1, pan: 4},
   bassline: {style: "gong"},
   comping: {style: "slow pads"},
   melody: {style: "court winds"},
-  percussion: {sound: "World kit, sampled", plays: "gongs"},
-  counter: {sound: "Shehnai, sampled", plays: "unison"},
+  percussion: {sound: "World kit, sampled", plays: "gongs", level: 1},
+  counter: {sound: "Shehnai, sampled", plays: "unison", level: -5},
 }

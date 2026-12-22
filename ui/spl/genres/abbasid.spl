@@ -11,15 +11,15 @@ let genre = {
   drums: {
     kick: [{at: 0, hard: true}, 6],
     rim: [3, 10, 12],
-    plays: true, kit: "World kit, model", level: -16, reverb: 17,
+    plays: true, kit: "World kit, model", level: -1, reverb: 17,
   },
   beat: {style: "hand drums"},
-  bass: {level: 19, reverb: 24},
+  bass: {level: 2, reverb: 24},
   chords: {pan: -6, reverb: 38},
-  lead: {phrases: "long", level: -21, pan: 2, reverb: 43},
+  lead: {phrases: "long", pan: 2, reverb: 43},
   melody: {
     style: "maqam", by: {song: 3, unfold: 2}, notes: [3, 8], rests: 24,
     phrases: {abab: 2, abac: 2},
   },
-  counter: {sound: "Flute, sampled", plays: "unison"},
+  counter: {sound: "Flute, sampled", plays: "unison", level: -11},
 }

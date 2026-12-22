@@ -13,14 +13,14 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 23},
   bass: {
-    sound: "Bass choir, sung", player: "BASS SINGERS", level: -12, reverb: 41,
+    sound: "Bass choir, sung", player: "BASS SINGERS", level: -1, reverb: 41,
   },
   chords: {
-    sound: "Soprano quartet, sung", player: "CHOIR 4", level: -10, reverb: 52,
+    sound: "Soprano quartet, sung", player: "CHOIR 4", level: -1, reverb: 52,
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", phrases: "pairs", in_thirds: true,
-    sings: "BASS LEAD", level: -18, pan: 1, chorus: 10, reverb: 59,
+    sings: "BASS LEAD", level: -2, pan: 1, chorus: 10, reverb: 59,
     moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
   },
   bassline: {style: "drone"},
@@ -29,6 +29,6 @@ let genre = {
     style: "shape note", notes: [3, 6], held: 98, range: [-1, 6], shape: {arch: 2, falls: 3},
     leaps: 20,
   },
-  drone: {sound: "Bass choir, sung", plays: "held"},
+  drone: {sound: "Bass choir, sung", plays: "held", level: -1},
   style: {sound: "choral", mix: "BALKAN", glue: 2},
 }

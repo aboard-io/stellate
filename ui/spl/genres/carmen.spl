@@ -10,7 +10,7 @@ let genre = {
   },
   drums: {reverb: 21},
   bass: {reverb: 24},
-  chords: {player: "LUTE", level: -20, pan: -4, reverb: 30},
+  chords: {player: "LUTE", level: -2, pan: -4, reverb: 30},
   lead: {sound: "Alto trio, sung", phrases: "pairs", pan: 10, reverb: 33},
   melody: {
     style: "hymn", notes: [4, 7], shape: {rises: 2, arch: 2}, leaps: 28,

@@ -13,11 +13,10 @@ let genre = {
     kick: [0, 2, 6, 8, 11, 14],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     then: none,
-    level: 5,
   },
-  bass: {player: "UPRIGHT", level: 18},
+  bass: {player: "UPRIGHT", level: 2},
   chords: {
-    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -19, pan: 13, reverb: 5,
+    sound: "Driven guitar, sampled", player: "PAD", amp: none, level: -2, pan: 13, reverb: 5,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {pan: 17, reverb: 28, grows: none},

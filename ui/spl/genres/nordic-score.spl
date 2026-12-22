@@ -15,13 +15,10 @@ let genre = {
     tom: [8],
     rim: [],
   },
-  bass: {level: 33, reverb: 39},
-  chords: {
-    sound: "String section, sampled", player: "STRING SECTION", level: -20, pan: -6,
-  },
+  bass: {level: 3, reverb: 39},
+  chords: {sound: "String section, sampled", player: "STRING SECTION", pan: -6},
   lead: {
-    sound: "Cello, sampled", player: "CELLO", level: -14, pan: 29,
-    moves: {shape: "vibrato", depth: 1},
+    sound: "Cello, sampled", player: "CELLO", pan: 29, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "drone"},
   comping: {style: "film strings"},

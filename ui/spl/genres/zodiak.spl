@@ -9,10 +9,10 @@ let genre = {
   },
   bass: {reverb: 41},
   chords: {
-    sound: "Cello, sampled", player: "CELLO", level: -22, pan: -24, grows: none,
+    sound: "Cello, sampled", player: "CELLO", level: -2, pan: -24, grows: none,
   },
   lead: {
-    sound: "Glass pad", player: "SINGER", level: -20, pan: 16,
+    sound: "Glass pad", player: "SINGER", level: -2, pan: 16,
     grows: {type: "TANK", low: 10, high: 26},
   },
   bassline: {style: "sequencer"},

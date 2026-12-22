@@ -13,13 +13,10 @@ let genre = {
     kick: [0, 6, 8],
     hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     then: none,
-    level: 4,
   },
-  bass: {level: 26, reverb: 4},
-  chords: {
-    sound: "Grand piano, sampled", player: "PIANO", level: -9, pan: -21, reverb: 30,
-  },
-  lead: {level: -11, pan: 7},
+  bass: {reverb: 4},
+  chords: {sound: "Grand piano, sampled", player: "PIANO", pan: -21, reverb: 30},
+  lead: {pan: 7},
   melody: {
     style: "ballad", offbeat: 36, range: [-4, 10], leaps: 40, repeats: 24, chorus: "higher",
   },

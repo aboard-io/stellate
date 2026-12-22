@@ -17,21 +17,21 @@ let genre = {
     hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
     open_hat: [],
     then: [{kick: [0, 3, 8, 10], snare: [4, 7, 12]}],
-    level: 3, reverb: 7,
+    level: 0, reverb: 7,
   },
-  bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 16},
+  bass: {sound: "Slap bass, sampled", player: "UPRIGHT", level: 1},
   chords: {
-    sound: "Clav, sampled", player: "PAD", amp: none, level: 2, pan: -16, reverb: 17,
+    sound: "Clav, sampled", player: "PAD", amp: none, level: 0, pan: -16, reverb: 17,
     grows: {type: "TAPE", low: 5, high: 16},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -6, pan: -1, reverb: 24, grows: none,
+    sound: "Lead singer, sung", player: "SINGER", pan: -1, reverb: 24, grows: none,
   },
   comping: {style: "clav"},
   melody: {
     style: "rock riff", offbeat: 62, triplets: 10, rests: 24, range: [-2, 8],
     phrases: {aaab: 2, aaaa: 1},
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -7},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: -8},
 }

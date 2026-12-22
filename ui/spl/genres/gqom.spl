@@ -20,14 +20,13 @@ let genre = {
     tom: [3, 9, {at: 11, chance: 40}, 14],
     rim: [],
     then: [{kick: [0, 3, 6, 10], clap: [4, 11, 14], tom: [1, 3, 9, 12]}],
-    level: 7,
   },
-  bass: {sound: "Sub bass", player: "SUB BASS", level: 13},
+  bass: {sound: "Sub bass", player: "SUB BASS"},
   chords: {
-    sound: {"Bowed metal, sampled": 2, "String section, sampled": 3}, level: 25, pan: 1,
+    sound: {"Bowed metal, sampled": 2, "String section, sampled": 3}, level: 2, pan: 1,
     grows: {type: "BBD", low: 6, high: 20},
   },
-  lead: {level: 0, pan: 15, reverb: 34, grows: none},
+  lead: {pan: 15, reverb: 34, grows: none},
   bassline: {style: "sub"},
   comping: {style: "techno stab"},
   melody: {

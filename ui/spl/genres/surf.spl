@@ -16,19 +16,19 @@ let genre = {
     kick: [0, 4, 8, 12],
     hat: [0, 2, 3, 4, 6, 8, 10, 12, 14],
     rim: [7],
-    level: 2, dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
+    dark: 1, reverb: 30, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
     sound: "Finger bass, sampled", player: "BASS", level: 0,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   chords: {
-    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 4, pan: 0, chorus: 0,
+    sound: "Clean guitar, sampled", player: "GUITAR", amp: "clean", level: 0, pan: 0, chorus: 0,
     reverb: 0, grows: none,
   },
   lead: {
     sound: "Tremolo guitar, sampled", player: "LEAD GTR", tremolo: true, sings: "ROCK",
-    level: 4, dark: 2, pan: 10, echo: 30, reverb: 110,
+    level: 0, dark: 2, pan: 10, echo: 30, reverb: 110,
     effect: {type: "warm", amount: 35, mix: 60}, moves: {shape: "vibrato", depth: 1},
     grows: {type: "HALL 16", low: 4, high: 12},
   },

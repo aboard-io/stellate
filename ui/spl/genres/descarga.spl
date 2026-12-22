@@ -17,18 +17,18 @@ let genre = {
     tom: [3, 6, 11, 14],
     rim: [0, 2, 5, 8, 10, 13],
     then: [{tom: [3, 6, 7, 11, 14, 15]}],
-    kit: "Jazz kit, sampled", level: -7, reverb: 19,
+    kit: "Jazz kit, sampled", level: -1, reverb: 19,
   },
-  bass: {player: "UPRIGHT", level: 11, reverb: 2},
+  bass: {player: "UPRIGHT", reverb: 2},
   chords: {
-    sound: "Grand piano, sampled", player: "PIANO", plays: "chords", level: -11, pan: 10,
+    sound: "Grand piano, sampled", player: "PIANO", plays: "chords", level: -1, pan: 10,
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", level: 4, pan: 15, reverb: 28,
+    sound: "Trumpet, sampled", player: "TRUMPET", level: 0, pan: 15, reverb: 28,
   },
   melody: {
     by: {riff: 3, line: 2}, solo: {line: 3, riff: 2}, notes: [5, 11], leaps: 34,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "congas"},
-  voice: {sound: "Trumpet, sampled", plays: "answers"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "congas", level: -4},
+  voice: {sound: "Trumpet, sampled", plays: "answers", level: -4},
 }

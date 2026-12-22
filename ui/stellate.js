@@ -1865,7 +1865,7 @@ function dress(song, t, m, g, gx, o, sound) {
   const softArch = archD === 'JAZZ_BOSSA' || archD === 'FOLK_COUNTRY_BLUES' || archD === 'CLASSICAL_ORCH' || archD === 'AMBIENT_DREAM';
   const clubArch = archD === 'HOUSE_ACID' || archD === 'TECHNO_RAVE' || archD === 'HIPHOP_LOFI' || archD === 'BREAKS_DNB';
   const drumBase = softArch ? 0.56 : (clubArch ? 0.66 : 0.62);
-  tr.level = clamp(Math.round((78 + ((g.trim || [])[m] || 0) * 0.4) * [drumBase * drumDrive, 0.55, padChair ? 0.55 : 1, 1][m]), 25, m === 0 ? 84 : 100);
+  tr.level = clamp(Math.round(78 * 10 ** (((g.trim || [])[m] || 0) / 40) * [drumBase * drumDrive, 0.55, padChair ? 0.55 : 1, 1][m]), 6, m === 0 ? 84 : 100);
   tr.sound = snd;
   if (m === 0) {
     const kit = named(PRESETS.kits, snd);

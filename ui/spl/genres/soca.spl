@@ -20,17 +20,17 @@ let genre = {
     rim: [],
     bell: [0, 2, 3, 5, 6, 8, 9, 11, 12, 14],
     then: [{snare: [6, 14]}],
-    level: 5, echo: 0, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
+    level: 0, echo: 0, reverb: 15, effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    sound: "Square bass", player: "BASS", level: 1, effect: {type: "warm", amount: 50, mix: 80},
+    sound: "Square bass", player: "BASS", level: 0, effect: {type: "warm", amount: 50, mix: 80},
   },
   chords: {
-    sound: "Brass section, sampled", player: "HORNS", plays: "chords", level: 3, pan: -12,
+    sound: "Brass section, sampled", player: "HORNS", plays: "chords", level: 0, pan: -12,
     echo: 15, reverb: 25, grows: none,
   },
   lead: {
-    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", in_thirds: true, level: 7,
+    sound: "Trumpet, sampled", player: "TRUMPET", phrases: "vary", in_thirds: true, level: 1,
     pan: 12, chorus: 0, echo: 15, reverb: 30, moves: none,
     grows: {type: "BBD", low: 8, high: 24},
   },
@@ -40,7 +40,7 @@ let genre = {
     notes: [5, 9], rests: 16, repeats: 46, phrases: {aaab: 3, abab: 2},
     chorus: {simpler: 3, new: 2},
   },
-  percussion: {sound: "World kit, sampled", plays: "bells"},
-  counter: {sound: "Brass section, sampled", plays: "stabs"},
+  percussion: {sound: "World kit, sampled", plays: "bells", level: -10},
+  counter: {sound: "Brass section, sampled", plays: "stabs", level: 4},
   style: {glue: 5},
 }

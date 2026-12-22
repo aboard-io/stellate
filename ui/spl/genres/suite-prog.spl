@@ -13,14 +13,11 @@ let genre = {
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [],
     then: [{kick: [0, 3, 8, 11, 14], snare: [4, 10, 12]}],
-    level: 0, reverb: 17,
+    reverb: 17,
   },
-  bass: {level: 7},
-  chords: {
-    sound: "Poly synth", player: "SYNTH", level: -13, pan: -2, reverb: 28, grows: none,
-  },
+  chords: {sound: "Poly synth", player: "SYNTH", pan: -2, reverb: 28, grows: none},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -17, pan: 11, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", level: -2, pan: 11, reverb: 37,
     grows: {type: "HALL 16", low: 4, high: 12},
   },
   bassline: {style: "walking continuo"},

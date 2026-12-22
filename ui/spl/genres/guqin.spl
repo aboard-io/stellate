@@ -14,13 +14,13 @@ let genre = {
   },
   drums: {plays: false, kit: "Hand drum kit, sampled", reverb: 9},
   bass: {
-    sound: "Swelling string drone", player: "DRONE STRING", level: -13, reverb: 21,
+    sound: "Swelling string drone", player: "DRONE STRING", level: -1, reverb: 21,
   },
   chords: {
-    sound: "Koto, sampled", player: "KOTO", plays: "line", level: 22, pan: -1, reverb: 39,
+    sound: "Koto, sampled", player: "KOTO", plays: "line", level: 2, pan: -1, reverb: 39,
   },
   lead: {
-    sound: "Koto, sampled", player: "KOTO", phrases: "pairs", sings: "ENKA", level: 28, dark: 2,
+    sound: "Koto, sampled", player: "KOTO", phrases: "pairs", sings: "ENKA", level: 2, dark: 2,
     pan: 4, chorus: 10, reverb: 47, moves: {shape: "vibrato", depth: 1},
   },
   bassline: {style: "gong"},

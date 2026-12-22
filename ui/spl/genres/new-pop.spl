@@ -15,16 +15,16 @@ let genre = {
     hat: [0, 1, 2, 4, 6, 8, 10, 12, 14],
     open_hat: [10],
     then: [{kick: [0, 3, 8]}],
-    kit: "Rhythm box kit", level: 11, reverb: 19,
+    kit: "Rhythm box kit", reverb: 19,
   },
   bass: {
-    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 26, reverb: 1,
+    sound: "Finger bass, sampled", player: "UPRIGHT", slides: false, level: 2, reverb: 1,
   },
   chords: {
     sound: "Poly synth", pan: -19, reverb: 36, grows: {type: "BBD", low: 8, high: 24},
   },
   lead: {
-    sound: {"Lead singer, sung": 5, "Alto sax, sampled": 1}, sings: "DEADPAN", level: -15,
+    sound: {"Lead singer, sung": 5, "Alto sax, sampled": 1}, sings: "DEADPAN", level: -1,
     pan: 15, reverb: 38, grows: none,
   },
   bassline: {style: "disco walk"},

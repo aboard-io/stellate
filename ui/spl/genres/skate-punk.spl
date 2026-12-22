@@ -11,13 +11,11 @@ let genre = {
     runs: 15, thirds: 20, chugs: none, fills: 25, half_time: none, double_time: 30,
     hurries: none, dirt: 20,
   },
-  drums: {level: 0, reverb: 2},
+  drums: {reverb: 2},
   beat: {style: "hard and simple"},
-  bass: {player: "BASS", level: 10, effect: {type: "fuzz", amount: 60, mix: 70}},
-  chords: {
-    sound: "Driven guitar, sampled", amp: "drive", level: 13, pan: -20, reverb: 13,
-  },
-  lead: {sings: "PUNK", level: -12, pan: 17, reverb: 21},
+  bass: {player: "BASS", effect: {type: "fuzz", amount: 60, mix: 70}},
+  chords: {sound: "Driven guitar, sampled", amp: "drive", pan: -20, reverb: 13},
+  lead: {sings: "PUNK", pan: 17, reverb: 21},
   bassline: {style: "melodic pop"},
   melody: {
     style: "pop punk", notes: [7, 10], held: 90, shape: {wave: 3, rises: 1}, leaps: 20,

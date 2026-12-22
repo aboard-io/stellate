@@ -13,21 +13,21 @@ let genre = {
     kick: [8],
     snare: [8],
     hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    level: 12, echo: 5, reverb: 18,
+    echo: 5, reverb: 18,
   },
-  bass: {sound: "Finger bass, sampled", level: 18, reverb: 1},
+  bass: {sound: "Finger bass, sampled", level: 2, reverb: 1},
   chords: {
-    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: -2, pan: -4, echo: 25,
+    sound: "Jazz organ, synth", player: "ORGAN", amp: none, level: 0, pan: -4, echo: 25,
     reverb: 31,
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", level: -4, pan: 0, echo: 25, reverb: 37,
+    sound: "Lead singer, sung", player: "SINGER", pan: 0, echo: 25, reverb: 37,
   },
   bassline: {style: "rocksteady"},
   melody: {
     style: "roots reggae", notes: [4, 8], held: 82, rests: 32, shape: {arch: 2, falls: 2},
     leaps: 28,
   },
-  voice: {sound: "Tenor duet, sung", plays: "thirds"},
+  voice: {sound: "Tenor duet, sung", plays: "thirds", level: -5},
   style: {mix: "REGGAE"},
 }

@@ -14,16 +14,16 @@ let genre = {
   drums: {
     hat: [{at: 2, chance: 50}, {at: 6, chance: 50}, {at: 10, chance: 50}, {at: 14, chance: 50}],
     bell: [0, 4, 8, 12],
-    kit: "Hand drum kit, sampled", level: -7, reverb: 26,
+    kit: "Hand drum kit, sampled", level: -1, reverb: 26,
   },
   beat: {style: "hand drums"},
-  bass: {sound: "Shamisen, sampled", player: "GONG", level: -4, reverb: 23},
+  bass: {sound: "Shamisen, sampled", player: "GONG", reverb: 23},
   chords: {
-    sound: "Fiddle, sampled", player: "FIDDLE", plays: "line", level: 1, dark: 1, pan: -9,
-    chorus: 20, echo: 10, reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
+    sound: "Fiddle, sampled", player: "FIDDLE", plays: "line", dark: 1, pan: -9, chorus: 20,
+    echo: 10, reverb: 31, moves: {shape: "tremolo", depth: 12, every: "1/8"},
   },
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: -12,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "long", sings: "ENKA", level: -1,
     dark: 2, pan: 25, echo: 15, reverb: 41,
   },
   bassline: {style: "drone and pulse"},
@@ -31,6 +31,6 @@ let genre = {
   melody: {
     style: "opera china", held: 92, range: [1, 12], shape: {falls: 5, late: 1}, leaps: 38,
   },
-  counter: {sound: "Violin, sampled", plays: "unison"},
+  counter: {sound: "Violin, sampled", plays: "unison", level: 2},
   style: {sound: "world", mix: "EAST ASIAN", glue: 2},
 }

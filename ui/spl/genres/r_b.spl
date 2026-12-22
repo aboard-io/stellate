@@ -15,15 +15,15 @@ let genre = {
     hat: [0, 3, 5, 8, 11, 14],
     rim: [{at: 8, chance: 30}],
     then: [{kick: [0, 6, 7, 11], snare: [4, 12]}],
-    kit: "Twelve-bit kit, sampled", level: 19, dark: 1, reverb: 24,
+    kit: "Twelve-bit kit, sampled", level: 2, dark: 1, reverb: 24,
   },
   bass: {
-    sound: {"Sub bass": 3, "Finger bass, sampled": 3}, player: "ACID", slides: true, level: 4,
+    sound: {"Sub bass": 3, "Finger bass, sampled": 3}, player: "ACID", slides: true, level: 0,
     reverb: 2,
   },
   chords: {
     sound: {"FM piano, sampled": 4, "Tine piano, FM": 2, "Chorus pad": 2}, player: "E.PIANO",
-    level: -3, pan: -8, reverb: 33, grows: none,
+    level: 0, pan: -8, reverb: 33, grows: none,
   },
   lead: {
     sings: "SOUL", pan: 17, reverb: 48, grows: {type: "HALL 16", low: 5, high: 14},

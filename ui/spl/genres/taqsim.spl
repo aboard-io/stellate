@@ -16,9 +16,9 @@ let genre = {
     then: none,
     plays: false, kit: "World kit, sampled", level: 0,
   },
-  bass: {sound: "Swelling string drone", level: -22, reverb: 25},
-  chords: {sound: "Violin, sampled", line: [], level: -18, pan: -15, reverb: 41},
-  lead: {sound: "Oud, sampled", phrases: "vary", level: 26, pan: 13, reverb: 49},
+  bass: {sound: "Swelling string drone", level: -2, reverb: 25},
+  chords: {sound: "Violin, sampled", line: [], pan: -15, reverb: 41},
+  lead: {sound: "Oud, sampled", phrases: "vary", pan: 13, reverb: 49},
   bassline: {style: "drone"},
   melody: {style: "maqam"},
 }

@@ -16,25 +16,25 @@ let genre = {
     open_hat: [],
     rim: [2, 5, 10, 13, 15],
     then: [{kick: [0, 3, 9]}],
-    with_bass: false, level: 9, dark: 1, echo: 35, reverb: 24,
+    with_bass: false, level: 1, dark: 1, echo: 35, reverb: 24,
     effect: {type: "warm", amount: 40, mix: 70},
   },
   bass: {
-    player: "UPRIGHT", level: 10, reverb: 2, effect: {type: "warm", amount: 55, mix: 90},
+    player: "UPRIGHT", level: 1, reverb: 2, effect: {type: "warm", amount: 55, mix: 90},
   },
   chords: {
-    sound: "Combo organ, synth", player: "PAD", level: -3, pan: -19, echo: 43, reverb: 41,
+    sound: "Combo organ, synth", player: "PAD", level: 0, pan: -19, echo: 43, reverb: 41,
     effect: {type: "phaser", amount: 50, mix: 90},
     moves: {shape: "tremolo", depth: 40, every: "1/8"},
     grows: {type: "CLOUD", low: 10, high: 28},
   },
   lead: {
-    sound: "Lead singer, sung", sings: "AIRY", level: -11, pan: 19, chorus: 0, echo: 60,
+    sound: "Lead singer, sung", sings: "AIRY", level: -1, pan: 19, chorus: 0, echo: 60,
     reverb: 52, moves: {shape: "vibrato", depth: 1},
   },
   comping: {style: "sampled chord"},
   melody: {
     style: "sampled loop", by: {riff: 2, tones: 1, song: 1}, held: 90, rests: 40,
   },
-  percussion: {sound: "Hand drum kit, sampled", plays: "shaker"},
+  percussion: {sound: "Hand drum kit, sampled", plays: "shaker", level: 8},
 }

@@ -18,17 +18,15 @@ let genre = {
     open_hat: [10],
     tom: [],
     then: none,
-    kit: "Club kit", level: 4, reverb: 17, effect: {type: "warm", amount: 40, mix: 80},
+    kit: "Club kit", reverb: 17, effect: {type: "warm", amount: 40, mix: 80},
   },
   bass: {
-    sound: "Ladder bass", player: "ACID", slides: true, level: 4, reverb: 3,
+    sound: "Ladder bass", player: "ACID", slides: true, reverb: 3,
     effect: {type: "warm", amount: 40, mix: 90},
   },
-  chords: {
-    sound: "Poly synth", player: "SYNTH", level: -16, echo: 30, reverb: 41, grows: none,
-  },
+  chords: {sound: "Poly synth", player: "SYNTH", echo: 30, reverb: 41, grows: none},
   lead: {
-    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -16,
+    sound: "Lead singer, sung", player: "SINGER", phrases: "vary", in_thirds: false, level: -1,
     pan: 3, echo: 38, reverb: 40, effect: {type: "warm", amount: 40, mix: 70},
     grows: {type: "DIODE CLIP", low: 4, high: 16},
   },
