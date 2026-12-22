@@ -1,32 +1,37 @@
-# EURODISCO, DISCO · 124 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js eurodisco
-use "genres"
-use "grooves"
-
-genre("EURODISCO", "FUNK")
-tradition("DISCO")
-tempo(124, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("E", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("DANCE", 8)
-verse("I I VI VI IV IV V V")
-chorus("I I VI VI IV IV V V")
-bridge(cycle("UP45"))
-
-drums(drums_nu_jazz())
-themes([".......15.1....1", "..1...7...5...7.", "1....11.131...3."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 9, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 16, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -10, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1977, "Munich", "stellate")
-placed(0.5506, 0.5727, "parents", ["FUNK", "RETROFUNKPOP", "BLOCKPARTY", "AMENBREAK", "GO-GO", "FUNK ROCK"])
+# EURODISCO
+let genre = {
+  name: "EURODISCO", from: "DISCO", place: "Munich", tempo: 124,
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 6, 6, 4, 4, 5, 5], chorus: [1, 1, 6, 6, 4, 4, 5, 5],
+    bridge: [4, 4, 5, 5], held: false,
+  },
+  form: {bars: 8, even: true},
+  drums: {
+    snare: [4, 12],
+    clap: [],
+    hat: [2, 6, 10, 14],
+    open_hat: [],
+    with_bass: true, kit: "CLUB", reverb: 14, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "SLAP BASS", player: "UPRIGHT",
+    line: [[7, 1, 1], [8, 5, 1], [10, 1, 1], [15, 1, 1]],
+    level: 9, effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    sound: "CLAV", player: "PAD",
+    line: [[2, 1, 1], [6, 7, 1], [10, 5, 1], [14, 7, 1]],
+    level: 16, dark: 1, pan: -12, chorus: 0, echo: 8, reverb: 25,
+    effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [9, 3, 1], [10, 1, 1], [14, 3, 1]],
+    in_thirds: false, level: -10, pan: 25, echo: 25, reverb: 24,
+    effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  style: {glue: 4},
+}

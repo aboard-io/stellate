@@ -1,48 +1,38 @@
 # BREAKBEAT: a drummer's break at 136, not a machine's four: the kick on one and doubled after three, the snare on
 # two and four with a push into the next bar. An acid bass circles the root, a string pad holds, a sync lead falls
-# 5 3 1. One chord, Dorian, in A. A family of its own.
-# Run from an empty machine: node tools/genres.js breakbeat
-use "genres"
-use "grooves"
-
-genre("BREAKBEAT", "")
-tradition("BREAKS")
-tempo(136, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 6, 18)
-key("A", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("DANCE", 16)
-
-# the changes: it sits on the one, and lifts in the chorus
-verse(cycle("ONE"))                     # I I I I
-chorus(cycle("MINVAMP"))                # I I VI V
-bridge(cycle("ONE"))
-
-# the drummer's bar
-#          1   2   3   4
-lane("K", "x.......xx......")
-lane("S", "....x.......x..x")
-lane("H", "x.x.x.xxx.x.x.x.")
-
-# the themes
-#         1   2   3   4
-bassline("1..1..1.6..4..5.")
-comp(    "1---------------")
-tune(    "5---3---1-2-3---")
-
-# the band
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("ANALOG:ACID", "BASS", 0, 9, 0)
-chair3("ANALOG:PWM STR", "STRINGS", "SYNTH", "STAB", -17, 0)
-lead("TRIO:SYNC LEAD", "SYNTH", "SYNTH", "LONG", "NONE", -4, 0)
-
-# each one's colour: insert, amount, mix; chorus, delay, reverb; LFO, depth, division; pan
-colour(0, "HARD", 40, 60, 0, 0, 15, "NONE", 0, "FREE", 0)       # the kit driven hard
-colour(1, "SOFT", 55, 90, 0, 0, 0, "WOB", 25, "2BAR", 0)        # the bass's filter opening over two bars
-colour(2, "PHASR", 40, 70, 20, 20, 50, "NONE", 0, "FREE", -14)
-colour(3, "FLANG", 30, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 6, ["LOCK"])                # the bass locked to the kick
-
-began(1990, "London", "common")
-placed(0.2766, 0.5041, "near BREAKBEAT", ["BIG BEAT", "AMENBREAK", "DRUM+BASS", "GRIME", "FUNK CARIOCA", "ELECTRO"])
+# 5 3 1. One chord, Dorian, in A.
+let genre = {
+  name: "BREAKBEAT", from: "AMENBREAK", year: 1990, place: "London", dated: "common",
+  feel: {swing: 50, loose: false},
+  key: "A", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [1, 1, 1, 1], chorus: [1, 1, 6, 5], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "dance", bars: 16, even: false},
+  drums: {
+    kick: [0, 8, 9],
+    snare: [4, 12, 15],
+    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
+    level: 1, reverb: 15, effect: {type: "hard", amount: 40, mix: 60},
+  },
+  bass: {
+    sound: "ACID BOX", player: "BASS",
+    line: [[0, 1, 1], [3, 1, 1], [6, 1, 1], [8, 6, 1], [11, 4, 1], [14, 5, 1]],
+    level: 9, reverb: 0, effect: {type: "warm", amount: 55, mix: 90},
+    moves: {shape: "wobble", depth: 25, every: "2 bars"},
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[0, 1, 16]],
+    level: -17, dark: 0, pan: -14, chorus: 20, echo: 20, reverb: 50,
+    effect: {type: "phaser", amount: 40, mix: 70}, moves: none, grows: none,
+  },
+  lead: {
+    sound: "SYNC LEAD", player: "SYNTH",
+    line: [[0, 5, 4], [4, 3, 4], [8, 1, 2], [10, 2, 2], [12, 3, 4]],
+    phrases: "long", level: -4, pan: 12, echo: 40, reverb: 40,
+    effect: {type: "flanger", amount: 30, mix: 70},
+    grows: {type: "DIODE CLIP", low: 6, high: 18},
+  },
+  style: {glue: 6},
+}

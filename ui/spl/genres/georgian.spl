@@ -1,32 +1,28 @@
-# GEORGIAN, GEORGIAN VOCAL · 76 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js georgian
-use "genres"
-use "grooves"
-
-genre("GEORGIAN", "CHORALE")
-tradition("GEORGIAN VOCAL")
-tempo(76, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1345.45.4-..6.43", "1...1-......3...", "4455--52--.2-342"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:BASS SINGERS", "BASS SINGERS", 0, -12, 0)
-chair3("PATCH:CHOIR 4", "CHOIR 4", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -18, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1966, "Tbilisi", "stellate")
-placed(0.4557, 0.572, "near CHORALE", ["CHORALE", "GREGORIAN", "WINCHESTER", "ORGANUM", "STICHERON", "SEANNOS"])
+# GEORGIAN
+let genre = {
+  name: "GEORGIAN", group: "GEORGIAN VOCAL", year: 1966, place: "Tbilisi", tempo: 76, key: "G",
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1], bridge: [1, 5, 6, 4],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", even: true},
+  drums: {plays: false, kit: "PERC", reverb: 23},
+  bass: {
+    sound: "BASS SINGERS", player: "BASS SINGERS",
+    line: [[0, 1, 1], [1, 3, 1], [2, 4, 1], [3, 5, 1], [5, 4, 1], [6, 5, 1], [8, 4, 2], [12, 6, 1], [14, 4, 1], [15, 3, 1]],
+    level: -12, reverb: 41,
+  },
+  chords: {
+    sound: "CHOIR 4", player: "CHOIR 4",
+    line: [[0, 1, 1], [4, 1, 2], [12, 3, 1]],
+    level: -10, reverb: 52,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 4, 1], [1, 4, 1], [2, 5, 1], [3, 5, 3], [6, 5, 1], [7, 2, 3], [11, 2, 2], [13, 3, 1], [14, 4, 1], [15, 2, 1]],
+    phrases: "pairs", in_thirds: true, sings: "BASS LEAD", level: -18, pan: 1, chorus: 10,
+    reverb: 59, moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {sound: "choral", mix: "BALKAN", band: "classical orch", glue: 2},
+}

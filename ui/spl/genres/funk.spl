@@ -1,32 +1,37 @@
-# FUNK · 100 BPM, swung 30, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js funk
-use "genres"
-use "grooves"
-
-genre("FUNK", "")
-tradition("FUNK")
-tempo(100, 30)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("E", "DOR", "DOR")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("BOOM"))
-bridge(cycle("UP45"))
-
-drums({K: "x.....x..x......", S: "....X..x....X..x", H: "x.xxx.xxx.xxx.xx"})
-themes(themes_funk())
-
-drummer("DRUM:DRUM KIT", "STD", -11, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, -16, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 1)
-lead("TRIO:SYNC LEAD", "SYNTH", "SYNTH", "HOLD", "WAH", -13, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1967, "Cincinnati", "stellate")
-placed(0.7411, 0.5882, "map", ["PSYCH SOUL 2", "CONSCIOUS", "ALT HIP-HOP", "JAZZ RAP", "PROG SOUL", "RETROFUNKPOP", "BLUE-EYED", "SONGWRITER", "EURODISCO", "AMENBREAK", "BLOCKPARTY", "PSYCH FUNK", "NEW ORLEANS", "DEEP FUNK", "JAZZ-FUNK", "GO-GO", "ACID JAZZ", "FUNK ROCK"])
+# FUNK
+let genre = {
+  name: "FUNK", from: "SOUL", group: "FUNK", year: 1967, place: "Cincinnati", dated: "stellate",
+  tempo: 100,
+  feel: {swing: 58},
+  key: "E", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "ninths", verse: [1, 1, 1, 1], chorus: [1, 1, 4, 4], held: false, lean: false,
+  },
+  form: {even: true},
+  drums: {
+    kick: [0, 6, 9],
+    snare: [{at: 4, hard: true}, 7, {at: 12, hard: true}, 15],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    kit: "STANDARD", level: -11, reverb: 10, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "FINGER BASS", player: "FINGER BASS",
+    line: [[0, 1, 1], [2, 1, 1], [3, 7, 1], [6, 8, 1], [8, 1, 1], [10, 1, 1], [11, 5, 1], [13, 8, 1]],
+    level: -16, effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    sound: "WAH GUITAR", player: "GUITAR",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    amp: "wah", level: 18, dark: 1, pan: -12, chorus: 0, reverb: 20,
+    effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"}, grows: none,
+  },
+  lead: {
+    sound: "SYNC LEAD", player: "SYNTH",
+    line: [[0, 1, 2], [3, 3, 1], [5, 1, 1], [8, 5, 2], [10, 4, 2], [12, 3, 1]],
+    in_thirds: false, level: -13, dark: 0, pan: 12, echo: 25, reverb: 25,
+    effect: {type: "warm", amount: 60, mix: 90}, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  style: {sound: "funk", mix: "FUNK"},
+}

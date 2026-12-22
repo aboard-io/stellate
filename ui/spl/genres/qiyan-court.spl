@@ -1,31 +1,29 @@
-# QIYAN COURT, ARAB MAQAM · 72 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js qiyan-court
-use "genres"
-use "grooves"
-
-genre("QIYAN COURT", "FADO")
-tradition("ARAB MAQAM")
-tempo(72, 0)
-meter("4/4")
-key("E", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_fado())
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 18, 0)
-chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 27, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -20, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "NOKIT"])
-
-began(705, "Medina", "stellate")
-placed(0.2011, 0.9303, "near FADO", ["FADO", "VERISMO", "ZAJAL", "SHOW TUNE", "MUSIKDRAMA", "OPERETTA"])
+# QIYAN COURT
+let genre = {
+  name: "QIYAN COURT", group: "ARAB MAQAM", year: 705, place: "Medina", tempo: 72,
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true,
+  },
+  form: {plan: "arc"},
+  drums: {plays: false, kit: "WORLD PERC", level: -4, reverb: 14},
+  bass: {
+    sound: "DRONE STRING", player: "DRONE STRING",
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 18, reverb: 28,
+  },
+  chords: {
+    sound: "OUD", player: "OUD",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 3, 1]],
+    plays: "line", level: 27, dark: 1, pan: -26, reverb: 35,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 4], [4, 4, 2], [6, 3, 2], [8, 2, 4], [12, 1, 4]],
+    phrases: "long", sings: "MAQAM", level: -20, pan: 21, echo: 10, reverb: 38,
+    moves: {shape: "vibrato", depth: 2},
+  },
+  style: {sound: "early", mix: "ARABIC", band: "folk country blues", glue: 3},
+}

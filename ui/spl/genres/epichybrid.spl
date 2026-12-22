@@ -1,32 +1,33 @@
-# EPICHYBRID, FILM SCORE · 112 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js epichybrid
-use "genres"
-use "grooves"
-
-genre("EPICHYBRID", "CITY POP")
-tradition("FILM SCORE")
-tempo(112, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x.......x.......", T: four()})
-themes([".15.1.843-..8.3-", "..3...5...3...1.", "1153-5-1-1..51.1"])
-
-drummer("DRUM:DEEP KIT", "DEEP", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", 6, 0)
-lead("ANALOG:CLARINET", "COR", "HORN", "VARY", "NONE", -11, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(2010, "Santa Monica", "stellate")
-placed(0.3408, 0.657, "parents", ["CITY POP", "VERSAILLES", "CANTOPOP", "BAROQUE POP", "TROPICALIA", "DUSSELDORF"])
+# EPICHYBRID
+let genre = {
+  name: "EPICHYBRID", from: "DRAMASCORE", year: 2010, place: "Santa Monica", tempo: 112,
+  feel: {loose: true},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    chorus: [1, 6, 3, 7], bridge: [4, 6, 7, 1], held: false, lean: true, split: true,
+  },
+  drums: {
+    kick: [0, 8],
+    tom: [0, 4, 8, 12],
+    rim: [],
+    level: -2, echo: 0, reverb: 29, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    line: [[1, 1, 1], [2, 5, 1], [4, 1, 1], [6, 8, 1], [7, 4, 1], [8, 3, 2], [12, 8, 1], [14, 3, 2]],
+    level: 26, reverb: 10, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "CHORUS PAD",
+    line: [[2, 3, 1], [6, 5, 1], [10, 3, 1], [14, 1, 1]],
+    level: 6, pan: -12, chorus: 30, echo: 10, reverb: 38,
+    effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: "FRENCH HORN", player: "COR",
+    line: [[0, 1, 1], [1, 1, 1], [2, 5, 1], [3, 3, 2], [5, 5, 2], [7, 1, 2], [9, 1, 1], [12, 5, 1], [13, 1, 1], [15, 1, 1]],
+    phrases: "vary", level: -11, dark: 1, pan: 15, chorus: 30, echo: 15, reverb: 45,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {band: "synth pop wave", glue: 4},
+}

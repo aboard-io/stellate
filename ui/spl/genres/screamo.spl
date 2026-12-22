@@ -1,32 +1,27 @@
-# SCREAMO, HARDCORE PUNK · 152 BPM, straight, 4/4, in G PHR.
-# Run from an empty machine: node tools/genres.js screamo
-use "genres"
-use "grooves"
-
-genre("SCREAMO", "PUNK")
-tradition("HARDCORE PUNK")
-tempo(152, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 8, 22)
-key("G", "PHR", "PHR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I II II")
-chorus("I I II II")
-bridge(cycle("FOUR"))
-
-drums({K: "x.x...x.x.x...x.", S: backbeat(), H: sixteenths()})
-themes(["111111148.4.6...", "1...............", "32.....13.23.1.."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 8, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -6, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -17, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1994, "San Diego", "stellate")
-placed(0.5388, 0.7006, "parents", ["PUNK", "SKATE PUNK", "PROG METAL", "METALCORE", "INDUS METAL", "BLACK METAL"])
+# SCREAMO
+let genre = {
+  name: "SCREAMO", from: "HARDCORE", year: 1994, place: "San Diego", tempo: 152,
+  tune_scale: "phrygian",
+  harmony: {
+    follow: "degree", verse: [1, 1, 2, 2], chorus: [1, 1, 2, 2], bridge: [1, 5, 6, 4],
+  },
+  drums: {
+    kick: [0, 2, 6, 8, 10, 14],
+    snare: [4, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    level: 3, reverb: 9,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 1, 1], [5, 1, 1], [6, 1, 1], [7, 4, 1], [8, 8, 1], [10, 4, 1], [12, 6, 1]],
+    level: 8,
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "PAD",
+    line: [[0, 1, 1]],
+    amp: none, level: -6, pan: -17, reverb: 19,
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 2, 1], [7, 1, 1], [8, 3, 1], [10, 2, 1], [11, 3, 1], [13, 1, 1]],
+    level: -17, pan: -1, reverb: 19,
+  },
+}

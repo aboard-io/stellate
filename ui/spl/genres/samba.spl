@@ -1,32 +1,33 @@
-# SAMBA, BRAZILIAN · 100 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js samba
-use "genres"
-use "grooves"
-
-genre("SAMBA", "")
-tradition("BRAZILIAN")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("C", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("JAZZ"))
-bridge(cycle("UP45"))
-
-drums({K: "........x.......", R: "x.x..x.x.x..x.x.", H: sixteenths()})
-themes(themes_samba())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "BASS", 0, 22, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 28, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NYLON", -26, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 10, 30, "NONE", 0, "FREE", -14)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 2, "FREE", 12)
-rules(0, 0, 3, ["HUMAN", "SQUARE"])
-
-began(1939, "Rio de Janeiro", "stellate")
-placed(0.384, 0.6519, "map", ["KIZOMBA", "FORRO", "MAXIXE", "LUNDU", "CHORO", "BOSSA"])
+# SAMBA
+let genre = {
+  name: "SAMBA", from: "MAXIXE", year: 1939,
+  feel: {swing: 53},
+  key: "C",
+  harmony: {
+    voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 2, 5, 3, 6, 2, 5], held: false,
+    lean: false,
+  },
+  form: {even: true},
+  drums: {
+    kick: [8],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [0, 2, 5, 7, 9, 12, 14],
+    level: 0, dark: 0, reverb: 20,
+  },
+  bass: {
+    sound: "FINGER BASS", player: "BASS",
+    line: [[0, 1, 2], [4, 5, 2], [8, 1, 2], [12, 5, 2]],
+    level: 22, reverb: 0, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    line: [[2, 3, 1], [5, 3, 1], [7, 3, 1], [10, 3, 1], [13, 3, 1], [15, 3, 1]],
+    amp: "nylon", level: 28, dark: 0, pan: -14, echo: 10, reverb: 30,
+    effect: {type: "chorus", amount: 40, mix: 60},
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 3, 2], [4, 5, 2], [6, 6, 2], [8, 5, 4], [12, 3, 4]],
+    in_thirds: false, level: -26, dark: 0, pan: 12, reverb: 35,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {band: "dub reggae latin", glue: 3},
+}

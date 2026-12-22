@@ -1,32 +1,31 @@
-# PALM-WINE, WEST AFRICAN · 96 BPM, swung 82, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js palm_wine
-use "genres"
-use "grooves"
-
-genre("PALM-WINE", "COUNTRY")
-tradition("WEST AFRICAN")
-tempo(96, 82)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I I V")
-chorus("I I I V")
-bridge(cycle("UP45"))
-
-drums({H: eighths(), R: spread(6, 16, 0)})
-themes(["...5-6.....4.451", "......1...1...1.", "1...2123-3..2..."])
-
-drummer("DRUM:DRUM KIT", "STD", 6, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -14, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1950, "Freetown", "stellate")
-placed(0.4012, 0.4741, "near COUNTRY", ["COUNTRY", "CATALAN", "SON CUBANO", "DANZON", "CUBAN RUMBA", "LUNDU"])
+# PALM-WINE
+let genre = {
+  name: "PALM-WINE", group: "WEST AFRICAN", year: 1950, place: "Freetown", tempo: 96,
+  feel: {swing: 71, loose: true},
+  key: "G",
+  harmony: {
+    verse: [1, 1, 1, 5], chorus: [1, 1, 1, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 8, 11, 14],
+    kit: "PERC", level: 6, dark: 1, reverb: 20,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[3, 5, 2], [5, 6, 1], [11, 4, 1], [13, 4, 1], [14, 5, 1], [15, 1, 1]],
+    level: 13,
+  },
+  chords: {
+    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    line: [[6, 1, 1], [10, 1, 1], [14, 1, 1]],
+    amp: "nylon", level: 29, dark: 1, pan: -10, reverb: 13,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [4, 2, 1], [5, 1, 1], [6, 2, 1], [7, 3, 2], [9, 3, 1], [12, 2, 1]],
+    in_thirds: true, sings: "AFRO", level: -14, dark: 1, pan: 9, echo: 15, reverb: 37,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "world", mix: "AFRO", band: "folk country blues"},
+}

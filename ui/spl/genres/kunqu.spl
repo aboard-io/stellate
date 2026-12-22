@@ -1,31 +1,28 @@
-# KUNQU, CHINESE OPERA · 72 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js kunqu
-use "genres"
-use "grooves"
-
-genre("KUNQU", "GAMELAN")
-tradition("CHINESE OPERA")
-tempo(72, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums(drums_kunqu())
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", 19, 1)
-bass("FM6:BELL", "GONG", 0, 0, 0)
-chair3("PATCH:FLUTE", "FLUTE", "HORN", "LINE", 31, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -10, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1598, "Suzhou", "stellate")
-placed(0.133, 0.9402, "near GAMELAN", ["GAMELAN", "SIZHU", "PEKING OPERA", "HUI OPERA", "ESTAMPIE", "QINQIANG"])
+# KUNQU
+let genre = {
+  name: "KUNQU", group: "CHINESE OPERA", year: 1598, place: "Suzhou", tempo: 72,
+  feel: {swing: 52},
+  tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "arc"},
+  drums: {
+    hat: [4, 12],
+    rim: [0, 8],
+    kit: "PERC", level: 19, dark: 1, reverb: 26,
+  },
+  bass: {sound: "GONG", player: "GONG", line: [[0, 1, 8], [8, 5, 8]], reverb: 23},
+  chords: {
+    sound: "FLUTE", player: "FLUTE",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    plays: "line", level: 31, dark: 1, pan: -7, chorus: 20, echo: 10, reverb: 36,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 2], [2, 7, 2], [4, 8, 2], [6, 7, 2], [8, 5, 2], [10, 4, 2], [12, 3, 2], [14, 4, 2]],
+    phrases: "long", sings: "ENKA", level: -10, dark: 2, pan: 4, echo: 15, reverb: 39,
+  },
+  style: {sound: "world", mix: "EAST ASIAN", band: "classical orch", glue: 2},
+}

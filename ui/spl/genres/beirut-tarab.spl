@@ -1,31 +1,21 @@
-# BEIRUT TARAB, ARAB MAQAM · 92 BPM, straight, 4/4, in C HIJAZ.
-# Run from an empty machine: node tools/genres.js beirut-tarab
-use "genres"
-use "grooves"
-
-genre("BEIRUT TARAB", "GAMELAN")
-tradition("ARAB MAQAM")
-tempo(92, 0)
-meter("4/4")
-key("C", "HIJAZ", "HIJAZ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x...x.....", S: backbeat()})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 20, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", -10, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -8, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1957, "Beirut", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "MUWASHSHAH", "LAUTARI", "SHAABI", "TARAB", "NUBA"])
+# BEIRUT TARAB
+let genre = {
+  name: "BEIRUT TARAB", from: "TARAB", year: 1957, place: "Beirut", tempo: 92, scale: "hijaz",
+  tune_scale: "hijaz",
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [],
+    rim: [],
+    reverb: 23,
+  },
+  bass: {level: 20},
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS", level: -10, pan: -21, reverb: 36,
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 4, 2], [4, 2, 2], [6, 1, 2], [8, -1, 2], [10, 1, 2], [12, 2, 2], [14, 4, 2]],
+    pan: 2, reverb: 34,
+  },
+}

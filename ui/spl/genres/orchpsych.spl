@@ -1,32 +1,24 @@
-# ORCHPSYCH, PSYCHEDELIA · 122 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js orchpsych
-use "genres"
-use "grooves"
-
-genre("ORCHPSYCH", "CITY POP")
-tradition("PSYCHEDELIA")
-tempo(122, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V VI")
-chorus("I IV V VI")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: backbeat(), H: "x...x...x...x.x."})
-themes(["5688-8.1.1--5...", "..5.......6...6.", "331..5...33..353"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 24, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", 0, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1999, "Oklahoma City", "stellate")
-placed(0.4167, 0.5248, "parents", ["CITY POP", "MERSEYBEAT", "CHAMBER POP", "MANILA SOUND", "PSYCH POP", "BEAT GROUP"])
+# ORCHPSYCH
+let genre = {
+  name: "ORCHPSYCH", from: "PSYCH POP", year: 1999, place: "Oklahoma City", tempo: 122,
+  harmony: {verse: [1, 4, 5, 6], chorus: [1, 4, 5, 6]},
+  drums: {
+    hat: [0, 4, 8, 12, 14],
+    rim: [],
+    level: 1, reverb: 16,
+  },
+  bass: {
+    line: [[0, 5, 1], [1, 6, 1], [2, 8, 1], [3, 8, 2], [5, 8, 1], [7, 1, 1], [9, 1, 3], [12, 5, 1]],
+    level: 24, reverb: 0,
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[2, 5, 1], [10, 6, 1], [14, 6, 1]],
+    amp: none, level: 0, dark: 0, pan: -16, reverb: 34, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 1], [1, 3, 1], [2, 1, 1], [5, 5, 1], [9, 3, 1], [10, 3, 1], [13, 3, 1], [14, 5, 1], [15, 3, 1]],
+    level: -15, pan: 0, reverb: 39, grows: none,
+  },
+}

@@ -1,32 +1,25 @@
-# POWER METAL, METAL · 140 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js power-metal
-use "genres"
-use "grooves"
-
-genre("POWER METAL", "PUNK")
-tradition("METAL")
-tempo(140, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI III VII I III VII I")
-chorus("I VI III VII I III VII I")
-bridge(cycle("FOUR"))
-
-drums({K: "x.xx..x.x.xx..x.", S: backbeat(), H: eighths()})
-themes(["1.14.11.14...16.", "1.......5...1...", ".2123.21-..2--1."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -16, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1985, "Hamburg", "stellate")
-placed(0.5898, 0.7845, "parents", ["PUNK", "SPEED METAL", "NWOBHM", "HARDCORE", "THRASH METAL", "PROG METAL"])
+# POWER METAL
+let genre = {
+  name: "POWER METAL", from: "NWOBHM", year: 1985, place: "Hamburg", tempo: 140,
+  harmony: {
+    follow: "degree", verse: [1, 6, 3, 7, 1, 3, 7, 1], chorus: [1, 6, 3, 7, 1, 3, 7, 1],
+    bridge: [1, 5, 6, 4],
+  },
+  drums: {
+    kick: [0, 2, 3, 6, 8, 10, 11, 14],
+    level: 3,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [3, 4, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [9, 4, 1], [13, 1, 1], [14, 6, 1]],
+    level: 13, reverb: 0,
+  },
+  chords: {
+    sound: "FUZZ GUITAR", player: "GUITAR",
+    line: [[0, 1, 1], [8, 5, 1], [12, 1, 1]],
+    amp: "fuzz", level: 15, pan: -4, reverb: 16, grows: none,
+  },
+  lead: {
+    line: [[1, 2, 1], [2, 1, 1], [3, 2, 1], [4, 3, 1], [6, 2, 1], [7, 1, 2], [11, 2, 3], [14, 1, 1]],
+    level: -16, pan: 4, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+}

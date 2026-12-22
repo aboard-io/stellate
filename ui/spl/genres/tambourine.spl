@@ -1,32 +1,26 @@
-# TAMBOURINE, SOUL · 126 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js tambourine
-use "genres"
-use "grooves"
-
-genre("TAMBOURINE", "")
-tradition("SOUL")
-tempo(126, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("A#", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.x.....", S: four(), C: four(), H: eighths()})
-themes(["1..3.5.8..5.3.1.", "....5---....5---", "3-5-6-5---3-2-1-"])
-
-drummer("DRUM:DRUM KIT", "STD", -4, 0)
-bass("PHYS:PLUCK", "BASS", 0, 18, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -17, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -22, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 30, "NONE", 0, "FREE", -10)
-colour(3, "OFF", 0, 0, 15, 15, 40, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1959, "New Orleans", "common")
-placed(0.4407, 0.4897, "near TAMBOURINE", ["DETROIT SOUL", "PHILLYSOUL", "BLUE-EYED", "SOUL", "PROG SOUL", "PSYCH SOUL 2"])
+# TAMBOURINE
+let genre = {
+  name: "TAMBOURINE", from: "SOUL", place: "New Orleans", tempo: 126,
+  feel: {swing: 54},
+  key: "A#",
+  drums: {
+    kick: [0, 8, 10],
+    snare: [0, 4, 8, 12],
+    clap: [0, 4, 8, 12],
+    with_bass: false, level: -4, reverb: 25, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS",
+    line: [[0, 1, 1], [3, 3, 1], [5, 5, 1], [7, 8, 1], [10, 5, 1], [12, 3, 1], [14, 1, 1]],
+    level: 18, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "GRAND PIANO", player: "PIANO", level: -17, chorus: 0, echo: 10, effect: none,
+    moves: none, grows: none,
+  },
+  lead: {
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 4], [10, 3, 2], [12, 2, 2], [14, 1, 2]],
+    level: -22, chorus: 15, echo: 15, reverb: 40, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+}

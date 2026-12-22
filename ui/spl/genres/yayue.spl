@@ -1,31 +1,34 @@
-# YAYUE, CHINESE · 70 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js yayue
-use "genres"
-use "grooves"
-
-genre("YAYUE", "AMBIENT")
-tradition("CHINESE")
-tempo(70, 0)
-meter("4/4")
-key("D", "ION", "PMAJ")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({R: "x..............."})
-themes(themes_ambient())
-
-drummer("DRUM:DRUM KIT", "STD", 13, 0)
-bass("ANALOG:SOFT PAD", "DRONE", 0, -12, 0)
-chair3("FM6:FLUTE", "PANPIPE", "HORN", "LINE", -37, 0)
-lead("FM6:BELL", "BELLS", "KEYS", "LONG", "NONE", 11, 2)
-colour(0, "OFF", 0, 0, 0, 60, 90, "NONE", 0, "FREE", 0)
-colour(1, "CHOR", 60, 100, 0, 0, 60, "NONE", 0, "FREE", 0)
-colour(2, "FLANG", 30, 80, 40, 30, 90, "WOB", 25, "4BAR", -15)
-colour(3, "OFF", 0, 0, 0, 75, 100, "VIB", 1, "FREE", 15)
-rules(1, 0, 2, [])
-
-began(-433, "Suizhou", "stellate")
-placed(0.0048, 0.8878, "near AMBIENT", ["AMBIENT", "DRONE", "GAGAKU", "TAPEMUSIC", "NORDIC SCORE", "POST-ROCK"])
+# YAYUE
+let genre = {
+  name: "YAYUE", group: "CHINESE", year: -433, place: "Suizhou", tempo: 70,
+  feel: {swing: 52},
+  key: "D", tune_scale: "penta major",
+  harmony: {
+    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1],
+    bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "arc"},
+  drums: {
+    rim: [0],
+    kit: "PERC", level: 13, echo: 60, reverb: 58,
+  },
+  bass: {
+    sound: "DRONE STRING", player: "DRONE",
+    line: [[0, 1, 4], [4, 1, 4], [8, 5, 4], [12, 1, 4]],
+    level: -12, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
+  },
+  chords: {
+    sound: "PAN FLUTE", player: "PANPIPE",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    plays: "line", level: -37, pan: -28, chorus: 40, echo: 30, reverb: 55,
+    effect: {type: "flanger", amount: 30, mix: 80},
+    moves: {shape: "wobble", depth: 25, every: "4 bars"},
+  },
+  lead: {
+    sound: "TUBULAR BELLS", player: "BELLS",
+    line: [[0, 1, 2], [2, 5, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 1, 4], [14, 2, 2]],
+    phrases: "long", sings: "ENKA", level: 11, dark: 2, pan: 12, echo: 75, reverb: 60,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "EAST ASIAN", band: "ambient dream", glue: 2},
+}

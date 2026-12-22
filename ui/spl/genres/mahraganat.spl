@@ -1,31 +1,31 @@
-# MAHRAGANAT, ARAB POP · 108 BPM, straight, 4/4, in C# PHR.
-# Run from an empty machine: node tools/genres.js mahraganat
-use "genres"
-use "grooves"
-
-genre("MAHRAGANAT", "TRAP")
-tradition("ARAB POP")
-tempo(108, 0)
-meter("4/4")
-key("C#", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.......", S: "..x.x.....x.x.x.", H: sixteenths()})
-themes(themes_trap())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 16, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "LINE", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 40, 40, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
-rules(1, 0, 6, ["ROLLS", "SQUARE"])
-
-began(2021, "Cairo", "stellate")
-placed(0.6109, 0.6512, "parents", ["TRAP", "AL JEEL", "SHAABI", "CRUNK", "WHISPER RAP", "CONSCIOUS"])
+# MAHRAGANAT
+let genre = {
+  name: "MAHRAGANAT", from: "AL JEEL", year: 2021, tempo: 108,
+  feel: {swing: 52},
+  key: "C#", scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [1, 1, 7, 7], chorus: [1, 7, 6, 7],
+    bridge: [6, 6, 1, 1],
+  },
+  form: {bars: 8, even: true},
+  drums: {
+    clap: [],
+    rolls: true, kit: "BOOM", reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "BOOM SUB",
+    line: [[0, 1, 10], [10, 1, 3], [13, -1, 3]],
+    level: 14, reverb: 1, effect: {type: "warm", amount: 50, mix: 70},
+  },
+  chords: {
+    sound: "SOFT PAD", player: "PAD",
+    line: [[0, 5, 1], [2, 3, 1], [4, 1, 1], [6, 3, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    plays: "line", level: -1, pan: -13, chorus: 0, echo: 25, reverb: 33, effect: none,
+  },
+  lead: {
+    line: [[4, 5, 2], [6, 4, 2], [8, 3, 4], [12, 1, 4]],
+    phrases: "vary", in_thirds: false, sings: "RAP", level: -12, pan: 6, echo: 25, reverb: 34,
+    effect: none, moves: {shape: "vibrato", depth: 2}, grows: none,
+  },
+  style: {sound: "trap", band: "hiphop lofi", glue: 6},
+}

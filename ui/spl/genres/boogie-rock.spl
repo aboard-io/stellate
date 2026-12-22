@@ -1,31 +1,25 @@
-# BOOGIE ROCK, HARD-ROCK · 117 BPM, swung 35, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js boogie-rock
-use "genres"
-use "grooves"
-
-genre("BOOGIE ROCK", "BLUES")
-tradition("HARD-ROCK")
-tempo(117, 35)
-meter("4/4")
-key("G", "MIX", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I I IV IV I I V IV")
-chorus("I I IV IV I I V IV")
-bridge(cycle("TWELVE"))
-
-drums(drums_rock())
-themes(["1188-.....1...5-", "..6...3.......3.", "521.1-14-.53..2."])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 12, 0)
-chair3("ANALOG:POLY SYNTH", "SYNTH", "SYNTH", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -4, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1977, "San Francisco", "stellate")
-placed(0.4151, 0.3125, "parents", ["BLUES", "PSYCH ROCK", "ACID ROCK", "BLUES ROCK", "ZYDECO", "HAMBONE"])
+# BOOGIE ROCK
+let genre = {
+  name: "BOOGIE ROCK", from: "BLUES ROCK", year: 1977, place: "San Francisco", tempo: 117,
+  feel: {swing: 59},
+  harmony: {
+    verse: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], chorus: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    bridge: [1, 4, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  drums: {
+    kick: [0, 8, 11],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    reverb: 21,
+  },
+  bass: {level: 12, reverb: 3},
+  chords: {
+    sound: "POLY SYNTH", player: "SYNTH",
+    line: [[2, 6, 1], [6, 3, 1], [14, 3, 1]],
+    level: -9, pan: 1, reverb: 31,
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 2, 1], [2, 1, 1], [4, 1, 2], [6, 1, 1], [7, 4, 2], [10, 5, 1], [11, 3, 1], [14, 2, 1]],
+    level: -4, pan: 6, reverb: 32,
+  },
+  style: {band: "synth pop wave"},
+}

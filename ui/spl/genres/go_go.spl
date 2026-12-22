@@ -1,32 +1,30 @@
-# GO-GO, FUNK · 100 BPM, swung 62, 4/4, in E MIX.
-# Run from an empty machine: node tools/genres.js go_go
-use "genres"
-use "grooves"
-
-genre("GO-GO", "FUNK")
-tradition("FUNK")
-tempo(100, 62)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "MIX", "MIX")
-harmony("NINE", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("DRIVE"))
-bridge(cycle("DROP"))
-
-drums({K: "x..x..x.x.....x.", S: "....x....x..x..x", H: eighths(), R: offbeats(), T: "x.x..xxxx.x..xxx"})
-themes(["...1.1611367.1.1", "..7...5...7...5.", "..5..31.54.1..1-"])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("FM6:FM BASS", "BASS", 0, -2, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 35, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -6, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1978, "Washington", "stellate")
-placed(0.6102, 0.5255, "parents", ["FUNK", "RETROFUNKPOP", "EURODISCO", "AMENBREAK", "ALT HIP-HOP", "PSYCH FUNK"])
+# GO-GO
+let genre = {
+  name: "GO-GO", from: "FUNK", year: 1978, place: "Washington",
+  feel: {swing: 66},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {follow: "stay", chorus: [1, 4, 7, 1], bridge: [2, 4, 1, 7]},
+  drums: {
+    kick: [0, 3, 6, 8, 14],
+    snare: [4, 9, 12, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [0, 2, 5, 6, 7, 8, 10, 13, 14, 15],
+    rim: [2, 6, 10, 14],
+    level: -2, reverb: 8,
+  },
+  bass: {
+    sound: "FM BASS", player: "BASS",
+    line: [[3, 1, 1], [5, 1, 1], [6, 6, 1], [7, 1, 1], [8, 1, 1], [9, 3, 1], [10, 6, 1], [11, 7, 1], [13, 1, 1], [15, 1, 1]],
+    level: -2,
+  },
+  chords: {
+    sound: "CLAV",
+    line: [[2, 7, 1], [6, 5, 1], [10, 7, 1], [14, 5, 1]],
+    amp: "clean", level: 35, pan: -14, reverb: 12, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[2, 5, 1], [5, 3, 1], [6, 1, 1], [8, 5, 1], [9, 4, 1], [11, 1, 1], [14, 1, 2]],
+    level: -6, pan: 17, reverb: 17, grows: none,
+  },
+}

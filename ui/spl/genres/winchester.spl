@@ -1,31 +1,18 @@
-# WINCHESTER, MEDIEVAL · 72 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js winchester
-use "genres"
-use "grooves"
-
-genre("WINCHESTER", "CHORALE")
-tradition("MEDIEVAL")
-tempo(72, 0)
-meter("4/4")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1....1.....1...5", "3...5...........", "..43-4.5...4...5"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1000, "Winchester", "stellate")
-placed(0.4682, 0.5937, "near CHORALE", ["CHORALE", "STICHERON", "FIELD HOLLER", "ANTIPHON", "ORGANUM", "SEANNOS"])
+# WINCHESTER
+let genre = {
+  name: "WINCHESTER", from: "GREGORIAN", group: "MEDIEVAL", year: 1000, place: "Winchester",
+  tempo: 72,
+  harmony: {
+    follow: "degree", verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1],
+    bridge: [1, 5, 6, 4],
+  },
+  bass: {
+    sound: "ORGANALIS",
+    line: [[0, 1, 1], [5, 1, 1], [11, 1, 1], [15, 5, 1]],
+  },
+  chords: {line: [[0, 3, 1], [4, 5, 1]], pan: -20},
+  lead: {
+    line: [[2, 4, 1], [3, 3, 2], [5, 4, 1], [7, 5, 1], [11, 4, 1], [15, 5, 1]],
+    pan: 6,
+  },
+}

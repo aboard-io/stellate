@@ -1,32 +1,38 @@
-# IDM, ELECTRONIC · 104 BPM, straight, 4/4, in D LYD.
-# Run from an empty machine: node tools/genres.js idm
-use "genres"
-use "grooves"
-
-genre("IDM", "")
-tradition("ELECTRONIC")
-tempo(104, 0)
-meter("4/4")
-key("D", "LYD", "LYD")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("AMBI"))
-chorus(cycle("SYNTH"))
-bridge(cycle("FOUR"))
-
-drums({K: "x..x.....x..x...", S: "x....x..x....x..", H: "x.xx.x..x.xx.x.x"})
-themes(["1..3..5.8..5.3..", "1.5.3.8.5.1.8.3.", "5---3---6---2---"])
-
-drummer("DRUM:TIGHT KIT", "10", -2, 0)
-bass("FM6:FM BASS", "BASS", 0, 3, 0)
-chair3("FM6:BELL", "BELLS", "KEYS", "LINE", -1, 0)
-lead("TRIO:RING BELL", "SYNTH", "SYNTH", "LONG", "NONE", 16, 2)
-colour(0, "CRUSH", 60, 50, 0, 25, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 40, 40, "NONE", 0, "FREE", -14)
-colour(3, "FLANG", 40, 60, 0, 45, 40, "VIB", 1, "FREE", 14)
-motion_insert(2, "FIR ECHO", 4, 17)
-rules(0, 0, 4, ["ROLLS"])
-
-began(1992, "Sheffield", "stellate")
-placed(0.7646, 0.6055, "map", ["BREAKBEAT", "AMBIENT", "TECHNO", "DOWNTEMPO", "BLEEP TECHNO", "BERLINSCHOOL"])
+# IDM
+let genre = {
+  name: "IDM", from: "ELECTRO", group: "ELECTRONIC", year: 1992, place: "Sheffield", tempo: 104,
+  key: "D", scale: "lydian", tune_scale: "lydian",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [1, 1, 4, 4, 6, 6, 5, 5],
+    chorus: [1, 6, 3, 7], bridge: [1, 5, 6, 4], held: false,
+  },
+  form: {plan: "arc", bars: 8},
+  drums: {
+    kick: [0, 3, 9, 12],
+    snare: [0, 5, 8, 13],
+    clap: [],
+    hat: [0, 2, 3, 5, 8, 10, 11, 13, 15],
+    open_hat: [],
+    rim: [],
+    rolls: true, with_bass: false, kit: "ELECTRONIC", level: -2, echo: 25, reverb: 20,
+    effect: {type: "crush", amount: 60, mix: 50},
+  },
+  bass: {
+    sound: "FM BASS", player: "BASS",
+    line: [[0, 1, 1], [3, 3, 1], [6, 5, 1], [8, 8, 1], [11, 5, 1], [13, 3, 1]],
+    slides: false, level: 3, reverb: 0, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "TUBULAR BELLS", player: "BELLS",
+    line: [[0, 1, 1], [2, 5, 1], [4, 3, 1], [6, 8, 1], [8, 5, 1], [10, 1, 1], [12, 8, 1], [14, 3, 1]],
+    plays: "line", level: -1, pan: -14, chorus: 20, echo: 40, reverb: 40, effect: none,
+    grows: {type: "FIR ECHO", low: 4, high: 17},
+  },
+  lead: {
+    sound: "RING BELL", player: "SYNTH",
+    line: [[0, 5, 4], [4, 3, 4], [8, 6, 4], [12, 2, 4]],
+    phrases: "long", sings: "AIRY", level: 16, dark: 2, pan: 14, echo: 45, reverb: 40,
+    effect: {type: "flanger", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {mix: "IDM", band: "experimental idm", glue: 4},
+}

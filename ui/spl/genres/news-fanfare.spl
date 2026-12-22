@@ -1,32 +1,35 @@
-# NEWS FANFARE, SCREEN MUSIC · 132 BPM, straight, 4/4, in C HAR.
-# Run from an empty machine: node tools/genres.js news-fanfare
-use "genres"
-use "grooves"
-
-genre("NEWS FANFARE", "CHIP")
-tradition("SCREEN MUSIC")
-tempo(132, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("C", "HAR", "AEO")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I VI VII I IV V I")
-chorus("I I VI VII I IV V I")
-bridge(cycle("RELMIN"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: eighths(), T: "x.......x......."})
-themes(["1...15...4..4...", "1..1..5..6--6...", "37.8.7.853......"])
-
-drummer("DRUM:DRUM KIT", "STD", -8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", 8, 0)
-lead("ANALOG:POLY BRASS", "HORNS", "HORN", "VARY", "NONE", -4, 2)
-colour(0, "CRUSH", 80, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "CRUSH", 70, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CRUSH", 75, 80, 0, 40, 10, "NONE", 0, "FREE", -12)
-colour(3, "CRUSH", 60, 60, 0, 25, 10, "VIB", 2, "FREE", 12)
-rules(1, 0, 4, [])
-
-began(1970, "London", "stellate")
-placed(0.3165, 0.7591, "parents", ["CHIP", "NEWS THEME", "CHASE THEME", "SITCOM STING", "SITCOM THEME", "COPSHOWSYNTH"])
+# NEWS FANFARE
+let genre = {
+  name: "NEWS FANFARE", group: "SCREEN MUSIC", year: 1970, place: "London", tempo: 132,
+  scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    verse: [1, 1, 6, 7, 1, 4, 5, 1], chorus: [1, 1, 6, 7, 1, 4, 5, 1], held: true,
+  },
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    tom: [0, 8],
+    kit: "12-BIT", level: -8, reverb: 14, effect: {type: "crush", amount: 80, mix: 80},
+  },
+  bass: {
+    sound: "LADDER BASS", player: "UPRIGHT",
+    line: [[0, 1, 1], [4, 1, 1], [5, 5, 1], [9, 4, 1], [12, 4, 1]],
+    level: 17, reverb: 9, effect: {type: "crush", amount: 70, mix: 70},
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [9, 6, 3], [12, 6, 1]],
+    plays: "line", level: 8, pan: -1, echo: 40, reverb: 24,
+    effect: {type: "crush", amount: 75, mix: 80},
+  },
+  lead: {
+    sound: "BRASS SECTION", player: "HORNS",
+    line: [[0, 3, 1], [1, 7, 1], [3, 8, 1], [5, 7, 1], [7, 8, 1], [8, 5, 1], [9, 3, 1]],
+    sings: "OPERA SOPRANO", level: -4, dark: 2, pan: 4, echo: 25, reverb: 26,
+    effect: {type: "crush", amount: 60, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "orchestral", mix: "SCORE", band: "world trad"},
+}

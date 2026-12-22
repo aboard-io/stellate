@@ -1,34 +1,16 @@
-# VARNAM, CARNATIC · 92 BPM, straight, 4/4, in G PMAJ.
-# Run from an empty machine: node tools/genres.js varnam
-use "genres"
-use "grooves"
-
-genre("VARNAM", "COUNTRY")
-tradition("CARNATIC")
-tempo(92, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "PMAJ", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.......x...x...", C: four(), H: sixteenths(), R: "x.x.xxx.x.x.xxx."})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", -4, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 13, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1830, "Thanjavur", "stellate")
-placed(0.4651, 0.5173, "near COUNTRY", ["COUNTRY", "THUMRI", "MENTO", "SKIFFLE", "MTN CTRY", "ALT COUNTRY"])
-
-notes("This five-note example takes its pitch collection from Mohanam")
+# VARNAM
+let genre = {
+  name: "VARNAM", from: "KRITI",
+  about: "This five-note example takes its pitch collection from Mohanam", year: 1830,
+  tempo: 92, scale: "penta major", tune_scale: "penta major",
+  form: {plan: "arc"},
+  drums: {
+    clap: [0, 4, 8, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [0, 2, 4, 5, 6, 8, 10, 12, 13, 14],
+    level: -4, reverb: 18,
+  },
+  bass: {level: 13, reverb: 3},
+  chords: {pan: 11, reverb: 12},
+  lead: {level: -16, pan: -3, reverb: 30},
+}

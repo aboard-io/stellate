@@ -1,32 +1,36 @@
-# GIRL GROUP, VOCAL GROUPS · 104 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js girl-group
-use "genres"
-use "grooves"
-
-genre("GIRL GROUP", "DISCO")
-tradition("VOCAL GROUPS")
-tempo(104, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("D", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 16)
-verse("I VI IV V I VI IV V")
-chorus("I VI IV V I VI IV V")
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.xxx.x.x.x.", O: "..x............."})
-themes(["14.3..88..8..88.", "..3.......1.....", "...4...4-..555.."])
-
-drummer("DRUM:DRUM KIT", "STD", 5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -7, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -6, 0)
-colour(0, "SOFT", 35, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 50, 80, 0, 20, 30, "VIB", 1, "FREE", 8)
-rules(1, 0, 5, ["HARM"])
-
-began(1960, "New York", "stellate")
-placed(0.3132, 0.6975, "parents", ["DISCO", "NTHN SOUL", "AL JEEL", "ITALO DISCO", "DANCE-ROCK", "BOOGIE"])
+# GIRL GROUP
+let genre = {
+  name: "GIRL GROUP", from: "DOO-WOP", year: 1960, place: "New York", tempo: 104, meter: "4/4",
+  feel: {swing: 54, on: 16, loose: false},
+  key: "D",
+  harmony: {
+    verse: [1, 6, 4, 5, 1, 6, 4, 5], chorus: [1, 6, 4, 5, 1, 6, 4, 5], bridge: [2, 5, 1, 1],
+    held: true, lean: false, split: false,
+  },
+  form: {plan: "song", bars: 16},
+  drums: {
+    kick: [0, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 7, 8, 10, 12, 14],
+    open_hat: [2],
+    level: 5, reverb: 13, effect: {type: "warm", amount: 35, mix: 80},
+  },
+  bass: {
+    sound: "FINGER BASS",
+    line: [[0, 1, 1], [1, 4, 1], [3, 3, 1], [6, 8, 1], [7, 8, 1], [10, 8, 1], [13, 8, 1], [14, 8, 1]],
+    level: 19, effect: {type: "warm", amount: 45, mix: 90},
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[2, 3, 1], [10, 1, 1]],
+    level: -7, pan: -2, chorus: 30, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
+    grows: none,
+  },
+  lead: {
+    line: [[3, 4, 1], [7, 4, 2], [11, 5, 1], [12, 5, 1], [13, 5, 1]],
+    phrases: "hold", sings: "SOUL", level: -6, dark: 0, pan: 18, chorus: 0, echo: 20,
+    reverb: 29, effect: {type: "warm", amount: 50, mix: 80},
+    grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  style: {mix: "SOUL", band: "house acid", glue: 5},
+}

@@ -1,32 +1,34 @@
-# FOLK ROCK · 115 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js folk-rock
-use "genres"
-use "grooves"
-
-genre("FOLK ROCK", "BLUES")
-tradition("FOLK ROCK")
-tempo(115, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I I IV VII")
-chorus("I I IV VII")
-bridge(cycle("TWELVE"))
-
-drums(drums_folk_rock())
-themes(["8.8611...11..1.1", "..5...1...1...4.", ".1....2.....1..1"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 13, 0)
-chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", -14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1965, "Los Angeles", "stellate")
-placed(0.4535, 0.5305, "parents", ["BLUES", "HEAVY PROG", "COLLEGE ROCK", "LEEDS GOTH", "BRITPOP", "HEARTLAND"])
+# FOLK ROCK
+let genre = {
+  name: "FOLK ROCK", from: "FOLKDUO", group: "FOLK ROCK", year: 1965, place: "Los Angeles",
+  tempo: 115, scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "semitone", verse: [1, 1, 4, 7], chorus: [1, 1, 4, 7],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], held: false, lean: false,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [2, 6, 10, 14],
+    plays: true, kit: "ACOUSTIC", level: 1, dark: 0, reverb: 20,
+    effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 8, 1], [2, 8, 1], [3, 6, 1], [4, 1, 1], [5, 1, 1], [9, 1, 1], [10, 1, 1], [13, 1, 1], [15, 1, 1]],
+    level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    player: "STEEL GUITAR",
+    line: [[2, 5, 1], [6, 1, 1], [10, 1, 1], [14, 4, 1]],
+    level: -14, dark: 0, pan: -10, chorus: 15, reverb: 31,
+    grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[1, 1, 1], [6, 2, 1], [12, 1, 1], [15, 1, 1]],
+    in_thirds: false, level: -12, dark: 0, pan: 5, reverb: 33,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: none,
+  },
+  style: {band: "rock indie metal"},
+}

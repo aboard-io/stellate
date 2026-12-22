@@ -1,32 +1,29 @@
-# HYPERPOP, CLUB POP · 160 BPM, straight, 4/4, in B ION.
-# Run from an empty machine: node tools/genres.js hyperpop
-use "genres"
-use "grooves"
-
-genre("HYPERPOP", "")
-tradition("CLUB POP")
-tempo(160, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 12, 30)
-key("B", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("FOUR"))
-chorus(cycle("FIFTIES"))
-bridge(cycle("UP45"))
-
-drums({K: "x..x...x..x.....", S: backbeat(), H: sixteenths()})
-themes(["1.1.1.1.6.6.4.4.", "1.3.5.8.5.3.5.8.", "8-7-5-3---5-8---"])
-
-drummer("DRUM:TIGHT KIT", "10", 2, 0)
-bass("ANALOG:RAVE", "BASS", 0, -6, 0)
-chair3("LOFI:ARP 8BIT", "ARP", "SYNTH", "LINE", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 0)
-colour(0, "HARD", 55, 80, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CRUSH", 75, 60, 0, 30, 20, "NONE", 0, "FREE", -12)
-colour(3, "CHOR", 50, 70, 0, 30, 30, "VIB", 2, "FREE", 10)
-rules(1, 0, 6, [])
-
-began(2021, "London", "stellate")
-placed(0.6086, 0.6972, "parents", ["DANCE-POP", "EURODANCE", "ELECTROPOP", "ELECTRO BODY", "INDUS", "INDUS DANCE"])
+# HYPERPOP
+let genre = {
+  name: "HYPERPOP", from: "ELECTROPOP", year: 2021, place: "London", tempo: 160, key: "B",
+  scale: "major", tune_scale: "major",
+  harmony: {verse: [1, 5, 6, 4], chorus: [1, 6, 4, 5]},
+  drums: {
+    kick: [0, 3, 7, 10],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [],
+    kit: "ELECTRONIC", level: 2, reverb: 10, effect: {type: "hard", amount: 55, mix: 80},
+  },
+  bass: {
+    sound: "RAVE STAB", player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 6, 1], [10, 6, 1], [12, 4, 1], [14, 4, 1]],
+    slides: false, level: -6, reverb: 0, effect: {type: "fuzz", amount: 50, mix: 60},
+  },
+  chords: {
+    sound: "8-BIT ARP", player: "ARP",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 5, 1], [14, 8, 1]],
+    plays: "line", level: -4, pan: -12, chorus: 0, echo: 30, reverb: 20,
+    effect: {type: "crush", amount: 75, mix: 60}, grows: {type: "CLOUD", low: 12, high: 30},
+  },
+  lead: {
+    line: [[0, 8, 2], [2, 7, 2], [4, 5, 2], [6, 3, 4], [10, 5, 2], [12, 8, 4]],
+    sings: "TUNED", level: -16, pan: 10, chorus: 0, echo: 30, reverb: 30,
+    effect: {type: "chorus", amount: 50, mix: 70}, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {mix: "POP", band: "experimental idm", glue: 6},
+}

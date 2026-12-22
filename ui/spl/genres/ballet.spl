@@ -1,33 +1,35 @@
-# BALLET · 120 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js ballet
-use "genres"
-use "grooves"
-
-genre("BALLET", "KLEZMER")
-tradition("BALLET")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V V VI IV V I")
-chorus("I I V V VI IV V I")
-bridge(cycle("IV"))
-
-# the pit, not a kit: one soft stroke on each bar's first beat
-drums({R: "x..............."})
-themes(themes_klezmer())
-
-drummer("DRUM:PERC KIT", "PERC", -9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -7, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "AABB", "NONE", -25, 0)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 2, "FREE", 10)
-rules(0, 0, 3, ["HUMAN", "SQUARE"])
-
-began(1877, "Moscow", "stellate")
-placed(0.2067, 0.9002, "parents", ["KLEZMER", "HUAYNO", "CAJUN", "HIGHLIFE", "POLKA", "BANDA"])
+# BALLET
+let genre = {
+  name: "BALLET", from: "ORCHESTRAL", group: "BALLET", year: 1877, place: "Moscow",
+  dated: "stellate", tempo: 120,
+  feel: {loose: true},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 5, 5, 6, 4, 5, 1], chorus: [1, 1, 5, 5, 6, 4, 5, 1],
+    bridge: [1, 1, 5, 5], held: false, lean: false,
+  },
+  form: {plan: "song", even: true},
+  drums: {
+    kick: [],
+    tom: [],
+    rim: [0],
+    level: -9, reverb: 21,
+  },
+  bass: {
+    sound: "CONTRABASS", player: "UPRIGHT",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    level: 18, reverb: 13,
+  },
+  chords: {
+    line: [[4, 3, 2], [12, 3, 2]],
+    level: -7, pan: -13, chorus: 0, reverb: 27, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"}, grows: none,
+  },
+  lead: {
+    sound: "FLUTE", player: "FLUTE",
+    line: [[0, 5, 2], [2, 4, 2], [4, 3, 2], [6, 2, 2], [8, 1, 2], [10, 7, 2], [12, 1, 4]],
+    phrases: "pairs", in_thirds: false, level: -25, pan: 8, reverb: 38,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {band: "world trad", glue: 3},
+}

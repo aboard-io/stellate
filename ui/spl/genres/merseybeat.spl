@@ -1,32 +1,34 @@
-# MERSEYBEAT, ROCK AND ROLL · 148 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js merseybeat
-use "genres"
-use "grooves"
-
-genre("MERSEYBEAT", "CITY POP")
-tradition("ROCK AND ROLL")
-tempo(148, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V IV I")
-chorus("I V IV I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), C: "......x.......x.", H: eighths()})
-themes(["..5-64.3..1.5643", "..1...1.......3.", "35.61..11..1.21."])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 22, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 34, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -21, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1963, "Liverpool", "stellate")
-placed(0.4157, 0.5164, "parents", ["CITY POP", "ORCHPSYCH", "MANILA SOUND", "CHAMBER POP", "BEAT GROUP", "PSYCH POP"])
+# MERSEYBEAT
+let genre = {
+  name: "MERSEYBEAT", from: "SKIFFLE", group: "ROCK AND ROLL", year: 1963, place: "Liverpool",
+  feel: {swing: 50},
+  key: "E", tune_scale: "major",
+  harmony: {verse: [1, 5, 4, 1], chorus: [1, 5, 4, 1], held: false, split: true},
+  form: {plan: "song"},
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    clap: [6, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
+    kit: "STANDARD", level: -2, dark: 0, reverb: 18,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS",
+    line: [[2, 5, 2], [4, 6, 1], [5, 4, 1], [7, 3, 1], [10, 1, 1], [12, 5, 1], [13, 6, 1], [14, 4, 1], [15, 3, 1]],
+    level: 22, reverb: 3, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "CLEAN GUITAR",
+    line: [[2, 1, 1], [6, 1, 1], [14, 3, 1]],
+    amp: "clean", level: 34, pan: -16, chorus: 30, echo: 10, reverb: 32,
+    effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 5, 1], [3, 6, 1], [4, 1, 1], [7, 1, 1], [8, 1, 1], [11, 1, 1], [13, 2, 1], [14, 1, 1]],
+    in_thirds: false, sings: "ROCK", level: -21, pan: -3, chorus: 30, reverb: 32, grows: none,
+  },
+  style: {sound: "rock", mix: "ROCK", band: "synth pop wave"},
+}

@@ -1,32 +1,29 @@
-# SYMPH METAL, METAL · 125 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js symph-metal
-use "genres"
-use "grooves"
-
-genre("SYMPH METAL", "BLUES")
-tradition("METAL")
-tempo(125, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I VI III VII I V VI III")
-chorus("I VI III VII I V VI III")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.....x.", S: "....x.......x...", H: "x.x.xxx.x.x.x.x."})
-themes(["1.11.4---.111-8.", "..5...4...3...4.", ".3....2-3..21.1."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -12, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1997, "Kitee", "stellate")
-placed(0.434, 0.1416, "near BLUES", ["BLUES", "BATCAVE GOTH", "DOOM METAL", "ROCK & ROLL", "STHN ROCK", "GLAM ROCK"])
+# SYMPH METAL
+let genre = {
+  name: "SYMPH METAL", from: "POWER METAL", year: 1997, place: "Kitee", tempo: 125,
+  harmony: {
+    follow: "semitone", verse: [1, 6, 3, 7, 1, 5, 6, 3], chorus: [1, 6, 3, 7, 1, 5, 6, 3],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
+    level: 4, dark: 0, reverb: 21, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [3, 1, 1], [5, 4, 4], [10, 1, 1], [11, 1, 1], [12, 1, 2], [14, 8, 1]],
+    level: 29, reverb: 1,
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "STRINGS",
+    line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 4, 1]],
+    amp: none, level: -12, pan: -24, chorus: 15, reverb: 25, effect: none,
+    grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[1, 3, 1], [6, 2, 2], [8, 3, 1], [11, 2, 1], [12, 1, 1], [14, 1, 1]],
+    level: -14, dark: 0, pan: -1, reverb: 39, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: none,
+  },
+  style: {glue: 4},
+}

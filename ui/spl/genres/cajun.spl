@@ -1,32 +1,33 @@
-# CAJUN, LOUISIANA · 120 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js cajun
-use "genres"
-use "grooves"
-
-genre("CAJUN", "KLEZMER")
-tradition("LOUISIANA")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I V V I I V I")
-chorus("I I V V I I V I")
-bridge(cycle("IV"))
-
-drums({H: eighths()})
-themes(["5.1........5..1.", "..1...1...3...5.", ".3---.451.....2."])
-
-drummer("DRUM:DRUM KIT", "STD", 13, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ACCORDION", "SQUEEZE", "KEYS", "STAB", -2, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -17, 0)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 2, "FREE", 10)
-rules(0, 0, 3, ["HUMAN", "SQUARE"])
-
-began(1928, "New Orleans", "stellate")
-placed(0.4868, 0.5093, "near KLEZMER", ["KLEZMER", "HUAYNO", "BALLET", "ZYDECO", "HIGHLIFE", "POLKA"])
+# CAJUN
+let genre = {
+  name: "CAJUN", group: "LOUISIANA", year: 1928, place: "New Orleans",
+  feel: {swing: 60, on: 8, loose: true},
+  key: "D",
+  harmony: {
+    verse: [1, 1, 5, 5, 1, 1, 5, 1], chorus: [1, 1, 5, 5, 1, 1, 5, 1], bridge: [1, 1, 5, 5],
+  },
+  form: {plan: "strophic", even: true},
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kit: "ROOM", level: 13, dark: 1, reverb: 18,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[0, 5, 1], [2, 1, 1], [11, 5, 1], [14, 1, 1]],
+    level: 18,
+  },
+  chords: {
+    sound: "ACCORDION", player: "SQUEEZE",
+    line: [[2, 1, 1], [6, 1, 1], [10, 3, 1], [14, 5, 1]],
+    level: -2, pan: -9, reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+    grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[1, 3, 4], [6, 4, 1], [7, 5, 1], [8, 1, 1], [14, 2, 1]],
+    phrases: "pairs", sings: "COUNTRY", level: -17, pan: 19, echo: 10, reverb: 30,
+    moves: {shape: "vibrato", depth: 2},
+  },
+  style: {sound: "folk", mix: "CAJUN", band: "world trad", glue: 3},
+}

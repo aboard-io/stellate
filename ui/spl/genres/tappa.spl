@@ -1,32 +1,23 @@
-# TAPPA, HINDUSTANI · 116 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js tappa
-use "genres"
-use "grooves"
-
-genre("TAPPA", "COUNTRY")
-tradition("HINDUSTANI")
-tempo(116, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x..xx..x...x...x", H: backbeat(), R: "x.xxx.xxx.xxx.xx"})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 10, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 26, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1780, "Lucknow", "stellate")
-placed(0.4608, 0.4751, "near COUNTRY", ["COUNTRY", "NEOTRAD CTRY", "MTN CTRY", "SKIFFLE", "CUBAN RUMBA", "VARNAM"])
+# TAPPA
+let genre = {
+  name: "TAPPA", from: "BADA KHYAL", year: 1780, place: "Lucknow", tempo: 116,
+  feel: {loose: true},
+  harmony: {held: true, settle: false, lean: false},
+  form: {plan: "song", even: false},
+  drums: {
+    kick: [0, 3, 4, 7, 11, 15],
+    hat: [4, 12],
+    rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    level: -5, dark: 1, reverb: 22,
+  },
+  bass: {
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 10, reverb: 3,
+  },
+  chords: {line: [[4, 5, 2], [12, 5, 2]], level: 26, dark: 1, pan: 13, reverb: 11},
+  lead: {
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    phrases: "vary", level: -16, dark: 1, pan: 8, chorus: 0, echo: 15, reverb: 29,
+  },
+  style: {glue: 4},
+}

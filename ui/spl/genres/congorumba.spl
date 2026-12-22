@@ -1,32 +1,33 @@
-# CONGORUMBA, CENTRAL AFRICAN · 116 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js congorumba
-use "genres"
-use "grooves"
-
-genre("CONGORUMBA", "AFROBEAT")
-tradition("CENTRAL AFRICAN")
-tempo(116, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("D", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 16)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: eighths(), R: "x..x..x........."})
-themes(["1....3-5...6..31", "..3...........3.", "1115...4...5..15"])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 22, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "CLEAN", -9, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "HARM"])
-
-began(1960, "Kinshasa", "stellate")
-placed(0.2571, 0.6974, "parents", ["AFROBEAT", "MANDE GUITAR", "BENGA", "MAKOSSA", "SOUKOUS", "AFROBEATS"])
+# CONGORUMBA
+let genre = {
+  name: "CONGORUMBA", group: "CENTRAL AFRICAN", year: 1960, place: "Kinshasa", tempo: 116,
+  feel: {swing: 52, loose: true},
+  key: "D",
+  harmony: {verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5]},
+  form: {plan: "arc", bars: 16},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6],
+    with_bass: true, kit: "ACOUSTIC", reverb: 13, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [5, 3, 2], [7, 5, 1], [11, 6, 1], [14, 3, 1], [15, 1, 1]],
+    level: 19, effect: {type: "warm", amount: 50, mix: 80},
+  },
+  chords: {
+    sound: "CLEAN GUITAR", player: "GUITAR",
+    line: [[2, 3, 1], [14, 3, 1]],
+    amp: "clean", level: 22, dark: 1, pan: 11, reverb: 13,
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 5, 1], [7, 4, 1], [11, 5, 1], [14, 1, 1], [15, 5, 1]],
+    phrases: "hold", in_thirds: true, sings: "AFRO", level: -9, pan: 10, echo: 15, reverb: 32,
+    effect: {type: "warm", amount: 40, mix: 60},
+  },
+  style: {sound: "world", mix: "AFRO", band: "dub reggae latin"},
+}

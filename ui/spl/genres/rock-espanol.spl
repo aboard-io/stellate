@@ -1,32 +1,32 @@
-# ROCK ESPANOL, ROCK · 110 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js rock-espanol
-use "genres"
-use "grooves"
-
-genre("ROCK ESPANOL", "BLUES")
-tradition("ROCK")
-tempo(110, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I VII IV I I IV V I")
-chorus("I VII IV I I IV V I")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: eighths(), R: "..x..x....x..x.."})
-themes(["...1.11....1111-", "..5...1...5...1.", "54....5-...5---4"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -4, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1967, "Buenos Aires", "stellate")
-placed(0.3919, 0.1842, "near BLUES", ["BLUES", "GLAM ROCK", "OUTLAW CTRY", "ROCK & ROLL", "STHN ROCK", "JAM BAND"])
+# ROCK ESPANOL
+let genre = {
+  name: "ROCK ESPANOL", from: "BEAT GROUP", group: "ROCK", year: 1967, place: "Buenos Aires",
+  tempo: 110, key: "G",
+  harmony: {
+    follow: "semitone", verse: [1, 7, 4, 1, 1, 4, 5, 1], chorus: [1, 7, 4, 1, 1, 4, 5, 1],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], lean: false, split: false,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [2, 5, 10, 13],
+    kit: "STANDARD", level: 2, reverb: 23, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "PICK BASS", player: "BASS",
+    line: [[3, 1, 1], [5, 1, 1], [6, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [14, 1, 2]],
+    level: 13, reverb: 4, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "JAZZ ORGAN", player: "ORGAN",
+    line: [[2, 5, 1], [6, 1, 1], [10, 5, 1], [14, 1, 1]],
+    level: -4, dark: 0, pan: -12, chorus: 15, echo: 0, effect: none, moves: none,
+    grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 4, 1], [6, 5, 2], [11, 5, 4], [15, 4, 1]],
+    sings: "LATIN", level: -9, dark: 0, pan: 19, chorus: 0, reverb: 38,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {band: "rock indie metal"},
+}

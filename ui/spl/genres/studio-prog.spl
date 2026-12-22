@@ -1,32 +1,28 @@
-# STUDIO PROG, PROG ROCK · 126 BPM, straight, 4/4, in A AEO.
-# Run from an empty machine: node tools/genres.js studio-prog
-use "genres"
-use "grooves"
-
-genre("STUDIO PROG", "PROG ROCK")
-tradition("PROG ROCK")
-tempo(126, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("A", "AEO", "BLUES")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I IV IV V IV I I")
-chorus("I I IV IV V IV I I")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.xxx.x.", R: "...........x...."})
-themes(["11.88...1..44..5", "1...1.1.....5...", "55651.2...15..65"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 6, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -14, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -24, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 40, 60, 20, 0, 30, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 0, 25, 35, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LEAN"])
-
-began(1973, "St John's Wood", "stellate")
-placed(0.3697, 0.3684, "parents", ["PROG ROCK", "BLEAK PROG", "ROCK OPERA", "SUITE PROG", "SYNTH PROG", "MODERN PROG"])
+# STUDIO PROG
+let genre = {
+  name: "STUDIO PROG", from: "PROG ROCK", year: 1973, place: "St John's Wood", tempo: 126,
+  scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 4, 4, 5, 4, 1, 1], chorus: [1, 1, 4, 4, 5, 4, 1, 1],
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 11, 12, 14],
+    open_hat: [],
+    rim: [11],
+    reverb: 16,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 1, 1], [3, 8, 1], [4, 8, 1], [8, 1, 1], [11, 4, 1], [12, 4, 1], [15, 5, 1]],
+    level: 6,
+  },
+  chords: {
+    sound: "STRING MACHINE", player: "PAD",
+    line: [[0, 1, 1], [4, 1, 1], [6, 1, 1], [12, 5, 1]],
+    level: -14, pan: -24, reverb: 25, grows: none,
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 5, 1], [1, 5, 1], [2, 6, 1], [3, 5, 1], [4, 1, 1], [6, 2, 1], [10, 1, 1], [11, 5, 1], [14, 6, 1], [15, 5, 1]],
+    level: -24, pan: 9, reverb: 34, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+}

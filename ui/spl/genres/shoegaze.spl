@@ -1,32 +1,27 @@
-# SHOEGAZE · 104 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js shoegaze
-use "genres"
-use "grooves"
-
-genre("SHOEGAZE", "DREAM POP")
-tradition("SHOEGAZE")
-tempo(104, 0)
-meter("4/4")
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I IV VI V")
-chorus("I IV VI V")
-bridge(cycle("UP45"))
-
-drums(drums_jangle_pop())
-themes(["11..............", "1...............", ".2..3...32--..3-"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -25, 1)
-colour(0, "SOFT", 30, 60, 0, 20, 60, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 40, 30, 90, "WOB", 10, "2BAR", 10)
-motion_insert(2, "BBD", 12, 30)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1991, "London", "stellate")
-placed(0.433, 0.6179, "parents", ["DREAM POP", "BALEARIC", "AMBIENT POP", "DRAMASCORE", "EXOTICA", "YAYUE"])
+# SHOEGAZE
+let genre = {
+  name: "SHOEGAZE", from: "PSYCH ROCK", group: "SHOEGAZE", year: 1991, place: "London",
+  tempo: 104, key: "E", tune_scale: "major",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5],
+    bridge: [4, 4, 5, 5], held: true,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kit: "STANDARD", echo: 20, reverb: 41, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {line: [[0, 1, 1], [1, 1, 1]], level: 17, chorus: 5, reverb: 6},
+  chords: {
+    sound: "SHOEGAZE WALL", player: "PAD",
+    line: [[0, 1, 1]],
+    amp: none, level: -21, pan: 3, chorus: 20, reverb: 31,
+    grows: {type: "BBD", low: 12, high: 30},
+  },
+  lead: {
+    line: [[1, 2, 1], [4, 3, 1], [8, 3, 1], [9, 2, 3], [14, 3, 2]],
+    phrases: "long", sings: "AIRY", level: -25, dark: 1, pan: 16, chorus: 30, echo: 30,
+    reverb: 60, effect: none, moves: {shape: "wobble", depth: 10, every: "2 bars"}, grows: none,
+  },
+  style: {sound: "shoegaze", mix: "SHOEGAZE", band: "ambient dream"},
+}

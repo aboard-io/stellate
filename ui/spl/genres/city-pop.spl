@@ -1,32 +1,28 @@
-# CITY POP, EAST ASIAN POP · 112 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js city-pop
-use "genres"
-use "grooves"
-
-genre("CITY POP", "")
-tradition("EAST ASIAN POP")
-tempo(112, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("TWOFIVE"))
-chorus(cycle("JAZZ"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.xxx.xx", O: "......x........."})
-themes(["...3465-..64115.", "..1.......1...1.", ".56.2.1.5--35..."])
-
-drummer("DRUM:DRUM KIT", "80", 2, 0)
-bass("FM6:FM BASS", "BASS", 0, 1, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -20, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1984, "Tokyo", "stellate")
-placed(0.4994, 0.6447, "map", ["BEAT GROUP", "DUSSELDORF", "MERSEYBEAT", "PSYCH POP", "ROBOT POP", "ORCHPSYCH", "CHAMBER POP", "ANALOGUE", "GOTHSYNTH", "TROPICALIA", "CANTOPOP", "MANDOPOP", "MANILA SOUND", "BAROQUE POP", "TECHNO-POP", "OUTRUN", "RETRO HORROR", "SOFT ROCK", "NEW POP", "J-POP", "VERSAILLES", "GOLDEN AGE", "SUSPENSE", "SPAGHETTI", "SPY SCORE", "HORROR SYNTH", "SPACEOPERA", "EPICHYBRID", "TRAILER", "FANTASYSCORE", "WEST FILM"])
+# CITY POP
+let genre = {
+  name: "CITY POP", from: "YACHT ROCK", group: "EAST ASIAN POP", year: 1984, place: "Tokyo",
+  tempo: 112,
+  feel: {swing: 51},
+  key: "E",
+  drums: {
+    kick: [0, 8, 10],
+    hat: [0, 2, 4, 6, 8, 10, 11, 12, 14, 15],
+    open_hat: [6],
+    kit: "12-BIT", level: 2,
+  },
+  bass: {
+    line: [[3, 3, 1], [4, 4, 1], [5, 6, 1], [6, 5, 2], [10, 6, 1], [11, 4, 1], [12, 1, 1], [13, 1, 1], [14, 5, 1]],
+    level: 1, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    line: [[2, 1, 1], [10, 1, 1], [14, 1, 1]],
+    level: -1, chorus: 30, echo: 10, effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  lead: {
+    line: [[1, 5, 1], [2, 6, 1], [4, 2, 1], [6, 1, 1], [8, 5, 3], [11, 3, 1], [12, 5, 1]],
+    phrases: "vary", sings: "POP", level: -20, dark: 1, pan: 10, chorus: 30, reverb: 40,
+    grows: {type: "TAPE", low: 6, high: 18},
+  },
+  style: {sound: "dance-pop", mix: "CITY POP", band: "synth pop wave"},
+}

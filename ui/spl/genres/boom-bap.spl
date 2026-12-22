@@ -1,32 +1,35 @@
-# BOOM BAP, HIP-HOP · 92 BPM, swung 50, 4/4, in D DOR.
-# Run from an empty machine: node tools/genres.js boom-bap
-use "genres"
-use "grooves"
-
-genre("BOOM BAP", "")
-tradition("HIP-HOP")
-tempo(92, 50)
-meter("4/4")
-motion_insert(3, "TAPE", 8, 22)
-key("D", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("BOOM"))
-chorus(cycle("BOOM"))
-bridge(cycle("FIFTIES"))
-
-drums(drums_boom_bap())
-themes(themes_boom_bap())
-
-drummer("DRUM:DEEP KIT", "80", 2, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -9, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -2, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -27, 0)
-colour(0, "CRUSH", 70, 55, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 0, 25, "TREM", 40, "4", -8)
-colour(3, "OFF", 0, 0, 0, 25, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1994, "New York", "stellate")
-placed(0.6181, 0.3948, "map", ["CRUNK", "INSTR HIP", "STHN HIP-HOP", "G-FUNK", "ALT HIP-HOP", "CONSCIOUS"])
+# BOOM BAP
+let genre = {
+  name: "BOOM BAP", from: "BLOCKPARTY", year: 1994, place: "New York", tempo: 92,
+  feel: {swing: 63},
+  key: "D", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [1, 1, 4, 4], chorus: [1, 1, 4, 4],
+    bridge: [1, 6, 4, 5],
+  },
+  form: {plan: "rap"},
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kit: "BOOM", level: 2, reverb: 10, effect: {type: "crush", amount: 70, mix: 55},
+  },
+  bass: {
+    sound: "SUB BASS", player: "BASS",
+    line: [[0, 1, 6], [6, 1, 4], [10, 1, 2], [14, 5, 1]],
+    level: -9, reverb: 0, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  chords: {
+    sound: "TINE EP", player: "TINES",
+    line: [[0, 3, 10], [10, 5, 6]],
+    level: -2, dark: 0, pan: -8, reverb: 25, effect: {type: "chorus", amount: 50, mix: 80},
+    moves: {shape: "tremolo", depth: 40, every: "1/4"}, grows: none,
+  },
+  lead: {
+    sound: "FLUTE", player: "FLUTE",
+    line: [[2, 1, 2], [5, 3, 3], [10, 2, 2], [12, 1, 4]],
+    phrases: "vary", level: -27, pan: 10, reverb: 40, effect: none,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 8, high: 22},
+  },
+  style: {glue: 5},
+}

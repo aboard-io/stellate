@@ -1,32 +1,24 @@
-# THUMRI, HINDUSTANI · 78 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js thumri
-use "genres"
-use "grooves"
-
-genre("THUMRI", "COUNTRY")
-tradition("HINDUSTANI")
-tempo(78, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.....x.", H: offbeats(), R: "x.x.x.xxx.x.x.xx"})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", 0, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 14, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -17, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1856, "Lucknow", "stellate")
-placed(0.463, 0.5186, "near COUNTRY", ["COUNTRY", "VARNAM", "MENTO", "SKIFFLE", "MTN CTRY", "ALT COUNTRY"])
+# THUMRI
+let genre = {
+  name: "THUMRI", from: "BADA KHYAL", year: 1856, place: "Lucknow", tempo: 78,
+  feel: {loose: true},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {held: true, settle: false, lean: false},
+  form: {plan: "song", even: false},
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [2, 6, 10, 14],
+    rim: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15],
+    level: 0, dark: 1, reverb: 16,
+  },
+  bass: {
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 14, reverb: 0,
+  },
+  chords: {line: [[4, 5, 2], [12, 5, 2]], level: 29, dark: 1, pan: 9, reverb: 11},
+  lead: {
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    phrases: "vary", level: -17, dark: 1, pan: 22, chorus: 0, echo: 15, reverb: 30,
+  },
+  style: {glue: 4},
+}

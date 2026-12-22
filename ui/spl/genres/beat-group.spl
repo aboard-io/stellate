@@ -1,32 +1,34 @@
-# BEAT GROUP, ROCK AND ROLL · 124 BPM, straight, 4/4, in E MIX.
-# Run from an empty machine: node tools/genres.js beat-group
-use "genres"
-use "grooves"
-
-genre("BEAT GROUP", "CITY POP")
-tradition("ROCK AND ROLL")
-tempo(124, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I VII VII IV IV I I")
-chorus("I I VII VII IV IV I I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.xxx.x.xxx.x.", O: "..........x....."})
-themes(["1...516.1.51-564", "..........3...1.", ".56.5....3..3..."])
-
-drummer("DRUM:DRUM KIT", "STD", -1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 21, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 40, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -21, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1962, "Liverpool", "stellate")
-placed(0.4222, 0.4871, "parents", ["CITY POP", "SOFT ROCK", "MANILA SOUND", "MERSEYBEAT", "ORCHPSYCH", "CHAMBER POP"])
+# BEAT GROUP
+let genre = {
+  name: "BEAT GROUP", from: "ROCK & ROLL", year: 1962, place: "Liverpool", tempo: 124,
+  feel: {swing: 50},
+  key: "E",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [1, 1, 7, 7, 4, 4, 1, 1],
+    chorus: [1, 1, 7, 7, 4, 4, 1, 1], bridge: [4, 4, 5, 5], lean: true, split: true,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    hat: [0, 2, 4, 5, 6, 8, 10, 11, 12, 14],
+    open_hat: [10],
+    level: -1, reverb: 22, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS",
+    line: [[0, 1, 1], [4, 5, 1], [5, 1, 1], [6, 6, 1], [8, 1, 1], [10, 5, 1], [11, 1, 2], [13, 5, 1], [14, 6, 1], [15, 4, 1]],
+    level: 21, reverb: 3, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "STEEL GUITAR", player: "GUITAR",
+    line: [[10, 3, 1], [14, 1, 1]],
+    level: 40, dark: 1, pan: -6, chorus: 30, echo: 10, reverb: 29,
+    effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    line: [[1, 5, 1], [2, 6, 1], [4, 5, 1], [9, 3, 1], [12, 3, 1]],
+    sings: "ROCK", level: -21, dark: 1, pan: 2, chorus: 30, reverb: 33, effect: none,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {mix: "ROCK", band: "synth pop wave"},
+}

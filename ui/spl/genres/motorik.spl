@@ -1,32 +1,29 @@
-# MOTORIK, KRAUTROCK · 144 BPM, straight, 4/4, in A MIX.
-# Run from an empty machine: node tools/genres.js motorik
-use "genres"
-use "grooves"
-
-genre("MOTORIK", "KRAUT")
-tradition("KRAUTROCK")
-tempo(144, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("A", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("ARC", 16)
-verse(cycle("ONE"))
-chorus(cycle("DRIVE"))
-bridge(cycle("DROP"))
-
-drums({K: four(), S: four(), H: sixteenths()})
-themes(["1..1.111...11..8", "1.1.4.3.4-5.4.3.", "12....1523......"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 6, 1)
-bass("TRIO:FAT BASS", "BASS", 0, 9, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -5, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "LONG", "NONE", 40, 2)
-colour(0, "SOFT", 45, 80, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 40, 30, 40, "TREM", 20, "8", 12)
-rules(1, 0, 5, ["LEADGTR"])
-
-began(1974, "Düsseldorf", "stellate")
-placed(0.4996, 0.5673, "parents", ["KRAUT", "ROCK & ROLL", "NEWWAVE PROG", "GARAGE ROCK", "HEARTLAND", "STHN ROCK"])
+# MOTORIK
+let genre = {
+  name: "MOTORIK", from: "KRAUT", year: 1974, place: "Düsseldorf", tempo: 144,
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {chorus: [1, 4, 7, 1], bridge: [2, 4, 1, 7]},
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [0, 4, 8, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    open_hat: [],
+    level: 6, reverb: 21,
+  },
+  bass: {
+    sound: "PICK BASS",
+    line: [[0, 1, 1], [3, 1, 1], [5, 1, 1], [6, 1, 1], [7, 1, 1], [11, 1, 1], [12, 1, 1], [15, 8, 1]],
+    level: 9,
+  },
+  chords: {
+    sound: "ROCK ORGAN", player: "PAD",
+    line: [[0, 1, 1], [2, 1, 1], [4, 4, 1], [6, 3, 1], [8, 4, 2], [10, 5, 1], [12, 4, 1], [14, 3, 1]],
+    amp: none, level: -5, pan: 10, reverb: 11,
+  },
+  lead: {
+    sound: "LEAD GUITAR", player: "LEAD GTR",
+    line: [[0, 1, 1], [1, 2, 1], [6, 1, 1], [7, 5, 1], [8, 2, 1], [9, 3, 1]],
+    level: 40, pan: 4, reverb: 38,
+  },
+}

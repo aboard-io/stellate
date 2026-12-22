@@ -1,32 +1,35 @@
-# WORLD FOLK, FOLK · 116 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js world-folk
-use "genres"
-use "grooves"
-
-genre("WORLD FOLK", "COUNTRY")
-tradition("FOLK")
-tempo(116, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "MIX", "MIX")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I I VI IV V")
-chorus("I IV V I I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x...x...x.", S: ".....x.......x..", H: "xxx.xxx.xxx.xxx.", R: "x..x..x..x..x.x."})
-themes(["..........4..33.", "..3.......1...3.", "..1..1.121...2.."])
-
-drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -5, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -19, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1986, "Johannesburg", "stellate")
-placed(0.4353, 0.6238, "parents", ["COUNTRY", "NASHVILLE", "SOFT FOLK", "FOLKDUO", "AFGHAN POP", "MENTO"])
+# WORLD FOLK
+let genre = {
+  name: "WORLD FOLK", group: "FOLK", year: 1986, place: "Johannesburg", tempo: 116,
+  feel: {swing: 52, on: 8, loose: true},
+  key: "G", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    verse: [1, 4, 5, 1, 1, 6, 4, 5], chorus: [1, 4, 5, 1, 1, 6, 4, 5], bridge: [4, 4, 5, 5],
+    held: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  drums: {
+    kick: [0, 6, 10, 14],
+    snare: [5, 13],
+    hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    rim: [0, 3, 6, 9, 12, 14],
+    level: -5, dark: 1, reverb: 15,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[10, 4, 1], [13, 3, 1], [14, 3, 1]],
+    level: 12, reverb: 2,
+  },
+  chords: {
+    sound: "STEEL GUITAR", player: "PAD",
+    line: [[2, 3, 1], [10, 1, 1], [14, 3, 1]],
+    level: -5, dark: 1, pan: -9, reverb: 6,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[2, 1, 1], [5, 1, 1], [7, 1, 1], [8, 2, 1], [9, 1, 1], [13, 2, 1]],
+    in_thirds: true, sings: "FOLK", level: -19, dark: 1, pan: 16, echo: 15, reverb: 26,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "folk", mix: "FOLK", band: "folk country blues"},
+}

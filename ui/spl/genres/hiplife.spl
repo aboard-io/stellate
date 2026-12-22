@@ -1,34 +1,29 @@
-# HIPLIFE, WEST AFRICAN · 100 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js hiplife
-use "genres"
-use "grooves"
-
-genre("HIPLIFE", "HIGHLIFE")
-tradition("WEST AFRICAN")
-tempo(100, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 5, 14)
-key("C", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("DANCE", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x...x.....", S: backbeat(), H: "x.xxx.xxx.xxx.xx", R: "x..x..x...x.x..."})
-themes(["14.5....42-....2", "...5..3..1..3...", "3...3..53...656."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 20, 0)
-chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", -1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -10, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 45, 70, 0, 25, 25, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 15, 30, "NONE", 0, "FREE", 10)
-rules(1, 0, 4, ["HUMAN", "LOCK", "HARM"])
-
-began(1998, "Accra", "stellate")
-placed(0.4828, 0.5539, "parents", ["HIGHLIFE", "PALM-WINE", "AFROBEATS", "AFROBEAT", "MANDE GUITAR", "BARBERSHOP"])
-
-notes("Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.")
+# HIPLIFE
+let genre = {
+  name: "HIPLIFE", from: "HIGHLIFE",
+  about: "Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.",
+  year: 1998, tempo: 100,
+  harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  form: {plan: "dance"},
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    rim: [0, 3, 6, 10, 12],
+    bell: [],
+    kit: "BOOM", level: 11, dark: 1, reverb: 17,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 4, 1], [3, 5, 1], [8, 4, 1], [9, 2, 2], [15, 2, 1]],
+    level: 20,
+  },
+  chords: {
+    line: [[3, 5, 1], [6, 3, 1], [9, 1, 1], [12, 3, 1]],
+    amp: none, level: -1, pan: -21, reverb: 24, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 1], [4, 3, 1], [7, 5, 1], [8, 3, 1], [12, 6, 1], [13, 5, 1], [14, 6, 1]],
+    sings: "RAP", level: -10, pan: -4, reverb: 26, grows: none,
+  },
+}

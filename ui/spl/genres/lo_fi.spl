@@ -1,32 +1,30 @@
-# LO-FI, BEAT MUSIC · 80 BPM, swung 55, 4/4, in D# DOR.
-# Run from an empty machine: node tools/genres.js lo_fi
-use "genres"
-use "grooves"
-
-genre("LO-FI", "")
-tradition("BEAT MUSIC")
-tempo(80, 55)
-meter("4/4")
-key("D#", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("TWOFIVE"))
-chorus(cycle("BOOM"))
-bridge(cycle("FIFTIES"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.xxx.xxx.", O: "..x............."})
-themes(["1-----..5-..3-..", "3---------5-----", "..5-.3--..2-1---"])
-
-drummer("DRUM:DEEP KIT", "80", 2, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -9, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -4, 0)
-lead("SAMPLE:PIANO", "PIANO", "KEYS", "LONG", "NONE", 0, 0)
-colour(0, "CRUSH", 75, 60, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 10, 35, "VIB", 3, "FREE", -10)
-colour(3, "CRUSH", 80, 40, 0, 25, 40, "VIB", 2, "FREE", 10)
-motion_insert(2, "VINYL", 12, 26)
-rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE", "SPLIT"])
-
-began(2020, "Los Angeles", "stellate")
-placed(0.3923, 0.205, "map", ["TRIP HOP", "DOWNTEMPO", "BOOM BAP", "NU JAZZ", "VAPORWAVE", "WHISPER RAP"])
+# LO-FI
+let genre = {
+  name: "LO-FI", from: "BOOM BAP", group: "BEAT MUSIC", year: 2020, place: "Los Angeles",
+  tempo: 80,
+  feel: {swing: 64},
+  key: "D#",
+  harmony: {verse: [2, 5, 1, 1], split: true},
+  form: {plan: "song"},
+  drums: {
+    kick: [0, 8, 10],
+    hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
+    open_hat: [2],
+    kit: "LO-FI", reverb: 15, effect: {type: "crush", amount: 75, mix: 60},
+  },
+  bass: {
+    line: [[0, 1, 6], [8, 5, 2], [12, 3, 2]],
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    level: -4, pan: -10, echo: 10, reverb: 35, moves: {shape: "vibrato", depth: 3},
+    grows: {type: "VINYL", low: 12, high: 26},
+  },
+  lead: {
+    sound: "GRAND PIANO", player: "PIANO",
+    line: [[2, 5, 2], [5, 3, 3], [10, 2, 2], [12, 1, 4]],
+    phrases: "long", sings: "SMOKY", level: 0, effect: {type: "crush", amount: 80, mix: 40},
+    grows: none,
+  },
+  style: {sound: "chill", mix: "LO-FI"},
+}

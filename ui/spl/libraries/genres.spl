@@ -1,7 +1,7 @@
-# A genre's own words (ui/spl/genres/*.spl): what the band is given to write songs from, said the way a player would
+# A genre in GENRE DESIGN's words: what the band is given to write songs from, said the way a player would
 # say it: the tempo and the feel, the key, the changes, the drummer's bar, three themes, who sits in each chair and
 # how each is coloured. Every word here is GENRE DESIGN's commands (design.genre.*), so a script makes exactly what
-# the screen makes. tools/genres.js runs the factory's scripts and writes ui/genres.json. use "genres"
+# the screen makes. The factory's genres are maps instead, each from another genre: open genres/house. use "genres"
 use "euclid"
 
 # ---- the start
@@ -16,6 +16,11 @@ def genre(name, family)
   end
 end
 
+# keep the drummer's habits, singer, form and mix of one of the factory's genres
+def idiom(name)
+  design.genre.idiom value=name
+end
+
 # The musical grouping in the catalogue, independent of the source template.
 def tradition(group)
   design.genre.tradition value=group
@@ -25,6 +30,11 @@ end
 def tempo(bpm, swing)
   design.genre.num f="bpm" value=bpm
   design.genre.num f="swing" value=swing
+end
+
+# the swing the whole band plays, 50 even to 75, on eighths (8) or sixteenths (16)
+def feel(swing, on)
+  design.genre.feel swing=swing on=on
 end
 
 # Mix a built-in insert with the part's sweep or swell. Member 0..3, mix in percent.

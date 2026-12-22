@@ -1,31 +1,12 @@
-# SEQUENCE, CHANT · 80 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js sequence
-use "genres"
-use "grooves"
-
-genre("SEQUENCE", "CHORALE")
-tradition("CHANT")
-tempo(80, 0)
-meter("4/4")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(["1..26.3..43.....", "1...4...4...5-..", "..54..3222--3---"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(884, "St. Gallen", "stellate")
-placed(0.4199, 0.5887, "near CHORALE", ["CHORALE", "TROUBADOUR", "GUQIN", "DHRUPAD", "OXYRHYNCHUS", "GREGORIAN"])
+# SEQUENCE
+let genre = {
+  name: "SEQUENCE", from: "GREGORIAN", year: 884, place: "St. Gallen", tempo: 80,
+  bass: {
+    line: [[0, 1, 1], [3, 2, 1], [4, 6, 1], [6, 3, 1], [9, 4, 1], [10, 3, 1]],
+  },
+  chords: {line: [[0, 1, 1], [4, 4, 1], [8, 4, 1], [12, 5, 2]], pan: -13},
+  lead: {
+    line: [[2, 5, 1], [3, 4, 1], [6, 3, 1], [7, 2, 1], [8, 2, 1], [9, 2, 3], [12, 3, 4]],
+    pan: 10,
+  },
+}

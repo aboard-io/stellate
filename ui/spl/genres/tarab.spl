@@ -1,31 +1,32 @@
-# TARAB, ARAB MAQAM · 84 BPM, straight, 4/4, in C MIX.
-# Run from an empty machine: node tools/genres.js tarab
-use "genres"
-use "grooves"
-
-genre("TARAB", "GAMELAN")
-tradition("ARAB MAQAM")
-tempo(84, 0)
-meter("4/4")
-key("C", "MIX", "MIX")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums(drums_firqa())
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 21, 0)
-chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 19, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -8, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1934, "Cairo", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "SHAABI", "BEIRUT TARAB", "MUWASHSHAH", "LAUTARI", "NUBA"])
+# TARAB
+let genre = {
+  name: "TARAB", group: "ARAB MAQAM", year: 1934, place: "Cairo", tempo: 84,
+  feel: {swing: 52},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    hat: [4, 12],
+    rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    kit: "WORLD PERC", level: -2, reverb: 26,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: 21, reverb: 17,
+  },
+  chords: {
+    sound: "OUD", player: "OUD",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    plays: "line", level: 19, dark: 1, pan: -25, chorus: 20, echo: 10, reverb: 39,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 7, 2], [2, 6, 2], [4, 4, 2], [6, 3, 2], [8, 2, 2], [10, 3, 2], [12, 4, 2], [14, 6, 2]],
+    phrases: "long", sings: "MAQAM", level: -8, dark: 2, pan: 1, echo: 15, reverb: 36,
+  },
+  style: {sound: "world", mix: "ARABIC", band: "world trad", glue: 2},
+}

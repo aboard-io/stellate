@@ -1,32 +1,33 @@
-# SALSA, LATIN DANCE · 100 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js salsa
-use "genres"
-use "grooves"
-
-genre("SALSA", "")
-tradition("LATIN DANCE")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("D", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("PUNK"))
-chorus(cycle("TWOFIVE"))
-bridge(cycle("UP45"))
-
-drums({R: "x..x..x...x.x...", B: eighths(), T: "......x.......x."})
-themes(themes_salsa())
-
-drummer("DRUM:PERC KIT", "PERC", -6, 0)
-bass("PHYS:PLUCK", "BASS", 0, 32, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "LINE", -8, 0)
-lead("FM6:TRUMPET", "HORNS", "HORN", "VARY", "NONE", 6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 35, "NONE", 0, "FREE", 12)
-rules(0, 0, 3, ["HUMAN", "HARM", "SQUARE"])
-
-began(1973, "New York", "stellate")
-placed(0.5107, 0.6522, "map", ["LATIN POP", "REGGAETON", "MERENGUE", "BACHATA", "DANCEHALL", "PIANO SONATA"])
+# SALSA
+let genre = {
+  name: "SALSA", from: "SON CUBANO", group: "LATIN DANCE", year: 1973, place: "New York",
+  tempo: 100, key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths", verse: [1, 4, 5, 5], chorus: [2, 5, 1, 1], held: false, lean: false,
+  },
+  form: {even: true},
+  drums: {
+    kick: [],
+    snare: [],
+    hat: [],
+    tom: [6, 14],
+    bell: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: -6, dark: 0, reverb: 20,
+  },
+  bass: {
+    sound: "FINGER BASS", player: "BASS",
+    line: [[3, 1, 1], [6, 5, 1], [11, 1, 1], [14, 5, 1]],
+    level: 32, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "GRAND PIANO", player: "PIANO",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 1, 1], [10, 3, 1], [12, 5, 1], [14, 3, 1]],
+    plays: "line", level: -8, dark: 0, pan: -12, reverb: 30,
+  },
+  lead: {
+    sound: "BRASS SECTION", player: "HORNS",
+    line: [[0, 5, 2], [3, 5, 2], [6, 3, 2], [8, 5, 2], [10, 6, 2], [12, 5, 4]],
+    level: 6, dark: 0, pan: 12, echo: 10, reverb: 35, moves: none,
+  },
+  style: {glue: 3},
+}

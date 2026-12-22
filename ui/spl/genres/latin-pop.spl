@@ -1,32 +1,36 @@
-# LATIN POP, DANCE-POP · 102 BPM, straight, 4/4, in D HAR.
-# Run from an empty machine: node tools/genres.js latin-pop
-use "genres"
-use "grooves"
-
-genre("LATIN POP", "SALSA")
-tradition("DANCE-POP")
-tempo(102, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("D", "HAR", "HAR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: eighths(), R: "x..x..x..x..x..."})
-themes(["1........3......", "......5...1...6.", "5...3.6...6..6.."])
-
-drummer("DRUM:DRUM KIT", "STD", -8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 40, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", -2, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -22, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 35, "NONE", 0, "FREE", 12)
-rules(0, 0, 3, ["HUMAN", "HARM", "SQUARE"])
-
-began(2001, "Miami", "stellate")
-placed(0.3969, 0.5805, "parents", ["SALSA", "SONGWRITER", "CUBAN RUMBA", "SAMBA", "PUNJABI POP", "SON CUBANO"])
+# LATIN POP
+let genre = {
+  name: "LATIN POP", from: "DANCE-POP", group: "DANCE-POP", year: 2001, place: "Miami",
+  tempo: 102,
+  feel: {swing: 51, loose: true},
+  scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "triads", verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], bridge: [4, 4, 5, 5],
+    held: false,
+  },
+  form: {plan: "song", bars: 8, even: true},
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    clap: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 9, 12],
+    kit: "STANDARD", level: -8, dark: 0, reverb: 19, effect: none,
+  },
+  bass: {
+    line: [[0, 1, 1], [9, 3, 1]],
+    level: 40, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[6, 5, 1], [10, 1, 1], [14, 6, 1]],
+    plays: "line", pan: -22, chorus: 0, reverb: 30, effect: none,
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    line: [[0, 5, 1], [4, 3, 1], [6, 6, 1], [10, 6, 1], [13, 6, 1]],
+    phrases: "vary", sings: "LATIN", level: -22, pan: 23, echo: 18, effect: none, moves: none,
+    grows: none,
+  },
+  style: {mix: "LATIN", band: "dub reggae latin", glue: 3},
+}

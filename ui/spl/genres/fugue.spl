@@ -1,34 +1,26 @@
-# FUGUE, BAROQUE · 108 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js fugue
-use "genres"
-use "grooves"
-
-genre("FUGUE", "CHORALE")
-tradition("BAROQUE")
-tempo(108, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1........6-.....", "1-..3...4.......", "4.5.......545.4-"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -9, 0)
-lead("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "AABB", "NONE", -1, 2)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1725, "Leipzig", "stellate")
-placed(0.1788, 0.9562, "map", ["CHORALE", "ORATORIO", "REQUIEM", "SACRED CONC", "COUNTERPOINT", "KHYAL"])
-
-notes("Listen for separate lines. The engine does not yet enforce a fugal exposition")
+# FUGUE
+let genre = {
+  name: "FUGUE", from: "CONTINUO",
+  about: "Listen for separate lines. The engine does not yet enforce a fugal exposition",
+  year: 1725, place: "Leipzig", tempo: 108,
+  feel: {loose: false},
+  key: "G",
+  harmony: {
+    verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1], bridge: [1, 5, 6, 4],
+  },
+  form: {plan: "arc", even: true},
+  drums: {level: 0, reverb: 17},
+  bass: {player: "BASSES", line: [[0, 1, 1], [9, 6, 2]], level: -12, reverb: 34},
+  chords: {
+    sound: "FULL ORGAN", player: "ORGAN",
+    line: [[0, 1, 2], [4, 3, 1], [8, 4, 1]],
+    plays: "chords", level: -9, pan: -14, reverb: 41, grows: none,
+  },
+  lead: {
+    sound: "FULL ORGAN", player: "ORGAN",
+    line: [[0, 4, 1], [2, 5, 1], [10, 5, 1], [11, 4, 1], [12, 5, 1], [14, 4, 2]],
+    phrases: "pairs", in_thirds: true, level: -1, dark: 2, pan: 17, chorus: 10, echo: 0,
+    reverb: 53, moves: {shape: "vibrato", depth: 1}, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {glue: 2},
+}

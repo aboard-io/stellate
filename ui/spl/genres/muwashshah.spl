@@ -1,31 +1,23 @@
-# MUWASHSHAH, ARAB MAQAM · 88 BPM, straight, 4/4, in C PHR.
-# Run from an empty machine: node tools/genres.js muwashshah
-use "genres"
-use "grooves"
-
-genre("MUWASHSHAH", "GAMELAN")
-tradition("ARAB MAQAM")
-tempo(88, 0)
-meter("4/4")
-key("C", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({H: spread(6, 16, 0)})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", 14, 1)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, 22, 0)
-chair3("PHYS:PLUCK", "OUD", "GUITAR", "LINE", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -9, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1200, "Cairo", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "BEIRUT TARAB", "LAUTARI", "SHAABI", "TARAB", "NUBA"])
+# MUWASHSHAH
+let genre = {
+  name: "MUWASHSHAH", from: "ANDALUSI", group: "ARAB MAQAM", year: 1200, place: "Cairo",
+  tempo: 88,
+  feel: {loose: false},
+  key: "C",
+  harmony: {held: true, settle: false},
+  drums: {
+    hat: [0, 3, 6, 8, 11, 14],
+    plays: true, level: 14, dark: 1, reverb: 23,
+  },
+  bass: {line: [[0, 1, 8], [8, 5, 8]], level: 22, reverb: 20},
+  chords: {
+    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    level: 29, pan: -23, chorus: 20, echo: 10, reverb: 34,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    line: [[0, 4, 2], [2, 6, 2], [4, 7, 2], [6, 6, 2], [8, 4, 2], [10, 3, 2], [12, 2, 2], [14, 3, 2]],
+    level: -9, dark: 2, pan: -2, echo: 15, reverb: 34, moves: none,
+  },
+  style: {band: "world trad", glue: 2},
+}

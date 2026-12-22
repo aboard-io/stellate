@@ -1,32 +1,22 @@
-# QUIET STORM, R&B · 72 BPM, swung 25, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js quiet-storm
-use "genres"
-use "grooves"
-
-genre("QUIET STORM", "GOSPEL")
-tradition("R&B")
-tempo(72, 25)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("F", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI IV V I VI II V")
-chorus("I VI IV V I VI II V")
-bridge(cycle("UP45"))
-
-drums({K: "x.........x.....", S: backbeat(), H: eighths()})
-themes(["1-....8..765.6-.", "..........5-....", ".......22......."])
-
-drummer("DRUM:DRUM KIT", "STD", 10, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 30, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -12, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -19, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1975, "Los Angeles", "stellate")
-placed(0.4072, 0.4465, "parents", ["GOSPEL", "DETROIT SOUL", "RETRO-SOUL", "PSYCH SOUL", "YACHT SOUL", "PHILLYSOUL"])
+# QUIET STORM
+let genre = {
+  name: "QUIET STORM", from: "PHILLYSOUL", group: "R&B", year: 1975, place: "Los Angeles",
+  tempo: 72,
+  harmony: {verse: [1, 6, 4, 5, 1, 6, 2, 5], chorus: [1, 6, 4, 5, 1, 6, 2, 5]},
+  drums: {
+    kick: [0, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    kit: "BRUSH", level: 10, reverb: 26,
+  },
+  bass: {
+    line: [[0, 1, 2], [6, 8, 1], [9, 7, 1], [10, 6, 1], [11, 5, 1], [13, 6, 2]],
+    level: 30, reverb: 0,
+  },
+  chords: {sound: "GOSPEL ORGAN", line: [[10, 5, 2]], level: -12, pan: -3},
+  lead: {
+    line: [[7, 2, 1], [8, 2, 1]],
+    sings: "SMOOTH", level: -19, pan: 3, reverb: 53,
+  },
+  style: {mix: "R&B"},
+}

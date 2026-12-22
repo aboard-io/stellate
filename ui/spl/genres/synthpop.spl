@@ -1,32 +1,32 @@
-# SYNTHPOP · 118 BPM, straight, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js synthpop
-use "genres"
-use "grooves"
-
-genre("SYNTHPOP", "")
-tradition("SYNTHPOP")
-tempo(118, 0)
-meter("4/4")
-key("D", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("SYNTH"))
-chorus(cycle("RELMIN"))
-bridge(cycle("UP45"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.x.x.xxx.xxx."})
-themes(["1531.5.6.......4", "1...3...5.......", "5..4.3..2..52..."])
-
-drummer("DRUM:DRUM KIT", "80", 4, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, 1, 0)
-chair3("ANALOG:POLY SYNTH", "SYNTH", "SYNTH", "STAB", -16, 0)
-lead("ANALOG:SAW LEAD", "SYNTH", "SYNTH", "VARY", "NONE", -5, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-motion_insert(3, "BBD", 7, 18)
-rules(1, 0, 5, [])
-
-began(1981, "Basildon", "stellate")
-placed(0.5003, 0.6124, "parents", ["SYNTH SOUL", "GOSPEL POP", "COUNTRY POP", "FM SOUL", "INDUS DANCE", "SYNTHDUO", "FM POP", "RAI", "MINNEAPOLIS", "ELECTRO-INDU", "ELECTROPOP", "HI-NRG", "COPSHOWSYNTH", "CHASE THEME", "TEEN POP", "CCM", "INDIETRONICA"])
+# SYNTHPOP
+let genre = {
+  name: "SYNTHPOP", from: "TECHNO-POP", year: 1981, place: "Basildon", tempo: 118,
+  feel: {loose: false},
+  key: "D", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [1, 6, 3, 7], chorus: [6, 4, 1, 5], held: true, lean: false,
+    split: false,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 9, 10, 12, 13, 14],
+    level: 4, dark: 0, reverb: 25, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "SQUARE BASS", player: "BASS",
+    line: [[0, 1, 1], [1, 5, 1], [2, 3, 1], [3, 1, 1], [5, 5, 1], [7, 6, 1], [15, 4, 1]],
+    slides: false, level: 1, effect: {type: "warm", amount: 40, mix: 90},
+  },
+  chords: {
+    sound: "POLY SYNTH",
+    line: [[0, 1, 1], [4, 3, 1], [8, 5, 1]],
+    level: -16, pan: -14, echo: 30, reverb: 40, effect: {type: "chorus", amount: 60, mix: 100},
+    moves: none,
+  },
+  lead: {
+    sound: "SAW LEAD", player: "SYNTH",
+    line: [[0, 5, 1], [3, 4, 1], [5, 3, 1], [8, 2, 1], [11, 5, 1], [12, 2, 1]],
+    sings: "DEADPAN", level: -5, dark: 0, pan: 12, chorus: 0, echo: 40, reverb: 40,
+    effect: {type: "warm", amount: 40, mix: 70}, grows: {type: "BBD", low: 7, high: 18},
+  },
+  style: {band: "synth pop wave", glue: 5},
+}

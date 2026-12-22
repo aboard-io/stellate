@@ -1,34 +1,25 @@
-# SERIAL, MODERN CLASSICAL · 96 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js serial
-use "genres"
-use "grooves"
-
-genre("SERIAL", "RAGTIME")
-tradition("MODERN CLASSICAL")
-tempo(96, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "AEO", "AEO")
-harmony("JAZZ", "DEG")
-form("ARC", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({})
-themes(["........1...27-.", "......5.......7.", "...5-5..5-5..13-"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, -15, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -3, 0)
-lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "AABB", "NONE", -7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1923, "Vienna", "stellate")
-placed(0.1788, 0.9562, "parents", ["RAGTIME", "OPERA SERIA", "MODINHA", "HURRIAN CULT", "CROONER", "ENKA"])
-
-notes("This tonal sketch does not enforce a twelve-tone row")
+# SERIAL
+let genre = {
+  name: "SERIAL", group: "MODERN CLASSICAL",
+  about: "This tonal sketch does not enforce a twelve-tone row", year: 1923, place: "Vienna",
+  tempo: 96, scale: "minor", tune_scale: "minor",
+  harmony: {voicing: "jazz", verse: [1, 6, 4, 5], bridge: [4, 4, 5, 5], lean: true},
+  form: {plan: "arc", even: true},
+  drums: {plays: false, kit: "PERC", reverb: 15},
+  bass: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[8, 1, 1], [12, 2, 1], [13, 7, 2]],
+    level: -15, reverb: 19,
+  },
+  chords: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[6, 5, 1], [14, 7, 1]],
+    level: -3, pan: 5, reverb: 33, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[3, 5, 2], [5, 5, 1], [8, 5, 2], [10, 5, 1], [13, 1, 1], [14, 3, 2]],
+    phrases: "pairs", sings: "ART SONG", level: -7, pan: -3, reverb: 28,
+  },
+  style: {sound: "minimalism", mix: "CLASSICAL", band: "jazz bossa", glue: 2},
+}

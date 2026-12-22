@@ -1,31 +1,16 @@
-# PEKING OPERA, CHINESE OPERA · 96 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js peking-opera
-use "genres"
-use "grooves"
-
-genre("PEKING OPERA", "GAMELAN")
-tradition("CHINESE OPERA")
-tempo(96, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.......x.......", R: "x...x...x.x.x..."})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -1, 0)
-bass("FM6:BELL", "GONG", 0, -2, 0)
-chair3("PATCH:ERHU", "ERHU", "HORN", "LINE", -9, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -10, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1918, "Beijing", "stellate")
-placed(0.1386, 0.9477, "near GAMELAN", ["GAMELAN", "KUNQU", "SIZHU", "HUI OPERA", "ESTAMPIE", "QINQIANG"])
+# PEKING OPERA
+let genre = {
+  name: "PEKING OPERA", from: "KUNQU", year: 1918, place: "Beijing", tempo: 96,
+  drums: {
+    kick: [0, 8],
+    hat: [],
+    rim: [0, 4, 8, 10, 12],
+    level: -1, dark: 0,
+  },
+  bass: {level: -2, reverb: 17},
+  chords: {sound: "ERHU", player: "ERHU", level: -9, pan: -2, reverb: 32},
+  lead: {
+    line: [[0, 6, 2], [2, 5, 2], [4, 3, 2], [6, 2, 2], [8, 1, 2], [10, 2, 2], [12, 3, 2], [14, 5, 2]],
+    pan: 1, reverb: 42,
+  },
+}

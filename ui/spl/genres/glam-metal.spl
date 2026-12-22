@@ -1,32 +1,31 @@
-# GLAM METAL, METAL · 110 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js glam-metal
-use "genres"
-use "grooves"
-
-genre("GLAM METAL", "BLUES")
-tradition("METAL")
-tempo(110, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("DOM7", "SEMI")
-form("BLUES", 12)
-verse("I V IV V")
-chorus("I V IV V")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: "xxx.xxx.xxx.xxx."})
-themes(["1.......1.11.1.1", "..5...4...4...5.", "4..32.3......321"])
-
-drummer("DRUM:DEEP KIT", "DEEP", 6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 17, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "DRIVE", -16, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1987, "Los Angeles", "stellate")
-placed(0.5731, 0.6094, "parents", ["BLUES", "GOTHIC METAL", "GOTHIC ROCK", "COUNTRY ROCK", "LEEDS GOTH", "BRITPOP"])
+# GLAM METAL
+let genre = {
+  name: "GLAM METAL", from: "METAL", year: 1987, place: "Los Angeles", dated: "stellate",
+  tempo: 110, key: "G", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "dominant", follow: "semitone", verse: [1, 5, 4, 5], chorus: [1, 5, 4, 5],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    level: 6, reverb: 21, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [8, 1, 1], [10, 1, 1], [11, 1, 1], [13, 1, 1], [15, 1, 1]],
+    level: 32, reverb: 1, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "DIST GUITAR",
+    line: [[2, 5, 1], [6, 4, 1], [10, 4, 1], [14, 5, 1]],
+    amp: "drive", level: 17, pan: 3, chorus: 15, reverb: 26, grows: none,
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 4, 1], [3, 3, 1], [4, 2, 1], [6, 3, 1], [13, 3, 1], [14, 2, 1], [15, 1, 1]],
+    level: -16, pan: 13, echo: 15, reverb: 32, effect: {type: "warm", amount: 45, mix: 60},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {glue: 4},
+}

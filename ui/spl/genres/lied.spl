@@ -1,32 +1,29 @@
-# LIED, ART SONG · 80 BPM, straight, 4/4, in E DOR.
-# Run from an empty machine: node tools/genres.js lied
-use "genres"
-use "grooves"
-
-genre("LIED", "FADO")
-tradition("ART SONG")
-tempo(80, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("E", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I VI IV I II V I")
-chorus("I I VI IV I II V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["115.31.6..4...4.", "......6.......5.", "5.3-44..5..4...3"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 16, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -19, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1814, "Vienna", "stellate")
-placed(0.2456, 0.8674, "parents", ["FADO", "CHARACTER", "ETUDE", "PHOTOPLAY", "PIANO SONATA", "ROMANTIC"])
+# LIED
+let genre = {
+  name: "LIED", group: "ART SONG", year: 1814, place: "Vienna", tempo: 80,
+  feel: {loose: true},
+  key: "E", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [1, 1, 6, 4, 1, 2, 5, 1], chorus: [1, 1, 6, 4, 1, 2, 5, 1], bridge: [1, 5, 5, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc"},
+  drums: {plays: false, kit: "PERC", level: -4, reverb: 17},
+  bass: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[0, 1, 1], [1, 1, 1], [2, 5, 1], [4, 3, 1], [5, 1, 1], [7, 6, 1], [10, 4, 1], [14, 4, 1]],
+    level: 16, reverb: 23,
+  },
+  chords: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[6, 6, 1], [14, 5, 1]],
+    plays: "line", level: -9, pan: -16, reverb: 36,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 1], [2, 3, 2], [4, 4, 1], [5, 4, 1], [8, 5, 1], [11, 4, 1], [15, 3, 1]],
+    phrases: "long", sings: "ART SONG", level: -19, pan: 15, echo: 10, reverb: 42,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "opera", mix: "CLASSICAL", band: "dub reggae latin", glue: 3},
+}

@@ -1,32 +1,34 @@
-# DISCO · 118 BPM, straight, 4/4, in D DOR.
-# Run from an empty machine: node tools/genres.js disco
-use "genres"
-use "grooves"
-
-genre("DISCO", "")
-tradition("DISCO")
-tempo(118, 0)
-meter("4/4")
-motion_insert(2, "BBD", 6, 20)
-key("D", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("DANCE", 16)
-verse(cycle("DISCO"))
-chorus(cycle("FOUR"))
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), C: backbeat(), O: offbeats(), H: sixteenths()})
-themes(themes_disco())
-
-drummer("DRUM:DRUM KIT", "STD", 5, 0)
-bass("FM6:FM BASS", "BASS", 0, 1, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -8, 0)
-lead("ANALOG:BRASS", "BRASS", "HORN", "HOLD", "NONE", 6, 0)
-colour(0, "SOFT", 35, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 50, 80, 0, 20, 30, "VIB", 1, "FREE", 8)
-rules(1, 0, 5, ["HARM"])
-
-began(1977, "New York", "stellate")
-placed(0.5641, 0.6475, "map", ["NTHN SOUL", "DANCE-POP", "DANCE-ROCK", "AL JEEL", "ITALO DISCO", "GIRL GROUP", "BOOGIE"])
+# DISCO
+let genre = {
+  name: "DISCO", from: "PHILLYSOUL", group: "DISCO", year: 1977, place: "New York", tempo: 118,
+  feel: {swing: 51, loose: false},
+  key: "D", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    verse: [1, 4, 3, 5], chorus: [1, 5, 6, 4], bridge: [2, 5, 1, 1], lean: false, split: false,
+  },
+  form: {plan: "dance", bars: 16},
+  drums: {
+    snare: [],
+    clap: [4, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    with_bass: false, kit: "STANDARD", level: 5, reverb: 15,
+    effect: {type: "warm", amount: 35, mix: 80},
+  },
+  bass: {
+    sound: "FM BASS", player: "BASS",
+    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]],
+    level: 1, reverb: 0, effect: {type: "warm", amount: 45, mix: 90},
+  },
+  chords: {
+    line: [[4, 5, 2], [12, 5, 2]],
+    level: -8, pan: -10, chorus: 30, reverb: 40, effect: {type: "chorus", amount: 60, mix: 100},
+    moves: none, grows: {type: "BBD", low: 6, high: 20},
+  },
+  lead: {
+    sound: "BRASS SECTION", player: "BRASS",
+    line: [[7, 5, 2], [9, 4, 3], [12, 3, 4]],
+    sings: "DIVA", level: 6, dark: 0, pan: 8, chorus: 0, echo: 20, reverb: 30,
+    effect: {type: "warm", amount: 50, mix: 80}, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "dance-pop", mix: "DISCO", band: "house acid", glue: 5},
+}

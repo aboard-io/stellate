@@ -1,32 +1,25 @@
-# POST-GRUNGE, GRUNGE · 108 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js post_grunge
-use "genres"
-use "grooves"
-
-genre("POST-GRUNGE", "GRUNGE")
-tradition("GRUNGE")
-tempo(108, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse("I V VI IV")
-chorus("I V VI IV")
-bridge(cycle("UP45"))
-
-drums({K: "x.x...x.x..x..x.", S: backbeat(), H: eighths()})
-themes(["1.1.111.1.1641..", "1...5.5-4.5.1.5.", "51-....111.1...."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -19, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 25, "NONE", 0, "FREE", 10)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1995, "Seattle", "stellate")
-placed(0.4162, 0.5867, "parents", ["GRUNGE", "MUSIC-HALL", "PROTO-PUNK", "COLLEGE ROCK", "GLAM METAL", "INDIE FOLK"])
+# POST-GRUNGE
+let genre = {
+  name: "POST-GRUNGE", from: "GRUNGE", year: 1995, tempo: 108, scale: "major",
+  tune_scale: "major",
+  harmony: {verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4]},
+  drums: {
+    kick: [0, 2, 6, 8, 11, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: 5,
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [11, 6, 1], [12, 4, 1], [13, 1, 1]],
+    level: 18,
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "PAD",
+    line: [[0, 1, 1], [4, 5, 1], [6, 5, 2], [8, 4, 1], [10, 5, 1], [12, 1, 1], [14, 5, 1]],
+    amp: none, level: -19, pan: 13, reverb: 5, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 1, 2], [7, 1, 1], [8, 1, 1], [9, 1, 1], [11, 1, 1]],
+    pan: 17, reverb: 28, grows: none,
+  },
+}

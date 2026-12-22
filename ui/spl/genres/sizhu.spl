@@ -1,31 +1,27 @@
-# SIZHU, CHINESE · 78 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js sizhu
-use "genres"
-use "grooves"
-
-genre("SIZHU", "GAMELAN")
-tradition("CHINESE")
-tempo(78, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums(drums_kunqu())
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", 19, 1)
-bass("FM6:BELL", "GONG", 0, 0, 0)
-chair3("PATCH:HARP", "HARP", "HORN", "LINE", -36, 1)
-lead("FM6:FLUTE", "FLUTE", "HORN", "LONG", "NONE", -26, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1920, "Shanghai", "stellate")
-placed(0.143, 0.9387, "near GAMELAN", ["GAMELAN", "KUNQU", "PEKING OPERA", "HUI OPERA", "ESTAMPIE", "QINQIANG"])
+# SIZHU
+let genre = {
+  name: "SIZHU", group: "CHINESE", year: 1920, place: "Shanghai", tempo: 78,
+  feel: {swing: 52},
+  tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  drums: {
+    hat: [4, 12],
+    rim: [0, 8],
+    kit: "PERC", level: 19, dark: 1, reverb: 26,
+  },
+  bass: {sound: "GONG", player: "GONG", line: [[0, 1, 8], [8, 5, 8]], reverb: 17},
+  chords: {
+    sound: "HARP", player: "HARP",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    plays: "line", level: -36, dark: 1, pan: -4, chorus: 20, echo: 10, reverb: 33,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "FLUTE", player: "FLUTE",
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 2], [14, 2, 2]],
+    phrases: "long", sings: "ENKA", level: -26, dark: 2, pan: 18, echo: 15, reverb: 37,
+  },
+  style: {sound: "world", mix: "EAST ASIAN", band: "world trad", glue: 2},
+}

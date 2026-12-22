@@ -1,32 +1,24 @@
-# EMO, PUNK · 148 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js emo
-use "genres"
-use "grooves"
-
-genre("EMO", "PUNK")
-tradition("PUNK")
-tempo(148, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("VI IV I V")
-chorus("VI IV I V")
-bridge(cycle("FOUR"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.x.xxx.x.x.", R: "...x............"})
-themes(["1....1-.1......1", "1.....1.......5.", "..3...3.3...2-3-"])
-
-drummer("DRUM:DEEP KIT", "DEEP", 3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 22, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -15, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1999, "Chicago", "stellate")
-placed(0.479, 0.5885, "parents", ["PUNK", "POST-PUNK", "DEATH METAL", "POP-PUNK", "DEATHROCK", "GREBO"])
+# EMO
+let genre = {
+  name: "EMO", from: "POP-PUNK", year: 1999, place: "Chicago", tempo: 148,
+  harmony: {verse: [6, 4, 1, 5], chorus: [6, 4, 1, 5]},
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 4, 6, 8, 9, 10, 12, 14],
+    rim: [3],
+    level: 3,
+  },
+  bass: {
+    line: [[0, 1, 1], [5, 1, 2], [8, 1, 1], [15, 1, 1]],
+    level: 12, reverb: 2,
+  },
+  chords: {
+    sound: "CLEAN GUITAR",
+    line: [[0, 1, 1], [6, 1, 1], [14, 5, 1]],
+    amp: "clean", level: 22, dark: 1, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[2, 3, 1], [6, 3, 1], [8, 3, 1], [12, 2, 2], [14, 3, 2]],
+    level: -15, pan: 24, grows: none,
+  },
+}

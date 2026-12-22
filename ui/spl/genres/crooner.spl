@@ -1,32 +1,25 @@
-# CROONER, POPULAR SONG · 88 BPM, swung 38, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js crooner
-use "genres"
-use "grooves"
-
-genre("CROONER", "RAGTIME")
-tradition("POPULAR SONG")
-tempo(88, 38)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI II V I VI II V")
-chorus("I VI II V I VI II V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", H: four(), R: "........x......."})
-themes(["...1....357.5...", "..3.......7...5.", "563..1...11.13.5"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -11, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE"])
-
-began(1931, "Los Angeles", "stellate")
-placed(0.301, 0.7109, "parents", ["RAGTIME", "ENKA", "HURRIAN CULT", "TERRITORY", "PIPA", "NEWORLEANS"])
+# CROONER
+let genre = {
+  name: "CROONER", from: "TIN PAN", year: 1931, place: "Los Angeles", tempo: 88,
+  harmony: {verse: [1, 6, 2, 5, 1, 6, 2, 5], chorus: [1, 6, 2, 5, 1, 6, 2, 5]},
+  drums: {
+    kick: [0, 8],
+    hat: [0, 4, 8, 12],
+    rim: [8],
+    plays: true, kit: "BRUSH", level: 2, reverb: 8,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[3, 1, 1], [8, 3, 1], [9, 5, 1], [10, 7, 1], [12, 5, 1]],
+    level: 18,
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[2, 3, 1], [10, 7, 1], [14, 5, 1]],
+    level: -11, pan: 4,
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 6, 1], [2, 3, 1], [5, 1, 1], [9, 1, 1], [10, 1, 1], [12, 1, 1], [13, 3, 1], [15, 5, 1]],
+    level: -14, pan: 22,
+  },
+}

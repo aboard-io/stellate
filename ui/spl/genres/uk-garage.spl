@@ -1,32 +1,32 @@
-# UK GARAGE · 132 BPM, swung 50, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js uk-garage
-use "genres"
-use "grooves"
-
-genre("UK GARAGE", "")
-tradition("UK GARAGE")
-tempo(132, 50)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("G", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("DANCE", 16)
-verse(cycle("MINVAMP"))
-chorus(cycle("RELMIN"))
-bridge(cycle("MINVAMP"))
-
-drums({K: "x.....x..x......", S: backbeat(), H: "x.xx.x.xx.x.xx.x"})
-themes(["1..1...6..1..4..", "..3...3....3..3.", "5-4-.3-1-..3-2--"])
-
-drummer("DRUM:TIGHT KIT", "STD", 7, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -2, 0)
-chair3("FM6:ORGAN", "ORGAN", "KEYS", "STAB", -1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 25, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 20, 30, 40, "NONE", 0, "FREE", 10)
-rules(1, 0, 5, ["LOCK"])
-
-began(1999, "London", "stellate")
-placed(0.4822, 0.6116, "near UK GARAGE", ["DEEP HOUSE", "HOUSE", "GRIME", "DRUM+BASS", "DUBSTEP", "GARAGE"])
+# UK GARAGE
+let genre = {
+  name: "UK GARAGE", from: "GARAGE", tempo: 132,
+  feel: {swing: 63, loose: false},
+  key: "G", scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [1, 1, 6, 5], chorus: [6, 4, 1, 5],
+    bridge: [1, 1, 6, 5], held: true,
+  },
+  form: {plan: "dance", bars: 16},
+  drums: {
+    kick: [0, 6, 9],
+    hat: [0, 2, 3, 5, 7, 8, 10, 12, 13, 15],
+    rim: [],
+    level: 7, reverb: 15, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [3, 1, 1], [7, 6, 1], [10, 1, 1], [13, 4, 1]],
+    level: -2, effect: {type: "warm", amount: 45, mix: 80},
+  },
+  chords: {
+    sound: "FM ORGAN", player: "ORGAN",
+    line: [[2, 3, 1], [6, 3, 1], [11, 3, 1], [14, 3, 1]],
+    level: -1, pan: -12, chorus: 20, echo: 25, reverb: 30,
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 4, 2], [5, 3, 2], [7, 1, 2], [11, 3, 2], [13, 2, 3]],
+    level: -12, dark: 0, chorus: 20, echo: 30, reverb: 40, effect: none,
+  },
+  style: {glue: 5},
+}

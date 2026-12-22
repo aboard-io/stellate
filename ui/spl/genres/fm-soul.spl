@@ -1,32 +1,29 @@
-# FM SOUL, R&B · 112 BPM, swung 25, 4/4, in D MIX.
-# Run from an empty machine: node tools/genres.js fm-soul
-use "genres"
-use "grooves"
-
-genre("FM SOUL", "SYNTHPOP")
-tradition("R&B")
-tempo(112, 25)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("D", "MIX", "MIX")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VII IV IV I VII IV V")
-chorus("I VII IV IV I VII IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: backbeat(), H: eighths(), R: ".......x.......x"})
-themes(["1-....51....1.46", "1...1...........", "5-5....4......4."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("ANALOG:LADDER BASS", "BASS", 0, 2, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(1988, "New York", "stellate")
-placed(0.4744, 0.5062, "parents", ["SYNTHPOP", "COPSHOWSYNTH", "SYNTH SOUL", "INDUS DANCE", "CCM", "GOSPEL POP"])
+# FM SOUL
+let genre = {
+  name: "FM SOUL", from: "SYNTH SOUL", year: 1988, place: "New York", tempo: 112,
+  feel: {swing: 56},
+  scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {
+    voicing: "sevenths", verse: [1, 7, 4, 4, 1, 7, 4, 5], chorus: [1, 7, 4, 4, 1, 7, 4, 5],
+  },
+  form: {plan: "song"},
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [7, 15],
+    kit: "12-BIT", level: 12, dark: 1,
+  },
+  bass: {
+    sound: "LADDER BASS", player: "BASS",
+    line: [[0, 1, 2], [6, 5, 1], [7, 1, 1], [12, 1, 1], [14, 4, 1], [15, 6, 1]],
+    slides: false, level: 2, reverb: 3,
+  },
+  chords: {
+    line: [[0, 1, 1], [4, 1, 1]],
+    level: -14, pan: -24, reverb: 35, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 2], [2, 5, 1], [7, 4, 1], [14, 4, 1]],
+    level: -12, pan: 13, reverb: 36, grows: {type: "TAPE", low: 6, high: 18},
+  },
+}

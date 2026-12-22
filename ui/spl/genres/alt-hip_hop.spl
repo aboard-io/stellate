@@ -1,32 +1,29 @@
-# ALT HIP-HOP, HIP-HOP · 96 BPM, swung 65, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js alt-hip_hop
-use "genres"
-use "grooves"
-
-genre("ALT HIP-HOP", "FUNK")
-tradition("HIP-HOP")
-tempo(96, 65)
-meter("4/4")
-motion_insert(3, "TAPE", 8, 22)
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I IV I VI")
-chorus("I IV I VI")
-bridge(cycle("UP45"))
-
-drums({K: "x..x..x...x...x.", S: backbeat(), H: "x.xxx.xxx.xxx.xx"})
-themes(["..5-.5..41...5..", "..5.......3...5.", "13...3---5-....3"])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", 4, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -6, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1992, "South Central", "stellate")
-placed(0.6273, 0.4465, "parents", ["FUNK", "PSYCH FUNK", "ACID JAZZ", "GO-GO", "JAZZ RAP", "PSYCH SOUL 2"])
+# ALT HIP-HOP
+let genre = {
+  name: "ALT HIP-HOP", from: "BOOM BAP", year: 1992, place: "South Central", tempo: 96,
+  feel: {swing: 66},
+  key: "E", scale: "major", tune_scale: "major",
+  harmony: {verse: [1, 4, 1, 6], chorus: [1, 4, 1, 6], bridge: [4, 4, 5, 5]},
+  drums: {
+    kick: [0, 3, 6, 10, 14],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    level: 3, reverb: 5, effect: {type: "warm", amount: 50, mix: 90},
+  },
+  bass: {
+    sound: "SLAP BASS", player: "UPRIGHT",
+    line: [[2, 5, 2], [5, 5, 1], [8, 4, 1], [9, 1, 1], [13, 5, 1]],
+    level: 14, effect: {type: "warm", amount: 65, mix: 100},
+  },
+  chords: {
+    line: [[2, 5, 1], [10, 3, 1], [14, 5, 1]],
+    level: 4, dark: 1, pan: -9, reverb: 21, effect: {type: "phaser", amount: 45, mix: 90},
+    moves: {shape: "tremolo", depth: 35, every: "1/8"},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [1, 3, 1], [5, 3, 4], [9, 5, 2], [15, 3, 1]],
+    phrases: "hold", level: -6, pan: 0, reverb: 21, effect: {type: "warm", amount: 60, mix: 90},
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {glue: 4},
+}

@@ -1,32 +1,34 @@
-# LUK THUNG, SOUTHEAST ASIAN · 100 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js luk-thung
-use "genres"
-use "grooves"
-
-genre("LUK THUNG", "COUNTRY")
-tradition("SOUTHEAST ASIAN")
-tempo(100, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "PMAJ")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.x.x.x.x.x.x.", R: "..x...x...x...x.", O: "......x........."})
-themes([".55....4.511-1..", "..3...4...1...1.", ".1......1--....."])
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 25, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -14, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1970, "Bangkok", "stellate")
-placed(0.5764, 0.6584, "parents", ["COUNTRY", "SOFT FOLK", "NASHVILLE", "FOLKDUO", "WORLD FOLK", "INDIE FOLK"])
+# LUK THUNG
+let genre = {
+  name: "LUK THUNG", group: "SOUTHEAST ASIAN", year: 1970, place: "Bangkok", tempo: 100,
+  feel: {swing: 52, loose: true},
+  key: "G", tune_scale: "penta major",
+  harmony: {
+    verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1], bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [6],
+    rim: [2, 6, 10, 14],
+    kit: "PERC", level: -3, dark: 1, reverb: 21,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[1, 5, 1], [2, 5, 1], [7, 4, 1], [9, 5, 1], [10, 1, 1], [11, 1, 2], [13, 1, 1]],
+    level: 12,
+  },
+  chords: {
+    sound: "CLEAN GUITAR", player: "GUITAR",
+    line: [[2, 3, 1], [6, 4, 1], [10, 1, 1], [14, 1, 1]],
+    amp: "clean", level: 25, dark: 1, pan: -13, reverb: 12,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[1, 1, 1], [8, 1, 3]],
+    in_thirds: true, sings: "ENKA", level: -14, dark: 1, pan: 8, echo: 15, reverb: 30,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "world", mix: "SE ASIAN", band: "folk country blues"},
+}

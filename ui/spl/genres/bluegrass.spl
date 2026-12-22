@@ -1,32 +1,28 @@
-# BLUEGRASS, STRING BAND · 160 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js bluegrass
-use "genres"
-use "grooves"
-
-genre("BLUEGRASS", "")
-tradition("STRING BAND")
-tempo(160, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("PUNK"))
-chorus(cycle("FOUR"))
-bridge(cycle("PUNK"))
-
-drums({})
-themes(themes_bluegrass())
-
-drummer("DRUM:PERC KIT", "PERC", -12, 1)
-bass("PATCH:UPRIGHT BASS", "UPRIGHT BASS", 0, 3, 0)
-chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 18, 1)
-lead("PHYS:PLUCK", "BANJO", "GUITAR", "AABB", "NONE", 12, 2)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -14)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 14)
-rules(0, 0, 2, ["HUMAN", "LEADGTR", "SQUARE", "NOKIT"])
-
-began(1946, "Nashville", "stellate")
-placed(0.58, 0.4418, "map", ["GYPSY JAZZ", "OLD-TIME", "APPALACHIAN", "SKIFFLE", "ZYDECO", "NEOTRAD CTRY"])
+# BLUEGRASS
+let genre = {
+  name: "BLUEGRASS", from: "OLD-TIME", year: 1946, place: "Nashville", tempo: 160,
+  feel: {swing: 52, on: 8},
+  key: "G",
+  harmony: {
+    verse: [1, 4, 5, 5], chorus: [1, 5, 6, 4], bridge: [1, 4, 5, 5], settle: false, lean: false,
+  },
+  form: {even: true},
+  drums: {level: -12, dark: 1, reverb: 0},
+  bass: {
+    player: "UPRIGHT BASS",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    level: 3, reverb: 20,
+  },
+  chords: {
+    sound: "STEEL GUITAR", player: "STEEL GUITAR",
+    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 3, 1]],
+    plays: "chords", level: 18, dark: 1, pan: -14, reverb: 25, grows: none,
+  },
+  lead: {
+    sound: "BANJO", player: "BANJO",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 8, 1], [10, 5, 1], [12, 3, 1], [14, 1, 1]],
+    phrases: "pairs", level: 12, dark: 2, pan: 14, echo: 0, reverb: 25, moves: none,
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {glue: 2},
+}

@@ -1,32 +1,31 @@
-# SITCOM STING, SCREEN MUSIC · 116 BPM, swung 50, 4/4, in D AEO.
-# Run from an empty machine: node tools/genres.js sitcom-sting
-use "genres"
-use "grooves"
-
-genre("SITCOM STING", "YACHT ROCK")
-tradition("SCREEN MUSIC")
-tempo(116, 50)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("D", "AEO", "BLUES")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("MINOR"))
-bridge(cycle("DARK"))
-
-drums({K: "x.....x..x......", S: backbeat(), H: offbeats()})
-themes(["11....11.16-8...", "1.3.4...5.4.5.5.", ".3212-.1---..2.6"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 11, 1)
-bass("FM6:FM BASS", "BASS", 0, 3, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -12, 0)
-lead("PHYS:PLUCK", "LEAD GTR", "GUITAR", "HOLD", "NONE", 16, 2)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT", "LEADGTR"])
-
-began(1989, "Los Angeles", "stellate")
-placed(0.5629, 0.6594, "parents", ["YACHT ROCK", "JAZZ FUSION", "SITCOM THEME", "IRANIAN POP", "STADIUM PROG", "SMOOTH JAZZ"])
+# SITCOM STING
+let genre = {
+  name: "SITCOM STING", from: "SITCOM THEME", year: 1989, tempo: 116,
+  feel: {swing: 63, on: 16},
+  scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 7, 6, 5],
+    bridge: [6, 4, 3, 7],
+  },
+  drums: {
+    kick: [0, 6, 9],
+    hat: [2, 6, 10, 14],
+    rim: [],
+    kit: "12-BIT", level: 11, dark: 1, reverb: 18,
+  },
+  bass: {
+    sound: "FM BASS", player: "BASS",
+    line: [[0, 1, 1], [1, 1, 1], [6, 1, 1], [7, 1, 1], [9, 1, 1], [10, 6, 2], [12, 8, 1]],
+    level: 3,
+  },
+  chords: {
+    sound: "TINE EP", player: "TINES",
+    line: [[0, 1, 1], [2, 3, 1], [4, 4, 1], [8, 5, 1], [10, 4, 1], [12, 5, 1], [14, 5, 1]],
+    level: -12, pan: 1, reverb: 26,
+  },
+  lead: {
+    sound: "LEAD GUITAR", player: "LEAD GTR",
+    line: [[1, 3, 1], [2, 2, 1], [3, 1, 1], [4, 2, 2], [7, 1, 4], [13, 2, 1], [15, 6, 1]],
+    level: 16, dark: 2, pan: 15, reverb: 31,
+  },
+}

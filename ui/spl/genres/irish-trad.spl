@@ -1,31 +1,32 @@
-# IRISH TRAD, IRISH · 116 BPM, straight, 4/4, in C DOR.
-# Run from an empty machine: node tools/genres.js irish-trad
-use "genres"
-use "grooves"
-
-genre("IRISH TRAD", "GAMELAN")
-tradition("IRISH")
-tempo(116, 0)
-meter("4/4")
-key("C", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.....x.", R: "..xx.x.x..xx.x.x"})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -3, 0)
-bass("FM6:BELL", "GONG", 0, -3, 0)
-chair3("PATCH:HARP", "HARP", "GUITAR", "LINE", 28, 1)
-lead("PATCH:FIDDLE", "FIDDLE", "HORN", "LONG", "NONE", -11, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1963, "Dublin", "stellate")
-placed(0.4459, 0.6011, "parents", ["GAMELAN", "SHAABI", "NUBA", "BEIRUT TARAB", "TARAB", "MUWASHSHAH"])
+# IRISH TRAD
+let genre = {
+  name: "IRISH TRAD", from: "JIG", group: "IRISH", year: 1963, place: "Dublin",
+  dated: "stellate", meter: "4/4",
+  feel: {swing: 56, on: 8, loose: false},
+  key: "C", scale: "dorian", tune_scale: "dorian",
+  harmony: {verse: [1, 1, 7, 7], chorus: [1, 4, 1, 5], bridge: [1, 7, 4, 1]},
+  drums: {
+    kick: [0, 6, 8, 14],
+    tom: [],
+    rim: [2, 3, 5, 7, 10, 11, 13, 15],
+    level: -3, reverb: 27,
+  },
+  bass: {
+    sound: "DRONE STRING", player: "GONG",
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: -3, reverb: 18,
+  },
+  chords: {
+    sound: "HARP", player: "HARP",
+    line: [[0, 1, 2], [3, 1, 2], [6, 1, 2], [8, 1, 2], [11, 1, 2], [14, 1, 2]],
+    plays: "line", level: 28, pan: -6, chorus: 20, echo: 10, reverb: 36,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "FIDDLE", player: "FIDDLE",
+    line: [[0, 2, 2], [2, 2, 2], [4, 3, 2], [6, 4, 4], [10, 4, 2], [12, 3, 2], [14, 2, 2]],
+    phrases: "long", level: -11, dark: 2, pan: 0, echo: 15, reverb: 36, moves: none,
+    grows: none,
+  },
+  style: {band: "world trad", glue: 2},
+}

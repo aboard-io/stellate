@@ -1,31 +1,28 @@
-# NUBA, MAGHREB · 84 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js nuba
-use "genres"
-use "grooves"
-
-genre("NUBA", "GAMELAN")
-tradition("MAGHREB")
-tempo(84, 0)
-meter("4/4")
-key("C", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.......", R: "x.x.x.xxx.x.x.xx"})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -2, 0)
-bass("FM6:BELL", "GONG", 0, -1, 0)
-chair3("PATCH:OUD", "OUD", "GUITAR", "LINE", 20, 1)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "LONG", "NONE", -16, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1790, "Tetouan", "stellate")
-placed(0.4252, 0.5396, "parents", ["GAMELAN", "BEIRUT TARAB", "MUWASHSHAH", "LAUTARI", "SHAABI", "TARAB"])
+# NUBA
+let genre = {
+  name: "NUBA", from: "ANDALUSI", year: 1790, place: "Tetouan", tempo: 84,
+  feel: {loose: false},
+  key: "C", scale: "minor", tune_scale: "minor",
+  harmony: {held: true, settle: false},
+  drums: {
+    kick: [0, 6, 8],
+    rim: [0, 2, 4, 6, 7, 8, 10, 12, 14, 15],
+    plays: true, level: -2, reverb: 23,
+  },
+  bass: {
+    sound: "CELLO", player: "GONG",
+    line: [[2, 1, 8], [10, 5, 6]],
+    level: -1, reverb: 18,
+  },
+  chords: {
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    level: 20, pan: -11, chorus: 20, echo: 10, reverb: 31,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 5, 2], [2, 4, 2], [4, 2, 2], [6, 1, 2], [8, -1, 2], [10, 1, 2], [12, 2, 2], [14, 4, 2]],
+    level: -16, dark: 2, pan: 3, echo: 15, moves: none,
+  },
+  style: {band: "world trad", glue: 2},
+}

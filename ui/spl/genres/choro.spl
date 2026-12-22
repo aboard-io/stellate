@@ -1,32 +1,25 @@
-# CHORO, BRAZILIAN · 116 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js choro
-use "genres"
-use "grooves"
-
-genre("CHORO", "COUNTRY")
-tradition("BRAZILIAN")
-tempo(116, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I V I V III VI V I")
-chorus("I V I V III VI V I")
-bridge(cycle("UP45"))
-
-drums({H: sixteenths(), R: spread(6, 16, 0)})
-themes([".511..1..1.1--..", "..3...1...1.....", "23.31.123.2.3..."])
-
-drummer("DRUM:DRUM KIT", "STD", 5, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 10, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", -33, 1)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -30, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1900, "Rio de Janeiro", "stellate")
-placed(0.2438, 0.7976, "parents", ["COUNTRY", "NUEVACANCION", "NHAC VANG", "FILMI", "QAWWALI", "KRITI"])
+# CHORO
+let genre = {
+  name: "CHORO", from: "MAXIXE", year: 1900, tempo: 116,
+  feel: {swing: 52},
+  harmony: {verse: [1, 5, 1, 5, 3, 6, 5, 1], chorus: [1, 5, 1, 5, 3, 6, 5, 1]},
+  form: {plan: "arc"},
+  drums: {
+    kick: [],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [0, 3, 6, 8, 11, 14],
+    level: 5, reverb: 19,
+  },
+  bass: {
+    line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [6, 1, 1], [9, 1, 1], [11, 1, 3]],
+    walks: true, level: 10, reverb: 2,
+  },
+  chords: {
+    line: [[2, 3, 1], [6, 1, 1], [10, 1, 1]],
+    level: -33, pan: 4, reverb: 8, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    line: [[0, 2, 1], [1, 3, 1], [3, 3, 1], [4, 1, 1], [6, 1, 1], [7, 2, 1], [8, 3, 1], [10, 2, 1], [12, 3, 1]],
+    pan: -1, reverb: 26, grows: none,
+  },
+}

@@ -1,34 +1,30 @@
-# BOOGIEWOOGIE, PIANO BLUES · 126 BPM, swung 82, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js boogiewoogie
-use "genres"
-use "grooves"
-
-genre("BOOGIEWOOGIE", "RAGTIME")
-tradition("PIANO BLUES")
-tempo(126, 82)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("C", "ION", "ION")
-harmony("DOM7", "DEG")
-form("SONG", 8)
-verse("I I I I IV IV I V")
-chorus("I I I I IV IV I V")
-bridge(cycle("UP45"))
-
-drums({})
-themes(["56..46568..33.8-", "..1...6...6...5.", "..6.3.5......63."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", 0, 17, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -5, 0)
-lead("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "AABB", "NONE", -8, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1928, "Chicago", "stellate")
-placed(0.2351, 0.6904, "parents", ["RAGTIME", "DELPHIC", "TIN PAN", "JIAHU", "PIPA", "CHRISTMAS"])
-
-tags(["BOOGIE WOOGIE"])
+# BOOGIEWOOGIE
+let genre = {
+  name: "BOOGIEWOOGIE", group: "PIANO BLUES", tags: ["BOOGIE WOOGIE"], year: 1928,
+  place: "Chicago", tempo: 126,
+  feel: {swing: 71, on: 8},
+  scale: "mixolydian", tune_scale: "blues",
+  harmony: {
+    voicing: "dominant", follow: "semitone", verse: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    chorus: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5], bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+    lean: true, blues: true,
+  },
+  form: {plan: "blues", bars: 12, even: true},
+  drums: {plays: false, kit: "PERC", reverb: 12},
+  bass: {
+    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 6, 1], [8, 8, 1], [10, 6, 1], [12, 5, 1], [14, 3, 1]],
+    walks: true, level: 17, reverb: 17,
+  },
+  chords: {
+    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    line: [[2, 1, 1], [6, 6, 1], [10, 6, 1], [14, 5, 1]],
+    level: -5, pan: -20, reverb: 23, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: "UPRIGHT PIANO", player: "UPRIGHT PIANO",
+    line: [[2, 6, 1], [4, 3, 1], [6, 5, 1], [13, 6, 1], [14, 3, 1]],
+    phrases: "pairs", sings: "BLUES", level: -8, pan: -6, reverb: 20,
+  },
+  style: {sound: "vintage", mix: "BLUES", band: "synth pop wave", glue: 2},
+}

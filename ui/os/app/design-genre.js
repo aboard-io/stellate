@@ -409,7 +409,8 @@ A.genreRules = async (g, seed, playersOnly = false) => {
 
 // ======================================================================= a genre as its script (spec 54, step 6)
 // The genre said in SPL, in the words of ui/spl/libraries/genres.spl: what tools/genres.js --port wrote the factory's scripts
-// with (ui/spl/genres/NAME.spl), and what SCRIPT shows for a genre of yours. Run, it makes the genre again.
+// with, and what SCRIPT shows for a genre of yours. The factory's are maps now (ui/spl/genres, ui/genre-spl.js).
+// Run, it makes the genre again.
 const Q = (/** @type {any} */ s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 /** a genre's script file: its name in small letters, a space a hyphen, anything else an underscore @param {string} name */
 const fileOf = name => String(name).trim().toLowerCase().replace(/[^a-z0-9 ]/g, '_').replace(/ /g, '-');
@@ -435,6 +436,17 @@ const playsLine = (g, q) => { if (q.prog == null && q.tunes == null && q.beat ==
     const x = (l[v] || { name: '' }).name; return Q(l.findIndex(p => p.name === x) === v && x !== 'ANY' && x !== 'DEFAULT' && !/^\d+$/.test(x) ? x : String(v)); };
   return ['sectionplays(' + [nm(q.prog, P.progs), nm((q.tunes || [])[0], P.tunes[0]), nm((q.tunes || [])[1], P.tunes[1]), nm((q.tunes || [])[2], P.tunes[2]), nm(q.beat, P.beats)].join(', ') + ')']; };
 /** @param {BandGenre} g @param {{ drums?: string, themes?: string, cycles?: boolean, run?: string }} [o] drums, themes: a grooves function that says them; cycles: named changes are the grooves library's; run: how to run it */
+// what a genre keeps of the one it came from that GENRE DESIGN has no control for
+const IDIOM = ['plan', 'mode', 'feel', 'form', 'scale', 'blues', 'majorTonic', 'style', 'tag', 'voice', 'archetype', 'extras', 'chance', 'always', 'never', 'contour', 'choose'];
+/** a genre a script made as a map, opened as a draft; what is wrong with it, or '' @param {any} map */
+A.designGenreMap = map => {
+  const S = window.S88GenreSpl, b = band(), whole = (/** @type {string} */ n) => { const g = factory(n); return g ? S.read(g) : null; };
+  let made; try { made = S.make(S.resolve(map, whole), { tuning: (/** @type {string} */ n) => (window.S88D.TUNINGS.find(t => t.name === n.toUpperCase()) || {}).t }); } catch (e) { return String(/** @type {Error} */ (e).message); }
+  if (!made.genre) return (made.errors || []).map((/** @type {{ path: string, say: string }} */ e) => e.path + ' ' + e.say).join('. ');
+  const g = /** @type {Record<string, any>} */ (made.genre), was = isFactory(g.name) ? g.name : ''; Object.assign(g, { family: g.tag || g.name, own: 1, x: 0.5, y: 0.5, placed: 'map', order: 0, kin: [] });
+  if (was) { g.as = was; g.parent = was; g.name = mine(was); } else if (!g.as && g.parent && isFactory(g.parent)) g.as = g.parent;
+  open(/** @type {BandGenre} */ (g)); D().gsel = was || g.name; return '';
+};
 const scriptOf = (g, o = {}) => {
   const own = !g.family || g.family === g.name || g.family === 'YOURS', c = g.colour || [], m = band().pulse(g.meter).name;
   const ch = (/** @type {number} */ i) => { const nm = (g.cycleNames || [])[i], nu = numerals(g.cycles[i] || [0]); return nm ? (o.cycles ? 'cycle(' + Q(nm) + ')' : 'named(' + Q(nm) + ', ' + nu + ')') : nu; };
@@ -444,8 +456,10 @@ const scriptOf = (g, o = {}) => {
     '# ' + (o.run || 'A genre as a program: RUN makes it again, to HEAR and SAVE on GENRE DESIGN.'),
     'use "genres"', 'use "grooves"', '',
     'genre(' + Q(g.name) + ', ' + Q(own ? '' : g.family) + ')',
+    ...(/** @type {any} */ (g).as && isFactory(/** @type {any} */ (g).as) ? ['idiom(' + Q(/** @type {any} */ (g).as) + ')'] : []),
     ...(g.tradition ? ['tradition(' + Q(g.tradition) + ')'] : []),
     'tempo(' + g.bpm + ', ' + g.swing + ')',
+    ...(g.feel ? ['feel(' + g.feel.swing + ', ' + g.feel.div + ')'] : []),
     'meter(' + Q(m) + ')',
     ...(g.motion || []).map(x => 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
     ...(g.score ? ['dice_score(' + Q(g.score) + ')'] : []),
@@ -488,7 +502,7 @@ C.defs('design', [
   { id: 'design.genre.open', args: { name: 'str' }, label: 'OPEN A GENRE', icon: 'pBand', when: (c, a) => !!factory(String(a.name)) || isOwn(String(a.name)),
     tip: (c, a) => isOwn(String(a.name)) ? 'Open ' + a.name : 'Copy ' + (a.name || 'a genre') + ' as yours',
     gen: (c, r) => { const l = band().genres(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
-    run: (c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = /** @type {BandGenre} */ (draft()); if (!o) { d.name = mine(n); d.parent = n; d.own = 1; } D().gsel = n; } },
+    run: (c, a) => { const n = String(a.name), o = own().find(g => g.name === n), f = o || factory(n); if (!f) return; open(f); const d = /** @type {BandGenre} */ (draft()); if (!o) { d.name = mine(n); d.parent = n; d.own = 1; d.as = n; } D().gsel = n; } },
   { id: 'design.genre.blank', args: {}, label: 'A NEW GENRE', icon: 'plus', tip: 'Blank genre', gen: () => ({}), run: () => { open(BLANK()); D().gsel = ''; } },
   { id: 'design.genre.search', args: { value: 'str' }, label: 'FIND A GENRE', noIcon: 'text', tip: 'Find a genre',
     gen: (c, r) => ({ value: ['HOUSE', 'DUB', 'JAZZ', ''][rnd(r, 4)] }), run: (c, a) => { D().gq = String(a.value || '').toUpperCase().slice(0, 24); } },
@@ -535,7 +549,7 @@ C.defs('design', [
     gen: (c, r) => { const q = CHOICES[rnd(r, CHOICES.length)]; return has() ? { f: q.f, value: rnd(r, q.list.length) } : null; },
     run: (c, a) => edit(g => { const q = /** @type {NonNullable<ReturnType<typeof choiceOf>>} */ (choiceOf(String(a.f))), v = q.list[clamp(a.value | 0, 0, q.list.length - 1)], G = /** @type {Record<string, any>} */ (g);
       const old = stepsOf(g);
-      if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else G[q.f] = v;
+      if (q.f === 'key') g.key = KEYS.indexOf(v); else if (q.f === 'secbars') g.secbars = +v; else { if (G[q.f] !== v) { if (q.f === 'plan') delete g.form; if (q.f === 'mode') delete g.scale; } G[q.f] = v; }
       if (q.f === 'meter') { const n = stepsOf(g), refit = (/** @type {string} */ t) => Array.from({ length: barsOf(t, old) }, (_, i) => fit(t.slice(i * old, (i + 1) * old), n)).join('');
         g.themes = g.themes.map(refit); for (const l of Object.keys(g.drums)) g.drums[l] = fit(g.drums[l], n); [0, 1, 2].forEach(t => refitVars(g, t));
         (g.tunes || []).forEach(l => l.forEach(x => { x.text = refit(x.text); })); for (const b of g.beats || []) for (const l of Object.keys(b.lanes)) b.lanes[l] = fit(b.lanes[l], n); } }) },
@@ -543,7 +557,7 @@ C.defs('design', [
     when: (c, a) => has() && String(a.f) in NUMS, tip: (c, a) => (/** @type {Record<string, { tip: string }>} */ (NUMS)[String(a.f)] || { tip: 'Tempo, swing' }).tip,
     get: (c, a) => { const g = /** @type {Record<string, any> | null} */ (draft()); return g ? +g[String(a.f)] || 0 : 0; },
     gen: (c, r) => has() ? { f: rnd(r, 2) ? 'bpm' : 'swing', value: 60 + rnd(r, 80) } : null,
-    run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); }) },
+    run: (c, a) => edit(g => { const q = /** @type {Record<string, { min: number, max: number }>} */ (NUMS)[String(a.f)]; /** @type {Record<string, any>} */ (g)[String(a.f)] = Math.round(clamp(+a.value || 0, q.min, q.max)); if (a.f === 'swing' && g.feel) g.feel = { swing: clamp(50 + Math.round(g.swing / 4), 50, 75), div: g.feel.div }; }) },
   { id: 'design.genre.density', args: { value: 'int' }, label: 'DENSITY', noIcon: 'a place in the genre cube', when: has, whyNot: () => 'Open a genre first',
     tip: 'Drum hits a bar, the weakest taken away first, the strongest gaps filled first',
     get: () => density(draft()),
@@ -597,6 +611,12 @@ C.defs('design', [
   { id: 'design.genre.name', args: { value: 'str', family: 'str?' }, label: 'THE GENRE\'S NAME', noIcon: 'typed', when: (c, a) => has() && !!String(a.value || '').trim(), whyNot: () => 'Open a genre first',
     tip: 'The genre\'s name and its family (none, and it is a family of its own)', gen: (c, r) => has() ? { value: 'MINE ' + rnd(r, 99) } : null,
     run: (c, a) => edit(g => { g.name = String(a.value).toUpperCase().trim().slice(0, 24); const f = String(a.family || '').toUpperCase().trim().slice(0, 24); g.family = f || g.name; g.parent = f || null; }) },
+  { id: 'design.genre.feel', args: { swing: 'int', on: 'int' }, label: 'THE FEEL', noIcon: 'typed', when: (c, a) => has() && (a.on === undefined || a.on === 8 || a.on === 16), whyNot: () => 'Open a genre first',
+    tip: 'Swing, 50 even to 75, on eighths or sixteenths', gen: (c, r) => has() ? { swing: 50 + rnd(r, 20), on: rnd(r, 2) ? 8 : 16 } : null,
+    run: (c, a) => edit(g => { g.feel = { swing: clamp(a.swing | 0, 50, 75), div: a.on === 8 ? 8 : 16 }; }) },
+  { id: 'design.genre.idiom', args: { value: 'str' }, label: 'WHOSE IDIOMS IT KEEPS', noIcon: 'typed', when: (c, a) => has() && (a.value === undefined || isFactory(String(a.value))), whyNot: () => 'Open a genre first, and name one of the factory\'s',
+    tip: 'Keep another genre\'s kind of drummer, singer, form and mix', gen: () => has() ? { value: 'HOUSE' } : null,
+    run: (c, a) => edit(g => { const f = /** @type {Record<string, any>} */ (factory(String(a.value))), G = /** @type {Record<string, any>} */ (g); for (const k of IDIOM) if (f[k] === undefined) delete G[k]; else G[k] = clone(f[k]); G.as = f.name; }) },
   { id: 'design.genre.drums', args: { value: 'str' }, label: 'THE DRUMS, TYPED', noIcon: 'typed', when: has, whyNot: () => 'Open a genre first',
     tip: 'The drum pattern as text: lane letters K S C H O T R B, x a hit, X an accent',
     gen: (c, r) => has() ? { value: ['Kx...x...x...x... S....x.......x...', 'Kx.....x...x..... S....x.......x... Hx.x.x.x.x.x.x.x.', ''][rnd(r, 3)] } : null,

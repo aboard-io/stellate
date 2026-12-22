@@ -1,32 +1,35 @@
-# QAWWALI, SOUTH ASIAN · 104 BPM, straight, 4/4, in G HAR.
-# Run from an empty machine: node tools/genres.js qawwali
-use "genres"
-use "grooves"
-
-genre("QAWWALI", "COUNTRY")
-tradition("SOUTH ASIAN")
-tempo(104, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "HAR", "AEO")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I IV IV V V I I")
-chorus("I I IV IV V V I I")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.....x.", C: four(), R: "x.x.x..xx.x.x..x"})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", -5, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 14, 0)
-chair3("ANALOG:ACCORDION", "HARMONIUM", "KEYS", "STAB", -6, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -16, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1988, "Faisalabad", "stellate")
-placed(0.2124, 0.8887, "parents", ["COUNTRY", "FILMI", "KRITI", "CARNATIC", "CHORO", "NUEVACANCION"])
+# QAWWALI
+let genre = {
+  name: "QAWWALI", group: "SOUTH ASIAN", year: 1988, place: "Faisalabad", tempo: 104,
+  feel: {swing: 52, loose: true},
+  key: "G", scale: "harmonic minor", tune_scale: "minor",
+  harmony: {
+    verse: [1, 1, 4, 4, 5, 5, 1, 1], chorus: [1, 1, 4, 4, 5, 5, 1, 1], bridge: [4, 4, 5, 5],
+    held: true, lean: true,
+  },
+  form: {plan: "arc"},
+  practice: "drone",
+  drums: {
+    kick: [0, 6, 8, 14],
+    clap: [0, 4, 8, 12],
+    rim: [0, 2, 4, 7, 8, 10, 12, 15],
+    kit: "PERC", level: -5, dark: 1, reverb: 15,
+  },
+  bass: {
+    sound: "TANPURA", player: "TANPURA",
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 14, reverb: 2,
+  },
+  chords: {
+    sound: "HARMONIUM", player: "HARMONIUM",
+    line: [[4, 5, 2], [12, 5, 2]],
+    level: -6, dark: 1, reverb: 9,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    in_thirds: true, sings: "QAWWALI", level: -16, dark: 1, pan: 13, echo: 15, reverb: 29,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "INDIAN", band: "folk country blues"},
+}

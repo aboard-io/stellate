@@ -1,32 +1,37 @@
-# GARAGE, UK GARAGE · 150 BPM, straight, 4/4, in E MIX.
-# Run from an empty machine: node tools/genres.js garage
-use "genres"
-use "grooves"
-
-genre("GARAGE", "")
-tradition("UK GARAGE")
-tempo(150, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("E", "MIX", "PENT")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse(cycle("ROCK"))
-chorus(cycle("UP45"))
-bridge(cycle("PUNK"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", R: "...x............"})
-themes(["1.1.43--888.....", "..7...1.........", "5...5...5......."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 2, 0)
-bass("PATCH:SUB BASS", "SUB BASS", 0, 0, 0)
-chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "HARD", 50, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "HARD", 60, 60, 0, 25, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1999, "London", "stellate")
-placed(0.8295, 0.5896, "map", ["DUBSTEP", "UK GARAGE", "MADCHESTER", "MELODIC", "NTHN SOUL", "DANCE-ROCK"])
+# GARAGE
+let genre = {
+  name: "GARAGE", from: "HOUSE", group: "UK GARAGE", year: 1999, place: "London", tempo: 150,
+  feel: {loose: true},
+  key: "E", scale: "mixolydian", tune_scale: "penta minor",
+  harmony: {
+    voicing: "triads", follow: "semitone", verse: [1, 1, 7, 7, 4, 4, 1, 1],
+    chorus: [4, 4, 5, 5], bridge: [1, 4, 5, 5], held: false,
+  },
+  form: {plan: "song", bars: 8},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    clap: [],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
+    open_hat: [],
+    rim: [3],
+    with_bass: true, level: 2, reverb: 20, effect: {type: "hard", amount: 50, mix: 70},
+  },
+  bass: {
+    player: "SUB BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 4, 1], [5, 3, 3], [8, 8, 1], [9, 8, 1], [10, 8, 1]],
+    level: 0, effect: {type: "fuzz", amount: 50, mix: 60},
+  },
+  chords: {
+    sound: "TINE EP", player: "TINE EP",
+    line: [[2, 7, 1], [6, 1, 1]],
+    level: 9, pan: 0, chorus: 0, reverb: 0, effect: none, moves: none, grows: none,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 1], [4, 5, 1], [8, 5, 1]],
+    level: -15, dark: 1, pan: 10, echo: 25, reverb: 30,
+    effect: {type: "hard", amount: 60, mix: 60}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  style: {mix: "UK GARAGE", glue: 6},
+}

@@ -1,32 +1,29 @@
-# LATIN JAZZ, JAZZ · 152 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js latin-jazz
-use "genres"
-use "grooves"
-
-genre("LATIN JAZZ", "JAZZ")
-tradition("JAZZ")
-tempo(152, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "ION", "ION")
-harmony("JAZZ", "NONE")
-form("HEAD", 8)
-verse(cycle("ONE"))
-chorus(cycle("ANTHEM"))
-bridge(cycle("DEPART"))
-
-drums({K: "x.....x...x.....", S: backbeat(), R: "x..x..x...x.x...", T: "..x..x..x..x..x."})
-themes(["1..4...6..4.....", "5..2......2.3...", "555.54...52--3.."])
-
-drummer("DRUM:DRUM KIT", "STD", -9, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", 0, 0)
-lead("FM6:TRUMPET", "TRUMPET", "HORN", "VARY", "NONE", 5, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1947, "New York", "stellate")
-placed(0.3705, 0.3078, "parents", ["JAZZ", "CAPE JAZZ", "ETHIO-JAZZ", "BALKAN BRASS", "MODAL JAZZ", "INDO JAZZ"])
+# LATIN JAZZ
+let genre = {
+  name: "LATIN JAZZ", from: "JAZZ", year: 1947, tempo: 152,
+  feel: {swing: 64},
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 5, 6, 4], bridge: [4, 1, 2, 5],
+  },
+  drums: {
+    kick: [0, 6, 10],
+    snare: [4, 12],
+    hat: [],
+    tom: [2, 5, 8, 11, 14],
+    rim: [0, 3, 6, 10, 12],
+    level: -9, reverb: 19,
+  },
+  bass: {
+    line: [[0, 1, 1], [3, 4, 1], [7, 6, 1], [10, 4, 1]],
+    walks: false, level: 17,
+  },
+  chords: {
+    line: [[0, 5, 1], [3, 2, 1], [10, 2, 1], [12, 3, 1]],
+    level: 0, pan: -8, reverb: 29,
+  },
+  lead: {
+    sound: "TRUMPET", player: "TRUMPET",
+    line: [[0, 5, 1], [1, 5, 1], [2, 5, 1], [4, 5, 1], [5, 4, 1], [9, 5, 1], [10, 2, 3], [13, 3, 1]],
+    pan: 0, reverb: 38,
+  },
+}

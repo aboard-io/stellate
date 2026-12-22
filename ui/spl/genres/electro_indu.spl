@@ -1,32 +1,28 @@
-# ELECTRO-INDU, INDUSTRIAL · 112 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js electro_indu
-use "genres"
-use "grooves"
-
-genre("ELECTRO-INDU", "SYNTHPOP")
-tradition("INDUSTRIAL")
-tempo(112, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 12, 30)
-key("D", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(named("PHRYG", "I II VII I"))
-bridge(cycle("RESOLVE"))
-
-drums({K: "x..x..x.x..x....", S: "....x..x..x.x...", H: "x.x.x.x.x.x.x.xx"})
-themes(["1.4..11.1.....1.", "1...............", "...4.5.51......."])
-
-drummer("DRUM:TIGHT KIT", "80", 3, 0)
-bass("ANALOG:ACID", "ACID", 0, 6, 0)
-chair3("PHYS:BOWED METAL", "PAD", "SYNTH", "STAB", 13, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -11, 0)
-colour(0, "SOFT", 40, 80, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 30, 40, "NONE", 0, "FREE", -14)
-colour(3, "SOFT", 40, 70, 0, 40, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, ["ACID"])
-
-began(1986, "Vancouver", "stellate")
-placed(0.4651, 0.6102, "parents", ["SYNTHPOP", "CCM", "SYNTHDUO", "RAI", "FM POP", "SYNTH SOUL"])
+# ELECTRO-INDU
+let genre = {
+  name: "ELECTRO-INDU", from: "ELECTRO BODY", year: 1986, place: "Vancouver", tempo: 112,
+  key: "D",
+  harmony: {chorus: [1, 2, 7, 1]},
+  drums: {
+    kick: [0, 3, 6, 8, 11],
+    snare: [4, 7, 10, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, 15],
+    level: 3, reverb: 14, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  bass: {
+    sound: "LADDER BASS",
+    line: [[0, 1, 1], [2, 4, 1], [5, 1, 1], [6, 1, 1], [8, 1, 1], [14, 1, 1]],
+    level: 6, effect: {type: "warm", amount: 40, mix: 90}, moves: none,
+  },
+  chords: {
+    sound: "BOWED METAL",
+    line: [[0, 1, 1]],
+    plays: "chords", level: 13, pan: -28, chorus: 30, echo: 28, reverb: 31,
+    effect: {type: "chorus", amount: 60, mix: 100}, grows: {type: "CLOUD", low: 12, high: 30},
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[3, 4, 1], [5, 5, 1], [7, 5, 1], [8, 1, 1]],
+    level: -11, pan: -2, reverb: 36, effect: {type: "warm", amount: 40, mix: 70}, grows: none,
+  },
+}

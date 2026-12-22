@@ -1,32 +1,33 @@
-# PROG ROCK · 110 BPM, straight, 4/4, in A DOR.
-# Run from an empty machine: node tools/genres.js prog-rock
-use "genres"
-use "grooves"
-
-genre("PROG ROCK", "")
-tradition("PROG ROCK")
-tempo(110, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("A", "DOR", "DOR")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("DESC"))
-chorus(cycle("SYNTH"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.xxx.", O: "..........x....."})
-themes(["111..5111154.5-1", "1.5...4.3.....1.", "5--...6.32.....3"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 8, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -7, 0)
-lead("ANALOG:SAW LEAD", "SYNTH", "SYNTH", "VARY", "NONE", -8, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 40, 60, 20, 0, 30, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 0, 25, 35, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LEAN"])
-
-began(1970, "Isle of Wight", "stellate")
-placed(0.3435, 0.5331, "parents", ["STUDIO PROG", "BLEAK PROG", "ROCK OPERA", "SUITE PROG", "NEWWAVE PROG", "SYNTH PROG", "MODERN PROG"])
+# PROG ROCK
+let genre = {
+  name: "PROG ROCK", from: "PSYCH POP", group: "PROG ROCK", year: 1970, place: "Isle of Wight",
+  tempo: 110, key: "A", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "sevenths", verse: [1, 7, 6, 5], chorus: [1, 6, 3, 7], split: false,
+  },
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 8, 10],
+    hat: [0, 2, 4, 6, 8, 10, 12, 13, 14],
+    open_hat: [10],
+    rim: [],
+    level: 1, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "PICK BASS", player: "BASS",
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [5, 5, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 1, 1], [10, 5, 1], [11, 4, 1], [13, 5, 2], [15, 1, 1]],
+    level: 8, reverb: 0, effect: {type: "warm", amount: 45, mix: 70},
+  },
+  chords: {
+    sound: "FULL ORGAN", player: "ORGAN",
+    line: [[0, 1, 1], [2, 5, 1], [6, 4, 1], [8, 3, 1], [14, 1, 1]],
+    amp: none, level: -7, dark: 0, pan: -12, chorus: 20, echo: 0,
+    effect: {type: "warm", amount: 40, mix: 60}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "SAW LEAD", player: "SYNTH",
+    line: [[0, 5, 3], [6, 6, 1], [8, 3, 1], [9, 2, 1], [15, 3, 1]],
+    level: -8, dark: 0, pan: 12, chorus: 0, echo: 25, reverb: 35, grows: none,
+  },
+  style: {mix: "PROG ROCK", band: "rock indie metal"},
+}

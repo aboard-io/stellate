@@ -1,32 +1,28 @@
-# BAGGY, MADCHESTER · 118 BPM, straight, 4/4, in A ION.
-# Run from an empty machine: node tools/genres.js baggy
-use "genres"
-use "grooves"
-
-genre("BAGGY", "HOUSE")
-tradition("MADCHESTER")
-tempo(118, 0)
-meter("4/4")
-motion_insert(2, "BBD", 6, 20)
-key("A", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 16)
-verse("I IV VI V")
-chorus("I IV VI V")
-bridge(cycle("MINVAMP"))
-
-drums({K: "x..x..x.x.....x.", S: backbeat(), H: "x.xxx.x.x.xxx.x."})
-themes([".14..3.....4..3.", "..7.......7...1.", "1...12........55"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 13, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", 6, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -8, 0)
-colour(0, "SOFT", 45, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 55, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 50, 80, 20, 0, 30, "TREM", 25, "8", -10)
-colour(3, "CHOR", 60, 100, 0, 45, 35, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, [])
-
-began(1988, "Manchester", "stellate")
-placed(0.5932, 0.5418, "parents", ["HOUSE", "MADCHESTER", "NU JAZZ", "KWAITO", "COUPE-DECALE", "TROMSO"])
+# BAGGY
+let genre = {
+  name: "BAGGY", from: "MADCHESTER", year: 1988, tempo: 118,
+  feel: {swing: 53},
+  scale: "major", tune_scale: "major",
+  harmony: {verse: [1, 4, 6, 5], chorus: [1, 4, 6, 5]},
+  form: {plan: "song"},
+  drums: {
+    kick: [0, 3, 6, 8, 14],
+    snare: [4, 12],
+    hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
+    level: 2, reverb: 8,
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[1, 1, 1], [2, 4, 1], [5, 3, 1], [11, 4, 1], [14, 3, 1]],
+    walks: true, level: 13, reverb: 0,
+  },
+  chords: {
+    sound: "FM ORGAN", player: "STRINGS",
+    line: [[2, 7, 1], [10, 7, 1], [14, 1, 1]],
+    level: 6, pan: 0, reverb: 32,
+  },
+  lead: {
+    line: [[0, 1, 1], [4, 1, 1], [5, 2, 1], [14, 5, 1], [15, 5, 1]],
+    level: -8, pan: 22, reverb: 35,
+  },
+}

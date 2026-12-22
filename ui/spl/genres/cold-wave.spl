@@ -1,32 +1,24 @@
-# COLD WAVE, POST-PUNK · 142 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js cold-wave
-use "genres"
-use "grooves"
-
-genre("COLD WAVE", "PUNK")
-tradition("POST-PUNK")
-tempo(142, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI I IV")
-chorus("I VI I IV")
-bridge(cycle("FOUR"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.x.xxxxx.x.x.x.", R: "...............x"})
-themes(["1.5148..8.8468..", "1...4-5.....1.5.", "33..3...2.3....."])
-
-drummer("DRUM:DRUM KIT", "STD", -1, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 22, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "CLEAN", -11, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1979, "Rennes", "stellate")
-placed(0.6022, 0.6802, "map", ["PUNK", "BLACK METAL", "INDUS METAL", "NU METAL", "PROG METAL", "METALCORE"])
+# COLD WAVE
+let genre = {
+  name: "COLD WAVE", from: "POST-PUNK", place: "Rennes", tempo: 142, scale: "minor",
+  tune_scale: "minor",
+  harmony: {verse: [1, 6, 1, 4], chorus: [1, 6, 1, 4]},
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 4, 5, 6, 7, 8, 10, 12, 14],
+    rim: [15],
+    kit: "RHYTHM BOX", level: -1, reverb: 15,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 5, 1], [3, 1, 1], [4, 4, 1], [5, 8, 1], [8, 8, 1], [10, 8, 1], [11, 4, 1], [12, 6, 1], [13, 8, 1]],
+    reverb: 4,
+  },
+  chords: {
+    line: [[0, 1, 1], [4, 4, 2], [6, 5, 1], [12, 1, 1], [14, 5, 1]],
+    level: 22, pan: -3, reverb: 26,
+  },
+  lead: {
+    line: [[0, 3, 1], [1, 3, 1], [4, 3, 1], [8, 2, 1], [10, 3, 1]],
+    level: -11, pan: 12, reverb: 29,
+  },
+}

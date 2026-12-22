@@ -1,32 +1,33 @@
-# HABANERA, AFRO-CUBAN · 88 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js habanera
-use "genres"
-use "grooves"
-
-genre("HABANERA", "COUNTRY")
-tradition("AFRO-CUBAN")
-tempo(88, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("G", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I V V I I V V I")
-chorus("I V V I I V V I")
-bridge(cycle("UP45"))
-
-drums({K: "x..xx.x.x..xx.x.", H: offbeats()})
-themes([".......13...3115", "..5...1...6.....", "12...1.........."])
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 15, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 29, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NYLON", -20, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1860, "Havana", "stellate")
-placed(0.2571, 0.6974, "parents", ["COUNTRY", "BOLERO", "MAMBO", "MAXIXE", "DESCARGA", "TROT"])
+# HABANERA
+let genre = {
+  name: "HABANERA", from: "CONTRADANZA", year: 1860, tempo: 88,
+  feel: {swing: 52},
+  key: "G", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "triads", verse: [1, 5, 5, 1, 1, 5, 5, 1], chorus: [1, 5, 5, 1, 1, 5, 5, 1],
+    bridge: [4, 4, 5, 5], held: true, settle: false,
+  },
+  drums: {
+    kick: [0, 3, 4, 6, 8, 11, 12, 14],
+    hat: [2, 6, 10, 14],
+    rim: [],
+    level: -3, dark: 1, reverb: 21,
+  },
+  bass: {
+    line: [[7, 1, 1], [8, 3, 1], [12, 3, 1], [13, 1, 1], [14, 1, 1], [15, 5, 1]],
+    level: 15, reverb: 3,
+  },
+  chords: {
+    sound: "NYLON GUITAR PLAYED", player: "NYLON GUITAR",
+    line: [[2, 5, 1], [6, 1, 1], [10, 6, 1]],
+    amp: "nylon", level: 29, dark: 1, pan: 12, reverb: 14,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [1, 2, 1], [5, 1, 1]],
+    phrases: "vary", in_thirds: true, level: -20, dark: 1, pan: 22, chorus: 0, echo: 15,
+    reverb: 33, effect: none, moves: {shape: "vibrato", depth: 1},
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {band: "dub reggae latin", glue: 4},
+}

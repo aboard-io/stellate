@@ -1,32 +1,30 @@
-# SOUL · 104 BPM, swung 25, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js soul
-use "genres"
-use "grooves"
-
-genre("SOUL", "")
-tradition("SOUL")
-tempo(104, 25)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("C", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({K: "x......x.x......", S: backbeat(), H: eighths()})
-themes(["1--.5.6.1--.5.3.", "....5---....5---", ".......5-6-5-3--"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("FM6:FM BASS", "BASS", 0, 5, 0)
-chair3("WHEEL:GOSPEL", "ORGAN", "KEYS", "STAB", -7, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -18, 1)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 40, 60, 40, 0, 30, "TREM", 20, "8", -10)
-colour(3, "OFF", 0, 0, 0, 20, 45, "WOB", 18, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM"])
-
-began(1959, "Memphis", "common")
-placed(0.5707, 0.6562, "near SOUL", ["NEO-SOUL", "R&B", "FUNK", "GOSPEL", "QUIET STORM", "BLUE-EYED"])
+# SOUL
+let genre = {
+  name: "SOUL", from: "GOSPEL", group: "SOUL", year: 1959, place: "Memphis", dated: "common",
+  tempo: 104,
+  feel: {swing: 56},
+  key: "C",
+  harmony: {verse: [1, 6, 4, 5], chorus: [1, 5, 6, 4], split: false},
+  drums: {
+    kick: [0, 7, 9],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [],
+    level: 2, reverb: 20, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 3], [4, 5, 1], [6, 6, 1], [8, 1, 3], [12, 5, 1], [14, 3, 1]],
+    level: 5, effect: {type: "warm", amount: 40, mix: 80},
+  },
+  chords: {
+    line: [[4, 5, 4], [12, 5, 4]],
+    level: -7, reverb: 30, effect: {type: "warm", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[7, 5, 2], [9, 6, 2], [11, 5, 2], [13, 3, 3]],
+    sings: "SOUL", chorus: 0, echo: 20, reverb: 45,
+    moves: {shape: "wobble", depth: 18, every: "1 bar"}, grows: none,
+  },
+  style: {sound: "soul", mix: "SOUL"},
+}

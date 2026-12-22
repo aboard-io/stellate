@@ -1,32 +1,35 @@
-# NTHN SOUL, SOUL · 130 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js nthn-soul
-use "genres"
-use "grooves"
-
-genre("NTHN SOUL", "DISCO")
-tradition("SOUL")
-tempo(130, 0)
-meter("4/4")
-motion_insert(3, "DIODE CLIP", 4, 16)
-key("D", "ION", "ION")
-harmony("NINE", "DEG")
-form("DANCE", 16)
-verse("I IV I IV I IV V I")
-chorus("I IV I IV I IV V I")
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), S: four(), H: eighths(), R: sixteenths()})
-themes([".....1..66.41...", "..3...5...7...7.", "5554...3.3......"])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -3, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -1, 0)
-colour(0, "SOFT", 35, 80, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 100, 30, 0, 40, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 50, 80, 0, 20, 30, "VIB", 1, "FREE", 8)
-rules(1, 0, 5, ["HARM"])
-
-began(1970, "Manchester", "stellate")
-placed(0.553, 0.6696, "near DISCO", ["DISCO", "DANCE-ROCK", "AL JEEL", "ITALO DISCO", "BOOGIE", "DANCE-POP"])
+# NTHN SOUL
+let genre = {
+  name: "NTHN SOUL", from: "SOUL", year: 1970, place: "Manchester", dated: "stellate",
+  tempo: 130,
+  feel: {swing: 54, loose: false},
+  key: "D",
+  harmony: {
+    voicing: "ninths", verse: [1, 4, 1, 4, 1, 4, 5, 1], chorus: [1, 4, 1, 4, 1, 4, 5, 1],
+    bridge: [2, 5, 1, 1], lean: false,
+  },
+  form: {plan: "dance", bars: 16},
+  drums: {
+    kick: [0, 4, 8, 12],
+    snare: [0, 4, 8, 12],
+    rim: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    with_bass: false, level: 3, reverb: 12, effect: {type: "warm", amount: 35, mix: 80},
+  },
+  bass: {
+    sound: "FINGER BASS", player: "UPRIGHT",
+    line: [[5, 1, 1], [8, 6, 1], [9, 6, 1], [11, 4, 1], [12, 1, 1]],
+    level: 19, effect: {type: "warm", amount: 45, mix: 90},
+  },
+  chords: {
+    sound: "GRAND PIANO", player: "PIANO",
+    line: [[2, 3, 1], [6, 5, 1], [10, 7, 1], [14, 7, 1]],
+    level: -3, pan: -7, chorus: 30, reverb: 36, effect: {type: "chorus", amount: 60, mix: 100},
+    moves: none, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 5, 1], [2, 5, 1], [3, 4, 1], [7, 3, 1], [9, 3, 1]],
+    level: -1, dark: 0, pan: 7, reverb: 30, effect: {type: "warm", amount: 50, mix: 80},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "DIODE CLIP", low: 4, high: 16},
+  },
+  style: {band: "house acid", glue: 5},
+}

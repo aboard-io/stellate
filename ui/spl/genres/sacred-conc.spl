@@ -1,32 +1,22 @@
-# SACRED CONC, BAROQUE · 72 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js sacred-conc
-use "genres"
-use "grooves"
-
-genre("SACRED CONC", "CHORALE")
-tradition("BAROQUE")
-tempo(72, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("G", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I IV I V I VI V I")
-chorus("I IV I V I VI V I")
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1-6......2-.6...", "....3.......1...", "523--54..345..4."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -17, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1636, "Dresden", "stellate")
-placed(0.3825, 0.6491, "parents", ["CHORALE", "COUNTERPOINT", "OXYRHYNCHUS", "DHRUPAD", "BADA KHYAL", "KHYAL"])
+# SACRED CONC
+let genre = {
+  name: "SACRED CONC", from: "SECONDA PRAT", year: 1636, place: "Dresden", tempo: 72, key: "G",
+  harmony: {verse: [1, 4, 1, 5, 1, 6, 5, 1], chorus: [1, 4, 1, 5, 1, 6, 5, 1]},
+  drums: {kit: "PERC", reverb: 16},
+  bass: {
+    sound: "CONTRABASS", player: "UPRIGHT",
+    line: [[0, 1, 2], [2, 6, 1], [9, 2, 2], [12, 6, 1]],
+    level: 14, reverb: 37,
+  },
+  chords: {
+    sound: "FULL ORGAN", player: "ORGAN",
+    line: [[4, 3, 1], [12, 1, 1]],
+    level: -10, pan: -2, reverb: 51, grows: {type: "HALL 16", low: 6, high: 18},
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 2, 1], [2, 3, 3], [5, 5, 1], [6, 4, 1], [9, 3, 1], [10, 4, 1], [11, 5, 1], [14, 4, 1]],
+    phrases: "pairs", in_thirds: true, sings: "ART SONG", pan: 4, chorus: 10, reverb: 51,
+    grows: none,
+  },
+  style: {sound: "choral", mix: "BAROQUE", glue: 2},
+}

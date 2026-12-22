@@ -1,31 +1,8 @@
-# HURRIAN CULT, ANCIENT · 72 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js hurrian-cult
-use "genres"
-use "grooves"
-
-genre("HURRIAN CULT", "RAGTIME")
-tradition("ANCIENT")
-tempo(72, 0)
-meter("4/4")
-key("C", "ION", "ION")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:HARP", "HARP", "GUITAR", "LINE", 29, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-1400, "Ugarit", "stellate")
-placed(0.259, 0.719, "near RAGTIME", ["RAGTIME", "DELPHIC", "PIPA", "BOOGIEWOOGIE", "CROONER", "ENKA"])
+# HURRIAN CULT
+let genre = {
+  name: "HURRIAN CULT", from: "URLYRE", year: -1400, place: "Ugarit", tempo: 72,
+  drums: {reverb: 17},
+  bass: {reverb: 23},
+  chords: {pan: -5, reverb: 30},
+  lead: {pan: 10, reverb: 34},
+}

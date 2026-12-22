@@ -1,32 +1,33 @@
-# SKIFFLE, FOLK · 148 BPM, swung 38, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js skiffle
-use "genres"
-use "grooves"
-
-genre("SKIFFLE", "COUNTRY")
-tradition("FOLK")
-tempo(148, 38)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "ION", "PMAJ")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I IV I V IV I I")
-chorus("I I IV I V IV I I")
-bridge(cycle("UP45"))
-
-drums({H: sixteenths(), R: backbeat()})
-themes(["11-36.6.3345.5..", "......1...3...5.", "1221..3232.3...3"])
-
-drummer("DRUM:DRUM KIT", "STD", 7, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 9, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 25, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1956, "London", "stellate")
-placed(0.4555, 0.5056, "parents", ["COUNTRY", "MTN CTRY", "NEOTRAD CTRY", "VARNAM", "THUMRI", "CUBAN RUMBA"])
+# SKIFFLE
+let genre = {
+  name: "SKIFFLE", group: "FOLK", year: 1956, place: "London", tempo: 148,
+  feel: {swing: 60, loose: true},
+  key: "G", tune_scale: "penta major",
+  harmony: {
+    verse: [1, 1, 4, 1, 5, 4, 1, 1], chorus: [1, 1, 4, 1, 5, 4, 1, 1], bridge: [4, 4, 5, 5],
+    held: true, lean: true,
+  },
+  form: {plan: "strophic"},
+  drums: {
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    rim: [4, 12],
+    kit: "ROOM", level: 7, dark: 1, reverb: 21,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[0, 1, 1], [1, 1, 2], [3, 3, 1], [4, 6, 1], [6, 6, 1], [8, 3, 1], [9, 3, 1], [10, 4, 1], [11, 5, 1], [13, 5, 1]],
+    level: 9,
+  },
+  chords: {
+    sound: "STEEL GUITAR", player: "GUITAR",
+    line: [[6, 1, 1], [10, 3, 1], [14, 5, 1]],
+    level: 25, dark: 1, pan: -10, reverb: 8,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [1, 2, 1], [2, 2, 1], [3, 1, 1], [6, 3, 1], [7, 2, 1], [8, 3, 1], [9, 2, 1], [11, 3, 1], [15, 3, 1]],
+    in_thirds: true, sings: "COUNTRY", level: -15, dark: 1, pan: -2, echo: 15, reverb: 30,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "folk", mix: "FOLK", band: "folk country blues"},
+}

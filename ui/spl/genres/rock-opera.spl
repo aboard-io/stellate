@@ -1,32 +1,27 @@
-# ROCK OPERA, ROCK · 109 BPM, straight, 4/4, in A AEO.
-# Run from an empty machine: node tools/genres.js rock-opera
-use "genres"
-use "grooves"
-
-genre("ROCK OPERA", "PROG ROCK")
-tradition("ROCK")
-tempo(109, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("A", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I I VII VII I I V V")
-chorus("I I VII VII I I V V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: offbeats(), O: "..............x."})
-themes(["1.......1.6----.", "1...4...........", "5....6...5-52..."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 6, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 8, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -13, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -20, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 40, 60, 20, 0, 30, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 0, 25, 35, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LEAN"])
-
-began(1979, "Provence", "stellate")
-placed(0.3931, 0.548, "parents", ["PROG ROCK", "SUITE PROG", "NEWWAVE PROG", "SYNTH PROG", "MODERN PROG", "STUDIO PROG"])
+# ROCK OPERA
+let genre = {
+  name: "ROCK OPERA", from: "PROG ROCK", group: "ROCK", year: 1979, place: "Provence",
+  tempo: 109, scale: "minor", tune_scale: "minor",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 7, 7, 1, 1, 5, 5], chorus: [1, 1, 7, 7, 1, 1, 5, 5],
+  },
+  form: {plan: "song"},
+  drums: {
+    kick: [0, 6, 8],
+    hat: [2, 6, 10, 14],
+    open_hat: [14],
+    kit: "POWER", level: 6, reverb: 17,
+  },
+  bass: {line: [[0, 1, 1], [8, 1, 1], [10, 6, 5]]},
+  chords: {
+    sound: "STRING MACHINE", player: "PAD",
+    line: [[0, 1, 1], [4, 4, 1]],
+    level: -13, pan: -15, reverb: 28, grows: none,
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 5, 1], [5, 6, 1], [9, 5, 2], [11, 5, 1], [12, 2, 1]],
+    sings: "ARENA", level: -20, pan: 17, grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {band: "classical orch"},
+}

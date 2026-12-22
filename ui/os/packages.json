@@ -95,13 +95,16 @@
    "name": "composer",
    "dir": "..",
    "optional": true,
-   "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
-   "exports": [],
+   "about": "The Stellate band composer (stellate.js): it adds S88.band to the engine's S88; genre-spl.js reads and writes a genre as SPL. Optional: a build without it loads without it. It loads after doc, whose S88Names names the scenes it makes.",
+   "exports": [
+    "S88GenreSpl"
+   ],
    "uses": [
     "engine",
     "doc"
    ],
    "files": [
+    "genre-spl.js",
     "stellate.js"
    ]
   },
@@ -175,7 +178,8 @@
     "host",
     "music",
     "doc",
-    "core"
+    "core",
+    "composer"
    ],
    "files": [
     "common.js",

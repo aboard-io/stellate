@@ -1,32 +1,32 @@
-# NHAC VANG, SOUTHEAST ASIAN · 70 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js nhac-vang
-use "genres"
-use "grooves"
-
-genre("NHAC VANG", "COUNTRY")
-tradition("SOUTHEAST ASIAN")
-tempo(70, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI II V")
-chorus("I VI II V")
-bridge(cycle("UP45"))
-
-drums({H: "x.x.x.x.x.x.x.x.", R: "x.xx.x..x.xx.x..", O: "..............x."})
-themes([".1...5.....1.5.6", "......1...4...1.", "2---3331-12....1"])
-
-drummer("DRUM:DRUM KIT", "STD", 11, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -15, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1968, "Ho Chi Minh City", "stellate")
-placed(0.2519, 0.7587, "parents", ["COUNTRY", "NUEVACANCION", "CHORO", "BOLERO", "MAMBO", "HABANERA"])
+# NHAC VANG
+let genre = {
+  name: "NHAC VANG", group: "SOUTHEAST ASIAN", year: 1968, place: "Ho Chi Minh City", tempo: 70,
+  feel: {swing: 52, loose: true},
+  key: "G", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [1, 6, 2, 5], chorus: [1, 6, 2, 5], bridge: [4, 4, 5, 5], held: true, lean: true,
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [14],
+    rim: [0, 2, 3, 5, 8, 10, 11, 13],
+    kit: "PERC", level: 11, dark: 1, reverb: 21,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[1, 1, 1], [5, 5, 1], [11, 1, 1], [13, 5, 1], [15, 6, 1]],
+    level: 18, reverb: 3,
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[6, 1, 1], [10, 4, 1], [14, 1, 1]],
+    level: -15, dark: 1, pan: -6, reverb: 9,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 2, 4], [4, 3, 1], [5, 3, 1], [6, 3, 1], [7, 1, 2], [9, 1, 1], [10, 2, 1], [15, 1, 1]],
+    in_thirds: true, sings: "ENKA", level: -15, dark: 1, pan: 9, echo: 15, reverb: 30,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "world", mix: "SE ASIAN", band: "folk country blues"},
+}

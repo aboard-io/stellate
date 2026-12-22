@@ -1,32 +1,17 @@
-# CHARACTER, PIANO MUSIC · 70 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js character
-use "genres"
-use "grooves"
-
-genre("CHARACTER", "FADO")
-tradition("PIANO MUSIC")
-tempo(70, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I VI II V I")
-chorus("I IV V I VI II V I")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1.1.....13......", "..5.......4.....", ".......4.5......"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PATCH:CONCERT GRAND", "CONCERT GRAND", 0, 15, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LINE", -10, 0)
-lead("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "LONG", "NONE", -6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1832, "London", "stellate")
-placed(0.2456, 0.8674, "parents", ["FADO", "LIED", "ETUDE", "PHOTOPLAY", "PIANO SONATA", "ROMANTIC"])
+# CHARACTER
+let genre = {
+  name: "CHARACTER", from: "NOCTURNE", year: 1832, place: "London", tempo: 70, scale: "major",
+  tune_scale: "major",
+  harmony: {verse: [1, 4, 5, 1, 6, 2, 5, 1], chorus: [1, 4, 5, 1, 6, 2, 5, 1]},
+  form: {plan: "song"},
+  drums: {reverb: 17},
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [8, 1, 1], [9, 3, 1]],
+    level: 15, reverb: 19,
+  },
+  chords: {
+    line: [[2, 5, 1], [10, 4, 1]],
+    level: -10, pan: -4, reverb: 30, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {line: [[7, 4, 1], [9, 5, 1]], pan: -2, reverb: 35, grows: none},
+}

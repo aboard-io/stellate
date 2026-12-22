@@ -1,32 +1,26 @@
-# TERRITORY, EARLY JAZZ · 132 BPM, swung 90, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js territory
-use "genres"
-use "grooves"
-
-genre("TERRITORY", "RAGTIME")
-tradition("EARLY JAZZ")
-tempo(132, 90)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("DOM7", "DEG")
-form("SONG", 8)
-verse("I I I I IV IV I I")
-chorus("I I I I IV IV I I")
-bridge(cycle("UP45"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "x.xxx.xxx.xxx.x."})
-themes(["4272..4..7.7-...", "..5...3...2...3.", "6....3....1..3--"])
-
-drummer("DRUM:DRUM KIT", "STD", -8, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 18, 0)
-chair3("ANALOG:POLY BRASS", "HORNS", "HORN", "STAB", 6, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE"])
-
-began(1932, "Kansas City", "stellate")
-placed(0.2722, 0.6747, "parents", ["RAGTIME", "HOHLEFELS", "COLOGNE", "PIPA", "NEWORLEANS", "JIAHU"])
+# TERRITORY
+let genre = {
+  name: "TERRITORY", from: "NEWORLEANS", year: 1932, place: "Kansas City", tempo: 132,
+  harmony: {verse: [1, 1, 1, 1, 4, 4, 1, 1], chorus: [1, 1, 1, 1, 4, 4, 1, 1]},
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
+    rim: [],
+    level: -8, reverb: 6,
+  },
+  bass: {
+    line: [[0, 4, 1], [1, 2, 1], [2, 7, 1], [3, 2, 1], [6, 4, 1], [9, 7, 1], [11, 7, 2]],
+    level: 18, reverb: 9,
+  },
+  chords: {
+    sound: "BRASS SECTION", player: "HORNS",
+    line: [[2, 5, 1], [6, 3, 1], [10, 2, 1], [14, 3, 1]],
+    level: 6, pan: -22, reverb: 23,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 6, 1], [5, 3, 1], [10, 1, 1], [13, 3, 3]],
+    sings: "CROONER", level: -14, pan: 8, reverb: 26,
+  },
+  style: {mix: "SWING"},
+}

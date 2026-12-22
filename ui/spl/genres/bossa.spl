@@ -1,32 +1,30 @@
-# BOSSA, BRAZILIAN · 132 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js bossa
-use "genres"
-use "grooves"
-
-genre("BOSSA", "")
-tradition("BRAZILIAN")
-tempo(132, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("G", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("BOSSA"))
-chorus(cycle("BOSSA"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", R: "x..x..x...x..x..", H: eighths()})
-themes(["1-----5-1-----5-", "3..5..3...3..5..", "......53-2------"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 7, 0)
-chair3("PATCH:NYLON GUITAR PLAYED", "NYLON GUITAR", "GUITAR", "STAB", 27, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "HOLD", "NYLON", -27, 0)
-colour(0, "SOFT", 25, 50, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 55, 90, 0, 15, 35, "NONE", 0, "FREE", -15)
-colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1958, "Rio de Janeiro", "stellate")
-placed(0.3774, 0.4901, "parents", ["SAMBA", "JAZZ", "BOLERO", "JAZZ WALTZ", "MODINHA", "CHORO"])
+# BOSSA
+let genre = {
+  name: "BOSSA", from: "SAMBA", year: 1958, tempo: 132, key: "G",
+  harmony: {
+    verse: [1, 2, 5, 1, 6, 2, 5, 1], chorus: [1, 2, 5, 1, 6, 2, 5, 1], settle: true, lean: true,
+    split: true,
+  },
+  form: {plan: "arc", even: false},
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 10, 13],
+    kit: "BRUSH", level: 1, reverb: 25, effect: {type: "warm", amount: 25, mix: 50},
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[0, 1, 6], [6, 5, 2], [8, 1, 6], [14, 5, 2]],
+    level: 7, effect: none,
+  },
+  chords: {
+    line: [[0, 3, 1], [3, 5, 1], [6, 3, 1], [10, 3, 1], [13, 5, 1]],
+    level: 27, pan: -15, echo: 15, reverb: 35, effect: {type: "chorus", amount: 55, mix: 90},
+    grows: {type: "TAPE", low: 4, high: 12},
+  },
+  lead: {
+    line: [[6, 5, 1], [7, 3, 2], [9, 2, 7]],
+    phrases: "hold", level: -27, echo: 30, reverb: 45, grows: none,
+  },
+  style: {sound: "jazz", band: "jazz bossa"},
+}

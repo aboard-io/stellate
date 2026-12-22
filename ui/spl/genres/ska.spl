@@ -1,32 +1,32 @@
-# SKA, JAMAICAN · 160 BPM, straight, 4/4, in A# ION.
-# Run from an empty machine: node tools/genres.js ska
-use "genres"
-use "grooves"
-
-genre("SKA", "")
-tradition("JAMAICAN")
-tempo(160, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("A#", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", R: backbeat(), H: offbeats()})
-themes(["..4--6.5.1....6-", "..3.......1...5.", "6...5.6........."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 7, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 24, 1)
-lead("FM6:TRUMPET", "HORNS", "HORN", "VARY", "CLEAN", 4, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 20, 25, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 20, 35, "NONE", 0, "FREE", 12)
-rules(1, 0, 5, ["HUMAN", "HARM"])
-
-began(1962, "Kingston", "stellate")
-placed(0.5743, 0.5682, "map", ["ROCKSTEADY", "REGGAE", "DUB", "SOUNDSYSTEM", "DANCEHALL", "MENTO"])
+# SKA
+let genre = {
+  name: "SKA", from: "MENTO", year: 1962, tempo: 160,
+  feel: {on: 8},
+  key: "A#",
+  harmony: {verse: [1, 6, 4, 5], chorus: [1, 5, 6, 4], lean: false},
+  drums: {
+    kick: [0, 8],
+    snare: [],
+    hat: [2, 6, 10, 14],
+    rim: [4, 12],
+    kit: "STANDARD", level: 6, dark: 0, echo: 0, reverb: 20,
+    effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[2, 4, 3], [5, 6, 1], [7, 5, 1], [9, 1, 1], [14, 6, 2]],
+    walks: true, level: 7,
+  },
+  chords: {
+    sound: "CLEAN GUITAR", player: "GUITAR",
+    line: [[2, 3, 1], [10, 1, 1], [14, 5, 1]],
+    amp: "clean", level: 24, pan: -12, echo: 20, reverb: 25,
+    grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    sound: "BRASS SECTION", player: "HORNS",
+    line: [[0, 6, 1], [4, 5, 1], [6, 6, 1]],
+    sings: "REGGAE", level: 4, dark: 0, pan: 12, echo: 20, reverb: 35,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: none,
+  },
+  style: {mix: "SKA", band: "dub reggae latin", glue: 5},
+}

@@ -1,32 +1,26 @@
-# FUNK CARIOCA, BRAZILIAN · 130 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js funk-carioca
-use "genres"
-use "grooves"
-
-genre("FUNK CARIOCA", "BIG BEAT")
-tradition("BRAZILIAN")
-tempo(130, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 22)
-key("E", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("DANCE", 16)
-verse(cycle("ONE"))
-chorus(cycle("CLIMB"))
-bridge(cycle("DARK"))
-
-drums({K: "x.....x.x.....x.", S: "..x..x....x..x..", H: eighths(), R: "x..x..x...x....."})
-themes(["1.1.....1..111.1", "...6.......6..3-", "..4...4-.541.1.."])
-
-drummer("DRUM:TIGHT KIT", "80", 3, 1)
-bass("PATCH:SUB BASS", "SUB BASS", 0, 6, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -12, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -9, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 50, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 50, 80, 0, 0, 20, "NONE", 0, "FREE", -12)
-colour(3, "FLANG", 40, 70, 0, 30, 30, "NONE", 0, "FREE", 12)
-rules(1, 0, 6, ["LOCK", "ACID"])
-
-began(2022, "Rio de Janeiro", "stellate")
-placed(0.9427, 0.767, "near BIG BEAT", ["BIG BEAT", "ELECTRO", "MIAMI BASS", "BOSSA", "FORRO", "CHORO"])
+# FUNK CARIOCA
+let genre = {
+  name: "FUNK CARIOCA", from: "MIAMI BASS", group: "BRAZILIAN", year: 2022,
+  place: "Rio de Janeiro", tempo: 130, tune_scale: "minor",
+  harmony: {chorus: [1, 6, 3, 7]},
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [2, 5, 10, 13],
+    clap: [],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 6, 10],
+    level: 3, reverb: 11,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [8, 1, 1], [11, 1, 1], [12, 1, 1], [13, 1, 1], [15, 1, 1]],
+    reverb: 0,
+  },
+  chords: {
+    line: [[3, 6, 1], [11, 6, 1], [14, 3, 2]],
+    level: -12, pan: -25, reverb: 16,
+  },
+  lead: {
+    line: [[2, 4, 1], [6, 4, 2], [9, 5, 1], [10, 4, 1], [11, 1, 1], [13, 1, 1]],
+    level: -9, pan: 12, reverb: 27,
+  },
+}

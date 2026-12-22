@@ -1,32 +1,34 @@
-# RAP ROCK, HARD-ROCK · 105 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js rap-rock
-use "genres"
-use "grooves"
-
-genre("RAP ROCK", "BLUES")
-tradition("HARD-ROCK")
-tempo(105, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 8, 22)
-key("G", "AEO", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I VI I I")
-chorus("I VI I I")
-bridge(cycle("TWELVE"))
-
-drums(drums_rap_rock())
-themes(["......1...6.36..", "..1...1...5...7.", "5......21-.21-.."])
-
-drummer("DRUM:TIGHT KIT", "80", 7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1986, "New York", "stellate")
-placed(0.6853, 0.696, "parents", ["BLUES", "HEAVY METAL", "GOTHIC METAL", "GLAM METAL", "SLUDGE METAL", "GOTHIC ROCK"])
+# RAP ROCK
+let genre = {
+  name: "RAP ROCK", group: "HARD-ROCK", year: 1986, place: "New York", tempo: 105,
+  feel: {loose: true},
+  key: "G", scale: "minor", tune_scale: "blues",
+  harmony: {
+    follow: "semitone", verse: [1, 6, 1, 1], chorus: [1, 6, 1, 1],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  drums: {
+    kick: [0, 8, 14],
+    snare: [4, 12],
+    hat: [0, 4, 8, 12],
+    kit: "POWER", level: 7, reverb: 23, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "PICK BASS", player: "UPRIGHT",
+    line: [[6, 1, 1], [10, 6, 1], [12, 3, 1], [13, 6, 1]],
+    level: 29, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "FUZZ GUITAR", player: "GUITAR",
+    line: [[2, 1, 1], [6, 1, 1], [10, 5, 1], [14, 7, 1]],
+    amp: "fuzz", level: 18, chorus: 15, reverb: 29,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 1], [7, 2, 1], [8, 1, 2], [11, 2, 1], [12, 1, 2]],
+    sings: "RAP", level: -9, pan: 2, echo: 15, reverb: 32,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+    grows: {type: "TAPE", low: 8, high: 22},
+  },
+  style: {sound: "hard-rock", mix: "METAL", band: "hiphop lofi"},
+}

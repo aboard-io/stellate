@@ -1,32 +1,29 @@
-# HOT SWING, EARLY JAZZ · 184 BPM, swung 90, 4/4, in F AEO.
-# Run from an empty machine: node tools/genres.js hot-swing
-use "genres"
-use "grooves"
-
-genre("HOT SWING", "SWING")
-tradition("EARLY JAZZ")
-tempo(184, 90)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "AEO", "AEO")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse("I I I I I I I I IV IV I I V V I I")
-chorus("I I I I I I I I IV IV I I V V I I")
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), H: "x...x..xx...x..x", T: "x..xx..xx..xx..x"})
-themes(["1..335...77.2...", "3--...5.........", "..5....655....3."])
-
-drummer("DRUM:DRUM KIT", "STD", -14, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 16, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -9, 0)
-lead("ANALOG:CLARINET", "CLARINET", "HORN", "VARY", "NONE", -7, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1935, "Chicago", "stellate")
-placed(0.2681, 0.7099, "parents", ["SWING", "SHIDAIQU", "SWEET BAND", "WEST SWING", "CRIME JAZZ", "TSABA-TSABA"])
+# HOT SWING
+let genre = {
+  name: "HOT SWING", from: "SWING", year: 1935, place: "Chicago", tempo: 184,
+  feel: {swing: 73},
+  scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
+    chorus: [1, 1, 1, 1, 1, 1, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1],
+  },
+  drums: {
+    snare: [],
+    hat: [0, 4, 7, 8, 12, 15],
+    tom: [0, 3, 4, 7, 8, 11, 12, 15],
+    level: -14, reverb: 26,
+  },
+  bass: {
+    line: [[0, 1, 1], [3, 3, 1], [4, 3, 1], [5, 5, 1], [9, 7, 1], [10, 7, 1], [12, 2, 1]],
+    level: 16,
+  },
+  chords: {
+    line: [[0, 3, 3], [6, 5, 1]],
+    level: -9, pan: -13, reverb: 23, grows: none,
+  },
+  lead: {
+    sound: "CLARINET", player: "CLARINET",
+    line: [[2, 5, 1], [7, 6, 1], [8, 5, 1], [9, 5, 1], [14, 3, 1]],
+    level: -7, pan: 6, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+}

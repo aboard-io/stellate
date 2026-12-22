@@ -1,32 +1,30 @@
-# PHILLYSOUL, SOUL · 108 BPM, swung 25, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js phillysoul
-use "genres"
-use "grooves"
-
-genre("PHILLYSOUL", "GOSPEL")
-tradition("SOUL")
-tempo(108, 25)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("F", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I IV II V I IV II V")
-chorus("I IV II V I IV II V")
-bridge(cycle("UP45"))
-
-drums({K: four(), S: backbeat(), H: four(), O: offbeats()})
-themes(["11..1.....17...8", "......5...7.....", "1.23....2...1.11"])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 17, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", -13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -17, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1972, "Philadelphia", "stellate")
-placed(0.4077, 0.5611, "parents", ["GOSPEL", "RETRO-SOUL", "DETROIT SOUL", "BOY BAND", "R&B", "NEW JACK 2"])
+# PHILLYSOUL
+let genre = {
+  name: "PHILLYSOUL", from: "SOUL", year: 1972, place: "Philadelphia", dated: "stellate",
+  tempo: 108, key: "F",
+  harmony: {
+    verse: [1, 4, 2, 5, 1, 4, 2, 5], chorus: [1, 4, 2, 5, 1, 4, 2, 5], split: true,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 4, 8, 12],
+    open_hat: [2, 6, 10, 14],
+    level: 0, reverb: 27, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS", player: "UPRIGHT",
+    line: [[0, 1, 1], [1, 1, 1], [4, 1, 1], [10, 1, 1], [11, 7, 1], [15, 8, 1]],
+    level: 17, reverb: 4, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[6, 5, 1], [10, 7, 1]],
+    level: -13, pan: 0, reverb: 29, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"},
+  },
+  lead: {
+    line: [[0, 1, 1], [2, 2, 1], [3, 3, 1], [8, 2, 1], [12, 1, 1], [14, 1, 1], [15, 1, 1]],
+    level: -17, pan: 0, chorus: 20, echo: 0, reverb: 50,
+    moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+}

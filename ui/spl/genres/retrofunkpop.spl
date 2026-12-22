@@ -1,32 +1,32 @@
-# RETROFUNKPOP, FUNK · 116 BPM, swung 25, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js retrofunkpop
-use "genres"
-use "grooves"
-
-genre("RETROFUNKPOP", "FUNK")
-tradition("FUNK")
-tempo(116, 25)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), H: "xxx.xxx.xxx.xxx."})
-themes([".3...88..8....88", "..3...5...3...1.", "1..1..3.1.1...3-"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "STAB", 7, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -7, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(2013, "Los Angeles", "stellate")
-placed(0.5935, 0.587, "parents", ["FUNK", "AMENBREAK", "BLOCKPARTY", "EURODISCO", "FUNK ROCK", "GO-GO"])
+# RETROFUNKPOP
+let genre = {
+  name: "RETROFUNKPOP", from: "DEEP FUNK", year: 2013, place: "Los Angeles", tempo: 116,
+  feel: {swing: 56},
+  scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "sevenths", follow: "degree", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5],
+    bridge: [4, 4, 5, 5],
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14],
+    open_hat: [],
+    level: 2, reverb: 6,
+  },
+  bass: {
+    sound: "SLAP BASS", player: "UPRIGHT",
+    line: [[1, 3, 1], [5, 8, 1], [6, 8, 1], [9, 8, 1], [14, 8, 1], [15, 8, 1]],
+    level: 12,
+  },
+  chords: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[2, 3, 1], [6, 5, 1], [10, 3, 1], [14, 1, 1]],
+    amp: none, level: 7, pan: 1, reverb: 19, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    line: [[0, 1, 1], [3, 1, 1], [6, 3, 1], [8, 1, 1], [10, 1, 1], [14, 3, 2]],
+    sings: "POP", pan: 1, reverb: 23, grows: none,
+  },
+  style: {band: "synth pop wave"},
+}

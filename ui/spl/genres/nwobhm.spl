@@ -1,32 +1,30 @@
-# NWOBHM, METAL · 152 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js nwobhm
-use "genres"
-use "grooves"
-
-genre("NWOBHM", "PUNK")
-tradition("METAL")
-tempo(152, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("DARK"))
-
-drums({K: "x...x...x.x.x...", S: backbeat(), H: eighths()})
-themes(["1..45..481.64.6.", "1...5.4.....3.5.", "33-.221..1...3.."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 7, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -6, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1980, "London", "stellate")
-placed(0.6463, 0.7594, "parents", ["PUNK", "POWER METAL", "SPEED METAL", "INDUS METAL", "COLD WAVE", "HARDCORE"])
+# NWOBHM
+let genre = {
+  name: "NWOBHM", from: "METAL", year: 1980, place: "London", dated: "stellate", tempo: 152,
+  key: "G", scale: "minor", tune_scale: "minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3], bridge: [6, 4, 3, 7],
+  },
+  drums: {
+    kick: [0, 4, 8, 10, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: 2, dark: 1, reverb: 10, effect: {type: "hard", amount: 55, mix: 70},
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [3, 4, 1], [4, 5, 1], [7, 4, 1], [8, 8, 1], [9, 1, 1], [11, 6, 1], [12, 4, 1], [14, 6, 1]],
+    reverb: 3, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "PAD",
+    line: [[0, 1, 1], [4, 5, 1], [6, 4, 1], [12, 3, 1], [14, 5, 1]],
+    amp: none, level: -6, pan: -20, reverb: 22, effect: {type: "hard", amount: 75, mix: 100},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 1], [1, 3, 2], [4, 2, 1], [5, 2, 1], [6, 1, 1], [9, 1, 1], [13, 3, 1]],
+    level: -14, dark: 1, pan: 20, echo: 15, reverb: 29,
+    effect: {type: "warm", amount: 50, mix: 60},
+    moves: {shape: "wobble", depth: 15, every: "1 bar"},
+  },
+}

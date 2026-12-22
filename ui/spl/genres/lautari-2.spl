@@ -1,31 +1,22 @@
-# LAUTARI 2, BALKAN · 138 BPM, swung 25, 4/4, in C PHR.
-# Run from an empty machine: node tools/genres.js lautari-2
-use "genres"
-use "grooves"
-
-genre("LAUTARI 2", "GAMELAN")
-tradition("BALKAN")
-tempo(138, 25)
-meter("4/4")
-key("C", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_gamelan())
-
-drummer("DRUM:PERC KIT", "PERC", -3, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("PATCH:ACCORDION", "ACCORDION", "KEYS", "LINE", 14, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -15, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, ["NOKIT"])
-
-began(1986, "Clejani", "stellate")
-placed(0.2078, 0.993, "near GAMELAN", ["GAMELAN", "ARABESQUE", "QINQIANG", "ESTAMPIE", "HUI OPERA", "PEKING OPERA"])
+# LAUTARI 2
+let genre = {
+  name: "LAUTARI 2", from: "LAUTARI", tempo: 138,
+  feel: {swing: 56},
+  scale: "phrygian", tune_scale: "phrygian",
+  form: {plan: "song"},
+  drums: {
+    kick: [],
+    hat: [],
+    plays: false, level: -3, reverb: 21,
+  },
+  bass: {level: 16, reverb: 20},
+  chords: {
+    sound: "ACCORDION", player: "ACCORDION",
+    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    level: 14, pan: -17, reverb: 37,
+  },
+  lead: {
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 2], [10, 2, 2], [12, 1, 2], [14, 2, 2]],
+    level: -15, pan: 17, reverb: 40,
+  },
+}

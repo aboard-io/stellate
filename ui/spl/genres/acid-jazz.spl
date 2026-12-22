@@ -1,32 +1,32 @@
-# ACID JAZZ, JAZZ FUSION · 104 BPM, swung 38, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js acid-jazz
-use "genres"
-use "grooves"
-
-genre("ACID JAZZ", "FUNK")
-tradition("JAZZ FUSION")
-tempo(104, 38)
-meter("4/4")
-motion_insert(2, "TAPE", 4, 12)
-key("E", "AEO", "BLUES")
-harmony("NINE", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(cycle("STORM"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x.....x..x....x.", S: "....x.......x..x", H: "x.xxx.x.xxx.x.xx"})
-themes(["...7........2...", "..5...........5.", "1-1......3....54"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 14, 0)
-chair3("PATCH:TINE EP", "TINE EP", "KEYS", "STAB", 6, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -7, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1988, "London", "stellate")
-placed(0.6883, 0.4284, "parents", ["FUNK", "ALT HIP-HOP", "PSYCH FUNK", "JAZZ RAP", "GO-GO", "CONSCIOUS"])
+# ACID JAZZ
+let genre = {
+  name: "ACID JAZZ", from: "JAZZ-FUNK", year: 1988, place: "London", tempo: 104,
+  feel: {swing: 60},
+  scale: "minor", tune_scale: "blues",
+  harmony: {
+    voicing: "ninths", follow: "stay", verse: [1, 1, 1, 1], chorus: [6, 7, 1, 3],
+    bridge: [4, 6, 7, 1],
+  },
+  form: {plan: "dance"},
+  drums: {
+    kick: [0, 6, 9, 14],
+    snare: [4, 12, 15],
+    hat: [0, 2, 3, 4, 6, 8, 9, 10, 12, 14, 15],
+    level: 2, reverb: 6,
+  },
+  bass: {
+    sound: "SLAP BASS", player: "UPRIGHT",
+    line: [[3, 7, 1], [12, 2, 1]],
+    level: 14, reverb: 1,
+  },
+  chords: {
+    player: "TINE EP",
+    line: [[2, 5, 1], [14, 5, 1]],
+    level: 6, pan: 2, reverb: 14,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 2], [2, 1, 1], [9, 3, 1], [14, 5, 1], [15, 4, 1]],
+    sings: "DIVA", level: -7, pan: 19, reverb: 21,
+  },
+}

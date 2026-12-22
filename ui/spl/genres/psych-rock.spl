@@ -1,32 +1,32 @@
-# PSYCH ROCK, PSYCHEDELIA · 112 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js psych-rock
-use "genres"
-use "grooves"
-
-genre("PSYCH ROCK", "BLUES")
-tradition("PSYCHEDELIA")
-tempo(112, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "ION", "PMAJ")
-harmony("DOM7", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("LIFT"))
-bridge(named("BRIDGE", "VI IV I V"))
-
-drums({K: four(), S: backbeat(), H: "x.xxx.x.x.xxx.x."})
-themes(["...1..688.64...6", "..1...5...4.....", "5...4......312.."])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 18, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "DRIVE", -9, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1966, "San Francisco", "stellate")
-placed(0.4125, 0.3291, "parents", ["BLUES", "BOOGIE ROCK", "BLUES ROCK", "ACID ROCK", "ZYDECO", "HAMBONE"])
+# PSYCH ROCK
+let genre = {
+  name: "PSYCH ROCK", from: "BEAT GROUP", group: "PSYCHEDELIA", year: 1966,
+  place: "San Francisco", tempo: 112, key: "G", scale: "major", tune_scale: "penta major",
+  harmony: {
+    voicing: "dominant", follow: "stay", verse: [1, 1, 1, 1], chorus: [4, 5, 1, 6],
+    bridge: [6, 4, 1, 5], lean: false, split: false,
+  },
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
+    open_hat: [],
+    kit: "POWER", level: 1, reverb: 19, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    sound: "PICK BASS",
+    line: [[3, 1, 1], [6, 6, 1], [7, 8, 1], [8, 8, 1], [10, 6, 1], [11, 4, 1], [15, 6, 1]],
+    level: 29, reverb: 0, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "DIST GUITAR",
+    line: [[2, 1, 1], [6, 5, 1], [10, 4, 1]],
+    amp: "drive", level: 18, dark: 0, pan: -5, chorus: 15, echo: 0, effect: none, moves: none,
+    grows: none,
+  },
+  lead: {
+    line: [[0, 5, 1], [4, 4, 1], [11, 3, 1], [12, 1, 1], [13, 2, 1]],
+    level: -9, dark: 0, chorus: 0, reverb: 35, effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {mix: "PSYCH ROCK", band: "rock indie metal"},
+}

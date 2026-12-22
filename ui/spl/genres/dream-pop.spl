@@ -1,32 +1,32 @@
-# DREAM POP, SHOEGAZE · 96 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js dream-pop
-use "genres"
-use "grooves"
-
-genre("DREAM POP", "")
-tradition("SHOEGAZE")
-tempo(96, 0)
-meter("4/4")
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("FOUR"))
-chorus(cycle("SYNTH"))
-bridge(cycle("UP45"))
-
-drums(drums_chip())
-themes(themes_dream_pop())
-
-drummer("DRUM:DEEP KIT", "DEEP", 4, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -11, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 6, 0)
-lead("VOICE:WHISPER", "SINGER", "SINGER", "LONG", "WASH", -5, 1)
-colour(0, "SOFT", 30, 60, 0, 20, 60, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 40, 30, 90, "WOB", 10, "2BAR", 10)
-motion_insert(2, "BBD", 9, 21)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1984, "London", "stellate")
-placed(0.2917, 0.7424, "parents", ["SHOEGAZE", "AMBIENT POP", "BALEARIC", "DRAMASCORE", "YAYUE", "VAPORWAVE"])
+# DREAM POP
+let genre = {
+  name: "DREAM POP", group: "SHOEGAZE", year: 1984, place: "London", tempo: 96,
+  feel: {loose: true},
+  key: "E",
+  harmony: {
+    voicing: "sevenths", chorus: [1, 6, 3, 7], bridge: [4, 4, 5, 5], held: true,
+  },
+  drums: {
+    kick: [0, 8, 10],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    kit: "12-BIT", level: 4, echo: 20, reverb: 60, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "SUB BASS",
+    line: [[0, 1, 8], [8, 5, 4], [12, 1, 4]],
+    level: -11, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "SHOEGAZE WALL", player: "GUITAR",
+    line: [[0, 1, 16]],
+    amp: "wash", level: 6, grows: {type: "BBD", low: 9, high: 21},
+  },
+  lead: {
+    sound: "WHISPER", player: "SINGER",
+    line: [[0, 3, 8], [8, 2, 4], [12, 1, 4]],
+    phrases: "long", sings: "AIRY", level: -5, dark: 1, pan: 10, chorus: 40, echo: 30,
+    reverb: 90, moves: {shape: "wobble", depth: 10, every: "2 bars"},
+  },
+  style: {sound: "shoegaze", mix: "DREAM POP", band: "ambient dream"},
+}

@@ -1,32 +1,30 @@
-# KLEZMER, JEWISH · 120 BPM, straight, 4/4, in D HAR.
-# Run from an empty machine: node tools/genres.js klezmer
-use "genres"
-use "grooves"
-
-genre("KLEZMER", "")
-tradition("JEWISH")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("D", "HAR", "HAR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("TANGO"))
-chorus(cycle("TANGO"))
-bridge(cycle("IV"))
-
-drums(drums_klezmer())
-themes(["..1.1.15.11.14..", "..1.......5...6.", "1....1-...1..2.."])
-
-drummer("DRUM:PERC KIT", "PERC", -1, 0)
-bass("PHYS:PLUCK", "BASS", 0, 18, 0)
-chair3("ANALOG:WIND", "SQUEEZE", "KEYS", "STAB", -16, 0)
-lead("ANALOG:CLARINET", "CLARINET", "HORN", "AABB", "NONE", -11, 0)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "VIB", 2, "FREE", 10)
-rules(0, 0, 3, ["HUMAN", "SQUARE"])
-
-began(1923, "New York", "stellate")
-placed(0.5218, 0.5169, "map", ["BALLET", "HUAYNO", "CAJUN", "CHAZZANUT", "NEWS FANFARE", "LAUTARI"])
+# KLEZMER
+let genre = {
+  name: "KLEZMER", group: "JEWISH", year: 1923, place: "New York",
+  feel: {swing: 52, loose: true},
+  key: "D", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {verse: [1, 5, 5, 1], chorus: [1, 5, 5, 1], bridge: [1, 1, 5, 5]},
+  form: {even: true},
+  drums: {
+    kick: [0, 8],
+    rim: [0, 4, 8, 12],
+    kit: "PERC", level: -1, reverb: 15,
+  },
+  bass: {
+    line: [[2, 1, 1], [4, 1, 1], [6, 1, 1], [7, 5, 1], [9, 1, 1], [10, 1, 1], [12, 1, 1], [13, 4, 1]],
+    level: 18,
+  },
+  chords: {
+    sound: "ACCORDION", player: "SQUEEZE",
+    line: [[2, 1, 1], [10, 5, 1], [14, 6, 1]],
+    level: -16, pan: -10, reverb: 20, effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+  },
+  lead: {
+    sound: "CLARINET", player: "CLARINET",
+    line: [[0, 1, 1], [5, 1, 2], [10, 1, 1], [13, 2, 1]],
+    phrases: "pairs", sings: "FOLK", level: -11, pan: 10, echo: 10, reverb: 30,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+  },
+  style: {sound: "world", mix: "KLEZMER", band: "world trad", glue: 3},
+}

@@ -1,31 +1,8 @@
-# CARMEN, ANCIENT · 84 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js carmen
-use "genres"
-use "grooves"
-
-genre("CARMEN", "RAGTIME")
-tradition("ANCIENT")
-tempo(84, 0)
-meter("4/4")
-key("C", "AEO", "AEO")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -14, 0)
-chair3("PATCH:LUTE", "LUTE", "GUITAR", "LINE", -2, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -14, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-17, "Rome", "stellate")
-placed(0.2356, 0.659, "near RAGTIME", ["RAGTIME", "COLOGNE", "JIAHU", "PARLOUR", "HOHLEFELS", "TIN PAN"])
+# CARMEN
+let genre = {
+  name: "CARMEN", from: "DELPHIC", year: -17, place: "Rome", tempo: 84,
+  drums: {reverb: 21},
+  bass: {reverb: 24},
+  chords: {sound: "LUTE", player: "LUTE", level: -2, pan: -4, reverb: 30},
+  lead: {pan: 10, reverb: 33},
+}

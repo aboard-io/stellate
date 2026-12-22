@@ -1,31 +1,21 @@
-# HUI OPERA, CHINESE OPERA · 96 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js hui-opera
-use "genres"
-use "grooves"
-
-genre("HUI OPERA", "GAMELAN")
-tradition("CHINESE OPERA")
-tempo(96, 0)
-meter("4/4")
-key("C", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: four(), H: "......x.......x.", R: "x.x.x.x.x.xxx.x."})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("FM6:BELL", "GONG", 0, -3, 0)
-chair3("ANALOG:VIOLIN", "ERHU", "HORN", "LINE", -9, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -11, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1790, "Beijing", "stellate")
-placed(0.1645, 0.9467, "near GAMELAN", ["GAMELAN", "SIZHU", "PEKING OPERA", "ESTAMPIE", "KUNQU", "QINQIANG"])
+# HUI OPERA
+let genre = {
+  name: "HUI OPERA", from: "KUNQU", year: 1790, place: "Beijing", tempo: 96, scale: "minor",
+  tune_scale: "penta minor",
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [6, 14],
+    rim: [0, 2, 4, 6, 8, 10, 11, 12, 14],
+    level: -5, dark: 0, reverb: 25,
+  },
+  bass: {level: -3, reverb: 17},
+  chords: {
+    sound: "ERHU", player: "ERHU",
+    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    level: -9, pan: 0, reverb: 37,
+  },
+  lead: {
+    line: [[0, 2, 2], [2, 4, 2], [4, 5, 2], [6, 4, 2], [8, 2, 2], [10, 1, 2], [12, -1, 2], [14, 1, 2]],
+    level: -11, reverb: 40,
+  },
+}

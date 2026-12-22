@@ -1,32 +1,32 @@
-# CRUNK, SOUTHERN RAP · 82 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js crunk
-use "genres"
-use "grooves"
-
-genre("CRUNK", "BOOM BAP")
-tradition("SOUTHERN RAP")
-tempo(82, 0)
-meter("4/4")
-motion_insert(2, "VINYL", 10, 26)
-key("D", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("DANCE", 8)
-verse(cycle("ONE"))
-chorus(named("PHRYG", "I II VII I"))
-bridge(cycle("RESOLVE"))
-
-drums({K: "x......x..x.....", S: backbeat(), C: backbeat(), H: "x.x.x.x.xx.xx.x."})
-themes(["116..4....6..1..", "..........3.....", "11.313..1......."])
-
-drummer("DRUM:TIGHT KIT", "80", -1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 16, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -15, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -17, 0)
-colour(0, "CRUSH", 70, 55, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 90, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 50, 80, 0, 0, 25, "TREM", 40, "4", -8)
-colour(3, "OFF", 0, 0, 0, 25, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 5, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1997, "Memphis", "stellate")
-placed(0.7497, 0.5741, "parents", ["BOOM BAP", "STHN HIP-HOP", "INSTR HIP", "CHOPPED", "TRAP", "WHISPER RAP"])
+# CRUNK
+let genre = {
+  name: "CRUNK", from: "BOOM BAP", group: "SOUTHERN RAP", year: 1997, place: "Memphis",
+  tempo: 82,
+  feel: {swing: 57},
+  scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 7, 1], bridge: [2, 4, 3, 2],
+  },
+  form: {plan: "dance"},
+  drums: {
+    kick: [0, 7, 10],
+    clap: [4, 12],
+    hat: [0, 2, 4, 6, 8, 9, 11, 12, 14],
+    kit: "BOOM SAMPLES", level: -1, reverb: 7,
+  },
+  bass: {
+    sound: "BOOM SUB", player: "UPRIGHT",
+    line: [[0, 1, 1], [1, 1, 1], [2, 6, 1], [5, 4, 1], [10, 6, 1], [13, 1, 1]],
+    level: 16,
+  },
+  chords: {
+    sound: "SOFT PAD", player: "PAD",
+    line: [[10, 3, 1]],
+    level: -15, pan: 6, reverb: 23, grows: {type: "VINYL", low: 10, high: 26},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 1], [1, 1, 1], [3, 3, 1], [4, 1, 1], [5, 3, 1], [8, 1, 1]],
+    level: -17, pan: 3, reverb: 27, grows: none,
+  },
+}

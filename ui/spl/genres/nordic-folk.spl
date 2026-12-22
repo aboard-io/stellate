@@ -1,31 +1,23 @@
-# NORDIC FOLK, FIDDLE MUSIC · 70 BPM, straight, 4/4, in D# AEO.
-# Run from an empty machine: node tools/genres.js nordic-folk
-use "genres"
-use "grooves"
-
-genre("NORDIC FOLK", "BALLAD")
-tradition("FIDDLE MUSIC")
-tempo(70, 0)
-meter("4/4")
-key("D#", "AEO", "AEO")
-harmony("SEVENS", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ballad())
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "BASS", 0, 23, 0)
-chair3("PATCH:HARP", "HARP", "KEYS", "LINE", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -21, 1)
-colour(0, "OFF", 0, 0, 0, 0, 18, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 10, 26, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 20, 20, 32, "VIB", 1, "FREE", 6)
-rules(1, 0, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1853, "Oslo", "stellate")
-placed(0.4459, 0.6011, "parents", ["BALLAD", "NURSERY", "APPALACHIAN", "SEA SHANTY", "BULGARIAN"])
+# NORDIC FOLK
+let genre = {
+  name: "NORDIC FOLK", from: "HARDINGFELE", year: 1853, tempo: 70, key: "D#", scale: "minor",
+  tune_scale: "minor",
+  harmony: {voicing: "sevenths", held: true, settle: false, lean: true},
+  drums: {kit: "STANDARD", level: 1, reverb: 13},
+  bass: {
+    sound: "FINGER BASS", player: "BASS",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: 23, reverb: 3,
+  },
+  chords: {
+    sound: "HARP", player: "HARP",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 8, 1], [8, 5, 1], [10, 3, 1], [12, 1, 1], [14, 3, 1]],
+    level: -10, pan: -22, echo: 10,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 4], [4, 2, 2], [6, 1, 2], [8, 2, 4], [12, 5, 4]],
+    sings: "FOLK", level: -21, dark: 1, pan: -8, chorus: 20, echo: 20, reverb: 27,
+    moves: {shape: "vibrato", depth: 1},
+  },
+}

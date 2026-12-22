@@ -1,32 +1,26 @@
-# WEST SWING, COUNTRY · 116 BPM, swung 62, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js west-swing
-use "genres"
-use "grooves"
-
-genre("WEST SWING", "SWING")
-tradition("COUNTRY")
-tempo(116, 62)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("TWOFIVE"))
-
-drums({K: "x...x...x...x...", S: "....x.......x...", H: "xxx.x.xxx.xxx.xx", R: ".......x........"})
-themes(["11....6..4..27..", "3.........5.....", "5...5.222..21..2"])
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 20, 0)
-chair3("PATCH:STEEL GUITAR", "STEEL GUITAR", "GUITAR", "STAB", 3, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -15, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 10, 35, "VIB", 1, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1940, "Tulsa", "stellate")
-placed(0.2248, 0.7008, "near SWING", ["SWING", "SHIDAIQU", "HOT SWING", "SWEET BAND", "CRIME JAZZ", "TSABA-TSABA"])
+# WEST SWING
+let genre = {
+  name: "WEST SWING", from: "SWING", group: "COUNTRY", year: 1940, place: "Tulsa", tempo: 116,
+  feel: {swing: 66},
+  harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  drums: {
+    snare: [4, 12],
+    hat: [0, 1, 2, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    rim: [7],
+    level: -7, reverb: 18,
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 1, 1], [6, 6, 1], [9, 4, 1], [12, 2, 1], [13, 7, 1]],
+    level: 20, reverb: 2,
+  },
+  chords: {
+    sound: "STEEL GUITAR", player: "STEEL GUITAR",
+    line: [[0, 3, 1], [10, 5, 1]],
+    level: 3, reverb: 25, grows: none,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 1], [4, 5, 1], [6, 2, 1], [7, 2, 1], [8, 2, 1], [11, 2, 1], [12, 1, 1], [15, 2, 1]],
+    level: -15, pan: 14, reverb: 27, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+}

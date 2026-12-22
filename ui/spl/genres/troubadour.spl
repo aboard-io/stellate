@@ -1,31 +1,29 @@
-# TROUBADOUR, MEDIEVAL · 76 BPM, swung 82, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js troubadour
-use "genres"
-use "grooves"
-
-genre("TROUBADOUR", "CHORALE")
-tradition("MEDIEVAL")
-tempo(76, 82)
-meter("4/4")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("PATCH:LUTE", "LUTE", "GUITAR", "STAB", 19, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -11, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1210, "Provence", "stellate")
-placed(0.4174, 0.5882, "near CHORALE", ["CHORALE", "SEQUENCE", "GUQIN", "DHRUPAD", "ZEMA", "OXYRHYNCHUS"])
+# TROUBADOUR
+let genre = {
+  name: "TROUBADOUR", group: "MEDIEVAL", year: 1210, place: "Provence", tempo: 76,
+  feel: {swing: 71},
+  key: "G", scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {even: true},
+  drums: {plays: false, kit: "WORLD PERC", reverb: 21},
+  bass: {
+    sound: "CONTRABASS", player: "BASSES",
+    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
+    level: -12, reverb: 40,
+  },
+  chords: {
+    sound: "LUTE", player: "LUTE",
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    level: 19, pan: -21, reverb: 49,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
+    phrases: "pairs", in_thirds: true, sings: "ANCIENT", level: -11, pan: 9, chorus: 10,
+    reverb: 53, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "early", mix: "EARLY MUSIC", band: "classical orch", glue: 2},
+}

@@ -1,32 +1,30 @@
-# YACHT ROCK, SOFT ROCK · 98 BPM, straight, 4/4, in D ION.
-# Run from an empty machine: node tools/genres.js yacht-rock
-use "genres"
-use "grooves"
-
-genre("YACHT ROCK", "")
-tradition("SOFT ROCK")
-tempo(98, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("D", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("TWOFIVE"))
-chorus(cycle("JAZZ"))
-bridge(cycle("UP45"))
-
-drums({K: "x......x.x......", S: backbeat(), H: "x.xxx.xxx.xxx.xx"})
-themes(["1-1...1116868.64", "1.......4--.....", "3-.353..26.2-..1"])
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("FM6:FM BASS", "BASS", 0, 3, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -18, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1979, "Austin", "stellate")
-placed(0.5434, 0.6411, "map", ["AOR", "JAZZ FUSION", "STADIUM PROG", "IRANIAN POP", "SITCOM THEME", "SITCOM STING", "HORRORSCORE", "SMOOTH JAZZ"])
+# YACHT ROCK
+let genre = {
+  name: "YACHT ROCK", from: "SOFT ROCK", year: 1979, place: "Austin", tempo: 98, key: "D",
+  harmony: {
+    voicing: "sevenths", verse: [2, 5, 1, 1], chorus: [1, 6, 2, 5, 3, 6, 2, 5],
+  },
+  drums: {
+    kick: [0, 7, 9],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    open_hat: [],
+    level: 3, reverb: 20,
+  },
+  bass: {
+    sound: "FM BASS", player: "BASS",
+    line: [[0, 1, 2], [2, 1, 1], [6, 1, 1], [7, 1, 1], [8, 1, 1], [9, 6, 1], [10, 8, 1], [11, 6, 1], [12, 8, 1], [14, 6, 1], [15, 4, 1]],
+    level: 3, effect: {type: "warm", amount: 35, mix: 60},
+  },
+  chords: {
+    sound: "TINE EP", player: "TINES",
+    line: [[0, 1, 1], [8, 4, 3]],
+    level: -14, pan: -12, chorus: 40, echo: 15, reverb: 35, effect: none,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"}, grows: none,
+  },
+  lead: {
+    line: [[0, 3, 2], [3, 3, 1], [4, 5, 1], [5, 3, 1], [8, 2, 1], [9, 6, 1], [11, 2, 2], [15, 1, 1]],
+    phrases: "hold", level: -18, dark: 0, pan: 8, chorus: 20, reverb: 35,
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {band: "rock indie metal"},
+}

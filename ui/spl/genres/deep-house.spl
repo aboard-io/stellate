@@ -1,32 +1,29 @@
-# DEEP HOUSE, HOUSE · 120 BPM, straight, 4/4, in F DOR.
-# Run from an empty machine: node tools/genres.js deep-house
-use "genres"
-use "grooves"
-
-genre("DEEP HOUSE", "")
-tradition("HOUSE")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "BBD", 6, 20)
-key("F", "DOR", "DOR")
-harmony("NINE", "DEG")
-form("DANCE", 16)
-verse(cycle("TWOFIVE"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("TWOFIVE"))
-
-drums({K: four(), C: backbeat(), H: offbeats()})
-themes(["..1-..1-..1-.5..", "3---..5-....3---", "....5-4-3-------"])
-
-drummer("DRUM:DRUM KIT", "STD", 6, 0)
-bass("ANALOG:SUB BASS", "BASS", 0, -8, 0)
-chair3("FM6:TINE EP", "TINES", "KEYS", "STAB", -9, 0)
-lead("VOICE:WHISPER", "SINGER", "SINGER", "LONG", "NONE", 2, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 30, 25, 40, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 35, 45, "NONE", 0, "FREE", 10)
-rules(1, 0, 4, ["LOCK"])
-
-began(1985, "Chicago", "common")
-placed(0.6356, 0.6971, "map", ["HOUSE", "ACID HOUSE", "NU JAZZ", "MADCHESTER", "BALEARIC", "UK GARAGE"])
+# DEEP HOUSE
+let genre = {
+  name: "DEEP HOUSE", from: "HOUSE", year: 1985, dated: "common", tempo: 120, key: "F",
+  scale: "dorian", tune_scale: "dorian",
+  harmony: {
+    voicing: "ninths", verse: [2, 5, 1, 1], chorus: [1, 1, 6, 5], bridge: [2, 5, 1, 1],
+  },
+  drums: {
+    hat: [2, 6, 10, 14],
+    open_hat: [],
+    with_bass: true, level: 6, reverb: 15, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[2, 1, 2], [6, 1, 2], [10, 1, 2], [13, 5, 1]],
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "TINE EP", player: "TINES",
+    line: [[0, 3, 4], [6, 5, 2], [12, 3, 4]],
+    level: -9, pan: -12, chorus: 30, echo: 25, reverb: 40, effect: none,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+  },
+  lead: {
+    sound: "WHISPER", player: "SINGER",
+    line: [[4, 5, 2], [6, 4, 2], [8, 3, 8]],
+    phrases: "long", level: 2, pan: 10, chorus: 20, echo: 35, reverb: 45, effect: none,
+  },
+  style: {glue: 4},
+}

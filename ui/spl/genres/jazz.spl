@@ -1,32 +1,24 @@
-# JAZZ · 150 BPM, swung 50, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js jazz
-use "genres"
-use "grooves"
-
-genre("JAZZ", "")
-tradition("JAZZ")
-tempo(150, 50)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse(cycle("JAZZ"))
-chorus(cycle("JAZZ"))
-bridge(cycle("TWOFIVE"))
-
-drums({H: "x...x.x.x...x.x.", S: "..........x.....", K: "x.......x......."})
-themes(themes_jazz())
-
-drummer("DRUM:DRUM KIT", "STD", -5, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 16, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -11, 0)
-lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 5, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1945, "New York", "stellate")
-placed(0.4555, 0.0156, "map", ["ETHIO-JAZZ", "BALKAN BRASS", "MODAL JAZZ", "LATIN JAZZ", "CAPE JAZZ", "INDO JAZZ", "J JAZZ"])
+# JAZZ
+let genre = {
+  name: "JAZZ", from: "SWING", group: "JAZZ", year: 1945, place: "New York", tempo: 150,
+  feel: {swing: 63},
+  drums: {
+    kick: [0, 8],
+    snare: [10],
+    hat: [0, 4, 6, 8, 12, 14],
+    level: -5,
+  },
+  bass: {line: [[0, 1, 4], [4, 3, 4], [8, 5, 4], [12, 7, 4]], level: 16},
+  chords: {
+    sound: "CONCERT GRAND", player: "CONCERT GRAND",
+    line: [[0, 3, 6], [6, 5, 2]],
+    level: -11, reverb: 35, effect: {type: "chorus", amount: 35, mix: 50}, grows: none,
+  },
+  lead: {
+    sound: "TENOR SAX PLAYED", player: "TENOR SAX",
+    line: [[0, 5, 1], [3, 4, 1], [4, 3, 4], [8, 4, 1], [11, 3, 1], [12, 2, 4]],
+    in_thirds: false, level: 5, echo: 15, reverb: 45, effect: none,
+    moves: {shape: "vibrato", depth: 2}, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {sound: "jazz", mix: "JAZZ"},
+}

@@ -1,32 +1,14 @@
-# JAZZ WALTZ, JAZZ · 150 BPM, swung 50, 3/4, in F ION.
-# Run from an empty machine: node tools/genres.js jazz-waltz
-use "genres"
-use "grooves"
-
-genre("JAZZ WALTZ", "")
-tradition("JAZZ")
-tempo(150, 50)
-meter("3/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("F", "ION", "ION")
-harmony("JAZZ", "DEG")
-form("HEAD", 8)
-verse(cycle("JAZZ"))
-chorus(cycle("JAZZ"))
-bridge(cycle("TWOFIVE"))
-
-drums({H: "x...x.xx....", S: "......x.....", K: "x..........."})
-themes(["1---5---3---", "....3-..5-..", "5-.43-..2---"])
-
-drummer("DRUM:DRUM KIT", "STD", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 17, 0)
-chair3("PATCH:CONCERT GRAND", "CONCERT GRAND", "KEYS", "STAB", -10, 0)
-lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 6, 0)
-colour(0, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 25, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 35, 50, 0, 0, 35, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "VIB", 2, "FREE", 12)
-rules(0, 1, 3, ["HUMAN", "LEAN"])
-
-began(1957, "New York", "common")
-placed(0.4289, 0.0463, "near JAZZ WALTZ", ["JAZZ", "LATIN JAZZ", "GYPSY JAZZ", "MODAL JAZZ", "J JAZZ", "NORDIC JAZZ"])
+# JAZZ WALTZ
+let genre = {
+  name: "JAZZ WALTZ", from: "JAZZ", year: 1957, dated: "common", meter: "3/4",
+  harmony: {split: false},
+  drums: {
+    kick: [0],
+    snare: [6],
+    hat: [0, 4, 6, 7],
+    kit: "BRUSH", level: -4,
+  },
+  bass: {line: [[0, 1, 4], [4, 5, 4], [8, 3, 4]], level: 17},
+  chords: {line: [[4, 3, 2], [8, 5, 2]], level: -10},
+  lead: {line: [[0, 5, 2], [3, 4, 1], [4, 3, 2], [8, 2, 4]], level: 6},
+}

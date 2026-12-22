@@ -1,32 +1,27 @@
-# DEATHROCK, GOTH · 148 BPM, straight, 4/4, in G PHR.
-# Run from an empty machine: node tools/genres.js deathrock
-use "genres"
-use "grooves"
-
-genre("DEATHROCK", "PUNK")
-tradition("GOTH")
-tempo(148, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "PHR", "PHR")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(cycle("RESOLVE"))
-
-drums({K: "x.....x.x.......", S: backbeat(), T: ".xx....x.xx..xx."})
-themes(["18....86-.45....", "5.5.....1.1.5...", "3...2-......31.."])
-
-drummer("DRUM:DRUM KIT", "STD", -2, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 12, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "DRIVE", -17, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1982, "Pomona", "stellate")
-placed(0.4566, 0.6435, "parents", ["PUNK", "POP-PUNK", "EMO", "DEATH METAL", "POST-PUNK", "SKA PUNK"])
+# DEATHROCK
+let genre = {
+  name: "DEATHROCK", from: "GOTHIC ROCK", year: 1982, place: "Pomona", tempo: 148,
+  harmony: {voicing: "triads", chorus: [1, 2, 3, 2], bridge: [2, 4, 3, 2]},
+  drums: {
+    kick: [0, 6, 8],
+    tom: [1, 2, 7, 9, 10, 13, 14],
+    rim: [],
+    kit: "POWER", level: -2, dark: 1, reverb: 17, effect: {type: "hard", amount: 55, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [1, 8, 1], [6, 8, 1], [7, 6, 2], [10, 4, 1], [11, 5, 1]],
+    level: 12, effect: {type: "fuzz", amount: 60, mix: 70},
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "GUITAR",
+    line: [[0, 5, 1], [2, 5, 1], [8, 1, 1], [10, 1, 1], [12, 5, 1]],
+    amp: "drive", level: 14, pan: -11, chorus: 15, reverb: 30,
+    effect: {type: "hard", amount: 75, mix: 100},
+  },
+  lead: {
+    line: [[0, 3, 1], [4, 2, 2], [12, 3, 1], [13, 1, 1]],
+    level: -17, dark: 1, pan: 11, reverb: 36, effect: {type: "warm", amount: 50, mix: 60},
+    moves: {shape: "wobble", depth: 15, every: "1 bar"},
+  },
+  style: {glue: 6},
+}

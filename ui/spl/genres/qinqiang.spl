@@ -1,31 +1,33 @@
-# QINQIANG, CHINESE OPERA · 132 BPM, straight, 4/4, in C AEO.
-# Run from an empty machine: node tools/genres.js qinqiang
-use "genres"
-use "grooves"
-
-genre("QINQIANG", "GAMELAN")
-tradition("CHINESE OPERA")
-tempo(132, 0)
-meter("4/4")
-key("C", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.....x.x.....x.", H: four(), R: "x.xxx.xxx.xxx.xx"})
-themes(themes_gamelan())
-
-drummer("DRUM:DRUM KIT", "STD", -7, 0)
-bass("FM6:BELL", "GONG", 0, -4, 0)
-chair3("ANALOG:VIOLIN", "FIDDLE", "HORN", "LINE", 1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "LONG", "NONE", -12, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1807, "Xi'an", "stellate")
-placed(0.1938, 0.9775, "near GAMELAN", ["GAMELAN", "LAUTARI 2", "ARABESQUE", "ESTAMPIE", "HUI OPERA", "PEKING OPERA"])
+# QINQIANG
+let genre = {
+  name: "QINQIANG", group: "CHINESE OPERA", year: 1807, place: "Xi'an", tempo: 132,
+  feel: {swing: 52},
+  scale: "minor", tune_scale: "penta minor",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 4, 8, 12],
+    rim: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    kit: "PERC", level: -7, reverb: 26,
+  },
+  bass: {
+    sound: "GONG", player: "GONG",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: -4, reverb: 23,
+  },
+  chords: {
+    sound: "FIDDLE", player: "FIDDLE",
+    line: [[0, 1, 1], [2, -1, 1], [4, -2, 1], [6, -4, 1], [8, -5, 1], [10, -4, 1], [12, -2, 1], [14, -1, 1]],
+    plays: "line", level: 1, dark: 1, pan: -9, chorus: 20, echo: 10, reverb: 31,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 6, 2], [2, 8, 2], [4, 9, 2], [6, 8, 2], [8, 6, 2], [10, 5, 2], [12, 4, 2], [14, 5, 2]],
+    phrases: "long", sings: "ENKA", level: -12, dark: 2, pan: 25, echo: 15, reverb: 41,
+  },
+  style: {sound: "world", mix: "EAST ASIAN", band: "classical orch", glue: 2},
+}

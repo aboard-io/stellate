@@ -1,32 +1,35 @@
-# SKA PUNK, PUNK · 94 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js ska-punk
-use "genres"
-use "grooves"
-
-genre("SKA PUNK", "PUNK")
-tradition("PUNK")
-tempo(94, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("IV V I VI")
-chorus("IV V I VI")
-bridge(cycle("FOUR"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "x.x.x.xxx.x.xxx.", R: "..x...x...x...x.", O: "..x............."})
-themes(["..3....1.4656.65", "..1...6...6...1.", "323...321.1....."])
-
-drummer("DRUM:DRUM KIT", "STD", 4, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 1, 14, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -6, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1996, "Long Beach", "stellate")
-placed(0.5458, 0.6396, "parents", ["PUNK", "DEATH METAL", "POP-PUNK", "METALCORE", "BLACK METAL", "SKATE PUNK"])
+# SKA PUNK
+let genre = {
+  name: "SKA PUNK", from: "SKA", group: "PUNK", year: 1996, place: "Long Beach", tempo: 94,
+  key: "G",
+  harmony: {
+    verse: [4, 5, 1, 6], chorus: [4, 5, 1, 6], bridge: [1, 5, 6, 4], held: false,
+  },
+  form: {plan: "punk"},
+  drums: {
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 7, 8, 10, 12, 13, 14],
+    open_hat: [2],
+    rim: [2, 6, 10, 14],
+    kit: "POWER", level: 4, dark: 1, reverb: 4, effect: {type: "hard", amount: 55, mix: 70},
+  },
+  bass: {
+    sound: "PICK BASS",
+    line: [[2, 3, 1], [7, 1, 1], [9, 4, 1], [10, 6, 1], [11, 5, 1], [12, 6, 1], [14, 6, 1], [15, 5, 1]],
+    level: 14, effect: {type: "fuzz", amount: 60, mix: 70},
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "PAD",
+    line: [[2, 1, 1], [6, 6, 1], [10, 6, 1], [14, 1, 1]],
+    amp: none, level: -6, dark: 0, pan: -7, echo: 0, reverb: 10,
+    effect: {type: "hard", amount: 75, mix: 100},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 1], [1, 2, 1], [2, 3, 1], [6, 3, 1], [7, 2, 1], [8, 1, 1], [10, 1, 1]],
+    in_thirds: false, sings: "PUNK", level: -12, dark: 1, pan: 15, echo: 15, reverb: 22,
+    effect: {type: "warm", amount: 50, mix: 60},
+    moves: {shape: "wobble", depth: 15, every: "1 bar"},
+  },
+  style: {sound: "punk", mix: "PUNK", glue: 6},
+}

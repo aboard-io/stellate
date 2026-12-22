@@ -1,32 +1,30 @@
-# PUNK · 168 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js punk
-use "genres"
-use "grooves"
-
-genre("PUNK", "")
-tradition("PUNK")
-tempo(168, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("PUNK"))
-chorus(cycle("FIFTIES"))
-bridge(cycle("FOUR"))
-
-drums(drums_punk())
-themes(themes_punk())
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 2, 1)
-bass("ANALOG:SQR BASS", "BASS", 0, 7, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 1, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "FUZZ", -15, 1)
-colour(0, "HARD", 55, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 60, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "HARD", 75, 100, 0, 0, 15, "NONE", 0, "FREE", -15)
-colour(3, "SOFT", 50, 60, 0, 15, 20, "WOB", 15, "1", 12)
-rules(0, 0, 6, ["HUMAN"])
-
-began(1976, "New York", "stellate")
-placed(0.5426, 0.7328, "map", ["DEATH METAL", "ART PUNK", "EMO", "SCREAMO", "INDUS METAL", "GREBO", "POST-PUNK", "NWOBHM", "THRASH METAL", "SPEED METAL", "PROG METAL", "POWER METAL", "METALCORE", "HARDCORE", "DEATHROCK", "COLD WAVE", "POP-PUNK", "NU METAL", "BLACK METAL", "SKA PUNK", "SKATE PUNK"])
+# PUNK
+let genre = {
+  name: "PUNK", from: "PROTO-PUNK", year: 1976, tempo: 168, tune_scale: "major",
+  harmony: {
+    voicing: "triads", follow: "degree", verse: [1, 4, 5, 5], bridge: [1, 5, 6, 4],
+  },
+  drums: {
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [],
+    level: 2, dark: 1, reverb: 0, effect: {type: "hard", amount: 55, mix: 70},
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    level: 7, effect: {type: "fuzz", amount: 60, mix: 70},
+  },
+  chords: {
+    sound: "FUZZ GUITAR", player: "GUITAR",
+    line: [[0, 1, 2], [2, 1, 2], [4, 1, 2], [6, 1, 2], [8, 1, 2], [10, 1, 2], [12, 1, 2], [14, 1, 2]],
+    amp: "fuzz", level: 1, pan: -15, chorus: 0, reverb: 15,
+    effect: {type: "hard", amount: 75, mix: 100}, grows: none,
+  },
+  lead: {
+    line: [[0, 3, 2], [2, 3, 2], [4, 3, 2], [6, 2, 2], [8, 1, 4], [12, 1, 2], [14, 2, 2]],
+    level: -15, dark: 1, pan: 12, reverb: 20, effect: {type: "warm", amount: 50, mix: 60},
+    moves: {shape: "wobble", depth: 15, every: "1 bar"},
+    grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {glue: 6},
+}

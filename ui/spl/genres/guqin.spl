@@ -1,33 +1,30 @@
-# GUQIN, CHINESE · 70 BPM, straight, 4/4, in G PMAJ.
-# Run from an empty machine: node tools/genres.js guqin
-use "genres"
-use "grooves"
-
-genre("GUQIN", "CHORALE")
-tradition("CHINESE")
-tempo(70, 0)
-meter("4/4")
-key("G", "PMAJ", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
-chair3("PATCH:KOTO", "KOTO", "GUITAR", "LINE", 22, 0)
-lead("PHYS:PLUCK", "KOTO", "GUITAR", "AABB", "NONE", 28, 2)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
-
-began(1956, "Beijing", "stellate")
-placed(0.4227, 0.5922, "near CHORALE", ["CHORALE", "SEQUENCE", "TROUBADOUR", "DHRUPAD", "OXYRHYNCHUS", "ORGANUM"])
-
-notes("The koto patch stands in for the guqin here")
+# GUQIN
+let genre = {
+  name: "GUQIN", group: "CHINESE", about: "The koto patch stands in for the guqin here",
+  year: 1956, place: "Beijing", tempo: 70,
+  feel: {swing: 52},
+  key: "G", scale: "penta major", tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1],
+    settle: true, lean: true,
+  },
+  form: {plan: "arc", even: true},
+  drums: {plays: false, kit: "PERC", reverb: 9},
+  bass: {
+    sound: "DRONE STRING", player: "DRONE STRING",
+    line: [[0, 1, 4], [4, 5, 4], [8, 6, 4], [12, 4, 4]],
+    level: -13, reverb: 21,
+  },
+  chords: {
+    sound: "KOTO", player: "KOTO",
+    line: [[0, 3, 4], [4, 3, 4], [8, 3, 4], [12, 3, 4]],
+    plays: "line", level: 22, pan: -1, reverb: 39,
+  },
+  lead: {
+    sound: "KOTO", player: "KOTO",
+    line: [[0, 5, 4], [4, 4, 4], [8, 3, 4], [12, 2, 4]],
+    phrases: "pairs", sings: "ENKA", level: 28, dark: 2, pan: 4, chorus: 10, reverb: 47,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "world", mix: "EAST ASIAN", band: "classical orch", glue: 2},
+}

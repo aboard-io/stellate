@@ -1,32 +1,26 @@
-# NEOTRAD CTRY, COUNTRY · 121 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js neotrad-ctry
-use "genres"
-use "grooves"
-
-genre("NEOTRAD CTRY", "COUNTRY")
-tradition("COUNTRY")
-tempo(121, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 4, 12)
-key("G", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I IV V I")
-chorus("I IV V I")
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.....x.", S: backbeat(), H: eighths(), R: "x..xx..xx..xx..x"})
-themes(["......11...5...5", "..3...3...3...1.", "...2.3.3......2."])
-
-drummer("DRUM:DRUM KIT", "STD", -6, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 11, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 25, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -18, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN", "LEAN", "HARM"])
-
-began(1990, "Nashville", "stellate")
-placed(0.4589, 0.4938, "near COUNTRY", ["COUNTRY", "MTN CTRY", "SKIFFLE", "TAPPA", "CUBAN RUMBA", "VARNAM"])
+# NEOTRAD CTRY
+let genre = {
+  name: "NEOTRAD CTRY", from: "COUNTRY", year: 1990, tempo: 121,
+  feel: {swing: 52, on: 8},
+  harmony: {verse: [1, 4, 5, 1], chorus: [1, 4, 5, 1]},
+  drums: {
+    kick: [0, 8, 14],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    rim: [0, 3, 4, 7, 8, 11, 12, 15],
+    reverb: 18,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[6, 1, 1], [7, 1, 1], [11, 5, 1], [15, 5, 1]],
+    level: 11, reverb: 3,
+  },
+  chords: {
+    player: "GUITAR",
+    line: [[2, 3, 1], [6, 3, 1], [10, 3, 1], [14, 1, 1]],
+    level: 25, pan: -11, reverb: 11, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  lead: {
+    line: [[3, 2, 1], [5, 3, 1], [7, 3, 1], [14, 2, 1]],
+    sings: "OUTLAW", level: -18, pan: 19, reverb: 31, grows: none,
+  },
+}

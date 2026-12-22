@@ -1,32 +1,33 @@
-# HORRORSCORE, FILM SCORE · 76 BPM, straight, 4/4, in D PHR.
-# Run from an empty machine: node tools/genres.js horrorscore
-use "genres"
-use "grooves"
-
-genre("HORRORSCORE", "YACHT ROCK")
-tradition("FILM SCORE")
-tempo(76, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("D", "PHR", "PHR")
-harmony("SEVENS", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("PULSE"))
-bridge(cycle("RESOLVE"))
-
-drums({T: "x..x....x......x", R: ".............x.."})
-themes(["1--...6216...2.2", "1.......3...5...", "36.5...6....5..3"])
-
-drummer("DRUM:DRUM KIT", "STD", 6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 29, 0)
-chair3("FM6:BELL", "BELLS", "KEYS", "STAB", -3, 0)
-lead("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "HOLD", "NONE", -13, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 40, 15, 35, "TREM", 18, "8", -12)
-colour(3, "OFF", 0, 0, 20, 15, 35, "VIB", 1, "FREE", 8)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1958, "Bray", "stellate")
-placed(0.2109, 0.8815, "parents", ["YACHT ROCK", "SITCOM THEME", "JAZZ FUSION", "SITCOM STING", "IRANIAN POP", "STADIUM PROG"])
+# HORRORSCORE
+let genre = {
+  name: "HORRORSCORE", from: "GOLDEN AGE", year: 1958, place: "Bray", tempo: 76, key: "D",
+  scale: "phrygian", tune_scale: "phrygian",
+  harmony: {
+    voicing: "sevenths", follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 2, 3, 2],
+    bridge: [2, 4, 3, 2],
+  },
+  drums: {
+    kick: [],
+    tom: [0, 3, 8, 15],
+    rim: [13],
+    level: 6, reverb: 26,
+  },
+  bass: {
+    sound: "UPRIGHT BASS",
+    line: [[0, 1, 3], [6, 6, 1], [7, 2, 1], [8, 1, 1], [9, 6, 1], [13, 2, 1], [15, 2, 1]],
+    level: 29, reverb: 10, effect: {type: "warm", amount: 35, mix: 60},
+  },
+  chords: {
+    sound: "TUBULAR BELLS", player: "BELLS",
+    line: [[0, 1, 1], [8, 3, 1], [12, 5, 1]],
+    pan: -17, chorus: 40, echo: 15, reverb: 40, effect: none,
+    moves: {shape: "tremolo", depth: 18, every: "1/8"},
+  },
+  lead: {
+    sound: "STRING SECTION", player: "STRINGS",
+    line: [[0, 3, 1], [1, 6, 1], [3, 5, 1], [7, 6, 1], [12, 5, 1], [15, 3, 1]],
+    phrases: "hold", level: -13, dark: 0, pan: 2, chorus: 20, reverb: 37,
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {band: "classical orch"},
+}

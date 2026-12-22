@@ -1,32 +1,8 @@
-# TAQSIM, ARAB MAQAM · 76 BPM, straight, 4/4, in G HIJAZ.
-# Run from an empty machine: node tools/genres.js taqsim
-use "genres"
-use "grooves"
-
-genre("TAQSIM", "CHORALE")
-tradition("ARAB MAQAM")
-tempo(76, 0)
-meter("4/4")
-practice("FLEXIBLE")
-key("G", "HIJAZ", "HIJAZ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -12, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", -18, 0)
-lead("PHYS:PLUCK", "OUD", "GUITAR", "AABB", "NONE", 26, 2)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT", "LEADGTR"])
-
-began(1932, "Cairo", "stellate")
-placed(0.4252, 0.5396, "map", ["CHORALE", "OTTOMAN", "DASTGAH", "DOINA", "ZEMA", "GREGORIAN"])
+# TAQSIM
+let genre = {
+  name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM", year: 1932, place: "Cairo", tempo: 76,
+  practice: "flexible",
+  bass: {reverb: 25},
+  chords: {level: -18, pan: -15, reverb: 41},
+  lead: {level: 26, pan: 13, reverb: 49},
+}

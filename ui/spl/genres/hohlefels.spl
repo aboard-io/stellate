@@ -1,31 +1,26 @@
-# HOHLEFELS, ANCIENT · 72 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js hohlefels
-use "genres"
-use "grooves"
-
-genre("HOHLEFELS", "RAGTIME")
-tradition("ANCIENT")
-tempo(72, 0)
-meter("4/4")
-key("C", "ION", "PMAJ")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_ragtime())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:DRONE STRING", "DRONE STRING", 0, -13, 0)
-chair3("FM6:FLUTE", "SHAKU", "HORN", "LINE", -35, 0)
-lead("FM6:FLUTE", "SHAKU", "HORN", "AABB", "NONE", -27, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(-33000, "Hohle Fels", "stellate")
-placed(0.2615, 0.6768, "near RAGTIME", ["RAGTIME", "TERRITORY", "COLOGNE", "PIPA", "JIAHU", "DELPHIC"])
+# HOHLEFELS
+let genre = {
+  name: "HOHLEFELS", group: "ANCIENT", year: -33000, place: "Hohle Fels", tempo: 72,
+  tune_scale: "penta major",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], lean: true,
+  },
+  form: {plan: "arc", even: true},
+  drums: {plays: false, kit: "WORLD PERC", reverb: 22},
+  bass: {
+    sound: "DRONE STRING", player: "DRONE STRING",
+    line: [[0, 1, 1], [4, 5, 1], [8, 1, 1], [12, 5, 1]],
+    level: -13, reverb: 26,
+  },
+  chords: {
+    sound: "SHAKUHACHI", player: "SHAKU",
+    line: [[2, 5, 1], [6, 5, 1], [10, 5, 1], [14, 5, 1]],
+    plays: "line", level: -35, reverb: 37,
+  },
+  lead: {
+    sound: "SHAKUHACHI", player: "SHAKU",
+    line: [[0, 5, 1], [2, 6, 1], [4, 5, 1], [6, 3, 2], [9, 5, 1], [11, 3, 1], [13, 1, 1]],
+    phrases: "pairs", sings: "ANCIENT", level: -27, pan: 7, reverb: 37,
+  },
+  style: {sound: "early", mix: "ANCIENT", band: "jazz bossa", glue: 2},
+}

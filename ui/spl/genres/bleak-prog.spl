@@ -1,32 +1,28 @@
-# BLEAK PROG, PROG ROCK · 116 BPM, straight, 4/4, in A DOR.
-# Run from an empty machine: node tools/genres.js bleak-prog
-use "genres"
-use "grooves"
-
-genre("BLEAK PROG", "PROG ROCK")
-tradition("PROG ROCK")
-tempo(116, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("A", "DOR", "DOR")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I I I VII VII IV IV I I V V")
-chorus("I I I I VII VII IV IV I I V V")
-bridge(cycle("UP45"))
-
-drums(drums_doom_metal())
-themes(themes_prog_rock())
-
-drummer("DRUM:DRUM KIT", "STD", 3, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 7, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -13, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -12, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 40, 60, 20, 0, 30, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 0, 25, 35, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LEAN"])
-
-began(1976, "London", "stellate")
-placed(0.3805, 0.3637, "parents", ["PROG ROCK", "STUDIO PROG", "ROCK OPERA", "SUITE PROG", "SYNTH PROG", "MODERN PROG"])
+# BLEAK PROG
+let genre = {
+  name: "BLEAK PROG", from: "PROG ROCK", year: 1976, place: "London", tempo: 116,
+  harmony: {
+    voicing: "triads", verse: [1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5],
+    chorus: [1, 1, 1, 1, 7, 7, 4, 4, 1, 1, 5, 5],
+  },
+  drums: {
+    kick: [0, 10],
+    hat: [0, 4, 8, 12],
+    open_hat: [],
+    level: 3, reverb: 23,
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 5, 1], [4, 8, 1], [6, 5, 1], [8, 1, 1], [10, 5, 1], [12, 8, 1], [14, 5, 1]],
+    level: 7, reverb: 4,
+  },
+  chords: {
+    sound: "STRING MACHINE", player: "PAD",
+    line: [[0, 3, 8], [8, 4, 8]],
+    level: -13, pan: -9, reverb: 25,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 4], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 2, 2], [14, 1, 2]],
+    level: -12, pan: 11, reverb: 34,
+  },
+}

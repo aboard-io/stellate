@@ -1,32 +1,28 @@
-# COLOGNE, STUDIO EXPERIMENTS · 88 BPM, straight, 4/4, in C PHR.
-# Run from an empty machine: node tools/genres.js cologne
-use "genres"
-use "grooves"
-
-genre("COLOGNE", "RAGTIME")
-tradition("STUDIO EXPERIMENTS")
-tempo(88, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 14)
-key("C", "PHR", "PHR")
-harmony("JAZZ", "DEG")
-form("ARC", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({})
-themes(["....65...1.1-.1.", "..2...7...2...7.", "56.3....6-3.633."])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("SAMPLE:PIANO", "LEFT", 0, -15, 0)
-chair3("PHYS:BOWED METAL", "GLASS", "SYNTH", "STAB", 39, 1)
-lead("PATCH:RING BELL", "RING BELL", "SINGER", "AABB", "NONE", -15, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", -8)
-colour(3, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 8)
-rules(0, 0, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1956, "Cologne", "stellate")
-placed(0.2537, 0.669, "near RAGTIME", ["RAGTIME", "HOHLEFELS", "JIAHU", "TERRITORY", "CARMEN", "PIPA"])
+# COLOGNE
+let genre = {
+  name: "COLOGNE", from: "TAPEMUSIC", year: 1956, place: "Cologne", key: "C",
+  harmony: {
+    voicing: "jazz", verse: [1, 6, 4, 5], chorus: [1, 5, 6, 4], bridge: [4, 4, 5, 5],
+    held: false, lean: true,
+  },
+  form: {even: true},
+  drums: {level: 0, echo: 0, reverb: 21},
+  bass: {
+    sound: "GRAND PIANO", player: "LEFT",
+    line: [[4, 6, 1], [5, 5, 1], [9, 1, 1], [11, 1, 2], [14, 1, 1]],
+    level: -15, reverb: 28, effect: none,
+  },
+  chords: {
+    sound: "GLASS HARMONICA", player: "GLASS",
+    line: [[2, 2, 1], [6, 7, 1], [10, 2, 1], [14, 7, 1]],
+    level: 39, dark: 1, pan: 3, chorus: 0, echo: 15, reverb: 44, effect: none, moves: none,
+    grows: none,
+  },
+  lead: {
+    sound: "RING BELL", player: "RING BELL",
+    line: [[0, 5, 1], [1, 6, 1], [3, 3, 1], [8, 6, 2], [10, 3, 1], [12, 6, 1], [13, 3, 1], [14, 3, 1]],
+    phrases: "pairs", sings: "CROONER", level: -15, dark: 0, pan: -3, echo: 20, reverb: 40,
+    moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+  },
+  style: {mix: "SYNTH", band: "jazz bossa"},
+}

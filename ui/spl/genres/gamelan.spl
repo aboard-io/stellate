@@ -1,34 +1,35 @@
-# GAMELAN, INDONESIAN · 100 BPM, straight, 4/4, in C PELOG.
-# Run from an empty machine: node tools/genres.js gamelan
-use "genres"
-use "grooves"
-
-genre("GAMELAN", "")
-tradition("INDONESIAN")
-tempo(100, 0)
-meter("4/4")
-practice("INTERLOCK")
-key("C", "PELOG", "PELOG")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({T: "x...............", B: four()})
-themes(themes_gamelan())
-
-drummer("DRUM:PERC KIT", "PERC", -3, 0)
-bass("FM6:BELL", "GONG", 0, -2, 0)
-chair3("PHYS:BELL TREE", "SARON", "KEYS", "LINE", 0, 1)
-lead("FM6:BELL", "BONANG", "KEYS", "LONG", "NONE", 5, 2)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 40, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 20, 10, 45, "TREM", 12, "8", -12)
-colour(3, "OFF", 0, 0, 0, 15, 45, "NONE", 0, "FREE", 12)
-rules(1, 0, 2, [])
-
-began(1956, "Surakarta", "stellate")
-placed(0.1709, 0.9681, "near GAMELAN", ["ESTAMPIE", "SHAABI", "ARABESQUE", "IRISH TRAD", "FIRQA", "NUBA", "KUNQU", "HUI OPERA", "QINQIANG", "SIZHU", "BEIRUT TARAB", "NORDIC JAZZ", "LAUTARI 2", "TARAB", "PEKING OPERA", "MUWASHSHAH", "LAUTARI"])
-
-notes("Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation")
+# GAMELAN
+let genre = {
+  name: "GAMELAN", group: "INDONESIAN",
+  about: "Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation",
+  year: 1956, place: "Surakarta", tempo: 100,
+  feel: {swing: 52},
+  scale: "pelog", tune_scale: "pelog",
+  harmony: {
+    follow: "stay", verse: [1, 1, 1, 1], chorus: [1, 1, 1, 1], bridge: [1, 1, 1, 1], held: true,
+  },
+  form: {plan: "arc"},
+  practice: "interlock",
+  drums: {
+    tom: [0],
+    bell: [0, 4, 8, 12],
+    kit: "PERC", level: -3, reverb: 30,
+  },
+  bass: {
+    sound: "GONG", player: "GONG",
+    line: [[0, 1, 8], [8, 5, 8]],
+    level: -2, reverb: 40,
+  },
+  chords: {
+    sound: "GAMELAN", player: "SARON",
+    line: [[0, 1, 1], [2, 2, 1], [4, 3, 1], [6, 5, 1], [8, 6, 1], [10, 5, 1], [12, 3, 1], [14, 2, 1]],
+    plays: "line", dark: 1, pan: -12, chorus: 20, echo: 10, reverb: 45,
+    moves: {shape: "tremolo", depth: 12, every: "1/8"},
+  },
+  lead: {
+    sound: "GAMELAN", player: "BONANG",
+    line: [[0, 5, 1], [2, 3, 1], [4, 2, 1], [6, 1, 1], [8, 2, 1], [10, 3, 1], [12, 5, 1], [14, 6, 1]],
+    phrases: "long", sings: "ANCIENT", level: 5, dark: 2, pan: 12, echo: 15, reverb: 45,
+  },
+  style: {sound: "world", mix: "GAMELAN", band: "world trad", glue: 2},
+}

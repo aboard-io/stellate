@@ -1,32 +1,31 @@
-# STHN ROCK, HARD-ROCK · 120 BPM, straight, 4/4, in G MIX.
-# Run from an empty machine: node tools/genres.js sthn-rock
-use "genres"
-use "grooves"
-
-genre("STHN ROCK", "BLUES")
-tradition("HARD-ROCK")
-tempo(120, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("G", "MIX", "BLUES")
-harmony("PLAIN", "SEMI")
-form("BLUES", 12)
-verse("I IV I IV V IV I VII")
-chorus("I IV I IV V IV I VII")
-bridge(cycle("TWELVE"))
-
-drums({K: "x.....x.x.....x.", S: "....x.......x...", H: "xxx.x.x.xxx.x.x.", R: "...............x"})
-themes(["1.1.11.1-6111...", "..5...4...3...1.", "5......4.5-....."])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 13, 0)
-chair3("WHEEL:ROCK DRIVE", "ORGAN", "KEYS", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1969, "Macon", "stellate")
-placed(0.3963, 0.1431, "near BLUES", ["BLUES", "GLAM ROCK", "SYMPH METAL", "ROCK & ROLL", "BATCAVE GOTH", "ROCK ESPANOL"])
+# STHN ROCK
+let genre = {
+  name: "STHN ROCK", from: "ROCK", group: "HARD-ROCK", place: "Macon", tempo: 120, key: "G",
+  scale: "mixolydian", tune_scale: "blues",
+  harmony: {
+    verse: [1, 4, 1, 4, 5, 4, 1, 7], chorus: [1, 4, 1, 4, 5, 4, 1, 7],
+    bridge: [1, 1, 1, 1, 4, 4, 1, 1, 5, 4, 1, 5],
+  },
+  drums: {
+    kick: [0, 6, 8, 14],
+    hat: [0, 1, 2, 4, 6, 8, 9, 10, 12, 14],
+    with_bass: false, kit: "STANDARD", level: 0, reverb: 23,
+    effect: {type: "warm", amount: 35, mix: 70},
+  },
+  bass: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [5, 1, 1], [7, 1, 2], [9, 6, 1], [10, 1, 1], [11, 1, 1], [12, 1, 1]],
+    level: 13, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  chords: {
+    sound: "ROCK ORGAN", player: "ORGAN",
+    line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 1, 1]],
+    amp: none, level: -9, pan: -18, chorus: 15, reverb: 28, effect: none, moves: none,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 5, 1], [7, 4, 1], [9, 5, 2]],
+    sings: "BLUES", level: -13, pan: -4, echo: 15, reverb: 33,
+    effect: {type: "warm", amount: 45, mix: 60}, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {sound: "hard-rock", glue: 4},
+}

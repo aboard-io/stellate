@@ -1,32 +1,33 @@
-# HIGHLIFE, WEST AFRICAN · 120 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js highlife
-use "genres"
-use "grooves"
-
-genre("HIGHLIFE", "")
-tradition("WEST AFRICAN")
-tempo(120, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 4, 12)
-key("C", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("PUNK"))
-chorus(cycle("FOUR"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", B: "x.x.xx.x.x.x.xx.", H: "x.xxx.xxx.xxx.x."})
-themes(themes_highlife())
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("PATCH:FINGER BASS", "FINGER BASS", 0, 4, 0)
-chair3("PATCH:CLEAN GUITAR", "CLEAN GUITAR", "GUITAR", "STAB", 11, 1)
-lead("FM6:BRASS", "HORNS", "HORN", "HOLD", "CLEAN", 4, 0)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 45, 70, 0, 25, 25, "NONE", 0, "FREE", -12)
-colour(3, "SOFT", 40, 60, 0, 15, 30, "NONE", 0, "FREE", 10)
-rules(1, 0, 4, ["HUMAN", "LOCK", "HARM"])
-
-began(1957, "Accra", "stellate")
-placed(0.2571, 0.6974, "parents", ["HIPLIFE", "PALM-WINE", "AFROBEAT", "MANDE GUITAR", "AFROBEATS", "BALLET"])
+# HIGHLIFE
+let genre = {
+  name: "HIGHLIFE", from: "PALM-WINE", year: 1957, place: "Accra", tempo: 120,
+  feel: {swing: 52},
+  key: "C",
+  harmony: {verse: [1, 4, 5, 5], chorus: [1, 5, 6, 4], lean: false},
+  drums: {
+    kick: [0, 8],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14],
+    rim: [],
+    bell: [0, 2, 4, 5, 7, 9, 11, 13, 14],
+    with_bass: true, kit: "ACOUSTIC", level: 0, dark: 0,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS", player: "FINGER BASS",
+    line: [[0, 1, 1], [3, 1, 1], [6, 5, 1], [8, 1, 1], [11, 1, 1], [14, 5, 1]],
+    level: 4, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "CLEAN GUITAR", player: "CLEAN GUITAR",
+    line: [[0, 1, 1], [2, 3, 1], [4, 5, 1], [6, 3, 1], [8, 8, 1], [10, 5, 1], [12, 3, 1], [14, 5, 1]],
+    amp: "clean", level: 11, pan: -12, echo: 25, reverb: 25,
+    effect: {type: "chorus", amount: 45, mix: 70},
+  },
+  lead: {
+    sound: "BRASS SECTION", player: "HORNS",
+    line: [[0, 3, 2], [2, 5, 2], [4, 6, 2], [6, 5, 2], [8, 3, 4], [12, 1, 4]],
+    phrases: "hold", level: 4, dark: 0, pan: 10, reverb: 30,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: none,
+  },
+  style: {band: "world trad"},
+}

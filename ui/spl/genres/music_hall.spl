@@ -1,32 +1,34 @@
-# MUSIC-HALL, POPULAR SONG · 118 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js music_hall
-use "genres"
-use "grooves"
-
-genre("MUSIC-HALL", "GRUNGE")
-tradition("POPULAR SONG")
-tempo(118, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("E", "ION", "ION")
-harmony("PLAIN", "SEMI")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: "....x.......x...", H: "x.x.xxx.x.x.x.x.", O: "..............x."})
-themes(["14..4...........", "..5...1.......6.", "5..54..311...1.."])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 6, 0)
-chair3("PATCH:UPRIGHT PIANO", "UPRIGHT PIANO", "KEYS", "STAB", -20, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -13, 0)
-colour(0, "HARD", 50, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "FUZZ", 55, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 25, "NONE", 0, "FREE", 10)
-rules(0, 0, 6, ["HUMAN", "LOCK"])
-
-began(1966, "Muswell Hill", "stellate")
-placed(0.4459, 0.6011, "parents", ["GRUNGE", "POST-GRUNGE", "SCHLAGER", "SHOW TUNE", "BALLAD", "CHANSON"])
+# MUSIC-HALL
+let genre = {
+  name: "MUSIC-HALL", from: "MUSIC HALL", year: 1966, place: "Muswell Hill", tempo: 118,
+  feel: {swing: 62, on: 8, loose: true},
+  key: "E",
+  harmony: {
+    voicing: "triads", follow: "semitone", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5],
+    lean: false,
+  },
+  form: {even: false},
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    hat: [0, 2, 4, 5, 6, 8, 10, 12, 14],
+    open_hat: [14],
+    plays: true, with_bass: true, kit: "ROOM", level: 1, reverb: 15,
+    effect: {type: "hard", amount: 50, mix: 70},
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [1, 4, 1], [4, 4, 1]],
+    level: 6, reverb: 0, effect: {type: "fuzz", amount: 55, mix: 60},
+  },
+  chords: {
+    line: [[2, 5, 1], [6, 1, 1], [14, 6, 1]],
+    level: -20, pan: 9, reverb: 13, grows: {type: "FIR ECHO", low: 8, high: 26},
+  },
+  lead: {
+    line: [[0, 5, 1], [3, 5, 1], [4, 4, 1], [7, 3, 1], [8, 1, 1], [9, 1, 1], [13, 1, 1]],
+    phrases: "vary", level: -13, echo: 15, reverb: 24,
+    effect: {type: "warm", amount: 40, mix: 60},
+  },
+  style: {band: "dub reggae latin", glue: 6},
+}

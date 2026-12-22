@@ -1,31 +1,7 @@
-# ANTIPHON, CHANT · 70 BPM, straight, 4/4, in G DOR.
-# Run from an empty machine: node tools/genres.js antiphon
-use "genres"
-use "grooves"
-
-genre("ANTIPHON", "CHORALE")
-tradition("CHANT")
-tempo(70, 0)
-meter("4/4")
-key("G", "DOR", "DOR")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(["1.......1-.....1", "1...........4...", "5.........4-5..5"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -10, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -21, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1151, "Bingen", "stellate")
-placed(0.4667, 0.6095, "near CHORALE", ["CHORALE", "STICHERON", "CONTENANCE", "FIELD HOLLER", "WINCHESTER", "SEANNOS"])
+# ANTIPHON
+let genre = {
+  name: "ANTIPHON", from: "GREGORIAN", year: 1151, place: "Bingen", tempo: 70,
+  bass: {line: [[0, 1, 1], [8, 1, 2], [15, 1, 1]]},
+  chords: {line: [[0, 1, 1], [12, 4, 1]], pan: -12},
+  lead: {line: [[0, 5, 1], [10, 4, 2], [12, 5, 1], [15, 5, 1]], pan: 25},
+}

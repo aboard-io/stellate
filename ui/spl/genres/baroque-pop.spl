@@ -1,32 +1,35 @@
-# BAROQUE POP, ART POP · 108 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js baroque-pop
-use "genres"
-use "grooves"
-
-genre("BAROQUE POP", "CITY POP")
-tradition("ART POP")
-tempo(108, 0)
-meter("4/4")
-motion_insert(3, "TAPE", 6, 18)
-key("E", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI II V I VI IV V")
-chorus("I VI II V I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.x.......", S: backbeat(), R: offbeats()})
-themes(["...3883....15...", "..6...6...5...3.", "3.5--......62..1"])
-
-drummer("DRUM:DRUM KIT", "STD", 1, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 26, 0)
-chair3("VOICE:CHOIR AAH", "CHOIR", "SINGER", "STAB", -7, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "VARY", "NONE", -22, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 40, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 60, 90, 30, 10, 35, "TREM", 20, "8", -12)
-colour(3, "OFF", 0, 0, 30, 15, 40, "VIB", 1, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LEAN", "SPLIT"])
-
-began(1966, "Los Angeles", "stellate")
-placed(0.3572, 0.6295, "parents", ["CITY POP", "VERSAILLES", "EPICHYBRID", "TROPICALIA", "DUSSELDORF", "CANTOPOP"])
+# BAROQUE POP
+let genre = {
+  name: "BAROQUE POP", group: "ART POP", year: 1966, place: "Los Angeles", tempo: 108,
+  feel: {loose: true},
+  key: "E",
+  harmony: {
+    voicing: "sevenths", verse: [1, 6, 2, 5, 1, 6, 4, 5], chorus: [1, 6, 2, 5, 1, 6, 4, 5],
+    bridge: [4, 4, 5, 5], lean: true, split: true,
+  },
+  drums: {
+    kick: [0, 6, 8],
+    snare: [4, 12],
+    rim: [2, 6, 10, 14],
+    level: 1, reverb: 21, effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[3, 3, 1], [4, 8, 1], [5, 8, 1], [6, 3, 1], [11, 1, 1], [12, 5, 1]],
+    level: 26, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[2, 6, 1], [6, 6, 1], [10, 5, 1], [14, 3, 1]],
+    level: -7, pan: -21, chorus: 30, echo: 10, reverb: 32,
+    effect: {type: "chorus", amount: 60, mix: 90},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"},
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 3, 1], [2, 5, 3], [11, 6, 1], [12, 2, 1], [15, 1, 1]],
+    sings: "AIRY", level: -22, dark: 1, pan: 3, chorus: 30, echo: 18, reverb: 38,
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "TAPE", low: 6, high: 18},
+  },
+  style: {sound: "pop", mix: "INDIE POP", band: "synth pop wave"},
+}

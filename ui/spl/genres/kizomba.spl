@@ -1,32 +1,29 @@
-# KIZOMBA, ANGOLAN DANCE · 92 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js kizomba
-use "genres"
-use "grooves"
-
-genre("KIZOMBA", "SAMBA")
-tradition("ANGOLAN DANCE")
-tempo(92, 0)
-meter("4/4")
-motion_insert(2, "FIR ECHO", 8, 26)
-key("C", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x......x..x.....", S: backbeat(), H: "x.xxx.xxx.xxx.xx", R: offbeats()})
-themes(["1...........3-.1", "..3...........5.", "5...5....5.5.5-6"])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 4, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 25, 0)
-chair3("ANALOG:POLY SYNTH", "SYNTH", "SYNTH", "STAB", -7, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -18, 0)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 10, 30, "NONE", 0, "FREE", -14)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 2, "FREE", 12)
-rules(0, 0, 3, ["HUMAN", "SQUARE"])
-
-began(1995, "Luanda", "stellate")
-placed(0.4833, 0.6304, "parents", ["SAMBA", "SKA PUNK", "SON CUBANO", "CUMBIA", "SONGWRITER", "DANZON"])
+# KIZOMBA
+let genre = {
+  name: "KIZOMBA", from: "CONGORUMBA", group: "ANGOLAN DANCE", year: 1995, place: "Luanda",
+  tempo: 92, key: "C",
+  form: {plan: "song", bars: 8, even: true},
+  drums: {
+    kick: [0, 7, 10],
+    hat: [0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15],
+    rim: [2, 6, 10, 14],
+    with_bass: false, kit: "PERC", level: 4, dark: 1, reverb: 16, effect: none,
+  },
+  bass: {
+    sound: "SUB BASS",
+    line: [[0, 1, 1], [12, 3, 2], [15, 1, 1]],
+    level: 25, reverb: 1, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "POLY SYNTH", player: "SYNTH",
+    line: [[2, 3, 1], [14, 5, 1]],
+    amp: none, level: -7, dark: 0, pan: -23, echo: 10, reverb: 31,
+    effect: {type: "chorus", amount: 40, mix: 60},
+  },
+  lead: {
+    line: [[0, 5, 1], [4, 5, 1], [9, 5, 1], [11, 5, 1], [13, 5, 2], [15, 6, 1]],
+    phrases: "vary", in_thirds: false, sings: "LATIN", level: -18, pan: 16, reverb: 35,
+    effect: none, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 3},
+}

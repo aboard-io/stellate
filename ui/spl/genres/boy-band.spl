@@ -1,32 +1,35 @@
-# BOY BAND, TEEN POP · 96 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js boy-band
-use "genres"
-use "grooves"
-
-genre("BOY BAND", "GOSPEL")
-tradition("TEEN POP")
-tempo(96, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("F", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I VI IV V")
-chorus("I VI IV V")
-bridge(cycle("UP45"))
-
-drums({K: "x..x......x.....", S: backbeat(), H: "x..x.x..x..x..x."})
-themes(["1.56.5.31......1", "..3...........5-", "...233....2....."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 12, 1)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -10, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -20, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1997, "Orlando", "stellate")
-placed(0.4499, 0.5641, "parents", ["GOSPEL", "PHILLYSOUL", "R&B 2", "NEW JACK 2", "R&B", "PIANO"])
+# BOY BAND
+let genre = {
+  name: "BOY BAND", from: "TEEN POP", year: 1997, place: "Orlando", tempo: 96,
+  feel: {loose: true},
+  key: "F", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], lean: true, split: true,
+  },
+  drums: {
+    kick: [0, 3, 10],
+    clap: [],
+    hat: [0, 3, 5, 8, 11, 14],
+    rim: [],
+    with_bass: true, level: 12, dark: 1, reverb: 24,
+    effect: {type: "warm", amount: 30, mix: 60},
+  },
+  bass: {
+    sound: "FINGER BASS",
+    line: [[0, 1, 1], [2, 5, 1], [3, 6, 1], [5, 5, 1], [7, 3, 1], [8, 1, 1], [15, 1, 1]],
+    level: 19, effect: {type: "warm", amount: 35, mix: 70},
+  },
+  chords: {
+    sound: "GOSPEL ORGAN", player: "PAD",
+    line: [[2, 3, 1], [14, 5, 2]],
+    level: -10, pan: -1, chorus: 40, echo: 8, reverb: 34,
+    effect: {type: "warm", amount: 45, mix: 60},
+    moves: {shape: "tremolo", depth: 22, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    line: [[3, 2, 1], [4, 3, 1], [5, 3, 1], [10, 2, 1]],
+    phrases: "hold", in_thirds: true, level: -20, dark: 1, pan: 22, chorus: 20, echo: 13,
+    reverb: 52, effect: none, moves: {shape: "wobble", depth: 12, every: "1 bar"},
+  },
+  style: {band: "soul funk rnb", glue: 4},
+}

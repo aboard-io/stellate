@@ -1,32 +1,16 @@
-# KHYAL, HINDUSTANI · 80 BPM, straight, 4/4, in G LYD.
-# Run from an empty machine: node tools/genres.js khyal
-use "genres"
-use "grooves"
-
-genre("KHYAL", "CHORALE")
-tradition("HINDUSTANI")
-tempo(80, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "LYD", "LYD")
-harmony("PLAIN", "NONE")
-form("ARC", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({})
-themes(themes_chorale())
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("PATCH:TANPURA", "TANPURA", 0, -12, 0)
-chair3("PATCH:HARMONIUM", "HARMONIUM", "KEYS", "LINE", 21, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -9, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "SQUARE", "NOKIT"])
-
-began(1965, "Mumbai", "stellate")
-placed(0.4542, 0.6268, "near CHORALE", ["CHORALE", "COUNTERPOINT", "BADA KHYAL", "CONTENANCE", "ANTIPHON", "SEANNOS"])
+# KHYAL
+let genre = {
+  name: "KHYAL", from: "BADA KHYAL", year: 1965, place: "Mumbai", tempo: 80, scale: "lydian",
+  tune_scale: "lydian",
+  drums: {
+    kick: [],
+    hat: [],
+    rim: [],
+    plays: false, level: 0, reverb: 9,
+  },
+  bass: {reverb: 24},
+  chords: {
+    sound: "HARMONIUM", player: "HARMONIUM", level: 21, pan: -21, reverb: 39,
+  },
+  lead: {level: -9, pan: 9, reverb: 46},
+}

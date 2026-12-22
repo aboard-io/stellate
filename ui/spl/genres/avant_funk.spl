@@ -1,32 +1,34 @@
-# AVANT-FUNK, FUNK · 122 BPM, straight, 4/4, in D MIX.
-# Run from an empty machine: node tools/genres.js avant_funk
-use "genres"
-use "grooves"
-
-genre("AVANT-FUNK", "AFROBEAT")
-tradition("FUNK")
-tempo(122, 0)
-meter("4/4")
-motion_insert(2, "CLOUD", 12, 30)
-key("D", "MIX", "MIX")
-harmony("NINE", "NONE")
-form("SONG", 16)
-verse(cycle("ONE"))
-chorus(cycle("MIXOVAMP"))
-bridge(named("BRIDGE", "IV I VII IV"))
-
-drums({K: "x.....x.x.....x.", S: backbeat(), H: eighths(), O: "..x.......x.....", R: "..x..x.x..x..x.."})
-themes(["1....4..5.7.575.", ".....1...4...4..", ".511...1...3-4-."])
-
-drummer("DRUM:DRUM KIT", "STD", 0, 0)
-bass("TRIO:FAT BASS", "BASS", 0, 7, 0)
-chair3("WHEEL:JAZZ PERC", "ORGAN", "KEYS", "STAB", -1, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -12, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "SOFT", 40, 60, 0, 15, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "LOCK", "HARM"])
-
-began(1980, "New York", "stellate")
-placed(0.5873, 0.5407, "parents", ["AFROBEAT", "AFROBEATS", "SOUKOUS", "CONGORUMBA", "MANDE GUITAR", "BENGA"])
+# AVANT-FUNK
+let genre = {
+  name: "AVANT-FUNK", from: "FUNK", year: 1980, place: "New York", tempo: 122,
+  feel: {swing: 54},
+  key: "D", scale: "mixolydian", tune_scale: "mixolydian",
+  harmony: {follow: "stay", chorus: [1, 7, 4, 1], bridge: [4, 1, 7, 4]},
+  form: {bars: 16, even: false},
+  drums: {
+    kick: [0, 6, 8, 14],
+    snare: [4, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    open_hat: [2, 10],
+    rim: [2, 5, 7, 10, 13],
+    level: 0, reverb: 12, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    player: "BASS",
+    line: [[0, 1, 1], [5, 4, 1], [8, 5, 1], [10, 7, 1], [12, 5, 1], [13, 7, 1], [14, 5, 1]],
+    level: 7, effect: {type: "warm", amount: 50, mix: 80},
+  },
+  chords: {
+    sound: "JAZZ ORGAN", player: "ORGAN",
+    line: [[5, 1, 1], [9, 4, 1], [13, 4, 1]],
+    amp: none, level: -1, pan: -7, reverb: 5, effect: none, moves: none,
+    grows: {type: "CLOUD", low: 12, high: 30},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[1, 5, 1], [2, 1, 1], [3, 1, 1], [7, 1, 1], [11, 3, 2], [13, 4, 2]],
+    in_thirds: true, level: -12, pan: -4, echo: 15, reverb: 19,
+    effect: {type: "warm", amount: 40, mix: 60}, moves: none, grows: none,
+  },
+  style: {band: "experimental idm"},
+}

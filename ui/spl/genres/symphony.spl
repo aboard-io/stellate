@@ -1,32 +1,30 @@
-# SYMPHONY, SYMPHONIC · 138 BPM, straight, 4/4, in E ION.
-# Run from an empty machine: node tools/genres.js symphony
-use "genres"
-use "grooves"
-
-genre("SYMPHONY", "FADO")
-tradition("SYMPHONIC")
-tempo(138, 0)
-meter("4/4")
-motion_insert(2, "HALL 16", 6, 18)
-key("E", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("ARC", 8)
-verse("I I II V V II V V")
-chorus("I I II V V II V V")
-bridge(cycle("TANGO"))
-
-drums({})
-themes(["1...5-.....5.1.5", "1.......1...3...", "55-55.5.3..4.2-1"])
-
-drummer("DRUM:PERC KIT", "PERC", -4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 10, 0)
-chair3("ANALOG:ENSEMBLE", "STRINGS", "KEYS", "LINE", -14, 0)
-lead("ANALOG:VIOLIN", "VIOLIN", "HORN", "LONG", "NONE", -13, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 25, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 10, 40, "VIB", 2, "FREE", 10)
-rules(0, 1, 3, ["HUMAN", "LEAN", "NOKIT"])
-
-began(1788, "Vienna", "stellate")
-placed(0.1046, 0.9127, "map", ["FADO", "MUSIKDRAMA", "SYMPH POEM", "SHOW TUNE", "SCOTSFIDDLE", "CONCERT"])
+# SYMPHONY
+let genre = {
+  name: "SYMPHONY", from: "ORCHESTRAL", year: 1788, dated: "stellate", tempo: 138,
+  feel: {loose: true},
+  key: "E", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 2, 5, 5, 2, 5, 5], chorus: [1, 1, 2, 5, 5, 2, 5, 5],
+    bridge: [1, 5, 5, 1], held: false, settle: true,
+  },
+  drums: {
+    kick: [],
+    tom: [],
+    plays: false, level: -4, reverb: 21,
+  },
+  bass: {
+    sound: "CONTRABASS", player: "UPRIGHT",
+    line: [[0, 1, 1], [4, 5, 2], [11, 5, 1], [13, 1, 1], [15, 5, 1]],
+    level: 10, reverb: 28,
+  },
+  chords: {
+    line: [[0, 1, 1], [8, 1, 1], [12, 3, 1]],
+    plays: "line", level: -14, pan: -5, chorus: 0, reverb: 36,
+  },
+  lead: {
+    sound: "SOLO VIOLIN", player: "VIOLIN",
+    line: [[0, 5, 1], [1, 5, 2], [3, 5, 1], [4, 5, 1], [6, 5, 1], [8, 3, 1], [11, 4, 1], [13, 2, 2], [15, 1, 1]],
+    in_thirds: false, level: -13, pan: 13, reverb: 46, moves: {shape: "vibrato", depth: 2},
+  },
+  style: {glue: 3},
+}

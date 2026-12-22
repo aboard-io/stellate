@@ -1,32 +1,27 @@
-# FUNK ROCK, FUNK · 95 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js funk-rock
-use "genres"
-use "grooves"
-
-genre("FUNK ROCK", "FUNK")
-tradition("FUNK")
-tempo(95, 0)
-meter("4/4")
-motion_insert(2, "TAPE", 5, 16)
-key("E", "AEO", "BLUES")
-harmony("NINE", "DEG")
-form("SONG", 8)
-verse("VII I I III")
-chorus("VII I I III")
-bridge(cycle("UP45"))
-
-drums({K: "x..x.x..x..x..x.", S: "....x..x.x..x..x", H: eighths()})
-themes([".3.1...7.....887", "..7...5...5...7.", "1...54..4..51..."])
-
-drummer("DRUM:DEEP KIT", "DEEP", 6, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 13, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 34, 1)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "HOLD", "WAH", -10, 0)
-colour(0, "SOFT", 50, 90, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 65, 100, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "PHASR", 45, 90, 0, 0, 20, "TREM", 35, "8", -12)
-colour(3, "SOFT", 60, 90, 0, 25, 25, "VIB", 1, "FREE", 12)
-rules(0, 0, 4, ["HUMAN", "LOCK", "SQUARE"])
-
-began(1984, "Los Angeles", "stellate")
-placed(0.6273, 0.6324, "parents", ["FUNK", "BLOCKPARTY", "AMENBREAK", "RETROFUNKPOP", "DEEP FUNK", "EURODISCO"])
+# FUNK ROCK
+let genre = {
+  name: "FUNK ROCK", from: "FUNK", year: 1984, place: "Los Angeles", tempo: 95,
+  feel: {swing: 54},
+  scale: "minor", tune_scale: "blues",
+  harmony: {verse: [7, 1, 1, 3], chorus: [7, 1, 1, 3]},
+  drums: {
+    kick: [0, 3, 5, 8, 11, 14],
+    snare: [4, 7, 9, 12, 15],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14],
+    level: 6, reverb: 9,
+  },
+  bass: {
+    sound: "SLAP BASS", player: "UPRIGHT",
+    line: [[1, 3, 1], [3, 1, 1], [7, 7, 1], [13, 8, 1], [14, 8, 1], [15, 7, 1]],
+    level: 13,
+  },
+  chords: {
+    line: [[2, 7, 1], [6, 5, 1], [10, 5, 1], [14, 7, 1]],
+    level: 34, pan: -20, reverb: 17, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "CHOIR 4", player: "CHOIR",
+    line: [[0, 1, 1], [4, 5, 1], [5, 4, 1], [8, 4, 1], [11, 5, 1], [12, 1, 1]],
+    level: -10, pan: 2, reverb: 22, grows: none,
+  },
+}

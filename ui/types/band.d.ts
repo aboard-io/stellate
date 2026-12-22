@@ -60,10 +60,16 @@ interface BandGenre {
   /** 1: yours, made on GENRE DESIGN */
   own?: number;
   x: number; y: number; placed: string; order: number; parent: unknown; kin: string[]; year: number; place?: string; yearSource: string;
-  // laid over by B.genre (deriveOne)
+  // its style's tag, its form, its swing; the blues; what the score's scale is
   styleTag?: string; form?: string; feel?: BandFeel; blues?: number; majorTonic?: number; scale?: string;
-  /** a curated sound style in the row (B.styleOf) */
-  style?: string;
+  /** the kind of record it sounds like (B.styleOf), the mix it takes (B.tagOf), how the singer sings, how hard kit and master are pushed */
+  style?: string; tag?: string; voice?: string; archetype?: string;
+  /** the genre whose idioms it keeps, for one of yours */
+  as?: string;
+  /** more players (a texture, another voice); how often a hit plays, by lane and step; the steps a lane always and never plays;
+   * how full the song is from start to end, 0..1; what a song may use instead, and how often (B.rollGenre); genres mixed in */
+  extras?: (BandPlayer & { trim?: number })[]; chance?: Record<string, Record<number, number>>; always?: Record<string, number[]>; never?: Record<string, number[]>;
+  contour?: number[]; choose?: BandChoices; blend?: Record<string, number>;
   // GENRE DESIGN's (section 49), none in the factory's: what it is, when and where; its tempo range; its themes'
   // variations and how often a section plays one; a form of its own
   notes?: string; tags?: string[]; bpmLo?: number; bpmHi?: number;
@@ -104,10 +110,11 @@ interface BandGenreSection { role: string; bars: number; reps: number; keep: num
   prog?: number; tunes?: number[]; beat?: number }
 /** a genre or only its name (what the style rules read) */
 type BandGenreRef = { name: string } & Partial<BandGenre>;
-/** what the arranger derives for a genre (B.depthOf): its style, the fields it lays over the row, and why */
-type BandDepth = Partial<BandGenre> & { style: string; why: string[] };
-/** a set of fields over a genre, and why (bluesOf, idiomOf) */
-interface BandFix { set: Partial<BandGenre>; why: string[] }
+/** a drum hit: its step, or its step with an accent and how often it plays */
+type BandHit = number | { at: number; hard?: boolean; chance?: number };
+/** what a song may use in place of the genre's first choice */
+interface BandChoices { sounds?: Record<number, [string, number][]>; plan?: [string, number][]; key?: number[]; swing?: [number, number];
+  cycles?: Record<number, number[][]>; themes?: Record<number, string[]>; drums?: { chance: number; lanes: Record<string, BandHit[]> }[] }
 
 /** a sound preset (ui/presets/patches.json) */
 interface BandPatchPreset { name: string; cat?: string; patch: Patch }
@@ -374,8 +381,6 @@ interface BandSmartProfile {
 interface BandStyleSound {
   tail: number; rev: [string, number[]]; wet: number[]; spread: number; ens: number; dbl: number; lufs: number; limit: number; drr: number; voice?: number;
 }
-/** a style's colour (B.STYLE_COL): sends by member, inserts by member */
-interface BandStyleCol { rev?: number[]; dly?: number[]; cho?: number[]; ins?: Record<number, [string, number, number]> }
 /** a section of the budget (B.budget) */
 interface BandBudget { sections: { si: number; slots: number }[]; peak: number }
 /** a lyric bank (B.lyricBankOf) */
@@ -561,17 +566,13 @@ interface BandApi {
   inferGenre(song: BandSong): { name: string; inferred: boolean; why: string };
   moreLike(song0: BandSong, o?: { amount?: number; seed?: number; genre?: string } | null): BandSong;
   // the arranger (section 28)
-  THEME_BANK: Record<string, string[][]>;
-  THEME_OPS: {
-    rot(s: string, k: number): string; move(s: string, d: number): string; flip(s: string): string;
-    thin(s: string): string; join(s: string): string; to12(s: string): string;
-  };
-  STYLE_COL: Record<string, BandStyleCol>;
   ONE_IS_RIGHT: RegExp;
   FILLS: Record<string, BandFill>;
   DRUMMERS: Record<string, BandDrummer>;
   drummerOf(g: BandGenreRef | string): BandDrummer;
-  depthOf(name: string): BandDepth | null;
+  rollGenre(g: BandGenre, seed: number): BandGenre;
+  PLAN_WORDS: Record<string, string[]>;
+  LANE_WORDS: Record<string, string>;
   subOf(chunk: BandNote[][], BN: number, drum: boolean, whole?: boolean): BandSubOf | null;
   ownPattern(song: BandSong, si: number, t: number): BandPattern | null;
   arrangeSong(out: BandBuiltSong, g: BandGenre, gx: BandGx, units: BandUnits, lanesAt: Set<number>): void;
@@ -596,7 +597,6 @@ interface BandApi {
   styleOfGenre(n: string): string | null;
   modeNote(key: number, from: string, to: string): (n: number) => number;
   modeShift(song: BandSong, to: string): BandSong;
-  bluesOf(name: string): BandFix | null;
   /** in a browser: the genres, the cast and the presets fetched */
   ready?: Promise<unknown>;
 }

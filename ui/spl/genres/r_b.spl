@@ -1,32 +1,26 @@
-# R&B · 72 BPM, straight, 4/4, in F ION.
-# Run from an empty machine: node tools/genres.js r_b
-use "genres"
-use "grooves"
-
-genre("R&B", "GOSPEL")
-tradition("R&B")
-tempo(72, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("F", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("I III VI IV")
-chorus("I III VI IV")
-bridge(cycle("UP45"))
-
-drums({K: "x..x......x.....", S: backbeat(), H: "x..x.x..x..x..x.", R: "........x......."})
-themes(["13.67.8..831578.", "......7...7...5.", "11112...1.1...1."])
-
-drummer("DRUM:TIGHT KIT", "TIGHT", 19, 1)
-bass("ANALOG:ACID", "ACID", 0, 4, 0)
-chair3("FM6:TINE EP", "E.PIANO", "KEYS", "STAB", -3, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -19, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT", "ACID"])
-
-began(1994, "Philadelphia", "stellate")
-placed(0.4193, 0.5972, "near GOSPEL", ["GOSPEL", "ALT R&B", "NEW JACK 2", "PHILLYSOUL", "BOY BAND", "R&B 2"])
+# R&B
+let genre = {
+  name: "R&B", from: "QUIET STORM", year: 1994, place: "Philadelphia",
+  feel: {swing: 54},
+  harmony: {verse: [1, 3, 6, 4], chorus: [1, 3, 6, 4]},
+  drums: {
+    kick: [0, 3, 10],
+    hat: [0, 3, 5, 8, 11, 14],
+    rim: [8],
+    kit: "12-BIT", level: 19, dark: 1, reverb: 24,
+  },
+  bass: {
+    player: "ACID",
+    line: [[0, 1, 1], [1, 3, 1], [3, 6, 1], [4, 7, 1], [6, 8, 1], [9, 8, 1], [10, 3, 1], [11, 1, 1], [12, 5, 1], [13, 7, 1], [14, 8, 1]],
+    slides: true, level: 4, reverb: 2,
+  },
+  chords: {
+    sound: "FM EP", player: "E.PIANO",
+    line: [[6, 7, 1], [10, 7, 1], [14, 5, 1]],
+    level: -3, pan: -8, reverb: 33, grows: none,
+  },
+  lead: {
+    line: [[0, 1, 1], [1, 1, 1], [2, 1, 1], [3, 1, 1], [4, 2, 1], [8, 1, 1], [10, 1, 1], [14, 1, 1]],
+    sings: "SOUL", pan: 17, reverb: 48, grows: {type: "HALL 16", low: 5, high: 14},
+  },
+}

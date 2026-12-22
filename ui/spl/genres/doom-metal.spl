@@ -1,32 +1,26 @@
-# DOOM METAL, EXTREME-METAL · 76 BPM, straight, 4/4, in G AEO.
-# Run from an empty machine: node tools/genres.js doom-metal
-use "genres"
-use "grooves"
-
-genre("DOOM METAL", "BLUES")
-tradition("EXTREME-METAL")
-tempo(76, 0)
-meter("4/4")
-motion_insert(3, "HALL 16", 4, 12)
-key("G", "AEO", "PENT")
-harmony("PLAIN", "NONE")
-form("BLUES", 12)
-verse(cycle("ONE"))
-chorus(cycle("MINOR"))
-bridge(cycle("BRIDGE"))
-
-drums({K: "x.........x.....", S: "....x.......x...", H: "x...xx..x...x..x", R: "...............x"})
-themes(["1....64..64...51", "..5...4...3...4.", "5.......5..5..44"])
-
-drummer("DRUM:DEEP KIT", "DEEP", 13, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 32, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -14, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -5, 0)
-colour(0, "SOFT", 35, 70, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 60, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 15, 0, 35, "NONE", 0, "FREE", -10)
-colour(3, "SOFT", 45, 60, 0, 15, 40, "VIB", 2, "FREE", 10)
-rules(0, 0, 4, ["HUMAN"])
-
-began(1986, "Stockholm", "stellate")
-placed(0.4562, 0.1484, "near BLUES", ["BLUES", "BATCAVE GOTH", "SYMPH METAL", "ROCK & ROLL", "OUTLAW CTRY", "GLAM ROCK"])
+# DOOM METAL
+let genre = {
+  name: "DOOM METAL", from: "HEAVY METAL", group: "EXTREME-METAL", year: 1986,
+  place: "Stockholm", tempo: 76, scale: "minor", tune_scale: "penta minor",
+  harmony: {voicing: "triads", chorus: [1, 7, 6, 5], bridge: [4, 6, 7, 1]},
+  drums: {
+    kick: [0, 10],
+    hat: [0, 4, 5, 8, 12, 15],
+    rim: [15],
+    level: 13, reverb: 14,
+  },
+  bass: {
+    line: [[0, 1, 1], [5, 6, 1], [6, 4, 1], [9, 6, 1], [10, 4, 1], [14, 5, 1], [15, 1, 1]],
+    reverb: 4, effect: {type: "warm", amount: 40, mix: 70},
+  },
+  chords: {
+    sound: "DIST GUITAR", player: "PAD",
+    line: [[2, 5, 1], [6, 4, 1], [10, 3, 1], [14, 4, 1]],
+    amp: none, level: -14, pan: -7, reverb: 27, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 1], [8, 5, 1], [11, 5, 1], [14, 4, 1], [15, 4, 1]],
+    sings: "DOOM", level: -5, pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+  },
+  style: {sound: "extreme-metal"},
+}

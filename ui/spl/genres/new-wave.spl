@@ -1,32 +1,33 @@
-# NEW WAVE, POST-PUNK · 140 BPM, straight, 4/4, in E AEO.
-# Run from an empty machine: node tools/genres.js new-wave
-use "genres"
-use "grooves"
-
-genre("NEW WAVE", "")
-tradition("POST-PUNK")
-tempo(140, 0)
-meter("4/4")
-motion_insert(2, "BBD", 8, 24)
-key("E", "AEO", "AEO")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("RELMIN"))
-chorus(cycle("SYNTH"))
-bridge(cycle("UP45"))
-
-drums({K: "x.......x.......", S: "....x.......x...", H: "xxxxxxxxx.xxxxxx", R: "...x............"})
-themes(["1.8.1.8.1.8.1.8.", "1.1.1.1.1.1.1.1.", "5---3---4---2---"])
-
-drummer("DRUM:DRUM KIT", "80", 2, 0)
-bass("ANALOG:SQR BASS", "BASS", 0, -3, 0)
-chair3("PHYS:PLUCK", "GUITAR", "GUITAR", "STAB", 12, 1)
-lead("ANALOG:SAW LEAD", "SYNTH", "SYNTH", "VARY", "CLEAN", -7, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 45, 80, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 70, 100, 40, 20, 35, "NONE", 0, "FREE", -14)
-colour(3, "CHOR", 40, 60, 0, 35, 40, "VIB", 1, "FREE", 12)
-rules(1, 0, 5, ["LOCK"])
-
-began(1979, "London", "stellate")
-placed(0.4904, 0.6137, "parents", ["COLD WAVE", "POST-PUNK", "HORROR SYNTH", "SYNTH SOUL", "ELECTROPOP", "CHASE THEME"])
+# NEW WAVE
+let genre = {
+  name: "NEW WAVE", from: "POST-PUNK", place: "London", tempo: 140,
+  feel: {loose: false},
+  key: "E", scale: "minor", tune_scale: "minor",
+  harmony: {
+    verse: [6, 4, 1, 5], chorus: [1, 6, 3, 7], bridge: [4, 4, 5, 5], held: true,
+  },
+  drums: {
+    kick: [0, 8],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15],
+    rim: [3],
+    with_bass: true, kit: "12-BIT", level: 2, dark: 0, reverb: 30,
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    sound: "SQUARE BASS", player: "BASS",
+    line: [[0, 1, 1], [2, 8, 1], [4, 1, 1], [6, 8, 1], [8, 1, 1], [10, 8, 1], [12, 1, 1], [14, 8, 1]],
+    level: -3, chorus: 0, effect: {type: "warm", amount: 45, mix: 80},
+  },
+  chords: {
+    line: [[0, 1, 1], [2, 1, 1], [4, 1, 1], [6, 1, 1], [8, 1, 1], [10, 1, 1], [12, 1, 1], [14, 1, 1]],
+    level: 12, pan: -14, chorus: 40, echo: 20, reverb: 35,
+    effect: {type: "chorus", amount: 70, mix: 100}, grows: {type: "BBD", low: 8, high: 24},
+  },
+  lead: {
+    sound: "SAW LEAD", player: "SYNTH",
+    line: [[0, 5, 4], [4, 3, 4], [8, 4, 4], [12, 2, 4]],
+    sings: "DEADPAN", level: -7, dark: 0, pan: 12, chorus: 0, echo: 35, reverb: 40,
+    effect: {type: "chorus", amount: 40, mix: 60}, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "synthpop", mix: "NEW WAVE", band: "synth pop wave", glue: 5},
+}

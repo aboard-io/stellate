@@ -1,32 +1,33 @@
-# DOO-WOP, VOCAL GROUPS · 64 BPM, straight, 12/8, in C ION.
-# Run from an empty machine: node tools/genres.js doo_wop
-use "genres"
-use "grooves"
-
-genre("DOO-WOP", "")
-tradition("VOCAL GROUPS")
-tempo(64, 0)
-meter("12/8")
-motion_insert(2, "TAPE", 5, 16)
-key("C", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("ARC", 8)
-verse(cycle("FIFTIES"))
-chorus(cycle("FIFTIES"))
-bridge(cycle("UP45"))
-
-drums({K: "x.....x.....", S: "...x.....x..", H: "x..x..x..x.."})
-themes(["1--5--6--5--", "333333333333", "3--2-1--5---"])
-
-drummer("DRUM:DRUM KIT", "STD", 2, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 18, 0)
-chair3("SAMPLE:PIANO", "PIANO", "KEYS", "STAB", -17, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "AABB", "NONE", -15, 1)
-colour(0, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 30, "NONE", 0, "FREE", -10)
-colour(3, "OFF", 0, 0, 20, 10, 50, "VIB", 1, "FREE", 8)
-rules(0, 0, 3, ["HUMAN", "LEAN", "HARM", "SPLIT"])
-
-began(1955, "Harlem", "stellate")
-placed(0.3949, 0.5713, "parents", ["BARBERSHOP", "GIRL GROUP", "R&B", "QUIET STORM", "GOSPEL", "POWER BALLAD"])
+# DOO-WOP
+let genre = {
+  name: "DOO-WOP", group: "VOCAL GROUPS", year: 1955, place: "Harlem", tempo: 64, meter: "12/8",
+  feel: {on: 8, loose: true},
+  harmony: {
+    voicing: "sevenths", verse: [1, 6, 4, 5], chorus: [1, 6, 4, 5], bridge: [4, 4, 5, 5],
+    lean: true, split: true,
+  },
+  form: {plan: "arc"},
+  drums: {
+    kick: [0, 6],
+    snare: [3, 9],
+    hat: [0, 3, 6, 9],
+    kit: "ROOM", level: 2, reverb: 30,
+  },
+  bass: {
+    sound: "UPRIGHT BASS", player: "UPRIGHT",
+    line: [[0, 1, 3], [3, 5, 3], [6, 6, 3], [9, 5, 3]],
+    level: 18,
+  },
+  chords: {
+    player: "PIANO",
+    line: [[0, 3, 1], [1, 3, 1], [2, 3, 1], [3, 3, 1], [4, 3, 1], [5, 3, 1], [6, 3, 1], [7, 3, 1], [8, 3, 1], [9, 3, 1], [10, 3, 1], [11, 3, 1]],
+    level: -17, pan: -10, reverb: 30, grows: {type: "TAPE", low: 5, high: 16},
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 3, 3], [3, 2, 2], [5, 1, 3], [8, 5, 4]],
+    phrases: "pairs", in_thirds: true, sings: "BARBERSHOP", level: -15, dark: 1, pan: 8,
+    chorus: 20, echo: 10, reverb: 50, moves: {shape: "vibrato", depth: 1},
+  },
+  style: {sound: "soul", mix: "DOO-WOP", band: "soul funk rnb", glue: 3},
+}

@@ -1,32 +1,29 @@
-# KRITI, CARNATIC · 84 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js kriti
-use "genres"
-use "grooves"
-
-genre("KRITI", "COUNTRY")
-tradition("CARNATIC")
-tempo(84, 0)
-meter("4/4")
-practice("DRONE")
-key("G", "ION", "ION")
-harmony("PLAIN", "NONE")
-form("SONG", 8)
-verse(cycle("ONE"))
-chorus(cycle("ONE"))
-bridge(cycle("ONE"))
-
-drums({K: "x.......x...x...", C: "x.......x...x...", R: "x.xxx.x.x.xxx.x."})
-themes(themes_country())
-
-drummer("DRUM:DRUM KIT", "STD", -3, 1)
-bass("PATCH:TANPURA", "TANPURA", 0, 12, 0)
-chair3("PATCH:SOLO VIOLIN", "SOLO VIOLIN", "HORN", "LINE", 28, 1)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "VARY", "NONE", -14, 1)
-colour(0, "OFF", 0, 0, 0, 0, 20, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(3, "OFF", 0, 0, 0, 15, 35, "VIB", 1, "FREE", 8)
-rules(1, 0, 4, ["HUMAN"])
-
-began(1810, "Thanjavur", "stellate")
-placed(0.2124, 0.8887, "parents", ["COUNTRY", "FILMI", "QAWWALI", "CARNATIC", "CHORO", "NUEVACANCION"])
+# KRITI
+let genre = {
+  name: "KRITI", from: "RAGA", group: "CARNATIC", year: 1810, place: "Thanjavur",
+  dated: "stellate", tempo: 84, key: "G", scale: "major", tune_scale: "major",
+  form: {plan: "song"},
+  drums: {
+    kick: [0, 8, 12],
+    clap: [0, 8, 12],
+    tom: [],
+    rim: [0, 2, 3, 4, 6, 8, 10, 11, 12, 14],
+    level: -3, dark: 1, reverb: 20,
+  },
+  bass: {
+    line: [[0, 1, 4], [4, 5, 4], [8, 1, 4], [12, 5, 4]],
+    level: 12, reverb: 0,
+  },
+  chords: {
+    sound: "SOLO VIOLIN", player: "SOLO VIOLIN",
+    line: [[4, 5, 2], [12, 5, 2]],
+    level: 28, dark: 1, pan: 6, chorus: 0, reverb: 15,
+  },
+  lead: {
+    sound: "VOX LEAD", player: "SINGER",
+    line: [[0, 1, 2], [2, 2, 2], [4, 3, 4], [8, 3, 2], [10, 2, 2], [12, 1, 4]],
+    phrases: "vary", level: -14, dark: 1, pan: 7, reverb: 32,
+    moves: {shape: "vibrato", depth: 1},
+  },
+  style: {band: "folk country blues", glue: 4},
+}

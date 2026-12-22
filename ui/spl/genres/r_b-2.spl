@@ -1,32 +1,28 @@
-# R&B 2, R&B · 93 BPM, swung 25, 4/4, in F AEO.
-# Run from an empty machine: node tools/genres.js r_b-2
-use "genres"
-use "grooves"
-
-genre("R&B 2", "GOSPEL")
-tradition("R&B")
-tempo(93, 25)
-meter("4/4")
-motion_insert(3, "HALL 16", 5, 14)
-key("F", "AEO", "AEO")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse("III V I VI")
-chorus("III V I VI")
-bridge(cycle("UP45"))
-
-drums({K: "x.....x..x..x...", S: backbeat(), C: backbeat(), H: "xxx.x.xxx.x.x.xx", R: "x.xxx.xxxx.xxx.x"})
-themes(["1.....3.5..3....", "3...............", "1......12..3..2."])
-
-drummer("DRUM:TIGHT KIT", "80", 4, 0)
-bass("PHYS:PLUCK", "UPRIGHT", 0, 19, 0)
-chair3("ANALOG:SOFT PAD", "PAD", "SYNTH", "STAB", -9, 0)
-lead("VOICE:VOX LEAD", "SINGER", "SINGER", "HOLD", "NONE", -16, 1)
-colour(0, "SOFT", 30, 60, 0, 0, 30, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 35, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "SOFT", 45, 60, 40, 0, 35, "TREM", 22, "8", -10)
-colour(3, "OFF", 0, 0, 20, 0, 70, "WOB", 12, "1", 8)
-rules(1, 0, 4, ["HUMAN", "LOCK", "LEAN", "HARM", "SPLIT"])
-
-began(1994, "Philadelphia", "stellate")
-placed(0.4751, 0.594, "near GOSPEL", ["GOSPEL", "PIANO", "NEW JACK 2", "BOY BAND", "R&B", "ALT R&B"])
+# R&B 2
+let genre = {
+  name: "R&B 2", from: "R&B", tempo: 93,
+  feel: {swing: 56},
+  scale: "minor", tune_scale: "minor",
+  harmony: {verse: [3, 5, 1, 6], chorus: [3, 5, 1, 6]},
+  drums: {
+    kick: [0, 6, 9, 12],
+    clap: [4, 12],
+    hat: [0, 1, 2, 4, 6, 7, 8, 10, 12, 14, 15],
+    rim: [0, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 15],
+    level: 4, dark: 0,
+  },
+  bass: {
+    player: "UPRIGHT",
+    line: [[0, 1, 1], [6, 3, 1], [8, 5, 1], [11, 3, 1]],
+    slides: false, level: 19, reverb: 3,
+  },
+  chords: {
+    sound: "GOSPEL ORGAN", player: "PAD",
+    line: [[0, 3, 1]],
+    level: -9, pan: 1, reverb: 29,
+  },
+  lead: {
+    line: [[0, 1, 1], [7, 1, 1], [8, 2, 1], [11, 3, 1], [14, 2, 1]],
+    sings: "SMOOTH", level: -16, pan: 18, reverb: 53,
+  },
+}

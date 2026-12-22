@@ -1,32 +1,26 @@
-# CHORALE, BAROQUE · 66 BPM, straight, 4/4, in G ION.
-# Run from an empty machine: node tools/genres.js chorale
-use "genres"
-use "grooves"
-
-genre("CHORALE", "")
-tradition("BAROQUE")
-tempo(66, 0)
-meter("4/4")
-motion_insert(3, "TANK", 6, 16)
-key("G", "ION", "ION")
-harmony("SEVENS", "DEG")
-form("SONG", 8)
-verse(cycle("CLASSIC"))
-chorus(cycle("CLASSIC"))
-bridge(cycle("FOUR"))
-
-drums({})
-themes(["1...1..5..6..3..", "1.......1-..1...", "55.24...5.44.52-"])
-
-drummer("DRUM:PERC KIT", "PERC", 0, 0)
-bass("WHEEL:FULL ORGAN", "BASSES", 0, -12, 0)
-chair3("WHEEL:FULL ORGAN", "ORGAN", "KEYS", "STAB", -13, 0)
-lead("VOICE:CHOIR AAH", "CHOIR", "SINGER", "AABB", "NONE", -17, 0)
-colour(0, "OFF", 0, 0, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(1, "OFF", 0, 0, 0, 0, 50, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 0, 55, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 10, 0, 65, "VIB", 1, "FREE", 12)
-rules(0, 1, 2, ["LEAN", "HARM", "SQUARE", "NOKIT"])
-
-began(1586, "Nuremberg", "stellate")
-placed(0.4459, 0.6011, "parents", ["FUGUE", "GREGORIAN", "COUNTERPOINT", "ORGANUM", "TROUBADOUR", "ORATORIO", "REQUIEM", "ZEMA", "TAQSIM", "GUQIN", "DHRUPAD", "BADA KHYAL", "OTTOMAN", "STICHERON", "SEQUENCE", "WINCHESTER", "ANTIPHON", "SACRED CONC", "FIELD HOLLER", "OXYRHYNCHUS", "CONTENANCE", "GEORGIAN", "SEANNOS", "DASTGAH", "KHYAL", "DOINA", "CHAZZANUT"])
+# CHORALE
+let genre = {
+  name: "CHORALE", from: "FRANCO-FLEMI", group: "BAROQUE", year: 1586, place: "Nuremberg",
+  tempo: 66, key: "G", scale: "major", tune_scale: "major",
+  harmony: {
+    voicing: "sevenths", verse: [1, 4, 5, 1, 1, 2, 5, 1], chorus: [1, 4, 5, 1, 1, 2, 5, 1],
+  },
+  form: {plan: "song"},
+  drums: {kit: "PERC", reverb: 0},
+  bass: {
+    sound: "CONTRABASS", player: "BASSES",
+    line: [[0, 1, 1], [4, 1, 1], [7, 5, 1], [10, 6, 1], [13, 3, 1]],
+    reverb: 50,
+  },
+  chords: {
+    sound: "FULL ORGAN", player: "ORGAN",
+    line: [[0, 1, 1], [8, 1, 2], [12, 1, 1]],
+    level: -13, pan: -12, reverb: 55, grows: none,
+  },
+  lead: {
+    line: [[0, 5, 1], [1, 5, 1], [3, 2, 1], [4, 4, 1], [8, 5, 1], [10, 4, 1], [11, 4, 1], [13, 5, 1], [14, 2, 2]],
+    phrases: "pairs", in_thirds: true, level: -17, pan: 12, chorus: 10, reverb: 65,
+    grows: {type: "TANK", low: 6, high: 16},
+  },
+  style: {mix: "CHORAL", glue: 2},
+}

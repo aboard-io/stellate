@@ -1,32 +1,35 @@
-# TRAP, SOUTHERN RAP · 140 BPM, straight, 4/4, in C# HAR.
-# Run from an empty machine: node tools/genres.js trap
-use "genres"
-use "grooves"
-
-genre("TRAP", "")
-tradition("SOUTHERN RAP")
-tempo(140, 0)
-meter("4/4")
-motion_insert(2, "VINYL", 10, 26)
-key("C#", "HAR", "HAR")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("MINVAMP"))
-chorus(cycle("MINVAMP"))
-bridge(cycle("RELMIN"))
-
-drums({K: "x.....x...x.....", S: "........x.......", H: "x.x.x.x.xxx.x.xx"})
-themes(["1...4....61.....", "5.....5...7-....", "55.....411...34-"])
-
-drummer("DRUM:DEEP KIT", "80", 3, 0)
-bass("ANALOG:SUB BASS", "BOOM", 0, -8, 0)
-chair3("FM6:BELL", "BELLS", "SYNTH", "LINE", -2, 0)
-lead("FM6:FLUTE", "FLUTE", "HORN", "VARY", "NONE", -27, 0)
-colour(0, "SOFT", 40, 70, 0, 0, 10, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 50, 70, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "OFF", 0, 0, 0, 40, 40, "NONE", 0, "FREE", -12)
-colour(3, "OFF", 0, 0, 0, 30, 45, "VIB", 2, "FREE", 12)
-rules(1, 0, 6, ["ROLLS", "SQUARE"])
-
-began(2003, "Atlanta", "stellate")
-placed(0.5039, 0.7231, "map", ["MAHRAGANAT", "STHN HIP-HOP", "CRUNK", "CHOPPED", "DRILL", "BLOCKPARTY"])
+# TRAP
+let genre = {
+  name: "TRAP", from: "STHN HIP-HOP", year: 2003, tempo: 140,
+  feel: {swing: 52, loose: false},
+  key: "C#", scale: "harmonic minor", tune_scale: "harmonic minor",
+  harmony: {
+    voicing: "triads", verse: [1, 1, 6, 5], chorus: [1, 1, 6, 5], bridge: [6, 4, 1, 5],
+    held: true,
+  },
+  drums: {
+    kick: [0, 6, 10],
+    snare: [8],
+    hat: [0, 2, 4, 6, 8, 9, 10, 12, 14, 15],
+    rim: [],
+    rolls: true, with_bass: false, level: 3, reverb: 10,
+    effect: {type: "warm", amount: 40, mix: 70},
+  },
+  bass: {
+    player: "BOOM",
+    line: [[0, 1, 1], [4, 4, 1], [9, 6, 1], [10, 1, 1]],
+    level: -8, effect: {type: "warm", amount: 50, mix: 70},
+  },
+  chords: {
+    sound: "TUBULAR BELLS", player: "BELLS",
+    line: [[0, 5, 1], [6, 5, 1], [10, 7, 2]],
+    plays: "line", level: -2, pan: -12, echo: 40, reverb: 40, effect: none, moves: none,
+    grows: {type: "VINYL", low: 10, high: 26},
+  },
+  lead: {
+    sound: "FLUTE", player: "FLUTE",
+    line: [[0, 5, 1], [1, 5, 1], [7, 4, 1], [8, 1, 1], [9, 1, 1], [13, 3, 1], [14, 4, 2]],
+    level: -27, pan: 12, echo: 30, reverb: 45, grows: none,
+  },
+  style: {sound: "trap", glue: 6},
+}

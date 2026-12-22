@@ -1,32 +1,31 @@
-# MERENGUE, LATIN DANCE · 150 BPM, straight, 4/4, in C ION.
-# Run from an empty machine: node tools/genres.js merengue
-use "genres"
-use "grooves"
-
-genre("MERENGUE", "")
-tradition("LATIN DANCE")
-tempo(150, 0)
-meter("4/4")
-motion_insert(3, "BBD", 8, 24)
-key("C", "ION", "ION")
-harmony("PLAIN", "DEG")
-form("SONG", 8)
-verse(cycle("IV"))
-chorus(cycle("IV"))
-bridge(cycle("UP45"))
-
-drums({K: four(), T: "x.x...x.x.x...x.", H: sixteenths()})
-themes(["1........1......", "..3...1...3.....", ".6--1.2......36-"])
-
-drummer("DRUM:PERC KIT", "PERC", -11, 0)
-bass("PHYS:PLUCK", "BASS", 0, 19, 0)
-chair3("ANALOG:WIND", "SQUEEZE", "KEYS", "LINE", -9, 0)
-lead("PATCH:TENOR SAX PLAYED", "TENOR SAX", "HORN", "VARY", "NONE", 1, 0)
-colour(0, "OFF", 0, 0, 0, 0, 15, "NONE", 0, "FREE", 0)
-colour(1, "SOFT", 30, 50, 0, 0, 0, "NONE", 0, "FREE", 0)
-colour(2, "CHOR", 40, 60, 0, 0, 20, "TREM", 16, "8", -10)
-colour(3, "OFF", 0, 0, 0, 10, 30, "NONE", 0, "FREE", 10)
-rules(0, 0, 4, ["HUMAN", "HARM", "SQUARE"])
-
-began(1955, "Santo Domingo", "stellate")
-placed(0.2571, 0.6974, "parents", ["FORRO", "MBAQANGA", "BHANGRA", "SALSA", "REGGAETON", "BACHATA"])
+# MERENGUE
+let genre = {
+  name: "MERENGUE", group: "LATIN DANCE", year: 1955, place: "Santo Domingo", tempo: 150,
+  feel: {swing: 52, loose: true},
+  harmony: {verse: [1, 1, 5, 5], chorus: [1, 1, 5, 5], bridge: [4, 4, 5, 5]},
+  form: {even: true},
+  drums: {
+    kick: [0, 4, 8, 12],
+    hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
+    tom: [0, 2, 6, 8, 10, 14],
+    kit: "PERC", level: -11, reverb: 15,
+  },
+  bass: {
+    line: [[0, 1, 1], [9, 1, 1]],
+    level: 19, effect: {type: "warm", amount: 30, mix: 50},
+  },
+  chords: {
+    sound: "ACCORDION", player: "SQUEEZE",
+    line: [[2, 3, 1], [6, 1, 1], [10, 3, 1]],
+    plays: "line", level: -9, pan: -10, reverb: 20,
+    effect: {type: "chorus", amount: 40, mix: 60},
+    moves: {shape: "tremolo", depth: 16, every: "1/8"},
+  },
+  lead: {
+    sound: "TENOR SAX PLAYED", player: "TENOR SAX",
+    line: [[1, 6, 3], [4, 1, 1], [6, 2, 1], [13, 3, 1], [14, 6, 2]],
+    in_thirds: true, sings: "LATIN", level: 1, pan: 10, echo: 10, reverb: 30,
+    grows: {type: "BBD", low: 8, high: 24},
+  },
+  style: {sound: "latin", mix: "LATIN", band: "dub reggae latin"},
+}
