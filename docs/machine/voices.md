@@ -336,11 +336,12 @@ An operator can be a whole model: a physical instrument, a cloud of grains, a fo
 | PIANO, WIND, BRASS | One for each instrument | See below |
 | GUITAR | Nylon, steel, electric, three basses, harp, ukulele, banjo, sitar, mandolin, oud, koto, dulcimer | PICK, PLUCK, NECK, DECAY, BODY or PICKUP, SYMPATHY |
 | STRUCK | Five electric pianos and keyboards, two pianos and a stage grand, mallets, bells, kalimba, steel pan | HAMMER, PLACE, DECAY, NOISE, then PICKUP, TUBE, MOTOR, 4 FOOT or TREMOLO |
+| WILD | People shouting, a crowd, a bird, gears, a press, steam, a brake, a swarm, a scrape, ice, whistlers, a body that melts | EFFORT, SIZE, ROUGH and WORD for people; each model has its own |
 | BUILT | Instruments made of parts | [Section 57.10](#5710-built-instruments-made-of-parts) |
 
 SPLICE joins the attack of a sample to a plain wave.
 
-The instrument models are described in their own pages: [piano](../PIANO.md), [wind and brass](../WIND.md), [guitar and struck drums](../GUITAR.md), [electric pianos, mallets and bells](../STRUCK.md), [bowed strings](../BOWED-STRINGS.md), [the shared mechanisms and Material](../MODEL_KIT.md) and [how they are fitted](../FIT.md). How a player's touch carries from note to note is in [player](../PLAYER.md).
+The instrument models are described in their own pages: [piano](../PIANO.md), [wind and brass](../WIND.md), [guitar and struck drums](../GUITAR.md), [electric pianos, mallets and bells](../STRUCK.md), [bowed strings](../BOWED-STRINGS.md), [shouts, birds and machines](../WILD.md), [the shared mechanisms and Material](../MODEL_KIT.md) and [how they are fitted](../FIT.md). How a player's touch carries from note to note is in [player](../PLAYER.md).
 
 ### How a model plugs in
 

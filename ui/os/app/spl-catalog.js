@@ -387,6 +387,7 @@ window.S88App.splFiles = {
     "choir",
     "euclid",
     "fifty-hertz",
+    "first-light",
     "fugue",
     "fugue-stellate",
     "general-midi",
@@ -395,9 +396,11 @@ window.S88App.splFiles = {
     "karaoke-mall",
     "necklaces",
     "new-river",
+    "night-shift",
     "quarterly-results",
     "river",
-    "trance-gate"
+    "trance-gate",
+    "turnstile"
   ],
   "examples": [
     "answer",
@@ -767,6 +770,7 @@ window.S88App.splFiles = {
     "vapour"
   ],
   "libraries": [
+    "birdsong",
     "broadcast",
     "cabinet",
     "cabinet-control",
@@ -1627,6 +1631,7 @@ window.S88App.splPaths = {
 };
 if (window.S88L) window.S88L.splPaths = window.S88App.splPaths;
 window.S88App.splLibraries = {
+  "birdsong": {"funcs":{"syllable":["s","key","l","v","r"],"bird_shape":["mark"],"bird_sweep":["mark"],"birdsong":["tune","line","steps"],"answered":["tune","keys_up","later"]},"fields":{"syllable":["s","n","l","v","r"]},"uses":["pitch"]},
   "broadcast": {"funcs":{"lettering":["words","face","x","y","size","ink"],"headline":["words","x","y","size","ink"],"settle":["x","y","travel","delay","length"],"bands":["x","y","size","speed","first"],"ribbons":["x","y","size","speed"],"strap":["x","y","width","height","colour"],"fittedline":["words","face","x","y","size","width","ink"],"fittedheadline":["words","x","y","size","width","ink"]},"fields":{},"uses":["neon"]},
   "controls": {"funcs":{"setting":["key","initial"],"slider":["key","label","low","high","initial"],"steps":["key","label","initial"],"choice":["key","label","options","initial"],"field":["key","label","limit","initial"]},"fields":{"slider":["kind","key","label","low","high","value"],"steps":["kind","key","label","value"],"choice":["kind","key","label","low","high","value","options","selected"],"field":["kind","key","label","limit","value"]},"uses":[]},
   "course": {"funcs":{"course":["title"],"voices":["cantus","line","excantus","exline"],"phase":["title"],"card":["text"],"cue":["text"],"guide":["prompt","segments","duration"],"example":["species"],"mistake":["species"],"task":["text"],"cantus":["given","model","mend"],"answer":[],"check":["species"],"voice":["t","text","unit"],"silence":["t"]},"fields":{},"uses":["pitch","notes"]},

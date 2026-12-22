@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4149,
+ "count": 4187,
  "strings": [
   {
    "id": "001698d357",
@@ -107,6 +107,13 @@
    "at": [
     "studios/form:18 formstep(goal)",
     "studios/melody:21 tunestep(goal)"
+   ]
+  },
+  {
+   "id": "01112293a8",
+   "text": "One word on every beat, nearly together",
+   "at": [
+    "presets/wild:96 sound(about)"
    ]
   },
   {
@@ -586,6 +593,13 @@
    ]
   },
   {
+   "id": "050d80c38e",
+   "text": "A big rough throat an octave under itself",
+   "at": [
+    "presets/wild:83 sound(about)"
+   ]
+  },
+  {
    "id": "052ba8e09c",
    "text": "Reverb",
    "at": [
@@ -680,6 +694,13 @@
    "text": "Hats on the off-beat: one AND two AND. That is the beat. Now the bass.",
    "at": [
     "studios/acid-line:39 step(recap)"
+   ]
+  },
+  {
+   "id": "05e78c3ec7",
+   "text": "A point drawn along a ridged rail, the ridges passing at the key",
+   "at": [
+    "presets/wild:211 sound(about)"
    ]
   },
   {
@@ -877,6 +898,13 @@
    "text": "Bend one sine with another",
    "at": [
     "studios/west-coast:29 step(goal)"
+   ]
+  },
+  {
+   "id": "07ed3a147e",
+   "text": "Hold a key and it sings: flourishes round the note, never twice the same",
+   "at": [
+    "presets/wild:118 sound(about)"
    ]
   },
   {
@@ -1372,6 +1400,13 @@
    "text": "Live Looper",
    "at": [
     "libraries/ui-modals-hub:192 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "0c514b3764",
+   "text": "A crack a long way off: the high notes come first, then the lake's own",
+   "at": [
+    "presets/wild:199 sound(about)"
    ]
   },
   {
@@ -2240,6 +2275,13 @@
    "max": 30
   },
   {
+   "id": "1231eb41a1",
+   "text": "Four beats a turn out of the chimney",
+   "at": [
+    "presets/wild:167 sound(about)"
+   ]
+  },
+  {
    "id": "125bcb5854",
    "text": "West-Coast acid bite",
    "at": [
@@ -2909,6 +2951,13 @@
    ]
   },
   {
+   "id": "18174dfed5",
+   "text": "A voice from a murmur to a yell: slide is effort, pressure breaks it up",
+   "at": [
+    "presets/wild:79 sound(about)"
+   ]
+  },
+  {
    "id": "183cae0d6b",
    "text": "One long note lasts as long as the three short ones.",
    "at": [
@@ -2984,6 +3033,13 @@
     "effects/float-delay:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "18e7727a15",
+   "text": "The same crack nearer: a drop from nowhere on to the key",
+   "at": [
+    "presets/wild:203 sound(about)"
+   ]
   },
   {
    "id": "18ead18268",
@@ -3381,6 +3437,13 @@
    "text": "A splice joins any piece to any other. Musique concrete was built like this, a blade and sticky tape at a time.",
    "at": [
     "studios/tape:41 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "1c498a9b91",
+   "text": "Teeth in mesh on the note, the shaft on the beat",
+   "at": [
+    "presets/wild:151 sound(about)"
    ]
   },
   {
@@ -3976,6 +4039,13 @@
    ]
   },
   {
+   "id": "20d27619c4",
+   "text": "Struck as a drumhead, it is a bell before it has stopped ringing",
+   "at": [
+    "presets/wild:219 sound(about)"
+   ]
+  },
+  {
    "id": "20d6943ca3",
    "text": "Tap in four notes or more on the reese roll. Keep off the cells marked for the snare.",
    "at": [
@@ -4489,6 +4559,13 @@
    ]
   },
   {
+   "id": "24a3ac25da",
+   "text": "The squeal grows as the wheel slows, then groans, then nothing",
+   "at": [
+    "presets/wild:179 sound(about)"
+   ]
+  },
+  {
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
@@ -4823,6 +4900,13 @@
    "text": "Can you hear the bass?",
    "at": [
     "tutorials/rock:143 map:touch"
+   ]
+  },
+  {
+   "id": "27cc900146",
+   "text": "Three bells on one blast, on the key",
+   "at": [
+    "presets/wild:171 sound(about)"
    ]
   },
   {
@@ -6505,6 +6589,13 @@
    ]
   },
   {
+   "id": "33c8f725e9",
+   "text": "Lightning heard from the other end of the Earth, again and again",
+   "at": [
+    "presets/wild:207 sound(about)"
+   ]
+  },
+  {
    "id": "33c9c2722d",
    "text": "Maple Leaf Rag",
    "at": [
@@ -7663,6 +7754,13 @@
    ]
   },
   {
+   "id": "3c3a7c6732",
+   "text": "A stamping press on the beat: valve, ram, the ringing rail",
+   "at": [
+    "presets/wild:159 sound(about)"
+   ]
+  },
+  {
    "id": "3c3fe47afe",
    "text": "DnB rig",
    "at": [
@@ -7972,6 +8070,13 @@
    "text": "Restart check",
    "at": [
     "libraries/ui-modals-e:202 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "3f34c8bf0b",
+   "text": "It climbs to the note, and runs down when you let go",
+   "at": [
+    "presets/wild:155 sound(about)"
    ]
   },
   {
@@ -8945,6 +9050,13 @@
    "at": [
     "instruments/clavi:15 control(tip)",
     "instruments/plucked-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "4867d82ae9",
+   "text": "A small throat, a big noise",
+   "at": [
+    "presets/wild:75 sound(about)"
    ]
   },
   {
@@ -10013,6 +10125,13 @@
    ]
   },
   {
+   "id": "51b8cb5638",
+   "text": "A stamping press for lungs, a mouth to say it with",
+   "at": [
+    "presets/wild:183 sound(about)"
+   ]
+  },
+  {
    "id": "51caf8807f",
    "text": "Mirror it",
    "at": [
@@ -10439,6 +10558,13 @@
    "text": "Swap inside and outside",
    "at": [
     "panels/orbit:29 presetbutton(label)"
+   ]
+  },
+  {
+   "id": "553e7e45d5",
+   "text": "Twelve people, one word, none of them quite together",
+   "at": [
+    "presets/wild:66 sound(about)"
    ]
   },
   {
@@ -10939,6 +11065,13 @@
    "text": "Hear the bass against the kick",
    "at": [
     "libraries/genre-ears:61 step(goal)"
+   ]
+  },
+  {
+   "id": "597e9625b8",
+   "text": "A motif said three times, then another",
+   "at": [
+    "presets/wild:122 sound(about)"
    ]
   },
   {
@@ -11730,6 +11863,13 @@
    ]
   },
   {
+   "id": "606fe21ba7",
+   "text": "Each with its own time, until the wheel makes them listen",
+   "at": [
+    "presets/wild:195 sound(about)"
+   ]
+  },
+  {
    "id": "6072adde6d",
    "text": "Major or minor",
    "at": [
@@ -12465,6 +12605,13 @@
    "text": "Select visual object",
    "at": [
     "libraries/ui-tl-video:66 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "66084c445b",
+   "text": "Six people and a gate that shuts on them",
+   "at": [
+    "presets/wild:70 sound(about)"
    ]
   },
   {
@@ -13236,6 +13383,13 @@
     "libraries/studios:180 map:title"
    ],
    "max": 12
+  },
+  {
+   "id": "6c2aedb318",
+   "text": "People shouting into a bell, and only the bell is heard",
+   "at": [
+    "presets/wild:228 sound(about)"
+   ]
   },
   {
    "id": "6c2f655099",
@@ -14351,6 +14505,13 @@
    ]
   },
   {
+   "id": "752bc2d648",
+   "text": "Men below, women above, the same word",
+   "at": [
+    "presets/wild:87 sound(about)"
+   ]
+  },
+  {
    "id": "7530fb4925",
    "text": "Patch the big cabinet from one oscillator to its sequencer and filter bank",
    "at": [
@@ -15200,6 +15361,13 @@
    ]
   },
   {
+   "id": "7c925ad27b",
+   "text": "Both halves sing: an interval, and the notes between them",
+   "at": [
+    "presets/wild:131 sound(about)"
+   ]
+  },
+  {
    "id": "7cb16759ca",
    "text": "How fast the paddle comes down",
    "at": [
@@ -15386,6 +15554,13 @@
    "text": "Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET.",
    "at": [
     "libraries/west200-control:328 @module about"
+   ]
+  },
+  {
+   "id": "7f4a25f300",
+   "text": "A stadium: everybody shouting what they like",
+   "at": [
+    "presets/wild:92 sound(about)"
    ]
   },
   {
@@ -15773,6 +15948,13 @@
    "max": 16
   },
   {
+   "id": "82c857c647",
+   "text": "The kick drum is the lungs",
+   "at": [
+    "presets/wild:106 sound(about)"
+   ]
+  },
+  {
    "id": "82e9c7d633",
    "text": "path: a list of places and times, as [\"low\", 1, \"high\", 2]",
    "at": [
@@ -15885,6 +16067,13 @@
    "text": "Another like it",
    "at": [
     "libraries/ui-tl-video:97 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "83e62e3dcb",
+   "text": "A ball over broken ground",
+   "at": [
+    "presets/wild:215 sound(about)"
    ]
   },
   {
@@ -16526,6 +16715,13 @@
    ]
   },
   {
+   "id": "89be258392",
+   "text": "A disc sings when it is pressed: slide changes its note, pressure warps it",
+   "at": [
+    "presets/wild:175 sound(about)"
+   ]
+  },
+  {
    "id": "89c48bd928",
    "text": "the other sideband left about 30 dB under. No squelch: a digital carrier leaks nothing to gate out.",
    "at": [
@@ -17156,6 +17352,13 @@
    "text": "Bassoon warmth",
    "at": [
     "libraries/gm-bank-ext:94 control(tip)"
+   ]
+  },
+  {
+   "id": "8e93a8b0c9",
+   "text": "A bird played by an LFO: the sweep and the speed drift against each other",
+   "at": [
+    "presets/wild:126 sound(about)"
    ]
   },
   {
@@ -19466,6 +19669,13 @@
    "text": "Twice as fast",
    "at": [
     "lessons/tremolo:24 step(title)"
+   ]
+  },
+  {
+   "id": "a124d2c29f",
+   "text": "Slide turns the string to metal under your finger",
+   "at": [
+    "presets/wild:223 sound(about)"
    ]
   },
   {
@@ -22843,6 +23053,13 @@
    "max": 12
   },
   {
+   "id": "bcd2f2e4f4",
+   "text": "A windpipe as long as a trombone, a harsh string of pulses down it",
+   "at": [
+    "presets/wild:135 sound(about)"
+   ]
+  },
+  {
    "id": "bce388ca5b",
    "text": "PLACE SCENE",
    "at": [
@@ -23228,6 +23445,13 @@
    "text": "Random genre",
    "at": [
     "libraries/ui-modals-d:129 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "c09c5f082a",
+   "text": "Sixteen wings on one note, going round you",
+   "at": [
+    "presets/wild:191 sound(about)"
    ]
   },
   {
@@ -25337,6 +25561,13 @@
    ]
   },
   {
+   "id": "d274acbc21",
+   "text": "A bird blows a string as long as a cello's, and the string pushes back",
+   "at": [
+    "presets/wild:143 sound(about)"
+   ]
+  },
+  {
    "id": "d2893a1f24",
    "text": "Shape piano lid brightness, hammer strike, sympathetic decay and sustain pedal release",
    "at": [
@@ -27203,6 +27434,13 @@
    "max": 24
   },
   {
+   "id": "e0cad5f407",
+   "text": "One key is one syllable, whistled: slide is breath, pressure widens the sweep",
+   "at": [
+    "presets/wild:114 sound(about)"
+   ]
+  },
+  {
    "id": "e0e4947c44",
    "text": "A SINE SWEPT UP AND DOWN BY A SLOWER ONE: A TEST OSCILLATOR, PLAYED",
    "at": [
@@ -27427,6 +27665,13 @@
    "text": "Knobs: MODE, ATTACK and DECAY of each (seconds), QUAD 2, QUAD 4.",
    "at": [
     "libraries/west200-control:57 @module about"
+   ]
+  },
+  {
+   "id": "e2c9b916fe",
+   "text": "One stroke of the press, tuned: a rail, a bar or a plate",
+   "at": [
+    "presets/wild:163 sound(about)"
    ]
   },
   {
@@ -28112,6 +28357,13 @@
     "lessons/cube:3 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "ea134c8d2d",
+   "text": "One person, one word, cut short and played at any pitch",
+   "at": [
+    "presets/wild:61 sound(about)"
+   ]
   },
   {
    "id": "ea1af51619",
@@ -28901,6 +29153,13 @@
    "text": "G MAJ",
    "at": [
     "studios/tonnetz-lattice:20 pad_tri(label)"
+   ]
+  },
+  {
+   "id": "f05113cd71",
+   "text": "The same throat, enormous and slow",
+   "at": [
+    "presets/wild:139 sound(about)"
    ]
   },
   {
@@ -30286,6 +30545,13 @@
    "text": "NO CHANGES CALLED ",
    "at": [
     "libraries/grooves:64 fail"
+   ]
+  },
+  {
+   "id": "fb9ea8289e",
+   "text": "A piano whose strings are a crowd: they take up the note and hold it when it has gone",
+   "at": [
+    "presets/wild:100 sound(about)"
    ]
   },
   {

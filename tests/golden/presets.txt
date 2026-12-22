@@ -54,6 +54,8 @@ patch BREATH AND SAW	89d8115e1e98c59f
 patch BREATHY WIND	319fd13f06f5aca3
 patch BRIGHT PIANO	c49c860815ad6033
 patch BUTTERFLY DRONE	8d8aaa15f47e50e0
+patch Bird on a cello	d4d76bf742250c8b
+patch Brake squeal	9f2c232084256543
 patch CANTOR	95bba408c79d4b3f
 patch CELESTA	50f52e074564e09e
 patch CELLO	76c1336faef87497
@@ -126,6 +128,11 @@ patch CUBE TRUMPET	a534a40fada0c73b
 patch CUBE TUBA	7cbfe0eec16ec843
 patch CUBE VIOLIN	099bbc0417b06b6f
 patch CURVED BASS	cfbf630b66895f1b
+patch Choir in a bell	c5b49cacc5072c63
+patch Crane call	b3f4285a2ae1b18b
+patch Crickets that agree	aca25cd94ca1f764
+patch Crowd, chanting	e8a26052817a247a
+patch Crowd, loose	57ab00229415b337
 patch DIGI LEAD	591a7fbc1f99d90f
 patch DIGITAL PAD	06bcd2ac133a46bb
 patch DIST GUITAR	36fa4d4eb09109ef
@@ -134,6 +141,7 @@ patch DOWNLIFTER	15ff78f679d2e457
 patch DRONE STRING	70176459390bfa09
 patch DULCIMER	23eaa97ea32af0c6
 patch DUST	b64fbb7e3ee66cdf
+patch Drum into bell	296864ba140718a7
 patch ECHO PLUCK	2355dc9c13d7dc97
 patch EP 86	4ddab60e9e839af8
 patch ERHU	978a9121ec44c867
@@ -224,6 +232,8 @@ patch GRAIN CHOIR	92e96b7b5ed06f13
 patch GRAIN DUST	6748d6737507f9eb
 patch GRAIN PIANO	c09afbaa5f4dad8f
 patch GRAND PIANO	769734783327b4bf
+patch Gear train	39eb86962ce7baef
+patch Go, gated	08246815b7fea0cb
 patch HALO PAD	f4f3c1a9e3c24609
 patch HAMMERED VOICE	0127ec77f9c5ecf3
 patch HARMONIUM	ec728b8c0541708f
@@ -232,6 +242,7 @@ patch HARPSICHORD	6c50ad451e58c9ee
 patch HELD STRINGS	a0407afaa2cc890f
 patch HONKY TONK	e730dea22440adab
 patch HUGE PAD	d2ec8dc80aa2261b
+patch Hey, gang	587c40189244b3f6
 patch INIT	ca145f3e84d6424f
 patch JAZZ GUITAR	e322115e7655b87b
 patch JAZZ ORGAN	5f751a4111766ec6
@@ -240,6 +251,7 @@ patch KALIMBA	c32d1254135e31ac
 patch KETTLE DRUM	a2f394daf00f1923
 patch KOTO	c5c94c6a77b0222d
 patch KS PLUCK	1559686c6fc1a61e
+patch Kick shouts	cac04da9e41d7597
 patch LADDER BASS	5057f94d5c4d837f
 patch LASER ZAP	8da1aa39957341cf
 patch LEAD GUITAR	741cf6d7fea5be7b
@@ -248,6 +260,8 @@ patch LOGISTIC LEAD	b78a3a57884854ff
 patch LPC CHOIR	c49d905f5036478f
 patch LPC ROBOT	7f19be6d57acc753
 patch LUTE	ed62b57df2ca7893
+patch Lake ice	dd2d6d1bf2abce23
+patch Laser of ice	d02f52c8ab8de167
 patch MALLET AND SINE	fce91396847fc757
 patch MANDOLIN	0e962d105ae9696b
 patch MARIMBA	66b59a21bbfee54a
@@ -321,14 +335,17 @@ patch MODEL XYLOPHONE	1b1623af2382dd73
 patch MUSIC BOX	79c573b6f7a7a9ef
 patch MUTED GUITAR	3e8c8273e69c1a0f
 patch MUTED TRUMPET	9e3df260fd83a647
+patch Motor, spinning up	de5b20c3a1397463
 patch NOISE BANDS	ed9d7eaaf673609e
 patch NYLON GUITAR	162c387910e36307
 patch NYLON GUITAR PLAYED	d8ea3b9c95d15513
+patch Night song	d57a30a20164baab
 patch OBOE	296025bbecbf4f2b
 patch OCEAN	76840fbbfd08c297
 patch ORCH HIT	739fa1420bb3f3cb
 patch ORGANALIS	64bb843c14fd7f7d
 patch OUD	f5cffefa1a18d39b
+patch Old growler	2c42ac16e9619cd7
 patch PAN FLUTE	1353f45b635c82f3
 patch PARTICLE CHOIR	68acf2b8bb6378b3
 patch PD BASS	e66d3a7319c0308f
@@ -346,6 +363,10 @@ patch PULSAR WAVES	86b3c944dd3b92b3
 patch PULSE LEAD	48df7e2404386823
 patch PULSE TRI ORGAN	a0326b24f15b82d3
 patch PWM STRINGS	74fb3d66354a6995
+patch Piano, answered	d7be5f8fbfe66f8f
+patch Press hit	0cfd44d3335f38f3
+patch Press in a throat	eb8defb81c26396f
+patch Press line	950bde78ad250073
 patch QUILL AND SQUARE	5eca479b6efb604b
 patch RATCHET BASS	b511c6b5ad4570af
 patch RATIO BELL	08f6dcc70be5882b
@@ -363,6 +384,8 @@ patch ROBOT CHOIR	997839305c2b3639
 patch ROBOT VOX	551e10476ef27bdb
 patch ROCK ORGAN	26db845806065504
 patch ROSIN STRING	9580241be6b716a3
+patch Radio whistlers	76adcc27aaedd30b
+patch Rail, scraped	f90781ad972e331b
 patch S84 CHORD 7TH	1f9e694f2d4bf993
 patch S84 CHORD MAJOR	ad7c0a2d2396a1b7
 patch S84 CHORD MINOR	204531b23296653b
@@ -424,6 +447,15 @@ patch SYNTH BASS	296aff42be280867
 patch SYNTH BRASS	5d23e187be73e5db
 patch SYNTH PLUCK	7322bda0757d7b9c
 patch SYNTH STRINGS	390e1aa9817424c6
+patch Shouted stack	90d574a10699bb31
+patch Shouter, held	a0308d7381811d0f
+patch Slow sine bird	9d9775fa3e67c4fb
+patch Small bird	c59386ac0f16ff43
+patch Steam engine	47a67ae8574980a3
+patch Steam whistle	0d32a5259115f97f
+patch Stone, rolling	8ffb2c8700620503
+patch String into plate	3c84187f147bc05f
+patch Swarm	41304aedbb7c1fb8
 patch TABLE BELLS	1d36142effcf06e1
 patch TANPURA	08d33871889d7bd2
 patch TAPE HISS PAD	e778a509ce552a2d
@@ -441,6 +473,9 @@ patch TUBA	f23cbb59ef28f7e7
 patch TUBULAR BELLS	f12aca87ac45862c
 patch TWELVE STRING	161eb234080f7172
 patch TWO INTO TWO	f97d35aee2cb7c7f
+patch Thrush in threes	58dc4a70ec11536f
+patch Train stops	c1b69c00effb0cdb
+patch Two in one throat	961c8da3e07ca443
 patch UKULELE	91991b8e0290bf83
 patch UPRIGHT BASS	1f1cdcf3887bdfcf
 patch UPRIGHT PIANO	d4a78889343d1332
@@ -460,4 +495,7 @@ patch WHISPER	10468348c6f4857f
 patch WIND HARPS	143965613fae8607
 patch WOOD BAR	c356ce9a2f61ed5f
 patch WOW BASS	8180fcb2718b3527
+patch Whale	990e1b40e23753fb
+patch Woo, high	64ae828d2f16a197
 patch XYLOPHONE	1f29a9410178b9e5
+patch Yeah, short	b2c6138009e7e9d3

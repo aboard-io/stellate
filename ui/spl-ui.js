@@ -20145,7 +20145,7 @@ function classifyPatchVoiceFamily(p) {
   const op0 = String((ops[0] && ops[0].type) || '').toUpperCase();
   if (cat === 'CHIP' || cat === 'S84' || op0 === 'CHAOS') return 'Chiptune & Retro';
   if (op0 === 'VOICE' || op0 === 'FORMANT' || (op0 === 'BUILT' && cat === 'VOX')) return 'Voice & Choir';
-  if (op0 === 'PIANO' || op0 === 'GUITAR' || op0 === 'STRUCK' || op0 === 'BRASS' || op0 === 'WIND' || op0 === 'PHYS' || op0 === 'PLUCK' || op0 === 'BUILT') return 'Acoustic & Physical';
+  if (op0 === 'PIANO' || op0 === 'GUITAR' || op0 === 'STRUCK' || op0 === 'BRASS' || op0 === 'WIND' || op0 === 'PHYS' || op0 === 'PLUCK' || op0 === 'BUILT' || op0 === 'WILD') return 'Acoustic & Physical';
   if (op0 === 'TABLE' || op0 === 'VECTOR' || op0 === 'ADD') return 'Wavecube & Wavetable';
   if (op0 === 'FM6' || op0 === 'FM4' || op0 === 'FM') return 'FM & Cross-Mod';
   if (op0 === 'SAMPLE' || op0 === 'SPLICE' || op0 === 'SPECTRA') return 'Sampled & Spectral';

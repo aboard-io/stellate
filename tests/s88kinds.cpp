@@ -201,6 +201,64 @@ int main(int argc, char** argv) {
         check(flat.empty(), "and quieter than a hard one" + flat);
     }
 
+    // ---------------------------------------------------------------- WILD (docs/WILD.md)
+    {
+        const kind::Def* d = kind::defOf(OP_WILD);
+        const auto knobs = [](int pos, int posY, int posZ, int dens, int cons, int damp, int snap, int sub) {
+            return ",\"pos\":" + std::to_string(pos) + ",\"posY\":" + std::to_string(posY) + ",\"posZ\":" + std::to_string(posZ) + ",\"dens\":" + std::to_string(dens) + ",\"cons\":" + std::to_string(cons)
+                + ",\"damp\":" + std::to_string(damp) + ",\"snap\":" + std::to_string(snap) + ",\"sub\":" + std::to_string(sub) + ",\"breath\":10,\"detune\":40";
+        };
+        const auto play = [&](int m, const std::string& k, int n, double secs) { return render(song(op("WILD", m, k), note(n, 16)), secs); };
+        // everything at both ends
+        std::string broke;
+        for (int m = 0; m < d->nModels; ++m) for (int e = 0; e < 2; ++e) for (int k : { 21, 108 }) {
+            const auto a = play(m, e ? knobs(127, 127, 127, 100, 100, 100, 100, 100) : knobs(0, 0, 0, 0, 0, 0, 0, 0), k, 1.0);
+            if (!finite(a) || !(peak(a) < 1.5)) broke += std::string(" ") + d->models[m].name + " " + std::to_string(k) + " " + num(peak(a));
+        }
+        check(broke.empty(), "WILD: every model stays finite and in range at both ends of the keyboard and of its knobs" + broke);
+        // the key is the pitch: a held AH, a whistled syllable, teeth in mesh, the end of a crack in the ice
+        std::string off;
+        const std::string ah = knobs(70, 54, 0, 0, 0, 0, 0, 0);
+        const struct { int m; std::string k; const char* name; } tuned[] = { { 0, ah, "SHOUT" }, { 3, knobs(110, 54, 0, 60, 0, 20, 20, 0), "SYRINX" }, { 4, knobs(60, 54, 0, 40, 0, 30, 0, 0), "GEARS" }, { 10, knobs(100, 20, 0, 0, 0, 100, 0, 0), "ICE" }, { 12, knobs(80, 0, 64, 0, 100, 100, 0, 0), "BODY" } };
+        for (const auto& t : tuned) for (int n : { 48, 69 }) { // (the line at the key is far over those 60 cents each side)
+            const auto a = play(t.m, t.k, n, 2);
+            const double on = near(a, hzOf(n), 0.8, 1.9, 0.006), aside = std::max(at(a, hzOf(n) * 1.035, 0.8, 1.9), at(a, hzOf(n) / 1.035, 0.8, 1.9));
+            if (!(on > 5 * aside)) off += std::string(" ") + t.name + " " + std::to_string(n) + " " + num(on / aside);
+        }
+        check(off.empty(), "the key is the pitch" + off);
+        // SHOUT: effort is brightness as well as loudness; roughness puts a tone an octave under; a gang is not in unison
+        const auto calm = play(0, knobs(20, 54, 0, 0, 0, 0, 0, 0), 57, 1.6), yell = play(0, knobs(120, 54, 0, 0, 0, 0, 0, 0), 57, 1.6);
+        // (over 1 kHz against under it, as the singers were measured: theirs rises 3.4 times from straight to belt)
+        const auto bright = [&](const std::vector<float>& a) { double hi = 0, lo = 0; for (int h = 1; h <= 20; ++h) { const double v = near(a, 220 * h, 0.5, 1.5, 0.004); (h * 220 > 1000 ? hi : lo) += v * v; } return hi / lo; };
+        check(rms(yell, 0.5, 1.5) > 4 * rms(calm, 0.5, 1.5) && bright(yell) > 3 * bright(calm), "SHOUT: EFFORT is louder and brighter (" + num(rms(yell, 0.5, 1.5) / rms(calm, 0.5, 1.5)) + " and " + num(bright(yell) / bright(calm)) + " times)");
+        const auto clean = play(0, knobs(100, 54, 0, 0, 0, 0, 0, 0), 55, 1.6), rough = play(0, knobs(100, 54, 64, 0, 0, 0, 0, 0), 55, 1.6);
+        const double half = hzOf(55) * 1.5; // (between the first two harmonics: there only when the cycles come in pairs)
+        check(near(rough, half, 0.5, 1.5, 0.01) > 8 * near(clean, half, 0.5, 1.5, 0.01), "ROUGH: the cycles come in pairs, a tone an octave under");
+        const auto gang = play(0, knobs(100, 54, 0, 100, 0, 0, 0, 0), 57, 1.6), one = play(0, knobs(100, 54, 0, 0, 0, 0, 0, 0), 57, 1.6);
+        const auto spread = [&](const std::vector<float>& a) { // cents either side that the energy round the key lies
+            double p = 0, m = 0, v = 0;
+            for (int h = 205; h <= 235; ++h) { const double e = std::pow(at(a, h, 0.5, 1.5), 2); p += e; m += e * h; }
+            m /= p;
+            for (int h = 205; h <= 235; ++h) v += std::pow(at(a, h, 0.5, 1.5) * (h - m), 2);
+            return cents(m + std::sqrt(v / p), m);
+        };
+        check(spread(one) < 12 && spread(gang) > 25, "PEOPLE: twelve are never in unison (" + num(spread(one)) + " cents wide alone, " + num(spread(gang)) + " together)");
+        // ANSWER waits to be fed, and holds the note after what fed it has gone; a machine keeps the song's time
+        const std::string pluck = ",{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":0,\"d\":300,\"s\":0,\"r\":50}},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+        const auto fed = [&](bool on) {
+            std::string j = song(op("WILD", 2, knobs(90, 54, 10, 30, 0, 80, 0, 0)), note(57, 16));
+            const std::string rest = ",{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]";
+            j.replace(j.find(rest), rest.size(), pluck + ",\"n9Mat\":[[1,0,4," + (on ? "100" : "0") + "]]");
+            return render(j, 2.0);
+        };
+        const auto answered = fed(true);
+        check(rms(answered, 1.2, 1.9) > 0.005 && fed(true) == answered, "ANSWER: people take up a note that has gone, and the same way each time (" + num(rms(answered, 1.2, 1.9)) + ")");
+        const auto stamp = play(5, knobs(110, 0, 0, 16, 0, 0, 0, 0), 57, 2.4);
+        std::string late;
+        for (int b = 1; b < 4; ++b) if (!(rms(stamp, b * 0.5 - 0.02, b * 0.5 + 0.12) > 1.5 * rms(stamp, b * 0.5 - 0.2, b * 0.5 - 0.06))) late += " " + std::to_string(b);
+        check(late.empty(), "PRESS: a stroke on the beat" + late);
+    }
+
     // ---------------------------------------------------------------- PIANO: the bridge's push on a string under the felt
     { // (a steady push of 0.01 at the bridge for 50 ms, while the string rings and once the damper has it: what it adds)
         const auto run = [&](int n, double from) {

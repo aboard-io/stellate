@@ -51,11 +51,12 @@ The other pages that run are in the Library, under Docs to play. They cover [cho
 | [Instrument design](INSTRUMENT.md) | How a modelled instrument is put together |
 | [The cabinets](RACKS.md) | The big modular systems, and every panel in them |
 | [Modeling the player](PLAYER.md) | Hands, bow and breath |
-| [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md) | One each |
+| [Piano](PIANO.md), [guitar and drums](GUITAR.md), [electric pianos, mallets and bells](STRUCK.md), [bowed strings](BOWED-STRINGS.md), [wind](WIND.md), [shouts, birds and machines](WILD.md) | One each |
 | [The voice](VOICE.md) | With [pop singing](VOICE-POP.md) and [measurements](VOICE-MEASURED.md) |
 | [Cubes](CUBE.md) | Sounds with three directions |
 | [The model kit](MODEL_KIT.md), [fitting](FIT.md) | Match a model to a recording |
 | [The modelling plan](MODELING-PLAN.md) | What comes next for the modelled instruments, and the research behind it |
+| [Study sources](STUDY-SOURCES.md) | Recordings worth measuring, with their licences weighed |
 | [Modeling report](MODELING_REPORT.md), [drum calibration](DRUM_CALIBRATION_REPORT.md) | What was measured |
 
 ## See where it stands
