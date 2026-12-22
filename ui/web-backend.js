@@ -73,7 +73,7 @@ async function boot() {
   window.addEventListener('focus', back);
   ctx.addEventListener('statechange', () => { if (/** @type {string} */ (ac.state) === 'interrupted') { wanted = true; armWake(); } else if (ac.state === 'running') wanted = false; }); // (interrupted: iOS's own)
   B.begin('engine', 'ENGINE', { icon: 'bt:engine' });
-  const studio=!!(document.body?.dataset?.studio || document.body?.dataset?.script); // (a phone studio, or the page that runs song scripts)
+  const studio=!!document.body?.dataset?.script; // (the page that runs song scripts: silent unless it is a lesson's, script.html?sound)
   const tables = studio ? null : M.tableBytes().catch(() => new ArrayBuffer(0));
   const [wasm] = await Promise.all([fetch('s88engine.wasm?v=57', { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('s88engine.wasm: ' + r.status); return r.arrayBuffer(); }),
     ctx.audioWorklet.addModule('s88engine.js?v=57')]);
@@ -610,7 +610,7 @@ window.S88Web = {
   midiClock: () => (midiIO ? midiIO.clock() : null),
   midiSysex: (/** @type {ArrayLike<number>} */ b, /** @type {number} */ port) => (midiIO ? midiIO.sysex(b, port) : 0),
 };
-if (!document.body?.dataset?.studio && !document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
+if (!document.body?.dataset?.script) B.behind = ['samples', 'tables']; // (the ROMs stream in behind: the start does not wait for them)
 booted = boot();
 booted.catch(e => {
   console.error('STELLATE 88: the engine could not start:', e);

@@ -528,7 +528,7 @@ function stopAll() {
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
-  if (root.S88MachineFrame) root.S88MachineFrame.close();
+  if (root.S88LessonRoom) root.S88LessonRoom.close();
   if (root.S88SysPreviews && root.S88SysPreviews.stopAudition) root.S88SysPreviews.stopAudition();
 }
 

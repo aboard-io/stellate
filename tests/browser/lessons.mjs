@@ -1,0 +1,45 @@
+// The lessons in the Studio (ui/lesson-room.js): each opened by its address, drawn, heard, its first step's demonstration
+// watched, and gone when left. MIX, CHORDS and FORM also have their first step done by hand.
+//   node tests/browser/lessons.mjs [name ...]      SHOTS=folder keeps a picture of each
+import assert from 'node:assert/strict';
+import { chromium, studio } from './site.mjs';
+
+const ALL = ['mix', 'chords', 'form'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
+const at = studio(), browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }), thrown = [];
+page.on('pageerror', e => thrown.push(e.stack || String(e)));
+const room = f => page.evaluate(f), passed = () => page.waitForFunction(() => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > 0 || R.done[0]; }, null, { timeout: 15000 });
+const HANDS = {
+  async mix() { // (the fader, by the keyboard, to the middle of what the step asks)
+    const to = await room(() => { const w = window.S88LessonRoom.kernel, q = w.S88App.roomScore(); return Math.round((q.lo + q.hi) * 50); });
+    const f = page.locator('.lv-fader.is-on [role=slider], .lv-fader.is-on[role=slider]').first(); await f.focus();
+    for (let i = 0; i < 100; ++i) { const v = await room(() => window.S88LessonRoom.kernel.S88App.roomMixControl().get()); if (Math.abs(v - to) <= 1) break; await page.keyboard.press(v < to ? 'ArrowUp' : 'ArrowDown'); }
+  },
+  async chords() { const want = await room(() => window.S88LessonRoom.kernel.S88App.roomStep().check.chords); for (const n of want) await page.locator(`.lv-chord[data-chord="${n || 'I'}"]`).click(); },
+  async form() { const r = await room(() => window.S88LessonRoom.kernel.S88App.roomStep().check.form); for (const k of r[0].prefix || [r[0].first]) await page.locator('.lv-blocks .lv-block', { hasText: new RegExp('^' + k + '$', 'i') }).click(); },
+};
+let bad = 0;
+try {
+  await page.goto(at); await page.waitForFunction(() => window.S88LessonRoom && window.S88 && document.querySelector('.app > *:not(.loading)'), null, { timeout: 60000 });
+  await page.mouse.click(5, 5);
+  for (const name of names) {
+    try {
+      await page.evaluate(n => { location.hash = '#/open/room/' + n; }, name);
+      await page.waitForFunction(n => window.S88LessonRoom.open === n && document.querySelector('.lr-body') || document.querySelector('.lr-say.is-bad'), name, { timeout: 60000 });
+      assert.equal(await page.locator('.lr-say.is-bad').count(), 0, await page.locator('.lr-say').innerText());
+      await page.waitForFunction(() => window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });
+      await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const k = window.S88LessonRoom.kernel; if (k) window.LOUD = Math.max(window.LOUD, ...k.S88.masterLR); }, 50); }); // (from here on: how loud it has been)
+      if (HANDS[name]) { await HANDS[name](); await passed(); }
+      const play = page.locator('.lr-foot button', { hasText: /^Play$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
+      const peak = await page.waitForFunction(() => window.LOUD > 0.02 && window.LOUD, null, { timeout: 10000 }).then(v => v.jsonValue(), () => 0);
+      assert.ok(peak, 'it makes no sound');
+      if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' });
+      const show = page.locator('.lr-foot button', { hasText: 'Show me' });
+      if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show', null, { timeout: 5000 }); }
+      await page.evaluate(() => window.S88LessonRoom.close()); assert.equal(await page.locator('iframe[title="Song scripts"]').count(), 0, 'its page is still there');
+      console.log('ok   ' + name);
+    } catch (e) { bad++; console.log('FAIL ' + name + ': ' + String(e.message || e).split('\n').slice(0, 4).join(' | ')); if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' }); }
+  }
+  if (thrown.length) { bad++; console.log('FAIL errors:\n' + [...new Set(thrown)].slice(0, 5).join('\n')); }
+} finally { await browser.close(); }
+process.exit(bad ? 1 : 0);

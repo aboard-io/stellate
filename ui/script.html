@@ -5,6 +5,7 @@
 <head><meta charset="utf-8"><title>Song scripts</title></head>
 <body data-script="1">
 <script>
+if (/[?&]sound/.test(location.search)) delete document.body.dataset.script; // (it is played: the samples and the tables come too)
 window.S88BootMode = 'off';
 (async () => {
   const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.append(s); });

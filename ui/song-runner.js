@@ -4,7 +4,7 @@
 // put back as it came. Defines window.S88Songs.
 (function (root) {
 'use strict';
-const KEEP = 's88.song-spl', HERE = 'this-song', START_MS = 30000;
+const KEEP = 's88.song-spl', HERE = 'this-song';
 const idOf = (/** @type {string} */ file) => String(file || '').replace(/^.*\//, '').replace(/\.(json|spl)$/, '');
 /** scripts that make songs and are filed elsewhere (the repertoire's, the studies'): id to path @type {Record<string, string>} */
 const places = {};
@@ -26,23 +26,9 @@ const original = async (/** @type {string} */ id) => {
 /** a song's script: the one edited here, or as it came; the open song's is written from it */
 const source = async (/** @type {string} */ id) => idOf(id) === HERE ? root.S88SongSpl.write(root.S88.song) : edited(id) ? drafts()[idOf(id)] : original(id);
 
-/** the hidden machine @type {Promise<any> | null} */
+/** the page that runs them (ui/kernel.js), opened when one is first run @type {Promise<any> | null} */
 let machine = null;
-const ready = () => machine || (machine = new Promise((resolve, reject) => {
-  const f = document.createElement('iframe');
-  f.src = 'script.html'; f.title = 'Song scripts'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
-  f.style.cssText = 'position:fixed;left:-3000px;top:0;width:1024px;height:640px;border:0;visibility:hidden';
-  const stop = (/** @type {string} */ why) => { f.remove(); machine = null; reject(new Error(why)); };
-  const until = Date.now() + START_MS;
-  const look = () => {
-    const w = /** @type {any} */ (f.contentWindow);
-    if (w && w.S88ScriptError) stop('The page that runs scripts did not start: ' + w.S88ScriptError);
-    else if (w && w.S88ScriptReady) { resolve(w);
-    } else if (Date.now() > until) stop('The machine that runs this script did not start');
-    else setTimeout(look, 30);
-  };
-  document.body.appendChild(f); look();
-}));
+const ready = () => machine || (machine = root.S88Kernel.open().ready.catch((/** @type {Error} */ e) => { machine = null; throw e; }));
 
 /** @type {Promise<any>} */ let last = Promise.resolve();
 /** one at a time: the machine has one song @param {() => Promise<any>} job */
