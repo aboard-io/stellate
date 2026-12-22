@@ -14,10 +14,10 @@ track.rename t=0 value="TAPE"
 track.level t=0 value=100
 audio.sample group="GONG"
 
-# ---- three cuts: the take is two seconds, a bar; a piece is a beat
-for at in [22050, 44100, 66150] as i
+# ---- three cuts: the take is two seconds, a bar, at 32,000 frames a second; a piece is a beat
+for at in [16000, 32000, 48000] as i
   audio.clip k=i
-  audio.select from=at to=at + 4410
+  audio.select from=at to=at + 3200
   audio.split
 end
 

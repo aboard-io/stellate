@@ -27,7 +27,7 @@ try {
   const t=await page.evaluate(()=>S88ClipPage.addTrack()); assert.equal(t,2); await page.evaluate(()=>S88ClipPage.open(2)); await page.waitForFunction(()=>/over=clips\/3/.test(location.hash));
   // a file in, at its own rate
   await field('files').setInputFiles(join(dir,'drums.wav')); await says(/Added/);
-  let c=await clips(); assert.equal(c.length,1); assert.deepEqual(await page.evaluate(id=>{ const t=S88Takes.info(id); return [t.rate,t.frames,t.float]; },c[0].media),[RATE,N,1]); assert.ok(c[0].media>=1000000,'an id of this visit\'s own');
+  let c=await clips(); assert.equal(c.length,1); assert.deepEqual(await page.evaluate(id=>{ const t=S88Takes.info(id); return [t.rate,t.frames]; },c[0].media),[RATE,N]); assert.ok(c[0].media>=1000000,'an id of this visit\'s own');
   await page.waitForTimeout(400); await shot('one');
   // moved, trimmed, faded by pointer, snapped to sixteenths
   await drag(20,120,36,120); steps((await clips())[0].at,16);
@@ -39,7 +39,7 @@ try {
   await button('Undo'); assert.ok(!(await clips())[0].fadeIn); await button('Undo'); assert.ok(!(await clips())[0].len||(await clips())[0].len>RATE*8); await button('Redo'); steps((await clips())[0].len/RATE,5.5,0.001);
   // split at the cursor, by key; the right part turned, transposed and quietened by key; duplicated; crossfaded back together
   { const p=await xy(40,8); await page.mouse.click(...p); await page.keyboard.press('s'); } c=await clips(); assert.equal(c.length,2); steps(c[1].at,40);
-  await page.keyboard.press('r'); await page.keyboard.press('.'); await page.keyboard.press('ArrowDown'); c=await clips(); assert.deepEqual([c[1].rev,c[1].semi,c[1].gain],[1,1,-1]);
+  await page.keyboard.press('r'); await page.keyboard.press('.'); await page.keyboard.press('ArrowDown'); c=await clips(); assert.deepEqual([c[1].rev,c[1].pitch,c[1].gain],[1,1,-1]);
   await page.keyboard.press('r'); await page.keyboard.press(','); await page.keyboard.press('x'); c=await clips(); assert.ok(c[0].fadeOut>0&&c[0].fadeOut===c[1].fadeIn,'crossfaded: '+JSON.stringify(c));
   await page.keyboard.press('d'); assert.equal((await clips()).length,3); await page.keyboard.press('Delete'); assert.equal((await clips()).length,2); await page.keyboard.press('ArrowRight'); await page.keyboard.press('ControlOrMeta+z');
   // slipped: other frames, the same place
@@ -51,7 +51,7 @@ try {
   await button('Find tempo'); await says(/BPM/); c=(await clips())[0]; steps(c.bpm,104,0.8); assert.ok(c.hits.length>=28); await button('Straighten'); await says(/markers/); c=(await clips())[0]; assert.ok(c.marks.length>=28&&c.mode==='BEATS'); for (const m of c.marks) steps(m[1]/2,Math.round(m[1]/2),1e-6);
   await page.locator('[data-tool=warp]').click(); { const m=c.marks[6][1], n=c.marks.length; await drag(m,60,m+1); const a=(await clips())[0]; steps(a.marks[6][1]-c.marks[6][1],1,0.01); assert.equal(a.marks.length,n); steps(a.at,c.at); } await shot('warp'); await page.locator('[data-tool=move]').click();
   // words
-  assert.match(await page.evaluate(()=>S88ClipPage.command(['1','semi','-5'])),/semi/); assert.equal((await clips())[0].semi,-5);
+  assert.match(await page.evaluate(()=>S88ClipPage.command(['1','pitch','-5'])),/pitch/); assert.equal((await clips())[0].pitch,-5);
   // drawn on the timeline, moved there, opened from there
   await button('Close'); await page.waitForFunction(()=>!/over=clips/.test(location.hash)); const tl=page.locator('.tl-clip'); await tl.first().waitFor(); assert.equal(await tl.count(),1); await shot('timeline');
   { const b=await tl.first().boundingBox(), at=(await clips())[0].at; await page.mouse.move(b.x+30,b.y+30); await page.mouse.down(); await page.mouse.move(b.x+60,b.y+30,{steps:4}); await page.mouse.move(b.x+142,b.y+30,{steps:4}); await page.mouse.up(); await page.waitForTimeout(200); assert.ok((await clips())[0].at>at+4,'moved on the timeline'); }

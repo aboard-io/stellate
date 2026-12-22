@@ -641,7 +641,7 @@ When a note needs slots that are not there, a voice fades out over 4 ms. Release
 | RAM | 2 MB | 8 MB |
 | disk | none | 40 MB |
 
-The sample library and the factory tables are in ROM. A song's own samples and drawn tables are in RAM. Recorded audio, cubes and samples longer than 8 seconds are on the disk with the card in, and in RAM without it. A sample takes two bytes a frame at 32 kHz. A frame of a drawn table takes 256 bytes. The list is `memStoreOf` in the engine.
+The sample library and the factory tables are in ROM. A song's own samples and drawn tables are in RAM. Cubes and samples longer than 8 seconds are on the disk with the card in, and in RAM without it. A sample takes two bytes a frame at 32 kHz. A frame of a drawn table takes 256 bytes. The list is `memStoreOf` in the engine.
 
 ### 22.4 The band knows the budget
 

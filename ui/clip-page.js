@@ -66,7 +66,7 @@ const act = {
   },
   nudge(d) { const c = chosen(); if (c && own(c)) change(P.sel, K.move(c, c.at + d), 'MOVE CLIP', 'clip-nudge:' + P.t); },
   gain(d) { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, gain: clamp((c.gain || 0) + d, -60, 24) }, 'CLIP GAIN', 'clip-gain:' + P.t); },
-  semi(d) { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, semi: clamp((c.semi || 0) + d, -48, 48) }, 'TRANSPOSE CLIP', 'clip-semi:' + P.t); },
+  pitch(d) { const c = chosen(); if (c && own(c)) change(P.sel, { ...c, pitch: clamp((c.pitch || 0) + d, -48, 48) }, 'TRANSPOSE CLIP', 'clip-pitch:' + P.t); },
   pick(d) { const n = clips().length; if (n) { P.sel = clamp(P.sel + d, 0, n - 1); P.mark = -1; const c = chosen(); show(c.at); draw(); inspect(); } },
   mark() { const c = chosen(); if (!c || !own(c) || !here(c)) return; const g = lenOf(c); if (P.cur <= c.at || P.cur >= g.end) return say('Put the cursor inside the clip first.'); if (c.rev) return say('Markers are set with the clip forwards. Reverse it after.'); const v = g.at(P.cur) % g.len, f = g.from + v, n = K.addMark(c, f, T, C()); P.mark = (n.marks || []).findIndex(m => Math.abs(m[0] - f) < 2); change(P.sel, n, 'ADD MARKER'); },
 };
@@ -90,6 +90,13 @@ async function hear(fn) {
 }
 const thin = (c, hits) => { const g = lenOf(c), l = hits.filter(h => h >= g.from - 1 && h <= g.from + g.len); return l.length > 4000 ? l.filter((_, i) => i % Math.ceil(l.length / 4000) === 0) : l; };
 const warp = {
+  /** a clip fitted to the song in a mode that keeps attacks, and none known: found without being asked for, not a step of the history */
+  auto: async () => {
+    const c = chosen(), t = P.t; if (!c || !own(c) || !here(c) || c.lock === 0 || (c.hits || []).length || !['BEATS', 'FULL'].includes(c.mode || 'FULL')) return;
+    const a = await listen(c.media).catch(() => null), l = (song().tracks[t] || {}).clips || [], k = l.indexOf(c); if (!a || k < 0) return;
+    const g = K.geo(c, T, C()), h = a.hits.filter(x => x >= g.from - 1 && x <= g.from + g.len).slice(0, 20000); if (!h.length) return;
+    Doc.dispatch([O.set(['tracks', t, 'clips', k, 'hits'], h)], { label: 'FIND ATTACKS', history: false }); if (P.t === t) { draw(); inspect(); }
+  },
   hits: () => hear((c, a) => { const h = thin(c, a.hits); if (!h.length) return say('No attacks found.'); change(P.sel, { ...c, hits: h }, 'FIND ATTACKS'); say(h.length + ' attacks.' + (a.tempo ? ' Tempo about ' + a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure' : '') + '.' : '')); }),
   tempo: () => hear((c, a) => { if (!a.tempo) return say('No steady tempo found. Set it by hand, or add markers.'); change(P.sel, { ...K.fit(c, a.tempo.bpm, a.tempo.down, T, C()), hits: thin(c, a.hits) }, 'FIT TEMPO'); say(a.tempo.bpm.toFixed(2) + ' BPM' + (a.tempo.sure < 0.4 ? ', not sure: check it by ear' : '') + '. Its first downbeat is on a bar. Half and Double correct a tempo that is out by two.'); }),
   scale: m => { const c = chosen(); if (!c || !own(c) || !here(c)) return; const bpm = (c.bpm || 120) * m; if (bpm < 20 || bpm > 300) return say('A clip is 20 to 300 BPM.'); change(P.sel, { ...c, lock: 1, bpm, marks: [] }, 'CLIP TEMPO'); },
@@ -143,7 +150,7 @@ async function record(loop) {
   if (!(await M.audioInput(true))) return say('There is no microphone to record from, or this page may not use it.');
   await TK.ready(); if (M.start) M.start(); if (isPlaying()) M.stop();
   P.rec = { t: P.t, from, to, clips: clips().length, was: u.loop }; if (loop) u.loop = { kind: 'bar', start_bar: from, end_bar: to, label: 'Bars ' + (from + 1) + ' to ' + to, sec: -1, bar: from, chord: -1 };
-  M.transport.mode = 'SONG'; const ok = await M.audioRecord(P.t, from, -1, 1, { float: 1 });
+  M.transport.mode = 'SONG'; const ok = await M.audioRecord(P.t, from, -1, 1);
   if (!ok) { P.rec = null; return say('Not recording: there is no room, or the track is not an audio track.'); } say(loop ? 'Recording bars ' + (from + 1) + ' to ' + to + ', over and over. Record again to stop.' : 'Recording from bar ' + (from + 1) + ', after a bar of count-in. Record again to stop.'); inspect();
 }
 /** the recording is over once the engine says so and its clip is in the song */
@@ -179,7 +186,7 @@ function paint() {
   const one = (c, k) => {
     const G = lenOf(c), x0 = X(c.at), x1 = G ? X(G.end) : X(c.at + 16); if (x1 < 0 || x0 > W) return; const on = k === P.sel, col = color(COL[c.col != null ? c.col : c.comp ? 4 : P.t % 6]);
     g.globalAlpha = c.mute ? 0.4 : 1; g.fillStyle = color('--surf'); g.fillRect(x0, top, x1 - x0, h); g.fillStyle = col; g.fillRect(x0, top, x1 - x0, MARK); g.save(); g.beginPath(); g.rect(Math.max(0, x0), top, Math.min(W, x1) - Math.max(0, x0), h); g.clip();
-    const t = TK.info(c.media); g.fillStyle = c.col === 2 || c.col === 5 || (c.col == null && !c.comp && P.t % 6 === 2) ? '#111' : '#fff'; g.fillText((c.name || (t && t.name) || 'Recording not here') + (c.rev ? ', reversed' : '') + (c.semi ? ' ' + (c.semi > 0 ? '+' : '') + c.semi : '') + (c.loops > 1 ? ' x' + c.loops : ''), Math.max(4, x0 + 5), top + MARK / 2);
+    const t = TK.info(c.media); g.fillStyle = c.col === 2 || c.col === 5 || (c.col == null && !c.comp && P.t % 6 === 2) ? '#111' : '#fff'; g.fillText((c.name || (t && t.name) || 'Recording not here') + (c.rev ? ', reversed' : '') + (c.pitch ? ' ' + (c.pitch > 0 ? '+' : '') + c.pitch : '') + (c.loops > 1 ? ' x' + c.loops : ''), Math.max(4, x0 + 5), top + MARK / 2);
     if (G) {
       wave(g, c, G, x0, x1, top + MARK, h - MARK, S, 0, W, ink); for (let p = 1; p < G.loops; ++p) { g.fillStyle = col; g.fillRect(X(G.place(p * G.len + 1e-7)), top + MARK, 1, h); }
       if (on && G.loops === 1 && !c.rev) { const at = f => X(c.lock === 0 ? G.place(f - G.from) : c.at + G.beat(f) - G.beat(G.from)); if (P.tool === 'warp') { g.fillStyle = mut; for (const f of c.hits || []) { const x = at(f); if (x > -2 && x < W + 2 && f >= G.from) g.fillRect(x, top + MARK, 1, 7); } } (c.marks || []).forEach((m, i) => { const x = at(m[0]); if (x < x0 - 1 || x > x1 + 1) return; g.fillStyle = i === P.mark ? color('--red') : color('--amber'); g.fillRect(x - 0.5, top + MARK, 1.5, h); g.beginPath(); g.moveTo(x - 6, top + MARK); g.lineTo(x + 6, top + MARK); g.lineTo(x, top + MARK + 9); g.fill(); }); }
@@ -258,7 +265,7 @@ function keys(e) {
   else if (e.target !== cv) ok = false;
   else if (k === 'ArrowLeft' || k === 'ArrowRight') { const d = (k === 'ArrowLeft' ? -1 : 1) * g * (e.shiftKey ? 16 / g : 1); if (P.mark >= 0 && chosen() && chosen().marks) { const c = chosen(), G = lenOf(c), n = K.moveMark(c, P.mark, c.at + G.beat(c.marks[P.mark][0]) - G.beat(G.from) + d, T, C()); change(P.sel, n, 'MOVE MARKER', 'mark-nudge'); } else if (chosen()) act.nudge(d); else { P.cur = Math.max(0, P.cur + d); show(P.cur); draw(); } }
   else if (k === 'ArrowUp' || k === 'ArrowDown') { const d = k === 'ArrowUp' ? 1 : -1; if (comp() && P.lane >= 0 && !chosen()) { P.lane = clamp(P.lane - d, 0, comp().lanes.length - 1); inspect(); draw(); } else act.gain(d); }
-  else if (k === 's') act.split(); else if (k === 'd') act.duplicate(); else if (k === 'r') act.reverse(); else if (k === 'x') act.crossfade(); else if (k === 'm') act.mark(); else if (k === '0') act.mute(); else if (k === ',') act.semi(-1); else if (k === '.') act.semi(1); else if (k === '[') act.pick(-1); else if (k === ']') act.pick(1); else if (k === '+' || k === '=') zoom(1.4, X(P.cur)); else if (k === '-') zoom(1 / 1.4, X(P.cur)); else if (k === 'Home') { P.cur = 0; P.x = 0; draw(); }
+  else if (k === 's') act.split(); else if (k === 'd') act.duplicate(); else if (k === 'r') act.reverse(); else if (k === 'x') act.crossfade(); else if (k === 'm') act.mark(); else if (k === '0') act.mute(); else if (k === ',') act.pitch(-1); else if (k === '.') act.pitch(1); else if (k === '[') act.pick(-1); else if (k === ']') act.pick(1); else if (k === '+' || k === '=') zoom(1.4, X(P.cur)); else if (k === '-') zoom(1 / 1.4, X(P.cur)); else if (k === 'Home') { P.cur = 0; P.x = 0; draw(); }
   else if (k === 'Enter' && comp() && P.lane >= 0) { const c = comp(), q = clamp(P.cur - c.at, 0, c.len), p = c.parts.filter(z => z.q <= q + 1e-9).pop(), i = c.parts.indexOf(p), end = c.parts[i + 1] ? c.parts[i + 1].q : c.len; P.audition = -1; putComp(K.choose(c, P.lane, q, end), 'CHOOSE TAKE'); } else ok = false;
   if (ok) { e.preventDefault(); e.stopPropagation(); }
 }
@@ -267,17 +274,17 @@ const play = () => { if (isPlaying()) { M.stop(); } else { if (M.start) M.start(
 // ======================================================================= the dialog
 const num = (n, l, min, max, step, v, unit = '') => `<label>${l}<input type="number" name="${n}" min="${min}" max="${max}" step="${step}" value="${v}">${unit}</label>`, sel = (n, l, list, v) => `<label>${l}<select name="${n}">${list.map(([a, b]) => `<option value="${a}"${String(a) === String(v) ? ' selected' : ''}>${b}</option>`).join('')}</select></label>`, btn = (a, l, x = '') => `<button type="button" class="btn" data-a="${a}" ${x}>${l}</button>`;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), r2 = v => Math.round(v * 100) / 100;
-const MODES = [['', 'Automatic'], ['BEATS', 'Beats'], ['TONES', 'Tones'], ['TEXTURE', 'Texture'], ['FULL', 'Full mix'], ['REPITCH', 'As tape']];
+const MODES = [['FULL', 'Full mix'], ['BEATS', 'Beats'], ['TONES', 'Tones'], ['TEXTURE', 'Texture'], ['REPITCH', 'As tape']];
 /** the panel under the canvas: the clip selected, or the comp's lane */
 function inspect() {
   const box = P.dlg && P.dlg.querySelector('[data-panel]'); if (!box) return; const at = document.activeElement, had = at && box.contains(at) ? at.name || (at.dataset.a ? '@' + at.dataset.a : '') : '';
   const c = chosen(), k = comp(); let h = '';
   if (c && !c.comp) {
     const ms = f => r2((f || 0) * 1000 / T.rate(c.media)), t = TK.info(c.media);
-    h = `<fieldset><legend>Clip</legend><label>Name<input type="text" name="name" maxlength="40" value="${esc(c.name || (t && t.name) || '')}"></label>${num('gain', 'Gain, dB', -60, 24, 0.5, r2(c.gain || 0))}${num('semi', 'Semitones', -48, 48, 1, c.semi || 0)}${num('cents', 'Cents', -100, 100, 1, c.cents || 0)}${num('loops', 'Times', 1, 64, 1, c.loops || 1)}
+    h = `<fieldset><legend>Clip</legend><label>Name<input type="text" name="name" maxlength="40" value="${esc(c.name || (t && t.name) || '')}"></label>${num('gain', 'Gain, dB', -60, 24, 0.5, r2(c.gain || 0))}${num('pitch', 'Transpose, semitones', -48, 48, 'any', r2(c.pitch || 0))}${num('loops', 'Times', 1, 64, 1, c.loops || 1)}
       ${num('fadeIn', 'Fade in, ms', 0, 600000, 1, ms(c.fadeIn))}${num('fadeOut', 'Fade out, ms', 0, 600000, 1, ms(c.fadeOut))}${sel('curve', 'Fade shape', [[0, 'Smooth'], [1, 'Equal power'], [2, 'Straight']], c.curve || 0)}
       ${btn('reverse', 'Reverse', `aria-pressed="${!!c.rev}"`)}${btn('mute', 'Mute', `aria-pressed="${!!c.mute}"`)}${(c.passes || []).length ? btn('comp-make', 'Make a comp') : ''}</fieldset>
-      <fieldset><legend>Warp</legend><label class="tick"><input type="checkbox" name="lock"${c.lock !== 0 ? ' checked' : ''}> Follow the song's tempo</label>${num('bpm', 'Its tempo', 20, 300, 0.01, r2(c.bpm || 120))}${btn('half', 'Half')}${btn('double', 'Double')}${sel('mode', 'Mode', MODES, c.mode === 'AUTO' ? '' : c.mode || '')}
+      <fieldset><legend>Warp</legend><label class="tick"><input type="checkbox" name="lock"${c.lock !== 0 ? ' checked' : ''}> Follow the song's tempo</label>${num('bpm', 'Its tempo', 20, 300, 0.01, r2(c.bpm || 120))}${btn('half', 'Half')}${btn('double', 'Double')}${sel('mode', 'Mode', MODES, c.mode || 'FULL')}
       ${c.mode === 'TEXTURE' ? num('grain', 'Grain, ms', 10, 500, 1, c.grain || 100) + num('flux', 'Scatter, %', 0, 100, 1, c.flux == null ? 25 : c.flux) : ''}${btn('tempo', 'Find tempo')}${btn('hits', 'Find attacks')}${sel('grid', 'To', [[4, 'Quarters'], [2, 'Eighths'], [1, 'Sixteenths']], P.grid || 2)}${num('amount', 'Strength, %', 1, 100, 1, P.amount == null ? 100 : P.amount)}${btn('straight', 'Straighten')}${btn('mark', 'Marker at the cursor')}${(c.marks || []).length ? btn('clear', 'Clear ' + c.marks.length + ' marker' + (c.marks.length > 1 ? 's' : '')) : ''}</fieldset>`;
   } else if (k) {
     const l = k.lanes[P.lane];
@@ -292,9 +299,9 @@ function field(e) {
   if (n === 'files') { files(e.target.files, P.cur); e.target.value = ''; return; }
   if (n.startsWith('comp-') || n.startsWith('lane-')) { const k = comp(); if (!k) return; const lane = d => ({ ...k, lanes: k.lanes.map((l, i) => (i === P.lane ? { ...l, ...d } : l)) }); return putComp(n === 'comp-name' ? { ...k, name: v || 'Comp' } : n === 'comp-fade' ? { ...k, fade: clamp(x || 0, 0, 500) } : lane(n === 'lane-name' ? { name: v || 'Take' } : { col: x }), 'EDIT COMP'); }
   if (!c || !own(c)) return; if (e.target.type === 'number' && (v === '' || !Number.isFinite(x))) return inspect(); const lim = (lo, hi) => clamp(x, lo, hi), fr = () => Math.max(0, Math.round(x * T.rate(c.media) / 1000)), all = here(c) ? lenOf(c).len * lenOf(c).loops : 0, set = d => change(P.sel, K.tidy({ ...c, ...d }), 'EDIT CLIP');
-  if (n === 'name') set({ name: v }); else if (n === 'gain') set({ gain: lim(-60, 24) }); else if (n === 'semi') set({ semi: Math.round(lim(-48, 48)) }); else if (n === 'cents') set({ cents: lim(-100, 100) }); else if (n === 'loops') set({ loops: Math.round(lim(1, 64)) });
-  else if (n === 'fadeIn') set({ fadeIn: Math.min(fr(), all) }); else if (n === 'fadeOut') set({ fadeOut: Math.min(fr(), all) }); else if (n === 'curve') set({ curve: x }); else if (n === 'mode') { const d = { ...c }; if (v) d.mode = v; else delete d.mode; change(P.sel, d, 'WARP MODE'); if ((v === 'BEATS' || v === 'FULL') && !(c.hits || []).length) warp.hits(); }
-  else if (n === 'grain') set({ grain: lim(10, 500) }); else if (n === 'flux') set({ flux: lim(0, 100) }); else if (n === 'lock') set({ lock: e.target.checked ? 1 : 0 }); else if (n === 'bpm') set({ lock: 1, bpm: lim(20, 300) });
+  if (n === 'name') set({ name: v }); else if (n === 'gain') set({ gain: lim(-60, 24) }); else if (n === 'pitch') set({ pitch: lim(-48, 48) }); else if (n === 'loops') set({ loops: Math.round(lim(1, 64)) });
+  else if (n === 'fadeIn') set({ fadeIn: Math.min(fr(), all) }); else if (n === 'fadeOut') set({ fadeOut: Math.min(fr(), all) }); else if (n === 'curve') set({ curve: x }); else if (n === 'mode') { change(P.sel, { ...c, mode: v }, 'WARP MODE'); warp.auto(); }
+  else if (n === 'grain') set({ grain: lim(10, 500) }); else if (n === 'flux') set({ flux: lim(0, 100) }); else if (n === 'lock') { set({ lock: e.target.checked ? 1 : 0 }); warp.auto(); } else if (n === 'bpm') { set({ lock: 1, bpm: lim(20, 300) }); warp.auto(); }
 }
 const BUTTON = { close, record: () => record(false), takes: () => record(true), play, split: act.split, duplicate: act.duplicate, delete: act.remove, crossfade: act.crossfade, reverse: act.reverse, mute: act.mute, undo: () => undo(-1), redo: () => undo(1), in: () => zoom(1.6), out: () => zoom(1 / 1.6), all: () => { P.x = 0; P.px = clamp(W / most(), 0.4, 3000); draw(); }, tempo: warp.tempo, hits: warp.hits, straight: warp.straight, clear: warp.clear, mark: act.mark, half: () => warp.scale(0.5), double: () => warp.scale(2),
   'comp-make': comping.make, 'comp-remove': comping.remove, flatten: comping.flatten, audition: () => comping.audition(P.lane), 'lane-all': () => { const k = comp(); if (k) { P.audition = -1; putComp({ ...k, parts: [{ lane: P.lane, q: 0 }] }, 'CHOOSE TAKE'); } }, add: () => P.dlg.querySelector('[name=files]').click() };
@@ -339,15 +346,15 @@ function timeline(wrap, barW) {
 }
 
 // ======================================================================= the words
-const USAGE = 'clips [open <track>] | clips list | clip <n> gain <dB> | semi <n> | rev | mute | mode <beats|tones|texture|full|repitch|auto> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete';
+const USAGE = 'clips [open <track>] | clips list | clip <n> gain <dB> | pitch <semitones> | rev | mute | mode <beats|tones|texture|full|repitch> | move <bar> | split <bar> | loops <n> | tempo <bpm|find> | straighten | delete';
 /** @param {string[]} w words after `clip` or `clips` @returns {string} what to say; throws with the reason */
 function command(w, t = H().ui.active_track | 0) {
   const a = String(w[0] || 'open').toLowerCase(); if (a === 'open') { open(w[1] ? Number(w[1]) - 1 : t); return 'The clip page.'; }
   if (P.dlg) t = P.t; P.t = t; const l = clips(); if (!l.length) throw new Error('This track has no audio clips.'); if (a === 'list') return l.map((c, i) => i + 1 + ' ' + (c.name || (TK.info(c.media) || {}).name || 'clip') + ', bar ' + r2(c.at / 16 + 1)).join(' · ');
   const k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), x = Number(w[2]); if (!c) throw new Error('Usage: ' + USAGE); if (c.comp) throw new Error('Clip ' + a + ' belongs to a comp.'); P.sel = k; const need = (lo, hi) => { if (!Number.isFinite(x) || x < lo || x > hi || w[2] == null) throw new Error(v + ' wants a number from ' + lo + ' to ' + hi + '.'); return x; }, set = d => change(k, K.tidy({ ...c, ...d }), 'CLIP ' + v.toUpperCase());
-  if (v === 'gain') set({ gain: need(-60, 24) }); else if (v === 'semi') set({ semi: need(-48, 48) }); else if (v === 'loops') set({ loops: Math.round(need(1, 64)) }); else if (v === 'rev') act.reverse(); else if (v === 'mute') act.mute(); else if (v === 'delete') act.remove();
-  else if (v === 'mode') { const m = String(w[2] || '').toUpperCase(); if (!['AUTO', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are auto, beats, tones, texture, full and repitch.'); set({ mode: m }); } else if (v === 'move') set({ at: (need(1, 9999) - 1) * 16 });
-  else if (v === 'split') { P.cur = (need(1, 9999) - 1) * 16; const sn = P.snap; P.snap = 0; act.split(); P.snap = sn; } else if (v === 'tempo') { if (w[2] === 'find') warp.tempo(); else set({ lock: 1, bpm: need(20, 300) }); } else if (v === 'straighten') warp.straight(); else throw new Error('Usage: ' + USAGE);
+  if (v === 'gain') set({ gain: need(-60, 24) }); else if (v === 'pitch') set({ pitch: need(-48, 48) }); else if (v === 'loops') set({ loops: Math.round(need(1, 64)) }); else if (v === 'rev') act.reverse(); else if (v === 'mute') act.mute(); else if (v === 'delete') act.remove();
+  else if (v === 'mode') { const m = String(w[2] || '').toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); set({ mode: m }); warp.auto(); } else if (v === 'move') set({ at: (need(1, 9999) - 1) * 16 });
+  else if (v === 'split') { P.cur = (need(1, 9999) - 1) * 16; const sn = P.snap; P.snap = 0; act.split(); P.snap = sn; } else if (v === 'tempo') { if (w[2] === 'find') warp.tempo(); else { set({ lock: 1, bpm: need(20, 300) }); warp.auto(); } } else if (v === 'straighten') warp.straight(); else throw new Error('Usage: ' + USAGE);
   return 'Clip ' + a + ': ' + v + (w[2] ? ' ' + w[2] : '') + '.';
 }
 Doc.listeners.push(() => { if (P.dlg) { P.t = clamp(P.t, 0, song().tracks.length - 1); P.sel = Math.min(P.sel, clips().length - 1); if (P.comp && !comp()) P.comp = (comps()[0] || { id: '' }).id; draw(); } });

@@ -485,7 +485,7 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
-  // a take in floating point by its frames (section 44.12): part k of it (65536 frames, interleaved) or null; a piece put in
+  // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in
   takePart: async (/** @type {number} */ take, /** @type {number} */ k) => { await (booted || (booted = boot())); return post({ type: 'takePart', take, k }); },
   takePut: async (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => { await (booted || (booted = boot())); const data = x.slice(); return post({ type: 'takePut', take, meta, data }, [data.buffer]); },
   // Keep preview transport, patch state and automation out of the project.

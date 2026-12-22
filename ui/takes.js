@@ -1,6 +1,6 @@
 // The Studio's recordings (docs/machine/recording.md 44.12): in the engine by id while it runs, kept in this browser's
 // storage (IndexedDB) as they are made, put back when a song that plays them is opened, and carried in a song's file.
-// Defines window.S88Takes. A take in floating point goes in and out in parts of 65536 frames, so the music goes on.
+// Defines window.S88Takes. A take goes in and out in parts of 65536 frames, so the music goes on.
 (function (root) {
 'use strict';
 const M = root.S88, PART = 65536, FILE_MOST = 300 << 20;
@@ -15,8 +15,8 @@ async function read(id, fn) {
   const t = info(id); if (!t) throw new Error('This recording is not here.');
   for (let at = 0, k = 0; at < t.frames; at += PART, ++k) {
     const n = Math.min(PART, t.frames - at); let x = null;
-    if (t.float && web()) x = await web().takePart(id, k);
-    else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error('The recording could not be read.'); const u = bytes(s); if (t.float) x = new Float32Array(u.buffer); else { const v = new Int16Array(u.buffer); x = Float32Array.from(v, a => a / 32768); } }
+    if (web()) x = await web().takePart(id, k);
+    else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error('The recording could not be read.'); x = new Float32Array(bytes(s).buffer); }
     if (!x || !x.length) throw new Error('The recording could not be read.');
     await fn(x.length > n * 2 ? x.subarray(0, n * 2) : x, at);
   }
@@ -26,7 +26,7 @@ async function whole(id) { const t = info(id), out = new Float32Array((t ? t.fra
 async function put(id, meta, frames, part) {
   const n = Math.max(1, Math.ceil(frames / PART));
   for (let k = 0; k < n; ++k) {
-    const x = await part(k), m = { ...meta, float: 1, ...(k ? { more: 1 } : {}), ...(k + 1 < n ? { open: 1 } : {}) };
+    const x = await part(k), m = { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < n ? { open: 1 } : {}) };
     const got = web() ? await web().takePut(id, m, x) : await M.call('audioPut', id, m, b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength)));
     if (!(got > 0)) return -1;
     id = got;
@@ -45,16 +45,14 @@ const listKept = async () => { try { const l = await tx('readonly', t => t.getAl
 const idsOf = s => { const out = new Set(); for (const t of s && s.tracks || []) { for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } return out; };
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
-  await read(id, async (x, at) => { const y = t.float ? x.slice() : Int16Array.from(x, v => Math.round(v * 32768)); await tx('readwrite', (_, p) => p.put(y, [id, at / PART])); });
-  const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, frames: t.frames, float: t.float ? 1 : 0, made: Date.now() };
+  await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(x.slice(), [id, at / PART])); });
+  const rec = { id, name: t.name, bpm: t.bpm, rate: t.rate, frames: t.frames, made: Date.now() };
   await tx('readwrite', k => k.put(rec)); kept.add(id); if (known) known.set(id, rec);
 }
 async function bring(id) {
   const r = known && known.get(id); if (!r) return false;
   const part = k => tx('readonly', (_, p) => p.get([id, k]));
-  if (r.float) return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate }, r.frames, async k => { const x = await part(k); if (!x) throw new Error('a part of the recording is missing'); return x; }) === id;
-  const all = new Int16Array(r.frames * 2); for (let k = 0; k * PART < r.frames; ++k) { const x = await part(k); if (!x) return false; all.set(x, k * PART * 2); }
-  return await M.call('audioPut', id, { kind: 'AUDIO', name: r.name, bpm: r.bpm }, b64(new Uint8Array(all.buffer))) === id;
+  return await put(id, { name: r.name, bpm: r.bpm, rate: r.rate }, r.frames, async k => { const x = await part(k); if (!x) throw new Error('a part of the recording is missing'); return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x; }) === id;
 }
 /** the song's takes there: those the engine lacks from storage, those storage lacks into it */
 let going = null, again = false;

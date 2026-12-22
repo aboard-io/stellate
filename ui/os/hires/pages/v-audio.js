@@ -8,7 +8,7 @@
 const Host = window.S88Host;
 const M = window.S88, G = window.S88G, K = window.S88K, D = window.S88D, L = window.S88L, V = window.S88V, U = V.U, C = window.S88C, O = window.S88Ops, E = window.S88Edits;
 const clamp = Host.clamp;
-const { RATE, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf } = window.S88App.audioParts; // (os/app/audio.js)
+const { rateOf, TOOLS, FX_SRC, st, takeOf, fmtStep, fmtSecs, CLIPF, peaksOf } = window.S88App.audioParts; // (os/app/audio.js)
 /** @type {{ k: number, x: number } | null} the blade dragged in from a clip's edge, where it is */
 let blade = null;
 /** the clip (not k) that clip k dropped at step AT would land on, or -1 */
@@ -76,7 +76,7 @@ function draw(r) {
     const fx = (/** @type {number} */ f) => x0 + f / Math.max(1, n) * w0, f0 = cl.from || 0, f1 = cl.len > 0 ? f0 + cl.len : n;
     G.alpha(0.25); if (f0 > 0) G.fill(x0, wy, fx(f0) - x0, wh, 'black'); if (f1 < n) G.fill(fx(f1), wy, x0 + w0 - fx(f1), wh, 'black'); G.alpha(1);
     if (a.sel) { G.alpha(0.35); G.fill(fx(a.sel[0]), wy, Math.max(1, fx(a.sel[1]) - fx(a.sel[0])), wh, 'amber'); G.alpha(1); }
-    K.elide('au.tn', x0 + 6, wy + 8, w0 - 12, take.name + ' · ' + fmtSecs(n) + ' · ' + M.bytesText(take.bytes) + (take.bpm ? ' · ' + Math.round(take.bpm) + ' BPM' : '') + (a.sel ? ' · SELECTED ' + fmtSecs(a.sel[1] - a.sel[0]) : ''), 'wellText', 'small');
+    K.elide('au.tn', x0 + 6, wy + 8, w0 - 12, take.name + ' · ' + fmtSecs(n, take.rate) + ' · ' + M.bytesText(take.bytes) + (take.bpm ? ' · ' + Math.round(take.bpm) + ' BPM' : '') + (a.sel ? ' · SELECTED ' + fmtSecs(a.sel[1] - a.sel[0], take.rate) : ''), 'wellText', 'small');
     K.region(x0, wy, w0, wh, { id: 'au.wave', cursor: 'beam', cmd: 'audio.select', tip: 'Drag across to select. The tools work on the selection',
       down: mx => { a.drag = [mx, mx]; }, move: mx => { if (a.drag) a.drag[1] = clamp(mx, x0, x0 + w0); },
       up: () => { if (!a.drag) return; const p = a.drag.map((/** @type {number} */ v) => Math.round((v - x0) / w0 * n)); a.drag = null; if (Math.abs(p[1] - p[0]) < 2) C.exec('audio.selectNone'); else C.exec('audio.select', { from: Math.min(...p), to: Math.max(...p) }); } });
@@ -101,8 +101,9 @@ function draw(r) {
   // ---- the clip's settings
   const fy = ey + K.ROW, fc = K.cols(x0, w0, ['1fr', '1fr', '1fr', '1fr', '1fr', 80], 6);
   if (cl) {
+    const rate = rateOf(cl);
     /** @type {Record<string, (v: number) => string>} */
-    const FM = { at: fmtStep, loops: v => v + 'X', gain: v => (v > 0 ? '+' : '') + v + ' DB', fadeIn: v => Math.round(v / RATE * 1000) + ' MS', fadeOut: v => Math.round(v / RATE * 1000) + ' MS' };
+    const FM = { at: fmtStep, loops: v => v + 'X', gain: v => (v > 0 ? '+' : '') + v + ' DB', fadeIn: v => Math.round(v / rate * 1000) + ' MS', fadeOut: v => Math.round(v / rate * 1000) + ' MS' };
     ['at', 'loops', 'gain', 'fadeIn', 'fadeOut'].forEach((key, i) => { const f = CLIPF[key]; K.field('au.f' + key, fc[i][0], fy, fc[i][1], K.H, Object.assign(C.bind('audio.value', { key }), { label: f[0], min: f[1], max: f[2], def: f[3], step: f[4], fmt: FM[key] })); });
     K.toggle('au.lock', fc[5][0], fy, fc[5][1], K.H, Object.assign(C.bind('audio.value', { key: 'lock' }), { label: cl.lock === 0 ? 'FREE' : 'LOCKED', set: (/** @type {number} */ v) => C.exec('audio.value', { key: 'lock', value: v ? 1 : 0 }) }));
   }
@@ -114,7 +115,7 @@ function draw(r) {
   K.button('au.rec', kc[3][0], ky, kc[3][1], K.H, { cmd: 'audio.record', acc: 'rec', on: rec.state > 0 && rec.track === c.t, col: 'rec' });
   K.button('au.stop', kc[4][0], ky, kc[4][1], K.H, { cmd: 'audio.recStop' });
   K.meter(kc[5][0], ky + 2, kc[5][1], 6, rec.input || 0, {});
-  K.elide('au.rs', kc[5][0], ky + 14, kc[5][1], ['INPUT', 'COUNTING IN', 'RECORDING ' + fmtSecs((rec.frames || 0) * RATE / Math.max(1, M.sampleRate()))][clamp(rec.state | 0, 0, 2)], rec.state === 2 ? 'rec' : 'g4', 'small');
+  K.elide('au.rs', kc[5][0], ky + 14, kc[5][1], ['INPUT', 'COUNTING IN', 'RECORDING ' + fmtSecs(rec.frames || 0, Math.max(1, M.sampleRate()))][clamp(rec.state | 0, 0, 2)], rec.state === 2 ? 'rec' : 'g4', 'small');
   // ---- the takes the machine holds
   // ---- the razor blade (THE TAPE STUDIO, os/app/studios.js): the cut, the splice, its angle; and what STRETCH stretches by
   const zy = ky + K.ROW + 4, zc = K.cols(x0, w0, ['1fr', '1.4fr', '1fr', 8, '1.3fr', '1.5fr'], 6);
@@ -127,7 +128,7 @@ function draw(r) {
   }
   const ly = cl ? zy + K.ROW + 2 : zy, lh = b.y + b.h - ly - 4, takes = (M.takes || []).filter(t => t.kind === 'AUDIO');
   if (lh > 24 && takes.length) K.list('au.takes', x0, ly, w0, lh, { n: takes.length, rowH: 18, sel: takes.findIndex(t => cl && t.id === cl.media), cmd: 'audio.place',
-    draw: (k, x, y, w, h, hv, sel) => { const t = takes[k]; K.elide('au.tk' + k, x + 6, y + h / 2, w - 12, t.name + ' · ' + fmtSecs(t.frames) + ' · ' + M.bytesText(t.bytes) + (t.used ? '' : ' · NOT IN THE SONG') + (t.loaded === false && t.used ? ' · NOT LOADED: NO ROOM' : ''), sel ? 'white' : 'ink', 'small'); },
+    draw: (k, x, y, w, h, hv, sel) => { const t = takes[k]; K.elide('au.tk' + k, x + 6, y + h / 2, w - 12, t.name + ' · ' + fmtSecs(t.frames, t.rate) + ' · ' + M.bytesText(t.bytes) + (t.used ? '' : ' · NOT IN THE SONG') + (t.loaded === false && t.used ? ' · NOT LOADED: NO ROOM' : ''), sel ? 'white' : 'ink', 'small'); },
     click: k => C.exec('audio.place', { id: takes[k].id }), tip: k => C.tipOf('audio.place', { id: takes[k].id }) });
   K.owner(null);
 }

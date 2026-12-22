@@ -102,8 +102,8 @@ class S88Processor extends AudioWorkletProcessor {
         json = JSON.stringify(all[d.name] || { in: false });
       } catch (e) { json = JSON.stringify({ error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
-    } else if (d.type === 'takePart') { // (a take in floating point, a part of its frames out, 44.12; none: null)
-      const p = m._s88_take_part ? m._s88_take_part(d.take | 0, d.k | 0) >> 2 : 0, x = p ? m.HEAPF32.slice(p, p + 131072) : null;
+    } else if (d.type === 'takePart') { // (a part of a take's frames out, 44.12; none: null)
+      const p = m._s88_take_part(d.take | 0, d.k | 0) >> 2, x = p ? m.HEAPF32.slice(p, p + m._s88_take_part_frames(d.take | 0, d.k | 0) * 2) : null;
       this.port.postMessage({ type: 'result', id: d.id, json: 'null', data: x }, x ? [x.buffer] : []);
     } else if (d.type === 'takePut') { // (and in: its id, or -1)
       const x = d.data, p = m._malloc(Math.max(4, x.length * 4)), j = this.str(JSON.stringify(d.meta || {})); let id = -1;

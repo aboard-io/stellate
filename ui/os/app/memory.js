@@ -12,12 +12,12 @@ C.defs('memory', [
 ]);
 // the kinds, as the engine names them (Studio::budgetJson), their names on the screen and their colours
 const KINDS = [['library', 'LIBRARY', 'g5'], ['tablesRom', 'ROM TABLES', 't5'], ['userSamples', 'SAMPLES', 't3'], ['longSamples', 'LONG SAMPLES', 't4'],
-  ['tablesDrawn', 'DRAWN TABLES', 't2'], ['audio', 'AUDIO', 'amber'], ['cubes', 'CUBES', 't6']];
+  ['tablesDrawn', 'DRAWN TABLES', 't2'], ['cubes', 'CUBES', 't6']];
 A.MEM_KINDS = KINDS;
 const KNAME = Object.fromEntries(KINDS.map(k => [k[0], k[1]])), KCOL = Object.fromEntries(KINDS.map(k => [k[0], k[2]]));
 // where each kind lives (Model.h memStoreOf): audio and long samples on the disk with the card, else RAM
 /** @type {(k: string, ex: boolean) => 'rom' | 'ram' | 'disk'} */
-const storeOf = (k, ex) => k === 'library' || k === 'tablesRom' ? 'rom' : (k === 'audio' || k === 'longSamples' || k === 'cubes') && ex ? 'disk' : 'ram';
+const storeOf = (k, ex) => k === 'library' || k === 'tablesRom' ? 'rom' : (k === 'longSamples' || k === 'cubes') && ex ? 'disk' : 'ram';
 A.memStoreOf = storeOf;
 const B = (/** @type {number | undefined} */ n) => M.bytesText(n || 0);
 // the lines a list of items shows: name, kind, size, where
