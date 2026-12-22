@@ -91,7 +91,7 @@ function draw(r) {
   // Leave the rack its full height so the bottom row of jacks stays reachable.
   const p = A.designProg(M.song);
   const voice = p && voc() ? [U.op, 0, 1, 2, 3].find(k => A.liveDesignOf(k) === p) : undefined;
-  const wideRack = !!U.design.rackWide && U.design.view === 1 && KIT() === MC && !!p && !!p.graph; // (a big cabinet given the page: design.rackWide)
+  const wideRack = made && !!U.design.rackWide && U.design.view === 1 && KIT() === MC && !!p && !!p.graph; // (a big cabinet given the page: design.rackWide)
   const besideRack = voice != null && U.design.view === 1 && !wideRack;
   const here = made ? A.designsHere(M.song) : [], left = !wideRack && (!made || here.length) ? LEFT : 0; // (no designs yet: no list)
   const lx = c.x + 6, lw = LEFT - 10, mx = c.x + (left || 6), all = c.x + c.w - 6 - mx;

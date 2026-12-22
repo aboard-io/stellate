@@ -90,7 +90,7 @@ register('chord_lane', {
     chs.forEach((ch, i) => {
       const bx = r.x + i * (cw + 3), sel = (U.chords.sel | 0) === i;
       K.button(ctx.pfx + '.cl' + i, bx, r.y, cw, bh, {
-        cmd: 'chord.select', args: { p, i }, label: H.name(ch, M.song), icon: null, on: sel, col: 'amber', ink: 'ink', font: 'small',
+        cmd: 'chord.select', args: { p, i }, label: G.fit(H.name(ch, M.song), cw - 6, 'small'), icon: null, on: sel, col: 'amber', ink: 'ink', font: 'small',
       });
     });
     if (addW) K.button(ctx.pfx + '.clAdd', r.x + rowW + 6, r.y, addW, bh, { cmd: 'chord.add', args: { p }, label: '+ CHORD', icon: null, font: 'small' });

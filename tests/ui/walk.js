@@ -103,8 +103,8 @@ module.exports = (H, assert) => {
   // section and start playing". COMPOSE's NEW SONG, ANOTHER, MIX IN and a double-click on a genre play what they make
   // (Paul: to hear it at once, docs/STELLATE88.md 34); VID's SIGN ON puts the cable channel on the air (43.12); GENRE DESIGN's
   // HEAR IT and MAKE THE SONG are COMPOSE's NEW SONG in the genre being designed (49) COURSES' HEAR plays the example or the line through the transport (spec 54)
-  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.make', 'design.genre.reseed']);
-  { const has = STARTS.has.bind(STARTS); STARTS.has = id => /^room\./.test(id) || has(id); } // (a studio's music goes round while it is open: keepPlaying, rooms.js)
+  const STARTS = new Set(['jam.syncPlay', 'course.hear', 'vid.cable', 'vid.blocksAir', 'vid.cuePlay', 'transport.toggle', 'transport.play', 'transport.loop', 'transport.rec', 'sample.resample', 'section.launch', 'arrange.locate', 'band.newSong', 'band.hand', 'band.another', 'band.mixIn', 'band.play', 'design.genre.hear', 'design.genre.make', 'design.genre.reseed']);
+  { const has = STARTS.has.bind(STARTS); STARTS.has = id => /^room\.|^go\.studios$/.test(id) || has(id); } // (a studio's music goes round while it is open: keepPlaying, rooms.js)
   async function run(step) {
     const c = C.get(step.id); if (!c || !inForce(c) || !C.when(step.id, step.args)) return 'skip';
     const stopped = V.chart().state === 'STOPPED' && !V.playing(), n0 = H.calls.length;

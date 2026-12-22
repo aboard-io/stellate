@@ -21,5 +21,11 @@ module.exports = (H, assert) => {
     const now = pat().notes[U.roll.sel[0]]; assert(now && now.n > one.n && now.s === one.s && now.l === one.l, 'moved up: ' + JSON.stringify([one, now]));
     V.undo(); assert.strictEqual(JSON.stringify(pat().notes), all, 'one undo'); C.exec('notes.view', { v: 0 });
   };
+  T['storyboard: a progression of one chord is filled out to four whole ones'] = async () => {
+    await H.reset(); const O = window.S88Ops; const one = O.clone(M.song.progs[0]); one.chords.length = 1;
+    Doc.dispatch([O.set(['progs'], [one])], { label: 'x' }); assert.deepStrictEqual(Doc.errors, []);
+    await C.exec('play.storyKeep', {}); H.frames(1); const q = one.chords[0].q + one.chords[0].beats;
+    assert.deepStrictEqual([Doc.errors, M.song.progs[0].chords.map(c => c.q + c.beats)], [[], [q, q, q, q]]);
+  };
   return T;
 };

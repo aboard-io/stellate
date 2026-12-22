@@ -194,7 +194,7 @@ function sequencer(x, y, w, h) {
     const sw2 = cw - 6, by = y + 56;
     const sl = !!(n && n.g), ac = !!(n && n.a);
     K.button('room.seq.g' + s, nx + 3, by, sw2, 18, { cmd: 'step.slide', args: { s }, label: 'SL', icon: null, on: sl, col: 'mO', font: 'small', tip: 'Slide into step ' + (s + 1) + ' from the note before' });
-    K.button('room.seq.a' + s, nx + 3, by + 22, sw2, 18, { label: 'AC', icon: null, on: ac, col: 'rec', font: 'small', tip: 'Accent step ' + (s + 1) + ': harder, brighter',
+    K.button('room.seq.a' + s, nx + 3, by + 22, sw2, 18, { cmd: 'step.accent', args: { s }, cmds: ['step.accent', 'step.velocity'], label: 'AC', icon: null, on: ac, col: 'rec', font: 'small', tip: 'Accent step ' + (s + 1) + ': harder, brighter',
       click: () => { C.exec('step.accent', { s }); const q = A.roomPattern().notes.find((/** @type {Note} */ o) => o.s === s); if (q) C.exec('step.velocity', { s, v: q.a ? 127 : 92 }); } });
   }
   if (!kh) return;
