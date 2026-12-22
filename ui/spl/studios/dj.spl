@@ -14,10 +14,10 @@ let room = {
       [cued(0), cued(1), pitched(0, 0), lowcut(0, 0), lowcut(1, 0), crossfader(0)], "play",
       "Deck A has a record on it. Press PLAY A.",
       [spinning(0)],
-      "The lines moving past are its beats. A bright line starts each bar: one, two, three, four."),
+      "The lines moving past are its beats. A heavy line starts each bar: one, two, three, four."),
     djstep("Drop it on the one", ["play1"],
       [spin(0), tempomatched(1), cued(1), crossfader(50)], "drop",
-      "B waits at its first beat. Press PLAY B just as one of A's bright lines reaches the middle.",
+      "B waits at its first beat. Press PLAY B just as one of A's heavy lines reaches the middle.",
       [spinning(1), ontheone(0.4)],
       "On the one: both bars start together. Every mix begins here."),
     djstep("Nudge it in", ["nudge1"],
@@ -49,6 +49,6 @@ let room = {
       [spin(0), pitched(0, 0), cued(1), pitched(1, 0), lowcut(0, 0), lowcut(1, -26), crossfader(0)], "mix",
       "All of it, from A to B. Follow the line under the beats, it says what comes next.",
       [sametempo(0.2), spinning(1), ontheone(0.5), locked(0.08), lowat(0, -26, -18), lowat(1, -4, 6), crossed(8)],
-      "That was a mix: tempo, the one, the beat, the bass, the fade. Open DJ DECKS and try any two songs.")
+      "That was a mix: tempo, the one, the beat, the bass, the fade.")
   ]
 }

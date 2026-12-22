@@ -8,6 +8,8 @@ import { chromium, studio } from './site.mjs';
 const ALL = ['mix', 'chords', 'form', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'fux', 'ear', 'genre-ears', 'melody', 'genres', 'cubes'], names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const at = studio(), browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 860 } }), thrown = [];
+// (the decks and the tape play beside the engine, straight to the speakers: everything sent there is heard, the hidden page's too)
+await page.addInitScript(() => { const join = AudioNode.prototype.connect; AudioNode.prototype.connect = function (to, ...rest) { if (to instanceof AudioDestinationNode) { const c = to.context; if (!c.ear) { c.ear = new AnalyserNode(c, { fftSize: 2048 }); (window.top.EARS = window.top.EARS || []).push(c.ear); } join.call(this, c.ear); } return join.call(this, to, ...rest); }; });
 page.on('pageerror', e => thrown.push(e.stack || String(e)));
 const room = f => page.evaluate(f), passed = () => page.waitForFunction(() => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > 0 || R.done[0]; }, null, { timeout: 15000 });
 const HANDS = {
@@ -29,7 +31,8 @@ try {
       await page.waitForFunction(n => window.S88LessonRoom.open === n && document.querySelector('.lr-body') || document.querySelector('.lr-say.is-bad'), name, { timeout: 60000 });
       assert.equal(await page.locator('.lr-say.is-bad').count(), 0, await page.locator('.lr-say').innerText());
       await page.waitForFunction(() => window.S88LessonRoom.kernel.S88.libraryLoaded, null, { timeout: 60000 });
-      await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const k = window.S88LessonRoom.kernel; if (k) window.LOUD = Math.max(window.LOUD, ...k.S88.masterLR); }, 50); }); // (from here on: how loud it has been)
+      await page.evaluate(() => { window.LOUD = 0; clearInterval(window.EAR); window.EAR = setInterval(() => { const x = new Float32Array(2048); for (const a of window.EARS || []) { a.getFloatTimeDomainData(x); for (const v of x) window.LOUD = Math.max(window.LOUD, Math.abs(v)); } }, 50); }); // (from here on: how loud it has been)
+      if (name === 'dj') await page.waitForFunction(() => window.S88LessonRoom.kernel.S88App.dj.ready(), null, { timeout: 90000 }); // (its two records are made first, some twenty seconds)
       if (HANDS[name]) { await HANDS[name](); await passed(); }
       if (name === 'chords') await page.locator('.lv-chord').nth(3).click(); // (a new step starts with its places empty)
       const play = page.locator('.lr-foot button', { hasText: /^Play$/ }); await page.waitForTimeout(600); if (await play.count()) await play.click(); // (most start by themselves)
@@ -38,7 +41,7 @@ try {
       if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' });
       const show = page.locator('.lr-foot button', { hasText: 'Show me' });
       if (await show.isVisible()) { await show.click(); await page.waitForFunction(() => window.S88LessonRoom.kernel.S88State.U.room.phase === 'show', null, { timeout: 5000 }); }
-      await page.evaluate(() => window.S88LessonRoom.close()); assert.equal(await page.locator('iframe[title="Song scripts"]').count(), 0, 'its page is still there');
+      await page.evaluate(() => { window.S88LessonRoom.close(); window.EARS = []; }); assert.equal(await page.locator('iframe[title="Song scripts"]').count(), 0, 'its page is still there');
       console.log('ok   ' + name);
     } catch (e) { bad++; console.log('FAIL ' + name + ': ' + String(e.message || e).split('\n').slice(0, 4).join(' | ')); if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' }); }
   }

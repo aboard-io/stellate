@@ -67,6 +67,6 @@ let room = {
     tapelisten("Your piece", ["speed", "reverse", "gap", "feedback", "wear", "record", "tools"],
       {tool: "cut"}, "piece",
       "Make it yours: cut it, loop it, slow it, echo it and wear it. Let it go round, then FINISH.", 20,
-      "A phrase, a blade, a loop and a tired machine: that is the tape studio. TAPE in TOOLS has more.")
+      "A phrase, a blade, a loop and a tired machine: that is the tape studio.")
   ]
 }
