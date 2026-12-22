@@ -25,7 +25,7 @@ interface SubVar { rep: number; notes: Note[]; groups?: SubGroup[] }
 type PanelValue = number | number[] | string;
 interface SubPanel { input?: number[]; src: string; controls: { key: string; value: PanelValue }[] }
 /** a LIFE SUB's automaton (sub-life.js) */
-interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; all?: number; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
+interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; keys?: 'SCALE' | 'FIVE' | 'ALL'; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern { padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[] }

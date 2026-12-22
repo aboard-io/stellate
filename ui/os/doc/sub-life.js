@@ -3,7 +3,8 @@
 // in the song's scale (on drums, the pads), its columns the box's steps. The automata are ui/os/music/automata.js; the
 // engine plays the same from src/stellate88/Life.cpp and Model.cpp's lifeFrom. The SUB keeps, in its `life`:
 //   rule, seed, fill, cells, wrap, end   what automata.js begin() takes (cells: the first picture; none: by the seed)
-//   every 1    how many times round a picture stays      step 1    the steps a column takes      all 0   every key, not the scale's
+//   every 1    how many times round a picture stays      step 1    the steps a column takes
+//   keys SCALE     the song's scale, FIVE of its notes (none a half step from another), or ALL twelve
 //   most 4     notes at once     join 1   cells side by side are one long note     v 100   velocity     flat 0   all as loud
 //   fresh 0    only the cells that are new
 // Defines window.S88SubLife.
@@ -11,15 +12,17 @@
 'use strict';
 const A = () => root.S88Automata || require('../music/automata.js');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const DEFAULTS = { rule: 'B3/S23', seed: 1, fill: 30, wrap: 1, end: 'AGAIN', every: 1, step: 1, all: 0, most: 4, join: 1, v: 100, flat: 0, fresh: 0 };
-const ENDS = ['AGAIN', 'NEW', 'HOLD'];
+const DEFAULTS = { rule: 'B3/S23', seed: 1, fill: 30, wrap: 1, end: 'AGAIN', every: 1, step: 1, keys: 'SCALE', most: 4, join: 1, v: 100, flat: 0, fresh: 0 };
+const ENDS = ['AGAIN', 'NEW', 'HOLD'], KEYS = ['SCALE', 'FIVE', 'ALL'];
 const of = u => Object.assign({}, DEFAULTS, u.life || {});
 const scaleOf = s => (root.S88 && root.S88.SCALES && root.S88.SCALES[(s && s.scale) || 'MAJOR']) || [0, 2, 4, 5, 7, 9, 11];
 
+/** five notes of a seven-note scale: without its 4th and 7th, or, where it is minor, its 2nd and 6th (Model.cpp's) */
+const five = sc => (sc.length !== 7 ? sc : sc.filter((_, i) => (sc.includes(4) ? i !== 3 && i !== 6 : i !== 1 && i !== 5)));
 /** a SUB's rows (the key or pad of each, from the lowest), columns and the steps of one: lifeFrom's */
 function grid(s, drum, u) {
-  const l = of(u), step = Math.max(clamp(Math.round(l.step), 1, 16), Math.ceil(u.len / 256)), cols = Math.ceil(u.len / step), sc = scaleOf(s), key = (s && s.key) || 0, all = [], keys = [];
-  for (let n = u.lo; n <= u.hi; ++n) { all.push(n); if (drum || l.all || sc.includes((((n - key) % 12) + 12) % 12)) keys.push(n); }
+  const l = of(u), step = Math.max(clamp(Math.round(l.step), 1, 16), Math.ceil(u.len / 256)), cols = Math.ceil(u.len / step), sc = l.keys === 'FIVE' ? five(scaleOf(s)) : scaleOf(s), key = (s && s.key) || 0, all = [], keys = [];
+  for (let n = u.lo; n <= u.hi; ++n) { all.push(n); if (drum || l.keys === 'ALL' || sc.includes((((n - key) % 12) + 12) % 12)) keys.push(n); }
   const use = keys.length ? keys : all; use.length = Math.min(use.length, 64, Math.floor(4096 / cols));
   return { keys: use, rows: use.length, cols, step };
 }
@@ -70,12 +73,12 @@ function change(l, by) {
   const x = Object.assign({}, l, by), rule = by.rule == null ? x.rule || DEFAULTS.rule : A().typed(by.rule); if (!rule) return null;
   x.rule = rule;
   /** @type {[string, number, number][]} */ ([['seed', 0, 999999], ['fill', 0, 100], ['every', 1, 16], ['step', 1, 16], ['most', 1, 16], ['v', 1, 127]]).forEach(([k, a, b]) => { if (x[k] != null) x[k] = clamp(Math.round(Number(x[k]) || 0), a, b); });
-  for (const k of ['wrap', 'all', 'join', 'flat', 'fresh']) if (x[k] != null) x[k] = x[k] ? 1 : 0;
-  if (x.end != null && !ENDS.includes(x.end)) return null;
+  for (const k of ['wrap', 'join', 'flat', 'fresh']) if (x[k] != null) x[k] = x[k] ? 1 : 0;
+  if ((x.end != null && !ENDS.includes(x.end)) || (x.keys != null && !KEYS.includes(x.keys))) return null;
   if (Array.isArray(x.cells)) x.cells = [...new Set(x.cells.filter(v => Number.isInteger(v) && v >= 0 && v < 0x1000000))].slice(0, 4096).sort((a, b) => a - b); else delete x.cells;
   for (const k of Object.keys(x)) if (k !== 'rule' && k !== 'cells' && (!(k in DEFAULTS) || x[k] === DEFAULTS[k])) delete x[k];
   return x;
 }
-root.S88SubLife = { DEFAULTS, ENDS, ruleOf, isShape, asked, of, grid, run, pictureAt, notesOf, cellsFrom, rebase, change };
+root.S88SubLife = { DEFAULTS, ENDS, KEYS, ruleOf, isShape, asked, of, grid, run, pictureAt, notesOf, cellsFrom, rebase, change };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubLife;
 })(typeof window !== 'undefined' ? window : globalThis);

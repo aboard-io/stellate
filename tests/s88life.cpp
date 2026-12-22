@@ -119,6 +119,11 @@ void inASong() {
     rig.studio.setSong(song("{\"rule\":\"B2/S/C3\",\"seed\":5,\"fill\":25,\"most\":3,\"every\":2,\"step\":2}", "{\"scene\":\"a\",\"bars\":4}", 8, 8));
     const auto two = rig.play(4);
     check(two == want && !want.empty(), "a picture for two passes, a column for two steps, part of a pattern" + both(two, want));
+    { // five of the scale's notes: C MINOR's are C Eb F G Bb
+        rig.studio.setSong(song("{\"rule\":\"B2/S/C3\",\"seed\":5,\"fill\":40,\"most\":16,\"keys\":\"FIVE\"}", sections));
+        std::set<int> keys; for (const Hit& h : rig.play(3)) keys.insert(std::get<1>(h));
+        check(keys == std::set<int>{ 60, 63, 65, 67, 70, 72 }, "FIVE: five notes of the scale");
+    }
     rig.studio.setSong(song("{\"rule\":\"nonsense\",\"seed\":-4,\"cells\":[99999999,-3],\"most\":0}", sections));
     rig.play(1); check(true, "nonsense does no harm");
 }

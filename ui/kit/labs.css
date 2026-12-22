@@ -86,16 +86,6 @@
 .lab-dot { width: 11px; height: 11px; background: var(--c); border: 1px solid var(--ink); flex: none; }
 [aria-pressed="false"] > .lab-dot { background: none; }
 
-/* life: pitches down, steps across; on a phone the steps go down */
-.lab-life { display: grid; grid-template-columns: 34px repeat(16, minmax(0, 1fr)); gap: 3px; padding: 8px; border: var(--b2); background: var(--screen-bg); }
-.lab-life-row { display: contents; }
-.lab-life-lbl { display: grid; place-items: center start; font: 700 11px var(--mono); color: var(--mut); }
-.lab-life-cell { height: clamp(28px, 5.4vh, 46px); min-width: 0; padding: 0; border: 1px solid var(--line); background: var(--surf); cursor: pointer; }
-.lab-life-cell.beat { background: var(--rec); }
-.lab-life-cell.now { border-color: var(--ink); background: #FFE7A3; }
-.lab-life-cell.on { background: var(--green); border-color: var(--ink); }
-.lab-life-cell.on.now { background: var(--amber); }
-
 /* the harp */
 .lab-harp { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); height: clamp(200px, 34vh, 340px); border: var(--b2); background: var(--screen-bg); touch-action: none; }
 .lab-harp-str { position: relative; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; font: 700 12px var(--mono); }
@@ -134,8 +124,6 @@
   .dl .dl-pics .dl-pic { grid-column: 1 / -1; }
   .lab-pick, .lab-pick.three, .lab-pick.ten { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .lab-life { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: 20px repeat(16, 26px); grid-auto-flow: column; }
-  .lab-life-cell { height: auto; } .lab-life-lbl { place-items: center; }
   .lab-chords { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
@@ -143,4 +131,4 @@
   .lab .p-btn, .lab-pick-name, .lab .vl-find { min-height: 44px; }
   .lab .lab-step .p-btn { width: 44px; } .lab-piano { height: 92px; } .lab-key.black { height: 54px; } .vl-sw { height: 44px; } .vl-code { width: 44px; }
 }
-@media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } .lab-life { grid-template-rows: 20px repeat(16, 30px); } }
+@media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } }

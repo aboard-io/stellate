@@ -1,4 +1,5 @@
-// The labs (#/open/lab/<id>): the Visual Lab, the play studios and the racks. The Drone Lab's page is ui/drone-lab.js; what
+// The labs (#/open/lab/<id>): the Visual Lab, the play studios and the racks. The Drone Lab's page is ui/drone-lab.js and
+// LifeLab's ui/life-lab.js; what
 // they are all built of is ui/kit/labs.js. Each makes its controls once and tells them what changed; nothing sounds or
 // starts to sound before PLAY, and what stands still is drawn as it will move.
 (function (root) {
@@ -13,7 +14,7 @@ const APPS = [
   { id: 'stellate-85', title: 'STELLATE 85', cat: '8-BIT', col: 'violet', about: 'An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.' },
   { id: 'visuals', title: 'VISUAL LAB', cat: 'VISUAL', col: 'cyan', about: 'Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.' },
   { id: 'solar', title: 'SOLAR SYSTEM', cat: 'PLAY', col: 'blue', about: 'Four rings of different lengths turning round one chord.' },
-  { id: 'life', title: 'LIFE SEQUENCER', cat: 'PLAY', col: 'green', about: 'A grid of notes that grows by the rules of Life.' },
+  { id: 'life', title: 'LIFELAB', cat: 'PLAY', col: 'green', about: 'Cells that live by a rule, played as notes: Life, and fifty more.' },
   { id: 'gravity', title: 'GRAVITY & PENDULUM', cat: 'PLAY', col: 'violet', about: 'Balls that play a note when they bounce, and pendulums that swing in different counts.' },
   { id: 'garden', title: 'GARDEN & POCKET', cat: 'PLAY', col: 'green', about: 'Plant notes for fireflies to find, or play a harp and four chords.' },
   { id: 'subway', title: 'HARMONIC SUBWAY', cat: 'PLAY', col: 'amber', about: 'Chords as stations: ride a line, or make a route of your own.' },
@@ -133,44 +134,6 @@ function euclidSteps(hits, steps, rot = 0) {
   return out;
 }
 
-function evolveLifeGrid(grid, rows = 8, cols = 16) {
-  const next = [];
-  for (let r = 0; r < rows; r++) {
-    const row = [];
-    for (let c = 0; c < cols; c++) {
-      let n = 0;
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          const rr = (r + dr + rows) % rows;
-          const cc = (c + dc + cols) % cols;
-          if (grid[rr] && grid[rr][cc]) n++;
-        }
-      }
-      const alive = !!(grid[r] && grid[r][c]);
-      row.push(alive ? (n === 2 || n === 3) : n === 3);
-    }
-    next.push(row);
-  }
-  return next;
-}
-
-function makeEmptyLifeGrid(rows = 8, cols = 16) {
-  return Array.from({ length: rows }, () => Array.from({ length: cols }, () => false));
-}
-
-function seedLifePreset(kind) {
-  const g = makeEmptyLifeGrid(8, 16);
-  if (kind === 'glider') {
-    [[1, 2], [2, 3], [3, 1], [3, 2], [3, 3], [4, 9], [5, 10], [6, 8], [6, 9], [6, 10]].forEach(([r, c]) => { g[r][c] = true; });
-  } else if (kind === 'pulsar') {
-    [[2, 4], [2, 5], [2, 6], [4, 4], [4, 5], [4, 6], [2, 10], [3, 10], [4, 10], [5, 12], [6, 12]].forEach(([r, c]) => { g[r][c] = true; });
-  } else {
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) g[r][c] = Math.random() < 0.28;
-  }
-  return g;
-}
-
 // ============================================================================
 // RUNTIME STATE & AUDIO/ANIMATION LIFECYCLE
 // ============================================================================
@@ -210,14 +173,6 @@ const runtime = {
       { name: 'KEYS', hits: 5, steps: 16, r: 0.36, col: '#00A859', muted: false, lastStep: -1, noteOff: 0 },
       { name: 'LEAD', hits: 7, steps: 12, r: 0.44, col: '#1D5BFF', muted: false, lastStep: -1, noteOff: 12 },
     ],
-  },
-  life: {
-    playing: false,
-    step: -1,
-    gen: 0,
-    auto: true,
-    grid: seedLifePreset('glider'),
-    pitches: [74, 72, 69, 67, 64, 62, 60, 57],
   },
   gravity: {
     sub: 'arena', // arena | pendulum
@@ -264,11 +219,11 @@ function clearRafAndTimers() {
 function stopAll() {
   clearRafAndTimers();
   if (root.S88DroneLab) root.S88DroneLab.stop();
+  if (root.S88LifeLab) root.S88LifeLab.stop();
   if (root.S88Stellate85) root.S88Stellate85.stop();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   runtime.solar.playing = false;
-  runtime.life.playing = runtime.gravity.playing = runtime.garden.playing = false;
-  runtime.life.step = -1;
+  runtime.gravity.playing = runtime.garden.playing = false;
 }
 
 
@@ -662,46 +617,6 @@ function mountSolar(container, host) {
 }
 
 // ============================================================================
-// 5. LIFE SEQUENCER (8x16 Conway's Game of Life)
-// ============================================================================
-function mountLife(container, host) {
-  const K = LK(), lf = runtime.life, note = r => K.noteName(lf.pitches[r]), cells = [], grid = K.h('div.lab-life', { role: 'grid', 'aria-label': 'Notes: pitches by steps. The arrow keys move, Space sets a note' });
-  const nameOf = (r, c) => note(r) + ', step ' + (c + 1);
-  const cell = (r, c) => { const b = cells[r][c]; b.classList.toggle('on', lf.grid[r][c]); b.setAttribute('aria-pressed', String(!!lf.grid[r][c])); };
-  const paint = () => { for (let r = 0; r < 8; ++r) for (let c = 0; c < 16; ++c) cell(r, c); gen.textContent = 'Generation ' + lf.gen; };
-  const head = () => { cells.forEach(row => row.forEach((b, c) => b.classList.toggle('now', c === lf.step))); };
-  lf.grid.forEach((row, r) => {
-    cells.push(row.map((_, c) => { const b = K.h('button.lab-life-cell' + (c % 4 ? '' : '.beat'), { 'aria-label': nameOf(r, c), tabindex: r || c ? -1 : 0, onclick: () => { lf.grid[r][c] = !lf.grid[r][c]; cell(r, c); if (lf.grid[r][c] && host && host.playNote) host.playNote(melodic(host), lf.pitches[r], 220, 96); } }); b._at = [r, c]; return b; }));
-    grid.append(K.h('div.lab-life-row', { role: 'row' }, K.h('span.lab-life-lbl', { role: 'rowheader' }, note(r)), cells[r].map(b => K.h('span', { role: 'gridcell', style: { display: 'contents' } }, b))));
-  });
-  grid.addEventListener('focusin', e => { if (e.target._at) cells.flat().forEach(b => { b.tabIndex = b === e.target ? 0 : -1; }); });
-  grid.addEventListener('keydown', e => {
-    const at = e.target._at; if (!at || e.metaKey || e.ctrlKey || e.altKey) return; let x = Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft'), y = Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp'); if (!x && !y) return;
-    if (getComputedStyle(grid).gridAutoFlow.includes('column')) [x, y] = [y, x]; // (on a phone the steps go down)
-    e.preventDefault(); e.stopPropagation(); cells[clamp(at[0] + y, 0, 7)][clamp(at[1] + x, 0, 15)].focus();
-  });
-  const play = K.button('', () => { lf.playing = !lf.playing; lit(); clearRafAndTimers(); if (lf.playing) step(); else { lf.step = -1; head(); } }, { main: true }), lit = () => play.set(lf.playing ? 'STOP GRID' : 'PLAY GRID', lf.playing ? 'stop' : 'play', lf.playing);
-  const grow = () => { lf.grid = evolveLifeGrid(lf.grid, 8, 16); lf.gen++; paint(); };
-  const auto = K.button('EVERY BAR', () => { lf.auto = !lf.auto; auto.set('EVERY BAR', 'loop', lf.auto); }, { icon: 'loop', pressed: lf.auto, title: 'A new generation each time the grid comes round' });
-  const step = () => {
-    if (!grid.isConnected || runtime.activeApp !== 'life' || !lf.playing) return;
-    lf.step = (lf.step + 1) % 16; if (lf.step === 0 && lf.auto && lf.began) grow(); lf.began = true; head();
-    for (let r = 0; r < 8; ++r) if (lf.grid[r][lf.step] && host && host.playNote) host.playNote(melodic(host), lf.pitches[r], 180, 92);
-    runtime.timers = [setTimeout(step, 150)];
-  };
-  const mini = kind => (g, w, h) => { const c = K.ink(), z = kind === 'clear' ? makeEmptyLifeGrid() : kind === 'rand' ? Array.from({ length: 8 }, (_, r) => Array.from({ length: 16 }, (_, x) => (r * 37 + x * 53 + r * x * 11) % 7 < 2)) : seedLifePreset(kind); g.fillStyle = c.bg; g.fillRect(0, 0, w, h); const u = Math.min(w / 16, h / 8), ox = (w - u * 16) / 2, oy = (h - u * 8) / 2; z.forEach((row, r) => row.forEach((on, x) => { g.fillStyle = on ? '#00A859' : c.grid; g.fillRect(ox + x * u, oy + r * u, u - 1, u - 1); })); };
-  const from = K.picker('Start from', [['glider', 'GLIDER'], ['pulsar', 'PULSAR'], ['rand', 'RANDOM'], ['clear', 'EMPTY']].map(([id, name]) => ({ id, name, paint: mini(id) })), '', id => { lf.grid = id === 'clear' ? makeEmptyLifeGrid(8, 16) : seedLifePreset(id); lf.gen = 0; paint(); }, { acts: true, cls: 'small' });
-  const gen = K.h('span.lab-say');
-  lit(); paint();
-  const starts = K.group('Start from', from); starts.classList.add('full');
-  page(container, K.bar(play, K.button('KEEP IN SONG', () => {
-    const notes = []; for (let r = 0; r < 8; r++) for (let c = 0; c < 16; c++) if (lf.grid[r][c]) notes.push({ s: c, n: lf.pitches[r], l: 1, v: 94 });
-    if (host && host.commitNotes) host.commitNotes('LIFE GEN ' + lf.gen, notes, 16);
-  }, { icon: 'down', title: 'Adds the grid to the song as a pattern' }), K.h('span.lab-gap'), gen), grid,
-  K.h('div.lab-cols', null, starts, K.group('Next generation', K.button('GROW', grow, { icon: 'right', title: 'A note with two or three neighbours lives on; three round an empty place make one' }), auto)));
-}
-
-// ============================================================================
 // 6. GRAVITY: balls that sound where they bounce, and pendulums that sound as they pass the middle
 // ============================================================================
 const BALL_COLS = ['#FFB800', '#F97316', '#2DD4BF', '#EC4899', '#38BDF8', '#84CC16', '#A78BFA'];
@@ -934,6 +849,7 @@ function mountStudioStage(container, appId, host) {
   if (runtime.activeApp !== id) {
     clearRafAndTimers();
     if (id !== 'drone' && root.S88DroneLab) root.S88DroneLab.stop();
+    if (id !== 'life' && root.S88LifeLab) root.S88LifeLab.stop();
     if (id !== 'stellate-85' && root.S88Stellate85) root.S88Stellate85.stop();
     if (id !== 'room' && root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   } else {
@@ -947,7 +863,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stellate-85') root.S88Stellate85.mount(container, host); // (ui/stellate-85.js)
   else if (id === 'visuals') mountVisualLab(container, host);
   else if (id === 'solar') mountSolar(container, host);
-  else if (id === 'life') mountLife(container, host);
+  else if (id === 'life') root.S88LifeLab.mount(container, host); // (ui/life-lab.js)
   else if (id === 'gravity') mountGravity(container, host);
   else if (id === 'garden') mountGarden(container, host);
   else if (id === 'subway') mountSubway(container, host);
@@ -964,7 +880,6 @@ root.S88StudioLabs = {
   RACKS_CATALOG,
   LOSS_PRESETS,
   euclidSteps,
-  evolveLifeGrid,
   stopAll,
   mountStudioStage,
   runtime,

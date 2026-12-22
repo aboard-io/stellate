@@ -2,6 +2,8 @@
 // (19.2): its first picture, its settings, its box resized, its way through the SPL of a song, and what the engine plays.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { H, engine, rms, SR } from './hosts-kit.mjs';
 await H.ready;
 const w = window, { S88: M, S88Edits: E, S88Doc: Doc, S88C: C, S88Schema: S, S88Ops: O, S88SubTypes: TY, S88SubLife: L, S88Automata: A } = w;
@@ -24,6 +26,7 @@ test('a line makes it LINKS; NOTES takes the lines away and the notes play again
 test('LIFE begins with the notes that were there, and keeps to the scale', () => {
   fresh(); ok('sub.type', { k: 0, type: 'LIFE' }); assert.equal(pat().notes.length, 0); assert.deepEqual(where(picture(0)), TUNE);
   const pcs = new Set([0, 2, 4, 5, 7, 9, 11]); for (let g = 0; g < 30; ++g) assert(picture(g).every(n => pcs.has(n.n % 12) && n.n >= 60 && n.n <= 72 && n.s + n.l <= 16));
+  const scale = [['MAJOR', [0, 2, 4, 7, 9]], ['DORIAN', [0, 3, 5, 7, 10]]]; for (const [s, want] of scale) assert.deepEqual([...L.grid({ key: 0, scale: s }, false, { s: 0, len: 16, lo: 60, hi: 71, life: { rule: 'W30', keys: 'FIVE' } }).keys].map(k => k - 60), want, s);
   assert.notDeepEqual(where(picture(1)), where(picture(0))); no('sub.addVar', { k: 0 }); no('sub.show', { k: 0, v: 0 });
   fresh([]); ok('sub.type', { k: 0, type: 'LIFE' }); assert(picture(0).length > 0, 'an empty box begins with a shape');
 });
@@ -55,4 +58,13 @@ test('a song goes on where it was: the passes in the sections before', () => {
   const s = plain(M.song), sc = s.scenes[0]; sc.pats[T] = 0; s.tracks[T].div = 1; s.tracks[T].patterns[0].len = 16; s.scenes = [sc, { ...plain(sc), id: 'other', pats: sc.pats.map(() => -1) }];
   s.sections = [{ scene: sc.id, bars: 3 }, { scene: 'other', bars: 2 }, { scene: sc.id, bars: 1, repeat: 2 }, { scene: sc.id, bars: 1 }];
   assert.deepEqual([0, 1, 2, 3].map(i => E.playsBefore(s, T, i)), [0, 0, 3, 5]);
+});
+test('an export: the MIDI as played and as written has the picture of each time round, and the WAV is the same twice', async () => {
+  fresh([]); ok('sub.life', { k: 0, rule: 'B2/S/C3', seed: 5, fill: 12 }); await import('../ui/export-core.js'); const X = globalThis.S88Export, factory = createRequire(import.meta.url)('../ui/s88engine.js');
+  const s = JSON.parse(M.songForEngine(M.song)), sc = s.scenes[0]; s.tracks = s.tracks.slice(0, T + 1); Object.assign(s.tracks[T], { human: 0, div: 1, mangles: [], follow: 'OFF', clock: 'RESET' }); s.scenes = [{ ...sc, pats: s.tracks.map((_, i) => (i === T ? 0 : -1)) }]; s.sections = [{ scene: sc.id, bars: 3 }, { scene: sc.id, bars: 2 }]; s.bpm = 120; s.swing = 50;
+  const STEPS = 80, times = Float64Array.from({ length: STEPS + 1 }, (_, i) => i / 8), wasm = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), want = []; s.sections.forEach((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k).forEach((l, i) => l.forEach(n => want.push([(k * 3 + i) * 16 + n.s, n.n].join(':')))));
+  const bytes = async f => Buffer.from(await new Blob(f.parts).arrayBuffer()), out = async midi => { const e = await X.openEngine(factory, { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.length) }, 48000); return X.render(e, { song: s, rate: 48000, format: '16', times, from: 0, to: STEPS, tail: 0, midi, mix: true, grown: [...s.tracks.keys()].map(t => (t === T ? s.sections.map((_, k) => TY.grown(s, T, s.tracks[T].patterns[0], k)) : null)) }); };
+  const on = b => { const l = []; let at = 14; while (at < b.length) { const end = at + 8 + b.readUInt32BE(at + 4); at += 8; let tick = 0; while (at < end) { let d = 0, c; do { c = b[at++]; d = d * 128 + (c & 127); } while (c & 128); tick += d; const st = b[at++]; if (st === 0xFF) { at++; at += 1 + b[at]; } else { const n = b[at++], v = st >> 5 === 6 ? 1 : b[at++]; if (st >> 4 === 9 && v) l.push([Math.round(tick / (b.readUInt16BE(12) / 4)), n].join(':')); } } } return l.sort(); };
+  const a = await out('played'), b = await out('written'), midi = r => (r.midi.parts ? bytes(r.midi) : Buffer.from(r.midi.data || r.midi)); assert(want.length > 20);
+  assert.deepEqual(on(await midi(b)), want.sort(), 'as written'); assert.deepEqual(on(await midi(a)), want, 'as played'); assert((await bytes(a.files[0])).equals(await bytes(b.files[0])), 'the same sound');
 });

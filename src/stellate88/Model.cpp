@@ -773,8 +773,13 @@ void lifeFrom(Sub& u, const Json& j, int key, const std::string& scale, bool dru
     u.every = std::clamp(inum(l, "every", 1), 1, 16);
     u.step = std::max(std::clamp(inum(l, "step", 1), 1, 16), (u.len + lifeCols - 1) / lifeCols);
     s.cols = (u.len + u.step - 1) / u.step;
-    const bool all = drums || inum(l, "all", 0) != 0;
-    const std::vector<int>& steps = scaleSteps(scale);
+    const std::string from = l["keys"].str("SCALE");
+    const bool all = drums || from == "ALL";
+    std::vector<int> steps = scaleSteps(scale);
+    if (from == "FIVE" && steps.size() == 7) { // without its 4th and 7th, or, where it is minor, its 2nd and 6th (sub-life.js five)
+        const bool major = std::find(steps.begin(), steps.end(), 4) != steps.end();
+        steps.erase(steps.begin() + (major ? 6 : 5)); steps.erase(steps.begin() + (major ? 3 : 1));
+    }
     for (int n = u.lo; n <= u.hi; ++n) if (all || std::find(steps.begin(), steps.end(), ((n - key) % 12 + 12) % 12) != steps.end()) u.keys.push_back(uint8_t(n));
     if (u.keys.empty()) for (int n = u.lo; n <= u.hi; ++n) u.keys.push_back(uint8_t(n));
     u.keys.resize(size_t(std::min({ int(u.keys.size()), lifeRows, lifeCells / s.cols })));

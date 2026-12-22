@@ -31,8 +31,11 @@ def _ed_act(icon, label, tip, act)
   return {t: "button", c: "p-btn", a: {type: "button", title: tip, "aria-label": tip}, on: {click: act}, ch: [p_art(icon, 16), p_txt("span", "p-lbl", label)]}
 end
 
-# the lines and groups of the Sub at hand, drawn over the grid by ui/kit/sub-lines.js
-def _ed_lines(ed, pat, k, tool, step_w, row_h, plen)
+# what is drawn over the box of the Sub at hand: its type's own board (ui/os/doc/sub-types.js), or its lines and groups (ui/kit/sub-lines.js)
+def _ed_lines(ed, ti, pi, pat, k, tool, step_w, row_h, plen, key_w)
+  if type(pat.subs) == "list" and k < len(pat.subs) and (pat.subs[k].over ?? "") != ""
+    return {t: "div", c: "ne-lines ne-life", kit: {name: pat.subs[k].over, track: ti, pat: pi, k: k, gen: ed.life_gen ?? 0, on: tool != "sub", box: pat.subs[k], steps: plen, step_w: step_w, row_h: row_h, key_w: key_w}}
+  end
   let rules = type(pat.rules) == "list" ? pat.rules : []
   if k >= len(rules)
     return {t: "div", c: "ne-lines"}
@@ -100,12 +103,13 @@ def _render_editor_lines_dock(ed, pat, k)
   return p_el_a("div", "ne-subs-dock ne-lines-dock", {role: "group", "aria-label": "Lines and groups of Sub " + str(k + 1)}, row)
 end
 
-def _render_editor_sub_dock(ed, pat, plen, narrow)
+def _render_editor_sub_dock(ed, ti, pi, pat, plen, narrow, types)
   if type(pat.subs) != "list" or len(pat.subs) == 0
     return none
   end
   let cur_si = clamp(ed.sel_sub ?? 0, 0, len(pat.subs) - 1)
-  if ed.tool == "lines" and type(pat.rules) == "list" and cur_si < len(pat.rules)
+  let own = pat.subs[cur_si].own == true
+  if ed.tool == "lines" and not own and type(pat.rules) == "list" and cur_si < len(pat.rules)
     return _render_editor_lines_dock(ed, pat, cur_si)
   end
   let cur_sb = pat.subs[cur_si]
@@ -136,17 +140,21 @@ def _render_editor_sub_dock(ed, pat, plen, narrow)
     ], ed.sub_resize_mode ?? "crop", {do: "ne_sub_resize_mode"}, "mode", "blue")
   ])
   let more = []
-  if narrow
+  if narrow and not own
     push(more, resize)
   end
   push(more, p_slider("STARTS AT", 1, plen, 1, (cur_sb.s ?? 0) + 1, "step " + str((cur_sb.s ?? 0) + 1), {do: "ne_sub_geom", sub_idx: cur_si, field: "start", quiet: false}, {col: "#FFB800", cls: "ne-sub-isl"}))
   push(more, p_slider("LENGTH", 1, plen, 1, cur_sb.len ?? 4, str(cur_sb.len ?? 4) + ((cur_sb.len ?? 4) == 1 ? " step" : " steps"), {do: "ne_sub_geom", sub_idx: cur_si, field: "len", quiet: false}, {col: "#FFB800", cls: "ne-sub-isl"}))
   push(more, p_btn("", "HALF", false, "", "Halve the box", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 0.5}))
   push(more, p_btn("", "DOUBLE", false, "", "Double the box", {do: "ne_sub_geom", sub_idx: cur_si, field: "mult_len", mult: 2}))
-  push(more, p_btn("", "MUTATE", false, "", "Change some of the notes in the box by chance", {do: "ne_sub_mutate", sub_idx: cur_si}))
-  push(more, p_btn("", "DUPLICATE VARIANT", false, "", "Copy this variant to a new one", {do: "ne_sub_add_var", sub_idx: cur_si, dup: true}))
-  if len(cur_vars) > 1
-    push(more, p_btn("", "DELETE VARIANT", false, "red", "Delete this variant", {do: "ne_sub_del_var", sub_idx: cur_si, var_idx: cur_vi}))
+  if not own
+    push(more, p_btn("", "MUTATE", false, "", "Change some of the notes in the box by chance", {do: "ne_sub_mutate", sub_idx: cur_si}))
+    push(more, p_btn("", "DUPLICATE VARIANT", false, "", "Copy this variant to a new one", {do: "ne_sub_add_var", sub_idx: cur_si, dup: true}))
+    if len(cur_vars) > 1
+      push(more, p_btn("", "DELETE VARIANT", false, "red", "Delete this variant", {do: "ne_sub_del_var", sub_idx: cur_si, var_idx: cur_vi}))
+    end
+  else
+    push(more, p_btn("", "FROM LIFELAB", false, "", "Put what LifeLab shows into this box", {do: "ne_life_lab", k: cur_si}))
   end
   push(more, p_btn("", "REMOVE SUB", false, "red", "Take the box away and keep the notes that show", {do: "ne_sub_dissolve", sub_idx: cur_si}))
 
@@ -160,13 +168,24 @@ def _render_editor_sub_dock(ed, pat, plen, narrow)
   else
     push(dock, p_el_a("span", "ne-dock-lbl ne-sub-name", {title: "A Sub is a box of steps that plays its variants in turn, one each time round"}, [p_art("sub", 16), p_txt("span", "", "SUB 1")]))
   end
-  push(dock, p_el("div", "ne-sub-vars-row", var_btns))
-  push(dock, p_btn("", "LINES", false, "", "Let some notes decide which others play", {do: "ne_lines_mode"}))
-  if not narrow
-    push(dock, resize)
+  let kinds = []
+  for ty in types
+    push(kinds, [ty.id, ty.name, "", ty.tip])
+  end
+  push(dock, p_seg("Type of Sub", kinds, cur_sb.type ?? "NOTES", {do: "ne_sub_type", k: cur_si}, "type", "blue"))
+  if own
+    push(dock, {t: "div", c: "ne-life-dock", kit: {name: cur_sb.dock, track: ti, pat: pi, k: cur_si, gen: ed.life_gen ?? 0, box: cur_sb}})
+  else
+    push(dock, p_el("div", "ne-sub-vars-row", var_btns))
+    if cur_sb.type == "LINKS"
+      push(dock, p_btn("", "LINES", false, "", "Let some notes decide which others play", {do: "ne_lines_mode"}))
+    end
+    if not narrow
+      push(dock, resize)
+    end
   end
   push(dock, _ed_pop("", narrow ? "SET UP" : "MORE", "Sub: place, length, variants", more, "up"))
-  return p_el_a("div", "ne-subs-dock", {role: "group", "aria-label": "Sub " + str(cur_si + 1)}, dock)
+  return p_el_a("div", own ? "ne-subs-dock is-own" : "ne-subs-dock", {role: "group", "aria-label": "Sub " + str(cur_si + 1)}, dock)
 end
 
 # a note's value in the lane, to find the greatest of those that start together

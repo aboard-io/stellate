@@ -4590,6 +4590,15 @@ function ensureDrumsBusForTrack(ti) {
   showS88Toast('Created DRUMS bus and routed drum pads to it');
 }
 
+// a SUB's type, for its strip and its box (ui/os/doc/sub-types.js)
+const subKind = u => { const y = window.S88SubTypes.of(u); return { type: y.id, own: !!y.own, dock: y.dock || '', over: y.over || '' }; };
+/** a clip whose SUB makes its own notes: each time round has its own, for the section's picture ({section: {len, notes}}) */
+function grownClips(s, t, p, pi) {
+  if (!p || !Array.isArray(p.subs) || !p.subs.some(u => subKind(u).own)) return null;
+  const out = {}, len = Math.max(1, p.len || 16);
+  s.sections.forEach((sec, k) => { const sc = E.sceneOf(s, k); if (!sc || sc.pats[t] !== pi) return; const l = window.S88SubTypes.grown(s, t, p, k, 32); out[k] = { len: l.length * len, padSteps: [], notes: l.flatMap((ns, i) => ns.map(x => ({ s: x.s + i * len, n: x.n, l: x.l || 1 }))) }; });
+  return out;
+}
 function buildSongSnapshot(s) {
   const defMix = M.MIX_DEFAULTS ? M.MIX_DEFAULTS() : { gain: 0, monoBass: 1, monoHz: 120, comp: 1, glue: 0, tape: 0, limiter: 1, ceiling: -1, bits: 16, dither: 1 };
   const defEq = M.EQ_DEFAULTS ? M.EQ_DEFAULTS() : { on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90, cut: 0 };
@@ -4830,7 +4839,8 @@ function buildSongSnapshot(s) {
           })) : [],
         } : null) : [],
         kit_len: (tr.kit && tr.kit.length) || 8,
-        patterns: (tr.patterns || []).map(p => ({
+        patterns: (tr.patterns || []).map((p, pi) => ({
+          grown: grownClips(s, ti, p, pi),
           name: (p && p.name) || '',
           len: (p && p.len) || 16,
           padSteps: Array.isArray(p && p.padSteps) ? p.padSteps.slice(0, 8).map(v => Math.max(0, v | 0)) : [],
@@ -4854,6 +4864,7 @@ function buildSongSnapshot(s) {
             lo: u.lo | 0,
             hi: u.hi | 0,
             sel: u.sel | 0,
+            ...subKind(u),
             vars: Array.isArray(u.vars) ? u.vars.map(v => ({
               rep: Math.max(1, v && v.rep != null ? v.rep : 1),
               count: Array.isArray(v && v.notes) ? v.notes.length : 0,
@@ -5186,6 +5197,7 @@ function buildHostContext(s) {
     meter_den: getSongMeter(s).den,
     meter_label: getSongMeter(s).label,
     bar_steps: getSongMeter(s).barSteps,
+    sub_types: window.S88SubTypes.LIST.map(({ id, name, tip }) => ({ id, name, tip })),
     beat_steps: getSongMeter(s).beatSteps,
     looper: M.looper || null,
     vcheck_item: ui.vcheck_open && ui.vcheck_idx < VCHECK_QUEUE.length ? VCHECK_QUEUE[ui.vcheck_idx] : null,
@@ -7797,7 +7809,7 @@ function neApplySubResizeMode(s, ti, pi, subIdx, newRect, mode, topLim) {
   const newLen = Math.max(1, newRect.len | 0);
   const ops = E.resizeSub(s, ti, pi, subIdx, newRect, topLim);
   if (!ops.length) return false;
-  if (mode === 'crop' || oldLen === newLen) {
+  if (mode === 'crop' || oldLen === newLen || subKind(u).own) {
     return Doc.dispatch(ops, { label: 'RESIZE SUB' });
   }
   const s1 = O.applyAll(s, ops);
@@ -8970,9 +8982,13 @@ async function dispatchAction(act, ev, el) {
       if (ui.editor && window.S88SubLines) window.S88SubLines.act(act, { song: s, ed: ui.editor, send: (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); }, say: showS88Toast, render: scheduleRender });
       return;
     }
+    case 'ne_sub_type': case 'ne_life': case 'ne_life_gen': case 'ne_life_keep': case 'ne_life_lab': case 'ne_life_hear': {
+      if (ui.editor) window.S88LifeKit.act(act, { song: s, ed: ui.editor, send: (ops, label) => { if (ops.length) Doc.dispatch(ops, { label }); }, say: showS88Toast, render: scheduleRender, hear: (t, n) => { if (!isPlaying()) previewNote(t, n); } });
+      return;
+    }
     case 'ne_sub_pick': {
       if (ui.editor) {
-        ui.editor.sel_sub = Math.max(0, Number(act.sub_idx || 0));
+        ui.editor.sel_sub = Math.max(0, Number(act.sub_idx || 0)); ui.editor.life_gen = 0;
         scheduleRender();
       }
       return;
@@ -20065,9 +20081,9 @@ function getLearnHost() {
       };
       for (const spec of trackSpecs) {
         if (!spec || !Array.isArray(spec.notes)) continue;
-        const ti = findTarget(!!spec.isDrum);
+        const ti = spec.track ?? findTarget(!!spec.isDrum);
         const len = Math.max(16, Math.ceil((spec.len || 64) / 16) * 16);
-        const newPat = { name: String(spec.name || label || 'LESSON').slice(0, 12), len, notes: clone(spec.notes) };
+        const newPat = { name: String(spec.name || label || 'LESSON').slice(0, 12), len, notes: clone(spec.notes), ...(spec.subs ? { subs: clone(spec.subs) } : {}) };
         const nextPats = (s.tracks[ti].patterns || []).concat([newPat]);
         const newIdx = nextPats.length - 1;
         ops.push(O.set(['tracks', ti, 'patterns'], nextPats));
@@ -20192,8 +20208,8 @@ function makeStudioHost() {
       saveUiStateSync();
       scheduleRender();
     },
-    commitNotes: (name, notes, len = 64) => {
-      lHost.loadPatternToTimeline([{ name, notes, len }], 'STUDIO ' + name);
+    commitNotes: (name, notes, len = 64, more) => {
+      lHost.loadPatternToTimeline([{ name, notes, len, ...more }], 'STUDIO ' + name);
     },
     sendImageToVideo: (dataUrl, name, dve) => {
       if (window.S88SysModules && window.S88SysModules.stopAll) window.S88SysModules.stopAll();
