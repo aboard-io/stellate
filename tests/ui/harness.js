@@ -97,7 +97,7 @@ function boot(opts = {}) {
     calls.push([cmd, ...args]);
     // (a long walk sends the song tens of thousands of times: only the last few songs sent are kept whole, or the heap
     // fills; the tests read the last one)
-    if (cmd === 'setSong') { const k = calls.length - 1; songsSent.push(k); if (songsSent.length > 20) { const old = songsSent.shift(); if (calls[old] && calls[old][0] === 'setSong') calls[old] = ['setSong', '(dropped)']; } }
+    if (cmd === 'setSong') { songsSent.push(calls[calls.length - 1]); if (songsSent.length > 20) { const old = songsSent.shift(); old[1] = '(dropped)'; } }
     if (H.replyOverride) { const v = H.replyOverride(cmd, args); if (v !== undefined) return v; }
     switch (cmd) {
       case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 4 };
