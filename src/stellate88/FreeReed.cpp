@@ -36,7 +36,7 @@ struct Tongue {
 };
 struct Bank {
     Tongue reeds[2];
-    float flow[2], target, pressure, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, hp, hpK, gain, drive, ring;
+    float flow[2], target, pressure, airRate, mix, mixT, rest, restT, thick, leak, kUp, kDown, size, grow, rate, share, kick, hiss, dc, dcy, dcr, hp, hpK, gain, drive, ring;
     int model;
     Biquad air, down, mouth;
     float mouthK;
@@ -72,7 +72,11 @@ void controlBank(Mem m, const Ctl& c, bool first) {
     s.hiss = float(FITP("hiss", fit(fitted::FREE_HISS)));
     s.mixT = c.posZ;
     s.rate = float(1 - s88m::exp(-1 / (.006 * c.sr)));
-    s.gain = 1.2f * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1));
+    // (soft notes are leaned into: recorded, 80 to 150 ms to speak at pp, 25 to 50 at ff; the lungs slower than the bellows)
+    const double lean = c.held ? (s.model == 1 || s.model == 3 ? 12 : 6) * double((1 - vel) * (1 - vel)) : 0;
+    s.airRate = float(1 - s88m::exp(-1 / (.0075 * (1 + lean) * c.sr)));
+    s.gain = 1.2f * float(s88m::pow(double(.32f + .864f * vel), FITP("lvlv", fit(fitted::FREE_LVLV)))) * (1 - .5f * clip(c.damping, 0, 1))
+        * float(s88m::exp(.11513 * FITP("even", fit(fitted::FREE_EVEN)) * s88m::log2(hz0 / 440))); // (the maker's voicing: dB an octave, so the keyboard is level)
     if (first) {
         s.radi.set(radiation::FREE_RAD[s.model], c.sr);
         s.air.bandpass(2600, .5, 1, c.sr);
@@ -95,7 +99,7 @@ float stepBank(Mem m, float pm) {
     auto& s = state<Bank>(m);
     s.mix += (s.mixT - s.mix) * s.rate;
     s.rest += (s.restT - s.rest) * s.rate;
-    s.pressure += (s.target - s.pressure) * s.rate * .8f;
+    s.pressure += (s.target - s.pressure) * s.airRate;
     const float p = clip(s.pressure, 0, 2.5f), root = std::sqrt(p);
     const float size = p > .02f ? s.size * root : 0.f; // (the swing grows as the root of the pressure over its threshold)
     const float n = s.noise.bi(), eddy = s.air.run(n);

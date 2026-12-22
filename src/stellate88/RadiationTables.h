@@ -28,7 +28,7 @@ constexpr Table FLUE_RAD[6] = { // flute, piccolo, recorder, panpipes, shakuhach
 };
 constexpr Table FREE_RAD[4] = { // accordion, harmonica, reedorgan, melodica
     { 0, 1.f, {  } },
-    { 0, 1.f, {  } },
+    { 6, 9.938f, { { 1, 198.2f, -8.33f, 0.7f }, { 2, 10200.f, 24.f, 0.7f }, { 0, 137.9f, -5.07f, 1.11f }, { 0, 777.f, -4.34f, 0.5f }, { 0, 3827.f, 6.43f, 1.37f }, { 0, 5748.f, 9.27f, 1.56f } } },
     { 0, 1.f, {  } },
     { 0, 1.f, {  } },
 };

@@ -87,17 +87,18 @@ constexpr float FLUE_TUNE[6][48] = {
 };
 
 // FREE (FreeReed.cpp): accordion, harmonica, reedorgan, melodica
-constexpr Line FREE_UV[4] = { { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f } };
-constexpr Line FREE_LVLV[4] = { { 0.5f, 0.5f }, { 0.5f, 0.5f }, { 0.5f, 0.5f }, { 0.5f, 0.5f } };
-constexpr Line FREE_REST[4] = { { 0.3f, 0.3f }, { 0.3f, 0.3f }, { 0.3f, 0.3f }, { 0.3f, 0.3f } };
-constexpr Line FREE_THICK[4] = { { 0.6f, 0.6f }, { 0.6f, 0.6f }, { 0.6f, 0.6f }, { 0.6f, 0.6f } };
-constexpr Line FREE_LEAK[4] = { { 0.03f, 0.03f }, { 0.03f, 0.03f }, { 0.03f, 0.03f }, { 0.03f, 0.03f } };
-constexpr Line FREE_SIZE[4] = { { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f }, { 1.f, 1.f } };
-constexpr Line FREE_GROW[4] = { { 0.12f, 0.12f }, { 0.12f, 0.12f }, { 0.12f, 0.12f }, { 0.12f, 0.12f } };
-constexpr Line FREE_MASS[4] = { { 16.f, 16.f }, { 16.f, 16.f }, { 16.f, 16.f }, { 16.f, 16.f } };
-constexpr Line FREE_CUT[4] = { { 3.f, 3.f }, { 3.f, 3.f }, { 3.f, 3.f }, { 3.f, 3.f } };
-constexpr Line FREE_HISS[4] = { { 0.05f, 0.05f }, { 0.05f, 0.05f }, { 0.05f, 0.05f }, { 0.05f, 0.05f } };
+constexpr Line FREE_UV[4] = { { 1.f, 1.f }, { 0.3623f, 0.3623f }, { 1.f, 1.f }, { 1.f, 1.f } };
+constexpr Line FREE_LVLV[4] = { { 0.5f, 0.5f }, { 1.121f, 1.121f }, { 0.5f, 0.5f }, { 0.5f, 0.5f } };
+constexpr Line FREE_REST[4] = { { 0.3f, 0.3f }, { 0.6294f, 0.6937f }, { 0.3f, 0.3f }, { 0.3f, 0.3f } };
+constexpr Line FREE_THICK[4] = { { 0.6f, 0.6f }, { 0.6126f, 0.6126f }, { 0.6f, 0.6f }, { 0.6f, 0.6f } };
+constexpr Line FREE_LEAK[4] = { { 0.03f, 0.03f }, { 0.1171f, 0.1171f }, { 0.03f, 0.03f }, { 0.03f, 0.03f } };
+constexpr Line FREE_SIZE[4] = { { 1.f, 1.f }, { 1.679f, 0.6388f }, { 1.f, 1.f }, { 1.f, 1.f } };
+constexpr Line FREE_GROW[4] = { { 0.12f, 0.12f }, { 0.308f, 0.308f }, { 0.12f, 0.12f }, { 0.12f, 0.12f } };
+constexpr Line FREE_MASS[4] = { { 16.f, 16.f }, { 37.57f, 1.f }, { 16.f, 16.f }, { 16.f, 16.f } };
+constexpr Line FREE_CUT[4] = { { 3.f, 3.f }, { 3.579f, 3.579f }, { 3.f, 3.f }, { 3.f, 3.f } };
+constexpr Line FREE_HISS[4] = { { 0.05f, 0.05f }, { 0.00876f, 0.01854f }, { 0.05f, 0.05f }, { 0.05f, 0.05f } };
 constexpr Line FREE_KICK[4] = { { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.1f, 0.1f }, { 0.1f, 0.1f } };
+constexpr Line FREE_EVEN[4] = { { 0.f, 0.f }, { -5.4f, -5.4f }, { 0.f, 0.f }, { 0.f, 0.f } };
 
 // ORGAN (Organ.cpp): flute, principal
 constexpr Line ORGAN_JG[2] = { { 2.f, 2.f }, { 3.f, 3.f } };
