@@ -816,6 +816,7 @@ window.S88App.splFiles = {
     "west200-cabinet",
     "west200-control",
     "west200-shapers",
+    "widgets",
     "writing"
   ],
   "wipes": [
@@ -1616,6 +1617,7 @@ window.S88App.splLibraries = {
   "ui-track-mix": {"funcs":{"_render_row_mix":["song_d","tr","ti","col","ctx"],"_render_drum_pad_rows":["song_d","tr","ti","st","col","ctx"],"_render_row_sound_mix":["song_d","tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "ui-track-sound": {"funcs":{"_render_sound_env_bays":["ti","col","pch","n9_op","op_env","is_mseg","atk_v","dec_v","sus_v","rel_v","menv_obj","fenv_is_mseg","fatk_v","fdec_v","fsus_v","frel_v","fenv_amt","fenv_lbl","key_v"],"_render_row_sound":["tr","ti","col","ctx"]},"fields":{},"uses":["ui-prim"]},
   "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument"]},
+  "widgets": {"funcs":{"knob":["key","label","low","high","initial"],"toggle":["key","label","initial"],"xypad":["key","xlabel","ylabel","x","y"],"stepgrid":["key","label","rows","initial"],"wavecube":["key","table","x","y","z"]},"fields":{"knob":["kind","key","label","low","high","value"],"toggle":["kind","key","label","value"],"xypad":["kind","key","label","xlabel","ylabel","value","x","y"],"stepgrid":["kind","key","label","rows","value"],"wavecube":["kind","key","label","table","value","x","y","z"]},"uses":["controls"]},
   "writing": {"funcs":{"fresh":["t"],"wordlen":["w","unit"],"wordnotes":["w"],"chorale":["lo","hi","text","unit"],"quality":["rest"],"changes":["t","text"],"bassline":["t","text","unit"],"groove":["t","lines"]},"fields":{},"uses":["course","notes","theory"]}
 };
 window.S88App.splMetadata = {

@@ -2192,6 +2192,18 @@
         "universal_gm_names"
       ]
     },
+    "widgets": {
+      "uses": [
+        "controls"
+      ],
+      "exports": [
+        "knob",
+        "stepgrid",
+        "toggle",
+        "wavecube",
+        "xypad"
+      ]
+    },
     "writing": {
       "uses": [
         "course",

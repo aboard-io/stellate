@@ -509,6 +509,7 @@ window.S88Web = {
   },
   // An engine of its own beside the project's, wavetables and all, for a lab that plays (the Drone Lab). Its sound goes
   // where the caller connects it. status: about 30 a second; failed: once, and the engine is gone.
+  // samples(): the sample ROM and the neural cards too (some 40 MB, so only when a song asks for them), once they are in
   /** @param {{ status?: (s: any) => void, failed?: (why: string) => void }} [o] */
   async engine(o = {}) {
     await window.S88Web?.ready();
@@ -528,7 +529,12 @@ window.S88Web = {
       else if (data.type === 'status' && o.status) o.status(JSON.parse(data.json));
     };
     ask({ type: 'tables', json, bytes }, [bytes]);
-    return { node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    const samples = async () => {
+      await window.S88Web?.banks?.();
+      if (roms.lib) { const b = roms.lib.buf.slice(0); await ask({ type: 'library', json: roms.lib.json, bytes: b }, [b]); }
+      for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
+    };
+    return { samples, node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;

@@ -6,6 +6,7 @@
 
 const CATEGORIES = [
   { id: 'all', label: 'ALL', badge: 'ALL' },
+  { id: 'docs', label: 'DOCS TO PLAY', badge: 'DOC' },
   { id: 'studios', label: 'STUDIOS & LABS', badge: 'APP' },
   { id: 'songs', label: 'SONGS & PIECES', badge: 'MUS' },
   { id: 'genres', label: 'GENRES', badge: 'GNR' },
@@ -445,7 +446,12 @@ function buildCatalog(sources) {
     });
   }
 
+  // 9. Documents with cells that run (ui/docs, doc-page.js)
+  byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
+    sub: d.cells + ' cells to run and change', about: d.about, path: 'docs/' + d.name + '.md', splCat: 'docs', tone: 'blue' }));
+
   const all = [
+    ...byCat.docs,
     ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
     ...byCat.racks, ...byCat.samples, ...byCat.pictures, ...byCat.manual,
   ];
@@ -474,6 +480,7 @@ function classifyAction(item) {
   if (item.kind === 'learn_studio') return 'workspace_learn_studio';
   if (item.kind === 'ear') return 'workspace_ear';
   if (item.kind === 'manual') return 'workspace_manual';
+  if (item.kind === 'doc') return 'workspace_doc';
   if (item.kind === 'cof') return 'open_cof';
   if (item.kind === 'song') return 'load_song';
   if (item.kind === 'components') return 'open_components';
@@ -497,11 +504,13 @@ const runtime = {
   workspace: null, // { type, id, title, badge, path, splCat }
   lastMountKey: '',
   manualChapter: 'machine',
+  docAt: '', // (the heading or the cell of the open document that the address names)
   genresCatalog: null,
   genresLoading: false,
 };
 
 function stopAll() {
+  if (root.S88DocPage) root.S88DocPage.stop();
   if (root.S88StudioLabs && root.S88StudioLabs.stopAll) root.S88StudioLabs.stopAll();
   if (root.S88StudioRunner && root.S88StudioRunner.stopAll) root.S88StudioRunner.stopAll();
   if (root.S88Eurorack && root.S88Eurorack.stopAll) root.S88Eurorack.stopAll();
@@ -528,7 +537,8 @@ function launchItem(item, host, container) {
   const act = classifyAction(item);
   if (act === 'workspace_lab' || act === 'workspace_room' || act === 'workspace_fux' ||
       act === 'workspace_course' || act === 'workspace_tutorial' || act === 'workspace_picture' || act === 'workspace_learn_studio' ||
-      act === 'workspace_ear' || act === 'workspace_manual') {
+      act === 'workspace_ear' || act === 'workspace_manual' || act === 'workspace_doc') {
+    if (act === 'workspace_doc') runtime.docAt = '';
     stopAll();
     runtime.workspace = {
       type: act,
@@ -652,6 +662,8 @@ function renderWorkspace(container, host) {
       { source: () => host.openInSystem('spl/pictures/' + ws.id + '.spl', ws.title, 'pictures', ws.id) });
   } else if (ws.type === 'workspace_ear') {
     mountEarTrainer(stage, host);
+  } else if (ws.type === 'workspace_doc' && root.S88DocPage) {
+    root.S88DocPage.mount(stage, ws.id, Object.assign({ at: runtime.docAt }, host && host.makeStudioHost ? host.makeStudioHost() : {}));
   } else if (ws.type === 'workspace_manual') {
     mountManualReader(stage, ws.id, host);
   }
@@ -762,6 +774,7 @@ function renderInspectorHtml(item, host) {
     if (a === 'apply_aging') return '▶ APPLY AGING';
     if (a === 'workspace_picture') return '▶ WATCH';
     if (a === 'workspace_manual') return '▶ READ CHAPTER';
+    if (a === 'workspace_doc') return '▶ OPEN';
     if (a === 'filter_samples') return 'OPEN CD SAMPLES';
     return '▶ OPEN / RUN';
   })();

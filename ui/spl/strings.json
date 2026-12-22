@@ -9591,6 +9591,7 @@
     "libraries/parts:273 fail",
     "libraries/parts:295 fail",
     "libraries/parts:307 fail",
+    "libraries/widgets:21 map:label",
     "racks/acid-pair:35 say",
     "racks/dnb-rig:54 say"
    ]
