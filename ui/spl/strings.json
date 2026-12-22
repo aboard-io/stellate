@@ -6461,7 +6461,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:190 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:189 map:title"
    ]
   },
   {
@@ -6918,6 +6918,13 @@
    "text": "Dial in resonant squelch",
    "at": [
     "studios/breaks-resample:27 step(goal)"
+   ]
+  },
+  {
+   "id": "2e71a77a3d",
+   "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center",
+   "at": [
+    "libraries/ui-sound-src:187 p_cube(tip)"
    ]
   },
   {
@@ -18855,13 +18862,6 @@
    ]
   },
   {
-   "id": "7a4541e764",
-   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them",
-   "at": [
-    "libraries/ui-sound-src:65 p_cube(tip)"
-   ]
-  },
-  {
    "id": "7a4734557f",
    "text": "A small radio's band and noise.",
    "at": [
@@ -21607,6 +21607,13 @@
    ]
   },
   {
+   "id": "8e46f38968",
+   "text": "Drag in the cube for X and Y, and past its edge for Z",
+   "at": [
+    "libraries/ui-prim:266 map:title"
+   ]
+  },
+  {
    "id": "8e49c79b04",
    "text": "I vi IV V",
    "at": [
@@ -22118,6 +22125,13 @@
    "text": "The vowel the string sings through: A, I, U, E, then O",
    "at": [
     "instruments/hammered-voice:12 control(tip)"
+   ]
+  },
+  {
+   "id": "91c28b8020",
+   "text": "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them",
+   "at": [
+    "libraries/ui-sound-src:65 p_cube(tip)"
    ]
   },
   {
@@ -27116,13 +27130,6 @@
    ]
   },
   {
-   "id": "b2becf50d6",
-   "text": "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center",
-   "at": [
-    "libraries/ui-sound-src:187 p_cube(tip)"
-   ]
-  },
-  {
    "id": "b2cef4f3d8",
    "text": "Invert Root",
    "at": [
@@ -31504,7 +31511,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:149 map:title"
+    "scores/schumann-the-wild-rider:148 map:title"
    ]
   },
   {
@@ -31709,13 +31716,6 @@
    "text": "Toggle L2 → Y",
    "at": [
     "libraries/ui-sound-src:60 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "d10efcbc3b",
-   "text": "Drag to sweep Wavecube X/Y (Shift: Z, Wheel: Z, Dbl-click: center)",
-   "at": [
-    "libraries/ui-prim:266 map:title"
    ]
   },
   {

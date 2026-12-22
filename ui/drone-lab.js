@@ -136,39 +136,26 @@ function plot(parent, label, paint, values) {
 function cube(parent, { label, axes, color, get, set, live, pane }) {
   const box = el(parent, 'div', 'dl-cube'), cvs = el(box, 'canvas', 'dl-cube-3d'), side = pane && el(box, 'canvas', 'dl-cube-pane');
   cvs.tabIndex = 0; cvs.setAttribute('role', 'group');
-  cvs.title = 'Drag in the cube: ' + axes[0] + ' and ' + axes[1] + '. Drag the rail: ' + axes[2] + '. Double-click: the middle';
+  cvs.title = 'Drag in the cube: ' + axes[0] + ' and ' + axes[1] + '. Pull past its edge, or drag the rail: ' + axes[2] + '. Double-click: the middle';
   const RAIL = 18;
-  const shape = (w, h) => { const cw = w - RAIL, edge = Math.max(14, Math.min((cw - 14) / 1.732, (h - 30) / 2)), sx = edge * 0.866, sy = edge * 0.5, cx = cw / 2, cy = h / 2;
-    return { cw, sx, sy, sz: edge, cx, cy, at: (x, y, z) => [cx + (x - y) * sx, cy + (x + y - 1) * sy - (z - 0.5) * edge] }; };
+  const Q = root.S88Cube, END = { top: 9, foot: 9 };
   const name = () => { const v = get(); cvs.setAttribute('aria-label', label + ': ' + axes.map((a, i) => a + ' ' + pct(v[i] * 100)).join(', ')); };
   let key = '';
   const paint = () => {
     const at = get(), now = (live && live()) || at, f = fit(cvs), next = [...at, ...now].map(v => v.toFixed(3)).join() + (f ? f.w + 'x' + f.h : '');
     const p2 = side && fit(side); if (p2 && (next !== key || pane.always)) { p2.g.fillStyle = '#FFF'; p2.g.fillRect(0, 0, p2.w, p2.h); pane(p2.g, p2.w, p2.h, at, now); }
     if (!f || next === key) return; key = next;
-    const { g, w, h } = f, S = shape(w, h), P = S.at, line = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
-    const c = [P(0, 0, 0), P(1, 0, 0), P(1, 1, 0), P(0, 1, 0), P(0, 0, 1), P(1, 0, 1), P(1, 1, 1), P(0, 1, 1)];
-    g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = '#B8B4A8'; g.lineWidth = 1.2; g.setLineDash([2, 2]); for (const [a, b] of [[0, 1], [0, 3], [0, 4]]) line(c[a], c[b]); g.setLineDash([]);
-    const z = now[2], q = [P(0, 0, z), P(1, 0, z), P(1, 1, z), P(0, 1, z)];
-    g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.globalAlpha = 0.2; g.fillStyle = color; g.fill(); g.globalAlpha = 1; g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
-    line(P(now[0], 0, z), P(now[0], 1, z)); line(P(0, now[1], z), P(1, now[1], z));
-    g.strokeStyle = '#111'; for (const [a, b] of [[1, 2], [2, 3], [4, 5], [5, 6], [6, 7], [7, 4], [1, 5], [2, 6], [3, 7]]) line(c[a], c[b]);
-    const o = P(...now), fl = P(now[0], now[1], 0); g.strokeStyle = '#4A4A44'; g.lineWidth = 1; g.setLineDash([2, 2]); line(o, fl); g.setLineDash([]);
-    if (live && now !== at) { const s = P(...at); g.strokeStyle = '#111'; g.lineWidth = 1.4; g.strokeRect(s[0] - 4, s[1] - 4, 8, 8); }
-    g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.8; g.fillRect(o[0] - 4.5, o[1] - 4.5, 9, 9); g.strokeRect(o[0] - 4.5, o[1] - 4.5, 9, 9);
-    g.font = '800 9px ' + FONT; g.fillStyle = '#111'; g.textAlign = 'left'; g.fillText(axes[1], 4, h - 4); g.textAlign = 'right'; g.fillText(axes[0], S.cw - 4, h - 4); g.fillText(axes[2], S.cw - 4, 10); g.textAlign = 'left';
-    const rx = S.cw + RAIL / 2, top = 9, bot = h - 9, ty = bot - z * (bot - top);
-    g.fillStyle = '#E8E5DC'; g.fillRect(S.cw, 0, RAIL, h); g.strokeStyle = '#111'; g.lineWidth = 1.5; line([S.cw, 0], [S.cw, h]); g.strokeStyle = '#8C887C'; g.lineWidth = 2; line([rx, top], [rx, bot]);
-    g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1.6; g.fillRect(rx - 6, ty - 4, 12, 8); g.strokeRect(rx - 6, ty - 4, 12, 8);
+    const { g, w, h } = f, cw = w - RAIL; g.fillStyle = '#FFF'; g.fillRect(0, 0, w, h);
+    Q.draw(g, Q.shape(cw, h, { padY: 30 }), { point: now, color, cross: true, size: 9, ghost: live && now !== at ? at : null });
+    g.font = '800 9px ' + FONT; g.fillStyle = '#111'; g.textAlign = 'left'; g.fillText(axes[1], 4, h - 4); g.textAlign = 'right'; g.fillText(axes[0], cw - 4, h - 4); g.fillText(axes[2], cw - 4, 10); g.textAlign = 'left';
+    Q.rail(g, cw, RAIL, h, now[2], END);
   };
   const put = v => { set(v.map(x => clamp(x, 0, 1))); name(); paint(); push(); };
   let drag = null;
-  const move = e => { const r = cvs.getBoundingClientRect(), S = shape(r.width, r.height), v = get(), px = e.clientX - r.left, py = e.clientY - r.top;
-    if (drag === 'rail') v[2] = (r.height - 9 - py) / (r.height - 18);
-    else { const u = (px - S.cx) / S.sx, t = (py - S.cy + (v[2] - 0.5) * S.sz) / S.sy; v[0] = (u + t + 1) / 2; v[1] = (t - u + 1) / 2; }
+  const move = e => { const r = cvs.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, v = get();
+    if (drag.rail) v[2] = Q.railAt(r.height, py, END); else { drag.v = Q.move(Q.shape(r.width - RAIL, r.height, { padY: 30 }), drag.v || v, px, py, drag.y); drag.y = py; v.splice(0, 3, ...drag.v); }
     put(v); };
-  cvs.onpointerdown = e => { if (e.button) return; e.preventDefault(); cvs.focus({ preventScroll: true }); cvs.setPointerCapture(e.pointerId); drag = e.clientX - cvs.getBoundingClientRect().left > cvs.clientWidth - RAIL - 4 ? 'rail' : 'cube'; move(e); };
+  cvs.onpointerdown = e => { if (e.button) return; e.preventDefault(); cvs.focus({ preventScroll: true }); cvs.setPointerCapture(e.pointerId); drag = { rail: e.clientX - cvs.getBoundingClientRect().left > cvs.clientWidth - RAIL - 4, v: null, y: null }; move(e); };
   cvs.onpointermove = e => { if (drag) move(e); };
   cvs.onpointerup = cvs.onpointercancel = () => { drag = null; };
   cvs.ondblclick = () => put([0.5, 0.5, 0.5]);

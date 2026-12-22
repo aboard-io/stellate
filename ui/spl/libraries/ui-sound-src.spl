@@ -62,7 +62,7 @@ def _render_sound_n9_bay(tr, ti, col, pch, sd, uml, n9_op, op_lets, op_let)
           p_btn("", "3D", _raw_mod_has(pch, "OP " + op_let + " TABLE Y") or _raw_mod_has(pch, "OP " + op_let + " TABLE Z") or _raw_mod_has(pch, "OP " + op_let + " DAMP"), "amber", "Toggle 3D Wavecube sweep", {do: "snd_n9_toggle_wave_sweep", track: ti, pad: 0, op: n9_op, core: 11}),
           p_btn("", "RND", false, "cyan", "Random 3D Wavecube", {do: "snd_n9_cube_random", track: ti, pad: 0, op: n9_op})
         ]),
-        p_cube(ti, 0, col, 212, 82, "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them", none, round(uml.cube_idx ?? 0))
+        p_cube(ti, 0, col, 212, 82, "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them", none, round(uml.cube_idx ?? 0))
       ])
     else
       let vec_on = round(uml.vec_on ?? 0) == 1
@@ -184,7 +184,7 @@ def _render_sound_cube_bay(ti, col, pch, cube_nm, cube_i)
         p_btn("", "Z", _raw_mod_has(pch, dz), "violet", "Toggle L3 → Wavecube Z LFO", {do: "snd_n9_cube_axis_mod", track: ti, pad: 0, op: 0, axis: "Z"}),
         p_btn("", "3D", _raw_mod_has(pch, dx) or _raw_mod_has(pch, dy) or _raw_mod_has(pch, dz), "amber", "Toggle 3D Wavecube LFO orbit (L1→X, L2→Y, L3→Z)", {do: "snd_n9_toggle_wave_sweep", track: ti, pad: 0, op: 0, core: 11})
       ]),
-      p_cube(ti, 0, col, 224, 92, "Drag the cube to blend (Shift: Y) · Drag or scroll the shapes to scan them · Dbl-click: center", none, cube_i)
+      p_cube(ti, 0, col, 224, 92, "Drag in the cube to blend, and past its edge for Z · Drag or scroll the shapes to scan them · Dbl-click: center", none, cube_i)
     ])
   return src_bay
 end

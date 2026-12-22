@@ -21,7 +21,7 @@ function mount(parent,{set,point,onMove,onCommit,live,preview,surface,modulation
   const status=document.createElement('output');
   view.append(status);
   if(surface)status.classList.add("ds-position");
-  let x=point[0],y=point[1],z=point[2],drag=null,grid,depth;
+  let x=point[0],y=point[1],z=point[2],drag=null,lastY=null,grid,depth;
   let original=true,dirty=false;
   if(nz>1){
     depth=window.S88Studio.infoSlider(view,axes[2],z,0,127,(value,quiet)=>{
@@ -104,12 +104,18 @@ function mount(parent,{set,point,onMove,onCommit,live,preview,surface,modulation
     if(!grid||drag!==e.pointerId)return;
     const r=canvas.getBoundingClientRect();
     if(nx>1)x=127*limit((e.clientX-r.left-grid.left)/grid.width);
-    if(ny>1)y=127*(1-limit((e.clientY-r.top-grid.top)/grid.height));
+    const raw=1-(e.clientY-r.top-grid.top)/grid.height, by=lastY===null?0:(lastY-e.clientY)/grid.height, past=raw-limit(raw);
+    if(ny>1)y=127*limit(raw);
+    if(nz>1&&by*past>0){ // (the map pulled on past its top or bottom: the slice above or below it)
+      z=127*limit(z/127+Math.sign(by)*Math.min(Math.abs(by),Math.abs(past)));
+      depth.setInfoValue(z);
+    }
+    lastY=e.clientY;
     edit();
   }
   canvas.onpointerdown=e=>{
     if(e.button||drag!==null)return;
-    e.preventDefault();canvas.focus({preventScroll:true});drag=e.pointerId;canvas.setPointerCapture(drag);move(e);
+    e.preventDefault();canvas.focus({preventScroll:true});drag=e.pointerId;lastY=null;canvas.setPointerCapture(drag);move(e);
   };
   canvas.onpointermove=move;
   canvas.onlostpointercapture=e=>{if(e.pointerId===drag){drag=null;commit();}};
