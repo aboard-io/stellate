@@ -18,6 +18,8 @@ const In levelIn { "level", "", 0, 1, 1, Rate::Audio, Curve::Lin, "How loud it i
 const In panIn { "pan", "", -1, 1, 0, Rate::Audio, Curve::Lin, "Left to right" };
 bool fail(std::string* why, const std::string& s) { if (why) *why = s; return false; }
 float finite(double v, double d) { return std::isfinite(v) ? float(v) : float(d); }
+// straight to 16 (24 dB over full), then bent, never past 32: a loop of cables saturates, a unit driven past sense is only loud
+float bend(float x) { const float a = std::fabs(x); return a <= 16 ? x : std::copysign(32 - 256 / a, x); }
 int sourceOf(const std::string& s) { for (int i = 0; i < S_COUNT; ++i) if (s == sourceNames[i]) return i; return -1; }
 // what a cable's amount of 1 does to an input: half its span when it goes both ways, all of it when it does not
 float spanOf(const In& i) { return i.curve == Curve::Lin && i.lo < 0 ? .5f : 1.f; }
@@ -508,7 +510,7 @@ void Runtime::run(int s) {
     bool ok = true;
     for (size_t i = 0; i < n; ++i) ok = ok && std::fabs(o[i]) < 1e5f;
     if (!ok) { q.u->reset(); q.dead = true; ++faults; for (float& x : q.out) x = 0; joints.touch(); return; } // (it alone falls silent)
-    for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : o[i];
+    for (size_t i = 0; i < n; ++i) q.out[i] = std::fabs(o[i]) < 1e-20f ? 0.f : bend(o[i]);
 }
 
 void Runtime::tick(float in, float& L, float& R) {
@@ -543,6 +545,7 @@ void Runtime::tick(float in, float& L, float& R) {
         const bool wide = P->slots[s].d->out.size() > 1 && P->slots[s].d->out[1].name[0] == 'o' && P->slots[s].d->out[1].name[1] == 't'; // ("other": the unit is stereo by itself)
         l += q.out[0] * g * (1 - p); r += (wide ? q.out[1] : q.out[0]) * g * (1 + p);
     }
+    l = bend(l); r = bend(r);
     ++clock;
     const float a = std::max(std::fabs(l), std::fabs(r)); peak = a > peak ? a : peak * .9997f;
     if (src[S_GATE] == 0 && !side) { bool over = true; for (const St& q : st) if (q.mine && q.awake && !q.dead && !q.u->done()) { over = false; break; } if (over) tail = std::max(0.f, tail - float(1 / (.006 * sr))); }
