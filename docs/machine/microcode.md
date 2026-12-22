@@ -35,8 +35,8 @@ With no `automation`, a knob's move glides across the block. With `"step"` it is
 |---|---|
 | 1 | the first set of instructions |
 | 2 | KNOTE, the filters, oscillators and tables, the instructions the ported inserts need, the KEY, the clock, the bands, 128 K registers |
-| 3 | spectra and convolution (49.6) |
-| 4 | SAMPLE regions, 16 knobs, 8 lines, larger programs (section 72), and rates other than x2 (section 75) |
+| 3 | spectra and convolution ([49.6](#496-spectra-and-convolution)) |
+| 4 | SAMPLE regions, 16 knobs, 8 lines, larger programs ([section 72](#72-sample-regions-and-version-4)), and rates other than x2 ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)) |
 
 The compiler writes the lowest version a program needs. An engine refuses a program of a version it does not know, and an instruction from a later version than the program names.
 
@@ -80,7 +80,7 @@ The price is a sum:
 - Every other instruction has its own price, listed below. The bank instructions are priced by the band, and the spectra by their size.
 - The first 6.4 seconds of delay line are free. Each further 0.4 second costs one cycle.
 - An instruction in a SAMPLE region costs 2 more, K instructions included.
-- Instructions between BUP and BDOWN cost more, or less, with the rate (section 75).
+- Instructions between BUP and BDOWN cost more, or less, with the rate ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)).
 - A native block costs what its insert costs.
 
 All of a song's sends and inserts share the engine's DSP capacity: 1536 cycles, and 1536 more for each group. An insert that does not fit is bypassed (`dspLoad` in `src/stellate88/Model.cpp`).
@@ -90,13 +90,13 @@ All of a song's sends and inserts share the engine's DSP capacity: 1536 cycles, 
 | place | how |
 |---|---|
 | an insert | type `USER`, with `prog` the design's place in `song.micro`. A track, a group, a drum pad and a loop of the Loss Studio can each hold one |
-| a voice | a TABLE operator plays the design's print, or the design itself LIVE (section 52) |
+| a voice | a TABLE operator plays the design's print, or the design itself LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)) |
 | a mangle | type `USER` in a pattern's or an operator's chain. It is a program of its own kind, for notes |
-| a picture | the video designs have their own instructions and are told in section 43 |
+| a picture | the video designs have their own instructions and are told in [section 43](video.md#43-the-vse-88-the-video-chip) |
 
 The three sends do not take a program. Put one on a group, or on a track of its own.
 
-The insert's MIX sets how much of the program is heard. In the Studio and on the machine's mixer, a USER insert shows the name and the knobs its design gives. P1 to P4 and MIX can be moved by routes and lanes, and so can P5 to P16 (section 73).
+The insert's MIX sets how much of the program is heard. In the Studio and on the machine's mixer, a USER insert shows the name and the knobs its design gives. P1 to P4 and MIX can be moved by routes and lanes, and so can P5 to P16 ([section 73](#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions)).
 
 A program that changes while it plays is made ready off the audio thread, then faded in. A value that stops being a number is set back to 0. An output that is not a number becomes silence, and the output is held within 12 dB over full scale.
 
@@ -217,7 +217,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | VMIX | 1, or 2 in stereo | adds the bands back, each with its own pan in stereo |
 | VLANE | 2 in all | takes one band |
 
-**Regions, rates and native blocks.** SAMPLE and END are section 72. BUP and BDOWN are section 75. NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
+**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
 
 ### The DESIGN page
 
@@ -303,7 +303,7 @@ It is one of two kinds. One changes notes and runs once for each note. The other
 
 It can read the note, its velocity, start and length, its place among the bar's notes and their count, the accent, the bar, the steps in a bar, the chord's root, the copy, and four settings from 0 to 127. Its dice give the same answers each time a bar plays. On notes played live only a changing mangle works, and it can move a note later but never earlier.
 
-Section 55 writes the same program as text.
+[Section 55](#55-mangles-written-in-spl) writes the same program as text.
 
 ### How it is tested
 
@@ -359,11 +359,11 @@ The racks are scripts in `ui/spl/racks/`, and each runs from an empty machine. `
 | `racks` | the rack's own words, and a first set of modules |
 | `east` | East Coast modules: bright waves cut by filters |
 | `west` | West Coast modules: folded waves and low-pass gates |
-| `cabinet`, `cabinet-filters`, `cabinet-control` | the numbered East Coast panels (49.7) |
-| `cabinet-systems` | whole East Coast cabinets (49.8) |
-| `west200`, `west200-shapers`, `west200-control` | the numbered West Coast panels (49.10) |
-| `west200-cabinet` | a whole West Coast cabinet (49.11) |
-| `sideband` | the frequency shifter both schools share (49.12) |
+| `cabinet`, `cabinet-filters`, `cabinet-control` | the numbered East Coast panels ([49.7](#497-the-cabinet-modules)) |
+| `cabinet-systems` | whole East Coast cabinets ([49.8](#498-the-cabinet-systems)) |
+| `west200`, `west200-shapers`, `west200-control` | the numbered West Coast panels ([49.10](#4910-the-west-200-modules)) |
+| `west200-cabinet` | a whole West Coast cabinet ([49.11](#4911-the-west-200-cabinet)) |
+| `sideband` | the frequency shifter both schools share ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
 
 A comment `# @module` over a function puts it on the ADD MODULE list, with its name and the settings it starts with. `design.module lib="east" fn="oscillator"` adds one to the rack that is open (`ui/os/app/modular.js`).
 
@@ -420,7 +420,7 @@ The frame instructions work on a spectrum, a picture of the sound's frequencies 
 | FVOCODE | 20 | gives one spectrum the shape of another |
 | CONV | 40, and for more than 64 points 70 more and 3 a partition of 64 | the sound through an impulse, with no delay |
 
-A sound that goes through an IFFT comes out one frame late. The engine counts that delay and holds the other tracks back to match (section 69).
+A sound that goes through an IFFT comes out one frame late. The engine counts that delay and holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)).
 
 CONV's impulse is a sample of the library by name, or one of the machine's own: `@HOLLOW ROOM`, `@SHEET`, `@COIL`, `@BOX 1X12` and `@BOX 4X12`. A program can use 50 ms of it.
 
@@ -451,7 +451,7 @@ On DESIGN, `design.view value=1` draws a sound design as a rack. A rack that say
 | `design.rackWide` | the whole width of the page |
 | `design.rackFind` | goes to a module by name, or by part of a name |
 | `design.rackTake` | takes a cable from an output, to plug in next |
-| `design.rackLook` | picks the colours (49.12) |
+| `design.rackLook` | picks the colours ([49.12](#4912-colours-drift-and-the-frequency-shifter)) |
 
 These change only the view, apart from the colours, which the rack keeps. On LO-RES a rack is a list of modules, each opened to its knobs and jacks.
 
@@ -558,11 +558,11 @@ For each sample, the region takes in the blocks it only reads, runs its instruct
 - SAMPLE costs 4 cycles, END nothing, and each instruction inside 2 more than its price.
 - Inside there can be no other region, NATIVE, BUP or BDOWN, BSLIDE, KEY or clock, bank or spectrum.
 - A line belongs to the region or to the rest of the program, never both.
-- A program with a region does not play LIVE (section 52).
+- A program with a region does not play LIVE ([section 52](#52-live-a-voice-design-run-as-the-note-sounds)).
 
 On DESIGN, the node Z1 is one sample late. A loop of cables through a Z1 compiles to a region holding the nodes of the loop, and the rest runs in chunks before and after it.
 
-Version 4 also gives the larger limits in section 49: 16 knobs, 192 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
+Version 4 also gives the larger limits in [section 49](#49-the-dsp-88s-microcode): 16 knobs, 192 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
 
 [ZDF Filter](../../ui/spl/effects/filter/zdf-filter.spl) and [Plucked String](../../ui/spl/effects/string/plucked-string.spl) are regions written in SPL. Tested by `tests/s88micro.cpp` and `tests/microops.test.mjs`.
 
@@ -576,7 +576,7 @@ These nodes stand for one instruction each:
 |---|---|---|
 | CLOCK | BCLOCK | a ramp over BEATS, locked to the bar. HOLD stops it with the song |
 | FEEDBACK | DLOOP | a delay fed back on itself and damped. TAP 1 gives the echo alone |
-| UP, DOWN | BUP, BDOWN | the nodes between them run at another rate (section 75) |
+| UP, DOWN | BUP, BDOWN | the nodes between them run at another rate ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)) |
 | TABLE | TREAD | MODE 0 a wave read by a phase, MODE 1 a curve to shape a signal |
 | BANK | VBANK | a signal as bands. STEEP doubles the slope |
 | ENVS | VENV | each band's level, with RISE and FALL in ms |
@@ -714,7 +714,7 @@ effect "BITE"
 end
 ```
 
-What is inside costs 2, 4 or 8 times as much, and the trip up and down has its own price (section 75). A `state` for the part goes on its first lines. `sr` is the higher rate there.
+What is inside costs 2, 4 or 8 times as much, and the trip up and down has its own price ([section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead)). A `state` for the part goes on its first lines. `sr` is the higher rate there.
 
 Lines, the song's clocks, `glide`, `slideKnob`, `noiseHz` and `noiseBlock` stay outside. Filters, `lag`, `follow` and `phaseHz` work inside.
 
@@ -778,8 +778,8 @@ An ELLIPTIC asked for too much says `TOO SHARP: LESS ORDER, RIPPLE OR STOP`.
 
 [Steep Band](../../ui/spl/effects/filter/patch-steep-band.spl), [Bass Split](../../ui/spl/effects/drive/patch-bass-split.spl) and [Orbit](../../ui/spl/effects/modulation/patch-orbit.spl) are built from these.
 
-**Look-ahead.** A program that delays its track on purpose says so in `late`: a fixed number of samples, up to 256, or a knob's range in ms, up to 50. The engine then holds the other tracks back to match (section 69). [Look Comp](../../ui/spl/effects/dynamics/look-comp.spl) hears the loud part before it arrives and has the gain down in time. In a block, `lookahead` writes this for you.
+**Look-ahead.** A program that delays its track on purpose says so in `late`: a fixed number of samples, up to 256, or a knob's range in ms, up to 50. The engine then holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)). [Look Comp](../../ui/spl/effects/dynamics/look-comp.spl) hears the loud part before it arrives and has the gain down in time. In a block, `lookahead` writes this for you.
 
-**Presets of the library's inserts.** Presets for the inserts told in section 71 are in `ui/spl/presets/inserts/inserts.spl`. An insert's `gain`, -24 to 24 dB, trims these inserts so that each preset is as loud as the sound going in. `s88level inserts --write` measures the trims into `tools/levels.json`, and `--check` checks them (`tools/level_presets.cpp`).
+**Presets of the library's inserts.** Presets for the inserts told in [section 71](mix.md#71-the-effects-library) are in `ui/spl/presets/inserts/inserts.spl`. An insert's `gain`, -24 to 24 dB, trims these inserts so that each preset is as loud as the sound going in. `s88level inserts --write` measures the trims into `tools/levels.json`, and `--check` checks them (`tools/level_presets.cpp`).
 
 Tested by `tests/s88micro.cpp`, `tests/microops.test.mjs`, `tests/micro.test.mjs` and, for the delay, `tests/s88pdc.cpp`.

@@ -60,7 +60,7 @@ The song version is 4, in `v`. `S.migrate` in the schema and `migrateSong` in th
 | no version | taken as version 2; version 1 is not read |
 | 2 | clips become scenes and sections; the track's mangles are copied to each of its patterns; a pattern's one lane, a track's one insert and the song's one chord line become the first of a list |
 | 3 | a MANGLE operator's chain moves to the operator on its left, and its socket is OFF |
-| more than 8 tracks | folded into 8 (22.1) |
+| more than 8 tracks | folded into 8 ([22.1](#221-eight-tracks)) |
 | older names | read under the current ones: sound types, effects, destinations, sample and preset names |
 
 The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold` and `tests/fixtures/names.json`. `tests/ui/kernel.js` checks the screen's side and `tests/s88arrange.cpp` the engine's.
@@ -80,13 +80,13 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `key` | int | 0 to 11 | 0 | C is 0 |
 | `scale` | name | below | MINOR | |
 | `meter` | object | `num` 1 to 32, `den` 1, 2, 4, 8, 16 | 4/4 | how the Studio rules its grid and staff; the engine's bar is always 16 sixteenths |
-| `tuning` | object | section 40 | equal | |
+| `tuning` | object | [section 40](#40-tunings) | equal | |
 | `master` | number | 0 to 100 | 85 | the main level |
 | `tracks` | list | 1 to 8 | | |
-| `scenes`, `sections`, `curScene` | lists, int | 1 to 64, 0 to 512, 0 to 63 | | section 11 |
+| `scenes`, `sections`, `curScene` | lists, int | 1 to 64, 0 to 512, 0 to 63 | | [section 11](#11-scenes-and-sections) |
 | `progs` | list | 1 to 64 | one | the chord sequences, below |
 | `fx`, `fxOrder`, `fxPin` | lists, 0 or 1 | 3 slots | | the send effects, below |
-| `perform` | object | `smooth`, `stutter`, `stutterLen` 0 to 4 | STEP, 0, 2 | section 5 |
+| `perform` | object | `smooth`, `stutter`, `stutterLen` 0 to 4 | STEP, 0, 2 | [section 5](#5-perform) |
 | `seed` | int | 0 to 1e9 | 1 | the dice of chances and mangles |
 | `tables` | list | 64 | | drawn wavetables: `name`, up to 64 `frames`, `dims` |
 | `cubes`, `sampleLoops` | list, map | 16 cubes | | recorded cubes and the loop points of samples; see [the cube](../CUBE.md) |
@@ -96,13 +96,13 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `machine` | object | | | the cards and the converter, below |
 | `mix` | object | | | the master strip, below |
 | `groups` | list | 4 | | group buses, below |
-| `zones`, `loops` | lists | 8, 4 | | key zones (section 59), the looper (section 61) |
+| `zones`, `loops` | lists | 8, 4 | | key zones ([section 59](singing-and-samples.md#59-key-zones)), the looper ([section 61](recording.md#61-the-looper)) |
 | `remix` | object | | | the transition played by hand, below |
 | `lossDry`, `loss` | number, list | 0 to 100, 4 | 100, none | the desk's codec loss sends |
 | `automation` | list | 64 | | curves the length of the arrangement, below |
-| `video` | object | section 43 | | |
+| `video` | object | [section 43](video.md#43-the-vse-88-the-video-chip) | | |
 | `band` | any | | null | what the composer made the song from |
-| `fold` | list | | | what the eight track fold did (22.1) |
+| `fold` | list | | | what the eight track fold did ([22.1](#221-eight-tracks)) |
 
 The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG and CHROMATIC. The engine reads a song with no scale at all as MAJOR.
 
@@ -110,7 +110,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 | Field | Values | Default | Meaning |
 | --- | --- | --- | --- |
-| `expanded` | 0, 1, 2 | 0 | PERIOD, EXPANDED, ULTRA (section 45) |
+| `expanded` | 0, 1, 2 | 0 | PERIOD, EXPANDED, ULTRA ([section 45](#45-the-expanded-card-and-memory)) |
 | `gm`, `archive` | 0, 1 | 0 | the ROM cards that are in |
 | `dac` | PERIOD, CLEAN, 8-BIT | CLEAN | the converter |
 | `dsp` | B, C | B | the revision of the effects |
@@ -130,7 +130,7 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 Echo times are 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other rates run from 4 BARS to 1/32. `fxOrder` is the order the three slots run in.
 
-`groups`, one bus: `name`, `level` 0 to 100 (80), `pan`, `out` 0 to 4, `sends`, `sendPre`, `mute`, `solo`, up to three `inserts`, an `eq`, and `fbLoop` 0 to 100. Section 35 has the desk.
+`groups`, one bus: `name`, `level` 0 to 100 (80), `pan`, `out` 0 to 4, `sends`, `sendPre`, `mute`, `solo`, up to three `inserts`, an `eq`, and `fbLoop` 0 to 100. [Section 35](mix.md#35-the-mixer-strips-groups-and-sends) has the desk.
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
@@ -146,12 +146,12 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `mode` | 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO | 0 | |
 | `patch` | a patch | | the track's sound |
 | `kit` | patches, 8 used | | a drum track's pads |
-| `sounds` | up to 15 | | more sounds a section can choose (22.1) |
+| `sounds` | up to 15 | | more sounds a section can choose ([22.1](#221-eight-tracks)) |
 | `phase` | 0 or 1 | 0 | turn the track's polarity over |
 | `level`, `pan`, `width` | 0 to 100; -100 to 100; 0 to 200 | 80, 0, 100 | |
 | `sends`, `sendPre` | three, 0 to 100; three 0 or 1 | 0 | to the effect slots, after or before the fader |
 | `mute`, `solo` | 0 or 1 | 0 | |
-| `padMute`, `padSolo` | 0 to 255 | 0 | a bit a pad (section 23) |
+| `padMute`, `padSolo` | 0 to 255 | 0 | a bit a pad ([section 23](#23-pad-mute-and-solo)) |
 | `patterns`, `cur` | 1 to 64; a number | one, 0 | the patterns, and the one in hand |
 | `div` | 0 to 4: 1/8, 1/16, 1/32, 1/8 T, 1/16 T | 1 | how long a step is |
 | `groove`, `human` | -100 to 100; 0 to 100 | 0 | push or drag; loosen the timing |
@@ -162,17 +162,17 @@ A song has one to eight tracks. The Studio and the machine show the same ones.
 | `eq` | | flat | below |
 | `out` | 0 to 4 | 0 | the main mix, or a group |
 | `dac` | SONG, PERIOD, CLEAN, 8-BIT | SONG | |
-| `tuning` | section 40 | the song's | |
-| `para`, `paraTrig` | OFF, PARA, DIVIDE; ANY, FIRST | OFF | many oscillators into one filter; POLY only (section 65) |
-| `place` | `render`, `az`, `el`, `dist` .5 to 50, `doppler`, `air` | OFF | a place in space (section 67) |
+| `tuning` | [section 40](#40-tunings) | the song's | |
+| `para`, `paraTrig` | OFF, PARA, DIVIDE; ANY, FIRST | OFF | many oscillators into one filter; POLY only ([section 65](voices.md#65-paraphonic-many-oscillators-one-filter)) |
+| `place` | `render`, `az`, `el`, `dist` .5 to 50, `doppler`, `air` | OFF | a place in space ([section 67](mix.md#67-place-a-track-in-the-space-around-you)) |
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | AUTO | what SMART MIX takes it for |
 | `snap` | 0 or 1 | 1 | keep written notes in the scale |
 | `lang`, `wordsFrom` | EN, LA, JA; -1 or a track | EN, -1 | the singer's language; sing another track's words |
 | `midiCh`, `midiPort` | 0 to 16, 0 to 4 | its number, 0 | what comes in; 0 is any |
 | `midiOutCh`, `midiLocal` | 1 to 16; 0 or 1 | 1, 1 | what goes out, and whether it sounds here too |
 | `vecOn`, `vecX`, `vecY`, `vecOrbit` | 0 or 1; 0 to 100; 0 to 3 | 0, 50, 50, 0 | the vector stick over the operators |
-| `vid` | 0 to 4 | 0 | the video channel it drives (section 43) |
-| `clips` | up to 256 | | an AUDIO track's clips: `media`, `at`, `from`, `len`, `loops`, fades, `gain`, `lock`, `bpm` (section 44) |
+| `vid` | 0 to 4 | 0 | the video channel it drives ([section 43](video.md#43-the-vse-88-the-video-chip)) |
+| `clips` | up to 256 | | an AUDIO track's clips: `media`, `at`, `from`, `len`, `loops`, fades, `gain`, `lock`, `bpm` ([section 44](recording.md#44-the-audio-track-and-the-recorder)) |
 
 An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `on`, `mode`, and where the type uses them `steps` (a 16 step gate), `key` and `keyPad` (the track and pad that key it), `keyHp`, `prog` (a design from `song.micro`) and `fir`. An `eq` is `on`, `low`, `mid`, `high` and their frequencies `lowF`, `midF`, `highF`, `midQ` and `cut`, each 0 to 127. A gain of 64 is flat, 0 is -15 dB and 127 is +15 dB.
 
@@ -184,9 +184,9 @@ An insert is `type`, `p` (up to 16 controls, 0 to 100), `mix` 0 to 100 (100), `o
 | `len` | 1 to 256 steps | 16 | |
 | `padSteps` | eight, 0 to 256 | 0 | a pad's own length on a drum track; 0 is the pattern's |
 | `notes` | up to 4096 | | |
-| `mangles` | 8 are played | | section 4 |
+| `mangles` | 8 are played | | [section 4](#4-mangles) |
 | `lanes` | up to 32 | | below |
-| `subs` | up to 8 | | section 19 |
+| `subs` | up to 8 | | [section 19](#19-subs) |
 
 A pad with its own length keeps its own count from the start of the section, so a 3 step hat runs against a 16 step kick.
 
@@ -218,7 +218,7 @@ A lane is a row of values beside the notes, one a step, that moves one thing. A 
 | `steps` | 0 to 256 | 0 | its own length; 0 is the pattern's |
 | `shape`, `intensity` | below | STEP, 50 | |
 
-`dst` is any destination of section 15, `VELOCITY`, `MANGLE <i> <control>` for a mangle's control, or a playing gesture. The gestures are WIND BREATH, EMBOUCHURE, WIND TONGUE, SLIDE, WIND GROWL, FLUTTER, BRASS MUTE, VIBRATO, SUSTAIN PEDAL, SOSTENUTO, SOFT PEDAL, BOW PRESSURE, BOW SPEED, CONTACT POINT, CONTACT DAMPING, REED BANK, REED GAP, HAND STRIKE, HEAD PRESSURE, HAND ROLL, SHAKE ENERGY, HAMMER STRIKE, STRING PLUCK, CONTACT HARDNESS and PICKUP POSITION. A value of 64 or more on SUSTAIN PEDAL holds the notes.
+`dst` is any destination of [section 15](#15-everything-modulatable), `VELOCITY`, `MANGLE <i> <control>` for a mangle's control, or a playing gesture. The gestures are WIND BREATH, EMBOUCHURE, WIND TONGUE, SLIDE, WIND GROWL, FLUTTER, BRASS MUTE, VIBRATO, SUSTAIN PEDAL, SOSTENUTO, SOFT PEDAL, BOW PRESSURE, BOW SPEED, CONTACT POINT, CONTACT DAMPING, REED BANK, REED GAP, HAND STRIKE, HEAD PRESSURE, HAND ROLL, SHAKE ENERGY, HAMMER STRIKE, STRING PLUCK, CONTACT HARDNESS and PICKUP POSITION. A value of 64 or more on SUSTAIN PEDAL holds the notes.
 
 The commands are `lane.add`, `lane.set`, `lane.line`, `lane.play`, `lane.length`, `lane.shape`, `lane.intensity`, `lane.randomize` and the rest of `node tools/spl.js --commands lane.`.
 
@@ -243,7 +243,7 @@ A patch is a sound: up to four operators, an algorithm that wires them, a filter
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
 | `algo` | 0 to 11 | 11 | below |
-| `filter`, `fshape` | 0 to 40; 0 to 127 | 1 (LOW 12), 64 | the type (section 50) and its extra control |
+| `filter`, `fshape` | 0 to 40; 0 to 127 | 1 (LOW 12), 64 | the type ([section 50](voices.md#50-the-filter-library)) and its extra control |
 | `cut`, `res`, `drive`, `grit` | 0 to 127 | 110, 10, 0, 0 | |
 | `keytrack` | 0 to 100 | 30 | how much the cutoff follows the key |
 | `fenv`, `menv` | -127 to 127; an envelope | 0 | how much MOD ENV opens the filter |
@@ -255,10 +255,10 @@ A patch is a sound: up to four operators, an algorithm that wires them, a filter
 | `slop` | 0 to 100 | 15 | how far the voices drift apart |
 | `level`, `gain` | 0 to 127; -24 to 24 dB | 90, 0 | |
 | `lfo` | up to 4 | | |
-| `mod` | up to 32 | | the routes (section 15) |
+| `mod` | up to 32 | | the routes ([section 15](#15-everything-modulatable)) |
 | `paths` | up to 4 | | drawn paths that move three things at once |
-| `drv` | | none | the music driver (section 24) |
-| `chip` | | none | chip voices and macros (section 63) |
+| `drv` | | none | the music driver ([section 24](#24-the-music-driver)) |
+| `chip` | | none | chip voices and macros ([section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer)) |
 | `speech` | `rate`, `size` 10 to 400, `vib`, `glide` | 100, 100, 30, 35 | |
 
 Fields for the body, the board, the player and the microphones belong to the modelled instruments; see [the model kit](../MODEL_KIT.md).
@@ -280,7 +280,7 @@ The algorithms, where `A>B` means A modulates B:
 | 10 | CHAIN AND CARRIER | A>B>C heard, D heard |
 | 11 | LAYER | all four heard |
 
-An envelope is `a`, `d`, `r` 0 to 60000 ms (2, 400, 300) and `s` 0 to 100 (80). It can be drawn as up to 16 points instead (section 64). MOD ENV starts at 5, 300, 0 and 300.
+An envelope is `a`, `d`, `r` 0 to 60000 ms (2, 400, 300) and `s` 0 to 100 (80). It can be drawn as up to 16 points instead ([section 64](voices.md#64-mseg-an-envelope-drawn-as-points)). MOD ENV starts at 5, 300, 0 and 300.
 
 An LFO is `shape` (SINE, TRIANGLE, SAW UP, SAW DOWN, SQUARE, PULSE, SAMPLE&HOLD, SMOOTH RANDOM, STEPS, BOUNCE, EXPO RISE, DRAWN, GLIDE S&H, CUBE), `rate` -64 to 127 (50), `div` 0 to 20 to lock it to the tempo, `phase` 0 to 360, `delay` up to 10000 ms, `retrig` (1), `uni`, `depth` (100) and `glide`.
 
@@ -288,7 +288,7 @@ An LFO is `shape` (SINE, TRIANGLE, SAW UP, SAW DOWN, SQUARE, PULSE, SAMPLE&HOLD,
 
 | Field | Range | Default | Meaning |
 | --- | --- | --- | --- |
-| `type` | OFF, OSC, FM, TABLE, PD, PLUCK, SAMPLE, VOICE, DRUM, PHYS, ADD, SPECTRA, VECTOR, SPLICE, SHAPER, FORMANT, CHAOS, FM6, FM4, PIANO, WIND, BRASS, BUILT, GUITAR | OFF | section 57 has the later kinds |
+| `type` | OFF, OSC, FM, TABLE, PD, PLUCK, SAMPLE, VOICE, DRUM, PHYS, ADD, SPECTRA, VECTOR, SPLICE, SHAPER, FORMANT, CHAOS, FM6, FM4, PIANO, WIND, BRASS, BUILT, GUITAR | OFF | [section 57](voices.md#57-the-kinds-of-synthesis-past-drum) has the later kinds |
 | `wave` | 0 to 38 | 0 | the wave, shape or model of the type |
 | `pos`, `posY`, `posZ` | 0 to 127 | by type | the type's three main controls, or the place in a table |
 | `table`, `sample` | names | | |
@@ -304,11 +304,11 @@ An LFO is `shape` (SINE, TRIANGLE, SAW UP, SAW DOWN, SQUARE, PULSE, SAMPLE&HOLD,
 | `morph` | up to 16 stages, each 0 to 60000 ms | off | moves through a table: ONCE, LOOP, BACK AND FORTH, or by an envelope |
 | `slice`, `start`, `rev`, `root`, `slices` | | | how a SAMPLE is cut and played |
 | `rrMode` | ONE SAMPLE, ROUND ROBIN, RANDOM, VARY | ROUND ROBIN | which take of a sample plays |
-| `interp`, `codec`, `xfade` | 0 to 3; 0 to 4; 0 to 1000 | 2, 0, 0 | section 62 |
-| `mangles` | 0 to 2 | | the operator's own mangles (section 30) |
+| `interp`, `codec`, `xfade` | 0 to 3; 0 to 4; 0 to 1000 | 2, 0, 0 | [section 62](voices.md#62-the-vintage-sample-path) |
+| `mangles` | 0 to 2 | | the operator's own mangles ([section 30](voices.md#30-mangle-tabs-an-operator-with-its-own-notes)) |
 | `out` | 0 to 4 | 0 | |
 
-The singer's fields are in section 21. The table drive (`drive`, `path`, `wrapX`, `originX` and theirs) is in [the cube](../CUBE.md).
+The singer's fields are in [section 21](singing-and-samples.md#21-the-singing-voice). The table drive (`drive`, `path`, `wrapX`, `originX` and theirs) is in [the cube](../CUBE.md).
 
 ### Drum pad
 
@@ -384,7 +384,7 @@ The code is `src/stellate88/Tempo.h` and `Tempo.cpp`, and `M.tempoMap` in `ui/mo
 
 ## 4. Mangles
 
-A mangle writes notes or changes them. A pattern has a chain of them, played left to right. A generator adds notes. A rewriter works on what comes to it. An operator can have a chain of its own (section 30).
+A mangle writes notes or changes them. A pattern has a chain of them, played left to right. A generator adds notes. A rewriter works on what comes to it. An operator can have a chain of its own ([section 30](voices.md#30-mangle-tabs-an-operator-with-its-own-notes)).
 
 A mangle is `type`, `on`, its controls in `p`, and for some a `text`, `lanes` or `prog`. The defaults are in brackets.
 
@@ -434,7 +434,7 @@ mangle.add type="ARP"
 mangle.param i=0 k="oct" value=2
 ```
 
-The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. Chains are edited on the machine. A mangle of your own is written in SPL (section 55) or drawn on DESIGN (section 49), and plays as USER.
+The commands are `mangle.add`, `mangle.param`, `mangle.bypass`, `mangle.left`, `mangle.right`, `mangle.remove`, `mangle.select` and `mangle.saveSet`. Chains are edited on the machine. A mangle of your own is written in SPL ([section 55](microcode.md#55-mangles-written-in-spl)) or drawn on DESIGN ([section 49](microcode.md#49-the-dsp-88s-microcode)), and plays as USER.
 
 The code is `src/stellate88/Mangles.cpp`, whose table is `M.MANGLES` on the screen. The tests are `tests/mangle.test.mjs`, `tests/ui/mangles.js` and, for an operator's chain, `tests/s88opmangle.cpp`.
 
@@ -476,7 +476,7 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | --- | --- | --- |
 | `id`, `name` | 16 characters | |
 | `pats` | -1 to 63 a track | the pattern; -1 rests |
-| `padMute` | 0 to 255 a track | pads left out (section 23) |
+| `padMute` | 0 to 255 a track | pads left out ([section 23](#23-pad-mute-and-solo)) |
 | `prog` | a sequence's id | its chords; the first sequence when left out |
 | `color` | | |
 
@@ -485,7 +485,7 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | `scene` | an id | needed | |
 | `bars` | 1 to 256 | 4 | |
 | `repeat` | 1 to 64 | 1 | |
-| `pc` | -1 to 15 a track | -1 | the sound the track changes to (22.1) |
+| `pc` | -1 to 15 a track | -1 | the sound the track changes to ([22.1](#221-eight-tracks)) |
 | `transition` | | none | what happens at its end: `mode`, `beat`, `beats` and up to 16 `steps`, or an SPL `source` |
 
 A song has 1 to 64 scenes and up to 512 sections. A song of one scene loops it.
@@ -539,13 +539,13 @@ One list names every value a modulator can move. A route in a patch and a lane i
 | AMP, ENVELOPES | PATCH LEVEL; AMP ENV and MOD ENV A, D, S, R |
 | LFOS | LFO 1 to 4: RATE, SHAPE, AMOUNT, DELAY, GLIDE |
 | DAC | AGE, BITS, RATE, CRUSH |
-| SPEECH, SINGER, CHOIR | the voices' controls (section 21) |
-| DRIVER | DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY, PORTAMENTO (section 24) |
+| SPEECH, SINGER, CHOIR | the voices' controls ([section 21](singing-and-samples.md#21-the-singing-voice)) |
+| DRIVER | DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY, PORTAMENTO ([section 24](#24-the-music-driver)) |
 | TRACK/MIX | LEVEL, PAN, SEND A, B, C, EQ LOW, MID, MID FREQ, HIGH, FEED A, B, C, TRACK WIDTH, AZIMUTH, ELEVATION, DISTANCE |
 | INSERTS | INSERT 1 to 3: P1 to P16, MIX, KEY HP |
 | PADS | PAD 1 to 8: MUTE, LEVEL, PAN, SEND A, B, C; lanes only |
 | EFFECTS | FX A, B, C: P1 to P4 |
-| VIDEO | VID 1 to 4: FADER, ZOOM, X, Y, ROT X, Y, Z, SPEED (section 43) |
+| VIDEO | VID 1 to 4: FADER, ZOOM, X, Y, ROT X, Y, Z, SPEED ([section 43](video.md#43-the-vse-88-the-video-chip)) |
 
 The list is `src/stellate88/Dests.cpp`, and `M.DESTS` on the screen, with each one's range and curve.
 
@@ -629,7 +629,7 @@ A note takes slots from the pool for each of its operators:
 | 8 or more | BUILT, by the instrument's own estimate |
 | 12 | SPECTRA |
 
-Unison multiplies an operator's slots, except for VOICE, PLUCK, DRUM and the noises. Chorus counts as at least two. An operator with sync or ring takes one more. So does a voice with a music driver. A chip voice, and the filter and converter (22.10), add their own.
+Unison multiplies an operator's slots, except for VOICE, PLUCK, DRUM and the noises. Chorus counts as at least two. An operator with sync or ring takes one more. So does a voice with a music driver. A chip voice, and the filter and converter ([22.10](#2210-what-a-voice-costs)), add their own.
 
 When a note needs slots that are not there, a voice fades out over 4 ms. Released voices go before held ones, then the quietest, then the oldest. It can be on any track. A note bigger than the whole pool still plays, alone. The track counts what it lost. The code is `Engine::makeRoom` in `src/stellate88/Engine.cpp`.
 
@@ -649,7 +649,7 @@ The composer adds up what a song takes and thins it until it fits: `B.budget` an
 
 ### 22.5 Where it is shown
 
-The Studio's processor meter shows the pool, and its machine button steps through PERIOD, EXPANDED and ULTRA. The machine has the MEMORY page (45.3).
+The Studio's processor meter shows the pool, and its machine button steps through PERIOD, EXPANDED and ULTRA. The machine has the MEMORY page ([45.3](#453-the-memory-page)).
 
 ### 22.6 The demo songs
 
@@ -700,7 +700,7 @@ The engine times itself: each track's voices and inserts, the strips, the groups
 
 ### 22.10 What a voice costs
 
-A voice pays for its filter as well as its operators. LOW, BAND, HIGH and NOTCH take one slot. ACID takes six. The other types' prices are in the filter library (section 50). Filter drive, fewer than 16 bits, a lowered rate, crush and age take one slot each.
+A voice pays for its filter as well as its operators. LOW, BAND, HIGH and NOTCH take one slot. ACID takes six. The other types' prices are in the filter library ([section 50](voices.md#50-the-filter-library)). Filter drive, fewer than 16 bits, a lowered rate, crush and age take one slot each.
 
 ## 23. Pad mute and solo
 
@@ -744,7 +744,7 @@ Each table is up to 32 `rows` and `ops`, a bit for each operator it works on. A 
 
 Notes struck within 30 ms of each other join one chord, up to eight. Hard restart is for written notes, and not for one that slides. A patch with its filter OFF and a FILTER table gets a LOW 12. Lanes and routes can move DRIVER SPEED, VIB DEPTH, VIB SPEED, VIB DELAY and PORTAMENTO.
 
-The page is DRIVER on the machine. The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear`, `drv.remove`, and `sound.toDriver`, which turns a patch into one. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. Section 63 has the chip voices that build on it.
+The page is DRIVER on the machine. The commands are `drv.add`, `drv.preset`, `drv.value`, `drv.row.add`, `drv.row.value`, `drv.clear`, `drv.remove`, and `sound.toDriver`, which turns a patch into one. The code is in `src/stellate88/Synth.cpp` and `Engine.cpp`. The test is `tests/s88driver.cpp`. [Section 63](voices.md#63-chip-macros-chip-voices-and-the-buzzer) has the chip voices that build on it.
 
 ## 40. Tunings
 

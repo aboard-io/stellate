@@ -1,14 +1,14 @@
 # Voices: the ISD-88 and its patches
 
-How a note becomes sound: the voice engine, its operators, oscillators, filters, envelopes and modulation, and the kinds of synthesis an operator can be. The fields of a patch and an operator are listed in section 1.
+How a note becomes sound: the voice engine, its operators, oscillators, filters, envelopes and modulation, and the kinds of synthesis an operator can be. The fields of a patch and an operator are listed in [section 1](song.md#1-the-song).
 
 ## 12. The voice engine
 
 The ISD-88 is the part that plays notes. It takes a track's patch and a note, and adds the voice's sound to that track.
 
-The DSP-88 is the effects: the inserts and the three send slots. Sections 3 and 35 describe where they sit.
+The DSP-88 is the effects: the inserts and the three send slots. Sections [3](mix.md#3-the-dsp-88-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe where they sit.
 
-The MXA-88 is the mix: strips, groups, sends and the master. Sections 3 and 35 describe it, and section 20 the master.
+The MXA-88 is the mix: strips, groups, sends and the master. Sections [3](mix.md#3-the-dsp-88-three-send-effects) and [35](mix.md#35-the-mixer-strips-groups-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
 
 ### A patch in sound
 
@@ -18,8 +18,8 @@ The MXA-88 is the mix: strips, groups, sends and the master. Sections 3 and 35 d
 | Algorithm | Which operators are heard and which modulate |
 | Amp envelope, one per operator | The operator's level over the note |
 | Mod envelope | Moves the cutoff by ENV, and anything routed to it |
-| Filter | One for the voice, from the library in section 50 |
-| Four LFOs, four paths, up to 32 routes | Movement, sections 31.5 and 31.7. Paths are in [cubes](../CUBE.md) |
+| Filter | One for the voice, from the library in [section 50](#50-the-filter-library) |
+| Four LFOs, four paths, up to 32 routes | Movement, sections [31.5](#315-the-mod-matrix) and [31.7](#317-the-lfos). Paths are in [cubes](../CUBE.md) |
 | BITS, RATE, LAW, CRUSH, DRIVE, AGE | The voice's word length, clock, distortion and wear |
 | Glide, accent, pan mode, width, CARDS | How notes join, stand out and differ |
 
@@ -27,7 +27,7 @@ A track plays in one of four modes (`TrackMode` in `src/stellate88/Model.h`): PO
 
 ### Operators and algorithms
 
-An operator is one of the kinds in `M.OPTYPES` (`ui/model.js`). OSC, FM, TABLE, PD, PLUCK, SAMPLE, VOICE and DRUM are described here and in section 31. The rest are in sections 57 and 70. Singing is in [voice](../VOICE.md), wave cubes in [cubes](../CUBE.md).
+An operator is one of the kinds in `M.OPTYPES` (`ui/model.js`). OSC, FM, TABLE, PD, PLUCK, SAMPLE, VOICE and DRUM are described here and in [section 31](#31-oscillators-modulation-and-samples). The rest are in sections [57](#57-the-kinds-of-synthesis-past-drum) and [70](#70-fm6-and-fm4-the-classic-fm-voices). Singing is in [voice](../VOICE.md), wave cubes in [cubes](../CUBE.md).
 
 | Number | Algorithm | Wiring | Heard |
 |---|---|---|---|
@@ -59,9 +59,9 @@ An operator can also play up to 8 unison voices, hard-sync to another operator, 
 
 ### Notes and voices
 
-A track has 32 voices, and a second bank of 32 for its layers (section 30). Two more fade out stolen notes.
+A track has 32 voices, and a second bank of 32 for its layers ([section 30](#30-mangle-tabs-an-operator-with-its-own-notes)). Two more fade out stolen notes.
 
-Every note costs slots from one pool shared by the song. The size is the song's budget: 256 PERIOD, 512 EXPANDED, 2048 ULTRA (`Model.h`). An operator's price is `OP_COST` in `Model.cpp`, mirrored by `M.OP_COST`, times its unison. Sync or ring, a chip, a music driver, DRIVE, BITS, RATE, CRUSH and AGE each add one. The filter adds its own price, section 50.
+Every note costs slots from one pool shared by the song. The size is the song's budget: 256 PERIOD, 512 EXPANDED, 2048 ULTRA (`Model.h`). An operator's price is `OP_COST` in `Model.cpp`, mirrored by `M.OP_COST`, times its unison. Sync or ring, a chip, a music driver, DRIVE, BITS, RATE, CRUSH and AGE each add one. The filter adds its own price, [section 50](#50-the-filter-library).
 
 When a voice or a slot is needed, the engine takes the least audible: released before held, then quietest, then oldest. The taken voice fades over 4 ms. A note bigger than the whole pool plays alone.
 
@@ -73,7 +73,7 @@ When a voice or a slot is needed, the engine takes the least audible: released b
 
 ### Envelopes
 
-Attack is a straight line. Decay and release are exponential, and their time is the time to fall to 1%. A, D and R go up to 10 seconds, and S is 0 to 100. An operator's defaults for A, D, S and R are 2, 400, 80 and 300. The mod envelope's are 5, 300, 0 and 300. Either can be drawn as points, section 64.
+Attack is a straight line. Decay and release are exponential, and their time is the time to fall to 1%. A, D and R go up to 10 seconds, and S is 0 to 100. An operator's defaults for A, D, S and R are 2, 400, 80 and 300. The mod envelope's are 5, 300, 0 and 300. Either can be drawn as points, [section 64](#64-mseg-an-envelope-drawn-as-points).
 
 ### The signal path
 
@@ -88,7 +88,7 @@ For each sample, in this order:
 | Step | What happens |
 |---|---|
 | Operators A to D | Modulated as the algorithm says. The heard ones are summed with pan and unison width |
-| Console mix | Only with a chip set to it, section 63 |
+| Console mix | Only with a chip set to it, [section 63](#63-chip-macros-chip-voices-and-the-buzzer) |
 | Material | The shared resonating body, if on. See the [model kit](../MODEL_KIT.md) |
 | RATE | Holds samples at 32000, 22050 or 11025 Hz. FULL is off |
 | BITS | Rounds to 8 to 16 bits. LAW COMPAND keeps quiet sounds cleaner |
@@ -97,7 +97,7 @@ For each sample, in this order:
 | Filter | Its settings glide across the block |
 | Level | Patch level, VOLUME routes and accent |
 
-The result adds to the track. An operator whose `out` is 1 to 4 goes to that submix group instead. After all voices, the track passes a 5 Hz DC blocker and the converter, section 20.
+The result adds to the track. An operator whose `out` is 1 to 4 goes to that submix group instead. After all voices, the track passes a 5 Hz DC blocker and the converter, [section 20](mix.md#20-the-converter).
 
 The cutoff runs 0 to 127, from 20 Hz up 9.8 octaves, and never passes 0.45 of the sample rate. KEY at 100 moves it one step for each semitone from C4. GRIT steps the cutoff in eighths of an octave. A patch without a filter gets LOW 12 when the track's CUTOFF, RES or ENV is moved.
 
@@ -143,7 +143,7 @@ Tests: `tests/s88sound.cpp`, `tests/s88test.cpp`, `tests/s88tune.cpp`, `tests/s8
 
 ## 30. MANGLE tabs: an operator with its own notes
 
-An operator can carry its own chain of one or two mangles (section 4). It then plays the notes the chain makes, while the rest of the patch plays the notes as written.
+An operator can carry its own chain of one or two mangles ([section 4](song.md#4-mangles)). It then plays the notes the chain makes, while the rest of the patch plays the notes as written.
 
 - The operator must make sound, on a pitched track. Drum pads have no chains.
 - It leaves the algorithm and plays as a carrier. Sync or ring to it is dropped. The other operators play on without it. If every operator has a chain, the plain notes are silent.
@@ -193,7 +193,7 @@ Each note's noise is seeded from the count of notes played and its operator, so 
 
 ### 31.4 Other kinds of oscillator
 
-Physical, granular, chaotic, folding, vector and formant oscillators are operator kinds, section 57.
+Physical, granular, chaotic, folding, vector and formant oscillators are operator kinds, [section 57](#57-the-kinds-of-synthesis-past-drum).
 
 ### 31.5 The mod matrix
 
@@ -217,7 +217,7 @@ The commands are `mod.wire`, `mod.add`, `mod.src`, `mod.dst`, `mod.amt`, `mod.vi
 
 ### 31.6 Held-LFO vibrato
 
-Retired. LFO n AMOUNT, section 31.7, does this.
+Retired. LFO n AMOUNT, [section 31.7](#317-the-lfos), does this.
 
 ### 31.7 The LFOs
 
@@ -250,7 +250,7 @@ A SAMPLE operator plays a sample from the library, a card or your own.
 
 A chop holds up to 32 slices. `sample.chop` and `sample.chopBy` make one. `sample.toKeys` lays the slices on the keys and `sample.toKit` puts them on pads.
 
-A track can hold up to 15 other sounds, which sections of the song switch to. See section 22.
+A track can hold up to 15 other sounds, which sections of the song switch to. See [section 22](song.md#22-the-budget).
 
 ### 31.9 Tests
 
@@ -306,11 +306,11 @@ Every voice has one filter, chosen by `patch.filter`. CUT and RES are the same f
 | EXPERIMENTAL | CHAOS | 3 | RATIO | Two filters moving each other |
 | EXPERIMENTAL | FM CUT | 1 | DEPTH | The input moves the cutoff |
 | EXPERIMENTAL | CRUSH 24 | 3 | CRUSH | A ladder with crushed states |
-| CHIPS | CHIP 12 | 2 | MODE | An 8-bit chip's filter, section 68 |
-| CHIPS | LED 12 | 1 | LED | A 16-bit computer's fixed output filter, section 68 |
-| STEEP | BUTTER | 4 | POLES | A flat low-pass of 2 to 8 poles, section 71 |
-| STEEP | RIPPLE | 3 | RIPPLE | Six poles, with some ripple, section 71 |
-| STEEP | ELLIPTIC | 4 | STOP | Six poles and three notches, section 71 |
+| CHIPS | CHIP 12 | 2 | MODE | An 8-bit chip's filter, [section 68](mix.md#68-chip-12-led-12-and-the-led-filter) |
+| CHIPS | LED 12 | 1 | LED | A 16-bit computer's fixed output filter, [section 68](mix.md#68-chip-12-led-12-and-the-led-filter) |
+| STEEP | BUTTER | 4 | POLES | A flat low-pass of 2 to 8 poles, [section 71](mix.md#71-the-effects-library) |
+| STEEP | RIPPLE | 3 | RIPPLE | Six poles, with some ripple, [section 71](mix.md#71-the-effects-library) |
+| STEEP | ELLIPTIC | 4 | STOP | Six poles and three notches, [section 71](mix.md#71-the-effects-library) |
 
 OFF costs nothing. The first seven in the list are in `Filter.cpp`, the rest in `FilterLib.cpp`. The settings glide over each block of 16 samples, so a fast sweep does not click.
 
@@ -332,9 +332,9 @@ An operator can be a whole model: a physical instrument, a cloud of grains, a fo
 | SHAPER | HARMONIC, CURVE, COMPLEX | CURVE, DRIVE or FOLD, ENV, BIAS or SYMMETRY, FM, RATIO |
 | FORMANT | FOF, VOSIM, LPC, LPC SAMPLE | VOWEL or FORMANT, SIZE or PULSES, EDGE or BREATH |
 | CHAOS | BUTTERFLY, SPIRAL, LOGISTIC, BOOMERANG | CHAOS. The last two add SMOOTH |
-| FM6, FM4 | CLEAN, VINTAGE | Section 70 |
+| FM6, FM4 | CLEAN, VINTAGE | [Section 70](#70-fm6-and-fm4-the-classic-fm-voices) |
 | PIANO, WIND, BRASS, GUITAR | One for each instrument | See below |
-| BUILT | Instruments made of parts | Section 57.10 |
+| BUILT | Instruments made of parts | [Section 57.10](#5710-built-instruments-made-of-parts) |
 
 SPLICE joins the attack of a sample to a plain wave.
 
@@ -362,7 +362,7 @@ RELEASE VEL is how fast the key came up. A note stores it as `rv`, 0 to 127, and
 
 ### 57.4 Frames
 
-A wave set can move by its own envelope with MORPH ENV, section 41. Frames made from a sample are RESAMPLE TO CUBE, section 46.
+A wave set can move by its own envelope with MORPH ENV, [section 41](singing-and-samples.md#41-rom-cards-instruments-as-wave-cubes). Frames made from a sample are RESAMPLE TO CUBE, [section 46](singing-and-samples.md#46-resample-to-cube).
 
 ### 57.5 JET in the bass
 
@@ -378,7 +378,7 @@ On the machine's NOTES page, RELEASE VEL has a lane beside VELOCITY, and a selec
 
 ### 57.8 RESYNTH kept and edited
 
-RESYNTH listens to a sample as it plays and rebuilds it from sixteen partials and noise. `op.resynth` keeps that analysis in the operator, as `rs`, so it can be edited and no longer needs the sample.
+RESYNTH listens to a sample as it plays and rebuilds it from sixteen partials and noise. `op.resynth` keeps that analysis in the operator, as `rs`, so it can be edited and the sample is not needed afterwards.
 
 | Field | What it holds |
 |---|---|
@@ -410,7 +410,7 @@ These are models of SPECTRA. GRAINS plays 2 to 200 pieces of a sample a second, 
 | PARTICLES | A spray of short pieces of a sample | PLACE, SIZE, RATE, SCATTER, SPRD, WINDOW, WIDTH, VARY |
 | WAVE PARTICLES | The same, from a wave set | SET and SHAPE, then as PARTICLES |
 
-A particle lasts 1 to 400 ms. RATE runs from one a second up to the pitch of the key, where the particles become a tone. The code is `Spectral.cpp`, `Granular.cpp`, `Particles.cpp` and `Grains.h`. The GRANULAR insert is section 71. Tests: `tests/s88particles.cpp`, `tests/s88grains.cpp`.
+A particle lasts 1 to 400 ms. RATE runs from one a second up to the pitch of the key, where the particles become a tone. The code is `Spectral.cpp`, `Granular.cpp`, `Particles.cpp` and `Grains.h`. The GRANULAR insert is [section 71](mix.md#71-the-effects-library). Tests: `tests/s88particles.cpp`, `tests/s88grains.cpp`.
 
 ## 62. The vintage sample path
 

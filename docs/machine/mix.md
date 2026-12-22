@@ -13,7 +13,7 @@ A song has three send slots, A, B and C, in `song.fx`. Every track, group and dr
 | `type` | the list below | OFF | which effect |
 | `p` | four values, 0 to 100 | 50 | the effect's settings |
 | `ret` | 0 to 100 | set by the preset | RETURN, a gain of 1.4 at 100 |
-| `feed` | 0 to 100 | 0 | how much goes into the next slot (3.1) |
+| `feed` | 0 to 100 | 0 | how much goes into the next slot ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) |
 | `sync` | 0 or 1 | 1 for the echoes, else 0 | take the time or rate from the tempo |
 | `div` | a place in the list | 1/8 for the echoes, 1/4 for the others | the synced time |
 
@@ -30,12 +30,12 @@ The echoes sync to 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 or 1 BAR.
 | ECHO | TIME | FEEDBACK | TONE | WOW | 60 to 960 ms free, feedback to 85%, tone 1.5 to 15.5 kHz |
 | PING-PONG | TIME | FEEDBACK | TONE | SPREAD | as ECHO |
 | TAPE ECHO | TIME | FEEDBACK | TONE | WOW | feedback to 95%, tone 1.2 to 8.2 kHz |
-| ENSEMBLE | RATE | DEPTH | WIDTH | TONE | tone 2 to 18 kHz; rate by revision (3.1) |
+| ENSEMBLE | RATE | DEPTH | WIDTH | TONE | tone 2 to 18 kHz; rate by revision ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) |
 | FLANGER | RATE | DEPTH | FEEDBACK | MANUAL | rate 0.05 to 3.05 Hz, depth 0.5 to 3.5 ms, manual 1 to 7 ms, feedback to 90% |
 | PHASER | RATE | DEPTH | FEEDBACK | STAGES | rate 0.05 to 4.05 Hz, 2 to 10 stages, feedback to 70% |
 | CRUSHER | BITS | RATE | DRIVE | TONE | 12 to 2 bits, each sample held up to 25 samples, drive 1 to 11 times, tone 1.2 to 17.2 kHz |
 | DRIVE | GAIN | TONE | BITE | LEVEL | gain 1 to 11 times, tone 1.5 to 16.5 kHz, level to 1.4 |
-| SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR | | | | | the insert's settings (section 37) |
+| SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR | | | | | the insert's settings ([section 37](#37-the-inserts)) |
 
 The reverbs share one design: a pre-delay, four diffusers a side, then eight modulated delay lines mixed through a matrix. Each line has its own decay for the lows and the highs. WIDTH runs from half width to full; REVERSE's runs from 40%.
 
@@ -195,7 +195,7 @@ The COMPRESSOR has a 6 dB soft knee and turns both channels down together. It ma
 
 TRANSIENT compares fast and slow followers, so it needs no threshold. It moves the level 18 dB at most.
 
-The strip shows how far the track's dynamics are turning it down. The KEY is in section 35. Code: `dyn` in `src/stellate88/Insert.h`, `Insert.cpp`. Test: `tests/s88dynamics.cpp`.
+The strip shows how far the track's dynamics are turning it down. The KEY is in [section 35](#35-the-mixer-strips-groups-and-sends). Code: `dyn` in `src/stellate88/Insert.h`, `Insert.cpp`. Test: `tests/s88dynamics.cpp`.
 
 ## 20. The converter
 
@@ -240,7 +240,7 @@ SMART MIX takes no account of the converter. The level of a sound is the same to
 
 ### 20.3 ROOM
 
-Retired. Older songs may carry `mix.arbiter` and `track.arbiter`; the loader ignores them. To make a bass duck under a kick, key a COMPRESSOR (section 35).
+Retired. Older songs may carry `mix.arbiter` and `track.arbiter`; the loader ignores them. To make a bass duck under a kick, key a COMPRESSOR ([section 35](#35-the-mixer-strips-groups-and-sends)).
 
 ## 35. The mixer: strips, groups and sends
 
@@ -250,16 +250,16 @@ A track's sound goes through its strip in this order:
 
 | step | what | fields |
 |---|---|---|
-| 1 | the voices and the converter (section 20); the KEY is taken here | |
+| 1 | the voices and the converter ([section 20](#20-the-converter)); the KEY is taken here | |
 | 2 | on a DRUMS track, the pad strips, summed back into the track | `kit[k].strip` |
 | 3 | polarity | `phase` |
 | 4 | up to three inserts, in series | `inserts` |
-| 5 | the strip EQ (14.1) | `eq` |
-| 6 | delay compensation (section 69) | |
+| 5 | the strip EQ ([14.1](#141-the-strip-eq)) | `eq` |
+| 6 | delay compensation ([section 69](#69-delay-compensation)) | |
 | 7 | trim: the patch's own gain, -24 to +24 dB, and loudness compensation | `patch.gain`, `mix.comp` |
 | 8 | a TRANSITION, when it is on this track alone | |
-| 9 | PLACE (section 67) | `place` |
-| 10 | WIDTH (3.1) | `width` |
+| 9 | PLACE ([section 67](#67-place-a-track-in-the-space-around-you)) | `place` |
+| 10 | WIDTH ([3.1](#31-the-chain-width-and-the-dsp-88s-revisions)) | `width` |
 | 11 | level, pan, mute and the sends | `level`, `pan`, `mute`, `sends`, `sendPre` |
 | 12 | out, to the master or a group | `out` |
 
@@ -273,7 +273,7 @@ A track holds three inserts, a group holds three, and a pad strip holds one. A L
 
 | field | range | what it is |
 |---|---|---|
-| `type` | the list in section 37 | which insert |
+| `type` | the list in [section 37](#37-the-inserts) | which insert |
 | `p` | 0 to 100, or a place in a list | its settings: four for most, seven for GRANULAR, sixteen for USER |
 | `mix` | 0 to 100 | dry to wet |
 | `mode` | by type | FILTER, MULTIMODE, CONVOLVER, FIR ECHO and BBD have modes |
@@ -287,7 +287,7 @@ A track holds three inserts, a group holds three, and a pad strip holds one. A L
 
 Settings glide across a block, and a change of type fades in from dry. An insert that needs memory plays dry until the memory is ready. A song with a single `insert` field loads it as the first insert.
 
-A track's inserts and the three sends share the DSP-88's budget, described in section 22.8. An insert that does not fit is bypassed.
+A track's inserts and the three sends share the DSP-88's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
 The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a group, `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
 
@@ -359,7 +359,7 @@ The groups and tracks meet the returns in the master, which runs in this order:
 | the limiter | `limiter`, `ceiling` | on or off, -12 to 0 dBTP | on, -1 |
 | tape saturation | `tape` | 0 to 100 | 20 |
 | the output word | `bits`, `dither` | 4 to 16 bits, on or off | 16, on |
-| the LED filter (section 68) | `song.machine.led` | on or off | off |
+| the LED filter ([section 68](#68-chip-12-led-12-and-the-led-filter)) | `song.machine.led` | on or off | off |
 
 Fields without a prefix are in `song.mix`. The glue's bands split at 200 Hz and 2.5 kHz. The limiter catches peaks between samples: it looks 1 ms ahead and releases over 100 ms. The meters show momentary, short-term and integrated loudness, true peak, the limiter's reduction and the correlation between left and right.
 
@@ -375,7 +375,7 @@ Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `
 
 ## 37. The inserts
 
-The tables give each setting with its default. A setting runs 0 to 100 unless the last column says otherwise. MIX is 100 by default unless the name gives another figure. The list in code is `M.INSERT_TYPES` in `ui/model.js`; presets are in `ui/presets/inserts.json`. COMPRESSOR and TRANSIENT are in section 17, BBD in 66, and the library in 71.
+The tables give each setting with its default. A setting runs 0 to 100 unless the last column says otherwise. MIX is 100 by default unless the name gives another figure. The list in code is `M.INSERT_TYPES` in `ui/model.js`; presets are in `ui/presets/inserts.json`. COMPRESSOR and TRANSIENT are in [section 17](#17-dynamics-the-compressor-and-transient-inserts), BBD in 66, and the library in 71.
 
 ### Gates, filters and drive
 
@@ -384,7 +384,7 @@ The tables give each setting with its default. A setting runs 0 to 100 unless th
 | TRANCE GATE | RATE 1/16, DEPTH 100, SMOOTH 20, SWING 0 | rate 1/16, 1/8, 1/32; 16 steps on or off |
 | CHOPPER | SLICE 1/16, CHANCE 40, REVERSE 25, PITCH DOWN 15 | slice 1/32, 1/16, 1/8, 1/4 |
 | FILTER | CUTOFF 55, RESONANCE 50, SWEEP 40, RATE 1 BAR | modes LOW, BAND, HIGH; 40 Hz to 15.5 kHz; sweep to 4 octaves; rate 4 BARS to 1/32 |
-| MULTIMODE | CUTOFF 60, RESONANCE 30, SHAPE 50, DRIVE 0 | any filter of section 50 as its mode; 20 Hz to 20 kHz; drive to 8 times |
+| MULTIMODE | CUTOFF 60, RESONANCE 30, SHAPE 50, DRIVE 0 | any filter of [section 50](voices.md#50-the-filter-library) as its mode; 20 Hz to 20 kHz; drive to 8 times |
 | DRIVE | DRIVE 40, TONE 60, BITE 20, LEVEL 60 | drive 1 to 25 times, tone 0.8 to 16.8 kHz |
 | CRUSHER | BITS 50, RATE 30, DRIVE 20, TONE 70 | each sample held 1 to 32 samples, drive 1 to 7 times, tone 1 to 18 kHz |
 | FUZZ | SUSTAIN 70, TONE 50, MIDS 30, LEVEL 60 | two clipping stages, each 2 to 60 times |
@@ -410,13 +410,13 @@ The tables give each setting with its default. A setting runs 0 to 100 unless th
 | TAPE | DRIVE 40, WOW 20, HISS 0, STOP PLAY | hiss -78 to -42 dB; STOP slows the tape over a beat |
 | RESONATOR, mix 40 | MODE KEY, NOTE C, FEEDBACK 70, DAMPING 40 | KEY, NOTE, CHORD; feedback 50 to 99% |
 | LO-FI | MODE PHONE, DRIVE 30, NOISE 10, TONE 50 | PHONE 300 to 3400 Hz, RADIO 220 to 4800, MEGAPHONE 480 to 3000 |
-| VINYL | section 39 | |
+| VINYL | [section 39](#39-vinyl) | |
 
 A song that names DIMENSION gets SPACE.
 
 ### The send effects as inserts
 
-Twelve of the send types also work as inserts, with the settings of section 3 and a MIX. An echo's TIME is always a synced division, 1/4 by default.
+Twelve of the send types also work as inserts, with the settings of [section 3](#3-the-dsp-88-three-send-effects) and a MIX. An echo's TIME is always a synced division, 1/4 by default.
 
 | insert | mix | settings |
 |---|---|---|
@@ -437,9 +437,9 @@ Twelve of the send types also work as inserts, with the settings of section 3 an
 
 | insert | settings | ranges | more |
 |---|---|---|---|
-| USER | P1 to P16, 50 each | the program's own | section 49 |
-| CONVOLVER, mix 30 | PRE-DELAY 0, DECAY 100, LOW CUT 0, HIGH CUT 100 | HOLLOW ROOM, SHEET, COIL, BOX 1X12, BOX 4X12, or a sample up to 8 s; pre-delay to 250 ms; cuts 20 Hz to 1 kHz and 1 to 20 kHz | section 49.6 |
-| FIR ECHO | DELAY 96 MS, FEEDBACK 50, LEVEL 60, INVERT OFF | CLEAR, DARK, WARM, THIN, HOLLOW, OWN; 16 to 240 ms in steps of 16 | section 62 |
+| USER | P1 to P16, 50 each | the program's own | [section 49](microcode.md#49-the-dsp-88s-microcode) |
+| CONVOLVER, mix 30 | PRE-DELAY 0, DECAY 100, LOW CUT 0, HIGH CUT 100 | HOLLOW ROOM, SHEET, COIL, BOX 1X12, BOX 4X12, or a sample up to 8 s; pre-delay to 250 ms; cuts 20 Hz to 1 kHz and 1 to 20 kHz | [section 49.6](microcode.md#496-spectra-and-convolution) |
+| FIR ECHO | DELAY 96 MS, FEEDBACK 50, LEVEL 60, INVERT OFF | CLEAR, DARK, WARM, THIN, HOLLOW, OWN; 16 to 240 ms in steps of 16 | [section 62](voices.md#62-the-vintage-sample-path) |
 
 Many of these effects also exist as SPL programs you can open and change, in `ui/spl/effects`. [Tremolo](../../ui/spl/effects/modulation/tremolo.spl) is a short one to read. Each insert's settings as a cube are in `M.FX_CUBE` ([Cubes](../CUBE.md)), and its picture is described in [effect pictures](../PICTURES-EFFECTS.md).
 
@@ -529,7 +529,7 @@ On the machine, the page is `ui/os/hires/pages/v-place.js`, and `ui/os/lores/lo-
 
 ## 68. CHIP 12, LED 12 and the LED filter
 
-CHIP 12 and LED 12 are filter types, for a voice or a MULTIMODE insert (section 50).
+CHIP 12 and LED 12 are filter types, for a voice or a MULTIMODE insert ([section 50](voices.md#50-the-filter-library)).
 
 | filter | what it does |
 |---|---|
@@ -603,7 +603,7 @@ Tests: `tests/s88pdc.cpp`, the `mix: PDC` tests in `tests/ui/tests.js`, and `lo-
 
 ## 71. The effects library
 
-These are more inserts, with the same fields as those in section 37.
+These are more inserts, with the same fields as those in [section 37](#37-the-inserts).
 
 | insert | settings | ranges |
 |---|---|---|
@@ -616,7 +616,7 @@ These are more inserts, with the same fields as those in section 37.
 | DIODE CLIP | DRIVE 50, TONE 60, ASYM 0, LEVEL 67 | drive to 36 dB, tone 0.8 to 12 kHz, level -12 to +6 dB |
 | GRANULAR | 71.1 | |
 
-Four filter types belong to the library too: BUTTER, RIPPLE, ELLIPTIC and SCREAM 12. They are described with the others in section 50.
+Four filter types belong to the library too: BUTTER, RIPPLE, ELLIPTIC and SCREAM 12. They are described with the others in [section 50](voices.md#50-the-filter-library).
 
 Three drives are SPL programs: [Magnetic tape](../../ui/spl/effects/drive/magnetic-tape.spl), [Thick bass](../../ui/spl/effects/drive/thick-bass.spl) and [One cell](../../ui/spl/effects/drive/one-cell.spl). Two are patches of nodes: [Isolator](../../ui/spl/effects/filter/patch-isolator.spl) and [FDN 4](../../ui/spl/effects/space/patch-fdn-4.spl).
 

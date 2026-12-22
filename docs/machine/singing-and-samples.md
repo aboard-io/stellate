@@ -4,7 +4,7 @@ The singing voice and its words, the wave cubes, the instruments you bring as fi
 
 ## 2. The formant choir
 
-An operator of type `VOICE` sings. It has up to four singers, a voice type, a style, one of six engines, and words that sit on the notes. Section 21 has all of it. `src/stellate88/Speech.cpp` holds the choir and `src/stellate88/Synth.cpp` starts it.
+An operator of type `VOICE` sings. It has up to four singers, a voice type, a style, one of six engines, and words that sit on the notes. [Section 21](#21-the-singing-voice) has all of it. `src/stellate88/Speech.cpp` holds the choir and `src/stellate88/Synth.cpp` starts it.
 
 A syllable's vowel lands on the beat, so its leading consonants start early, by their own length. The most is 150 ms, 200 ms on a stressed syllable, and never more than a step. A note can set its own lead instead. This is in `src/stellate88/Sequencer.cpp`.
 
@@ -135,7 +135,7 @@ With `glottis` at WAVE the source is a frame of the wavetable in `table`, chosen
 | 0 | RESON | five resonances in a row, a pole and a zero for the nose, and noise beside them for the consonants. The code calls it KLATT |
 | 1 | TUBE | a tube of sections from the folds to the lips, with a nose. `src/stellate88/Tube.h` |
 | 2 | FOF | a grain for each resonance at each period |
-| 3 | CUBE | the vowels read from the SUNG VOWEL CUBE, section 47 |
+| 3 | CUBE | the vowels read from the SUNG VOWEL CUBE, [section 47](#47-the-singer-as-a-cube) |
 | 4 | VOX-ML | a learned voice for speech, from the card `ui/cards/vox-ml.bin` |
 | 5 | SUNG | up to 96 harmonics read off envelopes measured from singers, with the breath in bands. `src/stellate88/Sung.h` |
 
@@ -218,7 +218,7 @@ Choosing a voice writes its values into the operator as `voice`, and they can th
 
 The engine's status has `speechNow` with 44 areas in square cm from the folds to the lips, the opening of the nose, and how much of the sound is voiced. They are the areas of the last singer to sing, whichever engine sings. `Choir::areaNow` works them out.
 
-THE THROAT draws them as a side view of a head. It is a view of the VOICE card on the machine's SOUND page, beside THE SQUARE (the vowels) and THE CUBE (section 47): `voice.show` with `v` 0 for THE SQUARE, 1 for THE THROAT and 2 for THE CUBE. LO-RES has the same views on its VOICE page.
+THE THROAT draws them as a side view of a head. It is a view of the VOICE card on the machine's SOUND page, beside THE SQUARE (the vowels) and THE CUBE ([section 47](#47-the-singer-as-a-cube)): `voice.show` with `v` 0 for THE SQUARE, 1 for THE THROAT and 2 for THE CUBE. LO-RES has the same views on its VOICE page.
 
 ### 21.9 STYLE, the voice's headroom, the words' noise and air
 
@@ -295,7 +295,7 @@ The engine answers `words(t, p)`, `lyricSplit(text, lang)` and `pron(word, lang)
 
 A wave cube is a wavetable with three axes. Each point of its lattice is one frame, a single cycle of sound. A `TABLE` operator reads it at a place X, Y, Z, and mixes the eight frames around that place. [CUBE.md](../CUBE.md) has the operator, its paths and its rules, and [the cubes page](../../ui/docs/cubes.md) is a tour to play.
 
-A ROM card is a named group of cubes and samples. Six are always in the machine: PIANO, GUITARS, WINDS, BRASS, STRINGS and VOICES. Each cube on them comes from one recorded instrument. X is REGISTER, low to high. Y is VELOCITY. Z is TIME for a sound that dies away, and BREATH for one that is held. All are 8 x 4 x 8 except the SUNG VOWEL CUBE (section 47).
+A ROM card is a named group of cubes and samples. Six are always in the machine: PIANO, GUITARS, WINDS, BRASS, STRINGS and VOICES. Each cube on them comes from one recorded instrument. X is REGISTER, low to high. Y is VELOCITY. Z is TIME for a sound that dies away, and BREATH for one that is held. All are 8 x 4 x 8 except the SUNG VOWEL CUBE ([section 47](#47-the-singer-as-a-cube)).
 
 PIANO also has the samples of WARM GRAND: 8 notes at 4 velocities.
 
@@ -549,7 +549,7 @@ A card is two files. `ui/cards/gm.json` is the list:
 | `data` | `file`, `format` (`MULAW`), `bytes`, `sha256` |
 | `drums` | `group`, `name`, `notes` (27 to 87) and `env` |
 | `programs` | 128 of them: `p`, `name`, `group` (such as `GM 001 ACOUSTIC GRAND PIANO`), `family`, `mode`, `env` |
-| `samples` | entries with the fields of `ui/samples.json` in section 41, and `card` |
+| `samples` | entries with the fields of `ui/samples.json` in [section 41](#41-rom-cards-instruments-as-wave-cubes), and `card` |
 
 `ui/cards/gm.bin` is the data: G.711 mu-law, mono, one byte a frame, with no header. `offset` and `len` count bytes. Entries with the same `offset` share their data. An entry that runs past the end is skipped. An `env` is `a`, `d` and `r` in ms and `s` from 0 to 100.
 
@@ -587,7 +587,7 @@ A key that no zone takes goes where it would with no zones at all. The screen's 
 | `tr` | -48 to 48 | 0 | semitones |
 | `vlo`, `vhi` | 1 to 127 | 1, 127 | the velocities |
 | `pedal` | 0 or 1 | 1 | whether the sustain pedal reaches it |
-| `thru` | 0 to 4 | 0 | a MIDI port to send the keys out of as well: off, or A to D (section 60.5) |
+| `thru` | 0 to 4 | 0 | a MIDI port to send the keys out of as well: off, or A to D ([section 60.5](recording.md#605-the-midi-page)) |
 
 Zones may overlap, and a key then plays every track that takes it. When a track is moved or removed its zones follow.
 
@@ -627,6 +627,6 @@ Voices and dance sounds from old recordings, as a card like THE GM CARD. `machin
 | `env` | one envelope for every sample |
 | `sources` | the recordings: `id`, `url`, `title`, `date`, `by`, `marked` and `basis`, the reason that each is free to use |
 
-A sample has the fields of section 41 and also `sub`, `src` (the source's `id`), `file`, `at` and `secs` (where it was cut, in seconds) and `what` (what is said or played). The spoken ones are at 22050 Hz and the dance ones at 32000. All have a root of 60. `ui/cards/archive.bin` is mu-law, a byte a frame, as in section 58.
+A sample has the fields of [section 41](#41-rom-cards-instruments-as-wave-cubes) and also `sub`, `src` (the source's `id`), `file`, `at` and `secs` (where it was cut, in seconds) and `what` (what is said or played). The spoken ones are at 22050 Hz and the dance ones at 32000. All have a root of 60. `ui/cards/archive.bin` is mu-law, a byte a frame, as in [section 58](#58-the-gm-card).
 
 `tools/make_archive_card.py SRC [OUT] [--fetch]` makes the card, and `--fetch` downloads the sources first. The screen's part is `ui/os/app/archive.js`. Tests: `tests/archive_card.test.mjs`, which makes the card again when `ARCHIVE_SRC` names the folder of sources, and `tests/ui/archive.js`.

@@ -13,9 +13,9 @@ Each channel has a source, a place and size, an opacity with an envelope, an eff
 | the chip, in integer C++ | `src/vse88/` |
 | its C API | `src/vse88/VseApi.cpp` |
 | its browser build | `wasm/build_vse88.sh` makes `ui/vse88.js` and `ui/vse88.wasm` |
-| the interface the screens use | `ui/os/video/vse.js` (43.17) |
+| the interface the screens use | `ui/os/video/vse.js` ([43.17](#4317-the-vse-88s-interface)) |
 | the song's video, commands, Paint, Motion and 3D, with no drawing | `ui/os/app/` |
-| the driver that plays the song into the chip | `ui/os/hires/vid.js` (43.7) |
+| the driver that plays the song into the chip | `ui/os/hires/vid.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
 | the pages | `ui/os/hires/pages/v-vid.js`, `v-paint*.js`, `v-motion.js`, `v-art.js`, and `ui/os/lores/lo-vid.js`, `lo-paint.js`, `lo-motion.js` |
 | the song format | `ui/os/doc/schema.js`, `S.vidChannel` and the parts round it |
 
@@ -42,20 +42,20 @@ vid.aa value=2
 
 | Part | Value |
 |---|---|
-| picture | 320 x 200, or WIDE at 384 x 216 (43.16) |
+| picture | 320 x 200, or WIDE at 384 x 216 ([43.16](#4316-the-film-library-the-rest-of-the-settings-wide)) |
 | frame rate | 30 a second, or 25 |
 | channels | 4, each a frame of 8-bit indexes with a palette of 256 |
 | colours | 12-bit RGB, 4 bits a gun: 4,096 |
 | mixing | 15-bit RGB. A 4-bit gun becomes 5 bits as `(c4 << 1) \| (c4 >> 3)` |
 | video RAM | 512 KB, of which 488,096 bytes are used at 320 x 200 |
-| clip memory | 4 MB, apart from the video RAM (43.8) |
+| clip memory | 4 MB, apart from the video RAM ([43.8](#438-sources-clips-cues-and-karaoke)) |
 | clock | 15.36 MHz: 512,000 cycles a frame at 30, 614,400 at 25 |
 
 The video RAM holds four channel frames (256,000 bytes), the two master frames (128,000), the title layer (68,000), palettes (2,560) and the generators' tables (33,536). WIDE uses 518,816 bytes. It fits by giving up the second master frame, so STUTTER is off there.
 
 Every number in the chip is an integer. The same song gives the same frame on every machine, and a frame's checksum is a test.
 
-**The budget.** Each frame is counted in cycles after it is drawn: what each channel and the master cost a pixel, times the pixels they mixed (43.35). A channel that is muted, not soloed while another is, at opacity 0, or wiped all the way out costs nothing.
+**The budget.** Each frame is counted in cycles after it is drawn: what each channel and the master cost a pixel, times the pixels they mixed ([43.35](#4335-chip-load-what-a-frame-costs)). A channel that is muted, not soloed while another is, at opacity 0, or wiped all the way out costs nothing.
 
 When a frame costs more than the budget, the chip lowers the frame rate and keeps every shown frame whole. It holds the last picture while the debt is paid, so the rate falls to 30/2, 30/3 and so on. A frame is drawn for the time it starts, so the picture jumps but never runs slow. Envelopes move every frame period whatever the rate.
 
@@ -66,13 +66,13 @@ When a frame costs more than the budget, the chip lowers the frame rate and keep
 | WORDS in AIRBRUSH or NEON | 4 |
 | PLASMA, TUNNEL, FLARE | 3 |
 | CYCLE | 0 |
-| USER | what its program costs (43.20) |
+| USER | what its program costs ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)) |
 | ADD, SCREEN, DIFFERENCE, KEY | 1 |
 | MULTIPLY | 2 |
 | a zoom other than 1 | 1 |
 | a wipe while it runs, and with a soft edge or a border | 1, 2 |
 | a channel turned in depth | 2, over its whole box, with no zoom charge |
-| MIRROR on an appearance (43.33) | 1 over the frame |
+| MIRROR on an appearance ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)) | 1 over the frame |
 | SMEAR, STUTTER | 1 each over the picture |
 | SCANLINES, ANTIALIAS LOW, ANTIALIAS HIGH | 1/2, 1/2, 1 |
 | title lines, pitch bars, crawl | 2 over their 40, 36 and 14 rows |
@@ -81,7 +81,7 @@ A hue rotation costs 255 cycles a frame. Colour cycling costs 2 for each palette
 
 ### 43.2 A channel: a video voice
 
-- **Source.** One of 14 built-in pictures or USER, a program of your own (43.20). The names are `vid.GENS` in `ui/os/app/video.js`, in the chip's order: BARS, PLASMA, CYCLE, TUNNEL, STARS, NOISE, CUBE, WORDS, CLIP, GRID, SWOOP, GLOBE, FLARE, LASER, USER. Each has a `seed` and a `speed` (64 is normal). Paint pictures, films, Motion and 3D scenes all play through CLIP.
+- **Source.** One of 14 built-in pictures or USER, a program of your own ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)). The names are `vid.GENS` in `ui/os/app/video.js`, in the chip's order: BARS, PLASMA, CYCLE, TUNNEL, STARS, NOISE, CUBE, WORDS, CLIP, GRID, SWOOP, GLOBE, FLARE, LASER, USER. Each has a `seed` and a `speed` (64 is normal). Paint pictures, films, Motion and 3D scenes all play through CLIP.
 - **Opacity.** The fader times the envelope times the LEVEL follower, each 0 to 255.
 - **Envelope.** Attack, decay and release are in frame periods, sustain is 0 to 255, and the note's velocity sets the peak. A new note during a release rises from where the level is. With the envelope off the channel stays at its fader.
 - **Place.** `x` and `y` move the frame's centre in pixels. `zoom` is in 256ths, about the centre, with no smoothing. Rotation is in 43.19.
@@ -105,11 +105,11 @@ The master works on the mixed picture in this order. Page names are in capitals.
 |---|---|---|
 | SMEAR | `trails` 0..255 | the last output, faded, kept wherever it is brighter |
 | STUTTER | `echo` 0..60, `echoMix` 0..255 | a picture caught every `echo` frames and mixed back. 0 is off |
-| ANTIALIAS | `aa` | smooths edges (43.36) |
-| title and pitch bars | from the driver | karaoke (43.8, 43.11) |
-| crawl | from the driver | a line of text along the foot (43.12) |
+| ANTIALIAS | `aa` | smooths edges ([43.36](#4336-layer-order-antialias-moving-a-layer)) |
+| title and pitch bars | from the driver | karaoke ([43.8](#438-sources-clips-cues-and-karaoke), [43.11](#4311-a-wipes-edge-on-the-screen-laser-the-pitch-bars)) |
+| crawl | from the driver | a line of text along the foot ([43.12](#4312-the-crawl-and-cable)) |
 | SCANLINES | `scan` 0..255 | darkens the odd lines |
-| PULSE | `pulse`, `depth` 0..64 | a swell of light on the beat (43.15) |
+| PULSE | `pulse`, `depth` 0..64 | a swell of light on the beat ([43.15](#4315-setup-each-sources-settings-and-the-broadcast-playlist)) |
 
 SMEAR and STUTTER keep their frames at 8 bits through a fixed palette, so they are a little coarser than the live mix. STUTTER holds one frame, not a line of them.
 
@@ -144,8 +144,8 @@ A song is an SPL script. When it runs, the picture is in `song.video` and each t
 | `generators` | saved scenes made from a source: a name (24 letters), the source's fields, and an optional variation |
 | `master` | 43.3, and `screen`: SHARP, SOFT or TV |
 | `cues` | the timeline's events, at most 8,000 |
-| `clips` | Paint pictures and films (43.8, 43.18) |
-| `motion` | Motion and 3D scenes (43.33) |
+| `clips` | Paint pictures and films ([43.8](#438-sources-clips-cues-and-karaoke), [43.18](#4318-paint-the-paint-program-and-the-tvs-graphics)) |
+| `motion` | Motion and 3D scenes ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)) |
 | `kara` | `on`, `t` (the singer's track, -1 to 15, -1 finds it), `bars` |
 
 **A channel:**
@@ -155,7 +155,7 @@ A song is an SPL script. When it runs, the picture is in `song.video` and each t
 | `gen`, `seed`, `speed` | a source, 1..9999, 0..255 | seed 1 to 4, speed 64 |
 | `k` | eight settings, 0..255. 0 is the source's own | 0 |
 | `text`, `font`, `look` | 49 letters, a face, a look | empty, SANS, CHROME |
-| `prog`, `fx`, `wprog` | a design, -1..63 (43.20) | -1 |
+| `prog`, `fx`, `wprog` | a design, -1..63 ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)) | -1 |
 | `fader`, `blend`, `mute`, `solo` | 0..255 | |
 | `env` | `on`, `a`, `d`, `s`, `r` | off, 2, 6, 200, 12 |
 | `x`, `y`, `zoom` | ±320, ±200, 32..1024 | 0, 0, 256 |
@@ -168,7 +168,7 @@ The default channels are WORDS keyed at full, PLASMA added at full, CYCLE screen
 
 **A cue:** `bar` 0..999, `ch` 0..3, `do`, `join`, `generator` or `slot` (the scene it brings, or -1 for the layer's own), `mangle`, `wipe` -2..371, `beats` 1..64, `soft` 0..64, `border` 0..32, `bcol` 0..7, `rev`, `text` (49 letters).
 
-**A variation or mangle** (43.33):
+**A variation or mangle** ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)):
 
 | Field | Range | Field | Range |
 |---|---|---|---|
@@ -198,11 +198,11 @@ How to build a film on Sequence is in [Scenes, teaching tools and Loss Studio](.
 
 **Clips.** A clip is up to 64 frames of 320 x 200 with one palette of 256. A note starts its clip at the first frame. SPEED 64 is one clip frame a frame period. The clip plays to LOOP TO, then loops from LOOP FROM to LOOP TO, or back and forth with PING-PONG.
 
-The song's first eight slots are the **sprite bank**. They share 4 MB, and a frame takes 64,000 bytes, so there is room for 65 frames. The chip has eight more slots that hold the scenes playing at the moment (43.33).
+The song's first eight slots are the **sprite bank**. They share 4 MB, and a frame takes 64,000 bytes, so there is room for 65 frames. The chip has eight more slots that hold the scenes playing at the moment ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)).
 
 IMPORT (`vid.clipImport`) takes a still picture or a film. The picture is cut to fill the frame and its colours are reduced to 256, with index 0 black. TEST CARD (`vid.clipTest`) fills a slot with moving bars.
 
-In the song a clip has `name`, `n` frames, `pal` and its pixels. Pixels are base64 of (count, index) byte pairs: all frames in `data`, or one string for each frame in `fd`. A clip also has `beats` (0 to 16, below), `cycle` (43.18) and a card: `note`, `title`, `year`, `cat`, `licence`, `url`.
+In the song a clip has `name`, `n` frames, `pal` and its pixels. Pixels are base64 of (count, index) byte pairs: all frames in `data`, or one string for each frame in `fd`. A clip also has `beats` (0 to 16, below), `cycle` ([43.18](#4318-paint-the-paint-program-and-the-tvs-graphics)) and a card: `note`, `title`, `year`, `cat`, `licence`, `url`.
 
 **LOOP in beats** (`paint.beats`). 0 is FREE: the clip follows the video clock. 1 to 16 is how many beats one loop takes. The chip then picks the frame from the song's position, so a seek always lands on the same frame.
 
@@ -212,9 +212,9 @@ In the song a clip has `name`, `n` frames, `pal` and its pixels. Pixels are base
 |---|---|
 | CUT IN, CUT OUT | the layer comes or goes at once |
 | WIPE IN, WIPE OUT | the same, by a wipe over `beats` |
-| WORDS | new text for a WORDS layer (43.21) |
+| WORDS | new text for a WORDS layer ([43.21](#4321-text-on-a-cue-ads-sing-along)) |
 
-A layer is in from the start unless its first cue brings it in. While stopped with no ruler position, every layer is in, so you see what you are editing. `wipe` -1 is none and -2 is the layer's own (43.20).
+A layer is in from the start unless its first cue brings it in. While stopped with no ruler position, every layer is in, so you see what you are editing. `wipe` -1 is none and -2 is the layer's own ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)).
 
 A cue that brings a layer in can also bring a scene: a saved generator, a painting or a Motion scene. `vid.place` makes one. `vid.join` splices it to the scene before with a dissolve or a two-scene wipe, for at most the beats until the next cue and never more than 64. This example dissolves from one saved scene to another.
 
@@ -233,7 +233,7 @@ vid.mangle k=1 rate=200 repeat=16 mirror=1
 
 A wipe is a ramp from 0 to 255 over the picture. The new picture shows where the ramp is below the wipe's position. There are 372 wipes in 17 families: CLASSIC, LINEAR, BAR, SHAPE, CLOCK, BLINDS, CHECKER, DISSOLVE, SPIRAL, WAVE, ZIGZAG, MATRIX, RAYS, RAIN, RINGS, ORGANIC and STAIRS. A saved cue holds a wipe's number, so numbers never change.
 
-Each shape is a JSON file in `ui/wipes/`: a graph, its variants and the name of each tile. The number at the start of the file name is its first wipe number. `npm run spl:index` compiles them into `src/vse88/WipeRom.inc`. The tiles are pixel programs of the WIPE kind (43.20).
+Each shape is a JSON file in `ui/wipes/`: a graph, its variants and the name of each tile. The number at the start of the file name is its first wipe number. `npm run spl:index` compiles them into `src/vse88/WipeRom.inc`. The tiles are pixel programs of the WIPE kind ([43.20](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe)).
 
 A wipe has a SOFT edge (0 to 64 steps), a BORDER (0 to 32 steps, in a colour) and REVERSE. The API names wipes and draws their icons: `vse_wipe_count`, `vse_wipe_families`, `vse_wipe_family`, `vse_wipe_name`, `vse_wipe_family_name`, `vse_wipe_icon`.
 
@@ -258,7 +258,7 @@ A cue's SOFT, BORDER, BORDER COLOUR and REVERSE are set on WIPES. The colours ar
 
 ### 43.12 The crawl, and CABLE
 
-CABLE, an automatic information channel, is retired. The Broadcast Playlist (43.15) replaced it. Its crawl stays in the chip.
+CABLE, an automatic information channel, is retired. The Broadcast Playlist ([43.15](#4315-setup-each-sources-settings-and-the-broadcast-playlist)) replaced it. Its crawl stays in the chip.
 
 **The crawl** is a band along the bottom 14 lines: one line of the chip's small letters, running right to left, over and over. `vse_crawl` takes the text (at most 255 letters), a speed in sixteenths of a pixel a frame period (0 to 256, normally 32), and the band's and the text's colours. Different text starts from the right edge. The same text carries on from where it is. It is drawn after antialiasing and before the scanlines.
 
@@ -318,7 +318,7 @@ TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 |---|---|
 | CYCLE | RINGS, SHAPE (RINGS, SPIRAL, DIAMOND, SQUARE, WAVES, PLASMA), PALETTE, DRIFT, BANDS |
 | WORDS | MOTION (BOB, STILL, ROLL UP, CRAWL LEFT, ZOOM, SHAKE), SIZE, TYPE, COLOUR, PLACE (MIDDLE, TOP, BOTTOM), ENTRANCE (CUT, POP, SLIDE, DROP, SPIN) |
-| CLIP | MIRROR (OFF, SIDES, UPSIDE, FOUR), TINT (OWN, SEPIA, MONO, GREEN, BLUE, AMBER), NEGATIVE, DUST, WEAVE, DIRECTION, SCRATCH, STEP (43.19) |
+| CLIP | MIRROR (OFF, SIDES, UPSIDE, FOUR), TINT (OWN, SEPIA, MONO, GREEN, BLUE, AMBER), NEGATIVE, DUST, WEAVE, DIRECTION, SCRATCH, STEP ([43.19](#4319-cycling-depth-and-step-in-the-chip)) |
 | GRID | ROWS, COLUMNS, SUN, HORIZON, COLOUR |
 | SWOOP | RIBBONS, HEIGHT, WAVES, THICKNESS, COLOUR |
 | GLOBE | SIZE, TILT, LINES, GLOW, COLOUR |
@@ -327,7 +327,7 @@ TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 
 An ENTRANCE lasts 10 frames. SCRATCH rocks the film for 16 frames on each note. JUMP throws STARS forward on each note and eases off over 24.
 
-**WIDE** (`vid.wide`) is 384 x 216. The chip starts again at that size. Clips stay 320 x 200 and are scaled to fill. Karaoke, pitch bars and the crawl sit at the foot. STUTTER is off (43.1).
+**WIDE** (`vid.wide`) is 384 x 216. The chip starts again at that size. Clips stay 320 x 200 and are scaled to fill. Karaoke, pitch bars and the crawl sit at the foot. STUTTER is off ([43.1](#431-the-chip)).
 
 ### 43.17 The VSE-88's interface
 
@@ -372,7 +372,7 @@ paint.air ch=2
 
 A picture is a clip: one frame, or up to 64 for an animation. **Index 0 is the key.** On a KEY layer, what is painted in 0 shows the layers under it.
 
-- The first eight pictures are the sprite slots (43.8). `paint.new` makes an independent picture outside them, for the sequence. `paint.new copy=1` copies the one shown.
+- The first eight pictures are the sprite slots ([43.8](#438-sources-clips-cues-and-karaoke)). `paint.new` makes an independent picture outside them, for the sequence. `paint.new copy=1` copies the one shown.
 - `paint.addFrame` adds a copy of the frame after it. `paint.delFrame` removes the frame. `paint.clear` fills it with the background colour. `paint.frame` and `paint.step` choose a frame.
 - `paint.onion` shows the frame before in blue and the one after in pink.
 - `paint.air ch` makes the picture a layer's default.
@@ -437,7 +437,7 @@ TEXT's letters are the chip's own (`vse_type`), in any face that is in. The sett
 
 #### FLY: the brush moved over frames
 
-The panel is FLY and its commands are `paint.move.*`. It draws the brush into the frames, a step a frame, moving and turning in depth. It makes a picture. To move a thing while the song plays, use Motion (43.33).
+The panel is FLY and its commands are `paint.move.*`. It draws the brush into the frames, a step a frame, moving and turning in depth. It makes a picture. To move a thing while the song plays, use Motion ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)).
 
 | Setting | Command | Range | Default |
 |---|---|---|---|
@@ -516,7 +516,7 @@ A palette of its own is made by median cut and goes in entries 1 up. The entries
 
 **A layer in depth.** ROT X, ROT Y, ROT Z and EYE turn a whole layer by the maths of `dve.js`, about the frame's centre. The song has degrees. The chip has 1024ths of a turn, converted as `floor((2048 * d + 360) / 720)`. With all three at 0 the layer is drawn flat, whatever EYE is. ZOOM scales the frame before it is turned. A turned layer pays for every pixel of the box round it.
 
-The commands are `vid.rotX`, `vid.rotY`, `vid.rotZ` and `vid.eye`. Motion's LAYER tab drags them (43.36).
+The commands are `vid.rotX`, `vid.rotY`, `vid.rotZ` and `vid.eye`. Motion's LAYER tab drags them ([43.36](#4336-layer-order-antialias-moving-a-layer)).
 
 **STEP** (`k[7]` of CLIP) chooses what moves the film: TIME; NOTES, a frame a note; or PITCH, where the note picks the frame and C3 (48) is the first.
 
@@ -700,8 +700,8 @@ The screen compiles a scene to 32-bit integers (`MO.encode` in `ui/os/app/motion
 | its path | count; each x, y |
 | a flat shape | outlines: count; each a count of corners and their x, y in 16ths of a pixel |
 | TEXT from the chip's faces | -1, width, height, 1,024 bytes of ink colours, then the coverage (0 to 4) a byte a pixel, four to an integer, low byte first |
-| a solid | its mesh (43.34) |
-| at the end, if there | the key of a chart (43.34); `SPR1` (`0x53505231`), a count of 1 to 8, then a slot and 16,000 integers of pixels for each sprite |
+| a solid | its mesh ([43.34](#4334-solid-shaded-solids-on-motions-stage)) |
+| at the end, if there | the key of a chart ([43.34](#4334-solid-shaded-solids-on-motions-stage)); `SPR1` (`0x53505231`), a count of 1 to 8, then a slot and 16,000 integers of pixels for each sprite |
 
 Limits: 1,024 notes, 512 outlines, 128 corners an outline, 2,048 corners and 4,096 faces a mesh, 8 corners a face, 8,192 edges. A list that breaks one, stops early or has the wrong first number is refused whole, and the slot draws nothing.
 
@@ -781,10 +781,10 @@ It comes after SMEAR and STUTTER and before the title and the crawl, which stay 
 |---|---|
 | a shape in a scene | Motion's keys |
 | a whole layer: place, size, depth | Motion's LAYER tab (`motion.layer ch`), a drag or the bars. `motion.home` resets it |
-| the brush, painted into frames | PAINT's FLY (43.18) |
+| the brush, painted into frames | PAINT's FLY ([43.18](#4318-paint-the-paint-program-and-the-tvs-graphics)) |
 | when a layer comes and goes | cues |
 
-A layer has one place, not keys. Modulation (43.4) can move it while the song plays.
+A layer has one place, not keys. Modulation ([43.4](#434-notes-and-modulation-drive-it)) can move it while the song plays.
 
 ### 43.37 CLIP ART DISK 1 and PHOTO DISK 1
 
@@ -813,7 +813,7 @@ The photos are PNGs of 8-bit indexes. `ART.readPNG` decodes them itself, so thei
 
 ### 43.38 One clock per video clip
 
-A saved generator, a title or a pixel program can have the same `variation` as a painting or a Motion scene (43.33), and a cue can override it. `vid.layer` copies a saved generator's base settings to a layer without its variation.
+A saved generator, a title or a pixel program can have the same `variation` as a painting or a Motion scene ([43.33](#4333-motion-scenes-and-an-appearances-own-clock)), and a cue can override it. `vid.layer` copies a saved generator's base settings to a layer without its variation.
 
 - Each side of a splice has its own age. A generator with a clock starts from its entrance.
 - REVERSE or HOLD on a source that is not a clip works over 16 sixteenths when no window is given. A `repeat` of 0 with `stride`, `alternate` or `flip` uses a window of 4.
