@@ -34,9 +34,10 @@ try {
 
   await page.waitForFunction(() => window.S88GenrePage.now.on && window.S88GenrePage.now.player.peak() > 0.01, null, { timeout: 60000 });
   await k('snare3').click(); // (with NEVER on: a tap marks it)
-  await k('hit').click(); await now(() => { window.__sent = 0; const p = window.S88GenrePage.now.player, f = p.engine.call.bind(p.engine); p.engine.call = (n, ...a) => { if (n === 'setSong') window.__sent = performance.now(); return f(n, ...a); }; window.__t = performance.now(); });
-  await k('snare6').click(); await page.waitForFunction(() => window.__sent, null, { timeout: 5000 }); const late = await now(() => window.__sent - window.__t); assert.ok(late < 1900, 'a change is heard in ' + late + ' ms');
-  assert.ok(await now(() => window.S88GenrePage.now.player.song.tracks[0].patterns.some(p => p.notes.some(n => n.s % 16 === 6 && n.n === 1)))); ok('a change is in the song that sounds after ' + Math.round(late) + ' ms, and it is heard');
+  await k('hit').click(); await now(() => { window.__sent = 0; const p = window.S88GenrePage.now.player, f = p.engine.call.bind(p.engine); p.engine.call = (n, ...a) => { if (n === 'setSong' && !window.__sent && JSON.parse(a[0]).tracks[0].patterns.some(x => x.notes.some(y => y.s % 16 === 6 && y.n === 1))) window.__sent = performance.now(); return f(n, ...a); }; window.__t = performance.now(); });
+  await now(() => { window.__t = performance.now(); }); await k('snare6').click(); await page.waitForFunction(() => window.__sent, // (the song with this change, not the one before it still on its way)
+    null, { timeout: 5000 }); const late = await now(() => window.__sent - window.__t); assert.ok(late < 1900, 'a change is heard in ' + late + ' ms');
+  ok('a change is in the song that sounds after ' + Math.round(late) + ' ms, and it is heard');
 
   const area = page.locator('.gp-code textarea'); await area.evaluate(a => { a.value = a.value.replace(/tempo: \[122, 130\]/, 'tempo: 999'); a.dispatchEvent(new Event('input')); });
   await page.waitForFunction(() => document.querySelector('.gp-error')); assert.match(await page.locator('.gp-error').innerText(), /Line \d+: tempo needs/);
