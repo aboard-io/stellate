@@ -25,7 +25,7 @@ await button('Stop recording').click(); await button('Stop').click();
 const lanes=()=>ask(page,({pattern})=>pattern.lanes.map(l=>l.vals)); let curves=await lanes(); assert.equal(curves.length,2,'a curve for each'); assert.ok(new Set(curves[0].filter(v=>v>=0)).size>5,'it moved');
 await button('Undo').click(); assert.equal((await lanes()).length,0,'a take is one undo'); await button('Redo').click(); assert.equal((await lanes()).length,2);
 // a slider moves the whole curve; Clear takes the moves away
-const top=Math.max(...curves[0]); await drag(page,lp.getByRole('slider',{name:/^Cutoff/}),-60,0); assert.ok(Math.max(...(await lanes())[0])<top); await button('Clear moves').click(); assert.equal((await lanes()).length,0);
+const top=Math.max(...curves[0]); await frame(page); await lp.getByRole('slider',{name:/^Cutoff/}).focus(); for (let i=0;i<5;i++) await page.keyboard.press('ArrowLeft'); assert.ok(Math.max(...(await lanes())[0])<top); await button('Clear moves').click(); assert.equal((await lanes()).length,0);
 // drawn: points where the hand goes, a line between
 await page.getByText('Draw a curve').click(); await drag(page,page.locator('.lp-curve'),120,-40); curves=await lanes(); assert.equal(curves.length,1); assert.ok(curves[0].every(v=>v>=0)); await button('Clear this curve').click(); assert.equal((await lanes()).length,0);
 await page.close();
