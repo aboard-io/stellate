@@ -59,18 +59,18 @@ machine.expanded
 sequence(0, [["I", "MIN"], ["IV", "MAJ"], ["I", "MIN"], ["VII", "MAJ"]])
 prog.new
 sequence(1, [["I", "MIN"], ["III", "MAJ"], ["VII", "MAJ"], ["IV", "MAJ"]])
-preset.load for="fx" slot=2 name="SMALL HALL"
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=1 name="LUSH ENSEMBLE"
+preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
+preset.load for="fx" slot=1 name="Deep ensemble"
 
 # ---- 1 the drums: a room kit, the STELLATE 84's kick, snare and hat on its last three pads (TOM, RIM, BELL in the
 # lines below); the last half bar of the beat varies (a SUB); a snare roll climbs out of the drop
 setup(0, 2, "DRUMS", 80, [0, 0, 12])
-preset.load for="kit" name="ROOM" t=0
-preset.load for="pad" name="S84 DRUMS · S84 KICK" pad=5 t=0
-preset.load for="pad" name="S84 DRUMS · S84 SNARE" pad=6 t=0
-preset.load for="pad" name="S84 DRUMS · S84 HAT" pad=7 t=0
-preset.load for="insert" name="GLUE" t=0
+preset.load for="kit" name="Room kit, sampled" t=0
+preset.load for="pad" name="Chip noise kit · S84 KICK" pad=5 t=0
+preset.load for="pad" name="Chip noise kit · S84 SNARE" pad=6 t=0
+preset.load for="pad" name="Chip noise kit · S84 HAT" pad=7 t=0
+preset.load for="insert" name="Bus glue" t=0
 beat("COUNT", {H: "x.x.x.x.x.x.x.x.", C: "....x.......x..x"}, 84, 70, 118, 0)
 pattern.new
 beat("VERSE", {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}, 104, 72, 120, 0)
@@ -88,8 +88,8 @@ fade("LEVEL", lane_levels(ramp(16, 100, 55), 80))
 
 # ---- 2 the bass: mono, a slide into the last note; it follows the chords
 setup(1, 1, "BASS", 78, [0, 0, 0])
-preset.load for="patch" name="FINGER BASS" t=1
-preset.load for="insert" name="BASS CONTROL" t=1
+preset.load for="patch" name="Finger bass, sampled" t=1
+preset.load for="insert" name="Bass leveller" t=1
 pattern("WALK", 16, [n(0, 38, 3, 112), n(6, 38, 2, 92), n(8, 45, 3, 102), n(12, 38, 2, 96), slide(14, 41, 2, 90)])
 pattern.new
 pattern("EIGHTHS", 16, [n(0, 38, 2, 114), n(2, 38, 2, 92), n(4, 50, 2, 100), n(6, 38, 2, 92), n(8, 38, 2, 110), n(10, 45, 2, 94), n(12, 50, 2, 100), slide(14, 45, 2, 92)])
@@ -98,31 +98,31 @@ pattern("ROOT", 16, [n(0, 38, 14, 104)])
 
 # ---- 3 the piano: the grand from its card, comping; HUMAN HANDS loosens it. It follows the chords
 setup(2, 0, "PIANO", 40, [0, 8, 18])
-preset.load for="patch" name="WARM GRAND" t=2
+preset.load for="patch" name="Warm grand, sampled" t=2
 track.pan t=2 value=-18
 pattern("COMP", 16, struck([0, 6, 10], [50, 57, 62, 65, 69], 4, 96))
-preset.load for="mangles" name="HUMAN HANDS" t=2
+preset.load for="mangles" name="Human feel" t=2
 pattern.new
 pattern("PUSH", 16, struck([0, 3, 6, 10, 12], [50, 57, 62, 65, 69, 74], 3, 102))
-preset.load for="mangles" name="HUMAN HANDS" t=2
+preset.load for="mangles" name="Human feel" t=2
 pattern.new
 pattern("LAST CHORDS", 16, struck([0], [38, 50, 57, 62, 65, 69], 16, 92))
 lane("EQ HIGH", ramp(16, 64, 40))
 
 # ---- 4 the arpeggio: a wavetable held a bar, through the ARP mangle; its filter opens over the bar
 setup(3, 0, "ARP", 46, [30, 10, 20])
-preset.load for="patch" name="TABLE BELLS" t=3
+preset.load for="patch" name="Wavetable bells" t=3
 track.pan t=3 value=24
 pattern("HELD", 16, [n(0, 62, 16, 88), n(0, 65, 16, 84), n(0, 69, 16, 84), n(0, 74, 16, 80)])
-preset.load for="mangles" name="ARP 16THS" t=3
+preset.load for="mangles" name="Sixteenth arp" t=3
 lane("CUTOFF", ramp(16, 52, 96))
 pattern.new
 pattern("HELD HIGH", 16, [n(0, 69, 16, 88), n(0, 74, 16, 84), n(0, 77, 16, 84), n(0, 81, 16, 80)])
-preset.load for="mangles" name="ARP UP-DOWN 8THS" t=3
+preset.load for="mangles" name="Up-down eighth arp" t=3
 
 # ---- 5 the strings: a cube section, held; the kick pumps them (the key bus), and they swell in and out on lanes
 setup(4, 0, "STRINGS", 52, [0, 22, 30])
-preset.load for="patch" name="CUBE STRING SECTION" t=4
+preset.load for="patch" name="String section, cube" t=4
 track.width t=4 value=80
 pattern("SWELL", 16, [n(0, 50, 16, 80), n(0, 57, 16, 76), n(0, 62, 16, 76), n(0, 65, 16, 72)])
 fade("LEVEL", lane_levels(ramp(16, 20, 100), 52))
@@ -138,7 +138,7 @@ fade("LEVEL", lane_levels(ramp(16, 100, 10), 52))
 # ---- 6 the lead: the STELLATE 84's sync lead on the music driver, answering the singer in the gaps of the lines; in
 # the drop it has the chorus's tune, the second time climbing with its filter opening on a lane
 setup(5, 1, "LEAD", 56, [32, 0, 18])
-preset.load for="patch" name="S84 SYNC LEAD" t=5
+preset.load for="patch" name="Chip sync lead" t=5
 track.pan t=5 value=-12
 pattern("ANSWER", 64, [n(26, 81, 2, 92), n(28, 84, 2, 98), slide(30, 86, 3, 104), n(58, 86, 2, 100), n(60, 84, 2, 94), slide(62, 81, 2, 90)])
 pattern.new
@@ -155,8 +155,8 @@ track.follow t=5 value=0
 
 # ---- 7 the singer: the words on the notes, a line every two bars
 setup(6, 1, "SINGER", 84, [12, 0, 20])
-preset.load for="patch" name="VOX LEAD" t=6
-preset.load for="insert" name="VOCAL LEVEL" t=6
+preset.load for="patch" name="Lead singer, sung" t=6
+preset.load for="insert" name="Vocal leveller" t=6
 track.role t=6 value="VOICE"
 pattern("VERSE 1A", 64, line([[0, 69, 4, "Down"], [4, 69, 2, "where"], [6, 67, 2, "the"], [8, 65, 4, "wa-"], [12, 67, 4, "ter"], [16, 62, 10, "bends"], [34, 62, 2, "the"], [36, 65, 4, "morn-"], [40, 67, 2, "ing"], [42, 69, 4, "comes"], [46, 67, 2, "in"], [48, 64, 12, "slow"]], 96))
 pattern.new
@@ -176,7 +176,7 @@ track.follow t=6 value=0
 # ---- 8 the fold: a chord folded onto one voice at 50 Hz, a tone a tick (the driver's CHORD), in the drop and under
 # the last chorus; it follows the chords
 setup(7, 0, "S84 CHORD", 54, [14, 20, 16])
-preset.load for="patch" name="S84 CHORD MINOR" t=7
+preset.load for="patch" name="Chip minor chord" t=7
 drv.clear tab=0
 drv.value key="chord" value=1
 sound.name value="S84 FOLD"
@@ -186,7 +186,7 @@ pattern.new
 pattern("FOLD BUSY", 16, struck([0, 3, 6, 8, 11, 14], [62, 65, 69], 2, 100))
 
 # ---- the strings duck under the kick: a compressor keyed from the drums
-preset.load for="insert" name="PUMP" t=4
+preset.load for="insert" name="Pumping compressor" t=4
 insert.key slot=0 t=4 value=1
 
 # ---- the arrangement: 56 bars. Verses on the first chord sequence, choruses on the second

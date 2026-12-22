@@ -1,0 +1,294 @@
+# KITS: ELECTRONIC, machines and samplers
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# ---- electronic kit
+
+push(presets, kit({
+  name: "Boom kit", was: ["BOOM"], cat: "Drums", group: "Electronic kit",
+  about: "A long falling kick, a snapping snare and ticking hats, all synthesised.",
+  kit: [
+    {
+      name: "BOOM KICK",
+      ops: [{type: "DRUM", pos: 40, fixed: 1, keytrack: 0, env: {a: 0, d: 900, s: 0, r: 200}, snap: 20}],
+      mod: [{src: 5, dst: "VOICE VOLUME", amt: 30}],
+    },
+    {
+      name: "BOOM SNARE",
+      ops: [{type: "DRUM", wave: 2, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 220, s: 0, r: 100}, snap: 60}],
+    },
+    {
+      name: "BOOM CLAP",
+      ops: [{type: "DRUM", wave: 7, pos: 50, fixed: 1, keytrack: 0, env: {a: 0, d: 300, s: 0, r: 100}, snap: 70}],
+    },
+    {
+      name: "BOOM HAT",
+      ops: [{type: "DRUM", wave: 8, pos: 70, fixed: 1, keytrack: 0, env: {a: 0, d: 60, s: 0, r: 40}}],
+    },
+    {
+      name: "BOOM OPEN",
+      ops: [{type: "DRUM", wave: 9, pos: 70, fixed: 1, keytrack: 0, env: {a: 0, d: 450, s: 0, r: 120}}],
+    },
+    {name: "BOOM TOM", ops: [{type: "DRUM", wave: 4, pos: 40, fixed: 1, keytrack: 0, env: {a: 0, s: 0, r: 150}}]},
+    {name: "BOOM RIM", ops: [{type: "DRUM", wave: 6, pos: 60, fixed: 1, keytrack: 0}]},
+    {
+      name: "BOOM COWBELL",
+      ops: [{type: "DRUM", wave: 11, pos: 50, fixed: 1, keytrack: 0, env: {a: 0, d: 300, s: 0, r: 100}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Club kit", was: ["CLUB"], cat: "Drums", group: "Electronic kit",
+  about: "A hard kick and an open hat for four on the floor.",
+  kit: [
+    {
+      name: "CLUB KICK", drive: 20,
+      ops: [{type: "DRUM", wave: 1, pos: 50, fixed: 1, keytrack: 0, env: {a: 0, d: 450, s: 0, r: 120}, snap: 60}],
+    },
+    {
+      name: "CLUB SNARE",
+      ops: [{type: "DRUM", wave: 3, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 260, s: 0, r: 120}, snap: 70}],
+    },
+    {
+      name: "CLUB CLAP",
+      ops: [{type: "DRUM", wave: 7, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 280, s: 0, r: 100}, snap: 80}],
+    },
+    {
+      name: "CLUB HAT",
+      ops: [
+        {type: "SAMPLE", level: 50, sample: "BOOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+        {type: "DRUM", wave: 8, pos: 90, fixed: 1, keytrack: 0, env: {a: 0, d: 70, s: 0, r: 40}},
+      ],
+    },
+    {
+      name: "CLUB OPEN",
+      ops: [
+        {type: "SAMPLE", level: 50, sample: "BOOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}},
+        {type: "DRUM", wave: 9, pos: 90, fixed: 1, keytrack: 0, env: {a: 0, d: 500, s: 0, r: 150}},
+      ],
+    },
+    {
+      name: "CLUB TOM",
+      ops: [{type: "DRUM", wave: 4, pos: 55, fixed: 1, keytrack: 0, env: {a: 0, d: 350, s: 0, r: 120}, snap: 30}],
+    },
+    {name: "CLUB RIM", ops: [{type: "DRUM", wave: 6, pos: 70, fixed: 1, keytrack: 0}]},
+    {
+      name: "CLUB RIDE",
+      ops: [{type: "SAMPLE", level: 80, sample: "POWER RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Rhythm box kit", was: ["RHYTHM BOX"], cat: "Drums", group: "Electronic kit",
+  about: "The small, soft sounds of a preset rhythm box.",
+  kit: [
+    {
+      name: "BOX KICK",
+      ops: [{type: "DRUM", pos: 70, fixed: 1, keytrack: 0, env: {a: 0, d: 250, s: 0, r: 80}, snap: 10}],
+    },
+    {
+      name: "BOX SNARE",
+      ops: [{type: "DRUM", wave: 2, pos: 40, fixed: 1, keytrack: 0, env: {a: 0, d: 150, s: 0, r: 60}, snap: 40}],
+    },
+    {
+      name: "BOX CLAP",
+      ops: [{type: "DRUM", wave: 7, pos: 30, fixed: 1, keytrack: 0, env: {a: 0, d: 200, s: 0, r: 80}}],
+    },
+    {
+      name: "BOX HAT", filter: 4, cut: 90,
+      ops: [{type: "DRUM", wave: 8, pos: 40, fixed: 1, keytrack: 0, env: {a: 0, d: 40, s: 0, r: 30}}],
+    },
+    {
+      name: "BOX CYMBAL",
+      ops: [{type: "DRUM", wave: 10, pos: 40, fixed: 1, keytrack: 0, env: {a: 0, d: 600, s: 0, r: 200}}],
+    },
+    {
+      name: "BOX BONGO",
+      ops: [{type: "DRUM", wave: 5, pos: 80, fixed: 1, keytrack: 0, env: {a: 0, d: 180, s: 0, r: 60}}],
+    },
+    {name: "BOX RIM", ops: [{type: "DRUM", wave: 6, pos: 40, fixed: 1, keytrack: 0}]},
+    {
+      name: "BOX GUIRO",
+      ops: [{type: "SAMPLE", level: 70, sample: "GUIRO", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Electro kit", was: ["ELECTRO"], cat: "Drums", group: "Electronic kit",
+  about: "Synthesised drums with a tight, dry snap.",
+  kit: [
+    {
+      name: "ELECTRO KICK", drive: 30,
+      ops: [{type: "DRUM", pos: 30, fixed: 1, keytrack: 0, env: {a: 0, d: 600, s: 0, r: 150}, snap: 50}],
+    },
+    {
+      name: "ELECTRO SNARE", bits: 12,
+      ops: [{type: "DRUM", wave: 3, pos: 80, fixed: 1, keytrack: 0, env: {a: 0, d: 180, s: 0, r: 80}, snap: 90}],
+    },
+    {name: "ELECTRO CLAP", ops: [{type: "DRUM", wave: 7, pos: 70, fixed: 1, keytrack: 0}]},
+    {
+      name: "ELECTRO HAT",
+      ops: [{type: "DRUM", wave: 8, pos: 100, fixed: 1, keytrack: 0, env: {a: 0, d: 40, s: 0, r: 30}}],
+    },
+    {
+      name: "ELECTRO OPEN",
+      ops: [{type: "DRUM", wave: 9, pos: 100, fixed: 1, keytrack: 0, env: {a: 0, d: 300, s: 0, r: 100}}],
+    },
+    {
+      name: "ZAP TOM", menv: {a: 0, d: 200, r: 100},
+      ops: [{type: "OSC", env: {a: 0, d: 300, s: 0, r: 100}}],
+      mod: [{src: 1, dst: "PITCH", amt: 60}],
+    },
+    {name: "ELECTRO RIM", ops: [{type: "DRUM", wave: 6, pos: 90, fixed: 1, keytrack: 0}]},
+    {name: "ELECTRO BELL", ops: [{type: "DRUM", wave: 11, pos: 80, fixed: 1, keytrack: 0}]},
+  ],
+}))
+
+push(presets, kit({
+  name: "Twelve-bit kit, sampled", was: ["12-BIT"], cat: "Drums", group: "Electronic kit",
+  about: "Recorded drums with a twelve-bit sampler's grain.",
+  kit: [
+    {
+      name: "12-BIT KICK", filter: 1, cut: 90, bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "ELEC KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT SNARE", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "ROOM SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT CLAP", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "STD CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT HAT", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "STD HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT OPEN", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "STD OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT TOM", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "ELEC TOM MID", env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT RIM", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "STD RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "12-BIT COWBELL", bits: 12, rate: 1,
+      ops: [{type: "SAMPLE", sample: "STD COWBELL", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Lo-fi kit, sampled", was: ["LO-FI"], cat: "Drums", group: "Electronic kit",
+  about: "Recorded drums, dulled and crushed.",
+  kit: [
+    {
+      name: "DUSTY KICK", filter: 1, cut: 80, bits: 8, rate: 3, age: 60,
+      ops: [{type: "SAMPLE", sample: "ROOM KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY SNARE", bits: 8, rate: 3, age: 60,
+      ops: [{type: "SAMPLE", sample: "BRUSH SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY CLAP", bits: 8, rate: 2, age: 50,
+      ops: [{type: "SAMPLE", sample: "CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY HAT", filter: 1, cut: 96, bits: 8, rate: 2,
+      ops: [{type: "SAMPLE", sample: "JAZZ HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY OPEN", bits: 8, rate: 2,
+      ops: [{type: "SAMPLE", sample: "JAZZ OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY TOM", bits: 8, rate: 3,
+      ops: [{type: "SAMPLE", sample: "JAZZ TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "DUSTY RIM", bits: 8, rate: 3,
+      ops: [{type: "SAMPLE", sample: "JAZZ RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "VINYL", filter: 3, cut: 70,
+      ops: [{type: "DRUM", wave: 9, pos: 10, fixed: 1, level: 30, keytrack: 0, env: {a: 0, d: 2000, s: 0}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Electronic kit, sampled", was: ["ELECTRONIC"], cat: "Drums", group: "Electronic kit",
+  about: "Recorded electronic drums.",
+  kit: [
+    {
+      name: "ELEC KICK",
+      ops: [{type: "SAMPLE", sample: "ELEC KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ELEC SNARE",
+      ops: [{type: "SAMPLE", sample: "ELEC SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ELEC CLAP",
+      ops: [{type: "SAMPLE", sample: "ELEC CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ELEC HAT", ops: [{type: "SAMPLE", sample: "ELEC HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "ELEC OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "ELEC OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ELEC TOM",
+      ops: [{type: "SAMPLE", sample: "ELEC TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ELEC RIM", ops: [{type: "SAMPLE", sample: "ELEC RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "ELEC RIDE",
+      ops: [{type: "SAMPLE", sample: "ELEC RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Boom kit, sampled", was: ["BOOM SAMPLES"], cat: "Drums", group: "Electronic kit",
+  about: "Recorded analog drums: a long kick and a small snare.",
+  kit: [
+    {
+      name: "BOOM KICK",
+      ops: [{type: "SAMPLE", sample: "BOOM KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BOOM SNARE",
+      ops: [{type: "SAMPLE", sample: "BOOM SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BOOM CLAP",
+      ops: [{type: "SAMPLE", sample: "BOOM CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "BOOM HAT", ops: [{type: "SAMPLE", sample: "BOOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "BOOM OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "BOOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BOOM TOM",
+      ops: [{type: "SAMPLE", sample: "BOOM TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "BOOM RIM", ops: [{type: "SAMPLE", sample: "BOOM RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "BOOM RIDE",
+      ops: [{type: "SAMPLE", sample: "BOOM RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))

@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { root } from '../fit.mjs';
+import presetLibrary from '../../../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 // (The recordings' two forms, docs/FIT.md 5.1: dynamics/ the original take, notes/ the same cut, normalised, trimmed
 // and denoised. The fitter now finds a levelled folder by rule (fit.mjs levelledSources) and masks it: no description
@@ -18,7 +20,7 @@ const BPOT = [0.7, 0.4, 0.8, 0.5, 0.25]; // (Brass.cpp HORNS bpot: the shipped s
 
 /** The operator's fields of a preset, as the fitter's renderer takes them. */
 export function presetOp(name) {
-  const p = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')).find(x => x.name === name);
+  const p = named(JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')), name);
   if (!p) throw new Error('no preset ' + name);
   const o = p.patch.ops[0];
   return { pos: o.pos, posY: o.posY, posZ: o.posZ, damp: o.damp, snap: o.snap, cons: o.cons, breath: o.breath, a: o.env.a, d: o.env.d, s: o.env.s, r: o.env.r };

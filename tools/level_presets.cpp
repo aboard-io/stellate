@@ -2,7 +2,7 @@
 // track against track. Measures through the engine itself (the master section out of the way, the trim's drive
 // and resonance compensation in), so what it measures is what plays.
 //
-//   build/s88level presets [ui] [--write]   every patch at C3 (a wind in its own range: home()), velocity 100 (held a second); every kit's eight pads
+//   build/s88level presets [ui] [--write]   every patch at C3 (or at the preset's own `home`; a wind in its own range: home()), velocity 100 (held a second); every kit's eight pads
 //                                           in turn; its loudness is the loudest 400 ms (momentary LUFS), fair to a
 //                                           pluck and a pad alike. --write trims each preset to the target: the trim
 //                                           in dB is its `level` field and its patch.gain (every pad's, on a kit), which
@@ -20,6 +20,7 @@
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/SmartMix.h"
 #include "../tests/Loudness.h"
+#include "preset_names.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -100,7 +101,7 @@ struct Measure {
         e.process(L.data(), R.data(), nullptr, BLOCK);
         auto run = [&](double secs) { for (int b = 0; b < int(secs * SR / BLOCK); ++b) { e.process(L.data(), R.data(), nullptr, BLOCK); mm.push(L.data(), R.data(), BLOCK); } };
         if (kit) for (int p = 0; p < 8; ++p) { e.noteOn(0, p, 100); run(0.3); }
-        else { const int n = home(item["patch"]); e.noteOn(0, n, 100); run(1.2); e.noteOff(0, n); run(0.4); }
+        else { const int n = int(item["home"].num(home(item["patch"]))); e.noteOn(0, n, 100); run(1.2); e.noteOff(0, n); run(0.4); }
         return mm.result().momentaryMax; // the loudest 400 ms: fair to a pluck and a pad alike
     }
     // (spec 74) an insert preset: a phrase (a patch's chord, then a note, a second each) through it, its wet alone (MIX
@@ -193,7 +194,7 @@ int main(int argc, char** argv) {
             Json& rec = section(kits ? "kits" : "patches");
             std::vector<double> before, after;
             std::vector<size_t> at; // (which each is in the list)
-            for (size_t i = 0; i < list.size(); ++i) if (only.empty() || std::find(only.begin(), only.end(), list[i]["name"].str("")) != only.end()) at.push_back(i);
+            for (size_t i = 0; i < list.size(); ++i) if (only.empty() || std::any_of(only.begin(), only.end(), [&](const std::string& n) { return presetIs(list[i], n); })) at.push_back(i);
             for (int pass = 0; pass < (write ? 3 : 1); ++pass) {
                 std::vector<double> now;
                 for (const size_t k : at) {
@@ -242,14 +243,14 @@ int main(int argc, char** argv) {
         static const char* LIB[] = { "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP" };
         Json patches = Json::parse(readFile(ui + "/presets/patches.json"), &ok), list = Json::parse(readFile(ui + "/presets/inserts.json"), &ok);
         Json patch;
-        for (const auto& p : patches.items()) if (p["name"].str("") == "INIT") patch = p["patch"];
+        for (const auto& p : patches.items()) if (presetIs(p, "INIT")) patch = p["patch"];
         const double dry = m.insert(patch, nullptr);
         Json& rec = section("inserts");
         std::printf("the phrase dry: %.1f LUFS\n", dry);
         for (const auto& item : list.items()) {
             const Json& ins = item["insert"];
             const std::string t = ins["type"].str("");
-            if (!only.empty() && std::find(only.begin(), only.end(), item["name"].str("")) == only.end()) continue;
+            if (!only.empty() && std::none_of(only.begin(), only.end(), [&](const std::string& n) { return presetIs(item, n); })) continue;
             if (std::find_if(std::begin(LIB), std::end(LIB), [&](const char* x) { return t == x; }) == std::end(LIB)) continue;
             const double wet = m.insert(patch, &ins), trim = std::round(std::clamp(dry - wet, -24.0, 24.0) * 100) / 100, now = wet + ins["gain"].num(0);
             const bool out = std::fabs(now - dry) > 1.5;

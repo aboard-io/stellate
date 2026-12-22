@@ -309,7 +309,7 @@ function studioPreset(src,caret) {
     if (!presets.length) return null;
     const hits=presets.filter(p=>p.name.toUpperCase().startsWith(word.toUpperCase())).map(p=>p.name);
     const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,presets.map(p=>p.name));
-    return {field,word,hits,match,exact:presets.find(p=>p.name===word)};
+    return {field,word,hits,match,exact:window.S88Library.named(presets,word)};
   }
   return null;
 }
@@ -558,7 +558,7 @@ function callHint(src,caret,mode) {
   const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
   if (preset) {
     const {field,word,hits,match,exact}=preset;
-    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>p.name.replace(exact.name+' ','')).join('  '):exact.cat||'Mono voice');
+    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>[exact.name,...(exact.was || [])].reduce((n,k)=>n.replace(k+' ',''),p.name)).join('  '):exact.cat||'Mono voice');
     if (match && (!hits.length || hits.length===1)) return 'Tab for '+match;
     if (hits.length) return hits.slice(0,4).join('   ')+(hits.length>4?'   …':'');
     return 'Unknown '+field+' '+word+'. Choose a factory '+field+'.';

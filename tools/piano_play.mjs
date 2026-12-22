@@ -26,6 +26,8 @@ import { readFileSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = {}, pos = [];
@@ -57,7 +59,7 @@ if (m._s88_load_tables && existsSync(join(root, 'ui/tables.wav'))) {
   m.HEAPU8.set(tb, pb); m._s88_load_tables(tj, pb, tb.length); m._free(tj); m._free(pb);
 }
 const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m._s88_call(x, y); m._free(x); m._free(y); };
-const found = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')).find(p => p.name === PRESET);
+const found = named(JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')), PRESET);
 if (!found) { console.error('piano_play: no preset named ' + PRESET); process.exit(2); }
 const patch = opt.model == null ? found.patch : { ...found.patch, ops: found.patch.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: +opt.model } : o)) };
 call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));

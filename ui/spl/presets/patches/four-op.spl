@@ -1,90 +1,154 @@
-# PATCHES: FM4 (16), original four-operator voices (docs/STELLATE88.md 70), each an FM4 operator alone, written in the
-# words of ui/spl/libraries/fm.spl: an operator's envelope (ar, d1r, d2r 0..31, d1l and rr 0..15), level, ratio, wave 1..8.
-# Made into ui/presets/patches.json by node tools/presets.js
+# PATCHES: FOUR-OP, across the families: an FM4 operator alone, in the words of ui/spl/libraries/fm.spl: an operator's envelope
+# (ar, d1r, d2r 0..31, d1l and rr 0..15), level, ratio, wave 1..8
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 use "fm"
 let presets = []
 
-def four(name, v)
-  return fm_patch({name: "FM4 " + name, cat: "FM4"}, "FM4", fm4(fill({name: name}, v)))
+def four(name, place, v)
+  return fm_patch(fill({name: name}, place), "FM4", fm4(fill({name: name}, v)))
 end
 
-push(presets, four("WAVE EP", {alg: 5, ops: [
+push(presets, four("Wave piano, 4-op", {
+  was: ["FM4 WAVE EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Four operators with eight waves: an electric piano with a rough edge.",
+}, {alg: 5, ops: [
   {d1r: 8, d1l: 7, d2r: 4, rr: 7, level: 99, vel: 2, ratekey: 1},
   {d1r: 12, d1l: 5, d2r: 6, rr: 8, level: 70, ratio: 14, vel: 6, ratekey: 1},
   {d1r: 7, d1l: 8, d2r: 3, rr: 7, level: 90, detune: 1, vel: 2},
   {d1r: 9, d1l: 7, d2r: 4, rr: 7, level: 72, vel: 5}]}))
-push(presets, four("DIGI BASS", {alg: 1, fb: 5, ops: [
+
+push(presets, four("Digital bass, 4-op", {
+  was: ["FM4 DIGI BASS"], cat: "Bass", group: "Synth bass", tags: ["held"],
+  about: "Four operators: a hard digital bass.",
+}, {alg: 1, fb: 5, ops: [
   {d1r: 10, d1l: 10, d2r: 4, rr: 9, level: 99, ratio: 0.5, vel: 2},
   {d1r: 14, d1l: 6, d2r: 6, rr: 9, level: 75, ratio: 0.5, wave: 5, vel: 5},
   {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 60},
   {d1r: 12, d1l: 8, d2r: 5, rr: 9, level: 55, wave: 3}]}))
-push(presets, four("PULSE BASS", {alg: 5, ops: [
+
+push(presets, four("Pulse bass, 4-op", {
+  was: ["FM4 PULSE BASS"], cat: "Bass", group: "Synth bass", tags: ["held"],
+  about: "Four operators making a pulse-like bass.",
+}, {alg: 5, ops: [
   {d1r: 9, d1l: 11, d2r: 3, rr: 9, level: 95, ratio: 0.5, wave: 3, vel: 2},
   {d1r: 13, d1l: 5, d2r: 5, rr: 9, level: 70, ratio: 0.5, wave: 7, vel: 5},
   {d1r: 9, d1l: 11, d2r: 3, rr: 9, level: 70, wave: 5, vel: 2},
   {d1r: 12, d1l: 6, d2r: 5, rr: 9, level: 55, ratio: 2}]}))
-push(presets, four("SQUARE LD", {alg: 7, fb: 6, lfo: {speed: 35, delay: 50, pmd: 8, pms: 4}, ops: [
+
+push(presets, four("Square lead, 4-op", {
+  was: ["FM4 SQUARE LD"], cat: "Synth", group: "Lead", tags: ["held"],
+  about: "Four operators making a square-like lead.",
+}, {alg: 7, fb: 6, lfo: {speed: 35, delay: 50, pmd: 8, pms: 4}, ops: [
   {rr: 8, level: 90, wave: 3},
   {rr: 8, level: 70, ratio: 2, wave: 7, detune: 2},
   {rr: 8, level: 85, detune: -1},
   {rr: 8, level: 70, vel: 3}]}))
-push(presets, four("WAVE BELL", {alg: 5, ops: [
+
+push(presets, four("Low bell, 4-op", {
+  was: ["FM4 WAVE BELL"], cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Four operators for a dark bell an octave under the key.",
+}, {alg: 5, ops: [
   {d1r: 6, d1l: 6, d2r: 4, rr: 5, level: 95, vel: 2},
   {d1r: 8, d1l: 4, d2r: 5, rr: 5, level: 75, ratio: 3.46, vel: 4},
   {d1r: 7, d1l: 5, d2r: 4, rr: 5, level: 80, ratio: 2.82, wave: 2, vel: 2},
   {d1r: 9, d1l: 3, d2r: 6, rr: 5, level: 65, ratio: 7.07, vel: 4}]}))
-push(presets, four("WOOD DRUM", {alg: 5, ops: [
+
+push(presets, four("Wood drum, 4-op", {
+  was: ["FM4 WOOD DRUM"], cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "Four operators for a tuned wooden drum.",
+}, {alg: 5, ops: [
   {d1r: 16, d1l: 0, rr: 10, level: 99, vel: 3},
   {d1r: 20, d1l: 0, rr: 10, level: 65, ratio: 2.82, vel: 5},
   {d1r: 18, d1l: 0, rr: 10, level: 70, ratio: 3.14, vel: 3},
   {d1r: 22, d1l: 0, rr: 10, level: 50, vel: 5}]}))
-push(presets, four("HOLLOW PAD", {alg: 8, lfo: {speed: 30, delay: 30, pmd: 4, pms: 3}, ops: [
+
+push(presets, four("Hollow pad, 4-op", {
+  was: ["FM4 HOLLOW PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Four operators, slow and hollow.",
+}, {alg: 8, lfo: {speed: 30, delay: 30, pmd: 4, pms: 3}, ops: [
   {ar: 12, d1r: 4, d1l: 13, rr: 5, level: 90, detune: 1, vel: 1},
   {ar: 10, d1r: 4, d1l: 13, rr: 5, level: 70, ratio: 2, wave: 5},
   {ar: 11, d1r: 4, d1l: 13, rr: 5, level: 80, detune: -2, wave: 6},
   {ar: 9, d1r: 4, d1l: 13, rr: 5, level: 60, ratio: 3, wave: 2}]}))
-push(presets, four("BUZZ BRASS", {alg: 3, fb: 6, lfo: {speed: 34, delay: 45, pmd: 5, pms: 3}, ops: [
+
+push(presets, four("Buzz brass, 4-op", {
+  was: ["FM4 BUZZ BRASS"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  about: "Four operators for rough brass.",
+}, {alg: 3, fb: 6, lfo: {speed: 34, delay: 45, pmd: 5, pms: 3}, ops: [
   {ar: 18, d1r: 8, d1l: 13, d2r: 2, rr: 8, level: 99, vel: 1},
   {ar: 16, d1r: 6, d1l: 12, d2r: 2, rr: 8, level: 75, vel: 3},
   {ar: 16, d1r: 6, d1l: 12, d2r: 2, rr: 8, level: 60, wave: 4},
   {ar: 15, d1r: 8, d1l: 11, d2r: 2, rr: 8, level: 70, wave: 5, vel: 2}]}))
-push(presets, four("NYLON GTR", {alg: 5, ops: [
+
+push(presets, four("Nylon guitar, 4-op", {
+  was: ["FM4 NYLON GTR"], cat: "Guitar", group: "Acoustic guitar", tags: ["pluck"],
+  about: "Four operators for a nylon guitar.",
+}, {alg: 5, ops: [
   {d1r: 9, d1l: 6, d2r: 5, rr: 8, level: 99, vel: 2, ratekey: 1},
   {d1r: 13, d1l: 3, d2r: 7, rr: 8, level: 70, wave: 2, vel: 6},
   {d1r: 10, d1l: 5, d2r: 5, rr: 8, level: 70, ratio: 2, vel: 2},
   {d1r: 16, d1l: 2, d2r: 8, rr: 8, level: 55, ratio: 3, vel: 5}]}))
-push(presets, four("WAVE ORGAN", {alg: 8, ops: [
+
+push(presets, four("Wave organ, 4-op", {
+  was: ["FM4 WAVE ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Four operators for a small organ.",
+}, {alg: 8, ops: [
   {rr: 9, level: 90, wave: 5, vel: 1},
   {rr: 9, level: 85, ratio: 0.5},
   {rr: 9, level: 70, ratio: 2, wave: 3},
   {d1r: 14, d1l: 0, rr: 9, level: 60, ratio: 4}]}))
-push(presets, four("CHOIR WAVE", {alg: 6, lfo: {speed: 33, delay: 40, pmd: 6, pms: 3}, ops: [
+
+push(presets, four("Choir pad, 4-op", {
+  was: ["FM4 CHOIR WAVE"], cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Four operators, a slow voice-like pad.",
+}, {alg: 6, lfo: {speed: 33, delay: 40, pmd: 6, pms: 3}, ops: [
   {ar: 12, d1l: 14, d1r: 3, rr: 6, level: 90, detune: 1, vel: 1},
   {ar: 12, d1l: 14, d1r: 3, rr: 6, level: 65, ratio: 2, wave: 5},
   {ar: 13, d1l: 14, d1r: 3, rr: 6, level: 85, detune: -2},
   {ar: 14, d1r: 3, d1l: 12, rr: 6, level: 55, wave: 2, vel: 2}]}))
-push(presets, four("FM STAB", {alg: 2, fb: 5, ops: [
+
+push(presets, four("Stab, 4-op", {
+  was: ["FM4 FM STAB"], cat: "Synth", group: "Pluck and stab", tags: ["stab"],
+  about: "Four operators for a short chord stab.",
+}, {alg: 2, fb: 5, ops: [
   {d1r: 10, d1l: 8, d2r: 5, rr: 9, level: 99, vel: 2},
   {d1r: 12, d1l: 6, d2r: 6, rr: 9, level: 80, vel: 5},
   {d1r: 12, d1l: 6, d2r: 6, rr: 9, level: 60, ratio: 3},
   {d1r: 12, d1l: 6, d2r: 6, rr: 9, level: 65, ratio: 2, wave: 3}]}))
-push(presets, four("LO-FI KEYS", {alg: 5, ops: [
+
+push(presets, four("Dull keys, 4-op", {
+  was: ["FM4 LO-FI KEYS"], cat: "Keys", group: "Synth keys", tags: ["hammer"],
+  about: "Four operators for small, dull keys.",
+}, {alg: 5, ops: [
   {d1r: 8, d1l: 8, d2r: 4, rr: 8, level: 95, wave: 2, vel: 2},
   {d1r: 12, d1l: 3, d2r: 6, rr: 8, level: 60, ratio: 7, vel: 6, shift: 1},
   {d1r: 8, d1l: 8, d2r: 4, rr: 8, level: 75, wave: 4, detune: 2, vel: 2},
   {d1r: 10, d1l: 6, d2r: 5, rr: 8, level: 65, vel: 5}]}))
-push(presets, four("SAW STRING", {alg: 7, fb: 7, lfo: {speed: 34, delay: 50, pmd: 6, pms: 3}, ops: [
+
+push(presets, four("Slow strings, 4-op", {
+  was: ["FM4 SAW STRING"], cat: "Strings", group: "Synth strings", tags: ["held"],
+  about: "Four operators making saw-like strings that take over a second to arrive.",
+}, {alg: 7, fb: 7, lfo: {speed: 34, delay: 50, pmd: 6, pms: 3}, ops: [
   {ar: 11, d1l: 14, d1r: 2, rr: 6, level: 85, wave: 5, detune: 1, vel: 1},
   {ar: 11, d1l: 14, d1r: 2, rr: 6, level: 85, wave: 5, detune: -2},
   {ar: 10, d1l: 14, d1r: 2, rr: 6, level: 70, ratio: 2},
   {ar: 10, d1l: 13, d1r: 2, rr: 6, level: 75, vel: 2}]}))
-push(presets, four("CLANG", {alg: 1, fb: 4, ops: [
+
+push(presets, four("Clang, 4-op", {
+  was: ["FM4 CLANG"], cat: "Texture", group: "Hits and sweeps", tags: ["hit"],
+  about: "Four operators at clashing ratios.",
+}, {alg: 1, fb: 4, ops: [
   {d1r: 10, d1l: 4, d2r: 6, rr: 6, level: 99, vel: 2},
   {d1r: 9, d1l: 5, d2r: 6, rr: 6, level: 80, ratio: 1.41, vel: 4},
   {d1r: 11, d1l: 3, d2r: 7, rr: 6, level: 70, ratio: 4.24},
   {d1r: 11, d1l: 3, d2r: 7, rr: 6, level: 65, ratio: 7.85}]}))
-push(presets, four("SYNC SAW", {alg: 5, fb: 7, lfo: {speed: 36, delay: 40, pmd: 4, pms: 3}, ops: [
+
+push(presets, four("Sync lead, 4-op", {
+  was: ["FM4 SYNC SAW"], cat: "Synth", group: "Lead", tags: ["held"],
+  about: "Four operators for a hard, saw-like lead.",
+}, {alg: 5, fb: 7, lfo: {speed: 36, delay: 40, pmd: 4, pms: 3}, ops: [
   {rr: 8, level: 95, vel: 1},
   {d1r: 6, d1l: 9, rr: 8, level: 85, vel: 4},
   {rr: 8, level: 65, ratio: 2, wave: 5, detune: 2},

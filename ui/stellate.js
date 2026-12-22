@@ -103,8 +103,18 @@ B.genre = name => BY.has(/** @type {string} */ (name)) ? deepen(clone(/** @type 
 B.stellateGenre = name => BY.has(name) ? clone(/** @type {BandGenre} */ (BY.get(name))) : null;   // (as Stellate made it)
 /** @type {BandPresets} */
 let PRESETS = { patches: [], kits: [] };
-B.usePresets = p => { PRESETS = { patches: (p && p.patches) || [], kits: (p && p.kits) || [] }; };
+B.usePresets = p => { PRESETS = { patches: (p && p.patches) || [], kits: (p && p.kits) || [] }; NAMED.clear(); };
+// a preset by the name it has or one it had, in any case (the genres and the saved songs keep the names they were made with;
+// the same rule as ui/library.js, which this file does without so that it can be loaded alone)
+/** @type {Map<unknown, Map<string, any>>} */ const NAMED = new Map();
+const named = (/** @type {any[]} */ list, /** @type {unknown} */ name) => {
+  let m = NAMED.get(list); if (!m) { m = new Map(); for (const p of list) m.set(p.name.toLowerCase(), p); for (const p of list) for (const w of p.was || []) if (!m.has(w.toLowerCase())) m.set(w.toLowerCase(), p); NAMED.set(list, m); }
+  return m.get(String(name || '').trim().toLowerCase());
+};
 B.presets = () => PRESETS;
+
+/** a patch's name in the library now, whichever of its names this is @param {unknown} n */
+const nameNow = n => { const p = named(PRESETS.patches, n); return p ? p.name : String(n); };
 
 // ======================================================================= themes
 const LANES = 'KSCHOTRB';           // kick, snare, clap, hat, open hat, tom, rim, bell: pads 0..7 of a band kit
@@ -431,7 +441,7 @@ B.ownSound = (g, member) => {
   const base = baseSound(g, member, true);
   if (member === 0 || CHANT.test(g.name)) return base;
   for (const [re, m, from, to] of FAMILY_SOUNDS)
-    if (m === member && (re.test(g.name) || re.test(g.family || '')) && (!from || from.includes(base)) && PRESETS.patches.some(p => p.name === to)) return to;
+    if (m === member && (re.test(g.name) || re.test(g.family || '')) && (!from || from.includes(base)) && named(PRESETS.patches, to)) return to;
   return base;
 };
 // the cast.json `sounds` entry that recasts the chair (null: Stellate's own stands)
@@ -705,7 +715,7 @@ B.players = (list, steps) => {
     if (!PART_NAMES.includes(role)) throw Error(name + ' needs a role of DRUMS, BASS, KEYS or LEAD');
     const sound = String(p.sound || '').trim().toUpperCase(), theme = String(p.theme || '').trim();
     const drums = role === 'DRUMS';
-    if (sound && !(drums ? PRESETS.kits : PRESETS.patches).some(q => q.name === sound))
+    if (sound && !named(drums ? PRESETS.kits : PRESETS.patches, sound))
       throw Error(name + ' needs a ' + (drums ? 'kit' : 'patch') + ' from Sounds. Could not find ' + sound);
     if (theme && !!B.parseTheme(theme, steps).drums !== drums) throw Error('Check the ' + role + ' theme for ' + name);
     return { name, role: /** @type {BandMemberRole} */ (role.toLowerCase()), theme, sound };
@@ -1863,7 +1873,7 @@ function dress(song, t, m, g, gx, o, sound) {
   tr.level = clamp(Math.round((78 + ((g.trim || [])[m] || 0) * 0.4) * [drumBase * drumDrive, 0.55, padChair ? 0.55 : 1, 1][m]), 25, m === 0 ? 84 : 100);
   tr.sound = snd;
   if (m === 0) {
-    const kit = PRESETS.kits.find(k => k.name === snd);
+    const kit = named(PRESETS.kits, snd);
     if (kit) tr.kit = clone(kit.kit);
     castKit(tr, g);
     // Keep drum pads clean below 0 dBFS without slamming the track fader to 100!
@@ -1874,7 +1884,7 @@ function dress(song, t, m, g, gx, o, sound) {
     tr.level = clamp(tr.level, 48, softArch ? 72 : (clubArch ? 84 : 78));
     tr.patch = tr.patch || (tr.kit && tr.kit[0]) || null;
   } else {
-    const pr = PRESETS.patches.find(p => p.name === snd);
+    const pr = named(PRESETS.patches, snd);
     if (!pr && patchOf(g, m)) throw Error(g.name + ' needs the ' + snd + ' preset');
     if (pr) tr.patch = clone(pr.patch);
     if (tr.patch && g.tone && g.tone[m]) tr.patch.cut = clamp((tr.patch.cut == null ? 110 : tr.patch.cut) - 8 * g.tone[m], 20, 127);
@@ -2747,7 +2757,11 @@ B.SOUND_TRIMS = {"ACID BOX":-1.3, "8-BIT ARP":-5.6, "BOOM SUB":1.1, "ACCORDION":
 let trimsNow = /** @type {Record<string, number> | null} */ (null);
 B.useTrims = t => { trimsNow = t; };
 /** @param {string | undefined} snd @param {number} m */
-const soundTrim = (snd, m) => { const T = trimsNow || B.SOUND_TRIMS || {}; return T[(m === 0 ? 'KIT ' : '') + snd] || 0; };
+const soundTrim = (snd, m) => {
+  const T = trimsNow || B.SOUND_TRIMS || {}, k = m === 0 ? 'KIT ' : '', own = T[k + snd]; if (own != null) return own || 0;
+  const p = named(m === 0 ? PRESETS.kits : PRESETS.patches, snd); // (the trims are by the names the genres use)
+  return (p && [p.name.toUpperCase()].concat(p.was || []).map(n => T[k + n]).find(d => d != null)) || 0;
+};
 
 // ======================================================================= the budget (docs/STELLATE88.md 22)
 // The ISD-88's pool of operator slots, shared by the whole machine; what each operator kind costs (ui/model.js has the
@@ -3076,7 +3090,7 @@ B.formOf = (g0, seed, rules, curve) => {
 // The order, bar choices and alternative endings all come from the edition.
 B.rollScore = (g, score, seed, hold) => {
   if (!g.score || !score || score.id !== g.score) throw Error('Check the score for ' + g.name);
-  const patch = PRESETS.patches.find(p => p.name === score.patch);
+  const patch = named(PRESETS.patches, score.patch);
   if (!patch) throw Error('Missing ' + score.patch);
   const N = B.pulse(score.meter).steps, L = score.columns;
   if (!Number.isInteger(L) || L < 1 || N * L % 16 || N * L > 1024 ||
@@ -3122,7 +3136,7 @@ B.rollScore = (g, score, seed, hold) => {
 // One instrument, even when two hands play. Repeated sections reference
 // the same editable scene. A seed changes the reading of a printed score.
 B.playStudy = (study, seed, staff) => {
-  const sound = study.instrument, patch = PRESETS.patches.find(p => p.name === sound);
+  const sound = study.instrument, patch = named(PRESETS.patches, sound);
   if (!patch) throw Error('Missing ' + sound);
   const song = B.initSong(0), pulse = B.pulse(study.meter), names = Object.keys(study.parts);
   const take = rng(hash(seed, study.year)), touch = rng(hash(seed, study.key));
@@ -3180,7 +3194,7 @@ B.studyDynamics = (study, genre, seed, profile, entries) => {
   const drumEntry=clamp((entries?.drums??profile?.drums??entry*100)/100,0,1);
   const transitions=clamp((profile?.transitions??50)/50,0,2);
   const kit=Object.keys(g.drums||{}).length && !g.flags?.includes('NOKIT') ? B.kitFor(g) : null;
-  const drums=profile?.cast?.[0]?.kit || (kit && PRESETS.kits.some(p=>p.name===kit));
+  const drums=profile?.cast?.[0]?.kit || (kit && named(PRESETS.kits, kit));
   if(drums)voices.push(0);
   const sounds=voices.map(m=>profile?.cast?.[m]?.name || B.soundFor(g,m));
   return {base:g.name,voices,threshold,drumEntry,transitions,sounds,drums:!!drums};
@@ -3823,7 +3837,7 @@ B.inferGenre = song => {
   const own = song.band && song.band.genre && BY.has(song.band.genre) ? song.band.genre : null;
   if (own) return { name: own, inferred: false, why: 'the band built it' };
   const mem = membersOf(song), kitTrack = mem.indexOf(0), kit = kitTrack >= 0 ? song.tracks[kitTrack].sound || '' : '';
-  const sounds = new Set(/** @type {(string | null | undefined)[]} */ ([]).concat(...song.tracks.map(t => [t.sound, t.patch && t.patch.name].filter(Boolean))));
+  const sounds = new Set(/** @type {(string | null | undefined)[]} */ ([]).concat(...song.tracks.map(t => [t.sound, t.patch && t.patch.name].filter(Boolean).map(nameNow))));
   const scale = song.scale || 'MINOR', bpm = song.bpm || 120, swing = (song.swing || 50) - 50;
   let best = /** @type {{ s: number, g: BandGenre } | null} */ (null);
   for (const g of GENRES) {
@@ -3832,7 +3846,7 @@ B.inferGenre = song => {
     const nokit = (g.flags || []).includes('NOKIT') || CHANT.test(g.name);
     if (kit && B.kitFor(g) === kit) s -= 1.5;
     if (kitTrack >= 0 && nokit) s += 3; else if (kitTrack < 0 && !nokit) s += 0.8;
-    for (let m = 1; m < 4; ++m) if (sounds.has(B.soundFor(g, m))) s -= 1.2;
+    for (let m = 1; m < 4; ++m) if (sounds.has(nameNow(B.soundFor(g, m)))) s -= 1.2;
     if (!best || s < best.s) best = { s, g };
   }
   const g = /** @type {{ s: number, g: BandGenre }} */ (best).g;   // (the genres are there)
@@ -4035,7 +4049,7 @@ B.moreLike = (song0, o) => {
   // song with more tracks than the band's four takes them from here)
   const tp = posOf(T.g.name), near10 = GENRES.slice().sort((x, y) => Math.hypot(x.x - tp[0], x.y - tp[1]) - Math.hypot(y.x - tp[0], y.y - tp[1])).slice(0, 10);
   const fam = GENRES.filter(x => B.tagOf(x) === B.tagOf(T.g) || x.name === T.g.name || near10.includes(x));
-  const famSounds = [0, 1, 2, 3].map(m => [...new Set(fam.map(x => B.soundFor(x, m)))].filter(n => m === 0 ? PRESETS.kits.some(k => k.name === n) : PRESETS.patches.some(q => q.name === n)));
+  const famSounds = [0, 1, 2, 3].map(m => [...new Set(fam.map(x => B.soundFor(x, m)))].filter(n => m === 0 ? named(PRESETS.kits, n) : named(PRESETS.patches, n)));
   info.family = B.tagOf(T.g);
   const firstOf = [0, 1, 2, 3].map(m => mem.indexOf(m));
   // the levels: a song's faders sit against its master gain (the leveller's); the target's against its own
@@ -4049,7 +4063,7 @@ B.moreLike = (song0, o) => {
     const extra = firstOf[m] !== t;
     if (extra && famSounds[m].length) { // another of the member's tracks: the family's other instruments, its own inserts kept
       const name = famSounds[m][hash(seed, t, 14) % famSounds[m].length];
-      const pr = m === 0 ? PRESETS.kits.find(k => k.name === name) : PRESETS.patches.find(q => q.name === name);   // (famSounds: presets that are there)
+      const pr = m === 0 ? named(PRESETS.kits, name) : named(PRESETS.patches, name);   // (famSounds: presets that are there)
       rt = Object.assign({}, rt, m === 0 ? { kit: /** @type {BandKitPreset} */ (pr).kit, patch: /** @type {BandKitPreset} */ (pr).kit[0], sound: name } : { patch: /** @type {BandPatchPreset} */ (pr).patch, sound: name, inserts: tr.inserts || [] });
     }
     tr.human = Math.round(lerp(tr.human || 0, rt.human || 0)); tr.groove = Math.round(lerp(tr.groove || 0, rt.groove || 0));
@@ -4674,7 +4688,7 @@ B.membersWanted = membersWanted;
 /** @param {(BandNote[] | null | undefined)[]} bars @param {BandGenre} g */
 function crashOnPad(bars, g) {
   if (B.crashOf && B.crashOf(g)) { (bars || []).forEach((b, i) => { if (b) bars[i] = b.filter(x => !x.crash); }); (bars || []).forEach(b => (b || []).forEach(x => { delete x.ghost; })); return; }   // (the casting overlay's crash pad and its hits: s88-casting owns the kit, section 27)
-  const kit = PRESETS.kits.find(k => k.name === B.soundFor(g, 0)), pad = kit ? kit.kit.findIndex(p => /CRASH|CYMBAL/.test(p.name || '')) : -1;
+  const kit = named(PRESETS.kits, B.soundFor(g, 0)), pad = kit ? kit.kit.findIndex(p => /CRASH|CYMBAL/.test(p.name || '')) : -1;
   (bars || []).forEach(b => (b || []).forEach(x => { if (x.crash) { if (pad >= 0) x.n = pad; delete x.crash; } delete x.ghost; }));
   (bars || []).forEach((b, i) => { if (b) bars[i] = b.filter((x, k) => !b.some((y, j) => j < k && y.s === x.s && y.n === x.n)); });
 }

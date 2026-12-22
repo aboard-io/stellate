@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const engine = createRequire(import.meta.url)('../ui/s88engine.js');
 const read = file => readFileSync(new URL('../ui/' + file, import.meta.url));
@@ -40,7 +42,7 @@ function measure(blocks) {
   return { db: 10 * Math.log10(sum / (blocks * block)), peak };
 }
 for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
-  const { patch } = patches.find(p => p.name === name);
+  const { patch } = named(patches, name);
   for (const key of [21, 36, 60, 84, 108]) {
     const levels = [];
     for (const vel of [32, 64, 96, 127]) {
@@ -72,7 +74,7 @@ for (const name of ['GRAND PIANO', 'CONCERT GRAND']) {
 // by opening other strings. A note-off here would test ordinary sustain too.
 async function strike(board, sympathy, pedal, hammerNoise = 0, key = 48) {
   const { m, call } = await piano();
-  const grand = patches.find(p => p.name === 'CONCERT GRAND').patch;
+  const grand = named(patches, 'CONCERT GRAND').patch;
   const patch = { ...grand, board, sympathy, hammerNoise };
   call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
   m._s88_process(block);

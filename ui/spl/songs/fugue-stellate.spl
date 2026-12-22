@@ -9,8 +9,8 @@ song.name value="FUGUE ON A SUBJECT"
 song.bpm value=72
 song.key value=2
 song.scale value="MINOR"
-preset.load for="fx" slot=0 name="SMALL HALL"
-preset.load for="fx" slot=2 name="LONG HALL"
+preset.load for="fx" slot=0 name="Small hall"
+preset.load for="fx" slot=2 name="Long hall"
 # Keep the answering echo on bus B between the two halls.
 fx.type k=1 value=5
 fx.sync k=1

@@ -94,7 +94,7 @@ song.key value=9
 song.scale value="MINOR"
 mix.gain value=5
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=2 name="SMALL HALL"
+preset.load for="fx" slot=2 name="Small hall"
 tracks(3)
 
 # ---- the alto: the first voice in

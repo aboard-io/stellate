@@ -62,9 +62,9 @@ song.scale value="PENTA MINOR"
 mix.gain value=4.48
 # one chord the whole song: A minor, held (the wheels are the harmony)
 sequence(0, [["I", "MIN"]])
-preset.load for="fx" slot=2 name="DRUM ROOM"
-preset.load for="fx" slot=0 name="PING-PONG 1/4 T"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Drum room"
+preset.load for="fx" slot=0 name="Triplet ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(7)
 
 # ---- the wheels
@@ -99,7 +99,7 @@ track.select t=5
 track.mode v=0
 track.rename t=5 value="LOG 4/9"
 track.follow t=5 value=0
-preset.load for="patch" name="LOG DRUM" t=5
+preset.load for="patch" name="Log drum, sampled" t=5
 track.level t=5 value=28.8
 track.pan t=5 value=0
 track.send t=5 k=2 value=20
@@ -120,7 +120,7 @@ track.select t=6
 track.mode v=1
 track.rename t=6 value="BASS 3/8"
 track.follow t=6 value=0
-preset.load for="patch" name="FM BASS" t=6
+preset.load for="patch" name="FM bass" t=6
 track.level t=6 value=54.3
 track.pan t=6 value=0
 pattern.name value="3 IN 8"

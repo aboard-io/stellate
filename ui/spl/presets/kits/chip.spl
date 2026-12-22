@@ -1,10 +1,14 @@
-# KITS: CHIP (2), each written as what differs from kit()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/kits.json by node tools/presets.js
+# KITS: CHIP
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
 use "presets"
 let presets = []
 
+# ---- chip kit
+
 push(presets, kit({
-  name: "S84 DRUMS", cat: "CHIP",
+  name: "Chip noise kit", was: ["S84 DRUMS"], cat: "Drums", group: "Chip kit",
+  about: "Drums made from a chip's noise and falling pulses, with some samples.",
   kit: [
     {
       name: "S84 KICK",
@@ -126,7 +130,8 @@ push(presets, kit({
 
 # the chip voices of spec 63 as a kit: the pads by their tables at 60 ticks a second
 push(presets, kit({
-  name: "CHIP VOICE KIT", cat: "CHIP",
+  name: "Chip kit", was: ["CHIP VOICE KIT"], cat: "Drums", group: "Chip kit",
+  about: "Drums played on a sound chip's own voices.",
   kit: [
     {ops: [{type: "OSC", wave: 1, env: {a: 0, d: 300, s: 0, r: 60}}],
       chip: chip_of({rate: 1, voice: [2], arp: macro([19, 12, 5, 0, -5, -9, -12, -14, -15], -1, -1)})},

@@ -10,7 +10,7 @@ song.name value="STRING"
 song.bpm value=78
 track.select t=2
 track.rename t=2 value="STRING"
-preset.load for="patch" name="KS PLUCK" t=2
+preset.load for="patch" name="Plucked string, synth" t=2
 note.add notes=[{s: 0, n: 52, l: 16, v: 94}]
 say "Listen past the attack. Does the string lose its brightness before it falls silent?"
 

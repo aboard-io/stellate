@@ -8,6 +8,7 @@
 // and on a cube (Y, Z); at four pitches; the scalar voice and the SIMD lanes (which must agree bit for bit). -v (or
 // S88_TABLE_REPORT=1) prints the table.
 #include "../src/stellate88/Studio.h"
+#include "../tools/preset_names.h"
 #include <cmath>
 #include <complex>
 #include <cstdio>
@@ -208,7 +209,7 @@ int main(int argc, char** argv) {
         bool ok = false;
         const Json presets = Json::parse(pj, &ok);
         Json grand;
-        for (const Json& p : presets.items()) if (p["name"].str("") == "CUBE GRAND") grand = p["patch"];
+        for (const Json& p : presets.items()) if (presetIs(p, "CUBE GRAND")) grand = p["patch"];
         check(grand.isObject(), "CUBE GRAND is among the presets");
         Json song = Json::parse(songJson(c, 127, "", "[]", "[]", "[]"), &ok);
         song.find("tracks")->at(0).set("patch", grand);

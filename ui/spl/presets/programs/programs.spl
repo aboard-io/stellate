@@ -1,0 +1,196 @@
+# PROGRAMS: the whole Neural 9 sounds. The sounds are kept in ui/spl/libraries/universal-gm.spl
+# (neural9_sound_presets, by the same names); here is where each stands in the library (docs/PRESET-LIBRARY.md).
+use "presets"
+let presets = []
+
+push(presets, entry({
+  name: "Init, neural", was: ["Init Clean Synth"],
+  cat: "Init", group: "Init",
+  about: "One plain voice: the place to start from.",
+}))
+
+push(presets, entry({
+  name: "Cathedral choir, neural", was: ["Cathedral Lyric Choir"],
+  cat: "Voice", group: "Choir", tags: ["lyrics", "harmony"],
+  about: "Singers in harmony with a long room round them.",
+}))
+
+push(presets, entry({
+  name: "Nylon guitar, neural", was: ["Concert Nylon Guitar"],
+  cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
+  about: "A modelled classical guitar.",
+}))
+
+push(presets, entry({
+  name: "Warm brass, neural", was: ["Warm Brass Section"],
+  cat: "Brass", group: "Section", tags: ["held"],
+  about: "A modelled brass section, not blown hard.",
+}))
+
+push(presets, entry({
+  name: "Tenor sax, neural", was: ["Tenor Sax Solo"],
+  cat: "Woodwind", group: "Saxophone", tags: ["legato"],
+  about: "A modelled tenor saxophone, alone.",
+}))
+
+push(presets, entry({
+  name: "Strings to choir, neural", was: ["String & Choir XY"],
+  cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Strings, choir, grains and a pad at four corners; move between them.",
+}))
+
+push(presets, entry({
+  name: "Ladder sub, neural", was: ["Ladder Sub Bass"],
+  cat: "Bass", group: "Synth bass", tags: ["held"],
+  about: "A low saw through a ladder filter.",
+}))
+
+push(presets, entry({
+  name: "Poly brass, neural", was: ["Poly Brass"],
+  cat: "Brass", group: "Synth brass", tags: ["held"],
+  about: "Detuned saws whose filter opens like brass.",
+}))
+
+push(presets, entry({
+  name: "Chorus pad, neural", was: ["Lush Chorus Pad"],
+  cat: "Synth", group: "Pad", tags: ["held"],
+  about: "A slow pad with a wide chorus.",
+}))
+
+push(presets, entry({
+  name: "Squelch bass, neural", was: ["Acid Squelch"],
+  cat: "Bass", group: "Acid bass", tags: ["slide", "accent"],
+  about: "A resonant, sliding bass line.",
+}))
+
+push(presets, entry({
+  name: "Crystal piano, neural", was: ["6-Op Crystal E.Piano"],
+  cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A six-operator electric piano with a clear ping.",
+}))
+
+push(presets, entry({
+  name: "FM bell, neural", was: ["FM Metallic Bell"],
+  cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "An FM bell with a metal edge.",
+}))
+
+push(presets, entry({
+  name: "Gate pluck, neural", was: ["West Coast Excite Pluck"],
+  cat: "Synth", group: "Pluck and stab", tags: ["pluck"],
+  about: "A folded wave through a low-pass gate, plucked.",
+}))
+
+push(presets, entry({
+  name: "Hollow phase, neural", was: ["Hollow Phase Subtract"],
+  cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Two waves that cancel into a hollow tone.",
+}))
+
+push(presets, entry({
+  name: "Ring bells, neural", was: ["Bell Ring Lattice"],
+  cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Bells multiplied by one another.",
+}))
+
+push(presets, entry({
+  name: "Wavefold lead, neural", was: ["West Coast Wavefold"],
+  cat: "Synth", group: "Lead", tags: ["held"],
+  about: "A folded wave whose folds move.",
+}))
+
+push(presets, entry({
+  name: "Grain shimmer, neural", was: ["Granular Shimmer Cloud"],
+  cat: "Texture", group: "Atmosphere", tags: ["held"],
+  about: "A cloud of high grains.",
+}))
+
+push(presets, entry({
+  name: "Twelve-bit keys, neural", was: ["12-Bit PCM Hybrid"],
+  cat: "Keys", group: "Synth keys", tags: ["hammer"],
+  about: "A coarse sampled attack over a synthesised body.",
+}))
+
+push(presets, entry({
+  name: "Pipe organ, neural", was: ["Cathedral Pipe Organ"],
+  cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A large pipe organ.",
+}))
+
+push(presets, entry({
+  name: "Organ plenum, neural", was: ["Additive Church Plenum"],
+  cat: "Keys", group: "Organ", tags: ["held"],
+  about: "The full chorus of an organ, added from sines.",
+}))
+
+push(presets, entry({
+  name: "Tonewheel organ, neural", was: ["Tonewheel Jazz"],
+  cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A tonewheel organ on its low drawbars.",
+}))
+
+push(presets, entry({
+  name: "Tine piano, neural", was: ["Modeled Tine EP"],
+  cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A modelled tine electric piano.",
+}))
+
+push(presets, entry({
+  name: "Reed piano, neural", was: ["Modeled Reed EP"],
+  cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A modelled reed electric piano.",
+}))
+
+push(presets, entry({
+  name: "Clav, neural", was: ["Modeled Clav"],
+  cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A modelled clav.",
+}))
+
+push(presets, entry({
+  name: "Violin, neural", was: ["Modeled Solo Violin"],
+  cat: "Strings", group: "Violin", tags: ["arco"],
+  about: "A modelled violin, bowed.",
+}))
+
+push(presets, entry({
+  name: "Cello, neural", was: ["Modeled Solo Cello"],
+  cat: "Strings", group: "Cello", tags: ["arco"],
+  about: "A modelled cello, bowed.",
+}))
+
+push(presets, entry({
+  name: "Flute, neural", was: ["Modeled Concert Flute"],
+  cat: "Woodwind", group: "Flute", tags: ["legato"],
+  about: "A modelled flute.",
+}))
+
+push(presets, entry({
+  name: "Vibraphone, neural", was: ["Modeled Vibraphone"],
+  cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "A modelled vibraphone.",
+}))
+
+push(presets, entry({
+  name: "Analog cube, neural", was: ["3D Analog Wavecube"],
+  cat: "Synth", group: "Pad", tags: ["held"],
+  about: "A cube of analog waves to move through.",
+}))
+
+push(presets, entry({
+  name: "Organ cube, neural", was: ["3D Organ Wavecube"],
+  cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A cube of organ waves to move through.",
+}))
+
+push(presets, entry({
+  name: "Vowel cube, neural", was: ["3D Vowel Formant Cube"],
+  cat: "Voice", group: "Solo voice", tags: ["vowel"],
+  about: "A cube of vowels to move through.",
+}))
+
+push(presets, entry({
+  name: "Grand cube, neural", was: ["3D Sweeping Grand Cube"],
+  cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A cube of piano waves to move through.",
+}))

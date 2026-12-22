@@ -34,6 +34,8 @@ import { dirname, join } from 'node:path';
 import { fft, yin, readWav, writeWav, fit, curve } from './wind_measure.mjs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 export { readWav, writeWav };
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -712,7 +714,7 @@ async function boot(sr) {
 export async function sing({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes = [{ key: 57, dur: 3 }], vel = 100, vib = null, tail = 0.6, overlapMs = 20, sr = 48000, routes = [], pressure = null, seq = false, bpm = 150, mode = 1 }) {
   const { m, call } = await boot(sr);
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   const op = patch.ops.find(o => o && o.type === 'VOICE');

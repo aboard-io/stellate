@@ -18,6 +18,8 @@ import { readFileSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), opt = {}, pos = [];
@@ -57,7 +59,7 @@ async function piece({ preset = 'VOX LEAD', set = {}, lyric = 'ah', notes, vel =
   load(m._s88_load_library, files.lj, files.lb);
   load(m._s88_load_tables, files.tj, files.tb);
   const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m._s88_call(x, y); m._free(x); m._free(y); };
-  const found = PATCHES.find(p => p.name === preset);
+  const found = named(PATCHES, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   Object.assign(patch.ops.find(o => o && o.type === 'VOICE'), set, process.env.S88_STYLE != null ? { style: +process.env.S88_STYLE } : {}); // (S88_STYLE: every singer in that STYLE)

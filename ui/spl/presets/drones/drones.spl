@@ -1,0 +1,17 @@
+# DRONES: the drone lab's whole sounds, by id (D.PRESETS in ui/drone-voices.js, where the sounds are kept). Four voices
+# each, with their own drive, space and bands. ref: the id there.
+use "presets"
+let presets = []
+
+push(presets, entry({name: "Big cabinet drone", ref: "cab55", was: ["CABINET 55 DRONE"], cat: "Texture", group: "Drone", home: 38,
+  about: "Low oscillators drifting against each other through fixed bands."}))
+push(presets, entry({name: "Tanpura drone", ref: "tanpura", was: ["TANPURA / RAGA"], cat: "Texture", group: "Drone", home: 36,
+  about: "Vowel-like voices on the root and fifth, buzzing upward."}))
+push(presets, entry({name: "Folded drift drone", ref: "west", was: ["WEST COAST DRIFT"], cat: "Texture", group: "Drone", home: 43,
+  about: "FM voices that bend one another, slowly and then not."}))
+push(presets, entry({name: "Glass drone", ref: "glass", was: ["GLASS CATHEDRAL"], cat: "Texture", group: "Drone",
+  about: "High glassy voices in a large space."}))
+push(presets, entry({name: "Sub drone", ref: "sub", was: ["SUBTERRANEAN SUB"], cat: "Texture", group: "Drone",
+  about: "Almost all below the bass."}))
+push(presets, entry({name: "Spectral choir drone", ref: "choir", was: ["SPECTRAL CHOIR"], cat: "Texture", group: "Drone",
+  about: "Vowels held and slowly changed."}))

@@ -12,6 +12,7 @@
 //       off% (frames more than 20 cents from a note), the 95th percentile distance, wobble per held note (median and
 //       90th percentile), arrival per note (median, 90th percentile)
 #include "../src/stellate88/Studio.h"
+#include "preset_names.h"
 #include "../tests/Pitch.h"
 #include "../tests/Loudness.h"
 #include <cstdio>
@@ -148,7 +149,7 @@ int main(int argc, char** argv) {
         for (const auto& item : list.items()) {
             const std::string name = item["name"].str("?");
             if (!filter.empty() && name.find(filter) == std::string::npos) continue;
-            const bool bass = item["cat"].str("") == "BASS";
+            const bool bass = item["cat"].str("") == "Bass";
             const int n = bass ? 36 : 60;
             const auto held = pitch::track(renderPatch(rig, item["patch"], 0, { { 0.0, n, true }, { 2.0, n, false } }, 2.2), SR);
             const auto c0 = centsIn(held, 0.15, 2.0, n), ca = centsIn(held, 0.6, 1.3, n), cb = centsIn(held, 1.3, 2.0, n), cl = centsIn(held, 0.6, 2.0, n);
@@ -244,7 +245,7 @@ int main(int argc, char** argv) {
         // less the first's; legato = the second note's mean and settle. vib 0 unless the column says so.
         Json list = Json::parse(readFile(ui + "/presets/patches.json"), &ok);
         Json base;
-        for (const auto& item : list.items()) if (item["name"].str("") == "CHOIR 1") base = item["patch"];
+        for (const auto& item : list.items()) if (presetIs(item, "CHOIR 1")) base = item["patch"];
         const int slopArg = argc > 2 ? std::atoi(argv[2]) : 15;
         std::printf("VOICE (slop %d)\n%-6s %-7s %4s %5s %4s | %7s %7s %7s | %7s %7s\n", slopArg, "NOTE", "TYPE", "SING", "VOWEL", "VIB", "mean", "settle", "drift", "legato", "settle");
         const char* VT[] = { "BASS", "TENOR", "ALTO", "SOPRANO" };
@@ -279,7 +280,7 @@ int main(int argc, char** argv) {
     if (mode == "notes" && argc > 2) { // one patch's tuning across the keyboard (sample zones, stretch): cents per note
         Json list = Json::parse(readFile(ui + "/presets/patches.json"), &ok);
         for (const auto& item : list.items()) {
-            if (item["name"].str("") != argv[2]) continue;
+            if (!presetIs(item, argv[2])) continue;
             std::printf("%s:", argv[2]);
             for (int n = 28; n <= 96; n += 4) {
                 const auto fr = pitch::track(renderPatch(rig, item["patch"], 0, { { 0.0, n, true }, { 1.0, n, false } }, 1.1), SR);

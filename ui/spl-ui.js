@@ -535,8 +535,7 @@ const WB_SPL_LIBS = [
   'widgets', 'writing',
 ];
 const WB_PATCH_BANKS = [
-  'bass', 'bell', 'brass', 'built', 'chip', 'four-op', 'fx', 'guitar', 'init',
-  'keys', 'lead', 'organ', 'pad', 'pluck', 's84', 'six-op', 'strings', 'texture', 'vox',
+  'init', 'keys', 'guitar', 'bass', 'strings', 'brass', 'woodwind', 'voice', 'mallets', 'synth', 'texture', 'chip', 'six-op', 'four-op', 'built',
 ];
 const WB_SPL_KEYWORDS = new Set([
   'def', 'let', 'end', 'if', 'else', 'elif', 'for', 'in', 'while', 'repeat',
@@ -1732,8 +1731,9 @@ function ensureReplEngine() {
         try { loadPresetsFor(isDrums); } catch (e) {}
         return [];
       }
-      return list;
+      return list.filter(p => !p.retired);
     },
+    presetNamed: name => { const t = song().tracks[ui.active_track || 0]; return window.S88Library.named(t && t.mode === 3 ? presetCache.kits : presetCache.patches, name); },
     applyPreset: (ti, p) => applyPresetToTrack(ti, p),
   });
   return replEngine;
@@ -3260,8 +3260,8 @@ async function applyBandPalette(songObj, onlyTrack = -1) {
       continue;
     }
     if (tr.mode !== 3 && wantsExpMorph && ti >= 2 && tr.patch && Array.isArray(tr.patch.ops)) {
-      const isVox = /\b(CHOIR|CHORAL|VOX|VOICE|VOCAL|SING|SINGER)\b/.test(nmUpper);
-      const isAcousticLead = palette !== 'experimental' && /\b(PIANO|GRAND|VIOLIN|CELLO|FLUTE|SAX|TRUMPET|GUITAR)\b/.test(nmUpper);
+      const isVox = /\b(CHOIR|CHORAL|VOX|VOICE|VOCAL|SING|SINGER|SUNG|SPOKEN|VOWEL)\b/.test(nmUpper);
+      const isAcousticLead = palette !== 'experimental' && /\b(PIANO|GRAND|VIOLIN|CELLO|FLUTE|SAX|TRUMPET|GUITAR)\b/.test(nmUpper) && !/, (FM|CUBE|6-OP|4-OP)$|\b(TINE|REED|BELL) PIANO\b/.test(nmUpper);
       if (!isVox && !isAcousticLead) {
         await applyExperimentalMorphLayer(tr, arch, palette, ti, nmUpper);
       }
@@ -3483,6 +3483,7 @@ function seedGenreOpsLanes(songObj) {
 }
 
 function loadPresetsFor(isDrums) {
+  window.S88Library.ready().catch(() => {}); // (the index, for the programs' places in the menu)
   const key = isDrums ? 'kits' : 'patches';
   const loadKey = isDrums ? 'loadingKits' : 'loadingPatches';
   if (presetCache[key] || presetCache[loadKey]) return;
@@ -3621,6 +3622,8 @@ function setPatchField(trackIdx, padIdx, relPath, value, label, mergeKey, quiet 
   else Doc.dispatch(ops, opts);
 }
 
+// (a track is named in capitals, as the composer names them: the mix reads BASS, PAD, KEYS in it, Mix.cpp inferRole)
+const trackNameOf = preset => String(preset.name).toUpperCase().slice(0, 24);
 function applyPresetToTrack(trackIdx, preset) {
   const s = song();
   const tr = s.tracks[trackIdx];
@@ -3630,13 +3633,13 @@ function applyPresetToTrack(trackIdx, preset) {
     const kit = clone(preset.kit || preset.pads || preset);
     if (Array.isArray(kit)) {
       ops.push(O.set(['tracks', trackIdx, 'kit'], kit));
-      if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], String(preset.name).slice(0, 24)));
+      if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
     }
   } else {
     const patch = clone(preset.patch || preset);
     if (preset.name && !patch.name) patch.name = preset.name;
     ops.push(O.set(['tracks', trackIdx, 'patch'], patch));
-    if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], String(preset.name).slice(0, 24)));
+    if (preset.name) ops.push(O.set(['tracks', trackIdx, 'name'], trackNameOf(preset)));
     const pOp0 = patch && Array.isArray(patch.ops) && patch.ops[0];
     const isVoxPatch = !!(pOp0 && pOp0.type === 'VOICE');
     // MODE_AUDIO (4) rejects all notes in Engine.cpp; voice tracks must run in MODE_POLY (0) or MODE_MONO (1)
@@ -5576,9 +5579,9 @@ function buildHostContext(s) {
     let cats = ['ALL'];
     let items = [];
     if (list) {
-      cats = ['ALL'].concat(Array.from(new Set(list.map(x => x.cat || 'OTHER'))).sort((a, b) => a.localeCompare(b)));
+      cats = ['ALL'].concat(Array.from(new Set(list.map(x => x.cat || 'OTHER'))));
       if (!cats.includes(tSt.cat)) tSt.cat = 'ALL';
-      const filtered = tSt.cat === 'ALL' ? list : list.filter(x => (x.cat || 'OTHER') === tSt.cat);
+      const filtered = list.filter(x => !x.retired && (tSt.cat === 'ALL' || (x.cat || 'OTHER') === tSt.cat));
       items = filtered
         .slice()
         .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), undefined, { sensitivity: 'base' }))
@@ -20100,127 +20103,29 @@ function rawAddTrackKind(kind) {
   scheduleRender();
 }
 
-const VOICE_FAMILY_ORDER = [
-  'Voice & Choir',
-  'Acoustic & Physical',
-  'Analog & Virtual Analog',
-  'Wavecube & Wavetable',
-  'FM & Cross-Mod',
-  'Sampled & Spectral',
-  'Chiptune & Retro',
-];
-
-const INST_TYPE_ORDER = [
-  'Neural Voice (VOX-ML)',
-  'Sung & Choir',
-  'Speech & Formant',
-  '3D Wavecubes',
-  'Keys & Piano',
-  'Organ',
-  'Guitar & Plucked',
-  'Strings',
-  'Brass',
-  'Woodwind',
-  'Bass',
-  'Lead',
-  'Pad',
-  'Bells & Mallets',
-  'Chords & Arps',
-  'Voice & Choir',
-  'FX & Texture',
-  'Init',
-];
-
-const DRUM_FAMILY_ORDER = [
-  'Acoustic & Studio',
-  'Analog & Electronic',
-  'Sampled & Percussion',
-  'Chiptune & Retro',
-  'Init',
-];
-
-function classifyPatchVoiceFamily(p) {
-  const cat = String((p && p.cat) || '').toUpperCase();
-  const ops = (p && p.patch && Array.isArray(p.patch.ops)) ? p.patch.ops : ((p && Array.isArray(p.ops)) ? p.ops : []);
-  const op0 = String((ops[0] && ops[0].type) || '').toUpperCase();
-  if (cat === 'CHIP' || cat === 'S84' || op0 === 'CHAOS') return 'Chiptune & Retro';
-  if (op0 === 'VOICE' || op0 === 'FORMANT' || (op0 === 'BUILT' && cat === 'VOX')) return 'Voice & Choir';
-  if (op0 === 'PIANO' || op0 === 'GUITAR' || op0 === 'STRUCK' || op0 === 'BRASS' || op0 === 'WIND' || op0 === 'PHYS' || op0 === 'PLUCK' || op0 === 'BUILT') return 'Acoustic & Physical';
-  if (op0 === 'TABLE' || op0 === 'VECTOR' || op0 === 'ADD') return 'Wavecube & Wavetable';
-  if (op0 === 'FM6' || op0 === 'FM4' || op0 === 'FM') return 'FM & Cross-Mod';
-  if (op0 === 'SAMPLE' || op0 === 'SPLICE' || op0 === 'SPECTRA') return 'Sampled & Spectral';
-  return 'Analog & Virtual Analog';
-}
-
-function classifyInstrumentType(name, rawCat, op0Type, voiceFamily) {
-  const nm = String(name || '');
-  const c = String(rawCat || '').toUpperCase();
-  const op0 = String(op0Type || '').toUpperCase();
-
-  if (voiceFamily === 'Voice & Choir') {
-    if (c === 'BASS') return 'Bass';
-    if (op0 === 'FORMANT' || /robot|whisper|talk|speech|narrat|vocod|klatt/i.test(nm)) return 'Speech & Formant';
-    return 'Sung & Choir';
+// presets as menus: by family then group (by: 'cat'), or by group alone, in the library's order; first: a family's own
+// entries before its groups
+function libraryGroups(list, by, item, first = {}) {
+  const top = new Map();
+  for (const p of list) {
+    if (p.retired) continue;
+    const fam = p[by] || 'Other', grp = by === 'cat' ? p.group || 'Other' : '';
+    if (!top.has(fam)) top.set(fam, new Map());
+    const g = top.get(fam);
+    if (!g.has(grp)) g.set(grp, []);
+    g.get(grp).push(item(p));
   }
-  if (c === 'INIT' || /^init\b/i.test(nm)) return 'Init';
-
-  const isInstCat = ['BASS', 'LEAD', 'PAD', 'KEYS', 'PLUCK', 'GUITAR', 'BRASS', 'STRINGS', 'ORGAN', 'BELL', 'VOX', 'FX', 'TEXTURE'].includes(c);
-  if (isInstCat) {
-    if (c !== 'ORGAN' && (op0 === 'WIND' || /\b(flute|sax|clarinet|oboe|bassoon|recorder|reed|whistle|pan\s*flute|ocarina|pipe)\b/i.test(nm)) && !/\b(organ|plenum)\b/i.test(nm)) {
-      return 'Woodwind';
+  const byAlpha = (a, b) => a.label.localeCompare(b.label, undefined, { sensitivity: 'base' }), out = [];
+  for (const [fam, groups] of top) {
+    let n = 0;
+    const kids = (first[fam] || []).slice();
+    for (const [grp, entries] of groups) {
+      n += entries.length; entries.sort(byAlpha);
+      if (!grp) kids.push(...entries); else kids.push({ label: grp + ' (' + entries.length + ')', children: entries });
     }
-    if (c === 'KEYS') return 'Keys & Piano';
-    if (c === 'ORGAN') return 'Organ';
-    if (c === 'GUITAR' || c === 'PLUCK') return 'Guitar & Plucked';
-    if (c === 'STRINGS') return 'Strings';
-    if (c === 'BRASS') return 'Brass';
-    if (c === 'BASS') return 'Bass';
-    if (c === 'LEAD') return 'Lead';
-    if (c === 'PAD') return 'Pad';
-    if (c === 'BELL') return 'Bells & Mallets';
-    if (c === 'VOX') return 'Voice & Choir';
-    return 'FX & Texture';
+    out.push({ label: fam + ' (' + n + ')', children: kids });
   }
-
-  if (/3d wavecube|\bcube\b/i.test(nm) && /wavecube|3d/i.test(c + ' ' + nm)) return '3D Wavecubes';
-  if (/\b(choir|vox|voice|vocal|sing)\b/i.test(nm)) return 'Voice & Choir';
-  if (/\b(organ|plenum|b3|drawbar|tonewheel|pipe organ)\b/i.test(nm)) return 'Organ';
-  if (/\b(ep|e\.?piano|piano|wurly|tine|reed ep|clav|harpsi|keys|celeste|toy piano)\b/i.test(nm)) return 'Keys & Piano';
-  if (/\b(guitar|gtr|nylon|pluck|harp|koto|sitar|banjo|kalimba)\b/i.test(nm)) return 'Guitar & Plucked';
-  if (/\b(violin|viola|cello|string|strings|bow)\b/i.test(nm)) return 'Strings';
-  if (/\b(flute|sax|clarinet|oboe|woodwind)\b/i.test(nm)) return 'Woodwind';
-  if (/\b(brass|trumpet|horns?|trombone|tuba)\b/i.test(nm)) return 'Brass';
-  if (/\b(bell|vibe|vibraphone|marimba|wood bars|chimes?|gong|mallet|ring|clang|wood drum)\b/i.test(nm)) return 'Bells & Mallets';
-  if (/\b(bass|sub|303|squelch)\b/i.test(nm)) return 'Bass';
-  if (/\b(arp|chord)\b/i.test(nm)) return 'Chords & Arps';
-  if (/\b(pad|cloud|shimmer|swell|hollow)\b/i.test(nm)) return 'Pad';
-  if (/\b(lead|ld|saw|sync|stab|square|pulse|duty|fold|console)\b/i.test(nm)) return 'Lead';
-  return 'FX & Texture';
-}
-
-function classifyN9Preset(np) {
-  const cat = String((np && np.cat) || '');
-  const name = String((np && np.name) || '');
-  const v0 = np && Array.isArray(np.voices) && np.voices[0] ? np.voices[0] : null;
-  const core = v0 && v0.core != null ? Number(v0.core) : -1;
-  if (/^init\b/i.test(name) || /utility/i.test(cat)) return { family: 'Analog & Virtual Analog', type: 'Init' };
-  if (core === 7 || /lyric choir/i.test(name)) return { family: 'Voice & Choir', type: 'Sung & Choir' };
-  if (core === 11 || /3d wavecubes/i.test(cat)) return { family: 'Wavecube & Wavetable', type: '3D Wavecubes' };
-  if (core === 10 || /additive church/i.test(name)) return { family: 'Wavecube & Wavetable', type: 'Organ' };
-  if (/classic analog/i.test(cat)) return { family: 'Analog & Virtual Analog', type: classifyInstrumentType(name, '', '', 'Analog & Virtual Analog') };
-  if (core === 4 || core === 9 || /granular|pcm hybrid/i.test(name)) return { family: 'Sampled & Spectral', type: classifyInstrumentType(name, '', '', 'Sampled & Spectral') };
-  if (/fm|wc|cross-patch/i.test(cat)) return { family: 'FM & Cross-Mod', type: classifyInstrumentType(name, '', '', 'FM & Cross-Mod') };
-  return { family: 'Acoustic & Physical', type: classifyInstrumentType(name, '', '', 'Acoustic & Physical') };
-}
-
-function classifyDrumKitFamily(k) {
-  const cat = String((k && k.cat) || '').toUpperCase();
-  const nm = String((k && k.name) || '');
-  if (cat === 'INIT' || /^init\b/i.test(nm)) return 'Init';
-  if (cat === 'CHIP' || /\b(chip|s84)\b/i.test(nm)) return 'Chiptune & Retro';
-  if (cat === 'ANALOG' || /\b(boom|club|electro|rhythm box)\b/i.test(nm)) return 'Analog & Electronic';
-  if (/\b(acoustic|standard|room|power|jazz|brush|orchestra|big room)\b/i.test(nm)) return 'Acoustic & Studio';
-  return 'Sampled & Percussion';
+  return out;
 }
 
 function buildRawMenuTree(act) {
@@ -20934,37 +20839,19 @@ function buildRawMenuTree(act) {
 
   if (menu === 'track_inst') {
     const isDrums = tr.mode === 3;
-    const byAlpha = (a, b) => String(a.label || '').localeCompare(String(b.label || ''), undefined, { sensitivity: 'base' });
     if (isDrums) {
       loadPresetsFor(true);
       const kits = presetCache.kits || [];
       const acoustic = (SPL.meta && SPL.meta.acousticDrums) || [];
-      const byFam = new Map();
-      const addDrum = (fam, item) => {
-        if (!byFam.has(fam)) byFam.set(fam, []);
-        byFam.get(fam).push(item);
-      };
-      for (const k of kits) {
-        addDrum(classifyDrumKitFamily(k), {
-          label: k.name || 'Kit',
-          radio: true,
-          active: (tr.name || '') === (k.name || ''),
-          onSelect: () => { applyPresetToTrack(ti, k); previewNote(ti, 0, 220); },
-        });
-      }
-      for (const a of acoustic) {
-        addDrum('Acoustic & Studio', {
-          label: a.name || a.label || String(a),
-          onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
-        });
-      }
-      const items = [];
-      for (const fam of DRUM_FAMILY_ORDER) {
-        const list = byFam.get(fam);
-        if (!list || !list.length) continue;
-        list.sort(byAlpha);
-        items.push({ label: fam + ' (' + list.length + ')', children: list });
-      }
+      const isNow = k => window.S88Library.named([k], tr.name || '') === k;
+      const items = libraryGroups(kits, 'group', k => ({
+        label: k.name, radio: true, active: isNow(k),
+        onSelect: () => { applyPresetToTrack(ti, k); previewNote(ti, 0, 220); },
+      }));
+      if (acoustic.length) items.push({ label: 'Modelled drums (' + acoustic.length + ')', children: acoustic.map(a => ({
+        label: a.name || a.label || String(a),
+        onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }),
+      })) });
       if (!kits.length) items.push({ label: 'Loading drum kits…', onSelect: () => {} });
       items.push({ label: 'Open the sound', onSelect: () => dispatchAction({ do: 'set_row_view', view: 'sound', track: ti }) });
       return items;
@@ -20977,15 +20864,7 @@ function buildRawMenuTree(act) {
     const op0 = (tr && tr.patch && Array.isArray(tr.patch.ops) && tr.patch.ops[0]) || {};
     const isVoxOp = op0.type === 'VOICE';
 
-    // family -> type -> { pinnedTop: [], items: [], pinnedBottom: [] }
-    const tree = new Map();
-    const bucket = (fam, typ) => {
-      if (!tree.has(fam)) tree.set(fam, new Map());
-      const tMap = tree.get(fam);
-      if (!tMap.has(typ)) tMap.set(typ, { pinnedTop: [], items: [], pinnedBottom: [] });
-      return tMap.get(typ);
-    };
-
+    const engines = [];
     // 1. Direct voice engines matching Speech.h: enum SingEngine { SE_KLATT=0, SE_TUBE=1, SE_FOF=2, SE_CUBE=3, SE_VOX_ML=4, SE_SUNG=5 }
     const neuralVoices = [
       { label: 'VOX-ML · Alto (Neural)', engine: 4, voiceType: 2, style: 1, choir: 1, name: 'VOX-ML ALTO' },
@@ -20995,38 +20874,38 @@ function buildRawMenuTree(act) {
       { label: 'VOX-ML · Speech / Narrator', engine: 4, voiceType: 1, style: 9, choir: 1, name: 'VOX-ML SPEECH' },
       { label: 'VOX-ML · Tenor (Neural)', engine: 4, voiceType: 1, style: 1, choir: 1, name: 'VOX-ML TENOR' },
     ];
-    const nvB = bucket('Voice & Choir', 'Neural Voice (VOX-ML)');
+    const nv = [];
     for (const ve of neuralVoices) {
-      nvB.pinnedTop.push({
+      nv.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.style ?? 1) === ve.style) && ((op0.choir ?? 1) === ve.choir),
         onSelect: () => applyVoiceEngineToTrack(ti, ve),
       });
     }
-    nvB.pinnedBottom.push({ label: 'Open VOX-ML Voice Lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
+    nv.push({ label: 'Open VOX-ML Voice Lab', onSelect: () => dispatchAction({ do: 'open_vcheck' }) });
 
-    const scB = bucket('Voice & Choir', 'Sung & Choir');
+    const sc = [];
     for (const ve of [
       { label: 'SUNG · Lyric Singer', engine: 5, voiceType: 1, style: 1, choir: 1, name: 'SUNG LYRIC' },
       { label: 'SUNG · Choir Ensemble (4V)', engine: 5, voiceType: 2, style: 0, choir: 4, name: 'SUNG CHOIR' },
       { label: 'CUBE · Sung Vowel Cube', engine: 3, voiceType: 2, style: 0, choir: 2, name: 'CUBE VOWEL' },
     ]) {
-      scB.pinnedTop.push({
+      sc.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.voiceType ?? 1) === ve.voiceType) && ((op0.choir ?? 1) === ve.choir),
         onSelect: () => applyVoiceEngineToTrack(ti, ve),
       });
     }
-    const sfB = bucket('Voice & Choir', 'Speech & Formant');
+    const sf = [];
     for (const ve of [
       { label: 'KLATT · Speech / Formant', engine: 0, voiceType: 1, style: 9, choir: 1, name: 'KLATT SPEECH' },
       { label: 'KLATT · Choir Ensemble (4V)', engine: 0, voiceType: 2, style: 0, choir: 4, name: 'KLATT CHOIR' },
       { label: 'TUBE · Articulatory Tract', engine: 1, voiceType: 1, style: 0, choir: 1, name: 'TUBE TRACT' },
       { label: 'FOF · Formant Grains', engine: 2, voiceType: 2, style: 0, choir: 2, name: 'FOF GRAINS' },
     ]) {
-      sfB.pinnedTop.push({
+      sf.push({
         label: ve.label,
         radio: true,
         active: isVoxOp && (op0.engine === ve.engine) && ((op0.style ?? 0) === ve.style) && ((op0.choir ?? 1) === ve.choir),
@@ -21034,59 +20913,18 @@ function buildRawMenuTree(act) {
       });
     }
 
-    // 2. Neural9 & fitted model whole-sound presets
-    n9Presets.forEach((np, idx) => {
-      const { family, type } = classifyN9Preset(np);
-      const label = np.name || np.label || ('Preset ' + (idx + 1));
-      bucket(family, type).items.push({
-        label,
-        radio: true,
-        active: curPatchName === (np.name || ''),
-        onSelect: () => {
-          dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(idx) });
-        },
-      });
+    engines.push({ label: 'Neural voice engine (' + (nv.length - 1) + ')', children: nv }, { label: 'Singing engine (' + sc.length + ')', children: sc }, { label: 'Speech engine (' + sf.length + ')', children: sf });
+
+    // 2. every sound, by its place in the library (docs/PRESET-LIBRARY.md): the presets, and the Neural 9 programs beside them
+    const programs = n9Presets.map((np, idx) => {
+      const at = window.S88Library.find(np.name, 'programs');
+      return { name: np.name, was: at && at.was, cat: at ? at.family : 'Neural 9', group: at ? at.group : 'Programs', n9: idx };
     });
-
-    // 3. All patches.json presets classified by voice kind -> instrument type
-    for (const p of patches) {
-      const family = classifyPatchVoiceFamily(p);
-      const ops = (p && p.patch && Array.isArray(p.patch.ops)) ? p.patch.ops : ((p && Array.isArray(p.ops)) ? p.ops : []);
-      const op0Type = (ops[0] && ops[0].type) || '';
-      const type = classifyInstrumentType(p.name, p.cat, op0Type, family);
-      bucket(family, type).items.push({
-        label: p.name || 'Patch',
-        radio: true,
-        active: curPatchName === (p.name || ''),
-        onSelect: () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
-      });
-    }
-
-    const items = [];
-    for (const fam of VOICE_FAMILY_ORDER) {
-      const tMap = tree.get(fam);
-      if (!tMap) continue;
-      const typeChildren = [];
-      let famCount = 0;
-      const seenTypes = new Set();
-      const emitType = typ => {
-        const b = tMap.get(typ);
-        if (!b) return;
-        b.items.sort(byAlpha);
-        const list = b.pinnedTop.concat(b.items, b.pinnedBottom);
-        if (!list.length) return;
-        famCount += b.pinnedTop.length + b.items.length;
-        typeChildren.push({ label: typ + ' (' + (b.pinnedTop.length + b.items.length) + ')', children: list });
-        seenTypes.add(typ);
-      };
-      for (const typ of INST_TYPE_ORDER) emitType(typ);
-      for (const typ of Array.from(tMap.keys()).sort((a, b) => a.localeCompare(b))) {
-        if (!seenTypes.has(typ)) emitType(typ);
-      }
-      if (typeChildren.length) {
-        items.push({ label: fam + ' (' + famCount + ')', children: typeChildren });
-      }
-    }
+    const items = libraryGroups(patches.concat(programs), 'cat', p => ({
+      label: p.name, radio: true, active: !!curPatchName && window.S88Library.named([p], curPatchName) === p,
+      onSelect: p.n9 != null ? () => { dispatchAction({ do: 'snd_n9_load_sound_preset', track: ti }, null, { value: String(p.n9) }); }
+        : () => { applyPresetToTrack(ti, p); previewNote(ti, 60, 420); },
+    }), { Voice: engines });
     if (!patches.length) {
       items.push({ label: 'Loading presets…', onSelect: () => {} });
     }

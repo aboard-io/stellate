@@ -1,80 +1,261 @@
-# FX (38), each written as what differs from fx()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/fx.json by node tools/presets.js
+# FX: a send slot's effect
+# Each is written as what differs from fx()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/fx.json by node tools/presets.js
 use "presets"
 let presets = []
 
-push(presets, fx({name: "BIG HALL", fx: {p: [85, 30, 45, 90], ret: 80}}))
+# ---- Space: hall
 
-push(presets, fx({name: "SMALL HALL", fx: {p: [50, 15, 50, 70], ret: 75}}))
+push(presets, fx({
+  name: "Big hall", cat: "Space", group: "Hall",
+  about: "A large, bright hall.",
+  fx: {p: [85, 30, 45, 90], ret: 80},
+}))
 
-push(presets, fx({name: "BRIGHT PLATE", fx: {type: "PLATE", p: [60, 20, 15, 80], ret: 75}}))
+push(presets, fx({
+  name: "Small hall", cat: "Space", group: "Hall",
+  about: "A hall of moderate size that clears quickly.",
+  fx: {p: [50, 15, 50, 70], ret: 75},
+}))
 
-push(presets, fx({name: "DARK PLATE", fx: {type: "PLATE", p: [70, 70, 25, 70], ret: 75}}))
+push(presets, fx({
+  name: "Long hall", cat: "Space", group: "Hall",
+  about: "The largest hall: a tail of many seconds.",
+  fx: {p: [100, 40, 40, 100], ret: 80},
+}))
 
-push(presets, fx({name: "DRUM ROOM", fx: {type: "ROOM", p: [35, 50, 70, 60]}}))
+# ---- Space: plate
 
-push(presets, fx({name: "GATED 80S", fx: {type: "GATED", p: [45, 80, 40, 80], ret: 80}}))
+push(presets, fx({
+  name: "Bright plate", cat: "Space", group: "Plate",
+  about: "A steel plate with its top left on.",
+  fx: {type: "PLATE", p: [60, 20, 15, 80], ret: 75},
+}))
 
-push(presets, fx({name: "ECHO 1/8 DOT", fx: {type: "ECHO", p: [50, 45, 55, 10], sync: 1, div: 3}}))
+push(presets, fx({
+  name: "Dark plate", cat: "Space", group: "Plate",
+  about: "A longer plate with the top taken off.",
+  fx: {type: "PLATE", p: [70, 70, 25, 70], ret: 75},
+}))
 
-push(presets, fx({name: "ECHO 1/4", fx: {type: "ECHO", p: [50, 35, 50, 5], sync: 1, div: 5}}))
+# ---- Space: room
 
-push(presets, fx({name: "PING-PONG 1/8", fx: {type: "PING-PONG", p: [50, 40, 50, 80], sync: 1, div: 2}}))
+push(presets, fx({
+  name: "Drum room", cat: "Space", group: "Room",
+  about: "A short room that puts air round a kit.",
+  fx: {type: "ROOM", p: [35, 50, 70, 60]},
+}))
 
-push(presets, fx({name: "PING-PONG 1/4 T", fx: {type: "PING-PONG", p: [50, 45, 55, 90], sync: 1, div: 4}}))
+push(presets, fx({
+  name: "Gated room", was: ["GATED 80S"], cat: "Space", group: "Room",
+  about: "A dense room cut off short.",
+  fx: {type: "GATED", p: [45, 80, 40, 80], ret: 80},
+}))
 
-push(presets, fx({name: "DUB TAPE ECHO", fx: {type: "TAPE ECHO", p: [50, 70, 40, 40], ret: 75, sync: 1, div: 3}}))
+push(presets, fx({
+  name: "Big drum room", cat: "Space", group: "Room",
+  about: "A large live room for a loud kit.",
+  fx: {type: "ROOM", p: [80, 40, 85, 90], ret: 75},
+}))
 
-push(presets, fx({name: "WOBBLY TAPE", fx: {type: "TAPE ECHO", p: [50, 45, 35, 80], sync: 1, div: 5}}))
+# ---- Space: shimmer and swell
 
-push(presets, fx({name: "SHIMMER", fx: {type: "SHIMMER", p: [80, 50, 40, 90]}}))
+push(presets, fx({
+  name: "Shimmer", cat: "Space", group: "Shimmer and swell",
+  about: "A hall that climbs an octave as it rings.",
+  fx: {type: "SHIMMER", p: [80, 50, 40, 90]},
+}))
 
-push(presets, fx({name: "ENSEMBLE", fx: {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60}}))
+push(presets, fx({
+  name: "Long shimmer", was: ["SHIMMER SKY"], cat: "Space", group: "Shimmer and swell",
+  about: "The shimmer at its longest and widest.",
+  fx: {type: "SHIMMER", p: [95, 70, 35, 100], ret: 75},
+}))
 
-push(presets, fx({name: "LONG HALL", fx: {p: [100, 40, 40, 100], ret: 80}}))
+push(presets, fx({
+  name: "Reverse reverb", was: ["REVERSE"], cat: "Space", group: "Shimmer and swell",
+  about: "A reverb that swells up instead of dying away.",
+  fx: {type: "REVERSE", p: [50, 70, 40, 80]},
+}))
 
-push(presets, fx({name: "SHIMMER SKY", fx: {type: "SHIMMER", p: [95, 70, 35, 100], ret: 75}}))
+push(presets, fx({
+  name: "Long reverse reverb", was: ["REVERSE LONG"], cat: "Space", group: "Shimmer and swell",
+  about: "The same swell, much longer.",
+  fx: {type: "REVERSE", p: [90, 80, 50, 100]},
+}))
 
-push(presets, fx({name: "REVERSE", fx: {type: "REVERSE", p: [50, 70, 40, 80]}}))
+# ---- Space: spring
 
-push(presets, fx({name: "REVERSE LONG", fx: {type: "REVERSE", p: [90, 80, 50, 100]}}))
+push(presets, fx({
+  name: "Dub spring", was: ["DUB SPRING TANK"], cat: "Space", group: "Spring",
+  about: "A long, dark spring that splashes.",
+  fx: {type: "SPRING", p: [2, 70, 70, 60]},
+}))
 
-push(presets, fx({name: "BIG DRUM ROOM", fx: {type: "ROOM", p: [80, 40, 85, 90], ret: 75}}))
+push(presets, fx({
+  name: "Surf spring", was: ["SURF SPRING TANK"], cat: "Space", group: "Spring",
+  about: "A bright spring with a hard splash.",
+  fx: {type: "SPRING", p: [1, 55, 85, 45], ret: 65},
+}))
 
-push(presets, fx({name: "LUSH ENSEMBLE", fx: {type: "ENSEMBLE", p: [25, 45, 100, 70]}}))
+push(presets, fx({
+  name: "Tight spring", cat: "Space", group: "Spring",
+  about: "A short spring, more colour than space.",
+  fx: {type: "SPRING", p: [0, 30, 50, 20], ret: 60},
+}))
 
-push(presets, fx({name: "ECHO INTO SPACE", fx: {type: "ECHO", p: [50, 55, 45, 30], ret: 55, sync: 1, div: 3, feed: 45}}))
+# ---- Echo: echo
 
-push(presets, fx({name: "JET FLANGER", fx: {type: "FLANGER", p: [20, 70, 60, 40], ret: 60}}))
+push(presets, fx({
+  name: "Dotted-eighth echo", was: ["ECHO 1/8 DOT"], cat: "Echo", group: "Echo",
+  about: "Repeats a dotted eighth apart.",
+  fx: {type: "ECHO", p: [50, 45, 55, 10], sync: 1, div: 3},
+}))
 
-push(presets, fx({name: "SLOW PHASER", fx: {type: "PHASER", p: [15, 60, 40, 60], ret: 60}}))
+push(presets, fx({
+  name: "Quarter echo", was: ["ECHO 1/4"], cat: "Echo", group: "Echo",
+  about: "Repeats a beat apart.",
+  fx: {type: "ECHO", p: [50, 35, 50, 5], sync: 1, div: 5},
+}))
 
-push(presets, fx({name: "BIT CRUSHER", fx: {type: "CRUSHER", p: [30, 40, 30, 50], ret: 60}}))
+push(presets, fx({
+  name: "Dub tape echo", cat: "Echo", group: "Echo",
+  about: "A dark tape echo that feeds itself for a long time.",
+  fx: {type: "TAPE ECHO", p: [50, 70, 40, 40], ret: 75, sync: 1, div: 3},
+}))
 
-push(presets, fx({name: "WARM DRIVE", fx: {type: "DRIVE", p: [40, 50, 30, 70], ret: 60}}))
+push(presets, fx({
+  name: "Wobbling tape echo", was: ["WOBBLY TAPE"], cat: "Echo", group: "Echo",
+  about: "A tape echo whose speed will not hold still.",
+  fx: {type: "TAPE ECHO", p: [50, 45, 35, 80], sync: 1, div: 5},
+}))
 
-push(presets, fx({name: "DUB SPRING TANK", fx: {type: "SPRING", p: [2, 70, 70, 60]}}))
+push(presets, fx({
+  name: "Drifting echo", was: ["ECHO INTO SPACE"], cat: "Echo", group: "Echo",
+  about: "An echo that spreads out as it repeats.",
+  fx: {type: "ECHO", p: [50, 55, 45, 30], ret: 55, sync: 1, div: 3, feed: 45},
+}))
 
-push(presets, fx({name: "SURF SPRING TANK", fx: {type: "SPRING", p: [1, 55, 85, 45], ret: 65}}))
+# ---- Echo: ping-pong
 
-push(presets, fx({name: "TIGHT SPRING", fx: {type: "SPRING", p: [0, 30, 50, 20], ret: 60}}))
+push(presets, fx({
+  name: "Eighth ping-pong", was: ["PING-PONG 1/8"], cat: "Echo", group: "Ping-pong",
+  about: "Eighth-note repeats from side to side.",
+  fx: {type: "PING-PONG", p: [50, 40, 50, 80], sync: 1, div: 2},
+}))
 
-push(presets, fx({name: "OCTAVE ABOVE", fx: {type: "HARMONIZER", p: [24, 0, 0, 0], ret: 50}}))
+push(presets, fx({
+  name: "Triplet ping-pong", was: ["PING-PONG 1/4 T"], cat: "Echo", group: "Ping-pong",
+  about: "Quarter-triplet repeats from side to side.",
+  fx: {type: "PING-PONG", p: [50, 45, 55, 90], sync: 1, div: 4},
+}))
 
-push(presets, fx({name: "FIFTH ABOVE", fx: {type: "HARMONIZER", p: [19, 0, 0, 30], ret: 50}}))
+# ---- Modulation: chorus
 
-push(presets, fx({name: "WIDE DETUNE", fx: {type: "HARMONIZER", p: [12, 2, 40, 100], ret: 60}}))
+push(presets, fx({
+  name: "Ensemble chorus", was: ["ENSEMBLE"], cat: "Modulation", group: "Chorus",
+  about: "A chorus that turns one voice into several.",
+  fx: {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60},
+}))
 
-push(presets, fx({name: "THIRDS IN KEY", fx: {type: "HARMONIZER", p: [16, 1, 0, 40], ret: 50}}))
+push(presets, fx({
+  name: "Deep ensemble", was: ["LUSH ENSEMBLE"], cat: "Modulation", group: "Chorus",
+  about: "The ensemble chorus at its deepest.",
+  fx: {type: "ENSEMBLE", p: [25, 45, 100, 70]},
+}))
 
-push(presets, fx({name: "ROTARY SLOW", fx: {type: "ROTARY", p: [1, 20, 60, 50]}}))
+push(presets, fx({
+  name: "Light space chorus", was: ["SPACE CHORUS"], cat: "Modulation", group: "Chorus",
+  about: "A wide chorus that hardly moves.",
+  fx: {type: "SPACE", p: [1, 100, 60, 50], ret: 60},
+}))
 
-push(presets, fx({name: "ROTARY FAST", fx: {type: "ROTARY", p: [2, 25, 70, 50]}}))
+push(presets, fx({
+  name: "Deep space chorus", was: ["SPACE DEEP"], cat: "Modulation", group: "Chorus",
+  about: "The same chorus on its deepest button.",
+  fx: {type: "SPACE", p: [3, 100, 50, 50], ret: 60},
+}))
 
-push(presets, fx({name: "SPACE CHORUS", fx: {type: "SPACE", p: [1, 100, 60, 50], ret: 60}}))
+# ---- Modulation: flanger and phaser
 
-push(presets, fx({name: "SPACE DEEP", fx: {type: "SPACE", p: [3, 100, 50, 50], ret: 60}}))
+push(presets, fx({
+  name: "Jet flanger", cat: "Modulation", group: "Flanger and phaser",
+  about: "A flanger with a strong whistle in its sweep.",
+  fx: {type: "FLANGER", p: [20, 70, 60, 40], ret: 60},
+}))
 
-push(presets, fx({name: "KEY RESONATOR", fx: {type: "RESONATOR", p: [0, 0, 75, 35], ret: 50}}))
+push(presets, fx({
+  name: "Slow phaser", cat: "Modulation", group: "Flanger and phaser",
+  about: "A slow, soft swirl.",
+  fx: {type: "PHASER", p: [15, 60, 40, 60], ret: 60},
+}))
 
-push(presets, fx({name: "CHORD RESONATOR", fx: {type: "RESONATOR", p: [2, 0, 85, 30], ret: 50}}))
+# ---- Modulation: rotary
+
+push(presets, fx({
+  name: "Slow rotary", was: ["ROTARY SLOW"], cat: "Modulation", group: "Rotary",
+  about: "A rotating speaker turning slowly.",
+  fx: {type: "ROTARY", p: [1, 20, 60, 50]},
+}))
+
+push(presets, fx({
+  name: "Fast rotary", was: ["ROTARY FAST"], cat: "Modulation", group: "Rotary",
+  about: "A rotating speaker at full speed.",
+  fx: {type: "ROTARY", p: [2, 25, 70, 50]},
+}))
+
+# ---- Drive: drive
+
+push(presets, fx({
+  name: "Warm drive", cat: "Drive", group: "Drive",
+  about: "Gentle saturation with the top rolled off.",
+  fx: {type: "DRIVE", p: [40, 50, 30, 70], ret: 60},
+}))
+
+# ---- Filter: resonator
+
+push(presets, fx({
+  name: "Key resonator", cat: "Filter", group: "Resonator",
+  about: "Strings tuned to the song's key that ring along.",
+  fx: {type: "RESONATOR", p: [0, 0, 75, 35], ret: 50},
+}))
+
+push(presets, fx({
+  name: "Chord resonator", cat: "Filter", group: "Resonator",
+  about: "Strings tuned to the chord playing now.",
+  fx: {type: "RESONATOR", p: [2, 0, 85, 30], ret: 50},
+}))
+
+# ---- Pitch: harmonizer
+
+push(presets, fx({
+  name: "Octave up", was: ["OCTAVE ABOVE"], cat: "Pitch", group: "Harmonizer",
+  about: "A second voice an octave up.",
+  fx: {type: "HARMONIZER", p: [24, 0, 0, 0], ret: 50},
+}))
+
+push(presets, fx({
+  name: "Fifth up", was: ["FIFTH ABOVE"], cat: "Pitch", group: "Harmonizer",
+  about: "A second voice a fifth up.",
+  fx: {type: "HARMONIZER", p: [19, 0, 0, 30], ret: 50},
+}))
+
+push(presets, fx({
+  name: "Wide detune", cat: "Pitch", group: "Harmonizer",
+  about: "Two copies a few cents apart, left and right.",
+  fx: {type: "HARMONIZER", p: [12, 2, 40, 100], ret: 60},
+}))
+
+push(presets, fx({
+  name: "Thirds in key", cat: "Pitch", group: "Harmonizer",
+  about: "A second voice a third up, kept in the song's key.",
+  fx: {type: "HARMONIZER", p: [16, 1, 0, 40], ret: 50},
+}))
+
+# ---- Wear: crusher
+
+push(presets, fx({
+  name: "Bit crusher", cat: "Wear", group: "Crusher",
+  about: "Fewer bits and a lower rate.",
+  fx: {type: "CRUSHER", p: [30, 40, 30, 50], ret: 60},
+}))

@@ -29,7 +29,7 @@ try {
   await ready();
   assert.deepEqual(requests.filter(f=>/\.wav$|\/video\/|river\.json|dmaos-|vse88/.test(f)),[]);
   assert.deepEqual(await notes(),[]);
-  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(1,3).map(t=>[t.patch.name,t.follow])),[['ACID BOX','OFF'],['ACID BOX','OFF']]);
+  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(1,3).map(t=>[t.patch.name,t.follow])),[['Acid bass','OFF'],['Acid bass','OFF']]);
   // Isolated key input and the live status reported by the worklet.
   await tap('k37');
   assert.equal((await notes())[0].n,37);

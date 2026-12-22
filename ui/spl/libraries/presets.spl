@@ -5,10 +5,14 @@
 #
 #   use "presets"
 #   let presets = []
-#   push(presets, patch({name: "WARM BASS", cat: "BASS", patch: {
-#     algo: 3, cut: 80,
-#     ops: [{type: "OSC", wave: 2}, {}, {type: "FM", ratio: 7}],
-#   }}))
+#   push(presets, patch({
+#     name: "Warm bass", cat: "Bass", group: "Synth bass", tags: ["held"], about: "A low saw behind a closed filter.",
+#     patch: {algo: 3, cut: 80, ops: [{type: "OSC", wave: 2}, {}, {type: "FM", ratio: 7}]},
+#   }))
+#
+# name, cat (the family), group, tags and about: docs/PRESET-LIBRARY.md; the places are in ui/spl/presets/tree.spl. Also
+# was: [the names it had], home: the note it is played and levelled at, if that is not C3 (48), and
+# retired: "why", which keeps it loading by name and hides it from the picker.
 #
 # The loudness trims (a patch's gain and level, every pad's on a kit) are not here: build/s88level measures them into
 # tools/levels.json, and tools/presets.js puts them on as it writes.
@@ -45,6 +49,12 @@ end
 # ---- an operator alone (an OPERATOR SOUND): its kind's settings, loaded into one operator of a patch
 def op(p)
   return fill({name: p.name, cat: "", op: operator()}, p)
+end
+
+# ---- a sound kept somewhere else (a Neural 9 program, a model of the kit, a General MIDI program, a drone): what it is
+# called in the library, where it stands there, and ref, the name or number it has where it is kept
+def entry(e)
+  return fill({name: e.name, cat: "", group: "", about: ""}, e)
 end
 
 # ---- a kit: eight pads in the band's lane order (kick, snare, clap, hat, open hat, tom, rim, bell), each a voice

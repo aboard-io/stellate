@@ -5,6 +5,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const args = process.argv.slice(2);
 const ri = args.indexOf('--root');
@@ -23,7 +25,7 @@ const want = names.length ? names : [...kit.models.filter(m => FAM.includes(m.fa
   ...factory.filter(p => (p.patch.ops ?? []).some(o => o && ['WIND', 'BRASS'].includes(o.type))).map(p => p.name)];
 const all = {};
 for (const n of want) {
-  const f = factory.find(p => p.name === n);
+  const f = named(factory, n);
   all[n] = f ? f.patch : (await kit.preset(n)).patch;
 }
 writeFileSync(out, JSON.stringify(all));

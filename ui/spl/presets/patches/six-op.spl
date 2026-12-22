@@ -1,233 +1,354 @@
-# PATCHES: FM6 (32), original six-operator voices (docs/STELLATE88.md 70), each an FM6 operator alone, written in the
-# words of ui/spl/libraries/fm.spl: an operator's envelope (r rates, l levels, 0..99), its level, its ratio, how velocity moves it.
-# Made into ui/presets/patches.json by node tools/presets.js
+# PATCHES: SIX-OP, across the families: an FM6 operator alone, in the words of ui/spl/libraries/fm.spl: an operator's envelope
+# (r rates, l levels, 0..99), its level, its ratio, how velocity moves it
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 use "fm"
 let presets = []
 
-def six(name, v)
-  return fm_patch({name: "FM6 " + name, cat: "FM6"}, "FM6", fm6(fill({name: name}, v)))
+def six(name, place, v)
+  return fm_patch(fill({name: name}, place), "FM6", fm6(fill({name: name}, v)))
 end
 
-# ---- electric pianos: three pairs (algorithm 5), a tine on the first
-push(presets, six("TINE EP", {alg: 5, fb: 6, lfo: {speed: 34}, ops: [
+push(presets, six("Tine piano, 6-op", {
+  was: ["FM6 TINE EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Three pairs of operators, one of them the tine's ping.",
+}, {alg: 5, fb: 6, lfo: {speed: 34}, ops: [
   {r: [96, 25, 25, 67], l: [99, 75, 0, 0], level: 99, vel: 2, ratekey: 3, detune: 3},
   {r: [95, 50, 35, 78], l: [99, 75, 0, 0], level: 58, ratio: 14, vel: 7, ratekey: 3},
   {r: [95, 20, 20, 50], l: [99, 95, 0, 0], level: 99, vel: 2, ratekey: 2},
   {r: [96, 29, 20, 50], l: [99, 95, 0, 0], level: 78, vel: 6, ratekey: 2},
   {r: [95, 20, 20, 50], l: [99, 95, 0, 0], level: 86, detune: -2, vel: 2},
   {r: [95, 29, 20, 50], l: [99, 95, 0, 0], level: 72, vel: 6, ratekey: 2}]}))
-push(presets, six("SOFT EP", {alg: 5, fb: 3, ops: [
+
+push(presets, six("Soft piano, 6-op", {
+  was: ["FM6 SOFT EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "The tine piano with its ping turned down.",
+}, {alg: 5, fb: 3, ops: [
   {r: [94, 24, 24, 60], l: [99, 80, 0, 0], level: 99, vel: 3, ratekey: 2, detune: 2},
   {r: [90, 40, 30, 60], l: [99, 70, 0, 0], level: 66, vel: 6, ratekey: 2},
   {r: [94, 22, 22, 55], l: [99, 90, 0, 0], level: 95, vel: 3, ratekey: 2, detune: -2},
   {r: [90, 30, 22, 55], l: [99, 85, 0, 0], level: 62, vel: 6},
   {r: [94, 22, 22, 55], l: [99, 90, 0, 0], level: 80, vel: 2},
   {r: [90, 30, 22, 55], l: [99, 85, 0, 0], level: 58, ratio: 2, vel: 6}]}))
-push(presets, six("BRIGHT EP", {alg: 5, fb: 5, ops: [
+
+push(presets, six("Bright piano, 6-op", {
+  was: ["FM6 BRIGHT EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "The tine piano with more bark when hard.",
+}, {alg: 5, fb: 5, ops: [
   {r: [97, 28, 26, 66], l: [99, 72, 0, 0], level: 99, vel: 2, ratekey: 3, detune: 3},
   {r: [97, 50, 35, 70], l: [99, 65, 0, 0], level: 76, ratio: 3, vel: 6, ratekey: 3},
   {r: [96, 24, 22, 55], l: [99, 90, 0, 0], level: 95, vel: 2, ratekey: 2},
   {r: [97, 60, 40, 75], l: [99, 50, 0, 0], level: 58, ratio: 14, vel: 7, ratekey: 3},
   {r: [96, 24, 22, 55], l: [99, 90, 0, 0], level: 82, detune: -3, vel: 2},
   {r: [96, 32, 24, 55], l: [99, 90, 0, 0], level: 74, vel: 5}]}))
-push(presets, six("WURLY", {alg: 5, fb: 4, lfo: {speed: 48, amd: 12, sync: 0}, ops: [
+
+push(presets, six("Reed piano, 6-op", {
+  was: ["FM6 WURLY"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Six operators for a reed piano, hollow and short.",
+}, {alg: 5, fb: 4, lfo: {speed: 48, amd: 12, sync: 0}, ops: [
   {r: [99, 30, 28, 60], l: [99, 85, 0, 0], level: 99, vel: 2, ratekey: 2, ams: 1},
   {r: [99, 40, 25, 60], l: [99, 80, 50, 0], level: 84, vel: 6, ratekey: 2},
   {r: [99, 30, 28, 60], l: [99, 85, 0, 0], level: 88, detune: 2, vel: 2, ams: 1},
   {r: [99, 45, 30, 60], l: [99, 70, 40, 0], level: 66, ratio: 2, vel: 6},
   {level: 0}, {level: 0}]}))
-# ---- keys and mallets
-push(presets, six("FM CLAV", {alg: 1, fb: 7, ops: [
+
+push(presets, six("Clav, 6-op", {
+  was: ["FM6 FM CLAV"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "Six operators for a clav, very short.",
+}, {alg: 1, fb: 7, ops: [
   {r: [99, 60, 40, 80], l: [99, 70, 0, 0], level: 99, vel: 3, ratekey: 3},
   {r: [99, 70, 50, 80], l: [99, 60, 0, 0], level: 80, ratio: 3, vel: 6, ratekey: 3},
   {r: [99, 62, 42, 80], l: [99, 70, 0, 0], level: 84, ratio: 2, vel: 3},
   {r: [99, 72, 52, 80], l: [99, 55, 0, 0], level: 70, ratio: 5, vel: 6},
   {r: [99, 70, 50, 80], l: [99, 60, 0, 0], level: 50},
   {r: [99, 70, 50, 80], l: [99, 60, 0, 0], level: 60}]}))
-push(presets, six("HARPSI", {alg: 5, fb: 7, ops: [
+
+push(presets, six("Harpsichord, 6-op", {
+  was: ["FM6 HARPSI"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "Six operators for a harpsichord.",
+}, {alg: 5, fb: 7, ops: [
   {r: [99, 48, 35, 70], l: [99, 80, 0, 0], level: 99, vel: 1, ratekey: 3},
   {r: [99, 60, 40, 70], l: [99, 50, 0, 0], level: 80, ratio: 5, vel: 4, ratekey: 3},
   {r: [99, 48, 35, 70], l: [99, 80, 0, 0], level: 88, ratio: 2, vel: 1, ratekey: 3},
   {r: [99, 62, 42, 70], l: [99, 45, 0, 0], level: 74, ratio: 7, vel: 4},
   {r: [99, 50, 38, 70], l: [99, 75, 0, 0], level: 70, ratio: 4, detune: 3, vel: 1},
   {r: [99, 75, 50, 80], l: [99, 40, 0, 0], level: 84, vel: 4}]}))
-push(presets, six("CELESTE", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Celesta, 6-op", {
+  was: ["FM6 CELESTE"], cat: "Mallets", group: "Music box", home: 72, tags: ["hammer"],
+  about: "Six operators for a celesta.",
+}, {alg: 5, fb: 0, ops: [
   {r: [99, 40, 28, 50], l: [99, 80, 0, 0], level: 99, vel: 2, ratekey: 3},
   {r: [99, 55, 35, 60], l: [99, 40, 0, 0], level: 60, ratio: 7, vel: 5},
   {r: [99, 55, 32, 55], l: [99, 70, 0, 0], level: 75, ratio: 4, vel: 2, ratekey: 3},
   {r: [99, 50, 35, 55], l: [99, 60, 0, 0], level: 60, vel: 5},
   {r: [99, 45, 30, 52], l: [99, 75, 0, 0], level: 70, ratio: 2, detune: 2, vel: 2},
   {r: [99, 60, 40, 60], l: [99, 35, 0, 0], level: 45, ratio: 9, vel: 5}]}))
-push(presets, six("VIBRAPHONE", {alg: 5, fb: 0, lfo: {speed: 30, amd: 26, sync: 0, wave: 0}, ops: [
+
+push(presets, six("Vibraphone, 6-op", {
+  was: ["FM6 VIBRAPHONE"], cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+  about: "Six operators for a vibraphone.",
+}, {alg: 5, fb: 0, lfo: {speed: 30, amd: 26, sync: 0, wave: 0}, ops: [
   {r: [99, 30, 25, 45], l: [99, 85, 0, 0], level: 99, vel: 2, ams: 2},
   {r: [99, 70, 40, 60], l: [99, 30, 0, 0], level: 50, ratio: 4, vel: 6},
   {r: [99, 30, 25, 45], l: [99, 85, 0, 0], level: 90, detune: 2, vel: 2, ams: 2},
   {r: [99, 50, 30, 50], l: [99, 60, 0, 0], level: 55, vel: 5},
   {r: [99, 60, 40, 60], l: [99, 40, 0, 0], level: 62, ratio: 4, vel: 3},
   {r: [99, 50, 30, 50], l: [99, 60, 0, 0], level: 40, vel: 5}]}))
-push(presets, six("WOOD BARS", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Wood bars, 6-op", {
+  was: ["FM6 WOOD BARS"], cat: "Mallets", group: "Mallets", tags: ["mallet"],
+  about: "Six operators for a wooden mallet instrument.",
+}, {alg: 5, fb: 0, ops: [
   {r: [99, 60, 45, 70], l: [99, 50, 0, 0], level: 99, vel: 2, ratekey: 4},
   {r: [99, 80, 60, 80], l: [99, 20, 0, 0], level: 70, ratio: 4, vel: 6, ratekey: 4},
   {r: [99, 72, 55, 75], l: [99, 30, 0, 0], level: 70, ratio: 4, vel: 3, ratekey: 4},
   {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 50, vel: 5},
   {r: [99, 85, 70, 85], l: [99, 0, 0, 0], level: 50, ratio: 10, vel: 4},
   {level: 0}]}))
-push(presets, six("TOY PIANO", {alg: 5, fb: 2, ops: [
+
+push(presets, six("Toy piano, 6-op", {
+  was: ["FM6 TOY PIANO"], cat: "Mallets", group: "Music box", home: 72, tags: ["hammer"],
+  about: "Six operators for a toy piano's metal rods.",
+}, {alg: 5, fb: 2, ops: [
   {r: [99, 50, 40, 60], l: [99, 60, 0, 0], level: 99, vel: 2, ratekey: 3},
   {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 70, ratio: 7, vel: 5},
   {r: [99, 55, 42, 60], l: [99, 55, 0, 0], level: 80, ratio: 3, detune: 4, vel: 2},
   {r: [99, 65, 48, 60], l: [99, 35, 0, 0], level: 60, ratio: 11, vel: 5},
   {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 60, ratio: 6, vel: 2},
   {r: [99, 60, 45, 60], l: [99, 40, 0, 0], level: 50, vel: 5}]}))
-# ---- basses
-push(presets, six("SOLID BASS", {alg: 1, fb: 6, ops: [
+
+push(presets, six("Solid bass, 6-op", {
+  was: ["FM6 SOLID BASS"], cat: "Bass", group: "Synth bass", tags: ["short"],
+  about: "Six operators: a round, firm bass.",
+}, {alg: 1, fb: 6, ops: [
   {r: [99, 40, 30, 70], l: [99, 85, 70, 0], level: 99, ratio: 0.5, vel: 2},
   {r: [99, 55, 30, 70], l: [99, 60, 40, 0], level: 80, ratio: 0.5, vel: 5},
   {r: [99, 45, 30, 70], l: [99, 80, 60, 0], level: 75, vel: 2},
   {r: [99, 55, 35, 70], l: [99, 55, 35, 0], level: 60, vel: 5},
   {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 50},
   {r: [99, 60, 40, 70], l: [99, 50, 30, 0], level: 55}]}))
-push(presets, six("SLAP BASS", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Slap bass, 6-op", {
+  was: ["FM6 SLAP BASS"], cat: "Bass", group: "Synth bass", tags: ["slap"],
+  about: "Six operators: the thumb's snap on a round bass.",
+}, {alg: 5, fb: 0, ops: [
   {r: [99, 50, 35, 70], l: [99, 80, 50, 0], level: 99, ratio: 0.5, vel: 3},
   {r: [99, 75, 40, 70], l: [99, 40, 25, 0], level: 82, ratio: 0.5, vel: 6},
   {r: [99, 60, 40, 70], l: [99, 60, 30, 0], level: 70, vel: 3},
   {r: [99, 85, 60, 80], l: [99, 20, 0, 0], level: 75, ratio: 3, vel: 7},
   {level: 0}, {level: 0}]}))
-push(presets, six("SYN BASS", {alg: 2, fb: 7, ops: [
+
+push(presets, six("Buzz bass, 6-op", {
+  was: ["FM6 SYN BASS"], cat: "Bass", group: "Synth bass", tags: ["short"],
+  about: "Six operators: a bright synthesiser bass.",
+}, {alg: 2, fb: 7, ops: [
   {r: [99, 45, 35, 75], l: [99, 90, 80, 0], level: 99, ratio: 0.5, vel: 2},
   {r: [99, 50, 25, 75], l: [99, 55, 30, 0], level: 88, ratio: 0.5, vel: 4},
   {r: [99, 45, 35, 75], l: [99, 90, 80, 0], level: 60, detune: 3, vel: 2},
   {r: [99, 55, 30, 75], l: [99, 50, 30, 0], level: 55},
   {level: 0}, {level: 0}]}))
-push(presets, six("WOOD BASS", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Wood bass, 6-op", {
+  was: ["FM6 WOOD BASS"], cat: "Bass", group: "Synth bass", tags: ["pluck"],
+  about: "Six operators for a plucked upright.",
+}, {alg: 5, fb: 0, ops: [
   {r: [95, 45, 30, 65], l: [99, 75, 0, 0], level: 99, ratio: 0.5, vel: 3, ratekey: 2},
   {r: [99, 60, 40, 70], l: [99, 40, 0, 0], level: 72, ratio: 0.5, vel: 5},
   {r: [90, 50, 35, 65], l: [99, 60, 0, 0], level: 60, vel: 3},
   {r: [99, 65, 45, 70], l: [99, 35, 0, 0], level: 55, ratio: 2, vel: 5},
   {level: 0}, {level: 0}]}))
-# ---- bells
-push(presets, six("TUBE BELL", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Tubular bell, 6-op", {
+  was: ["FM6 TUBE BELL"], cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Six operators for a hanging tube.",
+}, {alg: 5, fb: 0, ops: [
   {r: [99, 32, 25, 40], l: [99, 70, 0, 0], level: 99, vel: 2},
   {r: [99, 35, 25, 40], l: [99, 60, 0, 0], level: 75, ratio: 3, fine: 50, vel: 4},
   {r: [99, 34, 26, 40], l: [99, 65, 0, 0], level: 85, ratio: 2, vel: 2},
   {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 70, ratio: 7, vel: 4},
   {r: [99, 30, 24, 40], l: [99, 70, 0, 0], level: 80, detune: 5, vel: 2},
   {r: [99, 35, 25, 40], l: [99, 60, 0, 0], level: 70, ratio: 3, fine: 50, vel: 4}]}))
-push(presets, six("GLASS BELL", {alg: 5, fb: 0, ops: [
+
+push(presets, six("Glass bell, 6-op", {
+  was: ["FM6 GLASS BELL"], cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Six operators for a small clear bell.",
+}, {alg: 5, fb: 0, ops: [
   {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 99, vel: 2, ratekey: 2},
   {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 60, ratio: 5, fine: 41, vel: 5},
   {r: [99, 30, 26, 38], l: [99, 70, 0, 0], level: 70, ratio: 3, vel: 2},
   {r: [99, 45, 32, 40], l: [99, 40, 0, 0], level: 55, ratio: 9, vel: 5},
   {r: [99, 28, 25, 35], l: [99, 75, 0, 0], level: 75, detune: 4, vel: 2},
   {r: [99, 38, 30, 40], l: [99, 50, 0, 0], level: 55, ratio: 2, fine: 82, vel: 5}]}))
-push(presets, six("GONG METAL", {alg: 5, fb: 4, ops: [
+
+push(presets, six("Gong, 6-op", {
+  was: ["FM6 GONG METAL"], cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Six operators for a gong, a quarter-tone under the key.",
+}, {alg: 5, fb: 4, ops: [
   {r: [99, 35, 30, 40], l: [99, 60, 0, 0], level: 99, vel: 2},
   {r: [99, 40, 30, 40], l: [99, 55, 0, 0], level: 70, ratio: 2, fine: 41, vel: 5},
   {r: [99, 38, 30, 40], l: [99, 55, 0, 0], level: 70, ratio: 3, fine: 50, vel: 2},
   {r: [99, 42, 32, 40], l: [99, 50, 0, 0], level: 60, ratio: 1, fine: 41, vel: 5},
   {r: [99, 36, 30, 40], l: [99, 55, 0, 0], level: 60, ratio: 5, detune: 4, vel: 2},
   {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 50, vel: 5}]}))
-push(presets, six("CHIMES", {alg: 32, fb: 0, ops: [
+
+push(presets, six("Chimes, 6-op", {
+  was: ["FM6 CHIMES"], cat: "Mallets", group: "Bells", tags: ["strike"],
+  about: "Six operators for small chimes.",
+}, {alg: 32, fb: 0, ops: [
   {r: [99, 30, 22, 35], l: [99, 70, 0, 0], level: 99, vel: 2},
   {r: [99, 35, 25, 35], l: [99, 60, 0, 0], level: 90, ratio: 2, fine: 76, vel: 3},
   {r: [99, 40, 30, 40], l: [99, 50, 0, 0], level: 80, ratio: 5, fine: 40, vel: 4},
   {r: [99, 45, 35, 45], l: [99, 40, 0, 0], level: 72, ratio: 8, fine: 93, vel: 5},
   {r: [99, 50, 40, 50], l: [99, 30, 0, 0], level: 62, ratio: 13, fine: 34, vel: 6},
   {r: [99, 28, 20, 35], l: [99, 70, 0, 0], level: 70, ratio: 0.5, vel: 1}]}))
-# ---- brass
-push(presets, six("BRASS SECT", {alg: 22, fb: 7, lfo: {speed: 37, delay: 33, pmd: 5}, pitch: {r: [84, 95, 95, 60], l: [47, 50, 50, 50]}, ops: [
+
+push(presets, six("Brass section, 6-op", {
+  was: ["FM6 BRASS SECT"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  about: "Six operators for a brass section.",
+}, {alg: 22, fb: 7, lfo: {speed: 37, delay: 33, pmd: 5}, pitch: {r: [84, 95, 95, 60], l: [47, 50, 50, 50]}, ops: [
   {r: [72, 76, 99, 71], l: [99, 88, 96, 0], level: 99, vel: 1},
   {r: [62, 51, 29, 71], l: [82, 95, 96, 0], level: 86, vel: 3},
   {r: [72, 76, 99, 71], l: [99, 88, 96, 0], level: 97, detune: -2, vel: 1},
   {r: [72, 76, 99, 71], l: [99, 88, 96, 0], level: 95, detune: 3, vel: 1},
   {r: [72, 76, 99, 71], l: [99, 88, 96, 0], level: 90, detune: -1, vel: 1},
   {r: [62, 51, 29, 71], l: [82, 95, 96, 0], level: 82, vel: 3}]}))
-push(presets, six("SOFT HORNS", {alg: 16, fb: 5, lfo: {speed: 33, delay: 40, pmd: 4}, ops: [
+
+push(presets, six("Soft horns, 6-op", {
+  was: ["FM6 SOFT HORNS"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  about: "Six operators for horns played quietly.",
+}, {alg: 16, fb: 5, lfo: {speed: 33, delay: 40, pmd: 4}, ops: [
   {r: [60, 70, 99, 60], l: [99, 90, 94, 0], level: 99, vel: 1},
   {r: [55, 60, 40, 60], l: [90, 80, 75, 0], level: 70, vel: 3},
   {r: [55, 60, 40, 60], l: [90, 80, 75, 0], level: 60, vel: 2},
   {r: [55, 60, 40, 60], l: [90, 80, 75, 0], level: 50, ratio: 2},
   {r: [55, 60, 40, 60], l: [90, 80, 75, 0], level: 55, vel: 2},
   {r: [55, 60, 40, 60], l: [90, 80, 75, 0], level: 50}]}))
-push(presets, six("SYN BRASS", {alg: 18, fb: 6, lfo: {speed: 35, delay: 45, pmd: 3}, ops: [
+
+push(presets, six("Synth brass, 6-op", {
+  was: ["FM6 SYN BRASS"], cat: "Brass", group: "Synth brass", tags: ["held"],
+  about: "Six operators for a synthesiser's brass.",
+}, {alg: 18, fb: 6, lfo: {speed: 35, delay: 45, pmd: 3}, ops: [
   {r: [85, 60, 99, 70], l: [99, 90, 90, 0], level: 99, vel: 1},
   {r: [70, 40, 99, 70], l: [99, 85, 85, 0], level: 85, vel: 3},
   {r: [70, 40, 99, 70], l: [99, 85, 85, 0], level: 80, detune: 3, vel: 2},
   {r: [75, 45, 99, 70], l: [99, 80, 80, 0], level: 70},
   {r: [75, 45, 99, 70], l: [99, 80, 80, 0], level: 50, ratio: 2},
   {r: [75, 45, 99, 70], l: [99, 80, 80, 0], level: 40}]}))
-# ---- strings, pads and organs
-push(presets, six("STRING ENS", {alg: 1, fb: 6, lfo: {speed: 35, delay: 50, pmd: 6, pms: 3}, ops: [
+
+push(presets, six("String ensemble, 6-op", {
+  was: ["FM6 STRING ENS"], cat: "Strings", group: "Synth strings", tags: ["held"],
+  about: "Six operators for a string ensemble.",
+}, {alg: 1, fb: 6, lfo: {speed: 35, delay: 50, pmd: 6, pms: 3}, ops: [
   {r: [45, 30, 99, 48], l: [99, 92, 90, 0], level: 99, detune: 2, vel: 1},
   {r: [50, 30, 99, 48], l: [99, 85, 80, 0], level: 70, vel: 2},
   {r: [44, 30, 99, 48], l: [99, 92, 90, 0], level: 97, detune: -2, vel: 1},
   {r: [50, 30, 99, 48], l: [99, 85, 80, 0], level: 72, vel: 2},
   {r: [50, 30, 99, 48], l: [99, 85, 80, 0], level: 60},
   {r: [50, 30, 99, 48], l: [99, 85, 80, 0], level: 55, ratio: 3}]}))
-push(presets, six("ICE PAD", {alg: 5, fb: 4, lfo: {speed: 28, amd: 10, sync: 0}, ops: [
+
+push(presets, six("Ice pad, 6-op", {
+  was: ["FM6 ICE PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Six operators: a cold, slow pad.",
+}, {alg: 5, fb: 4, lfo: {speed: 28, amd: 10, sync: 0}, ops: [
   {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 99, vel: 1, ams: 1},
   {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, ratio: 2, vel: 2},
   {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 80, ratio: 2, detune: 4, vel: 1, ams: 1},
   {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 45, ratio: 7, vel: 2},
   {r: [40, 30, 99, 40], l: [99, 90, 90, 0], level: 85, detune: -4, vel: 1},
   {r: [50, 25, 99, 40], l: [99, 70, 70, 0], level: 60, vel: 2}]}))
-push(presets, six("SOFT PAD", {alg: 5, fb: 3, lfo: {speed: 30, delay: 40, pmd: 3}, ops: [
+
+push(presets, six("Soft pad, 6-op", {
+  was: ["FM6 SOFT PAD"], cat: "Synth", group: "Pad", tags: ["held"],
+  about: "Six operators: a very slow, dark pad.",
+}, {alg: 5, fb: 3, lfo: {speed: 30, delay: 40, pmd: 3}, ops: [
   {r: [35, 25, 99, 35], l: [99, 95, 92, 0], level: 99, detune: 3, vel: 1},
   {r: [30, 25, 99, 35], l: [99, 90, 85, 0], level: 64, vel: 2},
   {r: [35, 25, 99, 35], l: [99, 95, 92, 0], level: 75, ratio: 0.5, vel: 1},
   {r: [30, 25, 99, 35], l: [99, 90, 85, 0], level: 55, vel: 2},
   {r: [35, 25, 99, 35], l: [99, 95, 92, 0], level: 90, detune: -3, vel: 1},
   {r: [30, 25, 99, 35], l: [99, 90, 85, 0], level: 50, ratio: 2, vel: 2}]}))
-push(presets, six("PERC ORGAN", {alg: 32, fb: 0, ops: [
+
+push(presets, six("Click organ, 6-op", {
+  was: ["FM6 PERC ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Six drawbars with a struck harmonic at the front.",
+}, {alg: 32, fb: 0, ops: [
   {r: [99, 99, 99, 80], l: [99, 99, 99, 0], level: 88, ratio: 0.5, vel: 1},
   {r: [99, 99, 99, 80], l: [99, 99, 99, 0], level: 95, vel: 1},
   {r: [99, 99, 99, 80], l: [99, 99, 99, 0], level: 80, ratio: 1, fine: 50},
   {r: [99, 99, 99, 80], l: [99, 99, 99, 0], level: 85, ratio: 2},
   {r: [99, 60, 35, 80], l: [99, 0, 0, 0], level: 78, ratio: 3, vel: 2},
   {r: [99, 99, 99, 80], l: [99, 99, 99, 0], level: 70, ratio: 4}]}))
-push(presets, six("TONEWHEEL", {alg: 32, fb: 2, lfo: {speed: 60, pmd: 3, pms: 2}, ops: [
+
+push(presets, six("Tonewheel organ, 6-op", {
+  was: ["FM6 TONEWHEEL"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Six operators standing for six tonewheels.",
+}, {alg: 32, fb: 2, lfo: {speed: 60, pmd: 3, pms: 2}, ops: [
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 90, ratio: 0.5, vel: 1},
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 99, vel: 1},
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 80, ratio: 1, fine: 50},
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 85, ratio: 2},
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 70, ratio: 4},
   {r: [99, 99, 99, 85], l: [99, 99, 99, 0], level: 60, ratio: 8}]}))
-# ---- winds, leads and plucks
-push(presets, six("FLUTE", {alg: 1, fb: 0, lfo: {speed: 32, delay: 45, pmd: 6, pms: 4}, ops: [
+
+push(presets, six("Flute, 6-op", {
+  was: ["FM6 FLUTE"], cat: "Woodwind", group: "Flute", home: 72, tags: ["legato"],
+  about: "Six operators for a flute.",
+}, {alg: 1, fb: 0, lfo: {speed: 32, delay: 45, pmd: 6, pms: 4}, ops: [
   {r: [60, 50, 99, 60], l: [99, 95, 95, 0], level: 99, vel: 1},
   {r: [70, 40, 99, 60], l: [99, 80, 80, 0], level: 55, vel: 3},
   {r: [60, 50, 99, 60], l: [99, 90, 90, 0], level: 55, ratio: 2, vel: 1},
   {level: 0}, {level: 0}, {level: 0}]}))
-push(presets, six("OBOE", {alg: 2, fb: 5, lfo: {speed: 34, delay: 50, pmd: 5, pms: 3}, ops: [
+
+push(presets, six("Oboe, 6-op", {
+  was: ["FM6 OBOE"], cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato"],
+  about: "Six operators for an oboe.",
+}, {alg: 2, fb: 5, lfo: {speed: 34, delay: 50, pmd: 5, pms: 3}, ops: [
   {r: [70, 60, 99, 60], l: [99, 95, 95, 0], level: 99, vel: 1},
   {r: [75, 50, 99, 60], l: [99, 90, 90, 0], level: 82, vel: 3},
   {r: [70, 60, 99, 60], l: [99, 95, 95, 0], level: 60, ratio: 3, vel: 1},
   {r: [75, 50, 99, 60], l: [99, 90, 90, 0], level: 75, vel: 2},
   {r: [75, 50, 99, 60], l: [99, 90, 90, 0], level: 40, ratio: 2},
   {level: 0}]}))
-push(presets, six("SYNC LEAD", {alg: 1, fb: 7, lfo: {speed: 36, delay: 40, pmd: 4}, ops: [
+
+push(presets, six("Hard lead, 6-op", {
+  was: ["FM6 SYNC LEAD"], cat: "Synth", group: "Lead", tags: ["held"],
+  about: "Six operators for a lead like hard sync.",
+}, {alg: 1, fb: 7, lfo: {speed: 36, delay: 40, pmd: 4}, ops: [
   {r: [99, 60, 99, 70], l: [99, 95, 95, 0], level: 99, vel: 1},
   {r: [99, 55, 40, 70], l: [99, 80, 70, 0], level: 90, vel: 3},
   {r: [99, 60, 99, 70], l: [99, 95, 95, 0], level: 75, ratio: 2, detune: 4, vel: 1},
   {r: [99, 55, 40, 70], l: [99, 85, 75, 0], level: 80, vel: 3},
   {r: [99, 55, 40, 70], l: [99, 85, 75, 0], level: 60},
   {r: [99, 55, 40, 70], l: [99, 85, 75, 0], level: 70}]}))
-push(presets, six("KOTO", {alg: 5, fb: 5, ops: [
+
+push(presets, six("Koto, 6-op", {
+  was: ["FM6 KOTO"], cat: "Guitar", group: "Harps and zithers", tags: ["pluck"],
+  about: "Six operators for a koto.",
+}, {alg: 5, fb: 5, ops: [
   {r: [99, 50, 38, 70], l: [99, 80, 0, 0], level: 99, vel: 2, ratekey: 3},
   {r: [99, 70, 50, 70], l: [99, 40, 0, 0], level: 80, ratio: 3, vel: 6, ratekey: 3},
   {r: [99, 52, 40, 70], l: [99, 75, 0, 0], level: 75, ratio: 2, detune: 3, vel: 2},
   {r: [99, 80, 55, 70], l: [99, 30, 0, 0], level: 70, vel: 6},
   {r: [99, 50, 38, 70], l: [99, 80, 0, 0], level: 70, detune: -3, vel: 2},
   {r: [99, 90, 70, 80], l: [99, 0, 0, 0], level: 55, ratio: 5, vel: 6}]}))
-push(presets, six("STEEL GTR", {alg: 5, fb: 6, ops: [
+
+push(presets, six("Steel guitar, 6-op", {
+  was: ["FM6 STEEL GTR"], cat: "Guitar", group: "Acoustic guitar", tags: ["pluck"],
+  about: "Six operators for a steel-string guitar.",
+}, {alg: 5, fb: 6, ops: [
   {r: [99, 40, 35, 65], l: [99, 80, 0, 0], level: 99, vel: 2, ratekey: 3},
   {r: [99, 60, 40, 65], l: [99, 55, 0, 0], level: 80, vel: 5, ratekey: 3},
   {r: [99, 42, 36, 65], l: [99, 78, 0, 0], level: 75, ratio: 2, detune: 2, vel: 2},
   {r: [99, 75, 50, 70], l: [99, 25, 0, 0], level: 70, ratio: 3, vel: 5},
   {r: [99, 45, 38, 65], l: [99, 75, 0, 0], level: 55, ratio: 3, vel: 2},
   {r: [99, 85, 60, 70], l: [99, 20, 0, 0], level: 65, vel: 5}]}))
-push(presets, six("SPACE DRIP", {alg: 5, fb: 6, pitch: {r: [99, 60, 99, 99], l: [62, 50, 50, 50]}, lfo: {speed: 60, pmd: 10, pms: 2, wave: 5, sync: 0}, ops: [
+
+push(presets, six("Space drip, 6-op", {
+  was: ["FM6 SPACE DRIP"], cat: "Texture", group: "Hits and sweeps", tags: ["hit"],
+  about: "Six operators: a falling drip with a long tail.",
+}, {alg: 5, fb: 6, pitch: {r: [99, 60, 99, 99], l: [62, 50, 50, 50]}, lfo: {speed: 60, pmd: 10, pms: 2, wave: 5, sync: 0}, ops: [
   {r: [99, 30, 25, 30], l: [99, 60, 0, 0], level: 99, vel: 2},
   {r: [99, 60, 40, 40], l: [99, 30, 0, 0], level: 75, ratio: 2, fine: 50, vel: 5},
   {r: [99, 35, 28, 32], l: [99, 55, 0, 0], level: 60, ratio: 3, vel: 2},

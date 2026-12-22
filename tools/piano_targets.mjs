@@ -11,6 +11,8 @@
 // operator's VEL at 50, the hammer as fitted (the preset's own touch, VEL 0, is even: docs/PIANO.md 9.9).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { analyse, renderNote } from './piano_measure.mjs';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const args = process.argv.slice(2), opt = {};
 for (let i = 0; i < args.length; ++i) if (args[i].startsWith('--')) opt[args[i].slice(2)] = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : true;
@@ -22,7 +24,7 @@ const ref = (key, dyn) => REF.filter(t => t.key === key && t.dyn === dyn).sort((
 const KEYS = [...new Set(REF.map(t => t.key))].filter(k => ref(k, 'ff')).sort((a, b) => a - b);
 
 // the preset with the hammer as fitted: the PIANO operator's VEL at 50
-const PATCH = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url), 'utf8')).find(p => p.name === PRESET)?.patch;
+const PATCH = named(JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url), 'utf8')), PRESET)?.patch;
 const FITTED = PATCH ? { ops: PATCH.ops.map(o => (o.type === 'PIANO' ? { ...o, vel: 50, ...(opt.model ? { wave: +opt.model } : {}) } : o)) } : null;
 const cache = new Map();
 async function note(key, dyn, seconds = 2.5, release = null) {

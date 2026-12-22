@@ -1,10 +1,14 @@
-# PATCHES: KEYS (27), each written as what differs from patch()'s default
-# (ui/spl/libraries/presets.spl). Made into ui/presets/patches.json by node tools/presets.js
+# PATCHES: KEYS: pianos, electric pianos, harpsichords and clavs, organs, free reeds
+# Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
 let presets = []
 
+# ---- piano
+
 push(presets, patch({
-  name: "GRAND PIANO", cat: "KEYS",
+  name: "Grand piano, sampled", was: ["GRAND PIANO"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A recorded grand piano, clear and plain.",
   patch: {
     cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1500, r: 400}, panMode: 3, width: 40,
     ops: [{type: "SAMPLE", sample: "GRAND PIANO", vel: 70, env: {a: 0, d: 6000, s: 0, r: 400}}],
@@ -13,13 +17,15 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "WARM GRAND", cat: "KEYS",
+  name: "Warm grand, sampled", was: ["WARM GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A second recorded grand, softer at the top, with a long release.",
   patch: {filter: 0, ops: [{type: "SAMPLE", sample: "WARM GRAND", vel: 30, env: {a: 0, d: 8000, s: 0, r: 450}}]},
   card: "PIANO",
 }))
 
 push(presets, patch({
-  name: "BRIGHT PIANO", cat: "KEYS",
+  name: "Open grand, sampled", was: ["BRIGHT PIANO"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "The recorded grand with its filter a little further open.",
   patch: {
     cut: 101, keytrack: 40, fenv: 8, menv: {a: 0, d: 1200, r: 350}, panMode: 3, width: 40,
     ops: [{type: "SAMPLE", sample: "GRAND PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}}],
@@ -28,7 +34,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "UPRIGHT PIANO", cat: "KEYS",
+  name: "Upright piano, sampled", was: ["UPRIGHT PIANO"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A recorded upright, short and woody.",
   patch: {
     cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1200, r: 350}, panMode: 3,
     ops: [{type: "SAMPLE", sample: "UPRIGHT PIANO", vel: 70, env: {a: 0, d: 5000, s: 0, r: 350}}],
@@ -37,7 +44,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "FELT PIANO", cat: "KEYS",
+  name: "Felt piano, sampled", was: ["FELT PIANO"], cat: "Keys", group: "Piano", tags: ["hammer", "soft"],
+  about: "A recorded piano with felt over the strings: quiet and close.",
   patch: {
     cut: 69, keytrack: 40, fenv: 10, menv: {a: 0, d: 1500, r: 600}, panMode: 3, width: 25, age: 20,
     ops: [{type: "SAMPLE", sample: "FELT PIANO", vel: 60, env: {a: 5, d: 5000, s: 0, r: 600}}],
@@ -46,7 +54,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "HONKY TONK", cat: "KEYS",
+  name: "Honky-tonk piano", was: ["HONKY TONK"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A recorded piano with its strings out of tune with each other.",
   patch: {
     cut: 99, keytrack: 40, fenv: 8, menv: {a: 0, d: 1000}, panMode: 3,
     ops: [{type: "SAMPLE", sample: "HONKY TONK", vel: 65, env: {a: 0, d: 4000, s: 0}}],
@@ -55,76 +64,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "TINE EP", cat: "KEYS",
-  patch: {
-    algo: 2, cut: 108, keytrack: 40, width: 50,
-    ops: [
-      {type: "FM", ratio: 18, level: 28, vel: 90, env: {a: 0, s: 0}},
-      {type: "FM", pan: -25, vel: 60, env: {a: 1, d: 2400, s: 30, r: 500}},
-      {type: "FM", level: 42, vel: 80, env: {a: 0, d: 1000, s: 0, r: 400}},
-      {type: "FM", fine: 6, pan: 25, vel: 60, env: {a: 1, d: 2400, s: 30, r: 500}},
-    ],
-    lfo: [
-      {rate: 56, depth: 43},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "VOICE PAN", amt: 70}, {src: 5, dst: "FM AMOUNT", amt: 35}, {src: 7, dst: "LFO 1 AMOUNT", amt: 57}],
-  },
-}))
-
-push(presets, patch({
-  name: "FM EP", cat: "KEYS",
-  patch: {
-    cut: 102, keytrack: 40, fenv: 8, menv: {a: 0, d: 800, r: 400},
-    ops: [{type: "SAMPLE", sample: "FM EP", vel: 60, env: {a: 0, d: 4000, s: 20, r: 400}}],
-    lfo: [
-      {depth: 34},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "VOICE VOLUME", amt: 35}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 66}],
-  },
-}))
-
-push(presets, patch({
-  name: "SAMPLED EP", cat: "KEYS",
-  patch: {
-    cut: 78, keytrack: 40, fenv: 10, menv: {a: 0, d: 600, r: 400},
-    ops: [{type: "SAMPLE", sample: "TINE EP", vel: 60, env: {a: 0, d: 4000, s: 20, r: 400}}],
-    lfo: [
-      {rate: 54, depth: 44},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "VOICE PAN", amt: 80}, {src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "LFO 1 AMOUNT", amt: 56}],
-  },
-}))
-
-push(presets, patch({
-  name: "HARPSICHORD", cat: "KEYS",
-  patch: {
-    cut: 127, panMode: 3,
-    ops: [{type: "SAMPLE", sample: "HARPSICHORD", vel: 10, env: {a: 0, d: 3000, s: 0, r: 200}}],
-    mod: [{src: 7, dst: "CUTOFF", amt: -40}],
-  },
-  flat: {vel: "a harpsichord's jack plucks the string the same however the key is struck"},
-}))
-
-push(presets, patch({
-  name: "CLAV", cat: "KEYS",
-  patch: {
-    filter: 3, cut: 52, res: 30, keytrack: 40, fenv: 20, menv: {a: 0, d: 200, r: 100},
-    ops: [{type: "SAMPLE", sample: "CLAV", vel: 60, env: {a: 0, d: 1500, s: 20, r: 100}}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "CUTOFF", amt: -12}],
-  },
-}))
-
-push(presets, patch({
-  name: "CUBE GRAND", cat: "KEYS",
+  name: "Grand piano, cube", was: ["CUBE GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A grand piano as a cube of waves with the recorded hammer in front.",
   patch: {
     filter: 0,
     ops: [
@@ -141,7 +82,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "CUBE BRIGHT", cat: "KEYS",
+  name: "Bright piano, cube", was: ["CUBE BRIGHT"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A bright piano as a cube of waves.",
   patch: {
     filter: 0,
     ops: [
@@ -158,7 +100,8 @@ push(presets, patch({
 }))
 
 push(presets, patch({
-  name: "CUBE ELEC GRAND", cat: "KEYS",
+  name: "Electric grand, cube", was: ["CUBE ELEC GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "An electric grand as a cube of waves.",
   patch: {
     filter: 0,
     ops: [
@@ -174,215 +117,12 @@ push(presets, patch({
   card: "PIANO",
 }))
 
-push(presets, patch({
-  name: "CUBE TINE", cat: "KEYS",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 53, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 5000, s: 40, r: 450},
-        table: "TINE CUBE", morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 45, r: 300}, depth: -100, axis: "Z"},
-        posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 35, sample: "TINE EP", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 35}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "PIANO",
-}))
-
-push(presets, patch({
-  name: "CUBE REED EP", cat: "KEYS",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 53, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 4000, s: 40}, table: "REED EP CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2000, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 30, sample: "TINE EP", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 35}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "PIANO",
-}))
-
-push(presets, patch({
-  name: "CUBE HARPSI", cat: "KEYS",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 66, unison: 2, detune: 6, vel: 75, env: {a: 0, d: 3500, s: 25, r: 200},
-        table: "HARPSI CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 40, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 55, sample: "HARPSICHORD", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 44}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "PIANO",
-}))
-
-push(presets, patch({
-  name: "CUBE CLAV", cat: "KEYS",
-  patch: {
-    filter: 0,
-    ops: [
-      {
-        type: "TABLE", pos: 66, unison: 2, detune: 2, vel: 75, env: {a: 0, d: 1600, s: 30, r: 90}, table: "CLAV CUBE",
-        morph: {on: 1, mode: "ENV", env: {a: 0, d: 1200, s: 40, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
-      },
-      {type: "SAMPLE", level: 45, sample: "CLAV", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
-    ],
-    mod: [{src: 6, dst: "TABLE X", amt: 44}, {src: 5, dst: "TABLE Y", amt: 100}],
-  },
-  card: "PIANO",
-}))
-
-push(presets, patch({
-  name: "PD PIANO", cat: "KEYS",
-  patch: {
-    keytrack: 40, menv: {a: 0, d: 600}, panMode: 3,
-    ops: [
-      {type: "PD", wave: 4, pos: 60, vel: 65, env: {a: 0, d: 2000, s: 0}},
-      {type: "PD", wave: 3, pos: 40, ratio: 5, level: 40, vel: 65, env: {a: 0, d: 1200, s: 0}},
-    ],
-    mod: [{src: 1, dst: "TABLE X", amt: 40}, {src: 5, dst: "TABLE X", amt: 30}, {src: 7, dst: "TABLE X", amt: 20}],
-  },
-}))
-
-push(presets, patch({
-  name: "HARMONIUM", cat: "KEYS",
-  patch: {
-    cut: 85, keytrack: 35, fenv: 8, menv: {a: 40, s: 60, r: 200},
-    ops: [
-      {type: "SAMPLE", sample: "REED ORGAN", vel: 40, env: {a: 60, d: 1000, s: 95}},
-      {type: "TABLE", pos: 30, level: 40, vel: 40, env: {a: 80, d: 1000, s: 90}, table: "ACCORDION"},
-    ],
-    lfo: [
-      {},
-      {shape: 0, rate: 86, depth: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 8}, {src: 3, dst: "VOICE VOLUME", amt: 20}, {src: 7, dst: "LFO 2 AMOUNT", amt: 100}],
-  },
-}))
-
-push(presets, patch({
-  name: "ACCORDION", cat: "KEYS",
-  patch: {
-    cut: 97, keytrack: 35, fenv: 8, menv: {a: 30, s: 60, r: 200},
-    ops: [{type: "SAMPLE", sample: "ACCORDION", vel: 40, env: {a: 20, d: 1000, s: 95, r: 200}}],
-    lfo: [
-      {rate: 60, depth: 32},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "VOICE VOLUME", amt: 25}, {src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68}],
-  },
-}))
-
-push(presets, patch({
-  name: "BANDONEON", cat: "KEYS",
-  patch: {
-    cut: 97, keytrack: 35, fenv: 8, menv: {a: 40, s: 60, r: 200},
-    ops: [{type: "SAMPLE", sample: "ACCORDION", vel: 45, env: {a: 30, d: 1000, s: 95, r: 250}}],
-    lfo: [
-      {rate: 84, depth: 0},
-      {},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [
-      {src: 5, dst: "CUTOFF", amt: 10},
-      {src: 2, dst: "VOICE VOLUME", amt: 22},
-      {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
-    ],
-  },
-}))
-
-push(presets, patch({
-  name: "CELESTA", cat: "KEYS",
-  patch: {
-    cut: 100, keytrack: 40, fenv: 8, menv: {a: 0, d: 600, r: 400}, panMode: 3, width: 35,
-    ops: [{type: "SAMPLE", sample: "CELESTA", vel: 60, env: {a: 0, d: 3000, s: 0, r: 400}}],
-    mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "CUTOFF", amt: -25}],
-  },
-}))
-
-push(presets, patch({
-  name: "EP 86", cat: "KEYS",
-  patch: {
-    algo: 2, cut: 105, res: 8, keytrack: 40, width: 50,
-    ops: [
-      {type: "FM", ratio: 13, level: 30, vel: 90, env: {a: 0, d: 500, s: 0}},
-      {type: "FM", pan: -25, vel: 60, env: {a: 1, d: 1800, s: 30, r: 500}},
-      {type: "FM", level: 45, vel: 80, env: {a: 0, d: 900, s: 0, r: 400}},
-      {type: "FM", fine: 6, pan: 25, vel: 60, env: {a: 1, d: 1800, s: 30, r: 500}},
-    ],
-    lfo: [
-      {rate: 55, depth: 42},
-      {rate: 20},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
-    ],
-    mod: [{src: 2, dst: "VOICE PAN", amt: 60}, {src: 7, dst: "LFO 1 AMOUNT", amt: 58}],
-  },
-}))
-
-push(presets, patch({
-  name: "GRAIN PIANO", cat: "KEYS",
-  patch: {
-    filter: 0, width: 50,
-    ops: [
-      {
-        type: "SPECTRA", wave: 3, pos: 8, detune: 6, pw: 30, sample: "GRAND PIANO",
-        env: {a: 5, d: 4000, s: 90, r: 1500}, posY: 100, posZ: 10, dens: 60,
-      },
-    ],
-    mod: [{src: 5, dst: "VOICE VOLUME", amt: 20}],
-  },
-  note: "the piano just after its hammer, held as long grains",
-}))
-
-push(presets, patch({
-  name: "WAVE SEQUENCE", cat: "KEYS",
-  patch: {
-    width: 50,
-    ops: [
-      {
-        type: "VECTOR", wave: 1, pos: 64, env: {a: 5, d: 3000, s: 90, r: 600}, table: "DRAWBARS", damp: 30, posY: 64,
-        posZ: 0, dens: 25,
-      },
-    ],
-    mod: [{src: 5, dst: "CUTOFF", amt: 15}],
-  },
-  note: "a row of waves in step with the tempo",
-}))
-
-push(presets, patch({
-  name: "BREATH AND SAW", cat: "KEYS",
-  patch: {
-    cut: 104, width: 50,
-    ops: [
-      {
-        type: "SPLICE", pos: 45, sample: "SHAKUHACHI", env: {a: 5, d: 2500, r: 700}, snap: 70, posY: 70, posZ: 0,
-        dens: 50,
-      },
-    ],
-    mod: [{src: 5, dst: "TABLE Y", amt: 25}],
-  },
-  note: "a sampled breath, then a plain saw: the ear hears one instrument",
-}))
-
 # The grand recorded at four dynamics carries the body of the sound.
 # The ROM piano keeps the softest attacks clear. The bridge opens the
 # other strings and carries a short wash of noise after the hammer.
 push(presets, patch({
-  name: "CONCERT GRAND", cat: "KEYS",
+  name: "Layered grand, sampled", was: ["CONCERT GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "Two recorded grands, soft and loud notes from different layers, with string ring.",
   patch: {
     board: 32, sympathy: 38, hammerNoise: 56,
     filter: 1, cut: 64, res: 3, keytrack: 60, fenv: 12,
@@ -404,7 +144,8 @@ push(presets, patch({
 # louder are brighter of themselves. The board rings the other strings,
 # all of them under the pedal.
 push(presets, patch({
-  name: "MODEL GRAND", cat: "KEYS",
+  name: "Grand piano, model", was: ["MODEL GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "A felt hammer on two or three strings a key over a soundboard; the pedal frees them all.",
   patch: {
     board: 0, sympathy: 30, hammerNoise: 0,
     filter: 0, menv: {a: 0, d: 950, s: 0, r: 300},
@@ -415,10 +156,247 @@ push(presets, patch({
   },
 }))
 
+# An electric grand modelled: short strings under leather hammers, a pickup at the bridge and no board.
+push(presets, patch({
+  name: "Electric grand, model", was: ["MODEL STAGE GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "Short strings under leather hammers, a pickup and no soundboard.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# An upright piano modelled: hammer, strings, a board against the wall.
+push(presets, patch({
+  name: "Upright piano, model", was: ["MODEL UPRIGHT"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "Hammer, strings and a board against the wall.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A concert grand modelled the same way: heavy hammers, long strings, a board that takes some milliseconds to fill.
+push(presets, patch({
+  name: "Concert grand, model", was: ["STRUCK GRAND"], cat: "Keys", group: "Piano", tags: ["hammer"],
+  about: "Heavy hammers on long strings, and a board that takes a moment to fill.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# ---- electric piano
+
+push(presets, patch({
+  name: "Tine piano, FM", was: ["TINE EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Four operators: a tine's ping over a round body.",
+  patch: {
+    algo: 2, cut: 108, keytrack: 40, width: 50,
+    ops: [
+      {type: "FM", ratio: 18, level: 28, vel: 90, env: {a: 0, s: 0}},
+      {type: "FM", pan: -25, vel: 60, env: {a: 1, d: 2400, s: 30, r: 500}},
+      {type: "FM", level: 42, vel: 80, env: {a: 0, d: 1000, s: 0, r: 400}},
+      {type: "FM", fine: 6, pan: 25, vel: 60, env: {a: 1, d: 2400, s: 30, r: 500}},
+    ],
+    lfo: [
+      {rate: 56, depth: 43},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 70}, {src: 5, dst: "FM AMOUNT", amt: 35}, {src: 7, dst: "LFO 1 AMOUNT", amt: 57}],
+  },
+}))
+
+push(presets, patch({
+  name: "FM piano, sampled", was: ["FM EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A recorded FM electric piano, glassy.",
+  patch: {
+    cut: 102, keytrack: 40, fenv: 8, menv: {a: 0, d: 800, r: 400},
+    ops: [{type: "SAMPLE", sample: "FM EP", vel: 60, env: {a: 0, d: 4000, s: 20, r: 400}}],
+    lfo: [
+      {depth: 34},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE VOLUME", amt: 35}, {src: 5, dst: "CUTOFF", amt: 20}, {src: 7, dst: "LFO 1 AMOUNT", amt: 66}],
+  },
+}))
+
+push(presets, patch({
+  name: "Tine piano, sampled", was: ["SAMPLED EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A recorded tine electric piano, warm when soft.",
+  patch: {
+    cut: 78, keytrack: 40, fenv: 10, menv: {a: 0, d: 600, r: 400},
+    ops: [{type: "SAMPLE", sample: "TINE EP", vel: 60, env: {a: 0, d: 4000, s: 20, r: 400}}],
+    lfo: [
+      {rate: 54, depth: 44},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 80}, {src: 5, dst: "CUTOFF", amt: 24}, {src: 7, dst: "LFO 1 AMOUNT", amt: 56}],
+  },
+}))
+
+push(presets, patch({
+  name: "Tine piano, cube", was: ["CUBE TINE"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A tine electric piano as a cube of waves; hard notes bark.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "TABLE", pos: 53, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 5000, s: 40, r: 450},
+        table: "TINE CUBE", morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 45, r: 300}, depth: -100, axis: "Z"},
+        posY: 0, posZ: 127,
+      },
+      {type: "SAMPLE", level: 35, sample: "TINE EP", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
+    ],
+    mod: [{src: 6, dst: "TABLE X", amt: 35}, {src: 5, dst: "TABLE Y", amt: 100}],
+  },
+  card: "PIANO",
+}))
+
+push(presets, patch({
+  name: "Reed piano, cube", was: ["CUBE REED EP"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A reed electric piano as a cube of waves.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "TABLE", pos: 53, unison: 2, detune: 3, vel: 75, env: {a: 0, d: 4000, s: 40}, table: "REED EP CUBE",
+        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2000, s: 45, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
+      },
+      {type: "SAMPLE", level: 30, sample: "TINE EP", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
+    ],
+    mod: [{src: 6, dst: "TABLE X", amt: 35}, {src: 5, dst: "TABLE Y", amt: 100}],
+  },
+  card: "PIANO",
+}))
+
+push(presets, patch({
+  name: "Bell piano, FM", was: ["EP 86"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "Four operators with a high bell at the front of each note.",
+  patch: {
+    algo: 2, cut: 105, res: 8, keytrack: 40, width: 50,
+    ops: [
+      {type: "FM", ratio: 13, level: 30, vel: 90, env: {a: 0, d: 500, s: 0}},
+      {type: "FM", pan: -25, vel: 60, env: {a: 1, d: 1800, s: 30, r: 500}},
+      {type: "FM", level: 45, vel: 80, env: {a: 0, d: 900, s: 0, r: 400}},
+      {type: "FM", fine: 6, pan: 25, vel: 60, env: {a: 1, d: 1800, s: 30, r: 500}},
+    ],
+    lfo: [
+      {rate: 55, depth: 42},
+      {rate: 20},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 60}, {src: 7, dst: "LFO 1 AMOUNT", amt: 58}],
+  },
+}))
+
+# A tine electric piano modelled: a felt or rubber hammer on a steel tine tuned by its tone bar, a coil beside its tip.
+# Played harder, the tine swings past the magnet's edge and the note barks.
+push(presets, patch({
+  name: "Tine piano, model", was: ["MODEL TINE PIANO"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A hammer on a steel tine beside a coil; played hard, the note barks.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A reed electric piano modelled: a steel reed swinging through a charged plate. Hollow when soft, a growl when hard.
+push(presets, patch({
+  name: "Reed piano, model", was: ["MODEL REED PIANO"], cat: "Keys", group: "Electric piano", tags: ["hammer"],
+  about: "A steel reed in a charged plate: hollow when soft, a growl when hard.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A plucked-reed electric piano modelled: a sticky pad pulls each reed up and lets it go. Mellow, little bark.
+push(presets, patch({
+  name: "Pluck-reed piano, model", was: ["MODEL PIANET"], cat: "Keys", group: "Electric piano", tags: ["pluck"],
+  about: "A sticky pad pulls each reed up and lets it go; mellow, with little bark.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# ---- harpsichord and clav
+
+push(presets, patch({
+  name: "Harpsichord, sampled", was: ["HARPSICHORD"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A recorded harpsichord; velocity hardly changes it.",
+  patch: {
+    cut: 127, panMode: 3,
+    ops: [{type: "SAMPLE", sample: "HARPSICHORD", vel: 10, env: {a: 0, d: 3000, s: 0, r: 200}}],
+    mod: [{src: 7, dst: "CUTOFF", amt: -40}],
+  },
+  flat: {vel: "a harpsichord's jack plucks the string the same however the key is struck"},
+}))
+
+push(presets, patch({
+  name: "Clav, sampled", was: ["CLAV"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A recorded clav, short and snapping.",
+  patch: {
+    filter: 3, cut: 52, res: 30, keytrack: 40, fenv: 20, menv: {a: 0, d: 200, r: 100},
+    ops: [{type: "SAMPLE", sample: "CLAV", vel: 60, env: {a: 0, d: 1500, s: 20, r: 100}}],
+    mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "CUTOFF", amt: -12}],
+  },
+}))
+
+push(presets, patch({
+  name: "Harpsichord, cube", was: ["CUBE HARPSI"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A harpsichord as a cube of waves.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "TABLE", pos: 66, unison: 2, detune: 6, vel: 75, env: {a: 0, d: 3500, s: 25, r: 200},
+        table: "HARPSI CUBE",
+        morph: {on: 1, mode: "ENV", env: {a: 0, d: 2500, s: 40, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
+      },
+      {type: "SAMPLE", level: 55, sample: "HARPSICHORD", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
+    ],
+    mod: [{src: 6, dst: "TABLE X", amt: 44}, {src: 5, dst: "TABLE Y", amt: 100}],
+  },
+  card: "PIANO",
+}))
+
+push(presets, patch({
+  name: "Clav, cube", was: ["CUBE CLAV"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A clav as a cube of waves, short and hard.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "TABLE", pos: 66, unison: 2, detune: 2, vel: 75, env: {a: 0, d: 1600, s: 30, r: 90}, table: "CLAV CUBE",
+        morph: {on: 1, mode: "ENV", env: {a: 0, d: 1200, s: 40, r: 300}, depth: -100, axis: "Z"}, posY: 0, posZ: 127,
+      },
+      {type: "SAMPLE", level: 45, sample: "CLAV", vel: 85, env: {a: 0, d: 60, s: 0, r: 40}},
+    ],
+    mod: [{src: 6, dst: "TABLE X", amt: 44}, {src: 5, dst: "TABLE Y", amt: 100}],
+  },
+  card: "PIANO",
+}))
+
 # Two choirs of strings. A is the long 8-foot register, B the 4-foot.
 # Solo A for one register. Both sets of dampers follow the keys.
 push(presets, patch({
-  name: "DOUBLE HARPSI", cat: "KEYS",
+  name: "Double harpsichord", was: ["DOUBLE HARPSI"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "Two recorded sets of strings, the second an octave up.",
   patch: {
     cut: 115, keytrack: 42, res: 0, slop: 0, panMode: 3, width: 26,
     board: 44, sympathy: 0,
@@ -430,4 +408,381 @@ push(presets, patch({
   },
   flat: {vel: "Both registers pluck at nearly the same level at every touch."},
   card: "PIANO",
+}))
+
+# A struck clavichord with pickups modelled: a rubber tip pins each string to an anvil; yarn stops it at the release.
+push(presets, patch({
+  name: "Clav, model", was: ["MODEL CLAVINET"], cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+  about: "A rubber tip pins each string to an anvil; yarn stops it at the release.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. 4 FOOT adds the octave strings.
+push(presets, patch({
+  name: "Harpsichord, model", was: ["MODEL HARPSICHORD"], cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+  about: "A quill slips off the string, one loudness for every touch.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "STRUCK", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+}))
+
+# ---- organ
+
+push(presets, patch({
+  name: "Drawbar and pipe organ", was: ["FULL ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Every drawbar out over a recorded church organ.",
+  patch: {
+    filter: 0, width: 60,
+    ops: [
+      {type: "TABLE", pos: 127, vel: 0, env: {a: 5, d: 100, s: 100, r: 80}, table: "DRAWBARS"},
+      {type: "SAMPLE", level: 50, sample: "CHURCH ORGAN", vel: 0, env: {a: 30, d: 500, s: 95}},
+    ],
+    lfo: [{rate: 89}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.42}, {src: 7, dst: "OP A TABLE X", amt: 30}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Jazz organ, synth", was: ["JAZZ ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "The low drawbars with a click at the front.",
+  patch: {
+    filter: 0,
+    ops: [
+      {type: "TABLE", pos: 40, vel: 0, env: {d: 100, s: 100, r: 60}, table: "DRAWBARS"},
+      {type: "FM", ratio: 7, level: 30, vel: 0, env: {a: 0, d: 180, s: 0, r: 60}},
+    ],
+    lfo: [{rate: 89}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.58}, {src: 2, dst: "VOICE PAN", amt: 30}, {src: 7, dst: "LFO 1 RATE", amt: -50}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Rock organ, sampled", was: ["ROCK ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A recorded tonewheel organ, overdriven.",
+  patch: {
+    cut: 127, drive: 45,
+    ops: [{type: "SAMPLE", sample: "ROCK ORGAN", vel: 0, env: {d: 200, s: 100, r: 80}}],
+    lfo: [{rate: 90}],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 40}, {src: 7, dst: "DRIVE", amt: 45}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Gospel organ, sampled", was: ["GOSPEL ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A recorded drawbar organ with more drawbars over it.",
+  patch: {
+    filter: 0, drive: 15,
+    ops: [
+      {type: "SAMPLE", sample: "DRAWBAR ORGAN", vel: 0, env: {d: 200, s: 100, r: 100}},
+      {type: "TABLE", pos: 90, level: 50, vel: 0, env: {d: 200, s: 100, r: 100}, table: "DRAWBARS"},
+    ],
+    lfo: [{rate: 89}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.58}, {src: 7, dst: "LFO 1 RATE", amt: 40}, {src: 2, dst: "VOICE PAN", amt: 25}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "FM organ", cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Four operators standing for four drawbars.",
+  patch: {
+    algo: 4, filter: 0,
+    ops: [
+      {type: "FM", ratio: 5, level: 15, fb: 20, vel: 0},
+      {type: "FM", vel: 0, env: {d: 100, s: 100, r: 80}},
+      {type: "FM", ratio: 5, level: 60, vel: 0, env: {d: 100, s: 100, r: 80}},
+      {type: "FM", ratio: 9, level: 35, vel: 0, env: {d: 100, s: 100, r: 80}},
+    ],
+    lfo: [
+      {rate: 56},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 35}, {src: 2, dst: "VOICE VOLUME", amt: 8}, {src: 7, dst: "LFO 1 RATE", amt: 50}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Church organ, sampled", was: ["CHURCH ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "A recorded pipe organ that fades in its room.",
+  patch: {
+    filter: 0, width: 70,
+    ops: [{type: "SAMPLE", sample: "CHURCH ORGAN", vel: 0, env: {a: 40, d: 500, s: 100, r: 600}}],
+    lfo: [
+      {rate: 87, depth: 0},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [
+      {src: 2, dst: "PITCH", amt: 0.25},
+      {src: 2, dst: "VOICE VOLUME", amt: 14},
+      {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+    ],
+  },
+  flat: {vel: "a pipe organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Dark organ, sampled", was: ["PERC ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "The recorded drawbar organ behind a closed filter.",
+  patch: {
+    filter: 0,
+    ops: [{type: "SAMPLE", sample: "DRAWBAR ORGAN", vel: 0, env: {d: 300, s: 100, r: 100}}],
+    lfo: [
+      {rate: 56},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE PAN", amt: 35}, {src: 2, dst: "VOICE VOLUME", amt: 8}, {src: 7, dst: "LFO 1 RATE", amt: 50}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Combo organ, synth", was: ["COMBO ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Two squares an octave apart: a small transistor organ.",
+  patch: {
+    cut: 104,
+    ops: [
+      {type: "OSC", wave: 3, pw: 40, vel: 0, env: {d: 100, s: 100, r: 60}},
+      {type: "OSC", wave: 3, ratio: 5, level: 50, vel: 0, env: {d: 100, s: 100, r: 60}},
+    ],
+    lfo: [{rate: 88}],
+    mod: [{src: 2, dst: "PITCH", amt: 0.63}, {src: 7, dst: "PULSE WIDTH", amt: -30}],
+  },
+  flat: {vel: "an organ speaks at one level whatever the touch"},
+}))
+
+push(presets, patch({
+  name: "Additive organ", cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Sine waves added like drawbars.",
+  patch: {
+    filter: 0,
+    ops: [
+      {
+        type: "ADD", pos: 64, env: {a: 5, d: 300, s: 100, r: 80}, posY: 0, posZ: 0, dens: 50,
+        partials: [100, 80, 60, 50, 0, 40, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0],
+      },
+    ],
+  },
+  flat: {vel: "an organ's keys are switches"},
+}))
+
+# A tonewheel organ and its rotary speaker, simulated. ROTARY goes from braked through slow to fast. There was no recording to fit.
+push(presets, patch({
+  name: "Tonewheel organ, model", was: ["MODEL TONEWHEEL"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Tonewheels and a rotary speaker, from braked through slow to fast.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 90, posZ: 44, damp: 50, breath: 100, snap: 25, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# A pipe organ simulated, rank by rank. STOPS goes from one soft flute to the full organ.
+push(presets, patch({
+  name: "Pipe organ, model", was: ["MODEL PIPE ORGAN"], cat: "Keys", group: "Organ", tags: ["held"],
+  about: "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 34, vel: 50, pos: 72, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 50, cons: 50, env: {a: 0, d: 100, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+}))
+
+# ---- accordion and reeds
+
+push(presets, patch({
+  name: "Melodica, sampled", was: ["MELODICA"], cat: "Keys", group: "Accordion and reeds", home: 72, tags: ["held"],
+  about: "A recorded harmonica over a reed wave, played as a melodica.",
+  patch: {
+    cut: 85, keytrack: 35, fenv: 10, menv: {a: 10, s: 40, r: 200},
+    ops: [
+      {type: "SAMPLE", level: 70, sample: "HARMONICA", env: {a: 20, d: 1500, s: 90, r: 200}},
+      {type: "TABLE", pos: 40, level: 50, env: {a: 20, d: 1500, s: 85, r: 200}, table: "REED"},
+    ],
+    lfo: [
+      {},
+      {},
+      {shape: 0, rate: 85, sync: 0, delay: 400, retrig: 1, uni: 0, depth: 40},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 16}, {src: 12, dst: "PITCH", amt: 1.25}, {src: 7, dst: "LFO 3 AMOUNT", amt: 60}],
+  },
+}))
+
+push(presets, patch({
+  name: "Harmonium, sampled", was: ["HARMONIUM"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  about: "A recorded reed organ over a reed wave.",
+  patch: {
+    cut: 85, keytrack: 35, fenv: 8, menv: {a: 40, s: 60, r: 200},
+    ops: [
+      {type: "SAMPLE", sample: "REED ORGAN", vel: 40, env: {a: 60, d: 1000, s: 95}},
+      {type: "TABLE", pos: 30, level: 40, vel: 40, env: {a: 80, d: 1000, s: 90}, table: "ACCORDION"},
+    ],
+    lfo: [
+      {},
+      {shape: 0, rate: 86, depth: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 8}, {src: 3, dst: "VOICE VOLUME", amt: 20}, {src: 7, dst: "LFO 2 AMOUNT", amt: 100}],
+  },
+}))
+
+push(presets, patch({
+  name: "Accordion, sampled", was: ["ACCORDION"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  about: "A recorded accordion with a light tremolo.",
+  patch: {
+    cut: 97, keytrack: 35, fenv: 8, menv: {a: 30, s: 60, r: 200},
+    ops: [{type: "SAMPLE", sample: "ACCORDION", vel: 40, env: {a: 20, d: 1000, s: 95, r: 200}}],
+    lfo: [
+      {rate: 60, depth: 32},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [{src: 2, dst: "VOICE VOLUME", amt: 25}, {src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 68}],
+  },
+}))
+
+push(presets, patch({
+  name: "Dry accordion, sampled", was: ["BANDONEON"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  about: "The recorded accordion without its tremolo, a little slower to speak.",
+  patch: {
+    cut: 97, keytrack: 35, fenv: 8, menv: {a: 40, s: 60, r: 200},
+    ops: [{type: "SAMPLE", sample: "ACCORDION", vel: 45, env: {a: 30, d: 1000, s: 95, r: 250}}],
+    lfo: [
+      {rate: 84, depth: 0},
+      {},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+      {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0},
+    ],
+    mod: [
+      {src: 5, dst: "CUTOFF", amt: 10},
+      {src: 2, dst: "VOICE VOLUME", amt: 22},
+      {src: 7, dst: "LFO 1 AMOUNT", amt: 100},
+    ],
+  },
+}))
+
+# An accordion simulated: two banks of steel tongues, a little apart.
+push(presets, patch({
+  name: "Accordion, model", was: ["MODEL ACCORDION"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  about: "Two banks of steel tongues, a little apart.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 64, posZ: 64, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A harmonica simulated: brass tongues and the player's mouth.
+push(presets, patch({
+  name: "Harmonica, model", was: ["MODEL HARMONICA"], cat: "Keys", group: "Accordion and reeds", tags: ["breath"],
+  about: "Brass tongues and the player's mouth.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 14, vel: 50, pos: 110, posY: 64, posZ: 124, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A harmonium simulated: free reeds in a wooden box.
+push(presets, patch({
+  name: "Harmonium, model", was: ["MODEL HARMONIUM"], cat: "Keys", group: "Accordion and reeds", tags: ["held"],
+  about: "Free reeds in a wooden box.",
+  patch: {
+    filter: 0, slop: 0,
+    ops: [{type: "PHYS", wave: 15, vel: 50, pos: 110, posY: 64, posZ: 100, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# A melodica simulated: free reeds blown from a keyboard. Set from its neighbours: there was no recording to fit.
+push(presets, patch({
+  name: "Melodica, model", was: ["MODEL MELODICA"], cat: "Keys", group: "Accordion and reeds",
+  tags: ["breath", "held"],
+  about: "Free reeds blown from a keyboard.",
+  patch: {
+    filter: 0, slop: 0, player: 58,
+    ops: [{type: "PHYS", wave: 32, vel: 50, pos: 110, posY: 64, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
+  },
+  flat: {env: "the model shapes its own tone as it is blown"},
+}))
+
+# ---- synth keys
+
+push(presets, patch({
+  name: "Phase-distortion piano", was: ["PD PIANO"], cat: "Keys", group: "Synth keys", tags: ["hammer"],
+  about: "Bent cosines struck like a small digital piano.",
+  patch: {
+    keytrack: 40, menv: {a: 0, d: 600}, panMode: 3,
+    ops: [
+      {type: "PD", wave: 4, pos: 60, vel: 65, env: {a: 0, d: 2000, s: 0}},
+      {type: "PD", wave: 3, pos: 40, ratio: 5, level: 40, vel: 65, env: {a: 0, d: 1200, s: 0}},
+    ],
+    mod: [{src: 1, dst: "TABLE X", amt: 40}, {src: 5, dst: "TABLE X", amt: 30}, {src: 7, dst: "TABLE X", amt: 20}],
+  },
+}))
+
+push(presets, patch({
+  name: "Grain piano", cat: "Keys", group: "Synth keys", tags: ["held"],
+  about: "A recorded piano played back in grains that hold as long as the key.",
+  patch: {
+    filter: 0, width: 50,
+    ops: [
+      {
+        type: "SPECTRA", wave: 3, pos: 8, detune: 6, pw: 30, sample: "GRAND PIANO",
+        env: {a: 5, d: 4000, s: 90, r: 1500}, posY: 100, posZ: 10, dens: 60,
+      },
+    ],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 20}],
+  },
+  note: "the piano just after its hammer, held as long grains",
+}))
+
+push(presets, patch({
+  name: "Wave sequence", cat: "Keys", group: "Synth keys", tags: ["held", "rhythm"],
+  about: "A chain of waves, one after another, in time.",
+  patch: {
+    width: 50,
+    ops: [
+      {
+        type: "VECTOR", wave: 1, pos: 64, env: {a: 5, d: 3000, s: 90, r: 600}, table: "DRAWBARS", damp: 30, posY: 64,
+        posZ: 0, dens: 25,
+      },
+    ],
+    mod: [{src: 5, dst: "CUTOFF", amt: 15}],
+  },
+  note: "a row of waves in step with the tempo",
+}))
+
+push(presets, patch({
+  name: "Breath into saw", was: ["BREATH AND SAW"], cat: "Keys", group: "Synth keys", tags: ["held"],
+  about: "A recorded breath for the attack, a saw for the note.",
+  patch: {
+    cut: 104, width: 50,
+    ops: [
+      {
+        type: "SPLICE", pos: 45, sample: "SHAKUHACHI", env: {a: 5, d: 2500, r: 700}, snap: 70, posY: 70, posZ: 0,
+        dens: 50,
+      },
+    ],
+    mod: [{src: 5, dst: "TABLE Y", amt: 25}],
+  },
+  note: "a sampled breath, then a plain saw: the ear hears one instrument",
 }))

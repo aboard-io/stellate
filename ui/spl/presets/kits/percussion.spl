@@ -1,0 +1,113 @@
+# KITS: PERCUSSION, hands and the orchestra
+# Each is written as what differs from kit()'s default (ui/spl/libraries/presets.spl); its name and place follow
+# docs/PRESET-LIBRARY.md. Made into ui/presets/kits.json by node tools/presets.js
+use "presets"
+let presets = []
+
+# Hand drums and small percussion, struck skins and bars (docs/GUITAR.md section 9): PLACE is where the hand lands
+def struck(name, wave, note, place, press)
+  return {name: name, cut: 127, res: 0, keytrack: 0, note: note, slop: 0,
+    ops: [{type: "PHYS", wave: wave, vel: 0, pos: 64, posY: place, posZ: press, damp: 50, snap: 0, env: {a: 0, d: 6000, s: 0, r: 2500}}]}
+end
+
+# ---- percussion kit
+
+push(presets, kit({
+  name: "Hand drum kit, sampled", was: ["PERC"], cat: "Drums", group: "Percussion kit",
+  about: "Recorded congas, bongos and small percussion.",
+  kit: [
+    {name: "CONGA", ops: [{type: "SAMPLE", sample: "CONGA", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "BONGO", ops: [{type: "SAMPLE", sample: "BONGO", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "SHAKER", ops: [{type: "SAMPLE", sample: "SHAKER", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "CABASA", ops: [{type: "SAMPLE", sample: "CABASA", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "TAMBOURINE",
+      ops: [{type: "SAMPLE", sample: "TAMBOURINE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "TUMBA", ops: [{type: "SAMPLE", sample: "TUMBA", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "CLAVES", ops: [{type: "SAMPLE", sample: "CLAVES", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {name: "AGOGO", ops: [{type: "SAMPLE", sample: "AGOGO", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+  ],
+}))
+
+push(presets, kit({
+  name: "World kit, sampled", was: ["WORLD PERC"], cat: "Drums", group: "Percussion kit",
+  about: "Recorded hand drums and percussion from several places.",
+  kit: [
+    {name: "DARBUKA", ops: [{type: "SAMPLE", sample: "DARBUKA", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "DARBUKA TEK",
+      ops: [{type: "SAMPLE", sample: "DARBUKA TEK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "FRAME DRUM",
+      ops: [{type: "SAMPLE", sample: "FRAME DRUM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "FINGER CYMBALS",
+      ops: [{type: "SAMPLE", sample: "FINGER CYMBALS", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "BELL TREE",
+      ops: [{type: "SAMPLE", sample: "BELL TREE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "LOG DRUM", ops: [{type: "SAMPLE", sample: "LOG DRUM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "WOODBLOCK",
+      ops: [{type: "SAMPLE", sample: "WOODBLOCK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "GONG",
+      ops: [{type: "SAMPLE", level: 70, sample: "GONG", keytrack: 0, env: {a: 0, d: 1500, s: 0, r: 750}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Orchestral kit, sampled", was: ["ORCHESTRA"], cat: "Drums", group: "Percussion kit",
+  about: "Concert bass drum, snare, cymbals and hand percussion.",
+  kit: [
+    {
+      name: "ORCH KICK",
+      ops: [{type: "SAMPLE", sample: "ORCH KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ORCH SNARE",
+      ops: [{type: "SAMPLE", sample: "ORCH SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ORCH CLAP",
+      ops: [{type: "SAMPLE", sample: "ORCH CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ORCH HAT", ops: [{type: "SAMPLE", sample: "ORCH HAT", keytrack: 0, env: {a: 0, d: 260, s: 0, r: 130}}]},
+    {
+      name: "ORCH OPEN HAT",
+      ops: [{type: "SAMPLE", sample: "ORCH OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {
+      name: "ORCH TOM",
+      ops: [{type: "SAMPLE", sample: "ORCH TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+    {name: "ORCH RIM", ops: [{type: "SAMPLE", sample: "ORCH RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}]},
+    {
+      name: "ORCH RIDE",
+      ops: [{type: "SAMPLE", sample: "ORCH RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}}],
+    },
+  ],
+}))
+
+push(presets, kit({
+  name: "Hand drum kit, model", was: ["MODELED HANDS"], cat: "Drums", group: "Percussion kit",
+  about: "Modelled cajon, congas, bongo, shaker and claves.",
+  pads: ["CAJON", "CONGA SLAP", "BONGO", "SHAKER", "TAMBOURINE", "CONGA", "CLAVES", "COWBELL"],
+  kit: [struck("CAJON", 27, 60, 127, 0), struck("CONGA SLAP", 16, 55, 10, 40), struck("BONGO", 17, 68, 127, 0), struck("SHAKER", 22, 60, 64, 0),
+    struck("TAMBOURINE", 23, 60, 64, 0), struck("CONGA", 16, 50, 127, 0), struck("CLAVES", 28, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)],
+}))
+
+push(presets, kit({
+  name: "World kit, model", was: ["MODELED WORLD"], cat: "Drums", group: "Percussion kit",
+  about: "Modelled frame drum, darbuka, riq, djembe and tabla.",
+  pads: ["FRAME DRUM", "DARBUKA", "WOODBLOCK", "RIQ", "TRIANGLE", "DJEMBE", "DAYAN", "BAYAN"],
+  kit: [struck("FRAME DRUM", 21, 50, 127, 0), struck("DARBUKA", 26, 60, 0, 0), struck("WOODBLOCK", 29, 60, 64, 0), struck("RIQ", 23, 64, 64, 0),
+    struck("TRIANGLE", 31, 60, 64, 0), struck("DJEMBE", 20, 55, 127, 0), struck("DAYAN", 18, 61, 64, 0), struck("BAYAN", 19, 40, 127, 0)],
+}))

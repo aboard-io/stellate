@@ -1,0 +1,173 @@
+# RECIPES: the parts a Neural 9 voice starts from (neural9_recipes in ui/spl/libraries/universal-gm.spl, where the sounds are
+# kept). ref: the name there.
+use "presets"
+let presets = []
+
+push(presets, entry({name: "Grand piano, model", ref: "Model Grand Piano 3", was: ["Model Grand Piano 3"], cat: "Neural parts", group: "Modelled",
+  about: "Hammer, strings and soundboard."}))
+push(presets, entry({name: "Nylon guitar, model", ref: "Model Nylon Guitar", was: ["Model Nylon Guitar"], cat: "Neural parts", group: "Modelled",
+  about: "Plucked classical nylon strings, body."}))
+push(presets, entry({name: "Steel guitar, model", ref: "Model Steel Guitar", was: ["Model Steel Guitar"], cat: "Neural parts", group: "Modelled",
+  about: "Plucked acoustic steel strings, body."}))
+push(presets, entry({name: "Electric guitar, model", ref: "Model Electric Guitar", was: ["Model Electric Guitar"], cat: "Neural parts", group: "Modelled",
+  about: "Plucked electric strings, pickup model."}))
+push(presets, entry({name: "Electric bass, model", ref: "Model Electric Bass", was: ["Model Electric Bass"], cat: "Neural parts", group: "Modelled",
+  about: "Fingered electric bass, magnetic pickup."}))
+push(presets, entry({name: "Upright bass, model", ref: "Model Upright Bass", was: ["Model Upright Bass"], cat: "Neural parts", group: "Modelled",
+  about: "Plucked acoustic double bass, box."}))
+push(presets, entry({name: "Trumpet, model", ref: "Model Trumpet", was: ["Model Trumpet"], cat: "Neural parts", group: "Modelled",
+  about: "Lips, mouthpiece, bore & brass bell."}))
+push(presets, entry({name: "Trombone, model", ref: "Model Trombone", was: ["Model Trombone"], cat: "Neural parts", group: "Modelled",
+  about: "Slide brass bore, rich warm flare."}))
+push(presets, entry({name: "French horn, model", ref: "Model French Horn", was: ["Model French Horn"], cat: "Neural parts", group: "Modelled",
+  about: "Hand-in-bell horn physical model."}))
+push(presets, entry({name: "Alto sax, model", ref: "Model Alto Sax", was: ["Model Alto Sax"], cat: "Neural parts", group: "Modelled",
+  about: "Simulated alto saxophone."}))
+push(presets, entry({name: "Tenor sax, model", ref: "Model Tenor Sax", was: ["Model Tenor Sax"], cat: "Neural parts", group: "Modelled",
+  about: "Simulated tenor saxophone."}))
+push(presets, entry({name: "Boom kick", ref: "Boom Kick", cat: "Neural parts", group: "Drum",
+  about: "Bridged-T sub kick with pitch drop & click."}))
+push(presets, entry({name: "Club kick", ref: "Club Kick", cat: "Neural parts", group: "Drum",
+  about: "Punchy swept saturated club kick."}))
+push(presets, entry({name: "Boom snare", ref: "Boom Snare", cat: "Neural parts", group: "Drum",
+  about: "Twin shells, snappy HP noise."}))
+push(presets, entry({name: "Club snare", ref: "Club Snare", cat: "Neural parts", group: "Drum",
+  about: "Dual swept oscillators, crisp filtered snap."}))
+push(presets, entry({name: "Analog tom", ref: "Analog Tom", cat: "Neural parts", group: "Drum",
+  about: "Resonant tom with pitch bend."}))
+push(presets, entry({name: "Analog conga", ref: "Analog Conga", cat: "Neural parts", group: "Drum",
+  about: "Warm tuned hand-drum membrane."}))
+push(presets, entry({name: "Rimshot", ref: "Rimshot", cat: "Neural parts", group: "Drum",
+  about: "Crisp 455/1667 Hz woodblock rim knock."}))
+push(presets, entry({name: "Hand clap", ref: "Hand Clap", cat: "Neural parts", group: "Drum",
+  about: "Four-burst BP noise hand clap, tail."}))
+push(presets, entry({name: "Closed hat", ref: "Closed Hat", cat: "Neural parts", group: "Drum",
+  about: "6-oscillator metallic closed hi-hat."}))
+push(presets, entry({name: "Open hat", ref: "Open Hat", cat: "Neural parts", group: "Drum",
+  about: "6-oscillator shimmering open hi-hat."}))
+push(presets, entry({name: "Crash cymbal", ref: "Crash Cymbal", cat: "Neural parts", group: "Drum",
+  about: "3-band metallic crash cymbal tail."}))
+push(presets, entry({name: "Cowbell", ref: "Cowbell", cat: "Neural parts", group: "Drum",
+  about: "Classic 540/800 Hz square-pair cowbell."}))
+push(presets, entry({name: "Boom kick into fold", ref: "Boom Kick ↔ West Coast Fold", was: ["Boom Kick ↔ West Coast Fold"], cat: "Neural parts", group: "Drum",
+  about: "Sub kick morphing into wavefolder."}))
+push(presets, entry({name: "Crash into bronze bell", ref: "Crash ↔ Bronze Bell", was: ["Crash ↔ Bronze Bell"], cat: "Neural parts", group: "Drum",
+  about: "Crash cymbal morphing into modal bell."}))
+push(presets, entry({name: "Concert grand piano", ref: "Concert Grand Piano", cat: "Neural parts", group: "Keys",
+  about: "Model Grand, warm FM resonance."}))
+push(presets, entry({name: "Tine piano, FM", ref: "FM Tine E.Piano", was: ["FM Tine E.Piano"], cat: "Neural parts", group: "Keys",
+  about: "6-op tine sparkle, acoustic felt."}))
+push(presets, entry({name: "Barking reed piano", ref: "Reed Bark EP", was: ["Reed Bark EP"], cat: "Neural parts", group: "Keys",
+  about: "Reed piano tine, subtle folded bark."}))
+push(presets, entry({name: "Funk clav", ref: "Funk Clav", cat: "Neural parts", group: "Keys",
+  about: "Punchy FM clav, plucked wire snap."}))
+push(presets, entry({name: "Drawbar organ", ref: "B3 Drawbar Organ", was: ["B3 Drawbar Organ"], cat: "Neural parts", group: "Keys",
+  about: "6-op drawbar additive, tonewheel recording."}))
+push(presets, entry({name: "Harpsichord wire", ref: "Harpsichord Wire", cat: "Neural parts", group: "Keys",
+  about: "Plucked quilled string, metallic modal ring."}))
+push(presets, entry({name: "Sub analog ladder bass", ref: "Sub Analog Ladder Bass", cat: "Neural parts", group: "Bass",
+  about: "Thick saw/pulse, sub oscillator."}))
+push(presets, entry({name: "Solid bass, 6-op", ref: "6-Op Solid FM Bass", was: ["6-Op Solid FM Bass"], cat: "Neural parts", group: "Bass",
+  about: "Punchy 6-op stack, analog low weight."}))
+push(presets, entry({name: "Fingered electric bass", ref: "Fingered Electric Bass", cat: "Neural parts", group: "Bass",
+  about: "Warm fingered Bark recording, plucked string."}))
+push(presets, entry({name: "Upright acoustic bass", ref: "Upright Acoustic Bass", cat: "Neural parts", group: "Bass",
+  about: "Woody double bass body, damped pluck."}))
+push(presets, entry({name: "Folded acid bass", ref: "Acid West Coast Fold Bass", was: ["Acid West Coast Fold Bass"], cat: "Neural parts", group: "Bass",
+  about: "5-stage wavefold squelch, analog sub."}))
+push(presets, entry({name: "Detuned saw bass", ref: "Reese Supersaw Bass", was: ["Reese Supersaw Bass"], cat: "Neural parts", group: "Bass",
+  about: "Detuned supersaw beating, PD phase bite."}))
+push(presets, entry({name: "Supersaw poly lead", ref: "Supersaw Poly Lead", cat: "Neural parts", group: "Lead",
+  about: "Wide detuned saw stack."}))
+push(presets, entry({name: "Phase distortion lead", ref: "Phase Dist Lead", was: ["Phase Dist Lead"], cat: "Neural parts", group: "Lead",
+  about: "Resonant phase sweep, analog punch."}))
+push(presets, entry({name: "Two-stack lead, 6-op", ref: "6-Op Dual-Stack Lead", was: ["6-Op Dual-Stack Lead"], cat: "Neural parts", group: "Lead",
+  about: "Cutting 6-op FM, warm analog body."}))
+push(presets, entry({name: "Folded sine lead", ref: "Pure West Coast Lead", was: ["Pure West Coast Lead"], cat: "Neural parts", group: "Lead",
+  about: "Pure 5-stage wavefolder, low-pass gate."}))
+push(presets, entry({name: "Glass vector lead", ref: "Glass Vector Lead", cat: "Neural parts", group: "Lead",
+  about: "Morphing spectral wavetable, shimmer halo."}))
+push(presets, entry({name: "Talkbox formant lead", ref: "Talkbox Formant Lead", cat: "Neural parts", group: "Lead",
+  about: "Singing vowel tract, aggressive analog edge."}))
+push(presets, entry({name: "Warm analog swell pad", ref: "Warm Analog Swell Pad", cat: "Neural parts", group: "Pad",
+  about: "Soft pad dissolving into grain cloud."}))
+push(presets, entry({name: "Shimmer grain cloud", ref: "Pure Shimmer Grain Cloud", was: ["Pure Shimmer Grain Cloud"], cat: "Neural parts", group: "Pad",
+  about: "6 overlapping reverse, octave shimmer grains."}))
+push(presets, entry({name: "Frozen ice shimmer", ref: "Frozen Ice Shimmer", cat: "Neural parts", group: "Pad",
+  about: "Frozen grain buffer, glistening modal bells."}))
+push(presets, entry({name: "Cathedral choir halo", ref: "Cathedral Choir Halo", cat: "Neural parts", group: "Pad",
+  about: "Formant choir tract, shimmering cloud tail."}))
+push(presets, entry({name: "Bowed glass pad", ref: "Bowed Glass Pad", cat: "Neural parts", group: "Pad",
+  about: "Bowed waveguide sustain, crystalline grains."}))
+push(presets, entry({name: "Spectral vector sweep", ref: "Spectral Vector Sweep", cat: "Neural parts", group: "Pad",
+  about: "8-frame wavetable drift, lush analog bed."}))
+push(presets, entry({name: "Nylon acoustic guitar", ref: "Nylon Acoustic Guitar", cat: "Neural parts", group: "Guitar",
+  about: "Warm string pluck, classical body recording."}))
+push(presets, entry({name: "Twelve-string guitar", ref: "Steel 12-String Guitar", was: ["Steel 12-String Guitar"], cat: "Neural parts", group: "Guitar",
+  about: "Bright twin-string steel waveguide, air."}))
+push(presets, entry({name: "Hollow jazz guitar", ref: "Clean Jazz Hollowbody", was: ["Clean Jazz Hollowbody"], cat: "Neural parts", group: "Guitar",
+  about: "Mellow string pick, warm FM neck body."}))
+push(presets, entry({name: "Concert harp pluck", ref: "Concert Harp Pluck", cat: "Neural parts", group: "Guitar",
+  about: "Delicate plucked string, sparkling modal bell."}))
+push(presets, entry({name: "Silk string pluck", ref: "Koto / Sitar Silk Pluck", was: ["Koto / Sitar Silk Pluck"], cat: "Neural parts", group: "Guitar",
+  about: "Buzzing dispersion waveguide, a recorded lute."}))
+push(presets, entry({name: "Solo violin bowed", ref: "Solo Violin Bowed", cat: "Neural parts", group: "Strings",
+  about: "Expressive bowed waveguide, violin recording."}))
+push(presets, entry({name: "Deep cello ensemble", ref: "Deep Cello Ensemble", cat: "Neural parts", group: "Strings",
+  about: "Warm rosin bowed bore, rich cello body."}))
+push(presets, entry({name: "Lush string section", ref: "Lush String Section", cat: "Neural parts", group: "Strings",
+  about: "Wide ensemble, bowed string shimmer."}))
+push(presets, entry({name: "Pizzicato chamber", ref: "Pizzicato Chamber", cat: "Neural parts", group: "Strings",
+  about: "Short orchestral pluck, woody modal thump."}))
+push(presets, entry({name: "French horn section", ref: "French Horn Section", cat: "Neural parts", group: "Brass and woodwind",
+  about: "Warm flared horn recording, analog weight."}))
+push(presets, entry({name: "Solo jazz trumpet", ref: "Solo Jazz Trumpet", cat: "Neural parts", group: "Brass and woodwind",
+  about: "Focused lip-pressure brass, FM flare bite."}))
+push(presets, entry({name: "Warm tenor sax", ref: "Warm Tenor Sax", cat: "Neural parts", group: "Brass and woodwind",
+  about: "Reed recording contour, vocal formant chest."}))
+push(presets, entry({name: "Breathy concert flute", ref: "Breathy Concert Flute", cat: "Neural parts", group: "Brass and woodwind",
+  about: "Airy pipe recording, gentle waveguide chiff."}))
+push(presets, entry({name: "Analog synth brass", ref: "Analog Synth Brass", cat: "Neural parts", group: "Brass and woodwind",
+  about: "Fat supersaw analog, FM punch."}))
+push(presets, entry({name: "Bronze temple bell", ref: "Bronze Temple Bell", cat: "Neural parts", group: "Bells",
+  about: "8-mode bronze partials, FM clang."}))
+push(presets, entry({name: "Rosewood marimba", ref: "Rosewood Marimba", cat: "Neural parts", group: "Bells",
+  about: "Warm wooden bar modes, acoustic resonance."}))
+push(presets, entry({name: "Motor vibraphone", ref: "Motor Vibraphone", cat: "Neural parts", group: "Bells",
+  about: "Shimmering aluminum bars, soft FM chime."}))
+push(presets, entry({name: "Thumb kalimba", ref: "Thumb Kalimba", cat: "Neural parts", group: "Bells",
+  about: "Tine modal ping, delicate plucked body."}))
+push(presets, entry({name: "Tubular chimes", ref: "Tubular Chimes", cat: "Neural parts", group: "Bells",
+  about: "6-op metallic tube, long bell tail."}))
+push(presets, entry({name: "Soprano lyric solo", ref: "Soprano Lyric Solo", cat: "Neural parts", group: "Voice",
+  about: "Soprano lyric/phoneme singing voice."}))
+push(presets, entry({name: "Tenor lyric lead", ref: "Tenor Lyric Lead", cat: "Neural parts", group: "Voice",
+  about: "Tenor lyric lead singer."}))
+push(presets, entry({name: "Cathedral choir", ref: "Cathedral Choir ×4", was: ["Cathedral Choir ×4"], cat: "Neural parts", group: "Voice",
+  about: "4-voice harmonized choir singing lyrics."}))
+push(presets, entry({name: "Robot lyric vocoder", ref: "Robot Lyric Vocoder", cat: "Neural parts", group: "Voice",
+  about: "Robotic lyric vocoder voice."}))
+push(presets, entry({name: "Lyric choir into grains", ref: "Lyric Choir ↔ Grains", was: ["Lyric Choir ↔ Grains"], cat: "Neural parts", group: "Voice",
+  about: "Lyric singing dissolving into grains."}))
+push(presets, entry({name: "Aah-ooh choir tract", ref: "Aah-Ooh Choir Tract", cat: "Neural parts", group: "Voice",
+  about: "Lush vocal choir, Singer's Formant ring."}))
+push(presets, entry({name: "Low-pass gate bongo", ref: "West Coast Bongo LPG", was: ["West Coast Bongo LPG"], cat: "Neural parts", group: "Odd",
+  about: "Snappy low-pass gate ping, modal skin thump."}))
+push(presets, entry({name: "Folded acid arpeggio", ref: "Wavefold Acid Arp", was: ["Wavefold Acid Arp"], cat: "Neural parts", group: "Odd",
+  about: "5-stage wavefold pluck, PD phase edge."}))
+push(presets, entry({name: "Reversed grain cloud", ref: "Reverse Grain Atmos", was: ["Reverse Grain Atmos"], cat: "Neural parts", group: "Odd",
+  about: "Reverse granular cloud, folded low-pass gate ripples."}))
+push(presets, entry({name: "Spectral drone", ref: "Sci-Fi Spectral Drone", was: ["Sci-Fi Spectral Drone"], cat: "Neural parts", group: "Odd",
+  about: "Slow wavetable scan, shimmering grain bed."}))
+push(presets, entry({name: "Grand piano into grains", ref: "Model Grand Piano ↔ Grains", was: ["Model Grand Piano ↔ Grains"], cat: "Neural parts", group: "Two in one",
+  about: "Modeled Grand morphing into shimmer grains."}))
+push(presets, entry({name: "Nylon guitar into fold", ref: "Model Nylon Guitar ↔ West Coast", was: ["Model Nylon Guitar ↔ West Coast"], cat: "Neural parts", group: "Two in one",
+  about: "Nylon Guitar morphing into folded low-pass gate."}))
+push(presets, entry({name: "Saw stack into horn", ref: "Supersaw VA ↔ Model Horn", was: ["Supersaw VA ↔ Model Horn"], cat: "Neural parts", group: "Two in one",
+  about: "Detuned analog poly into real French Horn model."}))
+push(presets, entry({name: "Tine into shimmer", ref: "6-Op Tine ↔ Shimmer Grains", was: ["6-Op Tine ↔ Shimmer Grains"], cat: "Neural parts", group: "Two in one",
+  about: "6-op electric piano sparkling into reverse grains."}))
+push(presets, entry({name: "Vocal choir into shimmer", ref: "Vocal Choir ↔ Shimmer Grains", was: ["Vocal Choir ↔ Shimmer Grains"], cat: "Neural parts", group: "Two in one",
+  about: "Singing formant tract scattered into 6-grain halo."}))
+push(presets, entry({name: "Guitar into grain cloud", ref: "Plucked Guitar ↔ Grain Cloud", was: ["Plucked Guitar ↔ Grain Cloud"], cat: "Neural parts", group: "Two in one",
+  about: "Plucked waveguide dissolving into shimmer grains."}))

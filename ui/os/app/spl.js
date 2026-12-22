@@ -977,13 +977,13 @@ A.studioIssue=(parsed,spec,iconSizes)=>{
 // Script completion reads the resident catalog. Only Run waits for a
 // missing bank, and drum-only studios never need the patch catalog.
 A.studioPresets=field=>field==='kit'
-  ? (window.S88L.presets.kits||[]).filter(k=>k.kit?.[0])
-  : (window.S88L.presets.patches||[]).filter(p=>p.patch && !/^(DRUM|PERC)$/i.test(p.cat||''));
+  ? (window.S88L.presets.kits||[]).filter(k=>k.kit?.[0] && !k.retired)
+  : (window.S88L.presets.patches||[]).filter(p=>p.patch && !p.retired && !/^(DRUMS?|PERC)$/i.test(p.cat||''));
 
 A.studioPad=(parsed,n)=>{
   const root=parsed.prog?.find(s=>s.k==='let' && s.n==='studio')?.e;
   const name=literal(studioField(root,'kit'));
-  return A.studioPresets('kit').find(p=>p.name===name)?.kit?.[n];
+  return window.S88Library.named(window.S88L.presets.kits||[],name)?.kit?.[n];
 };
 
 /** @param {string} message @param {number} [line] */
@@ -1015,12 +1015,12 @@ A.readStudio = async (src,iconSizes) => {
   }
   await window.S88L.presetsReady('kits');
   const kits=A.studioPresets('kit');
-  const kit=kits.find(k=>k.name===spec.kit);
+  const kit=window.S88Library.named(window.S88L.presets.kits||[],spec.kit);
   if (!kit?.kit?.[0]) throw missing('kit',kits.map(k=>k.name));
   if (spec.parts.some((/** @type {any} */ part)=>part.track>0)) {
     await window.S88L.presetsReady('patches');
     const voices=A.studioPresets('voice');
-    if (!voices.some(p=>p.name===spec.voice)) throw missing('voice',voices.map(p=>p.name));
+    if (!window.S88Library.named(window.S88L.presets.patches||[],spec.voice)) throw missing('voice',voices.map(p=>p.name));
   }
   return {...spec,firstPad:kit.kit[0].name};
 };

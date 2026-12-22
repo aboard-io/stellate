@@ -34,9 +34,9 @@ song.key value=2
 song.scale value="MAJOR"
 # verse: I V vi IV; chorus: IV V iii vi
 sequence(0, [["I", "MAJ"], ["V", "MAJ"], ["VI", "MIN"], ["IV", "MAJ"]])
-preset.load for="fx" slot=0 name="GATED 80S"
-preset.load for="fx" slot=1 name="PING-PONG 1/8"
-preset.load for="fx" slot=2 name="LUSH ENSEMBLE"
+preset.load for="fx" slot=0 name="Gated room"
+preset.load for="fx" slot=1 name="Eighth ping-pong"
+preset.load for="fx" slot=2 name="Deep ensemble"
 # the gated room last in the chain, after the echo and the ensemble (as the song was made, when the presets put a reverb last)
 fx.reverbLast
 tracks(6)

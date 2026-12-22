@@ -17,9 +17,9 @@ song.swing value=50
 song.key value=0
 song.scale value="MAJOR"
 mix.gain value=-2
-preset.load for="fx" slot=2 name="SMALL HALL"
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Small hall"
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(8)
 
 # ---- the changes: four sequences of four bars, a bar a chord
@@ -51,7 +51,7 @@ let goodnightRoots = [29, 31, 36, 36]
 
 # ---- the drums, with a studio audience on the downbeats
 drums(0, "DRUMS", "12-BIT", 84, [0, 0, 10])
-preset.load for="insert" name="STUDIO AUDIENCE" t=0
+preset.load for="insert" name="Audience laugh" t=0
 let plain = {K: "x.......x.x.....", S: "....x.......x...", H: "x.x.x.x.x.x.x.x."}
 let push2 = {K: "x..x....x.x.....", S: "....x.......x...", C: "....x.......x...", H: "x.x.x.x.x.x.x.x.", O: "..............x."}
 let turn = {K: "x.......x.x.....", S: "....x.....x.xxXX", H: "x.x.x.x.x.......", T: "..........x.x..."}
@@ -68,8 +68,8 @@ pattern("GOOD NIGHT", 64, drumbars([spare, spare, {K: "x...............", B: "x.
 
 # ---- the bass, ducked every few bars for an announcement that never comes
 setup(1, 1, "BASS", 86, [0, 0, 0])
-preset.load for="patch" name="FM BASS" t=1
-preset.load for="insert" name="A WORD FROM OUR SPONSOR" t=1
+preset.load for="patch" name="FM bass" t=1
+preset.load for="insert" name="Announcement duck" t=1
 track.follow t=1 value=0
 let walk = [[0, 3, 110, 0], [6, 1, 90, 0], [8, 3, 98, 0], [12, 2, 90, 7], [14, 2, 88, 12]]
 let drive = [[0, 2, 112, 0], [3, 1, 86, 0], [4, 2, 96, 0], [6, 2, 90, 12], [8, 2, 106, 0], [11, 1, 86, 0], [12, 2, 96, 0], [14, 2, 92, 7]]
@@ -89,9 +89,9 @@ pattern("GOOD NIGHT", 64, bassline(goodnightRoots, held))
 
 # ---- the pad: a chord a bar, wider than the room and a third-generation copy
 setup(2, 0, "PAD", 30, [0, 25, 30])
-preset.load for="patch" name="CHORUS PAD" t=2
-preset.load for="insert" name="WIDER THAN THE ROOM" t=2
-preset.load for="insert" name="THIRD GENERATION" t=2
+preset.load for="patch" name="Chorus pad" t=2
+preset.load for="insert" name="Extra wide" t=2
+preset.load for="insert" name="Copied video tape" t=2
 track.follow t=2 value=0
 let whole = [[0, 15, 80]]
 pattern("IDENT", 32, comp([C, G], whole, 0))
@@ -113,8 +113,8 @@ fade("LEVEL", ramp(64, 38, 10))
 
 # ---- the bells: the station's chime, drops in the verse (each a dropped ball), the chords run up in the chorus
 setup(3, 0, "BELLS", 44, [14, 0, 22])
-preset.load for="patch" name="FM BELL" t=3
-preset.load for="insert" name="DROPPED BALL" t=3
+preset.load for="patch" name="FM bell" t=3
+preset.load for="insert" name="Bouncing-ball echo" t=3
 track.pan t=3 value=28
 track.follow t=3 value=0
 let chime = [[0, 79, 4], [4, 76, 4], [8, 72, 8], [16, 74, 4], [20, 79, 12]]
@@ -135,8 +135,8 @@ pattern("LAST CHIME", 64, line([[32, 79, 4], [36, 76, 4], [40, 72, 8], [48, 84, 
 # ---- the lead: a flute that answers the forecast's lines, and has the sponsor's last two bars; its echoes come back
 # in the wrong order
 setup(4, 1, "LEAD", 70, [0, 0, 24])
-preset.load for="patch" name="FM FLUTE" t=4
-preset.load for="insert" name="LOST IN THE MAIL" t=4
+preset.load for="patch" name="Flute, FM" t=4
+preset.load for="insert" name="Shuffled echo" t=4
 insert.mix slot=0 t=4 value=30
 track.pan t=4 value=-22
 track.follow t=4 value=0
@@ -149,8 +149,8 @@ pattern("JINGLE", 64, line([[32, 76, 4], [36, 79, 4], [40, 81, 8], [48, 79, 6], 
 
 # ---- the hits: an orchestra in a shoebox, on the chorus's odd bars and the last chord
 setup(5, 0, "HITS", 15, [0, 0, 0])
-preset.load for="patch" name="ORCH HIT" t=5
-preset.load for="insert" name="CATHEDRAL IN A SHOEBOX" t=5
+preset.load for="patch" name="Orchestra hit, sampled" t=5
+preset.load for="insert" name="Boxed cathedral" t=5
 track.follow t=5 value=0
 pattern("IDENT", 32, [n(0, 60, 3, 112), n(0, 48, 3, 112)])
 pattern.new
@@ -162,7 +162,7 @@ pattern("LAST", 64, [n(32, 60, 4, 112), n(32, 48, 4, 112)])
 
 # ---- the announcer: the BREATHER, a rental copy. Four lines of two bars, a syllable a note
 singer(6, "ANNOUNCER", 14, 96, -8, [0, 0, 14])
-preset.load for="insert" name="RENTAL COPY" t=6
+preset.load for="insert" name="Video tape" t=6
 pattern.name value="STAY TUNED"
 pattern.len value=64
 sing(line([[0, 43, 3], [4, 43, 3], [8, 45, 3], [12, 43, 3], [16, 45, 6], [24, 40, 6]], 100), "stay tuned for the wea- ther")
@@ -184,7 +184,7 @@ sing(line([[0, 41, 6], [8, 45, 8], [16, 43, 4], [20, 43, 4], [24, 43, 8], [32, 4
 # ---- the weather: COCAINE, fast and pushed sharp, each repeat clickier than the last. The chorus, four lines (the
 # karaoke fills a line of 26 letters word by word: each is written to fill one, so the screen breaks where the tune does)
 singer(7, "WEATHER", 16, 74, 10, [10, 0, 16])
-preset.load for="insert" name="CLICKY PONG" t=7
+preset.load for="insert" name="Clicking ping-pong" t=7
 insert.mix slot=0 t=7 value=25
 pattern.name value="FORECAST"
 pattern.len value=64

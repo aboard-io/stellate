@@ -8,6 +8,7 @@
 // the outro's fades, the chords' highs opening, the bass's lows thinning in the break) and parameter lanes (the bass's
 // CUTOFF opening, the chords' DRIVER SPEED, the lead's VIB DEPTH). Version 3, written as it plays; make_songs.js writes it.
 'use strict';
+const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
 const fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '..', 'ui');
 const PRE = f => JSON.parse(fs.readFileSync(path.join(UI, 'presets', f)));
@@ -15,10 +16,10 @@ const clone = o => JSON.parse(JSON.stringify(o));
 
 module.exports = () => {
   const PATCHES = PRE('patches.json'), KITS = PRE('kits.json'), INSERTS = PRE('inserts.json'), FX = PRE('fx.json');
-  const patchOf = n => { const p = PATCHES.find(x => x.name === n); if (!p) throw new Error('no patch ' + n); return clone(p.patch); };
-  const kitOf = n => clone(KITS.find(x => x.name === n).kit);
-  const ins = n => Object.assign({ on: 1 }, clone(INSERTS.find(x => x.name === n).insert));
-  const fx = n => clone(FX.find(x => x.name === n).fx);
+  const patchOf = n => { const p = named(PATCHES, n); if (!p) throw new Error('no patch ' + n); return clone(p.patch); };
+  const kitOf = n => clone(named(KITS, n).kit);
+  const ins = n => Object.assign({ on: 1 }, clone(named(INSERTS, n).insert));
+  const fx = n => clone(named(FX, n).fx);
   const N = (s, n, l, v, o) => Object.assign({ s, n, l: l || 1, v: v || 100, p: 100, c: 0, r: 1, o: 0 }, o || {});
   const lane = (dst, vals, play) => ({ dst, vals, play: play || 'LOOP', on: 1 });
   const ramp = (len, a, b) => Array.from({ length: len }, (_, i) => Math.round(a + (b - a) * i / (len - 1)));

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const B = require('../ui/stellate.js');
+const B = require('../ui/stellate.js'), { named } = require('../ui/library.js');
 const { genres } = require('../ui/genres.json');
 B.setGenres(genres);
 B.usePresets({ patches: require('../ui/presets/patches.json'), kits: require('../ui/presets/kits.json') });
@@ -33,7 +33,7 @@ for (const { name } of genres) {
     assert.equal(song.band.lift, null, name);
     for (const m of [1, 2, 3]) {
       const track = song.tracks[song.band.members[m]];
-      assert.equal(track.patch.name, B.soundFor(g, m), name);
+      assert.equal(track.patch.name, named(B.presets().patches, B.soundFor(g, m)).name, name);
       const notes = track.patterns.flatMap(p => p.notes);
       assert(notes.length && notes.every(x => pitches.includes((x.n - song.key + 120) % 12)), name + ' part ' + m + ' seed ' + seed);
     }

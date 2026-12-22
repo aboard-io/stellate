@@ -30,6 +30,8 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const TWO_PI = 2 * Math.PI;
 
@@ -161,7 +163,7 @@ async function engine() {
 }
 export async function renderNote(preset, key, vel, seconds = 3, release = null, patchEdit = null) {
   const { m, call, patches } = await engine(), block = 128, rate = 48000;
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = patchEdit ? { ...found.patch, ...patchEdit } : found.patch;
   call('setSong', JSON.stringify({ tracks: [{ patch, sends: [0, 0, 0] }] }));

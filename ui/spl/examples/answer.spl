@@ -7,9 +7,9 @@ let third = beats(1, 3)
 let line = pitches(60, [0, 2, 3, 7])
 let tune = melody(line, [third, third, third, beats(1, 1)])
 track.select t=2
-preset.load for="patch" name="HARPSICHORD" t=2
+preset.load for="patch" name="Harpsichord, sampled" t=2
 note.add notes=score(tune, beats(0, 1), 84)
 track.select t=3
-preset.load for="patch" name="PERC ORGAN" t=3
+preset.load for="patch" name="Dark organ, sampled" t=3
 let answer = stretch(reverse(tune), 1, 2)
 note.add notes=score(answer, beats(2, 1), 76)

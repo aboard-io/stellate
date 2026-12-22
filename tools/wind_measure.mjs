@@ -19,6 +19,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import presetLibrary from '../ui/library.js';
+const { named } = presetLibrary; // (a preset by the name it has or one it had)
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -569,7 +571,7 @@ export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, brea
   { const pj = str(tjs), pb = m._malloc(tw.length); m.HEAPU8.set(tw, pb); m._s88_load_tables(pj, pb, tw.length); m._free(pj); m._free(pb); }
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); const r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return r; };
   const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
-  const found = patches.find(p => p.name === preset);
+  const found = named(patches, preset);
   if (!found) throw new Error('no preset named ' + preset);
   const patch = JSON.parse(JSON.stringify(found.patch));
   for (const o of ops) { const [k, v] = o.split('='); patch.ops[0][k] = Number.isFinite(+v) ? +v : v; } // (operator A's fields: --op pos=10)

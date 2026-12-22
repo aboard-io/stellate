@@ -26,7 +26,7 @@ assert.deepEqual(make(7), song);
 assert.equal(song.band.bars, 24);
 assert.equal(song.sections.reduce((n, s) => n + s.bars, 0) * 16, 24 * 6);
 for (const [hand, t] of song.tracks.entries()) {
-  assert.equal(t.patch.name, 'CONCERT GRAND');
+  assert.equal(t.patch.name, 'Layered grand, sampled'); // (the genre's CONCERT GRAND, by its name in the library)
   const [first, repeat, last] = t.patterns;
   for (const p of t.patterns) assert.equal(p.len, 48);
   const prefix = p => p.notes.filter(n => n.s < 42);

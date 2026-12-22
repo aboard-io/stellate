@@ -21,7 +21,7 @@ const mod = (a, n) => ((a % n) + n) % n;
 
 const pcsOf = name => null; // (chords are checked from song.band.chords via band.chordPcs)
 const stats = {}, problems = [], unmapped = new Map(), rangeErr = [];
-const patchNames = new Set(band.presets().patches.map(p => p.name)), kitNames = new Set(band.presets().kits.map(k => k.name));
+const { named } = require('../ui/library.js'), patchNames = { has: n => !!named(band.presets().patches, n) }, kitNames = { has: n => !!named(band.presets().kits, n) };
 
 // a member's range: its sound's, or where a genre of the song casts that sound for that member, the cast's (a singer's
 // register comes from the genre's vocal style)

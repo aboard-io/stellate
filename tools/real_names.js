@@ -44,6 +44,7 @@ function scan() {
     if (buf.includes(0)) continue; // (binary)
     let off = false;
     buf.toString('utf8').split('\n').forEach((l, i) => {
+      if (/^ui\/(spl\/)?presets\//.test(f)) l = l.replace(/"?was"?: ?\[[^\]]*\]/g, ''); // (the names a preset had: kept so that old songs find it)
       l = l.replace(/Roland Goretzki/g, ''); // (a person: who encoded two of the scores)
       if (/real-names: off/.test(l)) off = true;
       if (!off) { const m = RE.exec(l) || RE_CASED.exec(l); if (m) bad.push(f + ':' + (i + 1) + ' "' + m[1] + '": ' + l.trim().slice(0, 100)); }

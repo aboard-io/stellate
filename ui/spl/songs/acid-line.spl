@@ -49,14 +49,14 @@ song.scale value="MINOR"
 mix.gain value=2
 # the changes, a bar each: A minor twice, F, G
 sequence(0, [["I", "MIN"], ["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"]])
-preset.load for="fx" slot=2 name="DRUM ROOM"
-preset.load for="fx" slot=0 name="ECHO 1/8 DOT"
-preset.load for="fx" slot=1 name="SLOW PHASER"
+preset.load for="fx" slot=2 name="Drum room"
+preset.load for="fx" slot=0 name="Dotted-eighth echo"
+preset.load for="fx" slot=1 name="Slow phaser"
 tracks(5)
 
 # ---- the kit: four on the floor; then hats and a clap; then the open hat and the ride
 drums(0, "KIT", "CLUB", 74, [0, 0, 8])
-preset.load for="insert" name="GLUE" t=0
+preset.load for="insert" name="Bus glue" t=0
 pattern("KICK", 16, kit(0, {K: "x...x...x...x..."}))
 pattern.new
 pattern("HATS", 16, kit(0, {K: "x...x...x...x...", C: "....x.......x...", H: "x.x.x.xxx.x.x.xx"}))
@@ -72,7 +72,7 @@ pattern("BREAK", 64, kit(0, ticks) + kit(1, ticks) + kit(2, ticks) + kit(3, roll
 
 # ---- the line, by hand: two bars. The first bar asks, the second answers a third higher and falls back
 voice(1, 1, "ACID", "ACID BOX", 14, [28, 0, 8])
-preset.load for="insert" name="TAPE DRIVE" t=1
+preset.load for="insert" name="Tape drive" t=1
 let asks = [acid(0, 0, 1, 0, 1), acid(1, 0, 1, 0, 0), acid(3, 10, 1, 0, 0), acid(4, 12, 2, 1, 1), acid(7, 7, 1, 0, 0), acid(8, 0, 1, 0, 1), acid(10, 3, 1, 0, 0), acid(11, 5, 2, 1, 0), acid(13, 7, 1, 0, 1), acid(14, 10, 1, 0, 0), acid(15, 12, 1, 1, 0)]
 let answers = [acid(0, 0, 1, 0, 1), acid(2, 0, 1, 0, 0), acid(3, 15, 2, 1, 1), acid(6, 12, 1, 0, 0), acid(7, 10, 1, 1, 0), acid(8, 8, 2, 0, 1), acid(10, 7, 1, 0, 0), acid(12, 0, 1, 0, 1), acid(13, 12, 1, 1, 0), acid(14, 7, 1, 0, 0), acid(15, 6, 1, 1, 0)]
 let line = asks + shift_notes(answers, 16)

@@ -15,6 +15,7 @@
 //   index.json        what is here
 //   node tools/make_songs.js
 'use strict';
+const { named } = require('../ui/library.js'); // (a preset by the name it has or one it had)
 const fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '..', 'ui'), OUT = process.env.S88_SONGS_OUT || path.join(UI, 'songs'); // (S88_SONGS_OUT: elsewhere, for tools/check_songs.js)
 global.window = {};
@@ -28,11 +29,11 @@ const band = require(path.join(UI, 'stellate.js'));
 band.setGenres(JSON.parse(fs.readFileSync(path.join(UI, 'genres.json'))));
 band.usePresets({ patches: PATCHES, kits: KITS });
 const clone = o => JSON.parse(JSON.stringify(o));
-const patchOf = name => { const p = PATCHES.find(x => x.name === name); if (!p) throw new Error('no patch ' + name); return clone(p.patch); };
-const kitOf = name => { const k = KITS.find(x => x.name === name); if (!k) throw new Error('no kit ' + name); return clone(k.kit); };
-const insertsOf = name => [Object.assign({ on: 1 }, clone(INSERTS.find(x => x.name === name).insert))];
-const fxOf = name => clone(FXP.find(x => x.name === name).fx);
-const manglesOf = name => clone(MANGLES.find(x => x.name === name).mangles);
+const patchOf = name => { const p = named(PATCHES, name); if (!p) throw new Error('no patch ' + name); return clone(p.patch); };
+const kitOf = name => { const k = named(KITS, name); if (!k) throw new Error('no kit ' + name); return clone(k.kit); };
+const insertsOf = name => [Object.assign({ on: 1 }, clone(named(INSERTS, name).insert))];
+const fxOf = name => clone(named(FXP, name).fx);
+const manglesOf = name => clone(named(MANGLES, name).mangles);
 const OFF_INSERT = () => ({ type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 });
 
 // ======================================================================= v1 to v2 (as the loader migrates)

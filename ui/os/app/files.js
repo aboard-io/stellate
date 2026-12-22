@@ -36,10 +36,10 @@ function factsOf(it) {
   return /** @type {DiskFacts} */ (demoFacts.get(it.file));
 }
 // every preset of a kind, the factory's and yours
-const allOf = (/** @type {string} */ kind) => /** @type {PresetRec[]} */ (kind === 'library' ? A.patternLibrary() : L.loadPresets(kind) || []).map(p => Object.assign({ src: 'ROM' }, p)).concat((L.user[kind] || []).map(u => { try { return Object.assign({ src: 'USER', cat: 'USER' }, typeof u.json === 'string' ? JSON.parse(u.json) : u.json, { name: u.name }); } catch (e) { return null; } }).filter(Boolean));
-const catOf = (/** @type {PresetRec} */ p) => p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : p.modes ? p.modes.map(D.MODE_NAME).join('/') : 'OTHER');
+const allOf = (/** @type {string} */ kind) => /** @type {PresetRec[]} */ (kind === 'library' ? A.patternLibrary() : L.loadPresets(kind) || []).filter(p => !/** @type {any} */ (p).retired).map(p => Object.assign({ src: 'ROM' }, p)).concat((L.user[kind] || []).map(u => { try { return Object.assign({ src: 'USER', cat: 'USER' }, typeof u.json === 'string' ? JSON.parse(u.json) : u.json, { name: u.name }); } catch (e) { return null; } }).filter(Boolean));
+const catOf = (/** @type {PresetRec} */ p) => (/^(Drums|Grooves|Mangles|Operators)$/.test(p.cat || '') && p.group) || p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : p.modes ? p.modes.map(D.MODE_NAME).join('/') : 'OTHER');
 // (the search: part of a name, a genre's or its family's; THE LIBRARY's patterns are found by any genre that plays them)
-const found = (/** @type {PresetRec} */ p, /** @type {string} */ q) => !q || [p.name, p.genre, p.family].concat(/** @type {string[]} */ (p.genres || [])).some(x => typeof x === 'string' && x.toUpperCase().includes(q));
+const found = (/** @type {PresetRec} */ p, /** @type {string} */ q) => !q || [p.name, p.genre, p.family].concat(/** @type {string[]} */ (p.genres || [])).concat(/** @type {any} */ (p).group, /** @type {any} */ (p).was || []).some(x => typeof x === 'string' && x.toUpperCase().includes(q));
 // (THE LIBRARY's feel: STRAIGHT, SWUNG, IN 3, or its tempo, SLOW, MID, FAST)
 const FEELS = () => ['ALL'].concat(L.band().LIB_FEELS || []);
 const feels = (/** @type {PresetRec} */ p, /** @type {string} */ f) => !f || f === 'ALL' || p.feel === f || p.tempo === f;

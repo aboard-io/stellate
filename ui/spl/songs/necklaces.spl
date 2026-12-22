@@ -101,9 +101,9 @@ song.swing value=50
 song.key value=4
 song.scale value="MINOR"
 mix.gain value=0
-preset.load for="fx" slot=2 name="DRUM ROOM"
-preset.load for="fx" slot=0 name="PING-PONG 1/4 T"
-preset.load for="fx" slot=1 name="ENSEMBLE"
+preset.load for="fx" slot=2 name="Drum room"
+preset.load for="fx" slot=0 name="Triplet ping-pong"
+preset.load for="fx" slot=1 name="Ensemble chorus"
 tracks(7)
 # the changes, a bar each: E minor, C, D, E minor
 sequence(0, [["I", "MIN"], ["VI", "MAJ"], ["VII", "MAJ"], ["I", "MIN"]])
@@ -134,7 +134,7 @@ end
 
 # ---- the kit: kick, snare, hats (pads: KICK SNARE CLAP HAT OPEN TOM RIM BELL)
 drums(0, "KIT", "ELECTRO", 80, 0, [0, 0, 8])
-preset.load for="insert" name="GLUE" t=0
+preset.load for="insert" name="Bus glue" t=0
 pattern(named(rings.hat), 64, beads(rings.hat, 3, 4, 84))
 pattern.new
 pattern(named(rings.kick), 64, beads(rings.kick, 0, 4, 116) + beads(rings.snare, 1, 4, 108) + beads(rings.hat, 3, 4, 84) + beads(rings.open, 4, 4, 88))
@@ -154,7 +154,7 @@ pattern(named(turned.conga), 48, beads(turned.conga, 0, 3, 104) + beads(turned.s
 
 # ---- the bass: 5 in 16 on the roots
 voice(2, 1, "BASS", "FM BASS", 100, 0, [0, 0, 0])
-preset.load for="insert" name="BASS CONTROL" t=2
+preset.load for="insert" name="Bass leveller" t=2
 pattern(named(rings.bass), 64, ground(rings.bass, roots, 108))
 pattern.new
 pattern(named(turned.bass), 64, ground(turned.bass, roots, 108))
