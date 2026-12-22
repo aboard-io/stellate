@@ -729,11 +729,13 @@
         "edited",
         "eighths",
         "energy",
+        "feel",
         "form",
         "four",
         "fromsong",
         "genre",
         "harmony",
+        "idiom",
         "key",
         "keychange",
         "keyplayer",
@@ -3035,6 +3037,11 @@
     "design.genre.each": [
       "value"
     ],
+    "design.genre.feel": [
+      "swing",
+      "on",
+      "value"
+    ],
     "design.genre.flag": [
       "name",
       "on",
@@ -3055,6 +3062,9 @@
       "v",
       "lane",
       "step",
+      "value"
+    ],
+    "design.genre.idiom": [
       "value"
     ],
     "design.genre.kin": [

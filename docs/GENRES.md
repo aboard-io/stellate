@@ -32,25 +32,47 @@ The same genre and seed give the same song. Things worth comparing:
 
 ## Change a genre, or add one
 
-Open one in the Library's SYSTEM tab, such as `#/source/genres/bossa`. The words come from the [genres library](../ui/spl/libraries/genres.spl), with a comment over each.
+In the Studio, press a genre in the Library for its page, such as `#/open/genre/house`. The script is on one side and pictures of it on the other. Change either. The song that is playing takes the change.
 
-| Words | Say |
+A genre says only what differs from the one it starts from:
+
+```
+let genre = {
+  name: "PORCH HOUSE", from: "HOUSE", tempo: [112, 118],
+  drums: {clap: [4, 12], tom: none},
+  bass: {sound: "UPRIGHT BASS"},
+  dials: {layers: none, swells: 30},
+}
+```
+
+| Field | Says |
 | --- | --- |
-| `genre(name, from)` | Its name, and a genre to start from, or `""` |
-| `tradition(group)` | Where it is listed |
-| `tempo(bpm, swing)` `meter("7/8")` | The time |
-| `key("D", "LYD", "LYD")` | The key note, the scale of the chords, the scale of the tunes |
-| `harmony(chords, follow)` | How full the chords are, and how the band follows them |
-| `form(plan, bars)` | `SONG` `ARC` `DANCE` `STROPHIC` `AABA` `RAP` `PUNK` `BLUES` `DUB` `HEAD` and others |
-| `verse` `chorus` `bridge` | The chords of each |
-| `drums` `lane` `drumbar` | The drummer's bars |
-| `themes` `bassline` `comp` `tune` | What the others play, in steps of the scale |
-| `drummer` `bass` `chair3` `lead` | Who plays: a sound, how, how loud |
-| `colour` `motion_insert` | Each player's effects, and one that moves |
-| `practice` `temperament` | How they play together, and a tuning |
-| `energy([...])` | How full each section is |
+| `name` `from` `blend` | Its name, the genre it starts from, and how much of another to mix in |
+| `group` `year` `place` | Where it is listed, and where it goes on the map |
+| `tempo` `meter` `feel` | The time. `[112, 118]` lets the seed choose |
+| `key` `scale` `tune_scale` `tuning` | The notes |
+| `harmony` | The chords of `verse`, `chorus` and `bridge`, how full they are, and how the lines follow them |
+| `form` | The plan, the sections every song must have, and how full each is |
+| `practice` | How the players share the time: a drone, answers, interlocking or free |
+| `dials` | [How it is played](#dials) |
+| `drums` | Each drum's steps, 0 to 15, with a chance where it is not every bar. `always` and `never` are rules |
+| `bass` `chords` `lead` | Each player's sound, line, level and effects |
+| `texture` `voice` | Players some songs add |
+| `style` | The kind of record it sounds like |
 
-A sound's name can be `PATCH:` and a preset, to have exactly that one. After a change:
+A line is a list of notes, each `[step, degree of the scale, length]`. `none` takes away what the parent had. A sound can be a list with weights, `{"FM ORGAN": 5, "TINE EP": 3}`, and the seed chooses. The editor offers what can come next and names the field when something is wrong.
+
+In the REPL:
+
+```
+genre house
+genre tempo [112, 118]
+genre dials.claps 60
+genre differs
+genre hear
+```
+
+After you change a file in [ui/spl/genres](../ui/spl/genres), make the data and the tables again:
 
 ```sh
 node tools/genres.js
@@ -58,30 +80,46 @@ node tools/genre-review.js > docs/GENRES.tsv
 node tools/genre-effects.js 7 > docs/GENRE-EFFECTS.tsv
 ```
 
-The first writes `ui/genres.json`, which the composer reads. The others write tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). For a new genre, add its name to [index.json](../ui/spl/genres/index.json) too.
+The first writes `ui/genres.json`, which the composer reads. The others are tables you can open in a spreadsheet: [every genre](GENRES.tsv) with its meter, tuning, band and a note where something needs a second look, and [their effects](GENRE-EFFECTS.tsv). For a new genre, add its name to [index.json](../ui/spl/genres/index.json) too.
 
-A genre can ask for an effect that grows as its part does. `motion_insert(2, "CLOUD", 8, 24)` in [Ambient](../ui/spl/genres/ambient.spl) takes the middle player's Cloud from 8% to 24%. The players are 0 drums, 1 bass, 2 middle and 3 lead.
+### Dials
+
+Each genre has a few dials for how it is played, 0 to 100. The minuet has trills, turns, hands, lilt, rubato, echoes and touch. ADD on its page offers the rest.
+
+A dial does one thing and leaves the rest of the song as it was. More is what there was and more: a trill at 40 is still there at 60. Most rest at 0. Comping, busy, pocket, touch, space and bright rest at 50 and go both ways.
+
+| | |
+| --- | --- |
+| The tune | `trills` `graces` `turns` `rolls` `melisma` `runs` `slides` `bends` `tremolo` `leaps` `varies` `room` `thirds` |
+| The band | `hands` `answers` `imitation` `unison` `drone` `locked` `layers` `dropouts` `stops` `fours` |
+| The low part | `walking` `octaves` `acid` |
+| The chords | `broken` `strum` `skank` `comping` `chugs` `gallop` `rich` `clusters` `pushes` |
+| The drums | `busy` `ghosts` `fills` `hat_rolls` `claps` `cross` `stomp` `kicks` `half_time` `double_time` `chops` |
+| Time | `lilt` `pocket` `rubato` `pauses` `hurries` `slows` |
+| Loudness | `swells` `accents` `echoes` `contrast` `touch` |
+| Sound | `space` `echo` `dirt` `wear` `bright` |
 
 ## Check it
 
 ```sh
 node tools/genres.js --check
 node tests/genres.test.mjs
+node tests/genre-spl.test.mjs
+node tests/genre-dials.test.mjs
 node tests/genre-review.test.mjs
 node tests/genre-effects.test.mjs
 ```
 
 These take a few seconds. They check that the data matches the scripts, that every genre makes a sound song, that meters fit, and that effects fit the chip. They cannot tell whether it is any good.
 
-Two scoring tools help find weak genres. `node tools/genre_model_eval.mjs` scores all of them for form, tunes, groove, effects and how unlike their neighbours they are. The low scores are mostly traditions that share one melody, listed in the [December 2026 report](archive/2026-12-22/GENRE_MODEL_REPORT.md).
+`node tools/genre_distinct.mjs` says how unlike the genres come out and lists the nearest pairs, in a few minutes. `node tools/genre_dials.mjs MINUET` turns each of a genre's dials and says how far the song moves. What they found is in [the genre model](GENRE-MODEL.md).
 
 ## What changes with the seed
 
 The Compose page's Another plays a matching bar of the last build and the new one. The [seed table](GENRE-SEEDS.tsv) does it for every genre, with eight seeds. On 22 December 2026:
 
-- 379 genres keep the lead's rhythm the same whatever the seed.
-- 318 keep the same chords.
-- 226 have a check of their own, such as four kicks to the bar in House. All passed with all eight seeds.
+- 276 genres keep the same chords whatever the seed.
+- 225 have a check of their own, such as four kicks to the bar in House. Six missed it with one or two of the eight seeds: Dancehall, Funk, Go-Go, Gospel, Jubilee Qt and Spirituals.
 
 Staying the same can be right for the style. Look at what moves round a fixed line before you change it.
 
@@ -126,7 +164,7 @@ Use an edition you may reuse. Check the key, the opening, the repeats and the nu
 ## What it gets wrong
 
 - **One band for all.** Every genre has four players: drums, a low part, a middle part and a lead. It cannot be a gamelan or a Carnatic group, and the instruments standing in for others are in the [table](GENRES.tsv).
-- **Time.** 503 genres are in 4/4. Free time and parts with bars of their own are not there. A section in 7/8 is made longer to come out even: four bars become eight.
+- **Time.** 485 genres are in 4/4. Rubato moves the whole band, and parts with bars of their own are not there. A section in 7/8 is made longer to come out even: four bars become eight.
 - **Pitch.** A scale is not a raga or a maqam. How a player comes to a note and leaves it is missing. Four genres use a tuning of their own, and it is one choice among many.
 - **Form.** Most use one of two plans, `SONG` or `ARC`.
 - **History.** The year and place are for the map. They do not say when a tradition began.

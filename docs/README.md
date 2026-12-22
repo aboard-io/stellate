@@ -11,6 +11,7 @@ Pick what you want to do. A page marked **runs** opens in the app, with boxes yo
 | [On a phone](IPHONE.md) | Acid and the other phone studios, the home screen, and an app from Xcode |
 | [Follow a lesson by ear](../ui/tutorials/README.md) | The tutorials, and how to write one |
 | [Genres](GENRES.md) | Let the composer write in a style, and make a style of your own |
+| [The genre model](GENRE-MODEL.md) | See what a genre holds, how unlike they come out and what is weak |
 | [Scenes and loss](SCENES-AND-LOSS.md) | Record loops, wear them out, and keep a set going |
 | [What to listen for](LISTENING.md) | The studies in sound, each with one question |
 | [Counterpoint](COUNTERPOINT.md) | Two lines, and the piece written to show it |

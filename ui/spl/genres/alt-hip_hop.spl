@@ -5,7 +5,8 @@ let genre = {
   key: "E", scale: "major", tune_scale: "major",
   harmony: {verse: [1, 4, 1, 6], chorus: [1, 4, 1, 6], bridge: [4, 4, 5, 5]},
   dials: {
-    room: 15, dropouts: 20, ghosts: none, half_time: 0, lilt: none, pocket: 60, wear: 25,
+    room: 15, dropouts: 20, ghosts: none, half_time: 0, chops: 15, lilt: none, pocket: 60,
+    wear: 25,
   },
   drums: {
     kick: [0, 3, 6, 10, 14],

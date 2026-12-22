@@ -78,7 +78,7 @@ for (const name of names.length ? names : all.map(g => g.name).sort()) {
   for (const seed of seeds) {
     const s = band.build(null, { genre: name, seed });
     if (seed === 7) observation = probe(s);
-    const { families, failed } = check(s);
+    const { families, failed } = check(band.build(null, { genre: name, seed, dials: { bends: 0 } }));   // (a bend starts between the notes of the scale)
     for (const family of families) if (family !== 'changes') covered.add(family);
     if (failed.length) missed.push(seed);
     for (const reason of failed) issues.add(reason);

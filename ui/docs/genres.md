@@ -38,20 +38,32 @@ Leave it on one style and move the seed. The style stays and the tune changes.
 
 ## What a genre file says
 
-This is a whole genre. A drum lane is a bar of hits, a tune is scale degrees, and `energy` is how full each section is. It makes nothing by itself: it describes.
+This is a whole genre. It starts from House and says what differs. It makes nothing by itself: it describes.
 
 ```
-genre("HOUSE", "")
-tempo(122, 0)
-key("A", "ION", "ION")
-verse(cycle("HOUSE"))
-lane("K", four())
-lane("C", backbeat())
-bassline("..1-..1-..1-..1-")
-tune("..1-..2-..1-..5-")
+let genre = {
+  name: "PORCH HOUSE", from: "HOUSE", tempo: [112, 118],
+  drums: {clap: [4, 12], tom: none},
+  bass: {sound: "UPRIGHT BASS"},
+  dials: {swells: 30},
+}
 ```
+
+A range lets the seed choose. `none` takes something away. Open [house](#/open/genre/house) to see its script beside pictures of it, and change either.
 
 Read a real one in the Library: [house](#/source/genres/house), [bossa](#/source/genres/bossa), [gamelan](#/source/genres/gamelan).
+
+## Its dials
+
+Each genre has a few dials for how it is played. They come first on its page. [Minuet](#/open/genre/minuet) has trills, turns, hands, lilt, rubato, echoes and touch. HANDS gives the tune to the low part for a phrase. A dial does one thing: the rest of the song stays, and turning it up adds to what was there.
+
+In the REPL:
+
+```
+genre minuet
+genre dials.trills 60
+genre hear
+```
 
 ## Write over the band
 

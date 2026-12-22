@@ -35,7 +35,7 @@
    "id": "0047937377",
    "text": "Rock gently between the two main beats in each bar",
    "at": [
-    "genres/barcarolle:34 notes(text)"
+    "genres/barcarolle:4 map:about"
    ]
   },
   {
@@ -1283,7 +1283,7 @@
    "id": "0b7e5bfbc3",
    "text": "Count two short groups and a long one in this example of 7/8",
    "at": [
-    "genres/bulgarian:33 notes(text)"
+    "genres/bulgarian:4 map:about"
    ]
   },
   {
@@ -3004,7 +3004,7 @@
    "id": "19141ade9b",
    "text": "The Homayun preset places the second between two piano keys",
    "at": [
-    "genres/tasnif:34 notes(text)"
+    "genres/tasnif:4 map:about"
    ]
   },
   {
@@ -4521,7 +4521,7 @@
    "id": "250e02c41a",
    "text": "This five-note example takes its pitch collection from Mohanam",
    "at": [
-    "genres/varnam:34 notes(text)"
+    "genres/varnam:5 map:about"
    ]
   },
   {
@@ -7409,7 +7409,7 @@
    "id": "3a356a440b",
    "text": "This tonal sketch does not enforce a twelve-tone row",
    "at": [
-    "genres/serial:34 notes(text)"
+    "genres/serial:4 map:about"
    ]
   },
   {
@@ -8611,7 +8611,7 @@
    "id": "450a4a4730",
    "text": "Follow the three registers of the piano. This sketch does not model a complete sonata form",
    "at": [
-    "genres/piano-sonata:34 notes(text)"
+    "genres/piano-sonata:4 map:about"
    ]
   },
   {
@@ -9524,7 +9524,7 @@
    "id": "4d67beb4e8",
    "text": "Listen for the lowered second in the Shur tuning preset",
    "at": [
-    "genres/dastgah:34 notes(text)"
+    "genres/dastgah:5 map:about"
    ]
   },
   {
@@ -12871,7 +12871,7 @@
    "id": "6962767e35",
    "text": "Listen for separate lines. The engine does not yet enforce a fugal exposition",
    "at": [
-    "genres/fugue:34 notes(text)"
+    "genres/fugue:4 map:about"
    ]
   },
   {
@@ -17850,7 +17850,7 @@
    "id": "9417aef8b3",
    "text": "Listen for the two upper parts sharing the pulse. This is a five-note keyboard approximation",
    "at": [
-    "genres/gamelan:34 notes(text)"
+    "genres/gamelan:4 map:about"
    ]
   },
   {
@@ -21600,7 +21600,7 @@
    "id": "b345413eaa",
    "text": "This example uses a lute preset as a stand-in for the pipa",
    "at": [
-    "genres/pipa:33 notes(text)"
+    "genres/pipa:4 map:about"
    ]
   },
   {
@@ -28550,7 +28550,7 @@
    "id": "ed902a09d7",
    "text": "Listen for the guitar against the programmed drums. In Ghanaian hiplife, listen also for how the rapper places words against that pulse.",
    "at": [
-    "genres/hiplife:34 notes(text)"
+    "genres/hiplife:4 map:about"
    ]
   },
   {
@@ -28978,7 +28978,7 @@
    "id": "f13a90f86c",
    "text": "The koto patch stands in for the guqin here",
    "at": [
-    "genres/guqin:33 notes(text)"
+    "genres/guqin:3 map:about"
    ]
   },
   {
