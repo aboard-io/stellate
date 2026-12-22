@@ -1199,7 +1199,7 @@ See also: [`BANK`](words-dsp.md#bank), [`SUM`](words-dsp.md#sum).
 
 ## Related topics
 
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [The effect block](../effects.md)
-- [A sound from four operators](../sound.md)
-- [The filters, one by one](../filters.md)
+- [The sound of a track](../sound.md)
+- [Filters](../filters.md)

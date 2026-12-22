@@ -183,7 +183,7 @@ Commands: [`table.put`](cmd-table.md#table-put).
 ## Related topics
 
 - [The sound of a track](../sound.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Modulation](../modulation.md)
 - [Wave sets](ref-wavetables.md)
 - [Oscillator waves](ref-waves.md)

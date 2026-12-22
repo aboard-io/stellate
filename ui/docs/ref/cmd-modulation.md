@@ -158,7 +158,7 @@ Table: Arguments of env.loop
 | --- | --- | --- | --- | --- | --- |
 | `where` | string | Yes |  |  | `"op"` for the volume envelope of an operator, or `"menv"` for the MOD ENV. |
 | `k` | whole number | Yes |  |  | The operator for `"op"`: 0 for A to 3 for D. With `"menv"`, give 0. |
-| `value` | number | Yes |  |  | `"NONE"` plays it once. `"REPEAT"` goes from the end to the start again. `"ALTERNATE"` goes back and forth. `"HOLD"` waits at the last point. |
+| `value` | string | Yes | NONE, REPEAT, ALTERNATE, HOLD |  | `"NONE"` plays it once. `"REPEAT"` goes from the end to the start again. `"ALTERNATE"` goes back and forth. `"HOLD"` waits at the last point. |
 
 Needs: an envelope that `env.mseg` turned into points.
 
@@ -378,7 +378,7 @@ env.value where="op" k=0 key="a" value=250
 song.tracks[2].patch.ops[0].env.a: was 2, now 250
 ```
 
-See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`op.value`](cmd-op.md#op-value), [A sound from four operators](../sound.md#the-life-of-a-note).
+See also: [`env.mseg`](cmd-modulation.md#env-mseg), [`op.value`](cmd-op.md#op-value), [The sound of a track](../sound.md).
 
 ## filter.lay
 
@@ -473,7 +473,7 @@ song.tracks[2].patch.mod[0].src: was 0, now 16
 and 10 more changes
 ```
 
-See also: [`filter.record`](cmd-modulation.md#filter-record), [`cube.wander`](cmd-op.md#cube-wander), [The filters, one by one](../filters.md).
+See also: [`filter.record`](cmd-modulation.md#filter-record), [`cube.wander`](cmd-op.md#cube-wander), [Filters](../filters.md).
 
 ## lfo.delay
 
@@ -757,7 +757,7 @@ lfo.step k=0 i=12 value=-60
 song.tracks[2].patch.lfo[0].steps[12]: was -99, now -60
 ```
 
-See also: [`lfo.steps`](cmd-modulation.md#lfo-steps), [`lfo.glide`](cmd-modulation.md#lfo-glide), [Modulation](../modulation.md#draw-the-wave).
+See also: [`lfo.steps`](cmd-modulation.md#lfo-steps), [`lfo.glide`](cmd-modulation.md#lfo-glide), [Modulation](../modulation.md).
 
 ## lfo.steps
 
@@ -1184,5 +1184,5 @@ See also: [`mod.modulate`](cmd-modulation.md#mod-modulate), [`mod.via`](cmd-modu
 ## Related topics
 
 - [Modulation](../modulation.md)
-- [A sound from four operators](../sound.md#the-life-of-a-note)
-- [An acid line from nothing](../acid.md)
+- [The sound of a track](../sound.md)
+- [An acid line](../acid.md)

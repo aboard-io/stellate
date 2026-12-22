@@ -869,5 +869,5 @@ See also: [`motion.track`](cmd-motion.md#motion-track), [`motion.ease`](cmd-moti
 
 ## Related topics
 
-- [Scenes, layers and transitions](../video.md)
-- [Pictures that hear the music](../pictures.md)
+- [Video](../video.md)
+- [Pictures](../pictures.md)

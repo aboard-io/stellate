@@ -254,5 +254,6 @@ See also: [`note_rows`](lib-notes.md#note-rows), [`voice`](lib-course.md#voice),
 ## Related topics
 
 - [Notes and the note editor](../notes.md)
-- [Drum kits and pads](../drum-kits.md)
+- [Drum kits](../drum-kits.md)
 - [Rhythm from numbers](../rhythm.md)
+- [Notation in strings](../spl-notation.md)

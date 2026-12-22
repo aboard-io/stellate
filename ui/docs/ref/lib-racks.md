@@ -1072,4 +1072,5 @@ See also: [`env`](lib-racks.md#env), [`function`](lib-west.md#function).
 
 ## Related topics
 
-- [A sound from four operators](../sound.md)
+- [Modular racks](../racks.md)
+- [The sound of a track](../sound.md)

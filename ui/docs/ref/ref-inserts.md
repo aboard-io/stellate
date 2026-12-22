@@ -1493,6 +1493,6 @@ See also: [`DIODE CLIP`](ref-inserts.md#diode-clip), [`FUZZ`](ref-inserts.md#fuz
 
 ## Related topics
 
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [The effect block](../effects.md)
 - [Mixing](../mixing.md)

@@ -445,5 +445,5 @@ See also: [`COPY`](words-note.md#copy), [`MULT`](words-note.md#mult), [`ECHO`](r
 
 ## Related topics
 
-- [Mangles](../mangles.md)
-- [Music that writes itself](../generative.md)
+- [Mangles and transform lanes](../mangles.md)
+- [Generative music](../generative.md)

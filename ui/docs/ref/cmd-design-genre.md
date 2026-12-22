@@ -2736,5 +2736,5 @@ See also: [`design.genre.rows`](cmd-design-genre.md#design-genre-rows).
 ## Related topics
 
 - [Genres and the composer](../genres.md)
-- [Music that writes itself](../generative.md)
+- [Generative music](../generative.md)
 - [Rhythm from numbers](../rhythm.md)

@@ -279,5 +279,5 @@ See also: [`pose`](lib-neon.md#pose), [`glide`](lib-neon.md#glide), [`motion.key
 
 ## Related topics
 
-- [Scenes, layers and transitions](../video.md)
-- [Pictures that hear the music](../pictures.md)
+- [Video](../video.md)
+- [Pictures](../pictures.md)

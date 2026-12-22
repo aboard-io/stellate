@@ -349,7 +349,7 @@ voice.engine value=1
 song.tracks[6].patch.ops[0].engine: was 5, now 1
 ```
 
-See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.style`](cmd-voice.md#voice-style), [Voices and lyrics](../voices.md#another-throat).
+See also: [`voice.singerEngine`](cmd-voice.md#voice-singerengine), [`voice.style`](cmd-voice.md#voice-style), [Voices and lyrics](../voices.md).
 
 ## voice.fine
 

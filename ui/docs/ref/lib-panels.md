@@ -283,4 +283,4 @@ See also: [`roll`](lib-panels.md#roll), [`interval`](lib-pitch.md#interval).
 
 - [Panels and controls](../panels.md)
 - [Notes and the note editor](../notes.md)
-- [Mangles](../mangles.md)
+- [Mangles and transform lanes](../mangles.md)

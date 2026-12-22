@@ -45,6 +45,6 @@ Table: section transitions
 
 ## Related topics
 
-- [The timeline and its rows](../timeline.md)
+- [The timeline](../timeline.md)
 - [Playing live](../live.md)
-- [Aging and loss](../aging.md)
+- [Ageing and loss](../aging.md)

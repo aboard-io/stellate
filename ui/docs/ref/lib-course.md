@@ -443,5 +443,5 @@ See also: [`voice`](lib-course.md#voice), [`pattern.clear`](cmd-pattern.md#patte
 ## Related topics
 
 - [Counterpoint](../counterpoint.md)
-- [How the REPL thinks](../repl.md)
+- [The command line](../repl.md)
 - [SPL, a tour](../spl.md)

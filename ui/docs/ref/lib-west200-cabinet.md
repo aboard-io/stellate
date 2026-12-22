@@ -130,3 +130,7 @@ say len(song.tracks[here.track].inserts)
 ```
 
 See also: [`delay277`](lib-west200-shapers.md#delay277), [`insert.remove`](cmd-insert.md#insert-remove).
+
+## Related topics
+
+- [Modular racks](../racks.md)

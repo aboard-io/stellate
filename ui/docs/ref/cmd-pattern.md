@@ -173,7 +173,7 @@ cell.pad k=0 t=0 pad=3 alone=false
 song.scenes[0].padMute: added [8]
 ```
 
-See also: [`cell.set`](cmd-pattern.md#cell-set), [Drum kits and pads](../drum-kits.md).
+See also: [`cell.set`](cmd-pattern.md#cell-set), [Drum kits](../drum-kits.md).
 
 ## cell.set
 
@@ -692,7 +692,7 @@ song.tracks[3].patterns length: was 1, now 2
 and 1 more changes
 ```
 
-See also: [`phrase.put`](cmd-pattern.md#phrase-put), [`phrase.move`](cmd-pattern.md#phrase-move), [Two tunes at once](../counterpoint.md).
+See also: [`phrase.put`](cmd-pattern.md#phrase-put), [`phrase.move`](cmd-pattern.md#phrase-move), [Counterpoint](../counterpoint.md).
 
 ## phrase.move
 
@@ -761,7 +761,7 @@ phrase.put text="c4 eb g [bb c5]" bar=1
 song.tracks[2].patterns[0].notes length: was 0, now 5
 ```
 
-See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`note.add`](cmd-pattern.md#note-add), [How the REPL thinks](../repl.md).
+See also: [`phrase.move`](cmd-pattern.md#phrase-move), [`phrase.fugue`](cmd-pattern.md#phrase-fugue), [`note.add`](cmd-pattern.md#note-add), [The command line](../repl.md).
 
 ## rhythm.density
 
@@ -862,7 +862,7 @@ rhythm.make x=24 y=127 pad=2
 song.tracks[0].patterns[0].notes length: was 4, now 7
 ```
 
-See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [A sound with three directions](../cubes.md).
+See also: [`rhythm.density`](cmd-pattern.md#rhythm-density), [`rhythm.path`](cmd-pattern.md#rhythm-path), [`rhythm.feel`](cmd-pattern.md#rhythm-feel), [Cubes](../cubes.md).
 
 ## rhythm.path
 
@@ -909,7 +909,7 @@ rhythm.show
 
 The song does not change.
 
-See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [A sound with three directions](../cubes.md).
+See also: [`rhythm.make`](cmd-pattern.md#rhythm-make), [Cubes](../cubes.md).
 
 ## roll.chord
 
@@ -1173,7 +1173,7 @@ step.slide s=1
 song.tracks[1].patterns[0].notes[1].g: was 0, now 1
 ```
 
-See also: [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent), [An acid line from nothing](../acid.md).
+See also: [`step.tie`](cmd-pattern.md#step-tie), [`step.accent`](cmd-pattern.md#step-accent), [An acid line](../acid.md).
 
 ## step.tie
 
@@ -1239,4 +1239,4 @@ See also: [`step.accent`](cmd-pattern.md#step-accent), [`note.add`](cmd-pattern.
 - [Notes and the note editor](../notes.md)
 - [Rhythm from numbers](../rhythm.md)
 - [The timeline](../timeline.md)
-- [Two tunes at once](../counterpoint.md)
+- [Counterpoint](../counterpoint.md)

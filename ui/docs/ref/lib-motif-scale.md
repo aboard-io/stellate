@@ -671,5 +671,5 @@ See also: [`motif_from_stellate`](lib-motif-scale.md#motif-from-stellate), [`not
 ## Related topics
 
 - [Notes and the note editor](../notes.md)
-- [Two tunes at once](../counterpoint.md)
-- [Music that writes itself](../generative.md)
+- [Counterpoint](../counterpoint.md)
+- [Generative music](../generative.md)

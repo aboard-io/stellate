@@ -324,3 +324,7 @@ and 2 more changes
 ```
 
 See also: [`mixercp3`](lib-cabinet-control.md#mixercp3), [`cvmixer256`](lib-west200-control.md#cvmixer256).
+
+## Related topics
+
+- [Modular racks](../racks.md)

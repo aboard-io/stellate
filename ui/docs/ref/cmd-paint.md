@@ -2104,5 +2104,5 @@ See also: [`paint.magnify`](cmd-paint.md#paint-magnify), [`paint.pan`](cmd-paint
 
 ## Related topics
 
-- [Pictures that hear the music](../pictures.md)
-- [Scenes, layers and transitions](../video.md)
+- [Pictures](../pictures.md)
+- [Video](../video.md)

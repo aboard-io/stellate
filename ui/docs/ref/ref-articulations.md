@@ -81,7 +81,7 @@ Table: skin: articulations
 
 | Name | Description |
 | --- | --- |
-| **HEAD PRESSURE** | Presses on the skin of a drum, which changes its pitch and its ring. |
+| **HEAD PRESSURE** | Presses the other hand on the skin of a drum. |
 | **HAND ROLL** | Rolls on the skin with repeated strokes. |
 
 ## loose
@@ -140,5 +140,5 @@ Table: Piano: articulations
 
 ## Related topics
 
-- [Instruments made of parts](../models.md)
-- [A sound from four operators](../sound.md)
+- [Models of instruments](../models.md)
+- [The sound of a track](../sound.md)

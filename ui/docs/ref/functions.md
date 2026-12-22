@@ -1903,5 +1903,8 @@ See also: [`lower`](functions.md#lower), [`trim`](functions.md#trim).
 
 ## Related topics
 
-- [Write a library](../libraries.md)
+- [Types and values](../spl-types.md)
+- [Expressions](../spl-expressions.md)
+- [Error messages](../spl-errors.md)
+- [Writing a library](../libraries.md)
 - [SPL, a tour](../spl.md)

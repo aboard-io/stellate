@@ -295,7 +295,7 @@ drum.length pad=3 value=12
 song.tracks[0].patterns[0].padSteps: added [0,0,0,12,0,0,0,0]
 ```
 
-See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pattern-len), [Drum kits and pads](../drum-kits.md#wheels-of-different-sizes).
+See also: [`drum.hit`](cmd-drum.md#drum-hit), [`pattern.len`](cmd-pattern.md#pattern-len), [Drum kits](../drum-kits.md).
 
 ## drum.pad
 
@@ -346,7 +346,7 @@ drum.sound pad=1
 
 The song does not change.
 
-See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.pad`](cmd-drum.md#drum-pad), [Drum kits and pads](../drum-kits.md#one-pads-sound).
+See also: [`sound.pad`](cmd-sound.md#sound-pad), [`drum.pad`](cmd-drum.md#drum-pad), [Drum kits](../drum-kits.md).
 
 ## drum.velocity
 
@@ -460,7 +460,7 @@ pad.level t=0 pad=1 value=80
 song.tracks[0].kit[1].strip: added a map
 ```
 
-See also: [`pad.pan`](cmd-drum.md#pad-pan), [`pad.mute`](cmd-drum.md#pad-mute), [Drum kits and pads](../drum-kits.md#a-strip-for-each-pad).
+See also: [`pad.pan`](cmd-drum.md#pad-pan), [`pad.mute`](cmd-drum.md#pad-mute), [Drum kits](../drum-kits.md).
 
 ## pad.mute
 
@@ -656,6 +656,6 @@ See also: [`pad.mute`](cmd-drum.md#pad-mute), [`track.solo`](cmd-track.md#track-
 
 ## Related topics
 
-- [Drum kits and pads](../drum-kits.md)
+- [Drum kits](../drum-kits.md)
 - [Rhythm from numbers](../rhythm.md)
 - [Mixing](../mixing.md)

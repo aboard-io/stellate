@@ -7,6 +7,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## Signs and numbers
 
 - [1. The round of chords](../river.md#1-the-round-of-chords), River
+- [1793 dice game](page-band.md#1793-dice-game), The COMPOSE page
 - [2. Drums and a bass that move at different speeds](../river.md#2-drums-and-a-bass-that-move-at-different-speeds), River
 - [3. The call and the answer](../river.md#3-the-call-and-the-answer), River
 - [3d: camera and light](page-vid.md#3d-camera-and-light), The VID page
@@ -20,7 +21,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [A bar of seven](../rhythm.md#a-bar-of-seven), Rhythm from numbers
 - [A bar that you draw](../rhythm.md#a-bar-that-you-draw), Rhythm from numbers
+- [A bass from the chords](../spl-cookbook.md#a-bass-from-the-chords), Recipes
+- [A bass that repeats](../lessons.md#a-bass-that-repeats), Lessons and listening
+- [A bell](../lessons.md#a-bell), Lessons and listening
 - [A big rack](page-design.md#a-big-rack), The DESIGN page
+- [A canon](../spl-cookbook.md#a-canon), Recipes
 - [A choir](../voices.md#a-choir), Voices and lyrics
 - [A chord from one voice](../chips.md#a-chord-from-one-voice), Chip sounds and the music driver
 - [A COMMAND'S ARGUMENTS ARE NAME=VALUE](../spl-errors.md#a-command-s-arguments-are-name-value), Error messages
@@ -29,9 +34,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A copy of a copy](../aging.md#a-copy-of-a-copy), Ageing and loss
 - [A cube](page-cubes.md#a-cube), The CUBES page
 - [A cycle of variations](../panels.md#a-cycle-of-variations), Panels and controls
+- [A drum beat from rows](../spl-cookbook.md#a-drum-beat-from-rows), Recipes
 - [A drum that plays a melody](../drum-kits.md#a-drum-that-plays-a-melody), Drum kits
+- [A Euclidean rhythm](../spl-cookbook.md#a-euclidean-rhythm), Recipes
 - [A file that does not open](../troubleshooting.md#a-file-that-does-not-open), Troubleshooting
 - [A film of three shots](../video.md#a-film-of-three-shots), Video
+- [A filter as a part](../lessons.md#a-filter-as-a-part), Lessons and listening
 - [A first song](../first-song.md)
 - [A first song](../spl.md#a-first-song), SPL, a tour
 - [A formula for each pixel](../spl-pictures.md#a-formula-for-each-pixel), Picture programs
@@ -39,20 +47,26 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A FUNCTION IS MADE AT THE TOP](../spl-errors.md#a-function-is-made-at-the-top), Error messages
 - [A function that calls itself](../spl.md#a-function-that-calls-itself), SPL, a tour
 - [A FUNCTION'S INPUTS ARE NAMES](../spl-errors.md#a-function-s-inputs-are-names), Error messages
+- [A gap and an echo](../lessons.md#a-gap-and-an-echo), Lessons and listening
 - [A gm sound](page-sound.md#a-gm-sound), The SOUND page
 - [A lane's buttons](page-arrange.md#a-lane-s-buttons), The ARRANGE page
 - [A lane's settings](page-notes.md#a-lane-s-settings), The NOTES page
 - [A lane's tools](page-notes.md#a-lane-s-tools), The NOTES page
 - [A larger function](../libraries.md#a-larger-function), Writing a library
+- [A lesson](page-studios.md#a-lesson), The studios
 - [A LIST OF 0 TO 65536](../spl-errors.md#a-list-of-0-to-65536), Error messages
 - [A LIST OF 65536 AT MOST](../spl-errors.md#a-list-of-65536-at-most), Error messages
+- [A list of what a song holds](../spl-cookbook.md#a-list-of-what-a-song-holds), Recipes
 - [A LIST'S PLACES ARE WHOLE NUMBERS](../spl-errors.md#a-list-s-places-are-whole-numbers), Error messages
 - [A loop that writes music](../spl.md#a-loop-that-writes-music), SPL, a tour
 - [A mangle that makes notes](../spl-mangles.md#a-mangle-that-makes-notes), The mangle block
 - [A MAP'S NAMES ARE WORDS OR STRINGS](../spl-errors.md#a-map-s-names-are-words-or-strings), Error messages
+- [A melody by chance in a scale](../spl-cookbook.md#a-melody-by-chance-in-a-scale), Recipes
+- [A melody from note names](../spl-cookbook.md#a-melody-from-note-names), Recipes
 - [A new song in this genre](page-band.md#a-new-song-in-this-genre), The COMPOSE page
 - [A note tool](../panels.md#a-note-tool), Panels and controls
 - [A page that does not start](../troubleshooting.md#a-page-that-does-not-start), Troubleshooting
+- [A part that enters later](../spl-cookbook.md#a-part-that-enters-later), Recipes
 - [A part that is not there](../spl-expressions.md#a-part-that-is-not-there), Expressions
 - [A part's own clock](page-notes.md#a-part-s-own-clock), The NOTES page
 - [A patch instead of a program](../effects.md#a-patch-instead-of-a-program), The effect block
@@ -60,9 +74,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A path through three controls](../modulation.md#a-path-through-three-controls), Modulation
 - [A path's clock](page-cubes.md#a-path-s-clock), The CUBES page
 - [A path's tools](page-cubes.md#a-path-s-tools), The CUBES page
+- [A pattern longer than one bar](../spl-cookbook.md#a-pattern-longer-than-one-bar), Recipes
 - [A picture of the notes](../grand-tour.md#a-picture-of-the-notes), The grand tour
 - [A rack played live](page-sound.md#a-rack-played-live), The SOUND page
 - [A record](../aging.md#a-record), Ageing and loss
+- [A recorded move](page-studios.md#a-recorded-move), The studios
 - [A report on the song](../spl-song.md#a-report-on-the-song), The song in a script
 - [A round](../counterpoint.md#a-round), Counterpoint
 - [A route](page-mod.md#a-route), The MOD page
@@ -71,17 +87,21 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A row of cells](../generative.md#a-row-of-cells), Generative music
 - [A sample in a script](../samples.md#a-sample-in-a-script), Samples
 - [A sample operator](page-sound.md#a-sample-operator), The SOUND page
+- [A scale upwards](../spl-cookbook.md#a-scale-upwards), Recipes
 - [A script and its parts](../spl-grammar.md#a-script-and-its-parts), Grammar
 - [A script for a song](../spl-style.md#a-script-for-a-song), Script style
 - [A script that is refused](../troubleshooting.md#a-script-that-is-refused), Troubleshooting
+- [A shape on the beat](../spl-cookbook.md#a-shape-on-the-beat), Recipes
 - [A singer](../grand-tour.md#a-singer), The grand tour
 - [A song that is missing](../troubleshooting.md#a-song-that-is-missing), Troubleshooting
 - [A song to listen with](../effects.md#a-song-to-listen-with), The effect block
 - [A sound from a formula](../grand-tour.md#a-sound-from-a-formula), The grand tour
-- [A sound with three directions](../cubes.md)
 - [A STRING OF 65536 AT MOST](../spl-errors.md#a-string-of-65536-at-most), Error messages
+- [A sung line](../spl-cookbook.md#a-sung-line), Recipes
 - [A table of what follows](../generative.md#a-table-of-what-follows), Generative music
 - [A table's tools](page-driver.md#a-table-s-tools), The DRIVER page
+- [A theme and its variation](../spl-cookbook.md#a-theme-and-its-variation), Recipes
+- [A to C](../glossary.md#a-to-c), Glossary
 - [A tone from partials](../sound.md#a-tone-from-partials), The sound of a track
 - [A track heading](ref-controls.md#a-track-heading), Controls of the Studio
 - [A tree in four seasons](../tree.md)
@@ -90,7 +110,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A value in place of none](../spl-expressions.md#a-value-in-place-of-none), Expressions
 - [A voice with a band](../voices.md#a-voice-with-a-band), Voices and lyrics
 - [A walk in a scale](../generative.md#a-walk-in-a-scale), Generative music
-- [A walk through it](../cubes.md#a-walk-through-it), A sound with three directions
+- [A walk through it](../cubes.md#a-walk-through-it), Cubes
 - [A wave drawn in steps](../modulation.md#a-wave-drawn-in-steps), Modulation
 - [A wave from numbers](../sound.md#a-wave-from-numbers), The sound of a track
 - [A wave that repeats](../modulation.md#a-wave-that-repeats), Modulation
@@ -100,12 +120,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [About](page-genre.md#about), The GENRE DESIGN page
 - [About this manual](../about-manual.md)
 - [ACID](ref-mangles.md#acid), Mangles
+- [Add](page-chip.md#add), The CHIP page
 - [ADD](ref-operators.md#add), Operators
 - [Add " at the end of the text](../spl-errors.md#add-at-the-end-of-the-text), Error messages
 - [Add ) to close (](../spl-errors.md#add-to-close), Error messages
 - [Add a middle section](../play-minuet.md#add-a-middle-section), Follow along: Minuet
 - [Add a power chord](../play-rock.md#add-a-power-chord), Follow along: Rock
-- [Add a track](page-machine.md#add-a-track), The machine
 - [Add a watch step](../spl-errors.md#add-a-watch-step), Error messages
 - [Add drums and a second line](../acid.md#add-drums-and-a-second-line), An acid line
 - [Add slides and accents](../acid.md#add-slides-and-accents), An acid line
@@ -119,6 +139,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Adding a mangle on the command line](../mangles.md#adding-a-mangle-on-the-command-line), Mangles and transform lanes
 - [Adding a ready-made backdrop](page-vid.md#adding-a-ready-made-backdrop), The VID page
 - [Adding a scene](../video.md#adding-a-scene), Video
+- [Adding a track](page-machine.md#adding-a-track), The machine
 - [Adding a transition](../timeline.md#adding-a-transition), The timeline
 - [Adding a transition](page-arrange.md#adding-a-transition), The ARRANGE page
 - [Adding a variation to a tune](page-genre.md#adding-a-variation-to-a-tune), The GENRE DESIGN page
@@ -132,6 +153,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Adding one of the effects to a track](page-doomed.md#adding-one-of-the-effects-to-a-track), The karaoke effects
 - [Adding reverb to a track](page-mix.md#adding-reverb-to-a-track), The MIX page
 - [Adding the bass and the chords in SPL](../first-song.md#adding-the-bass-and-the-chords-in-spl), A first song
+- [Adding the General MIDI sounds](page-memory.md#adding-the-general-midi-sounds), The MEMORY page
 - [Adding vibrato](page-mod.md#adding-vibrato), The MOD page
 - [Adding vibrato to a lead](page-driver.md#adding-vibrato-to-a-lead), The DRIVER page
 - [Additive](ref-wavetables.md#additive), Wave sets
@@ -146,6 +168,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [AMP](ref-inserts.md#amp), Insert effects
 - [An acid line](../acid.md)
 - [An ad](page-vid.md#an-ad), The VID page
+- [An echo made of notes](../spl-cookbook.md#an-echo-made-of-notes), Recipes
 - [An effect of your own](../grand-tour.md#an-effect-of-your-own), The grand tour
 - [An envelope on the filter](../modulation.md#an-envelope-on-the-filter), Modulation
 - [An expression as a statement](../spl-statements.md#an-expression-as-a-statement), Statements
@@ -153,12 +176,16 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [An expression with a control](../spl-expressions.md#an-expression-with-a-control), Expressions
 - [An fm voice](page-sound.md#an-fm-voice), The SOUND page
 - [An instrument made of parts](../grand-tour.md#an-instrument-made-of-parts), The grand tour
+- [An open studio](page-studios.md#an-open-studio), The studios
 - [Analysis](../song-format.md#analysis), The song format
 - [Animate](page-paint.md#animate), The Paint a picture that plays page
 - [Anywhere in the Studio](ref-keys.md#anywhere-in-the-studio), Keyboard shortcuts
+- [Archive](page-memory.md#archive), The MEMORY page
 - [arco](ref-articulations.md#arco), Articulations
 - [Arithmetic](../spl-expressions.md#arithmetic), Expressions
 - [ARP](ref-mangles.md#arp), Mangles
+- [Arp, pitch, vol, duty and noise](page-chip.md#arp-pitch-vol-duty-and-noise), The CHIP page
+- [Arpeggios](../spl-cookbook.md#arpeggios), Recipes
 - [Arrangement commands](cmd-arrange.md)
 - [Articulations](ref-articulations.md)
 - [As spl](page-design.md#as-spl), The DESIGN page
@@ -207,11 +234,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Broadcast playlist](page-vid.md#broadcast-playlist), The VID page
 - [Brushes and draw mode](page-paint.md#brushes-and-draw-mode), The Paint a picture that plays page
 - [Build on it](../libraries.md#build-on-it), Writing a library
-- [Build your own](../cubes.md#build-your-own), A sound with three directions
+- [Build your own](../cubes.md#build-your-own), Cubes
 - [Building a library](../libraries.md#building-a-library), Writing a library
 - [Building a loop](page-audio.md#building-a-loop), The AUDIO page
 - [Building a sound in a rack](page-design.md#building-a-sound-in-a-rack), The DESIGN page
-- [Building a studio](page-studios.md#building-a-studio), The studios
+- [Building a studio from parts](page-studios.md#building-a-studio-from-parts), The studios
 - [Building a wave from harmonics](page-table.md#building-a-wave-from-harmonics), The CUBE page
 - [Building an arpeggio by hand](page-driver.md#building-an-arpeggio-by-hand), The DRIVER page
 - [Building an instrument from parts](../models.md#building-an-instrument-from-parts), Models of instruments
@@ -228,18 +255,20 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## C
 
-- [Call and response](page-studios.md#call-and-response), The studios
+- [Call & response](page-studios.md#call-response), The studios
 - [CALL RUNS NO FUNCTION THAT RUNS A COMMAND: F](../spl-errors.md#call-runs-no-function-that-runs-a-command-f), Error messages
 - [CALL WANTS A FUNCTION](../spl-errors.md#call-wants-a-function), Error messages
 - [CALL WANTS A FUNCTION'S NAME, NOT X](../spl-errors.md#call-wants-a-function-s-name-not-x), Error messages
 - [Calls](../spl-expressions.md#calls), Expressions
 - [CALLS 256 DEEP AT MOST](../spl-errors.md#calls-256-deep-at-most), Error messages
+- [Capturing a melody from the garden](page-studios.md#capturing-a-melody-from-the-garden), The studios
 - [Cartridge and disk](page-vid.md#cartridge-and-disk), The VID page
 - [Cells in this manual](../spl-tools.md#cells-in-this-manual), Tools
 - [Chain](page-mix.md#chain), The MIX page
 - [Chance](../spl-mangles.md#chance), The mangle block
 - [Chance](../spl.md#chance), SPL, a tour
 - [Chance](page-genre.md#chance), The GENRE DESIGN page
+- [Chance and form](../spl-cookbook.md#chance-and-form), Recipes
 - [Chance and seeds](../generative.md#chance-and-seeds), Generative music
 - [Chance inside a pattern](../generative.md#chance-inside-a-pattern), Generative music
 - [Change one clip](../spl-pictures.md#change-one-clip), Picture programs
@@ -250,6 +279,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Changing a model in the full machine](../models.md#changing-a-model-in-the-full-machine), Models of instruments
 - [Changing a script](../spl-tools.md#changing-a-script), Tools
 - [Changing a set of the library](page-table.md#changing-a-set-of-the-library), The CUBE page
+- [Changing a sound while it plays](page-machine.md#changing-a-sound-while-it-plays), The machine
 - [Changing notes](../panels.md#changing-notes), Panels and controls
 - [Changing notes by a rule](../notes.md#changing-notes-by-a-rule), Notes and the note editor
 - [Changing notes that are there](../repl.md#changing-notes-that-are-there), The command line
@@ -273,10 +303,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [CHAOS](ref-operators.md#chaos), Operators
 - [Character](ref-filters.md#character), Filters
 - [Characters and lines](../spl-lexical.md#characters-and-lines), Lexical structure
+- [Check the input](../spl-cookbook.md#check-the-input), Recipes
 - [Check the value of X](../spl-errors.md#check-the-value-of-x), Error messages
 - [Checking a wide track in mono](page-doomed.md#checking-a-wide-track-in-mono), The karaoke effects
 - [Checking of arguments](../spl-commands.md#checking-of-arguments), Commands in a script
 - [Checking scripts after an update](../spl-stability.md#checking-scripts-after-an-update), Stability and versions
+- [Checking that a song works without the card](page-memory.md#checking-that-a-song-works-without-the-card), The MEMORY page
 - [Checking the collection](../spl-tools.md#checking-the-collection), Tools
 - [Checking the mix in mono](page-mix.md#checking-the-mix-in-mono), The MIX page
 - [Checking the rules](../counterpoint.md#checking-the-rules), Counterpoint
@@ -287,7 +319,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chip tricks](page-driver.md#chip-tricks), The DRIVER page
 - [Chips](ref-filters.md#chips), Filters
 - [CHOIR](ref-destinations.md#choir), Modulation destinations
+- [Choose a sound by a slider](../spl-cookbook.md#choose-a-sound-by-a-slider), Recipes
 - [Choose six steps for the bass](../play-acid.md#choose-six-steps-for-the-bass), Follow along: Acid house
+- [Choosing a cube and moving the point](../cubes.md#choosing-a-cube-and-moving-the-point), Cubes
 - [Choosing a kit](../drum-kits.md#choosing-a-kit), Drum kits
 - [Choosing a larger card](../memory.md#choosing-a-larger-card), Memory and the budget
 - [Choosing a model as a preset](../models.md#choosing-a-model-as-a-preset), Models of instruments
@@ -302,7 +336,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Choosing what a track shows](../timeline.md#choosing-what-a-track-shows), The timeline
 - [Choosing where a command works](../repl.md#choosing-where-a-command-works), The command line
 - [Chop](page-sample.md#chop), The SAMPLE page
-- [Chop a break into drum and bass](page-studios.md#chop-a-break-into-drum-and-bass), The studios
 - [CHOPPER](ref-inserts.md#chopper), Insert effects
 - [Chord](../song-format.md#chord), The song format
 - [CHORD](ref-mangles.md#chord), Mangles
@@ -314,6 +347,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Chords](page-arrange.md#chords), The ARRANGE page
 - [Chords and tuning](../limits.md#chords-and-tuning), Limits
 - [Chords and voices](../chords.md)
+- [Chords from symbols](../spl-cookbook.md#chords-from-symbols), Recipes
+- [Chords that move little](../spl-cookbook.md#chords-that-move-little), Recipes
 - [Chorus and width](../effects-rack.md#chorus-and-width), The effects rack
 - [Classic](ref-filters.md#classic), Filters
 - [Clearing a part of the song](page-files.md#clearing-a-part-of-the-song), The FILES page
@@ -353,8 +388,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Compose from a genre](ref-controls.md#compose-from-a-genre), Controls of the Studio
 - [Compressing a drum track in three bands](page-library.md#compressing-a-drum-track-in-three-bands), The library effects
 - [COMPRESSOR](ref-inserts.md#compressor), Insert effects
+- [Computer keys](page-machine.md#computer-keys), The machine
 - [Conditions](../spl.md#conditions), SPL, a tour
 - [Connecting two nodes](page-design.md#connecting-two-nodes), The DESIGN page
+- [Console](page-machine.md#console), The machine
 - [contact](ref-articulations.md#contact), Articulations
 - [CONTINUE OUTSIDE A LOOP](../spl-errors.md#continue-outside-a-loop), Error messages
 - [Continuing a statement on the next line](../spl-lexical.md#continuing-a-statement-on-the-next-line), Lexical structure
@@ -365,6 +402,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Controls on a design](../panels.md#controls-on-a-design), Panels and controls
 - [Controls on a picture](../panels.md#controls-on-a-picture), Panels and controls
 - [Controls on a picture](../spl-pictures.md#controls-on-a-picture), Picture programs
+- [Controls on every page](page-machine.md#controls-on-every-page), The machine
 - [Controls that depend on a choice](../panels.md#controls-that-depend-on-a-choice), Panels and controls
 - [Conventions](../about-manual.md#conventions), About this manual
 - [Conversion](../spl-types.md#conversion), Types and values
@@ -377,23 +415,28 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Copying a song as a script](../exporting.md#copying-a-song-as-a-script), Exporting
 - [Copying and sharing](../spl-types.md#copying-and-sharing), Types and values
 - [Correcting a voice to the key of the song](page-doomed.md#correcting-a-voice-to-the-key-of-the-song), The karaoke effects
+- [Count the notes of each pitch](../spl-cookbook.md#count-the-notes-of-each-pitch), Recipes
 - [Counterpoint](../counterpoint.md)
 - [Courses](page-machine.md#courses), The machine
+- [Cpu](page-memory.md#cpu), The MEMORY page
 - [CRUSHER](ref-effects.md#crusher), Send effects
 - [CRUSHER](ref-inserts.md#crusher), Insert effects
 - [Cube](page-chip.md#cube), The CHIP page
 - [Cube](page-table.md#cube), The CUBE page
 - [Cube](ref-wavetables.md#cube), Wave sets
+- [Cubes](../cubes.md)
 - [Cue](../song-format.md#cue), The song format
 - [Cues](../video.md#cues), Video
 - [Cues](page-vid.md#cues), The VID page
-- [Cut a sound up and put it back in another order](page-studios.md#cut-a-sound-up-and-put-it-back-in-another-order), The studios
 - [Cut, dissolve and wipe](page-vid.md#cut-dissolve-and-wipe), The VID page
+- [Cutting a recording and changing its order](page-studios.md#cutting-a-recording-and-changing-its-order), The studios
 - [Cutting a sample into slices](../samples.md#cutting-a-sample-into-slices), Samples
+- [Cutting and splicing](page-studios.md#cutting-and-splicing), The studios
 - [Cycle](page-paint.md#cycle), The Paint a picture that plays page
 
 ## D
 
+- [D to G](../glossary.md#d-to-g), Glossary
 - [Dac](page-sound.md#dac), The SOUND page
 - [DAC](ref-destinations.md#dac), Modulation destinations
 - [damped](ref-articulations.md#damped), Articulations
@@ -402,8 +445,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [DEF WANTS A NAME](../spl-errors.md#def-wants-a-name), Error messages
 - [Delay and depth](page-mod.md#delay-and-depth), The MOD page
 - [Deleting a saved song](page-files.md#deleting-a-saved-song), The FILES page
-- [Describe a studio](page-studios.md#describe-a-studio), The studios
 - [Describe the clocks](../clocks.md#describe-the-clocks), The clock shop
+- [Describing a studio](page-studios.md#describing-a-studio), The studios
 - [Design commands](cmd-design.md)
 - [Design, effect and own wipe](page-vid.md#design-effect-and-own-wipe), The VID page
 - [Details at the top of a file](../spl-blocks.md#details-at-the-top-of-a-file), Blocks and other programs
@@ -413,17 +456,19 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Diode clip](page-library.md#diode-clip), The library effects
 - [DIODE CLIP](ref-inserts.md#diode-clip), Insert effects
 - [Disk box](page-files.md#disk-box), The FILES page
+- [Display settings](page-machine.md#display-settings), The machine
 - [Dissolving from one scene to the next](page-vid.md#dissolving-from-one-scene-to-the-next), The VID page
 - [Distortion](../effects-rack.md#distortion), The effects rack
 - [Dither and bits](page-mix.md#dither-and-bits), The MIX page
 - [DIVIDED BY 0](../spl-errors.md#divided-by-0), Error messages
 - [Divisions of an LFO](ref-lfo.md#divisions-of-an-lfo), LFO shapes and rates
+- [Dj decks](page-studios.md#dj-decks), The studios
+- [Doing a lesson](../studios.md#doing-a-lesson), Studios and rooms
 - [Doing an exercise](../counterpoint.md#doing-an-exercise), Counterpoint
 - [DOUBLER](ref-inserts.md#doubler), Insert effects
-- [Drag through one](../cubes.md#drag-through-one), A sound with three directions
+- [Drag through one](../cubes.md#drag-through-one), Cubes
 - [Dragging things](../making-changes.md#dragging-things), Making changes
 - [Draw](page-table.md#draw), The CUBE page
-- [Draw an icon](page-machine.md#draw-an-icon), The machine
 - [Draw one mark](../play-mirror.md#draw-one-mark), Follow along: One picture
 - [Draw the clocks](../clocks.md#draw-the-clocks), The clock shop
 - [Draw the reflection later](../play-mirror.md#draw-the-reflection-later), Follow along: One picture
@@ -433,6 +478,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Drawing a filter sweep](page-notes.md#drawing-a-filter-sweep), The NOTES page
 - [Drawing a path through a wave cube](page-cubes.md#drawing-a-path-through-a-wave-cube), The CUBES page
 - [Drawing a picture for a layer](page-paint.md#drawing-a-picture-for-a-layer), The Paint a picture that plays page
+- [Drawing a wave](page-chip.md#drawing-a-wave), The CHIP page
 - [Drawing a wavetable](page-table.md#drawing-a-wavetable), The CUBE page
 - [Drawing an LFO](page-mod.md#drawing-an-lfo), The MOD page
 - [Drawing automation](page-arrange.md#drawing-automation), The ARRANGE page
@@ -464,10 +510,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## E
 
+- [Ear training, mix, chords and form](page-studios.md#ear-training-mix-chords-and-form), The studios
 - [Echo](../effects-rack.md#echo), The effects rack
 - [ECHO](ref-effects.md#echo), Send effects
 - [ECHO](ref-inserts.md#echo), Insert effects
 - [ECHO](ref-mangles.md#echo), Mangles
+- [Edit icon](page-machine.md#edit-icon), The machine
 - [Edit scene and linked clips](page-vid.md#edit-scene-and-linked-clips), The VID page
 - [Effect preview](page-design.md#effect-preview), The DESIGN page
 - [Effect, trim and cube](page-audio.md#effect-trim-and-cube), The AUDIO page
@@ -510,6 +558,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Euclidean rhythms](../spl-notation.md#euclidean-rhythms), Notation in strings
 - [EXCITER](ref-inserts.md#exciter), Insert effects
 - [Expand the choir](page-sound.md#expand-the-choir), The SOUND page
+- [Expanded](page-memory.md#expanded), The MEMORY page
 - [Expected watch here](../spl-errors.md#expected-watch-here), Error messages
 - [Experimental](ref-filters.md#experimental), Filters
 - [Exporting](../exporting.md)
@@ -519,8 +568,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## F
 
 - [F TAKES 2, GOT 1](../spl-errors.md#f-takes-2-got-1), Error messages
+- [Fade a track in](../spl-cookbook.md#fade-a-track-in), Recipes
 - [Fail](../spl-statements.md#fail), Statements
-- [Fake a chord with a fast arp](page-chip.md#fake-a-chord-with-a-fast-arp), The CHIP page
 - [Fewer bits and samples](../aging.md#fewer-bits-and-samples), Ageing and loss
 - [Files in the full machine](../files.md#files-in-the-full-machine), Songs and files
 - [FILL GOES 32 DEEP AT MOST](../spl-errors.md#fill-goes-32-deep-at-most), Error messages
@@ -532,8 +581,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters](ref-filters.md)
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
-- [Find a song you heard before](page-band.md#find-a-song-you-heard-before), The COMPOSE page
-- [Find what makes the sound click](page-memory.md#find-what-makes-the-sound-click), The MEMORY page
+- [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
 - [Finding a pattern](../spl-song.md#finding-a-pattern), The song in a script
 - [Finding a problem](../troubleshooting.md#finding-a-problem), Troubleshooting
@@ -542,6 +590,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Finding a subject](../about-manual.md#finding-a-subject), About this manual
 - [Finding a track](../spl-song.md#finding-a-track), The song in a script
 - [Finding and opening an item](../library.md#finding-and-opening-an-item), The Library
+- [Finding the cause of a click](page-memory.md#finding-the-cause-of-a-click), The MEMORY page
+- [Finding what a control does](page-machine.md#finding-what-a-control-does), The machine
+- [Finding what fills the memory](page-memory.md#finding-what-fills-the-memory), The MEMORY page
 - [Finding what moves](../scores.md#finding-what-moves), Taking scores apart
 - [Finding what takes the most](../memory.md#finding-what-takes-the-most), Memory and the budget
 - [Finishing on the master](../mixing.md#finishing-on-the-master), Mixing
@@ -561,13 +612,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [FM4](ref-operators.md#fm4), Operators
 - [FM6](ref-operators.md#fm6), Operators
 - [Fold, chords and scale](page-notes.md#fold-chords-and-scale), The NOTES page
+- [Follow](page-machine.md#follow), The machine
 - [FOLLOW](ref-mangles.md#follow), Mangles
-- [Follow a mark](page-machine.md#follow-a-mark), The machine
 - [Follow along: Acid house](../play-acid.md)
 - [Follow along: Minuet](../play-minuet.md)
 - [Follow along: One picture](../play-mirror.md)
 - [Follow along: Rock](../play-rock.md)
 - [Follow along: The return](../play-return.md)
+- [Following a lesson](page-studios.md#following-a-lesson), The studios
 - [Following a path](../spl-pictures.md#following-a-path), Picture programs
 - [Following the chords](../mangles.md#following-the-chords), Mangles and transform lanes
 - [For](../spl-statements.md#for), Statements
@@ -597,6 +649,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Functions of an effect](../effects.md#functions-of-an-effect), The effect block
 - [Functions that call themselves](../spl-functions.md#functions-that-call-themselves), Functions
 - [Functions that run commands](../spl-functions.md#functions-that-run-commands), Functions
+- [Fux](page-studios.md#fux), The studios
 - [FUZZ](ref-inserts.md#fuzz), Insert effects
 
 ## G
@@ -607,9 +660,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Generative music](../generative.md)
 - [Genre design commands](cmd-design-genre.md)
 - [Genres and the composer](../genres.md)
-- [Get a new song to start from](page-band.md#get-a-new-song-to-start-from), The COMPOSE page
 - [Getting a quick mix](page-mix.md#getting-a-quick-mix), The MIX page
-- [Give the singer your own words](page-band.md#give-the-singer-your-own-words), The COMPOSE page
+- [Getting the same song again](page-band.md#getting-the-same-song-again), The COMPOSE page
 - [Give tutorial a name and an options map](../spl-errors.md#give-tutorial-a-name-and-an-options-map), Error messages
 - [Give watch a name and an options map](../spl-errors.md#give-watch-a-name-and-an-options-map), Error messages
 - [Giving a section another sound](page-sound.md#giving-a-section-another-sound), The SOUND page
@@ -619,7 +671,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Giving part of a pattern several versions](../notes.md#giving-part-of-a-pattern-several-versions), Notes and the note editor
 - [Giving the chorus its own chords](page-chords.md#giving-the-chorus-its-own-chords), The CHORDS page
 - [Giving the parts to other instruments](../scores.md#giving-the-parts-to-other-instruments), Taking scores apart
+- [Giving the singer your words](page-band.md#giving-the-singer-your-words), The COMPOSE page
 - [Glide, accent and level](page-sound.md#glide-accent-and-level), The SOUND page
+- [Glossary](../glossary.md)
+- [Gm](page-memory.md#gm), The MEMORY page
 - [Going back](../files.md#going-back), Songs and files
 - [Grammar](../spl-grammar.md)
 - [Granular](page-library.md#granular), The library effects
@@ -636,26 +691,30 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## H
 
+- [H to L](../glossary.md#h-to-l), Glossary
 - [HALL](ref-effects.md#hall), Send effects
 - [HALL](ref-inserts.md#hall), Insert effects
 - [Hall 16](page-library.md#hall-16), The library effects
 - [HALL 16](ref-inserts.md#hall-16), Insert effects
 - [hand](ref-articulations.md#hand), Articulations
 - [Hand transition](../song-format.md#hand-transition), The song format
+- [Harmonic subway](page-studios.md#harmonic-subway), The studios
 - [Harmonics](page-table.md#harmonics), The CUBE page
 - [HARMONIZER](ref-effects.md#harmonizer), Send effects
 - [HARMONIZER](ref-inserts.md#harmonizer), Insert effects
+- [Harmony](../spl-cookbook.md#harmony), Recipes
 - [HARMONY](ref-mangles.md#harmony), Mangles
+- [Hats that are not all alike](../spl-cookbook.md#hats-that-are-not-all-alike), Recipes
 - [Hear](page-design.md#hear), The DESIGN page
-- [Hear a tape loop](page-studios.md#hear-a-tape-loop), The studios
 - [Hear it and save](page-genre.md#hear-it-and-save), The GENRE DESIGN page
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library
 - [Hearing two notes beat](../tunings.md#hearing-two-notes-beat), Tunings and scales
-- [Help and the tutorials](page-machine.md#help-and-the-tutorials), The machine
-- [Hold a note at the release point](page-chip.md#hold-a-note-at-the-release-point), The CHIP page
+- [Help and tutorials](page-machine.md#help-and-tutorials), The machine
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
 - [Holding a moment of a track](page-library.md#holding-a-moment-of-a-track), The library effects
+- [Holding a note at a tick](page-chip.md#holding-a-note-at-a-tick), The CHIP page
 - [Holding a pedal](page-chords.md#holding-a-pedal), The CHORDS page
+- [Holding a section](../live.md#holding-a-section), Playing live
 - [How a picture is measured](../pictures.md#how-a-picture-is-measured), Pictures
 - [How a script is run](../spl.md#how-a-script-is-run), SPL, a tour
 - [How a script runs](../spl-evaluation.md)
@@ -692,6 +751,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## J
 
+- [Jam room](page-studios.md#jam-room), The studios
 - [JOIN](ref-mangles.md#join), Mangles
 - [JOIN WANTS A LIST](../spl-errors.md#join-wants-a-list), Error messages
 
@@ -701,8 +761,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Keep only tutorial and watch calls in this file](../spl-errors.md#keep-only-tutorial-and-watch-calls-in-this-file), Error messages
 - [Keeping a sequence for other songs](page-chords.md#keeping-a-sequence-for-other-songs), The CHORDS page
 - [Keeping something you played](page-sample.md#keeping-something-you-played), The SAMPLE page
+- [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Key zone](../song-format.md#key-zone), The song format
 - [Key zones](page-mix.md#key-zones), The MIX page
+- [Keyboard](page-machine.md#keyboard), The machine
 - [Keyboard shortcuts](ref-keys.md)
 - [Keys of the SYSTEM page](../spl-tools.md#keys-of-the-system-page), Tools
 - [KEYS WANTS A MAP](../spl-errors.md#keys-wants-a-map), Error messages
@@ -723,11 +785,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Laugh track](page-doomed.md#laugh-track), The karaoke effects
 - [LAUGH TRACK](ref-inserts.md#laugh-track), Insert effects
 - [Layer](../song-format.md#layer), The song format
+- [Layers, as a looper makes them](../live.md#layers-as-a-looper-makes-them), Playing live
 - [Layout](../spl-style.md#layout), Script style
-- [Learn to beatmatch](page-studios.md#learn-to-beatmatch), The studios
+- [Leaving out a player](page-band.md#leaving-out-a-player), The COMPOSE page
 - [Leaving the console](../access.md#leaving-the-console), Using STELLATE by keyboard
 - [Lesson commands](cmd-lesson.md)
 - [Lessons](../libraries.md#lessons), Writing a library
+- [Lessons and listening](../lessons.md)
 - [Let](../spl-statements.md#let), Statements
 - [LET WANTS =](../spl-errors.md#let-wants), Error messages
 - [LET WANTS A NAME](../spl-errors.md#let-wants-a-name), Error messages
@@ -774,10 +838,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Loop](page-chords.md#loop), The CHORDS page
 - [Loop](page-machine.md#loop), The machine
 - [Loop settings](page-audio.md#loop-settings), The AUDIO page
-- [Loop, rel, mode](page-chip.md#loop-rel-mode), The CHIP page
+- [Loop, rel and mode](page-chip.md#loop-rel-and-mode), The CHIP page
 - [Looper, tape and deck commands](cmd-loop.md)
 - [Loops](../spl.md#loops), SPL, a tour
-- [Loops and tools](page-studios.md#loops-and-tools), The studios
 - [loose](ref-articulations.md#loose), Articulations
 - [Loss loop](../song-format.md#loss-loop), The song format
 - [Loss studio](page-audio.md#loss-studio), The AUDIO page
@@ -787,15 +850,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## M
 
+- [M to O](../glossary.md#m-to-o), Glossary
 - [Machine](../song-format.md#machine), The song format
 - [Macros](page-chip.md#macros), The CHIP page
 - [Magnify](page-paint.md#magnify), The Paint a picture that plays page
 - [Mail echo](page-doomed.md#mail-echo), The karaoke effects
 - [MAIL ECHO](ref-inserts.md#mail-echo), Insert effects
-- [Make a chip snare](page-chip.md#make-a-chip-snare), The CHIP page
-- [Make a song without a singer, or shorter](page-band.md#make-a-song-without-a-singer-or-shorter), The COMPOSE page
-- [Make a track follow the chords](page-machine.md#make-a-track-follow-the-chords), The machine
-- [Make room for long samples](page-memory.md#make-room-for-long-samples), The MEMORY page
+- [Make room for the kick](../spl-cookbook.md#make-room-for-the-kick), Recipes
 - [Make the backbeat](../play-rock.md#make-the-backbeat), Follow along: Rock
 - [Make the beat](../play-acid.md#make-the-beat), Follow along: Acid house
 - [Make the clocks tick](../clocks.md#make-the-clocks-tick), The clock shop
@@ -804,6 +865,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Make the wheels](../night-train.md#make-the-wheels), Night train
 - [Making a beat in SPL](../first-song.md#making-a-beat-in-spl), A first song
 - [Making a canon](../scores.md#making-a-canon), Taking scores apart
+- [Making a cube from a sound](../cubes.md#making-a-cube-from-a-sound), Cubes
+- [Making a drum from noise](page-chip.md#making-a-drum-from-noise), The CHIP page
 - [Making a drum from waves](page-driver.md#making-a-drum-from-waves), The DRIVER page
 - [Making a drum kit from a break](page-sample.md#making-a-drum-kit-from-a-break), The SAMPLE page
 - [Making a Euclidean rhythm](../rhythm.md#making-a-euclidean-rhythm), Rhythm from numbers
@@ -822,8 +885,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a song with no page](../access.md#making-a-song-with-no-page), Using STELLATE by keyboard
 - [Making a sound darker](page-sound.md#making-a-sound-darker), The SOUND page
 - [Making a sound drift](page-cubes.md#making-a-sound-drift), The CUBES page
+- [Making a studio from parts](../studios.md#making-a-studio-from-parts), Studios and rooms
 - [Making a SUB](../notes.md#making-a-sub), Notes and the note editor
 - [Making a track follow the chords](page-chords.md#making-a-track-follow-the-chords), The CHORDS page
+- [Making a track follow the chords](page-machine.md#making-a-track-follow-the-chords), The machine
 - [Making a track sing](page-sound.md#making-a-track-sing), The SOUND page
 - [Making a tremolo from a script](page-design.md#making-a-tremolo-from-a-script), The DESIGN page
 - [Making a tuning from text](../tunings.md#making-a-tuning-from-text), Tunings and scales
@@ -837,9 +902,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making changes](../making-changes.md)
 - [Making every song rise to its end](page-genre.md#making-every-song-rise-to-its-end), The GENRE DESIGN page
 - [Making harder notes brighter](page-mod.md#making-harder-notes-brighter), The MOD page
+- [Making room for long samples](page-memory.md#making-room-for-long-samples), The MEMORY page
 - [Making the bass give way to the kick](page-mix.md#making-the-bass-give-way-to-the-kick), The MIX page
 - [Making the form in SPL](../first-song.md#making-the-form-in-spl), A first song
 - [Making the form of the song](../first-song.md#making-the-form-of-the-song), A first song
+- [Making the point move](../cubes.md#making-the-point-move), Cubes
 - [Making the tone move on each note](page-table.md#making-the-tone-move-on-each-note), The CUBE page
 - [Mangle](../song-format.md#mangle), The song format
 - [Mangle](page-vid.md#mangle), The VID page
@@ -860,8 +927,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Master eq, listen](page-mix.md#master-eq-listen), The MIX page
 - [Master strip](../song-format.md#master-strip), The song format
 - [Measuring which distances fit](../scores.md#measuring-which-distances-fit), Taking scores apart
+- [Melody](page-studios.md#melody), The studios
 - [Memory and the budget](../memory.md)
 - [Memory for recordings](../memory.md#memory-for-recordings), Memory and the budget
+- [Memory, cpu and system](page-memory.md#memory-cpu-and-system), The MEMORY page
 - [Menus](../making-changes.md#menus), Making changes
 - [Messages of the transition editor](../spl-errors.md#messages-of-the-transition-editor), Error messages
 - [Messages that are read](../midi.md#messages-that-are-read), MIDI
@@ -869,6 +938,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Messages without an example](../spl-errors.md#messages-without-an-example), Error messages
 - [Meter](../song-format.md#meter), The song format
 - [Meter](../spl-time.md#meter), Time in a script
+- [Metronome, fill and undo](page-machine.md#metronome-fill-and-undo), The machine
 - [MIDI](../limits.md#midi), Limits
 - [MIDI](../midi.md)
 - [Midi out](page-mix.md#midi-out), The MIX page
@@ -877,13 +947,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Mistakes](../spl.md#mistakes), SPL, a tour
 - [Mix](page-vid.md#mix), The VID page
 - [Mix](ref-repl.md#mix), REPL commands
-- [Mix from one record to the next](page-studios.md#mix-from-one-record-to-the-next), The studios
 - [Mix it into this song](page-band.md#mix-it-into-this-song), The COMPOSE page
 - [Mix or step](page-cubes.md#mix-or-step), The CUBES page
 - [Mixer and effects](../limits.md#mixer-and-effects), Limits
 - [Mixer commands](cmd-mix.md)
 - [Mixing](../mixing.md)
+- [Mixing from one song to another](page-studios.md#mixing-from-one-song-to-another), The studios
 - [Mixing the pads](../drum-kits.md#mixing-the-pads), Drum kits
+- [Mixing two songs on the decks](../live.md#mixing-two-songs-on-the-decks), Playing live
 - [Mod envelope](page-mod.md#mod-envelope), The MOD page
 - [Mod matrix](page-mod.md#mod-matrix), The MOD page
 - [Models of instruments](../models.md)
@@ -911,11 +982,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Motion: the pose](page-vid.md#motion-the-pose), The VID page
 - [Motion: the scene](page-vid.md#motion-the-scene), The VID page
 - [Motion: the shapes](page-vid.md#motion-the-shapes), The VID page
+- [Move everything to another key](../spl-cookbook.md#move-everything-to-another-key), Recipes
 - [Move the filter](../play-acid.md#move-the-filter), Follow along: Acid house
 - [Move the song](page-chords.md#move-the-song), The CHORDS page
 - [Movement](../effects-rack.md#movement), The effects rack
 - [Moving a delay without a click](../effects.md#moving-a-delay-without-a-click), The effect block
 - [Moving a song between a phone and a computer](../phone.md#moving-a-song-between-a-phone-and-a-computer), STELLATE on a phone
+- [Moving a value over time](page-machine.md#moving-a-value-over-time), The machine
 - [Moving about with a finger](../phone.md#moving-about-with-a-finger), STELLATE on a phone
 - [Moving and repeating](../timeline.md#moving-and-repeating), The timeline
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
@@ -924,6 +997,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving the mix](../automation.md#moving-the-mix), Automation
 - [Moving through the Studio](../access.md#moving-through-the-studio), Using STELLATE by keyboard
 - [Moving to a neighbour chord](../chords.md#moving-to-a-neighbour-chord), Chords and voices
+- [Moving your song toward a genre](page-band.md#moving-your-song-toward-a-genre), The COMPOSE page
 - [Mseg](page-sound.md#mseg), The SOUND page
 - [Multiband](page-library.md#multiband), The library effects
 - [MULTIBAND](ref-inserts.md#multiband), Insert effects
@@ -944,7 +1018,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Newlines inside brackets](../spl-grammar.md#newlines-inside-brackets), Grammar
 - [Night train](../night-train.md)
 - [NO ARGUMENT X](../spl-errors.md#no-argument-x), Error messages
-- [No chip yet](page-chip.md#no-chip-yet), The CHIP page
 - [NO COMMAND X](../spl-errors.md#no-command-x), Error messages
 - [No command X in a tutorial](../spl-errors.md#no-command-x-in-a-tutorial), Error messages
 - [No driver yet](page-driver.md#no-driver-yet), The DRIVER page
@@ -961,7 +1034,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [NOISE GATE](ref-inserts.md#noise-gate), Insert effects
 - [None](../spl-types.md#none), Types and values
 - [NOT A NUMBER: X](../spl-errors.md#not-a-number-x), Error messages
-- [Not only waves](../cubes.md#not-only-waves), A sound with three directions
+- [Not only waves](../cubes.md#not-only-waves), Cubes
 - [Notation](../spl-grammar.md#notation), Grammar
 - [Notation in strings](../spl-notation.md)
 - [Note](../song-format.md#note), The song format
@@ -969,6 +1042,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Note program nodes](words-note.md)
 - [Notes and a second input](../effects.md#notes-and-a-second-input), The effect block
 - [Notes and the note editor](../notes.md)
+- [Notes at exact steps](../spl-cookbook.md#notes-at-exact-steps), Recipes
 - [NOTHING AT X](../spl-errors.md#nothing-at-x), Error messages
 - [Number literals](../spl-lexical.md#number-literals), Lexical structure
 - [Numbers](../spl-types.md#numbers), Types and values
@@ -979,15 +1053,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [OCTAVE](ref-mangles.md#octave), Mangles
 - [OFF](ref-destinations.md#off), Modulation destinations
-- [On a track](page-studios.md#on-a-track), The studios
-- [On every page](page-machine.md#on-every-page), The machine
 - [On lo-res](page-cubes.md#on-lo-res), The CUBES page
 - [One control for several settings](../panels.md#one-control-for-several-settings), Panels and controls
-- [One keyboard, two sounds](../live.md#one-keyboard-two-sounds), Playing live
 - [One layer](../video.md#one-layer), Video
 - [One step around the circle](page-chords.md#one-step-around-the-circle), The CHORDS page
-- [One thing at a time](page-studios.md#one-thing-at-a-time), The studios
 - [One tune in every scale](../tunings.md#one-tune-in-every-scale), Tunings and scales
+- [One tune in three voices](../lessons.md#one-tune-in-three-voices), Lessons and listening
 - [One wave](../sound.md#one-wave), The sound of a track
 - [One wave that bends another](../sound.md#one-wave-that-bends-another), The sound of a track
 - [ONLY A LIST OR A MAP HAS PARTS TO SET](../spl-errors.md#only-a-list-or-a-map-has-parts-to-set), Error messages
@@ -995,6 +1066,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [OP B](ref-destinations.md#op-b), Modulation destinations
 - [OP C](ref-destinations.md#op-c), Modulation destinations
 - [OP D](ref-destinations.md#op-d), Modulation destinations
+- [Open a filter through a bar](../spl-cookbook.md#open-a-filter-through-a-bar), Recipes
+- [Opening a room](../studios.md#opening-a-room), Studios and rooms
 - [Opening a score](../scores.md#opening-a-score), Taking scores apart
 - [Opening a song](page-files.md#opening-a-song), The FILES page
 - [Opening a song from a file](../files.md#opening-a-song-from-a-file), Songs and files
@@ -1024,11 +1097,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## P
 
+- [P to R](../glossary.md#p-to-r), Glossary
 - [Pad strip](../song-format.md#pad-strip), The song format
 - [Pad strips](page-mix.md#pad-strips), The MIX page
 - [PADS](ref-destinations.md#pads), Modulation destinations
 - [Pads and sounds in a cell](page-arrange.md#pads-and-sounds-in-a-cell), The ARRANGE page
 - [Pads with lengths of their own](../drum-kits.md#pads-with-lengths-of-their-own), Drum kits
+- [Page tabs](page-machine.md#page-tabs), The machine
 - [Paint commands](cmd-paint.md)
 - [Painting behind a shape](page-paint.md#painting-behind-a-shape), The Paint a picture that plays page
 - [Palette](page-paint.md#palette), The Paint a picture that plays page
@@ -1053,6 +1128,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PD](ref-operators.md#pd), Operators
 - [Perform](../song-format.md#perform), The song format
 - [Perform](ref-controls.md#perform), Controls of the Studio
+- [Perform rows](page-machine.md#perform-rows), The machine
+- [Performing scenes](../live.md#performing-scenes), Playing live
 - [Performing with moves](page-arrange.md#performing-with-moves), The ARRANGE page
 - [PHASER](ref-effects.md#phaser), Send effects
 - [PHASER](ref-inserts.md#phaser), Insert effects
@@ -1085,16 +1162,18 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Places for notes](../memory.md#places-for-notes), Memory and the budget
 - [PLATE](ref-effects.md#plate), Send effects
 - [PLATE](ref-inserts.md#plate), Insert effects
-- [Play a recording from the keys as grains](page-studios.md#play-a-recording-from-the-keys-as-grains), The studios
-- [Play and stop](page-machine.md#play-and-stop), The machine
 - [Play on](page-table.md#play-on), The CUBE page
 - [Playing a chord on one voice](page-driver.md#playing-a-chord-on-one-voice), The DRIVER page
+- [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
+- [Playing a chord with one voice](page-chip.md#playing-a-chord-with-one-voice), The CHIP page
 - [Playing a film on a layer](page-vid.md#playing-a-film-on-a-layer), The VID page
 - [Playing a loop from the keys](page-sample.md#playing-a-loop-from-the-keys), The SAMPLE page
 - [Playing a path](page-cubes.md#playing-a-path), The CUBES page
 - [Playing a set from the gallery](page-table.md#playing-a-set-from-the-gallery), The CUBE page
+- [Playing a song through a tape loop](page-studios.md#playing-a-song-through-a-tape-loop), The studios
 - [Playing a transition by hand](page-arrange.md#playing-a-transition-by-hand), The ARRANGE page
 - [Playing a wavetable](page-sound.md#playing-a-wavetable), The SOUND page
+- [Playing and stopping](page-machine.md#playing-and-stopping), The machine
 - [Playing another instrument](../midi.md#playing-another-instrument), MIDI
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
@@ -1103,7 +1182,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing live](../live.md)
 - [Playing part of a take](page-audio.md#playing-part-of-a-take), The AUDIO page
 - [Playing scenes in any order](page-arrange.md#playing-scenes-in-any-order), The ARRANGE page
+- [Playing several tracks from one keyboard](../live.md#playing-several-tracks-from-one-keyboard), Playing live
+- [Playing with another person](page-studios.md#playing-with-another-person), The studios
 - [PLUCK](ref-operators.md#pluck), Operators
+- [Pocket play](page-studios.md#pocket-play), The studios
 - [POP WANTS A LIST](../spl-errors.md#pop-wants-a-list), Error messages
 - [Precedence](../spl-expressions.md#precedence), Expressions
 - [Presets and settings](page-vid.md#presets-and-settings), The VID page
@@ -1118,7 +1200,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [PROGRESSION](ref-mangles.md#progression), Mangles
 - [Pulse, smear and stutter](page-vid.md#pulse-smear-and-stutter), The VID page
 - [PUSH WANTS A LIST](../spl-errors.md#push-wants-a-list), Error messages
-- [Push your song toward a genre](page-band.md#push-your-song-toward-a-genre), The COMPOSE page
+- [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
 - [Put the piece together](../clocks.md#put-the-piece-together), The clock shop
 - [Put the song together](../night-train.md#put-the-song-together), Night train
 - [Put the year together](../tree.md#put-the-year-together), A tree in four seasons
@@ -1130,6 +1212,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Putting an effect on a track](../library.md#putting-an-effect-on-a-track), The Library
 - [Putting an instrument on a track](page-sample.md#putting-an-instrument-on-a-track), The SAMPLE page
 - [Putting another bass note under a chord](page-chords.md#putting-another-bass-note-under-a-chord), The CHORDS page
+- [Putting storyboard chords in your song](page-studios.md#putting-storyboard-chords-in-your-song), The studios
 - [PWM](ref-wavetables.md#pwm), Wave sets
 
 ## R
@@ -1139,7 +1222,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Random numbers](../spl-evaluation.md#random-numbers), How a script runs
 - [RANGE WANTS NUMBERS](../spl-errors.md#range-wants-numbers), Error messages
 - [Rate and speed](page-driver.md#rate-and-speed), The DRIVER page
-- [Read two voices](page-machine.md#read-two-voices), The machine
 - [Reading a part](../spl-expressions.md#reading-a-part), Expressions
 - [Reading a section on staves](../score.md#reading-a-section-on-staves), The score
 - [Reading an entry](../commands.md#reading-an-entry), Commands and the console
@@ -1148,8 +1230,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading this chapter](../grand-tour.md#reading-this-chapter), The grand tour
 - [Reading what a command has done](../spl-evaluation.md#reading-what-a-command-has-done), How a script runs
 - [Ready grooves](../drum-kits.md#ready-grooves), Drum kits
-- [Record spl](page-machine.md#record-spl), The machine
+- [Recipes](../spl-cookbook.md)
 - [Recorded cube](../song-format.md#recorded-cube), The song format
+- [Recording a macro](page-machine.md#recording-a-macro), The machine
 - [Recording a move](page-arrange.md#recording-a-move), The ARRANGE page
 - [Recording a part](page-audio.md#recording-a-part), The AUDIO page
 - [Recording a path by hand](page-cubes.md#recording-a-path-by-hand), The CUBES page
@@ -1159,6 +1242,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reflect a finished picture](../play-mirror.md#reflect-a-finished-picture), Follow along: One picture
 - [Refusal](../spl-commands.md#refusal), Commands in a script
 - [Remove the extra )](../spl-errors.md#remove-the-extra), Error messages
+- [Remove the soft notes](../spl-cookbook.md#remove-the-soft-notes), Recipes
 - [Removing a mistake](page-audio.md#removing-a-mistake), The AUDIO page
 - [Renaming a song](../files.md#renaming-a-song), Songs and files
 - [Repeat](../spl-statements.md#repeat), Statements
@@ -1179,10 +1263,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [REVERSE](ref-effects.md#reverse), Send effects
 - [REVERSE](ref-inserts.md#reverse), Insert effects
 - [Rhythm](../effects-rack.md#rhythm), The effects rack
+- [Rhythm](../spl-cookbook.md#rhythm), Recipes
 - [Rhythm from numbers](../rhythm.md)
 - [RING MOD](ref-inserts.md#ring-mod), Insert effects
 - [River](../river.md)
 - [ROLL](ref-mangles.md#roll), Mangles
+- [Rolling a waltz with dice](page-band.md#rolling-a-waltz-with-dice), The COMPOSE page
 - [Rom, ram and disk](page-memory.md#rom-ram-and-disk), The MEMORY page
 - [ROOM](ref-effects.md#room), Send effects
 - [ROOM](ref-inserts.md#room), Insert effects
@@ -1192,16 +1278,18 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Route](../song-format.md#route), The song format
 - [Routing by dragging](page-mod.md#routing-by-dragging), The MOD page
 - [Rules](page-genre.md#rules), The GENRE DESIGN page
-- [Run a study](page-studios.md#run-a-study), The studios
+- [Run twice without doubling](../spl-cookbook.md#run-twice-without-doubling), Recipes
 - [Running a cell](../documents.md#running-a-cell), How these documents work
 - [Running a command](../repl.md#running-a-command), The command line
 - [Running a part of a script](../spl-tools.md#running-a-part-of-a-script), Tools
 - [Running a script from a terminal](../spl-tools.md#running-a-script-from-a-terminal), Tools
 - [Running an example](../spl.md#running-an-example), SPL, a tour
 - [Running lines in the console](../commands.md#running-lines-in-the-console), Commands and the console
+- [Running the macros in time with the song](page-chip.md#running-the-macros-in-time-with-the-song), The CHIP page
 
 ## S
 
+- [S to U](../glossary.md#s-to-u), Glossary
 - [SAMPLE](ref-operators.md#sample), Operators
 - [Sample commands](cmd-sample.md)
 - [Sampled](ref-wavetables.md#sampled), Wave sets
@@ -1209,10 +1297,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
 - [Save scene](page-design.md#save-scene), The DESIGN page
 - [Save variation](page-vid.md#save-variation), The VID page
-- [Save your song](page-machine.md#save-your-song), The machine
 - [Saving a score](../exporting.md#saving-a-score), Exporting
 - [Saving a score](../score.md#saving-a-score), The score
 - [Saving a song](page-files.md#saving-a-song), The FILES page
+- [Saving a song](page-machine.md#saving-a-song), The machine
 - [Saving a song as a file](../files.md#saving-a-song-as-a-file), Songs and files
 - [Saving and opening a picture](../files.md#saving-and-opening-a-picture), Songs and files
 - [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
@@ -1232,12 +1320,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Script style](../spl-style.md)
 - [Scripts](../limits.md#scripts), Limits
 - [Scripts and statements](../spl-grammar.md#scripts-and-statements), Grammar
+- [Scripts in the console](page-machine.md#scripts-in-the-console), The machine
+- [Scripts that are safe to run](../spl-cookbook.md#scripts-that-are-safe-to-run), Recipes
 - [Search and any](page-band.md#search-and-any), The COMPOSE page
 - [Searching for a line](../counterpoint.md#searching-for-a-line), Counterpoint
 - [Section](../song-format.md#section), The song format
 - [Section transitions](ref-transitions.md)
 - [Sections](../spl-time.md#sections), Time in a script
-- [See what takes up the memory](page-memory.md#see-what-takes-up-the-memory), The MEMORY page
 - [SEED WANTS A NUMBER](../spl-errors.md#seed-wants-a-number), Error messages
 - [Seed, speed and move](page-vid.md#seed-speed-and-move), The VID page
 - [Selecting](../making-changes.md#selecting), Making changes
@@ -1245,6 +1334,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Send effect](../song-format.md#send-effect), The song format
 - [Send effects](ref-effects.md)
 - [Sending a song as a link](../files.md#sending-a-song-as-a-link), Songs and files
+- [Sending a song to another person](page-machine.md#sending-a-song-to-another-person), The machine
 - [Sending an echo into a reverb](page-mix.md#sending-an-echo-into-a-reverb), The MIX page
 - [Sending someone to a page](../about-manual.md#sending-someone-to-a-page), About this manual
 - [Sending tracks through a group](../tracks.md#sending-tracks-through-a-group), Tracks
@@ -1252,6 +1342,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Session](ref-repl.md#session), REPL commands
 - [Set the filter](../acid.md#set-the-filter), An acid line
 - [Set the journey](../night-train.md#set-the-journey), Night train
+- [Set the levels of all tracks](../spl-cookbook.md#set-the-levels-of-all-tracks), Recipes
 - [Set the tree](../tree.md#set-the-tree), A tree in four seasons
 - [Sets](page-chords.md#sets), The CHORDS page
 - [Setting a loop in the Loss Studio](../aging.md#setting-a-loop-in-the-loss-studio), Ageing and loss
@@ -1266,13 +1357,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Shaping a note with an envelope](../sound.md#shaping-a-note-with-an-envelope), The sound of a track
 - [Shaping each note with an envelope](../modulation.md#shaping-each-note-with-an-envelope), Modulation
 - [Shaping the song with the energy curves](../timeline.md#shaping-the-song-with-the-energy-curves), The timeline
-- [Share a song](page-machine.md#share-a-song), The machine
+- [Sharing a studio](page-studios.md#sharing-a-studio), The studios
 - [Sharing an effect between tracks](../mixing.md#sharing-an-effect-between-tracks), Mixing
 - [SHIMMER](ref-effects.md#shimmer), Send effects
 - [SHIMMER](ref-inserts.md#shimmer), Insert effects
 - [Shoebox](page-doomed.md#shoebox), The karaoke effects
 - [SHOEBOX](ref-inserts.md#shoebox), Insert effects
 - [Short forms in SPL](../song-format.md#short-forms-in-spl), The song format
+- [Showing a playlist of pictures](../live.md#showing-a-playlist-of-pictures), Playing live
 - [Showing staves on the timeline](../score.md#showing-staves-on-the-timeline), The score
 - [Simple expressions](../spl-expressions.md#simple-expressions), Expressions
 - [Sing the words](../night-train.md#sing-the-words), Night train
@@ -1287,7 +1379,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sliders and knobs](../making-changes.md#sliders-and-knobs), Making changes
 - [Slowing the harmony](../scores.md#slowing-the-harmony), Taking scores apart
 - [Small screen commands](cmd-lores.md)
-- [Solar](page-studios.md#solar), The studios
+- [Solar system](page-studios.md#solar-system), The studios
 - [Solid shapes](../spl-pictures.md#solid-shapes), Picture programs
 - [Solid shapes](../video.md#solid-shapes), Video
 - [Something clean](../aging.md#something-clean), Ageing and loss
@@ -1299,7 +1391,9 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [SORT WANTS A LIST](../spl-errors.md#sort-wants-a-list), Error messages
 - [Sound](ref-repl.md#sound), REPL commands
 - [Sound and mangle](page-sound.md#sound-and-mangle), The SOUND page
+- [Sound and mix](../spl-cookbook.md#sound-and-mix), Recipes
 - [Sound commands](cmd-sound.md)
+- [Sound garden](page-studios.md#sound-garden), The studios
 - [Sound program nodes](words-dsp.md)
 - [Sound that breaks up](../troubleshooting.md#sound-that-breaks-up), Troubleshooting
 - [Sounds](../limits.md#sounds), Limits
@@ -1322,6 +1416,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Splitting the keyboard with zones](../tracks.md#splitting-the-keyboard-with-zones), Tracks
 - [Sponsor duck](page-doomed.md#sponsor-duck), The karaoke effects
 - [SPONSOR DUCK](ref-inserts.md#sponsor-duck), Insert effects
+- [Spread copies over the stereo field](../spl-cookbook.md#spread-copies-over-the-stereo-field), Recipes
 - [SPRING](ref-effects.md#spring), Send effects
 - [SPRING](ref-inserts.md#spring), Insert effects
 - [Stability and versions](../spl-stability.md)
@@ -1337,10 +1432,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [State variable filters](../filters.md#state-variable-filters), Filters
 - [Statements](../spl-statements.md)
 - [States and delay lines](../effects.md#states-and-delay-lines), The effect block
+- [Status line](page-machine.md#status-line), The machine
 - [Steep](ref-filters.md#steep), Filters
 - [Steep filters](../filters.md#steep-filters), Filters
 - [STELLATE on a phone](../phone.md)
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
+- [Storyboard](page-studios.md#storyboard), The studios
 - [Stretch](page-audio.md#stretch), The AUDIO page
 - [Stretching a sound into a texture](page-audio.md#stretching-a-sound-into-a-texture), The AUDIO page
 - [Strike the hour](../clocks.md#strike-the-hour), The clock shop
@@ -1351,31 +1448,38 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [STRUCK](ref-operators.md#struck), Operators
 - [Struck and plucked instruments](../models.md#struck-and-plucked-instruments), Models of instruments
 - [STRUM](ref-mangles.md#strum), Mangles
+- [Studio builder](page-studios.md#studio-builder), The studios
+- [Studio tools on design](page-studios.md#studio-tools-on-design), The studios
+- [Studio tools on the small screen](page-studios.md#studio-tools-on-the-small-screen), The studios
+- [Studios and rooms](../studios.md)
 - [Sub](../song-format.md#sub), The song format
 - [SUM WANTS A LIST OF NUMBERS](../spl-errors.md#sum-wants-a-list-of-numbers), Error messages
 - [Sweeping a pulse](page-driver.md#sweeping-a-pulse), The DRIVER page
 - [Sweeping the filter in time](page-mod.md#sweeping-the-filter-in-time), The MOD page
+- [Swing](../spl-cookbook.md#swing), Recipes
 - [Switches and fields](../making-changes.md#switches-and-fields), Making changes
 - [Sync](ref-wavetables.md#sync), Wave sets
+- [System](page-memory.md#system), The MEMORY page
 
 ## T
 
 - [TABLE](ref-operators.md#table), Operators
 - [Tags](../libraries.md#tags), Writing a library
-- [Take the counterpoint course](page-machine.md#take-the-counterpoint-course), The machine
 - [Taking out one part](../exporting.md#taking-out-one-part), Exporting
 - [Taking scores apart](../scores.md)
+- [Taking the counterpoint course](page-machine.md#taking-the-counterpoint-course), The machine
 - [Tank](page-library.md#tank), The library effects
 - [TANK](ref-inserts.md#tank), Insert effects
 - [Tape](../aging.md#tape), Ageing and loss
 - [Tape](page-sample.md#tape), The SAMPLE page
+- [Tape](page-studios.md#tape), The studios
 - [TAPE](ref-inserts.md#tape), Insert effects
 - [TAPE ECHO](ref-effects.md#tape-echo), Send effects
 - [TAPE ECHO](ref-inserts.md#tape-echo), Insert effects
 - [Tape loop](page-mix.md#tape-loop), The MIX page
+- [Tempo and key](page-machine.md#tempo-and-key), The machine
 - [Tempo and seconds](../spl-time.md#tempo-and-seconds), Time in a script
 - [Tempo point](../song-format.md#tempo-point), The song format
-- [Tempo, key and the rest](page-machine.md#tempo-key-and-the-rest), The machine
 - [Test an spl effect](page-design.md#test-an-spl-effect), The DESIGN page
 - [Testing a library](../libraries.md#testing-a-library), Writing a library
 - [Tests in a script](../spl-stability.md#tests-in-a-script), Stability and versions
@@ -1383,13 +1487,12 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Text](page-paint.md#text), The Paint a picture that plays page
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
 - [The algorithms](page-sound.md#the-algorithms), The SOUND page
-- [The archive card](page-memory.md#the-archive-card), The MEMORY page
 - [The ARRANGE page](page-arrange.md)
 - [The AUDIO page](page-audio.md)
 - [The automation lanes](ref-controls.md#the-automation-lanes), Controls of the Studio
+- [The bandstand](page-studios.md#the-bandstand), The studios
 - [The bars](page-audio.md#the-bars), The AUDIO page
 - [The bench](../effects-rack.md#the-bench), The effects rack
-- [The blend's move](page-studios.md#the-blend-s-move), The studios
 - [The blocks](page-machine.md#the-blocks), The machine
 - [The boxes of the documents](ref-keys.md#the-boxes-of-the-documents), Keyboard shortcuts
 - [The broadcast library](lib-broadcast.md)
@@ -1405,6 +1508,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
 - [The character of the voice](page-sound.md#the-character-of-the-voice), The SOUND page
 - [The chip](page-cubes.md#the-chip), The CUBES page
+- [The CHIP page](../chips.md#the-chip-page), Chip sounds and the music driver
 - [The CHIP page](page-chip.md)
 - [The choir](page-sound.md#the-choir), The SOUND page
 - [The choir's words](page-sound.md#the-choir-s-words), The SOUND page
@@ -1418,27 +1522,24 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The clip panel](page-vid.md#the-clip-panel), The VID page
 - [The clip's settings](page-audio.md#the-clip-s-settings), The AUDIO page
 - [The clock shop](../clocks.md)
-- [The coach](page-studios.md#the-coach), The studios
 - [The code of a studio](page-studios.md#the-code-of-a-studio), The studios
 - [The colour cube](page-cubes.md#the-colour-cube), The CUBES page
 - [The colours](page-paint.md#the-colours), The Paint a picture that plays page
 - [The command line](../repl.md)
 - [The COMPOSE page](page-band.md)
-- [The computer keys](page-machine.md#the-computer-keys), The machine
 - [The conditional](../spl-expressions.md#the-conditional), Expressions
 - [The console](../studio-window.md#the-console), The Studio window
-- [The console](page-machine.md#the-console), The machine
 - [The console](ref-controls.md#the-console), Controls of the Studio
 - [The console](ref-keys.md#the-console), Keyboard shortcuts
 - [The console session](../spl-evaluation.md#the-console-session), How a script runs
-- [The console's scripts](page-machine.md#the-console-s-scripts), The machine
 - [The controls](../grand-tour.md#the-controls), The grand tour
 - [The controls library](lib-controls.md)
 - [The controls of the filter](../filters.md#the-controls-of-the-filter), Filters
 - [The counterpoint course](../counterpoint.md#the-counterpoint-course), Counterpoint
 - [The course library](lib-course.md)
-- [The cpu view](page-memory.md#the-cpu-view), The MEMORY page
+- [The course map](page-machine.md#the-course-map), The machine
 - [The cube](page-sound.md#the-cube), The SOUND page
+- [The cube in the sound row](../cubes.md#the-cube-in-the-sound-row), Cubes
 - [The cube library](lib-cube.md)
 - [The cube of a sound](ref-keys.md#the-cube-of-a-sound), Keyboard shortcuts
 - [The CUBE page](page-table.md)
@@ -1449,8 +1550,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The CUBES page](page-cubes.md)
 - [The deck](page-audio.md#the-deck), The AUDIO page
 - [The DESIGN page](page-design.md)
-- [The display](page-machine.md#the-display), The machine
-- [The dj decks](page-studios.md#the-dj-decks), The studios
 - [The driver](../chips.md#the-driver), Chip sounds and the music driver
 - [The DRIVER page](page-driver.md)
 - [The drum grid](page-notes.md#the-drum-grid), The NOTES page
@@ -1492,12 +1591,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The genre-room library](lib-genre-room.md)
 - [The genres](page-genre.md#the-genres), The GENRE DESIGN page
 - [The genres library](lib-genres.md)
-- [The gm card](page-memory.md#the-gm-card), The MEMORY page
 - [The gm-bank library](lib-gm-bank.md)
 - [The gm-bank-ext library](lib-gm-bank-ext.md)
 - [The grand tour](../grand-tour.md)
 - [The grooves library](lib-grooves.md)
-- [The harmonic subway](page-studios.md#the-harmonic-subway), The studios
 - [The harmony cube](page-cubes.md#the-harmony-cube), The CUBES page
 - [The head of a track](../studio-window.md#the-head-of-a-track), The Studio window
 - [The head of a track](../tracks.md#the-head-of-a-track), Tracks
@@ -1509,11 +1606,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The inserts of a track](../effects-rack.md#the-inserts-of-a-track), The effects rack
 - [The instrument library](lib-instrument.md)
 - [The intervals library](lib-intervals.md)
-- [The jam room](page-studios.md#the-jam-room), The studios
 - [The karaoke effects](page-doomed.md)
-- [The keyboard](page-machine.md#the-keyboard), The machine
 - [The keyboard](ref-controls.md#the-keyboard), Controls of the Studio
+- [The kinds of studio](../studios.md#the-kinds-of-studio), Studios and rooms
 - [The kinds of track](../tracks.md#the-kinds-of-track), Tracks
+- [The large cube](../cubes.md#the-large-cube), Cubes
 - [The layer and its type](page-vid.md#the-layer-and-its-type), The VID page
 - [The layer bar](page-vid.md#the-layer-bar), The VID page
 - [The layers](page-vid.md#the-layers), The VID page
@@ -1543,7 +1640,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The mangles library](lib-mangles.md)
 - [The manual](ref-keys.md#the-manual), Keyboard shortcuts
 - [The map](page-arrange.md#the-map), The ARRANGE page
-- [The melody room](page-studios.md#the-melody-room), The studios
+- [The marks of a check](page-machine.md#the-marks-of-a-check), The machine
 - [The MEMORY page](page-memory.md)
 - [The meter window](../rhythm.md#the-meter-window), Rhythm from numbers
 - [The meter window](ref-controls.md#the-meter-window), Controls of the Studio
@@ -1551,6 +1648,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The MIDI page](../midi.md#the-midi-page), MIDI
 - [The MIX page](page-mix.md)
 - [The mix part of a track](ref-controls.md#the-mix-part-of-a-track), Controls of the Studio
+- [The mixer of the decks](page-studios.md#the-mixer-of-the-decks), The studios
 - [The MOD page](page-mod.md)
 - [The motif builder](ref-controls.md#the-motif-builder), Controls of the Studio
 - [The motif-ops library](lib-motif-ops.md)
@@ -1576,7 +1674,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The oscillator](page-sound.md#the-oscillator), The SOUND page
 - [The oscillator window](../modulation.md#the-oscillator-window), Modulation
 - [The pads](page-sound.md#the-pads), The SOUND page
-- [The page tabs](page-machine.md#the-page-tabs), The machine
 - [The pages that cover the timeline](../studio-window.md#the-pages-that-cover-the-timeline), The Studio window
 - [The Paint a picture that plays page](page-paint.md)
 - [The palettes library](lib-palettes.md)
@@ -1613,7 +1710,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The paths](page-cubes.md#the-paths), The CUBES page
 - [The patterns](page-notes.md#the-patterns), The NOTES page
 - [The perform rows](page-arrange.md#the-perform-rows), The ARRANGE page
-- [The perform rows](page-machine.md#the-perform-rows), The machine
 - [The photo settings](page-paint.md#the-photo-settings), The Paint a picture that plays page
 - [The picture](page-driver.md#the-picture), The DRIVER page
 - [The picture](page-mix.md#the-picture), The MIX page
@@ -1625,7 +1721,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The pitch](page-sound.md#the-pitch), The SOUND page
 - [The pitch library](lib-pitch.md)
 - [The plan](../grand-tour.md#the-plan), The grand tour
-- [The pocket instrument](page-studios.md#the-pocket-instrument), The studios
 - [The point](page-cubes.md#the-point), The CUBES page
 - [The presets library](lib-presets.md)
 - [The pro-compose library](lib-pro-compose.md)
@@ -1635,7 +1730,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The rack](ref-keys.md#the-rack), Keyboard shortcuts
 - [The racks library](lib-racks.md)
 - [The radar](page-sound.md#the-radar), The SOUND page
-- [The razor blade](page-studios.md#the-razor-blade), The studios
 - [The recorder](page-audio.md#the-recorder), The AUDIO page
 - [The REPL row](../repl.md#the-repl-row), The command line
 - [The rhythm cube](page-cubes.md#the-rhythm-cube), The CUBES page
@@ -1644,8 +1738,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The rhythm path](page-notes.md#the-rhythm-path), The NOTES page
 - [The river-form library](lib-river-form.md)
 - [The roll](page-notes.md#the-roll), The NOTES page
+- [The rom cards](page-memory.md#the-rom-cards), The MEMORY page
 - [The room library](lib-room.md)
-- [The rooms](page-studios.md#the-rooms), The studios
 - [The row of a drum kit](../drum-kits.md#the-row-of-a-drum-kit), Drum kits
 - [The row of a voice](../voices.md#the-row-of-a-voice), Voices and lyrics
 - [The rows](../timeline.md#the-rows), The timeline
@@ -1673,20 +1767,20 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The sequence as a path](page-chords.md#the-sequence-as-a-path), The CHORDS page
 - [The setting cube](page-mix.md#the-setting-cube), The MIX page
 - [The shape of a song](../spl-song.md#the-shape-of-a-song), The song in a script
+- [The shelf](page-studios.md#the-shelf), The studios
 - [The sideband library](lib-sideband.md)
 - [The singer](page-sound.md#the-singer), The SOUND page
 - [The six types](../spl-types.md#the-six-types), Types and values
 - [The slices](page-arrange.md#the-slices), The ARRANGE page
-- [The slots](page-memory.md#the-slots), The MEMORY page
 - [The smart mix report](page-mix.md#the-smart-mix-report), The MIX page
 - [The song](page-machine.md#the-song), The machine
+- [The song as data](../spl-cookbook.md#the-song-as-data), Recipes
 - [THE SONG CHANGES BY ITS COMMANDS, NOT BY =](../spl-errors.md#the-song-changes-by-its-commands-not-by), Error messages
 - [The song format](../song-format.md)
 - [The song holds](page-memory.md#the-song-holds), The MEMORY page
 - [The song in a script](../spl-song.md)
 - [The song menu](../files.md#the-song-menu), Songs and files
 - [The songs library](lib-songs.md)
-- [The sound garden](page-studios.md#the-sound-garden), The studios
 - [The sound in the Studio](../sound.md#the-sound-in-the-studio), The sound of a track
 - [The sound of a drum track](ref-controls.md#the-sound-of-a-drum-track), Controls of the Studio
 - [The sound of a melodic track](ref-controls.md#the-sound-of-a-melodic-track), Controls of the Studio
@@ -1697,33 +1791,26 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The source browser](ref-keys.md#the-source-browser), Keyboard shortcuts
 - [The sources](page-mod.md#the-sources), The MOD page
 - [The specification](../engineering.md#the-specification), Engineering notes
+- [The staff of a course](page-machine.md#the-staff-of-a-course), The machine
 - [The stage](../video.md#the-stage), Video
 - [The stage](page-mix.md#the-stage), The MIX page
-- [The stage](page-studios.md#the-stage), The studios
 - [The stages of a run](../spl-evaluation.md#the-stages-of-a-run), How a script runs
 - [The start, the direction and the pitch](../samples.md#the-start-the-direction-and-the-pitch), Samples
 - [The statements](../spl-statements.md#the-statements), Statements
-- [The status line](page-machine.md#the-status-line), The machine
 - [The steep filters](page-library.md#the-steep-filters), The library effects
 - [The step-compose library](lib-step-compose.md)
 - [The steps](page-notes.md#the-steps), The NOTES page
-- [The storyboard](page-studios.md#the-storyboard), The studios
 - [The strip of frames](page-table.md#the-strip-of-frames), The CUBE page
 - [The strips](page-mix.md#the-strips), The MIX page
-- [The studio builder](page-studios.md#the-studio-builder), The studios
 - [The studio library](lib-studio.md)
 - [The Studio window](../studio-window.md)
-- [The studios](../live.md#the-studios), Playing live
 - [The studios](page-studios.md)
-- [The studios](page-studios.md#the-studios), The studios
 - [The studios library](lib-studios.md)
 - [The sub chain](page-notes.md#the-sub-chain), The NOTES page
 - [The SUB of a pattern](ref-controls.md#the-sub-of-a-pattern), Controls of the Studio
 - [The SYSTEM page](../spl-tools.md#the-system-page), Tools
-- [The system view](page-memory.md#the-system-view), The MEMORY page
 - [The tabs](page-files.md#the-tabs), The FILES page
 - [The takes](page-audio.md#the-takes), The AUDIO page
-- [The tape lesson](page-studios.md#the-tape-lesson), The studios
 - [The text of the source browser](ref-keys.md#the-text-of-the-source-browser), Keyboard shortcuts
 - [The theory library](lib-theory.md)
 - [The theory-tables library](lib-theory-tables.md)
@@ -1743,7 +1830,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The top row](page-table.md#the-top-row), The CUBE page
 - [The track's feel](page-notes.md#the-track-s-feel), The NOTES page
 - [The tracks](page-arrange.md#the-tracks), The ARRANGE page
-- [The tracks](page-machine.md#the-tracks), The machine
 - [The transform lanes](ref-controls.md#the-transform-lanes), Controls of the Studio
 - [The transform window](../mangles.md#the-transform-window), Mangles and transform lanes
 - [The transform-lanes library](lib-transform-lanes.md)
@@ -1775,11 +1861,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The west200-generators library](lib-west200-generators.md)
 - [The west200-shapers library](lib-west200-shapers.md)
 - [The widgets library](lib-widgets.md)
+- [The window of a room](../studios.md#the-window-of-a-room), Studios and rooms
 - [The window on a phone](../phone.md#the-window-on-a-phone), STELLATE on a phone
 - [The workspace](page-machine.md#the-workspace), The machine
 - [The writing library](lib-writing.md)
 - [THEME](ref-mangles.md#theme), Mangles
 - [THIN](ref-mangles.md#thin), Mangles
+- [Three notes against two](../lessons.md#three-notes-against-two), Lessons and listening
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)
@@ -1792,6 +1880,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [TRACK/MIX](ref-destinations.md#track-mix), Modulation destinations
 - [Tracker rows](../spl-notation.md#tracker-rows), Notation in strings
 - [Tracks](../tracks.md)
+- [Tracks](page-machine.md#tracks), The machine
 - [TRANCE GATE](ref-inserts.md#trance-gate), Insert effects
 - [TRANSIENT](ref-inserts.md#transient), Insert effects
 - [Transition](../song-format.md#transition), The song format
@@ -1803,8 +1892,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [trombone](ref-articulations.md#trombone), Articulations
 - [Troubleshooting](../troubleshooting.md)
 - [Truth](../spl-types.md#truth), Types and values
-- [Try this](../chips.md#try-this), Chip sounds and the music driver
-- [Try this](../live.md#try-this), Playing live
 - [Trying a change to a library](../libraries.md#trying-a-change-to-a-library), Writing a library
 - [Tuning](../song-format.md#tuning), The song format
 - [Tuning](page-chords.md#tuning), The CHORDS page
@@ -1821,10 +1908,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tutorials](../spl-blocks.md#tutorials), Blocks and other programs
 - [Two clocks](page-audio.md#two-clocks), The AUDIO page
 - [Two consoles](../commands.md#two-consoles), Commands and the console
-- [Two decks](../live.md#two-decks), Playing live
+- [Two decks on two buses](../live.md#two-decks-on-two-buses), Playing live
 - [Two kinds of command](../commands.md#two-kinds-of-command), Commands and the console
 - [Two layers](../video.md#two-layers), Video
+- [Two lengths at once](../spl-cookbook.md#two-lengths-at-once), Recipes
+- [Two lines](../lessons.md#two-lines), Lessons and listening
 - [Two players who move apart](../generative.md#two-players-who-move-apart), Generative music
+- [Two sections](../spl-cookbook.md#two-sections), Recipes
 - [Types and values](../spl-types.md)
 
 ## U
@@ -1859,6 +1949,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## V
 
+- [V to Z](../glossary.md#v-to-z), Glossary
 - [Values](../spl.md#values), SPL, a tour
 - [Values and ranges](../spl-commands.md#values-and-ranges), Commands in a script
 - [Values at the edges](../effects.md#values-at-the-edges), The effect block
@@ -1878,7 +1969,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [VIDEO](ref-destinations.md#video), Modulation destinations
 - [Video commands](cmd-video.md)
 - [View](ref-repl.md#view), REPL commands
-- [View and card](page-memory.md#view-and-card), The MEMORY page
 - [View and page commands](cmd-view.md)
 - [Vintage](page-sample.md#vintage), The SAMPLE page
 - [VINYL](ref-inserts.md#vinyl), Insert effects
@@ -1894,6 +1984,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Voices](ref-wavetables.md#voices), Wave sets
 - [Voices and lyrics](../voices.md)
 - [Voices that sound at once](../limits.md#voices-that-sound-at-once), Limits
+- [Voices: more](page-chip.md#voices-more), The CHIP page
 - [Voicing](page-chords.md#voicing), The CHORDS page
 - [Voicing a chord by hand](page-chords.md#voicing-a-chord-by-hand), The CHORDS page
 - [Vowel filters](../filters.md#vowel-filters), Filters
@@ -1961,6 +2052,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words](page-notes.md#words), The NOTES page
 - [Words](page-vid.md#words), The VID page
 - [Words and notes in a script](../voices.md#words-and-notes-in-a-script), Voices and lyrics
+- [Words and pictures](../spl-cookbook.md#words-and-pictures), Recipes
 - [Words cues](page-vid.md#words-cues), The VID page
 - [Words for people](../libraries.md#words-for-people), Writing a library
 - [Words for people](../spl-style.md#words-for-people), Script style
@@ -1968,8 +2060,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Words in an effect block](words-effect.md)
 - [Words to sing](../spl-notation.md#words-to-sing), Notation in strings
 - [Work that is finished](../engineering.md#work-that-is-finished), Engineering notes
+- [Working through a lesson](../lessons.md#working-through-a-lesson), Lessons and listening
 - [Wrap](page-cubes.md#wrap), The CUBES page
-- [Write a tune](page-studios.md#write-a-tune), The studios
 - [Write a turn of twelve steps](../play-minuet.md#write-a-turn-of-twelve-steps), Follow along: Minuet
 - [Write an instruction for X](../spl-errors.md#write-an-instruction-for-x), Error messages
 - [Write autumn](../tree.md#write-autumn), A tree in four seasons
@@ -1986,8 +2078,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Writing a part as text](../score.md#writing-a-part-as-text), The score
 - [Writing a pattern on a phone](../phone.md#writing-a-pattern-on-a-phone), STELLATE on a phone
 - [Writing a progression](../chords.md#writing-a-progression), Chords and voices
+- [Writing a room](../studios.md#writing-a-room), Studios and rooms
 - [Writing a sequence](page-chords.md#writing-a-sequence), The CHORDS page
 - [Writing a song by typing](../access.md#writing-a-song-by-typing), Using STELLATE by keyboard
+- [Writing a song in a genre](page-band.md#writing-a-song-in-a-genre), The COMPOSE page
+- [Writing a table](../chips.md#writing-a-table), Chip sounds and the music driver
 - [Writing a tune for one section](page-genre.md#writing-a-tune-for-one-section), The GENRE DESIGN page
 - [Writing an effect into the sound](page-audio.md#writing-an-effect-into-the-sound), The AUDIO page
 - [Writing four voices](../chords.md#writing-four-voices), Chords and voices
@@ -2017,4 +2112,5 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 ## Z
 
+- [Zones in a script](../live.md#zones-in-a-script), Playing live
 - [Zoom](page-notes.md#zoom), The NOTES page

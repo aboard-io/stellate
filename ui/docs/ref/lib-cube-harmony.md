@@ -320,5 +320,5 @@ say harmony_root({deg: "V"})
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Chords and voices](../chords.md)

@@ -284,7 +284,7 @@ say k.kit[0].cut
 70
 ```
 
-See also: [`pad`](lib-presets.md#pad), [`patch`](lib-presets.md#patch), [Drum kits and pads](../drum-kits.md).
+See also: [`pad`](lib-presets.md#pad), [`patch`](lib-presets.md#patch), [Drum kits](../drum-kits.md).
 
 ## fx
 
@@ -573,5 +573,5 @@ See also: [`macro`](lib-presets.md#macro), [Chip sounds and the music driver](..
 ## Related topics
 
 - [The sound of a track](../sound.md)
-- [Drum kits and pads](../drum-kits.md)
+- [Drum kits](../drum-kits.md)
 - [The effects rack](../effects-rack.md)

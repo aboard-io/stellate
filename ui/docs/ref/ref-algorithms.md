@@ -33,5 +33,5 @@ Table: operator algorithms
 
 ## Related topics
 
-- [A sound from four operators](../sound.md)
-- [Instruments made of parts](../models.md)
+- [The sound of a track](../sound.md)
+- [Models of instruments](../models.md)

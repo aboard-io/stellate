@@ -744,7 +744,7 @@ play.duetAnswer
 
 The song does not change.
 
-See also: [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [Two tunes at once](../counterpoint.md).
+See also: [`play.duetStyle`](cmd-transport.md#play-duetstyle), [`play.duetKeep`](cmd-transport.md#play-duetkeep), [Counterpoint](../counterpoint.md).
 
 ## play.duetClear
 
@@ -1488,7 +1488,7 @@ See also: [`transport.play`](cmd-transport.md#transport-play), [`transport.loop`
 
 ## Related topics
 
-- [A first song in five minutes](../first-song.md)
+- [A first song](../first-song.md)
 - [Playing live](../live.md)
 - [Automation](../automation.md)
 - [Chords and voices](../chords.md)

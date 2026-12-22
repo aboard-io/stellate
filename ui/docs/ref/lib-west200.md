@@ -333,3 +333,7 @@ and 2 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`keyboard951`](lib-cabinet.md#keyboard951).
+
+## Related topics
+
+- [Modular racks](../racks.md)

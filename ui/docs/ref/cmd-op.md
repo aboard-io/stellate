@@ -112,7 +112,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "GLASS"
 song.tables length: was 0, now 1
 ```
 
-See also: [`cube.try`](cmd-op.md#cube-try), [`table.put`](cmd-table.md#table-put), [A sound with three directions](../cubes.md#build-your-own).
+See also: [`cube.try`](cmd-op.md#cube-try), [`table.put`](cmd-table.md#table-put), [Cubes](../cubes.md#build-your-own).
 
 ## cube.path
 
@@ -142,7 +142,7 @@ song.tracks[2].patch.paths: added a list of 1
 song.paths: added a list of 1
 ```
 
-See also: [`cube.wander`](cmd-op.md#cube-wander), [`paths.new`](cmd-paths.md#paths-new), [Modulation](../modulation.md#a-walk-through-places).
+See also: [`cube.wander`](cmd-op.md#cube-wander), [`paths.new`](cmd-paths.md#paths-new), [Modulation](../modulation.md).
 
 ## cube.rec
 
@@ -194,7 +194,7 @@ cube.try name="HORN CUBE"
 song.tracks[2].patch.ops[0].table: was "BASICS", now "HORN CUBE"
 ```
 
-See also: [`op.shape`](cmd-op.md#op-shape), [`cube.make`](cmd-op.md#cube-make), [A sound with three directions](../cubes.md).
+See also: [`op.shape`](cmd-op.md#op-shape), [`cube.make`](cmd-op.md#cube-make), [Cubes](../cubes.md).
 
 ## cube.view
 
@@ -251,7 +251,7 @@ song.tracks[2].patch.paths: added a list of 1
 song.paths: added a list of 1
 ```
 
-See also: [`cube.path`](cmd-op.md#cube-path), [`paths.lay`](cmd-paths.md#paths-lay), [A sound with three directions](../cubes.md#a-walk-through-it).
+See also: [`cube.path`](cmd-op.md#cube-path), [`paths.lay`](cmd-paths.md#paths-lay), [Cubes](../cubes.md#a-walk-through-it).
 
 ## fm.bankSave
 
@@ -334,7 +334,7 @@ Needs: a person to choose the file. A script cannot name it.
 
 This command has no example here. It opens the computer's file window, and a script cannot choose the file.
 
-See also: [`fm.export`](cmd-op.md#fm-export), [`fm.listen`](cmd-op.md#fm-listen), [Files, sharing and exports](../files.md).
+See also: [`fm.export`](cmd-op.md#fm-export), [`fm.listen`](cmd-op.md#fm-listen), [Songs and files](../files.md).
 
 ## fm.listen
 
@@ -817,7 +817,7 @@ op.keep k=0 value="DARK PIANO"
 
 The song does not change.
 
-See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#preset-load), [Instruments made of parts](../models.md).
+See also: [`sound.keep`](cmd-sound.md#sound-keep), [`preset.load`](cmd-sound.md#preset-load), [Models of instruments](../models.md).
 
 ## op.kind
 
@@ -1054,7 +1054,7 @@ op.partial k=0 h=2 value=70
 song.tracks[2].patch.ops[0].partials[2]: was 0, now 70
 ```
 
-See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`table.harmonics`](cmd-table.md#table-harmonics), [A sound from four operators](../sound.md#sixteen-sines).
+See also: [`op.rsPartial`](cmd-op.md#op-rspartial), [`table.harmonics`](cmd-table.md#table-harmonics), [The sound of a track](../sound.md).
 
 ## op.rack
 
@@ -1182,7 +1182,7 @@ op.sample k=0 group="CELLO"
 song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
 ```
 
-See also: [`sample.use`](cmd-sample.md#sample-use), [`op.kind`](cmd-op.md#op-kind), [Samples and slices](../samples.md).
+See also: [`sample.use`](cmd-sample.md#sample-use), [`op.kind`](cmd-op.md#op-kind), [Samples](../samples.md).
 
 ## op.select
 
@@ -1263,7 +1263,7 @@ op.slice k=0 value=3
 song.tracks[2].patch.ops[0].slice: was -2, now 1
 ```
 
-See also: [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [Samples and slices](../samples.md#cut-it-up).
+See also: [`sample.chop`](cmd-sample.md#sample-chop), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [Samples](../samples.md).
 
 ## op.tab
 
@@ -1413,6 +1413,6 @@ See also: [`op.kind`](cmd-op.md#op-kind), [`op.chorus`](cmd-op.md#op-chorus), [`
 
 ## Related topics
 
-- [A sound from four operators](../sound.md)
-- [A sound with three directions](../cubes.md)
-- [Instruments made of parts](../models.md)
+- [The sound of a track](../sound.md)
+- [Cubes](../cubes.md)
+- [Models of instruments](../models.md)

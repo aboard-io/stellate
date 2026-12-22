@@ -148,6 +148,6 @@ See also: [`step`](lib-lesson.md#step), [`note.add`](cmd-pattern.md#note-add).
 
 ## Related topics
 
-- [How the REPL thinks](../repl.md)
+- [The command line](../repl.md)
 - [SPL, a tour](../spl.md)
-- [A first song in five minutes](../first-song.md)
+- [A first song](../first-song.md)

@@ -1371,5 +1371,5 @@ See also: [`find_part`](lib-parts.md#find-part), [`part_words`](lib-parts.md#par
 
 ## Related topics
 
-- [Instruments made of parts](../models.md)
-- [A sound from four operators](../sound.md)
+- [Models of instruments](../models.md)
+- [The sound of a track](../sound.md)

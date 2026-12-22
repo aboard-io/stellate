@@ -174,5 +174,4 @@ See also: [`words.pron`](cmd-words.md#words-pron).
 
 ## Related topics
 
-- [The machine that sings](../voices.md)
-- [The machine that sings](../voices.md#a-sung-line)
+- [Voices and lyrics](../voices.md)

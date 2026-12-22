@@ -136,6 +136,6 @@ Table: Spl commands
 
 ## Related topics
 
-- [How the REPL thinks](../repl.md)
+- [The command line](../repl.md)
 - [SPL, a tour](../spl.md)
-- [Finding a command](../commands.md)
+- [Commands and the console](../commands.md)

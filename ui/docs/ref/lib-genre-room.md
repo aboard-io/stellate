@@ -564,7 +564,7 @@ VERSE
 INTRO
 ```
 
-See also: [`weight`](lib-genre-room.md#weight), [`genre_room`](lib-genre-room.md#genre-room).
+See also: [`weight`](lib-genre-room.md#functions-the-library-uses-itself), [`genre_room`](lib-genre-room.md#genre-room).
 
 ## drums_ask
 

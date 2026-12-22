@@ -301,6 +301,6 @@ See also: [`tool`](lib-studios.md#tool).
 
 ## Related topics
 
-- [Samples and slices](../samples.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [Samples](../samples.md)
+- [The effects rack](../effects-rack.md)
 - [The effect block](../effects.md)

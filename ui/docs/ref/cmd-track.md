@@ -657,7 +657,7 @@ track.dac value="8-BIT"
 song.tracks[0].dac: added "8-BIT"
 ```
 
-See also: [`insert.add`](cmd-insert.md#insert-add), [Aging and loss](../aging.md).
+See also: [`insert.add`](cmd-insert.md#insert-add), [Ageing and loss](../aging.md).
 
 ## track.div
 
@@ -891,7 +891,7 @@ track.lang value="LA"
 song.tracks[6].lang: added "LA"
 ```
 
-See also: [`track.wordsFrom`](cmd-track.md#track-wordsfrom), [`words.set`](cmd-words.md#words-set), [The machine that sings](../voices.md#a-choir).
+See also: [`track.wordsFrom`](cmd-track.md#track-wordsfrom), [`words.set`](cmd-words.md#words-set), [Voices and lyrics](../voices.md#a-choir).
 
 ## track.level
 
@@ -1547,7 +1547,7 @@ tuning.set where="song" t={name: "FIVE EQUAL", scale: [240, 480, 720, 960, 1200]
 song.tuning: added a map
 ```
 
-See also: [`track.tuning`](cmd-track.md#track-tuning), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md#scales-as-numbers).
+See also: [`track.tuning`](cmd-track.md#track-tuning), [`tuning.import`](cmd-track.md#tuning-import), [Tunings and scales](../tunings.md).
 
 ## zone.add
 

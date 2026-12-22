@@ -276,7 +276,7 @@ Commands: [`form.go`](cmd-arrange.md#form-go), [`form.take`](cmd-arrange.md#form
 
 - [The timeline](../timeline.md)
 - [Automation](../automation.md)
-- [Pictures that hear the music](../pictures.md)
+- [Pictures](../pictures.md)
 - [Playing live](../live.md)
 - [Notes and the note editor](../notes.md)
 - [Chords and voices](../chords.md)

@@ -379,4 +379,4 @@ See also: [`part`](lib-studio.md#part).
 ## Related topics
 
 - [Follow along: Acid house](../play-acid.md)
-- [Drum kits and pads](../drum-kits.md)
+- [Drum kits](../drum-kits.md)

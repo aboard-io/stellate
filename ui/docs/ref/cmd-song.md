@@ -157,7 +157,7 @@ file.export
 
 The song does not change.
 
-See also: [`file.import`](cmd-song.md#file-import), [`file.save`](cmd-song.md#file-save), [Files, sharing and exports](../files.md).
+See also: [`file.import`](cmd-song.md#file-import), [`file.save`](cmd-song.md#file-save), [Songs and files](../files.md).
 
 ## file.import
 
@@ -246,7 +246,7 @@ file.save
 
 The song does not change.
 
-See also: [`file.saveAs`](cmd-song.md#file-saveas), [`file.export`](cmd-song.md#file-export), [Files, sharing and exports](../files.md).
+See also: [`file.saveAs`](cmd-song.md#file-saveas), [`file.export`](cmd-song.md#file-export), [Songs and files](../files.md).
 
 ## file.saveAs
 
@@ -562,7 +562,7 @@ say song.tracks[0].name
 BASS
 ```
 
-See also: [`song.init`](cmd-song.md#song-init), [Files, sharing and exports](../files.md#a-song-as-a-script), [`track.add`](cmd-track.md#track-add).
+See also: [`song.init`](cmd-song.md#song-init), [Songs and files](../files.md), [`track.add`](cmd-track.md#track-add).
 
 ## song.scale
 
@@ -643,5 +643,5 @@ See also: [`tuning.set`](cmd-track.md#tuning-set), [`tuning.import`](cmd-track.m
 - [A first song](../first-song.md)
 - [Chords and voices](../chords.md)
 - [Tunings and scales](../tunings.md)
-- [Files, sharing and exports](../files.md)
+- [Songs and files](../files.md)
 - [How these documents work](../documents.md)

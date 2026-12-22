@@ -131,5 +131,5 @@ See also: [`turn_on`](lib-effects.md#turn-on), [`insert.param`](cmd-insert.md#in
 ## Related topics
 
 - [The effect block](../effects.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [Filters](../filters.md)

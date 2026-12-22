@@ -473,5 +473,5 @@ See also: [`FIT`](words-pixel.md#fit), [`OUT`](words-pixel.md#out).
 
 ## Related topics
 
-- [Pictures that hear the music](../pictures.md)
-- [Scenes, layers and transitions](../video.md)
+- [Pictures](../pictures.md)
+- [Video](../video.md)

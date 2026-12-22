@@ -116,7 +116,7 @@ ctest --test-dir build/engine -R '^s88micro$' --output-on-failure
 
 ## From source to the DSP
 
-[DSP patches](../ui/spl/EFFECTS.md) use `design.dsp` in the [factory](../ui/spl/effects/modulation/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
+[DSP patches](../ui/docs/effects.md) use `design.dsp` in the [factory](../ui/spl/effects/modulation/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
 
 Follow [Tremolo](../ui/spl/effects/modulation/tremolo.spl) from the editor to an insert.
 
@@ -179,7 +179,7 @@ Every instrument, layer and drum pad turns its four slots into a [Neural9 progra
 
 The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `npm run spl:index` compiles them. A song keeps its own copy, so changing the factory does not change old songs.
 
-[Panels](SPL-PANELS.md) run in [spl-panel.js](../ui/os/app/spl-panel.js). A panel that repeats stores its script in the song, but opening or playing a song never runs it. The notes it made are ordinary ones.
+[Panels](../ui/docs/panels.md) run in [spl-panel.js](../ui/os/app/spl-panel.js). A panel that repeats stores its script in the song, but opening or playing a song never runs it. The notes it made are ordinary ones.
 
 ## Movie export
 

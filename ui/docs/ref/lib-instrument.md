@@ -768,5 +768,5 @@ See also: [`instrument`](lib-instrument.md#instrument), [`design.instrument`](cm
 
 ## Related topics
 
-- [Instruments made of parts](../models.md)
-- [A sound from four operators](../sound.md)
+- [Models of instruments](../models.md)
+- [The sound of a track](../sound.md)

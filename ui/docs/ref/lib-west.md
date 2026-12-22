@@ -311,3 +311,7 @@ and 2 more changes
 ```
 
 See also: [`mixer`](lib-racks.md#mixer), [`mixer207`](lib-west200-shapers.md#mixer207).
+
+## Related topics
+
+- [Modular racks](../racks.md)

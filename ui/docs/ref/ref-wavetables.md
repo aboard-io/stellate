@@ -78,7 +78,7 @@ Table: Vocal sets
 | FORMANT SWEEP | 8 |
 | CHOIR | 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [The filters, one by one](../filters.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [Filters](../filters.md).
 
 ## FM
 
@@ -152,7 +152,7 @@ Table: Cube sets
 
 > **Note:** ORGAN CUBE has low, middle and high drawbars. FORMANT CUBE has the three resonances of the mouth. SYNC CUBE has ratio, shape, softness. SAMPLED CUBE has instrument, sustain, register.
 
-See also: [`op.table`](cmd-op.md#op-table), [`cube.make`](cmd-op.md#cube-make), [`Voices`](ref-wavetables.md#voices), [A sound with three directions](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [`cube.make`](cmd-op.md#cube-make), [`Voices`](ref-wavetables.md#voices), [Cubes](../cubes.md).
 
 ## Sampled
 
@@ -195,7 +195,7 @@ Table: Piano sets
 | HARPSI CUBE | 8 x 4 x 8 |
 | CLAV CUBE | 8 x 4 x 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Guitars`](ref-wavetables.md#guitars), [Instruments made of parts](../models.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Guitars`](ref-wavetables.md#guitars), [Models of instruments](../models.md).
 
 ## Guitars
 
@@ -215,7 +215,7 @@ Table: Guitars sets
 | FRETLESS CUBE | 8 x 4 x 8 |
 | SLAP BASS CUBE | 8 x 4 x 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Piano`](ref-wavetables.md#piano), [Instruments made of parts](../models.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Piano`](ref-wavetables.md#piano), [Models of instruments](../models.md).
 
 ## Winds
 
@@ -232,7 +232,7 @@ Table: Winds sets
 | CLARINET CUBE | 8 x 4 x 8 |
 | OBOE CUBE | 8 x 4 x 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Brass`](ref-wavetables.md#brass), [Instruments made of parts](../models.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Brass`](ref-wavetables.md#brass), [Models of instruments](../models.md).
 
 ## Brass
 
@@ -249,7 +249,7 @@ Table: Brass sets
 | MUTED TPT CUBE | 8 x 4 x 8 |
 | BRASS SEC CUBE | 8 x 4 x 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Winds`](ref-wavetables.md#winds), [Instruments made of parts](../models.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Winds`](ref-wavetables.md#winds), [Models of instruments](../models.md).
 
 ## Strings
 
@@ -264,7 +264,7 @@ Table: Strings sets
 | STRING SEC CUBE | 8 x 4 x 8 |
 | PIZZ CUBE | 8 x 4 x 8 |
 
-See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [Instruments made of parts](../models.md).
+See also: [`op.table`](cmd-op.md#op-table), [`Voices`](ref-wavetables.md#voices), [Models of instruments](../models.md).
 
 ## Voices
 
@@ -309,5 +309,5 @@ See also: [`lfo.table`](cmd-modulation.md#lfo-table), [LFO shapes and rates](ref
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
-- [A sound from four operators](../sound.md)
+- [Cubes](../cubes.md)
+- [The sound of a track](../sound.md)

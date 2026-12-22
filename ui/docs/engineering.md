@@ -38,10 +38,7 @@ The specification is in numbered sections, and the source refers to them by numb
 | File | What it has |
 | --- | --- |
 | `docs/GENRES.md` | How a genre is described and how the composer uses it |
-| `docs/COUNTERPOINT.md` | The course in counterpoint and how it checks the notes |
 | `docs/PLAYER.md` | What a modelled player carries from one note to the next |
-| `docs/RIVER.md` | How the song RIVER is composed |
-| `docs/LISTENING.md` | Recordings to hear beside the lessons |
 
 ## Instruments and voices
 
@@ -75,7 +72,6 @@ A fitting report says how close a model is to a recording of the real instrument
 | `docs/HIG.md` | How the screens look and behave |
 | `docs/ACCESSIBLE.md` | How the program works with a keyboard and a screen reader |
 | `docs/PICTURES.md` | The pictures that show what an effect does |
-| `docs/SPL-PANELS.md` | Panels written in SPL |
 | `docs/SCENES-AND-LOSS.md` | Films made of scenes, and Loss |
 | `docs/STUDIO_HOSTS.md` | How to use the composer and the song format from other programs |
 | `docs/IPHONE.md` | The phone apps |

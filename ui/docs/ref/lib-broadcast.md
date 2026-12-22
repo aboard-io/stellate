@@ -297,5 +297,5 @@ See also: [`headline`](lib-broadcast.md#headline), [`fittedline`](lib-broadcast.
 
 ## Related topics
 
-- [Scenes, layers and transitions](../video.md)
-- [Pictures that hear the music](../pictures.md)
+- [Video](../video.md)
+- [Pictures](../pictures.md)

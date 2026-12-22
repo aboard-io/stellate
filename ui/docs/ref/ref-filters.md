@@ -119,6 +119,6 @@ Table: Steep: filters
 
 ## Related topics
 
-- [The filters, one by one](../filters.md)
-- [A sound from four operators](../sound.md)
+- [Filters](../filters.md)
+- [The sound of a track](../sound.md)
 - [Modulation](../modulation.md)

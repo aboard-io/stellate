@@ -621,5 +621,5 @@ See also: [`op_frag`](lib-motif-pitch.md#op-frag), [`op_stretch`](lib-motif-time
 ## Related topics
 
 - [Notes and the note editor](../notes.md)
-- [Two tunes at once](../counterpoint.md)
-- [Music that writes itself](../generative.md)
+- [Counterpoint](../counterpoint.md)
+- [Generative music](../generative.md)

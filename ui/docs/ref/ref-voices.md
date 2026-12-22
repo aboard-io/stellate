@@ -54,4 +54,4 @@ Table: singing voices
 
 ## Related topics
 
-- [The machine that sings](../voices.md)
+- [Voices and lyrics](../voices.md)

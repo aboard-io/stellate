@@ -329,8 +329,9 @@ Commands: [`midi.source`](cmd-track.md#midi-source), [`midi.clockIn`](cmd-track.
 
 - [Mixing](../mixing.md)
 - [The effects rack](../effects-rack.md)
-- [Aging and loss](../aging.md)
+- [Ageing and loss](../aging.md)
 - [Automation](../automation.md)
+- [MIDI](../midi.md)
 - [Limits](../limits.md)
 - [Insert effects](ref-inserts.md)
 - [Send effects](ref-effects.md)

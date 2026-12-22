@@ -2,11 +2,11 @@
 
 An effect can show what it does: an echo's repeats on the beat, a filter's curve, a compressor's knee. The picture has handles on it, and dragging one turns the knob. It is measured by running the effect, so it is right for an effect you wrote yourself, and it changes as you edit.
 
-This is for people who write effects or work on the machine. To make video, see [Drawing pictures in SPL](../ui/spl/PICTURES.md).
+This is for people who write effects or work on the machine. To make video, see [Drawing pictures in SPL](../ui/docs/spl-pictures.md).
 
 ## Give an effect one
 
-Two lines, among the effect's other interface lines ([Writing effects](../ui/spl/EFFECTS.md)):
+Two lines, among the effect's other interface lines ([Writing effects](../ui/docs/effects.md)):
 
 ```spl
 effect "SLAP"

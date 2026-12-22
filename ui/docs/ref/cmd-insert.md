@@ -326,7 +326,7 @@ insert.lay t=2 slot=0 i=0
 song.tracks[2].patterns[0].lanes length: was 0, now 3
 ```
 
-See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [A sound with three directions](../cubes.md).
+See also: [`insert.path`](cmd-insert.md#insert-path), [`prog.keep`](cmd-chord.md#prog-keep), [Cubes](../cubes.md).
 
 ## insert.mix
 
@@ -484,7 +484,7 @@ insert.path t=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40
 song.tracks[2].patterns[0].lanes length: was 0, now 3
 ```
 
-See also: [`insert.wander`](cmd-insert.md#insert-wander), [`insert.lay`](cmd-insert.md#insert-lay), [A sound with three directions](../cubes.md).
+See also: [`insert.wander`](cmd-insert.md#insert-wander), [`insert.lay`](cmd-insert.md#insert-lay), [Cubes](../cubes.md).
 
 ## insert.prog
 

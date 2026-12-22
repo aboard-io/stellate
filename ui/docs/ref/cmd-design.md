@@ -1503,6 +1503,6 @@ See also: [`design.unwire`](cmd-design.md#design-unwire), [`design.add`](cmd-des
 ## Related topics
 
 - [The effect block](../effects.md)
-- [The machine that sings](../voices.md)
+- [Voices and lyrics](../voices.md)
 - [The mangle block](../spl-mangles.md)
 - [Picture programs](../spl-pictures.md)

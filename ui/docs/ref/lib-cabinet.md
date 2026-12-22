@@ -536,3 +536,7 @@ and 2 more changes
 ```
 
 See also: [`interface961`](lib-cabinet-control.md#interface961), [`detector208`](lib-west200-generators.md#detector208).
+
+## Related topics
+
+- [Modular racks](../racks.md)

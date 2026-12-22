@@ -394,4 +394,5 @@ See also: [`mixer207`](lib-west200-shapers.md#mixer207), [`insert.add`](cmd-inse
 
 ## Related topics
 
-- [The filters, one by one](../filters.md)
+- [Modular racks](../racks.md)
+- [Filters](../filters.md)

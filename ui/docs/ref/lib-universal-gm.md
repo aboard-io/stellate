@@ -551,5 +551,5 @@ See also: [`neural9_recipes`](lib-universal-gm.md#neural9-recipes).
 
 ## Related topics
 
-- [Instruments made of parts](../models.md)
-- [A sound from four operators](../sound.md)
+- [Models of instruments](../models.md)
+- [The sound of a track](../sound.md)

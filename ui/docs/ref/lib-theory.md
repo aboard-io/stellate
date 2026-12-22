@@ -1244,4 +1244,4 @@ say _triad_info([64, 67, 72])
 
 - [Chords and voices](../chords.md)
 - [Notes and the note editor](../notes.md)
-- [Two tunes at once](../counterpoint.md)
+- [Counterpoint](../counterpoint.md)

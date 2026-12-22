@@ -25,5 +25,5 @@ Table: drum models
 
 ## Related topics
 
-- [Drum kits and pads](../drum-kits.md)
-- [A sound from four operators](../sound.md)
+- [Drum kits](../drum-kits.md)
+- [The sound of a track](../sound.md)

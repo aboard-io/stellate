@@ -116,7 +116,7 @@ To write a second voice with a check of each step:
 
 ## The parts of the page
 
-### Transport
+### The front panel
 
 Place: The top row, on the left.
 

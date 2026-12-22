@@ -54,11 +54,11 @@ course.back
 ```
 
 ```result
-song.tracks[1].patterns[0].notes[1].n: was 64, now 62
-song.tracks[1].patterns[0].notes[2].n: was 62, now 64
-song.tracks[1].patterns[0].notes[3].n: was 67, now 60
-song.tracks[3].patterns[0].notes[1].n: was 62, now 60
-and 13 more changes
+song.tracks[1].patterns[0].notes[1].n: changed
+song.tracks[1].patterns[0].notes[2].n: changed
+song.tracks[1].patterns[0].notes[3].n: changed
+song.tracks[2].patterns[0].notes length: changed
+and 14 more changes
 ```
 
 See also: [`course.skip`](cmd-lesson.md#course-skip), [`course.visit`](cmd-lesson.md#course-visit).

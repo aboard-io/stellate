@@ -16,14 +16,14 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | --- | --- |
 | [songs](songs), [scores](scores), [repertoire](repertoire) | Songs that come with the machine, public-domain pieces, and pieces worked out by SPL |
 | [examples](examples) | Short scripts to learn from. [First](examples/first.spl) is four lines |
-| [effects](effects) | [Effects](EFFECTS.md), in folders by family |
-| [mangles](mangles) | [Changes to notes as they play](REFERENCE.md#mangles) |
+| [effects](effects) | [Effects](../docs/effects.md), in folders by family |
+| [mangles](mangles) | [Changes to notes as they play](../docs/spl-mangles.md) |
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
 | [presets](presets) | The factory's sounds, kits, effect settings and grooves |
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
-| [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](PICTURES.md) |
+| [pictures](pictures), [clip-mangles](clip-mangles) | [Scenes, and changes to a clip](../docs/spl-pictures.md) |
 | [studios](studios) | [Phone studios, rooms and desks](studios/README.md) |
-| [panels](panels) | [Tools for the notes you pick](../../docs/SPL-PANELS.md) |
+| [panels](panels) | [Tools for the notes you pick](../docs/panels.md) |
 | [lessons](lessons), [courses](courses) | [Things that teach](#lessons-and-courses) |
 | [faces](faces) | [Which controls a panel shows](faces/README.md) |
 | [libraries](libraries) | Functions other scripts `use` |
@@ -122,7 +122,7 @@ The number after `@study` is its place among the lessons. Keep the first `say` o
 | `# @view picture` | Shows the picture, `steps` or `chords` while it plays. Above the first step, it holds for all |
 | `# @beats 8` | How long the step's listening lasts. It is 4 without it |
 | `# @course counterpoint FUX` | At the end, a button to a course |
-| `# @listen` | A paragraph on something to listen to, from [Listening](../../docs/LISTENING.md) |
+| `# @listen` | A paragraph on something to listen to, from [Listening](../docs/lessons.md) |
 
 A **course** has phases with an example, a task and a check that reads what the player wrote. The four checks are in the machine, so a new course has to use one of them: [counterpoint](courses/counterpoint.spl), [harmony](courses/harmony.spl), [bass](courses/bass.spl) or [drums](courses/drums.spl). `guide(prompt, bars, length)` before a `task` puts a question under the grid.
 
@@ -134,8 +134,8 @@ Some things are lists of values, not scripts, and are kept as JSON. `npm run spl
 
 | Folder | One file is | To add one |
 | --- | --- | --- |
-| [ui/wipes](../wipes) | A family of wipes: a graph, and lists of `variants` for its numbers | The number that starts the filename is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](PICTURES.md#a-wipe-of-your-own) |
-| [ui/transitions](../transitions) | [A lead into a section](REFERENCE.md#leading-into-a-section) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
+| [ui/wipes](../wipes) | A family of wipes: a graph, and lists of `variants` for its numbers | The number that starts the filename is its first slot. All 372 slots are taken, so a new wipe goes in [pictures](../docs/spl-pictures.md) |
+| [ui/transitions](../transitions) | [A lead into a section](../docs/spl-blocks.md) | Take the next free `slot`, then rebuild the engine with `sh wasm/build.sh` |
 | [ui/backdrops](../backdrops) | A moving picture's settings: `gen`, `speed` and up to eight `knobs` from 0 to 255 | Give it a name of 24 letters at most, an icon and an `about` |
 | [ui/loss](../loss) | One loop machine's controls | The controls belong to the engine. Change words and order only |
 

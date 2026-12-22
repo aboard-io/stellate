@@ -177,7 +177,7 @@ song.tracks[2].patch.ops[0].vel: was 50, now 75
 and 21 more changes
 ```
 
-See also: [`audio.cube`](cmd-audio.md#audio-cube), [`sample.resample`](cmd-sample.md#sample-resample), [A sound with three directions](../cubes.md).
+See also: [`audio.cube`](cmd-audio.md#audio-cube), [`sample.resample`](cmd-sample.md#sample-resample), [Cubes](../cubes.md).
 
 ## table.delFrame
 
@@ -494,7 +494,7 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "CUBE 1"
 song.tables length: was 0, now 1
 ```
 
-See also: [`table.put`](cmd-table.md#table-put), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [A sound with three directions](../cubes.md).
+See also: [`table.put`](cmd-table.md#table-put), [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [Cubes](../cubes.md).
 
 ## table.open
 
@@ -633,7 +633,7 @@ table.put name="TWO WAVES" frames=[map(range(256), saw), map(range(256), square)
 song.tables length: was 0, now 1
 ```
 
-See also: [`table.new`](cmd-table.md#table-new), [`table.harmonics`](cmd-table.md#table-harmonics), [`cube.make`](cmd-op.md#cube-make), [A sound with three directions](../cubes.md#build-your-own).
+See also: [`table.new`](cmd-table.md#table-new), [`table.harmonics`](cmd-table.md#table-harmonics), [`cube.make`](cmd-op.md#cube-make), [Cubes](../cubes.md#build-your-own).
 
 ## table.rename
 
@@ -778,6 +778,5 @@ See also: [`cube.view`](cmd-op.md#cube-view), [`table.layer`](cmd-table.md#table
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
-- [A sound from four operators](../sound.md)
-- [A sound from four operators](../sound.md#draw-the-wave)
+- [Cubes](../cubes.md)
+- [The sound of a track](../sound.md)

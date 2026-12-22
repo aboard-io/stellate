@@ -249,7 +249,7 @@ Table: Controls: the mix part of a track
 | **Mode** | Button | Goes to the next mode of the effect. Only some effects have modes. |
 | **Remove** | Button | Takes the effect out. |
 | **MIX** | 0 to 100 % | Sets how much of the changed sound you hear. At 0 you hear only the sound before the effect. |
-| **Effect controls** | By effect | Are listed with each effect in [Inserts](ref-inserts). |
+| **Effect controls** | By effect | Are listed with each effect in [Inserts](ref-inserts.md). |
 | **EQ ON** | Button | Turns the EQ of the track on or off. |
 | **FLAT** | Button | Sets the EQ of the track back to no change. |
 | **EQ curve** | -15 to 15 dB | Shows what the EQ does over the frequencies. Drag its points. |
@@ -343,7 +343,7 @@ Table: Controls: the send effects
 | **RET** | 0 to 100 % | Sets the level of the effect in the mix. |
 | **FEED** | 0 to 100 % | Sends the sound of the effect on into the next one. |
 | **DIV** | Note lengths | Sets the time or the speed as a length in the meter. An echo goes from 1/16 to 1 bar, and other effects from 4 bars to 1/32. |
-| **Effect controls** | By effect | Are listed with each effect in [Send effects](ref-effects). |
+| **Effect controls** | By effect | Are listed with each effect in [Send effects](ref-effects.md). |
 
 ## The final mix
 
@@ -429,7 +429,7 @@ Table: Controls: the video row
 
 ## The console
 
-The console takes commands and SPL. [REPL commands](ref-repl) lists its words.
+The console takes commands and SPL. [REPL commands](ref-repl.md) lists its words.
 
 Open it at [`#/row/repl`](#/row/repl).
 

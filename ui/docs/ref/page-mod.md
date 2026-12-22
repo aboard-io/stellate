@@ -178,7 +178,7 @@ Commands: [`mod.wire`](cmd-modulation.md#mod-wire).
 - [Modulation](../modulation.md)
 - [The sound of a track](../sound.md)
 - [Filters](../filters.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Automation](../automation.md)
 - [LFO shapes and rates](ref-lfo.md)
 - [Modulation destinations](ref-destinations.md)

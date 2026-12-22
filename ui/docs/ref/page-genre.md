@@ -17,14 +17,16 @@ The seed is a number that decides every choice left to chance. The same genre wi
 To write a form in which a tune comes back changed:
 
 1. Find a model, such as Mozart, Sonata K. 545, first movement: the run of bars 5 to 8 returns in the left hand at bars 50 to 53.
-2. Click CODE.
-3. Click RIVER FORM.
+2. Compare Beethoven, Sonata Op. 2 No. 1, first movement.
+   The quiet opening returns loud at bar 101.
+3. Click CODE.
+4. Click RIVER FORM.
    A form of 96 bars replaces the text.
-4. Click HEAR IT.
+5. Click HEAR IT.
    The lead plays its tune at bar 37, and the tune returns at bar 73 with a choir.
-5. Find the name CALL in the text.
+6. Find the name CALL in the text.
    Each time a player has the name, it plays the same pattern.
-6. Change the name in the last section that has it.
+7. Change the name in the last section that has it.
    The player makes a new pattern there.
 
 ## Making a genre from another

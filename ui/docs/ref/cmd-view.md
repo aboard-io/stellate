@@ -201,7 +201,7 @@ go.dj
 
 The song does not change.
 
-See also: [`go.mix`](cmd-view.md#go-mix), [Playing live](../live.md#two-decks).
+See also: [`go.mix`](cmd-view.md#go-mix), [Playing live](../live.md).
 
 ## go.driver
 
@@ -234,7 +234,7 @@ go.files
 
 The song does not change.
 
-See also: [`file.open`](cmd-song.md#file-open), [`files.tab`](cmd-song.md#files-tab), [Files, sharing and exports](../files.md).
+See also: [`file.open`](cmd-song.md#file-open), [`files.tab`](cmd-song.md#files-tab), [Songs and files](../files.md).
 
 ## go.help
 
@@ -250,7 +250,7 @@ go.help
 
 The song does not change.
 
-See also: [A first song in five minutes](../first-song.md), [`app.about`](cmd-view.md#app-about).
+See also: [A first song](../first-song.md), [`app.about`](cmd-view.md#app-about).
 
 ## go.looper
 
@@ -364,7 +364,7 @@ go.sample
 
 The song does not change.
 
-See also: [`go.audio`](cmd-view.md#go-audio), [Samples and slices](../samples.md).
+See also: [`go.audio`](cmd-view.md#go-audio), [Samples](../samples.md).
 
 ## go.sound
 
@@ -397,7 +397,7 @@ go.studios
 
 The song does not change.
 
-See also: [`play.run`](cmd-transport.md#play-run), [`sdk.builder`](cmd-mangle.md#sdk-builder), [Playing live](../live.md#the-studios).
+See also: [`play.run`](cmd-transport.md#play-run), [`sdk.builder`](cmd-mangle.md#sdk-builder), [Playing live](../live.md).
 
 ## go.table
 
@@ -419,7 +419,7 @@ go.table
 
 The song does not change.
 
-See also: [`go.sound`](cmd-view.md#go-sound), [A sound with three directions](../cubes.md).
+See also: [`go.sound`](cmd-view.md#go-sound), [Cubes](../cubes.md).
 
 ## go.vid
 
@@ -435,7 +435,7 @@ go.vid
 
 The song does not change.
 
-See also: [Scenes, layers and transitions](../video.md), [`go.arrange`](cmd-view.md#go-arrange).
+See also: [Video](../video.md), [`go.arrange`](cmd-view.md#go-arrange).
 
 ## go.zones
 
@@ -451,7 +451,7 @@ go.zones
 
 The song does not change.
 
-See also: [`midi.port`](cmd-track.md#midi-port), [Playing live](../live.md#one-keyboard-two-sounds).
+See also: [`midi.port`](cmd-track.md#midi-port), [Playing live](../live.md).
 
 ## icon.action
 
@@ -660,7 +660,7 @@ say song.machine.archive
 1
 ```
 
-See also: [`machine.gm`](cmd-view.md#machine-gm), [`go.sample`](cmd-view.md#go-sample), [Samples and slices](../samples.md).
+See also: [`machine.gm`](cmd-view.md#machine-gm), [`go.sample`](cmd-view.md#go-sample), [Samples](../samples.md).
 
 ## machine.dac
 
@@ -674,7 +674,7 @@ Table: Arguments of machine.dac
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | PERIOD, CLEAN, 8-BIT | CLEAN | `"CLEAN"` adds nothing. `"PERIOD"` is a 16-bit converter with a little noise and dulled highs, and `"8-BIT"` is rough and darker. |
+| `value` | string | Yes | PERIOD, CLEAN, 8-BIT | CLEAN | `"CLEAN"` adds nothing. `"PERIOD"` is a 16-bit converter with a little noise and dulled highs, and `"8-BIT"` is rough and darker. |
 
 ```spl alone
 machine.dac value="8-BIT"
@@ -684,7 +684,7 @@ machine.dac value="8-BIT"
 song.machine: added {"dac":"8-BIT"}
 ```
 
-See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#machine-led), [Aging and loss](../aging.md).
+See also: [`track.dac`](cmd-track.md#track-dac), [`machine.led`](cmd-view.md#machine-led), [Ageing and loss](../aging.md).
 
 ## machine.dsp
 
@@ -768,7 +768,7 @@ say song.machine.led
 1
 ```
 
-See also: [`machine.dac`](cmd-view.md#machine-dac), [Aging and loss](../aging.md), [The filters, one by one](../filters.md).
+See also: [`machine.dac`](cmd-view.md#machine-dac), [Ageing and loss](../aging.md), [Filters](../filters.md).
 
 ## patch.value
 
@@ -882,4 +882,4 @@ See also: [`roll.scrollx`](cmd-pattern.md#roll-scrollx).
 
 - [The grand tour](../grand-tour.md)
 - [Memory and the budget](../memory.md)
-- [How the REPL thinks](../repl.md)
+- [The command line](../repl.md)

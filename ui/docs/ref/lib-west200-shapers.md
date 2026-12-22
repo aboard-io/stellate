@@ -347,4 +347,5 @@ See also: [`reverb905`](lib-cabinet-filters.md#reverb905), [`mix3`](lib-west.md#
 
 ## Related topics
 
-- [The filters, one by one](../filters.md)
+- [Modular racks](../racks.md)
+- [Filters](../filters.md)

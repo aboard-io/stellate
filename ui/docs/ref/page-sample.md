@@ -152,10 +152,11 @@ Commands: [`tape.grab`](cmd-loop.md#tape-grab).
 
 ## Related topics
 
-- [Samples and slices](../samples.md)
-- [Drum kits and pads](../drum-kits.md)
+- [Samples](../samples.md)
+- [Drum kits](../drum-kits.md)
 - [Recording audio](../recording.md)
-- [Aging and loss](../aging.md)
+- [Ageing and loss](../aging.md)
+- [The Library](../library.md)
 - [The SOUND page](page-sound.md)
 - [The AUDIO page](page-audio.md)
 - [The CUBE page](page-table.md)

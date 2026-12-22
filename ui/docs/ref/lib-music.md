@@ -325,5 +325,6 @@ See also: [`melody`](lib-music.md#melody), [`pulse`](lib-music.md#pulse), [`note
 
 ## Related topics
 
+- [The score](../score.md)
 - [Notes and the note editor](../notes.md)
 - [Rhythm from numbers](../rhythm.md)

@@ -191,3 +191,4 @@ See also: [`fraction`](lib-rhythm.md#fraction), [`score`](lib-music.md#score).
 ## Related topics
 
 - [Rhythm from numbers](../rhythm.md)
+- [The score](../score.md)

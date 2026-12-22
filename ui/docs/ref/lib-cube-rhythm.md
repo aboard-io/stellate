@@ -515,4 +515,4 @@ say rank_play(rank_metric(8), 3)
 ## Related topics
 
 - [Rhythm from numbers](../rhythm.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)

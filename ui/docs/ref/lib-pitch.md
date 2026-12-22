@@ -160,3 +160,4 @@ See also: [`pitch`](lib-pitch.md#pitch), [`spelling`](lib-pitch.md#spelling).
 
 - [Notes and the note editor](../notes.md)
 - [Chords and voices](../chords.md)
+- [Notation in strings](../spl-notation.md)

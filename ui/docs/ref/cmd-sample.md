@@ -101,7 +101,7 @@ sample.chop how="8 PARTS"
 
 The song does not change.
 
-See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit), [`sample.chopBy`](cmd-sample.md#sample-chopby), [Samples and slices](../samples.md#cut-it-up).
+See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit), [`sample.chopBy`](cmd-sample.md#sample-chopby), [Samples](../samples.md).
 
 ## sample.chopBy
 
@@ -217,7 +217,7 @@ Needs: a person to choose the files. A script cannot name them.
 
 This command has no example here. It opens the computer's file window, and a script cannot choose the file.
 
-See also: [`sample.importEra`](cmd-sample.md#sample-importera), [`sample.use`](cmd-sample.md#sample-use), [Files, sharing and exports](../files.md).
+See also: [`sample.importEra`](cmd-sample.md#sample-importera), [`sample.use`](cmd-sample.md#sample-use), [Songs and files](../files.md).
 
 ## sample.importEra
 
@@ -287,7 +287,7 @@ sample.loopFind
 ```
 
 ```result
-song.sampleLoops: added {"CELLO":[5835,19094]}
+song.sampleLoops: added {"CELLO":[5485,19088]}
 ```
 
 See also: [`sample.loopNext`](cmd-sample.md#sample-loopnext), [`op.value`](cmd-op.md#op-value).
@@ -309,7 +309,7 @@ sample.loopNext
 ```
 
 ```result
-song.sampleLoops.CELLO[0]: was 5835, now 5506
+song.sampleLoops.CELLO[1]: was 19088, now 19157
 ```
 
 See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind).
@@ -386,7 +386,7 @@ sample.resample
 
 The song does not change.
 
-See also: [`table.cube`](cmd-table.md#table-cube), [`audio.record`](cmd-audio.md#audio-record), [Samples and slices](../samples.md#your-own).
+See also: [`table.cube`](cmd-table.md#table-cube), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
 
 ## sample.search
 
@@ -430,7 +430,7 @@ sample.toKeys
 
 ```result
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
-song.tracks[2].patch.ops[0].sample: was "", now 128
+song.tracks[2].patch.ops[0].sample: was "", now 129
 song.tracks[2].patch.ops[0].rrMode: was 1, now 0
 song.tracks[2].patch.ops[0].slice: was -1, now -2
 and 3 more changes
@@ -450,7 +450,7 @@ Needs: slices from `sample.chop`.
 
 This command has no example here. The sound engine writes the kit, and the machine that makes this page has no engine.
 
-See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.chop`](cmd-sample.md#sample-chop), [Drum kits and pads](../drum-kits.md).
+See also: [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.chop`](cmd-sample.md#sample-chop), [Drum kits](../drum-kits.md).
 
 ## sample.use
 
@@ -476,10 +476,9 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
 song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
 ```
 
-See also: [`sample.play`](cmd-sample.md#sample-play), [`op.sample`](cmd-op.md#op-sample), [`op.kind`](cmd-op.md#op-kind), [Samples and slices](../samples.md#play-one).
+See also: [`sample.play`](cmd-sample.md#sample-play), [`op.sample`](cmd-op.md#op-sample), [`op.kind`](cmd-op.md#op-kind), [Samples](../samples.md).
 
 ## Related topics
 
-- [Samples and slices](../samples.md)
-- [Samples and slices](../samples.md#a-break-from-anything)
-- [Drum kits and pads](../drum-kits.md)
+- [Samples](../samples.md)
+- [Drum kits](../drum-kits.md)

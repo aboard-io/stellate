@@ -205,7 +205,7 @@ sixth of its size); `FULL=1` keeps them.
 
 All eight [factory voices](../ui/spl/voices) play from the keyboard before installation. Hold a key while changing the controls to compare the printed waveform with its first sixteen harmonics. Factory boards and shipped scripts have separate links. [Editor tests](../tests/ui/design.js) check pitch, gain, control order, draft protection and release when leaving the page.
 
-[Drum panels](SPL-PANELS.md#follow-each-drum) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
+[Drum panels](../ui/docs/panels.md#changing-notes) use each hit’s row length. [Panel tests](../tests/ui/design.js) compare the audition with rendered SUB events across four kit passes, including a twenty-step pad, and restore selections across 64-step boundaries.
 
 [Studio scripts](../ui/spl/studios/README.md#type-what-you-hear) accept measurements and show the nearest available setting. [Editor tests](../tests/ui/spl.js) check that each displayed value returns to the same position across 33 controls.
 
@@ -215,7 +215,7 @@ All eight [factory voices](../ui/spl/voices) play from the keyboard before insta
 - [ ] Extend SPL-defined panels across notes, voices, effects and video. Keep selection, audition, apply and undo consistent. Make a new transformation possible with a text file and documented examples.
 - [ ] Review the [chip and language plan](archive/2026-12-12/PLAN-MICROCODE-SPL.md) against the running engine. Move remaining suitable native effects and picture operations onto the chips. Compare cost, timing and output for each. [Lava and native Plasma](ARCHITECTURE.md#comparing-picture-programs) match across both display sizes. Keep native Plasma for its lower chip cost and wider range of settings.
 
-[Note edit diagnostics](SPL-PANELS.md#find-a-broken-control) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
+[Note edit diagnostics](../ui/docs/panels.md#errors) mark the SPL line that created a bad edit and identify its position in the list. [Editor checks](../tests/ui/design.js) cover constructors, handwritten maps, helpers and loop variations.
 
 [Effect controls](../ui/spl/README.md#follow-an-effect-into-the-dsp) link to the SPL lines that read them. The compiler records reads before it combines calculations and counts a line once even when the chip runs it on both channels. The Design and Script editors follow these links without applying the draft.
 

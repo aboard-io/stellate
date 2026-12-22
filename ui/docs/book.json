@@ -10,7 +10,7 @@
    {"title": "Pictures", "chapters": ["pictures", "video"]},
    {"title": "The System", "chapters": ["library", "files", "exporting", "midi", "studios", "memory", "phone", "access"]}
   ]},
-  {"id": "tutorials", "title": "Tutorials", "about": "Whole pieces of work, from an empty song to the end.", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock"]},
+  {"id": "tutorials", "title": "Tutorials", "about": "Whole pieces of work, from an empty song to the end.", "chapters": ["acid", "clocks", "night-train", "tree", "river", "play-acid", "play-minuet", "play-mirror", "play-return", "play-rock", "lessons"]},
   {"id": "reference", "title": "Reference", "about": "Every control, effect, filter, wave and shortcut, with its range and default.", "made": "ref-"},
   {"id": "spl", "title": "SPL Language Reference", "about": "The language: its rules, its grammar, its errors and its style.", "groups": [
    {"title": "Learning SPL", "chapters": ["spl", "commands", "spl-cookbook"]},

@@ -73,7 +73,7 @@ mangle.add type="ARP"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.remove`](cmd-mangle.md#mangle-remove), [Mangles](../mangles.md#all-of-them).
+See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`mangle.bypass`](cmd-mangle.md#mangle-bypass), [`mangle.remove`](cmd-mangle.md#mangle-remove), [Mangles and transform lanes](../mangles.md).
 
 ## mangle.bypass
 
@@ -163,7 +163,7 @@ mangle.param i=0 k="seed" value=303
 song.tracks[1].patterns[0].mangles[0].p.seed: was 1, now 303
 ```
 
-See also: [`mangle.add`](cmd-mangle.md#mangle-add), [Mangles](../mangles.md#all-of-them).
+See also: [`mangle.add`](cmd-mangle.md#mangle-add), [Mangles and transform lanes](../mangles.md).
 
 ## mangle.remove
 
@@ -761,6 +761,7 @@ See also: [`sdk.builder.autofix`](cmd-mangle.md#sdk-builder-autofix).
 
 ## Related topics
 
-- [Mangles](../mangles.md)
-- [Music that writes itself](../generative.md)
+- [Mangles and transform lanes](../mangles.md)
+- [Generative music](../generative.md)
 - [Panels and controls](../panels.md)
+- [Studios and rooms](../studios.md)

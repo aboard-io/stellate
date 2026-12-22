@@ -65,7 +65,7 @@ mangle.add type="GROOVE"
 song.tracks[0].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`EUCLID`](ref-mangles.md#euclid), [`HUMANIZE`](ref-mangles.md#humanize), [Drum kits and pads](../drum-kits.md).
+See also: [`mangle.param`](cmd-mangle.md#mangle-param), [`EUCLID`](ref-mangles.md#euclid), [`HUMANIZE`](ref-mangles.md#humanize), [Drum kits](../drum-kits.md).
 
 ## ARP
 
@@ -151,7 +151,7 @@ mangle.add type="ACID"
 song.tracks[1].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`SLIDE`](ref-mangles.md#slide), [`EUCLID`](ref-mangles.md#euclid), [The filters, one by one](../filters.md), [An acid line from nothing](../acid.md).
+See also: [`SLIDE`](ref-mangles.md#slide), [`EUCLID`](ref-mangles.md#euclid), [Filters](../filters.md), [An acid line](../acid.md).
 
 ## THEME
 
@@ -274,7 +274,7 @@ mangle.add type="HARMONY"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`CHORD`](ref-mangles.md#chord), [`HARMONIZER`](ref-inserts.md#harmonizer), [`song.scale`](cmd-song.md#song-scale), [Two tunes at once](../counterpoint.md).
+See also: [`CHORD`](ref-mangles.md#chord), [`HARMONIZER`](ref-inserts.md#harmonizer), [`song.scale`](cmd-song.md#song-scale), [Counterpoint](../counterpoint.md).
 
 ## STRUM
 
@@ -346,7 +346,7 @@ mangle.add type="SLIDE"
 song.tracks[1].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`ACID`](ref-mangles.md#acid), [`VELOCITY`](ref-mangles.md#velocity), [An acid line from nothing](../acid.md).
+See also: [`ACID`](ref-mangles.md#acid), [`VELOCITY`](ref-mangles.md#velocity), [An acid line](../acid.md).
 
 ## VELOCITY
 
@@ -422,7 +422,7 @@ mangle.add type="THIN"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`ROLL`](ref-mangles.md#roll), [`JOIN`](ref-mangles.md#join), [`EUCLID`](ref-mangles.md#euclid), [Music that writes itself](../generative.md).
+See also: [`ROLL`](ref-mangles.md#roll), [`JOIN`](ref-mangles.md#join), [`EUCLID`](ref-mangles.md#euclid), [Generative music](../generative.md).
 
 ## ROLL
 
@@ -500,7 +500,7 @@ mangle.add type="DEVELOP"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`THEME`](ref-mangles.md#theme), [`THIN`](ref-mangles.md#thin), [Music that writes itself](../generative.md).
+See also: [`THEME`](ref-mangles.md#theme), [`THIN`](ref-mangles.md#thin), [Generative music](../generative.md).
 
 ## JOIN
 
@@ -583,6 +583,6 @@ See also: [Note program nodes](words-note.md), [Words in a mangle block](words-m
 
 ## Related topics
 
-- [Mangles](../mangles.md)
-- [Music that writes itself](../generative.md)
+- [Mangles and transform lanes](../mangles.md)
+- [Generative music](../generative.md)
 - [Rhythm from numbers](../rhythm.md)

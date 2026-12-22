@@ -244,8 +244,8 @@ Commands: [`loss.lfo`](cmd-loop.md#loss-lfo), [`loss.phase`](cmd-loop.md#loss-ph
 ## Related topics
 
 - [Recording audio](../recording.md)
-- [Samples and slices](../samples.md)
-- [Aging and loss](../aging.md)
+- [Samples](../samples.md)
+- [Ageing and loss](../aging.md)
 - [Mixing](../mixing.md)
 - [The timeline](../timeline.md)
 - [The SAMPLE page](page-sample.md)

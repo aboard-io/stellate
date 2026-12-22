@@ -3843,5 +3843,5 @@ See also: [`vid.x`](cmd-video.md#vid-x), [`vid.y`](cmd-video.md#vid-y), [`motion
 
 ## Related topics
 
-- [Scenes, layers and transitions](../video.md)
-- [Pictures that hear the music](../pictures.md)
+- [Video](../video.md)
+- [Pictures](../pictures.md)

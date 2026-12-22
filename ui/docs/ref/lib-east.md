@@ -661,4 +661,5 @@ See also: [`attenuators995`](lib-cabinet-control.md#attenuators995), [`set`](lib
 
 ## Related topics
 
-- [The filters, one by one](../filters.md)
+- [Modular racks](../racks.md)
+- [Filters](../filters.md)

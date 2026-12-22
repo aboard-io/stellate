@@ -52,4 +52,4 @@ Table: modulation sources
 ## Related topics
 
 - [Modulation](../modulation.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)

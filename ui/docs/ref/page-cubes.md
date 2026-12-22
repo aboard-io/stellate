@@ -194,7 +194,7 @@ A cube fills the screen. Its slices are at the left and its named places at the 
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Modulation](../modulation.md)
 - [Filters](../filters.md)
 - [Chords and voices](../chords.md)

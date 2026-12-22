@@ -32,4 +32,4 @@ Table: chord qualities
 ## Related topics
 
 - [Chords and voices](../chords.md)
-- [Two tunes at once](../counterpoint.md)
+- [Counterpoint](../counterpoint.md)

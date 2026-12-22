@@ -215,7 +215,7 @@ fx.type k=0 value=9
 song.fx[0].type: was "ECHO", now "PHASER"
 ```
 
-See also: [`FLANGER`](ref-effects.md#flanger), [The filters, one by one](../filters.md).
+See also: [`FLANGER`](ref-effects.md#flanger), [Filters](../filters.md).
 
 ## CRUSHER
 
@@ -466,10 +466,10 @@ song.fx[0].p[2]: was 50, now 70
 and 1 more changes
 ```
 
-See also: [`RESONATOR`](ref-inserts.md#resonator), [The filters, one by one](../filters.md).
+See also: [`RESONATOR`](ref-inserts.md#resonator), [Filters](../filters.md).
 
 ## Related topics
 
 - [The effect block](../effects.md)
 - [Mixing](../mixing.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)

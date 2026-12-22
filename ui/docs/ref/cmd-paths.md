@@ -849,6 +849,5 @@ See also: [`path.tool`](cmd-paths.md#path-tool), [`paths.derive`](cmd-paths.md#p
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md#a-walk-through-it)
-- [Modulation](../modulation.md#a-walk-through-places)
-- [Modulation](../modulation.md#a-route-on-a-route)
+- [Cubes](../cubes.md#a-walk-through-it)
+- [Modulation](../modulation.md)

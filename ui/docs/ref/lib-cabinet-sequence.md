@@ -339,4 +339,5 @@ See also: [`multiple`](lib-cabinet-control.md#multiple).
 
 ## Related topics
 
+- [Modular racks](../racks.md)
 - [Rhythm from numbers](../rhythm.md)

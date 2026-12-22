@@ -319,7 +319,7 @@ Table: Controls of DAC
 | **RATE** | 0 to 3 | Moves **RATE** in whole steps. |
 | **CRUSH** | 0 to 100 | Moves **CRUSH**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Aging and loss](../aging.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Ageing and loss](../aging.md).
 
 ## SPEECH
 
@@ -475,7 +475,7 @@ Table: Controls of INSERTS
 | **INSERT 3 P15** | 0 to 100 | **USER** operator | Moves **INSERT 3 P15**. |
 | **INSERT 3 P16** | 0 to 100 | **USER** operator | Moves **INSERT 3 P16**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [The effects rack, one by one](../effects-rack.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [The effects rack](../effects-rack.md).
 
 ## PADS
 
@@ -534,7 +534,7 @@ Table: Controls of PADS
 | **PAD 8 SEND B** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND B**. |
 | **PAD 8 SEND C** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 SEND C**. |
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits and pads](../drum-kits.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits](../drum-kits.md).
 
 ## DRIVER
 
@@ -616,7 +616,7 @@ Table: Controls of VIDEO
 | **VID 4 ROT Z** | -360 to 360 | Moves **VID 4 ROT Z**. |
 | **VID 4 SPEED** | -128 to 128 | Moves **VID 4 SPEED**. |
 
-See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Scenes, layers and transitions](../video.md), [Modulation](../modulation.md).
+See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Video](../video.md), [Modulation](../modulation.md).
 
 ## Related topics
 

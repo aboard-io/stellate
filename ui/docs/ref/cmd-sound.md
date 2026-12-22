@@ -96,7 +96,7 @@ song.tracks[2].patch.ops[0].morph.stages length: was 2, now 1
 and 1 more changes
 ```
 
-See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from), [`table.aimAt`](cmd-table.md#table-aimat), [A sound with three directions](../cubes.md).
+See also: [`morph.move`](cmd-sound.md#morph-move), [`morph.from`](cmd-sound.md#morph-from), [`table.aimAt`](cmd-table.md#table-aimat), [Cubes](../cubes.md).
 
 ## morph.clear
 
@@ -626,7 +626,7 @@ solid.add kind="LETTER" text="HELLO"
 song.video.motion[0].shapes length: was 0, now 1
 ```
 
-See also: [`solid.spin`](cmd-sound.md#solid-spin), [`solid.lib`](cmd-sound.md#solid-lib), [`solid.cam`](cmd-sound.md#solid-cam), [Scenes, layers and transitions](../video.md).
+See also: [`solid.spin`](cmd-sound.md#solid-spin), [`solid.lib`](cmd-sound.md#solid-lib), [`solid.cam`](cmd-sound.md#solid-cam), [Video](../video.md).
 
 ## solid.amb
 
@@ -971,7 +971,7 @@ sound.add
 song.tracks[2].sounds: added a list of 1
 ```
 
-See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [A sound from four operators](../sound.md).
+See also: [`sound.edit`](cmd-sound.md#sound-edit), [`sound.remove`](cmd-sound.md#sound-remove), [The sound of a track](../sound.md).
 
 ## sound.algo
 
@@ -996,7 +996,7 @@ sound.algo value=0
 song.tracks[2].patch.algo: was 11, now 0
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [A sound from four operators](../sound.md#one-wave-bending-another), [`op.value`](cmd-op.md#op-value).
+See also: [`op.kind`](cmd-op.md#op-kind), [The sound of a track](../sound.md), [`op.value`](cmd-op.md#op-value).
 
 ## sound.audition
 
@@ -1040,7 +1040,7 @@ Needs: a track that is not in DRUMS or AUDIO.
 
 This command has no example here. The program refuses this command at present: the script it runs calls a function that does not exist.
 
-See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid), [Instruments made of parts](../models.md).
+See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.md#sound-builthybrid), [Models of instruments](../models.md).
 
 ## sound.builtHybrid
 
@@ -1071,7 +1071,7 @@ song.tracks[3].patch.ops[0].cons: was 100, now 50
 and 4 more changes
 ```
 
-See also: [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`op.kind`](cmd-op.md#op-kind), [Instruments made of parts](../models.md).
+See also: [`sound.builtGm`](cmd-sound.md#sound-builtgm), [`op.kind`](cmd-op.md#op-kind), [Models of instruments](../models.md).
 
 ## sound.edit
 
@@ -1174,7 +1174,7 @@ sound.keep value="RUBBER BASS"
 
 The song does not change.
 
-See also: [`preset.load`](cmd-sound.md#preset-load), [`preset.delete`](cmd-sound.md#preset-delete), [Files, sharing and exports](../files.md).
+See also: [`preset.load`](cmd-sound.md#preset-load), [`preset.delete`](cmd-sound.md#preset-delete), [Songs and files](../files.md).
 
 ## sound.name
 
@@ -1227,7 +1227,7 @@ sound.name value="CLOSED HAT"
 song.tracks[0].kit[2].name: was "PAD 3", now "CLOSED HAT"
 ```
 
-See also: [`drum.pad`](cmd-drum.md#drum-pad), [`pad.select`](cmd-drum.md#pad-select), [Drum kits and pads](../drum-kits.md).
+See also: [`drum.pad`](cmd-drum.md#drum-pad), [`pad.select`](cmd-drum.md#pad-select), [Drum kits](../drum-kits.md).
 
 ## sound.remove
 
@@ -1293,7 +1293,7 @@ See also: [`drv.add`](cmd-chip.md#drv-add), [`drv.preset`](cmd-chip.md#drv-prese
 
 ## Related topics
 
-- [A sound from four operators](../sound.md)
+- [The sound of a track](../sound.md)
 - [Tunings and scales](../tunings.md)
-- [Files, sharing and exports](../files.md)
-- [Instruments made of parts](../models.md)
+- [Songs and files](../files.md)
+- [Models of instruments](../models.md)

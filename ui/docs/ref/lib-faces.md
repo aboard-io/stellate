@@ -221,5 +221,5 @@ See also: [`named`](lib-faces.md#named).
 
 ## Related topics
 
-- [A sound from four operators](../sound.md)
-- [Finding a command](../commands.md)
+- [The sound of a track](../sound.md)
+- [Commands and the console](../commands.md)

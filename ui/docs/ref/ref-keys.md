@@ -226,8 +226,8 @@ Table: Keys of the full machine
 | Command or Control-V | [`sel.paste`](cmd-select.md#sel-paste) | Adds the copied notes after the selected ones, or at the playhead while the song plays, and selects them. |
 | Command or Control-D | [`sel.dup`](cmd-select.md#sel-dup) | Repeats the selected notes after themselves and selects the copies. |
 | B | [`roll.sub`](cmd-pattern.md#roll-sub) | Selects the SUB tool of the note editor. |
-| f1 or ? | `help.open` | The manual: what every page, control and icon is for (F1, ?). |
-| Escape | `help.back` | Back to the page you were on (ESC). |
+| f1 or ? | `help.open` | Opens the manual at the control under the pointer, or at its first page. |
+| Escape | `help.back` | Closes the manual and goes back to the page you were on. |
 | F | [`vid.full`](cmd-video.md#vid-full) | Fills the window with the picture, or goes back. |
 | Escape | [`vid.fullOff`](cmd-video.md#vid-fulloff) | Goes back from the full picture to the page. |
 | V | [`paint.focus`](cmd-paint.md#paint-focus) | Hides the tools on the paint page so that the picture fills it, or brings the tools back. |
@@ -240,13 +240,13 @@ Table: Keys of the full machine
 | A or W or S or E or D or F or T or G or Y or H or U or J or K or O or L or P | [`keys.note`](cmd-transport.md#keys-note) | Plays a note on the selected track, as a key of the computer keyboard does. |
 | Escape | [`aud.stop`](cmd-audio.md#aud-stop) | Stops the loop of `aud.loop` and every note that you are listening to, as the Escape key does. |
 | f2 | [`loop.cycle`](cmd-loop.md#loop-cycle) | Does the next thing to the selected loop, as a footswitch does. |
-| ` | `console.open` | SPL console. Try help or ? song.bpm (`). |
-| Down | [`sample.next`](cmd-sample.md#sample-next) | Plays the next instrument in the list and chooses it, as the down arrow key does. |
-| Up | [`sample.prev`](cmd-sample.md#sample-prev) | Plays the previous instrument in the list and chooses it, as the up arrow key does. |
-| Left or Right | [`lo.track`](cmd-lores.md#lo-track) | Next track (LEFT, RIGHT). |
+| ` | `console.open` | Opens the console, where you type commands one at a time, or closes it. |
+| Down | [`sample.next`](cmd-sample.md#sample-next) | Plays the next instrument in the list and chooses it. |
+| Up | [`sample.prev`](cmd-sample.md#sample-prev) | Plays the previous instrument in the list and chooses it. |
+| Left or Right | [`lo.track`](cmd-lores.md#lo-track) | Selects the next track or the one before. |
 
 ## Related topics
 
-- [Finding a command](../commands.md)
-- [How the REPL thinks](../repl.md)
+- [Commands and the console](../commands.md)
+- [The command line](../repl.md)
 - [The timeline](../timeline.md)

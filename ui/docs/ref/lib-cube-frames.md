@@ -385,5 +385,5 @@ say len(cube_frame("triangle", "my frame"))
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
-- [A sound from four operators](../sound.md)
+- [Cubes](../cubes.md)
+- [The sound of a track](../sound.md)

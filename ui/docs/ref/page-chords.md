@@ -262,7 +262,7 @@ Commands: [`prog.chords`](cmd-chord.md#prog-chords), [`prog.transpose`](cmd-chor
 - [Chords and voices](../chords.md)
 - [Tunings and scales](../tunings.md)
 - [The timeline](../timeline.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Counterpoint](../counterpoint.md)
 - [Scales](ref-scales.md)
 - [Tunings](ref-tunings.md)

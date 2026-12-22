@@ -354,5 +354,5 @@ say _with_defaults({op: "echo", v: 4})
 ## Related topics
 
 - [Notes and the note editor](../notes.md)
-- [Music that writes itself](../generative.md)
-- [Mangles](../mangles.md)
+- [Generative music](../generative.md)
+- [Mangles and transform lanes](../mangles.md)

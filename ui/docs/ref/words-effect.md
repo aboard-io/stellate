@@ -113,5 +113,5 @@ Table: words in an effect block
 ## Related topics
 
 - [The effect block](../effects.md)
-- [The effects rack, one by one](../effects-rack.md)
+- [The effects rack](../effects-rack.md)
 - [SPL, a tour](../spl.md)

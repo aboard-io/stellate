@@ -356,4 +356,4 @@ say _apply_one_lane([{t: 0, d: 4, st: 28}], lane_defs()[8], [0, 1], 1, 1, 16, fa
 
 - [Notes and the note editor](../notes.md)
 - [Automation](../automation.md)
-- [Music that writes itself](../generative.md)
+- [Generative music](../generative.md)

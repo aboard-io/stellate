@@ -495,3 +495,7 @@ and 3 more changes
 ```
 
 See also: [`gates292`](lib-west200-shapers.md#gates292), [`functions281`](lib-west200-control.md#functions281).
+
+## Related topics
+
+- [Modular racks](../racks.md)

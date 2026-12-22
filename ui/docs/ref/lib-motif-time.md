@@ -1127,4 +1127,4 @@ say _sort_pitches([{t: 0, d: 4, st: 28}, {t: 4, d: 4, st: 30}], true)
 
 - [Notes and the note editor](../notes.md)
 - [Rhythm from numbers](../rhythm.md)
-- [Music that writes itself](../generative.md)
+- [Generative music](../generative.md)

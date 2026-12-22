@@ -2,7 +2,7 @@
 
 SPL is the Stellate Programming Language. Songs, genres, presets, effects, lessons and most of the Studio's screens are written in it. This page says what the language is, what its limits are, and what runs it.
 
-To learn it, start with [A first song](../../ui/docs/first-song.md) and [the console](../../ui/docs/repl.md). The [guide](../../ui/spl/README.md) reads in one sitting, and the [reference](../../ui/spl/REFERENCE.md) has the words, functions and limits in tables.
+To learn it, start with [A first song](../../ui/docs/first-song.md) and [the console](../../ui/docs/repl.md). The [guide](../../ui/spl/README.md) reads in one sitting, and the [reference](../../ui/docs/spl.md) has the words, functions and limits in tables.
 
 ## 53. The language
 
@@ -101,7 +101,7 @@ Everything in the machine that is neither the sound engine nor drawing can be a 
 | `libraries` | functions that other scripts use. The files named `ui-` draw the Studio |
 | `effects`, `mangles`, `clip-mangles` | an effect, or a change to notes |
 | `instruments`, `voices` | an instrument, or a singer |
-| `panels`, `studios`, `racks`, `faces` | a tool with controls on it. See [SPL-PANELS.md](../SPL-PANELS.md) |
+| `panels`, `studios`, `racks`, `faces` | a tool with controls on it. See [Controls and note tools](../../ui/docs/panels.md) |
 | `pictures` | a video scene. See [video](video.md) |
 | `lessons`, `courses` | something to learn, step by step |
 | `examples` | short scripts to start from |
@@ -172,7 +172,7 @@ A course teaches a craft in phases. Each phase has four parts.
 | Task | what you write, on the course's line track |
 | Check | rules that read what you wrote. Each broken rule marks a note and says why |
 
-There are courses for counterpoint, harmony, bass lines and drum grooves. Two voices are explained in [Write two voices](../../ui/docs/counterpoint.md). The rules themselves are in [COUNTERPOINT.md](../COUNTERPOINT.md).
+There are courses for counterpoint, harmony, bass lines and drum grooves. Two voices are explained in [Write two voices](../../ui/docs/counterpoint.md).
 
 ### 54.3 How a course is written
 

@@ -43,4 +43,4 @@ FREE, 1/32, 1/16 T, 1/16, 1/16 DOT, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/
 ## Related topics
 
 - [Modulation](../modulation.md)
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)

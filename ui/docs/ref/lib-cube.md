@@ -569,6 +569,6 @@ say cube_axis(1, 3)
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
-- [A sound from four operators](../sound.md)
+- [Cubes](../cubes.md)
+- [The sound of a track](../sound.md)
 - [Modulation](../modulation.md)

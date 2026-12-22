@@ -271,7 +271,7 @@ song.tracks[1].patch.chip.cubeY.v length: was 1, now 2
 song.tracks[1].patch.chip.cubeZ.v length: was 1, now 2
 ```
 
-See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.record`](cmd-chip.md#chip-record), [A sound with three directions](../cubes.md).
+See also: [`chip.unplace`](cmd-chip.md#chip-unplace), [`chip.wander`](cmd-chip.md#chip-wander), [`chip.record`](cmd-chip.md#chip-record), [Cubes](../cubes.md).
 
 ## chip.point
 

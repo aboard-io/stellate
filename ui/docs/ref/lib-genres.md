@@ -106,7 +106,7 @@ say song.name
 ```
 
 ```result
-BACK ROOM 1
+BACK ROOM 3
 ```
 
 See also: [`fromsong`](lib-genres.md#fromsong), [`tempo`](lib-genres.md#tempo), [`design.genre.make`](cmd-design-genre.md#design-genre-make).
@@ -416,9 +416,9 @@ end
 
 ```result
 INTRO/1
-BUILD 1/1
-BUILD 1/2
 DROP 1/1
+DROP 1/2
+DROP 1/3
 ```
 
 See also: [`section`](lib-genres.md#section), [`songlength`](lib-genres.md#songlength).
@@ -598,10 +598,10 @@ design.genre.make
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINE 1"
-song.sections length: was 1, now 31
+song.name: was "UNTITLED", now "MINE 3"
+song.sections length: was 1, now 27
 song.tracks length: was 8, now 4
-song.scenes length: was 1, now 31
+song.scenes length: was 1, now 27
 and 18 more changes
 ```
 
@@ -812,14 +812,14 @@ design.genre.make
 ```
 
 ```result
-song.name: was "UNTITLED", now "MINE 1"
-song.sections length: was 1, now 31
+song.name: was "UNTITLED", now "MINE 3"
+song.sections length: was 1, now 27
 song.tracks length: was 8, now 3
-song.scenes length: was 1, now 31
+song.scenes length: was 1, now 27
 and 18 more changes
 ```
 
-See also: [`bassline`](lib-genres.md#bassline), [`comp`](lib-genres.md#comp), [`tune`](lib-genres.md#tune), [`themes_house`](lib-grooves.md#themes-house).
+See also: [`bassline`](lib-genres.md#bassline), [`comp`](lib-genres.md#comp), [`tune`](lib-genres.md#tune), [`themes_house`](lib-grooves.md#drum-bars-and-themes).
 
 ## bassline
 
@@ -1273,7 +1273,7 @@ say song.bpm
 ```
 
 ```result
-121
+126
 ```
 
 See also: [`tempo`](lib-genres.md#tempo).
@@ -1834,7 +1834,7 @@ say song.bpm
 ```
 
 ```result
-UNTITLED 1
+UNTITLED 3
 140
 ```
 
@@ -1843,5 +1843,5 @@ See also: [`genre`](lib-genres.md#genre), [`design.genre.fromSong`](cmd-design-g
 ## Related topics
 
 - [Genres and the composer](../genres.md)
-- [Music that writes itself](../generative.md)
+- [Generative music](../generative.md)
 - [SPL, a tour](../spl.md)

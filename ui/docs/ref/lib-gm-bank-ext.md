@@ -185,4 +185,4 @@ See also: [`gm_program`](lib-gm-bank.md#gm-program), [`design.instrument`](cmd-d
 
 ## Related topics
 
-- [Instruments made of parts](../models.md)
+- [Models of instruments](../models.md)

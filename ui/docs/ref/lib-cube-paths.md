@@ -518,5 +518,5 @@ place
 
 ## Related topics
 
-- [A sound with three directions](../cubes.md)
+- [Cubes](../cubes.md)
 - [Modulation](../modulation.md)

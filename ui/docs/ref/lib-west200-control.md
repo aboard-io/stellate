@@ -523,4 +523,5 @@ See also: [`processor257`](lib-west200-control.md#processor257), [`matrix984`](l
 
 ## Related topics
 
+- [Modular racks](../racks.md)
 - [Rhythm from numbers](../rhythm.md)

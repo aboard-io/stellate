@@ -196,7 +196,7 @@ say song.cubes[0].dims
 [8, 4, 8]
 ```
 
-See also: [`table.cube`](cmd-table.md#table-cube), [A sound with three directions](../cubes.md), [`cube.try`](cmd-op.md#cube-try).
+See also: [`table.cube`](cmd-table.md#table-cube), [Cubes](../cubes.md), [`cube.try`](cmd-op.md#cube-try).
 
 ## audio.edit
 
@@ -320,7 +320,7 @@ Needs: an AUDIO track, and a person to choose the file. A script cannot name it.
 
 This command has no example here. It opens the computer's file window, and a script cannot choose the file.
 
-See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.record`](cmd-audio.md#audio-record), [Files, sharing and exports](../files.md).
+See also: [`audio.sample`](cmd-audio.md#audio-sample), [`audio.record`](cmd-audio.md#audio-record), [Songs and files](../files.md).
 
 ## audio.join
 
@@ -836,4 +836,4 @@ See also: [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.edit`](cmd-
 
 ## Related topics
 
-- [Samples and slices](../samples.md)
+- [Samples](../samples.md)

@@ -65,4 +65,5 @@ See also: [`node`](lib-racks.md#node), [`jack`](lib-racks.md#jack), [`shifter285
 
 ## Related topics
 
+- [Modular racks](../racks.md)
 - [Filters](../filters.md)

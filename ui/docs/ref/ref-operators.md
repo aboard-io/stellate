@@ -57,7 +57,7 @@ op.kind k=1 type="TABLE"
 song.tracks[2].patch.ops[1].type: was "OFF", now "TABLE"
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [A sound with three directions](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [Cubes](../cubes.md).
 
 ## PD
 
@@ -93,7 +93,7 @@ op.kind k=0 type="PLUCK"
 song.tracks[2].patch.ops[0].type: was "TABLE", now "PLUCK"
 ```
 
-See also: [`op.kind`](cmd-op.md#op-kind), [`GUITAR`](ref-operators.md#guitar), [Instruments made of parts](../models.md).
+See also: [`op.kind`](cmd-op.md#op-kind), [`GUITAR`](ref-operators.md#guitar), [Models of instruments](../models.md).
 
 ## SAMPLE
 
@@ -108,7 +108,7 @@ op.kind k=0 type="SAMPLE"
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SAMPLE"
 ```
 
-See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), [Samples and slices](../samples.md).
+See also: [`op.sample`](cmd-op.md#op-sample), [`op.slice`](cmd-op.md#op-slice), [Samples](../samples.md).
 
 ## VOICE
 
@@ -143,7 +143,7 @@ song.tracks[2].patch.ops[0].env.a: was 2, now 0
 song.tracks[2].patch.ops[0].env.s: was 80, now 0
 ```
 
-See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [Drum kits and pads](../drum-kits.md).
+See also: [`drum.sound`](cmd-drum.md#drum-sound), [Drum models](ref-drums.md), [Drum kits](../drum-kits.md).
 
 ## PHYS
 
@@ -199,7 +199,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 64
 song.tracks[2].patch.ops[0].posY: was 64, now 40
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Models of instruments](../models.md).
 
 ## ADD
 
@@ -272,7 +272,7 @@ op.kind k=0 type="SPECTRA"
 song.tracks[2].patch.ops[0].type: was "TABLE", now "SPECTRA"
 ```
 
-See also: [`op.sample`](cmd-op.md#op-sample), [`op.table`](cmd-op.md#op-table), [`ADD`](ref-operators.md#add), [Samples and slices](../samples.md).
+See also: [`op.sample`](cmd-op.md#op-sample), [`op.table`](cmd-op.md#op-table), [`ADD`](ref-operators.md#add), [Samples](../samples.md).
 
 ## VECTOR
 
@@ -301,7 +301,7 @@ song.tracks[2].patch.ops[0].type: was "TABLE", now "VECTOR"
 song.tracks[2].patch.ops[0].pos: was 85, now 64
 ```
 
-See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [A sound with three directions](../cubes.md).
+See also: [`op.table`](cmd-op.md#op-table), [Wave sets](ref-wavetables.md), [`TABLE`](ref-operators.md#table), [Cubes](../cubes.md).
 
 ## SPLICE
 
@@ -331,7 +331,7 @@ song.tracks[2].patch.ops[0].pos: was 85, now 40
 song.tracks[2].patch.ops[0].posY: was 64, now 90
 ```
 
-See also: [`op.sample`](cmd-op.md#op-sample), [`SAMPLE`](ref-operators.md#sample), [`OSC`](ref-operators.md#osc), [Samples and slices](../samples.md).
+See also: [`op.sample`](cmd-op.md#op-sample), [`SAMPLE`](ref-operators.md#sample), [`OSC`](ref-operators.md#osc), [Samples](../samples.md).
 
 ## SHAPER
 
@@ -507,7 +507,7 @@ song.tracks[2].patch.ops[0].posZ: was 0, now 60
 and 2 more changes
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`STRUCK`](ref-operators.md#struck), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`STRUCK`](ref-operators.md#struck), [Models of instruments](../models.md).
 
 ## WIND
 
@@ -544,7 +544,7 @@ song.tracks[2].patch.ops[0].cons: was 100, now 60
 and 5 more changes
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`BRASS`](ref-operators.md#brass), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`BRASS`](ref-operators.md#brass), [Models of instruments](../models.md).
 
 ## BRASS
 
@@ -579,7 +579,7 @@ song.tracks[2].patch.ops[0].damp: was 40, now 50
 and 1 more changes
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`WIND`](ref-operators.md#wind), [Models of instruments](../models.md).
 
 ## BUILT
 
@@ -659,7 +659,7 @@ song.tracks[2].patch.ops[0].breath: was 0, now 50
 and 2 more changes
 ```
 
-See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phys), [`STRUCK`](ref-operators.md#struck), [Instruments made of parts](../models.md).
+See also: [`sound.edit`](cmd-sound.md#sound-edit), [`PHYS`](ref-operators.md#phys), [`STRUCK`](ref-operators.md#struck), [Models of instruments](../models.md).
 
 ## GUITAR
 
@@ -691,7 +691,7 @@ song.tracks[2].patch.ops[0].cons: was 100, now 50
 song.tracks[2].patch.ops[0].damp: was 40, now 50
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PLUCK`](ref-operators.md#pluck), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PLUCK`](ref-operators.md#pluck), [Models of instruments](../models.md).
 
 ## STRUCK
 
@@ -729,10 +729,10 @@ song.tracks[2].patch.ops[0].posZ: was 0, now 64
 and 1 more changes
 ```
 
-See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PIANO`](ref-operators.md#piano), [Instruments made of parts](../models.md).
+See also: [`lane.add`](cmd-automation.md#lane-add), [Articulations](ref-articulations.md), [`PIANO`](ref-operators.md#piano), [Models of instruments](../models.md).
 
 ## Related topics
 
 - [The sound of a track](../sound.md)
-- [Instruments made of parts](../models.md)
+- [Models of instruments](../models.md)
 - [Filters](../filters.md)

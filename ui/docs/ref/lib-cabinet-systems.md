@@ -354,3 +354,7 @@ and 5 more changes
 ```
 
 See also: [`unpatch`](lib-cabinet-systems.md#unpatch), [`coupler904c`](lib-cabinet-filters.md#coupler904c).
+
+## Related topics
+
+- [Modular racks](../racks.md)

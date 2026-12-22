@@ -2643,4 +2643,5 @@ See also: [`act_chord_move`](lib-sdk.md#act-chord-move), [`act_chord_set`](lib-s
 
 ## Related topics
 
+- [Studios and rooms](../studios.md)
 - [Panels and controls](../panels.md)

@@ -283,4 +283,4 @@ See also: [`drum_grid`](lib-notes.md#drum-grid), [`beat`](lib-songs.md#beat), [`
 
 - [Chords and voices](../chords.md)
 - [Rhythm from numbers](../rhythm.md)
-- [Two tunes at once](../counterpoint.md)
+- [Counterpoint](../counterpoint.md)
