@@ -674,6 +674,7 @@ struct ChordSeq { std::string id, name; std::vector<Chord> chords; std::vector<d
 // whole; gain in dB. lock: tempo-locked (its bars kept at any tempo: stretched, the pitch kept), its bpm the tempo it was
 // made at; free: it plays at its own speed from where it starts.
 constexpr int audioRate = 44100;
+struct Take; struct ClipWarp; // (Take.h, Warp.h)
 struct Clip {
     int media = -1;
     double at = 0;
@@ -683,8 +684,13 @@ struct Clip {
     float gain = 0;
     int lock = 1;
     double bpm = 120;
+    int mute = 0;
     std::shared_ptr<const std::vector<int16_t>> pcm; // the take, resolved (resolveAudio); null: not on the machine
-    long frames() const { return pcm ? long(pcm->size() / 2) : 0; }
+    std::shared_ptr<const Take> wave;                // ... or one in floating point at its own rate (from, len and the fades are its frames)
+    std::shared_ptr<const ClipWarp> warpSong, warp;  // how it is turned, transposed and fitted to the song: as the song says, and worked out for its take (null: as the machine always played it)
+    long frames() const { return pcm ? long(pcm->size() / 2) : waveFrames; }
+    long waveFrames = 0;
+    int rate = audioRate;                            // the take's
     long playLen() const { const long n = frames() - from; return len > 0 ? std::min(len, n) : n; } // a pass's frames
 };
 

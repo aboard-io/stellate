@@ -225,23 +225,27 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             o.set("frames", double(m.frames())); o.set("bytes", double(m.bytes())); o.set("rate", m.rate);
             if (m.bpm > 0) o.set("bpm", m.bpm);
             if (m.kind == MEDIA_CUBE) { o.set("pts", m.pts); Json d = Json::array(); for (int k = 0; k < 3; ++k) d.push(m.dims[k]); o.set("dims", d); }
+            if (m.wave) { o.set("float", 1); o.set("rate", m.wave->rate); }
             o.set("used", used.count(m.id) > 0);
             o.set("loaded", used.count(m.id) > 0 && !off.count(m.id));
             out.push(std::move(o));
         }
         return out;
     }
+    if (cmd == "audioNext") { med.next = std::max(med.next, std::clamp(I(0, 1), 1, 0x3FFFFFFF)); return med.next; } // (the ids of takes to come from here on: takes kept elsewhere have the others)
     if (cmd == "audioPeaks") { // (id, from, to, cols) -> [lo, hi, ...] a column each (both sides' extremes, -1..1)
         const Media* m = media().find(I(0, -1));
         Json out = Json::array();
-        if (m == nullptr || m->kind != MEDIA_AUDIO || !m->pcm) return out;
+        if (m == nullptr || m->kind != MEDIA_AUDIO || (!m->pcm && !m->wave)) return out;
         const long N = m->frames(), f0 = std::clamp(long(D(1, 0)), 0L, N), f1 = std::clamp(long(D(2, double(N))), f0, N);
         const int cols = std::clamp(I(3, 256), 1, 4096);
-        const int16_t* d = m->pcm->data();
+        const int16_t* d = m->pcm ? m->pcm->data() : nullptr;
         for (int c = 0; c < cols; ++c) {
             const long a0 = f0 + (f1 - f0) * c / cols, a1 = std::max(a0 + 1, f0 + (f1 - f0) * (c + 1) / cols);
             int lo = 0, hi = 0;
+            float fl = 0, fh = 0;
             const long stride = std::max(1L, (a1 - a0) / 512); // (a wide column is read sparsely)
+            if (m->wave) { for (long i = a0; i < std::min(a1, N); i += stride) for (int k = 0; k < 2; ++k) { const float v = m->wave->at(i, k); fl = std::min(fl, v); fh = std::max(fh, v); } out.push(double(fl)); out.push(double(fh)); continue; }
             for (long i = a0; i < std::min(a1, N); i += stride) for (int k = 0; k < 2; ++k) { const int v = d[size_t(i * 2 + k)]; lo = std::min(lo, v); hi = std::max(hi, v); }
             out.push(double(lo) / 32768); out.push(double(hi) / 32768);
         }
@@ -249,15 +253,25 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "audioPcm") { // (id, from?, to?) -> base64 of the frames, stereo 16-bit little endian (a cube: its frames)
         const Media* m = media().find(I(0, -1));
-        if (m == nullptr || !m->pcm) return Json();
+        if (m == nullptr || (!m->pcm && !m->wave)) return Json();
         const long per = m->kind == MEDIA_CUBE ? m->pts : 2, N = m->frames();
         const long f0 = std::clamp(long(D(1, 0)), 0L, N), f1 = std::clamp(long(D(2, double(N))), f0, N);
+        if (m->wave) { // (float32: ask for a long one in pieces)
+            std::vector<float> x(size_t(f1 - f0) * 2);
+            for (long i = f0; i < f1; ++i) for (int k = 0; k < 2; ++k) x[size_t((i - f0) * 2 + k)] = m->wave->at(i, k);
+            return base64Encode(reinterpret_cast<const uint8_t*>(x.data()), x.size() * 4);
+        }
         return base64Encode(reinterpret_cast<const uint8_t*>(m->pcm->data() + f0 * per), size_t((f1 - f0) * per) * 2);
     }
     if (cmd == "audioPut") { // (id, {name, kind, bpm, pts, dims}, base64) -> its id: a saved take or cube back with its id
         // (the plugin's state), or (0) under a new one (a song file opened: the screen points its clips at it)
         const int id = I(0, -1);
         const std::vector<uint8_t> b = base64Decode(a[2].str(""));
+        if (a[1]["float"].integer(0)) { // (float32 interleaved: 44.8)
+            std::vector<float> x(b.size() / 4);
+            if (!x.empty()) std::memcpy(x.data(), b.data(), x.size() * 4);
+            return takePut(id, a[1], x.data(), x.size() / 2);
+        }
         if (id < 0 || b.size() < 4) return -1;
         Media m;
         m.id = id;
@@ -319,7 +333,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     }
     if (cmd == "audioCubeTake") return cubeFromTake(I(0, -1), long(D(1, 0)), long(D(2, 0)), a[3].str("")); // (id, from, to, name) -> the cube's id, -1
     if (cmd == "audioClipboard") return double(clipboard.size() / 2); // frames on the editor's clipboard
-    if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1));
+    if (cmd == "audioRecord") return recordAudio(I(0, -1), I(1, 0), a[2].isNumber() ? I(2, -1) : -1, I(3, 1), a[4]["float"].integer(0) != 0);
     if (cmd == "audioRecStop") { command({ C::AudioRecStop }); return true; }
     // ---- THE LOOPER (section 60)
     if (cmd == "loopSnapshot") {

@@ -92,7 +92,12 @@ public:
     long audioRoom() const;      // bytes free where takes go (RAM, or the card's disk)
     std::set<int> unloaded() const; // the song's takes and cubes that do not fit the machine (later ones first out)
     // record a take on AUDIO track t: counted in (bars), punched in at bar `in`, out at `out` (-1: until stopped)
-    bool recordAudio(int t, int in, int out, int count);
+    // wave: in floating point at the engine's rate, an hour at most (44.8); else 16-bit at audioRate, five minutes at most
+    bool recordAudio(int t, int in, int out, int count, bool wave = false);
+    // ---- takes in floating point (StudioTakes.cpp, 44.8): a take's frames in, a piece at a time. meta: {name, bpm, rate;
+    // more: this piece goes on from the last; open: another follows}. id 0: a new one. Its id, or -1 (no room, no such take open)
+    int takePut(int id, const Json& meta, const float* x, size_t frames);
+    long takeRoom() const; // bytes free for them
     int mediaVersion() const { return mediaVer; }
     // ---- THE LOOPER (section 60): loop k told what to do (a LoopAct's name); its buffers made the first time it records
     // (loopSecs of stereo at the engine's rate, its undo beside it). KEEP: loop k as a take, a clip on AUDIO track t at
@@ -155,6 +160,11 @@ private:
     MediaStore med;
     std::vector<int16_t> clipboard;
     std::unique_ptr<std::vector<int16_t>> arBuf;
+    std::unique_ptr<TakeSink> arSink;
+    WarpPools warpPools;
+    std::map<int, std::pair<Media, std::unique_ptr<TakeWriter>>> takesOpen;
+    int addWave(std::shared_ptr<const Take> w, const std::string& name, double bpm);
+    void takeOnTrack(int id, int t, int in, double bpm); // (a recorded take, as a clip)
     int mediaVer = 0;
     void takeRecorded(); // (idle: a finished take onto its track as a clip)
     std::unique_ptr<uint64_t[]> loopMem[numLoops]; // (THE LOOPER's buffers: Looper::bytes each, made once)

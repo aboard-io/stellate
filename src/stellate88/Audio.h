@@ -4,6 +4,8 @@
 // No JUCE, no allocation in renderClip (the audio thread).
 #pragma once
 #include "Model.h"
+#include "Take.h"
+#include "Warp.h"
 #include <map>
 #include <memory>
 #include <set>
@@ -22,8 +24,9 @@ struct Media {
     int pts = 1024, dims[3] = { 8, 4, 8 };
     double bpm = 0; // a take: the tempo it was recorded (or imported) at, 0 unknown
     std::shared_ptr<const std::vector<int16_t>> pcm;
-    long frames() const { return pcm ? long(pcm->size()) / (kind == MEDIA_CUBE ? std::max(1, pts) : std::max(1, ch)) : 0; }
-    long bytes() const { return pcm ? long(pcm->size()) * 2 : 0; }
+    std::shared_ptr<const Take> wave; // ... or a take in floating point, at its own rate (44.8); then pcm is null
+    long frames() const { return wave ? wave->n : pcm ? long(pcm->size()) / (kind == MEDIA_CUBE ? std::max(1, pts) : std::max(1, ch)) : 0; }
+    long bytes() const { return wave ? wave->bytes() : pcm ? long(pcm->size()) * 2 : 0; }
 };
 
 // The machine's media by id. An edit never changes a take: it makes a new one (the song's clip points at it), so the
@@ -94,7 +97,9 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
 double clipSteps(const Clip& c, double secPerStep);
 // every clip of the song's AUDIO tracks pointed at its take (null when the machine has none of that id, or when room
 // says it does not fit: room[id] false); the song's cubes' sets made (their mips built once, kept in cache by id)
-void resolveAudio(Song& s, const MediaStore& m, const std::set<int>* unloaded = nullptr);
+// pools: each track's memories for its warped clips, made when first needed (null: those clips are silent)
+using WarpPools = std::array<std::shared_ptr<WarpPool>, numTracks>;
+void resolveAudio(Song& s, const MediaStore& m, const std::set<int>* unloaded = nullptr, WarpPools* pools = nullptr);
 
 // ---- 14.9: a cube from audio. Frames of pts points from a held tone, read pitch-synchronously as tools/make_cube.py
 // does: four periods at f0 under a Hann window, harmonics 1..pts/2-1 to 20 kHz, one set of low-peak phases (a quadratic law) for every

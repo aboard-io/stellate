@@ -3,9 +3,11 @@
 #include "FxPack.h"
 #include "Insert.h"
 #include "Mangles.h"
+#include "Warp.h"
 #include <algorithm>
 #include <cmath>
 #include <complex>
+#include <cstring>
 #include <cstring>
 #include "Maths.h"
 
@@ -141,6 +143,10 @@ std::set<int> mediaOfSong(const Json& song) {
 
 uint32_t mediaHash(const Media& m) {
     uint32_t h = 2166136261u;
+    if (m.wave) {
+        for (long f = 0; f < m.wave->n; ++f) for (int k = 0; k < 2; ++k) { const float x = m.wave->at(f, k); uint32_t u; std::memcpy(&u, &x, 4); h ^= u; h *= 16777619u; h ^= h >> 15; }
+        return h ^ uint32_t(m.wave->rate);
+    }
     if (!m.pcm) return h;
     const auto* p = reinterpret_cast<const uint8_t*>(m.pcm->data());
     for (size_t i = 0, n = m.pcm->size() * 2; i < n; ++i) { h ^= p[i]; h *= 16777619u; }
@@ -288,13 +294,16 @@ std::vector<int16_t> editTake(const std::vector<int16_t>& in, int op, long from,
 }
 
 double clipSteps(const Clip& c, double secPerStep) {
+    if (c.warp) return warpSteps(c, secPerStep);
     const double total = double(c.playLen()) * c.loops;
     if (c.lock) return total / (audioRate * 60.0 / (c.bpm * 4));
     return secPerStep > 0 ? total / audioRate / secPerStep : 0;
 }
 
 void renderClip(const Clip& c, double s0, double ds, int n, double sr, double secPerStep, float* L, float* R, StretchRt* st, const TempoClock* bend) {
-    if (!c.pcm || n <= 0 || ds <= 0) return;
+    if (n <= 0 || ds <= 0 || c.mute) return;
+    if (c.warp) { renderWarp(c, s0, ds, n, sr, secPerStep, L, R, bend); return; }
+    if (!c.pcm) return;
     const long len = c.playLen();
     if (len <= 0) return;
     const double total = double(len) * c.loops;
@@ -397,15 +406,23 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     }
 }
 
-void resolveAudio(Song& s, const MediaStore& m, const std::set<int>* unloaded) {
+void resolveAudio(Song& s, const MediaStore& m, const std::set<int>* unloaded, WarpPools* pools) {
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
         if (tr.mode != MODE_AUDIO) { tr.clips.clear(); continue; }
         for (Clip& c : tr.clips) {
-            c.pcm = nullptr;
+            c.pcm = nullptr; c.wave = nullptr; c.waveFrames = 0; c.rate = audioRate; c.warp = nullptr;
             const Media* md = m.find(c.media);
-            if (md == nullptr || md->kind != MEDIA_AUDIO || !md->pcm || (unloaded != nullptr && unloaded->count(c.media))) continue;
-            c.pcm = md->pcm;
+            if (md == nullptr || md->kind != MEDIA_AUDIO || (!md->pcm && !md->wave) || (unloaded != nullptr && unloaded->count(c.media))) continue;
+            if (md->wave) { c.wave = md->wave; c.waveFrames = md->wave->n; c.rate = md->wave->rate; } else c.pcm = md->pcm;
+            resolveWarp(c);
+            if (pools != nullptr && warpNeedsPool(c)) { // (kept from song to song: an edit as it plays goes on from where it was)
+                auto& p = (*pools)[size_t(t)];
+                if (!p) p = std::make_shared<WarpPool>();
+                auto w = std::make_shared<ClipWarp>(*c.warp);
+                w->pool = p;
+                c.warp = std::move(w);
+            }
         }
     }
 }

@@ -337,7 +337,7 @@ public:
         for (int id : studio.loopTakes()) used.insert(id);
         for (const auto& kv : studio.media().items) {
             const s88::Media& m = kv.second;
-            if (!used.count(m.id) || !m.pcm) continue;
+            if (!used.count(m.id) || (!m.pcm && !m.wave)) continue;
             juce::ValueTree v("take");
             v.setProperty("id", m.id, nullptr);
             v.setProperty("kind", m.kind, nullptr);
@@ -345,7 +345,13 @@ public:
             v.setProperty("bpm", m.bpm, nullptr);
             v.setProperty("pts", m.pts, nullptr);
             v.setProperty("dims", juce::String(m.dims[0]) + " " + juce::String(m.dims[1]) + " " + juce::String(m.dims[2]), nullptr);
-            v.setProperty("pcm", juce::MemoryBlock(m.pcm->data(), m.pcm->size() * 2), nullptr);
+            if (m.wave) { // (a take in floating point, 44.8: its frames as they are)
+                juce::MemoryBlock b(size_t(m.wave->n) * 8);
+                auto* d = static_cast<float*>(b.getData());
+                for (long f = 0; f < m.wave->n; ++f) for (int k = 0; k < 2; ++k) d[f * 2 + k] = m.wave->at(f, k);
+                v.setProperty("rate", m.wave->rate, nullptr);
+                v.setProperty("f32", b, nullptr);
+            } else v.setProperty("pcm", juce::MemoryBlock(m.pcm->data(), m.pcm->size() * 2), nullptr);
             media.appendChild(v, nullptr);
         }
         state.appendChild(media, nullptr);
@@ -390,6 +396,14 @@ public:
         auto& md = studio.mediaForRestore();
         md.items.clear();
         for (const auto& v : state.getChildWithName("media")) {
+            if (const auto* f32 = v.getProperty("f32").getBinaryData()) {
+                s88::Json meta = s88::Json::object();
+                meta.set("name", v.getProperty("name").toString().toStdString());
+                meta.set("bpm", double(v.getProperty("bpm", 0.0)));
+                meta.set("rate", int(v.getProperty("rate", 48000)));
+                if (int(v.getProperty("id", 0)) > 0) studio.takePut(v.getProperty("id", 0), meta, static_cast<const float*>(f32->getData()), f32->getSize() / 8);
+                continue;
+            }
             const auto* pcm = v.getProperty("pcm").getBinaryData();
             if (pcm == nullptr || pcm->getSize() < 4) continue;
             s88::Media m;

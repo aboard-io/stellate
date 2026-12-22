@@ -46,7 +46,7 @@ void Studio::publish(bool atBar) {
     resolveTables(s->song, s->bank.tables.get());
     applySampleLoops(s->song, s->bank);
     resolveSamples(s->song, s->bank);
-    resolveAudio(s->song, med, &out); // (section 44: what does not fit plays nothing)
+    resolveAudio(s->song, med, &out, &warpPools); // (section 44: what does not fit plays nothing)
     noteCardsUsed(s->song);
     eng->setSnapshot(std::move(s));
     eng->collectGarbage();
@@ -287,6 +287,9 @@ bool Studio::setValues(const Json& edits) {
     resolveTables(snap->song, snap->bank.tables.get());
     applySampleLoops(snap->song, snap->bank);
     resolveSamples(snap->song, snap->bank);
+    bool clips = false;
+    for (int t = 0; t < snap->song.nTracks; ++t) clips = clips || !snap->song.tracks[size_t(t)].clips.empty();
+    if (clips) { const std::set<int> out = unloaded(); resolveAudio(snap->song, med, &out, &warpPools); } // (*last has the clips, not their takes)
     noteCardsUsed(snap->song);
     eng->setSnapshot(std::move(snap));
     eng->collectGarbage();
@@ -740,7 +743,7 @@ MemoryTally Studio::memory() const {
     m.add(MK_LIBRARY, long(bnk.romSampleBytes), ex);
     if (bnk.tables) for (const auto& w : bnk.tables->sets) if (w.card.empty()) m.add(MK_TABLES_ROM, long(w.frames) * long(w.pts) * 2, ex); // (a card is its own memory)
     for (const auto& t : doc["tables"].items()) m.add(MK_TABLES_DRAWN, long(t["frames"].size()) * 256, ex);
-    for (int id : mediaOfSong(doc)) if (const Media* md = med.find(id)) m.add(md->kind == MEDIA_CUBE ? MK_CUBES : MK_AUDIO, md->bytes(), ex); // (sections 44, 46)
+    for (int id : mediaOfSong(doc)) if (const Media* md = med.find(id)) if (!md->wave) m.add(md->kind == MEDIA_CUBE ? MK_CUBES : MK_AUDIO, md->bytes(), ex); // (sections 44, 46)
     return m;
 }
 
@@ -764,7 +767,7 @@ std::set<int> Studio::unloaded() const {
     long used = m.used[st] - m.kind[MK_AUDIO] - m.kind[MK_CUBES]; // (everything else in the store first: the takes and cubes fill what is left, oldest first)
     for (int id : ids) {
         const Media* md = med.find(id);
-        if (md == nullptr) continue;
+        if (md == nullptr || md->wave) continue; // (a take in floating point has a room of its own: takeRoom)
         if (used + md->bytes() > m.size[st]) out.insert(id);
         else used += md->bytes();
     }
@@ -839,9 +842,19 @@ int Studio::editAudio(int id, int op, long from, long to, const Json& opts) {
     return nid;
 }
 
-bool Studio::recordAudio(int t, int in, int out, int count) {
-    if (arBuf || t < 0 || t >= numTracks || doc["tracks"][size_t(t)]["mode"].integer(0) != MODE_AUDIO) return false;
+bool Studio::recordAudio(int t, int in, int out, int count, bool wave) {
+    if (arBuf || arSink || t < 0 || t >= numTracks || doc["tracks"][size_t(t)]["mode"].integer(0) != MODE_AUDIO) return false;
     const double sr = eng->sampleRate();
+    if (wave) {
+        const long parts = std::min(takeRoom() / (Take::partFrames * 8), long(sr * takeSecsMost) / Take::partFrames + 1);
+        if (parts < 1) return false;
+        arSink = std::make_unique<TakeSink>(int(std::lround(sr)), parts);
+        Command c { Command::AudioRec, t, std::max(0, in), out, std::clamp(count, 0, 4) };
+        c.sink = arSink.get();
+        c.cap = size_t(sr * takeSecsMost);
+        eng->command(c);
+        return true;
+    }
     // (as long as fits where takes go, at the engine's rate, five minutes at most)
     const size_t cap = size_t(std::min(double(std::max(0L, audioRoom()) / 4) * sr / audioRate, sr * 300));
     if (cap < size_t(sr * 0.1)) return false;
@@ -856,7 +869,15 @@ bool Studio::recordAudio(int t, int in, int out, int count) {
 void Studio::takeRecorded() {
     size_t frames = 0;
     int t = -1, in = 0;
-    if (!eng->audioRecDone(frames, t, in) || !arBuf) return;
+    if (arSink) arSink->supply();
+    if (!eng->audioRecDone(frames, t, in) || (!arBuf && !arSink)) return;
+    if (arSink) {
+        const std::unique_ptr<TakeSink> sink = std::move(arSink);
+        if (frames == 0 || t < 0 || t >= int(doc["tracks"].size())) return;
+        const double bpm = doc["bpm"].num(120);
+        takeOnTrack(addWave(sink->take(), doc["tracks"][size_t(t)]["name"].str("TAKE"), bpm), t, in, bpm);
+        return;
+    }
     std::unique_ptr<std::vector<int16_t>> buf = std::move(arBuf);
     if (frames == 0 || t < 0 || t >= int(doc["tracks"].size())) return;
     std::vector<float> x(frames * 2);
@@ -864,11 +885,16 @@ void Studio::takeRecorded() {
     buf.reset();
     const double bpm = doc["bpm"].num(120);
     const int id = addTake(toTake(x.data(), frames, 2, eng->sampleRate()), doc["tracks"][size_t(t)]["name"].str("TAKE"), bpm);
+    takeOnTrack(id, t, in, bpm);
+}
+
+void Studio::takeOnTrack(int id, int t, int in, double bpm) {
     if (id < 0) return;
     Json* tr = &doc.find("tracks")->at(size_t(t));
     if (!(*tr)["clips"].isArray()) tr->set("clips", Json::array());
     Json c = Json::object();
     c.set("media", id); c.set("at", double(in) * 16); c.set("lock", eng->audioRecBent() ? 0 : 1); c.set("bpm", bpm); // (under a tempo curve it has no one tempo: free)
+    if (const auto p = eng->audioRecPasses(); !p.empty()) { Json l = Json::array(); for (uint32_t f : p) l.push(double(f)); c.set("passes", std::move(l)); } // (round a loop: where each pass after the first begins, 44.11)
     tr->find("clips")->push(std::move(c));
     ++songVer;
     publish();
@@ -1463,7 +1489,7 @@ std::string Studio::statusJson(bool withTape) const {
     o += ",\"in\":"; num(s.audioRecIn);
     o += ",\"frames\":"; num(double(s.audioRecFrames));
     o += ",\"input\":"; num(s.inPeak);
-    o += ",\"armed\":"; o += arBuf ? "true" : "false";
+    o += ",\"armed\":"; o += arBuf || arSink ? "true" : "false";
     o += ",\"media\":"; num(mediaVer);
     if (s.clockIn) { o += "},\"clockIn\":{\"lock\":"; o += s.clockInLock ? "true" : "false"; o += ",\"bpm\":"; num(s.clockInBpm); } // (60.4: the native machine's MIDI clock in)
     o += "},\"looper\":{\"sel\":"; num(s.loopSel); // ---- THE LOOPER (section 60)

@@ -122,6 +122,18 @@ S88_API float* s88_stems(int on) {
 }
 // how the pairs are laid out: 0 the tracks, 1 the GROUPs, 2 the sends, 3 the frames of a block
 S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numGroups : k == 2 ? s88::numFx : maxBlock; }
+// A take in floating point (Take.h), in and out by its bytes: a piece put in (meta: as audioPut's), its id or -1; a part's
+// frames, 65536 to a part, interleaved (0: no such part), good until the next call
+S88_API int s88_take_put(int id, const char* meta, const float* x, int frames) {
+    if (!studio) return -1;
+    bool ok = false;
+    const s88::Json m = s88::Json::parse(meta ? meta : "{}", &ok);
+    return ok && x != nullptr && frames >= 0 ? studio->takePut(id, m, x, size_t(frames)) : -1;
+}
+S88_API const float* s88_take_part(int id, int k) {
+    const s88::Media* m = studio ? studio->media().find(id) : nullptr;
+    return m && m->wave && k >= 0 && size_t(k) < m->wave->parts.size() ? m->wave->parts[size_t(k)]->data() : nullptr;
+}
 // The input for the next block (the browser's microphone, section 44): the worklet writes n frames here and says on
 S88_API float* s88_in_left() { return inL.data(); }
 S88_API float* s88_in_right() { return inR.data(); }

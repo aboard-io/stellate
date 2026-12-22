@@ -104,6 +104,7 @@ struct Command {
     float* buf = nullptr;
     size_t cap = 0;
     int16_t* pcm = nullptr; // (AudioRec: its buffer, cap frames of stereo 16-bit)
+    class TakeSink* sink = nullptr; // (AudioRec: or where a take in floating point goes, Take.h)
     int8_t pats[numTracks] = {};
     const LossRecall* recall = nullptr; // LOOP_LOAD, owned until loopLoads advances
     TxProgram preview; // Locate only, consumed on arrival at the bar
@@ -288,6 +289,7 @@ public:
     // and punch-in bar, for the message thread (the buffer is the one it gave)
     void setInput(const float* L, const float* R) { inL = L; inR = R; }
     bool audioRecDone(size_t& frames, int& track, int& inBar);
+    std::vector<uint32_t> audioRecPasses() const { return { ar.pass.begin(), ar.pass.begin() + ar.passes }; } // (once it is done)
     bool audioRecBent() const { return arBent.load(std::memory_order_acquire); } // (it was played to a tempo curve)
     // ---- THE LOOPER (section 60): a free loop's tempo, once (the message thread writes it into the song); loop k's
     // frames as it plays now (stereo floats at the engine's rate) and its length in sixteenths, for KEEP
@@ -553,7 +555,7 @@ private:
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
     StretchRt stretch[numTracks]; // (each AUDIO track's stretched clip's grains, Audio.h)
-    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; } ar;
+    struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; int16_t* buf = nullptr; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };
     std::atomic<int> arTrack { -1 }, arIn { 0 };

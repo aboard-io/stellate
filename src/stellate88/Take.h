@@ -1,0 +1,86 @@
+// A take in floating point at the rate it was recorded at (docs/machine/recording.md 44.8): stereo, in parts of partFrames
+// frames, so a long one grows a part at a time and never moves. (The older takes, 16-bit at audioRate in one piece, stay
+// as they are: Audio.h's Media::pcm.) No allocation in at(), read() or TakeSink::put (the audio thread).
+#pragma once
+#include <array>
+#include <atomic>
+#include <memory>
+#include <vector>
+
+namespace s88 {
+
+struct Take {
+    static constexpr int partBits = 16;
+    static constexpr long partFrames = 1L << partBits;
+    using Part = std::vector<float>; // (interleaved: 2 * partFrames)
+    int rate = 48000;
+    long n = 0;
+    std::vector<std::shared_ptr<const Part>> parts;
+    float at(long f, int ch) const { return f < 0 || f >= n ? 0.f : (*parts[size_t(f >> partBits)])[size_t((f & (partFrames - 1)) * 2 + ch)]; }
+    long bytes() const { return long(parts.size()) * partFrames * 8; }
+};
+
+// a take from interleaved stereo frames, given in as many pieces as they come
+class TakeWriter {
+public:
+    explicit TakeWriter(int rate) : t(std::make_shared<Take>()) { t->rate = rate; }
+    void add(const float* x, long frames) {
+        while (frames > 0) {
+            const long at = t->n & (Take::partFrames - 1), m = std::min(frames, Take::partFrames - at);
+            if (at == 0) { open = std::make_shared<Take::Part>(size_t(Take::partFrames) * 2, 0.f); t->parts.push_back(open); }
+            for (long i = 0; i < m * 2; ++i) (*open)[size_t(at * 2 + i)] = x[i] == x[i] && x[i] < 1e6f && x[i] > -1e6f ? x[i] : 0.f; // (no NaN, no infinity)
+            t->n += m; x += m * 2; frames -= m;
+        }
+    }
+    long frames() const { return t->n; }
+    std::shared_ptr<const Take> done() { return std::move(t); }
+private:
+    std::shared_ptr<Take> t;
+    std::shared_ptr<Take::Part> open;
+};
+
+// Where the recorder writes: parts made ahead by the message thread (supply), filled by the audio thread (put). put says
+// false when the next part is not there (the message thread did not come, or there was no more memory): the take ends.
+class TakeSink {
+public:
+    static constexpr int maxParts = 4096; // (93 minutes at 48 kHz)
+    static constexpr int ahead = 6;       // parts waiting: 8 s at 48 kHz, 4 at 96
+    TakeSink(int r, long mostParts) : rate(r), most(std::min<long>(mostParts, maxParts)) { supply(); }
+    void supply() noexcept {
+        const long at = written.load(std::memory_order_acquire) >> Take::partBits;
+        while (long(own.size()) < std::min(most, at + ahead)) {
+            std::shared_ptr<Take::Part> p;
+            try { p = std::make_shared<Take::Part>(size_t(Take::partFrames) * 2, 0.f); own.push_back(p); } catch (...) { most = long(own.size()); return; }
+            slot[own.size() - 1].store(p->data(), std::memory_order_release);
+        }
+    }
+    bool put(float l, float r) {
+        const long f = written.load(std::memory_order_relaxed), k = f >> Take::partBits;
+        if (k >= maxParts) return false;
+        float* p = slot[size_t(k)].load(std::memory_order_acquire);
+        if (p == nullptr) return false;
+        const size_t i = size_t(f & (Take::partFrames - 1)) * 2;
+        p[i] = l; p[i + 1] = r;
+        written.store(f + 1, std::memory_order_release);
+        return true;
+    }
+    // what was written, once the audio thread is done with it
+    std::shared_ptr<const Take> take() {
+        auto t = std::make_shared<Take>();
+        t->rate = rate; t->n = written.load(std::memory_order_acquire);
+        const size_t k = size_t((t->n + Take::partFrames - 1) >> Take::partBits);
+        for (size_t i = 0; i < k; ++i) t->parts.push_back(own[i]);
+        return t;
+    }
+    const int rate;
+private:
+    long most;
+    std::vector<std::shared_ptr<Take::Part>> own;
+    std::array<std::atomic<float*>, maxParts> slot {};
+    std::atomic<long> written { 0 };
+};
+
+constexpr long takeBytesMost = 1L << 30; // what the takes in floating point may fill between them: 46 minutes at 48 kHz
+constexpr int takeSecsMost = 3600;       // a take's length at most
+
+} // namespace s88

@@ -239,11 +239,11 @@ void Engine::runCommand(const Command& c) {
         if (rs.state != 0) { rsLen = rs.len; rsTrack = rs.track; rs.state = 0; rsDone.store(true, std::memory_order_release); }
         break;
     case Command::AudioRec: // section 44: counted in, punched in and out on the song's bars
-        if (ar.state == 0 && c.pcm != nullptr && cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) {
+        if (ar.state == 0 && (c.pcm != nullptr || c.sink != nullptr) && cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) {
             const int count = std::clamp(c.d, 0, 4);
             ar = AudioRecSt();
             ar.state = 1; ar.track = c.a; ar.inBar = std::max(0, c.b); ar.outBar = c.c > ar.inBar ? c.c : -1;
-            ar.buf = c.pcm; ar.cap = c.cap;
+            ar.buf = c.pcm; ar.cap = c.cap; ar.sink = c.sink;
             arDone = false;
             if (playing) stop();
             mode = 1; sceneModeAt = -1;
@@ -1587,8 +1587,14 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                     ar.state = 2; ar.len = 0; ar.bent = warpOn;
                 }
                 if (out16 >= 0) { double d = past(out16); if (std::fabs(d - std::round(d)) < 1e-4) d = std::round(d); if (d >= 0 && d < sps * 16) { runCommand({ Command::AudioRecStop }); break; } }
+                if (ar.was >= 0 && s < ar.was - 1 && ar.passes < int(ar.pass.size())) { // (the song went back: a pass begins, at the bar it went back to)
+                    const double on = -past(std::round(s / 16) * 16), d = std::fabs(on) <= late + n + 1 ? on : 0; // (to that bar: ahead by the lateness, or behind by what the block ran over)
+                    ar.pass[size_t(ar.passes++)] = uint32_t(std::max(0L, long(ar.len) + std::lround(d)));
+                }
+                ar.was = s;
                 const float l = inL != nullptr ? inL[i] : 0.f, r = inR != nullptr ? inR[i] : l;
-                ar.buf[ar.len * 2] = int16_t(std::lround(clampf(l, -1, 1) * 32767)); ar.buf[ar.len * 2 + 1] = int16_t(std::lround(clampf(r, -1, 1) * 32767));
+                if (ar.sink != nullptr) { if (!ar.sink->put(l, r)) { runCommand({ Command::AudioRecStop }); break; } }
+                else { ar.buf[ar.len * 2] = int16_t(std::lround(clampf(l, -1, 1) * 32767)); ar.buf[ar.len * 2 + 1] = int16_t(std::lround(clampf(r, -1, 1) * 32767)); }
                 if (++ar.len >= ar.cap) { runCommand({ Command::AudioRecStop }); break; }
             }
         }
