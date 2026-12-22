@@ -33,6 +33,7 @@ if (!only.length) {
   // (these two run the program from the start, with the kept results put aside)
   const tool = (what, ...a) => { const r = spawnSync(process.execPath, a, { cwd: root, encoding: 'utf8', maxBuffer: 1e8 }), out = (r.stdout + r.stderr).trim().split('\n'); say(what + ': ' + out[out.length - 1], r.status ? out.slice(0, 60) : []); return out; };
   const c = tool('nothing in the program is without its entry', 'tools/manual/coverage.mjs', '--list'), left = c.filter(l => /^(\w[\w ]*: |nothing is called)/.test(l)); say('coverage', left.map(l => 'no sentence, and no reason in tools/manual/data/explained.json: ' + l));
+  tool('the song format is what the schema says', 'tools/manual/format.mjs', '--check');
   tool('the reference is what the code makes, and every example in it runs', 'tools/manual/ref.mjs', '--check', '--all');
 }
 console.log(bad.length ? bad.length + ' to put right' : 'the manual is right'); assert.ok(!bad.length); process.exit(0);
