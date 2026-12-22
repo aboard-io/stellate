@@ -152,6 +152,10 @@ function presetPoints(kind, bars = totalBars()) {
 /** The song's lanes, set as an edit that can be undone @param {AutoLane[]} list @param {string} label @param {string} [merge] */
 function put(list, label, merge) { window.S88Doc.dispatch([O.set(['automation'], list)], { label, merge }); }
 
+/** a song's lanes at most (the schema's) */
+const LANES_MAX = 64;
+const newId = () => { let n = lanes().length + 1; while (lanes().some(l => l.id === 'a' + n)) n++; return 'a' + n; };
+
 /** Create or find a lane for a target via undoable Doc ops @param {any} target @param {AutoPoint[]} [pts] */
 function ensureLane(target, pts) {
   const hit = findLane(target);
@@ -159,7 +163,8 @@ function ensureLane(target, pts) {
   const s = /** @type {any} */ (M.song);
   if (!s) return null;
   const list = lanes().slice();
-  const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+  if (list.length >= LANES_MAX) return null;
+  const id = newId();
   const curVal = AA.sdk ? AA.sdk.paramGet(target).value : 0.6;
   const lane = /** @type {AutoLane} */ ({
     id,
@@ -182,7 +187,8 @@ function seedLane(def) {
   if (hit) return hit.lane;
   const s = /** @type {any} */ (M.song);
   const list = lanes().slice();
-  const id = 'a' + (list.length + 1);
+  if (list.length >= LANES_MAX) return null;
+  const id = newId();
   const lane = /** @type {AutoLane} */ ({
     id,
     name: String(def.name || laneName(def.target)).slice(0, 24),
@@ -263,13 +269,15 @@ C.defs('arrange', [
     } },
   { id: 'auto.add', args: { track: 'int?', param: 'str?', label: 'str?' }, label: '+ AUTO LANE', icon: 'plus',
     tip: 'Add a new arrangement-spanning automation lane',
+    when: () => lanes().length < LANES_MAX, whyNot: () => 'A song holds ' + LANES_MAX + ' automation lanes at most',
     gen: () => ({ track: U.track | 0, param: 'cutoff' }),
     run: (c, a) => {
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
       const p = String(a.param || 'cutoff');
       const target = { track: t, param: p, label: a.label ? String(a.label) : '' };
-      const list = lanes().slice();
-      const id = 'a' + (list.length + 1) + '_' + Math.floor(Math.random() * 999);
+      const hit = findLane(target); // (one lane a target: two would fight over it)
+      if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
+      const list = lanes().slice(), id = newId();
       list.push({ id, name: laneName(target), target, mode: 'override', on: 1, points: presetPoints('RISE') });
       state.selId = id;
       state.showArrange = true;

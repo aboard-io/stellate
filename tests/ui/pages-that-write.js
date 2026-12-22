@@ -8,6 +8,7 @@ module.exports = (H, assert) => {
     C.exec('auto.show', { on: 1 }); C.exec('go.arrange'); H.frames(3);
     assert.strictEqual(n(), was, 'shown: nothing written');
     C.exec('auto.add', { track: 1, param: 'cutoff' }); H.frames(1); assert.strictEqual(n(), was + 1);
+    C.exec('auto.add', { track: 1, param: 'cutoff' }); assert.strictEqual(n(), was + 1, 'the same knob again: the lane it has');
     Doc.undo(); assert.strictEqual(n(), was, 'one undo');
     C.exec('auto.show', { on: 0 });
   };
