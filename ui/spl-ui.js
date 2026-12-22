@@ -4712,7 +4712,11 @@ function buildSongSnapshot(s) {
           };
           const snapPatch = p => p ? {
             name: p.name || '',
-            cutoff: p.cutoff != null ? p.cutoff : 100,
+            cut: p.cut ?? 100,
+            filter: p.filter ?? 0,
+            fenv: p.fenv ?? 0,
+            keytrack: p.keytrack ?? 30,
+            menv: p.menv ? snapEnv(p.menv) : null,
             res: p.res != null ? p.res : 20,
             drive: p.drive != null ? p.drive : 0,
             grit: p.grit != null ? p.grit : 0,
@@ -6495,7 +6499,7 @@ function attachDrag(el, spec) {
   if (spec.kind === 'hwcontrol') { // (p_knob, p_fader)
     return window.S88HwControls.attachControl(el, spec, { format: formatInfoSliderVal, update: (v, quiet) => {
       if (spec.act) dispatchAction({ ...spec.act, quiet }, null, { value: String(v), nextElementSibling: null, closest: sel => el.closest(sel) });
-      if (!quiet) scheduleRender();
+      if (quiet) previewRow(el); else scheduleRender();
     } });
   }
   const bindPointerDrag = (downEv, onMove, onUp) => {
@@ -21178,7 +21182,7 @@ function drawAllModulatedInfosliders(nowMs) {
   const tSec = (nowMs || performance.now()) * 0.001;
 
   // 1. Live-animated infoslider modulation ranges, needles & bottom fill bars
-  const isls = document.querySelectorAll('.isl[data-mod-drop][data-mod-track]');
+  const isls = document.querySelectorAll('.isl[data-mod-drop][data-mod-track], .hw-ctl[data-mod-drop][data-mod-track]');
   isls.forEach(el => {
     if (el.classList.contains('dragging')) return;
     const ti = Number(el.getAttribute('data-mod-track'));
@@ -21194,10 +21198,12 @@ function drawAllModulatedInfosliders(nowMs) {
         el._lastModSig = 'off';
         if (rng) rng.style.opacity = '0';
         if (ndl) ndl.style.opacity = '0';
+        if (el.dataset.hwMin) window.S88HwControls.updateMod(el);
       }
       return;
     }
-    const basePct = clamp(Number(el.getAttribute('data-isl-pct')) || 0, 0, 100);
+    const base = Number(el.getAttribute('aria-valuenow')) || 0;
+    const basePct = clamp(el.dataset.hwMin ? 100 * window.S88HwControls.normFor(base, el.dataset.hwMin, el.dataset.hwMax, el.dataset.hwCurve) : Number(el.getAttribute('data-isl-pct')) || 0, 0, 100);
     const livePct = clamp(basePct + res.deltaNorm * 100, 0, 100);
     const col = LFO_COLORS[res.lfoIdx] || '#38d9ff';
     const rLeft = Math.min(basePct, livePct).toFixed(1) + '%';
@@ -21207,6 +21213,7 @@ function drawAllModulatedInfosliders(nowMs) {
     if (el._lastModSig === sig) return;
     if (!isPlaying() && el._lastModSig && el._lastModSig !== 'off') return;
     el._lastModSig = sig;
+    if (el.dataset.hwMin) { window.S88HwControls.updateMod(el, Math.min(basePct, livePct) / 100, Math.max(basePct, livePct) / 100, livePct / 100); return; }
     if (rng) {
       if (rng.style.left !== rLeft) rng.style.left = rLeft;
       if (rng.style.width !== rWidth) rng.style.width = rWidth;

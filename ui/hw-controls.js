@@ -248,8 +248,12 @@ function updateKnobElement(el, nextVal, displayTxt) {
   if (valEl && valEl.textContent !== text) valEl.textContent = text;
 }
 
-/** where a route has moved a control drawn with `mod`: its reach lo to hi and its place now, 0..1 */
+/** where a route has moved a control: the reach lo to hi and the place now, 0..1; without them, no route */
 function updateMod(el, lo, hi, now) {
+  const old = el.querySelectorAll('.hw-knob-mod, .hw-knob-now, .hw-sl-mod');
+  if (lo == null) { old.forEach(x => x.remove()); return; }
+  if (!old.length && el.dataset.hwSlider) el.querySelector('.hw-sl-fill').insertAdjacentHTML('afterend', '<span class="hw-sl-mod"></span>');
+  else if (!old.length) el.querySelector('.hw-knob-cap').insertAdjacentHTML('beforebegin', '<path class="hw-knob-mod"/><circle class="hw-knob-now" r="2.5"/>');
   const bar = el.querySelector('.hw-sl-mod');
   if (bar) { bar.style.setProperty('--a', lo); bar.style.setProperty('--n', hi - lo); return; }
   const g = SIZES[el.dataset.hwSize] || SIZES.md, c = g.px / 2, dot = polar(c, c, g.ring, angle(now));
@@ -271,16 +275,17 @@ if (typeof document !== 'undefined' && document.addEventListener) {
 function bindControl(el, onChange) {
   if (el._hwBound) return;
   el._hwBound = true;
-  let changed = false, rest = 0;
+  let changed = false, rest = 0, mark = null; // (mark: the song's last undo step before this change)
   const off = () => el.getAttribute('aria-disabled') === 'true';
   const put = (v, done) => updateKnobElement(el, v, onChange ? onChange(el, v, { done }) : null);
   const move = raw => {
     const s = specOf(el), v = snap(raw, s.min, s.max, s.step);
     if (v === s.val) return;
+    if (!changed) mark = root.S88Doc?.mark?.();
     changed = true;
     put(v, false);
   };
-  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); } };
+  const finish = () => { clearTimeout(rest); if (changed) { changed = false; put(specOf(el).val, true); root.S88Doc?.gather?.(mark); } };
   // a move by part of the travel, never less than a step
   const nudge = (dir, part, fine) => {
     const s = specOf(el), u = normFor(s.val, s.min, s.max, s.curve);
@@ -295,7 +300,7 @@ function bindControl(el, onChange) {
     ev.preventDefault();
     ev.stopPropagation();
     finish();
-    el.focus({ preventScroll: true });
+    el.focus({ preventScroll: true, focusVisible: false });
     const s = specOf(el), slider = !!el.dataset.hwSlider, across = el.classList.contains('hw-sl-h');
     const rail = slider ? el.querySelector('.hw-sl-rail').getBoundingClientRect() : null;
     // a slider moves with the finger, a knob its whole travel in 160 px (a few positions in less)
@@ -316,10 +321,11 @@ function bindControl(el, onChange) {
     }
     const onMove = mv => {
       if (mv.pointerId !== ev.pointerId) return;
+      far = Math.max(far, Math.abs(ev.clientX - mv.clientX), Math.abs(ev.clientY - mv.clientY));
+      if (far < 3) return; // (a click may shake)
       const dx = mv.clientX - x, dy = y - mv.clientY, by = slider ? (across ? dx : dy) : dy + dx * 0.5;
       x = mv.clientX; y = mv.clientY;
-      far = Math.max(far, Math.abs(ev.clientX - x), Math.abs(ev.clientY - y));
-      if (!by || far < 3) return;
+      if (!by) return;
       u = clamp(u + by / travel * (mv.shiftKey ? FINE : 1), 0, 1);
       at();
     };
@@ -392,7 +398,7 @@ function bindControl(el, onChange) {
       over = true;
       const n = keep && input.value !== text ? readNumber(input.value) : null, back = document.activeElement === input;
       input.remove();
-      if (back) el.focus({ preventScroll: true });
+      if (back) el.focus({ preventScroll: true, focusVisible: false });
       if (n == null) return;
       // the readout may show the value scaled (0.62 as 62%): the same power of ten back
       const ratio = shown && s.val ? Math.log10(Math.abs(shown / s.val)) : /%/.test(text) && s.max <= 2 ? 2 : 0, ten = Math.round(ratio);

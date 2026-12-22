@@ -123,6 +123,8 @@ interface S88DocApi {
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   seal(): void;
+  /** a gesture under one hand: the step it began after, and everything since made one step */
+  mark(): HistoryEntry | null; gather(mark: HistoryEntry | null): void;
   /** a run of commands: the look for changes made in place once at its start and once at its end */
   begin(): void;
   end(): void;
