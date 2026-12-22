@@ -1213,18 +1213,34 @@ void block(kind::Mem m, const kind::Ctl& c) {
         }
     n.bend = r;
 }
+// What the board gives back to the strings (kind::bridgeReturn), by what each mode loses at the bridge. The damper's loss
+// is not the bridge's: counted, the board pushes a damped string harder than a ringing one, a step every CHUNK. So once
+// the felt has begun to land, its share so far is taken out of the poles (worked out once a chunk,
+// after render; kept in gq, which only the blow uses: a note fills its operator's memory)
+void bridgeOwn(Note& n) {
+    const double landed = n.damped ? 2.0 * (n.rampAll - n.rampLeft) : 0;
+    for (int j = 0; j < 6; ++j) {
+        const double p2 = double(n.pr[j]) * n.pr[j] + double(n.pi[j]) * n.pi[j];
+        n.gq[j] = float(std::max(0.0, 1 - p2 * s88m::pow(double(n.damp[j]), -landed)));
+    }
+}
+void bridgeReturn(Note& n, float reaction) {
+    if (!n.damped) { kind::bridgeReturn(n, reaction); return; }
+    for (int j = 0; j < n.nM && j < 6; ++j) if (n.gq[j] < .1f) n.zr[j] += reaction * n.gq[j] / (j + 1);
+}
 float tick(kind::Mem m, float) {
     Note& n = noteOf(m);
     if (n.phase == 2) return 0;
-    if (m.reaction != 0 && n.phase == 1) kind::bridgeReturn(n, m.reaction*10.f);
+    if (m.reaction != 0 && n.phase == 1) bridgeReturn(n, m.reaction*10.f);
     if (n.at >= n.nOut) {
         if (m.st && n.phase == 1)
             kind::state<strings::Modal>(m).drive(n,n.nM,CHUNK);
         render(n,static_cast<strings::Modal*>(m.st));
+        if (n.damped) bridgeOwn(n);
     }
     if(m.incident && m.st){
         *m.incident=kind::state<strings::Modal>(m).bridgeDrive[n.at];
-        if(n.phase==1)kind::bridgeReturn(n,m.returning*3.f);
+        if(n.phase==1)bridgeReturn(n,m.returning*3.f);
     }
     return n.out[n.at++];
 }
