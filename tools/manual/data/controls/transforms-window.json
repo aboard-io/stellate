@@ -1,0 +1,24 @@
+{
+ "title": "The transforms window",
+ "about": "The window shows the transforms of one pattern. The notes you wrote stay as they are until BAKE.",
+ "address": "#/?over=transforms/3/2",
+ "controls": [
+  {"name": "PLAY", "about": "Starts or stops the song.", "tip": "Play / Stop"},
+  {"name": "CHORD SNAP ON", "about": "Moves the notes on strong beats to the notes of the chord.", "tip": "Lock strong beats to chords"},
+  {"name": "SURPRISE", "about": "Puts one of the ready sets of transforms in place of yours, by chance.", "tip": "Randomize transform chain"},
+  {"name": "BAKE", "about": "Writes the result as the notes of the pattern and empties the lanes.", "tip": "Bake transforms to notes"},
+  {"name": "RESET", "about": "Removes all the transforms and brings the notes back.", "tip": "Reset transforms"},
+  {"name": "NOTES", "about": "Opens the pattern in the note editor.", "tip": "Open Note Editor"},
+  {"name": "DONE", "about": "Closes the window and keeps the transforms.", "tip": "Close"},
+  {"name": "Track name", "about": "Shows the transforms of that track.", "tip": "Switch track"},
+  {"name": "LANE", "about": "Adds a lane from the list. STEP, OCTAVE, DENSITY and TIME SPEED add those lanes in one press.", "tip": "Add a transform lane"},
+  {"name": "B1", "about": "Locks the bar, so that no lane changes it.", "tip": "Toggle lock bar"},
+  {"name": "ALL", "about": "Repeats the first bars of the lane: 2, 4 or 8 of them.", "tip": "Cycle repeat period"},
+  {"name": "Lane", "about": "Sets one value for each bar. A double click resets a bar.", "tip": "Drag bars to apply"},
+  {"name": "TIME", "about": "Shows the transforms that change the time.", "tip": "TIME transforms"},
+  {"name": "PITCH", "about": "Shows the transforms that change the pitch.", "tip": "PITCH transforms"},
+  {"name": "ORDER", "about": "Shows the transforms that change the order of the notes.", "tip": "ORDER transforms"},
+  {"name": "SHAPE", "about": "Shows the transforms that change how the notes are played.", "tip": "SHAPE transforms"},
+  {"name": "Active transform", "about": "Removes the transform from the chain.", "tip": "Remove"}
+ ]
+}

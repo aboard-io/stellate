@@ -1,0 +1,20 @@
+{
+ "title": "Compose from a genre",
+ "about": "Six steps build a song. Each step offers several results, and you choose one.",
+ "address": "#/?over=compose/house",
+ "controls": [
+  {"name": "Step name", "about": "Goes to that step.", "tip": "Jump to"},
+  {"name": "PLAY", "about": "Plays the song as it is now.", "tip": "Audition draft"},
+  {"name": "ROLL", "about": "Makes other results for this step.", "tip": "More variations"},
+  {"name": "NEXT", "about": "Keeps the result and goes on.", "tip": "Next step"},
+  {"name": "BACK", "about": "Goes back one step.", "tip": "Previous step"},
+  {"name": "KEEP THIS SONG", "about": "Ends the last step and keeps the song.", "tip": "Finish, with this as your song"},
+  {"name": "Search field", "range": "Text", "about": "Shows the genres whose names contain the text."},
+  {"name": "RANDOM GENRE", "about": "Chooses a genre by chance.", "tip": "Pick a random genre"},
+  {"name": "NEW SEED", "about": "Starts the genre again with other random numbers.", "tip": "Re-roll song seed"},
+  {"name": "Genre name", "about": "Chooses the genre.", "tip": "Select genre"},
+  {"name": "ROLL VARIATIONS", "about": "Does the same as ROLL.", "tip": "Generate fresh musical ideas"},
+  {"name": "EDIT CHORDS", "about": "Opens the chord editor and comes back here after it.", "tip": "Open Harmony Lab"},
+  {"name": "EDIT NOTES", "about": "Opens the note editor and comes back here after it.", "tip": "Open Note Editor"}
+ ]
+}

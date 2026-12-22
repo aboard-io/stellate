@@ -1,0 +1,20 @@
+{
+ "title": "The motif builder",
+ "about": "Six steps build a song from short ideas that you write yourself.",
+ "address": "#/?over=motif/house",
+ "controls": [
+  {"name": "Step name", "about": "Goes to that step.", "tip": "Jump to"},
+  {"name": "PLAY", "about": "Plays the song from its start.", "tip": "Audition"},
+  {"name": "BACK", "about": "Goes back one step.", "tip": "Previous step"},
+  {"name": "NEXT", "about": "Goes on to the next step.", "tip": "Next step"},
+  {"name": "RANDOM", "about": "Chooses a genre by chance.", "tip": "Random genre"},
+  {"name": "EDIT IN HARMONY LAB", "about": "Opens the chord editor and comes back here after it.", "tip": "Open Circle of Fifths & Tonnetz"},
+  {"name": "Genre name", "about": "Chooses the genre.", "tip": "Pick genre"},
+  {"name": "Key name", "about": "Sets the key of the song.", "tip": "Set key"},
+  {"name": "Scale name", "about": "Sets the scale of the song.", "tip": "Set scale"},
+  {"name": "Chord list", "about": "Chooses the chords from the lists that belong to the genre.", "tip": "Choose chord progression"},
+  {"name": "Arc", "about": "Chooses the order of the sections, in the step \"5 TRANSFORM SONG\"."},
+  {"name": "PLAY SECTION", "about": "Plays the selected section in the step \"5 TRANSFORM SONG\"."},
+  {"name": "Recipe", "about": "Chooses how a part is changed in the selected section. ON and OFF let the part play there or not."}
+ ]
+}

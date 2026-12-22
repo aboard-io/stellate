@@ -1,0 +1,23 @@
+{
+ "title": "The four models of a Neural 9 sound",
+ "about": "These controls take the place of the cube after you press N9 SYNTH or choose a Neural 9 sound.",
+ "controls": [
+  {"name": "A, B, C and D", "about": "Selects one of the four voices of the sound, and turns it on if it is off.", "tip": "Edit Neural9 voice"},
+  {"name": "Turn off voice", "about": "Turns off the selected voice.", "tip": "Turn off voice"},
+  {"name": "A:", "about": "Chooses the first model of the voice.", "tip": "Pick Neural9 Core A"},
+  {"name": "B:", "about": "Chooses the second model, which MORPH moves to.", "tip": "Pick Neural9 Morph Core B"},
+  {"name": "Model", "about": "Chooses a ready setting of the first model.", "tip": "Pick Neural9 model / voice"},
+  {"name": "MORPH", "range": "0 to 127", "about": "Moves the sound from the first model to the second.", "tip": "MORPH:"},
+  {"name": "MATTER", "range": "0 to 127", "about": "Changes the material that the model behaves like.", "tip": "MATTER:"},
+  {"name": "DRIVE", "range": "0 to 127", "about": "Sets how hard the model is driven.", "tip": "DRIVE:"},
+  {"name": "UNI", "range": "0 to 100", "about": "Sets how much the doubled copies of the voice spread.", "tip": "UNI:"},
+  {"name": "STRIKE", "range": "0 to 100", "about": "Sets the strength of the attack.", "tip": "STRIKE:"},
+  {"name": "BRIGHT", "range": "0 to 100", "about": "Sets how much of the high part of the sound is heard.", "tip": "BRIGHT:"},
+  {"name": "SPACE", "range": "0 to 100", "about": "Sets how much room there is around the voice.", "tip": "SPACE:"},
+  {"name": "TUNE", "range": "-24 to 24 semitones", "about": "Moves the pitch of the voice.", "tip": "TUNE:"},
+  {"name": "XY", "about": "Mixes the four voices by the place of a point in a square.", "tip": "Toggle Vector XY 4-voice morph"},
+  {"name": "Orbit", "about": "Moves the point by itself along one of three paths, or keeps it still.", "tip": "Cycle Vector XY Orbit"},
+  {"name": "Square", "about": "Is the square with a voice at each corner. The nearer the point, the louder the voice.", "tip": "Drag puck to morph voices"},
+  {"name": "CLR", "about": "Removes every link by which one voice changes another.", "tip": "Clear cross-mod matrix"}
+ ]
+}

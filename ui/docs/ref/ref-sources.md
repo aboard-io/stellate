@@ -49,7 +49,7 @@ Table: modulation sources
 | **PATH 4 Y** | Gives the Y place of path 4, from 0 to 1. |
 | **PATH 4 Z** | Gives the Z place of path 4, from 0 to 1. |
 | **SLIDE** | Follows where the finger is along the key, from controller 74, from 0 to 1. |
-| **BEND** |  |
+| **BEND** | Follows the bend of the note. An octave up is 1 and an octave down is -1, and it goes on to 4 octaves. It adds the pitch bend of the keyboard and the bend of the finger. |
 
 ## Related topics
 

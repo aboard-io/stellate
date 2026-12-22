@@ -1,0 +1,23 @@
+{
+ "title": "The transform lanes",
+ "about": "A transform lane changes the notes of a pattern, bar by bar. Drag in it to paint a value, and double-click to reset one.",
+ "address": "#/?view=ops",
+ "controls": [
+  {"name": "LANE", "about": "Adds a lane from the list of all transforms.", "tip": "Add a transform lane"},
+  {"name": "STEP", "about": "Adds a lane that moves the notes by steps of the scale.", "tip": "Add STEP lane"},
+  {"name": "OCTAVE", "about": "Adds a lane that moves the notes by octaves.", "tip": "Add OCTAVE lane"},
+  {"name": "DENSITY", "about": "Adds a lane that adds notes or takes some away.", "tip": "Add DENSITY lane"},
+  {"name": "TIME SPEED", "about": "Adds a lane that plays the notes faster or slower.", "tip": "Add TIME SPEED lane"},
+  {"name": "SLICE", "about": "Adds a lane that cuts each hit into as many as 8 shorter ones. It is there on a drum track.", "tip": "Add SLICE lane"},
+  {"name": "VELOCITY", "about": "Adds a lane that makes the hits louder or softer. It is there on a drum track.", "tip": "Add VELOCITY lane"},
+  {"name": "SWING", "about": "Adds a lane that delays every other step. It is there on a drum track.", "tip": "Add SWING lane"},
+  {"name": "Lane type", "about": "Changes the lane to another transform.", "tip": "Change transform lane type"},
+  {"name": "Lane grid", "about": "Sets the size of one value in the lane: a bar, a half or a quarter of one.", "tip": "Cycle grid resolution"},
+  {"name": "Lane repeat", "about": "Repeats the first 1, 2 or 4 bars of the lane, or uses the whole of it.", "tip": "Cycle repeat length"},
+  {"name": "Remove transform lane", "about": "Removes the lane, so its change ends.", "tip": "Remove transform lane"},
+  {"name": "fit", "about": "Moves the notes on strong beats to the notes of the chord. The button says \"FIT\" while it is on.", "tip": "Snap strong beats to chord"},
+  {"name": "RND", "about": "Applies one of the ready sets of transforms, chosen by chance.", "tip": "Apply random transform recipe"},
+  {"name": "Reset", "about": "Sets every lane back to no change.", "tip": "Reset all transform lanes"},
+  {"name": "DEGREE, CHORD, ROOT, SCALE and OFF", "about": "Choose how the notes follow the chords of the section. \"DEGREE\" moves them by steps of the scale and \"OFF\" leaves them as written.", "tip": "Chord follow:"}
+ ]
+}

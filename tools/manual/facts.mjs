@@ -13,7 +13,7 @@ const lower = s => String(s).toLowerCase();
 
 /** the command pages: a page's name, its title and the starts of the ids on it (the longest start that fits wins) */
 export const COMMAND_PAGES = [
-  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'edit']],
+  ['song', 'Song and file commands', ['song', 'file', 'files', 'disk', 'init', 'memory', 'limits', 'edit']],
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch']],
   ['transport', 'Transport and performance commands', ['transport', 'perform', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
@@ -49,12 +49,15 @@ export const COMMAND_PAGES = [
 ];
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 
+/** commands that the manual leaves out: being taken out of the program (machine.expanded: song.limits is in its place) */
+const LEAVING = new Set(['machine.expanded']);
+
 let made = null;
 export const facts = () => made || (made = collect());
 async function collect() {
   const { w, A, C, Spl } = await machine(), M = w.S88, D = w.S88D, F = { w, A, C, Spl, M, D };
   // ---- commands
-  F.commands = C.all().map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
+  F.commands = C.all().filter(c => !LEAVING.has(c.id)).map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
     const range = (() => { try { return c.value ? C.range(c.id, {}) : null; } catch (e) { return null; } })(); void ctx;
     return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? A.splArgs(c.id) : Object.entries(c.args || {}), scope: c.scope || '', keys: c.keys || null, range, value: c.value || null, confirm: !!c.confirm, needs: !!c.needs }; });
   // ---- the language

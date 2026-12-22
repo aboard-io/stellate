@@ -11,13 +11,14 @@ import { join } from 'node:path';
 import { COMMAND_PAGES, facts, root } from './facts.mjs';
 import { diff, machine } from './machine.mjs';
 import { index as bookIndex } from '../docs_index.mjs';
+import { controls } from './controls.mjs';
 
 const DATA = join(root, 'tools/manual/data'), OUT = join(root, 'ui/docs/ref');
 const read = (f, or = {}) => (existsSync(join(DATA, f)) ? JSON.parse(readFileSync(join(DATA, f), 'utf8')) : or);
 const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
 
 /** the sentences: every file of data/, and what was missing or left over when they were asked for */
-export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), pages: read('pages.json'), controls: read('controls.json') };
+export const words = { commands: {}, libraries: {}, tables: {}, functions: read('functions.json'), args: read('args.json'), examples: read('examples.json'), keywords: read('keywords.json'), repl: read('repl.json'), pages: read('pages.json'), controls: controls() };
 for (const k of ['commands', 'libraries', 'tables']) { const d = join(DATA, k); if (existsSync(d)) for (const f of readdirSync(d).filter(f => f.endsWith('.json'))) words[k][f.slice(0, -5)] = JSON.parse(readFileSync(join(d, f), 'utf8')); }
 
 /** an example's result, as the reader is shown it */

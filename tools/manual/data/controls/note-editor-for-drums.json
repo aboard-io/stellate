@@ -1,0 +1,14 @@
+{
+ "title": "The note editor for drums",
+ "about": "Each row is a pad. The tools of the note editor work here too, without those for pitch.",
+ "address": "#/?over=notes/3/1/1",
+ "controls": [
+  {"name": "Pad name", "about": "Plays the pad."},
+  {"name": "M", "about": "Silences the pad.", "tip": "Mute pad"},
+  {"name": "S", "about": "Plays only this pad and the others that have it on.", "tip": "Solo pad"},
+  {"name": "32", "about": "Sets the number of steps after which this pad starts again: 4, 6, 8, 12, 16, 24 or 32.", "tip": "Cycle polymetric length"},
+  {"name": "E", "about": "Spreads hits evenly over the row. Each press gives another number of hits: 3, 4, 5, 7, then 2.", "tip": "Euclidean fill"},
+  {"name": "F", "about": "Puts a hit on every step.", "tip": "Fill pad"},
+  {"name": "×", "about": "Removes the hits of the pad.", "tip": "Clear pad"}
+ ]
+}

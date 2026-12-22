@@ -1,0 +1,32 @@
+{
+ "title": "Perform",
+ "about": "Three pages for playing in front of people.",
+ "address": "#/?over=perform",
+ "controls": [
+  {"name": "LOOPER", "about": "Shows the looper.", "tip": "Live Looper"},
+  {"name": "DJ MIXER", "about": "Shows two decks that each play a song.", "tip": "DJ Mixer"},
+  {"name": "KEY ZONES", "about": "Shows which keys of a MIDI keyboard play which track.", "tip": "MIDI Key Zones"},
+  {"name": "CLOSE", "about": "Closes the window.", "tip": "Close Perform"},
+  {"name": "REC", "about": "Records a loop, or adds to the one that is there.", "tip": "Record / overdub loop"},
+  {"name": "PLAY", "about": "Plays the loop.", "tip": "Play loop"},
+  {"name": "STOP", "about": "Stops the loop.", "tip": "Stop loop"},
+  {"name": "UNDO", "about": "Removes the last part you added.", "tip": "Undo overdub"},
+  {"name": "CLEAR", "about": "Empties the loop.", "tip": "Clear loop"},
+  {"name": "MIC OFF", "about": "Turns the microphone on or off. The browser asks for permission first.", "tip": "Toggle live mic input"},
+  {"name": "LEVEL", "range": "0 to 100 %", "about": "Sets the level of the loop.", "tip": "LEVEL:"},
+  {"name": "FEEDBACK", "range": "0 to 100 %", "about": "Sets how much of the old loop stays each time you add to it.", "tip": "FEEDBACK:"},
+  {"name": "Song", "about": "Chooses the song of the deck.", "tip": "Load song into"},
+  {"name": "PLAY deck", "about": "Starts or stops the deck.", "tip": "Play/pause"},
+  {"name": "CUE", "about": "Stops the deck and gets it ready.", "tip": "Cue DECK"},
+  {"name": "SYNC", "about": "Changes the speed of the deck to the tempo of the other one, up to 8 %.", "tip": "Sync BPM to other deck"},
+  {"name": "LEVEL deck", "range": "0 to 100 %", "about": "Sets the level of the deck.", "tip": "LEVEL:"},
+  {"name": "PITCH", "range": "-8 to 8 %", "about": "Makes the deck slower or faster."},
+  {"name": "CROSSFADER", "range": "0 to 100 %", "about": "Goes from deck A at 0 to deck B at 100."},
+  {"name": "ADD MIDI ZONE", "about": "Adds a zone that covers the whole keyboard and plays the selected track.", "tip": "Add keyboard split zone"},
+  {"name": "TRK 1", "about": "Chooses the track that the zone plays.", "tip": "Cycle target track"},
+  {"name": "ALL CH", "about": "Chooses the MIDI channel that the zone listens to, or all of them.", "tip": "Cycle MIDI channel"},
+  {"name": "LOW", "range": "C-1 to G9", "about": "Sets the lowest key of the zone.", "tip": "LOW:"},
+  {"name": "HIGH", "range": "C-1 to G9", "about": "Sets the highest key of the zone.", "tip": "HIGH:"},
+  {"name": "Remove key zone", "about": "Removes the zone.", "tip": "Remove key zone"}
+ ]
+}

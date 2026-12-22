@@ -88,12 +88,60 @@
    "example": "track.select t=1\nphrase.put text=\"c2 eb g c3\"\ninit.part i=2",
    "see": ["song.init", "pattern.clear"]
   },
+  "limits.converter": {
+   "about": "Sets the converter for every track that has none of its own.",
+   "args": {
+    "value": "`\"SONG\"` leaves the choice to the song. `\"CLEAN\"` adds nothing, `\"LADDER\"` is 16 bits at 39 kHz, and `\"8-BIT\"` is 8 bits at 32 kHz."
+   },
+   "ranges": {
+    "value": "SONG, CLEAN, LADDER, 8-BIT"
+   },
+   "changes": "the field `limits.converter` of the song",
+   "errors": "`A CONVERTER IS ONE OF SONG, CLEAN, LADDER, 8-BIT` for any other name",
+   "example": "limits.converter value=\"LADDER\"",
+   "see": [
+    "limits.set",
+    "track.dac",
+    "limits"
+   ]
+  },
+  "limits.preset": {
+   "about": "Replaces all the limits of the song with a named set.",
+   "args": {
+    "name": "The set: `\"FREE\"`, `\"16 BIT 44 KHZ\"`, `\"256 OPERATORS\"`, `\"32 OPERATORS\"`, `\"12 BIT 26 KHZ\"`, `\"8 BIT 22 KHZ\"` or `\"3 VOICES\"`."
+   },
+   "changes": "the field `limits` of the song",
+   "errors": "`LIMITS START FROM` and the list of names, for any other name",
+   "notes": "[Limits](../limits.md#named-sets-of-limits) has a table of what each set holds. `\"FREE\"` removes every limit.",
+   "example": "limits.preset name=\"3 VOICES\"\nsay song.limits",
+   "see": [
+    "limits.set",
+    "limits.converter",
+    "limits"
+   ]
+  },
+  "limits.set": {
+   "about": "Sets one limit on what the song may use of the engine, or removes it.",
+   "args": {
+    "key": "The limit: `tracks`, `voices`, `operators`, `slots`, `effects`, `rate`, `bits` or `memory`.",
+    "value": "The number. 0 removes the limit. A number out of the range goes to the nearest end of it."
+   },
+   "changes": "the field `limits` of the song",
+   "errors": "`A LIMIT IS ONE OF` and the list of names, for any other key",
+   "notes": "[Limits](../limits.md#what-a-song-may-use) has the range of each limit. A song without `limits` starts from the rules that it plays under, so the other limits do not change.",
+   "example": "limits.set key=\"voices\" value=8\nlimits.set key=\"bits\" value=12\nsay song.limits",
+   "see": [
+    "limits.preset",
+    "limits.converter",
+    "limits"
+   ]
+  },
   "memory.view": {
    "about": "Chooses what the MEMORY page shows.",
    "args": { "value": "0 is the memory, 1 the work of the processor, and 2 the whole system." },
    "ranges": { "value": "0 to 2" },
    "example": "go.memory\nmemory.view value=1",
-   "see": ["go.memory", "machine.expanded", "memory"]
+   "see": ["go.memory", "limits.set", "memory"]
   },
   "song.bpm": {
    "about": "Sets the tempo in beats per minute.",

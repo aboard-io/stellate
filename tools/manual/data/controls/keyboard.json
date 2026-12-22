@@ -1,0 +1,11 @@
+{
+ "title": "The keyboard",
+ "about": "Opens from \"Show the keyboard\" in the top bar.",
+ "controls": [
+  {"name": "Key", "about": "Plays the selected track at that pitch."},
+  {"name": "61", "about": "Shows five octaves.", "tip": "5-octave 61-key range"},
+  {"name": "88", "about": "Shows the whole range of a piano.", "tip": "Full 88-key piano"},
+  {"name": "-", "about": "Moves the five octaves down.", "tip": "Shift octave down"},
+  {"name": "+", "about": "Moves the five octaves up.", "tip": "Shift octave up"}
+ ]
+}

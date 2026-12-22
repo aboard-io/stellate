@@ -20,6 +20,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 8}]
 }
+preset.load for="patch" name="Fat saw bass" t=0
 ```
 
 ### How to read the tables
@@ -97,6 +98,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `sampleLoops` | object, open | none | Loop points moved for this song: a sample's name and its start and end |
 | `importEra` | whole number, 0 to 4 | 0 | The conversion that a brought in sample takes: 0 none, then the list in [Samples](samples.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
+| `limits` | object, or `null` | none | What the song may use of the engine: see [Limits of the song](#limits-of-the-song). An empty object limits nothing |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -134,12 +136,28 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `expanded` | whole number, 0 to 2 | 0 | The memory card: 0 PERIOD, 1 EXPANDED, 2 ULTRA. See [Memory](memory.md) |
+| `expanded` | whole number, 0 to 2 | 0 | In a song without `limits`, the places for notes: 0 is 256, 1 is 512 and 2 is 2,048. See [Memory](memory.md) |
 | `gm` | 0 or 1 | 0 | The card of General MIDI sounds |
 | `archive` | 0 or 1 | 0 | The card of archive sounds |
 | `dac` | LADDER, CLEAN, 8-BIT | `CLEAN` | The converter of the main output |
 | `dsp` | B, C, D | `B` | The revision of the effects |
 | `led` | 0 or 1 | 0 | The low-pass filter after the converter |
+
+### Limits of the song
+
+Each limit is a number. A limit that is left out, or is 0, is free. [Limits](limits.md#what-a-song-may-use) says what happens at each one.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `tracks` | whole number, 0 to 16 | 0 | How many tracks sound. Later tracks are silent and stay in the song |
+| `voices` | whole number, 0 to 1024 | 0 | How many notes sound at once in the whole song |
+| `operators` | whole number, 0 to 65535 | 0 | How many places for operators the sounding notes share |
+| `slots` | whole number, 0 to 4 | 0 | How many operators of each patch sound |
+| `effects` | whole number, 0 to 65535 | 0 | The cycles for the send effects and the inserts |
+| `rate` | whole number, 0 to 192000 | 0 | The sample rate of the mix, in hertz |
+| `bits` | whole number, 0 to 24 | 0 | The length of the words of the mix, in bits |
+| `memory` | whole number, 0 to 1,048,576 | 0 | The room for samples, tables, takes and cubes together, in KB |
+| `converter` | CLEAN, LADDER, 8-BIT | `CLEAN` | The converter of every track that has none of its own |
 
 ### Master strip
 
@@ -294,6 +312,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `vecOrbit` | whole number, 0 to 3 | 0 | Moves the stick by itself: 0 off, 1 a circle, 2 a figure of eight, 3 from side to side |
 | `vid` | whole number, 0 to 4 | 0 | The video layer that the notes play: 0 none |
 | `clips` | list, 0 to 256 objects | empty | The recordings of an AUDIO track: see [Audio clip](#audio-clip) |
+| `comps` | list, 0 to 64 objects | empty | The comps of an AUDIO track: see [Comp](#comp) |
 
 ### Track sound
 
@@ -328,6 +347,51 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `gain` | number, -60 to 24 | 0 | The gain, in decibels |
 | `lock` | 0 or 1 | 1 | Follows the tempo of the song and keeps the pitch |
 | `bpm` | number, 20 to 300 | 120 | The tempo that the clip was recorded at |
+| `mute` | 0 or 1 | 0 | Silences the clip |
+| `rev` | 0 or 1 | 0 | Plays the clip backwards |
+| `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
+| `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |
+| `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | `FULL` | How the clip follows the tempo: see [Recording audio](recording.md) |
+| `grain` | number, 10 to 500 | 100 | The length of a grain in the mode TEXTURE, in milliseconds |
+| `flux` | number, 0 to 100 | 25 | How far the grains scatter in the mode TEXTURE, in percent |
+| `marks` | list, 0 to 4096 lists | empty | The markers. Each is a list of a frame of the take and the place it is tied to, in sixteenths from the start of the clip |
+| `hits` | list, 0 to 20000 of 0 to 1,000,000,000 | empty | The attacks that were found in the take, in frames |
+| `passes` | list, 0 to 256 of 0 to 1,000,000,000 | empty | In a recording round a loop, the frames where the later passes begin |
+| `name` | text, up to 40 characters | empty | The name on the clip |
+| `col` | whole number, 0 to 7 | 0 | The colour of the clip: 0 blue, 1 green, 2 amber, 3 red, 4 violet, 5 cyan, 6 grey, 7 black. Left out, it is the colour of the track |
+| `comp` | text, up to 16 characters | empty | The comp that made the clip, by its `id`. Empty is none |
+
+### Comp
+
+A comp makes one performance out of parts of several takes. The program makes clips from it, and each of them carries the `id` of the comp.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 16 characters | required | The name that its clips refer to |
+| `name` | text, up to 24 characters | `Comp` | The name on the screen |
+| `at` | number, 0 to 1,048,576 | 0 | Where the comp starts, in sixteenths from the start of the song |
+| `len` | number, 0.02 to 1,048,576 | 16 | Its length in sixteenths |
+| `fade` | number, 0 to 500 | 10 | The length of the crossfade at each join, in milliseconds |
+| `lock` | 0 or 1 | 1 | Keeps the comp on its bars when the tempo changes |
+| `bpm` | number, 20 to 300 | 120 | The tempo at which the takes were recorded |
+| `lanes` | list, 1 to 64 objects | required | The takes to choose from |
+| `parts` | list, 1 to 1024 objects | required | The parts that play, in order |
+
+A lane is one take.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `media` | whole number, 1 to 2,147,483,647 | required | The take, by its number |
+| `from` | whole number, 0 to 2,147,483,647 | 0 | The first frame of the take that belongs to the lane |
+| `name` | text, up to 24 characters | `Take` | The name of the lane |
+| `col` | whole number, 0 to 7 | 0 | The colour of the lane |
+
+A part plays one lane until the next part begins.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `lane` | whole number, 0 to 63 | 0 | The lane that plays, counted from 0 |
+| `q` | number, 0 to 1,048,576 | 0 | Where the part begins, in sixteenths from the start of the comp |
 
 ### Tuning
 
@@ -668,6 +732,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `xfade` | number, 0 to 1000 | 0 | The crossfade over the end of the loop, in milliseconds |
 | `rs` | object, or `null` | none | The analysis of a sample that ADD plays: see [Analysis](#analysis) |
 | `inst` | object, open, or `null` | none | The description of the user's own instrument, for the type BUILT |
+| `net` | object, open, or `null` | none | The patch of a NET operator, with its slots, cables and joints: see [Models](models.md) |
 | `out` | whole number, 0 to 4 | 0 | Where the operator goes: 0 the track, 1 to 4 a group |
 
 ### Morph
@@ -787,6 +852,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `ph` | text, up to 64 characters | empty | The sounds of the syllable, in ARPAbet |
 | `cl` | whole number, -1 to 400 | -1 | How long before the beat the consonants start, in milliseconds. -1 is as long as they are |
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
+| `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
 
@@ -804,6 +870,7 @@ song.put value={
   scenes: [{id: "a", name: "LOOP", pats: [0]}],
   sections: [{scene: "a", bars: 4}]
 }
+preset.load for="kit" name="Club kit" t=0
 ```
 
 ## Mangle

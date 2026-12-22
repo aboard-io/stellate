@@ -1,0 +1,27 @@
+{
+ "title": "The top bar",
+ "about": "The bar stays on the screen in every window of the timeline.",
+ "address": "#/",
+ "controls": [
+  {"name": "Return to start", "about": "Moves the song to its first bar.", "tip": "Return to start"},
+  {"name": "PLAY", "about": "Starts the song. While it plays the button says \"STOP\".", "tip": "Play or stop"},
+  {"name": "Undo", "about": "Takes back the last change to the song.", "tip": "Undo (Cmd/Ctrl+Z)"},
+  {"name": "Redo", "about": "Makes the change again after you take it back.", "tip": "Redo (Cmd/Ctrl+Shift+Z)"},
+  {"name": "LOOP", "about": "Ends the loop. The button is there only while a bar or a section repeats, and it shows which one.", "tip": "Clear loop (Esc)"},
+  {"name": "BPM", "range": "20 to 300 beats per minute", "about": "Sets the tempo of the song.", "tip": "BPM:"},
+  {"name": "4/4", "about": "Opens a menu of meters. Its last lines open the meter window and make the patterns of the section one bar long.", "tip": "Song time signature"},
+  {"name": "OUT", "range": "0 to 100 %", "about": "Sets the level of the whole song. It is the same value as OUTPUT in the final mix.", "tip": "OUT:"},
+  {"name": "Master L and Master R", "range": "Meters", "about": "Show how loud the left and the right side of the song are.", "tip": "Master"},
+  {"name": "D DORIAN", "about": "Opens a menu with the key, the scale and the tuning of the song. It also moves the song up or down a fifth.", "tip": "Key, scale and tuning"},
+  {"name": "SONG", "about": "Opens a menu to open and save songs, to compose from a genre or a motif, and to perform.", "tip": "Open, save, compose and perform"},
+  {"name": "TRACK", "about": "Adds a melodic track, a voice track or a drum track. A song has room for 8.", "tip": "Add track"},
+  {"name": "STAFF", "about": "Draws the notes of the tracks on staves in place of the bars of the grid.", "tip": "Show the tracks as staff notation"},
+  {"name": "SCORE", "about": "Opens or closes the score.", "tip": "Full score"},
+  {"name": "LIBRARY", "about": "Opens or closes the library.", "tip": "Songs, sounds, rooms, lessons, and the scripts behind them"},
+  {"name": "Show the keyboard", "about": "Opens a piano at the foot of the screen, which plays the selected track.", "tip": "Show the keyboard"},
+  {"name": "Change the look", "about": "Opens the window with the colours, the line weight and the size of the controls.", "tip": "Change the look"},
+  {"name": "Processor load", "about": "Opens a window that shows how much of the processor each part of the sound takes.", "tip": "Processor load"},
+  {"name": "?", "about": "Waits for a press on a control and then shows what the control does.", "tip": "Help: press this, then a control"},
+  {"name": "MORE", "about": "Holds the buttons of the right side on a narrow screen.", "tip": "Staff, score, library, keyboard, look and processor load"}
+ ]
+}

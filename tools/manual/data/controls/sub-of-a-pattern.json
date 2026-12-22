@@ -1,0 +1,24 @@
+{
+ "title": "The SUB of a pattern",
+ "about": "A SUB is a box of steps with several versions. The pattern plays one version after the other as it repeats.",
+ "address": "#/?over=notes/3/2/1",
+ "controls": [
+  {"name": "SUB 1", "about": "Selects the box.", "tip": "Select SUB"},
+  {"name": "START", "range": "1 to the length of the pattern", "about": "Sets the first step of the box.", "tip": "START:"},
+  {"name": "LEN", "range": "1 to the length of the pattern", "about": "Sets the number of steps in the box.", "tip": "LEN:"},
+  {"name": "½×", "about": "Makes the box half as long.", "tip": "Halve SUB"},
+  {"name": "2×", "about": "Makes the box twice as long.", "tip": "Double SUB"},
+  {"name": "CROP", "about": "Leaves out the notes that do not fit when you change the length.", "tip": "Crop notes"},
+  {"name": "TILE", "about": "Repeats the notes to fill the new length.", "tip": "Tile notes"},
+  {"name": "STRETCH", "about": "Spreads the notes over the new length.", "tip": "Stretch notes"},
+  {"name": "MUTATE", "about": "Changes some pitches and velocities of the notes in the box, by chance and inside the scale.", "tip": "Mutate SUB"},
+  {"name": "UNSUB", "about": "Removes the box.", "tip": "Dissolve SUB"},
+  {"name": "V1 ×3", "about": "Shows one version. The number after × is how often it plays in a row.", "tip": "Show & edit variant"},
+  {"name": "−", "about": "Plays the version one time less.", "tip": "Decrease plays for"},
+  {"name": "+", "about": "Plays the version one time more.", "tip": "Increase plays for"},
+  {"name": "+VAR", "about": "Adds an empty version.", "tip": "Add empty variation"},
+  {"name": "DUP VAR", "about": "Adds a copy of the version you see.", "tip": "Duplicate current variation"},
+  {"name": "DEL VAR", "about": "Removes the version you see.", "tip": "Delete current variation"},
+  {"name": "PLAYS", "range": "1 to 16", "about": "Sets how often the version plays in a row.", "tip": "PLAYS:"}
+ ]
+}

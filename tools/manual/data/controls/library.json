@@ -1,0 +1,17 @@
+{
+ "title": "The library",
+ "about": "The library holds the songs, the sounds, the rooms and the lessons.",
+ "address": "#/library/songs",
+ "controls": [
+  {"name": "TIMELINE", "about": "Goes back to the timeline.", "tip": "Return to tracks"},
+  {"name": "MODULES", "about": "Shows the whole library in groups.", "tip": "Studios, Songs, Genres, Learn, Tutorials"},
+  {"name": "RACK", "about": "Shows the rack.", "tip": "Scrollable Eurorack Studio"},
+  {"name": "SYSTEM", "about": "Shows the scripts of the program.", "tip": "SPL-native System IDE & Console"},
+  {"name": "COMPONENTS", "about": "Shows the parts of the screen and of SPL that you can use in your own scripts.", "tip": "Live Stellate 88 Component Library"},
+  {"name": "Group", "about": "Shows only the entries of the group. The number tells how many there are."},
+  {"name": "Entry", "about": "Shows what the entry is. A double click opens it.", "tip": "Click to inspect"},
+  {"name": "LOAD SONG", "about": "Opens the song in the timeline."},
+  {"name": "EDIT SPL", "about": "Opens the script of the entry."},
+  {"name": "AUDITION SONG", "about": "Plays the song without leaving the library."}
+ ]
+}

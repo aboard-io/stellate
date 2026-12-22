@@ -1,0 +1,21 @@
+{
+ "title": "The source browser",
+ "about": "The columns go from a group to a file, a part of the file and its text.",
+ "address": "#/source",
+ "controls": [
+  {"name": "Group", "about": "Shows the files of one kind. The number tells how many there are."},
+  {"name": "File", "about": "Selects the file. A double click opens or runs it.", "tip": "Interactive Studio (dbl-click to run)"},
+  {"name": "RUN / OPEN", "about": "Does what fits the file: opens a studio, loads a song or adds an effect.", "tip": "Run studio, load song, install FX"},
+  {"name": "EVAL", "about": "Runs the selected text, or the line.", "tip": "Evaluate selection or line"},
+  {"name": "DEF ONLY", "about": "Shows only the selected part of the file.", "tip": "Selected definition slice"},
+  {"name": "FULL FILE", "about": "Shows the whole file.", "tip": "Full module source"},
+  {"name": "APPLY LIVE", "about": "Checks the text and puts it to use in the running program.", "tip": "Parse & live-reload"},
+  {"name": "REVERT", "about": "Brings back the text without the changes that you did not apply.", "tip": "Revert edits"},
+  {"name": "CALLERS", "about": "Lists the places that use the selected name.", "tip": "Find callers across libraries"},
+  {"name": "DEFS", "about": "Lists the places that define the selected name.", "tip": "Find definitions across libraries"},
+  {"name": "COPY", "about": "Copies the text.", "tip": "Copy code to clipboard"},
+  {"name": "CONSOLE", "about": "Shows or hides the console under the text.", "tip": "Toggle integrated SPL Console / REPL"},
+  {"name": "HELP", "about": "Shows or hides what the browser knows about the selected part.", "tip": "Toggle SPL Inspector & Reference"},
+  {"name": "Quick commands", "about": "Run a common command of the console in one press.", "tip": "Run help"}
+ ]
+}

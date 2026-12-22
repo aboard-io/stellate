@@ -1,0 +1,11 @@
+{
+ "title": "The meter window",
+ "about": "Opens from the last lines of the meter menu in the top bar.",
+ "controls": [
+  {"name": "Preset", "about": "Sets the meter you press, such as 3/4 or 7/8.", "tip": "Set time signature"},
+  {"name": "NUM", "range": "1 to 32", "about": "Sets the number of beats in a bar."},
+  {"name": "DEN", "about": "Sets the length of a beat: 1, 2, 4, 8 or 16.", "tip": "Beat unit"},
+  {"name": "SWING", "range": "50 to 75 %", "about": "Delays every other step. 50 is straight.", "tip": "How late the second half of each pair comes"},
+  {"name": "MAKE PATTERNS ONE BAR LONG", "about": "Gives every pattern of the section the length of one bar.", "tip": "Resize active scene patterns"}
+ ]
+}

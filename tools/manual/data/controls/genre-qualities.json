@@ -1,0 +1,17 @@
+{
+ "title": "The genre qualities",
+ "about": "Six curves over the bars of the song change its notes, its sounds and its swing.",
+ "address": "#/",
+ "controls": [
+  {"name": "ENERGY", "about": "Selects the curve that raises the velocities and opens the filters.", "tip": "Energy:"},
+  {"name": "COMPLEXITY", "about": "Selects the curve that adds notes, ornaments and soft hits.", "tip": "Complexity:"},
+  {"name": "TENSION", "about": "Selects the curve that adds sevenths and ninths and more resonance.", "tip": "Tension:"},
+  {"name": "GROOVE", "about": "Selects the curve that changes the swing and the small shifts in time.", "tip": "Groove:"},
+  {"name": "SPACE", "about": "Selects the curve that shortens or lengthens the notes and changes how much goes to the effects.", "tip": "Space:"},
+  {"name": "WARMTH", "about": "Selects the curve that moves the sound between drive and a clear top.", "tip": "Warmth:"},
+  {"name": "APPLY", "about": "Changes the song by all six curves. One undo takes it back.", "tip": "Transform song by all 6 overlapping curves"},
+  {"name": "LIVE", "about": "Applies the curves each time you let go of one.", "tip": "Auto-apply on curve drag release"},
+  {"name": "WAVE", "about": "Goes to the next set of ready curves: \"wave\", \"build\", \"drop\", \"climax\" and \"flat\". The button shows the set in use.", "tip": "Cycle curve arc preset"},
+  {"name": "RST", "about": "Makes the curves flat and brings back the song as it was before the first APPLY. Other changes since then go too.", "tip": "Reset curves & restore baseline"}
+ ]
+}

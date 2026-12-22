@@ -1,0 +1,13 @@
+{
+ "title": "The send effects",
+ "about": "Three effects that all tracks share. Each track sets how much of it goes to them.",
+ "address": "#/row/fx",
+ "controls": [
+  {"name": "Effect", "about": "Chooses the effect.", "tip": "Choose effect"},
+  {"name": "SYNC", "about": "Ties the time or the speed of the effect to the tempo. The button says \"FREE\" while it is off.", "tip": "Toggle BPM beat sync"},
+  {"name": "RET", "range": "0 to 100 %", "about": "Sets the level of the effect in the mix.", "tip": "RET:"},
+  {"name": "FEED", "range": "0 to 100 %", "about": "Sends the sound of the effect on into the next one.", "tip": "FEED:"},
+  {"name": "DIV", "range": "Note lengths", "about": "Sets the time or the speed as a length in the meter. An echo goes from 1/16 to 1 bar, and other effects from 4 bars to 1/32.", "tip": "DIV:"},
+  {"name": "Effect controls", "range": "By effect", "about": "Are listed with each effect in [Send effects](ref-effects.md)."}
+ ]
+}

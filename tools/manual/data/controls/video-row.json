@@ -1,0 +1,32 @@
+{
+ "title": "The video row",
+ "about": "A song may have a video made of scenes with objects in them.",
+ "address": "#/video",
+ "controls": [
+  {"name": "STAGE", "about": "Shows or hides the picture and its tools.", "tip": "Expand / collapse Video Stage"},
+  {"name": "FULL", "about": "Shows the picture on the whole screen.", "tip": "Fullscreen Video"},
+  {"name": "Add video scene", "about": "Adds a scene after the last one.", "tip": "Add video scene"},
+  {"name": "Scene", "about": "Selects the scene for the tools.", "tip": "Select video scene"},
+  {"name": "ENTER:", "about": "Chooses how the picture changes into this scene.", "tip": "Video transition into scene"},
+  {"name": "OBJECT", "about": "Adds an object from a list.", "tip": "Add something to this scene"},
+  {"name": "DUP", "about": "Puts a copy of the scene after it.", "tip": "Duplicate video scene"},
+  {"name": "-", "about": "Makes the scene one bar shorter.", "tip": "A bar shorter"},
+  {"name": "+", "about": "Makes the scene one bar longer.", "tip": "A bar longer"},
+  {"name": "SYNC ON", "about": "Lets the picture follow the song, or frees it.", "tip": "Sync video playhead with song"},
+  {"name": "Delete video scene", "about": "Removes the scene.", "tip": "Delete video scene"},
+  {"name": "SCRUB", "range": "0 to 100 %", "about": "Moves through the video by hand.", "tip": "SCRUB:"},
+  {"name": "SCENE TRANSITION", "about": "Chooses how the picture changes into the selected scene.", "tip": "Choose wipe / fade / iris transition"},
+  {"name": "L1", "about": "Shows or hides one of the layers.", "tip": "Toggle video layer"},
+  {"name": "Object name", "about": "Selects the object for the tools under it.", "tip": "Select visual object"},
+  {"name": "SHOWN", "about": "Shows or hides the object.", "tip": "Show or hide it"},
+  {"name": "COLOUR", "about": "Chooses the colour of the object.", "tip": "Its colour"},
+  {"name": "BACK", "about": "Puts the object behind the others.", "tip": "Draw it earlier, behind the others"},
+  {"name": "FRONT", "about": "Puts the object in front of the others.", "tip": "Draw it later, over the others"},
+  {"name": "COPY", "about": "Adds a copy of the object.", "tip": "Another like it"},
+  {"name": "Take out", "about": "Removes the object from the scene.", "tip": "Take it out of the scene"},
+  {"name": "X", "range": "0 to 100", "about": "Sets the place of the object from left to right.", "tip": "X:"},
+  {"name": "Y", "range": "0 to 100", "about": "Sets the place of the object up and down.", "tip": "Y:"},
+  {"name": "SIZE", "range": "0 to 300", "about": "Sets the size of the object. 100 is its own size.", "tip": "SIZE:"},
+  {"name": "OPACITY", "range": "0 to 100", "about": "Sets how solid the object is. 0 hides it.", "tip": "OPACITY:"}
+ ]
+}

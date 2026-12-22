@@ -27,6 +27,9 @@ Table: Commands on this page
 | [`file.saveAs`](#file-saveas) | Saves the song in the disk box under a new name. |
 | [`files.tab`](#files-tab) | Chooses a tab of the FILES page. |
 | [`init.part`](#init-part) | Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement. |
+| [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
+| [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
+| [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
 | [`memory.view`](#memory-view) | Chooses what the MEMORY page shows. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
@@ -326,6 +329,98 @@ song.tracks[1].patterns[0].notes length: was 4, now 0
 
 See also: [`song.init`](cmd-song.md#song-init), [`pattern.clear`](cmd-pattern.md#pattern-clear).
 
+## limits.converter
+
+```text
+limits.converter value=TEXT
+```
+
+Sets the converter for every track that has none of its own.
+
+Table: Arguments of limits.converter
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes | SONG, CLEAN, LADDER, 8-BIT |  | `"SONG"` leaves the choice to the song. `"CLEAN"` adds nothing, `"LADDER"` is 16 bits at 39 kHz, and `"8-BIT"` is 8 bits at 32 kHz. |
+
+Changes: the field `limits.converter` of the song.
+
+Errors: `A CONVERTER IS ONE OF SONG, CLEAN, LADDER, 8-BIT` for any other name.
+
+```spl alone
+limits.converter value="LADDER"
+```
+
+```result
+song.limits.converter: added "LADDER"
+```
+
+See also: [`limits.set`](cmd-song.md#limits-set), [`track.dac`](cmd-track.md#track-dac), [Limits](../limits.md).
+
+## limits.preset
+
+```text
+limits.preset name=TEXT
+```
+
+Replaces all the limits of the song with a named set.
+
+Table: Arguments of limits.preset
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The set: `"FREE"`, `"16 BIT 44 KHZ"`, `"256 OPERATORS"`, `"32 OPERATORS"`, `"12 BIT 26 KHZ"`, `"8 BIT 22 KHZ"` or `"3 VOICES"`. |
+
+Changes: the field `limits` of the song.
+
+Errors: `LIMITS START FROM` and the list of names, for any other name.
+
+> **Note:** [Limits](../limits.md#named-sets-of-limits) has a table of what each set holds. `"FREE"` removes every limit.
+
+```spl alone
+limits.preset name="3 VOICES"
+say song.limits
+```
+
+```result
+{tracks: 3, voices: 3}
+```
+
+See also: [`limits.set`](cmd-song.md#limits-set), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
+
+## limits.set
+
+```text
+limits.set key=TEXT value=NUMBER
+```
+
+Sets one limit on what the song may use of the engine, or removes it.
+
+Table: Arguments of limits.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `key` | string | Yes |  |  | The limit: `tracks`, `voices`, `operators`, `slots`, `effects`, `rate`, `bits` or `memory`. |
+| `value` | number | Yes |  |  | The number. 0 removes the limit. A number out of the range goes to the nearest end of it. |
+
+Changes: the field `limits` of the song.
+
+Errors: `A LIMIT IS ONE OF` and the list of names, for any other key.
+
+> **Note:** [Limits](../limits.md#what-a-song-may-use) has the range of each limit. A song without `limits` starts from the rules that it plays under, so the other limits do not change.
+
+```spl alone
+limits.set key="voices" value=8
+limits.set key="bits" value=12
+say song.limits
+```
+
+```result
+{voices: 8, bits: 12}
+```
+
+See also: [`limits.preset`](cmd-song.md#limits-preset), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
+
 ## memory.view
 
 ```text
@@ -347,7 +442,7 @@ memory.view value=1
 
 The song does not change.
 
-See also: [`go.memory`](cmd-view.md#go-memory), [`machine.expanded`](cmd-view.md#machine-expanded), [Memory and the budget](../memory.md).
+See also: [`go.memory`](cmd-view.md#go-memory), [`limits.set`](cmd-song.md#limits-set), [Memory and the budget](../memory.md).
 
 ## song.bpm
 
