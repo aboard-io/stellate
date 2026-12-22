@@ -20261,12 +20261,6 @@ function buildRawMenuTree(act) {
     ];
   }
 
-  if (menu === 'mobile_more') {
-    const curD = ui.raw_drawer || '';
-    return [
-      { label: 'Overview of the song', radio: true, active: ui.zoom_row === 'overview', onSelect: () => dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }) },
-      { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
-      { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
   if (menu === 'gq_more') {
     return [
       { label: 'Another shape', onSelect: () => dispatchAction({ do: 'gq_preset' }) },
@@ -20275,6 +20269,12 @@ function buildRawMenuTree(act) {
     ];
   }
 
+  if (menu === 'mobile_more') {
+    const curD = ui.raw_drawer || '';
+    return [
+      { label: 'Overview of the song', radio: true, active: ui.zoom_row === 'overview', onSelect: () => dispatchAction({ do: 'toggle_row_zoom', row: 'overview' }) },
+      { label: 'Staff in the tracks', radio: true, active: !!ui.arr_notation, onSelect: () => dispatchAction({ do: 'toggle_arr_notation' }) },
+      { label: 'Score', radio: true, active: curD === 'score', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'score' ? '' : 'score' }) },
       { label: 'Library', radio: true, active: curD === 'browser', onSelect: () => dispatchAction({ do: 'raw_open_drawer', drawer: curD === 'browser' ? '' : 'browser' }) },
       { label: 'Keyboard', radio: true, active: !!ui.raw_kbd_open, onSelect: () => dispatchAction({ do: 'raw_toggle_kbd' }) },
       { label: 'Look', radio: true, active: !!ui.style_open, onSelect: () => dispatchAction({ do: 'toggle_style_pop' }) },
