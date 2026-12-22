@@ -56,6 +56,7 @@
 .rk-jack span { font-size: 9px; font-weight: 600; line-height: 11px; white-space: nowrap; padding: 0 2px; }
 .rk-jack.is-out span { background: var(--ink); color: var(--plate); }
 .rk-row .rk-jack.is-out i { outline: 3px solid var(--ink); }
+.rk-jack.is-joint i { border-radius: 3px; border-color: #b07a45; }
 .rk-jack:hover i, .rk-jack.is-held i { border-color: #ffb800; }
 
 .rk-cables { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
@@ -63,6 +64,8 @@
 .rk-cable { --c: #e8483a; opacity: 0.88; }
 .rk-cable.is-cv { --c: #f0b429; }
 .rk-cable.is-pulse { --c: #3f8cff; }
+.rk-cable.is-joint { --c: #b07a45; }
+.rk-cable.is-joint .rk-wire { stroke-width: 5; }
 .rk-cable.is-far { opacity: 0.18; }
 .rk-cable path, .rk-loose { fill: none; stroke-linecap: round; }
 .rk-shade { stroke: #000000; stroke-width: 5; }

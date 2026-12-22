@@ -150,11 +150,11 @@ const remove = (g, id) => { g.nodes = g.nodes.filter(n => n.id !== id); g.wires 
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const param = (g, NTs, a) => { const n = nodeOf(g, a.id), q = n && NTs[n.type].params.find(x => x[0] === a.name); if (!n || !q) return;
   n.p = { ...n.p, [a.name]: n.slider ? clamp(Math.round(a.value), n.slider[1], n.slider[2]) : clamp(+a.value, q[2], q[3]) }; };
-/** a cable into a socket, in place of the one that was there @param {MicroGraph} g @param {Types} NTs @param {any} a */
+/** a cable into a socket, in place of the one that was there (a joint takes several) @param {MicroGraph} g @param {Types} NTs @param {any} a */
 const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to)), inName = NTs[t.type].ins[a.in][0], f = /** @type {MicroNode} */ (nodeOf(g, a.from)), outName = NTs[f.type].outs[a.out][0];
-  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName))); g.wires.push({ from: a.from, out: outName, to: a.to, in: inName }); };
+  g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === inName) && (t.type !== 'JOINT IN' || w.from === a.from))); g.wires.push({ from: a.from, out: outName, to: a.to, in: inName }); };
 /** @param {MicroGraph} g @param {Types} NTs @param {any} a */
-const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); };
+const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm) && (a.from == null || w.from === a.from))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
 const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); X().prune(g); K().prune(g); if (g.cube) C8().read(g, { corners: g.cube.corners, ...(g.cube.cords ? { cords: g.cube.cords.map((/** @type {any[]} */ l) => l.filter(w => !ids.has(w.from) && !ids.has(w.to))) } : {}) }); return ids.size > 0; };
 /** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
@@ -272,7 +272,10 @@ const addModule = async (g, def, row, lib) => {
  * notes when KEEP is off. One undo step's ops @param {Song} song @param {number} t @param {Built} x @param {{ notes?: boolean }} [o] @returns {Op[]} */
 const mountOps = (song, t, x, o = {}) => {
   const O = window.S88Ops, S = /** @type {any} */ (song), tr = S.tracks[t], micro = S.micro || [], tables = S.tables || [], ops = /** @type {Op[]} */ ([]);
-  const old = rackAt(song, t), alone = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
+  const old = rackAt(song, t), only = old && S.tracks.every((/** @type {any} */ q, /** @type {number} */ i) => i === t || !JSON.stringify(q.patch || {}).includes(JSON.stringify(tables[old.table].name)) && !JSON.stringify(q.kit || []).includes(JSON.stringify(tables[old.table].name)));
+  // (one that hangs on a track as an effect too stays as it is)
+  const hung = old && S.tracks.concat(S.groups || []).some((/** @type {any} */ q) => q && (q.inserts || []).some((/** @type {any} */ x) => x && x.type === 'USER' && x.prog === old.design));
+  const alone = only && !hung;
   const i = alone ? old.design : micro.length, k = alone ? old.table : tables.length;
   if (i >= 64) return [];
   const e = /** @type {MicroProg} */ (x.entry), taken = new Set(D().romTables().concat(tables.filter((/** @type {any} */ _, /** @type {number} */ q) => q !== k)).map((/** @type {any} */ q) => q.name));

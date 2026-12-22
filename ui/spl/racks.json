@@ -155,6 +155,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-bowed-wood",
+   "title": "Bowed wood",
+   "design": "BOWED WOOD",
+   "about": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "eurorack-choir",
    "title": "Mouths",
    "design": "MOUTHS",
@@ -183,6 +190,13 @@
    "cabinet": "eurorack"
   },
   {
+   "id": "eurorack-nine-in-a-case",
+   "title": "Nine in a case",
+   "design": "NINE IN A CASE",
+   "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
+   "cabinet": "eurorack"
+  },
+  {
    "id": "eurorack-pipes",
    "title": "Pipes and skins",
    "design": "PIPES AND SKINS",
@@ -194,6 +208,13 @@
    "title": "Wood and water",
    "design": "WOOD AND WATER",
    "about": "Plucks through low-pass gates, struck in threes and fives, no two alike.",
+   "cabinet": "eurorack"
+  },
+  {
+   "id": "eurorack-scrapyard",
+   "title": "Scrapyard",
+   "design": "SCRAPYARD",
+   "about": "A hammer on a body that is skin, wood, glass or metal by where the point stands, with an echo.",
    "cabinet": "eurorack"
   },
   {
@@ -215,6 +236,20 @@
    "title": "Swarm",
    "design": "SWARM CASE",
    "about": "Five saws opening through a filter and a phaser: a wide chord pad.",
+   "cabinet": "eurorack"
+  },
+  {
+   "id": "eurorack-sympathy",
+   "title": "Sympathy",
+   "design": "SYMPATHY",
+   "about": "An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots.",
+   "cabinet": "eurorack"
+  },
+  {
+   "id": "eurorack-two-throats",
+   "title": "Two throats",
+   "design": "TWO THROATS",
+   "about": "Two folds singing into one tube, a fifth apart, one of them pulled about by a slow wave.",
    "cabinet": "eurorack"
   },
   {
@@ -1113,6 +1148,146 @@
    "group": "SOURCE"
   },
   {
+   "lib": "euro-units",
+   "fn": "bow",
+   "title": "EURO BOW",
+   "args": [],
+   "about": "Hair and rosin on whatever it is joined to: a string, a bar, a bell. SPEED is the hand, FORCE its weight."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "hammer",
+   "title": "EURO HAMMER",
+   "args": [],
+   "about": "A mass thrown once a note at what HEAD is joined to. HARDNESS goes from felt to steel."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "reed",
+   "title": "EURO REED",
+   "args": [],
+   "about": "A reed, blown shut. Join MOUTH to a TUBE, or to a STRING to have a cello blown by a clarinet's reed."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "lips",
+   "title": "EURO LIPS",
+   "args": [],
+   "about": "A brass player's lips, blown open. TUNE sits them on a partial of what they are joined to."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "fold",
+   "title": "EURO FOLD",
+   "args": [],
+   "about": "One fold of a throat. It sings at its own pitch whatever it is joined to, so two on one TUBE make two voices."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "jet",
+   "title": "EURO JET",
+   "args": [],
+   "about": "A flute's air on an edge. TRAVEL is how long it takes to cross, which picks the register."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "string",
+   "title": "EURO STRING",
+   "args": [],
+   "about": "A string from a thread to a rod. Join a HAMMER, a BOW or a REED to CONTACT, and BRIDGE OUT to a BODY or WOOD."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "body",
+   "title": "EURO BODY",
+   "args": [],
+   "about": "String, tube, bar, skin, plate, bell or room, of any size and material. STRIKE it, or MOUNT something on it."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "tube",
+   "title": "EURO TUBE",
+   "args": [],
+   "about": "Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "wood",
+   "title": "EURO WOOD",
+   "args": [],
+   "about": "A violin's wood: hundreds of modes and the open strings on its bridge. Join a STRING to BRIDGE, or send a sound to PUSH."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "openstrings",
+   "title": "EURO OPEN STRINGS",
+   "args": [],
+   "about": "A piano's strings with the pedal down, one set for the track. They ring with whatever comes in at PUSH."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "crowd",
+   "title": "EURO CROWD",
+   "args": [],
+   "about": "Many throats through one mouth. SHOUT is how loud, so an envelope there makes them cheer."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "doorstop",
+   "title": "EURO DOOR STOP",
+   "args": [],
+   "about": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "cello",
+   "title": "EURO CELLO",
+   "args": [],
+   "about": "The bowed cello whole. BRIDGE OUT goes to WOOD, CONTACT takes a REED in place of its bow."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "anvil",
+   "title": "EURO ANVIL",
+   "args": [],
+   "about": "A bar to be struck or bowed, joined at CONTACT."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "grand",
+   "title": "EURO GRAND",
+   "args": [],
+   "about": "A piano's string and hammer whole, one a note."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "tine",
+   "title": "EURO TINE",
+   "args": [],
+   "about": "An electric piano's tine whole, one a note."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "clarinet",
+   "title": "EURO CLARINET",
+   "args": [],
+   "about": "A clarinet whole: its breath, lip and reed are knobs with jacks."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "trumpet",
+   "title": "EURO TRUMPET",
+   "args": [],
+   "about": "A trumpet whole: its breath and lips are knobs with jacks."
+  },
+  {
+   "lib": "euro-units",
+   "fn": "neural9",
+   "title": "EURO NEURAL",
+   "args": [],
+   "about": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+  },
+  {
    "lib": "euro-voices",
    "fn": "mono32",
    "title": "EURO MONO32",
@@ -1593,6 +1768,7 @@
   "euro-shapers": "modular/euro-shapers.spl",
   "euro-sources": "modular/euro-sources.spl",
   "euro-systems": "modular/euro-systems.spl",
+  "euro-units": "modular/euro-units.spl",
   "euro-voices": "modular/euro-voices.spl",
   "euro": "modular/euro.spl",
   "matrix-control": "modular/matrix-control.spl",

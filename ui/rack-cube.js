@@ -37,6 +37,12 @@ const link = (patch, a, b) => (patch.n9Mat || []).find(r => r[0] === a && r[1] =
 const relink = (p, a, b, mode, amt) => { p.n9Mat = (p.n9Mat || []).filter(r => !(r[0] === a && r[1] === b)).concat(mode > 0 && amt ? [[a, b, mode, amt]] : []); };
 const designs = () => { const s = P.song(), mine = patchNow().now.at.design; return (s.tables || []).filter(t => t.design >= 0 && t.design !== mine && s.micro[t.design] && s.micro[t.design].graph && s.micro[t.design].tool === 'VOICE' && s.micro[t.design].graph.nodes.some(n => n.mod)); };
 const kindOf = op => (op.type === 'OFF' ? '' : op.type === 'OSC' && WAVES.some(w => w[0] === op.wave) ? 'w' + op.wave : op.type === 'TABLE' && op.live && designs().some(t => t.name === op.table) ? 'r' + op.table : 'own');
+const hung = now => P.song().tracks.flatMap((tr, i) => ((tr.inserts || []).some(x => x && x.type === 'USER' && x.prog === now.at.design) ? [i] : []));
+function hang(i) {
+  const s = P.song(), { now } = patchNow(), list = clone(s.tracks[i].inserts || []); let at = list.findIndex(x => !x || x.type === 'OFF'); if (at < 0) at = list.length;
+  if (at >= (M().MAX_INSERTS || 3)) { P.say('That track has three effects already.', true); return; }
+  list[at] = root.S88Hosts.effectOf(s, now.at.design); Doc().dispatch([O().set(['tracks', i, 'inserts'], list)], { label: 'RACK AS EFFECT' }); P.say('On ' + s.tracks[i].name + ' as effect ' + (at + 1));
+}
 function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
   const add = (title, name) => `<button type="button" data-cu-add="${title}">Add ${name}</button>`;
@@ -45,7 +51,8 @@ function slotsHtml(now) {
     ${[0, 1, 2, 3].filter(i => i !== k).map(i => { const op = patch.ops[i] || { type: 'OFF' }, kind = kindOf(op), into = link(patch, i, k), out = link(patch, k, i), a = into && into[2] === 1 ? Math.round(Math.abs(into[3]) / KEEP * 100) : 0;
       return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend><label class="cu-row"><span>Sound</span><select data-cu-kind="${i}">${option('', 'Off', !kind)}${WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('')}${designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('')}${kind === 'own' ? option('own', op.type, true) : ''}</select></label>${kind ? slide('Heard', 'level="' + i + '"', Math.round(op.level), 100, Math.round(op.level) + '%') + slide('Into the rack', 'into="' + i + '"', clamp(a, 0, 100), 100, a + '%')
         + `<label class="cu-row"><span>Rack does</span><select data-cu-mode="${i}">${MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join('')}</select>${out ? `<input type="range" min="1" max="100" value="${Math.abs(out[3])}" data-cu-amt="${i}" aria-label="How much">` : ''}</label>` : ''}</fieldset>`; }).join('')}
-    <p><a href="#/?track=${t + 1}&view=sound">Open Neural 9</a></p>`;
+    <p><a href="#/?track=${t + 1}&view=sound">Open Neural 9</a></p>
+    <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p><label class="cu-row"><span>Put it on</span><select data-cu-hang>${option('', 'Choose a track', true)}${s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')}</select></label>` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
 const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']].map(([k, n]) => `<button type="button" data-cu-side="${k}" aria-pressed="${P.state.side === k}">${n}</button>`).join('');
@@ -91,6 +98,7 @@ function bind(el, page) {
     const e = ev.target, d = e.dataset, v = e.value, n = Number(v);
     if (d.cuPath != null) write('PATH', (p, op) => { if (v === 'own') return; if (v === '') { op.drive = 0; return; } const was = pathOf(p, op), sync = was && was.places[1] ? was.places[1].sync || 5 : 5, path = C8().path(PATHS[n][1], sync), list = (p.paths || []).slice(); if (was) list[op.drive - 1] = path; else { if (list.length > 3) list.pop(); list.push(path); op.drive = list.length; } p.paths = list; });
     else if (d.cuStep != null) write('PATH TIME', (p, op) => { const path = pathOf(p, op); path.places.forEach(q => { q.sync = n; }); });
+    else if (d.cuHang != null) { if (v !== '') hang(n); }
     else if (d.cuCopy != null) { if (v !== '') whole('COPY CORNER', g => { C8().copy(g, S.corner, n); return true; }, 'Corner ' + (S.corner + 1) + ' copied to corner ' + (n + 1)); return; }
     else if (d.cuTrack != null) write('TRACK IN', (p, op, k) => { const r = (p.n9Input || []).find(q => q[1] === k); p.n9Input = (p.n9Input || []).filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]]); });
     else if (d.cuKind != null) { if (v !== 'own') write('SLOT ' + LETTER[d.cuKind], (p, op, k) => { slotOp(p, Number(d.cuKind), v, op); if (v === '') p.n9Mat = (p.n9Mat || []).filter(r => r[0] !== Number(d.cuKind) && r[1] !== Number(d.cuKind)); else if (!link(p, Number(d.cuKind), k)) relink(p, Number(d.cuKind), k, 1, KEEP); }); }

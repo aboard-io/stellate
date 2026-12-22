@@ -536,15 +536,20 @@ window.S88App.splFiles = {
     "eurorack",
     "eurorack-acid",
     "eurorack-bells",
+    "eurorack-bowed-wood",
     "eurorack-choir",
     "eurorack-corners",
     "eurorack-drums",
     "eurorack-empty",
+    "eurorack-nine-in-a-case",
     "eurorack-pipes",
     "eurorack-plucks",
+    "eurorack-scrapyard",
     "eurorack-semis",
     "eurorack-shadow",
     "eurorack-swarm",
+    "eurorack-sympathy",
+    "eurorack-two-throats",
     "eurorack-undertones",
     "matrix-cabinet",
     "matrix-cabinet-bass",
@@ -818,6 +823,7 @@ window.S88App.splFiles = {
     "euro-shapers",
     "euro-sources",
     "euro-systems",
+    "euro-units",
     "euro-voices",
     "faces",
     "fm",
@@ -1692,6 +1698,146 @@ window.S88App.splModules = [
     "group": "SOURCE"
   },
   {
+    "lib": "euro-units",
+    "fn": "bow",
+    "title": "EURO BOW",
+    "args": [],
+    "about": "Hair and rosin on whatever it is joined to: a string, a bar, a bell. SPEED is the hand, FORCE its weight."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "hammer",
+    "title": "EURO HAMMER",
+    "args": [],
+    "about": "A mass thrown once a note at what HEAD is joined to. HARDNESS goes from felt to steel."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "reed",
+    "title": "EURO REED",
+    "args": [],
+    "about": "A reed, blown shut. Join MOUTH to a TUBE, or to a STRING to have a cello blown by a clarinet's reed."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "lips",
+    "title": "EURO LIPS",
+    "args": [],
+    "about": "A brass player's lips, blown open. TUNE sits them on a partial of what they are joined to."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "fold",
+    "title": "EURO FOLD",
+    "args": [],
+    "about": "One fold of a throat. It sings at its own pitch whatever it is joined to, so two on one TUBE make two voices."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "jet",
+    "title": "EURO JET",
+    "args": [],
+    "about": "A flute's air on an edge. TRAVEL is how long it takes to cross, which picks the register."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "string",
+    "title": "EURO STRING",
+    "args": [],
+    "about": "A string from a thread to a rod. Join a HAMMER, a BOW or a REED to CONTACT, and BRIDGE OUT to a BODY or WOOD."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "body",
+    "title": "EURO BODY",
+    "args": [],
+    "about": "String, tube, bar, skin, plate, bell or room, of any size and material. STRIKE it, or MOUNT something on it."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "tube",
+    "title": "EURO TUBE",
+    "args": [],
+    "about": "Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "wood",
+    "title": "EURO WOOD",
+    "args": [],
+    "about": "A violin's wood: hundreds of modes and the open strings on its bridge. Join a STRING to BRIDGE, or send a sound to PUSH."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "openstrings",
+    "title": "EURO OPEN STRINGS",
+    "args": [],
+    "about": "A piano's strings with the pedal down, one set for the track. They ring with whatever comes in at PUSH."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "crowd",
+    "title": "EURO CROWD",
+    "args": [],
+    "about": "Many throats through one mouth. SHOUT is how loud, so an envelope there makes them cheer."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "doorstop",
+    "title": "EURO DOOR STOP",
+    "args": [],
+    "about": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "cello",
+    "title": "EURO CELLO",
+    "args": [],
+    "about": "The bowed cello whole. BRIDGE OUT goes to WOOD, CONTACT takes a REED in place of its bow."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "anvil",
+    "title": "EURO ANVIL",
+    "args": [],
+    "about": "A bar to be struck or bowed, joined at CONTACT."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "grand",
+    "title": "EURO GRAND",
+    "args": [],
+    "about": "A piano's string and hammer whole, one a note."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "tine",
+    "title": "EURO TINE",
+    "args": [],
+    "about": "An electric piano's tine whole, one a note."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "clarinet",
+    "title": "EURO CLARINET",
+    "args": [],
+    "about": "A clarinet whole: its breath, lip and reed are knobs with jacks."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "trumpet",
+    "title": "EURO TRUMPET",
+    "args": [],
+    "about": "A trumpet whole: its breath and lips are knobs with jacks."
+  },
+  {
+    "lib": "euro-units",
+    "fn": "neural9",
+    "title": "EURO NEURAL",
+    "args": [],
+    "about": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+  },
+  {
     "lib": "euro-voices",
     "fn": "mono32",
     "title": "EURO MONO32",
@@ -2229,6 +2375,7 @@ window.S88App.splPaths = {
   "libraries/euro-shapers": "libraries/modular/euro-shapers",
   "libraries/euro-sources": "libraries/modular/euro-sources",
   "libraries/euro-systems": "libraries/modular/euro-systems",
+  "libraries/euro-units": "libraries/modular/euro-units",
   "libraries/euro-voices": "libraries/modular/euro-voices",
   "libraries/euro": "libraries/modular/euro",
   "libraries/matrix-control": "libraries/modular/matrix-control",
@@ -2281,7 +2428,8 @@ window.S88App.splLibraries = {
   "euro-sequence": {"funcs":{"clocks":["r","name"],"sequencer8":["r","name"],"notes":["name","values"],"buttons":["m","rows","steps"],"triggers8":["r","name"],"triggers16":["r","name"],"beats":["name","l","text"],"spreadbeats":["r","name"],"switch4":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-shapers": {"funcs":{"ladder":["r","name"],"statefilter":["r","name"],"diodefilter":["r","name"],"lowpassgate":["r","name"],"amplifiers":["r","name"],"wavefolder":["r","name"],"ring":["r","name"],"mixer4":["r","name"],"driver":["r","name"],"crusher":["r","name"],"phaser":["r","name"],"threebands":["r","name"],"echo":["r","name"],"springs":["r","name"],"scope":["r","name"],"output2":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube"]},
+  "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units"]},
+  "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{"cutoff":["hz","cv1","cv2"]},"uses":["matrix"]},
   "matrix-control": {"funcs":{"envelopes1003":["r","name"],"envelopes1033":["r","name"],"envelopes1046":["r","name"],"envelopes":["r","name","many","late"],"shape":["name","n","a","d","s","r"],"hold1036":["r","name"],"sequencer1027":["r","name","rate"],"steps":["name","l","values"],"mixsequencer1050":["r","name","rate"],"voice1045":["r","name"],"keyboard":["r","name"],"output":["r","name"]},"fields":{},"uses":["matrix"]},
@@ -3438,6 +3586,11 @@ window.S88App.splMetadata = {
     "title": "Temple",
     "about": "A bell on the key, a bar finding its own notes in the scale, a skin beneath."
   },
+  "racks/eurorack-bowed-wood": {
+    "icon": "T_OSC",
+    "title": "Bowed wood",
+    "about": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato."
+  },
   "racks/eurorack-choir": {
     "icon": "T_OSC",
     "title": "Mouths",
@@ -3458,6 +3611,11 @@ window.S88App.splMetadata = {
     "title": "Empty case",
     "about": "The key, an oscillator to hear, the way out, and three empty rows."
   },
+  "racks/eurorack-nine-in-a-case": {
+    "icon": "T_OSC",
+    "title": "Nine in a case",
+    "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another."
+  },
   "racks/eurorack-pipes": {
     "icon": "T_OSC",
     "title": "Pipes and skins",
@@ -3467,6 +3625,11 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Wood and water",
     "about": "Plucks through low-pass gates, struck in threes and fives, no two alike."
+  },
+  "racks/eurorack-scrapyard": {
+    "icon": "T_DRUM",
+    "title": "Scrapyard",
+    "about": "A hammer on a body that is skin, wood, glass or metal by where the point stands, with an echo."
   },
   "racks/eurorack-semis": {
     "icon": "T_OSC",
@@ -3482,6 +3645,16 @@ window.S88App.splMetadata = {
     "icon": "T_OSC",
     "title": "Swarm",
     "about": "Five saws opening through a filter and a phaser: a wide chord pad."
+  },
+  "racks/eurorack-sympathy": {
+    "icon": "T_OSC",
+    "title": "Sympathy",
+    "about": "An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots."
+  },
+  "racks/eurorack-two-throats": {
+    "icon": "T_OSC",
+    "title": "Two throats",
+    "about": "Two folds singing into one tube, a fifth apart, one of them pulled about by a slow wave."
   },
   "racks/eurorack-undertones": {
     "icon": "T_OSC",

@@ -1,0 +1,31 @@
+# TWO THROATS: two folds in one tube, as a bird has. Each sings its own pitch and both feel the tube. A slow wave pulls the
+# second one off its note, and pressure on the key opens the filter after them.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-two-throats.spl
+# @icon T_OSC
+# @title Two throats
+# @about Two folds singing into one tube, a fifth apart, one of them pulled about by a slow wave.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("TWO THROATS", 2, 104)
+let k = keyed(r, "KEYS")
+let l = lfo4(r, "LFO")
+let u = touch(r, "TOUCH")
+let f = ladder(r, "LADDER")
+let a = amplifiers(r, "VCA")
+let y = output2(r, "OUTPUT")
+row(r)
+let p = fold(r, "FOLD")
+let q = fold(r, "FOLD 2")
+let t = tube(r, "TUBE")
+cords([[p.mouth, t.mouth], [q.mouth, t.mouth], [l.sine, q.tune], [t.bell_out, f.input], [u.pressure, f.cv1], [f.out, a.in1], [k.gate, a.cv1], [a.out1, y.in1]])
+turn("FOLD 2", "i_tune", "v", 7)
+turn("FOLD 2", "i_tune", "amt", 0.06)
+turn("LFO", "hz", "hz", 0.35)
+turn("LADDER", "cut", "v", 14)
+turn("VCA", "c1", "amt", 8)
+
+play(r, 400)
+pattern.len value=32
+note.add notes=[{s: 0, n: 52, l: 14, v: 96}, {s: 16, n: 47, l: 14, v: 100}]
+say "TWO THROATS: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

@@ -79,7 +79,7 @@ end
 # Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH.
 def tube(r, name)
   let m = model(r, name, "tube", 40, 90, 80)
-  return jacks(m, {blow: "i_blow", tune: "i_tune", size: "i_size", cone: "i_cone", loss: "i_loss", bell: "i_bell", bell_out: "o_bell", mouth_out: "o_mouth", mouth: "j_mouth", mouth_joint: "k_mouth"})
+  return jacks(m, {blow: "i_blow", tune: "i_tune", size: "i_size", cone: "i_cone", loss: "i_loss", bell: "i_bell", bell_out: "o_bell", mouth_out: "o_mouth", mouth: "j_mouth"})
 end
 
 # @module EURO WOOD
@@ -152,7 +152,7 @@ def trumpet(r, name)
   return jacks(m, {push: "i_push", tune: "i_tune", breath: "i_breath", lip: "i_lip", valve: "i_valve", brass: "i_brass", mute: "i_mute", tongue: "i_tongue", flutter: "i_flutter", growl: "i_growl", sound: "o_sound", other: "o_other"})
 end
 
-# @module EURO NEURAL 9
+# @module EURO NEURAL
 # A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.
 def neural9(r, name)
   let m = model(r, name, "nest", 45, 160, 150)

@@ -17,7 +17,7 @@ test('every module makes a panel of whole HP, says what it takes, and each of it
     assert(p.hp >= 4 && p.hp <= 42 && Math.abs(look.w - p.hp * K.HP) < 0.01, d.title + ' ' + p.hp + ' HP'); assert(p.depth >= 20 && p.plus > 0 && p.group && d.about.length > 20, d.title);
     for (const c of look.cells) assert(c.x >= -1 && c.x + c.w <= look.w + 1 && c.y + c.h <= K.BODY + 1, d.title + ' ' + c.part.name + ' is on its panel');
     assert(m.jacks.length + m.knobs.length === look.cells.length + look.tables.reduce((n, t) => n + t.rows.reduce((q, w) => q + w.cells.filter(Boolean).length, 0), 0), d.title + ' shows all its parts');
-    for (const j of m.jacks.filter(q => q.dir === 'out')) { const g = clone(r.graph); R.wire(g, MC.NODES, { from: j.node, out: j.port, to: 'out', in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, d.title + ' ' + j.name + ': ' + e.error); }
+    for (const j of m.jacks.filter(q => q.dir === 'out' && q.kind !== 'j')) { const g = clone(r.graph); R.wire(g, MC.NODES, { from: j.node, out: j.port, to: 'out', in: 0 }); const e = R.entry(g, 'T'); assert(!e.error, d.title + ' ' + j.name + ': ' + e.error); }
   }
 });
 test('modules make way for one set down among them, and a row that is full refuses', async () => {
@@ -52,9 +52,9 @@ test('an empty input costs a voice nothing, and a turned knob is the same progra
 });
 test('every patch is heard, below full, silent after its key, and in tune where it holds the key\'s note', async () => {
   const tuned = { eurorack: 0.5, 'eurorack-empty': 1, 'eurorack-swarm': 1, 'eurorack-choir': 0.5 };
-  for (const id of readdirSync(new URL('ui/spl/racks', root)).map(f => f.slice(0, -4)).filter(f => f.startsWith('eurorack'))) {
+  for (const id of readdirSync(new URL('ui/spl/racks', root)).map(f => f.slice(0, -4)).filter(f => f.startsWith('eurorack') && f !== 'eurorack-sympathy')) { // (an effect: tests/rack-net.test.mjs)
     await init(2); const x = await built(id); assert(!K.usage(x.graph).some(u => u.over.length), id + ' fits its case'); Doc.dispatch(R.mountOps(M.song, 1, x), { label: 'RACK' });
-    const e = await engine(M.song); e.call('noteOn', 1, 57, 110); const y = e.play(2.5), p = peak(y), v = rms(y); assert(v > 0.015 && p < 0.9, id + ' rms ' + v + ' peak ' + p); assert(y.every(Number.isFinite), id);
+    const e = await engine(Hosts.expand(M.song)); e.call('noteOn', 1, 57, 110); const y = e.play(2.5), p = peak(y), v = rms(y); assert(v > 0.015 && p < 0.9, id + ' rms ' + v + ' peak ' + p); assert(y.every(Number.isFinite), id);
     if (tuned[id]) { const q = pitchOf(y.subarray(SR / 2, SR)), c = 1200 * Math.log2(q.hz / (220 * tuned[id])); assert(Math.abs(c) < 15, id + ' ' + c.toFixed(1) + ' cents'); }
     e.call('noteOff', 1, 57); const t = e.play(5); assert(rms(t.subarray(t.length - 4800)) < 1e-3, id + ' ends');
   }

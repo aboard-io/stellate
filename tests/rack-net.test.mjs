@@ -2,7 +2,7 @@
 // of a Neural 9 patch, and a model as a module of a rack.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Doc, Hosts, M, MC, R, SR, clone, engine, init, lib, pitchOf, rms } from './hosts-kit.mjs';
+import { Doc, Hosts, M, MC, R, SR, clone, engine, file, init, lib, pitchOf, rms } from './hosts-kit.mjs';
 const Net = window.S88RackNet, Units = window.S88NetUnits;
 const HEAD = 'use "euro-systems"\nlet r = eurorack("T", 2, 104)\nlet k = keyed(r, "KEYS")\nlet v = amplifiers(r, "VCA")\nlet y = output2(r, "OUTPUT")\ncords([[k.gate, v.cv1], [v.out1, y.in1]])\n', TAIL = '\nplay(r, 200)\n';
 const make = async src => { const b = await R.run(HEAD + src + TAIL, { lib }); assert(b.ok, b.line + ': ' + b.error); assert(!b.built[0].entry.error, b.built[0].entry.error); return b.built[0]; };
@@ -60,4 +60,16 @@ test('a rack as an effect: TRACK IN is the track it is on, its knobs are the ins
   const a = await heard(dry), b = await heard(s), off = clone(s); off.tracks[1].inserts[0].mix = 0; const c = await heard(off); const lev = q => rms(q.subarray(9600));
   assert(lev(a) > 0.01); assert(lev(b) > 0.2 * lev(a) && lev(b) < 1.5 * lev(a), 'wet ' + lev(b) + ' of ' + lev(a)); assert(Math.abs(pitchOf(b.subarray(9600)).hz - pitchOf(a.subarray(9600)).hz) < 1); assert(Math.abs(lev(c) / lev(a) - 1) < 0.01);
   const e = await engine(Hosts.expand(s)); e.call('noteOn', 1, 57, 110); e.play(0.5); e.call('noteOff', 1, 57); e.play(2); assert(rms(e.play(0.3)) < 1e-3, 'it ends');
+});
+test('the open strings of SYMPATHY ring on after the track it hangs on has stopped', async () => {
+  const b = await R.run(file('eurorack-sympathy'), { lib }); assert(b.ok, b.error); await mount(b.built[0]); const s = clone(M.song); s.tracks[1].patch = window.S88.patch({}); s.tracks[1].patch.ops[0] = window.S88.op({ type: 'OSC', wave: 2, level: 60 }); const dry = clone(s); s.tracks[1].inserts = [Hosts.effectOf(M.song, 0)];
+  const ring = async q => { const e = await engine(Hosts.expand(q)); e.call('noteOn', 1, 45, 100); e.play(1); e.call('noteOff', 1, 45); e.play(1); return rms(e.play(0.5)); }; assert(await ring(dry) < 1e-3); assert(await ring(s) > 0.01);
+});
+test('several players in one joint: two folds share a tube, and pulling one out leaves the other', async () => {
+  const x = await make('let p = fold(r, "FOLD")\nlet q = fold(r, "FOLD 2")\nlet m = tube(r, "TUBE")\ncords([[p.mouth, m.mouth], [q.mouth, m.mouth], [m.bell_out, v.in1]])'), g = clone(x.graph), into = () => g.wires.filter(w => w.to === 'tube.j_mouth').map(w => w.from);
+  assert.deepEqual(into(), ['fold.k_mouth', 'fold2.k_mouth']); assert.equal(compiled(g).net.joints.length, 2); R.unwire(g, MC.NODES, { to: 'tube.j_mouth', in: 0, from: 'fold.k_mouth' }); assert.deepEqual(into(), ['fold2.k_mouth']);
+});
+test('a rack with models comes back from its script', async () => {
+  const x = await make('let p = bow(r, "BOW")\nlet m = string(r, "STRING")\nlet n = neural9(r, "NEURAL 9")\ncords([[p.hair, m.contact], [m.bridge_out, n.in], [n.sound, v.in1]])'), b = await R.run(window.S88App.rackScript({ ...x.entry, name: 'T' }), { lib }); assert(b.ok, b.line + ': ' + b.error);
+  assert.deepEqual(Net.netOf(b.built[0].entry), Net.netOf(x.entry));
 });

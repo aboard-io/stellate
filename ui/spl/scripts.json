@@ -1521,6 +1521,12 @@
    "about": "A bell on the key, a bar finding its own notes in the scale, a skin beneath."
   },
   {
+   "id": "eurorack-bowed-wood",
+   "name": "BOWED WOOD",
+   "path": "spl/racks/eurorack-bowed-wood.spl",
+   "about": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato."
+  },
+  {
    "id": "eurorack-choir",
    "name": "MOUTHS",
    "path": "spl/racks/eurorack-choir.spl",
@@ -1545,6 +1551,12 @@
    "about": "The key, an oscillator to hear, the way out, and three empty rows."
   },
   {
+   "id": "eurorack-nine-in-a-case",
+   "name": "NINE IN A CASE",
+   "path": "spl/racks/eurorack-nine-in-a-case.spl",
+   "about": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another."
+  },
+  {
    "id": "eurorack-pipes",
    "name": "PIPES AND SKINS",
    "path": "spl/racks/eurorack-pipes.spl",
@@ -1555,6 +1567,12 @@
    "name": "WOOD AND WATER",
    "path": "spl/racks/eurorack-plucks.spl",
    "about": "Plucks through low-pass gates, struck in threes and fives, no two alike."
+  },
+  {
+   "id": "eurorack-scrapyard",
+   "name": "SCRAPYARD",
+   "path": "spl/racks/eurorack-scrapyard.spl",
+   "about": "A hammer on a body that is skin, wood, glass or metal by where the point stands, with an echo."
   },
   {
    "id": "eurorack-semis",
@@ -1573,6 +1591,18 @@
    "name": "SWARM",
    "path": "spl/racks/eurorack-swarm.spl",
    "about": "Five saws opening through a filter and a phaser: a wide chord pad."
+  },
+  {
+   "id": "eurorack-sympathy",
+   "name": "SYMPATHY",
+   "path": "spl/racks/eurorack-sympathy.spl",
+   "about": "An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots."
+  },
+  {
+   "id": "eurorack-two-throats",
+   "name": "TWO THROATS",
+   "path": "spl/racks/eurorack-two-throats.spl",
+   "about": "Two folds singing into one tube, a fifth apart, one of them pulled about by a slow wave."
   },
   {
    "id": "eurorack-undertones",

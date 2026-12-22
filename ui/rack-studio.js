@@ -44,6 +44,7 @@ const PULSES = /TRIG|GATE|PULSE|^STAGE|CLOCK|SHIFT|RESET|START|ADVANCE|STOP|PEAK
 const VOLTS = /CV|^ROW|PITCH|FREQ|^ENV|PRESSURE|WIDTH|STEPPED|SMOOTH|FLUCT|STORED|QUANT|HELD|RANDOM|WANDER|INV|RAMP|VEL|MOD$/;
 const FUNCS = /ENV|281|280|248|911|SEQ|KEYBOARD|RIBBON|LFO|ATTENUATOR|256|257|RANDOM|UNCERTAINTY|TOUCH|FOLLOWER|FUNC|CV MIX|PANEL|SLOPES|OFFSETS|GLIDE|QUANTISER|SAMPLE HOLD|SWITCH|KEYS/;
 function carries(c) {
+  if (c.kind === 'j') return 'joint'; // (each end feels the other)
   if (PULSES.test(c.from.name) || PULSES.test(c.to.name) || /TRIGGERS|LOGIC/.test(c.a)) return 'pulse';
   return c.kind === 'c' || VOLTS.test(c.from.name) || FUNCS.test(c.a) ? 'cv' : 'audio';
 }
@@ -51,7 +52,7 @@ function carries(c) {
 // ======================================================================= drawing
 const jackHtml = (m, j, label) => {
   const held = state.pick, on = held && held.module === m.name && held.jack.node === j.node && held.jack.port === j.port && held.jack.dir === j.dir;
-  return `<button type="button" class="rk-jack is-${j.dir}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}"><i></i>${label == null ? '' : `<span>${esc(label)}</span>`}</button>`;
+  return `<button type="button" class="rk-jack is-${j.dir}${j.kind === 'j' ? ' is-joint' : ''}${j.wired ? ' is-wired' : ''}${on ? ' is-held' : ''}" data-rk-jack="${j.dir}|${esc(j.node)}|${j.port}" data-rk-mod="${esc(m.name)}" title="${esc(m.name + ' ' + j.name)}: ${j.dir === 'out' ? 'an output. Drag a cable from it, or click it and then an input.' : j.wired ? 'an input with a cable. Click it to pull the cable out.' : 'an input. Drag a cable to it.'}"><i></i>${label == null ? '' : `<span>${esc(label)}</span>`}</button>`;
 };
 /** a control's reading, V in the units shown */
 const reading = (v, d) => {
@@ -291,9 +292,10 @@ const jackOf = b => { const [dir, node, port] = b.dataset.rkJack.split('|'), m =
 function patch(a, b, lifted) {
   const from = a.jack.dir === 'out' ? a : b, to = from === a ? b : a;
   if (from.jack.dir === to.jack.dir) { say(a.jack.dir === 'out' ? 'A cable goes from an output to an input, and both of those are outputs.' : 'A cable goes from an output to an input, and both of those are inputs.', true); return false; }
+  if ((from.jack.kind === 'j') !== (to.jack.kind === 'j')) { say('A square jack is a joint. It takes a cable to another square one.', true); return false; }
   return edit('PATCH ' + from.module + ' ' + from.jack.name, g => {
     const N = root.S88Micro.NODES; if (lifted) R().unwire(g, N, lifted);
-    if (from.jack.node === to.jack.node) return false;
+    if (from.jack.node === to.jack.node || (from.jack.kind === 'j') !== (to.jack.kind === 'j')) return false;
     R().wire(g, N, { from: from.jack.node, out: from.jack.port, to: to.jack.node, in: to.jack.port }); return true;
   }, from.module + ' ' + from.jack.name + ' into ' + to.module + ' ' + to.jack.name);
 }
@@ -309,7 +311,7 @@ function startCable(ev, b) {
     if (back || held.jack === j.jack || !patch(held, j, held.lifted)) draw(); return;
   }
   const cable = j.jack.dir === 'in' && state.rack3.cables.find(c => c.to.node === j.jack.node && c.to.port === j.jack.port);
-  state.pick = cable ? { module: cable.a, jack: cable.from, lifted: { to: j.jack.node, in: j.jack.port } } : { module: j.module, jack: j.jack };
+  state.pick = cable ? { module: cable.a, jack: cable.from, lifted: { to: j.jack.node, in: j.jack.port, from: cable.from.node } } : { module: j.module, jack: j.jack };
   hang(); const box = state.el.querySelector('.rk-case'), src = jackEl(state.pick.jack.dir, state.pick.jack.node, state.pick.jack.port), a = middle(src, box), at = { x: ev.clientX, y: ev.clientY }; let moved = false;
   src.classList.add('is-held');
   const loose = e => { const o = box.getBoundingClientRect(), p = { x: (e.clientX - o.left) / state.scale, y: (e.clientY - o.top) / state.scale }, line = state.el.querySelector('.rk-loose'); if (line) line.setAttribute('d', (state.pick && state.pick.jack.dir === 'in' ? cablePath(p, a) : cablePath(a, p)).d); };

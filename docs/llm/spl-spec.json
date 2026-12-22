@@ -1197,10 +1197,40 @@
         "euro-sequence",
         "euro-models",
         "euro-voices",
-        "euro-cube"
+        "euro-cube",
+        "euro-units"
       ],
       "exports": [
         "cords"
+      ]
+    },
+    "modular/euro-units": {
+      "uses": [
+        "euro"
+      ],
+      "exports": [
+        "anvil",
+        "body",
+        "bow",
+        "cello",
+        "clarinet",
+        "crowd",
+        "doorstop",
+        "fold",
+        "grand",
+        "hammer",
+        "jacks",
+        "jet",
+        "lips",
+        "model",
+        "neural9",
+        "openstrings",
+        "reed",
+        "string",
+        "tine",
+        "trumpet",
+        "tube",
+        "wood"
       ]
     },
     "modular/euro-voices": {
@@ -3123,6 +3153,9 @@
       "knobs",
       "face",
       "row",
+      "unit",
+      "port",
+      "config",
       "value"
     ],
     "design.addMenu": [
@@ -3177,6 +3210,7 @@
       "high",
       "kind",
       "whole",
+      "curve",
       "value"
     ],
     "design.dsp": [
@@ -3710,6 +3744,18 @@
       "wear"
     ],
     "design.matrix": [
+      "value"
+    ],
+    "design.model": [
+      "unit",
+      "mod",
+      "id",
+      "patch",
+      "config",
+      "x",
+      "y",
+      "face",
+      "row",
       "value"
     ],
     "design.module": [

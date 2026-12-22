@@ -8,14 +8,15 @@
 //   MODEL IN     one of its inputs: { port: "force" }, V its knob in the unit's own numbers, AMT how far a cord moves it
 //   MODEL OUT    one of its outputs
 //   JOINT IN     where something is joined to it (KIND 0: hold, or turn between a mover of wood and a mover of air)
-//   JOINT OUT    what it is joined to others by. A cord between two joints is not a signal: each end feels the other
+//   JOINT OUT    what it is joined to others by. A cord between two joints is not a signal: each end feels the other,
+//                and a JOINT IN takes as many as are put in it
 // A model's node belongs to its module (n.mod), and a module has one MODEL.
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
 const NT = () => root.S88Micro.NODES, P = () => root.S88RackPasses, U = () => root.S88NetUnits;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
-const CABLES = 8, KINDS = ['', 'hold', 'spring', 'turn'], round = (/** @type {number} */ x) => +x.toPrecision(7);
+const CABLES = 8, MODELS = 2, /* (how loud a rack with models is: its print, which sets another's, cannot hear them) */ KINDS = ['', 'hold', 'spring', 'turn'], round = (/** @type {number} */ x) => +x.toPrecision(7);
 const has = (/** @type {any} */ g) => !!(g && g.nodes && g.nodes.some((/** @type {any} */ n) => n.type === 'MODEL'));
 const own = (/** @type {any} */ n, /** @type {string} */ k) => { const q = NT()[n.type].params.find((/** @type {any} */ x) => x[0] === k); return n.p && n.p[k] != null ? +n.p[k] : q ? +q[1] : 0; };
 const tie = (/** @type {any} */ n) => !!n && (n.type === 'JOINT IN' || n.type === 'JOINT OUT');
@@ -29,7 +30,7 @@ const unitAmount = (/** @type {any} */ i) => (i.unit === 'semitones' ? 12 / (i.h
 // ---- a model's module: a knob and a jack for each input, a jack for each output and each place it can be joined
 const SHOWN = /** @type {Record<string, [string, number]>} */ ({ semitones: ['st', 1], times: ['x', 1], 'of the length': ['%', 100], 'of a period': ['%', 100], '': ['', 1] });
 /** where a port's jack is: what is played has one going in; a bow, a crowd, or a string's far end one going out */
-const sides = (/** @type {any} */ u, /** @type {any} */ p) => (p.role === 'law' || p.name === 'air' ? ['out'] : /^(bridge|end)$/.test(p.name) && u.port.some((/** @type {any} */ q) => q.name === 'contact') ? ['out'] : p.name === 'mouth' ? ['in', 'out'] : ['in']);
+const sides = (/** @type {any} */ u, /** @type {any} */ p) => (p.role === 'law' || p.name === 'air' ? ['out'] : /^(bridge|end)$/.test(p.name) && u.port.some((/** @type {any} */ q) => q.name === 'contact') ? ['out'] : ['in']);
 /** the module UNIT made on graph G: { mod, id (the start of its nodes' names), x, y, face, row, config }. '' or why not @param {any} g @param {any} a */
 const add = (g, a) => {
   const u = U().get(String(a.unit)); if (!u || u.name === 'rack') return 'There is no model called ' + a.unit;
@@ -79,7 +80,7 @@ const split = g => {
 
 // ---- the whole as a patch (docs/MODELLER-GUIDE.md): the one place that writes one
 /** a rack's compiled voice as a rack unit's config @param {any} e the design @param {any} [o] { scale, key, effect } */
-const config = (e, o = {}) => ({ prog: e.wave, gain: o.effect || has(e.graph) ? 1 : e.gain || 1, set: (e.defaults || [0, 50, 50, 50]).slice(1, 4), cube: P().wants(e.graph).cube ? 1 : 0, ...(o.scale ? { scale: o.scale, key: o.key || 0 } : {}) });
+const config = (e, o = {}) => ({ prog: e.wave, gain: o.effect ? 1 : has(e.graph) ? MODELS : e.gain || 1, set: (e.defaults || [0, 50, 50, 50]).slice(1, 4), cube: P().wants(e.graph).cube ? 1 : 0, ...(o.scale ? { scale: o.scale, key: o.key || 0 } : {}) });
 /** what a note, the point and the knobs send to the slot called RACK that plays design E */
 const wiring = (/** @type {any} */ e, slot = 'rack', effect = false) => {
   const w = P().wants(e.graph), g = e.graph || { nodes: [] }, used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(w.routes.map((/** @type {any} */ r) => r.slot)));

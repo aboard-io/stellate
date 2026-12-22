@@ -1,0 +1,32 @@
+# SCRAPYARD: one hammer on one body, set eight ways. X is what it is made of, Y how big it is, Z what shape. The point goes
+# round the cube, so each note is struck out of something else.
+# Run from an empty machine: node tools/spl.js ui/spl/racks/eurorack-scrapyard.spl
+# @icon T_DRUM
+# @title Scrapyard
+# @about A hammer on a body that is skin, wood, glass or metal by where the point stands, with an echo.
+use "euro-systems"
+
+track.select t=1
+let r = eurorack("SCRAPYARD", 1, 168)
+let h = hammer(r, "HAMMER")
+let b = body(r, "BODY")
+let d = driver(r, "DRIVE")
+let e = echo(r, "ECHO")
+let y = output2(r, "OUTPUT")
+cords([[h.head, b.strike], [b.sound, d.input], [d.out, e.input], [e.out, y.in1]])
+turn("HAMMER", "i_hardness", "v", 3000000000)
+turn("BODY", "i_decay", "v", 2)
+let corners = []
+for c in range(8)
+  let q = {}
+  q["body.i_material.v"] = [0.35, 0.95][c % 2]
+  q["body.i_size.v"] = [0.7, 2][floor(c / 2) % 2]
+  q["body.i_shape.v"] = [2, 4][floor(c / 4)]
+  push(corners, q)
+end
+design.cube value={corners: corners, path: {corners: [0, 1, 3, 2, 6, 7, 5, 4], beats: 1}}
+
+play(r, 2000)
+pattern.len value=16
+note.add notes=[{s: 0, n: 48, l: 2, v: 110}, {s: 3, n: 55, l: 2, v: 80}, {s: 6, n: 60, l: 2, v: 96}, {s: 8, n: 51, l: 2, v: 104}, {s: 11, n: 63, l: 1, v: 76}, {s: 14, n: 67, l: 2, v: 90}]
+say "SCRAPYARD: " + str(song.micro[len(song.micro) - 1].cost) + " cycles"

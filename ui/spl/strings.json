@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4490,
+ "count": 4546,
  "strings": [
   {
    "id": "001698d357",
@@ -1761,6 +1761,13 @@
    ]
   },
   {
+   "id": "0e6158b98d",
+   "text": "A clarinet whole: its breath, lip and reed are knobs with jacks.",
+   "at": [
+    "libraries/euro-units:142 @module about"
+   ]
+  },
+  {
    "id": "0e6c30c1be",
    "text": "long as the pulse is and SUSTAIN seconds more, then down over DECAY. Fired by the key until another is cabled.",
    "at": [
@@ -2477,6 +2484,13 @@
    "text": "Turn SWING at the top down to 50, straight, and listen for the change in timing.",
    "at": [
     "libraries/genre-ears:36 step(ask)"
+   ]
+  },
+  {
+   "id": "1302e486d6",
+   "text": "String, tube, bar, skin, plate, bell or room, of any size and material. STRIKE it, or MOUNT something on it.",
+   "at": [
+    "libraries/euro-units:72 @module about"
    ]
   },
   {
@@ -3353,6 +3367,13 @@
    "max": 180
   },
   {
+   "id": "19f633913a",
+   "text": "EURO DOOR STOP",
+   "at": [
+    "libraries/euro-units:106 @module"
+   ]
+  },
+  {
    "id": "19f6acb747",
    "text": "Choose Write. Change one pitch where the perfect intervals repeat. Listen again.",
    "at": [
@@ -3554,6 +3575,13 @@
    "at": [
     "lessons/one:46 step(title)",
     "studios/build-instrument:15 sliderrange(label)"
+   ]
+  },
+  {
+   "id": "1b827eb6e0",
+   "text": "Many throats through one mouth. SHOUT is how loud, so an envelope there makes them cheer.",
+   "at": [
+    "libraries/euro-units:100 @module about"
    ]
   },
   {
@@ -4315,6 +4343,13 @@
    "max": 180
   },
   {
+   "id": "21327757be",
+   "text": "NINE IN A CASE: ",
+   "at": [
+    "racks/eurorack-nine-in-a-case:26 say"
+   ]
+  },
+  {
    "id": "213440dc7a",
    "text": "Choose DRUMS in the track list on the left.",
    "at": [
@@ -4402,6 +4437,14 @@
    "text": "Grain Cloud",
    "at": [
     "studios/tool-grain-cloud:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "21bc845ab1",
+   "text": "Scrapyard",
+   "at": [
+    "racks/eurorack-scrapyard:5 @title"
    ],
    "max": 40
   },
@@ -4826,6 +4869,14 @@
    ]
   },
   {
+   "id": "24d9fd4e20",
+   "text": "A bow, a string and a wooden body as three modules, with an envelope for the hand and a slow vibrato.",
+   "at": [
+    "racks/eurorack-bowed-wood:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "24f6d9f0e1",
    "text": "Shuttle",
    "at": [
@@ -4989,6 +5040,13 @@
    "text": "them: PARALLEL at 1 fires the second from the first's trigger, SERIES at 1 as the first comes out, so its delay",
    "at": [
     "libraries/cabinet:260 @module about"
+   ]
+  },
+  {
+   "id": "267bb3b6ac",
+   "text": "EURO BOW",
+   "at": [
+    "libraries/euro-units:22 @module"
    ]
   },
   {
@@ -5752,6 +5810,13 @@
    "text": "Record through a soft clipper, then move the playback head to bend the pitch.",
    "at": [
     "effects/tape:6 about"
+   ]
+  },
+  {
+   "id": "2bd2bb2234",
+   "text": "EURO STRING",
+   "at": [
+    "libraries/euro-units:64 @module"
    ]
   },
   {
@@ -7470,6 +7535,14 @@
    ]
   },
   {
+   "id": "37073de8ad",
+   "text": "A hammer on a body that is skin, wood, glass or metal by where the point stands, with an echo.",
+   "at": [
+    "racks/eurorack-scrapyard:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "37561f84e6",
    "text": "Shape the start and tail of a hit. Both channels follow the louder side.",
    "at": [
@@ -7702,6 +7775,13 @@
    "text": "Click the outlined KEYS cell in section 2. Choose REST.",
    "at": [
     "tutorials/return:67 watch(text)"
+   ]
+  },
+  {
+   "id": "38b67541ee",
+   "text": "EURO CELLO",
+   "at": [
+    "libraries/euro-units:113 @module"
    ]
   },
   {
@@ -8559,6 +8639,13 @@
    ]
   },
   {
+   "id": "3edfb98f70",
+   "text": "TWO THROATS: ",
+   "at": [
+    "racks/eurorack-two-throats:31 say"
+   ]
+  },
+  {
    "id": "3eefb7b55a",
    "text": "In the ii, V, I example, follow the roots on beat one. Listen for a step or a fifth into each new root.",
    "at": [
@@ -8686,6 +8773,13 @@
    "text": "Press REPEAT. The same scene now plays for another three bars.",
    "at": [
     "tutorials/minuet:123 watch(text)"
+   ]
+  },
+  {
+   "id": "406ce7777b",
+   "text": "EURO OPEN STRINGS",
+   "at": [
+    "libraries/euro-units:92 @module"
    ]
   },
   {
@@ -9376,6 +9470,13 @@
    "text": ": a list of parts holds parts, like string({}) or room({}), not ",
    "at": [
     "libraries/parts:255 fail"
+   ]
+  },
+  {
+   "id": "4620a54a6f",
+   "text": "EURO CROWD",
+   "at": [
+    "libraries/euro-units:99 @module"
    ]
   },
   {
@@ -10705,6 +10806,14 @@
    ]
   },
   {
+   "id": "50bfe85340",
+   "text": "An effect: a track's sound ringing a piano's open strings. Hang it on a track under Slots.",
+   "at": [
+    "racks/eurorack-sympathy:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "50c3f10f5b",
    "text": "AUTO",
    "at": [
@@ -11920,6 +12029,13 @@
    ]
   },
   {
+   "id": "5ab16e8fc8",
+   "text": "Hair and rosin on whatever it is joined to: a string, a bar, a bell. SPEED is the hand, FORCE its weight.",
+   "at": [
+    "libraries/euro-units:23 @module about"
+   ]
+  },
+  {
    "id": "5ab46e379b",
    "text": "Every triad has a place. P, L and R keep two notes and move one, so each chord leads smoothly to the next.",
    "at": [
@@ -12194,6 +12310,14 @@
     "studios/acid-line:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5caadaac13",
+   "text": "Two throats",
+   "at": [
+    "racks/eurorack-two-throats:5 @title"
+   ],
+   "max": 40
   },
   {
    "id": "5cb2fc2612",
@@ -12518,6 +12642,13 @@
    "text": "Slice ×3 (Triplet)",
    "at": [
     "libraries/transform-lanes:34 map:title"
+   ]
+  },
+  {
+   "id": "5eb84a6aea",
+   "text": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END.",
+   "at": [
+    "libraries/euro-units:107 @module about"
    ]
   },
   {
@@ -12880,6 +13011,13 @@
    "text": "Toggle L3 → Wavecube Z LFO",
    "at": [
     "libraries/ui-sound-src:184 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "61c0531201",
+   "text": "EURO CLARINET",
+   "at": [
+    "libraries/euro-units:141 @module"
    ]
   },
   {
@@ -13784,6 +13922,13 @@
     "effects/mid-side:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "67a49f6106",
+   "text": "EURO NEURAL",
+   "at": [
+    "libraries/euro-units:155 @module"
+   ]
   },
   {
    "id": "67d97ae618",
@@ -14723,6 +14868,13 @@
    ]
   },
   {
+   "id": "6ec089219c",
+   "text": "A flute's air on an edge. TRAVEL is how long it takes to cross, which picks the register.",
+   "at": [
+    "libraries/euro-units:58 @module about"
+   ]
+  },
+  {
    "id": "6ec830eb1d",
    "text": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns.",
    "at": [
@@ -14900,6 +15052,13 @@
    "text": "The answer",
    "at": [
     "studios/melody:25 tunestep(goal)"
+   ]
+  },
+  {
+   "id": "7012e7e007",
+   "text": "EURO LIPS",
+   "at": [
+    "libraries/euro-units:43 @module"
    ]
   },
   {
@@ -15605,6 +15764,14 @@
    "max": 16
   },
   {
+   "id": "75c46e0e8e",
+   "text": "Two folds singing into one tube, a fifth apart, one of them pulled about by a slow wave.",
+   "at": [
+    "racks/eurorack-two-throats:6 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "75c738b4e2",
    "text": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract.",
    "at": [
@@ -16183,15 +16350,20 @@
     "racks/cabinet-55-sync:44 say",
     "racks/eurorack-acid:26 say",
     "racks/eurorack-bells:32 say",
+    "racks/eurorack-bowed-wood:34 say",
     "racks/eurorack-choir:41 say",
     "racks/eurorack-corners:39 say",
     "racks/eurorack-drums:38 say",
     "racks/eurorack-empty:19 say",
+    "racks/eurorack-nine-in-a-case:26 say",
     "racks/eurorack-pipes:37 say",
     "racks/eurorack-plucks:36 say",
+    "racks/eurorack-scrapyard:32 say",
     "racks/eurorack-semis:29 say",
     "racks/eurorack-shadow:30 say",
     "racks/eurorack-swarm:30 say",
+    "racks/eurorack-sympathy:24 say",
+    "racks/eurorack-two-throats:31 say",
     "racks/eurorack-undertones:20 say",
     "racks/eurorack:33 say",
     "racks/matrix-cabinet-bass:24 say",
@@ -16707,6 +16879,13 @@
    ]
   },
   {
+   "id": "7f342961ac",
+   "text": "BOWED WOOD: ",
+   "at": [
+    "racks/eurorack-bowed-wood:34 say"
+   ]
+  },
+  {
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
@@ -17019,6 +17198,13 @@
    ]
   },
   {
+   "id": "81a909af41",
+   "text": "The bowed cello whole. BRIDGE OUT goes to WOOD, CONTACT takes a REED in place of its bow.",
+   "at": [
+    "libraries/euro-units:114 @module about"
+   ]
+  },
+  {
    "id": "81ed09616c",
    "text": "How many eighth notes fit in a bar if you tap the three big pulses?",
    "at": [
@@ -17037,6 +17223,13 @@
    "text": "Start each bar on its root. Use two slides and two accents.",
    "at": [
     "courses/bass:163 guide(prompt)"
+   ]
+  },
+  {
+   "id": "81f954442e",
+   "text": "A reed, blown shut. Join MOUTH to a TUBE, or to a STRING to have a cello blown by a clarinet's reed.",
+   "at": [
+    "libraries/euro-units:37 @module about"
    ]
   },
   {
@@ -17230,6 +17423,13 @@
    "text": "Two signals multiplied. CARRIER lets A through beside them.",
    "at": [
     "libraries/euro-shapers:122 @module about"
+   ]
+  },
+  {
+   "id": "8378198e41",
+   "text": "EURO HAMMER",
+   "at": [
+    "libraries/euro-units:29 @module"
    ]
   },
   {
@@ -17577,6 +17777,13 @@
    ]
   },
   {
+   "id": "8636c2f0c2",
+   "text": "A piano's strings with the pedal down, one set for the track. They ring with whatever comes in at PUSH.",
+   "at": [
+    "libraries/euro-units:93 @module about"
+   ]
+  },
+  {
    "id": "864144e9ba",
    "text": "Tame loud peaks on both channels together. A soft knee eases into compression.",
    "at": [
@@ -17907,6 +18114,13 @@
    "text": "Band",
    "at": [
     "studios/cabinet:22 knobrange(label)"
+   ]
+  },
+  {
+   "id": "896094470a",
+   "text": "EURO GRAND",
+   "at": [
+    "libraries/euro-units:127 @module"
    ]
   },
   {
@@ -18808,6 +19022,13 @@
    ]
   },
   {
+   "id": "900c5e8a8f",
+   "text": "A brass player's lips, blown open. TUNE sits them on a partial of what they are joined to.",
+   "at": [
+    "libraries/euro-units:44 @module about"
+   ]
+  },
+  {
    "id": "901462aed6",
    "text": "EURO THROAT",
    "at": [
@@ -19285,6 +19506,13 @@
    "max": 80
   },
   {
+   "id": "93888f1a84",
+   "text": "A string from a thread to a rod. Join a HAMMER, a BOW or a REED to CONTACT, and BRIDGE OUT to a BODY or WOOD.",
+   "at": [
+    "libraries/euro-units:65 @module about"
+   ]
+  },
+  {
    "id": "93974f460e",
    "text": "Hear the changed accent.",
    "at": [
@@ -19724,6 +19952,14 @@
    ]
   },
   {
+   "id": "95bc56966b",
+   "text": "Nine in a case",
+   "at": [
+    "racks/eurorack-nine-in-a-case:4 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "95cb588944",
    "text": "The 208's sequential voltage source: five stages, two rows, moved on by a pulse (the 208's pulser).",
    "at": [
@@ -20126,6 +20362,13 @@
    ]
   },
   {
+   "id": "99579354fa",
+   "text": "EURO TINE",
+   "at": [
+    "libraries/euro-units:134 @module"
+   ]
+  },
+  {
    "id": "9959253ca4",
    "text": "Choose STRING SECTION.",
    "at": [
@@ -20390,6 +20633,13 @@
    "text": "Draw on the left.",
    "at": [
     "tutorials/mirror:27 map:touch"
+   ]
+  },
+  {
+   "id": "9aff5517e2",
+   "text": "Closed where it is blown, open at the far end. Join a REED, LIPS or a FOLD to MOUTH.",
+   "at": [
+    "libraries/euro-units:79 @module about"
    ]
   },
   {
@@ -21332,6 +21582,17 @@
    ]
   },
   {
+   "id": "a2ac39f52a",
+   "text": "i_touch",
+   "at": [
+    "libraries/euro-units:26 map:touch",
+    "libraries/euro-units:40 map:touch",
+    "libraries/euro-units:47 map:touch",
+    "libraries/euro-units:54 map:touch",
+    "libraries/euro-units:61 map:touch"
+   ]
+  },
+  {
    "id": "a2b11ce047",
    "text": "Delay a trigger",
    "at": [
@@ -21436,6 +21697,13 @@
    "text": "Light",
    "at": [
     "pictures/solid:6 slider(label)"
+   ]
+  },
+  {
+   "id": "a37121c028",
+   "text": "A whole Neural 9 patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
+   "at": [
+    "libraries/euro-units:156 @module about"
    ]
   },
   {
@@ -22064,6 +22332,13 @@
    ]
   },
   {
+   "id": "a81e0ed279",
+   "text": "A mass thrown once a note at what HEAD is joined to. HARDNESS goes from felt to steel.",
+   "at": [
+    "libraries/euro-units:30 @module about"
+   ]
+  },
+  {
    "id": "a8395565ed",
    "text": " steps (4 bars)",
    "at": [
@@ -22191,6 +22466,13 @@
    ]
   },
   {
+   "id": "a8f6782e3f",
+   "text": "SCRAPYARD: ",
+   "at": [
+    "racks/eurorack-scrapyard:32 say"
+   ]
+  },
+  {
    "id": "a92dedad4e",
    "text": "Snare 2",
    "at": [
@@ -22283,6 +22565,13 @@
    "text": "Pick Drum Kit",
    "at": [
     "libraries/ui-sound-drums:46 p_menu(tip)"
+   ]
+  },
+  {
+   "id": "aa43550622",
+   "text": "A violin's wood: hundreds of modes and the open strings on its bridge. Join a STRING to BRIDGE, or send a sound to PUSH.",
+   "at": [
+    "libraries/euro-units:86 @module about"
    ]
   },
   {
@@ -23114,6 +23403,13 @@
    ]
   },
   {
+   "id": "b0b4275147",
+   "text": "EURO WOOD",
+   "at": [
+    "libraries/euro-units:85 @module"
+   ]
+  },
+  {
    "id": "b0b4ff624f",
    "text": "Unknown studio tool ",
    "at": [
@@ -23391,11 +23687,27 @@
    ]
   },
   {
+   "id": "b2f7fd8f10",
+   "text": "Bowed wood",
+   "at": [
+    "racks/eurorack-bowed-wood:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "b302aae383",
    "text": "One kick on the one, the next a little before the second snare. That limp is the two-step.",
    "at": [
     "studios/drum-and-bass:132 step(recap)"
    ]
+  },
+  {
+   "id": "b30d9c45e0",
+   "text": "A Neural 9 patch as one module, folded and phased. PATCH on the module picks another.",
+   "at": [
+    "racks/eurorack-nine-in-a-case:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b30edbd210",
@@ -23797,6 +24109,13 @@
    "text": "EURO THREE BANDS",
    "at": [
     "libraries/euro-shapers:234 @module"
+   ]
+  },
+  {
+   "id": "b58599480a",
+   "text": "An electric piano's tine whole, one a note.",
+   "at": [
+    "libraries/euro-units:135 @module about"
    ]
   },
   {
@@ -24621,6 +24940,13 @@
    ]
   },
   {
+   "id": "bc00fbcecd",
+   "text": "A trumpet whole: its breath and lips are knobs with jacks.",
+   "at": [
+    "libraries/euro-units:149 @module about"
+   ]
+  },
+  {
    "id": "bc0d0fa180",
    "text": "Diode WDF",
    "at": [
@@ -24661,6 +24987,13 @@
    "text": "Click any Tonnetz triangle to play a triad",
    "at": [
     "studios/tonnetz-lattice:45 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "bc591403d3",
+   "text": "A bar to be struck or bowed, joined at CONTACT.",
+   "at": [
+    "libraries/euro-units:121 @module about"
    ]
   },
   {
@@ -25046,6 +25379,13 @@
    ]
   },
   {
+   "id": "bfbb8f707e",
+   "text": "EURO JET",
+   "at": [
+    "libraries/euro-units:57 @module"
+   ]
+  },
+  {
    "id": "bfe4a0987e",
    "text": "Ensemble depth",
    "at": [
@@ -25129,6 +25469,13 @@
    "vars": [
     "n",
     "s"
+   ]
+  },
+  {
+   "id": "c089952b6c",
+   "text": "EURO BODY",
+   "at": [
+    "libraries/euro-units:71 @module"
    ]
   },
   {
@@ -25767,6 +26114,13 @@
    "text": "Make it move",
    "at": [
     "studios/acid-line:90 step(goal)"
+   ]
+  },
+  {
+   "id": "c5954db80b",
+   "text": "EURO REED",
+   "at": [
+    "libraries/euro-units:36 @module"
    ]
   },
   {
@@ -27841,6 +28195,13 @@
    "max": 180
   },
   {
+   "id": "d50c1e1955",
+   "text": "One fold of a throat. It sings at its own pitch whatever it is joined to, so two on one TUBE make two voices.",
+   "at": [
+    "libraries/euro-units:51 @module about"
+   ]
+  },
+  {
    "id": "d51122206a",
    "text": "CABINET 961 INTERFACE",
    "at": [
@@ -28889,6 +29250,14 @@
    "max": 40
   },
   {
+   "id": "dcb41fde52",
+   "text": "Sympathy",
+   "at": [
+    "racks/eurorack-sympathy:5 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dcba42de2f",
    "text": "EURO DIODE FILTER",
    "at": [
@@ -29810,6 +30179,13 @@
    ]
   },
   {
+   "id": "e44263fac3",
+   "text": "EURO TRUMPET",
+   "at": [
+    "libraries/euro-units:148 @module"
+   ]
+  },
+  {
    "id": "e44622ef8a",
    "text": "dB",
    "at": [
@@ -30048,6 +30424,13 @@
    "text": "A slow wave in four shapes at once, -1 to 1, SQUARE 0 to 1. RATE CV moves it in octaves. RATE goes up into the audible.",
    "at": [
     "libraries/euro-control:57 @module about"
+   ]
+  },
+  {
+   "id": "e64d82dee5",
+   "text": "SYMPATHY: ",
+   "at": [
+    "racks/eurorack-sympathy:24 say"
    ]
   },
   {
@@ -31021,6 +31404,13 @@
    "max": 40
   },
   {
+   "id": "ee399e4dbc",
+   "text": "EURO TUBE",
+   "at": [
+    "libraries/euro-units:78 @module"
+   ]
+  },
+  {
    "id": "ee45c30326",
    "text": "Report",
    "at": [
@@ -31060,6 +31450,13 @@
    "text": "Export SVG",
    "at": [
     "libraries/ui-modals-b:222 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "ee7754a528",
+   "text": "EURO ANVIL",
+   "at": [
+    "libraries/euro-units:120 @module"
    ]
   },
   {
@@ -31454,6 +31851,13 @@
    "text": "WEST 227 OUTPUTS",
    "at": [
     "libraries/west200-generators:278 @module"
+   ]
+  },
+  {
+   "id": "f262a273c5",
+   "text": "A piano's string and hammer whole, one a note.",
+   "at": [
+    "libraries/euro-units:128 @module about"
    ]
   },
   {
@@ -32934,6 +33338,13 @@
    "text": "save_path: ",
    "at": [
     "libraries/cube-paths:540 fail"
+   ]
+  },
+  {
+   "id": "fd53d45f17",
+   "text": "EURO FOLD",
+   "at": [
+    "libraries/euro-units:50 @module"
    ]
   },
   {

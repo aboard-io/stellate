@@ -3565,6 +3565,7 @@ const isEmptyInsert = x => !x || !x.type || x.type === 'OFF';
 // what an insert is and its settings: a built-in's by its type, a USER insert's its program's (song.micro[prog])
 function insertSpec(s, ins) {
   const type = String((ins && ins.type) || 'OFF').toUpperCase(), m = type === 'USER' ? (s.micro || [])[ins.prog == null ? -1 : ins.prog] : null;
+  if (m && m.tool === 'VOICE' && m.graph && window.S88Hosts) return { name: String(m.name), params: window.S88Hosts.effectNames(m).map((label, i) => ({ id: 'p' + (i + 1), label, min: 0, max: 100, def: 50 })).filter(p => p.label) }; // (a rack)
   if (m) return { name: String(m.name || 'USER'), params: (m.knobs || []).slice(0, 16).map((label, i) => ({ id: 'p' + (i + 1), label, min: 0, max: 100, def: m.defaults && m.defaults[i] != null ? m.defaults[i] : 50 })) };
   return (M.INSERT_TYPES || []).find(it => it.name === type) || null;
 }
@@ -3590,7 +3591,16 @@ function splInsertItems(s, ti, slot, cur) {
       scheduleRender();
     } });
   });
-  return items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : [];
+  // the song's racks that listen (TRACK IN): each may hang on a track as an effect
+  const racks = (s.micro || []).flatMap((m, prog) => (m && m.tool === 'VOICE' && m.wave && m.graph && m.graph.nodes.some(n => n.type === 'KEY') && window.S88Hosts ? [{ label: m.name, radio: slot != null, active: !!cur && cur.type === 'USER' && cur.prog === prog, onSelect: () => {
+    if (full()) return;
+    const tr = song().tracks[ti], at = slot != null ? slot : firstEmptyInsert(tr.inserts), list = insertsWith(tr.inserts, at, 'OFF') || clone(tr.inserts || []);
+    while (list.length <= at) list.push(M.insert({ type: 'OFF' }));
+    list[at] = window.S88Hosts.effectOf(song(), prog);
+    Doc.dispatch([O.set(['tracks', ti, 'inserts'], list)], { label: 'INSERT ' + m.name });
+    scheduleRender();
+  } }] : []));
+  return (items.length ? [{ label: 'SPL Effects (' + items.length + ')', children: items.sort((a, b) => a.label.localeCompare(b.label)) }] : []).concat(racks.length ? [{ label: 'Racks (' + racks.length + ')', children: racks }] : []);
 }
 function firstEmptyInsert(inserts) {
   const list = Array.isArray(inserts) ? inserts : [], i = list.findIndex(isEmptyInsert);
