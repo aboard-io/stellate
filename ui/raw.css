@@ -4338,25 +4338,6 @@ html[data-theme="obsidian"] .cof-row.playing {
   width: 100%;
 }
 
-.raw-fux-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  width: 100%;
-  min-width: 0;
-}
-
-.raw-fux-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.raw-fux-steps .p-btn {
-  font-size: 11px;
-  padding: 4px 8px;
-}
-
 .raw-fux-banner {
   display: flex;
   flex-wrap: wrap;
@@ -4381,223 +4362,6 @@ html[data-theme="obsidian"] .cof-row.playing {
   font-weight: 700;
   color: var(--ink);
   line-height: 1.35;
-}
-
-.raw-fux-meter {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 168px;
-}
-
-.raw-fux-count {
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 900;
-  padding: 3px 8px;
-  border: var(--b2);
-  background: var(--paper);
-  text-align: center;
-}
-
-.raw-fux-count.is-ok {
-  background: #3FE07D;
-  color: #111;
-}
-
-.raw-fux-bar {
-  height: 10px;
-  border: var(--b2);
-  background: #1B2228;
-  overflow: hidden;
-}
-
-.raw-fux-bar-fill {
-  height: 100%;
-  background: #FFB800;
-}
-
-.raw-fux-bar-fill.is-ok {
-  background: #3FE07D;
-}
-
-.raw-fux-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.raw-fux-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.raw-fux-legend span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.fux-sw {
-  display: inline-block;
-  width: 14px;
-  height: 10px;
-  border: 1.5px solid #111;
-}
-
-.fux-sw-cf { background: #33414E; border-color: #F4F1EA; outline: 1.5px solid #111; }
-.fux-sw-cp { background: #FFB800; }
-.fux-sw-ex { background: #3B9EFF; }
-.fux-sw-gh { background: #184E32; border-color: #3FE07D; }
-.fux-sw-bad { background: #FF4B4B; }
-
-.raw-fux-board {
-  border: var(--b3);
-  background: #14191D;
-  width: 100%;
-  overflow-x: auto;
-}
-
-.fux-svg {
-  display: block;
-  width: 100%;
-  min-width: 560px;
-  max-height: 410px;
-  height: auto;
-  overflow: hidden;
-  user-select: none;
-  touch-action: manipulation;
-}
-
-.raw-fux-say {
-  padding: 8px 12px;
-  border: var(--b3);
-  background: var(--surf);
-  font-family: var(--mono);
-  font-size: 13px;
-  font-weight: 900;
-  color: var(--ink);
-}
-
-.raw-fux-say.is-ok {
-  background: #D7FBE3;
-  border-color: #111;
-}
-
-.raw-fux-say.is-warn {
-  background: #FFF2C2;
-  border-color: #111;
-}
-
-.raw-fux-foot {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: var(--sp-2);
-  align-items: start;
-}
-
-.raw-fux-recap {
-  margin-top: 6px;
-  padding: 6px 8px;
-  border: var(--b2);
-  background: #E8F4FF;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-/* Drum course interactive 8x16 grid */
-.raw-dgrid {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px;
-  border: var(--b3);
-  background: #14191D;
-  overflow-x: auto;
-}
-
-.raw-drow {
-  display: grid;
-  grid-template-columns: 62px minmax(520px, 1fr);
-  gap: 6px;
-  align-items: center;
-}
-
-.raw-dpad {
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 900;
-  color: #F4F1EA;
-}
-
-.raw-dcells {
-  display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: 3px;
-}
-
-.raw-dcell {
-  height: 26px;
-  border: 1.5px solid #3A4652;
-  background: #1E252C;
-  color: #111;
-  font-family: var(--mono);
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
-  padding: 0;
-}
-
-.raw-dcell.is-beat {
-  border-color: #6B7C8D;
-  background: #27303A;
-}
-
-.raw-dcell.is-on { background: #FFB800; border-color: #111; }
-.raw-dcell.is-acc { background: #FF4B4B; color: #FFF; border-color: #111; }
-.raw-dcell.is-ghost { background: #2DD4BF; border-color: #111; }
-.raw-dcell.is-roll { background: #A78BFA; color: #111; border-color: #111; }
-
-/* Chords studio slots */
-.raw-st-slots {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
-
-.raw-st-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 16px 8px;
-  border: var(--b3);
-  background: var(--paper);
-  cursor: pointer;
-  color: var(--ink);
-  font-family: var(--mono);
-}
-
-.raw-st-slot.is-filled {
-  background: #FFB800;
-}
-
-.raw-st-slot-num { font-size: 10px; font-weight: 700; opacity: 0.7; }
-.raw-st-slot-roman { font-size: 24px; font-weight: 900; }
-.raw-st-slot-name { font-size: 12px; font-weight: 900; }
-
-.raw-st-num {
-  min-width: 68px;
-  flex-direction: column;
-  gap: 1px;
-  padding: 8px 10px;
 }
 
 /* Tutorial 16-step hit strip */
@@ -5032,23 +4796,6 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink);
-}
-
-.raw-learn-task {
-  padding: var(--sp-2);
-  background: #FFF2C2;
-  border: var(--b2);
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.raw-learn-abc {
-  border: var(--b2);
-  background: var(--surf);
-  padding: var(--sp-2);
-  overflow-x: auto;
-  min-height: 84px;
 }
 
 .raw-ear-score {
@@ -7269,17 +7016,11 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
     inset: 6px;
   }
 
-  .cof-stage,
-  .raw-score-grid,
-  .raw-learn-grid,
-  .raw-fux-foot {
+  .cof-stage, .raw-score-grid, .raw-learn-grid {
     grid-template-columns: 1fr;
   }
 
-  .raw-st-slots {
-    grid-template-columns: 1fr 1fr;
-  }
-
+  
   .wb-st-pane {
     height: 132px;
   }

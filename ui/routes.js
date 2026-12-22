@@ -8,6 +8,7 @@
 //   #/overview                          the whole song, every track one line
 //   #/library/songs/song:river          the Library: a kind (or a list in it, effects.aging) and what is in hand
 //   #/open/room/acid-line               a module, running
+//   #/open/course/drums/3               a course, at its third lesson
 //   #/source/effects/fuzz-2x/effect:NAME a file's source, and the part of it shown (none: the whole file)
 //   #/docs/acid/the-filter               a document, and a heading or a cell (cell-3) in it
 //   #/rack   #/components               SYS: the rack, the component library

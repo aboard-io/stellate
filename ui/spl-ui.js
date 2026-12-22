@@ -18481,7 +18481,7 @@ function readView() {
       const part = ui.wb_view_mode === 'method' && ui.wb_sel_id ? wbPartName(ui.wb_method) : '';
       if (part) v.at.push(part);
     } else if (mods && mods.workspace && mods.workspace.type === 'workspace_doc') v.at = ['docs', mods.workspace.id, mods.docAt].filter(Boolean);
-    else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
+    else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id].concat(window.S88Course ? window.S88Course.lesson(mods.workspace) : []);
     else if (mods) v.at = ['library', mods.cat, mods.selUid].filter(Boolean);
   } else {
     const z = String(ui.zoom_row || '').split(':');
@@ -18572,7 +18572,7 @@ async function applyView(v) {
       if (b) S.runtime.selUid = b;
     } else if (page === 'open' && S) {
       const ws = S.findWorkspace(moduleSources(), a, b);
-      if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; S.openWorkspace(ws); }
+      if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; if (c && window.S88Course) window.S88Course.lesson(ws, c); S.openWorkspace(ws); }
       else { S.setCategory('studios'); showS88Toast('There is no module called ' + b); }
     } else if (page === 'source') await openSource(a, b, c);
   } else {
