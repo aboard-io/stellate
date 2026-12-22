@@ -339,6 +339,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.keyPad = std::clamp(inum(ins, "keyPad", -1), -1, 7);
     is.keyHp = clampf(num(ins, "keyHp", 0), 0, 127);
     is.prog = std::clamp(inum(ins, "prog", -1), -1, 255);
+    if (is.type == INS_USER && ins["net"].isString()) is.net = std::make_shared<const std::string>(ins["net"].str());
     if (is.type == INS_CONVOLVER) { is.ir = ins["ir"].str(""); if (is.ir.size() > 64) is.ir.resize(64); }
 }
 // a strip EQ (14.1): missing, flat

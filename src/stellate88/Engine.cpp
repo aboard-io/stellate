@@ -146,7 +146,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     // a loop's inserts (the Loss Studio): their memory and the copy's journal, the first time a song asks
     if (s) for (int k = 0; k < numLoops; ++k)
         for (int i = 0; i < std::min(maxInserts, s->song.loss[k].nInserts); ++i) {
-            const InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
+            InsertSlot& is = s->song.loss[k].inserts[size_t(i)];
             lossIns[k][i].provision(is.type);
             lossIns[k][i].provisionRing(is.type);
             lossIns[k][i].provisionPack(is.type);
@@ -157,10 +157,10 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         }
     // a DRUMS track's pads' inserts: every kit it may play (its own and its programs')
     if (s) for (int t = 0; t < std::min(numTracks, s->song.nTracks); ++t) {
-        const auto& tr = s->song.tracks[size_t(t)];
-        auto padsOf = [&](const std::vector<Patch>& kit) { for (int p = 0; p < std::min(8, int(kit.size())); ++p) { padIns[t][p].provisionPack(kit[size_t(p)].strip.insert.type); padIns[t][p].provisionMicro(kit[size_t(p)].strip.insert, s->song); padIns[t][p].provisionConv(kit[size_t(p)].strip.insert); padIns[t][p].provisionTest(kit[size_t(p)].strip.insert.type); } };
+        auto& tr = s->song.tracks[size_t(t)];
+        auto padsOf = [&](std::vector<Patch>& kit) { for (int p = 0; p < std::min(8, int(kit.size())); ++p) { padIns[t][p].provisionPack(kit[size_t(p)].strip.insert.type); padIns[t][p].provisionMicro(kit[size_t(p)].strip.insert, s->song); padIns[t][p].provisionConv(kit[size_t(p)].strip.insert); padIns[t][p].provisionTest(kit[size_t(p)].strip.insert.type); } };
         padsOf(tr.kit);
-        for (const auto& pr : tr.sounds) padsOf(pr.kit);
+        for (auto& pr : tr.sounds) padsOf(pr.kit);
     }
     // ---- PDC (section 69): the lines a song with latency needs, made here the first time one asks (then kept)
     if (s) {
