@@ -1,8 +1,7 @@
 // The Studio's icons for named things: effects (fx:ECHO), sounds, video parts, pages. They are the drawn icon library
-// (tools/icons/svg, made into os/toolkit/iconsvg.js), so the Studio and the machine show one picture for one thing.
+// (tools/icons/svg, made into iconsvg.js beside this), so one thing has one picture everywhere.
 //   S88Icons.svg('fx:ECHO', 16)      the SVG's text, in currentColor
 //   S88Icons.effect('PING-PONG')     {icon, family, colour, word}: what an effect is, for a badge or a list
-// (iconsvg.js writes to window.S88G; the Studio has no other use for that name, so it is put back as it was.)
 (function (root) {
 'use strict';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -11,14 +10,15 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 /** @type {Record<string, { a?: string, c?: string[], p: any[][] }> | null} */ let ICONS = null;
 /** @type {Record<string, { a?: string, c?: string[], p: any[][] }>} */ const OWN = {}; // (the Studio's own, in the same form: ui/kit/video-icons.js)
 const at = name => (ICONS && ICONS[name]) || OWN[name];
-function take(box) { ICONS = (box && box.SVG && box.SVG.icons) || ICONS; }
+/** @type {any} */ let SET = null; // (the module itself)
+function take(box) { ICONS = (box && box.icons) || ICONS; SET = box || SET; }
 /** the drawings, fetched once; a page that draws before they come is told by 'kit-icons' */
 function ready() {
   if (ICONS) return Promise.resolve();
-  return wait || (wait = fetch('os/toolkit/iconsvg.js').then(r => (r.ok ? r.text() : '')).then(t => {
-    const box = { S88G: {} };
+  return wait || (wait = fetch('kit/iconsvg.js').then(r => (r.ok ? r.text() : '')).then(t => {
+    const box = /** @type {any} */ ({});
     if (t) new Function('window', t)(box);
-    take(box.S88G);
+    take(box.S88IconSvgs);
     if (root.document && ICONS) root.document.dispatchEvent(new CustomEvent('kit-icons'));
   }).catch(() => { wait = null; }));
 }
@@ -70,6 +70,6 @@ function draw(el, name, size = 16, label = '') {
   if (!ICONS) ready().then(() => { if (el.isConnected !== false) el.innerHTML = svg(name, size, label); });
 }
 
-root.S88Icons = { ready, has, svg, draw, effect, FAMILIES, MEMBERS, take, add: map => { Object.assign(OWN, map); }, names: () => Object.keys({ ...ICONS, ...OWN }) };
+root.S88Icons = { ready, has, svg, draw, effect, FAMILIES, MEMBERS, take, set: () => ready().then(() => SET), add: map => { Object.assign(OWN, map); }, names: () => Object.keys({ ...ICONS, ...OWN }) };
 if (typeof module !== 'undefined') module.exports = root.S88Icons;
 })(typeof window !== 'undefined' ? window : globalThis);

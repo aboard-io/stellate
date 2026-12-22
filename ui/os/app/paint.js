@@ -214,7 +214,7 @@ window.S88Doc.listeners.push(()=>{
   const u=U.paint;
   if (u && u.slot>=vid.CLIP_SLOTS && !PT.clip(window.S88.song,u.slot)) selectPainting(0);
 });
-const painting = () => !vid.ui().full && (U.lo?.on ? U.lo.view?.vid === 'paint' : vid.VIEWS[vid.ui().view] === 'PAINT');
+const painting = () => !vid.ui().full && (vid.VIEWS[vid.ui().view] === 'PAINT');
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
   { id: 'paint.focus', args: {}, keys: ['v'], label: 'CANVAS', icon: 'full', tip: 'Hide the tools or bring them back', when: painting, gen: () => null,

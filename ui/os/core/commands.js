@@ -395,7 +395,7 @@ C.keyOf = keyOf;
 // ones; a HI-RES page's keys wait for its page)
 C.forKey = (key, page = U.page) => {
   const ctx = C.ctx();
-  for (const scope of U.lo && U.lo.on ? ['lores', 'global'] : [page, 'global']) for (const c of reg.values()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
+  for (const scope of [page, 'global']) for (const c of reg.values()) if (c.scope === scope && c.keys && c.keys.includes(key) && (!c.when || C.when(c.id, c.keyArgs ? c.keyArgs(ctx, key) : {}, ctx))) return c;
   return null;
 };
 C.key = e => {

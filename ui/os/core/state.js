@@ -51,13 +51,6 @@ const SHAPE = {
   modFocus: -1, // MOD: the route a MODULATE made (lit)
   modScroll: 0, // MOD: the matrix scrolled down, pixels // CHORDS and the chord lane: the sequence, the chord being edited
   transport: null, // the transport's statechart state (ui/os/core/transport.js), set at start
-  // LO-RES (spec 13.6, 13.7, ui/os/lores/): on, the tab (play notes arrange mix more), the card MORE shows ('' its
-  // list), the view each page shows (page key -> view key), PLAY's set of bars, NOTES' zoom, scroll (sy in rows,
-  // fractions while it glides; vy its speed) and steps page, the info mode, the tip shown (a long press), the sheet
-  // open (a full-screen list), the lists' scroll (scr: id -> {y, v}), the number pad open, the keyboard's capitals,
-  // NOTES' select mode, ARRANGE's 'this section alone'
-  lo: { on: 0, tab: 'notes', card: '', view: {}, set: 0, master: 0, zoom: 1, fit: 0, sx: 0, sy: -1, vy: 0, fold: 1, page: 0, scene: 0, len: 0, explain: 0, tip: null, sheet: null, pad: 0, oct: 0, last: '',
-    scr: {}, numpad: null, shift: 0, sel: 0, alone: 0, lane: 0, fx: 0 },
   // HELP (the manual): the chapter shown, the command looked up (its row lit), the page it was opened from; the tutorial
   // under way (its key, '' none) and the step it is on
   help: { ch: 'machine', cmd: '', from: '', tut: '', step: 0 },
@@ -72,16 +65,6 @@ const U = window.S88State.U = fresh();
 /** @param {Record<string, any>} dst @param {Record<string, any>} src (any tree of the store's) */
 const into = (dst, src) => { for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k]; for (const [k, v] of Object.entries(src)) { if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k])) into(dst[k], v); else dst[k] = v; } };
 St.reset = () => into(U, fresh());
-// where everything that scrolls is scrolled to, and nothing else (the scroll lint, tests/ui/scroll.js, sees what a
-// wheel moved): the lists', NOTES' rows and steps, ARRANGE's bars, MIX's strips, TABLE's frames, PERFORM's bars,
-// LO-RES's lists, its roll, its steps' page, a sheet's and an open menu's
-St.scrollState = () => {
-  /** @param {Record<string, FingerScroll | ScrollPos> | null | undefined} o @returns {Record<string, number | undefined>} */
-  const ys = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, v && typeof v === 'object' ? (v.y != null ? Math.round(v.y) : v.v) : v]));
-  const m = U.ui.menu, sh = U.lo.sheet;
-  return { lists: ys(U.scrolls), roll: [U.roll.scroll, U.roll.fscroll, U.roll.xs], arrange: U.arrange.scroll, mix: U.mix.scroll, table: U.table.page, perform: U.perform.slide,
-    lo: [ys(U.lo.scr), U.lo.sy, U.lo.sx, U.lo.page, sh && sh.sc ? Math.round(sh.sc.y) : null], menu: m && m.sc ? Math.round(m.sc.y) : null };
-};
 // what has drifted from the shape: a field of another kind (null stands for 'not chosen' anywhere)
 St.check = () => {
   /** @type {string[]} */

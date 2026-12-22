@@ -380,11 +380,11 @@ A.panelScope=view=>{
   if (U.page!=='notes' || view.study || view.revising) return [];
   const uses=A.patternPlaces(M.song,view.t,view.p).length;
   if (uses<2 && !view.only) return [];
-  const number=(view.section ?? A.panelTarget(view))+1, small=U.lo?.on;
-  const choose=small?'SECTION…':'ONE SECTION…';
-  const selected=(small?'SEC ':'ONLY SECTION ')+number;
+  const number=(view.section ?? A.panelTarget(view))+1;
+  const choose='ONE SECTION…';
+  const selected='ONLY SECTION '+number;
   return [
-    {cmd:'spl.scope',args:{only:false},label:'ALL '+uses+(U.lo?.on && uses>99?'':' USES'),icon:null,on:!view.only,
+    {cmd:'spl.scope',args:{only:false},label:'ALL '+uses+' USES',icon:null,on:!view.only,
       tip:'Change the pattern everywhere it plays'},
     view.section==null ? {cmd:'menu.places',icon:null,on:!!view.only,
       label:view.only && number ? selected+'…' : choose,
@@ -397,13 +397,6 @@ A.panelAction = (view,i) => {
   const { pat, preview, edits } = view, o = view.widgets[i], label = o.label;
   return { cmd: 'spl.action', args: { action: o.kind, row: i }, label, tip: label,
       primary: o.kind === 'apply' || o.kind === 'loop', icon: o.kind === 'loop' ? 'sub' : o.kind === 'apply' ? 'check' : o.kind === 'stop' ? 'stop' : o.kind === 'preset' ? null : 'speaker', disabled: view.only && ['apply','loop'].includes(o.kind) && !canCopy(view) ? true : ['loop','sequence'].includes(o.kind) ? !view.cycle && !view.review : o.kind === 'apply' ? !edits.length : o.kind === 'before' ? !pat.notes.length : o.kind === 'after' && !preview.length };
-};
-A.showTouchPanel = () => {
-  const view = A.scriptPanel();
-  if (!view || !U.lo?.on) return;
-  C.exec('lo.tab',{tab:'notes'});
-  C.exec('lo.view',{page:'notes',v:'panel'});
-  delete U.lo.scr['lo.n.panel.'+view.title];
 };
 const tools = A.panelTools;
 let toolRequest=0;
@@ -464,7 +457,6 @@ C.defs('global', [
       const panel = recipe(view), sub = { ...combined(review), panel };
       U.roll.sub = review.k;
       A.closePanel(); recalled = panel;
-      if (U.lo?.on && U.lo.tab === 'notes') C.exec('lo.view',{page:'notes',v:'subs'});
       return [window.S88Ops.set(['tracks',view.t,'patterns',view.p,'subs',review.k], sub)];
     } },
   { id: 'spl.recall', args: { k: 'int' }, label: 'SOURCE', icon: 'shText', tip: 'Open the SPL that made this SUB',
@@ -484,7 +476,6 @@ C.defs('global', [
         else window.S88Host.say('The notes changed. Select the phrase again.');
       }
       U.spl.src = panel.src; U.spl.name = 'SUB'; U.spl.out = []; U.spl.err = ''; U.spl.line = U.spl.ran = 0;
-      if (U.lo?.on) { C.exec('lo.card',{card:'script'}); return; }
       C.exec('design.tool', { value: A.DESIGN_TOOLS.findIndex(t => t.name === 'SCRIPT') });
       C.exec('go.design', {});
     } },
@@ -563,7 +554,6 @@ C.defs('global', [
         if (!ops.length) return;
         U.roll.sub = subs.length;
         A.closePanel();
-        if (U.lo?.on && U.lo.tab === 'notes') C.exec('lo.view',{page:'notes',v:'subs'});
         window.S88Host.say('SUB made. Play the pattern to hear the cycle.');
         return ops;
       }

@@ -53,8 +53,8 @@
 <div id="app" class="app"><div class="loading">Starting Stellate 88…</div></div>
 <script>
 {
-  // The phone studios (?studio=acid) had this address before the Studio did: links to them still work.
-  if (/[?&](studio=|refresh=acid)/.test(location.search)) location.replace('machine.html' + location.search);
+  // The loop studios' short address, on home screens and in older links: ?studio=acid opens Acid in the Studio.
+  { const q = new URLSearchParams(location.search), id = q.get('refresh') === 'acid' ? 'acid' : q.get('studio'); if (id) history.replaceState(null, '', location.pathname + '#/open/room/' + (/^(acid|pulse|loss)$/.test(id) ? id : 'acid')); }
   const load = src => new Promise((res, rej) => {
     const s = document.createElement('script');
     s.src = src;

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { clipPanel } from './clip_panel.mjs';
-import { loadG } from './icons/lib.mjs';
+import { iconNames } from './make_icon_svgs.mjs';
 import { createContext, runInContext } from 'node:vm';
 
 const ui = resolve(dirname(fileURLToPath(import.meta.url)), '../ui');
@@ -106,7 +106,7 @@ ctx.window.S88Pix.loadPalettes(paletteRows);
 const folders = ['songs','examples','panels','lessons','tutorials','courses','studios','voices','racks','pictures','backdrops','loss','clip-mangles','mangles','effects','transitions','libraries','wipes','faces','instruments','stellate-85'];
 const files = Object.fromEntries(folders.map(kind => [kind, []]));
 /** @type {string[]} */ const hostLibraries = [];
-const artwork = loadG(), metadata = {}, libraries = {}, paths = {};
+const artwork = iconNames(), metadata = {}, libraries = {}, paths = {};
 const editorStudios = [];
 const faces = [], studios = [], rooms = [], modules = [], tutorials = [], backdrops = [], lossPanels = {}, clipTools = [], wipeCode = [], wipeFiles = {}, pixels = [], panels = [], studies = [], errors = [], imports = [];
 // A transition or backdrop: the JSON, checked, and the script Script shows for it (S88Spl.transitionScript,
@@ -121,7 +121,7 @@ function readData({kind, file, dir}) {
   if (!text(d.icon,48) || !text(d.about,180)) { fail('Give an icon of 1 to 48 characters and an about of 1 to 180'); return; }
   if (files[kind].includes(name)) fail('Another '+kind+' file is called '+name);
   files[kind].push(name);
-  if (![12,24].every(n=>artwork.iconSizes(d.icon).includes(n))) fail('Choose an icon with 12 and 24 pixel drawings: '+d.icon);
+  if (!artwork.has(d.icon)) fail('There is no icon called that in tools/icons/svg: '+d.icon);
   try {
     if (kind==='transitions') {
       const keys=['name','icon','about','slot','colour','pad','steps'];
@@ -226,7 +226,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (kind==='libraries' && name==='studios') {
     const expected=new Set([...app.STUDIOS.map(c=>c.id),'loss']);
     for (const card of cards) {
-      if (!expected.delete(card.id) || ![12,24].every(n=>artwork.iconSizes(card.icon).includes(n)) ||
+      if (!expected.delete(card.id) || !artwork.has(card.icon) ||
           ![card.title,card.about].every(v=>typeof v==='string' && v.trim()) || card.title.length>12)
         fail('Check the editor studio id, title, description and 12/24 px icon for '+card.id);
       if (card.id!=='loss') {
@@ -303,7 +303,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
       }
     } catch (e) { fail(e.message); }
   }
-  if (info.icon && ![12,24].every(n=>artwork.iconSizes(info.icon).includes(n))) fail('Choose an @icon with 12 and 24 pixel drawings: '+info.icon);
+  if (info.icon && !artwork.has(info.icon)) fail('There is no @icon called that in tools/icons/svg: '+info.icon);
   if (info.gallery && (kind!=='pictures' || !info.title || !info.icon || !info.about)) fail('A @gallery picture needs @title, @icon and @about in pictures/');
   if (info.section && kind!=='clip-mangles') fail('Only clip mangles use @section');
   if (info.revision && (!info.insert || info.revision!=='C')) fail('Use @revision C with an @insert');

@@ -1,18 +1,18 @@
-// STELLATE 88: the drawn icons. Every icon and pointer the screen has is also an SVG in tools/icons/svg (the icon
-// library: one file an icon, drawn by hand on a 24 x 24 grid, a 2-unit round stroke in currentColor and at most one
-// accent colour, var(--accent, #rrggbb)). This reads them, holds them to that style, and writes the one module the screen
-// loads, ui/os/toolkit/iconsvg.js: each icon as Path2D path data. G.icon draws it under SMOOTH (G.look); PIXEL draws
-// the bitmaps as before. docs/HIG.md 15 says how to add one.
-//   node tools/make_icon_svgs.mjs            write ui/os/toolkit/iconsvg.js
+// STELLATE 88: the icons. Each is an SVG in tools/icons/svg (one file an icon, drawn by hand on a 24 x 24 grid, a 2-unit
+// round stroke in currentColor and at most one accent colour, var(--accent, #rrggbb)). This reads them, holds them to
+// that style, and writes the one module the Studio loads, ui/kit/iconsvg.js: each icon as path data (ui/kit/icons.js draws
+// it). docs/HIG.md 15 says how to add one.
+//   node tools/make_icon_svgs.mjs            write ui/kit/iconsvg.js
 //   node tools/make_icon_svgs.mjs --check    fail if it is stale, if an icon or pointer has no SVG, if an SVG names
 //                                            no icon, or if a file breaks the style
 // A file's name is the icon's, ':' written '.' and ' ' written '+' (fx:TAPE ECHO is fx.TAPE+ECHO.svg); pointers are
 // in svg/pointers, each with data-hot="x y", its hotspot on the grid.
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, loadG } from './icons/lib.mjs';
+import { fileURLToPath } from 'node:url';
 
-const DIR = path.join(ROOT, 'tools/icons/svg'), PDIR = path.join(DIR, 'pointers'), OUT = path.join(ROOT, 'ui/os/toolkit/iconsvg.js');
+export const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const DIR = path.join(ROOT, 'tools/icons/svg'), PDIR = path.join(DIR, 'pointers'), OUT = path.join(ROOT, 'ui/kit/iconsvg.js');
 export const fileOf = name => name.replace(/:/g, '.').replace(/ /g, '+') + '.svg';
 export const nameOf = file => file.replace(/\.svg$/, '').replace(/\./g, ':').replace(/\+/g, ' ');
 const ROOT_ATTRS = { xmlns: 'http://www.w3.org/2000/svg', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
@@ -77,14 +77,15 @@ export function parse(src, where) {
   return { errs, ops, acc, pal, hot };
 }
 const read = dir => fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.svg')).sort() : [];
+/** the icons there are, by name */
+export const iconNames = () => new Set(read(DIR).map(nameOf));
 export function build() {
-  const G = loadG(), want = Object.keys(G.ICONS), wantP = Object.keys(G.POINTERS);
   const errs = [], icons = {}, pointers = {};
   const files = read(DIR), pfiles = read(PDIR);
   const seen = new Map(); for (const f of files) { const k = f.toLowerCase(); if (seen.has(k)) errs.push(f + ' and ' + seen.get(k) + ' differ only in case'); seen.set(k, f); }
   for (const f of files) {
     const name = nameOf(f), r = parse(fs.readFileSync(path.join(DIR, f), 'utf8'), 'tools/icons/svg/' + f);
-    errs.push(...r.errs); if (!G.ICONS[name]) errs.push('tools/icons/svg/' + f + ': names no icon (' + name + ')');
+    errs.push(...r.errs);
     if (r.hot) errs.push('tools/icons/svg/' + f + ': an icon has no hotspot');
     if (r.ops) {
       const ent = {};
@@ -96,36 +97,33 @@ export function build() {
   }
   for (const f of pfiles) {
     const name = nameOf(f), r = parse(fs.readFileSync(path.join(PDIR, f), 'utf8'), 'tools/icons/svg/pointers/' + f);
-    errs.push(...r.errs); if (!G.POINTERS[name]) errs.push('tools/icons/svg/pointers/' + f + ': names no pointer');
+    errs.push(...r.errs);
     if (!r.hot || r.hot.length !== 2) errs.push('tools/icons/svg/pointers/' + f + ': a pointer needs data-hot="x y"');
     if (r.ops) pointers[name] = r.pal && r.pal.length ? { h: r.hot || [0, 0], a: r.acc || '#fff', c: r.pal, p: r.ops } : { h: r.hot || [0, 0], a: r.acc || '#fff', p: r.ops };
   }
-  const missing = want.filter(k => !icons[k]), missingP = wantP.filter(k => !pointers[k]);
-  for (const k of missing) errs.push('icon ' + k + ' has no SVG: draw tools/icons/svg/' + fileOf(k));
-  for (const k of missingP) errs.push('pointer ' + k + ' has no SVG: draw tools/icons/svg/pointers/' + fileOf(k));
   const ordered = o => Object.fromEntries(Object.keys(o).sort().map(k => [k, o[k]]));
-  const js = `// STELLATE 88 system software: the drawn icons (tools/icons/svg, ${Object.keys(icons).length} icons and ${Object.keys(pointers).length} pointers), made by
+  const js = `// STELLATE 88: the icons (tools/icons/svg, ${Object.keys(icons).length} icons and ${Object.keys(pointers).length} pointers), made by
 // node tools/make_icon_svgs.mjs from the SVG files; never edit by hand. Each icon is on a ${24} x ${24} grid: ops of
 // [path data, fill, stroke, stroke width, opacity, even-odd], fill and stroke 0 none, 1 ink, 2 accent (a), 3+ palette (c).
-// G.icon and G.pointer (ui/os/toolkit/icons.js) draw these under SMOOTH. Extends window.S88G.
+// ui/kit/icons.js draws them. Defines window.S88IconSvgs.
 (function () {
 'use strict';
-window.S88G.SVG = { v: 24, icons: ${JSON.stringify(ordered(icons))}, pointers: ${JSON.stringify(ordered(pointers))} };
+window.S88IconSvgs = { v: 24, icons: ${JSON.stringify(ordered(icons))}, pointers: ${JSON.stringify(ordered(pointers))} };
 })();
 `;
-  return { errs, js, icons, pointers, missing, missingP };
+  return { errs, js, icons, pointers };
 }
 if (import.meta.url === 'file://' + process.argv[1]) {
   const b = build();
   if (process.argv.includes('--check')) {
     const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '';
-    if (cur !== b.js) b.errs.push('ui/os/toolkit/iconsvg.js is stale: run node tools/make_icon_svgs.mjs');
+    if (cur !== b.js) b.errs.push('ui/kit/iconsvg.js is stale: run node tools/make_icon_svgs.mjs');
     if (b.errs.length) { console.error(b.errs.slice(0, 60).join('\n') + (b.errs.length > 60 ? '\n... ' + (b.errs.length - 60) + ' more' : '')); process.exit(1); }
-    console.log(`ui/os/toolkit/iconsvg.js is current: ${Object.keys(b.icons).length} icons, ${Object.keys(b.pointers).length} pointers, every one drawn`);
+    console.log(`ui/kit/iconsvg.js is current: ${Object.keys(b.icons).length} icons, ${Object.keys(b.pointers).length} pointers, every one drawn`);
   } else {
     fs.writeFileSync(OUT, b.js);
     if (b.errs.length) console.error(b.errs.slice(0, 60).join('\n') + (b.errs.length > 60 ? '\n... ' + (b.errs.length - 60) + ' more' : ''));
-    console.log(`${Object.keys(b.icons).length} icons, ${Object.keys(b.pointers).length} pointers -> ui/os/toolkit/iconsvg.js (${(b.js.length / 1024).toFixed(0)} KB)` + (b.errs.length ? `; ${b.errs.length} problems` : ''));
+    console.log(`${Object.keys(b.icons).length} icons, ${Object.keys(b.pointers).length} pointers -> ui/kit/iconsvg.js (${(b.js.length / 1024).toFixed(0)} KB)` + (b.errs.length ? `; ${b.errs.length} problems` : ''));
     if (b.errs.length) process.exitCode = 1;
   }
 }

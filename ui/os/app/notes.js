@@ -350,7 +350,7 @@ const rollOptions=(/** @type {CommandCtx} */ c)=>{
     return {...choice,hint,tip:roots.length===12?'Start on any pitch':'Start on '+hint};
   });
 };
-const foldMode=()=>U.lo.on ? U.lo.fold : U.roll.fold;
+const foldMode=()=>U.roll.fold;
 const drawMode=(/** @type {CommandCtx} */ c)=>c.mono ? 0 : U.roll.chord;
 /** @type {NotesParts['drawPitches']} */
 function drawPitches(root,mono) {
@@ -436,8 +436,7 @@ C.defs('notes', [
   { id: 'roll.fold', args: { value: 'int' }, label: 'FOLD', short: 'FOLD', icon: (c,a)=>foldChoices[a.value ?? foldMode()]?.icon || 'fold',
     tip:(c,a)=>D.FOLD_TIP[a.value ?? foldMode()], opts:()=>foldChoices, get:foldMode, gen: (c,r)=>({value:rnd(r,foldChoices.length)}),
     run:(c,a)=>{ if (!foldChoices[a.value]) return;
-      if (U.lo.on) { U.lo.fold=a.value; U.lo.sy=-1; U.lo.vy=0; }
-      else U.roll.fold=a.value;
+      U.roll.fold=a.value;
     } },
   { id: 'roll.chord', args: { value: 'int' }, label: 'DRAW CHORDS', short: 'DRAW', icon:(c,a)=>drawChoices[a.value ?? drawMode(c)]?.icon || 'chord',
     tip:(c,a)=>rollOptions(c)[a.value ?? drawMode(c)]?.tip || 'Draw single notes or chords', opts:rollOptions,

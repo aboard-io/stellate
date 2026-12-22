@@ -248,7 +248,7 @@ const audPass = (/** @type {number} */ gen) => {
   AUD.timers.push(setTimeout(() => audPass(gen), ph.len * step));
 };
 /** where the screen is: a page (HI-RES), a tab and its card (LO-RES) */
-const whereNow = () => U.lo && U.lo.on ? 'lo:' + U.lo.tab + ':' + (U.lo.card || '') : U.page;
+const whereNow = () => U.page;
 A.auditionLoop = (/** @type {boolean} */ on) => {
   AUD.timers.forEach(clearTimeout); AUD.timers = []; audOff(); AUD.gen++;
   AUD.on = on; AUD.where = whereNow();

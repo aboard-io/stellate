@@ -1567,8 +1567,7 @@ C.defs('studios', [
     run: (c, a) => {
       const m = a.mode === 'code' || a.mode === 'live' ? a.mode : undefined;
       openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined, mode: m });
-      if (U.lo.on) { if (C.can('lo.card', { card: 'studios' })) C.exec('lo.card', { card: 'studios' }); }
-      else if (C.can('go.studios', {})) C.exec('go.studios', {});
+      if (C.can('go.studios', {})) C.exec('go.studios', {});
       Host.say(m === 'code' ? 'LIVE SPL PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
     } },
   { id: 'sdk.builder.close', args: {}, label: 'LEAVE', icon: 'left', tip: 'Exit Studio Builder back to Stellate Studios',

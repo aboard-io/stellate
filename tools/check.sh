@@ -4,7 +4,7 @@
 # (Day to day: node tools/test.mjs, CLAUDE.md. This is for a change to the engine and the builds.)
 #   zsh tools/check.sh quick     what the change can affect (CHANGED_FROM=<rev>, default HEAD: the uncommitted work)
 #   zsh tools/check.sh full      before a release: both builds, every test, the fuzzers for a while each (FUZZ_SECONDS),
-#                                the UI's walks long and on a new seed (SEED, FUZZ); failures and replays in build/full/
+#                                failures and replays in build/full/ (SEED)
 #
 # One step at a time; ctest runs each step's tests across the cores (the slow programs are split into parts for it).
 # The CPU-time tests (s88sound, s88smarteq, s88smartmix, s88budget) always run alone.
@@ -59,19 +59,18 @@ typecheck() { # TypeScript's checker over the JS that tsconfig.json lists (npm i
   node "$TSC" -p tsconfig.worklet.json 2>&1 | head -20
   [ ${pipestatus[1]} = 0 ] || fail "types (tsc -p tsconfig.worklet.json: the AudioWorklet's scope)"
   node tools/cache_tags.mjs || fail "a file loaded as name.js?N changed and its tag did not (tools/cache_tags.mjs)"
-  node tools/tsc_ui.mjs || fail "a new type error in the screen (tsconfig.ui.json, tools/tsc-ui-baseline.txt)"
-  node tools/import_icon_pack.mjs --check || fail "ui/os/toolkit/iconpack.js is not what tools/icons/chunky makes"
-  node tools/make_icon_svgs.mjs --check || fail "an icon without its SVG, or ui/os/toolkit/iconsvg.js not what tools/icons/svg makes"
+  node tools/tsc_ui.mjs || fail "a new type error in the Studio (tsconfig.ui.json, tools/tsc-ui-baseline.txt)"
+  node tools/make_icon_svgs.mjs --check || fail "ui/kit/iconsvg.js is not what tools/icons/svg makes"
 }
-core_test() { # the core alone: no toolkit, no canvas, no DOM (tests/core.test.mjs, spec 48)
-  node tools/os_packages.mjs --check || fail "DMAOS's packages: a file, a load order or a boundary off the map (ui/os/packages.json, ui/os/README.md)"
+core_test() { # the core alone: no DOM (tests/core.test.mjs, spec 48)
+  node tools/os_packages.mjs --check || fail "the command layer's packages: a file, a load order or a boundary off the map (ui/os/packages.json, ui/os/README.md)"
   step "the core, headless"
   node tests/core.test.mjs 2>&1 | grep -v '^ok'
-  [ ${pipestatus[1]} = 0 ] || fail "the core does not run without the screen (tests/core.test.mjs)"
+  [ ${pipestatus[1]} = 0 ] || fail "the core does not run on its own (tests/core.test.mjs)"
 }
-ui_tests() { # ui_tests [env...]
-  step "UI ($*)"
-  env "$@" node tests/ui/run.js 2>&1 | grep -E "^FAIL|passed|HARNESS|^     " | grep -v "walked\|QUICK" | head -30
+command_tests() {
+  step "commands"
+  node tests/commands/run.js 2>&1 | grep -E "^FAIL|passed|HARNESS|^     " | head -30
   [ ${pipestatus[1]} = 0 ] || FAILED=1
 }
 
@@ -82,7 +81,7 @@ quick)
   has() { echo "$CH" | grep -qE "$1"; }
   echo "changed: $(echo "$CH" | grep -c .) files"
   ENGINE=0; has '^(src/stellate88/|wasm/|tests/[^/]+\.(cpp|h)$|CMakeLists.txt)' && ENGINE=1
-  UI=0;     has '^(ui/|tests/ui/|tsconfig[.a-z]*json|tools/icons/|tools/cache)' && UI=1
+  UI=0;     has '^(ui/|tests/commands/|tsconfig[.a-z]*json|tools/icons/|tools/cache)' && UI=1
   SONGS=0;  has '^(src/stellate88/|ui/presets/|ui/songs/|tools/make_songs|tools/levels.json|tools/genres|tools/presets|ui/spl/presets|ui/os/band)' && SONGS=1
   echo "engine=$ENGINE ui=$UI songs=$SONGS"
   [ $ENGINE = 1 ] && build_all
@@ -91,7 +90,7 @@ quick)
     step ctest; ctest_run -j "$CPUS" -E "$TIMED"
     has '^src/stellate88/(Synth|Voice|Speech|Fx|FxPack|Insert|Mix|SmartMix|SmartEq|Reverb|Process|Engine)' && timed_alone
   elif [ $UI = 1 ]; then
-    step "ctest (the bridge and the native screen only)"; ctest_run -j 4 -R '^(s88wasm|s88bridge|s88native.*)$'
+    step "ctest (the bridge only)"; ctest_run -j 4 -R '^(s88wasm|s88bridge)$'
   fi
   [ $UI = 1 ] && typecheck
   [ $UI = 1 ] && core_test
@@ -122,12 +121,7 @@ full)
     echo "(no build-fuzz: tests/fuzz/fuzz.cmake says how to make it; the fuzzers are skipped)"
   fi
   core_test
-  ui_tests WALK=1 QUICK=0 SEED="$SEED" FUZZ=${FUZZ:-5000} > >(tee "$OUT/ui.log")
-  # LO-RES by touch at three phone sizes each way (with the scripted touch tests, which reach what a walk can't) (on its side 320, 400, 433 wide; upright 480, 560, 640 high)
-  for g in "LO_W=320" "LO_W=400" "LO_W=433" "LO_H=480" "LO_H=560" "LO_H=640"; do
-    step "the LO-RES touch walk ($g)"
-    env QUICK=0 SEED="$SEED" "$g" node tests/ui/run.js "/^lo-res:|LO-RES walk, by touch/" > "$OUT/ui-$g.log" 2>&1 && tail -1 "$OUT/ui-$g.log" || { tail -20 "$OUT/ui-$g.log"; FAILED=1; }
-  done
+  command_tests
   ;;
 *) echo "usage: zsh tools/check.sh quick|full"; exit 2 ;;
 esac

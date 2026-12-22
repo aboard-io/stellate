@@ -286,7 +286,7 @@ M.onStatus = st => { if (prevStatus) prevStatus(st); if (!hearing.which) return;
 /** the page the notes are on, the line's track in front, the roll at its notes (on LO-RES, zoomed so the whole cantus fits) @param {string} which */
 const show = which => {
   const [ct, lt] = pair(which); C.exec('track.select', { t: lt });
-  if (!U.lo?.on && U.console.open) C.exec('console.open',{});
+  if (U.console.open) C.exec('console.open',{});
   U.course.staffTouch = false;
   if (CO) {
     U.course.demoAt=Host.now();
@@ -294,18 +294,10 @@ const show = which => {
       U.roll.tool=0;
       const species=ph()?.check;
       const duration=ph()?.guide?.duration;
-      if (U.lo?.on) U.lo.len=duration?Math.log2(duration):species===3?1:species===2?2:3;
     }
   }
   U.course.shown = which; U.course.open = 0; U.course.target = null;
-  if (U.lo?.on) {
-    Host.say(''); // The phase announcement would cover the course strip.
-    if (C.get('lo.tab')) C.exec('lo.tab', { tab: 'notes' });
-    if (C.get('lo.view')) C.exec('lo.view',{page:'notes',v:'grid'});
-    U.lo.sy = -1; U.lo.sx = 0; U.lo.fit = 1;
-    if (CO?.name==='drums') { U.lo.page=0; U.lo.dtool=0; U.pad=0; }
-  }
-  else if (C.get('go.notes')) C.exec('go.notes', {});
+  if (C.get('go.notes')) C.exec('go.notes', {});
   const ns = notesOf(ct).concat(notesOf(lt)); if (ns.length) { const lo = Math.min(...ns.map(x => x.n)); U.roll.scroll = Math.max(0, lo - 3); }
   if (which==='task' && CO?.name==='bass') U.roll.scroll=26;
   if (which==='task' && CO?.name==='harmony') U.roll.scroll=40;
@@ -338,7 +330,7 @@ A.courseGuide=()=>{
   if (!CO || !p || running || U.page!=='notes' || U.course.shown!=='task') return null;
   const [ct,lt]=pair('task');
   if (U.track!==lt && U.track!==ct) return null;
-  const key=CO.name+'|'+CO.at+'|'+pickNow()+'|'+U.lo?.on+'|'+fingerprint();
+  const key=CO.name+'|'+CO.at+'|'+pickNow()+'|'+fingerprint();
   if (guide && key===guideKey) return guide;
   if (p.guide) {
     guideKey=key;
@@ -366,7 +358,6 @@ A.courseGuide=()=>{
     const length=p.unit/(p.check===3?4:p.check===2?2:1);
     text=p.check===4?'Leave 4 steps empty. Start at step 5 and hold for 8 steps.'
       : p.check===5?'Join short and long notes without gaps. Hold the final note for 8 steps.'
-      : U.lo?.on?'Tap above the first cello note. Use LEN '+length+' for each oboe note.'
       : 'Draw above the first cello note. Drag right for '+length+' steps.';
   }
   else if (issue) text='Step '+(issue.at+1)+'. '+explain(issue);
@@ -544,7 +535,7 @@ C.defs('global', [
       delete kept[String(a.name)]; keep(); Host.say('FORGOT ' + UP(a) + ': IT STARTS AGAIN AT ITS FIRST PHASE'); } },
   { id: 'course.map', args: {}, label: 'MAP', icon: 'studyMap', tip: 'Choose a phase and cantus. Check marks show the exercises you have passed.',
     when: hasMap, whyNot: () => 'Open Counterpoint first', needs: () => hasMap() ? null : ['course.open', {name:'counterpoint'}], gen: () => ({}),
-    run: () => { if (!CO) return; U.course.open = 1; CO.map = !CO.map; if (CO.map && U.lo?.scr) delete U.lo.scr['course.map.rows']; } },
+    run: () => { if (!CO) return; U.course.open = 1; CO.map = !CO.map; } },
   { id: 'course.visit', args: { phase: 'int', cantus: 'int' }, label: 'VISIT', icon: 'mCOURSE',
     tip: (c,a) => (CO?.phases[a.phase-1]?.title || 'Phase '+a.phase) + ', cantus ' + a.cantus + '. Return here to continue your line.',
     when: (c,a) => validVisit(a), whyNot: () => hasMap() ? 'Choose a phase and cantus from the map' : 'Open Counterpoint first',
@@ -588,14 +579,11 @@ C.defs('global', [
     whyNot: () => 'Check your line first and choose a numbered mark',
     run: (c,a) => {
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
-      if (U.lo) delete U.lo.scr['course.words'];
     } },
   { id: 'course.staff', args: {}, label: 'STAFF', icon:'chord', tip: 'Switch between reading both voices and editing the notes',
     when: () => !!A.courseScore(), gen: () => ({}),
     run: () => {
-      if (!U.lo.on) { U.course.lanes = !U.course.lanes; return; }
-      U.course.staffTouch = !U.course.staffTouch;
-      if (!U.course.staffTouch && U.course.target) U.course.target.pending=true;
+      U.course.lanes = !U.course.lanes;
     } },
   { id: 'course.read', args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),

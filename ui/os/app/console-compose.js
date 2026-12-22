@@ -262,7 +262,7 @@ function move(k) {
 }
 /** a line of notes written into the span (the selection, or from the cursor as long as the line) @param {string} src @param {string} line */
 async function write(src, line) {
-  const w = need(); if (!w) return; if (w.drum) return K.err('A DRUM TRACK: ITS HITS ON NOTES OR LO-RES FOR NOW');
+  const w = need(); if (!w) return; if (w.drum) return K.err('A DRUM TRACK: ITS HITS ARE ON NOTES');
   const c = cur(), sel = c.sel;
   /** @type {string | undefined} */ let style;
   if (isValue(src)) { const v = await phraseOf(src); if (v.error) return K.err(v.error); src = lineOf(v); style = 'notes'; } // (= x, = x | up 2: a phrase kept, moved)

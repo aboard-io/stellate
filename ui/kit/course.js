@@ -320,5 +320,5 @@ function lesson(ws, to) {
   if (to > 0) { S().at[id] = Math.floor(to) - 1; keep(); }
   return S().at[id] > 0 ? [S().at[id] + 1] : [];
 }
-root.S88Course = { mount, lesson, sentence, COURSES };
+root.S88Course = { mount, lesson, sentence, noteBoard, COURSES };
 })(typeof window !== 'undefined' ? window : globalThis);

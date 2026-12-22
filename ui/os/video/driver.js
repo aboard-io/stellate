@@ -369,7 +369,7 @@ const push = (/** @type {Song} */ s0) => {
   // Audition a splice on its actual two scenes. Pause at the midpoint
   // when the wipe finishes so the edge remains visible while editing.
   const ui=vid.ui();
-  const selected=U.page==='vid' && (U.lo?.on?U.lo.view.vid==='wipes':vid.VIEWS[ui.view]==='WIPES') && !playing() &&
+  const selected=U.page==='vid' && (vid.VIEWS[ui.view]==='WIPES') && !playing() &&
     !vid.override && vid.exportStep==null ? vid.cues(s)[ui.cue] : null;
   const span=selected?.join && selected.do==='WIPE IN' ? Math.min(selected.beats,vid.joinLimit(s,selected))*4 : 0;
   const inspect=span && selected ? selected : null;
@@ -622,7 +622,6 @@ vid.startPreview=(scene,trial,mix=!!loop?.mix)=>{
         loop.mix={...loop.scene.target};
         loop.start=loop.mix.bar*16;
         const block=vid.layerBlock(draft,loop.mix.ch);
-        if (U.lo?.on && block) Host.say('Layer '+(loop.mix.ch+1)+' '+block.label.toLowerCase());
         loop.draft=draft;
         return;
       }
@@ -718,7 +717,7 @@ vid.background = (/** @type {number} */ now) => {
     const ui=vid.ui(), stopped=window.S88App.chart().state==='STOPPED' && !playing();
     if (stopped) delete ui.scrubStopping;
     // The picture editors keep a proposed cut without scrubbing their own canvas.
-    const view=U.lo?.on ? U.lo.view.vid?.toUpperCase() : vid.VIEWS[ui.view];
+    const view=vid.VIEWS[ui.view];
     const editor=view==='PAINT' || view==='MOTION' || view==='SOLID';
     if (U.page!=='vid' || (!vid.timelineVisible() && !editor) || vid.override || (!stopped && !ui.scrubStopping)) {
       delete ui.scrub;

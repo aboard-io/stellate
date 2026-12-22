@@ -2,10 +2,10 @@
 # Bakes the VSE-88's TYPE CARTRIDGE 1 (docs/STELLATE88.md 43.13): src/vse88/VseCartData.inc (checked in, so a build
 # needs neither the outlines nor the tool) from eight OFL outlines in tools/fonts, the station-ident families of 1988,
 # each at 64 pixels, the same way as the type ROM (tools/bake_vse_fonts.sh).
-#   tools/bake_vse_cart.sh      (needs stb_truetype: a configured build dir with build/_deps/stb-src, or STB=path)
+#   tools/bake_vse_cart.sh      (needs stb_truetype.h: STB=the folder it is in)
 set -e
 cd "$(dirname "$0")/.."
-STB=${STB:-build/_deps/stb-src}
+STB=${STB:?the folder stb_truetype.h is in}
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 c++ -std=c++17 -O2 -I "$STB" tools/vse_fontbake.cpp -o "$TMP/vse_fontbake"

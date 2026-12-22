@@ -9,7 +9,7 @@ const U = window.S88State.U;
 const St = window.S88State;
 const P64 = window.S88PNG;
 const A = window.S88App, C = window.S88C;
-const vid = A.vid = /** @type {VidApi} */ ({}); // (filled in below, and by os/hires/vid.js)
+const vid = A.vid = /** @type {VidApi} */ ({}); // (filled in below, and by os/video/driver.js)
 // ======================================================================= the song's video (spec 43.5, 43.8)
 vid.GENS = ['BARS', 'PLASMA', 'CYCLE', 'TUNNEL', 'STARS', 'NOISE', 'CUBE', 'WORDS', 'CLIP', 'GRID', 'SWOOP', 'GLOBE', 'FLARE', 'LASER', 'USER'];
 // WORDS's type (43.10): the font from the chip's type ROM (the first four) or TYPE CARTRIDGE 1 (43.13: the next
@@ -757,10 +757,7 @@ vid.playing = playing;
 vid.pos = posNow;
 // The ruler inspects the song clock without moving the audio transport or Blocks.
 vid.timelineVisible = () => {
-  if (!U.lo?.on) return vid.VIEWS[vid.ui().view]==='TIMELINE';
-  const view=U.lo.view.vid;
-  // Layer and Clip Details share the sequence ruler and linked clip selection.
-  return !view || view==='sequence' || view==='chan' || view==='cues';
+  return vid.VIEWS[vid.ui().view]==='TIMELINE';
 };
 vid.previewStep = () => {
   const ui = U.vid;

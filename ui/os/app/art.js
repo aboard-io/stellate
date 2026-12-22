@@ -139,7 +139,7 @@ ART.putPhoto = async (slot, p) => {
 // ======================================================================= the commands
 const NO_ROOM = 'The clip memory is full. Empty a slot first';
 // a view of VID shown, on both screens (HI-RES's right-hand panel; LO-RES's view of VID, its key the view's name)
-const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); const lo = /** @type {any} */ (window.S88State.U).lo; if (lo && lo.view) lo.view.vid = name.toLowerCase(); };
+const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [
   { id: 'vid.libKind', args: { value: 'int' }, label: 'LIBRARY', noIcon: 'a choice', tip: 'Show films, clip art or photos', get: () => ART.kind(), opts: () => ART.KINDS.slice(),

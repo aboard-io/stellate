@@ -147,9 +147,9 @@ export function loadProjectContext(rootDir) {
     if (phMatch) for (const m of phMatch[1].matchAll(/([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*\[/g)) effectOps.add(m[1]);
   }
 
-  // Valid icon names from ui/os/toolkit/iconsvg.js
+  // Valid icon names from ui/kit/iconsvg.js
   const icons = new Set();
-  const svgJs = path.join(rootDir, 'ui/os/toolkit/iconsvg.js');
+  const svgJs = path.join(rootDir, 'ui/kit/iconsvg.js');
   if (fs.existsSync(svgJs)) {
     const src = fs.readFileSync(svgJs, 'utf8');
     const im = /icons:\s*(\{[\s\S]*?\}),\s*pointers:/.exec(src);

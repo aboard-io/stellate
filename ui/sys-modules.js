@@ -710,9 +710,8 @@ function mountEarTrainer(stage, host) {
   paint();
 }
 
-// the machine's drawn icons (os/toolkit/iconsvg.js), read when the chapter that shows them opens
-let iconsWait = null;
-const iconSvgs = () => iconsWait || (iconsWait = fetch('os/toolkit/iconsvg.js').then(r => r.text()).then(t => { const box = { S88G: {} }; new Function('window', t)(box); return box.S88G.SVG; }).catch(() => null));
+// the drawn icons as they are filed, for the chapter that shows them
+const iconSvgs = () => root.S88Icons.set().catch(() => null);
 function iconSvg(set, name) {
   const e = set && set.icons && set.icons[name];
   if (!e) return '';

@@ -3,7 +3,7 @@
 // Closed-loop verification tool for humans and LLM agents authoring `use "sdk"` studios.
 //
 // Usage:
-//   node tools/sdk_verify.mjs <file.spl>           Verify one SPL studio (parse, schema, PIXEL/MODERN/LO-RES lints)
+//   node tools/sdk_verify.mjs <file.spl>           Verify one SPL studio (it parses, fits the schema, opens and runs)
 //   node tools/sdk_verify.mjs --all                Verify every `use "sdk"` studio in ui/spl/studios/
 //   node tools/sdk_verify.mjs --spec               Print the live single-page LLM SDK prompt specification
 //   node tools/sdk_verify.mjs --json <file.spl>    Output machine-readable JSON diagnostics for agent loops
@@ -25,16 +25,12 @@ if (!wantSpec && !wantAll && !files.length) {
   process.exit(0);
 }
 
-const { boot } = require(join(ROOT, 'tests/ui/harness.js'));
+const { boot } = require(join(ROOT, 'tests/headless.js'));
 const H = boot();
 await H.ready;
 
 const A = globalThis.window.S88App;
 const C = globalThis.window.S88C;
-const G = globalThis.window.S88G;
-const K = globalThis.window.S88K;
-const V = globalThis.window.S88V;
-const U = globalThis.window.S88State.U;
 
 if (wantSpec) {
   process.stdout.write(A.sdk.llmSpec() + '\n');
@@ -49,20 +45,12 @@ const targets = wantAll
   : files.map(f => resolve(process.cwd(), f));
 
 const settle = async () => { for (let i = 0; i < 6; ++i) await Promise.resolve(); };
-const collectLints = () => {
-  const lint = [...K.lint.entries()].map(([k, v]) => k + ':' + v.text);
-  const ov = [...K.overlapCheck()];
-  const bnd = K.boundsCheck ? [...K.boundsCheck()] : [];
-  const txt = K.textCheck ? [...K.textCheck(H.texts || [], K.hits || [])] : [];
-  return { lint, overlap: ov, bounds: bnd, text: txt, total: lint.length + ov.length + bnd.length + txt.length };
-};
-
 const reports = [];
 let failed = 0;
 
 for (const fp of targets) {
   const src = readFileSync(fp, 'utf8');
-  const rep = { file: fp.replace(ROOT + '/', ''), ok: true, parseError: null, schemaErrors: [], lints: {} };
+  const rep = { file: fp.replace(ROOT + '/', ''), ok: true, parseError: null, schemaErrors: [] };
   let room = null;
   try {
     room = await A.readRoom(src);
@@ -80,17 +68,6 @@ for (const fp of targets) {
     try {
       id = await A.roomRun(src);
       await settle();
-      for (const look of ['pixel', 'smooth']) {
-        G.setLook(look, false);
-        H.frames(2);
-        const l = collectLints();
-        if (l.total) { rep.ok = false; rep.lints[look] = l; }
-      }
-      C.exec('view.lores', { on: 1 });
-      H.frames(2);
-      const lo = collectLints();
-      if (lo.total) { rep.ok = false; rep.lints.lores = lo; }
-      C.exec('view.lores', { on: 0 });
       if (A.room && A.room()) C.exec('room.leave');
       await settle();
     } catch (e) {
@@ -98,8 +75,6 @@ for (const fp of targets) {
       rep.parseError = String((e && e.message) || e);
     } finally {
       if (id && A.roomDropMine) A.roomDropMine(id);
-      if (U.lo.on) C.exec('view.lores', { on: 0 });
-      H.frames(1);
     }
   }
   if (!rep.ok) failed++;
@@ -113,9 +88,6 @@ if (wantJson) {
     console.log((r.ok ? 'OK   ' : 'FAIL ') + r.file);
     if (r.parseError) console.log('     parse: ' + r.parseError);
     for (const e of r.schemaErrors) console.log('     schema ' + e.path + ': ' + e.message);
-    for (const [mode, l] of Object.entries(r.lints)) {
-      console.log('     lint(' + mode + '): ' + JSON.stringify(l));
-    }
   }
   console.log('\nsdk_verify: ' + (reports.length - failed) + ' of ' + reports.length + ' studio(s) verified');
 }

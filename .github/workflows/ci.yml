@@ -46,7 +46,7 @@ jobs:
       - name: Configure headless engine (-DS88_WERROR=ON)
         run: >
           cmake -S . -B build-ci -G Ninja
-          -DS88_PLUGINS=OFF -DS88_NATIVE=OFF -DS88_WERROR=ON -DCMAKE_BUILD_TYPE=Release
+          -DS88_PLUGINS=OFF -DS88_WERROR=ON -DCMAKE_BUILD_TYPE=Release
       - name: Build DSP, RT, round-trip, and core engine tests
         run: >
           cmake --build build-ci --target

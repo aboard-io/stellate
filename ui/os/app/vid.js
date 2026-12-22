@@ -149,8 +149,7 @@ vid.previewScenes=(s,limit=Infinity)=>{
 };
 /** @param {string} kind */
 function showEditor(kind) {
-  if (U.lo?.on) C.exec('lo.view',{page:'vid',v:kind.toLowerCase()});
-  else C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
+  C.exec('vid.view',{value:vid.VIEWS.indexOf(kind)});
 }
 // Keep the proposed cut while the artist goes back to the canvas.
 vid.editPreview=({slot,target})=>{
@@ -469,7 +468,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
           a.value>0 && a.value<=A.clipTools.length && (a.before==null || a.before===0 || a.before===1);
       if (a.generator!=null) return a.slot==null && !!vid.of(c.s).generators?.[a.generator];
       if (a.slot!=null) return !!vid.sceneChoice(c.s,a.slot);
-      return !!vid.loopPreview() || (!U.lo?.on && vid.VIEWS[vid.ui().view]==='TIMELINE');
+      return !!vid.loopPreview() || (vid.VIEWS[vid.ui().view]==='TIMELINE');
     },
     whyNot:'Stop playback to preview a scene in Video',gen:()=>null,
     run:(c,a)=>{
@@ -742,7 +741,7 @@ C.defs('vid', selects(NUMS.map(n => { const d = Object.assign({}, n); delete d.r
   { id: 'vid.clipPick', args: { slot: 'int' }, label: 'CLIP SLOT', noIcon: 'its name', tip: (c, a) => 'Clip slot ' + ((a.slot | 0) + 1) + ': its name, note and source below', on: (c, a) => (vid.ui().clip | 0) === (a.slot | 0),
     gen: (c, r) => ({ slot: rnd(r, 8) }), run: (c, a) => { const k = Host.clamp(a.slot | 0, 0, 7); vid.ui().clip = k; /** @type {any} */ (vid.ui()).libHand = vid.clips(c.s)[k] ? 0 : 1; } },
   { id: 'vid.clipFill', args: { slot: 'int' }, label: 'FROM THE LIBRARY', short: 'LIBRARY', icon: 'open', tip: (c, a) => 'Choose a film for clip slot ' + ((a.slot | 0) + 1), gen: (c, r) => ({ slot: rnd(r, 8) }),
-    run: (c, a) => { const u = /** @type {any} */ (vid.ui()); u.clip = Host.clamp(a.slot | 0, 0, 7); u.libHand = 1; u.view = vid.VIEWS.indexOf('LIBRARY'); const lo = { page: 'vid', v: 'library' }; if (C.get('lo.view') && C.can('lo.view', lo)) C.exec('lo.view', lo); } },
+    run: (c, a) => { const u = /** @type {any} */ (vid.ui()); u.clip = Host.clamp(a.slot | 0, 0, 7); u.libHand = 1; u.view = vid.VIEWS.indexOf('LIBRARY'); } },
   clipText('vid.clipName', 'name', 'NAME', 'The clip\'s name, as its slot shows it'),
   clipText('vid.clipNote', 'note', 'NOTE', 'What the clip is, in your words'),
   clipText('vid.clipTitle', 'title', 'TITLE', 'The film it came from'),

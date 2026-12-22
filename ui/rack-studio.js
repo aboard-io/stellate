@@ -534,5 +534,23 @@ function mountRoom(container, id, host) {
   mountRack(id);
 }
 
-root.S88RackStudio = { dialFor, pictureOf, cabinetsOf, mount, mountRoom, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); LP().stop(); } };
+// ======================================================================= the same panels on another page
+// (a lesson's rack, ui/lesson-views-rack.js: a song of its own. What this page holds is put back after each.)
+function lend(mine, work) {
+  const was = {}; for (const k of ['el', 'types', 'worn', 'graph', 'rack3', 'lamps', 'pick', 'sel', 'scale']) was[k] = state[k];
+  Object.assign(state, { pick: null, sel: '' }, mine);
+  try { return work(); } finally { Object.assign(state, was); }
+}
+/** GRAPH's modules in their rows: { html, rack, types, lamps } */
+const panels = graph => {
+  const rack = R().rackOf(graph), types = new Map(graph.nodes.map(n => [n.id, n.type])), first = rack.modules.find(m => m.face) || {}, rows = [];
+  for (const m of rack.modules) { if (!m.face) m.like = first.face || ''; if (!m.jacks.length && !m.knobs.length) continue; const r = m.name === 'OUT' && !m.face ? Math.max(0, rows.length - 1) : m.row || 0; (rows[r] = rows[r] || []).push(m); }
+  const lamps = LP().list(rack.modules.filter(m => m.jacks.length), graph), style = m => (/^west/.test((m.face ? m : first).face || '') ? 'west' : 'east');
+  return { rack, types, lamps, html: lend({ graph, types, rack3: rack, lamps }, () => [...rows].map((list, r) => `<div class="rk-rail" data-rk-row="${r}">${(list || []).map(m => panelHtml(m, R().lookOf(graph, style(m)))).join('')}</div>`).join('')) };
+};
+/** RACK's cables hung in EL's .rk-case, which is drawn at SCALE; PICK, the one in hand */
+const hangIn = (el, rack, scale, pick) => lend({ el, rack3: rack, scale, pick: pick || null }, hang);
+const sayJack = (rack, m, j) => lend({ rack3: rack }, () => jackSay(m, j));
+
+root.S88RackStudio = { ready, panels, hangIn, sayJack, cablePath, reading, dialFor, pictureOf, cabinetsOf, mount, mountRoom, rackOfRoom, mountRack, layout, carries, state, H, BODY, stopAll: () => { finishTurn(); letGo(); LP().stop(); } };
 })(typeof window !== 'undefined' ? window : globalThis);

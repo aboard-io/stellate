@@ -66,7 +66,7 @@ const host = {
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));
     },
-    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op, lores: !!(U.lo && U.lo.on), tab: U.lo ? U.lo.tab : '' }; },
+    get clip(){ return A.vid.clipValues(M.song); }, section: U.arrange.at | 0, track: U.track, pattern: A.patternIndex(U.track), pad: U.pad | 0, page: U.page, op: U.op }; },
   lib: async name => {
     // Import a factory effect as a function, retaining the original block for editing.
     // Restrict the generated identifier to factory filenames we actually ship.
@@ -190,8 +190,7 @@ function startVoiceTest() {
   const ok=window.S88L.streamTest(size=>{
     if (session!==id) return null;
     const v=test.voice;
-    if (!v || (tool===SCRIPT && v!==source) || slot!==U.design.prog || tool!==U.design.tool || U.page!=='design' ||
-        U.lo?.on || Host.hidden() ||
+    if (!v || (tool===SCRIPT && v!==source) || slot!==U.design.prog || tool!==U.design.tool || U.page!=='design' || Host.hidden() ||
         (!test.loop && age>=testRate)) {test.stop();return null;}
     if (prior!==v.program) {
       prior=v.program;
@@ -232,7 +231,7 @@ function startTest() {
     const d=test.draft;
     if (id!==session) return null;
     if (!d || d.design!==first.design ||
-        U.page!=='design' || U.lo?.on || Host.hidden() ||
+        U.page!=='design' || Host.hidden() ||
         (!test.loop && elapsed>=first.dry.length)) {test.stop();return null;}
     let prior=null;
     if (d.read!==read) {
@@ -730,10 +729,7 @@ async function showVideo() {
   if (!vid.ready()) await vid.load();
   if (page!==U.page || !A.hasSavedVideo() || saved!==savedVideo || vid.playing() || vid.override || A.render?.job) return;
   if (!vid.ready()) return Host.say('The video chip is unavailable.');
-  if (U.lo?.on) {
-    C.exec('lo.card',{card:'vid'});
-    C.exec('lo.view',{page:'vid',v:'sequence'});
-  } else C.exec('go.vid',{});
+  C.exec('go.vid',{});
   if (U.page!=='vid') return;
   const ui=vid.ui(), {generator,slot}=saved.scene;
   const links=vid.appearances(M.song,slot??-1,generator);
@@ -793,7 +789,7 @@ A.studioFields={
   guide:'Try variation() for a guided lesson in Sections',
   hints:'Short instructions for drums, start, song, cycles, bass and note',
   recordLabel:'Record button text, up to 14 characters',
-  start:'What the parts play when HI-RES opens the studio. Use startpart(track, notes).'
+  start:'What the parts play when the studio opens. Use startpart(track, notes).'
 };
 for (const [name,rule] of Object.entries(A.studioControls)) {
   const count=rule.max===1?'1':'1 to '+rule.max;
@@ -1449,7 +1445,7 @@ const names = /** @type {Record<string,string>} */ ({
   'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':'Genre sections',
   'design.genre.var':'Genre variations','design.genre':'Genre','design.block':'Blocks',
   'voice.own':'Custom voice', sel:'Selection', env:'Envelope', op:'Operator', mod:'Modulation',
-  drv:'Driver', 'drv.row':'Driver rows', lo:'Small display', 'lo.drv':'Small display driver',
+  drv:'Driver', 'drv.row':'Driver rows',
   aud:'Audition', fx:'Effects', sub:'Sub', lfo:'LFO', fm:'FM', midi:'MIDI'
 });
 const commandTopics = /** @type {Map<string,ScriptTopic>} */ (new Map());
@@ -2149,9 +2145,6 @@ C.defs('global', [
       const edit=A.pixelEdit();
       if (edit) return Host.say('Updated channel '+(edit.ch+1));
       const program = A.splBuilt();
-      if (A.scriptPanel() && U.lo?.on && U.lo.tab === 'more' && U.lo.card === 'script') return A.showTouchPanel();
-      // Touch already shows the design and target below the source.
-      if (program && U.lo?.on && U.lo.card === 'script') return;
       if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
       Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
     }) },
@@ -2170,10 +2163,10 @@ C.defs('global', [
         if (o.ok && (a.preview || o.path.startsWith('effects/')) && A.effectPlan(o.src)) {
           // The touch editor has its own inline Preview hint. A toast here
           // would cover the very controls it asks the player to try.
-          if (a.preview || !U.lo?.on) C.exec('spl.effect',{});
+          C.exec('spl.effect',{});
           return null;
         }
-        if (o.ok && A.voiceScript(o.src) && (a.preview || (!U.lo?.on && o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
+        if (o.ok && A.voiceScript(o.src) && (a.preview || (o.path.startsWith('voices/')))) { await C.exec('spl.voice',{}); return null; }
         if (o.ok && (A.backdropEdit() || pixelTarget() || ((a.preview || o.path.startsWith('backdrops/')) && (A.pictureScript(o.src) || A.pixelPlan(o.src))))) {
           await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
           return null;

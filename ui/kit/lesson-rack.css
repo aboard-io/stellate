@@ -1,1 +1,92 @@
-/* */
+/* The rack lessons (ui/lesson-views-rack.js): the rack, the lesson's knobs, the sequencer. The panels are SYS > RACK's own
+   (rack-studio.css, kit/rack.css). The knobs are at the right of what the lesson is about: the rack, or the sequencer. */
+.lrk { container: lrk / inline-size; isolation: isolate; min-width: 0; align-self: start; }
+.lrk [hidden] { display: none; }
+.lrk-in { display: grid; grid-template: "find find" "rack knobs" "seq seq" "tools tools" / minmax(0, 1fr) auto; gap: 12px 16px; align-items: start; }
+.lrk.is-line .lrk-in { grid-template-areas: "find find" "seq knobs" "rack rack" "tools tools"; }
+
+.lrk-top { grid-area: find; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+.lrk-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
+.lrk-find-lbl { font-weight: 600; }
+.lrk-want { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lrk-want.is-done { color: var(--mut); }
+.lrk-want.is-done .lrk-to { border-color: var(--green); }
+.lrk-to { min-height: 30px; padding: 0 10px; border: var(--b2); background: var(--surf); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
+.lrk-to:hover { background: var(--rec); }
+
+.lrk-rackbox { grid-area: rack; min-width: 0; }
+.lrk-hand { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 32px; font-size: 13px; color: var(--mut); }
+.lrk-rack { height: auto; }
+.lrk-rack .rk-view { max-height: max(420px, calc(100vh - 430px)); overscroll-behavior: contain; }
+.lrk-rack .rk-title { box-sizing: border-box; display: grid; place-items: center; cursor: default; touch-action: auto; }
+/* (amber inside black: seen on the black panels and on the cream) */
+.lrk-rack .rk-jack.is-asked i { box-shadow: 0 0 0 4px #ffb800, 0 0 0 6px #000000; }
+.lrk-rack .rk-jack.is-shown i { box-shadow: 0 0 0 5px #6ee7a8, 0 0 0 7px #000000; }
+.lrk-rack .hw-ctl.is-asked { outline: 3px solid #ffb800; box-shadow: 0 0 0 5px #000000; }
+.lrk-rack .hw-ctl.is-shown { outline: 3px solid #6ee7a8; box-shadow: 0 0 0 5px #000000; }
+@keyframes lrk-found { 0%, 60% { background: rgba(255, 184, 0, 0.55); } 100% { background: transparent; } }
+.is-found { animation: lrk-found 1.2s; }
+
+.lrk-knobs { grid-area: knobs; padding: 10px; background: var(--rec); }
+.lrk-dials { display: grid; grid-template-columns: repeat(2, 88px); gap: 10px 6px; justify-items: center; margin-top: 8px; }
+.is-line .lrk-dials { grid-template-columns: repeat(3, 88px); }
+.lrk-knob { box-sizing: border-box; min-width: 84px; padding: 4px 2px; }
+.lrk-knob.is-asked { outline: 3px solid var(--amber); }
+.lrk-knob.is-shown { outline: 3px solid var(--green); }
+
+.lrk-seq { grid-area: seq; display: grid; gap: 10px; min-width: 0; justify-items: start; }
+.lrk-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; width: 100%; }
+.lrk-step { display: grid; gap: 4px; padding: 3px; background: var(--rec); border-top: 3px solid transparent; }
+.lrk-step.is-beat { border-top-color: var(--mut); }
+.lrk-n { justify-self: center; font: 600 11px/16px var(--mono); color: var(--mut); }
+.lrk-step button { min-width: 0; padding: 0; border: 1px solid var(--mut); background: var(--surf); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
+.lrk-step .lrk-note { height: 44px; font-size: 14px; color: var(--mut); }
+.lrk-step .lrk-note.is-on { background: var(--ink); border-color: var(--ink); color: var(--surf); }
+.lrk-step .lrk-note.is-sel { outline: 3px solid var(--blue); outline-offset: -1px; }
+.lrk-step .lrk-sw { height: 28px; }
+.lrk-step .lrk-sw:disabled { border-color: var(--line); color: var(--mut); opacity: 0.55; cursor: default; }
+.lrk-step .lrk-sw[aria-pressed="true"] { background: var(--amber); border-color: #111; color: #111; }
+.lrk-step.is-now { background: var(--amber); }
+.lrk-step.is-now .lrk-n { color: #111; }
+.lrk-step.is-shown, .lrk-hit.is-shown { outline: 3px solid var(--green); }
+.lrk-pitchbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.lrk-pitch { min-width: 13em; font-size: 13px; }
+.lrk-pitches { display: flex; flex-wrap: wrap; gap: 4px; }
+.lrk-key { min-width: 40px; height: 36px; padding: 0 4px; border: 1px solid var(--mut); background: var(--surf); color: var(--ink); font: 600 13px var(--sans); cursor: pointer; }
+.lrk-key.is-root { background: var(--amber); border-color: #111; color: #111; }
+.lrk-key[aria-pressed="true"] { outline: 3px solid var(--blue); outline-offset: -1px; }
+.lrk-key:disabled { opacity: 0.55; cursor: default; }
+
+.lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 4px; }
+.lrk-half { display: grid; grid-template-columns: 44px repeat(8, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.lrk-half:nth-child(2) { grid-template-columns: 0 repeat(8, minmax(0, 1fr)); }
+.lrk-half:nth-child(2) .lrk-drum { visibility: hidden; width: 0; overflow: hidden; }
+.lrk-drum { font: 600 13px var(--sans); }
+.lrk-n.is-now { background: var(--amber); color: #111; justify-self: stretch; text-align: center; }
+.lrk-hit { height: 44px; min-width: 0; padding: 0; border: 1px solid var(--line); background: var(--surf); cursor: pointer; }
+.lrk-hit.is-beat { background: var(--rec); border-color: var(--mut); }
+.lrk-hit:hover { border-color: var(--ink); }
+.lrk-hit.is-asked { box-shadow: inset 0 0 0 3px var(--amber); }
+.lrk-hit[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); }
+.lrk-hit.is-now[aria-pressed="true"] { background: var(--amber); border-color: #111; }
+.lrk button:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+
+.lrk-tools { grid-area: tools; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* narrow: what the lesson is about first, then the knobs, all of them in reach of a thumb */
+.lrk-want.is-big { display: none; }
+@container lrk (max-width: 900px) {
+  .lrk-in { grid-template: "find" "rack" "knobs" "seq" "tools" / minmax(0, 1fr); }
+  .lrk.is-line .lrk-in { grid-template-areas: "find" "seq" "knobs" "rack" "tools"; }
+  .lrk-dials, .is-line .lrk-dials { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); }
+  .lrk-want.is-big { display: inline-flex; }
+}
+@container lrk (max-width: 640px) {
+  .lrk-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .lrk-grid.is-drums { grid-template-columns: minmax(0, 1fr); }
+  .lrk-half, .lrk-half:nth-child(2) { grid-template-columns: 40px repeat(8, minmax(0, 1fr)); }
+  .lrk-half:nth-child(2) .lrk-drum { visibility: visible; width: auto; overflow: visible; }
+  .lrk-step .lrk-sw { height: 36px; }
+  .lrk-key { height: 44px; min-width: 44px; }
+  .lrk-to { min-height: 40px; }
+}

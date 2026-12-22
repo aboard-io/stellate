@@ -867,7 +867,7 @@ const Doc = window.S88Doc, M = window.S88;
 /** @type {{ entry: any, future: any[], song: any, track: number, pad: number, sel: any, at: number, bar: number, where: string, i: number | null, ran: boolean, still?: number } | null} */
 let HEARD = null;
 let hearGen = 0, hearEnding = false;
-const whereHear = () => U.lo && U.lo.on ? 'lo:' + U.lo.tab + ':' + (U.lo.card || '') : U.page + ':' + (U.design.tool | 0);
+const whereHear = () => U.page + ':' + (U.design.tool | 0);
 /** the song as it was before HEAR: the audition's undo step taken back, and only that */
 const hearEnd = () => {
   const h = HEARD; if (!h || hearEnding) return false;
@@ -1050,7 +1050,7 @@ C.defs('design', [
     tip: 'Its sections, chords, tunes and beats as a genre to change', gen: () => ({}),
     run: (c, a) => { const s = HEARD ? HEARD.song : M.song; let g; try { g = genreOfSong(s); } catch (e) { Host.say("Couldn't read the song: " + /** @type {Error} */ (e).message); return; }
       open(g); D().gsel = ''; D().gdirty = 1; D().gsi = (g.sections || []).length ? 0 : -1; D().gprog = 0; D().gtune = 0; D().gbeat = 0;
-      if (a.show) { if (U.lo && U.lo.on) { if (C.get('lo.card')) { C.exec('lo.tab', { tab: 'more' }); C.exec('lo.card', { card: 'genre' }); } } else { U.design.tool = 0; Host.go('design'); } }
+      if (a.show) { U.design.tool = 0; Host.go('design'); }
       const P = partsOf(/** @type {BandGenre} */ (draft()));
       Host.say(g.name + ': ' + (g.sections || []).length + ' sections, ' + P.progs.length + ' progressions, ' + P.tunes.map(l => l.length).reduce((x, y) => x + y, 0) + ' themes, ' + P.beats.length + ' drum bars'); } },
 ]);

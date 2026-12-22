@@ -14,25 +14,21 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 
-const { boot } = require(path.join(ROOT, 'tests/ui/harness.js'));
+const { boot } = require(path.join(ROOT, 'tests/headless.js'));
 const H = boot();
 await H.ready;
 
 const C = global.window.S88C;
-const V = global.window.S88V;
 const allCmds = C.all();
 const cmdIds = new Set(allCmds.map(c => c.id));
 
 // 1. DMAOS Command Graph Audit
-const VALID_SCOPES = new Set(['global', 'ui', 'lores', ...(V && V.PAGES ? V.PAGES.map(p => p.id) : [])]);
-const loTabsHi = new Set((V && V.lo && V.lo.TABS ? V.lo.TABS : []).map(t => t.hi).filter(Boolean));
 const dmaosStats = {
   total: allCmds.length,
   withGen: 0,
   noGen: [],
   missingHandler: [],
   unknownScope: [],
-  unreachableLo: [],
   argSchemaErrors: [],
   dupIds: [],
   byScope: {},
@@ -52,14 +48,7 @@ for (const c of allCmds) {
     const hasFn = Object.values(c).some(v => typeof v === 'function');
     if (!hasFn) dmaosStats.missingHandler.push(c.id);
   }
-  if (!c.scope || (VALID_SCOPES.size > 3 && !VALID_SCOPES.has(c.scope))) {
-    // Some pages might be in V.PAGE_MAP or registered dynamically; track non-core scopes separately
-    const pageKnown = (V && V.PAGE_IDS && V.PAGE_IDS.includes(c.scope))
-      || (V && V.PAGES && V.PAGES.some(p => p.id === c.scope || p.key === c.scope));
-    if (!pageKnown && !['global', 'ui', 'lores'].includes(c.scope)) {
-      dmaosStats.unknownScope.push(`${c.id}@${sc}`);
-    }
-  }
+  if (!c.scope) dmaosStats.unknownScope.push(c.id);
   if (c.gen) {
     dmaosStats.withGen++;
     try {
@@ -71,9 +60,6 @@ for (const c of allCmds) {
     } catch {}
   } else if (!c.noWalk && !c.internal) {
     dmaosStats.noGen.push(c.id);
-  }
-  if (c.scope === 'lores' && loTabsHi.size && false) {
-    dmaosStats.unreachableLo.push(c.id);
   }
 }
 
@@ -164,11 +150,11 @@ console.log(`   With gen():         ${dmaosStats.withGen}`);
 console.log(`   Without gen():      ${dmaosStats.noGen.length}`);
 console.log(`   Duplicate IDs:      ${dmaosStats.dupIds.length}`);
 console.log(`   Missing handler:    ${dmaosStats.missingHandler.length}`);
-console.log(`   Unknown scope:      ${dmaosStats.unknownScope.length}`);
+console.log(`   No scope:           ${dmaosStats.unknownScope.length}`);
 console.log(`   Arg schema errors:  ${dmaosStats.argSchemaErrors.length}`);
 if (dmaosStats.dupIds.length) console.log('   DUP:', dmaosStats.dupIds);
 if (dmaosStats.missingHandler.length) console.log('   NO HANDLER:', dmaosStats.missingHandler.slice(0, 20));
-if (dmaosStats.unknownScope.length) console.log('   UNKNOWN SCOPE:', dmaosStats.unknownScope.slice(0, 20));
+if (dmaosStats.unknownScope.length) console.log('   NO SCOPE:', dmaosStats.unknownScope.slice(0, 20));
 if (dmaosStats.noGen.length) console.log('   NO GEN (first 20):', dmaosStats.noGen.slice(0, 20));
 if (dmaosStats.argSchemaErrors.length) console.log('   ARG ERRORS (first 20):', dmaosStats.argSchemaErrors.slice(0, 20));
 console.log(`   Top scopes:         ${scopeList.slice(0, 12).map(([k, v]) => `${k}:${v}`).join(', ')}`);

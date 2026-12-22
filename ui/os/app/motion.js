@@ -644,7 +644,7 @@ C.defs('vid', [
     run: (c, a) => { MA.ui().tab = a.key === 'SHAPE' ? 'SHAPE' : a.key === 'CHANNEL' ? 'CHANNEL' : 'SCENE'; } },
   // a channel moved whole (CHANNEL): from its card, its page or LO-RES's channel, MOVE opens MOTION on it
   { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
-    run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); MA.ui().tab = 'CHANNEL'; if (U.lo && U.lo.view) U.lo.view.vid = 'motion'; } },
+    run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); MA.ui().tab = 'CHANNEL'; } },
   { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',
     when: (c, a) => MA.moved(c.s, a.ch | 0), whyNot: 'It is in the middle, its own size, facing you', gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const i = clamp(a.ch | 0, 0, 3); let ops = /** @type {Op[]} */ ([]); for (const [k, v] of /** @type {[string, number][]} */ ([['x', 0], ['y', 0], ['zoom', 256], ['rotX', 0], ['rotY', 0], ['rotZ', 0], ['eye', 256]])) if (vid.get(c.s, i, k) !== v) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
@@ -706,7 +706,7 @@ MA.importMesh = (name, bytes) => {
   const d = LIB.decimate(m), label = String(name || 'MODEL').replace(/\.[a-z0-9]+$/i, '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').trim().slice(0, 24) || 'MODEL';
   if (!MA.scene(M.song)) C.exec('motion.new', {});
   if (C.exec('solid.add', { item: 'IMPORT', mesh: LIB.pack(d), text: label }) === false) { Host.say('No room for ' + label + ' in this scene'); return false; }
-  const u = vid.ui(); u.view = vid.VIEWS.indexOf('SOLID'); if (U.lo && U.lo.view) U.lo.view.vid = 'solid';
+  const u = vid.ui(); u.view = vid.VIEWS.indexOf('SOLID');
   Host.say(label + ': ' + d.v.length + ' corners, ' + d.f.length + ' triangles' + (d.f.length < m.f.length ? ' (of ' + m.f.length + ')' : ''));
   return true;
 };

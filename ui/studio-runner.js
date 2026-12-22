@@ -1094,7 +1094,10 @@ async function mountRoom(container, roomInfo, host) {
   if (spec.kind === 'sdk') renderSdkStudio(container, spec, host, path);
   else if (spec.kind === 'dsp') renderDspToolStudio(container, spec, host, path);
   else if (spec.kind === 'study') renderSketch(container, spec, host, source);
-  else { // (a lesson, ui/lesson-room.js: it opens as shipped)
+  else if (spec.kind === 'loop' || id === 'loss') { // (Acid, Pulse and Loss: ui/loop-studio.js)
+    root.S88LoopStudio.mount(container, { id, title, source: edited }, { keep: host && host.keepSong, quiet: host && host.stopPlayback });
+    runtime.activeCleanup.push(root.S88LoopStudio.close);
+  } else { // (a lesson, ui/lesson-room.js: it opens as shipped)
     if (edited && host && host.toast) host.toast('This studio opens as shipped, without your edits');
     root.S88LessonRoom.mount(container, { id, title: spec.title, about: spec.about }, { keep: host && host.keepSong, source });
     runtime.activeCleanup.push(root.S88LessonRoom.close);

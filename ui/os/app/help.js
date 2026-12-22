@@ -98,7 +98,7 @@ H.stepGoal=()=>{
   if (s.part && H.partAction(s.part)) return {...goal,focus:'st.accent',hint:'Open the copied pattern.'};
   if (t!==track) return {...goal,focus:'trk.'+track,hint:'Choose track '+(track+1)+' to continue.'};
   if (!mono) return {...goal,hint:'Choose MONO on Sound to edit this track in Steps.'};
-  if (U.lo.on ? U.lo.view.notes!=='steps' : U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
+  if (U.roll.view!==1) return {...goal,focus:'pat.view.1',hint:'Choose STEPS above the notes.'};
   const notes=pat.notes.filter(n=>n.s>=0 && n.s<Math.min(16,pat.len));
   const byStep=new Map(notes.map(n=>[n.s,n]));
   if (s.cmd==='step.gate') return {...goal,focus:'st.gate',count:Math.min(total,byStep.size)};
@@ -121,7 +121,7 @@ H.stepGoal=()=>{
     return {...goal,focus:'st.gate',marks,hint:notes.length?'Add a gate beside a lit gate. The two notes need to touch.':'Turn on two neighboring gates.'};
   }
   const moves=pairs.filter(n=>byStep.get(n.s-1)?.n!==n.n);
-  if (!moves.length && !U.lo.on && U.roll.tool) return {...goal,focus:'roll.draw',hint:'Choose DRAW so you can drag a note up or down.'};
+  if (!moves.length && U.roll.tool) return {...goal,focus:'roll.draw',hint:'Choose DRAW so you can drag a note up or down.'};
   if (s.cmd==='step.pitch' || !moves.length) return {...goal,focus:'st.notes',
     marks:pairs.map(n=>n.s),count:Number(!!moves.length),
     hint:s.cmd==='step.slide'?'Drag a marked note up or down. A slide needs two different pitches.':''};
@@ -175,7 +175,7 @@ H.noteGoal=()=>{
 // right row. Explain the control before the gesture and leave it to them.
 H.noteTool=()=>{
   const goal=H.noteGoal();
-  if (!goal || goal.count===goal.total || U.lo.on) return null;
+  if (!goal || goal.count===goal.total) return null;
   const {mono,tr,s}=C.ctx();
   if (mono && U.roll.view===1) return {focus:'pat.view.0',hint:'Choose ROLL to draw the length of each note.'};
   if (U.roll.tool) return {focus:'roll.draw',hint:'Choose DRAW to enter notes.'};
@@ -190,7 +190,7 @@ H.noteScroll=(start,visible)=>{
   const goal=H.noteGoal();
   const range=goal && goal.count<goal.total ? [goal.first,goal.last] : part?.range;
   if (!part || !range || H.partAction(part)) { framed=''; return start; }
-  const key=[U.help.tut,U.help.step,U.lo.on,visible,range[0]].join('/');
+  const key=[U.help.tut,U.help.step,visible,range[0]].join('/');
   if (key===framed) return start;
   framed=key;
   const [first,last]=range;
@@ -576,11 +576,6 @@ H.guideBar=()=>{
 };
 /** @param {HelpStep} s @param {string} id @param {CommandArgs} args */
 const meets = (s, id, args) => {
-  if (id==='lo.view' && args.page==='notes' && args.v==='steps' && s.cmd==='notes.view')
-    return s.args?.v===1;
-  if (id==='lo.view' && args.page==='mix' && s.cmd==='go.mix') return true;
-  if (id==='lo.view' && args.page==='vid' && args.v==='sequence' && s.cmd==='vid.view')
-    return s.args?.value===A.vid.VIEWS.indexOf('TIMELINE');
   if (!(s.cmds || [s.cmd]).includes(id)) return false;
   if (s.part && H.partAction(s.part)) return false;
   // A player can stretch the dissolve beyond its entrance bar. Follow its actual duration.
@@ -703,7 +698,7 @@ C.watchers.push((id, args, o) => {
       const ui=A.vid.ui();
       ui.timeBars=8; ui.timelineStart=0; ui.cue=-1; ui.sel=0; delete ui.scrub;
     }
-    U.roll.tool = 0; U.roll.chord=0; U.lo.fold=1; U.roll.zx = 0; U.roll.xs = 0;
+    U.roll.tool = 0; U.roll.chord=0; U.roll.zx = 0; U.roll.xs = 0;
   }
   U.help.ready=true;
   U.help.mistake='';
@@ -717,7 +712,7 @@ C.defs('global', [
       const id = a.cmd !== undefined ? String(a.cmd) : a.ch || a.topic ? '' : H.hovered(), at = id ? H.find(id) : null;
       if (U.page !== 'help') {
         U.help.from = U.page;
-        U.help.card = U.lo?.on && U.lo.tab === 'more' ? U.lo.card : '';
+        U.help.card = '';
       }
       U.help.topic = String(a.topic || '');
       U.help.visit = (U.help.visit || 0) + 1;
@@ -740,7 +735,6 @@ C.defs('help', [
       if (A.iconEditor.current) return C.exec('icon.action', { action: 'DONE' });
       Host.go(U.help.from && U.help.from !== 'help' ? U.help.from : 'notes');
       // Some touch cards, including Genres, have no corresponding desktop page.
-      if (U.lo?.on && U.help.card && U.help.card !== 'help') C.exec('lo.card', { card: U.help.card });
     } },
   { id: 'help.show', args: { ch: 'str' }, label: 'SHOW ME', icon: 'right', tip: 'Go to the page this chapter is about',
     when: (c, a) => CHAPTERS.includes(String(a.ch)) && a.ch !== 'machine',

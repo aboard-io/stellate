@@ -21,7 +21,6 @@ function openNotes(k, t, pattern) {
   U.roll.tool = 0; U.roll.sel = []; U.roll.lane = -1; U.roll.xs = 0;
   U.arrange.at = k;
   Host.go('notes');
-  if (U.lo?.on) C.exec('lo.view', { page:'notes', v:'grid' });
 }
 /** @param {number} k @param {number} t @param {number} source @param {Op} op @param {number} [from] */
 function openCopy(k,t,source,op,from=k) {
@@ -365,7 +364,7 @@ C.defs('arrange', [
       }
       U.arrange.at = a.k + 1;
       // A toast would cover the new Copy Notes button on the small display.
-      if (!U.lo?.on || c.s.sections.length>1) Host.say('Scene copied. Both scenes still use the same patterns.');
+      Host.say('Scene copied. Both scenes still use the same patterns.');
       return E.copySection(c.s, a.k);
     } },
   { id: 'section.ghost', args: { k: 'int' }, whyNot: 'The song holds 512 sections at most', label: 'REPEAT', short: 'REPEAT', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, tip: 'Play this scene again. Both sections follow the same pattern choices', gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
@@ -414,8 +413,6 @@ C.defs('arrange', [
       openNotes(a.k,a.t,E.sceneOf(c.s,a.k)?.pats[a.t]);
       if (a.pad!=null) A.selectPad(a.pad);
       if (a.lane!=null) U.roll.lane=a.lane;
-      if (U.lo?.on && (a.pad!=null || a.lane!=null))
-        C.exec('lo.view',{page:'notes',v:a.pad!=null?'pattern':'lanes'});
     } },
   { id: 'cell.copyNotes', args: { k: 'int', t: 'int' }, label: 'COPY NOTES', icon: 'dup',
     when: (c, a) => {

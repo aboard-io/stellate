@@ -11,7 +11,7 @@ const S = window.S88Schema;
 const Doc = window.S88Doc;
 const A = window.S88App;
 const W = A.W = /** @type {WordsApi} */ ({});
-W.editing = () => false; W.openLyric = () => {}; W.startEdit = () => {}; // (an editor's: a page that shows the words fills them in)
+W.editing = () => false; W.openLyric = () => {}; W.startEdit = () => false; // (an editor's: a page that shows the words fills them in)
 const clamp = Host.clamp, rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 W.LANGS = ['EN', 'LA', 'JA'];
 W.LANG_NAMES = ['ENGLISH', 'CHURCH LATIN', 'JAPANESE'];

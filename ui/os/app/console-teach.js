@@ -127,7 +127,7 @@ const studyChip = () => {
 // action in the study. The guide never runs a suggestion on its own.
 function openDetails() {
   if (L) L.guided=false;
-  if (U.lo?.on || !U.console.open) C.exec('console.open',{});
+  if (!U.console.open) C.exec('console.open',{});
 }
 function focusStudy() {
   const l=L, st=l?.steps[l.at];
@@ -135,21 +135,14 @@ function focusStudy() {
   l.guided=true; l.track=st.track;
   const video=st.view==='picture' || st.actions.some(a=>a.cmd.startsWith('paint.')), steps=st.view==='steps' || st.actions.some(a=>a.cmd.startsWith('step.'));
   if (st.track!=null && M.song.tracks[st.track] && U.track!==st.track) C.exec('track.select',{t:st.track});
-  if (U.console.open && !U.lo?.on) C.exec('console.open',{});
+  if (U.console.open) C.exec('console.open',{});
   if (st.goal?.kind==='pad') U.pad=st.goal.pad;
   if (st.goal) U.roll.fold=0;
   U.roll.tool=0; U.roll.xs=0; U.roll.zx=0;
   if (C.when('notes.view',{v:steps?1:0})) C.exec('notes.view',{v:steps?1:0});
   const lane=st.actions.find(a=>a.cmd==='lane.set');
   if (lane) C.exec('lane.tab',{j:lane.args.j});
-  if (U.lo?.on) {
-    U.lo.page=0; U.lo.sy=-1; U.lo.sx=0; U.lo.fit=1;
-    if (video) C.exec('lo.card',{card:'vid'});
-    else C.exec('lo.tab',{tab:'notes'});
-    C.exec('lo.view',{page:video?'vid':'notes',v:video?'pic':steps?'steps':'grid'});
-    if (st.goal?.kind==='pad') C.exec('lo.tool',{value:0});
-    else if (steps) C.exec('lo.tool',{value:1});
-  } else if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
+  if (C.get(video?'go.vid':'go.notes')) C.exec(video?'go.vid':'go.notes',{});
 }
 // Only count steps reported by the audio transport. A paused transport
 // cannot complete a listening prompt just because the window is open.
@@ -168,7 +161,7 @@ M.onStatus=st=>{
 // control and count steps from one, just as the grid does.
 function present(/** @type {StudyAction} */ action) {
   const {cmd,args:a}=action, step=Number(a.s)+1;
-  const verb=U.lo?.on?'Tap ':'Click ';
+  const verb='Click ';
   const button=(/** @type {string} */ label,/** @type {string} */ purpose)=>
     ({...action,label,hint:verb+label+' '+purpose+'.'});
   switch (cmd) {
@@ -193,7 +186,7 @@ function present(/** @type {StudyAction} */ action) {
     }
     case 'step.slide': case 'step.accent': case 'step.gate': {
       const name=cmd.slice(5), label=name.toUpperCase()+' '+step;
-      return {...action,label,hint:U.lo?.on?verb+label+'.':verb+name+' on step '+step+'.'};
+      return {...action,label,hint:verb+name+' on step '+step+'.'};
     }
     case 'lane.set': {
       const lane=M.song.tracks[U.track]?.patterns[A.patternIndex(U.track)]?.lanes?.[a.j];
@@ -210,7 +203,7 @@ function exercisePrompt(goal,visual=false) {
   if (goal.kind==='time') return visual?'Drag the last note left or right. Keep its pitch.':'Move the last note earlier or later. Keep its pitch.';
   if (goal.kind==='pad') {
     const pad=M.song.tracks[U.track].kit?.[goal.pad]?.name || 'pad '+(goal.pad+1);
-    return visual?(U.lo?.on?'Tap ':'Click ')+'a lit '+pad+' step, then an empty step in the same row.':'Move one '+pad+' hit. Keep the other drums in place.';
+    return visual?'Click a lit '+pad+' step, then an empty step in the same row.':'Move one '+pad+' hit. Keep the other drums in place.';
   }
   const end=goal.count===1?'note':(goal.count===2?'two':goal.count)+' notes';
   return visual?'Drag the last '+end+' up or down. Keep the rhythm.':'Change the pitch of the last '+end+'. Keep the rhythm.';
@@ -259,9 +252,7 @@ function exercise(goal,original,notes) {
   if (remaining.length) return state(1-remaining.length/count,remaining.length===1?'One left. Drag the highlighted note up or down.':remaining.length+' left. Change the highlighted pitches.',remaining);
   return state(1,'The rhythm stayed the same. How does the new ending feel?');
 }
-A.studyVisible=()=>!!L?.guided && L.at>=0 && (U.lo?.on
-  ? !U.lo.sheet && (U.lo.tab==='notes' || (U.lo.tab==='more' && U.lo.card==='vid'))
-  : !U.console.open && (U.page==='notes' || U.page==='vid'));
+A.studyVisible=()=>!!L?.guided && L.at>=0 && (!U.console.open && (U.page==='notes' || U.page==='vid'));
 A.studyGuide=()=>{
   const l=L, st=l?.steps[l.at];
   if (!l || !st || !A.studyVisible()) return null;
@@ -340,7 +331,7 @@ const DO = {
   },
   resume: () => {
     if (!L) return noLesson();
-    if (!U.lo?.on && C.get('go.notes')) C.exec('go.notes', {});
+    if (C.get('go.notes')) C.exec('go.notes', {});
     if (!U.console.open) C.exec('console.open', {});
     offer(); L.promptAt = U.console.n;
   },
@@ -348,7 +339,7 @@ const DO = {
     if (!L) return noLesson();
     const chip = studyChip();
     if (!chip) return K.err('Choose a track with an SPL effect first.');
-    if (U.lo?.on || !C.get('go.design')) return K.out(A.designText(chip.program));
+    if (!C.get('go.design')) return K.out(A.designText(chip.program));
     if (U.design.text != null && U.design.text !== A.designText(A.designProg(M.song)))
       return K.err('Apply or revert your draft in Design before opening another program.');
     C.exec('design.prog', { value: chip.index });
@@ -450,7 +441,7 @@ K.reset.push(() => { follow = undefined; L = null; last = null; });
 const D = window.S88D;
 /** the list last offered, kept while its sounds are tried: a number after one tries another @type {{ label: string, line: string }[] | null} */
 let last = null;
-const perPage = () => U.lo && U.lo.on ? 4 : 9; // (LO-RES: a button each, five to its row with MORE)
+const perPage = () => 9;
 /** a list offered as links, a page of it @param {[string, string][]} all @param {number} page @param {string} more (the line that lists the next page) */
 const offerList = (all, page, more) => {
   const PAGE = all.length === perPage() + 1 ? all.length : perPage(), pages = Math.max(1, Math.ceil(all.length / PAGE)), p = Math.max(1, Math.min(pages, page)), ls = all.slice((p - 1) * PAGE, p * PAGE);
@@ -569,7 +560,6 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
     const r = await A.splRun(U.spl.src); r.out.forEach((/** @type {string} */ x) => K.out(x)); if (!r.ok) return K.err('LINE ' + r.line + ': ' + r.error);
     if (r.tutorial) return;
     if (A.scriptPanel()) {
-      if (U.lo?.on) return A.showTouchPanel();
       if (!C.get('go.design')) return K.out('Panel ready in Notes.');
       C.exec('go.design', {}); if (U.console.open) C.exec('console.open', {}); return;
     }
