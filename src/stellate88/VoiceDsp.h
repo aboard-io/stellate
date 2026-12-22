@@ -1,4 +1,4 @@
-// The ISD-88's voice, shared by the reference (Synth.cpp, a voice at a time) and the SIMD engine (VoiceSimd.cpp,
+// The engine's voice, shared by the reference (Synth.cpp, a voice at a time) and the SIMD engine (VoiceSimd.cpp,
 // four voices at a time): a control block's constants, and the waveform helpers both use. Internal to the engine.
 #pragma once
 #include "EngineImpl.h"
@@ -47,6 +47,7 @@ struct VoiceBlock {
     // partials (their amplitudes, scaled; nPart the last that sounds) or SUPERSAW's side gain, its level and its spread
     float shp[4] = {}, sub[4] = {}, dens[4] = {};
     double sr = 48000;
+    bool fine = false; // the oscillators' edges by the fine kernel (the song's dsp D)
     float part[4][numPartials] = {};
     int nPart[4] = {};
     // what the reference's zeroed locals give a read before a write: nothing an operator of its type reads (each
@@ -84,6 +85,17 @@ inline float blep4(double p, double dt) { // p: the phase since the step, in cyc
     if (p < 2 * dt) return blepR(p / dt);
     if (p > 1 - 2 * dt) return blepR((p - 1) / dt);
     return 0;
+}
+
+// the edge as the song has it: the four-sample one, or the fine one (Antialias.h), whose reach takes in more than one
+// cycle's edges at high notes
+inline float edge(double p, double dt, bool fine) {
+    if (!fine) return blep4(p, dt);
+    const double span = isd::FineStep::HALF * dt;
+    float y = 0;
+    for (double q = p; q < span; q += 1) y += isd::fineStep.at(q / dt);
+    for (double q = p - 1; q > -span; q -= 1) y += isd::fineStep.at(q / dt);
+    return y;
 }
 
 // ---- section 31: the library's waves, the noises and SUB, one sample (the reference and the lanes run this same code)
@@ -163,9 +175,9 @@ inline float libWave(OpState& s, int u, int wv, double p, double dtp, double inc
             double& q = s.sph[u][j];
             q += inc * r;
             if (q >= 1) q -= std::floor(q);
-            side += float(2 * q - 1) - 2 * blep4(q, std::min(inc * r, 0.25));
+            side += float(2 * q - 1) - 2 * edge(q, std::min(inc * r, 0.25), b.fine);
         }
-        return (float(2 * p - 1) - 2 * blep4(p, dtp) + side * b.part[k][0]) * b.part[k][1];
+        return (float(2 * p - 1) - 2 * edge(p, dtp, b.fine) + side * b.part[k][0]) * b.part[k][1];
     }
     case W_ADDITIVE: { // the drawn partials, each only under Nyquist
         float y = 0;
@@ -178,11 +190,11 @@ inline float libWave(OpState& s, int u, int wv, double p, double dtp, double inc
     }
 }
 // SUB: a square an octave under, from the operator's own phase and its half-rate flip (band-limited at both edges)
-inline float subWave(const OpState& s, int u, double inc) {
+inline float subWave(const OpState& s, int u, double inc, bool fine) {
     const double q = (s.ph[u] + s.sflip[u]) * 0.5, dt = std::min(inc * 0.5, 0.25);
     double t2 = q - 0.5;
     if (t2 < 0) t2 += 1;
-    return (q < 0.5 ? 1.f : -1.f) + 2 * blep4(q, dt) - 2 * blep4(t2, dt);
+    return (q < 0.5 ? 1.f : -1.f) + 2 * edge(q, dt, fine) - 2 * edge(t2, dt, fine);
 }
 // a note's start: the noise seeded from the note (never the voice's dice), SUPERSAW's phases spread
 inline void oscStart(OpState& s, const Op& o, uint64_t seed) {
@@ -329,8 +341,8 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                     switch (z) {
                     case 0: return fsin(p);
                     case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                    case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
-                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                    case 2: return float(2 * p - 1) - 2 * edge(p, dtp, b.fine);
+                    default: { double t2 = p - 0.5; if (t2 < 0) t2 += 1; return (p < 0.5 ? 1.f : -1.f) + 2 * edge(p, dtp, b.fine) - 2 * edge(t2, dtp, b.fine); }
                     }
                 };
                 const int z0 = std::clamp(int(cz), 0, wz ? 3 : 2), z1 = wz ? (z0 + 1) & 3 : z0 + 1; const float az = cz - float(z0);
@@ -345,14 +357,14 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
                 switch (x) {
                 case 0: return fsin(p);
                 case 1: return float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p);
-                case 2: return float(2 * p - 1) - 2 * blep4(p, dtp);
-                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp); }
+                case 2: return float(2 * p - 1) - 2 * edge(p, dtp, b.fine);
+                default: { double t2 = p - wd; if (t2 < 0) t2 += 1; return (p < wd ? 1.f : -1.f) + 2 * edge(p, dtp, b.fine) - 2 * edge(t2, dtp, b.fine); }
                 }
             };
             w = 0;
             if (!tm.still) { for (int q = 0; q < tm.n; ++q) w += rd(tm.frame[q]) * tm.w[q][j]; }
             else for (int q = 0; q < c.n; ++q) w += rd(c.frame[q]) * c.w[q];
-            if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);
+            if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u], b.fine);
             break;
         }
         if (!tm.still) { w = 0; for (int q = 0; q < tm.n; ++q) w += ws->at(tm.frame[q], tm.lvl[q], p) * tm.w[q][j]; }
@@ -366,11 +378,11 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         switch (wv) {
         case W_SINE: w = fsin(p); break;
         case W_TRIANGLE: w = float(p < 0.5 ? 4 * p - 1 : 3 - 4 * p); break;
-        case W_SAW: w = float(2 * p - 1) - 2 * blep4(p, dtp); break;
+        case W_SAW: w = float(2 * p - 1) - 2 * edge(p, dtp, b.fine); break;
         case W_PULSE: {
             double t2 = p - pwv[k];
             if (t2 < 0) t2 += 1;
-            w = (p < pwv[k] ? 1.f : -1.f) + 2 * blep4(p, dtp) - 2 * blep4(t2, dtp);
+            w = (p < pwv[k] ? 1.f : -1.f) + 2 * edge(p, dtp, b.fine) - 2 * edge(t2, dtp, b.fine);
             break;
         }
         case W_TRISAW: { const int a = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), bb = int(p * 4095); w = float(a & bb) / 2047.5f - 1; break; }
@@ -379,7 +391,7 @@ inline float opWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBl
         case W_PTS: { const int a = p < pwv[k] ? 4095 : 0, bb = int((p < 0.5 ? p * 2 : 2 - p * 2) * 4095), c = int(p * 4095); w = float(a & bb & c) / 2047.5f - 1; break; }
         default: w = libWave(s, u, wv, p, dtp, inc[k][u], b, k); break; // (section 31)
         }
-        if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u]);
+        if (b.sub[k] > 0) w += b.sub[k] * subWave(s, u, inc[k][u], b.fine);
     }
     return w;
 }

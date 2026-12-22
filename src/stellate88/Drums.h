@@ -1,4 +1,4 @@
-// The ISD-88's analog drum models (DRUM operators): BOOM and CLUB kicks and snares, tom, conga, rim, clap,
+// The engine's analog drum models (DRUM operators): BOOM and CLUB kicks and snares, tom, conga, rim, clap,
 // hats, cymbal and cowbell, each modelled on its circuit's way of making sound:
 //   BOOM KICK   a bridged-T resonator rung by the trigger: a sine that falls a little in pitch, with a click
 //   CLUB KICK   a swept oscillator through a waveshaper: a fast pitch dive, a saturated body, a noise click

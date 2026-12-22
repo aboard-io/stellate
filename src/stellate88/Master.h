@@ -1,5 +1,5 @@
 // MXA-88's master section (docs/STELLATE88.md section 12), after the master level and the REMIX:
-//   mono bass (the side below song.mix.monoHz high-passed away, as an elliptic EQ on a 1988 vinyl cut)
+//   mono bass (the side below song.mix.monoHz high-passed away, as an elliptic EQ does for a vinyl cut)
 //   -> glue (three bands: a 4th-order low under 200 Hz, a 4th-order high over 2.5 kHz and the rest; each a slow,
 //      gentle compressor; complementary, so at rest the sum is the input exactly)
 //   -> tape (a soft bus saturation, its distortion antiderivative-antialiased)

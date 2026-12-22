@@ -18,7 +18,7 @@ struct CpuReport {
     int late = 0;           // blocks whose work took longer than the block lasts (each one a click, unless the host's buffer hides it)
     double total = 0;       // ms of work in the whole window
     double peak = 0;        // the longest block's ms
-    double voices[numTracks] = {}; // each track's voices (the ISD-88), or its AUDIO clips
+    double voices[numTracks] = {}; // each track's voices, or its AUDIO clips
     double inserts[numTracks] = {}; // each track's inserts and split pads (the MXA-88's and the DSP-88's pack)
     double strips = 0;      // the desk's trim, the REMIX on a track, the strips and their sends
     double groups = 0;      // the GROUP buses

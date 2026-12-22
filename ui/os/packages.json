@@ -245,6 +245,7 @@
     "motion.js",
     "blocks.js",
     "limits.js",
+    "mpe.js",
     "budget.js",
     "cube.js",
     "path.js",

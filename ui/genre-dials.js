@@ -1,3 +1,4 @@
+// @ts-nocheck (read through stellate.js, which has its types; this file has none yet)
 // STELLATE 88: the dials of a genre, how it is played apart from what is written: trills, hands that trade the tune,
 // rubato. A genre has the few that suit it (`dials: {trills: 40, hands: 25}` in its script) and each does one thing:
 //   from 0 to 100, or from 0 to 100 about 50, where it does nothing (`mid`)

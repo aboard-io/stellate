@@ -1,4 +1,4 @@
-// The ISD-88 rev B's filters (spec section 12): every mode is zero-delay-feedback (topology-preserving
+// The engine's filters (spec section 12): every mode is zero-delay-feedback (topology-preserving
 // transform), so it stays stable however fast its cutoff moves, and its coefficients glide sample by sample
 // across a control block instead of stepping every 16 samples (no zipper under fast envelopes and LFOs).
 //

@@ -27,10 +27,10 @@ constexpr int BLOCK = 256;
 struct Rig {
     Studio studio;
     std::vector<float> L = std::vector<float>(BLOCK), R = std::vector<float>(BLOCK);
-    std::vector<std::vector<float>> outs = std::vector<std::vector<float>>(16, std::vector<float>(BLOCK));
-    float* op[16] {};
+    std::vector<std::vector<float>> outs = std::vector<std::vector<float>>(2 * numTracks, std::vector<float>(BLOCK));
+    float* op[2 * numTracks] {};
     double energy[numTracks] {};
-    Rig() { studio.prepare(SR, BLOCK); for (int i = 0; i < 16; ++i) op[i] = outs[size_t(i)].data(); }
+    Rig() { studio.prepare(SR, BLOCK); for (int i = 0; i < 2 * numTracks; ++i) op[i] = outs[size_t(i)].data(); }
     Engine& e() { return studio.engine(); }
     // n blocks, MIDI at the first; each track's energy over them
     void run(int blocks, const std::vector<MidiEvent>& midi = {}) {

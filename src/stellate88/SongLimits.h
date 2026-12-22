@@ -1,11 +1,12 @@
 // LIMITS (docs/ENGINE-MODERN.md): song.limits, what a song may use of the engine, each a number or free (0, or left out).
 //
-//   { "tracks": 1..16, "voices": 1..1024, "operators": 1..65535, "effects": 1..65535, "rate": 1000..192000, "bits": 1..24,
+//   { "tracks": 1..16, "voices": 1..1024, "operators": 1..65535, "slots": 1..4, "effects": 1..65535, "rate": 1000..192000, "bits": 1..24,
 //     "memory": 64..1048576 (KB), "converter": "CLEAN" | "LADDER" | "8-BIT" }
 //
 //   tracks     tracks past the number play nothing; they stay in the song
 //   voices     notes sounding at once, over every track. One more takes the least audible (as operators do)
 //   operators  operator slots sounding at once (Model.h OP_COST)
+//   slots      a patch's operators past this number are silent; they stay in the song. Its top is Model.h numOps
 //   effects    cycles a sample for the sends and inserts together; an insert that does not fit is passed over
 //   rate       the mix at this sample rate: low-passed at 0.45 of it; with a converter other than CLEAN the samples
 //              are also held, as such a converter holds them, so the images above the rate are heard
@@ -26,7 +27,7 @@ struct Song;
 
 struct Limits {
     bool on = false; // the song has limits (an empty object too); false: the rules before them
-    int tracks = 0, voices = 0, operators = 0, effects = 0, rate = 0, bits = 0, memory = 0; // 0: free
+    int tracks = 0, voices = 0, operators = 0, slots = 0, effects = 0, rate = 0, bits = 0, memory = 0; // 0: free
     int converter = -1; // DAC_*, -1: the song's own (machine.dac)
 };
 
@@ -40,7 +41,7 @@ constexpr long memoryFree = 1024L << 20;
 constexpr long sampleSecsFree = 600; // the longest sample made or imported with memory free
 
 struct LimitField { const char* key; int Limits::*at; int lo, hi; const char* unit; };
-constexpr int numLimitFields = 7;
+constexpr int numLimitFields = 8;
 extern const LimitField LIMIT_FIELDS[numLimitFields];
 
 Limits limitsFromJson(const Json& j);           // song.limits (not an object: off)

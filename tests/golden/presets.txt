@@ -357,7 +357,7 @@ patch Synth pluck	7322bda0757d7b9c
 patch Synth strings, sampled	390e1aa9817424c6
 patch Talking bass	5075f154a1f1e2ff
 patch Tangent string, built	db1a990695ac31d3
-patch Tanpura, synth	57d66b1a0facbcfd
+patch Tanpura, synth	d3ef3fb5986d2613
 patch Tenor duet, sung	455cd416f0d72e51
 patch Tenor sax, model	63698be208a7cdaf
 patch Tenor sax, sampled	a980cc0e28d29663
@@ -366,6 +366,10 @@ patch Tine piano, FM	4db31f2081b889a5
 patch Tine piano, model	60180dd9589c327b
 patch Tine piano, sampled	2cb3eb176b075a26
 patch Tonewheel organ, model	30d7e07405d88b9f
+patch Touch choir	71a4504100c0598b
+patch Touch coupled	bf50a54e819683c7
+patch Touch cube	a4c2c71df944c13a
+patch Touch matrix	e64613224e390c43
 patch Toy piano, 6-op	4f565cd72212f91b
 patch Tremolo guitar, sampled	2fbd58dd58b4be3f
 patch Tremolo strings, sampled	f92180f02dfad2e4

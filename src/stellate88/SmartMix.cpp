@@ -409,7 +409,7 @@ Json smartMix(const Song& s, const Json& doc, const Json& opts) {
         const double dr = prof["drums"].isNumber() ? prof["drums"].num() : 0;
         tgt[ROLE_DRUMS] += dr; perc += dr;
     } else perc = tgt[ROLE_DRUMS];
-    // the arrangement (a 1988 engineer's card): with fewer parts nothing masks the supporting ones, so the keys, the pads
+    // the arrangement (an engineer's rule of thumb): with fewer parts nothing masks the supporting ones, so the keys, the pads
     // and the rest come forward, half a dB a part under six, at most 1.5. opts.arrangement 0: off
     int nParts = 0;
     for (int t = 0; t < s.nTracks; ++t) nParts += parts.tracks[size_t(t)].sounds;

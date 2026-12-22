@@ -44,7 +44,8 @@ Engine::Engine() : voices(size_t(2 * numTracks * numVoices)), ghosts(size_t(numT
         rt.txN.assign(dests().size(), 0.f);
     }
     voicePatches.reserve(voices.size());
-    for (auto& v : voices) { voicePatches.push_back(std::make_unique<Patch>()); v.mp = voicePatches.back().get(); } // (made here, not on the audio thread)
+    voiceExprs.resize(voices.size());
+    for (auto& v : voices) { v.xc = &voiceExprs[size_t(&v - voices.data())]; voicePatches.push_back(std::make_unique<Patch>()); v.mp = voicePatches.back().get(); } // (made here, not on the audio thread)
 }
 
 Engine::~Engine() {
@@ -1070,11 +1071,11 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
     // carry DC), run while anything sounds and until its own tail is gone
     TrackRt& rt = trk[size_t(t)];
     float* bL = &trackBuf[size_t(t * 2 * maxBlock)];
-    // the chip's converter (Converter.h, PERIOD): after the DC blocker, while anything comes in or it still rings
+    // the track's converter (Converter.h: LADDER, 8-BIT): after the DC blocker, while anything comes in or it still rings
     isd::Converter& cv = convs[t];
-    const bool period = convMode[t] != DAC_CLEAN; // (PERIOD or 8-BIT: a chip's converter)
+    const bool conv = convMode[t] != DAC_CLEAN; // (LADDER or 8-BIT)
     if (!any && rt.dcX[0] == 0 && rt.dcX[1] == 0 && rt.dcY[0] == 0 && rt.dcY[1] == 0) {
-        if (period) cv.process(bL, bL + maxBlock, i0, i1, false);
+        if (conv) cv.process(bL, bL + maxBlock, i0, i1, false);
         return;
     }
     const float R = 1 - float(2 * PI * 5 / sr);
@@ -1092,7 +1093,7 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
         rt.dcX[c] = x1;
         rt.dcY[c] = y1;
     }
-    if (period) cv.process(bL, bL + maxBlock, i0, i1, true);
+    if (conv) cv.process(bL, bL + maxBlock, i0, i1, true);
 }
 
 // PARAPHONIC (section 65): the track's keys, summed, through its one filter (the newest key's targets) and one VCA (the

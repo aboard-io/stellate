@@ -74,9 +74,9 @@
   "name": "BOSSA BAND",
   "kind": "band",
   "about": "Built by the band from BOSSA.",
-  "bpm": 132,
+  "bpm": 142,
   "bars": 56,
-  "length": "1:42",
+  "length": "1:35",
   "tracks": 4
  },
  {
@@ -84,9 +84,9 @@
   "name": "AFROBEAT BAND",
   "kind": "band",
   "about": "Built by the band from AFROBEAT.",
-  "bpm": 112,
-  "bars": 104,
-  "length": "3:43",
+  "bpm": 119,
+  "bars": 88,
+  "length": "2:57",
   "tracks": 4
  },
  {
@@ -94,9 +94,9 @@
   "name": "JAZZ HEAD",
   "kind": "band",
   "about": "A jazz head built by the band: head, traded solos, head, tag.",
-  "bpm": 150,
+  "bpm": 161,
   "bars": 80,
-  "length": "2:08",
+  "length": "1:59",
   "tracks": 4
  },
  {
@@ -104,9 +104,9 @@
   "name": "ACID HOUSE BAND",
   "kind": "band",
   "about": "A dance plan from ACID HOUSE: builds, drops and an acid line that slides.",
-  "bpm": 124,
+  "bpm": 121,
   "bars": 112,
-  "length": "3:37",
+  "length": "3:42",
   "tracks": 4
  },
  {
@@ -114,9 +114,9 @@
   "name": "CHANT + BEAT",
   "kind": "band",
   "about": "GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.",
-  "bpm": 76,
-  "bars": 24,
-  "length": "1:16",
+  "bpm": 66,
+  "bars": 25,
+  "length": "1:31",
   "tracks": 4
  },
  {

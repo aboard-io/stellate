@@ -73,7 +73,11 @@ struct Bank {
     static constexpr int maxSlices = 32;
     const std::vector<int>& chop(int si, int how, double gridFrames = 0);
 
-    // Adds a sample made from audio at any rate: resampled to 32 kHz, normalised, 16-bit. Returns its index.
+    // Adds a sample made from audio at any rate: kept at its own rate (storedRate), normalised, 16-bit. maxLen: the most
+    // frames it may hold, at the rate it is kept at. Returns its index.
+    static constexpr double maxRate = 48000;
+    static double sourceRate(double rate) { return rate >= 1000 && rate <= 768000 ? rate : 32000; } // (nonsense: as the library's)
+    static double storedRate(double rate) { return sourceRate(rate) > maxRate ? maxRate : sourceRate(rate); }
     int addSample(const float* data, size_t n, double rate, const std::string& name, size_t maxLen = 0);
     static std::string labelFor(const std::string& base, int n); // "TAPE 3", up to 14 characters
 };

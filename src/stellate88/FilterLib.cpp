@@ -1,4 +1,4 @@
-// The ISD-88's filter library (FilterLib.h; spec section 50): each type's control values, its per-sample coefficients
+// The engine's filter library (FilterLib.h; spec section 50): each type's control values, its per-sample coefficients
 // and its per-sample work.
 #include "FilterLib.h"
 #include "Maths.h"

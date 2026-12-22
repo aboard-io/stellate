@@ -1,4 +1,4 @@
-// The ISD-88 rev B's voice cards (spec section 12): like the programmable polysynths', every voice slot of every track is its
+// The engine's voice cards (spec section 12): like the programmable polysynths', every voice slot of every track is its
 // own circuit with its own tolerances, the same every time the machine is switched on (a hash of the track and
 // the slot, never a random number), so a chord is a little alive and a song renders the same twice:
 //   tune    a static offset, up to +-6 cents

@@ -1,4 +1,4 @@
-// STELLATE 88: an imaginary 1988 groovebox as an instrument plugin. The sound is the JUCE-free engine in this
+// STELLATE 88: the workstation as an instrument plugin. The sound is the JUCE-free engine in this
 // folder; the screen is the HTML in ui/, shown in a WebBrowserComponent and talking to the engine through
 // ui/bridge.js (the protocol is at the top of that file). Engine commands go to Studio::call (Commands.cpp), the
 // same code the browser's WebAssembly build runs; this file adds what is the plugin's: the host (parameters,
@@ -298,6 +298,7 @@ public:
         state.setProperty("song", juce::String(studio.songJson(true)), nullptr);
         state.setProperty("loopTrim", studio.engine().loopTrimMs.load(), nullptr); // (61.5: the round trip's hand trim)
         state.setProperty("follow", studio.engine().follow.load(), nullptr);
+        state.setProperty("mpe", int(studio.engine().mpeNow.load()), nullptr); // (the zones and their bend ranges: Mpe.h)
         state.setProperty("syncToHost", studio.engine().syncToHost.load(), nullptr);
         state.setProperty("pdc", studio.engine().pdcOn.load(), nullptr); // (section 69)
         state.setProperty("midiClock", studio.engine().clockOutMask.load(), nullptr); // (section 60: the clock's ports, each port's offset)
@@ -420,6 +421,13 @@ public:
         }
         auto& e = studio.engine();
         e.follow = bool(state.getProperty("follow", true));
+        if (state.hasProperty("mpe")) { // (Mpe.h)
+            const auto z = uint32_t(int(state.getProperty("mpe")));
+            s88::Command c { s88::Command::Mpe };
+            c.a = int(z & 15); c.b = int(z >> 4 & 15); c.c = int(z >> 8 & 127); c.d = int(z >> 16 & 127);
+            e.mpeNow = z;
+            studio.command(c);
+        }
         e.syncToHost = bool(state.getProperty("syncToHost", true));
         e.pdcOn = bool(state.getProperty("pdc", true));
         e.loopTrimMs = juce::jlimit(-100, 100, int(state.getProperty("loopTrim", 0)));
@@ -440,6 +448,7 @@ public:
     bool hasEditor() const override { return true; }
     const juce::String getName() const override { return "STELLATE 88"; }
     bool acceptsMidi() const override { return true; }
+    bool supportsMPE() const override { return true; } // (Mpe.h: a zone set by the MPE Configuration Message, or the mpe command)
     bool producesMidi() const override { return true; } // (section 60: the tracks' MIDI out and the clock)
     double getTailLengthSeconds() const override { return 6; }
     int getNumPrograms() override { return 1; }

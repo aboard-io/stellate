@@ -312,18 +312,31 @@ std::string Bank::labelFor(const std::string& base, int n) {
 }
 
 int Bank::addSample(const float* src, size_t n, double rate, const std::string& name, size_t maxLen) {
-    // engine.js picks the nearest earlier sample; this interpolates, which aliases less
-    const double step = rate / 32000.0;
-    size_t len = step > 0 ? size_t(double(n) / step) : 0;
+    // up to 48 kHz a sound is kept as it came, frame for frame; above that a windowed sinc brings it down to 48, its
+    // passband to 0.45 of the new rate
+    const double kept = storedRate(rate), step = sourceRate(rate) / kept;
+    size_t len = size_t(double(n) / step + 1e-9);
     if (maxLen > 0) len = std::min(len, maxLen);
     auto out = std::make_shared<std::vector<float>>(len);
     float pk = 0;
+    const double cut = 0.95 / step; // (of the source's Nyquist)
+    const int half = int(std::ceil(32 * step));
     for (size_t i = 0; i < len; ++i) {
-        const double p = double(i) * step;
-        const size_t ix = size_t(p);
-        const float fr = float(p - double(ix));
-        const float a = src[std::min(ix, n - 1)], b = src[std::min(ix + 1, n - 1)];
-        (*out)[i] = a + (b - a) * fr;
+        if (step == 1) (*out)[i] = src[i];
+        else {
+            const double p = double(i) * step;
+            const long at = long(p);
+            double sum = 0, norm = 0;
+            for (long k = at - half + 1; k <= at + half; ++k) {
+                const double d = double(k) - p, w = d / half;
+                if (std::fabs(w) >= 1) continue;
+                const double x = 3.14159265358979323846 * d * cut;
+                const double h = (std::fabs(x) < 1e-9 ? 1 : std::sin(x) / x) * (0.42 + 0.5 * std::cos(3.14159265358979323846 * w) + 0.08 * std::cos(2 * 3.14159265358979323846 * w));
+                norm += h;
+                if (k >= 0 && k < long(n)) sum += h * src[k];
+            }
+            (*out)[i] = float(sum / norm);
+        }
         pk = std::max(pk, std::fabs((*out)[i]));
     }
     for (auto& v : *out) v = std::round(v / (pk > 0 ? pk : 1) * 0.95f * 32767) / 32767; // 16-bit, as the chip stores it
@@ -332,6 +345,7 @@ int Bank::addSample(const float* src, size_t n, double rate, const std::string& 
     s.group = "U" + std::to_string(samples.size());
     s.cat = "USER";
     s.user = true;
+    s.rate = int(std::lround(kept));
     s.data = std::move(out);
     samples.push_back(std::move(s));
     index();

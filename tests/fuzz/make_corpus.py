@@ -63,10 +63,16 @@ for i, t in enumerate(x for x in tabs if 'dims' in x):
           'morph': {'on': 1, 'from': 0, 'loop': i % 3, 'stages': [{'to': t['frames'] - 1, 'time': 300}, {'x': 1, 'y': 0.5, 'z': 2, 'time': 200, 'sync': i % 2}]}}
     put('song', song([track(patch={'name': 'C', 'algo': 11, 'ops': [op], 'mod': [{'src': 2, 'dst': 21, 'amt': 50}, {'src': 1, 'dst': 22, 'amt': -40}]})],
                      tables=[{'name': 'USER 1', 'dims': [2, 2, 1], 'frames': ['AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=' * 8] * 4}]))
-# LIMITS (src/stellate88/Limits.h), and a song of sixteen tracks
+# LIMITS (src/stellate88/SongLimits.h), and a song of sixteen tracks
 for i, l in enumerate([{}, {'voices': 3, 'tracks': 2}, {'operators': 5, 'effects': 100, 'rate': 26040, 'bits': 12, 'memory': 768, 'converter': 'LADDER'},
                        {'rate': 1000, 'bits': 1, 'converter': '8-BIT'}, {'voices': -1, 'rate': 1e300, 'bits': 'x', 'memory': 1e9}]):
     put('song', song([track(patch=patches[(i + k) % len(patches)]['patch']) for k in range(16 if i == 1 else 3)], limits=l))
+# MPE (src/stellate88/Mpe.h): notes with curves, Neural 9's matrix opened by a route
+put('song', song([track(patch={'name': 'X', 'algo': 11, 'ops': [{'type': 'OSC', 'wave': 0}, {'type': 'FM', 'ratio': 2}], 'n9Mat': [[1, 0, 1, 0], [0, 1, 5, 40]],
+                               'mod': [{'src': 15, 'dst': 'OP A FROM B', 'amt': 100}, {'src': 28, 'dst': 'CUTOFF', 'amt': 50}, {'src': 29, 'dst': 'OP B FROM A', 'amt': -50}]},
+                        patterns=[{'name': 'A', 'len': 16, 'mangles': [{'type': 'CHORD', 'on': 1}], 'notes': [
+                            {'s': 0, 'n': 60, 'l': 4, 'v': 100, 'x': {'b': [0, 0, 1, 2, 3, -12], 'p': [0, 0, 2, 127], 'y': [0, 64, 4, 0]}},
+                            {'s': 4, 'n': 64, 'l': 2, 'v': 90, 'r': 3, 'x': {'b': [5, 1, 3, 1e99, 'a', None], 'p': 7}}, {'s': 8, 'n': 67, 'x': [1, 2]}]}])]))
 for d in ('song',):
     for f in os.listdir(os.path.join(OUT, d))[:40]:
         open(os.path.join(OUT, 'json', 'from_' + f), 'wb').write(open(os.path.join(OUT, d, f), 'rb').read())
@@ -88,12 +94,12 @@ put('loaders', loader(2, json.dumps({'name': 'USER 1', 'dims': [2, 1, 2], 'frame
 put('loaders', loader(3, '', wav16(frames[:500])))
 
 # commands: the name, a newline, the arguments as JSON
-cmds = [('limits', []), ('limits', [{'voices': 4, 'bits': 8, 'rate': 8000}]), ('limits', ['12 BIT 26 KHZ']), ('limits', [{'memory': 0, 'converter': 'CLEAN'}]),
+cmds = [('mpe', []), ('mpe', [{'lower': 15, 'bend': 48, 'masterBend': 2}]), ('mpe', [{'lower': 9, 'upper': 9}]), ('mpe', [{'lower': -5, 'bend': 1e9}]), ('limits', []), ('limits', [{'voices': 4, 'bits': 8, 'rate': 8000}]), ('limits', ['12 BIT 26 KHZ']), ('limits', [{'memory': 0, 'converter': 'CLEAN'}]),
         ('setSong', [json.dumps(small or song([track()]))]), ('getSong', []), ('status', []), ('play', []), ('stop', []), ('allOff', []), ('allOffSoft', []),
         ('noteOn', [0, 60, 100]), ('noteOff', [0, 60]), ('liveNoteOn', [2, 64, 90]), ('liveNoteOff', [2, 64]), ('queuePattern', [1, 2]), ('say', [0]),
         ('transport', {'mode': 'SONG', 'rec': True, 'metro': True, 'quant': 50}), ('fill', [True]), ('modWheel', [0.5]), ('select', [3]),
         ('settings', [{'follow': True, 'syncToHost': False, 'selected': 2}]), ('startResample', [-1, 1]), ('finishResample', []), ('grabTape', [2, 1]),
-        ('chop', [0, 'AUTO']), ('chop', [0, 16]), ('slicesToKit', [1, 0]), ('importPcm', ['AAAAAAAAgD8AAIC/AAAAAA==', 44100, 'PCM']), ('getSamples', []),
+        ('chop', [0, 'AUTO']), ('chop', [0, 16]), ('slicesToKit', [1, 0]), ('importWav', ['UklGRjQAAABXQVZFZm10IBAAAAABAAEAAHcBAADuAgACABAAZGF0YRAAAAAAACgjgD4oIwAA2NyAwdjc', 'WAV']), ('importPcm', ['AAAAAAAAgD8AAIC/AAAAAA==', 44100, 'PCM']), ('getSamples', []),
         ('getSample', [3]), ('launchScene', [1]), ('ramp', ['t1_cutoff', 20, '2 BARS']), ('ramp', [5, 0, 0]), ('stutter', [True, 2, 80]), ('bake', [0, 0]),
         ('mangles', []), ('params', []), ('launchScene', ['s2']), ('locate', [1]), ('locate', [{'bar': 3}]), ('loopScene', [True]), ('loopScene', [False]),
         ('motion', ['t1_cutoff', [{'t': 0, 'v': 20}, {'t': 4, 'v': 120}], 'PINGPONG']), ('motion', [3, [[0, 10], [250, 90], [600, 30]], 'LOOP']), ('motionStop', [-1]),
@@ -133,7 +139,7 @@ def walk(x):
     elif isinstance(x, str) and len(x) < 20 and x.isupper(): words.add(x)
 for f in songs: walk(J('songs', f))
 walk(patches[:40]); walk(mangles); walk(inserts)
-words.update(['limits', 'tracks', 'voices', 'operators', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT'])
+words.update(['limits', 'tracks', 'voices', 'operators', 'slots', 'effects', 'rate', 'bits', 'memory', 'converter', 'LADDER', '8-BIT', 'x', 'b', 'p', 'y', 'lower', 'upper', 'bend', 'masterBend', 'OP A FROM B', 'n9Mat'])
 words.update(['clips', 'media', 'marks', 'hits', 'passes', 'curve', 'rev', 'pitch', 'grain', 'flux', 'loops', 'lock', 'from', 'fadeIn', 'fadeOut', 'comps', 'lanes', 'parts', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH', 'AUTO', 'float', 'rate', 'more', 'open'])
 words.update(['shape', 'intensity', 'STEP', 'GLIDE', 'CURVE', 'RISE', 'FALL']) # (lane shapes, 14.1: no demo song has them yet)
 with open(os.path.join(OUT, 'song.dict'), 'w') as f:

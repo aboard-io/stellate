@@ -1,5 +1,5 @@
 // DSP-88: the effects that were obviously bad in retrospect (docs/STELLATE88.md 37.1; roadmap "The doomed workstation").
-// Stellate shipped them on the VSE-88 card's disk in 1989, for the karaoke bars, and the cable stations kept them on.
+// Kept because they are funny, and now and then right.
 //   PING-PONG II  the ping-pong, improved: BOUNCE (each repeat sooner than the last, as a dropped ball settles, into a
 //                 buzz roll), CLICK (each repeat clickier: its attack sharper, its bits fewer) or TABLE TENNIS (now and
 //                 then the ball misses the table, or hits the net)                                      the ring
