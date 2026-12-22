@@ -43,12 +43,7 @@ test('APPS catalog includes all expected studios and experimental labs', () => {
   }
 });
 
-test('DRONE_PRESETS (6) and VISUAL_MODES (10) are valid', () => {
-  assert.equal(SL.DRONE_PRESETS.length, 6);
-  for (const p of SL.DRONE_PRESETS) {
-    assert.equal(p.bands.length, 12, `preset ${p.id} must have 12 filter bank bands`);
-    assert.equal(p.voices.length, 4, `preset ${p.id} must have 4 voice gains`);
-  }
+test('VISUAL_MODES (10) are valid (the drone\'s presets: tests/drone-lab.test.mjs)', () => {
   assert.equal(SL.VISUAL_MODES.length, 10);
 });
 

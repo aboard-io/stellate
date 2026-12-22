@@ -1559,6 +1559,14 @@ std::string Studio::statusJson(bool withTape) const {
         for (int k = 0; k < 4; ++k) { if (k) o += ','; if (!s.lfoOn[t][k]) { o += "null"; continue; } o += '['; num(s.lfoPos[t][k][0]); o += ','; num(s.lfoPos[t][k][1]); o += ','; num(s.lfoPos[t][k][2]); o += ']'; }
         o += ']';
     }
+    o += "],\"lfoNow\":["; // [t]: four of [where in its cycle, its value], or null with no voice playing
+    for (int t = 0; t < nt; ++t) {
+        if (t) o += ',';
+        if (!s.lfoRun[t]) { o += "null"; continue; }
+        o += '[';
+        for (int k = 0; k < 4; ++k) { if (k) o += ','; o += '['; num(s.lfoNow[t][k][0]); o += ','; num(s.lfoNow[t][k][1]); o += ']'; }
+        o += ']';
+    }
     o += "],\"filtPos\":[";
     for (int t = 0; t < nt; ++t) { // (the filter cube) [t]: [cut, res, env] where the newest voice's filter is now, or null
         if (t) o += ',';

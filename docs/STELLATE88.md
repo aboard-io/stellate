@@ -4287,6 +4287,10 @@ form the migration went (2026-12-08).
   1/4 DOT, 1/2 T, 1/2, 1/2 DOT, 1 BAR, 2, 3, 4, 8, 16, 32 BARS. Stored as `lfo.div`; an older song's `lfo.sync` (the old
   13) is read as the same division (`lfoDivOfSync`: 4 BARS is 17, 1 BAR 14, 1/8 DOT 7 ...) in the engine and the screen's
   migration, so it plays sample for sample as before. A morph stage's sync keeps the old list.
+- **Slower than FREE's 50 s**: `lfo.rate` may be set under 0, down to -64 (`LFO_RATE_LOW`, 55 minutes a cycle), and its RATE
+  routes then reach as low; one at 0 or over stops at 0.02 Hz, as before. **PHASE** (`lfo.phase`, degrees, 0 unless set):
+  where in its cycle it stands from the rest, so LFOs of one rate can be held apart. The Drone Lab sets both.
+- The status gives each LFO's place in its cycle and its value on a track's newest voice (`lfoNow`).
 - New destinations (appended): LFO n GLIDE; OP n SUB, OP n DENSITY, OP n PITCH MOD.
 
 ### 31.8 SAMPLE: COARSE, ROOT, CHOP; TRACK SOUNDS

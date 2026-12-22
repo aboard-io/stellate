@@ -24,11 +24,12 @@ constexpr float VOICE_HEADROOM = 16.f;
 
 namespace {
 float lfoValue(const Lfo& L, float rateAdd, double* ph, float* hold, int k, double lfoT, double dt, double bpm, uint32_t r, Memo& memo, float posAdd) {
-    const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, 0, 127) / 127 * 12);
-    const double prev = ph[k];
+    const double hz = L.sync ? bpm / 60 / LFO_DIV_BEATS[L.sync] : 0.02 * memo.pow2(clampd(L.rate + rateAdd, L.rate < 0 ? LFO_RATE_LOW : 0, 127) / 127 * 12); // (a rate set under 0: slower than 50 s)
+    double prev = ph[k];
     double p = ph[k] + hz * dt;
     p -= std::floor(p);
     ph[k] = p;
+    if (L.phase > 0) { prev += L.phase; prev -= std::floor(prev); p += L.phase; p -= std::floor(p); }
     if (p < prev) { hold[k + 2] = hold[k]; hold[k] = float(r >> 8) / float(1 << 23) - 1; }
     float y = 0;
     // a closed-form shape a route to LFO n SHAPE moves is read from LFO SHAPES, from its place (docs/CUBE.md)
@@ -842,7 +843,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         moveByCode(r.code, x);
     }
     for (int j = 0; j < tr.nCodeLane; ++j) { const float ln = rt.glane[size_t(tr.codeLane[j])]; if (ln >= 0) moveByCode(dests()[size_t(tr.codeLane[j])].code, (ln - 64) / 64); }
-    for (int k = 0; k < 4; ++k) { v.lfoAdd[k] = lfoRate[k]; v.lfoPosAdd[k] = lfoPos[k]; }
+    for (int k = 0; k < 4; ++k) { v.lfoAdd[k] = lfoRate[k]; v.lfoPosAdd[k] = lfoPos[k]; v.lfoNow[k] = src[k < 2 ? 2 + k : 10 + k]; }
     if (v.gen) { // the general voice destinations: from the song's patch, a lane's value, the routes; glided through two 2 ms lags
         const Patch& base = basePatchOf(v);
         const float g = float(1 - s88m::exp(-double(n) / (0.002 * sr)));

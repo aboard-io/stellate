@@ -52,7 +52,7 @@ interface LibPath { name: string; col: number; places: PathPlace[]; loop: number
 interface PathWalk { seg: number; from: number; t: number; f: number; a: number[]; at: number[]; rel: boolean; hold: boolean }
 /** an LFO (M.lfo); steps: DRAWN's table */
 interface Lfo {
-  shape: number; rate: number; div: number; delay: number; retrig: number; uni: number; depth: number; glide: number; steps: number[];
+  shape: number; rate: number; div: number; delay: number; retrig: number; uni: number; depth: number; glide: number; phase?: number; steps: number[];
   sync?: number; [k: string]: any;
 }
 /** a modulation route (M.route); dst a destination's id (M.DESTS) */
@@ -178,7 +178,7 @@ interface S88Model {
   DAC_RATES: string[]; DAC_LAWS: string[]; DAC_MODES: string[]; MORPH_LOOPS: string[];
   MAX_TABLE_FRAMES: number; MAX_CARD_FRAMES: number; RATIOS: number[];
   ALGOS: { name: string; mods: number[][]; out: number[]; ring?: number[] }[]; ALGO_LAYER: number;
-  LFO_SHAPES: string[]; LFO_SHAPE_TIPS: string[]; SYNCS: string[]; LFO_DIVS: string[];
+  LFO_RATE_LOW: number; LFO_SHAPES: string[]; LFO_SHAPE_TIPS: string[]; SYNCS: string[]; LFO_DIVS: string[];
   /** (docs/CUBE.md, the LFO cube) the closed-form shapes, in their order as the places of LFO SHAPES; a shape's place (-1: a generator); a place's X */
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
@@ -214,6 +214,7 @@ interface S88Model {
   cubePos: ((number[] | null)[] | null)[];
   pathPos: ((number[] | null)[] | null)[];
   lfoPos: ((number[] | null)[] | null)[];
+  lfoNow?: (number[][] | null)[];
   filtPos: (number[] | null)[];
   onLibrary?: (() => void) | null;
   patchCost(p: Partial<Patch> | null | undefined): number;

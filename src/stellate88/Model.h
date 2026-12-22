@@ -360,10 +360,12 @@ struct Lfo {
     const WaveSet* tab = nullptr;
     float pos = 0, posY = 0, posZ = 0;
     float depth = 100, glide = 0;
+    float phase = 0; // where in its cycle it starts, 0..1 (the song's 0..360 degrees): two LFOs of one rate, held apart
     int nSteps = 0;
     std::array<float, 32> steps {};
 };
 constexpr int numLfoDivs = 21;
+constexpr float LFO_RATE_LOW = -64; // a free LFO's lowest rate: under 0 (0.02 Hz, 50 s) it goes on down, to 55 minutes a cycle
 extern const double LFO_DIV_BEATS[numLfoDivs]; // FREE, 1/32, 1/16 T, 1/16, 1/16 DOT ... 1/2 DOT, 1 BAR, 2, 3, 4, 8, 16, 32 BARS
 int lfoDivOfSync(int sync);                    // an older song's LFO sync (SYNC_BEATS) as its division
 enum { LFO_SH = 6, LFO_SMOOTH = 7, LFO_DRAWN = 11, LFO_GLIDESH = 12, LFO_CUBE = 13, numLfoShapes = 14 };
