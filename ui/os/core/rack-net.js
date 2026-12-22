@@ -123,10 +123,11 @@ const netOf = (e, o = {}) => {
 const filled = (net, micro, o = {}) => {
   const text = typeof net === 'string' ? net : JSON.stringify(net || null); if (!text.includes('"design"')) return net;
   let j; try { j = JSON.parse(text); } catch { return net; }
+  const named = new Map(); // (a later corner's slot of the same name need not say it again: Graph.cpp)
   for (const c of Array.isArray(j.cube) ? j.cube : [j]) for (const s of c.slots || []) {
-    if (s.unit !== 'rack' || !s.config || typeof s.config.design !== 'string') continue;
-    const e = (micro || []).find(q => q && q.name === s.config.design.toUpperCase() && q.wave); if (!e) continue;
-    s.config = config(e, o); const mine = (c.cables || []).some((/** @type {any[]} */ q) => String(q[1]).startsWith(s.name + '.')); if (!mine) c.cables = (c.cables || []).concat(wiring(e, s.name));
+    if (s.unit !== 'rack' || (s.config ? typeof s.config.design !== 'string' : !named.has(s.name))) continue;
+    const e = s.config ? (micro || []).find(q => q && q.name === s.config.design.toUpperCase() && q.wave) : named.get(s.name); if (!e) continue;
+    named.set(s.name, e); if (s.config) s.config = config(e, o); const mine = (c.cables || []).some((/** @type {any[]} */ q) => String(q[1]).startsWith(s.name + '.')); if (!mine) c.cables = (c.cables || []).concat(wiring(e, s.name));
   }
   return JSON.stringify(j);
 };

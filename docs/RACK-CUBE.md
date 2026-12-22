@@ -35,6 +35,14 @@ A rack is one slot of its track's Neural 9. The drawer sets the other three:
 From another track picks what the TRACK IN module hears: that track before its fader and its mute. With it a rack is an effect on
 another track, or is opened by how loud it is. It runs while a key is held here, so hold a long note.
 
+## As an effect
+
+Slots, As an effect, Put it on: the rack hangs on that track as one of its inserts, always playing, with no key held. TRACK IN
+is then the track it is on, and what the rack puts out is what the track becomes. Its key is the track's newest note. The
+twelve knobs of the insert are X, Y, Z and the rack's own. The track's insert menu has the song's racks too, under Racks.
+It is the same rack: a knob
+turned here is turned there. Opening another patch on this track leaves the effect as it was. Sympathy is a patch made for this.
+
 ## Modules
 
 | Module | What it gives |
@@ -46,6 +54,25 @@ another track, or is opened by how loud it is. It runs while a key is held here,
 | SLOTS | the Neural 9's other slots, as one signal |
 
 Patches: Eight corners has a cube with a path round it. Shadow is a chord another track opens; choose the track under Slots.
+
+## Models as modules
+
+The engine's models stand in a case beside everything else: BOW, HAMMER, REED, LIPS, FOLD, JET, STRING, BODY, TUBE, WOOD,
+OPEN STRINGS, CROWD, DOOR STOP, CELLO, ANVIL, GRAND, TINE, CLARINET, TRUMPET, and NEURAL 9, a whole Neural 9 patch whose PATCH
+knob picks which. Each input is a knob and a jack.
+
+![Two folds and a tube, joined](pictures/rack-models-1280.png)
+
+A square jack is a joint. A cable between two of them is not a signal: each end feels the other, as a string feels a bow. A joint
+goes only to a joint. One joint takes several, so two folds share a tube.
+
+A rack with models in it is played as a Neural 9 patch: the rack is one slot, each model another. Cables back into the rack are
+eight at most, and arrive a block late. The corners of a cube hold the models' knobs and joints too.
+
+Patches: Bowed wood, Scrapyard (a cube of materials under one hammer), Two throats, Nine in a case, Sympathy.
+
+A Neural 9 patch can name a rack of the song: `{"unit": "rack", "config": {"design": "SHADOW"}}`. The song keeps the name, and the
+engine is sent the rack.
 
 ## In SPL
 
@@ -68,9 +95,9 @@ unless it differs. `at` and `path` are how it starts; after that they belong to 
 
 ## Not done
 
-- A rack as an insert that is always on. TRACK IN with a held key is the nearest.
-- A jack for each other slot, and joints between models such as a string on a body. Both wait for the new Neural 9
-  ([MODELLER.md](MODELLER.md)).
+- A jack for each of the track's other slots. SLOTS gives them as one signal.
+- The slots and joints inside NEURAL 9 as jacks. It has its input, tune, X, Y, Z and two outputs.
+- A rack with models sets no level from its own print, which cannot hear them. It is given a fixed gain.
 - A cube whose corners are eight studios, such as eight settings of STELLATE 85. The corners are one rack's.
 
 ## Where it is
@@ -80,6 +107,9 @@ unless it differs. `at` and `path` are how it starts; after that they belong to 
 | The corners | `ui/os/core/rack-cube.js` |
 | Mixing them, and pressure and wheel as voltages, before compiling | `ui/os/core/rack-passes.js` |
 | The drawers | `ui/rack-cube.js` |
-| The modules | `ui/spl/libraries/modular/euro-cube.spl` |
+| The modules | `ui/spl/libraries/modular/euro-cube.spl`, the models `euro-units.spl` |
+| A rack as a patch: the one place that writes the format | `ui/os/core/rack-net.js` |
+| The models' inputs, outputs and joints, from the engine | `ui/os/core/net-units.js`, made by `tools/net_units.mjs` |
+| A rack as a slot, a patch as an insert | `UnitRack.cpp`, `NetInsert.cpp` in `src/stellate88` |
 | Another track's sound in a live voice | `lvSide` in `src/stellate88/Micro.cpp`, `Synth.cpp` |
-| Tests | `tests/rack-cube.test.mjs`, `tests/browser/rack-cube.mjs` |
+| Tests | `tests/rack-cube.test.mjs`, `tests/rack-net.test.mjs`, `tests/browser/rack-cube.mjs` |

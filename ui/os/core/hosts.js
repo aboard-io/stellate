@@ -104,17 +104,36 @@ const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) =
 const lanesFor = (/** @type {any[]} */ lanes, /** @type {any} */ def) => (lanes || []).flatMap(l => { const m = /^RACK (\d+)$/.exec(l.dst); if (!m) return [l]; const s = def.slots[+m[1] - 1]; return s && s.dst ? [{ ...l, dst: s.dst }] : []; });
 // ---- a rack the engine plays as a Neural 9 patch: one with models in it, and any live rack of a sound after the first (a
 // voice has one rack's machine: KindVoice.cpp). Its text is kept until its design changes
+/** the compiler and the racks' own words, fetched the first time a song needs them (a page that only plays has neither), and the song sent again */
+/** @type {Promise<any> | null} */ let fetching = null;
+const compiler = () => {
+  if (root.S88Micro && R()) return true;
+  if (!fetching && typeof document !== 'undefined' && document.head) {
+    const load = (/** @type {string} */ f) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/core/' + f + '.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    fetching = (root.S88Micro ? Promise.resolve() : load('micro')).then(() => R() || load('racks')).then(() => { if (M() && M().resendSong) M().resendSong(); }, () => { fetching = null; });
+  }
+  return false;
+};
 /** @type {WeakMap<object, Map<string, string>>} */ const texts = new WeakMap();
 const scaleOf = (/** @type {any} */ song) => { const s = M() && M().SCALES && M().SCALES[song.scale]; return { scale: s ? s.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF, key: song.key | 0 }; };
 const textOf = (/** @type {any} */ song, /** @type {any} */ e, effect = false) => {
+  if (!compiler()) return '';
   const o = { ...scaleOf(song), effect }, k = o.scale + ':' + o.key + ':' + effect; let had = texts.get(e); if (!had) texts.set(e, had = new Map());
   let t = had.get(k); if (t == null) { const net = N().netOf(e, o); t = net ? JSON.stringify(net) : ''; had.set(k, t); } return t;
 };
 const designOf = (/** @type {any} */ song, /** @type {any} */ op) => { if (!op || op.type !== 'TABLE' || !op.live) return null; const s = (song.tables || []).find((/** @type {any} */ q) => q.name === op.table), e = s && s.design >= 0 && (song.micro || [])[s.design]; return e && e.graph && e.wave ? e : null; };
+/** a Neural 9 patch that names racks of the song, with those racks in it. Kept until one of the song's designs changes */
+/** @type {WeakMap<object, any>} */ const fills = new WeakMap();
+const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
+  if (!String(op.net || '').includes('"design"') || !compiler()) return op;
+  const o = scaleOf(song), k = o.scale + ':' + o.key, had = fills.get(op), m = song.micro || [];
+  if (had && had.k === k && had.net === op.net && had.m.length === m.length && had.m.every((/** @type {any} */ e, /** @type {number} */ i) => e === m[i])) return had.op;
+  const net = N().filled(op.net, m, o), to = net === op.net ? op : { ...op, net }; fills.set(op, { k, net: op.net, m: m.slice(), op: to }); return to;
+};
 /** @param {any} song @param {any} p a sound @returns {any} the same one when the engine can play it as it is */
 const netsOf = (song, p) => {
   if (!p || !p.ops) return p; let live = 0, ops = p.ops;
-  p.ops.forEach((/** @type {any} */ op, /** @type {number} */ k) => { const e = designOf(song, op); if (!e || (!live++ && !N().has(e.graph))) return; const net = textOf(song, e); if (!net) return; if (ops === p.ops) ops = p.ops.slice(); ops[k] = { ...op, type: 'NET', live: 0, net }; });
+  p.ops.forEach((/** @type {any} */ op, /** @type {number} */ k) => { if (op && op.type === 'NET') { const to = fillOf(song, op); if (to !== op) { if (ops === p.ops) ops = p.ops.slice(); ops[k] = to; } return; } const e = designOf(song, op); if (!e || (!live++ && !N().has(e.graph))) return; const net = textOf(song, e); if (!net) return; if (ops === p.ops) ops = p.ops.slice(); ops[k] = { ...op, type: 'NET', live: 0, net }; });
   return ops === p.ops ? p : { ...p, ops };
 };
 /** a rack in an insert: a USER insert whose design is a voice's (src/stellate88/NetInsert.cpp) */
@@ -210,6 +229,7 @@ const effectOf = (song, prog) => {
 };
 /** what the sixteen knobs of design E in an insert are called ('' one it does not use) @param {any} e */
 const effectNames = e => {
+  if (!compiler()) return Array.from({ length: SLOTS + 4 }, (_, i) => (i < 4 ? '' : 'KNOB ' + (i - 3)));
   const w = P().wants(e.graph), uses = root.S88Micro.readsShape(e.graph), out = w.cube ? ['X', 'Y', 'Z', ''] : [uses ? (e.knobs || [])[0] || 'SHAPE' : '', '', '', ''], names = /** @type {string[]} */ (Array(SLOTS).fill(''));
   const kn = new Map(R().rackOf(e.graph).modules.flatMap((/** @type {any} */ m) => m.knobs.map((/** @type {any} */ k) => [k.node + '.' + k.param, m.name + ' ' + k.name]))); for (const m of e.graph.moves || []) if (!names[m.slot]) names[m.slot] = kn.get(m.node + '.' + m.param) || 'KNOB ' + (m.slot + 1);
   return out.concat(names);

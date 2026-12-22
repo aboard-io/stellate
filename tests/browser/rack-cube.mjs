@@ -41,6 +41,13 @@ try {
   await p.click('[data-cu-side="cube"]'); await p.click('[data-cu-act="flat"]'); assert.equal((await now()).cube,null); assert.equal((await now()).on,0);
   await p.goto('about:blank'); await p.goto(studio('index.html')+'#/open/room/eurorack-corners'); await p.waitForSelector('[data-rk-module="COMPLEX"]'); await busy(); assert.equal((await now()).drive,1); await p.click('[data-cu-side="cube"]'); await snap(p,'rack-cube');
 
+  // models: square jacks that go only to each other, and a rack hung on a track as an effect
+  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/open/room/eurorack-two-throats'); await p.waitForSelector('[data-rk-module="TUBE"]'); await busy(); assert.equal(await p.locator('.is-joint.is-wired').count(),3);
+  const wires=()=>p.evaluate(()=>S88.song.micro[S88Racks.rackAt(S88.song,S88RackStudio.state.track).design].graph.wires.length), had=await wires(), jack=(m,node,dir)=>p.locator(`[data-rk-mod="${m}"][data-rk-jack^="${dir}|${node}"]`).first();
+  await jack('FOLD','fold.k_mouth','out').click(); await jack('LADDER','ladder','in').click(); assert.equal(await wires(),had,'a joint is not a signal'); await p.keyboard.press('Escape'); await snap(p,'rack-models');
+  await p.goto('about:blank'); await p.goto(studio('index.html')+'#/open/room/eurorack-sympathy'); await p.waitForSelector('[data-rk-module="OPEN STRINGS"]'); await busy(); await p.click('[data-cu-side="slots"]'); await p.selectOption('[data-cu-hang]',{index:1});
+  assert.equal(await p.evaluate(()=>JSON.parse(S88.songForEngine()).tracks.flatMap(t=>t.inserts||[]).filter(x=>x.type==='USER'&&x.net&&JSON.parse(x.net).slots.length>1).length),1,'the engine is sent the patch'); await snap(p,'rack-effect');
+
   // a finger on a phone
   const phone=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await phone.newPage(); q.on('pageerror',e=>errors.push(e.message)); q.setDefaultTimeout(20000); await q.goto(studio('index.html')+'#/open/room/cabinet-15'); await q.waitForSelector('.rk-mod'); await busy(q);
   await q.locator('[data-cu-side="cube"]').tap(); await q.locator('[data-cu-act="make"]').tap(); await q.locator('[data-cu-corner="3"]').tap(); assert.deepEqual((await now(q)).at,[127,127,0]); await snap(q,'rack-cube-390'); await q.locator('[data-cu-side="slots"]').tap(); await snap(q,'rack-slots-390'); assert(await q.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

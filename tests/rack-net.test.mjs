@@ -73,3 +73,19 @@ test('a rack with models comes back from its script', async () => {
   const x = await make('let p = bow(r, "BOW")\nlet m = string(r, "STRING")\nlet n = neural9(r, "NEURAL 9")\ncords([[p.hair, m.contact], [m.bridge_out, n.in], [n.sound, v.in1]])'), b = await R.run(window.S88App.rackScript({ ...x.entry, name: 'T' }), { lib }); assert(b.ok, b.line + ': ' + b.error);
   assert.deepEqual(Net.netOf(b.built[0].entry), Net.netOf(x.entry));
 });
+test('a Neural 9 patch names a rack of the song, in one slot or in every corner of a cube, and the song keeps the name', async () => {
+  const b = await R.run(file('eurorack'), { lib }); assert(b.ok, b.error); await mount(b.built[0]);
+  const name = M.song.micro[0].name, slots = [{ name: 'mine', unit: 'rack', config: { design: name }, level: 1 }], one = { v: 2, slots, cables: [] }, eight = { v: 2, cube: Array.from({ length: 8 }, (_, k) => ({ slots: k ? [{ name: 'mine', unit: 'rack', level: 1 }] : slots, cables: [] })), place: [0, 0, 0], paths: [['knob.x', 'x', 1]] };
+  for (const net of [one, eight]) {
+    const s = clone(M.song); s.tracks[1].patch = window.S88.patch({}); s.tracks[1].patch.ops[0] = window.S88.op({ type: 'NET', net: JSON.stringify(net) });
+    const x = Hosts.expand(s), text = x.tracks[1].patch.ops[0].net; assert(!text.includes('"design"')); assert.equal(Hosts.expand(s).tracks[1].patch.ops[0], x.tracks[1].patch.ops[0], 'kept'); assert.deepEqual(Hosts.strip(x, s).tracks[1].patch.ops[0], s.tracks[1].patch.ops[0]);
+    for (const c of JSON.parse(text).cube || [JSON.parse(text)]) assert(c.cables.some(q => q[1].startsWith('mine.')));
+    const e = await engine(x), k = e.call('net.check', text); assert(!k.why, k.why); e.call('noteOn', 1, 57, 100); assert(rms(e.play(1)) > 0.01);
+  }
+});
+test('another patch opened on the rack\'s track leaves the one hung on a track as it was', async () => {
+  const of = async id => { const b = await R.run(file(id), { lib }); assert(b.ok, b.error); return b.built[0]; }, a = await of('eurorack-sympathy'); await init(3); Doc.dispatch(R.mountOps(M.song, 1, a), { label: 'RACK' });
+  const d = R.rackAt(M.song, 1).design; Doc.dispatch([window.S88Ops.set(['tracks', 0, 'inserts'], [Hosts.effectOf(M.song, d)])], { label: 'HANG' }); const net = () => Hosts.expand(M.song).tracks[0].inserts[0].net, was = net(); assert(was);
+  Doc.dispatch(R.mountOps(M.song, 1, await of('eurorack-bowed-wood')), { label: 'RACK' }); const now = R.rackAt(M.song, 1).design;
+  assert.equal(M.song.micro[now].name, 'BOWED WOOD'); assert.notEqual(now, M.song.tracks[0].inserts[0].prog); assert.equal(net(), was);
+});

@@ -113,6 +113,10 @@ One, two, four or eight corners, along x, then y, then z. All the corners are ma
 
 The unit `nest` takes a patch as its `config`, up to three deep. It has an input, two outputs and three knobs. It has no ports: joints do not reach into it, and it may not hold units of the instrument's life.
 
+The unit `rack` plays a voice design, a [rack](RACK-CUBE.md), in a slot. In a song its `config` may be `{"design": "NAME"}`: the page puts the design in before the engine sees it. Inputs `in.1` to `in.8` and outputs `out.1` to `out.8` are the rack's receives and sends. `key` is the track it hears, `x`, `y`, `z` its cube's point, `1` to `12` its controllers. In a cube of patches, a later corner's slot with no `config` has that of the first corner's slot of the same name and unit.
+
+A USER insert may hold a patch as its `net`. It plays always, `in.audio` is the track it is on, and its twelve knobs and point arrive as `knob.1` and on.
+
 ## 8. Adding a model
 
 One file, and one word in a list.

@@ -58,6 +58,7 @@ const jackHtml = (m, j, label) => {
 const reading = (v, d) => {
   if (d.names) return d.names[clamp(Math.round(v), 0, d.names.length - 1)];
   const a = Math.abs(v), n = x => String(Number(x.toFixed(Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2)));
+  if (a >= 1e6) return n(v / (a >= 1e9 ? 1e9 : 1e6)) + (a >= 1e9 ? 'G' : 'M');
   if (d.unit === 'Hz' && a >= 1000) return n(v / 1000) + ' kHz';
   if (d.unit === 'ms' && a >= 1000) return n(v / 1000) + ' s';
   return n(v) + (d.unit === '%' || d.unit === 'x' ? d.unit : d.unit ? ' ' + d.unit : '');

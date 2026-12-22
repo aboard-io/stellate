@@ -1268,6 +1268,7 @@ function installProgram(prog, track, at, settings) {
 /** the compilers of effects and mangles, fetched when one is first read, for the editor's check */
 let chipWait = null;
 const loadChips = () => chipWait || (chipWait = ['micro', 'micro-note', 'spl-bands', 'spl-effect', 'spl-mangle'].reduce((wait, f) => wait.then(() => new Promise((ok, no) => {
+  if (f === 'micro' && window.S88Micro) { ok(); return; }
   const s = document.createElement('script');
   s.src = 'os/core/' + f + '.js';
   s.onload = ok;
