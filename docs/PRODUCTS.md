@@ -45,7 +45,7 @@ There are no plugins to make.
 ## The order of the work
 
 1. **Homes and tests.** Done with this page.
-2. **The design system stands alone.** It reaches into the Studio, the song, SPL and the racks. What needs a song or a product moves out to that product; what is left needs nothing.
+2. **The design system stands alone.** Most of `ui/kit` was parts of other products, and now has its home with them. What is left still reaches out seven times: the knobs and sliders into the song, the icons into the full machine, and the component library, which runs the whole Studio to draw its examples.
 3. **The Studio's one large file.** `ui/spl-ui.js` is 21,000 lines, and holds the parts of every product's page. Each product takes its own.
 4. **A page each.** Every product opens at its own address and loads only its own files and the shared parts.
 5. **Folders.** `products/NAME/` holds a product's page code, SPL, docs and tests. The files move once their reaches are gone, so that a move changes no code.
