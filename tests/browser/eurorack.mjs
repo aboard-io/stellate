@@ -12,7 +12,7 @@ try {
   const g=(q=p)=>q.evaluate(()=>{ const at=S88Racks.rackAt(S88.song,S88RackStudio.state.track); return at&&S88.song.micro[at.design].graph; }), place=async n=>(await g()).case.mods[n], steps=()=>p.evaluate(()=>S88Doc.history.length), note=()=>p.locator('.rk-note span').first().textContent();
   const render=()=>p.evaluate(async()=>{ const t=S88RackStudio.state.track,e=await S88Web.offline(48000); await e.call('setSong',S88.songForEngine()); await e.call('noteOn',t,57,100); const out=[]; let sum=0; for (let b=0;b<400;++b) { const [l]=e.process(128); for (let i=0;i<128;++i) sum+=l[i]*l[i]; out.push(l[7]); } if (e.free) e.free(); return {out,rms:Math.sqrt(sum/51200)}; });
   await p.goto(studio('index.html')+'#/rack'); await p.waitForSelector('.rc-start'); const songs=await p.evaluate(()=>JSON.stringify(S88.song)); await snap(p,'eurorack-start-1280');
-  assert.equal(await p.locator('[data-rc-patch]').count(),13); assert.equal(await p.evaluate(()=>JSON.stringify(S88.song)),songs,'looking changes nothing');
+  assert.equal(await p.locator('[data-rc-patch]').count(),18); assert.equal(await p.evaluate(()=>JSON.stringify(S88.song)),songs,'looking changes nothing');
 
   // an empty case, its size, and what is in it to begin with
   await p.click('[data-rc-empty="2"]'); await p.waitForSelector('.rc-rail .rk-mod'); await p.waitForSelector('.rc-drawer .rc-mini'); assert.equal((await g()).case.rows,2); assert.equal(await p.locator('.rc-rail').count(),2);
