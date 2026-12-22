@@ -83,6 +83,20 @@ def chunk(a):
     return [quick(x[i * n:(i + 1) * n], j['notes'][0][1]) for i, j in enumerate(jobs)]
 
 
+LADDER = [20, 36, 48, 58, 68, 78, 90, 104, 118]
+
+
+def rungs(a):
+    """Each note of a velocity ladder: its level and its cents (None when it is silent)."""
+    jobs, bin_ = a
+    r = subprocess.run([str(bin_), '-', '1'], input=json.dumps({'sr': w.SR, 'jobs': jobs}).encode(), capture_output=True)
+    x = np.frombuffer(r.stdout, np.float32).astype(float).reshape(len(jobs), -1); o = []
+    for y, j in zip(x, jobs):
+        y = y[int(.35 * w.SR):int(.6 * w.SR)]; l = 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9); hz = w.hz(j['notes'][0][1])
+        o.append((l, 1200 * np.log2(max(1., w.pitch(y, hz, w.SR)[0]) / hz)) if l > -90 else None)
+    return o
+
+
 class Fit:
     def __init__(s, inst, pool, bin_=BIN):
         s.inst, s.c, s.pool, s.bin = inst, INST[inst], pool, bin_
@@ -119,6 +133,21 @@ class Fit:
         k = max(4, len(jobs) // 36 + 1)
         flat = [m for c in s.pool.map(chunk, [(jobs[i:i + k], s.bin) for i in range(0, len(jobs), k)]) for m in c]
         return [flat[i * len(refs):(i + 1) * len(refs)] for i in range(len(vs))]
+
+    def ladder(s, vs, held=False):
+        """How far each setting is from growing evenly: the recordings have three dynamics, and a reed (or lips) can change its
+        way of moving between two of them, quieter and flat for a harder touch. A key's mean dB fallen, and cents over 6 a step."""
+        lo, hi = s.c['low'], s.c['hi']; K = [int(round(lo + (hi - lo) * q)) for q in ((.12, .3, .47, .63, .8, .95) if held else (.03, .2, .38, .55, .72, .88))]
+        jobs = [{'patch': s.patch, 'notes': [[.05, k, q, .6]], 'secs': .62, 'set': s.setting(v, k) if v is not None else {}} for v in vs for k in K for q in LADDER]
+        n = len(LADDER) * 2
+        flat = [m for c in s.pool.map(rungs, [(jobs[i:i + n], s.bin) for i in range(0, len(jobs), n)]) for m in c]; out = []
+        for i in range(len(vs)):
+            t = 0
+            for j in range(len(K)):
+                q = [m for m in flat[(i * len(K) + j) * len(LADDER):][:len(LADDER)] if m]
+                t += sum(max(0, a[0] - b[0]) + .1 * max(0, abs(a[1] - b[1]) - 6) + .3 * max(0, b[0] - a[0] - 6) for a, b in zip(q, q[1:]))
+            out.append(t / len(K))
+        return out
 
     def rows(s, refs, ms):
         """The harmonics compared: frequency, model less recording (dB), weight, note; both floored where nothing is known."""
@@ -307,8 +336,9 @@ def main():
         idx = {id(r): i for i, r in enumerate(F.refs)}; pick = lambda ms, refs: [ms[idx[id(r)]] for r in refs]
         flat = lambda f: np.zeros(len(f))
         b_tr, _, _ = sc(F.train, pick(shipped, F.train), eqf=flat); b_he, _, b_lev = sc(F.held, pick(shipped, F.held), eqf=flat)
+        LAD = .6; b_he['ladder'] = round(float(F.ladder([None], True)[0]), 2); b_he['loss'] = round(b_he['loss'] + LAD * b_he['ladder'], 2)
         print(f'{a.inst}: {len(F.train)} notes fitted, {len(F.held)} held out'); print('  shipped fitted ', b_tr); print('  shipped held   ', b_he, flush=True)
-        f = lambda X: [F.score(F.train, m) for m in F.render([full(y) for y in X], F.train)]
+        f = lambda X: (lambda Z: [F.score(F.train, m) + LAD * l for m, l in zip(F.render(Z, F.train), F.ladder(Z))])([full(y) for y in X])
         v, y = cma(f, x0[free], a.pop, a.gens, seed=a.seed, say=lambda s: print(s, flush=True))
         x = full(y)
         ms = F.render([x], F.refs)[0]
@@ -316,6 +346,7 @@ def main():
         bands, err = bands_of(eq, F.rows(F.train, pick(ms, F.train))[0])
         eqf = lambda q: shelf(bands, q)
         tr, _, _ = sc(F.train, pick(ms, F.train), eqf=eqf); he, _, lev = sc(F.held, pick(ms, F.held), eqf=eqf)
+        he['ladder'] = round(float(F.ladder([x], True)[0]), 2); he['loss'] = round(he['loss'] + LAD * he['ladder'], 2)
         # the loudness as it was: the held-out notes' median at mf and ff
         L = np.array([r['dyn'] != 'pp' for r in F.held]); gain = float(np.nanmedian(b_lev[L]) - np.nanmedian(lev[L]))
         keep = he['loss'] < b_he['loss'] - .1 and len(he['dead']) <= len(b_he['dead'])
