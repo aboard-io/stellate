@@ -173,6 +173,7 @@ struct Status {
     uint8_t heldNotes[numTracks][2 * numVoices] = {}; // main and layer voices, MIDI note + 1 (zero means released)
     float activity[numTracks][numVoices] = {};
     int pool[numTracks] = {};  // the slots each track's voices take now (section 22)
+    int voices = 0;            // the notes sounding (their fades not counted)
     int slots = 0, slotsMax = poolPeriod; // the whole machine's, and the pool
     uint32_t stolen[numTracks] = {}; // each track's notes taken by the budget, counted (a change: the screen flashes it)
     int snd[numTracks] = {};  // the sound each track plays now
@@ -309,13 +310,12 @@ public:
     // settings (any thread)
     std::atomic<bool> follow { true }, syncToHost { true };
     std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the machine's)
-    // the pool: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
+    // the operator slots the voices share, and the notes at once (0: as many as there are voices): Limits.h
     int poolSize() const {
         const int o = poolOverride.load(std::memory_order_relaxed);
-        if (o > 0) return o;
-        if (cur == nullptr) return poolPeriod;
-        return cur->song.expanded >= 2 ? poolUltra : (cur->song.expanded == 1 ? poolExpanded : poolPeriod);
+        return o > 0 ? o : cur == nullptr ? poolPeriod : operatorPool(cur->song);
     }
+    int voiceLimit() const { return cur == nullptr ? 0 : cur->song.limits.voices; }
     std::atomic<int> selected { 0 };
     // the last key down (section 59, KEY ZONES' LEARN): its count << 12 | its source (0 the screen, 1..16 a MIDI channel) << 7 | the key
     std::atomic<int> keySeen { 0 };
@@ -667,6 +667,7 @@ private:
     TrackStrip strips[numTracks];
     Spatial places[numTracks]; // PLACE (section 67): each track's place around the listener
     LedFilter led;             // the output's LED low-pass (section 68)
+    OutputLimit outLimit;      // the output at song.limits' rate and bits
     // ---- the MXA-88 desk (section 35)
     InsertProc groupIns[numGroups][maxInserts];
     // ---- the Loss Studio's loops' inserts (LossInserts.h): run over each generation as it is copied

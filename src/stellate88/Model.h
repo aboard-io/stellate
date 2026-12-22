@@ -1,6 +1,7 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Limits.h"
 #include "Tempo.h"
 #include "Chip.h"
 #include "Material.h"
@@ -858,6 +859,8 @@ struct MixSettings {
 
 // the machine's settings (song.machine): the converter, PERIOD (the ISD-88's own, Converter.h) or CLEAN (a hi-fi card)
 enum { DAC_PERIOD = 0, DAC_CLEAN = 1, DAC_8BIT = 2 }; // (8-BIT: the ISD-86's converter, Converter.h)
+int dacFrom(const Json& j, int def); // a converter's name (LADDER, CLEAN, 8-BIT; PERIOD is LADDER's older name) or number
+const char* dacName(int dac);
 int dacFrom(const Json& j, int def); // "PERIOD" | "CLEAN" | "8-BIT" (or a number); anything else: def
 // dsp: the DSP-88's revision. B (a song without one: as it always sounded) or C (new songs: the lusher SHIMMER and
 // ENSEMBLE, section 3.1)
@@ -953,8 +956,9 @@ struct Song {
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
-    int expanded = 0;            // song.machine.expanded: 0=Period (256), 1=Expanded (512), 2=Ultra Host (2048)
+    int expanded = 0;            // song.machine.expanded, a song without limits: 256, 512 or 2048 operator slots
     MachineSettings machine;     // the converter (section 20)
+    Limits limits;               // song.limits (Limits.h)
     RemixSettings remix;         // ---- DSP-88 REMIX
     std::map<std::string, std::string> pron; // the song's own pronunciations: a word to ARPAbet (song.pron)
     std::map<std::string, std::array<int, 2>> sampleLoops; // (62.5) a library sample's loop moved for this song: its name to [start, end)

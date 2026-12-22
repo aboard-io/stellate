@@ -46,7 +46,7 @@ M.MEMORY = {
   vram: { at: 0xA00000, size: 640 << 10 },   // the VDP-88's framebuffer: 1024 x 640, a byte a pixel
   vse: { at: 0xC00000, size: 512 << 10 },    // the VSE-88's video RAM (spec 43.1; src/vse88 VRAM_BYTES)
   get sampleRom() { return (M.BUDGET && M.BUDGET.rom) || 0; }, // 0: the size of the sample library as loaded (samples.wav)
-  get sampleRam() { const B = M.BUDGET; return !B ? 0 : M.song && M.song.machine && M.song.machine.expanded ? B.ramExpanded : B.ram; },
+  get sampleRam() { const B = M.BUDGET, l = M.song && M.song.limits; return !B ? 0 : l ? (l.memory ? l.memory * 1024 : 512 << 20) : M.song && M.song.machine && M.song.machine.expanded ? B.ramExpanded : B.ram; },
 };
 
 // ======================================================================= tables
@@ -554,7 +554,7 @@ M.insertCost = (song, x) => { if (x && x.type === 'CONVOLVER') return M.convolve
 // {load, bypassed, fits: [track][slot]}: the sends first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
-  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), cap = M.DSP_CAPACITY * (1 + groups.length); // a group brings a DSP-88 of its own
+  const groups = (song.groups || []).slice(0, M.MAX_GROUPS), cap = song.limits ? song.limits.effects || 65535 : M.DSP_CAPACITY * (1 + groups.length); // (song.limits, else the rules before them: as many cycles again a group)
   groups.forEach(g => (g.inserts || []).slice(0, 3).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   (song.fx || []).slice(0, 3).forEach(f => { load += M.FX_COST[/** @type {string} */ ((f || {}).type)] || 0; });
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).slice(0, 3).map(x => {
@@ -1445,7 +1445,7 @@ M.initSong = (n = 8) => Object.assign(M.SONG_DEFAULTS(), { name: 'NEW SONG', id:
   progs: [{ id: 'p1', name: 'CHORDS', chords: [{ deg: 'i', q: 'MIN', beats: 16 }], home: { deg: 'i', q: 'MIN', beats: 16 } }],
   // the chain A, B, C: the echo in A feeds the hall in C (3.1); the DSP-88 rev C's SHIMMER and ENSEMBLE
   fx: [{ type: 'PING-PONG', p: [50, 45, 50, 70], ret: 50, sync: 1, div: 3, feed: 35 }, { type: 'OFF', p: [50, 50, 50, 50], ret: 0, sync: 0, div: 0, feed: 0 }, { type: 'HALL', p: [60, 20, 50, 80], ret: 60, sync: 0, div: 0, feed: 0 }],
-  machine: { dsp: 'C' } });
+  limits: {}, machine: { dsp: 'C' } }); // (limits: none, everything free: os/app/limits.js)
 // A song in, in place: the screen's old names, one insert as a list; one that does not say its version is taken as version 2,
 // its missing fields filled (version 1 is no longer read)
 M.migrateSong = song => {

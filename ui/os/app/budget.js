@@ -17,11 +17,11 @@ A.budget = () => {
     mem.busy = true; mem.at = t;
     Promise.resolve(M.call('budget')).then(r => { if (r && typeof r === 'object') mem.r = r; }).catch(() => {}).then(() => { mem.busy = false; });
   }
-  const ex = !!(M.song && M.song.machine && M.song.machine.expanded), r = mem.r && !!mem.r.expanded === ex ? mem.r : /** @type {Partial<EngineBudget>} */ ({}); // (a tally of the other machine: not yet)
+  const lim = M.song && M.song.limits, ex = !!(M.song && M.song.machine && M.song.machine.expanded), r = mem.r && !!mem.r.expanded === ex ? mem.r : /** @type {Partial<EngineBudget>} */ ({}); // (a tally of the other machine: not yet)
   // a steal since the last look: that track flashes
   (st.stolen || []).forEach((n, i) => { if (flash.seen[i] != null && n > flash.seen[i]) flash.at[i] = t; flash.seen[i] = n; });
   // (the status's pool lags a card's change by a block or so: when it is the other machine's, the song's machine says)
-  const stPool = st.slotsMax && (st.slotsMax > B.pool) === ex ? st.slotsMax : 0;
+  const stPool = lim ? lim.operators || 65535 : st.slotsMax && (st.slotsMax > B.pool) === ex ? st.slotsMax : 0;
   return { slots: (st.slots || 0) | 0, pool: stPool || r.pool || (ex ? B.poolExpanded : B.pool), expanded: ex,
     rom: r.rom || B.rom, romUsed: r.romUsed || 0, ram: r.ram || (ex ? B.ramExpanded : B.ram), ramUsed: r.ramUsed || 0, disk: r.disk || 0, diskUsed: r.diskUsed || 0 };
 };
@@ -36,7 +36,7 @@ const MB = (/** @type {number} */ b) => (b / 1048576).toFixed(b < 10485760 ? 1 :
 // what a note of a patch takes, said
 A.patchCost = (/** @type {Partial<Patch> | null | undefined} */ p) => M.patchCost ? M.patchCost(p) : 0;
 C.defs('global', [
-  { id: 'machine.expanded', args: {}, label: 'EXPANDED', noIcon: 'a card: its label', on: c => !!(c.s.machine && c.s.machine.expanded),
+  { id: 'machine.expanded', args: {}, label: 'EXPANDED', noIcon: 'a card: its label', when: c => !c.s.limits, whyNot: 'This song has limits: memory and operators are set there', on: c => !!(c.s.machine && c.s.machine.expanded),
     tip: c => (c.s.machine && c.s.machine.expanded) ? 'EXPANDED is in: twice the slots, 8 MB of RAM and a disk' : 'The EXPANDED card: twice the slots, 8 MB of RAM and a disk',
     gen: () => ({}), run: c => {
       const on = !(c.s.machine && c.s.machine.expanded); mem.at = 0;

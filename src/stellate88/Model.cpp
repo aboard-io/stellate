@@ -30,8 +30,9 @@ int Sub::variantAt(int pass) const {
 
 // mods[i]: the operators modulating operator i; out: the ones you hear; ring: multiplies instead of modulating
 // (FEEDBACK LOOP's A reads D's previous sample, since D is computed after it)
+const char* dacName(int dac) { return dac == DAC_PERIOD ? "LADDER" : dac == DAC_8BIT ? "8-BIT" : "CLEAN"; }
 int dacFrom(const Json& j, int def) {
-    if (j.isString()) { const std::string v = j.str(""); return v == "PERIOD" ? DAC_PERIOD : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
+    if (j.isString()) { const std::string v = j.str(""); return v == "LADDER" || v == "PERIOD" ? DAC_PERIOD : v == "CLEAN" ? DAC_CLEAN : v == "8-BIT" ? DAC_8BIT : def; }
     if (j.isNumber()) return std::clamp(int(j.integer(def)), 0, 2);
     return def;
 }
@@ -1432,7 +1433,7 @@ int insertCost(const Song& s, const InsertSlot& is) {
 
 int dspLoad(const Song& s, bool (*fits)[maxInserts], int* bypassed) {
     int load = 0, off = 0;
-    const int cap = dspCapacity * (1 + std::max(0, s.nGroups)); // 1 master DSP-88 + 1 dedicated DSP-88 card per Submix Chip
+    const int cap = effectsPool(s);
     for (int k = 0; k < numFx; ++k) load += FX_COST[std::clamp(s.fx[size_t(k)].type, 0, FX_COUNT - 1)];
     for (int g = 0; g < s.nGroups && g < numGroups; ++g) {
         const GroupBus& G = s.groups[size_t(g)];
@@ -1932,6 +1933,9 @@ Song songFromJson(const Json& j0) {
         const Json& rj = j["machine"]["dsp"]; // "B" (missing: an older song) | "C"
         s.machine.dsp = rj.isString() ? (rj.str("") == "C" ? DSP_REV_C : DSP_REV_B) : std::clamp(int(rj.integer(DSP_REV_B)), 0, 1);
         s.machine.led = j["machine"]["led"].integer(0) ? 1 : 0; // (section 68: the LED low-pass on the output; missing, off)
+        s.limits = limitsFromJson(j["limits"]);
+        if (s.limits.converter >= 0) s.machine.dac = s.limits.converter;
+        for (int t = 0; t < numTracks; ++t) if (!trackOpen(s.limits, t)) { s.tracks[size_t(t)].mute = 1; s.tracks[size_t(t)].solo = 0; }
     }
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), std::clamp(tm["bpm"].num(s.bpm), 20.0, 300.0));
@@ -2167,7 +2171,7 @@ void paramToSong(Song& s, int i, float v) {
         v = clampf(v, 0, 127);
         switch (i - P_MEQ) { case EP_LOW: e.low = v; break; case EP_MID: e.mid = v; break; case EP_MIDF: e.midF = v; break; default: e.high = v; }
     }
-    else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f ? 1 : 0;
+    else if (i < numPerformTargets) s.tracks[size_t(i - P_MUTE)].mute = v >= 0.5f || !trackOpen(s.limits, i - P_MUTE) ? 1 : 0;
 }
 
 float paramFromJson(const Json& song, int i) {
