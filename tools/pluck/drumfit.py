@@ -211,7 +211,7 @@ def dense(S, N, by, P):
 def full(S, P):
     n = len(S['strokes']); M = P['table']
     pad = lambda a, k: list(np.concatenate([np.asarray(a, float), np.zeros(k - len(a))]))
-    d = dict(key=[S['key']], nMode=[len(M)], nStroke=[n], hz=pad([m[0] * S.get('scale', 1) for m in M], NMODE), loss=pad([m[1] for m in M], NMODE),
+    d = dict(key=[S['key']], nMode=[len(M)], nStroke=[n], hz=pad([m[0] * S.get('scale', 1) for m in M], NMODE), loss=pad([max(m[1], S.get('leastslow', 4.) / 4) for m in M], NMODE),
              g=sum([pad([m[2][s] if s < n else 0 for m in M], NMODE) for s in range(NSTROKE)], []), dead=pad(P['dead'], NSTROKE) if n == NSTROKE else list(P['dead']) + [1] * (NSTROKE - n),
              band=list(np.asarray(P['band']).ravel()), rise=list(P['rise']), fast=list(P['fast']), slow=list(np.maximum(P['slow'], S.get('leastslow', 4.))),  # (a recording cut short does not say its wash goes on for ever)
               slowDb=list(P['slowDb']),

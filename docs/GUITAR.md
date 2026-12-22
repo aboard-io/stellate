@@ -1,6 +1,6 @@
 # GUITAR: plucked strings by physical model, fitted to recordings
 
-2026-12-15, pass two 2026-12-16. The operator kind GUITAR (`src/stellate88/Guitar.cpp`, `Guitar.h`, its tables `GuitarTables.h`) plays a
+2026-12-15, pass two 2026-12-16; the fit in use, and the eight newer instruments and the drums, are sections 8 and 9. The operator kind GUITAR (`src/stellate88/Guitar.cpp`, `Guitar.h`, its tables `GuitarTables.h`) plays a
 guitar with no samples: strings, a pluck, a body or a pickup. Its MODEL is the instrument: NYLON (a classical
 guitar), STEEL (a flat-top), ELECTRIC (a solid body, clean, no amplifier), BASS (an electric bass, fingered), PICKED
 BASS (an electric bass played with a pick) and UPRIGHT (a double bass, plucked). Each has a factory patch, MODEL NYLON
@@ -337,6 +337,55 @@ UPRIGHT, C1's fundamental is 24 dB under its loudest partial (the recordings: 33
 - The bass: fingered, round? Its low E's fundamental against its second partial. The picked bass's attack.
 - The upright: the quick fall then the long ring, the thump of the pluck (which has no noise here: does it sound
   plucked, or struck by a soft mallet?).
+
+## 8. The plucked lab (December 2026)
+
+A second fit, one unattended command an instrument, that replaced sections 3 and 4's for every model and brought eight more: HARP,
+UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO and DULCIMER (a hammered one). It lives in `tools/pluck`:
+
+    python fit.py harp [--on]          measured and searched (--on: from the fit already kept)
+    python ship.py harp                kept only if its held-out notes come nearer than what is there
+    python even.py --fix harp          each string's level on the recordings' trend from key to key
+    python table.py                    GuitarTables.h and StruckTables.h written from tools/pluck/fitted
+    python look.py harp                what is still off, by band, moment, key and velocity
+    python listen.py harp              build/listen/index.html: before, after, recorded
+
+**Measured, straight from the recordings**: tuning, each string's stiffness, each partial's loss (two rates where there are
+two), the pluck's place, and the body as up to 80 modes read from what is left and from the partials' sizes.
+**Searched** (CMA-ES over renders, then one number at a time): the pluck's corners and noise, the body's damping and tilt,
+the losses' scale, the second polarisation, the wrapped bridge, sympathy, the pluck's place within 15 %. **Judged** by
+`lab.compare`: the mean |dB| between two notes in ear-wide bands and moments (E), their levels taken out, and its parts:
+the attack, the middle, the tail, the envelope, the balance. Two recorded notes a key apart differ by 5.3 to 5.5 dB (the
+harp's 4.2), so a model near 5 is as far from its recording as the next key is. Every fifth note is held out.
+
+**New in the model**, each a part any of them can use: courses (two or three strings a key, a few cents apart, or an octave), a
+string a key (harp, koto, dulcimer: no frets, and the strings an octave, a twelfth and a fifth away answer), a **wrapped bridge**
+(`feed`: the sitar's flat bridge hands the low partials' energy up while the string swings wide), a hammer instead of a pluck
+(`struck`), tension glide, a string's own level up its neck (`gainUp`), a pluck's blur over a finger's width.
+
+**No string rings for ever.** Where the recordings hold nothing (a wound string over 4 kHz) the measured loss could come out
+as nothing; `fit.floor` gives every string at least what air and the metal take.
+
+MANDOLIN, OUD, KOTO and DULCIMER have **no recording of their own here**. Their strings are worked out (length, gauge and
+metal give the tension and stiffness), their box and losses come from the nearest relative (STEEL, NYLON, and for the
+last two a dan tranh, a zither, fitted to recordings), and six numbers are set against the machine's own short samples (the oud has none).
+
+An electric guitar's other half is the AMP insert (docs/STELLATE88.md 71.2).
+
+## 9. Struck skins, bars and bronze
+
+`Struck.h` is one struck thing: up to 64 modes with a size for each of three strokes (the rim, the open skin, the middle),
+bands of noise for what lies too close to tell apart (a cymbal's wash, wires, seeds, jingles), and a skin's tension, sharp at a
+hard blow. PHYS plays the hand drums and small percussion, the acoustic kit the rest. `tools/pluck/drumfit.py NAME` fits one:
+modes by ESPRIT in bands, sizes by least squares, the noise bands from what is left, the blow searched. A glide is believed only
+where steady modes fit better with it taken out, the strokes measured are the ones most like the others, and the mains' hum is
+taken out of the tabla's recordings. `settle.py` brings the strokes and dynamics to what a keyboard is worth.
+
+What the numbers rest on: the kit's recordings are close and room microphones on whole drums, not dry pieces, so each has its
+room in it; openhat, ride, crash, triangle, claves and tambourine have three to six strokes and none held out. The brush snare has
+no recording and keeps its older voice.
+
+@@TABLE@@
 
 ## Sources
 
