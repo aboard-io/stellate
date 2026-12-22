@@ -13,7 +13,7 @@ Say whose insert you mean in every command, even for the selected track:
 | `t=2` | a track |
 | `t=0 pad=3` | one pad of a drum track |
 | `g=0` | a group |
-| `loss=0` | a loop on the LOOPER page |
+| `loss=0` | one of the 4 loops |
 
 Give the `slot` too, in every command but `insert.add`. There are 60 kinds of insert, and [the list of inserts](ref-inserts.md) shows what each one does and its settings.
 
@@ -249,7 +249,7 @@ Table: Arguments of insert.key
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
-| `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order that the MIX page lists them. |
+| `value` | whole number | Yes | 0 to the end of the list |  | The control sound. 0 is none, so the insert uses its own sound. The numbers from 1 are the other tracks, and the pads of drum tracks, in the order of the song. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `g` | whole number | No |  |  | A group, counted from 0, in place of a track. |
 
@@ -437,7 +437,7 @@ Table: Arguments of insert.param
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `k` | whole number | Yes |  |  | The setting, counted from 0 in the order that the MIX page shows them. For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
+| `k` | whole number | Yes |  |  | The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO. |
 | `slot` | whole number | No |  |  | The insert, counted from 0: 0, 1 or 2. |
 | `t` | whole number | No |  |  | The track, counted from 0. |
 | `value` | whole number | Yes | depends on the setting |  | The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0. |
@@ -492,7 +492,7 @@ See also: [`insert.wander`](cmd-insert.md#insert-wander), [`insert.lay`](cmd-ins
 insert.prog [slot=WHOLE] [t=WHOLE] value=WHOLE [pad=WHOLE] [g=WHOLE] [loss=WHOLE]
 ```
 
-Chooses the design that a USER insert runs. A design is an effect made on the DESIGN page.
+Chooses the design that a USER insert runs. A design is an effect made with the `design` commands or an [`effect` block](../effects.md).
 
 Table: Arguments of insert.prog
 

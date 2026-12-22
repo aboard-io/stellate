@@ -22,7 +22,7 @@ Table: Functions of studios
 | [`sweep`](#sweep) | Moves one knob of an insert along the pattern that is shown. |
 | [`glide`](#glide) | Moves any automation destination along the pattern that is shown. |
 | [`stage`](#stage) | Reduces the song to its first tracks and sets the length of the first section. |
-| [`editorstudios`](#editorstudios) | Returns the four studio cards that the full machine shows, with the tools on each. |
+| [`editorstudios`](#editorstudios) | Returns the four studio cards of the studio tools, with the tools on each. |
 
 ## tool
 
@@ -279,7 +279,7 @@ See also: [`track.remove`](cmd-track.md#track-remove), [`section.bars`](cmd-arra
 editorstudios()
 ```
 
-Returns the four studio cards that the full machine shows, with the tools on each. It changes nothing.
+Returns the four studio cards of the studio tools, with the tools on each. It changes nothing.
 
 Returns: a list of maps with `id`, `title`, `about` and `tools`. Each tool has its `name`, the `units` of its knobs, one `knob` with two `values` to compare, and a `hint`.
 

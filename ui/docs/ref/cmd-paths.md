@@ -4,7 +4,7 @@
 
 A path is a list of places that a point visits by itself, with a time for each. It can move an operator through a cube of waves, move the filter, or be the source of any modulation route.
 
-There are two kinds. The commands that start with `path` act on the paths of the selected sound. A sound has up to 4, and the MOD page calls them PATH 1 to PATH 4. The commands that start with `paths` act on the library of the song, which holds up to 32 paths with names. A path of the library can be laid on many sounds, and each of them follows a change to it.
+There are two kinds. The commands that start with `path` act on the paths of the selected sound. A sound has up to 4, and they are the sources PATH 1 to PATH 4. The commands that start with `paths` act on the library of the song, which holds up to 32 paths with names. A path of the library can be laid on many sounds, and each of them follows a change to it.
 
 Paths and places are counted from 0. A place has three numbers, X, Y and Z, each from 0 to 127, and the time that the point takes to reach it from the place before.
 
@@ -600,7 +600,7 @@ Table: Arguments of paths.lay
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `i` | whole number | Yes |  |  | The path in the song's library, counted from 0. |
-| `k` | whole number | No |  |  | The operator that the path moves through its cube: 0 for A to 3 for D. Without it, the path is a source on the MOD page and moves nothing yet. |
+| `k` | whole number | No |  |  | The operator that the path moves through its cube: 0 for A to 3 for D. Without it, the path is a source and moves nothing yet. |
 
 Needs: a path in the library, and fewer than 4 paths on the sound.
 

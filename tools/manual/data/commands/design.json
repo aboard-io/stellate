@@ -106,20 +106,6 @@
     "design.wire"
    ]
   },
-  "design.newMenu": {
-   "about": "Opens the menu for a new design on the design page. A script uses `design.new`.",
-   "example": "go.design\ndesign.newMenu",
-   "see": [
-    "design.new"
-   ]
-  },
-  "design.openMenu": {
-   "about": "Opens the menu of ready-made designs on the design page. A script uses `design.open`.",
-   "example": "go.design\ndesign.openMenu",
-   "see": [
-    "design.open"
-   ]
-  },
   "design.open": {
    "about": "Copies a ready-made design into the song and opens it. The copy can be changed freely.",
    "args": {
@@ -136,7 +122,7 @@
    ]
   },
   "design.source": {
-   "about": "Stores a script with the open design, as the text that the SPL view shows. The design itself does not change; `design.text` changes both.",
+   "about": "Stores a script with the open design, as its text. The design itself does not change; `design.text` changes both.",
    "args": {
     "value": "The script, up to 20,000 characters."
    },
@@ -221,18 +207,7 @@
    },
    "needs": "an open design with a board.",
    "example": "design.open tool=5 value=0\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"} wear=true",
-   "see": [
-    "design.rackLook",
-    "design.view"
-   ]
-  },
-  "design.addMenu": {
-   "about": "Opens the menu of nodes on the design page. A script uses `design.add`.",
-   "needs": "an open design with a board.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.addMenu",
-   "see": [
-    "design.add"
-   ]
+   "see": []
   },
   "design.select": {
    "about": "Selects a node, so that the design page shows its settings.",
@@ -425,97 +400,11 @@
    },
    "example": "design.open tool=2 value=16\ndesign.edit value=0",
    "see": [
-    "design.prog",
-    "design.view"
-   ]
-  },
-  "design.view": {
-   "about": "Chooses how the design page shows the open design.",
-   "args": {
-    "value": "0 the board of nodes, 1 a rack of modules with jacks and knobs, or 2 the design as an SPL script."
-   },
-   "needs": "a voice or a music effect for the rack.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1",
-   "see": [
-    "design.rackZoom",
-    "design.text"
-   ]
-  },
-  "design.rackZoom": {
-   "about": "Sets how large the rack is drawn.",
-   "args": {
-    "value": "The size in percent."
-   },
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackZoom value=75",
-   "see": [
-    "design.rackFit",
-    "design.rackWide"
-   ]
-  },
-  "design.rackFit": {
-   "about": "Sizes the rack so that all of it fits in the window.",
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackFit",
-   "see": [
-    "design.rackZoom",
-    "design.rackWide"
-   ]
-  },
-  "design.rackWide": {
-   "about": "Gives the rack the full width of the design page, or gives the space back to the panels beside it.",
-   "needs": "the rack showing on the design page.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackWide",
-   "see": [
-    "design.rackFit",
-    "design.rackZoom"
-   ]
-  },
-  "design.rackLook": {
-   "about": "Chooses the set of colors that the rack wears.",
-   "args": {
-    "value": "The name of a set from `design.look`."
-   },
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.look name=\"NIGHT\" style=\"east\" value={plate: \"#223\", ink: \"#fff\"}\ndesign.rackLook value=\"NIGHT\"",
-   "see": [
-    "design.look"
-   ]
-  },
-  "design.rackTake": {
-   "about": "Takes hold of a cable at an output, so that the next press on an input joins the two. A second use at the same output lets go.",
-   "args": {
-    "from": "The node of the output, by its name.",
-    "out": "The output, counted from 0."
-   },
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackTake from=\"s\" out=0",
-   "see": [
-    "design.wire"
-   ]
-  },
-  "design.rackFindMenu": {
-   "about": "Opens the list of modules on the design page, to go to one of them.",
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.view value=1\ndesign.rackFindMenu",
-   "see": [
-    "design.rackFind"
-   ]
-  },
-  "design.rackFind": {
-   "about": "Scrolls the rack to a module and opens its knobs and jacks.",
-   "args": {
-    "name": "The name on the module, in capitals or not."
-   },
-   "needs": "the rack showing.",
-   "example": "go.design\ndesign.open tool=5 value=0\ndesign.module lib=\"east\" fn=\"oscillator\"\ndesign.view value=1\ndesign.rackFind name=\"OSCILLATOR\"",
-   "see": [
-    "design.rackFindMenu",
-    "design.module"
+    "design.prog"
    ]
   },
   "design.textDraft": {
-   "about": "Changes the script in the SPL view without applying it. `design.text` makes the design from it.",
+   "about": "Changes the script of the open design without applying it. `design.text` makes the design from it.",
    "args": {
     "value": "The script, up to 20,000 characters."
    },
@@ -529,11 +418,11 @@
   "design.text": {
    "about": "Makes the open design from its script. On an error the design stays as it was, and the page marks the line.",
    "args": {
-    "value": "The script. Left out, the text in the SPL view.",
+    "value": "The script. Left out, the text that `design.` commands stored.",
     "only": "`true` accepts only a script of one music effect. Left out, any script that makes a design is taken."
    },
    "needs": "an open design that can be shown as SPL.",
-   "example": "design.open tool=2 value=0\ndesign.view value=2\ndesign.text",
+   "example": "design.open tool=2 value=0\ndesign.text",
    "see": [
     "design.textDraft",
     "design.textRevert",
@@ -541,7 +430,7 @@
    ]
   },
   "design.textRevert": {
-   "about": "Throws away the changes to the script in the SPL view and shows the design as it is.",
+   "about": "Throws away the changes to the script that were not applied.",
    "needs": "a script with changes that are not applied.",
    "example": "design.open tool=5 value=0\ndesign.textDraft value=\"# A quieter reed\"\ndesign.textRevert",
    "see": [
@@ -568,36 +457,11 @@
    "why": "A test sound opens only when the design page is drawn, and the machine that made this page has no screen.",
    "see": [
     "design.preview",
-    "design.listen",
     "design.hear"
    ],
    "ranges": {
     "n": "0 to 127"
    }
-  },
-  "design.listen": {
-   "about": "Switches the design page between the effect on the track and a test sound of its own.",
-   "needs": "an open design that holds a script.",
-   "example": "go.design\ndesign.open tool=2 value=0\ndesign.listen",
-   "see": [
-    "design.signal",
-    "design.preview"
-   ]
-  },
-  "design.code": {
-   "about": "Shows or hides the chip instructions that the script of an effect was compiled to.",
-   "example": "go.design\ndesign.open tool=2 value=0\ndesign.code",
-   "see": [
-    "design.path"
-   ]
-  },
-  "design.path": {
-   "about": "Shows or hides a drawing of the way the sound takes through an effect. A press on a box goes to its line in the script.",
-   "example": "go.design\ndesign.open tool=2 value=0\ndesign.path",
-   "see": [
-    "design.code",
-    "design.view"
-   ]
   },
   "design.hear": {
    "about": "Plays the open design. A voice plays one note, and an effect plays a test sound through itself.",
@@ -648,14 +512,6 @@
     "design.use"
    ]
   },
-  "design.studioMenu": {
-   "about": "Opens the menu of studio tools and pieces on the design page. A script uses `design.studio` and `design.studioPiece`.",
-   "example": "go.design\ndesign.studioMenu",
-   "see": [
-    "design.studio",
-    "design.studioPiece"
-   ]
-  },
   "design.studio": {
    "about": "Adds a tool from one of the studios to the song as a music effect, and opens it.",
    "args": {
@@ -690,8 +546,6 @@
    "needs": "an open voice design.",
    "example": "design.open tool=5 value=0\ndesign.module lib=\"east\" fn=\"oscillator\"",
    "see": [
-    "design.rackFind",
-    "design.view",
     "design.wire"
    ]
   },

@@ -10,59 +10,12 @@
   "group": "The name of the instrument, as the list shows it, such as `\"CELLO\"`."
  },
  "commands": {
-  "sample.search": {
-   "about": "Shows only the instruments whose name contains a text.",
-   "args": {
-    "value": "The text to look for. An empty text shows all."
-   },
-   "example": "go.sample\nsample.search value=\"cello\"",
-   "see": [
-    "sample.clearSearch",
-    "sample.cat"
-   ]
-  },
-  "sample.clearSearch": {
-   "about": "Clears the search, so that the list shows every instrument again.",
-   "needs": "a search",
-   "example": "sample.search value=\"cello\"\nsample.clearSearch",
-   "see": [
-    "sample.search"
-   ]
-  },
-  "sample.cat": {
-   "about": "Shows the instruments of one category, and clears the search.",
-   "args": {
-    "cat": "`\"PIANO\"`, `\"KEYS\"`, `\"GUITAR\"`, `\"BASS\"`, `\"STRINGS\"`, `\"BRASS\"`, `\"WIND\"`, `\"VOX\"`, `\"SYNTH\"`, `\"FOUND\"`, `\"DRUM\"` or `\"PERC\"`."
-   },
-   "example": "go.sample\nsample.cat cat=\"STRINGS\"",
-   "see": [
-    "sample.search",
-    "sample.audition"
-   ]
-  },
   "sample.audition": {
    "about": "Plays an instrument and chooses it for the other commands. The song does not change.",
    "example": "sample.audition group=\"CELLO\"",
    "see": [
     "sample.use",
-    "sample.next",
     "sample.chop"
-   ]
-  },
-  "sample.next": {
-   "about": "Plays the next instrument in the list and chooses it. The song does not change.",
-   "example": "go.sample\nsample.next",
-   "see": [
-    "sample.prev",
-    "sample.audition"
-   ]
-  },
-  "sample.prev": {
-   "about": "Plays the previous instrument in the list and chooses it. The song does not change.",
-   "example": "go.sample\nsample.next\nsample.prev",
-   "see": [
-    "sample.next",
-    "sample.audition"
    ]
   },
   "sample.use": {
@@ -192,8 +145,7 @@
    },
    "example": "sample.importEra value=4",
    "see": [
-    "sample.era",
-    "sample.import"
+    "sample.era"
    ]
   },
   "sample.loopFind": {
@@ -221,18 +173,6 @@
     "table.cube",
     "audio.record",
     "samples#your-own"
-   ]
-  },
-  "sample.import": {
-   "about": "Opens the computer's file window to choose recordings, an SFZ instrument or a SoundFont, and adds them to the song's samples.",
-   "notes": "Files whose names hold a note become one instrument over the keyboard.",
-   "needs": "a person to choose the files. A script cannot name them",
-   "example": "sample.import",
-   "why": "It opens the computer's file window, and a script cannot choose the file.",
-   "see": [
-    "sample.importEra",
-    "sample.use",
-    "files"
    ]
   }
  }

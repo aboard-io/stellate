@@ -862,5 +862,5 @@ See also: [`sub.pick`](cmd-select.md#sub-pick), [`sub.addVar`](cmd-select.md#sub
 ## Related topics
 
 - [Notes and the note editor](../notes.md#changing-several-notes-at-once)
-- [Notes and the note editor](../notes.md#giving-part-of-a-pattern-several-versions)
+- [Notes and the note editor](../notes.md)
 - [Generative music](../generative.md)

@@ -1,5 +1,5 @@
 {
- "about": "Lists the keyboard shortcuts of the Studio, by the window they work in, and those of the full machine.",
+ "about": "Lists the keyboard shortcuts of the Studio, by the window they work in.",
  "intro": "A shortcut works when the pointer is not in a text field. \"Command or Control\" means Command on a Mac and Control on other computers.",
  "guide": [
   "commands",

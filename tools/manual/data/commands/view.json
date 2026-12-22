@@ -1,202 +1,12 @@
 {
- "about": "These commands choose what the screen shows and set the options of the machine as a whole. The commands that start with `go` open the pages of the full machine.",
- "intro": "A command that opens a page changes the screen and not the song. In a script it is useful before a command that needs its page.\n\nThe commands that start with `machine` change the song: the choice is kept in it, so the song sounds the same on another computer. All but `machine.dac` turn an option on, or off again if it was on.\n\nThe commands that start with `icon` belong to the icon editor. All but `icon.edit` need an open icon.",
+ "about": "These commands set the options of the song's machine as a whole.",
+ "intro": "The commands that start with `machine` change the song: the choice is kept in it, so the song sounds the same on another computer. All but `machine.dac` turn an option on, or off again if it was on.",
  "guide": [
   "grand-tour",
   "memory",
   "repl"
  ],
  "commands": {
-  "go.arrange": {
-   "about": "Opens the ARRANGE page, where the scenes and sections of the song are put in order.",
-   "example": "go.arrange",
-   "see": [
-    "section.add",
-    "timeline"
-   ]
-  },
-  "go.audio": {
-   "about": "Opens the AUDIO page, where recordings are placed on the bars of an audio track.",
-   "example": "go.audio",
-   "see": [
-    "go.sample",
-    "go.looper"
-   ]
-  },
-  "go.band": {
-   "about": "Opens the COMPOSE page, which makes a song from a genre or adds parts of a genre to this song.",
-   "example": "go.band",
-   "see": [
-    "genres",
-    "go.arrange"
-   ]
-  },
-  "go.chip": {
-   "about": "Opens the CHIP page, for the voices of old sound chips and their macros.",
-   "example": "track.select t=2\ngo.chip",
-   "see": [
-    "go.driver",
-    "chips"
-   ]
-  },
-  "go.chords": {
-   "about": "Opens the CHORDS page, where the chord sequences of the song are written.",
-   "example": "go.chords",
-   "see": [
-    "song.key",
-    "chords"
-   ]
-  },
-  "go.design": {
-   "about": "Opens the DESIGN page, for building effects, mangles, voices and scripts of your own.",
-   "example": "go.design",
-   "see": [
-    "go.sound",
-    "panels"
-   ]
-  },
-  "go.dj": {
-   "about": "Opens the DJ page: two decks and a mixer, for playing songs into each other.",
-   "example": "go.dj",
-   "see": [
-    "go.mix",
-    "live#two-decks"
-   ]
-  },
-  "go.driver": {
-   "about": "Opens the DRIVER page, which moves the pitch, wave, pulse width and filter of a track many times in each step.",
-   "example": "track.select t=1\ngo.driver",
-   "see": [
-    "go.chip",
-    "chips"
-   ]
-  },
-  "go.files": {
-   "about": "Opens the FILES page, with the disk box, the presets and the parts that can be started again.",
-   "example": "go.files",
-   "see": [
-    "file.open",
-    "files.tab",
-    "files"
-   ]
-  },
-  "go.help": {
-   "about": "Opens the HELP page, with the manual.",
-   "example": "go.help",
-   "see": [
-    "first-song",
-    "app.about"
-   ]
-  },
-  "go.looper": {
-   "about": "Opens the LOOPER page: four loops that you record from the input, in time with the bars.",
-   "example": "go.looper",
-   "see": [
-    "go.audio",
-    "live#the-looper"
-   ]
-  },
-  "go.memory": {
-   "about": "Opens the MEMORY page, which shows what the song uses of the memory, the processor and the disk.",
-   "example": "go.memory",
-   "see": [
-    "memory.view",
-    "memory"
-   ]
-  },
-  "go.mix": {
-   "about": "Opens the MIX page: the levels, places, sends, inserts and effects of the tracks.",
-   "example": "go.mix",
-   "see": [
-    "track.level",
-    "go.place",
-    "mixing"
-   ]
-  },
-  "go.mod": {
-   "about": "Opens the MOD page, where low frequency oscillators and envelopes are connected to the settings of a sound.",
-   "example": "track.select t=2\ngo.mod",
-   "see": [
-    "go.sound",
-    "modulation"
-   ]
-  },
-  "go.notes": {
-   "about": "Opens the NOTES page, to write the pattern of the selected track.",
-   "example": "track.select t=1\ngo.notes",
-   "see": [
-    "note.add",
-    "pattern.new",
-    "notes"
-   ]
-  },
-  "go.place": {
-   "about": "Opens the PLACE page, which sets where each track sounds around the listener.",
-   "example": "go.place",
-   "see": [
-    "go.mix",
-    "play.stagePos"
-   ]
-  },
-  "go.sample": {
-   "about": "Opens the SAMPLE page, to browse, cut, import and record sounds.",
-   "example": "go.sample",
-   "see": [
-    "go.audio",
-    "samples"
-   ]
-  },
-  "go.sound": {
-   "about": "Opens the SOUND page, with the operators, the envelope and the filter of the selected track.",
-   "example": "track.select t=2\ngo.sound",
-   "see": [
-    "patch.value",
-    "go.mod",
-    "sound"
-   ]
-  },
-  "go.studios": {
-   "about": "Opens the STUDIOS page: small studios, each with a few instruments, a surface to play and a lesson.",
-   "example": "go.studios",
-   "see": [
-    "play.run",
-    "sdk.builder",
-    "live#the-studios"
-   ]
-  },
-  "go.table": {
-   "about": "Opens the CUBE page, where the wavetables of an operator are built and a path is drawn through them.",
-   "example": "track.select t=2\nop.kind k=0 type=\"TABLE\"\ngo.table",
-   "see": [
-    "go.sound",
-    "cubes"
-   ],
-   "needs": "an operator of the type TABLE in the selected sound",
-   "errors": "`go.table REFUSED` when no operator of the sound is a TABLE"
-  },
-  "go.vid": {
-   "about": "Opens the VID page, for pictures that play with the music.",
-   "example": "go.vid",
-   "see": [
-    "video",
-    "go.arrange"
-   ]
-  },
-  "go.zones": {
-   "about": "Opens the MIDI page, for key zones, MIDI out and the clock.",
-   "example": "go.zones",
-   "see": [
-    "midi.port",
-    "live#one-keyboard-two-sounds"
-   ]
-  },
-  "app.about": {
-   "about": "Shows the main keys of the computer keyboard, and the credits.",
-   "example": "app.about",
-   "see": [
-    "go.help"
-   ]
-  },
   "dialog.answer": {
    "about": "The button that answers a question on the screen. Alone in a script it does nothing.",
    "example": "dialog.answer",
@@ -225,76 +35,6 @@
     "roll.scrollx"
    ]
   },
-  "icon.action": {
-   "about": "Changes the whole drawing in the icon editor, or takes a drawing back or into use.",
-   "args": {
-    "action": "`\"FLIP\"` turns the icon left to right, `\"TURN\"` a quarter clockwise, and `\"CLEAR\"` empties it. `\"UNDO\"` and `\"REDO\"` go through your changes. `\"REVERT\"` returns to your last kept drawing, and `\"ORIGINAL\"` to the one that came with STELLATE. `\"APPLY\"` puts the drawing on the buttons, and `\"DONE\"` closes the editor."
-   },
-   "ranges": {
-    "action": "UNDO, REDO, FLIP, TURN, CLEAR, ORIGINAL, REVERT, APPLY, DONE"
-   },
-   "changes": "the icon editor. `\"APPLY\"` keeps the icon in this browser",
-   "example": "icon.edit name=\"play\"\nicon.action action=\"FLIP\"",
-   "see": [
-    "icon.edit",
-    "icon.stroke"
-   ],
-   "needs": "an icon opened with `icon.edit`"
-  },
-  "icon.edit": {
-   "about": "Opens an icon in the icon editor, a page of the manual.",
-   "args": {
-    "name": "The name of the icon, such as `\"play\"`, `\"stop\"` or `\"rec\"`.",
-    "size": "The width of the drawing in pixels, if the icon has more than one. Without it, the smallest."
-   },
-   "errors": "`icon.edit REFUSED` when there is no such icon, or none of that size",
-   "example": "icon.edit name=\"play\"",
-   "see": [
-    "icon.stroke",
-    "icon.action"
-   ]
-  },
-  "icon.ink": {
-   "about": "Chooses the color for drawing in the icon editor.",
-   "args": {
-    "colour": "A color as `\"#FF8800\"`. `\"ink\"` is the color of the words on a button, `\"accent\"` the color of the button's accent, and `\".\"` erases."
-   },
-   "example": "icon.edit name=\"play\"\nicon.ink colour=\"accent\"\nicon.stroke pts=[[2, 2]]",
-   "see": [
-    "icon.tool",
-    "icon.stroke"
-   ],
-   "needs": "an icon opened with `icon.edit`"
-  },
-  "icon.stroke": {
-   "about": "Draws on the open icon with the chosen tool and color.",
-   "args": {
-    "pts": "The points: a list of `[x, y]`, counted from 0 at the top left.",
-    "erase": "`true` erases in place of drawing."
-   },
-   "example": "icon.edit name=\"play\"\nicon.tool tool=\"LINE\"\nicon.stroke pts=[[1, 1], [6, 6]]",
-   "see": [
-    "icon.tool",
-    "icon.ink",
-    "icon.action"
-   ],
-   "needs": "an icon opened with `icon.edit`"
-  },
-  "icon.tool": {
-   "about": "Chooses the drawing tool of the icon editor.",
-   "args": {
-    "tool": "`\"DRAW\"` draws freely, `\"LINE\"` a straight line, and `\"FILL\"` fills an area of one color. `\"PICK\"` takes a color from the drawing."
-   },
-   "ranges": {
-    "tool": "DRAW, LINE, FILL, PICK"
-   },
-   "example": "icon.edit name=\"play\"\nicon.tool tool=\"FILL\"\nicon.stroke pts=[[0, 0]]",
-   "see": [
-    "icon.stroke",
-    "icon.ink"
-   ],
-   "needs": "an icon opened with `icon.edit`"
-  },
   "library.keep": {
    "about": "Saves the pattern in your library, beside the drum patterns and themes that come with STELLATE.",
    "args": {
@@ -304,16 +44,7 @@
    "changes": "the library of this browser, not the song",
    "example": "track.select t=1\nphrase.put text=\"c2 . eb . g . bb .\"\nlibrary.keep value=\"NIGHT BASS\"",
    "see": [
-    "library.open",
     "groove.save"
-   ]
-  },
-  "library.open": {
-   "about": "Opens the library on the FILES page: drum patterns and themes from every genre, and your own.",
-   "example": "track.select t=0\nlibrary.open",
-   "see": [
-    "library.keep",
-    "genres"
    ]
   },
   "machine.archive": {
@@ -322,7 +53,6 @@
    "example": "machine.archive\nsay song.machine.archive",
    "see": [
     "machine.gm",
-    "go.sample",
     "samples"
    ]
   },
@@ -380,34 +110,8 @@
    },
    "example": "track.select t=1\npatch.value key=\"cut\" value=60\npatch.value key=\"res\" value=45",
    "see": [
-    "go.sound",
     "op.kind",
     "sound"
-   ]
-  },
-  "view.lores": {
-   "about": "Changes between the large display and the LO-RES display, which has fewer and larger controls for a small screen or a finger.",
-   "args": {
-    "on": "1 is LO-RES and 0 is the large display. Without it, the display changes to the other one."
-   },
-   "ranges": {
-    "on": "0 or 1"
-   },
-   "changes": "the display in this browser, not the song",
-   "example": "view.lores on=0",
-   "see": [
-    "view.more"
-   ]
-  },
-  "view.more": {
-   "about": "Opens or closes a group of controls that are used less often, as **MORE** and **LESS** do.",
-   "args": {
-    "id": "The name of the group, such as `\"chip.clock\"` on the CHIP page or `\"drv.set\"` on the DRIVER page."
-   },
-   "changes": "the display in this browser, not the song",
-   "example": "view.more id=\"chip.clock\"\nview.more id=\"chip.clock\"",
-   "see": [
-    "view.lores"
    ]
   }
  }

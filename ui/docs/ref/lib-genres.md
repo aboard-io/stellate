@@ -657,7 +657,7 @@ song.name: was "UNTITLED", now "MINE 3"
 song.sections length: was 1, now 27
 song.tracks length: was 8, now 4
 song.scenes length: was 1, now 27
-and 18 more changes
+and 17 more changes
 ```
 
 See also: [`lane`](lib-genre-room.md#lane), [`four`](lib-genres.md#four), [`drumbar`](lib-genres.md#drumbar).
@@ -871,7 +871,7 @@ song.name: was "UNTITLED", now "MINE 3"
 song.sections length: was 1, now 27
 song.tracks length: was 8, now 3
 song.scenes length: was 1, now 27
-and 18 more changes
+and 17 more changes
 ```
 
 See also: [`bassline`](lib-genres.md#bassline), [`comp`](lib-genres.md#comp), [`tune`](lib-genres.md#tune), [`themes_house`](lib-grooves.md#drum-bars-and-themes).
@@ -1112,7 +1112,7 @@ Errors: design.genre.member REFUSED for a patch that is not there.
 ```spl alone
 use "genres"
 genre("MINE", "")
-lead("PATCH:ACID BOX", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
+lead("PATCH:Kalimba, sampled", "ACID BOX", "KEYS", "VARY", "NONE", -18, 0)
 tune("....5-------4---")
 ```
 

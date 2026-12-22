@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A command is an instruction to the program, such as to set the tempo, add notes or load a sound. Every control of the full machine works through a command, and a script can give nearly all of them. This chapter gives the rules that all commands share.
+A command is an instruction to the program, such as to set the tempo, add notes or load a sound. A script can give more than a thousand of them. This chapter gives the rules that all commands share.
 
 [Finding and running commands](commands.md) tells how to look for a command. The [command pages](ref/cmd-song.md) describe each one.
 
@@ -222,13 +222,9 @@ end
 
 A script changes the selection of the program, and leaves it changed.
 
-## Commands that need a page
+## Commands and the screen
 
-Some commands belong to a page of the full machine. Those that change the song usually work from any page. Those that change what a page shows have a result only when the page is open. `go.` and the name of a page opens it, as in [`go.mix`](ref/cmd-view.md).
-
-In a cell of this manual or in a song's script there is no screen. Commands that move or colour the display run there without a visible result.
-
-A few commands cannot be given by a script at all: those that begin with `spl.`, `menu.`, `help.` and `console.`.
+A script has no screen. A command that chooses something, such as [`track.select`](ref/cmd-track.md#track-select), sets what the next commands act on, and opens no window. Use the windows of the Studio, or [the command line](repl.md), to choose what the screen shows.
 
 ## Commands that ask
 

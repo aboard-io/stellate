@@ -239,21 +239,6 @@
     "midi.clock"
    ]
   },
-  "midi.tab": {
-   "about": "Chooses the tab that shows on the MIDI page of the full machine.",
-   "args": {
-    "v": "0 is ZONES, which divides the keyboard. 1 is OUT, which sends tracks to other equipment. 2 is CLOCK, which keeps time with it."
-   },
-   "ranges": {
-    "v": "0 to 2"
-   },
-   "example": "midi.tab v=1",
-   "see": [
-    "zone.add",
-    "track.midiPort",
-    "midi.clock"
-   ]
-  },
   "midi.web": {
    "about": "Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. The browser asks for permission the first time.",
    "errors": "`THE HOST SENDS THE MIDI` in the plugin, which needs no permission",
@@ -510,7 +495,7 @@
   "track.mode": {
    "about": "Changes the kind of the selected track. A track that becomes a drum track gets a drum kit if it has none.",
    "args": {
-    "v": "0 is POLY, with up to eight voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track."
+    "v": "0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track."
    },
    "ranges": {
     "v": "0 to 3"

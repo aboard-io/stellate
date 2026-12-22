@@ -8,7 +8,7 @@ A song starts at 120 beats per minute in C minor. `song.key` and `song.scale` ch
 
 Each command in a script is one step of **UNDO**. `song.init`, `song.put` and `disk.open` replace the whole song, and `edit.undo` brings the old one back.
 
-The commands that start with `file`, `files` and `disk` belong to the full machine. The disk box holds the songs you saved, and the demos.
+The commands that start with `disk` work on the disk box, which holds the demos and songs that were saved by name.
 
 Table: Commands on this page
 
@@ -19,18 +19,11 @@ Table: Commands on this page
 | [`edit.redo`](#edit-redo) | Makes the last change again after `edit.undo` took it back. |
 | [`edit.undo`](#edit-undo) | Takes back the last change to the song. |
 | [`file.export`](#file-export) | Saves the song as a file: a picture of a floppy disk, in PNG format, with the whole song inside it. |
-| [`file.import`](#file-import) | Asks for a file and opens the song in it: a floppy PNG, or a song in JSON format. |
-| [`file.new`](#file-new) | Opens the FILES page at the disk box, where the first disk is an empty song. |
-| [`file.open`](#file-open) | Opens the FILES page at the disk box, with your songs and the demos. |
 | [`file.rename`](#file-rename) | Changes the name of the song. |
-| [`file.save`](#file-save) | Saves the song in the disk box under its own name, in place of an older copy with that name. |
-| [`file.saveAs`](#file-saveas) | Saves the song in the disk box under a new name. |
-| [`files.tab`](#files-tab) | Chooses a tab of the FILES page. |
 | [`init.part`](#init-part) | Puts one part of the song back to its empty state: a track, a pattern, a sound, the effects or the arrangement. |
 | [`limits.converter`](#limits-converter) | Sets the converter for every track that has none of its own. |
 | [`limits.preset`](#limits-preset) | Replaces all the limits of the song with a named set. |
 | [`limits.set`](#limits-set) | Sets one limit on what the song may use of the engine, or removes it. |
-| [`memory.view`](#memory-view) | Chooses what the MEMORY page shows. |
 | [`song.bpm`](#song-bpm) | Sets the tempo in beats per minute. |
 | [`song.init`](#song-init) | Replaces the song with an empty one: eight tracks with no notes, at 120 beats per minute in C minor. |
 | [`song.key`](#song-key) | Sets the note that the scale and the chords start from. |
@@ -62,13 +55,12 @@ Table: Arguments of disk.delete
 > **Note:** `edit.undo` does not bring the disk back.
 
 ```spl alone
-file.saveAs value="SKETCH"
 disk.delete name="SKETCH"
 ```
 
 The song does not change.
 
-See also: [`file.saveAs`](cmd-song.md#file-saveas), [`disk.open`](cmd-song.md#disk-open).
+See also: [`disk.open`](cmd-song.md#disk-open).
 
 ## disk.open
 
@@ -95,14 +87,14 @@ disk.open kind="demo" file="river.json" name="RIVER"
 ```
 
 ```result
+song.limits: removed
+song.machine.dsp: removed
+song.machine.expanded: added 1
 song.name: was "UNTITLED", now "RIVER"
-song.bpm: was 120, now 104
-song.swing: was 50, now 56
-song.key: was 0, now 2
 and 197 more changes
 ```
 
-See also: [`file.save`](cmd-song.md#file-save), [`file.open`](cmd-song.md#file-open), [`song.put`](cmd-song.md#song-put).
+See also: [`song.put`](cmd-song.md#song-put).
 
 ## edit.redo
 
@@ -160,55 +152,7 @@ file.export
 
 The song does not change.
 
-See also: [`file.import`](cmd-song.md#file-import), [`file.save`](cmd-song.md#file-save), [Songs and files](../files.md).
-
-## file.import
-
-```text
-file.import
-```
-
-Asks for a file and opens the song in it: a floppy PNG, or a song in JSON format.
-
-```spl alone
-file.import
-```
-
-The song does not change.
-
-See also: [`file.export`](cmd-song.md#file-export), [`disk.open`](cmd-song.md#disk-open).
-
-## file.new
-
-```text
-file.new
-```
-
-Opens the FILES page at the disk box, where the first disk is an empty song. The song does not change until you choose one.
-
-```spl alone
-file.new
-```
-
-The song does not change.
-
-See also: [`song.init`](cmd-song.md#song-init), [`file.open`](cmd-song.md#file-open).
-
-## file.open
-
-```text
-file.open
-```
-
-Opens the FILES page at the disk box, with your songs and the demos.
-
-```spl alone
-file.open
-```
-
-The song does not change.
-
-See also: [`disk.open`](cmd-song.md#disk-open), [`file.import`](cmd-song.md#file-import).
+See also: [Songs and files](../files.md).
 
 ## file.rename
 
@@ -232,72 +176,7 @@ file.rename value="NIGHT TRAIN"
 song.name: was "UNTITLED", now "NIGHT TRAIN"
 ```
 
-See also: [`song.name`](cmd-song.md#song-name), [`file.saveAs`](cmd-song.md#file-saveas).
-
-## file.save
-
-```text
-file.save
-```
-
-Saves the song in the disk box under its own name, in place of an older copy with that name.
-
-```spl alone
-song.name value="NIGHT TRAIN"
-file.save
-```
-
-The song does not change.
-
-See also: [`file.saveAs`](cmd-song.md#file-saveas), [`file.export`](cmd-song.md#file-export), [Songs and files](../files.md).
-
-## file.saveAs
-
-```text
-file.saveAs [checkName=TRUE] value=TEXT
-```
-
-Saves the song in the disk box under a new name. The open song takes that name.
-
-Table: Arguments of file.saveAs
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `checkName` | true or false | No |  |  | `true` asks before it replaces a saved song with the same name. Without it, the old copy is replaced. |
-| `value` | string | Yes |  |  | The new name, up to 24 characters. |
-
-```spl alone
-file.saveAs value="NIGHT TRAIN SLOW"
-```
-
-```result
-song.name: was "UNTITLED", now "NIGHT TRAIN SLOW"
-```
-
-See also: [`file.save`](cmd-song.md#file-save), [`file.rename`](cmd-song.md#file-rename).
-
-## files.tab
-
-```text
-files.tab v=WHOLE
-```
-
-Chooses a tab of the FILES page.
-
-Table: Arguments of files.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 1 to 3 |  | 1 is the disk box, 2 the presets, and 3 the parts of a song that can be started again. |
-
-```spl alone
-go.files
-files.tab v=2
-```
-
-The song does not change.
-
-See also: [`file.open`](cmd-song.md#file-open), [`init.part`](cmd-song.md#init-part), [`preset.load`](cmd-sound.md#preset-load).
+See also: [`song.name`](cmd-song.md#song-name).
 
 ## init.part
 
@@ -420,29 +299,6 @@ say song.limits
 ```
 
 See also: [`limits.preset`](cmd-song.md#limits-preset), [`limits.converter`](cmd-song.md#limits-converter), [Limits](../limits.md).
-
-## memory.view
-
-```text
-memory.view value=WHOLE
-```
-
-Chooses what the MEMORY page shows.
-
-Table: Arguments of memory.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes | 0 to 2 |  | 0 is the memory, 1 the work of the processor, and 2 the whole system. |
-
-```spl alone
-go.memory
-memory.view value=1
-```
-
-The song does not change.
-
-See also: [`go.memory`](cmd-view.md#go-memory), [`limits.set`](cmd-song.md#limits-set), [Memory and the budget](../memory.md).
 
 ## song.bpm
 
@@ -628,7 +484,7 @@ song.name value="NIGHT TRAIN"
 song.name: was "UNTITLED", now "NIGHT TRAIN"
 ```
 
-See also: [`file.rename`](cmd-song.md#file-rename), [`file.save`](cmd-song.md#file-save).
+See also: [`file.rename`](cmd-song.md#file-rename).
 
 ## song.put
 

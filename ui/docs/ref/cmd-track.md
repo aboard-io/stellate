@@ -33,7 +33,6 @@ Table: Commands on this page
 | [`midi.offset`](#midi-offset) | Sends everything on a MIDI port later or earlier, to make up for equipment that is slow or fast to answer. |
 | [`midi.port`](#midi-port) | Chooses the MIDI output of the computer that a port sends to. |
 | [`midi.source`](#midi-source) | Chooses which tempo leads: the song's own, or one from outside. |
-| [`midi.tab`](#midi-tab) | Chooses the tab that shows on the MIDI page of the full machine. |
 | [`midi.web`](#midi-web) | Turns on MIDI in the browser, so that a MIDI keyboard plays STELLATE. |
 | [`track.add`](#track-add) | Adds a track at the end of the song and selects it. |
 | [`track.addPreset`](#track-addpreset) | Adds a track that plays a sound or a drum kit from the library. |
@@ -565,28 +564,6 @@ The song does not change.
 
 See also: [`midi.clockIn`](cmd-track.md#midi-clockin), [`midi.clock`](cmd-track.md#midi-clock).
 
-## midi.tab
-
-```text
-midi.tab v=WHOLE
-```
-
-Chooses the tab that shows on the MIDI page of the full machine.
-
-Table: Arguments of midi.tab
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 2 |  | 0 is ZONES, which divides the keyboard. 1 is OUT, which sends tracks to other equipment. 2 is CLOCK, which keeps time with it. |
-
-```spl alone
-midi.tab v=1
-```
-
-The song does not change.
-
-See also: [`zone.add`](cmd-track.md#zone-add), [`track.midiPort`](cmd-track.md#track-midiport), [`midi.clock`](cmd-track.md#midi-clock).
-
 ## midi.web
 
 ```text
@@ -1087,7 +1064,7 @@ Table: Arguments of track.mode
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to eight voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
+| `v` | whole number | Yes | 0 to 3 |  | 0 is POLY, with up to 32 voices. 1 is MONO, with one note at a time and glide. 2 is a drum track with eight pads, and 3 is an audio track. |
 
 > **Note:** The numbers are not those of `track.add`, where a drum track is 3. The song keeps them as in `track.add`, with 4 for audio.
 

@@ -4,7 +4,7 @@
 
 A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.
 
-The commands act on the set that the TABLE page shows. `table.set` chooses it by its number in the list of [wavetable sets](ref-wavetables.md), counted from 0. The song's own sets come after the sets of the program.
+The commands act on the set that `table.set` chose. `table.set` chooses it by its number in the list of [wavetable sets](ref-wavetables.md), counted from 0. The song's own sets come after the sets of the program.
 
 A set of the program does not change. A command that edits a frame first copies the set to a set of the song, called USER 1, USER 2 and so on, and edits the copy. A song holds 64 sets.
 
@@ -17,33 +17,30 @@ Table: Commands on this page
 | [`table.addFrame`](#table-addframe) | Adds a frame at the end of the set, a copy of the last one, and selects it. |
 | [`table.aim`](#table-aim) | Starts AIM, where each click on a frame adds a leg to the path of the selected operator. |
 | [`table.aimAt`](#table-aimat) | Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on. |
-| [`table.back`](#table-back) | Ends AIM if it is on. |
 | [`table.copy`](#table-copy) | Copies the set shown to a new set of the song, which you can then edit. |
 | [`table.cube`](#table-cube) | Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. |
 | [`table.delFrame`](#table-delframe) | Deletes the selected frame. |
 | [`table.delete`](#table-delete) | Deletes the set shown from the song. |
 | [`table.draw`](#table-draw) | Replaces a frame with 256 numbers given as text. |
-| [`table.drawFrame`](#table-drawframe) | Selects a frame and opens it in the DRAW view. |
+| [`table.drawFrame`](#table-drawframe) | Selects a frame. |
 | [`table.dupFrame`](#table-dupframe) | Puts a copy of the selected frame after it, and selects the copy. |
 | [`table.frame`](#table-frame) | Selects a frame of the set. |
 | [`table.frameOp`](#table-frameop) | Changes the whole of the selected frame in one step. |
 | [`table.harmonics`](#table-harmonics) | Replaces a frame with a wave made of harmonics, each at a level you give. |
-| [`table.layer`](#table-layer) | Chooses the layer of a cube that the GRID view shows. |
+| [`table.layer`](#table-layer) | Chooses the layer of a cube. |
 | [`table.morphTo`](#table-morphto) | Sends the selected operator to a frame: its path moves there on each note, and the AUTOMORPH turns on. |
 | [`table.moveFrame`](#table-moveframe) | Moves the selected frame one place later. |
 | [`table.new`](#table-new) | Adds a set to the song with one frame, a sine, and shows it. |
 | [`table.newCube`](#table-newcube) | Makes a cube from the frames of the set shown, and shows it. |
-| [`table.open`](#table-open) | Selects a track and opens the set of its first TABLE operator on the TABLE page. |
-| [`table.page`](#table-page) | Shows the next or the previous page of frames, and selects the first frame on it. |
+| [`table.open`](#table-open) | Selects a track and the set of its first TABLE operator. |
 | [`table.place`](#table-place) | Moves the selected operator to a place between the frames. |
 | [`table.playFrom`](#table-playfrom) | Sets the place in the set where the selected operator starts, on a frame. |
 | [`table.put`](#table-put) | Writes a whole set from a script. |
 | [`table.rename`](#table-rename) | Names the set shown. |
-| [`table.set`](#table-set) | Chooses the wavetable set that the TABLE page shows and the other commands act on. |
+| [`table.set`](#table-set) | Chooses the wavetable set that the other commands act on. |
 | [`table.shape`](#table-shape) | Replaces the selected frame with a plain wave. |
 | [`table.tool`](#table-tool) | Chooses the brush that draws on a frame. |
 | [`table.use`](#table-use) | Puts the set shown on the selected operator. |
-| [`table.view`](#table-view) | Chooses how the TABLE page shows the set. |
 
 ## table.addFrame
 
@@ -83,7 +80,7 @@ table.aim
 
 The song does not change.
 
-See also: [`table.aimAt`](cmd-table.md#table-aimat), [`morph.clear`](cmd-sound.md#morph-clear), [`table.back`](cmd-table.md#table-back).
+See also: [`table.aimAt`](cmd-table.md#table-aimat), [`morph.clear`](cmd-sound.md#morph-clear).
 
 ## table.aimAt
 
@@ -112,24 +109,6 @@ song.tracks[2].patch.ops[0].morph.stages length: was 1, now 2
 ```
 
 See also: [`morph.aimPoint`](cmd-sound.md#morph-aimpoint), [`table.morphTo`](cmd-table.md#table-morphto), [`morph.time`](cmd-sound.md#morph-time).
-
-## table.back
-
-```text
-table.back
-```
-
-Ends AIM if it is on. If not, it goes to the SOUND page, as the Escape key does.
-
-```spl alone
-track.select t=2
-go.table
-table.back
-```
-
-The song does not change.
-
-See also: [`table.aim`](cmd-table.md#table-aim), [`op.toTable`](cmd-op.md#op-totable).
 
 ## table.copy
 
@@ -170,11 +149,9 @@ table.cube
 ```
 
 ```result
-song.tracks[2].patch.name: was "INIT", now "KEYS CUBE"
-song.tracks[2].patch.filter: was 1, now 0
-song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].vel: was 50, now 75
-and 21 more changes
+song.tracks length: changed
+song.scenes[0].pats length: changed
+song.cubes: changed
 ```
 
 See also: [`audio.cube`](cmd-audio.md#audio-cube), [`sample.resample`](cmd-sample.md#sample-resample), [Cubes](../cubes.md).
@@ -257,7 +234,7 @@ See also: [`table.put`](cmd-table.md#table-put), [`table.harmonics`](cmd-table.m
 table.drawFrame f=WHOLE
 ```
 
-Selects a frame and opens it in the DRAW view.
+Selects a frame.
 
 Table: Arguments of table.drawFrame
 
@@ -272,7 +249,7 @@ table.drawFrame f=2
 
 The song does not change.
 
-See also: [`table.frame`](cmd-table.md#table-frame), [`table.view`](cmd-table.md#table-view), [`table.tool`](cmd-table.md#table-tool).
+See also: [`table.frame`](cmd-table.md#table-frame), [`table.tool`](cmd-table.md#table-tool).
 
 ## table.dupFrame
 
@@ -316,7 +293,7 @@ table.frame f=3
 
 The song does not change.
 
-See also: [`table.drawFrame`](cmd-table.md#table-drawframe), [`table.page`](cmd-table.md#table-page).
+See also: [`table.drawFrame`](cmd-table.md#table-drawframe).
 
 ## table.frameOp
 
@@ -376,7 +353,7 @@ See also: [`table.shape`](cmd-table.md#table-shape), [`table.put`](cmd-table.md#
 table.layer value=WHOLE
 ```
 
-Chooses the layer of a cube that the GRID view shows.
+Chooses the layer of a cube.
 
 Table: Arguments of table.layer
 
@@ -392,8 +369,6 @@ table.layer value=2
 ```
 
 The song does not change.
-
-See also: [`table.view`](cmd-table.md#table-view), [`table.page`](cmd-table.md#table-page).
 
 ## table.morphTo
 
@@ -502,7 +477,7 @@ See also: [`table.put`](cmd-table.md#table-put), [`morph.aimPoint`](cmd-sound.md
 table.open t=WHOLE
 ```
 
-Selects a track and opens the set of its first TABLE operator on the TABLE page.
+Selects a track and the set of its first TABLE operator.
 
 Table: Arguments of table.open
 
@@ -517,34 +492,6 @@ table.open t=2
 ```
 
 The song does not change.
-
-See also: [`op.toTable`](cmd-op.md#op-totable), [`table.view`](cmd-table.md#table-view).
-
-## table.page
-
-```text
-table.page d=WHOLE per=WHOLE
-```
-
-Shows the next or the previous page of frames, and selects the first frame on it.
-
-Table: Arguments of table.page
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `d` | whole number | Yes |  |  | 1 for the next page, -1 for the previous one. |
-| `per` | whole number | Yes |  |  | The number of frames on a page. The TABLE page uses 16. |
-
-Needs: a set with more frames than one page.
-
-```spl alone
-table.set value=36
-table.page d=1 per=16
-```
-
-The song does not change.
-
-See also: [`table.frame`](cmd-table.md#table-frame), [`table.layer`](cmd-table.md#table-layer).
 
 ## table.place
 
@@ -668,7 +615,7 @@ See also: [`table.new`](cmd-table.md#table-new), [`table.copy`](cmd-table.md#tab
 table.set value=WHOLE
 ```
 
-Chooses the wavetable set that the TABLE page shows and the other commands act on. It does not change the operator.
+Chooses the wavetable set that the other commands act on. It does not change the operator.
 
 Table: Arguments of table.set
 
@@ -725,13 +672,12 @@ Table: Arguments of table.tool
 | `v` | whole number | Yes | 0 to 2 |  | 0 is a smooth brush, 1 draws sixteen flat steps, and 2 is a pencil. |
 
 ```spl alone
-table.view v=0
 table.tool v=1
 ```
 
 The song does not change.
 
-See also: [`table.draw`](cmd-table.md#table-draw), [`table.view`](cmd-table.md#table-view).
+See also: [`table.draw`](cmd-table.md#table-draw).
 
 ## table.use
 
@@ -752,29 +698,6 @@ song.tracks[2].patch.ops[0].table: was "BASICS", now "ANALOG CUBE"
 ```
 
 See also: [`op.table`](cmd-op.md#op-table), [`op.shape`](cmd-op.md#op-shape), [`table.place`](cmd-table.md#table-place).
-
-## table.view
-
-```text
-table.view v=WHOLE
-```
-
-Chooses how the TABLE page shows the set.
-
-Table: Arguments of table.view
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `v` | whole number | Yes | 0 to 4 |  | 0 DRAW, where you draw a frame. 1 3D, the frames one behind another. 2 CUBE. 3 GRID, the frames flat, one layer at a time. 4 GALLERY, ready cubes to try. |
-
-```spl alone
-table.set value=36
-table.view v=2
-```
-
-The song does not change.
-
-See also: [`cube.view`](cmd-op.md#cube-view), [`table.layer`](cmd-table.md#table-layer), [`table.drawFrame`](cmd-table.md#table-drawframe).
 
 ## Related topics
 

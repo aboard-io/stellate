@@ -1583,25 +1583,6 @@ watch("note.add", "Write a note", {part: {k: 0, t: 1, range: [8, 4]}})
 Line 2: For note.add, give range a first and last step from 1 to 256.
 ```
 
-## Messages of the transition editor
-
-A script that holds one [`section.transition`](ref/cmd-arrange.md#section-transition) with `steps` is checked while it is written in the editor of the full machine. When such a script is run elsewhere, the command itself refuses.
-
-Table: Messages of the transition editor
-
-| Message | Remedy |
-| --- | --- |
-| `Unknown transition "X".` | Use the name of a transition that exists, or add `steps`. |
-| `Name the move in 1 to 15 uppercase letters, spaces or digits. Start with a letter.` | Correct `mode`. |
-| `Use 1 to 16 transition steps.` | Shorten the list, or add a step. |
-| `Step N. Write {op: "DRY", parts: 1}.` | Write the step as a map. |
-| `Step N. Duplicate X.` | Remove one of the two. |
-| `Step N. Unknown X. Use op and parts.` | Remove the name. |
-| `Step N. Add op.` or `Add parts.` | Add the part that is missing. |
-| `Step N. Unknown operation "X".` | Use an operation from the list that Tab shows inside the quotes. |
-| `Step N. AUTO needs the whole transition.` | Use `AUTO` or `SPLICER` as the only step. |
-| `Step N. Use a whole number from 1 to 16 for parts.` | Correct `parts`. |
-
 ## Messages without an example
 
 These depend on something outside the script.

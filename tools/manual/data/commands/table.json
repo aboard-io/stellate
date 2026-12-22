@@ -1,6 +1,6 @@
 {
  "about": "A wavetable set is a row or a cube of waves, called frames, that a TABLE operator reads. These commands make, draw, copy and order the frames of a set, and put the set on an operator.",
- "intro": "The commands act on the set that the TABLE page shows. `table.set` chooses it by its number in the list of [wavetable sets](ref-wavetables.md), counted from 0. The song's own sets come after the sets of the program.\n\nA set of the program does not change. A command that edits a frame first copies the set to a set of the song, called USER 1, USER 2 and so on, and edits the copy. A song holds 64 sets.\n\nFrames are counted from 0. A frame has 256 numbers. The operator that `table.use` and the path commands act on is the one that `op.select` selected.",
+ "intro": "The commands act on the set that `table.set` chose. `table.set` chooses it by its number in the list of [wavetable sets](ref-wavetables.md), counted from 0. The song's own sets come after the sets of the program.\n\nA set of the program does not change. A command that edits a frame first copies the set to a set of the song, called USER 1, USER 2 and so on, and edits the copy. A song holds 64 sets.\n\nFrames are counted from 0. A frame has 256 numbers. The operator that `table.use` and the path commands act on is the one that `op.select` selected.",
  "guide": [
   "cubes",
   "sound",
@@ -11,7 +11,7 @@
  },
  "commands": {
   "table.set": {
-   "about": "Chooses the wavetable set that the TABLE page shows and the other commands act on. It does not change the operator.",
+   "about": "Chooses the wavetable set that the other commands act on. It does not change the operator.",
    "args": {
     "value": "The place in the list of sets, counted from 0. A number past the end gives the last set."
    },
@@ -74,21 +74,6 @@
     "table.place"
    ]
   },
-  "table.view": {
-   "about": "Chooses how the TABLE page shows the set.",
-   "args": {
-    "v": "0 DRAW, where you draw a frame. 1 3D, the frames one behind another. 2 CUBE. 3 GRID, the frames flat, one layer at a time. 4 GALLERY, ready cubes to try."
-   },
-   "ranges": {
-    "v": "0 to 4"
-   },
-   "example": "table.set value=36\ntable.view v=2",
-   "see": [
-    "cube.view",
-    "table.layer",
-    "table.drawFrame"
-   ]
-  },
   "table.tool": {
    "about": "Chooses the brush that draws on a frame.",
    "args": {
@@ -97,10 +82,9 @@
    "ranges": {
     "v": "0 to 2"
    },
-   "example": "table.view v=0\ntable.tool v=1",
+   "example": "table.tool v=1",
    "see": [
-    "table.draw",
-    "table.view"
+    "table.draw"
    ]
   },
   "table.shape": {
@@ -130,21 +114,7 @@
    "about": "Selects a frame of the set. The drawing commands act on it.",
    "example": "table.set value=30\ntable.frame f=3",
    "see": [
-    "table.drawFrame",
-    "table.page"
-   ]
-  },
-  "table.page": {
-   "about": "Shows the next or the previous page of frames, and selects the first frame on it.",
-   "args": {
-    "d": "1 for the next page, -1 for the previous one.",
-    "per": "The number of frames on a page. The TABLE page uses 16."
-   },
-   "needs": "a set with more frames than one page",
-   "example": "table.set value=36\ntable.page d=1 per=16",
-   "see": [
-    "table.frame",
-    "table.layer"
+    "table.drawFrame"
    ]
   },
   "table.addFrame": {
@@ -241,11 +211,10 @@
    ]
   },
   "table.drawFrame": {
-   "about": "Selects a frame and opens it in the DRAW view.",
+   "about": "Selects a frame.",
    "example": "table.set value=30\ntable.drawFrame f=2",
    "see": [
     "table.frame",
-    "table.view",
     "table.tool"
    ]
   },
@@ -271,16 +240,7 @@
    "example": "track.select t=2\ntable.set value=30\ntable.aim",
    "see": [
     "table.aimAt",
-    "morph.clear",
-    "table.back"
-   ]
-  },
-  "table.back": {
-   "about": "Ends AIM if it is on. If not, it goes to the SOUND page, as the Escape key does.",
-   "example": "track.select t=2\ngo.table\ntable.back",
-   "see": [
-    "table.aim",
-    "op.toTable"
+    "morph.clear"
    ]
   },
   "table.aimAt": {
@@ -310,28 +270,22 @@
    ]
   },
   "table.layer": {
-   "about": "Chooses the layer of a cube that the GRID view shows.",
+   "about": "Chooses the layer of a cube.",
    "args": {
     "value": "The layer along Z, counted from 0."
    },
    "needs": "a cube",
    "example": "table.set value=36\ntable.layer value=2",
-   "see": [
-    "table.view",
-    "table.page"
-   ]
+   "see": []
   },
   "table.open": {
-   "about": "Selects a track and opens the set of its first TABLE operator on the TABLE page.",
+   "about": "Selects a track and the set of its first TABLE operator.",
    "args": {
     "t": "The track, counted from 0."
    },
    "needs": "a track with a TABLE operator that is not in DRUMS",
    "example": "table.open t=2",
-   "see": [
-    "op.toTable",
-    "table.view"
-   ]
+   "see": []
   },
   "table.cube": {
    "about": "Records the sound of the selected track at 8 keys and 4 velocities, and keeps the 32 notes as a cube. A new track plays the cube, or the same track when the song has no room for another.",

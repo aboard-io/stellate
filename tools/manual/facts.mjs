@@ -45,19 +45,30 @@ export const COMMAND_PAGES = [
   ['paint', 'Paint commands', ['paint']],
   ['room', 'Room and studio commands', ['room', 'studio', 'setup']],
   ['lesson', 'Lesson commands', ['course', 'tutorial']],
-  ['lores', 'Small screen commands', ['lo']],
 ];
 export const pageOfCommand = id => { let best = null; for (const [name, , starts] of COMMAND_PAGES) for (const s of starts) if ((id === s || id.startsWith(s + '.')) && (!best || s.length > best[1])) best = [name, s.length]; return best && best[0]; };
 
-/** commands that the manual leaves out: being taken out of the program (machine.expanded: song.limits is in its place) */
-const LEAVING = new Set(['machine.expanded']);
+/** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
+const SHOWN = new Set(('arrange.view arrange.zoom arrange.follow arrange.picture auto.show lane.tab lane.tool lane.zoom band.any band.search band.sort band.toArrange chip.mac '
+  + 'presets.feel presets.search presets.cat presets.pick preset.hear sample.clearSearch op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step '
+  + 'vid.previewLoop vid.previewMix chords.view chords.inspect chords.pick chord.select chord.close pop.open pop.close design.newMenu design.openMenu '
+  + 'design.addMenu design.view design.rackZoom design.rackFit design.rackWide design.rackLook design.rackTake design.rackFindMenu design.rackFind '
+  + 'design.listen design.code design.path design.studioMenu loss.view loss.lfo loss.deck mangle.select mix.view mix.scroll mix.pads mix.slot motion.tool '
+  + 'op.toTable op.rack fm.wide cube.view cube.focus paint.focus rhythm.show room.tab room.melody.half sample.search sample.cat file.new file.open '
+  + 'files.tab memory.view sound.toDriver sound.toChip presets.kind table.view table.page table.back midi.tab perform.expand perform.hold perform.play '
+  + 'perform.record perform.set perform.slide perform.smooth perform.stop vid.timeMenu vid.scenes vid.more vid.view vid.wipePage vid.boxPage library.open '
+  + 'view.more voice.wide course.show icon.edit ').trim().split(' '));
+/** commands that the manual leaves out, being taken out of the program: machine.expanded (song.limits is in its place), and those of the
+ *  old canvas screens (machine.html), which go with them. A name here that the program no longer has can be struck out. */
+const LEAVING = new Set(('machine.expanded view.lores app.about op.morphMode file.save file.saveAs file.import vid.snapshot vid.blocksAir arrange.scroll scene.color scene.capture '
+  + 'sample.import sample.next sample.prev perform.gesture perform.master remix.pad studio.open studio.leave studio.keep studio.fresh').split(' ')), leaving = id => LEAVING.has(id) || SHOWN.has(id) || /^(go|lo|setup|icon)\./.test(id);
 
 let made = null;
 export const facts = () => made || (made = collect());
 async function collect() {
   const { w, A, C, Spl } = await machine(), M = w.S88, D = w.S88D, F = { w, A, C, Spl, M, D };
   // ---- commands
-  F.commands = C.all().filter(c => !LEAVING.has(c.id)).map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
+  F.commands = C.all().filter(c => !leaving(c.id)).map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
     const range = (() => { try { return c.value ? C.range(c.id, {}) : null; } catch (e) { return null; } })(); void ctx;
     return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? A.splArgs(c.id) : Object.entries(c.args || {}), scope: c.scope || '', keys: c.keys || null, range, value: c.value || null, confirm: !!c.confirm, needs: !!c.needs }; });
   // ---- the language
@@ -99,8 +110,6 @@ async function collect() {
   let bank = []; try { const s = json('ui/samples/index.json'); bank = Array.isArray(s) ? s : s.samples || s.list || Object.values(s)[0]; } catch (e) { bank = []; } F.bank = bank;
   // ---- the REPL's words and the keys
   const R = w.S88Repl || replOf(); F.repl = (R && R.CMD_SPECS) || [];
-  // ---- the full machine's pages
-  F.pages = readdirSync(join(root, 'ui/manual')).filter(f => f.endsWith('.json') && f !== 'icons.json').map(f => json('ui/manual/' + f));
   F.genres = genresOf(w);
   F.schema = w.S88Schema;
   return F;

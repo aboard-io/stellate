@@ -778,7 +778,7 @@ say song.tracks[6].patch.name
 ```
 
 ```result
-VOX LEAD
+Lead singer, sung
 ```
 
 See also: [`sing`](lib-songs.md#sing), [`voice.type`](cmd-voice.md#voice-type).

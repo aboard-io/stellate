@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with `mangle` build a chain of mangles. The commands that start with `sdk` work the studio builder, a tool of the full machine for making a studio of your own.
+A mangle changes the notes of a pattern each time it plays, and leaves the written notes as they are. The commands that start with `mangle` build a chain of mangles. The commands that start with `sdk` work the studio builder, a tool for making a studio of your own.
 
 Mangles belong to the pattern shown now: the current pattern of the selected track. They act in order, and each one changes what the one before it gives. A pattern holds up to 16. An operator of the sound can have its own chain of 2, which changes the notes that this operator hears: give its number as `op`.
 
@@ -21,7 +21,6 @@ Table: Commands on this page
 | [`mangle.remove`](#mangle-remove) | Removes a mangle from the chain, with the automation lanes that move it. |
 | [`mangle.right`](#mangle-right) | Moves a mangle one place later in the chain. |
 | [`mangle.saveSet`](#mangle-saveset) | Saves the chain of the pattern in your library as a mangle set, so that another pattern can use it. |
-| [`mangle.select`](#mangle-select) | Shows the settings of a mangle in the note editor of the full machine. |
 | [`sdk.builder`](#sdk-builder) | Opens the studio builder with a starting layout, a studio that is open, or one of the play studios. |
 | [`sdk.builder.add`](#sdk-builder-add) | Adds a widget to the studio, beside the panel that is selected. |
 | [`sdk.builder.autofix`](#sdk-builder-autofix) | Corrects the names of widgets, settings and colors that the script of the studio has wrong, and runs it again. |
@@ -248,31 +247,6 @@ mangle.saveSet value="NIGHT ACID"
 The song does not change.
 
 See also: [`mangle.add`](cmd-mangle.md#mangle-add), [`preset.load`](cmd-sound.md#preset-load).
-
-## mangle.select
-
-```text
-mangle.select i=WHOLE [op=WHOLE]
-```
-
-Shows the settings of a mangle in the note editor of the full machine. A second call for the same mangle hides them.
-
-Table: Arguments of mangle.select
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `i` | whole number | Yes |  |  | The mangle, counted from 0 in its chain. |
-| `op` | whole number | No |  |  | The operator of the sound that has the chain, counted from 0. Without it, the command acts on the chain of the pattern. |
-
-```spl alone
-track.select t=0
-mangle.add type="THIN"
-mangle.select i=0
-```
-
-The song does not change.
-
-See also: [`mangle.param`](cmd-mangle.md#mangle-param).
 
 ## sdk.builder
 

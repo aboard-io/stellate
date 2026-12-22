@@ -1,7 +1,12 @@
 {
- "about": "These commands work with recorded sound that goes round. They are for the LOOPER page, the Loss studio, the two DJ decks and the tape studio.",
- "intro": "There are four groups of commands here.\n\n- `loop`: the 4 loops on the LOOPER page. They record the audio input, such as a microphone or a guitar, in time with the song.\n- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.\n- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.\n- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name=\"tape\"`. Only `tape.grab` works without it.\n\nThe argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.",
- "guide": ["live", "samples", "aging", "timeline"],
+ "about": "These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.",
+ "intro": "There are four groups of commands here.\n\n- `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.\n- `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.\n- `dj`: two decks, A and B, that each play a whole song, with a mixer between them.\n- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name=\"tape\"`. Only `tape.grab` works without it.\n\nThe argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.",
+ "guide": [
+  "live",
+  "samples",
+  "aging",
+  "timeline"
+ ],
  "args": {
   "k": "The loop, counted from 0. There are 4.",
   "deck": "The deck: 0 is A and 1 is B.",
@@ -11,185 +16,289 @@
   "loop.pick": {
    "about": "Selects a loop. The other `loop` commands act on it when they have no `k`.",
    "changes": "the looper, not the song",
-   "example": "go.looper\nloop.pick k=1",
-   "see": ["loop.rec", "loop.cycle"]
+   "example": "loop.pick k=1",
+   "see": [
+    "loop.rec",
+    "loop.cycle"
+   ]
   },
   "loop.rec": {
    "about": "Records the audio input into an empty loop, from the next bar.",
-   "args": {"k": "The loop, counted from 0. Without it, the selected loop records."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the selected loop records."
+   },
    "needs": "an empty loop. Use `loop.clear` first if it holds a recording",
    "changes": "the looper, not the song",
    "example": "loop.length k=0 value=\"2 bars\"\nloop.rec k=0",
-   "see": ["loop.length", "loop.play", "loop.dub", "live"]
+   "see": [
+    "loop.length",
+    "loop.play",
+    "loop.dub",
+    "live"
+   ]
   },
   "loop.play": {
    "about": "Plays a loop from the next bar. If the loop is recording, the recording ends at the bar and the loop plays.",
-   "args": {"k": "The loop, counted from 0. Without it, the selected loop plays."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the selected loop plays."
+   },
    "needs": "a loop that holds a recording, or that is recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.play k=0",
-   "see": ["loop.stop", "loop.rec"]
+   "see": [
+    "loop.stop",
+    "loop.rec"
+   ]
   },
   "loop.dub": {
    "about": "Records the audio input on top of a loop as it plays.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.dub k=0",
-   "see": ["loop.fade", "loop.undo", "loop.rec"]
+   "see": [
+    "loop.fade",
+    "loop.undo",
+    "loop.rec"
+   ]
   },
   "loop.stop": {
    "about": "Stops a loop at the next bar. The recording stays.",
-   "args": {"k": "The loop, counted from 0. Without it, the selected loop stops."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the selected loop stops."
+   },
    "needs": "a loop that plays or records",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.stop k=0",
-   "see": ["loop.play", "loop.clear"]
+   "see": [
+    "loop.play",
+    "loop.clear"
+   ]
   },
   "loop.cycle": {
    "about": "Does the next thing to the selected loop, as a footswitch does. An empty loop records, a recording loop plays, and a playing loop takes another layer.",
    "changes": "the looper, not the song",
    "example": "loop.pick k=0\nloop.cycle",
-   "see": ["loop.rec", "loop.dub", "loop.cc"]
+   "see": [
+    "loop.rec",
+    "loop.dub",
+    "loop.cc"
+   ]
   },
   "loop.undo": {
    "about": "Takes off the last layer that you added to a loop. If it has no added layers, the recording itself comes off.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recorded layer, which is made in real time from the audio input.",
    "example": "loop.undo k=0",
-   "see": ["loop.redo", "loop.dub"]
+   "see": [
+    "loop.redo",
+    "loop.dub"
+   ]
   },
   "loop.redo": {
    "about": "Puts back the layer that `loop.undo` took off.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a layer that `loop.undo` took off",
    "changes": "the looper, not the song",
    "why": "The example needs a recorded layer, which is made in real time from the audio input.",
    "example": "loop.redo k=0",
-   "see": ["loop.undo"]
+   "see": [
+    "loop.undo"
+   ]
   },
   "loop.clear": {
    "about": "Erases a loop, so that it can record again.",
-   "args": {"k": "The loop, counted from 0. Without it, the command erases the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command erases the selected loop."
+   },
    "needs": "a loop that is not empty",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.clear k=0",
-   "see": ["loop.rec", "loop.keep"]
+   "see": [
+    "loop.rec",
+    "loop.keep"
+   ]
   },
   "loop.half": {
    "about": "Makes a loop half as long by keeping its first half.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.half k=0",
-   "see": ["loop.double", "loop.length"]
+   "see": [
+    "loop.double",
+    "loop.length"
+   ]
   },
   "loop.double": {
    "about": "Makes a loop twice as long by repeating it, so that you can add a longer layer.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.double k=0",
-   "see": ["loop.half", "loop.dub"]
+   "see": [
+    "loop.half",
+    "loop.dub"
+   ]
   },
   "loop.reverse": {
    "about": "Plays a loop backwards, or forwards again.",
-   "args": {"k": "The loop, counted from 0. Without it, the command acts on the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command acts on the selected loop."
+   },
    "needs": "a loop that holds a recording",
    "changes": "the looper, not the song",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.reverse k=0",
-   "see": ["loop.half", "tape.reverse"]
+   "see": [
+    "loop.half",
+    "tape.reverse"
+   ]
   },
   "loop.keep": {
    "about": "Puts a loop on the selected AUDIO track as a clip, so that the song keeps it. `loop.bar` sets the place.",
-   "args": {"k": "The loop, counted from 0. Without it, the command keeps the selected loop."},
+   "args": {
+    "k": "The loop, counted from 0. Without it, the command keeps the selected loop."
+   },
    "needs": "an AUDIO track, selected, and a loop that holds a recording",
    "why": "The example needs a recording, which is made in real time from the audio input.",
    "example": "loop.bar value=5\nloop.keep k=0",
-   "see": ["loop.bar", "track.mode", "samples"]
+   "see": [
+    "loop.bar",
+    "track.mode",
+    "samples"
+   ]
   },
   "loop.bar": {
    "about": "Sets the bar where `loop.keep` puts a loop.",
-   "args": {"value": "The bar, counted from 1 as the page shows it."},
+   "args": {
+    "value": "The bar, counted from 1 as the page shows it."
+   },
    "changes": "the looper, not the song",
    "example": "loop.bar value=5",
-   "see": ["loop.keep"]
+   "see": [
+    "loop.keep"
+   ]
   },
   "loop.level": {
    "about": "Sets how loud a loop is.",
-   "args": {"value": "The level in percent. 100 is as loud as it was recorded."},
+   "args": {
+    "value": "The level in percent. 100 is as loud as it was recorded."
+   },
    "changes": "the looper, not the song",
    "example": "loop.level k=0 value=80",
-   "see": ["loop.fade", "loop.track"]
+   "see": [
+    "loop.fade",
+    "loop.track"
+   ]
   },
   "loop.fade": {
    "about": "Sets how much of the older layers a loop keeps each time you record over it. With a low value, old layers fade away.",
-   "args": {"value": "The amount in percent. 100 keeps the old layers as they are."},
+   "args": {
+    "value": "The amount in percent. 100 keeps the old layers as they are."
+   },
    "changes": "the looper, not the song",
    "example": "loop.fade k=0 value=70",
-   "see": ["loop.dub", "loss.set"]
+   "see": [
+    "loop.dub",
+    "loss.set"
+   ]
   },
   "loop.track": {
    "about": "Sends a loop through the inserts of a track.",
-   "args": {"value": "The track, counted from 0. The value -1 sends the loop to the master strip."},
+   "args": {
+    "value": "The track, counted from 0. The value -1 sends the loop to the master strip."
+   },
    "needs": "a loop that records the audio input, not one that `loss.source` feeds from the tracks",
    "changes": "the looper, not the song",
    "example": "insert.add t=2 type=\"TAPE\"\nloop.track k=0 value=2",
-   "see": ["loop.level", "insert.add"]
+   "see": [
+    "loop.level",
+    "insert.add"
+   ]
   },
   "loop.length": {
    "about": "Sets how long a loop records from the audio input before it starts to play.",
-   "args": {"value": "The length: a name such as `\"2 bars\"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand."},
+   "args": {
+    "value": "The length: a name such as `\"2 bars\"`, or a number of steps up to 64. The value 0 lets you stop the recording by hand."
+   },
    "example": "loop.length k=0 value=\"2 bars\"",
-   "see": ["loop.rec", "loss.length"]
+   "see": [
+    "loop.rec",
+    "loss.length"
+   ]
   },
   "loop.monitor": {
    "about": "Plays the audio input through the selected loop, so that you hear yourself. The second call stops it.",
    "changes": "what you hear, not the song",
    "example": "loop.monitor",
-   "see": ["loop.trim", "loop.track"]
+   "see": [
+    "loop.trim",
+    "loop.track"
+   ]
   },
   "loop.trim": {
    "about": "Moves recordings earlier or later to correct the delay of the audio input.",
-   "args": {"value": "The time. A positive number moves loops earlier, and a negative one moves them later."},
-   "units": {"value": "ms"},
+   "args": {
+    "value": "The time. A positive number moves loops earlier, and a negative one moves them later."
+   },
+   "units": {
+    "value": "ms"
+   },
    "changes": "the looper, not the song",
    "example": "loop.trim value=12",
-   "see": ["loop.monitor", "loop.rec"]
+   "see": [
+    "loop.monitor",
+    "loop.rec"
+   ]
   },
   "loop.cc": {
    "about": "Chooses the MIDI controller that works as the footswitch for `loop.cycle`.",
-   "args": {"value": "The controller number. The value -1 is none."},
+   "args": {
+    "value": "The controller number. The value -1 is none."
+   },
    "changes": "the looper, not the song",
    "example": "loop.cc value=64",
-   "see": ["loop.learn", "loop.cycle"]
+   "see": [
+    "loop.learn",
+    "loop.cycle"
+   ]
   },
   "loop.learn": {
    "about": "Waits for a MIDI pedal, and makes the next one you press the footswitch. The second call stops waiting.",
    "changes": "the looper, not the song",
    "example": "loop.learn",
-   "see": ["loop.cc"]
-  },
-  "loss.view": {
-   "about": "Shows the Loss studio on the LOOPER page, or goes back to the loops.",
-   "changes": "the screen, not the song",
-   "example": "go.looper\nloss.view",
-   "see": ["loss.source", "loss.deck", "aging"]
+   "see": [
+    "loop.cc"
+   ]
   },
   "loss.source": {
    "about": "Feeds a loop from the tracks, or from the audio input again.",
    "needs": "a loop that is not recording",
    "example": "loss.source k=0",
-   "see": ["loss.send", "loop.rec", "aging"]
+   "see": [
+    "loss.send",
+    "loop.rec",
+    "aging"
+   ]
   },
   "loss.send": {
    "about": "Sets how much of a track goes into a loop. The loop then takes its sound from the tracks.",
@@ -198,7 +307,11 @@
     "value": "The amount in percent."
    },
    "example": "loss.send k=0 t=2 value=100\nloss.send k=0 t=3 value=60",
-   "see": ["loss.source", "loss.capture", "loss.length"]
+   "see": [
+    "loss.source",
+    "loss.capture",
+    "loss.length"
+   ]
   },
   "loss.length": {
    "about": "Sets the length of a loop that the tracks feed.",
@@ -208,27 +321,42 @@
    },
    "needs": "a loop that the tracks feed, or `tracks=1`",
    "example": "loss.send k=0 t=2 value=100\nloss.length k=0 value=\"3 beats\"",
-   "see": ["loss.grid", "loop.length"]
+   "see": [
+    "loss.grid",
+    "loop.length"
+   ]
   },
   "loss.grid": {
    "about": "Chooses whether a loop starts on the next beat or on the next bar. Each call changes from one to the other.",
-   "args": {"tracks": "The value 1 also makes the loop take its sound from the tracks."},
+   "args": {
+    "tracks": "The value 1 also makes the loop take its sound from the tracks."
+   },
    "needs": "a loop that the tracks feed, or `tracks=1`",
    "example": "loss.send k=0 t=2 value=100\nloss.grid k=0",
-   "see": ["loss.length", "loss.capture"]
+   "see": [
+    "loss.length",
+    "loss.capture"
+   ]
   },
   "loss.capture": {
    "about": "Records all the empty loops that the tracks feed at the same moment.",
    "needs": "at least 2 empty loops with a send from a track",
    "changes": "the looper, not the song",
    "example": "loss.send k=0 t=1 value=100\nloss.send k=1 t=2 value=100\nloss.capture",
-   "see": ["loss.send", "loop.rec", "loss.stopAll"]
+   "see": [
+    "loss.send",
+    "loop.rec",
+    "loss.stopAll"
+   ]
   },
   "loss.stopAll": {
    "about": "Stops every loop that the tracks feed, and any recording that is not finished. Solo and monitor go off.",
    "needs": "a loop that the tracks feed",
    "example": "loss.send k=0 t=2 value=100\nloss.stopAll",
-   "see": ["loss.capture", "loop.stop"]
+   "see": [
+    "loss.capture",
+    "loop.stop"
+   ]
   },
   "loss.set": {
    "about": "Sets the machine that copies a loop, or one of its controls. The machine decides what each copy loses.",
@@ -244,7 +372,10 @@
    ],
    "needs": "a loop that the tracks feed, and the machine that has the control",
    "example": "loss.send k=0 t=2 value=100\nloss.set k=0 key=\"medium\" value=\"Tape\"\nloss.set k=0 key=\"copy\" value=\"Recopy\"\nloss.set k=0 key=\"wow\" value=\"25%\"",
-   "see": ["loss.age", "loss.deck", "loss.lfo", "aging"]
+   "see": [
+    "loss.age",
+    "aging"
+   ]
   },
   "loss.age": {
    "about": "Starts to wear a loop out. You hear only this loop, and each pass is a tape copy of the one before.",
@@ -252,7 +383,11 @@
    "changes": "the loop and the song's settings for it",
    "why": "The example needs a recording, which is made in real time from the tracks.",
    "example": "loss.age k=0",
-   "see": ["loss.reset", "loss.set", "aging"]
+   "see": [
+    "loss.reset",
+    "loss.set",
+    "aging"
+   ]
   },
   "loss.reset": {
    "about": "Throws away the copies of a loop and goes back to the first recording.",
@@ -260,41 +395,43 @@
    "changes": "the looper, not the song",
    "why": "The example needs a loop with copies, which are made in real time.",
    "example": "loss.reset k=0",
-   "see": ["loss.age", "loss.set"]
+   "see": [
+    "loss.age",
+    "loss.set"
+   ]
   },
   "loss.listen": {
    "about": "Turns one way of listening to a loop on or off.",
-   "args": {"key": "The way: `\"solo\"` plays only this loop and needs a recording in it, `\"monitor\"` plays the sound that goes into the loop, and `\"bypass\"` silences the loop as it goes round."},
+   "args": {
+    "key": "The way: `\"solo\"` plays only this loop and needs a recording in it, `\"monitor\"` plays the sound that goes into the loop, and `\"bypass\"` silences the loop as it goes round."
+   },
    "needs": "a loop that the tracks feed",
    "example": "loss.send k=0 t=2 value=100\nloss.listen k=0 key=\"monitor\"",
-   "see": ["loss.dry", "loss.set"]
+   "see": [
+    "loss.dry",
+    "loss.set"
+   ]
   },
   "loss.dry": {
    "about": "Sets how loud the song is under the loops. A value above 0 turns solo off.",
-   "args": {"value": "The level in percent. At 0 you hear only the loops."},
+   "args": {
+    "value": "The level in percent. At 0 you hear only the loops."
+   },
    "needs": "a loop that the tracks feed",
    "example": "loss.send k=0 t=2 value=100\nloss.dry value=30",
-   "see": ["loss.listen", "loop.level"]
-  },
-  "loss.lfo": {
-   "about": "Shows the LFO controls of a loop, or hides them.",
-   "changes": "the screen, not the song",
-   "example": "go.looper\nloss.send k=0 t=2 value=100\nloss.lfo k=0",
-   "see": ["loss.phase", "loss.set"]
+   "see": [
+    "loss.listen",
+    "loop.level"
+   ]
   },
   "loss.phase": {
    "about": "Starts the LFO of a loop again from the beginning of its cycle.",
    "needs": "an LFO with a target. Set one with `loss.set`",
    "changes": "the looper, not the song",
    "example": "loss.send k=0 t=2 value=100\nloss.set k=0 key=\"target\" value=\"Filter\"\nloss.phase k=0",
-   "see": ["loss.lfo", "loss.set"]
-  },
-  "loss.deck": {
-   "about": "Shows the controls of the machine that copies a loop, or goes back to the track sends.",
-   "needs": "a loop with a machine other than Digital",
-   "changes": "the screen, not the song",
-   "example": "go.looper\nloss.send k=0 t=2 value=100\nloss.set k=0 key=\"medium\" value=\"Tape\"\nloss.deck k=0",
-   "see": ["loss.set", "loss.view"]
+   "see": [
+    "loss.set"
+   ]
   },
   "tape.grab": {
    "about": "Keeps a piece of what you have heard as a sample. The program always remembers the last 30 seconds of the mix.",
@@ -304,15 +441,24 @@
    },
    "changes": "the sample library",
    "example": "tape.grab back=8 len=2",
-   "see": ["samples", "loop.keep"]
+   "see": [
+    "samples",
+    "loop.keep"
+   ]
   },
   "dj.load": {
    "about": "Makes a song from a genre and puts it on a deck.",
-   "args": {"genre": "The genre, such as `\"HOUSE\"`. The value `\"\"` puts the song you are working on there."},
+   "args": {
+    "genre": "The genre, such as `\"HOUSE\"`. The value `\"\"` puts the song you are working on there."
+   },
    "notes": "The deck prepares the song in the background. The commands that play it are refused with STILL LOADING until it is ready.",
    "changes": "the deck, not the song",
    "example": "dj.load deck=0 genre=\"HOUSE\"\ndj.load deck=1 genre=\"TECHNO\"",
-   "see": ["dj.play", "dj.sync", "genres"]
+   "see": [
+    "dj.play",
+    "dj.sync",
+    "genres"
+   ]
   },
   "dj.play": {
    "about": "Plays a deck, or stops it.",
@@ -320,7 +466,11 @@
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.play deck=0",
-   "see": ["dj.load", "dj.cue", "dj.xfade"]
+   "see": [
+    "dj.load",
+    "dj.cue",
+    "dj.xfade"
+   ]
   },
   "dj.cue": {
    "about": "Stops a playing deck and sends it back to its cue point. When the deck is stopped, the command sets the cue point where the deck is.",
@@ -328,34 +478,52 @@
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.cue deck=1",
-   "see": ["dj.play", "dj.seek"]
+   "see": [
+    "dj.play",
+    "dj.seek"
+   ]
   },
   "dj.seek": {
    "about": "Moves a deck to another place in its song.",
-   "args": {"at": "The place, from 0 at the start to 1 at the end."},
+   "args": {
+    "at": "The place, from 0 at the start to 1 at the end."
+   },
    "needs": "a song on the deck that has finished loading",
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.seek deck=1 at=0.5",
-   "see": ["dj.cue", "dj.nudge"]
+   "see": [
+    "dj.cue",
+    "dj.nudge"
+   ]
   },
   "dj.pitch": {
    "about": "Makes a deck play faster or slower.",
-   "args": {"value": "The change of speed in percent, from -8 to 8."},
+   "args": {
+    "value": "The change of speed in percent, from -8 to 8."
+   },
    "needs": "a song on the deck that has finished loading",
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.pitch deck=1 value=2.5",
-   "see": ["dj.sync", "dj.nudge"]
+   "see": [
+    "dj.sync",
+    "dj.nudge"
+   ]
   },
   "dj.nudge": {
    "about": "Pushes a deck a little ahead or holds it back a little, to bring its beat in line with the other one.",
-   "args": {"dir": "The direction: 1 is ahead and -1 is back."},
+   "args": {
+    "dir": "The direction: 1 is ahead and -1 is back."
+   },
    "needs": "a song on the deck that has finished loading",
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.nudge deck=1 dir=1",
-   "see": ["dj.sync", "dj.pitch"]
+   "see": [
+    "dj.sync",
+    "dj.pitch"
+   ]
   },
   "dj.sync": {
    "about": "Sets the speed of a deck so that its tempo is the same as the other one.",
@@ -363,7 +531,10 @@
    "changes": "the deck, not the song",
    "why": "The deck takes a few seconds to load, and a script does not wait for it.",
    "example": "dj.sync deck=1",
-   "see": ["dj.pitch", "dj.nudge"]
+   "see": [
+    "dj.pitch",
+    "dj.nudge"
+   ]
   },
   "dj.eq": {
    "about": "Sets one band of the EQ on a deck. To swap the bass, turn it down on one deck and up on the other.",
@@ -371,92 +542,152 @@
     "band": "The band: `\"hi\"`, `\"mid\"` or `\"low\"`.",
     "value": "The gain, from -26 to 6. 0 makes no change."
    },
-   "units": {"value": "dB"},
+   "units": {
+    "value": "dB"
+   },
    "changes": "the deck, not the song",
    "example": "dj.eq deck=1 band=\"low\" value=-26",
-   "see": ["dj.xfade", "dj.fader", "dj.blendPath"]
+   "see": [
+    "dj.xfade",
+    "dj.fader",
+    "dj.blendPath"
+   ]
   },
   "dj.fader": {
    "about": "Sets the level of a deck.",
-   "args": {"value": "The level, from 0 to 100."},
+   "args": {
+    "value": "The level, from 0 to 100."
+   },
    "changes": "the deck, not the song",
    "example": "dj.fader deck=0 value=85",
-   "see": ["dj.xfade", "dj.eq"]
+   "see": [
+    "dj.xfade",
+    "dj.eq"
+   ]
   },
   "dj.xfade": {
    "about": "Moves the crossfader between the two decks.",
-   "args": {"value": "The position: 0 is only deck A, 50 is both, and 100 is only deck B."},
+   "args": {
+    "value": "The position: 0 is only deck A, 50 is both, and 100 is only deck B."
+   },
    "changes": "the decks, not the song",
    "example": "dj.xfade value=50",
-   "see": ["dj.fader", "dj.eq", "dj.blendPath"]
+   "see": [
+    "dj.fader",
+    "dj.eq",
+    "dj.blendPath"
+   ]
   },
   "dj.blendPath": {
    "about": "Moves the crossfader and the EQ together along a path, and starts to play the move.",
-   "args": {"places": "A list of at least 2 places, `{x, y, z, t}`. The `x` is the crossfader, `y` is the swap of the bass and `z` is the swap of the highs, each from 0 for deck A to 127 for deck B. The `t` is the time in milliseconds."},
+   "args": {
+    "places": "A list of at least 2 places, `{x, y, z, t}`. The `x` is the crossfader, `y` is the swap of the bass and `z` is the swap of the highs, each from 0 for deck A to 127 for deck B. The `t` is the time in milliseconds."
+   },
    "changes": "the decks, not the song",
    "example": "dj.blendPath places=[{x: 0, y: 0, z: 0, t: 0}, {x: 64, y: 0, z: 127, t: 4000}, {x: 127, y: 127, z: 127, t: 8000}]",
-   "see": ["dj.blendGo", "dj.blendWander", "dj.xfade"]
+   "see": [
+    "dj.blendGo",
+    "dj.blendWander",
+    "dj.xfade"
+   ]
   },
   "dj.blendWander": {
    "about": "Makes a random move from one deck to the other.",
-   "args": {"seed": "A number that chooses the move. The same seed gives the same move, and without it each call gives a new one."},
+   "args": {
+    "seed": "A number that chooses the move. The same seed gives the same move, and without it each call gives a new one."
+   },
    "changes": "the decks, not the song",
    "example": "dj.blendWander seed=6",
-   "see": ["dj.blendPath", "dj.blendGo"]
+   "see": [
+    "dj.blendPath",
+    "dj.blendGo"
+   ]
   },
   "dj.blendGo": {
    "about": "Plays the last move that you made between the decks, or stops it.",
    "needs": "a move, from `dj.blendPath` or `dj.blendWander`",
    "changes": "the decks, not the song",
    "example": "dj.blendWander seed=6\ndj.blendGo",
-   "see": ["dj.blendPath", "dj.blendWander"]
+   "see": [
+    "dj.blendPath",
+    "dj.blendWander"
+   ]
   },
   "tape.play": {
    "about": "Plays the tape in the tape studio, or stops it.",
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.play",
-   "see": ["tape.speed", "room.open"]
+   "see": [
+    "tape.speed",
+    "room.open"
+   ]
   },
   "tape.speed": {
    "about": "Sets the speed of the tape. A slower tape is also lower in pitch.",
-   "args": {"value": "The speed, from 0.25 to 2.5. 1 is the normal speed, and 0.5 is half speed and an octave down."},
+   "args": {
+    "value": "The speed, from 0.25 to 2.5. 1 is the normal speed, and 0.5 is half speed and an octave down."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.speed value=0.5",
-   "see": ["tape.reverse", "tape.reel"]
+   "see": [
+    "tape.reverse",
+    "tape.reel"
+   ]
   },
   "tape.reverse": {
    "about": "Plays the tape backwards or forwards.",
-   "args": {"on": "Whether the tape runs backwards. Without it, the command changes from one to the other."},
+   "args": {
+    "on": "Whether the tape runs backwards. Without it, the command changes from one to the other."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.reverse on=true",
-   "see": ["tape.speed", "loop.reverse"]
+   "see": [
+    "tape.speed",
+    "loop.reverse"
+   ]
   },
   "tape.reel": {
    "about": "Turns a reel of the tape by hand. The tape starts to play if it is stopped.",
-   "args": {"dir": "The direction: 1 plays the tape forwards and -1 plays it backwards."},
+   "args": {
+    "dir": "The direction: 1 plays the tape forwards and -1 plays it backwards."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.reel dir=-1",
-   "see": ["tape.speed"]
+   "see": [
+    "tape.speed"
+   ]
   },
   "tape.tool": {
    "about": "Chooses what a drag on the tape does.",
-   "args": {"tool": "The tool: `\"cut\"`, `\"move\"` or `\"loop\"`."},
+   "args": {
+    "tool": "The tool: `\"cut\"`, `\"move\"` or `\"loop\"`."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the screen, not the song",
    "example": "room.open name=\"tape\"\ntape.tool tool=\"loop\"",
-   "see": ["tape.cut", "tape.move", "tape.loop"]
+   "see": [
+    "tape.cut",
+    "tape.move",
+    "tape.loop"
+   ]
   },
   "tape.cut": {
    "about": "Cuts the tape in two at a place. A cut near one that is there takes that one out and joins the pieces.",
-   "args": {"at": "The place, from 0 at the start of the tape to 1 at the end."},
+   "args": {
+    "at": "The place, from 0 at the start of the tape to 1 at the end."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.cut at=0.25\ntape.cut at=0.5",
-   "see": ["tape.move", "tape.out", "tape.fresh"]
+   "see": [
+    "tape.move",
+    "tape.out",
+    "tape.fresh"
+   ]
   },
   "tape.move": {
    "about": "Moves a piece of the tape to another place and joins it there.",
@@ -467,15 +698,23 @@
    "needs": "the tape studio, and a tape cut into at least 2 pieces",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.cut at=0.25\ntape.cut at=0.5\ntape.move i=2 to=0",
-   "see": ["tape.cut", "tape.out"]
+   "see": [
+    "tape.cut",
+    "tape.out"
+   ]
   },
   "tape.out": {
    "about": "Takes a piece out of the tape and joins the ends.",
-   "args": {"i": "The piece, counted from 0."},
+   "args": {
+    "i": "The piece, counted from 0."
+   },
    "needs": "the tape studio, and a tape cut into at least 2 pieces",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.cut at=0.5\ntape.out i=1",
-   "see": ["tape.cut", "tape.fresh"]
+   "see": [
+    "tape.cut",
+    "tape.fresh"
+   ]
   },
   "tape.loop": {
    "about": "Makes a part of the tape go round and round.",
@@ -486,46 +725,73 @@
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.loop from=0.25 to=0.5",
-   "see": ["tape.cut", "tape.gap"]
+   "see": [
+    "tape.cut",
+    "tape.gap"
+   ]
   },
   "tape.gap": {
    "about": "Sets the time between the record head and the play head, which is the time of the echo.",
-   "args": {"value": "The time, from 0.05 to 0.9."},
-   "units": {"value": "seconds"},
+   "args": {
+    "value": "The time, from 0.05 to 0.9."
+   },
+   "units": {
+    "value": "seconds"
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.gap value=0.375",
-   "see": ["tape.feedback", "tape.wear"]
+   "see": [
+    "tape.feedback",
+    "tape.wear"
+   ]
   },
   "tape.feedback": {
    "about": "Sets how much of the echo goes back on the tape, which sets how many times it repeats.",
-   "args": {"value": "The amount, from 0 to 1.05. Above 1, the echo gets louder each time."},
+   "args": {
+    "value": "The amount, from 0 to 1.05. Above 1, the echo gets louder each time."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.feedback value=0.6",
-   "see": ["tape.gap", "tape.wear"]
+   "see": [
+    "tape.gap",
+    "tape.wear"
+   ]
   },
   "tape.wear": {
    "about": "Sets how worn the tape is. A worn tape distorts, goes in and out of tune, and hisses.",
-   "args": {"value": "The amount, from 0 for a new tape to 1 for a very old one."},
+   "args": {
+    "value": "The amount, from 0 for a new tape to 1 for a very old one."
+   },
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.wear value=0.7",
-   "see": ["tape.feedback", "loss.set", "aging"]
+   "see": [
+    "tape.feedback",
+    "loss.set",
+    "aging"
+   ]
   },
   "tape.record": {
    "about": "Records one pass of the tape on top of itself, with the echo and the wear that are set.",
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.record",
-   "see": ["tape.feedback", "tape.fresh"]
+   "see": [
+    "tape.feedback",
+    "tape.fresh"
+   ]
   },
   "tape.fresh": {
    "about": "Puts a new copy of the phrase on the tape, with no cuts, loop or wear.",
    "needs": "the tape studio, from `room.open name=\"tape\"`",
    "changes": "the tape, not the song",
    "example": "room.open name=\"tape\"\ntape.cut at=0.5\ntape.fresh",
-   "see": ["tape.cut", "room.fresh"]
+   "see": [
+    "tape.cut",
+    "room.fresh"
+   ]
   }
  }
 }

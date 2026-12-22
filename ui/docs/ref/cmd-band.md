@@ -4,7 +4,7 @@
 
 The band writes songs. Choose one of its genres and it makes a whole song: a drum part, a bass line, chords and a tune, with sections and a mix. These commands choose the genre and the players, and make the songs.
 
-The BAND page lists more than 500 genres. Each one has rules for its tempo, its drums, its chords and its form.
+There are more than 500 genres, in [the Library](../library.md). Each one has rules for its tempo, its drums, its chords and its form.
 
 Two things decide a song: the genre and the **seed**, a number from 1 to 9999. The same genre and seed always give the same song. Change the seed to hear another song in the same style.
 
@@ -15,7 +15,6 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`band.another`](#band-another) | Adds 1 to the seed and makes a new song in the genre that is picked. |
-| [`band.any`](#band-any) | Picks a genre at random. |
 | [`band.dice`](#band-dice) | Turns the dice game on or off. |
 | [`band.hand`](#band-hand) | Makes a song from one hand of a piano score, so that you can edit that hand alone. |
 | [`band.hold`](#band-hold) | Keeps one part of a dice piece for the next roll, or lets it change again. |
@@ -25,12 +24,9 @@ Table: Commands on this page
 | [`band.mixAmount`](#band-mixamount) | Sets how far `band.mixIn` moves the song toward a genre. |
 | [`band.mixIn`](#band-mixin) | Moves the song toward a genre, by the amount that `band.mixAmount` sets. |
 | [`band.newSong`](#band-newsong) | Makes a new song in a genre, with the seed, players and length that are set, and plays it. |
-| [`band.pick`](#band-pick) | Picks a genre on the BAND page and shows its details. |
-| [`band.play`](#band-play) | Picks a genre, makes a new song in it, and opens the ARRANGE page to show it. |
-| [`band.search`](#band-search) | Shows the genres that match a word, and picks the best match. |
+| [`band.pick`](#band-pick) | Picks the genre that the other `band` commands use. |
+| [`band.play`](#band-play) | Makes a new song in a genre, with the seed that `band.seed` set. |
 | [`band.seed`](#band-seed) | Sets the number that chooses the song. |
-| [`band.sort`](#band-sort) | Sorts the list of genres by a column. |
-| [`band.toArrange`](#band-toarrange) | Opens the song on the ARRANGE page. |
 | [`band.undo`](#band-undo) | Takes back the last new song or mix that the band made. |
 
 ## band.another
@@ -55,25 +51,6 @@ HOUSE 6
 ```
 
 See also: [`band.seed`](cmd-band.md#band-seed), [`band.newSong`](cmd-band.md#band-newsong), [`band.undo`](cmd-band.md#band-undo).
-
-## band.any
-
-```text
-band.any
-```
-
-Picks a genre at random.
-
-Changes: the band, not the song.
-
-```spl alone
-go.band
-band.any
-```
-
-The song does not change.
-
-See also: [`band.pick`](cmd-band.md#band-pick), [`band.search`](cmd-band.md#band-search).
 
 ## band.dice
 
@@ -122,7 +99,7 @@ song.name: was "UNTITLED", now "MAZURKA"
 song.bpm: was 120, now 127
 song.key: was 0, now 2
 song.sections length: was 1, now 5
-and 23 more changes
+and 22 more changes
 ```
 
 See also: [`band.pick`](cmd-band.md#band-pick), [`band.dice`](cmd-band.md#band-dice), [Taking scores apart](../scores.md).
@@ -272,7 +249,7 @@ Table: Arguments of band.mixIn
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `genre` | string | Yes |  |  | The name of the genre, as the BAND page shows it, such as `"HOUSE"`. |
+| `genre` | string | Yes |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
 
 Needs: a genre that a band plays. The studies of single composers and scores cannot be mixed in.
 
@@ -283,10 +260,10 @@ band.mixIn genre="KWAITO"
 ```
 
 ```result
-song.bpm: was 122, now 114
-song.scale: was "MAJOR", now "DORIAN"
-song.tracks[0].patterns[0].notes length: was 12, now 17
-song.tracks[0].patterns[1].notes length: was 48, now 76
+song.bpm: was 120, now 113
+song.swing: was 55, now 54
+song.tracks[0].patterns[0].notes length: was 16, now 17
+song.tracks[0].patterns[1].notes length: was 16, now 20
 and 197 more changes
 ```
 
@@ -304,7 +281,7 @@ Table: Arguments of band.newSong
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `genre` | string | Yes |  |  | The name of the genre, as the BAND page shows it, such as `"HOUSE"`. |
+| `genre` | string | Yes |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
 
 Changes: the whole song. The old one comes back with undo.
 
@@ -315,7 +292,7 @@ say song.bpm
 ```
 
 ```result
-76
+84
 ```
 
 See also: [`band.seed`](cmd-band.md#band-seed), [`band.another`](cmd-band.md#band-another), [`band.mixIn`](cmd-band.md#band-mixin), [Genres and the composer](../genres.md).
@@ -326,24 +303,23 @@ See also: [`band.seed`](cmd-band.md#band-seed), [`band.another`](cmd-band.md#ban
 band.pick name=TEXT
 ```
 
-Picks a genre on the BAND page and shows its details.
+Picks the genre that the other `band` commands use.
 
 Table: Arguments of band.pick
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the genre, as the BAND page shows it, such as `"HOUSE"`. |
+| `name` | string | Yes |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
 
 Changes: the band, not the song.
 
 ```spl alone
-go.band
 band.pick name="HOUSE"
 ```
 
 The song does not change.
 
-See also: [`band.search`](cmd-band.md#band-search), [`band.play`](cmd-band.md#band-play), [`band.any`](cmd-band.md#band-any).
+See also: [`band.play`](cmd-band.md#band-play).
 
 ## band.play
 
@@ -351,13 +327,13 @@ See also: [`band.search`](cmd-band.md#band-search), [`band.play`](cmd-band.md#ba
 band.play name=TEXT
 ```
 
-Picks a genre, makes a new song in it, and opens the ARRANGE page to show it.
+Makes a new song in a genre, with the seed that `band.seed` set.
 
 Table: Arguments of band.play
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the genre, as the BAND page shows it, such as `"HOUSE"`. |
+| `name` | string | Yes |  |  | The name of the genre, as [the Library](../library.md) has it, such as `"HOUSE"`. |
 
 Changes: the whole song. The old one comes back with undo.
 
@@ -368,36 +344,10 @@ say song.bpm
 ```
 
 ```result
-122
+124
 ```
 
-See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.pick`](cmd-band.md#band-pick), [`band.toArrange`](cmd-band.md#band-toarrange).
-
-## band.search
-
-```text
-band.search value=TEXT
-```
-
-Shows the genres that match a word, and picks the best match.
-
-Table: Arguments of band.search
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | The word: a genre, place, family, meter, scale or instrument. The value `""` shows them all. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.band
-band.search value="BRAZIL"
-band.search value=""
-```
-
-The song does not change.
-
-See also: [`band.sort`](cmd-band.md#band-sort), [`band.pick`](cmd-band.md#band-pick).
+See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.pick`](cmd-band.md#band-pick).
 
 ## band.seed
 
@@ -422,57 +372,13 @@ band.newSong genre="HOUSE"
 
 ```result
 song.name: was "UNTITLED", now "HOUSE 88"
-song.bpm: was 120, now 122
-song.swing: was 50, now 53
+song.bpm: was 120, now 125
+song.swing: was 50, now 55
 song.key: was 0, now 9
-and 29 more changes
+and 28 more changes
 ```
 
 See also: [`band.another`](cmd-band.md#band-another), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
-
-## band.sort
-
-```text
-band.sort col=TEXT
-```
-
-Sorts the list of genres by a column. A second call with the same column turns the order round.
-
-Table: Arguments of band.sort
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `col` | string | Yes |  |  | The column: `"NAME"`, `"YEAR"`, `"PLACE"`, `"FAMILY"`, `"BPM"` or `"MODE"`. |
-
-Changes: the screen, not the song.
-
-```spl alone
-go.band
-band.sort col="BPM"
-```
-
-The song does not change.
-
-See also: [`band.search`](cmd-band.md#band-search), [`band.pick`](cmd-band.md#band-pick).
-
-## band.toArrange
-
-```text
-band.toArrange
-```
-
-Opens the song on the ARRANGE page.
-
-Changes: the screen, not the song.
-
-```spl alone
-band.newSong genre="HOUSE"
-band.toArrange
-```
-
-The song does not change.
-
-See also: [`band.play`](cmd-band.md#band-play), [`arrange.view`](cmd-arrange.md#arrange-view).
 
 ## band.undo
 
@@ -491,10 +397,10 @@ band.undo
 
 ```result
 song.name: was "HOUSE 88", now "UNTITLED"
-song.bpm: was 122, now 120
-song.swing: was 53, now 50
+song.bpm: was 125, now 120
+song.swing: was 55, now 50
 song.key: was 9, now 0
-and 29 more changes
+and 28 more changes
 ```
 
 See also: [`band.newSong`](cmd-band.md#band-newsong), [`band.mixIn`](cmd-band.md#band-mixin).

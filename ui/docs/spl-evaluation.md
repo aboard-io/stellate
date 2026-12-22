@@ -195,7 +195,6 @@ Table: The song after a failure
 | A cell of a document | As it was before the cell |
 | A song's script in the Studio's **SYSTEM** page | As it was. The script works on a song of its own, which is opened only when it succeeds. |
 | The console of the Studio | The changes made before the failure stay |
-| **SCRIPT** in the full machine | The changes made before the failure stay, as one undo step. When the script had begun with `song.init`, the former song comes back, and the message ends with ` Song restored.` |
 | `tools/spl.js` | No file is written, unless the option `--keep` is given |
 
 An error message from inside a library names the function, the library and the line there, after the message itself.
@@ -213,7 +212,7 @@ When the function that stopped was called by another function of its library, th
 
 ## Undo
 
-One run of a script is one undo step, whatever number of commands it has. Undo after a run brings back the song from before it. In the console of the full machine, each line is one step. In the console of the Studio, each command that changes the song is one step.
+One run of a script is one undo step, whatever number of commands it has. Undo after a run brings back the song from before it. In the console of the Studio, each command that changes the song is one step.
 
 The steps for sound and notes are recorded by the program in the usual way, so undo and redo work after a script as after an edit by hand. [Making changes](making-changes.md) describes them.
 

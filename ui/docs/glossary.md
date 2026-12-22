@@ -69,7 +69,6 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Formant | A peak in the sound of a voice that makes a vowel. [Filters](filters.md#vowel-filters) |
 | Frame | One wave of a wavetable, or one picture of a film. |
 | Frequency | The number of vibrations in a second, in hertz. A higher frequency is a higher pitch. |
-| Full machine | The page `machine.html`, which has all of the instruments and settings. [About this manual](about-manual.md) |
 | Function | A named piece of a script that you can call. [Functions](spl-functions.md) |
 | Fundamental | The lowest partial of a tone, which gives its pitch. |
 | Gain | An amount by which a level is multiplied. |
@@ -184,7 +183,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Step | The unit of time in a pattern, a sixteenth of a whole note at first. [About this manual](about-manual.md) |
 | Studio | A small instrument or lesson. [Studios and rooms](studios.md) |
 | Studio, the | The page with the timeline, where you write a song. [The Studio window](studio-window.md) |
-| Sub | A part of a pattern that has several versions. [Notes](notes.md#giving-part-of-a-pattern-several-versions) |
+| Sub | A part of a pattern that has several versions. [Notes](notes.md#making-a-sub) |
 | Subtractive synthesis | Making a sound by filtering a wave that has many partials. |
 | Sustain | The level that a note holds while the key is down. |
 | Swing | Playing every second step late. [Rhythm](rhythm.md#setting-the-meter-and-swing) |

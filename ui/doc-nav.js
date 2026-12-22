@@ -96,11 +96,14 @@ nav.pager = function (name) {
 };
 
 // ---------------------------------------------------------------- the two pages that are not chapters
+/** the parts that the manual had before it was arranged by product: their addresses lead to where the chapters are now */
+const MOVED = { about: 'intro', start: 'intro', guide: 'studio', tutorials: 'spl', reference: 'shared', machine: 'studio', appendices: 'shared' };
 /** the contents: every part, chapter and section */
 nav.contents = function (part) {
+  part = MOVED[part] || part;
   const { wrap, art } = nav.frame(), words = nav.index.length + ' chapters'; art.append(el('h1', '', nav.book.title), el('p', '', 'The manual has ' + nav.book.parts.length + ' parts and ' + words + '. Type in the search field to find a subject, a control or a word of SPL, or open a part below.'));
-  const quick = el('p', 'doc-quick'); for (const [n, t] of [['first-song', 'Make a first song'], ['about-manual', 'How to use this manual'], ['ref-controls', 'Every control'], ['spl', 'Learn SPL'], ['glossary', 'Glossary'], ['index-a-z', 'Index A to Z']]) if (find(n)) quick.append(a(to(n), t, 'p-btn')); art.append(quick);
-  const box = el('div', 'doc-contents'); box.append(...parts('', id => (part ? id === part : /^(about|start|guide)$/.test(id)), true)); art.append(box); [...box.children].forEach((x, i) => { x.id = 'doc-' + nav.book.parts.filter(p => nav.index.some(d => d.part === p.id))[i].id; }); return wrap;
+  const quick = el('p', 'doc-quick'); for (const [n, t] of [['products', 'The seven products'], ['first-song', 'Make a first song'], ['about-manual', 'How to use this manual'], ['ref-controls', 'Every control'], ['spl', 'Learn SPL'], ['glossary', 'Glossary'], ['index-a-z', 'Index A to Z']]) if (find(n)) quick.append(a(to(n), t, 'p-btn')); art.append(quick);
+  const box = el('div', 'doc-contents'); box.append(...parts('', id => (part ? id === part : /^(intro|composer|studio)$/.test(id)), true)); art.append(box); [...box.children].forEach((x, i) => { x.id = 'doc-' + nav.book.parts.filter(p => nav.index.some(d => d.part === p.id))[i].id; }); return wrap;
 };
 /** every section a search finds, with the passage it was found in; and one part of the manual alone */
 nav.results = async function (q) {

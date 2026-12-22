@@ -145,10 +145,6 @@ limits.set key="voices" value=3
 say song.limits
 ```
 
-## Notes
-
-- The full machine shows the same amounts on its MEMORY page: see [The MEMORY page](ref/page-memory.md).
-
 ## Related topics
 
 - [Limits](limits.md) for the limits a song can have, and the places of each operator
