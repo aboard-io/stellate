@@ -6,7 +6,7 @@
 const views = root.S88LessonRoom.views;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 /** a line of the commands' as a sentence: the decks keep their letters */
-const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\bbpm\b/g, 'BPM').replace(/\brec head\b/g, 'record head').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
+const words = (/** @type {any} */ s) => { const t = String(s || '').replace(/^✓ /, '').toLowerCase().replace(/\bbpm\b/g, 'BPM').replace(/\brec head\b/g, 'record head').replace('bright line', 'heavy line').replace(/\b(deck|on|low|play|than|to) ([ab])\b/g, (_, w, x) => w + ' ' + x.toUpperCase())
   .replace(/\bb\b/g, 'B').replace(/\ba's\b/g, "A's"); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
 /** @type {Record<string, string>} */ let hues = {}; let huesAt = -1e9;
 /** a colour of the theme, for a canvas */
@@ -15,8 +15,11 @@ const hue = (/** @type {string} */ n) => { if (performance.now() - huesAt > 500)
 /** a slider or a knob told its value each frame. o: { name, lo, hi, step, def, get, set, txt(v), opts, unit } */
 const control = (/** @type {any} */ c, /** @type {any} */ o) => {
   const f = c.h('div.ld-ctl'), spec = () => { const v = clamp(o.get(), o.lo, o.hi); return { control: o.knob ? 'knob' : 'slider', lbl: o.name, lo: o.lo, hi: o.hi, step: o.step || 1, val: v, def: o.def || 0, unit: o.unit || '', fmt: 1, txt: o.txt(v), opts: Object.assign({ skin: 'studio', vertical: false }, o.opts) }; };
-  root.S88HwControls.attachControl(f, spec(), { update: o.set, format: o.txt });
-  f.tell = () => { const s = spec(); if (!f.classList.contains('is-dragging')) c.live(f, s.val + s.txt, () => f.updateInfoSpec(s)); };
+  // (a hold ends with its step: a fader still in the hand as the next step is set out must not undo it)
+  let mine = -1; for (const k of ['pointerdown', 'keydown', 'wheel']) f.addEventListener(k, () => { mine = c.U.room.step; }, { capture: true, passive: true });
+  root.S88HwControls.attachControl(f, spec(), { update: (/** @type {number} */ v) => { if (mine === c.U.room.step) o.set(v); }, format: o.txt });
+  // (told by what it shows, not by what it was last told: a hand may have moved it since, just before it was hidden)
+  f.tell = () => { const s = spec(); if (!f.classList.contains('is-dragging') && (Number(f.getAttribute('aria-valuenow')) !== s.val || f.getAttribute('aria-valuetext') !== s.txt)) f.updateInfoSpec(s); };
   return f;
 };
 /** the browser starts sound at a touch, and the touches here are on this page, not the instrument's hidden one */
@@ -32,18 +35,20 @@ views.dj = c => {
   const db = (/** @type {number} */ v) => v <= off ? 'off' : (v > 0 ? '+' : '') + Math.round(v) + ' dB', pct = (/** @type {number} */ v) => (v > 0 ? '+' : '') + v.toFixed(2) + '%';
   /** a record is dropped on the beat: the button acts as it is pressed, not as it is let go (a key only clicks) */
   const press = (/** @type {any} */ b, /** @type {() => void} */ act) => { let was = false; b.addEventListener('pointerdown', (/** @type {any} */ e) => { if (e.button || b.disabled) return; was = true; act(); }); b.addEventListener('pointercancel', () => { was = false; }); b.addEventListener('click', () => { if (!was) act(); was = false; }); return b; };
+  let asked = false;
   const beats = h('canvas.ld-beats', { role: 'img', 'aria-label': 'The beats of both records, A above B. The line in the middle is now' });
   const hint = h('p.ld-hint', null);
   const decks = [0, 1].map(k => {
     const name = h('span.ld-record', null), tempo = h('span.ld-tempo', null), where = h('span.ld-where', null), all = h('canvas.ld-whole', { role: 'img', 'aria-label': 'The whole of record ' + AB[k] });
     const again = () => k === 1 && !U.room.finished && dj.deck(1).playing; // (the record coming in: back to its start, to drop it again)
     const play = press(kit.button('', () => {}, { name: 'Play deck ' + AB[k] }), () => ex(again() ? 'dj.cue' : 'dj.play', { deck: k }));
-    const nudge = kit.group('Push the record', kit.button('Back', () => ex('dj.nudge', { deck: k, dir: -1 }), { icon: 'left', name: 'Push ' + AB[k] + ' back' }), kit.button('Ahead', () => ex('dj.nudge', { deck: k, dir: 1 }), { icon: 'right', name: 'Push ' + AB[k] + ' ahead' }));
+    const nudge = kit.group('Push', kit.button('Back', () => ex('dj.nudge', { deck: k, dir: -1 }), { icon: 'left', name: 'Push ' + AB[k] + ' back' }), kit.button('Ahead', () => ex('dj.nudge', { deck: k, dir: 1 }), { icon: 'right', name: 'Push ' + AB[k] + ' ahead' }));
     const slide = (/** @type {any} */ o) => control(c, Object.assign(o, { opts: Object.assign({ name: o.name + ', deck ' + AB[k], accent: 'var(--' + DECK[k] + ')' }, o.opts) }));
     const eq = (/** @type {string} */ band, /** @type {string} */ label) => slide({ name: label, lo: off, hi: dj.EQ_MAX, def: 0, get: () => dj.deck(k).eq[band], set: (/** @type {number} */ v) => ex('dj.eq', { deck: k, band, value: v }), txt: db, opts: { bipolar: false } });
     const parts = /** @type {Record<string, any>} */ ({ play, nudge, pitch: slide({ name: 'Pitch', lo: -8, hi: 8, step: 0.05, get: () => dj.deck(k).pitch, set: (/** @type {number} */ v) => ex('dj.pitch', { deck: k, value: v }), txt: pct }), hi: eq('hi', 'High'), mid: eq('mid', 'Mid'), low: eq('low', 'Low') });
     all.addEventListener('pointerdown', (/** @type {any} */ e) => { if (!U.room.finished) return; const r = all.getBoundingClientRect(); ex('dj.seek', { deck: k, at: clamp((e.clientX - r.left) / r.width, 0, 1) }); });
-    const el = h('section.ld-deck', { 'aria-label': 'Deck ' + AB[k], style: '--ld: var(--' + DECK[k] + ')' }, h('div.ld-deck-top', null, h('b.ld-letter', null, AB[k]), name, tempo), all, where, h('div.ld-hands', null, parts.play, parts.nudge), h('div.ld-slides', null, parts.pitch, parts.hi, parts.mid, parts.low));
+    all.addEventListener('keydown', (/** @type {any} */ e) => { const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 8, PageDown: -8 }[e.key]; if (!by || !U.room.finished) return; e.preventDefault(); e.stopPropagation(); const d = dj.deck(k), n = d.secs * d.bpm / 240; ex('dj.seek', { deck: k, at: clamp((d.beat / 4 + by) / n, 0, 0.999) }); });
+    const el = h('section.ld-deck', { 'aria-label': 'Deck ' + AB[k], style: '--ld: var(--' + DECK[k] + ')' }, h('div.ld-deck-top', null, h('b.ld-letter', null, AB[k]), name, where, tempo), all, h('div.ld-hands', null, parts.play, parts.nudge), h('div.ld-slides', null, parts.pitch, parts.hi, parts.mid, parts.low));
     return { k, el, name, tempo, where, all, parts };
   });
   const xf = control(c, { name: 'Crossfader', lo: 0, hi: 100, get: () => dj.xf(), set: (/** @type {number} */ v) => ex('dj.xfade', { value: v }), txt: (/** @type {number} */ v) => v <= 0 ? 'A only' : v >= 100 ? 'B only' : v === 50 ? 'both' : Math.round(v) + '% B', opts: { size: 'lg', name: 'Crossfader, from A to B' } });
@@ -75,9 +80,11 @@ views.dj = c => {
   };
 
   return { el: h('div.ld.ld-dj', null, beats, hint, offset, pair, cross),
-    play: () => { const on = [0, 1].filter(k => dj.deck(k).playing); for (const k of on.length ? on : [0]) ex('dj.play', { deck: k }); }, playing: () => dj.deck(0).playing || dj.deck(1).playing,
+    // (asked for while the records load: it starts when they are in)
+    play: () => { if (!dj.ready()) { asked = !asked; return; } const on = [0, 1].filter(k => dj.deck(k).playing); for (const k of on.length ? on : [0]) ex('dj.play', { deck: k }); }, playing: () => asked || dj.deck(0).playing || dj.deck(1).playing,
     paint() {
       const r = A.roomDj(), fin = !!U.room.finished, busy = U.room.phase === 'show', has = (/** @type {string} */ id) => fin || r.controls.includes(id);
+      if (asked && r.ready) { asked = false; if (!dj.deck(0).playing) ex('dj.play', { deck: 0 }); }
       drawBeats();
       live(hint, r.ready + r.hint + busy + fin, () => { hint.textContent = !r.ready ? 'Loading the records' : busy || fin ? '' : words(r.hint); hint.classList.toggle('is-ok', r.ok); });
       for (const { k, name, tempo, where, all, parts } of decks) {
@@ -86,14 +93,15 @@ views.dj = c => {
         const t = ready ? d.tempo.toFixed(1) + ' BPM' : Math.round(d.progress * 100) + '%'; live(tempo, t, () => { tempo.textContent = t; });
         const p = ready ? 'Bar ' + (Math.floor(d.beat / 4) + 1) + ', beat ' + (Math.floor(d.beat) % 4 + 1) : ''; live(where, p, () => { where.textContent = p; });
         live(all, [ready ? Math.round(d.pos * 10) : d.progress, all.clientWidth, d.state, hue('ink')].join(), () => drawWhole(all, d, k));
-        lit(all, 'is-live', fin);
+        live(all.parentElement, String(fin), () => { all.classList.toggle('is-live', fin); if (fin) { all.tabIndex = 0; all.setAttribute('role', 'slider'); all.setAttribute('aria-label', 'Place in record ' + AB[k]); } else { all.removeAttribute('tabindex'); all.setAttribute('role', 'img'); } });
+        if (fin) live(all.nextSibling, p, () => { all.setAttribute('aria-valuenow', String(Math.floor(d.beat / 4) + 1)); all.setAttribute('aria-valuetext', p); });
         for (const [id, el] of Object.entries(parts)) { shown(el, has(id + k)); if (el.tell && !el.hidden) el.tell(); }
-        const back = k === 1 && !fin && d.playing; live(parts.play, d.playing + ':' + back, () => { parts.play.set(back ? 'Back to the start' : d.playing ? 'Stop ' + AB[k] : 'Play ' + AB[k], back ? 'left' : d.playing ? 'stop' : 'play'); parts.play.setAttribute('aria-label', back ? 'Deck B back to its start' : (d.playing ? 'Stop' : 'Play') + ' deck ' + AB[k]); });
+        const back = k === 1 && !fin && d.playing; live(parts.play, d.playing + ':' + back + ready, () => { parts.play.disabled = !ready; parts.play.set(back ? 'Back to the start' : d.playing ? 'Stop ' + AB[k] : 'Play ' + AB[k], back ? 'left' : d.playing ? 'stop' : 'play'); parts.play.setAttribute('aria-label', back ? 'Deck B back to its start' : (d.playing ? 'Stop' : 'Play') + ' deck ' + AB[k]); });
       }
       shown(cross, has('xf')); if (!cross.hidden) xf.tell();
       shown(offset, has('nudge1'));
       if (!offset.hidden) {
-        const a = dj.apart(), both = dj.deck(0).playing && dj.deck(1).playing, ms = Math.round(a.ms), on = both && Math.abs(a.beat) <= 0.05, say = !both ? 'both decks playing first' : on ? 'on the beat' : Math.abs(ms) + ' ms ' + (ms < 0 ? 'behind' : 'ahead');
+        const a = dj.apart(), both = dj.deck(0).playing && dj.deck(1).playing, ms = Math.round(a.ms), on = both && Math.abs(a.beat) <= 0.05, say = !both ? 'not playing' : on ? 'on the beat' : Math.abs(ms) + ' ms ' + (ms < 0 ? 'behind' : 'ahead');
         live(apart, say, () => { apart.textContent = say; }); live(mark, both ? String(Math.round(a.beat * 200)) : '', () => { mark.style.left = both ? 50 + a.beat * 100 + '%' : '50%'; }); lit(offset, 'is-ok', on);
       }
       if (pair.inert !== busy) { pair.inert = busy; cross.inert = busy; }
@@ -136,7 +144,7 @@ views.tape = c => {
       disc(cx, q.cy, q.R, 'ink'); disc(cx, q.cy, q.R - 2, 'rec'); disc(cx, q.cy, q.R * (0.36 + 0.5 * wound), 'mut'); disc(cx, q.cy, q.R * 0.32, 'surf');
       for (let k = 0; k < 3; ++k) { const a = spin + k * Math.PI * 2 / 3; disc(cx + Math.cos(a) * q.R * 0.2, q.cy + Math.sin(a) * q.R * 0.2, q.R * 0.07, 'ink'); }
     }
-    const th = Math.min(64, H - 52), y = q.cy - th / 2, [a, b] = s.loop || [0, s.len], L = Math.max(1, b - a);
+    const th = Math.min(64, H - 66), y = q.cy - th / 2, [a, b] = s.loop || [0, s.len], L = Math.max(1, b - a);
     g.fillStyle = hue('rec'); g.fillRect(q.x0, y, q.x1 - q.x0, th); g.fillStyle = hue('blue');
     for (let x = q.x0; x < q.x1; x += 2) { const p = a + (((s.pos + (x - q.mid) / q.pps * T.RATE - a) % L) + L) % L, v = (s.peaks[Math.floor(p / s.len * s.peaks.length)] || 0) * (th / 2 - 3); if (v > 0.5) g.fillRect(x, q.cy - v, 2, v * 2); }
     // (the splices slant, as the blade cuts them)
@@ -210,9 +218,9 @@ views.tape = c => {
   let usable = false;
   const a = flat(0), b = flat(1), hint = h('p.ld-hint', null);
   const tools = kit.seg('What a hand on the tape does', [['cut', 'Cut', '', 'Click the tape to cut it. Drag a piece off to take it out'], ['move', 'Move', '', 'Drag a piece along the tape to another place'], ['loop', 'Loop', '', 'Drag along the tape to loop that stretch. A click ends the loop']], '', (/** @type {string} */ v) => { begun = null; ex('tape.tool', { tool: v }); });
-  const bench = h('div.ld-bench', null, tools, kit.button('New tape', () => ex('tape.fresh'), { title: 'The phrase as it was recorded: no cuts, no loop' }));
+  const bench = h('div.ld-bench', null, tools, kit.button('New tape', () => ex('tape.fresh'), { title: 'The phrase as it was recorded: no cuts, no loop' }), a.say);
   const drift = h('canvas.ld-drift', { role: 'img', 'aria-label': 'When each loop starts, over the coming seconds' }), together = h('p.lv-note', null);
-  const second = h('div.ld-second', null, h('h4.lv-lbl', null, 'Second tape'), b.cvs, b.say, drift, together);
+  const second = h('div.ld-second', null, h('div.ld-bench', null, h('h4.lv-lbl', null, 'Second tape'), b.say), b.cvs, drift, together);
   const pc = (/** @type {number} */ v) => Math.round(v * 100) + '%';
   const speed = control(c, { name: 'Speed', lo: T.SPEED_MIN, hi: T.SPEED_MAX, step: 0.01, def: 1, get: () => T.state().speed, set: (/** @type {number} */ v) => ex('tape.speed', { value: v }), txt: (/** @type {number} */ v) => v === 1 ? 'as made' : v.toFixed(2) + '×', opts: { curve: 'log' } });
   const gap = control(c, { name: 'Head gap', lo: T.GAP_MIN, hi: T.GAP_MAX, step: 0.01, def: 0.3, get: () => T.state().gap, set: (/** @type {number} */ v) => ex('tape.gap', { value: v }), txt: secs });
@@ -230,7 +238,7 @@ views.tape = c => {
     for (let k = 0; k < 2; ++k) { g.fillStyle = hue(WAVE[k]); for (let t = first[k]; t < span; t += len[k]) g.fillRect(t * pps, k * H / 2 + 2, 2, H / 2 - 4); }
   };
 
-  return { el: h('div.ld.ld-tape', null, machine, hint, bench, h('div.ld-first', null, a.cvs, a.say), second, hands), play: 'tape.play', playing: () => T.state().playing,
+  return { el: h('div.ld.ld-tape', null, machine, hint, bench, h('div.ld-first', null, a.cvs), second, hands), play: 'tape.play', playing: () => T.state().playing,
     paint() {
       const r = A.roomTape(), st = T.state(), s = c.step(), fin = !!U.room.finished, busy = U.room.phase === 'show', has = (/** @type {string} */ id) => fin || r.controls.includes(id);
       usable = has('tools') || !!(s && s.set && s.set.tool); // (a step that only listens or turns a knob: the tape is to look at)
@@ -239,7 +247,7 @@ views.tape = c => {
       if (hands.inert !== busy) { hands.inert = busy; bench.inert = busy; }
       live(reverse, String(st.rev), () => reverse.set(st.rev ? 'Backwards' : 'Reverse', 'clipReverse', st.rev));
       live(tools, st.tool, () => tools.set(st.tool));
-      live(hint, r.hint + busy + fin, () => { hint.textContent = busy || fin ? '' : words(r.hint); hint.classList.toggle('is-ok', r.ok); });
+      live(hint, r.hint + busy + fin, () => { hint.textContent = busy || fin ? '' : words(r.hint); hint.hidden = !hint.textContent; hint.classList.toggle('is-ok', r.ok); });
       if (a.cvs.tabIndex !== (usable ? 0 : -1)) a.cvs.tabIndex = usable ? 0 : -1; lit(a.cvs, 'is-look', !usable);
       if (begun && (begun.step !== undefined ? begun.step : (begun.step = U.room.step)) !== U.room.step) begun = null;
       shown(second, T.strip(1).on);
@@ -328,10 +336,10 @@ views.dnb = c => {
       set: (/** @type {number} */ v) => { const k = now(); if (!k) return; Object.assign(U.design, { tool: 5, prog: U.room.prog }); ex('design.param', { id: k.node, name: k.param, value: A.roomTravel(b, k).to(v / 100) }); } }); // (the design the commands turn: the reese's)
     knobs.append(f); return { f, b };
   });
-  const rollBox = h('div.ld-rollbox', null, h('div.ld-roll-top', null, rollName, barPick, h('div.ld-len', null, h('span', null, 'Note length'), length)), h('div.ld-rollgrid', null, h('span.ld-over-name', null, 'Break'), over, names, roll), rollSay, knobs);
+  const rollBox = h('div.ld-rollbox', null, knobs, h('div.ld-roll-top', null, rollName, barPick, h('div.ld-len', null, h('span', null, 'Note length'), length)), h('div.ld-rollgrid', null, h('span.ld-over-name', null, 'Break'), over, names, roll), rollSay);
 
   // the switch: eight blocks of two bars, and the two patterns they are made of
-  const blocks = Array.from({ length: 8 }, (_, i) => h('button.ld-block', { 'data-block': i, onclick: () => ex('dnb.block', { i }) }, h('b', null), h('span', null, 'Bars ' + (i * 2 + 1) + ' and ' + (i * 2 + 2))));
+  const blocks = Array.from({ length: 8 }, (_, i) => h('button.ld-block', { 'data-block': i, onclick: () => ex('dnb.block', { i }) }, h('b', null), h('span', null, 'Bars ' + (i * 2 + 1) + '–' + (i * 2 + 2))));
   const rolls = cells(() => ROLLING, 1, 'The rolling pattern', true), halves = cells(() => HALF, 1, 'The half-time pattern', true);
   const switchBox = h('div.lv-stack', null, h('div.ld-blocks.k-rove', { role: 'toolbar', 'aria-label': 'Sixteen bars, two to a block' }, ...blocks), h('div.ld-pair', null, h('div', null, h('h4.lv-lbl', null, 'Roll'), rolls.el), h('div', null, h('h4.lv-lbl', null, 'Half'), halves.el)));
   const hint = h('p.ld-hint', null);
