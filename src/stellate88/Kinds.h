@@ -20,7 +20,8 @@ namespace kind {
 
 constexpr int memLen = 4096;     // floats of memory an operator has (the PLUCK's string, EngineImpl.h pluckLen), zeroed at a note's start
 constexpr int stateBytes = 2048; // and its model's own state
-struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr; };
+struct Mem { float* buf; void* st; float reaction = 0; float returning = 0; float* incident = nullptr;
+    float* side = nullptr; }; // (side: a model that is stereo by itself leaves half its right less its left here, zeroed by the caller)
 // The bridge returns energy to the first few free modes. Limit the injection
 // by each pole's loss so a held key cannot accumulate unbounded resonance.
 template<class T> inline void bridgeReturn(T& n, float reaction) {
@@ -66,8 +67,10 @@ struct Ctl {
     const float* lanes = nullptr;
     const Op* op = nullptr;
     const Sample* smp = nullptr; // the operator's sample (a kind that takes one), or null
-    const WaveSet* tab = nullptr; // its wavetable set (VECTOR)
+    const WaveSet* tab = nullptr; // its wavetable set (VECTOR, SPECTRA's CROSS and WAVE PARTICLES)
     double hz = 440, sr = 48000, bpm = 120;
+    double key = 440;            // the note's own pitch, bend and glide in it, whatever RATIO, FINE or FIXED make of hz
+    bool fed = false;            // the algorithm feeds the operator another that sounds (SPECTRA's CROSS takes it as its tone)
     int n = 0, note = 60, wave = 0;
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     float vel = 1, env = 0;            // the note's velocity 0..1; the operator's envelope now
@@ -158,7 +161,9 @@ extern const Model ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN,
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
-extern const Model STRETCH, FREEZE, SMEAR;                                   // Spectral.cpp
+extern const Model STRETCH, FREEZE, SMEAR, HOLD, CROSS;                      // Spectral.cpp
+extern const Model PARTICLES, WAVE_PARTICLES;                                // Particles.cpp
+long particlesBegun(const void* st); // the grains begun since the note (its state; the tests count them)
 extern const Model GRAINS;                                                   // Granular.cpp
 long grainsBegun(const void* st); // a GRAINS model's grains begun since its note (its state; the tests count them)
 extern const Model JOYSTICK, SEQUENCE, SHUFFLE;                              // Vector.cpp

@@ -9136,7 +9136,9 @@ TABLE X, TABLE Y and TABLE Z. A kind runs on the scalar path; the ones that take
 | ADD | DRAWN | sixteen drawn partials, each with its own envelope (TILT: which way they differ) and STRETCH | 6 |
 | | RESYNTH | the sixteen harmonics of a sample, measured as it plays through, driving the same bank; MORPH from the drawn | |
 | SPECTRA | STRETCH, FREEZE, SMEAR | a phase vocoder (1024 points, a hop of 256) reading a sample: time and pitch apart, one frame held, each band slowed | 12 |
+| | HOLD, CROSS | the vocoder again: played to a moment and held there while the key is down; a sample's shape on another tone (57.11) | |
 | | GRAINS | grains of a sample at the key's pitch: size, density, place, spray, pitch thrown, window (56.2) | |
+| | PARTICLES, WAVE PARTICLES | a stream of grains, of a sample or of a wave, from one a second to one a cycle of the key (57.11) | |
 | VECTOR | JOYSTICK | four frames of a wavetable set at the corners, X and Y the stick | 4 |
 | | SEQUENCE, SHUFFLE | the set's frames in a row by the tempo (STEP), cut or cross-faded (XFADE); SHUFFLE picks by chance | |
 | SPLICE | SAW, SQUARE, PULSE, TRIANGLE, SINE | a sampled attack (JOIN how long, MIX how loud), then the plain wave | 3 |
@@ -9355,6 +9357,53 @@ value the instrument was built and tuned at; the radar draws them as its spokes.
   STRINGS, BOWED BARS, REED PIPES, FLUTEPIANO KEYS, HAMMERED VOICE, TROMBORGAN PIPES, SAXOFLUTE LEAD, KETTLE DRUM,
   PICKUP BASS).
 - LO-RES picks a model and turns its knobs; it has no way to run design.instrument but SPL's.
+
+### 57.11 PARTICLES, HOLD and CROSS: four more models of SPECTRA (2026-12-21)
+
+Models 4 to 7 of SPECTRA, appended, so a saved song's `wave` keeps its meaning. No field is new. They share one toolkit
+with GRAINS (56.2) and the GRANULAR insert (71.1): `src/stellate88/Grains.h`, a grain's window, the wait to the next
+one, the loudness of a pile of them, a point read between samples, a bound on the sum. Written from the published
+accounts of pulsar and particle synthesis, of the phase vocoder and of cross-synthesis by spectral envelope.
+
+**PARTICLES** (`wave` 6, `Particles.cpp`) and **WAVE PARTICLES** (7) are streams of very short grains, of the sample or of a
+wave of the operator's set.
+
+| field | the operator's | what |
+|---|---|---|
+| PLACE, or SHAPE | `pos` | where in the sample; which wave of the set (along its first axis) |
+| SIZE | `posY` | each grain 1 ms to 400 ms (exponential) |
+| RATE | `dens` | how often they come: the key's frequency to the power RATE / 100. 0 is one a second, 100 the key's own pitch |
+| SCATTER | `posZ` | when they come: 0 evenly, 100 wholly by chance; the mean rate is the same |
+| SPRD | `detune` | each grain's pitch thrown, by the square, up to an octave |
+| WINDOW | `pw` | 5 square-shouldered, 50 a raised cosine, 95 struck |
+| WIDTH | `snap` | each grain its own place, left to right |
+| VARY | `breath` | each grain its own place in the source, length, window and loudness |
+
+At RATE 100 every grain starts its source afresh, so with SCATTER 0 the stream is a tone at the key's pitch and the
+grain's own pitch is a formant. Below that each starts as far into a period as the key has turned, as GRAINS does, so
+the key is heard and not the rate. At most 32 sound at once. A model may now write a side channel (`Mem::side`,
+Kinds.h), which is how WIDTH reaches the voice's stereo.
+
+**HOLD** (4) plays the sample from its start as recorded up to HOLD AT (`pos`), holds the spectrum it hears there while the
+key is down, and goes on from there when it is let go. DRIFT (`posY`) lets the held moment wander up to 150 ms, BLUR
+(`posZ`) slows each band. FREEZE holds a place from the first sample; HOLD keeps the attack.
+
+**CROSS** (5) puts the loudness shape of the sample, band by band, on another tone: the wave WAVE (`pw`) of the set at the
+key's pitch, or the operator that feeds this one in the algorithm, when one does. SPEED, PLACE and BLUR read the sample
+as SMEAR does; DETAIL (`dens`) is how finely the shape is followed (17 bands of 47 Hz either side to 1); AMOUNT (`cons`)
+goes from the tone as it is to all of the shape. The sample's formants stay where they are across the keys. Fed, it is
+1024 samples late (21 ms).
+
+A route to OP A..D DENSITY moves RATE and DETAIL. Cost (one voice, this Mac, native): HOLD as STRETCH, CROSS a third
+of it, PARTICLES and WAVE PARTICLES from a twentieth to three quarters of it by how many grains overlap; the slot price
+stays the kind's 12. Presets: HELD STRINGS, SAW CHOIR, PARTICLE CHOIR, PULSAR WAVES; operator sounds HELD CHOIR, CHOIR
+ON A SAW, CHOIR DUST, PULSAR VOICE.
+
+Tests: `tests/s88particles.cpp` (ctest s88particles; with 57.11's models and 71.1's insert: grains counted against
+RATE; the pitch at several keys within 5 cents; the level across RATE, SIZE and SCATTER within 7 dB; HOLD's attack and
+three steady seconds; CROSS's shape on a saw and on a fed operator; every corner bounded; the same twice; no memory
+asked for on the audio thread). `build/s88particles bench` times them, `build/s88particles wav DIR` renders seven examples.
+Not yet judged by ear.
 
 ## 58. THE GM CARD: the 128 General MIDI programs and a drum kit (2026-12-11, roadmap 1b)
 
@@ -10273,6 +10322,28 @@ out any steady offset and delays the dry sound to match, so MIX does not comb.
 At -12 dB and starting settings, what folds back from a 5 kHz tone is 57 dB below it for MAGNETIC TAPE and more than
 87 dB for the other two. With DRIVE and SATURATION full the tape's is 42 dB below, and 31 dB for a tone at -3 dB: twice
 the rate is what the budget holds. tests/spl.test.mjs holds all three to plain SPL and to the engine, bit for bit.
+
+### 71.1 GRANULAR: a track scattered into grains of itself (2026-12-21)
+
+An eighth insert (`INS_GRANULAR`, appended; `src/stellate88/GrainFx.cpp`; 280 cycles, and a NATIVE block at that price), and
+the first of the library's with more than four settings: P5 to P7 are saved and moved as a USER insert's are (73).
+A song that gives four leaves the rest where they start (SPREAD 30, FEEDBACK 0, FREEZE OFF). The last four seconds of
+the track, and what FEEDBACK returns, go round a stereo ring; grains of it are begun by DENSITY.
+
+| setting | what |
+|---|---|
+| POSITION | how far back the grains come from, 0 to 3 s (by the square) |
+| SIZE | each grain 10 to 600 ms |
+| DENSITY | 1 to 200 grains a second, at most 16 deep |
+| PITCH | 50 none; two octaves either way, in semitones |
+| SPREAD | when each starts, where it is read and its side left to chance |
+| FEEDBACK | up to 0.95 of the grains written back, high-passed at 60 Hz and bounded |
+| FREEZE | ON stops the writing: the grains go on over what is there |
+
+With SPREAD 0 and PITCH at 50, two grains deep or more, it is a clean delay of POSITION. A pitched grain's place is
+thrown up to 20 ms even at SPREAD 0, or the stream's rate and not the grains would be heard. The studios' GRAIN CLOUD
+(56) is an SPL effect on a tape loop, a teaching piece; this is the effect to put on a track. Presets GRAIN SHIMMER and
+GRAIN SCATTER. Tests: tests/s88particles.cpp (57.11).
 
 Waiting on per-sample regions (roadmap 1k): hand-written zero-delay-feedback filters and other circuits as
 microcode, short combs and allpasses (plucked strings, dispersion), fractional-delay allpasses, dynamic smoothing,

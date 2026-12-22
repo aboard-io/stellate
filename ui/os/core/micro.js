@@ -122,7 +122,7 @@
     ["LO-FI", 60], ["VINYL", 60], ["HALL", 196], ["PLATE", 196], ["ROOM", 248], ["GATED", 208], ["SHIMMER", 348], ["REVERSE", 312], ["ECHO", 56],
     ["PING-PONG", 68], ["TAPE ECHO", 128], ["ENSEMBLE", 192], ["FLANGER", 36], ["PHASER", 164], ["PING-PONG II", 120], ["MAIL ECHO", 80],
     ["WIDER", 32], ["SPONSOR DUCK", 12], ["LAUGH TRACK", 160], ["VHS", 60], ["AUTO-TALENT", 100], ["SHOEBOX", 204],
-    ["CONVOLVER", 172], ["FIR ECHO", 48], ["BBD", 48], ["HALL 16", 280], ["TANK", 140], ["CLOUD", 120], ["MULTIBAND", 152], ["LIMITER", 44], ["FREQ SHIFT", 80], ["DIODE CLIP", 220]
+    ["CONVOLVER", 172], ["FIR ECHO", 48], ["BBD", 48], ["HALL 16", 280], ["TANK", 140], ["CLOUD", 120], ["MULTIBAND", 152], ["LIMITER", 44], ["FREQ SHIFT", 80], ["DIODE CLIP", 220], ["GRANULAR", 280]
   ]/*NEND*/);
   const NNAT = 4;
   /** a native block's price in cycles a sample, or -1 for a name that is none (as the engine's mc::nativeCost) */

@@ -119,6 +119,8 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
                   INS_BBD,
                   // the library inserts (section 71, FxLib.h): rebuilt from published methods
                   INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE,
+                  // GRANULAR (71.1, GrainFx.cpp): the track's last seconds as a cloud of grains; seven settings, P1 .. P7
+                  INS_GRANULAR,
                   INS_COUNT };
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
@@ -436,6 +438,10 @@ struct InsertSlot { int type = INS_OFF; float p[16] = { 50, 50, 50, 50, 50, 50, 
                     // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
                     std::string ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; }; // (FIR ECHO's OWN taps, section 62)
+// a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
+inline float insertUnset(int type, int q) { return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : 50.f; }
+// how many of its settings an insert reads and routes move
+inline int insertKnobs(int type) { return type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : 4; }
 constexpr int maxInserts = 3; // a track's inserts, in series before its level and sends
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): one insert, the strip EQ, a level (100 is unity, 0..127), a pan (a

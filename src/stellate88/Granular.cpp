@@ -8,6 +8,7 @@
 // 0 square-shouldered, 50 a raised cosine, 100 struck (all attack, a long fall). Up to 32 grains sound at once; one
 // that finds no room is not begun. The sum is scaled by the square root of how many overlap, so DENSITY and SIZE
 // change the texture, not the level.
+#include "Grains.h"
 #include "Kinds.h"
 #include "Model.h"
 #include "Samples.h"
@@ -35,17 +36,6 @@ struct Cloud {
 };
 static_assert(sizeof(Cloud) <= stateBytes, "a cloud fits a model's state");
 
-struct Half { // a raised cosine's rise, 0 to 1 over 256 steps
-    float w[258];
-    Half() { for (int i = 0; i <= 256; ++i) w[i] = float(0.5 - 0.5 * s88m::cos(PI * i / 256)); w[257] = 1; }
-};
-const Half HALF;
-inline float rise(float x) { // x 0..1
-    const float p = x * 256;
-    const int i = int(p);
-    return HALF.w[i] + (HALF.w[i + 1] - HALF.w[i]) * (p - float(i));
-}
-
 void set(Mem m, const Ctl& c) {
     Cloud& v = state<Cloud>(m);
     v.smp = c.smp != nullptr && c.smp->length() > 64 ? c.smp : nullptr;
@@ -64,8 +54,8 @@ void set(Mem m, const Ctl& c) {
     // how many grains overlap, each counted by its window's mean (a raised cosine half): in phase (no SPRAY) they add
     // as amplitudes, thrown (SPRAY) as powers; the sum is scaled back by that
     const float s = v.shape;
-    v.wr = s <= 0.5f ? (s < 0.03f ? 0.03f : s) : 0.5f - (s - 0.5f) * 0.94f;
-    v.wf = s <= 0.5f ? v.wr : 1 - v.wr;
+    const grain::Window w = grain::Window::of(s);
+    v.wr = w.wr; v.wf = w.wf;
     float over = (v.dens * v.size / float(c.sr) > MAXG ? float(MAXG) : v.dens * v.size / float(c.sr)) * (1 - (v.wr + v.wf) / 2);
     if (over < 1) over = 1;
     const float want = 1 / float(s88m::pow(double(over), 1 - 0.5 * double(v.spray)));
@@ -123,7 +113,7 @@ float tick(Mem m, float) {
         if (g.len <= 0) continue;
         ++seen;
         const float x = float(g.t) / float(g.len);
-        const float w = x < g.wr ? rise(x / g.wr) : x > 1 - g.wf ? rise((1 - x) / g.wf) : 1.f;
+        const float w = x < g.wr ? grain::rise(x / g.wr) : x > 1 - g.wf ? grain::rise((1 - x) / g.wf) : 1.f;
         const long i = long(g.at);
         const float f = float(g.at - double(i));
         const float a = i < L ? d[i] : 0.f, b = i + 1 < L ? d[i + 1] : 0.f;

@@ -100,4 +100,8 @@ export const icons = {
     p=>p.rect(1,5,10,2,'m').rect(3,3,6,6,'E').outline().rect(7,3,1,6,'W'),
     p=>p.rect(2,7,12,2,'m').rect(4,4,8,8,'r').outline().rect(8,4,2,8,'W'),
     p=>p.rect(2,10,20,4,'m').rect(5,6,14,12,'r').outline().rect(14,6,3,12,'W').rect(6,8,6,2,'J')),
+  'fx:GRANULAR':fx('a strip of sound breaking into grains',
+    p=>p.rect(2,2,2,8,'b').rect(7,2,3,2,'A').rect(7,7,3,3,'J').outline(),
+    p=>p.rect(2,3,3,10,'b').rect(9,3,4,3,'A').rect(9,10,4,3,'J').outline(),
+    p=>p.rect(3,3,4,18,'b').disc(12,7,2,'A').disc(18,12,2,'y').disc(12,17,2,'J').outline()),
 };

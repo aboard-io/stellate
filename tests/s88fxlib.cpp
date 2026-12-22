@@ -95,7 +95,7 @@ struct Run {
         return o;
     }
 };
-InsertSlot slot(int type, std::initializer_list<float> p, float mix = 100) { InsertSlot s; s.type = type; s.mix = mix; int q = 0; for (float v : p) s.p[q++] = v; return s; }
+InsertSlot slot(int type, std::initializer_list<float> p, float mix = 100) { InsertSlot s; s.type = type; s.mix = mix; for (int k = 4; k < 16; ++k) s.p[k] = insertUnset(type, k); int q = 0; for (float v : p) s.p[q++] = v; return s; }
 Stereo through(int type, std::initializer_list<float> p, const Stereo& in, float mix = 100, int note = -1) { Run r; return r.go(slot(type, p, mix), in, note); }
 // the setting (0..100) whose value f(p) is v, f rising
 float settingFor(const std::function<double(float)>& f, double v) { float a = 0, b = 100; for (int i = 0; i < 60; ++i) { const float m = 0.5f * (a + b); (f(m) < v ? a : b) = m; } return 0.5f * (a + b); }
@@ -106,7 +106,7 @@ int main(int argc, char** argv) {
         Stereo nz = silence(2);
         for (size_t i = 0; i < nz.L.size(); ++i) { nz.L[i] = 0.3f * noise(); nz.R[i] = 0.3f * noise(); }
         std::printf("cost, ns a stereo sample, and the price, cycles a sample (HALL, ROOM, FUZZ, COMPRESSOR, DOUBLER to compare):\n");
-        for (int t : { INS_HALL, INS_ROOM, INS_FUZZ, INS_COMPRESSOR, INS_DOUBLER, INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE }) {
+        for (int t : { INS_HALL, INS_ROOM, INS_FUZZ, INS_COMPRESSOR, INS_DOUBLER, INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE, INS_GRANULAR }) {
             Run r;
             r.ip.provision(t);
             const InsertSlot s = slot(t, { 60, 50, 50, 70 }, 100);
@@ -283,7 +283,7 @@ int main(int argc, char** argv) {
         Stereo nz = silence(3);
         for (size_t i = 0; i < nz.L.size(); ++i) { const float v = i % 9000 == 100 ? 4.f : 0.8f * noise(); nz.L[i] = v; nz.R[i] = 0.8f * noise(); }
         bool good = true;
-        for (int t = INS_HALL16; t <= INS_DIODE; ++t)
+        for (int t = INS_HALL16; t <= INS_GRANULAR; ++t)
             for (float p : { 0.f, 100.f }) for (float q : { 0.f, 100.f }) {
                 const Stereo o = through(t, { p, q, 100 - p, q }, nz);
                 bool fin = true;
@@ -294,7 +294,7 @@ int main(int argc, char** argv) {
         check(good, "every library insert finite and bounded at its corners, under noise and clicks");
         const Stereo in = tone(0.3, 300, 0.3);
         bool dry = true, wet = true;
-        for (int t = INS_HALL16; t <= INS_DIODE; ++t) {
+        for (int t = INS_HALL16; t <= INS_GRANULAR; ++t) {
             Run lazy(true);
             const Stereo o = lazy.go(slot(t, { 60, 60, 60, 60 }), in, -1, false);
             for (size_t i = 0; i < o.L.size(); ++i) dry &= o.L[i] == in.L[i];
@@ -306,7 +306,7 @@ int main(int argc, char** argv) {
         }
         check(dry && wet, "each passes the track dry until it is made, and works once the song has asked for it");
         bool nat = true;
-        for (int t = INS_HALL16; t <= INS_DIODE; ++t) {
+        for (int t = INS_HALL16; t <= INS_GRANULAR; ++t) {
             nat &= mc::nativeCost(INSERT_NAMES[t]) == INS_COST[t];
             std::unique_ptr<mc::Native> n = mc::makeNative(INSERT_NAMES[t], SR);
             if (!n) { nat = false; continue; }

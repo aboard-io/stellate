@@ -27,7 +27,7 @@ module.exports = (H, assert) => {
       for (let w = 0; w < kd.models.length; ++w) {
         op.wave = w; H.page('sound');
         const fs = M.kindFields(op);
-        assert(fs.length >= 1 && fs.length <= 7, ty + ' ' + kd.models[w] + ': ' + fs.length + ' fields'); // (SPECTRA's GRAINS has seven, spec 56.2: four rows, the card holds them)
+        assert(fs.length >= 1 && fs.length <= 9, ty + ' ' + kd.models[w] + ': ' + fs.length + ' fields'); // (SPECTRA's PARTICLES has nine, spec 57.11: a sample and eight on the radar)
         assert.strictEqual(new Set(fs.map(f => f[0])).size, fs.length, ty + ' ' + kd.models[w] + ': a knob has one name at a time');
         for (const f of fs) assert(f[1].length <= 8 && f[2].length <= 80, ty + ': ' + f[1] + ' fits');
         for (const f of fs) if (!['partials', 'sample', 'table', 'fm'].includes(f[0])) assert(H.texts.some(x => x.s === f[1]), ty + ' ' + kd.models[w] + ': ' + f[1] + ' is on the card');

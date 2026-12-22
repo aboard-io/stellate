@@ -2269,6 +2269,9 @@
       "at",
       "value"
     ],
+    "audio.stretchBy": [
+      "value"
+    ],
     "audio.trim": [
       "value"
     ],
@@ -2277,6 +2280,9 @@
     ],
     "audio.value": [
       "key",
+      "value"
+    ],
+    "audio.window": [
       "value"
     ],
     "auto.add": [
@@ -8460,7 +8466,7 @@
       "value"
     ]
   },
-  "iconsCount": 436,
+  "iconsCount": 437,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",
@@ -8500,6 +8506,7 @@
     "fx:FREQ SHIFT",
     "fx:FUZZ",
     "fx:GATED",
+    "fx:GRANULAR",
     "fx:HALL",
     "fx:HALL 16",
     "fx:HARMONIZER",

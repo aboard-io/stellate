@@ -68,7 +68,7 @@ def render_raw_buses_row(song_d, st, ctx)
           let ip = type(ins.p) == "list" ? ins.p : [50, 50, 50, 50]
           let p_sliders = []
           for pd in pdefs as pi
-            if pi < 4
+            if pi < 8
               let pv = round((pi < len(ip) ? ip[pi] : pd.def) ?? 50)
               let p_lbl = str(pd.label ?? ("P" + str(pi + 1)))
               let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""

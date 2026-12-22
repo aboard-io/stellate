@@ -48,18 +48,31 @@ const Field ADD_FIELDS[] = {
     { "dens", "SPEED", "How fast it moves through the sample. 0 holds one moment", 0x2 },
 };
 // ---- SPECTRA: a phase vocoder on the operator's sample: time and pitch apart, a moment held, the bands blurred; and
-// the sample as a cloud of grains (THE GRANULAR OSCILLATOR, Granular.cpp)
-const Model SPECTRA_MODELS[] = { STRETCH, FREEZE, SMEAR, GRAINS };
+// the sample as a cloud of grains (THE GRANULAR OSCILLATOR, Granular.cpp). HOLD, CROSS and the PARTICLES: 57.11
+const Model SPECTRA_MODELS[] = { STRETCH, FREEZE, SMEAR, GRAINS, HOLD, CROSS, PARTICLES, WAVE_PARTICLES };
 const Field SPECTRA_FIELDS[] = {
-    { "sample", "SAMPLE", "The sample the vocoder reads", 0 },
-    { "pos", "PLACE", "Where in the sample. Move it to scrub", 0 },
-    { "posY", "SPEED", "Time through the sample, pitch apart: 0 still, the middle as recorded", 0x5 },
-    { "posZ", "BLUR", "Each band slow to change: the sound smeared in time", 0x7 },
+    { "sample", "SAMPLE", "The sample the vocoder reads", 0x7F },
+    { "table", "SET", "The waves the grains are cut from, or the tone CROSS shapes", 0xA0 },
+    { "pos", "PLACE", "Where in the sample. Move it to scrub", 0x6F },
+    { "pos", "HOLD AT", "How far into the sample it plays before it is held", 0x10 },
+    { "pos", "SHAPE", "Which wave of the set the grains are cut from", 0x80 },
+    { "posY", "SPEED", "Time through the sample, pitch apart: 0 still, the middle as recorded", 0x25 },
+    { "posY", "DRIFT", "How far the held moment wanders through the sample", 0x10 },
+    { "posZ", "BLUR", "Each band slow to change: the sound smeared in time", 0x37 },
     { "posY", "SIZE", "How long each grain is, 5 ms to 400 ms", 0x8 },
     { "dens", "DENSITY", "Grains begun a second, 2 to 200", 0x8 },
     { "posZ", "SPRAY", "The place and start of each grain, thrown by chance", 0x8 },
     { "detune", "SPRD", "The pitch of each grain, thrown up to this many cents", 0x8 },
-    { "pw", "WINDOW", "The shape of each grain: square, smooth, or struck", 0x8 },
+    { "posY", "SIZE", "How long each grain is, 1 ms to 400 ms", 0xC0 },
+    { "dens", "RATE", "How often grains come: one a second, up to the pitch of the key", 0xC0 },
+    { "posZ", "SCATTER", "When they come: 0 evenly, 100 by chance", 0xC0 },
+    { "detune", "SPRD", "The pitch of each grain, thrown: up to an octave", 0xC0 },
+    { "pw", "WINDOW", "The shape of each grain: square, smooth, or struck", 0xC8 },
+    { "snap", "WIDTH", "Each grain its own place, left to right", 0xC0 },
+    { "breath", "VARY", "Each grain its own place in the source, length, window and loudness", 0xC0 },
+    { "pw", "WAVE", "Which wave of the set is the tone", 0x20 },
+    { "dens", "DETAIL", "How finely the shape of the sample is followed", 0x20 },
+    { "cons", "AMOUNT", "From the tone as it is to the shape of the sample on it", 0x20 },
 };
 // ---- VECTOR: four sources mixed by a joystick, and wave sequencing: a chain of waves in time
 const Model VECTOR_MODELS[] = { JOYSTICK, SEQUENCE, SHUFFLE };
@@ -198,7 +211,7 @@ template <class T, size_t N> constexpr int count(const T (&)[N]) { return int(N)
 const Def DEFS[] = {
     S88_KIND("PHYS", "Blown, bowed and struck: physical models", 4, PHYS_MODELS, PHYS_FIELDS),
     S88_KIND("ADD", "Additive: partials with their own envelopes", 6, ADD_MODELS, ADD_FIELDS),
-    S88_KIND("SPECTRA", "Phase vocoder and grains: stretch, freeze, scatter", 12, SPECTRA_MODELS, SPECTRA_FIELDS),
+    S88_KIND("SPECTRA", "Phase vocoder and grains: stretch, hold, cross, scatter", 12, SPECTRA_MODELS, SPECTRA_FIELDS),
     S88_KIND("VECTOR", "Four waves by joystick, or in sequence", 4, VECTOR_MODELS, VECTOR_FIELDS),
     S88_KIND("SPLICE", "A sampled attack, a synthesised sustain", 3, SPLICE_MODELS, SPLICE_FIELDS),
     S88_KIND("SHAPER", "Waveshaping, and a complex oscillator that folds", 2, SHAPER_MODELS, SHAPER_FIELDS),

@@ -40,7 +40,7 @@ def _render_row_mix(song_d, tr, ti, col, ctx)
       let fmeta = p_fx_meta(itype)
       let p_sliders = []
       for pd in pdefs as pi
-        if pi < 4
+        if pi < 8
           let pv = round((pi < len(ip) ? ip[pi] : pd.def) ?? 50)
           let pmin = pd.min ?? 0
           let pmax = pd.max ?? 100
@@ -181,7 +181,7 @@ def _render_drum_pad_rows(song_d, tr, ti, st, col, ctx)
       let fmeta = p_fx_meta(itype)
       let p_sliders = []
       for pd in pdefs as ppi
-        if ppi < 4
+        if ppi < 8
           let pv = round((ppi < len(ip) ? ip[ppi] : pd.def) ?? 50)
           let p_lbl = str(pd.label ?? ("P" + str(ppi + 1)))
           let p_mode = (p_lbl == "WIDTH" or p_lbl == "SPREAD") ? "spread" : ""

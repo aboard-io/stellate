@@ -1,5 +1,5 @@
-// The DSP-88's library inserts (docs/STELLATE88.md section 71): seven programs rebuilt from published methods, each an
-// insert type of its own after MULTIMODE (Model.h INS_HALL16 .. INS_DIODE), each a NATIVE block in DESIGN.
+// The DSP-88's library inserts (docs/STELLATE88.md section 71): eight programs rebuilt from published methods, each an
+// insert type of its own after MULTIMODE (Model.h INS_HALL16 .. INS_GRANULAR), each a NATIVE block in DESIGN.
 //
 //   HALL 16     a 16-line feedback delay network: a Hadamard matrix, every read modulated, a decay time for each of
 //               three bands (two first-order splits in each line set its low, mid and high gains from the times)
@@ -14,6 +14,8 @@
 //               turned by a quadrature carrier: every partial moved by the same number of hertz (single sideband)
 //   DIODE CLIP  a wave-digital diode clipper (a source resistance, a capacitor, an antiparallel diode pair solved in
 //               closed form through the omega function), at twice the rate
+//   GRANULAR    the track's last four seconds scattered as grains (GrainFx.cpp): position, size, density, pitch,
+//               spread, feedback, and a freeze that keeps what it has; it reads seven of the slot's settings
 //
 // Each is made when a song first asks for it (InsertProc::provisionLib, off the audio thread). Memory in prepare();
 // process() does not allocate. Maths through s88m:: (native and wasm alike).
@@ -26,18 +28,19 @@
 namespace s88 {
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_DIODE
-inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_DIODE; }
-constexpr int COUNT = INS_DIODE - INS_HALL16 + 1;
+// the types of this library: INS_HALL16 .. INS_GRANULAR
+inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_GRANULAR; }
+constexpr int COUNT = INS_GRANULAR - INS_HALL16 + 1;
 
 struct Fx {
     virtual ~Fx() = default;
     virtual void prepare(double sr) = 0;
     virtual void reset() = 0;
-    // p: the slot's four settings (0..100, a list's place); the wet into yl, yr. xl, xr the track: an effect with a
+    // p: the slot's settings (0..100, a list's place): four, but a GRANULAR's seven; the wet into yl, yr. xl, xr the track: an effect with a
     // look-ahead (LIMITER) delays it in place, so MIX lines up
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
 };
+std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units
@@ -45,6 +48,9 @@ float hall16Time(float p);      // DECAY: the mid band's RT60, s (0.3 .. 30)
 float hall16Mult(float p, int band); // LOW (band 0): x0.25 .. x4 of the mid's; HIGH (band 2): x0.05 .. x1
 float limiterCeilingDb(float p); // -24 .. 0 dB
 int limiterLook(float p, double sr); // the look-ahead, samples
+double granularBack(float p, double sr);  // GRANULAR's POSITION: how far back, samples (0 .. 3 s)
+double granularSize(float p, double sr);  // SIZE: a grain's length, samples (10 .. 600 ms)
+double granularRate(float p);             // DENSITY: grains a second (1 .. 200)
 float shiftHz(float p);          // FREQ SHIFT's SHIFT: -2047 .. +2047 Hz (50: none)
 // the omega function (y + log y = x), to about 2e-6 relative
 float omega(float x);

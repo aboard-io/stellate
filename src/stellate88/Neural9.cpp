@@ -143,6 +143,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
             const float fbk = o.fb != 0 && kernel != K::FM ? (s.o1 + s.o2) * 0.5f * fbScale[k] : 0;
             const int nu = nus[k];
             float sumL = 0, sumR = 0, mono = 0;
+            float wide = 0; // (57.11: a model stereo by itself, half its right less its left)
             if (kernel == K::Choir || kernel == K::VocalGraph) {
                 float choirL = 0, choirR = 0;
                 if (v.choirs[k]) v.choirs[k]->run((graph ? pm + n9Pm * 0.25f : pm) + reaction, choirL, choirR);
@@ -203,6 +204,7 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                 mono = s.kind.tick != nullptr ? kind::tickBuilt(s.kind, s.pl.buf, (ring ? 0.f : pm + fbk) + n9Pm, n9Exc) * (ring ? ringIn : 1.f) * rsign : 0.f;
             } else if (kernel == K::Model && nu == 1) { // (section 57: a kind's model, a sample at a time)
                 kind::Mem mem{s.pl.buf,s.kind.st,reaction};
+                mem.side=&wide;
                 float incident=0;
                 if(stringKind[k]){
                     auto& f=plate.frame(i+j);
@@ -293,7 +295,11 @@ float Engine::Neural9::render(Voice& v, const VoiceBlock& blk, int i) {
                     s.capture.tick(mono,action,grand,ol,or_);
                     ol*=lv2*(1-opPan[k]); or_*=lv2*(1+opPan[k]);
                 }
-                else { const float pp = opPan[k]; ol = outm * (1 - pp); or_ = outm * (1 + pp); }
+                else {
+                    const float pp = opPan[k];
+                    ol = outm * (1 - pp); or_ = outm * (1 + pp);
+                    if (wide != 0 && !n9MatAny) { const float w = wide * lv2 * (ring ? ringIn : 1.f) * rsign; ol -= w * (1 - pp); or_ += w * (1 + pp); }
+                }
                 // Per-Instance Split Routing: route individual INST 1–4 directly to a dedicated Submix DSP-88 card!
                 if (o.out > 0 && o.out <= engine.cur->song.nGroups && engine.voiceOut == nullptr && !engine.groupBuf.empty()) {
                     const float sg = vlev * 0.3f * (v.fadeStep > 0 ? v.fade : 1.f);

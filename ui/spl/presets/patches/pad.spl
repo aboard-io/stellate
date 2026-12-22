@@ -437,6 +437,21 @@ push(presets, patch({
 }))
 
 push(presets, patch({
+  name: "HELD STRINGS", cat: "PAD",
+  patch: {
+    filter: 0, width: 80,
+    ops: [
+      {
+        type: "SPECTRA", wave: 4, pos: 40, sample: "STRINGS", env: {a: 20, d: 2000, s: 100, r: 2000}, posY: 8,
+        posZ: 50,
+      },
+    ],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "TABLE Y", amt: 50}],
+  },
+  note: "the bow is heard, then the sound is held for as long as the key",
+}))
+
+push(presets, patch({
   name: "VECTOR PAD", cat: "PAD",
   patch: {
     cut: 108, width: 80,

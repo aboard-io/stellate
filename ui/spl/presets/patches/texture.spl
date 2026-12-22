@@ -247,6 +247,52 @@ push(presets, patch({
 }))
 
 push(presets, patch({
+  name: "SAW CHOIR", cat: "TEXTURE",
+  patch: {
+    filter: 0, width: 80,
+    ops: [
+      {
+        type: "SPECTRA", wave: 5, pos: 30, sample: "CHOIR AAH", table: "BASICS", env: {a: 80, d: 2000, s: 100, r: 1200},
+        posY: 40, posZ: 20, pw: 67, dens: 60, cons: 100,
+      },
+    ],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "TABLE X", amt: 60}],
+  },
+  note: "the shape of the choir on a sawtooth",
+}))
+
+push(presets, patch({
+  name: "PARTICLE CHOIR", cat: "TEXTURE",
+  patch: {
+    filter: 0, width: 100,
+    ops: [
+      {
+        type: "SPECTRA", wave: 6, pos: 40, detune: 15, sample: "CHOIR AAH", env: {a: 100, d: 3000, s: 100, r: 2000},
+        posY: 70, posZ: 80, dens: 45, pw: 50, snap: 80, breath: 40,
+      },
+    ],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 7, dst: "OP A DENSITY", amt: 50}],
+  },
+  note: "separate grains of the choir; the wheel gathers them toward the pitch of the key",
+}))
+
+push(presets, patch({
+  name: "PULSAR WAVES", cat: "TEXTURE",
+  patch: {
+    filter: 0, width: 80,
+    ops: [
+      {
+        type: "SPECTRA", wave: 7, pos: 30, table: "VOWELS", env: {a: 20, d: 2000, s: 90, r: 500}, posY: 25, posZ: 0,
+        dens: 100, pw: 85, snap: 0, breath: 0,
+      },
+    ],
+    lfo: [{shape: 1, rate: 20}],
+    mod: [{src: 5, dst: "VOICE VOLUME", amt: 15}, {src: 2, dst: "TABLE Y", amt: 25}, {src: 7, dst: "TABLE Z", amt: 60}],
+  },
+  note: "a grain a cycle of the key: SIZE moves the vowel, the wheel breaks it up",
+}))
+
+push(presets, patch({
   name: "SHUFFLED WAVES", cat: "TEXTURE",
   patch: {
     cut: 104, width: 70,

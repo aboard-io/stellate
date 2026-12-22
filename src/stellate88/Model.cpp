@@ -78,7 +78,7 @@ const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "
                                               "ENSEMBLE", "FLANGER", "PHASER",
                                               "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
                                               "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
-                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP" };
+                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR" };
 // a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
 // CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
 // slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
@@ -199,6 +199,7 @@ const int INS_COST[INS_COUNT] = {
     44,  // LIMITER: the look-ahead line, its sliding minimum and box
     80,  // FREQ SHIFT: fourteen allpasses a side, the carrier
     220, // DIODE CLIP: the circuit solved at twice the rate
+    280, // GRANULAR (71.1): up to 28 grains of a stereo ring
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -323,7 +324,7 @@ int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
-    for (int q = 0; q < 16; ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(50)), -1000, 1000); // (P5..P16: a USER insert's)
+    for (int q = 0; q < 16; ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
     is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -24, 24); // (spec 74: a library insert preset's trim)
@@ -1335,8 +1336,8 @@ void resolveTables(Song& s, const TableRom* rom) {
             for (auto& p : tr.kitOf(g)) for (auto& l : p.lfo) l.tab = l.shape == LFO_CUBE ? find(l.table) : lfoPlace(l.shape) >= 0 ? find("LFO SHAPES") : nullptr;
             for (auto& o : tr.sound(g).ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, tr.sound(g), tr); }
             for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_TABLE || (o.type == OP_VOICE && o.glottis == 1)) { o.tab = find(o.table); live(o); lower(o, p, tr); }
-            for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames)
-            for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_VECTOR) o.tab = find(o.table);
+            for (auto& o : tr.sound(g).ops) if (o.type == OP_VECTOR || (o.type == OP_SPECTRA && (o.wave == 5 || o.wave == 7))) o.tab = find(o.table); // (section 57: VECTOR's sources are a set's frames; 57.11: CROSS and WAVE PARTICLES)
+            for (auto& p : tr.kitOf(g)) for (auto& o : p.ops) if (o.type == OP_VECTOR || (o.type == OP_SPECTRA && (o.wave == 5 || o.wave == 7))) o.tab = find(o.table);
             chipRam(tr.sound(g)); for (auto& p : tr.kitOf(g)) chipRam(p); // (after the sets by name: a chip's own RAM)
             for (const auto& L : tr.layersOf(g)) if (L.type == OP_TABLE || (L.type == OP_VOICE && tr.sound(g).ops[size_t(L.op)].glottis == 1)) { Op& o = tr.sound(g).ops[size_t(L.op)]; o.tab = find(o.table); live(o); } // (OFF in the track's patch)
         }
