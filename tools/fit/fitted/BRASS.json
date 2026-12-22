@@ -13,8 +13,8 @@
    "doc": "the mouth pressure fully blown, against the horn table (1: as built)",
    "rows": [
     [
-     0.9055,
-     0.6763
+     0.759,
+     1.301
     ],
     [
      1,
@@ -38,8 +38,8 @@
    "doc": "the steepening's strength against the shipped one (bpot times 1.5, Pyle's B as the model takes it: 1.05 trumpet, 0.6 flugelhorn, 1.2 trombone, 0.75 horn, 0.375 tuba)",
    "rows": [
     [
-     0.8359,
-     0.8695
+     1.062,
+     0.7823
     ],
     [
      1,
@@ -88,8 +88,8 @@
    "doc": "the lips Q, against the built law",
    "rows": [
     [
-     1.404,
-     1.404
+     3.0,
+     3.0
     ],
     [
      1,
@@ -113,8 +113,8 @@
    "doc": "the lips slit, against the horn table",
    "rows": [
     [
-     1.424,
-     1.424
+     2.212,
+     1.156
     ],
     [
      1,
@@ -188,8 +188,8 @@
    "doc": "the air noise in the flow, against the built 0.015",
    "rows": [
     [
-     0.9227,
-     0.9227
+     2.266,
+     2.266
     ],
     [
      1,
@@ -288,8 +288,8 @@
    "doc": "the lips' open area against their opening, as a power (1 a rigid slit; the width grows with the height)",
    "rows": [
     [
-     1.224,
-     1.224
+     1.339,
+     1.339
     ],
     [
      1,
@@ -313,8 +313,8 @@
    "doc": "the embouchure holding the lips shut against this share of the mouth pressure, times the breath (0: none, as built)",
    "rows": [
     [
-     0,
-     0
+     0.05834,
+     0.05834
     ],
     [
      0,
@@ -338,8 +338,8 @@
    "doc": "the breath leaking past the lips, its noise heard from the player (0: none, as built)",
    "rows": [
     [
-     0,
-     0
+     0.2503,
+     0.2503
     ],
     [
      0,
@@ -413,8 +413,8 @@
    "doc": "how the mouth pressure falls with a softer key, over the built law: a power of the velocity's share (0 as built)",
    "rows": [
     [
-     0,
-     0
+     0.1285,
+     0.1285
     ],
     [
      0,
@@ -438,8 +438,8 @@
    "doc": "how much quieter a softer key leaves the bell, over what the breath does: a power of the velocity (0 as built)",
    "rows": [
     [
-     0,
-     0
+     0.009126,
+     0.009126
     ],
     [
      0,
@@ -465,54 +465,54 @@
    "doc": "cents added to the tuning table, key by key, measured at the presets' playing after a fit (semitones over the model's lowest note)",
    "keys": [
     [
-     -0.1,
-     0.2,
-     0.4,
+     -4.1,
+     -3.4,
+     -2.8,
+     -2.5,
      0.7,
-     1.9,
-     1.4,
-     1.7,
-     1.7,
-     1.9,
      0.6,
-     0.5,
-     -0.6,
-     -0.6,
+     0.7,
+     2.1,
+     2.5,
+     1.8,
+     1.4,
+     0.2,
      -0.3,
-     -0.7,
-     -0.8,
+     -0.1,
+     0.0,
      -0.8,
      -0.6,
-     -1.4,
-     -1.1,
-     -1.3,
+     -0.6,
      -0.5,
-     -2.6,
+     1.8,
+     -1.0,
+     0.1,
+     -1.2,
+     -1.4,
+     -1.6,
+     -2.9,
      -2.2,
      -2.6,
-     -3.1,
-     -2.8,
-     -4,
-     -4.9,
-     -5.1,
-     -7.1,
-     -1,
-     11.6,
+     -4.0,
+     -4.7,
+     -4.4,
+     0.4,
+     8.2,
+     6.8,
+     10.8,
+     14.1,
      7.5,
-     11.1,
-     8.1,
-     7.5,
-     7.7,
-     -0.2,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8,
-     -1.8
+     6.5,
+     -0.7,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3,
+     -2.3
     ],
     [
      0,

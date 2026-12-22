@@ -27,6 +27,7 @@ BRS = dict(table='BRASS', rad='BRASS_RAD', params={
     'close': (0, 1.2, 0), 'air': (0, 3, 0), 'leak': (0, 1.5, 0), 'hall': (0, 1, 0)})
 INST = {
     'soprano': dict(SAX, row=0, low=56, hi=88), 'alto': dict(SAX, row=1, low=49, hi=81), 'tenor': dict(SAX, row=2, low=44, hi=76),
+    'baritone': dict(SAX, row=3, low=37, hi=69),
     'oboe': dict(SAX, row=4, low=58, hi=90), 'englishhorn': dict(SAX, row=5, low=52, hi=84), 'bassoon': dict(SAX, row=6, low=34, hi=66), 'contrabassoon': dict(SAX, row=7, low=22, hi=54),
     'trumpet': dict(BRS, row=0, low=52, hi=84), 'trombone': dict(BRS, row=2, low=40, hi=77), 'horn': dict(BRS, row=3, low=35, hi=77), 'tuba': dict(BRS, row=4, low=26, hi=65),
 }

@@ -108,6 +108,7 @@ struct Brass {
     float lipQ = 3, x = 0, x1 = 0, om2 = 0, qh = 0, x0 = 0, kap = 0, zeta = 1, lipHz = 100, lipHzT = 100, kLip = 0.01f, kCtl = 0.01f;
     // the lips' second mode (inward striking: the mouthpiece's pressure parts it), its opening, its resonance over the
     // outward one's (a ratio), its give (mm a kPa)
+    float meet = 3; // (how soon the flesh takes hold as they meet, 1 / mm)
     float y = 0, y1 = 0, r2 = 1.3f, kap2 = 0;
     // a slur's flick: the lips' resonance thrown past the new slot and let back (a fraction, signed), and its decay
     float kick = 0, kickK = 0;
@@ -408,6 +409,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.lipQ *= float(fLipQ);
     S.kap = float(0.16 * s88m::pow(fRef / target, 0.7));
     S.zeta = float(0.5 * H.width * fWidth);
+    S.meet = float(0.25 / S.x0); // (all of its damping four rest openings in: see the contact, below)
     // the second mode: its resonance 1.15 times the first's (over the note: Newton et al. 2008 found it above the played
     // note, weaker), its give a fifth of the first's (set here: more lips a note further down, but past about 0.3 the
     // loudest breath tips a note off its slot, and the slot's upper edge holds on: no crack up)
@@ -608,17 +610,20 @@ float core(Brass& S, float* b, float pmod) {
     S.pc = pcN; S.ut = utN; S.u1 = u; S.q1 = q;
     // ---- the lips move: pushed open by the pressure across them, squeezed where they meet
     const float dp = pm - pcN;
-    const bool touch = h < 0;
+    // (it takes hold as they press together, not at a touch: switched on whole at the first sample of contact, it threw
+    // each cycle's closing about by a sample's worth, and every note was rough, -27 dB between its harmonics to the
+    // recordings' -45: docs/WIND.md 15)
+    const float shut = h < 0 ? om * clip(-h * S.meet, 0, 1) : 0.f;
     // (closed, the flesh damps them: critically; and the tongue stopping a note lies on them and damps them as it
     // closes the opening: closed alone, the narrowing slit swelled the tone before it stopped, docs/WIND.md 10.0)
     const float qT = S.stopped ? 2 * om * S.tau : 0.f;
-    const float qq = (touch ? qh + om : qh) + qT;
+    const float qq = qh + shut + qT;
     // (the embouchure's push: the rest opening less closeK of the mouth's push, so loud notes shut for part of each
     // cycle, as Bromage, Campbell and Gilbert 2010 filmed; 0 the shipped lips to the bit)
     const float x0e = S.closeK > 0 ? S.x0 - S.closeK * S.kap * pm : S.x0;
     float xn = (2 * S.x - (1 - qq) * S.x1 - om2 * (S.x - x0e - S.kap * dp)) / (1 + qq);
     // the second mode: parted by the mouthpiece's pressure, its resonance r2 times the first's
-    const float omB = om * S.r2, omB2 = omB * omB, qB = (touch ? omB : 0) + omB / (2 * S.lipQ) + qT * S.r2;
+    const float omB = om * S.r2, omB2 = omB * omB, qB = shut * S.r2 + omB / (2 * S.lipQ) + qT * S.r2;
     float yn = (2 * S.y - (1 - qB) * S.y1 - omB2 * (S.y - S.kap2 * pcN)) / (1 + qB);
     if (S.tau > 0.5f && !S.stopped) { xn = S.x * 0.9f; yn = S.y * 0.9f; } // (the tongue holds them, before the note: at its end it only closes the opening)
     xn = clip(xn, -2, 8);

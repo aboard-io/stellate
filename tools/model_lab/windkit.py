@@ -236,6 +236,9 @@ def tasks():
     single('ocarina2', F / 'ocarina-typical-vcsl/Sustains/Sus', note)
     single('piccolo', F / 'piccolo-vsco2/Sus', note)
     single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl2', 'mf'); single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl3', 'ff')
+    for p in sorted((F / 'bari-mtg-wav').glob('bar_[pmf]_*.wav')):  # (numbered up the keys from concert C2)
+        d, i = p.stem.split('_')[1:]
+        t.append((p, {'p': 'pp', 'm': 'mf', 'f': 'ff'}[d], 'one', 35 + int(i), 'baritone'))
     for n in ('special20-c', 'special20-f', 'super64'):
         for d in ('Normal', 'Soft', 'Accented'):
             single('harmonica', O / f'harmonica-hohner-{n}-vcsl/Sustains/{d}', r'_([A-G]#?\d)[_.]', {'Normal': 'mf', 'Soft': 'pp', 'Accented': 'ff'}[d])
