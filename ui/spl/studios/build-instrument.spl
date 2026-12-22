@@ -12,7 +12,7 @@ let room = {
   start: [turn("259 COMPLEX 1", "TIMBRE", 0.1), turn("259 COMPLEX 1", "FM INDEX", 0.1), turn("292 GATES 1", "FALL 1", 120)],
   knobs: [knobrange("259 COMPLEX 1", "TIMBRE", "Fold", 0, 1), knobrange("259 COMPLEX 1", "FM INDEX", "FM Bell", 0, 1),
           knobrange("259 COMPLEX 1", "MOD FREQ", "Ratio", 0.25, 4), knobrange("292 GATES 1", "FALL 1", "Body", 50, 1500),
-          knobrange("281 FUNCTIONS 1", "ATTACK 1", "Attack", 0.01, 1), knobrange("281 FUNCTIONS 1", "DECAY 1", "Decay", 0.01, 1)],
+          sliderrange("281 FUNCTIONS 1", "ATTACK 1", "Attack", 0.01, 1), sliderrange("281 FUNCTIONS 1", "DECAY 1", "Decay", 0.01, 1)],
   lesson: [
     step("Fold the carrier wave",
       [turn("259 COMPLEX 1", "TIMBRE", 0.72), listen(2500)],

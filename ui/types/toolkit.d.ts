@@ -163,6 +163,10 @@ interface S88GfxApi {
   disc(x: number, y: number, r: number, c: Colour): void;
   /** a ring, or an arc from a0 to a1 */
   ring(x: number, y: number, r: number, c: Colour, wd?: number, a0?: number, a1?: number): void;
+  /** a knob turned to T (0 to 1), R its cap's radius; bi: lit from the middle */
+  knob(x: number, y: number, r: number, t: number, o?: { cap?: Colour, color?: Colour, track?: Colour, bi?: boolean }): void;
+  /** a slider up and down at T (0 to 1), its middle at X, H long from Y */
+  slider(x: number, y: number, h: number, t: number, o?: { cap?: Colour, color?: Colour, track?: Colour }): void;
   clip(x: number, y: number, w: number, h: number): void;
   unclip(): void;
   hex(c: Colour | string): string;
@@ -800,6 +804,8 @@ interface S88KitApi {
   more(id: string, x: number, y: number, w: number, o?: { label?: string, less?: string, tip?: string, face?: Colour }): boolean; isMore(id: string): boolean;
   /** a named control's name width: the widest among those at the same left edge (docs/HIG.md 2, tabular) */
   labelW(x: number, w: number, label: string, lw?: number): number;
+  /** a drag on a knob: where it is now, 0 to 1, from T where the drag began (Shift: a tenth as fast); null, not moved yet */
+  turned(t: number, my: number): number | null;
   xy(id: string, x: number, y: number, w: number, h: number, a: any, b: any, o?: { title?: string, col?: Colour, ids?: [string, string], curve?: (x: number) => number, draw?: (x: number, y: number, w: number, h: number) => void }): void;
   /** one instrument's settings as one shape, a spoke each (form.js, docs/HIG.md 9): each corner the setting's bound control */
   radar(id: string, x: number, y: number, w: number, h: number, spokes: RadarSpoke[], o?: { col?: Colour, tip?: string, still?: boolean }): void;

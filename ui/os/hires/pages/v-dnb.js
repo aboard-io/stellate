@@ -72,17 +72,15 @@ function knobs(spec, x, y, w) {
   const list = /** @type {{ module: string, knob: string, label: string, lo?: number, hi?: number }[]} */ (spec.knobs || []), st = /** @type {any} */ (A.roomStep()), live = U.room.phase !== 'show';
   list.forEach((b, i) => {
     const k = A.roomKnob(b.module, b.knob); if (!k) return;
-    const cx = x + w / 2, cy = y + 50 + i * 130, R = 34, tr = A.roomTravel(b, k), t = tr.at(k.value), a = (-135 + 270 * t) * Math.PI / 180;
+    const cx = x + w / 2, cy = y + 50 + i * 130, R = 34, tr = A.roomTravel(b, k), t = tr.at(k.value);
     const mine = !!st && !!st.check && !!st.check.knob && String(st.check.knob[0]).toUpperCase() === b.module && String(st.check.knob[1]).toUpperCase() === b.knob;
     const lit = focus().includes(b.module + ' ' + b.knob) && blink();
-    for (let q = 0; q <= 30; ++q) { const u = q / 30, aa = (-135 + 270 * u) * Math.PI / 180; G.disc(cx + Math.sin(aa) * (R + 8), cy - Math.cos(aa) * (R + 8), 2, u <= t ? 'amber' : 'g3'); }
-    G.disc(cx, cy, R + 1, 'black'); G.disc(cx, cy, R, lit ? 'amber' : 'g11'); G.disc(cx, cy, R * 0.62, 'g13');
-    G.line(cx + Math.sin(a) * 6, cy - Math.cos(a) * 6, cx + Math.sin(a) * R, cy - Math.cos(a) * R, 'black', 4);
+    G.knob(cx, cy, R, t, { cap: lit ? 'amber' : 'g13', bi: tr.lo < 0 && tr.lo === -tr.hi });
     K.elide('dnb.knob.l' + i, x, cy + R + 20, w, b.label.toUpperCase() + ' ' + Math.round(t * 100) + '%', mine ? 'amber' : 'white', 'title', 'center');
     const set = (/** @type {number} */ v) => C.exec('design.param', { id: k.node, name: k.param, value: clamp(v, tr.lo, tr.hi) });
     if (live) K.region(cx - R - 10, cy - R - 10, 2 * R + 20, 2 * R + 20, { id: 'dnb.knob' + i, kind: 'slider', cursor: 'ns', cmd: 'design.param', args: { id: k.node, name: k.param },
       tip: b.label + ': drag up or down', get: () => k.value, set, min: tr.lo, max: tr.hi, def: clamp(k.def, tr.lo, tr.hi),
-      down: () => { if (K.drag) /** @type {any} */ (K.drag).turn0 = t; }, move: (/** @type {number} */ qx, /** @type {number} */ qy) => { const d = /** @type {any} */ (K.drag); if (d && d.moved && d.turn0 != null) set(tr.to(d.turn0 + (d.y0 - qy) / 160)); },
+      move: (/** @type {number} */ _, /** @type {number} */ qy) => { const u = K.turned(t, qy); if (u != null) set(tr.to(u)); },
       dbl: () => set(clamp(k.def, tr.lo, tr.hi)), wheel: (/** @type {number} */ d) => set(tr.to(t + d / 60)) });
   });
 }
