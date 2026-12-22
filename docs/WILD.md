@@ -1,17 +1,23 @@
 # WILD: shouts, birds, machines and strange bodies
 
 2026-12-22. The operator kind WILD (`src/stellate88/Shout.cpp`, `Syrinx.cpp`, `Machine.cpp`, `Strange.cpp`, what they share in
-`Wild.h`) has thirteen models. All of it is worked out as it plays. Nothing is a recording or a resynthesis of one, and no model
+`Wild.h`) has thirteen models. Eight more, smaller, are units for NET ("The units" below), which can be joined two-way to strings,
+bells and each other. All of it is worked out as it plays. Nothing is a recording or a resynthesis of one, and no model
 was fitted to one person, animal or machine.
 
 **Nobody has listened to any of this.** It was built from published physics, then checked by measuring and by looking at
-spectrograms. "How close" below says which models were compared with something real. Only SHOUT was.
+spectrograms. "How close" below says which models were compared with recordings: the shout and the crowd. The birds, machines, ice
+and insects have only been compared with published physics.
 
     build/s88wild play SHOUT out.wav note=57 pos=110 cons=9     one model, one note
     node tools/wild/hear.mjs "Whale" out.wav 6                  a factory sound in a phrase, through the engine
     build/s88wild song ui/songs/turnstile.json out.wav 60       a song
     node tools/wild/study.mjs shout|tune                        SHOUT's voice measures; every model's tuning and level
     node tools/wild/look.mjs out.png a.wav b.wav --top 8000     spectrograms, one under the other
+    build/s88wild net '{"slots":[{"unit":"shout"}]}' out.wav    units, joined as you like (or a file)
+    build/s88wildunits                                          the units' tests: energy, pitch, coupling, chance settings
+    node tools/wild/shouts.mjs FOLDER | unit | model            the measures of short shouts, recorded or made
+    node tools/wild/crowds.mjs file a.wav                       a crowd's octaves and how it heaves
     build/s88wild fuzz 300                                      chance settings, moved and pushed at chance
     build/s88wild cost                                          each model's time a sample
 
@@ -95,11 +101,33 @@ throat", "Choir in a bell" and "Piano, answered" are the others.
 MPE keyboard sends it. On the sounds tagged `mpe` slide goes to effort or its like and pressure to roughness. A keyboard that
 sends pressure as channel pressure still moves every note of the track at once: only key pressure is a key's own.
 
+## The units
+
+For NET (docs/MODELLER-GUIDE.md), each in `src/stellate88/Unit*.cpp` and listed in `UnitsWild.cpp`. A joint works both ways inside
+the sample: what a mouth is held to changes what the mouth can say.
+
+| Unit | What it is | Joined by | Gives |
+|---|---|---|---|
+| `shout` | One person yelling a word. `push` is the lungs, at audio rate | `mouth`, a line | sound, a ramp per opening of the folds |
+| `crowd` | Up to 24 people, a chant, and thousands behind | `air`, a line | two sides |
+| `syrinx` | A bird: two voices on one breath | `beak`, a line | sound, its breath, its muscle |
+| `press` | A mass thrown again and again. `clock` strikes it from outside | `head`, a law | the blow, a ramp per stroke |
+| `gears` | Teeth that meet at the note, worn, on a bad bearing | `shaft`, a law | the push, a ramp per turn |
+| `scrape` | A point drawn over ridges | `point`, a law | its push |
+| `ice` | Any sound heard through a frozen lake: high notes first | cables only | what reaches you |
+| `swarm` | Insects that fall into step, and jump at what they `hear` | cables only | two sides |
+
+A law makes no sound alone: join it to a `body` or a string. The thirteen models are also units, as `WILD:SHOUT` and so on, but those
+have no ports.
+
+Twelve sounds are made of them (`ui/spl/presets/patches/wild-joined.spl`): "Yeah, held to a piano", "Chant in a piano", "Bell,
+shouted at", "Bird blows a string", "Two birds, one string", "Press on a throat", "Gearbox in a growing bell", "Comb over anything",
+"Drum under ice", "Shout under ice", "Startled crickets" and "Person into bird".
+
 ## How close
 
 **SHOUT against 19 singers** (VocalSet, singing straight and then belting, and in vocal fry; `docs/VOICE-MEASURED.md`). The
-singers are the target for how the voice moves with effort, not for any one of them. No recordings of shouting were used, because
-none had been cleared. Men, straight to belt, against EFFORT 0 to 127:
+singers are the target for how the voice moves with effort, not for any one of them. Men, straight to belt, against EFFORT 0 to 127:
 
 | Measure | Singers | Model |
 |---|---|---|
@@ -117,6 +145,41 @@ fills the band below. Whether a real yell does that was not measured. ROUGH pair
 woman), and stops repeating at about 80. Fry was measured at about 11.5 dB of harmonics over noise, and the model passes that
 figure on its way up.
 
+**The unit `shout` against 43 recorded shouts**, single words from a sound library installed on the machine, measured where they
+lie. Medians. The unit is set to its own spread of efforts, words, sizes and notes, 132 shouts:
+
+| Measure | Recorded | Unit | WILD:SHOUT |
+|---|---|---|---|
+| Length, ms | 490 | 430 | 430 |
+| Rise, ms | 70 | 50 | 40 |
+| Climb into the note, semitones | 2.8 | 1.4 | 1.1 |
+| Drop out of it, semitones | 5.3 | 4.9 | 1.6 |
+| Energy over 1 kHz against under, dB | -7.0 | -6.2 | -4.9 |
+| Over 1.8 kHz, dB | -12.5 | -11.9 | -8.8 |
+| Over 5 kHz, dB | -25.4 | -35.6 | -50.0 |
+| Spectral centre, Hz | 819 | 1056 | 1134 |
+| Part of it with a pitch | 0.78 | 0.99 | 0.99 |
+| Roughness | 0.121 | 0.102 | 0.059 |
+
+The unit's settings were moved until these came near, so this shows it can be put there, not that it predicts shouts it has not
+met. It still has 10 dB too little over 5 kHz, climbs half as far, and is pitched all through where people lose their pitch at the
+edges. The recordings were equalised for records, and the pitch follower makes octave errors on rough voices. The operator's own
+SHOUT was left as it was: use the unit where a shout has to stand alone.
+
+**The unit `crowd` against recorded cheers**, studio effects, octave by octave in dB:
+
+| | 125 | 250 | 500 | 1000 | 2000 | 4000 | 8000 | 16000 Hz | heave |
+|---|---|---|---|---|---|---|---|---|---|
+| Recorded | -22.9 | -12.1 | -2.9 | 0 | -0.5 | -4.9 | -19.9 | -40.9 | 2.5 to 3.1 dB |
+| Unit, roar at 0.8 | -16.5 | -9.2 | -3.3 | 0 | -1.5 | -4.9 | -14.6 | -32.2 | 1.8 to 2.8 dB |
+
+It was set to these too. The middle four octaves are within 1 dB; the bottom and the top are 3 to 9 dB too strong.
+
+**The units' energy**: with every setting moving, what goes in less what is stored less what is lost stays under 0.3% for a shout on
+strings and on a bell, a crowd on a plate, a bird on a string, a press, gears and a scrape. The `cello` keeps no account of its losses, so a
+bird on one is only checked to hold no more than was put in. 300 rounds of chance settings on eight joined patches: nothing broke. The
+loudest reached 849 times full scale, so a patch with its settings at extremes needs its level turned down.
+
 **Tuning**, C2 to C7: every model with a pitch is within 8 cents, except ANSWER at C7, 16 cents flat. A shout climbs
 into its note and falls out of it, which is meant.
 
@@ -131,12 +194,16 @@ away, and nothing passed 1.25. Every earlier preset and song renders bit for bit
 
 So a gang, a crowd and ANSWER are charged too little: several of them held as chords cost far more than the price says.
 
+The units, against one oscillator in a patch (29 ns when this was measured, on a busy machine): `shout` 4.0, `crowd` 5.9, `syrinx`
+4.5, `swarm` 3.5, `ice` 10.3, `press`, `gears` and `scrape` 0.4 each. `open_strings` is 22.3, so a shout in a piano is mostly the piano.
+
 ## Which to believe
 
-- **By measurement:** SHOUT's effort and roughness, and the tuning of everything.
+- **By measurement:** SHOUT's effort and roughness; the unit `shout`'s length, drop and brightness; the unit `crowd`'s spectrum
+  between 500 Hz and 4 kHz; the tuning of everything.
 - **By law, checked on a spectrogram:** gear mesh with its sidebands, the falls of ICE and WHISTLER, a bird's syllables and the
   difference tones between its two sides, BODY's shapes, the brake slowing to a groan.
-- **By guess:** CROWD's bed and how its roar swells, the time each word takes, SWARM's wing, SCRAPE's surface, the steam
+- **By guess:** the operator CROWD's bed and how its roar swells, the time each word takes, SWARM's wing, SCRAPE's surface, the steam
   engine's chimney, all balances between parts, and what ANSWER's people do. These are the first to compare with the
   recordings in [STUDY-SOURCES.md](STUDY-SOURCES.md).
 - **Likely to disappoint:** consonants. K, G and P are a gap and a puff, so GO and UP lean on their vowels.

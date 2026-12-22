@@ -6,9 +6,11 @@ This is a catalogue of recordings that could teach three new instruments: SHOUT 
 and MACHINE (rotating and striking machinery, brakes, steam). It also covers stretch ideas: insects, flocks, whales,
 ice, VLF whistlers, scraping and rolling, and a body that changes size.
 
-**Nothing has been downloaded.** No audio was fetched or played, not even a preview. Everything here comes from item
-pages' text and file lists, read through the archive.org search and metadata services. The shopping list below waits
-for the owner's yes.
+**Nothing on the shopping list has been downloaded.** The catalogue comes from item pages' text and file lists, read through
+the archive.org search and metadata services, without fetching or playing any audio. The list waits for the owner's yes.
+
+**What has been measured so far** (docs/WILD.md has the numbers): 43 single shouts from the sound library installed with
+GarageBand, read where it lies, and the crowds of the Red Library, which the owner had fetched. Neither is in the repository.
 
 ## The rule for using these
 
@@ -320,29 +322,29 @@ means nothing in those cases. Do not download these.
 
 | Item | What it is | Audio, best format | Licence tag | Why not |
 |---|---|---|---|---|
-| [universal-studios-sound-effects-library](https://archive.org/details/universal-studios-sound-effects-library) | 1,074 effects from a film studio, sold by Sound Ideas. | 483 MB, MP3, 484 files | Public Domain Mark 1.0 | A commercial library. The uploader is not the maker. |
-| [valentinosoundeffectslibrary](https://archive.org/details/valentinosoundeffectslibrary) | The whole Valentino effects library. | 5.1 GB, WAV, 650 files | Public Domain Mark 1.0 | A commercial library. |
-| [sound_ideas_-_lucasfilm_sound_effects_lib...](https://archive.org/details/sound_ideas_-_lucasfilm_sound_effects_library_-_lf01_animal_sounds) | Animal sounds from the Lucasfilm library. | 776 MB, WAV, 98 files | Public Domain Mark 1.0 | A commercial library. |
-| [sony-pictures-sound-effects-library-volum...](https://archive.org/details/sony-pictures-sound-effects-library-volume-1-10) | Sony Pictures effects. | 2.6 GB, RAR | CC BY-NC-ND 4.0 | The page itself says it was "downloaded from torrent". |
-| [crash-bang-boom-the-best-of-warner-bros.-...](https://archive.org/details/crash-bang-boom-the-best-of-warner-bros.-sound-fx) | Cartoon effects CD, 2000. | 63 MB, MP3, 98 files | CC0 1.0 | A record company release tagged CC0. |
-| [track8_202004](https://archive.org/details/track8_202004) | Rocky and Bullwinkle effects. | 6.0 GB, WAV, 714 files | Public Domain Mark 1.0 | A commercial library. |
-| [toy-story-utb-isolated-sfx](https://archive.org/details/toy-story-utb-isolated-sfx) | Effects tracks of two films, off a DVD. | 3.7 GB, FLAC, 2 files | CC0 1.0 | Film sound tagged CC0. |
-| [animals-and-birds-sound-effects](https://archive.org/details/animals-and-birds-sound-effects) | Animals and birds by Sound Ideas and others. | 59 MB, MP3, 99 files | CC BY-ND 4.0 | A commercial library with a Creative Commons tag. |
-| [WilhelmScreamSample](https://archive.org/details/WilhelmScreamSample) | The well-known film scream, one second. | 0.2 MB, WAV | Public domain (old CC tag) | Studio film sound, 1951. |
-| [Sound_Effects](https://archive.org/details/Sound_Effects) | Effects off a 1995 CD-ROM. | 84 MB, other files | CC0 1.0 | Tagged CC0 by the uploader, not by the CD-ROM maker. |
-| [bbcsoundeffects](https://archive.org/details/bbcsoundeffects) | Over 1,000 BBC effects files. | 21.7 GB, WAV, 1037 files | none stated | The broadcaster licenses these itself, with limits. This is a copy. |
-| [sound-ideas-the-general-series-6000-sound...](https://archive.org/details/sound-ideas-the-general-series-6000-sound-effects-library-wav) | Sound Ideas Series 6000. | 31.9 GB, WAV, 3293 files | none stated | A commercial library. |
-| [bbc-sfx-essential-sound-effects-of-steam-...](https://archive.org/details/bbc-sfx-essential-sound-effects-of-steam-engines-1996-cd-rip) | A BBC steam engine CD, 1996. A good disc to own. | 772 MB, WAV, 29 files | none stated | A commercial CD. |
-| [nhk-sfx-8-dci-85798](https://archive.org/details/nhk-sfx-8-dci-85798) | NHK effects: steam, ships, aircraft, 1990. | 189 MB, FLAC, 56 files | none stated | A commercial CD. |
-| [car-engines](https://archive.org/details/car-engines) | 71 short car engine clips, "free use". | 22 MB, MP3, 71 files | CC0 1.0 | No maker or source is named. 6-second MP3s. |
-| [bike-engine-sounds](https://archive.org/details/bike-engine-sounds) | 25 short motorbike clips. | 6.1 MB, MP3, 25 files | CC0 1.0 | The same uploader and the same doubt. |
-| [whale-songs-whale-sound-effects](https://archive.org/details/whale-songs-whale-sound-effects) | 17 whale clips gathered from several sites. | 12 MB, MP3, 17 files | CC0 1.0 | A compilation. Go to the first source. |
-| [various-bird-sounds](https://archive.org/details/various-bird-sounds) | 159 bird clips gathered from several sites. | 477 MB, WAV and MP3, 159 files | CC0 1.0 | A compilation. Go to the first source. |
-| [freesound4s](https://archive.org/details/freesound4s) | A mirror of 126,900 short Freesound clips. | 4.7 GB, ZIP | CC BY 4.0 | Tagged CC BY as a whole, but each sound there has its own licence. |
-| [whalesounds](https://archive.org/details/whalesounds) | Two 8-hour MP3s. | 1.4 GB, MP3, 2 files | none stated | No source at all. |
-| [lp_common-bird-songs_donald-j-borror](https://archive.org/details/lp_common-bird-songs_donald-j-borror) | Common Bird Songs, LP, 1967. | 824 MB, FLAC, 4 files | none stated | A commercial LP. |
-| [lp_the-songs-of-insects-calls-of-the-comm...](https://archive.org/details/lp_the-songs-of-insects-calls-of-the-common-c_richard-d-alexander-donald-j-borror) | The Songs of Insects, LP. | 521 MB, FLAC, 4 files | none stated | A commercial LP. A good one to own. |
-| [lp_2nd-pigeon-and-the-mocking-bird-sounds...](https://archive.org/details/lp_2nd-pigeon-and-the-mocking-bird-sounds-of_no-artist) | Steam railroading LP, 1961. | 839 MB, FLAC, 4 files | none stated | A commercial LP. |
+| *not linked* | 1,074 effects from a film studio, sold by Sound Ideas. | 483 MB, MP3, 484 files | Public Domain Mark 1.0 | A commercial library. The uploader is not the maker. |
+| *not linked* | The whole Valentino effects library. | 5.1 GB, WAV, 650 files | Public Domain Mark 1.0 | A commercial library. |
+| *not linked* | Animal sounds from the Lucasfilm library. | 776 MB, WAV, 98 files | Public Domain Mark 1.0 | A commercial library. |
+| *not linked* | Sony Pictures effects. | 2.6 GB, RAR | CC BY-NC-ND 4.0 | The page itself says it was "downloaded from torrent". |
+| *not linked* | Cartoon effects CD, 2000. | 63 MB, MP3, 98 files | CC0 1.0 | A record company release tagged CC0. |
+| *not linked* | Rocky and Bullwinkle effects. | 6.0 GB, WAV, 714 files | Public Domain Mark 1.0 | A commercial library. |
+| *not linked* | Effects tracks of two films, off a DVD. | 3.7 GB, FLAC, 2 files | CC0 1.0 | Film sound tagged CC0. |
+| *not linked* | Animals and birds by Sound Ideas and others. | 59 MB, MP3, 99 files | CC BY-ND 4.0 | A commercial library with a Creative Commons tag. |
+| *not linked* | The well-known film scream, one second. | 0.2 MB, WAV | Public domain (old CC tag) | Studio film sound, 1951. |
+| *not linked* | Effects off a 1995 CD-ROM. | 84 MB, other files | CC0 1.0 | Tagged CC0 by the uploader, not by the CD-ROM maker. |
+| *not linked* | Over 1,000 BBC effects files. | 21.7 GB, WAV, 1037 files | none stated | The broadcaster licenses these itself, with limits. This is a copy. |
+| *not linked* | Sound Ideas Series 6000. | 31.9 GB, WAV, 3293 files | none stated | A commercial library. |
+| *not linked* | A BBC steam engine CD, 1996. A good disc to own. | 772 MB, WAV, 29 files | none stated | A commercial CD. |
+| *not linked* | NHK effects: steam, ships, aircraft, 1990. | 189 MB, FLAC, 56 files | none stated | A commercial CD. |
+| *not linked* | 71 short car engine clips, "free use". | 22 MB, MP3, 71 files | CC0 1.0 | No maker or source is named. 6-second MP3s. |
+| *not linked* | 25 short motorbike clips. | 6.1 MB, MP3, 25 files | CC0 1.0 | The same uploader and the same doubt. |
+| *not linked* | 17 whale clips gathered from several sites. | 12 MB, MP3, 17 files | CC0 1.0 | A compilation. Go to the first source. |
+| *not linked* | 159 bird clips gathered from several sites. | 477 MB, WAV and MP3, 159 files | CC0 1.0 | A compilation. Go to the first source. |
+| *not linked* | A mirror of 126,900 short Freesound clips. | 4.7 GB, ZIP | CC BY 4.0 | Tagged CC BY as a whole, but each sound there has its own licence. |
+| *not linked* | Two 8-hour MP3s. | 1.4 GB, MP3, 2 files | none stated | No source at all. |
+| *not linked* | Common Bird Songs, LP, 1967. | 824 MB, FLAC, 4 files | none stated | A commercial LP. |
+| *not linked* | The Songs of Insects, LP. | 521 MB, FLAC, 4 files | none stated | A commercial LP. A good one to own. |
+| *not linked* | Steam railroading LP, 1961. | 839 MB, FLAC, 4 files | none stated | A commercial LP. |
 | [Red_Library_Voices_Men_1](https://archive.org/details/Red_Library_Voices_Men_1) | 34 studio effects: a man growling, straining, screaming. | 182 MB, WAV, 34 files | CC0 1.0 | Unclear rather than wrong. See below. |
 | [Red_Library_Crowds_Applause](https://archive.org/details/Red_Library_Crowds_Applause) | 13 studio effects: applause and cheering. | 71 MB, WAV, 13 files | CC0 1.0 | Unclear. See below. |
 | [Red_Library_Bells_Horns_Whistles](https://archive.org/details/Red_Library_Bells_Horns_Whistles) | 41 studio effects: bells, horns, whistles. | 234 MB, WAV, 41 files | CC0 1.0 | Unclear. See below. |
@@ -350,64 +352,63 @@ means nothing in those cases. Do not download these.
 
 **About the Red Library items.** They sit in a collection called "USC sound effect archive" and were uploaded from an
 archive.org staff address with a CC0 tag. The pages name the USC Cinema and Sunset Editorial collections. That is much
-better than a stranger's upload. But these are film sound effects, and the pages do not say who cleared the rights. Ask
-before using them. If the answer is good, the voice sets would help SHOUT.
+better than a stranger's upload. But these are film sound effects, and the pages do not say who cleared the rights. The owner
+agreed to fetching some of them for study. They are measured like everything else and stay outside the repository.
 
 ## 1990s sample CDs
 
-These are commercial discs. No item below has a licence from its maker. Three have a public domain or Creative Commons
-tag, set by an uploader who does not appear to be the maker. **Do not download any of them.** The owner may own some of
-the discs, and a disc he owns can be studied at home. What follows comes from descriptions and file names only. Where
-an item holds one packed file, there is no track list to read, and the third column is what the title suggests.
+These are commercial discs, listed by title so that a copy on a shelf can be found and studied. The owner has the Akai CDs and
+others put away. **Do not download uploaded copies of any of them**, and none are linked here. What follows comes from
+descriptions and file names only. Where an uploader had put a public domain or Creative Commons tag on one, it was not the maker's.
 
-| Item | What it contains | What could be learned | Size, format | Licence tag | Rule |
-|---|---|---|---|---|---|
-| [ZGDatafileOne](https://archive.org/details/ZGDatafileOne) | Zero-G Datafile One, audio CD image. "Over 1000 samples". | How fast a disc of its day moves. See the split version below for the contents. | 707 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [ZGdatafiletwo](https://archive.org/details/ZGdatafiletwo) | Zero-G Datafile Two, audio CD image. | As above. | 665 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [ZGdatafilethree](https://archive.org/details/ZGdatafilethree) | Zero-G Datafile Three, audio CD image. | As above. | 731 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-datafile-collection-scans](https://archive.org/details/zero-g-datafile-collection-scans) | Datafile 1, 2 and 3 cut into 3,328 named files. | The file names are a map of taste. Across the three: about 430 spoken vocals, over 600 FX, separate folders for male, female and robot voices. | 1.2 GB, WAV, 3328 files | none stated | Do not download; the owner may own a disc to study |
-| [s1gblwhrecrsx3klphga](https://archive.org/details/s1gblwhrecrsx3klphga) | Jungle Warfare 1, 2 and 3, 2,442 files. | Loops are named with their tempo, mostly 158 to 168. Volume 1 has a folder of 57 special FX and 21 vocal FX. | 1.6 GB, WAV, 2442 files | none stated | Do not download; the owner may own a disc to study |
-| [zg-jungle-warfare_202407](https://archive.org/details/zg-jungle-warfare_202407) | Jungle Warfare volume 1 alone, 480 files. | A folder of named drum rolls: roll shapes for SHOUT and MACHINE rhythms. | 323 MB, WAV, 480 files | none stated | Do not download; the owner may own a disc to study |
-| [polestar-magnetics-the-x-static-goldmine](https://archive.org/details/polestar-magnetics-the-x-static-goldmine) | X-Static Goldmine, 1992. | Which short stabs and shouts dance records wanted. No file list is shown. | 776 MB, ZIP | none stated | Do not download; the owner may own a disc to study |
-| [e-lab-x-static-goldmine-1-5-cdda](https://archive.org/details/e-lab-x-static-goldmine-1-5-cdda) | X-Static Goldmine 1 to 5. | As above. No file list. | 1.4 GB, RAR | none stated | Do not download; the owner may own a disc to study |
-| [pascalgabrielsdancesamples](https://archive.org/details/pascalgabrielsdancesamples) | AMG: Pascal Gabriel's Dance Samples, 1991. | The page calls it the first dance sample CD. Layout of a disc. | 194 MB, RAR | none stated | Do not download; the owner may own a disc to study |
-| [coldcut-kleptomania](https://archive.org/details/coldcut-kleptomania) | AMG: Coldcut Kleptomania. | Found voices as rhythm. | 385 MB, RAR | none stated | Do not download; the owner may own a disc to study |
-| [skip-to-my-loops](https://archive.org/details/skip-to-my-loops) | Norman Cook, Skip To My Loops, 1992. | Loop lengths and swing. | 757 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [amg-vince-clarke-lucky-bastard](https://archive.org/details/amg-vince-clarke-lucky-bastard) | AMG: Vince Clarke, Lucky Bastard, 1,625 files named by synth. | File names give the synth, such as ARP2600: clean analogue tones to compare with our oscillators. | 461 MB, WAV, 1625 files | none stated | Do not download; the owner may own a disc to study |
-| [amg-now-cd-rom-roland](https://archive.org/details/amg-now-cd-rom-roland) | AMG Now, Roland CD-ROM. | A cross-section of the label. No file list. | 681 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [track-01_20260118_0656](https://archive.org/details/track-01_20260118_0656) | AMG: Metaldog, Sample and Hold, 1995. Industrial analogue sounds, 73 to 194 BPM. | Machine-like tones made only with synths: the closest to MACHINE. | 1.5 GB, WAV, 444 files | none stated | Do not download; the owner may own a disc to study |
-| [best-service-voice-spectral-vol.-1.7z](https://archive.org/details/best-service-voice-spectral-vol.-1.7z) | Best Service Voice Spectral 1: 1,000 voice samples, with shouts, vocal percussion and robot voices. | The closest to SHOUT: which shouts producers chose, how short they are. | 273 MB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [best-service-robot-computers-akai](https://archive.org/details/best-service-robot-computers-akai) | Best Service Robot and Computers, Akai. | Vintage speech machines and vocoders. | 552 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [best-service-xxl-production-effects-akai](https://archive.org/details/best-service-xxl-production-effects-akai) | Best Service XXL Production Effects, Akai. | Hits, sweeps and risers. | 689 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [best-service-xxl-analogue-dreams](https://archive.org/details/best-service-xxl-analogue-dreams) | Best Service XXL Analogue Dreams. The track list names each synth. | Named analogue synths, one by one. | 1.6 GB, WAV, 168 files | none stated | Do not download; the owner may own a disc to study |
-| [best-service-gigapack-i-ii-kurzweil](https://archive.org/details/best-service-gigapack-i-ii-kurzweil) | Best Service Gigapack 1 and 2, Kurzweil. | A general library. | 1.4 GB, 7Z | none stated | Do not download; the owner may own a disc to study |
-| [sound-cube-1-10](https://archive.org/details/sound-cube-1-10) | Best Service Sound Cube 1 to 10, 2,503 files. | Folders by instrument and tempo. | 1.7 GB, WAV, 2503 files | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-best-service-samplemania](https://archive.org/details/zero-g-best-service-samplemania) | Time+Space and Best Service Samplemania 1 to 4, demo discs, 1993. | An overview of the whole market in 167 tracks. | 2.8 GB, WAV, 167 files | none stated | Do not download; the owner may own a disc to study |
-| [time-space-whats-next-cdda-wav-files](https://archive.org/details/time-space-whats-next-cdda-wav-files) | Time+Space What's Next, demo disc, 92 tracks. | As above. | 835 MB, WAV, 92 files | none stated | Do not download; the owner may own a disc to study |
-| [vol.-3-orchestral](https://archive.org/details/vol.-3-orchestral) | E-mu EIIIX library, 17 volumes. Volume 4 is sound effects. | What a hardware maker thought a full effects disc was. | 7.0 GB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [e-mu-sample-sets](https://archive.org/details/e-mu-sample-sets) | E-mu sets for Emulator X and Proteus X. | The page tags it public domain and calls it "abandonware". That is not a licence. | 22.8 GB, ZIP | Public Domain Mark 1.0 | Do not download; the owner may own a disc to study |
-| [akai-cd-rom-sound-library-volume-1](https://archive.org/details/akai-cd-rom-sound-library-volume-1) | Akai CD-ROM library, 8 discs. Volume 6 is effects: daily life, tools, human, transportation. | A useful table of contents for SHOUT and MACHINE. | 4.3 GB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [retro-sample-cds](https://archive.org/details/retro-sample-cds) | About 60 discs from AMG, Best Service, Big Fish and others. | The Creative Commons tag is the uploader's, not the makers'. | 27.4 GB, ISO/MDX/NRG/RAR/ZIP | CC BY-NC-SA 4.0 | Do not download; the owner may own a disc to study |
-| [climax-1-vocals](https://archive.org/details/climax-1-vocals) | Masterbits Climax 1: Vocals, 1990. | The page says it was sung and shouted for the disc, not lifted from records. | 641 MB, BIN | none stated | Do not download; the owner may own a disc to study |
-| [rapsody_202206](https://archive.org/details/rapsody_202206) | Masterbits Climax 6: rap vocals, 50 tracks named with tempo. | Rap phrases by tempo. Tagged public domain by the uploader; do not rely on it. | 613 MB, WAV, 50 files | Public Domain Mark 1.0 | Do not download; the owner may own a disc to study |
-| [readce-04](https://archive.org/details/readce-04) | Zero-G Creative Essentials 4: Dance Vocals, 382 files. | Ad-lib length and pitch range by singer. | 169 MB, WAV, 382 files | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-ce-27](https://archive.org/details/zero-g-ce-27) | Zero-G Creative Essentials 27: Voices of Africa. | Yodels and rhythmic group chants. | 84 MB, WAV, 186 files | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-ce-21](https://archive.org/details/zero-g-ce-21) | Zero-G Creative Essentials 21: Ethnic Flavours. | Chants and phrases. | 225 MB, WAV, 414 files | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-deepest-india](https://archive.org/details/zero-g-deepest-india) | Zero-G Deepest India, vocal disc. | Ornament and glide. | 682 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-ambient-1-akai-cdda](https://archive.org/details/zero-g-ambient-1-akai-cdda) | Zero-G Ambient 1. | Long textures. The page lists games that used it. | 1.4 GB, BIN/NRG | none stated | Do not download; the owner may own a disc to study |
-| [zero-g-cuckooland-ambience](https://archive.org/details/zero-g-cuckooland-ambience) | Zero-G Cuckooland Ambience, 1998. | Dark ambience. | 875 MB, BIN/ISO | none stated | Do not download; the owner may own a disc to study |
-| [iliovocalplanetakai](https://archive.org/details/iliovocalplanetakai) | Spectrasonics Vocal Planet, several volumes: gospel, blues, jazz, dance, world. | Shouts and group answers in gospel style. | 4.7 GB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [spectrasonics-symphony-of-voices](https://archive.org/details/spectrasonics-symphony-of-voices) | Spectrasonics Symphony of Voices. | Choirs, soloists, choir effects and pop stacks, disc by disc: how a massed voice is layered. | 2.2 GB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [spectrasonics-distored-reality](https://archive.org/details/spectrasonics-distored-reality) | Spectrasonics Distorted Reality. | Machine-like drones. | 651 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [spectrasonics-heart-of-asia-akai](https://archive.org/details/spectrasonics-heart-of-asia-akai) | Spectrasonics Heart of Asia, two discs. | Voices and instruments, phrase by phrase. | 1.3 GB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [east-west-dance-industrial-akai](https://archive.org/details/east-west-dance-industrial-akai) | East West Dance/Industrial. | Metal hits as drums. | 559 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [voices-of-istanbul-akai](https://archive.org/details/voices-of-istanbul-akai) | Q-Up Arts Voices of Istanbul. | Projected singing. | 672 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [voices-of-native-america-akai](https://archive.org/details/voices-of-native-america-akai) | Q-Up Arts Voices of Native America. | High falsetto group song. | 670 MB, ISO | none stated | Do not download; the owner may own a disc to study |
-| [big-fish-audio-prosonus-pro-fx-cd-2-akai](https://archive.org/details/big-fish-audio-prosonus-pro-fx-cd-2-akai) | Big Fish Audio Prosonus Pro FX, two discs. | Effects by category. | 1.1 GB, 7Z/ISO | none stated | Do not download; the owner may own a disc to study |
-| [digidesign-sample-cell-factory-library](https://archive.org/details/digidesign-sample-cell-factory-library) | Digidesign SampleCell factory library, 1991. | A general library. | 1.3 GB, ZIP | none stated | Do not download; the owner may own a disc to study |
-| [my-sample-cd-collection](https://archive.org/details/my-sample-cd-collection) | One archive of mixed 1990s discs. | Unknown until opened. | 1.1 GB, ZIP | none stated | Do not download; the owner may own a disc to study |
-| [archive-oldschoolscds](https://archive.org/details/archive-oldschoolscds) | A private backup of a very large set of sample discs. | Its file list is a good index of what was published. | 295.4 GB, 7Z/ISO/ZIP | none stated | Do not download; the owner may own a disc to study |
-| [sample-cd-manual-archive](https://archive.org/details/sample-cd-manual-archive) | Scanned booklets of 1990s sample CDs. No audio. | Track lists and notes: contents without touching the sounds. Still copyright. | 20 MB, RAR/ZIP | none stated | Do not download; the owner may own a disc to study |
+| Disc | What could be learned |
+|---|---|
+| Zero-G Datafile One, audio CD image. "Over 1000 samples". | How fast a disc of its day moves. See the split version below for the contents. |
+| Zero-G Datafile Two, audio CD image. | As above. |
+| Zero-G Datafile Three, audio CD image. | As above. |
+| Datafile 1, 2 and 3 cut into 3,328 named files. | The file names are a map of taste. Across the three: about 430 spoken vocals, over 600 FX, separate folders for male, female and robot voices. |
+| Jungle Warfare 1, 2 and 3, 2,442 files. | Loops are named with their tempo, mostly 158 to 168. Volume 1 has a folder of 57 special FX and 21 vocal FX. |
+| Jungle Warfare volume 1 alone, 480 files. | A folder of named drum rolls: roll shapes for SHOUT and MACHINE rhythms. |
+| X-Static Goldmine, 1992. | Which short stabs and shouts dance records wanted. No file list is shown. |
+| X-Static Goldmine 1 to 5. | As above. No file list. |
+| AMG: Pascal Gabriel's Dance Samples, 1991. | The page calls it the first dance sample CD. Layout of a disc. |
+| AMG: Coldcut Kleptomania. | Found voices as rhythm. |
+| Norman Cook, Skip To My Loops, 1992. | Loop lengths and swing. |
+| AMG: Vince Clarke, Lucky Bastard, 1,625 files named by synth. | File names give the synth, such as ARP2600: clean analogue tones to compare with our oscillators. |
+| AMG Now, Roland CD-ROM. | A cross-section of the label. No file list. |
+| AMG: Metaldog, Sample and Hold, 1995. Industrial analogue sounds, 73 to 194 BPM. | Machine-like tones made only with synths: the closest to MACHINE. |
+| Best Service Voice Spectral 1: 1,000 voice samples, with shouts, vocal percussion and robot voices. | The closest to SHOUT: which shouts producers chose, how short they are. |
+| Best Service Robot and Computers, Akai. | Vintage speech machines and vocoders. |
+| Best Service XXL Production Effects, Akai. | Hits, sweeps and risers. |
+| Best Service XXL Analogue Dreams. The track list names each synth. | Named analogue synths, one by one. |
+| Best Service Gigapack 1 and 2, Kurzweil. | A general library. |
+| Best Service Sound Cube 1 to 10, 2,503 files. | Folders by instrument and tempo. |
+| Time+Space and Best Service Samplemania 1 to 4, demo discs, 1993. | An overview of the whole market in 167 tracks. |
+| Time+Space What's Next, demo disc, 92 tracks. | As above. |
+| E-mu EIIIX library, 17 volumes. Volume 4 is sound effects. | What a hardware maker thought a full effects disc was. |
+| E-mu sets for Emulator X and Proteus X. | The page tags it public domain and calls it "abandonware". That is not a licence. |
+| Akai CD-ROM library, 8 discs. Volume 6 is effects: daily life, tools, human, transportation. | A useful table of contents for SHOUT and MACHINE. |
+| About 60 discs from AMG, Best Service, Big Fish and others. | The Creative Commons tag is the uploader's, not the makers'. |
+| Masterbits Climax 1: Vocals, 1990. | The page says it was sung and shouted for the disc, not lifted from records. |
+| Masterbits Climax 6: rap vocals, 50 tracks named with tempo. | Rap phrases by tempo. Tagged public domain by the uploader; do not rely on it. |
+| Zero-G Creative Essentials 4: Dance Vocals, 382 files. | Ad-lib length and pitch range by singer. |
+| Zero-G Creative Essentials 27: Voices of Africa. | Yodels and rhythmic group chants. |
+| Zero-G Creative Essentials 21: Ethnic Flavours. | Chants and phrases. |
+| Zero-G Deepest India, vocal disc. | Ornament and glide. |
+| Zero-G Ambient 1. | Long textures. The page lists games that used it. |
+| Zero-G Cuckooland Ambience, 1998. | Dark ambience. |
+| Spectrasonics Vocal Planet, several volumes: gospel, blues, jazz, dance, world. | Shouts and group answers in gospel style. |
+| Spectrasonics Symphony of Voices. | Choirs, soloists, choir effects and pop stacks, disc by disc: how a massed voice is layered. |
+| Spectrasonics Distorted Reality. | Machine-like drones. |
+| Spectrasonics Heart of Asia, two discs. | Voices and instruments, phrase by phrase. |
+| East West Dance/Industrial. | Metal hits as drums. |
+| Q-Up Arts Voices of Istanbul. | Projected singing. |
+| Q-Up Arts Voices of Native America. | High falsetto group song. |
+| Big Fish Audio Prosonus Pro FX, two discs. | Effects by category. |
+| Digidesign SampleCell factory library, 1991. | A general library. |
+| One archive of mixed 1990s discs. | Unknown until opened. |
+| A private backup of a very large set of sample discs. | Its file list is a good index of what was published. |
+| Scanned booklets of 1990s sample CDs. No audio. | Track lists and notes: contents without touching the sounds. Still copyright. |
 
 What the lists already tell us, without a sound being played:
 
@@ -418,6 +419,10 @@ What the lists already tell us, without a sound being played:
   is a fair checklist for SHOUT and MACHINE.
 - **Tempo was in the file name.** Jungle Warfare names its loops with the tempo. A machine that locks to the song
   tempo fills the same need.
+
+More titles worth looking for, from a second search by instrument: Akai CD-ROM Sound Library volumes 1 to 8, E-mu Producer Series
+volume 7 (Old World Instruments), Best Service ProSamples 12 (Dance Vocals), AMG Black II Black: Killer Vocals 2, Big Fish Audio
+First Call Vintage Keyboards, and Best Service Barbara Dennerlein B-3.
 
 Discs worth looking for on a shelf first: Best Service Voice Spectral 1, Zero-G Datafile 1 to 3, AMG Metaldog Sample
 and Hold, and Akai Sound Library volume 6.
@@ -585,6 +590,18 @@ nightingale for SYRINX, and the contact-microphone lift for MACHINE.
 | NOAA and NPS sound pages | Whales, seals, ice and park sounds at the source. | See whether each clip is by the agency or by a partner. |
 | Emotional speech sets such as RAVDESS and CREMA-D | Actors at several strengths of emotion. | RAVDESS is NonCommercial, as far as known. Good for vocal effort in dry rooms. |
 
+### Also on archive.org, from the search by instrument
+
+Licences as the uploader states them.
+
+| Item | What it is | Stated licence |
+|---|---|---|
+| [CorAnglais](https://archive.org/details/CorAnglais) | English horn, extended techniques by a named player: air, clicks, flutter tongue | public domain mark |
+| [EngineSoundOuttakes](https://archive.org/details/EngineSoundOuttakes) | Engine sounds, by the maker of the contact microphone recordings | public domain mark |
+| [aporee_40939_46727](https://archive.org/details/aporee_40939_46727), [aporee_40840_46617](https://archive.org/details/aporee_40840_46617) | Abandoned factories | CC BY |
+| [aporee_69353_80706](https://archive.org/details/aporee_69353_80706) | Talking drum, in Ghana | public domain mark |
+| [aporee_15934_18504](https://archive.org/details/aporee_15934_18504) | Erhu, a field recording in Taipei | CC BY |
+
 ## What could not be checked
 
 - **The sound itself.** Quality, noise, clipping and wind are unknown. So is whether a WAV was made from an MP3.
@@ -593,6 +610,6 @@ nightingale for SYRINX, and the contact-microphone lift for MACHINE.
   university sets.
 - **Drill sergeants, open outcry trading and livestock auctions.** No good recording with a clear free licence was
   found. The one auctioneer listed is a performance from 1896.
-- **Close, dry, single shouts.** None were found with a believable free licence. The market sellers are the nearest.
-  A short session with willing friends would beat all of them.
+- **Close, dry, single shouts.** None were found with a believable free licence. The 43 in the installed library are short and
+  single but were equalised for records. A short session with willing friends would beat all of them.
 - **What the sample CDs hold** where the item is one packed file.
