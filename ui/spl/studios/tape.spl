@@ -5,7 +5,7 @@ use "room"
 
 # The tape studio's moves, one at a time, on a phrase that goes round from the first second. Each is done by hand on
 # the tape (a click cuts it, a drag moves a piece or picks a loop, a reel turned the other way runs it backwards) or
-# with one of the big controls, and heard at once. The tape is drawn by os/hires/pages/v-tape.js.
+# with one of the big controls, and heard at once.
 let room = {
   title: "TAPE",
   surface: "tape",

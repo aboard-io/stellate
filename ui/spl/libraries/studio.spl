@@ -47,7 +47,7 @@ def timebar(key, label)
   return {key: key, label: label}
 end
 
-# What a part plays when the studio opens on HI-RES: [step, pad or note], or [step, note, "accent" or "slide"].
+# What a part plays when the studio opens: [step, pad or note], or [step, note, "accent" or "slide"].
 def startpart(track, notes)
   return {track: track, notes: notes}
 end
@@ -74,7 +74,7 @@ def variation()
        late: "That change comes after step {end}, where the section ends. Change a hit before then.",
        miss: "The rhythms match again. Change a step in the copy."},
       {goal: "compare",
-       ask: "Tap Original, then Copy. Listen for {drum} on step {step} in the white frame. Wait for Played each time.",
+       ask: "Tap Original, then Copy. Listen for {drum} on step {step}. Wait for Played each time.",
        done: "Which version would you use first? Back in Sections, Earlier and Later move the whole section."}
     ]
   }

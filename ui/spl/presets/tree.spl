@@ -1,6 +1,6 @@
 # THE LIBRARY'S TREE (docs/PRESET-LIBRARY.md): where a preset can be filed. A shelf holds families; a family holds groups.
 # A preset names its family (cat) and its group; the checker (node tools/library.js --check) refuses any other place.
-#   icon    the family's key, for the picker; glyph: the nearest one there is today in ui/os/toolkit/icons.js
+#   icon    the family's key, for the picker; glyph: the nearest one there is today in ui/kit/icons.js
 #   phrase  what to play to hear one (phrases, below); home: the middle C of the family, as a MIDI note, for a preset
 #           that does not give its own
 # An empty group is a place kept: viola and double bass are the bowed strings' to fill.

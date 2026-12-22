@@ -10,7 +10,7 @@ const M = window.S88 = window.S88 || /** @type {S88Model} */ ({});
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 M.clamp = clamp;
 
-// ======================================================================= the start-up log (ui/os/hires/boot.js shows it)
+// ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
 // (bytes, counts, a rate) and how long it took: the engine's backend, the bridge, the library, DMAOS. The start-up
 // screen shows these lines in this order and nothing else, so what it says is what happened. Times are real ms (the

@@ -9108,17 +9108,6 @@
    ]
   },
   {
-   "id": "3af2410ee2",
-   "text": "Tap Original, then Copy. Listen for {drum} on step {step} in the white frame. Wait for Played each time.",
-   "at": [
-    "libraries/studio:77 map:ask"
-   ],
-   "vars": [
-    "drum",
-    "step"
-   ]
-  },
-  {
    "id": "3b0482777f",
    "text": "EIGHT FILTERS AN OCTAVE APART, 63 HZ TO 8 KHZ: FOUR KNOBS, TWO OCTAVES EACH. A BAND ALONE IS A VOICE OF ITS OWN",
    "at": [
@@ -11139,6 +11128,17 @@
     "effects/half-squash:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "49302c4d35",
+   "text": "Tap Original, then Copy. Listen for {drum} on step {step}. Wait for Played each time.",
+   "at": [
+    "libraries/studio:77 map:ask"
+   ],
+   "vars": [
+    "drum",
+    "step"
+   ]
   },
   {
    "id": "4930a0a2d4",
