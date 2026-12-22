@@ -95,6 +95,9 @@ export function check(text, name = '', { generated = false } = {}) {
 }
 
 export const chapters = () => readdirSync(docs).filter(f => f.endsWith('.md')).map(f => f.slice(0, -3)).sort();
+/** what is still to be written: "<!-- to write: ... -->" on a line of its own, chapter by chapter */
+export const toWrite = () => chapters().flatMap(n => [...readFileSync(join(docs, n + '.md'), 'utf8').matchAll(/^<!-- to write: (.+?) -->$/gm)].map(m => n + ': ' + m[1]));
+if (process.argv.includes('--to-write') && process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) { const l = toWrite(); console.log(l.concat(l.length + ' sections to write').join('\n')); process.exit(0); }
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const names = process.argv.slice(2).filter(a => !a.startsWith('-')), tally = {}; let n = 0;
   for (const name of names.length ? names : chapters()) {

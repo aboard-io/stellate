@@ -60,6 +60,13 @@ Every page starts the same way.
 3. The first paragraph says what the thing is, in at most three sentences. The first sentence is a definition. The
    contents page and the search results show this paragraph, so it has to make sense alone. [first]
 
+A section that cannot be written yet, because the thing itself is being rebuilt, is named in a comment on a line of its
+own: `<!-- to write: Editing a clip: trimming, splitting, fades -->`. The reader does not show it.
+`node tools/manual/check.mjs --to-write` lists them all.
+
+The manual describes the program as it is. It does not say how something used to work, what it was called before, or what
+changed.
+
 ### 3.1 A guide page
 
 Sections, in this order:
