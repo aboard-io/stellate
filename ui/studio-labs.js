@@ -559,7 +559,7 @@ function mountVisualLab(container, host) {
       <div class="st-pic-card">
         <div class="raw-card-title">${esc(p.name || p.id)}</div>
         <div class="raw-cluster">
-          <button type="button" class="p-btn t-blue" data-vpic-add="${esc(p.id)}" data-vpic-name="${esc(p.name || p.id)}">ADD TO VIDEO</button>
+          <button type="button" class="p-btn t-blue" data-vpic-add="${esc(p.id)}" data-vpic-name="${esc(p.name || p.id)}">WATCH</button>
           <button type="button" class="p-btn" data-vpic-ide="${esc(p.path || ('spl/pictures/' + p.id + '.spl'))}" data-vpic-name="${esc(p.name || p.id)}">EDIT SPL</button>
         </div>
       </div>`).join('');

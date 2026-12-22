@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 4074,
+ "count": 4085,
  "strings": [
   {
    "id": "001698d357",
@@ -56,7 +56,7 @@
    "id": "006a4f018e",
    "text": "Click to open Note/Drum Editor",
    "at": [
-    "libraries/ui-timeline:104 map:title"
+    "libraries/ui-timeline:106 map:title"
    ]
   },
   {
@@ -466,7 +466,7 @@
    "id": "0428e6534c",
    "text": "Close Perform",
    "at": [
-    "libraries/ui-modals-hub:272 p_btn(tip)"
+    "libraries/ui-modals-hub:190 p_btn(tip)"
    ]
   },
   {
@@ -527,6 +527,13 @@
     "libraries/studios:162 map:labels"
    ],
    "max": 14
+  },
+  {
+   "id": "04f63580c5",
+   "text": "O clemens o pia o dulcis Virgo Maria",
+   "at": [
+    "songs/chant-beat:408 map:text"
+   ]
   },
   {
    "id": "04f6b3ea18",
@@ -1306,6 +1313,13 @@
    ]
   },
   {
+   "id": "0c2c668ec1",
+   "text": "TRIP HOP",
+   "at": [
+    "songs/chant-beat:423 map:added"
+   ]
+  },
+  {
    "id": "0c3451cd55",
    "text": "The backbeat stays steady. Which sounds bigger, the opening or the next section?",
    "at": [
@@ -1330,7 +1344,7 @@
    "id": "0c50923de1",
    "text": "Live Looper",
    "at": [
-    "libraries/ui-modals-hub:274 p_btn(tip)"
+    "libraries/ui-modals-hub:192 p_btn(tip)"
    ]
   },
   {
@@ -1418,6 +1432,13 @@
    ]
   },
   {
+   "id": "0d2804d438",
+   "text": "BASE STYLE",
+   "at": [
+    "libraries/ui-modals-hub:72 genre_pick(title)"
+   ]
+  },
+  {
    "id": "0d3106d7d3",
    "text": "One voice waits",
    "at": [
@@ -1457,13 +1478,6 @@
    "text": "Drag HPF, LOW, MID, or HIGH handles · Drop L1–L3 onto LOW/MID/HIGH · Shift+drag MID or wheel for Q · Dbl-click handle to reset",
    "at": [
     "libraries/ui-helpers-b:251 map:title"
-   ]
-  },
-  {
-   "id": "0d5528197b",
-   "text": "Load into active track sampler",
-   "at": [
-    "libraries/ui-modals-hub:59 p_btn(tip)"
    ]
   },
   {
@@ -1742,7 +1756,7 @@
    "at": [
     "libraries/ui-desk-strips:30 p_btn(tip)",
     "libraries/ui-modals-b:209 p_btn(tip)",
-    "libraries/ui-timeline:41 p_btn(tip)",
+    "libraries/ui-timeline:43 p_btn(tip)",
     "studios/acid:17 stepbutton(label)",
     "studios/pulse:16 stepbutton(label)"
    ]
@@ -1950,13 +1964,6 @@
    "text": "Switch song scale/mode to ",
    "at": [
     "libraries/ui-modals-b:36 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "1081f83f6a",
-   "text": " aging",
-   "at": [
-    "libraries/ui-modals-hub:128 p_btn(tip)"
    ]
   },
   {
@@ -2362,13 +2369,6 @@
    "text": "Listens for the note, then rings it against a sine tuned from what it heard.",
    "at": [
     "effects/pitch-ring:6 about"
-   ]
-  },
-  {
-   "id": "13edd4dff8",
-   "text": "Key, scale, modulation & tuning / Scala",
-   "at": [
-    "libraries/ui-tl-head:40 p_menu(tip)"
    ]
   },
   {
@@ -3046,7 +3046,8 @@
    "id": "19ce587e29",
    "text": "Teetotal",
    "at": [
-    "repertoire/slip-jig:3 map:title"
+    "repertoire/slip-jig:3 map:title",
+    "scores/gunn-teetotal:116 map:title"
    ]
   },
   {
@@ -3111,13 +3112,6 @@
    "text": "Add an empty submix bus",
    "at": [
     "libraries/ui-desk:15 p_btn(tip)"
-   ]
-  },
-  {
-   "id": "1a12dcc956",
-   "text": "Staff, Score, SYS IDE, Keys & CPU",
-   "at": [
-    "libraries/ui-tl-head:35 p_menu(tip)"
    ]
   },
   {
@@ -3653,6 +3647,13 @@
    ]
   },
   {
+   "id": "1ee8e03bf8",
+   "text": "Show the tracks as staff notation",
+   "at": [
+    "libraries/ui-tl-head:47 p_btn(tip)"
+   ]
+  },
+  {
    "id": "1f15c35c95",
    "text": ". Choose ",
    "at": [
@@ -4145,13 +4146,6 @@
    ]
   },
   {
-   "id": "22d6d2162a",
-   "text": "Save custom genre",
-   "at": [
-    "libraries/ui-modals-hub:113 p_btn(tip)"
-   ]
-  },
-  {
    "id": "22de51af85",
    "text": "DRAG ORB: FILTER X / SPACE Y",
    "at": [
@@ -4373,6 +4367,13 @@
    "max": 40
   },
   {
+   "id": "243a3111a7",
+   "text": "Change this genre",
+   "at": [
+    "libraries/ui-modals-hub:29 p_btn(tip)"
+   ]
+  },
+  {
    "id": "24528bf147",
    "text": "Echoes the last 1/16 of the bar, then plays on.",
    "at": [
@@ -4507,6 +4508,13 @@
    "text": "Filter envelope punch",
    "at": [
     "libraries/gm-bank:773 control(tip)"
+   ]
+  },
+  {
+   "id": "2538cccc18",
+   "text": "Finish, with this as your song",
+   "at": [
+    "libraries/ui-modals-e:173 p_btn(tip)"
    ]
   },
   {
@@ -5244,7 +5252,8 @@
    "id": "2b858ac127",
    "text": "Mazurka in D minor",
    "at": [
-    "repertoire/mazurka:3 map:title"
+    "repertoire/mazurka:3 map:title",
+    "scores/tchaikovsky-mazurka-in-d-minor:206 map:title"
    ]
   },
   {
@@ -5371,7 +5380,7 @@
    "id": "2cb9312869",
    "text": "Load song into ",
    "at": [
-    "libraries/ui-modals-hub:222 p_menu(tip)"
+    "libraries/ui-modals-hub:140 p_menu(tip)"
    ]
   },
   {
@@ -5461,6 +5470,13 @@
     "loss/disc:8 map:label"
    ],
    "max": 12
+  },
+  {
+   "id": "2d409a89ce",
+   "text": "SCALE",
+   "at": [
+    "libraries/ui-modals-hub:73 genre_pick(title)"
+   ]
   },
   {
    "id": "2d41f60676",
@@ -5694,6 +5710,13 @@
    ]
   },
   {
+   "id": "2f2aacde06",
+   "text": "How late the second half of each pair comes. 50 is straight",
+   "at": [
+    "libraries/ui-modals-e:265 map:tip"
+   ]
+  },
+  {
    "id": "2f3a7018bd",
    "text": "BALANCED MOD",
    "at": [
@@ -5797,6 +5820,109 @@
    "id": "300a061f8c",
    "text": "LOOP",
    "at": [
+    "songs/band-acid-house:186 map:play",
+    "songs/band-acid-house:213 map:play",
+    "songs/band-acid-house:342 map:play",
+    "songs/band-acid-house:370 map:play",
+    "songs/band-acid-house:746 map:play",
+    "songs/band-acid-house:755 map:play",
+    "songs/band-acid-house:757 map:play",
+    "songs/band-acid-house:765 map:play",
+    "songs/band-acid-house:786 map:play",
+    "songs/band-acid-house:795 map:play",
+    "songs/band-acid-house:797 map:play",
+    "songs/band-acid-house:805 map:play",
+    "songs/band-acid-house:1098 map:play",
+    "songs/band-acid-house:1107 map:play",
+    "songs/band-acid-house:1109 map:play",
+    "songs/band-acid-house:1117 map:play",
+    "songs/band-acid-house:1136 map:play",
+    "songs/band-acid-house:1145 map:play",
+    "songs/band-acid-house:1147 map:play",
+    "songs/band-acid-house:1155 map:play",
+    "songs/band-acid-house:1490 map:play",
+    "songs/band-acid-house:1499 map:play",
+    "songs/band-acid-house:1501 map:play",
+    "songs/band-acid-house:1509 map:play",
+    "songs/band-acid-house:1533 map:play",
+    "songs/band-acid-house:1542 map:play",
+    "songs/band-acid-house:1544 map:play",
+    "songs/band-acid-house:1552 map:play",
+    "songs/band-acid-house:1587 map:play",
+    "songs/band-acid-house:1596 map:play",
+    "songs/band-acid-house:1598 map:play",
+    "songs/band-acid-house:1606 map:play",
+    "songs/band-acid-house:1628 map:play",
+    "songs/band-acid-house:1637 map:play",
+    "songs/band-acid-house:1639 map:play",
+    "songs/band-acid-house:1647 map:play",
+    "songs/band-acid-house:1714 map:play",
+    "songs/band-acid-house:1723 map:play",
+    "songs/band-acid-house:1837 map:play",
+    "songs/band-acid-house:1846 map:play",
+    "songs/band-acid-house:1855 map:play",
+    "songs/band-afrobeat:122 map:play",
+    "songs/band-afrobeat:151 map:play",
+    "songs/band-afrobeat:288 map:play",
+    "songs/band-afrobeat:315 map:play",
+    "songs/band-afrobeat:513 map:play",
+    "songs/band-afrobeat:549 map:play",
+    "songs/band-afrobeat:584 map:play",
+    "songs/band-afrobeat:593 map:play",
+    "songs/band-afrobeat:595 map:play",
+    "songs/band-afrobeat:615 map:play",
+    "songs/band-afrobeat:624 map:play",
+    "songs/band-afrobeat:626 map:play",
+    "songs/band-afrobeat:677 map:play",
+    "songs/band-afrobeat:686 map:play",
+    "songs/band-afrobeat:688 map:play",
+    "songs/band-afrobeat:708 map:play",
+    "songs/band-afrobeat:717 map:play",
+    "songs/band-afrobeat:719 map:play",
+    "songs/band-afrobeat:868 map:play",
+    "songs/band-afrobeat:889 map:play",
+    "songs/band-afrobeat:924 map:play",
+    "songs/band-afrobeat:933 map:play",
+    "songs/band-afrobeat:935 map:play",
+    "songs/band-afrobeat:956 map:play",
+    "songs/band-afrobeat:965 map:play",
+    "songs/band-afrobeat:967 map:play",
+    "songs/band-afrobeat:1024 map:play",
+    "songs/band-afrobeat:1033 map:play",
+    "songs/band-afrobeat:1035 map:play",
+    "songs/band-afrobeat:1056 map:play",
+    "songs/band-afrobeat:1065 map:play",
+    "songs/band-afrobeat:1067 map:play",
+    "songs/band-afrobeat:1120 map:play",
+    "songs/band-afrobeat:1176 map:play",
+    "songs/band-afrobeat:1198 map:play",
+    "songs/band-afrobeat:1324 map:play",
+    "songs/band-afrobeat:1333 map:play",
+    "songs/band-afrobeat:1398 map:play",
+    "songs/band-afrobeat:1407 map:play",
+    "songs/band-afrobeat:1428 map:play",
+    "songs/band-afrobeat:1437 map:play",
+    "songs/band-bossa:860 map:play",
+    "songs/band-bossa:869 map:play",
+    "songs/band-bossa:1129 map:play",
+    "songs/band-jazz:1187 map:play",
+    "songs/band-jazz:1391 map:play",
+    "songs/band-jazz:1400 map:play",
+    "songs/river:97 map:play",
+    "songs/river:161 map:play",
+    "songs/river:170 map:play",
+    "songs/river:285 map:play",
+    "songs/river:306 map:play",
+    "songs/river:368 map:play",
+    "songs/river:391 map:play",
+    "songs/river:416 map:play",
+    "songs/river:428 map:play",
+    "songs/river:438 map:play",
+    "songs/river:445 map:play",
+    "songs/river:478 map:play",
+    "songs/river:479 map:play",
+    "songs/river:480 map:play",
+    "songs/river:515 map:play",
     "studios/chord-compass:58 action_btn(label)"
    ]
   },
@@ -5984,7 +6110,15 @@
    "id": "317b4415b1",
    "text": "Polonaise in G minor",
    "at": [
-    "repertoire/polonaise:3 map:title"
+    "repertoire/polonaise:3 map:title",
+    "scores/anon-polonaise-in-g-minor:116 map:title"
+   ]
+  },
+  {
+   "id": "318ea4c87b",
+   "text": "Delete this genre",
+   "at": [
+    "libraries/ui-modals-hub:32 p_btn(tip)"
    ]
   },
   {
@@ -6289,7 +6423,8 @@
    "id": "33c9c2722d",
    "text": "Maple Leaf Rag",
    "at": [
-    "repertoire/maple-leaf-rag:4 map:title"
+    "repertoire/maple-leaf-rag:4 map:title",
+    "scores/joplin-maple-leaf-rag:648 map:title"
    ]
   },
   {
@@ -6478,13 +6613,6 @@
    ]
   },
   {
-   "id": "351c9868f2",
-   "text": "Search samples",
-   "at": [
-    "libraries/ui-modals-hub:49 p_btn(tip)"
-   ]
-  },
-  {
    "id": "3526d6e1b8",
    "text": "Set scale ",
    "at": [
@@ -6534,6 +6662,13 @@
    ]
   },
   {
+   "id": "3571c16c08",
+   "text": "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
+   "at": [
+    "songs/chant-beat:411 map:text"
+   ]
+  },
+  {
    "id": "3574cc3691",
    "text": "The 984 matrix mixer: four inputs (A to D) into four outputs, a level at each crossing (B3: input B into output 3).",
    "at": [
@@ -6559,7 +6694,7 @@
    "id": "35aa73f82e",
    "text": ": a frame is 256 numbers, not ",
    "at": [
-    "libraries/cube-frames:184 fail",
+    "libraries/cube-frames:188 fail",
     "libraries/cube:135 fail"
    ]
   },
@@ -7083,6 +7218,13 @@
    ]
   },
   {
+   "id": "39997a6af4",
+   "text": "vita dulcedo et spes nostra salve",
+   "at": [
+    "songs/chant-beat:407 map:text"
+   ]
+  },
+  {
    "id": "39a6764aa8",
    "text": "Increase plays for V",
    "at": [
@@ -7182,7 +7324,7 @@
    "id": "3a65eb5ae0",
    "text": "Undo overdub",
    "at": [
-    "libraries/ui-modals-hub:194 p_btn(tip)"
+    "libraries/ui-modals-hub:112 p_btn(tip)"
    ]
   },
   {
@@ -7220,7 +7362,7 @@
    "id": "3aa6661d79",
    "text": "DJ Mixer",
    "at": [
-    "libraries/ui-modals-hub:275 p_btn(tip)"
+    "libraries/ui-modals-hub:193 p_btn(tip)"
    ]
   },
   {
@@ -7235,13 +7377,6 @@
    "text": "Start at the first LOOP.",
    "at": [
     "tutorials/minuet:136 map:miss"
-   ]
-  },
-  {
-   "id": "3aac5771cd",
-   "text": "Inspect rack",
-   "at": [
-    "libraries/ui-modals-hub:89 p_btn(tip)"
    ]
   },
   {
@@ -7310,7 +7445,7 @@
    "id": "3b2b954b93",
    "text": "Cycle target track",
    "at": [
-    "libraries/ui-modals-hub:252 p_btn(tip)"
+    "libraries/ui-modals-hub:170 p_btn(tip)"
    ]
   },
   {
@@ -7811,6 +7946,13 @@
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
     "libraries/universal-gm:530 control(tip)"
+   ]
+  },
+  {
+   "id": "4040272e55",
+   "text": "curve: breakpoints, as [0, .5, 1], or a function's name",
+   "at": [
+    "libraries/cube-frames:133 fail"
    ]
   },
   {
@@ -8566,13 +8708,6 @@
    ]
   },
   {
-   "id": "47836df256",
-   "text": "Adjust core component styles & theme",
-   "at": [
-    "libraries/ui-tl-head:51 p_btn(tip)"
-   ]
-  },
-  {
    "id": "478c44ff79",
    "text": "Keep the rotation",
    "at": [
@@ -9223,6 +9358,13 @@
    "text": "Drag A, D, S, R handles to shape · Drop L1–L3 onto any handle to modulate",
    "at": [
     "libraries/ui-helpers-b:145 map:title"
+   ]
+  },
+  {
+   "id": "4ceb4f3e9e",
+   "text": "How strong the builds and echoes are. 0 leaves them out",
+   "at": [
+    "libraries/ui-modals-hub:80 genre_amount(tip)"
    ]
   },
   {
@@ -10650,6 +10792,13 @@
    ]
   },
   {
+   "id": "5a250289f0",
+   "text": "Keep it, then draw its energy",
+   "at": [
+    "libraries/ui-modals-hub:84 p_btn(tip)"
+   ]
+  },
+  {
    "id": "5a2f8c5113",
    "text": "Mute every part but KEYS and LEAD. ",
    "at": [
@@ -10779,6 +10928,13 @@
    ]
   },
   {
+   "id": "5b735201a1",
+   "text": "TRANSITIONS",
+   "at": [
+    "libraries/ui-modals-hub:80 genre_amount(title)"
+   ]
+  },
+  {
    "id": "5b772b7bfd",
    "text": "Shuffle",
    "at": [
@@ -10904,7 +11060,7 @@
    "id": "5c78bc6aa8",
    "text": "Remove key zone",
    "at": [
-    "libraries/ui-modals-hub:254 p_btn(tip)"
+    "libraries/ui-modals-hub:172 p_btn(tip)"
    ]
   },
   {
@@ -10936,6 +11092,13 @@
     "studios/acid-line:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "5cb2fc2612",
+   "text": "INSTRUMENTS",
+   "at": [
+    "libraries/ui-modals-hub:74 genre_pick(title)"
+   ]
   },
   {
    "id": "5cbb04b396",
@@ -10977,6 +11140,13 @@
    "text": "Balanced studio controls",
    "at": [
     "libraries/ui-modals-a:151 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "5d0380d8ce",
+   "text": "Key, scale and tuning",
+   "at": [
+    "libraries/ui-tl-head:40 p_menu(tip)"
    ]
   },
   {
@@ -11322,6 +11492,13 @@
    "max": 180
   },
   {
+   "id": "6052f29cfd",
+   "text": "Gloria Patri et Filio | et Spiritui Sancto",
+   "at": [
+    "songs/chant-beat:413 map:text"
+   ]
+  },
+  {
    "id": "605d87f33e",
    "text": "Surreal electro-acoustic hybrid: 7-voice detuned supersaw physically exciting a resonant spruce soundboard.",
    "at": [
@@ -11476,13 +11653,6 @@
    ]
   },
   {
-   "id": "61acdd44fe",
-   "text": "Toggle engraved notation on ARR tracks",
-   "at": [
-    "libraries/ui-tl-head:47 p_btn(tip)"
-   ]
-  },
-  {
    "id": "61ad50a9b9",
    "text": "Target",
    "at": [
@@ -11615,6 +11785,13 @@
    "text": "Build a 4-chord progression",
    "at": [
     "studios/pocket-canvas:64 sdk_step(goal)"
+   ]
+  },
+  {
+   "id": "62abc4b478",
+   "text": "bass",
+   "at": [
+    "songs/chant-beat:423 map:added"
    ]
   },
   {
@@ -11982,13 +12159,6 @@
     "effects/patch-tremolo:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "65880696a3",
-   "text": "Apply aging chain",
-   "at": [
-    "libraries/ui-modals-hub:124 p_btn(tip)"
-   ]
   },
   {
    "id": "658eb3abc3",
@@ -12453,6 +12623,13 @@
    ]
   },
   {
+   "id": "69000342ac",
+   "text": "Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte",
+   "at": [
+    "songs/chant-beat:412 map:text"
+   ]
+  },
+  {
    "id": "6920e4532c",
    "text": "GM Drum Kit (Ch 10)",
    "at": [
@@ -12479,6 +12656,13 @@
    "text": "Listen for separate lines. The engine does not yet enforce a fugal exposition",
    "at": [
     "genres/fugue:34 notes(text)"
+   ]
+  },
+  {
+   "id": "696af1e4d3",
+   "text": "Full score",
+   "at": [
+    "libraries/ui-tl-head:48 p_btn(tip)"
    ]
   },
   {
@@ -12785,13 +12969,6 @@
    ]
   },
   {
-   "id": "6bd914fb53",
-   "text": " in the Manual",
-   "at": [
-    "libraries/ui-modals-hub:137 p_btn(tip)"
-   ]
-  },
-  {
    "id": "6bdc6052db",
    "text": "by_lfo: LFO 1 to 4, not ",
    "at": [
@@ -12843,6 +13020,13 @@
     "studios/cabinet:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "6c4f5fc3bc",
+   "text": "The energy at which the keys join. Lower is sooner",
+   "at": [
+    "libraries/ui-modals-hub:78 genre_amount(tip)"
+   ]
   },
   {
    "id": "6c507fa606",
@@ -13826,13 +14010,6 @@
    ]
   },
   {
-   "id": "74852f87b3",
-   "text": "Open interactive tutorial",
-   "at": [
-    "libraries/ui-modals-hub:141 p_btn(tip)"
-   ]
-  },
-  {
    "id": "74adc5789c",
    "text": "Mirror",
    "at": [
@@ -13938,13 +14115,6 @@
    "text": "SWELL",
    "at": [
     "studios/bandstand-live:20 pad_rect(label)"
-   ]
-  },
-  {
-   "id": "7565d0e75e",
-   "text": "curve: breakpoints, as \"0 .5 1\", or a function's name",
-   "at": [
-    "libraries/cube-frames:129 fail"
    ]
   },
   {
@@ -15202,7 +15372,7 @@
    "id": "8129624f7c",
    "text": "Add keyboard split zone",
    "at": [
-    "libraries/ui-modals-hub:267 p_btn(tip)"
+    "libraries/ui-modals-hub:185 p_btn(tip)"
    ]
   },
   {
@@ -15481,7 +15651,8 @@
    "id": "842f6f3d8c",
    "text": "Musette in D",
    "at": [
-    "repertoire/musette:4 map:title"
+    "repertoire/musette:4 map:title",
+    "scores/anon-musette-in-d:119 map:title"
    ]
   },
   {
@@ -15523,13 +15694,6 @@
    ]
   },
   {
-   "id": "8488856a0a",
-   "text": "Install Micro-FX",
-   "at": [
-    "libraries/ui-modals-hub:73 p_btn(tip)"
-   ]
-  },
-  {
    "id": "849d6179c9",
    "text": "SHAPE A, SHAPE B (added to the knobs). Out: OUT A, OUT B. Knobs: FREQ A, FREQ B, SHAPE A, SHAPE B.",
    "at": [
@@ -15540,7 +15704,7 @@
    "id": "84a2cdf7fa",
    "text": "Track actions",
    "at": [
-    "libraries/ui-timeline:44 p_menu(tip)"
+    "libraries/ui-timeline:46 p_menu(tip)"
    ]
   },
   {
@@ -15916,6 +16080,14 @@
    ]
   },
   {
+   "id": "8862ec70df",
+   "text": "I V I I IV I V I vi V I V7 I IV I I",
+   "at": [
+    "songs/choir:7 map:text",
+    "songs/hymn:8 map:text"
+   ]
+  },
+  {
    "id": "88648b65e6",
    "text": "GHOST NOTES",
    "at": [
@@ -15984,7 +16156,7 @@
    "id": "88eaed4be5",
    "text": "Resize active scene patterns to match 1 bar of ",
    "at": [
-    "libraries/ui-modals-e:266 p_btn(tip)"
+    "libraries/ui-modals-e:267 p_btn(tip)"
    ]
   },
   {
@@ -16186,6 +16358,13 @@
    "text": "The kick is low and round, the snare a crack in the middle, the hat a tick up high. A beat is these three taking turns.",
    "at": [
     "studios/ear:20 earstep(recap)"
+   ]
+  },
+  {
+   "id": "8aaee0548e",
+   "text": "drums",
+   "at": [
+    "songs/chant-beat:423 map:added"
    ]
   },
   {
@@ -16674,6 +16853,13 @@
    "text": "The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the",
    "at": [
     "libraries/west:47 @module about"
+   ]
+  },
+  {
+   "id": "8e49c79b04",
+   "text": "I vi IV V",
+   "at": [
+    "songs/general-midi:8 map:text"
    ]
   },
   {
@@ -17442,7 +17628,120 @@
    "id": "947304e0ca",
    "text": "i VI III VII",
    "at": [
-    "presets/mangles:50 map:text"
+    "presets/mangles:50 map:text",
+    "scores/albeniz-malaguena:17 map:text",
+    "scores/anon-musette-in-d:17 map:text",
+    "scores/anon-polonaise-in-g-minor:17 map:text",
+    "scores/arbeau-belle-qui:18 map:text",
+    "scores/bach-bourree-lute:17 map:text",
+    "scores/bach-contrapunctus-1:17 map:text",
+    "scores/bach-fugue-c:17 map:text",
+    "scores/bach-invention-8:18 map:text",
+    "scores/bach-kommst-du:19 map:text",
+    "scores/bach-menuet-g:17 map:text",
+    "scores/bach-o-haupt:17 map:text",
+    "scores/bach-prelude-c:17 map:text",
+    "scores/bach-prelude-lute:17 map:text",
+    "scores/bach-sarabande-english-suite-no-2:17 map:text",
+    "scores/bach-toccata-fugue:17 map:text",
+    "scores/beach-years-at-the-spring:18 map:text",
+    "scores/beethoven-fur-elise:17 map:text",
+    "scores/beethoven-op18-4-minuet:17 map:text",
+    "scores/beethoven-pathetique-2:18 map:text",
+    "scores/borodin-nocturne:21 map:text",
+    "scores/boulanger-elle-etait:18 map:text",
+    "scores/brahms-intermezzo:18 map:text",
+    "scores/brahms-wiegenlied:17 map:text",
+    "scores/burgmuller-arabesque:17 map:text",
+    "scores/burleigh-go-down-moses:17 map:text",
+    "scores/buxtehude-nun-bitten:18 map:text",
+    "scores/carcassi-etude-7:18 map:text",
+    "scores/chaminade-ete:17 map:text",
+    "scores/chopin-fantaisie-impromptu:22 map:text",
+    "scores/chopin-minute-waltz:19 map:text",
+    "scores/chopin-prelude-4:27 map:text",
+    "scores/chopin-raindrop:18 map:text",
+    "scores/chopin-revolutionary:17 map:text",
+    "scores/clara-er-ist-gekommen:18 map:text",
+    "scores/clara-liebst-du:18 map:text",
+    "scores/coleridge-taylor-when-i-am-dead:18 map:text",
+    "scores/debussy-arabesque-1:18 map:text",
+    "scores/debussy-clair-de-lune:18 map:text",
+    "scores/debussy-mandoline:17 map:text",
+    "scores/dowland-come-again:19 map:text",
+    "scores/dvorak-american-lento:18 map:text",
+    "scores/farrenc-berger:18 map:text",
+    "scores/faure-apres-un-reve:17 map:text",
+    "scores/foster-hard-times:17 map:text",
+    "scores/franck-prelude:18 map:text",
+    "scores/froberger-gigue:17 map:text",
+    "scores/gibbons-silver-swan:18 map:text",
+    "scores/gonzaga-ai-que-broma:17 map:text",
+    "scores/greensleeves:17 map:text",
+    "scores/grieg-anitra:17 map:text",
+    "scores/grieg-mountain-king:18 map:text",
+    "scores/grieg-troldhaugen:18 map:text",
+    "scores/gunn-teetotal:17 map:text",
+    "scores/handel-rejouissance:19 map:text",
+    "scores/haydn-emperor-2:18 map:text",
+    "scores/haydn-lark-4:18 map:text",
+    "scores/hensel-schwanenlied:20 map:text",
+    "scores/janequin-oyseaux:18 map:text",
+    "scores/joplin-bethena:17 map:text",
+    "scores/joplin-entertainer:17 map:text",
+    "scores/joplin-maple-leaf-rag:17 map:text",
+    "scores/joplin-solace:18 map:text",
+    "scores/josquin-el-grillo:19 map:text",
+    "scores/kappore:18 map:text",
+    "scores/knize-monferrina:17 map:text",
+    "scores/mayer-scherzo:21 map:text",
+    "scores/mendelssohn-gondola:17 map:text",
+    "scores/milan-pavan:17 map:text",
+    "scores/mozart-alla-turca:18 map:text",
+    "scores/mozart-fantasy-d-minor:22 map:text",
+    "scores/mozart-horn-duet:19 map:text",
+    "scores/mozart-k421-minuet:17 map:text",
+    "scores/mozart-nachtmusik:18 map:text",
+    "scores/new-britain:18 map:text",
+    "scores/old-hundredth:18 map:text",
+    "scores/praetorius-es-ist-ein-ros:19 map:text",
+    "scores/rameau-sauvages:17 map:text",
+    "scores/rameau-tambourin:17 map:text",
+    "scores/saint-georges-rondeau:17 map:text",
+    "scores/saint-saens-romance:18 map:text",
+    "scores/sakura-miyotote:18 map:text",
+    "scores/sanz-preludio:17 map:text",
+    "scores/satie-gymnopedie-1:18 map:text",
+    "scores/satie-gymnopedie-3:17 map:text",
+    "scores/satie-je-te-veux:21 map:text",
+    "scores/scarlatti-c-major:18 map:text",
+    "scores/schubert-ave-maria:18 map:text",
+    "scores/schubert-forelle:17 map:text",
+    "scores/schubert-gretchen:17 map:text",
+    "scores/schubert-impromptu-gb:23 map:text",
+    "scores/schubert-leiermann:17 map:text",
+    "scores/schubert-moment-3:17 map:text",
+    "scores/schubert-standchen:17 map:text",
+    "scores/schumann-foreign-lands:18 map:text",
+    "scores/schumann-im-wunderschonen:17 map:text",
+    "scores/schumann-the-wild-rider:17 map:text",
+    "scores/schumann-traumerei:31 map:text",
+    "scores/scriabin-etude:17 map:text",
+    "scores/sor-etude-14:17 map:text",
+    "scores/sousa-stars-and-stripes:18 map:text",
+    "scores/stille-nacht:18 map:text",
+    "scores/tallis-if-ye-love-me:18 map:text",
+    "scores/tarrega-lagrima:18 map:text",
+    "scores/tchaikovsky-andante-cantabile:18 map:text",
+    "scores/tchaikovsky-january:17 map:text",
+    "scores/tchaikovsky-mazurka-in-d-minor:17 map:text",
+    "scores/tchaikovsky-old-french-song:17 map:text",
+    "scores/viardot-havanaise:18 map:text",
+    "songs/band-acid-house:14 map:text",
+    "songs/band-afrobeat:14 map:text",
+    "songs/band-bossa:14 map:text",
+    "songs/band-jazz:14 map:text",
+    "songs/chant-beat:14 map:text"
    ]
   },
   {
@@ -17479,7 +17778,7 @@
    "id": "94fe226f59",
    "text": "Play/pause ",
    "at": [
-    "libraries/ui-modals-hub:224 p_btn(tip)"
+    "libraries/ui-modals-hub:142 p_btn(tip)"
    ]
   },
   {
@@ -18016,6 +18315,13 @@
    ]
   },
   {
+   "id": "999f780577",
+   "text": "Balance, buses and routing",
+   "at": [
+    "libraries/ui-desk-final:94 p_menu(tip)"
+   ]
+  },
+  {
    "id": "99a62a501c",
    "text": "Build a backbeat. Keep the opening spare and listen for the lift when the guitar enters.",
    "at": [
@@ -18280,6 +18586,13 @@
    ]
   },
   {
+   "id": "9c44effb4a",
+   "text": "Draw its energy and build a song",
+   "at": [
+    "libraries/ui-modals-hub:30 p_btn(tip)"
+   ]
+  },
+  {
    "id": "9c6262d405",
    "text": "Repeat a backbeat for three bars. In bar four, play at least four hits across snare and toms on beats three and four.",
    "at": [
@@ -18338,6 +18651,13 @@
    ]
   },
   {
+   "id": "9cba44ccdc",
+   "text": "KEYS COME IN AT",
+   "at": [
+    "libraries/ui-modals-hub:78 genre_amount(title)"
+   ]
+  },
+  {
    "id": "9cfd13c887",
    "text": "Every note is the root for now. Where the notes fall matters more than which notes they are.",
    "at": [
@@ -18356,6 +18676,13 @@
    "text": "A tape loop is a few inches joined end to end. Anything said over and over turns into music.",
    "at": [
     "studios/tape:46 tapestep(recap)"
+   ]
+  },
+  {
+   "id": "9d12a7fd83",
+   "text": "i7 VI7 VII7 v7",
+   "at": [
+    "songs/river:7 map:text"
    ]
   },
   {
@@ -18682,13 +19009,6 @@
    ]
   },
   {
-   "id": "9f857f5838",
-   "text": "Apply ",
-   "at": [
-    "libraries/ui-modals-hub:128 p_btn(tip)"
-   ]
-  },
-  {
    "id": "9f91b9b788",
    "text": "A recording on tape is a thing you can hold. Everything in this studio is done to that strip.",
    "at": [
@@ -18716,7 +19036,7 @@
    "at": [
     "libraries/ui-desk-strips:31 p_btn(tip)",
     "libraries/ui-modals-b:210 p_btn(tip)",
-    "libraries/ui-timeline:42 p_btn(tip)",
+    "libraries/ui-timeline:44 p_btn(tip)",
     "studios/acid:17 stepbutton(label)",
     "studios/pulse:16 stepbutton(label)"
    ]
@@ -19054,13 +19374,6 @@
    ]
   },
   {
-   "id": "a291c84f01",
-   "text": "Load song",
-   "at": [
-    "libraries/ui-modals-hub:19 p_btn(tip)"
-   ]
-  },
-  {
    "id": "a29213b716",
    "text": "Cab Sim patch",
    "at": [
@@ -19253,13 +19566,6 @@
    "text": "There is no ",
    "at": [
     "libraries/parts:397 fail"
-   ]
-  },
-  {
-   "id": "a3f0eaab1a",
-   "text": "Unified SPL IDE: Modules (Studios, Songs, Genres, Learn, Racks, Samples, Manual) & System Browser",
-   "at": [
-    "libraries/ui-tl-head:49 p_btn(tip)"
    ]
   },
   {
@@ -20331,7 +20637,7 @@
    "id": "ada5269757",
    "text": "Stop loop",
    "at": [
-    "libraries/ui-modals-hub:193 p_btn(tip)"
+    "libraries/ui-modals-hub:111 p_btn(tip)"
    ]
   },
   {
@@ -20690,13 +20996,6 @@
    ]
   },
   {
-   "id": "b035e38870",
-   "text": "Inspect piece",
-   "at": [
-    "libraries/ui-modals-hub:93 p_btn(tip)"
-   ]
-  },
-  {
    "id": "b03d146f58",
    "text": "ACID JAM: ",
    "at": [
@@ -21015,13 +21314,6 @@
     "effects/patch-escalator:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "b37ed90ee2",
-   "text": "Close Hub",
-   "at": [
-    "libraries/ui-modals-hub:167 p_btn(tip)"
-   ]
   },
   {
    "id": "b381c01e8c",
@@ -21524,7 +21816,7 @@
    "id": "b6a3c507fa",
    "text": "Cue ",
    "at": [
-    "libraries/ui-modals-hub:225 p_btn(tip)"
+    "libraries/ui-modals-hub:143 p_btn(tip)"
    ]
   },
   {
@@ -21653,6 +21945,13 @@
    "text": "One note per beat.",
    "at": [
     "tutorials/minuet:52 map:touch"
+   ]
+  },
+  {
+   "id": "b7e8511f18",
+   "text": "The energy at which the drums join. Lower is sooner",
+   "at": [
+    "libraries/ui-modals-hub:79 genre_amount(tip)"
    ]
   },
   {
@@ -21951,13 +22250,6 @@
    ]
   },
   {
-   "id": "baa5503537",
-   "text": "Close preview",
-   "at": [
-    "libraries/ui-modals-hub:155 p_btn(tip)"
-   ]
-  },
-  {
    "id": "bad44fe625",
    "text": "Generation Loss",
    "at": [
@@ -22077,6 +22369,13 @@
    ]
   },
   {
+   "id": "bbc0aaea18",
+   "text": "Change the look",
+   "at": [
+    "libraries/ui-tl-head:51 p_btn(tip)"
+   ]
+  },
+  {
    "id": "bbc3d68b7b",
    "text": "Give a bass line a voice with slides, accents and a moving filter.",
    "at": [
@@ -22138,7 +22437,7 @@
    "id": "bc12128bcc",
    "text": "MIDI Key Zones",
    "at": [
-    "libraries/ui-modals-hub:276 p_btn(tip)"
+    "libraries/ui-modals-hub:194 p_btn(tip)"
    ]
   },
   {
@@ -22333,7 +22632,7 @@
    "id": "be8d5bfde5",
    "text": ": a frame, a wave's name (\"saw\") or a function's name, not ",
    "at": [
-    "libraries/cube-frames:186 fail"
+    "libraries/cube-frames:190 fail"
    ]
   },
   {
@@ -22781,17 +23080,17 @@
    ]
   },
   {
+   "id": "c1e4100e7d",
+   "text": "Keep this genre",
+   "at": [
+    "libraries/ui-modals-hub:83 p_btn(tip)"
+   ]
+  },
+  {
    "id": "c1e9f26f23",
    "text": "cube: the sides are a list of one to three numbers, as [4, 4, 2]",
    "at": [
     "libraries/cube:94 fail"
-   ]
-  },
-  {
-   "id": "c209b64948",
-   "text": "Enable Archive.org & switch active track to SND",
-   "at": [
-    "libraries/ui-modals-hub:31 p_btn(tip)"
    ]
   },
   {
@@ -23132,7 +23431,7 @@
    "id": "c506ce2d05",
    "text": "Record / overdub loop",
    "at": [
-    "libraries/ui-modals-hub:191 p_btn(tip)"
+    "libraries/ui-modals-hub:109 p_btn(tip)"
    ]
   },
   {
@@ -23435,6 +23734,13 @@
    ]
   },
   {
+   "id": "c8b5635bf7",
+   "text": "Give the open song this genre's tempo and scale",
+   "at": [
+    "libraries/ui-modals-hub:31 p_btn(tip)"
+   ]
+  },
+  {
    "id": "c8bfefc2a7",
    "text": "Cabinet 15",
    "at": [
@@ -23610,13 +23916,6 @@
    "text": "How hard the lips close: smooth to brassy",
    "at": [
     "instruments/tromborgan:15 control(tip)"
-   ]
-  },
-  {
-   "id": "ca23c33034",
-   "text": "Export, Optical Floppy & Patchbay",
-   "at": [
-    "libraries/ui-desk-final:94 p_menu(tip)"
    ]
   },
   {
@@ -23825,6 +24124,13 @@
    ]
   },
   {
+   "id": "cbf77a64d4",
+   "text": "Show the keyboard",
+   "at": [
+    "libraries/ui-tl-head:50 p_btn(tip)"
+   ]
+  },
+  {
    "id": "cbfd89b546",
    "text": "The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high",
    "at": [
@@ -23838,6 +24144,13 @@
     "backdrops/12-stadium:3 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "cc1b424ce4",
+   "text": "Open, save, compose and perform",
+   "at": [
+    "libraries/ui-tl-head:41 p_menu(tip)"
+   ]
   },
   {
    "id": "cc29561cb5",
@@ -23975,7 +24288,7 @@
    "id": "ccbf0a2fc3",
    "text": "Cycle MIDI channel",
    "at": [
-    "libraries/ui-modals-hub:253 p_btn(tip)"
+    "libraries/ui-modals-hub:171 p_btn(tip)"
    ]
   },
   {
@@ -24035,13 +24348,6 @@
    "text": " starts at ",
    "at": [
     "libraries/parts:473 fail"
-   ]
-  },
-  {
-   "id": "cd1331f769",
-   "text": "Use custom genre",
-   "at": [
-    "libraries/ui-modals-hub:117 p_btn(tip)"
    ]
   },
   {
@@ -24331,7 +24637,8 @@
    "id": "cfc3bd36aa",
    "text": "The Wild Rider",
    "at": [
-    "repertoire/wild-rider:3 map:title"
+    "repertoire/wild-rider:3 map:title",
+    "scores/schumann-the-wild-rider:165 map:title"
    ]
   },
   {
@@ -24375,13 +24682,6 @@
    "text": "Hear the complex oscillator",
    "at": [
     "studios/west-200:23 step(goal)"
-   ]
-  },
-  {
-   "id": "d01d3d0426",
-   "text": "Open studio",
-   "at": [
-    "libraries/ui-modals-hub:85 p_btn(tip)"
    ]
   },
   {
@@ -24927,13 +25227,6 @@
    ]
   },
   {
-   "id": "d42a4d3cb4",
-   "text": "CPU & Silicon monitor",
-   "at": [
-    "libraries/ui-tl-head:52 p_btn(tip)"
-   ]
-  },
-  {
    "id": "d4401fbf83",
    "text": "WEST 208 SEQ",
    "at": [
@@ -25295,6 +25588,20 @@
    ]
   },
   {
+   "id": "d77ba39cee",
+   "text": "FAMILY",
+   "at": [
+    "libraries/ui-modals-hub:71 genre_pick(title)"
+   ]
+  },
+  {
+   "id": "d77dadaa52",
+   "text": "Beats a minute",
+   "at": [
+    "libraries/ui-modals-hub:77 genre_amount(tip)"
+   ]
+  },
+  {
    "id": "d77ea13296",
    "text": "Chopper",
    "at": [
@@ -25426,13 +25733,6 @@
    "text": "Pipe mouth offset and chiff",
    "at": [
     "libraries/gm-bank:313 control(tip)"
-   ]
-  },
-  {
-   "id": "d835f36680",
-   "text": "Toggle playable keyboard",
-   "at": [
-    "libraries/ui-tl-head:50 p_btn(tip)"
    ]
   },
   {
@@ -25751,7 +26051,7 @@
    "id": "db15cd3313",
    "text": "Toggle live mic input",
    "at": [
-    "libraries/ui-modals-hub:196 p_btn(tip)"
+    "libraries/ui-modals-hub:114 p_btn(tip)"
    ]
   },
   {
@@ -26233,13 +26533,6 @@
    "max": 140
   },
   {
-   "id": "de8ccb7fa9",
-   "text": "Show all CDs",
-   "at": [
-    "libraries/ui-modals-hub:41 p_btn(tip)"
-   ]
-  },
-  {
    "id": "de9191fd19",
    "text": "A few cents apart, the oscillators drift in and out of phase. That slow beating is the fat cabinet sound.",
    "at": [
@@ -26367,13 +26660,6 @@
    "text": "Thirds, sixths and octaves are at rest. Seconds, fourths and sevenths pull.",
    "at": [
     "studios/fux:18 map:recap"
-   ]
-  },
-  {
-   "id": "df4c14b1bf",
-   "text": "Add picture scene to Video track",
-   "at": [
-    "libraries/ui-modals-hub:97 p_btn(tip)"
    ]
   },
   {
@@ -26723,7 +27009,8 @@
    "id": "e2a66d90ee",
    "text": "Sarabande, English Suite No. 2",
    "at": [
-    "repertoire/sarabande:3 map:title"
+    "repertoire/sarabande:3 map:title",
+    "scores/bach-sarabande-english-suite-no-2:163 map:title"
    ]
   },
   {
@@ -27006,13 +27293,6 @@
    "max": 180
   },
   {
-   "id": "e591b4500d",
-   "text": "Browse CD ",
-   "at": [
-    "libraries/ui-modals-hub:44 p_btn(tip)"
-   ]
-  },
-  {
    "id": "e5aaeaac2e",
    "text": "Radius",
    "at": [
@@ -27198,13 +27478,6 @@
    ]
   },
   {
-   "id": "e755e58b1b",
-   "text": "Read ",
-   "at": [
-    "libraries/ui-modals-hub:137 p_btn(tip)"
-   ]
-  },
-  {
    "id": "e75b653896",
    "text": "1980s Broadcast",
    "at": [
@@ -27255,6 +27528,13 @@
    "text": "Add Density lane",
    "at": [
     "libraries/ui-modals-d:210 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "e7f5acad88",
+   "text": "TEMPO",
+   "at": [
+    "libraries/ui-modals-hub:77 genre_amount(title)"
    ]
   },
   {
@@ -27321,6 +27601,13 @@
    "text": "Edit song-wide tuning",
    "at": [
     "libraries/ui-modals-a:101 p_btn(tip)"
+   ]
+  },
+  {
+   "id": "e8f8d9c489",
+   "text": "Processor load",
+   "at": [
+    "libraries/ui-tl-head:52 p_btn(tip)"
    ]
   },
   {
@@ -27403,13 +27690,6 @@
    ]
   },
   {
-   "id": "e9efb72dd0",
-   "text": "Full Score & ABC editor",
-   "at": [
-    "libraries/ui-tl-head:48 p_btn(tip)"
-   ]
-  },
-  {
    "id": "e9f0da40e3",
    "text": "Brass blade stiffness",
    "at": [
@@ -27465,6 +27745,7 @@
    "id": "ea4a371e85",
    "text": "DUB",
    "at": [
+    "songs/chant-beat:423 map:added",
     "studios/perform-desk:25 pad_rect(label)"
    ]
   },
@@ -27612,7 +27893,6 @@
    "id": "eb7dc58621",
    "text": "Audition ",
    "at": [
-    "libraries/ui-modals-hub:58 p_btn(tip)",
     "libraries/ui-track-mix:243 p_btn(tip)"
    ]
   },
@@ -27713,6 +27993,13 @@
    "at": [
     "libraries/parts:95 fail",
     "libraries/parts:463 fail"
+   ]
+  },
+  {
+   "id": "ec78a59b92",
+   "text": "Salve Regina mater misericordiae",
+   "at": [
+    "songs/chant-beat:407 map:text"
    ]
   },
   {
@@ -28208,13 +28495,6 @@
    "max": 80
   },
   {
-   "id": "f08d4db5d0",
-   "text": "Toggle Archive.org samples",
-   "at": [
-    "libraries/ui-modals-hub:30 p_btn(tip)"
-   ]
-  },
-  {
    "id": "f092863561",
    "text": "Try playing the next root an eighth or a sixteenth early. Hold it across the bar line. This is an anticipation.",
    "at": [
@@ -28233,6 +28513,13 @@
    "text": "SLIDE",
    "at": [
     "tutorials/acid:110 map:touch"
+   ]
+  },
+  {
+   "id": "f0c8dd204f",
+   "text": "Songs, sounds, rooms, lessons, and the scripts behind them",
+   "at": [
+    "libraries/ui-tl-head:49 p_btn(tip)"
    ]
   },
   {
@@ -28587,14 +28874,14 @@
    "id": "f3e7619dec",
    "text": "Clear loop",
    "at": [
-    "libraries/ui-modals-hub:195 p_btn(tip)"
+    "libraries/ui-modals-hub:113 p_btn(tip)"
    ]
   },
   {
    "id": "f40e8f37b2",
    "text": "Sync BPM to other deck",
    "at": [
-    "libraries/ui-modals-hub:226 p_btn(tip)"
+    "libraries/ui-modals-hub:144 p_btn(tip)"
    ]
   },
   {
@@ -29521,6 +29808,13 @@
    ]
   },
   {
+   "id": "fb84bc4eed",
+   "text": "Close the genre editor",
+   "at": [
+    "libraries/ui-modals-hub:62 p_btn(tip)"
+   ]
+  },
+  {
    "id": "fb8e4d5ebd",
    "text": "Genre & Vibe",
    "at": [
@@ -29553,13 +29847,6 @@
    "text": "The plectrum, soft leather to hard quill",
    "at": [
     "instruments/plucked-string:10 control(tip)"
-   ]
-  },
-  {
-   "id": "fbb2e35baf",
-   "text": "Compose, Scenes & Optical Floppy",
-   "at": [
-    "libraries/ui-tl-head:41 p_menu(tip)"
    ]
   },
   {
@@ -29868,6 +30155,13 @@
    ]
   },
   {
+   "id": "fe40c72dfd",
+   "text": "DRUMS COME IN AT",
+   "at": [
+    "libraries/ui-modals-hub:79 genre_amount(title)"
+   ]
+  },
+  {
    "id": "fe4f28678c",
    "text": "Repeat one beat",
    "at": [
@@ -29901,6 +30195,13 @@
    "text": "HORNS AND BREATH",
    "at": [
     "studios/horns:7 map:title"
+   ]
+  },
+  {
+   "id": "feb00fb514",
+   "text": "Staff, score, library, keyboard, look and processor load",
+   "at": [
+    "libraries/ui-tl-head:35 p_menu(tip)"
    ]
   },
   {
@@ -29951,7 +30252,7 @@
    "id": "ff3ffbe4c8",
    "text": "Play loop",
    "at": [
-    "libraries/ui-modals-hub:192 p_btn(tip)"
+    "libraries/ui-modals-hub:110 p_btn(tip)"
    ]
   },
   {

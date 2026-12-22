@@ -179,7 +179,7 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   if (issue) fail('line '+issue.line+' — '+issue.error);
   for (const lib of parsed.uses) imports.push({ lib, fail });
   // The genre and preset builders own their display order and compiled data.
-  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire') continue; // (repertoire: the studies, tools/genres.js reads them)
+  if (kind === 'genres' || kind === 'presets' || kind === 'repertoire' || kind === 'scores') continue; // (repertoire: the studies, tools/genres.js reads them; scores: tools/import_midi.mjs writes and lists them)
   // Alternate graph implementations live beside the direct mangle formulas.
   if (kind === 'mangles' && parts.length === 3 && parts[1] === 'patched') continue;
   if (parts.length < 2 || parts.length > 3 || !folders.includes(kind)) { fail('Choose a folder in ui/spl/README.md'); continue; }
@@ -193,7 +193,8 @@ for (const path of [...programs, ...dataFiles.keys(), ...viewFiles.keys()].sort(
   // The host's own libraries: the Studio's screens (ui-NAME) and the instrument banks. Scripts may use them, but they are
   // not offered in the editor (it holds 20000 characters), so they may be longer than it.
   const hosted = kind === 'libraries' && (name.startsWith('ui-') || name.startsWith('gm-bank') || name === 'universal-gm');
-  if (!hosted && source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
+  // (a song is as long as its music: it is edited in the Studio's SYS, which holds any length)
+  if (!hosted && kind !== 'songs' && source.length > 20000) fail('Script exceeds the editor limit of 20000 characters');
   if (kind === 'libraries' && (name.length > 32 || parsed.prog.length)) fail('A library needs a name of at most 32 characters and only functions and imports');
   // A library's modules for a rack's ADD MODULE menu: "# @module TITLE NUMBERS" over the def that makes one, its
   // comment the module's description (libraries/modular/east.spl)

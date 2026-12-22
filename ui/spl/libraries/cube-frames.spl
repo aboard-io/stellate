@@ -105,7 +105,7 @@ def harmonics(levels)
   return cube_scaled(out)
 end
 
-# a frame (a kernel's curve) from breakpoints "0 .2 .8 1", spread evenly and joined by straight lines, or from a
+# a frame (a kernel's curve) from breakpoints [0, .2, .8, 1], spread evenly and joined by straight lines, or from a
 # function of T (0 to 1 across the frame) given by its name
 def curve(spec)
   let out = []
@@ -120,13 +120,17 @@ def curve(spec)
     return out
   end
   let pts = []
-  for w in split(trim(str(spec)), " ")
-    if w != ""
-      push(pts, num(w))
+  if type(spec) == "list"
+    pts = spec
+  else
+    for w in split(trim(str(spec)), " ")
+      if w != ""
+        push(pts, num(w))
+      end
     end
   end
   if len(pts) == 0
-    fail "curve: breakpoints, as \"0 .5 1\", or a function's name"
+    fail "curve: breakpoints, as [0, .5, 1], or a function's name"
   end
   if len(pts) == 1
     return list(256, pts[0])

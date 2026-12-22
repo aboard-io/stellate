@@ -1,0 +1,428 @@
+# CHANT + BEAT: 76 BPM, G DORIAN, 4 tracks, 24 bars
+# GREGORIAN chant over a drone, with a TRIP HOP drummer and a DUB bass added.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "CHANT + BEAT", bpm: 76, key: 7, scale: "DORIAN", machine: {dsp: "C"},
+  mix: {gain: 3.75, monoHz: 95, glue: 24, tape: 15},
+  fx: [
+    {type: "TAPE ECHO", p: [50, 47, 60, 75], ret: 45, sync: 1, div: 2, feed: 30},
+    {type: "SHIMMER", p: [70, 50, 50, 60], ret: 40, sync: 0},
+    {type: "HALL", p: [100, 35, 45, 95], ret: 90, sync: 0},
+  ],
+  id: "demo-chant-beat", prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", home: {deg: "i", q: "MIN", inv: 0, beats: 4}, name: "INTONATION",
+    chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {id: "s1", name: "INTONATION", color: "GREEN", pats: [-1, 0, 0, 0], prog: "p1"},
+  {id: "s2", name: "ANTIPHON 1", color: "GREEN", pats: [0, -1, 1, 1], prog: "p1"},
+  {id: "s3", name: "PSALM 1", color: "GREEN", pats: [-1, 1, 0, 0], prog: "p1"},
+  {id: "s4", name: "ANTIPHON 2", color: "GREEN", pats: [1, -1, 1, 1], prog: "p1"},
+  {id: "s5", name: "PSALM 2", color: "GREEN", pats: [-1, 2, 0, 0], prog: "p1"},
+  {id: "s6", name: "ANTIPHON 3", color: "GREEN", pats: [2, -1, 1, 1], prog: "p1"},
+  {id: "s7", name: "DOXOLOGY", color: "GREEN", pats: [-1, 3, 0, 0], prog: "p1"},
+  {id: "s8", name: "AMEN", color: "GREEN", pats: [3, 4, 2, 2], prog: "p1"},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 3}, # INTONATION
+  {scene: "s2", bars: 3}, # ANTIPHON 1
+  {scene: "s3", bars: 4}, # PSALM 1
+  {scene: "s4", bars: 3}, # ANTIPHON 2
+  {scene: "s5", bars: 4}, # PSALM 2
+  {scene: "s6", bars: 3}, # ANTIPHON 3
+  {scene: "s7", bars: 3}, # DOXOLOGY
+  {scene: "s8", bars: 1}, # AMEN
+]
+
+# ---- 1 SCHOLA
+let schola = {
+  name: "SCHOLA", mode: "MONO", color: "YELLOW", level: 63.9, pan: -35, sends: [0, 20, 100], role: "PAD",
+  sound: "SCHOLA", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70.3, highF: 90},
+  lang: "LA",
+}
+schola.patterns = [
+  {name: "ANTIPHON 1", len: 48, notes: [
+    [0, "G3", 3, 94, {w: "sal"}], [2, "F3", 2, 84, {w: "a"}], [3, "G3", 3, 84, {w: "a"}],
+    [5, "A#3", 4, 84, {w: "ve"}], [8, "A3", 3, 94, {w: "re"}], [10, "A#3", 2, 84, {w: "e"}],
+    [11, "C4", 3, 84, {w: "e"}], [13, "C4", 3, 84, {w: "gi"}], [15, "D4", 4, 84, {w: "na"}],
+    [18, "E4", 3, 94, {w: "ma"}], [20, "D4", 2, 84, {w: "a"}], [21, "E4", 3, 84, {w: "a"}],
+    [23, "D4", 4, 84, {w: "ter"}], [26, "C4", 3, 84, {w: "mi"}], [28, "C4", 2, 84, {w: "se"}],
+    [29, "D4", 2, 84, {w: "e"}], [30, "A#3", 3, 84, {w: "ri"}],
+    [32, "A3", 3, 94, {w: "cor"}], [34, "A#3", 2, 84, {w: "o"}], [35, "A3", 3, 84, {w: "o"}],
+    [37, "F3", 3, 84, {w: "di"}], [39, "F3", 3, 84, {w: "ae"}], [41, "G3", 6, 84, {w: "a"}],
+  ]},
+  {name: "ANTIPHON 2", len: 48, notes: [
+    [0, "G3", 3, 94, {w: "vi"}], [2, "A3", 2, 84, {w: "i"}], [3, "G3", 3, 84, {w: "i"}],
+    [5, "A#3", 2, 84, {w: "ta"}], [6, "A3", 2, 84, {w: "a"}], [7, "A#3", 3, 94, {w: "dul"}],
+    [9, "C4", 2, 84, {w: "u"}], [10, "D4", 3, 84, {w: "u"}], [12, "D4", 3, 84, {w: "ce"}],
+    [14, "D4", 4, 84, {w: "do"}],
+    [17, "D4", 4, 84, {w: "et"}], [20, "D4", 4, 84, {w: "spes"}], [23, "A#3", 3, 94, {w: "nos"}],
+    [25, "C4", 2, 84, {w: "o"}], [26, "A#3", 3, 84, {w: "o"}], [28, "G3", 4, 84, {w: "tra"}],
+    [31, "A3", 3, 94, {w: "sal"}],
+    [33, "A#3", 2, 84, {w: "a"}], [34, "A3", 3, 84, {w: "a"}], [36, "G3", 6, 84, {w: "ve"}],
+  ]},
+  {name: "ANTIPHON 3", len: 48, notes: [
+    [0, "G3", 4, 84, {w: "o"}], [3, "A#3", 3, 94, {w: "cle"}], [5, "C4", 3, 84, {w: "e"}],
+    [7, "C4", 2, 84, {w: "mens"}], [8, "D4", 2, 84, {w: "e"}], [9, "D4", 4, 84, {w: "o"}],
+    [12, "A#3", 3, 94, {w: "pi"}], [14, "C4", 2, 84, {w: "i"}], [15, "D4", 3, 84, {w: "i"}],
+    [17, "D4", 4, 84, {w: "a"}], [20, "D4", 2, 84, {w: "o"}], [21, "E4", 2, 84, {w: "o"}],
+    [22, "D4", 3, 94, {w: "dul"}], [24, "E4", 2, 84, {w: "u"}], [25, "D4", 3, 84, {w: "u"}],
+    [27, "D4", 2, 84, {w: "cis"}], [28, "E4", 2, 84, {w: "i"}], [29, "C4", 3, 94, {w: "vir"}],
+    [31, "D4", 3, 84, {w: "i"}],
+    [33, "A#3", 4, 84, {w: "go"}], [36, "A3", 3, 94, {w: "ma"}], [38, "A#3", 3, 84, {w: "a"}],
+    [40, "G3", 3, 84, {w: "ri"}], [42, "G3", 6, 84, {w: "a"}],
+  ]},
+  {name: "AMEN", len: 16, notes: [
+    [0, "A#3", 3, 84, {w: "a"}], [2, "C4", 2, 84, {w: "a"}], [3, "A#3", 2, 84, {w: "a"}],
+    [4, "A3", 3, 84, {w: "a"}], [6, "A3", 3, 84, {w: "men"}], [8, "G3", 8, 84, {w: "en"}],
+  ]},
+]
+
+# ---- 2 CANTOR
+let cantor = {
+  name: "CANTOR", mode: "MONO", color: "GREEN", level: 100, sends: [0, 20, 100],
+  inserts: [{type: "COMPRESSOR", p: [58, 30, 40, 50], steps: 65535, mix: 100, on: 1}], role: "VOICE",
+  sound: "CANTOR", eq: {on: 1, low: 64, lowF: 64, mid: 68.2, midF: 93, midQ: 51, high: 76.6, highF: 101.9},
+  lang: "LA",
+}
+cantor.patterns = [
+  {name: "INTONATION", len: 48, notes: [
+    [0, "G3", 3, 88, {w: "sal"}], [2, "F3", 2, 78, {w: "a"}], [3, "G3", 3, 78, {w: "a"}],
+    [5, "A#3", 4, 78, {w: "ve"}], [8, "A3", 3, 88, {w: "re"}], [10, "A#3", 2, 78, {w: "e"}],
+    [11, "C4", 3, 78, {w: "e"}], [13, "C4", 3, 78, {w: "gi"}], [15, "D4", 4, 78, {w: "na"}],
+    [18, "E4", 3, 88, {w: "ma"}], [20, "D4", 2, 78, {w: "a"}], [21, "E4", 3, 78, {w: "a"}],
+    [23, "D4", 4, 78, {w: "ter"}], [26, "C4", 3, 78, {w: "mi"}], [28, "C4", 2, 78, {w: "se"}],
+    [29, "D4", 2, 78, {w: "e"}], [30, "A#3", 3, 78, {w: "ri"}],
+    [32, "A3", 3, 88, {w: "cor"}], [34, "A#3", 2, 78, {w: "o"}], [35, "A3", 3, 78, {w: "o"}],
+    [37, "F3", 3, 78, {w: "di"}], [39, "F3", 3, 78, {w: "ae"}], [41, "G3", 6, 78, {w: "a"}],
+  ]},
+  {name: "PSALM 1", len: 64, notes: [
+    [0, "A#3", 3, 78, {w: "ad"}], [2, "C4", 2, 78, {w: "te"}], [3, "D4", 2, 78, {w: "e"}],
+    [4, "D4", 3, 88, {w: "cla"}], [6, "D4", 3, 78, {w: "ma"}], [8, "D4", 3, 78, {w: "mus"}],
+    [10, "D4", 3, 88, {w: "ex"}], [12, "D4", 3, 78, {w: "su"}], [14, "D4", 3, 78, {w: "les"}],
+    [16, "D4", 3, 88, {w: "fi"}], [18, "D4", 3, 78, {w: "li"}], [20, "D4", 3, 78, {w: "i"}],
+    [22, "E4", 3, 88, {w: "he"}], [24, "D4", 4, 78, {w: "vae"}], [30, "D4", 3, 78, {w: "ad"}],
+    [32, "D4", 3, 78, {w: "te"}], [34, "D4", 3, 78, {w: "sus"}], [36, "D4", 3, 88, {w: "pi"}],
+    [38, "D4", 3, 78, {w: "ra"}], [40, "D4", 3, 78, {w: "mus"}], [42, "D4", 3, 78, {w: "ge"}],
+    [44, "D4", 3, 88, {w: "men"}], [46, "C4", 3, 78, {w: "tes"}],
+    [48, "A#3", 3, 78, {w: "et"}], [50, "A3", 3, 88, {w: "flen"}], [52, "G3", 2, 78, {w: "e"}],
+    [53, "G3", 6, 78, {w: "tes"}],
+  ]},
+  {name: "PSALM 2", len: 64, notes: [
+    [0, "A#3", 3, 88, {w: "ei"}], [2, "C4", 2, 78, {w: "a"}], [3, "D4", 2, 78, {w: "a"}],
+    [4, "D4", 3, 88, {w: "er"}], [6, "D4", 3, 78, {w: "go"}], [8, "D4", 3, 78, {w: "ad"}],
+    [10, "D4", 3, 88, {w: "vo"}], [12, "D4", 3, 78, {w: "ca"}], [14, "D4", 3, 78, {w: "ta"}],
+    [16, "E4", 3, 88, {w: "nos"}], [18, "D4", 4, 78, {w: "tra"}], [24, "D4", 3, 88, {w: "il"}],
+    [26, "D4", 3, 78, {w: "los"}], [28, "D4", 3, 88, {w: "tu"}], [30, "D4", 3, 78, {w: "os"}],
+    [32, "D4", 3, 78, {w: "mi"}], [34, "D4", 3, 78, {w: "se"}], [36, "D4", 3, 78, {w: "ri"}],
+    [38, "D4", 3, 88, {w: "cor"}], [40, "D4", 3, 78, {w: "des"}], [42, "D4", 3, 88, {w: "o"}],
+    [44, "D4", 3, 78, {w: "cu"}], [46, "D4", 3, 78, {w: "los"}],
+    [48, "D4", 3, 78, {w: "ad"}], [50, "C4", 3, 78, {w: "nos"}], [52, "A#3", 3, 78, {w: "con"}],
+    [54, "A3", 3, 88, {w: "ver"}], [56, "G3", 2, 78, {w: "e"}], [57, "G3", 6, 78, {w: "te"}],
+  ]},
+  {name: "DOXOLOGY", len: 48, notes: [
+    [0, "A#3", 3, 88, {w: "glo"}], [2, "C4", 2, 78, {w: "ri"}], [3, "D4", 2, 78, {w: "i"}],
+    [4, "D4", 3, 78, {w: "a"}], [6, "D4", 3, 88, {w: "pa"}], [8, "D4", 3, 78, {w: "tri"}],
+    [10, "D4", 3, 78, {w: "et"}], [12, "D4", 3, 88, {w: "fi"}], [14, "D4", 3, 78, {w: "li"}],
+    [16, "D4", 4, 78, {w: "o"}], [22, "D4", 3, 78, {w: "et"}], [24, "D4", 3, 78, {w: "spi"}],
+    [26, "D4", 3, 88, {w: "ri"}], [28, "C4", 3, 78, {w: "tu"}], [30, "A#3", 3, 78, {w: "i"}],
+    [32, "A3", 3, 88, {w: "sanc"}], [34, "G3", 2, 78, {w: "a"}], [35, "G3", 6, 78, {w: "to"}],
+  ]},
+  {name: "AMEN", len: 16, notes: [
+    [0, "A#3", 3, 76, {w: "a"}], [2, "C4", 2, 76, {w: "a"}], [3, "A#3", 2, 76, {w: "a"}],
+    [4, "A3", 3, 76, {w: "a"}], [6, "A3", 3, 76, {w: "men"}], [8, "G3", 8, 76, {w: "en"}],
+  ]},
+]
+
+# ---- 3 DRUMS
+let drums = {
+  name: "DRUMS", mode: "DRUMS", color: "RED", level: 71.5, sends: [0, 0, 9], human: 18,
+  inserts: [{type: "CRUSHER", p: [70, 50, 30, 60], steps: 65535, mix: 50, on: 1}], role: "DRUMS", sound: "ROOM",
+  eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
+}
+drums.patterns = [
+  {name: "INTONATION", len: 16, notes: [
+    [0, "KICK", 1, 81], [0, "HAT", 1, 81, {o: 4}], [2, "HAT", 1, 66, {o: 4}], [4, "SNARE", 1, 84, {o: 10}],
+    [4, "HAT", 1, 84, {o: 4}], [6, "HAT", 1, 66, {o: 4}], [6, "OPEN HAT", 1, 74],
+    [7, "SNARE", 1, 28, {p: 60, o: 10}], [8, "KICK", 1, 80], [8, "HAT", 1, 80, {o: 4}], [10, "KICK", 1, 67],
+    [10, "HAT", 1, 59, {o: 4}], [12, "SNARE", 1, 86, {o: 10}], [12, "HAT", 1, 86, {o: 4}],
+    [14, "HAT", 1, 63, {o: 4}],
+  ]},
+  {name: "ANTIPHON 1", len: 16, notes: [
+    [0, "KICK", 1, 87], [0, "HAT", 1, 87, {o: 4}], [2, "HAT", 1, 71, {o: 4}], [4, "SNARE", 1, 90, {o: 10}],
+    [4, "HAT", 1, 90, {o: 4}], [6, "HAT", 1, 71, {o: 4}], [6, "OPEN HAT", 1, 79],
+    [7, "SNARE", 1, 28, {p: 60, o: 10}], [8, "KICK", 1, 86], [8, "HAT", 1, 86, {o: 4}], [10, "KICK", 1, 72],
+    [10, "HAT", 1, 64, {o: 4}], [12, "SNARE", 1, 92, {o: 10}], [12, "HAT", 1, 92, {o: 4}],
+    [14, "HAT", 1, 68, {o: 4}],
+  ]},
+  {name: "AMEN", len: 16, notes: [
+    [0, "KICK", 1, 93], [0, "HAT", 1, 93, {o: 4}], [2, "HAT", 1, 75, {o: 4}], [4, "SNARE", 1, 96, {o: 10}],
+    [4, "HAT", 1, 96, {o: 4}], [6, "HAT", 1, 75, {o: 4}], [6, "OPEN HAT", 1, 83],
+    [7, "SNARE", 1, 28, {p: 60, o: 10}], [8, "KICK", 1, 92], [8, "HAT", 1, 92, {o: 4}], [10, "KICK", 1, 76],
+    [10, "HAT", 1, 68, {o: 4}], [12, "SNARE", 1, 98, {o: 10}], [12, "HAT", 1, 98, {o: 4}],
+    [14, "HAT", 1, 72, {o: 4}],
+  ]},
+]
+
+# ---- 4 BASS
+let bass = {
+  name: "BASS", mode: "MONO", color: "ORANGE", level: 79.7, human: 18,
+  inserts: [
+    {type: "DRIVE", p: [27, 55, 40, 70], steps: 65535, mix: 90, on: 1},
+    {type: "COMPRESSOR", p: [55, 46, 45, 45], steps: 65535, mix: 100, on: 1},
+  ],
+  follow: "OFF", role: "BASS", sound: "SUB BASS",
+  eq: {on: 1, low: 76.6, lowF: 55.1, mid: 64, midF: 55, midQ: 51, high: 55.5, highF: 90},
+}
+bass.patterns = [
+  {name: "INTONATION", len: 16, notes: [
+    [1, "C2", 1, 74], [2, "C2", 1, 82], [6, "A#1", 1, 82], [9, "G1", 1, 74],
+  ]},
+  {name: "ANTIPHON 1", len: 16, notes: [
+    [1, "C2", 1, 80], [2, "C2", 1, 88], [6, "A#1", 1, 88], [9, "G1", 1, 80],
+  ]},
+  {name: "AMEN", len: 16, notes: [
+    [1, "C2", 1, 86], [2, "C2", 1, 94], [6, "A#1", 1, 94], [9, "G1", 1, 86],
+  ]},
+]
+
+# ---- the sounds
+# SCHOLA
+schola.patch = {
+  name: "SCHOLA", cut: 92, width: 80, gain: -9.09, speech: {rate: 85, size: 105, vib: 0, glide: 50},
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 300, d: 1000, s: 90, r: 1500}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0, choir: 3,
+    },
+    {
+      type: "VOICE", level: 70, vel: 40, cons: 80, breath: 50, env: {a: 300, d: 1000, s: 90, r: 1500},
+      table: "", morph: {stages: []}, damp: 50, snap: 0, choir: 2, voiceType: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "SPEECH VIB", amt: 35}],
+}
+
+# CANTOR
+cantor.patch = {
+  name: "CANTOR", cut: 88, width: 70, gain: -5.75, speech: {rate: 85, vib: 0, glide: 50},
+  ops: [
+    {
+      type: "VOICE", vel: 40, cons: 80, breath: 50, env: {a: 50, d: 1000, s: 90, r: 600}, table: "",
+      morph: {stages: []}, damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{}, {shape: 0, rate: 86, delay: 350}],
+  mod: [
+    {src: 5, dst: "CUTOFF", amt: 26}, {src: 7, dst: "SPEECH VIB", amt: 40}, {src: 3, dst: "PITCH", amt: 0.33},
+  ],
+}
+
+# DRUMS
+drums.kit = [
+  {
+    name: "ROOM KICK", filter: 0, level: 67, gain: 5.57, note: 36,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM KICK", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM SNARE", filter: 0, level: 67, gain: 5.57, note: 38,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM SNARE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM CLAP", filter: 0, level: 67, gain: 5.57, note: 39,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM CLAP", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM HAT", filter: 0, level: 67, gain: 5.57, note: 42, choke: 1,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM OPEN HAT", filter: 0, level: 67, gain: 5.57, note: 46, choke: 1,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM TOM", filter: 0, level: 67, gain: 5.57, note: 45,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM TOM MID", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM RIM", filter: 0, level: 67, gain: 5.57, note: 37,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM RIM", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "ROOM RIDE", filter: 0, level: 67, gain: 5.57, note: 56,
+    ops: [
+      {
+        type: "SAMPLE", sample: "ROOM RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+]
+
+# BASS
+bass.patch = {
+  name: "SUB BASS", cut: 46, keytrack: 20, fenv: 14, menv: {a: 0, d: 250, r: 150}, accent: 60, gain: -6.67,
+  ops: [
+    {
+      type: "TABLE", vel: 40, env: {d: 300, s: 90, r: 120}, table: "BASICS", posY: 64,
+      morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {
+      type: "TABLE", pos: 42, level: 30, vel: 40, env: {d: 300, s: 90, r: 120}, table: "BASICS", posY: 64,
+      morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 5, dst: "CUTOFF", amt: 10}, {src: 7, dst: "CUTOFF", amt: 30}],
+}
+
+# ---- what the band composer keeps, to write this song again or carry it on
+data.band = {
+  meter: "44", key: 7, bars: 24,
+  form: [
+    {
+      role: "INTONATION", start: 0, bars: 3, nth: 0, level: 60, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "ANTIPHON", start: 3, bars: 3, nth: 0, level: 75, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "PSALM", start: 6, bars: 4, nth: 0, level: 60, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "ANTIPHON", start: 10, bars: 3, nth: 1, level: 75, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "PSALM", start: 13, bars: 4, nth: 1, level: 60, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "ANTIPHON", start: 17, bars: 3, nth: 2, level: 75, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "DOXOLOGY", start: 20, bars: 3, nth: 0, level: 60, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+    {
+      role: "AMEN", start: 23, bars: 1, nth: 0, level: 90, stop: none, fill: false, bend: none,
+      genre: "GREGORIAN", cyc: 0, vars: [0, 0, 0],
+    },
+  ],
+  harm: [
+    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
+    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
+    [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0],
+  ],
+  chords: [
+    "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7",
+    "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7", "0.7",
+  ],
+  genre: "GREGORIAN", themes: ["", "1-63..4-.......5", "1-..1...3...1--.", "5.4--...32.435.5"],
+  members: [2, 3, 0, 1], seed: 3,
+  words: [
+    ["GROOVE", "THEME", "", "INTONES"], ["GROOVE", "THEME", "", "INTONES"], ["GROOVE", "THEME", "", "INTONES"],
+    ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "ANTIPHON", ""],
+    ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "", "TONE"],
+    ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "ANTIPHON", ""],
+    ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "", "TONE"],
+    ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "", "TONE"],
+    ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "ANTIPHON", ""],
+    ["GROOVE", "THEME", "ANTIPHON", ""], ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "", "TONE"],
+    ["GROOVE", "THEME", "", "TONE"], ["GROOVE", "THEME", "AMEN", "AMEN"],
+  ],
+  lift: none,
+  text: {
+    ant: [
+      "Salve Regina mater misericordiae", "vita dulcedo et spes nostra salve",
+      "O clemens o pia o dulcis Virgo Maria",
+    ],
+    ps: [
+      "Ad te clamamus exsules filii Hevae | ad te suspiramus gementes et flentes",
+      "Eia ergo advocata nostra | illos tuos misericordes oculos ad nos converte",
+      "Gloria Patri et Filio | et Spiritui Sancto",
+    ],
+  },
+  units: [
+    {start: 0, bars: 3, si: 0}, {start: 3, bars: 3, si: 1}, {start: 6, bars: 4, si: 2},
+    {start: 10, bars: 3, si: 3}, {start: 13, bars: 4, si: 4}, {start: 17, bars: 3, si: 5},
+    {start: 20, bars: 3, si: 6}, {start: 23, bars: 1, si: 7},
+  ],
+  style: "chant", palette: "classic", archetype: "CLASSICAL_ORCH", produced: {density: 0, reverbScale: 1},
+  added: [
+    {role: "drums", genre: "TRIP HOP", track: 2, seed: 5}, {role: "bass", genre: "DUB", track: 3, seed: 5},
+  ],
+}
+
+data.tracks = [schola, cantor, drums, bass]
+song.put value=data

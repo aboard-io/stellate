@@ -1,6 +1,6 @@
 // THE DRONE LAB: four voices held on an engine of their own (S88Web.engine), so the project plays on and keeps its tracks.
 // The sound is ui/drone-voices.js; this is its page: the pictures, a card a voice (its wave cube, its four LFOs, its
-// feedback cube, two inserts), the bank of bands, and KEEP, which puts the four voices in the song as tracks.
+// feedback, two inserts), the bank of bands, and KEEP, which puts the four voices in the song as tracks.
 // The cube is the Studio's own (the Sound page's, drawn from the song there), here for any three values.
 // Defines window.S88DroneLab {mount, stop, runtime}.
 'use strict';
@@ -114,6 +114,11 @@ function fit(cvs) {
   if (cvs.width !== Math.round(w * k) || cvs.height !== Math.round(h * k)) { cvs.width = Math.round(w * k); cvs.height = Math.round(h * k); }
   const g = cvs.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return { g, w, h };
 }
+// A flat picture on a card, drawn each frame: paint(g, w, h, at, now)
+function plot(parent, label, paint, values) {
+  const c = el(parent, 'canvas', 'dl-plot'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', label);
+  lab.paint.push(() => { const f = fit(c); if (!f) return; f.g.fillStyle = '#FFF'; f.g.fillRect(0, 0, f.w, f.h); const [at, now] = values(); paint(f.g, f.w, f.h, at, now); });
+}
 // A cube for three values 0..1: drag the square across the slice it stands on, the rail for the slice's height. Arrow keys
 // move X and Y, with Shift Z; a double click puts it in the middle. pane(g, w, h, at, live) draws the right side.
 function cube(parent, { label, axes, color, get, set, live, pane }) {
@@ -194,19 +199,15 @@ function lfoCards(card, v, k, color) {
   const kinds = el(card, 'div', 'dl-two');
   menu(kinds, 'LFO shape', M.LFO_SHAPES.map((n, q) => [q, n]).filter(([q]) => q !== 11), l.shape, q => { l.shape = +q; push(); draw(); });
   menu(kinds, 'LFO time', M.LFO_DIVS.map((n, q) => [q, q ? n : 'FREE']), l.div, q => { l.div = +q; push(); draw(); });
-  const LOW = D.SLOWEST, ALL = D.FASTEST - LOW, last = M.LFO_DIVS.length - 1; let sl = [];
-  const at = () => [l.div ? (l.div - 1) / (last - 1) : (l.rate - LOW) / ALL, l.depth / 100, l.phase / 360];
-  cube(card, { label: 'LFO ' + (i + 1), axes: ['RATE', 'DEPTH', 'PHASE'], color, get: at, set: n => { if (l.div) l.div = 1 + Math.round(n[0] * (last - 1)); else l.rate = Math.round(LOW + n[0] * ALL); l.depth = Math.round(n[1] * 100); l.phase = Math.round(n[2] * 360); sl.forEach(f => f()); },
-    live: () => { const a = at(), y = l.div ? 0 : swing(k, 'R' + (i + 1)) * 64 / ALL, d = swing(k, 'D' + (i + 1)); return y || d ? [clamp(a[0] + y, 0, 1), clamp(a[1] + d, 0, 1), a[2]] : null; }, // (the other LFOs on this one)
-    pane: Object.assign((g, w, h) => lfoPicture(g, 6, 4, w - 12, h - 8, k, i, color), { always: true }) });
+  const LOW = D.SLOWEST, last = M.LFO_DIVS.length - 1;
   if (l.shape === 13) { // CUBE: a wave set's frame is the shape, where it stands
     menu(card, 'LFO cube', D.CUBES.map(n => [n, n]), l.table, n => { l.table = n; push(); draw(); });
-    cube(card, { label: 'LFO shape', axes: ['X', 'Y', 'Z'], color, get: () => [l.pos / 127, l.posY / 127, l.posZ / 127], set: n => { [l.pos, l.posY, l.posZ] = n.map(q => q * 127); } });
+const xyz = el(card, 'div', 'dl-three'); [['X', 'pos'], ['Y', 'posY'], ['Z', 'posZ']].forEach(([n, key]) => slider(xyz, n, l, key, 0, 127, q => pct(q / 1.27), { def: 0, color }));
   }
-  const three = el(card, 'div', 'dl-two'), keep = (x, key) => { sl.push(() => x.setInfoValue(l[key])); return x; };
-  if (l.div) keep(slider(three, 'TIME', l, 'div', 1, last, q => M.LFO_DIVS[Math.round(q)], { def: 14, color, done: () => { const m = card.querySelector('[aria-label="LFO time"]'); if (m) m.value = String(l.div); } }), 'div');
-  else keep(slider(three, 'RATE', l, 'rate', LOW, D.FASTEST, q => D.lfoTime({ rate: q, div: 0 }), { def: 20, color }), 'rate');
-  keep(slider(three, 'DEPTH', l, 'depth', 0, 100, pct, { def: 100, color }), 'depth'); keep(slider(three, 'PHASE', l, 'phase', 0, 360, q => Math.round(q) + '°', { step: 5, def: 0, color }), 'phase');
+  const three = el(card, 'div', 'dl-two');
+  if (l.div) slider(three, 'TIME', l, 'div', 1, last, q => M.LFO_DIVS[Math.round(q)], { def: 14, color, done: () => { const m = card.querySelector('[aria-label="LFO time"]'); if (m) m.value = String(l.div); } });
+  else slider(three, 'RATE', l, 'rate', LOW, D.FASTEST, q => D.lfoTime({ rate: q, div: 0 }), { def: 20, color });
+  slider(three, 'DEPTH', l, 'depth', 0, 100, pct, { def: 100, color }); slider(three, 'PHASE', l, 'phase', 0, 360, q => Math.round(q) + '°', { step: 5, def: 0, color });
   button(three, 'COPY TO ALL', 't-blue', false, () => { D.copyLfo(st(), k, i, lab.run && lab.run.status && lab.run.status.lfoNow); push(); draw(); }).title = 'LFO ' + (i + 1) + ' of every voice becomes this one';
   const places = D.places(v, i), free = l.to.findIndex(t => !t.dst);
   l.to.forEach((t, q) => { // its sends: each place, and one row more
@@ -240,20 +241,16 @@ const loopPane = (v, k, color) => (g, w, h, at, now) => {
   g.strokeStyle = color; g.lineWidth = 1.8; g.stroke();
   g.font = '800 9px ' + FONT; g.fillStyle = '#6E6A5F'; g.fillText('100', Math.log(100 / 30) / Math.log(400) * w + 2, h - 4); g.fillText('1k', Math.log(1000 / 30) / Math.log(400) * w + 2, h - 4);
 };
-function insertSlot(card, v, i, k0, color) {
+function insertSlot(card, v, i, color) {
   const M = root.S88, x = v.ins[i], type = M.INSERT_TYPES.find(t => t.name === x.type) || M.INSERT_TYPES[0], box = el(card, 'div', 'dl-ins'), top = el(box, 'div', 'dl-row');
   menu(top, 'Insert ' + (i + 1), M.INSERT_TYPES.filter(t => t.name !== 'USER' && t.name !== 'VOCODER').map(t => [t.name, t.name === 'OFF' ? 'INSERT ' + (i + 1) : t.name]), x.type, name => {
     const t = M.INSERT_TYPES.find(q => q.name === name); v.ins[i] = D.slot({ type: name, mix: t.mix ?? 100, p: t.params.map(q => q.def) }); push(); draw(); });
   if (x.type === 'OFF') return;
   const on = button(top, x.on ? 'ON' : 'BYPASSED', x.on ? 't-green' : '', x.on, () => { x.on = x.on ? 0 : 1; push(); draw(); }); on.setAttribute('aria-pressed', !!x.on);
   if (Array.isArray(type.modes)) menu(top, 'Mode', type.modes.map((n, k) => [k, n]), x.mode, m => { x.mode = +m; push(); });
-  const P = type.params, show = (p, val) => p.list ? p.list[clamp(Math.round(val), 0, p.list.length - 1)] : Math.round(val), span = k => P[k].max - P[k].min;
-  const three = () => [0, 1, 2].map(k => (x.p[k] - P[k].min) / span(k));
-  if (P.length >= 3) cube(box, { label: x.type, axes: P.slice(0, 3).map(p => p.label.slice(0, 11)), color, get: three, live: swung(k0, [1, 2, 3].map(q => 'I' + (i + 1) + 'P' + q), three),
-    set: n => n.forEach((q, k) => { const r = P[k].min + q * span(k); x.p[k] = P[k].list ? Math.round(r) : r; }),
-    pane: (g, w, h) => { g.font = '800 10px ' + FONT; P.slice(0, 3).forEach((p, k) => { const y = 16 + k * (h - 8) / 3; g.fillStyle = '#6E6A5F'; g.fillText(p.label, 6, y, w - 12); g.fillStyle = '#111'; g.fillText(String(show(p, x.p[k])), 6, y + 13, w - 12); }); } });
+  const show = (p, val) => p.list ? p.list[clamp(Math.round(val), 0, p.list.length - 1)] : Math.round(val);
   const row = el(box, 'div', 'dl-two');
-  P.slice(P.length >= 3 ? 3 : 0).forEach((p, k) => slider(row, p.label, x.p, (P.length >= 3 ? 3 : 0) + k, p.min, p.max, q => String(show(p, q)), { def: p.def, color }));
+  type.params.forEach((p, k) => slider(row, p.label, x.p, k, p.min, p.max, q => String(show(p, q)), { def: p.def, color }));
   slider(row, 'MIX', x, 'mix', 0, 100, pct, { def: type.mix ?? 100, color });
 }
 function voiceCard(parent, k) {
@@ -275,9 +272,10 @@ function voiceCard(parent, k) {
   slider(a, 'NOISE', v, 'noise', 0, 100, pct, { def: 0, color }).classList.add('dl-wide');
   el(card, 'div', 'dl-sub', 'LFOS'); lfoCards(card, v, k, color);
   el(card, 'div', 'dl-sub', 'FEEDBACK');
-  const pane = loopPane(v, k, color), three = () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100]; pane.always = true;
-  cube(card, { label: 'Feedback', axes: ['PITCH', 'DELAY', 'FILTER'], color, get: three, live: swung(k, ['FBP', 'FBD', 'FBF'], three), set: n => { [v.fbPitch, v.fbDelay, v.fbFilter] = n.map(q => q * 100); }, pane });
+  const three = () => [v.fbPitch / 100, v.fbDelay / 100, v.fbFilter / 100], live = swung(k, ['FBP', 'FBD', 'FBF'], three);
+  plot(card, 'What the feedback brings out, 30 Hz to 12 kHz', loopPane(v, k, color), () => { const at = three(); return [at, live() || at]; });
   const hz = q => root.S88HwControls.formatValue(q, { unit: 'Hz' });
+  knobs(card, color, [['PITCH', v, 'fbPitch', 0, 100, pct, 0], ['DELAY', v, 'fbDelay', 0, 100, pct, 0], ['FILTER', v, 'fbFilter', 0, 100, pct, 0]]);
   knobs(card, color, [
     ['TUNE', v, 'tune', -24, 24, q => signed(q, 'st'), 0],
     ['TONE', v, 'tone', 0, 100, q => hz(200 * Math.pow(2, 5.907 * q / 100)), 60],
@@ -287,7 +285,7 @@ function voiceCard(parent, k) {
   const b = el(card, 'div', 'dl-two');
   menu(b, 'How it goes into the next voice', D.NEXT_MODES.map(([n], i) => [i, nextName + ': ' + n]), v.nextMode, m => { v.nextMode = +m; push(); }).classList.add('dl-wide');
   el(card, 'div', 'dl-sub', 'INSERTS');
-  insertSlot(card, v, 0, k, color); insertSlot(card, v, 1, k, color);
+  insertSlot(card, v, 0, color); insertSlot(card, v, 1, color);
 }
 function bank(parent) {
   const s = st(), card = el(parent, 'section', 'raw-card'); el(card, 'div', 'raw-card-title', 'FILTER BANK');

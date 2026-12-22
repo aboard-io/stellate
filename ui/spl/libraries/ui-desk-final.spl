@@ -91,7 +91,7 @@ def render_raw_final_mix_row(song_d, st, ctx)
         _raw_zoom_btn(st, "final")
       ]),
       p_el("div", "raw-cluster", [
-        p_menu("export", "OUT", "master_menu", {}, false, "green", "Export, Optical Floppy & Patchbay"),
+        p_menu("export", "MIX", "master_menu", {}, false, "green", "Balance, buses and routing"),
         p_btn("eq", "A-EQ", false, "cyan", "Auto EQ all tracks", {do: "mix_smart_eq"}),
         p_btn("mix", desk_full ? "TRIM" : "ALL", desk_full, "amber", "Show or hide extended strip controls (width, sends, phase, EQ, extra auto)", {do: "toggle_final_desk_detail"})
       ]),

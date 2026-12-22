@@ -1,0 +1,122 @@
+# Teetotal
+# A. Gunn
+# Edition: Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136
+# Score: https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136
+# Count ONE two three, TWO two three, THREE two three. The dotted figure starts each descent.
+#
+# SLIP JIG: 138 BPM, C MAJOR, 1 tracks, 36 bars
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
+
+let data = {
+  name: "SLIP JIG", bpm: 138, scale: "MAJOR",
+  fx: [
+    {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
+    {"type": "HALL", p: [34, 8, 50, 75], ret: 62, sync: 0},
+  ],
+  machine: {dsp: "C"}, prog: {text: "i VI III VII", bars: 2},
+}
+
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "CHORDS",
+    chords: [
+      {deg: "I", q: "MIN", inv: 0, beats: 8}, {deg: "VI", q: "MAJ", inv: 0, beats: 8},
+      {deg: "III", q: "MAJ", inv: 0, beats: 8}, {deg: "VII", q: "MAJ", inv: 0, beats: 8},
+    ],
+  },
+]
+
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
+data.scenes = [
+  {name: "A", id: "s1", color: "ORANGE", pats: [0]},
+  {name: "B", id: "s2", color: "SKY", pats: [1]},
+]
+
+# ---- the song: its scenes in order
+data.sections = [
+  {scene: "s1", bars: 9}, # A
+  {scene: "s1", bars: 9}, # A
+  {scene: "s2", bars: 9}, # B
+  {scene: "s2", bars: 9}, # B
+]
+
+# ---- 1 FIDDLE
+let fiddle = {name: "FIDDLE", mode: "POLY", level: 74, sends: [0, 0, 14], follow: "OFF", sound: "FIDDLE"}
+fiddle.patterns = [
+  {name: "A", "len": 144, notes: [
+    [0, "C5", 3, 91], [3, "A4", 1, 80], [4, "G4", 2, 80], [6, "G4", 2, 86], [8, "E4", 2, 80], [10, "C4", 2, 80],
+    [12, "D4", 2, 86], [14, "E4", 2, 80],
+    [16, "G4", 2, 80], [18, "C5", 3, 91], [21, "A4", 1, 81], [22, "G4", 2, 81], [24, "G4", 2, 87],
+    [26, "E4", 2, 81], [28, "C4", 2, 81], [30, "D4", 4, 87],
+    [34, "E4", 2, 81], [36, "C5", 3, 90], [39, "A4", 1, 79], [40, "G4", 2, 79], [42, "G4", 2, 85],
+    [44, "E4", 2, 79], [46, "C4", 2, 79],
+    [48, "D4", 2, 85], [50, "E4", 2, 79], [52, "G4", 2, 79], [54, "C5", 2, 87], [56, "A4", 2, 77],
+    [58, "C5", 2, 77], [60, "G4", 2, 83], [62, "E4", 2, 77],
+    [64, "G4", 2, 77], [66, "A4", 4, 83], [70, "C5", 2, 77], [72, "C5", 3, 91], [75, "A4", 1, 81],
+    [76, "G4", 2, 81], [78, "G4", 2, 87],
+    [80, "E4", 2, 81], [82, "C4", 2, 81], [84, "D4", 2, 87], [86, "E4", 2, 81], [88, "G4", 2, 81],
+    [90, "C5", 3, 88], [93, "A4", 1, 78], [94, "G4", 2, 78],
+    [96, "G4", 2, 84], [98, "E4", 2, 78], [100, "C4", 2, 78], [102, "D4", 4, 84], [106, "E4", 2, 78],
+    [108, "C5", 3, 90], [111, "A4", 1, 80],
+    [112, "G4", 2, 80], [114, "G4", 2, 86], [116, "E4", 2, 80], [118, "C4", 2, 80], [120, "D4", 2, 86],
+    [122, "E4", 2, 80], [124, "G4", 2, 80], [126, "C5", 2, 90],
+    [128, "A4", 2, 80], [130, "C5", 2, 80], [132, "G4", 2, 86], [134, "E4", 2, 80], [136, "G4", 2, 80],
+    [138, "A4", 4, 86], [142, "C5", 2, 80],
+  ]},
+  {name: "B", "len": 144, notes: [
+    [0, "C5", 3, 90], [3, "E5", 1, 80], [4, "G5", 2, 80], [6, "G5", 2, 86], [8, "E5", 2, 80], [10, "A5", 2, 80],
+    [12, "G5", 2, 86], [14, "E5", 2, 80],
+    [16, "C5", 2, 80], [18, "C5", 3, 89], [21, "E5", 1, 78], [22, "G5", 2, 78], [24, "G5", 2, 84],
+    [26, "E5", 2, 78], [28, "C5", 2, 78], [30, "C5", 4, 84],
+    [34, "E5", 2, 78], [36, "C5", 3, 92], [39, "E5", 1, 81], [40, "G5", 2, 81], [42, "G5", 2, 87],
+    [44, "E5", 2, 81], [46, "A5", 2, 81],
+    [48, "G5", 2, 87], [50, "E5", 2, 81], [52, "C5", 2, 81], [54, "C5", 2, 88], [56, "B4", 2, 77],
+    [58, "A4", 2, 77], [60, "G4", 2, 83], [62, "E4", 2, 77],
+    [64, "C4", 2, 77], [66, "E4", 4, 83], [70, "G4", 2, 77], [72, "C5", 3, 87], [75, "E5", 1, 77],
+    [76, "G5", 2, 77], [78, "G5", 2, 83],
+    [80, "E5", 2, 77], [82, "A5", 2, 77], [84, "G5", 2, 83], [86, "E5", 2, 77], [88, "C5", 2, 77],
+    [90, "C5", 3, 88], [93, "E5", 1, 78], [94, "G5", 2, 78],
+    [96, "G5", 2, 84], [98, "E5", 2, 78], [100, "C5", 2, 78], [102, "E5", 4, 84], [106, "G5", 2, 78],
+    [108, "A5", 2, 91], [110, "G5", 2, 81],
+    [112, "F5", 2, 81], [114, "G5", 2, 87], [116, "F5", 2, 81], [118, "E5", 2, 81], [120, "D5", 2, 87],
+    [122, "C5", 2, 81], [124, "B4", 2, 81], [126, "C5", 2, 92],
+    [128, "A4", 2, 82], [130, "C5", 2, 82], [132, "G4", 2, 87], [134, "E4", 2, 82], [136, "G4", 2, 82],
+    [138, "A4", 4, 87], [142, "C5", 2, 82],
+  ]},
+]
+
+# ---- the sounds
+# FIDDLE
+fiddle.patch = {
+  name: "FIDDLE", cut: 97, keytrack: 40, fenv: 12, menv: {a: 20, d: 600, s: 60}, gain: -2.05,
+  ops: [
+    {
+      "type": "SAMPLE", sample: "FIDDLE", env: {a: 20, d: 2000, s: 90}, table: "", morph: {stages: []},
+      damp: 50, snap: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  lfo: [{rate: 87, delay: 300, depth: 27}],
+  mod: [
+    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "LFO 1 AMOUNT", amt: 73},
+  ],
+}
+
+# ---- what the band composer keeps, to write this song again or carry it on
+data.band = {
+  genre: "SLIP JIG", "seed": 1, meter: "98", members: [-1, -1, -1, 0], bars: 32,
+  units: [
+    {start: 0, bars: 8, si: 0}, {start: 8, bars: 8, si: 0}, {start: 16, bars: 8, si: 1},
+    {start: 24, bars: 8, si: 1},
+  ],
+  study: {
+    title: "Teetotal", author: "A. Gunn", edition: "Ryan's Mammoth Collection, Elias Howe, Boston 1883, p. 136",
+    url: "https://s9.imslp.org/files/imglnks/usimg/a/a6/IMSLP893209-PMLP1405808-ryans-mammoth-collection.pdf#page=136",
+  },
+}
+
+data.tracks = [fiddle]
+song.put value=data

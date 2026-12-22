@@ -5215,6 +5215,8 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 .dl-bank > .dl-bands { flex: 1 1 340px; min-width: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); justify-items: center; }
 .dl-bank > .dl-knobs { flex: 0 0 210px; }
 @media (max-width: 640px) { .dl-bank > .dl-bands { grid-template-columns: repeat(6, minmax(0, 1fr)); row-gap: 8px; } }
+.dl-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.dl-plot { display: block; width: 100%; height: 74px; border: var(--b2); }
 .dl-cube { display: flex; height: 132px; border: var(--b2); background: #FFF; }
 .dl-cube-3d { flex: 1 1 58%; min-width: 0; width: 58%; height: 100%; cursor: crosshair; touch-action: none; }
 .dl-cube-3d:focus-visible { outline: 3px solid var(--amber); outline-offset: -3px; }
@@ -8268,6 +8270,35 @@ html[data-theme="obsidian"] .raw-man-toc-item.active {
 /* ============================================================================
    Universal SPL Studio Runner (.sr-*) — Flat Thick-Line Minimal Design
    ============================================================================ */
+/* ROWS, told apart by the paper their heads are printed on: the console is ink, the song's own rows plain, tracks white
+   with their colour at the edge, buses and sends blue, the mix green. Only the heads: the rows' contents keep one paper. */
+.raw-repl-sys-row .lane-head-card { background: #23262B; color: #F4F3EE; }
+.raw-repl-sys-row .lane-head-card .raw-sys-title { color: #F4F3EE; }
+.row-track .lane-head-card { background: #FFFFFF; }
+.raw-buses-row .lane-head-card, .raw-fx-row .lane-head-card { background: #DCE6F7; }
+.raw-final-row .lane-head-card { background: #D5EADF; }
+/* where one kind ends and the next begins */
+.timeline > .raw-buses-row, .timeline > .raw-final-row { border-top: 3px solid var(--ink); }
+.timeline > .lane-row:not(.row-track):not(.raw-sublane-row):not(.raw-sublane-add-row) + .row-track { border-top: 3px solid var(--ink); }
+html[data-theme="obsidian"] .row-track .lane-head-card { background: #1C1F24; }
+html[data-theme="obsidian"] .raw-buses-row .lane-head-card, html[data-theme="obsidian"] .raw-fx-row .lane-head-card { background: #1D2A42; }
+html[data-theme="obsidian"] .raw-final-row .lane-head-card { background: #17352A; }
+
+/* the genre editor */
+.raw-modal.genre-modal, .genre-modal { bottom: auto; max-height: calc(100% - 40px); max-width: 1100px; margin: 0 auto; }
+.genre-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.genre-form .raw-field-row { display: grid; gap: 4px; }
+.genre-row > .raw-grp-lbl { min-width: 12em; }
+.genre-row > .raw-note-txt { flex: 1; }
+/* a workspace says its name once, above */
+#sys-modules-app-host .sr-head { display: none; }
+
+/* the machine's own rooms, framed (ui/machine-frame.js) */
+.mf-wrap { display: flex; flex-direction: column; gap: 8px; height: calc(100dvh - 190px); min-height: 420px; }
+.mf-bar { display: flex; align-items: center; gap: 8px; }
+.mf-about { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mf-frame { flex: 1; min-height: 0; width: 100%; border: 1px solid var(--ink); background: #000; }
+
 .sr-wrap {
   display: flex;
   flex-direction: column;
