@@ -62,7 +62,7 @@ To give a drum track another kit:
 2. Click the name of the kit, at the left of the row.
    The families of kits appear.
 3. Move the pointer to a family, for example **Analog & Electronic**.
-4. Click a kit.
+4. Click a name in capitals, for example ELECTRO. The other names are single drums.
    The pads show the names of the new drums. The pattern stays as it was.
 
 The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.

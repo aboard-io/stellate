@@ -90,7 +90,7 @@ To play a clean sample as an early sampler did:
 
 Place: the top of the page.
 
-The search box finds instruments by name in every category, and the button beside it clears the search. RESAMPLE TO CUBE makes a wave cube from the chosen sample. AUDIO puts it on an audio track as a clip. IMPORT reads WAV files, an SFZ or a SoundFont. RESAMPLE records two bars of the mix from the next bar.
+The search box finds instruments by name in every category, and the button beside it clears the search. RESAMPLE TO CUBE records the sound of the track, makes a wave cube from it, and gives the track that cube as its sound. AUDIO puts it on an audio track as a clip. IMPORT reads WAV files, an SFZ or a SoundFont. RESAMPLE records two bars of the mix from the next bar.
 
 Commands: [`sample.search`](cmd-sample.md#sample-search), [`sample.clearSearch`](cmd-sample.md#sample-clearsearch), [`sample.import`](cmd-sample.md#sample-import), [`sample.resample`](cmd-sample.md#sample-resample).
 

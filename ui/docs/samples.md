@@ -32,7 +32,7 @@ Table: The controls of the page
 | **NEXT** | Tries the next loop. |
 | **XFADE** | Blends the two ends of the loop, 0 to 1000 ms. |
 | **TAPE** | Holds the last 30 seconds that the machine played. |
-| **RESAMPLE TO CUBE** | Makes a [cube](cubes.md) of waves from the sample. |
+| **RESAMPLE TO CUBE** | Makes a [cube](cubes.md) of waves from the sound of the track, and plays it on the track. |
 | **AUDIO** | Puts the sample on an audio track. |
 | **IMPORT** | Reads sound files from your computer. |
 | **RESAMPLE** | Records two bars of the song into a new sample. |
@@ -236,5 +236,5 @@ Table: The values of a SAMPLE operator
 - [The SAMPLE page](ref/page-sample.md): every part of the page.
 - [Drum kits](drum-kits.md): sounds on pads.
 - [Models of instruments](models.md): instruments without recordings.
-- [Cubes](cubes.md): waves made from a sample.
+- [Cubes](cubes.md): waves made from the sound of a track.
 - [The sample commands](ref/cmd-sample.md): every command, with its arguments.
