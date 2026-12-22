@@ -140,7 +140,7 @@ struct Valve : Playing {
         hz = c.hz * s88m::exp2(c.in[Tune] / 12.0);
         const double grip = c.in[Grip], open = c.in[Opening];
         if (kind == 0) { fr = std::min(.2 * sr, 2500 * s88m::exp2((grip - .5) * 2) * s88m::exp2(c.in[Tune] / 12.0)); H0 = 4e-4 * open; PM = 4000 * s88m::exp2((grip - .5) * 2); top = 1; Q = 1.5; }
-        else if (kind == 1) { fr = std::min(.2 * sr, hz * .68); H0 = 1e-4 * open; PM = 1500; top = 6; Q = 1.5 + 6 * grip; }
+        else if (kind == 1) { fr = std::min(.2 * sr, hz * .74); H0 = 1e-4 * open; PM = 1500; top = 6; Q = 1.5 + 6 * grip; }
         else { fr = std::min(.2 * sr, hz * .957); H0 = 3e-4 * open; PM = 1500; top = 2; Q = grip; }
     }
     double law(int, Line d) override {
