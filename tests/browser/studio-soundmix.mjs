@@ -116,7 +116,7 @@ try {
     assert.deepEqual(await inserts(),['OFF','DRIVE']);
     await slots.nth(1).getByRole('button',{name:'Remove insert FX'}).click();
     assert.deepEqual([await inserts(),await steps()],[[],before+4]);
-    for (let k=0;k<4;k++) await undo();
+    for (let k=0;k<5;k++) await undo(); // (four effects and the budget)
     assert.deepEqual(await inserts(),[]);
 
     // ---- an SPL effect: its program into the song, its own name and every one of its settings on the card
@@ -139,9 +139,10 @@ try {
     assert.equal(await slots.nth(1).locator('.raw-fx-params .p-slider').count(),11);
     assert.equal(await slots.nth(1).getByText('MIX',{exact:true}).count(),1);
     await shot('spl');
+    await p.evaluate(()=>{S88.song.limits={...S88.song.limits,effects:S88.dspLoad(S88.song).load+1};}); // (a song has a budget once it sets one: this one is full)
     await spl(2,'MAGNETIC TAPE');
     assert.match(await slots.nth(2).innerText(),/Not heard/,'one past the budget says so');
-    for (let k=0;k<4;k++) await undo();
+    for (let k=0;k<5;k++) await undo(); // (four effects and the budget)
     assert.deepEqual([await inserts(),await steps()],[[],before]);
 
     // ---- nothing over its neighbour, with the places empty and with all three filled
