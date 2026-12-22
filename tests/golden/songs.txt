@@ -13,7 +13,7 @@ choir.json	058d67f39b309386
 euclid.json	9969d47048473337
 fifty-hertz.json	a8b17a6bcde89ecd
 first-light.json	eebe4a2dd20a81ad
-fugue-stellate.json	6f6ece2e6d05cf22
+fugue-stellate.json	48d76dbcf4302106
 fugue.json	60273414a2937815
 general-midi.json	47a491fbce54b574
 hymn.json	8eb1f1b283f98168

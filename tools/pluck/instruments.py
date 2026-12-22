@@ -23,4 +23,9 @@ INST = dict(
     banjo=dict(model=8, loud=-22.5, sets=['banjo'], open=GTR, scale=.63, frets=20, B0=[1.5e-4, 1.2e-4, 8e-5, 5e-5, 3e-5, 2e-5], pluck=(.02, [.05, .1], .2), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=30, relMs=18, secs=2.2, Q=(6, 14, 30)),
     sitar=dict(model=9, feed=[.15, -7, 14, 1.2, .5], sets=['sitar'], open=[36, 43, 48, 55, 60], scale=.88, frets=20, B0=[1e-5, 8e-6, 5e-6, 5e-6, 5e-6], pluck=(.02, [.06, .12], .25), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=22, relMs=30),
     dantranh=dict(model=12, sets=['dantranh'], every=True, open=[47, 56, 65, 74, 83], len=[1.0, .8, .55, .36, .22], B0=[2e-4, 2e-4, 2e-4, 2e-4, 2e-4], pluck=(.01, [.03, .08], .25), fc=[2500, 4500, 8000], relLoss=8, relMs=40),
+    # these two were worked out by derive.py while there was no recording; the strings stay as worked out there
+    oud=dict(model=11, loud=-26, sets=['oud'], open=[36, 41, 45, 50, 55, 60], scale=.585, frets=16, B0=[1.4e-5, 7.6e-6, 4.6e-6, 2.6e-6, 1.1e-4, 3.8e-5], pluck=(.03, [.06, .12], .25), fc=[1300, 2600, 6000], levels=False, lev=[-34, -26, -21],
+             course=2, courseCents=4, symp=.8, relLoss=28, relMs=22, secs=2.6, Q=(6, 18, 60)),
+    koto=dict(model=12, loud=-26, sets=['koto'], every=True, open=[50, 57, 64, 71, 78, 86], len=[1.25, .98, .72, .52, .38, .26], B0=[5e-5, 6e-5, 9e-5, 1.5e-4, 2.4e-4, 4.3e-4], pluck=(.01, [.03, .08], .25), fc=[1200, 2700, 6000],
+              symp=.6, relLoss=4, relMs=40, secs=4),
 )

@@ -118,7 +118,7 @@ How to write a patch or a unit is in [MODELLER-GUIDE.md](MODELLER-GUIDE.md).
 | 4. Shout on a piano | Passes with a stand-in, the `crowd` unit on `open_strings`. One voice costs 34 and eight cost 57, where the strings alone are 24. No shouting voice exists. |
 | 5. Growing drum | Passes: the energy never rises, the pitch falls an octave, no jump. |
 | 6. Slurs | Passes: one string voice and one bow a track. The median dip is under 1 dB, from 5 to 7 on poly tracks. |
-| 7. MPE | Passes on the branch `modeller-mpe`, which merges the engine stream: the other note changes by exactly nothing. |
+| 7. MPE | Passes, through the engine's own MPE: sliding one note changes the other by exactly nothing. |
 | 8. Fuzzing | `tests/fuzz/fuzz_net.cpp`. It found a recorder driven past sense at 2,570 times full scale. A unit's output now bends over from 16 and stays under 32. It also found that the FM table was read one point past its end, in FM voices everywhere; mended. |
 | 9. Cost | Below. |
 
@@ -140,6 +140,7 @@ Added after the first machines and voices were built on units:
 - **A kind as a unit** has its `detune`, `sub` and `pw` fields too.
 - **The bowed strings keep books.** `work()` is what the bow gave and `lost()` is what is neither on the string nor gone through a port. The second must never fall. Over five ways of joining a cello, still and with every setting moving, it dips by at most 2.5% of the most the string held, which is the sample counted at one end or the other.
 - **A player may belong to the instrument.** One bow, motor or press then plays every note's string, across the same 16-sample line as the other shared units. It has no note of its own: its pitch is 440 Hz and it is always held.
+- **The plainest pairs work as first joined.** A jet played across `tube.edge`, the tube's new open end, is 5 to 8 cents sharp from 110 to 440 Hz at .07 to .31; on the shut end, `mouth`, it had jumped to other notes. A bow leans up to sixteen times its weight and sooner: a bell reaches .45 within a second, where it had stayed under .005. A plain wooden `body` also speaks, but two semitones flat: friction pulls a broad resonance down. `build/s88graph players` checks four pairs.
 
 Still to do: ports on the piano, guitar, reeds, brass and struck models; quality settings; one format for patches; slots counted by LIMITS (the engine stream has the setting).
 

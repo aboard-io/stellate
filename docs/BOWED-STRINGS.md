@@ -45,6 +45,22 @@ The spectrum error rises because the modes stand in chance places, not where one
     python tools/model_lab/wood.py match build/s88play patches.json ~/dev/stellate-ref/listening/wooden-strings-2026-12-22
     python tools/model_lab/wood.py score build/s88play patches.json
 
+## The violin and viola by ear
+
+On 22 December 2026 the owner heard the violin with its wood and called it very beepy, with none of the cello's richness: in the cello you can hear the bow. Three sets of recordings (Iowa, TinySOL, Philharmonia) agreed. The violin had 2 to 9 dB too much from 1.6 to 4 kHz and 2 to 5 too little from 300 to 1200 Hz, and its fit had left the bow almost no grit. Four sketches with that put right were called pretty solid. What the engine has now:
+
+- **Tone.** The violin's fixed bands are fitted again, to within 2 dB of the sketch. It is now darker from 2.5 to 5 kHz than Iowa and TinySOL, and level with the Philharmonia. The viola had a milder form of the same fault and got a lighter correction, which nobody asked for by ear.
+- **Bow.** GRIT .008 to .12, HISS to .13, and the start slowed from 20 ms to 70 at the low end, set by ear and not by a fit. The preset has PLAYER 100 and HANDLING 70.
+- **Wood.** With the top down, a hole 20 dB deep from F#4 to A4 beside a peak at Bb4 stood out. `wood.py tame VIOLIN` holds the wood within 5 dB over and 9 under its own trend; half of it moved under 0.7 dB.
+
+| Every key, or keys held out | Violin | Viola |
+| --- | --- | --- |
+| Spectrum error, dB | 8.5 to 8.3 | 8.2 to 7.8 |
+| Time to speak, ms (recorded) | 35 to 65 (245) | 45 (415) |
+| Loudness from key to key, dB (recorded 3.6 to 6.1) | 2.7 to 3.9 | 3.6 to 4.5 |
+
+The tables above and below this section were measured before it.
+
 ## Connected strokes
 
 These work on all four instruments.

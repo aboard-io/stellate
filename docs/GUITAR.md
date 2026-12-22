@@ -370,6 +370,12 @@ MANDOLIN, OUD, KOTO and DULCIMER have **no recording of their own here**. Their 
 metal give the tension and stiffness), their box and losses come from the nearest relative (STEEL, NYLON, and for the
 last two a dan tranh, a zither, fitted to recordings), and six numbers are set against the machine's own short samples (the oud has none).
 
+**OUD and KOTO since have.** On 22 December 2026 the owner said the oud had lost its depth and the koto had a little too much attack; both were then
+fitted by `fit.py` to the sampler library that comes with GarageBand, where it is installed (`model_lab/heard.py`; read where it lies, never copied). On
+notes held out: the oud 7.6 to 5.6, the koto 8.7 to 5.0. The oud has its low bowl back (under 200 Hz 1 dB under the whole, recorded 2, before 6) and rings
+0.69 s to 20 dB down (recorded 0.65, before 0.52); 400 to 800 Hz is still 7 dB short. The koto's pluck stands 2.7 dB over its ring (recorded 4.3, before 6.8), and
+it now rings longer than the recordings, 0.96 s against 0.59. `derive.py oud koto` would put the worked-out ones back. MANDOLIN and DULCIMER are as below.
+
 An electric guitar's other half is the AMP insert (docs/STELLATE88.md 71.2).
 
 ## 9. Struck skins, bars and bronze
@@ -382,7 +388,9 @@ where steady modes fit better with it taken out, the strokes measured are the on
 taken out of the tabla's recordings. `settle.py` brings the strokes and dynamics to what a keyboard is worth.
 
 What the numbers rest on: the kit's recordings are close and room microphones on whole drums, not dry pieces, so each has its
-room in it; openhat, ride, crash, triangle, claves and tambourine have three to six strokes and none held out. The brush snare has
+room in it; ride, crash, triangle, claves and tambourine have three to six strokes and none held out. The open hat has two, at one
+dynamic: its first fit was to strokes that are 27 to 30 dB down after an eighth of a second, a hat that is shut, and it rang at
+328 Hz. How it changes with velocity is therefore the blow's corners as fitted, not measured.  The brush snare has
 no recording and keeps its older voice.
 
 E on the held-out notes, dB, lower is nearer, before and now on the same recordings (the hand drums as they were, each at the DAMP
@@ -426,7 +434,7 @@ that suited it best). The held-out notes also chose between one fit and the next
 | JAZZTOM | 24 / 8 | 19.47 | 4.26 |
 | FLOORTOM | 21 / 7 | 19.56 | 4.84 |
 | CLOSEDHAT | 6 / 2 | 18.31 | 3.86 |
-| OPENHAT | 3 / 0 (judged on the fitted ones) | 19.75 | 3.73 |
+| OPENHAT | 2 / 0 (judged on the fitted ones) | - | 3.47 |
 | RIDE | 6 / 0 (judged on the fitted ones) | 8.83 | 4.04 |
 | CRASH | 6 / 0 (judged on the fitted ones) | 12.41 | 4.79 |
 

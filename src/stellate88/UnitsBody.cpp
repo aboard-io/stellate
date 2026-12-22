@@ -139,16 +139,18 @@ struct Body : Ringing {
     }
 };
 
-// ---------------------------------------------------------------- a tube, played at its closed end
+// ---------------------------------------------------------------- a tube, played at its closed end or across an open one
+// A reed or lips shut the end they blow ("mouth"): the tube is strong where the pressure there is. A jet leaves it open
+// ("edge"): strong where the flow is, open at both ends. Joined there, the tube is the length that has the note.
 struct Tube : Ringing {
     enum { Push, Tune, Size, Cone, Loss, Bell };
     static constexpr int modes = 32;
     float seen[6] = {}; double hzSeen = 0;
-    double Zc = 1, inY = 1;
+    double Zc = 1, inY = 1; bool open = false;
     bool prepare(const Json& c, std::string*) {
         const double mm = std::min(80.0, std::max(1.0, c["bore"].num(14)));
         Zc = 1.2 * 345 / (PI * mm * mm * 2.5e-7);
-        ports = 1; outs = 2; pushIn = -1; bank.prepare(modes, sr);
+        ports = 1; outs = 2; pushIn = -1; bank.prepare(modes, sr); line[1] = { 0, 1 / Zc };
         return true;
     }
     double nominalY(int) const override { return 1 / Zc; }
@@ -160,8 +162,9 @@ struct Tube : Ringing {
         for (int i = 1; i < 6; ++i) same = same && c.in[i] == seen[i];
         if (same && !fresh) return;
         fresh = false; hzSeen = hz; for (int i = 1; i < 6; ++i) seen[i] = c.in[i];
-        const double cone = c.in[Cone], step = 2 - cone; // odd harmonics for a cylinder, all of them for a cone
-        const double g = std::sqrt(4 * step * hz * Zc), cut = 300 * s88m::pow(20.0, double(c.in[Bell]));
+        open = joinedPorts & 2;
+        const double cone = c.in[Cone], step = open ? 1 : 2 - cone; // odd harmonics for a cylinder, all of them for a cone
+        const double g = std::sqrt(4 * step * hz * (open ? 1 / Zc : Zc)), air = (open ? Zc : 1) / 4000, cut = 300 * s88m::pow(20.0, double(c.in[Bell]));
         int k = 0;
         for (; k < modes; ++k) {
             const double f = hz * (1 + step * k);
@@ -169,22 +172,24 @@ struct Tube : Ringing {
             const double rad = f * f / (f * f + cut * cut);
             const float on = bank.mode(k, f, (2 + 26 * c.in[Loss]) * std::sqrt(f / 100) + 240 * rad * f / (f + 2000));
             bank.b[0][k] = Real(on * g);
-            bank.op[0][k] = Real((k & 1 ? -1 : 1) * on * g * (.12 + .88 * rad) / 4000); bank.oq[0][k] = 0;
-            bank.op[1][k] = Real(on * g / 4000); bank.oq[1][k] = 0;
+            bank.op[0][k] = Real((k & 1 ? -1 : 1) * on * g * (.12 + .88 * rad) * air); bank.oq[0][k] = 0;
+            bank.op[1][k] = Real(on * g * air); bank.oq[1][k] = 0;
         }
         bank.count(k);
         const double z = bank.Y(0, 0); // (the bank gives pressure for flow: the port's line is that turned round)
         inY = z; line[0].Y = z > 0 ? 1 / z : 1e9;
+        if (open) { line[1].Y = z; line[0] = { 0, 1e-6 / Zc }; } // (nothing goes in at a mouth that is not there)
         lineMoved = true;
     }
     void begin(const float* in) override {
         push = in[Push] * Real(2000 / Zc); // (a flow blown in beside the port)
         bank.free(f0, 1);
+        if (open) { push *= Real(Zc); line[1].f0 = f0[0] + inY * push; return; }
         line[0].f0 = -(f0[0] + inY * push) * line[0].Y;
     }
     void end(const float*, float* out) override {
         const Real blown = push;
-        const Real U = joinedPorts & 1 ? Real(line[0].f0 + line[0].Y * effort[0]) : Real(0);
+        const Real U = open ? Real(effort[1]) : joinedPorts & 1 ? Real(line[0].f0 + line[0].Y * effort[0]) : Real(0);
         const Real e[1] = { U + blown };
         if (books && blown != 0) src += blown * (f0[0] + inY * e[0]) / sr;
         bank.step(e, 1, out, 2, books);
@@ -264,7 +269,7 @@ const Decl& body() {
     return d;
 }
 const Decl& tube() {
-    static const Decl d { "tube", "A tube, closed where it is blown and open at the far end. config: bore, mm",
+    static const Decl d { "tube", "A tube, open at the far end; shut by what blows it at the mouth, or blown across its edge. config: bore, mm",
         { { "blow", "", -1, 1, 0, Rate::Audio, Curve::Lin, "Air pushed in beside the mouth" },
           { "tune", "semitones", -48, 48, 0, Rate::Control, Curve::Lin, "From the note" },
           { "size", "times", .25f, 4, 1, Rate::Control, Curve::Log, "Its length" },
@@ -272,7 +277,7 @@ const Decl& tube() {
           { "loss", "", 0, 1, .2f, Rate::Control, Curve::Lin, "The walls" },
           { "bell", "", 0, 1, .5f, Rate::Control, Curve::Lin, "How high the open end holds sound back" } },
         { { "bell", "What it gives the air" }, { "mouth", "The pressure at the closed end" } },
-        { { "mouth", Domain::Acoustic, Role::Line, "Its closed end" } },
+        { { "mouth", Domain::Acoustic, Role::Line, "Its closed end: for a reed, lips, a fold" }, { "edge", Domain::Acoustic, Role::Line, "Its open end, blown across: for a jet" } },
         { 3, 1, true }, Life::Player, makeOf<Tube> };
     return d;
 }

@@ -12,14 +12,14 @@ kit Electronic kit, sampled	c67c10d074fded0f
 kit Hand drum kit, model	aea1a5b66f1d02ef
 kit Hand drum kit, sampled	694ebb4ce51c86ef
 kit Init kit	cab5f4ce5ae3cee3
-kit Jazz kit, model	55da03a8d3bb5503
+kit Jazz kit, model	5da64ec3bad1ac73
 kit Jazz kit, sampled	dd987ec5990d97d7
 kit Lo-fi kit, sampled	5029045400729def
 kit Loud room kit, sampled	85d748f0fea0aa47
 kit Orchestral kit, sampled	eb072693683b7543
 kit Power kit, sampled	32cec61ecc65b7a7
 kit Rhythm box kit	dac17972f05d3083
-kit Room kit, model	8c2b889417bd1f23
+kit Room kit, model	1d553bee6486dd63
 kit Room kit, sampled	d908684eeb2cbd2f
 kit Standard kit, sampled	c4ab73f29e97c6af
 kit Twelve-bit kit, sampled	c281d6d8dde1616b
@@ -201,7 +201,7 @@ patch Kalimba, model	34ab7b71c60096d7
 patch Kalimba, sampled	710bedec5cc37329
 patch Kettle drum, built	0f7261ac975bbadf
 patch Kick shouts	bb5382d1171b426b
-patch Koto, model	4b62c40dafded3ab
+patch Koto, model	dfc8d3da8f2a8963
 patch Koto, sampled	c490bd0c8a12e9e2
 patch Ladder bass	f3aeb055493b7c13
 patch Lake ice	fd601eb7e2aac94f
@@ -241,7 +241,7 @@ patch Old growler	4b77eea2953f6767
 patch Ooh choir, cube	112c6306a33866de
 patch Orchestra hit, sampled	bd695a3bb6229dc3
 patch Organum pair, sung	4f36b557e1b74844
-patch Oud, model	5f3ce200c6e7db37
+patch Oud, model	cad56358a3dd6f87
 patch Oud, sampled	dd3c9236be23f947
 patch Pan flute, sampled	e8f4e9f2a0b95177
 patch Pan pipes, model	f3da176659634c1f
@@ -332,14 +332,14 @@ patch Steam whistle	47cc2e830e59048f
 patch Steel disc, model	89e3a46286d0413c
 patch Steel guitar, model	fae579eb89689f47
 patch Steel guitar, sampled	6c788a81f910e6fb
-patch Steel pan, model	99f35c1291830653
+patch Steel pan, model	c9c8794d4490568f
 patch Steel pans, sampled	a1b4b9e774b61b9d
 patch Stopping train	3afaf1acf2993957
 patch Stretched piano	75428b9aa742a82f
 patch String bass, synth	fbfecf7fd457a06f
 patch String into plate	3ca014fd39d510d3
 patch String machine	0f1824d37204a29c
-patch String quartet, model	705e6e7c62013a2b
+patch String quartet, model	ee303b75b409c846
 patch String section, cube	4a3161dba48cd260
 patch String section, sampled	33ef4dd9e259b5f2
 patch Struck string, built	2942a5189155b65f
@@ -393,8 +393,8 @@ patch Upright piano, sampled	427be495808a7e7d
 patch Vector pad	b67e65c46f14c5c7
 patch Vibraphone, FM	d052a61ad382384d
 patch Vibraphone, model	c9c28ee884f8c65b
-patch Viola, model	380768960a52adf7
-patch Violin, model	61a29535703a682b
+patch Viola, model	2557fd6343938c9d
+patch Violin, model	49ba5ff98783b399
 patch Violin, sampled	04d2add73ac24c63
 patch Vocoder voice	fd1a7a05f4f44066
 patch Vowel pad	994036fed2f21c50
