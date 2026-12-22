@@ -384,8 +384,9 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // a route's source (M.MOD_SRCS): 0 OFF .. 11 SINGER as ever, then LFO 3, LFO 4, RELEASE VEL (the key's velocity as it
 // was let go: 0 while it is held), PRESSURE (the keyboard's: the channel's, or this key's own, the greater; section 57.3);
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
-// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
-enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, numModSrcs = 28 };
+// then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis; then SLIDE:
+// a finger's place along the key (MPE's third axis, controller 74), each key's own where every key has a channel
+enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, MS_SLIDE = 28, numModSrcs = 29 };
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };

@@ -536,6 +536,12 @@ int main(int argc, char** argv) {
         const auto ch = press(0xD0, 127, 0), poly = press(0xA0, 57, 127), other = press(0xA0, 60, 127);
         check(rms(ch, 0.2, 0.5) > 0.01 && rms(ch, 1.0, 1.5) < 0.05 * rms(ch, 0.2, 0.5), "PRESSURE: the channel's moves every voice");
         check(rms(poly, 1.0, 1.5) < 0.05 * rms(poly, 0.2, 0.5) && rms(other, 1.0, 1.5) > 0.8 * rms(other, 0.2, 0.5), "and a key's own moves that key's voice, not another's");
+        // SLIDE (controller 74): an MPE keyboard's third axis, sent before the key or while it is down, on the key's own channel
+        const std::string sl = song(sine, "", "{\"src\":28,\"dst\":\"VOICE VOLUME\",\"amt\":-100}");
+        const auto slide = [&](double when, uint8_t chan) { return renderMidi(sl, 1.6, [=](int b) { std::vector<MidiEvent> e; if (b == blockAt(when)) e.push_back({ 0, uint8_t(0xB0 | chan), 74, 127 }); if (b == 10) e.push_back({ 0, 0x90, 57, 100 }); return e; }); };
+        const auto during = slide(0.6, 0), before = slide(0, 0), elsewhere = slide(0.6, 5);
+        check(rms(during, 0.2, 0.5) > 0.01 && rms(during, 1.0, 1.5) < 0.05 * rms(during, 0.2, 0.5) && rms(before, 0.2, 1.5) < 0.05 * rms(during, 0.2, 0.5) && rms(elsewhere, 1.0, 1.5) > 0.8 * rms(elsewhere, 0.2, 0.5),
+              "SLIDE: before the key and while it is down, and another channel's leaves it alone");
     }
 
     // ---------------------------------------------------------------- 57.7 a MIDI recording keeps how each key came up

@@ -214,6 +214,7 @@ const Patch& Engine::primeVoice(Voice& v, const Patch& base, int t) {
     float src[numModSrcs] = {};
     src[4] = glfo; src[5] = v.vel; src[6] = float(v.note - 60) / 24; src[7] = std::max(rt.modWheel, modWheelUi); src[10] = lane < 0 ? 0.f : float(lane - 64) / 64;
     src[MS_PRESSURE] = std::max(rt.pressure, rt.polyPressure[v.note & 127]); // (RELEASE VEL: 0, its key is down)
+    src[MS_SLIDE] = rt.polySlide[v.note & 127];
     for (int q = 0; q < base.npaths; ++q) for (int a = 0; a < 3; ++a) src[MS_PATH1X + 3 * q + a] = base.paths[size_t(q)].n > 0 ? base.paths[size_t(q)].pl[0].p[a] / 127 : 0.f; // (a path at its first place)
     for (const Route& r : base.mod) if (r.slot >= 0 && r.src && r.amt != 0) gx[r.slot] += r.via ? src[r.src] * r.amt / 100 * src[r.via] : src[r.src] * r.amt / 100;
     for (int j = 0; j < tr.nGenV; ++j) {
@@ -787,6 +788,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     lv0 *= v.lfoAmt[0]; lv1 *= v.lfoAmt[1]; lv2 *= v.lfoAmt[2]; lv3 *= v.lfoAmt[3]; // (LFO n AMOUNT, from the last block; its depth, section 31)
     float src[numModSrcs] = { 0, v.menv, lv0, lv1, glfo, v.vel, float(v.note - 60) / 24, std::max(rt.modWheel, modWheelUi), v.rnd, amp,
                               lane < 0 ? 0.f : float(lane - 64) / 64, singer, lv2, lv3, v.relVel, std::max(rt.pressure, rt.polyPressure[v.note & 127]) };
+    src[MS_SLIDE] = rt.polySlide[v.note & 127];
     // (docs/CUBE.md part two) the paths: on through their places (the voice card's envelope times, as the envelopes'), each
     // a source of three, PATH n X Y Z, 0..1
     for (int q = 0; q < P.npaths; ++q) {

@@ -286,7 +286,7 @@ const Field WILD_FIELDS[] = {
     { "dens", "SPEED", "Turns or strokes a beat: 1/4 1/2 1 1.5 2 3 4 6 8 12 16 24 32", 0xF0 },
     { "snap", "BEARING", "A flaw in the bearing, tapped as each ball passes", 0x10 },
     { "cons", "BELT", "The belt: its hum, and the slap of its join", 0x10 },
-    { "cons", "CHORD", "The whistle's other two bells", 0x40 },
+    { "cons", "CHORD", "The other two bells of the whistle", 0x40 },
     { "damp", "RING", "How long the metal rings", 0x30 },
     { "sub", "SPIN UP", "How long it takes to get to speed, and to stop", 0x10 },
     { "breath", "AIR", "Valves and leaks", 0x60 },
