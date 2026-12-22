@@ -34,7 +34,7 @@ INST = {
 FLU = dict(table='FLUE', rad='FLUE_RAD', params={
     'jg': (.6, 6, 1), 'tj': (.03, .25, 1), 'xi': (0, .5, 0), 'off': (0, 1.2, 1), 'kd': (.2, 1.6, 0), 'kv': (0, 1.5, 0), 'fj': (.8, 4, 1), 'fc': (.4, 2, 1), 'mixe': (0, 1, 0),
     'nj': (0, .15, 1), 'nd': (0, .2, 1), 'uv': (0, 1.5, 0), 'lvlv': (0, 1.5, 0)})
-FRE = dict(table='FREE', rad='FREE_RAD', params={
+FRE = dict(table='FREE', rad='FREE_RAD', op={'posZ': 127}, params={
     'uv': (0, 2, 0), 'lvlv': (0, 1.5, 0), 'rest': (-1.2, 1.2, 1), 'thick': (0, 1.5, 0), 'leakw': (0, .2, 0), 'size': (.4, 2.5, 1), 'grow': (.04, .5, 0), 'mass': (1, 60, 1), 'cut': (.5, 12, 0), 'hiss': (0, 1, 1)})
 INST |= {
     'accordion': dict(FRE, row=0, low=28, hi=108), 'harmonica': dict(FRE, row=1, low=48, hi=101), 'harmonium': dict(FRE, row=2, low=36, hi=88), 'melodica': dict(FRE, row=3, low=53, hi=89),
@@ -84,6 +84,7 @@ class Fit:
     def __init__(s, inst, pool, bin_=BIN):
         s.inst, s.c, s.pool, s.bin = inst, INST[inst], pool, bin_
         s.patch = json.load(open(PATCHES))[ws.PRESETS[inst]]
+        for k, v in s.c.get('op', {}).items(): s.patch['ops'][0][k] = v  # (the recording's registration: one bank of an accordion's two)
         s.refs = [r for r in ws.notes_of(inst, w.refs()) if s.c['low'] <= r['key'] <= s.c['hi'] + 2]
         keys = sorted({r['key'] for r in s.refs})
         s.train_keys = set(keys[1::3]) | {keys[0], keys[-1], keys[-2]}  # (and the ends, where a note first fails to speak)
