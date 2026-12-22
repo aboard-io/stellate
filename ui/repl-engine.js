@@ -41,6 +41,8 @@ const CMD_SPECS = [
   { cmd: 'up', cat: 'COMPOSE', syntax: 'up <semitones>', desc: 'Transpose active pattern up by semitones', example: 'up 2', takesArgs: true },
   { cmd: 'down', cat: 'COMPOSE', syntax: 'down <semitones>', desc: 'Transpose active pattern down by semitones', example: 'down 2', takesArgs: true },
   { cmd: 'oct', cat: 'COMPOSE', syntax: 'oct <octaves>', desc: 'Shift active pattern by octaves (e.g. 1 or -1)', example: 'oct 1', takesArgs: true },
+  { cmd: 'unit', cat: 'COMPOSE', syntax: 'unit [1/1|1/2|1/4|1/8|1/16|off]', desc: 'Give every note you write one length, over as many bars as it takes. off: a bar is shared by what is in it', example: 'unit 1/8', takesArgs: true },
+  { cmd: 'gate', cat: 'COMPOSE', syntax: 'gate [5..100]', desc: 'How much of its length each note you write sounds, in percent', example: 'gate 50', takesArgs: true },
   { cmd: 'step', cat: 'COMPOSE', syntax: 'step <degrees>', desc: 'Move notes diatonically within song scale', example: 'step 2', takesArgs: true },
   { cmd: 'inv', cat: 'COMPOSE', syntax: 'inv', desc: 'Invert melody intervals around first note', example: 'inv', takesArgs: false },
   { cmd: 'rev', cat: 'COMPOSE', syntax: 'rev', desc: 'Reverse pattern note order (retrograde)', example: 'rev', takesArgs: false },
@@ -113,6 +115,8 @@ const ALIAS_KEY = 's88.repl.aliases';
 function create(host) {
   let ctxPath = []; // stack of { kind: 'track'|'section'|'pattern', i: number }
   let style = 'notes'; // 'notes' | 'intervals' | 'tracker'
+  let unit = 0; // the steps a written note takes (unit 1/8: 2), or 0: a bar is shared by what is written in it
+  let gate = 100; // how much of its place a written note sounds, in percent
   let clipboard = null;
   let links = []; // [{ label, line }]
   let hist = [];
@@ -197,6 +201,11 @@ function create(host) {
     return clamp(fromHost, 0, tr.patterns.length - 1);
   }
 
+  // why a track has no pattern to write in: it rests in this section, and where it plays
+  function restsHere(w) {
+    const k = w.s.sections.findIndex((x, i) => { const sc = ED().sceneOf(w.s, i); return sc && sc.pats[w.ti] >= 0; });
+    return (w.tr.name || 'This track') + ' rests in section ' + (w.activeSec + 1) + '. To write it a part there: in s ' + (w.activeSec + 1) + (k >= 0 ? '. It plays in section ' + (k + 1) : '');
+  }
   function where() {
     const s = song();
     const ti = trackIdx();
@@ -352,11 +361,14 @@ function create(host) {
     return (tbl && tbl[nm]) || nm;
   }
 
+  // a note's length in steps, to a hundredth (one gated short sounds for part of a step)
+  const noteLen = l => Math.round((l || 1) * 100) / 100;
+  const wholeSteps = ns => ns.map(x => Object.assign({}, x, { l: Math.max(1, Math.round(x.l || 1)) }));
   function cleanNotes(notes) {
     return (notes || []).map(n => Object.assign({}, n, {
       s: clamp(Math.round(n.s || 0), 0, 255),
       n: clamp(Math.round(n.n || 0), 0, 127),
-      l: clamp(Math.round(n.l || 1), 1, 256),
+      l: clamp(noteLen(n.l), 0.05, 256),
       v: clamp(Math.round(n.v != null ? n.v : 100), 1, 127),
     })).sort((a, b) => a.s - b.s || a.n - b.n);
   }
@@ -373,7 +385,7 @@ function create(host) {
         const maxL = Math.max(1, targetLen - ns);
         out.push(Object.assign({}, nt, {
           s: ns,
-          l: clamp(Math.round(nt.l || 1), 1, maxL),
+          l: clamp(noteLen(nt.l), 0.05, maxL),
         }));
       }
     }
@@ -444,7 +456,7 @@ function create(host) {
       return { targets };
     }
     // Case 3: Track / pattern / root (no section, no measures)
-    if (!w.pat) return { error: 'No active pattern on track.' };
+    if (!w.pat) return { error: restsHere(w) };
     return {
       targets: [{
         secIdx: null,
@@ -547,7 +559,7 @@ function create(host) {
           .map(x => {
             const ns = Math.round(x.s || 0);
             return res && res.clipLen
-              ? Object.assign({}, x, { s: ns, l: clamp(Math.round(x.l || 1), 1, Math.max(1, stepHi - ns)) })
+              ? Object.assign({}, x, { s: ns, l: clamp(noteLen(x.l), 0.05, Math.max(1, stepHi - ns)) })
               : Object.assign({}, x, { s: ns });
           });
       }
@@ -749,14 +761,14 @@ function create(host) {
     if (!w) return '~';
     const sc = readScopedNotes(w);
     if (sc.error) return '~';
-    const ns = (sc.notes || []).map(x => ({ s: x.s, n: x.n, l: x.l || 1 }));
+    const ns = wholeSteps(sc.notes || []).map(x => ({ s: x.s, n: x.n, l: x.l }));
     if (!ns.length) return '~';
     if (w.drum) return ns.map(x => 'PAD ' + (x.n + 1) + '@' + x.s).join(' ');
     const ph = PH();
     if (!ph) return ns.map(x => x.n + '@' + x.s).join(' ');
     const opts = { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16), scale: scaleOf(w.s) };
     if (style === 'tracker') return ph.writeTracker(ns, opts);
-    return ph.write(ns, Object.assign({}, opts, style === 'intervals' ? { mode: 'interval' } : {}));
+    return ph.write(ns, Object.assign({}, opts, unit ? { unit } : {}, style === 'intervals' ? { mode: 'interval' } : {}));
   }
 
   function setLinks(list, push) {
@@ -871,10 +883,15 @@ function create(host) {
     const ph = PH();
     if (!ph) { push('err', 'Phrase parser not loaded.'); return; }
     const opts = { key: w.s.key || 0, scale: scaleOf(w.s), mode: style === 'intervals' ? 'interval' : undefined };
+    if (unit) opts.unit = unit;
     const r = style === 'tracker' ? ph.readTracker(expr, opts) : ph.read(expr, opts);
+    if (r.steps > 256) { push('err', 'That is ' + r.steps + ' steps. A pattern holds 256 at most.'); return; }
+    if (gate < 100) r.notes.forEach(x => { x.l = Math.max(0.05, noteLen(x.l * gate / 100)); });
+    let cut = false;
     if (!r.notes.length) { push('err', 'No notes parsed from: ' + expr); return; }
     const res = applyScopedEdit(w, ctx => {
       const barSteps = ctx.barSteps || 16;
+      cut = !!(unit && ctx.isMeasureScoped && !append && r.steps > ctx.stepHi - ctx.stepLo);
       if (append) {
         const old = ctx.inside.slice();
         if (ctx.isMeasureScoped) {
@@ -899,6 +916,7 @@ function create(host) {
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, r.notes);
     push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn ? ' (' + r.warn + ')' : ''));
+    if (cut) push('out', 'The line is longer than these measures: what runs past them is left out.');
     if ((w.tr.mode === 1 || w.tr.mode === 2) && r.notes.some((x, i) => r.notes.some((y, j) => j > i && y.s === x.s))) push('out', 'This track is MONO: of notes struck together, one is heard. To hear the chord: poly');
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UP 2', 'up 2'], ['UNDO', 'undo']], push);
   }
@@ -909,7 +927,7 @@ function create(host) {
     const ph = PH();
     const res = applyScopedEdit(w, ctx => {
       if (!ctx.inside.length) return { error: 'No notes in active scope.' };
-      const old = ctx.inside.map(x => Object.assign({}, x, { s: x.s | 0, n: x.n | 0, l: Math.max(1, x.l || 1), v: x.v != null ? x.v : 100 }));
+      const old = ctx.inside.map(x => Object.assign({}, x, { s: x.s | 0, n: x.n | 0, l: x.l || 1, v: x.v != null ? x.v : 100 }));
       const winLen = Math.max(1, ctx.stepHi - ctx.stepLo);
       let next = old;
       if (kind === 'up' || kind === 'down' || kind === 'oct') {
@@ -1397,6 +1415,7 @@ function create(host) {
   function help(topic, push) {
     if (topic === 'compose') {
       push('out', 'COMPOSE: = c4 e g b | a g f e · = [c4,e,g] ~ [d,f,a]@2 · = 0 2 4 7 · = c4*4 e(3,8)');
+      push('out', 'LENGTHS: unit 1/16, then = c2*16 (every note a sixteenth, on over the bars) · unit off · gate 50 (each sounds half its length)');
       push('out', 'EDIT: append <phrase> · show · rows · style notes|intervals|tracker · hear · abc [notes]');
       push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
       push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
@@ -1421,7 +1440,7 @@ function create(host) {
     }
     push('out', 'STELLATE 88 CONSOLE · ' + prompt());
     push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
-    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
+    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · unit · gate · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
     push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
   }
 
@@ -1907,6 +1926,21 @@ function create(host) {
         else push('out', 'Current style: ' + style.toUpperCase() + ' (use: notes | intervals | tracker)');
         return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
       }
+      if (cmd === 'unit') {
+        const t = (args[0] || '').toLowerCase(), m = /^1\/(1|2|4|8|16)$/.exec(t);
+        if (t && !m && t !== 'off') { push('err', 'Usage: unit 1/1, 1/2, 1/4, 1/8 or 1/16, or unit off'); return { prefill: null, adjust: null }; }
+        if (t) unit = m ? 16 / Number(m[1]) : 0;
+        push('out', unit ? 'Each note you write is 1/' + 16 / unit + ' long: c2*16 plays 16 of them, @2 makes one twice as long, | goes to the next bar.' + (style === 'tracker' ? ' (The tracker style keeps a step a word.)' : '')
+          : 'No unit: a bar is shared evenly by what you write in it. To set one: unit 1/8');
+        return { prefill: null, adjust: null };
+      }
+      if (cmd === 'gate') {
+        const g = args.length ? Number(String(args[0]).replace(/%$/, '')) : gate;
+        if (!Number.isInteger(g) || g < 5 || g > 100) { push('err', 'Usage: gate 5..100 (100: a note sounds for its whole length)'); return { prefill: null, adjust: null }; }
+        gate = g;
+        push('out', 'Each note you write sounds for ' + (gate === 100 ? 'its whole length.' : gate + '% of its length. Notes already written stay as they are.'));
+        return { prefill: null, adjust: null };
+      }
       if (cmd === 'show') {
         const w = where();
         if (!w) { push('err', 'No active track.'); return { prefill: null, adjust: null }; }
@@ -1921,7 +1955,7 @@ function create(host) {
         if (!w || !PH()) { push('err', 'No active pattern.'); return { prefill: null, adjust: null }; }
         const sc = readScopedNotes(w);
         if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
-        PH().rows(sc.notes, { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16) }).forEach(r => push('out', r));
+        PH().rows(wholeSteps(sc.notes), { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16) }).forEach(r => push('out', r));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'hear') {
@@ -2183,7 +2217,7 @@ function create(host) {
           cat: 'COMPOSE',
           desc: 'Notes c4 d# eb5 · rest ~ · chord [c4,e,g] · dur @2/@4 · bar | · repeat *4 · euclid (3,8)',
           example: pfxSpace + 'c4 e g c5 | b4 g f d',
-          live: scaleLive,
+          live: [unit ? 'unit 1/' + 16 / unit : '', gate < 100 ? 'gate ' + gate : '', scaleLive].filter(Boolean).join(' · '),
         },
         items: templates,
       };
@@ -2413,6 +2447,12 @@ function create(host) {
         .map(([k, d]) => ({ label: k, insert: 'style ' + k, cat: 'STYLE', desc: d, match: k }));
       baseHelp.live = 'Current: ' + style.toUpperCase();
       return { help: baseHelp, items: rankItems(opts, curArg, 6) };
+    }
+    if (rawCmd === 'unit' || rawCmd === 'gate') {
+      const opts = rawCmd === 'unit' ? [['1/4', 'Quarter notes'], ['1/8', 'Eighth notes'], ['1/16', 'Sixteenth notes'], ['1/2', 'Half notes'], ['1/1', 'Whole bars'], ['off', 'Share the bar evenly']]
+        : [['100', 'Full length'], ['75', 'A little apart'], ['50', 'Staccato'], ['25', 'Very short']];
+      baseHelp.live = 'Current: ' + (rawCmd === 'gate' ? gate + '%' : unit ? '1/' + 16 / unit : 'off');
+      return { help: baseHelp, items: rankItems(opts.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), curArg, 8) };
     }
     if (rawCmd === 'bpm') {
       const tempos = [['85', 'Hip-hop / Downtempo'], ['96', 'Boom bap / Groove'], ['110', 'Midtempo / Speech'], ['120', 'Pop / Standard'], ['128', 'House / Dance'], ['140', 'Trap / Garage'], ['160', 'DnB / Fast']]

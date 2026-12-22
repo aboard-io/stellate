@@ -83,8 +83,9 @@ const parseBar = (src, o) => {
       if (src[i] === '!' && !/\d/.test(src[i + 1] || '')) { ++i; if (!items.length) err('! WITH NOTHING BEFORE IT'); items.push(Object.assign({}, items[items.length - 1])); continue; }
       /** @type {Item} */ const it = { node: atom(), w: 1, times: 1, eu: null }; let copies = 1;
       for (let more = true; more;) {
-        if (src[i] === '*') { ++i; it.times = Math.max(1, Math.min(64, Math.round(num()))); }
-        else if (src[i] === '@') { ++i; it.w = Math.max(0.01, num()); }
+        const gap = /^\s+(?=[*@])/.exec(src.slice(i)); if (gap) i += gap[0].length; // (c2 * 16 as c2*16)
+        if (src[i] === '*') { ++i; ws(); it.times = Math.max(1, Math.min(64, Math.round(num()))); }
+        else if (src[i] === '@') { ++i; ws(); it.w = Math.max(0.01, num()); }
         else if (src[i] === '(') { ++i; ws(); const k = Math.round(num()); ws(); if (src[i] !== ',') err('(HITS, PLACES)'); ++i; ws(); const n = Math.round(num()); ws(); let r = 0;
           if (src[i] === ',') { ++i; ws(); r = Math.round(num()); ws(); } if (src[i] !== ')') err('A ( WITH NO )'); ++i;
           if (n < 1 || n > 64 || k < 0 || k > n) err('(HITS, PLACES): HITS FROM 0 TO PLACES'); it.eu = [k, n, r]; }
@@ -124,8 +125,10 @@ const node = (nd, t0, d, c, out) => {
 const bars = text => { const out = []; let depth = 0, cur = ''; for (const ch of String(text)) { if (ch === '[' || ch === '<') ++depth; if (ch === ']' || ch === '>') --depth; if (ch === '|' && depth <= 0) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
 
 /** read a line into notes {s, n, l} from step 0, a bar 16 steps; o.bars: how many bars to fill (the line's bars in
- * turn, < > moving on each time round); or where it fails, and why
- * @param {string} text @param {{ oct?: number, key?: number, scale?: string, bars?: number, mode?: string }} [o]
+ * turn, < > moving on each time round); or where it fails, and why.
+ * o.unit: each place is so many steps (2: an eighth) and the line runs on over the bars; a | goes on to the next bar line.
+ * Outside brackets *4 is then four places, not one shared by four, and (3,8) eight
+ * @param {string} text @param {{ oct?: number, key?: number, scale?: string, bars?: number, mode?: string, unit?: number }} [o]
  * @returns {{ ok: boolean, notes: PNote[], steps: number, error?: string, at?: number, bar?: number, warn: string[] }} */
 const read = (text, o = {}) => {
   const bs = bars(text), want = Math.max(1, Math.min(256, o.bars || bs.length)); const notes = /** @type {PNote[]} */ ([]), warn = /** @type {string[]} */ ([]);
@@ -135,6 +138,19 @@ const read = (text, o = {}) => {
   for (let b = 0; b < bs.length; ++b) { try { parsed.push(parseBar(bs[b], Object.assign({}, o, { end }, end.oct != null ? { oct: end.oct } : {}, end.ref != null && o.mode === 'interval' ? { ref: end.ref } : {}))); }
     catch (e) { const x = /** @type {any} */ (e); return { ok: false, notes, steps: 0, error: x.message, at: x.at, bar: b + 1, warn }; } }
   let off = false;
+  if (o.unit) {
+    let at = 0;
+    for (let b = 0; b < parsed.length; ++b) {
+      if (b) at = Math.ceil(at / BAR) * BAR;
+      const its = parsed[b].map(x => Object.assign({}, x, { w: x.w * (x.eu ? x.eu[1] : x.times) })), span = its.reduce((a, x) => a + x.w, 0) * o.unit;
+      /** @type {Ev[]} */ const ev = []; if (span) render(its, at, span, 0, ev);
+      for (const e of ev) { const s = Math.round(e.t), s1 = Math.round(e.t + e.d); if (Math.abs(e.t - s) > 1e-6 || Math.abs(e.t + e.d - s1) > 1e-6) off = true; notes.push({ s, n: e.n, l: Math.max(1, s1 - s) }); }
+      at += span;
+    }
+    if (off) warn.push('ROUNDED TO THE STEP: A BAR HAS 16');
+    notes.sort((a, b) => a.s - b.s || a.n - b.n);
+    return { ok: true, notes, steps: Math.ceil(at), warn };
+  }
   for (let b = 0; b < want; ++b) {
     /** @type {Ev[]} */ const ev = []; render(parsed[b % parsed.length], 0, 1, Math.floor(b / parsed.length), ev);
     for (const e of ev) { const s0 = e.t * BAR, s1 = (e.t + e.d) * BAR, s = Math.round(s0), l = Math.max(1, Math.round(s1) - s);
@@ -149,7 +165,8 @@ const read = (text, o = {}) => {
 /** write notes (from step `from`, `steps` long) as a line: each bar in the fewest equal places its notes fall on, a
  * note taking more than one place @n, a chord [c,e,g], a rest ~; an octave only where it changes
  * (o.mode 'interval': each note from the one before; with o.scale, in steps of it where both notes are on it)
- * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string }} [o] */
+ * o.unit: written to be read with the same unit: places of that length, or the bar in one [ ] where they cannot say it
+ * @param {PNote[]} notes @param {{ key?: number, from?: number, steps?: number, mode?: string, scale?: string, unit?: number }} [o] */
 const write = (notes, o = {}) => {
   const key = o.key || 0, from = o.from || 0, ns = notes.filter(x => x.s >= from && (o.steps == null || x.s < from + o.steps));
   const end = o.steps != null ? from + o.steps : Math.max(from + 1, ns.reduce((e, x) => Math.max(e, x.s + x.l), from));
@@ -189,6 +206,7 @@ const write = (notes, o = {}) => {
     function cost(ts, depth = 0) { return ts.reduce((c, t) => c + 1 + (t.k === 'g' ? 3 + 2 * depth + cost(t.items, depth + 1) : 2 + (t.k === 'n' && inBar.filter(x => x.s === starts[t.j]).length > 1 ? 4 : 0) + (t.m > 1 ? (t.k === 'r' ? 2 : 5) : 0)), 0); }
     /** @type {Tok[]} */ let best = []; let bestCost = Infinity;
     for (const k of [1, 2, 4, 8, 16]) { const r = places(0, BAR, k); if (r && cost(r) < bestCost) { best = r; bestCost = cost(r); } } // (16 always works: a start a step)
+    const unitPlaces = o.unit ? places(0, BAR, BAR / o.unit) : null; if (unitPlaces) best = unitPlaces;
     /** @param {Tok[]} ts @returns {string} */
     const say = ts => ts.map(t => {
       if (t.k === 'g') return '[' + say(t.items) + ']';
@@ -196,8 +214,8 @@ const write = (notes, o = {}) => {
       const grp = inBar.filter(x => x.s === starts[t.j]).sort((a, c) => a.n - c.n);
       return (grp.length > 1 ? chord(grp.map(x => x.n)) : nm(grp[0].n)) + (t.m > 1 ? '@' + t.m : '');
     }).join(' ');
-    const toks = [say(best)];
-    out.push(toks.join(' '));
+    const text = say(best), over = o.unit && !unitPlaces ? BAR / o.unit : 0;
+    out.push(over ? '[' + text + ']' + (over > 1 ? '@' + over : '') : text);
   }
   return out.join(' | ');
 };

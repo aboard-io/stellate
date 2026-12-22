@@ -108,4 +108,14 @@ if (failures) { console.log(failures + ' FAILED'); process.exit(1); }
   check(b.ok && J(sn(b)) === J(sn(a)), 'the tracker written and read back the same: ' + w);
   check(J(P.rows(P.read('c ~ ~ ~').notes, { steps: 5 })) === J(['00 C-4', '01 ...', '02 ...', '03 ...', '04 ===']), 'rows to read one at a time: ' + J(P.rows(P.read('c ~ ~ ~').notes, { steps: 5 })));
 }
+// a unit: each place so long, the line on over the bars, and written back to be read the same
+{ let r = P.read('c4 e g@2 [a b] | c5', { unit: 2 });
+  check(r.ok && J(sn(r)) === J([[0, 60, 2], [2, 64, 2], [4, 67, 4], [8, 69, 1], [9, 71, 1], [16, 72, 2]]) && r.steps === 18, 'a unit of an eighth: ' + J(sn(r)));
+  check(J(sn(P.read('c2 * 16', { unit: 1 }))) === J(Array.from({ length: 16 }, (_, k) => [k, 36, 1])), 'c2 * 16 with a unit of a sixteenth: sixteen of them');
+  check(J(sn(P.read('c*4 e', { unit: 2 }))) === J([[0, 60, 2], [2, 60, 2], [4, 60, 2], [6, 60, 2], [8, 64, 2]]) && P.read('c(3,8)', { unit: 1 }).steps === 8, 'with a unit a repeat takes a place each time');
+  check(J(sn(P.read('c * 4 e'))) === J(sn(P.read('c*4 e'))) && P.read('c*4 e').notes[4].s === 8, 'without one it shares its place, spaces or not');
+  check(P.read('c d e f g a b c d', { unit: 2 }).notes[8].s === 16, 'nine eighths run into the next bar');
+  let bad = 0; const lines = ['c4 e g c5 | b4 g f d', 'c@3 d', '[c4,e,g]@3 [d e f g] ~ | a', 'c ~ ~ ~ [d e] ~ g ~', '~ | c(5,8)'];
+  for (const l of lines) for (const unit of [1, 2, 4, 8, 16]) for (const mode of [undefined, 'interval']) { const a = P.read(l), t = P.write(a.notes, { unit, mode, steps: a.steps }), b = P.read(t, { unit, mode }); if (J(sn(a)) !== J(sn(b))) { bad++; console.log(unit, l, '->', t); } }
+  check(!bad, 'written for a unit and read back with it: the same notes'); }
 if (failures) { console.log(failures + ' FAILED'); process.exit(1); }

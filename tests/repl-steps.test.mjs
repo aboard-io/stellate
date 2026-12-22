@@ -22,7 +22,7 @@ function start(mode = 1) {
   sec = 0;
   eng = S88Repl.create({
     song: () => M.song, activeTrack: () => track, setActiveTrack: t => { track = t; }, selectedSec: () => sec, setSelectedSec: k => { sec = k; },
-    activePat: () => M.song.tracks[track].cur || 0, setActivePat: p => { if ((M.song.tracks[track].cur || 0) !== p) Doc.dispatch([O.set(['tracks', track, 'cur'], p)], 'CUR'); },
+    activePat: () => { const sc = E.sceneOf(M.song, sec); return sc && sc.pats[track] === -1 ? -1 : M.song.tracks[track].cur || 0; }, // (as the Studio: -1 where the track rests) setActivePat: p => { if ((M.song.tracks[track].cur || 0) !== p) Doc.dispatch([O.set(['tracks', track, 'cur'], p)], 'CUR'); },
     isPlaying: () => false, togglePlay() {}, setTab() {}, clearLog() {}, presets: () => [], undo: () => Doc.undo(), redo: () => Doc.redo(),
     dispatch: (ops, label) => Doc.dispatch(ops, { label }), lastDocError: () => (Doc.errors || []).slice(-1)[0] || '',
   });
@@ -125,4 +125,22 @@ await test('a chord on a mono track says that one note is heard', async () => {
   assert.match(await ok('= [c4,eb4,g4]'), /MONO/); assert.equal(pat().notes.length, 3);
   assert.doesNotMatch(await ok('= c4 e g'), /MONO/);
   await ok('poly'); assert.doesNotMatch(await ok('= [c4,eb4,g4]'), /MONO/);
+});
+await test('unit gives written notes one length, gate how much of it sounds', async () => {
+  const ls = () => pat().notes.map(x => [x.s, x.l]);
+  await ok('unit 1/8'); await ok('= c4 e g'); assert.deepEqual(ls(), [[0, 2], [2, 2], [4, 2]]);
+  await ok('= c4 d e f g a b c5 d5'); assert.deepEqual(ls().at(-1), [16, 2]); assert.equal(pat().len, 32);
+  const before = JSON.stringify(ls()), shown = (await ok('show')).split('): ')[1]; await ok('= ' + shown); assert.equal(JSON.stringify(ls()), before);
+  await ok('unit 1/16'); await ok('=c2 * 16'); assert.deepEqual(ls(), Array.from({ length: 16 }, (_, k) => [k, 1])); await ok('unit 1/8');
+  await ok('gate 25'); await ok('= c4 e@2'); assert.deepEqual(ls(), [[0, 0.5], [2, 1]]);
+  await ok('up 2'); assert.deepEqual(ls(), [[0, 0.5], [2, 1]]); await ok('show'); await ok('rows');
+  await ok('gate 100'); await ok('unit off'); await ok('= c4 e'); assert.deepEqual(ls(), [[0, 8], [8, 8]]);
+  await ok('in 1 s 1 m 1'); await ok('unit 1/4'); assert.match(await ok('= c4 d e f g'), /longer than these measures/);
+  await no('unit 3', /Usage/); await no('gate 0', /Usage/); await no('= ' + 'c4 '.repeat(65), /256/);
+});
+await test('a track at rest in a section says so, and where it plays', async () => {
+  await ok('section copy');
+  const k = E.sceneIndex(M.song, M.song.sections[1].scene); Doc.dispatch([O.set(['scenes', k, 'pats', track], -1)], 'REST');
+  await ok('out'); await ok('out'); sec = 1; await no('= c4 e', /rests in section 2\. To write it a part there: in s 2\. It plays in section 1/);
+  await ok('in s 2'); await ok('= c4 e'); assert.equal(inSec(1).notes.length, 2);
 });
