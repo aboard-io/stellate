@@ -225,7 +225,7 @@ void control(Mem m, const Ctl& c, bool first) {
     const float over = S.paired || S.cyl || S.part > 2 ? 0.f : clip(float(d - 31.5) / 4, 0, 1);
     const float mid = .6f + .15f * clip(float(d - 38) / 4, 0, 1), velr = vel0 + (mid - vel0) * .97f * over;
     // under a reed's threshold there is no note: the softest touches keep just over it, and the player shades them the rest of the way
-    static const float LEAST[10] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .10f, .33f };
+    static const float LEAST[10] = { .27f, .26f, .34f, 0, 0, 0, 0, 0, .15f, .33f };
     const float least = LEAST[row], under = velr < least ? least - velr : 0.f, vel = velr + .9f * under;
     // EMBOUCHURE: the control's travel squared, so the middle is a relaxed lip and the top end the bite that chokes
     const float E0 = clip(c.posY, 0, 1), E = E0 * E0;
