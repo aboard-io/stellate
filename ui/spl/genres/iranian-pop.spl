@@ -1,6 +1,6 @@
 # IRANIAN POP
 let genre = {
-  name: "IRANIAN POP", group: "PERSIAN", year: 1974, place: "Tehran", tempo: 100,
+  name: "IRANIAN POP", group: "PERSIAN", year: 1974, place: "Tehran", tempo: 112, meter: "6/8",
   feel: {swing: 52, loose: true},
   key: "D", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
@@ -9,10 +9,10 @@ let genre = {
   },
   dials: {trills: 15, slides: 15, unison: 15, claps: 15, lilt: 15, swells: 15},
   drums: {
-    kick: [0, 6, 8],
-    snare: [4, 12],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [2, 3, 5, 7, 10, 11, 13, 15],
+    kick: [{at: 0, hard: true}, 6],
+    snare: [6],
+    hat: [0, 2, 4, 6, 8, 10],
+    rim: [2, 3, 4, 8, 9, 10],
     level: 2, reverb: 17, effect: {type: "warm", amount: 30, mix: 60},
   },
   beat: {style: "hand drums"},

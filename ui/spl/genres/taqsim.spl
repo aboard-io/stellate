@@ -2,7 +2,7 @@
 # comes down.
 let genre = {
   name: "TAQSIM", from: "OTTOMAN", group: "ARAB MAQAM", year: 1932, place: "Cairo",
-  tempo: [50, 66], scale: "hijaz", tune_scale: "hijaz",
+  tempo: [50, 66], meter: "4/4", scale: "hijaz", tune_scale: "hijaz",
   form: {plan: "arc", energy: "rise"},
   practice: "flexible",
   dials: {
@@ -11,6 +11,7 @@ let genre = {
   },
   drums: {
     kick: [],
+    hat: [],
     rim: [],
     then: none,
     plays: false, kit: "World kit, sampled", level: 0,

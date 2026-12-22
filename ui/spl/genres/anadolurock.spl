@@ -1,7 +1,7 @@
 # ANADOLUROCK
 let genre = {
   name: "ANADOLUROCK", from: "PSYCH ROCK", group: "TURKISH", year: 1972, place: "Istanbul",
-  tempo: 106, key: "E", scale: "phrygian", tune_scale: "phrygian",
+  tempo: 116, meter: "2+2+2+3/8", key: "E", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
     voicing: "triads", verse: [[1, 1, 1, 1], [1, 1, 7, 1]],
     chorus: [[1, 2, 1, 7], [1, 7, 2, 1]], bridge: [2, 7, 1, 2],
@@ -10,10 +10,10 @@ let genre = {
     trills: 15, unison: 25, fills: 20, contrast: none, echo: none, dirt: 25, wear: none,
   },
   drums: {
-    kick: [0, 6, 8, 14],
-    hat: [0, 2, 4, 6, 8, 10, 12, 14],
-    rim: [2, 3, 5, 10, 11, 13],
-    then: [{kick: [0, 3, 6, 8, 14]}],
+    kick: [{at: 0, hard: true}, 8, 12],
+    hat: [0, 2, 4, 6, 8, 10, 12, 14, 16],
+    rim: [4, 10, 16],
+    then: [{kick: [0, 6, 8, 12]}],
     with_bass: true, kit: "Standard kit, sampled", level: 0, reverb: 14,
     effect: {type: "hard", amount: 45, mix: 60},
   },

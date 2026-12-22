@@ -1,6 +1,7 @@
 # AFGHAN POP
 let genre = {
-  name: "AFGHAN POP", group: "AFGHAN POP", year: 1972, place: "Kabul", tempo: 96,
+  name: "AFGHAN POP", group: "AFGHAN POP", year: 1972, place: "Kabul", tempo: [104, 120],
+  meter: "3+2+2/8",
   feel: {swing: 52, loose: true},
   key: "G", scale: "harmonic minor", tune_scale: "minor",
   harmony: {
@@ -9,9 +10,9 @@ let genre = {
   },
   dials: {trills: 20, slides: 15, answers: 15, unison: 25, claps: 10, lilt: 10},
   drums: {
-    kick: [0, 6, 8, 14],
-    hat: [2, 5, 6, 10, 13, 14],
-    rim: [0, 2, 4, 7, 8, 10, 12, 15],
+    kick: [{at: 0, hard: true}, 10],
+    hat: [2, 4, 8, 12],
+    rim: [4, 6, 8, 12],
     kit: "Hand drum kit, sampled", level: -3, dark: 1, reverb: 16,
   },
   beat: {style: "hand drums"},

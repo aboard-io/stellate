@@ -34,9 +34,12 @@ WORDS.tune_scale = Object.assign({}, WORDS.scale, { 'penta minor': 'PENT', blues
 const PLANS = { song: ['SONG'], arc: ['ARC'], dance: ['DANCE'], head: ['HEAD'], blues: ['BLUES'], dub: ['DUB'], aaba: ['HEAD', 'AABA'], strophic: ['SONG', 'STROPHIC'], rap: ['SONG', 'RAP'], punk: ['SONG', 'PUNK'], rondo: ['SONG', 'RONDO'], edm: ['DANCE', 'EDM'] };
 const LANES = { kick: 'K', snare: 'S', clap: 'C', hat: 'H', open_hat: 'O', tom: 'T', rim: 'R', bell: 'B' }, LANE_OF = flip(LANES);
 const ROLES = ['INTRO', 'VERSE', 'CHORUS', 'BRIDGE', 'BUILD', 'DROP', 'BREAK', 'HEAD', 'SOLO', 'TAG', 'OUTRO'];
-const METERS = { '4/4': 16, '3/4': 12, '12/8': 12, '2/4': 8, '6/8': 12, '5/4': 20, '5/8': 10, '7/8': 14, '9/8': 18, '3/8': 6 };
+const METERS = { '4/4': 16, '3/4': 12, '12/8': 12, '2/4': 8, '6/8': 12, '5/4': 20, '5/8': 10, '7/8': 14, '9/8': 18, '3/8': 6,
+  '3+2+2/8': 14, '2+2+2+3/8': 18, '3+2+2+3/8': 20, '2+2+3+2+2/8': 22 };
+/** a metre's id in the band: 4/4 is 44, 2+2+2+3/8 is 2223 */
+const meterId = v => v.includes('+') ? v.replace(/\/8|\+/g, '') : v.replace('/', ''), METER_OF = Object.fromEntries(Object.keys(METERS).map(k => [meterId(k), k]));
 const MEMBERS = ['drums', 'bass', 'chords', 'lead'], EXTRAS = { texture: 'KEYS', voice: 'LEAD' };
-const meterOf = r => r.meter === '128' ? '12/8' : r.meter[0] + '/' + r.meter.slice(1);
+const meterOf = r => METER_OF[r.meter];
 const LIFTS = [0, -1, 1, 2, 3];
 
 // ---- the kinds of value: ok(v, field, ctx) is '' or what is wrong with it
@@ -96,7 +99,7 @@ F('year', whole(-50000, 2100), r => r.year, (r, v) => { r.year = v; }, 'When it 
 F('place', text, r => r.place, (r, v) => { r.place = v; }, 'Where it began');
 F('dated', word({ stellate: 1, common: 1, parent: 1 }), r => r.yearSource, (r, v) => { r.yearSource = v.toLowerCase(); }, 'Whose date it is', { stellate: 1, common: 1, parent: 1 });
 F('tempo', range(20, 300), r => r.bpmLo && r.bpmHi > r.bpmLo ? [r.bpmLo, r.bpmHi] : r.bpm, (r, v) => { const l = [].concat(v); r.bpm = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) { r.bpmLo = l[0]; r.bpmHi = l[1]; } }, 'Beats a minute, or [slowest, fastest]');
-F('meter', v => Object.hasOwn(METERS, v) ? '' : 'needs ' + says(Object.keys(METERS)), meterOf, (r, v) => { r.meter = v.replace('/', ''); }, 'The beats in a bar', METERS);
+F('meter', v => Object.hasOwn(METERS, v) ? '' : 'needs ' + says(Object.keys(METERS)), meterOf, (r, v) => { r.meter = meterId(v); }, 'The beats in a bar, and how an uneven one is counted', METERS);
 F('feel.swing', range(50, 75), r => r.choose?.swing || r.feel.swing, (r, v) => { const l = [].concat(v); r.feel.swing = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) choose(r).swing = l.slice(); }, 'How late the second of each pair comes: 50 even, 67 a triplet');
 F('feel.on', v => v === 8 || v === 16 ? '' : 'needs 8 or 16', r => r.feel.div, (r, v) => { r.feel.div = v; }, 'What swings: eighths or sixteenths', { 8: 1, 16: 1 });
 flagged('feel.loose', 'HUMAN', 'Players a little early or late');
@@ -366,7 +369,7 @@ function likeness(a, b) {
 /** the genres nearest a map: [[name, distance]...]. all: name to traits */
 const nearest = (m, all, n = 5) => { const t = traits(m); return [...all].filter(([k]) => k !== m.name).map(([k, x]) => [k, likeness(t, x)]).sort((a, b) => a[1] - b[1]).slice(0, n); };
 
-const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
+const API = { WORDS, SEMIS, PLANS, LANES, ROLES, METERS, meterId, MEMBERS, EXTRAS, FIELDS, GROUPS, PLAIN, KEYS, CHANGES, FIELD: p => AT.get(p), get, set, read, make, over, differ, resolve, blend, traits, likeness, nearest, write, say, places, put, complete, run, near, QUALITIES, degreeOf, lineOf, MAKERS, WRITTEN };
 root.S88GenreSpl = API;
 if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);

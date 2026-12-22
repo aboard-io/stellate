@@ -1,6 +1,6 @@
 # ESTAMPIE
 let genre = {
-  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "4/4",
+  name: "ESTAMPIE", from: "TROUBADOUR", year: 1300, place: "Paris", tempo: 120, meter: "3/4",
   key: "C",
   harmony: {
     verse: [[1, 7, 1, 7], [1, 7, 7, 1]], chorus: [[1, 6, 7, 1], [7, 1, 7, 1]],
@@ -12,7 +12,7 @@ let genre = {
     rubato: none, pauses: none, hurries: 10, accents: 20,
   },
   drums: {
-    snare: [0, 4, 8, 12],
+    snare: [0, 4, 6, 8],
     plays: true, level: -2, reverb: 32,
   },
   beat: {style: "dance"},

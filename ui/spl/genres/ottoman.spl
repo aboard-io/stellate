@@ -2,6 +2,7 @@
 # eight.
 let genre = {
   name: "OTTOMAN", group: "TURKISH", year: 1910, place: "Istanbul", tempo: [72, 92],
+  meter: "3+2+2+3/8",
   feel: {swing: 52},
   key: "G", scale: "homayun", tune_scale: "homayun",
   harmony: {
@@ -13,9 +14,10 @@ let genre = {
     trills: 25, graces: 20, unison: 40, drone: 10, rubato: 10, slows: 15, swells: 15,
   },
   drums: {
-    kick: [{at: 0, hard: true}, 8],
-    rim: [2, 6, 12],
-    then: [{kick: [{at: 0, hard: true}, 6], rim: [3, 8, 10, 12, 14]}],
+    kick: [{at: 0, hard: true}, 10, 12],
+    hat: [4, 8, 18],
+    rim: [6, 14],
+    then: [{kick: [{at: 0, hard: true}, 10, 12], rim: [4, 6, 8, 14, 16, 18]}],
     kit: "World kit, model", level: -12, reverb: 13,
   },
   beat: {style: "hand drums"},

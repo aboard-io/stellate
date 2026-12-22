@@ -127,19 +127,22 @@ const THEME_BARS = 4;
 B.THEME_BARS = THEME_BARS;
 // Steps are local to a track. The 12/8 grid is triplets, the others sixteenths.
 // block is the smallest whole count of musical bars on the transport grid.
-/** @param {BandMeter} id @param {number} beat @param {number[]} groups @returns {BandPulse} */
-function pulse(id, beat, groups) {
+// an uneven metre is named by how its beats are counted: 2+2+2+3/8 beside the even 9/8
+/** @param {BandMeter} id @param {number} beat @param {number[]} groups @param {string} [name] @returns {BandPulse} */
+function pulse(id, beat, groups, name) {
   let steps = 0;
   const starts = groups.map(n => { const at = steps; steps += n; return at; });
   const transport = id === '128' ? 16 : steps;
   let block = 1;
   while ((block * transport) % 16) ++block;
-  return { id, name: id.slice(0, -1) + '/' + id.slice(-1), steps, beat, starts, block, transport };
+  return { id, name: name || id.slice(0, -1) + '/' + id.slice(-1), steps, beat, starts, block, transport };
 }
 B.meters = [
   pulse('44', 4, [4,4,4,4]), pulse('34', 4, [4,4,4]), pulse('128', 3, [3,3,3,3]),
   pulse('24', 4, [4,4]), pulse('68', 6, [6,6]), pulse('54', 4, [4,4,4,4,4]),
-  pulse('58', 2, [4,6]), pulse('78', 2, [4,4,6]), pulse('98', 6, [6,6,6]), pulse('38', 2, [2,2,2])
+  pulse('58', 2, [4,6]), pulse('78', 2, [4,4,6]), pulse('98', 6, [6,6,6]), pulse('38', 2, [2,2,2]),
+  pulse('322', 2, [6,4,4], '3+2+2/8'), pulse('2223', 2, [4,4,4,6], '2+2+2+3/8'), pulse('3223', 2, [6,4,4,6], '3+2+2+3/8'),
+  pulse('22322', 2, [4,4,6,4,4], '2+2+3+2+2/8')
 ];
 B.pulse = meter => B.meters.find(p => p.id === meter) || B.meters[0];
 B.parseTheme = (text, bar) => {

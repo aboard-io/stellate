@@ -1,6 +1,7 @@
 # REBETIKO
 let genre = {
-  name: "REBETIKO", group: "GREEK", year: 1935, place: "Piraeus", tempo: 100,
+  name: "REBETIKO", group: "GREEK", year: 1935, place: "Piraeus", tempo: [62, 76],
+  meter: "2+2+2+3/8",
   feel: {swing: 52, loose: true},
   key: "E", scale: "phrygian", tune_scale: "phrygian",
   harmony: {
@@ -11,7 +12,12 @@ let genre = {
     trills: 20, graces: 15, runs: 15, slides: 15, tremolo: 30, unison: 15, drone: 10,
     rubato: 10,
   },
-  drums: {plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 13},
+  drums: {
+    kick: [{at: 0, hard: true}, 8],
+    rim: [4, 6, 10, 12, 14, 16],
+    then: [{kick: [{at: 0, hard: true}, 8, 14], rim: [4, 6, 10, 12, 16]}],
+    plays: false, kit: "Hand drum kit, sampled", level: -4, reverb: 13,
+  },
   bass: {
     sound: "Upright bass, sampled", player: "UPRIGHT", level: 13, reverb: 13,
   },
@@ -27,7 +33,7 @@ let genre = {
   comping: {style: "strum"},
   melody: {
     style: "tarab", solo: {unfold: 2, line: 2}, notes: [4, 9],
-    rhythms: [[0, 2, 3, 4, 6, 8, 12], [0, 4, 6, 8, 10, 11, 12], [0, 3, 4, 6, 8, 10, 12]],
+    rhythms: [[0, 4, 8, 12, 14, 16], [0, 2, 4, 8, 12, 16], [0, 4, 6, 8, 12, 14]],
     range: [-2, 7], leaps: 14, phrases: {abab: 2, abac: 2},
   },
   style: {sound: "world", mix: "BALKAN", glue: 3},

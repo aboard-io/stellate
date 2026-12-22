@@ -78,7 +78,7 @@ async function play(me) {
 }
 function halt(me) { me.on = false; me.from = ''; me.player.stop(); head(me); beat(me, -1); }
 function tick(me) { if (me.ticking) return; me.ticking = true; const step = () => { if (!live(me) || !me.on || !me.box.isConnected) { me.ticking = false; if (live(me) && !me.box.isConnected) stop(); return; }
-  const t = me.player.status && me.player.status.transport; if (t && t.playing) { const N = G.METERS[me.whole.meter] || 16, T = root.S88.band.pulse(me.whole.meter.replace('/', '')).transport, s = Math.floor(((t.posSteps % T) + T) % T * N / T); if (s !== me.step) beat(me, s); } root.requestAnimationFrame(step); }; root.requestAnimationFrame(step); }
+  const t = me.player.status && me.player.status.transport; if (t && t.playing) { const N = G.METERS[me.whole.meter] || 16, T = root.S88.band.pulse(G.meterId(me.whole.meter)).transport, s = Math.floor(((t.posSteps % T) + T) % T * N / T); if (s !== me.step) beat(me, s); } root.requestAnimationFrame(step); }; root.requestAnimationFrame(step); }
 function beat(me, s) { me.step = s; if (!me.box) return; me.box.querySelectorAll('.gp-now').forEach(x => x.classList.remove('gp-now')); if (s >= 0) me.box.querySelectorAll('[data-step="' + s + '"]').forEach(x => x.classList.add('gp-now')); }
 
 // ======================================================================= the panels
@@ -204,7 +204,7 @@ function sections(me, box, l) { const row = el(box, 'ol', 'gp-secs'), write = r 
 
 // ---- the generators: what each is told, and what it makes of that. A tile is another take of the part under the same song
 const PARTS = { melody: ['MELODY', 'lead', 'song'], bassline: ['BASS', 'bass', 'song'], comping: ['CHORDS', 'chords', 'song'], beat: ['DRUMMER', 'drums', 'drummer'], flow: ['RAP', 'lead', 'boom bap'] }, SAID = { by: 'MADE AS', phrases: 'BARS', starts: 'STARTS ON', ends: 'ENDS ON', top: 'ON TOP' };
-const stepsIn = w => root.S88.band.pulse(w.meter.replace('/', '')), WORD = k => SAID[k] || k.replace(/_/g, ' ').toUpperCase(), takeOf = (me, id) => me.takes?.[id] ?? me.seed, partOf = me => me.whole[me.gen] || PARTS[me.gen || 'melody'][1] !== 'drums' && me.gen !== 'flow' ? me.gen || 'melody' : 'melody';
+const stepsIn = w => root.S88.band.pulse(G.meterId(w.meter)), WORD = k => SAID[k] || k.replace(/_/g, ' ').toUpperCase(), takeOf = (me, id) => me.takes?.[id] ?? me.seed, partOf = me => me.whole[me.gen] || PARTS[me.gen || 'melody'][1] !== 'drums' && me.gen !== 'flow' ? me.gen || 'melody' : 'melody';
 const sketch = (me, id, seed) => { const w = me.whole, p = stepsIn(w), M = root.S88.band.MODES, at = { N: p.steps, BT: p.beat, starts: p.starts, scale: M[G.WORDS.tune_scale[w.tune_scale]] || M.ION }; return id === 'flow' ? root.S88Generators.textOf(G.MAKERS.flow.compose(w.flow, { seed, ...at }).slice(0, 2), p.steps) : G.MAKERS[id].sketch(w[id], seed, at); };
 const beaten = (me, seed) => { const d = me.whole.drums, p = stepsIn(me.whole), bar = x => Object.fromEntries(Object.entries(G.LANES).map(([n, k]) => [k, (x[n] || d[n] || []).map(h => isMap(h) ? h.at : h)])); return G.MAKERS.beat.compose(me.whole.beat, { seed, kind: 'verse', N: p.steps, BT: p.beat, bars: [bar(d), ...(d.then || []).map(bar)] }).slice(0, 2); };
 function writeLine(me, id) { const who = PARTS[id][1], line = G.lineOf(sketch(me, id, takeOf(me, id)), G.METERS[me.whole.meter]); let s = me.src; if (me.map[id]) s = G.put(s, id, undefined); take(me, G.put(s, who + '.line', line), ''); }

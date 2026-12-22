@@ -11,7 +11,7 @@ type BandMemberRole = 'drums' | 'bass' | 'keys' | 'lead';
 /** a track's role in the mix (B.roleOfMember; SMART MIX's) */
 type BandMixRole = 'drums' | 'bass' | 'keys' | 'pad' | 'lead' | 'voice';
 /** 4/4, 3/4, 12/8 */
-type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98' | '38';
+type BandMeter = '44' | '34' | '128' | '24' | '68' | '54' | '58' | '78' | '98' | '38' | '322' | '2223' | '3223' | '22322';
 interface BandPulse { id: BandMeter; name: string; steps: number; beat: number; starts: number[]; block: number; transport: number }
 /** Stellate's modes (B.MODES) */
 type BandModeName = 'ION' | 'DOR' | 'PHR' | 'LYD' | 'MIX' | 'AEO' | 'HAR' | 'PENT' | 'BLUES' | 'PMAJ' | 'HIJAZ' | 'PELOG' | 'SHUR' | 'HOMAYUN' | 'CHAHARGAH';
