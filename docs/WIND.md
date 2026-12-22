@@ -1261,7 +1261,7 @@ stillness).
   near one breath, so the player keeps to it and the loudness follows by the gain.
 - **Blown past fortissimo, brass went a semitone sharp and rough** (BREATH 127, velocity 100: every key of the trumpet, 17 of
   18 of the trombone's). The lips' breath now levels off there; what is over it is heard as edge (the steepening) and
-  loudness. Every key tested holds within 26 cents, but for the horn's (its lowest 50).
+  loudness. Every key tested holds within 26 cents, but for the horn's lowest three (76 to 88 at the very hardest).
 - **The softest touches were silent** on brass, clarinets, low saxophones and free reeds. The player's breath has a floor a
   little over what the note needs to speak, and the loudness goes on falling under it by the gain.
 - **The trumpet's mutes were hardly quieter than its bell** once the horn was brighter: they are 5 to 9 dB down now.
