@@ -144,7 +144,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.hz *= s88m::exp2(.032*lanes[LD_VIBRATO]/127.*s88m::sin(33.3*double(c.now)/c.sr));
     }
     if (o.type == OP_PIANO) c.soft = std::max(c.soft, lanes[LD_SOFT]/127.f);
-    if (o.type == OP_PHYS && o.wave >= 9 && o.wave <= 23) {
+    if (o.type == OP_PHYS && o.wave >= 9 && o.wave != material::ModelIndex) {
         const auto read = [&](int dst, float fallback) {
             return lanes[dst] >= 0 ? lanes[dst]/127.f : fallback;
         };
@@ -163,7 +163,7 @@ static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
             c.pos = read(LD_STRIKE,c.pos);
             c.posY = read(LD_CONTACT,c.posY);
             c.posZ = read(LD_PRESS,c.posZ);
-            c.motion = read(o.wave<22 ? LD_ROLL : LD_SHAKE,-1);
+            c.motion = read(o.wave==22 || o.wave==23 ? LD_SHAKE : LD_ROLL,-1);
         }
         return;
     }

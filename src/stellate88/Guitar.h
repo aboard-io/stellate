@@ -26,6 +26,8 @@ constexpr int KH = 24, NH = 9 * KH + 1; // the response's grid, finer: every 24t
 constexpr int NBODYM = 6;           // the body's low modes the pluck strikes, at most
 constexpr int NSTR = 6;             // strings, at most
 constexpr int NBURST = 7;           // the pluck's noise: octave bands from 125 Hz (to 8 kHz)
+constexpr int NBODY = 96;          // a body given as its modes: the modes, at most
+constexpr int NANCH = 6;            // (an instrument with a string a key: the anchors its strings are drawn between)
 constexpr int NBOX = 12;             // the body's lateness: all-pass resonances, 180 Hz to 5.6 kHz
 
 // one instrument, as fitted (tools/guitar_fit.mjs writes these into GuitarTables.h)
@@ -61,9 +63,35 @@ struct Prof {
     double burstMs;
     double burstDyn[3];
     double riseK;                   // the release's rise in time: riseK / (2 pi fc) s, a raised cosine (1: the corner's own time)
+    // the body as its own modes (0: none, H is the response). Each is the mobility of a damped mode the bridge drives and
+    // the ear hears, g s / (s^2 + 2 d s + w^2): H is their sum at each partial, size and phase, and the same modes ring
+    // when the string lets go (startNote): the box's knock is not added, it is what the modes do
+    int nMode = 0;
+    double mHz[NBODY] = {}, mLoss[NBODY] = {}, mG[NBODY] = {}; // frequency, d (1/s), g (1/s, signed)
+    int course = 1;                 // the strings struck or plucked together at a key
+    double courseCents = 0;         // and how far apart they are tuned, cents from end to end
+    double under = 0;               // the box's modes under the note's own pitch answer it less, dB an octave (a short string pulls at a stiffer place)
+    double wide = 0;                // the corner goes with the string's own wave speed (2 L f1 over 250 m/s) to this power: a finger has a width
+    double blur = 0;                // and it is not a point: the comb's notches no deeper than this (0: 0.02)
+    double follow = 0;              // the hand's distance from the bridge as the strings' length over 0.4 m to this power
+    double fretLoss[2] = { 0, 0 };  // what a stopped string loses more, 1/s and 1/s a kHz, times how much shorter the fret makes it (its stopped length: 2^(fret/12) - 1)
+    double steep = 1;               // how steeply the pluck falls over its corner: (1 + (f / fc)^2)^(-steep / 2). Flesh over 1, a pick 1
+    // a flat, curved bridge the string wraps as it swings (a sitar's jawari, a tanpura's): the low partials' swing feeds the
+    // high ones, which rise after the pluck and hold while it lasts. feed: the level they are fed to at 1 kHz against the
+    // pluck's (0: none), its slope (dB an octave), how fast (1/s), how the level follows the swing (a power), and how much
+    // more the top follows it (a power an octave over 1 kHz: the bright band comes down as the swing dies)
+    double feed[5] = { 0, 0, 0, 1, 0 };
+    double struck = 0;              // 1: a hammer sets the string moving (a dulcimer): each partial's pull on the bridge k times a pluck's, under the hammer's corner
+    double glide = 0;               // the string stretched by its own swing: sharp by this at the pluck of an mf note, cents (as its size squared)
+    bool every = false;             // every key a string of its own (a harp, a koto): open[] are anchors, all between them drawn
+    double len[NANCH] = {};         // (and the strings' lengths there, m)
+    double gainUp[NSTR] = {};       // dB an octave up the string: a player evens out what the body and the string do not
 };
 
-// the instrument a model plays (0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS)
+// one key's string: the instrument's string and fret, or drawn between the anchors where every key has its own
+struct Course { double L, B, la, lb, lc, w, gain; };
+Course courseOf(const Prof& p, const struct Place& pl, int key);
+// the instrument a model plays (0 NYLON, 1 STEEL, 2 ELECTRIC, 3 BASS, 4 PICKED BASS, 5 UPRIGHT)
 const Prof& profOf(int model);
 // where a key is played: the string and the fret (negative below the lowest string: the string let down)
 struct Place { int string; int fret; };
@@ -79,7 +107,7 @@ void inherit(float* mem, const float* was, float* live);
 
 #ifdef GUITAR_FIT
 // (the fit's hold on the tables: tools/guitar_probe.cpp sets a model's instrument for one render)
-namespace fit { extern const Prof* over[6]; }
+namespace fit { extern const Prof* over[]; void read(int model, const char* path); }
 #endif
 
 } // namespace guitar

@@ -131,3 +131,13 @@ push(presets, op({name: "ELECTRIC NECK", cat: "GUITAR", op: {type: "GUITAR", wav
 push(presets, op({name: "FINGERED BASS", cat: "GUITAR", op: {type: "GUITAR", wave: 3, vel: 0, pos: 50, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}}))
 push(presets, op({name: "PICKED BASS", cat: "GUITAR", op: {type: "GUITAR", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}}))
 push(presets, op({name: "PLUCKED UPRIGHT", cat: "GUITAR", op: {type: "GUITAR", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
+
+# the other plucked instruments of GUITAR
+push(presets, op({name: "CONCERT HARP", cat: "GUITAR", op: {type: "GUITAR", wave: 6, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}}))
+push(presets, op({name: "UKULELE", cat: "GUITAR", op: {type: "GUITAR", wave: 7, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
+push(presets, op({name: "BANJO", cat: "GUITAR", op: {type: "GUITAR", wave: 8, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
+push(presets, op({name: "SITAR", cat: "GUITAR", op: {type: "GUITAR", wave: 9, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60}}))
+push(presets, op({name: "MANDOLIN", cat: "GUITAR", op: {type: "GUITAR", wave: 10, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
+push(presets, op({name: "OUD", cat: "GUITAR", op: {type: "GUITAR", wave: 11, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}}))
+push(presets, op({name: "KOTO", cat: "GUITAR", op: {type: "GUITAR", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}}))
+push(presets, op({name: "DULCIMER", cat: "GUITAR", op: {type: "GUITAR", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 60}}))

@@ -16,6 +16,8 @@
 //               closed form through the omega function), at twice the rate
 //   GRANULAR    the track's last four seconds scattered as grains (GrainFx.cpp): position, size, density, pitch,
 //               spread, feedback, and a freeze that keeps what it has; it reads seven of the slot's settings
+//   AMP         a guitar amplifier and its cabinet (AmpFx.cpp): two triodes, the tone stack, a push-pull pair on a
+//               supply that sags, a loudspeaker in its box; it reads six of the slot's settings
 //
 // Each is made when a song first asks for it (InsertProc::provisionLib, off the audio thread). Memory in prepare();
 // process() does not allocate. Maths through s88m:: (native and wasm alike).
@@ -28,19 +30,20 @@
 namespace s88 {
 namespace fxl {
 
-// the types of this library: INS_HALL16 .. INS_GRANULAR
-inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_GRANULAR; }
-constexpr int COUNT = INS_GRANULAR - INS_HALL16 + 1;
+// the types of this library: INS_HALL16 .. INS_AMP
+inline bool isLib(int t) { return t >= INS_HALL16 && t <= INS_AMP; }
+constexpr int COUNT = INS_AMP - INS_HALL16 + 1;
 
 struct Fx {
     virtual ~Fx() = default;
     virtual void prepare(double sr) = 0;
     virtual void reset() = 0;
-    // p: the slot's settings (0..100, a list's place): four, but a GRANULAR's seven; the wet into yl, yr. xl, xr the track: an effect with a
+    // p: the slot's settings (0..100, a list's place): four, but a GRANULAR's seven, an AMP's six; the wet into yl, yr. xl, xr the track: an effect with a
     // look-ahead (LIMITER) delays it in place, so MIX lines up
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
+std::unique_ptr<Fx> makeAmp();          // (AmpFx.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units

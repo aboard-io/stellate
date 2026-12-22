@@ -1,4 +1,4 @@
-# CHAINS (5), each written as what differs from chain()'s default
+# CHAINS (8), each written as what differs from chain()'s default
 # (ui/spl/libraries/presets.spl). Made into ui/presets/chains.json by node tools/presets.js
 use "presets"
 let presets = []
@@ -49,5 +49,32 @@ push(presets, chain({
     [0, 0, 1, 110], [4, 1, 1, 105], [8, 0, 1, 100], [10, 0, 1, 90], [12, 1, 1, 110], [2, 3, 1, 70], [6, 3, 1, 70],
     [10, 3, 1, 70], [14, 3, 1, 70], [16, 0, 1, 110], [20, 1, 1, 105], [24, 0, 1, 100], [26, 5, 1, 100],
     [27, 5, 1, 95], [28, 5, 1, 100], [29, 1, 1, 90], [30, 1, 1, 100], [31, 1, 1, 110],
+  ],
+}))
+
+# The modelled guitar, recorded straight from its pickup, through the modelled amplifier (docs/STELLATE88.md 71.2)
+push(presets, chain({
+  name: "SMALL COMBO", role: "GUITAR", about: "The modelled electric guitar through a small clean amplifier, a spring behind it",
+  sound: {patch: "MODEL ELECTRIC GUITAR"}, inserts: ["AMP EDGE", "SHORT SPRING"], width: 100, bpm: 96, len: 32,
+  notes: [
+    [0, 45, 6, 95], [1, 52, 6, 85], [2, 57, 6, 85], [3, 61, 6, 90], [8, 50, 6, 95], [9, 57, 6, 85], [10, 62, 6, 85], [11, 66, 6, 90],
+    [16, 52, 6, 95], [17, 59, 6, 85], [18, 64, 6, 85], [19, 68, 6, 90], [24, 45, 8, 100], [24, 52, 8, 90], [24, 57, 8, 90], [24, 61, 8, 90],
+  ],
+}))
+
+push(presets, chain({
+  name: "BIG CABINET", role: "GUITAR", about: "The modelled electric guitar into a hard-driven amplifier and four twelve-inch speakers",
+  sound: {patch: "MODEL ELECTRIC GUITAR"}, inserts: ["AMP CRUNCH"], width: 100, bpm: 112, len: 32,
+  notes: [
+    [0, 40, 3, 110], [0, 47, 3, 105], [4, 40, 1, 100], [4, 47, 1, 95], [6, 43, 3, 110], [6, 50, 3, 105], [10, 45, 5, 110], [10, 52, 5, 105],
+    [16, 40, 3, 110], [16, 47, 3, 105], [20, 40, 1, 100], [20, 47, 1, 95], [22, 43, 3, 110], [22, 50, 3, 105], [26, 38, 6, 115], [26, 45, 6, 110],
+  ],
+}))
+
+push(presets, chain({
+  name: "BASS RIG", role: "BASS", about: "The modelled electric bass through an amplifier and a fifteen-inch speaker",
+  sound: {patch: "MODEL ELECTRIC BASS"}, inserts: ["AMP BASS"], width: 100, bpm: 100, len: 32,
+  notes: [
+    [0, 28, 3, 105], [4, 28, 1, 85], [6, 31, 2, 95], [8, 33, 4, 105], [14, 35, 2, 90], [16, 28, 3, 105], [20, 40, 1, 95], [22, 38, 2, 95], [24, 33, 4, 105], [28, 31, 4, 95],
   ],
 }))

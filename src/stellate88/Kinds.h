@@ -158,6 +158,7 @@ void vowelAt(float x, float size, float* f, float* a, float* b);
 // the models, each in its own file
 extern const Model MATERIAL_VOICE;
 extern const Model ACCORDION, HARMONICA, REED_ORGAN, CONGA, BONGO, DAYAN, BAYAN, DJEMBE, FRAME, SHAKER, TAMBOURINE;
+extern const Model TIMPANI, DARBUKA, CAJON, CLAVES, WOODBLOCK, COWBELL, TRIANGLE; // HandPercussion.cpp (past MATERIAL)
 extern const Model VIOLIN, VIOLA, CELLO, ARCO_BASS;
 extern const Model REED, JET, BOWED, BELL, BAR, MALLET, DISC, TUBE, SCANNED; // Wind.cpp, Bowed.cpp, Modal.cpp, Scanned.cpp
 extern const Model DRAWN, RESYNTH;                                           // Additive.cpp
@@ -180,7 +181,8 @@ extern const Model GRAND_3;                                   // Piano.cpp (docs
 extern const Model OBOE, ENGLISH_HORN, BASSOON, CONTRABASSOON;
 extern const Model SAX_SOPRANO, SAX_ALTO, SAX_TENOR, SAX_BARITONE;         // Reed.cpp (WIND)
 extern const Model BRASS_TRUMPET, BRASS_FLUGEL, BRASS_TROMBONE, BRASS_HORN, BRASS_TUBA; // Brass.cpp (BRASS)
-extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT; // Guitar.cpp (GUITAR, docs/GUITAR.md)
+extern const Model GUITAR_NYLON, GUITAR_STEEL, GUITAR_ELECTRIC, GUITAR_BASS, GUITAR_PICKED, GUITAR_UPRIGHT,
+    GUITAR_HARP, GUITAR_UKULELE, GUITAR_BANJO, GUITAR_SITAR, GUITAR_MANDOLIN, GUITAR_OUD, GUITAR_KOTO, GUITAR_DULCIMER; // Guitar.cpp (GUITAR, docs/GUITAR.md)
 #define S88_BUILT_COUNT_ONE(name) +1
 extern const Model BUILT_MODELS[0 S88_BUILT_MODEL_NAMES(S88_BUILT_COUNT_ONE)]; // BuiltKind.cpp (BUILT): one a shipped instrument
 #undef S88_BUILT_COUNT_ONE

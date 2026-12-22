@@ -16777,7 +16777,7 @@ function fxFamForType(ft) {
   if (['ENSEMBLE', 'FLANGER', 'PHASER', 'TREMOLO', 'AUTOPAN', 'ROTARY', 'TRANCE GATE', 'CHOPPER', 'SPONSOR DUCK'].includes(t)) return 'mod';
   if (['COMPRESSOR', 'LIMITER', 'NOISE GATE', 'MULTIBAND', 'DE-ESSER', 'TRANSIENT'].includes(t)) return 'dyn';
   if (['FILTER', 'MULTIMODE', 'WAH', 'FORMANT', 'EXCITER', 'LO-FI', 'RESONATOR', 'VOCODER'].includes(t)) return 'filter';
-  if (['DRIVE', 'FUZZ', 'CRUSHER', 'TAPE', 'DIODE CLIP', 'VHS', 'VINYL'].includes(t)) return 'drive';
+  if (['DRIVE', 'FUZZ', 'CRUSHER', 'TAPE', 'DIODE CLIP', 'AMP', 'VHS', 'VINYL'].includes(t)) return 'drive';
   return 'util';
 }
 

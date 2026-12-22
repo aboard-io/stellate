@@ -639,3 +639,16 @@ GRANULAR records the track into 4 seconds of memory and plays it back as short g
 Up to 28 grains sound at once. A song that stores four settings gets the defaults for the rest.
 
 Code: `src/stellate88/GrainFx.cpp`. Test: `tests/s88particles.cpp`.
+
+### 71.2 AMP
+
+A guitar amplifier and its cabinet, for the modelled ELECTRIC and BASS ([guitar](../GUITAR.md)), which sound as if plugged straight in. It is worked out from the circuit. No recording of an amplifier was used. What goes in is made mono.
+
+| Setting | What it does |
+|---|---|
+| GAIN | the volume between the two preamp valves, -44 to 0 dB. A valve driven hard shifts its own bias, so it answers your playing |
+| BASS, MIDDLE, TREBLE | a passive tone network: the three pull on each other, and with all at noon the middle is scooped |
+| MASTER | the level into the power stage, -20 to +12 dB. Its supply sags by up to a third under load (20 ms down, 90 ms back) |
+| CABINET | OFF, 1X12 (open back, resonance 88 Hz), 4X12 (closed, 104 Hz), 1X15 (52 Hz) |
+
+A makeup gain keeps a strummed guitar near the level it came in at. The presets are AMP CLEAN, AMP EDGE, AMP CRUNCH, AMP LEAD and AMP BASS. The code is `src/stellate88/AmpFx.cpp`, and `tools/pluck/amplook.py` measures it.

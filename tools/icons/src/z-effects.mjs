@@ -104,4 +104,8 @@ export const icons = {
     p=>p.rect(2,2,2,8,'b').rect(7,2,3,2,'A').rect(7,7,3,3,'J').outline(),
     p=>p.rect(2,3,3,10,'b').rect(9,3,4,3,'A').rect(9,10,4,3,'J').outline(),
     p=>p.rect(3,3,4,18,'b').disc(12,7,2,'A').disc(18,12,2,'y').disc(12,17,2,'J').outline()),
+  'fx:AMP':fx('a guitar amplifier: its knobs over its speaker',
+    p=>p.rect(1,3,10,7,'m').outline().rect(3,4,2,2,'J').rect(7,4,2,2,'J').rect(3,7,6,2,'b'),
+    p=>p.rect(2,3,12,10,'m').outline().rect(4,5,2,2,'J').rect(8,5,2,2,'J').rect(4,8,8,4,'b'),
+    p=>p.rect(3,4,18,15,'m').outline().rect(6,6,2,2,'J').rect(11,6,2,2,'J').rect(16,6,2,2,'J').disc(12,13,4,'b')),
 };
