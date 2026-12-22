@@ -125,7 +125,7 @@ async function buildLoop(n, what, host, w) {
   async function install(/** @type {any} */ song) {
     if (song) A.setSong(song, title);
     else {
-      await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: spec.title }); A.selectTrack(0);
+      await ex('song.init', {}, { confirmed: true }); ex('file.rename', { value: title }); A.selectTrack(0);
       await ex('preset.load', { for: 'kit', name: spec.kit });
       Doc.dispatch([O.set(['progs', 0, 'chords'], []), O.set(['prog'], { text: '', bars: 2 })]);
       for (const t of basses) { A.selectTrack(t); ex('track.mode', { v: 1 }); await ex('preset.load', { for: 'patch', name: spec.voice }); ex('track.follow', { t, value: 0 }); }
@@ -338,7 +338,7 @@ async function buildLoop(n, what, host, w) {
         b.setAttribute('aria-pressed', String(!!x));
         b.setAttribute('aria-label', 'Step ' + (i + 1) + ', ' + (!x ? 'rest' : bass ? noteName(x.n) : 'strength ' + x.v) + (x?.g && bass ? ', slide' : '') + (x?.a ? ', accent' : '') + (bass && x?.l > 1 ? ', tie' : ''));
         if (bass && x?.g) { let q = null; for (const y of pat.notes) if (y.s < i && (!q || y.s > q.s)) q = y; if (q && q.s >= off) { // the slide, drawn from the note it leaves
-          const rowsN = PAGE / c, xy = (/** @type {number} */ a, /** @type {number} */ v, /** @type {number} */ dx) => [((a - off) % c + dx) / c * 100, (Math.floor((a - off) / c) + 0.12 + 0.68 * yOf(v)) / rowsN * 100]; const a = xy(q.s, q.n, 0.5), z = xy(i, x.n, 0.5); if (Math.floor((q.s - off) / c) === Math.floor(j / c)) path1 += `<line x1="${a[0]}%" y1="${a[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; else path1 += `<line x1="${z[0] - 60 / c}%" y1="${z[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; } }
+          const rowsN = PAGE / c, xy = (/** @type {number} */ a, /** @type {number} */ v, /** @type {number} */ dx) => [((a - off) % c + dx) / c * 100, (Math.floor((a - off) / c) + 0.16 + 0.58 * yOf(v)) / rowsN * 100]; const a = xy(q.s, q.n, 0.5), z = xy(i, x.n, 0.5); if (Math.floor((q.s - off) / c) === Math.floor(j / c)) path1 += `<line x1="${a[0]}%" y1="${a[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; else path1 += `<line x1="${z[0] - 60 / c}%" y1="${z[1]}%" x2="${z[0]}%" y2="${z[1]}%"/>`; } }
       });
       if (changed && lines) lines.innerHTML = path1;
       if (changed) box.setAttribute('aria-label', bass ? partName() + ' steps' : padName(/** @type {number} */ (p)) + ' steps');
@@ -375,7 +375,7 @@ async function buildLoop(n, what, host, w) {
   const restBtn = k.button('Rest', () => { if (noteAt(s)) rest(s); else place1(s); d.rev++; }, { title: 'Silence this step, or bring its note back' });
   let octave = 3;
   const keys = k.piano('Note', 0, (/** @type {number} */ pc) => { const v = octave * 12 + pc; setNote(s, v); hear(v); d.rev++; }), oct = k.stepper('Octave', octave - 1, 1, 6, (/** @type {number} */ v) => { const x = noteAt(s); octave = v + 1; if (x) { const to = clamp(octave * 12 + x.n % 12, 24, 84); setNote(s, to); hear(to); } d.rev++; });
-  const bassCard = h('div.lp-card', null, line.el, h('div.lp-row.lp-flags', null, about, ...flags, restBtn), h('div.lp-row.lp-keys', null, keys, k.group('Octave', oct)));
+  const bassCard = h('div.lp-card', null, line.el, h('div.lp-row', null, about, h('span.lp-lbl', { 'aria-hidden': 'true' }, 'Octave'), oct), h('div.lp-row.lp-flags', null, ...flags, restBtn), keys);
   const paintBass = () => {
     line.paint();
     live(bassCard, [d.rev, s, t].join(), () => {
@@ -502,7 +502,7 @@ async function buildLoop(n, what, host, w) {
   const cmd = (/** @type {string} */ label, /** @type {string} */ id, /** @type {() => any} */ args, o = {}) => d.slider(label, () => { const a = args(); return a && C.get(id) ? C.bind(id, a) : null; }, o);
   const timeCard = h('section.lp-card', { 'aria-label': 'Time' }, h('h3.lab-h', null, 'Time'), cmd('Tempo', 'song.bpm', () => ({})), ...(spec.timing || []).map((/** @type {any} */ o) => cmd(o.label, 'song.' + o.key, () => ({}))));
   const envs = spec.envelopes || [], envArgs = (/** @type {string} */ x) => { if (!t || !envs[env]) return null; const filter = envs[env].target === 'filter', p = M.song.tracks[t].patch, e = filter ? p.menv : p.ops[0]?.env; return e && !e.pts?.length ? { where: filter ? 'menv' : 'op', k: 0, key: x } : null; };
-  const envMore = envs.length ? k.more('Envelopes', [k.seg('Envelope', envs.map((/** @type {any} */ e, /** @type {number} */ i) => [i, e.label]), 0, (/** @type {number} */ v) => { env = v; d.rev++; }), h('div.lp-wide', null, ...[['a', 'Attack'], ['d', 'Decay'], ['s', 'Sustain'], ['r', 'Release']].map(([x, name]) => cmd(name, 'env.value', () => envArgs(x), x === 's' ? {} : { curve: 'time' })))]) : null;
+  const envMore = envs.length ? k.more('Envelopes', [k.seg('Envelope', envs.map((/** @type {any} */ e, /** @type {number} */ i) => [i, e.label]), 0, (/** @type {number} */ v) => { env = v; d.rev++; }), h('div.lp-wide', null, ...[['a', 'Attack'], ['d', 'Decay'], ['s', 'Sustain'], ['r', 'Release']].map(([x, name]) => d.slider(name, () => { const a = envArgs(x); return a && { ...C.bind('env.value', a), fmt: (/** @type {number} */ v) => x === 's' ? v + '%' : v < 1000 ? v + ' ms' : (v / 1000).toFixed(1) + ' s' }; }, x === 's' ? {} : { curve: 'time' })))]) : null;
   const mixCard = h('section.lp-card', { 'aria-label': 'Mix' }, h('h3.lab-h', null, 'Mix'), cmd('Level', 'track.level', () => ({ t })), ...(spec.sends || []).map((/** @type {any} */ o) => cmd(o.label, 'track.send', () => ({ t, k: o.slot }))));
 
   // ---- what changes the pattern as it plays, and effects on the part
@@ -746,7 +746,7 @@ async function buildLoss(n, what, host, w) {
 // ------------------------------------------------------------------ opening and closing
 const close = () => {
   if (!now) return; const n = now; now = null; cancelAnimationFrame(n.raf); clearTimeout(n.hush);
-  doc.removeEventListener('keydown', n.keys, true); root.removeEventListener('pagehide', n.leave); doc.removeEventListener('visibilitychange', n.leave);
+  doc.removeEventListener('keydown', n.keys, true); root.removeEventListener('pagehide', n.hide); doc.removeEventListener('visibilitychange', n.leave);
   try { if (n.persist) n.persist(); } catch (e) { /* (it did not open) */ }
   n.kernel.close(); n.el.remove();
 };
@@ -763,8 +763,9 @@ function mount(stage, what, host = {}) {
     if (e.code === 'Space' && !e.metaKey && !e.ctrlKey && !e.altKey && !(at.matches('button,summary,select,canvas') && at.matches(':focus-visible'))) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) n.play(); }
     else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopPropagation(); n.back(e.shiftKey); }
   };
+  n.hide = () => { if (n.persist) n.persist(); };
   n.leave = () => { if ((doc.hidden || !doc.hasFocus()) && n.persist) n.persist(); };
-  doc.addEventListener('keydown', n.keys, true); root.addEventListener('pagehide', () => { if (now === n && n.persist) n.persist(); }); doc.addEventListener('visibilitychange', n.leave);
+  doc.addEventListener('keydown', n.keys, true); root.addEventListener('pagehide', n.hide); doc.addEventListener('visibilitychange', n.leave);
   n.opened = n.kernel.ready.then(async (/** @type {any} */ w) => {
     if (now !== n) return; n.w = w; w.S88Host.use({ say: (/** @type {string} */ s) => { say.textContent = sentence(s); } });
     await (what.id === 'loss' ? buildLoss : buildLoop)(n, what, host, w); if (now !== n) return;

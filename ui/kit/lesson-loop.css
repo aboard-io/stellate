@@ -46,16 +46,16 @@
 .lp-step small { position: absolute; left: 3px; bottom: 1px; font: 400 11px var(--sans); color: var(--mut); pointer-events: none; }
 .lp-step.now { background: color-mix(in srgb, var(--amber) 60%, transparent); } .lp-step.now small { color: var(--ink); }
 .lp-step.sel { box-shadow: inset 0 0 0 2px var(--ink); z-index: 2; }
-.is-bass .lp-step { height: 112px; }
-.is-bass .lp-note { display: none; } .is-bass .on .lp-note { position: absolute; left: 2px; right: 2px; top: calc(4px + var(--y) * 68px); height: 26px; display: grid; place-items: center; background: var(--c); color: #fff; font: 700 13px var(--sans); }
+.is-bass .lp-step { height: 104px; }
+.is-bass .lp-note { display: none; } .is-bass .on .lp-note { position: absolute; left: 2px; right: 2px; top: calc(4px + var(--y) * 60px); height: 26px; display: grid; place-items: center; background: var(--c); color: #fff; font: 700 13px var(--sans); }
 .is-bass .accent .lp-note { height: 34px; margin-top: -4px; background: var(--ink); color: var(--surf); box-shadow: inset 0 -5px 0 var(--c); }
 .is-bass .tie .lp-note { right: -3px; z-index: 1; }
 .lp-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; } .lp-lines line { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
 .is-drum .lp-step { height: 56px; }
 .is-drum .lp-note { display: none; } .is-drum .on .lp-note { position: absolute; inset: calc(4px + var(--y) * 40px) 4px 4px; display: block; background: var(--c); } .is-drum .accent .lp-note { background: var(--ink); box-shadow: inset 0 6px 0 var(--c); }
 .is-drum .on small { color: #fff; left: 7px; bottom: 5px; } .is-drum .on.accent small { color: var(--surf); }
-.lp-flags { gap: 6px; } .lp-about { flex: 1 1 100%; } .lp-flags .p-btn { flex: 1 1 0; }
-.lp-keys { align-items: flex-end; } .lp-keys .lab-piano { flex: 1 1 300px; } .lp .lab-piano { height: 92px; } .lp .lab-key.black { width: 11%; height: 52px; }
+.lp-flags { gap: 6px; } .lp-about { flex: 1 1 0; } .lp-flags .p-btn { flex: 1 1 0; }
+.lp .lab-piano { height: 92px; } .lp .lab-key.black { width: 11%; height: 52px; }
 .lp .lab-key span { font: 700 12px var(--sans); } .lp .lab-key.in span::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto 3px; border-radius: 50%; background: currentColor; } .lp .lab-key.black span { font-size: 10px; }
 
 /* the kit: eight pads to play, and under them the steps of the one chosen; wide, each pad has its steps beside it */
@@ -80,7 +80,7 @@
 .lp-wave { display: block; width: 100%; height: 120px; border: var(--b2); box-sizing: border-box; }
 
 /* under the thumb */
-.lp-foot { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px; border: var(--b2); background: var(--rec); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.lp-foot { position: sticky; bottom: -8px; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px; border: var(--b2); background: var(--rec); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 .lp-foot .p-btn { min-width: 44px; min-height: 44px; } .lp .lp-foot .lab-main { min-width: 92px; }
 .lp-bpm { display: inline-flex; align-items: center; gap: 5px; font: 400 13px var(--sans); color: var(--mut); }
 .lp-tempo { width: 52px; height: 44px; box-sizing: border-box; border: var(--b2); border-radius: 0; background: var(--surf); color: var(--ink); font: 700 16px var(--sans); text-align: center; appearance: textfield; -moz-appearance: textfield; } .lp-tempo::-webkit-inner-spin-button { appearance: none; }
@@ -89,7 +89,7 @@
   .lp-cols { grid-template-columns: minmax(0, 1.6fr) minmax(320px, 1fr); gap: 16px; }
   .lp-side { grid-column: 2; grid-row: 1 / span 2; } .lp-cols { grid-template-rows: auto 1fr; } .lp-pair { grid-template-columns: 1fr 1fr; gap: 16px; }
   .is-bass .lp-step { height: 150px; } .is-bass .on .lp-note { top: calc(6px + var(--y) * 100px); } .lab-stage.lp-xy { height: 220px; }
-  .lp-about { flex: 1 1 0; } .lp-flags .p-btn { flex: none; }
+  .lp-flags .p-btn { flex: none; }
 }
 @media (pointer: coarse) {
   .lp .p-btn, .lp .k-seg-btn, .lp-select, .lp-page, .lp .k-more-sum, .lp-slider.hw-slider { min-height: 44px; } .lp .lab-step .p-btn { width: 44px; min-width: 44px; } .lp-select { font-size: 16px; }
@@ -99,3 +99,4 @@
   .lp-card { padding: 6px; } .lp .k-seg { width: 100%; display: flex; } .lp .k-seg-btn { flex: 1 1 auto; padding: 0 6px; }
   .lp-sections .p-btn span:not(.k-ico) { font-size: 13px; } .lp-song .p-btn { flex: 1 1 40%; }
 }
+@media (max-width: 999px) { .lp-side { display: contents; } .lp-side > * { order: 3; } .lp-side > .lp-card { order: 1; } .lp-pair { order: 2; } } /* (the filter, the mix and the swing before what is folded away) */

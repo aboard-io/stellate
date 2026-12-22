@@ -1,110 +1,32 @@
-// A drum-only SPL studio uses the same surface, song commands and disk as Acid.
+// Pulse: pads to play, steps to paint, lengths of their own for each drum, swing, and the guide.
 import assert from 'node:assert/strict';
-import {chromium, machine} from './site.mjs';
-const url=new URL(machine('?studio=pulse'));
-const browser=await chromium.launch();
-try {
-  const p=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
-  const errors=[],requests=[];
-  p.on('pageerror',e=>errors.push(e.message));
-  p.on('request',r=>requests.push(new URL(r.url()).pathname));
-  const tap=async id=>{
-    await p.locator('#pulse #'+id).tap({timeout:5000});
-    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
-  };
-  const hits=()=>p.evaluate(()=>S88C.ctx().pat.notes.map(({s,n,a,v})=>[s,n,a,v]));
-  const ready=()=>p.waitForSelector('#pulse #swing');
-  await p.goto(url.href);
-  await ready();
-  assert.deepEqual(requests.filter(f=>/\.wav$|patches\.json|\/video\/|river\.json|dmaos-/.test(f)),[]);
-  assert.equal(await p.locator('#harmony,#part1,#part2,#cut').count(),0);
-  assert.deepEqual(await hits(),[]);
-  await p.evaluate(()=>{
-    const play=S88.liveNoteOn;
-    window.taps=[];
-    S88.liveNoteOn=(...args)=>{window.taps.push(args);return play(...args);};
-  });
-  await tap('pad1');
-  assert.deepEqual(await p.evaluate(()=>window.taps),[[0,37,110]]);
-  assert.deepEqual(await hits(),[]);
-  await tap('shorterPad');await tap('partSteps');
-  assert.equal(await p.locator('#cyclePad1').getAttribute('aria-label'),'Electro / Snare, 15 steps');
-  await tap('cyclePad1');
-  assert.deepEqual(await p.evaluate(()=>window.taps),[[0,37,110]]);
-  await tap('drumLength');await tap('undo');
-  const pressed=id=>p.locator('#'+id).getAttribute('aria-pressed');
-  await tap('tool-solo');
-  assert.equal(await pressed('tool-solo'),'true');
-  assert.match(await p.locator('#pad0').getAttribute('aria-label'),/Another drum is soloed/);
-  await tap('tool-mute');
-  assert.match(await p.locator('#pad1').getAttribute('aria-label'),/Muted and soloed/);
-  assert.equal(await p.evaluate(()=>S88Edits.livePads(S88.song.tracks[0])),255);
-  await tap('undo');
-  assert.equal(await pressed('tool-mute'),'false');
-  assert.equal(await pressed('tool-solo'),'true');
-  await tap('tool-solo');
-  assert.equal(await p.evaluate(()=>S88Edits.livePads(S88.song.tracks[0])),0);
-  assert.equal(await pressed('tool-hit'),'true');
-  assert.deepEqual(await hits(),[]);
-  await tap('step0');await tap('tool-accent');await tap('step0');
-  assert.deepEqual(await hits(),[[0,1,1,100]]);
-  assert(await p.locator('#step1').isDisabled());
-  await tap('tool-velocity');await tap('step0');await tap('velocity');
-  const velocity=(await hits())[0][3];
-  assert(velocity>=62&&velocity<=65);
-  await tap('undo');assert.deepEqual(await hits(),[[0,1,1,100]]);
-  await tap('redo');
-  await tap('swing');
-  const swing=await p.evaluate(()=>S88.song.swing);
-  assert(swing>50);
-  await tap('song');await tap('copy');await tap('part0');await tap('tool-hit');await tap('step0');
-  assert.deepEqual(await hits(),[]);
-  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(0,3).map(t=>t.patterns.length)),[2,1,1]);
-  await tap('jump0');await tap('mangles');await tap('addMangle');await tap('add-THIN');
-  await tap('jump1');
-  await tap('save');
-  await p.waitForFunction(()=>document.querySelector('#pulse').getAttribute('aria-description')==='PULSE in Files');
-  await tap('open');await tap('fresh');await tap('confirm');
-  await tap('play');await p.waitForFunction(()=>S88App.playing());
-  await tap('copyPart');await tap('file0');
-  assert(await p.locator('#from1').isDisabled());
-  await tap('from0');
-  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
-  assert.equal(await p.evaluate(()=>S88.song.sections.length),1);
-  assert.deepEqual(await p.evaluate(()=>S88C.ctx().pat.mangles.map(m=>m.type)),['THIN']);
-  assert(await p.evaluate(()=>S88App.playing()));
-  await tap('undo');assert.deepEqual(await hits(),[]);
-  assert.deepEqual(await p.evaluate(()=>S88C.ctx().pat.mangles),[]);
-  await tap('play');
-  await tap('open');await tap('file0');await tap('replace');await tap('confirm');
-  await p.waitForFunction(()=>S88.song.sections.length===2);
-  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
-  await p.reload();await ready();
-  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
-  assert.equal(await p.evaluate(()=>S88.song.swing),swing);
-  assert.equal(await p.evaluate(()=>localStorage.getItem('stellate.acid.draft')),null);
-  assert.deepEqual(await p.evaluate(()=>S88Schema.validate(S88.song)),[]);
-  for (let i=0;i<6;i++) await tap('blank');
-  const tabs=()=>p.locator('[id^=jump]').evaluateAll(nodes=>nodes.map(n=>n.id));
-  assert.deepEqual(await tabs(),['jump3','jump4','jump5','jump6','jump7']);
-  await tap('jump3');
-  await tap('jump2');
-  assert.deepEqual(await tabs(),['jump0','jump1','jump2','jump3','jump4']);
-  await tap('jump0');
-  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
-  await tap('transition');
-  await p.evaluate(()=>S88C.exec('section.bars',{k:0,bars:1}));
-  await tap('tx16');
-  assert.match(await p.locator('#section0').getAttribute('aria-label'),/Splicer needs at least two bars/);
-  await tap('extendEnding');
-  assert.match(await p.locator('#section0').getAttribute('aria-label'),/SPLICER .*Bar 2/);
-  await tap('undo'); await tap('undo'); await tap('undo');
-  await tap('transition');
-  await p.setViewportSize({width:568,height:320});
-  await p.waitForSelector('#pulse section #blank');
-  await tap('copy');
-  assert.equal(await p.locator('#jump1').getAttribute('aria-pressed'),'true');
-  assert.deepEqual(await hits(),[[0,1,1,velocity]]);
-  assert.deepEqual(errors,[]);
-  console.log('Pulse pad audition, hit editing, swing, private patterns, file recall and draft isolation passed');
-} finally {await browser.close();}
+import {phone,desk,open,ask,drag,frame,sounds,fits,named,done} from './loop-page.mjs';
+
+const page=await open(await phone(),'pulse'), lp=page.locator('.lp'), button=name=>lp.getByRole('button',{name,exact:true}), list=name=>lp.getByRole('combobox',{name,exact:true});
+const row=page.locator('.is-drum:not([hidden])'), step=n=>row.locator('.lp-step').nth(n-1), hits=pad=>ask(page,({pattern},pad)=>pattern.notes.filter(x=>x.n===pad).map(x=>x.s).sort((a,b)=>a-b),pad);
+await fits(page); await named(page); assert.deepEqual(await hits(0),[0,6,10],'the first beat comes from pulse.spl');
+await step(1).tap(); assert.deepEqual(await hits(0),[6,10]); await step(1).tap(); assert.deepEqual(await hits(0),[0,6,10]);
+// a drag across paints, as one undo
+await lp.getByRole('button',{name:'Play Bell'}).tap(); await frame(page); const r=await row.boundingBox(), w=r.width/8; await page.mouse.move(r.x+w/2,r.y+20); await page.mouse.down(); await page.mouse.move(r.x+w*3.5,r.y+22,{steps:6}); await page.mouse.up(); assert.deepEqual(await hits(7),[0,1,2,3]); await button('Undo').tap(); assert.deepEqual(await hits(7),[]);
+// up and down is strength; Accent and Velocity
+await lp.getByRole('button',{name:'Play Kick'}).tap(); await frame(page); const v=()=>ask(page,({pattern})=>{const x=pattern.notes.find(x=>x.n===0&&x.s===0);return [x.v,x.a];}); const [v0]=await v(); await drag(page,step(1),0,30); assert.ok((await v())[0]<v0);
+await lp.getByRole('radio',{name:'Accent'}).tap(); await step(1).tap(); assert.equal((await v())[1],1); await lp.getByRole('radio',{name:'Velocity'}).tap(); await step(1).tap(); await fits(page); await lp.getByRole('slider',{name:/Step 1/}).focus(); const v1=(await v())[0]; await page.keyboard.press('ArrowRight'); assert.ok((await v())[0]>v1); await lp.getByRole('radio',{name:'Hit'}).tap();
+// one drum shorter than the kit, against the engine's own count
+await lp.getByRole('button',{name:'Play Hat'}).tap(); await list('Steps').selectOption('5'); assert.equal(await ask(page,({pattern})=>pattern.padSteps[3]),5); await frame(page); assert.equal(await row.locator('.lp-step:not([disabled])').count(),5);
+await button('Play').tap(); assert.ok(await sounds(page)>.01,'Pulse is silent');
+for (let i=0;i<12;i++) { const off=await ask(page,({M,pattern})=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>{ const s=M.playSteps[0], at=[...document.querySelectorAll('.is-drum:not([hidden]) .lp-step')].findIndex(b=>b.classList.contains('now')); ok(((M.trackState[0].pass*pattern.len+s)%5-at+5)%5); })))); assert.ok(off===0||off===1||off===4,'the light is '+off+' steps from the sound'); await page.waitForTimeout(170); }
+// swing, mute, tempo while it plays
+await lp.getByRole('slider',{name:'Swing'}).focus(); await page.keyboard.press('ArrowRight'); assert.ok(await ask(page,({song})=>song.swing)>50);
+await lp.getByLabel('Tempo, beats a minute').fill('140'); await page.keyboard.press('Enter'); assert.equal(await ask(page,({song})=>song.bpm),140); await button('Mute Hat').tap(); assert.ok(await ask(page,({A,song})=>A.padOff(song.tracks[0],3))); await button('Mute Hat').tap();
+// pads played in while it loops
+await lp.getByRole('button',{name:'Play Rim'}).tap(); assert.deepEqual(await hits(6),[]); await button('Record taps').tap(); await page.waitForTimeout(300); await lp.getByRole('button',{name:'Play Rim'}).tap(); assert.equal((await hits(6)).length,1,'a tap became a hit'); await button('Record taps').tap(); await button('Stop').tap();
+// a long pattern: more steps in pages, and the section grows to hold it
+await list('Steps of the whole kit').selectOption('256'); assert.equal(await ask(page,({pattern})=>pattern.len),256); assert.equal(await ask(page,({song})=>song.sections[0].bars),16); await fits(page); await lp.getByRole('button',{name:'241–256'}).tap(); await step(16).tap(); assert.ok((await hits(6)).includes(255)); await button('Undo').tap(); await button('Undo').tap();
+
+// the guide, on the player's own beat
+await button('Make a variation').tap(); const next=button('Next'); await next.tap(); await fits(page); await button('Repeat section').tap(); assert.ok(await next.isDisabled(),'a repeat is not a copy'); await button('Unlink').tap(); await next.tap();
+await lp.getByRole('button',{name:'Play Kick'}).tap(); await frame(page); await step(3).tap(); await next.tap(); await lp.getByRole('button',{name:/^Original/}).tap(); await page.waitForFunction(()=>/Original 1, played/.test(document.querySelector('.lp-guide').textContent),null,{timeout:20000}); await lp.getByRole('button',{name:/^Copy 2/}).tap(); await button('Finish').tap({timeout:20000}); await button('Stop').tap();
+await page.close();
+// on a desk every drum shows its steps
+const wide=await open(await desk(),'pulse'); assert.equal(await wide.locator('.is-drum:not([hidden])').count(),8); await wide.locator('.is-drum').nth(5).locator('.lp-step').nth(2).click(); assert.ok(await ask(wide,({pattern})=>pattern.notes.some(x=>x.n===5&&x.s===2)));
+await done('pulse-phone: pads, paint, strength, lengths, swing, taps, the guide');

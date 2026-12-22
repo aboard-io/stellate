@@ -1,262 +1,46 @@
-// Run against a local ui/ server with node tests/browser/acid-phone.mjs [URL].
+// Acid on a phone: it opens at its short address with something to play, sounds, keeps the work between visits, and gives
+// it to the open song only when asked.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {chromium, machine} from './site.mjs';
+import {phone,open,ask,sounds,fits,named,done} from './loop-page.mjs';
 
-// The studio wires components to commands. Drawing and hit geometry stay in the toolkit.
-assert.doesNotMatch(readFileSync(new URL('../../ui/studios/loop.js',import.meta.url),'utf8'),
-  /createElement|innerHTML|\.style\b|\.getContext\(|\bG\.|\b(?:confirm|alert|prompt)\(|\.onpointer/);
-const browser=await chromium.launch();
-try {
-  const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  const errors=[],requests=[];
-  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
-  p.on('request',r=>requests.push(new URL(r.url()).pathname));
-  const tap=async id=>{
-    await p.locator('#acid #'+id).tap({timeout:5000});
-    await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
-  };
-  const ready=()=>p.waitForSelector('#acid #play',{timeout:75000});
-  const wait=fn=>p.waitForFunction(fn,null,{timeout:6500});
-  const notes=()=>p.evaluate(()=>S88C.ctx().pat.notes);
-  const lanes=()=>p.evaluate(()=>S88C.ctx().pat.lanes);
-  const parts=()=>p.evaluate(()=>S88.song.sections.map((part,i)=>{
-    const scene=S88Edits.sceneOf(S88.song,i);
-    return [part.bars,...S88.song.tracks.slice(0,3).map((tr,t)=>tr.patterns[scene.pats[t]].notes.length)];
-  }));
-  const arrow=async id=>{await p.locator('#'+id).focus();await p.keyboard.press('ArrowRight');};
-  await p.goto(machine());
-  await ready();
-  assert.deepEqual(requests.filter(f=>/\.wav$|\/video\/|river\.json|dmaos-|vse88/.test(f)),[]);
-  assert.deepEqual(await notes(),[]);
-  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(1,3).map(t=>[t.patch.name,t.follow])),[['Acid bass','OFF'],['Acid bass','OFF']]);
-  // Isolated key input and the live status reported by the worklet.
-  await tap('k37');
-  assert.equal((await notes())[0].n,37);
-  for(const id of ['slide','accent','tie']) await tap(id);
-  const [n]=await notes();
-  assert.deepEqual([n.g,n.a,n.l],[1,1,2]);
-  await arrow('tempo');await arrow('cut');await arrow('drive');await arrow('send0');await arrow('send2');
-  assert.deepEqual(await p.evaluate(()=>[S88.song.bpm,S88C.ctx().tr.patch.cut,S88C.ctx().tr.sends]),[121,47,[1,0,1]]);
-  await tap('part2');
-  assert.deepEqual(await notes(),[]);
-  const slider=(id,attr='label')=>p.locator('#'+id).getAttribute('aria-'+attr);
-  assert.equal(await slider('cut'),'Cutoff');
-  await tap('record');
-  assert.equal(await slider('cut'),'Cutoff / Section 1');
-  assert.equal(await slider('drive'),'Drive / Section 1');
-  await wait(()=>S88App.playStep(2)!=null);
-  const toolbarVisible=()=>p.evaluate(()=>['song','play','undo'].every(id=>{
-    const rect=document.getElementById(id).getBoundingClientRect();
-    return rect.top>=0 && rect.bottom<=innerHeight && document.elementFromPoint(rect.x+8,rect.y+8).id===id;
-  }));
-  await p.locator('#res').scrollIntoViewIfNeeded();
-  assert(await toolbarVisible());
-  await tap('song');
-  assert.equal(await p.locator('#record').getAttribute('aria-pressed'),'true');
-  assert(await p.evaluate(()=>S88App.playing()));
-  assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
-  await tap('cut');
-  assert.equal(await slider('cut','readonly'),null);
-  await tap('res');await tap('record');
-  const take=await lanes();
-  assert.equal(await slider('cut','readonly'),'true');
-  assert.match(await slider('res','valuetext'),/step [0-9]+, recorded/);
-  assert.equal(await p.evaluate(()=>S88K.hits.find(h=>h.id==='cut').h),76);
-  await arrow('cut');
-  assert.deepEqual(await lanes(),take);
-  assert.deepEqual((await lanes()).map(l=>[l.dst,l.vals.some(v=>v>=0)]),[['CUTOFF',true],['RESONANCE',true]]);
-  await tap('undo');assert.deepEqual(await lanes(),[]);
-  await tap('redo');assert.equal((await lanes()).length,2);
-  await tap('erase');assert.deepEqual(await lanes(),[]);
-  assert.equal(await slider('res'),'Resonance');
-  assert.equal(await slider('res','valuetext'),null);
-  assert.equal(await slider('res','readonly'),null);
-  await tap('undo');
-  await tap('part1');
-  await wait(()=>document.querySelector('#k37')?.getAttribute('aria-pressed')==='true');
-  assert.deepEqual(await lanes(),[]);
-  await tap('part0');
-  assert.equal(await p.locator('[id^=pad]').count(),8);
-  await tap('pad1');await tap('step0');
-  assert.equal((await notes())[0].n,1);
-  await tap('undo');assert.deepEqual(await notes(),[]);await tap('redo');
-  await tap('play');
-  await p.reload();await ready();
-  assert.equal(await p.locator('#pad1').getAttribute('aria-pressed'),'true');
-  await tap('part1');assert.deepEqual(await notes(),[n]);
-  await tap('mangles'); await tap('addMangle');
-  const choices=()=>p.locator('[id^="add-"]').evaluateAll(rows=>rows.map(el=>el.id));
-  const bass=await choices();
-  assert.deepEqual(bass.slice(0,4),['add-SLIDE','add-OCTAVE','add-THIN','add-ECHO']);
-  assert(bass.includes('add-SCALE'));
-  assert.equal(bass.length,new Set(bass).size);
-  await tap('add-THIN');
-  assert.match(await p.locator('#mg0').getAttribute('aria-label'),/Leave gaps.*THIN.*Drop notes/);
-  await tap('bypass0');
-  assert.equal(await p.evaluate(()=>S88C.ctx().pat.mangles[0].on),0);
-  await tap('remove0');await tap('mangles');
-  await tap('part0');await tap('mangles');await tap('addMangle');
-  const drums=await choices();
-  assert.deepEqual(drums.slice(0,4),['add-ROLL','add-THIN','add-HUMANIZE','add-VELOCITY']);
-  assert(!drums.includes('add-OCTAVE'));
-  await tap('part1');
-  for(const id of ['harmony','addChord','addChord0','quality','quality1','follow1','follow13']) await tap(id);
-  assert.deepEqual(await p.evaluate(()=>[S88.song.progs[0].chords[0].q,S88.song.tracks[1].follow]),['MIN','CHORD TONES']);
-  const lit=()=>p.locator('[id^=rootk][aria-pressed=true]').evaluateAll(keys=>keys.filter(k=>!k.id.endsWith('.u')).map(k=>Number(k.id.slice(5))).sort((a,b)=>a-b));
-  assert.deepEqual(await lit(),[0,3,7]);
-  assert.match(await p.locator('#rootk3').getAttribute('aria-label'),/^Eb, chord tone/);
-  assert.match(await p.locator('#quality').getAttribute('aria-label'),/minor/);
-  const prior=await p.evaluate(()=>S88Doc.history.length);
-  await tap('rootk0');
-  await wait(()=>S88.status.heldNotes?.some((ns,t)=>S88.song.tracks[t].mode===0 &&
-    [0,3,7].every(pc=>ns.some(n=>n%12===pc))));
-  assert.equal(await p.evaluate(()=>S88Doc.history.length),prior);
-  await tap('rootk6');
-  assert.deepEqual(await lit(),[1,6,9]);
-  await wait(()=>S88.status.heldNotes.some(ns=>[1,6,9].every(pc=>ns.some(n=>n%12===pc))));
-  await wait(()=>S88.status.heldNotes.every(ns=>!ns.length));
-  assert.deepEqual(await notes(),[n]);
-  await tap('undo');
-  assert.deepEqual(await lit(),[0,3,7]);
-  // Equal chord names still occupy distinct places in the loop.
-  await p.evaluate(()=>{S88C.exec('chord.dup',{p:0,i:0});});
-  await tap('play');
-  await wait(()=>S88App.playingChord(0)===0 && document.querySelector('#rootk3')?.ariaLabel.includes('playing'));
-  await wait(()=>S88App.playingChord(0)===1 && document.querySelector('#chord1')?.ariaLabel.includes('playing'));
-  assert.equal(await p.locator('#chord0').getAttribute('aria-pressed'),'true');
-  assert.equal(await p.evaluate(()=>S88App.playingChord(1)),-1);
-  await tap('play');
-  await wait(()=>S88.status.chordIndex===-1 && !document.querySelector('#rootk3').ariaLabel.includes('playing'));
-  await tap('undo');
-  assert.equal(await p.locator('#chord1').count(),0);
-  await tap('harmony');
-  assert(await p.locator('#blank').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
-  await tap('blank');
-  assert.deepEqual(await parts(),[[8,1,1,0],[8,0,0,0]]);
-  assert.equal(await p.locator('#section1').getAttribute('aria-pressed'),'true');
-  await tap('harmony');
-  const qualities=()=>p.evaluate(()=>S88.song.sections.map((_,i)=>
-    S88App.progOfScene(S88.song,S88Edits.sceneOf(S88.song,i)).chords[0]?.q));
-  await tap('splitChords');
-  assert.deepEqual(await qualities(),['MIN','MIN']);
-  await tap('quality');await tap('quality0');
-  assert.deepEqual(await qualities(),['MIN','MAJ']);
-  await tap('chordSource');await tap('linkChords0');
-  assert.deepEqual(await qualities(),['MIN','MIN']);
-  await tap('chordSource');
-  assert.match(await p.locator('#linkChords1').getAttribute('aria-label'),/Unused/);
-  await tap('linkChords1');
-  assert.deepEqual(await qualities(),['MIN','MAJ']);
-  for(let i=0;i<4;i++) await tap('undo');
-  assert.equal(await p.evaluate(()=>S88.song.progs.length),1);
-  assert.deepEqual(await qualities(),['MIN','MIN']);
-  await tap('harmony');
-  await tap('part2');assert.deepEqual(await lanes(),[]);
-  await tap('jump0');
-  assert.deepEqual(await lanes(),take);
-  assert.equal(await p.locator('#part2').getAttribute('aria-pressed'),'true');
-  await tap('jump1');
-  assert.deepEqual(await lanes(),[]);
-  await tap('copyPart');await tap('from0');
-  assert.deepEqual(await lanes(),take);
-  assert.equal(await slider('res'),'Resonance / Section 2');
-  assert.deepEqual(await parts(),[[8,1,1,0],[8,0,0,0]]);
-  await tap('undo');assert.deepEqual(await lanes(),[]);
-  await tap('undo');assert.deepEqual(await parts(),[[8,1,1,0]]);
-  await tap('part1');
-  await tap('copy');await tap('shorter');await tap('step0');
-  assert.deepEqual(await parts(),[[8,1,1,0],[7,1,0,0]]);
-  await tap('copyPart');await tap('from0');
-  assert.deepEqual(await parts(),[[8,1,1,0],[7,1,1,0]]);
-  await tap('accent');
-  const changed=await notes();
-  assert.equal(changed[0].a,0);
-  await tap('copyPart');await tap('from0');await tap('cancel');
-  assert.deepEqual(await notes(),changed);
-  await tap('from0');await tap('confirm');
-  assert.deepEqual(await notes(),[n]);
-  await tap('undo');assert.deepEqual(await notes(),changed);
-  await tap('undo');await tap('undo');
-  assert.deepEqual(await parts(),[[8,1,1,0],[7,1,0,0]]);
-  await tap('earlier');await tap('remove');
-  assert.deepEqual(await parts(),[[8,1,1,0]]);
-  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(0,3).map(t=>t.patterns.length)),[1,1,1]);
-  await tap('undo');await tap('section0');await tap('transition');await tap('tx1');await tap('length0');
-  assert(await p.evaluate(()=>S88.song.sections[0].transition?.mode===S88.REMIX_MODES[0]));
-  assert.match(await p.locator('#section0').getAttribute('aria-label'),/STUTTER .*Bar 7, beat 4/);
-  // Seven bars, one beat pinned to the end. Move the strip and resize it
-  // without disturbing the original beats or the next section.
-  const timing=()=>p.evaluate(()=>S88App.transitionControls(0).map(o=>o.get()));
-  assert.deepEqual(await timing(),[28,1]);
-  await p.locator('#txStart').focus();
-  await p.keyboard.press('ArrowLeft');
-  await wait(()=>S88.song.sections[0].transition.beat===26);
-  await arrow('txDuration');
-  await wait(()=>S88App.transitionWindow(0).span===.5);
-  assert.deepEqual(await timing(),[27,2]);
-  await tap('undo');assert.deepEqual(await timing(),[27,1]);
-  await arrow('txStart');await wait(()=>S88.song.sections[0].transition.beat==null);
-  assert.deepEqual(await timing(),[28,1]);
-  const savedSections=await p.evaluate(()=>JSON.stringify(S88.song.sections));
-  await tap('hearEnding');
-  await wait(()=>S88.transport.posSteps>=80 && S88.status.remix?.state==='ARMED');
-  await tap('play');
-  assert.equal(await p.evaluate(()=>JSON.stringify(S88.song.sections)),savedSections);
-  await tap('transition');
-  for(const name of ['ACID','ACID 2']) {
-    await tap('save');
-    await p.waitForFunction(name=>document.querySelector('#acid').getAttribute('aria-description')===name+' in Files',name,{timeout:5000});
-  }
-  await p.setViewportSize({width:320,height:568});
-  assert(await p.evaluate(()=>{const r=document.querySelector('#acid');return r.scrollWidth<=r.clientWidth;}));
-  await tap('open');await tap('fresh');await tap('confirm');await wait(()=>S88.song.sections.length===1);
-  // A saved part can go into the other 303, even with only one section.
-  const freshTempo=await p.evaluate(()=>S88.song.bpm);
-  await tap('part2'); await tap('copyPart'); await tap('savedParts'); await tap('file0');
-  assert.equal(await p.locator('#source0').count(),0);
-  await tap('source1'); await tap('from1');
-  assert.deepEqual(await notes(),[n]);
-  assert.deepEqual(await parts(),[[8,0,0,1]]);
-  assert.equal(await p.evaluate(()=>S88.song.bpm),freshTempo);
-  await tap('part1'); await tap('copyPart');
-  assert.equal(await p.locator('#source2').getAttribute('aria-pressed'),'true');
-  await tap('from0'); await tap('accent');
-  assert.deepEqual(await notes(),changed);
-  await tap('part2'); assert.deepEqual(await notes(),[n]);
-  await tap('open'); await tap('file0'); await tap('filePart');
-  await tap('source2'); await tap('from1'); await tap('cancel');
-  assert.deepEqual(await notes(),[n]);
-  await tap('from1'); await tap('confirm');
-  assert.deepEqual(await lanes(),take);
-  await tap('undo'); assert.deepEqual(await notes(),[n]);
-  await tap('undo');await tap('undo');await tap('undo');
-  assert.deepEqual(await parts(),[[8,0,0,0]]);
-  await tap('open');await tap('file0');await tap('import1');
-  assert.deepEqual(await parts(),[[8,0,0,0],[8,1,1,0]]);
-  await tap('open');await tap('file0');await tap('replace');await tap('confirm');
-  await wait(()=>S88.song.sections[0].transition);
-  assert.deepEqual(await parts(),[[7,1,0,0],[8,1,1,0]]);
-  await tap('play');await wait(()=>S88App.playing());
-  await p.evaluate(()=>{
-    window.interruptions=0;
-    const stop=S88.stop;
-    S88.stop=function(...args){interruptions++;return stop.apply(this,args);};
-  });
-  await tap('jump1');await tap('part0');await tap('part2');
-  await wait(()=>S88App.sectionOfScene(S88App.playingScene())===1);
-  await tap('loop');await tap('loop');
-  await wait(()=>S88.transport.mode==='SONG');
-  await p.evaluate(()=>S88C.exec('section.bars',{k:1,bars:1}));
-  await wait(()=>S88App.sectionOfScene(S88App.playingScene())===0);
-  assert.equal(await p.evaluate(()=>S88C.ctx().p===S88Edits.sceneOf(S88.song,1).pats[2]),true);
-  assert.equal(await p.evaluate(()=>interruptions),0);
-  assert.match(await p.locator('#acid').getAttribute('aria-description'),/Edit 2 of 2 \/ 303 B +Playing 1/);
-  assert.deepEqual(await p.evaluate(()=>S88Schema.validate(S88.song)),[]);
-  await tap('play');
-  await p.locator('#full').tap();await p.waitForFunction(()=>window.S88V?.ready,null,{timeout:75000});
-  await p.evaluate(()=>S88V.ready);
-  assert.deepEqual(await p.evaluate(()=>[S88.song.name,S88C.ctx().t,S88.song.sections.length]),['ACID',2,2]);
-  assert.deepEqual(errors,[]);
-  console.log('Acid phone, keyboard lights, automation, sections, saves, playback and handoff passed');
-} finally {await browser.close();}
+const context=await phone(), page=await open(context,'acid'), button=(name,o={})=>page.locator('.lp').getByRole('button',{name,exact:true,...o});
+assert.equal(new URL(page.url()).hash,'#/open/room/acid'); assert.equal(new URL(page.url()).search,'');
+assert.equal(await ask(page,({pattern})=>pattern.notes.length),11,'the first line comes from acid.spl'); await fits(page); await named(page);
+
+// a tap places a note, a second takes it away, a third brings it back at its pitch
+const step=n=>page.locator('.is-bass .lp-step').nth(n-1), notes=()=>ask(page,({pattern})=>pattern.notes.map(x=>[x.s,x.n]).sort((a,b)=>a[0]-b[0]));
+await step(2).tap(); assert.ok((await notes()).some(x=>x[0]===1));
+await page.locator('.lp .lab-key').nth(7).tap(); const g=(await notes()).find(x=>x[0]===1)[1]; assert.equal(g%12,7,'the keys set the pitch');
+await step(2).tap(); assert.ok(!(await notes()).some(x=>x[0]===1)); await step(2).tap(); assert.equal((await notes()).find(x=>x[0]===1)[1],g);
+for (const [name,key] of [['Slide','g'],['Accent','a']]) { await button(name).tap(); assert.equal(await ask(page,({pattern},key)=>pattern.notes.find(x=>x.s===1)[key],key),1,name); }
+
+// play, and change a note without a break
+await button('Play').tap(); assert.ok(await sounds(page)>.01,'Acid is silent');
+await step(5).tap(); assert.ok(await ask(page,({A})=>A.playing())); await page.waitForFunction(()=>document.querySelector('.is-bass .lp-step.now'));
+await button('Stop').tap(); await page.waitForFunction(()=>!S88LoopStudio.kernel.S88App.playing());
+
+// sections: a copy is its own, a repeat is not, and undo goes back through them
+await button('Section').tap(); await fits(page); await button('Copy section').tap();
+await step(3).tap(); await step(3).tap(); // (choose it, then rest it)
+let two=await ask(page,({song,E})=>[0,1].map(i=>song.tracks[1].patterns[E.sceneOf(song,i).pats[1]].notes.length)); assert.equal(two[1],two[0]-1,'the copy changed alone');
+await button('Repeat section').tap(); assert.equal(await ask(page,({song})=>song.sections[2].scene===song.sections[1].scene),true); await button('Unlink').tap();
+assert.equal(await ask(page,({song})=>song.sections[2].scene!==song.sections[1].scene),true);
+await button('Undo').tap(); await button('Undo').tap(); assert.equal(await ask(page,({song})=>song.sections.length),2);
+
+// the second bass, and the kit
+await page.locator('.lp-part').nth(1).tap(); assert.equal((await ask(page,({at})=>at)).t,2); await step(1).tap(); assert.equal((await notes()).length,1);
+await page.locator('.lp-part').nth(2).tap(); await fits(page); await page.getByRole('button',{name:'Play Clap'}).tap(); assert.equal((await ask(page,({at})=>at)).pad,2);
+
+// tomorrow it is all there
+const work=({song})=>JSON.stringify([song.sections,song.scenes,song.bpm,song.tracks.slice(0,3).map(t=>[t.patterns,t.kit||t.patch])]), before=await ask(page,work); await page.waitForTimeout(400); await page.close();
+const again=await open(context,'acid','#/open/room/acid'); assert.equal(await ask(again,work),before,'the draft came back');
+assert.deepEqual(await ask(again,({at})=>[at.t,at.pad,at.section]),[0,2,1]);
+// and in the open song when asked, with nothing of it there before
+const main=()=>again.evaluate(()=>S88.song.tracks.map(t=>t.name).join()); assert.ok(!/303 A/.test(await main()));
+await again.locator('.lp').getByRole('button',{name:'Keep as my song'}).tap(); await again.waitForFunction(()=>S88.song.tracks.some(t=>t.name==='303 A'));
+assert.equal(await again.evaluate(()=>S88.song.sections.length),2); assert.equal(await again.evaluate(()=>S88LoopStudio.open),'','the page closed behind it');
+await again.evaluate(()=>S88Doc.undo()); assert.ok(!/303 A/.test(await main()),'undo brings the old song back');
+// start over asks twice
+const third=await open(context,'acid'); await third.getByRole('button',{name:'Start over'}).tap(); assert.equal(await ask(third,({song})=>song.sections.length),2);
+await third.getByRole('button',{name:'Tap again to start over'}).tap(); await third.waitForFunction(()=>S88LoopStudio.kernel.S88.song.sections.length===1);
+await done('acid-phone: a line written, played, copied, kept and brought into the song');
