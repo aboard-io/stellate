@@ -114,6 +114,9 @@ struct Brass {
     float kick = 0, kickK = 0;
     // (and the air lost at the valves as they move, a share of what comes back, and its fading)
     float lose = 0, loseK = 0;
+    // the bore's ring once the note is let go: a slack lip takes it in, an e-fold each 60 ms (stopped by shut, hard
+    // lips the horn sang on for a third of a second); how far let go, its rate, what a trip round then keeps
+    float off = 0, offK = 0, offG = 1;
     // the mouthpiece (trapezoidal): the cup's pressure, the throat's flow, the last flow in and wave arriving
     float pc = 0, ut = 0, u1 = 0, q1 = 0, al = 0, be = 0;
     // the bore: the main tap (samples), a change of fingering's tap and how far over (valves), the half-valve's tap
@@ -359,6 +362,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.hXk = rate(0.004, fsR); // (a valve travels in about 10 ms)
     // the slide: SLIDE quick (25 ms) to a smear (300 ms)
     const float SL = clip(c.posZ, 0, 1);
+    S.offK = rate(0.015, fsR); S.offG = float(s88m::exp(-S.dA / fsR / 0.06));
     S.kSlide = rate(0.025 * s88m::pow(12.0, double(SL)), fsR);
     // the half valve (VALVE): a second path a semitone longer (or shorter, if valve two is down), mixed in
     S.hvT = H.slide ? 0 : 0.5f * clip(c.posZ, 0, 1);
@@ -590,7 +594,8 @@ float core(Brass& S, float* b, float pmod) {
     r = -S.g * S.loss.run(r);
     if (!S.held && S.env < 1e-3f) S.rel *= S.relG; else S.rel = 1;
     S.lose -= S.lose * S.loseK;
-    r *= S.rel * (1 - S.lose);
+    S.off += ((S.held ? 0.f : 1.f) - S.off) * S.offK;
+    r *= S.rel * (1 - S.lose) * (1 - S.off * (1 - S.offG));
     const float q = r;
     // ---- the mouthpiece and the lips' flow, solved together: pc = a u + b0
     const float al = S.al, be = S.be;
