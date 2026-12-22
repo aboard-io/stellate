@@ -18,6 +18,7 @@
   {"name": "KEY", "range": "0 to 100 %", "about": "Sets how far the cutoff of the pad follows its pitch.", "tip": "KEY:"},
   {"name": "ADSR", "about": "Uses an envelope of four values for the filter of the pad.", "tip": "Pad filter ADSR envelope"},
   {"name": "MSEG", "about": "Uses an envelope with as many points as you place for the filter of the pad.", "tip": "Switch pad filter envelope to MSEG"},
+  {"name": "Play the pad", "about": "Plays the pad of this strip.", "tip": "Audition KICK"},
   {"name": "M", "about": "Silences the pad.", "tip": "Mute pad"},
   {"name": "S", "about": "Plays only this pad and the others that have it on.", "tip": "Solo pad"},
   {"name": "Filter", "about": "Chooses the filter of the pad.", "tip": "Choose pad filter model"},

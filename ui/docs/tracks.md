@@ -60,20 +60,22 @@ Table: The menu of a track
 To add a track:
 
 1. Click **TRACK** in the bar at the top.
-   A menu shows the three kinds of new track.
+   A menu shows the four kinds of new track.
 2. Click **Melodic / Acoustic Model** for a track that plays notes.
    A POLY track with a piano appears under the others.
 3. Click **TRACK** again.
 4. Click **Drums & Percussion** for a drum track.
    A drum track appears, with a kit like that of the first drum track.
 
-The third choice, **Neural Voice (VOX-ML)**, adds a track that sings. A song that has 16 tracks takes no more: remove one first.
+**Neural Voice (VOX-ML)** adds a track that sings, and **Audio: recordings and sound files** adds one for [recordings](recording.md). A song that has 16 tracks takes no more: remove one first.
 
 To remove a track:
 
-1. Type `track remove` and the number of the track in the [REPL](repl.md), for example `track remove 8`.
-2. Press Enter.
+1. Click the arrow at the right of the track's name.
+2. Click **Remove**.
    The row goes away, and the tracks under it move up one number.
+
+If a track has [a sound of its own in one section](#notes), the menu cannot remove it or a track over it. The command `track.remove` can: see [Running a command on the open song](#running-a-command-on-the-open-song).
 
 Undo brings the track back.
 
@@ -89,17 +91,32 @@ To rename a track:
 4. Press Enter.
    The head shows the new name.
 
+## Running a command on the open song
+
+Some jobs have a command but no button in the Studio. The script of the open song can run them. The song is built first, and then the commands that you add at the end work on it.
+
+To run a command on the open song:
+
+1. Open [the script of the open song](#/source/songs/this-song).
+2. Click after the last line, which is `song.put value=data`.
+3. Press Enter.
+4. Type `track.select t=` and the number of the track, counted from 0.
+5. Press Enter.
+6. Type the command, for example `patch.value key="glide" value=90`.
+7. Click **APPLY**.
+   The command has done its work, and the song is changed. A line in red shows a command that cannot run.
+
+Undo takes the change back. [The commands](ref/cmd-track.md) are the same as in the cells of this manual.
+
 ## Changing the order of the tracks
 
-The order has no effect on the sound. The list of tracks in the full machine, which is the page `machine.html` at the address of the Studio, sets it by hand.
+The order has no effect on the sound. [`track.move`](ref/cmd-track.md#track-move) takes a track to another place, and the tracks are counted from 0. Add this line at the end of [the script of the open song](#running-a-command-on-the-open-song) to put the third track at the top:
 
-To move a track in the full machine:
+```text
+track.move from=2 to=0
+```
 
-1. Find the track in the list at the left.
-2. Drag its name up or down to its new place.
-   The other tracks make room. The track keeps its sound, its patterns and its place in the mix.
-
-In a script, [`track.move`](ref/cmd-track.md#track-move) does the same.
+The other tracks make room. The track keeps its sound, its patterns and its place in the mix.
 
 ## Muting and soloing
 
@@ -137,16 +154,16 @@ To make a track play one note at a time:
 2. Click **POLY**.
    The button shows **MONO**. Of the notes that start together, one is heard.
 
-Glide makes the pitch slide from the last note to the new one. It has two values, on the SOUND page of the full machine and in [`patch.value`](ref/cmd-view.md#patch-value).
+Glide makes the pitch slide from the last note to the new one. It has two values, which [`patch.value`](ref/cmd-view.md#patch-value) sets. [Running a command on the open song](#running-a-command-on-the-open-song) tells how to use it on your own track.
 
 Table: The glide values
 
-| Control | Key | Values | Function |
-| --- | --- | --- | --- |
-| **GLIDE** | `glide` | 0 to 1000 ms | Sets how long the slide takes. 0 is no slide. |
-| **WHEN** | `glideMode` | 0 ALWAYS, 1 LEGATO, 2 SLIDE | Chooses the notes that slide: all of them, those that overlap the last note, or those with a slide mark. |
+| Key | Values | Function |
+| --- | --- | --- |
+| `glide` | 0 to 1000 ms | Sets how long the slide takes. 0 is no slide. |
+| `glideMode` | 0 always, 1 legato, 2 slide | Chooses the notes that slide: all of them, those that overlap the last note, or those with a slide mark. |
 
-The next cell plays a mono line with a glide of 90 ms at LEGATO. Notes that touch slide into each other, and a note after a rest starts on its pitch.
+The next cell plays a mono line with a glide of 90 ms in the mode legato. Notes that touch slide into each other, and a note after a rest starts on its pitch.
 
 ```spl
 use "songs"
@@ -164,35 +181,35 @@ note.add notes=[{s: 0, n: 48, l: 5, v: 100}, {s: 4, n: 55, l: 3, v: 100}, {s: 8,
 
 ## Choosing a sound
 
-A preset is a sound that is ready to use. The menu of presets has 7 families, such as **Acoustic & Physical** and **Analog & Virtual Analog**, and each family has groups such as basses, leads and pads.
+A preset is a sound that is ready to use. The menu of presets has 12 families, such as **Keys**, **Bass** and **Synth**. Most families have groups in them, such as **Lead** and **Pad**. The number after a name says how many presets it holds.
 
 To give a track another preset:
 
 1. Click **Sound & Mix** on the track.
 2. Click the name of the sound, at the left of the row.
    The families appear.
-3. Move the pointer to a family.
-4. Move the pointer to a group in it.
+3. Point at a family.
+4. Point at a group in it.
 5. Click a preset.
    The track plays one note with the new sound, and takes the name of the preset.
 
-A drum track shows kits in the same place. In the REPL, `preset` and a name does this for the active track. [The commands of the REPL](ref/ref-repl.md) lists the other words.
+A drum track shows [kits](drum-kits.md#choosing-a-kit) in the same place. The family **Init** has empty sounds to start from. In the REPL, `preset` and a name does this for the active track. [The commands of the REPL](ref/ref-repl.md) lists the other words.
 
 ## Saving your own sound
 
-The full machine keeps sounds that you save. They stay in the browser in which you saved them. A sound also stays in the song that uses it.
+A sound that you change stays in the song that uses it. The Studio has no list of your own sounds, but the script of a song has each sound as text, and you can copy it to another song.
 
-To save a sound in the full machine:
+To use a sound in another song:
 
-1. Click the tab **SOUND**.
-2. Click the track in the list at the left.
-3. Click **SAVE**.
-   A box asks for a name.
-4. Type a name of up to 14 characters.
-5. Click **OK**.
-   The sound is in the menu **PRESET**, under **USER**.
-
-In a script, `sound.keep` saves the sound of the selected track: see [`sound.keep`](ref/cmd-sound.md#sound-keep).
+1. Open [the script of the song](#/source/songs/this-song) that has the sound.
+2. Find the line that has the name of the track after a `#`.
+   The sound is under it, as `patch`.
+3. Copy the text from the brace after `patch =` to the brace that closes it.
+4. Open the other song.
+5. Open its script.
+6. Put the text in place of the sound of a track.
+7. Click **APPLY**.
+   The track has the sound.
 
 ## Splitting the keyboard with zones
 
@@ -221,7 +238,7 @@ zone.add
 say song.zones
 ```
 
-Two zones with the same keys play two tracks at once, which is a layer.
+Two zones with the same keys play two tracks at once, which is a layer. To have zones in the open song, [run the commands on it](#running-a-command-on-the-open-song).
 
 ## In SPL
 
@@ -255,7 +272,6 @@ The commands for a track are `track.add`, `track.mode`, `track.rename`, `track.d
 
 - `track.mode` counts the kinds in the order of the first table: 0 POLY, 1 MONO, 2 DRUMS, 3 AUDIO.
 - A song can give a track another sound in one section. The commands are [`sound.add`](ref/cmd-sound.md#sound-add) and [`sound.edit`](ref/cmd-sound.md#sound-edit).
-- The full machine and the Studio keep their songs apart. To move a song from one to the other, save it as a file: see [Files](files.md).
 
 ## Related topics
 

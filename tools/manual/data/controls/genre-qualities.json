@@ -9,9 +9,7 @@
   {"name": "GROOVE", "about": "Selects the curve that changes the swing and the small shifts in time.", "tip": "Groove:"},
   {"name": "SPACE", "about": "Selects the curve that shortens or lengthens the notes and changes how much goes to the effects.", "tip": "Space:"},
   {"name": "WARMTH", "about": "Selects the curve that moves the sound between drive and a clear top.", "tip": "Warmth:"},
-  {"name": "APPLY", "about": "Changes the song by all six curves. One undo takes it back.", "tip": "Transform song by all 6 overlapping curves"},
-  {"name": "LIVE", "about": "Applies the curves each time you let go of one.", "tip": "Auto-apply on curve drag release"},
-  {"name": "WAVE", "about": "Goes to the next set of ready curves: \"wave\", \"build\", \"drop\", \"climax\" and \"flat\". The button shows the set in use.", "tip": "Cycle curve arc preset"},
-  {"name": "RST", "about": "Makes the curves flat and brings back the song as it was before the first APPLY. Other changes since then go too.", "tip": "Reset curves & restore baseline"}
+  {"name": "Apply", "about": "Changes the song by all six curves. One undo takes it back.", "tip": "Apply: change the song to follow the curves"},
+  {"name": "Curves menu", "about": "Holds another shape for the curves, a switch to apply them while you draw, and a new start. The tip has the name of the shape in use.", "tip": "The curves' shape"}
  ]
 }

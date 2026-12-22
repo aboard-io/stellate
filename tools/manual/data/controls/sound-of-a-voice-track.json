@@ -1,7 +1,7 @@
 {
  "title": "The sound of a voice track",
  "about": "A voice track sings its words on its notes.",
- "address": "#/?view=sound",
+ "address": "#/track/7?rows=7.sound",
  "controls": [
   {"name": "SING", "about": "Sings the words of the track once. HEAR does the same.", "tip": "Sing track lyric phrase"},
   {"name": "VOX-ML", "about": "Sings with the neural voice.", "tip": "Neural voice engine"},
@@ -9,7 +9,7 @@
   {"name": "KLATT", "about": "Sings with a voice made of formants, the peaks that make one vowel differ from another.", "tip": "Klatt formant & choir engine"},
   {"name": "TUBE", "about": "Sings with a model of the mouth and the throat as a tube.", "tip": "Articulatory vocal tract tube"},
   {"name": "FOF", "about": "Sings with a voice made of short grains, one row for each formant.", "tip": "FOF formant grain synthesis"},
-  {"name": "CUBE", "about": "Sings vowels from a cube of recorded waves.", "tip": "Sung vowel cube engine"},
+  {"name": "CUBE", "about": "Sings vowels from a cube of waves.", "tip": "Sung vowel cube engine"},
   {"name": "Singer", "about": "Chooses the voice, such as \"TENOR\" or \"SOPRANO\".", "tip": "Pick singer voice character"},
   {"name": "1V", "about": "Sets the number of singers, from 1 to 4.", "tip": "Cycle choir voices"},
   {"name": "SNG", "about": "Switches between singing and speaking. The button says \"SNG\" or \"SPK\".", "tip": "Toggle Spoken Speech vs Sung style"},

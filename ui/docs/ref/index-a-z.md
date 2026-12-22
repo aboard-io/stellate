@@ -660,6 +660,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Making a Euclidean rhythm](../rhythm.md#making-a-euclidean-rhythm), Rhythm from numbers
 - [Making a function](../spl-functions.md#making-a-function), Functions
 - [Making a genre of your own](../genres.md#making-a-genre-of-your-own), Genres and the composer
+- [Making a pad from a recording or a model](../drum-kits.md#making-a-pad-from-a-recording-or-a-model), Drum kits
 - [Making a song from a genre](../library.md#making-a-song-from-a-genre), The Library
 - [Making a song smaller](../memory.md#making-a-song-smaller), Memory and the budget
 - [Making a song with no page](../access.md#making-a-song-with-no-page), Using STELLATE by keyboard
@@ -944,6 +945,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Run twice without doubling](../spl-cookbook.md#run-twice-without-doubling), Recipes
 - [Running a cell](../documents.md#running-a-cell), How these documents work
 - [Running a command](../repl.md#running-a-command), The command line
+- [Running a command on the open song](../tracks.md#running-a-command-on-the-open-song), Tracks
 - [Running a part of a script](../spl-tools.md#running-a-part-of-a-script), Tools
 - [Running a script from a terminal](../spl-tools.md#running-a-script-from-a-terminal), Tools
 - [Running an example](../spl.md#running-an-example), SPL, a tour
@@ -1113,7 +1115,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cabinet-sequence library](lib-cabinet-sequence.md)
 - [The cabinet-systems library](lib-cabinet-systems.md)
 - [The cells of this chapter](../filters.md#the-cells-of-this-chapter), Filters
-- [The CHIP page](../chips.md#the-chip-page), Chip sounds and the music driver
 - [The chord editor](ref-controls.md#the-chord-editor), Controls of the Studio
 - [The chord window](../chords.md#the-chord-window), Chords and voices
 - [The clock shop](../clocks.md)
@@ -1143,6 +1144,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The effect block](../effects.md)
 - [The effects library](lib-effects.md)
 - [The effects rack](../effects-rack.md)
+- [The Energy window](ref-controls.md#the-energy-window), Controls of the Studio
 - [The euclid library](lib-euclid.md)
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
 - [The families of models](../models.md#the-families-of-models), Models of instruments
@@ -1158,6 +1160,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The four models of a Neural 9 sound](ref-controls.md#the-four-models-of-a-neural-9-sound), Controls of the Studio
 - [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
 - [The genre page](../genres.md#the-genre-page), Genres and the composer
+- [The genre page](ref-controls.md#the-genre-page), Controls of the Studio
 - [The genre qualities](ref-controls.md#the-genre-qualities), Controls of the Studio
 - [The genre-ears library](lib-genre-ears.md)
 - [The genre-room library](lib-genre-room.md)
@@ -1262,6 +1265,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The sound of a melodic track](ref-controls.md#the-sound-of-a-melodic-track), Controls of the Studio
 - [The sound of a track](../sound.md)
 - [The sound of a voice track](ref-controls.md#the-sound-of-a-voice-track), Controls of the Studio
+- [The sound of one pad in a script](../drum-kits.md#the-sound-of-one-pad-in-a-script), Drum kits
 - [The source browser](ref-controls.md#the-source-browser), Controls of the Studio
 - [The source browser](ref-keys.md#the-source-browser), Keyboard shortcuts
 - [The SOURCE page](../spl-tools.md#the-source-page), Tools
@@ -1293,6 +1297,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The video](ref-controls.md#the-video), Controls of the Studio
 - [The video row](../video.md#the-video-row), Video
 - [The vocoder](../effects-rack.md#the-vocoder), The effects rack
+- [The voices and the macros](../chips.md#the-voices-and-the-macros), Chip sounds and the music driver
 - [The ways out](../exporting.md#the-ways-out), Exporting
 - [The west library](lib-west.md)
 - [The west200 library](lib-west200.md)

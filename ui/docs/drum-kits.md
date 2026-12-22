@@ -10,9 +10,9 @@ This chapter covers the choice of a kit, the sound and the mix of one pad, and p
 
 ## The row of a drum kit
 
-![The sound row of a drum track: 1 the kit, 2 hearing the pad, 3 the eight pads, 4 the values of the chosen pad, 5 the envelope of its filter, 6 the effects and the mix of the whole kit](img/drum-kits-row.png)
+![The sound row of a drum track: 1 the kit, 2 hearing the pad, 3 a new source for the pad, 4 the eight pads, 5 the values of the chosen pad, 6 the envelope of its filter, 7 the effects and the mix of the whole kit](img/drum-kits-row.png)
 
-The first line belongs to the pad that you choose, and the second line to the whole kit. Under them, each pad has a row of its own.
+The part over the line **MIX** belongs to the pad that you choose, and the part under it to the whole kit. Under them, each pad has a row of its own.
 
 Table: The values of a pad
 
@@ -27,11 +27,15 @@ Table: The values of a pad
 | **AMT** | −127 to 127 | 0 | Sets how far the envelope moves the cutoff. |
 | **KEY** | 0 to 100% | 30% | Makes the cutoff follow the pitch. |
 
+The row of a pad has the values of the first table again, where **LVL** has the name **GAIN**. It also has these controls:
+
 Table: The row of one pad
 
 | Control | Range | Function |
 | --- | --- | --- |
+| The arrow at the left | | Plays the pad. |
 | **M**, **S** | On, off | Mutes or solos the pad. |
+| Zoom button | | Makes the row fill the window. |
 | **VOL**, **LEVEL** | 0 to 127 | Sets the level of the pad in the kit. Both are the same value. |
 | **PAN** | Left to right | Sets the place of the pad. |
 | Filter menu | | Chooses the [filter](filters.md) of the pad. |
@@ -61,8 +65,8 @@ To give a drum track another kit:
 1. Click **Sound & Mix** on the drum track.
 2. Click the name of the kit, at the left of the row.
    The families of kits appear.
-3. Move the pointer to a family, for example **Analog & Electronic**.
-4. Click a name in capitals, for example ELECTRO. The other names are single drums.
+3. Point at a family, for example **Electronic kit**.
+4. Click a name, for example Electro kit.
    The pads show the names of the new drums. The pattern stays as it was.
 
 The next cells play one bar on the kit that you choose. Click a square of the grid to add or remove a hit.
@@ -97,17 +101,28 @@ To change the sound of one pad:
 3. Drag **DECAY** to the left for a shorter sound.
 4. Click **HIT PAD** to hear the pad again.
 
-To replace the drum on a pad in the full machine:
+## Making a pad from a recording or a model
 
-1. Click the tab **SOUND**.
-2. Click the drum track in the list at the left.
-3. Click the pad in the row at the top.
-4. Click **PAD SOUND**.
-   The drums of every kit appear.
-5. Click a drum.
-   The pad has the new drum, and the other pads stay as they are.
+**MAKE IT WITH** gives the chosen pad a new source. The pad keeps its name, its filter, its level and its place in the mix, and the other pads stay as they are.
 
-<!-- to write: MAKE IT WITH: a recorded drum or a Neural 9 model on a pad -->
+Table: The sources of MAKE IT WITH
+
+| Choice | What it does |
+| --- | --- |
+| **A recorded drum** | Puts a recording in the pad. The name of the pad chooses it: a pad named SNARE takes a recorded snare. A name that the program does not know takes a kick. |
+| **A Neural 9 model** | Puts a voice of [Neural 9](models.md#neural-9) in the pad, set as a drum that fits the name of the pad. |
+
+To change the source of a pad:
+
+1. Click the pad in the row of the kit.
+2. Click **MAKE IT WITH**.
+3. Click **A recorded drum** or **A Neural 9 model**.
+   The pad plays its new sound.
+4. Drag **DECAY** to set its length. It starts at 350 ms for a recording, and at 280 ms for a model.
+
+Undo brings the old sound back. The recorded drums are among [the samples](samples.md) of the program. To put a recording of your own on a pad, see the same chapter.
+
+## The sound of one pad in a script
 
 In a script, `pad.select` chooses a pad, and the sound commands then work on it. The next cells change the kick of the kit BOOM. Its sound is a DRUM operator, which is a wave that falls in pitch with some noise.
 
@@ -251,7 +266,7 @@ Table: The commands of a kit
 
 ## Notes
 
-- **CHOKE** on the SOUND page of the full machine puts pads in a group, 1 to 4. A pad stops the others of its group, as a closed hat stops an open one.
+- Pads can stop each other, as a closed hat stops an open one. The value `choke` of a pad is its group, 1 to 4, or 0 for none. After `pad.select t=0 pad=3`, the command is `patch.value key="choke" value=1`. See [Running a command on the open song](tracks.md#running-a-command-on-the-open-song).
 - A drum track does not follow the chords, the key or the tuning of the song.
 
 ## Related topics

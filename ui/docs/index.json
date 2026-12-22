@@ -635,6 +635,10 @@
     "text": "Naming a track"
    },
    {
+    "id": "running-a-command-on-the-open-song",
+    "text": "Running a command on the open song"
+   },
+   {
     "id": "changing-the-order-of-the-tracks",
     "text": "Changing the order of the tracks"
    },
@@ -1973,7 +1977,7 @@
   "part": "modeler",
   "group": "Modeler",
   "number": "3.5",
-  "cells": 12,
+  "cells": 11,
   "heads": [
    {
     "id": "purpose",
@@ -2106,6 +2110,14 @@
     "text": "Changing one pad"
    },
    {
+    "id": "making-a-pad-from-a-recording-or-a-model",
+    "text": "Making a pad from a recording or a model"
+   },
+   {
+    "id": "the-sound-of-one-pad-in-a-script",
+    "text": "The sound of one pad in a script"
+   },
+   {
     "id": "mixing-the-pads",
     "text": "Mixing the pads"
    },
@@ -2142,15 +2154,15 @@
   "part": "modeler",
   "group": "Modeler",
   "number": "3.8",
-  "cells": 8,
+  "cells": 10,
   "heads": [
    {
     "id": "purpose",
     "text": "Purpose"
    },
    {
-    "id": "the-chip-page",
-    "text": "The CHIP page"
+    "id": "the-voices-and-the-macros",
+    "text": "The voices and the macros"
    },
    {
     "id": "playing-a-chord-with-one-voice",
@@ -17344,6 +17356,14 @@
    {
     "id": "the-chord-editor",
     "text": "The chord editor"
+   },
+   {
+    "id": "the-genre-page",
+    "text": "The genre page"
+   },
+   {
+    "id": "the-energy-window",
+    "text": "The Energy window"
    },
    {
     "id": "compose-from-a-genre",

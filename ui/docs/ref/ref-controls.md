@@ -91,10 +91,8 @@ Table: Controls: the genre qualities
 | **GROOVE** | Button | Selects the curve that changes the swing and the small shifts in time. |
 | **SPACE** | Button | Selects the curve that shortens or lengthens the notes and changes how much goes to the effects. |
 | **WARMTH** | Button | Selects the curve that moves the sound between drive and a clear top. |
-| **APPLY** | Button | Changes the song by all six curves. One undo takes it back. |
-| **LIVE** | Button | Applies the curves each time you let go of one. |
-| **WAVE** | Button | Goes to the next set of ready curves: "wave", "build", "drop", "climax" and "flat". The button shows the set in use. |
-| **RST** | Button | Makes the curves flat and brings back the song as it was before the first APPLY. Other changes since then go too. |
+| **Apply** | Button | Changes the song by all six curves. One undo takes it back. |
+| **Curves menu** | Button | Holds another shape for the curves, a switch to apply them while you draw, and a new start. The tip has the name of the shape in use. |
 
 ## A track heading
 
@@ -132,11 +130,11 @@ Table: Controls: the sound of a melodic track
 | **MONO** | Button | Switches between one note at a time and chords. The button says "MONO" or "POLY". |
 | **N9 SYNTH** | Button | Replaces the sound with a synthesizer of four mixed models. |
 | **Wave set** | Button | Chooses the set of waves that the operator reads. |
-| **X** | Button | Lets the first LFO move the place from side to side. It goes on, then on in reverse, then off. |
-| **Y** | Button | Lets the second LFO move the place up and down. It goes on, then on in reverse, then off. |
-| **Z** | Button | Lets the third LFO move the place in depth. It goes on, then on in reverse, then off. |
+| **X** | Button | Lets the first LFO move the place in the direction X. It goes on, then on in reverse, then off. |
+| **Y** | Button | Lets the second LFO move the place in the direction Y. It goes on, then on in reverse, then off. |
+| **Z** | Button | Lets the third LFO move the place in the direction Z. It goes on, then on in reverse, then off. |
 | **3D** | Button | Lets the three LFOs move the place together, or stops them all. |
-| **Cube** | Button | Shows the waves as a solid. Drag in it to go from one wave to another, with Shift for the up and down direction. A double click goes to the middle. |
+| **Cube** | Button | Shows the waves as a solid. Drag in it to go from one wave to another, with Shift for Y. A double click goes to the middle. |
 | **Filter** | Button | Chooses the filter, or turns it off. |
 | **CUT** | 0 to 127 | Sets the frequency at which the filter works. |
 | **RES** | 0 to 127 | Sets how strongly the filter raises the sound around the cutoff. |
@@ -204,6 +202,7 @@ Table: Controls: the sound of a drum track
 | **KEY** | 0 to 100 % | Sets how far the cutoff of the pad follows its pitch. |
 | **ADSR** | Button | Uses an envelope of four values for the filter of the pad. |
 | **MSEG** | Button | Uses an envelope with as many points as you place for the filter of the pad. |
+| **Play the pad** | Button | Plays the pad of this strip. |
 | **M** | Button | Silences the pad. |
 | **S** | Button | Plays only this pad and the others that have it on. |
 | **Filter** | Button | Chooses the filter of the pad. |
@@ -217,7 +216,7 @@ Table: Controls: the sound of a drum track
 
 A voice track sings its words on its notes.
 
-Open it at [`#/?view=sound`](#/?view=sound).
+Open it at [`#/track/7?rows=7.sound`](#/track/7?rows=7.sound).
 
 Table: Controls: the sound of a voice track
 
@@ -229,7 +228,7 @@ Table: Controls: the sound of a voice track
 | **KLATT** | Button | Sings with a voice made of formants, the peaks that make one vowel differ from another. |
 | **TUBE** | Button | Sings with a model of the mouth and the throat as a tube. |
 | **FOF** | Button | Sings with a voice made of short grains, one row for each formant. |
-| **CUBE** | Button | Sings vowels from a cube of recorded waves. |
+| **CUBE** | Button | Sings vowels from a cube of waves. |
 | **Singer** | Button | Chooses the voice, such as "TENOR" or "SOPRANO". |
 | **1V** | Button | Sets the number of singers, from 1 to 4. |
 | **SNG** | Button | Switches between singing and speaking. The button says "SNG" or "SPK". |
@@ -628,9 +627,92 @@ Table: Controls: the chord editor
 | **LOW ROOT** | Button | Adds the root one octave lower. |
 | **HOLD A NOTE** | Button | Holds one bass note under this chord and the ones after it. |
 
+## The genre page
+
+The panels show one genre: how it is played, its drums, its chords, its form and its band. Each change is written into the script at the side.
+
+Open it at [`#/open/genre/house`](#/open/genre/house).
+
+Table: Controls: the genre page
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Genre** | Button | Opens another genre. Type its name and press Return. |
+| **PLAY** | Button | Plays one section of a song in the genre, or stops it. |
+| **ANOTHER SONG** | Button | Makes another song in the genre. |
+| **UNDO** | Button | Takes back the last change to the genre. |
+| **REDO** | Button | Makes the change again. |
+| **NEW FROM THIS** | Button | Makes a genre of your own that starts from this one. |
+| **OPEN AS A SONG** | Button | Puts the song on the timeline in place of the open one. |
+| **AS IT CAME** | Button | Takes back every change to a genre of the program. It is there only after a change. |
+| **DELETE** | Button | Removes a genre of your own. It asks once more. |
+| **AS and a name** | Button | Takes back what is changed in the panel, so that it is as the parent of the genre. |
+| **ADD** | Button | Adds one of the dials that the genre does not have. |
+| **Dial** | 0 to 100 | Sets how strongly the genre is played in one way. The tip of each dial says which way. |
+| **−** | Button | Removes a dial. |
+| **HIT** | Button | Makes a click change a step from off to on to hard. |
+| **CHANCE** | Button | Makes a click change how often a step is played: 100, 75, 50 or 25 %. |
+| **ALWAYS** | Button | Makes a click mark a step that is played in every bar. |
+| **NEVER** | Button | Makes a click mark a step that no bar plays. |
+| **Bar** | Button | Shows the first bar of the groove, or a later one. |
+| **+ BAR** | Button | Adds a bar before the first comes round again, up to four. |
+| **FILLS** | Button | Adds a small fill every fourth bar. |
+| **DRUMMER** | Button | Takes the drummer out, or puts it back. |
+| **Meter** | Button | Sets the time signature of the genre. |
+| **Step of a drum** | Button | Changes the step as HIT, CHANCE, ALWAYS or NEVER says. |
+| **Part of the song** | Button | Chooses the chords to edit: VERSE, CHORUS or BRIDGE. |
+| **Which of them** | Button | Chooses one of several versions. The plus sign adds one, and the minus sign removes it. |
+| **Bar of the chords** | Button | Selects a bar, so that the circle and the menus change its chord. |
+| **HELD** | Button | Holds a chord for two bars where it changes in each bar. |
+| **SETTLE** | Button | Moves long notes onto the chord. |
+| **LEAN** | Button | Leads the bar before a change into the next chord. |
+| **SPLIT** | Button | Lets a dominant chord share its bar with the chord before it. |
+| **BLUES** | Button | Uses dominant chords under a lead on the blues scale. |
+| **WHOLE SONG** | Button | Plays all of the song. |
+| **FIX SECTIONS** | Button | Keeps these sections in every song, so that you can change them one by one. |
+| **Section** | Button | Plays that section of the song. |
+| **Energy point** | Button | Sets how full the song is at that place. Drag it up or down. |
+| **HEAR ALONE** | Button | Plays one player alone. |
+| **Sound of a player** | Button | Opens the list of sounds to replace it. |
+| **+** | Button | Adds a second sound, which some of the songs use. |
+| **How often** | Button | Sets how many of the songs use the sound. |
+| **Length of the line** | 1 to 4 bars | Sets how long the line is before it comes round again. |
+| **Find on the map** | Text | Finds a genre on the map. |
+| **View** | Button | Shows the script of the genre, or a list of what differs from its parent. |
+| **Script** | Text | Holds the genre as a script. A change here changes the panels. |
+
+## The Energy window
+
+A curve says how full a song is from its start to its end. SONG > Compose > From an energy curve opens the window.
+
+Table: Controls: the energy window
+
+| Control | Range | Function |
+| --- | --- | --- |
+| **Mode** | Button | Chooses the job: a preview in a genre, a printed score in the sound of a genre, or automation in the open song. |
+| **Genre** | Button | Chooses the genre of the preview. |
+| **Shape** | Auto, Rise, Fall, Arc, Wave, Flat | Loads a ready curve. Auto is the curve of the genre itself. |
+| **Sections** | Button | Shows the sections and their energy. Drag across it to draw a curve. |
+| **Play** | Button | Plays the preview, or stops it. |
+| **Score** | Button | Chooses the printed score, in the mode Adapt a score. |
+| **Genre style** | Button | Chooses the genre that gives the score its instruments. |
+| **Seed** | Whole number | Changes the sounds and the tempo within what the genre allows. |
+| **New seed** | Button | Chooses another seed. |
+| **Genre Lab** | Button | Opens the page of a genre. |
+| **Arrange score** | Button | Puts the adapted score on the timeline in place of the open song. |
+| **Bars** | Button | Shows the energy of each bar. Drag across it to draw. |
+| **Tracks** | Button | Chooses one track or all of them, in the mode Automate mix. |
+| **Level** | Button | Writes the curve into the level of the tracks. |
+| **Filter** | Button | Writes the curve into the cutoff of the tracks. |
+| **Send A** | Button | Writes the curve into the first send of the tracks. |
+| **Apply** | Button | Writes the lanes of automation. A lane that you drew by hand stays as it is. |
+| **Flatten** | Button | Sets the curve to the middle. |
+| **Genre coach** | Button | Opens a lesson on building a section in the genre. |
+| **Cancel** | Button | Closes the window without a change. In the mode Genre composer it is Close. |
+
 ## Compose from a genre
 
-Six steps build a song. Each step offers several results, and you choose one.
+Six steps build a song. Each step offers several results as cards, and you choose one.
 
 Open it at [`#/?over=compose/house`](#/?over=compose/house).
 
@@ -639,22 +721,24 @@ Table: Controls: compose from a genre
 | Control | Range | Function |
 | --- | --- | --- |
 | **Step name** | Button | Goes to that step. |
-| **PLAY** | Button | Plays the song as it is now. |
-| **ROLL** | Button | Makes other results for this step. |
-| **NEXT** | Button | Keeps the result and goes on. |
-| **BACK** | Button | Goes back one step. |
-| **KEEP THIS SONG** | Button | Ends the last step and keeps the song. |
 | **Search field** | Text | Shows the genres whose names contain the text. |
-| **RANDOM GENRE** | Button | Chooses a genre by chance. |
-| **NEW SEED** | Button | Starts the genre again with other random numbers. |
+| **ANY GENRE** | Button | Chooses a genre by chance. |
+| **Family name** | Button | Shows the genres of one family. The number after the name says how many it has. |
 | **Genre name** | Button | Chooses the genre. |
-| **ROLL VARIATIONS** | Button | Does the same as ROLL. |
+| **HEAR A BAR** | Button | Plays a sketch of the genre that is one bar long. |
+| **Card** | Button | Puts that result in the song and plays it. The first card leaves the song as it is. |
+| **MORE IDEAS** | Button | Makes another set of cards for this step. |
+| **PLAY** | Button | Plays the song as it is now, or stops it. |
 | **EDIT CHORDS** | Button | Opens the chord editor and comes back here after it. |
 | **EDIT NOTES** | Button | Opens the note editor and comes back here after it. |
+| **BACK** | Button | Goes back one step. |
+| **NEXT** | Button | Keeps the result and goes on. The button has the name of the next step. |
+| **KEEP THIS SONG** | Button | Ends the last step and keeps the song. |
+| **Close** | Button | Closes the window. The song stays as you chose it. |
 
 ## The motif builder
 
-Six steps build a song from short ideas that you write yourself.
+Six steps build a song from one bar of bass, melody and drums that you write.
 
 Open it at [`#/?over=motif/house`](#/?over=motif/house).
 
@@ -663,18 +747,39 @@ Table: Controls: the motif builder
 | Control | Range | Function |
 | --- | --- | --- |
 | **Step name** | Button | Goes to that step. |
-| **PLAY** | Button | Plays the song from its start. |
-| **BACK** | Button | Goes back one step. |
-| **NEXT** | Button | Goes on to the next step. |
-| **RANDOM** | Button | Chooses a genre by chance. |
-| **EDIT IN HARMONY LAB** | Button | Opens the chord editor and comes back here after it. |
+| **Search field** | Text | Shows the genres whose names contain the text. |
+| **ANY GENRE** | Button | Chooses a genre by chance. |
+| **Family name** | Button | Shows the genres of one family. The number after the name says how many it has. |
 | **Genre name** | Button | Chooses the genre. |
+| **HEAR A BAR** | Button | Plays a sketch of the genre that is one bar long. |
 | **Key name** | Button | Sets the key of the song. |
-| **Scale name** | Button | Sets the scale of the song. |
-| **Chord list** | Button | Chooses the chords from the lists that belong to the genre. |
-| **Arc** | Button | Chooses the order of the sections, in the step "5 TRANSFORM SONG". |
-| **PLAY SECTION** | Button | Plays the selected section in the step "5 TRANSFORM SONG". |
-| **Recipe** | Button | Chooses how a part is changed in the selected section. ON and OFF let the part play there or not. |
+| **Chord list** | Button | Chooses the chords of the song. |
+| **PLAY** | Button | Plays what the step has made, or stops it. |
+| **Note length** | 1/16, 1/8, 1/4, 1/2 | Sets the length of a new note. |
+| **SCALE ONLY** | Button | Leaves out the rows that are not in the key. |
+| **THE GENRE** | Button | Loads the first bar that the genre itself plays. |
+| **ARP** | Button | Loads the notes of the chord, one at a time. |
+| **STEPS** | Button | Loads a line that goes up the scale. |
+| **HOOK** | Button | Loads a short phrase that repeats. |
+| **RIFF** | Button | Loads a rhythm on a few notes. |
+| **CHORD** | Button | Loads the notes of the chord as long notes. |
+| **FOUR** | Button | Loads a bass drum on every beat. |
+| **BACKBEAT** | Button | Loads a snare on beats 2 and 4. |
+| **OFFBEAT** | Button | Loads hits between the beats. |
+| **BREAK** | Button | Loads a broken beat. |
+| **SPARSE** | Button | Loads a beat of few hits. |
+| **Key of the grid** | Button | Plays that note or that drum. |
+| **CLEAR** | Button | Removes every note of the bar. It is there only when the bar has notes. |
+| **Arc** | Button | Chooses the order of the sections, in the step Sections. |
+| **Section card** | Button | Selects a section, so that you can set its parts. |
+| **HEAR IT** | Button | Plays the song from the selected section. |
+| **PLAYS** | Button | Lets a part play in the selected section, or keeps it out. |
+| **Recipe** | Button | Chooses how a part is changed in the selected section. |
+| **LANES** | Button | Keeps the song and opens its melody in the window of transforms. |
+| **BACK** | Button | Goes back one step. |
+| **NEXT** | Button | Goes on. The button has the name of the next step. |
+| **KEEP THIS SONG** | Button | Ends the last step and keeps the song. |
+| **Close** | Button | Closes the window. The song stays as you chose it. |
 
 ## The courses
 
