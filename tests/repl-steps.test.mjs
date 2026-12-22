@@ -83,6 +83,16 @@ await test('sub: a phrase fills the steps; variants are added, shown, repeated, 
   await no('sub 0-3 c2-c3 = c6', /outside the rows/); await no('sub 0-3 = c3 (', /Could not read/); await no('sub 4 b', /No SUB 4/);
   await ok('sub 1 keep'); assert.equal(pat().subs, undefined);
 });
+await test('sub: a note decides whether another plays, and a group picks', async () => {
+  await ok('= c4 e4 g4 b4'); await ok('len 16'); await ok('sub 0-15 c4-b4 = ~'); const n = k => pat().notes.find(x => x.n === k);
+  await ok('sub 1 play c4 > e4'); assert.deepEqual(n(64).lines, [{ from: n(60).id, when: 'PLAYS', then: 'PLAY' }]);
+  await ok('sub 1 stop !c4 > g4'); assert.deepEqual(n(67).lines, [{ from: n(60).id, when: 'RESTS', then: 'STOP' }]);
+  assert.match(await ok('sub 1'), /play c4@0 > e4@\d+[^]*stop !c4@0 > g4@/i);
+  await ok('sub 1 free e4 g4'); assert.ok(pat().notes.every(x => !x.lines));
+  await ok('sub 1 turn b4 c4 e4 x2'); assert.deepEqual(pat().subs[0].vars[0].groups, [{ how: 'IN TURN', n: 2 }]); assert.deepEqual([n(71).place, n(60).place, n(64).place], [1, 2, 3]);
+  assert.match(await ok('sub 1'), /turn b4@\d+ c4@0 e4@\d+ x2/i); await ok('sub 1 free c4'); assert.equal(n(60).group, undefined); assert.equal(n(71).group, 1);
+  await no('sub 1 play c4 > d4', /No d4/); await no('sub 1 play c4', /Usage/); await no('sub 1 random', /Usage/); await no('sub 1 play fish > c4', /not a note/);
+});
 await test('undo takes back one line; drums take subs and accents, not slides', async () => {
   await ok('= c2*16'); await ok('len 16'); await ok('sub 0-3 = c3'); await ok('undo'); assert.equal(pat().subs, undefined);
   start(3);

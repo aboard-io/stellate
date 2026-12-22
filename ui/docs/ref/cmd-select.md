@@ -38,12 +38,16 @@ Table: Commands on this page
 | [`sub.delVar`](#sub-delvar) | Deletes a version of a SUB. |
 | [`sub.dissolve`](#sub-dissolve) | Removes a SUB and keeps the version that is shown as ordinary notes. |
 | [`sub.dupVar`](#sub-dupvar) | Copies the version that is shown, puts the copy after it and shows the copy. |
+| [`sub.group`](#sub-group) | Puts notes of a SUB in a group, or changes how a group picks. |
+| [`sub.line`](#sub-line) | Draws a line from one note of a SUB to another. |
 | [`sub.move`](#sub-move) | Moves the box of a SUB. |
 | [`sub.moveVar`](#sub-movevar) | Moves a version to another place in the order in which the versions play. |
 | [`sub.pick`](#sub-pick) | Chooses the SUB whose versions the note editor shows. |
 | [`sub.rep`](#sub-rep) | Sets how many times a version plays before the next one takes its turn. |
 | [`sub.resize`](#sub-resize) | Changes the steps and rows that a SUB covers. |
 | [`sub.show`](#sub-show) | Shows a version of a SUB in the pattern, so that you can hear and edit it. |
+| [`sub.ungroup`](#sub-ungroup) | Takes a group of a SUB apart. |
+| [`sub.unline`](#sub-unline) | Takes away the line between two notes of a SUB, or every line to a note. |
 
 ## sel.all
 
@@ -676,6 +680,82 @@ song.tracks[2].patterns[0].subs[0].vars length: was 1, now 2
 
 See also: [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.show`](cmd-select.md#sub-show).
 
+## sub.group
+
+```text
+sub.group k=WHOLE [notes=LIST] [g=WHOLE] [how=TEXT] [n=WHOLE]
+```
+
+Puts notes of a SUB in a group, or changes how a group picks. Some of a group's notes play each time round.
+
+Table: Arguments of sub.group
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `notes` | list | No |  |  | The notes in their order, each as `[step, key]`. Without it, the group keeps its notes. |
+| `g` | whole number | No |  |  | The group, from 1. Without it, a free one. |
+| `how` | string | No |  |  | RANDOM picks any of them, IN TURN one after another, SHUFFLE each once in a new order. |
+| `n` | whole number | No |  |  | How many notes play each time. |
+
+> **Note:** A note is in one group at most. With RANDOM, the chance of a note is its weight.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}, {s: 8, n: 67}]
+sub.add s=0 len=16 lo=60 hi=72
+sub.group k=0 notes=[[0, 60], [4, 64], [8, 67]] how="IN TURN"
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].group: added 1
+song.tracks[2].patterns[0].notes[0].place: added 1
+song.tracks[2].patterns[0].notes[1].group: added 1
+song.tracks[2].patterns[0].notes[1].place: added 2
+and 3 more changes
+```
+
+See also: [`sub.ungroup`](cmd-select.md#sub-ungroup), [`sub.line`](cmd-select.md#sub-line), [`sub.add`](cmd-select.md#sub-add).
+
+## sub.line
+
+```text
+sub.line k=WHOLE from=LIST to=LIST [when=TEXT] [then=TEXT]
+```
+
+Draws a line from one note of a SUB to another. The first note then decides whether the second plays.
+
+Table: Arguments of sub.line
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `from` | list | Yes |  |  | The note that decides, as `[step, key]`. |
+| `to` | list | Yes |  |  | The note it decides, as `[step, key]`. |
+| `when` | string | No |  |  | PLAYS acts when the first note plays, RESTS when it does not. |
+| `then` | string | No |  |  | PLAY makes the second note play, STOP keeps it silent. |
+
+Changes: the second note's `lines`. A note that always played gets a chance of 0 with its first PLAY line, and waits for the line.
+
+Errors: `sub.line REFUSED` when a note is not in the variant, or both are the same note.
+
+> **Note:** A STOP line wins over every PLAY line. A line from a later note acts on the next time round.
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]
+sub.add s=0 len=16 lo=60 hi=72
+sub.line k=0 from=[0, 60] to=[4, 64]
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].id: added 1
+song.tracks[2].patterns[0].notes[1].p: was 100, now 0
+song.tracks[2].patterns[0].notes[1].lines: added [{"from":1,"when":"PLAYS","then":"PLAY"}]
+```
+
+See also: [`sub.unline`](cmd-select.md#sub-unline), [`sub.group`](cmd-select.md#sub-group), [`sub.add`](cmd-select.md#sub-add).
+
 ## sub.move
 
 ```text
@@ -858,6 +938,69 @@ song.tracks[2].patterns[0].subs[0].vars[0].notes length: was 1, now 0
 ```
 
 See also: [`sub.pick`](cmd-select.md#sub-pick), [`sub.addVar`](cmd-select.md#sub-addvar), [`sub.dissolve`](cmd-select.md#sub-dissolve).
+
+## sub.ungroup
+
+```text
+sub.ungroup k=WHOLE g=WHOLE
+```
+
+Takes a group of a SUB apart. Its notes play by their own chance again.
+
+Table: Arguments of sub.ungroup
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `g` | whole number | Yes |  |  | The group, from 1. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]
+sub.add s=0 len=16 lo=60 hi=72
+sub.group k=0 g=1 notes=[[0, 60], [4, 64]]
+sub.ungroup k=0 g=1
+```
+
+```result
+song.tracks[2].patterns[0].notes[0].group: removed
+song.tracks[2].patterns[0].notes[0].place: removed
+song.tracks[2].patterns[0].notes[1].group: removed
+song.tracks[2].patterns[0].notes[1].place: removed
+```
+
+See also: [`sub.group`](cmd-select.md#sub-group).
+
+## sub.unline
+
+```text
+sub.unline k=WHOLE to=LIST [from=LIST]
+```
+
+Takes away the line between two notes of a SUB, or every line to a note.
+
+Table: Arguments of sub.unline
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `k` | whole number | Yes |  |  | The SUB, counted from 0. |
+| `to` | list | Yes |  |  | The note the line ends on, as `[step, key]`. |
+| `from` | list | No |  |  | The note the line starts on, as `[step, key]`. Without it, every line to the second note goes. |
+
+```spl alone
+track.select t=2
+note.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]
+sub.add s=0 len=16 lo=60 hi=72
+sub.line k=0 from=[0, 60] to=[4, 64]
+sub.unline k=0 to=[4, 64]
+```
+
+```result
+song.tracks[2].patterns[0].notes[1].p: was 0, now 100
+song.tracks[2].patterns[0].notes[1].lines: removed
+```
+
+See also: [`sub.line`](cmd-select.md#sub-line).
 
 ## Related topics
 

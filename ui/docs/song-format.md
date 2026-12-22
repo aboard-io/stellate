@@ -836,6 +836,10 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `id` | whole number, 0 to 1024 | 0 | In a sub: the name that lines from this note use. 0 is none |
+| `lines` | list, 0 to 48 objects | empty | In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP) |
+| `group` | whole number, 0 to 8 | 0 | In a sub: the group the note is in, from 1. 0 is none |
+| `place` | whole number, 0 to 255 | 0 | In a sub: the note's place in the order of its group |
 | `s` | whole number, 0 to 255 | required | The step where the note starts |
 | `n` | whole number, 0 to 127 | required | The key, or the pad on a drum track |
 | `l` | number, 0.01 to 256 | 1 | The length, in steps |
@@ -910,7 +914,7 @@ A sub is a rectangle on the grid with up to 16 variants of the notes inside it, 
 | `lo` | whole number, 0 to 127 | required | The lowest key or pad |
 | `hi` | whole number, 0 to 127 | required | The highest key or pad |
 | `sel` | whole number, 0 to 15 | 0 | The variant that the grid shows |
-| `vars` | list, 1 to 16 objects | required | The variants. Each has `rep`, how many times it plays (1 to 16), and its `notes` |
+| `vars` | list, 1 to 16 objects | required | The variants. Each has `rep`, how many times it plays (1 to 16), its `notes`, and its `groups`. A group has `how` it picks (RANDOM, IN TURN or SHUFFLE) and `n`, how many of its notes play each time |
 
 ## Scene
 

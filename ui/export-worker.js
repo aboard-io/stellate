@@ -2,7 +2,7 @@
 // the screen go on.   page -> worker: {roms, job}   {stop: true}
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
-importScripts('s88engine.js?v=59', 'export-core.js');
+importScripts('s88engine.js?v=60', 'export-core.js');
 let stop = false;
 self.onmessage = async e => {
   const d = e.data || {};

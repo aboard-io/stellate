@@ -30,5 +30,6 @@ try {
   await p.evaluate(()=>S88Doc.undo()); await p.waitForTimeout(200); assert.deepEqual((await pattern(p)).groups,[{how:'IN TURN',n:1}],'one step of undo'); await p.context().close();
   p=await open(true); await press(p,'Let some notes decide which others play'); await p.locator('.nl-hit[data-i="0"]').tap(); await p.locator('.nl-hit[data-i="1"]').tap(); await p.waitForTimeout(200); assert.equal((await pattern(p)).notes[1].lines.length,1,'two taps on a phone');
   if(shots) await p.screenshot({path:shots+'/lines-phone.png'});
+  assert(await p.locator('.ne-lines-dock').getByRole('button',{name:'Back to the notes'}).evaluate(e=>{const r=e.getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===e||e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'DONE can be reached on a phone');
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)); assert.deepEqual(errors,[]); console.log('sub-lines: ok');
 } finally { await b.close(); }

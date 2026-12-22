@@ -338,6 +338,39 @@ sub(24, 8, 48, 96, 3, [[n(0, 67, 2, 90), n(2, 69, 2, 92), n(4, 71, 2, 96), n(6, 
 say "The last half bar plays as written three times. The fourth time, it goes up to D."
 ```
 
+### Letting notes decide
+
+In a SUB, one note can decide whether another plays. Open the note editor, choose the SUB and press **LINES** under the grid.
+
+1. Choose what the line does.
+   **PLAY** makes the second note play when the first does. **STOP** keeps it silent. **PLAY IF NOT** and **STOP IF NOT** act when the first note does not play.
+2. Drag from the first note to the second.
+   The same line drawn again takes it away.
+
+A line is of use when the first note does not always play, so give that note a chance or put it in a group. A note that always played waits for its line once you draw a **PLAY** line to it.
+
+With **GROUP**, click some notes in order. Each time round, the group plays one of them, or as many as you set.
+
+Table: How a group picks
+
+| Choice | Plays |
+| --- | --- |
+| **RANDOM** | Any of its notes. The chance of a note is its weight |
+| **IN TURN** | One after another, in the order you clicked them |
+| **SHUFFLE** | Each one once, in a new order every time |
+
+The next cell writes a bar where four notes take turns, and the last of them brings a high note with it.
+
+```spl
+track.select t=2
+pattern.clear
+note.add notes=[n(0, 57, 2, 104), n(4, 60, 2, 96), n(8, 64, 2, 96), n(12, 67, 2, 100), n(14, 76, 2, 90)]
+sub.add s=0 len=16 lo=48 hi=84
+sub.group k=0 notes=[[0, 57], [4, 60], [8, 64], [12, 67]] how="IN TURN" n=2
+sub.line k=0 from=[12, 67] to=[14, 76] when="PLAYS" then="PLAY"
+say "Two notes each time round, and the high one with the last"
+```
+
 ## Notes
 
 - A pattern that is used in several sections is one pattern. A change in one section changes the others. Choose **PATTERN > Duplicate the pattern** first to change one section alone.

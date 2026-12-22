@@ -181,7 +181,7 @@ const REPL_SAMPLES = {
   'slide': () => pick(['slide 0 4', 'slide off', 'slide all'], curRng),
   'accent': () => pick(['accent 0 4', 'accent off', 'accent x'], curRng),
   'cutoff': () => pick(['cutoff 20 110', 'cutoff off', 'cutoff 999'], curRng),
-  'sub': () => pick(['sub', 'sub 0-3 = c4 e', 'sub 1 dup', 'sub 1 b', 'sub 1 keep'], curRng),
+  'sub': () => pick(['sub', 'sub 0-3 = c4 e', 'sub 1 dup', 'sub 1 b', 'sub 1 play c4 > e4', 'sub 1 turn c4 e4', 'sub 1 free c4', 'sub 1 keep'], curRng),
   'drums': () => pick(['drums', 'drums kick x... hat x.x.', 'drums nope x'], curRng),
   'mangle': () => pick(['mangle', 'mangle acid seed 7', 'mangle echo', 'mangle 1 off', 'mangle 1 del'], curRng),
   'mono': () => pick(['mono'], curRng),

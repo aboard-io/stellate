@@ -851,6 +851,10 @@ ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time
+id = In a sub: the name that lines from this note use. 0 is none
+lines = In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP)
+group = In a sub: the group the note is in, from 1. 0 is none
+place = In a sub: the note's place in the order of its group
 @@end
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
@@ -910,7 +914,7 @@ len = The length, in steps
 lo = The lowest key or pad
 hi = The highest key or pad
 sel = The variant that the grid shows
-vars = The variants. Each has `rep`, how many times it plays (1 to 16), and its `notes`
+vars = The variants. Each has `rep`, how many times it plays (1 to 16), its `notes`, and its `groups`. A group has `how` it picks (RANDOM, IN TURN or SHUFFLE) and `n`, how many of its notes play each time
 @@end
 
 ## Scene

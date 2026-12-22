@@ -1299,10 +1299,42 @@ function create(host) {
       + u.vars.map((v, k) => VAR_LETTER(k) + (v.rep > 1 ? '×' + v.rep : '') + (k === (u.sel || 0) ? '*' : '')).join(' ');
   }
 
+  // the shown variant's note a word names: c4, or c4@8 for the one on step 8 (a pad by its number)
+  function subNote(word, u, pat, drum) {
+    const m = String(word).match(/^([a-g][#b]?-?\d+|\d+)(?:@(\d+))?$/i), key = m ? /^\d+$/.test(m[1]) ? Number(m[1]) : parseKey(m[1]) : -1;
+    if (key < 0) return { error: '"' + word + '" is not a note. Write ' + (drum ? 'a pad, as in 0, or 0@8 for the one on step 8.' : 'one like c4, or c4@8 for the one on step 8.') };
+    const n = pat.notes.filter(x => ED().subInside(u, x) && x.n === key && (m[2] == null || x.s === Number(m[2]))).sort((a, b) => a.s - b.s)[0];
+    return n ? { at: [n.s, n.n] } : { error: 'No ' + word + ' in the variant in the grid.' };
+  }
+  // sub 1 play c4 > e4: a line. sub 1 random c4 e4 g4 x2: a group. sub 1 free e4: neither
+  function subRule(d, w, pi, k, u, verb, words) {
+    const E = ED(), pat = d.tracks[w.ti].patterns[pi], find = t => subNote(t, u, pat, w.drum);
+    if (verb === 'play' || verb === 'stop') {
+      const [a, b] = words.join(' ').split('>').map(x => x.trim()), rests = /^!/.test(a || '');
+      if (!a || !b) return { error: 'Usage: sub ' + (k + 1) + ' ' + verb + ' c4 > e4, or ' + verb + ' !c4 > e4 for when c4 does not play' };
+      const x = find(a.replace(/^!\s*/, '')), y = find(b); if (x.error || y.error) return x.error ? x : y;
+      return E.setLine(d, w.ti, pi, k, x.at, y.at, { when: rests ? 'RESTS' : 'PLAYS', then: verb.toUpperCase() });
+    }
+    const times = /^x(\d+)$/i.exec(words[words.length - 1] || ''), list = (times ? words.slice(0, -1) : words).map(find), bad = list.find(x => x.error);
+    if (bad || !list.length) return bad || { error: 'Usage: sub ' + (k + 1) + ' ' + verb + ' c4 e4 g4' + (verb === 'free' ? '' : ', and x2 at the end to play two each time') };
+    if (verb === 'free') {
+      let s = d; const ops = [], go = o => { ops.push(...o); s = O().applyAll(s, o); };
+      for (const x of list) { const n = pat.notes.find(q => q.s === x.at[0] && q.n === x.at[1]); go(E.clearLines(s, w.ti, pi, k, x.at)); if (n.group) go(E.setGroup(s, w.ti, pi, k, n.group, { notes: E.subGroups(s.tracks[w.ti].patterns[pi], k).find(g => g.g === n.group).notes.filter(q => q.s !== n.s || q.n !== n.n).map(q => [q.s, q.n]) })); }
+      return ops;
+    }
+    const one = pat.notes.find(q => q.s === list[0].at[0] && q.n === list[0].at[1]), g = (one && one.group) || E.freeGroup(pat, k);
+    return g ? E.setGroup(d, w.ti, pi, k, g, { how: verb === 'turn' ? 'IN TURN' : verb.toUpperCase(), n: times ? Number(times[1]) : 1, notes: list.map(x => x.at) }) : { error: 'A SUB has up to 8 groups.' };
+  }
+  function ruleText(pat, k) {
+    const E = ED(), nm = n => rowsText({ lo: n.n, hi: n.n }).split(' to ')[0] + '@' + n.s;
+    return E.subLines(pat, k).map(l => l.then.toLowerCase() + ' ' + (l.when === 'RESTS' ? '!' : '') + nm(l.from) + ' > ' + nm(l.to))
+      .concat(E.subGroups(pat, k).map(g => (g.how === 'IN TURN' ? 'turn' : g.how.toLowerCase()) + ' ' + g.notes.map(nm).join(' ') + (g.n > 1 ? ' x' + g.n : '')));
+  }
+
   function subCmd(rest, push) {
     const w = where(), E = ED();
     if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
-    const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep';
+    const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep · sub 1 play c4 > e4 · sub 1 stop c4 > e4 · sub 1 random c4 e4 g4 · sub 1 turn c4 e4 g4';
     const patAt = (d, pi) => d.tracks[w.ti].patterns[pi];
     const list = pi => {
       const subs = (patAt(song(), pi) || {}).subs || [];
@@ -1355,6 +1387,7 @@ function create(host) {
         }
         if (verb === 'dup' && head.length === 2) return E.addVariant(d, w.ti, pi, k, true);
         if (verb === 'keep' && head.length === 2) return E.dissolveSub(d, w.ti, pi, k);
+        if (/^(play|stop|random|turn|shuffle|free)$/.test(verb)) return subRule(d, w, pi, k, u, verb, head.slice(2));
         if (verb === 'rep') {
           const v = letter(head[2]), n = Number(head[3]);
           if (v < 0 || !Number.isInteger(n) || n < 1 || n > E.REP_MAX) return { error: 'Usage: sub ' + (k + 1) + ' rep b <1..' + E.REP_MAX + '>' };
@@ -1372,6 +1405,7 @@ function create(host) {
       if (!verb) {
         const u = (w.pat.subs || [])[k];
         push(u ? 'out' : 'err', u ? subText(u, k) : 'No SUB ' + (k + 1) + ' here.');
+        if (u) ruleText(w.pat, k).forEach(t => push('out', '  ' + t));
         return;
       }
     }
@@ -1593,6 +1627,7 @@ function create(host) {
       push('out', 'CASCADE: cascade 4 step 2 every 3 fade 20  (each note sets off 4 more) · cascade 6 step 2 -1 every 3 2 1 on 0 8');
       push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
       push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
+      push('out', 'NOTES THAT DECIDE: sub 1 play c4 > e4  (e4 plays when c4 does) · sub 1 stop c4 > e4 · sub 1 play !c4 > e4  (when it does not) · sub 1 random c4 e4 g4  (one of them) · sub 1 turn c4 e4 g4  (one after another) · sub 1 shuffle c4 e4 g4 x2 · sub 1 free e4');
       push('out', 'DRUMS: drums kick x... snare ....x... hat x.x.  (X hits harder; the pads: kick snare clap hat open tom rim bell)');
       push('out', 'MANGLES: mangle · mangle acid seed 7 density 80 · mangle 1 density 40 · mangle 1 off · mangle 1 del');
       push('out', 'CHORDS: chord C Am F G  (sets active scene progression)');

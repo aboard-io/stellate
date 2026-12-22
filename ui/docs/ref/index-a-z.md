@@ -597,6 +597,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Let](../spl-statements.md#let), Statements
 - [LET WANTS =](../spl-errors.md#let-wants), Error messages
 - [LET WANTS A NAME](../spl-errors.md#let-wants-a-name), Error messages
+- [Letting notes decide](../notes.md#letting-notes-decide), Notes and the note editor
 - [Levels](../effects.md#levels), The effect block
 - [Lexical structure](../spl-lexical.md)
 - [LFO](../song-format.md#lfo), The song format

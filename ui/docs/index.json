@@ -687,7 +687,7 @@
   "part": "studio",
   "group": "Notes",
   "number": "2.5",
-  "cells": 7,
+  "cells": 8,
   "heads": [
    {
     "id": "purpose",
@@ -752,6 +752,11 @@
    {
     "id": "making-a-sub",
     "text": "Making a SUB",
+    "sub": 1
+   },
+   {
+    "id": "letting-notes-decide",
+    "text": "Letting notes decide",
     "sub": 1
    },
    {
@@ -14642,7 +14647,7 @@
   "group": "Commands",
   "number": "7.103",
   "path": "ref/cmd-select",
-  "cells": 30,
+  "cells": 34,
   "heads": [
    {
     "id": "sel-all",
@@ -14741,6 +14746,14 @@
     "text": "sub.dupVar"
    },
    {
+    "id": "sub-group",
+    "text": "sub.group"
+   },
+   {
+    "id": "sub-line",
+    "text": "sub.line"
+   },
+   {
     "id": "sub-move",
     "text": "sub.move"
    },
@@ -14763,6 +14776,14 @@
    {
     "id": "sub-show",
     "text": "sub.show"
+   },
+   {
+    "id": "sub-ungroup",
+    "text": "sub.ungroup"
+   },
+   {
+    "id": "sub-unline",
+    "text": "sub.unline"
    },
    {
     "id": "related-topics",

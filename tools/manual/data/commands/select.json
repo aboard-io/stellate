@@ -125,6 +125,34 @@
    "example": "track.select t=2\nphrase.put text=\"c4 eb g bb\"\nsel.set idxs=[1, 3]\nsel.velocity v=60",
    "see": ["sel.field", "step.velocity"]
   },
+  "sub.line": {
+   "about": "Draws a line from one note of a SUB to another. The first note then decides whether the second plays.",
+   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "from": "The note that decides, as `[step, key]`", "to": "The note it decides, as `[step, key]`", "when": "PLAYS acts when the first note plays, RESTS when it does not", "then": "PLAY makes the second note play, STOP keeps it silent" },
+   "changes": "the second note's `lines`. A note that always played gets a chance of 0 with its first PLAY line, and waits for the line",
+   "errors": "`sub.line REFUSED` when a note is not in the variant, or both are the same note",
+   "notes": "A STOP line wins over every PLAY line. A line from a later note acts on the next time round.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.line k=0 from=[0, 60] to=[4, 64]",
+   "see": ["sub.unline", "sub.group", "sub.add"]
+  },
+  "sub.unline": {
+   "about": "Takes away the line between two notes of a SUB, or every line to a note.",
+   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "from": "The note the line starts on, as `[step, key]`. Without it, every line to the second note goes", "to": "The note the line ends on, as `[step, key]`" },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60, p: 50}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.line k=0 from=[0, 60] to=[4, 64]\nsub.unline k=0 to=[4, 64]",
+   "see": ["sub.line"]
+  },
+  "sub.group": {
+   "about": "Puts notes of a SUB in a group, or changes how a group picks. Some of a group's notes play each time round.",
+   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "g": "The group, from 1. Without it, a free one", "notes": "The notes in their order, each as `[step, key]`. Without it, the group keeps its notes", "how": "RANDOM picks any of them, IN TURN one after another, SHUFFLE each once in a new order", "n": "How many notes play each time" },
+   "notes": "A note is in one group at most. With RANDOM, the chance of a note is its weight.",
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}, {s: 8, n: 67}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.group k=0 notes=[[0, 60], [4, 64], [8, 67]] how=\"IN TURN\"",
+   "see": ["sub.ungroup", "sub.line", "sub.add"]
+  },
+  "sub.ungroup": {
+   "about": "Takes a group of a SUB apart. Its notes play by their own chance again.",
+   "args": { "k": "The SUB, counted from 0", "v": "The variant, counted from 0. Without it, the one in the grid", "g": "The group, from 1" },
+   "example": "track.select t=2\nnote.add notes=[{s: 0, n: 60}, {s: 4, n: 64}]\nsub.add s=0 len=16 lo=60 hi=72\nsub.group k=0 g=1 notes=[[0, 60], [4, 64]]\nsub.ungroup k=0 g=1",
+   "see": ["sub.group"]
+  },
   "sub.add": {
    "about": "Makes a SUB from a box of steps and rows. The notes inside the box become version A.",
    "errors": "`sub.add REFUSED` when the box goes past the pattern, covers part of another SUB, or the pattern has 8 of them",

@@ -577,6 +577,49 @@ Each pass of the pattern picks one variant. A variant with `rep` 3 plays three p
 
 The notes then go on in this order: chance, condition, ratchet, the velocity lane, the mangles, FOLLOW, and the human timing. A SUB comes first, so a mangle hears the variant as if it were written there. FOLLOW is passed over when the chain already has FOLLOW, PROGRESSION or THEME.
 
+### 19.1 Lines and groups
+
+In a variant, notes can decide which other notes play. This is after the chance sequencers of the kind of Stochas, written from what they do.
+
+A note may have these fields. They count only inside a SUB.
+
+| Field | Range | Meaning |
+| --- | --- | --- |
+| `id` | 1 to 1024 | a name for lines to start from |
+| `lines` | up to 48 | the lines that end on this note: `from` an id, `when` it PLAYS or RESTS, `then` PLAY or STOP |
+| `group` | 1 to 8 | the group it is in |
+| `place` | 1 to 255 | its place in the group's order |
+
+A variant has `groups`, one for each number: `how` it picks and `n`, how many notes a pass.
+
+| `how` | Picks |
+| --- | --- |
+| RANDOM | any `n` of them. A note's chance is its weight, and 0 is never picked |
+| IN TURN | the next `n` by place, going on where the variant's last pass stopped |
+| SHUFFLE | the next `n` of an order drawn anew each time all have played |
+
+Each pass is decided by these rules:
+
+1. A note whose condition is not met rests.
+2. The groups pick.
+3. A note plays by its group's pick. A note in no group plays by its chance.
+4. A line that says PLAY plays its note even so. A line that says STOP wins over every PLAY.
+
+The notes are decided in time order. On one step, a note is decided after the notes its lines come from. A line from a later note, or one that goes round in a circle, reads the variant's pass before. To find that pass the engine starts from silence, 16 of the variant's passes back at most. A line from an id that is not there does nothing.
+
+The dice come from the song's seed and the step the pass starts on. The same song plays the same notes live, in the song and in an export.
+
+`E.setLine` sets the chance of a note to 0 when its first PLAY line is drawn, if it always played and is in no group. Such a note waits for its line. Taking the last PLAY line away sets it back to 100. Dissolving a SUB takes its lines and groups away.
+
+| Commands | For |
+| --- | --- |
+| `sub.line`, `sub.unline` | a line between two notes, each given as [step, key] |
+| `sub.group`, `sub.ungroup` | a group's notes in their order, how it picks and how many |
+
+The engine reads them in `rulesFor` (`Model.cpp`) and decides them in `rulePass` (`Mangles.cpp`). The editor is `ui/kit/sub-lines.js`. The tests are `tests/s88subrules.cpp`, `tests/sub-lines.test.mjs` and `tests/browser/sub-lines.mjs`.
+
+### 19.2 Commands
+
 | Commands | For |
 | --- | --- |
 | `sub.add`, `sub.resize`, `sub.move`, `sub.dissolve` | the box; dissolving leaves the shown notes |
@@ -585,7 +628,7 @@ The notes then go on in this order: chance, condition, ratchet, the velocity lan
 
 Making a box smaller never removes the pattern's notes. It drops the notes of the other variants that fall outside.
 
-The Studio's note editor has a SUB tool to draw one and a dock for its variants. The machine has the tool `roll.sub` on its note grid. The code is `src/stellate88/Mangles.cpp` (`buildBar`), `Song3.cpp` and `ui/os/doc/edits.js`. The test is `tests/s88subseq.cpp`.
+The Studio's note editor has a SUB tool to draw one and a dock for its variants. The code is `src/stellate88/Mangles.cpp` (`buildBar`), `Song3.cpp` and `ui/os/doc/edits.js`. The test is `tests/s88subseq.cpp`.
 
 ## 22. The budget
 
