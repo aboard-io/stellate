@@ -102,6 +102,53 @@ The AUDIO page shows the song's bars with the clips on them, the chosen take bel
 
 Tests: `tests/s88audio.cpp`, `tests/s88capture.cpp`, `tests/capture.test.mjs` and `tests/ui/audio.js`.
 
+### 44.9 The Studio's clip page, and warping
+
+Song menu, **Audio clips**, opens the page. So does a click on a clip in the timeline, or the address `over=clips/<track>`. TRACK, **Audio** adds a track for it. Drop sound files on it: a WAV keeps its own rate, anything else is decoded by the browser.
+
+| To | Do |
+| --- | --- |
+| move a clip, trim it | drag it, drag an edge |
+| fade | drag the dot at a top corner. Two clips that meet or overlap: **Crossfade** |
+| keep its place and move the sound inside | **Slip**, then drag |
+| go off the grid for one drag | hold Alt |
+| edit by key | arrows move and change gain, Shift+arrows move a bar, S split, D duplicate, R reverse, X crossfade, M marker, 0 mute, comma and full stop transpose, [ and ] choose |
+| move or zoom the view | drag the background or scroll; pinch, or Ctrl and scroll |
+
+`clip` and `clips` in the REPL, and `track.clip` in SPL, make the same edits.
+
+A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers (`marks`) tie a frame of the take to a sixteenth of it, and what is between two markers is stretched evenly. **Semitones** and **Cents** change the pitch and leave the time alone.
+
+| `mode` | For | How |
+| --- | --- | --- |
+| `BEATS` | drums | slices at the attacks (`hits`), each played at its own speed |
+| `TONES` | one voice or instrument | overlapping pieces, each moved to where it matches what came before |
+| `TEXTURE` | noise, pads | grains. `grain` is their length in ms, `flux` their scatter |
+| `FULL` | a whole mix | a phase vocoder with its phases locked to the peaks, begun again at each attack |
+| `REPITCH` | tape | speed and pitch together |
+
+A clip with none of these fields sounds as it did before they existed. The code is `Warp.cpp`; the edits are pure functions in `ui/clip-ops.js`.
+
+### 44.10 What a recording says of itself
+
+**Find attacks** and **Find tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. It is sometimes half or double the real one: **Half** and **Double** put that right. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
+
+### 44.11 Takes round a loop, and comps
+
+**Record takes** records round the loop, or four bars from the cursor if there is none. Each time round is a lane. Drag across a lane to use that part of it.
+
+A comp is data on the track (`track.comps`): lanes, each a take and a frame to begin at, and parts, each a lane and the sixteenth it begins. The takes are never changed. Its clips are made from it, with an equal-power crossfade at each join, and carry `comp` so that they are edited through the lanes. **Hear it alone** plays one lane. **Flatten** makes one new take of the comp.
+
+### 44.12 Takes in floating point
+
+The Studio records in 32-bit float at the engine's rate, up to an hour a take and 1 GB in all. What is over full scale is kept. A take is stored in parts of 65536 frames, so a long one is never copied whole. Takes from before are 16-bit at 44.1 kHz and are played as they are.
+
+`audioRecord`'s fifth argument `{float:1}` asks for one. `audioPut` takes `{float:1, rate}`, and `open` and `more` for a take that arrives in pieces. `audioEdit`, and making a cube or a loop of a take, still want a 16-bit one.
+
+The browser keeps takes in IndexedDB (`ui/takes.js`), and a saved song file carries them, up to 300 MB.
+
+Tests: `tests/s88clips.cpp`, `tests/clips.test.mjs`, `tests/browser/studio-clips.mjs`.
+
 ## 60. MIDI out and the clock
 
 A track can play another instrument. The machine can also lead another machine's tempo, or follow it.

@@ -8662,8 +8662,11 @@ async function dispatchAction(act, ev, el) {
     }
     case 'open_export': return window.S88ExportPage.open();
     case 'close_export': return window.S88ExportPage.close();
+    case 'open_clips': return window.S88ClipPage.open(act.track);
+    case 'close_clips': return window.S88ClipPage.close();
     case 'export_song_json': {
-      const cur = song();
+      if (!song()) return;
+      const cur = await window.S88Takes.file(song()).catch(e => { showS88Toast('Not saved. ' + e.message); return null; }); // (its recordings in it)
       if (!cur) return;
       const slug = String(cur.name || 'stellate-song').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'stellate-song';
       const blob = new Blob([JSON.stringify(cur, null, 2)], { type: 'application/json' });
@@ -8686,7 +8689,7 @@ async function dispatchAction(act, ev, el) {
         if (!file) return;
         try {
           const txt = await file.text();
-          const parsed = JSON.parse(txt);
+          const parsed = await window.S88Takes.open(JSON.parse(txt));
           if (!parsed || !Array.isArray(parsed.tracks) || !parsed.tracks.length) return;
           const clean = (window.S88Schema && window.S88Schema.migrate) ? window.S88Schema.migrate(parsed) : parsed;
           stopPlayback();
@@ -8827,7 +8830,7 @@ async function dispatchAction(act, ev, el) {
     }
 
     // Cell Picker & Note Editor
-    case 'open_cell_editor': openCellEditor(act.sec, act.track, !!act.force_new, act.pat != null ? act.pat : null); return;
+    case 'open_cell_editor': if (s.tracks[act.track] && s.tracks[act.track].mode === 4) return window.S88ClipPage.open(act.track); openCellEditor(act.sec, act.track, !!act.force_new, act.pat != null ? act.pat : null); return;
     case 'close_editor': {
       ui.editor = null;
       if (ui.guide && ui.guide.suspended) await resumeGuideFromSubEditor();
@@ -13795,6 +13798,7 @@ async function renderNow() {
     if (ui.raw_drawer === 'score' || appEl.querySelector('.score-room')) hydrateScoreRoom();
     if (ui.editor) hydrateNoteEditorStaff();
     if (ui.arr_notation) hydrateArrangeNotation();
+    if (window.S88ClipPage && appEl.querySelector('.arrange-wrap')) window.S88ClipPage.timeline(appEl.querySelector('.arrange-wrap'), activeBarW());
     if (ui.cof || ui.chord_pop || appEl.querySelector('.cof-modal')) hydrateHarmonyLab();
     if (ui.raw_drawer === 'sys' || ui.learn_open || appEl.querySelector('.sys-drawer, .wb-shell')) {
       hydrateLearnPreview();
@@ -19667,7 +19671,8 @@ async function boot() {
           const loopEnd = Math.max(loopStart + 1, Math.ceil(ui.loop.end_bar));
           const lastBarIdx = loopEnd - 1;
           // Detect sample-accurate wrap back to loopStart
-          if (prevLoopBar >= 0 && curBar < prevLoopBar - 0.3) {
+          // (or the song has come into the loop from before it, a count-in: the jump armed out there is spent)
+          if (prevLoopBar >= 0 && (curBar < prevLoopBar - 0.3 || (prevLoopBar < loopStart - 0.05 && curBar >= loopStart - 0.05))) {
             loopArmedForWrap = false;
           }
           // C++ locate() executes at the END of the current bar ((floor(pos16/16)+1)*16),
@@ -19749,6 +19754,7 @@ const OVERLAYS = {
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
   export: [() => window.S88ExportPage.isOpen(), { do: 'open_export' }, { do: 'close_export' }],
+  clips: [() => window.S88ClipPage.isOpen(), { do: 'open_clips' }, { do: 'close_clips' }],
 };
 
 // a part of a source file by its kind and name (its line moves as the file is edited); :2 the second of a name
@@ -19784,7 +19790,7 @@ function readView() {
     for (const k of Object.keys(ui.row_views || {})) v.rows[Number(k) + 1] = effectiveRowView(k);
   }
   const open = Object.keys(OVERLAYS).find(k => OVERLAYS[k][0]());
-  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : [open];
+  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : open === 'clips' ? [open, window.S88ClipPage.track() + 1] : [open];
   else if (ui.tf) v.over = ['transforms', ui.tf.sec + 1, ui.tf.track + 1, ui.tf.tab];
   else if (ui.chord_pop) v.over = ['chords', ui.chord_pop.sec + 1, ui.chord_pop.sel + 1];
   else if (ui.editor) v.over = ['notes', ui.editor.sec + 1, ui.editor.track + 1, ui.editor.pat >= 0 ? ui.editor.pat + 1 : 'new'];
@@ -19879,7 +19885,8 @@ async function applyView(v) {
 
   if (OVERLAYS[over]) {
     if (over === 'perform' && x) ui.perf_tab = x;
-    if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
+    if (over === 'clips') await act({ do: 'open_clips', track: inSong(x, s.tracks) });
+    else if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
   } else if (over === 'notes' && s.sections.length && s.tracks.length) {
     const sec = inSong(x, s.sections), trk = inSong(y, s.tracks), pat = Number(z) - 1;
     openCellEditor(sec, trk, z === 'new', s.tracks[trk].patterns[pat] ? pat : null);
@@ -20238,6 +20245,7 @@ function buildRawMenuTree(act) {
       { label: 'Melodic / Acoustic Model', onSelect: () => rawAddTrackKind('melodic') },
       { label: 'Neural Voice (VOX-ML)', onSelect: () => rawAddTrackKind('voice') },
       { label: 'Drums & Percussion', onSelect: () => rawAddTrackKind('drums') },
+      { label: 'Audio: recordings and sound files', onSelect: () => { const t = window.S88ClipPage.addTrack(); if (t >= 0) window.S88ClipPage.open(t); } },
     ];
   }
 
@@ -20332,6 +20340,7 @@ function buildRawMenuTree(act) {
         go('As a link (copied)', { do: 'share_song_url' }),
       ] },
       go('Export: sound, stems, MIDI', { do: 'open_export' }),
+      go('Audio clips: record, edit, warp', { do: 'open_clips' }),
       { label: 'Compose', children: [
         { label: 'Step by step, from a genre', onSelect: () => openGuide() },
         { label: 'From a motif', onSelect: () => openPro() },

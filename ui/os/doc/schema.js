@@ -204,7 +204,14 @@ function build(M) {
     vid: int(0, 4, 0), // the VSE-88 channel this track's notes play (43.4; 0: none)
     // an AUDIO track's clips (section 44.1): a take (media, by id) placed at a sixteenth, trimmed, looped, faded
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
-      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120) }, { req: ['media'] }), 0, 256),
+      fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(20, 300, 120),
+      // (44.9: turned, transposed, warped; only what a clip has is written. comp: the comp that made it, 44.11; passes: a recording round a loop, where each later pass begins)
+      mute: bit(0), rev: bit(0), semi: num(-48, 48, 0), cents: num(-100, 100, 0), curve: int(0, 2, 0), mode: oneOf(['AUTO', 'BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'], 'AUTO'), grain: num(10, 500, 100), flux: num(0, 100, 25),
+      marks: arr(arr(num(-1e6, 1e9, 0), 2, 2), 0, 4096), hits: arr(num(0, 1e9, 0), 0, 20000), passes: arr(num(0, 1e9, 0), 0, 256), name: str(40, ''), col: int(0, 7, 0), comp: str(16, '') }, { req: ['media'] }), 0, 256),
+    // comps (44.11): parts chosen from lanes, each lane a take from one of its frames; the clips it plays carry its id
+    comps: arr(obj({ id: str(16, 'comp'), name: str(24, 'Comp'), at: num(0, 1 << 20, 0), len: num(0.02, 1 << 20, 16), fade: num(0, 500, 10), lock: bit(1), bpm: num(20, 300, 120),
+      lanes: arr(obj({ media: int(1, 0x7FFFFFFF, 1), from: int(0, 0x7FFFFFFF, 0), name: str(24, 'Take'), col: int(0, 7, 0) }, { req: ['media'] }), 1, 64),
+      parts: arr(obj({ lane: int(0, 63, 0), q: num(0, 1 << 20, 0) }), 1, 1024) }, { req: ['id', 'lanes', 'parts'] }), 0, 64),
   }, { req: ['name', 'mode', 'patterns'] });
   // ---- the MXA-88 desk (section 35): a GROUP bus, a strip of its own: inserts, EQ, level, pan, sends, mute, solo
   S.group = obj({ name: str(16, 'GROUP'), level: num(0, 100, 80), pan: num(-100, 100, 0), out: int(0, M.MAX_GROUPS || 4, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 3, 3), sendPre: arr(bit(0), 3, 3),

@@ -17,3 +17,23 @@
 .sheet .note { flex-basis: 100%; margin: 0; color: var(--mut); min-height: 1.4em; }
 .sheet fieldset:disabled { opacity: 0.5; }
 @media (pointer: coarse) { .sheet select, .sheet input[type=number], .sheet .btn, .sheet label.tick { min-height: 44px; font-size: 16px; } }
+/* the clip page, and the clips on the timeline */
+.clip-sheet[open] { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; display: grid; grid-template-rows: auto auto minmax(140px, 1fr) auto auto; overflow: hidden; }
+.clip-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border-bottom: var(--b1); }
+.clip-tools label { display: flex; align-items: center; gap: var(--sp-1); }
+.clip-set { display: inline-flex; }
+.clip-set .btn + .btn { border-left: 0; }
+.clip-sheet .btn[aria-pressed=true] { background: var(--ink); color: var(--surf); }
+.clip-view { position: relative; min-height: 0; overflow: hidden; }
+.clip-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
+.clip-view canvas:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.clip-panel { border-top: var(--b2); max-height: 38dvh; overflow: auto; }
+.clip-panel > .note { margin: 0; padding: var(--sp-3); }
+.clip-panel input[type=text] { height: var(--btn-h); width: 150px; border: var(--b2); border-radius: 0; background: var(--surf); color: var(--ink); font: inherit; font-size: 12px; padding: 0 var(--sp-2); }
+.lane-row.row-track .lane-body { position: relative; }
+.tl-clips { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.tl-clip { position: absolute; top: 4px; bottom: 4px; padding: 0; border: var(--b2); border-radius: 0; background: var(--surf); overflow: hidden; pointer-events: auto; cursor: pointer; touch-action: pan-y; }
+.tl-clip canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+.tl-clip.is-muted { opacity: 0.4; }
+.tl-clip:focus-visible { outline: 2px solid var(--blue); }
+@media (pointer: coarse) { .clip-tools { flex-wrap: nowrap; overflow-x: auto; } .clip-tools .btn, .clip-tools label { flex: 0 0 auto; } .clip-panel input[type=text] { min-height: 44px; font-size: 16px; } }
