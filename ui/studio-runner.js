@@ -2692,6 +2692,9 @@ async function mountRoom(container, roomInfo, host) {
   if (!container) return;
   const id = sanitizeId((roomInfo && roomInfo.id) || 'acid');
   const path = (roomInfo && roomInfo.path) || ('spl/studios/' + id + '.spl');
+  // (a rack's file: mounted in the rack page with the engine's own sound, ui/rack-studio.js)
+  const rack = root.S88RackStudio ? root.S88RackStudio.rackOfRoom(id, path) : '';
+  if (rack) { stopAll(); runtime.activeKey = ''; root.S88RackStudio.mountRoom(container, rack, host); return; }
   const title = (roomInfo && roomInfo.title) || id.toUpperCase();
   const key = id + '|' + path;
 

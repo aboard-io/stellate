@@ -23846,6 +23846,7 @@ function makeStudioHost() {
   return {
     getSong: () => song(),
     melodicTrack: lHost.melodicTrack,
+    changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
     playNote: lHost.playNote,
     playDrum: lHost.playDrum,
     setApp: appId => dispatchAction({ do: 'studio_set_app', app: appId }, null, null),
@@ -23956,10 +23957,12 @@ function hydrateSysEurorack() {
   if (ui.raw_drawer !== 'browser' || ui.wb_tab !== 'rack' || !window.S88Eurorack) return;
   const el = document.getElementById('sys-eurorack-stage');
   if (!el) return;
-  window.S88Eurorack.mount(el, {
+  (window.S88RackStudio || window.S88Eurorack).mount(el, {
+    melodicTrack: () => getLearnHost().melodicTrack(),
+    changed: ti => { if (ti >= 0) ui.active_track = ti; flushDraftSync(); scheduleRender(); },
     commitRigToSong: rig => {
       try {
-        const s = Doc.song();
+        const s = song();
         if (!s || !Array.isArray(s.tracks) || !rig || !Array.isArray(rig.modules)) return { ok: false, msg: 'NO SONG' };
         const ops = [O.set(['bpm'], clamp(Math.round(rig.bpm || 120), 40, 220))];
         const tracks = s.tracks;

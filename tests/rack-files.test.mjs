@@ -82,8 +82,8 @@ for (const id of process.env.ONLY ? [process.env.ONLY] : files) {
   const west = (await R.run(file('west-suitcase'), { lib })).built[0].graph, count = g => R.rackOf(g).modules.length, n = count(west);
   const got = await R.addModule(west, { lib: 'west200-generators', fn: 'random208', title: 'WEST 208 RANDOM', args: [] }, 2, lib);
   ok(got.ok && count(got.graph) === n + 1 && count(west) === n, 'a module more, the old patch as it was: ' + got.error);
-  const g = got.graph; ok(R.rackOf(g).modules.find(m => m.name === got.name).row === 2, 'on row 2');
-  ok(R.moveModule(g, got.name, 1) && R.rackOf(g).modules.find(m => m.name === got.name).row == null, 'moved to row 1');
+  const g = got.graph; ok(R.rackOf(g).modules.find(m => m.name === got.name).row === 2, 'on the third row');
+  ok(R.moveModule(g, got.name, 0) && R.rackOf(g).modules.find(m => m.name === got.name).row == null, 'moved to the top row');
   ok(R.removeModule(g, got.name) && count(g) === n, 'and out');
 }
 console.log('rack files ok: ' + passed + ' checks passed');

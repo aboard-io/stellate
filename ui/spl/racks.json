@@ -1,0 +1,917 @@
+{
+ "racks": [
+  {
+   "id": "acid-box",
+   "title": "Acid box",
+   "design": "ACID BOX",
+   "about": "A saw through a diode filter, a short envelope and accents: the talking bass.",
+   "cabinet": ""
+  },
+  {
+   "id": "acid-pair",
+   "title": "Acid pair",
+   "design": "303 A",
+   "about": "Two saws through two diode filters, each with its own knobs: a line and its answer.",
+   "cabinet": ""
+  },
+  {
+   "id": "cabinet-15",
+   "title": "Cabinet 15",
+   "design": "CABINET 15",
+   "about": "The small cabinet: three oscillators, the ladder, two envelopes, one amplifier.",
+   "cabinet": "cabinet-15"
+  },
+  {
+   "id": "cabinet-15-bass",
+   "title": "Cabinet 15 Bass",
+   "design": "CABINET 15 BASS",
+   "about": "Two square waves into a ladder near singing: a bass that quacks.",
+   "cabinet": "cabinet-15"
+  },
+  {
+   "id": "cabinet-15-wind",
+   "title": "Cabinet 15 Wind",
+   "design": "CABINET 15 WIND",
+   "about": "Noise through a whistling filter: wind with a note in it.",
+   "cabinet": "cabinet-15"
+  },
+  {
+   "id": "cabinet-35",
+   "title": "Cabinet 35",
+   "design": "CABINET 35",
+   "about": "The middle cabinet: three oscillators, coupled filters, the fixed filter, a ribbon.",
+   "cabinet": "cabinet-35"
+  },
+  {
+   "id": "cabinet-35-brass",
+   "title": "Cabinet 35 Brass",
+   "design": "CABINET 35 BRASS",
+   "about": "Three sawtooths that swell open: the ladder follows a slow envelope.",
+   "cabinet": "cabinet-35"
+  },
+  {
+   "id": "cabinet-35-choir",
+   "title": "Cabinet 35 Choir",
+   "design": "CABINET 35 CHOIR",
+   "about": "A held chord tone through fixed bands, wavering slowly.",
+   "cabinet": "cabinet-35"
+  },
+  {
+   "id": "cabinet-55",
+   "title": "Cabinet 55",
+   "design": "CABINET 55",
+   "about": "Forty modules: two banks of oscillators, two sequencers, a fixed filter bank.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-bass",
+   "title": "Cabinet 55 Bass",
+   "design": "CABINET 55 BASS",
+   "about": "Three oscillators a few cents apart into the ladder: the big cabinet's fat bass.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-bell",
+   "title": "Cabinet 55 Bell",
+   "design": "CABINET 55 BELL",
+   "about": "Two oscillators made a bell by the frequency shifter.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-burble",
+   "title": "Cabinet 55 Burble",
+   "design": "CABINET 55 BURBLE",
+   "about": "Random steps into the ringing ladder: the sample and hold burble.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-drone",
+   "title": "Cabinet 55 Drone",
+   "design": "CABINET 55 DRONE",
+   "about": "A slow drone of three oscillators and noise through the fixed filter bank.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-duet",
+   "title": "Cabinet 55 Duet",
+   "design": "CABINET 55 DUET",
+   "about": "Two sequencers and two oscillator banks: a lead and the bass under it.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-sequence",
+   "title": "Cabinet 55 Sequence",
+   "design": "CABINET 55 SEQUENCE",
+   "about": "A line of 24 stages from the sequencer's three rows, through the ladder.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "cabinet-55-sync",
+   "title": "Cabinet 55 Sync",
+   "design": "CABINET 55 SYNC",
+   "about": "A synced oscillator swept by an envelope: the big cabinet's lead.",
+   "cabinet": "cabinet-55"
+  },
+  {
+   "id": "dnb-rig",
+   "title": "DnB rig",
+   "design": "REESE",
+   "about": "A break kit, a sub, a reese of two detuned saws and a stab, at 172.",
+   "cabinet": ""
+  },
+  {
+   "id": "east",
+   "title": "East bass",
+   "design": "EAST",
+   "about": "Two oscillators and noise through a swept four-pole filter: a classic bass.",
+   "cabinet": ""
+  },
+  {
+   "id": "east-coast",
+   "title": "East Coast cabinet",
+   "design": "EAST COAST",
+   "about": "Three oscillators, a ladder filter, two envelopes, an LFO and sample and hold.",
+   "cabinet": ""
+  },
+  {
+   "id": "west",
+   "title": "West pluck",
+   "design": "WEST",
+   "about": "A complex sine folded for harmonics and struck through a low-pass gate.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-200",
+   "title": "West 200",
+   "design": "WEST 200",
+   "about": "The numbered cream panels: a sequencer, low pass gates, a source of uncertainty.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-208",
+   "title": "West 208",
+   "design": "WEST 208",
+   "about": "The suitcase instrument: a pulser, a sequencer, a complex oscillator, two gates.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-cabinet",
+   "title": "West Cabinet",
+   "design": "WEST CABINET",
+   "about": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-cabinet-arcs",
+   "title": "West Cabinet Arcs",
+   "design": "WEST CABINET ARCS",
+   "about": "The arbitrary function generator drawing a melody, its curves and its times.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-cabinet-bell",
+   "title": "West Cabinet Bell",
+   "design": "WEST CABINET BELL",
+   "about": "A struck complex oscillator shifted off its harmonics into a bell.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-cabinet-bongos",
+   "title": "West Cabinet Bongos",
+   "design": "WEST CABINET BONGOS",
+   "about": "Two sines struck through low pass gates, two against three.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-cabinet-drift",
+   "title": "West Cabinet Drift",
+   "design": "WEST CABINET DRIFT",
+   "about": "Slow cycling functions and chance sweeping a complex oscillator.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-cabinet-vocoder",
+   "title": "West Cabinet Vocoder",
+   "design": "WEST CABINET VOCODER",
+   "about": "Two spectral processors make a drone speak with a struck voice.",
+   "cabinet": "west-cabinet"
+  },
+  {
+   "id": "west-coast",
+   "title": "West Coast cabinet",
+   "design": "WEST COAST",
+   "about": "A complex oscillator, two function generators, uncertainty and a low pass gate.",
+   "cabinet": ""
+  },
+  {
+   "id": "west-suitcase",
+   "title": "West Suitcase",
+   "design": "WEST SUITCASE",
+   "about": "The suitcase instrument whole: nine panels, played from its touch keys.",
+   "cabinet": "west-suitcase"
+  },
+  {
+   "id": "west-suitcase-bongos",
+   "title": "West Suitcase Bongos",
+   "design": "WEST SUITCASE BONGOS",
+   "about": "Short strikes through a low pass gate, pitched by chance.",
+   "cabinet": "west-suitcase"
+  },
+  {
+   "id": "west-suitcase-tides",
+   "title": "West Suitcase Tides",
+   "design": "WEST SUITCASE TIDES",
+   "about": "A slow envelope, a wandering voltage and a fold that rises and falls.",
+   "cabinet": "west-suitcase"
+  }
+ ],
+ "modules": [
+  {
+   "lib": "cabinet-control",
+   "fn": "interface961",
+   "title": "CABINET 961 INTERFACE",
+   "args": [
+    0.5,
+    0.01
+   ],
+   "about": "The 961 interface: any signal made a trigger. GATE is on while IN is over THRESHOLD; TRIGGER is a short pulse, LENGTH seconds, each time it goes over (a drum's hits firing an envelope). Jacks: IN; GATE, TRIGGER. Knobs: THRESHOLD, LENGTH."
+  },
+  {
+   "lib": "cabinet-control",
+   "fn": "mixercp3",
+   "title": "CABINET CP3 MIXER",
+   "args": [],
+   "about": "The CP3 console mixer: four signals, a level each, OUTPUT the whole, and the same upside down at INVERTED. Jacks: IN 1 to IN 4; OUT, INVERTED. Knobs: LEVEL 1 to LEVEL 4, OUTPUT."
+  },
+  {
+   "lib": "cabinet-control",
+   "fn": "attenuators995",
+   "title": "CABINET 995 ATTENUATORS",
+   "args": [],
+   "about": "The 995: three attenuators, a level each between a cable's two ends (a sequencer's row made a smaller interval, an envelope made a gentler sweep). Jacks: IN 1 to IN 3; OUT 1 to OUT 3. Knobs: LEVEL 1 to LEVEL 3."
+  },
+  {
+   "lib": "cabinet-control",
+   "fn": "multiple",
+   "title": "CABINET MULTIPLE",
+   "args": [],
+   "about": "A multiple: one signal to four jacks, to send a gate or a pitch to several modules. Jacks: IN; OUT 1 to OUT 4."
+  },
+  {
+   "lib": "cabinet-control",
+   "fn": "matrix984",
+   "title": "CABINET 984 MATRIX",
+   "args": [],
+   "about": "The 984 matrix mixer: four inputs (A to D) into four outputs, a level at each crossing (B3: input B into output 3). It starts with each input to its own output. Jacks: IN A to IN D; OUT 1 to OUT 4. Knobs: A1 to D4."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "lowpass904a",
+   "title": "CABINET 904A LOW PASS",
+   "args": [],
+   "about": "The 904A: the four-pole transistor ladder, 24 dB an octave (the LADDER FILTER of \"east\"). CUTOFF is a harmonic of the note; REGEN past 1 and it sings. Jacks in: IN, CV 1, CV 2 (each with an amount), CV 3 (a control, full depth). Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "highpass904b",
+   "title": "CABINET 904B HIGH PASS",
+   "args": [],
+   "about": "The 904B: a four-pole high pass, 24 dB an octave, to thin a sound from below or, with the 904A and the 904C, to make a band. CUTOFF is a harmonic of the note. Jacks in: IN, CV (CV AMT harmonics a unit), CV 2 (a control, full depth). Out: OUT. Knobs: CUTOFF, CV AMT."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "filterbank914",
+   "title": "CABINET 914 FILTER BANK",
+   "args": [],
+   "about": "The 914 fixed filter bank: a low pass at 125 Hz, ten band passes half an octave apart from 175 Hz to 4 kHz, a high pass at 5.6 kHz, a level each. The bands stay put while the key moves: the body of a violin, the throat of a voice. Jacks: IN; OUT. Knobs: 125 to 5600."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "fixedfilter907",
+   "title": "CABINET 907 FIXED FILTER",
+   "args": [],
+   "about": "The fixed filter of the smaller cabinets: eight bands, a low pass at 250 Hz, six band passes half an octave apart, a high pass at 2.8 kHz. Jacks: IN; OUT. Knobs: 250 to 2800."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "shifter1630",
+   "title": "CABINET 1630 SHIFTER",
+   "args": [],
+   "about": "The 1630 frequency shifter: every partial of IN moved by the same Hz, up at A and down at B, so a harmonic sound turns inharmonic, a bell or a clang; a slow shift is a barber pole that climbs or falls for ever. Its carrier runs at SHIFT Hz times RANGE (0.01 for a slow sweep, up to 10), moved in octaves by EXP CV and in Hz by LIN CV (100 Hz a unit). MIX crossfades from B (0) to A (1). The single sideband core is the one the WEST 285 is made of (sideband.spl): the other sideband left about 30 dB under. No squelch: a digital carrier leaks nothing to gate out. Jacks in: IN, EXP CV, LIN CV. Out: A UP, B DOWN, MIX, CARRIER (its sine). Knobs: SHIFT, RANGE, MIX."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "vca902",
+   "title": "CABINET 902 VCA",
+   "args": [],
+   "about": "The 902 voltage controlled amplifier: two signals in, added, times the sum of two controls and GAIN (its fixed control voltage). RESPONSE 0 is linear, 1 exponential (the control cubed: slow to open, then quick). Nothing patched to a CV and GAIN at 0, it is shut. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT, INVERTED. Knobs: GAIN, RESPONSE, LEVEL."
+  },
+  {
+   "lib": "cabinet-filters",
+   "fn": "reverb905",
+   "title": "CABINET 905 REVERB",
+   "args": [],
+   "about": "The 905 spring reverb. A voice keeps no delay lines, so the springs' tail is the machine's SPRING insert, put on the rack's track after OUT when the 905 is made; here is the springs' chirp, three all-passes that smear the highs against the lows, mixed in by CHIRP. Jacks: IN; OUT. Knobs: CHIRP."
+  },
+  {
+   "lib": "cabinet-sequence",
+   "fn": "sequencer960",
+   "title": "CABINET 960 SEQUENCER",
+   "args": [
+    4
+   ],
+   "about": "The 960 sequential controller: eight stages, three rows of a knob each (A1 to C8, octaves into a FREQ input), RATE stages a second. PLAY 1 to 8: 0 skips the stage. TIMING turns row C from a voltage into time: at 1 a stage plays an octave faster for each octave its C knob is up. RUN at 0 stops the clock, and a pulse at SHIFT moves on a stage by hand or from another clock; RESET goes back to the first. Jacks in: RATE CV (octaves), SHIFT, RESET. Out: ROW A, ROW B, ROW C, CLOCK (a gate a stage), STAGE 1 to STAGE 8 (a gate while each plays)."
+  },
+  {
+   "lib": "cabinet-sequence",
+   "fn": "shift962",
+   "title": "CABINET 962 SWITCH",
+   "args": [],
+   "about": "The 962 sequential switch: three inputs, one at a time to OUT, moving on at each pulse at SHIFT and round again; RESET goes back to the first. Two or three rows into it and a 960's STAGE 1 into SHIFT chain eight stages into 24. STAGES at 2 leaves the third out. Jacks in: IN 1, IN 2, IN 3, SHIFT, RESET. Out: OUT, STAGE 1 to STAGE 3."
+  },
+  {
+   "lib": "cabinet-sequence",
+   "fn": "triggers993",
+   "title": "CABINET 993 TRIGGERS",
+   "args": [],
+   "about": "The 993 trigger and envelope voltages: the patches a player makes most, on switches. Two controllers come in at TRIG 1 (the key until another is cabled) and TRIG 2; FROM 1 to 3 says which of them fires each trigger out, 0 the first and 1 the second. Three envelopes come in, and E1 TO V1 to E3 TO V2 at 1 send each to either control voltage out. Jacks in: TRIG 1, TRIG 2, ENV 1 to ENV 3. Out: T OUT 1 to T OUT 3, CV OUT 1, CV OUT 2."
+  },
+  {
+   "lib": "cabinet-sequence",
+   "fn": "multiples994",
+   "title": "CABINET 994 MULTIPLES",
+   "args": [],
+   "about": "The 994 dual multiples: two signals, each to three jacks. Jacks in: IN A, IN B. Out: A 1 to A 3, B 1 to B 3."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "vco921",
+   "title": "CABINET 921 VCO",
+   "args": [
+    1
+   ],
+   "about": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet, 2 4 feet). FREQUENCY tunes it in octaves. Jacks in: FREQ 1, FREQ 2 (octaves, summed), LIN FM (linear, through zero, FM DEPTH deep), SYNC (hard), WIDTH (added to the pulse's width). Knobs: RANGE, FREQUENCY, WIDTH, FM DEPTH, DRIFT (cents, how far it wanders as an old one does; 0 none)."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "driver921a",
+   "title": "CABINET 921A DRIVER",
+   "args": [],
+   "about": "The 921A oscillator driver: one FREQUENCY and one WIDTH for a bank of 921B oscillators, so the bank moves as one. Jacks in: FREQ 1, FREQ 2 (octaves), WIDTH. Out: FREQ OUT, WIDTH OUT (each 921B made with it is cabled to them). Knobs: FREQUENCY, WIDTH, DRIFT (cents: how far each oscillator of the bank wanders, each its own way; 0 none, 2 a little, as the cabinet left the factory; more on an older one). The drift reaches the bank behind the panel."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "osc921b",
+   "title": "CABINET 921B OSC",
+   "args": [
+    1
+   ],
+   "about": "A 921B oscillator of a bank. Its pitch and width come from the driver it is cabled to (FREQ IN, WIDTH IN); RANGE and FREQUENCY set it against the others (1.5 a fifth up). Jacks in: FREQ IN, WIDTH IN, LIN FM, SYNC. Out: SINE, TRIANGLE, SAWTOOTH, PULSE. Knobs: RANGE, FREQUENCY, FM DEPTH. It drifts as its driver's DRIFT says."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "lfo901",
+   "title": "CABINET 901 LFO",
+   "args": [
+    5
+   ],
+   "about": "An oscillator in its low range, as the 901 and 921 were switched to sweep a filter or wobble a pitch: RATE cycles a second, the same at every key. Jacks in: RATE CV (octaves), RESET (starts the cycle again). Out: SINE, TRIANGLE, SAWTOOTH, SQUARE. Knobs: RATE (Hz)."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "noise903a",
+   "title": "CABINET 903A NOISE",
+   "args": [],
+   "about": "The 903A random signal generator: white noise, and pink (3 dB less an octave up, as the ear hears it even) made by three one-pole filters summed (Paul Kellet's economy pinking). Jacks: WHITE, PINK. Knobs: LEVEL."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "keyboard951",
+   "title": "CABINET 951 KEYBOARD",
+   "args": [],
+   "about": "The 951 keyboard's jacks. Every oscillator already plays the key, so PITCH carries TRANSPOSE alone (octaves): into a filter's CV it opens it further up the keyboard. GATE is the key's S-trigger, held while the key is. Jacks: PITCH, GATE. Knobs: TRANSPOSE."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "ribbon956",
+   "title": "CABINET 956 RIBBON",
+   "args": [
+    0
+   ],
+   "about": "The 956 ribbon controller: a finger along the ribbon is a pitch. Here the ribbon is panel knob K (0 is SHAPE, which lanes and modulation move while the note sounds), from no change at its bottom to RANGE octaves up at its top. Jacks: PITCH, GATE (the key's). Knobs: RANGE."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "envelope911",
+   "title": "CABINET 911 ENVELOPE",
+   "args": [
+    5,
+    300,
+    0.6,
+    400
+   ],
+   "about": "The 911 envelope generator: up over T1 when triggered, down over T2 to the sustain level E SUS while the trigger is held, down to nothing over T3 once it lets go. Made with times in ms; its knobs turn them in seconds (E SUS 0 to 1). TRIGGER is cabled from the key; any gate patched there fires it instead (a sequencer's clock or its stages). Jacks: TRIGGER; OUT. Knobs: T1, T2, E SUS, T3."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "trigdelay911a",
+   "title": "CABINET 911A DELAY",
+   "args": [
+    0.25,
+    0.5
+   ],
+   "about": "The 911A dual trigger delay: each trigger in comes out DELAY seconds later and lasts as long as it is held (an envelope that waits before it opens). Both are fired by the key until another trigger is cabled. Two switches couple them: PARALLEL at 1 fires the second from the first's trigger, SERIES at 1 as the first comes out, so its delay follows on. Jacks in: TRIG 1, TRIG 2. Out: OUT 1, OUT 2. Knobs: DELAY 1, DELAY 2, PARALLEL, SERIES."
+  },
+  {
+   "lib": "cabinet",
+   "fn": "follower912",
+   "title": "CABINET 912 FOLLOWER",
+   "args": [
+    20,
+    0.1
+   ],
+   "about": "The 912 envelope follower: the size of a signal, smoothed over RESPONSE ms, as a control (an external voice opening a filter), and a gate while it is louder than THRESHOLD. Jacks: IN; ENVELOPE, TRIGGER. Knobs: RESPONSE, GAIN, THRESHOLD."
+  },
+  {
+   "lib": "east",
+   "fn": "oscillator",
+   "title": "OSCILLATOR",
+   "args": [
+    1
+   ],
+   "about": "A saw, pulse, triangle and sine at TUNE times the key, drifting a few cents the way a warm oscillator does. Jacks in: PITCH (octaves: an LFO here is vibrato), FM (through-zero, FM AMT deep), SYNC (hard sync), PWM. Knobs: TUNE, FINE (octaves), WIDTH, FM AMT."
+  },
+  {
+   "lib": "east",
+   "fn": "ladder",
+   "title": "LADDER FILTER",
+   "args": [],
+   "about": "The four-pole low-pass ladder, 24 dB an octave. CUTOFF is a harmonic of the note. Two CV inputs, each with its own amount (harmonics a unit), and a third at full depth. REGEN past 1 and it sings on its own. Jacks in: IN, CV 1, CV 2, CV 3. Out: OUT. Knobs: CUTOFF, REGEN, DRIVE, CV 1 AMT, CV 2 AMT."
+  },
+  {
+   "lib": "east",
+   "fn": "highpass",
+   "title": "HIGH PASS",
+   "args": [],
+   "about": "A two-pole high-pass to thin the bottom out before the ladder, or to make a band with it. CUTOFF a harmonic. Jacks: IN; OUT. Knobs: CUTOFF, PEAK."
+  },
+  {
+   "lib": "east",
+   "fn": "filterbank",
+   "title": "FILTER BANK",
+   "args": [],
+   "about": "The fixed filter bank: four bands at fixed harmonics (the body, the nose, the presence, the air), a level each. Push one up to give a plain wave a formant. Jacks: IN; OUT. Knobs: LOW, MID, HIGH, AIR."
+  },
+  {
+   "lib": "east",
+   "fn": "diode",
+   "title": "DIODE FILTER",
+   "args": [],
+   "about": "The diode ladder of the little silver bass boxes: thinner and squelchier than the ladder, and it screams when REGEN is up. CUTOFF is a harmonic of the note. ENV MOD is how far CV opens it, ACCENT how far an accented note opens it more. Jacks in: IN, CV, ACCENT. Out: OUT. Knobs: CUTOFF, REGEN, ENV MOD, ACCENT."
+  },
+  {
+   "lib": "east",
+   "fn": "velocity",
+   "title": "VELOCITY",
+   "args": [],
+   "about": "How hard each key was struck, 0 to 1: an accented step strikes hardest. Into a filter's CV it opens accented notes further; into a VCA's CV, they are louder. Jacks: OUT."
+  },
+  {
+   "lib": "east",
+   "fn": "adsr",
+   "title": "ENVELOPE",
+   "args": [
+    2,
+    300,
+    0.6
+   ],
+   "about": "ADSR: up over ATTACK ms while the key is held, down over DECAY to SUSTAIN, then RELEASE once it is let go. Jacks: OUT. Knobs: ATTACK, DECAY, SUSTAIN, RELEASE."
+  },
+  {
+   "lib": "east",
+   "fn": "amp",
+   "title": "VCA",
+   "args": [],
+   "about": "The amplifier: the signal times its CV. Patch an envelope into CV, or nothing comes out. Jacks: IN, CV; OUT. Knobs: LEVEL."
+  },
+  {
+   "lib": "east",
+   "fn": "mixer4",
+   "title": "MIXER",
+   "args": [],
+   "about": "Four signals, a level each. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4."
+  },
+  {
+   "lib": "east",
+   "fn": "noisesource",
+   "title": "NOISE",
+   "args": [],
+   "about": "White noise, and a coloured noise darkened by a low-pass at COLOR (a harmonic). Jacks: WHITE, COLOR. Knobs: COLOR, LEVEL."
+  },
+  {
+   "lib": "east",
+   "fn": "lfo2",
+   "title": "LFO",
+   "args": [
+    5,
+    0.3
+   ],
+   "about": "A slow oscillator in real time (RATE cycles a second, the same at every pitch): a triangle and a square. Jacks: TRI, SQUARE. Knobs: RATE (Hz), DEPTH."
+  },
+  {
+   "lib": "east",
+   "fn": "ringmod",
+   "title": "RING MOD",
+   "args": [],
+   "about": "Two signals multiplied: the sum and difference of their pitches, bells and metal. Jacks: X, Y; OUT. Knobs: LEVEL."
+  },
+  {
+   "lib": "east",
+   "fn": "samplehold",
+   "title": "SAMPLE HOLD",
+   "args": [
+    20,
+    2
+   ],
+   "about": "Noise caught eight times a second, each step smoothed over SLEW ms. Into a cutoff: the classic burbling. Jacks: OUT. Knobs: SLEW, DEPTH."
+  },
+  {
+   "lib": "east",
+   "fn": "lag",
+   "title": "LAG",
+   "args": [],
+   "about": "A slew limiter: the input followed no faster than RISE seconds up and FALL seconds down. On a pitch, a glide; on a gate, a soft envelope. Jacks: IN; OUT. Knobs: RISE, FALL."
+  },
+  {
+   "lib": "east",
+   "fn": "attenuator",
+   "title": "ATTENUATOR",
+   "args": [],
+   "about": "A level for a cable: turn it down, or past 0 upside down. Jacks: IN; OUT. Knobs: AMOUNT."
+  },
+  {
+   "lib": "west",
+   "fn": "complexosc",
+   "title": "COMPLEX OSC",
+   "args": [],
+   "about": "The complex oscillator: a modulation oscillator (MOD RATIO times the key) pushes the principal oscillator's pitch through zero, INDEX deep, and its triangle is folded by TIMBRE. Jacks in: INDEX (more FM), TIMBRE (more fold), PITCH (octaves). Out: FINAL (folded), SINE (the principal, round), MOD (the modulator alone). Knobs: MOD RATIO, INDEX, TIMBRE, SYMMETRY."
+  },
+  {
+   "lib": "west",
+   "fn": "gate",
+   "title": "LOW PASS GATE",
+   "args": [],
+   "about": "The vactrol gate: a CV opens a filter and the level together and lets go slowly. A short pulse into CV and the signal is plucked, the way a struck wooden bar sounds. Jacks: IN, CV; OUT. Knobs: LAG, RANGE, OFFSET, RES."
+  },
+  {
+   "lib": "west",
+   "fn": "function",
+   "title": "FUNCTION",
+   "args": [
+    2,
+    400
+   ],
+   "about": "A function generator: fired by the key or by TRIG, it rises over RISE ms and falls over FALL ms. Turn CYCLE to 1 and it fires itself again and again, an LFO whose two halves you set apart. Jacks in: TRIG. Out: OUT, END (high while it rests: chain it into another function's TRIG). Knobs: RISE, FALL, CYCLE, SHAPE."
+  },
+  {
+   "lib": "west",
+   "fn": "uncertainty",
+   "title": "UNCERTAINTY",
+   "args": [
+    6
+   ],
+   "about": "The source of uncertainty: NOISE, a SMOOTH random voltage that wanders, and a STEPPED one that jumps RATE times a second. Patch STEPPED into a pitch for melodies nobody wrote. Jacks: NOISE, SMOOTH, STEPPED. Knobs: RATE, WANDER."
+  },
+  {
+   "lib": "west",
+   "fn": "wavefolder",
+   "title": "WAVEFOLDER",
+   "args": [],
+   "about": "A folder on its own, for any signal: past 1 the peaks turn back, a new harmonic each turn. Jacks: IN, CV; OUT. Knobs: FOLD, DEPTH."
+  },
+  {
+   "lib": "west",
+   "fn": "balanced",
+   "title": "BALANCED MOD",
+   "args": [],
+   "about": "The balanced modulator: carrier times signal, so only their sum and difference are heard. Jacks: CARRIER, SIGNAL; OUT. Knobs: LEVEL."
+  },
+  {
+   "lib": "west",
+   "fn": "mix3",
+   "title": "MIXER",
+   "args": [],
+   "about": "Three signals, a level each: the preset mixer that ends most West Coast patches. Jacks: IN 1 to IN 3; OUT."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "functions281",
+   "title": "WEST 281 FUNCS",
+   "args": [],
+   "about": "The 281 quad function generator: four attack and decay generators, each fired by a pulse (the key until another is cabled). MODE 0 transient, 1 cycling, 2 sustained while the pulse is held. In pairs (1 and 2, 3 and 4) QUAD 2 and QUAD 4 at 1 fire the second as the first is half way up: cycling together, a quarter cycle apart. Jacks in: PULSE IN 1 to 4. Out: OUT 1 to 4 (0 to 1), PEAK 1 to 4 (a pulse at the top). Knobs: MODE, ATTACK and DECAY of each (seconds), QUAD 2, QUAD 4."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "envelope208",
+   "title": "WEST 208 ENV",
+   "args": [
+    0.005,
+    0.5
+   ],
+   "about": "The 208's envelope generator: up over ATTACK, down over DECAY, fired by the key or a pulse. MODE 0 transient, 1 cycling, 2 sustained while the pulse is held. Jacks in: PULSE IN 1. Out: OUT 1, PEAK 1. Knobs: MODE 1, ATTACK 1, DECAY 1."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "envelope280",
+   "title": "WEST 280 ENV",
+   "args": [
+    0.01,
+    0.3,
+    0.8
+   ],
+   "about": "The 280 envelope generator: ATTACK, SUSTAIN and DECAY. Up over ATTACK when a pulse comes, held at the top for as long as the pulse is and SUSTAIN seconds more, then down over DECAY. Fired by the key until another is cabled. Jacks in: PULSE IN. Out: OUT. Knobs: ATTACK, SUSTAIN, DECAY."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "pulser208",
+   "title": "WEST 208 PULSER",
+   "args": [
+    0.25
+   ],
+   "about": "The 208's pulser: a pulse every PERIOD seconds while MODE is 1 (cycling), or one PERIOD after a pulse or the key fires it at MODE 0. PULSE is the last tenth of each period, so a sequencer it moves plays its first stage first. RAMP falls across the period, 1 to 0. Jacks in: PULSE IN. Out: PULSE, RAMP. Knobs: MODE, PERIOD."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "seq245",
+   "title": "WEST 245 SEQ",
+   "args": [],
+   "about": "The 245 sequential voltage source: five stages, three rows of a knob a stage (A1 to C5, 0 to 1, or octaves into a PITCH). Each pulse at PULSE IN moves it on a stage (a 281 cycling, a pulser), RESET back to the first, STAGES how many it goes round. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, ROW C, STAGE 1 to STAGE 5 (a gate while each plays), PULSE OUT. Knobs: STAGES, A1 to C5."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "seq246",
+   "title": "WEST 246 SEQ",
+   "args": [],
+   "about": "The 246 sequential voltage source: sixteen stages, two rows (A1 to B16), moved on by a pulse as the 245 is. Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 16, PULSE OUT. Knobs: STAGES, A1 to B16."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "seq208",
+   "title": "WEST 208 SEQ",
+   "args": [],
+   "about": "The 208's sequential voltage source: five stages, two rows, moved on by a pulse (the 208's pulser). Jacks in: PULSE IN, RESET. Out: ROW A, ROW B, STAGE 1 to STAGE 5, PULSE OUT. Knobs: STAGES, A1 to B5."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "processor257",
+   "title": "WEST 257 PROCESS",
+   "args": [],
+   "about": "The 257 dual voltage processor: in each half two inputs scaled (a negative SCALE turns one over), an OFFSET added, and the sum slewed (RISE and FALL seconds a unit). OUT the voltage, INV it turned over (1 less it). Jacks in: IN 1A, IN 1B, IN 2A, IN 2B. Out: OUT 1, INV 1, OUT 2, INV 2. Knobs: SCALE 1A, SCALE 1B, OFFSET 1, RISE 1, FALL 1, and the same for 2."
+  },
+  {
+   "lib": "west200-control",
+   "fn": "cvmixer256",
+   "title": "WEST 256 CV MIX",
+   "args": [],
+   "about": "The 256 control voltage mixer: four voltages, a level each, and an OFFSET, added. Jacks in: IN 1 to IN 4. Out: OUT. Knobs: LEVEL 1 to LEVEL 4, OFFSET."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "functions248",
+   "title": "WEST 248 CURVES",
+   "args": [],
+   "about": "The 248 arbitrary function generator: sixteen stages, each a voltage (V1 to V16, 0 to 1 or octaves into a PITCH) and a time of its own (T1 to T16, from a thousandth of a second to a thousand: 0 is one second, 1 four, -1 a quarter). SLOPE 1 to 16 at 1 makes the voltage glide to the next stage's over the stage's time, at 0 it steps. STAGES is how many it goes round; ONCE at 1 stops it at the last, an envelope of any shape. START (the key until a pulse is cabled) goes to the first stage, ADVANCE on to the next, and STOP holds the time still while it is high. TIME CV hurries it, an octave a unit. Jacks in: START, ADVANCE, STOP, TIME CV. Out: OUT, STEPPED, PULSE (a pulse a stage), STAGE 1 to STAGE 16."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "complex261",
+   "title": "WEST 261 COMPLEX",
+   "args": [],
+   "about": "The 261 complex waveform generator: the 259's sister, its modulation oscillator an instrument of its own (its own PITCH and a WAVE from triangle to sawtooth) and its timbre in two halves. LOW ORDER folds the principal's sine gently, the second to the sixth harmonics; HIGH ORDER folds it hard, the ones above, and is laid over the first. WARP leans both, for the even ones. Jacks in: PITCH, MOD PITCH, FM CV, LOW CV, HIGH CV, WARP CV. Out: FINAL, SINE, MOD OUT. Knobs: FREQ, MOD FREQ, MOD WAVE, FM INDEX, LOW ORDER, HIGH ORDER, WARP."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "detectors230",
+   "title": "WEST 230 DETECT",
+   "args": [],
+   "about": "The 230 triple envelope detector: three sounds in, how loud each is out as a control voltage, and a pulse each time one passes a half. Jacks in: IN 1 to IN 3. Out: ENV 1 to ENV 3, PULSE 1 to PULSE 3. Knobs: SENS and DECAY (seconds from full to nothing) of each."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "comb295",
+   "title": "WEST 295 COMB",
+   "args": [],
+   "about": "The 295 ten channel comb filter: bands fixed in Hz where the ear tells sounds apart, 200, 350, 500, 700, 1000, 1400, 2000 and 3200, a low pass under 100 and a high pass over 7000 at its ends. Each has a level and an output of its own, before the level; ALL is the ten mixed. Jacks: IN; ALL, and an output a band. Knobs: a level a band."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "filters291",
+   "title": "WEST 291 PAIR",
+   "args": [],
+   "about": "The 291 dual voltage controlled filter, both its halves: each a state-variable filter at FREQ (Hz, moved in octaves by F CV), BANDWIDTH from narrow and ringing at 0 to wide at 1, MODE 0 a low pass, 1 a band pass, 2 a high pass. LINK sends the first's output into the second, a filter twice as steep. Jacks in: IN 1, F CV 1, IN 2, F CV 2. Out: OUT 1, OUT 2."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "interface227",
+   "title": "WEST 227 OUTPUTS",
+   "args": [],
+   "about": "The 227 system interface, where the cabinet's sounds end up: four inputs, a LEVEL each, BUS 0 to 1 moving each from bus A to bus B, a MASTER over both. A rack is one voice and leaves by one jack, so MIX is the two buses together. Jacks: IN 1 to IN 4; BUS A, BUS B, MIX. Knobs: LEVEL 1 to 4, BUS 1 to 4, MASTER."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "random208",
+   "title": "WEST 208 RANDOM",
+   "args": [],
+   "about": "The 208's random voltage source: a new level at each pulse (the key until the pulser is cabled), held until the next, and one that never stops wandering. Jacks in: PULSE IN. Out: RANDOM, WANDER. Knobs: SPREAD, RATE."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "detector208",
+   "title": "WEST 208 DETECT",
+   "args": [],
+   "about": "The 208's preamplifier, envelope detector and inverter. OUT is IN louder by SENS 1 and driven, ENV 1 its level, PULSE 1 a pulse as it passes a half; INVERTED is any voltage at INVERT turned over (1 less it). Jacks in: IN 1, INVERT. Out: OUT, ENV 1, PULSE 1, INVERTED. Knobs: SENS 1, DECAY 1."
+  },
+  {
+   "lib": "west200-generators",
+   "fn": "dodeca212",
+   "title": "WEST 212 DODECA",
+   "args": [],
+   "about": "The 212 dodecamodule: a dozen small modules on one panel, what a player needs beside a pair of oscillators. A preamplifier (its drive the detector's SENS) and envelope detector; white noise; a random voltage that wanders and one stored at each pulse; a balanced modulator; a filter; a mixer of three; three envelope generators; three low pass gates; and an output amplifier. (Its headset driver is left out: the machine's own output is the headset's.) Jacks in: IN 1 (the preamplifier), X and Y (the modulator), FILTER, F CV, PULSE IN 1 to 3 (the envelopes; the first stores the random voltage), G IN 1 to 3 and CV 1 to 3 (the gates), MIX 1 to 3. Out: PRE, ENV 1, PULSE 1, NOISE, WANDER, STORED, X BY Y, FILTERED, OUT 1 to 3 and PEAK 1 to 3 (the envelopes), G OUT 1 to 3, MIX."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "gates292",
+   "title": "WEST 292 GATES",
+   "args": [],
+   "about": "The 292 quad low pass gate: four lamps and their cells. A pulse into CV and the sound is struck, as a mallet strikes a wooden bar, and dies away over FALL ms however short the pulse. MODE 0 both (tone and level close together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open. Jacks in: IN 1 to IN 4, CV 1 to CV 4. Out: OUT 1 to OUT 4. Knobs: OFFSET, MODE and FALL of each."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "gates208",
+   "title": "WEST 208 GATES",
+   "args": [],
+   "about": "The 208's dual low pass gate: two of the 292's. Jacks in: IN 1, IN 2, CV 1, CV 2. Out: OUT 1, OUT 2. Knobs: OFFSET, MODE and FALL of each."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "filter291",
+   "title": "WEST 291 FILTER",
+   "args": [],
+   "about": "The 291 voltage controlled filter, a state-variable one: FREQUENCY in Hz, moved in octaves by FREQ CV, Q its sharpness (1 it rings). Its band pass is the one the panel is known for; LOW and HIGH come from the same circuit. Jacks in: IN, FREQ CV, Q CV. Out: BAND, LOW, HIGH. Knobs: FREQUENCY, Q."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "shifter285",
+   "title": "WEST 285 SHIFTER",
+   "args": [],
+   "about": "The 285 frequency shifter and balanced modulator. The shifter moves every partial of IN by SHIFT Hz, up at UP and down at DOWN, so a harmonic sound turns clangorous: two chains of all-passes a quarter cycle apart (90 degrees within 4, 60 Hz to 10 kHz) times a sine and a cosine at SHIFT. The balanced modulator is IN times CARRIER (the shifter's sine until another is cabled), both sidebands at once. Jacks in: IN, SHIFT CV (500 Hz a unit), CARRIER. Out: UP, DOWN, PRODUCT. Knobs: SHIFT (Hz)."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "spectral296",
+   "title": "WEST 296 BANDS",
+   "args": [],
+   "about": "The 296 programmable spectral processor: sixteen filters fixed in Hz, the first a low pass under 100 Hz, the last a high pass over 10 kHz, the rest bands between. Each band has a LEVEL (or a voltage at its CV, a vocoder's when an ENV of another drives it) and an envelope follower, ENV, its size as a control voltage. ODD sums bands 1, 3, 5 ..., EVEN bands 2, 4, 6 ...; OUT them all. Jacks in: IN, CV 1 to CV 16. Out: OUT, ODD, EVEN, ENV 1 to ENV 16. Knobs: LEVEL 1 to LEVEL 16."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "delay277",
+   "title": "WEST 277 DELAY",
+   "args": [],
+   "about": "The 277 signal delay. A voice keeps no delay lines, so the repeats are the machine's BBD insert, a bucket brigade put on the rack's track after OUT when the 277 is made; here is what is sent to it. Jacks: IN; OUT. Knobs: LEVEL."
+  },
+  {
+   "lib": "west200-shapers",
+   "fn": "mixer207",
+   "title": "WEST 207 MIXER",
+   "args": [],
+   "about": "The 207 mixer and reverberation: four inputs, a level each, OUT the whole. Its springs are the machine's SPRING insert, put on the rack's track after OUT when the 207 is made. Jacks: IN 1 to IN 4; OUT. Knobs: LEVEL 1 to LEVEL 4."
+  },
+  {
+   "lib": "west200",
+   "fn": "osc258",
+   "title": "WEST 258 DUAL",
+   "args": [],
+   "about": "The 258 dual oscillator: two oscillators at FREQ A and FREQ B times the key. A's SHAPE turns its wave from a sine to a sawtooth, B's from a sine to a square. Jacks in: PITCH A, PITCH B (octaves), FM A, FM B (through zero), SHAPE A, SHAPE B (added to the knobs). Out: OUT A, OUT B. Knobs: FREQ A, FREQ B, SHAPE A, SHAPE B."
+  },
+  {
+   "lib": "west200",
+   "fn": "complex259",
+   "title": "WEST 259 COMPLEX",
+   "args": [],
+   "about": "The 259 complex waveform generator: a modulation oscillator at MOD FREQ times the key pushes the principal one's frequency through zero (FM INDEX) and its level (AM INDEX). The principal's sine is folded by the timbre section: TIMBRE how far, SYMMETRY which way it leans, ORDER folding the fold again. Jacks in: PITCH (both, octaves), FM CV, AM CV, TIMBRE CV, SYM CV. Out: FINAL (folded), SINE, MOD SAW, MOD SQR, MOD TRI. Knobs: MOD FREQ, FM INDEX, FREQ, AM INDEX, TIMBRE, SYMMETRY, ORDER, DRIFT (cents, 0.7 as made: how far the principal wanders, as an old one does)."
+  },
+  {
+   "lib": "west200",
+   "fn": "complex208",
+   "title": "WEST 208 COMPLEX",
+   "args": [],
+   "about": "The 208's complex oscillator, the suitcase instrument's voice: the 259's two oscillators and its timbre section on one panel. Jacks and knobs as the 259's."
+  },
+  {
+   "lib": "west200",
+   "fn": "uncertainty266",
+   "title": "WEST 266 RANDOM",
+   "args": [],
+   "about": "The 266 source of uncertainty. NOISE, white. FLUCT 1 and FLUCT 2 wander smoothly, a new aim RATE 1 and RATE 2 times a second. At each pulse (its own CLOCK, or PULSE IN): STORED, a new random level spread by SPREAD (0 all at the middle, 1 anywhere); QUANTISED, one of STATES levels; HELD, SAMPLE IN as it was (FLUCT 1 at first). Each control voltage stays 0 to 1. Jacks in: PULSE IN, SAMPLE IN. Out: NOISE, FLUCT 1, FLUCT 2, STORED, QUANTISED, HELD, PULSE OUT. Knobs: LEVEL, RATE 1, RATE 2, CLOCK (Hz), SPREAD, STATES."
+  },
+  {
+   "lib": "west200",
+   "fn": "keys218",
+   "title": "WEST 218 KEYS",
+   "args": [],
+   "about": "The 218 touch keyboard as a source of three voltages. The oscillators follow the key already, so PITCH carries TRANSPOSE (octaves); PRESSURE is how hard the key was struck, held while it is down; PULSE fires as it is touched, a few ms long; GATE is held while it is. Jacks: PITCH, PRESSURE, PULSE, GATE. Knobs: TRANSPOSE."
+  }
+ ],
+ "libs": {
+  "broadcast": "broadcast.spl",
+  "controls": "controls.spl",
+  "course": "course.spl",
+  "cube-frames": "cube-frames.spl",
+  "cube-harmony": "cube-harmony.spl",
+  "cube-paths": "cube-paths.spl",
+  "cube-rhythm": "cube-rhythm.spl",
+  "cube": "cube.spl",
+  "effects": "effects.spl",
+  "euclid": "euclid.spl",
+  "faces": "faces.spl",
+  "fm": "fm.spl",
+  "genre-ears": "genre-ears.spl",
+  "genre-room": "genre-room.spl",
+  "genres": "genres.spl",
+  "gm-bank-ext": "gm-bank-ext.spl",
+  "gm-bank": "gm-bank.spl",
+  "grooves": "grooves.spl",
+  "instrument": "instrument.spl",
+  "intervals": "intervals.spl",
+  "lesson": "lesson.spl",
+  "lists": "lists.spl",
+  "mangles": "mangles.spl",
+  "cabinet-control": "modular/cabinet-control.spl",
+  "cabinet-filters": "modular/cabinet-filters.spl",
+  "cabinet-sequence": "modular/cabinet-sequence.spl",
+  "cabinet-systems": "modular/cabinet-systems.spl",
+  "cabinet": "modular/cabinet.spl",
+  "east": "modular/east.spl",
+  "racks": "modular/racks.spl",
+  "sideband": "modular/sideband.spl",
+  "west": "modular/west.spl",
+  "west200-cabinet": "modular/west200-cabinet.spl",
+  "west200-control": "modular/west200-control.spl",
+  "west200-generators": "modular/west200-generators.spl",
+  "west200-shapers": "modular/west200-shapers.spl",
+  "west200": "modular/west200.spl",
+  "motif-ops": "motif-ops.spl",
+  "motif-pitch": "motif-pitch.spl",
+  "motif-scale": "motif-scale.spl",
+  "motif-time": "motif-time.spl",
+  "music": "music.spl",
+  "neon": "neon.spl",
+  "notes": "notes.spl",
+  "palettes": "palettes.spl",
+  "panels": "panels.spl",
+  "parts": "parts.spl",
+  "pitch": "pitch.spl",
+  "presets": "presets.spl",
+  "pro-compose": "pro-compose.spl",
+  "rhythm": "rhythm.spl",
+  "river-form": "river-form.spl",
+  "room": "room.spl",
+  "sdk": "sdk.spl",
+  "songs": "songs.spl",
+  "step-compose": "step-compose.spl",
+  "studio": "studio.spl",
+  "studios": "studios.spl",
+  "theory-tables": "theory-tables.spl",
+  "theory": "theory.spl",
+  "transform-lanes": "transform-lanes.spl",
+  "ui-browser": "ui-browser.spl",
+  "ui-desk-final": "ui-desk-final.spl",
+  "ui-desk-strips": "ui-desk-strips.spl",
+  "ui-desk": "ui-desk.spl",
+  "ui-editor-docks": "ui-editor-docks.spl",
+  "ui-editor-grid": "ui-editor-grid.spl",
+  "ui-editor": "ui-editor.spl",
+  "ui-helpers-a": "ui-helpers-a.spl",
+  "ui-helpers-b": "ui-helpers-b.spl",
+  "ui-home": "ui-home.spl",
+  "ui-icons": "ui-icons.spl",
+  "ui-modals-a": "ui-modals-a.spl",
+  "ui-modals-b": "ui-modals-b.spl",
+  "ui-modals-c": "ui-modals-c.spl",
+  "ui-modals-d": "ui-modals-d.spl",
+  "ui-modals-e": "ui-modals-e.spl",
+  "ui-modals-hub": "ui-modals-hub.spl",
+  "ui-prim": "ui-prim.spl",
+  "ui-sound-drums": "ui-sound-drums.spl",
+  "ui-sound-src": "ui-sound-src.spl",
+  "ui-timeline": "ui-timeline.spl",
+  "ui-tl-head": "ui-tl-head.spl",
+  "ui-tl-top": "ui-tl-top.spl",
+  "ui-tl-video": "ui-tl-video.spl",
+  "ui-track-mix": "ui-track-mix.spl",
+  "ui-track-sound": "ui-track-sound.spl",
+  "universal-gm": "universal-gm.spl",
+  "writing": "writing.spl"
+ }
+}

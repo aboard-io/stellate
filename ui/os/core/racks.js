@@ -74,6 +74,50 @@ const lookOf = (g, style) => { const ls = (g && g.looks) || [], st = style || (l
   const mine = ls.filter(l => !st || l.style === st), pick = mine.find(l => l.name === (g && g.look)) || mine[0];
   return pick || LOOK_BASE[st] || { name: '', style: st }; };
 
+// ======================================================================= a knob in its own units
+// A node's setting has the node's reach (a sum's is anything at all); a faceplate's knob has the module's: seconds from a
+// millisecond to ten, a filter's cutoff in harmonics of the key, a sequencer's stage in semitones. What the knob is
+// follows from its name on the panel and the setting under it. SCALE: what is shown is the number times it. KIND: a
+// knob; a slider where the eye compares (stages, bands, a mixer's levels, an envelope's times); a switch of two; a
+// choice of a few named places. The reach is widened to hold a number the patch already has.
+/** @typedef {{ kind: 'knob' | 'slider' | 'switch' | 'choice', min: number, max: number, step: number, scale: number, curve: 'lin' | 'log' | 'time', unit: string, names?: string[] }} Dial */
+const dial = (/** @type {RackKnob} */ k, /** @type {string} */ type, moduleName = '') => {
+  const n = k.name, v = k.value, M0 = moduleName, seq = /^(960|245|246|208 SEQ)/.test(M0);
+  /** @type {(o: Partial<Dial>) => Dial} */
+  const as = o => { const d = Object.assign({ kind: 'knob', min: 0, max: 1, step: 0.01, scale: 1, curve: 'lin', unit: '' }, o), s = v * d.scale;
+    if (d.kind === 'knob' || d.kind === 'slider') { if (s > d.max) d.max = Math.ceil(s); if (s < d.min) d.min = d.curve === 'log' ? s : Math.floor(s); } return /** @type {Dial} */ (d); };
+  const secs = (/** @type {number} */ scale) => as({ kind: 'slider', min: 1, max: 10000, step: 1, scale, curve: 'log', unit: 'ms' });
+  const pct = (o = {}) => as({ max: 100, step: 1, scale: 100, unit: '%', ...o });
+  if (k.param === 'mode' || n === 'CYCLE') return as({ kind: 'choice', max: 2, step: 1, names: type === 'FUNC' ? ['ONCE', 'CYCLE', 'HOLD'] : type === 'LPG' ? ['BOTH', 'GATE', 'TONE'] : ['LOW', 'BAND', 'HIGH'] });
+  if (/^(PLAY|SLOPE) \d+$|^(PARALLEL|SERIES|ONCE|LINK|RUN)$|^FROM \d$|^E\d TO V\d$|^QUAD \d$/.test(n)) return as({ kind: 'switch', step: 1 });
+  if (n === 'STAGES' || n === 'STATES') return as({ min: n === 'STATES' ? 2 : 1, max: type === 'STEPS' ? (/962/.test(M0) ? 3 : 16) : /^(245|208)/.test(M0) ? 5 : 16, step: 1 });
+  if (seq && /^[ABC]\d+$/.test(n)) return as({ kind: 'slider', min: /^960/.test(M0) ? -24 : 0, max: 24, step: 1, scale: 12, unit: 'st' });
+  if (/^248/.test(M0) && /^V\d+$/.test(n)) return as({ kind: 'slider', min: -24, max: 24, step: 1, scale: 12, unit: 'st' });
+  if (/^248/.test(M0) && /^T\d+$/.test(n)) return as({ kind: 'slider', min: -5, max: 5, step: 0.01 }); // (powers of four of a second)
+  if (/^984/.test(M0)) return pct();
+  if (/^\d+$/.test(n) || /^(LEVEL( \d+)?|LOW|MID|HIGH|AIR|OUTPUT|MASTER|BUS \d)$/.test(n)) return pct({ kind: 'slider' });
+  if (n === 'TIMING') return as({ min: -2, max: 2 });
+  if (n === 'TRANSPOSE') return as({ min: -24, max: 24, step: 1, scale: 12, unit: 'st' });
+  if (type === 'HERTZ' || type === 'LFO' && k.param === 'hz') return /^(RATE|CLOCK)$/.test(n) ? as({ min: 0.05, max: 50, step: 0.01, curve: 'log', unit: 'Hz' }) : as({ min: 20, max: 16000, step: 1, curve: 'log', unit: 'Hz' });
+  if (type === 'DRIFT' || n === 'RATE') return as({ min: 0.05, max: 20, step: 0.01, curve: 'log', unit: 'Hz' });
+  if (n === 'SHIFT') return as({ max: 2000, step: 0.1, curve: 'time', unit: 'Hz' });
+  if (n === 'RANGE') return /^956/.test(M0) ? as({ max: 4, unit: 'oct' }) : /^1630/.test(M0) ? as({ min: 0.01, max: 10, curve: 'log', unit: 'x' }) : /^921/.test(M0) ? as({ min: 0.125, max: 8, step: 0.005, curve: 'log', unit: 'x' }) : as({ max: 100, step: 1 });
+  if (/^92\d/.test(M0) && n === 'FREQUENCY' || n === 'FINE') return as({ min: -12, max: 12, scale: 12, unit: 'st' });
+  if (/^(FREQ( [AB])?|MOD FREQ|TUNE|RATIO|MOD RATIO)$/.test(n)) return as({ min: 0.0625, max: 16, step: 0.005, curve: 'log', unit: 'x' });
+  if (/^904C/.test(M0) && n !== 'CV AMT' || /^CUTOFF$|^COLOR$/.test(n)) return as({ max: 40, curve: 'time', unit: 'x' });
+  if (/AMT$|^ENV MOD$|^ACCENT$|^(ENV|MOD)$/.test(n) && type !== 'VCO') return as({ max: 48, step: 0.1 });
+  if (n === 'WIDTH') return pct({ min: 2, max: 98 });
+  if (n === 'DRIFT') return as({ max: 20, step: 0.1, unit: 'ct' });
+  if (type === 'FUNC' && (k.param === 'rise' || k.param === 'fall') || type === 'SLEW') return secs(1000);
+  if (/^(ATTACK|DECAY|RELEASE|RISE|FALL( \w+)?|SLEW|LAG|RESPONSE)$/.test(n) && type !== 'MIX') return secs(1);
+  if (/^E SUS$|^SUSTAIN$/.test(n)) return pct({ kind: 'slider' });
+  if (/^(SCALE \w+|OFFSET( \d)?|SYMMETRY|WARP|AMOUNT)$/.test(n) && Math.abs(v) <= 2) return pct({ min: -100, max: /^SCALE/.test(n) ? 200 : 100 });
+  if (n === 'DRIVE' || /^SENS|^GAIN$|^EDGE$/.test(n)) return as({ min: n === 'DRIVE' ? 0.1 : 0, max: n === 'EDGE' ? 100 : 8, step: 0.05, curve: 'time', unit: 'x' });
+  if (/INDEX$|^FM (AMT|DEPTH)$|^FOLD$|^TIMBRE$|^DEPTH$/.test(n)) return pct({ max: 200, curve: 'time' });
+  if (k.max - k.min <= 2) return pct({ min: k.min * 100, max: k.max * 100 });
+  return Math.abs(v) > 2 ? as({ max: Math.abs(v) * 2, step: 0.1 }) : pct();
+};
+
 // ======================================================================= its edits, each on the graph it is given
 // {hz: "FM", depth: "LEVEL"}: names by what they name (scripts from before maps wrote "hz=FM,depth=LEVEL")
 const namedPairs = (/** @type {unknown} */ spec) => /** @type {[string, string][]} */ (spec && typeof spec === 'object' ? Object.entries(spec).map(([k, v]) => [k, String(v ?? '').trim()])
@@ -110,12 +154,12 @@ const wire = (g, NTs, a) => { const t = /** @type {MicroNode} */ (nodeOf(g, a.to
 const unwire = (g, NTs, a) => { const t = nodeOf(g, a.to), nm = t ? (NTs[t.type].ins[a.in] || [])[0] : ''; g.wires = g.wires.filter(w => !(w.to === a.to && (w.in === a.in || w.in === nm))); };
 /** a module and every cable of it out of the rack @param {MicroGraph} g @param {string} name */
 const removeModule = (g, name) => { const ids = new Set(g.nodes.filter(n => n.mod === name).map(n => n.id)); g.nodes = g.nodes.filter(n => !ids.has(n.id)); g.wires = g.wires.filter(w => !ids.has(w.from) && !ids.has(w.to)); return ids.size > 0; };
-/** a module set down on ROW (1 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
+/** a module set down on ROW (0 the top) before the module BEFORE, or at the row's end @param {MicroGraph} g @param {string} name @param {number} row @param {string} [before] */
 const moveModule = (g, name, row, before) => {
   const mine = g.nodes.filter(n => n.mod === name); if (!mine.length || before === name) return false;
-  for (const n of mine) { if (row > 1) n.row = Math.min(32, row); else delete n.row; }
+  for (const n of mine) { if (row > 0) n.row = Math.min(32, row); else delete n.row; }
   const rest = g.nodes.filter(n => n.mod !== name); let at = before ? rest.findIndex(n => n.mod === before) : -1;
-  if (at < 0) { at = rest.length; for (let i = rest.length; i-- > 0;) if (rest[i].mod && (rest[i].row || 1) === row) { at = i + 1; break; } }
+  if (at < 0) { at = rest.length; for (let i = rest.length; i-- > 0;) if (rest[i].mod && (rest[i].row || 0) === row) { at = i + 1; break; } }
   g.nodes = rest.slice(0, at).concat(mine, rest.slice(at)); return true;
 };
 
@@ -208,7 +252,7 @@ const addModule = async (g, def, row, lib) => {
   const have = new Set(g.nodes.map(n => n.mod)), base = def.title.replace(/^(CABINET|WEST(?= \d{3} ))\s+/, '').slice(0, 16); let name = base;
   for (let k = 2; have.has(name); ++k) name = base.slice(0, 16 - String(k).length - 1) + ' ' + k;
   const g2 = clone(g), style = /^west/.test(def.lib) ? 'west' : 'east', want = '[' + (def.args || []).join(', ') + ']';
-  const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row || 1) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
+  const r = await run('use ' + JSON.stringify(def.lib) + '\nlet r = {name: "", x: 200, row: ' + (row | 0) + ', style: ' + JSON.stringify(style) + ', role: "", keys: "in", out: "out"}\nlet a = ' + want + '\n' +
     def.fn + '(r, ' + JSON.stringify(name) + (def.args || []).map((/** @type {any} */ _, /** @type {number} */ i) => ', a[' + i + ']').join('') + ')\n', { lib, graph: g2 });
   return r.ok ? { ok: true, graph: r.built[0].graph, name, inserts: r.built[0].inserts } : { ok: false, error: r.error };
 };
@@ -258,5 +302,5 @@ const editOps = (song, at, g, o = {}) => {
   return { error: '', ops, entry: e };
 };
 
-window.S88Racks = { rackOf, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
+window.S88Racks = { rackOf, dial, lookParse, lookOf, namedPairs, faceNames, newId, add, addLook, remove, param, wire, unwire, removeModule, moveModule, blank, entry, print, run, addModule, mountOps, rackAt, editOps };
 })();

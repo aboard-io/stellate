@@ -2821,7 +2821,7 @@ window.S88App.splMetadata = {
   "racks/west-cabinet": {
     "icon": "studioWest",
     "title": "West Cabinet",
-    "about": "Twenty cream panels patched to play by themselves from one held key."
+    "about": "Twenty-seven cream panels patched to play by themselves from one held key."
   },
   "racks/west-coast": {
     "icon": "studioWest",

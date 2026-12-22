@@ -4417,7 +4417,7 @@
    "id": "241eff5715",
    "text": "WEST 200: ",
    "at": [
-    "racks/west-200:83 say"
+    "racks/west-200:85 say"
    ]
   },
   {
@@ -16930,14 +16930,6 @@
    ]
   },
   {
-   "id": "8d6bcde832",
-   "text": "Twenty cream panels patched to play by themselves from one held key.",
-   "at": [
-    "racks/west-cabinet:11 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "8d7acaef79",
    "text": "Choose ACID BOX.",
    "at": [
@@ -19871,7 +19863,7 @@
     "racks/cabinet-35:42 say",
     "racks/cabinet-55:47 say",
     "racks/east-coast:46 say",
-    "racks/west-200:83 say",
+    "racks/west-200:85 say",
     "racks/west-208:54 say",
     "racks/west-cabinet:68 say",
     "racks/west-coast:33 say",
@@ -22922,7 +22914,7 @@
     "racks/cabinet-35:42 say",
     "racks/cabinet-55:47 say",
     "racks/east-coast:46 say",
-    "racks/west-200:83 say",
+    "racks/west-200:85 say",
     "racks/west-208:54 say",
     "racks/west-cabinet:68 say",
     "racks/west-coast:33 say",
@@ -22983,6 +22975,14 @@
    "text": "Try an odd number of rays. Increase the weight of radius to slow the tips.",
    "at": [
     "wipes/333-starburst:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "c0026a6fdf",
+   "text": "Twenty-seven cream panels patched to play by themselves from one held key.",
+   "at": [
+    "racks/west-cabinet:11 @about"
    ],
    "max": 180
   },

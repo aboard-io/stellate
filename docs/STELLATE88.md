@@ -7381,6 +7381,8 @@ time, as a voice's machine runs, they play as on the whole block.
 | BSH d a b imm | 6 | a held when the trigger rises over a half | the held, the last trigger | trigger |
 | BSLEW d a b | 6 | a followed no faster than K b+1 up, K b+2 down, a sample | value, up, down | |
 | BQUANT d a imm | 8 | a pitch in octaves to the nearest note of a scale | | a bit a semitone above the key + 4096 key; no bits: the song's (`Machine::setScale`) |
+| BSTEP d a b imm | 10 | a sequencer of up to sixteen stages: the stage it is on plus how far through it, 0..1. It moves on at a stages a sample, slower or faster by 2^(TIMING x the stage's own K), and at each pulse; reset goes to the first; a stage whose bit is out of PLAY is skipped | phase, stage, last pulse, last reset, the stage its pace is for, pace, PLAY's bits, TIMING, a K a stage | pulse + 16 reset + 256 (stages - 1) + 4096 once and stop |
+| BPICK d a imm | 3 | a knob a stage: K b + the stage BSTEP gives, or gliding to the next one; or a gate, 1 on one stage; or a clock, 1 in the first half of each | a K a stage | stages - 1, + 16 gliding; 32 + the stage for its gate; 48 the clock |
 | BCMP d a b mode | 2 | Compare each pair of samples with the same modes as KCMP. | | |
 | BAND BOR BGT d a b | 2 | 1 where a and b, a or b are over a half; where a > b | | |
 | BDRIFT d b | 8 | a slow random wander, -1..1: a new aim every K b+4 samples, smoothed; seeded apart in each voice (`Machine::setVoice`) | generator, countdown (-1 at first), aim, value, samples, smoothing | |
@@ -7389,7 +7391,8 @@ Their nodes (`S88Micro.NODES`, so the board and THE BLOCKS have them): **VCO** (
 pulse, tri out, an instruction for each one cabled, in step), **LADDER** (in, hz, res; drive), **FOLD** (in, fold; bias),
 **LPG** (in, ctl; mode, attack and fall in ms, hz, range), **FUNC** (trig, rise, fall in seconds; mode, shape), **SH** (in,
 trig), **SLEW** (in; up, down), **QUANT** (in; scale, key), **AND**, **OR**, **GREATER** (a, b) and **DRIFT** (rate, depth).
-Their signal inputs take a control too. A time is real time at 48 kHz whatever the rate (as FOLLOW's), so in a voice
+The sequencers are **STEPS** (hz, pulse, reset; at, v; a K a stage, which TIMING reads as octaves of pace), **ROW** (at; v, glide; a value a stage) and
+**STAGE** (at; a gate on one stage). Their signal inputs take a control too. A time is real time at 48 kHz whatever the rate (as FOLLOW's), so in a voice
 design run LIVE (section 52) an envelope lasts as long at any pitch, while a Hz there is a harmonic: a VCO at HZ 1 is
 the note. A voice's machine starts afresh at each note, so a NUMBER 1 into FUNC's TRIG fires it at the note's start.
 Tests: tests/racks.test.mjs (ctest s88racks: each as it should sound; the engine against the core to the bit, the
@@ -8054,7 +8057,7 @@ prices measured), tests/micro.test.mjs (the core's round trip, CONV and partitio
 **49.7 THE CABINET MODULES: the big East Coast modular as a rack** (2026-12-15). Three libraries beside `east.spl`,
 `ui/spl/libraries/modular/cabinet.spl` (with `cabinet-filters.spl` and `cabinet-control.spl`, each under 20,000
 characters), build the numbered panels of the big walnut-cabinet modular from the blocks, each marked `# @module` in
-ADD MODULE. `ui/spl/racks/cabinet-55.spl` is a cabinet of 32 of them, patched: a 960 row into a 921A driver and three 921Bs, through a 904C coupled band, a 911
+ADD MODULE. `ui/spl/racks/cabinet-55.spl` is a cabinet of 40 of them (docs/RACKS.md has every panel), patched: a 960 row into a 921A driver and three 921Bs, through a 904C coupled band, a 911
 and a 902, the 914 and the 905. The modules:
 
 - 921 VCO (RANGE, FREQUENCY; FREQ 1, FREQ 2 in octaves; LIN FM through zero, SYNC hard, WIDTH; SINE as the triangle
@@ -8107,7 +8110,7 @@ a third 911, a second 902, a second multiple, the 905 and the 956. `cabinet55(r,
 962, the 961, the 984, the 914 and the 912. Its helpers: `unpatch(jack)`, `cabnode(module, part)` (a module's node by
 name, to set a knob), `seqrow(row, tune)` (a 960 row's eight knobs) and `ladderalone(c, cutoff, regen)` (the 904A
 out of the coupler). Which modules each cabinet held follows the catalogues as remembered, not checked against one. Each
-cabinet's rows are the rack's rows (`row`, 49.9): the 15 in two, the 35 and the 55 in three, so the RACK view draws
+cabinet's rows are the rack's rows (`row`, 49.9): the 15 in two, the 35 in three, the 55 in four, so the RACK view draws
 them as the cabinet stood. The studio's tile is `studioCabinet`, a black cabinet of two rows with a cable across.
 
 Racks, each run from an empty machine (node tools/spl.js ui/spl/racks/NAME.spl): `cabinet-15`, `cabinet-35` and
@@ -8471,6 +8474,12 @@ LO-RES; `op.live { k }`, offered only for a set printed from a design with no DE
 tests/voice.test.mjs (the engine, through the wasm: LIVE at rest as its print, correlation over 0.98 and the level
 within a quarter; NOISE inside new every cycle where the print repeats; a design with a line plays its print),
 tests/ui/design.js (LIVE offered for ORGAN's set, on, valid, drawn on SOUND with the lints, off; none for a ROM set).
+
+A held note takes an edit that changes only numbers (2026-12-22): `Machine::retune` puts the new program's values in the
+running one, at the next block, when the two have the same instructions and registers. So that turning one knob to
+another's value does not make a different program, each knob on a rack's faceplate keeps a register of its own (`compile`
+in micro.js; shared as before when a program would go over its 256). An edit that changes the program itself, a cable
+say, is heard from the next note.
 
 ## 53. SPL, the Stellate Programming Language (2026-12-11, roadmap 5)
 
