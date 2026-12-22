@@ -25,6 +25,7 @@ std::vector<s88::MidiEvent> midi;
 std::string result;
 int maxBlock = 128;
 std::vector<int32_t> moutData; // (MIDI out, section 60: s88_midi_out)
+std::vector<float> stems;      // (an export's: s88_stems)
 } // namespace
 
 // Make the engine at the audio's rate, for blocks of up to block frames
@@ -111,6 +112,16 @@ S88_API void s88_host_clock(int valid, int playing, double bpm, double pos16) {
     if (valid) studio->engine().setHostClock(playing != 0, bpm, pos16);
     else studio->engine().clearHostClock();
 }
+// STEMS, for an export (ui/export-core.js): on, each block also leaves Engine::stemCount pairs of planar channels of
+// `block` frames each: the tracks, the GROUPs, the sends' returns, the mix before the master. Returns the buffer (0: off)
+S88_API float* s88_stems(int on) {
+    if (!studio) return nullptr;
+    stems.assign(on ? size_t(s88::Engine::stemCount) * 2 * size_t(maxBlock) : 0, 0.f);
+    studio->engine().setStems(on ? stems.data() : nullptr, maxBlock);
+    return on ? stems.data() : nullptr;
+}
+// how the pairs are laid out: 0 the tracks, 1 the GROUPs, 2 the sends, 3 the frames of a block
+S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numGroups : k == 2 ? s88::numFx : maxBlock; }
 // The input for the next block (the browser's microphone, section 44): the worklet writes n frames here and says on
 S88_API float* s88_in_left() { return inL.data(); }
 S88_API float* s88_in_right() { return inR.data(); }

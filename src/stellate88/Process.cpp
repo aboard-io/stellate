@@ -974,6 +974,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     for (int t = 0; t < numTracks; ++t) {
         float* oL = trackOuts != nullptr ? trackOuts[t * 2] : nullptr;
         float* oR = trackOuts != nullptr ? trackOuts[t * 2 + 1] : nullptr;
+        if (stemBuf != nullptr && !oL && !oR) { oL = stem(t, 0, n); oR = stem(t, 1, n); }
         if (t >= S.nTracks) { if (oL) std::fill_n(oL, n, 0.f); if (oR) std::fill_n(oR, n, 0.f); continue; }
         const Track& tr = S.tracks[size_t(t)];
         const TrackRt& rt = trk[size_t(t)];
@@ -1027,6 +1028,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // ---- the SUBMIX chips (4 Submix Chips + dedicated DSP-88 cards, acyclic cascade, audio tap back to Neural9)
     for (int g = 0; g < numGroups; ++g) {
         if (g >= S.nGroups) {
+            for (int ch = 0; ch < 2; ++ch) if (float* o = stem(numTracks + g, ch, n)) std::fill_n(o, n, 0.f);
             groupStrips[g].reset();
             st.mix.groupGr[g] = 0;
             if (!subTapBuf.empty()) std::fill_n(&subTapBuf[size_t(g * maxBlock)], n, 0.f);
@@ -1075,7 +1077,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const bool cascade = G.out > g + 1 && G.out <= S.nGroups;
         float* destL = cascade ? &groupBuf[size_t((G.out - 1) * 2 * maxBlock)] : mainL;
         float* destR = cascade ? (destL + maxBlock) : mainR;
-        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, nullptr, nullptr, n, sr, G.sendPre, color, false);
+        groupStrips[g].process(gL, gR, G.level, G.pan, G.mute != 0, gs, destL, destR, sl, sr2, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false);
         groupPeaks[g] = std::max(groupPeaks[g], groupStrips[g].peak);
     }
     if (pdc.on) // (PDC: a GROUP's tracks' sends, as late as the GROUP's strip, into the sends)
@@ -1128,6 +1130,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     for (int k = 0; k < numFx; ++k) {
         const FxSlot& slot = S.fx[size_t(k)];
+        float* const stL = stem(numTracks + numGroups + k, 0, n);
+        float* const stR = stem(numTracks + numGroups + k, 1, n);
+        if (!ran[k] && stL != nullptr) { std::fill_n(stL, n, 0.f); std::fill_n(stR, n, 0.f); }
         if (!ran[k]) { retPrev[k] = slot.ret / 100 * float(RETURN_GAIN); feedPrev[k] = feedNow[k] / 100; continue; }
         const float* fl = &fxOut[size_t(k * 2 * maxBlock)];
         const float* fr = fl + maxBlock;
@@ -1136,6 +1141,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) {
             const float gi = g0 + dg * float(i + 1);
             const float l = fl[i] * gi, r = fr[i] * gi;
+            if (stL != nullptr) { stL[i] = l; stR[i] = r; }
             mainL[i] += color ? consoleColor::encode(l, color[i]) : l;
             mainR[i] += color ? consoleColor::encode(r, color[i]) : r;
         }
@@ -1197,6 +1203,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts.data(), std::min(maxInserts, S.loss[k].nInserts), lossIns[k], S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
         lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
+    if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)
     const float mg = S.master / 100 * float(MASTER_GAIN), mg0 = masterPrev < 0 ? mg : masterPrev, dm = (mg - mg0) / float(n); // (a ramp glides across the block)
     masterPrev = mg;
     for (int i = 0; i < n; ++i) { const float g = mg0 + dm * float(i + 1); mainL[i] *= g; mainR[i] *= g; }

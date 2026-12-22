@@ -8660,6 +8660,8 @@ async function dispatchAction(act, ev, el) {
       }).catch(err => showS88Toast('Share URL failed: ' + (err && err.message || err)));
       return;
     }
+    case 'open_export': return window.S88ExportPage.open();
+    case 'close_export': return window.S88ExportPage.close();
     case 'export_song_json': {
       const cur = song();
       if (!cur) return;
@@ -19746,6 +19748,7 @@ const OVERLAYS = {
   scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
   cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
   floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
+  export: [() => window.S88ExportPage.isOpen(), { do: 'open_export' }, { do: 'close_export' }],
 };
 
 // a part of a source file by its kind and name (its line moves as the file is edited); :2 the second of a name
@@ -20328,6 +20331,7 @@ function buildRawMenuTree(act) {
         go('As a picture', { do: 'open_floppy' }),
         go('As a link (copied)', { do: 'share_song_url' }),
       ] },
+      go('Export: sound, stems, MIDI', { do: 'open_export' }),
       { label: 'Compose', children: [
         { label: 'Step by step, from a genre', onSelect: () => openGuide() },
         { label: 'From a motif', onSelect: () => openPro() },
@@ -22480,6 +22484,6 @@ window.S88Abc.onStyle = css => {
   st.textContent = css;
   document.head.appendChild(st);
 };
-window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast };
+window.S88SplHome = { render: scheduleRender, ui, openGuide, openTransforms, toast: showToast, automation: { eval: evalAutoLane, params: AUTO_PARAMS, engineParam: findEngineParamIdx } };
 boot();
 })();

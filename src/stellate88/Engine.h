@@ -325,6 +325,11 @@ public:
     // perform ramps and the stutter report the values they set: the message thread takes them for the song and the host
     bool takeParam(int i, float& v);
     void setHostClock(bool playing, double bpm, double pos16); // call before process() each block
+    // ---- STEMS (docs/machine/export.md): while buf is set, each block of up to `stride` frames also leaves, as pairs of
+    // planar channels: every track after its fader, every GROUP after its own, each send's return, and last the mix before
+    // the master's fader and section. nullptr: none (as always while playing live)
+    static constexpr int stemCount = numTracks + numGroups + numFx + 1;
+    void setStems(float* buf, int stride) { stemBuf = stride > 0 ? buf : nullptr; stemStride = stride; }
     void clearHostClock() { host.valid = false; }
     // ---- MIDI out (section 60, MidiOut.cpp): what the tracks play, as they play it (after the mangles, the chords and
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
@@ -694,6 +699,9 @@ private:
     int padSplit[numTracks] = {}, padKeyMask[numTracks] = {}, trackKeyMask = 0;
     float* voiceOut = nullptr;                 // where a voice plays (nullptr: its track)
     bool monitorMono = false;
+    float* stemBuf = nullptr; // (STEMS: the caller's)
+    int stemStride = 0;
+    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; before each GROUP's strip; a GROUP's
     // tracks' sends (they leave before the GROUP's own latency); each keyed slot's KEY (track t: [t], GROUP g:

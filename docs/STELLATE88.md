@@ -121,6 +121,7 @@ Sections with a number of their own are listed in order. Each links to the page 
 | [Video](machine/video.md) | the VSE-88, karaoke, Paint and Motion |
 | [The band and its genres](machine/composer.md) | the composer, casting, presets, the library |
 | [Recording, MIDI and the looper](machine/recording.md) | sound and signals in and out |
+| [Export](machine/export.md) | the song as sound files, stems and MIDI |
 | [SPL](machine/spl.md) | the language, the console, courses |
 | [The screens and the hosts](machine/screens.md) | the full machine's pages, the plugin, the native app |
 
