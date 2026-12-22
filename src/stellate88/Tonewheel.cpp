@@ -84,7 +84,7 @@ void control(Mem m, const Ctl& c, bool first) {
     { const double wv = 2 * PI * 800 / sr, cw = s88m::cos(wv), a = s88m::sin(wv) / 1.4142; S.xh.set((1 + cw) / 2, -(1 + cw), (1 + cw) / 2, 1 + a, -2 * cw, 1 - a); }
     S.cab.lowpass(5200, .6, sr); S.low.lowpass(3000, .5, sr);
     S.lpK = rate(1 / (2 * PI * 2600));
-    S.out = .75f * (.88f + .12f * clip(c.vel, 0, 1));
+    S.out = 1.f * (.88f + .12f * clip(c.vel, 0, 1));
 }
 void start(Mem m, const Ctl& c) { state<Wheels>(m).rng.s = c.seed | 1; control(m, c, true); }
 void block(Mem m, const Ctl& c) { control(m, c, false); }
