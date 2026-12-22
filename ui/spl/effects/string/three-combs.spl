@@ -1,0 +1,61 @@
+# @title Three Combs
+# @factory 16
+# @icon fx:RESONATOR
+# @about Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.
+effect "THREE COMBS"
+  about "Three tuned echoes, each short enough to sing a note. Noise that follows the input can keep them ringing."
+  knob CENTRE = 45
+  knob SECOND = 65
+  knob THIRD = 75
+  knob FEEDBACK = 75
+  knob TONE = 65
+  knob NOISE = 0
+  knob SPREAD = 60
+  knob MIX = 50
+  faceplate "Three Combs"
+  meter level
+  signal hit
+  scope 160 ms
+  control CENTRE "Centre" exp 40 1600 "Hz" "Tune the first comb."
+  control SECOND "Second" linear -24 24 "st" "Tune the second comb from the first."
+  control THIRD "Third" linear -24 24 "st" "Tune the third comb from the first."
+  control FEEDBACK "Feedback" linear 0 99 "%" "Let the combs ring for longer."
+  control TONE "Tone" exp 500 16000 "Hz" "Soften the ringing."
+  control NOISE "Noise" linear 0 100 "%" "Add noise that rises and falls with the input."
+  control SPREAD "Spread" linear 0 100 "%" "Send the second comb left and the third right."
+  control MIX "Mix" linear 0 100 "%" "Blend the combs with the original."
+  line one = 0.12
+  line two = 0.12
+  line three = 0.12
+  state level = 0
+  state darkA = 0
+  state darkB = 0
+  state darkC = 0
+  state dust = 1
+
+  let input = (left + right) * 0.5
+  level = max(abs(input), level * exp(-1 / (0.06 * sr)))
+  dust = nextSeed(dust)
+  let hiss = (floor(dust / 256) / 8388608 - 1) * level * NOISE
+  let soft = 1 - exp(0 - 6.283185307179586 * scaled(TONE) / sr)
+  let ring = scaled(FEEDBACK) * 0.01
+  let feed = (input + hiss) * (1 - ring * 0.7)
+
+  # The softening arrives late by a fraction of a sample. Tune it out.
+  let late = (1 - soft) / soft
+  let period = sr / scaled(CENTRE)
+  let longest = sr * 0.115
+  let a = cubicTap(one, clamp(period - late, 2, longest))
+  let b = cubicTap(two, clamp(period * pow(2, 0 - scaled(SECOND) / 12) - late, 2, longest))
+  let c = cubicTap(three, clamp(period * pow(2, 0 - scaled(THIRD) / 12) - late, 2, longest))
+  darkA = darkA + (a - darkA) * soft
+  darkB = darkB + (b - darkB) * soft
+  darkC = darkC + (c - darkC) * soft
+  write(one, softLimit(feed + darkA * ring))
+  write(two, softLimit(feed + darkB * ring))
+  write(three, softLimit(feed + darkC * ring))
+  let near = 0.7 + 0.3 * SPREAD
+  let far = 0.7 - 0.7 * SPREAD
+  left = left + (a * 0.7 + b * near + c * far - left) * MIX
+  right = right + (a * 0.7 + b * far + c * near - right) * MIX
+end

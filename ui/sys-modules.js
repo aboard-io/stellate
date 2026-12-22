@@ -111,7 +111,7 @@ function buildCatalog(sources) {
     badge: 'RACK',
     sub: 'Scrollable semi-modular rack (DRUM-88, POLY-SUB 88, MONO-32, ACID BOX, BOOM BOX)',
     about: 'Vertically scrollable Eurorack studio with distinct module colorways, live SVG patch cables, Tab rear-patchbay flip, polyrhythm Just-Intonation subharmonics, and Commit to Song.',
-    path: 'eurorack-studio.js',
+    path: '',
     splCat: 'racks',
     tone: 'red',
   };
@@ -285,7 +285,7 @@ function buildCatalog(sources) {
       badge: 'TUTORIAL',
       sub: 'Step-by-step song walkthrough',
       about: String(t.about || 'Guided interactive song-building tutorial.'),
-      path: t.path || ('spl/tutorials/' + t.id + '.spl'),
+      path: t.path || ('tutorials/' + t.id + '.json'),
       splCat: 'tutorials',
       tone: 'green',
     });
@@ -459,6 +459,9 @@ function filterItems(items, query) {
   });
 }
 
+// the System Browser reads SPL, so only SPL is offered to it
+const isSpl = path => /\.spl$/.test(String(path || ''));
+
 function classifyAction(item) {
   if (!item) return 'none';
   if (item.kind === 'lab') return 'workspace_lab';
@@ -565,7 +568,7 @@ function launchItem(item, host, container) {
 function renderWorkspace(container, host) {
   const ws = runtime.workspace;
   runtime.lastMountKey = 'ws|' + ws.type + '|' + ws.id;
-  const hasSpl = !!(ws && ws.path && !ws.path.endsWith('.json'));
+  const hasSpl = isSpl(ws && ws.path);
   const hdr = `
     <div class="sys-ws-bar">
       <button type="button" class="p-btn" data-sys-ws="back">← MODULES</button>
@@ -783,7 +786,7 @@ function renderInspectorHtml(item, host) {
     return `<div class="sys-insp-empty">Select any module on the left to inspect it, or <strong>double-click</strong> to open as music or run as an interactive app.</div>`;
   }
   const sources = (host && host.getSources) ? host.getSources() : {};
-  const canOpenSpl = !!(item.path && !item.path.endsWith('.json'));
+  const canOpenSpl = isSpl(item.path);
   const primaryLbl = (() => {
     const a = classifyAction(item);
     if (a === 'load_song') return '▶ LOAD SONG';
@@ -848,6 +851,11 @@ function renderInspectorHtml(item, host) {
 }
 
 function mount(container, host, opts) {
+  mountView(container, host, opts);
+  if (root.S88SysModules.onView) root.S88SysModules.onView();
+}
+
+function mountView(container, host, opts) {
   if (!container) return;
   const force = !!(opts && opts.force);
   const sources = Object.assign({}, (host && host.getSources) ? host.getSources() : {});
@@ -1001,6 +1009,13 @@ function mount(container, host, opts) {
   }
 }
 
+// the module an address names (#/open/room/acid-line): what kind of workspace it opens, and its id
+function findWorkspace(sources, type, id) {
+  const want = String(id).toLowerCase();
+  const it = buildCatalog(sources).all.find(x => classifyAction(x) === 'workspace_' + type && String(x.id).toLowerCase() === want);
+  return it ? { type: 'workspace_' + type, id: it.id, title: it.title, badge: it.badge || 'APP', path: it.path || '', splCat: it.splCat || 'studios' } : null;
+}
+
 function openWorkspace(ws) {
   stopAll();
   runtime.workspace = ws;
@@ -1024,6 +1039,8 @@ root.S88SysModules = {
   mount,
   stopAll,
   openWorkspace,
+  findWorkspace,
+  onView: null, // (spl-ui.js's: what is shown here changed, so the page's address has)
   setCategory,
   runtime,
 };

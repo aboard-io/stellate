@@ -43,17 +43,9 @@ async function boot() {
   // iPhone and iPad (Safari 17+): play through the ring/silent switch, as a music app does (the default 'auto' is
   // muted by it, as a web page's beeps are)
   try { const nav = /** @type {Navigator & { audioSession?: { type: string } }} */ (navigator); if (nav.audioSession) nav.audioSession.type = 'playback'; } catch (e) { /* older Safari */ }
-  // A browser starts audio only after a click, a tap or a key (and some run the worklet only then): until then, a sign
-  // that says so, and the first one anywhere starts it. iOS counts a finger's lifting (pointerup, touchend) as the
-  // gesture, not its press, so both are listened for, and the listeners stay until the sound is running.
-  if (ctx.state !== 'running' && document.body && !document.body.dataset.studio) {
-    const sign = document.createElement('button');
-    sign.textContent = '\u25B6 CLICK TO START THE STELLATE 88';
-    sign.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;padding:14px 22px;font:700 16px/1 system-ui,sans-serif;letter-spacing:.05em;color:#111;background:#ffd23c;border:0;border-radius:6px;box-shadow:0 4px 18px #0008;cursor:pointer';
-    sign.id = 's88-start'; document.body.appendChild(sign); // (hidden while the boot screen is up: its START press wakes the sound)
-    ctx.addEventListener('statechange', () => { if (ac.state === 'running') sign.remove(); });
-    sign.addEventListener('click', () => sign.remove());
-  }
+  // A browser starts audio only after a click, a tap or a key (and some run the worklet only then): the first one
+  // anywhere starts it. iOS counts a finger's lifting (pointerup, touchend) as the gesture, not its press, so both
+  // are listened for, and the listeners stay until the sound is running.
   armWake();
   // the page hidden (another app, the home screen, the phone locked) and back: on a phone or a tablet the sound is
   // suspended while hidden (iOS would cut it off mid-buffer anyway) and resumed on return; a call or an alarm

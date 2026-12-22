@@ -24,6 +24,9 @@ const state = {
   selectedJack: null, // { modId, jackId, dir, sig }
   vpbJack: null,      // { modId, jackId, dir, sig, rect }
   vpbFilter: '',
+  seqMenu: null,      // { modId, left, top }: MONO-32's sequencer menu
+  seqClip: { cells: null },
+  seqUndo: {},        // the sequence before each change, by module
   showPatchList: false,
   showCables: false,
   dragCable: null,    // { fromMod, fromJack, x, y }
@@ -275,10 +278,53 @@ function renderSubhBody(mod, spec) {
   </div>`;
 }
 
+const SEQ_DIR_NAMES = { fwd: 'FORWARD', rev: 'BACK', bounce: 'BOUNCE', random: 'RANDOM' };
+const SEQ_DIV_NAMES = { 1: '1/16', 2: '1/8', 4: '1/4' };
+
+function renderSeqMenu(rig) {
+  const at = state.seqMenu, mod = at && rig.modules.find(m => m.id === at.modId);
+  if (!mod) return '';
+  const len = DSP().seqLen(mod), cell = mod.seq[clamp(mod.selStep || 0, 0, len - 1)];
+  const b = (label, op, arg, o = {}) => `<button type="button" class="er-mini-btn${o.on ? ' active' : ''}${o.red ? ' danger' : ''}" data-er-seq-op="${op}" data-er-seq-arg="${esc(arg == null ? '' : arg)}"${o.tip ? ` title="${esc(o.tip)}" aria-label="${esc(o.tip)}"` : ''}${o.off ? ' disabled' : ''}>${label}</button>`;
+  const row = (label, html) => `<div class="er-seqm-row"><span class="er-seqm-lbl">${label}</span><span class="er-seqm-btns">${html}</span></div>`;
+  return `<div class="er-vpb-backdrop" data-er-seq-close="1"></div>
+    <div class="er-vpb-pop er-seqm" role="dialog" aria-label="MONO-32 sequencer" style="left:${at.left}px;top:${at.top}px">
+      <div class="er-vpb-hdr">
+        <span class="er-vpb-title">SEQUENCER</span>
+        <span class="er-seqm-btns">${b('UNDO', 'undo', '', { off: !(state.seqUndo[mod.id] || []).length })}<button type="button" class="er-mini-btn" data-er-seq-close="1" aria-label="Close">×</button></span>
+      </div>
+      <div class="er-seqm-body">
+        ${row('LENGTH', b('−', 'len', len - 1, { tip: 'One step shorter', off: len <= 1 }) + `<b class="er-seqm-val">${len}</b>` + b('+', 'len', len + 1, { tip: 'One step longer', off: len >= DSP().SEQ_MAX }) + [8, 16, 32, 64].map(n => b(n, 'len', n, { on: n === len })).join(''))}
+        ${row('EXTEND', b('×2', 'extend', '', { tip: 'Twice as long, the steps repeated', off: len >= DSP().SEQ_MAX }) + b('INSERT', 'insert', '', { tip: 'An empty step before this one', off: len >= DSP().SEQ_MAX }) + b('DELETE', 'delete', '', { tip: 'Take this step out', off: len <= 1 }))}
+        ${row('HOLD', b('−', 'hold', -1, { tip: 'This note shorter', off: (cell.hold || 1) <= 1 }) + `<b class="er-seqm-val">${cell.hold || 1}</b>` + b('+', 'hold', 1, { tip: 'This note longer', off: (cell.hold || 1) >= 16 }))}
+        ${row('STEP', DSP().SEQ_DIVS.map(d => b(SEQ_DIV_NAMES[d], 'div', d, { on: d === DSP().seqDiv(mod) })).join(''))}
+        ${row('ORDER', DSP().SEQ_DIRS.map(d => b(SEQ_DIR_NAMES[d], 'dir', d, { on: d === (mod.dir || 'fwd') })).join(''))}
+        ${row('SHIFT', b('◀', 'rotate', -1, { tip: 'One step earlier' }) + b('▶', 'rotate', 1, { tip: 'One step later' }) + b('REVERSE', 'reverse'))}
+        ${row('PITCH', b('−12', 'transpose', -12) + b('−1', 'transpose', -1) + b('+1', 'transpose', 1) + b('+12', 'transpose', 12))}
+        ${row('PATTERN', b('COPY', 'copy') + b('PASTE', 'paste', '', { off: !state.seqClip.cells }) + b('RANDOM', 'random'))}
+        ${row('CLEAR', b('ALL', 'clear', '', { red: true, tip: 'Clear every step' }) + b('ACC GLD RAT', 'plain', '', { red: true, tip: 'Keep the notes, clear accents, glides, ratchets and holds' }))}
+        ${row('SOUND', b('RESET', 'sound', '', { red: true, tip: 'Every knob back to its start' }))}
+      </div>
+    </div>`;
+}
+
+function seqMenuDo(rig, op, arg) {
+  const mod = rig.modules.find(m => m.id === state.seqMenu.modId);
+  if (!mod) return;
+  const past = state.seqUndo[mod.id] = state.seqUndo[mod.id] || [], keep = JSON.stringify({ seq: mod.seq, len: mod.len, div: mod.div, dir: mod.dir, selStep: mod.selStep, params: mod.params });
+  let changed = true;
+  if (op === 'undo') { if (past.length) Object.assign(mod, JSON.parse(past.pop())); return; }
+  if (op === 'sound') for (const p of DSP().MODULE_SPECS.m32.params) mod.params[p.id] = p.def;
+  else changed = DSP().seqEdit(mod, op, op === 'dir' ? arg : Number(arg), state.seqClip);
+  if (changed) { past.push(keep); if (past.length > 50) past.shift(); }
+  mod.page = Math.floor((mod.selStep || 0) / 16);
+}
+
 function renderM32Body(mod, spec) {
-  const sel = clamp(mod.selStep || 0, 0, 15);
-  const cell = mod.seq[sel];
-  const stepBtns = mod.seq.map((s, i) => {
+  const len = DSP().seqLen(mod), sel = clamp(mod.selStep || 0, 0, len - 1);
+  const cell = mod.seq[sel], pages = Math.ceil(len / 16), page = clamp(mod.page || 0, 0, pages - 1);
+  const stepBtns = mod.seq.slice(0, len).map((s, i) => {
+    if (Math.floor(i / 16) !== page) return '';
     const isNow = mod.step === i;
     const cls = `er-16-btn${s.on ? ' is-on' : ''}${i === sel ? ' is-sel' : ''}${isNow ? ' is-now' : ''}`;
     return `<button type="button" class="${cls}" data-er-m32-step="${esc(mod.id)}:${i}" data-er-step-col="${esc(mod.id)}:${i}">
@@ -296,14 +342,16 @@ function renderM32Body(mod, spec) {
     <div class="er-param-grid">${spec.params.map(p => renderParamControl(mod, p)).join('')}</div>
     <div class="er-seq-box">
       <div class="er-seq-hdr">
-        <span>16-STEP SEQUENCER · STEP ${sel + 1} (${esc(DSP().midiName(cell.n))})</span>
+        <span>STEP ${sel + 1}/${len} · ${esc(DSP().midiName(cell.n))}</span>
         <span class="raw-cluster">
           <button type="button" class="er-mini-btn${cell.on ? ' active' : ''}" data-er-m32-flag="${esc(mod.id)}:on">${cell.on ? 'GATE' : 'REST'}</button>
           <button type="button" class="er-mini-btn${cell.acc ? ' active' : ''}" data-er-m32-flag="${esc(mod.id)}:acc">ACC</button>
           <button type="button" class="er-mini-btn${cell.glide ? ' active' : ''}" data-er-m32-flag="${esc(mod.id)}:glide">GLD</button>
           ${HW() ? HW().renderSpinnerHtml({ skin: 'm32', label: 'RAT', options: ['×1', '×2', '×3'], index: clamp((cell.ratchet || 1) - 1, 0, 2), inline: true, attrs: { 'data-er-m32-flag': mod.id + ':ratchet' } }) : `<button type="button" class="er-mini-btn${cell.ratchet > 1 ? ' active' : ''}" data-er-m32-flag="${esc(mod.id)}:ratchet">RAT ×${cell.ratchet || 1}</button>`}
+          <button type="button" class="er-mini-btn${state.seqMenu && state.seqMenu.modId === mod.id ? ' active' : ''}" data-er-seq-menu="${esc(mod.id)}" aria-haspopup="dialog">SEQ ▾</button>
         </span>
       </div>
+      ${pages > 1 ? `<div class="er-seq-pages">${Array.from({ length: pages }, (_, p) => `<button type="button" class="er-mini-btn${p === page ? ' active' : ''}" data-er-m32-page="${esc(mod.id)}:${p}">${p * 16 + 1}–${Math.min(len, p * 16 + 16)}</button>`).join('')}</div>` : ''}
       <div class="er-16-row er-8x2">${stepBtns}</div>
       <div class="er-kb-row">${keys}</div>
     </div>
@@ -688,6 +736,7 @@ function render(el) {
     </div>
     ${renderVirtualPatchbay(rig)}
     ${renderPatchListModal(rig)}
+    ${renderSeqMenu(rig)}
   </div>`;
 
   const sc = el.querySelector('.er-rack-scroll');
@@ -1001,6 +1050,25 @@ function bindEvents(el) {
   });
 
   // MONO-32 sequencer
+  el.querySelectorAll('[data-er-seq-menu]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const r = btn.getBoundingClientRect(), w = Math.min(330, window.innerWidth - 16), h = Math.min(392, window.innerHeight - 16);
+      const below = r.bottom + 4 + h <= window.innerHeight - 8;
+      state.seqMenu = { modId: btn.dataset.erSeqMenu, left: Math.round(clamp(r.right - w, 8, window.innerWidth - w - 8)), top: Math.round(Math.max(8, below ? r.bottom + 4 : r.top - h - 4)) };
+      render(el);
+    });
+  });
+  el.querySelectorAll('[data-er-seq-close]').forEach(n => n.addEventListener('click', () => { state.seqMenu = null; render(el); }));
+  el.querySelectorAll('[data-er-seq-op]').forEach(btn => {
+    btn.addEventListener('click', () => { seqMenuDo(rig, btn.dataset.erSeqOp, btn.dataset.erSeqArg); render(el); });
+  });
+  el.querySelectorAll('[data-er-m32-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const [id, p] = btn.dataset.erM32Page.split(':');
+      const m = rig.modules.find(x => x.id === id);
+      if (m) { m.page = Number(p); render(el); }
+    });
+  });
   el.querySelectorAll('[data-er-m32-step]').forEach(btn => {
     btn.addEventListener('click', () => {
       const [id, i] = btn.dataset.erM32Step.split(':');
@@ -1149,12 +1217,13 @@ function bindVpbTargets(el, rig) {
 
 function onGlobalKeyDown(ev) {
   if (!state.mountedEl || !document.body.contains(state.mountedEl)) return;
-  if (ev.key === 'Escape' && (state.vpbJack || state.showPatchList)) {
+  if (ev.key === 'Escape' && (state.vpbJack || state.showPatchList || state.seqMenu)) {
     ev.preventDefault();
     ev.stopPropagation();
     state.vpbJack = null;
     state.vpbFilter = '';
     state.showPatchList = false;
+    state.seqMenu = null;
     render(state.mountedEl);
     return;
   }

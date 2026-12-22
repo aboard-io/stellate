@@ -351,6 +351,7 @@ function openTuningFilePicker(target, ti) {
 const unifiedLibRuntime = {
   index: null,
   loading: false,
+  wait: Promise.resolve(),
   micOn: false,
   dj: {
     a: { song: '__current__', playing: false, pitch: 0, lo: 0, mid: 0, hi: 0, vol: 90, bpm: 120, status: 'READY' },
@@ -359,16 +360,18 @@ const unifiedLibRuntime = {
   },
 };
 
+/** @returns {Promise<void>} once the index is in, or could not be read */
 function ensureUnifiedLibIndex() {
-  if (unifiedLibRuntime.index || unifiedLibRuntime.loading) return;
+  if (unifiedLibRuntime.index) return Promise.resolve();
+  if (unifiedLibRuntime.loading) return unifiedLibRuntime.wait;
   unifiedLibRuntime.loading = true;
-  fetch('library-index.json')
+  return unifiedLibRuntime.wait = fetch('library-index.json')
     .then(r => (r.ok ? r.json() : null))
     .then(data => {
       unifiedLibRuntime.loading = false;
       if (data) {
         unifiedLibRuntime.index = data;
-        if (ui.raw_drawer === 'browser' && !ui.wb_sel_id) {
+        if (ui.raw_drawer === 'browser' && !ui.wb_sel_id && !routing) {
           const first = getWbItems(ui.wb_cat || 'ui')[0];
           if (first) dispatchAction({ do: 'wb_select_item', id: first.id, path: first.path, name: first.name, kind: first.kind }, null, null);
         }
@@ -627,7 +630,7 @@ function getWbItems(cat) {
   if (cat === 'repertoire') return (idx.repertoire || []).map(x => ({ id: x.id || x.name, name: x.name || x.id, sub: 'SPL Piece (dbl-click to play)', path: x.path, kind: 'repertoire', modified: false }));
   if (cat === 'tutorials') {
     const list = (idx.tutorials && idx.tutorials.length) ? idx.tutorials : LEARN_TUTORIALS;
-    return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Interactive Tutorial', path: x.path || ('spl/tutorials/' + x.id + '.spl'), kind: 'tutorials', modified: false }));
+    return list.map(x => ({ id: x.id, name: x.title || x.id, sub: 'Interactive Tutorial', path: x.path || ('tutorials/' + x.id + '.json'), kind: 'tutorials', modified: false }));
   }
   if (cat === 'pictures') return (idx.pictures || []).map(x => ({ id: x.id, name: x.name, sub: 'VSE-88 Procedural Scene', path: x.path, kind: 'pictures', modified: mod(x.id) }));
   if (cat === 'wipes') return (idx.wipes || []).map(x => ({ id: x.id, name: x.name, sub: x.family || 'WIPE', path: 'wipes/' + x.id + '.json', kind: 'wipes', modified: false }));
@@ -811,13 +814,13 @@ function wbParseModule(text, kind, modId) {
       continue;
     }
 
-    const em = /^\s*effect\s+([A-Za-z0-9_-]+)/.exec(raw);
+    const em = /^\s*effect\s+(?:"([^"]+)"|([A-Za-z0-9_-]+))/.exec(raw);
     if (em) {
-      const name = em[1];
+      const name = em[1] || em[2];
       if (i < firstBodyLine) firstBodyLine = i;
       let endLine = lines.length - 1;
       for (let k = i + 1; k < lines.length; k++) {
-        if (/^\s*effect\s+[A-Za-z0-9_-]+/.test(lines[k])) { endLine = k - 1; break; }
+        if (/^\s*effect\s+["A-Za-z0-9_-]/.test(lines[k])) { endLine = k - 1; break; }
       }
       while (endLine > i && lines[endLine].trim() === '') endLine--;
       methods.push({
@@ -1057,12 +1060,15 @@ function wbApplyLoadedSource(txt, kind, modId, opts) {
   }
   wbRuntime.parsed = wbParseModule(wbRuntime.code, kind, modId);
   wbRuntime.symbols = wbExtractSymbols(wbRuntime.code);
-  const keepMethod = opts && opts.methodId;
+  const keepMethod = opts && (opts.methodId || (opts.part && wbPartId(opts.part)));
   const targetLine = opts && opts.line;
   ui.wb_proto = '-- all --';
   if (keepMethod && wbRuntime.parsed.methods.some(m => m.id === keepMethod)) {
     ui.wb_method = keepMethod;
     ui.wb_view_mode = (opts && opts.viewMode) || 'method';
+  } else if (opts && opts.whole) {
+    ui.wb_method = '';
+    ui.wb_view_mode = 'full';
   } else if (targetLine && wbRuntime.parsed.methods.length) {
     const hitM = wbRuntime.parsed.methods.find(m => (m.docStartLine + 1) <= targetLine && (m.endLine + 1) >= targetLine);
     if (hitM) { ui.wb_method = hitM.id; ui.wb_view_mode = 'method'; }
@@ -11646,7 +11652,7 @@ async function dispatchAction(act, ev, el) {
       ui.wb_tab = 'modules';
       const tid = String(act.id || 'acid');
       if (window.S88SysModules) {
-        window.S88SysModules.openWorkspace({ type: 'workspace_tutorial', id: tid, title: tid.toUpperCase(), badge: 'TUTORIAL', path: 'spl/tutorials/' + tid + '.spl', splCat: 'tutorials' });
+        window.S88SysModules.openWorkspace({ type: 'workspace_tutorial', id: tid, title: tid.toUpperCase(), badge: 'TUTORIAL', path: 'tutorials/' + tid + '.json', splCat: 'tutorials' });
       }
       ensureUnifiedLibIndex();
       saveUiStateSync();
@@ -12439,7 +12445,7 @@ async function dispatchAction(act, ev, el) {
       wbRuntime.ac.open = false;
       wbRuntime.msg = ''; wbRuntime.err = '';
       wbRuntime.scrollActiveRow = true;
-      const opts = { methodId: act.methodId || '', line: act.line || 0, viewMode: act.viewMode || '' };
+      const opts = { methodId: act.methodId || '', line: act.line || 0, viewMode: act.viewMode || '', part: act.part || '', whole: !!act.whole };
       if (kind === 'commands') {
         const specs = getWbCmdSpecs().filter(s => String(s.cat || 'SESSION') === id);
         const doc = specs.map(s => '# ' + s.cmd + '\n#   ' + s.syntax + '\n#   ' + s.desc + '\n' + (s.example || s.cmd)).join('\n\n');
@@ -12453,18 +12459,18 @@ async function dispatchAction(act, ev, el) {
           return;
         }
       }
-      if (!path) {
+      if (!/\.(spl|json)$/.test(path)) { // (nothing else is SPL: a program's own JavaScript would only read as mistakes)
         wbRuntime.code = '';
         wbRuntime.editBuf = '';
         wbRuntime.parsed = { protocols: [], methods: [] };
-        wbRuntime.err = 'No file path registered for ' + ui.wb_sel_name + ' (' + kind + ')';
+        wbRuntime.err = ui.wb_sel_name + ' has no SPL source to show';
         scheduleRender();
         return;
       }
       wbRuntime.editBuf = '# Loading ' + path + '...';
       wbRuntime.parsed = { protocols: [], methods: [] };
       scheduleRender();
-      fetch(path, { cache: 'no-store' })
+      return fetch(path, { cache: 'no-store' })
         .then(r => {
           if (!r.ok) throw new Error('HTTP ' + r.status + ' loading ' + path);
           const ct = String(r.headers.get('content-type') || '').toLowerCase();
@@ -15733,6 +15739,7 @@ async function renderNow() {
       patchNode(appEl.firstChild, prevRenderedTree, tree, false);
     }
     prevRenderedTree = tree;
+    syncAddress();
 
     // Restore REPL / active element focus on full mount (or explicit pendingFocusId) and scroll REPL log to bottom
     const targetFocusId = pendingFocusId || (!canPatch ? prevFocusId : null);
@@ -21682,8 +21689,9 @@ async function boot() {
       if (!ui.suppressRender) scheduleRender();
     });
     ui.ready = true;
-    await tryImportFromHash(location.hash);
-    window.addEventListener('hashchange', () => { tryImportFromHash(location.hash); });
+    if (window.S88SysModules) window.S88SysModules.onView = syncAddress;
+    if (!await openAddress(location.hash)) lastAddress = addressNow(); // (a shared song's link stays until you go somewhere)
+    window.addEventListener('hashchange', () => { openAddress(location.hash); });
     window.addEventListener('dragover', e => {
       if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
         e.preventDefault();
@@ -21721,6 +21729,169 @@ function showS88Toast(msg) {
   el.classList.add('show');
   if (s88ToastTimer) clearTimeout(s88ToastTimer);
   s88ToastTimer = setTimeout(() => { el.classList.remove('show'); el.style.display = 'none'; }, 3200);
+}
+
+// ======================================================================= ADDRESSES (routes.js: the text; here: the screen)
+// Every place has a URL, kept as you move, so a link, a reload, Back and Forward all go to it.
+let lastAddress = '', lastAddressAt = 0, routing = 0;
+// what opens over the page: is it open, how to open it, how to close it
+const OVERLAYS = {
+  voices: [() => ui.vcheck_open, { do: 'open_vcheck' }, { do: 'close_vcheck' }],
+  meter: [() => ui.meter_open, { do: 'open_meter_modal' }, { do: 'close_meter_modal' }],
+  tuning: [() => ui.tuning_open, { do: 'open_tuning_lab' }, { do: 'close_tuning_lab' }],
+  machine: [() => ui.patchbay_open, { do: 'open_patchbay' }, { do: 'close_patchbay' }],
+  perform: [() => ui.perf_open, { do: 'open_perform' }, { do: 'close_perform' }],
+  style: [() => ui.style_open, { do: 'toggle_style_pop' }, { do: 'toggle_style_pop' }],
+  scope: [() => ui.scope_open, { do: 'toggle_scope_modal' }, { do: 'close_scope_modal' }],
+  cpu: [() => ui.cpu_open, { do: 'toggle_cpu' }, { do: 'close_cpu' }],
+  floppy: [() => ui.floppy_open, { do: 'open_floppy' }, { do: 'close_floppy' }],
+};
+
+// a part of a source file by its kind and name (its line moves as the file is edited); :2 the second of a name
+function wbPartName(id) {
+  const all = wbRuntime.parsed.methods || [], m = all.find(x => x.id === id);
+  if (!m) return '';
+  const same = all.filter(x => x.kind === m.kind && x.name === m.name), n = same.indexOf(m);
+  return m.kind + ':' + m.name.trim() + (n > 0 ? ':' + (n + 1) : '');
+}
+const wbPartId = name => ((wbRuntime.parsed.methods || []).find(m => wbPartName(m.id) === name) || { id: '' }).id;
+
+function readView() {
+  const v = { at: [], section: 1, track: 1, view: '', rows: {}, over: [] };
+  const mods = window.S88SysModules && window.S88SysModules.runtime;
+  if (ui.raw_drawer === 'browser') {
+    if (ui.wb_tab === 'rack' || ui.wb_tab === 'components') v.at = [ui.wb_tab];
+    else if (ui.wb_tab === 'browser') {
+      v.at = ['source', ui.wb_cat, ui.wb_sel_id].filter(Boolean);
+      const part = ui.wb_view_mode === 'method' && ui.wb_sel_id ? wbPartName(ui.wb_method) : '';
+      if (part) v.at.push(part);
+    } else if (mods && mods.workspace) v.at = ['open', mods.workspace.type.replace('workspace_', ''), mods.workspace.id];
+    else if (mods) v.at = ['modules', mods.cat, mods.selUid].filter(Boolean);
+  } else {
+    const z = String(ui.zoom_row || '').split(':');
+    if (ui.raw_drawer === 'score') v.at = ['score'];
+    else if (z[0] === 'track') v.at = ['track', Number(z[1]) + 1];
+    else if (z[0] === 'pad') v.at = ['track', Number(z[1]) + 1, 'pad', Number(z[2]) + 1];
+    else if (z[0]) v.at = ['row', z[0]];
+    v.section = (ui.selected_sec || 0) + 1;
+    if (v.at[0] !== 'track') v.track = (ui.active_track || 0) + 1;
+    v.view = ui.tab === 'mix' ? 'sound' : ui.tab;
+    for (const k of Object.keys(ui.row_views || {})) v.rows[Number(k) + 1] = effectiveRowView(k);
+  }
+  const open = Object.keys(OVERLAYS).find(k => OVERLAYS[k][0]());
+  if (open) v.over = open === 'perform' ? [open, ui.perf_tab] : [open];
+  else if (ui.tf) v.over = ['transforms', ui.tf.sec + 1, ui.tf.track + 1, ui.tf.tab];
+  else if (ui.chord_pop) v.over = ['chords', ui.chord_pop.sec + 1, ui.chord_pop.sel + 1];
+  else if (ui.editor) v.over = ['notes', ui.editor.sec + 1, ui.editor.track + 1, ui.editor.pat >= 0 ? ui.editor.pat + 1 : 'new'];
+  else if (ui.guide) v.over = ['compose', ui.guide.genre];
+  else if (ui.pro) v.over = ['motif', ui.pro.genre];
+  return v;
+}
+const addressNow = () => window.S88Routes.format(readView());
+
+function syncAddress() {
+  if (routing || !ui.ready || !song() || window.__JUCE__) return;
+  const next = addressNow();
+  if (next === lastAddress) return;
+  // a new place is a step for Back; the arrow keys running down a list are one step, not fifty
+  const R = window.S88Routes, step = R.place(next) !== R.place(lastAddress) && Date.now() - lastAddressAt > 600;
+  lastAddress = next; lastAddressAt = Date.now();
+  try { history[step ? 'pushState' : 'replaceState'](null, '', next); } catch (e) { /* the browser's limit on changes a minute */ }
+}
+
+async function openAddress(hash) {
+  const view = window.S88Routes.parse(hash);
+  if (!view) return tryImportFromHash(hash);
+  if (hash === lastAddress) return true;
+  routing++;
+  try { await applyView(view); await renderNow(); } finally { routing--; }
+  // the address as it is now: a track or a file that is not there has been left out
+  lastAddress = addressNow(); lastAddressAt = Date.now();
+  if (location.hash !== lastAddress) try { history.replaceState(null, '', lastAddress); } catch (e) { /* as above */ }
+  return true;
+}
+
+async function applyView(v) {
+  const act = a => dispatchAction(a, null, null), s = song(), [page, a, b, c] = v.at, [over, x, y, z] = v.over;
+  const inSong = (n, list) => clamp((Number(n) || 1) - 1, 0, Math.max(0, list.length - 1));
+  // close what this address does not have open
+  for (const k of Object.keys(OVERLAYS)) if (k !== over && OVERLAYS[k][0]()) await act(OVERLAYS[k][2]);
+  if (ui.tf && over !== 'transforms') ui.tf = null;
+  if (ui.chord_pop && over !== 'chords') await act({ do: 'close_cof' });
+  if (ui.editor && over !== 'notes') await act({ do: 'close_editor' });
+  if (ui.guide && over !== 'compose' && !ui.guide.suspended) closeGuide(false);
+  if (ui.pro && over !== 'motif' && !ui.pro.suspended) closePro(false);
+  ui.cell_pop = null; ui.trans_pop = null; ui.sound_editor = null; ui.home_spl = null;
+
+  if (page === 'modules' || page === 'open' || page === 'source' || page === 'rack' || page === 'components') {
+    const S = window.S88SysModules;
+    if (S) S.stopAll();
+    ui.raw_drawer = 'browser';
+    ui.wb_tab = page === 'source' ? 'browser' : page === 'open' ? 'modules' : page;
+    await ensureUnifiedLibIndex();
+    if (page === 'modules' && S) {
+      S.setCategory(S.CATEGORIES.some(k => k.id === a) ? a : 'studios');
+      if (b) S.runtime.selUid = b;
+    } else if (page === 'open' && S) {
+      const ws = S.findWorkspace(moduleSources(), a, b);
+      if (ws) { if (a === 'manual') S.runtime.manualChapter = ws.id; S.openWorkspace(ws); }
+      else { S.setCategory('studios'); showS88Toast('There is no module called ' + b); }
+    } else if (page === 'source') await openSource(a, b, c);
+  } else {
+    if (ui.raw_drawer === 'browser' && window.S88SysModules) window.S88SysModules.stopAll();
+    ui.raw_drawer = page === 'score' ? 'score' : '';
+    ui.tab = v.view || (page === 'score' ? 'score' : 'arrange');
+    ui.row_views = {};
+    for (const [t, k] of Object.entries(v.rows)) if (s.tracks[t - 1]) ui.row_views[String(t - 1)] = k;
+    if (ui.tab === 'sound' || Object.values(ui.row_views).includes('sound')) { loadPresetsFor(false); loadPresetsFor(true); }
+    ui.selected_sec = inSong(v.section, s.sections);
+    ui.active_track = inSong(page === 'track' ? a : v.track, s.tracks);
+    ui.zoom_row = null;
+    if (page === 'track' && s.tracks[a - 1]) ui.zoom_row = b === 'pad' && c >= 1 && c <= 8 ? 'pad:' + (a - 1) + ':' + (c - 1) : 'track:' + (a - 1);
+    else if (page === 'row' && ['repl', 'genre', 'video', 'buses', 'fx', 'final'].includes(a)) ui.zoom_row = a;
+    if (ui.zoom_row === 'video') ui.viz_open = true;
+  }
+
+  if (OVERLAYS[over]) {
+    if (over === 'perform' && x) ui.perf_tab = x;
+    if (!OVERLAYS[over][0]()) await act(OVERLAYS[over][1]);
+  } else if (over === 'notes' && s.sections.length && s.tracks.length) {
+    const sec = inSong(x, s.sections), trk = inSong(y, s.tracks), pat = Number(z) - 1;
+    openCellEditor(sec, trk, z === 'new', s.tracks[trk].patterns[pat] ? pat : null);
+  } else if (over === 'chords' && s.sections.length) await act({ do: 'open_cof', sec: inSong(x, s.sections), chord: Number(y) - 1 });
+  else if (over === 'transforms' && s.sections.length) {
+    await openTransforms(inSong(x, s.sections), inSong(y, s.tracks));
+    if (z && ui.tf) ui.tf.tab = z;
+  } else if (over === 'compose' && !ui.guide) await openGuide(x);
+  else if (over === 'motif' && !ui.pro) await openPro(x);
+}
+
+const moduleSources = () => ({
+  libIndex: unifiedLibRuntime.index,
+  labApps: (window.S88StudioLabs && window.S88StudioLabs.APPS) || [],
+  customGenres: loadCustomGenres(),
+  courses: LEARN_COURSES,
+  tutorials: LEARN_TUTORIALS,
+  manual: (unifiedLibRuntime.index && Array.isArray(unifiedLibRuntime.index.manual))
+    ? unifiedLibRuntime.index.manual.map(m => ({ id: m.id, title: m.title || m.id, file: m.file || (m.id + '.json') }))
+    : LEARN_MANUAL_FALLBACK.slice(),
+  localSamplesEnabled: localSamples.enabled,
+  localSampleCds: localSamples.cds,
+  localSampleFiles: localSamples.files,
+  localSampleQ: ui.local_sample_q || '',
+});
+
+async function openSource(cat, id, part) {
+  const known = getWbPackages().some(p => p.id === cat);
+  if (known && cat === ui.wb_cat && id === ui.wb_sel_id && wbRuntime.code) { // (already here: a part of the same file)
+    dispatchAction({ do: 'wb_select_method', id: part ? wbPartId(part) : '' }, null, null);
+    return;
+  }
+  ui.wb_cat = known ? cat : 'studios';
+  ui.wb_sel_id = '';
+  const items = getWbItems(ui.wb_cat), it = items.find(i => i.id === id) || (id ? null : items[0]);
+  if (!it) { if (id) showS88Toast('There is no source called ' + id); return; }
+  await dispatchAction({ do: 'wb_select_item', id: it.id, path: it.path, name: it.name, kind: it.kind, skipDbl: true, part: part || '', whole: !part && !!id }, null, null);
 }
 
 async function tryImportFromHash(hash) {
@@ -23600,7 +23771,14 @@ function hydrateSysEurorack() {
               ops.push(O.set(['tracks', drumTi, 'patterns', 0, 'notes'], notes));
               committed++;
             }
-          } else if ((m.type === 'm32' || m.type === 'acid303') && bassTi >= 0) {
+          } else if (m.type === 'm32' && bassTi >= 0) {
+            const { len, notes } = window.S88EurorackDsp.seqNotes(m);
+            if (notes.length) {
+              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'len'], len));
+              ops.push(O.set(['tracks', bassTi, 'patterns', 0, 'notes'], notes));
+              committed++;
+            }
+          } else if (m.type === 'acid303' && bassTi >= 0) {
             const notes = [];
             for (let i = 0; i < 16; i++) {
               const cell = m.seq[i];
@@ -23638,20 +23816,7 @@ function hydrateSysModules() {
   const el = document.getElementById('sys-modules-stage');
   if (!el) return;
   const sysHost = {
-    getSources: () => ({
-      libIndex: unifiedLibRuntime.index,
-      labApps: (window.S88StudioLabs && window.S88StudioLabs.APPS) || [],
-      customGenres: loadCustomGenres(),
-      courses: LEARN_COURSES,
-      tutorials: LEARN_TUTORIALS,
-      manual: (unifiedLibRuntime.index && Array.isArray(unifiedLibRuntime.index.manual))
-        ? unifiedLibRuntime.index.manual.map(m => ({ id: m.id, title: m.title || m.id, file: m.file || (m.id + '.json') }))
-        : LEARN_MANUAL_FALLBACK.slice(),
-      localSamplesEnabled: localSamples.enabled,
-      localSampleCds: localSamples.cds,
-      localSampleFiles: localSamples.files,
-      localSampleQ: ui.local_sample_q || '',
-    }),
+    getSources: moduleSources,
     makeStudioHost,
     makeLearnHost: getLearnHost,
     ensureCourse: (id, cb) => {

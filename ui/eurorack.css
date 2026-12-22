@@ -969,3 +969,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* MONO-32's sequencer menu, and its pages of sixteen steps */
+.er-seqm { width: min(330px, calc(100vw - 16px)); max-height: min(392px, calc(100dvh - 16px)); }
+.er-seqm-body { overflow-y: auto; padding: 6px 8px; }
+.er-seqm-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.er-seqm-lbl { flex: 0 0 58px; font-size: 9.5px; font-weight: 900; }
+.er-seqm-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.er-seqm .er-mini-btn { min-width: 28px; min-height: 26px; background: #272B34; color: #F4F1EA; }
+.er-seqm .er-mini-btn.active { background: #F07C00; color: #111111; }
+.er-seqm .er-mini-btn:disabled { opacity: .35; cursor: default; }
+.er-seqm-val { min-width: 24px; text-align: center; font-size: 11px; }
+.er-seq-pages { display: flex; gap: 3px; margin-bottom: 4px; }

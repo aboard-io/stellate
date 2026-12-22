@@ -248,7 +248,7 @@ function validateDsp(src) {
     const wMatch = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(clean);
     const w = wMatch ? wMatch[1] : '';
     if (w === 'effect') {
-      if (!/^effect\s+[A-Za-z0-9_-]+/.test(clean)) return { ok: false, line: i + 1, error: 'Expected effect NAME' };
+      if (!/^effect\s+([A-Za-z0-9_-]+|"[^"]+")/.test(raw.trim())) return { ok: false, line: i + 1, error: 'Expected effect NAME' };
       sawEffect = true;
       stack.push({ w: 'effect', line: i + 1 });
     } else if (w === 'if' || w === 'for' || w === 'while' || w === 'repeat' || w === 'def') {

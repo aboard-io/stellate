@@ -333,7 +333,6 @@ BS.draw = () => {
   // the screen it will hand over to: LO-RES if the screen will open there (lo-frame.js decides, once it has loaded)
   const LO = V() && V().lo, lores = LO ? (V().U.lo.on || (LO.startMode && LO.startMode())) : (typeof location !== 'undefined' && /[?&]lores=1/.test(location.search || ''));
   G.setMode(lores ? 'lores' : 'hires');
-  if (S.mode === 'full' && typeof document !== 'undefined') { const sg = document.getElementById('s88-start'); if (sg && sg.style) sg.style.display = 'none'; } // (its START press wakes the sound)
   // a part still loading long after the rest is in: it failed
   if (S.ready) for (const l of busy(all)) if (B.clock() - S.readyAt > BS.STUCK_MS && l.state === 'busy' && B.lines.includes(l)) B.fail(l.id, 'It was still loading ' + Math.round(BS.STUCK_MS / 1000) + ' s after the rest', 'Reload to try again.');
   const failed = B.failed().length;

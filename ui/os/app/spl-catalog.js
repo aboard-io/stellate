@@ -664,16 +664,19 @@ window.S88App.splFiles = {
     "exciter",
     "filter",
     "flanger",
+    "float-delay",
     "folder",
     "folder-2x",
     "formant",
     "fuzz-2x",
+    "half-squash",
     "key-swell",
     "line-enhancer",
     "lo-fi",
     "look-comp",
     "lowpass",
     "machine-echo",
+    "mid-side",
     "noise-gate",
     "ota-filter",
     "patch-auto-wah",
@@ -694,6 +697,7 @@ window.S88App.splFiles = {
     "patch-tremolo",
     "patch-whisper-robot",
     "ping-pong",
+    "pitch-ring",
     "plucked-string",
     "ring-mod",
     "smoother",
@@ -701,6 +705,7 @@ window.S88App.splFiles = {
     "stiff-string",
     "string",
     "tape",
+    "three-combs",
     "trance-gate",
     "transient",
     "tremolo",
@@ -1411,6 +1416,7 @@ window.S88App.splModules = [
 window.S88App.splPaths = {
   "effects/doubler": "effects/delay/doubler",
   "effects/echo": "effects/delay/echo",
+  "effects/float-delay": "effects/delay/float-delay",
   "effects/machine-echo": "effects/delay/machine-echo",
   "effects/patch-tape-delay": "effects/delay/patch-tape-delay",
   "effects/ping-pong": "effects/delay/ping-pong",
@@ -1421,6 +1427,7 @@ window.S88App.splPaths = {
   "effects/folder-2x": "effects/drive/folder-2x",
   "effects/folder": "effects/drive/folder",
   "effects/fuzz-2x": "effects/drive/fuzz-2x",
+  "effects/half-squash": "effects/drive/half-squash",
   "effects/lo-fi": "effects/drive/lo-fi",
   "effects/patch-bass-split": "effects/drive/patch-bass-split",
   "effects/patch-cab-sim": "effects/drive/patch-cab-sim",
@@ -1455,11 +1462,13 @@ window.S88App.splPaths = {
   "effects/patch-orbit": "effects/modulation/patch-orbit",
   "effects/patch-ring-mod": "effects/modulation/patch-ring-mod",
   "effects/patch-tremolo": "effects/modulation/patch-tremolo",
+  "effects/pitch-ring": "effects/modulation/pitch-ring",
   "effects/ring-mod": "effects/modulation/ring-mod",
   "effects/trance-gate": "effects/modulation/trance-gate",
   "effects/tremolo": "effects/modulation/tremolo",
   "effects/vhs": "effects/modulation/vhs",
   "effects/diffuser": "effects/space/diffuser",
+  "effects/mid-side": "effects/space/mid-side",
   "effects/patch-fdn-4": "effects/space/patch-fdn-4",
   "effects/wider": "effects/space/wider",
   "effects/band-shuffle": "effects/spectral/band-shuffle",
@@ -1473,6 +1482,7 @@ window.S88App.splPaths = {
   "effects/plucked-string": "effects/string/plucked-string",
   "effects/stiff-string": "effects/string/stiff-string",
   "effects/string": "effects/string/string",
+  "effects/three-combs": "effects/string/three-combs",
   "instruments/bowed-fm-bell": "instruments/hybrids/bowed-fm-bell",
   "instruments/glass-choir-pluck": "instruments/hybrids/glass-choir-pluck",
   "instruments/magnetic-rain-plate": "instruments/hybrids/magnetic-rain-plate",
@@ -1797,6 +1807,12 @@ window.S88App.splMetadata = {
     "icon": "mg:ECHO",
     "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?"
   },
+  "effects/float-delay": {
+    "title": "Float Delay",
+    "factory": "15",
+    "icon": "fx:TAPE ECHO",
+    "about": "Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune."
+  },
   "effects/machine-echo": {
     "title": "Machine Echo",
     "insert": "ECHO",
@@ -1854,6 +1870,12 @@ window.S88App.splMetadata = {
     "factory": "6",
     "icon": "fx:FUZZ",
     "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven."
+  },
+  "effects/half-squash": {
+    "title": "Half Squash",
+    "factory": "19",
+    "icon": "fx:COMPRESSOR",
+    "about": "Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite."
   },
   "effects/lo-fi": {
     "title": "Lo-Fi",
@@ -2048,6 +2070,12 @@ window.S88App.splMetadata = {
     "icon": "link",
     "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed."
   },
+  "effects/pitch-ring": {
+    "title": "Pitch Ring",
+    "factory": "17",
+    "icon": "fx:RING MOD",
+    "about": "Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard."
+  },
   "effects/ring-mod": {
     "title": "Ring Mod",
     "insert": "RING MOD",
@@ -2076,6 +2104,12 @@ window.S88App.splMetadata = {
     "factory": "10",
     "icon": "fx:HALL",
     "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes."
+  },
+  "effects/mid-side": {
+    "title": "Mid Side",
+    "factory": "18",
+    "icon": "fx:WIDER",
+    "about": "Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width."
   },
   "effects/patch-fdn-4": {
     "title": "Fdn 4 patch",
@@ -2146,6 +2180,12 @@ window.S88App.splMetadata = {
     "title": "Second string",
     "icon": "oPLUCK",
     "about": "Move Test note to hear the string retune. Turn Follow off to use the fixed pitch."
+  },
+  "effects/three-combs": {
+    "title": "Three Combs",
+    "factory": "16",
+    "icon": "fx:RESONATOR",
+    "about": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit."
   },
   "effects/vinyl": {
     "title": "Vinyl",

@@ -112,4 +112,34 @@ for (const sk of Object.values(HW.SKINS)) {
   assert.equal((spRead.match(/data-hw-opt-idx=/g) || []).length, 0, sk.id + ' readout does not render LED option bank');
 }
 
+// MONO-32's sequencer menu: length, speed, order, and the edits
+{
+  const plain = x => JSON.parse(JSON.stringify(x));
+  const rig = ER.createRigFromPreset('berlin'), m = rig.modules.find(x => x.type === 'm32');
+  rig.modules = [m]; rig.cables = [];
+  const steps = k => Array.from({ length: k }, (_, t) => { ER.evaluateRackTick(rig, t); return m.step; });
+  const first = plain(m.seq);
+  assert.deepEqual(steps(18).slice(14), [14, 15, 0, 1], 'sixteen steps as before');
+  assert.ok(ER.seqEdit(m, 'len', 5)); assert.deepEqual(steps(7), [0, 1, 2, 3, 4, 0, 1]);
+  ER.seqEdit(m, 'len', 16); assert.deepEqual(plain(m.seq), first, 'shorter and longer again: nothing lost');
+  ER.seqEdit(m, 'extend'); assert.equal(m.len, 32); assert.deepEqual(plain(m.seq.slice(16)), first);
+  ER.seqEdit(m, 'extend'); assert.equal(ER.seqEdit(m, 'extend'), false, 'no further than 64');
+  ER.seqEdit(m, 'len', 4); ER.seqEdit(m, 'dir', 'bounce'); assert.deepEqual(steps(8), [0, 1, 2, 3, 2, 1, 0, 1]);
+  ER.seqEdit(m, 'dir', 'rev'); assert.deepEqual(steps(5), [3, 2, 1, 0, 3]);
+  ER.seqEdit(m, 'dir', 'random'); assert.deepEqual(steps(20), steps(20)); assert.ok(steps(40).every(i => i >= 0 && i < 4));
+  ER.seqEdit(m, 'dir', 'fwd'); ER.seqEdit(m, 'div', 2);
+  m.seq.forEach((c, i) => { c.on = i === 0 || i === 3; c.n = 36 + i; });
+  const fired = Array.from({ length: 8 }, (_, t) => ER.evaluateRackTick(rig, t).triggers.length);
+  assert.deepEqual(fired, [1, 0, 0, 0, 0, 0, 1, 0], 'at eighths a step sounds once');
+  m.selStep = 0; for (let i = 0; i < 9; i++) ER.seqEdit(m, 'hold', 1);
+  assert.equal(ER.evaluateRackTick(rig, 0).triggers[0].ticks, 6, 'a held note lasts up to the next one');
+  assert.deepEqual(plain(ER.seqNotes(m)), { len: 8, notes: [{ n: 36, s: 0, l: 6, v: 118 }, { n: 39, s: 6, l: 2, v: 118 }] });
+  const clip = {}; ER.seqEdit(m, 'copy', 0, clip); ER.seqEdit(m, 'rotate', 1); assert.equal(m.seq[1].n, 36); ER.seqEdit(m, 'rotate', -1); assert.equal(m.seq[0].n, 36);
+  ER.seqEdit(m, 'transpose', 12); assert.equal(m.seq[0].n, 48); assert.equal(ER.seqEdit(m, 'transpose', 60), false, 'out of range: the tune stays whole');
+  ER.seqEdit(m, 'clear'); assert.ok(m.seq.slice(0, 4).every(c => !c.on)); assert.ok(m.seq[4], 'the cells past the length are kept');
+  ER.seqEdit(m, 'paste', 0, clip); assert.equal(m.seq[0].n, 36); assert.ok(m.seq[0].on && m.seq[3].on);
+  ER.seqEdit(m, 'insert'); assert.equal(m.len, 5); assert.equal(m.seq[1].n, 36); ER.seqEdit(m, 'delete'); assert.equal(m.len, 4); assert.equal(m.seq[0].n, 36);
+  for (let i = 0; i < 9; i++) ER.seqEdit(m, 'delete'); assert.equal(m.len, 1);
+}
+
 console.log('EURORACK DSP TESTS PASSED');

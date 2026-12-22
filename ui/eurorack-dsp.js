@@ -169,7 +169,7 @@ const MODULE_SPECS = {
   m32: {
     type: 'm32',
     title: 'MONO-32',
-    subtitle: 'ANALOG MONOSYNTH + 16-STEP SEQ',
+    subtitle: 'ANALOG MONOSYNTH + SEQUENCER',
     tag: 'LEAD',
     removable: true,
     colorway: { bg: '#25211D', panel: '#332D27', ink: '#F5EFE6', accent: '#F07C00', accent2: '#00A859', rail: '#161310' },
@@ -391,6 +391,9 @@ function createModuleState(type, idOverride) {
     m.route = { s1: [true, false, true, false], s2: [false, true, false, true] };
   } else if (type === 'm32') {
     m.selStep = 0;
+    m.len = 16;     // steps played (the cells past it are kept)
+    m.div = 1;      // sixteenths a step
+    m.dir = 'fwd';
     m.seq = [
       { n: 36, acc: true, glide: false, ratchet: 1, on: true },
       { n: 36, acc: false, glide: false, ratchet: 1, on: false },
@@ -648,6 +651,67 @@ function createRigFromPreset(presetId) {
   return rig;
 }
 
+// ============================================================================
+// MONO-32's sequence: up to 64 steps, played in an order and at a speed, and what its menu does to it
+// ============================================================================
+const SEQ_MAX = 64, SEQ_DIRS = ['fwd', 'rev', 'bounce', 'random'], SEQ_DIVS = [1, 2, 4];
+const seqCell = (n = 36) => ({ n, acc: false, glide: false, ratchet: 1, on: false });
+const seqLen = m => clamp(Math.round(m.len || 16), 1, SEQ_MAX);
+const seqDiv = m => (SEQ_DIVS.includes(m.div) ? m.div : 1);
+/** how many steps until the order comes round */
+const seqCycle = m => (m.dir === 'bounce' ? Math.max(1, 2 * seqLen(m) - 2) : seqLen(m));
+/** the cell played as the pos-th step since the start */
+function seqIndex(m, pos) {
+  const n = seqLen(m), i = pos % seqCycle(m);
+  if (m.dir === 'rev') return n - 1 - i;
+  if (m.dir === 'bounce') return i < n ? i : 2 * n - 2 - i;
+  if (m.dir === 'random') return (Math.imul(pos + 1, 2654435761) >>> 8) % n; // (the same each time it is played)
+  return i;
+}
+const seqAt = (m, pos) => m.seq[seqIndex(m, pos)] || seqCell();
+/** how many steps a note lasts: what it asks for, up to the next note */
+function seqHold(m, pos) {
+  const want = clamp(Math.round(seqAt(m, pos).hold || 1), 1, 16);
+  let k = 1;
+  while (k < want && !seqAt(m, pos + k).on) k++;
+  return k;
+}
+/** the sequence as a song pattern: one time round, in sixteenths */
+function seqNotes(m) {
+  const div = seqDiv(m), count = Math.min(seqCycle(m), Math.floor(256 / div)), notes = [];
+  for (let p = 0; p < count; p++) {
+    const c = seqAt(m, p);
+    if (c.on) notes.push({ n: clamp(Math.round(c.n || 36), 24, 96), s: p * div, l: Math.min(seqHold(m, p), count - p) * div, v: c.acc ? 118 : 92 });
+  }
+  return { len: count * div, notes };
+}
+/** one thing off the menu; false when it changed nothing. clip: { cells } what COPY keeps; rnd: 0 to 1 */
+function seqEdit(m, op, arg, clip, rnd = Math.random) {
+  const before = JSON.stringify([m.seq, m.len, m.div, m.dir]), n = seqLen(m), sel = clamp(m.selStep || 0, 0, n - 1);
+  const live = m.seq.slice(0, n), copy = c => Object.assign({}, c);
+  const put = cells => { m.seq.splice(0, cells.length, ...cells); };
+  const setLen = v => { m.len = clamp(Math.round(v), 1, SEQ_MAX); while (m.seq.length < m.len) m.seq.push(seqCell()); };
+  if (op === 'len') setLen(arg);
+  else if (op === 'extend') { const to = Math.min(SEQ_MAX, n * 2), cells = Array.from({ length: to }, (_, i) => copy(live[i % n])); setLen(to); put(cells); }
+  else if (op === 'div') m.div = arg;
+  else if (op === 'dir') m.dir = arg;
+  else if (op === 'clear') put(live.map(() => seqCell()));
+  else if (op === 'copy') { if (clip) clip.cells = live.map(copy); }
+  else if (op === 'paste') { if (clip && clip.cells) { setLen(clip.cells.length); put(clip.cells.map(copy)); } }
+  else if (op === 'rotate') put(live.map((_, i) => live[(i - arg + n) % n]));
+  else if (op === 'reverse') put(live.slice().reverse());
+  else if (op === 'transpose') { if (live.every(c => c.n + arg >= 12 && c.n + arg <= 96)) live.forEach(c => { c.n += arg; }); } // (all or none: the tune keeps its shape)
+  else if (op === 'random') {
+    const own = [...new Set(live.filter(c => c.on).map(c => c.n))], notes = own.length > 2 ? own : [36, 39, 41, 43, 46, 48], any = list => list[Math.floor(rnd() * list.length)];
+    put(live.map((_, i) => ({ n: any(notes), on: i === 0 || rnd() < 0.7, acc: rnd() < 0.25, glide: rnd() < 0.2, ratchet: rnd() < 0.08 ? 2 : 1 })));
+  } else if (op === 'plain') live.forEach(c => { c.acc = false; c.glide = false; c.ratchet = 1; delete c.hold; });
+  else if (op === 'hold') { const h = clamp((live[sel].hold || 1) + arg, 1, 16); if (h > 1) live[sel].hold = h; else delete live[sel].hold; }
+  else if (op === 'insert') { if (n < SEQ_MAX) { m.seq.splice(sel, 0, seqCell(live[sel].n)); m.seq.length = Math.min(m.seq.length, SEQ_MAX); setLen(n + 1); } }
+  else if (op === 'delete') { if (n > 1) { m.seq.splice(sel, 1); m.len = n - 1; } }
+  m.selStep = clamp(m.selStep || 0, 0, seqLen(m) - 1);
+  return JSON.stringify([m.seq, m.len, m.div, m.dir]) !== before;
+}
+
 // Pure cross-module tick evaluator (deterministic — used by both audio engine & Node tests)
 function evaluateRackTick(rig, tick) {
   const t = Math.max(0, Math.round(tick || 0));
@@ -687,11 +751,11 @@ function evaluateRackTick(rig, tick) {
       outSignals[m.id + ':r1_out'] = poly.fired[0] ? 1 : 0;
       outSignals[m.id + ':r2_out'] = poly.fired[1] ? 1 : 0;
     } else if (m.type === 'm32') {
-      const st = (t % 16);
-      const cell = m.seq[st] || { n: 36, acc: false, on: false };
+      const div = seqDiv(m), starts = t % div === 0;
+      const cell = seqAt(m, Math.floor(t / div));
       outSignals[m.id + ':kb_out'] = (cell.n - 36) / 12;
-      outSignals[m.id + ':gate_out'] = cell.on ? 1 : 0;
-      outSignals[m.id + ':accent_out'] = (cell.on && cell.acc) ? 1 : 0;
+      outSignals[m.id + ':gate_out'] = cell.on && starts ? 1 : 0;
+      outSignals[m.id + ':accent_out'] = (cell.on && cell.acc && starts) ? 1 : 0;
       outSignals[m.id + ':eg_out'] = cell.on ? 0.85 : 0.1;
       outSignals[m.id + ':lfo_tri_out'] = Math.sin(2 * Math.PI * (m.params.lfoRate || 3) * timeS);
       outSignals[m.id + ':lfo_sqr_out'] = outSignals[m.id + ':lfo_tri_out'] >= 0 ? 1 : -1;
@@ -749,15 +813,17 @@ function evaluateRackTick(rig, tick) {
         });
       }
     } else if (m.type === 'm32') {
-      m.step = t % 16;
-      const cell = m.seq[m.step];
-      const extGate = hasCable(m.id, 'gate_in') ? cvIn(m.id, 'gate_in') > 0 : cell.on;
+      const div = seqDiv(m), pos = Math.floor(t / div);
+      m.step = seqIndex(m, pos);
+      const cell = seqAt(m, pos);
+      const extGate = hasCable(m.id, 'gate_in') ? cvIn(m.id, 'gate_in') > 0 : cell.on && t % div === 0;
       if (!m.mute && extGate) {
         triggers.push({
           modId: m.id, type: 'm32', step: m.step,
           note: cell.n + Math.round(cvIn(m.id, 'vco_1voct') * 12),
           acc: !!cell.acc, glide: !!cell.glide,
           ratchet: clamp(Math.round(cell.ratchet || 1), 1, 4),
+          ticks: div * seqHold(m, pos),
           cutMod: cvIn(m.id, 'vcf_cut_in'),
         });
       }
@@ -1013,8 +1079,8 @@ function createAudioEngine() {
     const p = mod.params;
     const count = ev.ratchet || 1;
     for (let r = 0; r < count; r++) {
-      const rt = t + (r * stepDur) / count;
-      const dur = stepDur / count;
+      const rt = t + (r * stepDur * (ev.ticks || 1)) / count;
+      const dur = stepDur * (ev.ticks || 1) / count;
       const freq = clamp(midiToHz(ev.note + (p.oct - 2) * 12 + (p.tune || 0)), 28, 4200);
       const o = ac.createOscillator();
       o.type = p.wave ? 'square' : 'sawtooth';
@@ -1040,7 +1106,9 @@ function createAudioEngine() {
       const endAt = rt + Math.max(dur * 0.9, dec * 0.8);
       env.gain.setValueAtTime(0.0001, rt);
       env.gain.linearRampToValueAtTime(lvl, rt + atk);
-      env.gain.exponentialRampToValueAtTime(Math.max(0.0001, lvl * (p.sustain / 100) * 0.5), rt + atk + dec * 0.65);
+      const sus = Math.max(0.0001, lvl * (p.sustain / 100) * 0.5), susAt = rt + atk + dec * 0.65;
+      env.gain.exponentialRampToValueAtTime(sus, susAt);
+      if ((ev.ticks || 1) > 1 && endAt - 0.04 > susAt) env.gain.setValueAtTime(sus, endAt - 0.04); // (a held note stays up)
       env.gain.exponentialRampToValueAtTime(0.0001, endAt);
 
       o.connect(flt); flt.connect(env); env.connect(bus);
@@ -1135,7 +1203,7 @@ function createAudioEngine() {
       const isOdd = (rig.tick % 2) === 1;
       const waitMs = Math.max(35, baseStepMs * (isOdd ? (1 - swingAmt * 0.45) : (1 + swingAmt * 0.45)));
       const res = evaluateRackTick(rig, rig.tick);
-      rig.tick = (rig.tick + 1) % 6720; // LCM friendly for polyrhythms
+      rig.tick = (rig.tick + 1) % 46126080; // (a whole number of every length up to 16, at every speed)
       const now = ac.currentTime + 0.008;
       for (const ev of res.triggers) {
         const mod = rig.modules.find(m => m.id === ev.modId);
@@ -1187,6 +1255,13 @@ root.S88EurorackDsp = {
   removeModule,
   moveModule,
   evaluateRackTick,
+  SEQ_MAX,
+  SEQ_DIRS,
+  SEQ_DIVS,
+  seqLen,
+  seqDiv,
+  seqNotes,
+  seqEdit,
   createAudioEngine,
 };
 })(typeof window !== 'undefined' ? window : globalThis);
